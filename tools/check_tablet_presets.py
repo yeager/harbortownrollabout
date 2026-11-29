@@ -31,7 +31,9 @@ def check_android_manifest(manifest):
             categories = {category.get(name) for category in intent.findall("category")}
             if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
                 launchers.add(entry.get(namespace + "targetActivity", entry.get(name)))
-    landscape = {"landscape", "reverseLandscape", "sensorLandscape", "userLandscape"}
+    # Bundletool prints the compiled Android enum values as decimal strings.
+    landscape = {"landscape", "reverseLandscape", "sensorLandscape", "userLandscape",
+                 "0", "8", "6", "11"}
     if not launchers or any(
         target not in activities or activities[target].get(namespace + "screenOrientation") not in landscape
         for target in launchers

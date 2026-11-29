@@ -264,6 +264,9 @@ func check_controls() -> void:
 	var next_keys: HBoxContainer = game.find_child("RadioNextTrackKeys", true, false)
 	toggle_keys.get_child(2).pressed.emit()
 	next_keys.get_child(2).pressed.emit()
+	# The next scene loads preferences before the Swedish checkpoint is saved.
+	game.language_preference = "sv"
+	game._save_preferences()
 	phase = "done"
 	game.queue_free()
 	await process_frame
