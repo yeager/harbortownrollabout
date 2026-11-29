@@ -1,5 +1,9 @@
 # Harbor Town Rollabout project notes
 
+## Release builds
+
+- Build the full set of release packages together when the user explicitly asks for a release. Tablet support is requested for iPad and Android tablets only.
+
 ## Playable in the main scene
 
 - The 3D game runs on Godot 4.7 dev5 and supports English, Swedish, German, Spanish, French, Finnish and Norwegian Bokmål. Players choose Axel or Alma from the menu. The game saves their character choice and earned coins locally.

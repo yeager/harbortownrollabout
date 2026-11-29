@@ -33,11 +33,21 @@ func check_dakota() -> void:
 				quit(1)
 				return
 		game.mouse_gas = true
+		var previous: Vector3
 		for frame in 45:
-			game._drive(1.0/60)
+			previous = game.ambulance.position
+			game._process(1.0/60)
 		game.mouse_gas = false
-		if not is_instance_valid(game.moped_speed_needle) or not is_equal_approx(game.moped_speed_needle.rotation.y, deg_to_rad(-252.0) * game.speed * 3.6 / 40.0):
+		var displacement: Vector3 = game.ambulance.position - previous
+		var actual_kmh := Vector2(displacement.x, displacement.z).length() * 60.0 * 3.6
+		var expected_angle := deg_to_rad(-252.0) * clampf(actual_kmh / 40.0, 0.0, 1.0)
+		if actual_kmh <= 0.0 or not is_instance_valid(game.moped_speed_needle) or not is_equal_approx(game.moped_speed_needle.rotation.y, expected_angle):
 			printerr("Speedometer did not follow the moped speed")
+			quit(1)
+			return
+		var expected_hud_angle: float = 150.0 + 240.0 * actual_kmh / game.speedometer_range
+		if not game.speedometer_needle.is_visible_in_tree() or game.speedometer_kmh != roundi(actual_kmh) or not is_equal_approx(game.speedometer_needle.rotation_degrees, expected_hud_angle):
+			printerr("The left speedometer did not show measured moped speed")
 			quit(1)
 			return
 		if game.speed < 1 or start.distance_to(game.ambulance.position) < .35 or absf(game.player_wheels[0].rotation.x) < .05:
@@ -57,20 +67,28 @@ func check_dakota() -> void:
 			return
 		game.mouse_brake = true
 		for frame in 30:
-			game._drive(1.0/60)
+			game._process(1.0/60)
 		if not is_zero_approx(game.speed) or not is_zero_approx(game.moped_speed_needle.rotation.y):
 			printerr("Dakota failed to stop while braking")
 			quit(1)
 			return
+		if game.speedometer_kmh != 0 or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0):
+			printerr("The left speedometer retained a reading after the moped stopped")
+			quit(1)
+			return
 		var stopped_at: Vector3 = game.ambulance.position
 		for frame in 15:
-			game._drive(1.0/60)
+			game._process(1.0/60)
 		if not stopped_at.is_equal_approx(game.ambulance.position):
 			printerr("Holding the brake moved the stopped Dakota")
 			quit(1)
 			return
 		game.mouse_brake = false
 		game._change_seat()
+		if game.speedometer_face.is_visible_in_tree():
+			printerr("The left speedometer stayed visible after dismounting")
+			quit(1)
+			return
 		if not game.walker.visible or not game.parked_cars[index].visible or game.road_driver.is_visible_in_tree():
 			printerr("Dismount did not leave a parked moped")
 			quit(1)
@@ -90,6 +108,10 @@ func check_dakota() -> void:
 	game._change_seat()
 	if game.vehicle_index != index or game.walker.visible or parked_moped.visible:
 		printerr("The moped could not be picked up from its depot bay")
+		quit(1)
+		return
+	if not game.speedometer_needle.is_visible_in_tree() or game.speedometer_kmh != 0 or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0):
+		printerr("The left speedometer must start at zero on the parked moped")
 		quit(1)
 		return
 	for item in game.traffic_data:

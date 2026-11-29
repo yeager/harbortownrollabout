@@ -24,12 +24,18 @@ func check_profiles() -> void:
 		game._on_vehicle_selected(i)
 		game.start_button.pressed.emit()
 		game.ambulance.global_position = positions[i]
+		if i == 0:
+			game.excavation_sand.remaining -= 2
+			game.excavation_sand.hauled = 2
+			game.tipper_load = 1
+			game.tipper_stockpile = 1
 		game._save_checkpoint()
 		game.free()
 		game = scene.instantiate()
 		root.add_child(game)
 	for i in 2:
 		choose_driver(game, ["Axel", "Alma"][i])
+		assert(game.tipper_load == 1 - i and game.tipper_stockpile == 1 - i, "Gravel progress followed the wrong character")
 		Input.action_press("ui_up")
 		game.find_child("ResumeCheckpoint", true, false).pressed.emit()
 		assert(game.vehicle_index == i)

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
 
@@ -139,7 +139,25 @@ for slot in range(-12, 13):
         raise RuntimeError("Cowl vent misses the bonnet")
     vent = box("Cowl air slot", point + normal * .0006,
                (.010, .051, .003), v.RUBBER, .001)
-    vent.rotation_euler = normal.to_track_quat('Z', 'Y').to_euler()
+    across = Vector((0, 1, 0)).cross(normal).normalized()
+    vent.rotation_euler = Matrix((across, normal.cross(across), normal)).transposed().to_euler()
+
+# Washer jets sit just ahead of the cowl and point toward the windscreen.
+for x in (-.337, .337):
+    hit, point, normal, _ = body_surface.ray_cast(
+        Vector((x, -1.064, 1.2)), Vector((0, 0, -1))
+    )
+    if not hit:
+        raise RuntimeError("Windscreen washer misses the bonnet")
+    across = Vector((0, 1, 0)).cross(normal).normalized()
+    orientation = Matrix((across, normal.cross(across), normal)).transposed()
+    for name, offset, dimensions, finish, bevel in [
+        ("Washer mounting gasket", (0, 0, .001), (.031, .035, .004), v.RUBBER, .0015),
+        ("Washer nozzle housing", (0, 0, .008), (.023, .027, .014), v.DARK, .005),
+        ("Washer nozzle outlet", (0, .0135, .009), (.010, .002, .004), v.RUBBER, .0007),
+    ]:
+        part = box(name, point + orientation @ Vector(offset), dimensions, finish, bevel)
+        part.rotation_euler = orientation.to_euler()
 
 # Project the lower hatch perimeter onto the tail panel and the sloped deck.
 hatch_outline = [
@@ -163,7 +181,7 @@ def cabin_section(y, width, sill, gutter, roof):
             (-width * .72, y, roof - .012), (0, y, roof),
             (width * .72, y, roof - .012), (width * .88, y, gutter), (width, y, sill)]
 
-v.mesh_from_rings("Painted hatchback cabin", [
+cabin = v.mesh_from_rings("Painted hatchback cabin", [
     (-.817, .753, .895, .911, .933), (-.35, .722, .907, 1.31, 1.379),
     (-.17, .715, .911, 1.405, 1.443), (.54, .700, .923, 1.421, 1.452),
     (.90, .696, .939, 1.384, 1.410), (1.46, .730, .958, 1.045, 1.082),
@@ -181,11 +199,14 @@ for side in (-1, 1):
             (.736, .611, 1.409, .026, .008), (.866, .609, 1.389, .015, .005),
         ]
     ], paint, root)
-pane("Windscreen", [(x, y - .056, z) for x, y, z in [(-.654, -.824, .939), (.654, -.824, .939),
-                    (.601, -.285, 1.399), (.522, -.243, 1.425),
-                    (-.522, -.243, 1.425), (-.601, -.285, 1.399)]], (0, .078, 0))
-pane("Hatch glass", [(-.626, 1.512, 1.054), (-.560, .961, 1.390),
-                     (.560, .961, 1.390), (.626, 1.512, 1.054)], (0, -.086, 0))
+windscreen = [(x, y - .056, z) for x, y, z in [
+    (-.654, -.824, .939), (.654, -.824, .939), (.601, -.285, 1.399),
+    (.522, -.243, 1.425), (-.522, -.243, 1.425), (-.601, -.285, 1.399),
+]]
+pane("Windscreen", windscreen, (0, .078, 0))
+hatch_window = [(-.626, 1.512, 1.054), (-.560, .961, 1.390),
+                (.560, .961, 1.390), (.626, 1.512, 1.054)]
+pane("Hatch glass", hatch_window, (0, -.086, 0))
 heater = v.material("Copper heater trace", (.20, .11, .065), .24, .54)
 heater_rows = []
 for row in range(7):
@@ -220,15 +241,15 @@ def tail_corner_recess(x):
     # Keep the inner lenses square to the back and sweep the outer lens toward the side.
     return .55 * max(0, x - .65) + .45 * max(0, x - .72)
 
+door_window = [(.754, -.744, .957), (.720, .377, .969),
+               (.634, .359, 1.413), (.631, -.172, 1.410), (.663, -.270, 1.356)]
+quarter_window = [(.718, .448, .970), (.747, 1.334, .988),
+                  (.710, 1.370, 1.060), (.621, .857, 1.384), (.628, .435, 1.413)]
 for side in (-1, 1):
     def side_pane(name, points):
         pane(name, [(side * x, y, z) for x, y, z in points], (-side * .075, 0, 0))
-    side_pane("Door window", [(.754, -.744, .957), (.720, .377, .969),
-                             (.634, .359, 1.413), (.631, -.172, 1.410),
-                             (.663, -.270, 1.356)])
-    side_pane("Rear quarter window", [(.718, .448, .970), (.747, 1.334, .988),
-                                     (.710, 1.370, 1.060), (.621, .857, 1.384),
-                                     (.628, .435, 1.413)])
+    side_pane("Door window", door_window)
+    side_pane("Rear quarter window", quarter_window)
     door_outline = [
         (-.731, .896), (-.700, .769), (-.698, .35), (-.656, .303),
         (.345, .303), (.411, .375), (.449, .742), (.425, .914),
@@ -306,9 +327,17 @@ for side in (-1, 1):
     for slot in range(5):
         y = 1.390 - slot * .047
         z = 1.066 + slot * .032
-        # Follow the taper of the painted quarter pillar.
-        x = .693 - slot * .0085
-        box("Quarter pillar vent", (side * x, y, z), (.009, .041, .012), v.RUBBER, .003)
+        hit, seat, normal, _ = cabin.ray_cast((side*1.1,y,z),(-side,0,0))
+        if not hit:
+            raise RuntimeError("Rear vent misses the quarter pillar")
+        along = normal.cross(Vector((0,0,1))).normalized()
+        orientation = Matrix((along, normal.cross(along), normal)).transposed()
+        for name, lift, size, finish in (
+            ("Quarter pillar vent lip", .001, (.046,.014,.004), v.DARK),
+            ("Quarter pillar vent opening", .003, (.037,.008,.002), v.BLACK),
+        ):
+            vent = box(name,seat+normal*lift,size,finish,.0015)
+            vent.rotation_euler = orientation.to_euler()
     box("Front lamp gasket", (side*.545, -2.004, .702), (.270, .060, .187), v.RUBBER)
     box("Front lamp bright frame", (side*.545, -2.035, .707), (.254, .028, .173), v.METAL)
     box("Headlight lens", (side * .545, -2.055, .708), (.239, .035, .151),
@@ -355,6 +384,15 @@ for side in (-1, 1):
                       (2.053, .687), (2.037, .702), (1.976, .702)]]
         for x in (.337, .355, .65, .72, .756)
     ], v.RUBBER, root)
+    # The seal follows the carrier's rounded outer corner and separates it from the paint.
+    seal_outline = [
+        (.344,.565),(.357,.557),(.650,.557),(.720,.557),(.748,.565),
+        (.752,.580),(.752,.675),(.742,.690),(.720,.697),(.650,.697),
+        (.357,.697),(.344,.689),(.340,.675),(.340,.580),(.344,.565),
+    ]
+    v.pipe("Rear lamp perimeter seal",[
+        (side*x,2.043-tail_corner_recess(x),z) for x,z in seal_outline
+    ],.003,v.BLACK,root)
     for name, x, width, ribs, finish in [
         ("Tail lamp position lens", .491, .102, 7, v.TAIL_LAMP),
         ("Tail lamp brake lens", .607, .124, 9, v.TAIL_LAMP),
@@ -445,6 +483,16 @@ v.profile_loft("Grille surround", [
         (-2.093, .396, .072), (-2.054, .391, .069),
     ]
 ], v.DARK, root, close_ends=False)
+# Two recessed fasteners anchor the top rim of the removable grille.
+for x in (-.335, .335):
+    for name, radius, y, finish in (
+        ("Grille fastener recess", .009, -2.093, v.RUBBER),
+        ("Grille fastener head", .0055, -2.095, v.METAL),
+    ):
+        fastener = v.cylinder(name, (x,y,.789), radius,.003,finish,
+                              axis_x=False,vertices=16,root=root)
+        fastener.rotation_euler.x = math.pi / 2
+    box("Grille fastener slot", (x,-2.097,.789), (.007,.0012,.0014), v.DARK, .0003)
 box("Grille recessed radiator", (0, -2.041, .710), (.792, .026, .143), v.RUBBER, .005)
 for x in (-.30, -.20, -.10, 0, .10, .20, .30):
     box("Grille vertical support", (x, -2.061, .710), (.006, .018, .143), v.DARK, .001)
@@ -498,9 +546,34 @@ tow_eye = [(-.32, -2.071, .248), (-.32, -2.136, .244),
            (-.32, -2.152, .219), (-.32, -2.127, .200),
            (-.32, -2.067, .213)]
 v.pipe("Front tow eye", tow_eye + tow_eye[:1], .007, v.METAL, root)
+# The rear recovery eye hangs from the valance opposite the exhaust.
+box("Rear tow eye mounting plate", (.535, 2.075, .282), (.082, .115, .022),
+    v.DARK, .005)
+rear_tow_eye = [
+    (.535, 2.055, .273), (.535, 2.107, .267), (.535, 2.153, .247),
+    (.535, 2.173, .224), (.535, 2.165, .205), (.535, 2.144, .199),
+    (.535, 2.119, .210), (.535, 2.067, .245),
+]
+v.pipe("Rear tow eye", rear_tow_eye + rear_tow_eye[:1], .008, v.METAL, root)
+for x in (.508, .562):
+    v.cylinder("Rear tow eye mounting bolt", (x, 2.090, .268), .006, .010,
+               v.METAL, axis_x=False, vertices=6, root=root)
 for x in (-.145, .145):
     box("Rear plate lamp housing", (x, 2.180, .481), (.092, .031, .026), v.DARK, .004)
-    box("Rear plate lamp diffuser", (x, 2.193, .471), (.074, .014, .010), ivory, .002)
+    # Mold the narrow optical ribs into the diffuser so they light together.
+    diffuser_stations = [(-.037,.004,.003)]
+    for rib in range(-3, 4):
+        offset = rib * .009
+        diffuser_stations.extend([(offset-.004,.005,.004),
+                                  (offset,.007,.005),
+                                  (offset+.004,.005,.004)])
+    diffuser_stations.append((.037,.004,.003))
+    v.profile_loft("Rear plate lamp diffuser", [
+        [(x+offset,2.193+depth,.471+height) for depth,height in (
+            (-.005,-.003),(reach-.002,-drop),(reach,-drop+.002),
+            (reach,.003),(-.005,.003))]
+        for offset,reach,drop in diffuser_stations
+    ],ivory,root)
 # Turn the rolled end back into the tube so the outlet remains open.
 exhaust_stations = [
     (1.79, -.46, .282, .025), (1.98, -.46, .253, .025),
@@ -548,6 +621,22 @@ for x in (-.49, .17):
     v.pipe("Parked wiper arm", [mount, mount + Vector((.037, .022, .035)),
                               frame_points[1].lerp(frame_points[2], .5)],
            .007, v.DARK, root)
+# The rear washer aims down the hatch glass from the painted roof edge.
+hit, washer_seat, washer_normal, _ = cabin.ray_cast(
+    Vector((.126, .878, 1.7)), Vector((0, 0, -1))
+)
+if not hit:
+    raise RuntimeError("Rear washer misses the roof edge")
+across = Vector((0, 1, 0)).cross(washer_normal).normalized()
+washer_basis = Matrix((across, washer_normal.cross(across), washer_normal)).transposed()
+for name, offset, size, finish, bevel in [
+    ("Rear washer seal", (0, 0, .001), (.025, .031, .004), v.RUBBER, .0015),
+    ("Rear washer housing", (0, 0, .007), (.020, .023, .012), v.DARK, .004),
+    ("Rear washer outlet", (0, .0115, .007), (.008, .002, .004), v.RUBBER, .0006),
+]:
+    part = box(name, washer_seat + washer_basis @ Vector(offset), size, finish, bevel)
+    part.rotation_euler = washer_basis.to_euler()
+
 rear_wiper_base = Vector((.126, 1.514, 1.060))
 rear_wiper_axis = Vector((0, .336, .551)).normalized()
 rear_spindle = v.cylinder("Rear wiper spindle", rear_wiper_base, .018, .018, v.RUBBER,
@@ -576,6 +665,64 @@ v.profile_loft("Tapered roof aerial", [
     for y, z, radius in aerial_stations
 ], v.DARK, root)
 box("Roof aerial collar", (0, -.121, 1.459), (.027, .026, .008), v.METAL, .003)
+
+def cut_cabin_opening(outline, depth):
+    cutter = v.profile_loft("Window opening tool",
+                            [outline, [Vector(point) + depth for point in outline]], paint, root)
+    cut = cabin.modifiers.new("Window opening", "BOOLEAN")
+    cut.object = cutter
+    bpy.context.view_layer.objects.active = cabin
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+# Leave the painted frames behind the gaskets and open the cabin behind the glazing.
+opening = [(x * .96, y - .04, 1.18 + (z - 1.18) * .94) for x, y, z in windscreen]
+cut_cabin_opening(opening, Vector((0, 1.20, 0)))
+opening = [(x * .96, y + .045, 1.22 + (z - 1.22) * .92) for x, y, z in hatch_window]
+cut_cabin_opening(opening, Vector((0, -.94, 0)))
+for side in (-1, 1):
+    for outline, center_y in [(door_window, -.18), (quarter_window, .83)]:
+        opening = [(side * (x + .055), center_y + (y - center_y) * .96, 1.18 + (z - 1.18) * .94)
+                   for x, y, z in outline]
+        cut_cabin_opening(opening, Vector((-side * .52, 0, 0)))
+
+# Cabin furnishings sit below the window sills, with headrests visible through the glass.
+seat_cloth = v.material("Brown woven seat cloth", (.15, .088, .052), 0, .86)
+seat_insert = v.material("Warm brown seat insert", (.22, .137, .080), 0, .91)
+shelf_felt = v.material("Charcoal luggage shelf felt", (.045, .035, .028), 0, .93)
+for x in (-.355, .355):
+    box("Front seat cushion", (x, -.14, .59), (.43, .44, .105), seat_cloth, .048)
+    backrest = box("Front seat back", (x, .125, .83), (.44, .115, .46), seat_cloth, .044)
+    backrest.rotation_euler.x = -.14
+    insert = box("Front seat cloth insert", (x, .068, .82), (.31, .023, .32), seat_insert, .011)
+    insert.rotation_euler.x = backrest.rotation_euler.x
+    box("Front seat headrest", (x, .151, 1.12), (.213, .102, .143), seat_cloth, .038)
+box("Rear bench cushion", (0, .684, .64), (1.12, .39, .118), seat_cloth, .052)
+box("Rear bench back", (0, .899, .822), (1.12, .13, .35), seat_cloth, .047)
+box("Luggage shelf", (0, 1.20, .988), (1.20, .50, .043), shelf_felt, .018)
+
+dashboard = v.material("Matte brown dashboard vinyl", (.055, .041, .030), 0, .78)
+dial_glass = v.material("Smoked gauge faces", (.095, .104, .099), .05, .34)
+box("Dashboard", (0, -.576, .951), (1.27, .26, .108), dashboard, .035)
+box("Instrument hood", (-.355, -.505, 1.025), (.36, .153, .122), dashboard, .029)
+box("Instrument cluster", (-.355, -.423, 1.024), (.292, .018, .086), dial_glass, .014)
+box("Centre air vents", (.035, -.431, .994), (.225, .024, .056), v.DARK, .011)
+for index in range(3):
+    box("Dashboard vent slat", (.035, -.417, .980 + .014 * index),
+        (.185, .009, .005), dashboard, .001)
+steering_pivot = bpy.data.objects.new("SteeringPivot", None)
+bpy.context.collection.objects.link(steering_pivot)
+steering_pivot.parent = root
+steering_pivot.location = (-.355, -.365, .982)
+steering_pivot.rotation_euler.x = math.radians(18)
+wheel_outline = [(.155 * math.cos(angle), 0, .155 * math.sin(angle))
+                 for angle in (math.tau * segment / 48 for segment in range(49))]
+v.pipe("Cabin steering wheel rim", wheel_outline, .015, v.RUBBER, steering_pivot)
+v.cube("Cabin steering wheel hub", (0, 0, 0), (.152, .043, .049), dashboard, .015, steering_pivot)
+for side in (-1, 1):
+    v.pipe("Cabin steering wheel spoke", [(0, 0, 0), (side * .147, 0, -.045)],
+           .010, dashboard, steering_pivot)
 
 v.export_vehicle(root, "vovlo_434.glb")
 bpy.context.preferences.filepaths.save_version = 0

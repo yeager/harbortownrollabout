@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -45,12 +46,17 @@ def van_tire(side, y):
     ],v.RUBBER,root)
 
 
+cab_glass = v.material("Transparent cab glass", (.18,.28,.33), .0,.26)
+cab_glass.surface_render_method = "BLENDED"
+cab_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .33
+
+
 def window(name, vertices):
     mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(vertices, [], [(0, 1, 2, 3), (3, 2, 1, 0)])
+    mesh.from_pydata(vertices, [], [(0, 1, 2, 3)])
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
-    mesh.materials.append(v.GLASS)
+    mesh.materials.append(cab_glass)
     obj.parent = root
 
 
@@ -71,15 +77,44 @@ def window_gasket(name, vertices):
 
 
 box("Chassis", (0, 0, .54), (1.45, 5.65, .26), v.DARK)
-v.mesh_from_rings("Pressed steel bonnet and cab", [
+cab = v.mesh_from_rings("Pressed steel bonnet and cab", [
     (-2.98,.85,.53,1.03,1.10), (-2.79,.98,.52,1.21,1.33),
     (-2.04,1.0,.57,1.37,1.49), (-1.25,1.0,.63,2.30,2.46),
     (-.46,1.0,.64,2.32,2.48)], blue, root)
+def open_cab_panel(outline, depth):
+    count = len(outline)
+    vertices = outline + [tuple(Vector(vertex) + Vector(depth)) for vertex in outline]
+    faces = [tuple(reversed(range(count))), tuple(range(count, 2*count))]
+    for i in range(count):
+        following = (i+1) % count
+        faces.append((i, following, following+count, i+count))
+    mesh = bpy.data.meshes.new("Cab opening cutter")
+    mesh.from_pydata(vertices, [], faces)
+    geometry = bmesh.new()
+    geometry.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(geometry, faces=geometry.faces)
+    geometry.to_mesh(mesh)
+    geometry.free()
+    cutter = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.collection.objects.link(cutter)
+    modifier = cab.modifiers.new("Glazed opening", "BOOLEAN")
+    modifier.object = cutter
+    bpy.context.view_layer.objects.active = cab
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
 # The windscreen follows both halves of the crowned steel cab surface.
 windscreen = [
     (0,-2.017,1.568),(.708,-2.017,1.534),(.688,-1.286,2.431),
     (0,-1.286,2.464),(-.688,-1.286,2.431),(-.708,-2.017,1.534),
 ]
+# Cut from just outside the glass to just behind the seats.
+front_opening = [(x*.975, y-.11, 1.99+(z-1.99)*.96) for x,y,z in windscreen]
+open_cab_panel(front_opening[:4], (0,1.43,0))
+open_cab_panel(front_opening[3:]+front_opening[:1], (0,1.43,0))
+box("Cab dashboard",(0,-1.86,1.52),(1.36,.30,.12),v.DARK,.035)
+box("Driver seat back",(.47,-.92,1.77),(.38,.11,.54),v.DARK,.042)
 window("Swept windscreen", windscreen[:4])
 window("Swept windscreen", windscreen[3:]+windscreen[:1])
 window_gasket("Windscreen gasket", windscreen)
@@ -117,6 +152,10 @@ for side in (-1,1):
         (s*1.012,-1.738,1.535),(s*1.012,-.56,1.535),
         (s*1.012,-.56,2.095),(s*1.012,-1.257,2.095),
     ]
+    opening = [(x, -1.12+(y+1.12)*.94, 1.82+(z-1.82)*.94) for x,y,z in door_window]
+    if side < 0:
+        opening.reverse()
+    open_cab_panel(opening, (-side*.48,0,0))
     window("Cab door window", door_window)
     window_gasket("Cab window gasket", door_window)
     box("Mirror mounting plate",(s*1.008,-1.77,1.566),(.047,.157,.145),v.DARK,.017)

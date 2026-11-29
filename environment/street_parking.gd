@@ -29,8 +29,20 @@ func _build_row(world: Node3D, street: String, start_x: float, street_z: float, 
 	asphalt.material_override = bay_finish
 
 	var kerb_z := lane_edge + side * (BAY_WIDTH + .11)
-	world._make_roadside_solid("Parking kerb", Vector3(length + 1.6, .19, .18),
+	var kerb: MeshInstance3D = world._make_roadside_solid("Parking kerb", Vector3(length + 1.6, .19, .18),
 		Vector3(midpoint, -.005, kerb_z), Color("#aaa79e"), true, row)
+	var joint_finish: StandardMaterial3D = world._material(Color("#6e6b64"), .92)
+	var blocks := ceili((length + 1.6) / 1.05)
+	for joint in range(1, blocks):
+		var x := (float(joint) / blocks - .5) * (length + 1.6)
+		var top: MeshInstance3D = world._make_box("Kerb top joint", Vector3(.009, .002, .18),
+			Vector3(x, .096, 0), Color.WHITE, false, kerb)
+		top.material_override = joint_finish
+		top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var face: MeshInstance3D = world._make_box("Kerb face joint", Vector3(.009, .126, .002),
+			Vector3(x, .032, -side * .091), Color.WHITE, false, kerb)
+		face.material_override = joint_finish
+		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var path: MeshInstance3D = world._make_driving_surface("Parking pavement",
 		Vector3(length + 1.6, .16, 1.65), Vector3(midpoint, .01, kerb_z + side * .86), Color.WHITE, true, row)
 	path.material_override = world.sidewalk_finish

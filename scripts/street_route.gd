@@ -45,13 +45,16 @@ func closest_street_point(point: Vector2) -> Vector2:
 	var edge := _nearest(point)
 	return Geometry2D.get_closest_point_to_segment(point, graph.get_point_position(edge.x), graph.get_point_position(edge.y))
 
-func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := false) -> PackedVector2Array:
+func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := false, arrival_heading := Vector2.ZERO) -> PackedVector2Array:
 	var driving := not heading.is_zero_approx()
 	var first := _nearest(start + heading * 1.5, heading) if driving else _nearest(start)
 	var axis := graph.get_point_position(first.x).direction_to(graph.get_point_position(first.y))
 	var forward_id := first.y if axis.dot(heading) >= 0 else first.x
 	var forward := axis if forward_id == first.y else -axis
-	var last := _nearest(goal)
+	var last := _nearest(goal, arrival_heading)
+	var directed_arrival := driving and not arrival_heading.is_zero_approx()
+	var arrival_axis := graph.get_point_position(last.x).direction_to(graph.get_point_position(last.y))
+	var arrival_from := last.x if arrival_axis.dot(arrival_heading) >= 0.0 else last.y
 	var temporary: Array[int]=[]
 	for pair in [[start,first],[goal,last]]:
 		var edge: Vector2i=pair[1]
@@ -60,18 +63,22 @@ func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := 
 		graph.add_point(id,snap)
 		if driving and temporary.is_empty():
 			graph.connect_points(id,forward_id,false)
+		elif directed_arrival and not temporary.is_empty():
+			graph.connect_points(arrival_from,id,false)
 		else:
 			graph.connect_points(id,edge.x)
 			graph.connect_points(id,edge.y)
 		temporary.append(id)
-	if first==last and (not driving or (goal-start).dot(forward)>=0):
+	var can_arrive_directly := not directed_arrival or forward.dot(arrival_heading) > .5
+	if can_arrive_directly and first==last and (not driving or (goal-start).dot(forward)>=0):
 		graph.connect_points(temporary[0],temporary[1])
 	# Long vehicles need more turning room than the gap between opposing lanes.
 	# Route around the block if the shortest route doubles back at the junction.
 	var points := graph.get_point_path(temporary[0],temporary[1])
 	if wide_turns and driving and points.size() >= 3 and (points[2]-points[1]).dot(forward) < -.01:
 		graph.disconnect_points(first.x,first.y)
-		if first == last: graph.disconnect_points(temporary[1],forward_id)
+		if first == last and graph.are_points_connected(forward_id,temporary[1],false):
+			graph.disconnect_points(forward_id,temporary[1],not directed_arrival)
 		var detour := graph.get_point_path(temporary[0],temporary[1])
 		graph.connect_points(first.x,first.y)
 		if not detour.is_empty(): points = detour
@@ -136,9 +143,10 @@ func _lane_path(centres: PackedVector2Array) -> PackedVector2Array:
 var remaining_lane := PackedVector2Array()
 var lane_goal := Vector2.INF
 var cached_wide_turns := false
+var cached_arrival_heading := Vector2.ZERO
 
-func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns := false) -> PackedVector2Array:
-	if goal.is_equal_approx(lane_goal) and wide_turns == cached_wide_turns:
+func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns := false, arrival_heading := Vector2.ZERO) -> PackedVector2Array:
+	if goal.is_equal_approx(lane_goal) and wide_turns == cached_wide_turns and arrival_heading == cached_arrival_heading:
 		var distance_ahead := 0.0
 		var best_gap := 4.0
 		var best_segment := -1
@@ -161,23 +169,24 @@ func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns :=
 			return remaining_lane
 	lane_goal = goal
 	cached_wide_turns = wide_turns
-	remaining_lane = path(start, goal, heading, wide_turns)
+	cached_arrival_heading = arrival_heading
+	remaining_lane = path(start, goal, heading, wide_turns, arrival_heading)
 	return remaining_lane
 
-# Proper names are shared by all interface languages. Match the centreline,
+# Use the English catalog key for the street nearest the centreline,
 # since the driving path runs beside it in the vehicle's lane.
-const AVENUE_NAMES := {-82:"Norra kajgatan",-48:"Verkstadsgatan",0:"Storgatan",35:"Stationsallén",60:"Södra kajgatan"}
-const CROSS_STREET_NAMES := {-510:"Ändhållplatsvägen",-420:"Lindgatan",-330:"Vagnhallsgatan",-240:"Spårgatan",-150:"Mackvägen",-55:"Depågatan",0:"Torggatan",48:"Parkgatan",102:"Kajhusgatan",162:"Strandgatan"}
+const AVENUE_NAMES := {-82:"North Quay Street",-48:"Workshop Street",0:"Main Street",35:"Station Avenue",60:"South Quay Street"}
+const CROSS_STREET_NAMES := {-510:"Terminus Road",-420:"Linden Street",-330:"Tram Shed Street",-240:"Track Street",-150:"Filling Station Road",-55:"Depot Street",0:"Market Square Street",48:"Park Street",102:"Quayside Lane",162:"Waterfront Street"}
 
-func _street_name(point: Vector2, horizontal: bool) -> String:
+func street_name(point: Vector2, horizontal: bool) -> String:
 	var names := AVENUE_NAMES if horizontal else CROSS_STREET_NAMES
 	var axis := point.y if horizontal else point.x
 	var nearest: int = names.keys()[0]
 	for coordinate: int in names:
 		if absf(axis-coordinate) < absf(axis-nearest): nearest = coordinate
-	if horizontal and nearest in [-48,0] and point.x >= 87: return "Östra allén"
-	if horizontal and nearest == 0 and point.x >= 50: return "Kajgatan"
-	if not horizontal and nearest == 0 and point.y > 24: return "Torgets förlängning"
+	if horizontal and nearest == -48 and point.x >= 102: return "East Avenue"
+	if horizontal and nearest == 0 and point.x >= 48: return "Quay Street"
+	if not horizontal and nearest == 0 and point.y > 24: return "Market Square Extension"
 	return names[nearest]
 
 # Read the straight approaches on either side of the sampled junction curves.
@@ -198,7 +207,7 @@ func turn_preview(points: PackedVector2Array, heading: Vector2, show_street := f
 				if turns.is_empty():
 					first_distance = distance
 					if show_street:
-						first_street = _street_name((points[i]+points[i-1])*.5,absf(outgoing.x)>.5)
+						first_street = street_name((points[i]+points[i-1])*.5,absf(outgoing.x)>.5)
 				turns.append("↶" if absf(angle) > PI*.78 else ("↱" if angle > 0 else "↰"))
 				if turns.size() == 2: break
 			incoming = outgoing

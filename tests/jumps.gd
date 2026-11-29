@@ -7,6 +7,20 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	for group in ["north_bridge_deck", "south_bridge_deck"]:
+		var decks := get_nodes_in_group(group)
+		if decks.is_empty():
+			printerr("Missing bridge deck: ", group)
+			quit(1)
+			return
+		for deck: MeshInstance3D in decks:
+			var bounds := deck.get_aabb()
+			for fraction in [.25, .5, .75]:
+				var top := deck.to_global(Vector3(lerpf(bounds.position.x,bounds.end.x,fraction),bounds.end.y,0))
+				if absf(top.y - game._surface_height(top.x,top.z)) > .006:
+					printerr("Visible bridge deck differs from the wheel-contact surface at ", top)
+					quit(1)
+					return
 	var key := InputEventKey.new()
 	key.keycode = KEY_E
 	key.pressed = true
@@ -14,18 +28,33 @@ func check() -> void:
 	for alma in [false, true]:
 		game.play_as_alma = alma
 		game._apply_player_appearance()
-		game.walker.position = Vector3(-24, 0, 28)
+		game.walker.position = Vector3(28, game._foot_height(28, 0), 0)
 		game.weather.snow = 1.0 if alma else 0.0
 		var initial_prints: int = game.sole_marks.visible_instance_count
 		game._unhandled_key_input(key)
 		var peak := 0.0
 		var impacts := 0
 		game.footstep.stop()
+		var takeoff: Vector3 = game.walker.position
+		Input.action_press("ui_up")
 		for frame in 60:
+			if frame == 22:
+				Input.action_release("ui_up")
 			game._walk(1.0/60)
+			var travel: Vector3 = game.walker.position - takeoff
+			if frame == 20 and Vector2(travel.x, travel.z).length() < .2:
+				printerr("The moving jump check needs horizontal movement")
+				Input.action_release("ui_up")
+				quit(1)
+				return
 			if game.footstep.playing:
 				assert(game.walk_jump_left == 0)
-				assert(game.footstep.stream == (game.SNOW_STEP if alma else game.DRY_STEP))
+				assert(game.footstep.stream in (game.SNOW_STEPS if alma else game.DRY_STEPS))
+				if not is_equal_approx(game.footstep.volume_db, -10.0) or game.footstep.pitch_scale < .79 or game.footstep.pitch_scale > .87:
+					printerr("Landing must have a stronger, lower-pitched impact than a walking step")
+					Input.action_release("ui_up")
+					quit(1)
+					return
 				impacts += 1
 				game.footstep.stop()
 			if game.walk_jump_left > 0:
@@ -39,6 +68,34 @@ func check() -> void:
 			if frame == 39: assert(game.walk_jump_left == 0)
 		assert(absf(peak-.5)<.01 and impacts == 1)
 		assert(game.sole_marks.visible_instance_count == initial_prints + (2 if alma else 0))
+	for building_name in ["Brandstationen", "AviationMuseum"]:
+		var building: Node3D = game.get_node(building_name)
+		var point := building.to_global(Vector3(0, 0, 4))
+		point.y = game._foot_height(point.x, point.z)
+		game.walker.global_position = point
+		var footprints: int = game.sole_marks.visible_instance_count
+		game.footstep.stop()
+		game._unhandled_key_input(key)
+		for frame in 60:
+			game._walk(1.0 / 60.0)
+		if not game.footstep.playing or game.footstep.stream not in game.DRY_STEPS or game.sole_marks.visible_instance_count != footprints:
+			printerr("Landing must sound dry and leave no snow prints in ", building_name)
+			quit(1)
+			return
+	var museum: Node3D = game.get_node("AviationMuseum")
+	var threshold := museum.to_global(Vector3(0, 0, -8.7))
+	threshold.y = game._foot_height(threshold.x, threshold.z)
+	game.walker.global_position = threshold
+	game.walker.rotation.y = PI / 2.0
+	var threshold_prints: int = game.sole_marks.visible_instance_count
+	game.footstep.stop()
+	game._unhandled_key_input(key)
+	for frame in 60:
+		game._walk(1.0 / 60.0)
+	if not game.footstep.playing or game.footstep.stream not in game.SNOW_STEPS or game.sole_marks.visible_instance_count != threshold_prints + 1:
+		printerr("Landing across the hangar threshold should sound snowy and leave exactly one outdoor print")
+		quit(1)
+		return
 	game._start_game()
 	game.gentle_driving = false
 	for direction: float in [-1, 1]:
@@ -55,5 +112,33 @@ func check() -> void:
 				peak = maxf(peak, pos.y-game._surface_height(pos.x,pos.z))
 			assert(game.bridge_jump_left == 0)
 			assert(peak < .001 if approach_speed == 5 else peak > .15 and peak < .4)
-	print("Walking jumps and fast/slow approaches to both bridge crests passed.")
+	if not check_bridge_contact(game, 2) or not check_bridge_contact(game, game.QUATTRO) or not check_bridge_contact(game, 0):
+		quit(1)
+		return
+	print("Walking jumps, fast/slow bridge approaches and wheel contact for the fire engine, Quattro and ambulance passed.")
 	game._finish_quit()
+
+func check_bridge_contact(game, vehicle_index: int) -> bool:
+	game.vehicle_index = vehicle_index
+	game._load_vehicle_model()
+	if game.player_wheels.size() != 4:
+		printerr("Bridge contact requires all four wheels for ", game.VEHICLE_NAMES_ALL[vehicle_index])
+		return false
+	var actor: Node3D = game.ambulance
+	for bridge_z in [0.0, -48.0]:
+		for direction in [-1.0, 1.0]:
+			var lane_z: float = bridge_z + direction * 2.35
+			actor.rotation.y = -direction * PI / 2.0
+			for step in range(121):
+				var x := lerpf(game.HIGH_BRIDGE_X.front(), game.HIGH_BRIDGE_X.back(), step / 120.0)
+				actor.position = Vector3(x, game._surface_height(x, lane_z), lane_z)
+				game._align_model_to_bridge(actor, game.vehicle_model, game.VEHICLE_WHEELBASES[vehicle_index], game.player_wheels)
+				for wheel: Node3D in game.player_wheels:
+					var center := wheel.global_position
+					var grade: float = (game._bridge_rise(center.x + .01, lane_z) - game._bridge_rise(center.x - .01, lane_z)) / .02
+					var contact := center - Vector3(-grade, 1.0, 0.0).normalized() * float(wheel.get_meta("radius"))
+					var deviation := absf(contact.y - game._surface_height(contact.x, contact.z))
+					if deviation > .025:
+						printerr(game.VEHICLE_NAMES_ALL[vehicle_index], " wheel misses bridge pavement at ", contact, " by ", deviation, " m")
+						return false
+	return true

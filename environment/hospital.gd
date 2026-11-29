@@ -214,7 +214,7 @@ func _build_intake(world: Node3D) -> void:
 		world._make_box("Wall bumper rail", Vector3(.14, .18, 6.45),
 			Vector3(side * 3.99, .77, 3.36), METAL, false, self)
 		var line_end := drain_z - .09
-		world._make_box("Ambulance bay lane line", Vector3(lane_line_width, .008, line_end - stop_line_z),
+		world._make_box("Ambulance bay lane line left" if side < 0 else "Ambulance bay lane line right", Vector3(lane_line_width, .008, line_end - stop_line_z),
 			Vector3(side * lane_line_x, -.013, (stop_line_z + line_end) * .5), Color("#e8bc43"), false, self)
 		for z in [2.05, 5.55]:
 			world._make_box("Intake luminaire housing", Vector3(1.26, .08, .23),

@@ -76,12 +76,27 @@ func check_transition() -> void:
 			return
 	game.walker.visible = true
 	game.walker.position = Vector3(-24, 0, 28)
+	var snow_samples := {}
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream != game.SNOW_STEP or game.sole_marks.visible_instance_count == 0:
-		printerr("Winter steps should crunch and leave footprints")
+		if game.footstep.stream in game.SNOW_STEPS:
+			snow_samples[game.footstep.stream] = true
+	if snow_samples.size() < 2 or game.footstep.stream not in game.SNOW_STEPS or game.sole_marks.visible_instance_count == 0:
+		printerr("Winter steps should vary, crunch and leave footprints")
 		quit(1)
 		return
+	var outdoor_position: Vector3 = game.walker.position
+	for building_name in ["Brandstationen", "AviationMuseum"]:
+		var building: Node3D = game.get_node(building_name)
+		game.walker.position = building.global_position
+		var footprints: int = game.sole_marks.visible_instance_count
+		for step in 24:
+			game._animate_steps(game.walker, .08, .033)
+		if game.footstep.stream not in game.DRY_STEPS or game.sole_marks.visible_instance_count != footprints:
+			printerr("Snow footsteps or footprints appeared indoors at ", building_name)
+			quit(1)
+			return
+	game.walker.position = outdoor_position
 	var ploughed_position := game.walker.position
 	if game.ploughs.is_empty() or not game.ploughs.all(func(blade: Node3D): return blade.visible):
 		printerr("The tractor plough should be fitted in winter")
@@ -92,14 +107,14 @@ func check_transition() -> void:
 	game.ground_work.sweep(strip, strip.translated(Vector3.BACK*2), Vector3.LEFT, Vector3.RIGHT, false)
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream != game.DRY_STEP or game.sole_marks.visible_instance_count != marks_before_plough:
+	if game.footstep.stream not in game.DRY_STEPS or game.sole_marks.visible_instance_count != marks_before_plough:
 		printerr("Walking on ploughed ground should sound dry and leave no new prints")
 		quit(1)
 		return
 	game.walker.position.x += 3
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream != game.SNOW_STEP or game.sole_marks.visible_instance_count <= marks_before_plough:
+	if game.footstep.stream not in game.SNOW_STEPS or game.sole_marks.visible_instance_count <= marks_before_plough:
 		printerr("Stepping off the ploughed strip should restore crunch and footprints")
 		quit(1)
 		return
@@ -126,7 +141,7 @@ func check_transition() -> void:
 		return
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream != game.DRY_STEP or game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0:
+	if game.footstep.stream not in game.DRY_STEPS or game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0:
 		printerr("Summer retained winter footsteps")
 		quit(1)
 		return
@@ -144,19 +159,29 @@ func check_transition() -> void:
 		return
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream != game.SNOW_STEP or game.sole_marks.visible_instance_count == 0:
+	if game.footstep.stream not in game.SNOW_STEPS or game.sole_marks.visible_instance_count == 0:
 		printerr("Fresh snowfall should restore snow footsteps")
 		quit(1)
 		return
 	var spruce := game.christmas_spruce
 	game.time_mode = 0
 	game._update_daylight(0)
+	for lamp: Light3D in game.street_lights:
+		if lamp.visible != false or not is_equal_approx(lamp.light_energy, 0.0):
+			printerr("Street lights did not match the current time of day")
+			quit(1)
+			return
 	if not spruce.visible or spruce.glow.visible:
 		printerr("Snowy square should have a tree with unlit daytime bulbs")
 		quit(1)
 		return
 	game.time_mode = 1
 	game._update_daylight(0)
+	for lamp: Light3D in game.street_lights:
+		if lamp.visible != true or not is_equal_approx(lamp.light_energy, 3.2):
+			printerr("Street lights did not match the current time of day")
+			quit(1)
+			return
 	if not spruce.glow.visible or spruce.bulbs.size() < 4 or spruce.bulbs[0].emission_energy_multiplier < 1:
 		printerr("Missing illuminated Christmas bulbs at night")
 		quit(1)
@@ -205,9 +230,33 @@ func check_transition() -> void:
 	game.time_mode = 2
 	var evening_levels: Array[float] = []
 	var sun_rays := PackedVector3Array()
-	for phase in [.0, .24, .5, .76, .0]:
+	for phase: float in [.0, .24, .5, .76, .0]:
 		game.day_phase = phase
 		game._update_daylight(0)
+		var expected_night := smoothstep(-.4, .4, -cos(phase * TAU))
+		for lamp: Light3D in game.street_lights:
+			if lamp.visible != (expected_night > .05) or not is_equal_approx(lamp.light_energy, expected_night * 3.2):
+				printerr("Street lights did not follow the automatic day cycle at phase ", phase)
+				quit(1)
+				return
+		if not is_equal_approx(game.lamp_glass.emission_energy_multiplier, .1 + expected_night * 3.0):
+			printerr("Street lamp glass emission did not follow the automatic day cycle at phase ", phase)
+			quit(1)
+			return
+		for path in game.distant_tree_meshes:
+			var tree_material: StandardMaterial3D = game.distant_tree_meshes[path].material
+			var day_tint := Color(.82, .76, .73) if path == game.TREE_SCENES[1] else Color(.71, .67, .69)
+			if not tree_material.albedo_color.is_equal_approx(day_tint.lerp(Color("#394451"), expected_night * .92)):
+				printerr("Distant trees did not match the automatic day cycle at phase ", phase)
+				quit(1)
+				return
+		var clock_hours := 12.0 + phase * 24.0
+		var hour_direction := Vector2.UP.rotated(-clock_hours * TAU / 12)
+		var minute_direction := Vector2.UP.rotated(-fmod(clock_hours, 1.0) * TAU)
+		if not Vector2.UP.rotated(game.school_hour_hand.rotation.z).is_equal_approx(hour_direction) or not Vector2.UP.rotated(game.school_minute_hand.rotation.z).is_equal_approx(minute_direction):
+			printerr("School clock hands did not follow the day cycle at phase ", phase)
+			quit(1)
+			return
 		sun_rays.append(-game.city_sun.global_basis.z)
 		evening_levels.append(spruce.star_finish.emission_energy_multiplier)
 		for bulb in spruce.bulbs:
@@ -364,6 +413,24 @@ func check_transition() -> void:
 		printerr("Driving the tractor did not clear only the strip swept by the blade")
 		quit(1)
 		return
+	game.mode = "menu"
+	game._on_vehicle_selected(game.MULTUM)
+	var cloud_cover := game.weather.cloud_cover
+	if cloud_cover <= 0.0 or not game.multum_glazing or not is_equal_approx(game.multum_glazing.get_shader_parameter("overcast"), cloud_cover):
+		printerr("Newly loaded glazing did not inherit the current cloud cover")
+		quit(1)
+		return
+	for snowy in [false, true]:
+		var samples: Array = game.SNOW_STEPS if snowy else game.DRY_STEPS
+		var previous: AudioStream = null
+		for step in 12:
+			game._play_footstep(snowy, 0.0)
+			var current: AudioStream = game.footstep.stream
+			if current == previous or current not in samples:
+				printerr("Consecutive footsteps must use distinct recordings from the current surface")
+				quit(1)
+				return
+			previous = current
 	game.footstep.stop()
 	game.free()
 	weather.free()

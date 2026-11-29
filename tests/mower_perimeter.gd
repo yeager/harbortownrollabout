@@ -24,6 +24,19 @@ func check_perimeter() -> void:
 		printerr("Driving across the picnic meadow did not cut grass or update its sign")
 		quit(1)
 		return
+	var mown_meadow: PackedByteArray = game.ground_work.save_meadow()
+	var mown_pixels: int = game.ground_work.meadow_pixels
+	var previous_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	game._update_meadow_sign()
+	var english: String = game.meadow_sign.text
+	TranslationServer.set_locale("sv")
+	game._update_meadow_sign()
+	if game.meadow_sign.text == english or not game.meadow_sign.text.begins_with(game.tr("Picnic meadow · %d%%").get_slice("%", 0)):
+		printerr("The meadow sign must change language without another cut")
+		quit(1)
+		return
+	TranslationServer.set_locale(previous_locale)
 	for practice in [false, true]:
 		game.practice_active = practice
 		var bounds: Rect2 = game.PRACTICE_YARD if practice else game.CITY_INTERIOR
@@ -88,6 +101,28 @@ func check_perimeter() -> void:
 		root.add_child(game)
 		game._resume_road_checkpoint()
 		var bounds: Rect2 = game.PRACTICE_YARD if practice else game.CITY_INTERIOR
+		if not practice and (game.ground_work.save_meadow() != mown_meadow or game.ground_work.meadow_pixels != mown_pixels):
+			printerr("The city checkpoint did not restore the mown area and progress")
+			quit(1)
+			return
+		if not practice:
+			var density: int = game.ground_work.DENSITY
+			var meadow: Rect2 = game.ground_work.PICNIC_MEADOW
+			var width := int(meadow.size.x) * density
+			for value in [1, 0]:
+				var pixel := mown_meadow.find(value)
+				if pixel < 0:
+					printerr("The mowing checkpoint needs both cut and uncut grass")
+					quit(1)
+					return
+				var offset := Vector2(pixel % width + .5, floori(float(pixel) / width) + .5) / density
+				var point := meadow.position + offset
+				var pose := Transform3D(Basis.IDENTITY, Vector3(point.x, 0, point.y))
+				game.ground_work.sweep(pose, pose, Vector3.ZERO, Vector3.ZERO, true)
+				if game.ground_work.meadow_pixels != mown_pixels + (1 - value):
+					printerr("Restored grass was counted twice or new grass was not counted")
+					quit(1)
+					return
 		var restored: Vector3 = game.ambulance.position
 		if game.practice_active != practice or game.vehicle_index != game.MOWER or not bounds.has_point(Vector2(restored.x, restored.z)):
 			printerr("Misplaced mower resumed in the wrong play area: ", restored)
@@ -112,5 +147,28 @@ func check_perimeter() -> void:
 			root.add_child(game)
 			game._on_vehicle_selected(game.MOWER)
 			game._start_game()
+	game.ground_work.restore_meadow(mown_meadow)
+	game._start_game()
+	if game.ground_work.meadow_pixels != 0 or game.meadow_sign.text != game.tr("Picnic meadow · %d%%") % 0:
+		printerr("Starting a new trip inherited mowing progress from a previous trip")
+		quit(1)
+		return
+	var nearly_mown := mown_meadow.duplicate()
+	nearly_mown.fill(1)
+	nearly_mown[0] = 0
+	game.ground_work.restore_meadow(nearly_mown)
+	game._update_meadow_sign()
+	if game.meadow_sign.text != game.tr("Picnic meadow · %d%%") % 99:
+		printerr("The meadow announced completion before the final patch was cut")
+		quit(1)
+		return
+	var first_patch: Vector2 = game.ground_work.PICNIC_MEADOW.position + Vector2.ONE / (2.0 * game.ground_work.DENSITY)
+	var final_cut := Transform3D(Basis.IDENTITY, Vector3(first_patch.x, 0, first_patch.y))
+	game.ground_work.sweep(final_cut, final_cut, Vector3.ZERO, Vector3.ZERO, true)
+	game._update_meadow_sign()
+	if game.ground_work.meadow_pixels != nearly_mown.size() or game.meadow_sign.text != game.tr("Ready for a picnic!"):
+		printerr("Cutting the final patch did not complete the picnic meadow")
+		quit(1)
+		return
 	print("Mower stopped inside all four edges and corners, forward and in reverse, in both play areas.")
 	quit()

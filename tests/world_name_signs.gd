@@ -8,6 +8,7 @@ const SWEDISH := {
 	"Bakery & Coffee": "Bageri & Kaffe",
 	"Clinic": "Vårdcentralen",
 	"Library": "Biblioteket",
+	"Aviation museum": "Flygmuseum",
 	"HARBOR TOWN SCHOOL": "SJÖSTADSSKOLAN",
 	"HARBOR TOWN GARAGE": "SJÖSTADENS BILVERKSTAD",
 	"Vehicle depot": "Fordonsdepå",

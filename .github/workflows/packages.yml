@@ -3,6 +3,11 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
+    inputs:
+      review_draft:
+        description: Leave the preview draft open for package review
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,6 +25,7 @@ jobs:
             sudo apt-get install -y gettext
           fi
           sh tools/check_localizations.sh
+          python3 tools/check_tablet_presets.py
       - id: version
         shell: bash
         run: |
@@ -51,24 +57,45 @@ jobs:
       - name: Import game
         run: godot --headless --editor --import
       - name: Check gameplay scenarios before export
-        timeout-minutes: 8
+        timeout-minutes: 20
         shell: bash
         run: |
           scenarios=(
             player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit
             junction_queue emergency_traffic traffic_turn_indicators street_parking
-            street_tram city_perimeter mower_perimeter practice_driving tram_signals
-            hospital_handoff hospital_helicopter world_name_signs freight_delivery mission_resume
-            fire_engine_driver fire_engine_locker
-            vehicle_gallery_drive kiosk_and_shopper pump_prices bus_route taxi_dispatch recovery_route
-            vehicle_radio weather_transition
-            snow_slide workshop_tyres tractor_grit
+            street_addresses street_tram city_perimeter mower_perimeter practice_driving tram_signals
+            hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
+            fire_engine_driver fire_engine_locker jumps
+            vehicle_gallery_drive kiosk_and_shopper dax_drive_through pump_prices bus_route taxi_dispatch recovery_route refuse_route ice_cream_route
+            vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter
+            snow_slide bumper_contact workshop_tyres tractor_grit
+            cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
           )
-          for scene in "${scenarios[@]}"; do
-            export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$scene"
+          for scenario in "${scenarios[@]}"; do
+            scene="$scenario"
+            export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$scenario"
             mkdir -p "$XDG_DATA_HOME"
-            godot --headless --script "res://tests/$scene.gd" 2>&1 | tee "$XDG_DATA_HOME/result.log"
+            args=()
+            if [[ "$scenario" == tablet_controls || "$scenario" == tipper_delivery_touch ]]; then args=(-- --tablet-controls); fi
+            if [[ "$scenario" == tipper_delivery_touch ]]; then scene=tipper_delivery; fi
+            deck_mode=0
+            if [[ "$scene" == street_parking || "$scene" == snow_slide ]]; then deck_mode=1; fi
+            SteamDeck="$deck_mode" godot --headless --script "res://tests/$scene.gd" "${args[@]}" 2>&1 | tee "$XDG_DATA_HOME/result.log"
+            if grep -E '^(SCRIPT )?ERROR:' "$XDG_DATA_HOME/result.log"; then exit 1; fi
+          done
+      - name: Check tablet layouts before export
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          for layout in tablet-4-3 tablet-16-10; do
+            export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$layout"
+            mkdir -p "$XDG_DATA_HOME"
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --disable-render-loop --rendering-method gl_compatibility \
+              --audio-driver Dummy --script res://tests/tablet_controls.gd -- --tablet-controls --tablet-layout-only "--$layout" \
+              2>&1 | tee "$XDG_DATA_HOME/result.log"
+            grep -F 'Tablet address map and cancellation fit in all seven languages' "$XDG_DATA_HOME/result.log"
+            grep -F 'Truck and scooter speedometers fit beside the touch controls' "$XDG_DATA_HOME/result.log"
             if grep -E '^(SCRIPT )?ERROR:' "$XDG_DATA_HOME/result.log"; then exit 1; fi
           done
       - name: Export all platforms
@@ -82,6 +109,7 @@ jobs:
           unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" macos_template.app/Contents/MacOS/godot_macos_release.universal > export/mac/godot-universal
           (cd export/linux && ./harbortown --headless -- --check-startup) 2>&1 | tee "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-startup.log"
+          grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-startup.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/game-startup.log"; then exit 1; fi
       - name: Check the exported Linux game with graphics
         timeout-minutes: 3
@@ -92,6 +120,7 @@ jobs:
           cd export/linux
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./harbortown --audio-driver Dummy --resolution 800x600 -- --check-startup 2>&1 | tee "$RUNNER_TEMP/game-graphics.log"
           grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-graphics.log"
+          grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-graphics.log"
           # Godot 4.7 dev5 also reports these two texture cleanup messages in a minimal compatibility scene with a procedural sky.
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/game-graphics.log" |
             grep -Ev "^(ERROR: Texture with GL ID of [0-9]+: leaked (87376|65532) bytes\.|ERROR: 2 RID allocations of type 'N5GLES37TextureE' were leaked at exit\.)$"; then exit 1; fi
@@ -136,6 +165,7 @@ jobs:
               smoke() {
                 "$1" --headless --audio-driver Dummy -- --check-startup 2>&1 | tee /root/game-start.log
                 grep -Fx "Harbortown main menu ready." /root/game-start.log
+                grep -Fx "Harbortown speedometer needle ready." /root/game-start.log
                 if grep -Eq "^(SCRIPT )?ERROR:" /root/game-start.log; then exit 1; fi
               }
               if command -v dpkg >/dev/null; then
@@ -169,6 +199,7 @@ jobs:
           $game = Start-Process (Join-Path $dir 'harbortown.exe') -ArgumentList "--headless --log-file `"$log`" -- --check-startup" -Wait -PassThru
           if (!(Test-Path -PathType Leaf $log) -or (Get-Item $log).Length -eq 0) { throw 'Installed game produced no startup log' }
           if (!(Select-String -Path $log -SimpleMatch 'Harbortown main menu ready.')) { throw 'The Windows game did not reach its main menu' }
+          if (!(Select-String -Path $log -SimpleMatch 'Harbortown speedometer needle ready.')) { throw 'The Windows game did not load the speedometer needle' }
           if ($game.ExitCode -ne 0 -or (Select-String -Path $log -Pattern '^(SCRIPT )?ERROR:')) { throw 'Installed game failed to start cleanly' }
       - if: runner.os == 'macOS'
         shell: bash
@@ -205,6 +236,7 @@ jobs:
           test "$(lipo -archs "$executable")" = "$arch"
           "$executable" --headless -- --check-startup 2>&1 | tee "$RUNNER_TEMP/mac-game-$arch.log"
           grep -Fx "Harbortown main menu ready." "$RUNNER_TEMP/mac-game-$arch.log"
+          grep -Fx "Harbortown speedometer needle ready." "$RUNNER_TEMP/mac-game-$arch.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/mac-game-$arch.log"; then exit 1; fi
           hdiutil detach "$mount"
       - uses: actions/upload-artifact@v4
@@ -220,13 +252,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.export.outputs.tag }}
+      REVIEW_DRAFT: ${{ inputs.review_draft }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           pattern: package-*
           merge-multiple: true
           path: dist
-      - name: Publish six packages and checksums
+      - name: Upload six packages and checksums
         working-directory: dist
         run: |
           for arch in x86_64 arm64; do test -f "harbortown-${TAG#v}-macOS-$arch.dmg"; done
@@ -238,4 +271,6 @@ jobs:
             gh release create "$TAG" --draft --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes "${args[@]}"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*
-          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+          if [[ "$REVIEW_DRAFT" != true ]]; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
+          fi

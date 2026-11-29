@@ -7,7 +7,7 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var start := Transform3D(Basis(Vector3.UP,-PI*.5), Vector3(-118,0,109))
-	for index in [game.QUATTRO, game.DAM_PICKUP, game.BUS]:
+	for index in [game.QUATTRO, game.DAM_PICKUP, game.REFUSE, game.BUS]:
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game.start_button.pressed.emit()
@@ -17,9 +17,34 @@ func check() -> void:
 		game.allow_red_lights = true
 		game.traffic_data.clear()
 		game.practice_active = true
-		for steering in [-1.0,1.0]:
-			if not check_corner(game,start,steering):
+		var input_methods := ["mouse"] if index == game.BUS else ["keyboard", "gamepad"]
+		for input_method: String in input_methods:
+			for steering in [-1.0,1.0]:
+				if not check_corner(game, start, steering, input_method):
+					return
+	for steering in [-1.0, 1.0]:
+		game.ambulance.transform = start
+		game.speed = 12.0
+		game.steering = steering
+		game.mouse_steering = steering
+		game.snow_slip_angle = steering * .20
+		game.mouse_gas = false
+		game.mouse_brake = true
+		var last_slip := .20
+		for frame in 12:
+			game._drive(1.0 / 60.0)
+			var slip := absf(game.snow_slip_angle)
+			if slip > last_slip + .001:
+				printerr("Braking increased the slide in a snowy turn")
+				quit(1)
 				return
+			last_slip = slip
+		game.mouse_brake = false
+		if last_slip > .01 or game.speed >= 11.5:
+			printerr("Braking did not slow the bus and restore grip in a snowy turn")
+			quit(1)
+			return
+	game.mouse_gas = true
 	game.practice_active = false
 	game.ambulance.position = Vector3(48,game._surface_height(48,-14),-14)
 	game.ambulance.rotation.y = -PI*.5
@@ -93,17 +118,50 @@ func check() -> void:
 		quit(1)
 		return
 	print("Ploughed road regains grip once all tyres are over the cleared surface.")
-	print("Dry and slow remain stable. Fast cornering slides on snow, draws tyre tracks and regains grip. Verified on Quattro, pickup and bus in both turning directions. The bus stayed out of the canal.")
+	print("Dry and slow remain stable. Fast cornering slides on snow, draws tyre tracks and regains grip. Verified on Quattro, pickup and refuse truck with keyboard and gamepad, and on the bus with mouse steering, in both directions. The bus stayed out of the canal.")
+	if not game.tire_player.playing or game.skid_anchors.is_empty():
+		printerr("The restart check needs active tyre sound and a skid")
+		quit(1)
+		return
+	game.snow_slip_angle = .20
+	game.speed = 12.0
+	game.mode = "menu"
+	game.start_button.pressed.emit()
+	if not is_zero_approx(game.snow_slip_angle) or not is_zero_approx(game.speed):
+		printerr("A new run retained the previous run's speed or snow slide")
+		quit(1)
+		return
+	if game.tire_player.playing or not game.skid_anchors.is_empty():
+		printerr("Restarting left the previous skid active")
+		quit(1)
+		return
 	game._finish_quit()
 
-func check_corner(game, start: Transform3D, steering: float) -> bool:
+func send_steering(game, method: String, direction: float, pressed: bool) -> void:
+	match method:
+		"keyboard":
+			var event := InputEventKey.new()
+			event.keycode = KEY_LEFT if direction < 0.0 else KEY_RIGHT
+			event.pressed = pressed
+			Input.parse_input_event(event)
+		"gamepad":
+			var event := InputEventJoypadMotion.new()
+			event.device = 1
+			event.axis = JOY_AXIS_LEFT_X
+			event.axis_value = direction if pressed else 0.0
+			Input.parse_input_event(event)
+		"mouse":
+			game.mouse_steering = direction if pressed else 0.0
+	Input.flush_buffered_events()
+
+func check_corner(game, start: Transform3D, steering: float, input_method: String) -> bool:
 	for condition: Vector2 in [Vector2(0,12),Vector2(1,4),Vector2(1,12)]:
 		game.ambulance.transform = start
 		game.weather.snow = condition.x
 		game.speed = condition.y
 		game.steering = steering
 		game.mouse_gas = true
-		game.mouse_steering = steering
+		send_steering(game, input_method, steering, true)
 		game.snow_slip_angle = 0.0
 		game.snow_marks.visible_instance_count = 0
 		game.snow_cursor = 0
@@ -112,6 +170,10 @@ func check_corner(game, start: Transform3D, steering: float) -> bool:
 		for frame in 20:
 			var previous: Vector3 = game.ambulance.position
 			game._drive(1.0/60.0)
+			if absf(game.snow_slip_angle) > .211:
+				printerr("Snow slide exceeded the assisted driving limit")
+				quit(1)
+				return false
 			var step: Vector3 = game.ambulance.position - previous
 			outside_motion -= steering*step.dot(game.ambulance.global_basis.x)
 		var expects_slide := condition == Vector2(1,12)
@@ -127,7 +189,7 @@ func check_corner(game, start: Transform3D, steering: float) -> bool:
 			printerr(game.VEHICLE_NAMES_ALL[game.vehicle_index], " left no skid marks on snow")
 			quit(1)
 			return false
-	game.mouse_steering = 0.0
+	send_steering(game, input_method, steering, false)
 	for frame in 65:
 		game._drive(1.0/60.0)
 	if absf(game.snow_slip_angle) > .01 or game.tire_player.playing:

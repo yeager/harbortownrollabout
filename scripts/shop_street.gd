@@ -368,7 +368,9 @@ func rebuild_menu() -> void:
 	panel.add_child(title)
 	var keyboard_hint := Label.new()
 	keyboard_hint.text = "Tab to choose · Enter to buy" if MENUS[inside].size()>1 else "Enter to buy"
-	if inside in SNACK_SHOPS:
+	if get_parent().tablet_controls:
+		keyboard_hint.text = "Tap an item."
+	elif inside in SNACK_SHOPS:
 		keyboard_hint.text = "Tab to choose · Enter to buy or eat"
 	keyboard_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(keyboard_hint)

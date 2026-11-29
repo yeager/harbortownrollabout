@@ -6,6 +6,7 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
+	TranslationServer.set_locale("sv")
 	game._on_vehicle_selected(game.DAM_PICKUP)
 	game.start_button.pressed.emit()
 	game.phone.open_button.pressed.emit()
@@ -13,6 +14,18 @@ func verify() -> void:
 	var expected_receipts := PackedStringArray([game.phone.CLINIC_RECEIPT, game.phone.MARINA_RECEIPT])
 	var starting_wallet: int = game.wallet
 	for leg in range(3):
+		var traffic_bus := AudioServer.get_bus_index("Traffic and radio")
+		if game.traffic_data.is_empty() or not game.radio.playing:
+			printerr("Freight audio check needs traffic and music at leg ", leg)
+			quit(1)
+			return
+		game.phone.open_button.pressed.emit()
+		game.phone.repeat_job.pressed.emit()
+		if not game.phone.job_voice.playing or not game.radio.playing or AudioServer.get_bus_volume_db(traffic_bus) > -9.0 or game.radio.volume_db > game.radio_track_gain_db - 7.9:
+			printerr("Freight instruction was missing or did not lower the mix at leg ", leg, ": ", game.phone.current_job)
+			quit(1)
+			return
+		game.phone.open_button.pressed.emit()
 		game.ambulance.position = game._mission_destination()
 		game.speed = 0.0
 		game._help_at_target()

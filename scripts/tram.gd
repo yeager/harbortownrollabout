@@ -421,7 +421,18 @@ func _ready() -> void:
 		display.outline_size = 0
 		world._size_world_sign(display, 1.1)
 		interior_displays.append(display)
-		car.add_child(preload("res://vehicles/tram_saloon.glb").instantiate())
+		var saloon := preload("res://vehicles/tram_saloon.glb").instantiate() as Node3D
+		car.add_child(saloon)
+		world._fit_occupant_glazing(saloon, "Passenger window*", "Cool saloon glazing")
+		var passengers := Node3D.new()
+		passengers.name = "SeatedPassengers"
+		saloon.add_child(passengers)
+		for bay in [-1.425, 1.295]:
+			for side in [-1.0, 1.0]:
+				for row in [-.36, .36]:
+					if world.traffic_occupant_random.randf() < .38:
+						var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3(side * .87, 1.59, -bay-row))
+						rider.rotation.y = 0.0 if bay > 0.0 else PI
 		var step := world._make_box("Boarding threshold",Vector3(.38,.045,.99),Vector3(1.07,.30,.13),Color("#ffdf57"),false,car) as MeshInstance3D
 		boarding_steps.append(step)
 		for s in [-1,1]:
@@ -470,6 +481,15 @@ func _ready() -> void:
 			var end := -1 if i == 0 else 1
 			cab.rotation.y = 0 if i == 0 else PI
 			car.add_child(cab)
+			if i == 0:
+				world._fit_occupant_glazing(cab, "Swept cab shell", "Cab safety glass")
+				var driver_mount := Node3D.new()
+				driver_mount.name = "TramDriver"
+				driver_mount.rotation.y = PI
+				cab.add_child(driver_mount)
+				world._add_seated_occupant(driver_mount, "Tram", Vector3(0, 1.87, 2.39), true)
+				world._make_box("Driver console", Vector3(.83, .18, .34),
+					Vector3(0, 1.20, -2.61), Color("#30383b"), false, cab)
 			var indicators := preload("res://scripts/turn_indicators.gd").new()
 			indicators.fit_anchors(car, [Vector3(-.86, .825, end * 2.89)],
 				[Vector3(.86, .825, end * 2.89)], Vector3(.14, .045, .024))

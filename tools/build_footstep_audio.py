@@ -1,0 +1,52 @@
+"""Generate short sneaker contacts for pavement and packed snow."""
+
+import math
+from pathlib import Path
+import random
+import struct
+import wave
+
+RATE = 24000
+OUTPUT = Path(__file__).resolve().parents[1] / "audio"
+
+
+def contact(time, decay, attack):
+    if time < 0:
+        return 0
+    return (1 - math.exp(-time / attack)) * math.exp(-time / decay)
+
+
+def render(surface, take):
+    rng = random.Random(731 + take + 100 * (surface == "snow"))
+    snow = surface == "snow"
+    duration = .28 if snow else .22
+    toe_delay = rng.uniform(.043, .067)
+    heel_frequency = rng.uniform(87, 115)
+    low = mid = 0.0
+    samples = []
+    for frame in range(round(duration * RATE)):
+        time = frame / RATE
+        noise = rng.uniform(-1, 1)
+        low += .065 * (noise - low)
+        mid += .25 * (noise - mid)
+        heel = contact(time, .046 if snow else .023, .003)
+        toe = contact(time - toe_delay, .047 if snow else .027, .009)
+        body = math.sin(math.tau * heel_frequency * time) * heel * (.11 if snow else .21)
+        if snow:
+            compression = .64 * low + .29 * (mid - low)
+            grains = (noise - mid) * (.19 if rng.random() < .16 else .045)
+            texture = (compression + grains) * (heel + .79 * toe)
+        else:
+            texture = (.32 * low + .21 * (mid - low)) * (heel + .7 * toe)
+            texture += .055 * (noise - mid) * (heel + toe)
+        tail = max(0, min(1, (duration - time) / .036))
+        samples.append((body + texture) * tail)
+    scale = .66 / max(abs(sample) for sample in samples)
+    return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
+
+
+for surface in ("pavement", "snow"):
+    for take in range(1, 5):
+        with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
+            audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+            audio.writeframes(render(surface, take))

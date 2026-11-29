@@ -1862,8 +1862,8 @@ msgstr "Bring die Torte zum Geburtstagstisch auf dem Platz."
 msgid "Stop outside the ice cream kiosk to collect the empty crates."
 msgstr "Halte vor dem Eiskiosk und hole die leeren Kisten ab."
 
-msgid "Drive west along Stationsallén. Park by the blue “Ice cream depot” sign."
-msgstr "Fahre auf der Stationsallén nach Westen. Parke am blauen Schild „Eisdepot“."
+msgid "Drive west along Station Avenue. Park by the blue “Ice cream depot” sign."
+msgstr "Fahre auf der Bahnhofsallee nach Westen. Parke am blauen Schild „Eisdepot“."
 
 msgid "The ice cream depot received both empty crates."
 msgstr "Beide leeren Kisten sind im Eisdepot angekommen."
@@ -2060,59 +2060,59 @@ msgstr "SICKLA UDDE"
 msgid "LOTTEN"
 msgstr "LOTTEN"
 
-msgid "Stationsallén"
-msgstr "Stationsallén"
+msgid "Station Avenue"
+msgstr "Bahnhofsallee"
 
-msgid "Norra kajgatan"
-msgstr "Norra kajgatan"
+msgid "North Quay Street"
+msgstr "Nördliche Kaigasse"
 
-msgid "Södra kajgatan"
-msgstr "Södra kajgatan"
+msgid "South Quay Street"
+msgstr "Südliche Kaigasse"
 
-msgid "Östra allén"
-msgstr "Östra allén"
+msgid "East Avenue"
+msgstr "Ostallee"
 
-msgid "Storgatan"
-msgstr "Storgatan"
+msgid "Main Street"
+msgstr "Hauptstraße"
 
-msgid "Verkstadsgatan"
-msgstr "Verkstadsgatan"
+msgid "Workshop Street"
+msgstr "Werkstattstraße"
 
-msgid "Ändhållplatsvägen"
-msgstr "Ändhållplatsvägen"
+msgid "Terminus Road"
+msgstr "Endhaltestellenweg"
 
-msgid "Lindgatan"
-msgstr "Lindgatan"
+msgid "Linden Street"
+msgstr "Lindenstraße"
 
-msgid "Vagnhallsgatan"
-msgstr "Vagnhallsgatan"
+msgid "Tram Shed Street"
+msgstr "Wagenhallenstraße"
 
-msgid "Spårgatan"
-msgstr "Spårgatan"
+msgid "Track Street"
+msgstr "Gleisstraße"
 
-msgid "Mackvägen"
-msgstr "Mackvägen"
+msgid "Filling Station Road"
+msgstr "Tankstellenweg"
 
-msgid "Depågatan"
-msgstr "Depågatan"
+msgid "Depot Street"
+msgstr "Depotstraße"
 
-msgid "Torggatan"
-msgstr "Torggatan"
+msgid "Market Square Street"
+msgstr "Marktplatzstraße"
 
-msgid "Parkgatan"
-msgstr "Parkgatan"
+msgid "Park Street"
+msgstr "Parkstraße"
 
-msgid "Kajhusgatan"
-msgstr "Kajhusgatan"
+msgid "Quayside Lane"
+msgstr "Kaihäusergasse"
 
-msgid "Strandgatan"
-msgstr "Strandgatan"
+msgid "Waterfront Street"
+msgstr "Uferstraße"
 
-msgid "Kajgatan"
-msgstr "Kajgatan"
+msgid "Quay Street"
+msgstr "Kaigasse"
 
-msgid "Torgets förlängning"
-msgstr "Torgets förlängning"
+msgid "Market Square Extension"
+msgstr "Marktplatzverlängerung"
 
 msgid "Toy Harbour"
 msgstr "Spielzeughafen"
@@ -2199,11 +2199,134 @@ msgstr "Vovlo 434"
 msgid "Gamepad"
 msgstr "Controller"
 
-msgid "Stick dead zone"
-msgstr "Stick-Totzone"
+msgid "Left stick dead zone"
+msgstr "Totzone des linken Sticks"
+
+msgid "Right stick dead zone"
+msgstr "Totzone des rechten Sticks"
 
 msgid "Gamepad camera speed"
 msgstr "Kamerageschwindigkeit mit Controller"
 
 msgid "Invert gamepad camera vertically"
 msgstr "Vertikale Kamerasteuerung am Controller umkehren"
+
+msgid "Invert gamepad camera horizontally"
+msgstr "Gamepad-Kamera horizontal umkehren"
+
+msgid "Reset gamepad settings"
+msgstr "Gamepad-Einstellungen zurücksetzen"
+
+msgid "Trigger dead zone"
+msgstr "Totzone der Trigger"
+
+msgid "Voksmark Passaro"
+msgstr "Voksmark Passaro"
+
+msgid "Emptying the bin. Please wait."
+msgstr "Die Tonne wird geleert. Bitte warten."
+
+msgid "Stop to empty the bin."
+msgstr "Halte an, um die Tonne zu leeren."
+
+msgid "Press {help} to empty the bin."
+msgstr "Drücke {help}, um die Tonne zu leeren."
+
+msgid "Menu · Pause"
+msgstr "Menü · Pause"
+
+msgid "RT Gas · LT Brake · Menu Pause"
+msgstr "RT Gas · LT Bremse · Menü Pause"
+
+msgid "Left stick Walk · Right stick Look · X Enter · B Jump"
+msgstr "Linker Stick Gehen · Rechter Stick Umsehen · X Einsteigen · B Springen"
+
+msgid "Left stick Drive · Right stick Look · Click left stick to fold"
+msgstr "Linker Stick Fahren · Rechter Stick Umsehen · Linken Stick zum Einklappen drücken"
+
+msgid "Left stick Steer · RT Gas · LT Brake or reverse · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremsen oder rückwärts · X Aussteigen"
+
+msgid "RT Forward · LT Reverse · Hold LB to move the arm"
+msgstr "RT Vorwärts · LT Rückwärts · LB halten für den Arm"
+
+msgid "Mouse left Gas · Right Brake · Drag to steer"
+msgstr "Linke Maustaste Gas · Rechte Bremse · Ziehen zum Lenken"
+
+msgid "Left stick Steer · RT Gas · LT Slow or reverse"
+msgstr "Linker Stick Lenken · RT Gas · LT Verlangsamen oder rückwärts"
+
+msgid "Return to a safe place"
+msgstr "Zu einem sicheren Ort zurück"
+
+msgid "Aviation museum"
+msgstr "Luftfahrtmuseum"
+
+msgid "Tap an item."
+msgstr "Tippe auf einen Artikel."
+
+msgid "Arm controls"
+msgstr "Armsteuerung"
+
+msgid "Drive controls"
+msgstr "Fahrsteuerung"
+
+msgid "Tipper truck"
+msgstr "Kipper"
+
+msgid "Collect gravel from the excavator yard"
+msgstr "Kies am Baggerplatz abholen"
+
+msgid "Tip the gravel at the unloading point"
+msgstr "Den Kies an der Abladestelle abkippen"
+
+msgid "Gravel delivered."
+msgstr "Der Kies wurde geliefert."
+
+msgid "Use the excavator to load gravel onto the loading deck first."
+msgstr "Lade zuerst mit dem Bagger Kies auf die Ladeplattform."
+
+msgid "Equipment yard"
+msgstr "Maschinenhof"
+
+msgid "Gravel delivered. You earned 15 points and 15 coins."
+msgstr "Der Kies wurde geliefert. Du hast 15 Punkte und 15 Münzen verdient."
+
+#, c-format
+msgid "Loaded %d bucket of gravel."
+msgid_plural "Loaded %d buckets of gravel."
+msgstr[0] "%d Schaufel Kies geladen."
+msgstr[1] "%d Schaufeln Kies geladen."
+
+msgid "Dig up gravel and empty the bucket onto the loading deck."
+msgstr "Grabe Kies aus und entleere die Schaufel auf der Ladeplattform."
+
+msgid "Gravel loaded onto the deck. You earned 10 points and 10 coins."
+msgstr "Der Kies liegt auf der Ladeplattform. Du hast 10 Punkte und 10 Münzen verdient."
+
+msgid "Haul the gravel with the tipper before digging again."
+msgstr "Fahre den Kies mit dem Kipper ab, bevor du weitergräbst."
+
+msgid "The bucket is full. Swing over the loading deck and empty it."
+msgstr "Die Schaufel ist voll. Schwenke über die Ladeplattform und entleere sie."
+
+msgid "Construction site"
+msgstr "Baustelle"
+
+msgid "Rubbish job. We love it!"
+msgstr "Ein Mülljob. Wir lieben ihn!"
+
+msgid "{number} {street}"
+msgstr "{street} {number}"
+
+msgid "Choose street"
+msgstr "Straße wählen"
+
+msgid "House number"
+msgstr "Hausnummer"
+
+msgid "Find address"
+msgstr "Adresse finden"
+
+msgid "Cancel route"
+msgstr "Zielführung beenden"

@@ -83,7 +83,48 @@ func check_contact() -> void:
 			printerr("Assisted driving failed to approach and stop")
 			quit(1)
 			return
+	# Start slightly inside the contact margin and reverse away from each obstacle.
+	game.allow_crashes = true
+	other.actor.position = start + Vector3.RIGHT * (clearance - .05)
+	if not drive_clear(game, start):
+		printerr("Could not reverse away from another vehicle")
+		quit(1)
+		return
 	game.traffic_data.clear()
+	var parked_car: Node3D = game.parked_cars[game.TAXI]
+	var saved_pose := parked_car.transform
+	parked_car.rotation.y = -PI / 2.0
+	parked_car.position = start
+	var parked_bounds: AABB = game._parked_bounds(game.TAXI)
+	parked_car.position.x += start.x + game.front_reach - .05 - parked_bounds.position.x
+	if game.deck_short_parking_view:
+		game.camera.global_position = parked_car.global_position + Vector3.BACK * 82.0
+		game._update_parked_render_distance()
+		if not game.culled_parked_layers.has(parked_car):
+			printerr("The test needs the parked car beyond the Deck graphics range")
+			quit(1)
+			return
+	if not drive_clear(game, start):
+		printerr("Could not reverse away from a parked car")
+		quit(1)
+		return
+	parked_car.transform = saved_pose
+	for crashes in [true, false]:
+		game.allow_crashes = crashes
+		var front_barrier := AABB(start + Vector3(game.front_reach - .05, -.2, -1.2), Vector3(.3, .8, 2.4))
+		game.roadside_solids.append(front_barrier)
+		if not drive_clear(game, start):
+			printerr("Could not reverse away from a low parking barrier with collisions enabled: ", crashes)
+			quit(1)
+			return
+		game.roadside_solids.pop_back()
+		var rear_barrier := AABB(start + Vector3(-game.rear_reach - .25, -.2, -1.2), Vector3(.3, .8, 2.4))
+		game.roadside_solids.append(rear_barrier)
+		if not drive_clear(game, start, false):
+			printerr("Could not pull forward away from a low parking barrier with collisions enabled: ", crashes)
+			quit(1)
+			return
+		game.roadside_solids.pop_back()
 	for owner in [game.shoe_owner, game.cat_owner]:
 		var original: Vector3 = owner.position
 		owner.position = start + Vector3.RIGHT * 6
@@ -100,5 +141,26 @@ func check_contact() -> void:
 				quit(1)
 				return
 		owner.position = original
+	game.mouse_gas = false
+	game.ambulance.rotation.y = 0.0
+	# The north kerb along Main street is centred at z = -4.95.
+	var curb_z: float = -4.84 + game.front_reach - .05
+	var curb_start := Vector3(31.0, game._surface_height(31.0, curb_z), curb_z)
+	if not drive_clear(game, curb_start):
+		printerr("Could not reverse from the Main street kerb")
+		quit(1)
+		return
 	print("Bumper contact and assisted forward and reverse stops passed.")
 	game._finish_quit()
+
+
+func drive_clear(game, start: Vector3, reverse := true) -> bool:
+	game.ambulance.position = start
+	game.speed = 0.0
+	var action := "ui_down" if reverse else "ui_up"
+	var direction: Vector3 = game.ambulance.basis.z if reverse else -game.ambulance.basis.z
+	Input.action_press(action)
+	for frame in 90:
+		game._drive(1.0 / 60.0)
+	Input.action_release(action)
+	return (game.ambulance.position - start).dot(direction) > 1.0

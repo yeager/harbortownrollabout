@@ -115,7 +115,14 @@ func verify() -> void:
 	if world.map_goal != destination_after_tram:
 		fail("Could not choose a destination aboard the tram")
 		return
+	Input.action_press("pad_right")
 	world._change_seat()
+	var landing_heading: float = world.walker.rotation.y
+	world._walk(.1)
+	Input.action_release("pad_right")
+	if not is_equal_approx(world.walker.rotation.y, landing_heading):
+		fail("A held stick turned the player when leaving the tram")
+		return
 	if world.tram_mode!=0 or not world.walker.visible or train.platform_at(world.walker.position)!=0:
 		fail("Could not alight on platform")
 		return

@@ -100,8 +100,9 @@ func drive_to_station(game: Node, leg: int) -> void:
 	var route := Curve2D.new()
 	var start := Vector2(origin.x, origin.z)
 	var heading := Vector2(forward.x, forward.z)
-	# Use Stationsallén on the return from the east to avoid the busy depot junction.
-	var waypoints := [Vector2(-2.35, 18), Vector2(-80, 32.65), goal] if leg == 3 else [goal]
+	# Cross the canal on Storgatan, then turn at Parkgatan onto Stationsallén.
+	# Place the first waypoint past the turn so the route follows the westbound lane.
+	var waypoints := [Vector2(39, 32.65), Vector2(-80, 32.65), goal] if leg == 3 else [goal]
 	for waypoint: Vector2 in waypoints:
 		var segment: PackedVector2Array = game.navigator.driving_path(start, waypoint, heading, true)
 		for point in segment:

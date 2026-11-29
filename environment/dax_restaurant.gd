@@ -13,14 +13,20 @@ const TEAL := Color("#13635f")
 const CREAM := Color("#fff0cb")
 const PAINT := Color("#f0eee4")
 const SIGN_LIGHT := Color("#ffad64")
+const ORDER_READY := Color("#a9e9bd")
+const ORDER_SENT := Color("#ffc067")
 var city: Node3D
 var order_pending := false:
 	set(value):
 		order_pending = value
 		if pickup_bag:
 			pickup_bag.visible = value
+		_update_order_indicator()
+var order_indicator: StandardMaterial3D
 var pickup_bag: Node3D
 var pickup_light: OmniLight3D
+var menu_light: SpotLight3D
+var rendered_night := INF
 var sign_glow: StandardMaterial3D
 var ad_glow: StandardMaterial3D
 
@@ -179,16 +185,31 @@ func _fit_pickup_window() -> void:
 	grip.rotation.x = PI * .5
 
 func update_lights(night: float) -> void:
+	if night == rendered_night:
+		return
+	rendered_night = night
 	sign_glow.emission_energy_multiplier = lerpf(.22, 2.1, night)
 	ad_glow.emission_energy_multiplier = lerpf(.12, .72, night)
 	pickup_light.light_energy = 1.25 * night
 	pickup_light.visible = night > .01
+	menu_light.light_energy = .60 * night
+	menu_light.visible = night > .01
 
 func _roof_signs() -> void:
 	for side in [-1.0, 1.0]:
 		var z: float = side * 3.8
+		var roof_height := 4.11 if side < 0.0 else 4.42
 		for x in [-1.95, 1.95]:
-			_box("Roof sign support", Vector3(.16, .75, .22), Vector3(x, 4.42, z), DARK)
+			_box("Sealed roof sign foot", Vector3(.42, .042, .43),
+				Vector3(x, roof_height + .021, z), DARK)
+			_box("Roof sign anchor plate", Vector3(.32, .045, .34),
+				Vector3(x, roof_height + .060, z), Color("#657473"))
+			var support_height := 4.68 - roof_height
+			_box("Roof sign support", Vector3(.16, support_height, .22),
+				Vector3(x, roof_height + support_height * .5, z), DARK)
+			for dx in [-.12, .12]:
+				_box("Roof sign anchor bolt", Vector3(.041, .020, .044),
+					Vector3(x + dx, roof_height + .090, z), Color("#a1abaa"))
 		_box("Roof lightbox housing", Vector3(5.40, 1.34, .32), Vector3(0, 5.25, z), DARK)
 		var frame := _box("Illuminated roof sign trim", Vector3(5.26, 1.22, .055), Vector3(0, 5.25, z + side * .174), SIGN_LIGHT)
 		frame.material_override = sign_glow
@@ -209,6 +230,22 @@ func _order_menu() -> void:
 	var screen := city._material(Color("#fff1d4"), .64, true) as StandardMaterial3D
 	screen.emission_energy_multiplier = .64
 	_box("Wall menu housing", Vector3(.22, 1.87, 5.53), Vector3(-8.08, 1.62, -3.49), DARK)
+	_box("Menu light hood", Vector3(.29, .085, 5.48), Vector3(-8.27, 2.55, -3.49), DARK)
+	var strip := _box("Menu canopy diffuser", Vector3(.055, .014, 5.30),
+		Vector3(-8.38, 2.502, -3.49), CREAM)
+	strip.material_override = screen
+	menu_light = SpotLight3D.new()
+	menu_light.name = "Menu light spill"
+	menu_light.position = Vector3(-8.40, 2.49, -3.49)
+	menu_light.light_color = Color("#ffe9c7")
+	menu_light.hide()
+	menu_light.spot_range = 5.1
+	menu_light.spot_angle = 57
+	menu_light.distance_fade_enabled = true
+	menu_light.distance_fade_begin = 25.0
+	add_child(menu_light)
+	menu_light.look_at(to_global(Vector3(-10.4, 1.05, -3.49)))
+
 	var headings := ["BURGERS", "Milkshakes", "Snacks"]
 	var listings := [
 		["Dax burger", "Jam & Pickle Burger", "Popcorn Burger"],
@@ -250,10 +287,17 @@ func _food_photo(index: int, at: Vector3, yaw: float, width: float, special := f
 func _order_station() -> void:
 	_order_menu()
 	_box("Intercom pillar", Vector3(.31, 1.36, .36), Vector3(-8.67, .69, -.40), TEAL)
-	for i in 4:
-		_box("Speaker slot", Vector3(.024, .022, .21), Vector3(-8.83, 1.05 + .046 * i, -.40), DARK)
-	_box("Intercom sign panel", Vector3(.14, .40, 1.35), Vector3(-8.78, 1.64, -.40), TEAL)
-	_sign("1 · Order here", Vector3(-8.88, 1.66, -.40), 1.23, -PI / 2)
+	_box("Intercom foot", Vector3(.43, .07, .49), Vector3(-8.67, .055, -.40), DARK)
+	_box("Speaker bezel", Vector3(.08, .31, .33), Vector3(-8.83, 1.13, -.40), DARK)
+	for i in 5:
+		_box("Speaker grille fin", Vector3(.02, .016, .24), Vector3(-8.873, 1.03 + .036 * i, -.40), Color("#617374"))
+	_box("Intercom rain hood", Vector3(.33, .055, .43), Vector3(-8.83, 1.33, -.40), DARK)
+	var indicator := _box("Order status light", Vector3(.02, .034, .19), Vector3(-8.88, 1.249, -.40), ORDER_READY)
+	order_indicator = city._material(ORDER_READY, .5, true).duplicate() as StandardMaterial3D
+	indicator.material_override = order_indicator
+	_update_order_indicator()
+	_box("Intercom sign panel", Vector3(.14, .40, 1.18), Vector3(-8.78, 1.64, -.11), TEAL)
+	_sign("1 · Order here", Vector3(-8.88, 1.66, -.11), 1.09, -PI / 2)
 	_box("Ordering station header", Vector3(.32, .21, 2.92), Vector3(-8.18, 2.70, -3.49), TEAL)
 	_sign("Drive-through", Vector3(-8.35, 2.72, -3.49), 2.55, -PI / 2, CREAM, .005)
 	_box("Entrance sign post", Vector3(.20, 2.23, .20), Vector3(-8.15, 1.115, -15.29), DARK)
@@ -261,6 +305,12 @@ func _order_station() -> void:
 	_sign("Dax", Vector3(-8.15, 2.65, -15.48), 1.65, PI)
 	_sign("Drive-through", Vector3(-8.15, 2.23, -15.48), 1.76, PI)
 	_obstacle(Vector3(.40, 1.84, 1.35), Vector3(-8.67, .92, -.40))
+
+func _update_order_indicator() -> void:
+	if order_indicator:
+		var tint := ORDER_SENT if order_pending else ORDER_READY
+		order_indicator.albedo_color = tint
+		order_indicator.emission = tint
 
 func action_at(point: Vector3) -> String:
 	var local := to_local(point)

@@ -28,6 +28,7 @@ var wet := 0.0
 var snow := 0.0
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
+var emitter_intensity := Vector2(-1.0, -1.0)
 
 func _ready() -> void:
 	rain_particles = particles(false)
@@ -53,6 +54,7 @@ func _apply_season(value: int) -> void:
 	snow = 0
 	if is_instance_valid(snow_particles):
 		snow_particles.restart()
+		emitter_intensity.y = -1.0
 		_update_emitters()
 
 func particles(flakes: bool) -> GPUParticles3D:
@@ -100,9 +102,6 @@ func particles(flakes: bool) -> GPUParticles3D:
 func tick(delta: float) -> void:
 	wind_time += delta
 	wind_angle = atan2(.06,.12) + .95*sin(wind_time*.029) + .24*sin(wind_time*.083)
-	var drift := Vector3(cos(wind_angle)*.135,-1,sin(wind_angle)*.135)
-	rain_particles.process_material.direction = drift
-	snow_particles.process_material.direction = drift
 	if season_setting == 0: season_age += delta
 	if weather_setting == 0: forecast_age += delta
 	if season_age >= 1800:
@@ -132,9 +131,18 @@ func tick(delta: float) -> void:
 	var moisture_time := 35.0 if intensity.x > wet else 95.0
 	wet = minf(1.0,move_toward(wet,intensity.x,delta/moisture_time)+meltwater)
 	_update_emitters()
+	if rain_particles.emitting or snow_particles.emitting:
+		var drift := Vector3(cos(wind_angle)*.135,-1,sin(wind_angle)*.135)
+		if rain_particles.emitting:
+			rain_particles.process_material.direction = drift
+		if snow_particles.emitting:
+			snow_particles.process_material.direction = drift
 
 func _update_emitters() -> void:
-	rain_particles.emitting = intensity.x > 0
-	snow_particles.emitting = intensity.y > 0
-	rain_particles.amount_ratio = intensity.x
-	snow_particles.amount_ratio = intensity.y
+	if emitter_intensity.x != intensity.x:
+		rain_particles.emitting = intensity.x > 0.0
+		rain_particles.amount_ratio = intensity.x
+	if emitter_intensity.y != intensity.y:
+		snow_particles.emitting = intensity.y > 0.0
+		snow_particles.amount_ratio = intensity.y
+	emitter_intensity = intensity

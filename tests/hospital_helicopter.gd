@@ -8,18 +8,51 @@ func check_landing() -> void:
 	root.add_child(game)
 	var aircraft: Node3D = game.medical_helicopter
 	var pad: Vector3 = game.HOSPITAL_HELIPAD
+	var patrol: Node3D = game.helicopter
+	var patrol_mesh: AABB = game._model_bounds(patrol, patrol)
+	var medical_mesh: AABB = game._model_bounds(aircraft, aircraft)
+	var initial_patrol := patrol.transform * patrol_mesh
+	var initial_medical := aircraft.transform * medical_mesh
+	if initial_patrol.position.y - initial_medical.end.y < 8.0 and initial_patrol.position.z - initial_medical.end.z < 8.0:
+		printerr("Helicopter models must be separated before the first update")
+		quit(1)
+		return
 	var audio: AudioStreamPlayer3D = aircraft.rotor_audio
 	var rotor_loop := audio.stream as AudioStreamWAV
 	if not rotor_loop or rotor_loop.loop_mode != AudioStreamWAV.LOOP_FORWARD or audio.bus != &"Traffic and radio" or audio.playing:
 		printerr("Rotor sound did not use a spatial loop on the traffic bus, silent at the menu")
 		quit(1)
 		return
+	var patrol_audio: AudioStreamPlayer3D = game.patrol_rotor_audio
+	if patrol_audio.get_parent() != patrol or patrol_audio.playing or patrol_audio.bus != audio.bus or patrol_audio.stream != rotor_loop:
+		printerr("Police rotor audio must be spatial, looped and silent in the menu")
+		quit(1)
+		return
 	game._start_game()
 	game._process(0.0)
-	if not audio.playing:
+	if not audio.playing or not patrol_audio.playing:
 		printerr("Rotor sound did not start during play")
 		quit(1)
 		return
+	for helicopter: Node3D in [game.helicopter, aircraft]:
+		var crew := helicopter.find_child("FlightCrew", true, false)
+		var pilot := crew.get_node_or_null("Driver") as Node3D if crew != null else null
+		if pilot == null or not pilot.is_visible_in_tree():
+			printerr("Missing pilot during flight for ", helicopter.name)
+			quit(1)
+			return
+	var beacon := aircraft.find_child("Belly beacon lens", true, false) as MeshInstance3D
+	var prior_time: float = aircraft.flight_seconds
+	aircraft.flight_seconds = floorf(prior_time)
+	aircraft.advance(0.0)
+	var bright: bool = beacon != null and beacon.material_override is StandardMaterial3D and beacon.material_override.emission_energy_multiplier > 2.0
+	aircraft.advance(.5)
+	if not bright or beacon.material_override.emission_energy_multiplier > .1:
+		printerr("Medical helicopter belly beacon must pulse once per second")
+		quit(1)
+		return
+	aircraft.flight_seconds = prior_time
+	aircraft.advance(0.0)
 	var skids := aircraft.find_children("Black tubular skid*", "MeshInstance3D", true, false)
 	if skids.size() != 2 or aircraft.main_rotor.get_child_count() != 8 or aircraft.tail_rotor.get_child_count() != 11:
 		printerr("Medical aircraft is missing skids or working rotor assemblies")
@@ -113,11 +146,139 @@ func check_landing() -> void:
 		quit(1)
 		return
 	print("Medical helicopter descended, rested on both skids, lifted off and returned the next circuit.")
-	game.paused = true
-	game._process(0.0)
-	if audio.playing:
+	if game.patrol_landing_lights.size() != 2:
+		printerr("The police helicopter must have two landing beams")
+		quit(1)
+		return
+	var original_time_mode: int = game.time_mode
+	for time_mode in [0, 1, 0]:
+		game.time_mode = time_mode
+		game._update_daylight(0.0)
+		for beam: SpotLight3D in game.patrol_landing_lights:
+			if beam.visible != (time_mode == 1) or (beam.light_energy > 0.0) != (time_mode == 1):
+				printerr("The police helicopter landing beams did not follow the day-night cycle")
+				quit(1)
+				return
+	game.time_mode = original_time_mode
+	game._update_daylight(0.0)
+	var patrol_samples: Array[AABB] = []
+	var lowest_patrol := INF
+	var highest_medical_mesh := -INF
+	var southernmost_medical_mesh := -INF
+	# Check both full routes independently of their relative starting phase.
+	for step in range(1241):
+		game._update_patrol(.1)
+		var patrol_bounds := patrol.transform * patrol_mesh
+		patrol_samples.append(patrol_bounds)
+		lowest_patrol = minf(lowest_patrol, patrol.position.y)
+		var medical_bounds := aircraft.transform * medical_mesh
+		highest_medical_mesh = maxf(highest_medical_mesh, medical_bounds.end.y)
+		southernmost_medical_mesh = maxf(southernmost_medical_mesh, medical_bounds.end.z)
+		if aircraft.position.y < pad.y - .001:
+			printerr("The medical helicopter descended below the helipad")
+			quit(1)
+			return
+		for beam: SpotLight3D in game.patrol_landing_lights:
+			var aim := -beam.global_basis.z.normalized()
+			if aim.y >= 0.0 or beam.global_position.y / -aim.y >= beam.spot_range:
+				printerr("The patrol beam does not reach ground level")
+				quit(1)
+				return
+		for bounds: AABB in game.building_bounds:
+			# Permit skid contact at the helipad without allowing mesh penetration.
+			if bounds.grow(-.001).intersects(patrol_bounds) or bounds.grow(-.001).intersects(medical_bounds):
+				printerr("A helicopter model overlapped a building: ", bounds)
+				quit(1)
+				return
+	for sample in patrol_samples:
+		if sample.position.y - highest_medical_mesh < 8.0 and sample.position.z - southernmost_medical_mesh < 8.0:
+			printerr("Helicopter routes must retain vertical or horizontal clearance")
+			quit(1)
+			return
+	if lowest_patrol > 40.0:
+		printerr("The police patrol never descended into its low-flight segment")
+		quit(1)
+		return
+	var nearest_separation := INF
+	var elapsed := 0.0
+	var step_sizes := [.016, .033, .10, .25]
+	var step := 0
+	var completed_circuits := 0
+	while elapsed < aircraft.CYCLE_SECONDS * 3.0:
+		var delta: float = step_sizes[step % step_sizes.size()]
+		var previous_time: float = aircraft.flight_seconds
+		var previous_position := aircraft.position
+		var previous_heading := aircraft.rotation.y
+		game._update_patrol(delta)
+		if aircraft.flight_seconds < previous_time:
+			completed_circuits += 1
+			if aircraft.position.distance_to(previous_position) > .5 or absf(angle_difference(previous_heading, aircraft.rotation.y)) > .45 * delta + .001:
+				printerr("Aircraft jumped in position or heading when its flight circuit wrapped")
+				quit(1)
+				return
+		elapsed += delta
+		step += 1
+		var police_box := patrol.transform * patrol_mesh
+		var medical_box := aircraft.transform * medical_mesh
+		for bounds: AABB in game.building_bounds:
+			var collision_volume := bounds.grow(-.001)
+			if collision_volume.intersects(police_box) or collision_volume.intersects(medical_box):
+				printerr("A helicopter overlapped a building after ", elapsed, " seconds: ", bounds)
+				quit(1)
+				return
+		var separation := maxf(police_box.position.y - medical_box.end.y, police_box.position.z - medical_box.end.z)
+		nearest_separation = minf(nearest_separation, separation)
+		if separation < 8.0 or aircraft.position.y < pad.y - .001:
+			printerr("Unsafe helicopter separation or altitude after ", elapsed, " seconds")
+			quit(1)
+			return
+	if completed_circuits != 3:
+		printerr("Expected three continuous wraps of the medical flight circuit")
+		quit(1)
+		return
+	print("Minimum vertical or lateral separation across three medical circuits: %.2f m." % nearest_separation)
+	var paused_patrol_pose := patrol.transform
+	var paused_medical_pose := aircraft.transform
+	var paused_rotors: Array = hubs.map(func(hub: Node3D): return hub.basis)
+	game._toggle_pause()
+	if audio.playing or patrol_audio.playing:
+		printerr("Both rotor sounds must stop immediately when pausing")
+		quit(1)
+		return
+	for tick in 20:
+		game._process(.1)
+	if not patrol.transform.is_equal_approx(paused_patrol_pose) or not aircraft.transform.is_equal_approx(paused_medical_pose):
+		printerr("Helicopters moved on their flight paths while the game was paused")
+		quit(1)
+		return
+	for i in hubs.size():
+		if not hubs[i].basis.is_equal_approx(paused_rotors[i]):
+			printerr("A rotor moved while the game was paused")
+			quit(1)
+			return
+	if audio.playing or patrol_audio.playing:
 		printerr("Pausing the game did not pause the rotor sound")
 		quit(1)
 		return
+	game._toggle_pause()
+	if not audio.playing or not patrol_audio.playing:
+		printerr("Both rotor sounds must restart immediately when resuming")
+		quit(1)
+		return
+	game._process(.1)
+	if not audio.playing or not patrol_audio.playing or patrol.transform.is_equal_approx(paused_patrol_pose) or hubs[0].basis.is_equal_approx(paused_rotors[0]):
+		printerr("Helicopter patrol and rotor sound did not resume from their paused state")
+		quit(1)
+		return
+	game.game_volume_slider.value = 0.0
+	if audio.playing or patrol_audio.playing:
+		printerr("Muting the game did not stop both rotor sounds")
+		quit(1)
+		return
+	game.game_volume_slider.value = 100.0
+	if not audio.playing or not patrol_audio.playing:
+		printerr("Unmuting the game did not restore both rotor sounds")
+		quit(1)
+		return
 	print("Spatial rotor audio softened on the pad, ramped up for takeoff and paused with the game.")
-	quit()
+	game._finish_quit(false)

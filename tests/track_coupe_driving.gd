@@ -47,6 +47,48 @@ func check_porsche() -> void:
 		printerr("Porsche wheel or brake-light rig missing")
 		quit(1)
 		return
+	var before: Vector3 = game.ambulance.global_position
+	var speed_sample_delta := 1.0 / 60.0
+	game._process(speed_sample_delta)
+	var motion: Vector3 = game.ambulance.global_position - before
+	var kmh := roundi(Vector2(motion.x, motion.z).length() * 3.6 / speed_sample_delta)
+	if kmh <= 120 or game.speedometer_range < kmh or game.speedometer_kmh != kmh or game.speedometer.text != game.tr("%d km/h") % kmh:
+		printerr("Speedometer did not show the measured high speed: ", kmh, " km/h")
+		quit(1)
+		return
+	var actual_kmh := Vector2(motion.x, motion.z).length() * 3.6 / speed_sample_delta
+	if not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0 + 240.0 * actual_kmh / game.speedometer_range):
+		printerr("The needle did not match the measured speed")
+		quit(1)
+		return
+	var unrestricted_scale: float = game.speedometer_range
+	game.gentle_driving = true
+	game._refresh_speedometer()
+	if game.speedometer_range != unrestricted_scale or game.speedometer_kmh != kmh:
+		printerr("Selecting gentle driving shrank the scale while the car was still above its limit")
+		quit(1)
+		return
+	game.measured_speed = 20.0
+	game._refresh_speedometer()
+	if game.speedometer_range != 90.0 or game.speedometer_kmh != 72:
+		printerr("The speedometer did not adapt after the car slowed to its new range")
+		quit(1)
+		return
+	game.gentle_driving = false
+	var needle_positions := PackedFloat64Array()
+	for fractional_kmh in [10.1, 10.4]:
+		game.measured_speed = fractional_kmh / 3.6
+		game._refresh_speedometer()
+		if game.speedometer_kmh != 10 or not is_equal_approx(game.speedometer_needle_fraction, fractional_kmh / game.speedometer_range):
+			printerr("The needle must move even while the displayed km/h stays the same")
+			quit(1)
+			return
+		needle_positions.append(game.speedometer_needle.rotation_degrees)
+	if needle_positions[0] >= needle_positions[1]:
+		printerr("The needle stayed still as the measured speed increased")
+		quit(1)
+		return
+	print("Speedometer matched the measured ", kmh, " km/h.")
 	for time in [1, 0]:
 		game.time_mode = time
 		game._update_daylight(0)
@@ -91,6 +133,10 @@ func check_porsche() -> void:
 	game._change_seat()
 	if game.vehicle_index != porsche or game.walker.visible:
 		printerr("Could not re-enter the GT3 RS")
+		quit(1)
+		return
+	if game.speedometer_kmh != 0:
+		printerr("Speedometer retained the previous reading after re-entering the car")
 		quit(1)
 		return
 	game.queue_free()

@@ -124,13 +124,19 @@ func check_crossings() -> void:
 		var alternate: bool = departure == 1
 		seat_binding.button_pressed = alternate
 		seat_key.keycode = KEY_F3 if alternate else KEY_F
-		game._unhandled_key_input(seat_key)
+		if game.tablet_controls:
+			game.seat_button.pressed.emit()
+		else:
+			game._unhandled_key_input(seat_key)
 		if not check_localized_button(game, "Step ashore · F"):
 			return
 		game._update_moorings(10.0)
 		if not check_localized_button(game, "Get off at next landing · F"):
 			return
-		game._unhandled_key_input(seat_key)
+		if game.tablet_controls:
+			game.seat_button.pressed.emit()
+		else:
+			game._unhandled_key_input(seat_key)
 		if not check_localized_button(game, "Stay on board · F"):
 			return
 		if not game.ferry_passenger:
@@ -160,7 +166,15 @@ func check_crossings() -> void:
 			printerr("Lost passenger position or requested landing during restart")
 			quit(1)
 			return
+		Input.action_press("pad_right")
 		game._update_moorings(19.0)
+		var landing_heading: float = game.walker.rotation.y
+		game._walk(.1)
+		Input.action_release("pad_right")
+		if not is_equal_approx(game.walker.rotation.y, landing_heading):
+			printerr("A held stick turned the player when leaving Lotten")
+			quit(1)
+			return
 		if game.ferry_passenger or game._near_ferry_landing() != 1 - departure:
 			printerr("Requested exit did not reach the opposite pier")
 			quit(1)
@@ -217,7 +231,7 @@ func check_localized_button(game: Node, key: String) -> bool:
 			game._update_entry_button()
 			game._refresh_status()
 			var translated := String(TranslationServer.translate(key))
-			var expected := translated + (" / F3" if alternate else "")
+			var expected := translated.get_slice(" · ", 0) if game.tablet_controls else translated + (" / F3" if alternate else "")
 			var action: String = game.seat_button.atr(game.seat_button.text)
 			var status_matches: bool = key != "Step ashore · F" or game.status_label.text == expected
 			if game.seat_button.disabled or action != expected or not status_matches or (locale != "en" and translated == key):

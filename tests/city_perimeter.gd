@@ -120,5 +120,52 @@ func check_geometry(game) -> void:
 		if (side-center).dot(normal) + .001 < extent.dot(normal.abs()) or not is_zero_approx(game.speed):
 			fail("Vehicle penetrated perimeter or failed to stop at " + str(side))
 			return
+		game.ambulance.position = Vector3(start.x, 0, start.y)
+		game.ambulance.rotation.y = atan2(-normal.x, -normal.y) + .35
+		game.speed = 85
+		game._drive(.2)
+		extent = game._player_extent()
+		center = Vector2(game.ambulance.position.x, game.ambulance.position.z)
+		var along_edge := (center - start).dot(Vector2(-normal.y, normal.x))
+		if (side-center).dot(normal) + .001 < extent.dot(normal.abs()) or absf(along_edge) < .1 or game.speed <= 0.0:
+			fail("Vehicle could not keep moving along the perimeter at " + str(side))
+			return
+	var east_avenue := Vector3(126, 0, -45.65)
+	game.ambulance.position = east_avenue + Vector3(0, 0, 5)
+	if not game._recover_road_vehicle() or game.ambulance.position.distance_to(east_avenue) > .25:
+		fail("Road recovery should use the nearest clear road in the eastern district")
+		return
+	game.roadside_solids.append(AABB(east_avenue - Vector3(2, 1, 2), Vector3(4, 3, 4)))
+	game.ambulance.position = east_avenue + Vector3(0, 0, 5)
+	if not game._recover_road_vehicle() or absf(game.ambulance.position.x - 151) > .25:
+		fail("Road recovery should skip a blocked site")
+		return
+	game.roadside_solids.pop_back()
+	var western_lane := Vector3(-375, 0, -42)
+	game.ambulance.position = western_lane + Vector3(0, 0, -5)
+	if not game._recover_road_vehicle() or game.ambulance.position.distance_to(western_lane) > .25:
+		fail("Road recovery should use the western traffic lane outside the tram tracks")
+		return
+	var tram_lane_car: Node3D = game.tram.road_cars.front().actor
+	var original_car_position := tram_lane_car.position
+	tram_lane_car.position = western_lane
+	game.ambulance.position = western_lane + Vector3(0, 0, -5)
+	var recovered: bool = game._recover_road_vehicle()
+	tram_lane_car.position = original_car_position
+	if not recovered or game.ambulance.position.distance_to(western_lane) < 5.0:
+		fail("Road recovery should skip a site occupied by traffic along the tram line")
+		return
+	game.ambulance.rotation.y = .7
+	var blocked_pose: Transform3D = game.ambulance.transform
+	game.roadside_solids.append(AABB(Vector3(-500, -1, -150), Vector3(750, 4, 300)))
+	game.snow_slip_angle = .1
+	game.speed = 2.0
+	game._recover_position()
+	game.roadside_solids.pop_back()
+	if game.message != "No clear spot yet. Try again in a moment." \
+			or not game.ambulance.transform.is_equal_approx(blocked_pose) \
+			or not is_equal_approx(game.snow_slip_angle, .1) or not is_equal_approx(game.speed, 2.0):
+		fail("Road recovery should preserve the vehicle pose and motion when every site is blocked")
+		return
 	print("Verified ", ids.size(), " junctions, ", route.edges.size(), " road segments, ", asphalt.size(), " asphalt meshes and four perimeter walls including corner collisions.")
 	game._finish_quit()

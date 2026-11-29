@@ -125,8 +125,11 @@ func can_stand(game: Node3D, ground: Vector3, yaw: float, actor_scale: float) ->
 func ride(game: Node3D, throttle: float, steer: float, delta: float) -> void:
 	var rider: Node3D = get_parent()
 	var previous := rider.position
-	var brake_force := 375.0 if throttle < 0.0 else 105.0
-	speed = move_toward(speed, MAX_SPEED if throttle > 0 else 0.0, (195.0 if throttle > 0 else brake_force)*delta/preload("res://vehicles/mass.gd").SCOOTER_KG)
+	var target_speed := MAX_SPEED * maxf(throttle, 0.0)
+	var force := lerpf(105.0, 375.0, maxf(-throttle, 0.0))
+	if speed < target_speed:
+		force = 195.0 * throttle
+	speed = move_toward(speed, target_speed, force * delta / preload("res://vehicles/mass.gd").SCOOTER_KG)
 	yaw_input = move_toward(yaw_input,steer,delta*3.5)
 	turn_signals.advance(yaw_input, delta, game.calm_mode or game.steady_player_lights)
 	var steps := maxi(1,ceili(speed*delta/.12))

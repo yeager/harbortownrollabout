@@ -42,6 +42,16 @@ func verify() -> void:
 		if not both_sides_are_dark(item.turn_signals):
 			fail("The turning car's indicator did not blink off")
 			return
+		game.calm_mode = true
+		game._update_traffic(0.0)
+		if not selected_side_is_lit(item.turn_signals, direction):
+			fail("Turning on calm mode must light the selected side during an off phase")
+			return
+		game.calm_mode = false
+		game._update_traffic(0.0)
+		if not both_sides_are_dark(item.turn_signals):
+			fail("Turning off calm mode must restore the current blink phase")
+			return
 		item.distance = 13.0
 		game._place_traffic(item)
 		game._update_traffic(.04)

@@ -54,16 +54,10 @@ func _ready() -> void:
 
 func _draw_pedal(center: Vector2, narrow: bool, pressed: bool, label: String, button: String) -> void:
 	var accent := Color("#64dcab") if narrow else Color("#ffb18e")
-	var w := 21.0 if narrow else 40.0
-	var h := 40.0 if narrow else 27.0
-	var foot := center + Vector2.DOWN * (4 if pressed else 0)
-	var pedal := Rect2(foot-Vector2(w,h)/2,Vector2(w,h))
-	draw_rect(pedal, accent)
-	if pressed:
-		draw_rect(pedal.grow(3), ink, false, 2)
-	for groove in [-1,0,1]:
-		var p := foot + Vector2(0,groove*h*.23)
-		draw_line(p-Vector2(w*.33,0),p+Vector2(w*.33,0),backing,2,true)
+	var icon := preload("res://art/accelerator_pedal.svg") if narrow else preload("res://art/brake_pedal.svg")
+	var foot := center + Vector2(0, -5 + (4 if pressed else 0))
+	var tint := Color("#b5e9ff") if pressed else Color.WHITE
+	draw_texture_rect(icon, Rect2(foot - Vector2(30, 30), Vector2(60, 60)), false, tint)
 	draw_string(ThemeDB.fallback_font,center+Vector2(-46,38),label,HORIZONTAL_ALIGNMENT_CENTER,92,17,ink)
 	draw_string(ThemeDB.fallback_font,center+Vector2(-13,57),button,HORIZONTAL_ALIGNMENT_LEFT,61,13,ink)
 

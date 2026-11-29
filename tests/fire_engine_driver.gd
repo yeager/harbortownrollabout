@@ -76,5 +76,93 @@ func check_driver() -> void:
 		printerr("Cab camera must face the road from the driver's seat")
 		quit(1)
 		return
-	print("Fire engine wheel, both drivers and cockpit camera share the left seat.")
-	quit()
+	var bay: Vector3 = game.FIRE_RETURN_BAY
+	truck.position = Vector3(bay.x, game._surface_height(bay.x, bay.z), bay.z)
+	truck.rotation = Vector3.ZERO
+	game.traffic_data.clear()
+	game.walker_data.clear()
+	game.crossing_pedestrian.hide()
+	game.shoe_owner.hide()
+	game.cat_owner.hide()
+	game.allow_red_lights = true
+	game.mouse_gas = true
+	var exit_z := 10.0 - float(game.rear_reach) - .15
+	for frame in 360:
+		game._drive(1.0 / 60)
+		if truck.position.z < exit_z:
+			break
+	game.mouse_gas = false
+	if truck.position.z >= exit_z:
+		printerr("The fire engine could not drive out through the centre door: ", truck.position)
+		quit(1)
+		return
+	game.mouse_brake = true
+	for frame in 120:
+		game._drive(1.0 / 60)
+		if is_zero_approx(game.speed):
+			break
+	# A held brake stops the truck. Release and press again to select reverse.
+	game.mouse_brake = false
+	game._drive(1.0 / 60)
+	game.mouse_brake = true
+	for frame in 600:
+		game._drive(1.0 / 60)
+		if truck.position.z >= bay.z - .12:
+			break
+	game.mouse_brake = false
+	game.speed = 0.0
+	if truck.position.z < bay.z - .12 or not game._parked_in_fire_bay():
+		printerr("The fire engine could not reverse back into marked bay 711: ", truck.position, " expected ", bay)
+		quit(1)
+		return
+	game._change_seat()
+	if not game.walker.visible or not game.parked_cars[2].visible:
+		printerr("Could not leave the fire engine parked inside bay 711")
+		quit(1)
+		return
+	var station: Node3D = game.get_node("Brandstationen")
+	var garage_bays := [
+		[station.get_node("LadderTruck"), -7.32, -2.85],
+		[game.parked_cars[2], -2.41, 2.41],
+		[station.get_node("StationAmbulance"), 2.85, 7.32],
+	]
+	var world_to_station := station.global_transform.affine_inverse()
+	for bay_entry in garage_bays:
+		var appliance: Node3D = bay_entry[0]
+		var bounds: AABB = (world_to_station * appliance.global_transform) * game._model_bounds(appliance, appliance)
+		if bounds.position.x < bay_entry[1] or bounds.end.x > bay_entry[2] or bounds.position.z < -6.52 or bounds.end.z > 6.785:
+			printerr(appliance.name, " does not fit inside its station bay: ", bounds)
+			quit(1)
+			return
+	for lane_x in [-3.3, 1.74, 3.3]:
+		var entrance := station.to_global(Vector3(lane_x, 0, 8.7))
+		var destination := station.to_global(Vector3(lane_x, 0, -2.8))
+		entrance.y = game._foot_height(entrance.x, entrance.z)
+		game.walker.position = entrance
+		game.walking_velocity = Vector3.ZERO
+		game.walker.rotation.y = PI
+		Input.action_press("ui_up")
+		for frame in 480:
+			game._walk(1.0 / 60.0)
+			if game.walker.position.z >= destination.z:
+				break
+		Input.action_release("ui_up")
+		if game.walker.position.z < destination.z:
+			printerr("A parked appliance blocks the visitor route at ", game.walker.position, " through bay lane ", lane_x)
+			quit(1)
+			return
+		game.walker.rotation.y = 0.0
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for frame in 480:
+			game._walk(1.0 / 60.0)
+			if game.walker.position.z <= entrance.z:
+				break
+		Input.action_release("ui_up")
+		if game.walker.position.z > entrance.z:
+			printerr("Could not leave the station through bay lane ", lane_x, " at ", game.walker.position)
+			quit(1)
+			return
+	print("Visitors can enter and leave through all three doors with the appliances parked inside.")
+	print("Fire engine controls and cockpit checks passed, including exit and return through the centre door.")
+	game._finish_quit(false)

@@ -1,0 +1,351 @@
+extends Node3D
+
+const SITE := Vector3(-376, 0, 61)
+const MAP_STOP := Vector3(-376, 0, 41.0)
+enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST }
+
+var city: Node3D
+
+func build(town: Node3D) -> void:
+	city = town
+	name = "AviationMuseum"
+	position = SITE
+	city.add_child(self)
+	var zinc := Color("#45525a")
+	var cream := Color("#d0c4ae")
+	var navy := Color("#172c41")
+	var copper := Color("#a64a34")
+	var concrete := Color("#8c9395")
+	_floor("Museum forecourt", Vector3(69,.14,6.10), Vector3(0,-.083,-11.75), concrete)
+	city._register_sheltered_floor(_floor("Museum concrete floor", Vector3(41,.14,25.8), Vector3(0,-.081,4.20), Color("#a2a6a1")))
+	_wall("Hangar west wall", Vector3(.34,10.1,26), Vector3(-20.5,5.05,4.15), zinc)
+	_wall("Hangar east wall", Vector3(.34,10.1,26), Vector3(20.5,5.05,4.15), zinc)
+	_wall("Hangar back wall", Vector3(41,10.1,.34), Vector3(0,5.05,17.15), cream)
+	for side in [-1,1]:
+		_wall("Entrance wing", Vector3(17.7,4.4,.38), Vector3(side*11.65,2.2,-8.7), navy)
+		_box("Clerestory backing", Vector3(17.7,2.82,.24), Vector3(side*11.65,5.78,-8.60), zinc)
+		for x in [5.8, 9.55, 13.3, 17.05]:
+			_box("Clerestory frame", Vector3(3.46,2.15,.40), Vector3(side*x,6.1,-8.71), zinc)
+			var pane := _box("Clerestory glazing", Vector3(3.17,1.85,.42), Vector3(side*x,6.1,-8.73), Color("#739cad"))
+			pane.material_override = city._material(Color("#739cad"), .28, true)
+			_box("Clerestory mullion", Vector3(.085,1.87,.44), Vector3(side*x,6.1,-8.75), zinc)
+	_wall("Hangar fascia", Vector3(41.35,2.95,.40), Vector3(0,8.67,-8.66), zinc)
+	_wall("Entrance header", Vector3(5.6,3.15,.38), Vector3(0,5.58,-8.7), navy)
+	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
+	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)
+	_sign("Aviation museum", Vector3(0,4.61,-10.98), .018, 9.6)
+	_box("Roof", Vector3(42,.44,26.75), Vector3(0,10.25,4.18), zinc)
+	var strip: StandardMaterial3D = city._material(Color("#fff0d1"), .55, true)
+	for z in [-6.0,-.15,5.7,11.55,16.5]:
+		_box("Roof beam", Vector3(40.5,.38,.30), Vector3(0,9.7,z), navy)
+		_rod("Truss brace", Vector3(-20.2,8.1,z), Vector3(-15.1,9.63,z), .20, zinc, self)
+		_rod("Truss brace", Vector3(20.2,8.1,z), Vector3(15.1,9.63,z), .20, zinc, self)
+		for x in [-13.5,0,13.5]:
+			_box("Hangar light strip", Vector3(3.6,.07,.21), Vector3(x,9.46,z), cream).material_override = strip
+	for points in [Vector3(-11.8,7,4.5), Vector3(11.8,7,5.5), Vector3(0,7,-3)]:
+		var lamp := OmniLight3D.new()
+		lamp.position = points
+		lamp.omni_range = 17
+		lamp.light_energy = 1.42
+		lamp.light_color = Color("#fff1da")
+		add_child(lamp)
+	for x in [-2.35,2.35]:
+		_box("Visitor aisle marking", Vector3(.09,.006,22), Vector3(x,-.005,3.2), Color("#f4c763"))
+	_floor("Side display pad west", Vector3(22.0,.14,31.0), Vector3(-31.65,-.083,3.4), concrete)
+	_floor("Side display pad east", Vector3(14.0,.14,27.2), Vector3(28,-.083,4.9), concrete)
+
+	_display("Douglas DC-3", Vector3(-32.4,0,3.4), PI*.5, Aircraft.DC3, Color("#c3c6c2"), Color("#284e73"))
+	_display("Viggen", Vector3(28.5,0,-2.4), -.21, Aircraft.VIGGEN, Color("#617055"), Color("#d6b952"))
+	_display("Draken", Vector3(28.0,0,10.7), .21, Aircraft.DRAKEN, Color("#285990"), Color("#f2cc5c"))
+	_display("P-51 Mustang", Vector3(-11.4,0,-2.1), -.15, Aircraft.MUSTANG, Color("#c3c9c9"), Color("#3879b3"))
+	_display("Mosquito", Vector3(11.1,0,-1.8), .09, Aircraft.MOSQUITO, Color("#6f8d9d"), Color("#b94131"))
+	_display("P-47 Thunderbolt", Vector3(-11.2,0,10.1), -.06, Aircraft.THUNDERBOLT, Color("#9da7a7"), Color("#d7503b"))
+	_display("Hawker Hurricane", Vector3(11.2,0,10.1), .13, Aircraft.HURRICANE, Color("#645e40"), Color("#c4a867"))
+	_display("Spitfire", Vector3(-7.0,6.2,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
+	_display("Hawker Tempest", Vector3(0,6.25,11.8), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
+	_display("SK 60", Vector3(8.2,6.45,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
+
+func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Color, accent: Color) -> void:
+	var plane := Node3D.new()
+	plane.name = title
+	plane.position = at
+	plane.rotation.y = yaw
+	add_child(plane)
+	var elevated := at.y > 1
+	var is_jet := kind in [Aircraft.VIGGEN, Aircraft.DRAKEN, Aircraft.SK60]
+	var transport := kind == Aircraft.DC3
+	var twin_prop := transport or kind == Aircraft.MOSQUITO
+	var body_y := 1.88 if twin_prop else 1.59 if kind == Aircraft.THUNDERBOLT else 1.54
+	if transport:
+		plane.scale = Vector3(2.22, 1.65, 2.1)
+	var body: StandardMaterial3D = city._material(paint, .37)
+	body.metallic = .23
+	var bright: StandardMaterial3D = city._material(accent, .36)
+	var dark: StandardMaterial3D = city._material(Color("#222c32"), .52)
+	var glass: StandardMaterial3D = city._material(Color("#496b7b"), .18)
+	var steel := Color("#839198")
+	var stations := [
+		Vector3(-4.45,.16,.17), Vector3(-4.12,.54,.48), Vector3(-3.48,.80,.60),
+		Vector3(-2.0,.85,.73), Vector3(-.42,.78,.74), Vector3(1.55,.65,.60),
+		Vector3(3.22,.32,.35), Vector3(4.25,.16,.19), Vector3(4.45,.075,.09)
+	]
+	if is_jet:
+		stations[0] = Vector3(-4.65,.06,.065)
+		stations[1] = Vector3(-3.9,.28,.30)
+		stations[2] = Vector3(-3.0,.58,.49)
+		stations[3] = Vector3(-1.4,.78,.67)
+	if kind in [Aircraft.THUNDERBOLT, Aircraft.DC3]:
+		stations[0] = Vector3(-4.38,.43,.47)
+		stations[1] = Vector3(-4.09,.75,.76)
+		stations[2] = Vector3(-3.35,.91,.94)
+		stations[3] = Vector3(-1.95,.92,.91)
+	if transport:
+		stations[4] = Vector3(-.42,.91,.90)
+		stations[5] = Vector3(1.78,.89,.86)
+		stations[6] = Vector3(3.36,.58,.53)
+	_loft("Fuselage", plane, Vector3(0,body_y,0), stations, body)
+	if not elevated:
+		for index in range(stations.size() - 1):
+			var front: Vector3 = stations[index]
+			var rear: Vector3 = stations[index + 1]
+			var half_width := maxf(front.y, rear.y)
+			var height := body_y + maxf(front.z, rear.z)
+			var section := AABB(Vector3(-half_width, -.15, front.x),
+				Vector3(half_width * 2, height + .15, rear.x - front.x))
+			city.building_bounds.append(plane.global_transform * section)
+
+	var canopy := Vector3(0, body_y+.55, -.99)
+	if transport:
+		canopy = Vector3(0,body_y+.60,-3.3)
+	elif kind == Aircraft.HURRICANE:
+		canopy.z += .70
+	var canopy_profile := [
+		Vector3(-1.55,.09,.04), Vector3(-1.07,.43,.32), Vector3(-.48,.54,.53),
+		Vector3(.20,.52,.48), Vector3(.82,.37,.23), Vector3(1.17,.10,.055)
+	]
+	if transport:
+		canopy_profile = [Vector3(-.66,.12,.04),Vector3(-.39,.53,.20),Vector3(.13,.62,.24),Vector3(.65,.20,.06)]
+	elif kind == Aircraft.SK60:
+		canopy_profile = [Vector3(-1.35,.12,.055),Vector3(-.98,.55,.29),Vector3(-.28,.69,.47),Vector3(.49,.67,.46),Vector3(1.10,.29,.15)]
+	_loft("Canopy", plane, canopy, canopy_profile, glass)
+	var wing := _wing_profile(kind)
+	for side in [-1,1]:
+		var wing_outline := PackedVector2Array()
+		for point: Vector2 in wing:
+			wing_outline.append(Vector2(side*point.x, point.y))
+		var wing_panel := _plate("Tapered wing", wing_outline, .22, Vector3(0,body_y-.22,0), body, plane)
+		if not elevated:
+			var bounds := wing_panel.global_transform * wing_panel.get_aabb()
+			city.building_bounds.append(bounds.expand(Vector3(bounds.position.x, global_position.y-.15, bounds.position.z)))
+		if kind == Aircraft.VIGGEN:
+			var foreplane := PackedVector2Array([Vector2(side*.54,-2.65),Vector2(side*2.37,-1.56),Vector2(side*2.08,-1.21),Vector2(side*.50,-1.25)])
+			_plate("Canard foreplane", foreplane, .12, Vector3(0,body_y+.17,0), body, plane)
+		elif kind not in [Aircraft.DRAKEN,Aircraft.SK60]:
+			var stab := PackedVector2Array([Vector2(0,-.56),Vector2(side*1.92,.18),Vector2(side*2.11,.54),Vector2(0,.76)])
+			_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane)
+		var mark_z := 1.35 if kind in [Aircraft.DRAKEN,Aircraft.VIGGEN] else .14
+		_disc("Exhibit roundel", Vector3(side*3.56,body_y-.096,mark_z), .42,.016,bright,plane)
+		_disc("Roundel centre", Vector3(side*3.56,body_y-.083,mark_z), .28,.014,dark,plane)
+		if transport:
+			for window in 8:
+				var cabin_window := city._make_box("Passenger window", Vector3(.07,.19,.24),
+					Vector3(side*.88,body_y+.10,-2.21+window*.49), Color("#3d5662"), false, plane) as MeshInstance3D
+				cabin_window.material_override = glass
+	var fin_mount := Node3D.new()
+	fin_mount.position = Vector3(0,body_y+.13,2.56)
+	fin_mount.rotation.z = PI*.5
+	plane.add_child(fin_mount)
+	_plate("Vertical tail", PackedVector2Array([Vector2(0,-.43),Vector2(1.58,.82),Vector2(1.62,1.55),Vector2(.12,1.60)]),
+		.14, Vector3.ZERO, bright, fin_mount)
+	if kind == Aircraft.SK60:
+		_plate("T-tail stabilizer", PackedVector2Array([Vector2(-2.0,3.62),Vector2(-1.73,4.13),Vector2(1.73,4.13),Vector2(2.0,3.62)]), .11, Vector3(0,body_y+1.67,0), body, plane)
+	if is_jet:
+		var exhaust_centres := [0.0] if kind != Aircraft.SK60 else [-.76,.76]
+		for x: float in exhaust_centres:
+			var pod := _disc("Jet exhaust", Vector3(x,body_y,4.03 if kind != Aircraft.SK60 else 1.80), .27,.19,dark,plane)
+			pod.rotation.x = PI*.5
+		for side in [-1,1]:
+			var intake_x: float = side * (.66 if kind == Aircraft.SK60 else .71)
+			_loft("Side intake fairing", plane, Vector3(intake_x,body_y,-.25),
+				[Vector3(-1.29,.24,.28),Vector3(-.95,.34,.32),Vector3(.88,.28,.27),Vector3(1.80,.13,.15)], body)
+			var inlet := _disc("Intake opening", Vector3(intake_x,body_y,-1.57), .24,.11,dark,plane)
+			inlet.rotation.x = PI*.5
+	else:
+		if kind == Aircraft.TEMPEST:
+			var chin := Vector3(0, body_y - .54, -3.47)
+			_loft("Deep chin radiator", plane, chin,
+				[Vector3(-.72,.43,.27),Vector3(-.60,.61,.38),Vector3(.18,.55,.39),Vector3(.91,.22,.16)], body)
+			var mouth := _disc("Chin radiator grille", chin + Vector3.FORWARD * .73, .41, .055, dark, plane)
+			mouth.rotation.x = PI * .5
+			mouth.scale.z = .59
+		elif kind in [Aircraft.MUSTANG, Aircraft.HURRICANE]:
+			var scoop := Vector3(0, body_y - .52, .50)
+			_loft("Belly radiator fairing", plane, scoop,
+				[Vector3(-.68,.20,.14),Vector3(-.47,.40,.26),Vector3(.16,.39,.25),Vector3(.63,.17,.10)], body)
+			var mouth := _disc("Belly radiator grille", scoop + Vector3(0,-.02,-.70), .18, .06, dark, plane)
+			mouth.rotation.x = PI * .5
+		var engine_x := [-2.22,2.22] if twin_prop else [0.0]
+		var blade_count := 4 if kind in [Aircraft.MUSTANG, Aircraft.THUNDERBOLT, Aircraft.TEMPEST] else 3
+		for x: float in engine_x:
+			if transport:
+				var nacelle := Vector3(x, body_y - .13, -.65)
+				_loft("Radial engine cowling", plane, nacelle,
+					[Vector3(-1.87,.62,.60),Vector3(-1.65,.71,.68),Vector3(-.56,.70,.65),Vector3(.73,.39,.29),Vector3(1.40,.12,.14)], body)
+				var engine_face := _disc("Radial engine face", nacelle + Vector3.FORWARD * 1.88, .52, .07, dark, plane)
+				engine_face.rotation.x = PI * .5
+			elif twin_prop:
+				_loft("Inline engine nacelle", plane, Vector3(x,body_y-.13,-.65),
+					[Vector3(-2.0,.29,.31),Vector3(-1.66,.43,.56),Vector3(-.54,.49,.57),Vector3(.72,.35,.32),Vector3(1.40,.12,.14)], body)
+			var origin := Vector3(x,body_y,-2.75 if twin_prop else -4.45)
+			var spinner := _disc("Propeller spinner", origin, .26,.39,bright,plane)
+			spinner.rotation.x = PI*.5
+			for blade in blade_count:
+				var angle := .34 + blade*TAU/blade_count
+				var radial := Vector3(cos(angle),sin(angle),0)
+				_rod("Stationary propeller blade", origin+radial*.20, origin+radial*1.05, .14, Color("#1b252b"),plane)
+				_rod("Propeller tip", origin+radial*1.05, origin+radial*1.23, .14, accent,plane)
+	if elevated:
+		plane.rotation.z = .10 if yaw > 0 else -.13
+		var label_position := Vector3(at.x, 5.55, 16.91)
+		_box("Suspended exhibit sign", Vector3(5.12,.75,.10), label_position, Color("#203a50"))
+		_sign(title,label_position-Vector3(0,0,.065),.010,4.8)
+		var anchors := [Vector3(-2,-.11,-.30),Vector3(2,-.11,-.30),Vector3(0,.24,2.3)]
+		for index in anchors.size():
+			var anchor := to_local(plane.to_global(anchors[index] + Vector3.UP * body_y))
+			_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,9.98,anchor.z), .035, steel, self)
+	else:
+		var track := 2.22 if twin_prop else 1.53
+		var main_z := .58 if is_jet else -.95
+		var third_z := -3.0 if is_jet else 3.70
+		for wheel in [Vector3(-track,.36,main_z),Vector3(track,.36,main_z),Vector3(0,.29,third_z)]:
+			_rod("Landing gear", wheel, Vector3(wheel.x*.77,body_y-.38,wheel.z+.25), .13, steel, plane)
+			var tire := _disc("Landing tire", wheel, wheel.y,.23,dark,plane)
+			tire.rotation.z = PI*.5
+			var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
+			rim.rotation.z = PI*.5
+		city.building_bounds.append(plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
+		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
+		_box("Exhibit plaque", Vector3(2.03,.59,.12), plaque, Color("#203a50"))
+		_box("Plaque stand", Vector3(.10,.74,.10), plaque-Vector3(0,.39,0), Color("#687477"))
+		_sign(title, plaque-Vector3(0,0,.075), .007, 1.91)
+
+func _wing_profile(kind: Aircraft) -> Array[Vector2]:
+	match kind:
+		Aircraft.DRAKEN:
+			return [Vector2(0,-2.7),Vector2(2.5,-.20),Vector2(5.25,1.37),Vector2(5.22,2.28),Vector2(0,2.64)]
+		Aircraft.VIGGEN:
+			return [Vector2(0,-.65),Vector2(2.42,.25),Vector2(4.95,2.24),Vector2(4.94,2.72),Vector2(0,2.91)]
+		Aircraft.SK60:
+			return [Vector2(0,-1.39),Vector2(2.34,-.77),Vector2(4.96,-.45),Vector2(5.12,.39),Vector2(0,1.13)]
+		Aircraft.SPITFIRE:
+			return [Vector2(0,-1.65),Vector2(2.25,-1.46),Vector2(4.03,-1.06),Vector2(5.06,-.58),Vector2(5.48,-.05),Vector2(5.21,.45),Vector2(4.04,.98),Vector2(2.40,1.41),Vector2(0,1.61)]
+		Aircraft.TEMPEST:
+			return [Vector2(0,-1.78),Vector2(3.09,-1.28),Vector2(5.68,-.43),Vector2(5.77,.25),Vector2(2.67,1.52),Vector2(0,1.93)]
+		Aircraft.HURRICANE:
+			return [Vector2(0,-1.67),Vector2(2.25,-1.21),Vector2(4.86,-.78),Vector2(5.30,-.51),Vector2(5.18,.50),Vector2(0,1.40)]
+		Aircraft.THUNDERBOLT:
+			return [Vector2(0,-1.85),Vector2(2.8,-1.31),Vector2(5.20,-.59),Vector2(5.53,-.15),Vector2(5.33,.53),Vector2(2.25,1.52),Vector2(0,1.91)]
+		Aircraft.DC3:
+			return [Vector2(0,-1.46),Vector2(2.6,-1.30),Vector2(5.65,-.26),Vector2(6.58,.24),Vector2(6.42,.73),Vector2(3.04,1.93),Vector2(0,1.68)]
+		Aircraft.MOSQUITO:
+			return [Vector2(0,-1.68),Vector2(2.2,-1.55),Vector2(5.87,-.61),Vector2(6.06,-.10),Vector2(5.89,.38),Vector2(2.20,1.17),Vector2(0,1.54)]
+		_:
+			return [Vector2(0,-1.53),Vector2(2.15,-1.23),Vector2(5.38,-.68),Vector2(5.64,-.47),Vector2(5.57,.39),Vector2(2.31,1.17),Vector2(0,1.34)]
+
+func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material) -> void:
+	const SIDES := 20
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	mesh.set_material(finish)
+	for ring: Vector3 in profile:
+		for step in SIDES:
+			var angle := TAU*step/SIDES
+			mesh.add_vertex(Vector3(cos(angle)*ring.y,sin(angle)*ring.z,ring.x))
+	for ring in range(profile.size()-1):
+		for step in SIDES:
+			var a := ring*SIDES+step
+			var b := ring*SIDES+(step+1)%SIDES
+			for index in [a,a+SIDES,b,b,a+SIDES,b+SIDES]:
+				mesh.add_index(index)
+	for step in range(1,SIDES-1):
+		var tail := (profile.size()-1)*SIDES
+		for index in [0,step,step+1,tail,tail+step+1,tail+step]:
+			mesh.add_index(index)
+	mesh.generate_normals()
+	var part := MeshInstance3D.new()
+	part.name = title
+	part.mesh = mesh.commit()
+	part.position = center
+	parent.add_child(part)
+
+func _plate(title: String, outline: PackedVector2Array, depth: float, at: Vector3, finish: Material, parent: Node3D) -> MeshInstance3D:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	mesh.set_material(finish)
+	var triangles := Geometry2D.triangulate_polygon(outline)
+	var area := 0.0
+	for i in outline.size():
+		area += outline[i].cross(outline[(i+1)%outline.size()])
+	for i in range(0,triangles.size(),3):
+		for face in [-1.0,1.0]:
+			var order := [0,1,2] if face > 0 else [0,2,1]
+			for j in order:
+				var point := outline[triangles[i+j]]
+				mesh.add_vertex(Vector3(point.x,face*depth*.5,point.y))
+	for i in outline.size():
+		var start := outline[i]
+		var end := outline[(i+1)%outline.size()]
+		if area < 0:
+			var previous := start
+			start = end
+			end = previous
+		var a := Vector3(start.x,-depth*.5,start.y)
+		var b := Vector3(end.x,-depth*.5,end.y)
+		var rise := Vector3.UP*depth
+		for vertex in [a,b,a+rise,b,b+rise,a+rise]:
+			mesh.add_vertex(vertex)
+	mesh.generate_normals()
+	var part := MeshInstance3D.new()
+	part.name = title
+	part.mesh = mesh.commit()
+	part.position = at
+	parent.add_child(part)
+	return part
+
+func _rod(title: String, from: Vector3, to: Vector3, thickness: float, tint: Color, parent: Node3D) -> void:
+	var rod: MeshInstance3D = city._make_box(title, Vector3(thickness,thickness,from.distance_to(to)), (from+to)*.5,tint,false,parent)
+	var direction := (to-from).normalized()
+	var up := Vector3.FORWARD if absf(direction.y) > .99 else Vector3.UP
+	rod.basis = Basis.looking_at(direction, up)
+
+func _disc(title: String, at: Vector3, radius: float, depth: float, finish: Material, parent: Node3D) -> MeshInstance3D:
+	var disc := MeshInstance3D.new()
+	var shape := CylinderMesh.new()
+	shape.top_radius = radius
+	shape.bottom_radius = radius
+	shape.height = depth
+	shape.radial_segments = 24
+	shape.rings = 0
+	shape.material = finish
+	disc.name = title
+	disc.mesh = shape
+	disc.position = at
+	parent.add_child(disc)
+	return disc
+
+func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> void:
+	var label: Label3D = city._road_sign_text(self, title, at, pixel_size, Color("#fff4db"))
+	label.rotation.y = PI
+	city._size_world_sign(label, max_width)
+
+func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
+	var piece := _box(title,size,at,tint)
+	city.building_bounds.append(piece.global_transform * piece.get_aabb())
+
+func _floor(title: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:
+	var piece := _box(title,size,at,tint)
+	city.driving_surfaces.append(piece.global_transform * piece.get_aabb())
+	return piece
+
+func _box(title: String, size: Vector3, at: Vector3, tint: Color) -> MeshInstance3D:
+	return city._make_box(title,size,at,tint,false,self)

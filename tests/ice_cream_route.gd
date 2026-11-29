@@ -46,7 +46,28 @@ func check_route() -> void:
 			quit(1)
 			return
 		game.speed = 0
-		if leg == 1:
+		if game.tablet_controls:
+			game.gentle_driving = false
+			game._refresh_status()
+			var pad: TouchScreenButton = game.tablet_controls.help_pad
+			if not pad.is_visible_in_tree():
+				printerr("Missing touch action for the stopped ice cream van")
+				quit(1)
+				return
+			var tap := InputEventScreenTouch.new()
+			tap.position = pad.get_global_transform_with_canvas().origin
+			tap.pressed = true
+			root.push_input(tap, true)
+			Input.flush_buffered_events()
+			tap.pressed = false
+			root.push_input(tap, true)
+			Input.flush_buffered_events()
+			game._refresh_status()
+			if pad.is_visible_in_tree() or not game.status_label.text.is_empty():
+				printerr("The order panel still asks the player to open the order at stop ", leg, ": ", game.status_label.text)
+				quit(1)
+				return
+		elif leg == 1:
 			game.gentle_driving = false
 			game._help_at_target()
 		else:

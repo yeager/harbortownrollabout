@@ -182,4 +182,42 @@ func check_gait() -> void:
 		quit(1)
 		return
 	print("Pedestrian hands stayed within 5 mm of their grips.")
+	if not check_footsteps(game, player):
+		quit(1)
+		return
+	print("Footsteps varied on pavement and snow and grew louder on the transition to running.")
 	game._finish_quit()
+
+func check_footsteps(game, player: Node3D) -> bool:
+	player.position = Vector3(28, game._foot_height(28, 0), 0)
+	for snow in [0.0, 1.0]:
+		game.weather.snow = snow
+		for speed in [1.5, 6.4]:
+			var count := 0
+			for frame in 180:
+				var previous: AudioStream = game.footstep.stream
+				game._animate_steps(player, speed / 60.0, 1.0 / 60.0)
+				var current: AudioStream = game.footstep.stream
+				if current == previous:
+					continue
+				var expected: Array = game.SNOW_STEPS if snow > 0.0 else game.DRY_STEPS
+				var expected_db := -14.0 if speed < 2.0 else -10.0
+				if current not in expected or not is_equal_approx(game.footstep.volume_db, expected_db):
+					printerr("Unexpected footstep sample or volume at snow ", snow, " and speed ", speed)
+					return false
+				count += 1
+			if count < 3:
+				printerr("Too few footstep changes at snow ", snow, " and speed ", speed)
+				return false
+	game._play_footstep(true, 1.0)
+	if not game.footstep.playing:
+		return false
+	game._toggle_pause()
+	if game.footstep.playing:
+		printerr("A footstep continued playing after pausing")
+		return false
+	game._toggle_pause()
+	if game.footstep.playing:
+		printerr("Resuming replayed the previous footstep")
+		return false
+	return true

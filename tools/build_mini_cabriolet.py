@@ -5,11 +5,13 @@ import sys
 
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import interpolate_bezier
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 from build_track_coupe import grid, oval, profile, tube
-from build_vehicles import cube, cylinder, material, text_obj
+from build_vehicles import cube, cylinder, material, profile_loft, text_obj
 
 PROJECT = TOOLS.parent
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -17,13 +19,18 @@ paint = material("Melting silver metallic", (.47,.49,.49), .65, .25)
 trim = material("Grained graphite arch cladding", (.033,.038,.041), .04,.66)
 rubber = material("Tyre rubber", (.017,.019,.021),.02,.82)
 chrome = material("Polished brightwork", (.69,.72,.74),.82,.17)
+mirror_glass = material("Silver blue mirror glass", (.42,.54,.61),.88,.09)
 alloy = material("Anthracite alloy", (.135,.145,.153),.72,.24)
 shadow = material("Intake and panel shadow", (.012,.015,.018),.1,.55)
 seat = material("Cream grey woven upholstery", (.61,.58,.51),.01,.78)
 cloth = material("Woven hood textile", (.039,.043,.045),.0,.91)
 stitch = material("Upholstery seams", (.36,.35,.32),.01,.79)
 lamp = material("Headlamp light guide", (.82,.91,.95),.22,.17,.45)
+reflector = material("Satin headlamp reflector", (.44,.49,.53), .74,.23)
+projector_glass = material("Blue grey projector glass", (.12,.24,.32), .25,.12)
 red = material("Tail lamp ruby lens", (.62,.013,.016),.17,.20,.25)
+indicator_glass = material("Amber indicator glass", (.36,.14,.035), .10,.28)
+reverse_glass = material("Reverse lamp frosted glass", (.66,.73,.76), .15,.26)
 pane = material("Tinted laminated windshield", (.40,.57,.61),.06,.14)
 pane.diffuse_color=(.40,.57,.61,.24)
 pane.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value=.24
@@ -103,17 +110,114 @@ for side in (-1,1):
                 row.append((side*(width(y)+offset),y,.314+radius*sin(a)))
             rows.append(row)
         grid("Black wheel arch eyebrow",rows,trim)
-    tube("Door shut line",[(side_point(y,(z-shell_floor(y))/(belt(y)-shell_floor(y)),side)[0]+side*.003,y,z) for y,z in
-          [(-.69,.90),(-.74,.76),(-.71,.44),(-.62,.32),(-.48,.30),
-           (.48,.30),(.59,.34),(.625,.44),(.63,.74),(.615,.94)]],.0065,shadow)
+        # The fixed liner hides the open cabin behind the rotating tyre.
+        liner_rows = []
+        for step in range(49):
+            angle = pi * step / 48
+            liner_rows.append([
+                (side * (width(axle + radius * cos(angle)) - inset),
+                 axle + radius * cos(angle), .314 + radius * sin(angle))
+                for inset, radius in [(.255, .165), (.255, .365), (.08, .365), (.018, .354)]
+            ])
+        liner = grid("Fixed inner wheel arch", liner_rows, shadow)
+        if side < 0:
+            liner.data.flip_normals()
+    # Sample the curved outline densely so it follows the pressed door skin.
+    door_outline = [Vector(point) for point in [
+        (-.69,belt(-.69)),(-.73,.81),(-.738,.61),(-.706,.43),(-.636,.341),
+        (-.536,.316),(.455,.316),(.551,.337),(.607,.417),
+        (.627,.60),(.630,.789),(.618,belt(.618)),
+    ]]
+    door_seam = []
+    for index, (start, end) in enumerate(zip(door_outline, door_outline[1:])):
+        before = door_outline[max(0, index - 1)]
+        after = door_outline[min(len(door_outline) - 1, index + 2)]
+        span = (end - start).length
+        steps = max(4, int(span / .013))
+        # The long lower edge stays straight between the rounded corners.
+        tangent_start = (end - before).normalized() * span
+        tangent_end = (after - start).normalized() * span
+        if abs(start.y - end.y) > .5:
+            tangent_start = tangent_end = end - start
+        for step in range(0 if index == 0 else 1, steps + 1):
+            t = step / steps
+            y, z = (
+                start * (2*t**3 - 3*t**2 + 1) + end * (-2*t**3 + 3*t**2)
+                + tangent_start * (t**3 - 2*t**2 + t) + tangent_end * (t**3 - t**2)
+            )
+            fraction = (z - shell_floor(y)) / (belt(y) - shell_floor(y))
+            x = side_point(y, fraction, side)[0]
+            door_seam.append((x + side*.0011, y, z))
+    tube("Door shut line",door_seam,.0027,shadow)
     cube("Sill cladding",(side*.815,0,.23),(.08,1.66,.12),trim,.035)
-    oval("Handle pocket",(side*.844,.47,.844),(.014,.095,.036),shadow)
-    oval("Chrome pull",(side*.861,.463,.853),(.020,.077,.018),chrome)
-    tube("Mirror stalk",[(side*.785,-.64,.975),(side*.88,-.63,1.06)],.021,trim)
-    oval("Painted mirror",(side*.928,-.645,1.074),(.09,.10,.058),paint)
-    oval("Mirror backing",(side*.929,-.576,1.075),(.070,.018,.045),chrome)
+    # Leave a dark finger recess behind the raised pull and its two feet.
+    oval("Door handle perimeter seal",(side*.840,.466,.850),(.013,.087,.029),rubber)
+    oval("Recessed door handle pocket",(side*.847,.466,.850),(.008,.075,.023),shadow)
+    for y in (.411,.521):
+        oval("Door pull mount",(side*.854,y,.853),(.014,.012,.011),chrome)
+    tube("Curved chrome door pull", [
+        (side*.858,.409,.854), (side*.872,.428,.856),
+        (side*.877,.461,.856), (side*.873,.500,.854), (side*.858,.523,.853)
+    ],.0085,chrome)
+    if side < 0:
+        lock = cylinder("Driver door lock cylinder",(side*.858,.540,.851),
+                        .007,.007,alloy,axis_x=True,vertices=20)
+        cube("Driver door key slot",(lock.location.x + side*.004,.540,.851),
+             (.002,.008,.002),shadow,.0006)
+    # The painted shell rolls around its rubber seal into the inset glass.
+    oval("Mirror mounting gasket",(side*.785,-.647,.989),(.028,.060,.032),rubber)
+    oval("Mirror base",(side*.805,-.647,.992),(.028,.049,.023),trim)
+    tube("Mirror stalk",[(side*.807,-.647,.996),(side*.849,-.637,1.014),
+                        (side*.890,-.630,1.053)],.017,trim)
+
+    def mirror_ring(width, height, depth):
+        return [
+            (side*.930 + width*cos(-tau*i/48),
+             depth - side*.16*width*cos(-tau*i/48),
+             1.074 + height*sin(-tau*i/48))
+            for i in range(49)
+        ]
+
+    grid("Painted mirror housing", [
+        mirror_ring(.001,.001,-.739), mirror_ring(.049,.036,-.719),
+        mirror_ring(.075,.051,-.680), mirror_ring(.085,.057,-.606),
+        mirror_ring(.084,.056,-.574), mirror_ring(.079,.052,-.557),
+    ],paint)
+    grid("Mirror gasket and recess", [
+        mirror_ring(.079,.052,-.557), mirror_ring(.073,.047,-.558),
+        mirror_ring(.070,.044,-.569),
+    ],rubber)
+    grid("Inset mirror glass", [
+        mirror_ring(.070,.044,-.569), mirror_ring(.034,.022,-.568),
+        mirror_ring(0,0,-.567),
+    ],mirror_glass)
 
 deck(-1.89,-.72,"Clamshell bonnet",.047)
+# The bonnet shut line follows the crown while clearing the lamp surrounds.
+bonnet_outline = []
+for start, control_a, control_b, end in [
+    ((0,-1.872),(.15,-1.872),(.33,-1.865),(.404,-1.844)),
+    ((.404,-1.844),(.425,-1.827),(.392,-1.705),(.477,-1.533)),
+    ((.477,-1.533),(.536,-1.419),(.662,-1.108),(.681,-.817)),
+    ((.681,-.817),(.685,-.753),(.617,-.742),(.555,-.742)),
+    ((.555,-.742),(.40,-.742),(.19,-.742),(0,-.742)),
+]:
+    points = interpolate_bezier(
+        Vector(start), Vector(control_a), Vector(control_b), Vector(end), 24
+    )
+    bonnet_outline.extend(points[1:] if bonnet_outline else points)
+bonnet_outline.extend(Vector((-x,y)) for x,y in reversed(bonnet_outline[1:-1]))
+bonnet_outline.append(bonnet_outline[0])
+bonnet_seam = []
+for x,y in bonnet_outline:
+    u = x / (width(y) - .040)
+    bonnet_seam.append((x,y,belt(y) + .047*(1-u**4) + .0006))
+tube("Bonnet panel shut line", bonnet_seam, .0027, shadow)
+for x in (-.280,.280):
+    u = x / (width(-.786) - .040)
+    z = belt(-.786) + .047*(1-u**4)
+    oval("Bonnet washer gasket",(x,-.786,z),(.015,.017,.0035),rubber)
+    oval("Bonnet washer nozzle",(x,-.786,z+.005),(.010,.012,.008),trim)
 deck(1.40,1.85,"Boot lid",.027)
 for y,deck_rise in [(-1.89,.047),(1.85,.027)]:
     rows=[]
@@ -175,9 +279,24 @@ for side in [-1,1]:
     tube("Windscreen pillar",[screen(side,j/8) for j in range(9)],.032,trim)
 for t in [0,1]:
     tube("Windscreen surround",[screen(i/20,t) for i in range(-20,21)],.030,trim)
-for x in [-.34,.37]:
-    tube("Wiper arm",[(x,-.699,1.026),(x-.12,-.643,1.08)],.007,shadow)
-    tube("Wiper blade",[(x-.33,-.622,1.099),(x+.135,-.638,1.077)],.008,shadow)
+for side_name, u in [("left", -.29), ("right", .65)]:
+    mount = Vector(screen(u, .012)) + Vector((0, -.024, -.006))
+    spindle = cylinder("Windscreen wiper spindle", mount, .018,.016, trim,
+                       axis_x=False,vertices=20)
+    blade = [
+        Vector(screen(u - .60 + .52*i/12, .105 - .037*i/12))
+        + Vector((0, -.018, 0))
+        for i in range(13)
+    ]
+    edge = tube("Windscreen wiper rubber edge", blade, .0045, rubber)
+    rail = tube("Windscreen wiper blade rail", [
+        point + Vector((0, -.006, .003)) for point in blade
+    ], .005, trim)
+    arm = tube("Windscreen wiper arm",
+               [mount, mount + Vector((-.051, -.014, .019)),
+                blade[6] + Vector((0, -.008, .006))], .0065, trim)
+    for part in (spindle, edge, rail, arm):
+        part["export_batch"] = f"{part.name.split('.')[0]} {side_name}"
 for i in range(4):
     y=1.22+i*.086
     folded=cube("Folded canvas roof",(0,y,1.025+.042*sin(pi*i/3)),(1.50-.07*i,.135,.102),cloth,.048)
@@ -198,27 +317,73 @@ for row in range(4):
         cube("Woven transverse cross",(0,y-.035,z+.002),(1.31,.035,.004),weave,.001)
 
 
+def grille_depth(x):
+    return -1.938 + .032 * (x / .47)**2
+
+
+def grille_span(relative_height):
+    sine = (abs(relative_height) / .139)**(1 / .72)
+    if relative_height < 0:
+        sine = -sine
+    return .47 * (1 + .12*sine) * sqrt(max(0, 1-sine*sine))**.68
+
+
 def front_grille():
-    # The grille follows the rounded bumper in plan and tapers below the waist.
-    rows=[]
-    for radius in [.07,.55,1.0]:
-        row=[]
-        for i in range(65):
-            a=tau*i/64
-            cx,sz=cos(a),sin(a)
-            x=.47*radius*(1+.12*sz)*(abs(cx)**.68)*(1 if cx>=0 else -1)
-            z=.554+.139*radius*(abs(sz)**.72)*(1 if sz>=0 else -1)
-            row.append((x,-1.908+.028*(abs(x)/.47)**2,z))
-        rows.append(row)
-    grid("Rounded grille recess",rows,shadow)
-    tube("Bright grille bezel",rows[-1],.016,chrome)
-    for k in [-2,-1,0,1,2]:
-        z=.554+.043*k
-        span=.433-.026*abs(k)+.012*k
-        tube("Horizontal grille blade",[(span*j/12,-1.911+.027*(span*j/12/.47)**2,z)
-                                      for j in range(-12,13)],.009,chrome)
+    # Keep the recess behind the blades and ahead of the curved fascia.
+    outline = []
+    for i in range(65):
+        angle = tau*i/64
+        x = .47 * (1 + .12*sin(angle)) * abs(cos(angle))**.68
+        if cos(angle) < 0:
+            x = -x
+        z = .139 * abs(sin(angle))**.72
+        if sin(angle) < 0:
+            z = -z
+        outline.append((x, grille_depth(x), .554 + z))
+    grid("Rounded grille recess", [
+        [(x*scale, grille_depth(x*scale) + .012, .554 + (z-.554)*scale)
+         for x, _, z in outline]
+        for scale in (.002, .6, 1)
+    ], shadow)
+    tube("Grille perimeter seal", outline, .019, trim)
+    tube("Bright grille bezel", [(x, y-.013, z) for x,y,z in outline], .012, chrome)
+    for offset in (-.086, -.043, 0, .043, .086):
+        span = grille_span(offset) - .008
+        tube("Horizontal grille blade", [
+            (x, grille_depth(x) - .001, .554 + offset)
+            for x in (span*j/24 for j in range(-24,25))
+        ], .008, chrome)
+    for x in (-.23, 0, .23):
+        y = grille_depth(x) + .004
+        tube("Recessed grille blade support", [(x,y,.463),(x,y,.645)], .006, trim)
 
 
+# Rounded sidewalls meet three circumferential channels and swept shoulder cuts.
+tire_section = [
+    (-.0865,.181),(-.0865,.240),(-.083,.264),(-.076,.284),(-.064,.300),
+    (-.052,.306),(-.038,.306),(-.034,.301),(-.029,.301),(-.025,.306),
+    (-.006,.306),(-.004,.300),(.004,.300),(.006,.306),(.025,.306),
+    (.029,.301),(.034,.301),(.038,.306),(.052,.306),(.064,.300),
+    (.076,.284),(.083,.264),(.0865,.240),(.0865,.181),
+]
+tire_rings = []
+for offset, radius in tire_section:
+    ring = []
+    for segment in range(144):
+        angle = tau * segment / 144
+        depth = 0
+        if .038 <= abs(offset) <= .064:
+            phase = angle - 2.5 * (abs(offset) - .038)
+            depth = .0035 * max(0, cos(24 * phase)) ** 6
+        ring.append((offset, (radius - depth) * cos(angle), (radius - depth) * sin(angle)))
+    tire_rings.append(ring)
+
+# Project the lamp flange onto the finished bonnet, fenders and fascia.
+front_panels = [
+    BVHTree.FromObject(obj, bpy.context.evaluated_depsgraph_get())
+    for obj in bpy.context.scene.objects
+    if obj.name.startswith(("Clamshell bonnet", "Pressed side", "Bumper fascia"))
+]
 front_grille()
 oval("Lower bumper inlet",(0,-1.883,.309),(.49,.039,.046),shadow)
 for side in [-1,1]:
@@ -234,19 +399,84 @@ for side in [-1,1]:
     def lens_points(rx,rz,depth):
         return [center+tangent*(rx*cos(tau*i/48))+up*(rz*sin(tau*i/48))+normal*depth
                 for i in range(49)]
-    grid("Sculpted headlight pocket",[lens_points(.205,.229,-.151),lens_points(.184,.200,-.078),lens_points(.170,.185,-.027),lens_points(.151,.176,.018)],paint)
-    tube("Chrome headlamp ring",lens_points(.145,.167,.026),.015,chrome)
-    grid("Round graphite lamp bowl",[lens_points(.14,.164,.023),lens_points(.09,.104,.034),
-                                     lens_points(.002,.002,.037)],trim)
-    tube("Circular daytime running lamp",lens_points(.115,.134,.041),.010,lamp)
-    grid("Projector lens",[lens_points(.052,.052,.045),lens_points(.003,.003,.058)],pane)
-    oval("Rear lamp bright frame",(side*.652,1.795,.756),(.118,.048,.155),chrome)
-    oval("Rear red lamp",(side*.652,1.828,.756),(.102,.029,.140),red)
-    for z in [.714,.764,.813]:
-        tube("Rear lamp bars",[(side*.652-.057,1.854,z),(side*.652+.053,1.854,z)],.006,red)
+    inner_flange = lens_points(.151,.176,.018)
+    outer_flange = []
+    panel_normals = []
+    for point in lens_points(.205,.229,-.151):
+        origin = point + normal * .45
+        hits = [panel.ray_cast(origin, -normal, .65) for panel in front_panels]
+        hits = [hit for hit in hits if hit[0] is not None]
+        surface, surface_normal = min(hits, key=lambda hit: hit[3])[:2] if hits else (point, normal)
+        outer_flange.append(surface - normal * .0005)
+        panel_normals.append(surface_normal if surface_normal.dot(normal) >= 0 else -surface_normal)
+    flange_rows = [
+        [outer.lerp(inner, t) for outer, inner in zip(outer_flange, inner_flange)]
+        for t in (0, .18, .4, .66, .86, 1)
+    ]
+    flange = grid("Body fitted headlight flange", flange_rows, paint)
+    # Match the panel shading at the join, then transition to the bevel's normals.
+    flange.data.normals_split_custom_set_from_vertices([
+        panel_normals[vertex.index % len(outer_flange)].lerp(
+            vertex.normal, min(1.0, (vertex.index // len(outer_flange)) / 3.0)
+        ).normalized()
+        for vertex in flange.data.vertices
+    ])
+    tube("Headlamp perimeter gasket",lens_points(.155,.178,.022),.007,shadow)
+    tube("Chrome headlamp ring",lens_points(.145,.167,.026),.012,chrome)
+    grid("Round graphite lamp bowl",[lens_points(.139,.161,.024),
+                                     lens_points(.084,.094,.008),
+                                     lens_points(.067,.076,.012)],trim)
+    tube("Circular daytime running lamp",lens_points(.118,.137,.035),.008,lamp)
+    grid("Projector metal reflector",[
+        lens_points(.075,.084,.018), lens_points(.065,.073,.027),
+        lens_points(.055,.062,.028),
+    ],reflector)
+    tube("Projector retaining ring",lens_points(.054,.061,.029),.0036,chrome)
+    projector = grid("Convex projector lens",[
+        lens_points(.052,.059,.029), lens_points(.043,.049,.039),
+        lens_points(.027,.031,.048), lens_points(.010,.011,.053),
+        lens_points(.0005,.0005,.054),
+    ],projector_glass)
+    projector["export_batch"] = "Projector lens left" if side < 0 else "Projector lens right"
+    # The outboard edge turns forward around the rear quarter panel.
+    def rear_lamp_ring(width, height, depth, z_center=.756):
+        ring = []
+        for i in range(65):
+            angle = -tau*i/64
+            x = width * abs(cos(angle))**.7
+            z = height * abs(sin(angle))**.7
+            x = x if cos(angle) >= 0 else -x
+            z = z if sin(angle) >= 0 else -z
+            ring.append((side*.647 + x, depth - side*x*.32, z_center + z))
+        return ring
+
+    tube("Rear combination lamp gasket", rear_lamp_ring(.112,.145,1.839), .011, shadow)
+    tube("Rear lamp chrome surround", rear_lamp_ring(.104,.138,1.850), .008, chrome)
+    grid("Rear ruby lens", [
+        rear_lamp_ring(.101,.134,1.850), rear_lamp_ring(.092,.125,1.867),
+        rear_lamp_ring(.060,.085,1.879), rear_lamp_ring(0,0,1.884),
+    ],red)
+    reverse_lens = grid("Reversing lens", [
+        rear_lamp_ring(.071,.027,1.878,.694),
+        rear_lamp_ring(.065,.022,1.889,.694),
+        rear_lamp_ring(0,0,1.893,.694),
+    ],reverse_glass)
+    reverse_lens["export_batch"] = "Reversing lens left" if side < 0 else "Reversing lens right"
+    rear_indicator = grid("Rear indicator lens", [
+        rear_lamp_ring(.072,.028,1.878,.807),
+        rear_lamp_ring(.065,.023,1.889,.807),
+        rear_lamp_ring(0,0,1.893,.807),
+    ],indicator_glass)
+    side_name = "left" if side < 0 else "right"
+    rear_indicator["export_batch"] = f"Rear indicator lens {side_name}"
+    oval("Front indicator gasket",(side*.55,-1.891,.36),(.066,.015,.043),trim)
+    front_indicator = oval("Front amber indicator",(side*.55,-1.904,.36),
+                           (.057,.016,.034),indicator_glass)
+    front_indicator["export_batch"] = f"Front amber indicator {side_name}"
     for y in axles:
         existing = set(bpy.context.scene.objects)
-        cylinder("Tyre",(side*.78,y,.306),.306,.173,rubber,vertices=48)
+        tire = profile_loft("Rounded tyre with tread channels", tire_rings, rubber, None)
+        tire.location = (side*.78, y, .306)
         cylinder("Wheel rim",(side*.854,y,.306),.208,.038,alloy,vertices=48)
         cylinder("Recessed wheel barrel",(side*.874,y,.306),.182,.010,shadow,vertices=40)
         for i in range(8):
@@ -256,27 +486,96 @@ for side in [-1,1]:
                 tube("Forked spoke",[(side*.886,y+.063*cos(a),.306+.063*sin(a)),
                      (side*.878,y+.120*cos(a+.09),.306+.120*sin(a+.09)),
                      (side*.883,y+.188*cos(a+d*3),.306+.188*sin(a+d*3))],.011,alloy)
-        cylinder("Hubcap",(side*.888,y,.306),.059,.019,alloy,vertices=28)
+        tube("Machined rim lip", [
+            (side*.878, y+.202*cos(tau*i/64), .306+.202*sin(tau*i/64))
+            for i in range(65)
+        ], .0035, chrome)
+        cylinder("Wheel hub",(side*.888,y,.306),.060,.019,alloy,vertices=32)
+        cylinder("Raised centre cap",(side*.901,y,.306),.026,.009,chrome,vertices=32)
+        for bolt in range(4):
+            angle = tau*bolt/4 + pi/4
+            bolt_y = y + .043*cos(angle)
+            bolt_z = .306 + .043*sin(angle)
+            cylinder("Recess around wheel bolt",(side*.899,bolt_y,bolt_z),
+                     .009,.005,shadow,vertices=16)
+            cylinder("Hex wheel bolt",(side*.904,bolt_y,bolt_z),
+                     .0055,.006,chrome,vertices=6)
+        valve_base = Vector((side*.881,y+.156,.239))
+        valve_tip = valve_base + Vector((side*.019,.008,-.004))
+        tube("Tyre valve stem",[valve_base,valve_tip],.0045,chrome)
+        oval("Valve cap",valve_tip,(.0055,.005,.005),rubber)
         axle_name = "front" if y < 0 else "rear"
         side_name = "left" if side < 0 else "right"
         for part in set(bpy.context.scene.objects) - existing:
             part["wheel_batch"] = f"Performance tire {axle_name} {side_name}"
 plate_yellow=material("Rear registration yellow",(.94,.65,.052),.04,.30)
-cube("Rear number plate",(0,1.864,.515),(.415,.018,.112),plate_yellow,.007)
+cube("Rear number plate holder",(0,1.856,.515),(.431,.020,.125),trim,.008)
+rear_plate = cube("Rear registration plate",(0,1.864,.515),(.415,.018,.112),plate_yellow,.007)
+rear_plate["export_batch"] = "Rear registration plate"
+plate_lamp_glass = material("Plate lamp frosted glass", (.66,.73,.76), .15,.26)
+for side in (-1,1):
+    x = side*.132
+    cube("Rear plate lamp housing",(x,1.862,.594),(.075,.034,.028),trim,.005)
+    diffuser = cube("Rear plate lamp diffuser",(x,1.886,.587),(.061,.013,.010),
+                    plate_lamp_glass,.002)
+    diffuser["export_batch"] = "Rear plate lamp diffuser left" if side < 0 else "Rear plate lamp diffuser right"
 number=text_obj("Registration","S174 MBA",(0,1.876,.487),.071,shadow)
 number.rotation_euler=(pi/2,0,pi)
 # Centre the converted text mesh without affecting its reading direction.
 xs=[v.co.x for v in number.data.vertices]
 number.location.x=(min(xs)+max(xs))/2
-for side in [-1,1]:
-    oval("Bumper corner air channel",(side*.55,-1.862,.36),(.066,.028,.085),trim)
-    tube("Rear gate seam",[(side*.607,1.833,.849),(side*.602,1.848,.56),
-                          (side*.52,1.855,.415),(side*.30,1.855,.405)],.005,shadow)
+# The lower boot seam rounds the corners and runs continuously below the plate.
+rear_seam_half = []
+for start, handle_out, handle_in, end in [
+    ((0,.408),(.12,.408),(.28,.408),(.38,.413)),
+    ((.38,.413),(.447,.417),(.486,.450),(.504,.518)),
+    ((.504,.518),(.518,.603),(.500,.796),(.495,.908)),
+]:
+    rear_seam_half.extend(interpolate_bezier(
+        Vector(start), Vector(handle_out), Vector(handle_in), Vector(end), 24
+    )[1 if rear_seam_half else 0:])
+rear_opening = [(-x, 1.8508, z) for x,z in reversed(rear_seam_half[1:])]
+rear_opening.extend((x, 1.8508, z) for x,z in rear_seam_half)
+tube("Continuous boot lid shut line", rear_opening, .0035, shadow)
 sport_red=material("Kuper S red lettering",(.72,.018,.012),.17,.29)
 sport=text_obj("Kuper S lettering","S",(.34,1.855,.79),.062,sport_red)
 sport.rotation_euler=(pi/2,0,pi)
 cube("Boot handle",(0,1.879,.73),(.259,.034,.03),chrome,.014)
-tube("Exhaust outlet",[(-.57,1.62,.233),(-.57,1.82,.218)],.047,trim)
+# A graphite lower valance wraps forward at the bumper corners.
+valance_rows = []
+for step in range(49):
+    u = (step - 24) / 24
+    x = .665 * u
+    wrap = .115 * abs(u)**8
+    rise = .039 * abs(u)**4
+    valance_rows.append([
+        (x, y - wrap, z + rise)
+        for y,z in [(1.848,.312),(1.864,.302),(1.874,.266),
+                    (1.865,.224),(1.840,.204),(1.790,.203)]
+    ])
+grid("Graphite rear valance", valance_rows, trim)
+passive_reflector = material("Passive ruby reflector", (.40,.017,.012), .18,.29)
+for side in (-1,1):
+    x = side * .340
+    oval("Rear reflector gasket",(x,1.871,.269),(.068,.008,.018),shadow)
+    oval("Rear reflector ruby insert",(x,1.878,.269),(.061,.008,.013),passive_reflector)
+    for rib in range(-4,5):
+        rib_x = x + rib*.011
+        oval("Moulded reflector flute",(rib_x,1.883,.269),
+             (.0018,.003,.009),passive_reflector)
+
+# Rolled stainless tips open into a recessed bore under the valance.
+for x in (-.495,-.395):
+    profile_loft("Rolled exhaust tip", [
+        [(x + radius*cos(tau*i/40), y, z + radius*sin(tau*i/40))
+         for i in range(40)]
+        for y,z,radius in [(1.694,.208,.031),(1.820,.187,.033),(1.886,.183,.035),
+                           (1.899,.182,.033),(1.901,.182,.029),(1.893,.182,.026),
+                           (1.829,.184,.025)]
+    ],chrome,None,close_ends=False)
+    plug = cylinder("Recessed exhaust bore", (x,1.829,.184), .026,.004,shadow,
+                    axis_x=False,vertices=32)
+    plug.rotation_euler.x = pi/2
 # The Mino badge has a copper monogram inset into a dark oval.
 badge_copper = material("Mino copper enamel", (.65, .25, .08), .42, .29)
 for y,z,sign in [(-1.897,.743,-1),(1.858,.815,1)]:
@@ -294,7 +593,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT/"source_blender/compact_convert
 groups = {}
 for obj in list(bpy.context.scene.objects):
     if obj.type == "MESH":
-        groups.setdefault(obj.get("wheel_batch", obj.data.materials[0].name), []).append(obj)
+        groups.setdefault(obj.get("export_batch", obj.get("wheel_batch", obj.data.materials[0].name)), []).append(obj)
 for finish, parts in groups.items():
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:

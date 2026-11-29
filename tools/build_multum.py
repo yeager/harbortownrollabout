@@ -41,6 +41,16 @@ def headlight(label, x, y, z, radius):
          for angle in angles]
         for depth,scale in section
     ],v.HEADLAMP,root)
+    if label == "Lower headlight":
+        for offset in (-.60,-.30,0,.30,.60):
+            reach = math.sqrt(.79**2-offset**2)
+            flute = []
+            for step in range(9):
+                vertical = reach*(step/4-1)
+                radial = math.hypot(offset,vertical)
+                depth = .030-.004*radial**2
+                flute.append((x+radius*offset,y-depth,z+radius*vertical))
+            v.pipe("Lower headlamp optical flute",flute,.0012,v.GLASS_HI,root)
 
 def tire(side, y):
     profile = [
@@ -319,6 +329,14 @@ for side in (-1, 1):
     box("Rounded mirror housing",(side*.970,-.755,1.193),(.167,.146,.155),v.DARK,.042)
     box("Mirror glass gasket",(side*.970,-.679,1.193),(.140,.024,.127),v.RUBBER,.011)
     box("Mirror glass",(side*.970,-.665,1.193),(.117,.012,.104),v.METAL,.007)
+    # The upper lamp sits on a tapered, painted shoulder molded into the cowl.
+    v.profile_loft("Upper lamp cowl seat", [
+        [(side*(.694+radius*math.cos(angle)),y+.020*math.cos(angle),
+          z+height*math.sin(angle)) for angle in seal_angles]
+        for y,z,radius,height in (
+            (-1.281,1.067,.069,.062),(-1.327,1.074,.076,.068),
+            (-1.365,1.083,.073,.065),(-1.375,1.087,.067,.060))
+    ],paint,root)
     headlight("Upper headlight",side*.694,-1.385,1.087,.062)
     headlight("Lower headlight",side*.655,-2.043,.672,.079)
     indicator_angles = [step * math.tau / 40 for step in range(40)]
@@ -333,23 +351,63 @@ for side in (-1, 1):
              for angle in indicator_angles]
             for depth, scale in profile
         ], finish, root)
-    cluster = [(.706,.716),(.786,.727),(.840,.768),(.842,.828),
+    def carrier_depth(x,z):
+        # Keep the lower edge clear of the body just beside the reversing lens.
+        lower = min(1,max(0,(.849-z)/.093))
+        return -(.72-.38*lower)*max(0,x-.747) + .021*lower
+
+    cluster = [(.706,.716),(.747,.722),(.786,.727),(.840,.768),(.842,.828),
                (.802,.894),(.784,.983),(.743,1.006),(.699,.975),
                (.680,.910),(.675,.782)]
-    v.profile_loft("Rounded rear lamp housing", [
-        [(side*(.752+(x-.752)*scale),y,.86+(z-.86)*scale) for x,z in cluster]
-        for y,scale in [(1.912,.91),(1.975,1.06),(1.998,1.0)]
-    ],v.RUBBER,root)
+    housing = v.profile_loft("Rounded rear lamp housing", [
+        [(side*x,y+carrier_depth(x,z),.86+(z-.86)*scale)
+         for base_x,z in cluster for x in (.752+(base_x-.752)*scale,)]
+        for y,scale in [(1.867,.91),(1.975,1.06),(1.998,1.0)]
+    ],v.RUBBER,root,close_ends=False)
+    # Triangulate the carrier face around the body crease to retain its crown.
+    points = [(side*x,1.998+carrier_depth(x,z),z) for x,z in cluster]
+    hub = len(points)
+    points.append((side*.747,2.010,.849))
+    faces = [(hub,(index+1)%hub,index) for index in range(hub)]
+    if side < 0:
+        faces = [face[::-1] for face in faces]
+    face_mesh = bpy.data.meshes.new("Rear lamp carrier face")
+    face_mesh.from_pydata(points,[],faces)
+    face_mesh.materials.append(v.RUBBER)
+    face = bpy.data.objects.new("Rear lamp carrier face",face_mesh)
+    bpy.context.collection.objects.link(face)
+    face.parent = housing
     for name, x, z, width, height, finish in [
         ("Tail lamp", .742, .928, .052, .063, v.TAIL_LAMP),
         ("Rear indicator lens", .768, .825, .054, .036, amber),
         ("Reversing lens", .744, .754, .044, .025, reverse),
     ]:
+        if name == "Rear indicator lens":
+            rows = [(-.99,0)]
+            for rib in range(7):
+                rows.extend((((rib+phase)/7*1.88-.94,relief)
+                             for phase,relief in ((.05,0),(.50,.0025),(.95,0))))
+            rows.append((.99,0))
+            sections = []
+            for level,relief in rows:
+                span = width*math.sqrt(1-level**2)
+                bend = min(x+span*.75,max(x-span*.75,.747))
+                sections.append([
+                    (side*across,depth-.72*max(0,across-.747),z+level*height)
+                    for across,depth in (
+                        (x-span,1.990),(x-span,2.015),
+                        (x-span*.76,2.035+relief),(bend,2.035+relief),
+                        (x+span*.76,2.035+relief),
+                        (x+span,2.015),(x+span,1.990))
+                ])
+            v.profile_loft(name,sections,finish,root)
+            continue
+        lens_offset = .015 if name == "Reversing lens" else 0
         angles = [step * math.tau / 40 for step in range(40)]
         v.profile_loft(name, [
-            [(side * (x + width * scale * math.cos(angle)), depth,
-              z + height * scale * math.sin(angle))
-             for angle in angles]
+            [(side*across,depth+lens_offset-.72*max(0,across-.747),
+              z+height*scale*math.sin(angle))
+             for angle in angles for across in (x+width*scale*math.cos(angle),)]
             for depth, scale in [(1.990, 1), (2.003, 1), (2.012, .88), (2.015, .66)]
         ], finish, root)
     for y in (-1.28,1.30):
@@ -472,9 +530,16 @@ for z in (.326, .366, .406, .446):
     box("Lower grille rail", (0, -2.075, z), (.903, .031, .017), v.DARK, .006)
 box("Bonnet intake backing", (0, -1.976, intake_center[2]),
     (.779, .017, .080), v.RUBBER, .015)
+v.profile_loft("Bonnet intake lower lip", [
+    [(x,y+depth,z+height) for depth,height in (
+        (.019,-.007),(-.002,-.004),(-.004,.003),(.007,.010),(.019,.008))]
+    for x,y,z in ((-.380,-2.000,.595),(-.350,-2.018,.592),
+                  (-.225,-2.033,.590),(0,-2.036,.590),
+                  (.225,-2.033,.590),(.350,-2.018,.592),(.380,-2.000,.595))
+],v.RUBBER,root)
 for x in (-.31, -.207, -.103, 0, .103, .207, .31):
-    box("Bonnet intake vane", (x, -2.015, intake_center[2]),
-        (.013, .048, .082), v.DARK, .004)
+    box("Bonnet intake vane", (x, -2.003, .635),
+        (.011, .032, .058), v.DARK, .003)
 for y, sign in [(-2.116, -1), (2.049, 1)]:
     rotation = (math.pi / 2, 0, 0 if sign < 0 else math.pi)
     box("Registration plate holder", (0, y - sign * .007, .525),

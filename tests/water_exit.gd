@@ -208,6 +208,12 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game._recover_position()
+	game._update_moorings(0.0)
+	var recovered_wash: Vector3 = game.water_finish.get_shader_parameter("launch_propeller_wash")
+	if not is_zero_approx(recovered_wash.z) or not is_zero_approx(float(game.water_finish.get_shader_parameter("wake_strength"))):
+		printerr("Returning the motorboat to its berth must clear propeller wash and wake")
+		quit(1)
+		return
 	if not game.seat_button.visible or game.seat_button.disabled:
 		printerr("The disembark button was unavailable at the berth")
 		quit(1)
@@ -393,6 +399,9 @@ func check_land_vehicles(game: Node) -> bool:
 		game._start_game()
 		game.traffic_data.clear()
 		game.weather.snow = .95 if snow_trial else 0.0
+		if not snow_trial and index != game.SNOWMOBILE and not check_bridge_wheel_contact(game, index):
+			quit(1)
+			return false
 		for start_x: float in [42.0, 98.0]:
 			var toward_water := 1.0 if start_x < 55.0 else -1.0
 			var approach_z := -14.0 if toward_water > 0 else -64.0
@@ -421,6 +430,40 @@ func check_land_vehicles(game: Node) -> bool:
 	print("All road vehicles stayed out of the canal from both banks in forward and reverse. The bus passed on snow as well.")
 	return true
 
+func check_bridge_wheel_contact(game: Node, index: int) -> bool:
+	var actor: Node3D = game.ambulance
+	var model: Node3D = game.vehicle_model
+	var wheels: Array[Node3D] = game.player_wheels
+	if wheels.is_empty():
+		printerr("No wheel pivots to check for ", game.VEHICLE_NAMES_ALL[index])
+		return false
+	var wheelbase: float = game.VEHICLE_WHEELBASES[index]
+	var west: float = game.HIGH_BRIDGE_X.front()
+	var east: float = game.HIGH_BRIDGE_X.back()
+	var rest_positions := wheels.map(func(wheel: Node3D): return wheel.position)
+	for bridge_z in [0.0, -48.0]:
+		for heading in [-PI * .5, PI * .5]:
+			actor.rotation.y = heading
+			for step in 121:
+				var x := lerpf(west, east, step / 120.0)
+				actor.position = Vector3(x, game._surface_height(x, bridge_z), bridge_z)
+				game._align_model_to_bridge(actor, model, wheelbase, wheels)
+				for wheel in wheels:
+					var hub := wheel.global_position
+					var grade: float = (game._bridge_rise(hub.x + .01, bridge_z) - game._bridge_rise(hub.x - .01, bridge_z)) / .02
+					var contact := hub - Vector3(-grade, 1.0, 0).normalized() * float(wheel.get_meta("radius"))
+					var error := absf(contact.y - game._surface_height(contact.x, bridge_z))
+					if error > .025:
+						printerr(game.VEHICLE_NAMES_ALL[index], " tyre clearance ", error, " m at ", contact)
+						return false
+			actor.position.x = east + wheelbase + 1.0
+			game._align_model_to_bridge(actor, model, wheelbase, wheels)
+			for wheel_index in wheels.size():
+				if not wheels[wheel_index].position.is_equal_approx(rest_positions[wheel_index]):
+					printerr("Wheel suspension did not return to rest off the bridge on ", game.VEHICLE_NAMES_ALL[index])
+					return false
+	return true
+
 func check_boat_bridges(game: Node3D) -> bool:
 	var decks := get_nodes_in_group("south_bridge_deck") + get_nodes_in_group("north_bridge_deck")
 	if decks.is_empty():
@@ -436,21 +479,28 @@ func check_boat_bridges(game: Node3D) -> bool:
 		game.launch_speed = 0.0
 		for frame in 1200:
 			game._drive_launch(1.0 / 60.0)
-			game._update_camera(0.0, true)
-			if absf(launch.position.z) < 5.8 and game.camera.position.y > game.SOUTH_BRIDGE_RISE - .58:
-				printerr("The motorboat camera ended up above the southern bridge deck")
-				return false
 			var hull := launch.global_transform * bounds
+			var focus := launch.to_global(Vector3(0, .4, -1.7))
 			for part: MeshInstance3D in decks:
 				if hull.intersects(part.global_transform * part.get_aabb()):
 					printerr("The motorboat hit a deck under ", part.name, " at ", launch.position)
 					return false
+			for camera_angle in [0.0, -.75, .75, PI]:
+				game.orbit_angle = camera_angle
+				game.orbit_height = 5.0
+				game._update_camera(0.0, true)
+				for part: MeshInstance3D in decks:
+					if part.get_aabb().intersects_segment(part.to_local(game.camera.position), part.to_local(focus)) != null:
+						printerr("The bridge blocked the motorboat camera at ", launch.position, " angle=", camera_angle)
+						return false
 			if direction * (launch.position.z - destination) >= 0.0:
 				break
 		if direction * (launch.position.z - destination) < 0.0:
 			printerr("The motorboat stopped short of crossing both bridges at ", launch.position)
 			return false
-	print("The motorboat cleared both canal bridges in both directions.")
+	game.orbit_angle = 0.0
+	game.orbit_height = 0.0
+	print("The motorboat and orbit camera cleared both canal bridges in both directions.")
 	return true
 
 func check_ferry_yields(game: Node3D) -> bool:

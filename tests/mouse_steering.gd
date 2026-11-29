@@ -114,8 +114,11 @@ func check() -> void:
 		printerr("The excavator must reverse and turn its tracks with the right mouse button held")
 		quit(1)
 		return
-	game._refresh_status()
-	if game.status_label.text != game.tr("Speed  %02d km/h") % roundi(absf(game.crawler_speed) * 3.6):
+	var before_reading: Vector3 = game.excavator.global_position
+	game._process(.05)
+	var movement: Vector3 = game.excavator.global_position - before_reading
+	var measured_kmh := roundi(Vector2(movement.x, movement.z).length() * 3.6 / .05)
+	if measured_kmh <= 0 or not game.speedometer.is_visible_in_tree() or game.speedometer.text != game.tr("%d km/h") % measured_kmh:
 		printerr("The speed display must follow the moving tracks")
 		quit(1)
 		return

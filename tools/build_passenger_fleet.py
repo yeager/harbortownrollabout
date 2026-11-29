@@ -5,6 +5,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_track_coupe import tube
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
     export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP)
 
@@ -14,7 +15,7 @@ CLASSIC_BADGES = {
     "classic_fastback": ("SAAV 97", .567),
 }
 
-def saav_tire(side, x, y, radius, root):
+def grooved_road_tire(side, x, y, radius, root):
     # Section through the bead, rounded shoulders and three tread grooves.
     profile = [
         (-.105,.68),(-.105,.84),(-.099,.93),(-.085,.981),(-.069,1.0),
@@ -35,7 +36,7 @@ def saav_tire(side, x, y, radius, root):
             neighbor = (step+1) % segments
             face = (start+step,start+neighbor,following+neighbor,following+step)
             faces.append(face if side > 0 else face[::-1])
-    mesh = bpy.data.meshes.new("Saav tire tread")
+    mesh = bpy.data.meshes.new("Grooved road tire")
     mesh.from_pydata(points,[],faces)
     mesh.materials.append(RUBBER)
     mesh.update()
@@ -61,6 +62,9 @@ def build(key, length, width, axles, color, belt, cabin):
             shader=next(node for node in finish.node_tree.nodes if node.type=="BSDF_PRINCIPLED")
             shader.inputs["Alpha"].default_value=alpha
         cabin_materials.extend([windscreens,shade])
+    if key == "electric_sedan":
+        teslo_windscreens = material("Teslo blue-grey safety glass",(.061,.102,.121),.24,.15)
+        cabin_materials.append(teslo_windscreens)
     white=material("Ivory",(.88,.86,.75),.13,.3)
     amber=material("Indicator",(.95,.29,.012),.15,.27)
     if key == "classic_fastback":
@@ -86,10 +90,64 @@ def build(key, length, width, axles, color, belt, cabin):
         bpy.ops.object.modifier_apply(modifier=mod.name)
         bpy.data.objects.remove(cutter,do_unlink=True)
         for side in [-1,1]:
-            if key == "classic_fastback":
-                saav_tire(side,width-.12,y,wheel,root)
+            if key in ("classic_fastback", "electric_sedan"):
+                grooved_road_tire(side,width-.12,y,wheel,root)
             else:
                 cylinder("Däck",(side*(width-.12),y,wheel),wheel,.21,RUBBER,True,48,root)
+            if key == "electric_sedan":
+                # A fixed liner covers the cavity above the tire and returns toward the floor.
+                liner = []
+                for step in range(65):
+                    angle = -.33 + (math.pi+.66)*step/64
+                    liner.append([
+                        (side*x, y+radius*math.cos(angle), wheel+radius*math.sin(angle))
+                        for x,radius in [(.639,.170),(.637,.346),(.668,.355),
+                                         (.840,.358),(.917,.357),(.939,.363)]
+                    ])
+                profile_loft("Teslo fixed wheelhouse liner",liner,RUBBER,root)
+                rim_x = width - .013
+                rim_radius = .232
+                lip_sections = [
+                    (-.035,.226),(-.011,.226),(-.002,.234),(.007,.234),
+                    (.012,.228),(.009,.218),(-.011,.215),(-.035,.215),
+                ]
+                profile_loft("Alloy wheel rolled rim", [
+                    [(side*(rim_x+offset),y+radius*math.cos(angle),
+                      wheel+radius*math.sin(angle))
+                     for angle in (math.tau*k/64 for k in range(64))]
+                    for offset,radius in lip_sections + lip_sections[:1]
+                ],METAL,root,close_ends=False)
+                cylinder("Brake disc",(side*(rim_x-.048),y,wheel),
+                         .171,.016,DARK,True,48,root)
+                caliper_finish = material("Teslo brake caliper red",(.47,.032,.025),.17,.34)
+                caliper = box("Red brake caliper",side*(rim_x-.039),y+.148,wheel+.049,
+                              .030,.055,.075,caliper_finish,.012)
+                caliper.rotation_euler.x = -.35
+                for spoke in range(5):
+                    base = math.tau*spoke/5
+                    sections = []
+                    for radius, sweep, half_width, offset in [
+                        (.051,0,.026,.007),(.096,.09,.024,.012),
+                        (.161,.21,.019,.009),(rim_radius-.009,.30,.016,-.008),
+                    ]:
+                        angle = base+sweep
+                        sections.append([
+                            (side*(rim_x+offset+depth),
+                             y+radius*math.cos(angle)-tangent*math.sin(angle),
+                             wheel+radius*math.sin(angle)+tangent*math.cos(angle))
+                            for depth,tangent in [(-.016,-half_width),(0,-half_width),
+                                                  (0,half_width),(-.016,half_width)]
+                        ])
+                    profile_loft("Alloy wheel swept spoke",sections,METAL,root)
+                cylinder("Wheel hub",(side*(rim_x+.007),y,wheel),.059,.024,DARK,True,40,root)
+                cylinder("Center cap",(side*(rim_x+.022),y,wheel),.025,.008,METAL,True,32,root)
+                for bolt in range(5):
+                    angle = math.tau*bolt/5
+                    cylinder("Wheel bolt",(side*(rim_x+.023),y+.043*math.cos(angle),
+                              wheel+.043*math.sin(angle)),.0055,.008,METAL,True,6,root)
+                cylinder("Tire valve",(side*(rim_x+.012),y+.202,wheel),
+                         .005,.024,RUBBER,True,16,root)
+                continue
             for name,x,r,d,mat in [("Alloy wheel",width-.012,wheel*.74,.04,DARK if key=="classic_fastback" else METAL),("Wheel hub",width+.012,wheel*.43,.036,DARK)]:
                 cylinder(name,(side*x,y,wheel),r,d,mat,True,48,root)
             if key=="sport_sedan":
@@ -168,6 +226,11 @@ def build(key, length, width, axles, color, belt, cabin):
             t=j/10
             point=left.lerp(right,t)
             point.z+=4*t*(1-t)*crown
+            if key == "electric_sedan" and section is sections[-1]:
+                # Keep the lower edge above the boot skin across the full width.
+                hit,surface,_,_ = body.ray_cast((point.x,point.y,1.2),(0,0,-1))
+                if hit:
+                    point.z = max(point.z,surface.z+.009)
             points.append(point)
         return points
     for i,(a,b) in enumerate(zip(sections,sections[1:])):
@@ -184,7 +247,15 @@ def build(key, length, width, axles, color, belt, cabin):
                         finish=windscreens if i==len(sections)-2 else paint
                         quad([near[k],far[k],far[k+1],near[k+1]],finish)
                 continue
-            quad([a[j],b[j],b[j+1],a[j+1]],glass if j!=1 or i in [0,len(sections)-2] or key=="electric_sedan" else paint)
+            if key == "electric_sedan" and j == 1:
+                near,far = crowned_edge(a),crowned_edge(b)
+                finish = teslo_windscreens if i in (0,len(sections)-2) else glass
+                for k in range(len(near)-1):
+                    quad([near[k],far[k],far[k+1],near[k+1]],finish)
+            else:
+                quad([a[j],b[j],b[j+1],a[j+1]],glass if j!=1 or i in [0,len(sections)-2] else paint)
+        if key == "electric_sedan":
+            continue
         for side,j in [(-1,0),(1,3)]:
             k=1 if j==0 else 2
             bar("Roof rail",a[k],b[k],.036 if key=="sport_sedan" else .058,paint)
@@ -192,6 +263,59 @@ def build(key, length, width, axles, color, belt, cabin):
                 bar("Window pillar",a[j],a[k],.043 if key=="sport_sedan" else .065,paint if i==1 else DARK)
             if key=="sport_sedan":
                 bar("Beltline window seal",a[j],b[j],.025,RUBBER)
+    if key == "electric_sedan":
+        for bottom,top in [(0,1),(3,2)]:
+            roof_edge = [Vector(section[top]) for section in sections]
+            belt_edge = [Vector(section[bottom]) for section in sections]
+            side = 1 if top == 2 else -1
+            for label, points, radius in [
+                ("Teslo continuous roof seal",roof_edge,.013),
+                ("Teslo continuous beltline seal",belt_edge,.010),
+            ]:
+                seal = tube(label,[point+Vector((side*.005,0,.003)) for point in points],
+                            radius,RUBBER)
+                seal.parent = root
+            pillar = tube("Teslo finished windscreen pillar", [
+                point+Vector((side*.003,0,.001)) for point in roof_edge[:2]
+            ],.020,DARK)
+            pillar.parent = root
+            fraction = (.11-cabin[2][0]) / (cabin[3][0]-cabin[2][0])
+            pillar_base = belt_edge[2].lerp(belt_edge[3],fraction)
+            pillar_tip = roof_edge[2].lerp(roof_edge[3],fraction)
+            bar("Teslo satin centre pillar",pillar_base,pillar_tip,.036,DARK)
+            bar("Teslo rear quarter window divider",belt_edge[5],roof_edge[5],.023,DARK)
+        for section in (sections[0],sections[1],sections[-2],sections[-1]):
+            seal = tube("Teslo transverse glass seal",crowned_edge(section),.012,RUBBER)
+            seal.parent = root
+        rear_top, rear_bottom = [crowned_edge(section) for section in sections[-2:]]
+        stop_light_path = [
+            upper.lerp(lower,.048)+Vector((0,.006,.006))
+            for upper,lower in zip(rear_top[3:8],rear_bottom[3:8])
+        ]
+        stop_housing = tube("Teslo high brake light housing",stop_light_path,.011,DARK)
+        stop_housing.parent = root
+        stop_glass = material("Tail lamp Teslo high brake glass",(.41,.015,.022),.16,.24)
+        stop_lens = tube("Centre brake lamp", [
+            point+Vector((0,.009,.003)) for point in stop_light_path
+        ],.006,stop_glass)
+        stop_lens.parent = root
+        heater = material("Teslo rear glass heater",(.24,.114,.063),.18,.48)
+        # Use the same sampled crown as the glazing so the heater stays on the pane.
+        heater_rows = [
+            [upper.lerp(lower,.12+row*.095)+Vector((0,.0018,.0021))
+             for upper,lower in zip(rear_top,rear_bottom)]
+            for row in range(8)
+        ]
+        for row in heater_rows:
+            trace = tube("Teslo rear defroster trace", [
+                row[0].lerp(row[1],.65), *row[1:-1], row[-1].lerp(row[-2],.65)
+            ],.0009,heater)
+            trace.parent = root
+        for edge,neighbor in ((0,1),(-1,-2)):
+            rail = tube("Teslo defroster contact rail", [
+                row[edge].lerp(row[neighbor],.65) for row in heater_rows
+            ],.0015,heater)
+            rail.parent = root
     if key=="sport_sedan":
         lower,upper=[crowned_edge(section) for section in sections[:2]]
         def windshield(u,t):
@@ -309,6 +433,32 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Mirror shell",side*.884,mount_y-.024,1.014,.183,.113,.112,DARK,.032)
             box("Mirror glass seal",side*.884,mount_y+.034,1.014,.158,.014,.089,RUBBER,.016)
             box("Mirror glass",side*.884,mount_y+.044,1.014,.140,.011,.075,METAL,.012)
+        elif key == "electric_sedan":
+            mount_y = cabin[1][0] - .082
+            box("Teslo mirror mounting seal",side*.853,mount_y,.971,
+                .055,.134,.090,RUBBER,.018)
+            bar("Teslo mirror support",(side*.869,mount_y,.981),
+                (side*.984,mount_y-.012,1.019),.046,DARK)
+            # The painted leading edge expands into the rear-facing glass opening.
+            for label, finish, sections in [
+                ("Teslo mirror housing",paint,[
+                    (-.105,.021,.018),(-.084,.060,.031),
+                    (-.041,.092,.043),(.014,.108,.052),(.051,.099,.048),
+                ]),
+                ("Teslo mirror glass gasket",RUBBER,[
+                    (.045,.101,.050),(.056,.098,.048),(.060,.090,.044),
+                ]),
+                ("Teslo mirror glass",METAL,[
+                    (.055,.088,.042),(.061,.086,.041),
+                ]),
+            ]:
+                profile_loft(label, [
+                    [(side*(1.039+w*math.cos(angle)),
+                      mount_y+dy-.105*w*math.cos(angle),
+                      1.034+h*math.sin(angle))
+                     for angle in (math.tau*j/36 for j in range(36))]
+                    for dy,w,h in sections
+                ],finish,root)
         else:
             box("Mirror",side*(width+.065),cabin[1][0]-.07,belt+.12,.17,.22,.13,paint)
         if key == "classic_fastback":
@@ -339,8 +489,45 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Saav handle gasket",side*.775,.384,.769,.024,.174,.058,RUBBER,.011)
             box("Saav door pull",side*.793,.375,.777,.025,.131,.030,METAL,.008)
             cylinder("Saav door lock",(side*.794,.450,.769),.012,.010,METAL,True,20,root)
+        elif key == "electric_sedan":
+            for name, outline, handle_y in [
+                ("Front", [(-1.013,.852),(.095,.861),(.102,.397),
+                           (.055,.316),(-.952,.317),(-1.055,.417)], -.050),
+                ("Rear", [(.113,.861),(1.139,.855),(1.118,.666),
+                          (.997,.418),(.912,.320),(.162,.317),(.117,.390)], .840),
+            ]:
+                seam = bpy.data.curves.new(f"Teslo {name} door shut line","CURVE")
+                seam.dimensions = "3D"
+                seam.bevel_depth = .0028
+                seam.bevel_resolution = 2
+                trace = seam.splines.new("POLY")
+                outline = [Vector(point) for point in outline]
+                segments = 24
+                trace.points.add(len(outline)*segments-1)
+                trace.use_cyclic_u = True
+                for edge,start in enumerate(outline):
+                    end_point = outline[(edge+1) % len(outline)]
+                    for step in range(segments):
+                        y,z = start.lerp(end_point,step/segments)
+                        hit,surface,normal,_ = body.ray_cast((side*1.2,y,z),(-side,0,0))
+                        if not hit:
+                            raise RuntimeError(f"Teslo {name} door seam misses side panel")
+                        trace.points[edge*segments+step].co = (*(surface + normal*.0024),1)
+                seam.materials.append(RUBBER)
+                border = bpy.data.objects.new(seam.name,seam)
+                bpy.context.collection.objects.link(border)
+                border.parent = root
+
+                handle_z = .766
+                hit,surface,normal,_ = body.ray_cast((side*1.2,handle_y,handle_z),(-side,0,0))
+                if not hit:
+                    raise RuntimeError(f"Teslo {name} door handle misses side panel")
+                box("Flush door handle gasket",surface.x,handle_y,handle_z,
+                    .014,.151,.036,RUBBER,.006)
+                box("Satin door handle",surface.x+side*.007,handle_y,handle_z,
+                    .010,.133,.024,METAL,.004)
         else:
-            for y in ([.10,.94] if key in ["electric_sedan","classic_estate"] else [.22]):
+            for y in ([.10,.94] if key == "classic_estate" else [.22]):
                 box("Door handle",side*width*.99,y,belt-.14,.032,.15,.04,DARK)
         if key=="classic_estate":
             box("Rectangular headlamp seal",side*.59,-end-.025,belt*.73,.39,.065,.245,DARK)
@@ -396,8 +583,40 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Front indicator housing",x,-end-.058,.492,.225,.092,.075,RUBBER,.012)
             box("Front indicator bezel",x,-end-.108,.492,.205,.024,.059,METAL,.007)
             box("Front amber indicator",x,-end-.125,.492,.184,.020,.045,amber,.006)
+        elif key == "electric_sedan":
+            # The outboard tips rise and sweep backward into the front corners.
+            lamp_stations = [
+                (.409,-.028,.661,.014), (.455,-.039,.654,.036),
+                (.565,-.029,.674,.049), (.685,-.008,.711,.041),
+                (.777,.019,.745,.025), (.819,.044,.761,.008),
+            ]
+            for label, finish, depth, margin in [
+                ("Swept headlamp housing", DARK, .008, .009),
+                ("Headlight lens", material("Teslo headlamp glass", (.66,.73,.78), .18,.20), -.011, 0),
+            ]:
+                profile_loft(label, [
+                    [(side*x, -end+y+depth+dy, z+(height+margin)*dz)
+                     for dy,dz in [(.012,-.65),(.002,-1),(-.009,-.72),
+                                   (-.011,.59),(-.004,1),(.012,.72)]]
+                    for x,y,z,height in lamp_stations
+                ],finish,root)
+            indicator_stations = [
+                (.571,-.023,.557,.008), (.603,-.030,.559,.015),
+                (.679,-.024,.568,.015), (.738,-.002,.580,.012),
+                (.777,.023,.591,.005),
+            ]
+            for label, finish, offset, margin in [
+                ("Front indicator seat", DARK, .003, .006),
+                ("Front amber indicator", amber, -.007, 0),
+            ]:
+                profile_loft(label, [
+                    [(side*x,-end+y+offset+depth,z+(height+margin)*rise)
+                     for depth,rise in [(.017,-.65),(.007,-1),(-.006,-.72),
+                                        (-.006,.70),(.006,1),(.017,.65)]]
+                    for x,y,z,height in indicator_stations
+                ],finish,root)
         else:
-            box("Headlamp",side*width*.68,-end-.02,belt*.72,width*.40,.065,.10 if key=="electric_sedan" else .18,HEADLAMP)
+            box("Headlamp",side*width*.68,-end-.02,belt*.72,width*.40,.065,.18,HEADLAMP)
         if key=="classic_estate":
             box("Six-cell lamp gasket",side*.605,end+.018,.725,.405,.075,.226,RUBBER,.017)
             for row,finishes in enumerate([(RED_LAMP,RED_LAMP,RED_LAMP),(RED_LAMP,reverse,amber)]):
@@ -419,6 +638,33 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Ruby tail lens",x-side*.039,end+.105,.657,.146,.022,.112,RED_LAMP,.009)
             box("Rear indicator lens",x+side*.081,end+.105,.657,.079,.022,.112,amber,.008)
             box("Reversing lens",x,end+.105,.574,.225,.022,.041,reverse_glass,.006)
+        elif key == "electric_sedan":
+            # The light wraps onto the quarter panel and tapers toward the boot.
+            rear_stations = [
+                (.363,.028,.665,.019), (.420,.041,.665,.045),
+                (.558,.048,.678,.062), (.705,.027,.701,.056),
+                (.797,-.018,.716,.041), (.846,-.080,.723,.016),
+            ]
+
+            def rear_lamp(label, stations, finish, depth, margin=0):
+                profile_loft(label, [
+                    [(side*x,end+y+depth+dy,z+(height+margin)*dz)
+                     for dy,dz in [(-.012,-.64),(.003,-1),(.010,-.61),
+                                   (.010,.59),(.003,1),(-.012,.66)]]
+                    for x,y,z,height in stations
+                ],finish,root)
+
+            rear_lamp("Teslo rear lamp gasket",rear_stations,RUBBER,-.007,.008)
+            rear_lamp("Ruby tail lens",rear_stations,
+                      material("Tail lamp Teslo ruby glass",(.56,.015,.023),.18,.23),.008)
+            rear_lamp("Rear indicator lens", [
+                (.633,.055,.719,.010), (.674,.052,.725,.014),
+                (.738,.029,.735,.012), (.771,.009,.741,.006),
+            ],amber,.006)
+            rear_lamp("Reversing lens", [
+                (.439,.057,.647,.006), (.470,.060,.648,.011),
+                (.548,.062,.654,.011), (.579,.061,.657,.006),
+            ],material("Reverse lamp Teslo glass",(.68,.73,.77),.14,.23),.006)
         else:
             box("Ruby tail lens",side*width*.66,end+.025,belt*.73,width*.44,.07,.12,RED_LAMP)
             box("Amber lens",side*width*.84,end+.03,belt*.75,.07,.07,.09,amber)
@@ -461,6 +707,67 @@ def build(key, length, width, axles, color, belt, cabin):
                 sections.append([(x, y+outward*(depth-.223*corner),
                                   .36+(z-.36)*section_height) for depth,z in profile])
             profile_loft("Saav wraparound bumper",sections,RUBBER,root)
+        elif key == "electric_sedan" and y < 0:
+            profile = [(-.093,.220),(.017,.214),(.052,.248),(.081,.345),
+                       (.078,.412),(.046,.453),(-.012,.467),(-.095,.440)]
+            sections = []
+            for step in range(41):
+                u = (step - 20) / 20
+                corner = abs(u)**6
+                sections.append([
+                    (.914*u, y-depth+.188*corner, .34+(z-.34)*(1-.21*corner))
+                    for depth,z in profile
+                ])
+            profile_loft("Teslo wraparound front bumper",sections,paint,root)
+
+            # Dark lower insert follows the bow rather than protruding at the corners.
+            intake = []
+            for step in range(33):
+                u = (step - 16) / 16
+                taper = 1 - .73*abs(u)**8
+                setback = .036*abs(u)**3
+                intake.append([
+                    (.645*u, y-depth-.018+setback, .303+(z-.303)*taper)
+                    for depth,z in [(.045,.259),(.056,.250),(.070,.257),(.084,.295),
+                                    (.088,.330),(.079,.349),(.054,.352)]
+                ])
+            profile_loft("Teslo lower intake insert",intake,DARK,root)
+            for height in (.283,.318):
+                for i in range(12):
+                    a = (i-6)/6
+                    b = (i-5)/6
+                    bar("Lower intake horizontal rib",
+                        (.570*a,y-.108+.024*abs(a)**3,height),
+                        (.570*b,y-.108+.024*abs(b)**3,height),.006,RUBBER)
+        elif key == "electric_sedan":
+            # Wrap the painted bumper and its lower insert around the rear quarters.
+            rear_profile = [
+                (-.086,.218),(.010,.214),(.043,.245),(.063,.303),
+                (.060,.392),(.034,.438),(-.012,.451),(-.081,.431),
+            ]
+            sections = []
+            for step in range(49):
+                u = (step - 24) / 24
+                corner = abs(u)**8
+                sections.append([
+                    (.862*u, y+depth-.123*corner, .34+(z-.34)*(1-.34*corner))
+                    for depth,z in rear_profile
+                ])
+            profile_loft("Teslo wraparound rear bumper",sections,paint,root)
+            diffuser = []
+            for step in range(41):
+                u = (step - 20) / 20
+                taper = 1 - .7*abs(u)**8
+                diffuser.append([
+                    (.674*u,y+depth-.018*abs(u)**4,.279+(z-.279)*taper)
+                    for depth,z in [(.028,.242),(.060,.237),(.070,.259),
+                                    (.077,.291),(.070,.309),(.048,.318)]
+                ])
+            profile_loft("Teslo rear lower valance",diffuser,RUBBER,root)
+            reflector = material("Teslo passive reflector",(.41,.012,.022),.13,.24)
+            for side in (-1,1):
+                box("Rear reflector surround",side*.552,y+.065,.280,.115,.017,.035,DARK,.008)
+                box("Rear reflector glass",side*.552,y+.075,.280,.096,.012,.022,reflector,.006)
         else:
             box("Bumper",0,y,.36,width*1.96,.13,.13,RUBBER if key!="sport_sedan" else paint)
     if key == "classic_fastback":
@@ -578,6 +885,97 @@ def build(key, length, width, axles, color, belt, cabin):
                 points = [(-x,y,z) for x,y,z in points]
             for start, finish in zip(points, points[1:]):
                 bar("Teslo Z emblem",start,finish,.007,METAL)
+    if key == "electric_sedan":
+        for side_name,x in [("left",-.297),("right",.461)]:
+            hit, surface, normal, _ = body.ray_cast((x,-1.335,1.25),(0,0,-1))
+            if not hit:
+                raise RuntimeError("Teslo wiper spindle misses the cowl")
+            box("Wiper spindle mounting gasket",*surface,.048,.039,.008,RUBBER,.002)
+            spindle_at = surface + normal*.010
+            spindle = cylinder(f"Windscreen wiper spindle {side_name}",spindle_at,
+                               .017,.016,RUBBER,False,20,root)
+            spindle.rotation_euler = Vector((0,-.40,.68)).to_track_quat("Z","Y").to_euler()
+            blade_start = Vector((x-.390,-1.285,.934))
+            blade_end = Vector((x-.040,-1.317,.915))
+            bar(f"Windscreen wiper rubber edge {side_name}",blade_start,blade_end,.008,RUBBER)
+            rail_offset = Vector((0,-.007,.004))
+            bar(f"Windscreen wiper blade rail {side_name}",blade_start+rail_offset,
+                blade_end+rail_offset,.009,DARK)
+            bar(f"Windscreen wiper arm {side_name}",spindle_at,
+                blade_start.lerp(blade_end,.54)+rail_offset,.010,DARK)
+
+        hood = bpy.data.curves.new("Teslo bonnet shut line","CURVE")
+        hood.dimensions = "3D"
+        hood.bevel_depth = .0025
+        hood.bevel_resolution = 2
+        contour = hood.splines.new("POLY")
+        contour.points.add(159)
+        contour.use_cyclic_u = True
+        for step, point in enumerate(contour.points):
+            angle = math.tau*step/len(contour.points)
+            longitudinal = math.copysign(abs(math.sin(angle))**.45,math.sin(angle))
+            y = -1.881 + .522*longitudinal
+            x = (.588+.037*longitudinal)*math.copysign(abs(math.cos(angle))**.45,math.cos(angle))
+            hit,surface,normal,_ = body.ray_cast((x,y,1.25),(0,0,-1))
+            if not hit:
+                raise RuntimeError("Teslo bonnet seam misses the upper panel")
+            point.co = (*(surface + normal*.0015),1)
+        hood.materials.append(RUBBER)
+        hood_seam = bpy.data.objects.new(hood.name,hood)
+        bpy.context.collection.objects.link(hood_seam)
+        hood_seam.parent = root
+        for x in (-.285,.285):
+            nozzle_y = -1.435
+            hit,surface,normal,_ = body.ray_cast((x,nozzle_y,1.25),(0,0,-1))
+            if not hit:
+                raise RuntimeError("Teslo washer nozzle misses the bonnet")
+            gasket = box("Teslo washer nozzle seal",*surface,.035,.039,.006,RUBBER,.002)
+            nozzle = box("Teslo washer nozzle",*(surface+normal*.007),.023,.029,.012,DARK,.004)
+            for part in (gasket,nozzle):
+                part.rotation_euler = normal.to_track_quat("Z","Y").to_euler()
+
+        seam = bpy.data.curves.new("Teslo boot shut line","CURVE")
+        seam.dimensions = "3D"
+        seam.bevel_depth = .0026
+        seam.bevel_resolution = 2
+        trace = seam.splines.new("POLY")
+        trace.points.add(127)
+        trace.use_cyclic_u = True
+        for step, point in enumerate(trace.points):
+            angle = math.tau*step/128
+            x = .334 * math.copysign(abs(math.cos(angle))**.36,math.cos(angle))
+            z = .624 + .172 * math.copysign(abs(math.sin(angle))**.36,math.sin(angle))
+            hit, surface, normal, _ = body.ray_cast((x,end+.3,z),(0,-1,0))
+            if not hit:
+                raise RuntimeError("Teslo boot seam missed the rear panel")
+            point.co = (*(surface + normal*.001),1)
+        seam.materials.append(DARK)
+        boot_seam = bpy.data.objects.new("Teslo boot shut line",seam)
+        bpy.context.collection.objects.link(boot_seam)
+        boot_seam.parent = root
+        box("Teslo boot release gasket",0,end+.007,.652,.138,.016,.031,RUBBER,.008)
+        box("Teslo boot release",0,end+.018,.652,.111,.013,.018,DARK,.005)
+
+        plate_enamel = material("Teslo registration enamel",(.88,.91,.93),.08,.31)
+        country_blue = material("Teslo plate blue",(.024,.13,.48),.06,.30)
+        plate_lens = material("Teslo plate lamp glass",(.72,.76,.76),.10,.24)
+        for outward, height in [(-1,.508),(1,.541)]:
+            plate_name = "Front registration plate" if outward < 0 else "Rear registration plate"
+            y = outward * end
+            box("Teslo plate holder",0,y+outward*.012,height,.518,.025,.121,RUBBER,.008)
+            box(plate_name,0,y+outward*.029,height,.498,.011,.106,plate_enamel,.005)
+            box("Registration country band",outward*.222,y+outward*.036,height,
+                .041,.003,.098,country_blue,.002)
+            for label, x, bottom, size, finish in [
+                ("S",-.231,-.028,.025,white),
+                ("SJZ 315",-.149,-.029,.079,DARK),
+            ]:
+                letters = text_obj("Teslo plate lettering",label,(-outward*x,y+outward*.040,height+bottom),
+                                   size,finish,root=root,flat=True)
+                letters.rotation_euler = (math.pi/2,0,math.pi if outward > 0 else 0)
+        for x in (-.143,.143):
+            box("Rear plate lamp housing",x,end+.019,.617,.083,.034,.027,DARK,.005)
+            box("Rear plate lamp diffuser",x,end+.040,.607,.066,.012,.010,plate_lens,.002)
     if key in CLASSIC_BADGES:
         name, height = CLASSIC_BADGES[key]
         emblem = text_obj(name+" rear badge",name,(0,end+.012,height),.047,METAL,root=root)

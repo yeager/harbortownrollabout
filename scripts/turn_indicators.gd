@@ -7,6 +7,7 @@ const ON_COLOR := Color("#ff9f20")
 var left: Array[MeshInstance3D] = []
 var right: Array[MeshInstance3D] = []
 var direction := 0
+var visible_direction := 0
 var phase := 0.0
 var housing := StandardMaterial3D.new()
 var amber := StandardMaterial3D.new()
@@ -34,6 +35,12 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 	if model.scene_file_path.ends_with("/city_bus.glb"):
 		var rear_lens := model.find_child("Amber lens", true, false) as MeshInstance3D
 		var front_size := Vector3(.155, .041, .016)
+		var flute := BoxMesh.new()
+		flute.size = Vector3(.0015, .027, .002)
+		var flute_finish := StandardMaterial3D.new()
+		flute_finish.albedo_color = Color("#784019")
+		flute_finish.roughness = .45
+		flute.material = flute_finish
 		for side in [-1, 1]:
 			# The imported bus faces +Z, opposite the driving actor.
 			var front := Vector3(side * 1.015, .892, 5.363)
@@ -45,6 +52,13 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 			lens.rotation.y = side * .13
 			frame.add_child(lens, true)
 			use_existing_lens(lens, -side)
+			for column in range(-3, 4):
+				var rib := MeshInstance3D.new()
+				rib.name = "Front indicator lens flute"
+				rib.mesh = flute
+				rib.rotation.y = lens.rotation.y
+				rib.position = lens.position + Basis(Vector3.UP, rib.rotation.y) * Vector3(column * .018, 0, -.0076)
+				frame.add_child(rib)
 		for pattern in ["Amber lens*", "Bus side indicator amber lens*"]:
 			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				var side := -1 if model.to_local(lens.global_position).x > 0.0 else 1
@@ -141,7 +155,7 @@ func _add_lamp(frame: Node3D, at: Vector3, size: Vector3, side: int) -> void:
 	_track(lit, side)
 
 func _track(lit: MeshInstance3D, side: int) -> void:
-	lit.hide()
+	lit.visible = side == visible_direction
 	if side < 0:
 		left.append(lit)
 	else:
@@ -153,8 +167,11 @@ func advance(turn: float, delta: float, steady: bool) -> void:
 		phase = 0.0
 		direction = next
 	phase = fposmod(phase + delta, FLASH_PERIOD)
-	var lit := steady or phase < FLASH_PERIOD * .5
+	var next_visible := direction if steady or phase < FLASH_PERIOD * .5 else 0
+	if next_visible == visible_direction:
+		return
+	visible_direction = next_visible
 	for lamp in left:
-		lamp.visible = lit and direction < 0
+		lamp.visible = visible_direction < 0
 	for lamp in right:
-		lamp.visible = lit and direction > 0
+		lamp.visible = visible_direction > 0

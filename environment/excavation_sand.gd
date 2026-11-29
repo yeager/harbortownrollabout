@@ -4,6 +4,7 @@ const LOADS := 6
 const TOOTH_TIP := Vector3(0, -1.048, -.95)
 var remaining := LOADS
 var delivered := 0
+var hauled := 0
 var pile: MeshInstance3D
 var cargo: MeshInstance3D
 var deposit: MeshInstance3D
@@ -44,7 +45,7 @@ func mound(parent: Node3D, material: Material) -> MeshInstance3D:
 func refresh() -> void:
 	pile.visible = remaining > 0
 	pile.scale = Vector3(2.05,1.12,1.65) * pow(maxi(remaining,1)/float(LOADS),1.0/3.0)
-	cargo.visible = remaining + delivered < LOADS
+	cargo.visible = remaining + delivered + hauled < LOADS
 	deposit.visible = delivered > 0
 	deposit.scale = Vector3(1.72,.94,1.20) * pow(maxi(delivered,1)/float(LOADS),1.0/3.0)
 

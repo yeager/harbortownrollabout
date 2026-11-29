@@ -108,7 +108,7 @@ func check_scooters() -> void:
 			quit(1)
 			return
 		game._process(.11)
-		if game.status_label.text != game.tr("Electric scooter · %d km/h") % 0:
+		if not game.speedometer.is_visible_in_tree() or game.speedometer.text != game.tr("%d km/h") % 0 or not game.status_label.text.is_empty():
 			printerr("Scooter speed did not return after the recovery confirmation")
 			quit(1)
 			return

@@ -25,6 +25,15 @@ func verify() -> void:
 	if not is_equal_approx(walk_bounds.end.z, street_bounds.position.z):
 		fail("The hospital entrance paving must end at the carriageway edge")
 		return
+	var guides := apron.get_parent().find_children("Ambulance bay lane line*", "MeshInstance3D", false, false)
+	if guides.size() != 2:
+		fail("The ambulance bay must have two lane guides")
+		return
+	for guide: MeshInstance3D in guides:
+		var guide_bounds := guide.global_transform * guide.get_aabb()
+		if guide_bounds.end.z >= street_bounds.position.z or guide_bounds.position.y <= apron_bounds.end.y:
+			fail("The ambulance bay lane guides must clear the apron surface and end before the street")
+			return
 	game._on_vehicle_selected(0)
 	game.start_button.pressed.emit()
 	game.phone.open_button.pressed.emit()

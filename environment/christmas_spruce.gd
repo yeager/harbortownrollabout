@@ -6,6 +6,7 @@ var bulbs: Array[StandardMaterial3D] = []
 var star_finish := StandardMaterial3D.new()
 var glow := OmniLight3D.new()
 var obstacle: AABB
+var rendered_light_strength := INF
 
 func _ready() -> void:
 	var spruce := preload("res://environment/gran.glb").instantiate() as Node3D
@@ -98,6 +99,9 @@ func update_lights(snowy_winter: bool, darkness: float) -> void:
 		else: get_parent().roadside_solids.erase(obstacle)
 	if not visible: return
 	var strength := smoothstep(.12,.72,darkness)
+	if strength == rendered_light_strength:
+		return
+	rendered_light_strength = strength
 	for finish in bulbs:
 		finish.emission_energy_multiplier = strength * 1.25
 	star_finish.emission_energy_multiplier = strength * 2.2

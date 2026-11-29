@@ -3,10 +3,12 @@ extends VBoxContainer
 signal instruction_started
 
 var toggle_key := KEY_T
+var hide_keyboard_shortcut := false
 var open_button := Button.new()
 var title := Label.new()
 var large_text := false
 var recovery_hint := Label.new()
+var recovery_button := Button.new()
 var handset := PanelContainer.new()
 var messages: Array[String] = []
 var delivery_receipts := PackedStringArray()
@@ -45,6 +47,7 @@ var take_job := Button.new()
 const CLINIC_RECEIPT := "The clinic received its parcel. You earned 10 points and 10 coins."
 const FLOUR_RECEIPT := "The bakery received three sacks of flour."
 const HOSPITAL_RECEIPT := "Patient dropped off at the hospital. You earned 10 points and 10 coins."
+const GRAVEL_RECEIPT := "Gravel delivered. You earned 15 points and 15 coins."
 const MARINA_RECEIPT := "The marina received the last parcel. You earned 10 points and 10 coins."
 const HISTORY_LIMIT := 32
 
@@ -115,6 +118,9 @@ func _ready() -> void:
 	recovery_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	recovery_hint.add_theme_color_override("font_color", Color("#183a38"))
 	content.add_child(recovery_hint)
+	recovery_button.text = "Return to a safe place"
+	recovery_button.hide()
+	content.add_child(recovery_button)
 	for label in [job_heading, inbox, star_progress]:
 		label.add_theme_color_override("font_color", Color("#183a38"))
 	inbox.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -139,6 +145,7 @@ func _ready() -> void:
 	repeat_job.pressed.connect(_repeat_instruction)
 	content.add_child(repeat_job)
 	job_voice.bus = &"Speech"
+	job_voice.volume_db = -2.0
 	add_child(job_voice)
 	receipt_menu.text = "Delivery receipts"
 	content.add_child(receipt_menu)
@@ -151,6 +158,7 @@ func _ready() -> void:
 			var destination := "HEALTH CENTRE" if delivery_receipts[i] == CLINIC_RECEIPT else "MARINA"
 			if delivery_receipts[i] == FLOUR_RECEIPT: destination = "Bakery"
 			if delivery_receipts[i] == HOSPITAL_RECEIPT: destination = "Hospital"
+			if delivery_receipts[i] == GRAVEL_RECEIPT: destination = "Equipment yard"
 			menu.add_item("%d · %s" % [i+1,tr(destination)],i)
 	)
 	receipt_menu.get_popup().id_pressed.connect(func(id: int):
@@ -264,7 +272,7 @@ func toggle_with_focus() -> void:
 		focused.release_focus()
 	toggle()
 	if handset.is_visible_in_tree():
-		for button in [take_job, repeat_job, receipt_menu]:
+		for button in [take_job, repeat_job, receipt_menu, recovery_button]:
 			if button.is_visible_in_tree() and not button.disabled:
 				button.grab_focus()
 				break
@@ -297,10 +305,14 @@ func _show_action_rows(jobs: PackedStringArray) -> void:
 		row.add_child(label)
 		action_rows.add_child(row)
 
+func refresh_open_caption() -> void:
+	var caption := tr("Close phone · %s" if handset.visible else "Phone · %s")
+	open_button.text = caption.get_slice(" · ", 0) if hide_keyboard_shortcut else caption % OS.get_keycode_string(toggle_key)
+	if unread>0: open_button.text+="  (%d)" % unread
+
 func refresh() -> void:
 	receipt_menu.visible = not delivery_receipts.is_empty()
-	open_button.text = tr("Close phone · %s" if handset.visible else "Phone · %s") % OS.get_keycode_string(toggle_key)
-	if unread>0: open_button.text+="  (%d)" % unread
+	refresh_open_caption()
 	var lines:=PackedStringArray()
 	var active := _active_jobs()
 	job_heading.visible = not active.is_empty()

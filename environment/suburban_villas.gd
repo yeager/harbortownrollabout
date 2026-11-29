@@ -17,11 +17,16 @@ var world: Node3D
 var winter_trim := Node3D.new()
 var flower_heads := Node3D.new()
 var window_glass := StandardMaterial3D.new()
+var porch_glass := StandardMaterial3D.new()
 var bulb_finishes: Array[StandardMaterial3D] = []
 var roof_finishes: Array[ShaderMaterial] = []
 var bulb_positions: Array[PackedVector3Array] = [[], [], [], []]
 var entry_lights: Array[OmniLight3D] = []
+var rendered_snow := INF
+var rendered_dusk := INF
 var plant_mesh := SphereMesh.new()
+var flower_parts: Array[Transform3D] = []
+var flower_colors := PackedColorArray()
 
 func build(city: Node3D) -> void:
 	name = "SuburbanVillas"
@@ -36,8 +41,13 @@ func build(city: Node3D) -> void:
 	window_glass.roughness = .26
 	window_glass.emission_enabled = true
 	window_glass.emission = Color("#ffbf79")
+	porch_glass.albedo_color = Color("#bfc1ad")
+	porch_glass.roughness = .33
+	porch_glass.emission_enabled = true
+	porch_glass.emission = Color("#ffd394")
 	for index in LOTS.size():
 		_build_lot(index)
+	_batch_blossoms()
 	_build_residents()
 	_batch_lights()
 	update_lights(false, 0.0)
@@ -57,10 +67,16 @@ func _build_residents() -> void:
 func update_lights(winter: bool, night: float, snow_cover := 0.0) -> void:
 	winter_trim.visible = winter
 	flower_heads.visible = not winter
-	for finish in roof_finishes:
-		finish.set_shader_parameter("snow_cover", snow_cover)
+	if snow_cover != rendered_snow:
+		rendered_snow = snow_cover
+		for finish in roof_finishes:
+			finish.set_shader_parameter("snow_cover", snow_cover)
 	var dusk := smoothstep(.05, .82, night)
+	if dusk == rendered_dusk:
+		return
+	rendered_dusk = dusk
 	window_glass.emission_energy_multiplier = dusk * .92
+	porch_glass.emission_energy_multiplier = dusk * 1.65
 	for finish in bulb_finishes:
 		finish.emission_energy_multiplier = .28 + 1.65 * dusk
 	for lamp in entry_lights:
@@ -174,8 +190,24 @@ func _build_lot(index: int) -> void:
 			_box(lot, "Porch post", Vector3(post_width, 2.52, post_width), Vector3(door_x + side * (porch_width * .5 - .19), 1.47, porch_depth * .79), TRIM)
 	for step in 3:
 		_box(lot, "Entrance step", Vector3(2.18, .12, 1.66 - .26 * step), Vector3(door_x, .06 + .11 * step, .92 - .14 * step), Color("#a49d8f"))
-	var sconce := _box(lot, "Porch lamp", Vector3(.15, .27, .16), Vector3(door_x + .83, 2.12, .19), Color("#ffdc95"))
-	sconce.material_override = window_glass
+	var garland_at := Vector3(-4.06, 4.32, 1.035) if index == 1 \
+		else Vector3(door_x, 2.69, porch_depth * .93)
+	_winter_garland(lot, garland_at, 3.0 if index == 1 else porch_width - .27, index)
+	var lantern_at := Vector3(door_x + .83, 2.12, .19)
+	var lantern_size: Vector2 = [Vector2(.17,.29), Vector2(.20,.22), Vector2(.13,.34), Vector2(.19,.25)][index]
+	var lantern_metal: Color = [Color("#343735"), Color("#705b43"), Color("#364847"), Color("#454b50")][index]
+	_box(lot, "Porch lamp wall plate", Vector3(lantern_size.x + .032, lantern_size.y + .044, .048),
+		lantern_at - Vector3.BACK * .065, lantern_metal)
+	var sconce := _box(lot, "Porch lamp diffuser", Vector3(lantern_size.x, lantern_size.y, .128),
+		lantern_at, Color.WHITE)
+	sconce.material_override = porch_glass
+	for end in [-1, 1]:
+		var cap_height := .035 if end < 0 or index % 2 == 0 else .058
+		_box(lot, "Porch lamp cap", Vector3(lantern_size.x + .052, cap_height, .177),
+			lantern_at + Vector3.UP * end * lantern_size.y * .5, lantern_metal)
+	for side in [-1, 1]:
+		_box(lot, "Porch lamp frame", Vector3(.016, lantern_size.y, .020),
+			lantern_at + Vector3(side * lantern_size.x * .46, 0, .069), lantern_metal)
 	var light := OmniLight3D.new()
 	light.position = Vector3(door_x + .77, 2.04, .42)
 	light.light_color = Color("#ffd8a2")
@@ -186,6 +218,18 @@ func _build_lot(index: int) -> void:
 	lot.add_child(light)
 	entry_lights.append(light)
 	_grounds(lot, index)
+
+func _winter_garland(lot: Node3D, center: Vector3, width: float, index: int) -> void:
+	var count := ceili(width / .115)
+	var sag: float = [.21, .28, .12, .18][index]
+	for piece in count + 1:
+		var t := float(piece) / count
+		var curve := 4.0 * t * (1.0 - t)
+		var at := lot.to_global(center + Vector3(width * (t - .5), -sag * curve, 0))
+		var green := Color("#2b5034").lightened(.04 * (piece % 3))
+		_plant(winter_trim, at, Vector3(.19, .10, .115), green)
+		if piece % 3 == 0:
+			_bulb(at + Vector3(0, -.018, .062), _house_light(index, piece))
 
 func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: float, pitch: float) -> void:
 	var offset: float = {0: 1.05, 1: -1.15, 3: 1.22}[index]
@@ -313,12 +357,43 @@ func _grounds(lot: Node3D, index: int) -> void:
 	var back := -5.6
 	var slab := Vector3(3.65, .09, front - back)
 	var driveway: MeshInstance3D = world._make_driving_surface("Villa driveway", slab, Vector3(drive_x, .232, (front + back) * .5), Color.WHITE, false, lot)
-	driveway.material_override = world.sidewalk_finish
+	var finish := world.sidewalk_finish.duplicate() as ShaderMaterial
+	var dark: Color = [Color("#767062"), Color("#4e5150"), Color("#848780"), Color("#805b4c")][index]
+	var light: Color = [Color("#a89b85"), Color("#72746e"), Color("#b6b4a6"), Color("#aa8270")][index]
+	var paver_size: Vector2 = [Vector2.ZERO, Vector2(.34,.21), Vector2(.91,1.08), Vector2(.26,.15)][index]
+	finish.set_shader_parameter("dark_color", dark)
+	finish.set_shader_parameter("light_color", light)
+	finish.set_shader_parameter("paving_size", paver_size)
+	finish.set_shader_parameter("paving_stagger", .5 if index % 2 == 1 else 0.0)
+	if index == 0:
+		finish.set_shader_parameter("frequency", 8.0)
+		finish.set_shader_parameter("strength", .34)
+	world.ground_finishes.append(finish)
+	driveway.material_override = finish
 	driveway.add_to_group("villa_driveways")
 	for x in [drive_x - 1.88, drive_x + 1.88]:
 		_box(lot, "Granite driveway edging", Vector3(.13, .09, slab.z - .7), Vector3(x, .24, (front + back) * .5 - .35), Color("#a0998c"))
 	var path: MeshInstance3D = world._make_driving_surface("Garden path", Vector3(1.28, .07, front - 1.42), Vector3(-1.65, .225, (front + 1.42) * .5), Color.WHITE, false, lot)
 	path.material_override = world.sidewalk_finish
+	var joints := BoxMesh.new()
+	joints.size = Vector3.ONE
+	joints.material = world._material(Color("#74716a"), .93)
+	var spacing: float = [.56, .82, .42, .67][index]
+	var rows := floori((front - 1.52) / spacing)
+	var paving := MultiMesh.new()
+	paving.transform_format = MultiMesh.TRANSFORM_3D
+	paving.mesh = joints
+	paving.instance_count = rows
+	for row in rows:
+		var joint_z := 1.52 + spacing * (row + 1)
+		var transform := Transform3D(Basis.from_scale(Vector3(1.245, .002, .012)),
+			Vector3(-1.65, .261, joint_z))
+		paving.set_instance_transform(row, transform)
+	var paving_joints := MultiMeshInstance3D.new()
+	paving_joints.name = "Garden paving joints"
+	paving_joints.multimesh = paving
+	paving_joints.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lot.add_child(paving_joints)
 	var fence_paint: Color = [TRIM, Color("#b48d58"), Color("#66786a"), Color("#c4b5a6")][index]
 	var picket_width: float = [.093, .115, .078, .135][index]
 	var picket_height: float = [.73, .80, .87, .75][index]
@@ -353,9 +428,8 @@ func _grounds(lot: Node3D, index: int) -> void:
 		for plant_index in count:
 			var x := bed_x + ((plant_index + .5) / count - .5) * width
 			var z := bed_z + .16 * sin(plant_index * 2.46)
-			_plant(lot, Vector3(x, .34, z), Vector3(.32, .40, .32), Color("#4d7047"))
 			var petal: Color = flowers[(plant_index / 2) % 2]
-			_plant(flower_heads, lot.to_global(Vector3(x, .58, z)), Vector3(.20, .13, .21), petal)
+			_add_blossom(lot.to_global(Vector3(x, .55, z)), petal, plant_index * 1.72)
 	for i in 5:
 		_plant(lot, Vector3(-6.6 + i * .54, .40, 7.72), Vector3(1.0, .80 + .15 * sin(i), .83), Color("#50704b"))
 	world._make_tree(lot.to_global(Vector3(-6.95, 0, (4.65 if index % 2 == 0 else -7.7))), .68 + .055 * index)
@@ -399,10 +473,31 @@ func _mailbox(lot: Node3D, index: int) -> void:
 	address.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 func _garden_bench(lot: Node3D, at: Vector3) -> void:
+	var frame_finish := Color("#4f5d58")
 	for end in [-1, 1]:
-		_box(lot, "Garden bench leg", Vector3(.10, .43, .39), at + Vector3(end * .65, .225, 0), Color("#4f5d58"))
-	_box(lot, "Garden bench seat", Vector3(1.6, .08, .44), at + Vector3.UP * .45, TIMBER)
-	_box(lot, "Garden bench back", Vector3(1.6, .28, .07), at + Vector3(0, .73, -.23), TIMBER)
+		var x: float = end * .65
+		for foot in [-1, 1]:
+			var leg := _box(lot, "Garden bench leg", Vector3(.064, .44, .056),
+				at + Vector3(x, .225, foot * .154), frame_finish)
+			leg.rotation.x = foot * -.10
+		_box(lot, "Garden bench seat support", Vector3(.072, .042, .42),
+			at + Vector3(x, .403, 0), frame_finish)
+		var upright := _box(lot, "Garden bench back support", Vector3(.056, .47, .054),
+			at + Vector3(x, .625, -.245), frame_finish)
+		upright.rotation.x = -.13
+		for slot in 4:
+			var z := -.159 + .106 * slot
+			_box(lot, "Garden bench seat screw", Vector3(.015, .003, .015),
+				at + Vector3(x, .475, z), frame_finish)
+		for row in 3:
+			_box(lot, "Garden bench back screw", Vector3(.014, .014, .003),
+				at + Vector3(x, .60 + .101 * row, -.197 - .012 * row), frame_finish)
+	for slot in 4:
+		_box(lot, "Garden bench seat slat", Vector3(1.60, .044, .094),
+			at + Vector3(0, .452, -.159 + .106 * slot), TIMBER.lightened(.045 * (slot % 2)))
+	for row in 3:
+		_box(lot, "Garden bench back slat", Vector3(1.60, .083, .038),
+			at + Vector3(0, .60 + .101 * row, -.218 - .012 * row), TIMBER.lightened(.04 * (row % 2)))
 
 func _yard_spruce(at: Vector3, index: int) -> void:
 	var tree := Node3D.new()
@@ -446,6 +541,47 @@ func _plant(parent: Node3D, at: Vector3, size: Vector3, color: Color) -> void:
 	plant.scale = size
 	plant.material_override = world._material(color, .92)
 	parent.add_child(plant)
+
+func _add_blossom(at: Vector3, color: Color, twist: float) -> void:
+	flower_parts.append(Transform3D(Basis.from_scale(Vector3(.025, .425, .025)), at - Vector3.UP * .205))
+	flower_colors.append(Color("#457044"))
+	for leaf in 4:
+		var angle := twist + leaf * 2.40
+		var radial := Vector3(cos(angle), 0, sin(angle))
+		var leaf_basis := Basis.looking_at(radial + Vector3.UP * .46).scaled_local(Vector3(.070, .018, .172))
+		var leaf_at := at - Vector3.UP * (.13 + .055 * leaf) + radial * .064
+		flower_parts.append(Transform3D(leaf_basis, leaf_at))
+		flower_colors.append(Color("#537e4e").lightened(.055 * (leaf % 2)))
+	for petal in 5:
+		var angle := TAU * petal / 5.0 + twist
+		var radial := Vector3(cos(angle), 0, sin(angle))
+		var petal_basis := Basis(Vector3.UP, -angle).scaled_local(Vector3(.094, .032, .063))
+		flower_parts.append(Transform3D(petal_basis, at + radial * .056))
+		flower_colors.append(color.lightened(.055 * (petal % 3)))
+	flower_parts.append(Transform3D(Basis.from_scale(Vector3(.076, .039, .076)), at + Vector3.UP * .019))
+	flower_colors.append(Color("#d5a54b"))
+
+func _batch_blossoms() -> void:
+	var mesh := plant_mesh.duplicate() as SphereMesh
+	var finish := StandardMaterial3D.new()
+	finish.roughness = .89
+	finish.vertex_color_use_as_albedo = true
+	mesh.material = finish
+	var petals := MultiMesh.new()
+	petals.transform_format = MultiMesh.TRANSFORM_3D
+	petals.use_colors = true
+	petals.mesh = mesh
+	petals.instance_count = flower_parts.size()
+	for index in flower_parts.size():
+		petals.set_instance_transform(index, flower_parts[index])
+		petals.set_instance_color(index, flower_colors[index])
+	var blossoms := MultiMeshInstance3D.new()
+	blossoms.name = "Garden blossoms"
+	blossoms.multimesh = petals
+	blossoms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flower_heads.add_child(blossoms)
+	flower_parts.clear()
+	flower_colors.clear()
 
 func _house_light(lot_index: int, bulb_index: int) -> int:
 	var palette: Array = HOUSE_LIGHTS[lot_index]

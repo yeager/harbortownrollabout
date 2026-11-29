@@ -6,6 +6,23 @@ func _initialize() -> void:
 func check_response() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	var siren_tracks: Array[PackedByteArray] = []
+	for index in range(3):
+		var siren: AudioStreamWAV = game.emergency_traffic[index].siren.stream
+		if siren == null or siren.data.is_empty() or siren.data in siren_tracks or siren.data != game.siren_streams[index].data:
+			printerr("Each emergency service needs its own recording in traffic and player vehicles: ", index)
+			quit(1)
+			return
+		siren_tracks.append(siren.data)
+	var moped: Dictionary = {}
+	for item: Dictionary in game.traffic_data:
+		if item.has("rider"):
+			moped = item
+			break
+	if moped.is_empty():
+		printerr("The city is missing its ridden moped")
+		quit(1)
+		return
 	game._start_game()
 	game.set_process(false)
 	game.ambulance.hide()
@@ -21,6 +38,43 @@ func check_response() -> void:
 	var civilian: Dictionary = game.traffic_data.back()
 	game._spawn_emergency_traffic(0, -50, 2.35, 1)
 	var ambulance: Dictionary = game.traffic_data.back()
+	var response_lights: Dictionary = game.emergency_traffic.back()
+	var original_night: float = game.last_night
+	var spill: OmniLight3D = response_lights.spill
+	game.last_night = 0.0
+	game._update_traffic_signals(0.0)
+	var daylight_energy := spill.light_energy
+	game.last_night = 1.0
+	game._update_traffic_signals(0.0)
+	if daylight_energy > .1 or spill.light_energy <= daylight_energy or spill.light_energy > .5 or spill.omni_range > 4.0:
+		printerr("Emergency light spill must stay local and dim in daylight")
+		quit(1)
+		return
+	game.last_night = original_night
+	var response_lamps: Array = response_lights.first_lamps + response_lights.second_lamps
+	var traffic_grille_count := 0
+	for lamp: MeshInstance3D in response_lamps:
+		if "_Grille" in lamp.name:
+			traffic_grille_count += 1
+	if traffic_grille_count != 8:
+		printerr("All eight ambulance grille emitters must be registered as traffic warning lights")
+		quit(1)
+		return
+	for mode in range(3):
+		game.traffic_light_mode = mode
+		for phase in [0.0, .45, .5]:
+			response_lights.phase = phase
+			game._update_traffic_signals(0.0)
+			for lamp: MeshInstance3D in response_lamps:
+				if "_Grille" not in lamp.name:
+					continue
+				var on_this_side: bool = lamp.name.begins_with("FlashBlue") == (phase < .5)
+				var expected: bool = mode == 1 or (mode == 0 and phase != .45 and on_this_side)
+				if lamp.visible != expected:
+					printerr("Traffic ambulance grille lights did not follow the light setting")
+					quit(1)
+					return
+	game.traffic_light_mode = 0
 	var route := Curve3D.new()
 	route.add_point(Vector3(-58, 0, 2.35))
 	route.add_point(Vector3(40, 0, 2.35))
@@ -28,11 +82,19 @@ func check_response() -> void:
 		item.route = route
 		item.distance = item.actor.position.x + 58.0
 		game._place_traffic(item)
+	var cabin_poses := {}
+	for item: Dictionary in [civilian, ambulance]:
+		var group: Node3D = item.model.get_node("TrafficOccupants")
+		for occupant: Node3D in group.get_children():
+			cabin_poses[occupant] = occupant.transform
 	game.street_signals.phase = 3
 	var moved_aside := false
 	var passed := false
+	var peak_pitch := 1.0
 	for tick in 200:
 		game._update_traffic(.05)
+		game._update_traffic_signals(.05)
+		peak_pitch = maxf(peak_pitch, response_lights.siren.pitch_scale)
 		moved_aside = moved_aside or float(civilian.get("yield_offset", 0.0)) > 1.5
 		if game._traffic_bounds(civilian).intersects(game._traffic_bounds(ambulance)):
 			printerr("Civilian and responding ambulance overlapped")
@@ -46,6 +108,29 @@ func check_response() -> void:
 			civilian.actor.position, " / ", ambulance.actor.position)
 		quit(1)
 		return
+	for occupant: Node3D in cabin_poses:
+		if not is_instance_valid(occupant) or not occupant.is_visible_in_tree() or not occupant.transform.is_equal_approx(cabin_poses[occupant]):
+			printerr("An occupant disappeared or moved out of their seat during the traffic manoeuvre")
+			quit(1)
+			return
+	for tick in 20:
+		game._update_traffic_signals(.05)
+	if peak_pitch <= 1.2 or response_lights.siren.pitch_scale > 1.15:
+		printerr("The ambulance siren must speed up near traffic and return to its normal cadence once clear")
+		quit(1)
+		return
+	game.traffic_volume_slider.value = 35.0
+	game.game_volume_slider.value = 0.0
+	if response_lights.siren.playing or game.traffic_volume_slider.value != 35.0:
+		printerr("Master mute did not stop the traffic siren immediately or changed its setting")
+		quit(1)
+		return
+	game.game_volume_slider.value = 100.0
+	if not response_lights.siren.playing or not is_equal_approx(response_lights.siren.volume_db, -6.0 + linear_to_db(.35)):
+		printerr("Unmuting did not immediately restore the traffic siren at its chosen volume")
+		quit(1)
+		return
+	game.traffic_volume_slider.value = 100.0
 	print("A civilian pulled over for a responding ambulance, which passed the red light without contact.")
 	game.traffic_data.clear()
 	game.ambulance.show()
@@ -54,6 +139,22 @@ func check_response() -> void:
 	game.allow_red_lights = false
 	game.sound_on = false
 	game.lights_on = true
+	var grille_left = game.vehicle_model.find_children("FlashBlue_Grille*", "MeshInstance3D", true, false)
+	var grille_right = game.vehicle_model.find_children("FlashRed_Grille*", "MeshInstance3D", true, false)
+	if grille_left.size() != 4 or grille_right.size() != 4:
+		printerr("The ambulance must have four blue emitters on each side of the grille")
+		quit(1)
+		return
+	game.calm_mode = false
+	game.steady_player_lights = false
+	for phase in range(2):
+		game.light_phase = phase * .5
+		game._update_emergency_lights()
+		if not grille_left.all(func(lamp: MeshInstance3D): return lamp.visible == (phase == 0)) \
+				or not grille_right.all(func(lamp: MeshInstance3D): return lamp.visible == (phase == 1)):
+			printerr("The ambulance grille lights must alternate between sides")
+			quit(1)
+			return
 	game.mouse_gas = true
 	game.speed = 0.0
 	for tick in 130:
@@ -65,6 +166,58 @@ func check_response() -> void:
 		quit(1)
 		return
 	print("The player ambulance also passed the red light with blue lights and no siren.")
+	for service in range(3):
+		game.vehicle_index = service
+		game._load_vehicle_model()
+		var roof_spills: Array[Node] = game.vehicle_model.find_children("Blue roof light", "OmniLight3D", true, false)
+		if service == 0 and roof_spills.is_empty():
+			printerr("Missing controlled roof light spill for service ", service)
+			quit(1)
+			return
+		for night in [0.0, 1.0]:
+			game.last_night = night
+			game._update_emergency_lights()
+			for roof_spill: OmniLight3D in roof_spills:
+				if roof_spill.omni_range > 4.0 or not is_equal_approx(roof_spill.light_energy, lerpf(.08, .48, night)):
+					printerr("Player blue light spill exceeded its local range or brightness for service ", service)
+					quit(1)
+					return
+		game.last_night = original_night
+		game.ambulance.rotation.y = -PI / 2.0
+		game.ambulance.position = Vector3(-80, 0, 2.35)
+		game.speed = 0.0
+		game.mouse_gas = false
+		game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.QUATTRO], -71, 2.35, 1, 5.0)
+		var siren_obstacle: Dictionary = game.traffic_data.back()
+		game.sound_on = true
+		game._update_siren()
+		if game.siren_player.stream != game.siren_streams[service] or not game.siren_player.playing:
+			printerr("The player vehicle did not start the service siren: ", service)
+			quit(1)
+			return
+		var player_gain: float = game.siren_player.volume_db
+		game.traffic_volume_slider.value = 0.0
+		if response_lights.siren.playing or not game.siren_player.playing or not is_equal_approx(game.siren_player.volume_db, player_gain):
+			printerr("The traffic siren slider affected the player's siren: ", service)
+			quit(1)
+			return
+		game.traffic_volume_slider.value = 100.0
+		for tick in 10:
+			game._drive(.05)
+		var player_peak: float = game.siren_player.pitch_scale
+		siren_obstacle.actor.position.x = game.ambulance.position.x - 9.0
+		for tick in 10:
+			game._drive(.05)
+		if player_peak <= 1.2 or not is_equal_approx(game.siren_player.pitch_scale, 1.0):
+			printerr("Service siren changed incorrectly with traffic ahead and then behind for vehicle ", service)
+			quit(1)
+			return
+		siren_obstacle.actor.queue_free()
+		game.traffic_data.erase(siren_obstacle)
+		game.sound_on = false
+		game._update_siren()
+	print("All three player sirens sped up for traffic ahead and returned to normal with traffic behind.")
+	game.mouse_gas = true
 	game.emergency_traffic.clear()
 	game.vehicle_index = game.A_TRACTOR
 	game._load_vehicle_model()
@@ -81,6 +234,16 @@ func check_response() -> void:
 		printerr("A-tractor did not reach its speed limit: ", game.speed)
 		quit(1)
 		return
+
+	# An excessive cruise setting must not bypass the traffic A-tractor limit.
+	game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.A_TRACTOR], -40, 2.35, 1, 15.0)
+	var npc_tractor: Dictionary = game.traffic_data.back()
+	if npc_tractor.cruise > game.A_TRACTOR_LIMIT or npc_tractor.speed > game.A_TRACTOR_LIMIT:
+		printerr("A-tractor traffic spawned above 30 km/h")
+		quit(1)
+		return
+	npc_tractor.actor.hide()
+	game.traffic_data.erase(npc_tractor)
 
 	game.vehicle_index = game.QUATTRO
 	game._load_vehicle_model()
@@ -116,6 +279,23 @@ func check_response() -> void:
 		quit(1)
 		return
 	game.police_stop_left = 0.0
+	var same_lane_distance: float = follower.distance
+	var same_lane_speed: float = follower.speed
+	var parallel_lane := Curve3D.new()
+	parallel_lane.add_point(Vector3(-58, 0, 6.35))
+	parallel_lane.add_point(Vector3(40, 0, 6.35))
+	follower.route = parallel_lane
+	game._place_traffic(follower)
+	for tick in 24:
+		game._update_traffic(.1)
+	if follower.horn_wait > 0.0 or follower.horn.playing:
+		printerr("Traffic in a parallel lane honked at a green-light queue it could pass")
+		quit(1)
+		return
+	follower.route = route
+	follower.distance = same_lane_distance
+	follower.speed = same_lane_speed
+	game._place_traffic(follower)
 	var honks := 0
 	for tick in 48:
 		var before: float = follower.horn_wait
@@ -124,6 +304,18 @@ func check_response() -> void:
 			honks += 1
 	if honks < 2:
 		printerr("Following car did not repeat its green-light horn: ", honks)
+		quit(1)
+		return
+	game.street_signals.phase = 3
+	game._update_traffic(.1)
+	if follower.horn_wait > 0.0 or follower.horn.playing or game.waiting_after_green:
+		printerr("A new red signal must immediately silence the green-light horn")
+		quit(1)
+		return
+	game.street_signals.phase = 0
+	game._update_traffic(.1)
+	if follower.horn_wait <= 0.0 or follower.horn.playing:
+		printerr("A second green signal must restart the horn delay")
 		quit(1)
 		return
 	game.speed = 1.0
@@ -160,11 +352,63 @@ func check_response() -> void:
 		return
 	game.ambulance.basis = Basis.looking_at(Vector3.RIGHT)
 
+	game.ambulance.hide()
+	game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.A_TRACTOR], -35, 2.35, 1, 3.2)
+	var slow_tractor: Dictionary = game.traffic_data.back()
+	slow_tractor.route = route
+	slow_tractor.distance = 23.0
+	follower.distance = 16.0
+	follower.speed = 3.2
+	game._place_traffic(slow_tractor)
+	game._place_traffic(follower)
+	# At a narrow crossing the route gap can include an oncoming tractor.
+	var forward_basis: Basis = slow_tractor.actor.basis
+	slow_tractor.actor.rotate_y(PI)
+	var oncoming_gap: float = game._forward_traffic_gap(follower.actor.transform, follower.length, follower.width,
+		slow_tractor.actor.position, game._traffic_extent(slow_tractor))
+	if not is_finite(oncoming_gap) or oncoming_gap >= 8.0:
+		printerr("The oncoming traffic fixture must be within honking range")
+		quit(1)
+		return
+	game._update_traffic(.1)
+	if follower.horn_wait > 0.0:
+		printerr("A traffic car must not honk at an oncoming traffic A-tractor")
+		quit(1)
+		return
+	slow_tractor.actor.basis = forward_basis
+	for tick in 21:
+		game._update_traffic(.1)
+	if not follower.queue_honk or not follower.horn.playing or slow_tractor.queue_honk:
+		printerr("A traffic car must honk behind a slower traffic A-tractor")
+		quit(1)
+		return
+	var tractor_stop_x: float = -game.street_signals.BOULEVARD_STOP_DISTANCE - float(slow_tractor.length) - .10
+	slow_tractor.distance = tractor_stop_x + 58.0
+	slow_tractor.speed = 0.0
+	follower.distance = slow_tractor.distance - 7.0
+	game._place_traffic(slow_tractor)
+	game._place_traffic(follower)
+	game.street_signals.phase = 3
+	for tick in 24:
+		game._update_traffic(.1)
+	if follower.queue_honk or follower.horn.playing or follower.horn_wait > 0.0:
+		printerr("A traffic car must stop honking when its A-tractor is waiting at red")
+		quit(1)
+		return
+	follower.horn.stop()
+	follower.actor.hide()
+	slow_tractor.actor.hide()
+	game.ambulance.show()
+
 	game.traffic_data.clear()
 	game.vehicle_index = game.QUATTRO
 	game._load_vehicle_model()
+	game._spawn_emergency_traffic(game.XC60_POLICE,stop_x-34.7,-2.35,-1)
+	var farther_patrol: Dictionary = game.traffic_data.back()
 	game._spawn_emergency_traffic(1,-18,-2.35,-1)
 	var police: Dictionary = game.traffic_data.back()
+	# Bracket the 35 m response radius from the driver's position before crossing.
+	police.actor.position = Vector3(stop_x - 34.5, 0, -2.35)
 	game.street_signals.phase = 3
 	game.ambulance.position = Vector3(stop_x,0,2.35)
 	game.allow_red_lights = true
@@ -176,6 +420,12 @@ func check_response() -> void:
 		printerr("Nearby police did not stop a red-light runner")
 		quit(1)
 		return
+	if farther_patrol.horn.playing:
+		printerr("Only the nearest eligible patrol should signal the stop")
+		quit(1)
+		return
+	farther_patrol.actor.hide()
+	game.traffic_data.erase(farther_patrol)
 	game._drive(.1)
 	if game.ambulance.position != stopped_at:
 		printerr("Player could drive during the police stop")
@@ -188,7 +438,7 @@ func check_response() -> void:
 		quit(1)
 		return
 	# A distant patrol cannot enforce a stop at this junction.
-	police.actor.position = Vector3(-90,0,-2.35)
+	police.actor.position = Vector3(stop_x - 35.5, 0, -2.35)
 	game.street_signals.phase = 3
 	game.ambulance.position = Vector3(stop_x,0,2.35)
 	game.speed = 5.0
@@ -200,6 +450,16 @@ func check_response() -> void:
 		return
 
 	police.actor.position = Vector3(-18,0,-2.35)
+	police.actor.hide()
+	police.horn.stop()
+	game.ambulance.position = Vector3(stop_x,0,2.35)
+	game.speed = 5.0
+	game._drive(.1)
+	if game.police_stop_left > 0.0 or game.ambulance.position.x <= stopped_at.x or police.horn.playing:
+		printerr("A hidden patrol must not enforce a red-light stop")
+		quit(1)
+		return
+	police.actor.show()
 	game.street_signals.phase = 1
 	game.ambulance.position = Vector3(stop_x,0,2.35)
 	game.speed = 5.0
@@ -223,6 +483,32 @@ func check_response() -> void:
 		return
 	if game.police_stop_reversing or game.slowing_for_amber or game.waiting_for_signal or game.waiting_for_clear_crossing:
 		printerr("Road recovery carried over stale crossing or braking state")
+		quit(1)
+		return
+	game.traffic_data.clear()
+	game.emergency_traffic.clear()
+	game.ambulance.hide()
+	game.traffic_data.append(moped)
+	game._spawn_emergency_traffic(2, -78, 2.35, 1)
+	var truck: Dictionary = game.traffic_data.back()
+	var straight := Curve3D.new()
+	straight.add_point(Vector3(-100, 0, 2.35))
+	straight.add_point(Vector3(45, 0, 2.35))
+	for item: Dictionary in [moped, truck]:
+		item.route = straight
+		item.distance = 22.0 if item == truck else 31.0
+		game._place_traffic(item)
+	var initial_gap: float = moped.actor.position.x - truck.actor.position.x
+	var closest_gap := initial_gap
+	for tick in 100:
+		game._update_traffic(.05)
+		closest_gap = minf(closest_gap, moped.actor.position.x - truck.actor.position.x)
+		if game._traffic_bounds(moped).intersects(game._traffic_bounds(truck)):
+			printerr("The responding fire engine hit the moped")
+			quit(1)
+			return
+	if closest_gap >= initial_gap - 2.0:
+		printerr("The fire engine did not approach the moped during the test")
 		quit(1)
 		return
 	print("A-tractor speed, repeated horn at green and nearby police stop verified.")

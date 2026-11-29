@@ -324,6 +324,8 @@ def make_ambulance():
     root = bpy.data.objects.new("Ambulans | Pickup 9310", None)
     bpy.context.collection.objects.link(root)
     yellow = material("Ambulans citrongul", (0.47, 0.55, 0.068), 0.06, 0.34)
+    orange = material("Orange frontreflex",(.98,.16,.012),.08,.31)
+    front_chrome = material("Polished front chrome",(.78,.80,.82),.82,.19)
     glass = material("Röktonat glas", (0.018, 0.042, 0.056), 0.36, 0.13)
     mirror_glass = material("Ambulance mirror glass",(.42,.51,.56),.88,.14)
     cab_gap = material("Hyttens karossfog",(.12,.15,.043),0,.65)
@@ -380,6 +382,26 @@ def make_ambulance():
     cabin=bpy.data.objects.new("Förarhytt",mesh)
     bpy.context.collection.objects.link(cabin)
     cabin.parent=root
+    def windscreen_point(x, z, clearance):
+        hit, point, normal, _ = cabin.ray_cast((x,-3,z),(0,1,0))
+        if not hit:
+            raise ValueError("Ambulance wiper outside windscreen")
+        return point + normal * clearance
+
+    for side, x in (("left",-.53),("right",.16)):
+        mount = windscreen_point(x,1.487,.014)
+        spindle = cylinder("Windscreen wiper spindle " + side,mount,.024,.022,
+                           RUBBER,axis_x=False,vertices=24,root=root)
+        spindle.rotation_euler.x = math.pi * .75
+        edge = [windscreen_point(x+dx,z,.013) for dx,z in
+                ((.027,1.521),(.16,1.526),(.31,1.529),(.48,1.533))]
+        rail = [point + Vector((0,-.007,.007)) for point in edge]
+        pipe("Windscreen wiper rubber edge " + side,edge,.006,RUBBER,root)
+        pipe("Windscreen wiper blade rail " + side,rail,.005,DARK,root)
+        pipe("Windscreen wiper arm " + side,
+             [mount,mount+Vector((.048,-.019,.045)),rail[1].lerp(rail[2],.5)],
+             .008,DARK,root)
+
     # Raised modules are visible above the box body from the chase camera.
     for y in (.06, 2.77):
         for side in (-1, 1):
@@ -396,7 +418,38 @@ def make_ambulance():
         fairing.append([(x*w,y,base+(top-base)*h) for x,h in
                         ((-.90,0),(-1,.18),(-.99,.68),(-.91,.94),
                          (-.66,1),(.66,1),(.91,.94),(.99,.68),(1,.18),(.90,0))])
-    profile_loft("Vårdmodulens taköverhäng",fairing,yellow,root)
+    fairing_shell = profile_loft("Vårdmodulens taköverhäng",fairing,yellow,root)
+    fairing_joint = material("Taköverhängets foglist",(.086,.101,.048),0,.66)
+    joint_path = [
+        Vector(front).lerp(Vector(back), .45)
+        for front, back in zip(fairing[-2][1:-1], fairing[-1][1:-1])
+    ]
+    pipe("Taköverhängets fog mot vårdmodulen",joint_path,.009,fairing_joint,root)
+    optics_finish = material("Takpanelens röktonade optik",(.027,.050,.073),.24,.26)
+    for side in (-1,1):
+        vertices, faces = [], []
+        columns = 25
+        for row in range(13):
+            fraction = row / 12
+            for column in range(columns):
+                across = column / (columns - 1)
+                x = side * (.018 + .811 * across)
+                swept_edge = .095 * across**4
+                y = -1.182 + swept_edge + .225 * fraction
+                hit, point, normal, _ = fairing_shell.ray_cast((x,y,3),(0,0,-1))
+                if not hit:
+                    raise ValueError("Roof optics panel outside the ambulance fairing")
+                vertices.append(point + normal * .003)
+                if row and column:
+                    i = len(vertices) - 1
+                    face = (i-columns-1, i-columns, i, i-1)
+                    faces.append(face if side > 0 else face[::-1])
+        mesh = bpy.data.meshes.new("Taköverhängets optikpanel")
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(optics_finish)
+        optics = bpy.data.objects.new("Taköverhängets optikpanel", mesh)
+        bpy.context.collection.objects.link(optics)
+        optics.parent = root
     def rear_outline(x,y,z,width,height,radius):
         outline = []
         for sx,sz,start in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
@@ -523,6 +576,10 @@ def make_ambulance():
         box("Spegelarm",(side*1.059,-1.68,1.494),(.245,.068,.061),BLACK,.020)
         box("Spegelarmens led",(side*1.171,-1.68,1.526),(.088,.081,.096),BLACK,.022)
         box("Backspegelns hus",(side*1.177,-1.679,1.669),(.180,.150,.301),BLACK,.041)
+        box("Spegelreflexens infattning",(side*1.177,-1.751,1.565),
+            (.160,.020,.045),BLACK,.009)
+        box("Orange spegelreflex",(side*1.177,-1.763,1.565),
+            (.142,.010,.031),orange,.006)
         box("Spegelglasens gummilist",(side*1.177,-1.604,1.669),(.157,.019,.268),RUBBER,.024)
         box("Huvudspegelns glas",(side*1.177,-1.591,1.709),(.133,.012,.165),mirror_glass,.017)
         box("Vidvinkelspegelns glas",(side*1.177,-1.591,1.583),(.133,.012,.065),mirror_glass,.013)
@@ -546,6 +603,28 @@ def make_ambulance():
             box("Fotstegets konsol",(side*.864,support_y,.428),(.29,.079,.069),DARK,.012)
         for end_y in (-1.62,-.36):
             box("Fotstegets ändstycke",(side*.994,end_y,.464),(.274,.071,.072),BLACK,.018)
+        front_arch = []
+        front_liner = []
+        for i in range(49):
+            theta = .15 + (math.pi-.30)*i/48
+            dy, dz = math.cos(theta), math.sin(theta)
+            hit, lip, _, _ = nose.ray_cast((side*1.5,-2.05+.57*dy,.47+.57*dz),(-side,0,0))
+            if not hit:
+                raise ValueError("Front wheel trim misses ambulance fender")
+            outer = abs(lip.x)
+            front_arch.append([(side*(outer+depth),-2.05+r*dy,.47+r*dz)
+                               for depth,r in ((-.019,.537),(.005,.537),(.016,.546),
+                                               (.019,.569),(.008,.585),(-.011,.583))])
+            front_liner.append([(side*depth,-2.05+r*dy,.47+r*dz)
+                                for depth,r in ((.728,.534),(outer-.013,.534),
+                                                (outer-.013,.543),(.728,.543))])
+        profile_loft("Främre skärmkant",front_arch,RUBBER,root)
+        profile_loft("Innerskärm fram",front_liner,RUBBER,root)
+        profile_loft("Hjulhusets innervägg",[
+            [(side*depth,-2.05+.541*math.cos(theta),.47+.541*math.sin(theta))
+             for theta in (.15+(math.pi-.30)*i/48 for i in range(49))]
+            for depth in (.721,.734)
+        ],RUBBER,root)
         # The module arch has a moulded lip that returns inside the wheel
         # opening. The deeper rear splash flap sits inboard of the trim.
         arch=[]
@@ -576,10 +655,23 @@ def make_ambulance():
                           .47+radius*math.sin(i*math.tau/64)) for i in range(64)]
                         for depth,radius in profile]
             tire=[(.80,.292),(.787,.346),(.796,.409),(.817,.452),
-                  (.838,.470),(.874,.470),(.880,.460),(.887,.470),
-                  (.974,.470),(.981,.460),(.988,.470),(1.044,.470),
-                  (1.065,.451),(1.087,.403),(1.094,.346),(1.082,.292)]
-            profile_loft("Däck",axle_rings(tire+[tire[0]]),RUBBER,root,close_ends=False)
+                  (.838,.470),(.856,.470),(.874,.470),(.880,.460),(.887,.470),
+                  (.930,.470),(.974,.470),(.981,.460),(.988,.470),(1.015,.470),
+                  (1.044,.470),(1.065,.451),(1.087,.403),(1.094,.346),(1.082,.292)]
+            tread_rings = []
+            # Offset the slots across the crown so the three ribs have staggered blocks.
+            for depth,radius in tire+[tire[0]]:
+                tread_depth = .009 if radius >= .470 else (.004 if .450 <= radius <= .453 else 0)
+                rib_offset = 0 if depth < .880 else (.46 if depth < .981 else 0)
+                skew = (depth-.93)*3.8 + rib_offset if tread_depth else 0
+                ring = []
+                for block in range(48):
+                    for offset,cut in ((0,0),(.08,1),(.21,1),(.29,0),(.63,0)):
+                        angle = (block+offset+skew)*math.tau/48
+                        radial = radius-cut*tread_depth
+                        ring.append((side*depth,y+radial*math.cos(angle),.47+radial*math.sin(angle)))
+                tread_rings.append(ring)
+            profile_loft("Däck",tread_rings,RUBBER,root,close_ends=False)
             rim=profile_loft("Aluminiumfälg",axle_rings([(.998,.274),(1.065,.293),
                 (1.084,.300),(1.094,.292),(1.091,.279),(1.073,.261),
                 (1.059,.228),(1.065,.183),(1.091,.148),(1.095,.103)]),METAL,root)
@@ -598,6 +690,27 @@ def make_ambulance():
                 bpy.data.objects.remove(punch,do_unlink=True)
                 cylinder("Wheel bolt",(side*1.100,y+.122*math.cos(angle),
                     .47+.122*math.sin(angle)),.018,.029,DARK,vertices=6,root=root)
+            profile_loft("Brake disc",axle_rings([
+                (.962,.119),(.962,.249),(.968,.256),(.981,.256),
+                (.984,.247),(.984,.142),(1.014,.129),(1.014,.102),
+            ]),METAL,root)
+            box("Ambulance brake caliper",(side*.987,y+.228,.552),
+                (.093,.071,.123),DARK,.018)
+            box("Ambulance brake caliper bridge",(side*1.028,y+.232,.552),
+                (.018,.054,.074),METAL,.008)
+            # Fit the valve on the outer lip between two ventilation holes.
+            valve_angle = math.pi/8
+            radial = Vector((0,math.cos(valve_angle),math.sin(valve_angle)))
+            valve_base = Vector((side*1.087,y,.47)) + radial*.279
+            valve_axis = (Vector((side,0,0)) - .64*radial).normalized()
+            for name,radius,length,offset,finish in (
+                ("Tire valve grommet",.011,.010,.002,RUBBER),
+                ("Tire valve stem",.005,.028,.017,METAL),
+                ("Tire valve cap",.007,.012,.034,DARK),
+            ):
+                valve = cylinder(name,valve_base+valve_axis*offset,radius,length,finish,
+                                 axis_x=False,vertices=16,root=root)
+                valve.rotation_euler = valve_axis.to_track_quat('Z','Y').to_euler()
             cylinder("Wheel hub",(side*1.106,y,.47),.082,.066,METAL,root=root)
         # Wrap the stacked optical units around the front wing. Each
         # reflector opens toward the road with its bulb behind the rim.
@@ -619,27 +732,60 @@ def make_ambulance():
                 lamp_loop(.708,height,w,h,d) for w,h,d in
                 ((.308,.126,.019),(.307,.124,.039),(.284,.102,.043),
                  (.192,.073,.025),(.078,.045,.023))],METAL,root)
+            profile_loft("Projektorlinsens mörka infattning",[
+                lamp_loop(.708,height,w,h,d) for w,h,d in
+                ((.145,.080,.024),(.144,.079,.035),(.128,.068,.039),
+                 (.108,.056,.039),(.109,.057,.032))
+            ],DARK,root,close_ends=False)
             profile_loft("Strålkastarlins",[
                 lamp_loop(.708,height,w,h,d) for w,h,d in
                 ((.120,.064,.025),(.109,.060,.036),(.056,.037,.045))],HEADLAMP,root)
         turn_signal=material("Bärnstensfärgat blinkersglas",(.91,.255,.012),.12,.23)
         for height in (.996,1.132):
             # The white guide runs below each projector and turns up beside it.
-            outline=((.583,-.045),(.804,-.045),(.827,-.025),
-                     (.827,.032),(.813,.032),(.813,-.020),
-                     (.799,-.031),(.583,-.031))
-            sections=[[(side*x,-3.185+.135*max(0,(x-.70)/.28)**2-depth,height+z)
-                       for x,z in outline] for depth in (.039,.046)]
-            profile_loft("Vinklat varselljus",sections,running_light,root)
+            guide_stations = [
+                (.583,-.052,-.039),(.650,-.052,-.039),(.700,-.052,-.039),
+                (.755,-.052,-.039),(.799,-.052,-.039),(.804,-.052,-.034),
+                (.813,-.043,.032),(.820,-.036,.032),(.827,-.029,.032),
+            ]
+            profile_loft("Vinklat varselljus",[
+                [(side*x,-3.185+.135*max(0,(x-.70)/.28)**2-depth,height+z)
+                 for depth,z in ((.035,low),(.049,low),(.049,high),(.035,high))]
+                for x,low,high in guide_stations
+            ],running_light,root)
+        # Form the optical ribs within the lens mesh used by the blink animation.
+        indicator_stations = [(-.128,.010,.027),(-.122,.019,.033)]
+        for rib in range(-4,5):
+            z = rib*.024
+            indicator_stations.extend(((z-.009,.024,.034),
+                                       (z,.024,.037),
+                                       (z+.009,.024,.034)))
+        indicator_stations.extend(((.122,.019,.033),(.128,.010,.027)))
         profile_loft("Front amber indicator",[
-            lamp_loop(.905,1.067,w,h,d) for w,h,d in
-            ((.049,.256,.017),(.048,.250,.030),(.033,.234,.036))],turn_signal,root)
+            [(side*x,-3.185+.135*max(0,(x-.70)/.28)**2-depth,1.067+z)
+             for x,depth in (
+                 (.905-width,.016),(.905-width,relief-.008),
+                 (.905-width*.69,relief),(.905+width*.69,relief),
+                 (.905+width,relief-.008),(.905+width,.016))]
+            for z,width,relief in indicator_stations
+        ],turn_signal,root)
         bezel=box("Främre blåljusinfattning",(side*.64,-1.093,2.377),
                   (.285,.044,.106),BLACK,.018)
         bezel.rotation_euler.x=-.84
-        lens=box("FlashBlue_Module",(side*.64,-1.114,2.396),
-                 (.241,.018,.070),BLUE_LAMP,.009)
-        lens.rotation_euler.x=-.84
+        # Place the lenses and captive screws on the sloping housing face.
+        face_rotation = bezel.rotation_euler.to_matrix()
+        face_origin = Vector((side*.64,-1.114,2.396))
+        backplate = box("Blåljusets mörka bakstycke",face_origin,(.246,.013,.074),DARK,.009)
+        backplate.rotation_euler = bezel.rotation_euler
+        for module in range(4):
+            center = face_origin + face_rotation @ Vector(((module-1.5)*.059,-.008,0))
+            lens = box("FlashBlue_Module",center,(.051,.017,.058),BLUE_LAMP,.007)
+            lens.rotation_euler = bezel.rotation_euler
+        for x in (-.130,.130):
+            center = face_origin + face_rotation @ Vector((x,-.008,0))
+            screw = cylinder("Blåljuskassettens fästskruv",center,.005,.004,METAL,
+                             axis_x=False,vertices=16,root=root)
+            screw.rotation_euler = (face_rotation @ Vector((0,-1,0))).to_track_quat('Z','Y').to_euler()
     def rear_panel(name,x,y,z,width,height,radius,finish):
         outline=rear_outline(x,y,z,width,height,radius)
         mesh=bpy.data.meshes.new(name)
@@ -741,8 +887,15 @@ def make_ambulance():
     profile_loft("Kylarmaskering",[
         grille_loop(w,h,d) for w,h,d in ((1.115,.365,-3.17),(1.110,.360,-3.210),
             (1.092,.345,-3.225),(1.045,.303,-3.225),(1.025,.289,-3.200))],
-        METAL,root,close_ends=False)
-    box("Kylarnätets skugga",(0,-3.184,1.059),(1.044,.019,.313),RUBBER,.024)
+        front_chrome,root,close_ends=False)
+    # Extend the dark backing into the tapered corners without covering the fins.
+    backing = grille_loop(1.115,.346,-3.193)
+    mesh = bpy.data.meshes.new("Kylarnätets mörka bakstycke")
+    mesh.from_pydata([(x,-3.193,z) for x,_,z in backing],[],[tuple(range(len(backing)))])
+    mesh.materials.append(RUBBER)
+    panel = bpy.data.objects.new("Kylarnätets mörka bakstycke",mesh)
+    bpy.context.collection.objects.link(panel)
+    panel.parent = root
     grille_finish = material("Grafitgrå grillinsats",(.035,.041,.042),.24,.36)
     for row in (.978,1.040,1.169):
         for column in range(-2,3):
@@ -752,13 +905,36 @@ def make_ambulance():
                      ((.027,.181,.057,.020),(0,.181,.057,.020),
                       (-.004,.158,.038,.015),(.018,.146,.031,.012))]
             profile_loft("Grillöppningens kant",opening,grille_finish,root,close_ends=False)
+    for side, flash in ((-1, "FlashBlue_Grille"), (1, "FlashRed_Grille")):
+        x = side * .384
+        box("Grillblåljusets gummiram",(x,-3.216,1.040),(.150,.025,.043),BLACK,.008)
+        box("Grillblåljusets tonade glas",(x,-3.230,1.040),(.124,.010,.030),GLASS,.005)
+        for module in range(4):
+            box(flash,(x+(module-1.5)*.028,-3.236,1.040),
+                (.022,.006,.020),BLUE_LAMP,.004)
+    # A single recessed cooling core is visible through the grille apertures.
+    core_vertices, core_faces = [], []
+    for fin in range(37):
+        x = (fin-18)*.026
+        start = len(core_vertices)
+        for offset,y in ((-.006,-3.194),(-.002,-3.201),(.003,-3.198),(.007,-3.194)):
+            core_vertices.extend(((x+offset,y,.950),(x+offset,y,1.193)))
+        for edge in range(0,6,2):
+            a = start+edge
+            core_faces.append((a,a+2,a+3,a+1))
+    core_mesh = bpy.data.meshes.new("Kylarnätets veckade lameller")
+    core_mesh.from_pydata(core_vertices,[],core_faces)
+    core_mesh.materials.append(grille_finish)
+    core = bpy.data.objects.new("Kylarnätets veckade lameller",core_mesh)
+    bpy.context.collection.objects.link(core)
+    core.parent = root
     for z in (1.105,):
         rings=[]
         for x in (-.522,-.45,-.27,0,.27,.45,.522):
             rings.append([(x,-3.218+.048*x*x+dy,z+dz) for dy,dz in
                          ((.012,-.018),(-.002,-.016),(-.013,-.008),
                           (-.014,.007),(-.006,.020),(.011,.016))])
-        profile_loft("Välvd kromribba",rings,METAL,root)
+        profile_loft("Välvd kromribba",rings,front_chrome,root)
     rings=[]
     for x in (-.990,-.976,-.933,-.85,-.71,-.49,-.27,0,.27,.49,.71,.85,.933,.976,.990):
         u=abs(x)
@@ -769,8 +945,7 @@ def make_ambulance():
                      ((.197,low+.025),(.068,low),(.013,low+.012),
                       (-.007,low+.047),(-.013,top-.045),(.002,top-.011),
                       (.036,top),(.165,top-.006))])
-    bumper = profile_loft("Pressad kromstötfångare",rings,METAL,root)
-    orange = material("Orange frontreflex",(.98,.16,.012),.08,.31)
+    bumper = profile_loft("Pressad kromstötfångare",rings,front_chrome,root)
     for side in (-1,1):
         vertices, faces = [], []
         for row in range(13):
@@ -795,22 +970,46 @@ def make_ambulance():
         bpy.context.collection.objects.link(decal)
         decal.parent = root
     box("LED-rampens hus",(0,-3.243,.895),(.91,.074,.075),BLACK,.016)
+    for index in range(5):
+        box("LED-rampens kylfläns",(0,-3.268+index*.012,.934),
+            (.802,.004,.009),DARK,.0015)
+    for side in (-1,1):
+        x = side*.403
+        box("LED-rampens fästfot",(x,-3.227,.840),(.069,.100,.010),DARK,.004)
+        box("LED-rampens fästbygel",(x,-3.260,.858),(.048,.028,.043),DARK,.004)
+        cylinder("LED-rampens fästbult",(x,-3.201,.848),.009,.007,METAL,
+                 axis_x=False,vertices=6,root=root)
+    # The modules share a sealed face, with the gasket set outside their optics.
+    profile_loft("LED-rampens glaspackning",[
+        rear_outline(0,y,.895,width,height,radius)
+        for y,width,height,radius in (
+            (-3.272,.894,.067,.012),(-3.294,.892,.065,.010),
+            (-3.296,.862,.054,.008),(-3.285,.858,.052,.007))
+    ],RUBBER,root,close_ends=False)
     for index in range(12):
         x=(index-5.5)*.071
         box("LED-rampens reflektor",(x,-3.282,.895),(.058,.013,.048),METAL,.008)
-        box("LED-rampens glas",(x,-3.291,.895),(.039,.009,.030),GLASS_HI,.005)
+        # The oval optic narrows toward its convex face.
+        angles = [step * math.tau / 24 for step in range(24)]
+        profile_loft("LED-rampens välvda lins", [
+            [(x + .020 * scale * math.cos(angle), depth,
+              .895 + .016 * scale * math.sin(angle)) for angle in angles]
+            for depth, scale in ((-3.286, .92), (-3.290, 1),
+                                 (-3.295, .88), (-3.298, .56), (-3.299, .18))
+        ],GLASS_HI,root)
     vertices, faces = [], []
-    columns = 89
-    for row in range(11):
+    columns = 177
+    rows = 25
+    for row in range(rows):
         for col in range(columns):
-            x = (col-44)*.020
+            x = (col-(columns-1)*.5)*.010
             edge = max(0,abs(x)-.75)*.34
             shoulder = min(1.0,max(0.0,(abs(x)-.36)/.11))
-            y = -3.086+edge+row/10*(.132+.184*shoulder)
-            hit,point,_,_ = nose.ray_cast((x,y,2),(0,0,-1))
+            y = -3.086+edge+row/(rows-1)*(.132+.184*shoulder)
+            hit,point,normal,_ = nose.ray_cast((x,y,2),(0,0,-1))
             if not hit:
                 raise ValueError("Hood marking outside ambulance body")
-            vertices.append(point+Vector((0,0,.003)))
+            vertices.append(point+normal*.004)
             if row and col:
                 i = len(vertices)-1
                 faces.append((i-columns-1,i-columns,i,i-1))
@@ -831,16 +1030,37 @@ def make_ambulance():
     box("Luftintagets infattning",(0,-2.881,1.450),(.615,.021,.048),METAL,.010)
     box("Luftintagets mörka öppning",(0,-2.894,1.450),(.583,.009,.033),BLACK,.006)
     for vane in range(-4,5):
-        box("Luftintagets lamell",(vane*.059,-2.900,1.450),(.007,.009,.030),DARK,.002)
-    box("Nedre luftintagets ram",(0,-3.275,.683),(.99,.023,.077),RUBBER,.018)
-    box("Nedre luftintagets skugga",(0,-3.288,.683),(.69,.008,.055),BLACK,.009)
+        box("Luftintagets vertikala stöd",(vane*.059,-2.898,1.450),(.006,.008,.027),DARK,.002)
+    for z in (1.443,1.456):
+        blade = box("Luftintagets horisontella lamell",(0,-2.901,z),
+                    (.559,.013,.004),DARK,.001)
+        blade.rotation_euler.x = math.radians(12)
+    box("Nedre luftintagets bakstycke",(0,-3.278,.683),(.97,.014,.071),BLACK,.016)
+    profile_loft("Nedre luftintagets profilerade ram",[
+        rear_outline(0,y,.683,width,height,radius)
+        for y,width,height,radius in (
+            (-3.270,.990,.077,.018),(-3.286,.990,.077,.018),
+            (-3.302,.963,.068,.014),(-3.302,.938,.052,.011),
+            (-3.283,.926,.049,.010))
+    ],RUBBER,root,close_ends=False)
+    for x in (-.221,-.110,0,.110,.221):
+        box("Nedre luftintagets lodräta stöd",(x,-3.288,.683),
+            (.006,.009,.048),DARK,.001)
     for z in (.668,.683,.698):
         box("Nedre luftintagets lamell",(0,-3.294,z),(.665,.011,.005),DARK,.002)
     for side in (-1,1):
         x=side*.409
         box("Dimljusets infattning",(x,-3.291,.683),(.105,.023,.055),BLACK,.011)
         box("Dimljusets reflektor",(x,-3.304,.683),(.082,.014,.041),METAL,.008)
-        box("Dimljusets glas",(x,-3.313,.683),(.064,.008,.029),GLASS_HI,.005)
+        profile_loft("Dimljusets glas",[
+            rear_outline(x,y,.683,width,height,radius)
+            for y,width,height,radius in (
+                (-3.308,.068,.032,.006),(-3.315,.068,.032,.006),
+                (-3.320,.062,.028,.006),(-3.323,.053,.022,.005))
+        ],GLASS_HI,root)
+        for rib in range(-2,3):
+            box("Dimljusets optiska räffla",(x+rib*.009,-3.323,.683),
+                (.0014,.002,.017),METAL,.0005)
     box("Främre skylthållare",(0,-3.281,.769),(.47,.028,.102),seal,.010)
     box("Registreringsskylt fram",(0,-3.301,.769),(.453,.013,.090),PAINT_WHITE,.006)
     box("Blått landsfält fram",(-.201,-3.309,.769),(.042,.004,.083),POLICE_BLUE,.003)
@@ -849,6 +1069,17 @@ def make_ambulance():
     plate.rotation_euler = (math.pi/2,0,0)
     extent = [vertex.co.x for vertex in plate.data.vertices]
     plate.location.x = .018-(min(extent)+max(extent))*.5
+    country_letter = text_obj("Landskod på främre skylten","S",
+                              (0,-3.312,.746),.027,PAINT_WHITE,root=root,flat=True)
+    country_letter.rotation_euler = (math.pi/2,0,0)
+    letter_extent = [vertex.co.x for vertex in country_letter.data.vertices]
+    country_letter.location.x = -.201-(min(letter_extent)+max(letter_extent))*.5
+    for x in (-.161,.207):
+        for z in (.734,.804):
+            head = cylinder("Främre skyltens fästskruv",(x,-3.309,z),.0045,.005,METAL,
+                            axis_x=False,vertices=16,root=root)
+            head.rotation_euler.x = math.pi/2
+            box("Främre skyltens skruvspår",(x,-3.312,z),(.005,.0015,.0012),DARK,.0003)
     return root
 
 def make_taxi():
@@ -1095,7 +1326,12 @@ def fit_fire_speedometer(root):
 
 def fit_fire_cab_headliner(root):
     liner = material("Crew cab headliner fabric", (.48, .46, .42), 0, .92)
-    cube("Moulded headliner", (0, -2.10, 3.028), (1.93, 2.16, .065), liner, .032, root)
+    headliner = cube("Moulded headliner", (0, -2.10, 3.028), (1.93, 2.16, .065), liner, .032, root)
+    # Set the front edge back further at the corners of the swept windshield.
+    for vertex in headliner.data.vertices:
+        front_weight = max(0.0, min(1.0, -vertex.co.y / 1.08))
+        corner_weight = (abs(vertex.co.x) / .965) ** 2
+        vertex.co.y += front_weight * (.045 + .155 * corner_weight)
     cube("Overhead console", (0, -2.94, 2.981), (1.78, .34, .095), liner, .043, root)
     for x in (-.55, .55):
         cube("Cab reading light bezel", (x, -2.93, 2.933), (.157, .091, .015), DARK, .007, root)
@@ -1112,6 +1348,7 @@ def shape_fire_cab_roof(root):
     # tapers beneath the ladder; the beacon stays level on the front crown.
     beacon_parts = ("Beacon mounting", "Blue beacon lens", "Blue optic bezel",
                     "LED reflector", "FlashBlue_", "FlashRed_", "Forward scene lamp")
+    cabin = next(part for part in root.children if part.name == "Fire crew cab")
     for part in root.children:
         if part.name.startswith(beacon_parts):
             part.location.z += .14
@@ -1125,6 +1362,25 @@ def shape_fire_cab_roof(root):
                 crown = 1 - .18 * min(1, abs(point.x) ** 4)
                 point.z += height * (.075 + .065 * front) * crown
                 vertex.co = inverse @ point
+    cabin.data.update()
+    bpy.context.view_layer.update()
+    roof_frame = cabin.matrix_local
+    roof_inverse = roof_frame.inverted()
+    roof_down = roof_inverse.to_3x3() @ Vector((0,0,-1))
+    for foot in (part for part in root.children if part.name.startswith("Beacon mounting foot")):
+        frame = foot.matrix_local
+        inverse = frame.inverted()
+        low = min(vertex.co.z for vertex in foot.data.vertices)
+        high = max(vertex.co.z for vertex in foot.data.vertices)
+        for vertex in foot.data.vertices:
+            point = frame @ vertex.co
+            hit, seat, _, _ = cabin.ray_cast(roof_inverse @ Vector((point.x,point.y,4)),roof_down)
+            if not hit:
+                raise ValueError("Fire engine beacon foot outside the cab roof")
+            contact = (roof_frame @ seat).z - .002
+            fraction = (vertex.co.z - low) / (high - low)
+            point.z = contact + fraction * (point.z - contact)
+            vertex.co = inverse @ point
 
 
 def make_fire_engine():
@@ -1453,7 +1709,7 @@ def make_fire_engine():
         profile_loft("Wraparound windshield perimeter",seal,RUBBER,root)
     fascia("Windshield scuttle",1.075,1.769,.044,-2.997,.022,RUBBER)
     fascia("Cab brow over windshield",1.05,2.465,.08,-2.84,.012,BLACK)
-    fascia("Reflective eyebrow",1.035,2.512,.030,-2.828,.012,PAINT_YELLOW)
+    fascia("Reflective eyebrow",.976,2.512,.024,-2.850,.010,PAINT_YELLOW)
     fascia("Upper cab pressing",1.09,1.64,.25,-3.065,.085,cab_red)
     radiator_finish = material("Shadowed radiator core",(.012,.014,.016),.03,.87)
     for z,width,depth in ((1.37,.80,-3.086),(1.124,.73,-3.115)):

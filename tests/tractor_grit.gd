@@ -198,6 +198,26 @@ func check() -> void:
 		printerr("Winter grit was not cleared after the thaw")
 		quit(1)
 		return
+	# A 9 m square ends in partially populated tiles on both axes.
+	var edge_work := preload("res://environment/ground_work.gd").new(Rect2(-28, 52, 9, 9))
+	for points in [[Vector3(-27.875, 0, 52.125), Vector3(-19.125, 0, 60.875)],
+			[Vector3(-19.125, 0, 52.125), Vector3(-27.875, 0, 60.875)]]:
+		for point: Vector3 in points:
+			var pose := Transform3D(Basis.IDENTITY, point)
+			edge_work.sweep(pose, pose, Vector3.ZERO, Vector3.ZERO, true)
+			edge_work.sweep(pose, pose, Vector3.ZERO, Vector3.ZERO, false)
+			edge_work.sweep(pose, pose, Vector3.ZERO, Vector3.ZERO, false, true)
+			if not edge_work.cleared_at(point) or not edge_work.gritted_at(point):
+				printerr("Winter work did not reach the edge pixel ", point)
+				quit(1)
+				return
+		edge_work.update(1.0, 0.0)
+		for point: Vector3 in points:
+			var pixel := Vector2i((Vector2(point.x, point.z) - edge_work.area.position) * edge_work.DENSITY)
+			if edge_work.image.get_pixelv(pixel) != Color(0, 1, 0):
+				printerr("Thaw did not preserve the cut grass and clear both winter channels at ", point)
+				quit(1)
+				return
 	print("Winter tractor spreads grit, the following car brakes harder on it, and it clears when the snow melts.")
 	game.mode = "menu"
 	game._on_vehicle_selected(game.FARM_TRACTOR)

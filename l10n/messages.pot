@@ -1774,7 +1774,7 @@ msgstr ""
 msgid "Stop outside the ice cream kiosk to collect the empty crates."
 msgstr ""
 
-msgid "Drive west along Stationsallén. Park by the blue “Ice cream depot” sign."
+msgid "Drive west along Station Avenue. Park by the blue “Ice cream depot” sign."
 msgstr ""
 
 msgid "The ice cream depot received both empty crates."
@@ -1972,58 +1972,58 @@ msgstr ""
 msgid "LOTTEN"
 msgstr ""
 
-msgid "Stationsallén"
+msgid "Station Avenue"
 msgstr ""
 
-msgid "Norra kajgatan"
+msgid "North Quay Street"
 msgstr ""
 
-msgid "Södra kajgatan"
+msgid "South Quay Street"
 msgstr ""
 
-msgid "Östra allén"
+msgid "East Avenue"
 msgstr ""
 
-msgid "Storgatan"
+msgid "Main Street"
 msgstr ""
 
-msgid "Verkstadsgatan"
+msgid "Workshop Street"
 msgstr ""
 
-msgid "Ändhållplatsvägen"
+msgid "Terminus Road"
 msgstr ""
 
-msgid "Lindgatan"
+msgid "Linden Street"
 msgstr ""
 
-msgid "Vagnhallsgatan"
+msgid "Tram Shed Street"
 msgstr ""
 
-msgid "Spårgatan"
+msgid "Track Street"
 msgstr ""
 
-msgid "Mackvägen"
+msgid "Filling Station Road"
 msgstr ""
 
-msgid "Depågatan"
+msgid "Depot Street"
 msgstr ""
 
-msgid "Torggatan"
+msgid "Market Square Street"
 msgstr ""
 
-msgid "Parkgatan"
+msgid "Park Street"
 msgstr ""
 
-msgid "Kajhusgatan"
+msgid "Quayside Lane"
 msgstr ""
 
-msgid "Strandgatan"
+msgid "Waterfront Street"
 msgstr ""
 
-msgid "Kajgatan"
+msgid "Quay Street"
 msgstr ""
 
-msgid "Torgets förlängning"
+msgid "Market Square Extension"
 msgstr ""
 
 msgid "Toy Harbour"
@@ -2111,11 +2111,134 @@ msgstr ""
 msgid "Gamepad"
 msgstr ""
 
-msgid "Stick dead zone"
+msgid "Left stick dead zone"
+msgstr ""
+
+msgid "Right stick dead zone"
 msgstr ""
 
 msgid "Gamepad camera speed"
 msgstr ""
 
 msgid "Invert gamepad camera vertically"
+msgstr ""
+
+msgid "Invert gamepad camera horizontally"
+msgstr ""
+
+msgid "Reset gamepad settings"
+msgstr ""
+
+msgid "Trigger dead zone"
+msgstr ""
+
+msgid "Voksmark Passaro"
+msgstr ""
+
+msgid "Emptying the bin. Please wait."
+msgstr ""
+
+msgid "Stop to empty the bin."
+msgstr ""
+
+msgid "Press {help} to empty the bin."
+msgstr ""
+
+msgid "Menu · Pause"
+msgstr ""
+
+msgid "RT Gas · LT Brake · Menu Pause"
+msgstr ""
+
+msgid "Left stick Walk · Right stick Look · X Enter · B Jump"
+msgstr ""
+
+msgid "Left stick Drive · Right stick Look · Click left stick to fold"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake or reverse · X Exit"
+msgstr ""
+
+msgid "RT Forward · LT Reverse · Hold LB to move the arm"
+msgstr ""
+
+msgid "Mouse left Gas · Right Brake · Drag to steer"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Slow or reverse"
+msgstr ""
+
+msgid "Return to a safe place"
+msgstr ""
+
+msgid "Aviation museum"
+msgstr ""
+
+msgid "Tap an item."
+msgstr ""
+
+msgid "Arm controls"
+msgstr ""
+
+msgid "Drive controls"
+msgstr ""
+
+msgid "Tipper truck"
+msgstr ""
+
+msgid "Collect gravel from the excavator yard"
+msgstr ""
+
+msgid "Tip the gravel at the unloading point"
+msgstr ""
+
+msgid "Gravel delivered."
+msgstr ""
+
+msgid "Use the excavator to load gravel onto the loading deck first."
+msgstr ""
+
+msgid "Equipment yard"
+msgstr ""
+
+msgid "Gravel delivered. You earned 15 points and 15 coins."
+msgstr ""
+
+#, c-format
+msgid "Loaded %d bucket of gravel."
+msgid_plural "Loaded %d buckets of gravel."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Dig up gravel and empty the bucket onto the loading deck."
+msgstr ""
+
+msgid "Gravel loaded onto the deck. You earned 10 points and 10 coins."
+msgstr ""
+
+msgid "Haul the gravel with the tipper before digging again."
+msgstr ""
+
+msgid "The bucket is full. Swing over the loading deck and empty it."
+msgstr ""
+
+msgid "Construction site"
+msgstr ""
+
+msgid "Rubbish job. We love it!"
+msgstr ""
+
+msgid "{number} {street}"
+msgstr ""
+
+msgid "Choose street"
+msgstr ""
+
+msgid "House number"
+msgstr ""
+
+msgid "Find address"
+msgstr ""
+
+msgid "Cancel route"
 msgstr ""

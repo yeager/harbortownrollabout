@@ -14,7 +14,9 @@ const SIDE_LINE := 10.5
 const ZEBRA_OFFSET := 6.3
 var tram_crossings: Array[Dictionary] = []
 var street_crosswalks: Array[Dictionary] = []
+const JUNCTION_LOOKAHEAD := 55.0
 var junction_boxes: Array[AABB] = []
+var junction_approach_boxes: Array[AABB] = []
 const SHOP_CROSSING := Vector3(-39,0,35)
 const EAST_CROSSINGS := [Vector3(91,0,0),Vector3(91,0,-48),Vector3(143,0,-48)]
 const CENTRAL_BOULEVARD_CROSSINGS := [-12.0, 12.0]
@@ -69,7 +71,9 @@ func _build_junction_boxes() -> void:
 
 func _add_junction_box(center: Vector3, half: Vector2) -> void:
 	var extent := Vector3(half.x, 5, half.y)
-	junction_boxes.append(AABB(center - extent, 2 * extent))
+	var zone := AABB(center - extent, 2 * extent)
+	junction_boxes.append(zone)
+	junction_approach_boxes.append(zone.grow(JUNCTION_LOOKAHEAD))
 
 func vehicle_in_junction(bounds: AABB) -> bool:
 	return junction_boxes.any(func(zone: AABB): return zone.intersects(bounds))
@@ -77,17 +81,18 @@ func vehicle_in_junction(bounds: AABB) -> bool:
 func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: float,
 		half_width: float, obstacles: Array[AABB], route: Curve3D = null, distance := 0.0,
 		require_clear := false) -> float:
-	const LOOKAHEAD := 55.0
 	var nearest := INF
 	var start := Vector3(pos.x, 0, pos.z)
 	var route_length := route.get_baked_length() if route else 0.0
+	var route_samples := PackedVector3Array()
 	if obstacles.is_empty() or heading.is_zero_approx():
 		return nearest
-	for zone in junction_boxes:
-		if zone.has_point(start) or not zone.grow(LOOKAHEAD).has_point(start):
+	for index in junction_boxes.size():
+		var zone := junction_boxes[index]
+		if zone.has_point(start) or not junction_approach_boxes[index].has_point(start):
 			continue
 		var vicinity := zone.grow(length + half_width + 1.0)
-		if not obstacles.any(func(obstacle: AABB): return vicinity.intersects(obstacle)):
+		if not _has_junction_obstacle(vicinity, obstacles):
 			continue
 		var approach: float = INF
 		var entry_point := Vector3.ZERO
@@ -95,9 +100,12 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 		var exit_heading := heading
 		if route_length > 0:
 			var previous := start
-			for step in range(1, int(LOOKAHEAD) + 1):
-				var sample := route.sample_baked(fposmod(distance + step, route_length))
-				sample.y = 0
+			for step in range(1, int(JUNCTION_LOOKAHEAD) + 1):
+				if route_samples.size() < step:
+					var point := route.sample_baked(fposmod(distance + step, route_length))
+					point.y = 0
+					route_samples.append(point)
+				var sample := route_samples[step - 1]
 				var hit: Variant = zone.intersects_segment(previous, sample)
 				if approach == INF and hit != null:
 					approach = step - 1 + previous.distance_to(hit) / maxf(.001, previous.distance_to(sample))
@@ -113,7 +121,7 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 			if exit_point == null:
 				continue
 		else:
-			var far := start + heading * LOOKAHEAD
+			var far := start + heading * JUNCTION_LOOKAHEAD
 			if zone.has_point(far):
 				continue
 			var hit: Variant = zone.intersects_segment(start, far)
@@ -135,6 +143,12 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 				nearest = maxf(0, approach - reach)
 				break
 	return nearest
+
+func _has_junction_obstacle(vicinity: AABB, obstacles: Array[AABB]) -> bool:
+	for obstacle in obstacles:
+		if vicinity.intersects(obstacle):
+			return true
+	return false
 
 func _build_street_crossing(center: Vector3) -> void:
 	center.y = get_parent()._surface_height(center.x,center.z)

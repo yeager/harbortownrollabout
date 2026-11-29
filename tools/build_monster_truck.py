@@ -87,18 +87,61 @@ liner = v.material("Textured bed liner",(.047,.051,.055),.05,.82)
 v.cube("Recessed bed floor",(0,1.73,2.45),(1.55,1.46,.034),liner,.012,root)
 for rib in range(-4,5):
     v.cube("Pressed bed rib",(rib*.16,1.72,2.476),(.069,1.32,.025),liner,.011,root)
+# Four floor-mounted tie-down eyes sit outside the raised load ribs.
+for side in (-1,1):
+    for y in (1.155,2.253):
+        x = side*.716
+        v.cube("Bed tie-down mounting plate",(x,y,2.473),
+               (.093,.145,.019),steel,.008,root)
+        for offset in (-.050,.050):
+            v.cylinder("Bed tie-down plate bolt",(x,y+offset,2.486),
+                       .009,.010,v.METAL,False,6,root)
+        bpy.ops.mesh.primitive_torus_add(
+            major_segments=32,minor_segments=12,location=(x,y,2.522),
+            rotation=(0,tau/4,0),major_radius=.037,minor_radius=.008,
+        )
+        ring = bpy.context.object
+        ring.name = "Bed cargo tie-down eye"
+        ring.scale = (.94,1.28,1)
+        ring.data.materials.append(v.METAL)
+        for polygon in ring.data.polygons:
+            polygon.use_smooth = True
+        ring.parent = root
 v.cube("Tailgate",(0,2.51,2.55),(1.83,.105,.30),red,.032,root)
-v.cube("Tailgate handle",(0,2.568,2.59),(.34,.025,.065),steel,.014,root)
-v.cube("Front grille",(0,-2.72,2.4),(1.23,.10,.23),steel,.055,root)
+v.cube("Tailgate handle gasket",(0,2.565,2.596),
+       (.366,.020,.086),v.RUBBER,.016,root)
+v.cube("Recessed tailgate handle pocket",(0,2.576,2.597),
+       (.332,.012,.065),steel,.013,root)
+for x in (-.118,.118):
+    v.cube("Tailgate pull foot",(x,2.585,2.597),
+           (.040,.023,.037),v.METAL,.008,root)
+v.cube("Tailgate raised pull",(0,2.602,2.604),
+       (.263,.018,.021),v.METAL,.008,root)
+for side in (-1,1):
+    x = side*.566
+    v.cube("Tailgate lower hinge plate",(x,2.564,2.426),
+           (.145,.028,.065),steel,.012,root)
+    v.cylinder("Tailgate exposed hinge pin",(x,2.586,2.416),
+               .014,.119,v.METAL,vertices=16,root=root)
+    for offset in (-.048,.048):
+        fastener = v.cylinder("Tailgate hinge fastener",(x+offset,2.581,2.445),
+                             .008,.008,v.METAL,False,6,root)
+        fastener.rotation_euler.x = tau/4
+v.cube("Grille steel frame",(0,-2.726,2.4),(1.27,.106,.248),steel,.049,root)
+v.cube("Recessed grille backing",(0,-2.779,2.4),(1.165,.021,.176),v.RUBBER,.027,root)
+for i in range(13):
+    v.cube("Recessed grille upright",((i-6)*.086,-2.793,2.391),
+           (.013,.018,.145),steel,.004,root)
 for i in range(9):
     x = (i-4)*.126
-    mesh = bpy.data.meshes.new("Grille fang")
-    tip = 2.31 if i in (0,8) else 2.37
-    mesh.from_pydata([(x-.055,-2.774,2.49),(x+.055,-2.774,2.49),(x,-2.785,tip)],[],[(0,2,1)])
-    tooth = bpy.data.objects.new("Grille fang",mesh)
-    bpy.context.collection.objects.link(tooth)
-    mesh.materials.append(v.PAINT_WHITE)
-    tooth.parent = root
+    tip = 2.306 if i in (0,8) else 2.360 + .007*(4-abs(i-4))
+    v.profile_loft("Solid grille fang", [
+        [(x-half_width,y,2.489),(x+half_width,y,2.489),
+         (x+.004,y-.010,tip),(x-.004,y-.010,tip)]
+        for y,half_width in [(-2.793,.046),(-2.823,.052),(-2.840,.044)]
+    ],v.PAINT_WHITE,root)
+reverse_glass = v.material("Reverse lamp monster frosted glass",(.67,.74,.77),.14,.25)
+headlamp_glass = v.material("Monster truck headlamp glass",(.67,.74,.77),.15,.22)
 for side in [-1,1]:
     x=side*.87
     for y in [-1.69,1.68]:
@@ -138,12 +181,21 @@ for side in [-1,1]:
         radius = .115*(1-u)**.8 + .004
         horn_rings.append([center + radius*(across*cos(tau*i/16)+around*sin(tau*i/16)) for i in range(16)])
     v.profile_loft("Swept roof horn",horn_rings,red,root)
-    v.cube("Headlight",(side*.75,-2.69,2.49),(.30,.08,.15),v.HEADLAMP,.03,root)
+    v.cube("Headlamp mounting gasket",(side*.758,-2.684,2.49),
+           (.337,.091,.170),v.RUBBER,.031,root)
+    v.cube("Headlamp steel surround",(side*.758,-2.725,2.49),
+           (.302,.041,.143),steel,.024,root)
+    v.cube("Headlight lens",(side*.758,-2.752,2.49),
+           (.265,.040,.109),headlamp_glass,.022,root)
+    v.cube("Front indicator housing",(side*.758,-2.695,2.335),
+           (.230,.064,.071),steel,.018,root)
+    v.cube("Front amber indicator",(side*.758,-2.733,2.335),
+           (.202,.025,.048),orange,.012,root)
     lamp_x = side*.78
     v.cube("Tail lamp surround",(lamp_x,2.566,2.49),(.335,.068,.207),steel,.027,root)
     v.cube("Stop lamp lens",(lamp_x,2.606,2.526),(.29,.024,.078),v.TAIL_LAMP,.014,root)
-    v.cube("Turn signal lens",(lamp_x+side*.067,2.606,2.446),(.153,.024,.051),orange,.011,root)
-    v.cube("Reversing lens",(lamp_x-side*.087,2.606,2.446),(.107,.024,.051),v.HEADLAMP,.011,root)
+    v.cube("Rear indicator lens",(lamp_x+side*.067,2.606,2.446),(.153,.024,.051),orange,.011,root)
+    v.cube("Reversing lens",(lamp_x-side*.087,2.606,2.446),(.107,.024,.051),reverse_glass,.011,root)
     # Cubic segments share endpoints but retain sharp tips between tongues.
     start = Vector((-1.97,2.31))
     segments = [
@@ -175,6 +227,26 @@ for side in [-1,1]:
 
 for y in [-1.69,1.68]:
     tube("Solid axle",(-1.56,y,1.04),(1.56,y,1.04),.14,steel)
+    outward = -1 if y < 0 else 1
+    housing_sections = [(-.186,.173,.156),(-.103,.243,.205),
+                        (.071,.268,.225),(.153,.252,.210),(.189,.216,.182)]
+    v.profile_loft("Cast differential housing", [
+        [(width*cos(tau*i/40),y+outward*depth,1.04+height*sin(tau*i/40))
+         for i in range(40)]
+        for depth,width,height in housing_sections
+    ],steel,root)
+    v.profile_loft("Differential inspection cover", [
+        [(width*cos(tau*i/40),y+outward*depth,1.04+height*sin(tau*i/40))
+         for i in range(40)]
+        for depth,width,height in [(.182,.221,.188),(.197,.218,.185),(.221,.172,.143)]
+    ],v.METAL,root)
+    for i in range(10):
+        a = tau*i/10
+        bolt = v.cylinder("Differential cover bolt",
+                          (.196*cos(a),y+outward*.207,1.04+.165*sin(a)),
+                          .012,.015,steel,False,6,root)
+        bolt.rotation_euler.x = tau/4
+    tube("Drive shaft",(0,y-outward*.17,1.09),(0,y*.13,1.68),.064,steel)
     for side in [-1,1]:
         x=side*1.48
         profile=[(-.48,.48),(-.48,.76),(-.39,.93),(-.27,1.0),(.27,1.0),(.39,.93),(.48,.76),(.48,.48)]

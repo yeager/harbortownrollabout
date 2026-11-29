@@ -117,18 +117,22 @@ func check() -> void:
 	game.weather.snow = snowy_surface
 	game.weather.wet = wet_surface
 	var pickup_summer_snow := measure_launch(game)
+	var stop_summer_snow := measure_stopping_distance(game)
 	var pickup_summer_reverse := measure_launch(game, true)
 	game.weather.snow = 0.0
 	game.weather.wet = 0.0
 	var pickup_summer_dry := measure_launch(game)
+	var stop_summer_dry := measure_stopping_distance(game)
 	game.practice_active = false
 	game.ambulance.position = game.STATION_DROP
 	game.speed = 0
 	game.tyre_service_button.pressed.emit()
 	var pickup_winter_dry := measure_launch(game)
+	var stop_winter_dry := measure_stopping_distance(game)
 	game.weather.snow = snowy_surface
 	game.weather.wet = wet_surface
 	var pickup_winter_snow := measure_launch(game)
+	var stop_winter_snow := measure_stopping_distance(game)
 	var pickup_winter_reverse := measure_launch(game, true)
 	if not is_equal_approx(pickup_summer_dry, pickup_winter_dry) or pickup_winter_snow <= pickup_summer_snow * 1.2:
 		fail("Unexpected pickup start speeds on dry asphalt and snow: %s, %s, %s, %s" % [pickup_summer_dry, pickup_winter_dry, pickup_summer_snow, pickup_winter_snow])
@@ -136,6 +140,10 @@ func check() -> void:
 	if pickup_summer_reverse >= -.01 or pickup_winter_reverse >= pickup_summer_reverse * 1.2:
 		fail("Pickup did not gain traction while reversing on snow: %s, %s" % [pickup_summer_reverse, pickup_winter_reverse])
 		return
+	if stop_summer_snow <= 0.0 or stop_winter_snow <= 0.0 or stop_summer_dry <= 0.0 or not is_equal_approx(stop_summer_dry, stop_winter_dry) or stop_winter_snow >= stop_summer_snow * .85:
+		fail("Unexpected pickup stopping distances on dry asphalt and snow: %s" % [[stop_summer_dry, stop_winter_dry, stop_summer_snow, stop_winter_snow]])
+		return
+	print("Pickup stopping distance from 43 km/h: dry %.2f m, snow %.2f m on summer tyres and %.2f m on winter tyres." % [stop_summer_dry, stop_summer_snow, stop_winter_snow])
 	print("Pickup also reverses with stronger traction on winter tyres.")
 	print("Pickup starts faster with winter tyres on snow and equally fast with either tyre on dry asphalt.")
 	game.practice_active = false
@@ -184,6 +192,23 @@ func measure_launch(game, reversing := false) -> float:
 	game.mouse_brake = false
 	game.gentle_driving = false
 	return game.speed
+
+func measure_stopping_distance(game) -> float:
+	var start := Transform3D(Basis(Vector3.UP, -PI * .5), Vector3(-118, 0, 109))
+	game.ambulance.transform = start
+	game.speed = 12.0
+	game.steering = 0.0
+	game.snow_slip_angle = 0.0
+	game.mouse_steering = 0.0
+	game.mouse_brake = true
+	for frame in 180:
+		game._drive(1.0 / 60.0)
+		if is_zero_approx(game.speed):
+			break
+	game.mouse_brake = false
+	if not is_zero_approx(game.speed):
+		return -1.0
+	return game.ambulance.position.x - start.origin.x
 
 func measure_grip(game) -> Vector2:
 	game.practice_active = true

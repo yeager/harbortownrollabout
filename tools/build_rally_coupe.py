@@ -1,4 +1,4 @@
-"""Build the 1984 Sport quattro road car in metres for Godot."""
+"""Build the Audo Sport Kvattro road car in metres for Godot."""
 import math
 from pathlib import Path
 import sys
@@ -17,7 +17,7 @@ ARCH_RISE = .423
 
 def build():
     clear_scene()
-    root = bpy.data.objects.new("Audi Sport quattro", None)
+    root = bpy.data.objects.new("Audo Sport Kvattro", None)
     bpy.context.collection.objects.link(root)
     red = material("Tornado red enamel", (.67, .021, .031), .26, .23)
     next(node for node in red.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Coat Weight"].default_value = .45
@@ -337,7 +337,7 @@ def build():
 
     for index, x in enumerate([-.563,.082]):
         spindle = (x,-.621,.925)
-        pivot = bpy.data.objects.new(f"QuattroWiperPivot_{index}",None)
+        pivot = bpy.data.objects.new(f"KvattroWiperPivot_{index}",None)
         bpy.context.collection.objects.link(pivot)
         pivot.location = spindle
         attach(pivot,root)
@@ -412,7 +412,7 @@ def build():
         spindle = (x,y+.012,z)
         pointer_root = root
         if speedometer:
-            pointer_root = bpy.data.objects.new("QuattroSpeedNeedle",None)
+            pointer_root = bpy.data.objects.new("KvattroSpeedNeedle",None)
             bpy.context.collection.objects.link(pointer_root)
             pointer_root.location = spindle
             attach(pointer_root,root)

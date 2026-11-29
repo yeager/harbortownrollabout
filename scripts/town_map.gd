@@ -9,6 +9,7 @@ var player_layer := Control.new()
 var navigator
 var stops := PackedVector3Array()
 var route_preview := PackedVector2Array()
+var address_goal := Vector2.INF
 var water_bounds := Rect2()
 
 func plot(point: Vector2) -> Vector2:
@@ -88,6 +89,13 @@ func _draw() -> void:
 	player_layer.queue_redraw()
 
 func _draw_player() -> void:
+	if address_goal.is_finite():
+		var point := plot(address_goal)
+		var marker := PackedVector2Array([point + Vector2.UP * 10, point + Vector2.RIGHT * 10,
+			point + Vector2.DOWN * 10, point + Vector2.LEFT * 10])
+		player_layer.draw_colored_polygon(marker, Color("#ffd369"))
+		marker.append(marker[0])
+		player_layer.draw_polyline(marker, Color("#242831"), 2.0, true)
 	var position_on_map := plot(player)
 	player_layer.draw_circle(position_on_map,8,Color("#242831"),true,-1,true)
 	player_layer.draw_circle(position_on_map,5,Color("#ffd369"),true,-1,true)

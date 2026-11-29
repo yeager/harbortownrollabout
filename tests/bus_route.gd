@@ -640,7 +640,7 @@ func check_driver(game: Node) -> bool:
 				if hand.to_global(game.PALM_GRIP).distance_to(grip) > .01:
 					printerr("Bus driver lost their grip while steering")
 					return false
-	var blades := bus.find_children("Windscreen wiper blade*","MeshInstance3D",true,false)
+	var blades: Array[Node] = game.vehicle_model.find_children("Windscreen wiper blade*","MeshInstance3D",true,false)
 	if blades.size() != 2 or game.wiper_pivots.size() != 2:
 		printerr("Both bus wipers must have a working pivot")
 		return false
@@ -683,14 +683,18 @@ func check_driver(game: Node) -> bool:
 	for locale in ["en","de","es","fi","fr","nb","sv"]:
 		TranslationServer.set_locale(locale)
 		for speed_mps in [0.0,5.0,-2.0]:
-			game.speed = speed_mps
+			# Simulate a frame in which steering or contact limited the actual travel.
+			game.speedometer_actor = game.ambulance
+			game.measured_speed = absf(speed_mps)
+			game.speed = -12.0 if speed_mps < 0.0 else 12.0
 			game._refresh_status()
 			var expected := game.tr("%d km/h") % roundi(absf(speed_mps)*3.6)
-			if game.dash_speed.text != expected:
+			if game.dash_speed.text != expected or game.speedometer.text != expected:
 				printerr("Bus dashboard did not report the current speed")
 				return false
-			if speed_mps < 0.0 and game.dash_direction.text != "Reversing":
-				printerr("Bus dashboard did not indicate reverse")
+			var direction := "Reversing" if speed_mps < 0.0 else "Forward" if speed_mps > 0.0 else "Stopped"
+			if game.dash_direction.text != direction:
+				printerr("Bus dashboard did not indicate the actual movement state")
 				return false
 			for label: Label3D in [game.dash_speed,game.dash_direction]:
 				var width := ThemeDB.fallback_font.get_string_size(label.atr(label.text),HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x

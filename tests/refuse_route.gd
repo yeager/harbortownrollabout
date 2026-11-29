@@ -8,6 +8,10 @@ func check_route() -> void:
 	root.add_child(game)
 	game.vehicle_selector.get_child(game.REFUSE).pressed.emit()
 	game.start_button.pressed.emit()
+	var parked_truck: Node3D = game.parked_cars[game.REFUSE].get_child(0)
+	if not check_livery(game.vehicle_model, parked_truck):
+		quit(1)
+		return
 	game.phone.open_button.pressed.emit()
 	game.phone.take_job.pressed.emit()
 	game._update_route_arrows()
@@ -16,6 +20,32 @@ func check_route() -> void:
 		quit(1)
 		return
 	if not check_tram_junctions(game.navigator):
+		quit(1)
+		return
+	var first_bin: Node3D = game.villa_refuse_bins.front()
+	var curb_position := first_bin.global_position
+	game.ambulance.basis = Basis.looking_at(Vector3.RIGHT)
+	game.ambulance.position.z = -53.7
+	game.ambulance.position.x += curb_position.x - game.vehicle_model.to_global(Vector3(0, .315, -3.985)).x
+	game.ambulance.position.y = game._surface_height(game.ambulance.position.x, game.ambulance.position.z)
+	game._help_at_target()
+	await create_timer(1.0).timeout
+	if not game.refuse_lift or not game.refuse_lift.is_running() or first_bin.global_position.distance_to(curb_position) < .2:
+		printerr("The game must be saved with a villa bin partway through the lift")
+		quit(1)
+		return
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game._resume_road_checkpoint()
+	var restored_bin: Node3D = game.villa_refuse_bins.front()
+	if not restored_bin.global_position.is_equal_approx(curb_position) or game._nearby_villa_bin() != restored_bin:
+		printerr("An interrupted villa pickup must be available to retry at the curb")
+		quit(1)
+		return
+	if not await check_villa_collection(game):
 		quit(1)
 		return
 	var initial_points: int = game.delivery_points
@@ -29,6 +59,10 @@ func check_route() -> void:
 			game = load("res://main.tscn").instantiate()
 			root.add_child(game)
 			game._resume_road_checkpoint()
+			if game.emptied_villa_bins.size() != game.villa_refuse_bins.size():
+				printerr("Completed villa pickups must survive resuming the route")
+				quit(1)
+				return
 		game.ambulance.position = game._mission_destination()
 		if game._vehicle_payload() != stop * 400 or (stop < 2 and not game.refuse_bins[stop].visible):
 			printerr("Unexpected bin or payload at stop ", stop)
@@ -99,6 +133,37 @@ func check_route() -> void:
 		return
 	game._finish_quit()
 
+func check_livery(driven: Node3D, parked: Node3D) -> bool:
+	var slogans: Array[Label3D] = []
+	for truck in [driven, parked]:
+		if truck.find_child("Fleet marking*", true, false):
+			printerr("The old ECO 24 lettering returned on ", truck.name)
+			return false
+		for side in [-1, 1]:
+			var badge := truck.get_node_or_null("RefuseBadge%d" % side) as Sprite3D
+			var wordmark := truck.get_node_or_null("RefuseWordmark%d" % side) as Label3D
+			var slogan := truck.get_node_or_null("RefuseSlogan%d" % side) as Label3D
+			if not badge or not badge.texture or not wordmark or wordmark.text != "SJÖSTADEN" or not slogan:
+				printerr("Missing side livery on ", truck.name)
+				return false
+			for part: Node3D in [badge, wordmark, slogan]:
+				if part.position.x * side <= 1.24 or part.basis.z.x * side < .99:
+					printerr("Refuse livery must face out from both panels")
+					return false
+			slogans.append(slogan)
+	var original_locale := TranslationServer.get_locale()
+	var valid := true
+	for locale in ["en", "sv", "de", "es", "fi", "fr", "nb"]:
+		TranslationServer.set_locale(locale)
+		for slogan in slogans:
+			var translated := slogan.atr(slogan.text)
+			var width := ThemeDB.fallback_font.get_string_size(translated, HORIZONTAL_ALIGNMENT_LEFT, -1, slogan.font_size).x
+			if width * slogan.pixel_size > 2.65 or (locale != "en" and translated == slogan.text):
+				printerr("Refuse slogan is untranslated or extends off the panel in ", locale)
+				valid = false
+	TranslationServer.set_locale(original_locale)
+	return valid
+
 func check_tram_junctions(navigator) -> bool:
 	for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 		var junction := Vector2(-330, -48) if heading.y == 0 else Vector2(-420, 0)
@@ -110,4 +175,114 @@ func check_tram_junctions(navigator) -> bool:
 			if route.size() < 2 or not route[-1].is_equal_approx(pickup) or route[0].direction_to(route[1]).dot(heading) < .99:
 				printerr("Incorrect route to pickup behind truck at ", start, " facing ", heading)
 				return false
+	return true
+
+func check_villa_collection(game) -> bool:
+	if game.villa_refuse_bins.size() != game.suburban_villas.LOTS.size() * 3:
+		printerr("Each villa needs three curbside bins")
+		return false
+	var symbols := ["Stack of paper", "Plastic tub body", "Bottle body"]
+	var collection_order: Array[int] = []
+	for lot in game.suburban_villas.LOTS.size():
+		# Start at the middle bin while all three are full.
+		for stream in [1, 2, 0]:
+			var index: int = lot * symbols.size() + stream
+			var bin: Node3D = game.villa_refuse_bins[index]
+			for symbol in symbols:
+				var expected_count := 4 if symbol == symbols[stream] else 0
+				if bin.find_children(symbol, "MeshInstance3D", true, false).size() != expected_count:
+					printerr("Incorrect sorting symbol on ", bin.name, ": ", symbol)
+					return false
+			collection_order.append(index)
+	game.traffic_data.clear()
+	for index in collection_order:
+		var bin: Node3D = game.villa_refuse_bins[index]
+		if not bin.is_visible_in_tree():
+			printerr("Villa bins must be visible outside the collection animation")
+			return false
+		var curb := bin.global_position
+		var z := -53.7
+		game.ambulance.basis = Basis.looking_at(Vector3.RIGHT)
+		var loader_x: float = game.vehicle_model.to_global(Vector3(0,.315,-3.985)).x
+		var stop_x: float = game.ambulance.position.x + curb.x - loader_x
+		# Drive along the street between villas, then align the loader at each stop.
+		if index > 1 and index % symbols.size() == 1:
+			game.mouse_gas = true
+			for frame in 600:
+				game._drive(1.0 / 60.0)
+				if game.ambulance.position.x >= stop_x:
+					break
+			game.mouse_gas = false
+			if game.ambulance.position.x < stop_x:
+				printerr("The truck could not drive between villa stops to ", bin.name)
+				return false
+		game.ambulance.position = Vector3(stop_x, game._surface_height(stop_x, z), z)
+		game.speed = 0
+		if game._nearby_villa_bin() != bin:
+			printerr("The truck could not reach a villa bin from the street: ", bin.name)
+			return false
+		game.message_timer = 0
+		game.speed = 1
+		game._refresh_status()
+		if game.status_label.text != tr("Stop to empty the bin."):
+			printerr("Villa collection must ask the driver to stop")
+			return false
+		game._help_at_target()
+		if game.refuse_lift and game.refuse_lift.is_running():
+			printerr("The loader engaged while the truck was moving")
+			return false
+		game.speed = 0
+		game._refresh_status()
+		if game.status_label.text != game._movement_hint(tr("Press {help} to empty the bin.")):
+			printerr("Villa collection must show the active help control")
+			return false
+		game._help_at_target()
+		if not game.refuse_lift or not game.refuse_lift.is_running():
+			printerr("The villa bin did not engage the loader: ", bin.name)
+			return false
+		if bin == game.villa_refuse_bins.front():
+			game._change_seat()
+			if game.walker.visible:
+				printerr("The driver can leave while the bin is on the lift")
+				return false
+			game._refresh_status()
+			if game.status_label.text != tr("Emptying the bin. Please wait."):
+				printerr("The driver did not get a waiting message during the lift")
+				return false
+			var truck_pose: Transform3D = game.ambulance.transform
+			game.phone.toggle_with_focus()
+			game.phone.recovery_button.pressed.emit()
+			if not game.ambulance.transform.is_equal_approx(truck_pose):
+				printerr("Recovery moved the truck while the bin was on the lift")
+				return false
+			game._toggle_pause()
+			var paused_pose := bin.global_transform
+			await create_timer(.15).timeout
+			if not bin.global_transform.is_equal_approx(paused_pose):
+				printerr("The villa bin moved while the game was paused")
+				return false
+			game._toggle_pause()
+		var check_pedal_release: bool = index == collection_order.back()
+		if check_pedal_release:
+			Input.action_press("ui_up")
+			game.mouse_gas = true
+		await game.refuse_lift.finished
+		if check_pedal_release:
+			game._drive(1.0 / 60.0)
+			if not is_zero_approx(game.speed):
+				printerr("A held accelerator moved the truck as soon as the lift ended")
+				return false
+			Input.action_release("ui_up")
+			game._drive(1.0 / 60.0)
+			Input.action_press("ui_up")
+			game._drive(1.0 / 60.0)
+			Input.action_release("ui_up")
+			if game.speed <= 0.0:
+				printerr("The accelerator did not work after release and a fresh press")
+				return false
+			game.ambulance.position = Vector3(stop_x, game._surface_height(stop_x, z), z)
+			game.speed = 0.0
+		if not bin.global_position.is_equal_approx(curb) or game._nearby_villa_bin() == bin or game.mission_index != 0:
+			printerr("The villa bin did not return to the curb or altered the existing route: ", bin.name)
+			return false
 	return true

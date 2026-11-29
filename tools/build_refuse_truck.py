@@ -156,9 +156,29 @@ for side in (-1,1):
     wheel_arch("Front wheel arch trim", side, -2.94,
         [(1.08,.695),(1.182,.695),(1.245,.679),(1.245,.646),
          (1.182,.634),(1.08,.634)], v.DARK)
+def open_cab_panel(panel, location, dimensions, tilt=0):
+    opening = box("Cab opening cutter", location, dimensions, v.DARK, .035)
+    opening.rotation_euler.x = tilt
+    modifier = panel.modifiers.new("Glazed opening", "BOOLEAN")
+    modifier.object = opening
+    bpy.context.view_layer.objects.active = panel
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bpy.data.objects.remove(opening, do_unlink=True)
+
+
+open_cab_panel(cab, (0,-3.15,2.57), (2.00,1.75,.83), -.09)
+# Side openings meet the cabin cavity while leaving the corner pillars solid.
+for side in (-1,1):
+    open_cab_panel(cab, (side*1.07,-2.94,2.58), (.40,1.48,.78))
+box("Cab dashboard", (0,-3.59,2.12), (1.94,.37,.12), v.DARK,.035)
+box("Driver seat back", (.55,-2.70,2.34), (.39,.13,.65), v.DARK,.045)
 gasket = box("Windshield gasket",(0,-3.862,2.57),(2.116,.123,.946),v.RUBBER,.088)
 gasket.rotation_euler.x = -.09
-glass = box("Panoramic windshield",(0,-3.87,2.57),(2.05,.12,.88),v.GLASS,.08)
+open_cab_panel(gasket, (0,-3.862,2.57), (2.00,.30,.83), -.09)
+cab_glass = v.material("Transparent cab glass", (.18,.28,.33), .0,.26)
+cab_glass.surface_render_method = "BLENDED"
+cab_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .33
+glass = box("Panoramic windshield",(0,-3.87,2.57),(2.05,.035,.88),cab_glass,.016)
 glass.rotation_euler.x = -.09
 for pivot_x in (-.82,.14):
     pivot = v.cylinder("Windshield wiper spindle",(pivot_x,-3.961,2.141),
@@ -228,8 +248,9 @@ for side in (-1,1):
     v.attach(bracket,lift_pivot)
     v.attach(pin,lift_pivot)
 for side in (-1,1):
-    box("Door window gasket",(side*1.173,-2.94,2.58),(.030,1.588,.880),v.RUBBER,.040)
-    box("Door window",(side*1.155,-2.94,2.58),(.085,1.55,.84),v.GLASS,.075)
+    door_gasket = box("Door window gasket",(side*1.173,-2.94,2.58),(.030,1.588,.880),v.RUBBER,.040)
+    open_cab_panel(door_gasket, (side*1.173,-2.94,2.58), (.25,1.48,.78))
+    box("Door window",(side*1.155,-2.94,2.58),(.025,1.55,.84),cab_glass,.012)
     door_outline = [(-3.71,2.77),(-3.64,3.047),(-2.22,3.047),
                     (-2.10,2.94),(-2.10,1.322),(-2.19,1.271),
                     (-3.58,1.271),(-3.71,1.333),(-3.71,2.77)]
@@ -261,9 +282,17 @@ for side in (-1,1):
     box("Front amber indicator",(side*1.023,-4.055,1.052),(.110,.024,.126),amber,.009)
     roof_beacon(side)
     box("Reflective tape",(side*1.244,.33,1.43),(.018,4.22,.075),v.PAINT_YELLOW)
-    v.text_obj("Fleet marking","ECO  24",(side*1.25,.24,2.41),.42,v.PAINT_WHITE,side=-side,root=root,flat=True)
-    cheek=box("Hopper cheek",(side*1.06,2.95,2.19),(.23,1.04,2.24),green,.10)
-    cheek.rotation_euler.x=.20
+    # The pressed side wall sweeps back into the loading lip at the bottom.
+    v.profile_loft("Hopper cheek", [
+        [(side * x,y,z) for x,y in (
+            (.956,front+.035),(.976,front),(1.143,front),
+            (1.175,front+.038),(1.175,rear-.048),(1.138,rear),
+            (.981,rear),(.956,rear-.032))]
+        for z,front,rear in (
+            (1.090,2.74,3.46),(1.155,2.65,3.53),(1.32,2.58,3.56),
+            (1.78,2.53,3.48),(2.24,2.49,3.31),(2.72,2.42,3.13),
+            (3.15,2.37,2.98),(3.31,2.40,2.87))
+    ],green,root)
     ram("Lift cylinder",(side*1.20,2.47,3.13),(side*1.20,3.01,2.03),.074,v.DARK)
     ram("Chrome piston",(side*1.20,3.01,2.03),(side*1.20,3.36,1.31),.042,v.METAL)
     box("Crew footboard",(side*.87,3.59,.67),(.53,.44,.105),v.METAL,.018)
@@ -317,7 +346,7 @@ for outward, y, z in ((-1,-4.057,.825),(1,3.823,.825)):
     box("Rear registration plate face" if outward > 0 else "Front registration plate face",(0,y+outward*.009,z),(.475,.016,.105),plate_white,.008)
     box("Registration plate country band",(outward*.209,y+outward*.019,z),
         (.047,.005,.091),plate_blue,.004)
-    registration = v.text_obj("Registration characters","ECO 024",
+    registration = v.text_obj("Registration characters","HBR 024",
         (outward*.156,y+outward*.022,z-.027),.079,v.BLACK,root=root,flat=True)
     registration.rotation_euler.z = math.pi if outward > 0 else 0
     country = v.text_obj("Registration country letter","S",

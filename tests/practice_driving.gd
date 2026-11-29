@@ -14,6 +14,28 @@ func verify() -> void:
 		quit(1)
 		return
 	var start: Vector3 = game.ambulance.position
+	var start_pose: Transform3D = game.ambulance.transform
+	for direction: float in [1.0, -1.0]:
+		var edge: float = start.x + direction * (game._player_extent().x + .28)
+		var obstacle_x := edge if direction > 0.0 else edge - .5
+		var close_obstacle := AABB(Vector3(obstacle_x, -1, start.z - 2), Vector3(.5, 3, 4))
+		game.roadside_solids.append(close_obstacle)
+		game.mouse_gas = direction > 0.0
+		game.mouse_brake = direction < 0.0
+		game.mouse_steering = 1.0
+		for frame in 10:
+			game._drive(1.0 / 60)
+		if direction * (game.ambulance.position.x - start.x) <= .015 or game._vehicle_overlap_depth(close_obstacle, game._player_extent(), game.ambulance.basis) > .001:
+			printerr("The steering assist must allow room to manoeuvre without clipping, direction ", direction)
+			quit(1)
+			return
+		game.roadside_solids.pop_back()
+		game.ambulance.transform = start_pose
+		game.mouse_gas = false
+		game.mouse_brake = false
+		game.mouse_steering = 0.0
+		game.speed = 0.0
+		game.steering = 0.0
 	for line_name in ["Practice stop line", "Practice signal stop line"]:
 		var line := game.get_node(line_name) as MeshInstance3D
 		var expected_x: float = game.PRACTICE_STOP_X if line_name == "Practice stop line" else game.PRACTICE_SIGNAL_X
@@ -99,9 +121,71 @@ func verify() -> void:
 		printerr("Right mouse did not respond after closing the phone")
 		quit(1)
 		return
+	game.mouse_gas = true
+	for frame in 20:
+		game._drive(1.0 / 60.0)
+	if not is_zero_approx(game.speed):
+		printerr("Holding both mouse pedals must keep the car stopped")
+		quit(1)
+		return
+	game._process(1.0 / 60.0)
+	if game.speedometer_kmh != 0:
+		printerr("The speedometer must show zero while the car is stopped")
+		quit(1)
+		return
+	game.mouse_gas = false
+	var brake_release := InputEventMouseButton.new()
+	brake_release.button_index = MOUSE_BUTTON_RIGHT
+	game._input(brake_release)
+	game._unhandled_input(pedal)
 	for frame in 60: game._drive(1.0/60)
 	if game.speed >= 0:
 		printerr("Practice car did not brake and reverse")
+		quit(1)
+		return
+	var before_reading: Vector3 = game.ambulance.global_position
+	game._process(1.0 / 60.0)
+	var movement: Vector3 = game.ambulance.global_position - before_reading
+	var reverse_speed := Vector2(movement.x, movement.z).length() * 60.0 * 3.6
+	var reverse_kmh := roundi(reverse_speed)
+	if reverse_kmh <= 0 or not game.speedometer_face.is_visible_in_tree() or game.speedometer_kmh != reverse_kmh or game.speedometer.text != game.tr("%d km/h") % reverse_kmh:
+		printerr("The speedometer must show positive speed while reversing")
+		quit(1)
+		return
+	var expected_angle := 150.0 + 240.0 * clampf(reverse_speed / game.speedometer_range, 0.0, 1.0)
+	if not game.speedometer_needle.is_visible_in_tree() or not is_equal_approx(game.speedometer_needle.rotation_degrees, expected_angle):
+		printerr("The visible HUD needle did not rotate to the measured reversing speed")
+		quit(1)
+		return
+	game.mouse_brake = false
+	game.ambulance.position = start
+	game.speed = 1.0
+	var brake_key := InputEventKey.new()
+	brake_key.keycode = KEY_DOWN
+	brake_key.pressed = true
+	Input.parse_input_event(brake_key)
+	Input.flush_buffered_events()
+	Input.action_press("ui_up")
+	for frame in 60:
+		game._drive(1.0 / 60.0)
+	Input.action_release("ui_up")
+	if not is_zero_approx(game.speed):
+		printerr("Held keyboard brake must stop without reversing")
+		quit(1)
+		return
+	for pressed in [false, true]:
+		var brake_event := InputEventKey.new()
+		brake_event.keycode = KEY_DOWN
+		brake_event.pressed = pressed
+		Input.parse_input_event(brake_event)
+		Input.flush_buffered_events()
+	game._drive(.1)
+	brake_key = InputEventKey.new()
+	brake_key.keycode = KEY_DOWN
+	Input.parse_input_event(brake_key)
+	Input.flush_buffered_events()
+	if game.speed >= 0.0:
+		printerr("Quick keyboard brake release and repress did not reverse")
 		quit(1)
 		return
 	game.mouse_brake = false
@@ -221,7 +305,23 @@ func verify() -> void:
 		quit(1)
 		return
 	game.ambulance.position.z = game.PRACTICE_YARD.end.y + 1
+	game.weather.snow = 1.0
+	game.snow_slip_angle = .20
+	game.steering = .80
+	if game.speedometer_kmh <= 0:
+		printerr("Recovery speedometer check needs a previous nonzero reading")
+		quit(1)
+		return
 	game._recover_position()
+	if game.speedometer_kmh != 0 or game.speedometer.text != game.tr("%d km/h") % 0 or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0):
+		printerr("The speedometer retained the previous speed after recovery")
+		quit(1)
+		return
+	if not is_zero_approx(game.snow_slip_angle) or not is_zero_approx(game.steering) or not is_zero_approx(game.speed):
+		printerr("Recovering a vehicle must clear its snow slide, steering and speed")
+		quit(1)
+		return
+	game.weather.snow = 0.0
 	if game.ambulance.position != start:
 		printerr("Car displaced beyond the course did not recover at its start")
 		quit(1)
@@ -415,5 +515,28 @@ func verify() -> void:
 		printerr("Resuming a completed lesson lost its result")
 		quit(1)
 		return
+	game.ambulance.transform = start_pose
+	var contact_x: float = start.x + game._player_extent().x + .14
+	game.roadside_solids.append(AABB(Vector3(contact_x, -1, start.z - 2), Vector3(.5, 3, 4)))
+	var previous_crashes: bool = game.allow_crashes
+	game.allow_crashes = true
+	game.mouse_gas = true
+	game.speed = 10.0
+	game._process(1.0 / 60.0)
+	var collision_travel: Vector3 = game.ambulance.position - start
+	var collision_kmh := roundi(Vector2(collision_travel.x, collision_travel.z).length() * 60.0 * 3.6)
+	if game.speed != 0 or collision_kmh <= 0 or game.speedometer_kmh != collision_kmh:
+		printerr("The speedometer must measure the partial movement in a collision frame")
+		quit(1)
+		return
+	game._process(1.0 / 60.0)
+	if game.speedometer_kmh != 0:
+		printerr("The speedometer must show zero with the accelerator held against a solid obstacle")
+		quit(1)
+		return
+	game.allow_crashes = previous_crashes
+	game.roadside_solids.pop_back()
+	game.mouse_gas = false
+	game.ambulance.transform = start_pose
 	print("Practice course acceleration, braking, reverse, recovery and boarding passed.")
 	quit()

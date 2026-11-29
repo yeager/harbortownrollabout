@@ -1841,8 +1841,8 @@ msgstr "Vie kakku torin syntymäpäiväpöytään."
 msgid "Stop outside the ice cream kiosk to collect the empty crates."
 msgstr "Pysähdy jäätelökioskin eteen hakemaan tyhjät laatikot."
 
-msgid "Drive west along Stationsallén. Park by the blue “Ice cream depot” sign."
-msgstr "Aja Stationsallénia länteen. Pysäköi sinisen ”Jäätelövarasto”-kyltin kohdalle."
+msgid "Drive west along Station Avenue. Park by the blue “Ice cream depot” sign."
+msgstr "Aja länteen Aseman puistokatua pitkin. Pysäköi sinisen ”Jäätelövarasto”-kyltin kohdalle."
 
 msgid "The ice cream depot received both empty crates."
 msgstr "Molemmat tyhjät laatikot saapuivat jäätelövarastolle."
@@ -2039,59 +2039,59 @@ msgstr "SICKLA UDDE"
 msgid "LOTTEN"
 msgstr "LOTTEN"
 
-msgid "Stationsallén"
-msgstr "Stationsallén"
+msgid "Station Avenue"
+msgstr "Aseman puistokatu"
 
-msgid "Norra kajgatan"
-msgstr "Norra kajgatan"
+msgid "North Quay Street"
+msgstr "Pohjoislaiturikatu"
 
-msgid "Södra kajgatan"
-msgstr "Södra kajgatan"
+msgid "South Quay Street"
+msgstr "Etelälaiturikatu"
 
-msgid "Östra allén"
-msgstr "Östra allén"
+msgid "East Avenue"
+msgstr "Itäinen puistokatu"
 
-msgid "Storgatan"
-msgstr "Storgatan"
+msgid "Main Street"
+msgstr "Pääkatu"
 
-msgid "Verkstadsgatan"
-msgstr "Verkstadsgatan"
+msgid "Workshop Street"
+msgstr "Verstaskatu"
 
-msgid "Ändhållplatsvägen"
-msgstr "Ändhållplatsvägen"
+msgid "Terminus Road"
+msgstr "Päätepysäkintie"
 
-msgid "Lindgatan"
-msgstr "Lindgatan"
+msgid "Linden Street"
+msgstr "Lehmuskatu"
 
-msgid "Vagnhallsgatan"
-msgstr "Vagnhallsgatan"
+msgid "Tram Shed Street"
+msgstr "Vaunuhallikatu"
 
-msgid "Spårgatan"
-msgstr "Spårgatan"
+msgid "Track Street"
+msgstr "Raidekatu"
 
-msgid "Mackvägen"
-msgstr "Mackvägen"
+msgid "Filling Station Road"
+msgstr "Huoltoasemantie"
 
-msgid "Depågatan"
-msgstr "Depågatan"
+msgid "Depot Street"
+msgstr "Varikkokatu"
 
-msgid "Torggatan"
-msgstr "Torggatan"
+msgid "Market Square Street"
+msgstr "Torikatu"
 
-msgid "Parkgatan"
-msgstr "Parkgatan"
+msgid "Park Street"
+msgstr "Puistokatu"
 
-msgid "Kajhusgatan"
-msgstr "Kajhusgatan"
+msgid "Quayside Lane"
+msgstr "Laituritalojen kuja"
 
-msgid "Strandgatan"
-msgstr "Strandgatan"
+msgid "Waterfront Street"
+msgstr "Rantakatu"
 
-msgid "Kajgatan"
-msgstr "Kajgatan"
+msgid "Quay Street"
+msgstr "Laiturikatu"
 
-msgid "Torgets förlängning"
-msgstr "Torgets förlängning"
+msgid "Market Square Extension"
+msgstr "Torikadun jatke"
 
 msgid "Toy Harbour"
 msgstr "Lelusatama"
@@ -2178,11 +2178,134 @@ msgstr "Vovlo 434"
 msgid "Gamepad"
 msgstr "Peliohjain"
 
-msgid "Stick dead zone"
-msgstr "Sauvojen kuollut alue"
+msgid "Left stick dead zone"
+msgstr "Vasemman tatin kuollut alue"
+
+msgid "Right stick dead zone"
+msgstr "Oikean tatin kuollut alue"
 
 msgid "Gamepad camera speed"
 msgstr "Kameran nopeus peliohjaimella"
 
 msgid "Invert gamepad camera vertically"
 msgstr "Käännä peliohjaimen kameran pystysuunta"
+
+msgid "Invert gamepad camera horizontally"
+msgstr "Käännä peliohjaimen kameran vaakasuunta"
+
+msgid "Reset gamepad settings"
+msgstr "Palauta peliohjaimen oletusasetukset"
+
+msgid "Trigger dead zone"
+msgstr "Liipaisinten kuollut alue"
+
+msgid "Voksmark Passaro"
+msgstr "Voksmark Passaro"
+
+msgid "Emptying the bin. Please wait."
+msgstr "Astiaa tyhjennetään. Odota hetki."
+
+msgid "Stop to empty the bin."
+msgstr "Pysähdy tyhjentämään jäteastia."
+
+msgid "Press {help} to empty the bin."
+msgstr "Tyhjennä jäteastia painamalla {help}."
+
+msgid "Menu · Pause"
+msgstr "Valikko · Tauko"
+
+msgid "RT Gas · LT Brake · Menu Pause"
+msgstr "RT Kaasu · LT Jarru · Valikko Tauko"
+
+msgid "Left stick Walk · Right stick Look · X Enter · B Jump"
+msgstr "Vasen sauva Kävele · Oikea sauva Katso · X Nouse kyytiin · B Hyppää"
+
+msgid "Left stick Drive · Right stick Look · Click left stick to fold"
+msgstr "Vasen sauva Aja · Oikea sauva Katso · Taita painamalla vasenta sauvaa"
+
+msgid "Left stick Steer · RT Gas · LT Brake or reverse · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarruta tai peruuta · X Poistu"
+
+msgid "RT Forward · LT Reverse · Hold LB to move the arm"
+msgstr "RT Eteen · LT Peruuta · Ohjaa vartta pitämällä LB pohjassa"
+
+msgid "Mouse left Gas · Right Brake · Drag to steer"
+msgstr "Hiiren vasen Kaasu · Oikea Jarru · Ohjaa vetämällä"
+
+msgid "Left stick Steer · RT Gas · LT Slow or reverse"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Hidasta tai peruuta"
+
+msgid "Return to a safe place"
+msgstr "Palaa turvalliseen paikkaan"
+
+msgid "Aviation museum"
+msgstr "Ilmailumuseo"
+
+msgid "Tap an item."
+msgstr "Napauta tuotetta."
+
+msgid "Arm controls"
+msgstr "Puomin ohjaus"
+
+msgid "Drive controls"
+msgstr "Ajo-ohjaus"
+
+msgid "Tipper truck"
+msgstr "Kippiauto"
+
+msgid "Collect gravel from the excavator yard"
+msgstr "Nouda soraa kaivinkoneen alueelta"
+
+msgid "Tip the gravel at the unloading point"
+msgstr "Kippaa sora purkupaikalla"
+
+msgid "Gravel delivered."
+msgstr "Sora toimitettu."
+
+msgid "Use the excavator to load gravel onto the loading deck first."
+msgstr "Lastaa ensin soraa lastausalustalle kaivinkoneella."
+
+msgid "Equipment yard"
+msgstr "Konepiha"
+
+msgid "Gravel delivered. You earned 15 points and 15 coins."
+msgstr "Sora toimitettu. Sait 15 pistettä ja 15 kolikkoa."
+
+#, c-format
+msgid "Loaded %d bucket of gravel."
+msgid_plural "Loaded %d buckets of gravel."
+msgstr[0] "Lastattu %d kauhallinen soraa."
+msgstr[1] "Lastattu %d kauhallista soraa."
+
+msgid "Dig up gravel and empty the bucket onto the loading deck."
+msgstr "Kaiva soraa ja tyhjennä kauha lastausalustalle."
+
+msgid "Gravel loaded onto the deck. You earned 10 points and 10 coins."
+msgstr "Sora on lastattu alustalle. Sait 10 pistettä ja 10 kolikkoa."
+
+msgid "Haul the gravel with the tipper before digging again."
+msgstr "Kuljeta sora kippiautolla ennen kuin jatkat kaivamista."
+
+msgid "The bucket is full. Swing over the loading deck and empty it."
+msgstr "Kauha on täynnä. Käännä se lastausalustan päälle ja tyhjennä se."
+
+msgid "Construction site"
+msgstr "Rakennustyömaa"
+
+msgid "Rubbish job. We love it!"
+msgstr "Roskatyötä, ja me tykkäämme!"
+
+msgid "{number} {street}"
+msgstr "{street} {number}"
+
+msgid "Choose street"
+msgstr "Valitse katu"
+
+msgid "House number"
+msgstr "Talon numero"
+
+msgid "Find address"
+msgstr "Etsi osoite"
+
+msgid "Cancel route"
+msgstr "Lopeta opastus"

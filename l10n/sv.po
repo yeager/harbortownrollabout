@@ -1775,7 +1775,7 @@ msgstr "Bär tårtan till kalasbordet på torget."
 msgid "Stop outside the ice cream kiosk to collect the empty crates."
 msgstr "Stanna utanför glasskiosken och hämta de tomma lådorna."
 
-msgid "Drive west along Stationsallén. Park by the blue “Ice cream depot” sign."
+msgid "Drive west along Station Avenue. Park by the blue “Ice cream depot” sign."
 msgstr "Kör västerut på Stationsallén. Parkera vid den blå skylten ”Glassdepå”."
 
 msgid "The ice cream depot received both empty crates."
@@ -1973,58 +1973,58 @@ msgstr "SICKLA UDDE"
 msgid "LOTTEN"
 msgstr "LOTTEN"
 
-msgid "Stationsallén"
+msgid "Station Avenue"
 msgstr "Stationsallén"
 
-msgid "Norra kajgatan"
+msgid "North Quay Street"
 msgstr "Norra kajgatan"
 
-msgid "Södra kajgatan"
+msgid "South Quay Street"
 msgstr "Södra kajgatan"
 
-msgid "Östra allén"
+msgid "East Avenue"
 msgstr "Östra allén"
 
-msgid "Storgatan"
+msgid "Main Street"
 msgstr "Storgatan"
 
-msgid "Verkstadsgatan"
+msgid "Workshop Street"
 msgstr "Verkstadsgatan"
 
-msgid "Ändhållplatsvägen"
+msgid "Terminus Road"
 msgstr "Ändhållplatsvägen"
 
-msgid "Lindgatan"
+msgid "Linden Street"
 msgstr "Lindgatan"
 
-msgid "Vagnhallsgatan"
+msgid "Tram Shed Street"
 msgstr "Vagnhallsgatan"
 
-msgid "Spårgatan"
+msgid "Track Street"
 msgstr "Spårgatan"
 
-msgid "Mackvägen"
+msgid "Filling Station Road"
 msgstr "Mackvägen"
 
-msgid "Depågatan"
+msgid "Depot Street"
 msgstr "Depågatan"
 
-msgid "Torggatan"
+msgid "Market Square Street"
 msgstr "Torggatan"
 
-msgid "Parkgatan"
+msgid "Park Street"
 msgstr "Parkgatan"
 
-msgid "Kajhusgatan"
+msgid "Quayside Lane"
 msgstr "Kajhusgatan"
 
-msgid "Strandgatan"
+msgid "Waterfront Street"
 msgstr "Strandgatan"
 
-msgid "Kajgatan"
+msgid "Quay Street"
 msgstr "Kajgatan"
 
-msgid "Torgets förlängning"
+msgid "Market Square Extension"
 msgstr "Torgets förlängning"
 
 msgid "Toy Harbour"
@@ -2112,11 +2112,134 @@ msgstr "Vovlo 434"
 msgid "Gamepad"
 msgstr "Handkontroll"
 
-msgid "Stick dead zone"
-msgstr "Spakarnas dödzon"
+msgid "Left stick dead zone"
+msgstr "Dödzon för vänster spak"
+
+msgid "Right stick dead zone"
+msgstr "Dödzon för höger spak"
 
 msgid "Gamepad camera speed"
 msgstr "Handkontrollens kamerahastighet"
 
 msgid "Invert gamepad camera vertically"
 msgstr "Vänd handkontrollens kamerastyrning lodrätt"
+
+msgid "Invert gamepad camera horizontally"
+msgstr "Vänd handkontrollens kamerastyrning vågrätt"
+
+msgid "Reset gamepad settings"
+msgstr "Återställ handkontrollens inställningar"
+
+msgid "Trigger dead zone"
+msgstr "Dödzon för avtryckare"
+
+msgid "Voksmark Passaro"
+msgstr "Voksmark Passaro"
+
+msgid "Emptying the bin. Please wait."
+msgstr "Tömmer kärlet. Vänta en stund."
+
+msgid "Stop to empty the bin."
+msgstr "Stanna för att tömma kärlet."
+
+msgid "Press {help} to empty the bin."
+msgstr "Tryck på {help} för att tömma kärlet."
+
+msgid "Menu · Pause"
+msgstr "Meny · Paus"
+
+msgid "RT Gas · LT Brake · Menu Pause"
+msgstr "RT Gas · LT Broms · Meny Paus"
+
+msgid "Left stick Walk · Right stick Look · X Enter · B Jump"
+msgstr "Vänster spak Gå · Höger spak Se dig om · X Kliv in · B Hoppa"
+
+msgid "Left stick Drive · Right stick Look · Click left stick to fold"
+msgstr "Vänster spak Kör · Höger spak Se dig om · Tryck på vänster spak för att fälla ihop"
+
+msgid "Left stick Steer · RT Gas · LT Brake or reverse · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Bromsa eller backa · X Kliv ur"
+
+msgid "RT Forward · LT Reverse · Hold LB to move the arm"
+msgstr "RT Framåt · LT Backa · Håll LB för att styra armen"
+
+msgid "Mouse left Gas · Right Brake · Drag to steer"
+msgstr "Vänster musknapp Gas · Höger Broms · Dra för att styra"
+
+msgid "Left stick Steer · RT Gas · LT Slow or reverse"
+msgstr "Vänster spak Styr · RT Gas · LT Sakta ned eller backa"
+
+msgid "Return to a safe place"
+msgstr "Tillbaka till en säker plats"
+
+msgid "Aviation museum"
+msgstr "Flygmuseum"
+
+msgid "Tap an item."
+msgstr "Tryck på en vara."
+
+msgid "Arm controls"
+msgstr "Armreglage"
+
+msgid "Drive controls"
+msgstr "Körreglage"
+
+msgid "Tipper truck"
+msgstr "Tippbil"
+
+msgid "Collect gravel from the excavator yard"
+msgstr "Hämta grus vid grävmaskinen"
+
+msgid "Tip the gravel at the unloading point"
+msgstr "Tippa gruset på lossningsplatsen"
+
+msgid "Gravel delivered."
+msgstr "Gruset är levererat."
+
+msgid "Use the excavator to load gravel onto the loading deck first."
+msgstr "Lasta först grus på lastplattformen med grävmaskinen."
+
+msgid "Equipment yard"
+msgstr "Maskinplanen"
+
+msgid "Gravel delivered. You earned 15 points and 15 coins."
+msgstr "Gruset är levererat. Du fick 15 poäng och 15 mynt."
+
+#, c-format
+msgid "Loaded %d bucket of gravel."
+msgid_plural "Loaded %d buckets of gravel."
+msgstr[0] "%d skopa grus lastad."
+msgstr[1] "%d skopor grus lastade."
+
+msgid "Dig up gravel and empty the bucket onto the loading deck."
+msgstr "Gräv upp grus och töm skopan på lastplattformen."
+
+msgid "Gravel loaded onto the deck. You earned 10 points and 10 coins."
+msgstr "Gruset är lastat på plattformen. Du fick 10 poäng och 10 mynt."
+
+msgid "Haul the gravel with the tipper before digging again."
+msgstr "Kör bort gruset med tippbilen innan du gräver vidare."
+
+msgid "The bucket is full. Swing over the loading deck and empty it."
+msgstr "Skopan är full. Sväng över lastplattformen och töm skopan."
+
+msgid "Construction site"
+msgstr "Byggarbetsplats"
+
+msgid "Rubbish job. We love it!"
+msgstr "Vi har ett riktigt skräpjobb!"
+
+msgid "{number} {street}"
+msgstr "{street} {number}"
+
+msgid "Choose street"
+msgstr "Välj gata"
+
+msgid "House number"
+msgstr "Husnummer"
+
+msgid "Find address"
+msgstr "Hitta adress"
+
+msgid "Cancel route"
+msgstr "Avbryt vägvisning"
