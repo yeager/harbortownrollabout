@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera akutläkarbilens fyra dörrskarvar och tankluckekontur med ytpassade linjer och rundade hörn, och placera handtagen vid dörrarnas bakkanter. Modellkontroll, jämförbara Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 85/100. [Granskning, begränsningar och referenser](model-reviews/volva-ht9-refinement-20261206.md#sidopanelernas-indelning-7-december).
+
 - [x] Ge akutläkarbilens backspeglar separata dörrfötter och bärande halsar. Blender-källa, GLB-återimport, närbilder från båda sidor i Godot och sjukhusöverlämning passerade. Betyget behålls på 84/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#backspeglarnas-infästning-7-december).
 
 - [x] Upprepa den minimala OpenGL-reproduktionen efter motoruppgradering: Godot 4.8 RC 2 avslutade utan texturläckor på Radeon och llvmpipe. Hela spelets minneshantering omfattas inte. [Protokoll](verification/opengl-exit-20261207.md).

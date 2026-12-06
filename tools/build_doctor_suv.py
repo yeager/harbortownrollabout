@@ -172,6 +172,63 @@ def side_decals(body, root, green, orange):
 
 
 
+def build_side_panel_joints(body, root, bezel):
+    """Surface-following shadow joints; the four doors remain static panels."""
+    bpy.context.view_layer.update()
+    shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+
+    def joint(name, side, outline, closed=False):
+        if not closed and len(outline) > 2:
+            # Round the stamped corner transitions before projecting onto the skin.
+            smooth = [outline[0]]
+            for previous, corner, following in zip(outline, outline[1:], outline[2:]):
+                before, centre, after = Vector(previous), Vector(corner), Vector(following)
+                radius = min(.025, (before-centre).length/3, (after-centre).length/3)
+                entry = centre+(before-centre).normalized()*radius
+                exit = centre+(after-centre).normalized()*radius
+                for step in range(5):
+                    t = step/4
+                    smooth.append(tuple((1-t)**2*entry+2*(1-t)*t*centre+t*t*exit))
+            outline = smooth+[outline[-1]]
+        path = []
+        pairs = list(zip(outline, outline[1:] + outline[:1] if closed else outline[1:]))
+        for start, end in pairs:
+            distance = (Vector(end)-Vector(start)).length
+            count = max(1, ceil(distance/.025))
+            for i in range(count):
+                y,z = Vector(start).lerp(Vector(end), i/count)
+                point, normal, _, _ = shell.ray_cast(Vector((side*2,y,z)), Vector((-side,0,0)))
+                if point is None or abs(point.x) < .84:
+                    raise ValueError(f"Door joint misses side skin: {name}, {y}, {z}")
+                # Clear the safety film while remaining within the contact tolerance.
+                path.append(tuple(point + normal*.0034))
+        if not closed:
+            y,z = outline[-1]
+            point, normal, _, _ = shell.ray_cast(Vector((side*2,y,z)), Vector((-side,0,0)))
+            if point is None:
+                raise ValueError(f"Door joint endpoint misses side skin: {name}")
+            path.append(tuple(point + normal*.0034))
+        seam = rod(name, path, .0016, bezel, root, closed=closed)
+        seam.data.bevel_resolution = 1
+
+    for side in (-1,1):
+        joint("Front door outer shut joint", side, [
+            (-1.12,1.207),(-1.105,1.07),(-1.09,.94),(-1.00,.77),
+            (-.97,.59),(-.935,.49),(-.91,.46),(-.86,.452),(.17,.452)])
+        joint("Shared B pillar door joint", side, [(.17,1.235),(.17,.452)])
+        joint("Rear door outer shut joint", side, [
+            (1.20,1.247),(1.18,1.08),(1.105,.94),(.965,.79),
+            (.94,.67),(.94,.54),(.923,.485),(.895,.46),(.85,.452),(.17,.452)])
+    # The fuel flap sits on the right rear quarter, clear of the wheel opening.
+    centre_y, centre_z = 1.90,1.11
+    outline = []
+    for cy,cz,start in [(.082,.045,0),(-.082,.045,90),(-.082,-.045,180),(.082,-.045,270)]:
+        for angle in range(start,start+91,15):
+            a = angle*pi/180
+            outline.append((centre_y+cy+.018*cos(a),centre_z+cz+.018*sin(a)))
+    joint("Fuel flap perimeter shadow joint", 1, outline, closed=True)
+
+
 def build_tail_lamps(body, root, deep_red, red, white):
     bpy.context.view_layer.update()
     shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
@@ -545,6 +602,7 @@ def build():
     build_headlamps(body, root, bezel, alloy, white)
     build_bumper_intakes(body, root, bezel, alloy, white)
     side_decals(body, root, green, orange)
+    build_side_panel_joints(body, root, bezel)
     edge = body.modifiers.new("Stamped edge rounding", "BEVEL")
     edge.width = .008
     edge.segments = 2
@@ -615,7 +673,7 @@ def build():
         rod("Window waist gasket", [on_side(point) for point in bottom], .018, bezel, root)
         rod("Roof side rail", [(side * .685, -.39, 1.753), (side * .685, -.27, 1.808),
             (side * .685, 1.40, 1.809), (side * .685, 1.58, 1.752)], .018, bezel, root)
-        for y in (-.545, .614):
+        for y in (.0, .98):
             cube("Door handle", (side * .951, y, 1.087), (.070, .165, .043), bezel, .018, root)
         # Door-mounted pedestal and a short neck support the mirror shell.
         cube("Door mirror mounting pedestal", (side * .899, -.93, 1.195),

@@ -1,6 +1,6 @@
 # Volva HT-9: modellgranskning 6 december 2026
 
-Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Efter frontens smådetaljer behålls betyget på 82 och efter baklampornas passform höjs det till **84/100**. Aktuella delbetyg: form 21/25, utformning 22/25, ytor 16/20, närbild 17/20 och spelvy 8/10. Målet 99 är inte uppnått.
+Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Efter frontens smådetaljer behålls betyget på 82 och efter baklampornas passform höjs det till **84/100**. Efter sidopanelernas indelning 7 december är betyget **85/100**. Aktuella delbetyg: form 21/25, utformning 23/25, ytor 16/20, närbild 17/20 och spelvy 8/10. Målet 99 är inte uppnått.
 
 ## Ändringar
 
@@ -119,3 +119,19 @@ Jämförbara närbilder före och efter granskades i Godot 4.8 RC 2, Compatibili
 [Före](../screenshots/model-survey/volva-ht9-mirror-before-20261207.png) · [Efter](../screenshots/model-survey/volva-ht9-mirror-after-20261207.png) · [Infästning i staden](../screenshots/model-survey/volva-ht9-mirror-city-20261207.png).
 
 Oberoende referenser: [spegelns sprängskiss och höger komplett enhet 31385658](https://www.volvopartscounter.com/oem-parts/volvo-mirror-assembly-31385658), [2020 års spegelkatalog med separata hus och nedre täckkåpor](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t8-r-design--2-0l-l4-electric-gas/electrical--mirrors?assembly=2). Artikelnumren anger avbildade varianter; ingen universell passning eller exakt uppmätt fästgeometri påstås.
+
+## Sidopanelernas indelning 7 december
+
+Fyra dörrar avgränsas nu med ytprojicerade mörka skarvar. B-stolpens skarv delas av fram- och bakdörr, hörnen har mjuka övergångar och nederkanterna följer plåten ovanför tröskelinsatsen. Handtagen flyttades mot respektive dörrs bakkant. Höger bakskärm fick en rundad tankluckekontur ovanför hjulöppningen. Linjerna är modellerade skuggfogar på den statiska karossen, inte öppningsbara dörrar eller genomskärningar.
+
+Betyget höjs från 84 till **85/100**: 21 + 23 + 16 + 17 + 8. Utformningen blir tydligare i sidovy och dörrhandtagen hör nu till de synliga panelerna. Silhuett, fönstergeometri, kupé och material håller fortfarande tillbaka helheten. Målet 99 är inte uppnått.
+
+Blender-källan har 316 redigerbara nätdelar. Spelexporten behåller 39 nätdelar och 18 material, men växer från 76 819 till **82 579 trianglar** och från 5 694 628 till **6 099 364 byte**. Ingen förbättring av bildfrekvens påstås för denna detaljökning. Källkontrollen passerade med noll fel och 24 varningar: fyra oanvända materialplatser från tidigare skäroperationer och tjugo meddelanden om dolda kontaktytor.
+
+GLB-återimporten passerade med noll fel och 75 varningar: 39 om avsiktligt delade exporthörn, 17 om staplade UV-ytor på otexturerade färgmaterial och 19 om dolda kontaktytor. Det ytterligare kontaktfyndet jämfört med spegelversionen gäller skarvarnas anslutning till reflexfilmen. De små dolda kontaktytorna accepteras i denna version; ingen separat bildtextur används eller bakas på de staplade UV-ytorna. [Alla fynd och trianglar per nätdel](volva-ht9-doors-qa.json).
+
+Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Jämförbara sidovyer, dörrnärbild och tanklucka granskades i Godot 4.8 RC 2/Compatibility. I huvudscenen granskades hela sidan, en sned vy och tankluckan. Sjukhusöverlämningen passerade med färsk sparprofil: patienten lämnades en gång och kvittot registrerades.
+
+[Före](../screenshots/model-survey/volva-ht9-doors-before-20261207.png) · [Efter](../screenshots/model-survey/volva-ht9-doors-after-20261207.png) · [Närbild](../screenshots/model-survey/volva-ht9-doors-close-20261207.png) · [I staden](../screenshots/model-survey/volva-ht9-doors-city-20261207.png) · [Tanklucka](../screenshots/model-survey/volva-ht9-fuel-city-20261207.png).
+
+Oberoende referenser: [2020 XC90, dörrar och paneldelar](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t6-inscription--2-0l-l4-gas/body--doors), [2020 XC90, sidovy](https://www.njuskalo.hr/auti/volvo-xc90-b5d-awd-oglas-42150056). Referenserna används för panelernas samband och placering, inte som exakta mätningar.
