@@ -1,0 +1,53 @@
+{
+	"calipers_stationary": true,
+	"pass": true,
+	"pivots": {
+		"Wheel Front L": [
+			0.834999978542328,
+			0.379000008106232,
+			1.50999999046326
+		],
+		"Wheel Front R": [
+			-0.834999978542328,
+			0.379000008106232,
+			1.50999999046326
+		],
+		"Wheel Rear L": [
+			0.834999978542328,
+			0.379000008106232,
+			-1.47399997711182
+		],
+		"Wheel Rear R": [
+			-0.834999978542328,
+			0.379000008106232,
+			-1.47399997711182
+		]
+	},
+	"sweeps": [
+		{
+			"degrees": -180,
+			"maximum_radius": 0.379012614488602,
+			"minimum_y": 0.0
+		},
+		{
+			"degrees": -90,
+			"maximum_radius": 0.379012614488602,
+			"minimum_y": 0.0
+		},
+		{
+			"degrees": 0,
+			"maximum_radius": 0.379012614488602,
+			"minimum_y": 0.0
+		},
+		{
+			"degrees": 90,
+			"maximum_radius": 0.379012614488602,
+			"minimum_y": 0.0
+		},
+		{
+			"degrees": 180,
+			"maximum_radius": 0.379012584686279,
+			"minimum_y": 0.0
+		}
+	]
+}

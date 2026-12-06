@@ -578,6 +578,109 @@ def build_front_fittings(body, root, yellow, bezel):
                 cube("Grille warning module optical cell", (x+step*.031,-2.521,z),
                      (.023,.008,.019),blue,.005,root)
 
+def build_wheels(root, bezel, alloy):
+    """20-inch hollow rims, paired spokes and 275/45-scale tire sections."""
+    steel = material("Satin brake steel", (.24,.255,.27), .78,.40)
+    cast = material("Rough cast brake caliper", (.085,.095,.105), .35,.66)
+    liner = material("Matte wheelhouse liner", (.022,.026,.030), .0,.88)
+
+    def revolve(name, profile, finish, pivot, side, segments=64):
+        vertices, faces = [], []
+        for x,radius in profile:
+            vertices.extend((side*x,radius*cos(tau*i/segments),radius*sin(tau*i/segments))
+                            for i in range(segments))
+        for ring in range(len(profile)):
+            following = (ring+1)%len(profile)
+            for i in range(segments):
+                j = (i+1)%segments
+                faces.append((ring*segments+i,ring*segments+j,following*segments+j,following*segments+i))
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices,[],faces)
+        mesh.materials.append(finish)
+        obj = bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = pivot
+        # Closed radial sections may have either winding after mirroring.
+        bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+        for face in mesh.polygons: face.use_smooth=True
+        return obj
+
+    def spoke(name, outline, angle, side, pivot, finish, front, depth):
+        vertices=[]
+        for back in (True,False):
+            for radius,tangent in outline:
+                x=front-.025*(.25-radius)/.18-(depth if back else 0)
+                vertices.append((side*x,radius*cos(angle)-tangent*sin(angle),
+                                 radius*sin(angle)+tangent*cos(angle)))
+        count=len(outline)
+        faces=[tuple(reversed(range(count))),tuple(range(count,2*count))]
+        faces.extend((i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count))
+        mesh=bpy.data.meshes.new(name);mesh.from_pydata(vertices,[],faces);mesh.materials.append(finish)
+        obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj);obj.parent=pivot
+        bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+        edge=obj.modifiers.new("Cast spoke edge radius","BEVEL");edge.width=.002;edge.segments=2
+        obj.modifiers.new("Spoke weighted normals","WEIGHTED_NORMAL")
+        return obj
+
+    tire_profile=[(-.118,.254),(-.132,.272),(-.1375,.302),(-.135,.338),(-.123,.365),(-.106,TIRE_RADIUS)]
+    for centre in (-.074,-.026,.026,.074):
+        tire_profile.extend([(centre-.005,TIRE_RADIUS),(centre-.003,TIRE_RADIUS-.004),
+                             (centre+.003,TIRE_RADIUS-.004),(centre+.005,TIRE_RADIUS)])
+    tire_profile.extend([(.106,TIRE_RADIUS),(.123,.365),(.135,.338),(.1375,.302),(.132,.272),(.118,.254)])
+    rim_profile=[(-.105,.235),(-.121,.250),(-.121,.259),(-.110,.262),(-.099,.249),
+                 (.108,.249),(.116,.258),(.128,.258),(.132,.251),(.122,.241),(.088,.232),(-.105,.232)]
+    outline=[(.066,-.025),(.135,-.023),(.244,-.055),(.250,-.036),(.153,0),
+             (.250,.036),(.244,.055),(.135,.023),(.066,.025)]
+    face_outline=[(.070+(r-.070)*.96,t*.72) for r,t in outline]
+    for axle,longitudinal in zip(AXLES,("Front","Rear")):
+        for side in (-1,1):
+            pivot=bpy.data.objects.new(f"Wheel {longitudinal} {'L' if side > 0 else 'R'}",None)
+            bpy.context.collection.objects.link(pivot);pivot.parent=root
+            pivot.location=(side*.835,axle,TIRE_RADIUS)
+            revolve("Rounded touring tire with four drainage grooves",tire_profile,RUBBER,pivot,side)
+            revolve("Graphite hollow rim barrel",rim_profile,bezel,pivot,side)
+            revolve("Machined rim bead lip",[(.124,.248),(.124,.257),(.128,.260),
+                    (.134,.256),(.134,.251),(.129,.248)],alloy,pivot,side)
+            rotor_radius=.183 if longitudinal=="Front" else .170
+            revolve("Brake friction ring",[(.048,.071),(.048,rotor_radius),(.060,rotor_radius),(.060,.071)],steel,pivot,side)
+            def wheel_cylinder(name,x,radius,width,finish,vertices=32):
+                item=cylinder(name,(side*x,0,0),radius,width,finish,True,vertices)
+                item.parent=pivot
+                return item
+            wheel_cylinder("Rotor mounting bell",.052,.081,.026,cast)
+            wheel_cylinder("Recessed five-bolt hub",.095,.074,.026,bezel)
+            for index in range(5):
+                angle=tau*index/5+pi/2
+                spoke("Cast paired spoke",outline,angle,side,pivot,bezel,.126,.033)
+                spoke("Diamond cut paired spoke face",face_outline,angle,side,pivot,alloy,.131,.006)
+                angle+=pi/5
+                for name,radius,x,width,finish,segments in [
+                    ("Wheel bolt recess",.012,.108,.006,bezel,16),
+                    ("Hexagonal wheel bolt",.0085,.114,.008,steel,6)]:
+                    bolt=wheel_cylinder(name,x,radius,width,finish,segments)
+                    bolt.location.y=.054*cos(angle);bolt.location.z=.054*sin(angle)
+            wheel_cylinder("Centre cap satin ring",.114,.040,.012,alloy)
+            wheel_cylinder("Plain graphite centre cap",.122,.034,.010,bezel)
+            # A clipped inner shield closes the yellow body behind the open spokes.
+            arc=[(-.38+(pi+.76)*i/40) for i in range(41)]
+            points=[(.430*cos(a),TIRE_RADIUS+.430*sin(a)) for a in arc]
+            vertices=[(side*x,axle+y,z) for x in (.573,.593) for y,z in points]
+            count=len(points)
+            faces=[tuple(reversed(range(count))),tuple(range(count,2*count))]
+            faces.extend((i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count))
+            mesh=bpy.data.meshes.new("Wheelhouse inner shield")
+            mesh.from_pydata(vertices,[],faces);mesh.materials.append(liner)
+            shield=bpy.data.objects.new("Fixed matte wheelhouse inner shield",mesh)
+            bpy.context.collection.objects.link(shield);shield.parent=root
+            bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+            # The caliper belongs to the stationary axle, not the rolling wheel pivot.
+            cube("Fixed brake caliper casting",(side*.878,axle+.139,TIRE_RADIUS+.012),
+                 (.054,.066,.136),cast,.018,root)
+            cube("Fixed brake caliper bridge",(side*.878,axle+.117,TIRE_RADIUS+.012),
+                 (.054,.030,.091),cast,.009,root)
+
+
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -705,27 +808,7 @@ def build():
             cube("Lightbar LED cell", (side * (.35 + index * .062), -.249, 1.833),
                  (.036, .015, .026), BLUE_LAMP, .004, root)
 
-    # Four independently centered 20-inch wheel assemblies.
-    for axle, longitudinal in zip(AXLES, ("Front", "Rear")):
-        for side in (-1, 1):
-            pivot = bpy.data.objects.new(f"Wheel {longitudinal} {'L' if side > 0 else 'R'}", None)
-            bpy.context.collection.objects.link(pivot)
-            pivot.parent = root
-            pivot.location = (side * .835, axle, TIRE_RADIUS)
-            def wheel_cylinder(name, x, radius, width, finish):
-                item = cylinder(name, (x, 0, 0), radius, width, finish, True, 48)
-                item.parent = pivot
-                return item
-            wheel_cylinder("Touring tire", 0, TIRE_RADIUS, .248, RUBBER)
-            wheel_cylinder("Rim barrel", side * .123, .256, .018, alloy)
-            wheel_cylinder("Recessed graphite wheel face", side * .134, .243, .015, bezel)
-            for index in range(10):
-                angle = tau * index / 10
-                spoke = cube("Machined split spoke", (side * .148, .155 * cos(angle), .155 * sin(angle)),
-                             (.026, .173, .033), alloy, .008)
-                spoke.rotation_euler.x = angle + .22
-                spoke.parent = pivot
-            wheel_cylinder("Center cap", side * .142, .077, .035, alloy)
+    build_wheels(root, bezel, alloy)
 
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
     cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), bezel, .093, root)
