@@ -161,7 +161,7 @@ func check() -> void:
 	print("Player, ambient traffic, responding ambulance and turning route kept the junction clear until their exits opened.")
 	if not check_recovery_at_turn(game, original_traffic):
 		return
-	quit()
+	game._finish_quit(false)
 
 func check_recovery_at_turn(game, original_traffic: Array) -> bool:
 	var turning: Dictionary = {}

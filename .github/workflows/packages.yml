@@ -207,6 +207,7 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'installed-game'
           $setup = Start-Process $installer.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=sv /DIR=`"$dir`"" -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
+          Get-ChildItem -LiteralPath $dir -File -Recurse | ForEach-Object { "Installed file: " + $_.FullName.Substring($dir.Length + 1) }
           $log = Join-Path $env:RUNNER_TEMP 'windows-game.log'
           $game = Start-Process (Join-Path $dir 'harbortown.exe') -ArgumentList "--headless --log-file `"$log`" -- --check-startup" -Wait -PassThru
           if (!(Test-Path -PathType Leaf $log) -or (Get-Item $log).Length -eq 0) { throw 'Installed game produced no startup log' }
