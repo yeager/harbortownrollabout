@@ -107,3 +107,15 @@ XDG_DATA_HOME="$profile_data" DOCTOR_PROFILE="$profile_output" \
 ```
 
 Detta är inte en FPS- eller frametidsmätning av hela staden eller av Android. Motsvarande mätning på målplattan återstår. [Godots råd om hopslagning av statiska nät](https://docs.godotengine.org/en/latest/tutorials/performance/gpu_optimization.html) och [LOD-tröskeln](https://docs.godotengine.org/en/stable/classes/class_viewport.html#class-viewport-property-mesh-lod-threshold) styrde metoden. En ny bildsökning använde [Standbys akutläkarbil](https://standbygroup.com/se/referenser/volvo-xc90-akutlakarbil/) som fortsatt form- och utrustningsreferens; denna exportändring lägger inte till nya former.
+
+## Backspeglarnas infästning 7 december
+
+Båda spegelhusen har fått en avrundad dörrfot och en kort bärande hals i grafitfinish. Delarna ansluter till dörrplåten och spegelhusets undersida. Tidigare saknades separata fästdelar. Samma befintliga material används, och spelexporten behåller 39 nätdelar efter materialhopslagningen. Blender-källan har nu 309 redigerbara nätdelar och exporten 76 819 trianglar, en ökning med 432 trianglar.
+
+Källkontrollen passerade utan fel och med 24 varningar. GLB-återimporten passerade utan fel och med 74 varningar: delade exporthörn, dolda kontaktytor och staplade UV-ytor på otexturerade material. Källans fyra oanvända materialplatser från tidigare skäroperationer finns kvar; de används inte i spelexporten. Varningstyperna accepteras med samma begränsningar som i föregående granskning. [Trianglar per nätdel och samtliga exportfynd](volva-ht9-mirror-qa.json). Material-, delindelnings- och tunna trådvyer granskades från fyra håll.
+
+Jämförbara närbilder före och efter granskades i Godot 4.8 RC 2, Compatibility, och båda speglarna kontrollerades i den körande staden med färska sparprofiler. Betyget behålls på **84/100** (21 + 22 + 16 + 17 + 8). Spegelglasets och husets övergripande form samt kupé och kaross behöver fortfarande förbättras. Den lilla infästningen räcker inte för högre helhetsbetyg. Bilen är fortsatt parkerad. `tests/hospital_handoff.gd` passerade med färsk sparprofil: patienten lämnades en gång och kvittot registrerades.
+
+[Före](../screenshots/model-survey/volva-ht9-mirror-before-20261207.png) · [Efter](../screenshots/model-survey/volva-ht9-mirror-after-20261207.png) · [Infästning i staden](../screenshots/model-survey/volva-ht9-mirror-city-20261207.png).
+
+Oberoende referenser: [spegelns sprängskiss och höger komplett enhet 31385658](https://www.volvopartscounter.com/oem-parts/volvo-mirror-assembly-31385658), [2020 års spegelkatalog med separata hus och nedre täckkåpor](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t8-r-design--2-0l-l4-electric-gas/electrical--mirrors?assembly=2). Artikelnumren anger avbildade varianter; ingen universell passning eller exakt uppmätt fästgeometri påstås.

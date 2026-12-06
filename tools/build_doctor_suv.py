@@ -617,6 +617,11 @@ def build():
             (side * .685, 1.40, 1.809), (side * .685, 1.58, 1.752)], .018, bezel, root)
         for y in (-.545, .614):
             cube("Door handle", (side * .951, y, 1.087), (.070, .165, .043), bezel, .018, root)
+        # Door-mounted pedestal and a short neck support the mirror shell.
+        cube("Door mirror mounting pedestal", (side * .899, -.93, 1.195),
+             (.061, .113, .095), bezel, .015, root)
+        rod("Door mirror support neck", [(side * .913, -.93, 1.205),
+            (side * .961, -.93, 1.221)], .027, bezel, root)
         cube("Mirror body", (side * .997, -.93, 1.24), (.154, .207, .115), bezel, .042, root)
         cube("Mirror orange stripe", (side * .998, -.984, 1.212), (.155, .111, .023), orange, .008, root)
         cube("Door mirror glass", (side * .994, -.821, 1.245), (.119, .014, .079), alloy, .007, root)

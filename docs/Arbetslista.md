@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge akutläkarbilens backspeglar separata dörrfötter och bärande halsar. Blender-källa, GLB-återimport, närbilder från båda sidor i Godot och sjukhusöverlämning passerade. Betyget behålls på 84/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#backspeglarnas-infästning-7-december).
+
 - [x] Upprepa den minimala OpenGL-reproduktionen efter motoruppgradering: Godot 4.8 RC 2 avslutade utan texturläckor på Radeon och llvmpipe. Hela spelets minneshantering omfattas inte. [Protokoll](verification/opengl-exit-20261207.md).
 
 - [x] Omprov 2026-12-07: krockbärgningen passerade i Godot 4.8 RC 2 med färsk sparprofil. Provet täckte två infarter, trafikens kö och återstart, uppläst samtal, sparad hämtning och verkstadsreparation med bevarat fordon och uppdrag. [Scenario](../tests/crash_tow.gd).
