@@ -4,6 +4,10 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
+      existing_tag:
+        description: Rebuild packages from an existing version tag
+        type: string
+        default: ""
       review_draft:
         description: Leave the preview draft open for package review
         type: boolean
@@ -18,6 +22,8 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.existing_tag && format('refs/tags/{0}', inputs.existing_tag) || github.ref }}
       - name: Check translations, game logos and Linux launcher
         run: |
           if ! command -v msgcmp >/dev/null; then
@@ -28,8 +34,14 @@ jobs:
           python3 tools/check_tablet_presets.py
       - id: version
         shell: bash
+        env:
+          EXISTING_TAG: ${{ inputs.existing_tag }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+          if [[ -n "$EXISTING_TAG" ]]; then
+            [[ $EXISTING_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version=${EXISTING_TAG#v}
+            grep -Fx "config/version=\"$version\"" project.godot
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version=${GITHUB_REF_NAME#v}
             [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           else
@@ -126,8 +138,10 @@ jobs:
           godot --headless --export-release Linux export/linux/harbortown
           godot --headless --export-release Windows export/windows/harbortown.exe
           godot --headless --export-release macOS export/mac/harbortown.zip
-          # Godot 4.7 dev5 on Linux can truncate the Mach-O when signing the universal ZIP export.
-          unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" macos_template.app/Contents/MacOS/godot_macos_release.universal > export/mac/godot-universal
+          for arch in arm64 x86_64; do
+            unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" "macos_template.app/Contents/MacOS/godot_macos_release.$arch" > "export/mac/godot-$arch"
+            test -s "export/mac/godot-$arch"
+          done
           (cd export/linux && ./harbortown --headless -- --check-startup) 2>&1 | tee "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-startup.log"
@@ -170,6 +184,8 @@ jobs:
       VERSION: ${{ needs.export.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.existing_tag && format('refs/tags/{0}', inputs.existing_tag) || github.ref }}
       - uses: actions/download-artifact@v4
         with:
           name: exports
@@ -245,8 +261,7 @@ jobs:
           app="$image/harbortown.app"
           test -s "$app/Contents/Resources/icon.icns"
           executable="$app/Contents/MacOS/harbortown"
-          lipo export/mac/godot-universal -thin "$arch" -output "$executable"
-          chmod +x "$executable"
+          install -m 755 "export/mac/godot-$arch" "$executable"
           cp LICENSE "$app/Contents/Resources/LICENSE"
           codesign --force --deep --sign - "$app"
           ln -s /Applications "$image/Applications"
@@ -284,7 +299,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.export.outputs.tag }}
-      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.review_draft }}
+      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.existing_tag != '' || inputs.review_draft }}
     steps:
       - uses: actions/download-artifact@v4
         with:
