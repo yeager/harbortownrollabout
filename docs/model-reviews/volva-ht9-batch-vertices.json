@@ -1,0 +1,175 @@
+{
+  "position_tolerance_m": 1e-05,
+  "normal_tolerance": 0.0001,
+  "uv_tolerance": 1e-05,
+  "before": {
+    "triangles": 76387,
+    "bounds": [
+      [
+        -1.075500026345253,
+        -6.358398568773183e-08,
+        -2.533499926328659
+      ],
+      [
+        1.075500026345253,
+        1.8705000337213278,
+        2.5325000342735904
+      ]
+    ],
+    "wheel_pivots": {
+      "Wheel Front L": [
+        0.8349999785423279,
+        0.3790000081062317,
+        1.5099999904632568
+      ],
+      "Wheel Front R": [
+        -0.8349999785423279,
+        0.3790000081062317,
+        1.5099999904632568
+      ],
+      "Wheel Rear L": [
+        0.8349999785423279,
+        0.3790000081062317,
+        -1.4739999771118164
+      ],
+      "Wheel Rear R": [
+        -0.8349999785423279,
+        0.3790000081062317,
+        -1.4739999771118164
+      ]
+    }
+  },
+  "after": {
+    "triangles": 76387,
+    "bounds": [
+      [
+        -1.0755000114440918,
+        -6.358398568773183e-08,
+        -2.5334999561309814
+      ],
+      [
+        1.0755000114440918,
+        1.8705000337213278,
+        2.5325000286102295
+      ]
+    ],
+    "wheel_pivots": {
+      "Wheel Front L": [
+        0.8349999785423279,
+        0.3790000081062317,
+        1.5099999904632568
+      ],
+      "Wheel Front R": [
+        -0.8349999785423279,
+        0.3790000081062317,
+        1.5099999904632568
+      ],
+      "Wheel Rear L": [
+        0.8349999785423279,
+        0.3790000081062317,
+        -1.4739999771118164
+      ],
+      "Wheel Rear R": [
+        -0.8349999785423279,
+        0.3790000081062317,
+        -1.4739999771118164
+      ]
+    }
+  },
+  "materials": [
+    {
+      "material": "Gloss graphite",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Blue warning lens unlit",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Blue warning lens unlit.001",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Teal reflective sheeting",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Cool white light guides",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Diamond cut alloy",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Anthracite seat textile",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Graphite trim",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Clear headlamp polycarbonate",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Blue grille warning optics unlit",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Rear red light guides",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Display glass",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Emergency blue lens",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Orange red safety film",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Fluorescent yellow lacquer",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Smoked blue glazing",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Dark red rear optical housing",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    },
+    {
+      "material": "Tire rubber",
+      "unmatched_before": 0,
+      "unmatched_after": 0
+    }
+  ],
+  "pass": true,
+  "material_definitions_equal": true,
+  "wheel_pivots_equal": true,
+  "editable_blend_unchanged": true
+}

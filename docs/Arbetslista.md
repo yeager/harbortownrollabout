@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Minska akutläkarbilens ritanrop genom materialbaserad hopslagning i GLB-exporten. Spelexporten har 39 nätdelar i stället för 305; Blender-källan är oförändrad. Godot-provet utan skuggor minskade från 306 till 40 ritanrop inklusive markplan. Datakontroll, modellkontroll, spelgranskning och sjukhusöverlämning passerade. Betyget är fortsatt 84/100; [mätvärden och begränsningar](model-reviews/volva-ht9-refinement-20261206.md#export-och-ritanrop).
+
 - [x] Anpassa akutläkarbilens baklampor till karossens hörn med tunnare lamphus och platta ljusledare. GLB-kontroll, jämförbara Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 84/100; [granskning och bildbevis](model-reviews/volva-ht9-refinement-20261206.md#baklampornas-passform-och-profil).
 
 - [x] Komplettera akutläkarbilens front med ytpassade huvskarvar, fyra lackerade givare, två spolartäcklock och fyra statiska varningsmoduler med fästplattor. Modellkontroll och sjukhusöverlämning passerade i Godot 4.8 RC 2. Betyget behålls på 82/100; [granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#huvskarvar-givare-och-grillmonterade-varningsljus).

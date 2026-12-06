@@ -1,0 +1,1527 @@
+{
+  "baseline_commit": "09cba546",
+  "before": {
+    "engine": "4.8-rc2 (official)",
+    "measurements": [
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 757
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 615
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 306
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          },
+          {
+            "primitives": 75668,
+            "shadow_calls": 0,
+            "visible_calls": 920
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "far"
+      }
+    ],
+    "mesh_instances": 305,
+    "renderer": "gl_compatibility",
+    "size": [
+      900,
+      562
+    ]
+  },
+  "after": {
+    "engine": "4.8-rc2 (official)",
+    "measurements": [
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": false,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          }
+        ],
+        "lod_threshold": 0.0,
+        "shadows": true,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 111
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "front"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 83
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "rear"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 40
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": false,
+        "view": "far"
+      },
+      {
+        "frames": [
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          },
+          {
+            "primitives": 76389,
+            "shadow_calls": 0,
+            "visible_calls": 122
+          }
+        ],
+        "lod_threshold": 1.0,
+        "shadows": true,
+        "view": "far"
+      }
+    ],
+    "mesh_instances": 39,
+    "renderer": "gl_compatibility",
+    "size": [
+      900,
+      562
+    ]
+  },
+  "comparisons": [
+    {
+      "view": "front",
+      "lod_threshold": 0.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0026921049163042047,
+      "pixels_over_2_pct": 0.004349545274812179
+    },
+    {
+      "view": "front",
+      "lod_threshold": 0.0,
+      "shadows": true,
+      "before_calls": 757,
+      "after_calls": 111,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0028324766047185977,
+      "pixels_over_2_pct": 0.008699090549624358
+    },
+    {
+      "view": "rear",
+      "lod_threshold": 0.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0018946882825886385,
+      "pixels_over_2_pct": 0.006722024515618822
+    },
+    {
+      "view": "rear",
+      "lod_threshold": 0.0,
+      "shadows": true,
+      "before_calls": 615,
+      "after_calls": 83,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.001605377619612495,
+      "pixels_over_2_pct": 0.005931198102016607
+    },
+    {
+      "view": "far",
+      "lod_threshold": 0.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 7.908264136022143e-06,
+      "pixels_over_2_pct": 0.0
+    },
+    {
+      "view": "far",
+      "lod_threshold": 0.0,
+      "shadows": true,
+      "before_calls": 920,
+      "after_calls": 122,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 9.885330170027678e-06,
+      "pixels_over_2_pct": 0.0
+    },
+    {
+      "view": "front",
+      "lod_threshold": 1.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0026921049163042047,
+      "pixels_over_2_pct": 0.004349545274812179
+    },
+    {
+      "view": "front",
+      "lod_threshold": 1.0,
+      "shadows": true,
+      "before_calls": 757,
+      "after_calls": 111,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0028324766047185977,
+      "pixels_over_2_pct": 0.008699090549624358
+    },
+    {
+      "view": "rear",
+      "lod_threshold": 1.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0018946882825886385,
+      "pixels_over_2_pct": 0.006722024515618822
+    },
+    {
+      "view": "rear",
+      "lod_threshold": 1.0,
+      "shadows": true,
+      "before_calls": 615,
+      "after_calls": 83,
+      "before_primitives": 76389,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.001605377619612495,
+      "pixels_over_2_pct": 0.005931198102016607
+    },
+    {
+      "view": "far",
+      "lod_threshold": 1.0,
+      "shadows": false,
+      "before_calls": 306,
+      "after_calls": 40,
+      "before_primitives": 75668,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0009529458283906682,
+      "pixels_over_2_pct": 0.0007908264136022142
+    },
+    {
+      "view": "far",
+      "lod_threshold": 1.0,
+      "shadows": true,
+      "before_calls": 920,
+      "after_calls": 122,
+      "before_primitives": 75668,
+      "after_primitives": 76389,
+      "mean_channel_error": 0.0009371293001186239,
+      "pixels_over_2_pct": 0.0007908264136022142
+    }
+  ]
+}

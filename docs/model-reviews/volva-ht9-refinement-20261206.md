@@ -72,3 +72,38 @@ Första granskningen fångade överlappande ytor, onödigt tät geometri i den l
 [Före](../screenshots/model-survey/volva-ht9-tail-before-20261206.png) · [Efter](../screenshots/model-survey/volva-ht9-tail-after-20261206.png) · [Närbild](../screenshots/model-survey/volva-ht9-tail-close-20261206.png).
 
 Oberoende referenser: [original höger baklampa märkt 31655920](https://www.ebay.com/itm/116264112834), [ersättningslampor med närbilder och sidoprofil](https://www.ebay.com/itm/286626781378), [vänster ersättningslampa märkt 31655919](https://www.ebay.com/itm/146630331263), [katalog över baklampor för 2020](https://www.volvodealerparts.com/v-2020-volvo-xc90--t6-r-design--2-0l-l4-gas/electrical--tail-lamps). Artikelnumren är referenser till avbildade varianter; de anger inte universell passning för alla marknader och utrustningar. De tidigare bifogade bakbilderna användes också i jämförelsen.
+
+## Export och ritanrop
+
+Det visuella betyget behålls på **84/100** (21 + 22 + 16 + 17 + 8). Källfilen i Blender är oförändrad och behåller 305 separat redigerbara nätdelar. Spelexporten slår nu ihop ogenomskinliga delar per material och direkt förälder. Tolv transparenta nätdelar hålls separata för djupsorteringen. De fyra hjulens pivoter och deras positioner bevaras. Hopslagningen sker i GLB-data efter Blender-exporten, så att de redan exporterade normalerna kan följa med utan ny beräkning av de små bevelytorna.
+
+Slutexporten har **39 nätdelar, 76 387 trianglar, 18 material och 5 663 108 byte**. Materialdefinitionerna är identiska med basversionen. En oberoende jämförelse av globala hörnpositioner, normaler och UV-koordinater per material passerade med toleranserna 0,00001 m, 0,0001 respektive 0,00001. Hjulens fyra pivotpositioner är identiska. [Datakontrollen](volva-ht9-batch-vertices.json).
+
+GLB-återimporten har noll fel och 74 varningar: 39 meddelanden om delade exporthörn, 18 om dolda kontaktytor och 17 om staplade UV-ytor efter hopslagningen. UV-staplingen accepteras för modellens otexturerade färgmaterial; inga bildtexturer ingår. De övriga varningarna gäller samma typer av sömmar och dolda kontaktytor som tidigare. Färre varningsmeddelanden innebär inte att det visuella betyget höjs. [Full kontroll och trianglar per nätdel](volva-ht9-batch-qa.json).
+
+Mätningen gjordes i en isolerad provscen i Godot 4.8 RC 2, Compatibility/OpenGL på AMD Radeon Graphics, vid 900 × 562. Scenen innehåller bilen, ett markplan och en riktad ljuskälla. Varje läge värmdes upp i 30 bildrutor och mättes under tio bildrutor. Tre kameravinklar/avstånd provades med LOD-tröskel 0 och 1 samt med och utan skuggor. Tabellen visar räknarna med LOD 1 och utan skuggor; markplanet ingår.
+
+| Vy | Ritanrop före | Ritanrop efter | Primitiver före | Primitiver efter |
+| --- | ---: | ---: | ---: | ---: |
+| Framifrån | 306 | 40 | 76 389 | 76 389 |
+| Bakifrån | 306 | 40 | 76 389 | 76 389 |
+| På avstånd | 306 | 40 | 75 668 | 76 389 |
+
+Det är cirka **87 procent färre ritanrop i provscenen**. På avstånd ger den nya uppdelningen cirka 0,95 procent fler primitiv i Godots automatiska LOD. Det är en uppmätt avvägning, inte ett påstående om högre bildfrekvens. På denna Compatibility-backend ökade räknaren `visible_calls` med skuggor trots att `shadow_calls` förblev noll. De separata skuggsiffrorna används därför inte för slutsatser. Alla råvärden finns i [renderingsprovet](volva-ht9-batch-render.json).
+
+Bildjämförelsen omfattar tolv identiska kamerainställningar. Som mest skilde 0,0087 procent av hela bildens pixlar mer än två av 255 steg i någon RGB-kanal. Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Helbil framifrån och bakifrån samt närbilder granskades också i den körande staden. Sjukhusöverlämningen passerade med isolerade spardata. Hela generatorn byggdes om i en separat katalog och skapade en byte-identisk GLB. En andra hopslagning av samma GLB ändrade inte filen. [Exportkedjans kontroller](volva-ht9-batch-pipeline.json).
+
+[Före i provscenen](../screenshots/model-survey/volva-ht9-batch-before-20261206.png) · [Efter i provscenen](../screenshots/model-survey/volva-ht9-batch-after-20261206.png) · [I staden](../screenshots/model-survey/volva-ht9-batch-city-20261206.png).
+
+Verktyget `tools/batch_static_glb.py` används av bilens generator och stöder här statiska, otexturerade triangelnät med positioner, normaler och en UV-uppsättning. Det avvisar animerade, skinnade och bildtexturerade GLB-filer. Renderingsprovet kan köras med separata spardata:
+
+```sh
+mkdir -p .cache
+profile_data=$(mktemp -d "$PWD/.cache/doctor-render-data.XXXXXX")
+profile_output=$(mktemp -d "$PWD/.cache/doctor-render-results.XXXXXX")
+XDG_DATA_HOME="$profile_data" DOCTOR_PROFILE="$profile_output" \
+  godot-4.8 --path . --rendering-method gl_compatibility \
+  --script res://tools/measure_doctor_suv_render.gd
+```
+
+Detta är inte en FPS- eller frametidsmätning av hela staden eller av Android. Motsvarande mätning på målplattan återstår. [Godots råd om hopslagning av statiska nät](https://docs.godotengine.org/en/latest/tutorials/performance/gpu_optimization.html) och [LOD-tröskeln](https://docs.godotengine.org/en/stable/classes/class_viewport.html#class-viewport-property-mesh-lod-threshold) styrde metoden. En ny bildsökning använde [Standbys akutläkarbil](https://standbygroup.com/se/referenser/volvo-xc90-akutlakarbil/) som fortsatt form- och utrustningsreferens; denna exportändring lägger inte till nya former.

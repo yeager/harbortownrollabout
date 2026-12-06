@@ -1,0 +1,5 @@
+{
+  "rebuild_meshes": 39,
+  "rebuild_byte_identical": true,
+  "batching_idempotent": true
+}
