@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Bygg om akutläkarbilens sidorutor med sammanhängande främre dörrglas, rundade hörn, svag välvning, matta glaskanaler och mörkare bakre glas. Överlappningsfynd åtgärdades. Käll- och exportkontroll, Godot-vyer från båda sidor och sjukhusöverlämning passerade. Betyget höjs till 88/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#fönsterlinje-och-sidoglas-7-december).
+
 - [x] Bygg om akutläkarbilens hjul med välvda däck, ihåliga mörka fälgbanor, förgrenade dubbla ekrar, skruvsäten, skivor, fasta bromsok och mörka innerskärmar. Modellkontroll, fyra hjulpivoter i fem rotationslägen, markkontakt, Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 87/100. [Granskning, resursökning och referenser](model-reviews/volva-ht9-refinement-20261206.md#hjul-bromsar-och-innerskärmar-7-december).
 
 - [x] Modellera akutläkarbilens fyra dörrskarvar och tankluckekontur med ytpassade linjer och rundade hörn, och placera handtagen vid dörrarnas bakkanter. Modellkontroll, jämförbara Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 85/100. [Granskning, begränsningar och referenser](model-reviews/volva-ht9-refinement-20261206.md#sidopanelernas-indelning-7-december).

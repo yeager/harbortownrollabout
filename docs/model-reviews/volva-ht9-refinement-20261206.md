@@ -1,6 +1,6 @@
 # Volva HT-9: modellgranskning 6 december 2026
 
-Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Efter frontens smådetaljer behålls betyget på 82 och efter baklampornas passform höjs det till **84/100**. Efter sidopanelernas indelning 7 december är betyget **85/100**. Efter hjulöversynen samma dag är betyget **87/100**. Aktuella delbetyg: form 21/25, utformning 23/25, ytor 17/20, närbild 18/20 och spelvy 8/10. Målet 99 är inte uppnått.
+Modellen är ett parkerat akutläkarfordon vid sjukhuset. Aktuellt betyg efter fönsteröversynen 7 december är **88/100**: form 22/25, utformning 23/25, ytor 17/20, närbild 18/20 och spelvy 8/10. Målet 99 är inte uppnått. Tidigare ändringar och deras betyg finns nedan.
 
 ## Ändringar
 
@@ -153,3 +153,21 @@ Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Jämf
 [Före](../screenshots/model-survey/volva-ht9-wheel-before-20261207.png) · [Efter](../screenshots/model-survey/volva-ht9-wheel-after-20261207.png) · [Sned hjulvy](../screenshots/model-survey/volva-ht9-wheel-oblique-20261207.png) · [Hjul i staden](../screenshots/model-survey/volva-ht9-wheel-city-20261207.png) · [Helbil](../screenshots/model-survey/volva-ht9-wheels-city-20261207.png).
 
 Oberoende referenser: [20-tumsfälg med fem dubbla ekrar, 31381202, och rekommenderad däckdimension](https://www.volvodealeraccessories.com/sku/31381202.html), [2020 års tekniska specifikationer och bromsvarianter](https://www.volvoclub.org.uk/pdf/xc90/xc90_2020_techspecs-2.pdf), [bromsrotorer och tillhörande delar](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t8-r-design--2-0l-l4-gas/brakes--drums-and-rotors), [innerskärmar och fästen](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t6-inscription--2-0l-l4-gas/body--fender-and-components). Artikelnummer och varianter är formreferenser, inte ett påstående om universell passning eller en bestämd verklig akutläkarbils utrustning.
+
+## Fönsterlinje och sidoglas 7 december
+
+Den extra målade stolpen i främre dörrutan togs bort på båda sidor. Två små plana glasfält ersattes av en sammanhängande främre dörruta. Alla sex sidorutor fick rundade hörn, svag välvning, 6 mm modellerad tjocklek och mörka kanaler i matt gummimaterial. Glasens ytor följer de befintliga nedre och övre fästpunkterna; rutorna är statiska. Bakre dörrglas och fasta bakre sidoglas har en separat mörkare toning. Vindrutans och främre dörrglasets ljusare material behålls.
+
+Första kontrollen hittade fyra överlappningsfynd mellan glasens baksidor och de omgivande kanalerna. Kanalernas yttre läpp flyttades 4,5 mm utåt så att den omsluter kanten utan att dela glasyta. Slutversionen byggdes om från generatorn med det matta materialet och kontrollerades på nytt.
+
+Betyget höjs från 87 till **88/100**: 22 + 23 + 17 + 18 + 8. Form får ett poäng för den mer sammanhängande främre rutan och den rundade infattningen. Karossproportioner, tak- och stolpanslutningar, kupé och lack behöver fortfarande mer arbete; den här ändringen innebär inte att hela bilens form är färdig. Bilen är fortsatt parkerad.
+
+Blender-källan har **386 nätdelar**. Spelexporten har **48 nätdelar, 124 387 trianglar, 22 material och 9 082 488 byte**. Föregående hjulversion hade 49 nätdelar och 115 411 trianglar. Färre nätdelar innebär alltså inte färre trianglar, och ingen förbättring av bildtid eller FPS påstås.
+
+Källkontrollen i Blender 5.3 passerade utan fel och med 24 varningar: fyra oanvända materialplatser från tidigare skäroperationer och tjugo meddelanden om dolda kontaktytor. GLB-återimporten passerade utan fel och med 96 varningar: 48 om delade exporthörn, 28 om staplade UV-ytor på otexturerade färgmaterial och 20 om dolda kontaktytor. De avsiktliga exportsömmarna, UV-staplingarna och dolda anslutningarna accepteras med samma begränsning som tidigare: inga bildtexturer bakas på dem. [Full exportkontroll och trianglar per nätdel](volva-ht9-glazing-qa.json).
+
+Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Matchade sidovyer samt närbilder av främre och bakre glas granskades i Godot 4.8 RC 2/Compatibility. Båda sidor granskades även i huvudscenen efter den slutliga materialändringen. `tests/hospital_handoff.gd` passerade med färsk sparprofil: patienten lämnades en gång och kvittot registrerades.
+
+[Före](../screenshots/model-survey/volva-ht9-glass-before-20261207.png) · [Efter](../screenshots/model-survey/volva-ht9-glass-after-20261207.png) · [Främre glas i staden](../screenshots/model-survey/volva-ht9-glass-front-city-20261207.png) · [Bakre glas](../screenshots/model-survey/volva-ht9-glass-rear-city-20261207.png) · [Motsatt sida](../screenshots/model-survey/volva-ht9-glass-opposite-city-20261207.png).
+
+Oberoende referenser: [2020 års främre dörrglas och glaskanaler](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t6-r-design--2-0l-l4-gas/body--glass-front-door), [fristående yttre glaslist 32205571](https://autopublic.org/en/carpart/32205571-volvo-xc90-2015-2022-suv-front-door-strip-to-the-glass-exterior-AP1669721904), [fönsterkanal med reservdelsbilder](https://www.originauto.com.br/canaleta-vidro-porta-volvo-xc90-2020-2021-dianteira-esquerda). Reservdelsbilderna används som form- och materialreferenser, inte som exakta mätningar eller kopierade texturer.

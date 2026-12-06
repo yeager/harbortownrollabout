@@ -578,6 +578,83 @@ def build_front_fittings(body, root, yellow, bezel):
                 cube("Grille warning module optical cell", (x+step*.031,-2.521,z),
                      (.023,.008,.019),blue,.005,root)
 
+def build_side_glazing(root, bottom, top, glass, bezel):
+    privacy=material("Rear privacy safety glass",(.032,.060,.074),.06,.20)
+    next(n for n in privacy.node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Alpha"].default_value=.68
+
+    def inset_polygon(points,distance):
+        result=[]
+        for previous,point,following in zip(points[-1:]+points[:-1],points,points[1:]+points[:1]):
+            previous,point,following=Vector(previous),Vector(point),Vector(following)
+            before=(point-previous).normalized();after=(following-point).normalized()
+            n1=Vector((-before.y,before.x));n2=Vector((-after.y,after.x))
+            bisector=(n1+n2).normalized()
+            result.append(point+bisector*(distance/bisector.dot(n1)))
+        rounded=[]
+        for previous,point,following in zip(result[-1:]+result[:-1],result,result[1:]+result[:1]):
+            radius=min(.028,(previous-point).length/3,(following-point).length/3)
+            entry=point+(previous-point).normalized()*radius
+            exit=point+(following-point).normalized()*radius
+            for i in range(5):
+                t=i/4
+                rounded.append((1-t)**2*entry+2*(1-t)*t*point+t*t*exit)
+        dense=[]
+        for start,end in zip(rounded,rounded[1:]+rounded[:1]):
+            count=max(1,ceil((end-start).length/.075))
+            dense.extend(start.lerp(end,i/count) for i in range(count))
+        return dense
+
+    for side in (-1,1):
+        for name,indices,finish in [("Front door curved safety glass",(0,1,2),glass),
+                                    ("Rear door privacy glass",(2,3),privacy),
+                                    ("Fixed rear quarter privacy glass",(3,4),privacy)]:
+            lower=[Vector(bottom[i]) for i in indices]
+            upper=[Vector(top[i])-Vector((0,0,.009)) for i in indices]
+            outline=[(p.y,p.z) for p in lower+list(reversed(upper))]
+            boundary=inset_polygon(outline,.025)
+
+            def row(points,u):
+                station=min(len(points)-2,int(u*(len(points)-1)))
+                weight=u*(len(points)-1)-station
+                return points[station].lerp(points[station+1],weight), (points[station+1]-points[station])*(len(points)-1)
+
+            def surface(y,z):
+                u=min(1.,max(0.,(y-lower[0].y)/(lower[-1].y-lower[0].y)))
+                v=min(1.,max(0.,(z-lower[0].z)/(upper[-1].z-lower[0].z)))
+                for _ in range(20):
+                    low,dl=row(lower,u);high,dh=row(upper,u)
+                    point=low.lerp(high,v);du=dl.lerp(dh,v);dv=high-low
+                    dy,dz=point.y-y,point.z-z
+                    if abs(dy)+abs(dz)<1e-8: break
+                    determinant=du.y*dv.z-du.z*dv.y
+                    if abs(determinant)<1e-9: raise ValueError("Degenerate side glazing surface")
+                    u=min(1.,max(0.,u-(dy*dv.z-dz*dv.y)/determinant))
+                    v=min(1.,max(0.,v-(du.y*dz-du.z*dy)/determinant))
+                point=row(lower,u)[0].lerp(row(upper,u)[0],v)
+                if abs(point.y-y)+abs(point.z-z)>.00001: raise ValueError("Side glazing projection failed")
+                return (side*(point.x+.004*sin(pi*u)*sin(pi*v)),y,z)
+
+            centre=sum(boundary,Vector((0,0)))/len(boundary)
+            vertices=[surface(*centre)]
+            for radius in (.25,.5,.75,1.):
+                vertices.extend(surface(*(centre.lerp(point,radius))) for point in boundary)
+            count=len(boundary)
+            faces=[(0,1+i,1+(i+1)%count) for i in range(count)]
+            for ring in range(3):
+                inner,outer=1+ring*count,1+(ring+1)*count
+                faces.extend((inner+i,outer+i,outer+(i+1)%count,inner+(i+1)%count) for i in range(count))
+            if side<0: faces=[face[::-1] for face in faces]
+            mesh=bpy.data.meshes.new(name);mesh.from_pydata(vertices,[],faces);mesh.materials.append(finish)
+            part=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(part);part.parent=root
+            for face in mesh.polygons: face.use_smooth=True
+            solid=part.modifiers.new("Laminated glazing thickness","SOLIDIFY");solid.thickness=.006;solid.offset=-1
+            # Seat the outer rubber lip in front of the laminate's back face.
+            lip=[Vector(surface(*point))+Vector((side*.0045,0,0)) for point in boundary]
+            channel=rod("Moulded side window rubber channel",lip,.008,RUBBER,root,closed=True)
+            channel.data.bevel_resolution=1
+
+
+
 def build_wheels(root, bezel, alloy):
     """20-inch hollow rims, paired spokes and 275/45-scale tire sections."""
     steel = material("Satin brake steel", (.24,.255,.27), .78,.40)
@@ -756,21 +833,11 @@ def build():
         (1.94, .741, 1.656, 1.673, 1.694)], yellow, root, bevel=.008,
         section=lambda y, w, low, eave, peak: [(-w, y, low), (-w, y, eave), (-w * .72, y, peak-.009),
             (0, y, peak), (w * .72, y, peak-.009), (w, y, eave), (w, y, low)])
+    build_side_glazing(root, bottom, top, glass, bezel)
     for side in (-1, 1):
         def on_side(position):
             return side * position[0], position[1], position[2]
-        for first in range(4):
-            rows = []
-            for outline, drop in ((bottom, 0.0), (top, .025)):
-                left = Vector(on_side(outline[first]))
-                right = Vector(on_side(outline[first + 1]))
-                inset = min(.18, .023 / (right - left).length)
-                rows.append([left.lerp(right, fraction) - Vector((0, 0, drop))
-                             for fraction in (inset, 1 - inset)])
-            if side < 0:
-                rows = [row[::-1] for row in rows]
-            panel("Side safety glass", rows, glass, root)
-        for index in range(len(top)):
+        for index in (0,2,3,4):
             radius = .033 if index in (0, 4) else .022
             rod("Painted window pillar", [on_side(bottom[index]), on_side(top[index])], radius, yellow, root)
         rod("Window waist gasket", [on_side(point) for point in bottom], .018, bezel, root)
