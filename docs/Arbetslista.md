@@ -6,6 +6,8 @@ Se [aktivitetslistan](Aktivitetslista.md) för pågående förbättringar och om
 
 - [x] Publicera skrivbordsreleasen v0.1.7 med Godot 4.8 RC 2. Alla spelprov, surfplattelayouten och startproven för Windows, båda Mac-arkitekturerna och Linux passerade. Fedora 43 installerade DejaVu Sans som RPM-beroende och startade utan teckensnittsfelen från det första bygget. Sex hämtade paket matchade SHA256-kontrollsummorna. Paketens filförteckningar granskades och flygbilden laddades ur det exporterade resurspaketet. [Release](https://github.com/yeager/harbortownrollabout/releases/tag/v0.1.7) · [GitHub-proven](https://github.com/yeager/harbortownrollabout/actions/runs/47693365689)
 
+- [x] Verifiera kartans adressfält ovanför Androids skärmtangentbord. Godot 4.8 RC 2-testbygget med versionsetiketten 0.1.7 kördes i Android 16-emulatorn vid 1280 × 800. Adressfältet låg överst och syntes med tangentbordet öppet. Pektryck på q, a och y skrev qay. Bakåtknappen dolde tangentbordet medan kartan och texten fanns kvar. Emulatorns interna atkbd-enhet behövde kopplas bort under provet eftersom Android annars rapporterade synligt fysiskt QWERTY-tangentbord och Godot undertryckte skärmtangentbordet. Adressprovet passerade även lokalt med --tablet-controls.
+
 ## Att kunna spela själv
 
 - [x] 01. Säg igen. En högtalarknapp i telefonen läser upp nästa uppdragssteg på valt språk, även efter att pratbubblan försvunnit. Verifierat i Godot 4.7 dev med 49 instruktioner på sju språk (343 Piper-klipp).
