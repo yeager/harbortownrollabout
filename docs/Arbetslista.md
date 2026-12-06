@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Förbättra akutläkarbilens front med infällda svepta strålkastare och rundare huv och karosshörn. Sidotexten är rättvänd. GLB-kontrollen och sjukhusöverlämningen passerade i Godot 4.8 RC 2. Betyget är 80/100; [granskning, referenser och kvarvarande brister](model-reviews/volva-ht9-refinement-20261206.md).
+
 Listan innehåller 100 jobb. En tom ruta är öppen. En punkt bockas av när beteendet är verifierat. Delresultat och beroenden står vid respektive punkt.
 
 Se [aktivitetslistan](Aktivitetslista.md) för pågående förbättringar och omprov av den aktuella spelversionen.

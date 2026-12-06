@@ -37,16 +37,46 @@ BODY = [
 
 
 def body_section(y, width, sill, shoulder, bonnet):
-    return [
-        (-.82 * width, y, sill), (-.94 * width, y, sill + .065),
-        (-.995 * width, y, sill + .20), (-width, y, .83),
-        (-.985 * width, y, shoulder - .087), (-.944 * width, y, shoulder),
-        (-.71 * width, y, bonnet - .012), (0, y, bonnet),
-        (.71 * width, y, bonnet - .012), (.944 * width, y, shoulder),
-        (.985 * width, y, shoulder - .087), (width, y, .83),
-        (.995 * width, y, sill + .20), (.94 * width, y, sill + .065),
-        (.82 * width, y, sill),
+    half = [
+        (.82, sill), (.92, sill + .025), (.975, sill + .09),
+        (.997, sill + .20), (1.0, .68), (.998, .83),
+        (.987, shoulder - .15), (.976, shoulder - .075),
+        (.944, shoulder), (.86, shoulder + .48*(bonnet-shoulder)),
+        (.72, bonnet-.014), (.50, bonnet-.006), (.25, bonnet-.0015),
     ]
+    # Crown the bonnet and return the bumper corners smoothly around the nose.
+    nose_blend = max(0.0, 1.0-(y-BODY[0][0])/.20)**2
+    def point(fraction, z):
+        return (fraction*width, y + .028*fraction*fraction*nose_blend, z)
+    return ([point(-x, z) for x,z in half] + [(0, y, bonnet)] +
+            [point(x, z) for x,z in reversed(half)])
+
+
+def rounded_body_rings():
+    """Monotone cubic sections preserve measured stations without corner kinks."""
+    slopes = [[0.0]*4 for _ in BODY]
+    for column in range(1, 5):
+        secants = [(b[column]-a[column])/(b[0]-a[0]) for a,b in zip(BODY, BODY[1:])]
+        slopes[0][column-1], slopes[-1][column-1] = secants[0], secants[-1]
+        for i in range(1, len(BODY)-1):
+            left, right = secants[i-1], secants[i]
+            if left*right > 0:
+                previous = BODY[i][0]-BODY[i-1][0]
+                following = BODY[i+1][0]-BODY[i][0]
+                a, b = 2*following+previous, following+2*previous
+                slopes[i][column-1] = (a+b)/(a/left+b/right)
+    rings = []
+    for i,(start,end) in enumerate(zip(BODY, BODY[1:])):
+        length = end[0]-start[0]
+        samples = max(1, ceil(length/.10))
+        for step in range(samples):
+            t = step/samples
+            h00, h10 = 2*t**3-3*t*t+1, t**3-2*t*t+t
+            h01, h11 = -2*t**3+3*t*t, t**3-t*t
+            values = [h00*start[c]+h10*length*slopes[i][c-1] +
+                      h01*end[c]+h11*length*slopes[i+1][c-1] for c in range(1,5)]
+            rings.append((start[0]+t*length, *values))
+    return rings+[BODY[-1]]
 
 
 def cut(body, cutter):
@@ -129,6 +159,7 @@ def side_decals(body, root, green, orange):
         cube("Orange rocker insert", (side * .921, -.018, .380), (.066, 1.89, .133), orange, .028, root)
         word = center_word(text_obj("Doctor side marking", "AKUTLÄKARE", (side * .95, .04, .506),
                                     .103, green, side, root, flat=True))
+        word.rotation_euler.z += pi
         bpy.context.view_layer.update()
         frame, inverse = word.matrix_world.copy(), word.matrix_world.inverted()
         for vertex in word.data.vertices:
@@ -195,6 +226,65 @@ def build_rear(root, yellow, orange, red, white, bezel, alloy):
         sensor = cylinder("Rear proximity sensor", (x, 2.480, .664), .015, .012, yellow, False, 20, root)
         sensor.rotation_euler.x = pi / 2
 
+
+def build_headlamps(body, root, bezel, alloy, white):
+    # Cross-sections follow the nose into the wing; the outboard lens tapers
+    # upward instead of being a rotated rectangular block on the bumper.
+    sections = [(.505, -2.482, 1.008, 1.145),
+                (.625, -2.473, 1.013, 1.155),
+                (.755, -2.477, 1.035, 1.169),
+                (.847, -2.435, 1.064, 1.179),
+                (.910, -2.272, 1.125, 1.177)]
+
+    def volume(name, side, front_offset, depth, finish, inset=0):
+        verts = []
+        for x, y, low, high in sections:
+            front_y = -2.65 if finish is None else y+front_offset
+            verts.extend([(side*x, front_y, low+inset),
+                          (side*x, front_y, high-inset),
+                          (side*x, y+depth, high-inset),
+                          (side*x, y+depth, low+inset)])
+        faces = [(3, 2, 1, 0)]
+        for i in range(len(sections)-1):
+            for j in range(4):
+                faces.append((4*i+j, 4*i+(j+1)%4,
+                              4*(i+1)+(j+1)%4, 4*(i+1)+j))
+        faces.append(tuple(range(len(verts)-4, len(verts))))
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts, [], faces)
+        bm = bmesh.new(); bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(mesh); bm.free()
+        part = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(part)
+        if finish: mesh.materials.append(finish)
+        return attach(part, root)
+
+    lens = material("Clear headlamp polycarbonate", (.65, .78, .88), .0, .13)
+    surface = next(n for n in lens.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    surface.inputs["Alpha"].default_value = .14
+    for side in (-1, 1):
+        cut(body, volume("Headlamp body recess", side, -.015, .115, None))
+        housing = volume("Swept headlamp optical housing", side, .006, .100, bezel, .003)
+        bevel = housing.modifiers.new("Moulded lamp edge", "BEVEL")
+        bevel.width = .003; bevel.segments = 2
+        housing.modifiers.new("Optical housing normals", "WEIGHTED_NORMAL")
+        volume("Clear curved headlamp lens", side, -.004, -.001, lens, .009)
+        # A horizontal blade and a short downward branch form the daytime guide.
+        guide = [(side*x, y-.011, high-.041) for x,y,low,high in sections]
+        rod("Swept headlamp daytime blade", guide, .008, white, root)
+        rod("Headlamp daytime downward branch",
+            [(side*.755, -2.488, 1.128), (side*.755, -2.488, 1.057)],
+            .007, white, root)
+        for x,y,low,high in sections[1:4]:
+            # Separate reflector chamber and bright optical centre below the blade.
+            optic = cube("Headlamp lower reflector chamber", (side*x, y-.001, low+.028),
+                         (.060, .018, .035), alloy, .010, root)
+            optic.rotation_euler.z = side*(.12 if x < .7 else .48)
+            centre = cube("Headlamp LED optical centre", (side*x, y-.012, low+.028),
+                          (.030, .006, .018), white, .005, root)
+            centre.rotation_euler.z = optic.rotation_euler.z
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -208,7 +298,7 @@ def build():
     alloy = material("Diamond cut alloy", (.52, .57, .60), .68, .25)
     upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
     display = material("Display glass", (.009, .032, .046), .08, .26, .15)
-    body = mesh_from_rings("Stamped panels", BODY, yellow, root, bevel=0, section=body_section)
+    body = mesh_from_rings("Stamped panels", rounded_body_rings(), yellow, root, bevel=0, section=body_section)
     for axle in AXLES:
         for side in (-1, 1):
             cutter = cylinder("Wheel housing cut", (side * .875, axle, TIRE_RADIUS), .424, .60,
@@ -216,6 +306,7 @@ def build():
             cut(body, cutter)
     cut(body, cube("Cabin volume", (0, .46, 1.31), (1.53, 3.19, 1.08), None, .13))
     cut(body, cube("Recess behind grille", (0, -2.49, .935), (1.01, .30, .326), None, .056))
+    build_headlamps(body, root, bezel, alloy, white)
     side_decals(body, root, green, orange)
     edge = body.modifiers.new("Stamped edge rounding", "BEVEL")
     edge.width = .008
@@ -240,18 +331,6 @@ def build():
     reg.rotation_euler = (pi / 2, 0, 0)
     for side in (-1, 1):
         s = float(side)
-        headlamp = cube("Headlamp optical housing", (s * .659, -2.457, 1.073),
-                        (.333, .116, .166), bezel, .043, root)
-        headlamp.rotation_euler.z = s * .16
-        rod("Headlamp horizontal daytime guide",
-            [(s * .524, -2.522, 1.078), (s * .683, -2.511, 1.10), (s * .811, -2.485, 1.126)],
-            .013, white, root)
-        rod("Headlamp transverse guide", [(s * .694, -2.508, 1.051), (s * .694, -2.508, 1.136)],
-            .010, white, root)
-        for x in (.574, .625):
-            optic = cylinder("Headlamp projector lens", (s * x, -2.518, 1.041), .021, .014,
-                             alloy, False, 24, root)
-            optic.rotation_euler.x = pi / 2
         cube("Outboard bumper intake", (s * .693, -2.455, .590), (.257, .084, .154), bezel, .036, root)
         rod("Orange front apron", [(s * .37, -2.493, .467), (s * .58, -2.497, .377),
             (s * .808, -2.447, .452)], .025, orange, root)
