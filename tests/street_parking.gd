@@ -11,6 +11,23 @@ func check_parking() -> void:
 	world._on_vehicle_selected(world.TAXI)
 	world._start_game()
 	world.set_process(false)
+	for first in world.parked_cars.size():
+		for second in range(first + 1, world.parked_cars.size()):
+			if world._parked_bounds(first).intersects(world._parked_bounds(second)):
+				printerr("Home parking bays overlap for ",world.VEHICLE_NAMES_ALL[first],
+					" and ",world.VEHICLE_NAMES_ALL[second])
+				quit(1)
+				return
+	var parked_models: Array[AABB] = []
+	for vehicle: Node3D in world.parked_cars:
+		parked_models.append(vehicle.global_transform * world._model_bounds(vehicle, vehicle))
+	for first in parked_models.size():
+		for second in range(first + 1, parked_models.size()):
+			if parked_models[first].intersects(parked_models[second]):
+				printerr("Parked model geometry overlaps for ", world.VEHICLE_NAMES_ALL[first],
+					" and ", world.VEHICLE_NAMES_ALL[second])
+				quit(1)
+				return
 	world.traffic_data.clear()
 	var deck_mode := OS.get_environment("SteamDeck") == "1"
 	var shadow_distance := 24.0 if deck_mode else 45.0
@@ -81,6 +98,29 @@ func check_parking() -> void:
 			quit(1)
 			return
 		parked.position = original_position
+		var coupe: Node3D = world.parked_cars[world.GULLWING]
+		var doors: Array[GeometryInstance3D] = []
+		for hinge in coupe.find_children("*GullwingHinge", "Node3D", true, false):
+			for piece: GeometryInstance3D in hinge.find_children("*", "GeometryInstance3D", true, false):
+				doors.append(piece)
+		world.camera.global_position = coupe.global_position + Vector3.RIGHT * 74.0
+		world._update_parked_render_distance()
+		var layers := PackedInt32Array()
+		for door in doors:
+			layers.append(door.layers)
+		world.camera.global_position = coupe.global_position + Vector3.RIGHT * 82.0
+		world._update_parked_render_distance()
+		if doors.is_empty() or layers.has(0) or doors.any(func(door: GeometryInstance3D): return door.layers != 0):
+			printerr("Gullwing door geometry must be culled along with the parked body")
+			quit(1)
+			return
+		world.camera.global_position = coupe.global_position + Vector3.RIGHT * 74.0
+		world._update_parked_render_distance()
+		for index in doors.size():
+			if doors[index].layers != layers[index]:
+				printerr("Gullwing door layers were not restored on approach")
+				quit(1)
+				return
 	var bays := get_nodes_in_group("street_parking_bays")
 	if bays.size() != 7:
 		printerr("Expected seven street parking bays")

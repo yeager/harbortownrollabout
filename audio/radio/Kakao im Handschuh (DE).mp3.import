@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bj4ef3y5osp3t"
+path="res://.godot/imported/Kakao im Handschuh (DE).mp3-7acf5224e900b9ba52f0e509367313a8.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Kakao im Handschuh (DE).mp3"
+dest_files=["res://.godot/imported/Kakao im Handschuh (DE).mp3-7acf5224e900b9ba52f0e509367313a8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

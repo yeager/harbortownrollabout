@@ -29,10 +29,33 @@ static func media(pattern: String, locale: String) -> Resource:
 	return null
 
 # These recordings are station announcements rather than songs.
-const STATION_ANNOUNCEMENTS := [
-	"Hafenradio (DE).mp3", "Radio del Puerto (ES).mp3", "Radio du Port (FR).mp3",
-	"Havneradioen (NB).mp3", "Satamaradio (FI).mp3",
-]
+const STATION_ANNOUNCEMENTS := {
+	"de": "Hafenradio (DE).mp3",
+	"es": "Radio del Puerto (ES).mp3",
+	"fr": "Radio du Port (FR).mp3",
+	"nb": "Havneradioen (NB).mp3",
+	"fi": "Satamaradio (FI).mp3",
+}
+
+static func station_announcement(locale: String) -> String:
+	for code in variants(locale):
+		if STATION_ANNOUNCEMENTS.has(code):
+			return STATION_ANNOUNCEMENTS[code]
+	return ""
+
+static func grouped_integer(value: int, locale: String) -> String:
+	var digits := str(value)
+	var sign_prefix := "-" if value < 0 else ""
+	digits = digits.trim_prefix("-")
+	var language := TranslationServer.standardize_locale(locale).get_slice("_", 0)
+	# CLDR decimal grouping for the game's supported languages.
+	var separator: String = {"de": ".", "es": ".", "fi": "\u00a0", "fr": "\u202f", "nb": "\u00a0", "sv": "\u00a0"}.get(language, ",")
+	var minimum_digits := 5 if language == "es" else 4
+	if digits.length() < minimum_digits:
+		return sign_prefix + digits
+	for index in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(index, separator)
+	return sign_prefix + digits
 
 static func radio_title_and_language(file: String) -> PackedStringArray:
 	var title := file.get_basename()
@@ -50,8 +73,9 @@ static func radio_title_and_language(file: String) -> PackedStringArray:
 
 static func radio_tracks(locale: String) -> PackedStringArray:
 	var by_locale := {}
+	var announcements := STATION_ANNOUNCEMENTS.values()
 	for file in ResourceLoader.list_directory("res://audio/radio"):
-		if file.get_extension() != "mp3" or file in STATION_ANNOUNCEMENTS: continue
+		if file.get_extension() != "mp3" or file in announcements: continue
 		var code := radio_title_and_language(file)[1]
 		if not by_locale.has(code): by_locale[code] = []
 		by_locale[code].append(file)

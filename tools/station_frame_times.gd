@@ -30,6 +30,8 @@ extends SceneTree
 ## Use --expect-trajectory=NUMBER to check every sampled traffic position.
 ## Use --render-times to sample the root viewport CPU and GPU render timers.
 ## Use --csv=/absolute/path.csv to save frame times and route positions in frame order.
+## Use --frames=NUMBER for a shorter or longer sample over the same 48 m route.
+## Compare runs with the same frame count, since it also changes the simulated drive time.
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -48,6 +50,7 @@ func run() -> void:
 	var csv_path := ""
 	var expected_traffic := ""
 	var expected_trajectory := ""
+	var sample_frames := 240
 	for option in options:
 		if option.begins_with("--expect-traffic="):
 			expected_traffic = option.trim_prefix("--expect-traffic=")
@@ -61,6 +64,13 @@ func run() -> void:
 				printerr("--expect-trajectory requires an integer checksum.")
 				quit(2)
 				return
+		elif option.begins_with("--frames="):
+			var count := option.trim_prefix("--frames=")
+			if not count.is_valid_int() or count.to_int() <= 0:
+				printerr("--frames requires a positive integer.")
+				quit(2)
+				return
+			sample_frames = count.to_int()
 		elif option.begins_with("--csv="):
 			csv_path = option.trim_prefix("--csv=")
 			if not csv_path.is_absolute_path():
@@ -198,9 +208,10 @@ func run() -> void:
 	var render_gpu_times := PackedFloat64Array()
 	if measure_render_times:
 		RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
-	for frame in range(-60,241):
+	var warmup_frames := mini(60, ceili(sample_frames * .25))
+	for frame in range(-warmup_frames, sample_frames + 1):
 		game.day_phase = phase
-		var x := midpoint - 24.0 + maxf(frame,0)*.2
+		var x := midpoint - 24.0 + maxf(frame, 0) * (48.0 / sample_frames)
 		game.ambulance.position = Vector3(x,game._surface_height(x,2.35),2.35)
 		var simulation_start := Time.get_ticks_usec()
 		game._process(1.0 / 60.0)
@@ -315,7 +326,9 @@ func run() -> void:
 	times.sort()
 	draw_calls.sort()
 	primitives.sort()
-	if draw_calls[120] <= 0 or primitives[120] <= 0:
+	var median_low := floori((times.size() - 1) * .5)
+	var median_high := floori(times.size() * .5)
+	if draw_calls[median_high] <= 0 or primitives[median_high] <= 0:
 		printerr("The renderer reported no geometry in the median benchmark sample.")
 		quit(1)
 		return
@@ -328,28 +341,28 @@ func run() -> void:
 		" | traffic ", game.traffic_data.size(), " | moved ", moved_vehicles,
 		" | models visible ", not hide_traffic_models, " | short cabin view ", short_cabin_view, " | Deck parking limit ", deck_parking_limit, " | short parking view ", short_parking_view, " | whole parking view ", whole_parking_view, " | earlier traffic LOD ", traffic_lod, " | batched traffic ", batch_traffic, " | rotating wheels ", rotating_wheels, " | frames ", times.size(),
 		" | median %.2f ms | p95 %.2f ms | p99 %.2f ms | max %.2f ms" % [
-			(times[119]+times[120])*.5, times[ceili(times.size() * .95) - 1],
+			(times[median_low]+times[median_high])*.5, times[ceili(times.size() * .95) - 1],
 			times[ceili(times.size() * .99) - 1], times[-1]])
 	print("Traffic positions checksum (start / finish): ", hash(PackedVector3Array(start_positions)), " / ", traffic_checksum)
 	print("Traffic trajectory checksum: ", trajectory_checksum)
 	simulation_times.sort()
 	print("Game update CPU wall time | median %.2f ms | p95 %.2f ms" % [
-		(simulation_times[119] + simulation_times[120]) * .5, simulation_times[ceili(simulation_times.size() * .95) - 1]])
+		(simulation_times[median_low] + simulation_times[median_high]) * .5, simulation_times[ceili(simulation_times.size() * .95) - 1]])
 	print("Frames over 60 fps budget: %d/%d | over 30 fps budget: %d/%d | longest over-30-budget run: %d" % [
 		over_60_fps_budget, times.size(), over_30_fps_budget, times.size(), longest_slow_run])
 	if measure_render_times:
 		render_cpu_times.sort()
 		render_gpu_times.sort()
 		print("Root viewport render time | CPU median %.2f ms | GPU median %.2f ms | GPU p95 %.2f ms" % [
-			(render_cpu_times[119] + render_cpu_times[120]) * .5,
-			(render_gpu_times[119] + render_gpu_times[120]) * .5,
+			(render_cpu_times[median_low] + render_cpu_times[median_high]) * .5,
+			(render_gpu_times[median_low] + render_gpu_times[median_high]) * .5,
 			render_gpu_times[ceili(render_gpu_times.size() * .95) - 1]])
 	if shorten_shadows:
 		print("Maximum distant vehicles casting no shadow: ", largest_disabled)
 	if whole_parking_view:
 		print("Parked vehicle render-layer updates: ", parking_layer_writes)
 	print("Median per frame | draw calls %d | primitives %d" % [
-		(draw_calls[119]+draw_calls[120])*.5, (primitives[119]+primitives[120])*.5])
+		(draw_calls[median_low]+draw_calls[median_high])*.5, (primitives[median_low]+primitives[median_high])*.5])
 	if short_tree_detail:
 		print("Tree meshes with adjusted detail distance: ", tree_parts_changed)
 	print("Rain particles capacity: ", game.weather.rain_particles.amount)

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 project = Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").i
 mirror_glass = v.material("Silvered mirror glass", (.53,.61,.65),.85,.15)
 amber = v.material("Amber indicator", (.95,.24,.015),.05,.25)
 def box(name,pos,size,material,bevel=.018):
-    return v.cube(name,pos,size,material,bevel,root)
+    return v.cube(name,pos,size,material,min(bevel,.36*min(size)),root)
 
 def tube(name,a,b,radius,material):
     axis=Vector(b)-Vector(a)
@@ -63,6 +64,20 @@ bpy.ops.object.modifier_apply(modifier=cut.name)
 bpy.data.objects.remove(cutter,do_unlink=True)
 box("Pressed footwell floor",(0,-.315,.211),(.82,.73,.044),red,.018)
 box("Rubber foot mat",(0,-.315,.238),(.765,.64,.010),v.RUBBER,.005)
+# Raised diagonal treads leave a clear center channel and sweep grit toward the door.
+tread_rubber = v.material("Textured foot mat rubber", (.056,.054,.050), 0.0, .86)
+for side in (-1, 1):
+    for index in range(10):
+        y = -.554 + index * .048
+        rings = []
+        for x, sweep, scale in ((.091, 0, .45), (.113, .010, 1.0),
+                                (.310, .062, 1.0), (.337, .071, .45)):
+            rings.append([
+                (side*x, y+sweep+dy*scale, .241+(z-.241)*scale)
+                for dy, z in ((-.011,.240), (.011,.240), (.012,.245),
+                              (.007,.251), (-.007,.251), (-.012,.245))
+            ])
+        v.profile_loft("Floor mat traction rib", rings, tread_rubber, root, unwrap=True)
 fixed_parts = set(root.children) - {bonnet}
 # Reinforcing returns frame the footwell opening on the underside of the lifted shell.
 for side in (-1,1):
@@ -244,9 +259,15 @@ def wiper_point(u, t):
 
 pivot = wiper_point(-.58, 1.0)
 blade_joint = wiper_point(-.09, .65)
-tube("Wiper spindle", screen_point(-.58, 1.0), pivot, .018, v.METAL)
+spindle_base = Vector(screen_point(-.58, 1.0))
+tube("Wiper spindle boot", spindle_base, spindle_base.lerp(pivot,.54), .024, v.RUBBER)
+tube("Wiper spindle", spindle_base.lerp(pivot,.35), pivot, .018, v.METAL)
 tube("Wiper spindle cap",pivot,pivot+Vector((0,-.008,0)),.013,v.DARK)
-arm = tube("Wiper arm", pivot, blade_joint, .0065, v.DARK)
+arm_axis = blade_joint - pivot
+wiper_finish = v.material("Wiper arm satin finish",(.093,.103,.108),.46,.46)
+arm = box("Wiper arm",(pivot+blade_joint)*.5,(.009,.008,arm_axis.length),
+          wiper_finish,.002)
+arm.rotation_euler = arm_axis.to_track_quat('Z','Y').to_euler()
 joint = tube("Wiper blade swivel",blade_joint+Vector((0,-.006,0)),
              blade_joint+Vector((0,-.016,0)),.009,v.METAL)
 bpy.context.view_layer.update()
@@ -288,7 +309,28 @@ for side in (-1,1):
     bearing = hinge_center+side*.057*hinge_axis
     tube("Canopy pivot bearing",bearing-.011*hinge_axis,bearing+.011*hinge_axis,.026,v.DARK)
     box("Canopy hinge chassis foot",bearing-Vector((0,0,.027)),(.042,.036,.028),v.DARK,.006)
-box("Seat cushion",(0,.18,.595),(.61,.42,.093),vinyl,.044)
+welt = v.material("Ivory seat piping", (.72,.62,.44), 0,.52)
+# Keep the seating height and round the cushion outward toward the stitched edge.
+cushion_rings = []
+for z, width, length in (
+    (.550,.268,.170),(.557,.290,.190),(.574,.303,.202),
+    (.589,.305,.207),(.594,.307,.208),(.599,.305,.207),
+    (.615,.298,.200),(.632,.276,.179),(.641,.227,.139),
+):
+    corner = .066
+    ring = []
+    for side, end, start in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
+        for step in range(7):
+            angle = math.radians(start + step*15)
+            ring.append((side*(width-corner)+corner*math.cos(angle),
+                         .18+end*(length-corner)+corner*math.sin(angle),z))
+    cushion_rings.append(ring)
+cushion = v.profile_loft("Seat cushion",cushion_rings,vinyl,root,unwrap=True)
+cushion.data.materials.append(welt)
+for face in cushion.data.polygons[:-2]:
+    face.use_smooth = True
+    if face.index // len(cushion_rings[0]) in (3,4):
+        face.material_index = 1
 # Upholstery sections run from the padded face to the shallow rear shell.
 outline = []
 for cx, cz, start in ((.235,.19,0),(-.235,.19,90),(-.235,-.19,180),(.235,-.19,270)):
@@ -318,7 +360,6 @@ back.location = (0,.407,.85)
 back.rotation_euler.x = -.19
 for face in mesh.polygons:
     face.use_smooth = True
-welt = v.material("Ivory seat piping", (.72,.62,.44), 0,.52)
 seam = [Vector((x,-.012*(x/.30)**2,z)) for x,z in outline]
 for i, point in enumerate(seam):
     tube("Backrest welt", back.location+back.rotation_euler.to_matrix()@point,
@@ -357,6 +398,11 @@ for side in (-1, 1):
     edge = arch.modifiers.new("Rounded cut ends", 'BEVEL')
     edge.width = .002
     edge.segments = 3
+    # Unwrap the rolled edges along with the shell during the UV pass below.
+    bpy.context.view_layer.objects.active = arch
+    for modifier in (shell.name, edge.name):
+        bpy.ops.object.modifier_apply(modifier=modifier)
+
 
 def wheel_surface(name, center, profile, material, side=1, *, tread=False):
     segments = 192 if tread else 48
@@ -414,10 +460,26 @@ for x,y in ((-.429,-.72),(.429,-.72),(0,.89)):
             angle = math.tau*i/4
             v.cylinder("Wheel bolt",(x+side*.069,y+.049*math.cos(angle),
                        .227+.049*math.sin(angle)),.007,.012,v.METAL,True,6,root)
-        tube("Wheel hub valve stem",(x+side*.075,y,.350),
-             (x+side*.087,y,.344),.004,v.RUBBER)
-        tube("Wheel hub valve cap",(x+side*.085,y,.345),
-             (x+side*.092,y,.342),.0045,v.DARK)
+        # Model the seat, stem and faceted dust cap in one continuous mesh.
+        base = Vector((x+side*.070,y,.350))
+        axis = Vector((side,0,-.45)).normalized()
+        across = Vector((0,1,0))
+        up = axis.cross(across)
+        rim_sections = []
+        for distance,radius in (
+            (0,.007),(.004,.007),(.008,.0038),(.016,.0038),
+            (.017,.0054),(.025,.0054),(.027,.0046),
+        ):
+            rim_sections.append([
+                base+axis*distance+radius*(across*math.cos(angle)+up*math.sin(angle))
+                for angle in (math.tau*i/12 for i in range(12))
+            ])
+        valve = v.profile_loft("Wheel hub valve assembly",rim_sections,v.RUBBER,root,unwrap=True)
+        valve.data.materials.append(v.METAL)
+        for face in valve.data.polygons:
+            if 48 <= face.index < 72 or face.index == len(valve.data.polygons)-1:
+                face.material_index = 1
+                face.use_smooth = False
 # Tapered wire basket on the rear deck.
 for z,w,front,rear in ((.55,.30,.53,1.05),(.72,.345,.49,1.12)):
     rear_width = w-.055
@@ -456,6 +518,19 @@ for i in range(-3,4):
     fraction = i/4
     tube("Basket rear wire",(.245*fraction,1.05,.55),
          (.290*fraction,1.12,.72),.005,v.METAL)
+# A forward grille keeps loose cargo away from the back of the rider.
+for x in (-.230,-.115,0,.115,.230):
+    tube("Basket front upright",(x,.530,.549),(x,.490,.719),.0055,v.METAL)
+for side in (-1,1):
+    tube("Basket side reinforcement",(side*.314,.553,.634),(side*.272,1.043,.634),.007,v.METAL)
+    box("Cargo eye mounting plate",(side*.199,.906,.535),(.075,.052,.018),v.DARK,.005)
+    bpy.ops.mesh.primitive_torus_add(major_segments=16,minor_segments=6,
+        location=(side*.199,.906,.563),rotation=(math.pi/2,0,0),
+        major_radius=.019,minor_radius=.0045)
+    ring = bpy.context.object
+    ring.name = "Cargo lashing eye"
+    ring.data.materials.append(v.METAL)
+    ring.parent = root
 for side in (-1,1):
     for y, deck_top in ((.62,.556),(.96,.532)):
         rail_x = side*(.30-.055*(y-.53)/.52)
@@ -511,12 +586,18 @@ for side in (-1,1):
     v.cylinder("Grab rail mounting screw",(side*.154,1.104,.524),
                .004,.003,v.METAL,False,12,root)
 # The rear side panels taper inward. Seat the engine vents flush on that slope.
+vent_dark = v.material("Vent inner baffles", (.072,.082,.084), .28,.67)
+vent_wire = v.material("Dulled galvanised vent mesh", (.22,.25,.25), .65,.48)
 for side in (-1, 1):
     vent_y = .65
     slope = (.425 - .385) / (.78 - .42)
     recess = box("Recess behind cooling slots",(side*.405,vent_y,.387),
                  (.012,.335,.132),v.BLACK,.006)
     recess.rotation_euler.z = side*math.atan(slope)
+    for z in (.345,.373,.401,.429):
+        baffle = box("Cooling vent inner baffle",(side*.410,vent_y,z),
+                     (.011,.319,.013),vent_dark,.003)
+        baffle.rotation_euler = (0,side*.34,side*math.atan(slope))
     surround = []
     for depth,width,height,radius in [
         (.408,.177,.076,.012),(.422,.177,.076,.012),
@@ -537,7 +618,7 @@ for side in (-1, 1):
     wires.dimensions = '3D'
     wires.bevel_depth = .0013
     wires.bevel_resolution = 0
-    wires.materials.append(v.METAL)
+    wires.materials.append(vent_wire)
     for vertical, count in ((True,13),(False,5)):
         for index in range(-count,count+1):
             offset = index*.012
@@ -545,7 +626,8 @@ for side in (-1, 1):
             spline.points.add(1)
             for point, end in zip(spline.points,(-1,1)):
                 u,h = (offset,end*.062) if vertical else (end*.162,offset)
-                point.co = (side*(.417-u*slope),vent_y+u,.387+h,1)
+                wire_depth = .420 if vertical else .417
+                point.co = (side*(wire_depth-u*slope),vent_y+u,.387+h,1)
     grille = bpy.data.objects.new("Engine intake wire mesh",wires)
     bpy.context.collection.objects.link(grille)
     grille.parent = root
@@ -553,15 +635,60 @@ for side in (-1, 1):
     bpy.ops.object.select_all(action='DESELECT')
     grille.select_set(True)
     bpy.ops.object.convert(target='MESH')
-tube("Exhaust downpipe",(.34,.24,.32),(.426,.34,.213),.020,v.METAL)
-tube("Exhaust inlet",(.426,.34,.213),(.426,.52,.198),.020,v.METAL)
-tube("Silencer",(.426,.51,.198),(.426,1.01,.202),.042,v.METAL)
+    for offset in (-.166,.166):
+        x = side*(.428-offset*slope)
+        fastener = v.cylinder("Vent frame fastener", (x,vent_y+offset,.387),
+                              .006,.009,v.METAL,True,12,root)
+        fastener.rotation_euler.z = side*math.atan(slope)
+downpipe_finish = v.material("Heat-aged exhaust steel", (.30,.25,.19), .82, .44)
+inlet_finish = v.material("Exhaust transition steel", (.38,.37,.31), .82, .35)
+silencer_finish = v.material("Satin exhaust steel", (.46,.46,.43), .85, .34)
+outlet_finish = v.material("Polished exhaust outlet steel", (.66,.67,.67), .92, .23)
+tube("Exhaust downpipe",(.34,.24,.32),(.426,.34,.213),.020,downpipe_finish)
+tube("Exhaust inlet",(.426,.34,.213),(.426,.52,.198),.020,inlet_finish)
+tube("Silencer",(.426,.51,.198),(.426,1.01,.202),.042,silencer_finish)
+strap_angles = [math.radians(115 + 310 * index / 32) for index in range(33)]
 for y in (.59,.93):
-    tube("Silencer strap",(.426,y-.009,.20),(.426,y+.009,.20),.044,v.DARK)
-    box("Exhaust mounting tab",(.398,y,.267),(.050,.030,.017),v.METAL,.004)
-    box("Exhaust rubber isolator",(.414,y,.252),(.024,.027,.038),v.RUBBER,.005)
-    v.cylinder("Exhaust hanger bolt",(.428,y,.259),.006,.011,v.METAL,True,6,root)
+    center_z = .198 + (y-.51)*.008
+    for label, radii, half_width, finish in (
+        ("Silencer clamp liner", (.0415,.046), .014, v.RUBBER),
+        ("Formed silencer clamp", (.045,.049), .011, v.METAL),
+    ):
+        outline = []
+        for radius, angles in zip(radii, (strap_angles, strap_angles[::-1])):
+            arc = [(radius*math.cos(angle),radius*math.sin(angle)) for angle in angles]
+            if label == "Formed silencer clamp":
+                arc = [(arc[0][0],.064), *arc, (arc[-1][0],.064)]
+            outline.extend(arc)
+        v.profile_loft(label, [
+            [(.426+x,depth,center_z+z) for x,z in outline]
+            for depth in (y-half_width,y+half_width)
+        ],finish,root,unwrap=True)
+    box("Exhaust mounting tab",(.392,y,center_z+.069),(.055,.027,.012),v.METAL,.004)
+    box("Exhaust rubber isolator",(.393,y,center_z+.091),(.022,.026,.037),v.RUBBER,.005)
+    v.cylinder("Exhaust hanger bolt",(.426,y,center_z+.057),.006,.050,v.DARK,True,6,root)
+    v.cylinder("Exhaust hanger washer",(.451,y,center_z+.057),.009,.006,v.METAL,True,16,root)
 
+# Punch the cooling slots through a single formed guard.
+guard_finish = v.material("Satin stainless heat shield", (.44,.46,.48), .76,.38)
+for y in (.644,.909):
+    tube("Heat shield spacer",(.459,y,.199),(.485,y,.199),.013,v.METAL)
+guard = box("Perforated exhaust heat shield",(.487,.776,.201),
+            (.013,.323,.082),guard_finish,.004)
+for index in range(8):
+    y = .659 + index * .0335
+    punch = box("Cooling slot punch",(.487,y,.201),
+                (.060,.017,.049),guard_finish,.006)
+    bpy.context.view_layer.objects.active = guard
+    slot = guard.modifiers.new("Cooling slot", 'BOOLEAN')
+    slot.operation = 'DIFFERENCE'
+    slot.object = punch
+    bpy.ops.object.modifier_apply(modifier=slot.name)
+    bpy.data.objects.remove(punch,do_unlink=True)
+for y in (.644,.909):
+    bolt = v.cylinder("Heat shield mounting screw",(.494,y,.201),
+                      .0055,.004,v.DARK,False,12,root)
+    bolt.rotation_euler.y = math.pi/2
 outlet_base = Vector((.426,1.006,.202))
 outlet_axis = Vector((0,.114,-.008)).normalized()
 outlet_up = Vector((1,0,0)).cross(outlet_axis)
@@ -574,7 +701,7 @@ for distance,radius in outlet_profile:
         center + radius*Vector((1,0,0))*math.cos(math.tau*i/48) +
         radius*outlet_up*math.sin(math.tau*i/48) for i in range(48)
     ])
-v.profile_loft("Rolled exhaust outlet",outlet_rings+[outlet_rings[0]],v.METAL,root,close_ends=False)
+v.profile_loft("Rolled exhaust outlet",outlet_rings+[outlet_rings[0]],outlet_finish,root,close_ends=False)
 tube("Recessed exhaust bore",outlet_base+.007*outlet_axis,
      outlet_base+.009*outlet_axis,.017,v.BLACK)
 # A trailing rubber flap hangs from the deck behind the single rear tyre.
@@ -608,25 +735,117 @@ for side in (-1,1):
     box("Rear indicator housing",(side*.237,1.157,.423),(.099,.037,.057),v.DARK,.009)
     box("Rear indicator lens",(side*.237,1.18,.423),(.088,.018,.047),amber,.008)
 box("Rear registration bracket",(0,1.162,.342),(.242,.015,.077),v.DARK,.006)
-box("Rear registration plate",(0,1.171,.342),(.231,.007,.068),v.PAINT_WHITE,.005)
-box("Registration blue field",(.098,1.175,.342),(.025,.002,.057),v.POLICE_BLUE,.002)
-for name, value, x, z, size, finish in (
-    ("Registration characters","SHP 073",-.012,.331,.030,v.BLACK),
-    ("Registration country letter","S",.098,.321,.014,v.PAINT_WHITE),
-):
-    glyph = v.text_obj(name,value,(x,1.178,z),size,finish,root=root,flat=True)
-    glyph.rotation_euler = (math.pi/2,0,math.pi)
-    glyph.location.x += (min(vertex.co.x for vertex in glyph.data.vertices) +
-                         max(vertex.co.x for vertex in glyph.data.vertices)) / 2
+def printed_enamel(panel, width, height, background, lettering, *, country_field=False):
+    """Rasterize Blender's own font into a packed print on the panel's rear face."""
+    columns = 768
+    rows = round(columns * height / width)
+    rgb = np.broadcast_to(np.array(background, dtype=np.float32), (rows, columns, 3)).copy()
+    if country_field:
+        rgb[:, :round(columns*.115)] = (.10,.27,.54)
+    for inscription, center_x, center_y, span, color in lettering:
+        font = bpy.data.curves.new("Panel lettering outline", "FONT")
+        font.body = inscription
+        font.resolution_u = 10
+        text = bpy.data.objects.new("Artwork raster source", font)
+        bpy.context.collection.objects.link(text)
+        evaluated = text.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        glyphs = evaluated.to_mesh()
+        glyphs.calc_loop_triangles()
+        points = np.array([(vertex.co.x, vertex.co.y) for vertex in glyphs.vertices])
+        low, high = points.min(axis=0), points.max(axis=0)
+        points = (points - (low+high)*.5) * (span*columns/(high[0]-low[0]))
+        points += (center_x*columns, center_y*rows)
+        for tri in glyphs.loop_triangles:
+            triangle = points[list(tri.vertices)]
+            x0,y0 = np.floor(triangle.min(axis=0)).astype(int)
+            x1,y1 = np.ceil(triangle.max(axis=0)).astype(int)
+            x0,x1 = max(0,x0), min(columns,x1)
+            y0,y1 = max(0,y0), min(rows,y1)
+            x,y = np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5)
+            sides = [(right[0]-left[0])*(y-left[1]) - (right[1]-left[1])*(x-left[0])
+                     for left,right in zip(triangle,np.roll(triangle,-1,axis=0))]
+            inside = np.logical_and.reduce([side>=0 for side in sides])
+            inside |= np.logical_and.reduce([side<=0 for side in sides])
+            rgb[y0:y1,x0:x1][inside] = color
+        evaluated.to_mesh_clear()
+        bpy.data.objects.remove(text,do_unlink=True)
+        bpy.data.curves.remove(font)
+    pixels = np.ones((rows,columns,4),dtype=np.float32)
+    pixels[:,:,:3] = rgb
+    image = bpy.data.images.new(panel.name+" artwork",width=columns,height=rows,alpha=False)
+    image.pixels.foreach_set(pixels.ravel())
+    image.pack()
+    finish = v.material(panel.name+" printed enamel",(1,1,1),.08,.44)
+    panel.data.materials.append(finish)
+    uv = panel.data.uv_layers.new(name="Rear enamel artwork")
+    for face in panel.data.polygons:
+        if face.normal.y > .85:
+            face.material_index = 1
+        for loop_index in face.loop_indices:
+            local = panel.data.vertices[panel.data.loops[loop_index].vertex_index].co
+            uv.data[loop_index].uv = (.5-local.x/width,.5+local.z/height)
+    texture = finish.node_tree.nodes.new("ShaderNodeTexImage")
+    texture.image = image
+    texture.extension = "EXTEND"
+    coordinates = finish.node_tree.nodes.new("ShaderNodeUVMap")
+    coordinates.uv_map = uv.name
+    shader = next(node for node in finish.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    finish.node_tree.links.new(coordinates.outputs["UV"],texture.inputs["Vector"])
+    finish.node_tree.links.new(texture.outputs["Color"],shader.inputs["Base Color"])
+
+
+plate = box("Rear registration plate",(0,1.171,.342),(.231,.007,.068),v.PAINT_WHITE,.005)
+printed_enamel(plate,.231,.068,(.94,.934,.89),
+               [("SHP 073",.553,.51,.73,(.066,.071,.074)),
+                ("S",.056,.29,.035,(.92,.94,.96))],country_field=True)
 for x in (-.106,.106):
     screw = v.cylinder("Registration mounting screw",(x,1.177,.364),
                        .003,.003,v.METAL,False,12,root)
     screw.rotation_euler.x = math.pi/2
-badge = v.text_obj("Norrsjö Shoppa rear badge", "NORRSJÖ SHOPPA",
-                   (0,1.163,.476), .026, v.METAL, root=root)
-badge.rotation_euler = (math.pi/2,0,math.pi)
-badge.location.x = (min(vertex.co.x for vertex in badge.data.vertices) +
-                    max(vertex.co.x for vertex in badge.data.vertices)) / 2
+badge = box("Norrsjö Shoppa rear badge",(0,1.163,.483),(.246,.010,.030),v.DARK,.004)
+printed_enamel(badge,.246,.030,(.14,.156,.160),
+               [("NORRSJÖ SHOPPA",.50,.50,.89,(.84,.85,.82))])
+# Unwrap the final bevel geometry so glTF does not inherit collapsed UV corners.
+body_panels = [bpy.data.objects[name] for name in ("Tilting wedge front", "Pressed chassis")]
+bpy.ops.object.select_all(action="DESELECT")
+for panel in body_panels:
+    panel.select_set(True)
+bpy.context.view_layer.objects.active = body_panels[0]
+bpy.ops.object.convert(target="MESH")
+bonnet = bpy.data.objects["Tilting wedge front"]
+triangulation = bonnet.modifiers.new("Triangulate curved panel for UV", "TRIANGULATE")
+triangulation.keep_custom_normals = True
+bpy.context.view_layer.objects.active = bonnet
+bpy.ops.object.modifier_apply(modifier=triangulation.name)
+repair_uv = {"Tilting wedge front", "Pressed chassis", "Rear grab rail",
+             "Perforated exhaust heat shield"}
+unwrap_parts = [part for part in root.children_recursive
+                if part.type == "MESH" and (not part.data.uv_layers or part.name in repair_uv)]
+bpy.ops.object.select_all(action="DESELECT")
+for part in unwrap_parts:
+    part.select_set(True)
+bpy.context.view_layer.objects.active = unwrap_parts[0]
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=.015)
+bpy.ops.object.mode_set(mode="OBJECT")
+# Reserve a narrow island strip for acute bevel triangles that the unwrap collapses.
+bonnet_uv = bonnet.data.uv_layers.active
+for loop in bonnet_uv.data:
+    loop.uv *= .97
+repair_index = 0
+for face in bonnet.data.polygons:
+    loops = list(face.loop_indices)
+    points = [bonnet_uv.data[index].uv for index in loops]
+    double_area = sum(left.cross(right) for left,right in zip(points,points[1:]+points[:1]))
+    if abs(double_area) >= 1e-10:
+        continue
+    y = .010 + repair_index*.010
+    for loop_index, point in zip(loops, ((.980,y),(.988,y),(.980,y+.008))):
+        bonnet_uv.data[loop_index].uv = point
+    repair_index += 1
+bpy.context.preferences.filepaths.save_version = 0
+bpy.ops.wm.save_as_mainfile(filepath=str(project / "source_blender" / "ShoppingTrike.blend"))
 v.export_vehicle(root,"shopping_trike.glb")
 if os.getenv("SHOPPER_PORTRAIT"):
     scene=bpy.context.scene

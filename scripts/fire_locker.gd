@@ -3,6 +3,9 @@ extends Node3D
 var work_lights: Array[SpotLight3D] = []
 var reflector_finish := StandardMaterial3D.new()
 var panel: MeshInstance3D
+var couplings := Node3D.new()
+var equipment_case: Node3D
+var hose_pack: Node3D
 var fittings: Array[MeshInstance3D] = []
 var closed_height := 0.0
 var dispatch := Label3D.new()
@@ -70,23 +73,135 @@ func fit(model: Node3D) -> void:
 		fittings.append(part)
 	panel.set_meta("closed_y",panel.position.y)
 	_shape_side_lockers(carrier)
-	# Show the wound supply hose against the dark liner as the panel retracts.
+	_fit_supply_hose()
+	_fit_coupling_panel()
+	equipment_case = make_equipment_case(self,Vector3(-1.106,1.66,panel.position.z-.65),.74)
+	equipment_case.rotation.y = -PI*.5
+	equipment_case.hide()
+
+func _fit_supply_hose() -> void:
+	hose_pack = Node3D.new()
+	hose_pack.name = "Secured supply hose"
+	hose_pack.position = Vector3(-1.135, 1.76, panel.position.z)
+	add_child(hose_pack)
+	hose_pack.hide()
+	var canvas := StandardMaterial3D.new()
+	canvas.albedo_color = Color("#cba852")
+	canvas.roughness = .91
+	preload("res://art/surfaces/model_finish.gd").apply(canvas, "weave")
+	canvas.uv2_scale = Vector3.ONE * 13.0
+	var strap := StandardMaterial3D.new()
+	strap.albedo_color = Color("#932f30")
+	strap.roughness = .88
+	preload("res://art/surfaces/model_finish.gd").apply(strap, "weave")
+	var fastener := StandardMaterial3D.new()
+	fastener.albedo_color = Color("#a2aab0")
+	fastener.metallic = .72
+	fastener.roughness = .38
+	var coil := MeshInstance3D.new()
+	coil.name = "Continuous wound hose"
+	coil.mesh = _supply_hose_mesh()
+	coil.material_override = canvas
+	hose_pack.add_child(coil)
+	_locker_trim(hose_pack, "Hose webbing restraint", Vector3(.012,.708,.040), Vector3(-.026,0,-.076), strap)
+	for y in [-.355,.355]:
+		_locker_trim(hose_pack, "Hose restraint anchor", Vector3(.035,.035,.065), Vector3(-.008,y,-.076), fastener)
+	_locker_trim(hose_pack, "Hose restraint buckle", Vector3(.017,.039,.061), Vector3(-.035,.10,-.076), fastener)
+	_locker_trim(hose_pack, "Folded webbing tail", Vector3(.008,.066,.029), Vector3(-.047,.07,-.076), strap)
+
+
+func _supply_hose_mesh() -> ArrayMesh:
+	const STEPS := 180
+	const PROFILE_SIDES := 8
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for step in range(STEPS + 1):
+		var fraction := float(step) / STEPS
+		var angle := TAU * 4.65 * fraction + PI * .58
+		var radial := Vector3(0, cos(angle), sin(angle))
+		var center := radial * lerpf(.091, .329, fraction)
+		for corner in PROFILE_SIDES:
+			var profile_angle := TAU * corner / PROFILE_SIDES
+			var x := cos(profile_angle)
+			var r := sin(profile_angle)
+			mesh.set_normal((Vector3.RIGHT * x / .017 + radial * r / .022).normalized())
+			mesh.add_vertex(center + Vector3.RIGHT * x * .017 + radial * r * .022)
+	for step in STEPS:
+		for corner in PROFILE_SIDES:
+			var a := step * PROFILE_SIDES + corner
+			var b := a + PROFILE_SIDES
+			var d := step * PROFILE_SIDES + (corner + 1) % PROFILE_SIDES
+			var c := d + PROFILE_SIDES
+			for index in [a,b,c,a,c,d]:
+				mesh.add_index(index)
+	return mesh.commit()
+
+static func make_equipment_case(parent: Node3D, at: Vector3, size_factor := 1.0) -> Node3D:
+	var case_root := Node3D.new()
+	case_root.name = "Protected rescue equipment case"
+	case_root.position = at
+	case_root.scale = Vector3.ONE*size_factor
+	parent.add_child(case_root)
+	var shell := StandardMaterial3D.new()
+	shell.albedo_color = Color("#a83b30")
+	shell.roughness = .68
 	var rubber := StandardMaterial3D.new()
-	rubber.albedo_color = Color("#bf9656")
-	rubber.roughness = .86
-	for i in 5:
-		var coil := MeshInstance3D.new()
-		var tube := TorusMesh.new()
-		tube.outer_radius = .12+i*.065
-		tube.inner_radius = tube.outer_radius-.061
-		tube.rings = 32
-		tube.ring_segments = 8
-		coil.mesh = tube
-		coil.material_override = rubber
-		coil.rotation.z = PI*.5
-		coil.scale.y = .26
-		coil.position = Vector3(-1.151,1.64,panel.position.z)
-		add_child(coil)
+	rubber.albedo_color = Color("#272a29")
+	rubber.roughness = .94
+	_locker_trim(case_root,"Equipment case shell",Vector3(.58,.24,.33),Vector3.ZERO,shell)
+	_locker_trim(case_root,"Equipment case lid seal",Vector3(.584,.018,.334),
+		Vector3(0,.039,0),rubber)
+	var bumper := SphereMesh.new()
+	bumper.radius = .043
+	bumper.height = .086
+	bumper.radial_segments = 12
+	bumper.rings = 6
+	bumper.material = rubber
+	for x in [-.268,.268]:
+		for z in [-.144,.144]:
+			for y in [-.092,.092]:
+				var cap := MeshInstance3D.new()
+				cap.name = "Rounded rubber case corner"
+				cap.mesh = bumper
+				cap.position = Vector3(x,y,z)
+				case_root.add_child(cap)
+	for x in [-.19,.19]:
+		_locker_trim(case_root,"Equipment case latch",Vector3(.047,.065,.028),
+			Vector3(x,.033,.171),rubber)
+	_locker_trim(case_root,"Equipment case handle",Vector3(.166,.031,.037),
+		Vector3(0,-.023,.18),rubber)
+	return case_root
+
+
+func _fit_coupling_panel() -> void:
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#aeb6ba")
+	steel.metallic = .73
+	steel.roughness = .39
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("#282f33")
+	add_child(couplings)
+	couplings.hide()
+	var center := Vector3(-1.139,2.24,panel.position.z)
+	_locker_trim(couplings,"Hose coupling panel",Vector3(.028,.26,.61),center,dark)
+	for outlet in [Vector2(-.19,.079),Vector2(.016,.052),Vector2(.192,.036)]:
+		var at := center+Vector3(-.023,0,outlet.x)
+		var rim := TorusMesh.new()
+		rim.inner_radius = outlet.y*.62
+		rim.outer_radius = outlet.y
+		rim.rings = 20
+		rim.ring_segments = 8
+		rim.material = steel
+		var collar := MeshInstance3D.new()
+		collar.name = "Hose coupling collar"
+		collar.mesh = rim
+		collar.rotation.z = PI*.5
+		collar.position = at
+		couplings.add_child(collar)
+		for edge in [-1,1]:
+			_locker_trim(couplings,"Hose coupling lug",Vector3(.037,.038,.03),
+				at+Vector3(0,0,edge*outlet.y*.91),steel)
+
 
 func _shape_side_lockers(carrier: Node3D) -> void:
 	# Longitudinal bay boundaries, measured in the model's local coordinates.
@@ -96,6 +211,9 @@ func _shape_side_lockers(carrier: Node3D) -> void:
 	slat_edge.roughness = .46
 	var old_edges := PackedFloat32Array([.78, -.88, -2.09, -3.27])
 	var new_edges := PackedFloat32Array([.78, -1.41, -2.66, -3.27])
+	var seal := StandardMaterial3D.new()
+	seal.albedo_color = Color("#282b2a")
+	seal.roughness = .93
 	for part in carrier.get_children():
 		if not part is MeshInstance3D: continue
 		var label := String(part.name)
@@ -120,9 +238,30 @@ func _shape_side_lockers(carrier: Node3D) -> void:
 		elif label.begins_with("Roller shutter"):
 			var shutter_bounds: AABB = moved * part.get_aabb()
 			_fit_checker_band(carrier, shutter_bounds, part == panel)
+			for edge in [shutter_bounds.position.z,shutter_bounds.end.z]:
+				_locker_trim(carrier,"Fixed shutter rubber seal",
+					Vector3(.020,shutter_bounds.size.y,.028),
+					Vector3(signf(centre.x)*1.194,shutter_bounds.get_center().y,edge),seal)
+		elif label.begins_with("Shutter lift handle") and absf(centre.x) > 1.14:
+			var grip_bounds: AABB = moved * part.get_aabb()
+			_locker_trim(part,"Shutter handle rubber grip",
+				Vector3(.025,.036,grip_bounds.size.z*.70/absf(moved.basis.z.z)),
+				Vector3(signf(centre.x)*.014,0,0),seal)
+
+static func _locker_trim(parent: Node3D, label: String, size: Vector3, at: Vector3, finish: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = finish
+	var part := MeshInstance3D.new()
+	part.name = label
+	part.mesh = mesh
+	part.position = at
+	parent.add_child(part)
+
 
 func _fit_checker_band(carrier: Node3D, bounds: AABB, retracts: bool) -> void:
 	var band := MeshInstance3D.new()
+	band.name = "Locker reflective checker band"
 	var strip := BoxMesh.new()
 	strip.size = Vector3(.006, .34, bounds.size.z - .015)
 	band.mesh = strip
@@ -133,7 +272,7 @@ func _fit_checker_band(carrier: Node3D, bounds: AABB, retracts: bool) -> void:
 	tape.shader = preload("res://environment/fire_checker.gdshader")
 	tape.set_shader_parameter("offset_z", band.position.z)
 	band.material_override = tape
-	carrier.add_child(band)
+	carrier.add_child(band, true)
 	if retracts:
 		band.set_meta("closed_y", band.position.y)
 		fittings.append(band)
@@ -202,6 +341,9 @@ func advance(delta: float, opening: bool, reversing := false) -> void:
 	var next := move_toward(lift,closed_height-.055 if opening else 0.0,delta*1.6)
 	if next == lift: return
 	lift = next
+	couplings.visible = lift > .45
+	equipment_case.visible = lift > .65
+	hose_pack.visible = lift > .38
 	var centre := float(panel.get_meta("closed_y"))
 	var top := centre + closed_height*.5
 	panel.position.y = centre + lift*.5

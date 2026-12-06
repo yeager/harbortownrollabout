@@ -1,0 +1,429 @@
+"""Generate the editable Volva HT-9 rapid-response SUV and its runtime GLB."""
+
+from math import ceil, cos, pi, sin, sqrt, tau
+from pathlib import Path
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_vehicles import (BLUE_LAMP, DARK, METAL, RUBBER, SOURCE_DIR, attach, clear_scene,
+                            cube, cylinder, export_vehicle, material, mesh_from_rings, text_obj)
+from build_track_coupe import grid, tube
+
+
+# 2020 body dimensions in metres. In Blender the nose points along -Y.
+WHEELBASE = 2.984
+AXLES = (-1.51, -1.51 + WHEELBASE)
+TIRE_RADIUS = .379
+BODY = [
+    (-2.4765, .782, .37, 1.06, 1.113),
+    (-2.422, .860, .29, 1.12, 1.162),
+    (-2.30, .917, .265, 1.16, 1.195),
+    (-2.06, .943, .275, 1.179, 1.211),
+    (-1.55, .959, .29, 1.204, 1.235),
+    (-1.03, .959, .286, 1.218, 1.243),
+    (-.48, .951, .286, 1.220, 1.243),
+    (.26, .955, .286, 1.229, 1.25),
+    (.86, .962, .285, 1.242, 1.259),
+    (1.49, .968, .29, 1.263, 1.278),
+    (1.95, .954, .295, 1.258, 1.280),
+    (2.27, .927, .31, 1.225, 1.249),
+    (2.423, .868, .371, 1.170, 1.212),
+    (2.4765, .796, .425, 1.104, 1.145),
+]
+
+
+def body_section(y, width, sill, shoulder, bonnet):
+    return [
+        (-.82 * width, y, sill), (-.94 * width, y, sill + .065),
+        (-.995 * width, y, sill + .20), (-width, y, .83),
+        (-.985 * width, y, shoulder - .087), (-.944 * width, y, shoulder),
+        (-.71 * width, y, bonnet - .012), (0, y, bonnet),
+        (.71 * width, y, bonnet - .012), (.944 * width, y, shoulder),
+        (.985 * width, y, shoulder - .087), (width, y, .83),
+        (.995 * width, y, sill + .20), (.94 * width, y, sill + .065),
+        (.82 * width, y, sill),
+    ]
+
+
+def cut(body, cutter):
+    bpy.context.view_layer.objects.active = body
+    modifier = body.modifiers.new(cutter.name, "BOOLEAN")
+    modifier.operation = "DIFFERENCE"
+    modifier.solver = "EXACT"
+    modifier.object = cutter
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def panel(name, rows, finish, root, thickness=.009):
+    part = grid(name, rows, finish)
+    attach(part, root)
+    solid = part.modifiers.new("Panel thickness", "SOLIDIFY")
+    solid.thickness = thickness
+    solid.offset = 0.0
+    return part
+
+
+def rod(name, points, radius, finish, root, closed=False):
+    part = tube(name, points, radius, finish)
+    part.data.use_fill_caps = not closed
+    part.data.splines[0].use_cyclic_u = closed
+    return attach(part, root)
+
+
+def glass_material():
+    glazing = material("Smoked blue glazing", (.065, .135, .17), .12, .17)
+    surface = next(node for node in glazing.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    surface.inputs["Alpha"].default_value = .38
+    return glazing
+
+
+def center_word(text):
+    limits = [vertex.co.x for vertex in text.data.vertices]
+    text.data.transform(Matrix.Translation((-.5 * (min(limits) + max(limits)), 0, 0)))
+    return text
+
+
+def side_decals(body, root, green, orange):
+    bpy.context.view_layer.update()
+    shell = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+
+    def project(side, y, z):
+        hit, point, normal, _ = shell.ray_cast(Vector((side * 2, y, z)), Vector((-side, 0, 0)))
+        return tuple(point + normal * .0014) if hit and abs(point.x) > .84 else None
+
+    for side in (-1, 1):
+        for row, (lower, upper) in enumerate(((.63, .825), (.829, 1.029))):
+            for column in range(8):
+                if (column + row) % 2:
+                    continue
+                start = -2.10 + column * .52
+                rows = [[project(side, start + .508 * j / 24, lower + (upper - lower) * i / 8)
+                         for j in range(25)] for i in range(9)]
+                vertices, faces, points = [], [], {}
+                for i in range(8):
+                    for j in range(24):
+                        cell = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
+                        if None in cell:
+                            continue
+                        for point in cell:
+                            if point not in points:
+                                points[point] = len(vertices)
+                                vertices.append(point)
+                        corners = tuple(points[point] for point in cell)
+                        faces.append(corners if side > 0 else corners[::-1])
+                if faces:
+                    mesh = bpy.data.meshes.new("Projected reflector")
+                    mesh.from_pydata(vertices, [], faces)
+                    mesh.materials.append(green)
+                    part = bpy.data.objects.new("Green reflective checker", mesh)
+                    bpy.context.collection.objects.link(part)
+                    part.parent = root
+                    backing = part.modifiers.new("Film against door skin", "SOLIDIFY")
+                    backing.thickness = .002
+        # The strip and its lettering sit on the door rocker between the wheel arches.
+        cube("Orange rocker insert", (side * .921, -.018, .380), (.066, 1.89, .133), orange, .028, root)
+        word = center_word(text_obj("Doctor side marking", "AKUTLÄKARE", (side * .95, .04, .506),
+                                    .103, green, side, root, flat=True))
+        bpy.context.view_layer.update()
+        frame, inverse = word.matrix_world.copy(), word.matrix_world.inverted()
+        for vertex in word.data.vertices:
+            location = frame @ vertex.co
+            target = project(side, location.y, location.z)
+            if target:
+                vertex.co = inverse @ Vector(target)
+
+
+
+def build_rear(root, yellow, orange, red, white, bezel, alloy):
+    # A shallow spoiler caps the steep rear window. The dark lower edge hides the washer.
+    spoiler = cube("Rear roof spoiler", (0, 1.994, 1.719), (1.51, .352, .081), yellow, .038, root)
+    spoiler.rotation_euler.x = -.105
+    cube("Spoiler dark underside", (0, 2.107, 1.679), (1.38, .20, .032), bezel, .014, root)
+    cube("High mounted stop lens", (0, 2.209, 1.688), (.643, .032, .022), red, .009, root)
+    pivot = cylinder("Rear wiper spindle", (-.164, 2.249, 1.326), .032, .040, bezel,
+                     False, 24, root)
+    pivot.rotation_euler.x = pi / 2
+    rod("Rear wiper arm", [(-.164, 2.272, 1.329), (-.092, 2.262, 1.361),
+        (.166, 2.250, 1.374)], .014, bezel, root)
+    rod("Rear wiper blade", [(-.004, 2.236, 1.365), (.194, 2.228, 1.377),
+        (.406, 2.207, 1.389)], .010, DARK, root)
+    rod("Tailgate panel shut line", [(-.717, 2.481, 1.117), (-.705, 2.481, .831),
+        (-.675, 2.481, .656), (-.586, 2.481, .622), (.586, 2.481, .622),
+        (.675, 2.481, .656), (.705, 2.481, .831), (.717, 2.481, 1.117)], .0048, bezel, root)
+    cube("Tailgate inset handle", (0, 2.491, .916), (.235, .025, .049), bezel, .010, root)
+    cube("Tailgate rear camera window", (-.107, 2.505, .905), (.038, .014, .031),
+         DARK, .005, root)
+    title = center_word(text_obj("Volva tailgate badge", "V O L V A", (0, 2.480, 1.004),
+                                 .058, alloy, root=root, flat=True))
+    title.rotation_euler = (pi / 2, 0, pi)
+    cube("Moulded dark rear valance", (0, 2.43, .438), (1.63, .155, .201), bezel, .052, root)
+    rod("Rear bumper satin load edge", [(-.685, 2.473, .606), (-.53, 2.504, .583),
+        (.53, 2.504, .583), (.685, 2.473, .606)], .006, alloy, root)
+    deep_red = material("Dark red rear optical housing", (.235, .006, .012), .04, .23)
+    for side in (-1, 1):
+        s = float(side)
+        # Keep the thick lower optical assembly separate from the thin D-pillar guide.
+        housing = cube("Tail lamp lower wrap housing", (s * .787, 2.456, 1.005),
+                       (.154, .143, .249), deep_red, .035, root)
+        housing.rotation_euler.z = s * .23
+        guide = [(s * .744, 1.956, 1.664), (s * .785, 2.091, 1.495),
+                 (s * .836, 2.270, 1.282), (s * .841, 2.379, 1.195),
+                 (s * .771, 2.499, 1.130), (s * .748, 2.521, 1.078),
+                 (s * .747, 2.525, .939), (s * .731, 2.521, .905)]
+        rod("Tail lamp red outer light guide", guide, .033, red, root)
+        cube("Tail lamp rear red lens field", (s * .802, 2.511, 1.005),
+             (.051, .022, .153), red, .009, root)
+        cube("Tail lamp clear reverse strip", (s * .799, 2.524, 1.047),
+             (.057, .013, .018), white, .004, root)
+        reflector = cube("Rear bumper red reflector", (s * .623, 2.504, .529),
+                         (.222, .024, .036), red, .010, root)
+        reflector.rotation_euler.z = -s * .13
+        trim = cube("Metal rear outlet bezel", (s * .637, 2.501, .399), (.240, .065, .087),
+                    alloy, .023, root)
+        cut(trim, cube("Rear outlet opening", (s * .637, 2.519, .399), (.195, .116, .053),
+                       None, .014))
+        cube("Exhaust dark inner wall", (s * .637, 2.472, .400), (.208, .018, .059),
+             DARK, .010, root)
+        rod("Orange rear corner marking", [(s * .43, 2.511, .510), (s * .71, 2.501, .512),
+            (s * .81, 2.462, .546)], .012, orange, root)
+    for x in (-.68, -.32, .32, .68):
+        sensor = cylinder("Rear proximity sensor", (x, 2.480, .664), .015, .012, yellow, False, 20, root)
+        sensor.rotation_euler.x = pi / 2
+
+def build():
+    root = bpy.data.objects.new("Volva HT-9", None)
+    bpy.context.collection.objects.link(root)
+    yellow = material("Fluorescent yellow lacquer", (.81, .94, .08), .08, .31)
+    green = material("Teal reflective sheeting", (.009, .235, .179), .06, .36)
+    orange = material("Orange red safety film", (.93, .12, .025), .03, .32)
+    bezel = material("Gloss graphite", (.022, .027, .031), .23, .28)
+    glass = glass_material()
+    red = material("Rear red light guides", (.67, .012, .022), .11, .26, .27)
+    white = material("Cool white light guides", (.82, .93, 1.0), .04, .21, .5)
+    alloy = material("Diamond cut alloy", (.52, .57, .60), .68, .25)
+    upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
+    display = material("Display glass", (.009, .032, .046), .08, .26, .15)
+    body = mesh_from_rings("Stamped panels", BODY, yellow, root, bevel=0, section=body_section)
+    for axle in AXLES:
+        for side in (-1, 1):
+            cutter = cylinder("Wheel housing cut", (side * .875, axle, TIRE_RADIUS), .424, .60,
+                              None, vertices=56)
+            cut(body, cutter)
+    cut(body, cube("Cabin volume", (0, .46, 1.31), (1.53, 3.19, 1.08), None, .13))
+    cut(body, cube("Recess behind grille", (0, -2.49, .935), (1.01, .30, .326), None, .056))
+    side_decals(body, root, green, orange)
+    edge = body.modifiers.new("Stamped edge rounding", "BEVEL")
+    edge.width = .008
+    edge.segments = 2
+    body.modifiers.new("Weighted body normals", "WEIGHTED_NORMAL")
+
+    grille = cube("Recessed graphite grille frame", (0, -2.453, .935), (1.02, .070, .335), bezel, .033, root)
+    cut(grille, cube("Grille aperture", (0, -2.453, .935), (.936, .17, .258), None, .036))
+    cube("Radiator core", (0, -2.349, .934), (.96, .031, .278), DARK, .014, root)
+    for z in (.817, 1.051):
+        cube("Grille vane cross support", (0, -2.418, z), (.944, .091, .032),
+             bezel, .005, root)
+    for slot in range(-9, 10):
+        y = -2.475 + .028 * (1 - (slot / 10) ** 2)
+        cube("Satin grille vane", (slot * .047, y, .935), (.018, .080, .254 - .0015 * abs(slot)),
+             bezel, .006, root)
+    cube("Low intake", (0, -2.475, .515), (1.09, .069, .172), bezel, .026, root)
+    cube("Number plate backing", (0, -2.506, .693), (.47, .026, .111), bezel, .010, root)
+    cube("Number plate", (0, -2.523, .693), (.44, .012, .091), white, .008, root)
+    reg = text_obj("Front fleet plate", "MED 90A", (0, -2.5325, .663), .061, bezel, root=root, flat=True)
+    center_word(reg)
+    reg.rotation_euler = (pi / 2, 0, 0)
+    for side in (-1, 1):
+        s = float(side)
+        headlamp = cube("Headlamp optical housing", (s * .659, -2.457, 1.073),
+                        (.333, .116, .166), bezel, .043, root)
+        headlamp.rotation_euler.z = s * .16
+        rod("Headlamp horizontal daytime guide",
+            [(s * .524, -2.522, 1.078), (s * .683, -2.511, 1.10), (s * .811, -2.485, 1.126)],
+            .013, white, root)
+        rod("Headlamp transverse guide", [(s * .694, -2.508, 1.051), (s * .694, -2.508, 1.136)],
+            .010, white, root)
+        for x in (.574, .625):
+            optic = cylinder("Headlamp projector lens", (s * x, -2.518, 1.041), .021, .014,
+                             alloy, False, 24, root)
+            optic.rotation_euler.x = pi / 2
+        cube("Outboard bumper intake", (s * .693, -2.455, .590), (.257, .084, .154), bezel, .036, root)
+        rod("Orange front apron", [(s * .37, -2.493, .467), (s * .58, -2.497, .377),
+            (s * .808, -2.447, .452)], .025, orange, root)
+
+    hood_label = center_word(text_obj("Bonnet doctor marking", "AKUTLÄKARE", (0, -2.046, 1.215),
+                                      .121, green, root=root, flat=True))
+    hood_label.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
+    shell = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    for vertex in hood_label.data.vertices:
+        location = hood_label.location + vertex.co
+        hit, surface, _, _ = shell.ray_cast(Vector((location.x, location.y, 2.0)), Vector((0, 0, -1)))
+        if hit:
+            vertex.co.z = surface.z + .0021 - hood_label.location.z
+    cube("Bonnet medical badge", (0, -1.637, 1.237), (.307, .307, .020), green, .034, root)
+    for width, length in ((.172, .047), (.047, .172)):
+        cube("Bonnet medical cross", (0, -1.637, 1.249), (width, length, .009), white, .008, root)
+    # The window line changes pitch at the windscreen, B-pillar and tailgate.
+    bottom = [(.865, -1.13, 1.218), (.907, -.54, 1.229), (.912, .17, 1.242),
+              (.899, 1.20, 1.266), (.818, 2.224, 1.286)]
+    top = [(.744, -.59, 1.699), (.791, -.38, 1.737), (.799, .17, 1.751),
+           (.788, 1.20, 1.742), (.733, 1.926, 1.681)]
+    mesh_from_rings("Painted steel roof", [
+        (-.605, .747, 1.681, 1.683, 1.694), (-.40, .79, 1.723, 1.730, 1.748),
+        (.15, .803, 1.735, 1.745, 1.776), (1.31, .783, 1.713, 1.730, 1.757),
+        (1.94, .741, 1.656, 1.673, 1.694)], yellow, root, bevel=.008,
+        section=lambda y, w, low, eave, peak: [(-w, y, low), (-w, y, eave), (-w * .72, y, peak-.009),
+            (0, y, peak), (w * .72, y, peak-.009), (w, y, eave), (w, y, low)])
+    for side in (-1, 1):
+        def on_side(position):
+            return side * position[0], position[1], position[2]
+        for first in range(4):
+            rows = []
+            for outline, drop in ((bottom, 0.0), (top, .025)):
+                left = Vector(on_side(outline[first]))
+                right = Vector(on_side(outline[first + 1]))
+                inset = min(.18, .023 / (right - left).length)
+                rows.append([left.lerp(right, fraction) - Vector((0, 0, drop))
+                             for fraction in (inset, 1 - inset)])
+            if side < 0:
+                rows = [row[::-1] for row in rows]
+            panel("Side safety glass", rows, glass, root)
+        for index in range(len(top)):
+            radius = .033 if index in (0, 4) else .022
+            rod("Painted window pillar", [on_side(bottom[index]), on_side(top[index])], radius, yellow, root)
+        rod("Window waist gasket", [on_side(point) for point in bottom], .018, bezel, root)
+        rod("Roof side rail", [(side * .685, -.39, 1.753), (side * .685, -.27, 1.808),
+            (side * .685, 1.40, 1.809), (side * .685, 1.58, 1.752)], .018, bezel, root)
+        for y in (-.545, .614):
+            cube("Door handle", (side * .951, y, 1.087), (.070, .165, .043), bezel, .018, root)
+        cube("Mirror body", (side * .997, -.93, 1.24), (.154, .207, .115), bezel, .042, root)
+        cube("Mirror orange stripe", (side * .998, -.984, 1.212), (.155, .111, .023), orange, .008, root)
+        cube("Door mirror glass", (side * .994, -.821, 1.245), (.119, .014, .079), alloy, .007, root)
+    for index, name in [(0, "Raked front windscreen"), (-1, "Tailgate glass")]:
+        lower, upper = bottom[index], top[index]
+        rows = []
+        for point in (lower, upper):
+            rows.append([(point[0] * u, point[1] + (-1 if index == 0 else 1) * .052 * (1 - u * u), point[2])
+                         for u in (-1, -.75, -.5, -.25, 0, .25, .5, .75, 1)])
+        panel(name, rows if index == -1 else rows[::-1], glass, root)
+    build_rear(root, yellow, orange, red, white, bezel, alloy)
+    cube("Tailgate plate trim", (0, 2.462, .828), (.61, .060, .153), bezel, .026, root)
+    cube("Tailgate registration face", (0, 2.499, .829), (.421, .015, .087), white, .008, root)
+    label = text_obj("Rear fleet plate", "MED 90A", (0, 2.510, .799), .058, bezel, root=root, flat=True)
+    center_word(label)
+    label.rotation_euler = (pi / 2, 0, pi)
+    cube("Blue lightbar mounting feet", (0, -.16, 1.771), (.78, .135, .051), bezel, .015, root)
+    cube("Low-profile lightbar housing", (0, -.16, 1.825), (1.37, .168, .083), bezel, .024, root)
+    for side in (-1, 1):
+        cube("Blue lightbar outer lens", (side * .491, -.165, 1.84), (.337, .168, .061),
+             material("Blue warning lens unlit", (.039, .168, .31), .08, .20), .018, root)
+        for index in range(5):
+            cube("Lightbar LED cell", (side * (.35 + index * .062), -.249, 1.833),
+                 (.036, .015, .026), BLUE_LAMP, .004, root)
+
+    # Four independently centered 20-inch wheel assemblies.
+    for axle, longitudinal in zip(AXLES, ("Front", "Rear")):
+        for side in (-1, 1):
+            pivot = bpy.data.objects.new(f"Wheel {longitudinal} {'L' if side > 0 else 'R'}", None)
+            bpy.context.collection.objects.link(pivot)
+            pivot.parent = root
+            pivot.location = (side * .835, axle, TIRE_RADIUS)
+            def wheel_cylinder(name, x, radius, width, finish):
+                item = cylinder(name, (x, 0, 0), radius, width, finish, True, 48)
+                item.parent = pivot
+                return item
+            wheel_cylinder("Touring tire", 0, TIRE_RADIUS, .248, RUBBER)
+            wheel_cylinder("Rim barrel", side * .123, .256, .018, alloy)
+            wheel_cylinder("Recessed graphite wheel face", side * .134, .243, .015, bezel)
+            for index in range(10):
+                angle = tau * index / 10
+                spoke = cube("Machined split spoke", (side * .148, .155 * cos(angle), .155 * sin(angle)),
+                             (.026, .173, .033), alloy, .008)
+                spoke.rotation_euler.x = angle + .22
+                spoke.parent = pivot
+            wheel_cylinder("Center cap", side * .142, .077, .035, alloy)
+
+    cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
+    cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), bezel, .093, root)
+    cube("Brushed dashboard crossbar", (0, -.66, 1.095), (1.40, .020, .033), alloy, .009, root)
+    cube("Portrait display surround", (0, -.641, 1.109), (.233, .068, .322), bezel, .027, root)
+    cube("Portrait touchscreen", (0, -.603, 1.110), (.153, .014, .253), display, .011, root)
+    cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), bezel, .030, root)
+    cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
+    for side in (-1, 1):
+        for y in (.072, 1.104):
+            cube("Contoured seat cushion", (side * .433, y, .921), (.441, .506, .156), upholstery, .075, root)
+            back = cube("Seat back with side bolster", (side * .433, y + .199, 1.197), (.438, .164, .515),
+                        upholstery, .075, root)
+            back.rotation_euler.x = -.10
+            cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
+        cube("Cabin side door trim", (side * .758, .33, .995), (.08, 2.46, .245), bezel, .034, root)
+    wheel_center = Vector((.45, -.464, 1.204))
+    wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
+                    -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
+    rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
+    for angle in (0, pi, pi * 1.5):
+        endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
+        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
+    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
+    cube("Center tunnel and armrest", (0, -.006, .991), (.272, .811, .244), bezel, .065, root)
+    cube("Short gear selector", (0, -.240, 1.140), (.062, .081, .101), alloy, .023, root)
+    cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
+    for side in (-1, 1):
+        cube("Drawer face", (side * .309, 2.126, 1.013), (.596, .035, .262), alloy, .018, root)
+        cube("Medical pack", (side * .350, 1.816, 1.267), (.446, .326, .142),
+             red if side > 0 else green, .034, root)
+    return root
+
+
+def finish_meshes(vehicle):
+    """Clean manufactured seams and lay out untextured parts for later material work."""
+    bpy.ops.object.select_all(action="DESELECT")
+    parts = [obj for obj in vehicle.children_recursive if obj.type in {"MESH", "CURVE"}]
+    for obj in parts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.convert(target="MESH")
+    for obj in parts:
+        mesh = obj.data
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-5)
+        bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=1e-5)
+        if any(len(face.verts) > 4 for face in bm.faces):
+            bmesh.ops.triangulate(bm, faces=[face for face in bm.faces if len(face.verts) > 4],
+                                  ngon_method="BEAUTY")
+        for face in list(bm.faces):
+            if face.calc_area() < 1e-9:
+                bm.faces.remove(face)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        uv = mesh.uv_layers.active or mesh.uv_layers.new(name="Panel UV")
+        size = ceil(sqrt(len(mesh.polygons)))
+        for face in mesh.polygons:
+            normal = face.normal
+            axis = max(range(3), key=lambda i: abs(normal[i]))
+            u, v = [i for i in range(3) if i != axis]
+            points = [mesh.vertices[mesh.loops[index].vertex_index].co for index in face.loop_indices]
+            low_u, low_v = min(point[u] for point in points), min(point[v] for point in points)
+            extent = max(max(point[u] for point in points) - low_u, max(point[v] for point in points) - low_v, 1e-6)
+            for index, point in zip(face.loop_indices, points):
+                uv.data[index].uv = ((face.index % size + .10 + .80 * (point[u] - low_u) / extent) / size,
+                                     (face.index // size + .10 + .80 * (point[v] - low_v) / extent) / size)
+
+
+if __name__ == "__main__":
+    clear_scene()
+    vehicle = build()
+    finish_meshes(vehicle)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
+    export_vehicle(vehicle, "doctor_suv.glb")

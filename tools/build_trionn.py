@@ -1,0 +1,307 @@
+"""Model the Claas-inspired Claars Trionn 530 combine."""
+import math
+from pathlib import Path
+import sys
+
+from mathutils import Vector
+from mathutils.geometry import interpolate_bezier
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import build_vehicles as v
+
+ROOT = Path(__file__).resolve().parents[1]
+bpy = v.bpy
+v.clear_scene()
+root = bpy.data.objects.new("Claars Trionn 530",None)
+bpy.context.collection.objects.link(root)
+green = v.material("Leaf green enamel",(.39,.58,.073),.22,.33)
+ivory = v.material("Pale body panels",(.70,.73,.68),.22,.37)
+red = v.material("Vermilion wheel enamel",(.66,.050,.025),.30,.36)
+glass = v.material("Lightly tinted cab glazing",(.29,.50,.53),.0,.22)
+next(node for node in glass.node_tree.nodes if node.type=="BSDF_PRINCIPLED").inputs["Alpha"].default_value=.22
+
+
+def box(name, at, size, material, bevel=.052, parent=root):
+    return v.cube(name,at,size,material,min(bevel,min(size)*.36),parent)
+
+
+def axle(name, at, radius, length, material, parent=root):
+    return v.cylinder(name,at,radius,length,material,vertices=40,root=parent)
+
+
+def cooling_screen():
+    steel = v.material("Cooling screen graphite rim", (.065,.074,.068),.46,.42)
+    mesh = v.material("Cooling screen perforated steel", (.223,.246,.226),.40,.53)
+    y,z = 2.236,2.945
+    box("Cooling service panel seal",(1.620,y,z),(.040,1.023,.565),v.DARK,.062)
+    box("Cooling service panel",(1.646,y,z),(.039,.993,.534),ivory,.054)
+    axle("Cooling screen recessed backing",(1.677,y+.157,z),.233,.041,v.DARK)
+    bpy.ops.mesh.primitive_torus_add(major_segments=48,minor_segments=10,
+        major_radius=.225,minor_radius=.017,location=(1.711,y+.157,z),
+        rotation=(0,math.pi/2,0))
+    rim = bpy.context.object
+    rim.name = "Cooling screen rolled perimeter"
+    rim.parent = root
+    rim.data.materials.append(steel)
+    for face in rim.data.polygons:
+        face.use_smooth = True
+    for index in range(-9,10):
+        offset = index*.023
+        length = 2*math.sqrt(.223**2-offset**2)
+        box("Cooling screen horizontal mesh bar",(1.707,y+.157,z+offset),
+            (.010,length,.006),mesh,0)
+        box("Cooling screen vertical mesh bar",(1.712,y+.157+offset,z),
+            (.009,.006,length),mesh,0)
+    axle("Cooling screen centre hub",(1.722,y+.157,z),.037,.033,steel)
+    for offset in (-.175,.175):
+        box("Cooling service hinge bracket",(1.663,y-.48,z+offset),
+            (.058,.076,.059),steel,.009)
+        v.cylinder("Cooling service hinge pin",(1.694,y-.492,z+offset),
+                           .021,.072,steel,axis_x=False,vertices=16,root=root)
+    box("Cooling service latch",(1.673,y-.254,z-.012),(.030,.077,.102),steel,.011)
+    box("Cooling service latch grip",(1.695,y-.254,z+.004),(.025,.050,.038),v.DARK,.008)
+
+
+def operator_cab():
+    from mathutils import Vector
+    from build_camping_models import unwrap_body
+
+    upholstery = v.material("Cab graphite woven upholstery",(.115,.128,.126),0,.88)
+    display = v.material("Cab display soft blue",(.162,.330,.388),.04,.36)
+    box("Cab floor", (0,-1.755,2.127),(2.28,1.550,.144),v.DARK,.054)
+    box("Cab rear interior bulkhead",(0,-1.704,2.882),(2.208,.055,1.462),v.DARK,.018)
+    box("Cab front lower sill",(0,-2.490,2.272),(2.153,.103,.155),v.DARK,.023)
+    box("Cab upper windscreen header",(0,-2.492,3.535),(2.151,.089,.092),v.DARK,.018)
+    box("Cab panoramic front pane",(0,-2.490,2.910),(2.058,.022,1.216),glass,.007)
+    for side in (-1,1):
+        box("Cab side pane",(side*1.042,-2.100,2.893),(.022,.751,1.204),glass,.007)
+        box("Cab side window lower rail",(side*1.060,-2.100,2.253),
+            (.067,.792,.115),v.DARK,.014)
+        box("Cab side window upper rail",(side*1.060,-2.100,3.546),
+            (.067,.792,.109),v.DARK,.014)
+        box("Cab rear window jamb",(side*1.055,-1.729,2.884),
+            (.074,.078,1.261),v.DARK,.018)
+    for x,width in ((0,.565),(-.705,.412)):
+        box("Cab seat pedestal",(x,-1.951,2.317),(width*.81,.360,.255),v.DARK,.042)
+        box("Cab seat cushion",(x,-1.974,2.477),(width,.398,.125),upholstery,.042)
+        box("Cab seat cushion insert",(x,-1.972,2.538),(width*.72,.270,.022),v.RUBBER,.009)
+        back = box("Cab seat backrest",(x,-1.803,2.757),
+                   (width*.91,.118,.461),upholstery,.047)
+        back.rotation_euler.x = -.105
+    box("Cab driver headrest",(0,-1.788,3.036),(.287,.108,.122),upholstery,.034)
+    box("Cab armrest pedestal",(.541,-1.906,2.403),(.137,.287,.436),v.DARK,.026)
+    box("Cab armrest switch panel",(.503,-1.926,2.668),(.300,.413,.157),v.DARK,.036)
+    for x in (.438,.514,.590):
+        box("Cab armrest pushbutton",(x,-1.932,2.749),(.039,.030,.018),ivory,.006)
+    box("Cab multifunction joystick stem",(.566,-2.058,2.777),(.055,.059,.172),v.DARK,.012)
+    box("Cab multifunction joystick grip",(.566,-2.058,2.868),(.107,.084,.085),v.RUBBER,.023)
+    box("Cab joystick thumb button",(.578,-2.104,2.882),(.029,.012,.029),red,.005)
+    box("Cab monitor bracket",(.825,-2.222,2.645),(.055,.102,.382),v.DARK,.013)
+    box("Cab monitor case",(.812,-2.242,2.900),(.270,.101,.207),v.DARK,.020)
+    box("Cab monitor display",(.812,-2.188,2.901),(.227,.011,.158),display,.009)
+    box("Cab steering column base",(0,-2.349,2.342),(.151,.181,.330),v.DARK,.020)
+    hub = Vector((0,-2.239,2.682))
+    column_start = Vector((0,-2.340,2.470))
+    shaft = hub-column_start
+    column = v.cylinder("Cab steering shaft",column_start+shaft*.5,.030,
+                        shaft.length,v.DARK,axis_x=False,vertices=24,root=root)
+    column.rotation_euler = shaft.to_track_quat("Z","Y").to_euler()
+    vertical = Vector((0,-.441,.897))
+    rim_points = [hub+Vector((.162*math.cos(angle),0,0))+vertical*.162*math.sin(angle)
+                  for angle in (step*math.tau/32 for step in range(32))]
+    v.pipe("Cab steering wheel rim",rim_points,.016,v.RUBBER,root,closed=True)
+    rim = bpy.data.objects["Cab steering wheel rim"]
+    bpy.ops.object.select_all(action="DESELECT")
+    rim.select_set(True)
+    bpy.context.view_layer.objects.active = rim
+    bpy.ops.object.convert(target="MESH")
+    unwrap_body(bpy.context.object)
+    box("Cab steering wheel hub",hub,(.083,.049,.090),v.DARK,.017)
+    for index in range(3):
+        angle = math.tau*index/3
+        tip = Vector((math.cos(angle),0,0))+vertical*math.sin(angle)
+        spoke = box("Cab steering wheel spoke",hub+tip*.078,(.027,.023,.155),v.DARK,.007)
+        spoke.rotation_euler = tip.to_track_quat("Z","Y").to_euler()
+    for x in (-.123,.133):
+        pedal = box("Cab brake pedal",(x,-2.342,2.224),(.101,.086,.036),v.RUBBER,.009)
+        pedal.rotation_euler.x = -.25
+
+
+box("Chassis",(0,.14,1.08),(2.66,5.84,.72),v.DARK,.09)
+box("Threshing housing",(0,.67,2.24),(3.10,4.76,1.84),green,.16)
+box("Rear hood",(0,2.72,2.74),(2.98,.83,1.16),ivory,.13)
+box("Grain tank rim",(0,.42,3.47),(2.99,2.95,.49),green,.085)
+box("Grain tank opening",(0,.42,3.719),(2.72,2.58,.11),v.DARK,.06)
+box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
+operator_cab()
+box("Cab roof",(0,-1.70,3.71),(2.42,1.68,.22),ivory,.081)
+for side in (-1,1):
+    box("Glazing pillar",(side*1.04,-2.505,2.88),(.102,.075,1.45),v.DARK)
+    box("Upper side cover",(side*1.55,1.10,2.94),(.13,3.45,.62),ivory)
+    if side < 0:
+        for index in range(8):
+            box("Rear cooling inlet",(side*1.624,1.83+index*.128,2.96),(.029,.069,.29),v.DARK)
+    for index in range(3):
+        box("Cab LED work lamp",(side*(.35+.30*index),-2.55,3.63),(.182,.08,.105),v.HEADLAMP)
+    for y,radius,width,x in ((-1.11,.85,.66,1.40),(1.99,.58,.40,1.26)):
+        pivot=bpy.data.objects.new("Rolling wheel",None)
+        bpy.context.collection.objects.link(pivot)
+        pivot.parent=root
+        axle("Agricultural tire",(0,0,0),radius,width,v.RUBBER,pivot)
+        for index in range(22):
+            angle=index*math.tau/22
+            lug=box("Tractor tire lug",(0,(radius-.011)*math.sin(angle),(radius-.011)*math.cos(angle)),
+                    (width*.96,.14,.12),v.RUBBER,.021,pivot)
+            lug.rotation_euler.x=-angle
+        axle("Pressed red rim",(side*width*.49,0,0),radius*.59,.095,red,pivot)
+        axle("Steel hub",(side*(width*.49+.055),0,0),radius*.21,.071,v.METAL,pivot)
+        pivot.location=(side*x,y,radius+.035)
+        box("Wheel arch crown",(side*x,y,radius*2+.069),(width*1.15,radius*1.65,.135),green)
+cooling_screen()
+
+# Cab access sits forward of the leading edge of the front tire.
+ladder_steel = v.material("Painted access ladder steel",(.089,.112,.100),.36,.41)
+tread_steel = v.material("Pressed ladder tread steel",(.25,.275,.25),.42,.49)
+ladder_y = -2.265
+for index in range(6):
+    rise = index / 5
+    x = -1.60 + .25*rise
+    z = .48 + 1.33*rise
+    box("Cab ladder pressed tread",(x,ladder_y,z),(.23,.365,.060),tread_steel,.008)
+    for offset in (-.11,0,.11):
+        box("Cab ladder traction ridge",(x,ladder_y+offset,z+.036),
+            (.178,.019,.016),ladder_steel,.004)
+box("Cab ladder landing platform",(-1.32,-2.14,2.035),(.48,.65,.078),
+    tread_steel,.015)
+for y in (-2.464,-2.066):
+    rail = box("Cab ladder side stringer",(-1.475,y,1.235),(.068,.063,1.58),
+               ladder_steel,.012)
+    rail.rotation_euler.y = math.atan2(.28,1.55)
+    box("Cab ladder platform handrail post",(-1.507,y,2.40),(.052,.052,.77),
+        ladder_steel,.013)
+box("Cab ladder platform top handrail",(-1.507,ladder_y,2.782),(.058,.452,.057),
+    ladder_steel,.015)
+box("Cab ladder platform chassis bracket",(-1.19,-1.868,1.99),(.246,.15,.13),
+    ladder_steel,.016)
+
+header=bpy.data.objects.new("Header",None)
+bpy.context.collection.objects.link(header)
+header.parent=root
+box("Header backboard",(0,-2.94,.97),(5.70,.22,.84),green,.082,header)
+box("Header cutting deck",(0,-3.39,.51),(5.69,1.15,.12),green,.038,header)
+axle("Crop feed auger",(0,-3.32,.725),.149,5.46,v.METAL,header)
+for side in (-1,1):
+    panel=box("Outer crop divider",(side*2.88,-3.62,.55),(.19,1.69,.34),green,.071,header)
+    panel.rotation_euler.x=.12
+reel=bpy.data.objects.new("Reel rotation pivot",None)
+bpy.context.collection.objects.link(reel)
+reel.parent=header
+axle("Reel spindle",(0,0,0),.049,5.79,v.DARK,reel)
+for angle_index in range(6):
+    angle=angle_index*math.tau/6
+    y=.349*math.sin(angle)
+    z=.349*math.cos(angle)
+    axle("Reel tine bar",(0,y,z),.021,5.52,v.DARK,reel)
+    for index in range(15):
+        tine=box("Reel tine",(-2.61+index*.373,y-.069*math.sin(angle),z-.069*math.cos(angle)),
+                 (.024,.022,.149),v.DARK,.005,reel)
+        tine.rotation_euler.x=-angle
+    for side in (-1,1):
+        arm=box("Reel radial arm",(side*2.70,y*.5,z*.5),(.051,.055,.36),v.DARK,.009,reel)
+        arm.rotation_euler.x=-angle
+reel.location=(0,-3.63,1.04)
+for side in (-1,1):
+    support=box("Reel bearing support",(side*2.835,-3.214,1.106),
+                (.089,.915,.137),green,.023,header)
+    support.rotation_euler.x=.153
+    axle("Reel bearing carrier",(side*2.852,-3.63,1.04),.114,.112,v.DARK,header)
+    axle("Reel bearing cap",(side*2.914,-3.63,1.04),.083,.034,v.METAL,header)
+axle("Reel hydraulic drive motor",(2.970,-3.63,1.04),.091,.122,v.DARK,header)
+axle("Reel motor end cover",(3.033,-3.63,1.04),.072,.020,v.METAL,header)
+for index in range(4):
+    angle=index*math.tau/4+math.pi/4
+    axle("Reel motor cover bolt",(3.046,-3.63+.054*math.sin(angle),1.04+.054*math.cos(angle)),
+         .011,.012,v.DARK,header)
+
+# Fixed pressure and return lines stay outboard of the rotating reel.
+coupler = v.material("Reel hose plated fittings", (.43, .47, .44), .63, .34)
+box("Reel hose mounting bracket", (2.927, -3.085, 1.174),
+    (.203, .098, .031), v.DARK, .010, header)
+box("Reel hose connection block", (3.006, -3.085, 1.217),
+    (.069, .103, .077), coupler, .010, header)
+for suffix, dx, dy in (("pressure", -.019, -.027), ("return", .019, .027)):
+    start = Vector((2.972 + dx, -3.63 + dy, 1.182))
+    end = Vector((3.006 + dx, -3.085 + dy, 1.263))
+    v.cylinder("Reel hose motor fitting " + suffix, start - Vector((0, 0, .032)),
+               .017, .080, coupler, axis_x=False, vertices=12, root=header)
+    v.cylinder("Reel hose block fitting " + suffix, end - Vector((0, 0, .018)),
+               .015, .048, coupler, axis_x=False, vertices=12, root=header)
+    points = interpolate_bezier(start, start + Vector((.035, .01, .23)),
+                                end + Vector((.044, -.06, .20)), end, 22)
+    name = "Reel hydraulic hose " + suffix
+    v.pipe(name, points, .012, v.RUBBER, header)
+    hose = bpy.data.objects[name]
+    bpy.ops.object.select_all(action="DESELECT")
+    hose.select_set(True)
+    bpy.context.view_layer.objects.active = hose
+    bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=.00005)
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.uv.smart_project(island_margin=.018)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+for index in range(41):
+    box("Sickle section",(-2.73+index*.136,-3.999,.464),(.094,.144,.034),v.METAL,.006,header)
+# The stowed tube runs clear of the upper side cover.
+auger_x, auger_z = -1.77, 3.08
+for name, y, radius, length, finish in (
+    ("Discharge tube", .64, .109, 3.98, ivory),
+    ("Discharge front collar", -1.21, .134, .111, v.DARK),
+    ("Discharge mid collar", 1.33, .124, .085, v.DARK),
+    ("Discharge outlet collar", 2.56, .139, .144, v.DARK),
+):
+    piece = v.cylinder(name,(auger_x,y,auger_z),radius,length,finish,
+                       axis_x=False,vertices=32,root=root)
+    piece.rotation_euler.x = math.pi/2
+box("Discharge grain tank bracket",(-1.56,-1.23,3.07),(.38,.31,.23),green,.04)
+box("Discharge rear cradle bracket",(-1.56,1.33,2.947),(.40,.16,.13),green,.024)
+axle("Discharge pivot end cap",(-1.855,-1.23,3.08),.085,.06,v.METAL)
+
+# Four rings define the outside and inside of a tapered rubber chute.
+vertices = []
+for width, depth, y, z in (
+    (.152,.145,2.65,3.151), (.115,.104,2.715,2.825),
+    (.091,.080,2.715,2.825), (.127,.118,2.65,3.151),
+):
+    vertices.extend((auger_x+sx*width,y+sy*depth,z)
+                    for sx,sy in ((-1,-1),(1,-1),(1,1),(-1,1)))
+faces = []
+for ring in range(4):
+    lower = ring*4
+    upper = ((ring+1)%4)*4
+    for corner in range(4):
+        next_corner = (corner+1)%4
+        faces.append((lower+corner,upper+corner,upper+next_corner,lower+next_corner))
+mesh = bpy.data.meshes.new("Discharge chute")
+mesh.from_pydata(vertices,[],faces)
+mesh.update()
+chute = bpy.data.objects.new("Discharge rubber chute",mesh)
+bpy.context.collection.objects.link(chute)
+chute.parent = root
+mesh.materials.append(v.RUBBER)
+bevel = chute.modifiers.new("Molded edges","BEVEL")
+bevel.width = .004
+bevel.segments = 2
+bpy.context.view_layer.objects.active = chute
+bpy.ops.object.modifier_apply(modifier=bevel.name)
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=.02)
+bpy.ops.object.mode_set(mode="OBJECT")
+for side in (-1,1):
+    axle("Discharge chute hinge pin",(auger_x+side*.151,2.65,3.077),.031,.034,v.METAL)
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/trionn_530.blend"))
+v.export_vehicle(root,"trionn_530.glb")

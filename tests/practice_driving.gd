@@ -6,8 +6,22 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._on_vehicle_selected(game.MOWER)
-	game.find_child("PracticeDriving", true, false).pressed.emit()
+	game.start_button.pressed.emit()
+	game.phone.open_button.pressed.emit()
+	game.phone.take_job.pressed.emit()
+	for step in game.TARGETS.size():
+		game.ambulance.position = game._mission_destination()
+		game._help_at_target()
+	var practice := game.find_child("PracticeDriving", true, false) as Button
+	if game.mode != "complete" or not practice.is_visible_in_tree():
+		printerr("The completed city route must offer driving practice")
+		quit(1)
+		return
+	practice.pressed.emit()
+	if not game.practice_active or not game.status_label.is_visible_in_tree() or game.status_label.text != game.tr("Drive 15 m at 20 km/h or less."):
+		printerr("Practice must show the first lesson instruction after completing a city route")
+		quit(1)
+		return
 	var roof_sign: Node3D = game.vehicle_model.get_node_or_null("SchoolCarSign")
 	if game.vehicle_index != game.SCHOOL_CAR or not is_instance_valid(roof_sign) or not roof_sign.is_visible_in_tree():
 		printerr("Practice menu did not start in a marked school car")
@@ -352,7 +366,26 @@ func verify() -> void:
 		if on_foot: game._change_seat()
 		game._refresh_ui()
 		if not game.leave_practice_button.is_visible_in_tree(): quit(1); return
+		if not on_foot:
+			game.mouse_gas = true
+			Input.action_press("ui_up")
 		game.leave_practice_button.pressed.emit()
+		if not on_foot:
+			var returned_position: Vector3 = game.ambulance.position
+			game._drive(1.0 / 60.0)
+			Input.action_release("ui_up")
+			if game.mouse_gas or game.speed != 0.0 or not game.ambulance.position.is_equal_approx(returned_position):
+				printerr("Returning to town retained the held accelerator")
+				quit(1)
+				return
+			game._drive(1.0 / 60.0)
+			Input.action_press("ui_up")
+			game._drive(1.0 / 60.0)
+			Input.action_release("ui_up")
+			if game.speed <= 0.0:
+				printerr("The accelerator did not work after re-pressing it in town")
+				quit(1)
+				return
 		var actor=game.walker if on_foot else game.ambulance
 		if not game.CITY_INTERIOR.has_point(Vector2(actor.position.x,actor.position.z)) or game.leave_practice_button.visible:
 			quit(1)

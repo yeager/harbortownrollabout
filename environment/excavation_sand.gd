@@ -9,16 +9,16 @@ var pile: MeshInstance3D
 var cargo: MeshInstance3D
 var deposit: MeshInstance3D
 var bed := Node3D.new()
+var mound_mesh: ArrayMesh
 
 func setup(world: Node3D, joint: Node3D, yard: Vector3) -> void:
-	var sand := StandardMaterial3D.new()
-	sand.albedo_color = Color("#cfac70")
-	sand.roughness = .98
+	var sand: ShaderMaterial = world._noise_material(Color("#746955"), Color("#beb398"), 18.0, .80)
 	pile = mound(self, sand)
 	pile.position = yard + Vector3(-1.1,.06,-4)
 	cargo = mound(joint, sand)
-	cargo.position = Vector3(0,-.55,-.15)
-	cargo.scale = Vector3(.78,.40,.54)
+	# Keep the mound inside the bucket cheeks and below the open lip in joint space.
+	cargo.position = Vector3(0,-.76,-.01)
+	cargo.scale = Vector3(.66,.099,.27)
 	add_child(bed)
 	bed.position = yard + Vector3(-7,.06,2)
 	world._make_box("Sand loading deck",Vector3(3.6,.24,2.6),Vector3.UP*.48,Color("#635342"),false,bed)
@@ -30,14 +30,28 @@ func setup(world: Node3D, joint: Node3D, yard: Vector3) -> void:
 	refresh()
 
 func mound(parent: Node3D, material: Material) -> MeshInstance3D:
-	var shape := SphereMesh.new()
-	shape.radius = 1
-	shape.height = 2
-	shape.is_hemisphere = true
-	shape.radial_segments = 17
-	shape.rings = 6
+	if not mound_mesh:
+		var shape := SphereMesh.new()
+		shape.radius = 1.0
+		shape.height = 2.0
+		shape.is_hemisphere = true
+		shape.radial_segments = 36
+		shape.rings = 12
+		var arrays := shape.get_mesh_arrays()
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for index in vertices.size():
+			var point := vertices[index]
+			var angle := atan2(point.z, point.x)
+			var variation := 1.0 + .072 * cos(3.0 * angle) + .036 * sin(7.0 * angle + point.y * 5.0)
+			point.x = point.x * variation + .13 * point.y * point.y
+			point.z *= variation
+			point.y = pow(maxf(point.y, 0.0), 1.48)
+			vertices[index] = point
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		mound_mesh = ArrayMesh.new()
+		mound_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mesh := MeshInstance3D.new()
-	mesh.mesh = shape
+	mesh.mesh = mound_mesh
 	mesh.material_override = material
 	parent.add_child(mesh)
 	return mesh

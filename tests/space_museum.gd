@@ -1,0 +1,108 @@
+extends SceneTree
+
+func _initialize() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	var game = preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	game._start_game()
+	root.get_node("ThemeMusic").leave_menu(true)
+	game.set_process(false)
+	game.set_physics_process(false)
+	var museum := game.get_node("Rymdhamnen") as Node3D
+	var orbiter := museum.find_child("Orbiter 103", true, false) as Node3D
+	var floor := museum.find_child("Hangar floor", true, false) as MeshInstance3D
+	if not orbiter or not floor or not orbiter.is_visible_in_tree():
+		fail("The hangar must display the parked orbiter on its floor.")
+		return
+	var floor_bounds := floor.global_transform * floor.get_aabb()
+	var tires := orbiter.find_children("*gear rounded tire*", "MeshInstance3D", true, false)
+	if tires.size() != 6:
+		fail("The parked orbiter must stand on all six landing-gear tires.")
+		return
+	for tire: MeshInstance3D in tires:
+		var bounds := tire.global_transform * tire.get_aabb()
+		var contact := Vector3(bounds.get_center().x, floor_bounds.end.y - .005, bounds.get_center().z)
+		if not floor_bounds.has_point(contact) or absf(bounds.position.y - floor_bounds.end.y) > .05:
+			fail("Landing gear must meet the hangar floor: %s." % tire.name)
+			return
+	var marquee := museum.find_child("Entrance marquee",true,false) as MeshInstance3D
+	var back := museum.find_child("Back wall",true,false) as MeshInstance3D
+	if marquee == null or back == null or museum.to_local(marquee.global_position).z >= 0 or museum.to_local(back.global_position).z <= 0:
+		fail("The model entrance must face the museum forecourt, opposite the back wall.")
+		return
+
+	var approach := museum.to_local(game.SpaceMuseum.MAP_STOP)
+	for z in range(-32,-22):
+		var point := museum.to_global(Vector3(approach.x,0,z))
+		point.y = game._foot_height(point.x,point.z)
+		if not game._on_foot_clear(point):
+			fail("The path from the map stop into the hangar is blocked at %s." % point)
+			return
+	var drain := museum.get_node_or_null("Hangar entrance trench drain") as Node3D
+	if not drain:
+		fail("The entrance is missing its threshold drain.")
+		return
+	var ribs := drain.get_node_or_null("Trench drain iron grate ribs") as MultiMeshInstance3D
+	if not ribs or ribs.multimesh.instance_count != 132:
+		fail("The cast grate should cover all twelve drain panels.")
+		return
+	for x in [-5.0, 0.0, 5.0]:
+		var crossing := museum.to_global(Vector3(x, 0, -27.54))
+		var grade: float = game._foot_height(crossing.x, crossing.z)
+		var grate_top := museum.to_global(Vector3(x, -.013, -27.54)).y
+		if absf(grade - grate_top) > .005 or not game._on_foot_clear(Vector3(crossing.x, grade, crossing.z)):
+			fail("The grate must sit flush across the entrance path.")
+			return
+	var main_doors := museum.find_children("Open main gear door*", "MeshInstance3D", true, false)
+	var main_hinges := museum.find_children("Main gear door hinge pin*", "MeshInstance3D", true, false)
+	var exhibit_tires := museum.find_children("*gear rounded tire*", "MeshInstance3D", true, false)
+	if main_doors.size() != 2 or main_hinges.size() != 4 or exhibit_tires.size() != 6:
+		fail("The exhibit needs both main gear doors, four hinge pins and six tires.")
+		return
+	var exhibition_floor := museum.find_child("Hangar floor", true, false) as MeshInstance3D
+	var floor_height := (exhibition_floor.global_transform * exhibition_floor.get_aabb()).end.y
+	for tire: MeshInstance3D in exhibit_tires:
+		var bounds := tire.global_transform * tire.get_aabb()
+		if absf(bounds.position.y - floor_height) > .02:
+			fail("A landing gear tire does not touch the exhibition floor.")
+			return
+	var back_position := back.global_position
+	back_position.y = game._foot_height(back_position.x,back_position.z)
+	if game._on_foot_clear(back_position):
+		fail("The back wall does not block the player.")
+		return
+
+	var facade := museum.find_children("Entrance clear glass bay*", "MeshInstance3D", true, false)
+	if facade.size() != 24:
+		fail("The two entrance wings need 24 glazed panels.")
+		return
+	for pane: MeshInstance3D in facade:
+		var glazing := pane.get_active_material(0) as BaseMaterial3D
+		if glazing.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or glazing.albedo_color.a > .5:
+			fail("The entrance glass should be transparent.")
+			return
+
+	var gallery_surfaces := museum.find_children("Gallery stair tread*", "MeshInstance3D", true, false)
+	gallery_surfaces.append(museum.find_child("Overlook deck",true,false))
+	if gallery_surfaces.size() != 31 or gallery_surfaces.back() == null:
+		fail("The gallery needs a deck and 30 stair treads.")
+		return
+	for surface: MeshInstance3D in gallery_surfaces:
+		var bounds := surface.get_aabb()
+		var point := surface.to_global(bounds.get_center() + Vector3.UP*bounds.size.y*.5)
+		if absf(game._foot_height(point.x,point.z) - point.y) > .05:
+			fail("The player surface is misaligned with the visible %s." % surface.name)
+			return
+	print("Rymdhamnen's entrance, walkable route, glass, threshold drain and gallery surfaces verified.")
+	for player in game.find_children("*", "AudioStreamPlayer", true, false) + game.find_children("*", "AudioStreamPlayer3D", true, false):
+		player.stop()
+	await create_timer(.10).timeout
+	game.queue_free()
+	await process_frame
+	quit(0)
+
+func fail(message: String) -> void:
+	printerr(message)
+	quit(1)

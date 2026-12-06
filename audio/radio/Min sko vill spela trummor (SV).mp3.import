@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ba8247o61egkb"
+path="res://.godot/imported/Min sko vill spela trummor (SV).mp3-e82c2390ba136743d2fa3620d0d35811.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Min sko vill spela trummor (SV).mp3"
+dest_files=["res://.godot/imported/Min sko vill spela trummor (SV).mp3-e82c2390ba136743d2fa3620d0d35811.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

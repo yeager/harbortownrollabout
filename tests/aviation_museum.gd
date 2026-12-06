@@ -15,14 +15,45 @@ func verify() -> void:
 		"P-51 Mustang", "Mosquito", "P-47 Thunderbolt", "Hawker Hurricane",
 		"Spitfire", "Hawker Tempest", "SK 60",
 	]
+	var beam_bounds: Array[AABB] = []
+	for beam: MeshInstance3D in museum.find_children("Roof beam *", "MeshInstance3D", false, false):
+		beam_bounds.append(beam.global_transform * beam.get_aabb())
 	var labels: Array[String] = []
-	for label: Label3D in museum.find_children("*", "Label3D", false, false):
+	var signs := museum.find_children("*", "Label3D", false, false)
+	for label: Label3D in signs:
 		labels.append(label.text)
+	if labels.count("Aviation museum") != 1:
+		printerr("The museum is missing its entrance sign")
+		quit(1)
+		return
+	var previous_locale := TranslationServer.get_locale()
+	for locale in ["en", "sv", "de", "es", "fi", "fr", "nb"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		for label: Label3D in signs:
+			var expected: String = TranslationServer.translate(label.text) if label.text == "Aviation museum" else label.text
+			var caption := label.atr(label.text)
+			var font := label.font if label.font else ThemeDB.fallback_font
+			var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+			if caption != expected or (locale != "en" and label.text == "Aviation museum" and caption == label.text) \
+					or width * label.pixel_size > float(label.get_meta("available_width")) + .005:
+				printerr("A museum sign did not fit or display its expected title in ", locale, ": ", label.text)
+				quit(1)
+				return
+	TranslationServer.set_locale(previous_locale)
+	var minimum_suspended_clearance := INF
 	for index in names.size():
 		var title: String = names[index]
 		var plane := museum.get_node_or_null(title) as Node3D
-		if not plane or title not in labels:
-			printerr("Exhibit or label missing: ", title)
+		if not plane or labels.count(title) != 1:
+			printerr("Exhibit missing or label missing or repeated: ", title)
+			quit(1)
+			return
+		var plaque: Label3D = signs[labels.find(title)]
+		if not plaque.is_visible_in_tree() or absf(plaque.position.x - plane.position.x) > .65 \
+				or (index < 7 and plaque.position.z >= plane.position.z) \
+				or (index >= 7 and plaque.position.z <= plane.position.z):
+			printerr("The exhibit plaque is not at its matching aircraft: ", title)
 			quit(1)
 			return
 		if (absf(plane.position.x) > 20.5) != (index < 3) or (plane.position.y > 5) != (index >= 7):
@@ -35,12 +66,59 @@ func verify() -> void:
 			printerr("Wrong fuselage clearance under the nose of ", title)
 			quit(1)
 			return
+		if index < 3:
+			var tire_count := 0
+			for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", false, false):
+				var tire := part.mesh as CylinderMesh
+				if tire == null or not is_equal_approx(tire.height, .23):
+					continue
+				tire_count += 1
+				var bounds := part.global_transform * part.get_aabb()
+				var center := bounds.get_center()
+				var gap: float = bounds.position.y - game._surface_height(center.x, center.z)
+				if absf(gap) > .04:
+					printerr("An outdoor aircraft tire is off the pavement: ", title, " gap ", gap)
+					quit(1)
+					return
+			if tire_count != 3:
+				printerr("Expected three ground contacts for ", title)
+				quit(1)
+				return
+		if index >= 7:
+			for part: MeshInstance3D in plane.find_children("*", "MeshInstance3D", true, false):
+				for surface in part.mesh.get_surface_count():
+					var vertices: PackedVector3Array = part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+					for vertex in vertices:
+						var point := part.to_global(vertex)
+						var headroom: float = point.y - game._foot_height(point.x, point.z)
+						minimum_suspended_clearance = minf(minimum_suspended_clearance, headroom)
+						if headroom < 2.1:
+							printerr("Walking clearance under a suspended exhibit is too low: ", title, " at ", point)
+							quit(1)
+							return
 		var expected_cables := 3 if index >= 7 else 0
-		if museum.find_children("Suspension cable %s *" % title, "MeshInstance3D", false, false).size() != expected_cables:
+		var cables := museum.find_children("Suspension cable %s *" % title, "MeshInstance3D", false, false)
+		if cables.size() != expected_cables:
 			printerr("Wrong cable count: ", title)
 			quit(1)
 			return
+		for cable: MeshInstance3D in cables:
+			var top := cable.to_global(Vector3(0, 0, cable.get_aabb().position.z))
+			if not beam_bounds.any(func(bounds: AABB): return bounds.has_point(top)):
+				printerr("Suspension cable does not terminate inside a roof beam: ", cable.name)
+				quit(1)
+				return
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
+	var mustang: Node3D = museum.get_node("P-51 Mustang")
+	for side in [-1, 1]:
+		var beside := mustang.to_global(Vector3(side * 4.5, 0, -1.4))
+		beside.y = game._foot_height(beside.x, beside.z)
+		var under := mustang.to_global(Vector3(side * 4.5, 0, 0))
+		under.y = game._foot_height(under.x, under.z)
+		if not game._on_foot_clear(beside) or game._on_foot_clear(under):
+			printerr("The Mustang's tapered wing should block its outline and leave the empty corner walkable")
+			quit(1)
+			return
 	var apron: MeshInstance3D = museum.get_node("Side display pad west")
 	var wall: MeshInstance3D = museum.get_node("Hangar west wall")
 	var footprint: AABB = dc3.global_transform * game._model_bounds(dc3, dc3)
@@ -67,23 +145,38 @@ func verify() -> void:
 			return
 	game.walker.show()
 	game.walker.rotation.y = PI
-	var start: Vector3 = museum.to_global(Vector3(0, 0, -12.5))
-	start.y = game._foot_height(start.x, start.z)
-	game.walker.position = start
+	var map_stop: Vector3 = museum.MAP_STOP
+	map_stop.y = game._foot_height(map_stop.x, map_stop.z)
+	game.walker.position = map_stop
 	Input.action_press("ui_up")
-	for frame in 1440:
+	for frame in 1680:
 		game._walk(1.0 / 60.0)
 		if game.walker.position.z >= museum.global_position.z + 15.0:
 			break
 	Input.action_release("ui_up")
 	if game.walker.position.z < museum.global_position.z + 15.0:
-		printerr("Visitor blocked in the main aisle at ", game.walker.position)
+		printerr("Visitor blocked between the map stop and the rear of the hangar at ", game.walker.position)
 		quit(1)
 		return
+	game.walker.rotation.y = 0.0
+	game.walking_velocity = Vector3.ZERO
+	Input.action_press("ui_up")
+	for frame in 1680:
+		game._walk(1.0 / 60.0)
+		if game.walker.position.z <= map_stop.z:
+			break
+	Input.action_release("ui_up")
+	if game.walker.position.z > map_stop.z:
+		printerr("Visitor blocked returning to the map stop at ", game.walker.position)
+		quit(1)
+		return
+	var parking: MeshInstance3D = museum.get_node("Museum visitor parking")
+	var visitor_start := parking.position + Vector3(-4.8, 0, 1.8)
 	for side in [-1, 1]:
-		game.walker.position = start
+		game.walker.position = museum.to_global(visitor_start)
+		game.walker.position.y = game._foot_height(game.walker.position.x, game.walker.position.z)
 		var display_stop := -11.8 if side < 0 else -8.4
-		for waypoint in [Vector3(side * 30.0, 0, -12.5), Vector3(side * 30.0, 0, display_stop)]:
+		for waypoint in [Vector3(visitor_start.x, 0, -12.5), Vector3(side * 30.0, 0, -12.5), Vector3(side * 30.0, 0, display_stop)]:
 			game.walking_velocity = Vector3.ZERO
 			var target := museum.to_global(waypoint)
 			var offset: Vector3 = target - game.walker.position
@@ -100,6 +193,7 @@ func verify() -> void:
 				printerr("Visitor blocked on the outdoor route towards ", waypoint, " at ", game.walker.position)
 				quit(1)
 				return
-	print("Visitors can walk from the entrance to both outdoor exhibits.")
+	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
+	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
 	print("Ten named exhibits, all placements and suspension cables, and the walking route through the main hangar passed.")
 	game._finish_quit(false)

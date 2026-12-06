@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://tjxhexpebjyy"
+path="res://.godot/imported/The Banjo Hen.mp3-d5b32c6adcdf3d2de44ca164ad1a0eaa.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/The Banjo Hen.mp3"
+dest_files=["res://.godot/imported/The Banjo Hen.mp3-d5b32c6adcdf3d2de44ca164ad1a0eaa.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

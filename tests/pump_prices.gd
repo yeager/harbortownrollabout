@@ -6,6 +6,19 @@ func _initialize() -> void:
 func check_prices() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	if game.find_children("Fuel nozzle molded grip", "MeshInstance3D", true, false).size() != 24:
+		printerr("Expected one molded grip for each of the twenty-four fuel nozzles")
+		quit(1)
+		return
+	for part: String in ["Lower access panel gasket", "Lower access panel", "Service grille backing"]:
+		if game.find_children(part, "MeshInstance3D", true, false).size() != 8:
+			printerr("Each face needs a separate lower service assembly: ", part)
+			quit(1)
+			return
+	if game.find_children("Service grille louvre*", "MeshInstance3D", true, false).size() != 40:
+		printerr("Each service grille must have five louvres")
+		quit(1)
+		return
 	for locale in ["sv", "de", "es", "fi", "fr", "nb", "en"]:
 		TranslationServer.set_locale(locale)
 		await process_frame

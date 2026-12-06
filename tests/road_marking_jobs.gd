@@ -1,0 +1,81 @@
+extends SceneTree
+
+func _initialize() -> void:
+	check.call_deferred()
+
+func paint(game, start: Vector3, direction: Vector3, tool: Vector3, finished: Callable) -> bool:
+	var basis := Basis.looking_at(direction)
+	var center := start - basis * tool - direction * 1.0 + Vector3.BACK * .40
+	center.y = game._surface_height(center.x, center.z)
+	game.ambulance.transform = Transform3D(basis, center)
+	game.speed = 0.0
+	var initial: float = game.work_vehicle_yard.road_painting_fraction()
+	var progress_seen := false
+	Input.action_press("ui_up", .45)
+	for frame in 340:
+		game._drive(1.0 / 60.0)
+		if finished.call():
+			break
+		var progress: float = game.work_vehicle_yard.road_painting_fraction()
+		if progress > initial + .02 and not progress_seen:
+			game._refresh_status()
+			progress_seen = game.status_label.text == tr("%d%% painted") % roundi(100.0 * progress)
+	Input.action_release("ui_up")
+	return finished.call() and progress_seen
+
+func check() -> void:
+	var game = preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game._on_vehicle_selected(game.ROAD_MARKER)
+	game.start_button.pressed.emit()
+	var yard = game.work_vehicle_yard
+	var balance: int = game.wallet
+	var points: int = game.delivery_points
+	var nozzle: Vector3 = game.vehicle_model.to_local(game.road_marker_nozzle.global_position)
+	if not paint(game, yard.CROSSWALK_START, Vector3.RIGHT, game.crosswalk_bar.position,
+			func() -> bool: return yard.crosswalk_length >= yard.CROSSWALK_LENGTH):
+		printerr("Could not finish the crosswalk with a small offset from the guide: ", game.ambulance.position)
+		quit(1)
+		return
+	if game.phone.current_job != tr("Paint the centerline") or game.mission_label.text != tr("Paint the centerline"):
+		printerr("The next marking task did not appear after the crosswalk")
+		quit(1)
+		return
+	if not paint(game, yard.CENTERLINE_START, Vector3.RIGHT, nozzle,
+			func() -> bool: return yard.centerline_length >= yard.CENTERLINE_LENGTH):
+		printerr("Could not finish the centerline with a small offset from the guide: ", game.ambulance.position)
+		quit(1)
+		return
+	if game.phone.current_job != tr("Paint the parking bays") or game.mission_label.text != tr("Paint the parking bays"):
+		printerr("The parking task did not appear after the centerline")
+		quit(1)
+		return
+	for index in yard.parking_progress.size():
+		var start: Vector3 = yard.PARKING_STRIPE_START + Vector3.BACK * index * yard.PARKING_STRIPE_SPACING
+		var marker_position := start + Vector3(-nozzle.z, .04, nozzle.x)
+		if not game.mission_marker.visible or not game.mission_marker.global_position.is_equal_approx(marker_position):
+			printerr("Marker did not point to the next parking divider: ", index)
+			quit(1)
+			return
+		if not paint(game, start, Vector3.LEFT, nozzle,
+				func() -> bool: return yard.parking_progress[index] >= yard.PARKING_STRIPE_LENGTH):
+			printerr("Could not finish parking divider ", index, ": ", game.ambulance.position)
+			quit(1)
+			return
+		if game.road_checkpoint.get("parking_marking") != yard.parking_progress:
+			printerr("The parking divider did not save at the checkpoint: ", index)
+			quit(1)
+			return
+	if game.wallet != balance + 45 or game.delivery_points != points + 45 \
+			or game.mission_marker.visible or not game.phone.current_job.is_empty():
+		printerr("Road marking must pay once per task and clear the final destination")
+		quit(1)
+		return
+	for receipt in ["Crosswalk painted.", "Centerline painted.", "Parking bays painted."]:
+		if game.phone.delivery_receipts.count(receipt) != 1:
+			printerr("Expected one receipt for: ", receipt)
+			quit(1)
+			return
+	print("The marking truck completed the crosswalk, centerline and all parking dividers 40 cm off the guide, with progress and immediate task changes.")
+	game._finish_quit(false)

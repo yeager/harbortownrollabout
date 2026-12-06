@@ -6,11 +6,28 @@ func _initialize() -> void:
 
 func check_crossings() -> void:
 	var game = load("res://main.tscn").instantiate()
+	game.traffic_occupant_random.seed = 7
 	root.add_child(game)
 	game.play_as_alma = true
 	game._apply_player_appearance()
 	game._start_game()
 	game._change_seat()
+	var floor_panel := game.ferry.find_child("Lotten saloon floor", true, false) as MeshInstance3D
+	var cushions: Array[Node] = game.ferry.find_children("Lotten seat cushion*", "MeshInstance3D", true, false)
+	assert(floor_panel != null and cushions.size() == 14)
+	var saloon: Node3D = game.ferry.get_node("FerryPassengers")
+	assert(saloon.get_child_count() > 0)
+	for rider: Node3D in saloon.get_children():
+		var on_cushion := false
+		for cushion: MeshInstance3D in cushions:
+			var hips := cushion.to_local(rider.to_global(Vector3(0,.64,0)))
+			on_cushion = on_cushion or (absf(hips.x) < .02 and absf(hips.z) < .02 and absf(hips.y-cushion.get_aabb().end.y) < .02)
+		assert(on_cushion)
+		for boot_name in ["Left boot", "Right boot"]:
+			var boot := rider.get_node("Ferry passenger legs").get_node(boot_name) as MeshInstance3D
+			var sole := boot.get_aabb().get_center()
+			sole.y = boot.get_aabb().position.y
+			assert(absf(floor_panel.to_local(boot.to_global(sole)).y-floor_panel.get_aabb().end.y) < .005)
 	for z in range(int(game.FERRY_LANDINGS[0]), int(game.FERRY_LANDINGS[1])+1):
 		var height: float = game._pier_height(58.0, z)
 		if is_nan(height) or absf(height + .66) > .01:
@@ -61,6 +78,10 @@ func check_crossings() -> void:
 		quit(1)
 		return
 	var radar_bounds: AABB = game._model_bounds(radar, radar)
+	var helm: Node3D = game.ferry_helm
+	var captain := helm.get_node("Driver") as Node3D
+	var helm_cushion := helm.get_node("Lotten helm cushion") as MeshInstance3D
+	var helm_floor := ferry.find_child("Lotten wheelhouse floor", true, false) as MeshInstance3D
 	for frame in 58:
 		game.wave_time = float(frame)
 		game._update_moorings(0.0)
@@ -69,6 +90,15 @@ func check_crossings() -> void:
 			printerr("Lotten radar did not rotate with game time")
 			quit(1)
 			return
+		var heading := 0.0 if frame < 29 else PI
+		assert(absf(angle_difference(helm.rotation.y, heading)) < .001)
+		var rear := helm_cushion.to_local(captain.to_global(Vector3(0,.64,0)))
+		assert(absf(rear.y - helm_cushion.get_aabb().end.y) < .02)
+		for boot_name in ["Left boot", "Right boot"]:
+			var boot := captain.get_node("Ferry skipper legs").get_node(boot_name) as MeshInstance3D
+			var sole := boot.get_aabb().get_center()
+			sole.y = boot.get_aabb().position.y
+			assert(absf(helm_floor.to_local(boot.to_global(sole)).y-helm_floor.get_aabb().end.y) < .005)
 		var port: int = 1 if frame < 29 else 0
 		if game.ferry_sidelights[port].emission != Color("#dc3936") or game.ferry_sidelights[1-port].emission != Color("#359e64"):
 			printerr("Lotten sidelights did not follow the direction of travel")
@@ -143,6 +173,13 @@ func check_crossings() -> void:
 			printerr("Passenger stepped off over open water from landing ", departure)
 			quit(1)
 			return
+		var previous_ferry_position: Vector3 = game.ferry.global_position
+		game._update_moorings(.25)
+		if game.ferry.global_position.distance_to(previous_ferry_position) < .05:
+			printerr("The save fixture must be underway")
+			quit(1)
+			return
+		var saved_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		var deck_position: Vector3 = game.walker.position
 		game.map_button.pressed.emit()
 		var map: AcceptDialog = game.get_node("TownMap")
@@ -150,6 +187,28 @@ func check_crossings() -> void:
 		var destination: Vector3 = chart.stops[0]
 		if not map.visible:
 			printerr("Could not open the town map aboard Lotten")
+			quit(1)
+			return
+		var picker := map.find_child("MapAddressPicker", true, false)
+		var street: OptionButton = picker.street
+		var workshop_index := -1
+		for index in range(1, street.item_count):
+			if street.get_item_metadata(index) == "Workshop Street":
+				workshop_index = index
+				break
+		if not picker.is_visible_in_tree() or workshop_index < 0:
+			printerr("Workshop Street must be available in the address picker aboard Lotten")
+			quit(1)
+			return
+		street.select(workshop_index)
+		street.item_selected.emit(workshop_index)
+		var found_house := false
+		for index in range(1, picker.number.item_count):
+			if picker.number.get_item_text(index) == "12":
+				found_house = true
+				break
+		if not found_house:
+			printerr("Workshop Street 12 must be listed aboard Lotten")
 			quit(1)
 			return
 		chart.picked.emit(0)
@@ -164,6 +223,11 @@ func check_crossings() -> void:
 			return
 		if not game.ferry_passenger or not game.ferry_exit_requested or not game.walker.position.is_equal_approx(deck_position):
 			printerr("Lost passenger position or requested landing during restart")
+			quit(1)
+			return
+		var restored_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
+		if not restored_deck_offset.is_equal_approx(saved_deck_offset) or game._ferry_stop() >= 0:
+			printerr("The passenger must resume on the same spot of the moving deck")
 			quit(1)
 			return
 		Input.action_press("pad_right")
@@ -219,7 +283,7 @@ func check_crossings() -> void:
 		return
 	print("Minimum overhead clearance on both crossings: %.2f m" % clearance)
 	print("Both Lotten crossings preserved passenger scale and pier footing.")
-	quit()
+	game._finish_quit(false)
 
 func check_localized_button(game: Node, key: String) -> bool:
 	var original := TranslationServer.get_locale()
@@ -255,8 +319,9 @@ func check_mooring_lines(game: Node) -> bool:
 			var line: MeshInstance3D = berth.lines[index]
 			var side := -1.0 if index == 1 else 1.0
 			var boat_end := bow if index == 0 else boat.to_global(Vector3(2.44,.56,.71*side))
-			var anchor: Node3D = berth.eye if index == 0 else berth.cleats[index-1]
-			if line.to_global(Vector3.DOWN*.5).distance_to(boat_end) > .001 or line.to_global(Vector3.UP*.5).distance_to(anchor.global_position) > .001:
+			var anchor: Node3D = berth.splice_end if index == 0 else berth.cleats[index-1]
+			var boat_tip := Vector3.UP if index == 0 else Vector3.DOWN
+			if line.to_global(boat_tip*.5).distance_to(boat_end) > .001 or line.to_global(-boat_tip*.5).distance_to(anchor.global_position) > .001:
 				printerr("Mooring line missed an attachment point at wave time ", game.wave_time)
 				return false
 	return true

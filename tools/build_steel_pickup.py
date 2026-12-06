@@ -1,0 +1,198 @@
+"""Build the Teslo Sybertrak with an open, ribbed pickup bed."""
+from math import cos, pi, sin
+from pathlib import Path
+from mathutils import Matrix
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from build_reference_vehicles import Vehicle, bpy, v
+from build_retro_van import radial_tire_mesh, trim
+
+
+def plate(model, name, outline, thickness, finish):
+    opposite = [tuple(a+b for a,b in zip(point,thickness)) for point in outline]
+    part = v.profile_loft(name, [outline,opposite], finish, model.root, unwrap=True)
+    for face in part.data.polygons:
+        face.use_smooth = False
+    return part
+
+
+def bed_hardware(model, liner, polymer):
+    for side in (-1, 1):
+        model.box("Bed liner lower side return", (side*.908, 1.87, 1.039),
+                  (.077, 1.82, .084), liner, .012)
+        rail = model.box("Cargo rail channel", (side*.886, 1.86, 1.185),
+                         (.046, 1.74, .068), polymer, .011)
+        rail.rotation_euler.z = -side*.03
+        for y in (1.19, 1.64, 2.09, 2.55):
+            x = side*(.886 + (y-1.86)*.030)
+            model.box("Cargo rail slot", (x-side*.024, y, 1.185),
+                      (.012, .073, .027), v.BLACK, .005)
+        for y in (1.21, 2.43):
+            model.box("Tie-down mounting plate", (side*.782, y, 1.021),
+                      (.138, .128, .039), polymer, .012)
+            base = side*.805
+            inner = side*.741
+            points = [(base,y-.04,1.036),(inner,y-.031,1.070),
+                      (inner,y+.031,1.070),(base,y+.04,1.036)]
+            for start,end in zip(points, points[1:]):
+                trim(model,"Folded steel tie-down ring",start,end,.010,v.METAL)
+        trim(model, "Tonneau guide strip", (side*.815,.963,1.646),
+             (side*.912,2.733,1.283), .017, polymer)
+    model.box("Tailgate inner liner",(0,2.723,1.145),(1.72,.061,.274),liner,.022)
+    for x in range(-5,6):
+        model.box("Tailgate liner reinforcement rib",(x*.138,2.692,1.142),
+                  (.034,.031,.208),polymer,.008)
+    model.box("Tailgate threshold tread", (0,2.685,1.017),(1.68,.041,.046),polymer,.012)
+    model.box("Tailgate camera recess",(0,2.834,1.233),(.124,.035,.060),polymer,.014)
+    lens = model.disc("Tailgate camera lens",(0,2.856,1.233),.019,.015,model.window,False,20)
+    lens.rotation_euler.x = pi/2
+    model.box("Bed release pad",(.175,2.816,1.250),(.130,.041,.027),polymer,.008)
+    model.box("Square tow receiver bezel",(0,2.810,.476),(.191,.126,.118),polymer,.021)
+    model.box("Square tow receiver opening",(0,2.875,.477),(.095,.018,.065),v.BLACK,.008)
+
+
+def build():
+    m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
+    steel = m.paint
+    shader = next(node for node in steel.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    shader.inputs["Metallic"].default_value = .79
+    shader.inputs["Roughness"].default_value = .37
+    polymer = v.material("Textured graphite cladding",(.026,.034,.045),.13,.53)
+    bedmat = v.material("Dark bed liner",(.040,.049,.061),.18,.56)
+    glass = v.material("Blue tinted laminated glass",(.092,.188,.236),.10,.17)
+    glazing = next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    glazing.inputs["Alpha"].default_value = .36
+    drl = v.material("Ice white running light",(.68,.86,1),.18,.25)
+    emitter = next(node for node in drl.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    emitter.inputs["Emission Color"].default_value = (.58,.76,1,1)
+    emitter.inputs["Emission Strength"].default_value = 1.4
+    radius = .445
+    tire_mesh = radial_tire_mesh(radius)
+    front, rear = -1.8175, 1.8175
+    m.box("Underfloor battery enclosure",(0,0,.43),(1.60,3.98,.24),polymer,.066)
+    m.box("Cab floor",(0,-.45,.59),(1.83,2.77,.12),bedmat)
+    m.box("Bed pan",(0,1.87,.94),(1.75,1.82,.14),bedmat)
+    for x in range(-7,8):
+        m.box("Longitudinal bed rib",(x*.109,1.87,1.015),(.038,1.76,.021),polymer,.006)
+    m.box("Front insulation and bonnet structure",(0,-2.16,.83),(1.83,1.28,.49),polymer)
+    plate(m,"Flat stainless bonnet",[(-.946,-2.80,1.164),(.946,-2.80,1.164),
+         (.944,-1.97,1.372),(-.944,-1.97,1.372)],(0,0,-.045),steel)
+    m.box("Stainless front face",(0,-2.795,.974),(1.988,.065,.331),steel,.018)
+    m.box("Front energy absorber",(0,-2.73,.588),(1.986,.245,.37),polymer,.057)
+    m.box("Recessed cooling slot",(0,-2.854,.566),(1.53,.042,.125),v.BLACK,.019)
+    for z in (.529,.554,.579):
+        m.box("Cooling slot blade",(0,-2.878,z),(1.48,.022,.010),bedmat)
+    m.box("Front full width lamp carrier",(0,-2.825,1.148),(1.98,.061,.071),v.BLACK,.021)
+    m.box("Full width daytime light",(0,-2.861,1.151),(1.93,.017,.029),drl,.007)
+    for side in (-1,1):
+        m.box("Headlamp lens",(side*.67,-2.849,.775),(.43,.025,.060),v.HEADLAMP,.011)
+        m.box("Front side amber marker",(side*1.012,-2.74,.841),(.021,.139,.034),m.orange)
+        y_outline = [(-2.78,.74),(-2.42,.51),(-2.39,.51),(-2.26,.81),
+            (-2.12,1.02),(-1.54,1.02),(-1.29,.70),(-1.25,.515),
+            (1.24,.515),(1.31,.71),(1.53,1.015),(2.12,1.015),
+            (2.38,.67),(2.42,.61),(2.78,.66),(2.79,1.287),
+            (.98,1.327),(-1.97,1.365),(-2.80,1.157)]
+        plate(m,"Cut stainless side panel",[(side*1.005,y,z) for y,z in y_outline],
+              (-side*.068,0,0),steel)
+        plate(m,"Tapered pickup sail panel",[(side*x,y,z) for x,y,z in
+              [(.936,.93,1.327),(.851,.92,1.685),(1.004,2.79,1.287)]],
+              (-side*.095,0,-.013),steel)
+        for axle in (front,rear):
+            pivot = m.wheel(side,.86,axle,radius,.267)
+            tire = next(part for part in pivot.children if part.name.startswith("Road tire"))
+            blank = tire.data
+            tire.data = tire_mesh
+            tire.rotation_euler = (0,0,0)
+            tire.name = "Road tire"
+            bpy.data.meshes.remove(blank)
+            for part in list(pivot.children):
+                if part != tire:
+                    bpy.data.objects.remove(part,do_unlink=True)
+            cover = m.disc("Faceted wheel cover",(side*.139,0,0),.259,.052,polymer,segments=12,parent=pivot)
+            cap = m.disc("Hex wheel centre",(side*.167,0,0),.103,.030,bedmat,segments=6,parent=pivot)
+            for part in (cover,cap):
+                part.matrix_parent_inverse = Matrix.Identity(4)
+            for index in range(6):
+                angle = index * pi / 3.0
+                insert = m.box("Satin wheel inset",(side*.166,.177*sin(angle),.177*cos(angle)),
+                    (.013,.079,.12),v.METAL,.012,pivot)
+                insert.matrix_parent_inverse = Matrix.Identity(4)
+                insert.rotation_euler.x = -angle
+        for axle,profile in ((front,y_outline[2:8]),(rear,y_outline[8:14])):
+            inner = [(side*1.056,y+(.014 if y<axle else -.014),z-.015) for y,z in profile]
+            outer = [(side*1.056,y+(.065 if y>axle else -.065),z+.074)
+                     for y,z in profile]
+            plate(m,"Continuous folded arch cladding",outer+list(reversed(inner)),
+                  (-side*.077,0,0),polymer)
+        m.box("Graphite rocker trim",(side*.978,-.001,.509),(.138,2.53,.110),polymer,.022)
+        for y in (-1.29,-.09,.92):
+            m.box("Door shutline",(side*1.007,y,.925),(.004,.009,.785),v.BLACK)
+        for y in (-.22,.79):
+            m.box("Flush door release",(side*1.009,y,1.267),(.010,.146,.039),bedmat,.004)
+        panes = [
+            [(.976,-1.91,1.367),(.826,-.65,1.976),(.845,-.14,1.877),(.985,-.14,1.343)],
+            [(.846,-.105,1.868),(.870,.887,1.679),(.986,.885,1.328),(.985,-.105,1.342)]
+        ]
+        for pane in panes:
+            plate(m,"Side laminated pane",[(side*x,y,z) for x,y,z in pane],(-side*.009,0,0),glass)
+        rim = [(side*x,y,z) for x,y,z in [
+            (.976,-1.91,1.367),(.826,-.65,1.976),(.870,.887,1.679),(.986,.885,1.328),
+        ]]
+        for a,b in zip(rim,rim[1:]):
+            trim(m,"Window aperture trim",a,b,.019,polymer)
+        trim(m,"B pillar",(side*.844,-.126,1.875),(side*.990,-.126,1.342),.024,polymer)
+        m.box("Mirror arm",(side*1.034,-1.47,1.364),(.180,.131,.073),polymer)
+        plate(m,"Triangular mirror housing",[(side*x,y,z) for x,y,z in [
+            (1.037,-1.557,1.386),(1.183,-1.491,1.426),(1.142,-1.396,1.565),(1.025,-1.421,1.407)]],
+            (0,.056,-.009),polymer)
+        m.box("Mirror glass",(side*1.102,-1.352,1.452),(.111,.016,.081),v.METAL,.012)
+        for y in (-.86,.42):
+            m.box("Seat cushion",(side*.46,y,.825),(.53,.48,.135),v.DARK,.054)
+            back = m.box("Seat back",(side*.46,y+.205,1.13),(.51,.155,.48),v.DARK,.052)
+            back.rotation_euler.x = -.15
+            m.box("Seat head restraint",(side*.46,y+.238,1.425),(.25,.13,.16),v.DARK,.043)
+    plate(m,"Large raked windshield",[(-.974,-1.972,1.365),(.974,-1.972,1.365),
+        (.826,-.65,1.978),(-.826,-.65,1.978)],(0,.01,-.014),glass)
+    plate(m,"Opaque roof panel",[(-.826,-.65,1.978),(.826,-.65,1.978),
+        (.870,.904,1.688),(-.870,.904,1.688)],(0,0,-.048),steel)
+    plate(m,"Bed side rear glass",[(-.844,.919,1.672),(.844,.919,1.672),
+        (.899,.936,1.335),(-.899,.936,1.335)],(0,-.016,0),glass)
+    m.box("Cab rear bulkhead",(0,.935,1.183),(1.78,.056,.269),steel)
+    # The long blade parks along the left edge of the windshield.
+    spindle = m.disc("Wiper spindle cap",(-.897,-1.929,1.399),.032,.028,polymer,segments=20)
+    spindle.rotation_euler.x = .434
+    trim(m,"Wiper arm heel",(-.897,-1.929,1.411),(-.898,-1.788,1.491),.018,polymer)
+    trim(m,"Wiper arm",(-.898,-1.788,1.491),(-.873,-1.310,1.711),.011,polymer)
+    trim(m,"Wiper blade backbone",(-.921,-1.849,1.453),(-.835,-.786,1.946),.009,polymer)
+    trim(m,"Wiper rubber lip",(-.921,-1.846,1.440),(-.835,-.783,1.933),.007,v.BLACK)
+    trim(m,"Wiper blade coupling",(-.873,-1.310,1.711),(-.877,-1.310,1.690),.018,polymer)
+    m.box("Instrument shelf",(0,-1.53,1.239),(1.77,.52,.139),polymer,.038)
+    screen = m.box("Central display",(0,-1.355,1.381),(.475,.047,.259),v.BLACK,.020)
+    screen.rotation_euler.x = -.18
+    m.box("Central console",(0,-.386,.777),(.30,.96,.267),bedmat)
+    bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=10,
+        location=(-.47,-1.24,1.311),major_radius=.160,minor_radius=.017,
+        rotation=(-pi*.36,0,0))
+    wheel = bpy.context.object
+    wheel.name = "Steering wheel rim"
+    wheel.parent = m.root
+    wheel.data.materials.append(polymer)
+    m.box("Steering wheel crossbar",(-.47,-1.24,1.311),(.31,.045,.045),polymer)
+    m.box("Tailgate outer skin",(0,2.782,1.139),(1.867,.080,.291),steel,.019)
+    m.box("Lower tailgate valance",(0,2.761,.814),(1.887,.106,.245),polymer,.026)
+    m.box("Rear bumper",(0,2.726,.60),(1.96,.233,.247),polymer,.049)
+    m.box("Rear lamp carrier",(0,2.81,1.285),(1.901,.050,.054),v.BLACK)
+    tail = v.material("Tail lamp red diffuser",(.52,.018,.028),.18,.27)
+    m.box("Rear lamp full width band",(0,2.840,1.289),(1.853,.018,.026),tail,.008)
+    for side in (-1,1):
+        m.box("Rear red reflector",(side*.806,2.852,.640),(.217,.020,.041),m.red)
+        m.box("Reversing lens",(side*.484,2.847,.591),(.153,.024,.036),v.HEADLAMP)
+    m.box("Rear registration plate",(0,2.847,.595),(.324,.032,.100),v.HEADLAMP,.009)
+    bed_hardware(m, bedmat, polymer)
+    m.output("teslo_sybertrak")
+
+
+if __name__ == "__main__":
+    build()

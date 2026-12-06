@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dm36vi264ffxa"
+path="res://.godot/imported/Lokki polkee pyörää (FI).mp3-0330e03c3d632e8a0c5adb17e5661365.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Lokki polkee pyörää (FI).mp3"
+dest_files=["res://.godot/imported/Lokki polkee pyörää (FI).mp3-0330e03c3d632e8a0c5adb17e5661365.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

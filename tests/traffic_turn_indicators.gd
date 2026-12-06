@@ -15,14 +15,37 @@ func verify() -> void:
 		if traffic.turn_signals.left.size() < 2 or traffic.turn_signals.right.size() < 2:
 			fail("Traffic vehicle is missing front or rear indicators on either side")
 			return
+	if not verify_city_wheels(game):
+		return
 	game.traffic_data.clear()
 	game.ambulance.hide()
 	game.calm_mode = false
 	game.steady_player_lights = false
+	var silver: Node3D = game._spawn_traffic("res://vehicles/traffic_suv_silver.glb", -103, 2.35, 1, 0.0)
+	var silver_signals: RefCounted = game.traffic_data.back().turn_signals
+	for side in [silver_signals.left, silver_signals.right]:
+		if not side.any(func(lamp): return lamp.get_parent().name.begins_with("Mirror indicator optic")):
+			fail("The silver SUV needs a modeled repeater on both mirrors.")
+			return
+	for direction in [-1, 1]:
+		silver_signals.advance(direction, .04, false)
+		if not selected_side_is_lit(silver_signals, direction, 3):
+			fail("A silver SUV mirror repeater did not light on the selected side.")
+			return
+		silver_signals.advance(direction, .4, false)
+		if not both_sides_are_dark(silver_signals):
+			fail("The silver SUV's indicators did not enter the dark phase.")
+			return
+	var roadside_mirrors: Array[Node] = game.casualty.find_children("Mirror indicator optic*", "MeshInstance3D", true, false)
+	if roadside_mirrors.size() != 2 or not roadside_mirrors.all(func(lens): return lens in game.hazard_lenses):
+		fail("The silver SUV's mirror repeaters must also work as hazards at a breakdown.")
+		return
+	game.traffic_data.clear()
+	silver.free()
 	var actor: Node3D = game._spawn_traffic("res://vehicles/traffic_suv_blue.glb", -103, 2.35, 1, 0.0)
 	var item: Dictionary = game.traffic_data.back()
 	for lamps in [item.turn_signals.left, item.turn_signals.right]:
-		for lens_name in ["Front amber indicator", "Rear indicator lens"]:
+		for lens_name in ["Front amber indicator", "Rear indicator lens", "Mirror indicator optic"]:
 			if not lamps.any(func(lamp): return lamp.get_parent().name.begins_with(lens_name)):
 				fail("The BWM Y5 N70i must use its modeled indicator lens: " + lens_name)
 				return
@@ -60,6 +83,8 @@ func verify() -> void:
 			return
 	var tram = game.tram
 	var users: Array[AABB] = []
+	if not verify_boulevard_wheels(tram, users, game._visible_parked_bounds()):
+		return
 	var car: Dictionary = tram.road_cars.front()
 	var west_south_start := Vector3(tram.WEST + tram.RADIUS, .04, tram.SOUTH)
 	var west_south_end := Vector3(tram.WEST, .04, tram.SOUTH - tram.RADIUS)
@@ -68,7 +93,7 @@ func verify() -> void:
 		car.offset = tram.track.get_closest_offset(point) - 3.0 * direction
 		car.direction = direction
 		car.actor.transform = tram._carriageway_pose(car.offset, direction)
-		tram._advance_road_cars(.04, users)
+		tram._advance_road_cars(.04, users, game._visible_parked_bounds())
 		if not selected_side_is_lit(car.turn_signals, direction):
 			fail("A boulevard car did not indicate the bend in direction %d" % direction)
 			return
@@ -88,7 +113,112 @@ func verify() -> void:
 			fail("The tram did not cancel both cab indicators after the bend")
 			return
 	print("Road cars indicated left and right and cancelled after the turn. Both tram ends indicated the same side around the bend.")
-	quit()
+	game._finish_quit(false)
+
+func verify_city_wheels(game: Node3D) -> bool:
+	var moved := {}
+	for item: Dictionary in game.traffic_data:
+		var packed_path: String = item.model.scene_file_path
+		var expected := 2 if packed_path.ends_with("cyklist.glb") or packed_path.ends_with("classic_moped.glb") else 4
+		if item.wheels.size() != expected:
+			fail("%s has %d animated wheel pivots, expected %d" % [packed_path, item.wheels.size(), expected])
+			return false
+		if not verify_reverse_roll(game, item.actor, item.wheels, packed_path):
+			return false
+		if packed_path.ends_with("cyklist.glb"):
+			var front_lens := item.model.find_child("Cycle front lens", true, false) as MeshInstance3D
+			var rear_lens := item.model.find_child("Cycle rear lens", true, false) as MeshInstance3D
+			if not front_lens or not rear_lens:
+				fail("The bicycle needs both modeled light lenses")
+				return false
+			var previous_time: int = game.time_mode
+			for night in [false, true]:
+				game.time_mode = int(night)
+				game._update_daylight(0.0)
+				for lens in [front_lens, rear_lens]:
+					var finish := lens.material_override as StandardMaterial3D
+					if not finish or (finish.emission_energy_multiplier > 0) != night:
+						fail("Bicycle lenses must follow the day/night setting")
+						return false
+			game.time_mode = previous_time
+			game._update_daylight(0.0)
+			for pivot: Node3D in item.wheels:
+				if pivot.find_children("Bicycle rim*", "MeshInstance3D", false, false).size() != 1:
+					fail("Each bicycle wheel must turn with exactly one rim")
+					return false
+				if not pivot.find_children("Brake pad*", "MeshInstance3D", true, false).is_empty():
+					fail("The brake pads must remain on the bicycle frame")
+					return false
+	for step in 90:
+		var offsets: Array[float] = []
+		var poses: Array = []
+		for item: Dictionary in game.traffic_data:
+			offsets.append(item.distance)
+			poses.append(item.wheels.map(func(wheel: Node3D) -> Basis: return wheel.basis))
+		game._update_traffic(.1)
+		for index in game.traffic_data.size():
+			var item: Dictionary = game.traffic_data[index]
+			var travel := fposmod(item.distance - offsets[index], item.route.get_baked_length())
+			if travel > .001:
+				moved[index] = true
+			for i in item.wheels.size():
+				var wheel: Node3D = item.wheels[i]
+				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, travel / float(wheel.get_meta("radius")))
+				if not wheel.basis.is_equal_approx(expected_basis):
+					fail("%s wheel %d did not follow traffic movement" % [item.model.scene_file_path, i])
+					return false
+	if moved.size() != game.traffic_data.size():
+		fail("Only %d of %d traffic vehicles moved during the wheel check" % [moved.size(), game.traffic_data.size()])
+		return false
+	print("All wheel pivots followed forward and negative travel on %d city traffic vehicles." % moved.size())
+	return true
+
+func verify_reverse_roll(game: Node3D, actor: Node3D, wheels: Array[Node3D], label: String) -> bool:
+	var heading := -actor.global_basis.z.normalized()
+	var before: Array = wheels.map(func(wheel: Node3D) -> Basis: return wheel.basis)
+	game._roll_wheels(wheels, -.20, heading)
+	for index in wheels.size():
+		var wheel := wheels[index]
+		var edge_motion := wheel.global_basis.x.normalized().cross(Vector3.DOWN).dot(heading)
+		var reverse_spin := signf(edge_motion) * .20 / float(wheel.get_meta("radius"))
+		var expected_basis: Basis = before[index] * Basis(Vector3.RIGHT, reverse_spin)
+		if absf(edge_motion) < .99 or not wheel.basis.is_equal_approx(expected_basis):
+			fail("%s wheel %d did not roll correctly for negative travel" % [label, index])
+			return false
+		wheel.basis = before[index]
+	return true
+
+func verify_boulevard_wheels(tram: Node3D, users: Array[AABB], parked: Array[AABB]) -> bool:
+	var moved := {}
+	for car: Dictionary in tram.road_cars:
+		if car.wheels.size() != 4:
+			fail("A boulevard car is missing a wheel pivot")
+			return false
+		if not verify_reverse_roll(tram.get_parent(), car.actor, car.wheels, String(car.actor.name)):
+			return false
+	for step in 90:
+		var positions: Array[Vector3] = []
+		var poses: Array = []
+		for car: Dictionary in tram.road_cars:
+			positions.append(car.actor.position)
+			poses.append(car.wheels.map(func(wheel: Node3D) -> Basis: return wheel.basis))
+		tram._advance_road_cars(.1, users, parked)
+		for index in tram.road_cars.size():
+			var car: Dictionary = tram.road_cars[index]
+			var travel: float = car.actor.position.distance_to(positions[index])
+			if travel > .001:
+				moved[index] = true
+			for i in car.wheels.size():
+				var wheel: Node3D = car.wheels[i]
+				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, travel / float(wheel.get_meta("radius")))
+				if not wheel.basis.is_equal_approx(expected_basis):
+					fail("Boulevard car %d wheel %d did not follow its movement" % [index, i])
+					return false
+	if moved.size() != tram.road_cars.size():
+		fail("Only %d of %d boulevard cars moved during the wheel check" % [moved.size(), tram.road_cars.size()])
+		return false
+	print("All four wheels followed forward and negative travel on %d boulevard cars." % moved.size())
+	return true
 
 func selected_side_is_lit(signals: RefCounted, direction: int, minimum_lamps := 2) -> bool:
 	var selected: Array[MeshInstance3D] = signals.right if direction > 0 else signals.left

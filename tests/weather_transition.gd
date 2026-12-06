@@ -11,6 +11,7 @@ func _initialize() -> void:
 func check_transition() -> void:
 	var weather := preload("res://scripts/city_weather.gd").new()
 	root.add_child(weather)
+	weather.season_setting = 4
 	weather.weather_setting = 3
 	for second in range(5):
 		weather.tick(1.0)
@@ -56,6 +57,16 @@ func check_transition() -> void:
 		printerr("Summer retained winter snowfall")
 		quit(1)
 		return
+	weather.season_setting = 4
+	weather.weather_setting = 3
+	weather.tick(160)
+	weather.season_setting = 0
+	weather.season_age = 1799.0
+	weather.tick(1.0)
+	if weather.season != 1 or weather.snow > 0.0 or weather.snow_particles.emitting:
+		printerr("The automatic change from winter to spring retained snow")
+		quit(1)
+		return
 	var game := WeatherMenuGame.new()
 	root.add_child(game)
 	var seasons := game.find_child("SeasonChoices", true, false)
@@ -68,7 +79,13 @@ func check_transition() -> void:
 	conditions.get_child(4).pressed.emit()
 	game.weather.tick(160)
 	game._process(0)
-	var ground := [game.road_finish,game.marking_finish,game.sidewalk_finish,game.soil_finish,game.quay_finish]
+	var courtyard := game.get_node("School courtyard") as MeshInstance3D
+	var apron := game.harvest_landmark.find_child("Grain receiving paving slab 0", false, false) as MeshInstance3D
+	var ground := [game.road_finish, game.marking_finish, game.sidewalk_finish,
+		game.soil_finish, game.quay_finish, courtyard.material_override, apron.material_override]
+	for finish: ShaderMaterial in game.ground_finishes:
+		if not ground.has(finish):
+			ground.append(finish)
 	for surface in ground:
 		if surface.get_shader_parameter("snow_cover") <= 0:
 			printerr("Winter slush failed to reach the ground material")
@@ -162,6 +179,51 @@ func check_transition() -> void:
 	if game.footstep.stream not in game.SNOW_STEPS or game.sole_marks.visible_instance_count == 0:
 		printerr("Fresh snowfall should restore snow footsteps")
 		quit(1)
+		return
+	for season in [1, 3, 2]:
+		seasons.get_child(season).pressed.emit()
+		game._process(0)
+		if game.weather.snow > 0.0 or game.weather.snow_particles.emitting \
+				or game.sole_marks.visible_instance_count != 0:
+			printerr("Winter snow survived switching to season ", season)
+			quit(1)
+			return
+		for surface in ground:
+			if surface.get_shader_parameter("snow_cover") != 0.0:
+				printerr("Ground material retained snow in season ", season)
+				quit(1)
+				return
+		for finish: ShaderMaterial in game.quay_railing_finishes:
+			assert(is_zero_approx(finish.get_shader_parameter("snow_cover")),
+				"Quay posts and pipes should lose their snow outside winter.")
+		assert(game.quay_railing_snow.size() == 12)
+		assert(game.quay_railing_snow.all(func(cap: MeshInstance3D): return not cap.visible),
+			"Every modeled snow cap should clear outside winter.")
+		for condition in [3, 4]:
+			conditions.get_child(condition).pressed.emit()
+			game.weather.tick(160)
+			game._process(0)
+			if game.weather.snow > 0.0 or game.weather.snow_particles.emitting:
+				printerr("Non-winter weather recreated snow in season ", season)
+				quit(1)
+				return
+		seasons.get_child(4).pressed.emit()
+		conditions.get_child(3).pressed.emit()
+		game.weather.tick(160)
+		game._process(0)
+		if game.weather.snow <= 0.0 or not game.weather.snow_particles.emitting:
+			printerr("Fresh snow did not return in winter after season ", season)
+			quit(1)
+			return
+		for finish: ShaderMaterial in game.quay_railing_finishes:
+			assert(is_equal_approx(finish.get_shader_parameter("snow_cover"), game.weather.snow),
+				"Quay posts and pipes should pick up fresh snow when winter returns.")
+		assert(game.quay_railing_snow.all(func(cap: MeshInstance3D): return cap.visible and cap.scale.y > .9),
+			"Fresh snowfall should restore all modeled snow caps.")
+	if not check_quay_passage(game, seasons, conditions):
+		return
+	print("Winter snow clears in spring, summer and autumn and returns in winter.")
+	if not check_rapid_season_changes(game, seasons, conditions, ground):
 		return
 	var spruce := game.christmas_spruce
 	game.time_mode = 0
@@ -431,10 +493,160 @@ func check_transition() -> void:
 				quit(1)
 				return
 			previous = current
+	var wardrobe = preload("res://characters/weather_clothing.gd").new()
+	var passenger := Node3D.new()
+	var driver := Node3D.new()
+	var passenger_torso := MeshInstance3D.new()
+	var driver_torso := MeshInstance3D.new()
+	passenger.add_child(passenger_torso)
+	driver.add_child(driver_torso)
+	wardrobe.add_person(passenger_torso, Color.SADDLE_BROWN)
+	wardrobe.add_person(driver_torso, Color.ROYAL_BLUE)
+	passenger.free()
+	wardrobe.update(4, Vector2.ZERO)
+	var driver_layers: Node3D = wardrobe.garments.back()
+	var winter_ok: bool = wardrobe.garments.size() == 1 and driver_layers.get_node("Knit cap").visible
+	var scarf := driver_layers.get_node("Scarf") as MeshInstance3D
+	var fabric := scarf.material_override as StandardMaterial3D
+	var cap_fabric := driver_layers.get_node("Knit cap").material_override as StandardMaterial3D
+	if not scarf.visible or fabric.albedo_texture != wardrobe.SCARF_TILE or fabric == cap_fabric \
+			or scarf.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV].is_empty():
+		printerr("Winter scarves must have a separate, UV-mapped striped textile")
+		quit(1)
+		return
+	wardrobe.update(2, Vector2(.5, 0))
+	var rain_ok: bool = driver_layers.get_node("Rain hat").visible and not driver_layers.get_node("Knit cap").visible
+	driver.free()
+	if not winter_ok or not rain_ok:
+		printerr("Changing weather must remove former passengers and dress the current driver")
+		quit(1)
+		return
+	seasons.get_child(2).pressed.emit()
+	for condition in [2, 1]:
+		conditions.get_child(condition).pressed.emit()
+		game.weather.tick(300)
+		game._process(0)
+		assert(game.quay_railing_finishes.size() == 3)
+		var expected_wet := 1.0 if condition == 2 else 0.0
+		for finish: ShaderMaterial in game.quay_railing_finishes:
+			assert(is_equal_approx(finish.get_shader_parameter("wet"), expected_wet),
+				"Quay posts and pipes should get wet in rain and dry in clear weather.")
+		assert(is_equal_approx(game.work_vehicle_yard.drain_iron_finish.get_shader_parameter("wet"), expected_wet),
+			"The drain cast iron should get wet in rain and dry in clear weather.")
+		assert(is_equal_approx(game.quay_windsock_finish.get_shader_parameter("wet"), expected_wet),
+			"The windsock fabric should return to its dry finish after rain.")
 	game.footstep.stop()
 	game.free()
 	weather.free()
-	await process_frame
-	await process_frame
 	print("Weather transitions verified on surfaces, tracks, footprints, footsteps and emitters.")
 	quit()
+
+func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
+	for season in [2, 4]:
+		seasons.get_child(season).pressed.emit()
+		if season == 4:
+			conditions.get_child(3).pressed.emit()
+			game.weather.tick(160)
+		game._process(0)
+		for z in [12.0, 27.0, 55.0]:
+			var point := Vector3(89.0, game._foot_height(89.0, z), z)
+			if not game._on_foot_clear(point) or not game._feet_supported(point):
+				printerr("The quay walkway must stay open beside the railing in season ", season, " at ", point)
+				quit(1)
+				return false
+	return true
+
+func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: Array) -> bool:
+	var meadow := Vector3(-24, 0, 54)
+	var strip := Transform3D(Basis.IDENTITY, meadow)
+	var finish := strip.translated(Vector3.BACK)
+	if not game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, true):
+		printerr("Rapid season test could not mow the test strip")
+		quit(1)
+		return false
+	var saved_meadow: PackedByteArray = game.ground_work.save_meadow()
+	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false)
+	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false, true)
+	if not game.ground_work.winter_coverage_at(meadow).is_equal_approx(Vector2.ONE):
+		printerr("Rapid season test could not stamp snow clearance and grit")
+		quit(1)
+		return false
+	game.paused = true
+	for season in [2, 4, 3, 4, 1, 4, 2]:
+		if game.weather.season == 4:
+			game.snow_slip_angle = .20
+		seasons.get_child(season).pressed.emit()
+		if season == 4:
+			conditions.get_child(3).pressed.emit()
+		game._process(0)
+		if game.weather.season != season or game.weather.snow > 0.0 or game.weather.snow_particles.emitting:
+			printerr("Rapid paused season change resurrected old snow in season ", season)
+			quit(1)
+			return false
+		if season != 4 and not is_zero_approx(game.snow_slip_angle):
+			printerr("Season change preserved a winter slide on bare asphalt")
+			quit(1)
+			return false
+		for surface in ground:
+			if surface.get_shader_parameter("snow_cover") != 0.0:
+				printerr("Rapid paused season change left snow on the ground")
+				quit(1)
+				return false
+		if game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible):
+			printerr("Rapid paused season change left snow on the railings")
+			quit(1)
+			return false
+		if game.ground_work.winter_coverage_at(meadow) != Vector2.ZERO or game.ground_work.save_meadow() != saved_meadow:
+			printerr("Season change must clear ploughing and grit and preserve mowing")
+			quit(1)
+			return false
+	game.paused = false
+	seasons.get_child(4).pressed.emit()
+	conditions.get_child(3).pressed.emit()
+	game.weather.tick(160)
+	game._process(0)
+	if game.weather.snow <= 0.0 or not game.weather.snow_particles.emitting:
+		printerr("New snow did not return after resuming from the rapid changes")
+		quit(1)
+		return false
+	print("Rapid paused season changes clear snow and winter work while preserving mowing.")
+	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false)
+	game.ground_work.sweep(strip, finish, Vector3.LEFT, Vector3.RIGHT, false, true)
+	if not game.ground_work.winter_coverage_at(meadow).is_equal_approx(Vector2.ONE):
+		printerr("Automatic season test could not stamp snow clearance and grit")
+		quit(1)
+		return false
+	game.sole_marks.visible_instance_count = 1
+	game.sole_cursor = 1
+	game.snow_marks.visible_instance_count = 1
+	game.snow_cursor = 1
+	if not game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible):
+		printerr("Automatic season test needs visible winter snow on the railings")
+		quit(1)
+		return false
+	seasons.get_child(0).pressed.emit()
+	game.weather.season_age = 1799.0
+	game.weather.tick(1.0)
+	game._process(0)
+	if game.weather.season != 1 or game.weather.snow > 0.0 or game.weather.snow_particles.emitting \
+			or game.ground_work.winter_coverage_at(meadow) != Vector2.ZERO \
+			or game.ground_work.save_meadow() != saved_meadow \
+			or ground.any(func(surface): return surface.get_shader_parameter("snow_cover") != 0.0):
+		printerr("Automatic spring transition left winter conditions in the main scene")
+		quit(1)
+		return false
+	if game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0 \
+			or game.snow_marks.visible_instance_count != 0 or game.snow_cursor != 0 \
+			or game.snow_track_finish.get_shader_parameter("snow_opacity") != 0.0 \
+			or game.sole_finish.get_shader_parameter("snow_opacity") != 0.0 \
+			or game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible) \
+			or game.quay_railing_finishes.any(func(surface): return surface.get_shader_parameter("snow_cover") != 0.0):
+		printerr("Automatic spring left snow marks or snow on the quay railings")
+		quit(1)
+		return false
+	print("Automatic spring clears winter effects in the main scene.")
+	seasons.get_child(4).pressed.emit()
+	conditions.get_child(3).pressed.emit()
+	game.weather.tick(160)
+	game._process(0)
+	return true

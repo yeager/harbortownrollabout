@@ -22,12 +22,13 @@ func attach(surface: ShaderMaterial) -> void:
 	surface.set_shader_parameter("work_map", texture)
 	surface.set_shader_parameter("work_bounds", Vector4(area.position.x,area.position.y,area.size.x,area.size.y))
 
-func sweep(start: Transform3D, finish: Transform3D, left: Vector3, right: Vector3, mowing: bool, gritting := false) -> void:
+func sweep(start: Transform3D, finish: Transform3D, left: Vector3, right: Vector3, mowing: bool, gritting := false) -> bool:
 	var travel := maxf((start * left).distance_to(finish * left), (start * right).distance_to(finish * right))
 	var steps := maxi(1, ceili(travel*DENSITY*2))
 	var samples := maxi(1, ceili(left.distance_to(right)*DENSITY*2))
 	var last_winter_tile := Vector2i(-1, -1)
 	var last_pixel := Vector2i(-1, -1)
+	var changed := false
 	for i in range(steps+1):
 		var pose := start.interpolate_with(finish,float(i)/steps)
 		for j in range(samples+1):
@@ -60,6 +61,8 @@ func sweep(start: Transform3D, finish: Transform3D, left: Vector3, right: Vector
 					last_winter_tile = tile
 			image.set_pixelv(p,colour)
 			dirty = true
+			changed = true
+	return changed
 
 func save_meadow() -> PackedByteArray:
 	var meadow := Rect2i((PICNIC_MEADOW.position - area.position) * DENSITY, PICNIC_MEADOW.size * DENSITY)
@@ -85,6 +88,22 @@ func restore_meadow(saved: PackedByteArray) -> void:
 			image.set_pixelv(point, colour)
 			meadow_pixels += int(cut)
 	dirty = true
+
+func refill_snow(bounds: Rect2) -> void:
+	if not has_ploughed:
+		return
+	var overlap := bounds.intersection(area)
+	if not overlap.has_area():
+		return
+	var start := Vector2i(((overlap.position - area.position) * DENSITY).floor())
+	var end := Vector2i(((overlap.end - area.position) * DENSITY).ceil())
+	for y in range(start.y, end.y):
+		for x in range(start.x, end.x):
+			var colour := image.get_pixel(x, y)
+			if colour.r > 0.0:
+				colour.r = 0.0
+				image.set_pixel(x, y, colour)
+				dirty = true
 
 func cleared_at(point: Vector3) -> bool:
 	var flat := Vector2(point.x,point.z)

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dg1sedrmqsuss"
+path="res://.godot/imported/Rain on My Tin Roof.mp3-0bdb0ec99966dfb84dec02c822daac4d.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Rain on My Tin Roof.mp3"
+dest_files=["res://.godot/imported/Rain on My Tin Roof.mp3-0bdb0ec99966dfb84dec02c822daac4d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

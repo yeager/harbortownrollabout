@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b2r4khfvy7iqh"
+path="res://.godot/imported/Ei lykt ved kaia (NB).mp3-f10ca039624cd6927daffc3f8507688e.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Ei lykt ved kaia (NB).mp3"
+dest_files=["res://.godot/imported/Ei lykt ved kaia (NB).mp3-f10ca039624cd6927daffc3f8507688e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

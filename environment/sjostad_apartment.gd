@@ -58,13 +58,46 @@ func _stair(floors: int, glow: Material, rail: Material, glazing: BaseMaterial3D
 
 func _balcony(y: float, bay_z: float, width: float, slab: Material, metal: Material, glazing: BaseMaterial3D) -> void:
 	_box(slab,Vector3(-7.59,y,bay_z),Vector3(1.33,.17,width+.14))
-	_glaze(glazing,Vector3(-8.21,y+.57,bay_z),Vector3(.035,.96,width))
-	_box(metal,Vector3(-8.22,y+1.07,bay_z),Vector3(.065,.046,width+.06))
+	_box(slab,Vector3(-8.20,y-.056,bay_z),Vector3(.14,.072,width+.12))
+	var half_width := width*.5
+	for panel in [-1,1]:
+		_glaze(glazing,Vector3(-8.20,y+.584,bay_z+panel*width*.25),
+			Vector3(.031,.906,half_width-.073))
+	_box(metal,Vector3(-8.20,y+1.062,bay_z),Vector3(.065,.055,width+.065))
+	for post in [-1,0,1]:
+		var z: float = bay_z+post*half_width
+		_box(metal,Vector3(-8.20,y+.571,z),Vector3(.059,.968,.060))
+		_box(metal,Vector3(-8.20,y+.1,z),Vector3(.089,.035,.115))
+		for panel_side in [-1,1]:
+			if post == panel_side:
+				continue
+			for height in [.295,.88]:
+				_box(metal,Vector3(-8.20,y+height,z+panel_side*.051),Vector3(.052,.073,.064))
 	for edge in [-1,1]:
-		var z: float = bay_z+edge*width*.5
-		_glaze(glazing,Vector3(-7.62,y+.57,z),Vector3(1.19,.96,.035))
-		_box(metal,Vector3(-7.62,y+1.07,z),Vector3(1.25,.046,.05))
-		_box(metal,Vector3(-8.19,y+.56,z),Vector3(.055,.96,.055))
+		var z: float = bay_z+edge*half_width
+		_glaze(glazing,Vector3(-7.627,y+.584,z),Vector3(1.055,.906,.031))
+		_box(metal,Vector3(-7.612,y+1.062,z),Vector3(1.237,.055,.065))
+		_box(metal,Vector3(-7.08,y+.571,z),Vector3(.059,.968,.060))
+		for x in [-8.144,-7.134]:
+			for height in [.295,.88]:
+				_box(metal,Vector3(x,y+height,z),Vector3(.064,.073,.052))
+
+func _entrance(wood: Material, trim: Material, stone: Material, glazing: BaseMaterial3D) -> void:
+	var center := -.55
+	_box(trim,Vector3(-7.015,1.10,center),Vector3(.095,2.38,1.73))
+	_glaze(glazing,Vector3(-7.076,1.11,center-.30),Vector3(.025,2.18,.92))
+	_glaze(glazing,Vector3(-7.076,1.11,center+.51),Vector3(.025,2.18,.55))
+	for edge in [-.84,.18,.84]:
+		_box(wood,Vector3(-7.11,1.10,center+edge),Vector3(.105,2.38,.074))
+	for height in [.015,2.24]:
+		_box(wood,Vector3(-7.11,height,center),Vector3(.105,.076,1.74))
+	_box(trim,Vector3(-7.15,1.07,center+.02),Vector3(.10,.033,.036))
+	_box(trim,Vector3(-7.15,.85,center+.02),Vector3(.10,.033,.036))
+	_box(wood,Vector3(-7.214,.96,center+.02),Vector3(.035,.25,.036))
+	_box(stone,Vector3(-7.19,.004,center),Vector3(.36,.055,1.80))
+	_box(trim,Vector3(-7.47,2.43,center),Vector3(1.02,.105,2.04))
+	_box(wood,Vector3(-7.48,2.365,center),Vector3(.99,.034,1.94))
+	_box(stone,Vector3(-7.40,2.338,center),Vector3(.13,.027,.69))
 
 func build(floors: int, variant: int, window_batches: Array, glazing: BaseMaterial3D, stair_glow: Material) -> void:
 	name = "Sjöstadsfasad"
@@ -90,6 +123,7 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 	for jamb in [-1,1]:
 		_box(accent,Vector3(-7.08,height*.5,STAIR_Z+jamb*(STAIR_WIDTH*.5+.105)),Vector3(.22,height,.21))
 	_stair(floors,stair_glow,rail,glazing)
+	_entrance(surround,rail,slab,glazing)
 	# Upper glazed bays and their honey-coloured picture frame alternate with a loggia.
 	var bay_z := 2.72
 	var bay_width := 3.95
@@ -109,8 +143,19 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 				_box(rail,Vector3(-7.09,y+1.36,z+.612),Vector3(.10,2.38,.052))
 		_box(rail,Vector3(-7.08,y+1.88,bay_z),Vector3(.085,.052,3.73))
 		if level>0:
-			window_batches[(level+variant)%4].append(Transform3D(Basis.from_scale(Vector3(.06,2.24,1.65)),
-				position+Vector3(-7.035,y+1.27,-.7)))
+			var door_finish: Array = window_batches[(level+variant)%4]
+			for panel in [Vector2(-1.04,.82),Vector2(-.21,.66)]:
+				door_finish.append(Transform3D(Basis.from_scale(Vector3(.06,1.96,panel.y)),
+					position+Vector3(-7.035,y+1.16,panel.x)))
+			for z in [-1.50,-.59,.16]:
+				_box(rail,Vector3(-7.067,y+1.16,z),Vector3(.095,2.09,.064))
+			for height_above_deck in [.125,2.184]:
+				_box(rail,Vector3(-7.067,y+height_above_deck,-.67),Vector3(.105,.066,1.72))
+			_box(parapet,Vector3(-7.105,y+.103,-.67),Vector3(.20,.035,1.71))
+			_box(rail,Vector3(-7.123,y+1.10,-.646),Vector3(.04,.137,.040))
+			_box(parapet,Vector3(-7.153,y+1.11,-.704),Vector3(.046,.032,.129))
+			for hinge_y in [.37,1.99]:
+				_box(parapet,Vector3(-7.125,y+hinge_y,-1.47),Vector3(.045,.109,.041))
 			_balcony(y,-.58,2.18,slab,rail,glazing)
 			if level%3==1:
 				var shade_pos := Vector3(-7.60,y+2.28,-.58)
@@ -124,12 +169,33 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 					var center := position+Vector3(wx+half*.58,y+1.45,face*5.035)
 					window_batches[posmod(variant+level+half+roundi(wx),4)].append(
 						Transform3D(Basis.from_scale(Vector3(1.10,1.74,.06)),center))
+				var frame_z: float = face*5.055
+				for jamb in [-1.15,0,1.15]:
+					_box(rail,Vector3(wx+jamb,y+1.45,frame_z),Vector3(.073,1.82,.092))
+				for frame_y in [.558,2.34]:
+					_box(rail,Vector3(wx,y+frame_y,frame_z),Vector3(2.36,.068,.092))
+				_box(parapet,Vector3(wx,y+.516,face*5.108),Vector3(2.42,.034,.225),
+					face*deg_to_rad(20))
+				_box(parapet,Vector3(wx,y+.474,face*5.211),Vector3(2.42,.047,.03))
 			if level>0:
 				_box(accent,Vector3(.02,y+.42,face*5.52),Vector3(2.94,.72,.10))
 				_box(slab,Vector3(.02,y,face*5.27),Vector3(3,.14,.62))
 		for bay in [-3.3,0,3.3]:
-			window_batches[posmod(level+int(bay)+variant,4)].append(Transform3D(
-				Basis.from_scale(Vector3(.065,1.75,1.82)),position+Vector3(7.035,y+1.39,bay)))
+			var center_z: float = bay
+			var glass_batch: Array = window_batches[posmod(level+int(bay)+variant,4)]
+			for pane in [Vector2(-.37,1.02),Vector2(.54,.65)]:
+				glass_batch.append(Transform3D(Basis.from_scale(Vector3(.065,1.69,pane.y)),
+					position+Vector3(7.389,y+1.39,center_z+pane.x)))
+			for jamb in [-.91,.16,.91]:
+				_box(rail,Vector3(7.411,y+1.39,center_z+jamb),Vector3(.09,1.80,.065))
+			for frame_y in [.52,2.26]:
+				_box(rail,Vector3(7.411,y+frame_y,center_z),Vector3(.09,.066,1.88))
+			_box(parapet,Vector3(7.562,y+.425,center_z),Vector3(.031,.057,1.97))
+			var sill := Transform3D(Basis(Vector3.BACK,-deg_to_rad(20)).scaled_local(Vector3(.22,.035,1.97)),
+				Vector3(7.46,y+.477,center_z))
+			batches[parapet].append_from(unit_box,0,sill)
+			_box(parapet,Vector3(7.562,y+.425,center_z),Vector3(.031,.057,1.97))
+
 	_box(surround,Vector3(-7.11,height-.1,bay_z),Vector3(.32,.24,bay_width+.24))
 	_box(parapet,Vector3(0,height-.08,0),Vector3(14.35,.17,10.32))
 	_box(ivory,Vector3(.95,height+1.04,.20),Vector3(9.5,2.26,6.20))

@@ -1,4 +1,6 @@
 extends SceneTree
+## Use -- --save-unloading to save during the tip and exit.
+## Then use -- --resume-unloading with the same test profile in a new Godot process.
 
 func _initialize() -> void:
 	check_delivery.call_deferred()
@@ -6,6 +8,12 @@ func _initialize() -> void:
 func check_delivery() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	if OS.get_cmdline_user_args().has("--resume-unloading"):
+		verify_interrupted_unload(game)
+		return
+	var muted := "--muted" in OS.get_cmdline_user_args()
+	if muted:
+		game.game_volume_slider.value = 0.0
 	var tile := game.vehicle_selector.get_child(game.TIPPER) as Button
 	if not tile.icon or tile.icon.get_size() != Vector2(256, 128) or tile.icon.resource_path != "res://vehicles/tipper_thumbnail.png":
 		printerr("The tipper does not have its own vehicle selector image")
@@ -14,6 +22,13 @@ func check_delivery() -> void:
 	tile.pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	var approach_start := Vector2(-129, 37.35)
+	var approach: PackedVector2Array = game._tipper_pickup_path(approach_start, Vector2.RIGHT)
+	var repeated_approach: PackedVector2Array = game._tipper_pickup_path(approach_start, Vector2.RIGHT)
+	if approach != repeated_approach or not approach.has(game.TIPPER_YARD_ENTRANCE):
+		printerr("Tipping-yard directions must not append the turn again on each refresh")
+		quit(1)
+		return
 	game.mouse_steering = .5
 	game._drive(.1)
 	if game.front_knuckles.size() != 2 or game.rear_tire_contacts.size() != 4:
@@ -47,13 +62,24 @@ func check_delivery() -> void:
 			return
 	indicators.advance(0.0, 0.0, false)
 	var lenses: Array[Node] = game.vehicle_model.find_children("Projector headlight*", "MeshInstance3D", true, false)
-	if lenses.size() != 2 or game.headlights.size() != 2:
-		printerr("The tipper must have two projector headlights")
+	var roof_lenses: Array[Node] = game.vehicle_model.find_children("Roof spotlight lens*", "MeshInstance3D", true, false)
+	if lenses.size() != 2 or roof_lenses.size() != 6 or game.headlights.size() != 4:
+		printerr("Expected two projector headlights and six roof lenses with two shared beams")
 		quit(1)
 		return
 	for night in [true, false]:
 		game.time_mode = 1 if night else 0
 		game._update_daylight(0)
+		for lens: MeshInstance3D in roof_lenses:
+			if (lens.get_active_material(0).emission_energy_multiplier > 0.0) != night:
+				printerr("Roof spotlight lens did not match the time of day")
+				quit(1)
+				return
+		for beam_index in range(2, 4):
+			if game.headlights[beam_index].visible != night:
+				printerr("Roof spotlight beam did not match the time of day")
+				quit(1)
+				return
 		for i in lenses.size():
 			var lens := lenses[i] as MeshInstance3D
 			var beam: SpotLight3D = game.headlights[i]
@@ -121,13 +147,19 @@ func check_delivery() -> void:
 		printerr("The town map did not set a wide-turn route to the equipment yard")
 		quit(1)
 		return
+	var waiting_at_deck: Vector3 = game.TIPPER_PICKUP
+	waiting_at_deck.y = game._surface_height(waiting_at_deck.x, waiting_at_deck.z)
+	game.ambulance.global_position = waiting_at_deck
 	game.phone.open_button.pressed.emit()
 	game.phone.take_job.pressed.emit()
 	if game.phone.current_job != game.TIPPER_PREPARE:
 		printerr("The phone did not explain how to prepare an empty loading deck")
 		quit(1)
 		return
-	game.ambulance.position = game._mission_destination()
+	if not game._at_target() or not game.ambulance.global_position.is_equal_approx(waiting_at_deck):
+		printerr("Taking the job must leave the tipper stopped at the loading deck")
+		quit(1)
+		return
 	if game.tablet_controls:
 		game._refresh_status()
 		if game.tablet_controls.help_pad.is_visible_in_tree() or game.status_label.text != game.tr(game.TIPPER_PREPARE):
@@ -135,58 +167,129 @@ func check_delivery() -> void:
 			quit(1)
 			return
 	game._help_at_target()
-	if game.tipper_load != 0 or game.mission_index != 0 or game.player_wheels.size() != 6:
+	if game.tipper_load != 0 or game.mission_index != 0 or game.player_wheels.size() != 6 \
+			or game.status_label.text != game.tr(game.TIPPER_PREPARE):
 		printerr("Tipper rig or empty pickup failed")
 		quit(1)
 		return
 	var sand: Node3D = game.excavation_sand
 	var buckets := 3 if "--multiple-gravel-buckets" in OS.get_cmdline_user_args() else 1
-	# Exercise the last load in a partly hauled batch.
-	sand.hauled = sand.LOADS - buckets
-	sand.remaining = buckets
-	game.tipper_stockpile = sand.hauled
-	game._update_tipper_load()
-	for bucket in buckets:
+	var direct_loading := "--direct-gravel-loading" in OS.get_cmdline_user_args()
+	if direct_loading:
+		buckets = 1
+		game.ambulance.rotation.y = PI * .5
+		game._change_seat()
+		assert(game.walker.visible and game.parked_cars[game.TIPPER].visible)
+		var truck_door: Vector3 = game.walker.position
+		game.walker.position = game.excavator.position + Vector3.RIGHT * 3.8
+		game.walker.position.y = game._foot_height(game.walker.position.x, game.walker.position.z)
+		game._change_seat()
+		assert(game.operating_excavator)
 		game.cab_turntable.rotation.y = 0.0
 		game.boom_joint.rotation.x = -.1
 		game.stick_joint.rotation.x = .2
 		game.bucket_joint.rotation.x = -.7
 		game._support_bucket()
-		sand.move_bucket(game.bucket_joint, .1)
-		if not sand.cargo.visible or game._bucket_clearance() < 0.0:
-			printerr("The real excavator bucket could not reach the pile from its work position")
-			quit(1)
-			return
-		game.cab_turntable.rotation.y = -PI * .5
-		game.boom_joint.rotation.x = -.3
-		game.bucket_joint.rotation.x = -.6
+		game._move_excavator_bucket(.1)
+		assert(sand.cargo.visible)
+		game.cab_turntable.rotation.y = -2.022372
+		game.boom_joint.rotation.x = -.15
+		game.stick_joint.rotation.x = -.60
+		game.bucket_joint.rotation.x = -.90
 		game._support_bucket()
-		sand.move_bucket(game.bucket_joint, -.1)
-		if sand.cargo.visible or sand.delivered != bucket + 1:
-			printerr("The real excavator bucket could not unload onto the deck")
+		game._move_excavator_bucket(-.01)
+		assert(not sand.cargo.visible and sand.delivered == 0 and sand.hauled == 1)
+		assert(game.parked_tipper_gravel.is_visible_in_tree() and game.road_checkpoint.tipper_load == buckets)
+		game._change_seat()
+		assert(game.walker.visible and not game.operating_excavator)
+		game.walker.position = truck_door
+		game._change_seat()
+		assert(not game.walker.visible and game.mission_index == 1 and game.tipper_load == buckets)
+		assert(game.tipper_gravel.is_visible_in_tree())
+		assert(game.phone.current_job == game.TIPPER_TASKS[1],
+			"The tipper phone should switch from collecting gravel to tipping it")
+		game._update_route_arrows()
+	else:
+		# Exercise the last load in a partly hauled batch.
+		sand.hauled = sand.LOADS - buckets
+		sand.remaining = buckets
+		game.tipper_stockpile = sand.hauled
+		game._update_tipper_load()
+		var first_deposit_volume := 0.0
+		for bucket in buckets:
+			game.cab_turntable.rotation.y = 0.0
+			game.boom_joint.rotation.x = -.1
+			game.stick_joint.rotation.x = .2
+			game.bucket_joint.rotation.x = -.7
+			game._support_bucket()
+			sand.move_bucket(game.bucket_joint, .1)
+			if not sand.cargo.visible or game._bucket_clearance() < 0.0 \
+					or sand.remaining != buckets - bucket - 1 or sand.delivered != bucket:
+				printerr("Each scoop must move exactly one bucket of gravel from the source pile to the bucket")
+				quit(1)
+				return
+			var previous_deposit: Vector3 = sand.deposit.scale
+			sand.move_bucket(game.bucket_joint, -.1)
+			if not sand.cargo.visible or sand.delivered != bucket or sand.deposit.scale != previous_deposit:
+				printerr("Opening away from the deck should leave the bucket and deposit unchanged")
+				quit(1)
+				return
+			game.cab_turntable.rotation.y = -PI * .5
+			game.boom_joint.rotation.x = -.3
+			game.bucket_joint.rotation.x = -.6
+			game._support_bucket()
+			sand.move_bucket(game.bucket_joint, -.1)
+			if sand.cargo.visible or sand.delivered != bucket + 1 or not sand.deposit.is_visible_in_tree() \
+					or sand.remaining != buckets - bucket - 1:
+				printerr("The real excavator bucket could not unload onto the deck")
+				quit(1)
+				return
+			var volume: float = sand.deposit.basis.determinant()
+			if bucket == 0:
+				first_deposit_volume = volume
+			elif not is_equal_approx(volume, first_deposit_volume * (bucket + 1)):
+				printerr("Visible gravel at the loading deck did not grow in proportion to the emptied buckets")
+				quit(1)
+				return
+		game._refresh_dispatch()
+		if game.phone.current_job != game.TIPPER_TASKS[0]:
+			printerr("The phone did not offer pickup after material was prepared")
 			quit(1)
 			return
-	game._refresh_dispatch()
-	if game.phone.current_job != game.TIPPER_TASKS[0]:
-		printerr("The phone did not offer pickup after material was prepared")
-		quit(1)
-		return
-	if game.tablet_controls:
-		game.message_timer = 0.0
-		game._refresh_status()
-		if not game.tablet_controls.help_pad.is_visible_in_tree() or game.status_label.text != "✓ · " + game.tr(game.TIPPER_TASKS[0]):
-			printerr("A prepared load must show a touch action and the pickup instruction")
+		var loading_stop: Vector3 = game._mission_destination()
+		var loading_heading: Basis = game.ambulance.basis
+		game.ambulance.position = loading_stop + Vector3.BACK * 3.0
+		game.ambulance.basis = Basis.looking_at(Vector3.FORWARD)
+		game._help_at_target()
+		game._update_route_arrows()
+		if game._at_target() or game.tipper_load != 0 or sand.delivered != buckets \
+				or not game.route_arrows.any(func(arrow: Node3D): return arrow.visible):
+			printerr("The wrong side of the loading deck must reject pickup and keep the route visible")
 			quit(1)
 			return
-	help(game)
-	if game.tipper_load != buckets or sand.delivered != 0 or sand.cargo.visible or not game.tipper_gravel.visible or not is_equal_approx(game._vehicle_payload(), 500.0 * buckets):
-		printerr("The tipper did not collect gravel unloaded by the bucket")
-		quit(1)
-		return
-	if game.status_label.text != game.tr_n("Loaded %d bucket of gravel.", "Loaded %d buckets of gravel.", buckets) % buckets:
-		printerr("The driver did not get confirmation of the gravel load")
-		quit(1)
-		return
+		game.ambulance.position = loading_stop
+		# The loading lane is a position check. The cab can face either end of it.
+		game.ambulance.basis = loading_heading.rotated(Vector3.UP, PI)
+		var reversed_loading_pose: Transform3D = game.ambulance.global_transform
+		if game.tablet_controls:
+			game.message_timer = 0.0
+			game._refresh_status()
+			if not game.tablet_controls.help_pad.is_visible_in_tree() or game.status_label.text != "✓ · " + game.tr(game.TIPPER_TASKS[0]):
+				printerr("A prepared load must show a touch action and the pickup instruction")
+				quit(1)
+				return
+		help(game)
+		if game.tipper_load != buckets or sand.delivered != 0 or sand.remaining != 0 or sand.cargo.visible \
+				or not game.tipper_gravel.visible or not is_equal_approx(game._vehicle_payload(), 500.0 * buckets) \
+				or not game.ambulance.global_transform.is_equal_approx(reversed_loading_pose):
+			printerr("The tipper did not collect gravel unloaded by the bucket")
+			quit(1)
+			return
+		if game.status_label.text != game.tr_n("Loaded %d bucket of gravel.", "Loaded %d buckets of gravel.", buckets) % buckets:
+			printerr("The driver did not get confirmation of the gravel load")
+			quit(1)
+			return
+	print("Tipper loaded ", buckets, " gravel bucket(s).")
 	var shown_arrows := 0
 	for arrow: Node3D in game.route_arrows:
 		if not arrow.visible:
@@ -205,46 +308,159 @@ func check_delivery() -> void:
 		printerr("The parked tipper lost its visible load")
 		quit(1)
 		return
+	var tipper_door: Vector3 = game.walker.global_position
+	var parked_ambulance: Node3D = game.parked_cars[0]
+	var ambulance_size: Vector2 = game.parked_sizes[0]
+	var ambulance_door := parked_ambulance.to_global(Vector3(ambulance_size.x + .65, 0, -ambulance_size.y * .27))
+	ambulance_door.y = game._foot_height(ambulance_door.x, ambulance_door.z)
+	var wallet_before_switch: int = game.wallet
+	game.walker.global_position = ambulance_door
 	game._change_seat()
-	if game.walker.visible or game.vehicle_index != game.TIPPER or not game.tipper_gravel.is_visible_in_tree():
-		printerr("The tipper lost its visible load after re-entry")
+	if game.walker.visible or game.vehicle_index != 0 or game.wallet != wallet_before_switch:
+		printerr("Changing from the loaded tipper to the ambulance failed")
 		quit(1)
 		return
-	game._save_checkpoint()
-	game.queue_free()
-	await process_frame
-	game = load("res://main.tscn").instantiate()
-	root.add_child(game)
-	game._resume_road_checkpoint()
-	game.set_process(false)
-	if game.vehicle_index != game.TIPPER or game.tipper_load != buckets or game.mission_index != 1 or not game.tipper_gravel.visible:
-		printerr("Loaded tipper or mission stage lost on resume")
+	game._change_seat()
+	if not game.walker.visible:
+		printerr("Could not leave the ambulance to return to the tipper")
 		quit(1)
 		return
+	game.walker.global_position = tipper_door
+	game._change_seat()
+	if game.walker.visible or game.vehicle_index != game.TIPPER or not game.tipper_gravel.is_visible_in_tree() \
+			or game.mission_index != 1 or game.tipper_load != buckets or game.wallet != wallet_before_switch:
+		printerr("The tipper lost its load or delivery progress after switching vehicles")
+		quit(1)
+		return
+	var loaded_pose: Transform3D = game.ambulance.global_transform
+	var loaded_wallet: int = game.wallet
+	var loaded_stockpile: int = game.tipper_stockpile
+	# Keep the separate-process scenario focused on the one interruption at the drop-off.
+	var save_unloading := OS.get_cmdline_user_args().has("--save-unloading")
+	for reopening in (0 if save_unloading else 2):
+		print("Reopening loaded tipper, pass ", reopening + 1)
+		game._save_checkpoint()
+		game.queue_free()
+		await process_frame
+		game = load("res://main.tscn").instantiate()
+		root.add_child(game)
+		game._resume_road_checkpoint()
+		game.set_process(false)
+		if game.vehicle_index != game.TIPPER or game.tipper_load != buckets or game.mission_index != 1 \
+				or not game.tipper_gravel.is_visible_in_tree() or not game.ambulance.global_transform.is_equal_approx(loaded_pose) \
+				or game.wallet != loaded_wallet or game.tipper_stockpile != loaded_stockpile or game._vehicle_payload() != 500.0 * buckets:
+			printerr("Loaded tipper or mission state changed on reopening ", reopening + 1)
+			quit(1)
+			return
+	if direct_loading:
+		assert(game.phone.current_job == game.TIPPER_TASKS[1],
+			"The resumed phone should still direct the driver to the unloading point")
 	game.traffic_data.clear()
 	var target: Vector3 = game._mission_destination()
-	game.ambulance.rotation.y = -PI * .5
-	game.mouse_gas = true
+	var reverse_delivery := "--reverse-gravel-delivery" in OS.get_cmdline_user_args()
+	if not reverse_delivery:
+		game.ambulance.rotation.y = -PI * .5
+	var gravel: MeshInstance3D = game.tipper_gravel
+	assert(gravel.get_parent() == game.tipper_bed, "Gravel must move with the bed")
+	var loaded_offset: Vector3 = gravel.position
+	var route_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("sv")
+	game._help_at_target()
+	if game._at_target() or game.tipper_tip_elapsed != 0.0 or game.tipper_load != buckets \
+			or game.status_label.text != game.tr("Follow the green mission marker.") \
+			or not game.mission_marker.visible:
+		printerr("An attempted tip at the loading point should direct the driver to the unloading marker")
+		quit(1)
+		return
+	TranslationServer.set_locale(route_locale)
+	var inner_tyres: Array[Node] = game.vehicle_model.find_children("Inner twin tire*", "MeshInstance3D", true, false)
+	var inner_rims: Array[Node] = game.vehicle_model.find_children("Pressed inner twin rim*", "MeshInstance3D", true, false)
+	if inner_tyres.size() != 4 or inner_rims.size() != 4:
+		printerr("The tipper needs four inner tyres and their rims")
+		quit(1)
+		return
+	var initial_wheels: Array[Basis] = []
+	for wheel: Node3D in game.player_wheels:
+		initial_wheels.append(wheel.basis)
+	for tyre: MeshInstance3D in inner_tyres:
+		var pivot := tyre.get_parent()
+		if pivot not in game.player_wheels or not pivot.find_child("Däck*", false, false) \
+				or not pivot.find_child("Pressed inner twin rim*", false, false):
+			printerr("An inner tyre or rim does not share the outer tyre's rolling pivot")
+			quit(1)
+			return
+	var reverse_start: Vector3 = game.ambulance.position
+	Input.action_press("ui_down")
+	for frame in 24:
+		game._drive(1.0 / 60.0)
+	Input.action_release("ui_down")
+	if (game.ambulance.position - reverse_start).dot(game.ambulance.basis.z) <= .05 or not gravel.visible \
+			or not gravel.position.is_equal_approx(loaded_offset):
+		printerr("Gravel did not follow the loaded bed while reversing")
+		quit(1)
+		return
+	for i in game.player_wheels.size():
+		if game.player_wheels[i].basis.is_equal_approx(initial_wheels[i]):
+			printerr("A loaded tipper wheel did not roll while reversing")
+			quit(1)
+			return
+	if reverse_delivery:
+		Input.action_press("ui_down")
+	else:
+		game.mouse_gas = true
 	for frame in 600:
 		game._drive(1.0 / 60.0)
 		if game.ambulance.position.distance_to(target) < 3.4:
 			break
-	game.mouse_gas = false
+	Input.action_release("ui_down")
+	game.mouse_gas = reverse_delivery
+	game.mouse_brake = not reverse_delivery
 	for frame in 120:
 		game._drive(1.0 / 60.0)
+		if not gravel.visible or not gravel.position.is_equal_approx(loaded_offset):
+			printerr("Gravel shifted or disappeared while the truck slowed")
+			quit(1)
+			return
 		if absf(game.speed) < .12:
 			break
+	game.mouse_gas = false
+	game.mouse_brake = false
 	if not game._at_target() or absf(game.speed) >= .12:
 		printerr("Could not drive the loaded tipper to its unloading point: ", game.ambulance.position)
 		quit(1)
 		return
+	print("Tipper reached the drop-off under its own power.")
 	var before: int = game.wallet
+	var stockpile_before: int = game.tipper_stockpile
 	help(game)
 	game._process(1.5)
+	var tipped_offset: Vector3 = gravel.position
+	if not gravel.visible or not is_equal_approx(tipped_offset.y, loaded_offset.y) \
+			or tipped_offset.z >= loaded_offset.z - .15:
+		printerr("Gravel did not slide along the raised bed before disappearing")
+		quit(1)
+		return
 	if game.tipper_bed.rotation.x >= -.6 or game.tipper_gate.rotation.x <= .4 or not game.tipper_ram.visible or game.player_brake_lens.emission_energy_multiplier < 2.0:
 		printerr("The bed, gate and hydraulic lift did not animate")
 		quit(1)
 		return
+	var ram: Node3D = game.tipper_ram
+	var stages: Array[Node3D] = game.tipper_ram_stages
+	var upper_pin: Vector3 = game.tipper_bed.to_global(Vector3(0, .09, 4.40))
+	assert(stages.size() == 6 and ram.scale.is_equal_approx(Vector3.ONE))
+	assert(stages.back().global_position.distance_to(upper_pin) < .005)
+	var hose: MeshInstance3D = game.tipper_hose
+	assert(is_instance_valid(hose) and hose.visible)
+	var hose_vertices: PackedVector3Array = hose.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var supply: Vector3 = game.tipper_hose_supply.global_position
+	var cylinder: Vector3 = game.tipper_hose_cylinder.global_position
+	assert(is_equal_approx(hose.to_global(hose_vertices[0]).distance_to(supply), .020))
+	assert(is_equal_approx(hose.to_global(hose_vertices[-1]).distance_to(cylinder), .020))
+	var previous_height := .72
+	for stage in stages:
+		var extension := stage.position.y - previous_height
+		assert(extension > .1 and extension < .70)
+		previous_height = stage.position.y
 	if game.tablet_controls and game.tablet_controls.help_pad.is_visible_in_tree():
 		printerr("The tablet help pad stayed visible while the bed was tipping")
 		quit(1)
@@ -258,6 +474,12 @@ func check_delivery() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://tipper-raised.png")
 	var raised_angle: float = game.tipper_bed.rotation.x
+	var raised_elapsed: float = game.tipper_tip_elapsed
+	game._help_at_target()
+	if game.tipper_tip_elapsed != raised_elapsed or game.tipper_load != buckets or game.wallet != before:
+		printerr("A second action restarted or committed a tip with the bed raised")
+		quit(1)
+		return
 	game._toggle_pause()
 	game._process(.75)
 	if not is_equal_approx(game.tipper_bed.rotation.x, raised_angle) or game.wallet != before:
@@ -265,26 +487,64 @@ func check_delivery() -> void:
 		quit(1)
 		return
 	game._toggle_pause()
+	# Interrupt after the gravel disappears from the raised bed, before delivery commits.
+	game._process(.55)
+	if game.tipper_gravel.visible or game.tipper_tip_elapsed <= 0.0 or game.tipper_load != buckets \
+			or game.tipper_stockpile != stockpile_before or game.wallet != before or not game.phone.delivery_receipts.is_empty():
+		printerr("The tip must remain pending after the visible gravel leaves the bed")
+		quit(1)
+		return
+	var saved_pose: Transform3D = game.ambulance.global_transform
+	if game.walker.visible or not game.ambulance.visible or absf(game.speed) > .01 \
+			or not game.tipper_falling_gravel.emitting:
+		printerr("The checkpoint test needs a stopped driver and an active gravel discharge")
+		quit(1)
+		return
 	game._save_checkpoint()
+	if save_unloading:
+		print("Saved the stopped tipper during its active gravel discharge.")
+		game._finish_quit(false)
+		return
+	print("Reopening the tipper during unloading.")
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._resume_road_checkpoint()
 	game.set_process(false)
-	if game.tipper_load != buckets or not game.tipper_gravel.visible or game.wallet != before or not game._at_target():
+	if game.walker.visible or not game.ambulance.visible or absf(game.speed) > .01 \
+			or not game.ambulance.global_transform.is_equal_approx(saved_pose) or game.tipper_falling_gravel.emitting:
+		printerr("Restoring a tip should put the driver back at the saved stop with the gravel flow off")
+		quit(1)
+		return
+	if game.tipper_load != buckets or not game.tipper_gravel.visible or game.wallet != before or not game._at_target() \
+			or game.mission_index != 1 or game.free_drive or game.tipper_tip_elapsed != 0.0 \
+			or not is_zero_approx(game.tipper_bed.rotation.x) or not is_zero_approx(game.tipper_gate.rotation.x) \
+			or game.tipper_ram.visible or game.tipper_stockpile != stockpile_before or not game.phone.delivery_receipts.is_empty():
 		printerr("An interrupted tip lost the gravel, stop, or reward state")
 		quit(1)
 		return
-	help(game)
-	game._process(3.3)
-	game._help_at_target()
-	if game.tipper_load != 0 or game.wallet != before + 15 or not game.free_drive or not game.tipper_dump.visible or not is_zero_approx(game.tipper_bed.rotation.x):
-		printerr("Gravel drop, one-time reward or lowered bed failed")
+	if not finish_gravel_delivery(game, before):
 		quit(1)
 		return
-	if game.excavation_sand.remaining != game.excavation_sand.LOADS or game.excavation_sand.hauled != 0 or game.tipper_stockpile != game.excavation_sand.LOADS:
-		printerr("The finished batch did not leave a new source pile and a full delivered pile")
+	var expected_hauled := buckets if direct_loading else 0
+	var expected_stockpile: int = buckets if direct_loading else game.excavation_sand.LOADS
+	if game.excavation_sand.remaining != game.excavation_sand.LOADS - expected_hauled \
+			or game.excavation_sand.hauled != expected_hauled or game.tipper_stockpile != expected_stockpile:
+		printerr("The source and delivered piles do not account for the hauled gravel")
+		quit(1)
+		return
+	# Seed one bucket at the loading deck for the next job.
+	game.excavation_sand.remaining -= 1
+	game.excavation_sand.delivered = 1
+	game.phone.open_button.pressed.emit()
+	game.phone.take_job.pressed.emit()
+	game.ambulance.position = game._mission_destination()
+	help(game)
+	if game.tipper_load != 1 or not game.tipper_gravel.visible or game.tipper_ram.visible \
+			or not is_zero_approx(game.tipper_bed.rotation.x) or not is_zero_approx(game.tipper_gate.rotation.x) \
+			or game.wallet != before + 15:
+		printerr("The next load did not start with the bed and gate in their driving position")
 		quit(1)
 		return
 	game.queue_free()
@@ -301,13 +561,72 @@ func check_delivery() -> void:
 		printerr("The gravel receipt is missing from the equipment yard entry")
 		quit(1)
 		return
+	var original_locale := TranslationServer.get_locale()
+	var captions := {
+		"en": "Delivered gravel: %d kg",
+		"sv": "Levererat grus: %d kg",
+		"de": "Gelieferter Kies: %d kg",
+		"es": "Grava entregada: %d kg",
+		"fi": "Toimitettua soraa: %d kg",
+		"fr": "Gravier livré : %d kg",
+		"nb": "Levert grus: %d kg",
+	}
+	for locale: String in captions:
+		TranslationServer.set_locale(locale)
+		receipts.id_pressed.emit(0)
+		var expected_receipt: String = game.tr(game.VEHICLE_NAMES_ALL[game.TIPPER]) + "\n" + game.tr(game.phone.GRAVEL_RECEIPT) + "\n" + (captions[locale] % (buckets * 500))
+		if game.phone.receipt_dialog.dialog_text != expected_receipt:
+			printerr("The saved gravel receipt had the wrong text or weight in ", locale)
+			quit(1)
+			return
+		game.phone.receipt_dialog.hide()
+	TranslationServer.set_locale(original_locale)
+	var legacy := ConfigFile.new()
+	legacy.set_value("player", "delivery_receipts", PackedStringArray([game.phone.GRAVEL_RECEIPT]))
+	game._load_player_progress(legacy, "player")
 	receipts.id_pressed.emit(0)
 	if game.phone.receipt_dialog.dialog_text != game.tr(game.phone.GRAVEL_RECEIPT):
-		printerr("The phone did not open the saved gravel receipt")
+		printerr("An old gravel receipt must remain readable without an invented weight")
+		quit(1)
+		return
+	game.phone.receipt_dialog.hide()
+	if muted and not AudioServer.is_bus_mute(0):
+		printerr("Master audio did not stay muted through the delivery and restarts")
 		quit(1)
 		return
 	print(buckets, " gravel buckets dug, picked up, saved and tipped for one reward.")
 	game._finish_quit(false)
+
+func verify_interrupted_unload(game: Node3D) -> void:
+	game._resume_road_checkpoint()
+	game.set_process(false)
+	var buckets: int = game.tipper_load
+	var receipt_index: int = game.phone.delivery_receipts.size()
+	if game.vehicle_index != game.TIPPER or game.mission_index != 1 or buckets < 1 \
+			or not game._at_target() or not game.tipper_gravel.visible or game.tipper_falling_gravel.emitting \
+			or not is_zero_approx(game.tipper_bed.rotation.x):
+		printerr("The saved tipper did not reopen loaded and ready to tip at the drop-off.")
+		quit(1)
+		return
+	if not finish_gravel_delivery(game, game.wallet) \
+			or game.phone.delivery_receipts.size() != receipt_index + 1 \
+			or game.phone.delivery_receipts[receipt_index] != game.phone.GRAVEL_RECEIPT \
+			or game.phone.gravel_receipt_kg.get(receipt_index) != buckets * 500:
+		printerr("The reopened delivery did not issue exactly one receipt with the correct weight.")
+		quit(1)
+		return
+	print("A fresh process finished the interrupted unload with 15 coins and one receipt for ", buckets * 500, " kg.")
+	game._finish_quit(false)
+
+func finish_gravel_delivery(game: Node3D, before: int) -> bool:
+	help(game)
+	game._process(3.3)
+	game._help_at_target()
+	if game.tipper_load != 0 or game.wallet != before + 15 or not game.free_drive \
+			or not game.tipper_dump.visible or not is_zero_approx(game.tipper_bed.rotation.x):
+		printerr("Gravel drop, one-time reward or lowered bed failed")
+		return false
+	return true
 
 func help(game: Node3D) -> void:
 	if not game.tablet_controls:

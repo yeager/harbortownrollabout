@@ -87,13 +87,51 @@ func verify_shop() -> void:
 			return
 	game.walker.position = doorway
 	shop.update_customer(true, game.walker.position, true)
-	shop.purchase(index, 2)
 	var products: Array = shop.MENUS[index]
 	var teddy_product: String = shop.TEDDY_BEAR
+	var teddy_index := products.find(teddy_product)
+	var teddy_button := shop.panel.get_child(shop.first_product.get_index() + teddy_index) as Button
+	var teddy_cost: int = shop.PRICES[index][teddy_index]
+	game.wallet = teddy_cost
+	teddy_button.pressed.emit()
+	if game.wallet != 0 or game.purchases.get(teddy_product) != 2 or shop.receipt_kind != shop.ReceiptKind.PURCHASE:
+		printerr("Buying the last toy with exactly enough coins failed")
+		quit(1)
+		return
+	var paid_teddy: Node3D = shop.toy_in_hand
+	for extra_press in 3:
+		teddy_button.pressed.emit()
+	if game.wallet != 0 or game.purchases.get(teddy_product) != 2 or shop.toy_in_hand != paid_teddy \
+			or shop.receipt_kind != shop.ReceiptKind.SHORTFALL or shop.receipt_amount != teddy_cost:
+		printerr("Repeated presses overspent or replaced the purchased toy")
+		quit(1)
+		return
+	game.large_text = true
+	shop.set_large_text(true)
+	for locale in ["en", "sv", "de", "es", "fi", "fr", "nb"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		for missing in [1, teddy_cost]:
+			game.wallet = teddy_cost - missing
+			shop.purchase(index, teddy_index)
+			await process_frame
+			var expected := shop.tr_n("You need %d more coin.", "You need %d more coins.", missing) % missing
+			var receipt: Label = shop.receipt
+			if not receipt.is_visible_in_tree() or receipt.text != expected + " " + shop.tr("Complete a mission to earn coins.") \
+					or receipt.get_visible_line_count() != receipt.get_line_count() \
+					or (DisplayServer.get_name() != "headless" and not root.get_visible_rect().encloses(receipt.get_global_rect())):
+				printerr("The large-text shortfall receipt did not fit or translate in ", locale)
+				quit(1)
+				return
+	TranslationServer.set_locale("sv")
 	game.queue_free()
 	await process_frame
 	game = scene.instantiate()
 	root.add_child(game)
+	if game.wallet != 0:
+		printerr("The exact-balance purchase did not save the zero balance")
+		quit(1)
+		return
 	for product: String in products:
 		if game.purchases.get(product, 0) != (2 if product == teddy_product else 1):
 			printerr("Toy purchase did not persist: ", product)
@@ -104,7 +142,7 @@ func verify_shop() -> void:
 		quit(1)
 		return
 	print("Verified the toy shop, localized sign, purchases, same-frame toy replacement and carried teddy bear after reload.")
-	quit()
+	game._finish_quit(false)
 
 func carries_teddy(game: Node3D) -> bool:
 	var toy: Node3D = game.shops.toy_in_hand

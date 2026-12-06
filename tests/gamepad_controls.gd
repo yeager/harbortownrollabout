@@ -3,9 +3,9 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("run")
 
-func axis(which: int, value: float) -> void:
+func axis(which: int, value: float, device := 1) -> void:
 	var event := InputEventJoypadMotion.new()
-	event.device = 1
+	event.device = device
 	event.axis = which
 	event.axis_value = value
 	Input.parse_input_event(event)
@@ -22,6 +22,52 @@ func set_button(which: int, pressed: bool) -> void:
 func button(which: int) -> void:
 	set_button(which, true)
 	set_button(which, false)
+
+func check_bulldozer(game) -> bool:
+	game.mode = "menu"
+	game.vehicle_selector.get_child(game.BULLDOZER).pressed.emit()
+	game.start_button.pressed.emit()
+	if game.vehicle_index != game.BULLDOZER:
+		return false
+	var start: Transform3D = game.ambulance.transform
+	var tracks = game.bulldozer_tracks
+	var circuit_length: float = tracks.circuit.get_baked_length()
+	var start_offsets: Vector2 = tracks.offsets
+	axis(JOY_AXIS_LEFT_X, .85)
+	for frame in 30:
+		game._drive(1.0 / 60.0)
+	axis(JOY_AXIS_LEFT_X, 0)
+	if start.origin.distance_to(game.ambulance.position) > .05 or start.basis.z.angle_to(game.ambulance.basis.z) < .1:
+		return false
+	var turn_offsets: Vector2 = (tracks.offsets - start_offsets).posmod(circuit_length)
+	if turn_offsets.x <= .1 or turn_offsets.x >= circuit_length * .5 \
+			or not is_equal_approx(turn_offsets.x + turn_offsets.y, circuit_length):
+		printerr("The bulldozer belts did not counter-rotate during the pivot")
+		return false
+	axis(JOY_AXIS_TRIGGER_RIGHT, 1)
+	for frame in 60:
+		game._drive(1.0 / 60.0)
+	axis(JOY_AXIS_TRIGGER_RIGHT, 0)
+	var drove_forward: bool = game.speed > 0.5 and start.origin.distance_to(game.ambulance.position) > .5
+	axis(JOY_AXIS_TRIGGER_LEFT, 1)
+	for frame in 60:
+		game._drive(1.0 / 60.0)
+	var stopped := is_zero_approx(float(game.speed))
+	axis(JOY_AXIS_TRIGGER_LEFT, 0)
+	game._drive(1.0 / 60.0)
+	var reverse_offsets: Vector2 = tracks.offsets
+	var reverse_origin: Vector3 = game.ambulance.global_position
+	axis(JOY_AXIS_TRIGGER_LEFT, 1)
+	for frame in 60:
+		game._drive(1.0 / 60.0)
+	axis(JOY_AXIS_TRIGGER_LEFT, 0)
+	var reverse_steps: Vector2 = (reverse_offsets - tracks.offsets).posmod(circuit_length)
+	var reverse_distance: float = reverse_origin.distance_to(game.ambulance.global_position)
+	if reverse_distance <= .1 or not is_equal_approx(reverse_steps.x, reverse_steps.y) \
+			or absf(reverse_steps.x - reverse_distance) > .02:
+		printerr("Both bulldozer belts must follow the machine's reverse travel")
+		return false
+	return drove_forward and stopped and game.speed < -.5
 
 func check_excavator(game) -> bool:
 	game.mode = "menu"
@@ -160,6 +206,9 @@ func check_watercraft_and_tram(game) -> bool:
 	game._drive_launch(.02)
 	var forward_spin := wrapf(game.launch_propeller.rotation.z - propeller_phase, -PI, PI)
 	var drive_pitch: float = game.siren_player.pitch_scale
+	if not is_equal_approx(game.launch_throttle.rotation.x, .36):
+		printerr("Motorboat throttle lever must show partial forward input")
+		return false
 	game._update_moorings(0.0)
 	var wash: Vector3 = game.water_finish.get_shader_parameter("launch_propeller_wash")
 	var propeller: Vector3 = game.launch_propeller.global_position
@@ -177,6 +226,9 @@ func check_watercraft_and_tram(game) -> bool:
 	if not is_zero_approx(wash.z) or float(game.water_finish.get_shader_parameter("wake_strength")) <= 0.0:
 		printerr("Neutral must remove propeller wash while preserving the moving hull wake")
 		return false
+	if not is_zero_approx(game.launch_throttle.rotation.x):
+		printerr("Motorboat throttle lever must return to neutral while coasting")
+		return false
 	if not is_equal_approx(game.launch_propeller.rotation.z, propeller_phase):
 		printerr("Motorboat propeller must stop driving in neutral while the hull coasts")
 		return false
@@ -184,6 +236,9 @@ func check_watercraft_and_tram(game) -> bool:
 	game._drive_launch(.02)
 	var reverse_spin := wrapf(game.launch_propeller.rotation.z - propeller_phase, -PI, PI)
 	axis(JOY_AXIS_TRIGGER_LEFT, 0)
+	if not is_equal_approx(game.launch_throttle.rotation.x, -.72):
+		printerr("Motorboat throttle lever must lean back in reverse")
+		return false
 	if forward_spin <= 0.0 or reverse_spin >= 0.0:
 		printerr("Motorboat propeller must turn with the selected direction of thrust")
 		return false
@@ -230,22 +285,44 @@ func check_watercraft_and_tram(game) -> bool:
 	game.start_button.pressed.emit()
 	if game.tram_mode != 2:
 		return false
+	# Measure pedal response on a clear section, apart from station and signal braking.
+	var route_length: float = game.tram.track.get_baked_length()
+	var pedestrians: Array[AABB] = game.tram._street_users(game._visible_parked_bounds())
+	var clear_distance := -1.0
+	for offset in range(12, 75, 3):
+		game.tram.distance = fposmod(game.tram.stops[0] + offset, route_length)
+		if game.tram.distance_to_next_stop() > 12.0 and game.street_signals.tram_clearance(game.tram.distance, route_length) > 12.0 \
+				and is_equal_approx(game.tram._safe_tram_step(1.0, pedestrians, game.tram.track, game.tram.distance), 1.0):
+			clear_distance = game.tram.distance
+			break
+	if clear_distance < 0.0:
+		printerr("No clear track found for the analogue pedal test")
+		return false
+	game.tram.place_sections()
 	game.tram.dwell = 0.0
+	game.tram.velocity = 0.0
 	axis(JOY_AXIS_TRIGGER_RIGHT, half_trigger)
 	game._process(.15)
 	var partial_acceleration: float = game.tram.velocity
+	game.tram.distance = clear_distance
+	game.tram.place_sections()
 	game.tram.velocity = 0.0
 	axis(JOY_AXIS_TRIGGER_RIGHT, 1)
 	game._process(.15)
 	var full_acceleration: float = game.tram.velocity
 	axis(JOY_AXIS_TRIGGER_RIGHT, 0)
 	if partial_acceleration <= 0.0 or not is_equal_approx(partial_acceleration, full_acceleration * .5):
+		printerr("Tram half/full throttle velocities: ", partial_acceleration, " / ", full_acceleration)
 		return false
 
+	game.tram.distance = clear_distance
+	game.tram.place_sections()
 	game.tram.velocity = 2.0
 	axis(JOY_AXIS_TRIGGER_LEFT, half_trigger)
 	game._process(.15)
 	var partial_braking: float = 2.0 - game.tram.velocity
+	game.tram.distance = clear_distance
+	game.tram.place_sections()
 	game.tram.velocity = 2.0
 	axis(JOY_AXIS_TRIGGER_LEFT, 1)
 	game._process(.15)
@@ -321,6 +398,7 @@ func check_settings(game) -> bool:
 	tabs.current_tab = 0
 	await process_frame
 	button(JOY_BUTTON_LEFT_SHOULDER)
+	await process_frame
 	if tabs.current_tab != tabs.get_tab_count() - 1:
 		return false
 	if dialog.gui_get_focus_owner() != deadzone:
@@ -573,10 +651,26 @@ func run() -> void:
 	OS.unset_environment("SteamDeck")
 	button(JOY_BUTTON_DPAD_UP)
 	await process_frame
-	if game.driving_hints.text != driving_hint:
-		printerr("Gamepad input must restore the controller instructions")
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_MIDDLE
+	mouse.pressed = true
+	Input.parse_input_event(mouse)
+	mouse = mouse.duplicate()
+	mouse.pressed = false
+	Input.parse_input_event(mouse)
+	Input.flush_buffered_events()
+	await process_frame
+	if not game.driving_controls.is_visible_in_tree() or not game.driving_hints.text.contains(tr("Mouse left Gas · Right Brake · Drag to steer")):
+		printerr("A mouse click must restore the pedals and mouse instructions")
 		quit(1)
 		return
+	axis(JOY_AXIS_LEFT_X, .8)
+	await process_frame
+	if game.driving_hints.text != driving_hint or not game.driving_hints.is_visible_in_tree() or game.driving_controls.is_visible_in_tree():
+		printerr("Moving the stick after mouse input must show the controller instructions")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, 0)
 	var old_lights: bool = game.lights_on
 	var old_sound: bool = game.sound_on
 	button(JOY_BUTTON_LEFT_SHOULDER)
@@ -636,8 +730,21 @@ func run() -> void:
 	game._keyboard_pedals_available()
 	OS.set_environment("SteamDeck", "1")
 	axis(JOY_AXIS_TRIGGER_LEFT, 1)
+	var braking_readings := {}
 	for frame in 119:
-		game._drive(1.0 / 60)
+		position_before_step = game.ambulance.position
+		game._process(1.0 / 60)
+		var motion: Vector3 = game.ambulance.position - position_before_step
+		var kmh := roundi(Vector2(motion.x, motion.z).length() * 60.0 * 3.6)
+		if not speedometer_matches_step(game, position_before_step, kmh > 0):
+			printerr("Needle and numeric display disagreed with motion during braking")
+			quit(1)
+			return
+		braking_readings[kmh] = true
+	if braking_readings.size() < 3 or not braking_readings.has(0):
+		printerr("The speedometer probe did not capture deceleration through to rest")
+		quit(1)
+		return
 	position_before_step = game.ambulance.position
 	game._process(1.0 / 60)
 	if absf(game.speed) > .05 or not speedometer_matches_step(game, position_before_step, false):
@@ -663,6 +770,28 @@ func run() -> void:
 		printerr("Gamepad reverse must show the actual reversing speed")
 		quit(1)
 		return
+	var road_pose: Transform3D = game.ambulance.transform
+	axis(JOY_AXIS_TRIGGER_LEFT, 0)
+	for direction: float in [1.0, -1.0]:
+		var trigger := JOY_AXIS_TRIGGER_RIGHT if direction > 0 else JOY_AXIS_TRIGGER_LEFT
+		var full_speed: float = game._road_top_speed()
+		if direction < 0:
+			full_speed = minf(full_speed, 1.8 if game.gentle_driving else 4.0)
+		game.ambulance.position = Vector3(-485, 0, -45.8)
+		game.ambulance.rotation.y = -PI * .5
+		game.speed = 0.0
+		game.brake_held = false
+		axis(trigger, lerpf(game.gamepad_trigger_deadzone, 1.0, 1.0 / full_speed))
+		for frame in 90:
+			position_before_step = game.ambulance.position
+			game._process(1.0 / 60)
+			if frame >= 60 and (absf(game.speed - direction) > .03 or not speedometer_matches_step(game, position_before_step, true)):
+				printerr("Partial trigger did not hold a steady 1 m/s in direction ", direction)
+				quit(1)
+				return
+		axis(trigger, 0)
+	game.ambulance.transform = road_pose
+	axis(JOY_AXIS_TRIGGER_LEFT, .60)
 	game.speed = 1.0
 	axis(JOY_AXIS_TRIGGER_RIGHT, 1)
 	for frame in 60:
@@ -718,6 +847,7 @@ func run() -> void:
 		saw_graphics = saw_graphics or game.renderer_choices.is_visible_in_tree()
 		saw_sound = saw_sound or (game.game_volume_slider.is_visible_in_tree() and game.traffic_volume_slider.is_visible_in_tree())
 		button(JOY_BUTTON_RIGHT_SHOULDER)
+		await process_frame
 	if not saw_graphics or not saw_sound:
 		printerr("Controller navigation from the pause menu did not reach graphics and audio settings")
 		quit(1)
@@ -850,6 +980,51 @@ func run() -> void:
 		printerr("The game must resume after dismissing the disconnect pause")
 		quit(1)
 		return
+	for trigger in [JOY_AXIS_TRIGGER_RIGHT, JOY_AXIS_TRIGGER_LEFT]:
+		game.speed = 4.0
+		axis(JOY_AXIS_LEFT_X, .8)
+		axis(trigger, 1.0)
+		var initial_heading: float = game.ambulance.rotation.y
+		game._process(.05)
+		var controls: Control = game.driving_controls
+		if is_equal_approx(game.ambulance.rotation.y, initial_heading) or controls.gas != (trigger == JOY_AXIS_TRIGGER_RIGHT) or controls.brake != (trigger == JOY_AXIS_TRIGGER_LEFT):
+			printerr("The disconnect probe needs a moving turn and an active pedal")
+			quit(1)
+			return
+		var parked_pose: Transform3D = game.ambulance.transform
+		Input.joy_connection_changed.emit(1, false)
+		game._process(.05)
+		if not game.paused or game.active_gamepad != -1 or not game.ambulance.transform.is_equal_approx(parked_pose):
+			printerr("Disconnecting while turning must pause and freeze the vehicle")
+			quit(1)
+			return
+		axis(JOY_AXIS_LEFT_X, 0)
+		axis(trigger, 0)
+		button(JOY_BUTTON_START)
+		game._process(.05)
+		if game.paused or not is_zero_approx(game.steering) or controls.gas or controls.brake:
+			printerr("Resuming after a disconnect must clear steering and both pedals")
+			quit(1)
+			return
+	axis(JOY_AXIS_TRIGGER_RIGHT, .8)
+	axis(JOY_AXIS_LEFT_X, -.8)
+	axis(JOY_AXIS_LEFT_X, .8, 2)
+	if game.active_gamepad != 2 or game._gamepad_steering() <= 0 or game._gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) != 0.0:
+		printerr("Only the most recently used controller should supply steering and pedals")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, 0, 2)
+	if not is_zero_approx(game._gamepad_steering()):
+		printerr("Centering the active controller must not expose the other held steering input")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, -.9)
+	if game.active_gamepad != 1 or game._gamepad_steering() >= 0:
+		printerr("A fresh deflection should return control to the first controller")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, 0)
+	axis(JOY_AXIS_TRIGGER_RIGHT, 0)
 	game.speed = 0
 	button(JOY_BUTTON_X)
 	if not game.walker.visible:
@@ -866,11 +1041,25 @@ func run() -> void:
 	button(JOY_BUTTON_X)
 	var exit_heading: float = game.walker.rotation.y
 	game._walk(.1)
-	axis(JOY_AXIS_LEFT_X, 0)
 	if not game.walker.visible or not is_equal_approx(game.walker.rotation.y, exit_heading):
 		printerr("Leaving a road vehicle with the left stick held must preserve the walking heading")
 		quit(1)
 		return
+	button(JOY_BUTTON_X)
+	game._drive(.1)
+	if game.walker.visible or not is_zero_approx(game.steering):
+		printerr("The same held stick must stay blocked when returning to the vehicle")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, 0)
+	axis(JOY_AXIS_LEFT_X, .8)
+	game._drive(.1)
+	if game.steering < .1:
+		printerr("Steering must respond to a new deflection after centering")
+		quit(1)
+		return
+	axis(JOY_AXIS_LEFT_X, 0)
+	button(JOY_BUTTON_X)
 	var before: Vector3 = game.walker.position
 	button(JOY_BUTTON_START)
 	axis(JOY_AXIS_LEFT_Y, -1)
@@ -1009,6 +1198,32 @@ func run() -> void:
 		printerr("Activating the focused cancel button must clear the address route")
 		quit(1)
 		return
+	button(JOY_BUTTON_RIGHT_STICK)
+	await process_frame
+	var first_pin: Control = map.gui_get_focus_owner()
+	if not map.visible or not first_pin is Button:
+		printerr("The map did not focus the first destination after cancellation")
+		quit(1)
+		return
+	button(JOY_BUTTON_A)
+	await process_frame
+	if map.visible or not game.map_goal.is_finite():
+		printerr("A must select the focused map destination")
+		quit(1)
+		return
+	button(JOY_BUTTON_RIGHT_STICK)
+	await process_frame
+	if not cancel.is_visible_in_tree() or map.gui_get_focus_owner() != first_pin:
+		printerr("An active map pin needs its own focus and a visible cancel action")
+		quit(1)
+		return
+	cancel.grab_focus()
+	button(JOY_BUTTON_A)
+	await process_frame
+	if map.visible or game.map_goal.is_finite():
+		printerr("A did not cancel the selected map pin")
+		quit(1)
+		return
 	button(JOY_BUTTON_BACK)
 	var phone_pose: Transform3D = game.walker.transform
 	set_button(JOY_BUTTON_DPAD_RIGHT, true)
@@ -1022,14 +1237,14 @@ func run() -> void:
 		quit(1)
 		return
 	# The engine can clear an action without dispatching a motion event.
-	Input.action_release("pad_forward")
+	axis(JOY_AXIS_LEFT_Y, 0)
 	game._walk(.1)
 	axis(JOY_AXIS_LEFT_X, .8)
 	game._walk(.1)
 	axis(JOY_AXIS_LEFT_X, 0)
 	axis(JOY_AXIS_LEFT_Y, 0)
 	if game.walker.transform.basis.is_equal_approx(phone_pose.basis):
-		printerr("Walking must recover after a silent release of the left stick")
+		printerr("Walking must recover after the left stick is centered")
 		quit(1)
 		return
 	game.walker.position = Vector3(game.shops.storefront_x(3), 0, 44)
@@ -1121,7 +1336,14 @@ func run() -> void:
 		printerr("Steering and gas must work again once released after recovery")
 		quit(1)
 		return
-	print("Gamepad settings, menu, steering, pedals, pause, camera, phone, map, emergency controls, seat, walking, boat and tram passed.")
+	OS.set_environment("SteamDeck", "1")
+	var bulldozer_passed := check_bulldozer(game)
+	OS.unset_environment("SteamDeck")
+	if not bulldozer_passed:
+		printerr("Expected the bulldozer to pivot, drive, brake, and reverse with the gamepad")
+		quit(1)
+		return
+	print("Gamepad settings, menu, steering, pedals, pause, camera, phone, map, emergency controls, seat, walking, boat, tram and bulldozer passed.")
 	game.game_volume_slider.value = 0.0
 	game.traffic_volume_slider.value = 35.0
 	# Let the audio server release active engine and traffic playbacks before teardown.

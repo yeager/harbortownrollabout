@@ -91,6 +91,12 @@ func check_quest() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.find_child("ResumeCheckpoint", true, false).pressed.emit()
+	var completed_cat: String = game.phone.FOOT_RECEIPTS[3]
+	assert(game.phone.delivery_receipts == PackedStringArray([completed_cat]))
+	assert(game.phone.delivery_receipt_vehicles.is_empty())
+	game.phone.receipt_menu.get_popup().id_pressed.emit(0)
+	assert(game.phone.receipt_dialog.dialog_text == game.tr(completed_cat) + "\n" + game.tr(game.phone.HELP_RECEIPT))
+	game.phone.receipt_dialog.hide()
 	if not game.walker.is_ancestor_of(game.lost_shoe) or not game.lost_shoe.is_visible_in_tree():
 		printerr("Lost the shoe from the player's hand during restart")
 		quit(1)

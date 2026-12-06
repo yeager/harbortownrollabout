@@ -106,6 +106,9 @@ func check_geometry(game) -> void:
 					return
 	for normal in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		var side: Vector2 = area.get_center() + area.size * normal * .5
+		# Use the open stretch of the horizontal walls, west of the town proper.
+		if normal.x == 0:
+			side.x = -560
 		var outside: Vector2 = side + normal
 		if game._on_foot_clear(Vector3(outside.x, 0, outside.y)):
 			fail("Walking through wall at " + str(side))

@@ -2,6 +2,10 @@ extends Node3D
 
 const SITE := Vector3(-376, 0, 61)
 const MAP_STOP := Vector3(-376, 0, 41.0)
+const ROOF_CENTER_Y := 10.25
+const ROOF_THICKNESS := .44
+const ROOF_BEAM_Z := [-6.0,-.15,5.7,11.55,16.5]
+const ROOF_BEAM_HEIGHT := 9.7
 enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERBOLT, HURRICANE, TEMPEST }
 
 var city: Node3D
@@ -17,6 +21,13 @@ func build(town: Node3D) -> void:
 	var copper := Color("#a64a34")
 	var concrete := Color("#8c9395")
 	_floor("Museum forecourt", Vector3(69,.14,6.10), Vector3(0,-.083,-11.75), concrete)
+	_floor("Museum visitor parking", Vector3(10.2,.14,5.4), Vector3(10.5,-.082,-17.35), Color("#535b60"))
+	for x in [6.0, 9.0, 12.0, 15.0]:
+		_box("Visitor parking stripe", Vector3(.10,.012,5.1), Vector3(x,-.004,-17.35), Color.WHITE)
+	_box("Visitor parking end line", Vector3(9.1,.012,.10), Vector3(10.5,-.004,-14.8), Color.WHITE)
+	_box("Visitor parking sign post", Vector3(.08,2.3,.08), Vector3(16.1,1.15,-15.7), zinc)
+	_box("Visitor parking sign face", Vector3(.65,.75,.09), Vector3(16.1,2.0,-15.74), Color("#215997"))
+	_sign("P", Vector3(16.1,2.0,-15.8), .009, .55)
 	city._register_sheltered_floor(_floor("Museum concrete floor", Vector3(41,.14,25.8), Vector3(0,-.081,4.20), Color("#a2a6a1")))
 	_wall("Hangar west wall", Vector3(.34,10.1,26), Vector3(-20.5,5.05,4.15), zinc)
 	_wall("Hangar east wall", Vector3(.34,10.1,26), Vector3(20.5,5.05,4.15), zinc)
@@ -34,10 +45,10 @@ func build(town: Node3D) -> void:
 	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
 	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)
 	_sign("Aviation museum", Vector3(0,4.61,-10.98), .018, 9.6)
-	_box("Roof", Vector3(42,.44,26.75), Vector3(0,10.25,4.18), zinc)
+	_box("Roof", Vector3(42,ROOF_THICKNESS,26.75), Vector3(0,ROOF_CENTER_Y,4.18), zinc)
 	var strip: StandardMaterial3D = city._material(Color("#fff0d1"), .55, true)
-	for z in [-6.0,-.15,5.7,11.55,16.5]:
-		_box("Roof beam", Vector3(40.5,.38,.30), Vector3(0,9.7,z), navy)
+	for z in ROOF_BEAM_Z:
+		_box("Roof beam %.2f" % z, Vector3(40.5,.38,.30), Vector3(0,ROOF_BEAM_HEIGHT,z), navy)
 		_rod("Truss brace", Vector3(-20.2,8.1,z), Vector3(-15.1,9.63,z), .20, zinc, self)
 		_rod("Truss brace", Vector3(20.2,8.1,z), Vector3(15.1,9.63,z), .20, zinc, self)
 		for x in [-13.5,0,13.5]:
@@ -127,6 +138,12 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		canopy_profile = [Vector3(-.66,.12,.04),Vector3(-.39,.53,.20),Vector3(.13,.62,.24),Vector3(.65,.20,.06)]
 	elif kind == Aircraft.SK60:
 		canopy_profile = [Vector3(-1.35,.12,.055),Vector3(-.98,.55,.29),Vector3(-.28,.69,.47),Vector3(.49,.67,.46),Vector3(1.10,.29,.15)]
+	elif kind == Aircraft.MUSTANG:
+		canopy_profile = [Vector3(-1.03,.13,.08),Vector3(-.63,.44,.38),Vector3(-.12,.52,.66),Vector3(.45,.40,.47),Vector3(1.03,.12,.09)]
+	elif kind == Aircraft.HURRICANE:
+		canopy_profile = [Vector3(-1.18,.16,.05),Vector3(-.75,.42,.44),Vector3(-.46,.44,.56),Vector3(.43,.42,.52),Vector3(.68,.29,.26)]
+		_loft("Raised rear fuselage", plane, Vector3(0,body_y+.48,.48),
+			[Vector3(-.49,.44,.46),Vector3(.16,.40,.41),Vector3(1.30,.30,.26),Vector3(2.55,.15,.08)], body)
 	_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
 	for side in [-1,1]:
@@ -136,7 +153,13 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var wing_panel := _plate("Tapered wing", wing_outline, .22, Vector3(0,body_y-.22,0), body, plane)
 		if not elevated:
 			var bounds := wing_panel.global_transform * wing_panel.get_aabb()
-			city.building_bounds.append(bounds.expand(Vector3(bounds.position.x, global_position.y-.15, bounds.position.z)))
+			bounds = bounds.expand(Vector3(bounds.position.x, global_position.y-.15, bounds.position.z))
+			city.building_bounds.append(bounds)
+			var walking_outline := PackedVector2Array()
+			for vertex in wing_outline:
+				var point := wing_panel.to_global(Vector3(vertex.x, 0, vertex.y))
+				walking_outline.append(Vector2(point.x, point.z))
+			city.walking_obstacle_outlines[bounds] = walking_outline
 		if kind == Aircraft.VIGGEN:
 			var foreplane := PackedVector2Array([Vector2(side*.54,-2.65),Vector2(side*2.37,-1.56),Vector2(side*2.08,-1.21),Vector2(side*.50,-1.25)])
 			_plate("Canard foreplane", foreplane, .12, Vector3(0,body_y+.17,0), body, plane)
@@ -178,7 +201,14 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			var mouth := _disc("Chin radiator grille", chin + Vector3.FORWARD * .73, .41, .055, dark, plane)
 			mouth.rotation.x = PI * .5
 			mouth.scale.z = .59
-		elif kind in [Aircraft.MUSTANG, Aircraft.HURRICANE]:
+		elif kind == Aircraft.MUSTANG:
+			var scoop := Vector3(0, body_y - .68, 1.15)
+			_loft("Mustang belly scoop", plane, scoop,
+				[Vector3(-1.04,.24,.18),Vector3(-.83,.48,.34),Vector3(.12,.47,.34),Vector3(1.29,.13,.11)], body)
+			var mouth := _disc("Belly scoop intake", scoop + Vector3.FORWARD * 1.05, .25, .055, dark, plane)
+			mouth.rotation.x = PI * .5
+			mouth.scale.z = .7
+		elif kind == Aircraft.HURRICANE:
 			var scoop := Vector3(0, body_y - .52, .50)
 			_loft("Belly radiator fairing", plane, scoop,
 				[Vector3(-.68,.20,.14),Vector3(-.47,.40,.26),Vector3(.16,.39,.25),Vector3(.63,.17,.10)], body)
@@ -212,7 +242,11 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var anchors := [Vector3(-2,-.11,-.30),Vector3(2,-.11,-.30),Vector3(0,.24,2.3)]
 		for index in anchors.size():
 			var anchor := to_local(plane.to_global(anchors[index] + Vector3.UP * body_y))
-			_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,9.98,anchor.z), .035, steel, self)
+			var beam_z: float = ROOF_BEAM_Z[0]
+			for z: float in ROOF_BEAM_Z:
+				if absf(z - anchor.z) < absf(beam_z - anchor.z):
+					beam_z = z
+			_rod("Suspension cable %s %d" % [title, index], anchor, Vector3(anchor.x,ROOF_BEAM_HEIGHT - .17,beam_z), .035, steel, self)
 	else:
 		var track := 2.22 if twin_prop else 1.53
 		var main_z := .58 if is_jet else -.95
@@ -225,9 +259,16 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			rim.rotation.z = PI*.5
 		city.building_bounds.append(plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
 		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
-		_box("Exhibit plaque", Vector3(2.03,.59,.12), plaque, Color("#203a50"))
+		var plaque_yaw := 0.0
+		if kind in [Aircraft.MUSTANG, Aircraft.MOSQUITO]:
+			plaque.z += .55
+			plaque.x -= signf(at.x) * .55
+			plaque_yaw = signf(at.x) * deg_to_rad(60.0)
+		var panel := _box("Exhibit plaque", Vector3(2.03,.59,.12), plaque, Color("#203a50"))
+		panel.rotation.y = plaque_yaw
 		_box("Plaque stand", Vector3(.10,.74,.10), plaque-Vector3(0,.39,0), Color("#687477"))
-		_sign(title, plaque-Vector3(0,0,.075), .007, 1.91)
+		var face := Vector3.FORWARD.rotated(Vector3.UP, plaque_yaw)
+		_sign(title, plaque + face * .075, .007, 1.91).rotation.y += plaque_yaw
 
 func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 	match kind:
@@ -333,10 +374,11 @@ func _disc(title: String, at: Vector3, radius: float, depth: float, finish: Mate
 	parent.add_child(disc)
 	return disc
 
-func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> void:
+func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> Label3D:
 	var label: Label3D = city._road_sign_text(self, title, at, pixel_size, Color("#fff4db"))
 	label.rotation.y = PI
 	city._size_world_sign(label, max_width)
+	return label
 
 func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
 	var piece := _box(title,size,at,tint)

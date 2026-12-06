@@ -1,0 +1,397 @@
+extends SceneTree
+
+func _initialize() -> void:
+	verify.call_deferred()
+
+func tap_help(pad: TouchScreenButton) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 3
+	event.position = pad.get_global_transform_with_canvas().origin
+	event.pressed = true
+	root.push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	root.push_input(event, true)
+	Input.flush_buffered_events()
+
+func verify() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game._start_game()
+	game.set_process(false)
+	game.traffic_data.clear()
+	assert(game.CANAL_BOUNDS.end.y == 105.0 and game.SOUTH_BASIN.size.x == 39.0)
+	assert(game.south_berth_bounds.size() == 2)
+	var old_windsock_angle: float = game.quay_windsock.rotation.y
+	game.weather.tick(8.0)
+	game._update_moorings(0.0)
+	assert(not is_equal_approx(game.quay_windsock.rotation.y, old_windsock_angle))
+	assert(is_equal_approx(game.quay_windsock.rotation.y, -game.weather.wind_angle))
+	assert(is_equal_approx(game.quay_windsock_finish.get_shader_parameter("wind_time"), game.weather.wind_time))
+	assert(is_equal_approx(game.quay_windsock_finish.get_shader_parameter("wind_load"), game.weather.wind_load))
+	assert(game.windsock_swivels.size() == 2)
+	for swivel: Node3D in game.windsock_swivels:
+		var fabric := swivel.get_node("Windsock fabric") as MeshInstance3D
+		assert(fabric.material_override == game.quay_windsock_finish)
+		assert(is_equal_approx(swivel.rotation.y, -game.weather.wind_angle))
+	assert(not game._feet_supported(Vector3(51,0,94)))
+	assert(is_zero_approx(game._launch_obstacle_overlap(Vector3(54.5,-.94,94), 0.0)))
+	game.ambulance.position = Vector3(39,game._surface_height(39,92),92)
+	game.ambulance.rotation.y = -PI*.5
+	game.mouse_gas = true
+	for i in 190:
+		game._drive(1.0/60)
+	game.mouse_gas = false
+	assert(game.ambulance.position.x > 40.0 and absf(game.speed) < .1)
+	assert(game._shore_overlap(game.OPEN_WATER[-1],game.ambulance.position,game._player_extent()) <= .01)
+	for berth: Rect2 in game.south_berth_bounds:
+		var center := berth.get_center()
+		assert(game._launch_obstacle_overlap(Vector3(center.x,-.94,center.y),0.0) > 0.0)
+	var workboat: Node3D = game.get_node("Kajens arbetsbåt")
+	for part: String in ["Foredeck nonslip panels", "Afterdeck nonslip panels", "Towing drum", "Wound towline", "Winch motor", "Fairlead roller", "Foredeck watertight hatch/Painted steel hatch cover"]:
+		assert(workboat.has_node(part))
+	assert(workboat.find_children("Bow guardrail*", "MeshInstance3D", false, false).size() == 16)
+	assert(workboat.find_children("Hanging rubber fender*", "MeshInstance3D", false, false).size() == 8)
+	assert(workboat.find_children("Wheelhouse end glazing*", "MeshInstance3D", false, false).size() == 5)
+	assert(workboat.find_children("Wheelhouse side pane*", "MeshInstance3D", false, false).size() == 8)
+	assert(workboat.has_node("Workboat helm console") and workboat.has_node("Workboat helm seat"))
+	var chart_screen := workboat.find_child("Workboat chart screen", true, false) as MeshInstance3D
+	var radar_screen := workboat.find_child("Workboat radar screen", true, false) as MeshInstance3D
+	assert(chart_screen != null and radar_screen != null)
+	assert(chart_screen.material_override.albedo_texture != radar_screen.material_override.albedo_texture)
+	assert(workboat.find_children("Workboat throttle lever*", "MeshInstance3D", true, false).size() == 2)
+	assert(workboat.find_children("Workboat gauge needle*", "MeshInstance3D", true, false).size() == 2)
+	assert(workboat.find_children("Workboat engine push button*", "MeshInstance3D", true, false).size() == 3)
+	var workboat_bounds: AABB = game._model_bounds(workboat, workboat)
+	assert(workboat_bounds.size.x <= 4.01 and workboat_bounds.size.z <= 15.01)
+	var passenger_boat: Node3D = game.get_node("Kajens passagerarbåt")
+	assert(passenger_boat.has_node("Forward passenger deck") and passenger_boat.has_node("Aft passenger deck"))
+	assert(passenger_boat.find_children("Passenger guardrail*", "MeshInstance3D", false, false).size() == 20)
+	assert(passenger_boat.has_node("Lifebuoy -1") and passenger_boat.has_node("Lifebuoy 1"))
+	assert(passenger_boat.find_children("Saloon end window*", "MeshInstance3D", true, false).size() == 6)
+	assert(passenger_boat.find_children("Saloon deck door*", "Node3D", false, false).size() == 2)
+	assert(passenger_boat.find_children("Door hinge*", "MeshInstance3D", true, false).size() == 4)
+	assert(passenger_boat.find_children("Saloon side pane*", "MeshInstance3D", false, false).size() == 18)
+	assert(passenger_boat.find_children("Saloon table top*", "MeshInstance3D", false, false).size() == 7)
+	assert(passenger_boat.has_node("Passenger boat helm/Passenger helm wheel"))
+	var passenger_bounds: AABB = game._model_bounds(passenger_boat, passenger_boat)
+	assert(passenger_bounds.size.x <= 4.01 and passenger_bounds.size.z <= 19.01)
+	var restaurant: Node3D = game.get_node("Kajrestaurangen")
+	assert(get_nodes_in_group("restaurant_string_lights").size() == 43)
+	assert(restaurant.position.z > 81.0)
+	var dining: Node3D = restaurant.get_node("Restaurant dining room")
+	assert(dining.find_children("Dining table*", "MeshInstance3D", false, false).size() == 5)
+	assert(dining.find_children("Dining window glass*", "MeshInstance3D", false, false).size() == 6)
+	var entrance: Node3D = dining.get_node("Terrace entrance")
+	assert(entrance.find_children("Door glazing*", "MeshInstance3D", true, false).size() == 2)
+	assert(entrance.find_children("Pull handle grip*", "MeshInstance3D", true, false).size() == 2)
+	assert(restaurant.find_children("Terrace tabletop*", "MeshInstance3D", false, false).size() == 6)
+	assert(game.restaurant_lights.size() == 7)
+	var tower: Node3D = game.get_node("Sjöstadstornet")
+	assert(tower.find_children("*", "MultiMeshInstance3D", false, false).size() == 6)
+	var office_windows: MultiMesh = tower.get_node("Tower office glazing").multimesh
+	var office_walls: MultiMesh = tower.get_node("Tower office back walls").multimesh
+	var office_fixtures: MultiMesh = tower.get_node("Tower office fixtures").multimesh
+	assert(office_windows.instance_count > 0)
+	assert(office_windows.instance_count == office_walls.instance_count)
+	assert(office_fixtures.instance_count == office_windows.instance_count * 7)
+	var office_glass := office_windows.mesh.material as StandardMaterial3D
+	assert(office_glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+	assert(office_glass.albedo_color.a < .30)
+	var window_profiles: MultiMeshInstance3D = tower.get_node("Tower glazing profiles")
+	assert(window_profiles.multimesh.instance_count == 3300)
+	var upper_roof: Node3D = game.get_node("Sjöstadstornet/Tower rooftop upper")
+	var lower_roof: Node3D = game.get_node("Sjöstadstornet/Tower rooftop lower")
+	assert(upper_roof.find_children("Fan grille rim*", "MeshInstance3D", true, false).size() == 2)
+	assert(lower_roof.find_children("Fan grille rim*", "MeshInstance3D", true, false).size() == 4)
+	var lobby := tower.get_node("Tower lobby") as Node3D
+	var side_panes := lobby.find_children("Lobby return glazing*", "MeshInstance3D", false, false)
+	assert(side_panes.size() == 6)
+	for pane: MeshInstance3D in side_panes:
+		var glazing := pane.material_override as StandardMaterial3D
+		assert(glazing.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+		assert(glazing.albedo_color.a < .3)
+	assert(lobby.find_children("Lobby rounded seat cushion*", "MeshInstance3D", false, false).size() == 4)
+	assert(game.tower_lobby_lights.size() == 3)
+	game.time_mode = 1
+	game._update_daylight(0.0)
+	assert(game.restaurant_glow.emission_energy_multiplier > 2.0)
+	assert(game.tower_glow.emission_energy_multiplier > 1.0)
+	for light: OmniLight3D in game.tower_lobby_lights:
+		assert(light.visible and light.light_energy > 2.0)
+	for light: OmniLight3D in game.restaurant_lights:
+		assert(light.visible and light.light_energy > 2.0)
+	game.time_mode = 0
+	game._update_daylight(0.0)
+	assert(is_zero_approx(game.restaurant_glow.emission_energy_multiplier))
+	assert(is_zero_approx(game.tower_glow.emission_energy_multiplier))
+	for light: OmniLight3D in game.tower_lobby_lights:
+		assert(not light.visible)
+	for light: OmniLight3D in game.restaurant_lights:
+		assert(not light.visible)
+	var landing: Vector2 = game.POLICE_BOAT_LANDING
+	game.free_drive = true
+	game.ambulance.position = game.LAUNCH_ROAD_STOP + Vector3(0,0,-12)
+	game.ambulance.rotation.y = PI
+	game.map_button.pressed.emit()
+	var chart: Control = game.find_child("TownMapChart", true, false)
+	var pin: Button
+	for button: Button in chart.find_children("*", "Button", false, false):
+		if button.tooltip_text == game.tr("Police boat"):
+			pin = button
+			break
+	assert(pin != null)
+	pin.pressed.emit()
+	assert(game.map_goal == game.POLICE_BOAT_MAP_STOP and game.route_arrows[0].visible)
+	game.ambulance.position = game.LAUNCH_ROAD_STOP
+	game.ambulance.rotation.y = 0.0
+	game._update_route_arrows()
+	assert(game.map_goal == game.POLICE_BOAT_MAP_STOP and not game.route_arrows[0].visible)
+	game._change_seat()
+	assert(game.walker.visible)
+	game._update_route_arrows()
+	assert(game.map_goal == game.POLICE_BOAT_MAP_STOP and game.route_arrows[0].visible)
+	game.map_button.pressed.emit()
+	assert(chart.route_preview[-1] == landing)
+	game.find_child("TownMap", true, false).hide()
+	var walking_path: PackedVector2Array = game._police_boat_walking_path(Vector2(game.walker.position.x,game.walker.position.z))
+	assert(walking_path[-1] == landing)
+	for segment in range(1,walking_path.size()):
+		var from := walking_path[segment-1]
+		var to := walking_path[segment]
+		var samples := maxi(1,ceili(from.distance_to(to)/.35))
+		for step in range(samples+1):
+			var point := from.lerp(to,float(step)/samples)
+			assert(game._on_foot_clear(Vector3(point.x,game._foot_height(point.x,point.y),point.y)))
+	game.launch.position.z += .45
+	game.launch.rotation.y = .32
+	var civilian_pose: Transform3D = game.launch.transform
+	game.walker.position = Vector3(landing.x,game._foot_height(landing.x,landing.y),landing.y)
+	assert(game._on_foot_clear(game.walker.position))
+	game._update_route_arrows()
+	assert(not game.map_goal.is_finite())
+	game._change_seat()
+	assert(game.boating and game.police_boating and not game.walker.visible)
+	var wheelhouse: Node3D = game.police_boat.get_node("Patrol wheelhouse windows")
+	assert(game.launch.is_ancestor_of(wheelhouse))
+	assert(wheelhouse.find_children("* window glass*", "MeshInstance3D", false, false).size() == 8)
+	assert(wheelhouse.find_children("Wiper blade*", "MeshInstance3D", false, false).size() == 2)
+	assert(game.light_button.visible and not game.police_boat_lights_on)
+	var road_lights: bool = game.lights_on
+	game.calm_mode = false
+	game.steady_player_lights = false
+	game.light_phase = 0.0
+	game.light_button.pressed.emit()
+	assert(game.police_boat_lights_on and game.lights_on == road_lights)
+	assert(game.police_boat_beacons[0].emission_enabled and not game.police_boat_beacons[1].emission_enabled)
+	var reflections: PackedVector4Array = game.water_finish.get_shader_parameter("police_reflections")
+	assert(reflections[0].w == 1.0 and reflections[1].w == 0.0)
+	game.light_phase = .5
+	game._update_emergency_lights()
+	assert(not game.police_boat_beacons[0].emission_enabled and game.police_boat_beacons[1].emission_enabled)
+	game.calm_mode = true
+	game._update_emergency_lights()
+	assert(game.police_boat_beacons[0].emission_enabled and game.police_boat_beacons[1].emission_enabled)
+	var lit_position: Vector3 = game.launch.position
+	game.launch.position.z += 2.0
+	game._update_moorings(0.0)
+	var moved_reflections: PackedVector4Array = game.water_finish.get_shader_parameter("police_reflections")
+	assert(moved_reflections[0].z > reflections[0].z + 1.9 and moved_reflections[1].w == 1.0)
+	game.launch.position = lit_position
+	game.light_button.pressed.emit()
+	var extinguished: PackedVector4Array = game.water_finish.get_shader_parameter("police_reflections")
+	assert(extinguished[0].w == 0.0 and extinguished[1].w == 0.0)
+	game.light_button.pressed.emit()
+	assert(game.police_boat_lights_on and game.police_boat_beacons[0].emission_enabled)
+	game.calm_mode = false
+	assert(game.parked_launch.is_ancestor_of(game.launch_stern_lens))
+	assert(game.launch_stern_lens.is_visible_in_tree())
+	assert(game.parked_launch.transform.is_equal_approx(civilian_pose))
+	var open_water := Vector3(66,-.94,90)
+	assert(is_zero_approx(game._launch_obstacle_overlap(open_water, 0.0)))
+	game.parked_launch.position = open_water
+	assert(game._launch_obstacle_overlap(open_water, 0.0) > 0.0)
+	game.parked_launch.transform = civilian_pose
+	var start: Vector3 = game.launch.position
+	Input.action_press("ui_up")
+	for i in 35:
+		game._drive_launch(1.0/60)
+	Input.action_release("ui_up")
+	assert(game.launch.position.z < start.z - .1)
+	game.launch_speed = 0.0
+	Input.action_press("ui_down")
+	for i in 35:
+		game._drive_launch(1.0/60)
+	Input.action_release("ui_down")
+	assert(game.launch_speed < 0.0 and game.launch.position.z > start.z - .3)
+	var patrol_receipt := "Canal patrol complete. You earned 15 coins."
+	var receipts_before: int = game.phone.delivery_receipts.count(patrol_receipt)
+	var before: int = game.wallet
+	var points_before: int = game.delivery_points
+	if game.tablet_controls:
+		var pad: TouchScreenButton = game.tablet_controls.help_pad
+		game._refresh_status()
+		assert(not pad.visible)
+		game.launch_speed = 0.0
+		game._refresh_status()
+		assert(pad.visible)
+		tap_help(pad)
+		assert(not pad.visible)
+	else:
+		var focus := root.gui_get_focus_owner()
+		if focus:
+			focus.release_focus()
+		var help := InputEventJoypadButton.new()
+		help.button_index = JOY_BUTTON_A
+		help.pressed = true
+		root.push_input(help, true)
+		Input.flush_buffered_events()
+	assert(game.police_patrol_stage == 1 and game.police_patrol_marker.visible)
+	var patrol_pose: Transform3D = game.launch.transform
+	game.start_button.pressed.emit()
+	assert(game.police_boating and game.police_patrol_stage == 1 and game.launch.transform.is_equal_approx(patrol_pose))
+	game._toggle_pause()
+	assert(game.paused)
+	game.start_button.pressed.emit()
+	assert(not game.paused and game.police_boating and game.police_patrol_stage == 1)
+	assert(game.launch.transform.is_equal_approx(patrol_pose) and game.police_patrol_marker.visible)
+	game._help_at_target()
+	assert(game.police_patrol_stage == 1)
+	game.launch.position = Vector3(67,-.94,68)
+	game.launch.rotation.y = PI
+	game.launch_speed = 0.0
+	Input.action_press("ui_up")
+	for i in 480:
+		game._drive_launch(1.0/60)
+		if game.launch.position.z >= 96.0:
+			break
+	Input.action_release("ui_up")
+	assert(game.launch.position.z >= 96.0)
+	game._save_checkpoint()
+	assert(game._valid_checkpoint(game.road_checkpoint))
+	assert(game.road_checkpoint.police_boating and game.road_checkpoint.police_patrol_stage == 1)
+	assert(game.road_checkpoint.civilian_launch_transform.is_equal_approx(civilian_pose))
+	game.civilian_launch_pose = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
+	var saved_pose: Transform3D = game.launch.transform
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	assert(game.police_boating and game.boating and game.police_patrol_stage == 1)
+	assert(game.launch.transform.is_equal_approx(saved_pose))
+	assert(game.parked_launch.transform.is_equal_approx(civilian_pose))
+	game._recover_position()
+	assert(game.launch.position.is_equal_approx(game.POLICE_BOAT_BERTH))
+	game._change_seat()
+	assert(game.walker.visible and not game.police_patrol_marker.visible)
+	assert(game.launch.transform.is_equal_approx(civilian_pose))
+	var disk := ConfigFile.new()
+	assert(disk.load(game.SETTINGS_PATH) == OK)
+	var section: String = game._profile_section()
+	var dock_checkpoint: Dictionary = disk.get_value(section, "road_checkpoint")
+	assert(dock_checkpoint.police_patrol_stage == 1 and not dock_checkpoint.has("launch_transform"))
+	assert(dock_checkpoint.walk_position.is_equal_approx(game.walker.position))
+	game.police_patrol_stage = 0
+	game.launch.transform = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
+	game.road_checkpoint = dock_checkpoint
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	assert(game.walker.visible and not game.boating and game.police_patrol_stage == 1)
+	assert(game.launch.transform.is_equal_approx(civilian_pose))
+	game._change_seat()
+	assert(game.police_boating and game.police_patrol_marker.visible)
+	var radar: Node3D = game.police_radar
+	assert(game.launch.is_ancestor_of(radar))
+	var antenna_heading := radar.rotation.y
+	game._update_moorings(.2)
+	assert(not is_equal_approx(radar.rotation.y, antenna_heading))
+	assert(disk.load(game.SETTINGS_PATH) == OK)
+	assert(disk.get_value(section, "road_checkpoint").police_boating)
+	var patrol_instructions := ["Patrol the canal and check both buoys.", "Check the next buoy.", "Return to the police landing."]
+	for index in game.POLICE_PATROL_STOPS.size():
+		var checkpoint: Vector3 = game.POLICE_PATROL_STOPS[index]
+		assert(disk.load(game.SETTINGS_PATH) == OK)
+		assert(disk.get_value(section, "road_checkpoint").police_patrol_stage == index + 1,
+			"Each completed patrol leg must save the next target.")
+		game._advance_police_patrol()
+		assert(game.police_patrol_stage == index + 1 and game.wallet == before,
+			"The patrol must not advance before reaching the active target.")
+		assert(game.phone.current_job == patrol_instructions[index])
+		assert(game.mission_label.text == game.tr("%d/%d buoys checked") % [index, 2])
+		game._refresh_status()
+		var metres := ceili(Vector2(game.launch.position.x - checkpoint.x, game.launch.position.z - checkpoint.z).length())
+		assert(game.status_label.text == game.tr(patrol_instructions[index]) + " · %d m" % metres)
+		game.map_button.pressed.emit()
+		assert(chart.patrol_goal == Vector2(checkpoint.x, checkpoint.z))
+		var marker_area := Rect2(chart.plot(chart.patrol_goal) - Vector2(9,9), Vector2(18,18))
+		for button: Button in chart.find_children("*", "Button", false, false):
+			assert(not button.get_rect().intersects(marker_area))
+		game.find_child("TownMap", true, false).hide()
+		if index == 0:
+			# Back clear of the landing before swinging the stern into open water.
+			var exit := Vector2(game.POLICE_BOAT_BERTH.x, 88.0)
+			assert(drive_patrol_leg(game, [exit, Vector2(checkpoint.x, checkpoint.z)], true, 2))
+		elif index == 1:
+			# Pass the ferry on the east before turning toward the second buoy.
+			assert(drive_patrol_leg(game, [Vector2(74.5, 88), Vector2(74.5, 63),
+				Vector2(checkpoint.x, checkpoint.z)], false, 3))
+		else:
+			# Line up south of the pier, with enough room on the east side of the hull.
+			assert(drive_patrol_leg(game, [Vector2(74.5, 64), Vector2(74.5, 83),
+				Vector2(79.50, 87), Vector2(79.60, 94)], true, -1))
+			assert(drive_patrol_leg(game, [Vector2(checkpoint.x - .80, checkpoint.z)], false, 0))
+			assert(game._launch_at_berth())
+	game.map_button.pressed.emit()
+	assert(not chart.patrol_goal.is_finite() and game.phone.current_job.is_empty())
+	assert(game.mission_label.text == "Police boat")
+	game.find_child("TownMap", true, false).hide()
+	assert(game.wallet == before + 15 and not game.police_patrol_marker.visible)
+	assert(game.phone.delivery_receipts.count(patrol_receipt) == receipts_before + 1)
+	assert(game.phone.delivery_receipt_vehicles.get(game.phone.delivery_receipts.size() - 1) == "Police boat")
+	assert(game.phone.messages.count(patrol_receipt) == 1)
+	assert(disk.load(game.SETTINGS_PATH) == OK)
+	assert(disk.get_value(section, "coins") == before + 15)
+	var saved_receipts: PackedStringArray = disk.get_value(section, "delivery_receipts")
+	assert(saved_receipts.count(patrol_receipt) == receipts_before + 1)
+	assert(not disk.get_value(section, "road_checkpoint").has("police_patrol_stage"))
+	game._help_at_target()
+	game._help_at_target()
+	assert(game.police_patrol_stage == 1 and game.police_patrol_marker.visible)
+	assert(game.wallet == before + 15 and game.delivery_points == points_before + 15)
+	assert(game.phone.delivery_receipts.count(patrol_receipt) == receipts_before + 1)
+	game._change_seat()
+	assert(game.walker.visible and not game.boating and not game.police_boating)
+	assert(not game.police_boat_beacons[0].emission_enabled and not game.police_boat_beacons[1].emission_enabled)
+	var off_reflections: PackedVector4Array = game.water_finish.get_shader_parameter("police_reflections")
+	assert(off_reflections[0].w == 0.0 and off_reflections[1].w == 0.0)
+	assert(game.launch.transform.is_equal_approx(civilian_pose))
+	var exit_path: PackedVector2Array = game._waterfront_pier_exit_path(landing)
+	assert(exit_path[-1].x > game.POLICE_BOAT_PIER.end.x)
+	print("Southern basin, both berths, night lighting, police boat map guidance and the 15-coin patrol verified.")
+	game._finish_quit(false)
+
+func drive_patrol_leg(game, waypoints: Array[Vector2], reverse: bool, next_stage: int) -> bool:
+	var waypoint := 0
+	var step := 1.0 / 60.0
+	for frame in 3600:
+		var position := Vector2(game.launch.position.x, game.launch.position.z)
+		if waypoint < waypoints.size() - 1 and position.distance_to(waypoints[waypoint]) < 1.0:
+			waypoint += 1
+		var offset := waypoints[waypoint] - position
+		var yaw: float = game.launch.rotation.y
+		var heading := Vector2(sin(yaw), cos(yaw)) * (1.0 if reverse else -1.0)
+		var error := heading.angle_to(offset)
+		game.mouse_steering = clampf(error * (-2.4 if reverse else 2.4), -1.0, 1.0)
+		var final_waypoint := waypoint == waypoints.size() - 1
+		var forward_cutoff := .42 if next_stage == 0 else 2.45
+		game.mouse_brake = reverse and (not final_waypoint or offset.length() > 2.65)
+		game.mouse_gas = not reverse and game.launch_speed < 2.0 and (not final_waypoint or offset.length() > forward_cutoff)
+		game._drive_launch(step)
+		game._update_moorings(step)
+		if game.police_patrol_stage == next_stage or (next_stage < 0 and final_waypoint and offset.length() < 3.2):
+			game.mouse_brake = false
+			game.mouse_gas = false
+			game.mouse_steering = 0.0
+			return true
+	printerr("Police boat missed patrol waypoint ", waypoints[waypoint], " at ", game.launch.position)
+	return false

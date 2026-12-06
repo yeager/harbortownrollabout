@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://u7ugvtuv5hnw"
+path="res://.godot/imported/Una luz en el canal (ES).mp3-6a1b0429cd57ac081e6769c8694c3211.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Una luz en el canal (ES).mp3"
+dest_files=["res://.godot/imported/Una luz en el canal (ES).mp3-6a1b0429cd57ac081e6769c8694c3211.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

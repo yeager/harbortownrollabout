@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ik0opjdf3dca"
+path="res://.godot/imported/Ratikka rantaan (FI).mp3-3546b96aae1a5c3c71f1a0257bbf86f3.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Ratikka rantaan (FI).mp3"
+dest_files=["res://.godot/imported/Ratikka rantaan (FI).mp3-3546b96aae1a5c3c71f1a0257bbf86f3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

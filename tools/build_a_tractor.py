@@ -8,7 +8,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
                             export_vehicle, profile_loft, SOURCE_DIR, PAINT_WHITE, GLASS, DARK,
-                            RUBBER, METAL, RED_LAMP, pipe, text_obj)
+                            RUBBER, METAL, RED_LAMP, pipe)
 
 clear_scene()
 # Smooth sheet metal needs no triplanar grain from the surface importer.
@@ -17,7 +17,7 @@ wheel_finish = material("Satin silver wheel finish",(.51,.54,.56),.67,.31)
 root=bpy.data.objects.new("White A-traktor",None)
 bpy.context.collection.objects.link(root)
 def box(name,loc,size,finish,bevel=.025):
-    return cube(name,loc,size,finish,bevel,root)
+    return cube(name,loc,size,finish,min(bevel,.36*min(size)),root)
 def wheel_part(name,x,y,r,d,finish,*,z=.322,vertices=32):
     return cylinder(name,(x,y,z),r,d,finish,True,vertices,root)
 
@@ -172,7 +172,8 @@ def rod(name, a, b, radius, finish):
 
 # Glazing sits inside a continuous painted roof perimeter and pressed pillars.
 glass = material("Neutral smoked laminated glass", (.062,.11,.135), .46, .17)
-glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .68
+principled = next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+principled.inputs["Alpha"].default_value = .68
 cab=mesh_from_rings("Painted cab", [(-1.01,.82,.92,.97,1.0),
     (-.44,.715,.92,1.56,1.62),(.04,.715,.92,1.57,1.634),
     (.49,.715,.92,1.56,1.61),(.86,.78,.92,1.39,1.47)],
@@ -185,7 +186,8 @@ cab=mesh_from_rings("Painted cab", [(-1.01,.82,.92,.97,1.0),
 window_cutters = []
 def glazed_panel(name, outline, seal_radius, axis, limits):
     panel(name,outline,glass)
-    pipe(name+" rubber seal",outline+outline[:1],seal_radius,RUBBER,root)
+    if seal_radius is not None:
+        pipe(name+" rubber seal",outline+outline[:1],seal_radius,RUBBER,root)
     center = sum((Vector(point) for point in outline),Vector())/len(outline)
     sections = []
     for limit in limits:
@@ -209,7 +211,36 @@ for x,z,start_angle in ((-.624,1.088,180),(.624,1.088,270),
         angle = math.radians(start_angle + 15*step)
         rear_window.append((x+corner_radius*math.cos(angle),.866,
                             z+corner_radius*math.sin(angle)))
-glazed_panel("Cab backlight",rear_window,.012,1,(.39,1.10))
+glazed_panel("Cab backlight",rear_window,None,1,(.39,1.10))
+# The wider inner lip bridges the cut edge. The raised outer bead follows
+# the rounded corners without a joint or doubled faces on the sill.
+seal_profile = ((-.021,-.010),(-.020,.002),(-.016,.009),(-.008,.015),
+                (.002,.018),(.010,.014),(.015,.006),(.015,-.010))
+seal_vertices = []
+seal_faces = []
+for index, point in enumerate(rear_window):
+    previous = Vector(rear_window[index - 1])
+    following = Vector(rear_window[(index + 1) % len(rear_window)])
+    tangent = (following - previous).normalized()
+    outward = Vector((tangent.z, 0, -tangent.x))
+    for width, depth in seal_profile:
+        seal_vertices.append(Vector(point) + outward * width + Vector((0, depth, 0)))
+for station in range(len(rear_window)):
+    next_station = (station + 1) % len(rear_window)
+    for edge in range(len(seal_profile)):
+        next_edge = (edge + 1) % len(seal_profile)
+        seal_faces.append(tuple(row * len(seal_profile) + column for row, column in (
+            (station, edge), (next_station, edge),
+            (next_station, next_edge), (station, next_edge),
+        )))
+seal_mesh = bpy.data.meshes.new("Cab backlight profiled rubber")
+seal_mesh.from_pydata(seal_vertices, [], seal_faces)
+seal_mesh.materials.append(RUBBER)
+for face in seal_mesh.polygons:
+    face.use_smooth = True
+seal = bpy.data.objects.new("Cab backlight rubber seal", seal_mesh)
+bpy.context.collection.objects.link(seal)
+seal.parent = root
 defroster = material("Rear window printed copper",(.41,.20,.089),.28,.53)
 for row in range(7):
     z = 1.104 + row*.038
@@ -246,7 +277,60 @@ for side in (-1,1):
     ],RUBBER,root)
     rod("Door sill brightwork",(side*.884,-.88,.407),(side*.884,.51,.407),.015,METAL)
 amber = material("A-tractor amber optic",(.92,.33,.032),.08,.28)
-headlamp_glass = material("A-tractor fluted headlight glass",(.58,.65,.69),.18,.24)
+corner_clear = material("A-tractor corner lamp clear optic",(.63,.68,.69),.23,.25)
+corner_amber = material("A-tractor corner lamp amber optic",(.93,.39,.052),.15,.27)
+corner_rib = material("A-tractor corner lamp prism highlights",(.93,.69,.32),.15,.30)
+headlamp_glass = material("A-tractor headlamp cover glass",(.68,.75,.77),.08,.22)
+headlamp_flutes = material("A-tractor pressed optical flutes",(.72,.79,.80),.08,.29)
+for finish, alpha in ((headlamp_glass,.26),(headlamp_flutes,.36)):
+    finish.surface_render_method = "BLENDED"
+    next(node for node in finish.node_tree.nodes
+         if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = alpha
+reflector_finish = material("A-tractor aluminized reflector",(.65,.68,.69),.76,.24)
+bulb_finish = material("A-tractor halogen capsule",(.88,.86,.75),.18,.27)
+
+def headlamp(side):
+    x = side*.568
+    # The rectangular reflector narrows towards the bulb socket.
+    def perimeter(y, width, height):
+        return [(x+width*math.copysign(abs(math.cos(angle))**.35,math.cos(angle)),
+                 y,.73+height*math.copysign(abs(math.sin(angle))**.35,math.sin(angle)))
+                for angle in (i*math.tau/40 for i in range(40))]
+
+    sections = ((-2.324,.062,.032),(-2.328,.176,.088),(-2.350,.195,.100),
+                (-2.364,.184,.091),(-2.365,.170,.080),(-2.355,.145,.065),
+                (-2.343,.101,.047),(-2.332,.042,.026),(-2.329,.020,.019))
+    bowl = profile_loft("Headlamp recessed reflector", [perimeter(*section) for section in sections],
+                        reflector_finish,root,unwrap=True)
+    bowl.data.materials.append(RUBBER)
+    bowl.data.materials.append(METAL)
+    for face in bowl.data.polygons:
+        course = face.index//40
+        face.material_index = 1 if course < 3 or face.index == 320 else 2 if course == 3 else 0
+    bulb = cylinder("Headlamp halogen capsule",(x,-2.337,.73),.010,.016,
+                     bulb_finish,False,24,root)
+    bulb.rotation_euler.x = math.pi/2
+    box("Headlight lens",(x,-2.371,.73),(.345,.010,.161),headlamp_glass,.004)
+
+    # The central pattern is broken into three zones in the molded glass.
+    ribs = []
+    for index in range(-9,10):
+        for z,height in ((.687,.046),(.734,.036),(.775,.028)):
+            # Use uninterrupted tall flutes around the outer optical zones.
+            if abs(index) >= 7 and z != .734:
+                continue
+            if abs(index) >= 7:
+                height = .125
+            ribs.append(cube("Headlamp glass rib",(x+index*.0165,-2.377,z),
+                             (.0025,.0018,height),headlamp_flutes,.0005,root,bevel_segments=1))
+    bpy.ops.object.select_all(action="DESELECT")
+    for rib in ribs:
+        rib.select_set(True)
+    bpy.context.view_layer.objects.active = ribs[0]
+    bpy.ops.object.join()
+    ribs[0].name = "Headlamp optical flutes"
+    ribs[0].data.uv_layers.remove(ribs[0].data.uv_layers[0])
+
 mirror_glass = material("A-tractor mirror glass",(.42,.51,.56),.93,.11)
 panel_gap = material("A-tractor panel gap",(.17,.18,.18),0,.7)
 for side in [-1,1]:
@@ -290,13 +374,7 @@ for side in [-1,1]:
                         (.842,2.187),(.860-inset,2.159))
         ],finish,root)
         lamp.location = (side*.78,2.18,z)
-    lamp_x = side*.568
-    box("Headlight gasket",(lamp_x,-2.331,.73),(.392,.052,.203),RUBBER,.013)
-    box("Headlight bezel",(lamp_x,-2.354,.73),(.366,.027,.182),METAL,.010)
-    box("Headlight lens",(lamp_x,-2.367,.73),(.346,.020,.164),headlamp_glass,.009)
-    for flute in range(-7,8):
-        box("Headlight glass flute",(lamp_x+flute*.021,-2.378,.73),
-            (.003,.003,.138),headlamp_glass,.001)
+    headlamp(side)
 # Cut an actual recessed bed within the rear quarters.
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0,1.515,1.127))
 cutter=bpy.context.object
@@ -312,6 +390,15 @@ box("Load bed liner",(0,1.515,.724),(1.43,1.12,.030),DARK)
 box("Bed front bulkhead liner",(0,.962,.842),(1.42,.022,.217),DARK,.009)
 box("Tailgate inner liner",(0,2.076,.837),(1.42,.022,.208),DARK,.009)
 bed_rail_finish = material("Matte textured bed rail polymer",(.044,.047,.049),0,.82)
+box("Tailgate protective top cap",(0,2.095,.949),
+    (1.408,.063,.029),bed_rail_finish,.007)
+for rib in range(-5,6):
+    box("Tailgate inner reinforcement rib",(rib*.117,2.062,.843),
+        (.038,.016,.155),bed_rail_finish,.005)
+for x in (-.661,.661):
+    box("Tailgate striker plate",(x,2.061,.907),(.055,.016,.039),METAL,.004)
+    for z in (.896,.918):
+        rod("Tailgate striker bolt",(x,2.055,z),(x,2.049,z),.004,DARK)
 bed_rail_stations = ((.937,-.022),(.964,-.004),(1.025,0),
                      (1.980,0),(2.102,-.004),(2.153,-.022))
 # Rounded header joins the cab sill to the top of the load-bed bulkhead.
@@ -342,24 +429,38 @@ for side in (-1,1):
         for y,rise in bed_rail_stations
     ],bed_rail_finish,root)
     box("Wheel housing in bed",(side*.686,1.39,.770),(.14,.55,.093),RUBBER,.040)
-    # The inner edge meets the headlight, while the outer edge turns into the fender.
-    for label,finish,sections in (
-        ("Front indicator gasket",RUBBER,(
-            (.758,-2.363,.095),(.799,-2.367,.099),(.831,-2.329,.095),
-            (.847,-2.279,.079),(.851,-2.247,.063),
-        )),
-        ("Front amber indicator",amber,(
-            (.768,-2.373,.076),(.799,-2.374,.083),(.831,-2.339,.081),
-            (.848,-2.290,.069),(.854,-2.258,.051),
-        )),
+    # The 1989 corner unit has a clear upper chamber and an amber lower chamber.
+    # Both follow the same curve into the fender with a narrow joint between them.
+    stations = (
+        (.768,-2.373,.076),(.782,-2.374,.080),(.799,-2.374,.083),
+        (.815,-2.358,.083),(.831,-2.339,.081),(.848,-2.290,.069),
+        (.854,-2.258,.051),
+    )
+    for label,finish,lower,upper,offset in (
+        ("Front indicator gasket",RUBBER,-1.16,1.16,.009),
+        ("Front amber indicator",corner_amber,-.94,.28,0),
+        ("Front parking light lens",corner_clear,.33,.94,0),
     ):
-        lamp = profile_loft(label, [
-            [(side*(x-.80),y+2.36+depth,z)
-             for depth,z in ((.021,-height),(.003,-height),(-.002,-height+.007),
-                             (-.002,height-.007),(.003,height),(.021,height))]
-            for x,y,height in sections
-        ],finish,root)
+        sections = []
+        for index,(x,y,height) in enumerate(stations):
+            if label == "Front indicator gasket":
+                x += .003 if index == len(stations)-1 else -.006 if index == 0 else 0
+            z0,z1 = lower*height,upper*height
+            sections.append([(side*(x-.80),y+2.36+offset+depth,z)
+                             for depth,z in ((.015,z0),(.003,z0),(-.003,z0+.005),
+                                             (-.003,z1-.005),(.003,z1),(.015,z1))])
+        lamp = profile_loft(label,sections,finish,root,unwrap=True)
         lamp.location = (side*.80,-2.36,.73)
+    for index,(x,y,height) in enumerate(stations[1:-1],1):
+        for label,finish,low,high in (
+            ("Corner turn optic flute",corner_rib,-.79,.16),
+            ("Corner parking optic flute",PAINT_WHITE,.42,.80),
+        ):
+            rib = box(label,(side*x,y-.006,.73+(low+high)*height/2),
+                      (.0017,.0025,(high-low)*height),finish,.0005)
+            previous,next_station = stations[index-1],stations[index+1]
+            rib.rotation_euler.z = math.atan2(next_station[1]-previous[1],
+                                             next_station[0]-previous[0])*side
     box("Tailgate hinge",(side*.47,2.195,.631),(.112,.027,.040),METAL,.006)
     for bed_y in (1.081,1.960):
         box("Cargo anchor mounting plate",(side*.694,bed_y,.839),(.018,.082,.061),DARK,.005)
@@ -402,12 +503,39 @@ bpy.data.objects.remove(handle_cutter,do_unlink=True)
 box("Tailgate handle pocket liner",(0,2.188,.861),(.204,.017,.048),RUBBER,.009)
 box("Tailgate handle grip",(0,2.202,.869),(.155,.016,.021),DARK,.005)
 box("Rear registration holder",(0,2.197,.73),(.456,.025,.124),DARK,.008)
-box("Rear registration",(0,2.215,.73),(.43,.017,.10),PAINT_WHITE,.006)
-plate_blue = material("Rear registration blue enamel",(.018,.105,.48),0,.42)
-box("Rear registration blue band",(.195,2.225,.73),(.03,.003,.09),plate_blue,.001)
-registration = text_obj("Rear registration characters","AXL 30A",(.139,2.226,.703),
-                        .071,DARK,root=root,flat=True)
-registration.rotation_euler = (math.pi/2,0,math.pi)
+plate_print = material("Printed registration AXL 30A",(.89,.91,.87),.12,.42)
+plate_nodes = plate_print.node_tree.nodes
+artwork = plate_nodes.new("ShaderNodeTexImage")
+artwork.image = bpy.data.images.load(str(Path(SOURCE_DIR) / "a_traktor_plate.png"))
+artwork.image.pack()
+plate_shader = next(node for node in plate_nodes if node.type == "BSDF_PRINCIPLED")
+plate_print.node_tree.links.new(artwork.outputs["Color"], plate_shader.inputs["Base Color"])
+
+
+def printed_plate(end, direction, y, z):
+    thickness = .017
+    plate = box(end+" registration",(0,y,z),(.43,thickness,.10),PAINT_WHITE,.006)
+    mesh = plate.data
+    mesh.materials.append(plate_print)
+    uv = mesh.uv_layers.active
+    for polygon in mesh.polygons:
+        if polygon.normal.y * direction < .999:
+            continue
+        polygon.material_index = 1
+        face_points = [mesh.vertices[index].co for index in polygon.vertices]
+        half_width = max(abs(point.x) for point in face_points)
+        half_height = max(abs(point.z) for point in face_points)
+        for loop, point in zip(polygon.loop_indices, face_points):
+            uv.data[loop].uv = (.5 - direction*point.x/(2*half_width),
+                                .5 + point.z/(2*half_height))
+    face_y = y + direction * thickness/2
+    for x in (-.148,.148):
+        screw = cylinder(end+" plate screw",(x,face_y+direction*.0015,z+.036),
+                         .0045,.004,METAL,False,12,root)
+        screw.rotation_euler.x = math.pi/2
+
+
+printed_plate("Rear",1,2.215,.73)
 plate_diffuser = material("Registration lamp diffuser",(.87,.82,.69),0,.35,.45)
 for x in (-.145,.145):
     box("Registration lamp housing",(x,2.22,.811),(.077,.045,.033),DARK,.005)
@@ -445,8 +573,24 @@ for face in tow_ball.data.polygons:
 box("Trailer socket bracket",(.152,2.177,.322),(.078,.030,.095),tow_finish,.005)
 rod("Trailer socket housing",(.152,2.172,.315),(.152,2.218,.315),.034,tow_finish)
 rod("Trailer socket cover",(.152,2.217,.315),(.152,2.224,.315),.030,RUBBER)
-rod("Rolled exhaust pipe",(-.65,1.91,.331),(-.65,2.28,.285),.047,METAL)
-rod("Exhaust bore",(-.65,2.277,.285),(-.65,2.286,.284),.035,RUBBER)
+exhaust_steel = material("Satin stainless exhaust", (.30,.32,.32), .72,.36)
+exhaust_soot = material("Soot inside exhaust outlet", (.032,.028,.024), .05,.82)
+exhaust_profile = (
+    (1.91,.331,.042),(2.07,.315,.044),(2.20,.294,.046),
+    (2.281,.285,.047),(2.298,.285,.045),(2.303,.285,.041),
+    (2.301,.285,.037),(2.293,.285,.035),(2.235,.290,.035),
+    (2.160,.303,.033),
+)
+exhaust_angles = [math.tau*i/32 for i in range(32)]
+exhaust = profile_loft("Rolled hollow exhaust outlet", [
+    [(-.65+radius*math.cos(angle), y, z+radius*math.sin(angle))
+     for angle in exhaust_angles]
+    for y,z,radius in exhaust_profile
+], exhaust_steel, root, unwrap=True)
+exhaust.data.materials.append(exhaust_soot)
+for face in exhaust.data.polygons:
+    if 7*32 <= face.index < 9*32 or face.index == len(exhaust.data.polygons)-1:
+        face.material_index = 1
 for i in range(-5,6): box("Bed rib",(i*.117,1.515,.747),(.034,1.085,.019),RUBBER,.008)
 for y,direction in ((-2.30,-1),(2.20,1)):
     corner = (
@@ -488,33 +632,71 @@ for z in (.309,.332):
 for x in (-.306,0,.306):
     box("Lower inlet vertical support",(x,-2.350,.321),(.011,.014,.060),DARK,.003)
 box("Front registration holder",(0,-2.380,.457),(.456,.030,.124),DARK,.008)
-box("Front registration",(0,-2.401,.457),(.43,.017,.10),PAINT_WHITE,.006)
-box("Front registration blue band",(-.195,-2.411,.457),(.03,.003,.09),plate_blue,.001)
-registration = text_obj("Front registration characters","AXL 30A",(-.139,-2.412,.430),
-                        .071,DARK,root=root,flat=True)
-registration.rotation_euler = (math.pi/2,0,0)
-for end,direction,y,z in (("Front",-1,-2.411,.457),("Rear",1,2.225,.73)):
-    country = text_obj(end+" registration country mark","S",
-                       (direction*.202,y+direction*.003,z-.024),
-                       .025,bodywork,root=root,flat=True)
-    country.rotation_euler = (math.pi/2,0,math.pi if direction > 0 else 0)
-    for x in (-.156,.190):
-        screw = cylinder(end+" plate screw",(direction*x,y+direction*.001,z+.036),
-                         .0045,.004,METAL,False,12,root)
-        screw.rotation_euler.x = math.pi/2
-        box(end+" plate screw slot",(direction*x,y+direction*.0035,z+.036),
-            (.006,.001,.0012),DARK,.0003)
-box("Recessed radiator grille backing",(0,-2.337,.73),(.748,.048,.224),RUBBER,.009)
-grille_outline = [
-    (-.344,-2.371,.626),(.344,-2.371,.626),(.362,-2.371,.644),
-    (.362,-2.371,.816),(.344,-2.371,.834),(-.344,-2.371,.834),
-    (-.362,-2.371,.816),(-.362,-2.371,.644),
-]
-pipe("Radiator grille surround",grille_outline+grille_outline[:1],.010,DARK,root)
-for z in (.675,.786):
-    box("Grille cross support",(0,-2.355,z),(.70,.017,.012),DARK,.004)
-for i in range(-6,7):
-    box("Recessed grille rib",(i*.052,-2.365,.73),(.014,.017,.184),METAL,.004)
+printed_plate("Front",-1,-2.401,.457)
+# The grille sits in a recess cut into the pressed nose.
+grille_outline = ((-.344,.626),(.344,.626),(.362,.644),(.362,.816),
+                  (.344,.834),(-.344,.834),(-.362,.816),(-.362,.644))
+
+def grille_section(y, scale):
+    return [(x*scale,y,.73+(z-.73)*scale) for x,z in grille_outline]
+
+grille_tool = profile_loft("Grille pocket tool", [
+    grille_section(-2.44,.975),grille_section(-2.225,.945),
+],DARK,root)
+cut = shell.modifiers.new("Recessed radiator grille aperture","BOOLEAN")
+cut.object = grille_tool
+cut.operation = "DIFFERENCE"
+cut.material_mode = "TRANSFER"
+bpy.context.view_layer.objects.active = shell
+bpy.ops.object.modifier_apply(modifier=cut.name)
+bpy.data.objects.remove(grille_tool,do_unlink=True)
+
+grille_finish = material("A-tractor satin grille trim",(.25,.28,.29),.58,.36)
+grille_vane = material("A-tractor graphite grille vanes",(.047,.054,.057),.16,.5)
+radiator_fin = material("A-tractor dark radiator fins",(.065,.073,.075),.31,.57)
+# Roll the edge into the opening and return the inside wall into the nose.
+mouth = (
+    (-2.337,1.015),(-2.365,1.013),(-2.378,.991),(-2.379,.961),
+    (-2.370,.927),(-2.340,.918),(-2.337,.949),(-2.337,1.015),
+)
+def grille_ring(name, profile, finish):
+    import bmesh
+    ring = profile_loft(name,[grille_section(*section) for section in profile],
+                        finish,root,close_ends=False,unwrap=True)
+    mesh = bmesh.new()
+    mesh.from_mesh(ring.data)
+    bmesh.ops.remove_doubles(mesh,verts=list(mesh.verts),dist=.00001)
+    bmesh.ops.recalc_face_normals(mesh,faces=list(mesh.faces))
+    mesh.to_mesh(ring.data)
+    mesh.free()
+    return ring
+
+grille_ring("Radiator grille surround",mouth,grille_finish)
+# The molded carrier returns behind the bright trim and masks the painted recess.
+carrier = (
+    (-2.353,.934),(-2.356,.912),(-2.348,.894),(-2.320,.887),
+    (-2.252,.875),(-2.243,.886),(-2.253,.930),(-2.353,.934),
+)
+grille_ring("Radiator grille inner carrier",carrier,grille_vane)
+
+box("Radiator core dark tank",(0,-2.241,.73),(.628,.018,.157),RUBBER,.004)
+fins = []
+for index in range(13):
+    fins.append(cube("Radiator cooling fin",(0,-2.253,.657+index*.012),
+                    (.610,.006,.0035),radiator_fin,.0007,root,bevel_segments=1))
+bpy.ops.object.select_all(action="DESELECT")
+for fin in fins:
+    fin.select_set(True)
+bpy.context.view_layer.objects.active = fins[0]
+bpy.ops.object.join()
+fins[0].name = "Radiator cooling fins"
+fins[0].data.uv_layers.remove(fins[0].data.uv_layers[0])
+for z in (.668,.790):
+    box("Grille cross support",(0,-2.323,z),(.655,.025,.012),DARK,.003)
+for index in range(-7,8):
+    x = index*.044
+    y = -2.354+abs(index)*.0008
+    box("Recessed grille vane",(x,y,.73),(.014,.048,.172),grille_vane,.004)
 # Stand the sign off the cab glass on two rubber-backed brackets.
 for x in (-.34,-.12):
     box("LGF rubber mounting pad",(x,.882,1.13),(.043,.038,.066),RUBBER,.007)
@@ -581,6 +763,167 @@ for cutter in window_cutters:
     bpy.ops.object.modifier_apply(modifier=aperture.name)
     bpy.data.objects.remove(cutter,do_unlink=True)
 box("Dark cab upper trim",(0,-.028,.994),(1.42,1.68,.078),DARK,.024)
+# Shape a padded dash below the raked windscreen, with a hood over the dials.
+dash_trim = material("Dash charcoal vinyl",(.052,.060,.063),.04,.63)
+profile_loft("Padded dashboard", [
+    [(x,y+abs(x)*.065,z-abs(x)*.042) for y,z in (
+        (-.975,1.012),(-.954,1.072),(-.875,1.114),(-.668,1.124),
+        (-.585,1.083),(-.598,1.025),(-.679,.999),(-.927,.993),
+    )] for x in (-.726,-.691,-.54,-.22,.21,.54,.691,.726)
+],dash_trim,root,unwrap=True)
+box("Instrument cluster shade",(.390,-.680,1.131),(.315,.142,.116),dash_trim,.031)
+box("Recessed dial panel",(.390,-.606,1.128),(.277,.020,.084),DARK,.012)
+dial_marking = material("Warm gauge markings",(.64,.69,.65),.15,.42)
+for x,radius in ((.326,.033),(.448,.030)):
+    bezel = cylinder("Analog instrument bezel",(x,-.592,1.129),radius,.015,METAL,
+                     axis_x=False,vertices=24,root=root)
+    bezel.rotation_euler.x = math.pi/2
+    dial = cylinder("Analog instrument face",(x,-.581,1.129),radius-.004,.012,DARK,
+                    axis_x=False,vertices=24,root=root)
+    dial.rotation_euler.x = math.pi/2
+    for tick in range(7):
+        angle = math.radians(-135+tick*45)
+        mark = box("Gauge graduations",(x+radius*.67*math.sin(angle),-.573,
+                   1.129+radius*.67*math.cos(angle)),(.0028,.003,.0063),dial_marking,.001)
+        mark.rotation_euler.y = angle
+    needle = box("Gauge needle",(x+.007,-.571,1.132),(.003,.004,.028),RED_LAMP,.001)
+    needle.rotation_euler.y = .79
+box("Centre ventilation surround",(0,-.585,1.069),(.227,.035,.060),DARK,.008)
+for z in (1.052,1.069,1.086):
+    box("Centre ventilation louver",(0,-.565,z),(.197,.012,.007),dash_trim,.002)
+
+# The lowered center trim meets the dash and tapers between the front seats.
+console_plastic = material("Console grained vinyl", (.036,.045,.052), 0,.72)
+console_rubber = material("Console matte rubber", (.023,.028,.031), 0,.88)
+profile_loft("Cab console tunnel", [
+    [(-width,y,.969), (width,y,.969), (width,y,top-.026),
+     (width-.022,y,top), (-width+.022,y,top), (-width,y,top-.026)]
+    for y,width,top in ((-.569,.139,1.049),(-.520,.145,1.066),
+                        (-.277,.129,1.074),(.169,.100,1.064),
+                        (.379,.101,1.065),(.407,.089,1.048))
+], console_plastic, root, unwrap=True)
+box("Cab console gear surround", (0,-.224,1.057), (.154,.144,.024), DARK, .011)
+def gear_boot_outline(z, x_radius, y_radius):
+    return [(x_radius*math.cos(step*math.tau/16),
+             -.221+y_radius*math.sin(step*math.tau/16),z)
+            for step in range(16)]
+
+profile_loft("Cab console gear gaiter", [
+    gear_boot_outline(z, x_radius, y_radius)
+    for z,x_radius,y_radius in ((1.058,.061,.055),(1.068,.060,.054),
+                               (1.073,.052,.045),(1.083,.049,.043),
+                               (1.089,.041,.035),(1.102,.035,.030),
+                               (1.111,.020,.020))
+], console_rubber, root, unwrap=True)
+rod("Cab console gear stem", (0,-.221,1.106), (0,-.191,1.154), .010, METAL)
+box("Cab console gear knob", (0,-.188,1.159), (.055,.055,.048), console_plastic,.016)
+box("Cab console parking brake slot", (-.014,.228,1.045), (.054,.236,.024), DARK,.006)
+rod("Cab console parking brake arm", (-.014,.321,1.045),(-.014,.158,1.080),.014,console_plastic)
+rod("Cab console parking brake grip", (-.014,.190,1.075),(-.014,.087,1.096),.018,console_rubber)
+rod("Cab console parking brake button", (-.014,.090,1.095),(-.014,.079,1.098),.008,METAL)
+for side in (-1, 1):
+    rod("Cab console seat belt buckle stalk", (side*.132,.317,.993),
+        (side*.141,.294,1.104), .010, DARK)
+    box("Cab console seat belt buckle body", (side*.141,.294,1.109),
+        (.031,.043,.048), DARK,.006)
+    box("Cab console seat belt release", (side*.141,.291,1.135),
+        (.020,.024,.010), RED_LAMP,.001)
+# Seat the controls above the trim while maintaining overlap at their collars.
+for part in root.children:
+    if part.name.startswith(("Cab console gear", "Cab console parking")):
+        part.location.z += .021
+
+wheel_center = Vector((.386,-.440,1.178))
+wheel_axis = Vector((0,.93,.367)).normalized()
+wheel_up = Vector((0,-wheel_axis.z,wheel_axis.y))
+pivot = bpy.data.objects.new("SteeringPivot",None)
+bpy.context.collection.objects.link(pivot)
+pivot.parent = root
+bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=12,
+    major_radius=.132,minor_radius=.014,location=(0,0,0),rotation=(math.atan2(-wheel_axis.y,wheel_axis.z),0,0))
+rim = bpy.context.object
+rim.name = "Cab steering rim"
+rim.parent = pivot
+rim.data.materials.append(dash_trim)
+for face in rim.data.polygons:
+    face.use_smooth = True
+for direction in (-1,1):
+    spoke = cube("Steering wheel spoke",(direction*.069,0,0),(.116,.018,.030),
+                 dash_trim,.005,pivot,bevel_segments=1)
+    spoke.rotation_euler.x = math.atan2(wheel_up.y,wheel_up.z)
+hub = cylinder("Steering wheel horn pad",(0,0,0),.049,.030,dash_trim,axis_x=False,
+               vertices=24,root=pivot)
+hub.rotation_euler = wheel_axis.to_track_quat("Z","Y").to_euler()
+pivot.location = wheel_center
+rod("Steering column",(.386,-.626,1.107),wheel_center-wheel_axis*.011,.024,DARK)
+
+seat_cloth = material("Cab woven charcoal cloth", (.105,.122,.129), 0,.91)
+seat_inset = material("Cab seat ribbed insert", (.162,.176,.175), 0,.87)
+corduroy = bpy.data.images.load(str(Path(__file__).resolve().parents[1] / "art/surfaces/tractor_seat_corduroy.png"))
+corduroy.pack()
+nodes = seat_inset.node_tree.nodes
+fabric_image = nodes.new("ShaderNodeTexImage")
+fabric_image.image = corduroy
+seat_inset.node_tree.links.new(fabric_image.outputs["Color"],
+                              next(node for node in nodes if node.type == "BSDF_PRINCIPLED").inputs["Base Color"])
+stitching = material("Dark blue upholstery piping", (.046,.065,.078), 0,.88)
+
+
+def seat_insert(name, at, size, face_axis):
+    insert = box(name, at, size, seat_inset, .009)
+    uv = insert.data.uv_layers.active
+    for polygon in insert.data.polygons:
+        # Keep the cord ribs aligned with the visible insert, reserving a separate
+        # part of the image for the factory cube unwrap on the hidden faces.
+        is_front = polygon.normal.z > .99 if face_axis == 1 else polygon.normal.y < -.99
+        for index in polygon.loop_indices:
+            corner = uv.data[index]
+            if is_front:
+                point = insert.data.vertices[insert.data.loops[index].vertex_index].co
+                corner.uv = (.025 + .95 * (point.x / size[0] + .5),
+                             .025 + .44 * (point[face_axis] / size[face_axis] + .5))
+            else:
+                corner.uv.y = .52 + .46 * corner.uv.y
+    return insert
+
+
+for side in (-1, 1):
+    x = side*.386
+    box("Seat cushion", (x,.226,1.043), (.441,.378,.090), seat_cloth,.028)
+    seat_insert("Seat cushion cloth insert", (x,.226,1.086),
+                (.276,.288,.030), 1)
+    back = box("Seat upholstered backrest", (x,.442,1.145),
+               (.420,.113,.297), seat_cloth,.031)
+    back.rotation_euler.x = -.105
+    insert = seat_insert("Seat centre cloth insert", (x,.380,1.152),
+                         (.270,.026,.228), 2)
+    insert.rotation_euler.x = back.rotation_euler.x
+    for edge in (-1, 1):
+        piping = cylinder("Seat insert edge piping", (edge*.125,-.0125,0),
+                          .0026,.198,stitching,axis_x=False,vertices=8,bevel_segments=1)
+        piping.parent = insert
+
+    for offset in (-.166,.166):
+        bolster = box("Seat side bolster", (x+offset,.377,1.147),
+                      (.082,.061,.245), seat_cloth,.021)
+        bolster.rotation_euler.x = back.rotation_euler.x
+    for offset in (-.070,.070):
+        rod("Headrest guide", (x+offset,.453,1.258),
+            (x+offset,.459,1.330), .010,METAL)
+    headrest = box("Seat padded headrest", (x,.459,1.363),
+                  (.232,.099,.100), seat_cloth,.028)
+    headrest.rotation_euler.x = back.rotation_euler.x
+uv_parts = [part for part in root.children_recursive
+            if part.type == "MESH" and not part.data.uv_layers]
+if uv_parts:
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in uv_parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = uv_parts[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
 export_vehicle(root,"a_traktor.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"A-traktor.blend"))

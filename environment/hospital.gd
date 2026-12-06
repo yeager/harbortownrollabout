@@ -4,6 +4,9 @@ extends Node3D
 const ORIGIN := Vector3(128, 0, -59)
 const APRON_WIDTH := 9.6
 const STREET_EDGE_Z := -52.8
+const ENTRANCE_X := -9.30
+const ENTRANCE_WIDTH := 6.10
+const VESTIBULE_DEPTH := 1.55
 const WALL := Color("#d7cfba")
 const BRICK := Color("#b5a389")
 const METAL := Color("#303e44")
@@ -14,8 +17,10 @@ func build(world: Node3D) -> void:
 	name = "Harbor Town hospital"
 	position = ORIGIN
 	var ward_height := 10.12
-	world._make_box("Sealed hospital ward", Vector3(27, ward_height, 20),
+	var ward_collision: MeshInstance3D = world._make_box("Sealed hospital ward", Vector3(27, ward_height, 20),
 		Vector3(0, ward_height * .5, -10), WALL, true, self)
+	ward_collision.hide()
+	_build_ward_shell(world, ward_height)
 	world.building_bounds.append(AABB(ORIGIN + Vector3(-13.5, -1, -20), Vector3(27, ward_height + 1, 20)))
 	var ward_roof: MeshInstance3D = world._make_box("Dark roof flashing", Vector3(27.18, .22, 20.16),
 		Vector3(0, 10.035, -10), METAL, false, self)
@@ -38,17 +43,25 @@ func build(world: Node3D) -> void:
 	for band in [3.82, 6.42, 9.02]:
 		world._make_box("Precast concrete course", Vector3(27.04, .15, .19),
 			Vector3(0, band, .035), TRIM, false, self)
+		world._make_box("Rear concrete course", Vector3(27.04, .15, .19),
+			Vector3(0, band, -20.035), TRIM, false, self)
 		for side in [-1.0, 1.0]:
 			world._make_box("Side concrete course", Vector3(.15, .15, 20),
 				Vector3(side * 13.51, band, -10), TRIM, false, self)
 	var glazing: StandardMaterial3D = world._material(GLASS, .22)
-	glazing.metallic = .28
+	glazing.metallic = .19
+	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glazing.albedo_color.a = .53
 	var warm_glazing: StandardMaterial3D = world._material(Color("#9b8660"), .35, true)
+	warm_glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	warm_glazing.albedo_color.a = .49
 	warm_glazing.emission = Color("#edc582")
 	warm_glazing.emission_energy_multiplier = .36
 	var windows: Array[Transform3D] = []
 	var clear_panes: Array[Transform3D] = []
 	var lit_panes: Array[Transform3D] = []
+	var rear_fins: Array[Transform3D] = []
+	var rear_facing := Basis(Vector3.UP, PI)
 	for floor_index in 3:
 		for column in 11:
 			var x := (column - 5) * 2.34
@@ -58,6 +71,13 @@ func build(world: Node3D) -> void:
 			var pose := Transform3D(Basis.IDENTITY, Vector3(x, y, 0))
 			windows.append(pose)
 			_add_panes(pose, lit_panes if (column + 2 * floor_index) % 5 == 1 else clear_panes)
+		for column in 11:
+			var x := (column - 5) * 2.34
+			var pose := Transform3D(rear_facing, Vector3(x, 2.62 + floor_index * 2.60, -20))
+			windows.append(pose)
+			_add_panes(pose, lit_panes if (2 * column + floor_index) % 7 == 2 else clear_panes)
+			if column % 2 == 0:
+				rear_fins.append(pose.translated_local(Vector3(-.92, 0, .13)))
 		for column in 8:
 			var z := -1.9 - column * 2.34
 			for side in [-1.0, 1.0]:
@@ -66,14 +86,48 @@ func build(world: Node3D) -> void:
 				windows.append(pose)
 				_add_panes(pose, lit_panes if (column + floor_index) % 5 == 3 else clear_panes)
 	_box_batch("Brick window panels", Vector3(1.93, 2.17, .10), Vector3.BACK * .055, world._material(BRICK), windows)
-	_box_batch("Window frames", Vector3(1.62, 1.55, .12), Vector3.BACK * .114, world._material(METAL), windows)
+	_build_ward_window_frames(world, windows, clear_panes, lit_panes)
 	_box_batch("Cast window sills", Vector3(1.76, .10, .26), Vector3(0, -.78, .11), world._material(TRIM), windows)
+	_box_batch("Rear precast fins", Vector3(.14, 2.20, .30), Vector3.ZERO,
+		world._material(TRIM, .76), rear_fins)
 	_box_batch("Ward glazing", Vector3(.71, 1.37, .035), Vector3.ZERO, glazing, clear_panes)
 	_box_batch("Lit ward glazing", Vector3(.71, 1.37, .035), Vector3.ZERO, warm_glazing, lit_panes)
 	_build_facade_sign(world)
-	_build_closed_entrance(world, glazing)
+	_build_closed_entrance(world)
 	_build_intake(world)
+	_build_doctor_vehicle_bay(world)
 	_build_helipad(world)
+	_build_roof_plant(world)
+
+func _build_doctor_vehicle_bay(world: Node3D) -> void:
+	var bay_center := Vector3(18.9, -.08, 1.65)
+	world._make_driving_surface("Doctor car bay pavement", Vector3(5.2, .12, 9.1),
+		bay_center, BRICK, false, self).material_override = world.road_finish
+	for side in [-1, 1]:
+		world._make_box("Doctor car bay stripe", Vector3(.09, .012, 5.85),
+			Vector3(bay_center.x + side * 1.52, -.012, 1.18), TRIM, false, self)
+	world._make_box("Doctor car bay end stripe", Vector3(3.13, .012, .09),
+		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
+	var car := preload("res://vehicles/doctor_suv.glb").instantiate() as Node3D
+	car.name = "Parked Volva HT-9"
+	car.position = Vector3(bay_center.x, -.02, 1.2)
+	add_child(car)
+	car.add_to_group("parked_doctor_vehicle")
+	var occupied := car.global_transform * world._model_bounds(car, car) as AABB
+	world.building_bounds.append(occupied.expand(Vector3(car.global_position.x, -1, car.global_position.z)))
+
+
+func _build_ward_shell(world: Node3D, height: float) -> void:
+	var left := ENTRANCE_X - ENTRANCE_WIDTH*.5
+	var right := ENTRANCE_X + ENTRANCE_WIDTH*.5
+	world._make_box("Ward facade behind vestibule",Vector3(27,height,20-VESTIBULE_DEPTH),
+		Vector3(0,height*.5,(-20-VESTIBULE_DEPTH)*.5),WALL,false,self)
+	world._make_box("Ward facade west of entrance",Vector3(left+13.5,height,VESTIBULE_DEPTH),
+		Vector3((left-13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
+	world._make_box("Ward facade east of entrance",Vector3(13.5-right,height,VESTIBULE_DEPTH),
+		Vector3((right+13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
+	world._make_box("Ward facade above entrance",Vector3(ENTRANCE_WIDTH,height-3.05,VESTIBULE_DEPTH),
+		Vector3(ENTRANCE_X,(3.05+height)*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
 
 func _build_facade_sign(world: Node3D) -> void:
 	var at := Vector3(0, 9.57, .13)
@@ -94,9 +148,29 @@ func _build_facade_sign(world: Node3D) -> void:
 	title.name = "Hospital facade name"
 	world._size_world_sign(title, 8.45)
 
+func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
+		clear_panes: Array[Transform3D], lit_panes: Array[Transform3D]) -> void:
+	var frame: Material = world._material(METAL, .43)
+	for side in [-1.0,1.0]:
+		_box_batch("Ward window jambs",Vector3(.080,1.39,.102),Vector3(side*.77,.025,.154),frame,windows)
+		_box_batch("Ward window head and base",Vector3(1.62,.078,.102),Vector3(0,.025+side*.735,.154),frame,windows)
+	_box_batch("Ward window centre mullions",Vector3(.048,1.39,.102),Vector3(0,.025,.154),frame,windows)
+	_box_batch("Ward shaded window reveals",Vector3(.71,1.37,.014),Vector3(0,0,-.049),
+		world._material(GLASS.darkened(.42),.72),clear_panes)
+	_box_batch("Ward lit window reveals",Vector3(.71,1.37,.014),Vector3(0,0,-.049),
+		world._material(Color("#917457"),.79),lit_panes)
+	var blinds: Array[Transform3D] = []
+	for panes in [clear_panes,lit_panes]:
+		for index in range(1, panes.size(), 7):
+			blinds.append(panes[index])
+	_box_batch("Ward partially lowered blinds",Vector3(.677,.393,.012),Vector3(0,.464,-.026),
+		world._material(TRIM.darkened(.16),.83),blinds)
+	_box_batch("Ward blind bottom rails",Vector3(.677,.023,.016),Vector3(0,.266,-.028),
+		world._material(METAL.lightened(.20),.66),blinds)
+
 func _add_panes(pose: Transform3D, panes: Array[Transform3D]) -> void:
 	for side in [-1.0, 1.0]:
-		panes.append(pose.translated_local(Vector3(side * .385, .025, .176)))
+		panes.append(pose.translated_local(Vector3(side * .385, .025, .163)))
 
 func _box_batch(label: String, size: Vector3, offset: Vector3, finish: Material, poses: Array[Transform3D]) -> void:
 	var geometry := BoxMesh.new()
@@ -113,8 +187,8 @@ func _box_batch(label: String, size: Vector3, offset: Vector3, finish: Material,
 	instances.multimesh = batch
 	add_child(instances)
 
-func _build_closed_entrance(world: Node3D, glass: Material) -> void:
-	var facade_x := -9.30
+func _build_closed_entrance(world: Node3D) -> void:
+	var facade_x := ENTRANCE_X
 	var walk_start := .05
 	var walk_depth := STREET_EDGE_Z - ORIGIN.z - walk_start
 	var tile_depth := walk_depth / 10.0
@@ -153,11 +227,26 @@ func _build_closed_entrance(world: Node3D, glass: Material) -> void:
 			shrub.position = Vector3(planter_x, .61, 3.40 + index * .52)
 			shrub.scale = Vector3(.63, .51 + .14 * (index % 2), .61)
 			add_child(shrub)
-	world._make_box("Entrance surround", Vector3(6.1, 3.05, .20), Vector3(facade_x, 1.525, .15), METAL, false, self)
+	_build_vestibule_finish(world)
+	world._make_box("Entrance lintel",Vector3(ENTRANCE_WIDTH,.46,.20),
+		Vector3(facade_x,2.822,.15),METAL,false,self)
+	world._make_box("Entrance transom",Vector3(5.70,.086,.16),
+		Vector3(facade_x,2.555,.215),METAL,false,self)
+	world._make_box("Entrance threshold",Vector3(ENTRANCE_WIDTH,.042,.28),
+		Vector3(facade_x,.028,.125),TRIM,false,self)
+	for side in [-1,1]:
+		world._make_box("Entrance side casing %s" % side,Vector3(.158,2.54,.20),
+			Vector3(facade_x+side*2.970,1.317,.180),METAL,false,self)
+	for upright in 5:
+		world._make_box("Entrance mullion %d" % upright,Vector3(.108,2.54,.18),
+			Vector3(facade_x+(upright-2)*1.42,1.317,.198),METAL,false,self)
+	var glass: StandardMaterial3D = world._material(Color(.31,.53,.58,.28),.19)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for column in 4:
-		var pane: MeshInstance3D = world._make_box("Locked entrance glazing", Vector3(1.31, 2.42, .06),
+		var pane: MeshInstance3D = world._make_box("Locked entrance glazing %d" % column, Vector3(1.326, 2.47, .018),
 			Vector3(facade_x + (column - 1.5) * 1.42, 1.28, .27), GLASS, false, self)
 		pane.material_override = glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		world._make_box("Entrance midrail", Vector3(1.35, .065, .035),
 			pane.position + Vector3(0, -.18, .038), METAL, false, self)
 	for side in [-1.0, 1.0]:
@@ -171,6 +260,7 @@ func _build_closed_entrance(world: Node3D, glass: Material) -> void:
 	canopy_finish.set_shader_parameter("roof_surface", true)
 	canopy.material_override = canopy_finish
 	world.ground_finishes.append(canopy_finish)
+	_build_public_canopy_trim(world)
 	var entrance: Label3D = world._station_sign("Harbor Town Hospital", Vector3(facade_x, 3.22, 2.12), .007, METAL, 0, self)
 	world._size_world_sign(entrance, 6.15)
 	for side in [-1.0, 1.0]:
@@ -178,6 +268,78 @@ func _build_closed_entrance(world: Node3D, glass: Material) -> void:
 		world._make_box("Entrance luminaire housing", Vector3(.96, .055, .22),
 			fitting, METAL, false, self)
 		world._add_entry_light(ORIGIN + fitting - Vector3.UP * .038, Vector3(.84, .022, .15), 4.5)
+
+func _build_public_canopy_trim(world: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Public canopy lining and flashing"
+	assembly.position.x = ENTRANCE_X
+	add_child(assembly)
+	var lining: StandardMaterial3D = world._material(Color("#c6baa5"), .67, false, "wood")
+	for index in 8:
+		var panel: MeshInstance3D = world._make_box("Recessed soffit cassette %d" % index,
+			Vector3(.779,.026,2.025), Vector3((index-3.5)*.795,2.946,.994), TRIM, false, assembly)
+		panel.material_override = lining
+	var frame := Color("#657372")
+	for z in [-.054,2.036]:
+		world._make_box("Soffit edge channel %s" % z, Vector3(6.43,.045,.055),
+			Vector3(0,2.940,z), frame, false, assembly)
+	for side in [-1,1]:
+		world._make_box("Soffit end channel %s" % side, Vector3(.055,.045,2.035),
+			Vector3(side*3.188,2.940,.994), frame, false, assembly)
+		world._make_box("Folded canopy end flashing %s" % side, Vector3(.035,.076,2.186),
+			Vector3(side*3.252,3.456,1.01), frame, false, assembly)
+	var lip: MeshInstance3D = world._make_box("Canopy nose flashing", Vector3(6.54,.065,.132),
+		Vector3(0,3.453,2.079), frame, false, assembly)
+	lip.rotation.x = .085
+	world._make_box("Folded canopy drip lip", Vector3(6.54,.041,.018),
+		Vector3(0,3.409,2.142), frame.darkened(.16), false, assembly)
+
+func _build_vestibule_finish(world: Node3D) -> void:
+	world._make_box("Vestibule floor",Vector3(6.08,.067,1.73),
+		Vector3(ENTRANCE_X,-.014,-.70),Color("#8d9490"),false,self)
+	world._make_box("Vestibule entrance mat",Vector3(3.90,.013,.78),
+		Vector3(ENTRANCE_X,.021,-.29),Color("#374848"),false,self)
+	_build_vestibule_mat_trim(world)
+	world._make_box("Vestibule interior wall",Vector3(6.07,2.90,.034),
+		Vector3(ENTRANCE_X,1.465,-1.525),Color("#ddd5bd"),false,self)
+	world._make_box("Vestibule timber dado",Vector3(6.04,.92,.035),
+		Vector3(ENTRANCE_X,.49,-1.498),Color("#987759"),false,self)
+	world._make_box("Vestibule timber trim",Vector3(6.04,.047,.061),
+		Vector3(ENTRANCE_X,.964,-1.475),Color("#bea17b"),false,self)
+	var bench_x := ENTRANCE_X - 1.57
+	world._make_box("Vestibule bench seat",Vector3(1.46,.073,.36),
+		Vector3(bench_x,.49,-1.26),Color("#485f56"),false,self)
+	for x in [-.58,.58]:
+		world._make_box("Vestibule bench leg",Vector3(.060,.43,.27),
+			Vector3(bench_x+x,.239,-1.26),METAL,false,self)
+	var fitting := Vector3(ENTRANCE_X,2.91,-.76)
+	world._make_box("Vestibule luminaire housing",Vector3(1.62,.075,.19),
+		fitting,METAL,false,self)
+	world._add_entry_light(ORIGIN+fitting-Vector3.UP*.045,Vector3(1.51,.023,.14),4.0)
+
+func _build_vestibule_mat_trim(world: Node3D) -> void:
+	var steel: StandardMaterial3D = world._material(Color("#a3adae"), .48, false, "brushed")
+	steel.metallic = .50
+	var rubber: StandardMaterial3D = world._material(Color("#2e3839"), .91, false, "rubber")
+	rubber.uv2_scale = Vector3.ONE * 12.0
+	for side in [-1, 1]:
+		var end: MeshInstance3D = world._make_box("Mat end frame %d" % side, Vector3(.018, .012, .78),
+			Vector3(ENTRANCE_X + side * 1.941, .024, -.29), Color.WHITE, false, self)
+		end.material_override = steel
+		var edge: MeshInstance3D = world._make_box("Mat long frame %d" % side, Vector3(3.864, .012, .016),
+			Vector3(ENTRANCE_X, .024, -.29 + side * .382), Color.WHITE, false, self)
+		edge.material_override = steel
+	var rails: Array[Transform3D] = []
+	var inserts: Array[Transform3D] = []
+	for row in 16:
+		var z := -.29 + (row - 7.5) * .046
+		rails.append(Transform3D(Basis.IDENTITY, Vector3(ENTRANCE_X, .028, z)))
+		for panel in 3:
+			inserts.append(Transform3D(Basis.IDENTITY,
+				Vector3(ENTRANCE_X + (panel - 1) * 1.288, .030, z)))
+	_box_batch("Vestibule mat aluminium carriers", Vector3(3.864, .006, .029), Vector3.ZERO, steel, rails)
+	_box_batch("Vestibule mat rubber strips", Vector3(1.276, .007, .021), Vector3.ZERO, rubber, inserts)
+
 
 func _build_intake(world: Node3D) -> void:
 	# Meet the north edge of Östra allén at the same grade without overlapping it.
@@ -204,13 +366,34 @@ func _build_intake(world: Node3D) -> void:
 		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, .30),
 			Vector3(side * 4.21, 2.065, 6.75), METAL, true, self)
 		var guard := Vector3(side * 3.88, .52, 5.98)
-		world._make_roadside_solid("Intake column guard", Vector3(.20, 1.08, .20),
-			guard, Color("#dfa936"), true, self)
-		world._make_box("Guard base plate", Vector3(.31, .034, .31),
-			guard - Vector3.UP * .52, METAL, false, self)
-		for band in [.18, .37]:
-			world._make_box("Guard contrast band", Vector3(.204, .082, .204),
-				guard + Vector3.UP * band, METAL, false, self)
+		var post: MeshInstance3D = world._make_roadside_solid("Intake column guard",
+			Vector3(.20, 1.08, .20), guard, Color("#dfa936"), true, self)
+		post.mesh = _guard_ring_mesh(.10, .10, 1.02)
+		post.material_override = world._material(Color("#dfa936"), .38)
+		for section in [
+			["Guard rounded cap", 1.038, .074, .099, .038, Color("#dfa936")],
+			["Guard upper contrast band", .89, .102, .102, .082, METAL],
+			["Guard lower contrast band", .70, .102, .102, .082, METAL],
+			["Guard steel foot collar", .052, .110, .115, .052, METAL],
+		]:
+			var sleeve := MeshInstance3D.new()
+			sleeve.name = section[0]
+			sleeve.mesh = _guard_ring_mesh(section[2], section[3], section[4])
+			sleeve.material_override = world._material(section[5], .46)
+			sleeve.position = Vector3(guard.x, section[1], guard.z)
+			add_child(sleeve)
+		world._make_box("Guard base plate", Vector3(.29, .034, .29),
+			Vector3(guard.x, 0, guard.z), METAL, false, self)
+		for dx in [-.103, .103]:
+			for dz in [-.103, .103]:
+				var bolt := MeshInstance3D.new()
+				bolt.name = "Guard anchor bolt"
+				var bolt_mesh := _guard_ring_mesh(.017, .017, .016)
+				bolt_mesh.radial_segments = 6
+				bolt.mesh = bolt_mesh
+				bolt.material_override = world._material(Color("#9ba7a7"), .34)
+				bolt.position = Vector3(guard.x + dx, .024, guard.z + dz)
+				add_child(bolt)
 		world._make_box("Wall bumper rail", Vector3(.14, .18, 6.45),
 			Vector3(side * 3.99, .77, 3.36), METAL, false, self)
 		var line_end := drain_z - .09
@@ -243,6 +426,18 @@ func _build_intake(world: Node3D) -> void:
 	roof.material_override = roof_finish
 	world.ground_finishes.append(roof_finish)
 	world._make_box("Intake signage fascia", Vector3(9.13, .75, .14), Vector3(0, 4.27, 7.04), METAL, false, self)
+	var flashing := Color("#89928e")
+	world._make_box("Intake fascia folded flashing", Vector3(9.16, .055, .23),
+		Vector3(0, 4.65, 7.07), flashing, false, self)
+	world._make_box("Intake fascia drip lip", Vector3(9.16, .041, .032),
+		Vector3(0, 4.616, 7.17), flashing, false, self)
+	for x in [-2.46, 2.46]:
+		var fitting := Vector3(x, 3.907, 7.15)
+		world._make_box("Ambulance approach light mounting plate", Vector3(.66, .16, .037),
+			fitting + Vector3(0, .051, -.075), METAL, false, self)
+		world._make_box("Ambulance approach light hood", Vector3(.64, .090, .224),
+			fitting, METAL.lightened(.12), false, self)
+		world._add_entry_light(fitting - Vector3.UP * .049, Vector3(.53, .021, .157), 6.1, self)
 	var intake: Label3D = world._station_sign("Ambulance intake", Vector3(.27, 4.30, 7.12), .0115, Color("#fff6e5"), 0, self)
 	world._size_world_sign(intake, 6.65)
 	var cross_center := Vector3(-3.24, 4.30, 7.13)
@@ -308,6 +503,50 @@ func _build_intake(world: Node3D) -> void:
 		light.distance_fade_begin = 28.0
 		light.distance_fade_length = 12.0
 		add_child(light)
+
+func _guard_ring_mesh(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 24
+	mesh.rings = 0
+	return mesh
+
+func _build_roof_plant(world: Node3D) -> void:
+	var casing := Color("#9ea7a5")
+	var panel := Color("#c1c7c1")
+	var bracket := Color("#516169")
+	for side in [-1, 1]:
+		var unit := Node3D.new()
+		unit.name = "Hospital roof plant %s" % side
+		unit.position = Vector3(side * 10.95, 10.144, -4.4)
+		add_child(unit)
+		world._make_box("Raised equipment curb", Vector3(3.42, .24, 4.86),
+			Vector3(0, .12, 0), METAL, false, unit)
+		world._make_box("Air handling casing", Vector3(3.18, 1.37, 4.57),
+			Vector3(0, .912, 0), casing, false, unit)
+		world._make_box("Folded metal weather cap", Vector3(3.27, .10, 4.66),
+			Vector3(0, 1.638, 0), panel, false, unit)
+		for index in 3:
+			var z := (index - 1) * 1.46
+			world._make_box("Service panel %d" % index, Vector3(.045, 1.08, 1.37),
+				Vector3(side * 1.602, .90, z), panel, false, unit)
+			world._make_box("Service panel latch %d" % index, Vector3(.055, .20, .09),
+				Vector3(side * 1.644, .91, z + .48), METAL, false, unit)
+		for bay in [-1, 1]:
+			var x: float = bay * .755
+			world._make_box("Intake recess %s" % bay, Vector3(1.40, 1.14, .060),
+				Vector3(x, .92, 2.302), METAL.darkened(.23), false, unit)
+			for index in 8:
+				var slat: MeshInstance3D = world._make_box("Intake slat %s %d" % [bay, index],
+					Vector3(1.34, .077, .105), Vector3(x, .45 + index * .132, 2.348),
+					bracket, false, unit)
+				slat.rotation.x = -.35
+		var clearance := AABB(unit.global_position + Vector3(-1.71, 0, -2.43),
+			Vector3(3.42, 1.69, 4.86))
+		world.building_bounds.append(clearance)
+
 
 func _build_helipad(world: Node3D) -> void:
 	var center: Vector3 = world.HOSPITAL_HELIPAD - ORIGIN
@@ -378,8 +617,45 @@ func _build_helipad(world: Node3D) -> void:
 		mast_foot + Vector3.UP * .045, METAL, false, self)
 	world._make_box("Rooftop windsock mast", Vector3(.083, 2.3, .083),
 		mast_foot + Vector3.UP * 1.15, TRIM, false, self)
+	_detail_windsock_mast(world, mast_foot)
 	var windsock := Node3D.new()
 	windsock.name = "Helipad windsock swivel"
 	windsock.position = mast_foot + Vector3.UP * 2.26
 	add_child(windsock)
 	world._build_windsock_fabric(windsock)
+
+
+func _detail_windsock_mast(world: Node3D, foot: Vector3) -> void:
+	var hardware := Node3D.new()
+	hardware.name = "Windsock mast hardware"
+	hardware.position = foot
+	add_child(hardware)
+	var steel: StandardMaterial3D = world._material(METAL, .43)
+	for x in [-.116, .116]:
+		for z in [-.116, .116]:
+			var bolt := MeshInstance3D.new()
+			bolt.name = "Windsock base anchor"
+			bolt.mesh = _guard_ring_mesh(.019, .025, .023)
+			bolt.material_override = steel
+			bolt.position = Vector3(x,.097,z)
+			hardware.add_child(bolt)
+		var brace: MeshInstance3D = world._make_box("Windsock mast heel brace",
+			Vector3(.038,.19,.075),Vector3(x*.54,.167,0),METAL,false,hardware)
+		brace.rotation.z = signf(x) * .54
+	world._make_box("Windsock beacon extension", Vector3(.055,.38,.055),
+		Vector3(0,2.46,0), TRIM, false, hardware)
+	var collar := MeshInstance3D.new()
+	collar.name = "Windsock beacon footing"
+	collar.mesh = _guard_ring_mesh(.096,.077,.074)
+	collar.position.y = 2.67
+	collar.material_override = steel
+	hardware.add_child(collar)
+	var lens := MeshInstance3D.new()
+	lens.name = "Red windsock obstruction beacon"
+	lens.mesh = _guard_ring_mesh(.064,.090,.139)
+	lens.position.y = 2.767
+	var red: StandardMaterial3D = world._material(Color("#c92923"), .31, true)
+	red.emission = Color("#f33a28")
+	red.emission_energy_multiplier = 1.65
+	lens.material_override = red
+	hardware.add_child(lens)

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://g5onrsqoxuf4"
+path="res://.godot/imported/A Blanket for a Bridge.mp3-fc6a3118e7312cae61c6f23afa3d15c6.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/A Blanket for a Bridge.mp3"
+dest_files=["res://.godot/imported/A Blanket for a Bridge.mp3-fc6a3118e7312cae61c6f23afa3d15c6.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

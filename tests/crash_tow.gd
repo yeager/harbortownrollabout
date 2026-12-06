@@ -1,0 +1,147 @@
+extends SceneTree
+## Run with --headless --fixed-fps 60 --script res://tests/crash_tow.gd.
+
+func _initialize() -> void:
+	call_deferred("check_crash_tow")
+
+func check_crash_tow() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game._on_vehicle_selected(3)
+	game._start_game()
+	game.traffic_data.clear()
+	game.allow_crashes = true
+	game.allow_red_lights = true
+	var car: Node3D = game.ambulance
+	car.rotation.y = -PI * .5
+	var start := Vector3(-200, game._surface_height(-200, 0), 0)
+	var barrier := AABB(start + Vector3(game._player_extent().x + .03, -1.0, -1.0), Vector3(.5, 3.0, 2.0))
+	game.roadside_solids.append(barrier)
+	var vehicle: int = game.vehicle_index
+	var mission: int = game.mission_index
+	for scenario in [Vector2(17, 0), Vector2(3, 1), Vector2(17, 1)]:
+		var impact_speed: float = scenario.x
+		game.allow_crashes = scenario.y > 0
+		car.position = start
+		game.mouse_gas = true
+		game.speed = impact_speed
+		game._drive(1.0 / 60.0)
+		var should_tow: bool = game.allow_crashes and impact_speed >= game.CRASH_TOW_IMPACT
+		if game.crash_smoke.emitting != should_tow or game.phone.messages.has(game.CRASH_TOW_CALL) != should_tow:
+			printerr("Incorrect smoke or tow call at impact speed ", impact_speed,
+				". Post-impact speed ", game.speed, ", movement ", car.position - start)
+			quit(1)
+			return
+	var crash_position := car.position
+	game._drive(1.0 / 60.0)
+	if car.position != crash_position or game.phone.messages.count(game.CRASH_TOW_CALL) != 1:
+		printerr("A disabled car must stay stopped and get only one call")
+		quit(1)
+		return
+	game._save_checkpoint()
+	if game.road_checkpoint.crash_tow_left != game.CRASH_TOW_WAIT:
+		printerr("The pending callout must be saved")
+		quit(1)
+		return
+	game._advance_crash_tow(3.1)
+	if not game.phone.call_voice.playing:
+		printerr("The incoming call must play its spoken line after the ringtone")
+		quit(1)
+		return
+	if not is_instance_valid(game.crash_tow_truck):
+		printerr("The tow truck must appear when the approach behind the car is free")
+		quit(1)
+		return
+	var wheel: Node3D = game.crash_tow_wheels.front() if not game.crash_tow_wheels.is_empty() else null
+	var wheel_basis := wheel.basis if wheel else Basis.IDENTITY
+	game._advance_crash_tow(.35)
+	if not wheel or wheel.basis.is_equal_approx(wheel_basis):
+		printerr("The approaching tow truck must roll its wheels")
+		quit(1)
+		return
+	var remaining: float = game.crash_tow_left
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	var passing: Dictionary = game.traffic_data.front()
+	game.traffic_data.clear()
+	game._resume_road_checkpoint()
+	car = game.ambulance
+	if not is_equal_approx(game.crash_tow_left, remaining) or not game.crash_smoke.emitting \
+			or not car.position.is_equal_approx(crash_position) \
+			or not is_instance_valid(game.crash_tow_truck) \
+			or game.phone.messages.count(game.CRASH_TOW_CALL) != 1:
+		printerr("Continuing the saved trip must restore the approaching truck, smoke and one call")
+		quit(1)
+		return
+	game._advance_crash_tow(game.CRASH_TOW_WAIT)
+	if game.crash_tow_left > 0.0 or game.crash_smoke.emitting \
+			or car.position.distance_to(game.STATION_DROP) > 24.0 \
+			or not game.phone.messages.has(game.CRASH_TOW_DONE) \
+			or game.vehicle_index != vehicle or game.mission_index != mission \
+			or game.road_checkpoint.crash_tow_left != 0.0:
+		printerr("Workshop delivery must clear damage and keep the vehicle and mission")
+		quit(1)
+		return
+	car.rotation.y = -PI * .5
+	car.position = Vector3(-200, game._surface_height(-200, 2.35), 2.35)
+	var blocked_rear := car.to_global(Vector3(0, 0, 12))
+	game.roadside_solids.append(AABB(blocked_rear - Vector3.ONE, Vector3.ONE * 2))
+	game._start_crash_tow()
+	game._advance_crash_tow(3.1)
+	var rescue: Node3D = game.crash_tow_truck
+	if not is_instance_valid(rescue) or car.to_local(rescue.position).z >= 0.0 \
+			or not is_equal_approx(car.to_local(rescue.position).x, -4.7):
+		printerr("The tow truck must use the clear opposite lane when the rear approach is blocked")
+		quit(1)
+		return
+	var waiting_position := rescue.position
+	var approach: Vector3 = game.crash_tow_approach
+	passing.actor.position = waiting_position - approach * 6.0
+	passing.actor.show()
+	game.traffic_data.append(passing)
+	game._advance_crash_tow(.8)
+	if not rescue.position.is_equal_approx(waiting_position):
+		printerr("The approaching tow truck must wait when traffic enters its path")
+		quit(1)
+		return
+	game.traffic_data.clear()
+	game._advance_crash_tow(.8)
+	if rescue.position.distance_to(waiting_position) < .5:
+		printerr("The tow truck must move again when the lane clears")
+		quit(1)
+		return
+	var traffic_route := Curve3D.new()
+	traffic_route.add_point(rescue.position + approach * 13.0)
+	traffic_route.add_point(rescue.position - approach * 24.0)
+	passing.route = traffic_route
+	passing.distance = 0.0
+	passing.speed = 4.0
+	game.traffic_data.append(passing)
+	game._place_traffic(passing)
+	for frame in 220:
+		game._update_traffic(.05)
+	var bumper_gap: float = (passing.actor.position - rescue.position).dot(approach) \
+		- passing.length - game.parked_sizes[game.RECOVERY].y
+	if bumper_gap < .8 or bumper_gap > 2.0 or passing.speed > .1:
+		printerr("Traffic should queue behind the tow truck with a clear bumper gap: ", bumper_gap)
+		quit(1)
+		return
+	game._advance_crash_tow(game.CRASH_TOW_WAIT)
+	if game.crash_tow_left > 0.0 or game.phone.messages.count(game.CRASH_TOW_DONE) != 2:
+		printerr("The opposite-lane approach must still finish at the workshop")
+		quit(1)
+		return
+	var queued_at: Vector3 = passing.actor.position
+	for frame in 20:
+		game._update_traffic(.05)
+	if passing.actor.position.distance_to(queued_at) < .35:
+		printerr("Traffic must continue when the tow truck leaves for the workshop")
+		quit(1)
+		return
+	print("Both tow approaches, traffic queue, spoken call, saved pickup, and workshop repair passed.")
+	game._finish_quit(false)

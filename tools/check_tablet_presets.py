@@ -10,7 +10,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
-def check_android_manifest(manifest):
+def check_android_manifest(manifest, package_name):
+    if manifest.get("package") != package_name:
+        raise SystemExit(f"Android manifest must identify {package_name}.")
     screens = manifest.findall("supports-screens")
     namespace = "{http://schemas.android.com/apk/res/android}"
     expected = {"smallScreens": "false", "normalScreens": "false",
@@ -41,7 +43,9 @@ def check_android_manifest(manifest):
         raise SystemExit("Android launcher activities must use landscape orientation.")
 
 
-def check_ipad_plist(info):
+def check_ipad_plist(info, bundle_identifier):
+    if info.get("CFBundleIdentifier") != bundle_identifier:
+        raise SystemExit(f"Built iPad Info.plist must identify {bundle_identifier}.")
     if info.get("UIDeviceFamily") != [2]:
         raise SystemExit("Built iPad Info.plist must list only device family 2.")
     orientations = info.get("UISupportedInterfaceOrientations~ipad",
@@ -53,7 +57,7 @@ def check_ipad_plist(info):
         raise SystemExit("Built iPad Info.plist must list only landscape orientations.")
 
 
-def check_ipad_archive(path):
+def check_ipad_archive(path, bundle_identifier):
     with ZipFile(path) as archive:
         app_plists = [
             name for name in archive.namelist()
@@ -61,7 +65,7 @@ def check_ipad_archive(path):
         ]
         if len(app_plists) != 1:
             raise SystemExit("IPA must contain exactly one top-level app Info.plist.")
-        check_ipad_plist(plistlib.loads(archive.read(app_plists[0])))
+        check_ipad_plist(plistlib.loads(archive.read(app_plists[0])), bundle_identifier)
 
 
 def main():
@@ -94,6 +98,8 @@ def main():
             "screen/support_xlarge": "true",
         },
     }
+    identifiers = {}
+    identifier_keys = {"iOS": "application/bundle_identifier", "Android": "package/unique_name"}
     for platform, settings in expected.items():
         matching = [
             section for section in presets.sections()
@@ -102,12 +108,15 @@ def main():
         if len(matching) != 1:
             raise SystemExit(f"Expected exactly one {platform} export preset.")
         options = presets[f"{matching[0]}.options"]
+        identifiers[platform] = options.get(identifier_keys[platform], "").strip('"')
+        if not identifiers[platform]:
+            raise SystemExit(f"{platform}: missing the app identifier in the export preset.")
         for key, value in settings.items():
             if options.get(key) != value:
                 raise SystemExit(f"{platform}: expected {key}={value}.")
     print("Tablet export preset settings passed.")
     if args.android_manifest:
-        check_android_manifest(ET.parse(args.android_manifest).getroot())
+        check_android_manifest(ET.parse(args.android_manifest).getroot(), identifiers["Android"])
         print("Android package screen settings and orientation passed.")
     if args.android_aab:
         decoder = ["java", "-jar", str(args.bundletool_jar)] if args.bundletool_jar else ["bundletool"]
@@ -120,14 +129,14 @@ def main():
             raise SystemExit("Install bundletool or supply --bundletool-jar with Java available.")
         except subprocess.CalledProcessError as error:
             raise SystemExit(f"Bundletool could not decode the base manifest (exit {error.returncode}).")
-        check_android_manifest(ET.fromstring(manifest_xml))
+        check_android_manifest(ET.fromstring(manifest_xml), identifiers["Android"])
         print("Android package screen settings and orientation passed.")
     if args.ipad_plist:
         with args.ipad_plist.open("rb") as plist_file:
-            check_ipad_plist(plistlib.load(plist_file))
+            check_ipad_plist(plistlib.load(plist_file), identifiers["iOS"])
         print("iPad package device family and orientation passed.")
     if args.ipad_ipa:
-        check_ipad_archive(args.ipad_ipa)
+        check_ipad_archive(args.ipad_ipa, identifiers["iOS"])
         print("iPad package device family and orientation passed.")
 
 

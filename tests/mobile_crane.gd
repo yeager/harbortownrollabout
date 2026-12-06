@@ -1,0 +1,192 @@
+extends SceneTree
+
+func _initialize() -> void:
+	verify.call_deferred()
+
+func fail(reason: String) -> void:
+	printerr(reason)
+	quit(1)
+
+func hold(game: Node3D, action: StringName, frames: int) -> void:
+	Input.action_press(action)
+	for i in frames:
+		game._walk(1.0/60)
+	Input.action_release(action)
+
+func hoist_lines_follow(crane) -> bool:
+	if crane.hoist_falls.size() != 2:
+		return false
+	for i in crane.hoist_falls.size():
+		var fall: MeshInstance3D = crane.hoist_falls[i]
+		var upper: Vector3 = crane.HOIST_SHEAVE_EXIT if i == 0 else crane.HOIST_DEAD_END
+		var lower: Vector3 = crane.HOOK_SHEAVE_CENTER
+		lower.x += crane.HOOK_SHEAVE_RADIUS * (-1.0 if i == 0 else 1.0)
+		if fall.to_global(Vector3.DOWN*.5).distance_to(crane.boom_tip.to_global(upper)) > .002 \
+				or fall.to_global(Vector3.UP*.5).distance_to(crane.hook.to_global(lower)) > .002:
+			return false
+	return true
+
+func verify() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+	game._start_game()
+	var crane = game.mobile_crane
+	for time in [1,0]:
+		game.time_mode = time
+		game._update_daylight(0.0)
+		if (crane.rear_tail_finish.emission_energy_multiplier > 0) != (time == 1) \
+				or (crane.rear_plate_finish.emission_energy_multiplier > 0) != (time == 1) \
+				or (crane.rear_plate_lens_finish.emission_energy_multiplier > 0) != (time == 1):
+			fail("The crane's rear lights did not follow daylight")
+			return
+		if crane.boom_work_light.visible != (time == 1) \
+				or (crane.boom_work_light.light_energy > 0) != (time == 1):
+			fail("The crane's boom work light did not follow daylight")
+			return
+		for beam: SpotLight3D in crane.carrier_headlights:
+			if beam.visible != (time == 1) or (beam.light_energy > 0) != (time == 1):
+				fail("The crane's headlights did not follow daylight")
+				return
+	if crane.carrier_headlights.size() != 2:
+		fail("The crane needs two front headlights")
+		return
+	var rear_bumper := crane.find_child("Rear carrier bumper", true, false) as MeshInstance3D
+	var bumper_bounds := rear_bumper.transform * rear_bumper.get_aabb()
+	var road_tyres: Array[Node] = crane.find_children("Road tyre*", "MeshInstance3D", true, false)
+	if road_tyres.size() != 8:
+		fail("The four-axle carrier needs eight road tyres")
+		return
+	var initial_carrier: Transform3D = crane.global_transform
+	var initial_tyres: Array[Transform3D] = []
+	var rear_tyre_edge := -INF
+	for tyre: MeshInstance3D in road_tyres:
+		initial_tyres.append(tyre.global_transform)
+		var tyre_bounds: AABB = (crane.global_transform.affine_inverse() * tyre.global_transform) * tyre.get_aabb()
+		rear_tyre_edge = maxf(rear_tyre_edge, tyre_bounds.end.z)
+	var rear_jacks := 0
+	for jack: MeshInstance3D in crane.find_children("Stabilizer jack housing*", "MeshInstance3D", true, false):
+		if jack.position.z <= 0.0:
+			continue
+		rear_jacks += 1
+		var jack_bounds := jack.transform * jack.get_aabb()
+		if jack_bounds.position.z <= rear_tyre_edge or jack_bounds.end.z >= bumper_bounds.position.z:
+			fail("A rear stabilizer must sit between the rear tyres and bumper")
+			return
+	if rear_jacks != 2 or not is_finite(rear_tyre_edge):
+		fail("Expected two rear stabilizers and mounted tyres")
+		return
+	print("Both rear stabilizers cleared the tyres and sat ahead of the rear bumper.")
+	var pads: Array[Node] = crane.find_children("Composite stabilizer pad*", "MeshInstance3D", false, false)
+	if pads.size() != 4:
+		fail("The four stabilizers need ground pads")
+		return
+	for pad: MeshInstance3D in pads:
+		var bounds := pad.global_transform * pad.get_aabb()
+		var center := bounds.get_center()
+		if absf(bounds.position.y - game._surface_height(center.x, center.z)) > .002:
+			fail("A stabilizer pad is not resting on the ground")
+			return
+		var stabilizer_id := String(pad.name).trim_prefix("Composite stabilizer pad ")
+		var foot := crane.get_node("Round stabilizer foot "+stabilizer_id) as MeshInstance3D
+		var housing := crane.get_node("Stabilizer jack housing "+stabilizer_id) as MeshInstance3D
+		var foot_bounds := foot.global_transform * foot.get_aabb()
+		var lateral := Vector2(center.x,center.z)
+		var foot_center := foot_bounds.get_center()
+		var jack_center := housing.global_position
+		if lateral.distance_to(Vector2(foot_center.x,foot_center.z)) > .002 \
+				or lateral.distance_to(Vector2(jack_center.x,jack_center.z)) > .002 \
+				or absf(foot_bounds.position.y - bounds.end.y) > .002:
+			fail("A stabilizer foot must sit centred on its ground pad under the jack")
+			return
+	game.ambulance.hide()
+	game.walker.show()
+	game.walker.position = crane.to_global(crane.CONSOLE)
+	if not game._on_foot_clear(game.walker.position):
+		fail("The crane console is blocked")
+		return
+	game._help_at_target()
+	if not crane.working:
+		fail("The crane did not start from the site console")
+		return
+	game._help_at_target()
+	if crane.attached:
+		fail("The hook picked up the beam from too high")
+		return
+	hold(game,&"ui_down",105)
+	if not hoist_lines_follow(crane):
+		fail("The two hoist lines detached from their reeving points")
+		return
+	game._help_at_target()
+	if not crane.attached:
+		fail("The lowered hook did not latch onto the beam")
+		return
+	var initial_angle: float = crane.swing
+	hold(game,&"ui_right",12)
+	if not is_equal_approx(crane.swing,initial_angle):
+		fail("The crane swung an unraised load")
+		return
+	hold(game,&"ui_up",100)
+	if not hoist_lines_follow(crane):
+		fail("The two hoist lines detached from their reeving points")
+		return
+	game.phone.toggle()
+	hold(game,&"ui_right",12)
+	game.phone.toggle()
+	if not is_equal_approx(crane.swing,initial_angle):
+		fail("The crane responded with the phone open")
+		return
+	hold(game,&"ui_right",221)
+	if not hoist_lines_follow(crane):
+		fail("The two hoist lines detached from their reeving points")
+		return
+	if absf(crane.swing-crane.DROP_ANGLE) > .052:
+		fail("The controls could not position the crane over the drop pad")
+		return
+	var before: int = game.wallet
+	game._help_at_target()
+	if not crane.attached or crane.delivered or game.wallet != before \
+			or game.phone.delivery_receipts.has(crane.HINT_DONE):
+		fail("Trying to release too high must keep the beam attached without a payout")
+		return
+	hold(game,&"ui_down",160)
+	game._help_at_target()
+	game._help_at_target()
+	if crane.attached or not crane.delivered or game.wallet != before+15 \
+			or game.phone.delivery_receipts.count(crane.HINT_DONE) != 1:
+		fail("Dropping the beam did not award once")
+		return
+	if not crane.global_transform.is_equal_approx(initial_carrier):
+		fail("The carrier moved during the lift")
+		return
+	for i in road_tyres.size():
+		if not road_tyres[i].global_transform.is_equal_approx(initial_tyres[i]):
+			fail("A carrier tyre moved during the lift")
+			return
+	game._change_seat()
+	game.queue_free()
+	await process_frame
+	game = preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	var resume := game.find_child("ResumeCheckpoint", true, false) as Button
+	if not resume:
+		fail("The completed lift did not save a checkpoint")
+		return
+	resume.pressed.emit()
+	crane = game.mobile_crane
+	if game.wallet != before + 15:
+		fail("The completed lift reward did not survive reloading")
+		return
+	var receipt: int = game.phone.delivery_receipts.find(crane.HINT_DONE)
+	if receipt < 0 or game.phone.delivery_receipts.count(crane.HINT_DONE) != 1 \
+			or game.phone.delivery_receipt_vehicles.get(receipt) != "Mobile crane":
+		fail("The completed lift must restore exactly one delivery receipt")
+		return
+	if crane.working or not crane.delivered or crane.beam_load.position.x <= 0.0:
+		fail("The completed lift could not be restored")
+		return
+	print("Crane pickup, safe swing, phone lockout, drop and saved completion verified.")
+	game.queue_free()
+	await process_frame
+	quit()

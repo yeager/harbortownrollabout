@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dqgbt0kjgyeud"
+path="res://.godot/imported/Bass in My Flask.mp3-a63bddfd3e55d9fa3928c7dd0630fc85.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Bass in My Flask.mp3"
+dest_files=["res://.godot/imported/Bass in My Flask.mp3-a63bddfd3e55d9fa3928c7dd0630fc85.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -41,11 +41,11 @@ jobs:
       - name: Install Godot and matching templates
         working-directory: ${{ runner.temp }}
         run: |
-          base=https://github.com/godotengine/godot-builds/releases/download/4.7-dev5/Godot_v4.7-dev5
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-rc2/Godot_v4.8-rc2
           curl -fLsS --retry 3 "${base}_linux.x86_64.zip" -o editor.zip
           curl -fLsS --retry 3 "${base}_export_templates.tpz" -o templates.zip
-          echo '6ba71dd954b7d67a7d988b059df66ce053c32df48c918aeac8bb7e8e90598d6f  editor.zip' | sha256sum -c
-          echo 'deb8774a04196eac7130beb5a11188e8715d1b1bd902a8573b9311a93a0031f5  templates.zip' | sha256sum -c
+          echo '1f1ec6b7e20b77a9600094bf91477e1a6010f90a1db41606543ef735d54ea08f5b87573ed150836e42b8788d34fa0425fcaf60ed5e5b3aba927be945bccc4e66  editor.zip' | sha512sum -c
+          echo '2e371b880b91f8806beda708d865b25bc2e1c941abb83be2f4fda4bc4150b9e0509bcbac3aac1918d0a6504439b275a6c940e5506d6e7e6c54849ed49a973b88  templates.zip' | sha512sum -c
           unzip -q editor.zip
           mv Godot*_linux.x86_64 godot
           echo "$PWD" >> "$GITHUB_PATH"
@@ -57,18 +57,18 @@ jobs:
       - name: Import game
         run: godot --headless --editor --import
       - name: Check gameplay scenarios before export
-        timeout-minutes: 20
+        timeout-minutes: 45
         shell: bash
         run: |
           scenarios=(
             player_gait profile_resume toy_shop suburban_villas boule_rounds
-            ferry_passenger water_exit
+            ferry_passenger water_exit south_quay south_quay_touch boat_wakes
             junction_queue emergency_traffic traffic_turn_indicators street_parking
             street_addresses street_tram city_perimeter mower_perimeter practice_driving tram_signals
             hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
             fire_engine_driver fire_engine_locker jumps
             vehicle_gallery_drive kiosk_and_shopper dax_drive_through pump_prices bus_route taxi_dispatch recovery_route refuse_route ice_cream_route
-            vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter
+            theme_music vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter
             snow_slide bumper_contact workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
           )
@@ -77,8 +77,10 @@ jobs:
             export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$scenario"
             mkdir -p "$XDG_DATA_HOME"
             args=()
-            if [[ "$scenario" == tablet_controls || "$scenario" == tipper_delivery_touch ]]; then args=(-- --tablet-controls); fi
-            if [[ "$scenario" == tipper_delivery_touch ]]; then scene=tipper_delivery; fi
+            if [[ "$scenario" == tablet_controls || "$scenario" == *_touch ]]; then
+              args=(-- --tablet-controls)
+              scene="${scenario%_touch}"
+            fi
             deck_mode=0
             if [[ "$scene" == street_parking || "$scene" == snow_slide ]]; then deck_mode=1; fi
             SteamDeck="$deck_mode" godot --headless --script "res://tests/$scene.gd" "${args[@]}" 2>&1 | tee "$XDG_DATA_HOME/result.log"
@@ -111,19 +113,29 @@ jobs:
           grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-startup.log"
           grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-startup.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/game-startup.log"; then exit 1; fi
-      - name: Check the exported Linux game with graphics
+      - name: Check the exported Linux game with graphics in Steam Deck mode
         timeout-minutes: 3
         shell: bash
         run: |
-          export XDG_DATA_HOME="$RUNNER_TEMP/game-graphics-test"
-          mkdir -p "$XDG_DATA_HOME"
           cd export/linux
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./harbortown --audio-driver Dummy --resolution 800x600 -- --check-startup 2>&1 | tee "$RUNNER_TEMP/game-graphics.log"
-          grep -Fx 'Harbortown main menu ready.' "$RUNNER_TEMP/game-graphics.log"
-          grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-graphics.log"
-          # Godot 4.7 dev5 also reports these two texture cleanup messages in a minimal compatibility scene with a procedural sky.
-          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/game-graphics.log" |
-            grep -Ev "^(ERROR: Texture with GL ID of [0-9]+: leaked (87376|65532) bytes\.|ERROR: 2 RID allocations of type 'N5GLES37TextureE' were leaked at exit\.)$"; then exit 1; fi
+          for profile in fresh legacy-msaa; do
+            export XDG_DATA_HOME="$RUNNER_TEMP/game-graphics-test-$profile"
+            mkdir -p "$XDG_DATA_HOME"
+            if [[ "$profile" == legacy-msaa ]]; then
+              user_dir=$(sed -n 's/^config\/custom_user_dir_name="\(.*\)"$/\1/p' ../../project.godot)
+              test -n "$user_dir"
+              mkdir -p "$XDG_DATA_HOME/$user_dir"
+              printf '[rendering]\nrenderer/rendering_method="gl_compatibility"\nanti_aliasing/quality/msaa_3d=2\n' > "$XDG_DATA_HOME/$user_dir/graphics.cfg"
+            fi
+            log="$RUNNER_TEMP/game-graphics-$profile.log"
+            SteamDeck=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./harbortown --audio-driver Dummy --resolution 800x600 -- --check-startup 2>&1 | tee "$log"
+            grep -Fx 'Harbortown main menu ready.' "$log"
+            grep -Fx 'Harbortown speedometer needle ready.' "$log"
+            grep -Fx 'Harbortown Steam Deck 3D MSAA disabled.' "$log"
+            # Godot 4.7 dev5 also reports these texture cleanup messages in a minimal compatibility scene with a procedural sky.
+            if grep -E '^(SCRIPT )?ERROR:' "$log" |
+              grep -Ev "^(ERROR: Texture with GL ID of [0-9]+: leaked (87376|65532) bytes\.|ERROR: 2 RID allocations of type 'N5GLES37TextureE' were leaked at exit\.)$"; then exit 1; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: exports
@@ -252,7 +264,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.export.outputs.tag }}
-      REVIEW_DRAFT: ${{ inputs.review_draft }}
+      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.review_draft }}
     steps:
       - uses: actions/download-artifact@v4
         with:

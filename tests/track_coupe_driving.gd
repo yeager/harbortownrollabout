@@ -139,6 +139,72 @@ func check_porsche() -> void:
 		printerr("Speedometer retained the previous reading after re-entering the car")
 		quit(1)
 		return
+	game.ambulance.position = Vector3(-490, 0, -45.8)
+	game.ambulance.rotation.y = -PI * .5
+	game.mouse_gas = true
+	for frame in 30:
+		game._process(speed_sample_delta)
+	if game.speedometer_kmh <= 0:
+		printerr("The vehicle change test needs a nonzero reading first")
+		quit(1)
+		return
+	game._toggle_pause()
+	game.vehicle_selector.get_child(game.TAXI).pressed.emit()
+	game.start_button.pressed.emit()
+	if game.vehicle_index != game.TAXI or game.paused or not game.speedometer_face.is_visible_in_tree() \
+			or game.speedometer.text != game.tr("%d km/h") % 0 \
+			or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0):
+		printerr("The stationary taxi must show zero before the first driving update")
+		quit(1)
+		return
+	for target_kmh: float in [5.0, 15.0, 25.0]:
+		game.ambulance.position = Vector3(-490, 0, -45.8)
+		game.ambulance.rotation.y = -PI * .5
+		game.speed = 0.0
+		Input.action_press("pad_accelerate", target_kmh / (3.6 * game._road_top_speed()))
+		for frame in 120:
+			game._process(speed_sample_delta)
+		var start_sample: Vector3 = game.ambulance.global_position
+		for frame in 30:
+			game._process(speed_sample_delta)
+		Input.action_release("pad_accelerate")
+		var travel: Vector3 = game.ambulance.global_position - start_sample
+		var measured_kmh := Vector2(travel.x, travel.z).length() * 3.6 / (30 * speed_sample_delta)
+		var measured_angle: float = 150.0 + 240.0 * measured_kmh / game.speedometer_range
+		if absf(measured_kmh - target_kmh) > .05 or game.speedometer_kmh != roundi(measured_kmh) \
+				or absf(game.speedometer_needle.rotation_degrees - measured_angle) > .1:
+			printerr("Steady speedometer reading disagreed with measured speed: ", target_kmh, " / ", measured_kmh)
+			quit(1)
+			return
+	game.speed = 0.0
+	for vehicle: int in [game.TAXI, game.TIPPER]:
+		if game.vehicle_index != vehicle:
+			game._toggle_pause()
+			game.vehicle_selector.get_child(vehicle).pressed.emit()
+			game.start_button.pressed.emit()
+		game.ambulance.position = Vector3(-470, 0, -45.8)
+		game.ambulance.rotation.y = -PI * .5
+		Input.action_press("ui_down")
+		var maximum_reverse := 0.0
+		for frame in 90:
+			var origin: Vector3 = game.ambulance.global_position
+			game._process(speed_sample_delta)
+			var reverse_motion: Vector3 = game.ambulance.global_position - origin
+			var reverse_kmh := Vector2(reverse_motion.x, reverse_motion.z).length() * 3.6 / speed_sample_delta
+			maximum_reverse = maxf(maximum_reverse, reverse_kmh)
+			var expected_angle := 150.0 + 240.0 * clampf(reverse_kmh / game.speedometer_range, 0.0, 1.0)
+			if reverse_motion.x > .0001 or game.speedometer.text != game.tr("%d km/h") % roundi(reverse_kmh) \
+					or not is_equal_approx(game.speedometer_needle.rotation_degrees, expected_angle):
+				Input.action_release("ui_down")
+				printerr("Reverse speedometer disagreed with actual motion for ", game.VEHICLE_NAMES_ALL[vehicle])
+				quit(1)
+				return
+		Input.action_release("ui_down")
+		if maximum_reverse < 2.0:
+			printerr("The reverse speed probe did not reach a measurable speed")
+			quit(1)
+			return
+		print("Measured reverse speedometer up to ", snappedf(maximum_reverse, .1), " km/h for ", game.VEHICLE_NAMES_ALL[vehicle])
 	game.queue_free()
 	await process_frame
 	await process_frame

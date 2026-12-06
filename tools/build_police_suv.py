@@ -3,12 +3,33 @@ from pathlib import Path
 import sys
 
 import bpy
+from mathutils import Matrix
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_vehicles import clear_scene, export_vehicle, make_police_suv, SOURCE_DIR
 
 clear_scene()
 vehicle=make_police_suv()
+# Preserve the wheel openings and lower the shoulder and roof together.
+# The editable cage keeps lights, glazing and body seams on the same profile.
+profile=bpy.data.lattices.new("Patrol SUV height profile")
+profile.points_w=4
+profile.interpolation_type_w="KEY_LINEAR"
+cage=bpy.data.objects.new(profile.name,profile)
+bpy.context.collection.objects.link(cage)
+low=min(point.co.z for point in profile.points)
+high=max(point.co.z for point in profile.points)
+cage.scale=(3.0,6.0,2.82/(high-low))
+cage.location.z=-low*cage.scale.z
+for point in profile.points:
+    if point.co.z*cage.scale.z+cage.location.z>1.5:
+        point.co_deform.z-=.24/cage.scale.z
+cage.hide_render=True
+cage.hide_set(True)
+for obj in vehicle.children:
+    if not obj.get("xc_batch","").startswith("Performance tire XC60"):
+        modifier=obj.modifiers.new("Lowered body profile","LATTICE")
+        modifier.object=cage
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"police_suv.blend"),compress=True)
 bpy.ops.object.select_all(action="DESELECT")
@@ -20,10 +41,19 @@ groups={}
 for obj in vehicle.children:
     if obj.type!="MESH":
         continue
-    if obj.name.startswith(("FlashBlue","FlashRed","Centre brake lamp")):
+    if obj.name.startswith(("Front wiper pivot", "Rear wiper pivot cap", "Rear wiper spindle gasket")):
+        obj.data.transform(Matrix.Diagonal(obj.scale.to_4d()))
+        obj.scale = (1.0, 1.0, 1.0)
+    if obj.name.startswith(("FlashBlue","FlashRed","Centre brake lamp",
+                            "Rear registration plate", "Rear plate lamp diffuser",
+                            "Front amber indicator", "Rear indicator lens", "Mirror indicator optic",
+                            "Front wiper", "Rear wiper")):
         continue
     # The canopy uses white paint and glass; Blender preserves its material slots on join.
     key=obj.get("xc_batch",obj.data.materials[0].name)
+    if obj.name.startswith(("Patrol steering hub", "Patrol lateral steering spoke",
+                            "Patrol lower steering spoke", "Patrol steering control bank")):
+        key = "Patrol steering controls"
     groups.setdefault(key,[]).append(obj)
 for name,parts in groups.items():
     bpy.ops.object.select_all(action="DESELECT")

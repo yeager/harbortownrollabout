@@ -12,6 +12,7 @@ var season_setting := 0:
 
 var weather_setting := 0:
 	set(value):
+		value = _seasonal_condition(value)
 		if value == weather_setting: return
 		if value == 0: forecast = weather_setting
 		weather_setting = value
@@ -24,17 +25,25 @@ var intensity := Vector2.ZERO
 var cloud_cover := 0.0
 var wind_time := 0.0
 var wind_angle := atan2(.06,.12)
+var wind_load := .58
 var wet := 0.0
 var snow := 0.0
+const RAIN_SILENCE_DB := -60.0
+const RAIN_OUTDOOR_DB := -23.0
+const RAIN_SHELTER_DB := 12.0
+var rain_audio := AudioStreamPlayer.new()
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
 var emitter_intensity := Vector2(-1.0, -1.0)
 
 func _ready() -> void:
+	rain_audio.name = "Rain ambience"
+	rain_audio.volume_db = RAIN_SILENCE_DB
+	add_child(rain_audio)
 	rain_particles = particles(false)
 	snow_particles = particles(true)
 	# Start a new session in the chosen conditions. Later changes still ease in.
-	intensity = PRECIPITATION[weather_setting if weather_setting else forecast]
+	intensity = PRECIPITATION[_seasonal_condition(weather_setting if weather_setting else forecast)]
 	cloud_cover = maxf(intensity.x,intensity.y)
 	wet = intensity.x
 	snow = intensity.y
@@ -42,7 +51,7 @@ func _ready() -> void:
 
 func _apply_season(value: int) -> void:
 	season = value
-	if season != 2: return
+	if season == 4: return
 	var condition := weather_setting if weather_setting else forecast
 	if condition in [3, 4]:
 		weather_setting = 0
@@ -56,6 +65,12 @@ func _apply_season(value: int) -> void:
 		snow_particles.restart()
 		emitter_intensity.y = -1.0
 		_update_emitters()
+
+func _seasonal_condition(condition: int) -> int:
+	if season != 4:
+		if condition == 3: return 1
+		if condition == 4: return 2
+	return condition
 
 func particles(flakes: bool) -> GPUParticles3D:
 	var emitter := GPUParticles3D.new()
@@ -102,6 +117,7 @@ func particles(flakes: bool) -> GPUParticles3D:
 func tick(delta: float) -> void:
 	wind_time += delta
 	wind_angle = atan2(.06,.12) + .95*sin(wind_time*.029) + .24*sin(wind_time*.083)
+	wind_load = clampf(.49 + .34*sin(wind_time*.081) + .08*sin(wind_time*.29) + .14*intensity.x, .06, 1.0)
 	if season_setting == 0: season_age += delta
 	if weather_setting == 0: forecast_age += delta
 	if season_age >= 1800:
@@ -109,15 +125,13 @@ func tick(delta: float) -> void:
 		season_age = 0
 	if forecast_age >= 300:
 		forecast_age = 0
-		var choices := [1, 2, 4] # Spring and autumn can bring sleet.
-		if season == 2:
-			choices = [1, 2]
-		elif season == 4:
+		var choices := [1, 2]
+		if season == 4:
 			choices = [1, 3, 4]
 		choices.erase(forecast)
 		forecast = choices.pick_random()
 	# Keep the inherited manual forecast until the next seasonal forecast is due.
-	var target: Vector2 = PRECIPITATION[weather_setting if weather_setting else forecast]
+	var target: Vector2 = PRECIPITATION[_seasonal_condition(weather_setting if weather_setting else forecast)]
 	var target_cover := maxf(target.x,target.y)
 	var cover_time := 32.0 if target_cover > cloud_cover else 120.0
 	cloud_cover = move_toward(cloud_cover,target_cover,delta/cover_time)
@@ -146,3 +160,46 @@ func _update_emitters() -> void:
 		snow_particles.emitting = intensity.y > 0.0
 		snow_particles.amount_ratio = intensity.y
 	emitter_intensity = intensity
+
+
+func update_rain_audio(delta: float, active: bool, sheltered: bool) -> void:
+	if not active:
+		rain_audio.stop()
+		rain_audio.volume_db = RAIN_SILENCE_DB
+		return
+	var rain := intensity.x
+	var target_db := RAIN_SILENCE_DB
+	if rain > .025:
+		target_db = maxf(RAIN_SILENCE_DB, RAIN_OUTDOOR_DB + linear_to_db(rain)
+			- (RAIN_SHELTER_DB if sheltered else 0.0))
+		if not rain_audio.playing:
+			if not rain_audio.stream:
+				rain_audio.stream = _rain_loop()
+			rain_audio.play()
+	rain_audio.volume_db = move_toward(rain_audio.volume_db, target_db, delta * 46.0)
+	if rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
+		rain_audio.stop()
+
+func _rain_loop() -> AudioStreamWAV:
+	const RATE := 16000
+	const LENGTH := RATE * 4
+	var random := RandomNumberGenerator.new()
+	random.seed = 246019
+	var samples := PackedByteArray()
+	samples.resize(LENGTH * 2)
+	var previous := 0.0
+	var rumble := 0.0
+	for frame in LENGTH:
+		var noise := random.randf_range(-1.0, 1.0)
+		previous = lerpf(previous, noise, .35)
+		rumble = lerpf(rumble, noise, .017)
+		var drift := .87 + .09 * sin(TAU * frame / LENGTH) + .04 * cos(3.0 * TAU * frame / LENGTH)
+		var rain := (previous * .62 + noise * .17 + rumble * .8) * drift
+		samples.encode_s16(frame * 2, roundi(rain * 28000))
+	var loop := AudioStreamWAV.new()
+	loop.format = AudioStreamWAV.FORMAT_16_BITS
+	loop.mix_rate = RATE
+	loop.data = samples
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_end = LENGTH
+	return loop

@@ -15,9 +15,16 @@ var turn_signals := preload("res://scripts/turn_indicators.gd").new()
 var headlamp := SpotLight3D.new()
 var lamp_finishes: Array[StandardMaterial3D] = []
 var speed_display: Label3D
+var folding_pivot: Node3D
 
 func _ready() -> void:
 	add_child(preload("res://vehicles/electric_kick_scooter.glb").instantiate())
+	folding_pivot = find_child("FoldingPivot", true, false)
+	_fit_motor_lead()
+	var reflector_finish := ShaderMaterial.new()
+	reflector_finish.shader = preload("res://environment/scooter_side_reflector.gdshader")
+	for reflector: MeshInstance3D in find_children("Deck side reflector*", "MeshInstance3D", true, false):
+		reflector.material_override = reflector_finish
 	for pattern in ["Headlamp optic*", "Rear red marker"]:
 		var lenses := find_children(pattern, "MeshInstance3D", true, false)
 		var lens := lenses[0] as MeshInstance3D
@@ -56,6 +63,8 @@ func _ready() -> void:
 	speed_display.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	speed_display.text = "0"
 	add_child(speed_display)
+	for part in [headlamp, screen, speed_display]:
+		part.reparent(folding_pivot)
 	for pattern in ["Scooter front indicator lens*", "Scooter rear indicator lens*"]:
 		for lens: MeshInstance3D in find_children(pattern, "MeshInstance3D", true, false):
 			turn_signals.use_existing_lens(lens, -1 if to_local(lens.global_position).x < 0.0 else 1)
@@ -63,8 +72,52 @@ func _ready() -> void:
 		wheels.append(find_child(part,true,false))
 	grips.assign(find_children("Handle grip*", "MeshInstance3D", true, false))
 	grips.sort_custom(func(a: Node3D,b: Node3D): return to_local(a.global_position).x < to_local(b.global_position).x)
+	folding_pivot.rotation.x = PI * .5
 	position.y = -DECK_HEIGHT
 	hide()
+
+func _fit_motor_lead() -> void:
+	var route := PackedVector3Array([
+		Vector3(-.052, .118, -.48), Vector3(-.064, .116, -.473),
+		Vector3(-.071, .121, -.460), Vector3(-.071, .139, -.447),
+		Vector3(-.068, .168, -.443), Vector3(-.063, .199, -.435),
+		Vector3(-.056, .223, -.424), Vector3(-.044, .239, -.406),
+		Vector3(-.033, .247, -.388),
+	])
+	var rubber := StandardMaterial3D.new()
+	rubber.albedo_color = Color("#35393b")
+	rubber.roughness = .82
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(rubber)
+	const SIDES := 10
+	for point in route.size():
+		var tangent := (route[mini(point + 1, route.size() - 1)] - route[maxi(point - 1, 0)]).normalized()
+		var radial := tangent.cross(Vector3.RIGHT).normalized()
+		for side in SIDES:
+			var normal := radial.rotated(tangent, TAU * float(side) / SIDES)
+			surface.set_normal(normal)
+			surface.add_vertex(route[point] + normal * .005)
+	for point in route.size() - 1:
+		for side in SIDES:
+			var ring := point * SIDES
+			var first := ring + side
+			var next := ring + (side + 1) % SIDES
+			for index in [first, first + SIDES, next, next, first + SIDES, next + SIDES]:
+				surface.add_index(index)
+	var lead := MeshInstance3D.new()
+	lead.name = "Front hub motor lead"
+	lead.mesh = surface.commit()
+	add_child(lead)
+	var clip := BoxMesh.new()
+	clip.size = Vector3(.026, .012, .012)
+	clip.material = rubber
+	for position_on_fork in [Vector3(-.059, .168, -.445), Vector3(-.051, .217, -.430)]:
+		var retainer := MeshInstance3D.new()
+		retainer.name = "Motor lead clip"
+		retainer.mesh = clip
+		retainer.position = position_on_fork
+		lead.add_child(retainer)
 
 func update_lights(night: float) -> void:
 	headlamp.visible = night > .02
@@ -74,6 +127,7 @@ func update_lights(night: float) -> void:
 
 func mount(rider: Node3D) -> void:
 	if visible: return
+	folding_pivot.rotation.x = 0.0
 	stance.clear()
 	palm_stance.clear()
 	elbow_stance.clear()
@@ -107,6 +161,7 @@ func dismount(rider: Node3D) -> void:
 	speed = 0
 	yaw_input = 0
 	turn_signals.advance(0, 0, false)
+	folding_pivot.rotation.x = PI * .5
 	hide()
 
 func can_stand(game: Node3D, ground: Vector3, yaw: float, actor_scale: float) -> bool:

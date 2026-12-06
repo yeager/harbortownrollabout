@@ -1,5 +1,5 @@
 """Build the high-clearance monster pickup and its editable Blender source."""
-from math import cos, sin, tau
+from math import cos, sin, sqrt, tau
 from pathlib import Path
 import sys
 import bpy
@@ -8,6 +8,7 @@ from mathutils.geometry import interpolate_bezier
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+from build_track_coupe import tube as path_tube
 
 v.clear_scene()
 root = bpy.data.objects.new("Monster truck", None)
@@ -28,24 +29,90 @@ def tube(name, a, b, r, mat):
 def shell(name, rings, mat):
     return v.mesh_from_rings(name,rings,mat,root)
 
+EXHAUST = v.material("Brushed monster exhaust", (.39,.40,.41), .77,.31)
+
+def open_header(name, points, radius):
+    # The return ring leaves the end of the pipe visibly hollow.
+    rings = []
+    for index, point in enumerate(points):
+        tangent = (points[min(index+1,len(points)-1)]-points[max(0,index-1)]).normalized()
+        across = tangent.cross(Vector((0,1,0))).normalized()
+        around = tangent.cross(across)
+        rings.append([point+radius*(across*cos(tau*i/20)+around*sin(tau*i/20))
+                      for i in range(20)])
+    mouth = points[-1]
+    direction = (mouth-points[-2]).normalized()
+    outlet = rings[-1]
+    for depth in (0,.032):
+        rings.append([mouth+(vertex-mouth)*.73-depth*direction for vertex in outlet])
+    return v.profile_loft(name,rings,EXHAUST,root,close_ends=False)
+
 def pickup_section(y, width, bottom, shoulder, crown):
     # The front wings rise outboard of the hood, tapering into the door shoulders.
     wing = max(0, 1 - abs(y+1.9)/1.05) * .14
-    contour = [(0,bottom),(.88,bottom),(.98,bottom+.055),(1,bottom+.13),
+    distance = min(abs(y+1.69),abs(y-1.68))
+    # Keep the inner chassis tunnel low while opening the outer wings over both axles.
+    rise = .44 * sqrt(max(0,1-(distance/.91)**2))
+    contour = [(0,bottom),(.88,bottom+rise*.91),(.98,bottom+rise+.055),(1,bottom+rise+.13),
                (1,shoulder-.12),(.985,shoulder-.025),(.94,shoulder+.035+wing),
                (.85,crown+wing),(.76,crown+.015+wing*.55),(.65,crown-.025),
                (.38,crown+.018),(0,crown+.038)]
+    cabin_cut = min(1.0, max(0.0, (y + 1.08) / .16), max(0.0, (.93 - y) / .16))
+    if cabin_cut > 0:
+        inner_floor = [(.85, crown), (.76, crown), (.74, 2.46), (.67, 2.44), (0, 2.44)]
+        contour = contour[:7] + [(x + (target_x - x) * cabin_cut, z + (target_z - z) * cabin_cut)
+                                 for (x, z), (target_x, target_z) in zip(contour[7:], inner_floor)]
     if y >= 1.0:
         contour = contour[:7] + [(.89,crown),(.83,crown),(.80,2.47),(.76,2.44),(0,2.44)]
     return [(width*x,y,z) for x,z in contour] + [(-width*x,y,z) for x,z in reversed(contour[1:-1])]
 
-v.mesh_from_rings("Pickup body", [
+BODY_STATIONS = [
     (-2.72,.86,2.17,2.50,2.55),(-2.66,.95,2.14,2.57,2.63),
     (-2.48,1.035,2.12,2.66,2.72),(-2.20,1.075,2.11,2.71,2.76),
     (-1.90,1.09,2.10,2.74,2.79),(-1.55,1.09,2.09,2.75,2.81),
     (-1.05,1.09,2.09,2.75,2.83),(.85,1.09,2.08,2.76,2.82),
     (1.01,1.085,2.09,2.75,2.82),(2.38,1.035,2.14,2.68,2.73),(2.56,1.0,2.17,2.64,2.69)
-],red,root,section=pickup_section)
+]
+body_rings = []
+for low, high in zip(BODY_STATIONS, BODY_STATIONS[1:]):
+    steps = max(1, round((high[0]-low[0])/.061))
+    for step in range(steps):
+        fraction = step/steps
+        body_rings.append(tuple(a+(b-a)*fraction for a,b in zip(low,high)))
+body_rings.append(BODY_STATIONS[-1])
+v.mesh_from_rings("Pickup body",body_rings,red,root,bevel=.018,section=pickup_section)
+arch_liner = v.material("Textured wheelhouse liner", (.052,.048,.045), 0,.87)
+for side in (-1,1):
+    for axle in (-1.69,1.68):
+        points = []
+        liner_vertices = []
+        for row in body_rings:
+            if abs(row[0]-axle) <= .91:
+                section = pickup_section(*row)
+                edge = section[3]
+                liner_vertices.extend((side*x,y,z-.025) for x,y,z in section[1:4])
+                points.append((side*(edge[0]+.006),edge[1],edge[2]+.012))
+        border = path_tube("Rolled wheel arch lip",points,.028,red)
+        border.parent = root
+        faces = []
+        for start in range(0,len(liner_vertices)-3,3):
+            for band in range(2):
+                corner = start + band
+                face = (corner,corner+3,corner+4,corner+1)
+                faces.append(face if side > 0 else face[::-1])
+        liner_mesh = bpy.data.meshes.new("Wheelhouse liner surface")
+        liner_mesh.from_pydata(liner_vertices,[],faces)
+        liner_mesh.materials.append(arch_liner)
+        liner = bpy.data.objects.new("Wheelhouse liner",liner_mesh)
+        bpy.context.collection.objects.link(liner)
+        liner.parent = root
+    for cylinder in range(4):
+        y = -.51+cylinder*.22
+        points = interpolate_bezier(
+            Vector((side*.62,y,2.073)),Vector((side*.82,y,1.84)),
+            Vector((side*1.10,y+.12,1.64)),Vector((side*1.29,y+.26,1.73)),12)
+        open_header("Hollow V8 exhaust header",points,.040)
+
 # Nest the glass inside the roof at its upper edge and inside the body at the sill.
 lower_front = [(-.98,-1.04,2.77),(.98,-1.04,2.77)]
 upper_front = [(-.82,-.48,3.48),(.82,-.48,3.48)]
@@ -59,12 +126,18 @@ bpy.context.collection.objects.link(windows)
 windows.parent = root
 next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .42
 panes.materials.append(glass)
+windscreen_seal = path_tube("Windscreen lower seal", [
+    (-.963,-1.039,2.790),(-.78,-1.031,2.799),
+    (0,-1.023,2.810),(.78,-1.031,2.799),(.963,-1.039,2.790),
+], .021, rubber)
+windscreen_seal.parent = root
 v.cube("Cab dashboard",(0,-.60,2.91),(1.46,.28,.16),steel,.045,root)
-v.cube("Seat cushion",(0,.07,2.91),(.55,.49,.12),rubber,.05,root)
-v.cube("Seat back",(0,.30,3.10),(.53,.13,.46),rubber,.06,root)
-v.cube("Head restraint",(0,.31,3.36),(.29,.12,.15),rubber,.04,root)
+v.cube("Seat cushion",(0,.07,2.74),(.55,.49,.12),rubber,.05,root)
+v.cube("Seat back",(0,.30,2.93),(.53,.13,.46),rubber,.06,root)
+v.cube("Head restraint",(0,.31,3.19),(.29,.12,.15),rubber,.04,root)
+v.cube("Monster footboard",(0,-.38,2.468),(.56,.64,.064),steel,.012,root)
 for side in [-1,1]:
-    tube("Harness shoulder strap",(.13*side,.22,3.28),(.18*side,.21,2.95),.022,orange)
+    tube("Harness shoulder strap",(.13*side,.22,3.11),(.18*side,.21,2.78),.022,orange)
     tube("Rear cage brace",(side*.68,.64,2.84),(-side*.67,.39,3.45),.032,steel)
 tube("Steering column",(0,-.56,2.91),(0,-.30,3.05),.038,steel)
 bpy.ops.mesh.primitive_torus_add(major_segments=32,minor_segments=8,location=(0,-.30,3.05),
@@ -145,10 +218,15 @@ headlamp_glass = v.material("Monster truck headlamp glass",(.67,.74,.77),.15,.22
 for side in [-1,1]:
     x=side*.87
     for y in [-1.69,1.68]:
-        tube("Shock absorber",(x,y,1.02),(x*.83,y*.69,2.18),.10,v.METAL)
         tube("Suspension link",(x,y,1.03),(x,.22*y,1.75),.07,steel)
         lower = Vector((x,y,1.02))
         upper = Vector((x*.83,y*.69,2.18))
+        tube("Shock absorber piston rod",lower,lower.lerp(upper,.43),.045,v.METAL)
+        tube("Shock absorber cylinder",lower.lerp(upper,.35),upper,.089,steel)
+        for travel in (.28,.87):
+            perch = lower.lerp(upper,travel)
+            collar = (upper-lower).normalized() * .025
+            tube("Shock absorber spring perch",perch-collar,perch+collar,.152,v.METAL)
         axis = (upper-lower).normalized()
         radial = axis.cross(Vector((0,1,0))).normalized()
         tangent = axis.cross(radial)
@@ -221,6 +299,24 @@ for side in [-1,1]:
         bpy.context.collection.objects.link(decal)
         mesh.materials.append(finish)
         decal.parent = root
+    door_gap = path_tube("Door shut line", [
+        (side*1.092,-.923,2.733),
+        (side*1.093,-.873,2.49),
+        (side*1.094,-.753,2.235),
+        (side*1.094,-.690,2.218),
+        (side*1.094,.698,2.218),
+        (side*1.094,.755,2.246),
+        (side*1.094,.813,2.492),
+        (side*1.092,.859,2.731),
+    ], .008, steel)
+    door_gap.parent = root
+    v.cube("Door handle recess", (side*1.091,.64,2.658),
+           (.022,.27,.078), rubber, .01, root)
+    for mount in (.545,.735):
+        v.cube("Door handle mount", (side*1.110,mount,2.658),
+               (.037,.035,.038), steel, .008, root)
+    v.cube("Door pull handle", (side*1.133,.64,2.658),
+           (.03,.23,.033), v.METAL, .011, root)
     letters = v.text_obj("Door lettering","MONSTER",(side*1.105,0,2.36),.32,gold,side=-side,root=root)
     # Centre the word over the flame tips on both flanks.
     letters.location.y = -.02 - side*max(vertex.co.x for vertex in letters.data.vertices)/2
@@ -270,6 +366,17 @@ for y in [-1.69,1.68]:
         v.cylinder("Wheel hub beadlock",(x+side*.44,y,1.04),.52,.115,red,root=root)
         v.cylinder("Wheel hub alloy",(x+side*.51,y,1.04),.40,.07,v.METAL,root=root)
         v.cylinder("Wheel hub cap",(x+side*.56,y,1.04),.18,.08,steel,root=root)
+        fasteners = []
+        for i in range(16):
+            angle = tau * i / 16
+            position = (x + side*.505, y + .475*cos(angle), 1.04 + .475*sin(angle))
+            fasteners.append(v.cylinder("Wheel bolt beadlock",position,.018,.024,v.METAL,
+                                        vertices=6,root=root))
+        bpy.ops.object.select_all(action='DESELECT')
+        for fastener in fasteners:
+            fastener.select_set(True)
+        bpy.context.view_layer.objects.active = fasteners[0]
+        bpy.ops.object.join()
         for i in range(8):
             a=tau*i/8
             v.cylinder("Wheel bolt",(x+side*.56,y+.3*cos(a),1.04+.3*sin(a)),.034,.04,steel,vertices=6,root=root)

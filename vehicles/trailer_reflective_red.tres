@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://vehicles/trailer_reflective_film.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/film_colour = Color(0.786, 0.183, 0.206, 1)

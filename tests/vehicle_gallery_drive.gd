@@ -80,6 +80,9 @@ func check_wipers(game, spindle_pattern: String) -> bool:
 	if game.vehicle_index == game.QUATTRO:
 		spindles.append_array(game.vehicle_model.find_children("Rear wiper spindle cap", "MeshInstance3D", true, false))
 		expected_count = 3
+	if game.vehicle_index == game.XC60_POLICE:
+		spindles.append_array(game.vehicle_model.find_children("Rear wiper pivot cap", "MeshInstance3D", true, false))
+		expected_count = 3
 	if spindles.size() != expected_count or pivots.size() != expected_count:
 		return false
 	for i in pivots.size():
@@ -96,6 +99,17 @@ func check_wipers(game, spindle_pattern: String) -> bool:
 			return false
 	else:
 		game._advance_wipers(PI / 5.4)
+	if game.vehicle_index == game.XC60_POLICE:
+		var model: Node3D = game.vehicle_model
+		var blade := pivots.back().find_child("Rear wiper rubber edge", false, false) as MeshInstance3D
+		var brake_lamp := model.find_child("Centre brake lamp", true, false) as MeshInstance3D
+		if not blade or not brake_lamp:
+			return false
+		var inverse := model.global_transform.affine_inverse()
+		var blade_bounds := (inverse * blade.global_transform) * blade.get_aabb()
+		var lamp_bounds := (inverse * brake_lamp.global_transform) * brake_lamp.get_aabb()
+		if blade_bounds.end.y+.01 >= lamp_bounds.position.y:
+			return false
 	var swept := pivots.all(func(pivot: Node3D): return not pivot.basis.is_equal_approx(Basis.IDENTITY))
 	game.weather.intensity = Vector2.ZERO
 	game._advance_wipers(TAU)
@@ -184,9 +198,88 @@ func check_family_estate_identity(car: Node3D) -> bool:
 			return false
 	return true
 
+func gallery_groups_cover_tiles(game, categories: Array) -> bool:
+	var seen := {}
+	for category: String in categories:
+		if category != "Favorite vehicles":
+			for vehicle_name: String in game.GALLERY_GROUPS[category]:
+				seen[vehicle_name] = true
+	for tile: Button in game.vehicle_selector.get_children():
+		if not seen.has(tile.get_meta("vehicle_name")):
+			printerr("Vehicle is missing from the gallery categories: ", tile.text)
+			return false
+	return true
+
+func gallery_tab_matches(game, category: String) -> bool:
+	var expected: Array = Array(game.favorites) if category == "Favorite vehicles" else game.GALLERY_GROUPS[category]
+	for tile: Button in game.vehicle_selector.get_children():
+		var vehicle_name: String = tile.get_meta("vehicle_name")
+		if tile.visible != (vehicle_name in expected):
+			printerr("Incorrect visibility for ", vehicle_name, " in ", category)
+			return false
+	return true
+
+func check_gallery_tabs(game) -> bool:
+	await process_frame
+	await process_frame
+	var panel_rect: Rect2 = game.overlay_panel.get_global_rect()
+	var window_size := root.size
+	var categories: Array = game.GALLERY_GROUPS.keys() + ["Favorite vehicles"]
+	if game.gallery_category != "Emergency vehicles" or game.category_tabs.get_child_count() != categories.size():
+		printerr("The gallery must open on Emergency vehicles and show all category tabs")
+		return false
+	if not gallery_groups_cover_tiles(game, categories):
+		return false
+	for index in categories.size():
+		var tab: Button = game.category_tabs.get_child(index)
+		tab.button_pressed = true
+		tab.pressed.emit()
+		await process_frame
+		await process_frame
+		var category: String = categories[index]
+		if game.gallery_category != category or game.overlay_panel.get_global_rect() != panel_rect or root.size != window_size:
+			printerr("The gallery must keep its size when switching to ", category)
+			return false
+		if not gallery_tab_matches(game, category):
+			return false
+	var first_tab: Button = game.category_tabs.get_child(0)
+	first_tab.button_pressed = true
+	first_tab.pressed.emit()
+	var favorite_tab: Button = game.category_tabs.get_child(-1)
+	var first_vehicle := game.vehicle_selector.get_children().filter(func(tile: Button): return tile.visible)[0] as Button
+	var star := first_vehicle.get_node("Favorite") as Button
+	star.button_pressed = true
+	favorite_tab.button_pressed = true
+	favorite_tab.pressed.emit()
+	await process_frame
+	await process_frame
+	if not first_vehicle.is_visible_in_tree() or game.overlay_panel.get_global_rect() != panel_rect or root.size != window_size:
+		printerr("Adding a favorite must show it without resizing the gallery")
+		return false
+	star.grab_focus()
+	star.button_pressed = false
+	await process_frame
+	await process_frame
+	if first_vehicle.visible or not favorite_tab.has_focus() or game.overlay_panel.get_global_rect() != panel_rect or root.size != window_size:
+		printerr("Removing the last favorite must keep the gallery size and return focus to the tab")
+		return false
+	first_tab.button_pressed = true
+	first_tab.pressed.emit()
+	print("All gallery tabs retain their size and vehicle visibility, including adding and removing a favorite.")
+	return true
+
 func check_gallery() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	if not await check_gallery_tabs(game):
+		quit(1)
+		return
+	if OS.get_cmdline_user_args().has("--tabs-only"):
+		game._finish_quit(false)
+		return
+	call_deferred("check_driving", game)
+
+func check_driving(game) -> void:
 	if not check_y5_wheels(game):
 		quit(1)
 		return
@@ -215,10 +308,31 @@ func check_gallery() -> void:
 			printerr("The traffic SUV needs one driver and at most three passengers")
 			quit(1)
 			return
+		var driver := occupants.get_node("Driver") as Node3D
+		var rim := suv.find_child("Steering wheel rim", true, false) as MeshInstance3D
+		var rim_bounds := (suv.global_transform.affine_inverse() * rim.global_transform) * rim.get_aabb()
+		var palm_positions: Array[Vector3] = []
+		for shoulder: Node3D in driver.get_meta("arms"):
+			var hand := shoulder.get_node("Hand") as Node3D
+			palm_positions.append(suv.to_local(hand.to_global(game.PALM_GRIP)))
+		if palm_positions[0].x <= rim_bounds.get_center().x or palm_positions[1].x >= rim_bounds.get_center().x \
+				or palm_positions.any(func(palm): return not rim_bounds.has_point(palm)):
+			printerr("The traffic SUV driver must grip both sides of the actual steering rim")
+			quit(1)
+			return
 		var occupied_seats: Array[Vector3] = []
 		for person: Node3D in occupants.get_children():
 			if not person.is_visible_in_tree() or occupied_seats.has(person.position):
 				printerr("Traffic SUV occupants must be visible and use separate seats")
+				quit(1)
+				return
+			var pelvis := suv.to_local(person.to_global(Vector3.UP*.69))
+			var cushion_fits := false
+			for seat: MeshInstance3D in suv.find_children("Seat cushion*", "MeshInstance3D", true, false):
+				var bounds := (suv.global_transform.affine_inverse() * seat.global_transform) * seat.get_aabb()
+				cushion_fits = cushion_fits or (absf(pelvis.y - bounds.end.y) < .02 and bounds.grow(.02).has_point(pelvis))
+			if not cushion_fits:
+				printerr("The traffic SUV occupant's pelvis must rest on a seat cushion")
 				quit(1)
 				return
 			occupied_seats.append(person.position)
@@ -249,10 +363,37 @@ func check_gallery() -> void:
 			return
 	var thumbnails := {}
 	var atlas_image := preload("res://vehicles/menu_thumbnails.png").get_image()
+	var standalone_pictures := {
+		game.SWEEPER: preload("res://vehicles/street_sweeper_thumbnail.png"),
+		game.PUMP_TRUCK: preload("res://vehicles/concrete_pump_thumbnail.png"),
+		game.TIMBER_TRUCK: preload("res://vehicles/timber_truck_thumbnail.png"),
+		game.TIPPER: preload("res://vehicles/tipper_thumbnail.png"),
+		game.BULLDOZER: preload("res://vehicles/bulldozer_thumbnail.png"),
+		game.GULLWING: preload("res://vehicles/gullwing_thumbnail.png"),
+		game.FOORD_T: preload("res://vehicles/foord_t_thumbnail.png"),
+		game.AVENTARO: preload("res://vehicles/aventaro_thumbnail.png"),
+		game.TURBO_86: preload("res://vehicles/porsje_911_turbo86_thumbnail.png"),
+		game.WILLIS_JIP: preload("res://vehicles/willis_jip_thumbnail.png"),
+		game.CONTINENTALE: preload("res://vehicles/bentli_continentale_thumbnail.png"),
+		game.MATREX: preload("res://vehicles/adrio_matrex_thumbnail.png"),
+		game.HUNTSMAN: preload("res://vehicles/viarello_huntsman_thumbnail.png"),
+		game.PETERBILD: preload("res://vehicles/peterbild_379_thumbnail.png"),
+		game.AIRSTRIM: preload("res://vehicles/airstrim_globetour_thumbnail.png"),
+		game.CHEVRAY_G20: preload("res://vehicles/chevray_g20_thumbnail.png"),
+		game.SYBERTRAK: preload("res://vehicles/teslo_sybertrak_thumbnail.png"),
+		game.PAVER: preload("res://vehicles/asphalt_paver_thumbnail.png"),
+		game.MIXER_TRUCK: preload("res://vehicles/concrete_mixer_thumbnail.png"),
+		game.LADDER_TRUCK: preload("res://vehicles/ladder_truck_thumbnail.png"),
+		game.SNOW_BLOWER: preload("res://vehicles/snow_blower_thumbnail.png"),
+		game.VACUUM_TRUCK: preload("res://vehicles/vacuum_truck_thumbnail.png"),
+		game.ROAD_MARKER: preload("res://vehicles/road_marker_thumbnail.png"),
+		game.ROAD_MILL: preload("res://vehicles/road_mill_thumbnail.png"),
+	}
 	for tile: Button in game.vehicle_selector.get_children():
-		if tile.get_index() == game.TIPPER:
-			if tile.icon != preload("res://vehicles/tipper_thumbnail.png") or not tile.icon.get_image().get_used_rect().has_area():
-				printerr("Missing standalone tipper picture")
+		var standalone := standalone_pictures.get(tile.get_index()) as Texture2D
+		if standalone:
+			if tile.icon != standalone or not standalone.get_image().get_used_rect().has_area():
+				printerr("Missing standalone picture on ", tile.text)
 				quit(1)
 				return
 			continue
@@ -267,26 +408,220 @@ func check_gallery() -> void:
 			quit(1)
 			return
 		thumbnails[picture.region] = true
-	for index in game.VEHICLE_NAMES_ALL.size():
+	var road_indices := range(game.VEHICLE_NAMES_ALL.size())
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--vehicle="):
+			var index: int = game.VEHICLE_NAMES_ALL.find(argument.trim_prefix("--vehicle="))
+			if index < 0:
+				printerr("Unknown gallery vehicle ", argument)
+				quit(1)
+				return
+			road_indices = [index]
+	for index in road_indices:
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(index)
 		tile.pressed.emit()
 		game.start_button.pressed.emit()
+		if index == game.ELECTRIC_SEDAN and not check_teslo_roof(game):
+			quit(1)
+			return
+		if tile.text == "Saav 97" and not check_saav_driver_clearance(game):
+			quit(1)
+			return
+		if index in game.MARKED_WORK_JOBS:
+			if not game.mission_marker.visible or game.phone.current_job.is_empty() or game.phone.take_job.visible:
+				printerr("The work vehicle must show its own job in the phone: ", tile.text)
+				quit(1)
+				return
+			game.phone.take_job.pressed.emit()
+			if not game.free_drive:
+				printerr("An unrelated parcel job replaced the marked work job: ", tile.text)
+				quit(1)
+				return
+		if not game.speedometer_face.is_visible_in_tree() or game.speedometer_kmh != 0 or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0):
+			printerr("A newly selected vehicle must start with a visible, zeroed speedometer: ", tile.text)
+			quit(1)
+			return
+		if index in [game.CHEVRAY_G20, game.SYBERTRAK]:
+			var driver: Vector3 = game.ambulance.to_local(
+				game.road_driver.to_global(Vector3(0, 1.635, -.003)))
+			var steering_column: Vector3 = game.ambulance.to_local(game.cabin_wheel.global_position)
+			if absf(driver.x - steering_column.x) > .035 or driver.z - steering_column.z < .15 or driver.z - steering_column.z > .7:
+				printerr("The driver must sit behind the steering wheel. Driver ", driver, " wheel ", steering_column)
+				quit(1)
+				return
+		if index == game.SYBERTRAK and not check_pickup_reverse_camera(game):
+			quit(1)
+			return
 		var start: Transform3D = game.ambulance.transform
+		if index == game.GULLWING:
+			var parked: Node3D = game.parked_cars[index]
+			for label: String in ["Left", "Right"]:
+				var hinge := label + "GullwingHinge"
+				var open_door := parked.find_child(hinge, true, false) as Node3D
+				var closed_door := game.vehicle_model.find_child(hinge, true, false) as Node3D
+				var expected_angle := -67.0 if label == "Left" else 67.0
+				if open_door == null or closed_door == null or not is_equal_approx(open_door.rotation_degrees.z, expected_angle) or not is_zero_approx(closed_door.rotation.z):
+					printerr("Gullwing doors must be raised when parked and closed when driving")
+					quit(1)
+					return
+			if game.player_wheels.size() != 4 or game.front_knuckles.size() != 2:
+				printerr("Gullwing coupe must have four rotating wheels and two steering joints")
+				quit(1)
+				return
+		if index == game.BULLDOZER:
+			Input.action_press("ui_right")
+			for frame in 25:
+				game._drive(1.0 / 60.0)
+			Input.action_release("ui_right")
+			var tracks = game.bulldozer_tracks
+			if start.origin.distance_to(game.ambulance.position) > .05 or start.basis.z.angle_to(game.ambulance.basis.z) < .1 or tracks.belts.size() != 2 or is_equal_approx(tracks.offsets.x, tracks.offsets.y):
+				printerr("Bulldozer did not turn in place on its tracks")
+				quit(1)
+				return
+			var left: Node3D = tracks.sprockets[0]
+			var right: Node3D = tracks.sprockets[1]
+			assert(left.rotation.x * right.rotation.x < 0.0)
+			var before_rotation := Vector2(left.rotation.x, right.rotation.x)
+			var pitch: float = tracks.circuit.get_baked_length() / tracks.SHOE_COUNT
+			tracks.advance(pitch, 0.0)
+			var after_rotation := Vector2(left.rotation.x, right.rotation.x)
+			for side in 2:
+				assert(is_equal_approx(angle_difference(before_rotation[side], after_rotation[side]), TAU / tracks.SPROCKET_TEETH))
+			tracks.advance(-pitch, 0.0)
+			assert(Vector2(left.rotation.x, right.rotation.x).is_equal_approx(before_rotation))
+			game.ambulance.transform = start
+			game.steering = 0.0
+		var expected_wheels: int = {
+			game.PUCH_DAKOTA: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
+			game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
+			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
+		}.get(index,4)
+		if game.player_wheels.size() != expected_wheels:
+			printerr("Incorrect rolling wheel count for ",tile.text,": ",game.player_wheels.size())
+			quit(1)
+			return
+		if index in [game.AVENTARO, game.TURBO_86, game.CONTINENTALE, game.MATREX]:
+			for wheel in game.player_wheels:
+				var axle: float = game.ambulance.to_local(wheel.global_position).z
+				var radius: float = {game.CONTINENTALE: .355, game.MATREX: .36}.get(index, .309)
+				if index == game.AVENTARO:
+					radius = .335 if axle < 0.0 else .353
+				if absf(float(wheel.get_meta("radius")) - radius) > .002:
+					printerr("Rolling radius does not match the tire on ", tile.text)
+					quit(1)
+					return
+		var forward_roll := wheel_bases(game.player_wheels)
+		var track_group: RefCounted = game.bulldozer_tracks
+		var forward_belt: Vector2 = track_group.offsets if track_group else Vector2.ZERO
+		game._drive(1.0/60.0)
+		if wheels_rolled(game.player_wheels, forward_roll) \
+				or (track_group and track_group.offsets != forward_belt):
+			printerr("Rolling gear moved while stationary on ", tile.text)
+			quit(1)
+			return
 		Input.action_press("ui_up")
 		Input.action_press("ui_right", .35)
 		var before_last_frame: Vector3
 		for frame in 60:
 			before_last_frame = game.ambulance.global_position
-			game._drive(1.0/60.0)
+			if frame == 59:
+				forward_roll = wheel_bases(game.player_wheels)
+				forward_belt = track_group.offsets if track_group else Vector2.ZERO
+			if index == game.BULLDOZER or (index in [game.SNOWMOBILE, game.VOVLO_434] and frame == 59):
+				game._process(1.0 / 60.0)
+			else:
+				game._drive(1.0/60.0)
 		Input.action_release("ui_up")
 		Input.action_release("ui_right")
+		var forward_step: Vector3 = game.ambulance.global_position - before_last_frame
+		if index == game.SNOWMOBILE:
+			game._refresh_status()
+			if game.dash_speed.get_parent().name != "Instrument display" or game.speedometer_kmh <= 0 \
+					or game.dash_speed.text != game.tr("%d km/h") % game.speedometer_kmh:
+				printerr("Snowmobile display must show the measured road speed")
+				quit(1)
+				return
+		if index == game.VOVLO_434 and not check_vovlo_speed_needle(game, Vector2(forward_step.x, forward_step.z).length() * 60.0):
+			quit(1)
+			return
+		var forward_distance: float = forward_step.dot(-game.ambulance.global_basis.z)
+		if not check_roll(game.player_wheels,forward_roll,forward_distance,-game.ambulance.global_basis.z,tile.text) \
+				or not check_belt_roll(track_group,forward_belt,1.0,tile.text):
+			quit(1)
+			return
+		if index == game.XC60_POLICE:
+			var wheel: Node3D = game.cabin_wheel
+			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
+			assert(wheel.has_node("Patrol steering rim") and wheel.has_node("Patrol steering controls"))
+		if index == game.WHEEL_LOADER:
+			var wheel: Node3D = game.cabin_wheel
+			assert(not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
+			var cushion := game.vehicle_model.find_child("Operator seat cushion", true, false) as MeshInstance3D
+			var hips := game.road_driver.get_node("TrouserSeat") as MeshInstance3D
+			var seat_top := cushion.to_global(Vector3(0, cushion.get_aabb().end.y, 0))
+			var wheel_axis: Vector3 = wheel.global_basis * game.cabin_wheel_axis
+			var toward_seat := seat_top - wheel.global_position
+			toward_seat.y = 0.0
+			assert(absf(wheel.global_position.y - seat_top.y - .38) < .02)
+			assert(wheel_axis.dot(toward_seat.normalized()) > .3 and wheel_axis.y > .7)
+			var original_avatar: bool = game.play_as_alma
+			for alma in [false, true]:
+				game.play_as_alma = alma
+				game._apply_player_appearance()
+				game._refresh_ui()
+				var hip_bottom := hips.to_global(Vector3(0, hips.get_aabb().position.y, 0))
+				assert(absf(hip_bottom.y - seat_top.y + .02) < .006)
+				assert(game.road_driver.get_node("CarLegs").visible)
+				var arms: Array = game.road_driver.get_meta("arms")
+				for hand_index in arms.size():
+					var palm: Node3D = arms[hand_index].get_node("Hand")
+					var grip := wheel.to_global(Vector3.RIGHT * game.grip_radius * (-1 if hand_index == 0 else 1))
+					assert(palm.to_global(game.PALM_GRIP).distance_to(grip) < .005)
+			game.play_as_alma = original_avatar
+			game._apply_player_appearance()
+			game._refresh_ui()
 		var travel: float = start.origin.distance_to(game.ambulance.position)
 		var turn: float = start.basis.z.angle_to(game.ambulance.basis.z)
 		if game.vehicle_index != index or travel < .3 or turn < .005:
 			printerr("Menu driving failed for ",tile.text," distance=",travel," turn=",turn)
 			quit(1)
 			return
+		if index == game.BULLDOZER:
+			var step: Vector3 = game.ambulance.global_position - before_last_frame
+			var kmh := Vector2(step.x, step.z).length() * 216.0
+			var needle: float = game.speedometer_needle.rotation_degrees
+			if kmh < 1.0 or game.speedometer_kmh != roundi(kmh) or absf(needle - (150.0 + 8.0 * kmh)) > .01:
+				printerr("Bulldozer speedometer did not match its actual movement")
+				quit(1)
+				return
+		if index == game.GULLWING:
+			var wheel: Node3D = game.cabin_wheel
+			if wheel == null or wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
+					or not wheel.find_child("Steering wheel rim*", false, false) \
+					or not wheel.find_child("Steering hub", false, false):
+				printerr("Gullwing steering must turn the rim and hub together")
+				quit(1)
+				return
+		if index in [game.FOORD_T, game.WILLIS_JIP]:
+			var wheel: Node3D = game.cabin_wheel
+			if wheel == null or wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
+					or not wheel.has_node("Steering wheel rim") or not wheel.has_node("Steering wheel crossbar"):
+				printerr("Classic steering rim and crossbar must turn together on ", tile.text)
+				quit(1)
+				return
+			var seat_offset: Vector3 = game.road_driver_mount.to_local(wheel.global_position) - game.road_driver.position
+			if absf(seat_offset.x) > .09:
+				printerr("Classic driver is not aligned with the wheel on ", tile.text)
+				quit(1)
+				return
+		if index == game.HUNTSMAN:
+			var bar: Node3D = game.cabin_wheel
+			if not bar or bar.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
+					or bar.find_children("ATV control grip*", "MeshInstance3D", false, false).size() != 2:
+				printerr("ATV grips must turn with the handlebar")
+				quit(1)
+				return
 		if not game.road_driver.is_visible_in_tree():
 			printerr("Missing driver in exterior driving view for ", tile.text)
 			quit(1)
@@ -327,7 +662,7 @@ func check_gallery() -> void:
 				printerr("Passaro must retain its white enamel and centered ARASH plates in both game models")
 				quit(1)
 				return
-		if index in [0, 3, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.QUATTRO, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.A_TRACTOR]:
+		if index in [0, 3, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.QUATTRO, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.A_TRACTOR, game.LADDER_TRUCK, game.XC60_POLICE]:
 			var spindle_pattern: String = {
 				0: "Windscreen wiper spindle*",
 				3: "Windscreen wiper spindle cap*",
@@ -338,6 +673,8 @@ func check_gallery() -> void:
 				game.VOVLO_434: "Wiper pivot*",
 				game.FAMILY_ESTATE: "Windscreen wiper spindle*",
 				game.A_TRACTOR: "Windscreen wiper spindle*",
+				game.LADDER_TRUCK: "Wiper pivot boot*",
+				game.XC60_POLICE: "Front wiper pivot*",
 			}[index]
 			if not check_wipers(game, spindle_pattern):
 				printerr("Wipers must swing around their modeled spindles and park after rain on ", tile.text)
@@ -357,10 +694,16 @@ func check_gallery() -> void:
 			printerr("Left indicator failed to flash or cancel on ", tile.text)
 			quit(1)
 			return
-		if tile.text in ["Saav 97", "BWM M3 E33"] or index in [0, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.SHOPPER, game.A_TRACTOR, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE]:
+		if tile.text in ["Saav 97", "BWM M3 E33"] or index in [0, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.SHOPPER, game.A_TRACTOR, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.XC60_POLICE, game.LADDER_TRUCK, game.SNOWMOBILE]:
 			var prefixes := ["Front amber indicator", "Rear indicator lens"]
+			if index == game.LADDER_TRUCK:
+				prefixes[0] = "Headlamp indicator lens"
+			if index == game.SNOWMOBILE:
+				prefixes = ["Snowmobile front indicator lens", "Snowmobile rear indicator lens"]
 			if index in [game.A_TRACTOR, game.VOVLO_434, game.FAMILY_ESTATE]:
 				prefixes.append("Side indicator lens")
+			if index == game.XC60_POLICE:
+				prefixes.append("Mirror indicator optic")
 			for lamps in [signals.left, signals.right]:
 				var names: Array = lamps.map(func(lamp: MeshInstance3D): return String(lamp.get_parent().name))
 				for prefix in prefixes:
@@ -368,6 +711,13 @@ func check_gallery() -> void:
 						printerr("An indicator is missing its modeled lens on ", tile.text)
 						quit(1)
 						return
+		if index == game.A_TRACTOR:
+			var parking_lenses: Array[Node] = game.vehicle_model.find_children("Front parking light lens*", "MeshInstance3D", true, false)
+			if parking_lenses.size() != 2 or parking_lenses.any(func(lens: MeshInstance3D):
+					return lens.has_node("Amber flash")):
+				printerr("A-tractor front indicators must leave both clear upper lenses separate")
+				quit(1)
+				return
 		if index == 0:
 			for wheel: Node3D in game.player_wheels:
 				if not wheel.find_child("Brake disc*", false, false) or wheel.get_parent().find_children("Ambulance brake caliper*", "MeshInstance3D", false, false).size() != 2:
@@ -456,7 +806,20 @@ func check_gallery() -> void:
 					printerr("DAM pickup wheel did not roll")
 					quit(1)
 					return
+				for pattern in ["Staggered tire tread*", "Wheel spoke*", "Wheel lug fastener*"]:
+					var count: int = wheel.find_children(pattern, "MeshInstance3D", true, false).size()
+					var required: int = {"Staggered tire tread*": 1, "Wheel spoke*": 8, "Wheel lug fastener*": 6}[pattern]
+					if count != required:
+						printerr("DAM pickup wheel did not carry its ", pattern)
+						quit(1)
+						return
 		if index == game.QUATTRO:
+			for wheel: Node3D in game.player_wheels:
+				for pattern in ["Tyre valve stem*", "Tyre valve cap*"]:
+					if wheel.find_children(pattern, "MeshInstance3D", true, false).size() != 1:
+						printerr("Sport Kvattro wheel did not carry its ", pattern)
+						quit(1)
+						return
 			if tile.text != "Audo Sport Kvattro" or not game.vehicle_model.find_child("Kvattro badge", true, false):
 				printerr("The Sport Kvattro needs its fictional name in the gallery and on the car")
 				quit(1)
@@ -483,7 +846,7 @@ func check_gallery() -> void:
 				printerr("Quattro steering wheel must lean toward the dash and turn around its tilted axis")
 				quit(1)
 				return
-		if index in [2, game.PUCH_DAKOTA, game.QUATTRO]:
+		if index in [2, game.TAXI, game.PUCH_DAKOTA, game.QUATTRO, game.GULLWING, game.FAMILY_ESTATE]:
 			var displacement: Vector3 = game.ambulance.global_position - before_last_frame
 			var actual_kmh := Vector2(displacement.x, displacement.z).length() * 216.0
 			var actual_angle: float
@@ -492,20 +855,28 @@ func check_gallery() -> void:
 				2:
 					actual_angle = game.driven_fire_locker.speed_needle.rotation.z
 					expected_angle = deg_to_rad(-135.0 + 270.0 * clampf(actual_kmh / 120.0, 0.0, 1.0))
+				game.TAXI:
+					actual_angle = game.taxi_speed_needle.rotation.z
+					expected_angle = deg_to_rad(270.0) * clampf(actual_kmh / 240.0, 0.0, 1.0)
 				game.PUCH_DAKOTA:
 					actual_angle = game.moped_speed_needle.rotation.y
 					expected_angle = deg_to_rad(-252.0) * clampf(actual_kmh / 40.0, 0.0, 1.0)
 				game.QUATTRO:
 					actual_angle = game.quattro_speed_needle.rotation.z
 					expected_angle = deg_to_rad(-252.0) * clampf(actual_kmh / 240.0, 0.0, 1.0)
+				game.GULLWING, game.FAMILY_ESTATE:
+					actual_angle = game.analog_speed_needle.rotation.z
+					var full_scale := 260.0 if index == game.FAMILY_ESTATE else 250.0
+					expected_angle = deg_to_rad(240.0) * clampf(actual_kmh / full_scale, 0.0, 1.0)
 			if not is_equal_approx(actual_angle, expected_angle):
 				printerr("The speedometer did not follow actual motion on ", tile.text)
 				quit(1)
 				return
-		if index in [2, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE]:
-			var lens_pattern: String = {2: "Swept transparent headlamp cover*", game.MINI_CABRIO: "Projector lens*", game.MULTUM: "Lower headlight lens*"}.get(index, "Headlight lens*")
+		if index in [2, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN]:
+			var lens_pattern: String = {2: "Swept transparent headlamp cover*", game.MINI_CABRIO: "Projector lens*", game.MULTUM: "Lower headlight lens*", game.LADDER_TRUCK: "Headlamp projector lens*", game.CONTINENTALE: "Headlamp lens*", game.MATREX: "Swept headlamp lens*", game.HUNTSMAN: "Convex lamp lens*"}.get(index, "Headlight lens*")
 			var lenses: Array = game.vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
-			if lenses.size() != (1 if index == game.SHOPPER else 2) or lenses.size() != game.headlights.size():
+			var expected_lenses: int = {game.SHOPPER: 1, game.CONTINENTALE: 4}.get(index, 2)
+			if lenses.size() != expected_lenses or lenses.size() != game.headlights.size():
 				printerr("Headlight count differs from vehicle body")
 				quit(1)
 				return
@@ -515,7 +886,7 @@ func check_gallery() -> void:
 					printerr("Headlight beam offset from lens")
 					quit(1)
 					return
-		if index in [game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE]:
+		if index in [game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN]:
 			for night in [true,false]:
 				game.time_mode = 1 if night else 0
 				game._update_daylight(0)
@@ -523,16 +894,44 @@ func check_gallery() -> void:
 					printerr("Beams and lenses did not follow the day/night setting on ", tile.text)
 					quit(1)
 					return
+		if index == game.A_TRACTOR:
+			var bulbs: Array[Node] = game.vehicle_model.find_children("Headlamp halogen capsule*", "MeshInstance3D", true, false)
+			var covers: Array[Node] = game.vehicle_model.find_children("Headlight lens*", "MeshInstance3D", true, false)
+			if bulbs.size() != 2 or covers.size() != 2 or game.headlights.size() != 2:
+				printerr("A-tractor must have two complete headlamp assemblies")
+				quit(1)
+				return
+			for night in [true, false]:
+				game.time_mode = int(night)
+				game._update_daylight(0)
+				var beams_match: bool = game.headlights.all(func(lamp: SpotLight3D): return lamp.visible == night)
+				var bulbs_match := bulbs.all(func(bulb: MeshInstance3D):
+					var light := bulb.get_active_material(0) as StandardMaterial3D
+					return light == game.projector_finish and (light.emission_energy_multiplier > 0) == night)
+				var covers_match := covers.all(func(cover: MeshInstance3D):
+					var glass := cover.get_active_material(0) as StandardMaterial3D
+					return glass.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and not glass.emission_enabled)
+				if not beams_match or not bulbs_match or not covers_match:
+					printerr("A-tractor bulbs and beams must switch together behind clear glass")
+					quit(1)
+					return
+		if index == game.LADDER_TRUCK:
+			var strips: Array[Node] = game.vehicle_model.find_children("Headlamp running strip*", "MeshInstance3D", true, false)
+			if strips.size() != 2 or not strips.all(func(strip: MeshInstance3D): return strip.get_active_material(0).emission_energy_multiplier > 0):
+				printerr("The ladder truck needs two illuminated daytime running strips")
+				quit(1)
+				return
 		if index == game.FAMILY_ESTATE:
 			var inner: Array[Node] = game.vehicle_model.find_children("Inner projector lens*", "MeshInstance3D", true, false)
 			if inner.size() != 2 or not inner.all(func(part: MeshInstance3D): return part.get_active_material(0) == game.projector_finish):
 				printerr("Both inner Passaro projectors must follow the headlight setting")
 				quit(1)
 				return
-		if index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE]:
+		if index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.CLASSIC_FASTBACK]:
 			var cars: Array[Node3D] = [game.vehicle_model]
-			if index == game.FAMILY_ESTATE:
+			if index in [game.FAMILY_ESTATE, game.CLASSIC_FASTBACK]:
 				cars.append(game.parked_cars[index])
+			var lamp_count := 1 if index == game.CLASSIC_FASTBACK else 2
 			for car in cars:
 				var plate := car.find_child("Rear registration plate", true, false) as MeshInstance3D
 				var diffusers := car.find_children("Rear plate lamp diffuser*", "MeshInstance3D", true, false)
@@ -543,17 +942,17 @@ func check_gallery() -> void:
 						printerr("Registration plate must retain its colour and follow the day/night setting on ", tile.text)
 						quit(1)
 						return
-					if index == game.FAMILY_ESTATE:
+					if index in [game.FAMILY_ESTATE, game.CLASSIC_FASTBACK]:
 						var spotlights := car.find_children("Rear plate spotlight*", "SpotLight3D", true, false)
-						if spotlights.size() != 2 or not spotlights.all(func(light: SpotLight3D): return (light.light_energy > 0.0) == night):
-							printerr("Both Passaro plate spotlights must follow the day/night setting")
+						if spotlights.size() != lamp_count or not spotlights.all(func(light: SpotLight3D): return (light.light_energy > 0.0) == night):
+							printerr("Plate spotlights must follow the day/night setting on ", tile.text)
 							quit(1)
 							return
-					if diffusers.size() != 2 or not diffusers.all(func(lens: MeshInstance3D): return lens.material_override and (lens.material_override.emission_energy_multiplier > 0) == night):
-						printerr("Both registration lamps must follow the day/night setting on ", tile.text)
+					if diffusers.size() != lamp_count or not diffusers.all(func(lens: MeshInstance3D): return lens.material_override and (lens.material_override.emission_energy_multiplier > 0) == night):
+						printerr("Registration lamps must follow the day/night setting on ", tile.text)
 						quit(1)
 						return
-				if index in [game.MINI_CABRIO, game.FAMILY_ESTATE] and diffusers.any(func(lens: MeshInstance3D): return lens.get_surface_override_material(0) == game.reverse_lens):
+				if index in [game.MINI_CABRIO, game.FAMILY_ESTATE, game.CLASSIC_FASTBACK] and diffusers.any(func(lens: MeshInstance3D): return lens.get_surface_override_material(0) == game.reverse_lens):
 					printerr("A plate lamp was also registered as a reversing lamp on ", tile.text)
 					quit(1)
 					return
@@ -574,8 +973,8 @@ func check_gallery() -> void:
 				game.play_as_alma = alma
 				game._refresh_ui()
 				var pose = game.road_driver.get_node("AlmaShopperLegs" if alma else "AxelShopperLegs")
-				for boot_index in [2,5]:
-					var boot: MeshInstance3D = pose.get_child(boot_index)
+				for boot_name in ["Left boot", "Right boot"]:
+					var boot: MeshInstance3D = pose.get_node(boot_name)
 					var bounds: AABB = (vehicle_frame*boot.global_transform)*boot.get_aabb()
 					var sole := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
 					if not pose.visible or absf(bounds.position.y-floor_bounds.end.y) > .025 or not mat_outline.encloses(sole):
@@ -599,13 +998,28 @@ func check_gallery() -> void:
 					return
 		Input.action_press("ui_down")
 		for frame in 90:
-			game._drive(1.0/60.0)
+			if index == game.BULLDOZER:
+				game._process(1.0 / 60.0)
+			else:
+				game._drive(1.0/60.0)
 		Input.action_release("ui_down")
+		if index == game.BULLDOZER and (game.speedometer_kmh != 0 or not is_equal_approx(game.speedometer_needle.rotation_degrees, 150.0)):
+			printerr("Bulldozer speedometer did not return to zero")
+			quit(1)
+			return
 		if not is_zero_approx(game.speed):
 			printerr("Holding the brake did not stop ", tile.text, " speed=", game.speed)
 			quit(1)
 			return
-		if index in [game.DAM_PICKUP, game.ELECTRIC_SEDAN, game.MULTUM, game.FAMILY_ESTATE]:
+		if index == game.TAXI and not is_zero_approx(game.taxi_speed_needle.rotation.z):
+			printerr("Taxi dashboard speedometer did not return to zero")
+			quit(1)
+			return
+		if index == game.FAMILY_ESTATE and not is_zero_approx(game.analog_speed_needle.rotation.z):
+			printerr("Passaro's dashboard speed needle did not return to zero")
+			quit(1)
+			return
+		if index in [game.DAM_PICKUP, game.ELECTRIC_SEDAN, game.MULTUM, game.FAMILY_ESTATE, game.GULLWING]:
 			var brake: StandardMaterial3D = game.player_brake_lens
 			var reverse: StandardMaterial3D = game.reverse_lens
 			if brake == null or reverse == null or not brake.has_meta("centre_lamp") or not brake.get_meta("centre_lamp").emission_enabled or brake.emission_energy_multiplier < 2.39 or reverse.emission_energy_multiplier > 0:
@@ -624,17 +1038,40 @@ func check_gallery() -> void:
 				quit(1)
 				return
 		if index == game.MOWER:
+			var gauge_wheels: Array = game.player_wheels.filter(func(wheel: Node3D): return wheel.has_meta("equipment_wheel"))
+			if gauge_wheels.size() != 2:
+				printerr("The mower requires four road wheels and two deck gauge wheels")
+				quit(1)
+				return
 			var tail_lenses: Array = game.vehicle_model.find_children("Mower rear lamp lens*", "MeshInstance3D", true, false)
 			if tail_lenses.size() != 2 or not game.player_brake_lens or game.player_brake_lens.emission_energy_multiplier < 2.39 or not tail_lenses.all(func(lens: MeshInstance3D): return lens.get_active_material(0) == game.player_brake_lens):
 				printerr("Both mower rear lenses must light when braking")
 				quit(1)
 				return
-		if index in [game.VOVLO_434, game.FAMILY_ESTATE]:
+		if index == game.CLASSIC_CRUISER:
+			var bullet_lenses: Array[Node] = game.vehicle_model.find_children("Ruby tail lens*", "MeshInstance3D", true, false)
 			var brake: StandardMaterial3D = game.player_brake_lens
-			var positions: Array[Node] = game.vehicle_model.find_children("Tail lamp position lens*", "MeshInstance3D", true, false)
-			var stops: Array[Node] = game.vehicle_model.find_children("Tail lamp brake lens*", "MeshInstance3D", true, false)
+			if bullet_lenses.size() != 4 or not brake or brake.emission_energy_multiplier < 2.39 \
+					or not bullet_lenses.all(func(lens: MeshInstance3D): return lens.get_active_material(0) == brake):
+				printerr("All four cruiser bullet lamps must light when braking")
+				quit(1)
+				return
+		if index in [game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.TAXI]:
+			var brake: StandardMaterial3D = game.player_brake_lens
+			var prefix := "Rear" if index == game.LADDER_TRUCK else "Tail lamp"
+			var positions: Array[Node] = game.vehicle_model.find_children(prefix + " position lens*", "MeshInstance3D", true, false)
+			var stops: Array[Node] = game.vehicle_model.find_children(prefix + " brake lens*", "MeshInstance3D", true, false)
 			var expected_lenses: int = 4 if index == game.FAMILY_ESTATE else 2
-			if not brake or not brake.has_meta("position_lamp") or positions.size() != expected_lenses or stops.size() != expected_lenses:
+			var expected_stops := expected_lenses
+			if index == game.TAXI:
+				positions = game.vehicle_model.find_children("Taxi lower red tail lens*", "MeshInstance3D", true, false)
+				positions.append_array(game.vehicle_model.find_children("Taxi upper pillar red lens*", "MeshInstance3D", true, false))
+				stops = game.vehicle_model.find_children("Taxi upper red carrier*", "MeshInstance3D", true, false)
+				expected_lenses = 4
+			if index == game.LADDER_TRUCK:
+				positions = positions.filter(func(lens: Node): return not "optic" in lens.name)
+				stops = stops.filter(func(lens: Node): return not "optic" in lens.name)
+			if not brake or not brake.has_meta("position_lamp") or positions.size() != expected_lenses or stops.size() != expected_stops:
 				printerr("Missing separate position and brake lenses on ", tile.text)
 				quit(1)
 				return
@@ -643,36 +1080,70 @@ func check_gallery() -> void:
 				printerr("Only the brake lenses should brighten while braking on ", tile.text)
 				quit(1)
 				return
-		if index == game.FAMILY_ESTATE:
+		if index in [game.FAMILY_ESTATE, game.TAXI]:
 			var strip := game.vehicle_model.find_child("Centre brake lamp", true, false) as MeshInstance3D
 			var glow: StandardMaterial3D = game.player_brake_lens.get_meta("centre_lamp")
 			if not strip or strip.get_active_material(0) != glow or glow.emission_energy_multiplier < 2.39:
-				printerr("Passaro's spoiler strip must use the active centre brake material")
+				printerr("The spoiler strip must use the active centre brake material")
 				quit(1)
 				return
-		var has_paired_reverse_lenses: bool = index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.REFUSE, game.MOWER, game.A_TRACTOR, game.FOOD_TRUCK, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE] or tile.text == "Saav 97"
+		var has_paired_reverse_lenses: bool = index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.REFUSE, game.MOWER, game.A_TRACTOR, game.FOOD_TRUCK, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.GULLWING, game.LADDER_TRUCK, game.TAXI] or tile.text == "Saav 97"
 		if has_paired_reverse_lenses:
-			var lenses: Array = game.vehicle_model.find_children("Reversing lens*", "MeshInstance3D", true, false)
+			var pattern: String = {game.LADDER_TRUCK: "Rear reversing lens*", game.TAXI: "Taxi lower reversing lens*"}.get(index, "Reversing lens*")
+			var lenses: Array = game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false).filter(func(lens: Node): return not "flute" in lens.name)
 			if lenses.size() != 2 or not game.reverse_lens or game.reverse_lens.emission_energy_multiplier > 0.0 or not lenses.all(func(lens: MeshInstance3D): return lens.get_active_material(0) == game.reverse_lens):
 				printerr("Expected two inactive reverse lenses when braking ", tile.text)
 				quit(1)
 				return
 		game._drive(1.0/60.0)
 		var stopped: Transform3D = game.ambulance.transform
+		var reverse_roll := wheel_bases(game.player_wheels)
+		var reverse_belt: Vector2 = track_group.offsets if track_group else Vector2.ZERO
 		Input.action_press("ui_down")
+		var before_reverse_frame: Vector3 = game.ambulance.global_position
 		for frame in 60:
-			game._drive(1.0/60.0)
+			before_reverse_frame = game.ambulance.global_position
+			if frame == 59:
+				reverse_roll = wheel_bases(game.player_wheels)
+				reverse_belt = track_group.offsets if track_group else Vector2.ZERO
+			if index == game.VOVLO_434 and frame == 59:
+				game._process(1.0/60.0)
+			else:
+				game._drive(1.0/60.0)
 		Input.action_release("ui_down")
+		var reverse_step: Vector3 = game.ambulance.global_position - before_reverse_frame
+		if index == game.VOVLO_434 and not check_vovlo_speed_needle(game, Vector2(reverse_step.x, reverse_step.z).length() * 60.0):
+			quit(1)
+			return
+		var reverse_distance: float = reverse_step.dot(-game.ambulance.global_basis.z)
+		if not check_roll(game.player_wheels,reverse_roll,reverse_distance,-game.ambulance.global_basis.z,tile.text) \
+				or not check_belt_roll(track_group,reverse_belt,-1.0,tile.text):
+			quit(1)
+			return
 		var reverse_travel: float = (game.ambulance.position - stopped.origin).dot(stopped.basis.z)
 		if reverse_travel < .3 or game.speed >= 0:
 			printerr("Reverse failed for ", tile.text, " distance=", reverse_travel)
 			quit(1)
 			return
+		if index == game.TAXI:
+			var reverse_kmh := Vector2(reverse_step.x, reverse_step.z).length() * 216.0
+			var expected_reverse_angle := deg_to_rad(270.0) * clampf(reverse_kmh / 240.0, 0.0, 1.0)
+			if not is_equal_approx(game.taxi_speed_needle.rotation.z, expected_reverse_angle):
+				printerr("Taxi dashboard speedometer did not follow reversing speed")
+				quit(1)
+				return
+		if index == game.FAMILY_ESTATE:
+			var reverse_kmh := Vector2(reverse_step.x, reverse_step.z).length() * 216.0
+			var expected_reverse_angle := deg_to_rad(240.0) * (reverse_kmh / 260.0)
+			if reverse_kmh <= 0.0 or not is_equal_approx(game.analog_speed_needle.rotation.z, expected_reverse_angle):
+				printerr("Passaro's dashboard needle did not show its speed while reversing")
+				quit(1)
+				return
 		if has_paired_reverse_lenses and game.reverse_lens.emission_energy_multiplier < 1.99:
 			printerr("Reverse lenses did not light on ", tile.text)
 			quit(1)
 			return
-		if index in [game.DAM_PICKUP, game.ELECTRIC_SEDAN, game.MULTUM, game.FAMILY_ESTATE]:
+		if index in [game.DAM_PICKUP, game.ELECTRIC_SEDAN, game.MULTUM, game.FAMILY_ESTATE, game.GULLWING, game.TAXI]:
 			if game.reverse_lens.emission_energy_multiplier < 1.99 or game.player_brake_lens.get_meta("centre_lamp").emission_enabled:
 				printerr("Reversing did not light the white lenses independently on ", tile.text)
 				quit(1)
@@ -682,6 +1153,10 @@ func check_gallery() -> void:
 				printerr("Quattro reverse lights did not activate independently")
 				quit(1)
 				return
+		if index == game.LADDER_TRUCK and game.player_brake_lens.emission_energy_multiplier > 0.0:
+			printerr("The ladder truck brake lenses must go dark while reversing")
+			quit(1)
+			return
 		Input.action_press("ui_left")
 		for frame in 20:
 			game._drive(1.0 / 60.0)
@@ -698,7 +1173,56 @@ func check_gallery() -> void:
 			printerr("Indicators did not cancel after straightening ", tile.text)
 			quit(1)
 			return
-	print("All ",game.VEHICLE_NAMES_ALL.size()," road vehicles started, moved, steered, braked and reversed from the picture menu.")
+		if index == game.GULLWING:
+			Input.action_press("ui_up")
+			for frame in 40:
+				game._process(1.0 / 60.0)
+			Input.action_release("ui_up")
+			if is_zero_approx(game.analog_speed_needle.rotation.z) or game.speedometer_kmh <= 0:
+				printerr("Gullwing recovery test needs both speedometers to show motion")
+				quit(1)
+				return
+			game._recover_position()
+			if not is_zero_approx(game.analog_speed_needle.rotation.z) or game.speedometer_kmh != 0:
+				printerr("Recovering the Gullwing must immediately reset both speedometers")
+				quit(1)
+				return
+		if index in game.DRIVER_VIEW_VEHICLES:
+			game.speed = 0.0
+			var previous_alma: bool = game.play_as_alma
+			for alma in [false, true]:
+				game.play_as_alma = alma
+				game._refresh_ui()
+				var driver_scale: float = game.road_driver.scale.y
+				var character := "Alma" if alma else "Axel"
+				game.camera_button.pressed.emit()
+				if not game.cockpit_view or game.road_driver.is_visible_in_tree():
+					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
+					quit(1)
+					return
+				game.camera_button.pressed.emit()
+				if game.cockpit_view or not game.road_driver.is_visible_in_tree() \
+						or not is_equal_approx(game.road_driver.scale.y, driver_scale):
+					printerr("Exterior camera must restore the seated player on ", tile.text, " for ", character)
+					quit(1)
+					return
+			game.play_as_alma = previous_alma
+			game._refresh_ui()
+		if index == game.GULLWING:
+			var parked: Node3D = game.parked_cars[index]
+			game.speed = 0.0
+			var parked_at: Vector3 = game.ambulance.global_position
+			game.seat_button.pressed.emit()
+			if not game.walker.visible or not parked.visible or game.ambulance.visible or not parked.global_position.is_equal_approx(parked_at):
+				printerr("Could not exit and park the gullwing coupe")
+				quit(1)
+				return
+			game.seat_button.pressed.emit()
+			if game.walker.visible or parked.visible or not game.ambulance.visible or game.vehicle_index != index:
+				printerr("Could not re-enter the parked gullwing coupe")
+				quit(1)
+				return
+	print("Checked ",road_indices.size()," road vehicles that started, moved, steered, braked and reversed from the picture menu.")
 	for extra in game.EXTRA_GALLERY_NAMES.size():
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + extra)
@@ -792,4 +1316,158 @@ func check_gallery() -> void:
 				quit(1)
 				return
 	print("All three special vehicle pictures launched their driving activities.")
-	game._finish_quit()
+	game.mode = "menu"
+	game.time_mode = 1
+	game._update_daylight(0.0)
+	game._on_vehicle_selected(game.FAMILY_ESTATE)
+	game.start_button.pressed.emit()
+	if game.estate_instrument_lights.size() != 3 \
+			or not game.estate_instrument_lights.all(func(finish: StandardMaterial3D): return finish.emission_energy_multiplier > 0.0):
+		printerr("Entering the Passaro at night must immediately light the dashboard")
+		quit(1)
+		return
+	game.time_mode = 0
+	game._update_daylight(0.0)
+	if game.estate_instrument_lights.any(func(finish: StandardMaterial3D): return finish.emission_energy_multiplier > 0.0):
+		printerr("Passaro instrument lights must switch off in daylight")
+		quit(1)
+		return
+	game.mode = "menu"
+	game._on_vehicle_selected(game.GULLWING)
+	if not game.estate_instrument_lights.is_empty():
+		printerr("Leaving the Passaro must release its dashboard light materials")
+		quit(1)
+		return
+	game._finish_quit(false)
+
+
+func check_teslo_roof(game: Node) -> bool:
+	var cabin := game.vehicle_model.find_child("Cabin", true, false) as MeshInstance3D
+	if not cabin:
+		printerr("Teslo Model Z is missing its cabin")
+		return false
+	var bounds := cabin.get_aabb()
+	var origin := Vector3(bounds.get_center().x, bounds.end.y + .1, bounds.get_center().z)
+	var roof: Material
+	var highest := -INF
+	for surface in cabin.mesh.get_surface_count():
+		var arrays := cabin.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i in range(0, indices.size(), 3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(origin, Vector3.DOWN,
+				vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]])
+			if hit != null and hit.y > highest:
+				highest = hit.y
+				roof = cabin.get_active_material(surface)
+	var paint := roof as StandardMaterial3D
+	if not paint or paint.resource_name != "electric_sedan enamel" or paint.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		printerr("Teslo Model Z must have opaque body paint on top of its cabin")
+		return false
+	return true
+
+
+func check_saav_driver_clearance(game: Node) -> bool:
+	var cabin := game.vehicle_model.find_child("Cabin", true, false) as MeshInstance3D
+	var hair := game.road_driver.get_node_or_null("Hair") as MeshInstance3D
+	if not cabin or not hair or not hair.is_visible_in_tree():
+		printerr("Saav 97 must have a visible driver inside the cabin")
+		return false
+	var head := (cabin.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
+	var crown := Vector3(head.get_center().x, head.end.y, head.get_center().z)
+	var faces := cabin.mesh.get_faces()
+	for i in range(0, faces.size(), 3):
+		if Geometry3D.ray_intersects_triangle(crown, Vector3.UP, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	printerr("The Saav 97 driver's head must sit below the roof surface")
+	return false
+
+
+func check_pickup_reverse_camera(game: Node) -> bool:
+	var lens := game.vehicle_model.find_child("Tailgate camera lens", true, false) as MeshInstance3D
+	var screen := game.vehicle_model.find_child("Central display", true, false) as MeshInstance3D
+	if not lens or not screen or not game.reverse_monitor or not game.reverse_feed or not game.dash_speed:
+		printerr("The pickup must have a rear lens and an in-cab display")
+		return false
+	game._toggle_camera_view()
+	if not game.cockpit_view:
+		printerr("The pickup must enter cockpit view through the normal camera control")
+		return false
+	game.speed = -1.0
+	game._refresh_status()
+	var position: Vector3 = game.reverse_camera.global_position
+	var lens_center := lens.to_global(lens.get_aabb().get_center())
+	var aligned: bool = position.distance_to(lens_center) < .04 \
+		and (-game.reverse_camera.global_basis.z).dot(game.ambulance.global_basis.z) > .95
+	var active: bool = game.reverse_monitor.visible and not game.dash_speed.visible and game.reverse_monitor.flip_h \
+		and game.reverse_monitor.global_position.distance_to(screen.global_position) < .05 \
+		and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+	game.speed = 1.0
+	game.speedometer_actor = game.ambulance
+	game.measured_speed = 10.0
+	game._refresh_status()
+	var stopped: bool = not game.reverse_monitor.visible and game.dash_speed.visible \
+		and game.dash_speed.text == game.tr("%d km/h") % 36 \
+		and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED
+	game.measured_speed = 0.0
+	game.speed = 0.0
+	game._toggle_camera_view()
+	if not aligned or not active or not stopped:
+		printerr("The pickup display did not switch correctly between the rear camera and measured speed")
+	return aligned and active and stopped
+
+
+func wheel_bases(wheels: Array[Node3D]) -> Array[Basis]:
+	var bases: Array[Basis] = []
+	for wheel in wheels:
+		bases.append(wheel.basis)
+	return bases
+
+func check_vovlo_speed_needle(game: Node, metres_per_second: float) -> bool:
+	var needle: Node3D = game.vovlo_speed_needle
+	var angle := 4.482 * clampf(metres_per_second * 3.6 / 180.0, 0.0, 1.0)
+	if not needle or absf(angle_difference(needle.rotation.z,angle)) > .002:
+		printerr("Vovlo speed needle did not indicate measured travel")
+		return false
+	return true
+
+func wheel_roll(before: Basis, after: Basis) -> float:
+	# Measure the relative orientation so a change of Euler representation
+	# cannot flip the apparent rolling direction.
+	var step := after.orthonormalized() * before.orthonormalized().transposed()
+	return atan2(step.y.z, step.y.y)
+
+func wheels_rolled(wheels: Array[Node3D], before: Array[Basis]) -> bool:
+	for i in wheels.size():
+		if absf(wheel_roll(before[i], wheels[i].basis)) > .0001:
+			return true
+	return false
+
+func check_roll(wheels: Array[Node3D], before: Array[Basis], travel: float, forward: Vector3, vehicle: String) -> bool:
+	if not wheels.is_empty() and absf(travel) < .0001:
+		printerr("No chassis movement in the measured wheel frame for ", vehicle)
+		return false
+	for index in wheels.size():
+		var wheel := wheels[index]
+		var rotation := wheel_roll(before[index], wheel.basis)
+		var contact_motion := wheel.global_basis.x.normalized().cross(Vector3.DOWN)
+		var rearward := -contact_motion.dot(forward.normalized())
+		if rotation * rearward * signf(travel) <= .0001:
+			printerr("Incorrect wheel direction on ", vehicle, " at ", wheel.name)
+			return false
+		var wheel_travel := rotation * signf(rearward) * float(wheel.get_meta("radius"))
+		if absf(wheel_travel - travel) > .001:
+			printerr("%s wheel %s rolled %.5f m for %.5f m of travel" % [vehicle, wheel.name, wheel_travel, travel])
+			return false
+	return true
+
+func check_belt_roll(tracks: RefCounted, before: Vector2, direction: float, vehicle: String) -> bool:
+	if not tracks:
+		return true
+	var length: float = tracks.circuit.get_baked_length()
+	for side in tracks.belts.size():
+		var shift := wrapf(tracks.offsets[side]-before[side],-length*.5,length*.5)
+		if shift*direction <= .0001:
+			printerr("Incorrect belt direction on ",vehicle," at belt ",side)
+			return false
+	return true

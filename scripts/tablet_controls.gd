@@ -3,11 +3,13 @@ extends Control
 signal help_requested
 signal jump_requested
 signal brake_released
+signal layout_changed
 
 var steering := Node2D.new()
 var walking := Node2D.new()
 var pedals := Node2D.new()
 var pedal_pictures: Array[TextureRect] = []
+var pedal_touches := {}
 var arm_captions: Array[Label] = []
 var showing_arm_controls := false
 var help_pad: TouchScreenButton
@@ -23,8 +25,7 @@ func _ready() -> void:
 	_add_pad(steering, Vector2(84, 0), "▶", "pad_right")
 	_add_pad(walking, Vector2(0, -84), "▲", "pad_forward")
 	_add_pad(walking, Vector2(0, 0), "▼", "pad_back")
-	var brake := _add_pad(pedals, Vector2(-85, 0), "−", "pad_brake", preload("res://art/brake_pedal.svg"))
-	brake.released.connect(func(): brake_released.emit())
+	_add_pad(pedals, Vector2(-85, 0), "−", "pad_brake", preload("res://art/brake_pedal.svg"))
 	_add_pad(pedals, Vector2(0, 0), "+", "pad_accelerate", preload("res://art/accelerator_pedal.svg"))
 	help_pad = _add_pad(self, Vector2.ZERO, "✓", "")
 	help_pad.name = "HelpPad"
@@ -63,6 +64,12 @@ func _position_pads() -> void:
 	_position_pads_in(area)
 
 func _position_pads_in(area: Rect2) -> void:
+	if safe_area == area:
+		return
+	var release_pads := safe_area.has_area() and is_visible_in_tree()
+	if release_pads:
+		# Hiding the controls releases captured fingers before moving the pads.
+		hide()
 	safe_area = area
 	var left := Vector2(area.position.x + 130, area.end.y - 105)
 	steering.position = left
@@ -70,13 +77,17 @@ func _position_pads_in(area: Rect2) -> void:
 	pedals.position = Vector2(area.end.x - 62, left.y)
 	help_pad.position = pedals.position - Vector2(0, 90)
 	jump_pad.position = pedals.position
+	if release_pads:
+		show()
+	layout_changed.emit()
 
 func _add_pad(group: CanvasItem, center: Vector2, glyph: String, action_name: String, icon: Texture2D = null) -> TouchScreenButton:
 	var pad := TouchScreenButton.new()
 	if not action_name.is_empty():
 		pad.name = action_name
 	pad.position = center
-	pad.action = action_name
+	if not icon:
+		pad.action = action_name
 	var hitbox := RectangleShape2D.new()
 	hitbox.size = Vector2(78, 78)
 	pad.shape = hitbox
@@ -111,6 +122,53 @@ func _add_pad(group: CanvasItem, center: Vector2, glyph: String, action_name: St
 	if icon:
 		caption.hide()
 		arm_captions.append(caption)
-	pad.pressed.connect(func(): face.modulate = Color("#84d6ff"))
-	pad.released.connect(func(): face.modulate = Color.WHITE)
+	if icon:
+		pedal_touches[pad] = {"fingers": {}, "face": face}
+		pad.visibility_changed.connect(func():
+			if not pad.is_visible_in_tree():
+				_release_pedal(pad)
+		)
+		pad.tree_exiting.connect(_release_pedal.bind(pad))
+	else:
+		pad.pressed.connect(func(): face.modulate = Color("#84d6ff"))
+		pad.released.connect(func(): face.modulate = Color.WHITE)
 	return pad
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventScreenTouch:
+		return
+	for pad: TouchScreenButton in pedal_touches:
+		if not pad.is_visible_in_tree():
+			continue
+		var fingers: Dictionary = pedal_touches[pad].fingers
+		if event.is_canceled() or not event.pressed:
+			if fingers.erase(event.index) and fingers.is_empty():
+				_set_pedal_pressed(pad, false)
+		elif Rect2(-pad.shape.size / 2, pad.shape.size).has_point(
+				pad.get_global_transform_with_canvas().affine_inverse() * event.position):
+			if fingers.is_empty():
+				_set_pedal_pressed(pad, true)
+			fingers[event.index] = true
+			get_viewport().set_input_as_handled()
+
+func _set_pedal_pressed(pad: TouchScreenButton, pressed: bool) -> void:
+	var face: Panel = pedal_touches[pad].face
+	face.modulate = Color("#84d6ff") if pressed else Color.WHITE
+	if pressed:
+		Input.action_press(pad.name)
+	else:
+		Input.action_release(pad.name)
+		if pad.name == &"pad_brake":
+			brake_released.emit()
+
+func has_held_pedal() -> bool:
+	for state: Dictionary in pedal_touches.values():
+		if not state.fingers.is_empty():
+			return true
+	return false
+
+func _release_pedal(pad: TouchScreenButton) -> void:
+	var fingers: Dictionary = pedal_touches[pad].fingers
+	if not fingers.is_empty():
+		fingers.clear()
+		_set_pedal_pressed(pad, false)

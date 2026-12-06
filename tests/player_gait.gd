@@ -85,10 +85,21 @@ func check_gait() -> void:
 			var double_support := false
 			var flight := false
 			var measured_steps := 0
+			var min_arm_gap := INF
+			var max_arm_gap := -INF
+			var elbow_total := 0.0
 			for frame in 180:
 				var previous_half := floori(gait.phase * 2.0)
 				game._animate_steps(player, speed / 120.0, 1.0 / 120.0)
+				if frame % 4 == 0 and not cuffs_clear_soles(gait):
+					printerr("A trouser cuff passed through a shoe sole at ", speed, " m/s, Alma=", alma)
+					quit(1)
+					return
 				if frame < 30: continue
+				var arm_gap: float = gait.arms[0].rotation.x - gait.arms[1].rotation.x
+				min_arm_gap = minf(min_arm_gap, arm_gap)
+				max_arm_gap = maxf(max_arm_gap, arm_gap)
+				elbow_total += gait.elbows[0].get_bone_pose_rotation(1).get_angle()
 				if floori(gait.phase * 2.0) != previous_half:
 					measured_steps += 1
 				var contacts := 0
@@ -99,6 +110,13 @@ func check_gait() -> void:
 						contacts += 1
 				double_support = double_support or contacts == 2
 				flight = flight or contacts == 0
+			var average_elbow := elbow_total / 150.0
+			var sprinting: bool = speed == game.Gait.RUN_SPEED
+			var swing_limit := .95 if sprinting else .45
+			if min_arm_gap > -swing_limit or max_arm_gap < swing_limit or (average_elbow > .7) != sprinting:
+				printerr("Arm swing or elbow flex did not match the gait at ", speed, " m/s")
+				quit(1)
+				return
 			if speed == game.Gait.WALK_SPEED and (measured_steps < 2 or measured_steps > 4):
 				printerr("Unexpected walking cadence: ", measured_steps, " steps in 1.25 seconds")
 				quit(1)
@@ -123,6 +141,20 @@ func check_gait() -> void:
 				printerr("Unexpected foot contact at ", speed, " m/s for Alma=", alma)
 				quit(1)
 				return
+		var last_running_phase: float = gait.phase
+		var sprint_elbow: float = gait.elbows[0].get_bone_pose_rotation(1).get_angle()
+		game._animate_steps(player, 0.0, 1.0 / 120.0)
+		var slowing_elbow: float = gait.elbows[0].get_bone_pose_rotation(1).get_angle()
+		if gait.phase != last_running_phase or absf(slowing_elbow - sprint_elbow) > .18:
+			printerr("An abrupt stop snapped the running pose or advanced the stride")
+			quit(1)
+			return
+		for frame in 60:
+			game._animate_steps(player, 0.0, 1.0 / 120.0)
+		if absf(gait.elbows[0].get_bone_pose_rotation(1).get_angle() - .15) > .03:
+			printerr("The arm did not relax after stopping")
+			quit(1)
+			return
 		var origin := player.position
 		game._animate_steps(player, -1.4 / 120.0, 1.0 / 120.0)
 		if gait.travel_direction <= 0.0 or gait.travel_direction >= 1.0:
@@ -220,4 +252,33 @@ func check_footsteps(game, player: Node3D) -> bool:
 	if game.footstep.playing:
 		printerr("Resuming replayed the previous footstep")
 		return false
+	return true
+
+
+func cuffs_clear_soles(gait: RefCounted) -> bool:
+	for side in 2:
+		var cloth: MeshInstance3D = gait.legs[side].get_child(0)
+		var shoe: MeshInstance3D = gait.shoes[side]
+		var rig: Skeleton3D = gait.knees[side]
+		rig.force_update_all_bone_transforms()
+		var shoe_space := shoe.global_transform.affine_inverse() * cloth.global_transform
+		var bounds := shoe.get_aabb()
+		var bind_transforms: Array[Transform3D] = []
+		for bind in cloth.skin.get_bind_count():
+			var pose := rig.get_bone_global_pose(cloth.skin.get_bind_bone(bind))
+			bind_transforms.append(shoe_space * pose * cloth.skin.get_bind_pose(bind))
+		for surface in cloth.mesh.get_surface_count():
+			var arrays := cloth.mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			for vertex in points.size():
+				var point := Vector3.ZERO
+				for influence in 4:
+					var slot := vertex * 4 + influence
+					point += (bind_transforms[bones[slot]] * points[vertex]) * weights[slot]
+				if point.y < bounds.position.y \
+						and point.x >= bounds.position.x and point.x <= bounds.end.x \
+						and point.z >= bounds.position.z and point.z <= bounds.end.z:
+					return false
 	return true

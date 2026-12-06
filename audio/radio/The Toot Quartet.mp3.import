@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://q8nxetckt784"
+path="res://.godot/imported/The Toot Quartet.mp3-32f99dd25c8e45334eafee61bf76b5cd.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/The Toot Quartet.mp3"
+dest_files=["res://.godot/imported/The Toot Quartet.mp3-32f99dd25c8e45334eafee61bf76b5cd.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

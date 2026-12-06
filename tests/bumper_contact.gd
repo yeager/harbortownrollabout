@@ -15,6 +15,11 @@ func check_contact() -> void:
 		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	var crash_setting := game.find_child("AllowCrashes", true, false) as CheckButton
+	if not game.allow_crashes or crash_setting == null or not crash_setting.button_pressed:
+		printerr("A fresh profile must default to breakable traffic signals")
+		quit(1)
+		return
 	for model: String in game.VEHICLE_SCENES_ALL:
 		var kg: float = mass.KG.get(model.get_file().get_basename(), 0)
 		if kg <= 0 or mass.road_response(kg, 75.0) >= mass.road_response(kg):
@@ -34,9 +39,31 @@ func check_contact() -> void:
 				printerr("Turned tow truck misclassified a post beside its body")
 				quit(1)
 				return
+	# The outer boxes overlap, but the diagonal approach clears the other lane.
+	var contact: Vector3 = game._traffic_body_contact(Vector3(-5.0, 0.0, 3.6), Vector3(.3, 0.0, .1),
+		Basis.looking_at(Vector3(.95, 0.0, .31)), Vector2(1.3, 4.65),
+		Basis.looking_at(Vector3.LEFT), Vector2(1.1, 2.4))
+	if contact.is_finite():
+		printerr("A diagonal tow truck hit a car that was clear in the other lane")
+		quit(1)
+		return
+	var traffic_pose := Transform3D(Basis.looking_at(Vector3.RIGHT), Vector3.ZERO)
+	var turning_truck := Transform3D(Basis.looking_at(Vector3(.8, 0, .6)), Vector3(.3, 0, 4.85))
+	var turn_gap: float = game._moving_vehicle_gap(traffic_pose, Vector2(1.1, 2.4),
+		turning_truck, Vector2(1.3, 4.65))
+	if is_finite(turn_gap):
+		printerr("Traffic waited for a car outside the turning lane")
+		quit(1)
+		return
+	contact = game._traffic_body_contact(Vector3(-8.0, 0.0, 0.0), Vector3(2.0, 0.0, 0.0),
+		Basis.looking_at(Vector3.RIGHT), Vector2(1.3, 4.65),
+		Basis.looking_at(Vector3.LEFT), Vector2(1.1, 2.4))
+	if not contact.is_equal_approx(Vector3(1.0, .475, 0.0)):
+		printerr("A genuine bumper contact lost its time or contact normal")
+		quit(1)
+		return
 	game._on_vehicle_selected(0) # Ambulance for the driving and braking checks.
 	game._start_game()
-	game.allow_crashes = true
 	var other: Dictionary = game.traffic_data.front()
 	game.traffic_data.clear()
 	game.traffic_data.append(other)
@@ -125,6 +152,9 @@ func check_contact() -> void:
 			quit(1)
 			return
 		game.roadside_solids.pop_back()
+	if not check_wall_speedometer(game, start):
+		quit(1)
+		return
 	for owner in [game.shoe_owner, game.cat_owner]:
 		var original: Vector3 = owner.position
 		owner.position = start + Vector3.RIGHT * 6
@@ -150,8 +180,443 @@ func check_contact() -> void:
 		printerr("Could not reverse from the Main street kerb")
 		quit(1)
 		return
-	print("Bumper contact and assisted forward and reverse stops passed.")
+	game.ambulance.rotation.y = -PI / 2.0
+	game.ambulance.position = start
+	game.speed = 9.0
+	game.lights_on = false
+	game.sound_on = false
+	var route := Curve3D.new()
+	route.add_point(start + Vector3.LEFT * 10.0)
+	route.add_point(start + Vector3.RIGHT * 50.0)
+	other.route = route
+	other.distance = 20.0
+	other.speed = 0.0
+	other.cruise = 2.0
+	game.traffic_data.append(other)
+	game._place_traffic(other)
+	game.mouse_gas = true
+	var largest_offset := 0.0
+	for frame in 80:
+		game._drive(1.0 / 60.0)
+		if other.speed > other.cruise + .1:
+			printerr("Closing player vehicle struck traffic while it was yielding")
+			quit(1)
+			return
+		game._update_traffic(1.0 / 60.0)
+		largest_offset = maxf(largest_offset, float(other.get("yield_offset", 0.0)))
+	if largest_offset < 1.0:
+		printerr("Ordinary traffic did not move aside for a closing player vehicle")
+		quit(1)
+		return
+	game.ambulance.position = start
+	game.speed = 9.0
+	other.distance = 20.0
+	other.speed = 0.0
+	other.yield_offset = 0.0
+	game._place_traffic(other)
+	var right_barrier := AABB(other.actor.position + Vector3(-4.0, -1.0, float(other.width) + .01),
+		Vector3(18.0, 3.0, 1.0))
+	game.roadside_solids.append(right_barrier)
+	for frame in 35:
+		game._update_traffic(1.0 / 60.0)
+	game.roadside_solids.pop_back()
+	if float(other.yield_offset) > -1.0 or game._traffic_bounds(other).intersects(right_barrier):
+		printerr("Traffic did not move left when an obstacle blocked its right side. Offset: ", other.yield_offset, ", target: ", other.yield_target)
+		quit(1)
+		return
+	game.ambulance.position = start + Vector3.LEFT * 35.0
+	game.speed = 0.0
+	var distance_before_return: float = other.distance
+	for frame in 120:
+		game._update_traffic(1.0 / 60.0)
+	if not is_zero_approx(float(other.yield_offset)) or not is_zero_approx(float(other.yield_target)) or other.distance <= distance_before_return or not is_equal_approx(other.actor.position.z, start.z):
+		printerr("Traffic did not return to its lane and keep driving after yielding")
+		quit(1)
+		return
+	game.traffic_data.clear()
+	var lamps: Array = game.street_signals.add_practice_head(start + Vector3.RIGHT * (game.front_reach + .8))
+	var head: Dictionary = game.street_signals.breakable_masts.back()
+	lamps[0].show()
+	game.allow_crashes = true
+	game.mouse_gas = false
+	game.ambulance.position = start
+	for frame in 240:
+		game.speed = .75
+		game._drive(1.0 / 60.0)
+	var mast_gap: float = head.bounds.position.x - game.ambulance.position.x - game.front_reach
+	if head.get("broken", false) or not game.roadside_solids.has(head.bounds) \
+			or mast_gap < -.001 or mast_gap > .10 or not is_zero_approx(game.speed):
+		printerr("A touch at walking pace must stop against the signal without breaking it: ", mast_gap)
+		quit(1)
+		return
+	for crashes in [false, true]:
+		crash_setting.button_pressed = crashes
+		var options := ConfigFile.new()
+		if game.allow_crashes != crashes or options.load(game.SETTINGS_PATH) != OK or options.get_value("driving", "allow_crashes") != crashes:
+			printerr("The collision setting was not applied and saved: ", crashes)
+			quit(1)
+			return
+		game.ambulance.position = start
+		game.speed = 5.0
+		game.mouse_gas = true
+		const FRAME_TIME := 1.0 / 60.0
+		for frame in 25:
+			var before: Vector3 = game.ambulance.global_position
+			game._process(FRAME_TIME)
+			var travel: Vector3 = game.ambulance.global_position - before
+			var actual_kmh := Vector2(travel.x, travel.z).length() * 3.6 / FRAME_TIME
+			var needle := 150.0 + 240.0 * clampf(actual_kmh / game.speedometer_range, 0.0, 1.0)
+			if game.speedometer_kmh != roundi(actual_kmh) or not is_equal_approx(game.speedometer_needle.rotation_degrees, needle):
+				printerr("Speedometer must follow actual travel during a traffic signal impact")
+				quit(1)
+				return
+		if not crashes and game.speedometer_kmh != 0:
+			printerr("Speedometer must show zero when the signal stops the vehicle")
+			quit(1)
+			return
+		if head.get("broken", false) != crashes or game.roadside_solids.has(head.bounds) == crashes or lamps[0].visible == crashes:
+			printerr("Traffic signal damage did not follow the collision setting: ", crashes)
+			quit(1)
+			return
+	var mast: Node3D = head.mast
+	var upright: Basis = head.upright_basis
+	var fall: Tween = head.fall
+	game._start_game()
+	if head.get("broken", false) or game.roadside_solids.count(head.bounds) != 1 \
+			or not mast.basis.is_equal_approx(upright) or not lamps[0].visible or fall.is_valid():
+		printerr("A new game did not restore the traffic signal and cancel its fall")
+		quit(1)
+		return
+	var diagonal := Transform3D(Basis(Vector3.UP, -PI / 4.0), start)
+	var narrow_miss := diagonal * Vector3(game.player_half_size.x + .25, 0, -game.front_reach - .3)
+	game.street_signals.add_practice_head(narrow_miss)
+	var diagonal_head: Dictionary = game.street_signals.breakable_masts.back()
+	var destination := diagonal * Vector3(0, 0, -.8)
+	if game.street_signals.strike_masts(diagonal, destination, game.player_half_size.x, game.front_reach, game.rear_reach):
+		printerr("The diagonal pass clipped a signal beyond the side of the vehicle")
+		quit(1)
+		return
+	diagonal.origin += diagonal.basis.x * .35
+	destination += diagonal.basis.x * .35
+	game.street_signals.strike_masts(diagonal, destination, game.player_half_size.x, game.front_reach, game.rear_reach)
+	if not diagonal_head.get("broken", false):
+		printerr("The diagonal pass did not break the signal when the bumper touched it")
+		quit(1)
+		return
+	var signals = game.street_signals
+	var damaged_head: Dictionary = signals.heads[1]
+	var remaining_head: Dictionary = signals.heads[3]
+	var center: Vector3 = damaged_head.bounds.get_center()
+	center.y = start.y
+	var strike_pose := Transform3D(Basis(Vector3.UP, -PI / 2.0), center - Vector3.RIGHT * 2.0)
+	if not signals.strike_masts(strike_pose, center, .8, 1.0, 1.0) or not damaged_head.get("broken", false):
+		printerr("The junction test did not strike its intended signal")
+		quit(1)
+		return
+	var fallen_mast: Node3D = damaged_head.mast
+	var west_fall: Tween = damaged_head.fall
+	west_fall.custom_step(.33)
+	var foot := Vector3(center.x, game._foot_height(center.x, center.z), center.z)
+	if fallen_mast.global_basis.y.dot(Vector3.UP) > .2 or not game._on_foot_clear(foot):
+		printerr("A fallen roadside signal must lower its mast and release the walking path")
+		quit(1)
+		return
+	var approach := Vector3(-20, 0, 1.85)
+	var zebra: Dictionary
+	for crossing: Dictionary in signals.street_crosswalks:
+		if crossing.center == Vector3(-12.0, 0, 0):
+			zebra = crossing
+			break
+	if zebra.is_empty():
+		printerr("Missing the western pedestrian crossing beside the damaged signal")
+		quit(1)
+		return
+	var across: Vector3 = zebra.axis
+	var curb: Vector3 = zebra.center + across * (zebra.curb_distance + .1)
+	for elapsed: float in [0.0, 6.5, 8.5]:
+		signals.elapsed = elapsed
+		signals.advance(0.0)
+		var active_lamp := 2 if elapsed == 0.0 else 1 if elapsed < 8.0 else 0
+		for index in range(3):
+			if damaged_head.lamps[index].visible or remaining_head.lamps[index].visible != (index == active_lamp):
+				printerr("A broken lamp relit, or the intact junction signal stopped cycling")
+				quit(1)
+				return
+		if is_inf(signals.red_clearance(approach, Vector3.RIGHT, 2.0)) != (elapsed == 0.0):
+			printerr("Damage to one signal disrupted the junction stop line")
+			quit(1)
+			return
+		var walk := elapsed == 8.5
+		for pedestrian_head: Dictionary in zebra.signals:
+			if pedestrian_head.figures[0].visible == walk or pedestrian_head.figures[1].visible != walk:
+				printerr("The pedestrian lights did not follow their phase beside the broken mast")
+				quit(1)
+				return
+		if signals.pedestrian_may_enter(curb, curb - across * .2) != walk:
+			printerr("The broken mast disrupted pedestrian passage")
+			quit(1)
+			return
+	var second_center: Vector3 = remaining_head.bounds.get_center()
+	second_center.y = start.y
+	var second_strike := Transform3D(Basis(Vector3.UP, PI / 2.0), second_center + Vector3.RIGHT * 2.0)
+	if not signals.strike_masts(second_strike, second_center, .8, 1.0, 1.0) or not remaining_head.get("broken", false):
+		printerr("The second boulevard signal did not break")
+		quit(1)
+		return
+	var crossing_route := Curve3D.new()
+	crossing_route.add_point(Vector3(-28, 0, 1.85))
+	crossing_route.add_point(Vector3(45, 0, 1.85))
+	other.route = crossing_route
+	other.cruise = 6.0
+	game.ambulance.hide()
+	game.traffic_data.append(other)
+	for elapsed: float in [0.0, 6.5, 7.5, 8.5, 14.5, 15.5, 0.0]:
+		signals.elapsed = elapsed
+		signals.advance(0.0)
+		other.distance = 0.0
+		other.speed = 0.0
+		game._place_traffic(other)
+		for frame in 600:
+			game._update_traffic(1.0 / 60.0)
+		var vehicle_x: float = other.actor.position.x
+		var obeyed_phase: bool = vehicle_x > 0.0 if elapsed == 0.0 else vehicle_x + other.length <= -signals.BOULEVARD_STOP_DISTANCE + .05
+		if not obeyed_phase or damaged_head.lamps.any(func(lamp: Node3D): return lamp.visible) \
+				or remaining_head.lamps.any(func(lamp: Node3D): return lamp.visible):
+			printerr("Traffic did not follow phase ", elapsed, " with two damaged masts; x=", vehicle_x)
+			quit(1)
+			return
+	game.traffic_data.clear()
+	signals.elapsed = 8.5
+	signals.advance(0.0)
+	game._start_game()
+	if damaged_head.get("broken", false) or not damaged_head.lamps[0].visible \
+			or damaged_head.lamps[1].visible or damaged_head.lamps[2].visible \
+			or game.roadside_solids.count(damaged_head.bounds) != 1:
+		printerr("A new trip must restore the junction mast with its current red phase")
+		quit(1)
+		return
+	signals.elapsed = 0.0
+	signals.advance(0.0)
+	if not damaged_head.lamps[2].visible or damaged_head.lamps[0].visible \
+			or not is_inf(signals.red_clearance(approach, Vector3.RIGHT, 2.0)):
+		printerr("The repaired junction signal did not turn green and release the stop line")
+		quit(1)
+		return
+	if not signals.strike_masts(strike_pose, center, .8, 1.0, 1.0) or not damaged_head.get("broken", false):
+		printerr("Could not damage the signal before saving")
+		quit(1)
+		return
+	var junction_upright: Basis = damaged_head.upright_basis
+	game.ambulance.position = approach
+	game._save_checkpoint()
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if game.mode != "playing" or not game.ambulance.position.is_equal_approx(approach) \
+			or damaged_head.get("broken", false) or not damaged_head.lamps[2].visible \
+			or not fallen_mast.basis.is_equal_approx(junction_upright) or game.roadside_solids.count(damaged_head.bounds) != 1:
+		printerr("Continuing a saved trip must restore the damaged signal once and retain the saved position")
+		quit(1)
+		return
+	game.mode = "menu"
+	game._on_vehicle_selected(game.FAMILY_ESTATE)
+	game.start_button.pressed.emit()
+	game.traffic_data.clear()
+	game.ambulance.rotation.y = -PI / 2
+	game.camera_button.pressed.emit()
+	if not game.cockpit_view or not is_instance_valid(game.analog_speed_needle) or not check_wall_speedometer(game, start):
+		quit(1)
+		return
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	if not check_recovery_police_contact(game):
+		quit(1)
+		return
+	if not check_wash_column_clearance(game):
+		quit(1)
+		return
+	if not check_breakable_street_furniture(game):
+		quit(1)
+		return
+	print("Bumper contact, traffic avoidance, breakable signals and assisted stops passed.")
 	game._finish_quit()
+
+func check_recovery_police_contact(game) -> bool:
+	game._on_vehicle_selected(game.RECOVERY)
+	game._start_game()
+	game.allow_crashes = true
+	var police: Dictionary = {}
+	for item: Dictionary in game.traffic_data:
+		if item.get("police", false):
+			police = item
+			break
+	if police.is_empty():
+		printerr("The angled recovery contact needs a traffic police car")
+		return false
+	var truck: Node3D = game.ambulance
+	var cruiser: Node3D = police.actor
+	game.traffic_data.clear()
+	game.traffic_data.append(police)
+	var origin := Vector3(105.42, -.02, -45.46)
+	var heading := Vector3(.874, 0, -.486).normalized()
+	truck.transform = Transform3D(Basis.looking_at(heading), origin)
+	cruiser.transform = Transform3D(Basis.looking_at(Vector3.LEFT), Vector3(111.75, -.02, -50.35))
+	police.speed = 0.0
+	var contact: Vector3 = game._traffic_body_contact(origin - cruiser.position, heading * 4.0,
+		truck.basis, game.player_half_size, cruiser.basis, Vector2(police.width, police.length))
+	if not contact.is_finite():
+		printerr("The angled recovery setup must put the cruiser across the tow truck's path")
+		return false
+	truck.position += heading * (contact.y * 4.0 - .005)
+	var stopped_at := truck.position
+	game.mouse_gas = true
+	game.speed = .5
+	game._drive(1.0 / 60.0)
+	game.mouse_gas = false
+	if truck.position.distance_to(stopped_at) > .001 or absf(game.speed) > .001:
+		printerr("The tow truck still has speed while pinned at the cruiser's corner")
+		return false
+	game.mouse_brake = true
+	for frame in 90:
+		game._drive(1.0 / 60.0)
+	game.mouse_brake = false
+	if (stopped_at - truck.position).dot(heading) <= 1.0:
+		printerr("The tow truck could not back away from the cruiser")
+		return false
+	print("The angled tow truck stopped at the cruiser and reversed clear.")
+	return true
+
+func check_breakable_street_furniture(game) -> bool:
+	game.mode = "menu"
+	game._on_vehicle_selected(game.LADDER_TRUCK)
+	game._start_game()
+	game.traffic_data.clear()
+	game.ambulance.rotation.y = -PI / 2.0
+	var origin: Vector3 = game.ambulance.position
+	var sign := game._signpost(origin + Vector3.RIGHT * (game.front_reach + .7), 0.0) as Node3D
+	var sign_entry: Dictionary = game.street_signals.breakable_furniture.back()
+	game.allow_crashes = true
+	game.allow_red_lights = true
+	for frame in 20:
+		game.speed = 6.0
+		game._drive(1.0 / 60.0)
+		if sign_entry.get("broken", false):
+			break
+	if not sign_entry.get("broken", false) or game.roadside_solids.has(sign_entry.bounds) or not sign.has_meta("broken_signal"):
+		printerr("The ladder truck must topple a street sign and remove its standing collision")
+		return false
+	var lamp_index: int = game.street_signals.breakable_furniture.find_custom(
+		func(entry: Dictionary) -> bool: return entry.mast.name.begins_with("Breakable street lamp"))
+	if lamp_index < 0:
+		printerr("Missing breakable street lamps")
+		return false
+	var lamp: Dictionary = game.street_signals.breakable_furniture[lamp_index]
+	var center: Vector3 = lamp.mast.position
+	var light: SpotLight3D = lamp.lamps[0]
+	light.show()
+	var approach := Transform3D(Basis(Vector3.UP, -PI / 2.0), center - Vector3.RIGHT * 3.0)
+	game.street_signals.strike_masts(approach, center, .8, 1.0, 1.0)
+	if not lamp.get("broken", false) or light.visible or game.roadside_solids.has(lamp.bounds):
+		printerr("A struck street lamp must topple, go dark and remove its standing collision")
+		return false
+	var fall: Tween = lamp.fall
+	fall.custom_step(.34)
+	if lamp.mast.basis.y.dot(Vector3.UP) > .25:
+		printerr("The broken lamp did not fall")
+		return false
+	game.mode = "menu"
+	game._start_game()
+	if lamp.get("broken", false) or sign_entry.get("broken", false) \
+			or lamp.mast.basis.y.dot(Vector3.UP) < .99 or sign.basis.y.dot(Vector3.UP) < .99 \
+			or game.roadside_solids.count(lamp.bounds) != 1 or game.roadside_solids.count(sign_entry.bounds) != 1:
+		printerr("A new game must restore both props upright with one collision each")
+		return false
+	return true
+
+
+func check_wash_column_clearance(game) -> bool:
+	game._on_vehicle_selected(game.RECOVERY)
+	game._start_game()
+	game.traffic_data.clear()
+	game.allow_crashes = true
+	var start := Vector3(-146.3625, -.015, 20.82265)
+	game.ambulance.position = start
+	game.ambulance.rotation.y = -.47
+	game.speed = 0.0
+	game.steering = 0.0
+	game.mouse_gas = true
+	for frame in 12:
+		game._drive(.05)
+	game.mouse_gas = false
+	var travel: float = game.ambulance.position.distance_to(start)
+	if travel < .20:
+		printerr("The wash column blocked the tow truck before contact, moved ", travel)
+		return false
+	game.free_drive = false
+	game.recovery_leg = 3
+	game._sync_recovery()
+	if game.casualty.get_parent() != game.ambulance or game._vehicle_payload() <= 0.0:
+		printerr("The wash-lane test needs the second car on the flatbed")
+		return false
+	game.ambulance.position = Vector3(-146.07, -.015, 20.82)
+	game.ambulance.rotation.y = 0.0
+	game._update_route_arrows()
+	var visible_arrows: Array = game.route_arrows.filter(func(arrow: Node3D): return arrow.visible)
+	if visible_arrows.size() < 3 or not visible_arrows.slice(0, 3).all(
+			func(arrow: Node3D): return absf(arrow.position.x + 146.07) < .08):
+		printerr("Loaded tow truck guidance did not keep clear of the wash column")
+		return false
+	game.speed = 0.0
+	game.steering = 0.0
+	game.allow_crashes = false
+	game.mouse_gas = true
+	for frame in 360:
+		game._drive(1.0 / 60.0)
+		if game.ambulance.position.z < 5.0:
+			break
+	game.mouse_gas = false
+	if game.ambulance.position.z >= 5.0:
+		printerr("The loaded tow truck could not clear the wash lane: ", game.ambulance.position)
+		return false
+	print("The loaded tow truck cleared the wash column and both posts in assisted driving mode.")
+	print("Tow truck cleared the empty corner of its bounding box beside the wash column.")
+	return true
+
+
+func check_wall_speedometer(game, start: Vector3) -> bool:
+	# Sample the HUD through the normal game update as the ambulance reaches a wall.
+	game.allow_crashes = true
+	game.ambulance.position = start
+	game.speed = 8.0
+	game.mouse_gas = true
+	game.roadside_solids.append(AABB(start + Vector3(game.front_reach + 2.0, -.2, -1.2), Vector3(.3, 2.5, 2.4)))
+	var saw_motion := false
+	var stationary_frames := 0
+	const STEP := 1.0 / 60.0
+	for frame in 90:
+		var before: Vector3 = game.ambulance.global_position
+		game._process(STEP)
+		var motion: Vector3 = game.ambulance.global_position - before
+		var kmh := Vector2(motion.x, motion.z).length() * 3.6 / STEP
+		var angle := 150.0 + 240.0 * clampf(kmh / game.speedometer_range, 0.0, 1.0)
+		if not game.speedometer_needle.is_visible_in_tree() or game.speedometer.text != game.tr("%d km/h") % roundi(kmh) or not is_equal_approx(game.speedometer_needle.rotation_degrees, angle):
+			printerr("Speedometer disagreed with ground motion during wall contact at frame ", frame)
+			return false
+		if game.analog_speed_needle:
+			var dash_angle := 240.0 * clampf(kmh / 260.0, 0.0, 1.0)
+			if not is_equal_approx(game.analog_speed_needle.rotation_degrees.z, dash_angle):
+				printerr("The Passaro dashboard needle disagreed with ground motion during wall contact")
+				return false
+		saw_motion = saw_motion or kmh > 1.0
+		stationary_frames = stationary_frames + 1 if is_zero_approx(kmh) else 0
+	game.roadside_solids.pop_back()
+	if not saw_motion or stationary_frames < 30:
+		printerr("Expected the vehicle to move, reach the wall and stay still with the accelerator held")
+		return false
+	print("Speedometer matched ground motion and held zero against a wall with the accelerator held.")
+	return true
 
 
 func drive_clear(game, start: Vector3, reverse := true) -> bool:

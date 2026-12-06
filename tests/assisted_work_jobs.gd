@@ -1,0 +1,194 @@
+extends SceneTree
+
+func _initialize() -> void:
+	check.call_deferred()
+
+func check() -> void:
+	var game = preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game._on_vehicle_selected(game.PUMP_TRUCK)
+	game.start_button.pressed.emit()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
+			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
+		printerr("The pump must show reverse guidance out of the bay")
+		quit(1)
+		return
+	var exit_point := Vector2(-174.5, 77.35)
+	game.ambulance.position = Vector3(exit_point.x,game._surface_height(exit_point.x,exit_point.y),exit_point.y)
+	game.ambulance.rotation.y = 1.01
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.x <= exit_point.x \
+			or game.turn_preview.text != tr("Reverse"):
+		printerr("Reverse guidance must stay visible through the last part of the pump bay exit")
+		quit(1)
+		return
+	var pad: Vector3 = game.ConstructionSite.PUMP_PAD
+	var lineup := Vector2(pad.x + 6.3, pad.z - 12.0)
+	game.ambulance.rotation.y = -PI*.5
+	game.ambulance.position = Vector3(pad.x,game._surface_height(pad.x,lineup.y),lineup.y)
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.x <= pad.x \
+			or game.turn_preview.text == tr("Reverse"):
+		printerr("The pump must guide the eastbound driver past the construction entrance")
+		quit(1)
+		return
+	game.ambulance.position = Vector3(lineup.x,game._surface_height(lineup.x,lineup.y),lineup.y)
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.x >= lineup.x \
+			or game.route_arrows[0].position.z <= lineup.y or game.turn_preview.text != tr("Reverse"):
+		printerr("At the lineup point the arrows must show the reverse turn into the construction entrance")
+		quit(1)
+		return
+	var near_pad := Vector2(pad.x - .80, pad.z - 4.65)
+	game.ambulance.rotation.y = 0.0
+	game.ambulance.position = Vector3(near_pad.x,game._surface_height(near_pad.x,near_pad.y),near_pad.y)
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.turn_preview.text != tr("Reverse"):
+		printerr("Reverse guidance must stay visible inside the generic arrival radius")
+		quit(1)
+		return
+	var approach_z := pad.z - 11.0
+	game.ambulance.position = Vector3(pad.x, game._surface_height(pad.x,approach_z), approach_z)
+	game.ambulance.rotation.y = 0.0
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= approach_z \
+			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
+		printerr("The pump must show reverse guidance from the avenue into the work bay")
+		quit(1)
+		return
+	Input.action_press("ui_down")
+	for frame in 480:
+		game._drive(1.0 / 60.0)
+		if game.ambulance.position.z >= pad.z - .28:
+			break
+	Input.action_release("ui_down")
+	for frame in 90:
+		game._drive(1.0 / 60.0)
+	if game.ambulance.position.distance_to(pad) >= .5 or absf(game.speed) >= .02:
+		printerr("The pump must be able to reverse off the avenue and stop at the work bay")
+		quit(1)
+		return
+	var balance: int = game.wallet
+	game._help_at_target()
+	for frame in 640:
+		game._drive(1.0 / 60.0)
+	if game.construction_site.pump_fill < 1.0 or game.wallet != balance + 20:
+		printerr("One press at the marked pump bay must deploy and complete the pour in gentle driving mode")
+		quit(1)
+		return
+	game._help_at_target()
+	for frame in 180:
+		game._drive(1.0 / 60.0)
+	if game.pump_boom.blocks_driving():
+		printerr("The pump must fold before the player leaves")
+		quit(1)
+		return
+
+	game.mode = "menu"
+	game._on_vehicle_selected(game.TIMBER_TRUCK)
+	game.start_button.pressed.emit()
+	balance = game.wallet
+	game._help_at_target()
+	for frame in 620:
+		game._drive(1.0 / 60.0)
+	if not game.timber_crane.loaded or not game.timber_loaded:
+		printerr("One press at the timber bay must load the log in gentle driving mode")
+		quit(1)
+		return
+	if not game.mission_marker.visible or game.phone.current_job != tr("Sawmill") \
+			or not game.route_arrows.any(func(arrow: Node3D) -> bool: return arrow.visible):
+		printerr("Loading must show the sawmill as the next stop")
+		quit(1)
+		return
+	game._update_route_arrows()
+	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
+			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
+		printerr("Loaded timber truck must show reverse guidance out of the bay")
+		quit(1)
+		return
+	game._help_at_target()
+	if OS.get_cmdline_user_args().has("--timber-route"):
+		if not drive_timber_to_sawmill(game):
+			quit(1)
+			return
+	else:
+		var sawmill: Vector3 = game.WorkVehicleYard.TIMBER_DELIVERY
+		game.ambulance.position = Vector3(-237.65, game._surface_height(-237.65, 46), 46)
+		game.ambulance.rotation.y = 0.0
+		game._update_route_arrows()
+		if not game.route_arrows[0].visible or absf(game.route_arrows[0].position.x + 237.65) > .05:
+			printerr("Loaded timber truck must cross the tracks at the street junction")
+			quit(1)
+			return
+		game.ambulance.position = Vector3(sawmill.x, game._surface_height(sawmill.x, 53), 53)
+		game.ambulance.rotation.y = PI
+		game._update_route_arrows()
+		if not game.route_arrows[0].visible or absf(game.route_arrows[0].position.x - sawmill.x) > .35:
+			printerr("Timber guidance did not line the truck up with the receiving bay")
+			quit(1)
+			return
+		game.ambulance.position = sawmill
+		game.ambulance.rotation.y = 0.0
+	game._help_at_target()
+	game._help_at_target()
+	if not game.timber_delivered or game._vehicle_payload() != 0.0 or game.wallet != balance + 20:
+		printerr("Timber handover must unload and pay once")
+		quit(1)
+		return
+	print("The boom aimed and poured, and the grapple collected, secured and delivered the log in gentle driving mode.")
+	game._finish_quit(false)
+
+func drive_timber_to_sawmill(game: Node) -> bool:
+	const STEP := 1.0 / 60.0
+	var car := game.ambulance as Node3D
+	var mill: Vector3 = game.WorkVehicleYard.TIMBER_DELIVERY
+	var arrow := Vector3.INF
+	var reverse := false
+	var crossed_tracks := false
+	var last := car.position
+	var stalled := 0.0
+	for frame in 15000:
+		var distance := Vector2(car.position.x - mill.x, car.position.z - mill.z).length()
+		if frame % 8 == 0:
+			game._update_route_arrows()
+			reverse = game.turn_preview.visible and game.turn_preview.text == tr("Reverse")
+			arrow = game.route_arrows[0].position if game.route_arrows[0].visible else Vector3.INF
+		if car.position.z > 37 and car.position.z < 46 and absf(car.position.x + 237.65) < 1:
+			crossed_tracks = true
+		var goal := mill if distance < 4.0 else arrow
+		game.mouse_gas = false
+		game.mouse_brake = false
+		if distance < .9 and absf(car.basis.z.z) > .94:
+			game.mouse_brake = game.speed > .06
+			if absf(game.speed) <= .06:
+				game.mouse_steering = 0.0
+				return crossed_tracks
+		elif goal.is_finite():
+			var offset := goal - car.position
+			offset.y = 0.0
+			var heading := car.basis.z * (1.0 if reverse else -1.0)
+			var error := heading.signed_angle_to(offset.normalized(), Vector3.UP)
+			game.mouse_steering = clampf(error * (2.4 if reverse else -2.4), -1.0, 1.0)
+			var pace := 1.6 if reverse else lerpf(5.5, 1.4, clampf(absf(error) * 2.1, 0.0, 1.0))
+			game.mouse_gas = not reverse and game.speed < minf(pace, maxf(.7, distance * .45))
+			game.mouse_brake = reverse and game.speed > -pace and not (game.brake_held and is_zero_approx(game.speed))
+		game._process(STEP)
+		if car.position.distance_to(last) > .3:
+			last = car.position
+			stalled = 0.0
+		else:
+			stalled += STEP
+		if stalled > 18:
+			break
+	printerr("Loaded timber truck stalled at ", car.position, ", next arrow ", arrow,
+		", heading ", -car.basis.z, ", speed ", game.speed, ", crossing wait ", game.waiting_for_clear_crossing)
+	var parked: Array[AABB] = game._visible_parked_bounds()
+	for obstacle: AABB in game._road_obstacles(parked):
+		if obstacle.grow(6.0).has_point(car.position):
+			print("Nearby road obstacle: ", obstacle)
+	var nearby_vehicles: Array = game.traffic_data + game.tram.road_cars
+	for item: Dictionary in nearby_vehicles:
+		if item.actor.position.distance_to(car.position) < 14.0:
+			print("Nearby traffic: ", item.model.scene_file_path, ", position ", item.actor.position, ", speed ", item.speed)
+	return false

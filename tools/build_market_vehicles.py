@@ -122,10 +122,10 @@ for side in (-1, 1):
                      (1.043,.478),(.970,.478),(.970,.506)]])
     v.profile_loft("Rolled front wing",lip,charcoal,root)
 cab_glass = v.material("Tinted cab glazing",(.21,.36,.39),.10,.16)
-cab_glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .31
+next(node for node in cab_glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .31
 cab_glass.surface_render_method = 'BLENDED'
 lamp_cover = v.material("Clear moulded polycarbonate",(.82,.90,.96),.04,.11)
-lamp_cover.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .16
+next(node for node in lamp_cover.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .16
 lamp_cover.surface_render_method = 'BLENDED'
 indicator = v.material("Amber indicator prism",(.94,.32,.025),.24,.24)
 roof_rings = []
@@ -392,7 +392,8 @@ box("Roof edging",(0,1.19,2.87),(2.26,3.99,.13),v.METAL)
 box("Service sill",(1.13,1.19,1.24),(.54,3.87,.08),v.METAL)
 # The two small sliding panes park at either end, leaving the pass open.
 service_glass = v.material("Clear service window",(.72,.86,.88),.03,.16)
-service_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value=.14
+service_shader = next(node for node in service_glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+service_shader.inputs["Alpha"].default_value = .14
 service_glass.surface_render_method='BLENDED'
 for track_z in [1.30,2.78]:
     box("Sliding window track",(1.065,1.19,track_z),(.065,3.83,.036),v.METAL,.008)
@@ -462,6 +463,24 @@ for x in [-.966,-.274]:
     box("Rain cap folded drip edge",(x,1.25,3.131),(.018,.824,.036),v.METAL,.006)
 box("Brushed steel splashback",(-.991,1.24,2.01),(.035,2.58,.81),v.METAL)
 box("Pass shelf",(.90,1.26,1.39),(.34,2.10,.045),v.METAL)
+# Recess the bowl into the counter, with room beside it to set down orders.
+box("Prep counter front",(.71,1.66,1.337),(.14,1.49,.065),v.METAL,.012)
+box("Prep counter rear",(.235,1.66,1.337),(.17,1.49,.065),v.METAL,.012)
+box("Clear prep worktop",(.48,1.35,1.337),(.34,.87,.065),v.METAL,.012)
+box("Worktop end return",(.48,2.29,1.337),(.34,.23,.065),v.METAL,.012)
+sink_rings = []
+for elevation, half_width, half_length in [(1.37,.17,.20),(1.344,.153,.184),(1.208,.113,.144)]:
+    sink_rings.append([(.48+dx*half_width,1.98+dy*half_length,elevation)
+                       for dx,dy in [(-1,-1),(1,-1),(1,1),(-1,1)]])
+v.profile_loft("Recessed wash bowl",sink_rings,v.METAL,root,close_ends=False)
+box("Sink bottom",(.48,1.98,1.198),(.228,.289,.021),v.METAL,.01)
+v.cylinder("Sink strainer",(.48,1.98,1.211),.038,.009,v.DARK,False,24,root)
+v.cylinder("Faucet mounting collar",(.235,1.98,1.374),.040,.033,v.METAL,False,24,root)
+v.pipe("Gooseneck faucet",[(.235,1.98,1.388),(.235,1.98,1.615),(.250,1.98,1.667),
+                          (.282,1.98,1.700),(.342,1.98,1.707),(.403,1.98,1.687),
+                          (.444,1.98,1.649),(.454,1.98,1.610)],.016,v.METAL,root)
+v.cylinder("Faucet aerator",(.454,1.98,1.610),.021,.028,v.METAL,False,24,root)
+rod("Faucet lever",(.235,1.98,1.439),(.235,2.058,1.463),.012,v.METAL)
 mustard = v.material("Mustard yellow",(.91,.49,.019),0,.46)
 kraft = v.material("Unbleached carton",(.60,.38,.19),0,.83)
 box("Spice shelf",(-.84,.90,2.12),(.28,.98,.032),v.METAL,.009)
@@ -706,7 +725,38 @@ for side in [-1,1]:
         port_end, port_end + Vector((side*.064, .018, -.016)),
         (side*.463,-2.056,.948), (side*.437,-1.975,.986), valve_end,
     ], .012)
+    rod("Front lift feed hose ferrule",port_end-Vector((side*.008,0,0)),
+        port_end+Vector((side*.023,.006,-.005)),.015,v.METAL,16)
+    return_port = cylinder_top.lerp(gland,.76)
+    return_end = return_port+Vector((side*.066,0,0))
+    rod("Front lift return port",return_port,return_end,.017,v.METAL,12)
+    return_valve = Vector((side*.372,-1.978,.956))
+    rod("Front lift return valve coupling",(side*.344,-1.978,.956),return_valve,
+        .017,v.METAL,12)
+    hydraulic_hose("Front lift hydraulic return",[
+        return_end,return_end+Vector((side*.052,.001,-.017)),
+        (side*.465,-2.105,.855),(side*.431,-2.014,.917),return_valve,
+    ],.011)
+    rod("Front lift return hose ferrule",return_end-Vector((side*.009,0,0)),
+        return_end+Vector((side*.021,.001,-.007)),.014,v.METAL,16)
+
 rod("Front linkage crossbar",(-.27,-2.34,.60),(.27,-2.34,.60),.038,v.BLACK)
+box("Front top link carrier plate", (0,-2.267,.973),
+    (.286,.058,.191),v.DARK,.014)
+for side in (-1,1):
+    v.profile_loft("Front top link clevis cheek", [
+        [(side*x,y,z) for y,z in (
+            (-2.283,.884),(-2.379,.918),(-2.417,.947),
+            (-2.417,1.012),(-2.388,1.053),(-2.283,1.066),
+        )]
+        for x in (.064,.094)
+    ],v.DARK,root,unwrap=True)
+    disc("Front top link pin washer",(side*.096,-2.373,.987),.031,.008,v.METAL)
+rod("Front top link removable pin",(-.105,-2.373,.987),(.112,-2.373,.987),
+    .021,v.METAL,20)
+disc("Front top link pin head",(-.109,-2.373,.987),.030,.015,v.METAL)
+box("Front top link pin keeper",(.117,-2.373,.987),
+    (.018,.043,.039),v.BLACK,.006)
 glazing = v.material("Blue-green laminated cab glass", (.070,.19,.18), .08,.17)
 next(node for node in glazing.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .43
 glazing.surface_render_method = 'BLENDED'
@@ -817,6 +867,19 @@ for gauge_x in (-.112,.112):
 box("Hydraulic lever console",(.47,.58,1.99),(.19,.41,.16),v.DARK,.025)
 rod("Hydraulic lever",(.47,.53,2.06),(.46,.48,2.21),.014,v.BLACK)
 box("Hydraulic lever grip",(.46,.48,2.22),(.062,.065,.076),v.DARK,.022)
+box("Transmission console",(-.47,.56,1.94),(.22,.40,.22),v.DARK,.03)
+for lever_y, grip_z, legend, grip_finish in (
+        (.43,2.25,"1  3\n2  R",v.BLACK),(.68,2.19,"H\nL",amber)):
+    box("Shift boot",(-.47,lever_y,2.062),(.13,.13,.055),v.RUBBER,.017)
+    rod("Transmission shift lever",(-.47,lever_y,2.08),(-.49,lever_y-.024,grip_z-.023),.013,v.METAL)
+    box("Shift pattern knob",(-.49,lever_y-.024,grip_z),(.11,.105,.047),grip_finish,.016)
+    bpy.ops.object.select_all(action="DESELECT")
+    label = v.text_obj("Gear position markings",legend,(-.49,lever_y-.024,grip_z+.024),
+                       .027,v.PAINT_WHITE if grip_finish == v.BLACK else v.BLACK,root=root,flat=True)
+    label.rotation_euler = (0,0,pi)
+    bounds = label.bound_box
+    label.location.x += (min(p[0] for p in bounds)+max(p[0] for p in bounds))/2
+    label.location.y += (min(p[1] for p in bounds)+max(p[1] for p in bounds))/2
 column_base = Vector((0,-.19,1.82))
 wheel_center = Vector((0,.18,2.19))
 column_axis = (wheel_center-column_base).normalized()
@@ -1063,6 +1126,33 @@ for s in [-1,1]:
             face.use_smooth=True
             face.material_index=int(face.index % (len(section)-1) >= (6 if y>0 else 3))
         guard.modifiers.new("Rolled edge","SOLIDIFY").thickness=.012 if y<0 else .025
+        if y > 0:
+            # Follow the lower rear edge before bending away from the tread.
+            flap_rows = []
+            for drop, setback, taper in ((-.025,-.02,1),(.025,.025,1),
+                                          (.17,.075,.99),(.36,.115,.96),(.48,.14,.90)):
+                for offset, rise in section:
+                    radius = r + rise
+                    flap_rows.append((x+s*w*offset*taper,
+                                      y+radius*sin(angle)+setback,
+                                      r+radius*cos(angle)-drop))
+            width = len(section)
+            flap_faces = [(i,i+1,i+width+1,i+width)
+                          for i in range(len(flap_rows)-width) if i % width < width-1]
+            flap_mesh = bpy.data.meshes.new("Rear splash guard")
+            flap_mesh.from_pydata(flap_rows, [], flap_faces if s < 0 else
+                                 [face[::-1] for face in flap_faces])
+            flap_mesh.materials.append(v.RUBBER)
+            flap = bpy.data.objects.new("Rear rubber splash guard", flap_mesh)
+            bpy.context.collection.objects.link(flap)
+            flap.parent = root
+            for face in flap_mesh.polygons:
+                face.use_smooth = True
+            flap.modifiers.new("Rubber sheet thickness", "SOLIDIFY").thickness = .023
+            for offset in (-.40, 0, .39):
+                fixing = Vector((x+s*w*offset,y+(r+.12)*sin(angle)+.035,
+                                 r+(r+.12)*cos(angle)-.035))
+                rod("Splash guard fixing",fixing,fixing+Vector((0,.027,0)),.019,v.METAL,12)
 # Rear implement carrier and linkage, between the large rear wheels.
 housing_sections = []
 for depth, width, bottom, top in [(1.44,.36,.75,1.48),(1.54,.42,.70,1.53),
@@ -1079,8 +1169,48 @@ for side in (-1,1):
 rod("Top link pivot pin",(-.13,2.03,1.40),(.13,2.03,1.40),.038,v.METAL)
 rod("Top link barrel",(0,2.03,1.40),(0,2.15,1.20),.058,v.DARK)
 rod("Top link adjuster",(0,2.15,1.20),(0,2.22,1.04),.033,v.METAL)
-rod("PTO guard",(0,1.89,.88),(0,2.07,.88),.138,v.BLACK)
-rod("PTO shaft",(0,2.07,.88),(0,2.17,.88),.066,v.METAL)
+# Form an open-bottom guard over the shaft so the coupling remains visible from behind.
+pto_arch = [radians(-23+226*step/24) for step in range(25)]
+guard_finish = v.material("PTO guard powder-coated steel",(.066,.073,.080),.16,.65)
+v.profile_loft("Pressed PTO shaft guard", [
+    [(radius*cos(angle),depth,.88+radius*sin(angle))
+     for radius,angles in ((outer,pto_arch),(outer-.011,list(reversed(pto_arch))))
+     for angle in angles]
+    for depth,outer in ((1.914,.138),(1.939,.158),(2.190,.155),(2.209,.151))
+],guard_finish,root,unwrap=True)
+rod("PTO shaft collar",(0,1.938,.88),(0,2.035,.88),.083,v.DARK,24)
+spline_angles = [tau*i/48 for i in range(48)]
+v.profile_loft("Machined PTO splined stub", [
+    [(radius* cos(angle),depth,.88+radius*sin(angle))
+     for index,angle in enumerate(spline_angles)
+     for radius in [scale*(.065 if index%8 in (2,3,4,5) else .055)]]
+    for depth,scale in ((2.024,.94),(2.044,1),(2.172,1),(2.183,.88))
+],v.METAL,root,unwrap=True)
+for side in (-1,1):
+    rod("PTO guard mounting screw",(side*.136,1.948,.928),
+        (side*.159,1.948,.928),.012,v.METAL,6)
+# Primitive UV names depend on Blender's locale. Keep the new parts mapped
+# when the tractor body is joined with meshes using either UV layer name.
+for part in root.children:
+    if "PTO" in part.name:
+        uv_layers = part.data.uv_layers
+        source_uv = uv_layers.active
+        for name in ("UVMap", "UV-karta"):
+            if name not in uv_layers:
+                target_uv = uv_layers.new(name=name,do_init=False)
+                for source_loop,target_loop in zip(source_uv.data,target_uv.data):
+                    target_loop.uv = source_loop.uv
+# The tow tongue sits below the PTO, clear of the implement hooks.
+box("Drawbar carrier",(0,1.90,.69),(.46,.29,.16),v.DARK,.03)
+box("Drawbar tongue",(0,2.11,.65),(.16,.52,.064),v.DARK,.025)
+for y in (1.99,2.31):
+    rod("Drawbar locking pin",(0,y,.548),(0,y,.745),.022,v.METAL,20)
+    rod("Drawbar pin shoulder",(0,y,.709),(0,y,.745),.036,v.METAL,24)
+    v.pipe("Drawbar pull ring",[(.039*cos(tau*i/24),y,.775+.039*sin(tau*i/24))
+                               for i in range(25)],.006,v.METAL,root)
+    rod("Drawbar keeper stem",(-.041,y,.568),(.044,y,.568),.006,v.METAL)
+    v.pipe("Drawbar keeper loop",[(.008+.038*cos(tau*i/24),y,.563+.023*sin(tau*i/24))
+                                  for i in range(25)],.005,v.METAL,root)
 for side in [-1,1]:
     rod("Lift rocker",(side*.30,1.64,1.40),(side*.44,1.98,1.38),.072,v.DARK)
     rod("Lift rod sleeve",(side*.44,1.98,1.38),(side*.48,2.00,.97),.064,v.BLACK)
@@ -1156,6 +1286,43 @@ mouth = [[(.69+radius*cos(tau*i/24),center_y+radius*sin(tau*i/24),height)
           for i in range(24)] for height,center_y,radius in
          [(2.95,-.60,.061),(2.95,-.60,.051),(2.88,-.55,.051)]]
 v.profile_loft("Exhaust outlet lip and bore",mouth,v.BLACK,root,close_ends=False)
+# An open rain flap leaves the rolled outlet visible below its counterbalanced lid.
+cap_steel = v.material("Oxidized exhaust cap steel", (.17,.18,.18), .62,.40)
+bpy.ops.mesh.primitive_torus_add(major_segments=48,minor_segments=10,
+    location=(.69,-.578,2.921),major_radius=.066,minor_radius=.007)
+clamp = bpy.context.object
+clamp.name = "Rain cap clamp ring"
+clamp.parent = root
+clamp.data.materials.append(cap_steel)
+for face in clamp.data.polygons:
+    face.use_smooth = True
+for side in (-1, 1):
+    cheek = box("Rain cap hinge cheek",(.69+side*.028,-.522,2.947),
+                (.014,.044,.061),cap_steel,.006)
+    cheek.rotation_euler.x = -.20
+rod("Rain cap hinge pin",(.645,-.518,2.973),(.735,-.518,2.973),.009,v.METAL,16)
+rod("Rain cap pin head",(.735,-.518,2.973),(.745,-.518,2.973),.012,cap_steel,6)
+cover = v.cylinder("Stamped exhaust rain flap",(.69,-.599,2.995),.071,.012,
+                   cap_steel,False,40,root)
+cover.rotation_euler.x = -.26
+arm = box("Rain cap counterweight arm",(.69,-.506,2.979),(.048,.080,.013),
+          cap_steel,.004)
+arm.rotation_euler.x = -.26
+box("Rain cap counterweight",(.69,-.469,2.965),(.045,.024,.027),cap_steel,.006)
+cap_parts = [part for part in root.children
+             if part.name.startswith(("Rain cap", "Stamped exhaust rain flap"))]
+for part in cap_parts:
+    bpy.ops.object.select_all(action="DESELECT")
+    part.select_set(True)
+    bpy.context.view_layer.objects.active = part
+    for modifier in list(part.modifiers):
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # Match the primitive UV layer name when the export joins the tractor body.
+    part.data.uv_layers.active.name = cover.data.uv_layers.active.name
 v.cylinder("Beacon rubber foot",(.62,1.16,3.318),.103,.05,v.RUBBER,False,24,root)
 v.cylinder("Beacon retaining collar",(.62,1.16,3.351),.093,.028,v.BLACK,False,24,root)
 beacon_lens = v.material("Amber beacon lens",(.98,.145,.006),.06,.18)

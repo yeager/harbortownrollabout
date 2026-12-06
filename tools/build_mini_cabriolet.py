@@ -262,11 +262,11 @@ cube("Centre console",(0,-.12,.56),(.19,.72,.19),trim,.052)
 oval("Gear lever",(0,-.36,.68),(.03,.032,.046),chrome)
 tube("Raked steering column",[(-.38,-.59,.855),(-.38,-.426,.916)],.035,shadow)
 center=Vector((-.38,-.423,.927))
-steer_ring=[center+Vector((.162*cos(a),.058*sin(a),.15*sin(a))) for a in [tau*i/48 for i in range(49)]]
-tube("Three spoke steering wheel",steer_ring,.016,trim)
+steer_ring=[center+Vector((.162*cos(a),-.058*sin(a),.15*sin(a))) for a in [tau*i/48 for i in range(49)]]
+tube("Three spoke steering wheel",steer_ring,.016,trim)["export_batch"] = "Three spoke steering wheel"
 oval("Airbag pad",center,(.06,.032,.05),trim)
 for k in [0,16,32]:
-    tube("Steering spoke",[center,steer_ring[k]],.013,chrome)
+    tube("Steering spoke",[center,steer_ring[k]],.013,chrome)["export_batch"] = "Steering spokes"
 oval("Round centre instrument surround",(0,-.488,.942),(.135,.020,.132),chrome)
 oval("Centre instrument face",(0,-.464,.945),(.120,.012,.116),shadow)
 cube("Instrument screen",(0,-.449,.946),(.148,.009,.072),pane,.004)

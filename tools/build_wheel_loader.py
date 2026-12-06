@@ -94,8 +94,18 @@ def tube(name, points, radius, finish, parent):
 
 
 # The waist remains open between two heavy independently steerable frames.
-profile("Cast rear counterweight", [(.1,.83),(.7,.55),(2.60,.59),(2.99,.80),
+counterweight = profile("Cast rear counterweight", [(.1,.83),(.7,.55),(2.60,.59),(2.99,.80),
         (3.02,1.46),(2.81,1.69),(.25,1.58)], -.9,.9,yellow,rear,.10)
+# Cast-in drain channels run from below the cooling grille to the rub rail.
+for x in (-.61,.61):
+    drain = profile("Counterweight drain cutter",
+                    [(2.972,1.315),(3.11,1.335),(3.11,.941),(2.947,.941),(2.963,1.0)],
+                    x-.044,x+.044,yellow,rear,.017)
+    cut = counterweight.modifiers.new("Cast drain channel", "BOOLEAN")
+    cut.object = drain
+    bpy.context.view_layer.objects.active = counterweight
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    bpy.data.objects.remove(drain, do_unlink=True)
 profile("Sloped engine bonnet", [(.93,1.32),(2.94,1.32),(2.93,1.80),
         (2.73,2.04),(1.55,2.19),(1.12,2.18)], -.84,.84,yellow,rear,.08)
 box("Rear radiator grille", (0,3.035,1.56),(1.50,.07,.50),charcoal,rear)
@@ -106,6 +116,14 @@ box("Volva radiator badge",(0,3.111,1.565),(.255,.035,.185),charcoal,rear,.014)
 for side in (-1,1):
     rod("Volva radiator chevron",(side*.083,3.140,1.614),(0,3.140,1.516),.011,chrome,rear)
 box("Rear bumper rub rail",(0,3.01,.90),(1.87,.13,.16),charcoal,rear)
+box("Rear tow bracket mount", (0,3.03,1.14), (.36,.12,.27), charcoal,rear,.022)
+for height in (1.025,1.245):
+    box("Rear tow clevis jaw", (0,3.18,height), (.235,.22,.059), steel,rear,.023)
+    for x in (-.143,.143):
+        v.cylinder("Tow bracket mounting bolt", (x,3.097,height), .026,.019,steel,False,6,rear).rotation_euler.x = math.pi/2
+pin("Vertical rear tow pin", (0,3.215,1.135), .031,.271,chrome,rear,False)
+pin("Tow pin cap", (0,3.215,1.282), .053,.029,charcoal,rear,False)
+rod("Tow pin handle",(-.067,3.215,1.299),(.067,3.215,1.299),.016,chrome,rear)
 for side in (-1,1):
     x=side*.857
     profile("Cooling louvre panel",[(1.42,1.84),(2.64,1.73),(2.69,1.90),(1.54,2.07)],
@@ -126,8 +144,15 @@ profile("Central oscillating frame",[(-2.43,.75),(-1.94,.55),(-.41,.78),
         (-.12,1.00),(-.49,1.39),(-1.09,1.46),(-2.39,1.11)],-.47,.47,yellow,front,.06)
 pin("Waist pivot",(0,-.18,1.06),.24,.51,charcoal,front,False)
 for side in (-1,1):
-    rod("Steering jack",(side*.63,.42,.87),(side*.65,-.57,.91),.09,charcoal,rear)
-    rod("Steering piston",(side*.65,-.51,.91),(side*.66,-1.02,.92),.052,chrome,front)
+    suffix = "Left" if side < 0 else "Right"
+    foot, head = (side*.63,.42,.87), (side*.66,-1.02,.92)
+    pivot("SteeringFoot"+suffix,foot,rear)
+    pivot("SteeringHead"+suffix,head,front)
+    rod("SteeringBarrel"+suffix,foot,(side*.65,-.47,.90),.09,charcoal,rear)
+    rod("SteeringRod"+suffix,(side*.65,-.41,.90),head,.052,chrome,rear)
+    for point, frame in ((foot,rear),(head,front)):
+        pin("Steering clevis pin",point,.067,.151,steel,frame,False)
+        box("Steering clevis mount",point,(.18,.172,.13),yellow,frame,.023)
     for step in range(3):
         box("Cab access tread",(side*(.85+.07*(2-step)),.25,.58+.27*step),
             (.30,.59,.075),charcoal,rear,.012)
@@ -207,9 +232,30 @@ box("Yellow roof crown",(0,.22,3.38),(1.48,1.60,.055),yellow,rear,.025)
 box("Operator seat cushion",(0,.43,2.02),(.49,.48,.12),v.BLACK,rear,.055)
 seat=box("Operator seat back",(0,.62,2.31),(.49,.12,.53),v.DARK,rear,.055)
 seat.rotation_euler.x=-.12
-rod("Steering column",(0,-.16,1.71),(0,-.13,2.19),.046,charcoal,rear)
-bpy.ops.mesh.primitive_torus_add(major_radius=.18,minor_radius=.019,location=(0,-.13,2.19),rotation=(.45,0,0))
-steering=bpy.context.object; steering.name="Steering wheel"; steering.data.materials.append(v.BLACK);v.attach(steering,rear)
+wheel_center = Vector((0,.06,2.46))
+wheel_tilt = -.52
+rod("Steering column",(0,-.365,1.71),wheel_center,.046,charcoal,rear)
+bpy.ops.mesh.primitive_torus_add(major_radius=.18,minor_radius=.019,
+                                location=wheel_center,rotation=(wheel_tilt,0,0))
+steering = bpy.context.object
+steering.name = "Steering wheel"
+steering.data.materials.append(v.BLACK)
+v.attach(steering,rear)
+hub = pin("Steering wheel center",wheel_center,.063,.040,charcoal,rear,False)
+hub.rotation_euler.x = wheel_tilt
+for angle in (math.radians(30), math.radians(150), math.radians(270)):
+    radial = Vector((math.cos(angle),math.sin(angle)*math.cos(wheel_tilt),
+                     math.sin(angle)*math.sin(wheel_tilt)))
+    rod("Steering wheel spoke",wheel_center + radial*.045,
+        wheel_center + radial*.174,.017,charcoal,rear)
+# Make the driver's display readable through the side glazing.
+box("Instrument pod mount",(.375,-.301,2.185),(.096,.12,.246),charcoal,rear,.016)
+box("Instrument pod housing",(.375,-.249,2.328),(.292,.128,.203),charcoal,rear,.028)
+box("Instrument display bezel",(.375,-.179,2.349),(.231,.026,.116),v.BLACK,rear,.010)
+box("Instrument LCD",(.375,-.162,2.349),(.191,.012,.082),v.GLASS_HI,rear,.007)
+for index, finish in enumerate((amber,v.TAIL_LAMP,v.HEADLAMP)):
+    box("Instrument status lens",(.309+index*.066,-.165,2.264),
+        (.032,.013,.018),finish,rear,.004)
 for side in (-1,1):
     box("Roof work light housing",(side*.55,-.62,3.20),(.25,.13,.16),v.BLACK,rear)
     box("Roof work light lens",(side*.55,-.69,3.20),(.205,.029,.11),v.HEADLAMP,rear)
@@ -229,7 +275,25 @@ for side in (-1,1):
         pin("Pivot cap",(x+side*.129,y,z),r*.59,.044,yellow,lift)
     rod("Lift ram barrel",(side*.39,-.79,.99),(side*.46,-1.48,1.37),.105,charcoal,front)
     rod("Lift piston",(side*.46,-1.46,1.36),(side*.51,-1.92,1.56),.060,chrome,lift)
-    tube("Hydraulic hose",[(x,-.76,1.76),(x,-1.01,2.03),(x,-1.48,2.06),(x,-1.92,1.84)],.022,v.BLACK,lift)
+    route = [(-.79,1.88),(-.91,2.019),(-1.06,2.082),(-1.36,2.095),
+             (-1.55,2.083),(-1.72,2.008),(-1.91,1.872),(-2.03,1.761)]
+    for offset in (-.027,.027):
+        hose_x = x + offset
+        tube("Lift arm hydraulic hose", [(hose_x,y,z) for y,z in route],
+             .018,v.BLACK,lift)
+        for end, adjacent in ((route[0],route[1]),(route[-1],route[-2])):
+            y, z = end
+            dy, dz = Vector((adjacent[0]-y,adjacent[1]-z)).normalized() * .075
+            rod("Lift hose swaged ferrule", (hose_x,y,z), (hose_x,y+dy,z+dz),
+                .028,steel,lift)
+    tube("Lift hose abrasion sleeve", [(x,y,z) for y,z in route[2:6]],
+         .052,charcoal,lift)
+    for y, z, arm_top in ((-1.12,2.087,1.978),(-1.55,2.083,2.009)):
+        box("Lift hose saddle", (x,y,(z + arm_top)*.5),
+            (.098,.084,z-arm_top),steel,lift,.008)
+        clip = pin("Lift hose sleeve clamp", (x,y,z),.056,.031,steel,lift,False)
+        clip.rotation_euler.x = math.pi/2
+
 # Model designation follows the shoulder of the boom on both sides.
 from mathutils import Matrix
 for side in (-1,1):
@@ -249,12 +313,28 @@ shell=[(-3.37,1.32),(-3.16,1.16),(-3.07,.88),(-3.08,.59),(-3.22,.35),
        (-3.47,.18),(-3.81,.113),(-4.44,.085),(-4.58,.13),(-4.40,.18),
        (-3.80,.22),(-3.53,.28),(-3.31,.43),(-3.19,.64),(-3.18,.87),(-3.26,1.11),(-3.44,1.24)]
 profile("Rolled bucket shell",shell,-1.45,1.45,steel,bucket,.024)
+# Replaceable wear runners trace the outside of the rolled heel.
+wear_runner = [(-4.15,.095),(-3.82,.108),(-3.48,.173),(-3.25,.331),
+               (-3.15,.478),(-3.19,.392),(-3.47,.137),(-3.82,.074),(-4.10,.068)]
+for x in (-1.10, -.55, 0, .55, 1.10):
+    profile("Bucket heel wear runner",wear_runner,x-.063,x+.063,edge,bucket,.007)
 cheek=[(-3.40,1.34),(-3.14,1.16),(-3.05,.89),(-3.07,.57),(-3.24,.31),(-3.65,.14),(-4.51,.09),
        (-4.46,.21),(-4.08,.53),(-3.85,.93)]
 for side in (-1,1):
     profile("Bucket cheek",cheek,side*1.42,side*1.48,steel,bucket,.020)
-profile("Hardened cutting edge",[(-4.58,.083),(-4.34,.093),(-4.29,.17),(-4.51,.16)],
-        -1.49,1.49,edge,bucket,.009)
+    side_plate = [(-4.46,.195),(-4.09,.508),(-3.85,.918),(-3.78,.845),
+                  (-3.99,.471),(-4.37,.151)]
+    profile("Bucket side wear plate",side_plate,side*1.470,side*1.507,edge,bucket,.009)
+    for y, z in ((-4.34,.235),(-4.13,.418),(-3.91,.713)):
+        v.cylinder("Bucket side plate bolt", (side*1.512,y,z),
+                   .026,.017,steel,True,6,bucket)
+cutting_profile = [(-4.58,.083),(-4.34,.093),(-4.29,.17),(-4.51,.16)]
+for x1, x2 in ((-1.49,-.942),(-.937,.937),(.942,1.49)):
+    profile("Bolt-on cutting edge segment", cutting_profile, x1,x2,edge,bucket,.006)
+for i in range(8):
+    x = (i-3.5)*.399
+    pin("Cutting edge countersink", (x,-4.49,.163),.032,.006,charcoal,bucket,False)
+    pin("Cutting edge plow bolt head", (x,-4.49,.168),.023,.006,steel,bucket,False)
 for i in range(7):
     x=(i-3)*.415
     profile("Replaceable digging tooth",[(-4.42,.085),(-4.69,.065),(-4.75,.086),(-4.53,.18),(-4.40,.19)],

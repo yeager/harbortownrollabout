@@ -1,6 +1,9 @@
 extends RefCounted
 ## Approximate operating masses in kg, including the rider on two-wheelers.
 const KG := {
+	"chevray_g20": 2250,
+	"teslo_sybertrak": 3000,
+	"foord_t": 650, "aventaro": 1650, "porsje_911_turbo86": 1335, "willis_jip": 1110, "bentli_continentale": 2245, "adrio_matrex": 3500, "viarello_huntsman": 440, "peterbild_379": 16400,
 	"ambulance": 4100, "polisbil": 1820, "brandbil": 16500, "luxury_suv": 2475,
 	"taxi": 1740, "bargare": 7200, "sport_sedan": 1250, "classic_estate": 1380,
 	"classic_fastback": 970, "electric_sedan": 2160, "city_bus": 13200, "snowmobile": 320,
@@ -9,7 +12,7 @@ const KG := {
 	"a_traktor": 1530, "raggarbil": 1930, "wheel_loader": 19800,
 	"farm_tractor": 6800, "food_truck_road": 4650, "ride_on_mower": 295,
 	"shopping_trike": 185, "refuse_truck": 14200, "traffic_suv_blue": 2450, "traffic_suv_silver": 2450,
-	"cyklist": 88, "dam_pickup": 2870, "rally_coupe": 1290, "multum": 1370, "vovlo_434": 1090, "family_estate": 1710, "tipper": 12400,
+	"cyklist": 88, "dam_pickup": 2870, "rally_coupe": 1290, "multum": 1370, "vovlo_434": 1090, "family_estate": 1710, "tipper": 12400, "bulldozer": 18900, "gullwing": 1620, "asphalt_paver": 16800, "concrete_mixer": 14700, "ladder_truck": 24500, "work_vehicle_yard": 27500, "street_sweeper": 2700,
 }
 const EXCAVATOR_KG := 92000.0
 const TRAM_KG := 42000.0

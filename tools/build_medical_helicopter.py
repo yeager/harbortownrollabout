@@ -145,10 +145,17 @@ pipe("Cockpit windshield center seal", [
 ], .013, dark, root)
 
 for side in (-1, 1):
-    mount = front_glass_point(side * .33, 1.61, .020)
-    spindle = cylinder("Cockpit wiper spindle", mount, .033, .032, dark,
-                       False, 20, root)
-    spindle.rotation_euler.x = math.radians(58)
+    seat = front_glass_point(side * .33, 1.61, 0)
+    mount = front_glass_point(side * .33, 1.61, .027)
+    spindle_axis = (mount - seat).normalized()
+    for name, offset, radius, depth, finish in (
+        ("Cockpit wiper mounting gasket", .007,.046,.017,dark),
+        ("Cockpit wiper spindle collar", .018,.037,.020,metal),
+        ("Cockpit wiper spindle", .030,.028,.022,dark),
+    ):
+        fitting = cylinder(name, seat + spindle_axis*offset, radius, depth,
+                           finish,False,24,root)
+        fitting.rotation_euler = spindle_axis.to_track_quat("Z", "Y").to_euler()
     blade = [front_glass_point(side * x, z, .013) for x, z in
              ((.22, 1.725), (.36, 1.735), (.49, 1.746), (.63, 1.755), (.76, 1.769))]
     rail = [front_glass_point(side * x, z, .026) for x, z in
@@ -158,6 +165,22 @@ for side in (-1, 1):
     elbow = front_glass_point(side * .38, 1.708, .045)
     pipe("Cockpit wiper arm", [mount, elbow, rail[2]], .010, dark, root)
 
+# Curve end caps need a separate UV projection after conversion.
+bpy.ops.object.select_all(action="DESELECT")
+wiper_curves = [part for part in root.children
+                if part.type == "CURVE" and part.name.startswith("Cockpit wiper")]
+for part in wiper_curves:
+    part.select_set(True)
+bpy.context.view_layer.objects.active = wiper_curves[0]
+bpy.ops.object.convert(target="MESH")
+for part in bpy.context.selected_objects:
+    while part.data.uv_layers:
+        part.data.uv_layers.remove(part.data.uv_layers[0])
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=.017)
+bpy.ops.object.mode_set(mode="OBJECT")
+
 shell("Tail boom", [(1.92, .52, 1.78, .40), (2.62, .38, 1.88, .30),
                     (4.05, .24, 2.02, .20), (4.89, .14, 2.10, .15)],
       [yellow, teal], lambda row, index, height: int(height > .51), root)
@@ -165,6 +188,27 @@ fairing = shell("Turbine fairing", [(-1.6, .11, 2.48, .11), (-1.17, .49, 2.64, .
                           (-.35, .65, 2.76, .27), (.82, .64, 2.75, .25),
                           (1.48, .52, 2.59, .23), (1.84, .25, 2.35, .14)],
       [teal, yellow], lambda row, index, height: int(row >= 3), root)
+# The removable turbine access cover follows the camber on each side.
+for side in (-1, 1):
+    def cowling_point(y, z, offset):
+        hit, contact, _, _ = fairing.ray_cast((side * 2, y, z), (-side, 0, 0))
+        if not hit:
+            raise ValueError("Turbine access cover must meet the fairing")
+        return (contact.x + side * offset, y, z)
+
+    outline = ((-.19,-.050),(-.15,-.084),(.15,-.084),(.19,-.050),
+               (.19,.050),(.15,.084),(-.15,.084),(-.19,.050))
+    seam = [
+        cowling_point(.18 + y0 + (y1-y0)*t/5, 2.765 + z0 + (z1-z0)*t/5, .002)
+        for (y0,z0), (y1,z1) in zip(outline, outline[1:] + outline[:1])
+        for t in range(5)
+    ]
+    pipe("Turbine access cover seam", seam, .004, dark, root, closed=True)
+    for y in (.044,.316):
+        for z in (2.711,2.819):
+            cylinder("Turbine cover quarter-turn fastener", cowling_point(y,z,.003),
+                     .009,.012,metal,True,12,root)
+
 for side in (-1, 1):
     def intake_outline(width, height, offset):
         points = []
@@ -199,6 +243,8 @@ for side in (-1, 1):
         pipe("Turbine intake louver", louver, .005, metal, root)
 
 exhaust_metal = material("Heat-stained exhaust alloy", (.24, .20, .17), .70, .38)
+exhaust_lip = material("Satin rolled exhaust lip", (.35, .29, .21), .77, .31)
+exhaust_interior = material("Oxidized exhaust interior", (.048, .038, .034), .43, .64)
 for side in (-1, 1):
     # The oval outlet sweeps outward as it exits the aft turbine cowling.
     def exhaust_ring(y, x, z, width, height):
@@ -209,19 +255,25 @@ for side in (-1, 1):
         exhaust_ring(1.10, .40, 2.66, .18, .13),
         exhaust_ring(1.24, .48, 2.66, .177, .123),
         exhaust_ring(1.33, .52, 2.66, .165, .114),
-    ], dark, root)
-    profile_loft("Rolled turbine exhaust outlet", [
+    ], dark, root, unwrap=True)
+    outlet = profile_loft("Rolled turbine exhaust outlet", [
         exhaust_ring(1.21, .47, 2.66, .137, .094),
         exhaust_ring(1.40, .66, 2.67, .139, .091),
         exhaust_ring(1.45, .70, 2.67, .134, .087),
         exhaust_ring(1.46, .70, 2.67, .119, .074),
         exhaust_ring(1.43, .68, 2.67, .113, .069),
         exhaust_ring(1.27, .49, 2.66, .108, .066),
-    ], exhaust_metal, root, close_ends=False)
+    ], exhaust_metal, root, close_ends=False, unwrap=True)
+    outlet.data.materials.append(exhaust_lip)
+    outlet.data.materials.append(exhaust_interior)
+    for face in outlet.data.polygons:
+        course = face.index // 32
+        if course >= 2:
+            face.material_index = 1 if course == 2 else 2
     profile_loft("Recessed exhaust shadow", [
-        exhaust_ring(1.36, .63, 2.665, .114, .072),
-        exhaust_ring(1.37, .639, 2.666, .116, .073),
-    ], dark, root)
+        exhaust_ring(1.416, .662, 2.670, .114, .071),
+        exhaust_ring(1.423, .673, 2.670, .116, .072),
+    ], dark, root, unwrap=True)
 
 for side in (-1, 1):
     def hull_marking_point(y, z, offset):
@@ -307,7 +359,19 @@ for side in (-1, 1):
         for bolt_y in (y - .048, y + .048):
             cylinder("Skid clamp bolt", (side * 1.125, bolt_y, .161),
                      .013, .017, dark, False, 6, root)
+    clamp_angles = [math.radians(angle) for angle in range(-112, 113, 14)]
     for step_y in (-1.04, .52):
+        # The step loads the skid through two saddles that wrap around the tube.
+        for clamp_y in (step_y-.164, step_y+.164):
+            rings = []
+            for offset, outer_radius in ((-.037,.081),(-.029,.089),(.029,.089),(.037,.081)):
+                rings.append([
+                    (side*1.08+radius*math.sin(angle), clamp_y+offset,
+                     .064+radius*math.cos(angle))
+                    for radius, angles in ((outer_radius,clamp_angles),(.053,reversed(clamp_angles)))
+                    for angle in angles
+                ])
+            profile_loft("Skid step formed mounting saddle", rings, metal, root, unwrap=True)
         cube("Skid step plate", (side * 1.087, step_y, .139), (.235, .495, .045), metal, .014, root)
         cube("Skid step rubber insert", (side * 1.087, step_y, .166),
              (.193, .425, .012), dark, .007, root)
@@ -357,6 +421,19 @@ for side in (-1, 1):
                  .014, .018, metal, True, 16, root)
         cube("Door lock slot", (contact.x + side * .028, handle_y + .129, handle_z - .045),
              (.006, .012, .004), dark, .001, root)
+    # The sliding cabin door runs in a profiled guide that follows the tapered shell.
+    guide_profile = ((-.010,-.028),(.024,-.028),(.040,-.017),(.040,-.010),
+                     (.015,-.010),(.015,.010),(.040,.010),(.040,.017),
+                     (.024,.028),(-.010,.028))
+    sections = []
+    for y,taper in ((.49,.62),(.53,1),(.72,1),(1.04,1),(1.30,1),(1.36,.62)):
+        sections.append([hull_marking_point(y,1.13+height*taper,offset*taper)
+                         for offset,height in guide_profile])
+    guide = profile_loft("Sliding cabin door guide",sections,dark,root,unwrap=True)
+    guide.data.materials.append(metal)
+    for face in guide.data.polygons:
+        if face.index < (len(sections)-1)*len(guide_profile) and face.index % len(guide_profile) in (3,4,5):
+            face.material_index = 1
     lamp_y, lamp_z = 1.0, 1.74
     hit, contact, _, _ = cabin.ray_cast((side * 2, lamp_y, lamp_z), (-side, 0, 0))
     if not hit:
@@ -398,12 +475,60 @@ for side in (-1, 1):
             cargo_seam.append(rear_cabin_point(side * (x0 + (x1 - x0) * t),
                                                z0 + (z1 - z0) * t, .004))
     pipe("Rear cargo door seam", cargo_seam + cargo_seam[:1], .007, dark, root)
+    for height, hinge_x in ((1.24,.70),(1.60,.778)):
+        hinge_x *= side
+        journal = rear_cabin_point(hinge_x, height, .018)
+        for direction in (-1, 1):
+            # Aim each leaf from the shared pin toward its own seat on the shell.
+            outer = Vector(rear_cabin_point(hinge_x + direction * .049, height, .004))
+            inner = Vector(journal)
+            center = inner.lerp(outer, .5)
+            leaf = cube("Rear cargo hinge leaf", center,
+                        ((outer-inner).length, .036, .050), metal, .006, root)
+            span = (outer-inner) * direction
+            leaf.rotation_euler.z = math.atan2(span.y, span.x)
+            screw_seat = inner.lerp(outer, .75)
+            screw_seat.y += .018
+            screw = cylinder("Rear cargo hinge screw", screw_seat, .007,.009,
+                             dark,False,12,root)
+            screw.rotation_euler.x = math.pi / 2
+        cylinder("Rear cargo hinge pin", journal, .016,.067,
+                 metal,False,20,root)
 
-latch_x, latch_y, latch_z = rear_cabin_point(.15, 1.205, .013)
+latch_x, latch_y, latch_z = rear_cabin_point(.15, 1.205, .012)
 cube("Rear cargo handle gasket", (latch_x, latch_y, latch_z),
-     (.12, .026, .062), dark, .014, root)
-cube("Rear cargo release lever", (latch_x, latch_y + .017, latch_z),
-     (.082, .017, .024), metal, .006, root)
+     (.157, .027, .087), dark, .008, root)
+cube("Rear cargo handle escutcheon", (latch_x, latch_y+.016, latch_z),
+     (.144, .021, .073), metal, .006, root)
+cube("Rear cargo handle pocket", (latch_x+.006, latch_y+.027, latch_z),
+     (.112, .012, .050), dark, .004, root)
+lever = cube("Rear cargo release lever", (latch_x+.014, latch_y+.036, latch_z+.004),
+     (.084, .016, .022), yellow, .006, root)
+lever.rotation_euler.y = -.12
+lock = cylinder("Rear cargo lock barrel", (latch_x-.043, latch_y+.031, latch_z),
+                .013, .013, metal, False, 16, root)
+lock.rotation_euler.x = math.pi / 2
+cube("Rear cargo lock slot", (latch_x-.043, latch_y+.038, latch_z),
+     (.014, .004, .003), dark, .001, root)
+
+# A folded loading sill follows the taper below the two rear doors.
+sill_rings = []
+for step in range(25):
+    x = -.570 + 1.140 * step / 24
+    rise = .95 + .060 * (abs(x) / .570)**4
+    taper = 1.0 - .34 * (abs(x) / .570)**8
+    sill_rings.append([
+        rear_cabin_point(x, rise + height*taper, depth)
+        for height, depth in ((-.034,-.010),(-.034,.009),(-.021,.021),
+                              (.022,.021),(.036,.008),(.036,-.010))
+    ])
+profile_loft("Rear loading sill folded plate", sill_rings, metal, root, unwrap=True)
+for x in (-.48, -.32, -.16, .16, .32, .48):
+    height = .95 + .060 * (abs(x) / .570)**4
+    seat = rear_cabin_point(x, height, .022)
+    screw = cylinder("Rear loading sill countersunk fastener", seat,
+                     .009, .008, dark, False, 16, root)
+    screw.rotation_euler.x = math.pi / 2
 
 # The belly beacon is visible on approach and has a protected lens.
 hit, beacon_seat, _, _ = cabin.ray_cast((0, -.42, 0), (0, 0, 1))

@@ -280,5 +280,58 @@ func check() -> void:
 			quit(1)
 			return
 	settings.hide()
+	game.mode = "menu"
+	game._on_vehicle_selected(game.BULLDOZER)
+	game.start_button.pressed.emit()
+	game.weather.snow = .80
+	var bulldozer_pose: Transform3D = game.ambulance.global_transform
+	var untreated_coverage: Vector2 = game._road_coverage()
+	if not untreated_coverage.is_equal_approx(Vector2(.80, 0.0)):
+		printerr("Both bulldozer tracks must start on untreated snow: ", untreated_coverage)
+		quit(1)
+		return
+	# Compare both surfaces at the same pose so nearby collision geometry
+	# cannot turn the untreated sample into an impact stop.
+	game.speed = 2.4
+	game.brake_held = false
+	game.mouse_brake = true
+	game._drive(1.0 / 60.0)
+	var untreated_speed: float = game.speed
+	game.ambulance.global_transform = bulldozer_pose
+	var left_track_start := bulldozer_pose.translated_local(Vector3(-1.17, 0, -1.6))
+	var left_track_end := bulldozer_pose.translated_local(Vector3(-1.17, 0, 1.6))
+	game.ground_work.sweep(left_track_start, left_track_end, Vector3.LEFT * .32, Vector3.RIGHT * .32, false)
+	game.ground_work.sweep(left_track_start, left_track_end, Vector3.LEFT * .32, Vector3.RIGHT * .32, false, true)
+	var track_coverage: Vector2 = game._road_coverage()
+	if not track_coverage.is_equal_approx(Vector2(.40, .50)):
+		printerr("One bulldozer track on a treated strip must give half coverage: ", track_coverage)
+		quit(1)
+		return
+	game.ambulance.global_transform = bulldozer_pose
+	game.speed = 2.4
+	game.brake_held = false
+	game.mouse_brake = true
+	game._drive(1.0 / 60.0)
+	var treated_speed: float = game.speed
+	var braking_speeds: Array[float] = [untreated_speed, treated_speed]
+	game.mouse_brake = false
+	if braking_speeds[1] >= braking_speeds[0] - .02 or braking_speeds[1] <= 0.0:
+		printerr("Expected stronger bulldozer braking with one treated track: ", braking_speeds)
+		quit(1)
+		return
+	print("Bulldozer speed after one braking frame on untreated and partly treated snow: ", braking_speeds)
+	game.ambulance.global_transform = bulldozer_pose
+	game._end_skid()
+	var first_mark: int = game.snow_cursor
+	var dry_mark: int = game.skid_cursor
+	game.speed = 1.0
+	Input.action_press("ui_up")
+	for frame in 6:
+		game._drive(1.0 / 60.0)
+	Input.action_release("ui_up")
+	if game.snow_cursor != (first_mark + 1) % game.SKID_CAPACITY or game.skid_cursor != dry_mark or game.tire_player.playing:
+		printerr("Expected only the bulldozer track on snow to leave a mark")
+		quit(1)
+		return
 	print("Spreader shortcut setting fits at 800 × 600 in all seven languages.")
 	game._finish_quit()

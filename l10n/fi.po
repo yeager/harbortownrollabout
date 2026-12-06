@@ -1745,8 +1745,8 @@ msgstr "Takaisin kaupunkiin"
 msgid "Red: stop. Orange: slow down. Green: go."
 msgstr "Punainen: pysähdy. Oranssi: hidasta. Vihreä: aja."
 
-msgid "Delivery receipts"
-msgstr "Toimituskuitit"
+msgid "Completed missions"
+msgstr "Suoritetut tehtävät"
 
 msgid "Return to bay 711"
 msgstr "Takaisin paikalle 711"
@@ -2309,3 +2309,545 @@ msgstr "Etsi osoite"
 
 msgid "Cancel route"
 msgstr "Lopeta opastus"
+
+msgid "Loading game resources…"
+msgstr "Ladataan pelin resursseja…"
+
+msgid "Building streets and neighborhoods…"
+msgstr "Rakennetaan katuja ja kaupunginosia…"
+
+msgid "Preparing city landmarks…"
+msgstr "Valmistellaan kaupungin nähtävyyksiä…"
+
+msgid "Preparing vehicles and traffic…"
+msgstr "Valmistellaan ajoneuvoja ja liikennettä…"
+
+msgid "Finishing town setup…"
+msgstr "Viimeistellään kaupunkia…"
+
+msgid "Preparing the main menu…"
+msgstr "Valmistellaan päävalikkoa…"
+
+msgid "Rendering the first view…"
+msgstr "Piirretään ensimmäistä pelinäkymää…"
+
+msgid "Calculating time remaining…"
+msgstr "Arvioidaan jäljellä olevaa aikaa…"
+
+#, c-format
+msgid "About %d s remaining"
+msgstr "Noin %d s jäljellä"
+
+msgid "Could not load the game."
+msgstr "Peliä ei voitu ladata."
+
+msgid "Bulldozer"
+msgstr "Puskutraktori"
+
+msgid "Merseda SLS"
+msgstr "Merseda SLS"
+
+msgid "Search streets"
+msgstr "Etsi katuja"
+
+#, c-format
+msgid "Delivered gravel: %d kg"
+msgstr "Toimitettua soraa: %d kg"
+
+msgid "Delivered: one parcel"
+msgstr "Toimitettu: yksi paketti"
+
+msgid "Handed over: one patient"
+msgstr "Luovutettu: yksi potilas"
+
+msgid "Delivered: one first-aid kit"
+msgstr "Toimitettu: yksi ensiapulaukku"
+
+msgid "Stop at the marina marker and restart the hose test."
+msgstr "Pysähdy venesataman merkille ja aloita letkutesti uudelleen."
+
+msgid "Reset keyboard shortcuts"
+msgstr "Palauta pikanäppäimet"
+
+msgid "Incoming call: Open your phone to take a job."
+msgstr "Saapuva puhelu. Avaa puhelin ja ota tehtävä vastaan."
+
+msgid "Warehouse"
+msgstr "Varastohalli"
+
+msgid "Forklift job complete · 15 coins · %s Leave"
+msgstr "Trukkitehtävä valmis · 15 kolikkoa · %s Poistu"
+
+msgid "Stick: up/down drive, left/right lift · A Transfer pallet · X Leave"
+msgstr "Sauva: ylös/alas aja, vasen/oikea nosta tai laske · A Siirrä lava · X Poistu"
+
+msgid "↑/↓ Drive · ←/→ Lift or lower · Space Transfer pallet · F Leave"
+msgstr "↑/↓ Aja · ← Laske · → Nosta · Välilyönti Siirrä lava · F Poistu"
+
+msgid "Unload truck: %d/3"
+msgstr "Pura kuorma-auto: %d/3"
+
+msgid "Load truck: %d/3"
+msgstr "Kuormaa kuorma-auto: %d/3"
+
+msgid "%s: Unload truck with forklift"
+msgstr "%s: Pura kuorma-auto trukilla"
+
+msgid "%s: Load truck with forklift"
+msgstr "%s: Kuormaa kuorma-auto trukilla"
+
+
+
+msgid "Forklift job complete · 15 coins"
+msgstr "Trukkitehtävä valmis · 15 kolikkoa"
+
+msgid "↑/↓ Drive · ← Lower · → Raise · ✓ Transfer pallet"
+msgstr "↑/↓ Aja · ← Laske · → Nosta · ✓ Siirrä lava"
+
+msgid "Ready to pick up the pallet"
+msgstr "Valmis ottamaan lavan"
+
+msgid "Ready to set down the pallet"
+msgstr "Valmis laskemaan lavan"
+
+msgid "Delivery in progress. Wait for the truck to return."
+msgstr "Toimitus on käynnissä. Odota, että kuorma-auto palaa."
+
+msgid "Drive forward"
+msgstr "Aja eteen"
+
+msgid "Raise the forks"
+msgstr "Nosta haarukat"
+
+msgid "Lower the forks"
+msgstr "Laske haarukat"
+
+msgid "You loaded three pallets. You earned 15 points and 15 coins."
+msgstr "Kuormasit kolme lavaa. Sait 15 pistettä ja 15 kolikkoa."
+
+msgid "You unloaded three pallets. You earned 15 points and 15 coins."
+msgstr "Purit kolme lavaa. Sait 15 pistettä ja 15 kolikkoa."
+
+msgid "Warehouse loading"
+msgstr "Lastin kuormaus varastolla"
+
+msgid "Warehouse unloading"
+msgstr "Lastin purku varastolla"
+
+msgid "Asphalt paver"
+msgstr "Asfaltinlevitin"
+
+msgid "Roadworks"
+msgstr "Tietyö"
+
+msgid "Drive along the gravel lane to lay asphalt"
+msgstr "Levitä asfalttia ajamalla sorakaistaa pitkin"
+
+msgid "Drive past the cones and let the rollers compact the asphalt"
+msgstr "Aja kartioiden ohi ja anna jyrien tiivistää asfaltti"
+
+msgid "The new road is ready."
+msgstr "Uusi tie on valmis."
+
+msgid "Concrete mixer"
+msgstr "Betoniauto"
+
+msgid "Concrete plant"
+msgstr "Betoniasema"
+
+msgid "Stop the mixer under the loading chute"
+msgstr "Pysäytä betoniauto lastaussuppilon alle"
+
+msgid "Concrete loaded."
+msgstr "Betoni on lastattu."
+
+msgid "Sand"
+msgstr "Hiekka"
+
+msgid "Gravel"
+msgstr "Sora"
+
+msgid "Mobile crane"
+msgstr "Ajoneuvonosturi"
+
+msgid "Start crane lift"
+msgstr "Aloita nostotyö"
+
+msgid "Line up the hook over the beam and lower it"
+msgstr "Kohdista koukku palkin ylle ja laske se"
+
+msgid "Raise the beam, swing to the marked pad and lower it"
+msgstr "Nosta palkki, käännä merkitylle paikalle ja laske se"
+
+msgid "Beam delivered · 15 coins"
+msgstr "Palkki toimitettu · 15 kolikkoa"
+
+msgid "Left/right: swing · Up/down: hoist"
+msgstr "Vasen/oikea: käännä · Ylös/alas: nosta ja laske"
+
+msgid "Monster truck track"
+msgstr "Monsteriautorata"
+
+msgid "Press {help} to start the race"
+msgstr "Aloita kilpailu painamalla {help}"
+
+msgid "Checkpoint %d / %d"
+msgstr "Tarkistuspiste %d / %d"
+
+msgid "Race won · 35 coins"
+msgstr "Kilpailu voitettu · 35 kolikkoa"
+
+msgid "The other truck won"
+msgstr "Toinen auto voitti"
+
+msgid "Turn so the rear of the truck faces the bin."
+msgstr "Käännä roska-auto niin, että sen perä osoittaa kohti astiaa."
+
+msgid "Ladder truck"
+msgstr "Tikasauto"
+
+msgid "Road milling machine"
+msgstr "Tiejyrsin"
+
+msgid "Road marking truck"
+msgstr "Tiemerkintäauto"
+
+msgid "Vacuum truck"
+msgstr "Imuauto"
+
+msgid "Stop with the suction hose over the flooded drain."
+msgstr "Pysäytä imuputki tulvineen kaivon kohdalle."
+
+msgid "The drain is clear."
+msgstr "Kaivo on tyhjennetty."
+
+msgid "Drive to the yellow stop line at the work yard, then empty the flooded drain."
+msgstr "Aja varikon keltaiselle pysäytysviivalle ja tyhjennä tulvinut kaivo."
+
+msgid "Empty the drain"
+msgstr "Tyhjennä kaivo"
+
+msgid "Flooded drain"
+msgstr "Tulvinut kaivo"
+
+msgid "Snow blower"
+msgstr "Lumilinko"
+
+msgid "Timber truck"
+msgstr "Puutavara-auto"
+
+msgid "Sawmill"
+msgstr "Saha"
+
+msgid "Load the timber"
+msgstr "Kuormaa puutavara"
+
+msgid "Timber delivered to the sawmill."
+msgstr "Puutavara toimitettiin sahalle."
+
+msgid "Concrete pump truck"
+msgstr "Betonipumppuauto"
+
+msgid "Concrete pump bay"
+msgstr "Betonipumpun paikka"
+
+msgid "Concrete pour complete."
+msgstr "Betonivalu on valmis."
+
+msgid "Snow clearing lane"
+msgstr "Lumenraivauskaista"
+
+msgid "Snow clearing complete."
+msgstr "Lumenraivaus on valmis."
+
+msgid "Paint the crosswalk"
+msgstr "Maalaa suojatie"
+
+msgid "Crosswalk painted."
+msgstr "Suojatie on maalattu."
+
+msgid "Paint the centerline"
+msgstr "Maalaa keskiviiva"
+
+msgid "Centerline painted."
+msgstr "Keskiviiva on maalattu."
+
+msgid "Paint the parking bays"
+msgstr "Maalaa pysäköintiruudut"
+
+msgid "Parking bays painted."
+msgstr "Pysäköintiruudut on maalattu."
+
+msgid "Drive to the service bay by the flooded junction and stop with the hose over the drain."
+msgstr "Aja tulvivan risteyksen huoltotaskuun ja pysähdy letku kaivon yläpuolella."
+
+msgid "Flooded junction"
+msgstr "Tulviva risteys"
+
+msgid "Milling complete."
+msgstr "Jyrsintä on valmis."
+
+msgid "Street sweeper"
+msgstr "Lakaisukone"
+
+msgid "Sweep the leaves"
+msgstr "Lakaise lehdet"
+
+msgid "Leaves cleared."
+msgstr "Lehdet on lakaistu."
+
+msgid "Police boat"
+msgstr "Poliisivene"
+
+msgid "Patrol the canal and check both buoys."
+msgstr "Partioi kanavalla ja tarkista molemmat poijut."
+
+msgid "Check the next buoy."
+msgstr "Tarkista seuraava poiju."
+
+msgid "Return to the police landing."
+msgstr "Palaa poliisin laiturille."
+
+msgid "Canal patrol complete. You earned 15 coins."
+msgstr "Kanavapartio on valmis. Ansaitsit 15 kolikkoa."
+
+msgid "Slow down to register your arrival."
+msgstr "Hidasta, jotta saapumisesi rekisteröityy."
+
+#, c-format
+msgid "%d/%d buoys checked"
+msgstr "%d/%d poijua tarkastettu"
+
+msgid "Deliver the concrete to the construction site"
+msgstr "Toimita betoni rakennustyömaalle"
+
+msgid "Concrete delivered."
+msgstr "Betoni toimitettu."
+
+msgid "Harvest barley with the combine."
+msgstr "Korjaa ohraa leikkuupuimurilla."
+
+msgid "Drive over the grain grate at Kornvik."
+msgstr "Aja Kornvikin viljaritilän yli."
+
+msgid "Barley delivered to Kornvik."
+msgstr "Ohra toimitettu Kornvikiin."
+
+msgid "The Kebab Factory"
+msgstr "Kebabtehdas"
+
+msgid "Eat more kebab"
+msgstr "Syö enemmän kebabia"
+
+msgid "Paint workshop"
+msgstr "Maalaamo"
+
+msgid "Choose paint colour"
+msgstr "Valitse auton väri"
+
+msgid "Original paint"
+msgstr "Alkuperäinen väri"
+
+msgid "Red"
+msgstr "Punainen"
+
+msgid "Yellow"
+msgstr "Keltainen"
+
+msgid "Green"
+msgstr "Vihreä"
+
+msgid "Blue"
+msgstr "Sininen"
+
+msgid "Purple"
+msgstr "Violetti"
+
+msgid "White"
+msgstr "Valkoinen"
+
+msgid "Black"
+msgstr "Musta"
+
+msgid "Shopping centre"
+msgstr "Ostoskeskus"
+
+msgid "Cup & Cookie"
+msgstr "Kuppi ja Keksi"
+
+msgid "Crumb & Foam"
+msgstr "Muru ja Maitovaahto"
+
+msgid "The Bookworm"
+msgstr "Kirjatoukka"
+
+msgid "The Toy Box"
+msgstr "Lelulaatikko"
+
+msgid "Foord Modell T"
+msgstr "Foord Modell T"
+
+msgid "Lamborgini Aventaro"
+msgstr "Lamborgini Aventaro"
+
+msgid "Porsje 911 Turbå ’86"
+msgstr "Porsje 911 Turbå ’86"
+
+msgid "Willis Jip"
+msgstr "Willis Jip"
+
+msgid "Bentli Continentale GT"
+msgstr "Bentli Continentale GT"
+
+msgid "Adrio Matrex 670 SL"
+msgstr "Adrio Matrex 670 SL"
+
+msgid "Viarello Huntsman 350 Pro 4×4"
+msgstr "Viarello Huntsman 350 Pro 4×4"
+
+msgid "Peterbild 379"
+msgstr "Peterbild 379"
+
+msgid "Adrio Matrex with Airstrim Globetour"
+msgstr "Adrio Matrex ja Airstrim Globetour"
+
+msgid "Loading concrete. Stay stopped."
+msgstr "Betonia lastataan. Pysy paikallasi."
+
+msgid "Pouring concrete. Stay stopped."
+msgstr "Betonia puretaan. Pysy paikallasi."
+
+msgid "Emptying the drain. Please wait."
+msgstr "Kaivoa tyhjennetään. Odota hetki."
+
+#, c-format
+msgid "%d of %d leaf piles swept"
+msgstr "%d / %d lehtikasaa lakaistu"
+
+#, c-format
+msgid "Snow lane: %d%% cleared"
+msgstr "Lumikaista: %d %% aurattu"
+
+#, c-format
+msgid "%d%% painted"
+msgstr "%d %% maalattu"
+
+msgid "Chevray G-20 Midnight Canyon"
+msgstr "Chevray G-20 Midnight Canyon"
+
+msgid "Teslo Sybertrak"
+msgstr "Teslo Sybertrak"
+
+msgid "The runaway rubber duck"
+msgstr "Karannut kumiankka"
+
+msgid "Sail close to the big duck."
+msgstr "Aja veneellä ison ankan lähelle."
+
+msgid "Bring the duck back to the police landing."
+msgstr "Hinaa ankka takaisin poliisilaiturille."
+
+msgid "Quack! The duck family is home."
+msgstr "Kvaak! Ankkaperhe on kotona."
+
+msgid "Ice cream for a snowman"
+msgstr "Jäätelöä lumiukolle"
+
+msgid "Drive to the snowman at the square."
+msgstr "Aja torilla odottavan lumiukon luo."
+
+msgid "Three scoops of snow, please!"
+msgstr "Kolme palloa lunta, kiitos!"
+
+msgid "Add a scoop of snow"
+msgstr "Lisää lumipallo"
+
+msgid "Try strawberry"
+msgstr "Kokeile mansikkaa"
+
+msgid "That gave me a pink moustache! Can I have a scoop of snow?"
+msgstr "Minulle tuli pinkit viikset! Saisinko lumipallon?"
+
+msgid "Three scoops of snow! Thank you!"
+msgstr "Kolme lumipalloa! Kiitos!"
+
+msgid "The stubborn toy car"
+msgstr "Itsepäinen leluauto"
+
+msgid "Drive the tow truck to the toy car at the square."
+msgstr "Aja hinausautolla torilla olevan leluauton luo."
+
+msgid "Winch up the toy car"
+msgstr "Vinssaa leluauto kyytiin"
+
+msgid "Toot-toot! The toy car is on the flatbed."
+msgstr "Tööt tööt! Leluauto on lavalla."
+
+msgid "Pancake emergency"
+msgstr "Pannukakku hädässä"
+
+msgid "Drive the ladder truck to the café."
+msgstr "Aja tikasautolla kahvilaan."
+
+msgid "Raise the ladder"
+msgstr "Nosta tikkaat"
+
+msgid "Flip the pancake"
+msgstr "Käännä pannukakku"
+
+msgid "Flippity-flop! The pancake is safely on its plate."
+msgstr "Hupsista! Pannukakku on turvallisesti lautasella."
+
+msgid "Cushion party"
+msgstr "Tyynyjuhlat"
+
+msgid "Drive through the cushion stacks and up the ramp!"
+msgstr "Aja tyynypinojen läpi ja ramppia ylös!"
+
+msgid "Here comes the giant sofa!"
+msgstr "Täältä tulee jättisohva!"
+
+msgid "Poof! You landed on the sofa!"
+msgstr "Puh! Laskeuduit sohvalle!"
+
+msgid "Evening parade"
+msgstr "Iltaparaati"
+
+msgid "Honk at the three marked tram stops."
+msgstr "Tööttää kolmella merkityllä raitiovaunupysäkillä."
+
+msgid "All three stops heard you! Choose the lead vehicle in the phone."
+msgstr "Kaikilla kolmella pysäkillä kuultiin! Valitse johtoauto puhelimesta."
+
+msgid "Lead with the fire engine"
+msgstr "Johda paloautolla"
+
+msgid "Lead with the ice cream van"
+msgstr "Johda jäätelöautolla"
+
+msgid "End the parade"
+msgstr "Lopeta paraati"
+
+msgid "The evening parade is over. Thanks for joining!"
+msgstr "Iltaparaati päättyi. Kiitos osallistumisesta!"
+
+msgid "Honk here"
+msgstr "Tööttää tässä"
+
+msgid "The parade is waiting for room. Try again in a moment."
+msgstr "Paraati odottaa vapaata tilaa. Kokeile hetken päästä uudelleen."
+
+msgid "Honk at Västra torget, Lindparken and Verkstadstorget."
+msgstr "Tööttää Västra torgetin, Lindparkenin ja Verkstadstorgetin pysäkeillä."
+
+msgid "Tow truck: I'm coming to pick you up and take you to the workshop."
+msgstr "Hinausauto: Tulen hakemaan sinut ja vien sinut korjaamolle."
+
+msgid "Your vehicle has been repaired at the workshop."
+msgstr "Ajoneuvosi on korjattu korjaamolla."
+
+msgid "Back up a little to let traffic through."
+msgstr "Peruuta hieman, jotta muut pääsevät ohi."
+
+msgid "Sjöstaden Garage"
+msgstr "Sjöstadenin autokorjaamo"

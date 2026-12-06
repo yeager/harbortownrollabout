@@ -1,5 +1,7 @@
 """Build the three-axle rear loader and its vehicle-selection portrait."""
+from array import array
 import math
+import random
 import os
 import sys
 from pathlib import Path
@@ -19,12 +21,39 @@ reverse_glass = v.material("Reverse lamp clear lens", (.70,.74,.72), .23, .17)
 amber = v.material("Amber lens", (1, .35, .015), .12, .25, .3)
 
 def box(name, pos, dims, finish, radius=.035):
-    return v.cube(name, pos, dims, finish, radius, root)
+    return v.cube(name, pos, dims, finish, min(radius,.40*min(dims)), root)
 
 def ram(name, start, end, radius, finish):
     axis = Vector(end) - Vector(start)
     rod = v.cylinder(name, (Vector(end) + Vector(start))/2, radius, axis.length, finish, False, 16, root)
     rod.rotation_euler = axis.to_track_quat('Z', 'Y').to_euler()
+
+def hydraulic_hose(name, points):
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 8
+    curve.bevel_depth = .017
+    curve.bevel_resolution = 2
+    curve.use_fill_caps = True
+    curve.materials.append(v.RUBBER)
+    path = curve.splines.new("BEZIER")
+    path.bezier_points.add(len(points)-1)
+    for point, position in zip(path.bezier_points, points):
+        point.co = position
+        point.handle_left_type = "AUTO"
+        point.handle_right_type = "AUTO"
+    hose = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(hose)
+    hose.parent = root
+    bpy.ops.object.select_all(action="DESELECT")
+    hose.select_set(True)
+    bpy.context.view_layer.objects.active = hose
+    bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.018)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 
 def wheel_surface(name, side, y, profile, finish):
     segments = 64
@@ -177,7 +206,7 @@ gasket.rotation_euler.x = -.09
 open_cab_panel(gasket, (0,-3.862,2.57), (2.00,.30,.83), -.09)
 cab_glass = v.material("Transparent cab glass", (.18,.28,.33), .0,.26)
 cab_glass.surface_render_method = "BLENDED"
-cab_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .33
+next(node for node in cab_glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .33
 glass = box("Panoramic windshield",(0,-3.87,2.57),(2.05,.035,.88),cab_glass,.016)
 glass.rotation_euler.x = -.09
 for pivot_x in (-.82,.14):
@@ -208,17 +237,66 @@ v.mesh_from_rings("Compactor body", [
     (-1.78,1.20,1.22,3.25,3.5),(-1.59,1.24,1.18,3.37,3.58),
     (2.37,1.24,1.18,3.37,3.58),(2.65,1.18,1.23,3.26,3.46)],green,root)
 box("Rear hopper floor",(0,2.97,1.12),(2.26,.96,.16),v.DARK)
-wear_steel = v.material("Hopper wear steel", (.12,.15,.15), .78, .39)
+wear_steel = v.material("Hopper wear steel", (.12,.15,.15), .68, .47)
 box("Rear access panel seam",(0,2.666,2.38),(1.94,.047,1.94),v.DARK,.060)
 box("Rear access panel",(0,2.688,2.38),(1.895,.052,1.888),green,.052)
-box("Hopper floor wear plate",(0,3.057,1.208),(1.89,.836,.031),wear_steel,.012)
-box("Hopper lower wear plate",(0,2.723,1.411),(1.81,.055,.387),wear_steel,.025)
+
+# The sheet bends up into the hopper wall and rolls over the loading edge.
+liner_profile = [
+    (3.478,1.195), (3.478,1.220), (3.454,1.232), (3.411,1.235),
+    (3.356,1.222), (2.947,1.221), (2.852,1.239), (2.795,1.277),
+    (2.753,1.348), (2.744,1.441), (2.744,1.586), (2.729,1.607),
+    (2.710,1.587), (2.712,1.433), (2.720,1.326), (2.779,1.232),
+    (2.875,1.199),
+]
+v.profile_loft("Pressed hopper wear liner", [
+    [(x,y,z + edge_rise) for y,z in liner_profile]
+    for x,edge_rise in ((-.953,.008),(-.932,.009),(-.852,.004),(-.73,0),
+                        (.73,0),(.852,.004),(.932,.009),(.953,.008))
+], wear_steel, root, unwrap=True)
+
+# The graphics travel with the sheet. Use an embedded texture for long
+# scratches so they don't add raised geometry to the loading path.
+size = 256
+rng = random.Random(273)
+pixels = array('f')
+scratch = [(rng.uniform(.08,.70),rng.uniform(.08,.68),rng.uniform(.07,.38),
+            rng.uniform(-.041,.042),rng.uniform(.7,1.9)) for _ in range(40)]
+for row in range(size):
+    y = (row+.5)/size
+    streaks = [(u+slope*(y-start),width) for u,start,length,slope,width in scratch
+               if start <= y <= start+length]
+    for col in range(size):
+        x = (col+.5)/size
+        polish = math.exp(-((x-.37)/.24)**4)
+        wear = max((max(0,1-abs(x-center)*size/width) for center,width in streaks),default=0)
+        steel_value = .225 + .078*polish + .018*math.sin(72*x+2*y) + .086*wear
+        steel_value += rng.uniform(-.013,.013)
+        pixels.extend((steel_value*.92,steel_value,steel_value*1.03,1))
+image = bpy.data.images.new("Hopper directional wear",width=size,height=size,alpha=False)
+image.pixels.foreach_set(pixels)
+image.pack()
+shader = next(node for node in wear_steel.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+grain = wear_steel.node_tree.nodes.new("ShaderNodeTexImage")
+grain.image = image
+wear_steel.node_tree.links.new(grain.outputs["Color"],shader.inputs["Base Color"])
+
 for side in (-1,1):
-    for y in (2.71,3.37):
-        v.cylinder("Hopper floor rivet",(side*.868,y,1.226),
+    latch_x = side * .768
+    box("Hopper service latch base", (latch_x,2.733,2.54), (.128,.048,.244), v.DARK,.013)
+    for z in (2.461, 2.619):
+        ram("Hopper service latch fastener", (latch_x,2.750,z),
+            (latch_x,2.764,z), .014, v.METAL)
+    ram("Hopper service latch pivot", (latch_x-.043,2.777,2.58),
+        (latch_x+.043,2.777,2.58), .028, v.METAL)
+    lever = box("Hopper service latch lever", (latch_x,2.806,2.528),
+                (.049,.060,.173), v.METAL,.012)
+    lever.rotation_euler.x = .18
+    for y in (2.954,3.37):
+        v.cylinder("Hopper floor rivet",(side*.868,y,1.230),
                    .013,.009,v.METAL,False,12,root)
-    for z in (1.284,1.543):
-        rivet = v.cylinder("Hopper panel rivet",(side*.818,2.755,z),
+    for y,z in ((2.790,1.292),(2.749,1.543)):
+        rivet = v.cylinder("Hopper panel rivet",(side*.818,y,z),
                            .013,.009,v.METAL,False,12,root)
         rivet.rotation_euler.x = math.pi/2
 lift_pivot = bpy.data.objects.new("LoadingCombPivot", None)
@@ -228,14 +306,43 @@ lift_pivot.location = (0,3.04,2.10)
 bpy.context.view_layer.update()
 for side in (-1,1):
     box("Lift hinge housing",(side*.92,3.04,2.10),(.145,.20,.225),green,.023)
+    v.cylinder("Lift pivot thrust washer", (side*.836,3.04,2.10),
+               .076,.031,v.DARK,True,24,root)
+    v.cylinder("Lift pivot pin head", (side*.813,3.04,2.10),
+               .055,.028,v.METAL,True,12,root)
     arm = box("Loading comb lift arm",(side*.92,3.30,1.63),(.085,.10,1.08),v.DARK,.022)
     arm.rotation_euler.x = math.radians(29)
     v.attach(arm,lift_pivot)
+    # A shallow stamped rib reinforces the working face without widening the arm.
+    bpy.context.view_layer.update()
+    reinforcement_rings = [
+        [arm.matrix_world @ Vector((x,y,z)) for x,y in (
+            (-half_width,.046),(half_width,.046),(half_width*.82,.053+rise),
+            (-half_width*.82,.053+rise),
+        )]
+        for z,half_width,rise in (
+            (-.423,.014,.002),(-.389,.030,.009),(-.32,.031,.013),
+            (.30,.029,.013),(.372,.026,.008),(.410,.014,.002),
+        )
+    ]
+    reinforcement = v.profile_loft("Loading comb arm pressed rib",reinforcement_rings,
+                                   v.METAL,root,unwrap=True)
+    bpy.context.view_layer.update()
+    v.attach(reinforcement,lift_pivot)
+
 
 carrier = box("Loading comb carrier",(0,3.54,1.177),(1.84,.16,.125),v.DARK,.017)
-rail = box("Loading comb mounting rail",(0,3.623,1.163),(1.74,.053,.091),v.METAL,.012)
+rail = box("Loading comb mounting rail",(0,3.623,1.144),(1.74,.053,.129),v.METAL,.012)
 v.attach(carrier,lift_pivot)
 v.attach(rail,lift_pivot)
+# The bolt row fastens the lower flange clear of the bin's engagement teeth.
+for x in (-.77, -.51, -.25, .25, .51, .77):
+    for label, y, radius, depth, sides, finish in (
+            ("Comb mounting washer",3.654,.027,.012,20,v.DARK),
+            ("Comb mounting bolt",3.666,.018,.016,6,v.METAL)):
+        fastener = v.cylinder(label,(x,y,1.112),radius,depth,finish,False,sides,root)
+        fastener.rotation_euler.x = math.pi / 2
+        v.attach(fastener,lift_pivot)
 for tooth in range(16):
     x = (tooth - 7.5) * .105
     tine = box("Loading comb tooth",(x,3.657,1.226),(.065,.115,.091),v.METAL,.012)
@@ -247,6 +354,8 @@ for side in (-1,1):
                      .041,.025,v.METAL,True,20,root)
     v.attach(bracket,lift_pivot)
     v.attach(pin,lift_pivot)
+side_reflector = v.material("Passive amber side reflector", (.95,.28,.012), .36, .16)
+side_reflector_prism = v.material("Amber reflector prism highlights", (1,.42,.028), .45, .18)
 for side in (-1,1):
     door_gasket = box("Door window gasket",(side*1.173,-2.94,2.58),(.030,1.588,.880),v.RUBBER,.040)
     open_cab_panel(door_gasket, (side*1.173,-2.94,2.58), (.25,1.48,.78))
@@ -282,6 +391,12 @@ for side in (-1,1):
     box("Front amber indicator",(side*1.023,-4.055,1.052),(.110,.024,.126),amber,.009)
     roof_beacon(side)
     box("Reflective tape",(side*1.244,.33,1.43),(.018,4.22,.075),v.PAINT_YELLOW)
+    for y in (1.91, 2.19):
+        box("Side reflector mount", (side*1.245,y,1.62), (.026,.192,.069), v.DARK,.010)
+        box("Side reflector lens", (side*1.261,y,1.62), (.015,.168,.051), side_reflector,.007)
+        for flute in range(9):
+            box("Side reflector prism", (side*1.269,y+(flute-4)*.016,1.62),
+                (.004,.006,.035), side_reflector_prism,.0015)
     # The pressed side wall sweeps back into the loading lip at the bottom.
     v.profile_loft("Hopper cheek", [
         [(side * x,y,z) for x,y in (
@@ -295,14 +410,57 @@ for side in (-1,1):
     ],green,root)
     ram("Lift cylinder",(side*1.20,2.47,3.13),(side*1.20,3.01,2.03),.074,v.DARK)
     ram("Chrome piston",(side*1.20,3.01,2.03),(side*1.20,3.36,1.31),.042,v.METAL)
-    box("Crew footboard",(side*.87,3.59,.67),(.53,.44,.105),v.METAL,.018)
+    box("Hydraulic distribution block", (side*1.193, 2.466, 3.209),
+        (.107, .117, .143), v.DARK, .011)
+    for offset in (-.031, .031):
+        upper = (side*1.273, 2.466, 3.209+offset)
+        lower = (side*1.302, 2.578+offset, 2.907+offset)
+        ram("Hydraulic upper coupling", (side*1.238, upper[1], upper[2]),
+            upper, .029, v.METAL)
+        ram("Hydraulic cylinder coupling", (side*1.244, lower[1], lower[2]),
+            lower, .027, v.METAL)
+        hydraulic_hose("Tailgate hydraulic hose", [
+            upper, (side*1.329, 2.470+offset, 3.207+offset),
+            (side*1.372, 2.523+offset, 3.087+offset),
+            (side*1.349, 2.586+offset, 2.943+offset), lower,
+        ])
+    footboard_x = side * .87
+    for edge in (-1, 1):
+        box("Footboard perimeter rail", (footboard_x+edge*.247,3.59,.67),
+            (.036,.44,.105), v.METAL, .007)
+        box("Footboard end rail", (footboard_x,3.59+edge*.202,.67),
+            (.465,.035,.105), v.METAL, .007)
+    # The serrated steel bar seats on the longitudinal webs without blocking drainage.
+    tread_top = [(-.2325,.718)]
+    for tooth in range(14):
+        start = -.225 + tooth*.032
+        tread_top.extend(((start,.713),(start+.011,.725),(start+.019,.725)))
+    tread_top.append((.2325,.718))
     for offset in (-.145,-.052,.052,.145):
-        box("Footboard grip rib",(side*.87,3.59+offset,.726),(.44,.028,.019),v.DARK,.005)
+        y = 3.59+offset
+        v.profile_loft("Footboard open-grid crossbar", [
+            [(footboard_x+x,y-.0155,.6715),(footboard_x+x,y+.0155,.6715),
+             (footboard_x+x,y+.0155,height),(footboard_x+x,y-.0155,height)]
+            for x,height in tread_top
+        ],v.METAL,root,unwrap=True)
+    for offset in (-.116,0,.116):
+        box("Footboard open-grid web", (footboard_x+offset,3.59,.692),
+            (.020,.375,.058), v.METAL, .004)
     for x in (.69,1.05):
         ram("Footboard brace",(side*x,3.25,.78),(side*x,3.71,.625),.027,v.DARK)
     for z in (1.79,2.29):
-        ram("Rear grab handle mount",(side*1.163,3.32,z),(side*1.30,3.38,z),.026,v.DARK)
+        box("Rear grab handle mounting shoe",(side*1.168,3.32,z),
+            (.038,.104,.145),green,.014)
+        ram("Rear grab handle mount",(side*1.177,3.32,z),(side*1.30,3.38,z),.026,v.DARK)
+        for offset in (-.051,.051):
+            v.cylinder("Rear grab handle shoe bolt",(side*1.190,3.32,z+offset),
+                       .013,.013,v.METAL,True,12,root)
     ram("Rear grab handle",(side*1.30,3.38,1.79),(side*1.30,3.38,2.29),.024,v.METAL)
+    v.cylinder("Rear grab handle grip",(side*1.30,3.38,2.04),
+               .030,.274,v.RUBBER,False,24,root)
+    for z in (1.897,2.183):
+        v.cylinder("Rear grab handle grip collar",(side*1.30,3.38,z),
+                   .028,.019,v.DARK,False,24,root)
     light_x = side*1.12
     box("Rear lamp mounting plate",(light_x,3.531,1.423),(.183,.213,.441),green,.018)
     box("Rear lamp gasket",(light_x,3.650,1.423),(.168,.052,.411),v.RUBBER,.015)
@@ -356,6 +514,55 @@ for x in (-.154,.154):
     box("Rear plate lamp housing",(x,3.824,.895),(.084,.075,.038),v.DARK,.008)
     box("Rear plate lamp lens",(x,3.856,.882),(.064,.024,.012),plate_lens,.004)
 
+# The rear-view camera sits above the hopper with the lens pitched toward the comb.
+camera_finish = v.material("Rear camera satin polymer", (.035,.045,.047), .12,.50)
+camera_glass = v.material("Rear camera coated optic", (.036,.085,.105), .35,.12)
+box("Rear camera mounting plate",(0,2.721,3.221),(.231,.033,.143),v.DARK,.012)
+for x in (-.078,.078):
+    screw = v.cylinder("Rear camera mount screw",(x,2.741,3.243),.011,.010,v.METAL,
+                       False,12,root)
+    screw.rotation_euler.x = math.pi / 2
+camera_angle = -.34
+hood = box("Rear camera weather housing",(0,2.800,3.202),(.140,.143,.098),camera_finish,.018)
+hood.rotation_euler.x = camera_angle
+for name,y,z,radius,depth,finish in [
+    ("Rear camera lens surround",2.871,3.177,.034,.016,v.DARK),
+    ("Rear camera lens",2.881,3.173,.022,.011,camera_glass),
+]:
+    lens = v.cylinder(name,(0,y,z),radius,depth,finish,False,24,root)
+    lens.rotation_euler.x = math.pi / 2 + camera_angle
+visor = box("Rear camera visor",(0,2.856,3.234),(.124,.109,.016),camera_finish,.005)
+visor.rotation_euler.x = camera_angle
+box("Rear camera cable gland",(0,2.739,3.275),(.046,.032,.025),v.RUBBER,.007)
+
+# Close to the rear grab handle, facing the worker on the curb side.
+control_y = 3.25
+box("Lift control housing", (1.188,control_y,2.16), (.15,.20,.37), v.DARK, .022)
+box("Lift control face", (1.27,control_y,2.16), (.024,.176,.335), v.METAL, .009)
+v.cylinder("Lift emergency-stop collar", (1.289,control_y,2.269),
+           .049,.018,v.PAINT_YELLOW,True,24,root)
+v.cylinder("Lift emergency-stop mushroom", (1.309,control_y,2.269),
+           .037,.033,v.TAIL_LAMP,True,24,root)
+for position, name in ((2.169,"Raise"), (2.089,"Lower")):
+    v.cylinder("Lift " + name + " button", (1.291,control_y,position),
+               .026,.019,v.BLACK,True,20,root)
+    for angle in (-1,1):
+        glyph = box("Lift direction symbol", (1.303,control_y+angle*.008,position),
+                    (.004,.023,.005),v.PAINT_WHITE,.001)
+        glyph.rotation_euler.x = angle * (-.68 if name == "Raise" else .68)
+v.cylinder("Lift status lamp", (1.289,control_y,2.022), .012,.012,amber,True,16,root)
+for offset in (-.105,.105):
+    box("Lift control guard cheek", (1.271,control_y+offset,2.191),
+        (.126,.024,.313), v.DARK, .008)
+box("Lift control rain visor", (1.270,control_y,2.347),
+    (.135,.235,.026), v.DARK, .009)
+v.pipe("Lift control cable", [
+    (1.176,3.257,1.987),(1.173,3.255,1.936),(1.167,3.204,1.903),
+    (1.162,3.130,1.927),(1.158,3.085,1.963),
+], .012, v.RUBBER, root)
+# Both ends terminate inside the housing and loader panel.
+bpy.data.objects["Lift control cable"].data.use_fill_caps = False
+
 reflector_red = v.material("Passive red reflector", (.63,.022,.014), .34, .17)
 reflector_prism = v.material("Reflector prism highlights", (.79,.053,.034), .45, .19)
 for side in (-1,1):
@@ -369,6 +576,19 @@ for side in (-1,1):
         screw = v.cylinder("Reflector retaining screw",(x+offset,3.844,.849),
                            .005,.006,v.METAL,False,12,root)
         screw.rotation_euler.x = math.pi/2
+
+# Give the remaining custom meshes UVs for reuse with textured finishes.
+unmapped = [part for part in root.children_recursive
+            if part.type == "MESH" and not part.data.uv_layers]
+if unmapped:
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in unmapped:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = unmapped[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
 
 v.export_vehicle(root,"refuse_truck.glb")
 if os.getenv("TRUCK_PORTRAIT"):

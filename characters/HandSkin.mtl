@@ -1,0 +1,7 @@
+newmtl HandSkin
+Kd 0.62 0.39 0.26
+Ns 18
+
+newmtl NailPlate
+Kd 0.89 0.72 0.64
+Ns 55

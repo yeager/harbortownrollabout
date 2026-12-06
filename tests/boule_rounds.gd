@@ -206,7 +206,12 @@ func check_rounds() -> void:
 		printerr("Recovery left the avatar in the seated pose")
 		quit(1)
 		return
-	for step: float in [1.0/60.0, 0.1]:
+	for step: float in [1.0/60.0, 0.1, 1.0/30.0]:
+		if game.boule_turn != 0 or game.boule_collector != -1 \
+				or game.boule_grounded.any(func(grounded): return grounded):
+			printerr("A new boule round inherited counters or balls from the previous round")
+			quit(1)
+			return
 		var throws: Array[int] = []
 		var pickups: Array[int] = []
 		var saw_result := false
@@ -235,5 +240,5 @@ func check_rounds() -> void:
 				printerr("Player ",i," did not return holding the ball")
 				quit(1)
 				return
-	print("Two successive boule rounds completed at different frame rates.")
+	print("Three successive boule rounds started at zero and completed at different frame rates.")
 	game._finish_quit(false)

@@ -9,7 +9,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import (clear_scene, cube, cylinder, mesh_from_rings, material,
-                            text_obj, export_vehicle, profile_loft, SOURCE_DIR)
+                            text_obj, export_vehicle, pipe, profile_loft, SOURCE_DIR)
 
 clear_scene()
 root = bpy.data.objects.new("Lotten", None)
@@ -68,11 +68,39 @@ for side in [-1,1]:
         for (x,y),(xx,yy) in zip(posts,posts[1:]):
             for height in [.88,1.11,1.35]:
                 tube("Boarding deck rail",(x,y,height),(xx,yy,height),.022,white)
+        # Return the handrail down to the deck clear of the landing ramp.
+        terminal_x = side*1.105
+        pipe("Rounded landing handrail return",
+             [(side*1.21,end*6.21,1.35),(side*1.17,end*6.227,1.35),
+              (side*1.138,end*6.24,1.339),(side*1.115,end*6.248,1.313),
+              (terminal_x,end*6.25,1.278),(terminal_x,end*6.25,.745)],
+             .022,white,root)
+        box("Landing handrail foot plate",(terminal_x,end*6.25,.736),
+            (.138,.146,.028),steel,.010)
+        for offset in (-.047,.047):
+            pole("Landing handrail foot bolt",(terminal_x,end*(6.25+offset),.752),.012,.011,steel)
         for i in range(1,len(stations)):
             y,w,_,_ = stations[i-1]
             yy,ww,_,_ = stations[i]
             if (y+yy)*end > 0:
                 tube("Hull rubbing strake",(side*w,y,.43),(side*ww,yy,.43),.043,white)
+fender_line = material("Braided fender line",(.68,.57,.40),0,.87)
+for side in (-1,1):
+    for end in (-1,1):
+        x, y = side*1.905, end*5.31
+        rings = [[(x+r*math.cos(j*math.tau/24),y+r*math.sin(j*math.tau/24),z)
+                  for j in range(24)] for z,r in
+                 ((.12,.041),(.155,.085),(.205,.113),(.57,.113),(.614,.083),(.649,.035))]
+        profile_loft("Hanging quarter fender",rings,rubber,root)
+        eye = [(x,y+.042*math.cos(j*math.tau/24),.671+.047*math.sin(j*math.tau/24))
+               for j in range(25)]
+        pipe("Moulded fender eye",eye,.013,rubber,root)
+        hull_x = side*1.80
+        box("Fender tie plate",(hull_x,y,.751),(.110,.091,.028),steel,.008)
+        pipe("Fender line and eye splice",
+             [(hull_x,y-.027,.760),(x-side*.042,y-.021,.722),(x,y-.009,.678),
+              (x+side*.022,y,.666),(x+side*.005,y+.019,.681),
+              (x-side*.029,y+.024,.724),(hull_x,y+.021,.762)],.010,fender_line,root)
 # Pilot windows angle outward above an inset white console.
 box("Wheelhouse coaming",(0,-.46,2.58),(2.07,2.36,.42),white,.055)
 def pilot_section(y,w,b,s,c):
@@ -166,10 +194,23 @@ for side, label in [(-1,"Left"),(1,"Right")]:
         (.119,.202,.101),rubber,.017)
     box(label+" ferry sidelight lens",(side*1.222,-.46,3.436),
         (.021,.156,.067),glass,.010)
-pole("Mast lantern mounting foot",(.56,-.8,4.038),.051,.030,steel)
-pole("Mast lantern lower housing",(.56,-.8,4.064),.055,.030,rubber)
-pole("Mast lantern lens",(.56,-.8,4.113),.047,.073,white)
+box("Mast lantern saddle",(.56,-.8,4.027),(.156,.109,.029),steel,.008)
+for x in (.501,.619):
+    cylinder("Mast lantern saddle bolt",(x,-.80,4.047),.012,.013,steel,False,6,root)
+for y in (-.834,-.766):
+    tube("Yardarm saddle clamp",(.56,y,4.033),(.56,y,3.988),.011,steel)
+box("Mast lantern underside strap",(.56,-.8,3.987),(.092,.086,.016),steel,.004)
+pole("Mast lantern lower housing",(.56,-.8,4.062),.055,.031,rubber)
+lens_bands = [(4.074,.042)]
+for band in range(5):
+    z = 4.079 + band*.014
+    lens_bands.extend(((z,.044),(z+.004,.050),(z+.010,.049)))
+lens_bands.append((4.151,.044))
+rings = [[(.56+r*math.cos(j*math.tau/32),-.8+r*math.sin(j*math.tau/32),z)
+          for j in range(32)] for z,r in lens_bands]
+profile_loft("Mast lantern lens",rings,white,root)
 pole("Mast lantern rain cap",(.56,-.8,4.160),.057,.025,rubber)
+pole("Mast lantern cap fastener",(.56,-.8,4.176),.013,.009,steel)
 for x,y in [(-.8,-1.25),(.72,.16)]:
     pole("Whip antenna roof gasket",(x,y,3.558),.056,.018,rubber)
     cylinder("Whip antenna locknut",(x,y,3.579),.041,.032,steel,False,6,root)
@@ -213,7 +254,7 @@ for side in [-1,1]:
     mesh.materials.append(oxide)
 
 # The upper promenade wraps the wheelhouse and life-saving equipment.
-corners = [(-1.74,-2.18),(1.74,-2.18),(1.74,3.46),(-1.74,3.46)]
+corners = [(-1.74,-2.18),(1.74,-2.18),(1.74,4.14),(-1.74,4.14)]
 for a,b in zip(corners,corners[1:]+corners[:1]):
     length = math.dist(a,b)
     count = math.ceil(length/1.1)
@@ -229,6 +270,23 @@ for a,b in zip(corners,corners[1:]+corners[:1]):
     for z in (2.64,2.95):
         tube("Promenade rail",(*a,z),(*b,z),.022,white)
 
+bench_slats = material("Powder-coated bench slats",(.19,.35,.40),.28,.45)
+for side in (-1,1):
+    center = side*.83
+    for offset in (-.48,.48):
+        x = center + offset
+        box("Bench bolted deck foot",(x,3.780,2.400),(.15,.43,.032),steel,.009)
+        for y in (3.620,3.940):
+            pole("Bench deck fastener",(x,y,2.423),.015,.013,steel)
+        tube("Bench front support",(x,3.620,2.421),(x,3.630,2.772),.025,steel)
+        tube("Bench back support",(x,3.940,2.421),(x,4.004,3.108),.025,steel)
+        tube("Slat support rail",(x,3.590,2.773),(x,3.970,2.756),.019,steel)
+    for row in range(5):
+        box("Drainage-spaced seat slat",(center,3.596+.084*row,2.804-.004*row),
+            (1.28,.065,.037),bench_slats,.009).rotation_euler.x = -.048
+    for row in range(4):
+        box("Ventilated bench back slat",(center,3.958+.013*row,2.893+.072*row),
+            (1.28,.036,.054),bench_slats,.009)
 for side in [-1,1]:
     x = side*1.976
     box("Rescue ring mounting spine",(side*1.904,3.28,1.75),

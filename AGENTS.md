@@ -6,11 +6,11 @@ Read [PROJECTMEMORY.md](PROJECTMEMORY.md) for past decisions and [the work list]
 
 Independently search online for visual references whenever modeling or revising any game asset. This applies to vehicles, buildings, characters, props and procedurally generated objects, including when the user supplies reference images. Use the images for inspiration and record the source links with the model's review notes.
 
-Use Godot 4.7 dev5. Open `project.godot` and press F5 to play. Keep player-facing instructions in [README.md](README.md). The public executable and app name is `harbortown`.
+Use Godot 4.8 RC 2 (`godot-4.8` on the local Linux workstation). Open `project.godot` and press F5 to play. Keep player-facing instructions in [README.md](README.md). The public executable and app name is `harbortown`.
 
 Use the existing language catalogs for player-facing text. Follow [the localization guide](l10n/README.md) and run `sh tools/check_localizations.sh` after changing translations.
 
-To verify a change, run the relevant scenario from the project root, for example `godot --headless --script res://tests/weather_transition.gd`. Give tests a fresh `XDG_DATA_HOME` under the local cache so they cannot overwrite a player's saved game. Check visual changes in the running game.
+To verify a change, run the relevant scenario from the project root, for example `godot-4.8 --headless --script res://tests/weather_transition.gd`. Give tests a fresh `XDG_DATA_HOME` under the local cache so they cannot overwrite a player's saved game. Check visual changes in the running game.
 
 ## Before publishing
 

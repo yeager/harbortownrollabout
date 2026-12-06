@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c1ffu225385ng"
+path="res://.godot/imported/Der Bagger tanzt (DE).mp3-b353bbaafd3b0a210ddbf3e8feaeb576.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Der Bagger tanzt (DE).mp3"
+dest_files=["res://.godot/imported/Der Bagger tanzt (DE).mp3-b353bbaafd3b0a210ddbf3e8feaeb576.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

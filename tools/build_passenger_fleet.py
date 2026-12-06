@@ -2,6 +2,7 @@
 import math
 import sys
 from pathlib import Path
+import bmesh
 import bpy
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -12,10 +13,73 @@ from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rin
 CLASSIC_BADGES = {
     "sport_sedan": ("BWM M3 E33", .802),
     "classic_estate": ("VOLVA 241", .844),
-    "classic_fastback": ("SAAV 97", .567),
 }
 
-def grooved_road_tire(side, x, y, radius, root):
+def flat_lettering_uv(glyph):
+    """Project flat font geometry in its own letter plane."""
+    bounds = [(min(v.co[axis] for v in glyph.data.vertices),
+               max(v.co[axis] for v in glyph.data.vertices)) for axis in (0, 1)]
+    uv = glyph.data.uv_layers.active or glyph.data.uv_layers.new(name="Lettering UV")
+    for loop in glyph.data.loops:
+        point = glyph.data.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = tuple(.01 + .98 * (point[axis] - low) / (high - low)
+                                      for axis, (low, high) in enumerate(bounds))
+
+
+def add_sport_instrument_cluster(root, belt, white):
+    vinyl = material("BWM instrument binnacle vinyl", (.051, .056, .061), 0, .66)
+    dial_finish = material("BWM matt dial faces", (.018, .021, .023), 0, .77)
+    needle_finish = material("BWM vermilion needles", (.53, .028, .009), .04, .40)
+    cube("BWM instrument binnacle", (-.397, -.510, belt+.084), (.397,.096,.169),
+         vinyl, .032, root)
+    cube("BWM instrument hood", (-.397, -.477, belt+.169), (.382,.127,.026),
+         vinyl, .010, root)
+
+    marks, faces = [], []
+    for name, x, radius, pointer_angle in (
+        ("Fuel gauge", -.553, .028, 84),
+        ("Speedometer", -.467, .051, 201),
+        ("Tachometer", -.335, .051, 183),
+        ("Oil temperature gauge", -.247, .028, 124),
+    ):
+        z = belt + .084
+        bezel = cylinder("BWM " + name + " bezel", (x,-.471,z),
+                         radius+.005,.022,DARK,False,32,root)
+        face = cylinder("BWM " + name + " face", (x,-.460,z),
+                        radius,.016,dial_finish,False,32,root)
+        for part in (bezel, face):
+            part.rotation_euler.x = math.pi/2
+        count = 17 if radius > .04 else 7
+        for index in range(count):
+            angle = math.radians(218 - 256 * index / (count-1))
+            outer = radius * .85
+            inner = radius * (.67 if index % 4 == 0 else .76)
+            half_width = .00135 if index % 4 == 0 else .0007
+            center = len(marks)
+            for distance, width in ((inner,-half_width), (outer,-half_width),
+                                    (outer,half_width), (inner,half_width)):
+                marks.append((x + distance*math.cos(angle) - width*math.sin(angle), -.4505,
+                              z + distance*math.sin(angle) + width*math.cos(angle)))
+            faces.append(tuple(range(center+3, center-1, -1)))
+        angle = math.radians(pointer_angle)
+        tip = Vector((x + radius*.64*math.cos(angle), -.447,
+                      z + radius*.64*math.sin(angle)))
+        end = Vector((x,-.449,z))
+        direction = tip-end
+        needle = cube("BWM " + name + " needle", (tip+end)*.5,
+                      (.003,.005,direction.length), needle_finish, .0011, root)
+        needle.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+        hub = cylinder("BWM needle hub", (x,-.450,z), .0055,.006,DARK,False,16,root)
+        hub.rotation_euler.x = math.pi/2
+    mesh = bpy.data.meshes.new("BWM dial graduations")
+    mesh.from_pydata(marks, [], faces)
+    mesh.materials.append(white)
+    graduations = bpy.data.objects.new("BWM dial graduations", mesh)
+    bpy.context.collection.objects.link(graduations)
+    graduations.parent = root
+
+
+def grooved_road_tire(side, x, y, radius, root, shoulder_tread=False):
     # Section through the bead, rounded shoulders and three tread grooves.
     profile = [
         (-.105,.68),(-.105,.84),(-.099,.93),(-.085,.981),(-.069,1.0),
@@ -24,10 +88,20 @@ def grooved_road_tire(side, x, y, radius, root):
         (.032,1.0),(.035,.969),(.049,.969),(.052,1.0),
         (.069,1.0),(.085,.981),(.099,.93),(.105,.84),(.105,.68),
     ]
-    segments = 64
-    points = [(side*offset,radius*scale*math.cos(angle),radius*scale*math.sin(angle))
-              for offset,scale in profile
-              for angle in (math.tau*step/segments for step in range(segments))]
+    segments = 96 if shoulder_tread else 64
+    points = []
+    for offset, scale in profile:
+        shoulder_weight = max(0.0, 1.0 - abs(abs(offset) - .069) / .025)
+        for step in range(segments):
+            angle = math.tau * step / segments
+            ring_radius = radius * scale
+            if shoulder_tread:
+                # Stagger the channels on opposite shoulders around the tire.
+                phase = (step + (2 if offset > 0 else 0)) % 4
+                if phase == 0:
+                    ring_radius -= .009 * shoulder_weight
+                angle += .35 * offset * shoulder_weight
+            points.append((side * offset, ring_radius * math.cos(angle), ring_radius * math.sin(angle)))
     faces = []
     for ring in range(len(profile)):
         start = ring*segments
@@ -70,6 +144,8 @@ def build(key, length, width, axles, color, belt, cabin):
     if key == "classic_fastback":
         reverse_glass = material("Reverse lamp Saav glass",(.73,.77,.74),.14,.24)
     def box(name,x,y,z,w,d,h,mat,bev=.018):
+        if key in ("classic_estate", "classic_fastback", "electric_sedan"):
+            bev = min(bev, .36*min(w,d,h))
         return cube(name,(x,y,z),(w,d,h),mat,bev,root)
     def bar(name,a,b,thick,mat):
         v=Vector(b)-Vector(a)
@@ -81,7 +157,38 @@ def build(key, length, width, axles, color, belt, cabin):
     shape=[(-1,.88,.8),(-.93,.97,.92),(-.63,1,1),(-.28,.98,1.03),(.22,.99,1.02),(.65,1,1),(.94,.97,.98),(1,.91,.92)]
     if key=="classic_fastback": shape=[(-1,.70,.77),(-.91,.90,.85),(-.67,1,.96),(-.29,.98,1.05),(.25,.98,1.06),(.68,1,.99),(.92,.88,.86),(1,.72,.73)]
     if bus: shape=[(-1,.94,.99),(-.97,1,1),(.97,1,1),(1,.96,.99)]
-    body=mesh_from_rings("Painted bodyshell",[(u*end,w*width,.20,belt*h-.04,belt*h) for u,w,h in shape],paint,root,.035)
+    body_rings = [(u*end,w*width,.20,belt*h-.04,belt*h) for u,w,h in shape]
+    body_section = None
+    if key == "sport_sedan":
+        # Stamp the squared wheel shoulders into the skin before cutting the apertures.
+        stations = sorted(y for axle in axles for y in
+                          (axle-.67,axle-.51,axle-.40,axle,axle+.40,axle+.51,axle+.67))
+        expanded = [body_rings[0]]
+        for start, finish in zip(body_rings,body_rings[1:]):
+            for y in stations:
+                if start[0] < y < finish[0] and min(y-start[0],finish[0]-y) > .018:
+                    t = (y-start[0])/(finish[0]-start[0])
+                    expanded.append(tuple(a+(b-a)*t for a,b in zip(start,finish)))
+            expanded.append(finish)
+        body_rings = expanded
+
+        def sport_body_section(y, half_width, bottom, shoulder, crown):
+            distance = min(abs(y-axle) for axle in axles)
+            blend = max(0.0,min(1.0,(.67-distance)/.27))
+            flare = .079*blend*blend*(3-2*blend)
+            side = [
+                (.88*half_width+.60*flare,bottom),
+                (half_width+.90*flare,bottom+.12),
+                (half_width+flare,shoulder-.16),
+                (.968*half_width+.86*flare,shoulder-.050),
+                (.93*half_width+.09*flare,shoulder),
+                (.72*half_width,crown),
+            ]
+            return ([(-x,y,z) for x,z in side]+[(0,y,crown+.035)] +
+                    [(x,y,z) for x,z in reversed(side)])
+
+        body_section = sport_body_section
+    body = mesh_from_rings("Painted bodyshell",body_rings,paint,root,.035,section=body_section)
     for y in axles:
         bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=wheel+.045,depth=width*2.5,location=(0,y,wheel),rotation=(0,math.pi/2,0))
         cutter=bpy.context.object
@@ -90,8 +197,8 @@ def build(key, length, width, axles, color, belt, cabin):
         bpy.ops.object.modifier_apply(modifier=mod.name)
         bpy.data.objects.remove(cutter,do_unlink=True)
         for side in [-1,1]:
-            if key in ("classic_fastback", "electric_sedan"):
-                grooved_road_tire(side,width-.12,y,wheel,root)
+            if key in ("classic_estate", "classic_fastback", "electric_sedan"):
+                grooved_road_tire(side, width-.12, y, wheel, root, shoulder_tread=key == "classic_estate")
             else:
                 cylinder("Däck",(side*(width-.12),y,wheel),wheel,.21,RUBBER,True,48,root)
             if key == "electric_sedan":
@@ -153,25 +260,48 @@ def build(key, length, width, axles, color, belt, cabin):
             if key=="sport_sedan":
                 cylinder("Anthracite wheel barrel",(side*(width+.019),y,wheel),.208,.029,DARK,True,48,root)
                 vertices,faces=[],[]
-                for i in range(16):
-                    base=math.tau*i/16
-                    for sweep in [-1,1]:
-                        start=len(vertices)
-                        for r,twist,w,x in [(.060,0,.010,.048),(.125,.13,.008,.053),(.208,.32,.006,.040)]:
-                            angle=base+sweep*twist
-                            for depth,offset in [(0,-w),(.009,-w),(.009,w),(0,w)]:
-                                vertices.append((side*(width+x+depth),y+r*math.sin(angle)+offset*math.cos(angle),
-                                                 wheel+r*math.cos(angle)-offset*math.sin(angle)))
-                        for ring in [start,start+4]:
-                            for j in range(4):
-                                k=(j+1)%4
-                                faces.append((ring+j,ring+k,ring+4+k,ring+4+j))
-                mesh=bpy.data.meshes.new("Cross spoke lattice")
+                # Split spokes share one solid stem. Opposing branches stay inside their sector.
+                spoke_outline = [
+                    (.059,-.112),(.120,-.075),(.211,-.157),(.213,-.094),
+                    (.153,0),(.213,.094),(.211,.157),(.120,.075),(.059,.112),
+                ]
+                count = len(spoke_outline)
+                for index in range(16):
+                    base=math.tau*index/16
+                    first=len(vertices)
+                    for depth in (0,.010):
+                        for radius,offset in spoke_outline:
+                            angle=base+offset
+                            dish=.052-.10*(radius-.06)
+                            vertices.append((side*(width+dish+depth),
+                                             y+radius*math.sin(angle),wheel+radius*math.cos(angle)))
+                    faces.extend([tuple(first+k for k in reversed(range(count))),
+                                  tuple(first+count+k for k in range(count))])
+                    for edge in range(count):
+                        next_edge=(edge+1)%count
+                        faces.append((first+edge,first+next_edge,first+count+next_edge,first+count+edge))
+                mesh=bpy.data.meshes.new("Split spoke lattice")
                 mesh.from_pydata(vertices,[],faces)
                 mesh.materials.append(METAL)
                 lattice=bpy.data.objects.new("Alloy wheel cross spokes",mesh)
                 bpy.context.collection.objects.link(lattice)
                 lattice.parent=root
+                if side>0:
+                    mesh.flip_normals()
+                bpy.context.view_layer.objects.active=lattice
+                bevel=lattice.modifiers.new("Spoke edge bevel","BEVEL")
+                bevel.width,bevel.segments=.0014,2
+                bpy.ops.object.modifier_apply(modifier=bevel.name)
+                rim_x=side*(width+.035)
+                bpy.ops.mesh.primitive_torus_add(major_segments=64,minor_segments=8,
+                    location=(rim_x,y,wheel),rotation=(0,math.pi/2,0),
+                    major_radius=.214,minor_radius=.009)
+                lip=bpy.context.object
+                lip.name="Alloy wheel E33 rolled rim"
+                lip.data.materials.append(METAL)
+                for face in lip.data.polygons:
+                    face.use_smooth=True
+                lip.parent=root
                 cylinder("Center cap",(side*(width+.055),y,wheel),.068,.022,METAL,True,32,root)
                 for i in range(5):
                     angle=math.tau*i/5
@@ -233,8 +363,117 @@ def build(key, length, width, axles, color, belt, cabin):
                     point.z = max(point.z,surface.z+.009)
             points.append(point)
         return points
+    if key == "classic_fastback":
+        cabin_materials.append(RUBBER)
+        window_molding = material("Satin aluminum window molding", (.24,.26,.26), .34,.56)
+        cabin_materials.append(window_molding)
+
+    def saav_windscreen(u, t):
+        lower, upper = sections[:2]
+        foot = Vector(lower[1]).lerp(Vector(lower[2]),u)
+        head = Vector(upper[1]).lerp(Vector(upper[2]),u)
+        point = foot.lerp(head,t)
+        bow = 4*u*(1-u)
+        point.y -= bow*(.065-.042*t)
+        point.z += bow*.015*t
+        return point
+
+    def saav_side(side, index, roof_index):
+        # Two side windows separated by one slim B-pillar.
+        # Align the B-pillar over the door seam and leave a painted C-pillar.
+        stations = [
+            (-.88,.18,.18),(-.83,.15,.15),(-.80,.074,.21),
+            (-.76,.062,.36),(-.71,.057,.52),(-.63,.054,.70),
+            (-.54,.053,.85),(-.49,.053,.909),(-.42,.053,.935),
+            (-.34,.053,.943),(-.23,.053,.946),(.06,.053,.948),
+            (.28,.053,.945),(.48,.054,.941),(.517,.056,.934),
+            (.559,.060,.925),(.60,.065,.917),(.69,.069,.910),
+            (.83,.076,.892),(.96,.091,.849),(1.04,.111,.797),
+            (1.09,.135,.741),(1.14,.176,.657),(1.18,.236,.552),
+            (1.205,.320,.453),(1.22,.422,.422),
+            (1.37,.422,.422),(1.49,.422,.422),(1.57,.422,.422),
+        ]
+        rows = []
+        for y, low, high in stations:
+            interval = next(i for i in range(len(cabin)-1) if cabin[i+1][0] >= y)
+            fraction = (y-cabin[interval][0])/(cabin[interval+1][0]-cabin[interval][0])
+            first, last = sections[interval:interval+2]
+            bottom = Vector(first[index]).lerp(Vector(last[index]),fraction)
+            top = Vector(first[roof_index]).lerp(Vector(last[roof_index]),fraction)
+            if high == low:
+                high += .002
+            border = min(.030,(high-low)*.24)
+            row = []
+            for t in (0,low,low+border*.33,low+border*.67,low+border,
+                      high-border,high-border*.67,high-border*.33,high,1):
+                point = bottom.lerp(top,t)
+                # Keep the contour flush with the windshield and the hatch.
+                width_factor = min(1.0, (y+.88)/.26, (1.57-y)/.32)
+                point.x += side*.013*width_factor*4*t*(1-t)
+                row.append(len(verts))
+                verts.append(point)
+            rows.append(row)
+        finishes = (paint,RUBBER,window_molding,RUBBER,glass,
+                    RUBBER,window_molding,RUBBER,paint)
+        for i, (a,b) in enumerate(zip(rows,rows[1:])):
+            y = stations[i][0]
+            pillar = y == .517
+            for band, finish in enumerate(finishes):
+                if pillar or not -.83 <= y < 1.22:
+                    finish = RUBBER if pillar and 0 < band < 8 else paint
+                corners = (a[band],b[band],b[band+1],a[band+1])
+                smooth_cabin_faces.add(len(faces))
+                faces.append(corners[::-1] if side < 0 else corners)
+                mats.append(finish)
+
+    smooth_cabin_faces = set()
+    if key == "classic_fastback":
+        # Match the windshield crown at the front and taper into the flat tailgate seal.
+        roof_columns = [0,.013,*[i/16 for i in range(1,16)],.987,1]
+        roof_front, roof_rear = cabin[1][0], cabin[-2][0]
+        crown_front = sections[1][1][2]+.015
+        crown_rear = sections[-2][1][2]
+        previous_row = []
+        for i in range(1, len(sections)-2):
+            for step in range(9 if i == len(sections)-3 else 8):
+                t = step/8
+                left = Vector(sections[i][1]).lerp(Vector(sections[i+1][1]),t)
+                right = Vector(sections[i][2]).lerp(Vector(sections[i+1][2]),t)
+                position = (left.y-roof_front)/(roof_rear-roof_front)
+                crown_height = (crown_front*(1-position) + crown_rear*position
+                                + .88*position*(1-position))
+                crown = crown_height-left.z
+                row = []
+                for u in roof_columns:
+                    point = left.lerp(right,u)
+                    bow = 4*u*(1-u)
+                    point.z += bow*crown
+                    if i == 1:
+                        point.y -= .023*bow*(1-t)**2
+                    row.append(len(verts))
+                    verts.append(point)
+                for col in range(len(previous_row)-1):
+                    smooth_cabin_faces.add(len(faces))
+                    faces.append((previous_row[col+1],row[col+1],row[col],previous_row[col]))
+                    mats.append(paint)
+                previous_row = row
+
     for i,(a,b) in enumerate(zip(sections,sections[1:])):
         for j in range(3):
+            if key == "classic_fastback":
+                if j != 1:
+                    continue
+                if i == 0:
+                    columns = roof_columns
+                    rows = [0,.028,.2,.4,.6,.8,.972,1]
+                    for col, (u,v) in enumerate(zip(columns,columns[1:])):
+                        for row, (t,q) in enumerate(zip(rows,rows[1:])):
+                            edge = col in (0,len(columns)-2) or row in (0,len(rows)-2)
+                            quad([saav_windscreen(u,t),saav_windscreen(u,q),
+                                  saav_windscreen(v,q),saav_windscreen(v,t)],RUBBER if edge else glass)
+                elif i == len(sections)-2:
+                    quad([a[1],b[1],b[2],a[2]],glass)
+                continue
             if key=="sport_sedan" and j==1:
                 near,far=crowned_edge(a),crowned_edge(b)
                 for k in range(len(near)-1):
@@ -249,20 +488,24 @@ def build(key, length, width, axles, color, belt, cabin):
                 continue
             if key == "electric_sedan" and j == 1:
                 near,far = crowned_edge(a),crowned_edge(b)
-                finish = teslo_windscreens if i in (0,len(sections)-2) else glass
+                finish = teslo_windscreens if i in (0,len(sections)-2) else paint
                 for k in range(len(near)-1):
                     quad([near[k],far[k],far[k+1],near[k+1]],finish)
             else:
                 quad([a[j],b[j],b[j+1],a[j+1]],glass if j!=1 or i in [0,len(sections)-2] else paint)
-        if key == "electric_sedan":
+        if key in ("electric_sedan", "classic_fastback"):
             continue
         for side,j in [(-1,0),(1,3)]:
             k=1 if j==0 else 2
-            bar("Roof rail",a[k],b[k],.036 if key=="sport_sedan" else .058,paint)
-            if i>0:
+            if key != "classic_estate" or i == 0:
+                bar("Roof rail",a[k],b[k],.036 if key=="sport_sedan" else .058,paint)
+            if i>0 and (key != "classic_estate" or i != len(sections)-2):
                 bar("Window pillar",a[j],a[k],.043 if key=="sport_sedan" else .065,paint if i==1 else DARK)
             if key=="sport_sedan":
                 bar("Beltline window seal",a[j],b[j],.025,RUBBER)
+    if key == "classic_fastback":
+        saav_side(-1,0,1)
+        saav_side(1,3,2)
     if key == "electric_sedan":
         for bottom,top in [(0,1),(3,2)]:
             roof_edge = [Vector(section[top]) for section in sections]
@@ -331,14 +574,13 @@ def build(key, length, width, axles, color, belt, cabin):
             bar("Wiper arm",windshield(u,.022),windshield(u-.117,.135),.012,DARK)
             bar("Wiper blade",windshield(u-.236,.149),windshield(u+.026,.117),.015,RUBBER)
     elif key == "classic_fastback":
-        lower, upper = sections[:2]
         def glass_point(u, t):
-            foot = Vector(lower[1]).lerp(Vector(lower[2]),u)
-            head = Vector(upper[1]).lerp(Vector(upper[2]),u)
-            return foot.lerp(head,t)+Vector((0,-.006,.006))
+            return saav_windscreen(u,t)+Vector((0,-.006,.004))
 
-        for t in (.012,.982):
-            bar("Saav windscreen seal",glass_point(.008,t),glass_point(.992,t),.014,RUBBER)
+        for t in (.018,.98):
+            seal = tube("Saav curved windscreen seal",[glass_point(i/24,t) for i in range(25)],
+                        .008,RUBBER)
+            seal.parent = root
         for u in (.29,.73):
             hinge = glass_point(u,.029)
             arm_end = glass_point(u+.11,.174)
@@ -353,9 +595,36 @@ def build(key, length, width, axles, color, belt, cabin):
             bottom = Vector(lower[1]).lerp(Vector(lower[2]),u)
             return top.lerp(bottom,t)+Vector((0,.003,.005))
 
-        for t in (.014,.980):
-            bar("Saav rear window seal",rear_glass_point(.008,t),
-                rear_glass_point(.992,t),.015,RUBBER)
+        rear_seal = bpy.data.curves.new("Saav rear window seal", "CURVE")
+        rear_seal.dimensions = "3D"
+        rear_seal.bevel_depth = .010
+        rear_seal.bevel_resolution = 2
+        perimeter = ((.018,.012),(.982,.012),(.992,.030),(.992,.959),
+                     (.978,.982),(.022,.982),(.008,.959),(.008,.030))
+        spline = rear_seal.splines.new("POLY")
+        spline.points.add(len(perimeter) - 1)
+        for point, (u, t) in zip(spline.points, perimeter):
+            point.co = (*rear_glass_point(u,t),1)
+        spline.use_cyclic_u = True
+        rear_seal.materials.append(RUBBER)
+        seal = bpy.data.objects.new(rear_seal.name,rear_seal)
+        bpy.context.collection.objects.link(seal)
+        seal.parent = root
+
+        hatch_tangent = (rear_glass_point(.5,1) - rear_glass_point(.5,0)).normalized()
+        hatch_normal = Vector((0,-hatch_tangent.z,hatch_tangent.y))
+        for u in (.21,.79):
+            hinge = rear_glass_point(u,.065)
+            shoe = box("Saav hatch hinge shoe",*hinge,.078,.072,.020,DARK,.006)
+            shoe.rotation_euler.x = math.atan2(hatch_tangent.z,hatch_tangent.y)
+            pivot = hinge + hatch_normal * .020
+            cylinder("Saav hatch hinge pin",pivot,.011,.078,METAL,True,20,root)
+        latch = rear_glass_point(.5,.943)
+        gasket = box("Saav hatch latch gasket",*latch,.086,.049,.015,RUBBER,.004)
+        gasket.rotation_euler.x = math.atan2(hatch_tangent.z,hatch_tangent.y)
+        pull = box("Saav hatch latch handle",*(latch+hatch_normal*.010),
+                   .066,.033,.014,METAL,.005)
+        pull.rotation_euler = gasket.rotation_euler
         heater = material("Saav rear glass heater",(.34,.16,.069),.20,.54)
         for row in range(8):
             t = .161 + row*.095
@@ -367,22 +636,146 @@ def build(key, length, width, axles, color, belt, cabin):
     mesh=bpy.data.meshes.new("Cabin panels");mesh.from_pydata(verts,[],faces);mesh.update()
     cabin_obj=bpy.data.objects.new("Cabin",mesh);bpy.context.collection.objects.link(cabin_obj);cabin_obj.parent=root
     for mat in cabin_materials: mesh.materials.append(mat)
-    for p,m in zip(mesh.polygons,mats): p.material_index=cabin_materials.index(m)
+    for p,m in zip(mesh.polygons,mats):
+        p.material_index=cabin_materials.index(m)
+        p.use_smooth = p.index in smooth_cabin_faces
+    if key == "classic_fastback":
+        carpet = material("Saav charcoal carpet", (.034,.040,.038),0,.89)
+        fabric = material("Saav charcoal upholstery", (.081,.094,.084),0,.73)
+        cavity = box("Saav cabin cavity tool",0,.329,.814,1.365,1.951,1.08,carpet,.061)
+        cut = body.modifiers.new("Open passenger compartment","BOOLEAN")
+        cut.object = cavity
+        cut.material_mode = "TRANSFER"
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+        bpy.data.objects.remove(cavity,do_unlink=True)
+        for modifier in list(body.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        box("Saav carpeted cabin floor",0,.306,.284,1.34,1.89,.040,carpet,.014)
+        box("Saav padded dashboard",0,-.563,.819,1.36,.23,.123,DARK,.036)
+        box("Saav tunnel",0,.180,.371,.21,1.36,.153,carpet,.040)
+        for x in (-.35,.35):
+            box("Saav seat runner",x,.015,.341,.384,.42,.072,DARK,.015)
+            box("Saav front cushion",x,.015,.429,.452,.432,.126,fabric,.041)
+            back = box("Saav front seatback",x,.228,.674,.424,.129,.474,fabric,.045)
+            back.rotation_euler.x = -.105
+            box("Saav head restraint",x,.258,.939,.222,.098,.125,DARK,.032)
+        box("Saav rear bench",0,.865,.465,1.274,.432,.127,fabric,.042)
+        box("Saav rear seatback",0,1.029,.694,1.234,.163,.410,fabric,.049)
+        for side in (-1,1):
+            box("Saav padded door liner",side*.690,.315,.663,.059,1.941,.328,DARK,.024)
+            box("Saav door armrest",side*.648,-.018,.698,.102,.55,.073,RUBBER,.021)
+        wheel_center = Vector((-.35,-.347,.925))
+        wheel_tilt = math.radians(-66)
+        bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=12,
+            major_radius=.135,minor_radius=.014,location=wheel_center,rotation=(wheel_tilt,0,0))
+        wheel = bpy.context.object
+        wheel.name = "Saav steering rim"
+        wheel.parent = root
+        wheel.data.materials.append(RUBBER)
+        for face in wheel.data.polygons:
+            face.use_smooth = True
+        hub = box("Saav steering hub",*wheel_center,.228,.045,.026,DARK,.008)
+        hub.rotation_euler.x = wheel_tilt
+        bar("Saav steering column",wheel_center,(-.35,-.536,.790),.044,DARK)
+    if key == "sport_sedan":
+        carpet = material("BWM graphite carpet", (.038,.040,.042), 0,.93)
+        cavity = box("BWM cabin cavity tool", 0,.174,.755, 1.445,1.598,1.077, carpet,.085)
+        cut = body.modifiers.new("Open passenger compartment", "BOOLEAN")
+        cut.object = cavity
+        cut.operation = "DIFFERENCE"
+        cut.material_mode = "TRANSFER"
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+        bpy.data.objects.remove(cavity, do_unlink=True)
+        # Apply the body edge treatment before the shared unwrap pass so cut edges get UVs.
+        for modifier in list(body.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        box("BWM carpeted cabin floor",0,.171,.229,1.37,1.514,.041,carpet,.012)
+        box("BWM centre tunnel",0,.028,.340,.239,1.17,.239,carpet,.055)
+        box("BWM rear bench cushion",0,.661,.398,1.316,.381,.112,DARK,.042)
+        seat_cloth = material("BWM smoke grey seat cloth",(.075,.079,.084),0,.87)
+        seat_trim = material("BWM dark seat bolsters",(.030,.032,.037),0,.54)
+        for x in (-.39,.39):
+            box("BWM seat runner",x,.015,.322,.389,.464,.065,RUBBER,.014)
+            cushion = profile_loft("BWM sport seat cushion",[
+                [(x+u*width,y,z+height*rise) for u,height in (
+                    (-.83,-.06),(-1,-.027),(-1,.024),(-.83,.078),
+                    (-.65,.084),(-.49,.051),(.49,.051),(.65,.084),
+                    (.83,.078),(1,.024),(1,-.027),(.83,-.06),
+                )] for y,width,z,rise in (
+                    (-.219,.163,.393,.54),(-.180,.211,.395,.85),
+                    (-.091,.222,.395,1),(.073,.219,.388,1),(.209,.187,.388,.82),
+                )
+            ],seat_trim,root,unwrap=True)
+            cushion.data.materials.append(seat_cloth)
+            for face in cushion.data.polygons:
+                if face.normal.z > .55 and abs(face.center.x-x) < .080:
+                    face.material_index = 1
+
+            back = profile_loft("BWM sculpted sport seatback",[
+                [(x+u*width,y-.055+depth*d,z) for u,d in (
+                    (-.73,.091),(-.97,.055),(-1,-.025),(-.69,-.118),
+                    (-.48,-.062),(.48,-.062),(.69,-.118),(1,-.025),
+                    (.97,.055),(.73,.091),
+                )] for z,width,y,depth in (
+                    (.438,.158,.146,.72),(.495,.203,.151,.93),
+                    (.615,.218,.173,1),(.790,.212,.201,.91),
+                    (.941,.173,.216,.74),(1.021,.116,.221,.64),
+                )
+            ],seat_trim,root,unwrap=True)
+            back.data.materials.append(seat_cloth)
+            for face in back.data.polygons:
+                if face.normal.y < -.55 and abs(face.center.x-x) < .072:
+                    face.material_index = 1
+            for offset in (-.060,.060):
+                cylinder("BWM head restraint post",(x+offset,.165,1.060),.009,.095,
+                         METAL,False,16,root)
+            box("Head restraint",x,.160,1.139,.26,.131,.119,seat_trim,.036)
+        for side in (-1,1):
+            box("BWM cabin door trim",side*.701,.142,.646,.077,1.32,.370,DARK,.036)
+            box("BWM padded door armrest",side*.657,.072,.756,.097,.625,.067,RUBBER,.024)
     if key in ["sport_sedan","classic_estate"]:
         glass.diffuse_color=(.12,.17,.19,.40)
         shader=next(node for node in glass.node_tree.nodes if node.type=="BSDF_PRINCIPLED")
         shader.inputs["Alpha"].default_value=.40
-        for x in [-.39,.39]:
-            box("Front seat back",x,.10,belt+.085,.45,.16,.31,DARK,.065)
-            box("Head restraint",x,.14,belt+.285,.26,.14,.13,RUBBER,.042)
-        box("Rear bench backrest",0,.72,belt+.075,1.39,.18,.26,DARK,.07)
+        if key == "classic_estate":
+            for x in (-.39,.39):
+                box("Front seat back",x,.10,.805,.45,.16,.65,DARK,.065)
+                box("Head restraint",x,.14,belt+.285,.26,.14,.13,RUBBER,.042)
+        if key == "classic_estate":
+            box("Rear bench backrest",0,.77,.785,1.36,.18,.61,DARK,.07)
+        else:
+            box("Rear bench backrest",0,.72,belt+.075,1.39,.18,.26,DARK,.07)
         for x in [-.42,.42]:
             box("Rear headrest",x,.73,belt+.237,.25,.13,.105,RUBBER,.045)
-        for x in [-.465,-.327]:
-            dial=cylinder("Recessed dashboard dial",(x,-.483,belt+.079),.056,.023,RUBBER,False,24,root)
-            dial.rotation_euler.x=math.pi/2
-            bar("Instrument pointer",(x,-.469,belt+.079),(x-.021,-.469,belt+.102),.005,white)
+        if key == "sport_sedan":
+            add_sport_instrument_cluster(root, belt, white)
+        else:
+            for x in [-.465,-.327]:
+                dial=cylinder("Recessed dashboard dial",(x,-.483,belt+.079),.056,.023,RUBBER,False,24,root)
+                dial.rotation_euler.x=math.pi/2
+                bar("Instrument pointer",(x,-.469,belt+.079),(x-.021,-.469,belt+.102),.005,white)
         box("Instrument panel",0,-.59,belt+.024,1.42,.23,.11,DARK,.040)
+        if key == "sport_sedan":
+            fascia = material("BWM console textured ABS",(.062,.066,.069),0,.68)
+            vane_finish = material("BWM satin black vent vanes",(.082,.087,.090),0,.51)
+            box("BWM centre console housing",.096,-.493,.870,.355,.153,.283,fascia,.023)
+            for x in (.023,.169):
+                box("BWM vent recessed face",x,-.413,.964,.131,.015,.069,RUBBER,.005)
+                for level in range(4):
+                    vane = box("BWM vent louvre",x,-.401,.943+level*.014,
+                               .119,.015,.006,vane_finish,.002)
+                    vane.rotation_euler.x = math.radians(12)
+                box("BWM vent thumb tab",x+.016,-.391,.966,.016,.012,.018,DARK,.003)
+            box("BWM heater inset",.096,-.410,.873,.292,.014,.078,RUBBER,.006)
+            for x in (-.003,.096,.195):
+                control = cylinder("BWM heater rotary control",(x,-.394,.873),
+                                   .022,.026,vane_finish,False,24,root)
+                control.rotation_euler.x = math.pi/2
+                box("BWM heater setting mark",x,-.379,.885,.003,.003,.009,white,.001)
+            for x in (.049,.079,.111):
+                box("BWM blower scale tick",x,-.400,.842,.011,.003,.003,white,.0008)
         bpy.ops.mesh.primitive_torus_add(location=(-.39,-.405,belt+.11),
             rotation=(math.radians(57),0,0),major_radius=.136,minor_radius=.015)
         rim=bpy.context.object
@@ -391,6 +784,33 @@ def build(key, length, width, axles, color, belt, cabin):
         rim.data.materials.append(RUBBER)
         box("Steering wheel hub",-.39,-.405,belt+.11,.244,.034,.037,DARK)
     if key=="classic_estate":
+        carpet = material("Estate charcoal cargo carpet",(.049,.052,.054),.0,.94)
+        side_trim = material("Estate moulded cargo trim",(.090,.088,.080),.0,.72)
+        box("Estate cargo floor base",0,1.547,1.010,1.48,1.417,.031,side_trim,.009)
+        # A narrow reveal marks the two storage lids under the carpeted floor.
+        box("Estate main luggage floor lid",-.160,1.543,1.036,1.088,1.369,.028,carpet,.008)
+        box("Estate side storage lid",.549,1.543,1.036,.313,1.369,.028,carpet,.008)
+        box("Estate loading sill",0,2.262,1.023,1.456,.061,.041,side_trim,.012)
+        for x in (-.160,.549):
+            box("Estate cargo floor recessed grip",x,2.026,1.051,.105,.047,.009,RUBBER,.003)
+            box("Estate cargo floor pull tab",x,2.031,1.057,.069,.021,.009,DARK,.003)
+        for side in (-1,1):
+            profile_loft("Estate inner wheel arch trim", [
+                [(side*x,y,z) for x,z in (
+                    (.688,1.018),(.688,top-.036),(.716,top),(.761,top-.021),
+                    (.801,1.060),(.797,1.018))]
+                for y,top in ((.93,1.079),(1.05,1.134),(1.23,1.161),
+                              (1.45,1.155),(1.60,1.113),(1.75,1.074))
+            ],side_trim,root,unwrap=True)
+            for y in (1.044,2.137):
+                box("Estate tie-down mount",side*.641,y,1.053,.066,.059,.013,DARK,.004)
+                bpy.ops.mesh.primitive_torus_add(major_segments=16,minor_segments=8,
+                    location=(side*.641,y,1.072),rotation=(0,math.pi/2,0),
+                    major_radius=.019,minor_radius=.0045)
+                eyelet = bpy.context.object
+                eyelet.name = "Estate cargo tie-down eyelet"
+                eyelet.parent = root
+                eyelet.data.materials.append(METAL)
         reverse=material("Reverse lamp classic saloon",(.76,.79,.74),.09,.21)
         top,bottom=sections[-2:]
         for t in [.045,.2,.32,.44,.56,.68,.8,.95]:
@@ -400,6 +820,62 @@ def build(key, length, width, axles, color, belt, cabin):
             right.y+=.006
             bar("Rear screen seal" if t in [.045,.95] else "Heated screen filament",
                 left,right,.022 if t in [.045,.95] else .003,RUBBER)
+        def rear_pane(u, t):
+            upper = Vector(top[1]).lerp(Vector(top[2]),u)
+            lower = Vector(bottom[1]).lerp(Vector(bottom[2]),u)
+            return upper.lerp(lower,t)
+
+        # At the back of each rear door, separate its pane from the cargo glass.
+        cargo_start = .94
+        fraction = (cargo_start-cabin[2][0])/(cabin[3][0]-cabin[2][0])
+        for bottom_edge, roof_edge in ((0,1),(3,2)):
+            lower = Vector(sections[2][bottom_edge]).lerp(Vector(sections[3][bottom_edge]),fraction)
+            upper = Vector(sections[2][roof_edge]).lerp(Vector(sections[3][roof_edge]),fraction)
+            bar("Estate cargo window pillar",lower,upper,.065,paint)
+        for u in (0,1):
+            bar("Rear screen side gasket",rear_pane(u,0)+Vector((0,.007,0)),
+                rear_pane(u,1)+Vector((0,.007,0)),.018,RUBBER)
+        wiper_base = rear_pane(.51,.91)+Vector((0,.018,0))
+        wiper_centre = rear_pane(.320,.809)+Vector((0,.031,0))
+        spindle=cylinder("Estate rear wiper spindle",wiper_base,.020,.034,DARK,False,16,root)
+        spindle.rotation_euler.x=math.pi/2
+        cap = cylinder("Estate rear wiper hinge cap",wiper_base+Vector((0,.019,0)),
+                       .016,.018,side_trim,False,20,root)
+        cap.rotation_euler.x = math.pi/2
+        elbow = wiper_base.lerp(wiper_centre,.39)+Vector((0,.018,-.012))
+        bar("Estate rear wiper spring housing",wiper_base+Vector((0,.022,0)),
+            elbow,.024,side_trim)
+        bar("Estate rear wiper tapered arm",elbow,wiper_centre,.012,DARK)
+        for label,finish,rise,section in (
+            ("Estate rear wiper rubber lip",RUBBER,0,
+             ((.009,-.005),(.017,-.004),(.017,.004),(.009,.005))),
+            ("Estate rear wiper blade frame",side_trim,-.003,
+             ((.019,-.007),(.029,-.006),(.031,0),(.029,.006),(.019,.007))),
+        ):
+            profile_loft(label,[
+                [rear_pane(.151+.338*t,.797+.024*t)+Vector((0,lift+rise,dz))
+                 for lift,dz in section]
+                for t in (0,.055,.18,.50,.82,.945,1)
+            ],finish,root,unwrap=True)
+        box("Estate rear wiper blade clip",*wiper_centre,
+            .026,.019,.027,side_trim,.005)
+        nozzle = rear_pane(.55,.925)+Vector((0,.012,0))
+        box("Estate rear glass washer jet",*nozzle,.021,.022,.015,DARK,.004)
+        box("Tailgate window lower rail",0,2.284,.976,1.52,.115,.066,paint,.016)
+        gutter_finish = material("Estate satin gutter trim", (.12,.13,.13), .65,.38)
+        gutter_profile = [(-.013,.002),(-.003,-.006),(.013,-.006),(.020,.002),
+                          (.020,.009),(.016,.010),(.015,.002),(.010,-.002),
+                          (-.002,-.002),(-.010,.005)]
+        gutter_stations = [(-.53,.700,1.431,.32),(-.44,.706,1.431,1),
+                           (.20,.700,1.448,1),(1.85,.704,1.439,1),
+                           (1.98,.698,1.437,.32)]
+        for side in (-1,1):
+            profile_loft("Estate folded roof gutter", [
+                [(side*(x + offset*scale),y,z + rise*scale)
+                 for offset,rise in gutter_profile]
+                for y,x,z,scale in gutter_stations
+            ],gutter_finish,root,unwrap=True)
+    estate_sill_finish = material("Estate satin rocker trim", (.043,.048,.048), .12,.62) if key == "classic_estate" else None
     for side in [-1,1]:
         if key in ["sport_sedan","classic_estate"]:
             # Solid sail panel joins the roof to the rear deck behind the quarter glass.
@@ -439,26 +915,31 @@ def build(key, length, width, axles, color, belt, cabin):
                 .055,.134,.090,RUBBER,.018)
             bar("Teslo mirror support",(side*.869,mount_y,.981),
                 (side*.984,mount_y-.012,1.019),.046,DARK)
-            # The painted leading edge expands into the rear-facing glass opening.
-            for label, finish, sections in [
-                ("Teslo mirror housing",paint,[
-                    (-.105,.021,.018),(-.084,.060,.031),
-                    (-.041,.092,.043),(.014,.108,.052),(.051,.099,.048),
-                ]),
-                ("Teslo mirror glass gasket",RUBBER,[
-                    (.045,.101,.050),(.056,.098,.048),(.060,.090,.044),
-                ]),
-                ("Teslo mirror glass",METAL,[
-                    (.055,.088,.042),(.061,.086,.041),
-                ]),
-            ]:
-                profile_loft(label, [
-                    [(side*(1.039+w*math.cos(angle)),
-                      mount_y+dy-.105*w*math.cos(angle),
-                      1.034+h*math.sin(angle))
-                     for angle in (math.tau*j/36 for j in range(36))]
-                    for dy,w,h in sections
-                ],finish,root)
+            # Recess the glass inside a continuous shell and rubber seal.
+            # The shared rings prevent coincident faces at either material seam.
+            sections = [
+                (-.109,.021,.018), (-.093,.052,.030), (-.066,.082,.041),
+                (-.021,.104,.051), (.024,.110,.053), (.049,.103,.050),
+                (.060,.097,.047), (.063,.093,.045), (.059,.088,.042),
+                (.051,.086,.041), (.051,.076,.036), (.052,.039,.018),
+            ]
+            segments = 36
+            mirror = profile_loft("Teslo mirror shell and inset glass", [
+                [(side*(1.039+w*math.cos(angle)),
+                  mount_y+dy-.105*w*math.cos(angle),
+                  1.034+h*math.sin(angle))
+                 for angle in (math.tau*j/segments for j in range(segments))]
+                for dy,w,h in sections
+            ],paint,root,unwrap=True)
+            mirror.data.materials.append(RUBBER)
+            mirror.data.materials.append(METAL)
+            for face in mirror.data.polygons[:-2]:
+                ring = face.index // segments
+                if ring >= 9:
+                    face.material_index = 2
+                elif ring >= 6:
+                    face.material_index = 1
+            mirror.data.polygons[-1].material_index = 2
         else:
             box("Mirror",side*(width+.065),cabin[1][0]-.07,belt+.12,.17,.22,.13,paint)
         if key == "classic_fastback":
@@ -518,43 +999,111 @@ def build(key, length, width, axles, color, belt, cabin):
                 bpy.context.collection.objects.link(border)
                 border.parent = root
 
-                handle_z = .766
-                hit,surface,normal,_ = body.ray_cast((side*1.2,handle_y,handle_z),(-side,0,0))
-                if not hit:
-                    raise RuntimeError(f"Teslo {name} door handle misses side panel")
-                box("Flush door handle gasket",surface.x,handle_y,handle_z,
-                    .014,.151,.036,RUBBER,.006)
-                box("Satin door handle",surface.x+side*.007,handle_y,handle_z,
-                    .010,.133,.024,METAL,.004)
-        else:
-            for y in ([.10,.94] if key == "classic_estate" else [.22]):
-                box("Door handle",side*width*.99,y,belt-.14,.032,.15,.04,DARK)
+                # Sample the door skin along the handle so both ends stay flush.
+                for part_name, finish, half_length, half_height, inside, outside in (
+                    ("Flush door handle gasket", RUBBER, .080, .019, -.004, .004),
+                    ("Satin door handle", METAL, .073, .013, .001, .009),
+                ):
+                    rings = []
+                    for station, height in ((-1,.46),(-.95,.78),(-.86,1),
+                                            (0,1),(.86,1),(.95,.78),(1,.46)):
+                        y = handle_y + half_length*station
+                        ring = []
+                        for depth, edge in ((inside,-.72),(inside+.002,-1),
+                                            (outside-.002,-1),(outside,-.72),
+                                            (outside,.72),(outside-.002,1),
+                                            (inside+.002,1),(inside,.72)):
+                            z = .766 + edge*half_height*height
+                            hit, surface, normal, _ = body.ray_cast((side*1.2,y,z),(-side,0,0))
+                            if not hit:
+                                raise RuntimeError(f"Teslo {name} door handle misses side panel")
+                            ring.append(surface + normal*depth)
+                        rings.append(ring)
+                    profile_loft(part_name, rings, finish, root, unwrap=True)
+            camera_y, camera_z = -.961, .806
+            hit, surface, _, _ = body.ray_cast((side*1.2,camera_y,camera_z),(-side,0,0))
+            if not hit:
+                raise ValueError("Side camera misses fender")
+            box("Teslo side camera gasket",surface.x,camera_y,camera_z,
+                .023,.111,.056,RUBBER,.007)
+            box("Teslo side camera housing",surface.x+side*.011,camera_y,camera_z,
+                .021,.093,.043,DARK,.006)
+            cylinder("Teslo side camera lens",(surface.x+side*.022,camera_y+.020,camera_z),
+                     .012,.010,glass,True,16,root)
+            if side == -1:
+                # Project the charge-door seal onto the curved rear quarter.
+                vertices, faces = [], []
+                count = 40
+                for index in range(count):
+                    angle = index*math.tau/count
+                    for thickness in (.965,1.035):
+                        y = 1.97 + .099*math.cos(angle)*thickness
+                        z = .753 + .048*math.sin(angle)*thickness
+                        hit, location, normal, _ = body.ray_cast((side*1.2,y,z),(-side,0,0))
+                        if not hit:
+                            raise ValueError("Charge door misses rear quarter")
+                        vertices.append(location + normal*.0021)
+                for index in range(count):
+                    first = index*2
+                    after = (first+2) % len(vertices)
+                    faces.append((first,after,after+1,first+1))
+                mesh = bpy.data.meshes.new("Teslo charge door seal")
+                mesh.from_pydata(vertices,[],faces)
+                mesh.materials.append(RUBBER)
+                uv = mesh.uv_layers.new(name="Charge door seal")
+                for face in mesh.polygons:
+                    for loop, (u,v) in zip(face.loop_indices,((0,0),(1,0),(1,1),(0,1))):
+                        uv.data[loop].uv = ((face.index+u)/count,v)
+                cover = bpy.data.objects.new("Teslo charge door seal",mesh)
+                bpy.context.collection.objects.link(cover)
+                cover.parent = root
+        elif key != "classic_estate":
+            box("Door handle",side*width*.99,.22,belt-.14,.032,.15,.04,DARK)
         if key=="classic_estate":
+            for y in (-.045,.795):
+                z = belt-.14
+                hit, surface, _, _ = body.ray_cast((side*1.3,y,z),(-side,0,0))
+                if not hit:
+                    raise ValueError("Estate door handle misses door skin")
+                x = surface.x
+                box("Estate door handle gasket",x,y,z,.022,.184,.054,RUBBER,.010)
+                box("Estate door handle bezel",x+side*.012,y,z,.020,.167,.046,DARK,.008)
+                box("Estate recessed finger pocket",x+side*.022,y-.013,z,
+                    .008,.107,.026,RUBBER,.005)
+                grip = []
+                for along, offset, taper in ((-.075,.020,.60),(-.066,.028,.92),
+                                              (-.050,.032,1),(.029,.032,1),
+                                              (.045,.028,.92),(.052,.020,.60)):
+                    grip.append([(x+side*(offset+depth*taper),y+along,z+.006+height*taper)
+                                 for depth,height in ((-.004,-.007),(.004,-.007),(.007,-.003),
+                                                      (.007,.003),(.004,.006),(-.004,.006))])
+                profile_loft("Estate molded door pull",grip,METAL,root,unwrap=True)
+                if y < .5:
+                    cylinder("Estate front door lock cylinder",(x+side*.022,y+.060,z),
+                             .009,.009,METAL,True,16,root)
+                    box("Estate front door key slot",x+side*.027,y+.060,z,.003,.003,.010,DARK,.001)
             box("Rectangular headlamp seal",side*.59,-end-.025,belt*.73,.39,.065,.245,DARK)
             box("Fluted rectangular headlamp",side*.59,-end-.064,belt*.73,.35,.034,.205,HEADLAMP)
             box("Corner indicator",side*.802,-end+.015,belt*.73,.065,.16,.20,amber)
             box("Rubber door protector",side*width,0,.54,.038,1.91,.075,RUBBER)
+            # Follow the pressed rocker rather than spanning the curved ends with a box.
+            sill_sections = []
+            for y, taper in ((-.89,.42),(-.855,1),(-.60,1),(-.30,1),
+                             (0,1),(.30,1),(.60,1),(.855,1),(.89,.42)):
+                section = []
+                for height, offset in ((-.040,-.007),(-.040,.004),(-.029,.015),
+                                       (.024,.017),(.036,.008),(.036,-.007)):
+                    z = .344 + height*taper
+                    hit, point, normal, _ = body.ray_cast((side*1.3,y,z),(-side,0,0))
+                    if not hit:
+                        raise ValueError(f"Estate sill leaves body at {y:.3f}, {z:.3f}")
+                    section.append(point + normal * offset*taper)
+                sill_sections.append(section)
+            profile_loft("Contoured estate rocker trim", sill_sections,
+                         estate_sill_finish, root, unwrap=True)
         elif key=="sport_sedan":
             box("Sculpted sill",side*(width-.012),0,.29,.115,1.87,.115,paint,.032)
             box("Front brake cooling duct",side*.51,-end-.077,.35,.27,.023,.064,DARK)
-            for axle in axles:
-                rings=[]
-                # Sections run fore-aft. The opening stays round under a level shoulder,
-                # while the ends taper into the door and bumper.
-                arch=.363
-                stations=[-.67,-.55,-.44]+[-arch*math.cos(math.pi*i/24) for i in range(25)]+[.44,.55,.67]
-                for offset in stations:
-                    taper=max(0.0,min(1.0,(.67-abs(offset))/.27))
-                    opening=wheel+math.sqrt(max(0.0,arch**2-offset**2))
-                    if abs(offset)>arch:
-                        opening-=min(.08,(abs(offset)-arch)*.7)
-                    shoulder=.763+.028*taper
-                    outer=width-.033+.108*taper
-                    section=[(width-.066,opening),(outer-.008,opening),
-                             (outer,opening+.022),(outer-.005,shoulder-.035),
-                             (outer-.018,shoulder),(width-.050,shoulder+.073)]
-                    rings.append([(side*x,axle+offset,z) for x,z in section])
-                profile_loft("Box flare shoulder",rings,paint,root)
             box("Twin lamp grille surround",side*.577,-end-.026,belt*.73,.515,.075,.267,DARK,.026)
             for x in [.461,.687]:
                 lamp_x, lamp_z = side*x, belt*.73
@@ -580,6 +1129,10 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Headlamp pocket",x,-end-.029,.657,.359,.103,.237,RUBBER,.027)
             box("Headlamp bright surround",x,-end-.084,.657,.318,.032,.204,METAL,.020)
             box("Headlamp lens",x,-end-.105,.657,.281,.024,.169,HEADLAMP,.016)
+            glass_flutes = material("Saav headlamp prism ridges",(.63,.67,.62),.1,.25)
+            for column in range(-4,5):
+                box("Headlamp prism ridge",x+column*.026,-end-.118,.657,
+                    .0034,.004,.137,glass_flutes,.001)
             box("Front indicator housing",x,-end-.058,.492,.225,.092,.075,RUBBER,.012)
             box("Front indicator bezel",x,-end-.108,.492,.205,.024,.059,METAL,.007)
             box("Front amber indicator",x,-end-.125,.492,.184,.020,.045,amber,.006)
@@ -590,27 +1143,36 @@ def build(key, length, width, axles, color, belt, cabin):
                 (.565,-.029,.674,.049), (.685,-.008,.711,.041),
                 (.777,.019,.745,.025), (.819,.044,.761,.008),
             ]
-            for label, finish, depth, margin in [
-                ("Swept headlamp housing", DARK, .008, .009),
-                ("Headlight lens", material("Teslo headlamp glass", (.66,.73,.78), .18,.20), -.011, 0),
+            for label, finish, depth, margin, span in [
+                ("Swept headlamp housing", DARK, .008, .009, 1.0),
+                ("Headlight lens", material("Teslo headlamp glass", (.66,.73,.78), .18,.20), -.011, 0, .97),
             ]:
                 profile_loft(label, [
-                    [(side*x, -end+y+depth+dy, z+(height+margin)*dz)
+                    [(side*(.614+(x-.614)*span), -end+y+depth+dy, z+(height+margin)*dz)
                      for dy,dz in [(.012,-.65),(.002,-1),(-.009,-.72),
                                    (-.011,.59),(-.004,1),(.012,.72)]]
                     for x,y,z,height in lamp_stations
                 ],finish,root)
+            projector_glass = material("Teslo projector optics", (.27,.44,.55), .22,.16)
+            for label, outward, radius, depth, finish in (
+                ("Headlamp projector gasket", .048, .037, .017, RUBBER),
+                ("Headlamp projector collar", .057, .031, .014, METAL),
+                ("Headlamp projector optic", .067, .024, .012, projector_glass),
+            ):
+                optic = cylinder(label,(side*.560,-end-outward,.676),radius,depth,
+                                 finish,False,32,root)
+                optic.rotation_euler.x = math.pi/2
             indicator_stations = [
                 (.571,-.023,.557,.008), (.603,-.030,.559,.015),
                 (.679,-.024,.568,.015), (.738,-.002,.580,.012),
                 (.777,.023,.591,.005),
             ]
-            for label, finish, offset, margin in [
-                ("Front indicator seat", DARK, .003, .006),
-                ("Front amber indicator", amber, -.007, 0),
+            for label, finish, offset, margin, span in [
+                ("Front indicator seat", DARK, .003, .006, 1.0),
+                ("Front amber indicator", amber, -.007, 0, .95),
             ]:
                 profile_loft(label, [
-                    [(side*x,-end+y+offset+depth,z+(height+margin)*rise)
+                    [(side*(.674+(x-.674)*span),-end+y+offset+depth,z+(height+margin)*rise)
                      for depth,rise in [(.017,-.65),(.007,-1),(-.006,-.72),
                                         (-.006,.70),(.006,1),(.017,.65)]]
                     for x,y,z,height in indicator_stations
@@ -638,6 +1200,10 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Ruby tail lens",x-side*.039,end+.105,.657,.146,.022,.112,RED_LAMP,.009)
             box("Rear indicator lens",x+side*.081,end+.105,.657,.079,.022,.112,amber,.008)
             box("Reversing lens",x,end+.105,.574,.225,.022,.041,reverse_glass,.006)
+            tail_prism = material("Saav ruby prism ridge",(.37,.017,.024),.08,.32)
+            for row in (-1,0,1):
+                box("Rear lamp glass prism",x-side*.039,end+.118,.657+row*.026,
+                    .126,.005,.004,tail_prism,.001)
         elif key == "electric_sedan":
             # The light wraps onto the quarter panel and tapers toward the boot.
             rear_stations = [
@@ -646,9 +1212,9 @@ def build(key, length, width, axles, color, belt, cabin):
                 (.797,-.018,.716,.041), (.846,-.080,.723,.016),
             ]
 
-            def rear_lamp(label, stations, finish, depth, margin=0):
+            def rear_lamp(label, stations, finish, depth, margin=0, span=1.0):
                 profile_loft(label, [
-                    [(side*x,end+y+depth+dy,z+(height+margin)*dz)
+                    [(side*(.6045+(x-.6045)*span),end+y+depth+dy,z+(height+margin)*dz)
                      for dy,dz in [(-.012,-.64),(.003,-1),(.010,-.61),
                                    (.010,.59),(.003,1),(-.012,.66)]]
                     for x,y,z,height in stations
@@ -656,7 +1222,7 @@ def build(key, length, width, axles, color, belt, cabin):
 
             rear_lamp("Teslo rear lamp gasket",rear_stations,RUBBER,-.007,.008)
             rear_lamp("Ruby tail lens",rear_stations,
-                      material("Tail lamp Teslo ruby glass",(.56,.015,.023),.18,.23),.008)
+                      material("Tail lamp Teslo ruby glass",(.56,.015,.023),.18,.23),.008,span=.97)
             rear_lamp("Rear indicator lens", [
                 (.633,.055,.719,.010), (.674,.052,.725,.014),
                 (.738,.029,.735,.012), (.771,.009,.741,.006),
@@ -675,7 +1241,7 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Boot trailing edge",0,y-.027,.907,1.46,.12,.034,paint,.012)
             box("Number plate gasket",0,y+.012,.692,.54,.028,.15,RUBBER,.009)
             box("Registration plate",0,y+.031,.692,.504,.013,.116,white,.006)
-            plate=text_obj("Registration lettering","SJO 240",(.165,y+.042,.657),.09,DARK,root=root,flat=True)
+            plate=text_obj("Registration lettering","SJO 240",(.165,y+.039,.657),.09,DARK,root=root,flat=True)
             plate.rotation_euler=(math.pi/2,0,math.pi)
             box("Boot release",0,y+.03,.804,.098,.040,.028,METAL,.009)
         elif key=="sport_sedan" and y>0:
@@ -686,7 +1252,19 @@ def build(key, length, width, axles, color, belt, cabin):
                                [(-.16,.27),(.050,.28),(.097,.342),(.123,.475),
                                 (.104,.518),(.055,.534),(-.15,.519)]])
             profile_loft("Wraparound rear apron",bumper,paint,root)
-            box("Rear rub strip",0,y+.124,.471,1.38,.024,.047,RUBBER,.009)
+            rub_strip = []
+            for section in bumper[1:-1]:
+                x = section[3][0]
+                crest = section[3][1]
+                end_taper = .75 if abs(x) > .82 else 1.0
+                rub_strip.append([
+                    (x, crest + depth * end_taper, .471 + height * end_taper)
+                    for depth, height in [
+                        (-.012, -.022), (.010, -.022), (.018, -.014), (.018, .013),
+                        (.010, .022), (-.012, .022),
+                    ]
+                ])
+            profile_loft("BWM wraparound rear rub strip", rub_strip, RUBBER, root, unwrap=True)
             box("Rear plate surround",0,y+.019,.694,.591,.041,.164,DARK,.014)
             box("Rear number plate",0,y+.047,.694,.504,.013,.113,white,.006)
             plate=text_obj("Coupe registration","SJO 030",(.151,y+.056,.665),.082,DARK,root=root,flat=True)
@@ -765,12 +1343,91 @@ def build(key, length, width, axles, color, belt, cabin):
                 ])
             profile_loft("Teslo rear lower valance",diffuser,RUBBER,root)
             reflector = material("Teslo passive reflector",(.41,.012,.022),.13,.24)
-            for side in (-1,1):
-                box("Rear reflector surround",side*.552,y+.065,.280,.115,.017,.035,DARK,.008)
-                box("Rear reflector glass",side*.552,y+.075,.280,.096,.012,.022,reflector,.006)
+            for side in (-1, 1):
+                # Follow the same sweep as the painted bumper above the lower insert.
+                for name, finish, inset in (
+                    ("Rear reflector surround", DARK, False),
+                    ("Rear reflector glass", reflector, True),
+                ):
+                    rings = []
+                    for step in range(25):
+                        t = step / 24
+                        x = (.482 + .245*t) if inset else (.468 + .273*t)
+                        corner = (x / .862)**8
+                        depth = y + .062 - .123*corner
+                        center = .338 + .015*t*t
+                        height = (.014 if inset else .023) * (.58 + .42*math.sin(math.pi*t))
+                        lip = .011 + (.002 if step % 2 else 0) if inset else .005
+                        rings.append([
+                            (side*x, depth+dy, center+height*dz)
+                            for dy,dz in (
+                                ((-.002,-.82), (lip-.003,-1), (lip,-.65),
+                                 (lip,.65), (lip-.003,1), (-.002,.82)) if inset else
+                                ((-.010,-.88), (.002,-1), (lip,-.77),
+                                 (lip,.77), (.002,1), (-.010,.88))
+                            )
+                        ])
+                    profile_loft(name, rings, finish, root, unwrap=True)
         else:
             box("Bumper",0,y,.36,width*1.96,.13,.13,RUBBER if key!="sport_sedan" else paint)
+    if key == "classic_estate":
+        exhaust_steel = material("Estate aluminised exhaust steel", (.32,.35,.36), .65,.48)
+        # The rear silencer lies across the car; the tailpipe curves around its left end.
+        silencer_rings = [
+            [(x,end-.43+depth*math.cos(angle),.139+height*math.sin(angle))
+             for angle in (math.tau*i/28 for i in range(28))]
+            for x,depth,height in ((-.455,.082,.043),(-.444,.111,.056),
+                (-.426,.107,.053),(.255,.107,.053),(.274,.111,.056),(.285,.082,.043))
+        ]
+        profile_loft("Estate transverse rear silencer",silencer_rings,exhaust_steel,root,unwrap=True)
+        for x in (-.335,.169):
+            box("Estate rear silencer hanger",x,end-.43,.195,.026,.067,.044,RUBBER,.006)
+        tail_stations = [
+            (-.438,-.445,.145,.028),(-.484,-.407,.145,.028),
+            (-.537,-.319,.144,.028),(-.557,-.199,.142,.028),
+            (-.555,.012,.137,.028),(-.555,.022,.137,.026),
+            (-.555,.022,.137,.021),(-.555,-.103,.139,.021),
+        ]
+        tail = profile_loft("Estate curved tailpipe with rolled lip", [
+            [(x+radius*math.cos(angle),end+y,z+radius*math.sin(angle))
+             for angle in (math.tau*i/28 for i in range(28))]
+            for x,y,z,radius in tail_stations
+        ], exhaust_steel,root,unwrap=True)
+        tail.data.materials.append(DARK)
+        for face in tail.data.polygons:
+            if 6*28 <= face.index < 7*28 or face.index == len(tail.data.polygons)-1:
+                face.material_index = 1
+
     if key == "classic_fastback":
+        # Follow the panel crown with a narrow closed service-hatch shut line.
+        outline_xy = [(-.215,-1.80), (.215,-1.80), (.240,-1.75), (.240,-1.26),
+                      (.205,-1.216), (-.205,-1.216), (-.240,-1.26), (-.240,-1.75)]
+        hatch_vertices = []
+        hatch_faces = []
+        for i, (x, y) in enumerate(outline_xy):
+            end_x, end_y = outline_xy[(i+1) % len(outline_xy)]
+            for step in range(10):
+                fraction = step/10
+                px = x+(end_x-x)*fraction
+                py = y+(end_y-y)*fraction
+                for inset in (.994, 1.006):
+                    hit, location, normal, _ = body.ray_cast((px*inset,-1.51+(py+1.51)*inset,2.1),(0,0,-1))
+                    if not hit:
+                        raise ValueError("Service hatch left the bonnet surface")
+                    hatch_vertices.append(location + normal*.0025)
+        for i in range(0,len(hatch_vertices),2):
+            following = (i+2) % len(hatch_vertices)
+            hatch_faces.append((i,i+1,following+1,following))
+        hatch_mesh = bpy.data.meshes.new("Bonnet service hatch seam")
+        hatch_mesh.from_pydata(hatch_vertices,[],hatch_faces)
+        hatch_mesh.materials.append(DARK)
+        hatch_uv = hatch_mesh.uv_layers.new(name="Bonnet seam strip")
+        for face in hatch_mesh.polygons:
+            for loop, (u,v) in zip(face.loop_indices, ((0,0),(0,1),(1,1),(1,0))):
+                hatch_uv.data[loop].uv = ((face.index+u)/len(hatch_faces),v)
+        hatch = bpy.data.objects.new("Bonnet service hatch seam",hatch_mesh)
+        bpy.context.collection.objects.link(hatch)
+        hatch.parent = root
         outline = [(-.340,.748),(.340,.748),(.368,.699),(.357,.445),
                    (.310,.406),(-.310,.406),(-.357,.445),(-.368,.699)]
         seam = bpy.data.curves.new("Saav boot shut line","CURVE")
@@ -793,12 +1450,44 @@ def build(key, length, width, axles, color, belt, cabin):
         trim = bpy.data.objects.new("Saav boot shut line",seam)
         bpy.context.collection.objects.link(trim)
         trim.parent = root
+        hit, cap_surface, cap_normal, _ = body.ray_cast((1.1,1.58,.746),(-1,0,0))
+        if not hit:
+            raise ValueError("Fuel filler cap left the rear quarter surface")
+        for label, radius, depth, offset, finish in (
+            ("Saav fuel cap seal", .061, .031, .002, RUBBER),
+            ("Saav fuel cap rim", .052, .023, .017, METAL),
+            ("Saav fuel cap face", .043, .011, .026, paint),
+            ("Saav filler lock", .012, .008, .034, METAL),
+        ):
+            cap = cylinder(label,cap_surface+cap_normal*offset,radius,depth,finish,False,32,root)
+            cap.rotation_euler = cap_normal.to_track_quat("Z", "Y").to_euler()
         box("Saav boot release gasket",0,end+.012,.635,.135,.027,.041,RUBBER,.009)
         box("Saav boot release handle",0,end+.029,.639,.105,.023,.019,METAL,.006)
         lock = cylinder("Saav boot lock",(0,end+.027,.622),.009,.012,METAL,False,16,root)
         lock.rotation_euler.x = math.pi/2
-        box("Saav silencer",-.460,end-.238,.229,.245,.368,.112,DARK,.041)
-        box("Saav silencer clamp",-.460,end-.163,.233,.252,.033,.119,METAL,.014)
+        # The rolled seams and clamp use the same surface as the shell.
+        # This gives the metal band a raised edge without overlapping facets.
+        silencer_profile = [
+            (-.422,.089,.036), (-.410,.115,.049), (-.403,.121,.053),
+            (-.396,.121,.053), (-.389,.116,.048), (-.183,.116,.048),
+            (-.179,.122,.054), (-.150,.122,.054), (-.146,.116,.048),
+            (-.086,.116,.048), (-.078,.121,.053), (-.070,.121,.053),
+            (-.064,.115,.049), (-.054,.089,.036),
+        ]
+        exhaust_height = .142
+        silencer_rings = [
+            [(-.460 + width*math.cos(angle), end+y, exhaust_height + height*math.sin(angle))
+             for angle in (math.tau*i/32 for i in range(32))]
+            for y,width,height in silencer_profile
+        ]
+        silencer = profile_loft("Saav silencer with mounting band", silencer_rings, DARK, root, unwrap=True)
+        silencer.data.materials.append(METAL)
+        for face in silencer.data.polygons:
+            y = face.center.y - end
+            if -.183 < y < -.146 or -.410 < y < -.389 or -.086 < y < -.064:
+                face.material_index = 1
+            if len(face.vertices) == 32:
+                face.use_smooth = False
         outlet_profile = [(-.144,.034),(.062,.034),(.125,.033),(.134,.028),
                           (.125,.022),(-.144,.022)]
         steps = 32
@@ -807,7 +1496,7 @@ def build(key, length, width, axles, color, belt, cabin):
             for step in range(steps):
                 angle = math.tau*step/steps
                 vertices.append((-.460+radius*math.cos(angle), end+y,
-                                 .220+radius*math.sin(angle)))
+                                 exhaust_height+.003+radius*math.sin(angle)))
         faces = []
         for ring in range(len(outlet_profile)):
             following = (ring+1) % len(outlet_profile)
@@ -831,19 +1520,26 @@ def build(key, length, width, axles, color, belt, cabin):
         for outward, height, offset in [(-1,.360,.079),(1,.464,.039)]:
             y = outward*(end+offset)
             box("Saav plate gasket",0,y,height,.510,.034,.120,RUBBER,.010)
-            box("Saav number plate",0,y+outward*.021,height,.478,.012,.105,white,.006)
+            plate_name = "Rear registration plate" if outward > 0 else "Saav front number plate"
+            box(plate_name,0,y+outward*.021,height,.478,.012,.105,white,.006)
             box("Saav plate country band",outward*.211,y+outward*.029,height,
                 .039,.004,.092,blue,.003)
             for text, x, z, size, finish in [
                 ("SJO 097",.150,-.025,.073,DARK),("S",.216,-.030,.022,white),
             ]:
-                glyph = text_obj("Saav plate "+text,text,(outward*x,y+outward*.033,height+z),
+                glyph = text_obj("Saav plate "+text,text,(outward*x,y+outward*(.0325 if text == "S" else .0285),height+z),
                                  size,finish,root=root,flat=True)
                 glyph.rotation_euler = (math.pi/2,0,math.pi if outward > 0 else 0)
+                flat_lettering_uv(glyph)
             for x in (-.161,.161):
                 screw = cylinder("Saav plate screw",(x,y+outward*.032,height+.038),
                                  .006,.007,METAL,False,12,root)
                 screw.rotation_euler.x = math.pi/2
+        lamp_y = end + .080
+        box("Saav plate lamp gasket",0,lamp_y-.021,.543,.133,.026,.043,RUBBER,.007)
+        box("Saav plate lamp chrome housing",0,lamp_y,.544,.124,.058,.035,METAL,.009)
+        lens_finish = material("Saav plate lamp opal glass",(.72,.76,.76),.10,.28)
+        box("Rear plate lamp diffuser",0,lamp_y+.007,.524,.096,.037,.008,lens_finish,.002)
     if key!="electric_sedan":
         box("Grille",0,-end-.033,belt*.74,width*.91,.05,.22,DARK)
         if key=="classic_estate":
@@ -867,9 +1563,10 @@ def build(key, length, width, axles, color, belt, cabin):
             for i in range(5):
                 box("Grille slat",0,-end-.107,.574+i*.037,.621,.019,.012,METAL,.003)
             box("Saav grille emblem backing",0,-end-.123,.677,.14,.025,.063,DARK,.006)
-            emblem = text_obj("Saav grille emblem","SAAV",(-.049,-end-.138,.662),
+            emblem = text_obj("Saav grille emblem","SAAV",(-.049,-end-.137,.662),
                               .040,METAL,root=root,flat=True)
             emblem.rotation_euler = (math.pi/2,0,0)
+            flat_lettering_uv(emblem)
         else:
             for i in range(4):
                 box("Grille slat",0,-end-.065,belt*.65+i*.043,width*.83,.018,.011,METAL,.002)
@@ -901,8 +1598,10 @@ def build(key, length, width, axles, color, belt, cabin):
             rail_offset = Vector((0,-.007,.004))
             bar(f"Windscreen wiper blade rail {side_name}",blade_start+rail_offset,
                 blade_end+rail_offset,.009,DARK)
-            bar(f"Windscreen wiper arm {side_name}",spindle_at,
-                blade_start.lerp(blade_end,.54)+rail_offset,.010,DARK)
+            # Raise the arm above the rail at their connector.
+            connector_lift = Vector((0,0,.005))
+            bar(f"Windscreen wiper arm {side_name}",spindle_at + connector_lift,
+                blade_start.lerp(blade_end,.54)+rail_offset+connector_lift,.012,DARK)
 
         hood = bpy.data.curves.new("Teslo bonnet shut line","CURVE")
         hood.dimensions = "3D"
@@ -970,12 +1669,26 @@ def build(key, length, width, axles, color, belt, cabin):
                 ("S",-.231,-.028,.025,white),
                 ("SJZ 315",-.149,-.029,.079,DARK),
             ]:
-                letters = text_obj("Teslo plate lettering",label,(-outward*x,y+outward*.040,height+bottom),
+                letters = text_obj("Teslo plate lettering",label,(-outward*x,y+outward*(.039 if label == "S" else .036),height+bottom),
                                    size,finish,root=root,flat=True)
                 letters.rotation_euler = (math.pi/2,0,math.pi if outward > 0 else 0)
+                flat_lettering_uv(letters)
         for x in (-.143,.143):
             box("Rear plate lamp housing",x,end+.019,.617,.083,.034,.027,DARK,.005)
             box("Rear plate lamp diffuser",x,end+.040,.607,.066,.012,.010,plate_lens,.002)
+    if key == "classic_fastback":
+        badge_height = .582
+        box("Saav rear badge bezel", 0, end+.007, badge_height,
+            .221, .023, .048, METAL, .005)
+        box("Saav rear badge enamel", 0, end+.019, badge_height,
+            .208, .006, .037, DARK, .002)
+        emblem = text_obj("SAAV 97 rear badge", "SAAV 97", (0,end+.0235,badge_height),
+                          .040, METAL, root=root, flat=True)
+        emblem.rotation_euler = (math.pi/2, 0, math.pi)
+        bounds = [vertex.co for vertex in emblem.data.vertices]
+        emblem.location.x = (min(point.x for point in bounds) + max(point.x for point in bounds)) * .5
+        emblem.location.z -= (min(point.y for point in bounds) + max(point.y for point in bounds)) * .5
+        flat_lettering_uv(emblem)
     if key in CLASSIC_BADGES:
         name, height = CLASSIC_BADGES[key]
         emblem = text_obj(name+" rear badge",name,(0,end+.012,height),.047,METAL,root=root)
@@ -983,6 +1696,31 @@ def build(key, length, width, axles, color, belt, cabin):
         bounds = [vertex.co.x for vertex in emblem.data.vertices]
         emblem.location.x = (min(bounds)+max(bounds))*.5
     if key=="sport_sedan":
+        # Project the thin flap joint onto the finished quarter panel.
+        outline = [(1.545,.839),(1.702,.839),(1.715,.847),(1.715,.893),
+                   (1.704,.902),(1.545,.902),(1.534,.893),(1.534,.849)]
+        surface = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        vertices, faces = [], []
+        for index, (y,z) in enumerate(outline):
+            end_y, end_z = outline[(index+1)%len(outline)]
+            for step in range(8):
+                sample_y = y+(end_y-y)*step/8
+                sample_z = z+(end_z-z)*step/8
+                for inset in (.976,1.024):
+                    hit, point, normal, _ = surface.ray_cast(
+                        (1.2,1.625+(sample_y-1.625)*inset,.870+(sample_z-.870)*inset),(-1,0,0))
+                    if not hit:
+                        raise ValueError("Fuel flap left the BWM rear quarter")
+                    vertices.append(point+normal*.002)
+        for index in range(0,len(vertices),2):
+            following = (index+2)%len(vertices)
+            faces.append((index,index+1,following+1,following))
+        flap_seam = bpy.data.meshes.new("BWM fuel flap seam")
+        flap_seam.from_pydata(vertices,[],faces)
+        flap_seam.materials.append(DARK)
+        flap = bpy.data.objects.new("BWM fuel flap seam",flap_seam)
+        bpy.context.collection.objects.link(flap)
+        flap.parent = root
         for side in [-1,1]:
             feet=[]
             for z,y,d,w in [(belt-.063,end-.16,.168,.069),(belt-.042,end-.16,.139,.047),
@@ -1003,12 +1741,130 @@ def build(key, length, width, axles, color, belt, cabin):
             for off in [-.25,.25]: box("Passenger door",-width-.025,y+off,1.36,.035,.46,2.03,DARK)
         box("Destination board",0,-end-.03,2.68,1.75,.08,.34,DARK)
         box("Roof ventilation",0,0,3.10,1.5,3,.22,white)
+    if key == "electric_sedan":
+        carpet = material("Teslo cabin carpet", (.034,.038,.042), 0,.91)
+        leather = material("Teslo graphite upholstery", (.072,.080,.086), 0,.64)
+        cavity = box("Teslo cabin cavity tool",0,.055,.825,1.49,2.26,1.10,carpet,.088)
+        cut = body.modifiers.new("Open Teslo passenger compartment","BOOLEAN")
+        cut.object = cavity
+        cut.operation = "DIFFERENCE"
+        cut.material_mode = "TRANSFER"
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+        bpy.data.objects.remove(cavity,do_unlink=True)
+
+        box("Teslo carpeted floor",0,.055,.305,1.42,2.16,.045,carpet,.016)
+        box("Teslo dashboard",0,-.979,.876,1.54,.32,.153,DARK,.044)
+        box("Teslo dashboard satin trim",0,-.807,.854,1.38,.025,.037,METAL,.010)
+        display = box("Teslo centre touchscreen",0,-.778,.870,.197,.038,.261,DARK,.011)
+        display.rotation_euler.x = -.20
+        screen = box("Teslo screen glass",0,-.757,.871,.174,.017,.238,glass,.005)
+        screen.rotation_euler.x = display.rotation_euler.x
+        box("Teslo centre console",0,-.248,.433,.237,.89,.220,DARK,.046)
+        for x in (-.40,.40):
+            box("Teslo seat rails",x,-.078,.352,.39,.45,.053,DARK,.014)
+            box("Teslo front seat cushion",x,-.078,.446,.459,.492,.143,leather,.049)
+            back = box("Teslo front backrest",x,.140,.713,.445,.138,.48,leather,.047)
+            back.rotation_euler.x = -.17
+            box("Teslo front headrest",x,.185,1.008,.229,.109,.137,leather,.037)
+            box("Teslo door liner",x/.40*.747,.055,.652,.064,2.12,.334,DARK,.023)
+            box("Teslo front armrest",x/.40*.707,-.338,.689,.113,.58,.071,leather,.021)
+        box("Teslo rear bench cushion",0,.773,.446,1.38,.475,.143,leather,.047)
+        rear_back = box("Teslo rear bench backrest",0,1.055,.687,1.38,.147,.410,leather,.046)
+        rear_back.rotation_euler.x = -.16
+        for x in (-.40,0,.40):
+            box("Teslo rear headrest",x,1.088,.924,.228,.105,.116,leather,.029)
+        wheel_center = Vector((-.40,-.682,.952))
+        wheel_tilt = math.radians(-68)
+        bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=12,
+            major_radius=.132,minor_radius=.014,location=wheel_center,rotation=(wheel_tilt,0,0))
+        rim = bpy.context.object
+        rim.name = "Teslo steering rim"
+        rim.parent = root
+        rim.data.materials.append(RUBBER)
+        for face in rim.data.polygons:
+            face.use_smooth = True
+        hub = box("Teslo steering wheel hub",*wheel_center,.251,.057,.032,DARK,.010)
+        hub.rotation_euler.x = wheel_tilt
+        bar("Teslo steering column",wheel_center,(-.40,-.915,.849),.045,DARK)
+        # Unwrap the final body triangles so the wheel opening bevels have UVs.
+        bpy.context.view_layer.objects.active = body
+        triangles = body.modifiers.new("Body export triangles", 'TRIANGULATE')
+        triangles.keep_custom_normals = True
+        for modifier in list(body.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        # Collapse sub-micrometre splits left where the Boolean met the shell.
+        bpy.ops.object.select_all(action="DESELECT")
+        body.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.remove_doubles(threshold=.000001)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        while body.data.uv_layers:
+            body.data.uv_layers.remove(body.data.uv_layers[0])
+    if key == "classic_estate":
+        cabin_carpet = material("Estate charcoal cabin carpet", (.038,.041,.045), 0,.93)
+        cavity = box("Estate cabin volume tool",0,-.045,.775,1.42,1.83,1.05,cabin_carpet,.038)
+        bpy.context.view_layer.objects.active = body
+        for modifier_name in [modifier.name for modifier in body.modifiers]:
+            bpy.ops.object.modifier_apply(modifier=modifier_name)
+        cut = body.modifiers.new("Open passenger compartment", "BOOLEAN")
+        cut.operation = 'DIFFERENCE'
+        cut.solver = 'EXACT'
+        cut.material_mode = 'TRANSFER'
+        cut.object = cavity
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+        bpy.data.objects.remove(cavity, do_unlink=True)
+        cabin_mesh = bmesh.new()
+        cabin_mesh.from_mesh(body.data)
+        bmesh.ops.dissolve_degenerate(cabin_mesh, dist=.0002, edges=list(cabin_mesh.edges))
+        cabin_mesh.to_mesh(body.data)
+        cabin_mesh.free()
+        box("Estate cabin floor",0,-.046,.278,1.36,1.77,.046,cabin_carpet,.016)
+        box("Estate transmission tunnel",0,-.04,.347,.216,1.53,.145,cabin_carpet,.037)
+        for side in (-1, 1):
+            x = side*.39
+            box("Estate inner sill",side*.690,-.04,.435,.048,1.73,.30,DARK,.014)
+            box("Estate front seat runner",x,-.12,.364,.33,.417,.133,DARK,.017)
+            box("Estate front seat cushion",x,-.12,.46,.443,.416,.132,DARK,.047)
+        box("Estate rear bench base",0,.61,.364,1.27,.421,.133,DARK,.024)
+        box("Estate rear bench cushion",0,.598,.461,1.351,.439,.132,DARK,.043)
+        # Clean tiny triangles left by the conversion of the two text meshes.
+        for label in ("Registration lettering", "VOLVA 241 rear badge"):
+            lettering = bmesh.new()
+            label_mesh = bpy.data.objects[label].data
+            lettering.from_mesh(label_mesh)
+            bmesh.ops.triangulate(lettering, faces=list(lettering.faces))
+            bmesh.ops.dissolve_degenerate(lettering, dist=.0001, edges=list(lettering.edges))
+            lettering.to_mesh(label_mesh)
+            lettering.free()
+    if key in ("sport_sedan", "classic_estate", "classic_fastback", "electric_sedan"):
+        repair_uv = ("Painted bodyshell", "Registration lettering", "VOLVA 241 rear badge")
+        parts = [part for part in root.children_recursive
+                 if part.type == "MESH" and (not part.data.uv_layers or
+                                             (key != "electric_sedan" and part.name in repair_uv))]
+        if parts:
+            bpy.ops.object.select_all(action="DESELECT")
+            for part in parts:
+                part.select_set(True)
+            bpy.context.view_layer.objects.active = parts[0]
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project(island_margin=.015)
+            bpy.ops.object.mode_set(mode="OBJECT")
     export_vehicle(root,key+".glb")
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/(key+".blend")))
 
-build("sport_sedan",4.35,.86,[-1.28,1.28],(.57,.018,.023),.93,[(-1.02,.97,.89),(-.49,1.40,.77),(.20,1.42,.76),(.69,1.40,.76),(1.30,.97,.89)])
-build("classic_estate",4.77,.86,[-1.32,1.32],(.89,.23,.035),.99,[(-.96,1.03,.89),(-.53,1.46,.81),(.20,1.48,.80),(.86,1.47,.81),(1.32,1.03,.89)])
-build("classic_fastback",4.15,.79,[-1.23,1.23],(.12,.38,.30),.90,[(-.88,.95,.88),(-.49,1.38,.76),(-.23,1.47,.73),(.28,1.48,.73),(.69,1.41,.74),(1.09,1.22,.79),(1.57,.91,.82)])
-build("electric_sedan",4.97,.97,[-1.48,1.48],(.82,.84,.86),.90,[(-1.31,.94,.89),(-.63,1.31,.75),(-.2,1.43,.71),(.39,1.44,.71),(.88,1.35,.74),(1.47,1.13,.78),(1.93,.93,.81)])
-build("city_bus",10.4,1.24,[-3.12,2.94],(.65,.025,.038),1.45,[(-5.2,1.50,.90),(-4.99,2.96,.94),(-3.45,2.98,.94),(-1.9,2.98,.94),(-.4,2.98,.94),(1.1,2.98,.94),(2.6,2.98,.94),(4.97,2.98,.94),(5.2,1.50,.90)])
+# Running without a model key still rebuilds the entire fleet.
+requested = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+if not requested or "sport_sedan" in requested:
+    build("sport_sedan",4.35,.86,[-1.28,1.28],(.57,.018,.023),.93,[(-1.02,.97,.89),(-.49,1.40,.77),(.20,1.42,.76),(.69,1.40,.76),(1.30,.97,.89)])
+if not requested or "classic_estate" in requested:
+    build("classic_estate",4.77,.86,[-1.32,1.32],(.89,.23,.035),.99,[(-.96,1.03,.89),(-.53,1.46,.81),(.20,1.48,.80),(1.98,1.47,.81),(2.28,1.03,.89)])
+if not requested or "classic_fastback" in requested:
+    build("classic_fastback",4.15,.79,[-1.23,1.23],(.12,.38,.30),.90,[(-.88,.95,.88),(-.49,1.38,.76),(-.23,1.47,.73),(.28,1.48,.73),(.69,1.41,.74),(1.09,1.22,.79),(1.57,.91,.82)])
+if not requested or "electric_sedan" in requested:
+    build("electric_sedan",4.97,.97,[-1.48,1.48],(.82,.84,.86),.90,[(-1.31,.94,.89),(-.63,1.31,.75),(-.2,1.43,.71),(.39,1.44,.71),(.88,1.35,.74),(1.47,1.13,.78),(1.93,.93,.81)])
+if not requested or "city_bus" in requested:
+    build("city_bus",10.4,1.24,[-3.12,2.94],(.65,.025,.038),1.45,[(-5.2,1.50,.90),(-4.99,2.96,.94),(-3.45,2.98,.94),(-1.9,2.98,.94),(-.4,2.98,.94),(1.1,2.98,.94),(2.6,2.98,.94),(4.97,2.98,.94),(5.2,1.50,.90)])

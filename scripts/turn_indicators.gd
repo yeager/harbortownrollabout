@@ -64,6 +64,26 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 				var side := -1 if model.to_local(lens.global_position).x > 0.0 else 1
 				use_existing_lens(lens, side)
 		return
+	# On these machines the lamp locations need not be near the ends of the vehicle bounds.
+	var model_name := model.scene_file_path.get_file()
+	var authored_lenses := {
+		"classic_moped.glb": ["Dakota indicator lens*"],
+		"bulldozer.glb": ["Front amber indicator*", "Rear indicator lens*"],
+		"ladder_truck.glb": ["Headlamp indicator lens*", "Rear indicator lens*"],
+		"snowmobile.glb": ["Snowmobile front indicator lens*", "Snowmobile rear indicator lens*"],
+	}
+	if authored_lenses.has(model_name):
+		for pattern in authored_lenses[model_name]:
+			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				use_existing_lens(lens, -1 if actor.to_local(lens.global_position).x < 0.0 else 1)
+		return
+	var taxi_rear := model.find_children("Taxi rear indicator lens*", "MeshInstance3D", true, false)
+	var taxi_front := model.find_children("Estate front amber indicator lens*", "MeshInstance3D", true, false)
+	if taxi_rear.size() == 2 and taxi_front.size() == 2:
+		for lens: MeshInstance3D in taxi_front + taxi_rear:
+			var center := actor.to_local(lens.to_global(lens.get_aabb().get_center()))
+			use_existing_lens(lens, -1 if center.x < 0.0 else 1, true)
+		return
 	var panels: Array[AABB] = []
 	var existing: Array[MeshInstance3D] = [null, null, null, null]
 	var to_actor := actor.global_transform.affine_inverse()
@@ -71,6 +91,10 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 		if not part.mesh or not part.visible:
 			continue
 		var label := String(part.name).to_lower()
+		if label.begins_with("mirror indicator optic"):
+			var center := actor.to_local(part.to_global(part.get_aabb().get_center()))
+			use_existing_lens(part, -1 if center.x < 0.0 else 1, true)
+			continue
 		if "wheel" in label or "tyre" in label or "tire" in label or "bucket" in label or "blade" in label or "mirror" in label:
 			continue
 		var panel := (to_actor * part.global_transform) * part.get_aabb()
@@ -92,7 +116,7 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 		for end in [-1, 1]:
 			var slot := (2 if side > 0 else 0) + (1 if end > 0 else 0)
 			if existing[slot]:
-				use_existing_lens(existing[slot], side)
+				use_existing_lens(existing[slot], side, String(existing[slot].name).begins_with("Estate front amber indicator lens"))
 				continue
 			var at := _attachment(panels, bounds, side, end)
 			_add_lamp(frame, at, size, side)
@@ -104,14 +128,17 @@ func _is_indicator_lens(label: String) -> bool:
 			return true
 	return false
 
-func use_existing_lens(lens: MeshInstance3D, side: int) -> void:
+func use_existing_lens(lens: MeshInstance3D, side: int, center_overlay := false) -> void:
 	var lit := MeshInstance3D.new()
 	lit.name = "Amber flash"
 	lit.mesh = lens.mesh
 	lit.material_override = amber
 	lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lit.scale = Vector3.ONE * 1.005
-	lens.material_override = housing
+	if center_overlay:
+		lit.position = lens.get_aabb().get_center() * (Vector3.ONE - lit.scale)
+	if not String(lens.name).begins_with("Taxi rear indicator lens"):
+		lens.material_override = housing
 	lens.add_child(lit)
 	_track(lit, side)
 

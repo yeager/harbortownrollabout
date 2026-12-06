@@ -40,6 +40,13 @@ func configure(landing_center: Vector3) -> Node3D:
 	add_child(aircraft)
 	main_rotor = aircraft.find_child("MainRotor", true, false) as Node3D
 	tail_rotor = aircraft.find_child("TailRotor", true, false) as Node3D
+	var rotor_hardware := StandardMaterial3D.new()
+	rotor_hardware.albedo_color = Color("#a6afb4")
+	rotor_hardware.metallic = .72
+	rotor_hardware.roughness = .36
+	for pattern in ["Rotor grip bolt*", "Rotor pitch link*"]:
+		for part: MeshInstance3D in main_rotor.find_children(pattern, "MeshInstance3D", true, false):
+			part.set_surface_override_material(0, rotor_hardware)
 	rotor_blur = [RotorMotion.fit(main_rotor, 4.955, 5, false, true), RotorMotion.fit(tail_rotor, .515, 9, true)]
 	for lens: MeshInstance3D in aircraft.find_children("Landing lamp lens*", "MeshInstance3D", true, false):
 		if not landing_lens_finish:

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://kxjwaowwb0hn"
+path="res://.godot/imported/Une mouette à vélo (FR).mp3-93edeebebcc137f4e86ff1128b80e3dc.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Une mouette à vélo (FR).mp3"
+dest_files=["res://.godot/imported/Une mouette à vélo (FR).mp3-93edeebebcc137f4e86ff1128b80e3dc.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

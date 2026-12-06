@@ -1766,8 +1766,8 @@ msgstr "Zurück in die Stadt"
 msgid "Red: stop. Orange: slow down. Green: go."
 msgstr "Rot: anhalten. Orange: langsamer fahren. Grün: fahren."
 
-msgid "Delivery receipts"
-msgstr "Lieferbelege"
+msgid "Completed missions"
+msgstr "Abgeschlossene Aufträge"
 
 msgid "Return to bay 711"
 msgstr "Zurück zu Stellplatz 711"
@@ -2330,3 +2330,545 @@ msgstr "Adresse finden"
 
 msgid "Cancel route"
 msgstr "Zielführung beenden"
+
+msgid "Loading game resources…"
+msgstr "Spielressourcen werden geladen…"
+
+msgid "Building streets and neighborhoods…"
+msgstr "Straßen und Viertel werden aufgebaut…"
+
+msgid "Preparing city landmarks…"
+msgstr "Sehenswürdigkeiten werden vorbereitet…"
+
+msgid "Preparing vehicles and traffic…"
+msgstr "Fahrzeuge und Verkehr werden vorbereitet…"
+
+msgid "Finishing town setup…"
+msgstr "Die Stadt wird fertiggestellt…"
+
+msgid "Preparing the main menu…"
+msgstr "Das Hauptmenü wird vorbereitet…"
+
+msgid "Rendering the first view…"
+msgstr "Die erste Spielansicht wird gerendert…"
+
+msgid "Calculating time remaining…"
+msgstr "Verbleibende Zeit wird geschätzt…"
+
+#, c-format
+msgid "About %d s remaining"
+msgstr "Noch etwa %d s"
+
+msgid "Could not load the game."
+msgstr "Das Spiel konnte nicht geladen werden."
+
+msgid "Bulldozer"
+msgstr "Planierraupe"
+
+msgid "Merseda SLS"
+msgstr "Merseda SLS"
+
+msgid "Search streets"
+msgstr "Straßen suchen"
+
+#, c-format
+msgid "Delivered gravel: %d kg"
+msgstr "Gelieferter Kies: %d kg"
+
+msgid "Delivered: one parcel"
+msgstr "Geliefert: ein Paket"
+
+msgid "Handed over: one patient"
+msgstr "Übergeben: eine behandlungsbedürftige Person"
+
+msgid "Delivered: one first-aid kit"
+msgstr "Geliefert: ein Erste-Hilfe-Set"
+
+msgid "Stop at the marina marker and restart the hose test."
+msgstr "Halte an der Markierung am Jachthafen und starte den Schlauchtest erneut."
+
+msgid "Reset keyboard shortcuts"
+msgstr "Tastenkürzel zurücksetzen"
+
+msgid "Incoming call: Open your phone to take a job."
+msgstr "Eingehender Anruf. Öffne dein Telefon, um einen Auftrag anzunehmen."
+
+msgid "Warehouse"
+msgstr "Lagerhalle"
+
+msgid "Forklift job complete · 15 coins · %s Leave"
+msgstr "Staplerauftrag erledigt · 15 Münzen · %s Verlassen"
+
+msgid "Stick: up/down drive, left/right lift · A Transfer pallet · X Leave"
+msgstr "Stick: hoch/runter fahren, links/rechts heben · A Palette bewegen · X Verlassen"
+
+msgid "↑/↓ Drive · ←/→ Lift or lower · Space Transfer pallet · F Leave"
+msgstr "↑/↓ Fahren · ← Senken · → Heben · Leertaste Palette bewegen · F Verlassen"
+
+msgid "Unload truck: %d/3"
+msgstr "Lkw entladen: %d/3"
+
+msgid "Load truck: %d/3"
+msgstr "Lkw beladen: %d/3"
+
+msgid "%s: Unload truck with forklift"
+msgstr "%s: Lkw mit dem Stapler entladen"
+
+msgid "%s: Load truck with forklift"
+msgstr "%s: Lkw mit dem Stapler beladen"
+
+
+
+msgid "Forklift job complete · 15 coins"
+msgstr "Staplerauftrag erledigt · 15 Münzen"
+
+msgid "↑/↓ Drive · ← Lower · → Raise · ✓ Transfer pallet"
+msgstr "↑/↓ Fahren · ← Senken · → Heben · ✓ Palette bewegen"
+
+msgid "Ready to pick up the pallet"
+msgstr "Palette kann aufgenommen werden"
+
+msgid "Ready to set down the pallet"
+msgstr "Palette kann abgesetzt werden"
+
+msgid "Delivery in progress. Wait for the truck to return."
+msgstr "Lieferung läuft. Warte, bis der Lkw zurück ist."
+
+msgid "Drive forward"
+msgstr "Vorwärts fahren"
+
+msgid "Raise the forks"
+msgstr "Gabel anheben"
+
+msgid "Lower the forks"
+msgstr "Gabel senken"
+
+msgid "You loaded three pallets. You earned 15 points and 15 coins."
+msgstr "Du hast drei Paletten geladen. Du erhältst 15 Punkte und 15 Münzen."
+
+msgid "You unloaded three pallets. You earned 15 points and 15 coins."
+msgstr "Du hast drei Paletten entladen. Du erhältst 15 Punkte und 15 Münzen."
+
+msgid "Warehouse loading"
+msgstr "Beladung im Lager"
+
+msgid "Warehouse unloading"
+msgstr "Entladung im Lager"
+
+msgid "Asphalt paver"
+msgstr "Asphaltfertiger"
+
+msgid "Roadworks"
+msgstr "Straßenbau"
+
+msgid "Drive along the gravel lane to lay asphalt"
+msgstr "Fahre auf der Schotterspur, um Asphalt zu verlegen"
+
+msgid "Drive past the cones and let the rollers compact the asphalt"
+msgstr "Fahre an den Kegeln vorbei und lass die Walzen den Asphalt verdichten"
+
+msgid "The new road is ready."
+msgstr "Die neue Straße ist fertig."
+
+msgid "Concrete mixer"
+msgstr "Fahrmischer"
+
+msgid "Concrete plant"
+msgstr "Betonwerk"
+
+msgid "Stop the mixer under the loading chute"
+msgstr "Halte mit dem Fahrmischer unter dem Fülltrichter"
+
+msgid "Concrete loaded."
+msgstr "Der Beton ist geladen."
+
+msgid "Sand"
+msgstr "Sand"
+
+msgid "Gravel"
+msgstr "Kies"
+
+msgid "Mobile crane"
+msgstr "Mobilkran"
+
+msgid "Start crane lift"
+msgstr "Kranhub starten"
+
+msgid "Line up the hook over the beam and lower it"
+msgstr "Richte den Haken über dem Träger aus und senke ihn"
+
+msgid "Raise the beam, swing to the marked pad and lower it"
+msgstr "Hebe den Träger an, schwenke zur Markierung und senke ihn ab"
+
+msgid "Beam delivered · 15 coins"
+msgstr "Träger geliefert · 15 Münzen"
+
+msgid "Left/right: swing · Up/down: hoist"
+msgstr "Links/rechts: schwenken · Hoch/runter: heben und senken"
+
+msgid "Monster truck track"
+msgstr "Monstertruck-Strecke"
+
+msgid "Press {help} to start the race"
+msgstr "Drücke {help}, um das Rennen zu starten"
+
+msgid "Checkpoint %d / %d"
+msgstr "Kontrollpunkt %d / %d"
+
+msgid "Race won · 35 coins"
+msgstr "Rennen gewonnen · 35 Münzen"
+
+msgid "The other truck won"
+msgstr "Der andere Truck hat gewonnen"
+
+msgid "Turn so the rear of the truck faces the bin."
+msgstr "Dreh den Müllwagen so, dass das Heck zum Behälter zeigt."
+
+msgid "Ladder truck"
+msgstr "Drehleiterfahrzeug"
+
+msgid "Road milling machine"
+msgstr "Straßenfräse"
+
+msgid "Road marking truck"
+msgstr "Straßenmarkierungsfahrzeug"
+
+msgid "Vacuum truck"
+msgstr "Saugwagen"
+
+msgid "Stop with the suction hose over the flooded drain."
+msgstr "Halte mit dem Saugschlauch über dem überfluteten Abfluss."
+
+msgid "The drain is clear."
+msgstr "Der Abfluss ist frei."
+
+msgid "Drive to the yellow stop line at the work yard, then empty the flooded drain."
+msgstr "Fahre zur gelben Haltelinie auf dem Betriebshof und sauge den überfluteten Abfluss leer."
+
+msgid "Empty the drain"
+msgstr "Abfluss leeren"
+
+msgid "Flooded drain"
+msgstr "Überfluteter Abfluss"
+
+msgid "Snow blower"
+msgstr "Schneefräse"
+
+msgid "Timber truck"
+msgstr "Holztransporter"
+
+msgid "Sawmill"
+msgstr "Sägewerk"
+
+msgid "Load the timber"
+msgstr "Holz aufladen"
+
+msgid "Timber delivered to the sawmill."
+msgstr "Das Holz wurde zum Sägewerk geliefert."
+
+msgid "Concrete pump truck"
+msgstr "Betonpumpenfahrzeug"
+
+msgid "Concrete pump bay"
+msgstr "Aufstellplatz für die Betonpumpe"
+
+msgid "Concrete pour complete."
+msgstr "Betonierung abgeschlossen."
+
+msgid "Snow clearing lane"
+msgstr "Schneeräumstrecke"
+
+msgid "Snow clearing complete."
+msgstr "Schneeräumung abgeschlossen."
+
+msgid "Paint the crosswalk"
+msgstr "Zebrastreifen markieren"
+
+msgid "Crosswalk painted."
+msgstr "Zebrastreifen markiert."
+
+msgid "Paint the centerline"
+msgstr "Mittellinie markieren"
+
+msgid "Centerline painted."
+msgstr "Mittellinie markiert."
+
+msgid "Paint the parking bays"
+msgstr "Parkbuchten markieren"
+
+msgid "Parking bays painted."
+msgstr "Parkbuchten markiert."
+
+msgid "Drive to the service bay by the flooded junction and stop with the hose over the drain."
+msgstr "Fahre zur Servicebucht an der überfluteten Kreuzung und halte mit dem Schlauch über dem Abfluss."
+
+msgid "Flooded junction"
+msgstr "Überflutete Kreuzung"
+
+msgid "Milling complete."
+msgstr "Fräsarbeiten abgeschlossen."
+
+msgid "Street sweeper"
+msgstr "Kehrmaschine"
+
+msgid "Sweep the leaves"
+msgstr "Laub zusammenkehren"
+
+msgid "Leaves cleared."
+msgstr "Laub entfernt."
+
+msgid "Police boat"
+msgstr "Polizeiboot"
+
+msgid "Patrol the canal and check both buoys."
+msgstr "Patrouilliere auf dem Kanal und überprüfe beide Bojen."
+
+msgid "Check the next buoy."
+msgstr "Überprüfe die nächste Boje."
+
+msgid "Return to the police landing."
+msgstr "Kehre zum Polizeianleger zurück."
+
+msgid "Canal patrol complete. You earned 15 coins."
+msgstr "Kanalpatrouille abgeschlossen. Du hast 15 Münzen verdient."
+
+msgid "Slow down to register your arrival."
+msgstr "Fahr langsamer, damit deine Ankunft erfasst wird."
+
+#, c-format
+msgid "%d/%d buoys checked"
+msgstr "%d/%d Bojen überprüft"
+
+msgid "Deliver the concrete to the construction site"
+msgstr "Liefere den Beton zur Baustelle"
+
+msgid "Concrete delivered."
+msgstr "Beton geliefert."
+
+msgid "Harvest barley with the combine."
+msgstr "Ernte Gerste mit dem Mähdrescher."
+
+msgid "Drive over the grain grate at Kornvik."
+msgstr "Fahre bei Kornvik über den Getreiderost."
+
+msgid "Barley delivered to Kornvik."
+msgstr "Gerste bei Kornvik abgeliefert."
+
+msgid "The Kebab Factory"
+msgstr "Die Kebabfabrik"
+
+msgid "Eat more kebab"
+msgstr "Iss mehr Kebab"
+
+msgid "Paint workshop"
+msgstr "Lackierwerkstatt"
+
+msgid "Choose paint colour"
+msgstr "Lackfarbe wählen"
+
+msgid "Original paint"
+msgstr "Originallack"
+
+msgid "Red"
+msgstr "Rot"
+
+msgid "Yellow"
+msgstr "Gelb"
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Purple"
+msgstr "Violett"
+
+msgid "White"
+msgstr "Weiß"
+
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "Shopping centre"
+msgstr "Einkaufszentrum"
+
+msgid "Cup & Cookie"
+msgstr "Tasse & Keks"
+
+msgid "Crumb & Foam"
+msgstr "Krümel & Milchschaum"
+
+msgid "The Bookworm"
+msgstr "Der Bücherwurm"
+
+msgid "The Toy Box"
+msgstr "Die Spielzeugkiste"
+
+msgid "Foord Modell T"
+msgstr "Foord Modell T"
+
+msgid "Lamborgini Aventaro"
+msgstr "Lamborgini Aventaro"
+
+msgid "Porsje 911 Turbå ’86"
+msgstr "Porsje 911 Turbå ’86"
+
+msgid "Willis Jip"
+msgstr "Willis Jip"
+
+msgid "Bentli Continentale GT"
+msgstr "Bentli Continentale GT"
+
+msgid "Adrio Matrex 670 SL"
+msgstr "Adrio Matrex 670 SL"
+
+msgid "Viarello Huntsman 350 Pro 4×4"
+msgstr "Viarello Huntsman 350 Pro 4×4"
+
+msgid "Peterbild 379"
+msgstr "Peterbild 379"
+
+msgid "Adrio Matrex with Airstrim Globetour"
+msgstr "Adrio Matrex mit Airstrim Globetour"
+
+msgid "Loading concrete. Stay stopped."
+msgstr "Beton wird geladen. Bleib stehen."
+
+msgid "Pouring concrete. Stay stopped."
+msgstr "Beton wird entladen. Bleib stehen."
+
+msgid "Emptying the drain. Please wait."
+msgstr "Der Ablauf wird geleert. Bitte warte."
+
+#, c-format
+msgid "%d of %d leaf piles swept"
+msgstr "%d von %d Laubhaufen gefegt"
+
+#, c-format
+msgid "Snow lane: %d%% cleared"
+msgstr "Schneebahn: %d %% geräumt"
+
+#, c-format
+msgid "%d%% painted"
+msgstr "%d %% markiert"
+
+msgid "Chevray G-20 Midnight Canyon"
+msgstr "Chevray G-20 Midnight Canyon"
+
+msgid "Teslo Sybertrak"
+msgstr "Teslo Sybertrak"
+
+msgid "The runaway rubber duck"
+msgstr "Die entlaufene Badeente"
+
+msgid "Sail close to the big duck."
+msgstr "Fahre dicht an die große Ente heran."
+
+msgid "Bring the duck back to the police landing."
+msgstr "Schleppe die Ente zum Polizeisteg zurück."
+
+msgid "Quack! The duck family is home."
+msgstr "Quak! Die Entenfamilie ist zu Hause."
+
+msgid "Ice cream for a snowman"
+msgstr "Eis für einen Schneemann"
+
+msgid "Drive to the snowman at the square."
+msgstr "Fahre zum Schneemann am Platz."
+
+msgid "Three scoops of snow, please!"
+msgstr "Drei Kugeln Schnee, bitte!"
+
+msgid "Add a scoop of snow"
+msgstr "Eine Kugel Schnee dazugeben"
+
+msgid "Try strawberry"
+msgstr "Erdbeere probieren"
+
+msgid "That gave me a pink moustache! Can I have a scoop of snow?"
+msgstr "Jetzt habe ich einen rosa Schnurrbart! Bekomme ich eine Kugel Schnee?"
+
+msgid "Three scoops of snow! Thank you!"
+msgstr "Drei Kugeln Schnee! Danke!"
+
+msgid "The stubborn toy car"
+msgstr "Das sture Spielzeugauto"
+
+msgid "Drive the tow truck to the toy car at the square."
+msgstr "Fahre mit dem Abschleppwagen zum Spielzeugauto am Platz."
+
+msgid "Winch up the toy car"
+msgstr "Zieh das Spielzeugauto mit der Winde hoch"
+
+msgid "Toot-toot! The toy car is on the flatbed."
+msgstr "Tut tut! Das Spielzeugauto ist auf der Ladefläche."
+
+msgid "Pancake emergency"
+msgstr "Pfannkuchen-Notfall"
+
+msgid "Drive the ladder truck to the café."
+msgstr "Fahre mit dem Leiterwagen zum Café."
+
+msgid "Raise the ladder"
+msgstr "Leiter ausfahren"
+
+msgid "Flip the pancake"
+msgstr "Pfannkuchen wenden"
+
+msgid "Flippity-flop! The pancake is safely on its plate."
+msgstr "Hopp und plopp! Der Pfannkuchen liegt sicher auf dem Teller."
+
+msgid "Cushion party"
+msgstr "Kissenparty"
+
+msgid "Drive through the cushion stacks and up the ramp!"
+msgstr "Fahr durch die Kissenstapel und die Rampe hinauf!"
+
+msgid "Here comes the giant sofa!"
+msgstr "Jetzt kommt das Riesensofa!"
+
+msgid "Poof! You landed on the sofa!"
+msgstr "Puff! Du bist auf dem Sofa gelandet!"
+
+msgid "Evening parade"
+msgstr "Abendparade"
+
+msgid "Honk at the three marked tram stops."
+msgstr "Hupe an den drei markierten Straßenbahnhaltestellen."
+
+msgid "All three stops heard you! Choose the lead vehicle in the phone."
+msgstr "Alle drei Haltestellen haben dich gehört! Wähle das Führungsfahrzeug im Telefon."
+
+msgid "Lead with the fire engine"
+msgstr "Mit dem Feuerwehrauto anführen"
+
+msgid "Lead with the ice cream van"
+msgstr "Mit dem Eiswagen anführen"
+
+msgid "End the parade"
+msgstr "Parade beenden"
+
+msgid "The evening parade is over. Thanks for joining!"
+msgstr "Die Abendparade ist vorbei. Danke fürs Mitmachen!"
+
+msgid "Honk here"
+msgstr "Hier hupen"
+
+msgid "The parade is waiting for room. Try again in a moment."
+msgstr "Die Parade wartet auf freien Platz. Versuch es gleich noch einmal."
+
+msgid "Honk at Västra torget, Lindparken and Verkstadstorget."
+msgstr "Hupe an den Haltestellen Västra torget, Lindparken und Verkstadstorget."
+
+msgid "Tow truck: I'm coming to pick you up and take you to the workshop."
+msgstr "Abschleppdienst: Ich hole dich ab und bringe dich zur Werkstatt."
+
+msgid "Your vehicle has been repaired at the workshop."
+msgstr "Dein Fahrzeug wurde in der Werkstatt repariert."
+
+msgid "Back up a little to let traffic through."
+msgstr "Fahr ein Stück zurück, damit die anderen vorbeikommen."
+
+msgid "Sjöstaden Garage"
+msgstr "Autowerkstatt Sjöstaden"

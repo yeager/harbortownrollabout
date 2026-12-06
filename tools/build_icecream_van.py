@@ -22,7 +22,7 @@ cream = v.material("Vanilla ice", (.98, .83, .55))
 
 
 def box(name, pos, size, mat, radius=.025):
-    return v.cube(name, pos, size, mat, radius, root)
+    return v.cube(name, pos, size, mat, min(radius,.40*min(size)), root)
 
 
 def disc(name, pos, radius, depth, mat):
@@ -38,17 +38,41 @@ def van_tire(side, y):
         (.048,.405),(.053,.392),(.064,.392),(.069,.405),(.083,.405),
         (.105,.393),(.123,.374),(.130,.345),(.130,.251),
     ]
-    angles = [index*math.tau/64 for index in range(64)]
-    v.profile_loft("Däck", [
-        [(side*.91+offset,y+radius*math.sin(angle),.405+radius*math.cos(angle))
-         for angle in angles]
-        for offset,radius in profile
-    ],v.RUBBER,root)
+    # Tread sipes sweep back toward the shoulders. The return under the rim
+    # closes the rubber carcass without caps crossing the wheel centre.
+    rings = []
+    blocks = 32
+    for offset, radius in profile + profile[:1]:
+        shoulder = abs(offset)
+        cut_depth = .007 if radius > .400 else (.004 if radius > .382 else 0)
+        sweep = .33*shoulder/.105 + (.14 if shoulder < .015 else 0)
+        ring = []
+        for block in range(blocks):
+            for phase, cut in ((0,0),(.09,1),(.26,1),(.36,0),(.70,0)):
+                angle = math.tau*(block + phase + sweep)/blocks
+                distance = radius-cut*cut_depth
+                ring.append((side*.91+offset, y+distance*math.sin(angle),
+                             .405+distance*math.cos(angle)))
+        rings.append(ring)
+    tire = v.profile_loft("Däck",rings,v.RUBBER,root,close_ends=False,unwrap=True)
+    weld = tire.modifiers.new("Closed inner bead seam", "WELD")
+    weld.merge_threshold = .00001
 
 
 cab_glass = v.material("Transparent cab glass", (.18,.28,.33), .0,.26)
 cab_glass.surface_render_method = "BLENDED"
-cab_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .33
+next(node for node in cab_glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .33
+
+
+def rounded_hatch_outline(x, y, z, half_width, half_height, radius):
+    points = []
+    for corner, (side_y, side_z) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+        for segment in range(9):
+            angle = (corner + segment / 8) * math.pi / 2
+            points.append((x, y + side_y * (half_width - radius) + radius * math.cos(angle),
+                           z + side_z * (half_height - radius) + radius * math.sin(angle)))
+    return points
+
 
 
 def window(name, vertices):
@@ -130,7 +154,73 @@ for pivot_x in (-.52,.10):
     blade = box("Wiper blade",blade_midpoint,
                 ((blade_end-blade_start).length,.021,.018),v.RUBBER,.004)
     blade.rotation_euler = (blade_end-blade_start).to_track_quat("X","Z").to_euler()
-box("Freezer body", (0,1.25,1.72), (2.14,3.43,1.76), blue,.075)
+freezer_body = box("Freezer body", (0,1.25,1.72), (2.14,3.43,1.76), blue,.075)
+cavity = box("Serving hatch opening cutter", (.98,1.25,1.56), (.69,.99,1.06), v.DARK,.045)
+cut = freezer_body.modifiers.new("Freezer service opening","BOOLEAN")
+cut.object = cavity
+cut.operation = "DIFFERENCE"
+bpy.context.view_layer.objects.active = freezer_body
+bpy.ops.object.modifier_apply(modifier=cut.name)
+bpy.data.objects.remove(cavity,do_unlink=True)
+box("Freezer liner back",(.646,1.25,1.56),(.035,.96,1.03),v.PAINT_WHITE,.009)
+# A recessed diffuser sits between the folded edges of the service light.
+light_diffuser = v.material("Opal freezer light diffuser",(.81,.87,.91),0,.36,.65)
+light_profile = (
+    (1.012,2.088),(1.054,2.088),(1.060,2.082),(1.060,2.052),
+    (1.053,2.052),(1.053,2.072),(1.013,2.072),(1.013,2.052),
+    (1.006,2.052),(1.006,2.082),
+)
+v.profile_loft("Serving light folded housing", [
+    [(x,y,z) for x,z in light_profile] for y in (.831,1.669)
+],v.METAL,root,unwrap=True)
+box("Serving light opal diffuser",(1.033,1.25,2.063),(.042,.800,.017),light_diffuser,.004)
+for y in (.829,1.671):
+    box("Serving light end cap",(1.033,y,2.071),(.053,.010,.038),v.DARK,.004)
+for height in (1.18,1.52):
+    box("Insulated freezer drawer",(.793,1.25,height),(.385,.91,.267),v.METAL,.026)
+    box("Freezer drawer gasket",(.986,1.25,height),(.014,.889,.239),v.RUBBER,.004)
+    box("Freezer drawer face",(.994,1.25,height),(.023,.875,.225),v.PAINT_WHITE,.008)
+    for offset in (-.110,.110):
+        box("Drawer pull mounting plate",(1.006,1.25+offset,height),(.010,.042,.034),v.DARK,.003)
+    pull_path = [
+        Vector((1.009, -.110)), Vector((1.034, -.110)),
+        Vector((1.047, -.106)), Vector((1.056, -.096)),
+        Vector((1.059, -.081)), Vector((1.059, .081)),
+        Vector((1.056, .096)), Vector((1.047, .106)),
+        Vector((1.034, .110)), Vector((1.009, .110)),
+    ]
+    pull_rings = []
+    for index, point in enumerate(pull_path):
+        tangent = (pull_path[min(index+1,len(pull_path)-1)] -
+                   pull_path[max(index-1,0)]).normalized()
+        cross = Vector((-tangent.y,tangent.x))
+        pull_rings.append([
+            (point.x + cross.x*.010*math.cos(angle),
+             1.25 + point.y + cross.y*.010*math.cos(angle),
+             height + .012*math.sin(angle))
+            for angle in (math.tau*i/12 for i in range(12))
+        ])
+    v.profile_loft("Freezer drawer pull",pull_rings,v.METAL,root,unwrap=True)
+box("Display cooler insulated base",(.839,1.25,1.735),(.377,.912,.167),v.PAINT_WHITE,.016)
+box("Display cooler steel lip",(.840,1.25,1.812),(.386,.898,.027),v.METAL,.007)
+for offset, flavour, finish in ((-.287,"Vanilla",cream),(0,"Strawberry",pink),(.287,"Pistachio",mint)):
+    tray_y = 1.25 + offset
+    tray_outline = ((-1,-.82),(-.86,-1),(.86,-1),(1,-.82),
+                    (1,.82),(.86,1),(-.86,1),(-1,.82))
+    v.profile_loft(f"{flavour} stainless display tray", [
+        [(.839 + width*x,tray_y + depth*y,z) for x,y in tray_outline]
+        for z,width,depth in ((1.821,.142,.118),(1.878,.170,.128),(1.889,.174,.132),
+                              (1.892,.163,.121),(1.882,.152,.113),(1.833,.132,.107))
+    ],v.METAL,root,unwrap=True)
+    ice_rings = []
+    for z,scale in ((1.851,.79),(1.895,1.0),(1.937,.77),(1.958,.38),(1.962,.09)):
+        ice_rings.append([
+            (.839 + scale*.144*math.cos(angle), tray_y + scale*.106*math.sin(angle),
+             z + .009*scale*math.sin(3*angle + offset*3))
+            for angle in (math.tau*i/24 for i in range(24))
+        ])
+    v.profile_loft(f"{flavour} ice in tray",ice_rings,finish,root,unwrap=True)
+
 box("Front bumper", (0,-2.97,.69), (1.91,.17,.30), v.DARK,.08)
 box("Recessed radiator core",(0,-2.983,.997),(1.11,.035,.281),v.BLACK,.018)
 for x in (-.566,.566):
@@ -202,20 +292,53 @@ for side in (-1,1):
         box("Step support web",(s*1.094,mount_y,.716),(.207,.061,.045),v.DARK,.009)
         box("Step bracket riser",(s*1.030,mount_y,.780),(.079,.061,.156),v.DARK,.009)
     for y in (.12,1.25,2.38):
-        box("Hatch gasket",(s*1.07,y,1.56),(.018,1.07,1.15),ink)
-        box("Freezer hatch",(s*1.088,y,1.56),(.025,1.055,1.13),blue)
+        seal = rounded_hatch_outline(s*1.082, y, 1.56, .527, .567, .103)
+        v.pipe("Rounded hatch gasket", seal + seal[:1], .016, ink, root)
+        fixed_parts = set(root.children)
+        trim = rounded_hatch_outline(s*1.101, y, 1.56, .510, .550, .090)
+        v.pipe("Rounded aluminium hatch frame", trim + trim[:1], .011, v.METAL, root)
+        v.profile_loft("Freezer hatch", [
+            rounded_hatch_outline(s*x, y, 1.56, .514, .553, .091)
+            for x in (1.076, 1.102)
+        ], blue, root)
         latch_y = y+.37
         box("Freezer latch surround",(s*1.107,latch_y,1.56),(.019,.123,.181),v.METAL,.010)
         box("Freezer latch recess",(s*1.118,latch_y,1.577),(.010,.083,.112),v.DARK,.008)
         box("Freezer latch handle",(s*1.127,latch_y,1.59),(.016,.067,.027),v.METAL,.006)
         disc("Freezer latch lock",(s*1.120,latch_y,1.500),.016,.012,v.METAL)
         box("Freezer latch keyway",(s*1.127,latch_y,1.500),(.002,.004,.014),v.BLACK,.001)
+        if s == 1 and y == 1.25:
+            hatch_parts = set(root.children) - fixed_parts
+            pivot = bpy.data.objects.new("IceServingHatch",None)
+            bpy.context.collection.objects.link(pivot)
+            pivot.parent = root
+            pivot.location = (1.106,1.25,2.134)
+            bpy.context.view_layer.update()
+            for part in hatch_parts:
+                v.attach(part,pivot)
+            for index,edge_y in enumerate((.773,1.727)):
+                lower = Vector((1.045,edge_y,1.37))
+                upper = Vector((1.055,edge_y,1.85))
+                direction = (upper-lower).normalized()
+                box(f"Hatch support body bracket {index}",lower,(.045,.066,.081),v.DARK,.009)
+                moving = box(f"Hatch support lid bracket {index}",upper,(.050,.066,.061),v.METAL,.009)
+                v.attach(moving,pivot)
+                for name,center,radius,length,finish in [
+                    ("barrel",lower+direction*.215,.022,.43,v.DARK),
+                    ("rod",upper-direction*.225,.010,.45,v.METAL),
+                ]:
+                    strut = v.cylinder(f"Hatch support {name} {index}",center,radius,length,
+                                       finish,axis_x=False,vertices=20,root=root)
+                    strut.rotation_euler = direction.to_track_quat("Z","Y").to_euler()
+
         for offset in (-.34,.34):
             hinge_y = y+offset
             box("Freezer hinge body leaf",(s*1.077,hinge_y,2.158),
                 (.019,.127,.050),v.METAL,.005)
-            box("Freezer hinge hatch leaf",(s*1.108,hinge_y,2.108),
+            leaf = box("Freezer hinge hatch leaf",(s*1.108,hinge_y,2.108),
                 (.017,.127,.052),v.METAL,.005)
+            if s == 1 and y == 1.25:
+                v.attach(leaf,pivot)
             for name, shift, radius, length in (
                 ("Pin",0,.007,.133),("Centre knuckle",0,.017,.044),
                 ("End knuckle",-.044,.017,.034),("End knuckle",.044,.017,.034),
@@ -305,5 +428,27 @@ for index, finish in enumerate((pink,mint,berry,lemon,melon,blue)):
                 ray=box("Snow crystal",(x,3.101,z+.071),(.015,.012,.13),v.PAINT_WHITE,.004)
                 ray.rotation_euler.y=angle
 box("Folding sales shelf",(0,3.05,1.09),(1.36,.22,.07),v.METAL)
+# Formed rain gutter above the opening. The centre crown sheds water at both ends.
+gutter_sections = []
+for y in (.607,.628,.82,1.25,1.68,1.872,1.893):
+    z = 2.246 - .024*abs(y-1.25)/.643
+    gutter_sections.append([(x,y,z+height) for x,height in (
+        (1.061,.026),(1.075,.026),(1.081,-.009),(1.090,-.017),
+        (1.151,-.017),(1.166,-.004),(1.165,.008),(1.175,.008),
+        (1.177,-.008),(1.155,-.028),(1.086,-.028),(1.072,-.020),
+    )])
+gutter = v.profile_loft("Serving hatch formed rain gutter",gutter_sections,v.METAL,root,unwrap=True)
+gutter_bevel = gutter.modifiers.new("Folded rain gutter edges", "BEVEL")
+gutter_bevel.width, gutter_bevel.segments = .0025, 2
+for y in (.70,.97,1.25,1.53,1.80):
+    z = 2.246 - .024*abs(y-1.25)/.643
+    v.cylinder("Serving rain gutter rivet",(1.076,y,z+.016),.007,.014,
+               v.METAL,True,16,root)
+box("Side serving shelf", (1.145,1.25,.955), (.196,.942,.033), v.METAL,.010)
+box("Serving shelf rolled edge", (1.244,1.25,.953), (.033,.918,.037), v.METAL,.011)
+for y in (.91,1.59):
+    box("Serving shelf wall bracket", (1.076,y,.888), (.036,.070,.117), v.DARK,.007)
+    support = box("Serving shelf angled brace", (1.137,y,.906), (.145,.036,.028), v.METAL,.007)
+    support.rotation_euler.y = -.54
 v.export_vehicle(root, "ice_cream_van.glb")
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR) / "IceCreamVan.blend"))

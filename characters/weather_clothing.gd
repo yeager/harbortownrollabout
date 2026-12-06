@@ -3,6 +3,8 @@ extends RefCounted
 
 enum Outfit { LIGHT, SCARF, RAIN, WINTER, SLUSH }
 
+const SCARF_TILE := preload("res://art/surfaces/scarf_striped_wool.png")
+
 var current := -1
 var garments: Array[Node3D] = []
 var hat_mesh: ArrayMesh
@@ -56,10 +58,11 @@ func add_person(torso: MeshInstance3D, shirt: Color) -> void:
 
 func set_colours(layers: Node3D, shirt: Color) -> void:
 	var wool := _fabric(shirt.darkened(.35), .96, "wool_boucle")
+	var scarf := _fabric(shirt.darkened(.18), .96, "striped_scarf")
 	var shell := _fabric(shirt.lerp(Color("#ddb460"), .5), .45, "denim_fabric_04")
 	shell.uv2_scale = Vector3.ONE * 10.0
-	for piece in ["Scarf", "Knit cap"]:
-		layers.get_node(piece).material_override = wool
+	layers.get_node("Scarf").material_override = scarf
+	layers.get_node("Knit cap").material_override = wool
 	for piece in ["Rain hat", "Storm collar"]:
 		layers.get_node(piece).material_override = shell
 
@@ -74,8 +77,11 @@ func update(season: int, intensity: Vector2) -> void:
 	if current == next:
 		return
 	current = next
-	for layers in garments:
-		_dress(layers, current)
+	for index in range(garments.size() - 1, -1, -1):
+		if is_instance_valid(garments[index]):
+			_dress(garments[index], current)
+		else:
+			garments.remove_at(index)
 
 func _dress(layers: Node3D, outfit: int) -> void:
 	if layers.has_meta("summer_cap"):
@@ -86,13 +92,20 @@ func _dress(layers: Node3D, outfit: int) -> void:
 	layers.get_node("Storm collar").visible = outfit in [Outfit.RAIN, Outfit.SLUSH]
 
 func _fabric(colour: Color, roughness: float, fabric: String) -> StandardMaterial3D:
-	var key := Vector2i(colour.to_rgba32(), roundi(roughness*100))
+	var key := "%s/%d/%d" % [fabric, colour.to_rgba32(), roundi(roughness*100)]
 	if not fabrics.has(key):
 		var finish := StandardMaterial3D.new()
 		finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 		finish.albedo_color = colour
 		finish.roughness = roughness
-		preload("res://art/surfaces/model_finish.gd").apply(finish, fabric)
+		if fabric == "striped_scarf":
+			finish.albedo_texture = SCARF_TILE
+			finish.uv1_scale = Vector3(5,1,1)
+			finish.normal_enabled = true
+			finish.normal_texture = preload("res://art/surfaces/wool_boucle_nor_gl.jpg")
+			finish.normal_scale = .65
+		else:
+			preload("res://art/surfaces/model_finish.gd").apply(finish, fabric)
 		fabrics[key] = finish
 	return fabrics[key]
 
@@ -106,17 +119,32 @@ func _sew(profile: Array, ribbed := false, slope := 0.0) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segments := 96 if ribbed else 40
+	var stride := segments + 1
 	for row in profile.size():
 		var ring: Vector3 = profile[row]
-		for i in segments:
-			var angle := TAU*i/segments
+		var height_fraction := float(row)/(profile.size()-1)
+		for i in stride:
+			var angle := TAU*(i % segments)/segments
 			var rib := 1.0 + (.012*cos(24.0*angle) if ribbed else 0.0)
-			var h := ring.x - sin(angle)*slope*(1.0-float(row)/(profile.size()-1))
+			var h := ring.x - sin(angle)*slope*(1.0-height_fraction)
+			surface.set_uv(Vector2(float(i)/segments, 1.0-height_fraction))
 			surface.add_vertex(Vector3(cos(angle)*ring.y*rib,h,sin(angle)*ring.z*rib))
-			if row < profile.size()-1:
-				var a := row*segments+i
-				var b := row*segments+(i+1)%segments
-				for vertex in [a,b,a+segments,b,b+segments,a+segments]:
+			if i < segments and row < profile.size()-1:
+				var a := row*stride+i
+				var b := a+1
+				for vertex in [a,b,a+stride,b,b+stride,a+stride]:
 					surface.add_index(vertex)
 	surface.generate_normals()
-	return surface.commit()
+	var arrays := surface.commit_to_arrays()
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for row in profile.size():
+		var first := row*stride
+		var last := first+segments
+		var shared := (normals[first]+normals[last]).normalized()
+		normals[first] = shared
+		normals[last] = shared
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var tangents := SurfaceTool.new()
+	tangents.create_from_arrays(arrays)
+	tangents.generate_tangents()
+	return tangents.commit()

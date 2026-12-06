@@ -170,5 +170,28 @@ func check_perimeter() -> void:
 		printerr("Cutting the final patch did not complete the picnic meadow")
 		quit(1)
 		return
-	print("Mower stopped inside all four edges and corners, forward and in reverse, in both play areas.")
-	quit()
+	game._start_game()
+	game.weather.season_setting = 2
+	game.weather.weather_setting = 1
+	game.weather.tick(160)
+	game.traffic_data.clear()
+	var meadow: Rect2 = game.ground_work.PICNIC_MEADOW
+	for strip in 7:
+		var along_edge := strip == 6
+		game.ambulance.rotation.y = PI if along_edge else -PI * .5
+		game.ambulance.position = Vector3(meadow.end.x - .5, 0, meadow.position.y - 1.5) if along_edge \
+			else Vector3(meadow.position.x - 1.5, 0, meadow.position.y + strip + .5)
+		game.speed = 0.0
+		Input.action_press("ui_up", .5)
+		for frame in 360:
+			game._drive(1.0 / 60.0)
+			if (game.ambulance.position.z >= meadow.end.y if along_edge else game.ambulance.position.x >= meadow.end.x):
+				break
+		Input.action_release("ui_up")
+	game._update_meadow_sign()
+	if game.ground_work.meadow_pixels != nearly_mown.size() or game.meadow_sign.text != game.tr("Ready for a picnic!"):
+		printerr("The passes across the meadow and along its eastern edge did not finish: ", game.meadow_sign.text)
+		quit(1)
+		return
+	print("The mower completed the meadow in seven driving passes and stayed inside both play areas.")
+	game._finish_quit(false)

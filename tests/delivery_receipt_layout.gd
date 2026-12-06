@@ -87,8 +87,16 @@ func check_layout() -> void:
 	game.day_phase = .8
 	game.ambulance.position = game.TARGETS[0]
 	game._update_flour_delivery()
+	if game.flour_sacks.get_child_count() != 3 or not game.ambulance.is_ancestor_of(game.flour_sacks):
+		printerr("The flatbed did not pick up exactly three flour sacks")
+		quit(1)
+		return
 	game.ambulance.position = game.FLOUR_CURB
 	game._update_flour_delivery()
+	if not game.flour_sacks.is_visible_in_tree() or game.ambulance.is_ancestor_of(game.flour_sacks):
+		printerr("The flour did not move off the flatbed at the bakery")
+		quit(1)
+		return
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
@@ -111,7 +119,8 @@ func check_layout() -> void:
 				break
 		if bakery_index >= 0:
 			menu.id_pressed.emit(menu.get_item_id(bakery_index))
-		if bakery_index < 0 or not phone.receipt_dialog.visible or phone.receipt_dialog.dialog_text != game.tr(phone.FLOUR_RECEIPT):
+		var expected_receipt: String = game.tr(game.VEHICLE_NAMES_ALL[game.RECOVERY]) + "\n" + game.tr(phone.FLOUR_RECEIPT)
+		if bakery_index < 0 or not phone.receipt_dialog.visible or phone.receipt_dialog.dialog_text != expected_receipt:
 			printerr(locale, " could not open the saved bakery receipt")
 			quit(1)
 			return

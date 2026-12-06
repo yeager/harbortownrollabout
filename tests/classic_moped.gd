@@ -24,6 +24,18 @@ func check_dakota() -> void:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)
 			return
+		var signals = game.driven_turn_signals
+		assert(signals.left.size() == 2 and signals.right.size() == 2)
+		for lamp: MeshInstance3D in signals.left + signals.right:
+			assert(String(lamp.get_parent().name).begins_with("Dakota indicator lens"))
+		signals.advance(-1.0, 0.0, false)
+		assert(signals.left.all(func(lamp): return lamp.visible) and not signals.right.any(func(lamp): return lamp.visible))
+		signals.advance(-1.0, .41, false)
+		assert(not signals.left.any(func(lamp): return lamp.visible))
+		signals.advance(1.0, 0.0, false)
+		assert(signals.right.all(func(lamp): return lamp.visible) and not signals.left.any(func(lamp): return lamp.visible))
+		signals.advance(0.0, 0.0, false)
+		assert(not signals.right.any(func(lamp): return lamp.visible))
 		for i in 2:
 			var suffix := "Left" if i == 0 else "Right"
 			var grip: Node3D = model.find_child("Grip"+suffix,true,false)

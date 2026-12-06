@@ -12,6 +12,8 @@ var recovery_button := Button.new()
 var handset := PanelContainer.new()
 var messages: Array[String] = []
 var delivery_receipts := PackedStringArray()
+var delivery_receipt_vehicles: Dictionary[int, String] = {}
+var gravel_receipt_kg: Dictionary[int, int] = {}
 var receipt_menu := MenuButton.new()
 var receipt_dialog := AcceptDialog.new()
 var job_heading := Label.new()
@@ -35,20 +37,79 @@ var star_album := HBoxContainer.new()
 var inbox := Label.new()
 var history_scroll := ScrollContainer.new()
 var message_tone := AudioStreamPlayer.new()
+var job_ringtone := AudioStreamPlayer.new()
 var unread := 0
 var current_job := ""
 var foot_jobs := PackedStringArray()
 var repeat_job := Button.new()
 var job_voice := AudioStreamPlayer.new()
+var call_voice := AudioStreamPlayer.new()
 var spoken_locale := ""
 var spoken_jobs := PackedStringArray()
 var take_job := Button.new()
+var town_activity := Button.new()
+var town_activity_alternative := Button.new()
+var parade_primary := Button.new()
+var parade_alternative := Button.new()
 
+const PARCEL_PICKUP_RECEIPT := "Two parcels collected at the square. You earned 10 points and 10 coins."
 const CLINIC_RECEIPT := "The clinic received its parcel. You earned 10 points and 10 coins."
 const FLOUR_RECEIPT := "The bakery received three sacks of flour."
 const HOSPITAL_RECEIPT := "Patient dropped off at the hospital. You earned 10 points and 10 coins."
 const GRAVEL_RECEIPT := "Gravel delivered. You earned 15 points and 15 coins."
+const TAXI_RECEIPT := "Fare complete. You earned 15 points and 15 coins."
+const BUS_RECEIPT := "Bus journey complete. You earned 15 points and 15 coins."
+const RECOVERY_RECEIPT := "Recovery complete. You earned 20 points and 20 coins."
+const FIRST_AID_RECEIPT := "First-aid supplies delivered to the marina. You earned 10 points and 10 coins."
 const MARINA_RECEIPT := "The marina received the last parcel. You earned 10 points and 10 coins."
+const ICE_CREAM_RECEIPT := "Ice cream served! You earned 10 points and 10 coins."
+const HELP_RECEIPT := "Thank you for helping! You earned 10 points and 10 coins."
+const EXCAVATOR_RECEIPT := "Gravel loaded onto the deck. You earned 10 points and 10 coins."
+const WAREHOUSE_LOAD_RECEIPT := "You loaded three pallets. You earned 15 points and 15 coins."
+const WAREHOUSE_UNLOAD_RECEIPT := "You unloaded three pallets. You earned 15 points and 15 coins."
+const FOOT_RECEIPTS := {
+	1: "Bring the red shoe back to the neighbour.",
+	3: "Walk back to the neighbour with the cat.",
+	4: "Bring the ball back to the dog.",
+	5: "Lay the lizard’s picnic mat by the square bench.",
+	6: "Bring the umbrella to the passenger in the yellow jacket at Lotten’s landing.",
+	7: "Bring the flask back to the boule player in the green jacket.",
+}
+const TRANSLATED_WORK_RECEIPTS := [
+	"Concrete pour complete.", "Snow clearing complete.", "Timber delivered to the sawmill.",
+]
+const RECEIPT_DESTINATIONS := {
+	"Concrete pour complete.": "",
+	"Snow clearing complete.": "",
+	"Timber delivered to the sawmill.": "Sawmill",
+	"The drain is clear.": "",
+	"Milling complete.": "",
+	"Crosswalk painted.": "",
+	"Centerline painted.": "",
+	"Parking bays painted.": "",
+	"Leaves cleared.": "",
+	"The new road is ready.": "Roadworks",
+	"Concrete loaded.": "Concrete plant",
+	"Concrete delivered.": "Construction site",
+	"Beam delivered · 15 coins": "Mobile crane",
+	"Barley delivered to Kornvik.": "Kornvik",
+	"Race won · 35 coins": "Monster truck track",
+	WAREHOUSE_LOAD_RECEIPT: "Warehouse loading",
+	WAREHOUSE_UNLOAD_RECEIPT: "Warehouse unloading",
+	PARCEL_PICKUP_RECEIPT: "Town square",
+	CLINIC_RECEIPT: "HEALTH CENTRE",
+	FLOUR_RECEIPT: "Bakery",
+	HOSPITAL_RECEIPT: "Hospital",
+	GRAVEL_RECEIPT: "Equipment yard",
+	EXCAVATOR_RECEIPT: "",
+	TAXI_RECEIPT: "",
+	BUS_RECEIPT: "",
+	RECOVERY_RECEIPT: "",
+	FIRST_AID_RECEIPT: "MARINA",
+	MARINA_RECEIPT: "MARINA",
+	ICE_CREAM_RECEIPT: "",
+	HELP_RECEIPT: "",
+}
 const HISTORY_LIMIT := 32
 
 const SOCIAL := [
@@ -79,6 +140,9 @@ func _ready() -> void:
 	message_tone.stream = preload("res://audio/sms.wav")
 	message_tone.volume_db = -9
 	add_child(message_tone)
+	job_ringtone.stream = preload("res://audio/job_call.wav")
+	job_ringtone.volume_db = -12
+	add_child(job_ringtone)
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	position=Vector2(22,106)
 	custom_minimum_size.x=200
@@ -137,6 +201,10 @@ func _ready() -> void:
 	content.add_child(memory_scroll)
 	memory_scroll.add_child(memory_strip)
 	content.add_child(take_job)
+	for button in [town_activity, town_activity_alternative, parade_primary, parade_alternative]:
+		button.hide()
+		button.custom_minimum_size.y = 44
+		content.add_child(button)
 	content.add_child(job_heading)
 	content.add_child(action_rows)
 	repeat_job.text = "Say again"
@@ -147,22 +215,38 @@ func _ready() -> void:
 	job_voice.bus = &"Speech"
 	job_voice.volume_db = -2.0
 	add_child(job_voice)
-	receipt_menu.text = "Delivery receipts"
+	call_voice.bus = &"Speech"
+	call_voice.volume_db = -2.0
+	add_child(call_voice)
+	receipt_menu.text = "Completed missions"
 	content.add_child(receipt_menu)
 	add_child(receipt_dialog)
-	receipt_dialog.title = "Delivery receipts"
+	receipt_dialog.title = "Completed missions"
 	receipt_menu.about_to_popup.connect(func():
 		var menu := receipt_menu.get_popup()
 		menu.clear()
 		for i in range(delivery_receipts.size()-1,-1,-1):
-			var destination := "HEALTH CENTRE" if delivery_receipts[i] == CLINIC_RECEIPT else "MARINA"
-			if delivery_receipts[i] == FLOUR_RECEIPT: destination = "Bakery"
-			if delivery_receipts[i] == HOSPITAL_RECEIPT: destination = "Hospital"
-			if delivery_receipts[i] == GRAVEL_RECEIPT: destination = "Equipment yard"
+			var receipt := delivery_receipts[i]
+			var destination: String = RECEIPT_DESTINATIONS.get(receipt, "")
+			if destination.is_empty():
+				destination = delivery_receipt_vehicles.get(i, receipt)
 			menu.add_item("%d · %s" % [i+1,tr(destination)],i)
 	)
 	receipt_menu.get_popup().id_pressed.connect(func(id: int):
-		receipt_dialog.dialog_text = tr(delivery_receipts[id])
+		var receipt := tr(delivery_receipts[id])
+		if delivery_receipts[id] in FOOT_RECEIPTS.values():
+			receipt += "\n" + tr(HELP_RECEIPT)
+		if delivery_receipt_vehicles.has(id):
+			receipt = tr(delivery_receipt_vehicles[id]) + "\n" + receipt
+		if delivery_receipts[id] == GRAVEL_RECEIPT and gravel_receipt_kg.has(id):
+			receipt += "\n" + (tr("Delivered gravel: %d kg") % gravel_receipt_kg[id])
+		if delivery_receipts[id] in [CLINIC_RECEIPT, MARINA_RECEIPT]:
+			receipt += "\n" + tr("Delivered: one parcel")
+		if delivery_receipts[id] == HOSPITAL_RECEIPT:
+			receipt += "\n" + tr("Handed over: one patient")
+		if delivery_receipts[id] == FIRST_AID_RECEIPT:
+			receipt += "\n" + tr("Delivered: one first-aid kit")
+		receipt_dialog.dialog_text = receipt
 		receipt_dialog.get_label().add_theme_font_size_override("font_size",22 if large_text else 16)
 		receipt_dialog.popup_centered()
 	)
@@ -194,6 +278,23 @@ func _add_phone_detail(body: VBoxContainer, dimensions: Vector2) -> void:
 	detail.color = Color("#91a3ad")
 	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(detail)
+
+func restore_receipt_key(receipt: String) -> String:
+	if receipt.is_empty() or RECEIPT_DESTINATIONS.has(receipt):
+		return receipt
+	# Early work-vehicle saves stored these three receipts in the active language.
+	for locale in TranslationServer.get_loaded_locales():
+		var catalog := TranslationServer.get_translation_object(locale)
+		if catalog:
+			for key in TRANSLATED_WORK_RECEIPTS:
+				if receipt == catalog.get_message(key):
+					return key
+	return receipt
+
+func record_delivery(receipt: String, vehicle: String) -> void:
+	if not vehicle.is_empty():
+		delivery_receipt_vehicles[delivery_receipts.size()] = vehicle
+	delivery_receipts.append(receipt)
 
 func _recorded_instructions(jobs: PackedStringArray, locale: String) -> PackedStringArray:
 	var recordings := PackedStringArray()
@@ -243,7 +344,7 @@ func _active_jobs() -> PackedStringArray:
 	if not current_job.is_empty(): return PackedStringArray([current_job])
 	return PackedStringArray()
 
-func receive(body: String) -> void:
+func receive(body: String, incoming_call := false) -> void:
 	# Preserve the line being read when new SMS push older ones down the screen.
 	var offset := history_scroll.scroll_vertical
 	var added_height := 0
@@ -254,14 +355,27 @@ func receive(body: String) -> void:
 		added_height = roundi(inbox.get_minimum_size().y - old_height)
 		history_scroll.get_v_scroll_bar().max_value += added_height
 	messages.push_front(body)
-	if is_visible_in_tree(): message_tone.play()
+	if is_visible_in_tree():
+		if incoming_call:
+			job_ringtone.play()
+		else:
+			message_tone.play()
 	if messages.size() > HISTORY_LIMIT: messages.pop_back()
 	if not handset.is_visible_in_tree(): unread=mini(unread+1,messages.size())
 	refresh()
 	if added_height > 0:
 		history_scroll.scroll_vertical = offset + added_height
 
+func speak_call(body: String) -> void:
+	var recordings := _recorded_instructions(PackedStringArray([body]), TranslationServer.get_locale())
+	if recordings.is_empty():
+		return
+	call_voice.stream = load(recordings[0])
+	call_voice.play()
+	instruction_started.emit()
+
 func toggle() -> void:
+	job_ringtone.stop()
 	handset.visible=not handset.visible
 	if handset.visible: unread=0
 	refresh()
@@ -272,7 +386,7 @@ func toggle_with_focus() -> void:
 		focused.release_focus()
 	toggle()
 	if handset.is_visible_in_tree():
-		for button in [take_job, repeat_job, receipt_menu, recovery_button]:
+		for button in [take_job, town_activity, parade_primary, parade_alternative, repeat_job, receipt_menu, recovery_button]:
 			if button.is_visible_in_tree() and not button.disabled:
 				button.grab_focus()
 				break

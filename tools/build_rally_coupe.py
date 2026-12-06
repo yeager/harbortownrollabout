@@ -15,6 +15,47 @@ ARCH_HALF_LENGTH = .351
 ARCH_RISE = .423
 
 
+def add_seat_weave(finish):
+    """Pack a tileable charcoal fabric and its thread relief in the source file."""
+    import numpy as np
+
+    size = 512
+    u, v = np.meshgrid(np.arange(size) / size, np.arange(size) / size)
+    warp = .5 + .5 * np.cos(math.tau * 128 * u)
+    weft = .5 + .5 * np.cos(math.tau * 144 * v)
+    over = .5 + .5 * np.cos(math.tau * (64 * u + 48 * v))
+    relief = warp * over + weft * (1 - over)
+    flecks = np.random.default_rng(34).normal(0,.009,relief.shape)
+    shade = .319 + .066*relief + .014*np.cos(math.tau*(7*u - 5*v)) + flecks
+    diffuse = np.stack((shade*.965,shade,shade*1.028,np.ones_like(shade)),axis=-1)
+
+    dx = (np.roll(relief,-1,axis=1)-np.roll(relief,1,axis=1))*.26
+    dy = (np.roll(relief,-1,axis=0)-np.roll(relief,1,axis=0))*.26
+    length = np.sqrt(1 + dx*dx + dy*dy)
+    normals = np.stack((.5-.5*dx/length,.5-.5*dy/length,
+                        .5+.5/length,np.ones_like(shade)),axis=-1)
+
+    def packed_image(name, pixels, color_space):
+        image = bpy.data.images.new(name,size,size,alpha=False)
+        image.colorspace_settings.name = color_space
+        image.pixels.foreach_set(np.asarray(pixels,dtype=np.float32).ravel())
+        image.pack()
+        return image
+
+    nodes = finish.node_tree.nodes
+    links = finish.node_tree.links
+    surface = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+    color = nodes.new("ShaderNodeTexImage")
+    color.image = packed_image("Kvattro charcoal seat weave",diffuse,"sRGB")
+    links.new(color.outputs["Color"],surface.inputs["Base Color"])
+    texture = nodes.new("ShaderNodeTexImage")
+    texture.image = packed_image("Kvattro seat thread normal",normals,"Non-Color")
+    normal_map = nodes.new("ShaderNodeNormalMap")
+    normal_map.inputs["Strength"].default_value = .35
+    links.new(texture.outputs["Color"],normal_map.inputs["Color"])
+    links.new(normal_map.outputs["Normal"],surface.inputs["Normal"])
+
+
 def build():
     clear_scene()
     root = bpy.data.objects.new("Audo Sport Kvattro", None)
@@ -38,11 +79,16 @@ def build():
     glass.diffuse_color = (.17, .33, .39, .35)
     next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .35
     cloth = material("Charcoal seat cloth", (.069, .074, .076), 0, .91)
+    add_seat_weave(cloth)
     leather = material("Graphite leather bolsters", (.104, .109, .114), 0, .63)
+    stitching = material("Slate upholstery piping", (.22, .23, .24), 0, .79)
     carpet = material("Dark woven floor", (.027, .030, .031), 0, .94)
     marking = material("Cream gauge markings", (.72, .75, .66), 0, .56, .10)
 
     def box(name, at, size, mat=trim, bevel=.012, parent=root):
+        if mat == cloth:
+            # Thin textile inserts need room for the UV islands on both faces.
+            bevel = min(bevel,.40*min(size))
         return cube(name, at, size, mat, bevel, parent)
 
     def bar(name, a, b, width, depth, mat, parent=root):
@@ -50,6 +96,26 @@ def build():
         item = box(name, (a+b)/2, (width, (b-a).length, depth), mat, min(width, depth)*.24, parent)
         item.rotation_euler = (b-a).to_track_quat('Y', 'Z').to_euler()
         return item
+
+    def bolster_piping(name, bolster, start, end, direction):
+        world = bolster.matrix_world
+        inverse = world.inverted()
+        direction = Vector(direction)
+        points = []
+        for step in range(13):
+            origin = Vector(start).lerp(Vector(end), step / 12)
+            hit, surface, _, _ = bolster.ray_cast(inverse @ origin, inverse.to_3x3() @ direction)
+            if not hit:
+                raise ValueError(f"{name} missed {bolster.name} at {origin}")
+            points.append(world @ surface - direction * .001)
+        rings = []
+        for index, point in enumerate(points):
+            tangent = (points[min(index+1, 12)] - points[max(index-1, 0)]).normalized()
+            across = tangent.cross(direction).normalized()
+            normal = across.cross(tangent).normalized()
+            rings.append([point + .0032*(across*math.cos(angle) + normal*math.sin(angle))
+                          for angle in (math.tau*i/8 for i in range(8))])
+        profile_loft(name, rings, stitching, root, unwrap=True)
 
     def polygon(name, points, mat, thickness=.008):
         mesh = bpy.data.meshes.new(name)
@@ -231,15 +297,24 @@ def build():
             (.023,.117,.076), rubber,.010)
         bar("Door mirror support", (side*.760,-.568,.919),
             (side*.827,-.568,.946), .042,.050,trim)
-        box("Door mirror housing", (side*.854,-.587,.951),
-            (.167,.129,.098),trim,.021)
-        box("Door mirror inset glass", (side*.854,-.518,.951),
-            (.132,.006,.067),chrome,.007)
-        for edge in [-1, 1]:
-            box("Door mirror horizontal bezel", (side*.854,-.516,.951 + edge*.039),
-                (.149,.018,.012),trim,.004)
-            box("Door mirror vertical bezel", (side*.854 + edge*.073,-.516,.951),
-                (.012,.018,.071),trim,.004)
+        # Roll the bezel into the shell so the glass sits in a single recess.
+        mirror_outline = [(-.71,-1),(.72,-.93),(1,-.60),(.98,.51),(.72,.93),
+                          (-.67,1),(-1,.69),(-1,-.63)]
+
+        def mirror_ring(y, width, height):
+            return [(side*(.854 + x*width), y + x*.011, .951 + z*height)
+                    for x,z in mirror_outline]
+
+        profile_loft("Door mirror contoured shell",[
+            mirror_ring(y,width,height) for y,width,height in (
+                (-.651,.055,.031),(-.628,.076,.044),(-.576,.085,.051),
+                (-.528,.086,.051),(-.518,.082,.046),(-.517,.072,.037),
+                (-.531,.069,.035),
+            )
+        ],trim,root,unwrap=True)
+        profile_loft("Door mirror recessed glass",[
+            mirror_ring(-.533,.068,.034), mirror_ring(-.526,.070,.0355),
+        ],chrome,root,unwrap=True)
         box("Quarter intake dark well", (side*.860,.685,.420),
             (.024,.155,.173), recess,.008)
         for edge in [-1, 1]:
@@ -300,8 +375,15 @@ def build():
         box("Leather seat base", (x,.09,.464), (.446,.469,.107),leather,.045)
         box("Cloth cushion insert", (x,.082,.510), (.28,.394,.032),cloth,.013)
         for dx in [-.164,.164]:
-            box("Raised cushion bolster", (x+dx,.091,.521), (.103,.419,.078),leather,.037)
-            bar("Backrest side bolster", (x+dx,.203,.542),(x+dx,.283,.908),.106,.082,leather)
+            cushion = box("Raised cushion bolster", (x+dx,.091,.521), (.103,.419,.078),leather,.037)
+            backrest_bolster = bar("Backrest side bolster", (x+dx,.203,.542),
+                                  (x+dx,.283,.908),.106,.082,leather)
+            bpy.context.view_layer.update()
+            inner_x = x + dx * .88
+            bolster_piping("Cushion bolster piping", cushion,
+                           (inner_x,-.08,.67), (inner_x,.255,.67), (0,0,-1))
+            bolster_piping("Backrest bolster piping", backrest_bolster,
+                           (inner_x,.08,.56), (inner_x,.08,.884), (0,1,0))
         back = box("Leather sport seat back", (x,.267,.733), (.421,.123,.440),leather,.052)
         back.rotation_euler.x = -.16
         insert = box("Cloth backrest insert", (x,.200,.734), (.269,.035,.343),cloth,.019)
@@ -381,6 +463,13 @@ def build():
             box(name + " pedal grip rib", pad_center + Vector((0,.007,row_height)),
                 (width-.011,.004,.004),rubber,.001)
     box("Dashboard", (0,-.465,.785), (1.42,.363,.108),trim,.043)
+    for x in (-.34,.34):
+        box("Defroster moulded surround", (x,-.561,.843), (.312,.085,.026), trim,.011)
+        box("Defroster recessed channel", (x,-.561,.855), (.284,.057,.006), recess,.002)
+        for slat in range(10):
+            vane = box("Defroster directional vane", (x+(slat-4.5)*.026,-.561,.860),
+                       (.011,.046,.006), leather,.002)
+            vane.rotation_euler.x = -.20
     wheel_center = Vector((.346, -.150, .858))
     # The top of the rim leans toward the dashboard (Blender -Y).
     wheel_tilt = math.radians(107)
@@ -465,6 +554,17 @@ def build():
     profile_loft("Pleated gear shift gaiter", gaiter_rings, leather, root)
     bar("Gear lever",(0,-.039,.535),(.006,-.006,.655),.012,.013,chrome)
     box("Gear knob",(.006,-.006,.655),(.055,.052,.052),trim,.021)
+    # Inlaid shift diagram on the knob and two inset accessory rocker switches.
+    box("Shift diagram inset", (.006,-.006,.682), (.032,.030,.003), recess,.001)
+    for x in (.001,.011):
+        box("Shift diagram crossbar", (x,-.006,.684), (.0082,.0018,.001), marking,0)
+    for x, y, length in ((-.004,-.006,.019),(.006,-.006,.019),(.016,-.010,.011)):
+        box("Shift diagram gate", (x,y,.684), (.0018,length,.001), marking,.0004)
+    for x in (-.080,.080):
+        box("Console accessory switch bezel", (x,.085,.506), (.042,.062,.010),recess,.003)
+        rocker = box("Console accessory rocker", (x,.085,.514), (.027,.043,.012),trim,.004)
+        rocker.rotation_euler.x = .12
+        box("Accessory rocker marker", (x,.076,.520), (.012,.003,.0015),marking,.0005)
     brake_pivot = Vector((.081,.265,.503))
     brake_tip = Vector((.081,.107,.576))
     brake_axis = (brake_tip - brake_pivot).normalized()
@@ -512,13 +612,23 @@ def build():
             box("Horizontal headlamp gasket", (x,-2.085,z), (.253,.020,.019),trim,.006)
         for dx in [-.118,.118]:
             box("Vertical headlamp gasket", (x+dx,-2.085,.650), (.019,.020,.171),trim,.006)
-        box("Headlamp reflector", (x,-2.074,.650), (.212,.012,.143),lamp,.017)
-        box("Upper reflector facet", (x,-2.080,.706), (.183,.006,.016),chrome,.005)
-        box("Lower reflector facet", (x,-2.080,.594), (.183,.006,.016),chrome,.005)
-        box("Halogen bulb", (x,-2.082,.650), (.039,.007,.035),lamp,.015)
-        box("Headlight lens", (x,-2.088,.650), (.221,.008,.153),lens,.014)
-        for i in range(15):
-            box("Refraction ridge", (x-.097+i*.0139,-2.090,.650), (.0018,.003,.126),lens,.0004)
+        box("Headlamp reflector", (x,-2.074,.650), (.212,.012,.143),lamp,.004)
+        box("Upper reflector facet", (x,-2.080,.706), (.183,.006,.016),chrome,.002)
+        box("Lower reflector facet", (x,-2.080,.594), (.183,.006,.016),chrome,.002)
+        box("Halogen bulb", (x,-2.082,.650), (.039,.007,.035),lamp,.002)
+        # One pressed cover carries the optical ridges on its front surface.
+        glass_outline = [(-.110,-2.085),(.110,-2.085),(.110,-2.091)]
+        for groove in range(15):
+            offset = .097 - groove * .0139
+            glass_outline.extend(((offset+.005,-2.091),(offset,-2.094),
+                                  (offset-.005,-2.091)))
+        glass_outline.append((-.110,-2.091))
+        cover = profile_loft("Headlight lens",
+            [[(x+dx*taper,y,z) for dx,y in glass_outline]
+             for z,taper in ((.574,.91),(.581,1),(.719,1),(.726,.91))],
+            lens,root,unwrap=True)
+        for face in cover.data.polygons:
+            face.use_smooth = False
         box("Front amber indicator", (side*.740,-2.083,.440), (.164,.025,.095),amber,.012)
         for i in range(8):
             box("Indicator lens flute", (side*.740-.061+i*.0174,-2.098,.440), (.002,.003,.069),amber,.0006)
@@ -531,12 +641,39 @@ def build():
         box("Return lens around quarter",(side*.808,1.991,.671),(.027,.109,.131),smoked_ruby,.010)
         box("Rear bumper reflector bezel", (side*.671,2.089,.423),
             (.119,.015,.034),trim,.006)
-        box("Rear bumper reflector", (side*.671,2.097,.423),
-            (.103,.004,.023),smoked_ruby,.004)
+        # Model the flutes in the reflector itself to avoid coplanar overlays.
+        center = side * .671
+        outline = [(-.050,2.095),(.050,2.095),(.050,2.099)]
         for flute in range(9):
-            box("Rear reflector prism", (side*.671 + (flute-4)*.010,2.099,.423),
-                (.002,.002,.017),ruby,.0008)
-        bar("Spoiler pedestal",(side*.588,1.532,.877),(side*.588,1.876,.973),.108,.078,trim)
+            x = .040 - flute * .010
+            outline.extend(((x + .003,2.099),(x,2.102),(x - .003,2.099)))
+        outline.append((-.050,2.099))
+        reflector = profile_loft("Fluted rear bumper reflector",
+            [[(center + x * taper,y,z) for x,y in outline]
+             for z,taper in ((.412,.93),(.415,1),(.431,1),(.434,.93))],
+            smoked_ruby,root,unwrap=True)
+        for face in reflector.data.polygons:
+            face.use_smooth = False
+        # Extend each molded pedestal down to the actual shape of the hatch.
+        sections = []
+        for y, width, top in (
+            (1.59,.040,.892),(1.63,.068,.951),(1.71,.075,.968),
+            (1.85,.074,.966),(1.91,.067,.962),(1.94,.041,.954),
+        ):
+            center = side*.60
+            lower = []
+            for x in (center-width, center+width):
+                hit, point, _, _ = body_surface.ray_cast((x,y,1.5),(0,0,-1))
+                if not hit:
+                    raise ValueError("Spoiler pedestal missed the rear hatch")
+                lower.append(point.z-.005)
+            sections.append([
+                (center-width*.84,y,lower[0]),(center-width,y,lower[0]+.012),
+                (center-width*.80,y,top-.009),(center-width*.60,y,top),
+                (center+width*.60,y,top),(center+width*.80,y,top-.009),
+                (center+width,y,lower[1]+.012),(center+width*.84,y,lower[1]),
+            ])
+        profile_loft("Molded rear spoiler pedestal",sections,trim,root,unwrap=True)
         box("Rear bumper corner",(side*.786,2.010,.389),(.097,.150,.167),red,.026)
 
     mesh_from_rings("Trailing edge spoiler", [
@@ -603,14 +740,45 @@ def build():
 
     for i in [-1,0,1]:
         x = i*.413
-        box("Bumper intake",(x,-2.084,.435),(.374,.014,.105),recess,.008)
+        rings = []
+        for y, width, height, radius in (
+            (-2.081,.371,.105,.014), (-2.102,.374,.108,.015),
+            (-2.107,.354,.092,.012), (-2.087,.341,.079,.010),
+        ):
+            ring = []
+            for corner, (sx,sz) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+                for step in range(5):
+                    angle = (corner + step / 4) * math.pi / 2
+                    ring.append((x + sx*(width/2-radius) + radius*math.cos(angle),y,
+                                 .435 + sz*(height/2-radius) + radius*math.sin(angle)))
+            rings.append(ring)
+        grille = profile_loft("Bumper air intake bezel",rings,trim,root,unwrap=True)
+        grille.data.materials.append(recess)
+        grille.data.polygons[-1].material_index = 1
         box("Lower valance vent",(x,-2.053,.290),(.365,.017,.064),recess,.006)
         for vane in range(4):
-            box("Bumper intake horizontal mesh", (x,-2.094,.401+vane*.022), (.351,.007,.003),trim,.001)
+            box("Bumper intake horizontal mesh", (x,-2.097,.404+vane*.020),
+                (.348,.008,.0034),trim,.001)
         for rib in range(12):
-            box("Bumper intake vertical mesh", (x-.167+rib*.0304,-2.094,.435), (.003,.007,.090),trim,.001)
+            box("Bumper intake vertical mesh", (x-.163+rib*.0296,-2.092,.435),
+                (.0034,.008,.092),trim,.001)
+        # Leave room for the factory-style towing eye in the side opening.
+        vane_span = .256 if i == -1 else .344
+        vane_x = x + .044 if i == -1 else x
         for vane in range(2):
-            box("Lower vent vane", (x,-2.063,.279+vane*.022), (.344,.006,.004),trim,.001)
+            box("Lower vent vane", (vane_x,-2.063,.279+vane*.022),
+                (vane_span,.006,.004),trim,.001)
+    box("Front tow eye mounting lug", (-.541,-2.055,.290),
+        (.029,.038,.019),trim,.004)
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=28, minor_segments=10, major_radius=.019, minor_radius=.0045,
+        location=(-.541,-2.078,.290), rotation=(math.pi / 2,0,0))
+    tow_eye = bpy.context.object
+    tow_eye.name = "Front towing eye"
+    tow_eye.data.materials.append(chrome)
+    for polygon in tow_eye.data.polygons:
+        polygon.use_smooth = True
+    attach(tow_eye,root)
     vent_y = -1.749
     vent_angle = math.atan2(.841 - .806, -1.48 - (-1.89))
     hood_height = sample(vent_y)[4]

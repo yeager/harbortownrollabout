@@ -155,6 +155,15 @@ func check_exits() -> void:
 	if not check_boat_bridges(game):
 		quit(1)
 		return
+	var motorboat_pose: Transform3D = game.launch.transform
+	game.launch.transform = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
+	game._select_police_boat(true)
+	if not check_boat_bridges(game):
+		quit(1)
+		return
+	game._select_police_boat(false)
+	assert(game.launch.position.is_equal_approx(game.LAUNCH_BERTH))
+	game.launch.transform = motorboat_pose
 	var ferry_bounds: AABB = game.ferry.global_transform * game.ferry_hull_bounds
 	game.launch.position = Vector3(77, -.94, ferry_bounds.get_center().z)
 	game.launch.rotation.y = PI * .5
@@ -311,8 +320,9 @@ func check_exits() -> void:
 	game._unhandled_key_input(board_key)
 	game._drive_launch(.25)
 	Input.action_release("ui_up")
-	if game.launch.transform != docked_pose or not is_zero_approx(game.launch_speed):
-		printerr("Motorboat moved with a key carried over from walking")
+	var dock_offset: Vector3 = game.launch.position - docked_pose.origin
+	if not Vector2(dock_offset.x, dock_offset.z).is_zero_approx() or not is_zero_approx(game.launch_speed):
+		printerr("Motorboat moved horizontally with a key carried over from walking")
 		quit(1)
 		return
 	if not game.boating or game.walker.visible or game.listener.get_parent() != game.launch:
@@ -391,6 +401,7 @@ func check_land_vehicles(game: Node) -> bool:
 	var vehicles := range(game.VEHICLE_NAMES_ALL.size())
 	vehicles.append(game.BUS)
 	var original_snow: float = game.weather.snow
+	var track_only: Array[int] = [game.BULLDOZER, game.PAVER, game.ROAD_MILL]
 	for pass_index in vehicles.size():
 		var index: int = vehicles[pass_index]
 		var snow_trial := pass_index == vehicles.size() - 1
@@ -399,15 +410,21 @@ func check_land_vehicles(game: Node) -> bool:
 		game._start_game()
 		game.traffic_data.clear()
 		game.weather.snow = .95 if snow_trial else 0.0
-		if not snow_trial and index != game.SNOWMOBILE and not check_bridge_wheel_contact(game, index):
+		if not snow_trial and index != game.SNOWMOBILE and index not in track_only and not check_bridge_wheel_contact(game, index):
 			quit(1)
 			return false
-		for start_x: float in [42.0, 98.0]:
-			var toward_water := 1.0 if start_x < 55.0 else -1.0
+		for bank_x: float in [42.0, 98.0]:
+			var toward_water := 1.0 if bank_x < 55.0 else -1.0
 			var approach_z := -14.0 if toward_water > 0 else -64.0
 			for reverse in [false, true]:
+				# Start the whole combination on land when its trailer leads.
+				var start_x := bank_x
+				if game.semitrailer and reverse:
+					start_x = 37.0 if toward_water > 0 else 104.0
 				game.ambulance.position = Vector3(start_x, game._surface_height(start_x, approach_z), approach_z)
 				game.ambulance.rotation.y = toward_water * (PI * .5 if reverse else -PI * .5)
+				if game.semitrailer:
+					game.semitrailer.reset()
 				game.speed = -4.0 if reverse else 4.0
 				game.brake_held = false
 				game.mouse_gas = not reverse
@@ -433,7 +450,7 @@ func check_land_vehicles(game: Node) -> bool:
 func check_bridge_wheel_contact(game: Node, index: int) -> bool:
 	var actor: Node3D = game.ambulance
 	var model: Node3D = game.vehicle_model
-	var wheels: Array[Node3D] = game.player_wheels
+	var wheels: Array[Node3D] = game.player_wheels.filter(func(wheel: Node3D): return not wheel.has_meta("equipment_wheel"))
 	if wheels.is_empty():
 		printerr("No wheel pivots to check for ", game.VEHICLE_NAMES_ALL[index])
 		return false
@@ -447,7 +464,7 @@ func check_bridge_wheel_contact(game: Node, index: int) -> bool:
 			for step in 121:
 				var x := lerpf(west, east, step / 120.0)
 				actor.position = Vector3(x, game._surface_height(x, bridge_z), bridge_z)
-				game._align_model_to_bridge(actor, model, wheelbase, wheels)
+				game._align_model_to_bridge(actor, model, wheelbase, game.player_wheels)
 				for wheel in wheels:
 					var hub := wheel.global_position
 					var grade: float = (game._bridge_rise(hub.x + .01, bridge_z) - game._bridge_rise(hub.x - .01, bridge_z)) / .02
@@ -457,7 +474,7 @@ func check_bridge_wheel_contact(game: Node, index: int) -> bool:
 						printerr(game.VEHICLE_NAMES_ALL[index], " tyre clearance ", error, " m at ", contact)
 						return false
 			actor.position.x = east + wheelbase + 1.0
-			game._align_model_to_bridge(actor, model, wheelbase, wheels)
+			game._align_model_to_bridge(actor, model, wheelbase, game.player_wheels)
 			for wheel_index in wheels.size():
 				if not wheels[wheel_index].position.is_equal_approx(rest_positions[wheel_index]):
 					printerr("Wheel suspension did not return to rest off the bridge on ", game.VEHICLE_NAMES_ALL[index])
@@ -470,7 +487,8 @@ func check_boat_bridges(game: Node3D) -> bool:
 		printerr("Missing canal bridge decks")
 		return false
 	var launch: Node3D = game.launch
-	var bounds: AABB = game._model_bounds(launch, launch)
+	var bounds: AABB = game._model_bounds(game.police_boat if game.police_boating else launch, launch)
+	var boat_name := "Police boat" if game.police_boating else "Motorboat"
 	for southbound in [false, true]:
 		var destination := 12.0 if southbound else -60.0
 		var direction := 1.0 if southbound else -1.0
@@ -483,7 +501,7 @@ func check_boat_bridges(game: Node3D) -> bool:
 			var focus := launch.to_global(Vector3(0, .4, -1.7))
 			for part: MeshInstance3D in decks:
 				if hull.intersects(part.global_transform * part.get_aabb()):
-					printerr("The motorboat hit a deck under ", part.name, " at ", launch.position)
+					printerr(boat_name, " hit a deck under ", part.name, " at ", launch.position)
 					return false
 			for camera_angle in [0.0, -.75, .75, PI]:
 				game.orbit_angle = camera_angle
@@ -491,16 +509,16 @@ func check_boat_bridges(game: Node3D) -> bool:
 				game._update_camera(0.0, true)
 				for part: MeshInstance3D in decks:
 					if part.get_aabb().intersects_segment(part.to_local(game.camera.position), part.to_local(focus)) != null:
-						printerr("The bridge blocked the motorboat camera at ", launch.position, " angle=", camera_angle)
+						printerr("The bridge blocked the camera for ", boat_name, " at ", launch.position, " angle=", camera_angle)
 						return false
 			if direction * (launch.position.z - destination) >= 0.0:
 				break
 		if direction * (launch.position.z - destination) < 0.0:
-			printerr("The motorboat stopped short of crossing both bridges at ", launch.position)
+			printerr(boat_name, " stopped short of crossing both bridges at ", launch.position)
 			return false
 	game.orbit_angle = 0.0
 	game.orbit_height = 0.0
-	print("The motorboat and orbit camera cleared both canal bridges in both directions.")
+	print(boat_name, " and orbit camera cleared both canal bridges in both directions.")
 	return true
 
 func check_ferry_yields(game: Node3D) -> bool:

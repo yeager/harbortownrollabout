@@ -18,12 +18,26 @@ const FINISHES := {
 
 func _post_import(scene: Node) -> Object:
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+	var masonry_finishes: Dictionary[String, ShaderMaterial] = {}
 	if scene is MeshInstance3D:
 		meshes.append(scene)
 	for mesh: MeshInstance3D in meshes:
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
-			if mat and not mat.detail_enabled and not mat.albedo_texture:
+			if mat and mat.resource_name == "Woven hair with root shading":
+				mat.vertex_color_use_as_albedo = true
+				mat.vertex_color_is_srgb = true
+			elif mat and mat.resource_name in ["Library clay masonry", "Police clay masonry"]:
+				var label := mat.resource_name
+				if not masonry_finishes.has(label):
+					var masonry := ShaderMaterial.new()
+					masonry.shader = preload("res://environment/library_brick.gdshader")
+					if label == "Police clay masonry":
+						masonry.set_shader_parameter("clay", Color("#8d513c"))
+						masonry.set_shader_parameter("mortar", Color("#87766a"))
+					masonry_finishes[label] = masonry
+				mesh.set_surface_override_material(i, masonry_finishes[label])
+			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
 	return scene
 

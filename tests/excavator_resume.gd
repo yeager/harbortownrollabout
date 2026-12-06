@@ -13,22 +13,50 @@ func check_resume() -> void:
 	for frame in 30:
 		game._drive_excavator(1.0 / 60)
 	game.cab_turntable.rotation.y = .6
+	var operator: Node3D = game.excavator_operator.get_node("Driver")
+	var cushion: MeshInstance3D = game.cab_turntable.find_child("Seat cushion", true, false)
+	var footrest: MeshInstance3D = game.cab_turntable.get_node("Excavator operator footrest")
+	var hips := cushion.to_local(operator.to_global(Vector3(0,.64,0)))
+	assert(absf(hips.y-cushion.get_aabb().end.y) < .02)
+	for boot_name in ["Left boot", "Right boot"]:
+		var boot := operator.get_node("Excavator operator legs").get_node(boot_name) as MeshInstance3D
+		var sole := boot.get_aabb().get_center()
+		sole.y = boot.get_aabb().position.y
+		assert(absf(footrest.to_local(boot.to_global(sole)).y-footrest.get_aabb().end.y) < .005)
+	var grips: Array[Node] = game.cab_turntable.find_children("Joystick grip*", "MeshInstance3D", true, false)
+	assert(grips.size() == 2)
+	for grip: MeshInstance3D in grips:
+		var arm: Node3D = operator.get_meta("arms")[int(grip.position.x < cushion.position.x)]
+		var hand := arm.get_node("Hand") as Node3D
+		assert(hand.to_global(game.PALM_GRIP).distance_to(grip.to_global(grip.get_aabb().get_center())) < .005)
 	game.boom_joint.rotation.x = -.6
-	game.stick_joint.rotation.x = .2
 	game.bucket_joint.rotation.x = -.3
-	game._drive_excavator(0)
-	var bucket_pose: Transform3D = game.bucket_joint.global_transform
 	var base: Transform3D = game.excavator.transform
-	game._save_checkpoint()
-	game.queue_free()
-	await process_frame
-	game = load("res://main.tscn").instantiate()
-	root.add_child(game)
-	game._resume_road_checkpoint()
-	if not game.operating_excavator or game.listener.get_parent() != game.cab_turntable or not game.excavator.transform.is_equal_approx(base) or not game.bucket_joint.global_transform.is_equal_approx(bucket_pose):
-		printerr("Excavator or bucket pose lost after restart")
-		quit(1)
-		return
+	var previous_hose_bounds := AABB()
+	for angle in [-.62, .65]:
+		game.stick_joint.rotation.x = angle
+		game._drive_excavator(0)
+		game._update_stick_hoses()
+		var bucket_pose: Transform3D = game.bucket_joint.global_transform
+		var expected_hose_bounds: AABB = game.stick_hose_mesh.get_aabb()
+		if not expected_hose_bounds.has_volume() or expected_hose_bounds.is_equal_approx(previous_hose_bounds):
+			printerr("The hose geometry must change between the stick limits")
+			quit(1)
+			return
+		previous_hose_bounds = expected_hose_bounds
+		game._save_checkpoint()
+		game.queue_free()
+		await process_frame
+		game = load("res://main.tscn").instantiate()
+		root.add_child(game)
+		game._resume_road_checkpoint()
+		if not game.operating_excavator or game.listener.get_parent() != game.cab_turntable \
+				or not game.excavator.transform.is_equal_approx(base) \
+				or not game.bucket_joint.global_transform.is_equal_approx(bucket_pose) \
+				or not game.stick_hose_mesh.get_aabb().is_equal_approx(expected_hose_bounds):
+			printerr("Excavator, bucket or hose pose lost after restart at stick angle ", angle)
+			quit(1)
+			return
 	game.mouse_gas = true
 	for frame in 45:
 		game._process(1.0 / 60)

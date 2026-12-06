@@ -16,6 +16,19 @@ func verify() -> void:
 	if length < 650 or train.stops.size()!=4 or train.road_cars.size()!=4:
 		fail("Incomplete tram corridor")
 		return
+	train.stop_at_station(0)
+	var stopped_distance: float = train.distance
+	train.dwell = 1.5
+	train.advance(.05, true, 1.0, 0.0)
+	if train.door_chime.playing:
+		fail("The door signal started before the departure cue")
+		return
+	train.advance(.10, true, 1.0, 0.0)
+	if not train.door_chime.playing or train.door_chime.get_parent() != train.sections[1] \
+			or train.distance != stopped_distance or train.velocity != 0.0:
+		fail("The door signal must come from the middle car before the tram moves")
+		return
+	train.door_chime.stop()
 	for i in train.stations.size():
 		var station: Node3D = train.stations[i]
 		var toe := station.to_global(Vector3(2.81,0,-6.999))
@@ -78,9 +91,54 @@ func verify() -> void:
 		return
 	var reached := 0
 	var previous: int = train.next_stop
+	var cab: Node3D = train.find_child("TramDriver", true, false)
+	var driver := cab.get_node_or_null("Driver") as Node3D if cab else null
+	if driver == null:
+		fail("Missing driver in the front tram cab")
+		return
+	for cars: Array in [train.sections, train.return_sections]:
+		var cab_driver := cars[0].find_child("TramDriver", true, false).get_node("Driver") as Node3D
+		var driver_cab := cab_driver.get_parent().get_parent()
+		var cushion := driver_cab.get_node("Tram driver seat cushion") as MeshInstance3D
+		var footboard := driver_cab.get_node("Tram cab footboard") as MeshInstance3D
+		var hips := cushion.to_local(cab_driver.to_global(Vector3(0,.64,0)))
+		if absf(hips.y - cushion.get_aabb().end.y) > .02 or absf(hips.z) > .10:
+			fail("A tram driver is detached from the seat cushion")
+			return
+		for boot_name in ["Left boot", "Right boot"]:
+			var boot := cab_driver.get_node("Tram driver legs").get_node(boot_name) as MeshInstance3D
+			var sole := boot.get_aabb().get_center()
+			sole.y = boot.get_aabb().position.y
+			if absf(footboard.to_local(boot.to_global(sole)).y - footboard.get_aabb().end.y) > .005:
+				fail("A tram driver's shoe misses the footboard")
+				return
+		var seated_count := 0
+		for car: Node3D in cars:
+			var group := car.find_child("SeatedPassengers", true, false) as Node3D
+			if group == null:
+				fail("Tram saloon is missing a passenger group")
+				return
+			for rider: Node3D in group.get_children():
+				seated_count += 1
+				for boot_name in ["Left boot", "Right boot"]:
+					var boot := rider.get_node("Tram passenger legs").get_node(boot_name) as MeshInstance3D
+					var sole := boot.get_aabb().get_center()
+					sole.y = boot.get_aabb().position.y
+					var saloon_sole := group.to_local(boot.to_global(sole))
+					var floor_y := .586 if absf(saloon_sole.x) > .59 else .509
+					if absf(saloon_sole.y - floor_y) > .005:
+						fail("A tram passenger's shoe misses the saloon floor")
+						return
+		if seated_count == 0:
+			fail("Expected passengers on both trains")
+			return
+	var driver_pose := driver.transform
 	# A full circuit includes six independently timed junctions.
 	for tick in 4200:
 		train.advance(.1, false, 0.0, 0.0)
+		if not driver.is_visible_in_tree() or not driver.transform.is_equal_approx(driver_pose):
+			fail("The tram driver disappeared or moved away from the cab during service")
+			return
 		if world.tram.open_station()<0:
 			world._change_seat()
 			if world.tram_mode!=1:
@@ -126,6 +184,19 @@ func verify() -> void:
 	if world.tram_mode!=0 or not world.walker.visible or train.platform_at(world.walker.position)!=0:
 		fail("Could not alight on platform")
 		return
+	var landed: Vector3 = world.walker.global_position
+	var chime: AudioStreamPlayer3D = train.door_chime
+	var chime_position := chime.global_position
+	if world.listener.get_parent() != world.walker or not world.listener.is_current() \
+			or chime.get_parent() != train.sections[1] or chime.max_distance <= 0.0:
+		fail("Alighting must move the live listener to the walker and leave the spatial chime on the tram")
+		return
+	world.walker.global_position = landed + Vector3.RIGHT * (chime.max_distance + 5.0)
+	if not chime.global_position.is_equal_approx(chime_position) \
+			or world.listener.global_position.distance_to(chime_position) <= chime.max_distance:
+		fail("Walking away must leave the stationary door sound beyond audible range")
+		return
+	world.walker.global_position = landed
 	world._update_route_arrows()
 	if world.map_goal != destination_after_tram or not world.route_arrows.any(func(arrow): return arrow.visible):
 		fail("Walking guidance did not resume after leaving the tram")
@@ -155,8 +226,7 @@ func verify() -> void:
 		var saved_distance: float = train.distance
 		var destination: int = train.next_stop
 		world._save_checkpoint()
-		world.queue_free()
-		await process_frame
+		world.free()
 		world = load("res://main.tscn").instantiate()
 		root.add_child(world)
 		world._resume_road_checkpoint()
@@ -207,8 +277,7 @@ func verify() -> void:
 		return
 	var exit_station: int = train.next_stop
 	world._save_checkpoint()
-	world.queue_free()
-	await process_frame
+	world.free()
 	world = load("res://main.tscn").instantiate()
 	root.add_child(world)
 	world._resume_road_checkpoint()
@@ -225,4 +294,4 @@ func verify() -> void:
 		fail("The driver did not leave when the doors opened at the platform")
 		return
 	print("Verified ", snappedf(length,.1), " m of at-grade track, opposing traffic lanes, four station stops, boarding, alighting and person protection.")
-	quit()
+	world._finish_quit(false)

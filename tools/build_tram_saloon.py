@@ -202,13 +202,41 @@ cube("Bogie crossmember", (0, 0, .38), (1.37, .65, .24), black, .055, root)
 for side in (-1, 1):
     cube("Bogie side frame", (side * .84, 0, .385), (.13, 2.29, .207), black, .035, root)
     cube("Bogie suspension bolster", (side * .84, 0, .438), (.19, .58, .12), steel, .025, root)
+brake_rotor = material("Bogie machined brake steel",(.44,.49,.50),.73,.32)
+brake_caliper = material("Bogie brake caliper enamel",(.29,.11,.050),.34,.40)
+wheelsets = []
+def attach_rolling(part, axle):
+    part.parent = axle
+    part.location -= axle.location
+
 for y in (-.91, .91):
-    cylinder("Wheelset axle", (0, y, .29), .063, 1.63, steel, True, 20, root)
+    axle = bpy.data.objects.new("TramWheelset", None)
+    bpy.context.collection.objects.link(axle)
+    axle.parent = root
+    axle.location = (0,y,.29)
+    wheelsets.append(axle)
+    attach_rolling(cylinder("Wheelset axle",(0,y,.29),.063,1.63,steel,True,20,root),axle)
     for side in (-1, 1):
-        cylinder("Steel wheel tread", (side * .72, y, .29), .27, .13, steel, True, 24, root)
-        cylinder("Inner wheel flange", (side * .658, y, .29), .286, .028, steel, True, 28, root)
-        cylinder("Recessed wheel web", (side * .793, y, .29), .199, .027, black, True, 24, root)
+        attach_rolling(cylinder("Steel wheel tread", (side * .72, y, .29), .27, .13, steel, True, 24, root),axle)
+        attach_rolling(cylinder("Inner wheel flange", (side * .658, y, .29), .286, .028, steel, True, 28, root),axle)
+        attach_rolling(cylinder("Recessed wheel web", (side * .793, y, .29), .199, .027, black, True, 24, root),axle)
         cylinder("Axle bearing cover", (side * .867, y, .29), .119, .13, steel, True, 16, root)
+        attach_rolling(cylinder("Axle brake disc", (side*.886,y,.29), .178,.030,brake_rotor,True,40,root),axle)
+        attach_rolling(cylinder("Brake disc hub", (side*.916,y,.29), .102,.036,steel,True,24,root),axle)
+        for bolt in range(6):
+            angle = bolt*math.tau/6
+            attach_rolling(cylinder("Brake hub bolt",
+                (side*.937,y+.077*math.cos(angle),.29+.077*math.sin(angle)),
+                .010,.010,black,True,6,root),axle)
+        direction = 1 if y < 0 else -1
+        cube("Brake caliper mounting lug",(side*.874,y+direction*.198,.264),
+             (.135,.115,.082),black,.015,root)
+        cube("Brake caliper bridge",(side*.919,y+direction*.156,.243),
+             (.113,.099,.100),brake_caliper,.019,root)
+        cylinder("Brake actuator cap",(side*.981,y+direction*.151,.243),
+                 .030,.023,steel,True,16,root)
+        tube("Brake hose",(side*.914,y+direction*.187,.281),
+             (side*.867,y+direction*.254,.371),.010,black)
         cylinder("Primary suspension rubber stack", (side * .84, y, .421), .073, .159, black, False, 16, root)
         for z in (.365, .416, .467):
             cylinder("Primary suspension steel plate", (side * .84, y, z), .078, .014, steel, False, 16, root)
@@ -225,15 +253,16 @@ for side in (-1, 1):
 for x in (-.57, .57):
     for y in (.82, 1.74):
         cylinder("Roof panel fastener", (x, y, 2.832), .022, .012, silver, False, 12, root)
-# Batch opaque geometry by material to keep the three-car consist inexpensive.
-for mat in (blue,silver,steel,black,frame,seat,yellow,cream,floor_mat,shell,light):
-    bpy.ops.object.select_all(action="DESELECT")
-    objects = [obj for obj in root.children if obj.type == "MESH" and obj.data.materials[0] == mat]
-    for obj in objects:
-        obj.select_set(True)
-    if objects:
-        bpy.context.view_layer.objects.active = objects[0]
-        bpy.ops.object.join()
+# Batch each fixed or rotating group independently.
+for parent in [root,*wheelsets]:
+    for mat in (blue,silver,steel,black,frame,seat,yellow,cream,floor_mat,shell,light,brake_rotor,brake_caliper):
+        bpy.ops.object.select_all(action="DESELECT")
+        objects = [obj for obj in parent.children if obj.type == "MESH" and obj.data.materials[0] == mat]
+        for obj in objects:
+            obj.select_set(True)
+        if objects:
+            bpy.context.view_layer.objects.active = objects[0]
+            bpy.ops.object.join()
 export_vehicle(root,"tram_saloon.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"TramSaloon.blend"))

@@ -1,0 +1,437 @@
+extends Node3D
+
+const SITE := Vector3(-185,0,-78.2)
+const MAP_STOP := SITE + Vector3(15,0,18)
+const WALL_Z := 9.0
+const PARKING_HALF_WIDTH := 17.5
+const INK := Color("#26383c")
+const BRICK := Color("#a65d44")
+const STONE := Color("#d6c6aa")
+const WOOD := Color("#b98458")
+const TEAL := Color("#38776e")
+const WHITE := Color("#f4ecdb")
+
+class Entrance:
+	var frame: Node3D
+	var leaves: Array[Node3D] = []
+	var obstacles: Array[int] = []
+	var open := 0.0
+	var hold := 0.0
+
+var city: Node3D
+var entrances: Array[Entrance] = []
+var glass: StandardMaterial3D
+var opal: StandardMaterial3D
+var masonry: ShaderMaterial
+var timber: StandardMaterial3D
+var sign_wash_lights: Array[SpotLight3D] = []
+var sign_wash_diffuser: StandardMaterial3D
+
+func build(town: Node3D) -> void:
+	city = town
+	name = "ShoppingCenter"
+	position = SITE
+	city.add_child(self)
+	glass = city._material(Color(.58,.78,.79,.27),.18)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	opal = city._material(Color("#fff0d4"),.42,true)
+	sign_wash_diffuser = city._material(Color("#e1ccae"),.46,true).duplicate() as StandardMaterial3D
+	sign_wash_diffuser.emission_energy_multiplier = 0.0
+	masonry = ShaderMaterial.new()
+	masonry.shader = preload("res://environment/library_brick.gdshader")
+	masonry.set_shader_parameter("clay", BRICK)
+	masonry.set_shader_parameter("mortar", Color("#aa8f7e"))
+	timber = city._material(WOOD,.62,false,"wood")
+	_parking()
+	var floor := _floor("Shopping centre stone floor",Vector3(34,.16,18.3),Vector3(0,-.074,0),STONE)
+	city._register_sheltered_floor(floor)
+	for side in [-1,1]:
+		_wall("Brick end wall",Vector3(.32,5.25,18),Vector3(side*16.85,2.625,0),BRICK)
+		_facade(float(side))
+		_entrance(float(side))
+	_build_promenade_shopfront_surrounds()
+	_floor("Quiet entrance terrace",Vector3(34,.14,3.8),Vector3(0,-.065,-10.9),STONE)
+	for side in [-1,1]:
+		_floor("Side walk to second entrance",Vector3(2.6,.14,23),Vector3(side*18.15,-.065,-.4),STONE)
+	_box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
+	for x in range(-16,17):
+		_box("Folded roof seam",Vector3(.035,.058,18.55),Vector3(x,5.46,0),Color("#495958"))
+	for z in [-5.8,0.0,5.8]:
+		_box("Glued timber ceiling beam",Vector3(33.1,.24,.29),Vector3(0,4.93,z),WOOD)
+		for x in [-10.0,0.0,10.0]:
+			_luminaire(Vector3(x,4.74,z))
+		_light(Vector3(0,4.4,z),9.6,1.15)
+	_floor("Terrazzo arcade inset",Vector3(5.2,.018,17.4),Vector3(0,.01,0),Color("#a1a99a"))
+	for x in [-2.56,2.56]:
+		_box("Terrazzo border",Vector3(.052,.009,17.4),Vector3(x,.025,0),WOOD)
+	_storefront(-1.0,4.55,"Cup & Cookie",TEAL,true)
+	_storefront(1.0,4.55,"Crumb & Foam",Color("#925a45"),true)
+	_storefront(-1.0,-4.55,"The Bookworm",Color("#556781"),false)
+	_storefront(1.0,-4.55,"The Toy Box",Color("#86557e"),false)
+
+func _build_promenade_shopfront_surrounds() -> void:
+	var surrounds := Node3D.new()
+	surrounds.name = "Promenade storefront surrounds"
+	add_child(surrounds)
+	var cast_stone: StandardMaterial3D = city._material(Color("#c8bda8"), .83, false, "mineral")
+	cast_stone.uv2_scale = Vector3.ONE * 4.6
+	var joint := Color("#6a6054")
+	for x in [-14.45, -9.60, -4.75, 4.75, 9.60, 14.45]:
+		var lintel: MeshInstance3D = city._make_box("Precast shopfront lintel",
+			Vector3(4.62, .225, .182), Vector3(x, 3.407, -WALL_Z - .134), WHITE, false, surrounds)
+		lintel.material_override = cast_stone
+		city._make_box("Recess below storefront lintel", Vector3(4.50, .020, .034),
+			Vector3(x, 3.292, -WALL_Z - .169), joint, false, surrounds)
+		for edge in [-1, 1]:
+			var stile_x: float = x + edge * 2.238
+			var base: MeshInstance3D = city._make_box("Shopfront stone base",
+				Vector3(.151, .532, .175), Vector3(stile_x, .276, -WALL_Z - .149), WHITE, false, surrounds)
+			base.material_override = cast_stone
+			var jamb: MeshInstance3D = city._make_box("Precast shopfront jamb",
+				Vector3(.130, 2.739, .154), Vector3(stile_x, 1.923, -WALL_Z - .144), WHITE, false, surrounds)
+			jamb.material_override = cast_stone
+
+
+func _facade(side: float) -> void:
+	for x in [-14.45,-9.6,-4.75,4.75,9.6,14.45]:
+		var at := Vector3(x,0,side*WALL_Z)
+		_wall("Brick facade pier",Vector3(.34,4.05,.34),at+Vector3(-2.24,2.025,0),BRICK)
+		_wall("Facade window plinth",Vector3(4.44,.58,.31),at+Vector3.UP*.29,BRICK)
+		var pane := _wall("Facade display window",Vector3(4.40,2.68,.045),at+Vector3.UP*1.94,WHITE)
+		pane.material_override = glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var frame := Color("#405252")
+		var gasket := Color("#192827")
+		for bar in [-2.18,-1.46,0.0,1.46,2.18]:
+			_box("Display window glazing gasket",Vector3(.095,2.68,.041),
+				at+Vector3(bar,1.94,side*.039),gasket)
+			_box("Display window mullion cap",Vector3(.054,2.68,.065),
+				at+Vector3(bar,1.94,side*.067),frame)
+		for y in [.629,2.63,3.257]:
+			_box("Display window transom gasket",Vector3(4.44,.083,.045),
+				at+Vector3(0,y,side*.04),gasket)
+			_box("Display window transom cap",Vector3(4.44,.045,.086),
+				at+Vector3(0,y,side*.063),frame)
+		var sill := _box("Sloped stone windowsill",Vector3(4.46,.079,.40),
+			at+Vector3(0,.587,side*.018),STONE)
+		sill.rotation.x = side*deg_to_rad(5.0)
+		_box("Windowsill drip edge",Vector3(4.44,.023,.024),
+			at+Vector3(0,.557,side*.216),frame)
+		for vent in [-1.74,-.73,.73,1.74]:
+			_box("Display window drain outlet",Vector3(.063,.014,.012),
+				at+Vector3(vent,.624,side*.108),gasket)
+	_wall("Entrance lintel and facade fascia",Vector3(33.9,1.85,.35),Vector3(0,4.26,side*WALL_Z),BRICK)
+	for x in range(-16,17):
+		_box("Vertical fascia fin",Vector3(.055,.72,.084),Vector3(x,4.68,side*(WALL_Z+.19)),WOOD)
+	for x in [-16.74,-11.98,-7.16,-2.36,2.36,7.16,11.98,16.74]:
+		_wall("Facade structural jamb",Vector3(.24,3.34,.32),Vector3(x,1.67,side*WALL_Z),INK)
+	_box("Entrance canopy",Vector3(6.6,.24,2.6),Vector3(0,3.53,side*(WALL_Z+1.05)),TEAL)
+	_box("Canopy timber soffit",Vector3(6.48,.06,2.47),Vector3(0,3.385,side*(WALL_Z+1.05)),WOOD)
+	_box("Entrance signboard",Vector3(6.15,.84,.12),Vector3(0,4.30,side*(WALL_Z+.25)),TEAL)
+	_sign("Shopping centre",Vector3(0,4.30,side*(WALL_Z+.32)),side,5.60,.013)
+	_light_entrance_sign(side)
+	_canopy_details(side)
+
+func _light_entrance_sign(side: float) -> void:
+	for x in [-1.47, 1.47]:
+		var at := Vector3(x, 4.77, side * (WALL_Z + .68))
+		_box("Sign light mounting arm", Vector3(.075,.054,.48), at - Vector3.BACK * side * .24, INK)
+		_box("Sign wash light housing", Vector3(.38,.09,.13), at, INK)
+		_box("Sign wash light lens", Vector3(.32,.014,.095), at + Vector3.DOWN * .046, WHITE).material_override = sign_wash_diffuser
+		var light := SpotLight3D.new()
+		light.name = "Entrance sign wash"
+		light.position = at + Vector3.DOWN * .065
+		light.basis = Basis.looking_at(Vector3(0, -.67, -side * .66))
+		light.light_color = Color("#ffd7a3")
+		light.light_energy = 0.0
+		light.spot_range = 2.12
+		light.spot_angle = 65.0
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 32.0
+		add_child(light, true)
+		sign_wash_lights.append(light)
+
+func update_lights(night: float) -> void:
+	var glow := smoothstep(.10, .78, night)
+	sign_wash_diffuser.emission_energy_multiplier = glow * .85
+	for light in sign_wash_lights:
+		light.light_energy = glow * 1.35
+
+func _canopy_details(side: float) -> void:
+	var soffit_z := side*(WALL_Z+1.05)
+	_box("Folded canopy drip edge",Vector3(6.6,.067,.048),
+		Vector3(0,3.405,side*(WALL_Z+2.35)),INK)
+	for x in [-3.27,3.27]:
+		_box("Canopy side trim",Vector3(.048,.067,2.54),Vector3(x,3.405,soffit_z),INK)
+	for x in [-2.4,-1.2,0.0,1.2,2.4]:
+		_box("Timber soffit panel joint",Vector3(.016,.006,2.41),
+			Vector3(x,3.353,soffit_z),INK)
+	for x in [-1.76,0.0,1.76]:
+		var at := Vector3(x,3.347,soffit_z)
+		_box("Flush canopy luminaire trim",Vector3(.76,.022,.28),at,INK)
+		var diffuser := _box("Canopy opal diffuser",Vector3(.66,.016,.19),at-Vector3.UP*.009,WHITE)
+		diffuser.material_override = opal
+		var light := SpotLight3D.new()
+		light.position = at-Vector3.UP*.04
+		light.rotation.x = -PI*.5
+		light.light_color = Color("#ffdfb6")
+		light.light_energy = 1.15
+		light.spot_range = 5.2
+		light.spot_angle = 40.0
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 28.0
+		add_child(light)
+
+func _entrance(side: float) -> void:
+	var door := Entrance.new()
+	door.frame = Node3D.new()
+	door.frame.name = "North automatic entrance" if side < 0 else "Parking automatic entrance"
+	add_child(door.frame)
+	door.frame.position.z = side*WALL_Z
+	entrances.append(door)
+	for x in [-1.88,1.88]:
+		var pane := _wall("Fixed entrance sidelight",Vector3(.91,2.74,.048),Vector3(x,1.40,side*WALL_Z),STONE)
+		pane.material_override = glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for x in [-2.34,-1.43,1.43,2.34]:
+		_box("Aluminium entrance jamb",Vector3(.072,2.81,.16),Vector3(x,1.43,side*WALL_Z),INK)
+	_door_operator(side)
+	_entrance_threshold(side)
+	for i in 2:
+		var leaf := Node3D.new()
+		leaf.name = "Sliding entrance leaf"
+		door.frame.add_child(leaf)
+		door.leaves.append(leaf)
+		var pane: MeshInstance3D = city._make_box("Clear moving door glass",Vector3(1.33,2.49,.044),Vector3(0,1.40,0),WHITE,false,leaf)
+		pane.material_override = glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for x in [-.685,.685]:
+			city._make_box("Moving door stile",Vector3(.053,2.68,.085),Vector3(x,1.40,0),INK,false,leaf)
+		for y in [.123,2.676]:
+			city._make_box("Moving door rail",Vector3(1.40,.11,.08),Vector3(0,y,0),INK,false,leaf)
+		for x in [-.48,.48]:
+			city._make_box("Sliding leaf hanger bracket %s" % x,Vector3(.12,.046,.048),
+				Vector3(x,2.744,0),Color("#8b9a98"),false,leaf)
+		city._make_box("Glass safety band",Vector3(1.32,.047,.052),Vector3(0,1.35,0),WHITE,false,leaf)
+		door.obstacles.append(city.building_bounds.size())
+		city.building_bounds.append(AABB())
+	_pose_entrance(door)
+
+func _entrance_threshold(side: float) -> void:
+	var centre_z := side * WALL_Z
+	var aluminium := Color("#82908e")
+	_box("Recessed threshold gasket",Vector3(4.72,.016,.344),Vector3(0,.006,centre_z),INK)
+	_box("Aluminium door threshold",Vector3(4.68,.016,.318),Vector3(0,.011,centre_z),aluminium)
+	for edge in [-1,1]:
+		var shoulder := _box("Bevelled threshold shoulder",Vector3(4.68,.012,.042),
+			Vector3(0,.012,centre_z+edge*.163),aluminium)
+		shoulder.rotation.x = edge * deg_to_rad(13.0)
+	for rib in range(-4,5):
+		_box("Threshold traction rib",Vector3(4.64,.006,.009),Vector3(0,.020,centre_z+rib*.029),aluminium)
+
+func _door_operator(side: float) -> void:
+	var head_z := side*WALL_Z
+	var aluminium := Color("#899a98")
+	var cover := Color("#526664")
+	var transom := _box("Glazed entrance overlight",Vector3(4.62,.290,.046),
+		Vector3(0,3.187,head_z),WHITE)
+	transom.material_override = glass
+	transom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_box("Overlight top channel",Vector3(4.73,.037,.092),Vector3(0,3.323,head_z),INK)
+	for x in [-2.32,0.0,2.32]:
+		_box("Overlight mullion %s" % x,Vector3(.048,.287,.086),Vector3(x,3.178,head_z),INK)
+	_box("Automatic door motor housing",Vector3(5.42,.248,.322),Vector3(0,2.913,head_z),INK)
+	for face in [-1.0,1.0]:
+		var surface: float = head_z+face*.162
+		_box("Removable door operator cover",Vector3(5.33,.174,.022),
+			Vector3(0,2.925,surface),cover)
+		for y in [2.83,3.019]:
+			_box("Folded operator cover lip",Vector3(5.38,.022,.03),
+				Vector3(0,y,surface),aluminium)
+		for x in [-2.57,2.57]:
+			_box("Cover captive screw",Vector3(.034,.034,.009),
+				Vector3(x,2.924,surface+face*.013),aluminium)
+		_box("Motion sensor housing",Vector3(.288,.098,.085),
+			Vector3(0,2.815,head_z+face*.188),INK)
+		var lens := _box("Smoked sensor window",Vector3(.218,.045,.009),
+			Vector3(0,2.808,head_z+face*.233),Color("#102b2e"))
+		lens.material_override = city._material(Color("#102b2e"),.24)
+	for x in [-2.704,2.704]:
+		_box("Door operator end cap",Vector3(.036,.246,.321),Vector3(x,2.912,head_z),cover)
+	for flange in [-.041,.041]:
+		_box("Aluminium door suspension track",Vector3(5.40,.032,.021),
+			Vector3(0,2.776,head_z-side*.09+flange),aluminium)
+
+func advance(delta: float) -> void:
+	if not city.walker.visible:
+		for door in entrances:
+			_advance_entrance(door,delta,false)
+		return
+	for door in entrances:
+		var visitor := door.frame.to_local(city.walker.global_position)
+		_advance_entrance(door,delta,absf(visitor.x)<2.06 and absf(visitor.z)<2.8 and absf(visitor.y)<1.5)
+
+func _advance_entrance(door: Entrance, delta: float, visitor_near: bool) -> void:
+	door.hold = 1.15 if visitor_near else maxf(0.0,door.hold-delta)
+	var next := move_toward(door.open,1.0 if door.hold>0 else 0.0,delta*1.8)
+	if next != door.open:
+		door.open = next
+		_pose_entrance(door)
+
+func _pose_entrance(door: Entrance) -> void:
+	for i in 2:
+		var leaf := door.leaves[i]
+		var side := -1.0 if i == 0 else 1.0
+		leaf.position = Vector3(side*(.72+1.23*door.open),0,-signf(door.frame.position.z)*.09)
+		city.building_bounds[door.obstacles[i]] = leaf.global_transform * AABB(Vector3(-.72,.05,-.055),Vector3(1.44,2.69,.11))
+
+func _parking() -> void:
+	var asphalt := Color("#53595d")
+	_floor("Shopping centre car park and driveway",Vector3(2*PARKING_HALF_WIDTH,.14,12.8),Vector3(0,-.072,15.4),asphalt)
+	_floor("Front pedestrian terrace",Vector3(34,.13,2.7),Vector3(0,-.060,10.30),STONE)
+	for bank in [-1,1]:
+		for i in 7:
+			var x: float = bank*(2.5+2.45*i)
+			_box("Parking bay side stripe %s %s" % [bank,i],Vector3(.09,.012,4.85),Vector3(x,.010,14.13),WHITE)
+		_box("Parking bay end stripe",Vector3(14.70,.012,.09),Vector3(bank*9.85,.010,11.72),WHITE)
+	for i in 13:
+		_box("Pedestrian crossing stripe",Vector3(2.5,.012,.25),Vector3(0,.010,11.85+.80*i),WHITE)
+	for x in [-8.4,8.4]:
+		_wall("Curbside traffic island",Vector3(11.0,.13,.68),Vector3(x,.065,21.50),STONE)
+		for offset in [-3.6,0.0,3.6]:
+			_box("Island planting trough",Vector3(1.40,.33,.51),Vector3(x+offset,.26,21.50),TEAL)
+	for x in [-2.04,2.04]:
+		_wall("Protective entrance bollard",Vector3(.15,.83,.15),Vector3(x,.42,11.08),INK)
+		_box("Bollard reflective band",Vector3(.157,.09,.157),Vector3(x,.69,11.08),WHITE)
+	for x in [-10.2,10.2]:
+		_wall("Parking light pole",Vector3(.14,4.60,.14),Vector3(x,2.38,21.5),INK)
+		_box("Parking luminaire arm",Vector3(.15,.12,1.09),Vector3(x,4.67,21.09),INK)
+		_luminaire(Vector3(x,4.56,20.71),.44)
+		_light(Vector3(x,4.38,20.71),12.0,1.0)
+	_box("Parking signpost",Vector3(.075,1.85,.075),Vector3(13.45,1.055,21.52),INK)
+	_box("Parking sign plate",Vector3(.59,.66,.07),Vector3(13.45,1.72,21.52),Color("#276da3"))
+	_sign("P",Vector3(13.45,1.72,21.562),1.0,.48,.010)
+
+func _storefront(side: float, z: float, title: String, accent: Color, cafe: bool) -> void:
+	var x := side*9.55
+	if z > 0.0:
+		_wall("Partition between stores",Vector3(12.8,3.48,.16),Vector3(x,1.74,0),STONE)
+	for end in [-1,1]:
+		var post_z: float = z+end*4.29
+		_wall("Storefront post",Vector3(.16,3.46,.18),Vector3(side*3.1,1.73,post_z),INK)
+		var pane := _wall("Storefront display glazing",Vector3(.045,2.56,2.76),Vector3(side*3.1,1.56,z+end*2.85),WHITE)
+		pane.material_override = glass
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_box("Storefront window sill",Vector3(.17,.13,2.76),Vector3(side*3.1,.27,z+end*2.85),WOOD)
+	_box("Shop fascia",Vector3(.24,.62,8.66),Vector3(side*3.1,3.15,z),accent)
+	var label := _sign(title,Vector3(side*2.96,3.15,z),1.0,5.3,.011)
+	label.rotation.y = -side*PI*.5
+	_luminaire(Vector3(x,4.12,z),4.8)
+	_light(Vector3(x,3.83,z),8.0,1.0)
+	if cafe:
+		_cafe(side,z,accent)
+	else:
+		_shelves(side,z,accent)
+
+func _cafe(side: float,z: float,accent: Color) -> void:
+	_wall("Café service counter %s" % side,Vector3(1.13,.91,4.75),Vector3(side*12.7,.46,z),accent)
+	_box("Café stone worktop",Vector3(1.26,.105,4.93),Vector3(side*12.7,.954,z),STONE)
+	_box("Espresso machine casing",Vector3(.50,.37,.57),Vector3(side*12.7,1.16,z-1.42),INK)
+	_box("Espresso machine drip tray",Vector3(.22,.052,.44),Vector3(side*12.34,1.03,z-1.42),WHITE)
+	_box("Café display case base",Vector3(.60,.17,1.34),Vector3(side*12.7,1.08,z+.87),INK)
+	var case_glass := _box("Café display case glazing",Vector3(.63,.34,1.34),Vector3(side*12.7,1.32,z+.87),WHITE)
+	case_glass.material_override = glass
+	for i in 5:
+		_box("Pastry on tray",Vector3(.21,.10,.15),Vector3(side*12.6,1.20,z+.45+.21*i),Color("#d9954e"))
+	for dz in [-2.2,0.0,2.2]:
+		var center := Vector3(side*7.9,0,z+dz)
+		_wall("Café table top",Vector3(1.18,.08,.82),center+Vector3.UP*.75,WOOD)
+		_box("Café pedestal",Vector3(.10,.71,.10),center+Vector3.UP*.36,INK)
+		for chair in [-1,1]:
+			var at := center + Vector3(chair*.88,0,0)
+			_wall("Café chair seat",Vector3(.43,.076,.42),at+Vector3.UP*.44,accent)
+			_box("Café chair back",Vector3(.077,.43,.42),at+Vector3(chair*.19,.68,0),WOOD)
+			for leg in [-1,1]:
+				_box("Café chair leg",Vector3(.055,.41,.054),at+Vector3(chair*.14,.215,leg*.15),INK)
+
+func _shelves(side: float,z: float,accent: Color) -> void:
+	var colors: Array[Color] = [Color("#cf814c"),TEAL,Color("#6f80a9"),Color("#cba44f"),Color("#a55661")]
+	for x in [9.5,13.4]:
+		var center := Vector3(side*x,0,z-.46)
+		_wall("Shop shelving back",Vector3(.13,1.82,5.15),center+Vector3.UP*.92,accent)
+		for tier in 4:
+			var y := .32+tier*.40
+			_box("Shop shelf",Vector3(.75,.064,5.15),center+Vector3(-side*.28,y,0),WOOD)
+			for item in 9:
+				var tint := colors[(item+2*tier)%colors.size()]
+				var at := center+Vector3(-side*.37,y+.038,-2.22+item*.54)
+				if side < 0:
+					_book(at, tint, .18+.032*((item+tier*2)%4), .074+.020*((item+tier)%3))
+					_book(at+Vector3.BACK*.13, colors[(item+1)%colors.size()], .22+.029*(item%4), .091)
+				else:
+					var height := .14+.040*((item+tier)%4)
+					_box("Toy carton",Vector3(.28,height,.31),at+Vector3.UP*height*.5,tint)
+					_box("Toy carton illustrated panel",Vector3(.009,height*.54,.19),
+						at+Vector3(-side*.142,height*.52,0),tint.lightened(.42))
+	if side > 0:
+		_toy_display(z)
+	_wall("Shop checkout counter %s" % side,Vector3(1.3,1.0,.65),Vector3(side*5.7,.51,z+2.70),accent)
+	_box("Checkout worktop",Vector3(1.4,.08,.74),Vector3(side*5.7,1.03,z+2.70),WOOD)
+	_box("Checkout display",Vector3(.28,.22,.11),Vector3(side*5.6,1.18,z+2.74),INK)
+
+func _book(at: Vector3, color: Color, height: float, thickness: float) -> void:
+	var center := at+Vector3.UP*(height*.5)
+	_box("Book page block",Vector3(.222,height-.012,thickness-.012),
+		center+Vector3(-.007,0,0),WHITE)
+	_box("Book spine",Vector3(.029,height,thickness),center+Vector3.RIGHT*.110,color)
+	for edge in [-1,1]:
+		_box("Book cover",Vector3(.232,height,.008),
+			center+Vector3(-.010,0,edge*(thickness*.5-.004)),color)
+	_box("Spine title band",Vector3(.009,.025,thickness*.63),
+		center+Vector3(.128,height*.23,0),color.lightened(.55))
+
+func _toy_display(z: float) -> void:
+	_wall("Toy display plinth",Vector3(3.35,.72,1.20),Vector3(7.0,.37,z-1.98),TEAL)
+	_box("Toy display tabletop",Vector3(3.41,.065,1.25),Vector3(7.0,.757,z-1.98),WOOD)
+	const ToyShop := preload("res://environment/toy_shop.gd")
+	var display := ToyShop.new()
+	add_child(display)
+	display.position = Vector3(7.0,.791,z-1.98)
+	display.build_table_display(city)
+
+func _light(at: Vector3, reach: float, energy: float) -> void:
+	var light := OmniLight3D.new()
+	add_child(light)
+	light.position = at
+	light.light_color = Color("#ffe4c1")
+	light.light_energy = energy
+	light.omni_range = reach
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 28.0
+
+func _luminaire(at: Vector3, width := 1.80) -> void:
+	_box("Luminaire housing",Vector3(width+.08,.11,.26),at+Vector3.UP*.055,INK)
+	_box("Opal luminaire diffuser",Vector3(width,.042,.19),at,WHITE).material_override = opal
+
+func _sign(title: String, at: Vector3, side: float, width: float, pixel: float) -> Label3D:
+	var label: Label3D = city._road_sign_text(self,title,at,pixel,WHITE)
+	label.rotation.y = PI if side < 0 else 0.0
+	label.double_sided = false
+	city._size_world_sign(label,width)
+	return label
+
+func _wall(title: String,size: Vector3,at: Vector3,color: Color) -> MeshInstance3D:
+	var part := _box(title,size,at,color)
+	city.building_bounds.append(part.global_transform * part.get_aabb())
+	return part
+
+func _floor(title: String,size: Vector3,at: Vector3,color: Color) -> MeshInstance3D:
+	return city._make_driving_surface(title,size,at,color,false,self)
+
+func _box(title: String,size: Vector3,at: Vector3,color: Color) -> MeshInstance3D:
+	var part: MeshInstance3D = city._make_box(title,size,at,color,false,self)
+	if color == BRICK:
+		part.material_override = masonry
+	elif color == WOOD:
+		part.material_override = timber
+	return part

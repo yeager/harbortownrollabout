@@ -11,7 +11,7 @@ from mathutils.geometry import delaunay_2d_cdt
 TOOLS = Path(__file__).resolve().parent
 PROJECT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
-from build_vehicles import cube, material
+from build_vehicles import cube, cylinder, material, profile_loft
 from track_coupe_wheels import build_wheels
 
 
@@ -62,8 +62,8 @@ def tube(name, points, radius, finish):
     return obj
 
 
-def oval(name, center, scale, finish, tilt=0):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=20,location=center)
+def oval(name, center, scale, finish, tilt=0, *, segments=40, rings=20):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segments,ring_count=rings,location=center)
     obj = bpy.context.object
     obj.name = name
     obj.scale = scale
@@ -253,13 +253,49 @@ def rear_aero():
             ("Wing endplate",[(1.69,1.15),(1.79,1.32),(2.22,1.36),(2.26,1.19),(2.11,1.11)],.993),
             ("Swan neck wing upright",[(1.63,.79),(1.76,1.12),(1.85,1.29),(2.00,1.28),
                                        (2.02,1.24),(1.89,1.24),(1.87,1.10),(1.84,.80)],.49)]:
-            grid(name,[[(s*(half+dx),y,z) for y,z in points] for dx in [-.016,.016]],carbon,True)
+            sections = [[(s*(half+dx),y,z) for y,z in points] for dx in (-.016,.016)]
+            if name == "Swan neck wing upright":
+                profile_loft(name,sections,carbon,None,unwrap=True)
+            else:
+                grid(name,sections,carbon,True)
     # Reduce span, chord and height together, retaining contact at the deck.
     for component in bpy.context.scene.objects:
         if component.name.startswith(("Carbon rear wing blade","Wing endplate","Swan neck wing upright")):
             for vertex in component.data.vertices:
                 x,y,z = vertex.co
                 vertex.co = (.89*x,1.82+.76*(y-1.82),.79+.79*(z-.79))
+    # Follow the deck curvature so the uprights meet the lid through a sealed foot.
+    deck = bpy.data.objects["Wide body with raised front wings and open arches"]
+    mount_finish = material("Satin graphite wing mount",(.038,.044,.051),.42,.39)
+
+    def deck_point(x, y):
+        hit, point, _, _ = deck.ray_cast((x,y,1.08),(0,0,-1))
+        if not hit:
+            raise ValueError(f"Wing mount misses the deck at {x:.3f}, {y:.3f}")
+        return point
+
+    footprint = [(-.038,-.131),(.038,-.131),(.053,-.113),(.050,.114),
+                 (.034,.130),(-.034,.130),(-.050,.114),(-.053,-.113)]
+    for side in (-1,1):
+        x,y = side*.4361,1.757
+
+        def deck_ring(scale, height):
+            return [deck_point(x+dx*scale,y+dy*scale)+Vector((0,0,height))
+                    for dx,dy in footprint]
+
+        profile_loft("Wing mounting foot rubber gasket",[
+            deck_ring(scale,height) for scale,height in ((1.01,-.003),(1.025,.003),(1.01,.008))
+        ],rubber,None,unwrap=True)
+        profile_loft("Wing mounting foot",[
+            deck_ring(scale,height) for scale,height in (
+                (.98,.006),(1,.011),(.98,.020),(.90,.030),(.83,.035))
+        ],mount_finish,None,unwrap=True)
+        for along in (-.105,.105):
+            point = deck_point(x,y+along)
+            cylinder("Wing mounting foot captive washer",point+Vector((0,0,.036)),
+                     .016,.007,rubber,axis_x=False,vertices=24)
+            cylinder("Wing mounting foot hex bolt",point+Vector((0,0,.043)),
+                     .010,.010,alloy,axis_x=False,vertices=6)
     for i in range(-4,5):
         x=i*.087
         cube("Engine cover cooling blade",(x,1.74,.80),(.033,.245,.031),rubber,.01)
@@ -368,6 +404,57 @@ def front_depth(x):
     return -2.302+.240*(abs(x)/.9)**2.4
 
 
+def contains(point, loop):
+    inside=False
+    x,z=point
+    for i,(ax,az) in enumerate(loop):
+        bx,bz=loop[i-1]
+        if (az>z)!=(bz>z) and x < ax+(bx-ax)*(z-az)/(bz-az):
+            inside=not inside
+    return inside
+
+
+def centre_intake_grille(outline):
+    from build_camping_models import unwrap_body
+
+    holes = []
+    for row in range(5):
+        z = .274 + .028 * row
+        for column in range(-14, 15):
+            x = .034 * (column + .5 * (row % 2))
+            clearance = [(x + .017*cos(tau*i/6), z + .017*sin(tau*i/6)) for i in range(6)]
+            if all(contains(point, outline) for point in clearance):
+                holes.append([(x + .015*cos(tau*i/6), z + .015*sin(tau*i/6)) for i in range(6)])
+    vertices, edges = [], []
+    for loop in [outline, *holes]:
+        start = len(vertices)
+        vertices.extend(Vector(point) for point in loop)
+        edges.extend((start+i, start+(i+1) % len(loop)) for i in range(len(loop)))
+    points, _, triangles, *_ = delaunay_2d_cdt(vertices, edges, [], 0, 1e-6)
+    count = len(points)
+    solid_faces = []
+    edge_uses = {}
+    for tri in triangles:
+        center = sum((points[i] for i in tri), Vector((0, 0))) / len(tri)
+        if not contains(center, outline) or any(contains(center, hole) for hole in holes):
+            continue
+        solid_faces.extend((tuple(tri), tuple(i + count for i in reversed(tri))))
+        for a, b in zip(tri, tri[1:] + tri[:1]):
+            edge = tuple(sorted((a, b)))
+            edge_uses[edge] = edge_uses.get(edge, 0) + 1
+    solid_faces.extend((a, b, b + count, a + count) for (a, b), uses in edge_uses.items() if uses == 1)
+    finish = material("Satin graphite intake mesh", (.035, .041, .045), .17, .50)
+    grille = mesh("Perforated centre intake grille", [
+        (x, front_depth(x) + depth, z) for depth in (.047, .052) for x, z in points
+    ], solid_faces, finish, False)
+    normals = bmesh.new()
+    normals.from_mesh(grille.data)
+    bmesh.ops.recalc_face_normals(normals, faces=list(normals.faces))
+    normals.to_mesh(grille.data)
+    normals.free()
+    unwrap_body(grille)
+
+
 def front_intakes(boundary):
     holes=[]
     for side,outline in [(0,[(-.53,.237),(.53,.237),(.478,.426),(-.478,.426)]),
@@ -394,6 +481,8 @@ def front_intakes(boundary):
                 result.append((x,front_depth(x)+depth,z))
             return result
         grid("Recessed intake duct",[ring(0,1),ring(.008,.973),ring(.055,.88),ring(.105,.86)],carbon)
+        if side == 0:
+            centre_intake_grille([(x, z) for x, _, z in ring(.047, .912)])
         core=ring(.107,.87)
         mesh("Recessed heat exchanger",core,[tuple(range(len(core)))],rubber,False)
         count=35 if side==0 else 11
@@ -409,14 +498,6 @@ def front_intakes(boundary):
         verts.extend(Vector(v) for v in outline)
     edges=[(loop[i-1],loop[i]) for loop in loops for i in range(len(loop))]
     vs,_,faces,*_=delaunay_2d_cdt(verts,edges,[],0,1e-6)
-    def contains(point,loop):
-        inside=False
-        x,z=point
-        for i,(ax,az) in enumerate(loop):
-            bx,bz=loop[i-1]
-            if (az>z)!=(bz>z) and x < ax+(bx-ax)*(z-az)/(bz-az):
-                inside=not inside
-        return inside
     visible=[]
     for face in faces:
         center=sum((vs[i] for i in face),Vector((0,0)))/len(face)
@@ -542,35 +623,44 @@ def details(front_boundary):
     hood_patch("Porsje bonnet chevron",
                [(0,-2.073),(.021,-2.052),(.014,-2.045),(0,-2.059),
                 (-.014,-2.045),(-.021,-2.052)],carbon,.009)
-    for s in [-1,1]:
-        # Raised outlet guide with a rolled crown, tapering into the bonnet
-        # near the nose. The rear opening exposes the recessed vanes below.
+    from build_camping_models import unwrap_body
+
+    for side in (-1,1):
+        # A monotonic cross section keeps the painted lip and dark chute from folding.
         rows = []
         for j in range(25):
             t = j/24
             y = -1.78 + .64*t
             inner = .16 + .037*t
             outer = .276 + .144*t
-            lip = .006 + .068*t*t
-            row = []
-            for fraction,height in [(0,.004),(.035,.009),(.17,lip*.95),
-                                    (.27,lip),(.29,lip-.008),(.22,.007),(.84,.006),
-                                    (.86,lip*.72),(.93,lip*.78),(1,.004)]:
-                x = s*(inner + fraction*(outer-inner))
-                row.append((x,y,upper(y,x/profile(BODY,y,1))[2]+height))
-            rows.append(row)
+            height = .006 + .061*t*t
+            section = [
+                (0,.001),(.046,.004),(.11,height*.73),(.18,height),
+                (.22,height*.88),(.28,.011),(.72,.011),(.80,height*.67),
+                (.87,height*.79),(.95,.004),(1,.001),
+            ]
+            rows.append([
+                (x,y,upper(y,x/profile(BODY,y,1))[2]+lift)
+                for fraction,lift in section
+                for x in (side*(inner+fraction*(outer-inner)),)
+            ])
         guide = grid("Sculpted bonnet air extractor",rows,carbon)
         guide.data.materials.append(rubber)
         for face in guide.data.polygons:
-            if face.index % 9 == 5:
+            if face.index % (len(rows[0])-1) in (4,5,6):
                 face.material_index = 1
-        for j in range(3):
-            y = -1.40 + j*.073
-            fin = []
-            for py,h in [(y,.008),(y+.004,.032),(y+.014,.032),(y+.015,.006)]:
-                fin.append([(s*x,py,upper(py,s*x/profile(BODY,py,1))[2]+h)
-                            for x in [.248,.352]])
-            grid("Bonnet outlet turning vane",fin,rubber)
+        unwrap_body(guide)
+        for y in (-1.396,-1.318,-1.238):
+            t = (y+1.78)/.64
+            inner = .16+.037*t
+            outer = .276+.144*t
+            profile_loft("Bonnet outlet turning vane", [
+                [(x,y+offset,upper(y+offset,x/profile(BODY,y+offset,1))[2]+lift)
+                 for offset,lift in ((0,.009),(.006,.026),(.014,.030),
+                                     (.023,.016),(.022,.009))]
+                for fraction in (.285,.50,.715)
+                for x in (side*(inner+fraction*(outer-inner)),)
+            ],carbon,None,unwrap=True)
     # Panel reveal delineates the lower hood from the two fender crowns.
     hood_edge = [(-.53,-.87),(-.552,-1.18),(-.547,-1.56),(-.525,-1.83),
                  (-.471,-2.017),(-.387,-2.09),(-.22,-2.12),(0,-2.13)]

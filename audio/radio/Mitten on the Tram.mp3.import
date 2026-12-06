@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b7b7bjg7mriqd"
+path="res://.godot/imported/Mitten on the Tram.mp3-f898dbe4e355485fe48587991344d684.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Mitten on the Tram.mp3"
+dest_files=["res://.godot/imported/Mitten on the Tram.mp3-f898dbe4e355485fe48587991344d684.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

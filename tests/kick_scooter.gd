@@ -28,6 +28,19 @@ func check_scooters() -> void:
 			return
 		rider.position = Vector3(71,game._foot_height(71,0),0)
 		rider.rotation.y = PI
+		game.walk_camera_height = 1.4
+		game._update_camera(0.0)
+		var walking_camera_height: float = game.camera.position.y - rider.position.y
+		game._toggle_scooter()
+		for frame in 30:
+			game.scooter.ride(game, 1.0, 0.0, 1.0 / 60.0)
+		game._toggle_scooter()
+		game._update_camera(0.0)
+		if game.scooter.visible or absf(game.camera.position.y - rider.position.y - walking_camera_height) > .01:
+			printerr("Dismount failed to restore the selected walking camera height")
+			quit(1)
+			return
+		rider.position = Vector3(71, game._foot_height(71, 0), 0)
 		game._toggle_scooter()
 		if not game.scooter.is_visible_in_tree() or not rider.is_visible_in_tree():
 			printerr("Expected a visible mounted rider")
@@ -50,17 +63,25 @@ func check_scooters() -> void:
 			quit(1)
 			return
 		var start := rider.position
+		if game.scooter.wheels.size() != 2:
+			printerr("The scooter needs two rolling wheels")
+			quit(1)
+			return
 		for frame in 60:
-			game.scooter.ride(game,1.0,0.0,1.0/60.0)
+			if not check_wheel_step(game, 1.0):
+				quit(1)
+				return
 		if game.scooter.speed < 2 or rider.position.z <= start.z+1:
 			printerr("Scooter failed to accelerate")
 			quit(1)
 			return
 		var prior_speed: float = game.scooter.speed
 		for frame in 8:
-			game.scooter.ride(game,-1.0,0.0,1.0/60.0)
-		if game.scooter.speed >= prior_speed or absf(game.scooter.wheels[0].rotation.x) < .01:
-			printerr("Brake and wheel motion should respond to rider input")
+			if not check_wheel_step(game, -1.0):
+				quit(1)
+				return
+		if game.scooter.speed >= prior_speed:
+			printerr("Brake should slow the scooter")
 			quit(1)
 			return
 		var initial_yaw := rider.rotation.y
@@ -96,7 +117,9 @@ func check_scooters() -> void:
 			printerr("Mounted recovery must select a free alternate landing")
 			quit(1)
 			return
-		game.scooter.ride(game,0,0,1.0/60.0)
+		if not check_wheel_step(game, 0.0):
+			quit(1)
+			return
 		if not game.scooter.visible or game.scooter.speed != 0 or game.scooter.yaw_input != 0 or not rider.position.is_equal_approx(recovered):
 			printerr("Mounted recovery must leave the rider stationary at deck height")
 			quit(1)
@@ -125,17 +148,54 @@ func check_scooters() -> void:
 				return
 	for item in game.walker_data:
 		if item.has("scooter"):
-			var start: Vector3 = item.actor.position
-			game._update_pedestrians(.2)
-			if start.distance_to(item.actor.position) > .1 and item.scooter.is_visible_in_tree():
-				if not grips_aligned(item.actor, item.scooter):
-					quit(1)
-					return
-				print("Both playable riders and the scooter neighbour passed.")
-				game._finish_quit()
+			if not check_neighbour_wheels(game, item) or not grips_aligned(item.actor, item.scooter):
+				quit(1)
 				return
+			print("Both playable riders and the scooter neighbour passed.")
+			game._finish_quit()
+			return
 	printerr("Missing travelling scooter neighbour")
 	quit(1)
+
+func check_neighbour_wheels(game: Node3D, item: Dictionary) -> bool:
+	var rider: Node3D = item.actor
+	var wheels: Array[Node3D] = item.scooter.wheels
+	if wheels.size() != 2 or not item.scooter.is_visible_in_tree():
+		printerr("The scooter neighbour needs two visible rolling wheels")
+		return false
+	# Keep both ends of the route in the clear section around the spawn.
+	item.stretch = Vector2(rider.position.x - 1.0, rider.position.x + 1.0)
+	var directions := {}
+	for step in 60:
+		var start := rider.position.x
+		var before: Array = wheels.map(func(wheel: Node3D): return wheel.basis)
+		game._update_pedestrians(.1)
+		var travel := rider.position.x - start
+		if absf(travel) > .04:
+			directions[signf(travel)] = true
+		var angle := -absf(travel) / (.118 * rider.scale.y)
+		for i in wheels.size():
+			if not wheels[i].basis.is_equal_approx(before[i] * Basis(Vector3.RIGHT, angle)):
+				printerr("Scooter neighbour wheel ", i, " did not match rider travel")
+				return false
+	if directions.size() != 2:
+		printerr("The scooter neighbour did not travel both ways")
+		return false
+	return true
+
+func check_wheel_step(game: Node3D, throttle: float) -> bool:
+	var start: Vector3 = game.walker.position
+	var wheels: Array[Node3D] = game.scooter.wheels
+	var before: Array = wheels.map(func(wheel: Node3D): return wheel.basis)
+	game.scooter.ride(game, throttle, 0.0, 1.0 / 60.0)
+	var distance := start.distance_to(game.walker.position)
+	var angle: float = -distance / (.118 * game.walker.scale.y)
+	for i in wheels.size():
+		if not wheels[i].basis.is_equal_approx(before[i] * Basis(Vector3.RIGHT, angle)):
+			printerr("Scooter wheel ", i, " did not match rider travel")
+			return false
+	return true
+
 
 func grips_aligned(rider: Node3D, scooter: Node3D) -> bool:
 	var handles := scooter.find_children("Handle grip*", "MeshInstance3D", true, false)

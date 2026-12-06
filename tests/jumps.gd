@@ -115,7 +115,10 @@ func check() -> void:
 	if not check_bridge_contact(game, 2) or not check_bridge_contact(game, game.QUATTRO) or not check_bridge_contact(game, 0):
 		quit(1)
 		return
-	print("Walking jumps, fast/slow bridge approaches and wheel contact for the fire engine, Quattro and ambulance passed.")
+	if not check_bridge_camera(game):
+		quit(1)
+		return
+	print("Walking jumps, fast/slow bridge approaches, wheel contact and road camera clearance passed.")
 	game._finish_quit()
 
 func check_bridge_contact(game, vehicle_index: int) -> bool:
@@ -141,4 +144,26 @@ func check_bridge_contact(game, vehicle_index: int) -> bool:
 					if deviation > .025:
 						printerr(game.VEHICLE_NAMES_ALL[vehicle_index], " wheel misses bridge pavement at ", contact, " by ", deviation, " m")
 						return false
+	return true
+
+func check_bridge_camera(game) -> bool:
+	var actor: Node3D = game.ambulance
+	game.orbit_height = -1.8
+	for vehicle in [0, game.PUCH_DAKOTA, game.MOWER]:
+		game.vehicle_index = vehicle
+		game._load_vehicle_model()
+		for bridge_z in [0.0, -48.0]:
+			for direction in [-1.0, 1.0]:
+				actor.rotation.y = -direction * PI / 2.0
+				for orbit in [0.0, PI, PI / 2.0, -PI / 2.0]:
+					game.orbit_angle = orbit
+					for step in range(241):
+						var x := lerpf(45.0, 105.0, step / 240.0 if direction > 0 else 1.0 - step / 240.0)
+						var lane_z: float = bridge_z + direction * 2.35
+						actor.position = Vector3(x, game._surface_height(x, lane_z), lane_z)
+						game._update_camera(1.0 / 60.0, step == 0)
+						var eye: Vector3 = game.camera.global_position
+						if eye.y < game._surface_height(eye.x, eye.z) + game.camera.near:
+							printerr("Camera below road clearance for ", game.VEHICLE_NAMES_ALL[vehicle], " at ", eye)
+							return false
 	return true

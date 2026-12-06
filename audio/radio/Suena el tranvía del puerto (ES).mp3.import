@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cuap336xuj273"
+path="res://.godot/imported/Suena el tranvía del puerto (ES).mp3-e02a7643942c5b8518fe6262462376b0.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Suena el tranvía del puerto (ES).mp3"
+dest_files=["res://.godot/imported/Suena el tranvía del puerto (ES).mp3-e02a7643942c5b8518fe6262462376b0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

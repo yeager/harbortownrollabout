@@ -63,6 +63,13 @@ func check_landing() -> void:
 			printerr("An airborne rotor is missing its motion blur")
 			quit(1)
 			return
+	var patrol_blades: Array[Node] = game.tail_rotor.find_children("Tail blade*", "MeshInstance3D", true, false)
+	var patrol_blur := game.tail_rotor.get_node("Rotor motion blur") as MeshInstance3D
+	var patrol_finish := patrol_blur.material_override as ShaderMaterial
+	if patrol_blades.size() != 4 or float(patrol_finish.get_shader_parameter("blade_count")) != 4.0:
+		printerr("Police tail rotor needs four blades and matching motion blur")
+		quit(1)
+		return
 	var hubs: Array[Node3D] = [game.main_rotor, game.tail_rotor, aircraft.main_rotor, aircraft.tail_rotor]
 	var blade_names := ["Main blade*", "Tail blade*", "Main rotor blade*", "Fenestron blade*"]
 	for i in hubs.size():
@@ -115,6 +122,17 @@ func check_landing() -> void:
 		var bounds := skid.global_transform * skid.get_aabb()
 		if absf(bounds.position.y - pad.y) > .02:
 			printerr("Skid did not meet the pad surface: ", bounds.position.y, " / ", pad.y)
+			quit(1)
+			return
+	var skid_pads := aircraft.find_children("Chamfered polymer skid pad*", "MeshInstance3D", true, false)
+	if skid_pads.size() != 2:
+		printerr("Medical aircraft must have a flotation pad on each skid")
+		quit(1)
+		return
+	for shoe: MeshInstance3D in skid_pads:
+		var bounds := shoe.global_transform * shoe.get_aabb()
+		if bounds.position.y < pad.y - .001 or bounds.position.y > pad.y + .008:
+			printerr("Skid flotation pad must sit at the landing surface: ", bounds.position.y, " / ", pad.y)
 			quit(1)
 			return
 	game._update_patrol(7.0)

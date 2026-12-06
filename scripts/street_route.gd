@@ -45,7 +45,17 @@ func closest_street_point(point: Vector2) -> Vector2:
 	var edge := _nearest(point)
 	return Geometry2D.get_closest_point_to_segment(point, graph.get_point_position(edge.x), graph.get_point_position(edge.y))
 
-func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := false, arrival_heading := Vector2.ZERO) -> PackedVector2Array:
+func street_at(point: Vector2, heading: Vector2) -> String:
+	var edge := _nearest(point, heading)
+	var first := graph.get_point_position(edge.x)
+	var last := graph.get_point_position(edge.y)
+	var centre := Geometry2D.get_closest_point_to_segment(point, first, last)
+	if point.distance_squared_to(centre) > 8.0 * 8.0:
+		return ""
+	return street_name(centre, is_equal_approx(first.y, last.y))
+
+func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := false, arrival_heading := Vector2.ZERO,
+		left_turn_radius := 3.5) -> PackedVector2Array:
 	var driving := not heading.is_zero_approx()
 	var first := _nearest(start + heading * 1.5, heading) if driving else _nearest(start)
 	var axis := graph.get_point_position(first.x).direction_to(graph.get_point_position(first.y))
@@ -85,7 +95,7 @@ func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := 
 	for id in temporary:
 		graph.remove_point(id)
 	if driving:
-		points = _lane_path(points)
+		points = _lane_path(points, left_turn_radius)
 		if wide_turns and points.size() >= 2:
 			var corner := points[-1]
 			var approach := points[-2].direction_to(corner)
@@ -101,7 +111,7 @@ func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := 
 		points.append(goal)
 	return points
 
-func _lane_path(centres: PackedVector2Array) -> PackedVector2Array:
+func _lane_path(centres: PackedVector2Array, left_turn_radius: float) -> PackedVector2Array:
 	var lane := PackedVector2Array()
 	var previous := Vector2.ZERO
 	for i in range(1, centres.size()):
@@ -124,7 +134,9 @@ func _lane_path(centres: PackedVector2Array) -> PackedVector2Array:
 			var corner := lane[-1] + previous * offset.dot(previous)
 			var approach := (corner - lane[-2]).dot(previous)
 			var exit_length := (b + offset - corner).dot(direction)
-			var radius := clampf(minf(approach, exit_length) * .5, 0.0, 3.5)
+			# Start a long vehicle's left turn sooner, before the front swings toward the far curb.
+			var turn_radius := left_turn_radius if previous.cross(direction) < 0.0 else 3.5
+			var radius := clampf(minf(approach, exit_length) * .5, 0.0, turn_radius)
 			if approach >= 0 and exit_length >= 0:
 				var entry := corner - previous * radius
 				var exit := corner + direction * radius
@@ -143,10 +155,13 @@ func _lane_path(centres: PackedVector2Array) -> PackedVector2Array:
 var remaining_lane := PackedVector2Array()
 var lane_goal := Vector2.INF
 var cached_wide_turns := false
+var cached_left_turn_radius := 3.5
 var cached_arrival_heading := Vector2.ZERO
 
-func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns := false, arrival_heading := Vector2.ZERO) -> PackedVector2Array:
-	if goal.is_equal_approx(lane_goal) and wide_turns == cached_wide_turns and arrival_heading == cached_arrival_heading:
+func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns := false, arrival_heading := Vector2.ZERO,
+		left_turn_radius := 3.5) -> PackedVector2Array:
+	if goal.is_equal_approx(lane_goal) and wide_turns == cached_wide_turns and arrival_heading == cached_arrival_heading \
+			and left_turn_radius == cached_left_turn_radius:
 		var distance_ahead := 0.0
 		var best_gap := 4.0
 		var best_segment := -1
@@ -169,8 +184,9 @@ func driving_path(start: Vector2, goal: Vector2, heading: Vector2, wide_turns :=
 			return remaining_lane
 	lane_goal = goal
 	cached_wide_turns = wide_turns
+	cached_left_turn_radius = left_turn_radius
 	cached_arrival_heading = arrival_heading
-	remaining_lane = path(start, goal, heading, wide_turns, arrival_heading)
+	remaining_lane = path(start, goal, heading, wide_turns, arrival_heading, left_turn_radius)
 	return remaining_lane
 
 # Use the English catalog key for the street nearest the centreline,

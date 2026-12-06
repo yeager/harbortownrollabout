@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/surfaces/paint.png" id="1_m8utj"]
+[ext_resource type="Texture2D" path="res://art/surfaces/rollator_grip_normal.png" id="2_sxbw7"]
+
+[resource]
+resource_name = "Satin charcoal body plastic"
+cull_mode = 2
+albedo_color = Color(0.29951695, 0.3245714, 0.32086813, 1)
+roughness = 0.46
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("1_m8utj")
+detail_normal = ExtResource("2_sxbw7")
+uv2_scale = Vector3(12, 12, 12)
+uv2_triplanar = true

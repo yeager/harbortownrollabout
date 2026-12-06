@@ -80,6 +80,33 @@ func check_villas() -> void:
 		printerr("Expected four villa driveways, two parked cars and two residents")
 		quit(1)
 		return
+	for number in [12, 14, 16, 18]:
+		var lot := game.suburban_villas.get_node_or_null("Villa %d" % number) as Node3D
+		if lot == null:
+			printerr("Missing villa entrance at house ", number)
+			quit(1)
+			return
+		var door := lot.get_node("Front door") as MeshInstance3D
+		var steps := lot.find_children("*", "MeshInstance3D", false, false).filter(func(part: MeshInstance3D) -> bool:
+			return part.mesh is BoxMesh and is_equal_approx(part.position.x, door.position.x) \
+				and is_equal_approx(part.mesh.size.x, 2.18) and is_equal_approx(part.mesh.size.y, .12)
+		)
+		if steps.size() != 3:
+			printerr("Expected three entrance treads at ", lot.name)
+			quit(1)
+			return
+		steps.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.y < b.position.y)
+		var lower := steps.front() as MeshInstance3D
+		var upper := steps.back() as MeshInstance3D
+		var foot := lower.to_global(Vector3(0, 0, lower.get_aabb().end.z + .08))
+		var grade: float = game._foot_height(foot.x, foot.z)
+		var lower_top := lower.to_global(Vector3.UP * lower.get_aabb().end.y).y
+		var upper_top := upper.to_global(Vector3.UP * upper.get_aabb().end.y).y
+		var threshold := door.to_global(Vector3.UP * door.get_aabb().position.y).y
+		if absf(lower_top - grade) > .20 or absf(upper_top - threshold) > .06:
+			printerr("Villa entrance steps do not meet the approach and door: ", lot.name, " ", [grade, lower_top, upper_top, threshold])
+			quit(1)
+			return
 	for index in [1, 3]:
 		var driveway := driveways[index] as MeshInstance3D
 		var bounds := driveway.global_transform * driveway.get_aabb()

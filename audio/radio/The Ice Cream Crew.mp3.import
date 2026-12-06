@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ck73kaeomvw03"
+path="res://.godot/imported/The Ice Cream Crew.mp3-e236a58f2358524d6b0d08769c651be4.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/The Ice Cream Crew.mp3"
+dest_files=["res://.godot/imported/The Ice Cream Crew.mp3-e236a58f2358524d6b0d08769c651be4.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

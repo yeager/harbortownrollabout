@@ -264,13 +264,23 @@ for y,z,r in [(-.9,2.16,.25),(-6.01,5.43,.20),(-6.83,1.18,.17)]:
         for offset in [-.34,.49]:
             v.cylinder("Hardened keeper bolt",(bx+side*.448,y+offset*r,z),
                        r*.133,.024,chrome,vertices=6,root=root)
+# Recessed service fittings on the two ends of the lower stick pin.
+for side in (-1,1):
+    x = bx + side*.450
+    disc("Hardened grease nipple seat", (x,-6.816,1.18), .031,.019,graphite)
+    v.cylinder("Hardened grease nipple hex", (x+side*.015,-6.816,1.18),
+               .020,.019,wear_finish,vertices=6,root=root)
+    disc("Hardened grease nipple neck", (x+side*.031,-6.816,1.18),
+         .011,.017,chrome)
+    disc("Hardened grease nipple head", (x+side*.042,-6.816,1.18),
+         .015,.012,chrome)
+    disc("Hardened grease nipple port", (x+side*.049,-6.816,1.18),
+         .005,.004,v.DARK)
 for x in [bx-.19,bx+.19]:
-    line("High pressure hose",[(x,-.47,2.67),(x,-1.55,3.78),(x,-3.28,5.93),(x,-5.3,5.87),(x,-5.88,6.02),(x,-6.28,5.60),(x,-6.35,4.94)],.04,v.RUBBER)
+    line("High pressure hose",[(x,-.47,2.67),(x,-1.55,3.78),(x,-3.28,5.93),(x,-5.3,5.87),(x,-5.85,6.00)],.04,v.RUBBER)
 # External bucket-cylinder feed and return run down the visible dipper cheek.
 for side in [-1,1]:
     x = bx + side*.27
-    line("Bucket circuit jumper",[(bx+side*.19,-5.85,6.00),(x,-6.06,6.10),
-         (x,-6.30,5.91),(x,-6.22,5.59),(x,-6.23,5.30)],.027,v.RUBBER)
     tube("Swaged connector",(x,-6.23,5.32),(x,-6.25,5.22),.045,chrome)
     tube("Bucket feed pipe",(x,-6.25,5.23),(x,-6.43,4.30),.024,chrome)
     line("Cylinder port hose",[(x,-6.43,4.30),(x,-6.55,4.21),
@@ -334,17 +344,30 @@ for i in range(5):
     x = bx+(i-2)*.34
     profile("Replaceable tooth socket",[(-6.44,.23),(-6.20,.19),(-6.08,.23),
             (-6.19,.34),(-6.42,.36)],x,.22,wear_steel,.018)
+    disc("Replaceable tooth adapter pin", (x,-6.21,.278), .033,.232,graphite)
+    for side in (-1,1):
+        disc("Replaceable tooth pin retainer", (x + side*.118,-6.21,.278),
+             .025,.014,polished)
+    # Each cutter wears to a slightly different length and edge angle.
+    wear = (.008,.015,.004,.020,.011)[i]
+    skew = (-.009,.007,-.003,.010,-.006)[i]
     rings = []
-    for y,half_width,low,high in [(-6.22,.084,.19,.31),(-6.05,.08,.16,.25),
-                                  (-5.97,.069,.145,.209),(-5.88,.050,.132,.15)]:
-        rings.append([(x-half_width,y,low),(x+half_width,y,low),
-                      (x+half_width,y,high),(x-half_width,y,high)])
+    for y,half_width,low,high,edge_skew in (
+        (-6.22,.084,.19,.31,0), (-6.05,.080,.16,.25,0),
+        (-5.986-wear*.45,.069,.145,.208,skew*.65),
+        (-5.88-wear,.050,.132,.151,skew),
+    ):
+        rings.append([(x-half_width,y-edge_skew,low),(x+half_width,y+edge_skew,low),
+                      (x+half_width,y+edge_skew,high),(x-half_width,y-edge_skew,high)])
     tooth = v.profile_loft("Replaceable tapered tooth", rings, shoe, root)
     tooth.data.materials.append(polished)
     for face in tooth.data.polygons:
         face.use_smooth = False
-        if face.center.y > -5.97:
+        if face.index in range(8,12) or face.index == 13:
             face.material_index = 1
+    bevel = tooth.modifiers.new("Rounded cutting corners", "BEVEL")
+    bevel.width, bevel.segments = .004, 2
+    tooth.modifiers.new("Tooth face normals", "WEIGHTED_NORMAL")
 for side in [-1,1]:
     v.text_obj("Boom lettering","HT-16",(bx+side*.327,-4.46-side*.59,5.34),.32,v.PAINT_WHITE,side=-side,root=root)
 

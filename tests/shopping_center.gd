@@ -1,0 +1,85 @@
+extends SceneTree
+
+func _initialize() -> void:
+	verify.call_deferred()
+
+func verify() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game._start_game()
+	game.set_process(false)
+	game._change_seat()
+	var mall = game.shopping_center
+	assert(game.walker.visible and mall.entrances.size() == 2)
+	assert(mall.find_children("Parking bay side stripe*", "MeshInstance3D", false, false).size() == 14)
+	assert(mall.find_children("Café service counter*", "MeshInstance3D", false, false).size() == 2)
+	assert(mall.find_children("Shop checkout counter*", "MeshInstance3D", false, false).size() == 2)
+	assert(game.MAP_NAMES.has("Shopping centre"))
+	for entrance in mall.entrances:
+		var side := signf(entrance.frame.position.z)
+		var threshold: Vector3 = entrance.frame.global_position
+		var other = mall.entrances[1] if side < 0 else mall.entrances[0]
+		assert(not game._on_foot_clear(threshold))
+		game.walker.global_position = threshold+Vector3.BACK*side*1.9
+		mall.advance(.75)
+		assert(entrance.open == 1.0 and other.open == 0.0)
+		for leaf: Node3D in entrance.leaves:
+			var hangers := leaf.find_children("Sliding leaf hanger bracket*", "MeshInstance3D", false, false)
+			assert(hangers.size() == 2)
+			for hanger: MeshInstance3D in hangers:
+				var at: Vector3 = mall.to_local(hanger.global_position)
+				assert(absf(at.x) + hanger.get_aabb().size.x * .5 < 2.70)
+				assert(is_equal_approx(at.z, entrance.frame.position.z - side * .09))
+		game.walker.global_position = threshold+Vector3.BACK*side*2.15
+		game.walker.rotation.y = 0.0 if side > 0 else PI
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for frame in 140:
+			mall.advance(1.0/60)
+			game._walk(1.0/60)
+		Input.action_release("ui_up")
+		assert(side*(game.walker.global_position.z-threshold.z) < -1.0)
+		game.walker.global_position = threshold-Vector3.BACK*side*5.0
+		mall.advance(2.0)
+		assert(entrance.open == 0.0 and not game._on_foot_clear(threshold))
+		game.walker.global_position = threshold-Vector3.BACK*side*1.5
+		mall.advance(.75)
+		assert(entrance.open == 1.0)
+		game.walker.global_position = threshold - Vector3.BACK * side * 5.0
+		for frame in 78:
+			mall.advance(1.0 / 60)
+		assert(entrance.open > 0.0 and entrance.open < 1.0)
+		game.walker.global_position = threshold - Vector3.BACK * side * 2.15
+		game.walker.rotation.y = PI if side > 0 else 0.0
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for frame in 140:
+			mall.advance(1.0 / 60)
+			game._walk(1.0 / 60)
+		Input.action_release("ui_up")
+		assert(side * (game.walker.global_position.z - threshold.z) > 1.0,
+			"An approaching visitor must reopen a closing entrance and walk out.")
+		game.walker.global_position = threshold + Vector3.BACK * side * 5.0
+		mall.advance(2.0)
+		assert(entrance.open == 0.0)
+	for x in [-11.9,11.9]:
+		for z in [-4.55,4.55]:
+			assert(game._on_foot_clear(mall.to_global(Vector3(x*.42,0,z))))
+	for z in [18.0,20.0,21.5,22.0,23.0]:
+		var aisle: Vector3 = mall.to_global(Vector3(15.7,0,z))
+		assert(game._surface_height(aisle.x,aisle.z) >= -.03 and game._on_foot_clear(aisle))
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("sv")
+	var expected := {"Cup & Cookie": "Kopp & Kaka", "Crumb & Foam": "Smul & Skum",
+		"The Bookworm": "Bokslukaren", "The Toy Box": "Leklådan"}
+	for label: Label3D in mall.find_children("*","Label3D",true,false):
+		if expected.has(label.text):
+			assert(label.atr(label.text) == expected[label.text])
+			expected.erase(label.text)
+	assert(expected.is_empty())
+	TranslationServer.set_locale(locale)
+	assert(mall.find_child("Wooden toy display",false,false) != null)
+	print("Twelve parking spaces, both cafés and shops with Swedish names, and both walk-through automatic entrances verified.")
+	game._finish_quit(false)

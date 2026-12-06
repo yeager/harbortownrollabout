@@ -3,11 +3,12 @@ extends SceneTree
 func _initialize() -> void:
 	check.call_deferred()
 
-func touch(pad: TouchScreenButton, finger: int, pressed: bool) -> void:
+func touch(pad: TouchScreenButton, finger: int, pressed: bool, canceled := false) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = finger
 	event.position = pad.get_global_transform_with_canvas().origin
 	event.pressed = pressed
+	event.canceled = canceled
 	root.push_input(event, true)
 	Input.flush_buffered_events()
 
@@ -80,6 +81,26 @@ func check() -> void:
 			quit(1)
 			return
 	game.phone.toggle_with_focus()
+	var receipt_list: PopupMenu = game.phone.receipt_menu.get_popup()
+	game.phone.delivery_receipts.append(game.phone.CLINIC_RECEIPT)
+	game.phone.receipt_menu.about_to_popup.emit()
+	receipt_list.popup()
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if receipt_list.visible or not game.phone.handset.is_visible_in_tree() or game.paused:
+		printerr("Android Back must close the receipt list before closing the phone")
+		quit(1)
+		return
+	receipt_list.id_pressed.emit(0)
+	if not game.phone.receipt_dialog.visible:
+		printerr("The phone did not open the delivery receipt")
+		quit(1)
+		return
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if game.phone.receipt_dialog.visible or not game.phone.handset.is_visible_in_tree() or game.paused:
+		printerr("Android Back must close the delivery receipt before closing the phone")
+		quit(1)
+		return
+	game.phone.delivery_receipts.clear()
 	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	if game.phone.handset.is_visible_in_tree() or game.paused:
 		printerr("Android Back did not close the phone before pausing")
@@ -105,6 +126,42 @@ func check() -> void:
 		if not check_gauge_layout(game, controls.steering.get_children() + controls.pedals.get_children()):
 			quit(1)
 			return
+		for group: Node2D in [controls.steering, controls.pedals]:
+			for pad: TouchScreenButton in group.get_children():
+				if not pad.is_visible_in_tree():
+					continue
+				touch(pad, 9, true)
+				var activated := Input.is_action_pressed(pad.name)
+				touch(pad, 9, false)
+				if not activated or Input.is_action_pressed(pad.name):
+					printerr("An inset driving pad did not respond at its new position: ", pad.name)
+					quit(1)
+					return
+		var original_pose: Transform3D = game.ambulance.global_transform
+		game.ambulance.global_position = Vector3(-190, 0, 2.35)
+		game.ambulance.rotation.y = -PI * .5
+		game.speed = 0.0
+		game._update_road_speed_needles(0.0)
+		var accelerator: TouchScreenButton = controls.pedals.get_node("pad_accelerate")
+		touch(accelerator, 9, true)
+		var needle_frame := 0
+		var digital_frame := 0
+		for frame in range(1, 16):
+			game._process(1.0 / 60.0)
+			if needle_frame == 0 and game.speedometer_needle.rotation_degrees > 150.001:
+				needle_frame = frame
+			if game.speedometer_kmh > 0:
+				digital_frame = frame
+				break
+		touch(accelerator, 9, false)
+		game.speed = 0.0
+		game.ambulance.global_transform = original_pose
+		game._update_road_speed_needles(0.0)
+		if needle_frame != 1 or digital_frame == 0:
+			printerr("Tablet speed response exceeded the test bounds: ", needle_frame, " / ", digital_frame)
+			quit(1)
+			return
+		print("Tablet speed response at ", root.size, ": needle frame ", needle_frame, ", numeric frame ", digital_frame)
 		game.seat_button.pressed.emit()
 		game.walker.position = Vector3(71, game._foot_height(71, 0), 0)
 		game.walker.rotation.y = PI
@@ -115,10 +172,38 @@ func check() -> void:
 			printerr("The scooter speedometer and walking pads must fit together")
 			quit(1)
 			return
+		var scooter_action: Button = game.tablet_scooter_button
+		var gauge: Control = game.speedometer_face
+		if not scooter_action.is_visible_in_tree() or not inset_area.encloses(scooter_action.get_global_rect()) or gauge.get_global_rect().intersects(scooter_action.get_global_rect()):
+			printerr("The scooter action and speedometer must fit inside the safe area without overlapping")
+			quit(1)
+			return
 		print("Truck and scooter speedometers fit beside the touch controls at ", root.size)
+		game.mode = "menu"
+		game.start_in_excavator = true
+		game._start_game()
+		game._refresh_status()
+		if not await check_excavator_layout(game, inset_area):
+			quit(1)
+			return
+		print("Excavator controls fit the inset tablet area in all seven languages at ", root.size)
 		game._finish_quit(false)
 		return
 	var gas: TouchScreenButton = controls.pedals.get_node("pad_accelerate")
+	var touch_brake: TouchScreenButton = controls.pedals.get_node("pad_brake")
+	for pad in [gas, touch_brake]:
+		touch(pad, 0, true)
+		touch(pad, 2, true)
+		touch(pad, 0, false)
+		if not Input.is_action_pressed(pad.name):
+			printerr("The pedal released while the second finger was still down: ", pad.name)
+			quit(1)
+			return
+		touch(pad, 2, false, true)
+		if Input.is_action_pressed(pad.name):
+			printerr("The pedal stayed pressed after the final touch was canceled: ", pad.name)
+			quit(1)
+			return
 	var left: TouchScreenButton = controls.steering.get_node("pad_left")
 	touch(gas, 0, true)
 	touch(left, 1, true)
@@ -126,6 +211,30 @@ func check() -> void:
 		printerr("Simultaneous steering and acceleration did not register")
 		quit(1)
 		return
+	# Moving across another control must keep the actions assigned at touch-down.
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = left.get_global_transform_with_canvas().origin
+	root.push_input(drag, true)
+	drag = InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = touch_brake.get_global_transform_with_canvas().origin
+	root.push_input(drag, true)
+	if not Input.is_action_pressed("pad_accelerate") or not Input.is_action_pressed("pad_left") or Input.is_action_pressed("pad_brake"):
+		printerr("Dragging across control boundaries changed the captured actions")
+		quit(1)
+		return
+	var outside := InputEventScreenTouch.new()
+	outside.index = 0
+	outside.position = root.get_visible_rect().end + Vector2(15, 15)
+	outside.pressed = false
+	root.push_input(outside, true)
+	Input.flush_buffered_events()
+	if Input.is_action_pressed("pad_accelerate") or not Input.is_action_pressed("pad_left"):
+		printerr("A release outside the game must clear only the released finger's action")
+		quit(1)
+		return
+	touch(gas, 0, true)
 	var center := root.get_visible_rect().get_center()
 	var camera_press := InputEventScreenTouch.new()
 	camera_press.index = 4
@@ -142,10 +251,45 @@ func check() -> void:
 		printerr("Camera swipe did not work while holding the accelerator")
 		quit(1)
 		return
-	game._toggle_pause()
-	game._refresh_status()
-	if Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left"):
-		printerr("Touch actions remained active after pausing")
+	var camera_cancel := InputEventScreenTouch.new()
+	camera_cancel.index = camera_press.index
+	camera_cancel.position = look.position
+	camera_cancel.canceled = true
+	root.push_input(camera_cancel, true)
+	var orbit_after_cancel: float = game.orbit_angle
+	root.push_input(look, true)
+	touch(gas, 0, false, true)
+	if game.tablet_camera_finger != -1 or not is_equal_approx(game.orbit_angle, orbit_after_cancel) or Input.is_action_pressed("pad_accelerate") or not Input.is_action_pressed("pad_left"):
+		printerr("Canceled touches must release the camera and accelerator without releasing a different finger")
+		quit(1)
+		return
+	touch(gas, 0, true)
+	root.push_input(camera_press, true)
+	var old_area: Rect2 = controls.safe_area
+	var old_pedal_position: Vector2 = gas.global_position
+	var scooter_position: Vector2 = game.tablet_scooter_button.position
+	var excavator_position: Vector2 = game.tablet_excavator_button.position
+	controls._position_pads_in(old_area.grow_individual(0, 0, -12, -8))
+	if gas.global_position.is_equal_approx(old_pedal_position) or Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left") or game.tablet_camera_finger != -1:
+		printerr("Changing the safe area must move the controls and cancel old touches")
+		quit(1)
+		return
+	if not game.tablet_scooter_button.position.is_equal_approx(scooter_position - Vector2(12, 8)) or not game.tablet_excavator_button.position.is_equal_approx(excavator_position - Vector2(12, 8)):
+		printerr("The scooter and excavator buttons did not follow the safe area")
+		quit(1)
+		return
+	controls._position_pads_in(old_area)
+	touch(left, 1, true)
+	touch(gas, 0, true)
+	var pause_touch := InputEventScreenTouch.new()
+	pause_touch.index = 2
+	pause_touch.position = game.pause_button.get_global_rect().get_center()
+	pause_touch.pressed = true
+	root.push_input(pause_touch, true)
+	pause_touch.pressed = false
+	root.push_input(pause_touch, true)
+	if not game.paused or Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left"):
+		printerr("The third finger did not pause and release both driving actions")
 		quit(1)
 		return
 	touch(gas, 0, false)
@@ -165,6 +309,24 @@ func check() -> void:
 		printerr("A quick new accelerator tap must work after resuming")
 		quit(1)
 		return
+	touch(left, 1, true)
+	root.push_input(camera_press, true)
+	if not Input.is_action_pressed("pad_accelerate") or not Input.is_action_pressed("pad_left") or game.tablet_camera_finger != camera_press.index:
+		printerr("The map check needs three active touches")
+		quit(1)
+		return
+	game.map_button.pressed.emit()
+	var driving_map := game.get_node("TownMap") as Window
+	if not driving_map.visible or not game.paused or Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left") or game.tablet_camera_finger != -1:
+		printerr("Opening the town map must release held pedals, steering and camera input")
+		quit(1)
+		return
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if driving_map.visible or game.paused or not gas.is_visible_in_tree() or Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left"):
+		printerr("Closing the town map must restore the controls without reactivating held touches")
+		quit(1)
+		return
+	touch(left, 1, false)
 	touch(gas, 0, false)
 	var road_brake: TouchScreenButton = controls.pedals.get_node("pad_brake")
 	var road_pose: Transform3D = game.ambulance.transform
@@ -182,9 +344,27 @@ func check() -> void:
 	touch(road_brake, 7, true)
 	for frame in 18:
 		game._drive(1.0 / 60.0)
-	touch(road_brake, 7, false)
 	if game.speed >= 0.0:
 		printerr("Pressing the tablet brake again must reverse the stopped truck")
+		quit(1)
+		return
+	var reversing_pose: Transform3D = game.ambulance.global_transform
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	for frame in 6:
+		game._process(1.0 / 60.0)
+	if not game.paused or Input.is_action_pressed("pad_brake") or not game.ambulance.global_transform.is_equal_approx(reversing_pose):
+		printerr("Suspending the app while reversing must hold the truck and release the brake touch")
+		quit(1)
+		return
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if not game.paused or Input.is_action_pressed("pad_brake"):
+		printerr("Returning to the app reactivated reverse without player confirmation")
+		quit(1)
+		return
+	game._toggle_pause()
+	touch(road_brake, 7, false)
+	if Input.is_action_pressed("pad_brake"):
+		printerr("Continuing the trip carried reverse input across the pause")
 		quit(1)
 		return
 	game.speed = 0.0
@@ -197,7 +377,17 @@ func check() -> void:
 		return
 	game.ambulance.position.x += 1.2
 	var suspended_position: Vector3 = game.ambulance.global_position
+	game.sound_on = true
+	game._update_siren()
+	if not game.radio.playing or not game.siren_player.playing:
+		printerr("The suspension test needs active radio and engine audio")
+		quit(1)
+		return
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	if not game.radio.stream_paused or game.siren_player.playing:
+		printerr("Tablet suspension did not silence radio and engine audio")
+		quit(1)
+		return
 	if not game.paused or Input.is_action_pressed("pad_accelerate") or Input.is_action_pressed("pad_left"):
 		printerr("Tablet suspension did not pause and release active touch controls")
 		quit(1)
@@ -220,6 +410,59 @@ func check() -> void:
 		quit(1)
 		return
 	game._toggle_pause()
+	if game.radio.stream_paused or not game.siren_player.playing:
+		printerr("Continuing the trip did not restore radio and engine audio")
+		quit(1)
+		return
+	var stale_steering := InputEventScreenDrag.new()
+	stale_steering.index = 1
+	stale_steering.position = left.get_global_transform_with_canvas().origin
+	stale_steering.relative = Vector2(-20, 0)
+	root.push_input(stale_steering, true)
+	Input.flush_buffered_events()
+	if Input.is_action_pressed("pad_left"):
+		printerr("A drag from before suspension latched steering after resuming")
+		quit(1)
+		return
+	touch(left, 1, true)
+	if not Input.is_action_pressed("pad_left"):
+		printerr("A new touch using the same finger index did not steer after resuming")
+		quit(1)
+		return
+	touch(left, 1, false, true)
+	if Input.is_action_pressed("pad_left"):
+		printerr("An operating-system touch cancellation left steering latched")
+		quit(1)
+		return
+	var trip_before_switch: Vector3 = game.ambulance.global_position
+	joy_axis(JOY_AXIS_LEFT_X, 0.8)
+	joy_axis(JOY_AXIS_TRIGGER_RIGHT, 0.7)
+	if game._gamepad_steering() <= 0 or game._gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) <= 0:
+		printerr("Controller could not steer and accelerate in tablet mode")
+		quit(1)
+		return
+	joy_axis(JOY_AXIS_LEFT_X, 0)
+	joy_axis(JOY_AXIS_TRIGGER_RIGHT, 0)
+	touch(left, 1, true)
+	touch(gas, 0, true)
+	if game._gamepad_steering() >= 0 or game._gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) <= 0:
+		printerr("Touch controls did not take over from the controller")
+		quit(1)
+		return
+	touch(gas, 0, false)
+	touch(left, 1, false)
+	if not is_zero_approx(game._gamepad_steering()) or not is_zero_approx(game._gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT)):
+		printerr("Tablet controls remained active after releasing both fingers")
+		quit(1)
+		return
+	joy_axis(JOY_AXIS_LEFT_X, 0.8)
+	joy_axis(JOY_AXIS_TRIGGER_RIGHT, 0.7)
+	if game._gamepad_steering() <= 0 or game._gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) <= 0 or game.paused or game.ambulance.global_position != trip_before_switch:
+		printerr("Switching back to the controller interrupted the current trip")
+		quit(1)
+		return
+	joy_axis(JOY_AXIS_LEFT_X, 0)
+	joy_axis(JOY_AXIS_TRIGGER_RIGHT, 0)
 	game.ambulance.position.x += 1.1
 	var dialog_position: Vector3 = game.ambulance.global_position
 	game._request_quit()
@@ -256,14 +499,18 @@ func check() -> void:
 		return
 	touch(jump, 5, false)
 	game.walk_jump_left = 0.0
-	touch(forward, 2, false)
 	root.push_input(camera_press, true)
 	var walker_yaw: float = game.walker.rotation.y
-	root.push_input(look, true)
-	if is_zero_approx(game.walk_camera_orbit) or not is_equal_approx(game.walker.rotation.y, walker_yaw):
-		printerr("Walking camera swipe must orbit without turning the player")
+	var walking_start: Vector3 = game.walker.position
+	for frame in 20:
+		root.push_input(look, true)
+		game._walk(1.0 / 60.0)
+	if is_zero_approx(game.walk_camera_orbit) or not is_equal_approx(game.walker.rotation.y, walker_yaw) \
+			or game.walker.position.distance_to(walking_start) < .1 or not Input.is_action_pressed("pad_forward"):
+		printerr("Walking and camera orbit must continue together without turning the player")
 		quit(1)
 		return
+	touch(forward, 2, false)
 	camera_press.pressed = false
 	root.push_input(camera_press, true)
 	if game.tablet_camera_finger != -1:
@@ -410,22 +657,9 @@ func check() -> void:
 		printerr("Excavator arm control was hidden")
 		quit(1)
 		return
-	var initial_locale := TranslationServer.get_locale()
-	var arm_button: Button = game.tablet_excavator_button
-	var brake_pad: TouchScreenButton = controls.pedals.get_node("pad_brake")
-	for caption in ["Arm controls", "Drive controls"]:
-		for locale in ["en", "sv", "de", "es", "fr", "fi", "nb"]:
-			TranslationServer.set_locale(locale)
-			await process_frame
-			var rect := arm_button.get_global_rect()
-			var viewport := root.get_visible_rect()
-			var brake_start := brake_pad.get_global_transform_with_canvas().origin.x - 39.0
-			if arm_button.text != caption or not viewport.encloses(rect) or rect.end.x > brake_start or rect.size.x + .01 < arm_button.get_minimum_size().x:
-				printerr("Excavator control is clipped or overlaps the pedals in ", locale, ": ", rect)
-				quit(1)
-				return
-		arm_button.pressed.emit()
-	TranslationServer.set_locale(initial_locale)
+	if not await check_excavator_layout(game, root.get_visible_rect()):
+		quit(1)
+		return
 	game.tablet_excavator_button.pressed.emit()
 	for caption: Label in controls.arm_captions:
 		if not caption.is_visible_in_tree() or caption.text not in ["+", "−"]:
@@ -619,9 +853,117 @@ func check() -> void:
 		printerr("Touch spreader control did not re-enable the spreader")
 		quit(1)
 		return
+	game.mode = "menu"
+	game.weather.season_setting = 0
+	game._on_vehicle_selected(game.BULLDOZER)
+	game.start_button.pressed.emit()
+	game._refresh_status()
+	var bulldozer_pose: Transform3D = game.ambulance.transform
+	touch(left, 1, true)
+	for frame in 25:
+		game._drive(1.0 / 60.0)
+	touch(left, 1, false)
+	if not game.ambulance.position.is_equal_approx(bulldozer_pose.origin) or game.ambulance.basis.is_equal_approx(bulldozer_pose.basis):
+		printerr("Touch steering must turn the bulldozer in place")
+		quit(1)
+		return
+	touch(gas, 0, true)
+	for frame in 45:
+		game._drive(1.0 / 60.0)
+	var bulldozer_driving := check_moving_speed(game, game.ambulance, 1.0 / 60.0)
+	touch(gas, 0, false)
+	touch(brake, 0, true)
+	for frame in 45:
+		game._drive(1.0 / 60.0)
+	touch(brake, 0, false)
+	if not bulldozer_driving or not is_zero_approx(game.speed):
+		printerr("Touch pedals must drive and stop the bulldozer")
+		quit(1)
+		return
+	game.mode = "menu"
+	game._on_vehicle_selected(game.FAMILY_ESTATE)
+	game.start_button.pressed.emit()
+	game.traffic_data.clear()
+	game.job_call_driving_time = game.JOB_CALL_DELAY - .01
+	var call_count: int = game.phone.messages.count(game.JOB_CALL_MESSAGE)
+	game._process(1.0 / 60.0)
+	if game.phone.messages.count(game.JOB_CALL_MESSAGE) != call_count:
+		printerr("The phone must wait for driving before offering a job")
+		quit(1)
+		return
+	var job_map: Window = game.get_node("TownMap")
+	game.map_button.pressed.emit()
+	job_map.find_child("TownMapChart", true, false).picked.emit(2)
+	if game.map_goal == Vector3.INF or game.job_call_driving_time != 0.0:
+		printerr("Picking a map destination must restart the job call timer immediately")
+		quit(1)
+		return
+	touch(gas, 0, true)
+	for frame in 15:
+		game._process(1.0 / 60.0)
+	touch(gas, 0, false)
+	if game.measured_speed <= .12 or game.job_call_driving_time != 0.0 \
+			or game.phone.messages.count(game.JOB_CALL_MESSAGE) != call_count:
+		printerr("Driving to a map destination must not advance the job call timer")
+		quit(1)
+		return
+	game.map_button.pressed.emit()
+	job_map.find_child("CancelRoute", true, false).pressed.emit()
+	game.job_call_driving_time = game.JOB_CALL_DELAY - .01
+	touch(gas, 0, true)
+	for frame in 30:
+		game._process(1.0 / 60.0)
+	touch(gas, 0, false)
+	if not game.free_drive or not game.phone.job_ringtone.playing \
+			or game.phone.messages.count(game.JOB_CALL_MESSAGE) != call_count + 1:
+		printerr("Touch driving must ring the phone without accepting the offered job")
+		quit(1)
+		return
+	game.pause_button.pressed.emit()
+	if not game.paused or game.phone.job_ringtone.playing:
+		printerr("Pausing during a job call must silence the ringtone")
+		quit(1)
+		return
+	game.start_button.pressed.emit()
+	if game.paused or game.phone.job_ringtone.playing or game.phone.unread <= 0:
+		printerr("Resuming must keep the call unread without restarting its ringtone")
+		quit(1)
+		return
+	game.phone.open_button.pressed.emit()
+	if not game.phone.take_job.is_visible_in_tree() or game.phone.job_ringtone.playing:
+		printerr("Opening the phone must stop the ring and show the job button")
+		quit(1)
+		return
+	game.phone.take_job.pressed.emit()
+	if game.free_drive or game.phone.current_job.is_empty():
+		printerr("The phone's job button did not start the offered job")
+		quit(1)
+		return
+	if game.status_label.text == game.tr(game.JOB_CALL_MESSAGE) or not game.mission_marker.visible:
+		printerr("Accepting the call must clear the prompt and show the active mission marker")
+		quit(1)
+		return
+	print("Timed job offer passed with simulated tablet controls.")
 	print("Tablet tractor lights, sound and spreader captions passed.")
-	print("Tablet steering, pedals, camera swipe, pause, walking, jump, scooter, shop exit, bin collection, excavator arm, motorboat, tram and bus passed at ", root.size, ".")
+	print("Tablet steering, pedals, camera swipe, pause, walking, jump, scooter, shop exit, bin collection, excavator arm, motorboat, tram, bus and bulldozer passed at ", root.size, ".")
 	game._finish_quit(false)
+
+func check_excavator_layout(game: Node3D, area: Rect2) -> bool:
+	var initial_locale := TranslationServer.get_locale()
+	var arm_button: Button = game.tablet_excavator_button
+	var brake_pad: TouchScreenButton = game.tablet_controls.pedals.get_node("pad_brake")
+	for caption in ["Arm controls", "Drive controls"]:
+		for locale in ["en", "sv", "de", "es", "fr", "fi", "nb"]:
+			TranslationServer.set_locale(locale)
+			await process_frame
+			var rect := arm_button.get_global_rect()
+			var brake_start := brake_pad.get_global_transform_with_canvas().origin.x - 39.0
+			if not arm_button.is_visible_in_tree() or arm_button.text != caption or not area.encloses(rect) or rect.end.x > brake_start or rect.size.x + .01 < arm_button.get_minimum_size().x:
+				printerr("Excavator control is clipped or overlaps the pedals in ", locale, ": ", rect)
+				return false
+		arm_button.pressed.emit()
+	TranslationServer.set_locale(initial_locale)
+	return true
 
 func check_address_map_layout(game: Node3D) -> bool:
 	var map := game.get_node("TownMap") as AcceptDialog
@@ -674,12 +1016,12 @@ func check_gauge_layout(game: Node3D, pads: Array[Node]) -> bool:
 		if not safe_area.encloses(pad_rect):
 			printerr("The tablet viewport clips the touch area of ", pad.name)
 			return false
-		if pad.action in [&"pad_accelerate", &"pad_brake"]:
+		if pad.name in [&"pad_accelerate", &"pad_brake"]:
 			var pictures := pad.find_children("*", "TextureRect", true, false)
-			var name := "accelerator_pedal.svg" if pad.action == &"pad_accelerate" else "brake_pedal.svg"
+			var name := "accelerator_pedal.svg" if pad.name == &"pad_accelerate" else "brake_pedal.svg"
 			var picture := pictures[0] as TextureRect if pictures.size() == 1 else null
 			if not picture or not picture.texture or picture.texture.resource_path.get_file() != name or not pad_rect.encloses(picture.get_global_rect()):
-				printerr("The pedal artwork must fit its touch area: ", pad.action)
+				printerr("The pedal artwork must fit its touch area: ", pad.name)
 				return false
 		if gauge_rect.intersects(pad_rect):
 			printerr("The tablet speedometer overlaps ", pad.name)
@@ -700,3 +1042,12 @@ func check_moving_speed(game: Node3D, actor: Node3D, delta: float) -> bool:
 	printerr("Expected ", kmh, " km/h and needle angle ", expected_angle, " for ", actor.name,
 		", got ", game.speedometer.text, " at ", needle.rotation_degrees)
 	return false
+
+
+func joy_axis(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = 1
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()

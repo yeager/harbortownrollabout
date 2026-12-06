@@ -29,12 +29,12 @@ Kör `tools/check_localizations.sh` från projektroten för att kontrollera alla
 
 | Språk | Inspelade repliker per språk | Fullängdslåtar per språk | Stationsrop med musik per språk |
 | --- | ---: | ---: | ---: |
-| Svenska | 18 | 12 | 0 |
-| Engelska | 18 | 8 | 0 |
-| Spanska, tyska, franska, norskt bokmål och finska | 18 | 0 | 1 |
+| Svenska | 18 | 20 | 0 |
+| Engelska | 18 | 20 | 0 |
+| Spanska, tyska, franska, norskt bokmål och finska | 18 | 4 | 1 |
 
 De 18 replikerna omfattar hälsningar, småprat och uppdragen med den borttappade skon, katten, månkaninen och cykelbudets paket. Tomtens ”Ho ho ho” är en gemensam inspelning utöver de språkvisa replikerna.
 
-Om både den regionala och grundspråkets låtlista saknas spelar radion engelska låtar. Stationsrop räknas inte som låtar. Vi söker hela låtar på dessa språk. [Så kan du bidra](../CONTRIBUTE.md).
+Om både den regionala och grundspråkets låtlista saknas spelar radion engelska låtar. Vid språkbyte med radion på hörs ett kort stationsrop för de fem språk som har en sådan inspelning.
 
 De syntetiserade rösterna använder Piper-modellerna Thorsten (tyska), DaveFX (spanska), Harri (finska), Talesyntese (norska) och SIWIS (franska), alla i medium-version. Den franska rösten bygger på SIWIS French Speech Synthesis Database med licensen [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [SIWIS-dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) · [Pipers röstmodeller](https://huggingface.co/rhasspy/piper-voices)

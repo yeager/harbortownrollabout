@@ -65,14 +65,15 @@ def attach(obj, root):
     obj.matrix_parent_inverse = root.matrix_world.inverted()
     return obj
 
-def pipe(name, points, radius, finish, parent):
+def pipe(name, points, radius, finish, parent, *, closed=False):
     curve = bpy.data.curves.new(name, "CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = radius
     curve.bevel_resolution = 3
-    curve.use_fill_caps = True
+    curve.use_fill_caps = not closed
     spline = curve.splines.new("POLY")
     spline.points.add(len(points) - 1)
+    spline.use_cyclic_u = closed
     for point, vertex in zip(spline.points, points):
         point.co = (*vertex, 1)
     node = bpy.data.objects.new(name, curve)
@@ -203,6 +204,7 @@ def text_obj(name, body, loc, size, mat, side=0, root=None, *, flat=False, compa
 def pumper_running_gear(root,chassis):
     wheel_finish = material("Silver grey wheel enamel", (.43,.45,.46), .33, .48)
     stud_finish = material("Zinc plated fasteners", (.32,.33,.32), .72, .38)
+    wheelhouse_finish = material("Moulded wheelhouse liner",(.042,.046,.048),.04,.74)
     for y in (-2.05,1.65):
         bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.562,depth=3.0,
             location=(0,y,.51),rotation=(0,math.pi/2,0))
@@ -301,6 +303,22 @@ def pumper_running_gear(root,chassis):
                              for d,r in ((1.02,.549),(1.268,.549),(1.291,.556),
                                          (1.295,.573),(1.28,.588),(1.15,.600),(1.02,.583))])
             profile_loft("Wheel arch moulding",arch,DARK,root)
+            # Wrap the liner over the tread with shallow pressed ribs and a returned lip.
+            liner = []
+            for index in range(65):
+                # Set the end caps back from the moulding ends.
+                angle = .104+(math.pi-.208)*index/64
+                # The outer return meets the inner edge of the moulding.
+                cross_section = [
+                    (.734,.560), (.746,.546), (.851,.546),
+                    (.874,.554), (.909,.555), (.932,.548), (.987,.548),
+                    (1.004,.554), (1.027,.567), (1.038,.576),
+                    (1.020,.584), (.989,.576), (.917,.569), (.748,.569),
+                ]
+                liner.append([(side*depth,y+radius*math.cos(angle),.51+radius*math.sin(angle))
+                              for depth,radius in cross_section])
+            profile_loft("Pumper moulded wheelhouse liner",liner,wheelhouse_finish,root,unwrap=True)
+
             cube("Mud flap",(side*1.14,y+.564,.421),(.259,.026,.25),RUBBER,.011,root)
             cube("Mud flap chassis bracket",(side*1.058,y+.575,.601),(.062,.053,.167),DARK,.008,root)
             cube("Mud flap clamp strip",(side*1.14,y+.582,.532),(.254,.019,.044),DARK,.006,root)
@@ -325,11 +343,18 @@ def make_ambulance():
     bpy.context.collection.objects.link(root)
     yellow = material("Ambulans citrongul", (0.47, 0.55, 0.068), 0.06, 0.34)
     orange = material("Orange frontreflex",(.98,.16,.012),.08,.31)
-    front_chrome = material("Polished front chrome",(.78,.80,.82),.82,.19)
+    front_chrome = material("Polished front chrome",(.86,.89,.92),.94,.16)
     glass = material("Röktonat glas", (0.018, 0.042, 0.056), 0.36, 0.13)
     mirror_glass = material("Ambulance mirror glass",(.42,.51,.56),.88,.14)
     cab_gap = material("Hyttens karossfog",(.12,.15,.043),0,.65)
+    hatch_seal = material("Vårdmodulens lucktätning", (.031, .046, .025), .02, .74)
+    hinge_metal = material("Vårdskåpets borstade gångjärnsstål", (.38,.42,.45), .72, .39)
+    side_lettering = material("Ambulansdekalens blå folie", (.053, .235, .57), .06, .55, .08)
     running_light = material("Varselljusets vita diffusor",(.84,.91,.96),.04,.25,.55)
+    optical_glass = material("Ambulance projector optic",(.28,.39,.45),.10,.14)
+    lamp_cover = material("Ambulance clear headlamp cover",(.78,.87,.91),.0,.085)
+    lamp_cover_bsdf = next(node for node in lamp_cover.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    lamp_cover_bsdf.inputs["Alpha"].default_value = .15
 
     def box(name, loc, dims, mat, radius=0.025):
         return cube(name, loc, dims, mat, radius, root)
@@ -461,6 +486,43 @@ def make_ambulance():
 
     cell = box("Vårdmodul", (0,1.42,1.56), (2.21,3.35,2.1), yellow,.075)
     wheel_cut(cell,1.77)
+    # Open the body shell behind the separate rear doors.
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0,1.62,1.615))
+    void = bpy.context.object
+    void.dimensions = (1.66,3.04,1.71)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    cavity = cell.modifiers.new("Patient compartment cavity", "BOOLEAN")
+    cavity.object = void
+    cavity.operation = "DIFFERENCE"
+    bpy.context.view_layer.objects.active = cell
+    bpy.ops.object.modifier_apply(modifier=cavity.name)
+    bpy.data.objects.remove(void, do_unlink=True)
+    interior = material("Patient compartment lining", (.69,.76,.76), .05,.54)
+    box("Patient compartment floor", (0,1.60,.775), (1.65,2.95,.052), DARK,.006)
+    box("Patient compartment bulkhead", (0,.145,1.61), (1.65,.061,1.62), interior,.012)
+    for side in (-1,1):
+        box("Patient compartment wall liner", (side*.812,1.58,1.60), (.036,2.82,1.59), interior,.013)
+        box("Wheel arch enclosure", (side*.752,1.77,.884), (.151,1.02,.235), interior,.047)
+        x = -.19 + side*.24
+        box("Stretcher guide rail", (x,1.76,.830), (.115,2.28,.074), METAL,.012)
+        box("Rail guide groove", (x,1.76,.868), (.043,2.15,.008), DARK,.004)
+        for y in (.70,1.40,2.12,2.80):
+            cylinder("Stretcher rail bolt", (x+.041,y,.869), .011,.007,
+                     METAL,False,6,root)
+    for y in (.92,2.52):
+        box("Cot lock base", (-.19,y,.828), (.31,.19,.067), PAINT_RED,.012)
+        for side in (-1,1):
+            box("Cot latch jaw", (-.19+side*.075,y,.900), (.059,.124,.105), DARK,.012)
+            box("Cot latch hook", (-.19+side*.051,y,.946), (.094,.063,.029), DARK,.010)
+        box("Cot lock release paddle", (-.19,y+.105,.868), (.115,.085,.028), PAINT_RED,.009)
+    box("Medical supplies cabinet", (.615,1.18,1.205), (.353,1.32,.81), interior,.023)
+    for z in (.99,1.20,1.41):
+        box("Cabinet drawer seal", (.435,1.18,z), (.020,1.25,.182), DARK,.009)
+        box("Cabinet drawer", (.418,1.18,z), (.022,1.216,.154), PAINT_WHITE,.010)
+        box("Recessed cabinet latch", (.403,1.10,z), (.020,.17,.054), DARK,.010)
+        box("Cabinet latch paddle", (.389,1.10,z), (.018,.118,.020), METAL,.006)
+        box("Cabinet label holder", (.401,1.37,z), (.013,.20,.049), METAL,.006)
+        box("Cabinet label insert", (.392,1.37,z), (.008,.173,.035), PAINT_WHITE,.003)
     for side in (-1,1):
         for row in range(2):
             for col in range(4):
@@ -503,13 +565,50 @@ def make_ambulance():
             mid=(left+right)*.5
             width=right-left
             frame=[side_outline(mid,1.445,width-dw,1.08-dw,r,d) for dw,r,d in
-                   ((0,.024,1.112),(.005,.022,1.117),(.016,.017,1.117))]
-            profile_loft("Luckans kantfog",frame,DARK,root,close_ends=False)
+                   ((0,.024,1.112),(.005,.022,1.118),(.025,.014,1.118))]
+            profile_loft("Luckans kantfog",frame,hatch_seal,root,close_ends=False)
             lock=[side_outline(latch,1.45,w,h,r,d) for w,h,r,d in
                   ((.121,.093,.017,1.107),(.121,.093,.017,1.122),
                    (.100,.072,.011,1.125),(.093,.064,.010,1.116))]
-            profile_loft("Lucklåsets infattning",lock,BLACK,root)
-            box("Luckans dragspak",(side*1.126,latch,1.455),(.010,.065,.018),DARK,.005)
+            profile_loft("Lucklåsets infattning",lock,BLACK,root,unwrap=True)
+            pull_sections = [
+                [(side*(depth+dx),latch+offset,1.458+dz) for dx,dz in (
+                    (-.004,-.006),(.003,-.006),(.007,-.002),(.007,.005),
+                    (.003,.008),(-.004,.008),
+                )]
+                for offset,depth in ((-.037,1.118),(-.028,1.124),
+                                     (.028,1.124),(.037,1.118))
+            ]
+            profile_loft("Luckans dragspak",pull_sections,hinge_metal,root,unwrap=True)
+            cylinder("Lucklåsets låscylinder",(side*1.120,latch,1.429),
+                .009,.009,hinge_metal,vertices=16,root=root)
+            box("Lucklåsets nyckelspår",(side*1.125,latch,1.429),
+                (.003,.0035,.010),BLACK,.001)
+            for height in (1.087,1.807):
+                parts = []
+                for offset in (-.032,.032):
+                    parts.append(box("Gångjärnsblad",(side*1.118,left+offset,height),
+                                     (.018,.053,.064),hinge_metal,.006))
+                    for bolt_z in (-.017,.017):
+                        parts.append(cylinder("Gångjärnsskruv",
+                            (side*1.129,left+offset,height+bolt_z),
+                            .006,.009,DARK,vertices=8,root=root))
+                for pin_z,depth in [(-.024,.020),(0,.025),(.024,.020)]:
+                    parts.append(cylinder("Gångjärnsled",(side*1.132,left,height+pin_z),
+                        .016,depth,hinge_metal,axis_x=False,vertices=16,root=root))
+                parts.append(cylinder("Gångjärnstapp",(side*1.132,left,height),
+                    .007,.073,DARK,axis_x=False,vertices=12,root=root))
+
+                # Batch a complete hinge while leaving each mounting assembly distinct.
+                bpy.ops.object.select_all(action="DESELECT")
+                for index,part in enumerate(parts):
+                    column,row=index%4,index//4
+                    for loop in part.data.uv_layers.active.data:
+                        loop.uv=((column+.06+.88*loop.uv.x)/4,(row+.06+.88*loop.uv.y)/3)
+                    part.select_set(True)
+                bpy.context.view_layer.objects.active=parts[0]
+                bpy.ops.object.join()
+                parts[0].name="Vårdluckans gångjärn"
         for i in range(14):
             if i in (4,5,6):
                 continue
@@ -546,7 +645,7 @@ def make_ambulance():
                         (side*1.116,1.05,2.449),.121,PAINT_GREEN,-side,root)
         extents=[v.co.x for v in number.data.vertices]
         number.location.y-=side*(min(extents)+max(extents))*.5
-        label = text_obj("Ambulansdekal","AMBULANS",(side*1.123,1.54,1.58),.185,POLICE_BLUE,-side,root)
+        label = text_obj("Ambulansdekal","AMBULANS",(side*1.123,1.54,1.58),.185,side_lettering,-side,root)
         label.data.transform(__import__("mathutils").Matrix.Translation((-sum(v.co.x for v in label.data.vertices)/len(label.data.vertices),0,0)))
         door_outline = [Vector((y,z)) for y,z in (
             (-1.70,1.385),(-1.60,1.14),(-1.45,.61),(-1.35,.554),
@@ -726,20 +825,62 @@ def make_ambulance():
             return ring
         profile_loft("Strålkastarhus",[
             lamp_loop(.737,1.065,w,h,d) for w,h,d in
-            ((.407,.298,-.045),(.405,.298,.010),(.389,.285,.019))],BLACK,root)
+            ((.407,.298,-.045),(.405,.298,.010),(.389,.285,.019))],BLACK,root,unwrap=True)
+        profile_loft("Strålkastarhusets kromram", [
+            lamp_loop(.708,1.065,w,h,d) for w,h,d in
+            ((.344,.291,.013),(.343,.290,.024),(.337,.279,.032),
+             (.322,.259,.032),(.320,.257,.020))
+        ],front_chrome,root,close_ends=False, unwrap=True)
+        profile_loft("Strålkastarnas kromavdelare", [
+            lamp_loop(.708,1.064,w,h,d) for w,h,d in
+            ((.322,.008,.016),(.322,.008,.048),(.312,.005,.051))
+        ],front_chrome,root,unwrap=True)
+        # A thin front shell leaves an air gap over the optical stack.
+        cover_rings = [
+            lamp_loop(.708,1.065,w,h,d) for w,h,d in
+            ((.332,.270,.033),(.333,.271,.050),(.327,.265,.061),
+             (.291,.235,.066),(.198,.160,.071),(.095,.076,.074))
+        ]
+        cover_shell = profile_loft("Ambulance headlamp molded cover",cover_rings,
+                                   lamp_cover,root,close_ends=False)
+        import bmesh
+        shell_mesh = bmesh.new()
+        shell_mesh.from_mesh(cover_shell.data)
+        shell_mesh.verts.ensure_lookup_table()
+        last = shell_mesh.verts[-32:]
+        cap = shell_mesh.faces.new(last)
+        bmesh.ops.triangulate(shell_mesh, faces=[cap])
+        bmesh.ops.recalc_face_normals(shell_mesh,faces=list(shell_mesh.faces))
+        shell_mesh.to_mesh(cover_shell.data)
+        shell_mesh.free()
+        thickness = cover_shell.modifiers.new("Polycarbonate thickness","SOLIDIFY")
+        thickness.thickness = .002
+        thickness.offset = 0.0
+        bpy.context.view_layer.objects.active = cover_shell
+        bpy.ops.object.modifier_apply(modifier=thickness.name)
+        # Separate the front, back, and rim islands, including the thin edge faces.
+        uv = cover_shell.data.uv_layers.new(name="Cover UV")
+        grid_size = math.ceil(math.sqrt(len(cover_shell.data.polygons)))
+        for face in cover_shell.data.polygons:
+            column, row = face.index % grid_size, face.index // grid_size
+            for index, loop in enumerate(face.loop_indices):
+                angle = math.tau * index / len(face.loop_indices)
+                uv.data[loop].uv = ((column+.5+.39*math.cos(angle))/grid_size,
+                                    (row+.5+.39*math.sin(angle))/grid_size)
         for height in (.996,1.132):
             profile_loft("Skiktad reflektor",[
                 lamp_loop(.708,height,w,h,d) for w,h,d in
-                ((.308,.126,.019),(.307,.124,.039),(.284,.102,.043),
-                 (.192,.073,.025),(.078,.045,.023))],METAL,root)
+                ((.308,.126,.019),(.307,.124,.035),(.301,.116,.044),
+                 (.270,.098,.043),(.225,.084,.035),(.169,.071,.025),
+                 (.078,.045,.023))],front_chrome,root,unwrap=True)
             profile_loft("Projektorlinsens mörka infattning",[
                 lamp_loop(.708,height,w,h,d) for w,h,d in
                 ((.145,.080,.024),(.144,.079,.035),(.128,.068,.039),
                  (.108,.056,.039),(.109,.057,.032))
-            ],DARK,root,close_ends=False)
+            ],DARK,root,close_ends=False,unwrap=True)
             profile_loft("Strålkastarlins",[
                 lamp_loop(.708,height,w,h,d) for w,h,d in
-                ((.120,.064,.025),(.109,.060,.036),(.056,.037,.045))],HEADLAMP,root)
+                ((.120,.064,.025),(.109,.060,.036),(.056,.037,.045))],optical_glass,root,unwrap=True)
         turn_signal=material("Bärnstensfärgat blinkersglas",(.91,.255,.012),.12,.23)
         for height in (.996,1.132):
             # The white guide runs below each projector and turns up beside it.
@@ -752,7 +893,7 @@ def make_ambulance():
                 [(side*x,-3.185+.135*max(0,(x-.70)/.28)**2-depth,height+z)
                  for depth,z in ((.035,low),(.049,low),(.049,high),(.035,high))]
                 for x,low,high in guide_stations
-            ],running_light,root)
+            ],running_light,root,unwrap=True)
         # Form the optical ribs within the lens mesh used by the blink animation.
         indicator_stations = [(-.128,.010,.027),(-.122,.019,.033)]
         for rib in range(-4,5):
@@ -768,7 +909,7 @@ def make_ambulance():
                  (.905-width*.69,relief),(.905+width*.69,relief),
                  (.905+width,relief-.008),(.905+width,.016))]
             for z,width,relief in indicator_stations
-        ],turn_signal,root)
+        ],turn_signal,root,unwrap=True)
         bezel=box("Främre blåljusinfattning",(side*.64,-1.093,2.377),
                   (.285,.044,.106),BLACK,.018)
         bezel.rotation_euler.x=-.84
@@ -831,8 +972,14 @@ def make_ambulance():
         profile_loft("Baklykta hållare",[
             rear_outline(lamp_x,y,1.09,w,h,r) for y,w,h,r in
             ((3.096,.191,.492,.048),(3.110,.195,.495,.050),
-             (3.126,.183,.482,.045),(3.130,.173,.473,.040))],seal,root)
+             (3.126,.183,.482,.045),(3.130,.173,.473,.040))],seal,root,unwrap=True)
         for z,finish in ((1.225,amber),(1.084,TAIL_LAMP),(.952,GLASS_HI)):
+            profile_loft("Baklyktans krominfattning", [
+                rear_outline(lamp_x,y,z,w,h,r) for y,w,h,r in (
+                    (3.125,.169,.124,.021),(3.133,.170,.124,.021),
+                    (3.137,.165,.119,.019),(3.138,.155,.108,.015),
+                    (3.129,.152,.106,.014))
+            ],front_chrome,root,close_ends=False,unwrap=True)
             # Cross sections curve around the outer corners. Microprisms on
             # the face catch glancing light across each sealed optical unit.
             rings=[]
@@ -846,7 +993,7 @@ def make_ambulance():
                      (0,3.144+bulge+prism),(.73,3.141+bulge+prism),
                      (.94,3.138+bulge),(1,3.129))])
             name = "Rear indicator lens" if finish == amber else "Kombinationslykta"
-            profile_loft(name,rings,finish,root)
+            profile_loft(name,rings,finish,root,unwrap=True)
         rear_panel("Blåljuskassett",side*.884,3.101,2.45,.345,.131,.037,seal)
         rear_panel("Blå optik",side*.884,3.105,2.45,.295,.087,.023,glass)
         for i in range(4):
@@ -860,24 +1007,69 @@ def make_ambulance():
     lock=cylinder("Låscylinder bak",(-.116,3.132,1.327),.010,.012,METAL,False,16,root)
     lock.rotation_euler.x=math.pi/2
     box("Nyckelspår bak",(-.116,3.139,1.327),(.010,.003,.0025),BLACK,.001)
+    plate_finish = material("Tryckt registreringsskylt AXL 310", (.89,.91,.87), .18, .34)
+    plate_nodes = plate_finish.node_tree.nodes
+    artwork = plate_nodes.new("ShaderNodeTexImage")
+    artwork.image = bpy.data.images.load(os.path.join(SOURCE_DIR, "ambulance_front_plate.png"),
+                                         check_existing=True)
+    artwork.image.pack()
+    plate_shader = next(node for node in plate_nodes if node.type == "BSDF_PRINCIPLED")
+    plate_finish.node_tree.links.new(artwork.outputs["Color"], plate_shader.inputs["Base Color"])
+    def printed_plate(name, x, y, z, *, rear=False):
+        plate = profile_loft(name, [
+            rear_outline(0,depth,0,width,height,radius)
+            for depth,width,height,radius in (
+                (.014,.450,.088,.006),(.004,.453,.090,.006),
+                (0,.452,.089,.006))
+        ],plate_finish,root,unwrap=True)
+        plate.location = (x,y,z)
+        if rear:
+            plate.rotation_euler.z = math.pi
+        return plate
+
     # Mount the plate on one leaf so the centre seam stays clear.
     rear_panel("Skylthållare",.413,3.124,.795,.47,.117,.012,seal)
-    rear_panel("Registreringsskylt bak",.413,3.128,.795,.453,.103,.009,PAINT_WHITE)
-    rear_panel("Blått landsfält",.614,3.132,.795,.042,.099,.004,POLICE_BLUE)
-    rear_text("Registreringsnummer ambulans","AXL 310",.392,3.129,.768,.081,BLACK)
+    printed_plate("Registreringsskylt bak",.413,3.137,.795,rear=True)
     for x in (.283,.543):
         box("Skyltbelysningens hus",(x,3.134,.884),(.080,.048,.025),DARK,.006)
         box("Skyltbelysningens diffusor",(x,3.141,.870),(.058,.028,.007),GLASS_HI,.003)
-    box("Laststeg",(0,3.147,.502),(2.14,.244,.105),DARK,.034)
-    for i in range(3):
-        box("Halkskydd",(0,3.08+i*.069,.558),(1.99,.025,.009),RUBBER,.003)
+    step_finish = material("Borstad aluminium på laststeget", (.55,.60,.63), .82, .33)
+    step_sections = []
+    for i in range(-24, 25):
+        x = i * (1.07 / 24)
+        taper = (abs(i) / 24) ** 10
+        step_sections.append([
+            (x,y - .049 * taper * rear,z)
+            for y,z,rear in ((3.019,.469,0),(3.033,.538,0),(3.054,.552,0),
+                            (3.222,.552,1),(3.254,.546,1),(3.269,.524,1),
+                            (3.263,.480,1),(3.242,.457,1),(3.053,.454,0))
+        ])
+    profile_loft("Laststegets aluminiumprofil",step_sections,step_finish,root,unwrap=True)
+    for row in range(3):
+        y = 3.081 + row * .056
+        for side in (-1,1):
+            box("Laststegets halkskydd",(side*.489,y,.556),(.949,.021,.009),RUBBER,.003)
     reflector = material("Röd prismareflex",(.64,.018,.011),.16,.27)
     for side in (-1,1):
         x=side*.871
-        box("Stötfångarreflexens ram",(x,3.265,.504),(.236,.023,.055),BLACK,.009)
-        box("Röd stötfångarreflex",(x,3.278,.504),(.205,.009,.034),reflector,.006)
-        for prism in range(-4,5):
-            box("Reflexprisma",(x+prism*.020,3.283,.504),(.004,.003,.022),reflector,.001)
+        profile_loft("Stötfångarreflexens ram", [
+            rear_outline(x,y,.504,width,height,radius)
+            for y,width,height,radius in (
+                (3.252,.236,.055,.010),(3.269,.236,.055,.010),
+                (3.277,.226,.050,.008))
+        ],BLACK,root,unwrap=True)
+        sections = []
+        for i in range(-30, 31):
+            u = i / 30
+            inset = .007 * abs(u) ** 8
+            prism = .0015 * (i % 3 == 0) * (1 - abs(u) ** 10)
+            sections.append([
+                (x + .102 * u,y,.504 + z * (.017 - inset))
+                for y,z in ((3.273,-.86),(3.280,-1),(3.285,-.82),
+                            (3.287 + prism,-.62),(3.287 + prism,.62),
+                            (3.285,.82),(3.280,1),(3.273,.86))
+            ])
+        profile_loft("Röd stötfångarreflex",sections,reflector,root,unwrap=True)
     # A pressed chrome surround narrows below the stacked headlamps.
     def grille_loop(width,height,depth):
         ring=[]
@@ -887,7 +1079,7 @@ def make_ambulance():
     profile_loft("Kylarmaskering",[
         grille_loop(w,h,d) for w,h,d in ((1.115,.365,-3.17),(1.110,.360,-3.210),
             (1.092,.345,-3.225),(1.045,.303,-3.225),(1.025,.289,-3.200))],
-        front_chrome,root,close_ends=False)
+        front_chrome,root,close_ends=False,unwrap=True)
     # Extend the dark backing into the tapered corners without covering the fins.
     backing = grille_loop(1.115,.346,-3.193)
     mesh = bpy.data.meshes.new("Kylarnätets mörka bakstycke")
@@ -904,7 +1096,7 @@ def make_ambulance():
             opening=[rear_outline(x,y+offset,row,w,h,r) for offset,w,h,r in
                      ((.027,.181,.057,.020),(0,.181,.057,.020),
                       (-.004,.158,.038,.015),(.018,.146,.031,.012))]
-            profile_loft("Grillöppningens kant",opening,grille_finish,root,close_ends=False)
+            profile_loft("Grillöppningens kant",opening,grille_finish,root,close_ends=False,unwrap=True)
     for side, flash in ((-1, "FlashBlue_Grille"), (1, "FlashRed_Grille")):
         x = side * .384
         box("Grillblåljusets gummiram",(x,-3.216,1.040),(.150,.025,.043),BLACK,.008)
@@ -928,13 +1120,20 @@ def make_ambulance():
     core = bpy.data.objects.new("Kylarnätets veckade lameller",core_mesh)
     bpy.context.collection.objects.link(core)
     core.parent = root
-    for z in (1.105,):
-        rings=[]
-        for x in (-.522,-.45,-.27,0,.27,.45,.522):
-            rings.append([(x,-3.218+.048*x*x+dy,z+dz) for dy,dz in
-                         ((.012,-.018),(-.002,-.016),(-.013,-.008),
-                          (-.014,.007),(-.006,.020),(.011,.016))])
-        profile_loft("Välvd kromribba",rings,front_chrome,root)
+    crossbar_sections = []
+    for i in range(-24, 25):
+        x = i * .02175
+        outer = (abs(i) / 24) ** 6
+        depth = -3.225 + .048 * x * x + .012 * outer
+        center = 1.105 + .008 * outer
+        height_scale = 1.0 - .29 * outer
+        crossbar_sections.append([
+            (x, depth + y, center + z * height_scale)
+            for y, z in ((.014,-.023),(.001,-.024),(-.009,-.018),
+                         (-.014,-.010),(-.014,.009),(-.008,.020),
+                         (.002,.024),(.014,.019))
+        ])
+    profile_loft("Välvd kromribba",crossbar_sections,front_chrome,root,unwrap=True)
     rings=[]
     for x in (-.990,-.976,-.933,-.85,-.71,-.49,-.27,0,.27,.49,.71,.85,.933,.976,.990):
         u=abs(x)
@@ -945,7 +1144,83 @@ def make_ambulance():
                      ((.197,low+.025),(.068,low),(.013,low+.012),
                       (-.007,low+.047),(-.013,top-.045),(.002,top-.011),
                       (.036,top),(.165,top-.006))])
-    bumper = profile_loft("Pressad kromstötfångare",rings,front_chrome,root)
+    bumper = profile_loft("Pressad kromstötfångare",rings,front_chrome,root,unwrap=True)
+    # The apron returns behind the bumper at the corners and carries a
+    # separate polished skid lip across its lower centre.
+    apron_sections = []
+    skid_sections = []
+    for i in range(-24, 25):
+        x = i * .041
+        fraction = abs(x) / .984
+        y = -3.235 + .045 * fraction**2 + .198 * fraction**8
+        bottom = .493 + .083 * fraction**7
+        top = .650 + .070 * fraction**7
+        apron_sections.append([
+            (x,y+.135,top), (x,y+.015,top), (x,y-.012,top-.037),
+            (x,y-.016,bottom+.040), (x,y+.004,bottom+.010),
+            (x,y+.049,bottom), (x,y+.144,bottom+.018),
+        ])
+        if abs(i) <= 19:
+            raised_end = .030 * (abs(i) / 19)**8
+            z = bottom + .013 + raised_end
+            skid_sections.append([
+                (x,y+.034,z-.009), (x,y-.005,z-.005),
+                (x,y-.013,z+.010), (x,y-.010,z+.029),
+                (x,y+.019,z+.035), (x,y+.035,z+.026),
+            ])
+    apron = profile_loft("Främre luftstyrda spoilern",apron_sections,RUBBER,root,unwrap=True)
+    profile_loft("Spoilerns polerade nederkant",skid_sections,front_chrome,root,unwrap=True)
+    # Follow the curvature of the apron so the surround stays seated at each end.
+    def apron_inlet(width, height, radius, depth):
+        return [(x,y+.045*(abs(x)/.984)**2,.579+z)
+                for x,y,z in rear_outline(0,depth,0,width,height,radius)]
+
+    profile_loft("Spoilerns luftintag, svart botten",[
+        apron_inlet(w,h,r,y) for y,w,h,r in (
+            (-3.247,.806,.076,.018),(-3.260,.800,.071,.016))
+    ],BLACK,root,unwrap=True)
+    profile_loft("Spoilerns luftintag, kromsarg",[
+        apron_inlet(w,h,r,y) for y,w,h,r in (
+            (-3.245,.824,.091,.022),(-3.260,.819,.088,.021),
+            (-3.269,.806,.077,.017),(-3.269,.785,.057,.014),
+            (-3.257,.782,.054,.013),(-3.245,.794,.066,.016),
+            (-3.245,.824,.091,.022))
+    ],front_chrome,root,close_ends=False,unwrap=True)
+    for z in (.563,.579,.595):
+        profile_loft("Spoilerns vinklade lamell",[
+            [(x,y+.045*(abs(x)/.984)**2,z+dz)
+             for y,dz in ((-3.258,-.004),(-3.264,-.002),(-3.263,.003),(-3.258,.005))]
+            for x in (-.376,-.296,-.148,0,.148,.296,.376)
+        ],DARK,root,unwrap=True)
+    # The outer lamp cassettes follow the rising, swept face of the apron.
+    fog_optic = material("Spoilerlampans klara optik", (.72,.81,.85), .24,.21)
+    for side in (-1,1):
+        def fog_loop(width, height, radius, depth):
+            ring = []
+            for x,_,z in rear_outline(side*.645,0,.573,width,height,radius):
+                hit,point,_,_ = apron.ray_cast((x,-4,z),(0,1,0))
+                if not hit:
+                    raise ValueError("Fog lamp outside ambulance apron")
+                ring.append((x,point.y-depth,z))
+            return ring
+
+        profile_loft("Spoilerlampa gummihus",[
+            fog_loop(w,h,r,d) for w,h,r,d in (
+                (.227,.087,.018,-.012),(.225,.085,.017,.007),
+                (.214,.077,.015,.013))
+        ],BLACK,root,unwrap=True)
+        profile_loft("Spoilerlampa kromram",[
+            fog_loop(w,h,r,d) for w,h,r,d in (
+                (.210,.073,.014,.011),(.207,.071,.014,.018),
+                (.198,.062,.012,.022),(.179,.049,.009,.022),
+                (.174,.045,.009,.015),(.210,.073,.014,.011))
+        ],front_chrome,root,close_ends=False,unwrap=True)
+        profile_loft("Spoilerlampa lins",[
+            fog_loop(w,h,r,d) for w,h,r,d in (
+                (.173,.044,.008,.013),(.174,.045,.009,.020),
+                (.157,.039,.008,.024))
+        ],fog_optic,root,unwrap=True)
+
     for side in (-1,1):
         vertices, faces = [], []
         for row in range(13):
@@ -985,10 +1260,16 @@ def make_ambulance():
         for y,width,height,radius in (
             (-3.272,.894,.067,.012),(-3.294,.892,.065,.010),
             (-3.296,.862,.054,.008),(-3.285,.858,.052,.007))
-    ],RUBBER,root,close_ends=False)
+    ],RUBBER,root,close_ends=False,unwrap=True)
     for index in range(12):
         x=(index-5.5)*.071
-        box("LED-rampens reflektor",(x,-3.282,.895),(.058,.013,.048),METAL,.008)
+        profile_loft("LED-rampens reflektor", [
+            rear_outline(x,y,.895,width,height,radius)
+            for y,width,height,radius in (
+                (-3.274,.058,.048,.008),(-3.286,.058,.048,.008),
+                (-3.291,.054,.044,.007),(-3.289,.046,.039,.006),
+                (-3.283,.035,.030,.005))
+        ],front_chrome,root,unwrap=True)
         # The oval optic narrows toward its convex face.
         angles = [step * math.tau / 24 for step in range(24)]
         profile_loft("LED-rampens välvda lins", [
@@ -996,7 +1277,7 @@ def make_ambulance():
               .895 + .016 * scale * math.sin(angle)) for angle in angles]
             for depth, scale in ((-3.286, .92), (-3.290, 1),
                                  (-3.295, .88), (-3.298, .56), (-3.299, .18))
-        ],GLASS_HI,root)
+        ],GLASS_HI,root,unwrap=True)
     vertices, faces = [], []
     columns = 177
     rows = 25
@@ -1051,29 +1332,36 @@ def make_ambulance():
     for side in (-1,1):
         x=side*.409
         box("Dimljusets infattning",(x,-3.291,.683),(.105,.023,.055),BLACK,.011)
-        box("Dimljusets reflektor",(x,-3.304,.683),(.082,.014,.041),METAL,.008)
+        profile_loft("Dimljusets reflektor", [
+            rear_outline(x,y,.683,width,height,radius)
+            for y,width,height,radius in (
+                (-3.294,.078,.039,.006),(-3.304,.082,.041,.007),
+                (-3.311,.078,.037,.006))
+        ],METAL,root,unwrap=True)
+        profile_loft("Dimljusets polerade kromram", [
+            rear_outline(x,y,.683,width,height,radius)
+            for y,width,height,radius in (
+                (-3.296,.108,.056,.010),(-3.306,.107,.055,.010),
+                (-3.315,.102,.049,.008),(-3.316,.088,.040,.007),
+                (-3.308,.086,.038,.006))
+        ],front_chrome,root,close_ends=False,unwrap=True)
         profile_loft("Dimljusets glas",[
             rear_outline(x,y,.683,width,height,radius)
             for y,width,height,radius in (
                 (-3.308,.068,.032,.006),(-3.315,.068,.032,.006),
                 (-3.320,.062,.028,.006),(-3.323,.053,.022,.005))
-        ],GLASS_HI,root)
+        ],GLASS_HI,root,unwrap=True)
         for rib in range(-2,3):
-            box("Dimljusets optiska räffla",(x+rib*.009,-3.323,.683),
-                (.0014,.002,.017),METAL,.0005)
-    box("Främre skylthållare",(0,-3.281,.769),(.47,.028,.102),seal,.010)
-    box("Registreringsskylt fram",(0,-3.301,.769),(.453,.013,.090),PAINT_WHITE,.006)
-    box("Blått landsfält fram",(-.201,-3.309,.769),(.042,.004,.083),POLICE_BLUE,.003)
-    plate = text_obj("Registreringsnummer fram","AXL 310",(0,-3.312,.743),.075,BLACK,
-                     root=root,flat=True)
-    plate.rotation_euler = (math.pi/2,0,0)
-    extent = [vertex.co.x for vertex in plate.data.vertices]
-    plate.location.x = .018-(min(extent)+max(extent))*.5
-    country_letter = text_obj("Landskod på främre skylten","S",
-                              (0,-3.312,.746),.027,PAINT_WHITE,root=root,flat=True)
-    country_letter.rotation_euler = (math.pi/2,0,0)
-    letter_extent = [vertex.co.x for vertex in country_letter.data.vertices]
-    country_letter.location.x = -.201-(min(letter_extent)+max(letter_extent))*.5
+            box("Dimljusets optiska räffla",(x+rib*.009,-3.3255,.683),
+                (.0014,.006,.017),METAL,.0004)
+    profile_loft("Främre skylthållare", [
+        rear_outline(0,y,.769,width,height,radius)
+        for y,width,height,radius in (
+            (-3.265,.482,.108,.011),(-3.285,.482,.108,.011),
+            (-3.297,.472,.100,.009),(-3.299,.455,.087,.007),
+            (-3.286,.448,.081,.006))
+    ],front_chrome,root,close_ends=False,unwrap=True)
+    printed_plate("Registreringsskylt fram",0,-3.308,.769)
     for x in (-.161,.207):
         for z in (.734,.804):
             head = cylinder("Främre skyltens fästskruv",(x,-3.309,z),.0045,.005,METAL,
@@ -1082,12 +1370,377 @@ def make_ambulance():
             box("Främre skyltens skruvspår",(x,-3.312,z),(.005,.0015,.0012),DARK,.0003)
     return root
 
+def fit_taxi_front(root):
+    body = next(part for part in root.children if part.name.startswith("SUV continuous"))
+    chrome = material("Taxi satin grille surround", (.44,.48,.51), .76,.24)
+    plastic = material("Taxi molded intake plastic", (.023,.028,.034), .12,.48)
+    shadow = material("Taxi radiator recess", (.009,.012,.014), .1,.61)
+
+    def skin_depth(x,z):
+        hit, point, _, _ = body.ray_cast((x,-4,z),(0,1,0))
+        if not hit:
+            raise ValueError(f"Taxi fascia missed at {x:.3f}, {z:.3f}")
+        return point.y
+
+    def add_intake(name, width, height, center, frame_finish, vertical):
+        import bmesh
+
+        outline = []
+        for i in range(32):
+            a = i * math.tau / 32
+            c, v = math.cos(a), math.sin(a)
+            outline.append((math.copysign(abs(c)**.44,c), math.copysign(abs(v)**.44,v)))
+
+        def rim(scale, inset):
+            points = []
+            for u,v in outline:
+                x = u * width * scale
+                z = center + v * height * scale
+                points.append((x, skin_depth(x,z)+inset,z))
+            return points
+
+        opening = rim(.942,0)
+        back = max(y for _,y,_ in opening) + .13
+        cut = profile_loft(f"{name} opening cutter",
+                           [[(x,depth,z) for x,_,z in opening] for depth in (-2.80,back)],
+                           shadow,root)
+        lining = profile_loft(f"{name} radiator backing",[rim(.938,.091),rim(.938,.095)],
+                               shadow,root,unwrap=True)
+        for face in lining.data.polygons:
+            face.use_smooth = False
+        profiles = ((1.008,.003),(1,-.005),(.978,-.012),(.938,-.012),
+                    (.906,.003),(.898,.032),(.924,.048),(.976,.027),(1.008,.003))
+        surround = profile_loft(f"{name} surround",[rim(scale,inset) for scale,inset in profiles],
+                                frame_finish,root,close_ends=False,unwrap=True)
+        mesh = bmesh.new()
+        mesh.from_mesh(surround.data)
+        bmesh.ops.remove_doubles(mesh,verts=list(mesh.verts),dist=.00001)
+        bmesh.ops.recalc_face_normals(mesh,faces=list(mesh.faces))
+        mesh.to_mesh(surround.data)
+        mesh.free()
+
+        def fit_blade(label, a, b):
+            dx,dz = b[0]-a[0], b[1]-a[1]
+            length = math.hypot(dx,dz)
+            nx,nz = -.005 * dz/length, .005 * dx/length
+            rings = []
+            for step in range(9):
+                t = step/8
+                x,z = a[0]+dx*t, a[1]+dz*t
+                y = skin_depth(x,z)
+                rings.append([(x+nx,y+.018,z+nz),(x-nx,y+.018,z-nz),
+                              (x-nx,y+.045,z-nz),(x+nx,y+.045,z+nz)])
+            blade = profile_loft(label,rings,plastic,root,unwrap=True)
+            for face in blade.data.polygons:
+                face.use_smooth = False
+
+        if vertical:
+            for i in range(-9,10):
+                x = i * width * .089
+                reach = height * .92 * (1-(abs(x)/(width*.92))**(1/.44))**.44
+                fit_blade(f"{name} vertical vane",(x,center-reach),(x,center+reach))
+        else:
+            for i in range(-2,3):
+                z = i * height * .315
+                reach = width * .92 * (1-(abs(z)/(height*.92))**(1/.44))**.44
+                fit_blade(f"{name} horizontal vane",(-reach,center+z),(reach,center+z))
+        return cut
+
+    cutters = [add_intake("Taxi upper grille",.438,.080,1.046,chrome,True),
+               add_intake("Taxi lower intake",.595,.082,.802,plastic,False)]
+    for cutter in cutters:
+        modifier = body.modifiers.new("Taxi molded fascia opening","BOOLEAN")
+        modifier.operation = "DIFFERENCE"
+        modifier.object = cutter
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+        bpy.data.objects.remove(cutter,do_unlink=True)
+
+    depth = min(skin_depth(x,.930) for x in (-.26,0,.26))
+    cube("Taxi plate carrier",(0,depth-.006,.930),(.525,.032,.099),plastic,.010,root)
+    cube("Taxi front registration plate",(0,depth-.024,.930),(.505,.012,.081),PAINT_WHITE,.006,root)
+    cube("Taxi plate blue strip",(-.230,depth-.031,.930),(.021,.002,.071),POLICE_BLUE,.001,root)
+    lettering = text_obj("Taxi front registration lettering","AXL 060",(0,depth-.032,.930),
+                         .071,BLACK,root=root,flat=True)
+    lettering.rotation_euler = (math.pi/2,0,0)
+    center = sum((Vector(v) for v in lettering.bound_box),Vector()) / 8
+    lettering.location -= lettering.rotation_euler.to_matrix() @ center
+
+
+def fit_taxi_rear_valance(root):
+    bumper = next(part for part in root.children if part.name.startswith("Wraparound rear bumper"))
+    polymer = material("Taxi molded rear valance", (.035,.039,.042), .04,.72)
+    stations = sorted({-.885 + 1.77 * index / 64 for index in range(65)}
+                      | {-.612 + .012 * index for index in range(-7,8)})
+    sections = []
+    for x in stations:
+        corner = (abs(x) / .885)**8
+        top = .466 + .023*corner
+        hit, skin, _, _ = bumper.ray_cast((x,4,top),(0,-1,0))
+        if not hit:
+            raise ValueError(f"Taxi rear valance missed the bumper at {x:.3f}")
+        notch = .048 * max(0, 1 - ((x+.612)/.091)**2)**1.5
+        bottom = .320 + .071*corner + notch
+        back = skin.y
+        sections.append([(x, back + depth, z) for depth,z in (
+            (-.033,top-.009),(-.003,top),(.006,top-.007),(.009,top-.020),
+            (.005,bottom+.040),(-.012,bottom+.014),(-.036,bottom),
+            (-.114,bottom+.006),(-.115,bottom+.064),(-.047,top-.026),
+        )])
+    profile_loft("Taxi rear valance with exhaust relief",sections,polymer,root,unwrap=True)
+
+
+def fit_taxi_exhaust(root):
+    steel = material("Taxi exhaust aluminized steel",(.31,.33,.34),.75,.39)
+    lip = material("Taxi exhaust rolled edge",(.37,.39,.39),.78,.27)
+    soot = material("Taxi exhaust carbon",(.018,.021,.022),.15,.69)
+
+    muffler_rings = []
+    for y, scale in ((1.85,.85),(1.872,1),(1.91,1),(2.174,1),(2.225,1),(2.245,.85)):
+        ring = []
+        for i in range(24):
+            angle = i*math.tau/24
+            c,v = math.cos(angle),math.sin(angle)
+            ring.append((-.53+scale*.183*math.copysign(abs(c)**.54,c),
+                         y,.251+scale*.046*math.copysign(abs(v)**.54,v)))
+        muffler_rings.append(ring)
+    profile_loft("Taxi rear silencer",muffler_rings,steel,root,unwrap=True)
+
+    # Model the pipe wall all the way around the rolled outlet.
+    pipe_stations = (
+        (-.53,2.214,.453,.031),(-.54,2.265,.452,.031),
+        (-.57,2.325,.444,.031),(-.603,2.400,.425,.031),
+        (-.612,2.494,.418,.031),(-.612,2.569,.424,.032),
+        (-.612,2.624,.425,.032),(-.612,2.629,.425,.029),
+        (-.612,2.624,.425,.027),(-.612,2.563,.424,.027),
+        (-.612,2.493,.418,.027),(-.603,2.400,.425,.027),
+        (-.57,2.325,.444,.027),(-.54,2.265,.452,.027),
+        (-.53,2.214,.453,.027),(-.53,2.214,.453,.031),
+    )
+    rings = []
+    for x,y,z,r in pipe_stations:
+        lift = .067 * min(1, max(0, (y - 2.40) / .205))
+        drop = .205 - lift
+        rings.append([(x+r*math.cos(i*math.tau/24),y,z-drop+r*math.sin(i*math.tau/24))
+                      for i in range(24)])
+    pipe = profile_loft("Taxi single round tailpipe",rings,steel,root,close_ends=False,unwrap=True)
+    import bmesh
+    mesh = bmesh.new()
+    mesh.from_mesh(pipe.data)
+    bmesh.ops.remove_doubles(mesh,verts=list(mesh.verts),dist=.00001)
+    bmesh.ops.recalc_face_normals(mesh,faces=list(mesh.faces))
+    mesh.to_mesh(pipe.data)
+    mesh.free()
+    pipe.data.materials.append(lip)
+    pipe.data.materials.append(soot)
+    for face in pipe.data.polygons:
+        course = face.index // 24
+        face.material_index = 2 if course >= 8 else 1 if course >= 5 else 0
+    for x in (-.70,-.35):
+        cube("Taxi exhaust rubber hanger",(x,2.166,.306),(.031,.064,.047),RUBBER,.009,root)
+
+
+def fit_taxi_tail_lamps(root):
+    roof = next(part for part in root.children if part.name == "Roof and cabin")
+    red = material("Taxi rear ruby lens",(.44,.024,.021),.08,.24,.14)
+    indicator = material("Taxi rear clear indicator optic",(.46,.43,.36),.12,.25)
+    reverse = material("Taxi rear reverse reflector",(.58,.65,.66),.22,.23)
+    seal = material("Taxi tail lamp perimeter gasket",(.021,.022,.024),.08,.57)
+
+    # Follow the measured rear corner without projecting through the
+    # quarter panel across the gap between the glass and tailgate.
+    courses = ((.818,2.553),(.90,2.586),(1.00,2.630),(1.076,2.651),
+               (1.107,2.596),(1.16,2.482),(1.22,2.427),(1.30,2.319),
+               (1.40,2.183),(1.451,2.108))
+
+    def skin(z):
+        for (lower,near),(upper,far) in zip(courses,courses[1:]):
+            if z <= upper:
+                return near + (far-near)*(z-lower)/(upper-lower)
+        return courses[-1][1]
+
+    for side in (-1,1):
+        for label, top, bottom, finish in (
+            ("Taxi lower red tail lens",.964,.818,red),
+            ("Taxi lower reversing lens",1.022,.971,reverse),
+            ("Taxi upper red carrier",1.100,1.030,red),
+            ("Taxi rear indicator lens",1.173,1.107,indicator),
+            ("Taxi upper pillar red lens",1.451,1.180,red),
+        ):
+            def lens_rings(inset, relief, width_factor, depth):
+                rings = []
+                stations = 25 if label == "Taxi upper pillar red lens" else 13
+                for i in range(stations):
+                    t = i/(stations-1)
+                    z = bottom+inset + (top-bottom-2*inset)*t
+                    upper = max(0,(z-1.024)/.427)
+                    center_x = .775-.119*upper
+                    width = (.061-.026*upper) * width_factor
+                    edge_round = min(t,1-t)*12
+                    width *= .75+.25*min(1,edge_round)
+                    ring = []
+                    for j in range(20):
+                        angle = j*math.tau/20
+                        x = side*(center_x+width*math.cos(angle))
+                        wrap = -.017*math.cos(angle)*width_factor
+                        seat = skin(z)+wrap
+                        if label == "Taxi upper pillar red lens":
+                            hit, point, _, _ = roof.ray_cast((x,4,z),(0,-1,0))
+                            if not hit or point.y < 1.95:
+                                raise ValueError(f"Taxi upper rear lamp missed the pillar at {x:.3f}, {z:.3f}")
+                            seat = point.y
+                        elif finish == indicator:
+                            seat += .012
+                        ring.append((x,seat+relief+depth*math.sin(angle),z))
+                    rings.append(ring)
+                return rings
+            if finish != indicator:
+                profile_loft("Taxi rear lamp gasket",lens_rings(0,0,1.0,.006),seal,root,unwrap=True)
+            relief = .027 if label == "Taxi upper pillar red lens" else .019
+            profile_loft(label,lens_rings(.004,relief,.89,.010),finish,root,unwrap=True)
+
+    plate = next(part for part in root.children if part.name == "Registration plate")
+    bpy.context.view_layer.update()
+    corners = [plate.matrix_local @ Vector(point) for point in plate.bound_box]
+    midpoint = sum(corners, Vector()) / len(corners)
+    rear = max(point.y for point in corners)
+    lettering = text_obj("Taxi rear registration lettering","AXL 060",(0,rear+.002,midpoint.z),
+                         .071,BLACK,root=root,flat=True)
+    lettering.rotation_euler = (math.pi/2,0,math.pi)
+    center = sum((Vector(v) for v in lettering.bound_box),Vector()) / 8
+    lettering.location -= lettering.rotation_euler.to_matrix() @ center
+
+    hatch = next(part for part in root.children if part.name == "Split tailgate")
+    lens_y = rear+.034
+    diffuser = material("Taxi frosted plate lamp glass",(.68,.70,.65),.0,.38)
+    screw = material("Taxi plate lamp screw steel",(.34,.36,.38),.68,.37)
+    for x in (-.148,.148):
+        hit, seat, _, _ = hatch.ray_cast((x,lens_y,midpoint.z),(0,0,1))
+        if not hit:
+            raise ValueError("Taxi plate lamp missed the underside of the hatch lip")
+        cube("Taxi rear plate lamp housing",(x,lens_y,seat.z+.003),
+             (.088,.029,.019),seal,.006,root)
+        cube("Rear plate lamp diffuser",(x,lens_y,seat.z-.008),
+             (.051,.021,.005),diffuser,.002,root)
+        for offset in (-.034,.034):
+            cylinder("Taxi rear plate lamp screw",(x+offset,lens_y,seat.z-.008),
+                     .0038,.003,screw,False,12,root)
+
+
+def fit_taxi_spoiler_lamp(root):
+    spoiler = next(part for part in root.children if part.name == "Tailgate roof spoiler")
+    seal = material("Taxi spoiler lamp graphite bezel",(.028,.031,.034),.16,.46)
+    optic = material("Taxi spoiler brake lamp ruby lens",(.37,.021,.022),.06,.22)
+
+    def swept_profile(width, height, depths):
+        rings = []
+        for i in range(25):
+            u = 2*i/24-1
+            x = u * width
+            taper = 1-.22*abs(u)**10
+            ring = []
+            for side, depth in depths:
+                z = 1.532 + side*height*taper
+                hit, point, _, _ = spoiler.ray_cast((x,4,z),(0,-1,0))
+                if not hit:
+                    raise ValueError(f"Taxi spoiler lamp missed its seat at {x:.3f}, {z:.3f}")
+                ring.append((x,point.y+depth,z))
+            rings.append(ring)
+        return rings
+
+    profile_loft("Taxi spoiler lamp bezel",swept_profile(.248,.010,(
+        (-1,-.002),(-1,.001),(-.78,.004),(.78,.004),(1,.001),(1,-.002),
+    )),seal,root,unwrap=True)
+    profile_loft("Centre brake lamp",swept_profile(.235,.007,(
+        (-.89,.006),(-1,.009),(-.76,.011),(.76,.011),(1,.009),(.89,.006),
+    )),optic,root,unwrap=True)
+
+
+def fit_taxi_center_stack(root):
+    # The upper vent sits in the dash. Separate audio and climate housings
+    # continue down towards the tunnel, with their controls facing the seats.
+    graphite = material("Taxi molded dash graphite", (.069,.076,.079), .05,.55)
+    satin = material("Taxi control markings", (.43,.48,.48), .12,.48)
+    display = material("Taxi radio display glass", (.064,.143,.126), .12,.30)
+    hazard = material("Taxi hazard switch red", (.48,.047,.034), 0,.49)
+
+    def panel(label, x, z, width, height, finish, depth=.012, outset=0):
+        y = -.628 + (1.553 - z)*.19 + outset
+        part = cube("Taxi center stack " + label, (x,y,z-.343), (width,depth,height),
+                    finish, min(.009,height*.17,depth*.28), root)
+        part.rotation_euler.x = .188
+        return part
+
+    panel("carrier", 0,1.385,.405,.306,graphite,.132)
+    panel("vent frame", 0,1.507,.379,.078,BLACK,.027,.071)
+    for x in (-.105,.105):
+        for z in (1.487,1.500,1.513,1.526):
+            panel("vent vane", x,z,.142,.004,graphite,.015,.087)
+        panel("vent thumb tab", x,1.509,.026,.013,satin,.017,.096)
+    panel("hazard switch", 0,1.505,.040,.035,hazard,.014,.091)
+
+    panel("audio bezel", 0,1.414,.375,.094,BLACK,.020,.071)
+    panel("disc slot", 0,1.445,.180,.006,DARK,.011,.084)
+    panel("radio display", 0,1.422,.144,.021,display,.011,.085)
+    for x in (-.061,-.037,-.013,.013,.037,.061):
+        panel("preset key", x,1.389,.020,.010,graphite,.011,.086)
+    panel("climate bezel", 0,1.310,.374,.103,BLACK,.020,.071)
+    for x in (-.048,0,.048):
+        panel("air direction button", x,1.327,.036,.022,graphite,.011,.085)
+        panel("auxiliary switch", x,1.287,.033,.012,graphite,.011,.085)
+    for x in (-.144,.144):
+        for z,radius in ((1.414,.020),(1.322,.027)):
+            dial = cylinder("Taxi center stack rotary knob",
+                            (x,-.628+(1.553-z)*.19+.091,z-.343),
+                            radius,.021,graphite,False,24,root)
+            dial.rotation_euler.x = math.pi/2+.188
+            panel("dial index", x,z+radius*.53,.003,.008,satin,.006,.104)
+
+
+def fit_taxi_instruments(root):
+    graphite = material("Taxi molded dash graphite", (.069,.076,.079), .05,.55)
+    dial_face = material("Taxi matte instrument dial", (.034,.040,.043), .02,.71)
+    markings = material("Taxi instrument markings", (.75,.79,.78), 0,.49)
+    needle = material("Taxi instrument needle red", (.65,.097,.049), .03,.42)
+    shell = [(-.185,-.049),(.185,-.049),(.181,.025),(.156,.063),
+             (.105,.089),(-.105,.089),(-.156,.063),(-.181,.025)]
+    profile_loft("Taxi instrument hood", [
+        [(x*.91+.48,-.80,z*.85+1.215) for x,z in shell],
+        [(x+.48,-.643,z+1.215) for x,z in shell],
+        [(x*.98+.48,-.609,z*.98+1.215) for x,z in shell],
+    ],graphite,root,unwrap=True)
+    for x,z,radius in ((.351,1.23,.029),(.43,1.245,.052),
+                       (.544,1.245,.052),(.621,1.23,.029)):
+        bezel = cylinder("Taxi instrument dial surround",(x,-.605,z),
+                         radius,.012,BLACK,False,32,root)
+        bezel.rotation_euler.x = math.pi/2
+        face = cylinder("Taxi instrument dial face",(x,-.597,z),
+                        radius*.89,.009,dial_face,False,32,root)
+        face.rotation_euler.x = math.pi/2
+        for index in range(9):
+            angle = math.radians(-135+index*33.75)
+            radius_to_mark = radius*.72
+            tick = cube("Taxi instrument graduation",
+                        (x+radius_to_mark*math.sin(angle),-.591,z+radius_to_mark*math.cos(angle)),
+                        (.0018,.003,radius*.14),markings,.0005,root,bevel_segments=1)
+            tick.rotation_euler.y = angle
+        angle = math.radians(-131)
+        pointer = cube("Taxi instrument needle",
+                       (x+radius*.30*math.sin(angle),-.587,z+radius*.30*math.cos(angle)),
+                       (.0024,.004,radius*.68),needle,.0008,root,bevel_segments=1)
+        pointer.rotation_euler.y = angle
+
+
 def make_taxi():
-    root=make_bwm(PAINT_BLACK,"Sjöstad kombitaxi")
+    root=make_bwm(PAINT_BLACK,"Sjöstad kombitaxi", estate_lamps=True)
     # Rework the donor wheelbase into a low estate with a long, upright tail.
     for obj in list(root.children):
         if any(key in obj.name.lower() for key in ("kidney","radiator","grille surround","roundel",
-                "enamel badge","ruby light","smoked rear lamp","registration axl")):
+                "enamel badge","ruby light","smoked rear lamp","registration axl","bumper air inlet",
+                "radar cover","lower grille fin","outer duct partition","outer bumper air curtain",
+                "air curtain louvre","front plate","exhaust surround","rolled exhaust tip","exhaust bore",
+                "centre brake lamp","curved instrument screen")) or (
+                obj.name.startswith("Blue registration band") and obj.location.y < 0):
             bpy.data.objects.remove(obj,do_unlink=True)
             continue
         frame=obj.matrix_local.copy()
@@ -1098,18 +1751,17 @@ def make_taxi():
             if p.z>.79:
                 p.z=.79+(p.z-.79)*.81
                 p.y+=.23*min(1,max(0,(p.y-.55)/1.4))*min(1,(p.z-.79)/.63)
+            if obj.name.startswith("Centre tunnel"):
+                p.y=.236+(p.y-.236)*.60
             v.co=inverse@p
-    cube("Taxi grille",(0,-2.584,.916),(.89,.055,.239),DARK,.033,root)
-    for i in range(-8,9):
-        cube("Taxi grille bar",(i*.047,-2.619,.916),(.012,.009,.189),METAL,.003,root)
+    fit_taxi_front(root)
+    fit_taxi_exhaust(root)
+    fit_taxi_rear_valance(root)
+    fit_taxi_tail_lamps(root)
+    fit_taxi_spoiler_lamp(root)
+    fit_taxi_center_stack(root)
+    fit_taxi_instruments(root)
     for side in (-1,1):
-        rings=[]
-        for z,x,y,w in ((.81,.806,2.62,.077),(.89,.822,2.644,.113),
-                          (1.00,.826,2.625,.107),(1.068,.810,2.58,.065),
-                          (1.32,.758,2.39,.045),(1.50,.700,2.18,.037)):
-            rings.append([(side*(x+w*math.cos(i*math.tau/20)),y+.08*math.sin(i*math.tau/20),z)
-                          for i in range(20)])
-        profile_loft("Estate pillar tail lamp",rings,TAIL_LAMP,root)
         for label,z,size in (("TAXI",.87,.16),("SJÖSTAD",.78,.078)):
             letters=text_obj("Taxi door lettering",label,(side*.947,-.49,z),size,PAINT_WHITE,-side,root)
             xs=[v.co.x for v in letters.data.vertices]
@@ -1133,7 +1785,9 @@ def make_taxi():
             cube("Taxi sign rubber pad",(x,y,point.z+.006),(.092,.074,.018),RUBBER,.008,root)
             cube("Taxi sign mounting tab",(x,y,point.z+.020),(.082,.070,.016),DARK,.005,root)
             cylinder("Taxi sign fixing bolt",(x,y,point.z+.032),.010,.010,METAL,False,6,root)
-    cube("Taxi roof sign",(0,.05,1.686),(.52,.25,.145),PAINT_WHITE,.032,root)
+    diffuser = material("Taxi sign frosted opal", (.91, .85, .68), 0, .58)
+    cube("Taxi sign perimeter seal",(0,.05,1.626),(.531,.263,.019),RUBBER,.008,root)
+    cube("Taxi roof sign",(0,.05,1.686),(.52,.25,.145),diffuser,.032,root)
     for x in (-.254,.254):
         cube("Taxi sign end cap",(x,.05,1.686),(.030,.226,.120),DARK,.012,root)
     for side in (-1,1):
@@ -1491,6 +2145,11 @@ def make_fire_engine():
             loc=(x+nx*depth-ny*along,y+ny*depth+nx*along,z+up)
             dims=(thickness,span,rise) if nx else (span,thickness,rise)
             return cube(name,loc,dims,finish,bevel,root)
+        # The folded bottom rail holds a replaceable seal against the sill.
+        fitting("Shutter bottom extrusion",0,.013,.036,
+                width-.052,.033,.052,shutter_finish,.006)
+        fitting("Shutter bottom weather seal",0,.012,.007,
+                width-.058,.027,.014,RUBBER,.004)
         for end in (-1,1):
             fitting("Shutter guide rail",end*(width/2-.013),.007,height/2,
                     .026,.026,height,METAL,.005)
@@ -1512,7 +2171,8 @@ def make_fire_engine():
                     finish = PAINT_YELLOW if (row+col)%2 else cab_red
                     cube("Locker reflective check",(side*1.171,y+(col-1.5)*.274,1.63+row*.155),
                          (.007,.274,.155),finish,.001,root,bevel_segments=1)
-            for rib in range(1,int((high-low)/.081)):
+            # The bottom extrusion forms the first break in the slat profile.
+            for rib in range(2,int((high-low)/.081)):
                 cube("Shutter seam",(side*1.176,y,low+rib*.081),(.006,1.10,.006),DARK,0,root)
             shutter_hardware((side*1.168,y,low+.023),(side,0),1.11,high-low-.046)
         for y,z in ((-.63,.84),(.49,.86),(2.83,.86)):
@@ -1807,9 +2467,9 @@ def make_fire_engine():
                 cube("Blue optic bezel",(x,y,2.749),(.118,.025,.065),smoked_blue,.010,root,bevel_segments=1)
                 for offset in (-.036,0,.036):
                     loc=(x+offset,y+face*.014,2.750)
-                    cube("LED reflector",loc,(.027,.008,.036),METAL,.004,root,bevel_segments=1)
+                    cube("LED reflector",loc,(.027,.008,.036),METAL,.002,root,bevel_segments=1)
                     lit_dies.append(cube("LED emitter",(loc[0],loc[1]+face*.005,loc[2]),
-                                         (.021,.004,.028),BLUE_LAMP,.002,root,bevel_segments=1))
+                                         (.021,.004,.028),BLUE_LAMP,.001,root,bevel_segments=1))
         # Switch all thirty dies on this half together in the game.
         bpy.ops.object.select_all(action="DESELECT")
         for die in lit_dies:
@@ -1941,6 +2601,19 @@ def make_fire_engine():
                 ("Country code","S",strip_x-facing*.008,center_z-.035,.023,PAINT_WHITE)):
             letters = text_obj(label,value,(x,face_y-facing*.006,z),size,ink,root=root,compact=True)
             letters.rotation_euler = (math.pi/2,0,heading)
+        # The carrier supports the lower edge and two screws retain the upper corners.
+        for side in (-1,1):
+            x = center_x + side*.176
+            for label,radius,depth,offset,finish,segments in (
+                ("Plate screw backing washer",.008,.004,.002,DARK,20),
+                ("Plate screw head",.0054,.004,.005,METAL,16),
+            ):
+                part = cylinder(label,(x,face_y-facing*offset,center_z+.041),
+                                radius,depth,finish,False,segments,root,bevel_segments=1)
+                part.rotation_euler.x = math.pi/2
+            lower_edge = center_z - (.052 if facing > 0 else .057)
+            cube("Plate holder lower clip",(x,face_y-facing*.002,lower_edge),
+                 (.027,.016,.013),DARK,.004,root)
         for star in range(12):
             angle = star*math.tau/12
             cube("European plate emblem",
@@ -2005,7 +2678,7 @@ def make_fire_engine():
     fit_fire_speedometer(root)
     return root
 
-def profile_loft(name, rings, finish, parent, close_ends=True):
+def profile_loft(name, rings, finish, parent, close_ends=True, *, unwrap=False):
     """Join a sequence of equal-sized cross sections into a smooth surface."""
     import bmesh
     width = len(rings[0])
@@ -2020,6 +2693,33 @@ def profile_loft(name, rings, finish, parent, close_ends=True):
         faces.extend([tuple(reversed(range(width))),tuple(range(len(vertices)-width,len(vertices)))])
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(vertices,[],faces)
+    if unwrap:
+        uv = mesh.uv_layers.new(name="UVMap")
+        side_count = width * (len(rings) - 1)
+        for face in mesh.polygons:
+            if face.index < side_count:
+                row, column = divmod(face.index, width)
+                for loop, (r, c) in zip(face.loop_indices, (
+                    (row, column), (row, column + 1),
+                    (row + 1, column + 1), (row + 1, column),
+                )):
+                    uv.uv[loop].vector = (
+                        .025 + .70 * r / (len(rings) - 1),
+                        .025 + .95 * c / width,
+                    )
+                continue
+            # Project each cap in the plane where its normal is most direct.
+            normal_axis = max(range(3), key=lambda axis: abs(face.normal[axis]))
+            u, v = [axis for axis in range(3) if axis != normal_axis]
+            points = [vertices[index] for index in face.vertices]
+            low_u, high_u = min(point[u] for point in points), max(point[u] for point in points)
+            low_v, high_v = min(point[v] for point in points), max(point[v] for point in points)
+            base_v = .05 if face.index == side_count else .55
+            for loop, point in zip(face.loop_indices, points):
+                uv.uv[loop].vector = (
+                    .77 + .20 * (point[u] - low_u) / (high_u - low_u),
+                    base_v + .40 * (point[v] - low_v) / (high_v - low_v),
+                )
     bm=bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
@@ -2033,8 +2733,71 @@ def profile_loft(name, rings, finish, parent, close_ends=True):
     obj.parent=parent
     return obj
 
-def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
-    detailed_cabin = patrol or color == PAINT_BLACK
+def add_traffic_instrument_graphics(root):
+    """Project static instrument and route graphics onto the curved display."""
+    finishes = [
+        material("Instrument ice blue", (.19,.64,.92), 0,.39),
+        material("Instrument neutral scale", (.55,.65,.71), 0,.47),
+        material("Instrument route mint", (.26,.77,.58), 0,.48),
+    ]
+    for finish in finishes:
+        shader = next(node for node in finish.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+        shader.inputs["Emission Color"].default_value = shader.inputs["Base Color"].default_value
+        shader.inputs["Emission Strength"].default_value = .38
+
+    vertices, faces, palette = [], [], []
+
+    def stroke(start, end, width, finish):
+        a,b = Vector(start),Vector(end)
+        across = Vector((a.y-b.y,b.x-a.x)).normalized()*width*.5
+        first = len(vertices)
+        for x,z in (a-across,b-across,b+across,a+across):
+            y = -.716 + .077*((x-.38)/.65)**2 + .016 - .013*(z-1.719)/.127
+            vertices.append((x,y+.00175,z))
+        faces.append((first+3,first+2,first+1,first))
+        palette.append(finish)
+
+    for x in (.365,.545):
+        origin = Vector((x,1.773))
+        for index in range(18):
+            def mark(angle, radius):
+                return origin + radius*Vector((math.cos(angle),math.sin(angle)))
+            angle = math.radians(-38 + index*14)
+            stroke(mark(angle,.048),mark(angle+.20,.048),.004,0 if index < 11 else 1)
+            if index % 3 == 0:
+                stroke(mark(angle,.036),mark(angle,.040),.0025,1)
+        stroke(origin,origin+Vector((.020,.024)),.004,1)
+        stroke((x-.017,1.744),(x+.017,1.744),.005,0)
+
+    route = [(-.210,1.746),(-.132,1.767),(-.064,1.752),(.031,1.798),(.126,1.793)]
+    streets = [((-.211,1.806),(.165,1.829)),((-.193,1.730),(.191,1.743)),
+               ((-.162,1.819),(-.090,1.788)),((.019,1.728),(.041,1.766)),
+               ((.111,1.814),(.184,1.799))]
+    for start,end in streets:
+        stroke(start,end,.003,1)
+    for index,(start,end) in enumerate(zip(route,route[1:])):
+        a,b = Vector(start),Vector(end)
+        stroke(a.lerp(b, .035 if index else 0), b.lerp(a, .035), .006,2)
+
+    mesh = bpy.data.meshes.new("Curved display graphics")
+    mesh.from_pydata(vertices,[],faces)
+    for finish in finishes:
+        mesh.materials.append(finish)
+    uv = mesh.uv_layers.new(name="Display graphics UV")
+    for face,finish in zip(mesh.polygons,palette):
+        face.material_index = finish
+        for loop,index in zip(face.loop_indices, face.vertices):
+            x,_,z = vertices[index]
+            uv.data[loop].uv = ((x+.26)/.98, (z-1.719)/.127)
+    graphics = bpy.data.objects.new("Curved display graphics",mesh)
+    bpy.context.collection.objects.link(graphics)
+    graphics.parent = root
+
+
+def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
+    silver_cabin = color == PAINT_SILVER
+    traffic_cabin = color == PAINT_BLUE_CAR or silver_cabin
+    detailed_cabin = patrol or color == PAINT_BLACK or traffic_cabin
     registration = {PAINT_BLUE_CAR: "AXL 061", PAINT_SILVER: "AXL 062"}.get(color, "AXL 060")
     grille_edge_finish = material("Satin graphite grille edges", (0.12, 0.135, 0.14), 0.58, 0.33)
     grille_rim_finish = DARK
@@ -2202,6 +2965,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         privacy.surface_render_method = "BLENDED"
         next(node for node in privacy.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .39
         leather = (material("Patrol seat fabric",(.068,.082,.091),.01,.79) if patrol else
+                   material("Silver SUV slate upholstery",(.18,.19,.20),.01,.67) if silver_cabin else
                    material("Mocha leather",(.135,.069,.043),.02,.54))
         trim = material("Cabin charcoal", (.024,.025,.026), .02,.68)
         # Open the body between the bulkhead and rear shelf so the
@@ -2217,16 +2981,38 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         cube("Carpeted floor",(0,.43,1.144),(1.61,2.71,.042),trim,.02,root)
         cube("Centre tunnel",(0,-.27,1.335),(.30,.98,.35),trim,.065,root)
         cube("Leather armrest",(0,-.035,1.53),(.32,.48,.105),leather,.048,root)
-        cube("Rear load cover",(0,1.78,1.51),(1.75,.70,.08),trim,.035,root)
+        if not patrol:
+            cube("Rear load cover",(0,1.78,1.51),(1.75,.70,.08),trim,.035,root)
         for side in (-1,1):
             cube("Interior door armrest",(side*.825,.28,1.43),(.13,2.22,.10),trim,.045,root)
+            if traffic_cabin:
+                bezel = cube("Window control satin surround",(side*.821,-.43,1.482),
+                             (.093,.231,.018),grille_edge_finish if silver_cabin else METAL,
+                             .008,root,bevel_segments=2)
+                cube("Window control recessed carrier",bezel.location+Vector((0,0,.008)),
+                     (.080,.216,.013),BLACK,.005,root,bevel_segments=2)
+                for y in (-.485,-.399) if side > 0 else (-.45,):
+                    for inset in (.020,.055) if side > 0 else (.037,):
+                        x = side*(.783+inset)
+                        rocker = cube("Window control rocker",(x,y,1.500),
+                                      (.029,.041,.013),trim,.004,root,bevel_segments=1)
+                        rocker.rotation_euler.x = -.19
+                        cube("Window control satin grip",(x,y-.012,1.509),
+                             (.024,.007,.004),METAL,.0015,root,bevel_segments=1)
+                if silver_cabin and side > 0:
+                    cylinder("Mirror adjustment dial",(.821,-.523,1.503),
+                             .012,.013,trim,False,16,root,bevel_segments=1)
+                    cube("Mirror adjustment dial index",(.821,-.526,1.510),
+                         (.011,.004,.003),METAL,.001,root,bevel_segments=1)
+                    cube("Rear window lock switch",(.821,-.349,1.499),
+                         (.025,.018,.009),trim,.003,root,bevel_segments=1)
         dash_sections=[]
         for x in (-.87,-.79,-.53,-.21,.09,.36,.60,.79,.87):
             taper=abs(x/.87)**3
             dash_sections.append([(x,y+.06*taper,z-.034*taper) for y,z in
                 ((-.97,1.63),(-.88,1.703),(-.68,1.707),(-.54,1.674),
                  (-.544,1.615),(-.58,1.574),(-.71,1.535),(-.94,1.55))])
-        profile_loft("Padded dashboard",dash_sections,trim,root)
+        profile_loft("Padded dashboard",dash_sections,trim,root,unwrap=traffic_cabin)
         display_glass=material("Instrument display glass",(.012,.024,.032),.27,.19)
         display_sections=[]
         for i in range(17):
@@ -2235,11 +3021,14 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
             display_sections.append([(x,y+dy,z) for dy,z in
                     ((-.022,1.704),(-.034,1.843),(-.013,1.855),(.003,1.846),
                      (.016,1.719),(.010,1.704))])
-        profile_loft("Curved instrument screen",display_sections,display_glass,root)
+        profile_loft("Curved instrument screen",display_sections,display_glass,root,unwrap=traffic_cabin)
+        if traffic_cabin:
+            add_traffic_instrument_graphics(root)
+        vent_offset = .030 if traffic_cabin else 0
         for side in (-1,1):
-            vent=cube("Dashboard vent",(side*.697,-.532,1.641),(.195,.018,.041),BLACK,.008,root)
+            cube("Dashboard vent",(side*.697,-.532 + vent_offset,1.641),(.195,.018,.041),BLACK,.008,root)
             for z in (1.635,1.646):
-                cube("Vent blade",(side*.697,-.517,z),(.165,.017,.004),DARK,.001,root)
+                cube("Vent blade",(side*.697,-.517 + vent_offset,z),(.165,.017,.004),DARK,.001,root)
         for y in (.05,1.15):
             for x in (-.48,.48):
                 cube("Seat cushion",(x,y-.185,1.36),(.52,.51,.16),leather,.073,root)
@@ -2249,7 +3038,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                     rings.append([(x+w*math.cos(i*math.tau/24),
                         y+lean+depth*math.sin(i*math.tau/24)-.056*abs(math.cos(i*math.tau/24))**3,z)
                         for i in range(24)])
-                profile_loft("Contoured seat back",rings,leather,root)
+                profile_loft("Contoured seat back",rings,leather,root,unwrap=traffic_cabin)
                 cube("Padded head restraint",(x,y+.043,2.015),(.32,.17,.19),leather,.062,root)
         bpy.ops.mesh.primitive_torus_add(major_radius=.157,minor_radius=.021,
             major_segments=36,minor_segments=10,location=(.48,-.37,1.77),
@@ -2268,52 +3057,115 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         for depth,radius in ((-.027,.056),(-.017,.072),(.010,.073),(.027,.065),(.033,.052)):
             hub.append([steering_point(radius*math.cos(i*math.tau/32),
                 radius*.89*math.sin(i*math.tau/32),depth) for i in range(32)])
-        profile_loft("Steering wheel airbag pad",hub,trim,root)
+        profile_loft("Steering wheel airbag pad",hub,trim,root,unwrap=traffic_cabin)
         for side in (-1,1):
             arm=[]
             for x,h,thickness in ((.047,-.009,.025),(.081,-.006,.028),
                                    (.113,-.002,.022),(.153,.008,.015)):
                 arm.append([steering_point(side*x,h+thickness*math.sin(i*math.tau/12),
                            .006+.014*math.cos(i*math.tau/12)) for i in range(12)])
-            profile_loft("Steering wheel thumb control pod",arm,BLACK,root)
+            profile_loft("Steering wheel thumb control pod",arm,BLACK,root,unwrap=traffic_cabin)
             for x in (.084,.109):
                 for h in (-.012,.004):
                     key=cube("Steering wheel thumb key",steering_point(side*x,h,.021),
                              (.020,.005,.011),trim,.002,root)
                     key.rotation_euler.x=math.radians(20)
         if patrol:
+            cargo_cavity = cube("Patrol cargo opening tool",(0,1.87,1.56),
+                                (1.66,1.02,.92),trim,.055,root)
+            cargo_cut = body.modifiers.new("Patrol cargo cavity","BOOLEAN")
+            cargo_cut.object = cargo_cavity
+            cargo_cut.operation = "DIFFERENCE"
+            cargo_cut.material_mode = "TRANSFER"
+            bpy.context.view_layer.objects.active = body
+            bpy.ops.object.modifier_apply(modifier=cargo_cut.name)
+            bpy.data.objects.remove(cargo_cavity,do_unlink=True)
+            cube("Cargo organizer floor",(0,1.886,1.139),(1.43,.75,.057),trim,.012,root)
+            for x in (-.70,.03,.70):
+                cube("Cargo organizer divider",(x,1.886,1.273),(.048,.75,.227),DARK,.012,root)
+            cube("Cargo organizer front wall",(0,1.529,1.273),(1.43,.045,.227),DARK,.011,root)
+            cube("Cargo organizer retention lip",(0,2.246,1.224),(1.43,.039,.127),DARK,.010,root)
+            cone_orange = material("Traffic cone orange",(.95,.153,.018),.02,.61)
+            for x in (-.47,-.22):
+                cube("Traffic cone rubber base",(x,2.171,1.29),(.226,.063,.22),BLACK,.015,root)
+                rings = [[(x+r*math.cos(i*math.tau/24),y,1.29+r*math.sin(i*math.tau/24))
+                          for i in range(24)] for y,r in ((2.142,.092),(1.76,.020),(1.741,.016))]
+                profile_loft("Stowed traffic cone",rings,cone_orange,root)
+                band = [[(x+r*math.cos(i*math.tau/24),y,1.29+r*math.sin(i*math.tau/24))
+                         for i in range(24)] for y,r in ((2.016,.071),(1.949,.058))]
+                profile_loft("Cone reflective collar",band,PAINT_WHITE,root,close_ends=False)
+            vest = material("Folded high visibility fabric",(.83,.94,.036),0,.85)
+            for z in (1.20,1.245):
+                cube("Folded visibility vest",(.36,1.88,z),(.47,.37,.050),vest,.016,root)
+            for x in (.238,.482):
+                cube("Vest reflective tape",(x,1.88,1.271),(.035,.35,.006),PAINT_WHITE,.002,root)
             cube("Dispatch screen mount",(.14,-.68,1.54),(.075,.10,.17),trim,.015,root)
             cube("Dispatch screen bezel",(.14,-.68,1.65),(.34,.046,.20),BLACK,.019,root)
             cube("Dispatch map display",(.14,-.654,1.65),(.304,.009,.162),GLASS_HI,.004,root)
+            cube("Radio console pedestal",(0,-.31,1.457),(.24,.43,.24),trim,.023,root)
+            for x in (-.134,.134):
+                cube("Radio mounting bracket",(x,-.35,1.616),(.030,.188,.089),METAL,.007,root)
+                cylinder("Radio bracket screw",(x,-.292,1.664),.011,.010,DARK,False,8,root)
+            cube("Patrol radio chassis",(0,-.35,1.627),(.245,.211,.085),BLACK,.012,root)
+            cube("Radio display",(-.018,-.241,1.640),(.101,.008,.031),GLASS_HI,.003,root)
+            for x in (-.068,-.035,-.002,.031):
+                cube("Radio preset key",(x,-.238,1.609),(.020,.010,.009),METAL,.002,root)
+            for x in (-.093,.091):
+                dial = cylinder("Radio control dial",(x,-.231,1.635),.019,.025,DARK,False,20,root)
+                dial.rotation_euler.x = math.pi/2
+            cube("Microphone clip base",(.146,-.235,1.575),(.027,.053,.092),METAL,.006,root)
+            cube("Hand microphone",(.167,-.214,1.580),(.049,.058,.103),BLACK,.015,root)
+            cube("Microphone push-to-talk key",(.194,-.215,1.587),(.012,.035,.038),DARK,.004,root)
+            for z in (1.577,1.588,1.599,1.610):
+                cube("Microphone grille slot",(.167,-.184,z),(.028,.004,.003),METAL,.001,root)
+            coil = [(.167+.014*math.cos(i*math.tau/8),-.214+.014*math.sin(i*math.tau/8),
+                     1.337-i*.0013) for i in range(49)]
+            pipe("Coiled microphone lead",coil+[(.142,-.246,1.465),(.098,-.251,1.600)],.004,RUBBER,root)
+            bpy.ops.object.select_all(action="DESELECT")
+            lead = next(part for part in root.children if part.name.startswith("Coiled microphone lead"))
+            lead.select_set(True)
+            bpy.context.view_layer.objects.active = lead
+            bpy.ops.object.convert(target="MESH")
         for side in (-1,1):
             lower=[]
             for h,x,w in ((-.045,.034,.012),(-.073,.029,.010),(-.116,.017,.009),(-.150,.012,.012)):
                 lower.append([steering_point(side*x+w*math.cos(i*math.tau/12),h,
                              .009*math.sin(i*math.tau/12)) for i in range(12)])
-            profile_loft("Steering wheel lower fork",lower,DARK,root)
+            profile_loft("Steering wheel lower fork",lower,DARK,root,unwrap=traffic_cabin)
     spoiler_sections=[]
     for x in (-.83,-.77,-.52,0,.52,.77,.83):
         end=(abs(x)/.83)**3
         spoiler_sections.append([(x,y-.085*end,z-.028*end) for y,z in
                                  ((1.72,2.224),(1.76,2.281),(1.91,2.294),
                                   (2.056,2.264),(2.044,2.222),(1.94,2.215))])
-    profile_loft("Tailgate roof spoiler",spoiler_sections,color,root)
+    profile_loft("Tailgate roof spoiler",spoiler_sections,color,root,unwrap=traffic_cabin)
     if root.name.startswith("BWM Y5 N70i"):
         for label, finish, half_width, half_height, outset in (
             ("Centre stop lamp bezel", DARK, .326, .017, .010),
             ("Centre brake lamp", TAIL_LAMP, .310, .010, .015),
         ):
             rings = []
-            for station in range(9):
-                x = half_width * (station / 4 - 1)
+            optical_lens = traffic_cabin and label == "Centre brake lamp"
+            stations = 41 if optical_lens else 9
+            for station in range(stations):
+                u = 2*station/(stations-1) - 1
+                x = half_width*u
                 taper = (abs(x) / .83) ** 3
                 depth = 2.052 - .085 * taper + outset
                 height = 2.249 - .028 * taper
-                edge = half_height * (.65 if station in (0, 8) else 1.0)
-                rings.append([(x, depth + y, height + z) for y, z in (
-                    (-.022, -edge), (0, -edge), (0, edge), (-.022, edge),
-                )])
-            profile_loft(label, rings, finish, root)
+                edge = half_height * (.65 if station in (0, stations-1) else 1.0)
+                if optical_lens:
+                    optic = depth + (.0018 if station % 2 else 0)
+                    rings.append([
+                        (x, depth-.022, height-edge), (x,depth-.004,height-edge),
+                        (x, optic,height-edge*.68), (x,optic,height+edge*.68),
+                        (x,depth-.004,height+edge), (x,depth-.022,height+edge),
+                    ])
+                else:
+                    rings.append([(x, depth + y, height + z) for y, z in (
+                        (-.022, -edge), (0, -edge), (0, edge), (-.022, edge),
+                    )])
+            profile_loft(label, rings, finish, root, unwrap=traffic_cabin)
     else:
         cube("Centre brake lamp",(0,2.04,2.25),(.62,.015,.022),TAIL_LAMP,.007,root)
     rear_screen = shell.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -2327,10 +3179,13 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
     if root.name.startswith("BWM Y5 N70i"):
         pivot_x, pivot_z = .008, 1.656
         pivot_depth = rear_screen_depth(pivot_x, pivot_z)
-        for label, radius, thickness, outset, finish in (
+        fittings = [
             ("Rear wiper pivot seal", .041, .021, .008, RUBBER),
             ("Rear wiper pivot collar", .029, .029, .020, DARK),
-        ):
+        ]
+        if traffic_cabin:
+            fittings.append(("Rear wiper spindle cap", .024, .012, .038, BLACK))
+        for label, radius, thickness, outset, finish in fittings:
             fitting = cylinder(label, (pivot_x, pivot_depth + outset, pivot_z),
                                radius, thickness, finish, axis_x=False, vertices=24, root=root)
             fitting.rotation_euler.x = math.pi / 2
@@ -2351,7 +3206,17 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                 depth=rear_screen_depth(x,height)+stand*(1+.45*math.cos(angle))
                 ring.append((x,depth,height))
             rings.append(ring)
-        profile_loft(name,rings,finish,root)
+        profile_loft(name,rings,finish,root,unwrap=traffic_cabin)
+    if traffic_cabin:
+        # The replaceable rubber edge is seated against the glass underneath the carrier.
+        insert = []
+        for x,z in ((-.216,1.665),(-.10,1.671),(.17,1.686),(.40,1.693),(.474,1.696)):
+            depth = rear_screen_depth(x,z)
+            insert.append([(x,depth + y,z + h) for y,h in (
+                (.001,-.003),(.007,-.004),(.012,-.001),
+                (.012,.004),(.006,.006),(.001,.003),
+            )])
+        profile_loft("Rear wiper rubber insert",insert,BLACK,root,unwrap=True)
 
     # The tailgate skin sweeps out beneath the glass, folds above the
     # plate pocket, then returns to the bumper with a shallow lower crease.
@@ -2377,6 +3242,11 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
     mesh.materials.append(color)
     for face in mesh.polygons:
         face.use_smooth=True
+    if traffic_cabin:
+        hatch_uv = mesh.uv_layers.new(name="UVMap")
+        for loop in mesh.loops:
+            point = mesh.vertices[loop.vertex_index].co
+            hatch_uv.data[loop.index].uv = ((point.x+.88)/1.76, (point.z-.78)/.80)
     hatch = bpy.data.objects.new("Split tailgate",mesh)
     bpy.context.collection.objects.link(hatch)
     hatch.parent=root
@@ -2420,6 +3290,26 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                  (.091, .040, .024), DARK, .006, root)
             cube("Rear plate lamp diffuser", (x, 2.539, 1.291),
                  (.069, .020, .008), PAINT_WHITE, .003, root)
+        if traffic_cabin:
+            # The camera and release sit between the two registration lamps.
+            hit, seat, _, _ = hatch_skin.ray_cast((0,3,1.311),(0,-1,0))
+            if not hit:
+                raise ValueError("Rear camera missed the registration recess")
+            cube("Tailgate release surround",(0,seat.y+.010,seat.z),
+                 (.190,.035,.038),RUBBER,.009,root)
+            cube("Tailgate release switch",(-.027,seat.y+.027,seat.z),
+                 (.103,.012,.022),DARK,.004,root)
+            camera_at = seat + Vector((.064,.032,-.004))
+            axis = Vector((0,.975,-.222)).normalized()
+            lens_finish = material("Rear camera optical glass",(.046,.112,.166),.32,.19)
+            for label, radius, depth, offset, finish in (
+                ("Tailgate camera bezel",.019,.017,0,DARK),
+                ("Tailgate camera lens collar",.012,.007,.010,METAL),
+                ("Tailgate camera lens",.008,.005,.014,lens_finish),
+            ):
+                part = cylinder(label,camera_at+axis*offset,radius,depth,finish,
+                                axis_x=False,vertices=24,root=root)
+                part.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
     # Project the gaps onto the pressed door skin at each height.
     bpy.context.view_layer.update()
     surface = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -2428,6 +3318,31 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         if not hit:
             raise ValueError(f"Door outline missed body at {y}, {z}")
         return (point.x+side*.003,y,z)
+
+    if silver_cabin:
+        # Project the rounded fuel flap gap onto the rear quarter above the wheel.
+        vertices, faces = [], []
+        count = 64
+        for index in range(count):
+            angle = math.tau * index / count
+            along = math.copysign(abs(math.cos(angle))**.45, math.cos(angle))
+            high = math.copysign(abs(math.sin(angle))**.45, math.sin(angle))
+            for half_width, half_height in ((.108,.081),(.104,.077)):
+                vertices.append(skin_point(1,1.69+half_width*along,1.31+half_height*high))
+            outer, inner = 2*index, 2*index+1
+            next_outer = 2*((index+1) % count)
+            faces.append((outer,next_outer,next_outer+1,inner))
+        mesh = bpy.data.meshes.new("Fuel filler flap seam")
+        mesh.from_pydata(vertices,[],faces)
+        mesh.materials.append(RUBBER)
+        uv = mesh.uv_layers.new(name="UVMap")
+        for face in mesh.polygons:
+            u0, u1 = face.index/count, (face.index+1)/count
+            for loop, point in zip(face.loop_indices, ((u0,0),(u1,0),(u1,1),(u0,1))):
+                uv.data[loop].uv = point
+        flap = bpy.data.objects.new("Fuel filler flap seam",mesh)
+        bpy.context.collection.objects.link(flap)
+        flap.parent = root
 
     handle_cutters=[]
     for side in (-1, 1):
@@ -2559,6 +3474,22 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
              (-1.005,.092,.053),(-.965,.135,.072),(-.916,.155,.082),
              (-.855,.157,.081),(-.821,.151,.076))]
         profile_loft("Mirror painted housing",cap,color,root)
+        if registration in ("AXL 061", "AXL 062"):
+            # Run the repeater along the outer shoulder of the swept housing.
+            optic_rings = []
+            for y, width, radius in (
+                (-1.005, .092, .003), (-.992, .106, .008),
+                (-.965, .135, .009), (-.916, .155, .009),
+                (-.875, .156, .007), (-.865, .157, .003),
+            ):
+                optic_rings.append([
+                    (side * (1.105 + width - .001 + radius * math.cos(angle)),
+                     y + .17 * width,
+                     1.68 + .09 * width - .009 + radius * math.sin(angle))
+                    for angle in (math.tau * i / 12 for i in range(12))
+                ])
+            profile_loft("Mirror indicator optic", optic_rings, indicator_finish,
+                         root, unwrap=True)
         if root.name.startswith("BWM Y5 N70i"):
             # Follow the housing loft so the cap joint stays flush around the shell.
             cap_joint = [
@@ -2571,10 +3502,14 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         lip=[cap[-1],mirror_ring(-.814,.151,.076),mirror_ring(-.806,.146,.073),
              mirror_ring(-.806,.138,.065),mirror_ring(-.814,.137,.064)]
         profile_loft("Mirror glass seal",lip,RUBBER,root,close_ends=False)
-        glass=[lip[-1],mirror_ring(-.813,.110,.050),mirror_ring(-.812,.057,.028),
-               mirror_ring(-.811,.0001,.0001)]
-        profile_loft("Convex mirror glass",glass,
-            material("Silvered mirror",(.62,.70,.74),.96,.085),root,close_ends=False)
+        # Use a shallow quadratic crown with a closed rim. A tiny final cap
+        # keeps the center normals continuous without a collapsed ring.
+        glass = [mirror_ring(-.816, .137, .064)]
+        for fraction in (1.0, .85, .70, .55, .40, .25, .12, .04):
+            crown = .0035 * (1 - fraction**2)
+            glass.append(mirror_ring(-.814 + crown, .137*fraction, .064*fraction))
+        profile_loft("Convex mirror glass", glass,
+            material("Silvered mirror",(.62,.70,.74),.96,.085), root)
         stalk=[]
         for x,y,z,w,h in ((.956,-.932,1.592,.057,.037),(.992,-.919,1.603,.051,.031),
                           (1.041,-.893,1.620,.039,.026),(1.075,-.882,1.641,.043,.033)):
@@ -2758,7 +3693,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                 raise ValueError(f"Headlamp projection missed at {u}, {v}")
             return point-direction*clearance
 
-        def lamp_patch(label, outline, clearance, finish, dome=0):
+        def lamp_patch(label, outline, clearance, finish, dome=0, thickness=0):
             vertices = [lamp_point(u,v,clearance) for u,v in outline]
             mesh = bpy.data.meshes.new(label)
             count = len(vertices)
@@ -2766,13 +3701,23 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
             if dome:
                 perimeter = vertices.copy()
                 centre = sum(perimeter,Vector()) / count
+                uv_center = sum((Vector(point) for point in outline), Vector((0,0))) / count
                 faces.clear()
                 for row,(radius,depth) in enumerate(((.78,.58),(.45,.88),(.12,.99))):
-                    vertices.extend(centre+(p-centre)*radius-direction*dome*depth for p in perimeter)
+                    if thickness:
+                        for u,v in outline:
+                            point = uv_center.lerp(Vector((u,v)),radius)
+                            vertices.append(lamp_point(point.x,point.y,clearance+dome*depth))
+                    else:
+                        vertices.extend(centre+(p-centre)*radius-direction*dome*depth for p in perimeter)
                     for i in range(count):
                         j=(i+1)%count
                         faces.append((row*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i))
-                faces.append(tuple(range(3*count,4*count)))
+                if thickness:
+                    vertices.append(lamp_point(uv_center.x,uv_center.y,clearance+dome))
+                    faces.extend((3*count+i,3*count+(i+1)%count,4*count) for i in range(count))
+                else:
+                    faces.append(tuple(range(3*count,4*count)))
             mesh.from_pydata(vertices,[],faces)
             if dome:
                 for polygon in mesh.polygons:
@@ -2784,6 +3729,19 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
             element = bpy.data.objects.new(label,mesh)
             bpy.context.collection.objects.link(element)
             element.parent=root
+            if thickness:
+                shell = element.modifiers.new("Optic wall thickness", "SOLIDIFY")
+                shell.thickness = thickness
+                bpy.context.view_layer.objects.active = element
+                bpy.ops.object.modifier_apply(modifier=shell.name)
+                uv = element.data.uv_layers.new(name="Optic UV")
+                grid = math.ceil(math.sqrt(len(element.data.polygons)))
+                for face in element.data.polygons:
+                    column, row = face.index % grid, face.index // grid
+                    for index, loop in enumerate(face.loop_indices):
+                        angle = math.tau * index / len(face.loop_indices)
+                        uv.data[loop].uv = ((column+.5+.39*math.cos(angle))/grid,
+                                            (row+.5+.39*math.sin(angle))/grid)
 
         vertices, faces = [], []
         for station in range(33):
@@ -2807,19 +3765,52 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         housing=bpy.data.objects.new("Smoked headlamp housing",mesh)
         bpy.context.collection.objects.link(housing)
         housing.parent=root
-        for start,end in ((.10,.33),(.34,.60),(.61,.84)):
-            lamp_patch("Upper optical trim",[(start,.915),(end,.915),(end,.948),(start,.948)],
-                       .019,METAL)
-        for u in (.14,.52):
-            lamp_patch("Daytime LED chevron",[(u,.11),(u+.045,.11),(u+.12,.49),
-                       (u+.055,.91),(u+.01,.91),(u+.067,.49)],.027,HEADLAMP)
-            lamp_patch("Projector bezel",[(u+.13,.29),(u+.24,.29),(u+.26,.54),
-                       (u+.23,.68),(u+.14,.68),(u+.12,.52)],.020,METAL)
-            lamp_patch("Projector lens",[(u+.15,.34),(u+.225,.34),(u+.238,.53),
-                       (u+.22,.62),(u+.15,.62),(u+.138,.52)],.026,GLASS,dome=.026)
-        if root.name.startswith("BWM Y5 N70i"):
-            lamp_patch("Front amber indicator", [(.73,.75),(.90,.73),(.94,.78),
-                       (.91,.86),(.73,.87)], .024, indicator_finish)
+        if estate_lamps:
+            # The older estate uses two recessed reflector bowls and an amber
+            # outer indicator in place of the donor model's LED chevrons.
+            reflector = material("Estate polished reflector", (.41,.45,.48), .76, .24)
+            bulb = material("Estate halogen bulb", (.43,.40,.34), .13, .22)
+            amber = material("Estate indicator amber", (.58,.17,.027), .12, .26)
+            cover = material("Estate clear headlight cover", (.73,.82,.88), 0.0, .13)
+            next(node for node in cover.node_tree.nodes
+                 if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .12
+            for u, width, height, beam in ((.25,.134,.30,"Main"),(.57,.158,.347,"Dipped")):
+                def optic_outline(rx, ry, shape):
+                    points = []
+                    for i in range(24):
+                        angle = i*math.tau/24
+                        c, y = math.cos(angle), math.sin(angle)
+                        points.append((u+rx*math.copysign(abs(c)**shape,c),
+                                       .53+ry*math.copysign(abs(y)**shape,y)))
+                    return points
+                lamp_patch("Estate reflector bowl",optic_outline(width,height,.55),.049,
+                           reflector,dome=-.030,thickness=.002)
+                lamp_patch(f"Estate {beam} beam bulb",optic_outline(.031,.105,1),.024,
+                           bulb,dome=.016,thickness=.002)
+            lamp_patch("Estate front amber indicator lens",[(.766,.26),(.901,.34),(.947,.52),
+                       (.913,.72),(.829,.83),(.767,.77)],.022,amber,dome=.012,thickness=.002)
+            bottom, top = [], []
+            for station in range(25):
+                u = .025 + station * .95 / 24
+                taper = max(0,1-u/.17,(u-.78)/.22)**2
+                bottom.append((u,.46*taper+.035))
+                top.append((u,.965-.36*taper))
+            lamp_patch("Estate clear headlight cover",bottom+top[::-1],.057,cover,
+                       dome=.013,thickness=.002)
+        else:
+            for start,end in ((.10,.33),(.34,.60),(.61,.84)):
+                lamp_patch("Upper optical trim",[(start,.915),(end,.915),(end,.948),(start,.948)],
+                           .019,METAL)
+            for u in (.14,.52):
+                lamp_patch("Daytime LED chevron",[(u,.11),(u+.045,.11),(u+.12,.49),
+                           (u+.055,.91),(u+.01,.91),(u+.067,.49)],.027,HEADLAMP)
+                lamp_patch("Projector bezel",[(u+.13,.29),(u+.24,.29),(u+.26,.54),
+                           (u+.23,.68),(u+.14,.68),(u+.12,.52)],.020,METAL)
+                lamp_patch("Projector lens",[(u+.15,.34),(u+.225,.34),(u+.238,.53),
+                           (u+.22,.62),(u+.15,.62),(u+.138,.52)],.026,GLASS,dome=.026)
+            if patrol or root.name.startswith("BWM Y5 N70i"):
+                lamp_patch("Front amber indicator", [(.73,.75),(.90,.73),(.94,.78),
+                           (.91,.86),(.73,.87)], .024, indicator_finish)
         duct = [(.015,1.005),(.49,1.014),(.68,1.09),(.80,1.145),(.85,1.115),
                 (.845,.755),(.75,.695),(.045,.695)]
         # Blend each corner over a fixed distance so the long lower edge
@@ -2938,12 +3929,27 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
         curtain=bpy.data.objects.new("Outer bumper air curtain",mesh)
         bpy.context.collection.objects.link(curtain)
         curtain.parent=root
+        if silver_cabin:
+            uv = mesh.uv_layers.new(name="Air curtain UV")
+            for loop in mesh.loops:
+                row, column = divmod(loop.vertex_index, stride)
+                uv.data[loop.index].uv = (samples[column][0], row / (len(courses)-1))
         for z in (.790,.895,1.000,1.105):
             blade=[]
-            for x in (.902,.925,.953):
-                blade.append([cheek_vertex(x,z+dz,relief) for dz,relief in
-                              ((-.005,.007),(0,.014),(.005,.012),(.004,.006))])
-            profile_loft("Air curtain louvre",blade,DARK,root)
+            if silver_cabin:
+                profile = ((-.010,.004),(-.008,.021),(.005,.024),(.011,.013),(.009,.004))
+                span = (.898,.919,.941,.957)
+            else:
+                profile = ((-.005,.007),(0,.014),(.005,.012),(.004,.006))
+                span = (.902,.925,.953)
+            for x in span:
+                blade.append([cheek_vertex(x,z+dz,relief) for dz,relief in profile])
+            vane = profile_loft("Air curtain louvre",blade,DARK,root,unwrap=silver_cabin)
+            if silver_cabin:
+                vane.data.materials.append(grille_edge_finish)
+                for face in vane.data.polygons[:-2]:
+                    if face.index % len(profile) in (1,2):
+                        face.material_index = 1
         # Sweep each lens along the tailgate and around the quarter panel.
         stations = [(.34,2.493,.038),(.43,2.496,.078),(.64,2.499,.089),
                     (.70,2.499,.094),(.755,2.498,.118),(.83,2.497,.14),(.92,2.492,.145),(.978,2.464,.135),
@@ -2953,7 +3959,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                 ("Upper ruby light guide",TAIL_LAMP,.25,.27,.006),
                 ("Lower ruby light guide",TAIL_LAMP,-.24,.23,.006),
         ]
-        if root.name.startswith("BWM Y5 N70i"):
+        if patrol or root.name.startswith("BWM Y5 N70i"):
             rear_lamp_layers.append(("Rear indicator lens", indicator_finish, 0, .16, .008))
         for label, finish, band, thickness, outset in rear_lamp_layers:
             vertices, faces = [], []
@@ -3013,9 +4019,9 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
                                 axis_x=False, vertices=24, root=root)
                 bore.rotation_euler.x = math.pi / 2
                 continue
-            pipe = cylinder("Rolled exhaust tip",(side*.735+offset,2.538,.61),.053,.012,DARK,
+            exhaust_tip = cylinder("Rolled exhaust tip",(side*.735+offset,2.538,.61),.053,.012,DARK,
                             axis_x=False,vertices=32,root=root)
-            pipe.rotation_euler.x=math.pi/2
+            exhaust_tip.rotation_euler.x=math.pi/2
             bore = cylinder("Exhaust bore",(side*.735+offset,2.546,.61),.046,.003,soot,
                             axis_x=False,vertices=32,root=root)
             bore.rotation_euler.x=math.pi/2
@@ -3083,7 +4089,46 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
     for face in bumper.data.polygons:
         # The upper rub strip catches a continuous body-coloured highlight.
         face.material_index = int(face.center.z > .728)
+    if registration in ("AXL 061", "AXL 062"):
+        # Align the four sensor faces to the local curvature of the rub strip.
+        for x in (-.655, -.265, .265, .655):
+            height = bumper_section(x)[7][2]
+            hit, point, normal, _ = bumper.ray_cast((x, 3, height), (0, -1, 0))
+            if not hit:
+                raise ValueError("Parking sensor outside the bumper")
+            if normal.y < 0:
+                normal.negate()
+            for label, radius, depth, offset, finish in (
+                ("Parking sensor gasket", .022, .007, .001, RUBBER),
+                ("Parking sensor face", .0175, .006, .005, color),
+            ):
+                sensor = cylinder(label, point + normal * offset, radius, depth,
+                                  finish, axis_x=False, vertices=24, root=root)
+                sensor.rotation_euler = normal.to_track_quat("Z", "Y").to_euler()
     if root.name.startswith("BWM Y5 N70i"):
+        # Protect the exposed bumper shoulder immediately behind the hatch.
+        tread_finish = material("Textured cargo sill", (.029,.033,.036), .13,.58)
+        for label, half_span, depth, length, lift, finish in (
+            ("Rear loading sill guard", .735, 2.527, .044, .002, tread_finish),
+            ("Rear loading sill inner rib", .709, 2.517, .004, .005, DARK),
+            ("Rear loading sill outer rib", .715, 2.534, .004, .005, DARK),
+        ):
+            rings = []
+            for step in range(41):
+                x = half_span * (step / 20 - 1)
+                section = bumper_section(x)
+                wrap = 2.19 - section[0][1]
+                end_taper = min(1, max(.18, (half_span - abs(x)) / .035))
+                edge = length * .5 * end_taper
+                ring = []
+                for y_offset, z_offset in ((-edge,0),(edge,0),(edge,.003),(-edge,.003)):
+                    y = depth + y_offset - wrap
+                    hit, point, _, _ = bumper.ray_cast((x,y,1.5),(0,0,-1))
+                    if not hit:
+                        raise ValueError("Rear loading sill outside the bumper")
+                    ring.append((x,y,point.z + lift + z_offset))
+                rings.append(ring)
+            profile_loft(label, rings, finish, root)
         reflector_finish = material("Red rear reflector", (.42, .012, .018), .10, .30)
         for side in (-1, 1):
             for label, finish, inner, outer, half_height, outset in (
@@ -3133,6 +4178,19 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
     spoiler=bpy.data.objects.new("Front lower splitter",mesh)
     bpy.context.collection.objects.link(spoiler)
     spoiler.parent=root
+    if root.name.startswith("BWM Y5 N70i"):
+        shield_finish = material("Bead-blasted underbody aluminum", (.24,.26,.27), .64,.43)
+        shield_stations = [(-2.47,.47,.625),(-2.36,.59,.586),
+                           (-2.12,.62,.571),(-1.72,.59,.574),(-1.58,.50,.601)]
+        profile_loft("Front engine protection plate", [
+            [(-width,y,z+.025),(-width*.91,y,z),(width*.91,y,z),
+             (width,y,z+.025),(width,y,z+.044),(-width,y,z+.044)]
+            for y,width,z in shield_stations
+        ], shield_finish, root)
+        for side in (-1, 1):
+            for y, z in ((-2.32,.580),(-1.76,.569)):
+                cylinder("Protection plate fixing bolt", (side*.49,y,z), .014,.018,
+                         DARK, False, 6, root)
     badge_teal = material("BWM turquoise enamel", (.015, .37, .32), .20, .26)
 
     def roundel(name, center, vertical, outward, radius):
@@ -3390,6 +4448,19 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False):
             point.y = longitudinal(point.y)
             point.z *= height_scale
             vertex.co = inverse @ point
+
+    if silver_cabin:
+        bpy.ops.object.select_all(action="DESELECT")
+        body.select_set(True)
+        bpy.context.view_layer.objects.active = body
+        for modifier in list(body.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        while body.data.uv_layers:
+            body.data.uv_layers.remove(body.data.uv_layers[0])
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(island_margin=.017)
+        bpy.ops.object.mode_set(mode="OBJECT")
 
     return root
 

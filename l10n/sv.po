@@ -216,7 +216,7 @@ msgid "Three missions"
 msgstr "Tre uppdrag"
 
 msgid "Free exploration"
-msgstr "Fri utforskning"
+msgstr "Utforska staden"
 
 msgid "Explore on foot or by vehicle. Stop at the depot to change vehicles."
 msgstr "Utforska till fots eller med ett fordon. Stanna vid depån för att byta fordon."
@@ -1679,8 +1679,8 @@ msgstr "Tillbaka till staden"
 msgid "Red: stop. Orange: slow down. Green: go."
 msgstr "Rött: stanna. Orange: sakta in. Grönt: kör."
 
-msgid "Delivery receipts"
-msgstr "Leveranskvitton"
+msgid "Completed missions"
+msgstr "Avslutade uppdrag"
 
 msgid "Return to bay 711"
 msgstr "Tillbaka till plats 711"
@@ -2243,3 +2243,545 @@ msgstr "Hitta adress"
 
 msgid "Cancel route"
 msgstr "Avbryt vägvisning"
+
+msgid "Loading game resources…"
+msgstr "Läser in spelresurser…"
+
+msgid "Building streets and neighborhoods…"
+msgstr "Bygger gator och stadsdelar…"
+
+msgid "Preparing city landmarks…"
+msgstr "Förbereder stadens sevärdheter…"
+
+msgid "Preparing vehicles and traffic…"
+msgstr "Förbereder fordon och trafik…"
+
+msgid "Finishing town setup…"
+msgstr "Gör klart staden…"
+
+msgid "Preparing the main menu…"
+msgstr "Förbereder huvudmenyn…"
+
+msgid "Rendering the first view…"
+msgstr "Ritar den första spelbilden…"
+
+msgid "Calculating time remaining…"
+msgstr "Beräknar tid kvar…"
+
+#, c-format
+msgid "About %d s remaining"
+msgstr "Cirka %d s kvar"
+
+msgid "Could not load the game."
+msgstr "Det gick inte att läsa in spelet."
+
+msgid "Bulldozer"
+msgstr "Schaktmaskin"
+
+msgid "Merseda SLS"
+msgstr "Merseda SLS"
+
+msgid "Search streets"
+msgstr "Sök gator"
+
+#, c-format
+msgid "Delivered gravel: %d kg"
+msgstr "Levererat grus: %d kg"
+
+msgid "Delivered: one parcel"
+msgstr "Levererat: ett paket"
+
+msgid "Handed over: one patient"
+msgstr "Överlämnat: en patient"
+
+msgid "Delivered: one first-aid kit"
+msgstr "Levererat: en första hjälpen-väska"
+
+msgid "Stop at the marina marker and restart the hose test."
+msgstr "Stanna vid markeringen i marinan och starta om slangprovet."
+
+msgid "Reset keyboard shortcuts"
+msgstr "Återställ tangentgenvägar"
+
+msgid "Incoming call: Open your phone to take a job."
+msgstr "Inkommande samtal. Öppna telefonen för att ta ett uppdrag."
+
+msgid "Warehouse"
+msgstr "Lagerhallen"
+
+msgid "Forklift job complete · 15 coins · %s Leave"
+msgstr "Truckuppdrag klart · 15 mynt · %s Avsluta"
+
+msgid "Stick: up/down drive, left/right lift · A Transfer pallet · X Leave"
+msgstr "Spak: upp/ned kör, vänster/höger lyft · A Flytta pall · X Avsluta"
+
+msgid "↑/↓ Drive · ←/→ Lift or lower · Space Transfer pallet · F Leave"
+msgstr "↑/↓ Kör · ← Sänk · → Höj · Mellanslag Flytta pall · F Avsluta"
+
+msgid "Unload truck: %d/3"
+msgstr "Töm lastbilen: %d/3"
+
+msgid "Load truck: %d/3"
+msgstr "Lasta lastbilen: %d/3"
+
+msgid "%s: Unload truck with forklift"
+msgstr "%s: Töm lastbilen med gaffeltruck"
+
+msgid "%s: Load truck with forklift"
+msgstr "%s: Lasta lastbilen med gaffeltruck"
+
+
+
+msgid "Forklift job complete · 15 coins"
+msgstr "Truckuppdrag klart · 15 mynt"
+
+msgid "↑/↓ Drive · ← Lower · → Raise · ✓ Transfer pallet"
+msgstr "↑/↓ Kör · ← Sänk · → Höj · ✓ Flytta pall"
+
+msgid "Ready to pick up the pallet"
+msgstr "Redo att plocka upp pallen"
+
+msgid "Ready to set down the pallet"
+msgstr "Redo att ställa ner pallen"
+
+msgid "Delivery in progress. Wait for the truck to return."
+msgstr "Leverans pågår. Vänta tills lastbilen är tillbaka."
+
+msgid "Drive forward"
+msgstr "Kör framåt"
+
+msgid "Raise the forks"
+msgstr "Höj gafflarna"
+
+msgid "Lower the forks"
+msgstr "Sänk gafflarna"
+
+msgid "You loaded three pallets. You earned 15 points and 15 coins."
+msgstr "Du lastade tre pallar. Du fick 15 poäng och 15 mynt."
+
+msgid "You unloaded three pallets. You earned 15 points and 15 coins."
+msgstr "Du lossade tre pallar. Du fick 15 poäng och 15 mynt."
+
+msgid "Warehouse loading"
+msgstr "Lastning i lagerhallen"
+
+msgid "Warehouse unloading"
+msgstr "Lossning i lagerhallen"
+
+msgid "Asphalt paver"
+msgstr "Asfaltläggare"
+
+msgid "Roadworks"
+msgstr "Vägarbete"
+
+msgid "Drive along the gravel lane to lay asphalt"
+msgstr "Kör längs grusbanan för att lägga asfalt"
+
+msgid "Drive past the cones and let the rollers compact the asphalt"
+msgstr "Kör förbi konerna och låt vältarna packa asfalten"
+
+msgid "The new road is ready."
+msgstr "Den nya vägen är klar."
+
+msgid "Concrete mixer"
+msgstr "Betongbil"
+
+msgid "Concrete plant"
+msgstr "Betongfabrik"
+
+msgid "Stop the mixer under the loading chute"
+msgstr "Stanna betongbilen under lasttratten"
+
+msgid "Concrete loaded."
+msgstr "Betongen är lastad."
+
+msgid "Sand"
+msgstr "Sand"
+
+msgid "Gravel"
+msgstr "Grus"
+
+msgid "Mobile crane"
+msgstr "Mobilkran"
+
+msgid "Start crane lift"
+msgstr "Starta kranlyftet"
+
+msgid "Line up the hook over the beam and lower it"
+msgstr "Rikta kroken över balken och sänk den"
+
+msgid "Raise the beam, swing to the marked pad and lower it"
+msgstr "Lyft balken, sväng till den markerade platsen och sänk den"
+
+msgid "Beam delivered · 15 coins"
+msgstr "Balken levererad · 15 mynt"
+
+msgid "Left/right: swing · Up/down: hoist"
+msgstr "Vänster/höger: sväng · Upp/ned: lyft och sänk"
+
+msgid "Monster truck track"
+msgstr "Monstertruckbana"
+
+msgid "Press {help} to start the race"
+msgstr "Tryck {help} för att starta loppet"
+
+msgid "Checkpoint %d / %d"
+msgstr "Kontrollpunkt %d / %d"
+
+msgid "Race won · 35 coins"
+msgstr "Loppet vunnet · 35 mynt"
+
+msgid "The other truck won"
+msgstr "Den andra monstertrucken vann"
+
+msgid "Turn so the rear of the truck faces the bin."
+msgstr "Vänd så att sopbilens bakände är vänd mot kärlet."
+
+msgid "Ladder truck"
+msgstr "Stegbil"
+
+msgid "Road milling machine"
+msgstr "Vägfräs"
+
+msgid "Road marking truck"
+msgstr "Linjemålningsbil"
+
+msgid "Vacuum truck"
+msgstr "Slamsugbil"
+
+msgid "Stop with the suction hose over the flooded drain."
+msgstr "Stanna med sugslangen över den översvämmade brunnen."
+
+msgid "The drain is clear."
+msgstr "Brunnen är tömd."
+
+msgid "Drive to the yellow stop line at the work yard, then empty the flooded drain."
+msgstr "Kör till den gula stopplinjen på arbetsgården och töm sedan den översvämmade brunnen."
+
+msgid "Empty the drain"
+msgstr "Töm brunnen"
+
+msgid "Flooded drain"
+msgstr "Översvämmad brunn"
+
+msgid "Snow blower"
+msgstr "Snöslunga"
+
+msgid "Timber truck"
+msgstr "Timmerbil"
+
+msgid "Sawmill"
+msgstr "Sågverk"
+
+msgid "Load the timber"
+msgstr "Lasta timret"
+
+msgid "Timber delivered to the sawmill."
+msgstr "Timret levererades till sågverket."
+
+msgid "Concrete pump truck"
+msgstr "Betongpumpbil"
+
+msgid "Concrete pump bay"
+msgstr "Betongpumpbilens uppställningsplats"
+
+msgid "Concrete pour complete."
+msgstr "Gjutningen är klar."
+
+msgid "Snow clearing lane"
+msgstr "Snöröjningssträcka"
+
+msgid "Snow clearing complete."
+msgstr "Snöröjningen är klar."
+
+msgid "Paint the crosswalk"
+msgstr "Måla övergångsstället"
+
+msgid "Crosswalk painted."
+msgstr "Övergångsstället är målat."
+
+msgid "Paint the centerline"
+msgstr "Måla mittlinjen"
+
+msgid "Centerline painted."
+msgstr "Mittlinjen är målad."
+
+msgid "Paint the parking bays"
+msgstr "Måla parkeringsrutorna"
+
+msgid "Parking bays painted."
+msgstr "Parkeringsrutorna är målade."
+
+msgid "Drive to the service bay by the flooded junction and stop with the hose over the drain."
+msgstr "Kör till servicefickan vid den översvämmade korsningen och stanna med slangen över brunnen."
+
+msgid "Flooded junction"
+msgstr "Översvämmad korsning"
+
+msgid "Milling complete."
+msgstr "Fräsningen är klar."
+
+msgid "Street sweeper"
+msgstr "Sopmaskin"
+
+msgid "Sweep the leaves"
+msgstr "Sopa upp löven"
+
+msgid "Leaves cleared."
+msgstr "Löven är uppsopade."
+
+msgid "Police boat"
+msgstr "Polisbåt"
+
+msgid "Patrol the canal and check both buoys."
+msgstr "Patrullera kanalen och kontrollera båda bojarna."
+
+msgid "Check the next buoy."
+msgstr "Kontrollera nästa boj."
+
+msgid "Return to the police landing."
+msgstr "Återvänd till polisbryggan."
+
+msgid "Canal patrol complete. You earned 15 coins."
+msgstr "Kanalpatrullen är klar. Du tjänade 15 mynt."
+
+msgid "Slow down to register your arrival."
+msgstr "Sakta in så att ankomsten registreras."
+
+#, c-format
+msgid "%d/%d buoys checked"
+msgstr "%d/%d bojar kontrollerade"
+
+msgid "Deliver the concrete to the construction site"
+msgstr "Leverera betongen till byggarbetsplatsen"
+
+msgid "Concrete delivered."
+msgstr "Betongen har levererats."
+
+msgid "Harvest barley with the combine."
+msgstr "Skörda korn med tröskan."
+
+msgid "Drive over the grain grate at Kornvik."
+msgstr "Kör över spannmålsgallret vid Kornvik."
+
+msgid "Barley delivered to Kornvik."
+msgstr "Korn levererat till Kornvik."
+
+msgid "The Kebab Factory"
+msgstr "Kebabfabriken"
+
+msgid "Eat more kebab"
+msgstr "Ät mer kebab"
+
+msgid "Paint workshop"
+msgstr "Lackverkstad"
+
+msgid "Choose paint colour"
+msgstr "Välj bilfärg"
+
+msgid "Original paint"
+msgstr "Originalfärg"
+
+msgid "Red"
+msgstr "Röd"
+
+msgid "Yellow"
+msgstr "Gul"
+
+msgid "Green"
+msgstr "Grön"
+
+msgid "Blue"
+msgstr "Blå"
+
+msgid "Purple"
+msgstr "Lila"
+
+msgid "White"
+msgstr "Vit"
+
+msgid "Black"
+msgstr "Svart"
+
+msgid "Shopping centre"
+msgstr "Köpcentrum"
+
+msgid "Cup & Cookie"
+msgstr "Kopp & Kaka"
+
+msgid "Crumb & Foam"
+msgstr "Smul & Skum"
+
+msgid "The Bookworm"
+msgstr "Bokslukaren"
+
+msgid "The Toy Box"
+msgstr "Leklådan"
+
+msgid "Foord Modell T"
+msgstr "Foord Modell T"
+
+msgid "Lamborgini Aventaro"
+msgstr "Lamborgini Aventaro"
+
+msgid "Porsje 911 Turbå ’86"
+msgstr "Porsje 911 Turbå ’86"
+
+msgid "Willis Jip"
+msgstr "Willis Jip"
+
+msgid "Bentli Continentale GT"
+msgstr "Bentli Continentale GT"
+
+msgid "Adrio Matrex 670 SL"
+msgstr "Adrio Matrex 670 SL"
+
+msgid "Viarello Huntsman 350 Pro 4×4"
+msgstr "Viarello Huntsman 350 Pro 4×4"
+
+msgid "Peterbild 379"
+msgstr "Peterbild 379"
+
+msgid "Adrio Matrex with Airstrim Globetour"
+msgstr "Adrio Matrex med Airstrim Globetour"
+
+msgid "Loading concrete. Stay stopped."
+msgstr "Betongen lastas. Stå kvar."
+
+msgid "Pouring concrete. Stay stopped."
+msgstr "Betongen töms. Stå kvar."
+
+msgid "Emptying the drain. Please wait."
+msgstr "Brunnen töms. Vänta en stund."
+
+#, c-format
+msgid "%d of %d leaf piles swept"
+msgstr "%d av %d lövhögar sopade"
+
+#, c-format
+msgid "Snow lane: %d%% cleared"
+msgstr "Snöfältet: %d %% röjt"
+
+#, c-format
+msgid "%d%% painted"
+msgstr "%d %% målat"
+
+msgid "Chevray G-20 Midnight Canyon"
+msgstr "Chevray G-20 Midnight Canyon"
+
+msgid "Teslo Sybertrak"
+msgstr "Teslo Sybertrak"
+
+msgid "The runaway rubber duck"
+msgstr "Den förrymda badankan"
+
+msgid "Sail close to the big duck."
+msgstr "Kör nära den stora ankan."
+
+msgid "Bring the duck back to the police landing."
+msgstr "Bogsera ankan tillbaka till polisbryggan."
+
+msgid "Quack! The duck family is home."
+msgstr "Kvack! Ankfamiljen är hemma."
+
+msgid "Ice cream for a snowman"
+msgstr "Glass till en snögubbe"
+
+msgid "Drive to the snowman at the square."
+msgstr "Kör till snögubben vid torget."
+
+msgid "Three scoops of snow, please!"
+msgstr "Tre kulor snö, tack!"
+
+msgid "Add a scoop of snow"
+msgstr "Lägg på en kula snö"
+
+msgid "Try strawberry"
+msgstr "Prova jordgubb"
+
+msgid "That gave me a pink moustache! Can I have a scoop of snow?"
+msgstr "Nu fick jag rosa mustasch! Kan jag få en kula snö?"
+
+msgid "Three scoops of snow! Thank you!"
+msgstr "Tre kulor snö! Tack!"
+
+msgid "The stubborn toy car"
+msgstr "Den envisa leksaksbilen"
+
+msgid "Drive the tow truck to the toy car at the square."
+msgstr "Kör bärgaren till leksaksbilen vid torget."
+
+msgid "Winch up the toy car"
+msgstr "Vinscha upp leksaksbilen"
+
+msgid "Toot-toot! The toy car is on the flatbed."
+msgstr "Tut tut! Leksaksbilen är på flaket."
+
+msgid "Pancake emergency"
+msgstr "Pannkaksutryckning"
+
+msgid "Drive the ladder truck to the café."
+msgstr "Kör stegbilen till kaféet."
+
+msgid "Raise the ladder"
+msgstr "Höj stegen"
+
+msgid "Flip the pancake"
+msgstr "Vänd pannkakan"
+
+msgid "Flippity-flop! The pancake is safely on its plate."
+msgstr "Plask och plätt! Pannkakan ligger tryggt på tallriken."
+
+msgid "Cushion party"
+msgstr "Kuddkalas"
+
+msgid "Drive through the cushion stacks and up the ramp!"
+msgstr "Kör genom kuddstaplarna och uppför rampen!"
+
+msgid "Here comes the giant sofa!"
+msgstr "Här kommer jättesoffan!"
+
+msgid "Poof! You landed on the sofa!"
+msgstr "Poff! Du landade i soffan!"
+
+msgid "Evening parade"
+msgstr "Kvällsparad"
+
+msgid "Honk at the three marked tram stops."
+msgstr "Tuta vid de tre markerade spårvagnshållplatserna."
+
+msgid "All three stops heard you! Choose the lead vehicle in the phone."
+msgstr "Alla tre hållplatser hörde dig! Välj ledarfordon i telefonen."
+
+msgid "Lead with the fire engine"
+msgstr "Led med brandbilen"
+
+msgid "Lead with the ice cream van"
+msgstr "Led med glassbilen"
+
+msgid "End the parade"
+msgstr "Avsluta paraden"
+
+msgid "The evening parade is over. Thanks for joining!"
+msgstr "Kvällsparaden är över. Tack för att du var med!"
+
+msgid "Honk here"
+msgstr "Tuta här"
+
+msgid "The parade is waiting for room. Try again in a moment."
+msgstr "Paraden väntar på att det ska bli plats. Försök igen om en stund."
+
+msgid "Honk at Västra torget, Lindparken and Verkstadstorget."
+msgstr "Tuta vid Västra torget, Lindparken och Verkstadstorget."
+
+msgid "Tow truck: I'm coming to pick you up and take you to the workshop."
+msgstr "Bärgaren: Jag kommer och hämtar dig och kör dig till verkstaden."
+
+msgid "Your vehicle has been repaired at the workshop."
+msgstr "Ditt fordon är lagat på verkstaden."
+
+msgid "Back up a little to let traffic through."
+msgstr "Backa lite så att trafiken kan komma förbi."
+
+msgid "Sjöstaden Garage"
+msgstr "Sjöstadens bilverkstad"

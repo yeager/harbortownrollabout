@@ -570,6 +570,11 @@ func purchase(shop: int, item: int) -> void:
 		order_recipe = (order_recipe+1) % MENUS[2].size()
 		_update_order_slip()
 		receipt_kind = ReceiptKind.ORDER_MATCH
+	game.latest_shop_receipt = {
+		"products": [SWEETS[bag_goods.x], SWEETS[bag_goods.y]] if pair else [product],
+		"amount": cost,
+		"order_matched": receipt_kind == ReceiptKind.ORDER_MATCH,
+	}
 	game._save_preferences()
 	_refresh_receipt()
 

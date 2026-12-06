@@ -20,7 +20,7 @@ cream = v.material("Warm ivory plate", (.91, .90, .82))
 reflector = v.material("Passive ruby reflector", (.43, .013, .021), .12, .32)
 
 def box(name, point, dimensions, finish, radius=.024):
-    return v.cube(name, point, dimensions, finish, radius, root)
+    return v.cube(name, point, dimensions, finish, min(radius,.40*min(dimensions)), root)
 
 def rod(name, a, b, radius, finish):
     a, b = Vector(a), Vector(b)
@@ -133,10 +133,29 @@ intake_cut.operation = "DIFFERENCE"
 intake_cut.object = intake_cutter
 bpy.ops.object.modifier_apply(modifier=intake_cut.name)
 bpy.data.objects.remove(intake_cutter, do_unlink=True)
+
+# Open the cabin above the floor while retaining the body rails and bonnet.
+cabin_cutter = v.cube("Cabin volume tool", (0, .38, 1.37), (1.29, 2.45, 1.26),
+                     None, .095, bevel_segments=4)
+bpy.context.view_layer.objects.active = body
+cabin_cut = body.modifiers.new("Passenger compartment", "BOOLEAN")
+cabin_cut.operation = "DIFFERENCE"
+cabin_cut.object = cabin_cutter
+bpy.ops.object.modifier_apply(modifier=cabin_cut.name)
+bpy.data.objects.remove(cabin_cutter, do_unlink=True)
+# Recess the inner sill locally for the outboard handbrake and retain the door skin.
+brake_clearance = v.cube("Parking brake clearance tool",(.674,-.276,.865),
+                         (.201,.388,.246),None,.021,bevel_segments=4)
+brake_pocket = body.modifiers.new("Outboard parking brake recess","BOOLEAN")
+brake_pocket.operation = "DIFFERENCE"
+brake_pocket.object = brake_clearance
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.modifier_apply(modifier=brake_pocket.name)
+bpy.data.objects.remove(brake_clearance, do_unlink=True)
 edge = body.modifiers.new("Soft body highlights","BEVEL")
 edge.width = .013
 edge.segments = 3
-body.modifiers.new("Body normals","WEIGHTED_NORMAL")
+normal_finish = body.modifiers.new("Body normals","WEIGHTED_NORMAL")
 
 # Trace the shut lines on the evaluated shell, including its rounded shoulder.
 bpy.context.view_layer.update()
@@ -469,7 +488,7 @@ grille_cut.operation = "DIFFERENCE"
 grille_cut.object = grille_cutter
 bpy.ops.object.modifier_apply(modifier=grille_cut.name)
 bpy.data.objects.remove(grille_cutter, do_unlink=True)
-v.mesh_from_rings("Wraparound rear bumper", [
+rear_bumper = v.mesh_from_rings("Wraparound rear bumper", [
     (1.665, .894, .315, .458, .475),
     (1.729, .907, .294, .501, .533),
     (1.836, .899, .275, .523, .552),
@@ -511,6 +530,27 @@ for side in (-1, 1):
     ], reflector, root)
 box("Rear bumper central rub strip", (0, 2.034, .408),
     (.965, .022, .035), v.RUBBER, .013)
+
+# Seat each sensor against the local curvature of the molded bumper.
+bumper_surface = rear_bumper.evaluated_get(bpy.context.evaluated_depsgraph_get())
+to_bumper = bumper_surface.matrix_world.inverted()
+sensor_face = v.material("Satin parking sensor diaphragm", (.074, .083, .085), .08, .47)
+for x in (-.815, -.528, .528, .815):
+    hit, point, normal, _ = bumper_surface.ray_cast(
+        to_bumper @ Vector((x, 2.2, .448)),
+        to_bumper.to_3x3() @ Vector((0, -1, 0)),
+    )
+    if not hit:
+        raise ValueError(f"Parking sensor misses rear bumper at {x:.3f}")
+    point = bumper_surface.matrix_world @ point
+    axis = (bumper_surface.matrix_world.to_3x3().inverted().transposed() @ normal).normalized()
+    for name, radius, depth, offset, finish in (
+        ("Rear parking sensor bezel", .020, .014, -.002, v.RUBBER),
+        ("Rear parking sensor diaphragm", .015, .005, .0055, sensor_face),
+    ):
+        part = v.cylinder(name, point + axis * offset, radius, depth, finish, False, 32, root)
+        part.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
+
 exhaust_angles = [step * math.tau / 40 for step in range(40)]
 v.profile_loft("Rolled exhaust outlet", [
     [(-.532 + width * math.cos(angle), depth, .238 + height * math.sin(angle))
@@ -581,7 +621,16 @@ v.profile_loft("Fait enamel badge", [
 logo = v.text_obj("Fait badge lettering", "FAIT", (-.040, -1.442, 1.030), .034,
                   cream, root=root, compact=True)
 logo.rotation_euler = (math.pi / 2, 0, 0)
-rod("Roof antenna",(0,.14,1.805),(0,.31,2.078),.009,v.DARK)
+v.profile_loft("Radio antenna rubber foot", [
+    [(width*math.cos(angle), -.235+depth*math.sin(angle), z)
+     for angle in (step*math.tau/24 for step in range(24))]
+    for z, width, depth in ((1.780,.047,.079),(1.802,.047,.077),
+                            (1.824,.036,.061),(1.837,.022,.042))
+], v.RUBBER, root)
+rod("Antenna mast collar",(0,-.224,1.826),(0,-.200,1.874),.014,v.METAL)
+rod("Antenna lower mast",(0,-.203,1.868),(0,-.066,2.052),.0085,v.DARK)
+rod("Antenna upper mast",(0,-.068,2.049),(0,.115,2.268),.0055,v.DARK)
+rod("Antenna capped tip",(0,.110,2.262),(0,.119,2.273),.007,v.RUBBER)
 for x, length in [(-.625, .535), (.055, .540)]:
     spindle = v.cylinder("Windscreen wiper spindle", (x, -1.270, 1.156),
                          .022, .024, v.RUBBER, False, 24, root)
@@ -655,6 +704,166 @@ pivot.rotation_euler.x = math.pi / 2
 rod("Rear wiper arm", (.253, 1.903, 1.140), (-.041, 1.905, 1.235), .013, v.DARK)
 rod("Rear wiper blade rail", (-.322, 1.899, 1.255), (.176, 1.899, 1.220), .012, v.DARK)
 rod("Rear wiper rubber edge", (-.322, 1.885, 1.249), (.176, 1.885, 1.214), .009, v.RUBBER)
+
+# The panoramic cabin exposes the central instrument pod and individual seats.
+dash_finish = v.material("Multum blue-grey dashboard plastic", (.067, .099, .115), .04, .63)
+cloth = v.material("Multum slate seat cloth", (.074, .116, .153), 0, .88)
+# Pack a repeating woven insert so the fabric is visible in the exported GLB.
+weave_size = 128
+weave = bpy.data.images.new("Multum woven seat insert", width=weave_size,
+                            height=weave_size, alpha=False)
+weave_pixels = []
+for y in range(weave_size):
+    for x in range(weave_size):
+        stripe = (.027 if x % 32 in range(5, 12) else 0)
+        stitch = .016 if (x + 2*(y//3)) % 6 < 3 else -.010
+        check = .017 if y % 16 < 5 and x % 32 in range(4, 17) else 0
+        weave_pixels.extend((.208+stripe+stitch+check,.279+stripe+stitch+check,
+                             .343+stripe+stitch+check,1.0))
+weave.pixels.foreach_set(weave_pixels)
+weave.pack()
+cloth_nodes = cloth.node_tree.nodes
+cloth_texture = cloth_nodes.new("ShaderNodeTexImage")
+cloth_texture.image = weave
+cloth_shader = next(node for node in cloth_nodes if node.type == "BSDF_PRINCIPLED")
+cloth.node_tree.links.new(cloth_texture.outputs["Color"],cloth_shader.inputs["Base Color"])
+bolster = v.material("Multum charcoal seat bolster", (.033, .045, .059), 0, .83)
+box("Cabin carpet", (0, .39, .755), (1.23, 2.33, .035), bolster, .012)
+box("Rounded dashboard", (0, -.995, 1.092), (1.51, .47, .24), dash_finish, .090)
+box("Central instrument hood", (0, -.917, 1.224), (.49, .274, .164), dash_finish, .063)
+box("Central instrument face", (0, -.769, 1.222), (.395, .026, .111), v.DARK, .009)
+for x in (-.116, 0, .116):
+    dial = v.cylinder("Central instrument dial", (x, -.750, 1.222),
+                      .043, .014, v.METAL, False, 24, root)
+    dial.rotation_euler.x = math.pi / 2
+    dial_face = v.cylinder("Central instrument dial face", (x, -.741, 1.222),
+                           .035, .010, v.DARK, False, 24, root)
+    dial_face.rotation_euler.x = math.pi / 2
+    needle = box("Instrument needle", (x, -.733, 1.222), (.004, .005, .050), v.PAINT_WHITE, .001)
+    needle.rotation_euler.y = .62
+for side in (-1, 1):
+    x = side*.584
+    box("Dashboard air vent bezel", (x, -.752, 1.115), (.235, .048, .098), v.DARK, .017)
+    for z in (1.085, 1.104, 1.123, 1.142):
+        box("Dashboard air vent blade", (x, -.725, z), (.193, .018, .008), dash_finish, .002)
+
+# The shift lever rises from a moulded pod on the fascia, beside the wheel.
+box("Shift console pod",(.196,-.758,1.034),(.232,.180,.135),dash_finish,.039)
+boot_rings = [
+    (1.082,-.710,.082,.062), (1.097,-.704,.077,.055),
+    (1.104,-.699,.062,.047), (1.112,-.694,.066,.049),
+    (1.121,-.689,.048,.036), (1.129,-.684,.052,.037),
+    (1.138,-.678,.034,.027), (1.146,-.674,.024,.021),
+]
+boot_angles = [i*math.tau/24 for i in range(24)]
+v.profile_loft("Shift console pleated boot", [
+    [(.196+rx*math.cos(angle),y+ry*math.sin(angle),z) for angle in boot_angles]
+    for z,y,rx,ry in boot_rings
+],v.RUBBER,root,unwrap=True)
+rod("Shift console steel lever",(.196,-.677,1.134),(.196,-.651,1.193),.012,v.METAL)
+v.profile_loft("Shift console gear knob", [
+    [(.196+r*math.cos(angle),-.651+r*.87*math.sin(angle),z) for angle in boot_angles]
+    for z,r in ((1.173,.019),(1.182,.035),(1.212,.037),(1.226,.025))
+],v.DARK,root,unwrap=True)
+for x in (.184,.196,.208):
+    rod("Shift console gear gate",(x,-.659,1.227),(x,-.643,1.227),.0014,v.METAL)
+rod("Shift console gear gate",(.184,-.651,1.227),(.208,-.651,1.227),.0014,v.METAL)
+
+box("Climate control panel",(-.205,-.751,1.043),(.373,.055,.116),v.DARK,.018)
+for x in (-.329,-.205,-.081):
+    dial = v.cylinder("Climate control rotary dial",(x,-.713,1.043),.038,.030,
+                      dash_finish,False,24,root)
+    dial.rotation_euler.x = math.pi/2
+    box("Climate control index",(x,-.696,1.065),(.005,.003,.013),v.PAINT_WHITE,.001)
+
+wheel_centre = (.465, -.694, 1.154)
+wheel_tilt = math.radians(67)
+rod("Cabin steering column", (wheel_centre[0], -.813, 1.112), wheel_centre, .033, v.DARK)
+bpy.ops.mesh.primitive_torus_add(major_segments=40, minor_segments=10,
+    location=wheel_centre, rotation=(wheel_tilt, 0, 0), major_radius=.172, minor_radius=.017)
+steering = bpy.context.object
+steering.name = "Cabin steering rim"
+steering.data.materials.append(v.RUBBER)
+for face in steering.data.polygons:
+    face.use_smooth = True
+steering.parent = root
+hub = box("Cabin steering hub",wheel_centre,(.159,.046,.110), v.DARK, .017)
+hub.rotation_euler.x = wheel_tilt - math.pi / 2
+for side in (-1, 1):
+    x, y, z = wheel_centre
+    rod("Cabin steering spoke", (x+side*.046, y, z), (x+side*.162, y, z), .018, v.DARK)
+buckle_plastic = v.material("Seat belt buckle polymer", (.024,.027,.030),0,.45)
+buckle_release = v.material("Seat belt release red", (.65,.024,.021),0,.51)
+for row, y in enumerate((-.13, .87)):
+    for x in (-.476, 0, .476):
+        box("Cabin seat pedestal", (x, y-.095, .853), (.282, .266, .184), v.DARK, .027)
+        box("Cabin seat cushion", (x, y-.122, .984), (.408, .386, .137), cloth, .045)
+        back = box("Cabin seatback", (x, y+.038, 1.194), (.417, .137, .447), bolster, .052)
+        back.rotation_euler.x = -.105
+        insert = box("Cabin seatback textile panel", (x, y-.035, 1.202),
+                     (.309, .034, .341), cloth, .012)
+        insert.rotation_euler.x = back.rotation_euler.x
+        for side in (-1, 1):
+            rod("Headrest post", (x+side*.067, y+.055, 1.388),
+                (x+side*.067, y+.063, 1.472), .009, v.METAL)
+        box("Cabin padded headrest", (x, y+.066, 1.488+row*.012),
+            (.237, .113, .146), bolster, .040)
+        # Mount each receiver next to its cushion, with the stalk rooted at the seat frame.
+        inward = 1 if x <= 0 else -1
+        buckle_x = x + inward*.227
+        buckle_y = y + (.067 if x > 0 else .009)
+        rod("Seat belt buckle stalk", (x+inward*.124,y-.032,.889),
+            (buckle_x,buckle_y,1.016), .014, v.DARK)
+        box("Seat belt buckle housing", (buckle_x,buckle_y,1.037),
+            (.041,.046,.069), buckle_plastic,.006)
+        box("Seat belt buckle latch opening", (buckle_x,buckle_y-.010,1.073),
+            (.028,.011,.007), v.DARK,.002)
+        box("Seat belt buckle release button", (buckle_x,buckle_y+.010,1.074),
+            (.030,.017,.007), buckle_release,.002)
+
+# The parking brake sits outboard of the driver, leaving the middle seat clear.
+brake_x = .720
+box("Parking brake floor bracket",(.661,-.182,.801),(.168,.198,.039),v.DARK,.013)
+box("Parking brake pivot cover",(brake_x,-.173,.842),(.075,.176,.088),dash_finish,.024)
+v.cylinder("Parking brake pivot pin",(brake_x,-.151,.857),.013,.079,v.METAL,
+           vertices=16,root=root)
+v.profile_loft("Parking brake pressed lever", [
+    [(brake_x+dx,y,z+dz) for dx,dz in ((-w,-h),(w,-h),(w,h),(-w,h))]
+    for y,z,w,h in ((-.139,.856,.011,.016),(-.193,.923,.014,.017),
+                    (-.245,1.010,.013,.012),(-.344,1.107,.011,.011))
+],v.DARK,root,unwrap=True)
+v.profile_loft("Parking brake textured grip", [
+    [(brake_x+w*math.cos(angle),y,z+h*math.sin(angle)) for angle in boot_angles]
+    for y,z,w,h in ((-.273,1.039,.014,.016),(-.282,1.050,.019,.019),
+                    (-.320,1.081,.023,.021),(-.389,1.133,.024,.021),
+                    (-.414,1.151,.021,.018),(-.422,1.155,.017,.014))
+],v.RUBBER,root,unwrap=True)
+release = v.cylinder("Parking brake release button",(brake_x,-.427,1.159),
+                     .0095,.016,v.METAL,False,16,root)
+release.rotation_euler.x = math.radians(51)
+
+# Unwrap the final shell, including the faces generated by the cuts and bevel.
+bpy.ops.object.select_all(action="DESELECT")
+body.select_set(True)
+bpy.context.view_layer.objects.active = body
+bpy.ops.object.modifier_apply(modifier=edge.name)
+bpy.ops.object.modifier_apply(modifier=normal_finish.name)
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=.008)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+uv_parts = [part for part in root.children_recursive
+            if part.type == "MESH" and not part.data.uv_layers]
+if uv_parts:
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in uv_parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = uv_parts[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
 v.export_vehicle(root,"multum.glb")
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR)/"Multum.blend"))

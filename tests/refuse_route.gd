@@ -6,7 +6,12 @@ func _initialize() -> void:
 func check_route() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game.vehicle_selector.get_child(game.REFUSE).pressed.emit()
+	var tile := game.vehicle_selector.get_child(game.REFUSE) as Button
+	if tile.text != "Garbage truck" or tile.accessibility_name.to_upper().contains("ECO 24"):
+		printerr("The refuse truck gallery card has outdated fleet lettering")
+		quit(1)
+		return
+	tile.pressed.emit()
 	game.start_button.pressed.emit()
 	var parked_truck: Node3D = game.parked_cars[game.REFUSE].get_child(0)
 	if not check_livery(game.vehicle_model, parked_truck):
@@ -35,6 +40,7 @@ func check_route() -> void:
 		quit(1)
 		return
 	game._save_checkpoint()
+	print("The villa bin was saved midway through the lift.")
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
@@ -45,15 +51,17 @@ func check_route() -> void:
 		printerr("An interrupted villa pickup must be available to retry at the curb")
 		quit(1)
 		return
+	print("The interrupted lift restored the bin to the curb.")
 	if not await check_villa_collection(game):
 		quit(1)
 		return
+	print("The villa route collected every recycling bin.")
 	var initial_points: int = game.delivery_points
 	var initial_wallet: int = game.wallet
 	var launch_speeds: Array[float] = []
 	for stop in 3:
 		if stop == 1:
-			game._save_checkpoint()
+			var completed_stop_pose: Transform3D = game.ambulance.global_transform
 			game.queue_free()
 			await process_frame
 			game = load("res://main.tscn").instantiate()
@@ -61,6 +69,24 @@ func check_route() -> void:
 			game._resume_road_checkpoint()
 			if game.emptied_villa_bins.size() != game.villa_refuse_bins.size():
 				printerr("Completed villa pickups must survive resuming the route")
+				quit(1)
+				return
+			if game.mission_index != 1 or game._vehicle_payload() != 400:
+				printerr("The first collection must survive the automatic checkpoint")
+				quit(1)
+				return
+			# Revisit the previous stop even if the saved vehicle pose required recovery.
+			var restored_receipts: PackedStringArray = game.phone.delivery_receipts.duplicate()
+			game.ambulance.global_transform = completed_stop_pose
+			game._help_at_target()
+			if game.mission_index != 1 or game._vehicle_payload() != 400 \
+					or game.wallet != initial_wallet + 10 or restored_receipts.size() != 1 \
+					or game.phone.delivery_receipts != restored_receipts \
+					or (game.refuse_lift and game.refuse_lift.is_running()):
+				printerr("Revisiting the completed stop changed route state. Step: ", game.mission_index,
+					", load: ", game._vehicle_payload(), ", coins: ", game.wallet, " expected ", initial_wallet + 10,
+					", receipts: ", game.phone.delivery_receipts, " restored ", restored_receipts,
+					", lift active: ", game.refuse_lift != null and game.refuse_lift.is_running())
 				quit(1)
 				return
 		game.ambulance.position = game._mission_destination()
@@ -73,8 +99,50 @@ func check_route() -> void:
 		launch_speeds.append(game.speed)
 		game.mouse_gas = false
 		game.speed = 0.0
+		var truck: Node3D = game.vehicle_model
+		var compactor: Node3D = truck.find_child("Compactor body", true, false)
+		var livery_poses: Dictionary[Node3D, Transform3D] = {}
+		for side in [-1, 1]:
+			for prefix in ["RefuseBadge", "RefuseWordmark", "RefuseSlogan"]:
+				var part := truck.get_node("%s%d" % [prefix, side]) as Node3D
+				livery_poses[part] = compactor.global_transform.affine_inverse() * part.global_transform
 		var curb: Vector3 = game.refuse_bins[stop].global_position if stop < 2 else Vector3.ZERO
-		game._help_at_target()
+		var parked_car: Node3D = game.parked_cars[3]
+		var parked_pose := parked_car.global_transform
+		var parked_visible := parked_car.visible
+		var nearby_car_bounds := AABB()
+		if stop == 0:
+			parked_car.global_basis = game.ambulance.global_basis
+			parked_car.global_position = curb + game.ambulance.global_basis.x * 3.5
+			parked_car.show()
+			nearby_car_bounds = parked_car.global_transform * game._model_bounds(parked_car, parked_car)
+		if stop == 1:
+			game.ambulance.rotation.y = -PI*.5
+			game.message_timer = 0
+			game._help_at_target()
+			if game.refuse_lift != null or game.mission_index != stop \
+					or game.status_label.text != tr(game.REFUSE_BIN_ALIGNMENT_HINT):
+				printerr("Facing the bin must show the alignment hint and leave the lift stopped")
+				quit(1)
+				return
+			var previous_gentle: bool = game.gentle_driving
+			game.gentle_driving = true
+			game.parked_at_target = game.HELP_DURATION*.5
+			game._update_arrival(game.HELP_DURATION)
+			if game.refuse_lift != null or not is_zero_approx(game.parked_at_target):
+				printerr("Automatic collection must reset its wait while the truck faces the bin")
+				quit(1)
+				return
+			game.ambulance.rotation.y = PI*.5
+			game._update_arrival(game.HELP_DURATION*.75)
+			if game.refuse_lift != null:
+				printerr("Automatic collection must allow a full wait after turning")
+				quit(1)
+				return
+			game._update_arrival(game.HELP_DURATION*.30)
+			game.gentle_driving = previous_gentle
+		else:
+			game._help_at_target()
 		if stop < 2:
 			var loading_pose: Transform3D = game.ambulance.transform
 			game.mouse_gas = true
@@ -87,15 +155,38 @@ func check_route() -> void:
 				printerr("Truck moved during bin lift")
 				quit(1)
 				return
-			await create_timer(1.25).timeout
 			var bin: Node3D = game.refuse_bins[stop]
 			var comb := game.vehicle_model.find_child("LoadingCombPivot", true, false) as Node3D
-			var loading_tooth := comb.find_child("Loading comb tooth*", false, false) as Node3D
-			if not loading_tooth or comb.rotation.x < deg_to_rad(140.0) or not bin.global_basis.y.is_equal_approx(comb.global_basis.y):
+			var teeth := comb.find_children("Loading comb tooth*", "MeshInstance3D", false, false)
+			var lid := bin.get_node("LidHinge") as Node3D
+			var cover := lid.get_node("Hinged lid") as MeshInstance3D
+			var walls: Array[AABB] = []
+			for part: MeshInstance3D in bin.find_children("*", "MeshInstance3D", false, false):
+				var bounds := part.transform * part.get_aabb()
+				if bounds.size.y > .7:
+					walls.append(bounds)
+			if teeth.size() != 16 or walls.size() != 4:
+				printerr("The clearance check needs all sixteen teeth and four bin walls")
+				quit(1)
+				return
+			var midpoint := create_timer(1.25)
+			while midpoint.time_left > 0.0:
+				await process_frame
+				if not bin_has_lift_clearance(bin, cover, teeth, walls):
+					quit(1)
+					return
+				if not livery_follows_body(compactor, livery_poses):
+					printerr("Side livery shifted relative to the compactor body during the lift")
+					quit(1)
+					return
+				if stop == 0 and (bin.global_transform * game._model_bounds(bin, bin)).intersects(nearby_car_bounds):
+					printerr("The bin clipped the parked car during lifting")
+					quit(1)
+					return
+			if comb.rotation.x < deg_to_rad(140.0) or not bin.global_basis.y.is_equal_approx(comb.global_basis.y):
 				printerr("The loaded bin did not tip with the comb and its teeth")
 				quit(1)
 				return
-			var lid := bin.get_node("LidHinge") as Node3D
 			if lid.rotation.x < deg_to_rad(85.0):
 				printerr("The bin lid did not open during tipping")
 				quit(1)
@@ -104,13 +195,32 @@ func check_route() -> void:
 				printerr("Bin did not lift above the loading edge")
 				quit(1)
 				return
-			await create_timer(1.45).timeout
+			var settling := create_timer(1.45)
+			while settling.time_left > 0.0:
+				await process_frame
+				if not bin_has_lift_clearance(bin, cover, teeth, walls):
+					quit(1)
+					return
+				if not livery_follows_body(compactor, livery_poses):
+					printerr("Side livery shifted relative to the compactor body during the lift")
+					quit(1)
+					return
+				if stop == 0 and (bin.global_transform * game._model_bounds(bin, bin)).intersects(nearby_car_bounds):
+					printerr("The bin clipped the parked car during lowering")
+					quit(1)
+					return
+			parked_car.global_transform = parked_pose
+			parked_car.visible = parked_visible
 			if not is_zero_approx(comb.rotation.x) or not is_zero_approx(lid.rotation.x) or not bin.visible or bin.global_position.distance_to(curb) > .01 or absf(bin.rotation.x) > .01:
 				printerr("Bin did not return upright to the curb")
 				quit(1)
 				return
 		if game.mission_index != stop + 1:
 			printerr("Garbage truck stop failed: ", stop)
+			quit(1)
+			return
+		if stop < 2 and not check_next_stop(game):
+			printerr("The marker and phone must direct the driver to the next stop after pickup ", stop + 1)
 			quit(1)
 			return
 	if not (launch_speeds[0] > launch_speeds[1] and launch_speeds[1] > launch_speeds[2] and launch_speeds[2] > 0):
@@ -133,6 +243,36 @@ func check_route() -> void:
 		return
 	game._finish_quit()
 
+func check_next_stop(game: Node3D) -> bool:
+	var next_stop: Vector3 = game._mission_destination() + Vector3.UP * .05
+	var next_job: String = game._vehicle_tasks()[game._mission_stop()]
+	return game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(next_stop) \
+		and game.phone.current_job == next_job
+
+func bin_has_lift_clearance(bin: Node3D, cover: MeshInstance3D, teeth: Array[Node], walls: Array[AABB]) -> bool:
+	var to_bin := bin.global_transform.affine_inverse()
+	var cover_bounds := (to_bin * cover.global_transform) * cover.get_aabb()
+	for wall in walls:
+		# The cover can touch the wall at its hinge.
+		var contact := wall.intersection(cover_bounds).size
+		if minf(contact.y, contact.z) > .001:
+			printerr("The lid clipped a bin wall")
+			return false
+	for tooth: MeshInstance3D in teeth:
+		var tooth_bounds := (to_bin * tooth.global_transform) * tooth.get_aabb()
+		for wall in walls:
+			if wall.intersects(tooth_bounds):
+				printerr("A comb tooth clipped a bin wall")
+				return false
+	return true
+
+func livery_follows_body(body: Node3D, expected: Dictionary[Node3D, Transform3D]) -> bool:
+	var inverse := body.global_transform.affine_inverse()
+	for part in expected:
+		if not part.is_visible_in_tree() or not (inverse * part.global_transform).is_equal_approx(expected[part]):
+			return false
+	return true
+
 func check_livery(driven: Node3D, parked: Node3D) -> bool:
 	var slogans: Array[Label3D] = []
 	for truck in [driven, parked]:
@@ -143,7 +283,8 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 			var badge := truck.get_node_or_null("RefuseBadge%d" % side) as Sprite3D
 			var wordmark := truck.get_node_or_null("RefuseWordmark%d" % side) as Label3D
 			var slogan := truck.get_node_or_null("RefuseSlogan%d" % side) as Label3D
-			if not badge or not badge.texture or not wordmark or wordmark.text != "SJÖSTADEN" or not slogan:
+			if not badge or not badge.texture or badge.texture.resource_path != "res://art/refuse_logo.svg" \
+					or not wordmark or wordmark.text != "SJÖSTADEN" or not slogan:
 				printerr("Missing side livery on ", truck.name)
 				return false
 			for part: Node3D in [badge, wordmark, slogan]:
@@ -151,6 +292,10 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 					printerr("Refuse livery must face out from both panels")
 					return false
 			slogans.append(slogan)
+		for label: Label3D in truck.find_children("*", "Label3D", true, false):
+			if label.text.to_upper().contains("ECO 24"):
+				printerr("The old fleet lettering returned in a refuse truck label")
+				return false
 	var original_locale := TranslationServer.get_locale()
 	var valid := true
 	for locale in ["en", "sv", "de", "es", "fi", "fr", "nb"]:
@@ -161,6 +306,27 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 			if width * slogan.pixel_size > 2.65 or (locale != "en" and translated == slogan.text):
 				printerr("Refuse slogan is untranslated or extends off the panel in ", locale)
 				valid = false
+		for truck in [driven, parked]:
+			for side in [-1, 1]:
+				var badge := truck.get_node("RefuseBadge%d" % side) as Sprite3D
+				var title := truck.get_node("RefuseWordmark%d" % side) as Label3D
+				var slogan := truck.get_node("RefuseSlogan%d" % side) as Label3D
+				var title_font := title.font if title.font else ThemeDB.fallback_font
+				var slogan_font := slogan.font if slogan.font else ThemeDB.fallback_font
+				var title_height := (title_font.get_height(title.font_size) + title.outline_size*2) * title.pixel_size
+				var slogan_height := (slogan_font.get_height(slogan.font_size) + slogan.outline_size*2) * slogan.pixel_size
+				if title.position.y - slogan.position.y <= (title_height + slogan_height)*.5:
+					printerr("The two lines of refuse livery overlap on ", truck.name)
+					valid = false
+				for prefix in ["RefuseWordmark", "RefuseSlogan"]:
+					var label := truck.get_node("%s%d" % [prefix, side]) as Label3D
+					var font := label.font if label.font else ThemeDB.fallback_font
+					var width := font.get_string_size(label.atr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+					var badge_width := badge.texture.get_width()*badge.pixel_size
+					var label_width := (width + label.outline_size*2)*label.pixel_size
+					if absf(badge.position.z-label.position.z) - (badge_width+label_width)*.5 <= .10:
+						printerr("Refuse livery overlaps or crowds the logo in ", locale, " on ", truck.name)
+						valid = false
 	TranslationServer.set_locale(original_locale)
 	return valid
 
@@ -195,6 +361,7 @@ func check_villa_collection(game) -> bool:
 					return false
 			collection_order.append(index)
 	game.traffic_data.clear()
+	var last_lift_frame := -1
 	for index in collection_order:
 		var bin: Node3D = game.villa_refuse_bins[index]
 		if not bin.is_visible_in_tree():
@@ -236,6 +403,10 @@ func check_villa_collection(game) -> bool:
 		if game.status_label.text != game._movement_hint(tr("Press {help} to empty the bin.")):
 			printerr("Villa collection must show the active help control")
 			return false
+		# At each villa the middle and last bins are collected without yielding a frame.
+		if index % symbols.size() == 2 and (last_lift_frame != Engine.get_process_frames() or game.refuse_lift != null):
+			printerr("The next bin must be ready on the same frame the preceding lift finishes")
+			return false
 		game._help_at_target()
 		if not game.refuse_lift or not game.refuse_lift.is_running():
 			printerr("The villa bin did not engage the loader: ", bin.name)
@@ -267,6 +438,19 @@ func check_villa_collection(game) -> bool:
 			Input.action_press("ui_up")
 			game.mouse_gas = true
 		await game.refuse_lift.finished
+		last_lift_frame = Engine.get_process_frames()
+		if bin == game.villa_refuse_bins.front():
+			await process_frame
+			if game.phone.handset.visible:
+				game.phone.toggle()
+			game._change_seat()
+			if not game.walker.visible:
+				printerr("The driver cannot leave even after the lift has finished: ", game.message, " paused ", game.paused, " speed ", game.speed)
+				return false
+			game._change_seat()
+			if game.walker.visible or game.vehicle_index != game.REFUSE or game._nearby_villa_bin() == bin:
+				printerr("Re-entering the refuse truck lost collection progress")
+				return false
 		if check_pedal_release:
 			game._drive(1.0 / 60.0)
 			if not is_zero_approx(game.speed):

@@ -25,6 +25,9 @@ func check_response() -> void:
 		return
 	game._start_game()
 	game.set_process(false)
+	if not check_city_high_beams(game):
+		quit(1)
+		return
 	game.ambulance.hide()
 	game.traffic_data.clear()
 	game.lights_on = true
@@ -74,6 +77,8 @@ func check_response() -> void:
 					printerr("Traffic ambulance grille lights did not follow the light setting")
 					quit(1)
 					return
+			assert(response_lights.high_beams.visible == (mode == 0 and phase == 0.0))
+	assert(not civilian.actor.has_node("Emergency high beams"))
 	game.traffic_light_mode = 0
 	var route := Curve3D.new()
 	route.add_point(Vector3(-58, 0, 2.35))
@@ -92,7 +97,21 @@ func check_response() -> void:
 	var passed := false
 	var peak_pitch := 1.0
 	for tick in 200:
+		var old_distance: Array[float] = []
+		var old_wheel_bases: Array[Array] = []
+		for item: Dictionary in [civilian,ambulance]:
+			assert(item.wheels.size() == 4)
+			old_distance.append(item.distance)
+			old_wheel_bases.append(item.wheels.map(func(wheel: Node3D) -> Basis: return wheel.basis))
 		game._update_traffic(.05)
+		for index in 2:
+			var item: Dictionary = [civilian,ambulance][index]
+			var travel := fposmod(item.distance-old_distance[index],route.get_baked_length())
+			for wheel_index in item.wheels.size():
+				var wheel: Node3D = item.wheels[wheel_index]
+				var roll := Basis(Vector3.RIGHT,travel/float(wheel.get_meta("radius")))
+				assert(wheel.basis.is_equal_approx(old_wheel_bases[index][wheel_index]*roll),
+					"Traffic wheels did not follow travel during the emergency pass")
 		game._update_traffic_signals(.05)
 		peak_pitch = maxf(peak_pitch, response_lights.siren.pitch_scale)
 		moved_aside = moved_aside or float(civilian.get("yield_offset", 0.0)) > 1.5
@@ -166,6 +185,64 @@ func check_response() -> void:
 		quit(1)
 		return
 	print("The player ambulance also passed the red light with blue lights and no siren.")
+	for service: int in [0, 1, 2, game.XC60_POLICE, game.LADDER_TRUCK]:
+		game.vehicle_index = service
+		game._load_vehicle_model()
+		var high_beams: Node3D = game.player_high_beams
+		var pattern: String = game.EMERGENCY_HEADLAMP_PATTERNS[service]
+		var lenses: Array[Node] = game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false)
+		var normal_finishes := {}
+		var lens_span := AABB()
+		for lens: MeshInstance3D in lenses:
+			var local_bounds: AABB = (game.ambulance.global_transform.affine_inverse() * lens.global_transform) * lens.get_aabb()
+			lens_span = local_bounds if normal_finishes.is_empty() else lens_span.merge(local_bounds)
+			normal_finishes[lens] = lens.get_active_material(0)
+		if lens_span.position.x >= -.2 or lens_span.end.x <= .2 or high_beams.get_child_count() < 2:
+			printerr("Missing paired high beams for ", service, " lens bounds ", lens_span)
+			quit(1)
+			return
+		game.lights_on = true
+		for state in [
+			{"phase": 0.0, "pulse": true},
+			{"phase": .5},
+			{"phase": 0.0, "steady": true},
+			{"phase": 0.0, "calm": true},
+			{"phase": 0.0, "paused": true},
+			{"phase": 0.0, "pulse": true},
+			{"phase": 0.0, "siren_only": true},
+		]:
+			game.light_phase = state.phase
+			game.steady_player_lights = state.get("steady", false)
+			game.calm_mode = state.get("calm", false)
+			game.paused = state.get("paused", false)
+			game.sound_on = state.get("siren_only", false)
+			game.lights_on = not game.sound_on
+			game._update_emergency_lights()
+			var pulsing: bool = state.get("pulse", false)
+			assert(high_beams.visible == pulsing)
+			for lens: MeshInstance3D in lenses:
+				var active: StandardMaterial3D = lens.get_active_material(0)
+				assert((active != normal_finishes[lens]) == pulsing)
+				if pulsing:
+					assert(active.emission_enabled and active.emission_energy_multiplier > 1.0)
+		# Switch the blue lights off during a pulse with the siren also off.
+		game.sound_on = false
+		game.light_phase = 0.0
+		game._toggle_lights()
+		assert(game.lights_on and high_beams.visible)
+		game._toggle_pause()
+		assert(game.paused and not high_beams.visible)
+		for lens: MeshInstance3D in lenses:
+			assert(lens.get_active_material(0) == normal_finishes[lens])
+		game._toggle_pause()
+		assert(not game.paused and high_beams.visible)
+		game._toggle_lights()
+		assert(not game.lights_on and not high_beams.visible)
+		for lens: MeshInstance3D in lenses:
+			assert(lens.get_active_material(0) == normal_finishes[lens])
+	game.sound_on = false
+	game.lights_on = true
+	print("High-beam pulses verified for all five player emergency vehicles and for emergency traffic.")
 	for service in range(3):
 		game.vehicle_index = service
 		game._load_vehicle_model()
@@ -512,4 +589,120 @@ func check_response() -> void:
 		quit(1)
 		return
 	print("A-tractor speed, repeated horn at green and nearby police stop verified.")
-	quit()
+	game.traffic_data.clear()
+	game.emergency_traffic.clear()
+	game._change_mission_vehicle(game.LADDER_TRUCK)
+	game.ambulance.transform = Transform3D(Basis.looking_at(Vector3.RIGHT), Vector3(-50, 0, 2.35))
+	game.ambulance.show()
+	game.walker.hide()
+	game._load_vehicle_model()
+	game.speed = 0.0
+	game.sound_on = true
+	game.lights_on = false
+	game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.QUATTRO], -36, 2.35, 1, 5.0)
+	var lead_car: Dictionary = game.traffic_data.back()
+	lead_car.route = straight
+	lead_car.distance = 64.0
+	game._place_traffic(lead_car)
+	game._update_traffic(.05)
+	if game._player_emergency_response() or float(lead_car.get("yield_target", 0.0)) != 0.0:
+		printerr("Engine sound alone must not make traffic yield to the ladder truck")
+		quit(1)
+		return
+	game._toggle_lights()
+	for tick in 20:
+		game._update_traffic(.05)
+	if not game._player_emergency_response() or float(lead_car.get("yield_offset", 0.0)) < 1.0:
+		printerr("Traffic did not move over for the ladder truck's blue lights")
+		quit(1)
+		return
+	game._toggle_lights()
+	for tick in 25:
+		game._update_traffic(.05)
+	if game._player_emergency_response() or not is_zero_approx(float(lead_car.get("yield_offset", 0.0))):
+		printerr("Traffic did not return to its lane after the ladder truck's blue lights went off")
+		quit(1)
+		return
+	print("Traffic moved over for the ladder truck's blue lights and returned when they switched off.")
+	lead_car.actor.hide()
+	game.traffic_data.clear()
+	game.ambulance.position = Vector3(-30, 0, 2.35)
+	game.allow_red_lights = false
+	game.street_signals.phase = 3
+	game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.QUATTRO], 0, 2.35, 1, 0.0)
+	var stalled_car: Dictionary = game.traffic_data.back()
+	game._toggle_lights()
+	game._update_siren()
+	game.siren_player.pitch_scale = 1.0
+	game.mouse_gas = true
+	for tick in 130:
+		game._drive(.05)
+		if game.waiting_for_clear_crossing:
+			break
+	if not game.waiting_for_clear_crossing or game.ambulance.position.x + game.front_reach >= -5.0:
+		printerr("The responding ladder truck did not wait before the occupied crossing")
+		quit(1)
+		return
+	if not game.siren_player.playing or not is_equal_approx(game.siren_player.pitch_scale, 1.0):
+		printerr("The ladder truck diesel loop reacted to the crossing like a siren")
+		quit(1)
+		return
+	stalled_car.actor.hide()
+	game.traffic_data.clear()
+	for tick in 130:
+		game._drive(.05)
+		if game.ambulance.position.x > 5.0:
+			break
+	game.mouse_gas = false
+	if game.ambulance.position.x <= 5.0 or game.waiting_for_clear_crossing:
+		printerr("The responding ladder truck did not continue when the crossing cleared")
+		quit(1)
+		return
+	print("The ladder truck waited for an occupied junction and continued once it cleared.")
+	game.siren_player.stop()
+	game._finish_quit(false)
+
+
+func check_city_high_beams(game: Node) -> bool:
+	var models: Array[int] = [0, 1, 2, game.XC60_POLICE]
+	if game.emergency_traffic.size() != models.size():
+		printerr("Update the city high-beam check for the current emergency fleet")
+		return false
+	var phases := PackedFloat32Array()
+	var normal_finishes := {}
+	var groups: Array[Node3D] = []
+	var saved_mode: int = game.traffic_light_mode
+	game.traffic_light_mode = 2
+	game._update_traffic_signals(0.0)
+	for service in models.size():
+		var unit: Dictionary = game.emergency_traffic[service]
+		var pattern: String = game.EMERGENCY_HEADLAMP_PATTERNS[models[service]]
+		var lenses: Array[Node] = unit.traffic.model.find_children(pattern, "MeshInstance3D", true, false)
+		if lenses.is_empty() or unit.high_beams.get_child_count() == 0:
+			printerr("Missing city traffic high beams for vehicle ", models[service])
+			return false
+		phases.append(unit.phase)
+		groups.append(unit.high_beams)
+		for lens: MeshInstance3D in lenses:
+			normal_finishes[lens] = lens.get_active_material(0)
+	for mode in [0, 1, 2]:
+		game.traffic_light_mode = mode
+		for phase in [0.0, .2, .5]:
+			for unit: Dictionary in game.emergency_traffic:
+				unit.phase = phase
+			game._update_traffic_signals(0.0)
+			var pulsing: bool = mode == 0 and phase == 0.0
+			for beams in groups:
+				if beams.visible != pulsing:
+					printerr("City traffic did not follow its emergency lighting setting")
+					return false
+			for lens: MeshInstance3D in normal_finishes:
+				if (lens.get_active_material(0) != normal_finishes[lens]) != pulsing:
+					printerr("City traffic failed to restore or pulse a headlamp lens: ", lens.name)
+					return false
+	for service in models.size():
+		game.emergency_traffic[service].phase = phases[service]
+	game.traffic_light_mode = saved_mode
+	game._update_traffic_signals(0.0)
+	print("City ambulance, both police cars and fire truck pulsed and restored their high beams.")
+	return true

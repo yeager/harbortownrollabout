@@ -135,16 +135,45 @@ func check() -> void:
 		printerr("Re-entering the excavator should keep it parked until a pedal is pressed")
 		quit(1)
 		return
+	if not check_focus_loss(game, game.excavator):
+		quit(1)
+		return
+	game.mode = "menu"
+	game.vehicle_selector.get_child(0).pressed.emit()
+	game.start_button.pressed.emit()
+	if not check_focus_loss(game, game.ambulance):
+		quit(1)
+		return
+	game._finish_quit()
+
+func check_focus_loss(game, vehicle: Node3D) -> bool:
 	# A release outside the game window may never reach the viewport.
 	pedal(MOUSE_BUTTON_LEFT, true)
 	drag(-90, MOUSE_BUTTON_MASK_LEFT)
 	if not game.mouse_gas or game.mouse_steering >= 0:
 		printerr("Expected active mouse driving before switching windows")
-		quit(1)
-		return
+		return false
 	game.notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	if not game.paused or game.mouse_gas or not is_zero_approx(game.mouse_steering):
 		printerr("Switching windows must pause play and release mouse driving inputs")
-		quit(1)
-		return
-	game._finish_quit()
+		return false
+	# Keep the original mouse release outside the viewport, including on resume.
+	game.notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN)
+	if not game.paused:
+		printerr("Returning to the window unexpectedly resumed driving")
+		return false
+	game._toggle_pause()
+	var resumed_position: Vector3 = vehicle.global_position
+	game._process(.05)
+	if game.paused or game.mouse_gas or not vehicle.global_position.is_equal_approx(resumed_position):
+		printerr("Resuming restored the accelerator released by focus loss")
+		return false
+	pedal(MOUSE_BUTTON_LEFT, true)
+	for frame in 8:
+		game._process(.05)
+	if not game.mouse_gas or vehicle.global_position.distance_to(resumed_position) < .1:
+		printerr("A fresh mouse press after focus loss must accelerate the vehicle")
+		return false
+	pedal(MOUSE_BUTTON_LEFT, false)
+	print("Focus loss released the accelerator and a fresh press restored driving after resume.")
+	return true

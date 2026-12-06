@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c08o22jofbb30"
+path="res://.godot/imported/Chocolate junto al muelle (ES).mp3-6e63d9212ee089f6a2dda2302aab5381.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Chocolate junto al muelle (ES).mp3"
+dest_files=["res://.godot/imported/Chocolate junto al muelle (ES).mp3-6e63d9212ee089f6a2dda2302aab5381.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

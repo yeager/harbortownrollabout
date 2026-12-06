@@ -3,10 +3,32 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+
+def finish_wheel_rim(rim):
+    # Apply the final bevel before removing slivers from the ventilation cuts.
+    bpy.context.view_layer.objects.active = rim
+    bevel = rim.modifiers.new("Rounded ventilation edges", "BEVEL")
+    bevel.width = .0013
+    bevel.segments = 2
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    clean_cut_mesh(rim)
+    rim.modifiers.new("Rim face normals", "WEIGHTED_NORMAL")
+
+
+def clean_cut_mesh(part):
+    mesh = bmesh.new()
+    mesh.from_mesh(part.data)
+    bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.00001)
+    bmesh.ops.triangulate(mesh, faces=list(mesh.faces))
+    bmesh.ops.dissolve_degenerate(mesh, edges=list(mesh.edges), dist=.00001)
+    mesh.to_mesh(part.data)
+    mesh.free()
+    part.data.update()
 
 v.clear_scene()
 root = bpy.data.objects.new("Vovlo 434", None)
@@ -22,7 +44,7 @@ ivory = v.material("Ivory plate", (.9, .87, .78))
 mirror_glass = v.material("Mirror glass", (.48, .56, .59), .9, .12)
 
 def box(name, location, dimensions, material, bevel=.012):
-    return v.cube(name, location, dimensions, material, bevel, root)
+    return v.cube(name, location, dimensions, material, min(bevel,.40*min(dimensions)), root)
 
 def text(name, value, position, size, facing_rear=False, material=v.METAL):
     label = v.text_obj(name, value, position, size, material, root=root, flat=True)
@@ -433,10 +455,7 @@ for side in (-1, 1):
             opening.object = cutter
             bpy.ops.object.modifier_apply(modifier=opening.name)
             bpy.data.objects.remove(cutter, do_unlink=True)
-        rim_edge = rim.modifiers.new("Rounded ventilation edges", "BEVEL")
-        rim_edge.width = .0013
-        rim_edge.segments = 2
-        rim.modifiers.new("Rim face normals", "WEIGHTED_NORMAL")
+        finish_wheel_rim(rim)
         v.cylinder("Wheel hub cap", (side * .814, y, .287),
                    .067, .026, v.DARK, vertices=40, root=root)
         for n in range(4):
@@ -574,9 +593,25 @@ for x in (-.145, .145):
             (reach,.003),(-.005,.003))]
         for offset,reach,drop in diffuser_stations
     ],ivory,root)
+# Fold the pressed end seams into the casing profile so they follow the shell.
+muffler_finish = v.material("Aluminised silencer steel", (.32, .33, .32), .62, .47)
+silencer_sections = [
+    (1.505, .087, .040), (1.514, .113, .052), (1.522, .117, .054),
+    (1.530, .111, .050), (1.747, .111, .050), (1.755, .117, .054),
+    (1.763, .113, .052), (1.772, .087, .040),
+]
+v.profile_loft("Rear silencer pressed shell", [
+    [(-.425 + width * math.cos(angle), y, .168 + height * math.sin(angle))
+     for angle in (math.tau * step / 32 for step in range(32))]
+    for y, width, height in silencer_sections
+], muffler_finish, root, unwrap=True)
+v.pipe("Rear silencer inlet", [
+    (-.29, 1.31, .213), (-.33, 1.39, .186), (-.40, 1.46, .169), (-.425, 1.52, .168),
+], .022, muffler_finish, root)
 # Turn the rolled end back into the tube so the outlet remains open.
 exhaust_stations = [
-    (1.79, -.46, .282, .025), (1.98, -.46, .253, .025),
+    (1.766, -.46, .168, .025), (1.86, -.46, .20, .025),
+    (1.98, -.46, .247, .025),
     (2.202, -.48, .248, .027), (2.213, -.48, .248, .025),
     (2.213, -.48, .248, .021),
 ]
@@ -593,8 +628,24 @@ v.profile_loft("Dark exhaust bore", [
 v.cylinder("Exhaust bore shadow", (-.48, 2.103, .248), .020, .005,
            v.RUBBER, axis_x=False, vertices=32, root=root).rotation_euler.x = math.pi / 2
 badge_finish = v.material("Satin hatch lettering", (.64, .66, .65), .35, .38)
-text("Vovlo hatch badge", "VOVLO", (.575, 2.025, .805), .051, True, badge_finish)
-text("434 hatch badge", "434", (-.421, 2.025, .805), .051, True, badge_finish)
+badge_backing = v.material("Textured charcoal badge backing", (.036, .040, .038), .1, .53)
+for words, x in (("VOVLO", .575), ("434", -.421)):
+    label = v.text_obj(f"{words.title()} hatch badge", words, (x, 2.0335, .805), .051,
+                       badge_finish, root=root, flat=True)
+    label.rotation_euler = (math.pi / 2, 0, math.pi)
+    vertices = label.data.vertices
+    left = min(vertex.co.x for vertex in vertices)
+    right = max(vertex.co.x for vertex in vertices)
+    bottom = min(vertex.co.y for vertex in vertices)
+    top = max(vertex.co.y for vertex in vertices)
+    width, height = right - left, top - bottom
+    uv = label.data.uv_layers.active or label.data.uv_layers.new()
+    for loop in label.data.loops:
+        point = vertices[loop.vertex_index].co
+        uv.uv[loop.index].vector = ((point.x - left) / width, (point.y - bottom) / height)
+    centre = (x - (left + right) * .5, 2.025, .805 + (bottom + top) * .5)
+    box(f"{words.title()} hatch badge backing", centre, (width + .016, .014, height + .014),
+        badge_backing, .004)
 box("Hatch latch gasket", (0, 2.018, .782), (.072, .015, .078), v.RUBBER, .006)
 box("Hatch latch surround", (0, 2.029, .782), (.058, .013, .067), badge_finish, .004)
 box("Hatch latch insert", (0, 2.036, .782), (.045, .009, .055), v.DARK, .003)
@@ -688,25 +739,200 @@ for side in (-1, 1):
         cut_cabin_opening(opening, Vector((-side * .52, 0, 0)))
 
 # Cabin furnishings sit below the window sills, with headrests visible through the glass.
+footwell = v.mesh_from_rings("Passenger compartment cutter", [
+    (-.647,.617,.385,1.08,1.11),(-.47,.665,.385,1.10,1.13),
+    (.86,.660,.385,1.10,1.13),(1.38,.575,.415,1.05,1.08),
+], paint, root, bevel=0)
+for panel in (shell, cabin):
+    if panel is cabin:
+        # Bury the upper cut edge behind the lower sill without a shared plane.
+        footwell.scale.x = 1.012
+        footwell.scale.y = 1.008
+    cavity = panel.modifiers.new("Passenger compartment", "BOOLEAN")
+    cavity.operation = "DIFFERENCE"
+    cavity.object = footwell
+    panel.modifiers.move(len(panel.modifiers)-1, 0)
+    bpy.context.view_layer.objects.active = panel
+    bpy.ops.object.modifier_apply(modifier=cavity.name)
+bpy.data.objects.remove(footwell, do_unlink=True)
+
 seat_cloth = v.material("Brown woven seat cloth", (.15, .088, .052), 0, .86)
 seat_insert = v.material("Warm brown seat insert", (.22, .137, .080), 0, .91)
 shelf_felt = v.material("Charcoal luggage shelf felt", (.045, .035, .028), 0, .93)
+box("Cabin carpet", (0,.21,.401), (1.22,1.57,.026), shelf_felt, .007)
 for x in (-.355, .355):
     box("Front seat cushion", (x, -.14, .59), (.43, .44, .105), seat_cloth, .048)
     backrest = box("Front seat back", (x, .125, .83), (.44, .115, .46), seat_cloth, .044)
     backrest.rotation_euler.x = -.14
     insert = box("Front seat cloth insert", (x, .068, .82), (.31, .023, .32), seat_insert, .011)
     insert.rotation_euler.x = backrest.rotation_euler.x
-    box("Front seat headrest", (x, .151, 1.12), (.213, .102, .143), seat_cloth, .038)
+    for side in (-1, 1):
+        rail = box("Front seat slider rail", (x+side*.143,-.126,.434),
+                   (.044,.358,.051), v.DARK,.009)
+        box("Front seat slider riser", (rail.location.x,-.093,.493),
+            (.062,.256,.100), v.DARK,.009)
+        bolster = box("Front seat padded side bolster", (x+side*.176,.070,.817),
+                      (.082,.070,.315), seat_cloth,.028)
+        bolster.rotation_euler.x = backrest.rotation_euler.x
+    headrest_path = [Vector((x+dx,.151,z)) for dx,z in (
+        (-.083,1.025),(-.083,1.109),(-.077,1.138),(-.057,1.155),
+        (-.027,1.162),(.027,1.162),(.057,1.155),(.077,1.138),
+        (.083,1.109),(.083,1.025),
+    )]
+    headrest_sections = []
+    for index, center in enumerate(headrest_path):
+        tangent = (headrest_path[min(index+1,len(headrest_path)-1)] -
+                   headrest_path[max(0,index-1)]).normalized()
+        across = tangent.cross(Vector((0,1,0)))
+        headrest_sections.append([
+            center + .027 * math.cos(angle) * across + Vector((0,.042*math.sin(angle),0))
+            for angle in (math.tau*i/20 for i in range(20))
+        ])
+    v.profile_loft("Open padded front headrest", headrest_sections, seat_cloth, root, unwrap=True)
 box("Rear bench cushion", (0, .684, .64), (1.12, .39, .118), seat_cloth, .052)
 box("Rear bench back", (0, .899, .822), (1.12, .13, .35), seat_cloth, .047)
 box("Luggage shelf", (0, 1.20, .988), (1.20, .50, .043), shelf_felt, .018)
 
 dashboard = v.material("Matte brown dashboard vinyl", (.055, .041, .030), 0, .78)
+door_vinyl = v.material("Cabin door textured vinyl", (.105,.067,.042), 0,.82)
+for side in (-1, 1):
+    box("Interior door card", (side*.653,-.117,.678),
+        (.064,1.010,.421), door_vinyl,.023)
+    box("Interior door cloth insert", (side*.616,-.097,.751),
+        (.021,.744,.173), seat_insert,.007)
+    box("Door inner window sill", (side*.639,-.115,.891),
+        (.080,.967,.031), dashboard,.011)
+    for y in (-.310,.014):
+        box("Interior door pull mount", (side*.597,y,.740),
+            (.062,.070,.062), dashboard,.013)
+    box("Interior padded door pull", (side*.560,-.148,.744),
+        (.054,.363,.067), door_vinyl,.018)
+    box("Door pocket outer lip", (side*.585,-.125,.546),
+        (.024,.609,.085), door_vinyl,.008)
+    box("Door pocket bottom", (side*.604,-.126,.508),
+        (.052,.610,.030), dashboard,.007)
+    for y in (-.420,.171):
+        box("Door pocket end", (side*.604,y,.552),
+            (.052,.027,.090), door_vinyl,.007)
+    v.cylinder("Window crank base", (side*.614,-.439,.737),
+               .029,.028,dashboard,True,20,root)
+    crank = box("Window crank lever", (side*.593,-.417,.714),
+                (.027,.070,.017),v.METAL,.007)
+    crank.rotation_euler.x = -.76
+    v.cylinder("Window crank knob", (side*.574,-.395,.691),
+               .016,.028,dashboard,True,16,root)
 dial_glass = v.material("Smoked gauge faces", (.095, .104, .099), .05, .34)
 box("Dashboard", (0, -.576, .951), (1.27, .26, .108), dashboard, .035)
+
+# The central tunnel tapers between the seat cushions and widens under the dash.
+v.profile_loft("Center console tunnel", [
+    [(-width, y, .408), (width, y, .408), (width, y, height-.025),
+     (width-.022, y, height), (-width+.022, y, height), (-width, y, height-.025)]
+    for y, width, height in ((-.595,.13,.69),(-.49,.128,.632),(-.28,.116,.579),
+                             (-.15,.106,.551),(.105,.098,.519),(.19,.084,.480))
+], dashboard, root, unwrap=True)
+box("Shifter bezel", (0,-.335,.594), (.16,.171,.025), v.DARK, .018)
+boot_sections = []
+for height, width, depth in ((.602,.072,.077),(.617,.067,.070),(.624,.051,.056),
+                             (.639,.050,.053),(.646,.034,.038),(.663,.027,.031),
+                             (.670,.014,.017)):
+    boot_sections.append([
+        (width * math.cos(angle), -.339 + depth * math.sin(angle), height)
+        for angle in (math.tau * index / 24 for index in range(24))
+    ])
+v.profile_loft("Folded gear lever boot", boot_sections, v.RUBBER, root, unwrap=True)
+v.pipe("Gear lever stem", [(0,-.339,.662),(0,-.325,.712),(0,-.304,.751)],
+       .010, v.DARK, root)
+box("Manual shift knob", (0,-.304,.751), (.064,.066,.059), v.DARK, .02)
+box("Manual shift pattern inset", (0,-.304,.780), (.045,.046,.006), v.RUBBER, .003)
+for x in (-.014, 0, .014):
+    box("Shift gate legend stroke", (x,-.304,.784), (.0015,.028,.001), ivory, .0003)
+box("Shift gate legend crossbar", (0,-.304,.7847), (.030,.0015,.001), ivory, .0003)
+box("Handbrake slot", (-.029,-.006,.537), (.045,.167,.017), v.DARK, .005)
+v.pipe("Handbrake lever", [(-.029,.064,.535),(-.029,.032,.554),(-.029,-.086,.580)],
+       .013, v.DARK, root)
+v.pipe("Handbrake grip", [(-.029,-.038,.570),(-.029,-.097,.583)],
+       .018, v.RUBBER, root)
+release = v.cylinder("Handbrake release button", (-.029,-.101,.584),
+                     .008,.014,v.METAL,axis_x=False,vertices=16,root=root)
+release.rotation_euler.x = math.radians(77)
+
+# Suspended pedals share a bracket underneath the driver's side of the dash.
+box("Driver footwell lining",(-.365,-.627,.633),(.475,.034,.447),shelf_felt,.012)
+box("Pedal support bracket",(-.365,-.555,.878),(.335,.088,.054),v.DARK,.009)
+for name, x, height, face_width, face_height, ribs in (
+    ("Clutch",-.246,.516,.078,.062,4),
+    ("Brake",-.365,.523,.074,.061,4),
+    ("Accelerator",-.486,.484,.040,.120,7),
+):
+    pad_center = Vector((x,-.509,height))
+    path = (Vector((x,-.566,.879)),Vector((x,-.584,.688)),pad_center)
+    rings = []
+    for index, center in enumerate(path):
+        span = path[min(index+1,2)]-path[max(index-1,0)]
+        across = span.normalized().cross(Vector((1,0,0)))
+        rings.append([center + .010*Vector((math.cos(angle),0,0))
+                      + .010*math.sin(angle)*across
+                      for angle in (math.tau*i/12 for i in range(12))])
+    v.profile_loft(name + " pedal arm",rings,v.DARK,root)
+    tilt = math.radians(17 if name == "Accelerator" else 10)
+    pad = box(name + " pedal pad",pad_center,(face_width,.022,face_height),v.RUBBER,.007)
+    pad.rotation_euler.x = tilt
+    for rib in range(ribs):
+        z = face_height*.75*((rib+.5)/ribs-.5)
+        ridge = box(name + " pedal tread",
+            pad_center+Vector((0,.012*math.cos(tilt)-z*math.sin(tilt),
+                                  .012*math.sin(tilt)+z*math.cos(tilt))),
+            (face_width*.81,.005,.0045),v.RUBBER,.0015)
+        ridge.rotation_euler.x = tilt
 box("Instrument hood", (-.355, -.505, 1.025), (.36, .153, .122), dashboard, .029)
 box("Instrument cluster", (-.355, -.423, 1.024), (.292, .018, .086), dial_glass, .014)
+for label, x, radius, needle_angle in (
+    ("Clock", -.440, .026, .22),
+    ("Speedometer", -.355, .036, 2.24),
+    ("Fuel gauge", -.273, .023, -.64),
+):
+    dial = v.cylinder(label + " dial", (x,-.413,1.024), radius,.007,v.DARK,False,32,root)
+    dial.rotation_euler.x = math.pi/2
+    for tick in range(7):
+        angle = 2.24 - tick*.747 if label == "Speedometer" else -2.24 + tick*.747
+        mark = box(label + " graduation",
+                   (x+radius*.80*math.sin(angle),-.409,1.024+radius*.80*math.cos(angle)),
+                   (.0018,.003,.0045),ivory,.0005)
+        mark.rotation_euler.y = angle
+    # Leave a gap between the speed needle tip and the printed scale.
+    length = radius*(.48 if label == "Speedometer" else .71)
+    needle = box(label + " needle",
+                 (x+length*.50*math.sin(needle_angle),-.407,1.024+length*.50*math.cos(needle_angle)),
+                 (.0021,.003,length),amber,.0006)
+    needle.rotation_euler.y = needle_angle
+    if label == "Speedometer":
+        pivot = bpy.data.objects.new("Vovlo speed needle pivot",None)
+        bpy.context.collection.objects.link(pivot)
+        pivot.parent = root
+        pivot.location = (x,-.407,1.024)
+        bpy.context.view_layer.update()
+        v.attach(needle,pivot)
+        for tick in (0,2,4,6):
+            angle = 2.24 - tick*.747
+            numeral = v.text_obj("Speedometer numeral", str(30*tick),
+                (x+radius*.60*math.sin(angle),-.408,1.024+radius*.60*math.cos(angle)),
+                .007,ivory,root=root,flat=True)
+            numeral.rotation_euler = (math.pi/2,0,math.pi)
+            coordinates = [vertex.co for vertex in numeral.data.vertices]
+            midpoint = Vector(tuple((min(p[i] for p in coordinates)+max(p[i] for p in coordinates))/2
+                                    for i in range(3)))
+            for vertex in numeral.data.vertices:
+                vertex.co -= midpoint
+            bpy.ops.object.select_all(action="DESELECT")
+            numeral.select_set(True)
+            bpy.context.view_layer.objects.active = numeral
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project(island_margin=.02)
+            bpy.ops.object.mode_set(mode="OBJECT")
+    spindle = v.cylinder(label + " spindle", (x,-.404,1.024),.0035,.004,v.METAL,False,12,root)
+    spindle.rotation_euler.x = math.pi/2
 box("Centre air vents", (.035, -.431, .994), (.225, .024, .056), v.DARK, .011)
 for index in range(3):
     box("Dashboard vent slat", (.035, -.417, .980 + .014 * index),
@@ -723,6 +949,42 @@ v.cube("Cabin steering wheel hub", (0, 0, 0), (.152, .043, .049), dashboard, .01
 for side in (-1, 1):
     v.pipe("Cabin steering wheel spoke", [(0, 0, 0), (side * .147, 0, -.045)],
            .010, dashboard, steering_pivot)
+
+def unwrap_parts(parts):
+    if not parts:
+        return
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+unwrap_parts([part for part in root.children_recursive
+              if part.type == "MESH" and (not part.data.uv_layers or part in (shell, cabin))])
+
+# Repack the cabin independently after the bevel adds its faces.
+bpy.context.view_layer.objects.active = cabin
+bpy.ops.object.modifier_apply(modifier="Controlled body edge highlights")
+clean_cut_mesh(cabin)
+unwrap_parts([cabin])
+
+# Filled curve ends have collapsed UVs. Unwrap them separately to keep the
+# body islands at their original resolution.
+capped_curves = [part for part in root.children_recursive
+                 if part.type == "CURVE" and part.data.use_fill_caps]
+if capped_curves:
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in capped_curves:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = capped_curves[0]
+    bpy.ops.object.convert(target="MESH")
+    unwrap_parts(list(bpy.context.selected_objects))
+
+unwrap_parts([part for part in root.children_recursive
+              if part.type == "MESH" and part.name.startswith("Pressed steel wheel rim")])
 
 v.export_vehicle(root, "vovlo_434.glb")
 bpy.context.preferences.filepaths.save_version = 0

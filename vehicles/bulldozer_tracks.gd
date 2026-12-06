@@ -1,0 +1,132 @@
+extends RefCounted
+
+const SHOE_COUNT := 44
+const SPROCKET_TEETH := 12
+const TRACK_CENTER := 1.17
+
+var circuit := Curve3D.new()
+var belts: Array[MultiMeshInstance3D] = []
+var offsets := Vector2.ZERO
+var sprockets: Array[Node3D] = []
+var dozer_rollers: Array[Node3D] = []
+var paver_rollers: Array[Node] = []
+var shoe_count := SHOE_COUNT
+var track_center := TRACK_CENTER
+
+func fit(model: Node3D) -> void:
+	circuit.bake_interval = .025
+	circuit.up_vector_enabled = false
+	var corners := model.find_children("TrackCorner*", "Node3D", true, false)
+	corners.sort_custom(func(a: Node, b: Node) -> bool: return a.name.naturalnocasecmp_to(b.name) < 0)
+	for corner: Node3D in corners:
+		circuit.add_point(model.to_local(corner.global_position))
+	circuit.add_point(circuit.get_point_position(0))
+	var template := model.find_child("TrackShoeTemplate", true, false) as MeshInstance3D
+	template.hide()
+	for suffix in ["Negative", "Positive"]:
+		sprockets.append(model.find_child("DriveSprocketPivot" + suffix, true, false) as Node3D)
+		var static_name: String = "TrackBelt" + suffix
+		var static_belt := model.find_child(static_name, true, false) as MeshInstance3D
+		static_belt.hide()
+		_add_belt(static_name + "Animated", model, template.mesh)
+	_fit_dozer_rollers(model)
+	_update_belts()
+
+func _fit_dozer_rollers(model: Node3D) -> void:
+	var hubs := model.find_children("Machined wheel hub*", "MeshInstance3D", true, false)
+	hubs.append_array(model.find_children("Hub cap*", "MeshInstance3D", true, false))
+	for tyre: MeshInstance3D in model.find_children("Steel road wheel*", "MeshInstance3D", true, false):
+		var carrier := tyre.get_parent() as Node3D
+		if carrier in sprockets:
+			continue
+		var bounds := tyre.transform * tyre.get_aabb()
+		var pivot := Node3D.new()
+		pivot.name = "Track road wheel pivot"
+		carrier.add_child(pivot)
+		pivot.position = bounds.get_center()
+		pivot.set_meta("radius", bounds.size.y * .5)
+		tyre.reparent(pivot)
+		for hub: MeshInstance3D in hubs:
+			if hub.get_parent() == carrier and signf(hub.position.x) == signf(pivot.position.x) \
+					and Vector2(hub.position.y, hub.position.z).is_equal_approx(Vector2(pivot.position.y, pivot.position.z)):
+				hub.reparent(pivot)
+		dozer_rollers.append(pivot)
+
+func fit_paver(model: Node3D) -> void:
+	paver_rollers = model.find_children("PaverTrackRoller*", "Node3D", true, false)
+	track_center = 1.07
+	circuit.bake_interval = .025
+	circuit.up_vector_enabled = false
+	# Match the paver's two equal-radius end rollers and flat upper and lower runs.
+	for end in [1,-1]:
+		for i in range(13):
+			var angle := PI * i / 12.0
+			circuit.add_point(Vector3(0,.375+end*.28*cos(angle),-.05+end*(1.12+.28*sin(angle))))
+	circuit.add_point(circuit.get_point_position(0))
+	shoe_count = roundi(circuit.get_baked_length()/.145)
+	var template := model.find_child("Track shoe detailed template",true,false) as MeshInstance3D
+	for pattern in ["Track shoe*","End track shoe*"]:
+		for part: MeshInstance3D in model.find_children(pattern,"MeshInstance3D",true,false):
+			part.hide()
+	for side in ["Left","Right"]:
+		_add_belt("PaverTrack"+side,model,template.mesh)
+	_update_belts()
+
+func fit_snowmobile(model: Node3D) -> void:
+	track_center = 0.0
+	circuit.bake_interval = .02
+	circuit.up_vector_enabled = false
+	for end in [1,-1]:
+		for i in range(13):
+			var angle := PI * i / 12.0
+			circuit.add_point(Vector3(0,.23+end*.209*cos(angle),-.52+end*(.62+.209*sin(angle))))
+	circuit.add_point(circuit.get_point_position(0))
+	shoe_count = roundi(circuit.get_baked_length()/.072)
+	var template := model.find_child("Track cleat*",true,false) as MeshInstance3D
+	for pattern in ["Track cleat*","Return cleat*"]:
+		for part: MeshInstance3D in model.find_children(pattern,"MeshInstance3D",true,false):
+			part.hide()
+	_add_belt("Snowmobile cleats",model,template.mesh)
+	_update_belts()
+
+func _add_belt(label: String, model: Node3D, shoe: Mesh) -> void:
+	var belt := MultiMeshInstance3D.new()
+	belt.name = label
+	belt.multimesh = MultiMesh.new()
+	belt.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	belt.multimesh.mesh = shoe
+	belt.multimesh.instance_count = shoe_count
+	model.add_child(belt)
+	belts.append(belt)
+
+func advance(distance: float, yaw: float) -> void:
+	if is_zero_approx(distance) and is_zero_approx(yaw):
+		return
+	var travel := Vector2(distance - yaw * track_center, distance + yaw * track_center)
+	offsets += travel
+	var radians_per_meter := TAU * SHOE_COUNT / (SPROCKET_TEETH * circuit.get_baked_length())
+	for side in sprockets.size():
+		var sprocket := sprockets[side]
+		sprocket.rotation.x = wrapf(sprocket.rotation.x + travel[side] * radians_per_meter, -PI, PI)
+	for roller in dozer_rollers:
+		var side := 0 if roller.position.x < 0.0 else 1
+		roller.rotation.x = wrapf(roller.rotation.x + travel[side] / float(roller.get_meta("radius")), -PI, PI)
+	for roller: Node3D in paver_rollers:
+		var side := 0 if roller.position.x < 0.0 else 1
+		roller.rotation.x = wrapf(roller.rotation.x + travel[side]/.255, -PI, PI)
+	_update_belts()
+
+func _update_belts() -> void:
+	var length := circuit.get_baked_length()
+	for side in belts.size():
+		offsets[side] = fposmod(offsets[side], length)
+		var x := -track_center if side == 0 else track_center
+		var multimesh := belts[side].multimesh
+		for index in shoe_count:
+			var along := fposmod(index * length / shoe_count + offsets[side], length)
+			var position := circuit.sample_baked(along)
+			var before := circuit.sample_baked(fposmod(along - .045, length))
+			var after := circuit.sample_baked(fposmod(along + .045, length))
+			var back := after.direction_to(before)
+			var orientation := Basis(Vector3.RIGHT, back.cross(Vector3.RIGHT), back)
+			multimesh.set_instance_transform(index, Transform3D(orientation, position + Vector3.RIGHT * x))

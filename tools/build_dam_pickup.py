@@ -3,7 +3,9 @@ import math
 from pathlib import Path
 import sys
 
+import bmesh
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import attach, clear_scene, cube, cylinder, export_vehicle, material, mesh_from_rings, profile_loft, text_obj
@@ -52,7 +54,7 @@ def build_pickup():
     tread_mesh.materials.append(rubber)
 
     def panel(name, position, dimensions, finish, bevel=.035, parent=root):
-        return cube(name, position, dimensions, finish, bevel, parent)
+        return cube(name, position, dimensions, finish, min(bevel,.40*min(dimensions)), parent)
 
     body = mesh_from_rings("Pickup body", [
         (-2.91, .94, .75, 1.32, 1.36), (-2.53, 1.03, .69, 1.40, 1.47),
@@ -67,6 +69,29 @@ def build_pickup():
         (-.77, .92, 1.34, 2.03, 2.05), (.83, .92, 1.34, 2.03, 2.05),
         (1.08, .95, 1.34, 1.91, 1.96), (1.23, .96, 1.34, 1.39, 1.42),
     ], glass, root, bevel=.018)
+    # Seats and dashboard read through the cab glazing from road height.
+    cloth = material("Pickup charcoal woven cloth",(.075,.085,.089),0,.87)
+    bolster = material("Pickup seat side fabric",(.040,.047,.049),0,.79)
+    panel("Pickup padded dashboard",(0,-1.093,1.371),(1.72,.295,.154),trim,.062)
+    panel("Pickup dashboard upper cap",(0,-1.072,1.445),(1.60,.268,.044),bolster,.020)
+    panel("Pickup instrument binnacle",(-.44,-1.002,1.466),(.351,.146,.094),trim,.033)
+    for side in (-1, 1):
+        x = side*.432
+        panel("Pickup front seat cushion",(x,-.285,1.098),(.487,.484,.154),bolster,.066)
+        back = panel("Pickup front seat back",(x,.021,1.344),(.475,.135,.531),bolster,.049)
+        back.rotation_euler.x = -.13
+        insert = panel("Pickup seat back cloth insert",(x,-.046,1.350),
+                       (.323,.035,.404),cloth,.015)
+        insert.rotation_euler.x = -.13
+        for offset in (-.066,.066):
+            cylinder("Pickup headrest post",(x+offset,.039,1.651),.012,.094,
+                     chrome,False,16,root)
+        for offset in (-.060,.060):
+            cylinder("Pickup rear headrest post",(side*.48+offset,.875,1.635),.011,.092,
+                     chrome,False,16,root)
+        panel("Pickup front headrest",(x,.047,1.726),(.225,.135,.167),cloth,.041)
+        panel("Pickup rear headrest",(side*.48,.875,1.728),(.214,.121,.156),cloth,.036)
+    panel("Pickup rear bench back",(0,.878,1.327),(1.421,.155,.542),bolster,.045)
     # Follow the glass surface from the waist to the roof at each outer pillar.
     for side in [-1, 1]:
         for label, stations in [
@@ -124,26 +149,153 @@ def build_pickup():
     panel("Cargo bed floor", (0, 2.02, .91), (1.91, 1.69, .12), liner)
     panel("Bed front bulkhead", (0, 1.26, 1.09), (1.86, .13, .40), liner)
     panel("Tailgate", (0, 2.84, 1.10), (1.93, .14, .49), paint)
+    panel("Tailgate inner liner", (0,2.763,1.159), (1.62,.028,.331), liner,.009)
+    panel("Tailgate rail cap", (0,2.831,1.344), (1.78,.154,.034), trim,.010)
+    for rib in range(-6,7):
+        panel("Tailgate drain rib", (rib*.115,2.744,1.16), (.043,.021,.259), trim,.007)
+    seal_path = [Vector((x,2.747,z)) for x,z in (
+        (-.818,1.321),(-.818,1.068),(-.813,1.025),(-.798,1.002),
+        (-.770,.990),(-.727,.987),(.727,.987),(.770,.990),
+        (.798,1.002),(.813,1.025),(.818,1.068),(.818,1.321),
+    )]
+    seal_rings = []
+    for index, centre in enumerate(seal_path):
+        tangent = (seal_path[min(index+1,len(seal_path)-1)] -
+                   seal_path[max(index-1,0)]).normalized()
+        across = Vector((-tangent.z,0,tangent.x))
+        seal_rings.append([
+            centre + .011 * math.sin(angle) * across + Vector((0,.014*math.cos(angle),0))
+            for angle in (math.tau*i/12 for i in range(12))
+        ])
+    profile_loft("Tailgate dust seal",seal_rings,rubber,root,unwrap=True)
+    panel("Bed rear threshold", (0,2.775,.973), (1.49,.044,.020), alloy,.006)
+    for side in (-1,1):
+        panel("Tailgate latch receiver base", (side*.832,2.702,1.279),
+              (.033,.084,.085), trim,.009)
+        for offset in (-.023,.023):
+            panel("Tailgate latch striker mount", (side*.812,2.702,1.279+offset),
+                  (.022,.025,.018), alloy,.006)
+        profile_loft("Tailgate latch striker", [
+            [(side*(.801 + .009*math.cos(angle)),2.702+.009*math.sin(angle),z)
+             for angle in (math.tau*i/12 for i in range(12))]
+            for z in (1.254,1.304)
+        ],chrome,root,unwrap=True)
     panel("Tailgate handle bezel", (0, 2.919, 1.22), (.295, .028, .089), trim, .019)
     panel("Tailgate finger pocket", (0, 2.935, 1.21), (.243, .012, .043), liner, .011)
     for x in [-.104, .104]:
         panel("Tailgate handle pivot", (x, 2.946, 1.235), (.027, .029, .030), trim, .008)
     panel("Tailgate bridge grip", (0, 2.961, 1.235), (.229, .025, .026), alloy, .009)
     panel("Rear step bumper", (0, 2.89, .72), (2.03, .34, .23), trim, .085)
+    hitch = material("Tow receiver powder-coated steel", (.058,.065,.069), .45,.46)
+    panel("Tow crossmember", (0,2.733,.543), (1.43,.107,.115), hitch,.014)
+    for side in (-1,1):
+        x = side*.653
+        panel("Tow frame mounting bracket",(x,2.641,.602),(.112,.249,.149),hitch,.016)
+        for y in (2.572,2.69):
+            cylinder("Tow bracket bolt",(x,y,.525),.021,.020,alloy,False,6,root)
+    receiver_corners = ((-1,-.82),(-.82,-1),(.82,-1),(1,-.82),
+                        (1,.82),(.82,1),(-.82,1),(-1,.82))
+    profile_loft("Recessed tow receiver", [
+        [(half*x,y,.528+half*z) for x,z in receiver_corners]
+        for y,half in ((2.696,.064),(3.002,.064),(3.011,.078),(3.047,.078),
+                       (3.057,.069),(3.057,.048),(3.046,.043),(2.747,.043))
+    ], hitch, root, unwrap=True)
+    panel("Trailer socket mounting tab",(.217,2.791,.523),(.137,.025,.113),hitch,.011)
+    socket = cylinder("Trailer electrical socket",(.217,2.817,.523),.040,.038,trim,False,24,root)
+    socket.rotation_euler.x = math.pi*.5
+    cap = cylinder("Trailer socket dust cap",(.217,2.842,.523),.046,.018,liner,False,24,root)
+    cap.rotation_euler.x = math.pi*.5
+    panel("Trailer socket cap hinge",(.217,2.827,.570),(.051,.035,.020),hitch,.005)
     for side in [-1, 1]:
         panel("Rear bumper step insert", (side*.59, 2.923, .835),
               (.54, .205, .023), liner, .018)
         for row in range(4):
             panel("Rear bumper step tread", (side*.59, 2.855+row*.044, .847),
                   (.464, .014, .012), trim, .005)
-    for index in range(-6, 7):
-        panel("Cargo floor rib", (index*.125, 2.04, .976), (.040, 1.48, .017), liner, .006)
-    for side in [-1, 1]:
+    wear_surface = material("Bed liner rib tread", (.033,.040,.044), 0,.71)
+
+    def cargo_rib(x, start, end):
+        # The shallow ends shed water toward the bulkhead and rear threshold.
+        sections = []
+        for y, width, rise in (
+            (start,.013,.004), (start+.024,.022,.010), (start+.055,.026,.024),
+            (end-.055,.026,.024), (end-.024,.022,.010), (end,.013,.004),
+        ):
+            sections.append([(x+width*dx,y,.966+rise*dz) for dx,dz in (
+                (-1,0),(-1,.37),(-.67,.88),(-.49,1),
+                (.49,1),(.67,.88),(1,.37),(1,0),
+            )])
+        rib = profile_loft("Cargo floor rib",sections,liner,root,unwrap=True)
+        rib.data.materials.append(wear_surface)
+        for face in rib.data.polygons[:-2]:
+            if face.index % 8 == 3:
+                face.material_index = 1
+
+    for index in range(-5,6):
+        cargo_rib(index*.125,1.27,2.75)
+    for side in (-1,1):
+        for start,end in ((1.274,1.534),(2.39,2.75)):
+            cargo_rib(side*.75,start,end)
+        # Raise the inner liner over the rear tyre's suspension travel.
+        profile_loft("Molded rear wheel tub", [
+            [(side*x,y,z) for x,z in (
+                (inner+.012,.961), (inner,.977), (inner+.003,top-.012),
+                (inner+.019,top), (.842,top), (.866,top-.013), (.869,.961),
+            )]
+            for y,inner,top in (
+                (1.55,.785,1.015),(1.60,.728,1.063),(1.69,.678,1.115),
+                (1.82,.655,1.148),(2.10,.655,1.148),(2.23,.678,1.115),
+                (2.32,.728,1.063),(2.37,.785,1.015),
+            )
+        ],liner,root,unwrap=True)
         panel("Bed side", (side*.963, 2.06, 1.12), (.21, 1.66, .46), paint, .072)
-        panel("Bed rail cap", (side*.965, 2.06, 1.352), (.23, 1.68, .048), trim)
-        panel("Cargo liner side", (side*.845, 2.06, 1.139), (.052, 1.53, .34), liner)
+        # The molded cap returns down into two blind stake pockets on each side.
+        rail_sections = []
+        rail_profiles = [(1.224,.90,0),(1.239,1,0)]
+        for pocket in (1.51,2.60):
+            rail_profiles.extend(((pocket-.090,1,0),(pocket-.073,1,.022),
+                                  (pocket+.073,1,.022),(pocket+.090,1,0)))
+        rail_profiles.extend(((2.881,1,0),(2.896,.90,0)))
+        for y, width, depth in rail_profiles:
+            rail_sections.append([
+                (side*.965+width*x,y,1.352+z)
+                for x,z in (
+                    (-.111,-.024),(.111,-.024),(.115,-.014),(.115,.012),
+                    (.104,.024),(.052,.024),(.042,.023-depth),
+                    (-.042,.023-depth),(-.052,.024),(-.104,.024),
+                    (-.115,.012),(-.115,-.014),
+                )
+            ])
+        rail = profile_loft("Bed rail cap",rail_sections,trim,root,unwrap=True)
+        rail.data.materials.append(liner)
+        for face in rail.data.polygons[:-2]:
+            segment, edge = divmod(face.index,12)
+            if rail_profiles[segment][2] and rail_profiles[segment+1][2] and edge == 6:
+                face.material_index = 1
+        # Leave openings in the liner so the straps can pass behind the anchor bars.
+        for bottom, top in [(.969, 1.12), (1.24, 1.309)]:
+            panel("Cargo liner band", (side*.845, 2.06, (bottom+top)/2),
+                  (.052, 1.53, top-bottom), liner, .005)
+        for start, end in [(1.295, 1.40), (1.62, 2.43), (2.65, 2.825)]:
+            panel("Cargo liner between anchors", (side*.845, (start+end)/2, 1.18),
+                  (.052, end-start, .12), liner, .005)
         for y in [1.51, 2.54]:
-            panel("Cargo tie-down", (side*.812, y, 1.18), (.034, .079, .052), alloy, .012)
+            panel("Recessed anchor backing", (side*.857, y, 1.18), (.021, .22, .12), trim, .008)
+            for offset in (-.078,.078):
+                panel("Anchor end block", (side*.829, y+offset, 1.18), (.052,.044,.058), alloy,.010)
+                cylinder("Anchor mounting bolt",(side*.800,y+offset,1.193),
+                         .009,.010,chrome,True,6,root,bevel_segments=1)
+            # A bowed, flattened loop leaves a clear opening for a strap.
+            sections = []
+            for offset,depth in ((-.084,.825),(-.074,.812),(-.056,.795),
+                                 (-.032,.787),(.032,.787),(.056,.795),
+                                 (.074,.812),(.084,.825)):
+                sections.append([
+                    (side*(depth+dx),y+offset,1.17+dz)
+                    for dx,dz in ((-.009,-.007),(-.006,-.011),(.006,-.011),(.009,-.007),
+                                  (.009,.007),(.006,.011),(-.006,.011),(-.009,.007))
+                ])
+            profile_loft("Formed cargo tie-down bridge",sections,alloy,root,unwrap=True)
         panel("Tail lamp housing", (side*.965, 2.852, 1.13), (.194, .16, .40), trim)
         for label, z, finish in [
             ("Rear tail lamp lens", .981, red),
@@ -384,6 +536,44 @@ def build_pickup():
     lettering.select_set(True)
     bpy.context.view_layer.objects.active = lettering
     bpy.ops.object.convert(target='MESH')
+
+    # Cut the cabin after the exterior fittings have sampled the body surface.
+    cabin_cutter = panel("Cabin volume tool", (0, -.07, 1.48),
+                         (1.72, 2.38, 1.26), trim, .042)
+    with bpy.context.temp_override(object=body, active_object=body):
+        for modifier_name in [modifier.name for modifier in body.modifiers]:
+            bpy.ops.object.modifier_apply(modifier=modifier_name)
+    opening = body.modifiers.new("Passenger compartment", "BOOLEAN")
+    opening.operation = 'DIFFERENCE'
+    opening.solver = 'EXACT'
+    opening.material_mode = 'TRANSFER'
+    opening.object = cabin_cutter
+    with bpy.context.temp_override(object=body, active_object=body):
+        bpy.ops.object.modifier_apply(modifier=opening.name)
+    bpy.data.objects.remove(cabin_cutter, do_unlink=True)
+
+    mesh = bmesh.new()
+    mesh.from_mesh(body.data)
+    bmesh.ops.dissolve_degenerate(mesh, dist=.0002, edges=list(mesh.edges))
+    mesh.to_mesh(body.data)
+    mesh.free()
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=.009)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    floor_finish = material("Pickup molded cabin flooring", (.033, .039, .043), 0, .88)
+    panel("Pickup cabin floor", (0, -.07, .884), (1.65, 2.29, .046), floor_finish, .014)
+    for side in (-1, 1):
+        panel("Pickup inner sill trim", (side*.835, -.07, 1.055),
+              (.055, 2.19, .29), trim, .024)
+        panel("Pickup front seat pedestal", (side*.432, -.285, .969),
+              (.331, .338, .137), trim, .026)
+    panel("Pickup rear bench base", (0, .715, .958), (1.38, .44, .116), trim, .035)
+    panel("Pickup rear bench cushion", (0, .706, 1.052), (1.413, .462, .124), bolster, .045)
     export_vehicle(root, "dam_pickup.glb")
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT / "source_blender" / "dam_pickup.blend"), compress=True)

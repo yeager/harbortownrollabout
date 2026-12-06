@@ -77,6 +77,14 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 	_blocks(Vector3(1.69, .74, .72))
 	return roof
 
+func build_table_display(town: Node3D) -> void:
+	name = "Wooden toy display"
+	world = town
+	_train(Vector3(-.18,0,.20))
+	_blocks(Vector3(.58,0,-.33))
+	var bear := make_bear(self,Vector3(1.20,0,-.27))
+	bear.scale = Vector3.ONE*.66
+
 func _window(side: int) -> void:
 	var x := side * 2.47
 	_glass("Display glazing", Vector3(x, 1.57, .0), Vector3(3.24, 2.36, .055), true)

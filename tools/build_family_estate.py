@@ -39,11 +39,13 @@ def box(name, pos, size, finish, bevel=.012):
 
 def estate_body_section(y, width, sill, shoulder, crown):
     # The pressed character line fades into both corners of the body.
-    crease = .004 * max(0.0,min(1.0,(2.37-abs(y))/.53))
+    crease = .010 * max(0.0,min(1.0,(2.37-abs(y))/.53))
     rear_roll = .032 * max(0.0,min(1.0,(y-1.78)/.54))
     front_roll = max(0.0,min(1.0,(-y-1.80)/.52))
     rear_flank = max(0.0, min(1.0, (y-1.10)/.60, (2.37-y)/.42))
     lower_flank = width-rear_roll-.006*front_roll
+    # Sculpt two broad ridges into the bonnet itself so highlights follow the sheet metal.
+    bonnet_ridge = .023 * max(0.0, min(1.0, (y+2.33)/.36, (-.89-y)/.34))
     half = [
         (width*.88,y,sill),
         (width*(.911+.019*front_roll)-rear_roll*.24,y,sill+.026),
@@ -56,6 +58,9 @@ def estate_body_section(y, width, sill, shoulder, crown):
         (width*.990+crease,y,shoulder-.120),
         (width*.967,y,shoulder-.076),
         (width*.93,y,shoulder),(width*.72,y,crown),
+        (width*.60,y,crown+.015+bonnet_ridge),
+        (width*.48,y,crown+.022+bonnet_ridge*.36),
+        (width*.34,y,crown+.026),
     ]
     return [(-x,y,z) for x,y,z in half] + [(0,y,crown+.035)] + half[::-1]
 
@@ -254,6 +259,28 @@ for side, pivot_x, tip_x, blade_z in (("left",-.56,.030,1.079),("right",.077,.67
     box(f"Windscreen wiper spindle {side}",(pivot_x,pivot.y-.027,pivot_z),
         (.037,.030,.029),v.DARK,.010)
 
+window_trim = v.material("Brushed side window trim", (.46, .50, .53), .67, .38)
+
+
+def fit_window_trim(side, outline):
+    samples = []
+    for start, end in zip(outline, outline[1:]):
+        steps = max(1, math.ceil(math.dist(start, end) / .018))
+        for index in range(steps):
+            t = index / steps
+            samples.append(tuple(a + (b - a) * t for a, b in zip(start, end)))
+    samples.append(outline[-1])
+    path = []
+    for x, y, z in samples:
+        visible_edge = x
+        for shell in (body, cabin):
+            hit, point, _, _ = shell.ray_cast((side * 2, y, z), (-side, 0, 0))
+            if hit:
+                visible_edge = max(visible_edge, abs(point.x) + .003)
+        path.append((side * visible_edge, y, z))
+    return path
+
+
 door_pocket_tools = []
 for side in (-1, 1):
     for name, outline in (
@@ -270,16 +297,16 @@ for side in (-1, 1):
                                 (.699,1.201,1.410),(.700,1.115,1.417)]),
     ):
         side_panel(name, side, outline, v.DARK, .005)
-    v.pipe("Chrome window sill", [(side*x,y,z) for x,y,z in
-           ((.867,-.945,.949),(.817,.20,.963),(.801,1.22,.977),(.758,1.968,.990))],
-           .008,alloy,root)
-    v.pipe("Upper window bright trim", [(side*x,y,z) for x,y,z in (
+    v.pipe("Chrome window sill", fit_window_trim(side, (
+        (.867,-.945,.949),(.817,.20,.963),(.801,1.22,.977),(.758,1.968,.990),
+    )), .006,window_trim,root)
+    v.pipe("Upper window bright trim", fit_window_trim(side, (
         (.867,-.945,.949),(.869,-.950,.968),(.811,-.674,1.167),
         (.742,-.302,1.410),(.738,-.272,1.415),(.732,.151,1.423),
         (.724,.215,1.437),(.707,1.122,1.426),(.706,1.194,1.418),
         (.715,1.754,1.378),(.719,1.784,1.360),(.768,1.974,1.013),
         (.764,1.981,1.000),(.758,1.968,.990),
-    )], .0048,alloy,root)
+    )), .004,window_trim,root)
     roof_rail = [
         (-.255,.578,1.458,.008,.005),(-.194,.577,1.484,.018,.013),
         (-.085,.576,1.512,.022,.015),(.120,.575,1.524,.023,.014),
@@ -677,9 +704,9 @@ for side in (-1, 1):
     ],0,v.DARK)
     for name, stops, half_height, relief, finish in (
         ("Tail lamp position lens",[(.423,.890),(.47,.898),(.67,.902),
-                                    (.790,.907),(.826,.897),(.846,.883)],.011,.008,v.TAIL_LAMP),
+                                    (.785,.909),(.807,.911),(.826,.902),(.846,.883)],.013,.008,v.TAIL_LAMP),
         ("Tail lamp brake lens",[(.444,.849),(.50,.858),(.68,.862),
-                                 (.795,.869),(.826,.871),(.843,.877)],.010,.010,v.TAIL_LAMP),
+                                 (.780,.862),(.807,.867),(.826,.871),(.843,.877)],.011,.010,v.TAIL_LAMP),
         ("Rear indicator lens",[(.769,.825),(.782,.828),
                                 (.824,.841),(.837,.852)],.007,.010,v.PAINT_YELLOW),
         ("Reversing lens",[(.455,.820),(.490,.816),(.573,.816),
@@ -756,8 +783,10 @@ for height in (.20,.49,.77):
     v.pipe("Satin grille crossbar", [
         (x,y-.004,bottom+(top-bottom)*height) for x,y,bottom,top in grille_stations
     ], .005,alloy,root)
-v.pipe("Blue grille accent",[(x,y-.004,top-.006) for x,y,_,top in grille_stations],
-       .005,blue,root)
+v.pipe("Satin grille brow",[(x,y-.004,top-.006) for x,y,_,top in grille_stations],
+       .006,alloy,root)
+v.pipe("Blue grille accent",[(x,y-.004,top-.019) for x,y,_,top in grille_stations],
+       .0025,blue,root)
 # A single molded panel sweeps from the central cooling opening into the side vents.
 bumper_surface = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 
@@ -809,7 +838,7 @@ for side in (-1,1):
             (.594,.476),(.680,.490),(.740,.482),(.792,.469),
             (.817,.450),(.812,.391),(.780,.358),(.730,.340),
             (.675,.324),(.569,.318))
-    ], .005,alloy,root)
+    ], .003,alloy,root)
 # The removable towing-eye cover is stamped into the painted bumper band.
 tow_cover_outline = [
     (.567,.560),(.579,.574),(.650,.574),(.660,.567),
@@ -971,7 +1000,6 @@ box("Liftgate handle pocket liner",(0,handle_y-.008,liftgate_handle_z),
     (.170,.014,.035),headlamp_dark,.009)
 box("Liftgate release paddle",(0,handle_y-.001,liftgate_handle_z+.007),
     (.128,.013,.016),v.DARK,.005)
-box("Liftgate release paddle",(0,2.386,.693),(.135,.012,.014),v.RUBBER,.005)
 
 for rear,y,z in ((False,-2.424,.544),(True,2.383,.597)):
     direction=1 if rear else -1
@@ -1035,11 +1063,44 @@ for side in (-1,1):
         ],v.DARK,root)
         cut_glass_aperture(side_cut)
 
+# Open the inner cabin while preserving the outer door skins and sills.
+cabin_opening = box("Cabin interior cutter", (0, .62, 1.06), (1.39, 1.88, 1.04), v.DARK, .06)
+bpy.context.view_layer.objects.active = cabin_opening
+for modifier in list(cabin_opening.modifiers):
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+bpy.context.view_layer.objects.active = body
+cabin_cut = body.modifiers.new("Recess the passenger floor", "BOOLEAN")
+cabin_cut.operation = "DIFFERENCE"
+cabin_cut.material_mode = "TRANSFER"
+cabin_cut.object = cabin_opening
+bpy.ops.object.modifier_apply(modifier=cabin_cut.name)
+bpy.data.objects.remove(cabin_opening, do_unlink=True)
+
+headroom = box("Cabin headroom cutter", (0, .605, 1.00), (1.414, 1.93, .74), v.DARK, .06)
+bpy.context.view_layer.objects.active = headroom
+for modifier in list(headroom.modifiers):
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+bpy.context.view_layer.objects.active = cabin
+cut_glass_aperture(headroom)
+
+# The load bay narrows toward the tailgate while keeping the exterior shell.
+load_opening = v.profile_loft("Luggage compartment cutter", [
+    [(-width, y, .61), (width, y, .61), (width, y, top), (-width, y, top)]
+    for y, width, top in ((1.46, .624, 1.36), (1.81, .614, 1.34),
+                          (2.02, .588, 1.18), (2.17, .548, 1.038))
+], v.DARK, root)
+bpy.context.view_layer.objects.active = body
+load_cut = body.modifiers.new("Recess the load floor", "BOOLEAN")
+load_cut.operation = "DIFFERENCE"
+load_cut.material_mode = "TRANSFER"
+load_cut.object = load_opening
+bpy.ops.object.modifier_apply(modifier=load_cut.name)
+bpy.context.view_layer.objects.active = cabin
+cut_glass_aperture(load_opening)
+
 dash_top = v.material("Low-glare dashboard top",(.017,.021,.025),0,.83)
 dash_sections = []
-for y,width in ((-.955,.733),(-.830,.756),(-.560,.766),
-                (-.400,.768),(-.12,.771),(.12,.773),
-                (.42,.779),(.78,.786),(1.10,.791),(1.52,.797)):
+for y,width in ((-.955,.733),(-.830,.756),(-.560,.766),(-.400,.768),(-.32,.770)):
     section = []
     for step in range(17):
         x = width*(step/8-1)
@@ -1085,6 +1146,154 @@ for tool in door_pocket_tools:
     pocket_cut.object = tool
     bpy.ops.object.modifier_apply(modifier=pocket_cut.name)
     bpy.data.objects.remove(tool,do_unlink=True)
+# The left-hand wheel sits between the driver's eye and the instrument hood.
+wheel_x, wheel_y, wheel_z = .43, -.21, 1.045
+rim_radius = .152
+wheel_circle = [
+    (wheel_x + rim_radius * math.cos(angle),
+     wheel_y - .24 * rim_radius * math.sin(angle),
+     wheel_z + rim_radius * math.sin(angle))
+    for angle in (math.tau * step / 48 for step in range(49))
+]
+v.pipe("Steering wheel rim", wheel_circle, .015, v.DARK, root)
+box("Steering wheel hub", (wheel_x, wheel_y + .005, wheel_z), (.134, .049, .093), v.DARK, .022)
+for side in (-1, 1):
+    v.pipe("Horizontal steering spoke", [
+        (wheel_x + side * .047, wheel_y, wheel_z),
+        (wheel_x + side * .111, wheel_y, wheel_z + .004),
+        (wheel_x + side * .143, wheel_y, wheel_z + .013),
+    ], .015, v.DARK, root)
+v.pipe("Lower steering spoke", [
+    (wheel_x, wheel_y + .007, wheel_z - .028),
+    (wheel_x, wheel_y + .034, wheel_z - .141),
+], .014, wheel_finish, root)
+box("Instrument binnacle", (.43, -.39, 1.067), (.34, .18, .154), dash_top, .039)
+for dial_x in (.357, .503):
+    bezel = v.cylinder("Instrument ring", (dial_x, -.296, 1.071), .056, .010, wheel_finish, False, 32, root)
+    bezel.rotation_euler.x = math.pi / 2
+    dial = v.cylinder("Instrument face", (dial_x, -.287, 1.071), .049, .011, v.BLACK, False, 32, root)
+    dial.rotation_euler.x = math.pi / 2
+    is_speedometer = dial_x < wheel_x
+    intervals = 13 if is_speedometer else 8
+    for step in range(intervals + 1):
+        angle = math.radians(-30 + step * 240 / intervals)
+        v.pipe("Dial graduation", [
+            (dial_x + radius * math.cos(angle), -.279, 1.071 + radius * math.sin(angle))
+            for radius in (.036, .044)
+        ], .0018, wheel_finish, root)
+
+for speed in (0, 60, 120, 180, 260):
+    angle = math.radians(-30 + speed * 240 / 260)
+    label = v.text_obj(f"Speedometer marking {speed}", str(speed),
+                       (.357 + .027 * math.cos(angle), -.278, 1.071 + .027 * math.sin(angle)),
+                       .011, v.PAINT_WHITE, root=root, flat=True)
+    label.rotation_euler = (math.pi / 2, 0, math.pi)
+    glyphs = label.data.vertices
+    label.location.x += (min(vertex.co.x for vertex in glyphs) + max(vertex.co.x for vertex in glyphs)) * .5
+    label.location.z -= (min(vertex.co.y for vertex in glyphs) + max(vertex.co.y for vertex in glyphs)) * .5
+
+speed_needle = bpy.data.objects.new("SpeedometerNeedle", None)
+bpy.context.collection.objects.link(speed_needle)
+speed_needle.parent = root
+speed_needle.location = (.357, -.274, 1.071)
+zero_angle = math.radians(-30)
+v.pipe("Speedometer pointer", [
+    (0, 0, 0), (.042 * math.cos(zero_angle), 0, .042 * math.sin(zero_angle)),
+], .0022, v.PAINT_RED, speed_needle)
+
+box("Centre tunnel housing", (0, .37, .64), (.295, 1.31, .18), dash_top, .052)
+box("Lower dashboard fascia", (0, -.304, .786), (1.33, .026, .476), dash_top, .012)
+box("Centre stack", (0, -.37, .861), (.305, .161, .31), v.DARK, .036)
+box("Centre console satin trim", (0, .055, .743), (.264, .48, .035), wheel_finish, .014)
+box("Selector surround", (0, -.055, .765), (.165, .222, .023), v.BLACK, .011)
+v.profile_loft("Selector leather gaiter", [
+    [(-.062, -.139, .775), (.062, -.139, .775), (.062, .025, .775), (-.062, .025, .775)],
+    [(-.023, -.091, .814), (.023, -.091, .814), (.023, -.036, .814), (-.023, -.036, .814)],
+], v.DARK, root)
+v.pipe("Selector stem", [(0, -.062, .805), (0, -.048, .885)], .012, wheel_finish, root)
+box("Selector grip", (0, -.047, .913), (.071, .091, .060), v.DARK, .024)
+box("Selector grip inlay", (0, -.066, .940), (.046, .042, .008), wheel_finish, .004)
+box("Parking brake switch", (-.081, .105, .772), (.049, .074, .028), v.BLACK, .008)
+box("Centre armrest", (0, .575, .803), (.242, .282, .126), v.DARK, .035)
+
+door_trim = v.material("Door trim charcoal", (.037, .046, .053), .02, .68)
+door_insert = v.material("Soft door bolster", (.057, .065, .073), .02, .82)
+for side in (-1, 1):
+    for door_y, length in ((-.006, .550), (.69, .793)):
+        box("Interior door card", (side * .677, door_y, .798),
+            (.104, length, .405), door_trim, .044)
+        box("Door upper bolster", (side * .628, door_y, .955),
+            (.057, length - .046, .082), door_insert, .022)
+        box("Door armrest", (side * .611, door_y + .035, .840),
+            (.095, length * .62, .070), door_insert, .023)
+        handle_y = door_y - length * .26
+        box("Interior handle satin frame", (side * .599, handle_y, .923),
+            (.025, .153, .073), wheel_finish, .013)
+        box("Interior handle pocket", (side * .583, handle_y, .923),
+            (.009, .130, .052), v.BLACK, .009)
+        v.pipe("Interior door release lever", [
+            (side * .573, handle_y - .049, .912),
+            (side * .572, handle_y - .026, .927),
+            (side * .570, handle_y + .044, .927),
+        ], .006, wheel_finish, root)
+        speaker_y = door_y - length * .24
+        box("Door speaker recess", (side * .620, speaker_y, .693),
+            (.025, .174, .132), v.BLACK, .015)
+        for rib in range(9):
+            height = .648 + rib * .011
+            box("Door speaker grille rib", (side * .605, speaker_y, height),
+                (.006, .136 - .016 * abs(rib - 4) / 4, .0035), door_trim, .001)
+
+rear_cloth = v.material("Rear seat woven fabric", (.072, .086, .100), 0, .91)
+rear_bolster = v.material("Rear seat side trim", (.032, .041, .049), 0, .75)
+box("Rear bench foam base", (0, 1.083, .588), (1.300, .491, .114), rear_bolster, .048)
+for seat_x, width in ((-.433, .384), (0, .408), (.433, .384)):
+    box("Rear bench cushion insert", (seat_x, 1.088, .643), (width, .401, .062), rear_cloth, .024)
+for back_x, width in ((-.263, .755), (.385, .491)):
+    backrest = box("Split rear backrest", (back_x, 1.371, .847),
+                   (width, .141, .439), rear_bolster, .036)
+    backrest.rotation_euler.x = -.16
+for seat_x in (-.431, 0, .431):
+    back_insert = box("Rear backrest cloth insert", (seat_x, 1.297, .861),
+                      (.283, .039, .333), rear_cloth, .018)
+    back_insert.rotation_euler.x = -.16
+    for post_side in (-1, 1):
+        post_x = seat_x + post_side * .047
+        v.pipe("Rear headrest post", [(post_x, 1.399, 1.031), (post_x, 1.411, 1.145)],
+               .007, wheel_finish, root)
+    restraint_width = .184 if seat_x else .158
+    box("Rear head restraint", (seat_x, 1.409, 1.176),
+        (restraint_width, .104, .144), rear_bolster, .034)
+for buckle_x in (-.214, .214):
+    box("Rear seatbelt buckle", (buckle_x, 1.22, .686), (.037, .049, .058), v.DARK, .006)
+    box("Rear seatbelt release", (buckle_x, 1.214, .715), (.026, .029, .006), v.PAINT_RED, .003)
+
+load_carpet = v.material("Luggage floor anthracite carpet", (.047, .054, .061), 0, .96)
+v.profile_loft("Luggage compartment carpeted floor", [
+    [(-width, y, .622), (width, y, .622), (width, y, .648), (-width, y, .648)]
+    for y, width in ((1.48, .600), (1.74, .599), (2.01, .570), (2.14, .540))
+], load_carpet, root)
+box("Load floor pull recess", (0, 2.058, .649), (.130, .068, .005), v.BLACK, .009)
+box("Load floor pull handle", (0, 2.067, .653), (.090, .017, .008), wheel_finish, .004)
+box("Luggage threshold scuff plate", (0, 2.147, .670), (1.052, .052, .054), v.DARK, .012)
+box("Inner tailgate lower trim", (0, 2.138, .875), (1.074, .032, .339), load_carpet, .012)
+for groove_x in (-.40, -.20, 0, .20, .40):
+    box("Load threshold rib", (groove_x, 2.145, .700), (.142, .012, .005), wheel_finish, .002)
+for side in (-1, 1):
+    box("Luggage compartment side trim", (side * .569, 1.814, .796),
+        (.063, .625, .280), load_carpet, .036)
+    box("Luggage cover mounting end", (side * .558, 1.529, .999),
+        (.091, .123, .086), v.DARK, .017)
+    box("Cargo lashing recess", (side * .475, 2.039, .652),
+        (.091, .080, .009), v.BLACK, .008)
+    v.pipe("Cargo lashing loop", [(side * .513, 2.018, .655), (side * .496, 2.048, .666),
+                                 (side * .457, 2.048, .666), (side * .443, 2.018, .655)],
+           .0058, wheel_finish, root)
+box("Retractable luggage cover cassette", (0, 1.529, .997), (1.118, .084, .065), v.DARK, .020)
+box("Partly extended luggage cover", (0, 1.676, .994), (1.081, .245, .012), load_carpet, .006)
+box("Luggage cover pull bar", (0, 1.801, .996), (1.111, .033, .023), v.DARK, .008)
+box("Luggage cover grip", (0, 1.811, 1.006), (.134, .057, .014), wheel_finish, .007)
+
 v.export_vehicle(root,"family_estate.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR)/"FamilyEstate.blend"))

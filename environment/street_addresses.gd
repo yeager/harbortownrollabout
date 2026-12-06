@@ -7,6 +7,8 @@ const METAL := Color("#677781")
 
 var entries: Array[Dictionary] = []
 var city: Node3D
+const DEFAULT_PLAQUE_WIDTH := 1.43
+
 var address_labels: Dictionary[Label3D, Dictionary] = {}
 
 func _notification(what: int) -> void:
@@ -17,12 +19,13 @@ func _notification(what: int) -> void:
 func address_caption(street: String, number: int) -> String:
 	return tr("{number} {street}").format({"street": tr(street), "number": number})
 
-func register(at: Vector3, frontage: Vector2, horizontal: bool, post := false, fixed_number := 0) -> void:
+func register(at: Vector3, frontage: Vector2, horizontal: bool, post := false, fixed_number := 0, plaque_width := DEFAULT_PLAQUE_WIDTH) -> void:
 	var side := signf(at.z - frontage.y if horizontal else at.x - frontage.x)
 	var parity := int(side > 0) if horizontal else int(side < 0)
 	entries.append({
 		"at": at, "frontage": frontage, "horizontal": horizontal,
 		"side": side, "parity": parity, "post": post, "number": fixed_number,
+		"plaque_width": plaque_width,
 	})
 
 func build(town: Node3D) -> void:
@@ -75,10 +78,38 @@ func _build_corners() -> void:
 					_corner(center, Vector2(dx, dz), directions[east_west], directions[north_south])
 
 func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: String) -> void:
-	# Put each post on the inside edge of its pavement, clear of tram traffic.
-	var wide_avenue := center.y in [-48.0,35.0] and center.x >= -420 and center.x <= -150
-	var wide_side := center.x in [-420.0,-150.0]
-	var position_2d := center + quadrant * Vector2(9.3 if wide_side else 6.3, 9.3 if wide_avenue else 6.3)
+	var position_2d := center + quadrant * Vector2(7.9, 7.9)
+	if center.x <= city.tram.EAST:
+		# Tram corridors have a wider carriageway and pavement than residential streets.
+		var tram_side_street: bool = center.x in [city.tram.WEST, city.tram.EAST]
+		var block_x := center.x + quadrant.x
+		var tram_avenue: bool = center.y != 0.0 and block_x > city.tram.WEST and block_x < city.tram.EAST
+		position_2d = center + quadrant * Vector2(11.5 if tram_side_street else 7.9, 11.5 if tram_avenue else 7.9)
+	# Keep the Lindgatan blades clear of the pedestrian signal when approaching the tram crossing.
+	if center == Vector2(city.tram.WEST, 0):
+		if quadrant == Vector2(-1, -1):
+			position_2d = center + Vector2(-12.7, -7.8)
+		elif quadrant == Vector2(-1, 1):
+			position_2d = center + Vector2(-11.5, 7.8)
+		elif quadrant == Vector2(1, -1):
+			position_2d = center + Vector2(11.5, -9.0)
+		else:
+			position_2d = center + Vector2(13.2, 7.8)
+	elif center.is_zero_approx():
+		# Use gaps between the signals, tree crowns and nearby facades.
+		if quadrant == Vector2(-1, 1):
+			position_2d = Vector2(-10.2, 8.7)
+		elif quadrant == Vector2(1, -1):
+			position_2d = Vector2(8.4, -8.1)
+		elif quadrant == Vector2(1, 1):
+			position_2d = Vector2(8.0, 9.3)
+	elif center == Vector2(48, -48) and quadrant == Vector2(-1, 1):
+		# Grass between the east workshop driveway and the Parkgatan sidewalk.
+		position_2d = Vector2(42.15, -40.05)
+	elif center == Vector2(102, -48) and quadrant == Vector2(1, 1):
+		position_2d = Vector2(109.9, -42.1)
+	elif center == Vector2(102, 60) and quadrant == Vector2(1, -1):
+		position_2d = Vector2(123.0, 56.0)
 	var at := Vector3(position_2d.x, city._surface_height(position_2d.x, position_2d.y), position_2d.y)
 	var post := Node3D.new()
 	post.name = "StreetCorner"
@@ -88,10 +119,15 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 	add_child(post, true)
 	post.position = at
 	_box(post, Vector3(.072,2.87,.072), Vector3.UP*1.435, METAL, 60)
-	_blade(post, avenue, Vector3(-quadrant.x*.80,2.76,0), 0.0)
-	_blade(post, side_street, Vector3(0,2.45,-quadrant.y*.80), PI*.5)
+	var bounds := AABB(at - Vector3(.036, 2.0, .036), Vector3(.072, 4.87, .072))
+	city.roadside_solids.append(bounds)
+	city.street_signals.breakable_furniture.append({"mast": post, "bounds": bounds})
+	_blade(post, avenue, Vector3(quadrant.x*.94,2.76,0), 0.0)
+	_blade(post, side_street, Vector3(0,2.45,quadrant.y*.94), PI*.5)
 
 func _blade(post: Node3D, street: String, at: Vector3, yaw: float) -> void:
+	# The end clamp bridges the post and the blank margin of each blade.
+	_box(post, Vector3(.15,.145,.15), Vector3(0,at.y,0), METAL, 60)
 	var blade := Node3D.new()
 	blade.set_meta("street", street)
 	post.add_child(blade)
@@ -113,9 +149,9 @@ func _address_plate(lot: Dictionary) -> void:
 	sign.position = lot.at
 	sign.rotation.y = (PI if lot.side > 0 else 0.0) if lot.horizontal else -lot.side * PI * .5
 	if lot.post:
-		_box(sign, Vector3(.08,1.36,.08), Vector3.DOWN*.68, METAL, 42)
-	_box(sign, Vector3(1.43,.36,.042), Vector3.ZERO, INK, 42)
-	var label := _label(sign, "", Vector3(0,0,.026), 1.34, .003, ENAMEL, 0.0, 42)
+		_box(sign, Vector3(.08,1.36,.08), Vector3(0, -.68, -.06), METAL, 42)
+	_box(sign, Vector3(lot.plaque_width,.36,.042), Vector3.ZERO, INK, 42)
+	var label := _label(sign, "", Vector3(0,0,.026), lot.plaque_width - .09, .003, ENAMEL, 0.0, 42)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	address_labels[label] = lot
 	_update_address_label(label, lot)

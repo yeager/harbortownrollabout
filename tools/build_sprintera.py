@@ -1,0 +1,360 @@
+"""Model the high-roof Merseda Sprintera 315 panel van."""
+import math
+import bmesh
+from pathlib import Path
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import build_vehicles as v
+from build_reference_vehicles import interpolated_sections
+from build_camping_models import unwrap_body
+from mathutils import Vector
+
+ROOT=Path(__file__).resolve().parents[1]
+bpy=v.bpy
+
+
+def section(y,width,bottom,shoulder,roof):
+    side=[(0,roof),(.54,roof-.004),(.75,roof-.027),(.87,shoulder),
+          (.94,shoulder-.053),(.984,shoulder-.117),(1,bottom+.32),
+          (.972,bottom+.087),(.87,bottom)]
+    return [(x*width,y,z) for x,z in side]+[
+        (-x*width,y,z) for x,z in reversed(side[1:])
+    ]
+
+
+def seat_textile():
+    finish = v.material("Woven seat panel with graphite checks",(.21,.23,.24),0,.87)
+    size = 192
+    image = bpy.data.images.new("Repeating graphite seat weave",size,size,alpha=False)
+    pixels = []
+    for row in range(size):
+        for column in range(size):
+            cross = row % 8 == 3 or column % 8 == 3
+            diagonal = (column-row) % 4 < 2
+            shade = .35 + .045*diagonal + .055*cross
+            pixels.extend((shade*.94,shade*.98,shade,1))
+    image.pixels.foreach_set(pixels)
+    image.pack()
+    nodes = finish.node_tree.nodes
+    shader = next(node for node in nodes if node.type=="BSDF_PRINCIPLED")
+    pattern = nodes.new("ShaderNodeTexImage")
+    pattern.image = image
+    finish.node_tree.links.new(pattern.outputs["Color"],shader.inputs["Base Color"])
+    return finish
+
+
+def build():
+    v.clear_scene()
+    root=bpy.data.objects.new("Merseda Sprintera 315",None)
+    bpy.context.collection.objects.link(root)
+    cream=v.material("Warm ivory van enamel",(.74,.67,.54),.19,.33)
+    trim=v.material("Graphite textured trim",(.033,.039,.037),.09,.61)
+    glass=v.material("Light smoke cab glazing",(.18,.30,.34),.07,.20)
+    glazing_shader=next(node for node in glass.node_tree.nodes if node.type=="BSDF_PRINCIPLED")
+    glazing_shader.inputs["Alpha"].default_value=.22
+    glass.surface_render_method="BLENDED"
+    upholstery=v.material("Cab charcoal woven fabric",(.14,.155,.16),0,.87)
+    seat_insert=seat_textile()
+    display=v.material("Cab instrument display",(.14,.38,.48),.03,.47)
+    red=v.material("Ruby rear lens",(.55,.015,.025),.13,.25)
+    amber=v.material("Amber marker",(.70,.205,.026),.12,.32)
+    wine=v.material("Deep red delivery livery",(.28,.019,.036),.10,.42)
+
+    def box(name,at,size,mat,radius=.026,parent=root):
+        return v.cube(name,at,size,mat,min(radius,min(size)*.37),parent)
+
+    def tube(name,at,r,d,mat,parent=root,segments=40):
+        return v.cylinder(name,at,r,d,mat,vertices=segments,root=parent)
+
+    def cabin_pipe(name,points,radius,finish):
+        v.pipe(name,points,radius,finish,root)
+        obj=bpy.data.objects[name]
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active=obj
+        bpy.ops.object.convert(target="MESH")
+        unwrap_body(bpy.context.object)
+
+    stations=[
+        (-2.966,.82,.39,.956,1.034),(-2.914,.922,.361,1.036,1.116),
+        (-2.78,1.006,.352,1.113,1.186),(-2.47,1.031,.355,1.196,1.264),
+        (-2.14,1.033,.367,1.273,1.321),(-1.973,1.034,.374,1.37,1.398),
+        (-1.681,1.041,.407,1.79,1.886),(-1.403,1.046,.408,2.284,2.373),
+        (-1.225,1.051,.408,2.481,2.573),(-.98,1.051,.408,2.560,2.668),
+        (-.70,1.053,.409,2.605,2.713),(-.28,1.054,.410,2.626,2.725),
+        (2.65,1.054,.415,2.622,2.725),(2.845,1.032,.432,2.592,2.694),
+        (2.940,.999,.467,2.534,2.639),(2.966,.957,.489,2.502,2.604),
+    ]
+    hull=v.profile_loft("Pressed high-roof van body",
+                        list(interpolated_sections([section(*s) for s in stations],4)),cream,root)
+
+    def subtract(cutter, name, target=hull, *, keep_cutter=False):
+        modifier=target.modifiers.new(name,"BOOLEAN")
+        modifier.object=cutter
+        modifier.material_mode="TRANSFER"
+        bpy.context.view_layer.objects.active=target
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+        if not keep_cutter:
+            bpy.data.objects.remove(cutter,do_unlink=True)
+
+    def door_reveal(name, outline, project, corner=.045, overlay=None):
+        corners=[Vector(uv) for uv in outline]
+        traced=[]
+        for i,knot in enumerate(corners):
+            before=corners[i-1]
+            after=corners[(i+1)%len(corners)]
+            entry=knot.lerp(before,min(.30,corner/(before-knot).length))
+            exit=knot.lerp(after,min(.30,corner/(after-knot).length))
+            for step in range(5):
+                t=step/4
+                traced.append(entry.lerp(knot,t).lerp(knot.lerp(exit,t),t))
+            end=after.lerp(knot,min(.30,corner/(after-knot).length))
+            samples=math.ceil((end-exit).length/.058)
+            traced.extend(exit.lerp(end,step/samples) for step in range(1,samples))
+        path=[project(uv.x,uv.y) for uv in traced]
+        outer_depth = .065 if overlay is not None else .018
+        verts=[]
+        for i,(point,normal) in enumerate(path):
+            tangent=path[(i+1)%len(path)][0]-path[i-1][0]
+            cross=tangent.cross(normal).normalized()
+            verts.extend(point+cross*width+normal*depth for width,depth in (
+                (-.006,-.009),(.006,-.009),(.008,outer_depth),(-.008,outer_depth),
+            ))
+        faces=[]
+        for row in range(len(path)):
+            first=row*4
+            second=((row+1)%len(path))*4
+            for index in range(4):
+                following=(index+1)%4
+                faces.append((first+index,first+following,second+following,second+index))
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata(verts,[],faces)
+        bm=bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.materials.append(trim)
+        tool=bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(tool)
+        tool.parent=root
+        if overlay is not None:
+            subtract(tool,name,overlay,keep_cutter=True)
+        subtract(tool,name)
+        bpy.data.meshes.remove(mesh)
+
+    def clean_panel(panel):
+        # Merge sub-millimetre fragments left where the projected cuts cross shell stations.
+        clean=bmesh.new()
+        clean.from_mesh(panel.data)
+        bmesh.ops.remove_doubles(clean,verts=clean.verts,dist=.0004)
+        bmesh.ops.dissolve_degenerate(clean,edges=clean.edges,dist=.0004)
+        bmesh.ops.triangulate(clean,faces=clean.faces,quad_method="BEAUTY",ngon_method="BEAUTY")
+        bmesh.ops.recalc_face_normals(clean,faces=clean.faces)
+        clean.to_mesh(panel.data)
+        clean.free()
+        unwrap_body(panel)
+
+    def skin(origin,direction):
+        hit,point,normal,_=hull.ray_cast(origin,direction)
+        if not hit:
+            raise ValueError(f"Door reveal misses van body at {origin}")
+        return point,normal.normalized()
+
+    layers=[]
+    for row in range(13):
+        z=1.487+row*.065
+        points=[]
+        for column in range(7):
+            x=(column/3-1)*.753
+            hit,point,_,_=hull.ray_cast((x,-3.3,z),(0,1,0))
+            if not hit:
+                raise ValueError(f"Windscreen sample misses van hull at {x:.3f}, {z:.3f}")
+            points.append((x,point.y-.012,z))
+        layers.append(points)
+
+    cavity=[(-1.91,.70),(-.57,.70),(-.57,2.42),(-1.13,2.42),(-1.84,1.36)]
+    front_opening=[(-2.13,1.49),(-1.58,1.49),(-1.10,2.26),(-1.59,2.26)]
+    for label, half_width, profile in (
+        ("Cab interior pocket",.947,cavity),("Windscreen aperture",.746,front_opening),
+    ):
+        cutter=v.profile_loft(label,
+            [[(x,y,z) for y,z in profile] for x in (-half_width,half_width)],trim,root)
+        subtract(cutter,label)
+
+    for side in (-1,1):
+        for y in (-1.89,1.775):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.409,depth=.68,
+                                               location=(side*.96,y,.367),rotation=(0,math.pi/2,0))
+            cutter=bpy.context.object
+            subtract(cutter,"Wheel arch opening")
+            pivot=bpy.data.objects.new("Wheel pivot",None)
+            bpy.context.collection.objects.link(pivot)
+            pivot.parent=root
+            tube("Commercial tire",(0,0,0),.367,.217,v.RUBBER,pivot)
+            tube("Steel wheel recess",(side*.109,0,0),.232,.029,v.METAL,pivot)
+            tube("Dark inset disc",(side*.127,0,0),.187,.018,trim,pivot)
+            tube("Silver centre disc",(side*.141,0,0),.138,.025,v.METAL,pivot)
+            pivot.location=(side*.926,y,.367)
+
+        cutter=box("Side glass aperture",(side*1.014,-1.12,1.706),(.21,.744,.390),trim,.008)
+        subtract(cutter,"Side glass aperture")
+        for z in (1.499,1.913):
+            box("Cab window horizontal seal",(side*1.047,-1.12,z),(.031,.820,.030),trim,.004)
+        for y in (-1.516,-.724):
+            box("Cab window upright seal",(side*1.047,y,1.706),(.031,.029,.400),trim,.004)
+        box("Cab window",(side*1.052,-1.12,1.706),(.004,.790,.420),glass,0)
+        box("Mirror support",(side*1.148,-1.573,1.565),(.257,.069,.094),trim)
+        box("Tall mirror shell",(side*1.255,-1.51,1.703),(.177,.196,.306),trim,.056)
+        box("Cab door handle backing",(side*1.048,-.779,1.245),(.030,.200,.069),trim,.010)
+        box("Cab door handle",(side*1.078,-.779,1.245),(.044,.146,.039),trim,.009)
+        door_reveal("Cab door recessed reveal",[
+            (-1.604,.688),(-.597,.652),(-.596,1.976),(-1.506,1.976),
+            (-1.730,1.543),(-1.744,1.043),
+        ],lambda y,z: skin((side*1.4,y,z),(-side,0,0)))
+        box("Cab inner door panel",(side*.928,-1.152,1.112),(.055,.758,.565),upholstery,.019)
+        box("Cab padded door armrest",(side*.888,-1.113,1.252),(.125,.478,.060),trim,.013)
+        box("Cab inner door release",(side*.895,-.875,1.330),(.047,.112,.049),v.METAL,.008)
+        box("Cab door pocket lip",(side*.883,-1.143,.935),(.076,.478,.070),trim,.011)
+        box("Cargo rub strip",(side*1.045,.53,.734),(.070,2.86,.112),trim)
+        box("Amber side position marker",(side*1.086,2.407,.647),(.025,.108,.055),amber)
+        lamp=box("Inset lamp housing",(side*.704,-2.889,1.058),(.438,.123,.16),trim)
+        lamp.rotation_euler.z=side*.19
+        lens=box("Swept LED headlamp",(side*.706,-2.955,1.072),(.387,.033,.116),v.HEADLAMP)
+        lens.rotation_euler.z=side*.19
+        box("Rear vertical light gasket",(side*.906,2.951,1.152),(.141,.096,.597),trim)
+        box("Rear running lens",(side*.906,3.006,1.159),(.101,.040,.521),red)
+        box("Reversing lens",(side*.906,3.032,1.004),(.081,.019,.079),v.HEADLAMP)
+        for z in (.79,2.016):
+            box("Rear door hinge mounting leaf",(side*.868,2.973,z),(.126,.074,.090),cream,.012)
+            hinge=box("Rear door hinge knuckle",(side*.918,3.012,z),(.066,.077,.055),trim,.012)
+            hinge.rotation_euler.z=-side*.13
+            v.cylinder("Rear door hinge pin",(side*.928,3.015,z),.015,.082,v.METAL,
+                       axis_x=False,vertices=12,root=root)
+        door_reveal("Rear cargo door recessed reveal",[
+            (side*.013,.595),(side*.794,.595),(side*.799,2.324),(side*.736,2.405),(side*.013,2.405),
+        ],lambda x,z: skin((x,3.3,z),(0,-1,0)))
+
+    for side in (-1,1):
+        field=box("Delivery livery field",(side*1.061,.955,1.747),
+                  (.024,2.835,.843),wine,.008)
+        if side > 0:
+            door_reveal("Sliding door recessed reveal",[
+                (-.504,.799),(.933,.799),(1.017,.88),(1.017,2.267),
+                (.933,2.350),(-.480,2.350),(-.504,2.307),
+            ],lambda y,z: skin((1.4,y,z),(-1,0,0)),corner=.066,overlay=field)
+            clean_panel(field)
+
+    box("Sliding door recessed handle surround",(1.051,-.367,1.220),
+        (.031,.153,.133),trim,.025)
+    box("Sliding door tall pull handle",(1.075,-.382,1.221),
+        (.040,.047,.097),trim,.013)
+    box("Sliding door guide housing",(1.052,1.795,1.194),
+        (.028,1.560,.052),trim,.010)
+    for z in (1.176,1.212):
+        box("Sliding door guide turned edge",(1.067,1.795,z),
+            (.020,1.532,.010),v.METAL,.003)
+    box("Sliding door guide carriage",(1.082,1.045,1.194),
+        (.036,.112,.038),trim,.009)
+    clean_panel(hull)
+    corners=[point for row in layers for point in row]
+    faces=[]
+    for row in range(len(layers)-1):
+        for column in range(6):
+            i=row*7+column
+            faces.append((i,i+1,i+8,i+7))
+    windshield=bpy.data.meshes.new("Curved windscreen glazing")
+    windshield.from_pydata(corners,[],faces)
+    windshield.materials.append(glass)
+    window=bpy.data.objects.new(windshield.name,windshield)
+    bpy.context.collection.objects.link(window)
+    window.parent=root
+    unwrap_body(window)
+    outline=layers[0]+[row[-1] for row in layers[1:]]+list(reversed(layers[-1][:-1]))
+    outline += [row[0] for row in reversed(layers[:-1])]
+    cabin_pipe("Windscreen perimeter rubber",outline,.021,trim)
+
+    def screen_sample(x, row, offset):
+        column = (x / .753 + 1) * 3
+        left = int(column)
+        at = Vector(layers[row][left]).lerp(Vector(layers[row][left+1]),column-left)
+        at.y -= offset
+        return at
+
+    # Park both blades across the lower glass, following the crown of the windscreen.
+    for pivot_x, start_x, end_x, row in ((-.59,-.60,-.04,1),(.025,.025,.655,2)):
+        side_name = "left" if pivot_x < 0 else "right"
+        pivot = screen_sample(pivot_x,0,.020)
+        spindle = v.cylinder("Windscreen wiper spindle",pivot,.021,.027,trim,
+                             axis_x=False,vertices=20,root=root)
+        spindle.rotation_euler.x = math.pi/2
+        blade = [screen_sample(start_x + (end_x-start_x)*step/8,row,.004)
+                 for step in range(9)]
+        rail = [point + Vector((0,-.013,.003)) for point in blade]
+        cabin_pipe(f"Windscreen wiper rubber blade {side_name}",blade,.006,v.RUBBER)
+        cabin_pipe(f"Windscreen wiper blade frame {side_name}",rail,.009,trim)
+        elbow = pivot.lerp(rail[4],.37) + Vector((0,-.034,0))
+        cabin_pipe(f"Windscreen wiper arm {side_name}",[pivot+Vector((0,-.012,0)),elbow,rail[4]],
+                   .010,trim)
+
+    box("Cab rubber floor",(0,-1.26,.743),(1.72,.99,.080),trim,.02)
+    box("Cargo partition",(0,-.624,1.56),(1.86,.086,1.62),upholstery,.02)
+    box("Moulded dashboard lower beam",(0,-1.72,1.233),(1.70,.404,.17),trim,.034)
+    box("Moulded dashboard top",(0,-1.741,1.343),(1.67,.318,.08),upholstery,.023)
+    box("Driver instrument hood",(-.466,-1.717,1.415),(.371,.182,.098),trim,.028)
+    box("Driver instrument lens",(-.466,-1.624,1.417),(.267,.014,.049),display,.004)
+    box("Centre console",(0,-1.526,1.245),(.286,.19,.272),trim,.023)
+    box("Centre radio lens",(0,-1.420,1.303),(.191,.019,.071),display,.007)
+    for x in (-.68,-.22,.25,.68):
+        box("Dashboard air vent",(x,-1.563,1.33),(.108,.025,.056),trim,.009)
+    for x in (-.46,.46):
+        box("Cab seat pedestal",(x,-1.072,.852),(.385,.375,.150),trim,.018)
+        box("Cab seat cushion",(x,-1.069,.992),(.458,.425,.148),upholstery,.040)
+        box("Cab cushion insert",(x,-1.102,1.063),(.288,.323,.026),seat_insert,.008)
+        for side in (-1,1):
+            box("Cab cushion raised side bolster",(x+side*.169,-1.070,1.065),
+                (.091,.368,.067),upholstery,.029)
+        back=box("Cab seat backrest",(x,-.844,1.31),(.456,.150,.571),upholstery,.047)
+        back.rotation_euler.x=-.11
+        insert=box("Cab backrest insert",(x,-.914,1.318),(.27,.042,.413),seat_insert,.012)
+        insert.rotation_euler.x=-.11
+        for side in (-1,1):
+            bolster=box("Cab backrest side bolster",(x+side*.166,-.896,1.300),
+                        (.095,.105,.436),upholstery,.033)
+            bolster.rotation_euler.x=-.11
+        for offset in (-.126,.126):
+            box("Cab seat slider rail",(x+offset,-1.067,.931),
+                (.043,.388,.035),v.METAL,.008)
+        side=-1 if x<0 else 1
+        box("Cab seat height adjustment lever",(x+side*.216,-1.127,.931),
+            (.073,.125,.032),trim,.010)
+        box("Cab head restraint",(x,-.801,1.713),(.255,.134,.167),upholstery,.039)
+        for leg in (-.067,.067):
+            v.cylinder("Head restraint stay",(x+leg,-.802,1.594),.011,.133,v.METAL,
+                       axis_x=False,vertices=12,root=root)
+    wheel_center=(-.466,-1.475,1.46)
+    rim=[(wheel_center[0]+.178*math.cos(angle*math.tau/36),
+          wheel_center[1]-.080*math.sin(angle*math.tau/36),
+          wheel_center[2]+.159*math.sin(angle*math.tau/36)) for angle in range(37)]
+    cabin_pipe("Cab three spoke steering rim",rim,.022,trim)
+    box("Cab steering hub",wheel_center,(.132,.072,.097),trim,.022)
+    for index in (1,17,27):
+        cabin_pipe(f"Cab steering spoke {index}",[wheel_center,rim[index]],.021,upholstery)
+    cabin_pipe("Cab steering column",[(-.466,-1.654,1.345),wheel_center],.035,trim)
+    box("Lower wraparound front bumper",(0,-2.855,.467),(1.85,.266,.241),trim,.071)
+    box("Front intake frame",(0,-2.932,.818),(1.340,.116,.339),trim,.039)
+    for z in (.72,.789,.858,.927):
+        box("Intake grille lamella",(0,-3.001,z),(1.21,.029,.026),v.METAL)
+    box("Rear step bumper",(0,2.96,.436),(1.947,.247,.165),trim,.049)
+    box("Rear cargo door latch backing",(.269,2.971,1.153),(.247,.034,.105),trim,.016)
+    box("Rear cargo door handle",(.267,2.999,1.157),(.179,.037,.048),trim,.011)
+    box("Rear plate mounting panel",(.249,2.983,.845),(.414,.052,.129),trim)
+    box("Rear high brake lamp",(0,2.881,2.406),(.432,.066,.059),red)
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/sprintera_kebab.blend"))
+    v.export_vehicle(root,"sprintera_kebab.glb")
+
+
+if __name__=="__main__":
+    build()

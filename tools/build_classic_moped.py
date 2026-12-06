@@ -12,6 +12,7 @@ from build_track_coupe import grid, oval, tube
 from build_vehicles import cube, cylinder, material, profile_loft
 
 PROJECT = TOOLS.parent
+OUTPUT = Path(sys.argv[sys.argv.index("--") + 1]) if "--" in sys.argv else PROJECT
 bpy.ops.wm.read_factory_settings(use_empty=True)
 blue = material("Dakota ultramarine enamel", (.019,.102,.406), .39,.25)
 chrome = material("Chrome plated steel", (.68,.73,.78), .88,.20)
@@ -25,7 +26,7 @@ red = material("Tail lamp ruby Dakota", (.57,.012,.007), .08,.23,.23)
 cream = material("Warm ivory transfers", (.92,.85,.60), .10,.44)
 badge_blue = material("Pusch medallion blue", (.028,.13,.28), .24,.29)
 wheel_y = (-.565,.575)
-radius = .285
+wheel_radius = .285
 
 
 def loft(name, stations, finish, count=28):
@@ -49,12 +50,12 @@ def mudguard(name,y,start,end,finish):
         row=[]
         for x,r in [(-.061,.312),(-.056,.319),(-.039,.328),(0,.332),
                     (.039,.328),(.056,.319),(.061,.312)]:
-            row.append((x,y+r*cos(a),radius+r*sin(a)))
+            row.append((x,y+r*cos(a),wheel_radius+r*sin(a)))
         rows.append(row)
     grid(name,rows,finish)
     for side in [-1,1]:
         edge=[(side*.061,y+.312*cos(start+(end-start)*i/52),
-              radius+.312*sin(start+(end-start)*i/52)) for i in range(53)]
+              wheel_radius+.312*sin(start+(end-start)*i/52)) for i in range(53)]
         tube("Rolled guard edge",edge,.003,chrome)
 
 
@@ -69,13 +70,14 @@ def decal(name,body,center,size,side,finish):
     obj.location=center
     obj.rotation_euler=(pi/2,0,side*pi/2)
     font.materials.append(finish)
+    return obj
 
 
 for y in wheel_y:
     before=set(bpy.context.scene.objects)
-    transverse_ring("Rounded tread tyre",y,radius,
+    transverse_ring("Rounded tread tyre",y,wheel_radius,
         [(-.029,.218),(-.038,.238),(-.039,.256),(-.030,.274),(-.015,.283),
-         (0,radius),(.015,.283),(.030,.274),(.039,.256),(.038,.238),(.029,.218)],rubber)
+         (0,wheel_radius),(.015,.283),(.030,.274),(.039,.256),(.038,.238),(.029,.218)],rubber)
     # Stagger the shallow shoulder ribs on either side of the smooth crown.
     vertices, faces = [], []
     for side in (-1, 1):
@@ -87,7 +89,7 @@ for y in wheel_y:
                 for offset, rise in [(-.018, -.001), (-.011, .0018),
                                      (.011, .0018), (.018, -.001)]:
                     a = angle + sweep + offset
-                    vertices.append((side*x, y+(r+rise)*cos(a), radius+(r+rise)*sin(a)))
+                    vertices.append((side*x, y+(r+rise)*cos(a), wheel_radius+(r+rise)*sin(a)))
             for row in range(3):
                 for col in range(3):
                     k = base + row*4 + col
@@ -98,20 +100,20 @@ for y in wheel_y:
     tread_mesh.materials.append(rubber)
     tread = bpy.data.objects.new("Moulded shoulder tread", tread_mesh)
     bpy.context.collection.objects.link(tread)
-    transverse_ring("Rolled chrome rim",y,radius,
+    transverse_ring("Rolled chrome rim",y,wheel_radius,
         [(-.028,.221),(-.029,.232),(-.019,.235),(-.013,.226),(.013,.226),
          (.019,.235),(.029,.232),(.028,.221),(.012,.216),(-.012,.216)],chrome)
-    cylinder("Drum hub",(0,y,radius),.057,.115,aluminium,vertices=32)
+    cylinder("Drum hub",(0,y,wheel_radius),.057,.115,aluminium,vertices=32)
     for side in [-1,1]:
-        cylinder("Spoke flange",(side*.051,y,radius),.067,.009,aluminium,vertices=32)
+        cylinder("Spoke flange",(side*.051,y,wheel_radius),.067,.009,aluminium,vertices=32)
         for i in range(18):
             a=tau*(i+(.5 if side<0 else 0))/18
             b=a+(.40 if i%2==0 else -.40)
-            anchor=Vector((side*.056,y+.061*cos(a),radius+.061*sin(a)))
-            seat=Vector((side*.012,y+.221*cos(b),radius+.221*sin(b)))
+            anchor=Vector((side*.056,y+.061*cos(a),wheel_radius+.061*sin(a)))
+            seat=Vector((side*.012,y+.221*cos(b),wheel_radius+.221*sin(b)))
             tube("Laced stainless spoke",[anchor,seat],.0028,chrome)
             tube("Spoke nipple",[seat.lerp(anchor,.055),seat],.0043,aluminium)
-        cylinder("Axle nut",(side*.063,y,radius),.019,.015,chrome,vertices=6)
+        cylinder("Axle nut",(side*.063,y,wheel_radius),.019,.015,chrome,vertices=6)
     batch="Performance tire Dakota "+("front" if y<0 else "rear")
     for obj in set(bpy.context.scene.objects)-before:
         obj["wheel_batch"]=batch
@@ -128,7 +130,7 @@ for i in range(65):
     profile=[(-1,lip),(-1.01,lip+.005),(-.99,shoulder-.015),(-.91,shoulder),
              (-.64,shoulder+.009),(0,shoulder+.013),(.64,shoulder+.009),
              (.91,shoulder),(.99,shoulder-.015),(1.01,lip+.005),(1,lip)]
-    rear_rows.append([(w*half_width,wheel_y[1]+r*cos(angle),radius+r*sin(angle)) for w,r in profile])
+    rear_rows.append([(w*half_width,wheel_y[1]+r*cos(angle),wheel_radius+r*sin(angle)) for w,r in profile])
 grid("Deep valanced rear mudguard",rear_rows,blue)
 for edge in [0,-1]:
     tube("Folded blue rear skirt edge",[row[edge] for row in rear_rows],.0035,blue)
@@ -156,10 +158,19 @@ for name,finish,upper in [("Chrome tank crown",chrome,True),("Painted tank belly
     grid(name,rows,finish)
 for side in (-1,1):
     tube("Rolled tank waist",[(side*w,y,z) for y,w,z,_,_ in tank_stations],.0028,chrome)
-cylinder("Fuel cap",(0,-.237,.883),.036,.014,chrome,axis_x=False)
+# The stamped cap rolls over a narrow gasket seated on the tank crown.
+cylinder("Fuel cap gasket",(0,-.237,.8755),.029,.009,rubber,axis_x=False)
+cap_rings = []
+for r,z in [(.028,.878),(.034,.8795),(.036,.882),(.036,.888),
+            (.034,.891),(.030,.8925),(.024,.894)]:
+    cap_rings.append([(r*cos(tau*i/48),-.237+r*sin(tau*i/48),z)
+                      for i in range(48)])
+profile_loft("Rolled chrome fuel cap",cap_rings,chrome,None,unwrap=True)
+tank_transfers = []
 for side in [-1,1]:
-    oval("Polished tank lettering panel",(side*.134,-.151,.777),(.005,.120,.033),chrome)
-    decal("Dakotta tank transfer","DAKOTTA",(side*.140,-.151,.777),.037,side,dark)
+    panel = oval("Polished tank lettering panel",(side*.134,-.151,.777),(.005,.120,.033),chrome)
+    lettering = decal("Dakotta tank transfer","DAKOTTA",(side*.140,-.151,.777),.037,side,dark)
+    tank_transfers.append((lettering.name, panel, side))
     oval("Pusch medallion rim",(side*.128,-.297,.786),(.006,.029,.031),chrome)
     oval("Pusch medallion enamel",(side*.134,-.297,.786),(.003,.025,.027),badge_blue)
     decal("Pusch monogram","P",(side*.138,-.297,.788),.037,side,cream)
@@ -259,6 +270,26 @@ for i in range(9):
 cylinder("Spark plug ceramic",(0,-.179,.544),.011,.033,cream,axis_x=False)
 tube("Ignition lead",[(0,-.179,.560),(.026,-.190,.582),(.046,-.123,.607),
                       (.032,-.06,.562)],.006,rubber)
+# The carburettor sits behind the barrel, fed by gravity from the tank.
+carb_casting = material("Carburettor dull zinc casting",(.39,.38,.34),.49,.57)
+fuel_line = material("Amber fuel hose",(.31,.19,.077),.03,.60)
+tube("Carburettor intake elbow",[(.041,-.113,.493),(.077,-.093,.501),
+                                (.109,-.055,.511),(.114,-.037,.513)],.014,aluminium)
+cylinder("Carburettor mixing chamber",(.114,-.026,.513),.021,.053,carb_casting,
+         axis_x=False,vertices=24)
+cylinder("Carburettor float chamber seam",(.115,-.021,.483),.024,.006,dark,
+         axis_x=False,vertices=24)
+cylinder("Carburettor float bowl",(.115,-.021,.468),.022,.025,carb_casting,
+         axis_x=False,vertices=24)
+cylinder("Carburettor bowl drain",(.115,-.021,.452),.009,.008,chrome,
+         axis_x=False,vertices=6)
+cylinder("Carburettor cap",(.114,-.026,.541),.020,.009,carb_casting,
+         axis_x=False,vertices=24)
+cylinder("Fuel tap hex union",(.095,-.099,.665),.011,.020,carb_casting,
+         axis_x=False,vertices=6)
+tube("Carburettor fuel line",[(.095,-.099,.655),(.112,-.087,.629),
+                            (.133,-.061,.594),(.141,-.031,.561),
+                            (.130,-.022,.526)],.0045,fuel_line)
 tube("Exhaust header",[(.044,-.173,.431),(.103,-.201,.399),(.132,-.219,.334),
                         (.132,-.166,.266),(.117,-.066,.233),(.113,.267,.229)],.018,chrome)
 loft("Cigar silencer",[(.10,.021,.230,.021),(.22,.032,.232,.032),(.56,.034,.25,.034),
@@ -306,8 +337,35 @@ for side in [-1,1]:
                               (side*.096,.815,.656),(side*.080,.842,.656)],.008,chrome)
 for y in [.57,.633,.696,.76,.818]:
     tube("Carrier cross tube",[(-.092,y,.662),(.092,y,.662)],.0068,chrome)
-oval("Rear lamp base",(0,.920,.378),(.045,.031,.047),rubber)
-oval("Rear lamp lens",(0,.943,.384),(.041,.019,.038),red)
+tail_housing = material("Dakota tail lamp chrome", (.63, .67, .70), .82, .26)
+tail_seal = material("Dakota tail lamp gasket", (.025, .025, .024), 0.0, .73)
+loft("Rear lamp mounting gasket", [
+    (.891, .030, .377, .035), (.904, .045, .378, .043), (.917, .045, .379, .041),
+], tail_seal, count=32)
+loft("Rear lamp pressed housing", [
+    (.910, .043, .379, .042), (.922, .049, .381, .043),
+    (.936, .049, .382, .040), (.946, .046, .383, .038),
+    (.947, .041, .383, .033), (.940, .039, .383, .031),
+], tail_housing, count=32)
+loft("Rear lamp lens gasket", [
+    (.943, .041, .383, .033), (.947, .044, .383, .035), (.950, .042, .383, .033),
+], tail_seal, count=32)
+loft("Rear lamp lens", [
+    (.948, .041, .384, .032), (.954, .043, .384, .034),
+    (.964, .041, .384, .032), (.971, .034, .384, .026),
+    (.975, .024, .384, .018),
+], red, count=32)
+# Period-style add-on indicators attach to the headlamp and tail-lamp brackets.
+indicator_finish = material("Dakota amber indicator glass", (.68,.23,.036), .12,.29)
+for side in (-1, 1):
+    for y, z, direction in ((-.524,.793,-1), (.920,.378,1)):
+        tube("Indicator mounting stalk",[(side*.035,y,z),(side*.172,y,z)],.009,chrome)
+        housing = cylinder("Dakota indicator housing",(side*.179,y,z),
+                           .030,.029,dark,axis_x=False,vertices=24)
+        housing.rotation_euler.x = pi/2
+        lens = cylinder("Dakota indicator lens",(side*.179,y+direction*.019,z),
+                        .025,.014,indicator_finish,axis_x=False,vertices=24)
+        lens.rotation_euler.x = pi/2
 # Tapered pressed headlamp nacelle, front bezel and fluted glass.
 loft("Blue headlamp shell",[(-.551,.061,.793,.061),(-.532,.074,.794,.074),
                            (-.475,.071,.799,.067),(-.423,.044,.802,.045)],blue)
@@ -318,34 +376,90 @@ for i in range(-3,4):
     tube("Lens flute",[(i*.014,-.572,.793-h),(i*.014,-.576,.793+h)],.0011,chrome)
 cylinder("Speedometer bezel",(0,-.49,.863),.033,.012,chrome,axis_x=False)
 cylinder("Speedometer dial",(0,-.49,.870),.029,.003,dark,axis_x=False)
+dial_mark_height = .8727  # Above the black dial face at .8715 m.
 for i in range(9):
     a=pi*(.20-i*.175)
-    tube("Dial graduation",[(r*cos(a),-.49+r*sin(a),.872) for r in [.0145,.018]],.00075,cream)
-    if i % 2 == 0:
+    major = i % 2 == 0
+    inner_radius = .014 if major else .0165
+    outer_radius = .0195
+    mark_radius = (inner_radius + outer_radius) / 2
+    tick = cube("Dial graduation",
+                (mark_radius*cos(a), -.49+mark_radius*sin(a), dial_mark_height),
+                (outer_radius-inner_radius, .0011 if major else .00075, .0003),
+                cream, 0)
+    tick.rotation_euler.z = a
+    if major:
         font = bpy.data.curves.new("Dial numeral", "FONT")
         font.body = str(i*5)
         font.align_x = font.align_y = "CENTER"
         font.size = .0065
         numeral = bpy.data.objects.new("Dial numeral " + font.body, font)
         bpy.context.collection.objects.link(numeral)
-        numeral.location = (.023*cos(a),-.49+.023*sin(a),.872)
+        numeral.location = (.024*cos(a),-.49+.024*sin(a),dial_mark_height)
         numeral.rotation_euler.z = pi
         font.materials.append(cream)
 needle = tube("SpeedNeedle",[(0,0,0),(.016*cos(.20*pi),.016*sin(.20*pi),0)],.0011,red)
-needle.location = (0,-.49,.874)
+needle.location = (0,-.49,.875)
 cylinder("Steering clamp",(0,-.391,.843),.036,.053,chrome,axis_x=False)
 for side in [-1,1]:
     tube("Swept chrome handlebar",[(0,-.395,.868),(side*.108,-.394,.875),
          (side*.179,-.383,.954),(side*.233,-.363,.984),(side*.302,-.323,.985)],.012,chrome)
-    tube("Handlebar grip",[(side*.237,-.361,.985),(side*.309,-.318,.986)],.018,rubber)
+    # Mold each ridge into the sleeve and close the rounded outer end.
+    grip_start = Vector((side*.237,-.361,.985))
+    grip_end = Vector((side*.310,-.318,.986))
+    grip_axis = (grip_end - grip_start).normalized()
+    radial = grip_axis.cross(Vector((0,0,1))).normalized()
+    vertical = radial.cross(grip_axis)
+    sleeve = [(0,.0165),(.018,.0195),(.068,.020),(.095,.018)]
     for rib in range(8):
-        along=rib/8
-        start=Vector((side*(.242+.064*along),-.358+.039*along,.985))
-        tube("Grip moulding",[start,start+Vector((side*.002,.001,0))],.0195,rubber)
-    tube("Brake lever",[(side*.214,-.373,.978),(side*.247,-.405,.965),
-                        (side*.31,-.366,.964)],.0056,chrome)
-    tube("Brake cable",[(side*.213,-.382,.973),(side*.143,-.506,.880),
-                        (side*.053,-.482,.810),(side*.063,-.461,.670)],.0036,rubber)
+        center = .155 + rib*.096
+        sleeve.extend([(center-.031,.0178),(center-.016,.0193),
+                       (center+.016,.0193),(center+.031,.0178)])
+    sleeve.extend([(.892,.0178),(.925,.020),(.959,.020),
+                   (.986,.0185),(1,.0155)])
+    grip_rings = []
+    for t, r in sleeve:
+        center = grip_start.lerp(grip_end,t)
+        grip_rings.append([center + r*(radial*cos(tau*j/24) + vertical*sin(tau*j/24))
+                           for j in range(24)])
+    profile_loft("Molded ribbed handlebar grip",grip_rings,rubber,None)
+    control = "Clutch" if side == 1 else "Throttle and front brake"
+    # The split clamp follows the sweep immediately inboard of the rubber grip.
+    clamp_origin = Vector((side*.221, -.368, .980))
+    clamp_axis = Vector((side*cos(.37), sin(.37), 0))
+    for name, axial, radius, width, finish in [
+        ("inner clamp half", -.008, .022, .011, aluminium),
+        ("clamp joint", -.002, .0205, .002, dark),
+        ("outer clamp half", .006, .022, .015, aluminium),
+        ("grip collar", .0175, .019, .008, dark),
+    ]:
+        shell = cylinder(f"{control} {name}", clamp_origin + clamp_axis*axial,
+                         radius, width, finish, vertices=24)
+        shell.rotation_euler.z = side*.37
+    perch = cube(f"{control} lever perch", (side*.215,-.387,.977),
+                 (.034,.031,.023),aluminium,.007)
+    perch.rotation_euler.z = side*.37
+    cylinder(f"{control} pivot screw",(side*.223,-.396,.990),
+             .006,.004,chrome,axis_x=False,vertices=12)
+    cube(f"{control} screw slot",(side*.223,-.396,.992),
+         (.008,.0015,.001),dark,.0004)
+    tube(f"{control} lever",[(side*.223,-.396,.977),(side*.249,-.415,.970),
+                             (side*.310,-.369,.968)],.0056,chrome)
+    oval(f"{control} lever tip",(side*.310,-.369,.968),(.008,.008,.008),chrome)
+    tube(f"{control} cable adjuster",[(side*.203,-.397,.975),
+                                      (side*.190,-.411,.963)],.0065,chrome)
+    if side < 0:
+        cable_route = [(-.190,-.411,.963),(-.167,-.457,.929),(-.139,-.493,.879),
+                       (-.109,-.489,.824),(-.094,-.469,.748),(-.087,-.466,.692),
+                       (-.089,-.471,.629),(-.091,-.488,.514),(-.091,-.527,.376),
+                       (-.089,-.541,.343)]
+    else:
+        cable_route = [(.190,-.411,.963),(.168,-.452,.935),(.134,-.475,.882),
+                       (.100,-.450,.816),(.081,-.390,.759),(.077,-.320,.697),
+                       (.082,-.263,.635),(.102,-.207,.543),(.106,-.183,.468),
+                       (.112,-.157,.421)]
+    jacket = tube(f"{control} cable housing", cable_route, .0036, rubber)
+    jacket.data.use_fill_caps = True
 # A single period-style round mirror on the left lever perch.
 cylinder("Mirror stem locknut", (.219,-.373,.986), .011,.014,chrome,axis_x=False,vertices=6)
 tube("Bent mirror stem",[(.219,-.373,.987),(.224,-.389,1.043),
@@ -360,15 +474,87 @@ for name,offset,dimensions,finish in [
 ]:
     shell = oval(name,mirror_center + mirror_normal*offset,dimensions,finish)
     shell.rotation_euler = Vector((0,1,0)).rotation_difference(mirror_normal).to_euler()
-tube("Front brake cable",[(.063,-.461,.670),(.078,-.472,.535),(.078,-.54,.324)],.0035,rubber)
+for name, start, end in (
+    ("Fork cable keeper", (-.079,-.463,.688), (-.093,-.469,.695)),
+    ("Frame cable keeper", (.071,-.317,.692), (.085,-.323,.702)),
+):
+    clip = tube(name, [start,end], .008, aluminium)
+    clip.data.use_fill_caps = True
+for name, start, end in (
+    ("Front brake ferrule", (-.089,-.541,.343), (-.086,-.544,.334)),
+    ("Clutch ferrule", (.112,-.157,.421), (.112,-.146,.407)),
+):
+    ferrule = tube(name, [start,end], .006, chrome)
+    ferrule.data.use_fill_caps = True
+# The fixed backing plate and actuator stay with the fork as the hub turns.
+cylinder("Front drum backing plate",(-.0635,wheel_y[0],wheel_radius),.053,.009,
+         aluminium,vertices=40)
+cylinder("Front brake cam collar",(-.082,-.564,.290),.012,.027,dark,vertices=16)
+profile_loft("Front brake stamped actuator", [
+    [(x + dx,y + dy,z) for dx,dy in (
+        (-.003,-width),(.003,-width),(.003,width),(-.003,width)
+    )]
+    for x,y,z,width in [
+        (-.094,-.564,.283,.006),(-.094,-.564,.291,.009),
+        (-.096,-.559,.303,.006),(-.099,-.547,.319,.006),
+        (-.099,-.547,.325,.004),
+    ]
+],chrome,None,unwrap=True)
+cylinder("Front brake cam bolt",(-.100,-.564,.290),.006,.007,chrome,vertices=6)
+cylinder("Front brake cable barrel",(-.101,-.547,.321),.004,.012,dark,vertices=16)
+wire = tube("Front brake exposed inner wire", [(-.086,-.544,.335),(-.101,-.547,.322)],
+            .0016,chrome)
+wire.data.use_fill_caps = True
+clutch_stay = tube("Clutch ferrule stay",
+                   [(.095,-.123,.405),(.112,-.146,.407)], .007, aluminium)
+clutch_stay.data.use_fill_caps = True
 tube("Kickstart lever",[(.127,.015,.373),(.149,.083,.392),(.16,.122,.485)],.008,chrome)
 cylinder("Kickstart tread",(.180,.122,.484),.011,.048,rubber,vertices=16)
 tube("Gear selector",[(-.128,-.035,.35),(-.143,-.112,.343)],.006,chrome)
 cylinder("Selector toe pad",(-.155,-.118,.343),.012,.04,rubber,vertices=12)
+
+# The foot-operated rear brake stays on the frame as the drum and spokes turn.
+cylinder("Rear brake pedal pivot",(.100,.112,.341),.013,.044,aluminium,vertices=16)
+pedal = tube("Rear brake pedal arm",[(.119,.112,.341),(.138,.075,.298),
+             (.164,.020,.278),(.164,-.054,.286)],.009,chrome)
+pedal.data.use_fill_caps = True
+cube("Rear brake pedal pad",(.173,-.065,.287),(.057,.041,.018),dark,.004)
+for y in (-.078,-.065,-.052):
+    cube("Rear brake pedal tread",(.173,y,.298),(.044,.005,.006),rubber,.001)
+rod = tube("Rear brake linkage rod",[(.121,.092,.322),(.122,.173,.294),
+           (.113,.386,.283),(.108,.519,.276)],.0036,chrome)
+rod.data.use_fill_caps = True
+cylinder("Rear brake cam collar",(.078,.546,.309),.011,.023,aluminium,vertices=16)
+rear_arm = tube("Rear brake actuating arm",[(.086,.546,.309),(.092,.537,.294),
+                (.106,.519,.275)],.006,aluminium)
+rear_arm.data.use_fill_caps = True
+adjuster = tube("Rear brake linkage adjuster",[(.108,.507,.276),(.106,.526,.275)],.007,dark)
+adjuster.data.use_fill_caps = True
 # Keep all parts editable in the Blender source. Batch the exported mesh by wheel and finish.
 bpy.ops.object.select_all(action="SELECT")
 bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 bpy.ops.object.convert(target="MESH")
+# Conform the transfers to the actual faceted panel on each side.
+for name, panel, side in tank_transfers:
+    lettering = bpy.data.objects[name]
+    pane_to_letters = lettering.matrix_world.inverted() @ panel.matrix_world
+    letters_to_pane = pane_to_letters.inverted()
+    for vertex in lettering.data.vertices:
+        start = letters_to_pane @ vertex.co
+        start.x = side * 2
+        hit, contact, _, _ = panel.ray_cast(start, Vector((-side, 0, 0)))
+        if not hit:
+            raise ValueError(f"{name} extends past {panel.name}")
+        contact.x += side * .00165 / panel.scale.x
+        vertex.co = pane_to_letters @ contact
+# Apply shape scales before joining meshes so the runtime batches stay at unit scale.
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+# Unwrap all solid-color parts together. This gives converted curves and profile
+# meshes valid UVs and keeps their islands separate when the export joins them.
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(island_margin=.0003)
+bpy.ops.object.mode_set(mode="OBJECT")
 for name,position in {
     "RiderSeat": (0,.16,.83),
     "GripLeft": (.27,-.34,.985), "GripRight": (-.27,-.34,.985),
@@ -380,11 +566,12 @@ for name,position in {
     anchor.location=position
     bpy.context.collection.objects.link(anchor)
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT/"source_blender/classic_moped.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/"source_blender/classic_moped.blend"),compress=True)
 groups={}
 for obj in list(bpy.context.scene.objects):
     if obj.type=="MESH" and obj.name != "SpeedNeedle":
-        groups.setdefault(obj.get("wheel_batch",obj.data.materials[0].name),[]).append(obj)
+        batch = obj.name if obj.name.startswith("Dakota indicator lens") else obj.data.materials[0].name
+        groups.setdefault(obj.get("wheel_batch",batch),[]).append(obj)
 for name,parts in groups.items():
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:
@@ -393,5 +580,5 @@ for name,parts in groups.items():
     if len(parts)>1:
         bpy.ops.object.join()
     parts[0].name=name
-bpy.ops.export_scene.gltf(filepath=str(PROJECT/"vehicles/classic_moped.glb"),
+bpy.ops.export_scene.gltf(filepath=str(OUTPUT/"vehicles/classic_moped.glb"),
                           export_format="GLB",export_yup=True,export_animations=False)
