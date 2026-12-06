@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Upprepa den minimala OpenGL-reproduktionen efter motoruppgradering: Godot 4.8 RC 2 avslutade utan texturläckor på Radeon och llvmpipe. Hela spelets minneshantering omfattas inte. [Protokoll](verification/opengl-exit-20261207.md).
+
 - [x] Omprov 2026-12-07: krockbärgningen passerade i Godot 4.8 RC 2 med färsk sparprofil. Provet täckte två infarter, trafikens kö och återstart, uppläst samtal, sparad hämtning och verkstadsreparation med bevarat fordon och uppdrag. [Scenario](../tests/crash_tow.gd).
 
 - [x] Minska akutläkarbilens ritanrop genom materialbaserad hopslagning i GLB-exporten. Spelexporten har 39 nätdelar i stället för 305; Blender-källan är oförändrad. Godot-provet utan skuggor minskade från 306 till 40 ritanrop inklusive markplan. Datakontroll, modellkontroll, spelgranskning och sjukhusöverlämning passerade. Betyget är fortsatt 84/100; [mätvärden och begränsningar](model-reviews/volva-ht9-refinement-20261206.md#export-och-ritanrop).
