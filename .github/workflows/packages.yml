@@ -72,20 +72,39 @@ jobs:
             snow_slide bumper_contact workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
           )
-          for scenario in "${scenarios[@]}"; do
-            scene="$scenario"
+          run_scenario() {
+            local scenario="$1" scene="$1" deck_mode=0
+            local -a args=()
             export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$scenario"
             mkdir -p "$XDG_DATA_HOME"
-            args=()
             if [[ "$scenario" == tablet_controls || "$scenario" == *_touch ]]; then
               args=(-- --tablet-controls)
               scene="${scenario%_touch}"
             fi
-            deck_mode=0
             if [[ "$scene" == street_parking || "$scene" == snow_slide ]]; then deck_mode=1; fi
-            SteamDeck="$deck_mode" godot --headless --script "res://tests/$scene.gd" "${args[@]}" 2>&1 | tee "$XDG_DATA_HOME/result.log"
-            if grep -E '^(SCRIPT )?ERROR:' "$XDG_DATA_HOME/result.log"; then exit 1; fi
+            local log="$XDG_DATA_HOME/result.log"
+            local exit_code=0
+            SteamDeck="$deck_mode" timeout 14m godot --headless --script "res://tests/$scene.gd" "${args[@]}" > "$log" 2>&1 || exit_code=$?
+            printf '\n--- %s (exit %s) ---\n' "$scenario" "$exit_code"
+            cat "$log"
+            [[ "$exit_code" == 0 ]] && ! grep -Eq '^(SCRIPT )?ERROR:' "$log"
+          }
+          runners=()
+          for shard in 0 1 2; do
+            (
+              result=0
+              for ((index=shard; index<${#scenarios[@]}; index+=3)); do
+                run_scenario "${scenarios[index]}" || result=1
+              done
+              exit "$result"
+            ) &
+            runners+=("$!")
           done
+          result=0
+          for runner in "${runners[@]}"; do
+            wait "$runner" || result=1
+          done
+          exit "$result"
       - name: Check tablet layouts before export
         timeout-minutes: 3
         shell: bash

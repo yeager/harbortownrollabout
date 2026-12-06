@@ -205,7 +205,4 @@ func check_porsche() -> void:
 			quit(1)
 			return
 		print("Measured reverse speedometer up to ", snappedf(maximum_reverse, .1), " km/h for ", game.VEHICLE_NAMES_ALL[vehicle])
-	game.queue_free()
-	await process_frame
-	await process_frame
-	quit()
+	game._finish_quit(false)

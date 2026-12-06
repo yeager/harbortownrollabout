@@ -45,8 +45,7 @@ func check_resume() -> void:
 			return
 		previous_hose_bounds = expected_hose_bounds
 		game._save_checkpoint()
-		game.queue_free()
-		await process_frame
+		await release_game(game)
 		game = load("res://main.tscn").instantiate()
 		root.add_child(game)
 		game._resume_road_checkpoint()
@@ -66,8 +65,7 @@ func check_resume() -> void:
 		return
 	game.excavator.position = Vector3(70, 0, 20)
 	game._save_checkpoint()
-	game.queue_free()
-	await process_frame
+	await release_game(game)
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._resume_road_checkpoint()
@@ -76,6 +74,12 @@ func check_resume() -> void:
 		quit(1)
 		return
 	print("Restored valid excavator and bucket poses and recovered an invalid canal position.")
+	game._finish_quit(false)
+
+func release_game(game: Node) -> void:
+	for player in game.find_children("*", "AudioStreamPlayer3D", true, false):
+		player.stop()
+	for player in game.find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
 	game.queue_free()
-	await process_frame
-	quit()
+	await create_timer(.4).timeout
