@@ -29,6 +29,8 @@ Choose the download for your computer. During startup, the bar below the logo fo
 
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.
 
+On Fedora, the RPM pulls in DejaVu Sans for the shop signs. If you use the portable archive on a minimal Fedora installation, install the `dejavu-sans-fonts` package first.
+
 ### Steam Deck
 
 Choose **Linux tar.gz** from the table above. In Desktop Mode, extract it into your home folder and keep `harbortown` and `harbortown.pck` together. To launch from Gaming Mode, use **Add a Non-Steam Game** in the desktop Steam client and select the `harbortown` executable. The game runs natively on SteamOS. While playing, press the **☰** menu button to pause, then press **left** on the D-pad to move from **Resume** to **Settings**, then press **A**. Use **L1/R1** to switch tabs. The driving hints use **R2** for gas and **L2** for braking on Steam Deck.
