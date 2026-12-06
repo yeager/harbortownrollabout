@@ -24465,6 +24465,8 @@ func _build_town_map() -> void:
 	var address_picker := preload("res://scripts/map_address_picker.gd").new()
 	address_picker.name = "MapAddressPicker"
 	body.add_child(address_picker)
+	if _uses_tablet_controls():
+		body.move_child(address_picker, 0)
 	address_picker.configure(address_signs.entries)
 	address_picker.chosen.connect(func(address: Dictionary):
 		choose_destination.call(Vector3.INF, address)
