@@ -7,6 +7,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import (BLUE_LAMP, DARK, METAL, RUBBER, SOURCE_DIR, attach, clear_scene,
@@ -285,6 +286,85 @@ def build_headlamps(body, root, bezel, alloy, white):
                           (.030, .006, .018), white, .005, root)
             centre.rotation_euler.z = optic.rotation_euler.z
 
+
+def build_bumper_intakes(body, root, bezel, alloy, white):
+    """Recessed air ducts with wall thickness, backing and separate louvres."""
+    bpy.context.view_layer.update()
+    # Keep an independent snapshot: applying each cut replaces the body mesh.
+    shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+
+    def skin_y(x, z):
+        point, _, _, _ = shell.ray_cast(Vector((x, -3, z)), Vector((0, 1, 0)))
+        if point is None:
+            raise ValueError(f"Bumper opening misses body at {x}, {z}")
+        return point.y
+
+    shapes = [("Central lower intake", [(-.555, .625), (.555, .625),
+                                        (.495, .440), (-.495, .440)])]
+    for side in (-1, 1):
+        shapes.append((f"Corner air duct {side}",
+                       [(side*.550, .711), (side*.782, .700),
+                        (side*.835, .484), (side*.610, .480)]))
+    # Sample the uncut bumper, so each lip follows the real curved skin.
+    surfaces = [[skin_y(x,z) for x,z in boundary] for _,boundary in shapes]
+
+    def make_mesh(name, verts, faces, finish):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts, [], faces)
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(mesh)
+        bm.free()
+        part = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(part)
+        if finish:
+            mesh.materials.append(finish)
+        return attach(part, root)
+
+    for (name, boundary), front in zip(shapes, surfaces):
+        n = len(boundary)
+        verts = [(x,y-.07,z) for (x,z),y in zip(boundary,front)]
+        verts += [(x,y+.12,z) for (x,z),y in zip(boundary,front)]
+        walls = [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+        cutter = make_mesh(name+" cutter", verts,
+                           [tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]+walls, None)
+        cut(body, cutter)
+        # A cup, rather than a solid block: open mouth and an inset dark back wall.
+        centre_x = sum(x for x,z in boundary)/n
+        centre_z = sum(z for x,z in boundary)/n
+        inner = []
+        for x,z in boundary:
+            direction = Vector((centre_x-x, centre_z-z)).normalized()
+            inner.append((x+.006*direction.x, z+.006*direction.y))
+        verts = [(x,y-.002,z) for (x,z),y in zip(inner,front)]
+        verts += [(x,y+.084,z) for (x,z),y in zip(inner,front)]
+        cup = make_mesh(name+" moulded inner walls", verts,
+                        walls+[tuple(range(n,2*n))], DARK)
+        solid = cup.modifiers.new("Duct wall thickness", "SOLIDIFY")
+        solid.thickness = .004
+        solid.offset = 0
+        rod(name+" mouth seal", [(x,y-.003,z) for (x,z),y in zip(boundary,front)],
+            .0055, bezel, root, closed=True)
+        bottom, top = min(z for x,z in boundary), max(z for x,z in boundary)
+        for row in range(4):
+            z = bottom + .036 + row*(top-bottom-.07)/3
+            cuts = []
+            for (x0,z0),(x1,z1) in zip(inner,inner[1:]+inner[:1]):
+                if min(z0,z1) <= z < max(z0,z1):
+                    cuts.append(x0+(x1-x0)*(z-z0)/(z1-z0))
+            left, right = min(cuts)+.001, max(cuts)-.001
+            x = (left+right)/2
+            cube(name+" horizontal louvre", (x,skin_y(x,z)+.024,z),
+                 (right-left,.039,.010), bezel,.003,root)
+        if name.startswith("Corner"):
+            x = sum(x for x,z in boundary)/n
+            z = bottom+.027
+            cube(name+" lower lamp bezel", (x,skin_y(x,z)+.011,z),
+                 (.156,.022,.031),alloy,.007,root)
+            cube(name+" lower lamp lens", (x,skin_y(x,z)-.003,z),
+                 (.138,.008,.017),white,.005,root)
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -307,6 +387,7 @@ def build():
     cut(body, cube("Cabin volume", (0, .46, 1.31), (1.53, 3.19, 1.08), None, .13))
     cut(body, cube("Recess behind grille", (0, -2.49, .935), (1.01, .30, .326), None, .056))
     build_headlamps(body, root, bezel, alloy, white)
+    build_bumper_intakes(body, root, bezel, alloy, white)
     side_decals(body, root, green, orange)
     edge = body.modifiers.new("Stamped edge rounding", "BEVEL")
     edge.width = .008
@@ -323,7 +404,6 @@ def build():
         y = -2.475 + .028 * (1 - (slot / 10) ** 2)
         cube("Satin grille vane", (slot * .047, y, .935), (.018, .080, .254 - .0015 * abs(slot)),
              bezel, .006, root)
-    cube("Low intake", (0, -2.475, .515), (1.09, .069, .172), bezel, .026, root)
     cube("Number plate backing", (0, -2.506, .693), (.47, .026, .111), bezel, .010, root)
     cube("Number plate", (0, -2.523, .693), (.44, .012, .091), white, .008, root)
     reg = text_obj("Front fleet plate", "MED 90A", (0, -2.5325, .663), .061, bezel, root=root, flat=True)
@@ -331,7 +411,6 @@ def build():
     reg.rotation_euler = (pi / 2, 0, 0)
     for side in (-1, 1):
         s = float(side)
-        cube("Outboard bumper intake", (s * .693, -2.455, .590), (.257, .084, .154), bezel, .036, root)
         rod("Orange front apron", [(s * .37, -2.493, .467), (s * .58, -2.497, .377),
             (s * .808, -2.447, .452)], .025, orange, root)
 

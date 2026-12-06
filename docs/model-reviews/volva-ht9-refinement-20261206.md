@@ -1,6 +1,6 @@
 # Volva HT-9: front och kaross, 6 december 2026
 
-Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till **80/100** efter lampförbättringen och behålls på 80 efter karossuppföljningen. Delbetyg: form 20/25, utformning 21/25, ytor 16/20, närbild 15/20 och spelvy 8/10. Målet 99 är inte uppnått.
+Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Aktuella delbetyg: form 20/25, utformning 22/25, ytor 16/20, närbild 16/20 och spelvy 8/10. Målet 99 är inte uppnått.
 
 ## Ändringar
 
@@ -8,14 +8,14 @@ Utstickande blocklampor ersätts med svepta, avsmalnande hus som följer framsk�
 
 Huv och hörn har fler formgivna tvärsnitt. Monoton kubisk interpolation behåller dimensionerna vid modellens uppmätta stationer. Sidotexten är vänd utåt och rättvänd. Källan är `tools/build_doctor_suv.py`, den redigerbara modellen `source_blender/doctor_suv.blend` och runtime-modellen `vehicles/doctor_suv.glb`.
 
-## Verifiering
+## Verifiering efter huv- och lampändringen
 
 - Blender 5.3: källkontroll utan fel, 24 varningar. Fyra oanvända materialplatser från skäroperationer accepteras i källan; de används inte av runtime-exporten. 20 dolda kontaktytor gäller dekor mot kaross och nav mot däck och återstår att optimera.
 - Slutlig GLB-återimport med ordinarie 1 mm överlappningstolerans: 249 nätdelar, 65 209 trianglar, noll fel och 269 varningar. 249 varningar gäller delade UV-/normalhörn och 20 gäller dolda kontaktytor. Inga lösa hörn rapporteras. [Alla mätvärden och trianglar per nätdel](volva-ht9-body-qa.json).
 - Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Godot 4.8 RC 2 granskades framifrån, bakifrån, i lampnärbild och från kupén med isolerade spardata. Yttermått: 5,090 × 2,151 × 1,871 m.
 - `tests/hospital_handoff.gd` passerade: ambulansen lämnade patienten en gång och fick ett kvitto. Python-syntax och ändringarnas blanksteg kontrollerades.
 
-Bilen är parkerad. Lampor, dörrar och kupéreglage är statiska. Den är inte provkörd som körbart fordon. Frontens nedre luftintag och stötfångare är fortfarande för enkla. Kupé, nedre baklampor, panelindelning och material behöver mer arbete.
+Bilen är parkerad. Lampor, dörrar och kupéreglage är statiska. Den är inte provkörd som körbart fordon. Stötfångarens övriga utformning, kupé, nedre baklampor, panelindelning och material behöver mer arbete.
 
 ## Bildbevis
 
@@ -29,3 +29,18 @@ Bilen är parkerad. Lampor, dörrar och kupéreglage är statiska. Den är inte 
 - [Främre stötfångarkåpa 40000329 för 2020–2022](https://www.volvodealerparts.com/oem-parts/volvo-bumper-cover-40000329).
 
 Referenserna vägleder form och komponentindelning. Ingen reservdelsbild eller tillverkarlogotyp har lagts i spelet. Artikelnumret innebär inte att spelgeometrin är en exakt reproduktion.
+
+## Försänkta luftintag och nedre lampor
+
+De tre svarta blocken på nedre fronten är ersatta med riktiga urtag i karossen. Varje öppning har en innerkammare med 4 mm väggtjocklek, tätning mot karossen och fyra lameller som når sina sidofästen. De två hörnöppningarna har separat metallinfattning och lins för den nedre lampan. Kamrarna följer den rundade karossen via en kopia av dess yta före skäroperationerna.
+
+Den första kontrollen hittade för korta lameller och överlappande väggytor; dessa korrigerades. Även två fynd vid de nedre hörnöppningarna försvann efter justerad kontur. Slutmodellen kontrollerades med oförändrad tolerans på 1 mm.
+
+- Källmodell: noll fel och 24 accepterade varningar av samma slag som ovan.
+- Slutlig GLB: **268 nätdelar, 68 343 trianglar, 17 material, 5 064 048 byte**, noll fel och 288 varningar. 268 gäller delade UV-/normalhörn, 20 gäller de sedan tidigare accepterade dolda kontaktytorna. [Full kontroll och trianglar per nätdel](volva-ht9-bumper-qa.json).
+- Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Godot 4.8 RC 2 granskades från normal kamerahöjd, i närbild och från låg vinkel samt från bakparti, vänstersida och kupé. Sjukhusöverlämningen passerade med isolerade spardata. Yttermåtten är oförändrade.
+- **82/100**: utformning 21 → 22 och närbild 15 → 16. Övriga delbetyg är oförändrade. Kvar före 99: bland annat mer korrekt grill- och stötfångarform, panelskarvar, sensor-/spolardetaljer för vald variant, kupé, nedre baklampor och bättre material. Ritningsanrop och LOD-kostnad i körande spel återstår att mäta. Lamporna är fortfarande statiska.
+
+[Helbil efter luftintagen](../screenshots/model-survey/volva-ht9-bumper-front-20261206.png) · [Låg närbild](../screenshots/model-survey/volva-ht9-bumper-low-20261206.png) · [Tidigare front](../screenshots/model-survey/volva-ht9-body-after-20261206.png).
+
+Ny oberoende referens: [sprängskiss över frontkåpa, nedre grill och lampfästen för 2020](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t6-momentum--2-0l-l4-gas/body--bumper-and-components-front?assembly=4). Katalogen anger **31663490** som nedre grill. Referensen används för komponentindelning; modellen är en egen förenklad variant, inte en exakt reservdelskopia.
