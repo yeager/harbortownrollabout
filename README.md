@@ -4,6 +4,16 @@
 
 Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby Sjöstad in Stockholm. Drive a bus, collect the bins or leave your vehicle at the quay and take the ferry. You can follow a job or just see where the road goes.
 
+## What's new in v0.1.6
+
+- Open **Town map** or press **F5** during free exploration to see an aerial image of the playable town. Choose a destination or search for a street and house number.
+- Patrol the canal in the police boat. The map shows your next checkpoint, and speed-dependent wakes rock nearby boats and buoys.
+- Harvest barley for Kornvik, deliver concrete to the building site, tow cars to the workshop, or serve ice cream around town.
+- Visit the shopping centre, the space museum and the waterfront restaurant. At the paint workshop you can change the colour of the car you brought.
+- The camera starts circling after 20 seconds of inactivity and returns to the play view when you move or adjust the camera.
+
+See the [GitHub release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.1.6) for the full overview and package checksums.
+
 ## Download and play
 
 Choose the download for your computer. During startup, the bar below the logo follows the game as it loads and builds the town. The line above it shows the current step and an estimate of the time remaining.
@@ -152,7 +162,9 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 
 Street signs at junction corners use the same names as the turn directions, in the selected language. Look for the blue address plaques beside building entrances and at the roadside for villas, parking areas and other sites.
 
-In **Free exploration**, open the town map. Type part of a street name in **Search streets** to filter the list. Accents are optional. If a street name has one typo, the map can suggest a close match. If there is only one suggestion, the map selects the street for you. Select a house number, then choose **Find address** for directions to the property’s street frontage. Reopen the map to see the selected address and its diamond marker. Choose **Cancel route** to stop address guidance. Enable **Show street names with turn arrows** in Driving settings to see the current street between turn instructions.
+In **Free exploration**, press **F5** or select **Town map**. Type part of a street name in **Search streets** to filter the list. Accents are optional. If a street name has one typo, the map can suggest a close match. If there is only one suggestion, the map selects the street for you. Select a house number, then choose **Find address** for directions to the property’s street frontage. Reopen the map to see the selected address and its diamond marker. Choose **Cancel route** to stop address guidance. Enable **Show street names with turn arrows** in Driving settings to see the current street between turn instructions.
+
+![Aerial town map with destination markers and a route to the garage](docs/screenshots/model-survey/stadskarta-flygbild.jpg)
 
 | Bus 74 by the school | Garbage truck passing the fuel station |
 | --- | --- |
