@@ -295,7 +295,11 @@ jobs:
           grep -Fx "Harbortown main menu ready." "$RUNNER_TEMP/mac-game-$arch.log"
           grep -Fx "Harbortown speedometer needle ready." "$RUNNER_TEMP/mac-game-$arch.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/mac-game-$arch.log"; then exit 1; fi
-          hdiutil detach "$mount"
+          # macOS can briefly hold the read-only volume after the game exits.
+          if ! hdiutil detach "$mount"; then
+            sleep 3
+            hdiutil detach "$mount"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}
