@@ -252,6 +252,9 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 	await process_frame
 	var map: AcceptDialog = game.get_node("TownMap")
 	var picker := map.find_child("MapAddressPicker", true, false)
+	if game._uses_tablet_controls() and picker.get_index() != 0:
+		fail("Tablet address search must be above the map and destination list")
+		return
 	var street: OptionButton = picker.get_node("AddressStreet")
 	var number: OptionButton = picker.get_node("AddressNumber")
 	var go: Button = picker.get_node("AddressRoute")
