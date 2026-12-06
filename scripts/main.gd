@@ -16868,8 +16868,12 @@ func _update_traffic(delta: float) -> void:
 	var responding := _responding_road_vehicles()
 	var parked_bounds := _visible_parked_bounds()
 	var rail_bodies := tram.rail_bounds()
+	var blocked_by := {}
 	for item in traffic_data:
 		var actor: Node3D = item.actor
+		if item.get("junction_reverse", 0.0) > 0.0:
+			_back_traffic_out(item, delta, parked_bounds, rail_bodies)
+			continue
 		var emergency: bool = item.get("emergency", false)
 		var clearance := street_signals.red_clearance(actor.position, -actor.basis.z, float(item.length), false, false, emergency) + 1.0
 		if not emergency:
@@ -16899,6 +16903,8 @@ func _update_traffic(delta: float) -> void:
 				street_sweeper.vehicle.position, street_sweeper.road_extent()))
 		var siren_traffic_gap := queue_gap
 		var tractor_gap := INF
+		var blocking_actor: Node3D
+		var blocking_gap := INF
 		for other in traffic_data:
 			if item.actor == other.actor: continue
 			var other_half := Vector2(other.width, other.length)
@@ -16909,7 +16915,10 @@ func _update_traffic(delta: float) -> void:
 			if other.tractor and gap < 8.0 and actor.basis.z.dot(other.actor.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
 				if street_signals.red_clearance(other.actor.position, -other.actor.basis.z, other.length) > 1.5:
 					tractor_gap = minf(tractor_gap, gap)
-			clearance=minf(clearance,gap)
+			if gap <= 1.1 and gap < blocking_gap:
+				blocking_actor = other_actor if float(other.speed) < .1 else null
+				blocking_gap = gap
+			clearance = minf(clearance, gap)
 		if casualty.visible and casualty.get_parent()==self:
 			clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, casualty.position,Vector2(2.1,.9)))
 		if is_instance_valid(crash_tow_truck):
@@ -16980,6 +16989,8 @@ func _update_traffic(delta: float) -> void:
 		var next_speed := move_toward(previous_speed,target,acceleration*Mass.road_response(item.mass_kg)*delta)
 		var travel := minf(next_speed * delta, free_space)
 		item.speed = travel / delta if delta > 0.0 else previous_speed
+		if item.speed < .1 and blocking_actor != null and blocking_gap <= clearance + .01:
+			blocked_by[actor] = blocking_actor
 		if item.brake_lens:
 			var braking := float(item.speed) < previous_speed - .0001 or target == 0.0
 			_set_rear_lights(item.brake_lens, braking)
@@ -16989,9 +17000,74 @@ func _update_traffic(delta: float) -> void:
 		_place_traffic(item)
 		var turn := _traffic_turn_intent(item.route, item.distance, 1.0, actor.basis.x, clampf(float(item.cruise) * 2.0, 6.0, 16.0))
 		item.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
+	_clear_traffic_cycle(blocked_by, parked_bounds, rail_bodies, delta)
+
+func _clear_traffic_cycle(blocked_by: Dictionary, parked_bounds: Array[AABB], rail_bodies: Array[AABB], delta: float) -> void:
+	if traffic_data.any(func(item: Dictionary): return item.get("junction_reverse", 0.0) > 0.0):
+		return
+	for item in traffic_data:
+		var actor: Node3D = item.actor
+		var first: Node3D = blocked_by.get(actor)
+		var second: Node3D = blocked_by.get(first)
+		var cyclic: bool = second != null and blocked_by.get(second) == actor
+		item.junction_wait = float(item.get("junction_wait", 0.0)) + delta if cyclic else 0.0
+		if item.junction_wait < 2.0 or not street_signals.vehicle_in_junction(_traffic_bounds(item)):
+			continue
+		if _traffic_can_reverse(item, 6.0, parked_bounds, rail_bodies):
+			item.junction_reverse = 6.0
+			item.junction_wait = 0.0
+			return
+		item.junction_wait = 1.5
+
+func _back_traffic_out(item: Dictionary, delta: float, parked_bounds: Array[AABB], rail_bodies: Array[AABB]) -> void:
+	var travel := minf(1.7 * delta, item.junction_reverse)
+	if not _traffic_can_reverse(item, travel, parked_bounds, rail_bodies):
+		item.junction_reverse = 0.0
+		return
+	item.speed = 0.0
+	item.distance = fposmod(float(item.distance) - travel, item.route.get_baked_length())
+	item.junction_reverse -= travel
+	_roll_wheels(item.wheels, -travel, -item.actor.basis.z)
+	_place_traffic(item)
+
+func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[AABB], rail_bodies: Array[AABB]) -> bool:
+	var actor: Node3D = item.actor
+	var route: Curve3D = item.route
+	var length := route.get_baked_length()
+	var obstacles := _junction_vehicle_obstacles(actor, _road_obstacles(parked_bounds, actor))
+	obstacles.append_array(rail_bodies)
+	for trunk: Vector3 in trunks:
+		var radius := trunk.y
+		obstacles.append(AABB(Vector3(trunk.x - radius, -2.0, trunk.z - radius), Vector3(radius * 2.0, 6.0, radius * 2.0)))
+	if walker.visible:
+		obstacles.append(AABB(walker.position - Vector3(.35, 1, .35), Vector3(.7, 3, .7)))
+	var half := _traffic_extent(item) + Vector2.ONE * .12
+	var previous := actor.position
+	var samples := maxi(1, ceili(travel / .4))
+	for index in range(1, samples + 1):
+		var distance := fposmod(float(item.distance) - travel * index / samples, length)
+		var point := route.sample_baked(distance)
+		var next := route.sample_baked(fposmod(distance + .12, length))
+		var direction := point.direction_to(next)
+		if direction.dot(-actor.basis.z) < .995:
+			return false
+		point += direction.cross(Vector3.UP) * float(item.get("yield_offset", 0.0))
+		point.y = _surface_height(point.x, point.z)
+		var swept := AABB(point - Vector3(half.x, .2, half.y), Vector3(half.x * 2, 2, half.y * 2))
+		swept = swept.merge(AABB(previous - Vector3(half.x, .2, half.y), swept.size))
+		if not _play_bounds().encloses(Rect2(swept.position.x, swept.position.z, swept.size.x, swept.size.z)):
+			return false
+		for span: Vector2 in OPEN_WATER:
+			if _shore_overlap(span, point, half) > .01:
+				return false
+		if obstacles.any(func(bounds: AABB): return bounds.intersects(swept)):
+			return false
+		previous = point
+	return true
 
 # Centre of the channel between the bent fingers and thumb in GrippingHand.obj.
 const PALM_GRIP := Vector3(-.024,-.027,0)
+
 
 func _make_grocery_bag(parent: Node3D) -> Node3D:
 	var bag := Node3D.new()

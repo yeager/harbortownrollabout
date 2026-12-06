@@ -161,6 +161,8 @@ func check() -> void:
 	print("Player, ambient traffic, responding ambulance and turning route kept the junction clear until their exits opened.")
 	if not check_recovery_at_turn(game, original_traffic):
 		return
+	if not check_depot_queue_cycle(game, original_traffic):
+		return
 	game._finish_quit(false)
 
 func check_recovery_at_turn(game, original_traffic: Array) -> bool:
@@ -275,4 +277,58 @@ func check_depot_cyclist_release(game) -> bool:
 		fail("The turning cruiser held the fire engine after the crossing was clear")
 		return false
 	print("The fire engine also released the queue after the cruiser finished turning.")
+	return true
+
+func check_depot_queue_cycle(game, original_traffic: Array) -> bool:
+	var poses := {
+		"res://vehicles/raggarbil.glb": Vector3(-53.419, -.02, -.4835),
+		"res://vehicles/ambulance.glb": Vector3(-57.35, -.02, -3.526),
+		"res://vehicles/brandbil.glb": Vector3(-58.195, -.02, 2.35),
+	}
+	game.traffic_data = original_traffic.filter(func(item: Dictionary): return poses.has(item.model.scene_file_path))
+	if game.traffic_data.size() != 3:
+		fail("The depot queue fixture needs its three original routes")
+		return false
+	game.ambulance.rotation.y = -PI * .5
+	game.ambulance.position = Vector3(-67.184, -.02, 2.352)
+	game.speed = 0.0
+	var origins: Array[Vector3] = []
+	for item: Dictionary in game.traffic_data:
+		item.distance = item.route.get_closest_offset(poses[item.model.scene_file_path])
+		item.speed = 0.0
+		item.yield_target = 0.0
+		item.yield_offset = 0.0
+		item.junction_reverse = 0.0
+		item.junction_wait = 0.0
+		game._place_traffic(item)
+		origins.append(item.actor.position)
+	var obstruction := AABB(Vector3(-58.45, -1.0, -9.0), Vector3(2.2, 3.0, 1.0))
+	game.roadside_solids.append(obstruction)
+	for frame in 60:
+		game._update_traffic(.05)
+	for item: Dictionary in game.traffic_data:
+		if item.junction_reverse > 0.0:
+			fail("Traffic must not reverse when the route behind it is blocked")
+			return false
+	game.roadside_solids.erase(obstruction)
+	var reversed := false
+	for frame in 300:
+		game._update_traffic(.05)
+		reversed = reversed or game.traffic_data.any(func(item: Dictionary): return item.junction_reverse > 0.0)
+		for index in game.traffic_data.size():
+			var first: Dictionary = game.traffic_data[index]
+			for other_index in range(index + 1, game.traffic_data.size()):
+				var second: Dictionary = game.traffic_data[other_index]
+				var offset: Vector3 = first.actor.position - second.actor.position
+				var contact: Vector3 = game._traffic_body_contact(offset, -offset.normalized() * .0001,
+					first.actor.basis, Vector2(first.width, first.length),
+					second.actor.basis, Vector2(second.width, second.length))
+				if contact.is_finite() and is_zero_approx(contact.y):
+					fail("Vehicles touched while clearing the depot queue")
+					return false
+	for index in game.traffic_data.size():
+		if not reversed or game.traffic_data[index].actor.position.distance_to(origins[index]) < 5.0:
+			fail("The depot queue did not disperse after the reversing path cleared")
+			return false
+	print("The three-vehicle depot queue stayed put with a rear obstruction and cleared once it was removed.")
 	return true

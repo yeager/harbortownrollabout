@@ -29,7 +29,7 @@ Punkt 001–048 passerade i Godot 4.7 dev5 med isolerade spardata. Uppdrags- och
 - [x] 019. Sportbilens körbeteende. [Godot-prov](../tests/track_coupe_driving.gd).
 - [x] 020. Körning med klassisk moped. [Godot-prov](../tests/classic_moped.gd).
 - [x] 021. Sirenlägen och trafik vid utryckning. [Godot-prov](../tests/emergency_traffic.gd).
-- [x] 022. Köbildning och passage genom korsning. [Godot-prov](../tests/junction_queue.gd).
+- [x] 022. Köbildning och passage genom korsning. Godot 4.8 RC 2 verifierade att tre ömsesidigt blockerade fordon vid Depågatan väntar när backvägen är spärrad. Efter att hindret togs bort fortsatte alla tre utan kontakt. Hela bärgningsrundan passerade därefter med två kvitton och återställda speldata. [Godot-prov](../tests/junction_queue.gd).
 - [x] 023. Blinkers i trafiken. [Godot-prov](../tests/traffic_turn_indicators.gd).
 - [x] 024. Gatuparkering. [Godot-prov](../tests/street_parking.gd).
 - [x] 025. Spårvagnens signaler. [Godot-prov](../tests/tram_signals.gd).
