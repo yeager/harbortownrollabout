@@ -1,6 +1,6 @@
 # Volva HT-9: front och kaross, 6 december 2026
 
-Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Aktuella delbetyg: form 20/25, utformning 22/25, ytor 16/20, närbild 16/20 och spelvy 8/10. Målet 99 är inte uppnått.
+Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Aktuella delbetyg: form 20/25, utformning 22/25, ytor 16/20, närbild 16/20 och spelvy 8/10. Efter frontens smådetaljer behålls betyget på 82. Målet 99 är inte uppnått.
 
 ## Ändringar
 
@@ -44,3 +44,17 @@ Den första kontrollen hittade för korta lameller och överlappande väggytor; 
 [Helbil efter luftintagen](../screenshots/model-survey/volva-ht9-bumper-front-20261206.png) · [Låg närbild](../screenshots/model-survey/volva-ht9-bumper-low-20261206.png) · [Tidigare front](../screenshots/model-survey/volva-ht9-body-after-20261206.png).
 
 Ny oberoende referens: [sprängskiss över frontkåpa, nedre grill och lampfästen för 2020](https://volvo.oempartsonline.com/v-2020-volvo-xc90--t6-momentum--2-0l-l4-gas/body--bumper-and-components-front?assembly=4). Katalogen anger **31663490** som nedre grill. Referensen används för komponentindelning; modellen är en egen förenklad variant, inte en exakt reservdelskopia.
+
+## Huvskarvar, givare och grillmonterade varningsljus
+
+Huvens främre skarv och skarvarna mot framskärmarna följer den välvda ytan. De är tunna skuggfogar av geometri; huven är fortfarande en sluten, statisk panel. Fyra parkeringsgivare har lackerade centrum och separata mörka tätningar, orienterade efter stötfångarens lokala ytnormal. Två lackerade spolartäcklock har egna tunna ytterkanter. Fyra varningsmoduler har fästplattor, hus och tre separata blå optiska fält per modul i grillen. Optiken är modellerad i släckt läge och är inte ansluten till en ny blinkfunktion.
+
+Betyget behålls på **82/100** (20 + 22 + 16 + 16 + 8) efter granskning i samma Godot-kamera. Fronten är mer komplett, men ändringen löser inte bristerna i huvudform, kupé, baklampor, ytor och övrig panelindelning.
+
+- Blender-källkontroll: noll fel och 24 accepterade varningar av tidigare slag.
+- GLB-återimport: **303 nätdelar, 75 235 trianglar, 18 material, 5 567 780 byte**, noll fel och 323 varningar. 303 gäller delade UV-/normalhörn och 20 gäller de tidigare redovisade dolda kontaktytorna. [Full kontroll och trianglar per nätdel](volva-ht9-fittings-qa.json).
+- Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Helbil, frontnärbild och låg vinkel granskades i Godot 4.8 RC 2, tillsammans med bakparti, vänstersida och kupé. Yttermåtten är oförändrade. Sjukhusöverlämningen passerade med isolerade spardata. Ritningsanrop och LOD-kostnad återstår att mäta; detaljökningen är inte en verifierad prestandaförbättring.
+
+[Helbil](../screenshots/model-survey/volva-ht9-fittings-front-20261206.png) · [Frontnärbild](../screenshots/model-survey/volva-ht9-fittings-close-20261206.png).
+
+Nya reservdelsreferenser: [Professional Parts Swedens katalog, sida 28](https://www.proparts.se/dokument/bibliotek/File/pdfkataloger/1002_VOLVO.pdf#page=28) anger **31353364** och **31353365** för vänster respektive höger spolartäcklock, samt **31353366** och **31353367** för gångjärnen. [Sprängskiss över spolarkomponenterna för 2020](https://www.volvopartsgiant.com/parts-list/2020-volvo-xc90/headlights-lighting/headlamp-washers-wipers). [Standbys akutläkarbil](https://standbygroup.com/se/referenser/volvo-xc90-akutlakarbil/) används som utrustningsreferens. Spelets lock och ljusmoduler är förenklade egna delar; gångjärn och spolarmekanismer har inte modellerats eller animerats.

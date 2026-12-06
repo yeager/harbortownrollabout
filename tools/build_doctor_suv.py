@@ -365,6 +365,73 @@ def build_bumper_intakes(body, root, bezel, alloy, white):
             cube(name+" lower lamp lens", (x,skin_y(x,z)-.003,z),
                  (.138,.008,.017),white,.005,root)
 
+
+def build_front_fittings(body, root, yellow, bezel):
+    bpy.context.view_layer.update()
+    shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+
+    def on_skin(origin, direction, offset=.0008):
+        point, normal, _, _ = shell.ray_cast(Vector(origin), Vector(direction))
+        if point is None:
+            raise ValueError(f"Front fitting misses body: {origin}")
+        return point+normal*offset, normal
+
+    # Fine shadow joints, projected onto the crowned bonnet rather than floating
+    # straight lines above it. The bonnet remains a static closed panel.
+    nose = []
+    for i in range(25):
+        x = -.75 + 1.5*i/24
+        y = -2.35 + .035*(x/.75)**2
+        nose.append(tuple(on_skin((x,y,2), (0,0,-1))[0]))
+    rod("Bonnet front shut joint", nose, .0016, bezel, root)
+    for side in (-1, 1):
+        points = []
+        for i in range(17):
+            t = i/16
+            x, y = side*(.75+.055*t), -2.315+1.115*t
+            points.append(tuple(on_skin((x,y,2), (0,0,-1))[0]))
+        rod("Bonnet wing shut joint", points, .0016, bezel, root)
+
+        # A painted washer lid with a narrow perimeter gasket.
+        outline = [(-.039,-.021),(.039,-.021),(.048,-.012),(.048,.012),
+                   (.039,.021),(-.039,.021),(-.048,.012),(-.048,-.012)]
+        rim, face = [], []
+        for dx,dz in outline:
+            point, normal = on_skin((side*.699+dx,-3,.902+dz), (0,1,0))
+            rim.append(tuple(point))
+            face.append(tuple(point+normal*.0022))
+        rod("Headlamp washer lid gasket", rim, .0015, bezel, root, closed=True)
+        mesh = bpy.data.meshes.new("Washer lid stamped face")
+        mesh.from_pydata(face, [], [tuple(range(len(face)))])
+        mesh.materials.append(yellow)
+        lid = bpy.data.objects.new("Painted headlamp washer lid", mesh)
+        bpy.context.collection.objects.link(lid)
+        attach(lid, root)
+        solid = lid.modifiers.new("Washer lid thickness", "SOLIDIFY")
+        solid.thickness = .003
+        solid.offset = 0
+
+        for x,z in [(side*.455,.704), (side*.873,.762)]:
+            point, normal = on_skin((x,-3,z), (0,1,0), 0)
+            for name,radius,depth,offset,finish in [
+                ("Front parking sensor seal",.014,.004,.0005,bezel),
+                ("Painted front parking sensor",.0105,.004,.0035,yellow)]:
+                cap = cylinder(name, point+normal*offset, radius, depth,
+                               finish, False, 24, root)
+                cap.rotation_euler = normal.to_track_quat('Z','Y').to_euler()
+
+    blue = material("Blue grille warning optics unlit", (.025,.13,.32), .08,.19)
+    for side in (-1, 1):
+        for z in (.889,.990):
+            x = side*.255
+            cube("Grille warning module fixing plate", (x,-2.4625,z),
+                 (.124,.075,.025),bezel,.005,root)
+            cube("Grille warning module housing", (x,-2.506,z),
+                 (.112,.028,.034),bezel,.008,root)
+            for step in (-1,0,1):
+                cube("Grille warning module optical cell", (x+step*.031,-2.521,z),
+                     (.023,.008,.019),blue,.005,root)
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -404,6 +471,7 @@ def build():
         y = -2.475 + .028 * (1 - (slot / 10) ** 2)
         cube("Satin grille vane", (slot * .047, y, .935), (.018, .080, .254 - .0015 * abs(slot)),
              bezel, .006, root)
+    build_front_fittings(body, root, yellow, bezel)
     cube("Number plate backing", (0, -2.506, .693), (.47, .026, .111), bezel, .010, root)
     cube("Number plate", (0, -2.523, .693), (.44, .012, .091), white, .008, root)
     reg = text_obj("Front fleet plate", "MED 90A", (0, -2.5325, .663), .061, bezel, root=root, flat=True)
