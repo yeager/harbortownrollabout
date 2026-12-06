@@ -97,7 +97,10 @@ func check_layout() -> void:
 		quit(1)
 		return
 	game._save_checkpoint()
-	game.mode = "menu"
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
 	game._resume_road_checkpoint()
 	if not game.walker.visible or game.flour_stage != game.FlourStage.ON_TRUCK \
 			or not game.flour_sacks.is_visible_in_tree() or game.flour_sacks.get_child_count() != 3 \
