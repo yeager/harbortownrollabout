@@ -91,6 +91,21 @@ func check_layout() -> void:
 		printerr("The flatbed did not pick up exactly three flour sacks")
 		quit(1)
 		return
+	game._change_seat()
+	if not game.walker.visible:
+		printerr("The flour delivery driver could not step out at the square")
+		quit(1)
+		return
+	game._save_checkpoint()
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if not game.walker.visible or game.flour_stage != game.FlourStage.ON_TRUCK \
+			or not game.flour_sacks.is_visible_in_tree() or game.flour_sacks.get_child_count() != 3 \
+			or not game.parked_cars[game.RECOVERY].is_ancestor_of(game.flour_sacks):
+		printerr("Resuming on foot lost the three flour sacks on the parked flatbed")
+		quit(1)
+		return
+	game._change_seat()
 	game.ambulance.position = game.FLOUR_CURB
 	game._update_flour_delivery()
 	if not game.flour_sacks.is_visible_in_tree() or game.ambulance.is_ancestor_of(game.flour_sacks):
