@@ -1,6 +1,6 @@
-# Volva HT-9: front och kaross, 6 december 2026
+# Volva HT-9: modellgranskning 6 december 2026
 
-Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Aktuella delbetyg: form 20/25, utformning 22/25, ytor 16/20, närbild 16/20 och spelvy 8/10. Efter frontens smådetaljer behålls betyget på 82. Målet 99 är inte uppnått.
+Modellen är ett parkerat akutläkarfordon vid sjukhuset. Betyget går från 78 till 80 efter lampförbättringen, behålls på 80 efter karossuppföljningen och höjs till **82/100** efter de försänkta luftintagen. Efter frontens smådetaljer behålls betyget på 82 och efter baklampornas passform höjs det till **84/100**. Aktuella delbetyg: form 21/25, utformning 22/25, ytor 16/20, närbild 17/20 och spelvy 8/10. Målet 99 är inte uppnått.
 
 ## Ändringar
 
@@ -58,3 +58,17 @@ Betyget behålls på **82/100** (20 + 22 + 16 + 16 + 8) efter granskning i samma
 [Helbil](../screenshots/model-survey/volva-ht9-fittings-front-20261206.png) · [Frontnärbild](../screenshots/model-survey/volva-ht9-fittings-close-20261206.png).
 
 Nya reservdelsreferenser: [Professional Parts Swedens katalog, sida 28](https://www.proparts.se/dokument/bibliotek/File/pdfkataloger/1002_VOLVO.pdf#page=28) anger **31353364** och **31353365** för vänster respektive höger spolartäcklock, samt **31353366** och **31353367** för gångjärnen. [Sprängskiss över spolarkomponenterna för 2020](https://www.volvopartsgiant.com/parts-list/2020-volvo-xc90/headlights-lighting/headlamp-washers-wipers). [Standbys akutläkarbil](https://standbygroup.com/se/referenser/volvo-xc90-akutlakarbil/) används som utrustningsreferens. Spelets lock och ljusmoduler är förenklade egna delar; gångjärn och spolarmekanismer har inte modellerats eller animerats.
+
+## Baklampornas passform och profil
+
+De nedre blockhusen har ersatts med tunnare, ytpassade lamphus som följer karossens hörn. Framsidorna ligger ungefär 10 mm över den underliggande karossytan; deras baksidor går in i karossen. Röda optiska fält och den vita remsan är egna delar. Ljusledaren längs bakstolpen har en platt profil och en separat mörkröd infattning i stället för en rund slangprofil. Den följer stolpen och fortsätter över hörnet till den nedre lampan.
+
+Första granskningen fångade överlappande ytor, onödigt tät geometri i den lilla vita remsan och en felaktig skarv vid bakrutans nedre hörn. Ytorna förtätades där hörnets form krävde det och förenklades i den lilla remsan. Den övre och nedre delen fick en uttrycklig övergång förbi fönstertätningen. Slutkontrollen kördes med samma 1 mm tolerans som tidigare.
+
+- **84/100** (21 + 22 + 16 + 17 + 8): form 20 → 21 och närbild 16 → 17. Bättre lampprofil och passning ger höjningen. Kvar före 99 är bland annat kupé, hjul-/bromsdetaljer, övrig panelindelning, karossens huvudform och material. Baklamporna är fortfarande en förenklad variant med viss facettering, inte en exakt reservdelskopia.
+- Källkontroll: noll fel och 24 tidigare accepterade varningar. Slutlig GLB: **305 nätdelar, 76 387 trianglar, 18 material, 5 703 848 byte**, noll fel och 325 varningar. 305 gäller delade UV-/normalhörn, 20 gäller tidigare redovisade dolda kontaktytor. [Full kontroll och trianglar per nätdel](volva-ht9-tail-qa.json).
+- Material-, delindelnings- och tunna trådvyer granskades från fyra håll. Samma bakre helbilskamera jämfördes före och efter i Godot 4.8 RC 2, kompletterat med två närvinklar. Sjukhusöverlämningen passerade med isolerade spardata. Ytterlängden minskar från 5,090 till **5,066 m** när lampornas utstick minskar; bredd 2,151 m och höjd 1,871 m är oförändrade. Bilen är parkerad och lamporna är statiska. Prestandakostnaden är ännu inte mätt i spelet.
+
+[Före](../screenshots/model-survey/volva-ht9-tail-before-20261206.png) · [Efter](../screenshots/model-survey/volva-ht9-tail-after-20261206.png) · [Närbild](../screenshots/model-survey/volva-ht9-tail-close-20261206.png).
+
+Oberoende referenser: [original höger baklampa märkt 31655920](https://www.ebay.com/itm/116264112834), [ersättningslampor med närbilder och sidoprofil](https://www.ebay.com/itm/286626781378), [vänster ersättningslampa märkt 31655919](https://www.ebay.com/itm/146630331263), [katalog över baklampor för 2020](https://www.volvodealerparts.com/v-2020-volvo-xc90--t6-r-design--2-0l-l4-gas/electrical--tail-lamps). Artikelnumren är referenser till avbildade varianter; de anger inte universell passning för alla marknader och utrustningar. De tidigare bifogade bakbilderna användes också i jämförelsen.

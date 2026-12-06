@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Anpassa akutläkarbilens baklampor till karossens hörn med tunnare lamphus och platta ljusledare. GLB-kontroll, jämförbara Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 84/100; [granskning och bildbevis](model-reviews/volva-ht9-refinement-20261206.md#baklampornas-passform-och-profil).
+
 - [x] Komplettera akutläkarbilens front med ytpassade huvskarvar, fyra lackerade givare, två spolartäcklock och fyra statiska varningsmoduler med fästplattor. Modellkontroll och sjukhusöverlämning passerade i Godot 4.8 RC 2. Betyget behålls på 82/100; [granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#huvskarvar-givare-och-grillmonterade-varningsljus).
 
 - [x] Försänk akutläkarbilens nedre luftintag och ge dem innerkammare, tätningar, fästa lameller och separata nedre lampor. GLB-kontrollen och sjukhusöverlämningen passerade i Godot 4.8 RC 2. Betyget höjs till 82/100; [granskning och bildbevis](model-reviews/volva-ht9-refinement-20261206.md#försänkta-luftintag-och-nedre-lampor).

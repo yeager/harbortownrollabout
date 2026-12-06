@@ -171,7 +171,107 @@ def side_decals(body, root, green, orange):
 
 
 
-def build_rear(root, yellow, orange, red, white, bezel, alloy):
+def build_tail_lamps(body, root, deep_red, red, white):
+    bpy.context.view_layer.update()
+    shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+
+    def skin(x,z):
+        point, normal, _, _ = shell.ray_cast(Vector((x,3,z)), Vector((0,-1,0)))
+        if point is None:
+            raise ValueError(f"Tail lamp misses body at {x}, {z}")
+        return point, normal
+
+    def closed_mesh(name, verts, faces, finish):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts, [], faces)
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.materials.append(finish)
+        part = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(part)
+        attach(part, root)
+        return part
+
+    def patch(name, outline, finish, front=.010, back=-.012, rings=8):
+        # A triangular fan follows the curved corner without a non-planar n-gon.
+        edge = []
+        for a,b in zip(outline,outline[1:]+outline[:1]):
+            steps = max(1,ceil((Vector(a)-Vector(b)).length/.045))
+            edge.extend([Vector(a).lerp(Vector(b),i/steps) for i in range(steps)])
+        cx = sum(p.x for p in edge)/len(edge)
+        cz = sum(p.y for p in edge)/len(edge)
+        n = len(edge)
+        centre = Vector((cx,cz))
+        samples = [skin(cx,cz)]
+        for ring in range(1,rings+1):
+            samples.extend([skin(p.x,p.y) for p in
+                            [centre.lerp(v,ring/rings) for v in edge]])
+        layer = len(samples)
+        verts = [point+normal*depth for depth in (front,back) for point,normal in samples]
+        front_faces = [(0,1+i,1+(i+1)%n) for i in range(n)]
+        for ring in range(rings-1):
+            a,b = 1+ring*n,1+(ring+1)*n
+            for i in range(n):
+                j = (i+1)%n
+                front_faces.extend([(a+i,b+i,b+j),(a+i,b+j,a+j)])
+        faces = front_faces+[tuple(layer+v for v in reversed(face)) for face in front_faces]
+        edge_start = 1+(rings-1)*n
+        faces += [(edge_start+i,layer+edge_start+i,layer+edge_start+(i+1)%n,
+                   edge_start+(i+1)%n) for i in range(n)]
+        return closed_mesh(name,verts,faces,finish)
+
+    def ribbon(name, path, half_width, front, back, finish):
+        verts = []
+        for i,(point,normal) in enumerate(path):
+            before, after = path[max(0,i-1)][0], path[min(len(path)-1,i+1)][0]
+            across = (after-before).normalized().cross(normal).normalized()*half_width
+            verts.extend([point-across+normal*front,point+across+normal*front,
+                          point+across+normal*back,point-across+normal*back])
+        faces = [(3,2,1,0)]
+        for i in range(len(path)-1):
+            faces.extend([(4*i+j,4*i+(j+1)%4,4*(i+1)+(j+1)%4,4*(i+1)+j)
+                          for j in range(4)])
+        faces.append(tuple(range(len(verts)-4,len(verts))))
+        return closed_mesh(name,verts,faces,finish)
+
+    for side in (-1,1):
+        outline = [(side*x,z) for x,z in [(.695,1.137),(.771,1.181),
+                   (.846,1.148),(.864,1.012),(.839,.903),(.718,.903),(.700,.941)]]
+        patch("Tail lamp contoured lower housing",outline,deep_red)
+        patch("Tail lamp lower red optical field",[(side*x,z) for x,z in
+              [(.796,.932),(.838,.936),(.841,1.023),(.797,1.027)]],red,.015,.009)
+        patch("Tail lamp clear reverse strip",[(side*x,z) for x,z in
+              [(.792,1.052),(.842,1.052),(.840,1.068),(.792,1.068)]],white,.016,.009,rings=1)
+        path = []
+        bottom, top = Vector((side*.818,2.224,1.286)), Vector((side*.733,1.926,1.681))
+        tangent = (top-bottom).normalized()
+        normal = Vector((side*.60,.80,0))
+        normal = (normal-tangent*normal.dot(tangent)).normalized()
+        for t in (.96,.70,.35,.04):
+            path.append((bottom.lerp(top,t)+normal*.030,normal))
+        # Bridge the waist gasket outside the corner. A rearward ray above this
+        # point hits the horizontal shoulder and pulls the strip into the rear deck.
+        path.append((Vector((side*.837,2.273,1.282)),Vector((side*.6,.8,0))))
+        lower = [(.835,1.225),(.825,1.185),(.758,1.130),(.739,1.080),
+                 (.738,.960),(.739,.923),(.767,.906)]
+        for a,b in zip(lower,lower[1:]+lower[-1:]):
+            steps = max(1,ceil((Vector(a)-Vector(b)).length/.025))
+            for i in range(steps):
+                x,z = Vector(a).lerp(Vector(b),i/steps)
+                point, normal = skin(side*x,z)
+                path.append((point+normal*.004,normal))
+        ribbon("Tail lamp flat pillar lens surround",path,.027,.010,-.013,deep_red)
+        light_path = list(path)
+        for end,other in [(0,1),(-1,-2)]:
+            point,normal = path[end]
+            light_path[end] = (point+(path[other][0]-point).normalized()*.004,normal)
+        ribbon("Tail lamp flat red light guide",light_path,.010,.016,.008,red)
+
+
+def build_rear(body, root, yellow, orange, red, white, bezel, alloy):
     # A shallow spoiler caps the steep rear window. The dark lower edge hides the washer.
     spoiler = cube("Rear roof spoiler", (0, 1.994, 1.719), (1.51, .352, .081), yellow, .038, root)
     spoiler.rotation_euler.x = -.105
@@ -197,21 +297,9 @@ def build_rear(root, yellow, orange, red, white, bezel, alloy):
     rod("Rear bumper satin load edge", [(-.685, 2.473, .606), (-.53, 2.504, .583),
         (.53, 2.504, .583), (.685, 2.473, .606)], .006, alloy, root)
     deep_red = material("Dark red rear optical housing", (.235, .006, .012), .04, .23)
+    build_tail_lamps(body, root, deep_red, red, white)
     for side in (-1, 1):
         s = float(side)
-        # Keep the thick lower optical assembly separate from the thin D-pillar guide.
-        housing = cube("Tail lamp lower wrap housing", (s * .787, 2.456, 1.005),
-                       (.154, .143, .249), deep_red, .035, root)
-        housing.rotation_euler.z = s * .23
-        guide = [(s * .744, 1.956, 1.664), (s * .785, 2.091, 1.495),
-                 (s * .836, 2.270, 1.282), (s * .841, 2.379, 1.195),
-                 (s * .771, 2.499, 1.130), (s * .748, 2.521, 1.078),
-                 (s * .747, 2.525, .939), (s * .731, 2.521, .905)]
-        rod("Tail lamp red outer light guide", guide, .033, red, root)
-        cube("Tail lamp rear red lens field", (s * .802, 2.511, 1.005),
-             (.051, .022, .153), red, .009, root)
-        cube("Tail lamp clear reverse strip", (s * .799, 2.524, 1.047),
-             (.057, .013, .018), white, .004, root)
         reflector = cube("Rear bumper red reflector", (s * .623, 2.504, .529),
                          (.222, .024, .036), red, .010, root)
         reflector.rotation_euler.z = -s * .13
@@ -538,7 +626,7 @@ def build():
             rows.append([(point[0] * u, point[1] + (-1 if index == 0 else 1) * .052 * (1 - u * u), point[2])
                          for u in (-1, -.75, -.5, -.25, 0, .25, .5, .75, 1)])
         panel(name, rows if index == -1 else rows[::-1], glass, root)
-    build_rear(root, yellow, orange, red, white, bezel, alloy)
+    build_rear(body, root, yellow, orange, red, white, bezel, alloy)
     cube("Tailgate plate trim", (0, 2.462, .828), (.61, .060, .153), bezel, .026, root)
     cube("Tailgate registration face", (0, 2.499, .829), (.421, .015, .087), white, .008, root)
     label = text_obj("Rear fleet plate", "MED 90A", (0, 2.510, .799), .058, bezel, root=root, flat=True)
