@@ -8,6 +8,11 @@ description: Harbor Town Rollabout family driving and exploration game
 homepage: https://github.com/yeager/harbortownrollabout
 depends:
   - fontconfig
+overrides:
+  rpm:
+    depends:
+      - fontconfig
+      - dejavu-sans-fonts
 contents:
   - src: LICENSE
     dst: /usr/share/doc/harbortown/copyright

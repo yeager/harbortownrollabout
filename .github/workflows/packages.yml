@@ -190,13 +190,22 @@ jobs:
         with:
           name: exports
           path: export
+      - name: Check out the Linux packaging configuration for this workflow
+        if: runner.os == 'Linux' && inputs.existing_tag != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: release-config
+          sparse-checkout: packaging/linux
       - run: mkdir dist
       - if: runner.os == 'Linux'
         run: |
           chmod +x export/linux/harbortown
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.4
+          config=packaging/linux/nfpm.yaml
+          if [[ -d release-config ]]; then config="release-config/$config"; fi
           for format in deb rpm; do
-            "$(go env GOPATH)/bin/nfpm" package -f packaging/linux/nfpm.yaml -p "$format" -t "dist/harbortown-$VERSION-x86_64.$format"
+            "$(go env GOPATH)/bin/nfpm" package -f "$config" -p "$format" -t "dist/harbortown-$VERSION-x86_64.$format"
           done
           install -m 644 branding/app-icon.png export/linux/harbortown.png
           cp LICENSE export/linux/LICENSE
