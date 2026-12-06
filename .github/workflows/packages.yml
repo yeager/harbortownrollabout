@@ -83,7 +83,7 @@ jobs:
             theme_music vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter
             snow_slide bumper_contact workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
-            crash_tow
+            crash_tow harvest_delivery concrete_plant parcel_vehicle_missions
           )
           run_scenario() {
             local scenario="$1" scene="$1" deck_mode=0
