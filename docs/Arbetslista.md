@@ -1252,3 +1252,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Ersätt akutläkarbilens långa kupélister med fyra dörrpaneler, armstöd, öppningshandtag och statiska fönsterreglage. Blender-källa, export och Godot-bilder granskade utan geometrifel. Detaljer höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-doortrim-20261207.md)
 
 - [x] Gör Sybertraks slitbana tydligare med tvärgående urtag och läsbara block. Fyra hjul delar samma slutna däckstomme. Triangelantalet är oförändrat; körprov, 384 frigångslägen, Blender-QA och spelbilder passerade. Betyget kvarstår på 89/100. [Referenser och bilder](model-reviews/sybertrak-tread-20261207.md)
+
+- [x] Bygg Sybertraks nedre strålkastare med böjda hus, separata ljusceller och skyddsglas. Egna blinkersglas ersätter de automatiska rutorna som skymde lamporna. Körprov med dag/natt och blinkers, 384 frigångslägen, Blender-QA och spelbilder passerade. Betyget kvarstår på 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/sybertrak-headlamps-20261207.md)

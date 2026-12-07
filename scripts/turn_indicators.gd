@@ -68,6 +68,7 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 	var model_name := model.scene_file_path.get_file()
 	var authored_lenses := {
 		"classic_moped.glb": ["Dakota indicator lens*"],
+		"teslo_sybertrak.glb": ["Front side amber marker*", "Rear indicator lens*"],
 		"bulldozer.glb": ["Front amber indicator*", "Rear indicator lens*"],
 		"ladder_truck.glb": ["Headlamp indicator lens*", "Rear indicator lens*"],
 		"snowmobile.glb": ["Snowmobile front indicator lens*", "Snowmobile rear indicator lens*"],

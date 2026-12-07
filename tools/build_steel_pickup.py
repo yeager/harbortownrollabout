@@ -1,5 +1,5 @@
 """Build the Teslo Sybertrak with an open, ribbed pickup bed."""
-from math import cos, pi, sin, tau
+from math import atan, cos, pi, sin, tau
 from pathlib import Path
 from mathutils import Matrix, Vector
 import sys
@@ -273,6 +273,69 @@ def drive_support(model,finish,axle,label):
         for face in joint.data.polygons:face.use_smooth=True
 
 
+def lower_headlamps(model, bumper, front_structure, polymer):
+    """Curved recessed housings, clear shields and four light cells per side."""
+    from build_doctor_suv import cut
+    optic=v.material("Headlamp optical glass",(.38,.47,.54),.12,.19)
+    cover=v.material("Clear headlamp shield",(.30,.39,.45),.02,.16)
+    next(n for n in cover.node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Alpha"].default_value=.18
+    reflector=v.material("Satin lamp reflector",(.38,.43,.48),.82,.24)
+    def face_y(u): return -2.856+.14*u**4
+    def volume(name,side,front,depth,height,finish,width=.540):
+        rows=[]
+        for i in range(17):
+            u=i/16;x=.695+width*(u-.5)
+            y=face_y(u)+front
+            h=height*(.84+.16*sin(pi*u))
+            rows.append([(side*x,y,.762-h/2),(side*x,y+depth,.762-h/2),
+                         (side*x,y+depth,.762+h/2),(side*x,y,.762+h/2)])
+        return v.profile_loft(name,rows,finish,model.root,unwrap=True)
+    for part in (bumper,front_structure):
+        bpy.context.view_layer.objects.active=part
+        for modifier in list(part.modifiers):bpy.ops.object.modifier_apply(modifier=modifier.name)
+    for side in (-1,1):
+        for part in (bumper,front_structure):
+            cut(part,volume("Lower headlamp body opening",side,-.020,.21,.100,None,.554))
+        housing=volume("Curved lower headlamp housing",side,0,.120,.084,polymer)
+        cut(housing,volume("Lower headlamp internal aperture",side,-.025,.112,.060,None,.508))
+        # The back wall supports each reflector block and the shield touches its rim.
+        cells=[]
+        for index in range(4):
+            u=.17+index*.22;x=side*(.425+.540*u);y=face_y(u)
+            base=model.box("Lower lamp reflector block",(x,y+.068,.762),
+                           (.096,.068,.046),reflector,.009)
+            cell=model.box("Headlamp light cell",(x,y+.031,.762),
+                           (.070,.016,.029),optic,.006)
+            # Approximate the local bend at each optical cell.
+            angle=side*atan(4*.14*u**3/.540)
+            for part in (base,cell):part.rotation_euler.z=angle
+            cells.append(cell)
+        bpy.ops.object.select_all(action="DESELECT")
+        for part in cells:part.select_set(True)
+        bpy.context.view_layer.objects.active=cells[0]
+        bpy.ops.object.convert(target="MESH")
+        bpy.ops.object.join()
+        bpy.context.object.name="Headlamp lens"
+        volume("Headlamp protective cover",side,-.007,.010,.072,cover,.528)
+    import bmesh
+    parts=[bumper,front_structure]+[o for o in model.root.children
+            if o.name.startswith(("Curved lower headlamp housing","Headlamp lens"))]
+    for part in parts:
+        for face in part.data.polygons:face.material_index=0
+        while len(part.data.materials)>1:part.data.materials.pop(index=1)
+        bm=bmesh.new();bm.from_mesh(part.data)
+        bmesh.ops.triangulate(bm,faces=[face for face in bm.faces if len(face.verts)>4])
+        bm.to_mesh(part.data);bm.free()
+        if part==bumper:
+            for face in part.data.polygons:face.use_smooth=False
+            part.data.normals_split_custom_set([(0.0,0.0,0.0)]*len(part.data.loops))
+        bpy.ops.object.select_all(action="DESELECT");part.select_set(True)
+        bpy.context.view_layer.objects.active=part
+        bpy.ops.object.mode_set(mode="EDIT");bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=.8,island_margin=.015)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def build():
     m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
     steel = m.paint
@@ -301,18 +364,18 @@ def build():
         for start,end in spans:
             m.box("Longitudinal bed rib",(x*.109,(start+end)/2,1.015),
                   (.038,end-start,.021),polymer,.006)
-    front_structure=m.box("Front insulation and bonnet structure",(0,-2.16,.83),(1.83,1.28,.49),polymer)
+    front_structure=m.box("Front insulation and bonnet structure",(0,-2.06375,.83),(1.83,1.0875,.49),polymer)
     plate(m,"Flat stainless bonnet",[(-.946,-2.80,1.164),(.946,-2.80,1.164),
          (.944,-1.97,1.372),(-.944,-1.97,1.372)],(0,0,-.045),steel)
     m.box("Stainless front face",(0,-2.795,.974),(1.988,.065,.331),steel,.018)
-    m.box("Front energy absorber",(0,-2.73,.588),(1.986,.245,.37),polymer,.057)
+    bumper=m.box("Front energy absorber",(0,-2.73,.588),(1.986,.245,.37),polymer,.057)
     m.box("Recessed cooling slot",(0,-2.854,.566),(1.53,.042,.125),v.BLACK,.019)
     for z in (.529,.554,.579):
         m.box("Cooling slot blade",(0,-2.878,z),(1.48,.022,.010),bedmat)
     m.box("Front full width lamp carrier",(0,-2.825,1.148),(1.98,.061,.071),v.BLACK,.021)
     m.box("Full width daytime light",(0,-2.861,1.151),(1.93,.017,.029),drl,.007)
+    lower_headlamps(m,bumper,front_structure,polymer)
     for side in (-1,1):
-        m.box("Headlamp lens",(side*.67,-2.849,.775),(.43,.025,.060),v.HEADLAMP,.011)
         m.box("Front side amber marker",(side*1.012,-2.74,.841),(.021,.139,.034),m.orange)
         y_outline = [(-2.78,.74),(-2.42,.51),(-2.39,.51),(-2.26,.81),
             (-2.12,1.02),(-1.54,1.02),(-1.29,.70),(-1.25,.515),
@@ -407,6 +470,7 @@ def build():
     m.box("Rear lamp full width band",(0,2.840,1.289),(1.853,.018,.026),tail,.008)
     for side in (-1,1):
         m.box("Rear red reflector",(side*.806,2.852,.640),(.217,.020,.041),m.red)
+        m.box("Rear indicator lens",(side*.806,2.836,.700),(.217,.035,.034),m.orange,.006)
         m.box("Reversing lens",(side*.484,2.847,.591),(.153,.024,.036),v.HEADLAMP)
     m.box("Rear registration plate",(0,2.847,.595),(.324,.032,.100),v.HEADLAMP,.009)
     bed_hardware(m, bedmat, polymer)
