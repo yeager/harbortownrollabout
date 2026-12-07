@@ -572,4 +572,4 @@ func verify() -> void:
 	game.mouse_gas = false
 	game.ambulance.transform = start_pose
 	print("Practice course acceleration, braking, reverse, recovery and boarding passed.")
-	quit()
+	game._finish_quit(false)

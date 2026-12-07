@@ -101,3 +101,5 @@ Parkeringsprovet kontrollerar nu även fem gångpunkter längs den nya tvärgån
 Betyget höjs till **92/100** (23 + 24 + 17 + 18 + 10): konstruktionen får ett steg för den sammanhängande gånganslutningen och planterade avslutningen. Stora obrutna gångytor, enkla raka planteringskanter, få växtsorter och avsaknad av sittplatser återstår till 99. Bedömningen gäller parkeringens helhet, inte en ny bedömning av lindmodellen.
 
 Det angränsande körskoleprovet passerade acceleration, bromsning, backning, återställning och i-/urstigning. Dess omedelbara testavslut rapporterade två ObjectDB-instanser och en resurs kvar vid stängning; detta prov visar därför funktionell passage, inte felfri resursstädning. Parkerings- och väderproven avslutades utan dessa meddelanden. [Körskolelogg](fleet-parking-gardens-20261207/practice.log).
+
+Uppföljning av körskoleprovets avslut: tidigare ObjectDB-/resursmeddelanden reproducerades inte i två nya baslinjekörningar. Provet använder nu spelets ordinarie avslut, verifierat i två ytterligare körningar. Grundorsaken är inte fastställd. [Jämförelse och begränsningar](../test-reviews/practice-exit-20261207.md).

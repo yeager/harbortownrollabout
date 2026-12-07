@@ -1,0 +1,12 @@
+{
+  "engine": "Godot 4.8 RC 2 5ba7e0ac4",
+  "before_sha256": "f7c72ed2ed01f5db6d68fb044ce97f2f09e6a59eae3fc0fb0fb1e8d1faae6bfa",
+  "after_sha256": "b788ad194028d5c1d0214a8f4eed334942e2f799e9989678f35196c06434a849",
+  "test_matches_experiment": true,
+  "runs": {
+    "before_verbose": 0,
+    "before_normal": 0,
+    "after_verbose": 0,
+    "after_normal": 0
+  }
+}
