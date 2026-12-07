@@ -1278,3 +1278,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Kör om hela bärgningsrundan med frö 3 på Godot 4.8 RC 2 och färsk profil. Båda hämtningarna och leveranserna, engångsbelöningar, omladdning i samma process samt återställning i en ny process passerade med exitkod 0. Tidigare sporadiska fel kvarstår som öppna. [Protokoll och avgränsning](recovery-verification-20261207.md).
 
 - [x] Runda Sprinteras karossknäckar och anslut lösa sidomarkeringsljus samt skiljevägg. Käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Betyget kvarstår på 91/100; front, fönster och bredd återstår. [Referens och granskning](model-reviews/sprintera-body-rounding-20261207.md).
+
+- [x] Forma Sprinteras sidoglas med högre lutande kontur, sammanhängande infattning och anpassad dörrspringa. UV-fel på avdelaren rättat; käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Form höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/sprintera-sideglass-20261207.md).

@@ -193,7 +193,7 @@ def build():
     cavity=[(-1.91,.70),(-.57,.70),(-.57,2.42),(-1.13,2.42),(-1.84,1.36)]
     front_opening=[(-2.13,1.49),(-1.58,1.49),(-1.10,2.26),(-1.59,2.26)]
     for label, half_width, profile in (
-        ("Cab interior pocket",.947,cavity),("Windscreen aperture",.746,front_opening),
+        ("Cab interior pocket",.905,cavity),("Windscreen aperture",.746,front_opening),
     ):
         cutter=v.profile_loft(label,
             [[(x,y,z) for y,z in profile] for x in (-half_width,half_width)],trim,root)
@@ -214,20 +214,54 @@ def build():
             tube("Silver centre disc",(side*.141,0,0),.138,.025,v.METAL,pivot)
             pivot.location=(side*.926,y,.367)
 
-        cutter=box("Side glass aperture",(side*1.014,-1.12,1.706),(.21,.744,.390),trim,.008)
+        # The side light rises beside the windscreen; its forward edge follows
+        # the A-pillar instead of the previous low rectangular opening.
+        corners = [Vector(point) for point in [
+            (-1.69,1.52),(-.70,1.52),(-.70,2.29),(-1.20,2.25),(-1.42,1.92),
+        ]]
+        outline=[]
+        for index,corner in enumerate(corners):
+            previous=corners[index-1]
+            following=corners[(index+1)%len(corners)]
+            entry=corner.lerp(previous,min(.25,.035/(previous-corner).length))
+            exit=corner.lerp(following,min(.25,.035/(following-corner).length))
+            for step in range(5):
+                t=step/4
+                outline.append(entry.lerp(corner,t).lerp(corner.lerp(exit,t),t))
+            end=following.lerp(corner,min(.25,.035/(following-corner).length))
+            samples=math.ceil((end-exit).length/.055)
+            outline.extend(exit.lerp(end,step/samples) for step in range(1,samples))
+        surface=[skin((side*1.4,point.x,point.y),(-side,0,0))[0] for point in outline]
+        divider=[skin((side*1.4,-1.43,1.531+step*.046),(-side,0,0))[0]
+                 +Vector((side*.009,0,0)) for step in range(9)]
+        cutter=v.profile_loft("Side glass aperture",
+            [[(x,point.x,point.y) for point in outline] for x in (side*.84,side*1.25)],trim,root)
         subtract(cutter,"Side glass aperture")
-        for z in (1.499,1.913):
-            box("Cab window horizontal seal",(side*1.047,-1.12,z),(.031,.820,.030),trim,.004)
-        for y in (-1.516,-.724):
-            box("Cab window upright seal",(side*1.047,y,1.706),(.031,.029,.400),trim,.004)
-        box("Cab window",(side*1.052,-1.12,1.706),(.004,.790,.420),glass,0)
+        # A closed thin pane and a separate continuous rubber surround.
+        front=[point+Vector((side*.003,0,0)) for point in surface]
+        back=[point-Vector((side*.005,0,0)) for point in surface]
+        pane=v.profile_loft("Cab window",[back,front],glass,root)
+        clean_panel(pane)
+        rings=[]
+        for index,point in enumerate(surface):
+            tangent=(surface[(index+1)%len(surface)]-surface[index-1]).normalized()
+            across=Vector((0,-tangent.z,tangent.y)).normalized()
+            rings.append([point+across*width+Vector((side*depth,0,0))
+                          for width,depth in [(-.014,-.010),(.014,-.010),(.014,.014),(-.014,.014)]])
+        surround=v.profile_loft("Cab window continuous rubber surround",rings+[rings[0]],trim,root,
+                                close_ends=False)
+        clean_panel(surround)
+        v.profile_loft("Cab fixed quarter light divider",[
+            [point+Vector((.012*math.cos(index*math.tau/12),
+                           .012*math.sin(index*math.tau/12),0))
+             for index in range(12)] for point in divider],trim,root,unwrap=True)
         box("Mirror support",(side*1.148,-1.573,1.565),(.257,.069,.094),trim)
         box("Tall mirror shell",(side*1.255,-1.51,1.703),(.177,.196,.306),trim,.056)
         box("Cab door handle backing",(side*1.048,-.779,1.245),(.030,.200,.069),trim,.010)
         box("Cab door handle",(side*1.078,-.779,1.245),(.044,.146,.039),trim,.009)
         door_reveal("Cab door recessed reveal",[
-            (-1.604,.688),(-.597,.652),(-.596,1.976),(-1.506,1.976),
-            (-1.730,1.543),(-1.744,1.043),
+            (-1.604,.688),(-.597,.652),(-.596,2.415),(-1.28,2.40),
+            (-1.80,1.50),(-1.744,1.043),
         ],lambda y,z: skin((side*1.4,y,z),(-side,0,0)))
         box("Cab inner door panel",(side*.928,-1.152,1.112),(.055,.758,.565),upholstery,.019)
         box("Cab padded door armrest",(side*.888,-1.113,1.252),(.125,.478,.060),trim,.013)
