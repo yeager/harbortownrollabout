@@ -21727,6 +21727,8 @@ func _load_vehicle_model() -> void:
 				var bulbs := vehicle_model.find_children("Headlamp halogen capsule*", "MeshInstance3D", true, false)
 				if not bulbs.is_empty():
 					emitters = bulbs
+			elif vehicle_index == CHEVRAY_G20:
+				emitters = vehicle_model.find_children("Sealed beam filament*", "MeshInstance3D", true, false).filter(func(part: Node): return not String(part.name).begins_with("Sealed beam filament support"))
 			elif vehicle_index == FAMILY_ESTATE:
 				emitters = lenses + vehicle_model.find_children("Inner projector lens*", "MeshInstance3D", true, false)
 			elif vehicle_index == TIPPER:

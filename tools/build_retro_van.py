@@ -121,10 +121,12 @@ def sealed_beam(model, side, chrome):
     x=side*.743;z=1.040
     surround=model.box("Headlamp bucket",(x,-2.544,1.026),(.358,.095,.284),chrome,.018)
     cut(surround,v.cube("Headlamp surround aperture",(x,-2.544,z),(.246,.20,.198),None,.014))
-    model.box("Sealed beam dark mounting pocket",(x,-2.566,z),(.238,.050,.190),v.BLACK,.012)
-    rim=model.box("Sealed beam retaining rim",(x,-2.603,z),(.2188,.030,.1608),chrome,.011)
+    pocket=model.box("Sealed beam dark mounting pocket",(x,-2.566,z),(.238,.050,.190),v.BLACK,.012)
+    cut(pocket,v.cube("Reflector pocket cavity",(x,-2.596,z),(.207,.09,.150),None,.010))
+    rim=model.box("Sealed beam retaining rim",(x,-2.603,z),(.2188,.042,.1608),chrome,.011)
     cut(rim,v.cube("Retaining rim opening",(x,-2.603,z),(.1958,.10,.1378),None,.008))
-    optic=v.material("Prismatic sealed beam glass",(.64,.69,.70),0,.22)
+    optic=bpy.data.materials.get("Prismatic sealed beam glass") or v.material("Prismatic sealed beam glass",(.83,.88,.90),0,.16)
+    next(node for node in optic.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value=.24
     width,height=.2008,.1428
     cols,rows=40,8
     vertices=[]
@@ -137,7 +139,7 @@ def sealed_beam(model, side, chrome):
                 dx=(col/cols*2-1)*edge
                 crown=.003*(1-(dx/(width/2))**2)*(1-(dz/(height/2))**2)
                 flute=.0013*(1-cos(tau*dx/.010))
-                y=-2.602 if back else -2.624-crown+flute
+                y=-2.618 if back else -2.624-crown+flute
                 vertices.append((x+dx,y,z+dz))
     stride=cols+1;layer=stride*(rows+1);faces=[]
     for row in range(rows):
@@ -153,7 +155,41 @@ def sealed_beam(model, side, chrome):
     lens.parent=model.root;mesh.materials.append(optic)
     import bmesh
     bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
-    for part in [surround,rim,lens]:
+    reflector_finish=bpy.data.materials.get("Aluminized sealed beam reflector") or v.material("Aluminized sealed beam reflector",(.72,.77,.81),.94,.16)
+    def ring(y,w,h):
+        points=[];radius=min(w,h)*.22
+        for cx,cz,start in [(w-radius,h-radius,0),(-w+radius,h-radius,pi/2),
+                            (-w+radius,-h+radius,pi),(w-radius,-h+radius,3*pi/2)]:
+            for i in range(5):
+                angle=start+i*pi/8
+                points.append((x+cx+radius*cos(angle),y,z+cz+radius*sin(angle)))
+        return points
+    inside=[]
+    for i in range(9):
+        t=i/8
+        inside.append((-2.610+.053*t,
+                       sqrt(.096**2*(1-t)+.013**2*t),
+                       sqrt(.066**2*(1-t)+.010**2*t)))
+    profiles=inside+[(y+(.003 if i else 0),w+.004,h+.004)
+                     for i,(y,w,h) in reversed(list(enumerate(inside)))]
+    vertices=[point for args in profiles for point in ring(*args)];count=20;faces=[]
+    middle=len(inside)-1
+    pairs=[(i,i+1) for i in range(len(profiles)-1) if i!=middle]+[(len(profiles)-1,0)]
+    for a,b in pairs:
+        for k in range(count):
+            nxt=(k+1)%count;faces.append((a*count+k,b*count+k,b*count+nxt,a*count+nxt))
+    faces.extend([tuple(range(middle*count,(middle+1)*count)),
+                  tuple(range((middle+1)*count,(middle+2)*count))])
+    bowl_mesh=bpy.data.meshes.new("Closed thin reflector bowl");bowl_mesh.from_pydata(vertices,[],faces);bowl_mesh.update()
+    bowl=bpy.data.objects.new("Sealed beam reflector",bowl_mesh);bpy.context.collection.objects.link(bowl)
+    bowl.parent=model.root;bowl_mesh.materials.append(reflector_finish)
+    bm=bmesh.new();bm.from_mesh(bowl_mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(bowl_mesh);bm.free()
+    for face in bowl_mesh.polygons:face.use_smooth=len(face.vertices)==4
+    pin=v.cylinder("Sealed beam filament support",(x,-2.578,z),.003,.040,
+                   chrome,axis_x=False,vertices=12,root=model.root)
+    pin.rotation_euler.x=pi/2
+    model.box("Sealed beam filament",(x,-2.598,z),(.018,.008,.006),v.HEADLAMP,.002)
+    for part in [surround,rim,lens,pocket,bowl]:
         for face in part.data.polygons:face.material_index=0
         while len(part.data.materials)>1:part.data.materials.pop(index=1)
         bpy.ops.object.select_all(action="DESELECT");part.select_set(True);bpy.context.view_layer.objects.active=part

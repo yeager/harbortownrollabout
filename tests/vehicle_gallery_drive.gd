@@ -455,6 +455,23 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.CHEVRAY_G20:
+			var glass_parts: Array[Node] = game.vehicle_model.find_children("Headlamp lens*", "MeshInstance3D", true, false)
+			var filaments: Array[Node] = game.vehicle_model.find_children("Sealed beam filament*", "MeshInstance3D", true, false).filter(func(part: Node): return not String(part.name).begins_with("Sealed beam filament support"))
+			if glass_parts.size() != 2 or filaments.size() != 2:
+				printerr("Van must have two separate glass covers and filaments")
+				quit(1)
+				return
+			for night in [true, false]:
+				game.time_mode = int(night)
+				game._update_daylight(0)
+				if not glass_parts.all(func(part: MeshInstance3D):
+					var finish := part.get_active_material(0) as StandardMaterial3D
+					return finish != game.projector_finish and finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and not finish.emission_enabled) or not filaments.all(func(part: MeshInstance3D):
+					var finish := part.get_active_material(0) as StandardMaterial3D
+					return finish == game.projector_finish and (finish.emission_energy_multiplier > 0) == night):
+					printerr("Van glass must stay transparent while only the filaments switch with day/night")
+					quit(1)
+					return
 			var lamps: Array = game.driven_turn_signals.left + game.driven_turn_signals.right
 			if game.driven_turn_signals.left.size() != 2 or game.driven_turn_signals.right.size() != 2 or not lamps.all(func(part: MeshInstance3D):
 				return String(part.get_parent().name).begins_with("Front indicator lens") or String(part.get_parent().name).begins_with("Tail lamp lens")):
