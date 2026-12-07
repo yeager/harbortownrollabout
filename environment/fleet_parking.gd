@@ -21,11 +21,17 @@ const BAYS := {
 	"shopping_trike": Vector2(-63.5,53),
 }
 
+var footpath_finish: ShaderMaterial
+
 static func yaw_for(key: String) -> float:
 	return -PI*.5 if BAYS[key].x < AISLE.get_center().x else PI*.5
 
 func build(world: Node3D) -> void:
 	name = "Western fleet parking"
+	footpath_finish = world.sidewalk_finish.duplicate()
+	footpath_finish.set_shader_parameter("paving_size",Vector2(.6,.4))
+	footpath_finish.set_shader_parameter("paving_stagger",.5)
+	world.ground_finishes.append(footpath_finish)
 	var pavement: MeshInstance3D = world._make_driving_surface("Fleet parking asphalt",
 		Vector3(SITE.size.x,.185,SITE.size.y),Vector3(SITE.get_center().x,TOP-.0925,SITE.get_center().y),
 		Color.WHITE,true,self)
@@ -34,7 +40,7 @@ func build(world: Node3D) -> void:
 	for x in [-92.75,-56.25]:
 		var path: MeshInstance3D = world._make_driving_surface("Fleet parking footpath",
 			Vector3(1.5,.265,SITE.size.y),Vector3(x,-.0675,SITE.get_center().y),Color.WHITE,true,self)
-		path.material_override = world.sidewalk_finish
+		path.material_override = footpath_finish
 		var guard: MeshInstance3D = world._make_roadside_solid("Fleet parking kerb",Vector3(.16,.16,SITE.size.y),
 			Vector3(x+.67 if x < -80 else x-.67,.025,SITE.get_center().y),Color("#aaa79e"),true,self)
 		guard.hide()
@@ -145,7 +151,7 @@ func build_gardens(world: Node3D) -> void:
 	var path: MeshInstance3D = world._make_driving_surface("Fleet parking rear footpath",
 		Vector3(REAR_WALK.size.x,.265,REAR_WALK.size.y),
 		Vector3(REAR_WALK.get_center().x,-.0675,REAR_WALK.get_center().y),Color.WHITE,true,self)
-	path.material_override = world.sidewalk_finish
+	path.material_override = footpath_finish
 	var soil: ShaderMaterial = world._noise_material(Color("#352c22"),Color("#61513a"),18,.15)
 	world.ground_finishes.append(soil)
 	var edging: Material = world._material(Color("#96958b"),.94,false,"mineral")

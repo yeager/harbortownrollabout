@@ -103,3 +103,19 @@ Betyget höjs till **92/100** (23 + 24 + 17 + 18 + 10): konstruktionen får ett 
 Det angränsande körskoleprovet passerade acceleration, bromsning, backning, återställning och i-/urstigning. Dess omedelbara testavslut rapporterade två ObjectDB-instanser och en resurs kvar vid stängning; detta prov visar därför funktionell passage, inte felfri resursstädning. Parkerings- och väderproven avslutades utan dessa meddelanden. [Körskolelogg](fleet-parking-gardens-20261207/practice.log).
 
 Uppföljning av körskoleprovets avslut: tidigare ObjectDB-/resursmeddelanden reproducerades inte i två nya baslinjekörningar. Provet använder nu spelets ordinarie avslut, verifierat i två ytterligare körningar. Grundorsaken är inte fastställd. [Jämförelse och begränsningar](../test-reviews/practice-exit-20261207.md).
+
+## Uppföljning: gångbanornas plattmönster
+
+De två sidogångarna och bakre tvärgången har nu ett eget delat beläggningsmaterial med 600 × 400 mm rektangulära plattor i halvförband. Materialet återanvänder stadens befintliga shader för fogar, variation mellan plattor och avståndsanpassning. Mönstret följer världskoordinaterna över de tre ytorna. Övriga trottoarers material ändras inte. Fogarna är en materialeffekt; inga separata plattnät, verkliga nedsänkningar eller nya kollisionskanter tillkommer.
+
+[CS-BETON Formela IV](https://www.csbeton.cz/cs/csb-formela-iv) användes som bildreferens för rektangulära betongplattor i förband. [S:t Eriks parkeringsgång](https://steriks.se/produktsortiment/mark/plattor/premium-500x500x50-naturgra/) gav inspiration till beläggningens användning vid parkering; den produktens kvadratiska mått har inte kopierats.
+
+![Före](fleet-parking-paving-20261207/before.png)
+
+![Efter](fleet-parking-paving-20261207/after.png)
+
+![Vinter, samma kamera](fleet-parking-paving-20261207/winter.png)
+
+Dagsljus och snötäckt vinter granskades i Godot 4.8 RC 2. Den nya materialinstansen är registrerad i stadens vädersystem. Det ordinarie väderprovet passerade, inklusive snö på samtliga registrerade markmaterial och rensning vid återgång till andra årstider. [Väderlogg](fleet-parking-paving-20261207/weather.log). Framkomligheten påverkas inte av materialändringen; inga nya körprov kördes i detta steg.
+
+Betyget kvarstår på **92/100** (23 + 24 + 17 + 18 + 10). Gångytorna är mer läsbara i närbild. Fogarna saknar fysisk relief och planteringar, sittmiljö och slitagespår behöver utvecklas innan helheten kan närma sig 99.
