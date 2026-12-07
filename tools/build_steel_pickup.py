@@ -100,7 +100,7 @@ def cabin_controls(model, polymer):
             box("Steering wheel tactile key",(side*.149,.042,z),(.020,.009,.012),v.DARK,.004)
     box("Steering wheel lower spoke",(0,-.004,-.100),(.040,.042,.086),polymer,.012)
     trim(model,"Fixed steering column shroud",(.47,-1.41,1.255),at(0,-.030,0),.038,polymer)
-    for name,x,width,z in [("Brake",.59,.115,.757),("Accelerator",.36,.063,.737)]:
+    for name,x,width,z in [("Brake",.53,.115,.757),("Accelerator",.36,.063,.737)]:
         normal_p=Vector((0,cos(.22),sin(.22)))
         up_p=Vector((0,-sin(.22),cos(.22)))
         origin=Vector((x,-1.41,z))
@@ -119,6 +119,112 @@ def cabin_controls(model, polymer):
             rib.rotation_euler.x=.22
 
 
+
+def front_wheelhouses(model, floor, front_structure):
+    """Closed moulded front liners; keep the swept wheel cavity out of the cabin."""
+    import bmesh
+    from math import acos
+    finish=v.material("Matte wheelhouse polymer",(.027,.031,.035),0,.86)
+    width,length,height=.430,.580,.615
+    alpha0=acos((1.015-.860)/width)
+    for side in (-1,1):
+        vertices=[]
+        for layer in (0,1):
+            for i in range(16):
+                alpha=alpha0+(pi-alpha0)*i/16
+                for j in range(33):
+                    beta=pi*j/32
+                    point=Vector((side*(.860+width*cos(alpha)),
+                                  -1.8175+length*sin(alpha)*cos(beta),
+                                  .447+height*sin(alpha)*sin(beta)))
+                    normal=Vector((side*cos(alpha)/width,
+                                   sin(alpha)*cos(beta)/length,
+                                   sin(alpha)*sin(beta)/height)).normalized()
+                    vertices.append(point+normal*(layer*.008))
+            vertices.append(Vector((side*(.860-width-layer*.008),-1.8175,.447)))
+        layer_size=16*33+1
+        skin=[]
+        for i in range(15):
+            skin.extend((i*33+j,(i+1)*33+j,(i+1)*33+j+1,i*33+j+1) for j in range(32))
+        skin.extend((15*33+j,16*33,15*33+j+1) for j in range(32))
+        faces=[tuple(reversed(face)) for face in skin]
+        faces += [tuple(v+layer_size for v in face) for face in skin]
+        boundary=list(range(33))+[i*33+32 for i in range(1,16)]+[16*33]+[i*33 for i in range(15,0,-1)]
+        faces += [(a,b,b+layer_size,a+layer_size) for a,b in zip(boundary,boundary[1:]+boundary[:1])]
+        mesh=bpy.data.meshes.new("Closed moulded front wheelhouse")
+        mesh.from_pydata(vertices,[],faces);mesh.materials.append(finish)
+        bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+        bm.to_mesh(mesh);bm.free()
+        liner=bpy.data.objects.new("Front wheelhouse liner",mesh)
+        bpy.context.collection.objects.link(liner);v.attach(liner,model.root)
+        for face in mesh.polygons:face.use_smooth=True
+        # Open the structural blocks around the actual hollow space, not just hide the tyre.
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,
+                    location=(side*.860,-1.8175,.447))
+        cutter=bpy.context.object
+        cutter.name="Front wheel cavity cutter"
+        cutter.scale=(width+.012,length+.012,height+.012)
+        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        for part in (floor,front_structure):
+            bpy.context.view_layer.objects.active=part
+            for modifier in list(part.modifiers):
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+            modifier=part.modifiers.new("Swept front wheel cavity","BOOLEAN")
+            modifier.operation="DIFFERENCE";modifier.solver="EXACT";modifier.object=cutter
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        bpy.data.objects.remove(cutter,do_unlink=True)
+    for part in (floor,front_structure):
+        used={face.material_index for face in part.data.polygons}
+        for index in reversed(range(len(part.data.materials))):
+            if index not in used: part.data.materials.pop(index=index)
+    # The untextured cut faces and liners need fresh UVs after the booleans.
+    for part in [floor,front_structure]+[o for o in model.root.children if o.name.startswith("Front wheelhouse liner")]:
+        bpy.ops.object.select_all(action="DESELECT");part.select_set(True)
+        bpy.context.view_layer.objects.active=part
+        bpy.ops.object.mode_set(mode="EDIT");bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=.8,island_margin=.015)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+
+
+def wheel_barrel(model,pivot,side,finish):
+    """Hollow bead seats connect the casing to the smaller geometric aero cover."""
+    import bmesh
+    profile=[(-.100,.325),(.100,.325),(.140,.310),(.160,.270),
+             (.160,.248),(.140,.248),(.120,.286),(-.100,.286)]
+    vertices=[(side*x,radius*cos(tau*j/64),radius*sin(tau*j/64))
+              for x,radius in profile for j in range(64)]
+    faces=[(i*64+j,((i+1)%len(profile))*64+j,
+            ((i+1)%len(profile))*64+(j+1)%64,i*64+(j+1)%64)
+           for i in range(len(profile)) for j in range(64)]
+    mesh=bpy.data.meshes.new("Hollow wheel barrel")
+    mesh.from_pydata(vertices,[],faces);mesh.materials.append(finish)
+    bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(mesh);bm.free()
+    part=bpy.data.objects.new("Wheel barrel and bead seats",mesh)
+    bpy.context.collection.objects.link(part);part.parent=pivot
+    for face in mesh.polygons:face.use_smooth=True
+    uv=mesh.uv_layers.new(name="Barrel UV")
+    for face in mesh.polygons:
+        i,j=divmod(face.index,64)
+        for loop,point in zip(face.loop_indices,((i,j),(i+1,j),(i+1,j+1),(i,j+1))):
+            uv.data[loop].uv=(point[0]/len(profile),point[1]/64)
+    hub=model.disc("Rotating wheel hub",(side*.065,0,0),.090,.170,finish,True,32,parent=pivot)
+    hub.matrix_parent_inverse=Matrix.Identity(4)
+
+
+def front_drive_support(model,finish):
+    model.box("Front suspension crossmember",(0,-1.8175,.580),(.840,.150,.120),finish,.018)
+    model.box("Front drive unit",(0,-1.8175,.510),(.460,.220,.210),finish,.026)
+    for side in (-1,1):
+        model.disc("Front driveshaft",(side*.530,-1.8175,.447),.030,.660,finish,True,24)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,
+                       radius=.050,location=(side*.860,-1.8175,.447))
+        joint=bpy.context.object;joint.name="Front outer CV joint"
+        joint.data.materials.append(finish);v.attach(joint,model.root)
+        for face in joint.data.polygons:face.use_smooth=True
+
+
 def build():
     m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
     steel = m.paint
@@ -126,6 +232,7 @@ def build():
     shader.inputs["Metallic"].default_value = .79
     shader.inputs["Roughness"].default_value = .37
     polymer = v.material("Textured graphite cladding",(.026,.034,.045),.13,.53)
+    wheel_metal = v.material("Satin wheel and driveline metal",(.12,.14,.16),.72,.43)
     bedmat = v.material("Dark bed liner",(.040,.049,.061),.18,.56)
     glass = v.material("Blue tinted laminated glass",(.092,.188,.236),.10,.17)
     glazing = next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
@@ -137,12 +244,12 @@ def build():
     radius = .445
     tire_mesh = radial_tire_mesh(radius)
     front, rear = -1.8175, 1.8175
-    m.box("Underfloor battery enclosure",(0,0,.43),(1.60,3.98,.24),polymer,.066)
-    m.box("Cab floor",(0,-.45,.59),(1.83,2.77,.12),bedmat)
+    m.box("Underfloor battery enclosure",(0,0,.43),(1.60,2.40,.24),polymer,.066)
+    cabin_floor=m.box("Cab floor",(0,-.2925,.59),(1.83,2.455,.12),bedmat)
     m.box("Bed pan",(0,1.87,.94),(1.75,1.82,.14),bedmat)
     for x in range(-7,8):
         m.box("Longitudinal bed rib",(x*.109,1.87,1.015),(.038,1.76,.021),polymer,.006)
-    m.box("Front insulation and bonnet structure",(0,-2.16,.83),(1.83,1.28,.49),polymer)
+    front_structure=m.box("Front insulation and bonnet structure",(0,-2.16,.83),(1.83,1.28,.49),polymer)
     plate(m,"Flat stainless bonnet",[(-.946,-2.80,1.164),(.946,-2.80,1.164),
          (.944,-1.97,1.372),(-.944,-1.97,1.372)],(0,0,-.045),steel)
     m.box("Stainless front face",(0,-2.795,.974),(1.988,.065,.331),steel,.018)
@@ -186,6 +293,7 @@ def build():
                     (.013,.079,.12),v.METAL,.012,pivot)
                 insert.matrix_parent_inverse = Matrix.Identity(4)
                 insert.rotation_euler.x = -angle
+            wheel_barrel(m,pivot,side,wheel_metal)
         for axle,profile in ((front,y_outline[2:8]),(rear,y_outline[8:14])):
             inner = [(side*1.056,y+(.014 if y<axle else -.014),z-.015) for y,z in profile]
             outer = [(side*1.056,y+(.065 if y>axle else -.065),z+.074)
@@ -250,6 +358,8 @@ def build():
         m.box("Reversing lens",(side*.484,2.847,.591),(.153,.024,.036),v.HEADLAMP)
     m.box("Rear registration plate",(0,2.847,.595),(.324,.032,.100),v.HEADLAMP,.009)
     bed_hardware(m, bedmat, polymer)
+    front_wheelhouses(m, cabin_floor, front_structure)
+    front_drive_support(m,wheel_metal)
     m.output("teslo_sybertrak")
 
 

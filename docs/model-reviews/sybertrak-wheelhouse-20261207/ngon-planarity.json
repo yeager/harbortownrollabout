@@ -1,0 +1,1076 @@
+[
+  {
+    "object": "Accelerator base fastener",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.306550519499574e-11
+  },
+  {
+    "object": "Accelerator base fastener",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 6.613101038999147e-11
+  },
+  {
+    "object": "Accelerator base fastener.001",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.306550519499574e-11
+  },
+  {
+    "object": "Accelerator base fastener.001",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 6.613101038999147e-11
+  },
+  {
+    "object": "Accelerator lower hinge",
+    "face": 80,
+    "vertices": 20,
+    "deviation_m": 5.490148335951517e-10
+  },
+  {
+    "object": "Accelerator lower hinge",
+    "face": 83,
+    "vertices": 20,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "B pillar",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.5257703423496878e-09
+  },
+  {
+    "object": "B pillar",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "B pillar.001",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.5257703423496878e-09
+  },
+  {
+    "object": "B pillar.001",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Brake pedal arm",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 1.0577311471138273e-08
+  },
+  {
+    "object": "Brake pedal arm",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Cab floor",
+    "face": 58,
+    "vertices": 22,
+    "deviation_m": 2.8615745328863795e-09
+  },
+  {
+    "object": "Cab floor",
+    "face": 59,
+    "vertices": 5,
+    "deviation_m": 7.208697638816375e-09
+  },
+  {
+    "object": "Cab floor",
+    "face": 60,
+    "vertices": 6,
+    "deviation_m": 1.5856939228342526e-07
+  },
+  {
+    "object": "Cab floor",
+    "face": 61,
+    "vertices": 22,
+    "deviation_m": 7.54091011856417e-10
+  },
+  {
+    "object": "Cab floor",
+    "face": 63,
+    "vertices": 5,
+    "deviation_m": 3.6969652228435734e-08
+  },
+  {
+    "object": "Cab floor",
+    "face": 78,
+    "vertices": 7,
+    "deviation_m": 1.341104507446289e-07
+  },
+  {
+    "object": "Cab floor",
+    "face": 79,
+    "vertices": 7,
+    "deviation_m": 1.0151416063308716e-07
+  },
+  {
+    "object": "Cab floor",
+    "face": 80,
+    "vertices": 7,
+    "deviation_m": 9.813811630010605e-08
+  },
+  {
+    "object": "Cab floor",
+    "face": 81,
+    "vertices": 7,
+    "deviation_m": 2.069864422082901e-07
+  },
+  {
+    "object": "Cab floor",
+    "face": 82,
+    "vertices": 7,
+    "deviation_m": 3.993045538663864e-08
+  },
+  {
+    "object": "Cab floor",
+    "face": 83,
+    "vertices": 7,
+    "deviation_m": 3.050081431865692e-08
+  },
+  {
+    "object": "Cab floor",
+    "face": 84,
+    "vertices": 7,
+    "deviation_m": 8.288770914077759e-08
+  },
+  {
+    "object": "Cab floor",
+    "face": 85,
+    "vertices": 7,
+    "deviation_m": 8.614733815193176e-08
+  },
+  {
+    "object": "Continuous folded arch cladding",
+    "face": 12,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Continuous folded arch cladding",
+    "face": 13,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Continuous folded arch cladding.001",
+    "face": 12,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Continuous folded arch cladding.001",
+    "face": 13,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Continuous folded arch cladding.002",
+    "face": 12,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Continuous folded arch cladding.002",
+    "face": 13,
+    "vertices": 12,
+    "deviation_m": 2.0328788252754748e-07
+  },
+  {
+    "object": "Continuous folded arch cladding.003",
+    "face": 12,
+    "vertices": 12,
+    "deviation_m": 1.0131420680181691e-07
+  },
+  {
+    "object": "Continuous folded arch cladding.003",
+    "face": 13,
+    "vertices": 12,
+    "deviation_m": 3.234482335301436e-07
+  },
+  {
+    "object": "Cut stainless side panel",
+    "face": 19,
+    "vertices": 19,
+    "deviation_m": 2.392149944796529e-08
+  },
+  {
+    "object": "Cut stainless side panel",
+    "face": 20,
+    "vertices": 19,
+    "deviation_m": 2.383590214094511e-08
+  },
+  {
+    "object": "Cut stainless side panel.001",
+    "face": 19,
+    "vertices": 19,
+    "deviation_m": 1.1960745283090546e-08
+  },
+  {
+    "object": "Cut stainless side panel.001",
+    "face": 20,
+    "vertices": 19,
+    "deviation_m": 1.430154554782348e-07
+  },
+  {
+    "object": "Faceted wheel cover",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.0731867051159156e-10
+  },
+  {
+    "object": "Faceted wheel cover",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 9.21955845001321e-10
+  },
+  {
+    "object": "Faceted wheel cover.001",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.0731867051159156e-10
+  },
+  {
+    "object": "Faceted wheel cover.001",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 9.21955845001321e-10
+  },
+  {
+    "object": "Faceted wheel cover.002",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.0731867051159156e-10
+  },
+  {
+    "object": "Faceted wheel cover.002",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 9.21955845001321e-10
+  },
+  {
+    "object": "Faceted wheel cover.003",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.0731867051159156e-10
+  },
+  {
+    "object": "Faceted wheel cover.003",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 9.21955845001321e-10
+  },
+  {
+    "object": "Fixed steering column shroud",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.3402038912555554e-09
+  },
+  {
+    "object": "Fixed steering column shroud",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Folded steel tie-down ring.001",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 2.644327812273417e-10
+  },
+  {
+    "object": "Folded steel tie-down ring.001",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.002",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.002",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Folded steel tie-down ring.003",
+    "face": 80,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.003",
+    "face": 83,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.004",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 2.644327812273417e-10
+  },
+  {
+    "object": "Folded steel tie-down ring.004",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.005",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.005",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Folded steel tie-down ring.006",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.006",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Folded steel tie-down ring.007",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 2.644327812273417e-10
+  },
+  {
+    "object": "Folded steel tie-down ring.007",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.008",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.008",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Folded steel tie-down ring.009",
+    "face": 80,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.009",
+    "face": 83,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.010",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 2.644327812273417e-10
+  },
+  {
+    "object": "Folded steel tie-down ring.010",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.011",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Folded steel tie-down ring.011",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.586596853897504e-09
+  },
+  {
+    "object": "Front driveshaft",
+    "face": 96,
+    "vertices": 24,
+    "deviation_m": 9.513660970128512e-09
+  },
+  {
+    "object": "Front driveshaft",
+    "face": 99,
+    "vertices": 24,
+    "deviation_m": 1.7108536809473662e-09
+  },
+  {
+    "object": "Front driveshaft.001",
+    "face": 96,
+    "vertices": 24,
+    "deviation_m": 9.513660970128512e-09
+  },
+  {
+    "object": "Front driveshaft.001",
+    "face": 99,
+    "vertices": 24,
+    "deviation_m": 1.7108536809473662e-09
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 44,
+    "vertices": 5,
+    "deviation_m": 1.3504177331924438e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 48,
+    "vertices": 15,
+    "deviation_m": 1.4745863086140787e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 49,
+    "vertices": 9,
+    "deviation_m": 7.65251328971317e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 50,
+    "vertices": 9,
+    "deviation_m": 4.6404089459883835e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 51,
+    "vertices": 6,
+    "deviation_m": 3.94169319406501e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 52,
+    "vertices": 6,
+    "deviation_m": 4.285367083411984e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 53,
+    "vertices": 5,
+    "deviation_m": 7.450580596923828e-09
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 54,
+    "vertices": 5,
+    "deviation_m": 2.60770320892334e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 55,
+    "vertices": 5,
+    "deviation_m": 3.213062882423401e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 57,
+    "vertices": 6,
+    "deviation_m": 3.864988684654236e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 58,
+    "vertices": 6,
+    "deviation_m": 8.381903171539307e-09
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 62,
+    "vertices": 5,
+    "deviation_m": 1.909211277961731e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 63,
+    "vertices": 5,
+    "deviation_m": 6.960215159779182e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 64,
+    "vertices": 5,
+    "deviation_m": 4.6566128730773926e-09
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 67,
+    "vertices": 5,
+    "deviation_m": 1.234002411365509e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 68,
+    "vertices": 15,
+    "deviation_m": 2.0781175447126543e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 69,
+    "vertices": 9,
+    "deviation_m": 6.705444377530512e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 70,
+    "vertices": 9,
+    "deviation_m": 4.0737244688671126e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 71,
+    "vertices": 6,
+    "deviation_m": 4.9473285912426945e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 2.6193447411060333e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 82,
+    "vertices": 38,
+    "deviation_m": 2.0772310094230306e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 84,
+    "vertices": 13,
+    "deviation_m": 2.025507228609058e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 87,
+    "vertices": 32,
+    "deviation_m": 2.3504894031134427e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 89,
+    "vertices": 13,
+    "deviation_m": 7.411509272969852e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 112,
+    "vertices": 5,
+    "deviation_m": 5.587935447692871e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 117,
+    "vertices": 5,
+    "deviation_m": 3.725290298461914e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 130,
+    "vertices": 5,
+    "deviation_m": 2.7474015951156616e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 136,
+    "vertices": 5,
+    "deviation_m": 3.213062882423401e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 140,
+    "vertices": 5,
+    "deviation_m": 3.4458935260772705e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 150,
+    "vertices": 6,
+    "deviation_m": 3.096647560596466e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 323,
+    "vertices": 6,
+    "deviation_m": 1.529406290501356e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 325,
+    "vertices": 6,
+    "deviation_m": 2.7008354663848877e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 332,
+    "vertices": 5,
+    "deviation_m": 1.210719347000122e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 341,
+    "vertices": 6,
+    "deviation_m": 2.0372681319713593e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 344,
+    "vertices": 6,
+    "deviation_m": 7.59027898311615e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 367,
+    "vertices": 6,
+    "deviation_m": 1.0523945093154907e-07
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 371,
+    "vertices": 6,
+    "deviation_m": 3.4458935260772705e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 373,
+    "vertices": 6,
+    "deviation_m": 1.5133991837501526e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 382,
+    "vertices": 5,
+    "deviation_m": 2.2118911147117615e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 387,
+    "vertices": 5,
+    "deviation_m": 1.4435499906539917e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 391,
+    "vertices": 6,
+    "deviation_m": 1.0011717677116394e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 394,
+    "vertices": 6,
+    "deviation_m": 1.0803341865539551e-07
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 398,
+    "vertices": 6,
+    "deviation_m": 1.6111880540847778e-07
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 421,
+    "vertices": 6,
+    "deviation_m": 5.471520125865936e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 423,
+    "vertices": 6,
+    "deviation_m": 6.565824151039124e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 435,
+    "vertices": 5,
+    "deviation_m": 3.364402800798416e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 440,
+    "vertices": 6,
+    "deviation_m": 3.9028236642479897e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 442,
+    "vertices": 6,
+    "deviation_m": 2.4563632905483246e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 622,
+    "vertices": 6,
+    "deviation_m": 3.725290298461914e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 624,
+    "vertices": 5,
+    "deviation_m": 7.636845111846924e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 628,
+    "vertices": 5,
+    "deviation_m": 9.313225746154785e-09
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 639,
+    "vertices": 5,
+    "deviation_m": 5.075708031654358e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 643,
+    "vertices": 5,
+    "deviation_m": 4.237517714500427e-08
+  },
+  {
+    "object": "Front insulation and bonnet structure",
+    "face": 653,
+    "vertices": 5,
+    "deviation_m": 3.5390257835388184e-08
+  },
+  {
+    "object": "Hex wheel centre",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.925930414094836e-10
+  },
+  {
+    "object": "Hex wheel centre",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 7.851860828189672e-10
+  },
+  {
+    "object": "Hex wheel centre.001",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.925930414094836e-10
+  },
+  {
+    "object": "Hex wheel centre.001",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 7.851860828189672e-10
+  },
+  {
+    "object": "Hex wheel centre.002",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.925930414094836e-10
+  },
+  {
+    "object": "Hex wheel centre.002",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 7.851860828189672e-10
+  },
+  {
+    "object": "Hex wheel centre.003",
+    "face": 72,
+    "vertices": 6,
+    "deviation_m": 3.925930414094836e-10
+  },
+  {
+    "object": "Hex wheel centre.003",
+    "face": 75,
+    "vertices": 6,
+    "deviation_m": 7.851860828189672e-10
+  },
+  {
+    "object": "Rotating wheel hub",
+    "face": 128,
+    "vertices": 32,
+    "deviation_m": 6.759243720289021e-10
+  },
+  {
+    "object": "Rotating wheel hub",
+    "face": 131,
+    "vertices": 32,
+    "deviation_m": 1.3463177239714241e-09
+  },
+  {
+    "object": "Rotating wheel hub.001",
+    "face": 128,
+    "vertices": 32,
+    "deviation_m": 6.759243720289021e-10
+  },
+  {
+    "object": "Rotating wheel hub.001",
+    "face": 131,
+    "vertices": 32,
+    "deviation_m": 1.3463177239714241e-09
+  },
+  {
+    "object": "Rotating wheel hub.002",
+    "face": 128,
+    "vertices": 32,
+    "deviation_m": 6.759243720289021e-10
+  },
+  {
+    "object": "Rotating wheel hub.002",
+    "face": 131,
+    "vertices": 32,
+    "deviation_m": 1.3463177239714241e-09
+  },
+  {
+    "object": "Rotating wheel hub.003",
+    "face": 128,
+    "vertices": 32,
+    "deviation_m": 6.759243720289021e-10
+  },
+  {
+    "object": "Rotating wheel hub.003",
+    "face": 131,
+    "vertices": 32,
+    "deviation_m": 1.3463177239714241e-09
+  },
+  {
+    "object": "Steering wheel scroll roller",
+    "face": 80,
+    "vertices": 20,
+    "deviation_m": 1.7468659851971324e-10
+  },
+  {
+    "object": "Steering wheel scroll roller",
+    "face": 83,
+    "vertices": 20,
+    "deviation_m": 6.860032542022054e-10
+  },
+  {
+    "object": "Steering wheel scroll roller.001",
+    "face": 80,
+    "vertices": 20,
+    "deviation_m": 1.7468659851971324e-10
+  },
+  {
+    "object": "Steering wheel scroll roller.001",
+    "face": 83,
+    "vertices": 20,
+    "deviation_m": 6.860032542022054e-10
+  },
+  {
+    "object": "Tailgate camera lens",
+    "face": 80,
+    "vertices": 20,
+    "deviation_m": 3.371144682851046e-11
+  },
+  {
+    "object": "Tailgate camera lens",
+    "face": 83,
+    "vertices": 20,
+    "deviation_m": 1.7651544115260265e-10
+  },
+  {
+    "object": "Tonneau guide strip",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Tonneau guide strip",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 2.986535463378459e-08
+  },
+  {
+    "object": "Tonneau guide strip.001",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Tonneau guide strip.001",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 2.986535463378459e-08
+  },
+  {
+    "object": "Window aperture trim",
+    "face": 144,
+    "vertices": 12,
+    "deviation_m": 4.453605129128846e-08
+  },
+  {
+    "object": "Window aperture trim",
+    "face": 147,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Window aperture trim.001",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 1.7814420161244016e-08
+  },
+  {
+    "object": "Window aperture trim.001",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 2.6721631130044443e-08
+  },
+  {
+    "object": "Window aperture trim.002",
+    "face": 80,
+    "vertices": 12,
+    "deviation_m": 2.226802520155502e-09
+  },
+  {
+    "object": "Window aperture trim.002",
+    "face": 83,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Window aperture trim.003",
+    "face": 144,
+    "vertices": 12,
+    "deviation_m": 4.453605129128846e-08
+  },
+  {
+    "object": "Window aperture trim.003",
+    "face": 147,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Window aperture trim.004",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 1.7814420161244016e-08
+  },
+  {
+    "object": "Window aperture trim.004",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 2.6721631130044443e-08
+  },
+  {
+    "object": "Window aperture trim.005",
+    "face": 80,
+    "vertices": 12,
+    "deviation_m": 2.226802520155502e-09
+  },
+  {
+    "object": "Window aperture trim.005",
+    "face": 83,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Wiper arm",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 1.9231474190917197e-09
+  },
+  {
+    "object": "Wiper arm",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.1538884514550318e-08
+  },
+  {
+    "object": "Wiper arm heel",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 3.5257703423496878e-09
+  },
+  {
+    "object": "Wiper arm heel",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Wiper blade backbone",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 9.402054246265834e-09
+  },
+  {
+    "object": "Wiper blade backbone",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 2.8206162738797502e-08
+  },
+  {
+    "object": "Wiper blade coupling",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 1.4690709759790366e-10
+  },
+  {
+    "object": "Wiper blade coupling",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Wiper rubber lip",
+    "face": 48,
+    "vertices": 12,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Wiper rubber lip",
+    "face": 51,
+    "vertices": 12,
+    "deviation_m": 1.813253547311433e-08
+  },
+  {
+    "object": "Wiper spindle cap",
+    "face": 80,
+    "vertices": 20,
+    "deviation_m": 0.0
+  },
+  {
+    "object": "Wiper spindle cap",
+    "face": 83,
+    "vertices": 20,
+    "deviation_m": 5.240301526043822e-10
+  }
+]
