@@ -22,7 +22,13 @@ void sky() {
         // replaces the bright, warm highlights of the clear panorama.
         float luminance = dot(panorama, vec3(.2126, .7152, .0722));
         vec3 cloudy_reflection = vec3(.83, .91, 1.) * luminance / (1. + .65 * luminance);
-        COLOR = mix(panorama, cloudy_reflection, overcast) * mix(1.0, .07, night);
+        vec3 day_reflection = mix(panorama, cloudy_reflection, overcast);
+        // Broad skyglow from the lit city keeps unlit metal readable too.
+        // Direct lamps and the HDR panorama still provide local highlights.
+        float elevation = sqrt(max(EYEDIR.y, 0.0));
+        vec3 city_skyglow = mix(night_horizon.rgb, night_zenith.rgb, elevation) * 1.8;
+        vec3 night_reflection = day_reflection * .07 + city_skyglow;
+        COLOR = mix(day_reflection, night_reflection, night);
     } else {
         float elevation = max(EYEDIR.y, 0.0);
         COLOR = mix(vec3(0.66, 0.76, 0.84), vec3(0.17, 0.37, 0.62),

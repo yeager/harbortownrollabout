@@ -1286,3 +1286,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Ge Sybertraks stålpaneler en exporterbar riktningslös ytstruktur och metrisk UV-skala. Extra UV-lager i stötfångaren rensat; käll-/export-QA utan fel, texturkanaler, Godot-import, spelbilder och körprov granskade. Betyget kvarstår på 91/100 eftersom mörkersikten behöver förbättras. [Referenser och granskning](model-reviews/sybertrak-steel-20261207.md).
 
 - [x] Forma HT-9:s ytterbackspeglar med försänkt glas, gummikanter och ytpassad dekor. Genomskärning i dekoren rättad; käll-/export-QA utan fel, frigångsmått och jämförbara Godot-bilder granskade. Betyget kvarstår på 91/100. [Referens och granskning](model-reviews/volva-ht9-mirrors-20261207.md).
+
+- [x] Förbättra Sybertraks nattläsbarhet via världens reflektionsmiljö. Dagsljus i stort oförändrat; natt, mulen natt och stadsvyer granskade. Väder-/årstidsprov och Sybertraks körprov passerade. Material höjs ett steg till totalt 92/100. [Referenser och granskning](model-reviews/sybertrak-night-reflections-20261207.md).

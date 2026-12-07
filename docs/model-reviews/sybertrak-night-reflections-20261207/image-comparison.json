@@ -1,0 +1,59 @@
+{
+  "front-day": {
+    "mean_absolute_RGB_change_0_255": 0.005841111111111111,
+    "changed_pixel_fraction": 0.0004488888888888889
+  },
+  "panel-night": {
+    "mean_absolute_RGB_change_0_255": 38.28123037037037,
+    "changed_pixel_fraction": 0.9373111111111111,
+    "door_patch_xyxy": [
+      300,
+      350,
+      500,
+      450
+    ],
+    "door_before_mean_RGB": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "door_after_mean_RGB": [
+      51.7666,
+      73.28155,
+      108.6023
+    ]
+  },
+  "front-night": {
+    "mean_absolute_RGB_change_0_255": 6.800186666666667,
+    "changed_pixel_fraction": 0.7951177777777778
+  },
+  "panel-overcast": {
+    "mean_absolute_RGB_change_0_255": 36.97956259259259,
+    "changed_pixel_fraction": 0.9373088888888889,
+    "door_patch_xyxy": [
+      300,
+      350,
+      500,
+      450
+    ],
+    "door_before_mean_RGB": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "door_after_mean_RGB": [
+      49.8304,
+      71.89305,
+      108.4027
+    ]
+  },
+  "night_sky_patch": {
+    "xyxy": [
+      1000,
+      20,
+      1150,
+      100
+    ],
+    "mean_absolute_RGB_change": 0.0
+  }
+}
