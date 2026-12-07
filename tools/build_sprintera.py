@@ -393,9 +393,54 @@ def build():
         cabin_pipe(f"Cab steering spoke {index}",[wheel_center,rim[index]],.021,upholstery)
     cabin_pipe("Cab steering column",[(-.466,-1.654,1.345),wheel_center],.035,trim)
     box("Lower wraparound front bumper",(0,-2.855,.467),(1.85,.266,.241),trim,.071)
-    box("Front intake frame",(0,-2.932,.818),(1.340,.116,.339),trim,.039)
-    for z in (.72,.789,.858,.927):
-        box("Intake grille lamella",(0,-3.001,z),(1.21,.029,.026),v.METAL)
+    # A closed perimeter surrounds a real blind opening in the body shell.
+    # The radiator sits behind the ribs instead of being painted onto a plate.
+    grille_finish=v.material("Satin graphite grille ribs",(.043,.049,.052),.08,.40)
+    radiator_finish=v.material("Dark radiator core",(.009,.012,.014),.12,.81)
+    outline=[(-.60,.986),(.60,.986),(.655,.952),(.610,.697),
+             (.535,.650),(-.535,.650),(-.610,.697),(-.655,.952)]
+    contour=[]
+    for i,point in enumerate(outline):
+        corner=Vector(point)
+        entry=corner+(Vector(outline[i-1])-corner).normalized()*.018
+        exit=corner+(Vector(outline[(i+1)%len(outline)])-corner).normalized()*.018
+        for step in range(5):
+            t=step/4
+            contour.append(entry.lerp(corner,t).lerp(corner.lerp(exit,t),t))
+    def grille_ring(y,sx=1,sz=1):
+        return [(p.x*sx,y,.818+(p.y-.818)*sz) for p in contour]
+    def grille_solid(name,front,back,sx,sz,finish):
+        return v.profile_loft(name,[grille_ring(front,sx,sz),grille_ring(back,sx,sz)],
+                              finish,root,unwrap=True)
+    frame=grille_solid("Front grille perimeter",-3.015,-2.895,1,1,trim)
+    subtract(grille_solid("Grille open centre cutter",-3.10,-2.80,.88,.77,trim),
+             "Open grille perimeter",frame)
+    subtract(grille_solid("Recessed grille body cutter",-3.08,-2.690,.92,.84,trim),
+             "Recess front body behind grille")
+    core=grille_solid("Recessed radiator backing",-2.702,-2.682,.91,.82,radiator_finish)
+    # Shared mesh for all fins keeps their separate construction to one draw call.
+    fins=[]
+    for index in range(29):
+        fins.append(box("Radiator cooling fin",((index-14)*.033,-2.714,.818),
+                        (.010,.026,.228),grille_finish,.003))
+    bpy.ops.object.select_all(action="DESELECT")
+    for fin in fins:
+        fin.select_set(True)
+    bpy.context.view_layer.objects.active=fins[0]
+    bpy.ops.object.join()
+    bpy.context.object.name="Radiator cooling fins"
+    unwrap_body(bpy.context.object)
+    for z,width in ((.728,1.12),(.818,1.18),(.908,1.18)):
+        rings=[]
+        for ratio in (-1,-.8,0,.8,1):
+            x=ratio*width/2
+            y=-3.003+.024*ratio*ratio
+            rings.append([(x,y+dy,z+dz) for dy,dz in
+                          ((-.018,-.015),(-.013,-.024),(.013,-.024),(.018,-.015),
+                           (.018,.015),(.013,.024),(-.013,.024),(-.018,.015))])
+        v.profile_loft("Bowed grille rib",rings,grille_finish,root,unwrap=True)
+    clean_panel(frame)
+    clean_panel(hull)
     box("Rear step bumper",(0,2.96,.436),(1.947,.247,.165),trim,.049)
     box("Rear cargo door latch backing",(.269,2.971,1.153),(.247,.034,.105),trim,.016)
     box("Rear cargo door handle",(.267,2.999,1.157),(.179,.037,.048),trim,.011)
