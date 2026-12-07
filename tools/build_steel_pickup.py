@@ -336,6 +336,37 @@ def lower_headlamps(model, bumper, front_structure, polymer):
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def centre_console(m):
+    """Two blind cup wells and a separate padded armrest on a supported console."""
+    from build_doctor_suv import cut
+    shell=v.material("Matte console polymer",(.027,.030,.034),0,.68)
+    padding=v.material("Soft console armrest",(.037,.041,.046),0,.78)
+    console=m.box("Central console",(0,-.386,.777),(.30,.96,.267),shell,.025)
+    for y in (-.63,-.49):
+        cutter=v.cylinder("Cup well cutter",(0,y,.905),.047,.18,None,
+                          axis_x=False,vertices=48)
+        cut(console,cutter)
+        for index in range(3):
+            angle=index*tau/3
+            grip=m.box("Cupholder flexible grip",(.0435*cos(angle),y+.0435*sin(angle),.860),
+                       (.012,.009,.073),shell,.003)
+            grip.rotation_euler.z=angle
+    for face in console.data.polygons:face.material_index=0
+    while len(console.data.materials)>1:console.data.materials.pop(index=1)
+    import bmesh
+    bm=bmesh.new();bm.from_mesh(console.data)
+    bmesh.ops.triangulate(bm,faces=[face for face in bm.faces if len(face.verts)>4])
+    bm.to_mesh(console.data);bm.free()
+    bpy.ops.object.select_all(action="DESELECT");console.select_set(True)
+    bpy.context.view_layer.objects.active=console
+    bpy.ops.object.mode_set(mode="EDIT");bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=.8,island_margin=.015)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    m.box("Padded console armrest",(0,-.165,.940),(.274,.41,.068),padding,.025)
+    # The lid is closed; its reveal remains visible above the rigid base.
+    m.box("Armrest lid lower seam",(0,-.165,.914),(.279,.414,.010),v.BLACK,.004)
+
+
 def build():
     m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
     steel = m.paint
@@ -460,7 +491,7 @@ def build():
     m.box("Instrument shelf",(0,-1.53,1.239),(1.77,.52,.139),polymer,.038)
     screen = m.box("Central display",(0,-1.355,1.381),(.475,.047,.259),v.BLACK,.020)
     screen.rotation_euler.x = -.18
-    m.box("Central console",(0,-.386,.777),(.30,.96,.267),bedmat)
+    centre_console(m)
     cabin_controls(m, polymer)
     m.box("Tailgate outer skin",(0,2.782,1.139),(1.867,.080,.291),steel,.019)
     m.box("Lower tailgate valance",(0,2.761,.814),(1.887,.106,.245),polymer,.026)
