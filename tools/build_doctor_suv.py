@@ -1042,6 +1042,7 @@ def build():
     red = material("Rear red light guides", (.67, .012, .022), .11, .26, .27)
     white = material("Cool white light guides", (.82, .93, 1.0), .04, .21, .5)
     alloy = material("Diamond cut alloy", (.52, .57, .60), .68, .25)
+    soft_dashboard = material("Soft charcoal dashboard", (.024, .027, .030), 0, .72)
     upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
     display = material("Display glass", (.009, .032, .046), .08, .26, .15)
     body = mesh_from_rings("Stamped panels", rounded_body_rings(), yellow, root, bevel=0, section=body_section)
@@ -1157,11 +1158,11 @@ def build():
     build_wheels(root, bezel, alloy)
 
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
-    dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), bezel, .093, root)
-    build_dashboard_vents(root,dashboard,bezel,alloy)
+    dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), soft_dashboard, .093, root)
+    build_dashboard_vents(root,dashboard,soft_dashboard,alloy)
     cube("Portrait display surround", (0, -.641, 1.109), (.233, .068, .322), bezel, .027, root)
     cube("Portrait touchscreen", (0, -.603, 1.110), (.153, .014, .253), display, .011, root)
-    cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), bezel, .030, root)
+    cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
     cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
         for y in (.072, 1.104):
@@ -1179,7 +1180,7 @@ def build():
         endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
         rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
     cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
-    cube("Center tunnel and armrest", (0, -.006, .991), (.272, .811, .244), bezel, .065, root)
+    cube("Center tunnel and armrest", (0, -.006, .991), (.272, .811, .244), soft_dashboard, .065, root)
     cube("Short gear selector", (0, -.240, 1.140), (.062, .081, .101), alloy, .023, root)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):

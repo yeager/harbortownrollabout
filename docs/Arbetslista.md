@@ -1260,3 +1260,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Förfina HT-9:s gallerramar med tunnare metallkant och matt plast invändigt. Käll- och export-QA utan fel samt tre kupévyer i Godot granskade. Betyget kvarstår på 89/100. [Granskning och bilder](model-reviews/volva-ht9-vent-trim-20261207.md)
 
 - [x] Runda HT-9:s knäck mellan skärm och mittkonsol med monotont interpolerade tvärsnitt. Käll- och export-QA utan fel, material/trådnät och jämförbara Godot-vyer granskade. Betyget kvarstår på 89/100. [Referens och bilder](model-reviews/volva-ht9-stack-curve-20261207.md)
+
+- [x] Ge HT-9:s instrumentpanel, instrumenthuv och armstöd ett eget matt dielektriskt material. Blanka skärmramen behålls. Käll- och export-QA utan fel, exporterade materialvärden och två jämförbara Godot-vyer granskade. Betyget kvarstår på 89/100. [Referenser och bilder](model-reviews/volva-ht9-softdash-20261207.md)
