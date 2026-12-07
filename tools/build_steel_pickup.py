@@ -1,7 +1,7 @@
 """Build the Teslo Sybertrak with an open, ribbed pickup bed."""
-from math import cos, pi, sin
+from math import cos, pi, sin, tau
 from pathlib import Path
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,6 +51,72 @@ def bed_hardware(model, liner, polymer):
     model.box("Bed release pad",(.175,2.816,1.250),(.130,.041,.027),polymer,.008)
     model.box("Square tow receiver bezel",(0,2.810,.476),(.191,.126,.118),polymer,.021)
     model.box("Square tow receiver opening",(0,2.875,.477),(.095,.018,.065),v.BLACK,.008)
+
+
+
+def cabin_controls(model, polymer):
+    """Squared rim, padded switch wings and two pedals, with no visible brand marks."""
+    centre=Vector((.47,-1.24,1.311))
+    right=Vector((1,0,0));normal=Vector((0,.905,.425)).normalized()
+    up=right.cross(normal)
+    basis=Matrix((right,normal,up)).transposed()
+    def at(x=0,depth=0,z=0):
+        return centre+right*x+normal*depth+up*z
+    def box(name,position,size,finish,bevel=.012):
+        part=model.box(name,at(*position),size,finish,bevel)
+        part.rotation_euler=basis.to_euler()
+        return part
+    path=[]
+    for i in range(64):
+        angle=tau*i/64;c=cos(angle);h=sin(angle)
+        x=.175*(1 if c>=0 else -1)*abs(c)**.55
+        z=.144*(1 if h>=0 else -1)*abs(h)**.55
+        path.append(at(x,0,z))
+    vertices=[];faces=[]
+    for i,point in enumerate(path):
+        tangent=(path[(i+1)%64]-path[(i-1)%64]).normalized()
+        radial=tangent.cross(normal).normalized()
+        for j in range(12):
+            angle=tau*j/12
+            vertices.append(point+radial*(.014*cos(angle))+normal*(.017*sin(angle)))
+    for i in range(64):
+        for j in range(12):
+            faces.append((i*12+j,((i+1)%64)*12+j,((i+1)%64)*12+(j+1)%12,i*12+(j+1)%12))
+    mesh=bpy.data.meshes.new("Squared steering grip")
+    mesh.from_pydata(vertices,[],faces);mesh.materials.append(polymer)
+    rim=bpy.data.objects.new("Steering wheel rim",mesh)
+    bpy.context.collection.objects.link(rim);v.attach(rim,model.root)
+    for face in mesh.polygons:face.use_smooth=True
+    uv=mesh.uv_layers.new(name="Grip UV")
+    for face in mesh.polygons:
+        i,j=divmod(face.index,12)
+        for loop,point in zip(face.loop_indices,((i,j),(i+1,j),(i+1,j+1),(i,j+1))):
+            uv.data[loop].uv=(point[0]/64,point[1]/12)
+    box("Steering wheel padded horn hub",(0,.012,0),(.185,.065,.119),polymer,.024)
+    for side in (-1,1):
+        box("Steering wheel control wing",(side*.119,.014,.012),(.124,.050,.065),polymer,.015)
+        roller=model.disc("Steering wheel scroll roller",at(side*.116,.045,.013),.011,.023,v.BLACK,True,20)
+        for z in (-.013,.035):
+            box("Steering wheel tactile key",(side*.149,.042,z),(.020,.009,.012),v.DARK,.004)
+    box("Steering wheel lower spoke",(0,-.004,-.100),(.040,.042,.086),polymer,.012)
+    trim(model,"Fixed steering column shroud",(.47,-1.41,1.255),at(0,-.030,0),.038,polymer)
+    for name,x,width,z in [("Brake",.59,.115,.757),("Accelerator",.36,.063,.737)]:
+        normal_p=Vector((0,cos(.22),sin(.22)))
+        up_p=Vector((0,-sin(.22),cos(.22)))
+        origin=Vector((x,-1.41,z))
+        pad=model.box(name+" pedal pad",origin,(width,.025,.135),v.RUBBER,.014)
+        pad.rotation_euler.x=.22
+        if name=="Brake":
+            trim(model,name+" pedal arm",(x,-1.54,1.19),origin-normal_p*.020,.012,polymer)
+        else:
+            model.box("Accelerator floor mounting plinth",(x,-1.397,.660),(.079,.100,.030),polymer,.008)
+            model.disc("Accelerator lower hinge",(x,-1.395,.675),.014,.067,v.BLACK,True,20)
+            for side in (-1,1):
+                model.disc("Accelerator base fastener",(x+side*.025,-1.370,.677),.005,.003,v.METAL,False,6)
+        for offset in (-.040,0,.040):
+            rib=model.box(name+" pedal grip rib",origin+normal_p*.014+up_p*offset,
+                          (width*.80,.009,.010),v.DARK,.003)
+            rib.rotation_euler.x=.22
 
 
 def build():
@@ -172,14 +238,7 @@ def build():
     screen = m.box("Central display",(0,-1.355,1.381),(.475,.047,.259),v.BLACK,.020)
     screen.rotation_euler.x = -.18
     m.box("Central console",(0,-.386,.777),(.30,.96,.267),bedmat)
-    bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=10,
-        location=(-.47,-1.24,1.311),major_radius=.160,minor_radius=.017,
-        rotation=(-pi*.36,0,0))
-    wheel = bpy.context.object
-    wheel.name = "Steering wheel rim"
-    wheel.parent = m.root
-    wheel.data.materials.append(polymer)
-    m.box("Steering wheel crossbar",(-.47,-1.24,1.311),(.31,.045,.045),polymer)
+    cabin_controls(m, polymer)
     m.box("Tailgate outer skin",(0,2.782,1.139),(1.867,.080,.291),steel,.019)
     m.box("Lower tailgate valance",(0,2.761,.814),(1.887,.106,.245),polymer,.026)
     m.box("Rear bumper",(0,2.726,.60),(1.96,.233,.247),polymer,.049)

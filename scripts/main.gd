@@ -16245,7 +16245,7 @@ func _fit_occupant_glazing(model: Node3D, pane_pattern: String, finish_prefix: S
 				pane.set_surface_override_material(surface, glass)
 
 const PLAYER_DRIVER_HEADS := {
-	SYBERTRAK: Vector3(.47, 1.53, -.80),
+	SYBERTRAK: Vector3(-.47, 1.53, -.80),
 	CHEVRAY_G20: Vector3(.48, 1.80, -1.02),
 	FOORD_T: Vector3(.28, 1.65, -.17),
 	AVENTARO: Vector3(-.32, 1.015, .07),
@@ -23500,9 +23500,9 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073)) + ambulance.global_basis.x * .42
 				pitch = -1.65
 			SYBERTRAK:
-				camera.global_position = ambulance.to_global(Vector3(.47, 1.55, -.65))
+				camera.global_position = ambulance.to_global(Vector3(-.47, 1.55, -.65))
 				pitch = -1.35
-				curb_yaw = .31
+				curb_yaw = -.31
 			_:
 				camera.global_position = ambulance.to_global(Vector3(-.32,1.56,-.10))
 		var gaze := Vector3(steering*.38,pitch,-5.9).rotated(Vector3.RIGHT,cockpit_look.y).rotated(Vector3.UP,cockpit_look.x + curb_yaw)

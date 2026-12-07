@@ -450,6 +450,10 @@ func check_driving(game) -> void:
 				printerr("The driver must sit behind the steering wheel. Driver ", driver, " wheel ", steering_column)
 				quit(1)
 				return
+		if index == game.SYBERTRAK and game.ambulance.to_local(game.cabin_wheel.global_position).x >= 0.0:
+			printerr("The pickup steering wheel must be on the vehicle's left side")
+			quit(1)
+			return
 		if index == game.SYBERTRAK and not check_pickup_reverse_camera(game):
 			quit(1)
 			return
@@ -1392,6 +1396,9 @@ func check_pickup_reverse_camera(game: Node) -> bool:
 	game._toggle_camera_view()
 	if not game.cockpit_view:
 		printerr("The pickup must enter cockpit view through the normal camera control")
+		return false
+	if game.ambulance.to_local(game.camera.global_position).x >= 0.0:
+		printerr("The pickup cockpit camera must sit at the left driving position")
 		return false
 	game.speed = -1.0
 	game._refresh_status()
