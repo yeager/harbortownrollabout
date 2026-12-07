@@ -76,3 +76,28 @@ De två 44 meter långa synliga kantblocken har ersatts med 88 separata enmeters
 Nätkontrollen verifierade 20 icke-degenererade trianglar, 30 unika kanter med exakt två angränsande trianglar och korrekt orientering mot normalerna. Ordinarie parkeringsprov med sex motoriserade utfarter passerade. Bilden granskades i Godot 4.8 RC 2 från samma kamera som före. [Geometriloggen](fleet-parking-kerbs-20261207/mesh.log) · [Parkeringsprovet](fleet-parking-kerbs-20261207/fleet.log).
 
 Betyget kvarstår på **91/100** (23 + 23 + 17 + 18 + 10). Kantstenen är tydligare konstruerad i närbild, men ändringen räcker inte för ett högre helhetsbetyg. Gångbanornas stora obrutna ytor och grönområdets anslutning återstår.
+
+## Uppföljning: bakre gångväg och planteringar
+
+En 38 × 1,5 meter gångväg ansluter nu båda sidogångarna bakom den befintliga vändytan. Höjden är samma som sidogångarnas, y=0,065 meter. Tre planteringsbäddar på 8 × 3 meter med låga betongkanter och separat jordyta står bakom gångvägen. Varje bädd har ett litet träd som återanvänder stadens befintliga lindmodell, material, årstidsfärger, avståndsmodell och stamkollision. Träden läggs till efter den befintliga planteringen så att dess artordning inte ändras.
+
+Planteringarna slutar vid z=88,6; körskoleområdet börjar vid z=89. De tar inte utrymme från rutorna, mittgången eller den bakre vändytan. En befintlig körskolelampa står i mittbäddens bakre del.
+
+### Nya bildreferenser
+
+- [Mountford Park, gångväg och planterad kant vid parkering](https://www.clcgroup.co.nz/mountford-park-manurewa/).
+- [Seikohen, träd och planteringar vid gångväg och parkering](https://www.seikohen.com/works/2016/07/90204/).
+
+Bilderna användes som inspiration till en tydlig gångväg med grön avgränsning. Inga referensbilder har kopierats till spelet.
+
+![Före](fleet-parking-gardens-20261207/before.png)
+
+![Efter](fleet-parking-gardens-20261207/after.png)
+
+![Gångväg och planteringsbäddar](fleet-parking-gardens-20261207/close.png)
+
+Parkeringsprovet kontrollerar nu även fem gångpunkter längs den nya tvärgången, inklusive båda anslutningarna, deras höjd och frånvaro av gånghinder. Samtliga sex motoriserade utfarter och tidigare fordons-/brunnskontroller passerade. Väderprovet kontrollerade snö på alla registrerade markmaterial, inklusive den nya jorden, och rensning efter vinter. [Parkeringsprov](fleet-parking-gardens-20261207/fleet.log) · [Väderprov](fleet-parking-gardens-20261207/weather.log).
+
+Betyget höjs till **92/100** (23 + 24 + 17 + 18 + 10): konstruktionen får ett steg för den sammanhängande gånganslutningen och planterade avslutningen. Stora obrutna gångytor, enkla raka planteringskanter, få växtsorter och avsaknad av sittplatser återstår till 99. Bedömningen gäller parkeringens helhet, inte en ny bedömning av lindmodellen.
+
+Det angränsande körskoleprovet passerade acceleration, bromsning, backning, återställning och i-/urstigning. Dess omedelbara testavslut rapporterade två ObjectDB-instanser och en resurs kvar vid stängning; detta prov visar därför funktionell passage, inte felfri resursstädning. Parkerings- och väderproven avslutades utan dessa meddelanden. [Körskolelogg](fleet-parking-gardens-20261207/practice.log).

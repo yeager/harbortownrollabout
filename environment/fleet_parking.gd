@@ -4,6 +4,8 @@ extends Node3D
 const SITE := Rect2(-92,39.8,35,44)
 const AISLE := Rect2(-81,39.8,11,44)
 const DRAINS := [Vector2(-91.4,57),Vector2(-57.6,57),Vector2(-91.4,77.5),Vector2(-57.6,77.5)]
+const REAR_WALK := Rect2(-93.5,83.8,38,1.5)
+const GARDEN_CENTRES := [-87.5,-74.5,-61.5]
 const TOP := -.015
 const ROWS := [44.5,53.0,61.5,70.0]
 const STATIC_FOOD := Vector3(-86,TOP,53)
@@ -138,3 +140,25 @@ func _kerb_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, no
 		surface.set_normal(normal)
 		surface.set_uv(Vector2(vertex.x,vertex.z))
 		surface.add_vertex(vertex)
+
+func build_gardens(world: Node3D) -> void:
+	var path: MeshInstance3D = world._make_driving_surface("Fleet parking rear footpath",
+		Vector3(REAR_WALK.size.x,.265,REAR_WALK.size.y),
+		Vector3(REAR_WALK.get_center().x,-.0675,REAR_WALK.get_center().y),Color.WHITE,true,self)
+	path.material_override = world.sidewalk_finish
+	var soil: ShaderMaterial = world._noise_material(Color("#352c22"),Color("#61513a"),18,.15)
+	world.ground_finishes.append(soil)
+	var edging: Material = world._material(Color("#96958b"),.94,false,"mineral")
+	for x in GARDEN_CENTRES:
+		var bed := Node3D.new()
+		bed.name = "Fleet parking tree bed " + str(x)
+		add_child(bed)
+		bed.position=Vector3(x,0,87.1)
+		for z in [-1.43,1.43]:
+			world._make_roadside_solid("Garden edge",Vector3(8,.3,.14),
+				Vector3(0,-.05,z),Color.WHITE,true,bed).material_override=edging
+		for side in [-1,1]:
+			world._make_roadside_solid("Garden edge",Vector3(.14,.3,2.72),
+				Vector3(side*3.93,-.05,0),Color.WHITE,true,bed).material_override=edging
+		world._make_box("Planting soil",Vector3(7.72,.14,2.72),Vector3(0,-.13,0),Color.WHITE,false,bed).material_override=soil
+		world._make_tree(Vector3(x,0,87.1),.62,world.TREE_SCENES[0],-.06)

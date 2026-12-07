@@ -4158,6 +4158,7 @@ func _build_world() -> void:
 	address_signs.build(self)
 	await _startup_step(54, "Finishing town setup…")
 	_plant_park_edges()
+	find_child("Western fleet parking",true,false).build_gardens(self)
 	_build_target_marker()
 	_build_camera()
 	add_child(tram)

@@ -22,6 +22,13 @@ func check_parking() -> void:
 			assert(Geometry3D.ray_intersects_triangle(origin,Vector3.DOWN,faces[face],faces[face+1],faces[face+2])==null,
 				"Asphalt closes a drain opening")
 		assert(is_equal_approx(game._surface_height(at.x,at.y),Fleet.TOP),"Grate is not driveable")
+	# The rear path joins both outer walks without running through planting beds.
+	for x in [-92.75,-87.5,-75.5,-61.5,-56.25]:
+		var at := Vector3(x,0,Fleet.REAR_WALK.get_center().y)
+		assert(is_equal_approx(game._surface_height(at.x,at.z),.065))
+		at.y=game._foot_height(at.x,at.z)
+		assert(game._on_foot_clear(at),"Rear pedestrian connection blocked")
+	assert(fleet.find_children("Fleet parking tree bed*","Node3D",true,false).size()==3)
 	var vehicles: Array[AABB] = []
 	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER]:
 		var car: Node3D = game.parked_cars[index]
