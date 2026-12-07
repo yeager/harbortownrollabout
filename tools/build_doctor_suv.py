@@ -698,6 +698,11 @@ def build_side_glazing(root, bottom, top, glass, bezel):
                                     ("Fixed rear quarter privacy glass",(3,4),privacy)]:
             lower=[Vector(bottom[i]) for i in indices]
             upper=[Vector(top[i])-Vector((0,0,.009)) for i in indices]
+            # Give the stamped B/C/D pillars real width and keep the rubber lips clear.
+            if indices[0] in (2,3):
+                lower[0].y+=.023;upper[0].y+=.023
+            if indices[-1] in (2,3,4):
+                lower[-1].y-=.023;upper[-1].y-=.023
             outline=[(p.y,p.z) for p in lower+list(reversed(upper))]
             boundary=inset_polygon(outline,.025)
 
@@ -741,6 +746,86 @@ def build_side_glazing(root, bottom, top, glass, bezel):
             channel=rod("Moulded side window rubber channel",lip,.008,RUBBER,root,closed=True)
             channel.data.bevel_resolution=1
 
+
+
+
+def build_cabin_roof(root, finish):
+    """A thin, crowned roof skin with smooth longitudinal station transitions."""
+    stations=[(-.605,.747,1.683,1.694),(-.40,.79,1.730,1.748),
+              (.15,.803,1.745,1.776),(1.31,.783,1.730,1.757),
+              (1.94,.741,1.673,1.694)]
+    slopes=[]
+    for i,station in enumerate(stations):
+        previous,following=stations[max(0,i-1)],stations[min(len(stations)-1,i+1)]
+        slopes.append([(following[c]-previous[c])/(following[0]-previous[0]) for c in (1,2,3)])
+    rings=[]
+    for i,(a,b) in enumerate(zip(stations,stations[1:])):
+        steps=max(2,ceil((b[0]-a[0])/.075))
+        for step in range(steps):
+            t=step/steps;length=b[0]-a[0]
+            values=[(2*t**3-3*t*t+1)*a[c]+(t**3-2*t*t+t)*length*slopes[i][c-1]
+                    +(-2*t**3+3*t*t)*b[c]+(t**3-t*t)*length*slopes[i+1][c-1]
+                    for c in (1,2,3)]
+            rings.append((a[0]+length*t,*values))
+    rings.append(stations[-1])
+    def section(y,width,low,eave,peak):
+        front=max(0.,1-(y-stations[0][0])/.205)
+        rear=max(0.,1-(stations[-1][0]-y)/.63)
+        upper=[(width*u,y+.052*(rear-front)*(1-u*u),eave+(peak-eave)*(1-u*u))
+               for u in [i/8 for i in range(-8,9)]]
+        return upper+[(x,y,z-.018) for x,y,z in reversed(upper)]
+    def height(x,y):
+        y=min(rings[-1][0],max(rings[0][0],y))
+        index=next((i for i in range(len(rings)-1) if rings[i+1][0]>=y),len(rings)-2)
+        a,b=rings[index],rings[index+1]
+        weight=(y-a[0])/(b[0]-a[0])
+        width,eave,peak=[a[c]+(b[c]-a[c])*weight for c in (1,2,3)]
+        fraction=min(1.,abs(x)/width)
+        return eave+(peak-eave)*(1-fraction*fraction)
+    mesh_rings=[(y,width,eave-.018,eave,peak) for y,width,eave,peak in rings]
+    roof=mesh_from_rings("Painted steel roof",mesh_rings,finish,root,bevel=.003,section=section)
+    # Close each curved end with planar vertical strips, rather than a non-planar n-gon.
+    bm=bmesh.new();bm.from_mesh(roof.data);bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm,geom=[face for face in bm.faces if len(face.verts)>4],context="FACES_ONLY")
+    for offset in (0,(len(mesh_rings)-1)*34):
+        for i in range(16):
+            bm.faces.new([bm.verts[offset+j] for j in (i,i+1,32-i,33-i)])
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(roof.data);bm.free()
+    return roof,height
+
+
+def build_formed_pillars(root,bottom,top,finish,roof_height):
+    """Shallow stamped profiles instead of circular rods around the glazing."""
+    for side in (-1,1):
+        for index,width in [(0,.060),(2,.072),(3,.068),(4,.090)]:
+            a,b=Vector(bottom[index]),Vector(top[index])
+            tangent=(b-a).normalized()
+            across=Vector((0,-tangent.z,tangent.y)).normalized()
+            vertices=[]
+            profile=[(-.018,-.40),(-.012,-.5),(.007,-.5),(.016,-.40),
+                     (.016,.40),(.007,.5),(-.012,.5),(-.018,.40)]
+            for i in range(13):
+                t=i/12
+                centre=a.lerp(b,t)
+                centre.x+=.004*sin(pi*t)
+                centre+=tangent*((t-.5)*.012)
+                for depth,fraction in profile:
+                    point=centre+Vector((depth,0,0))+across*(width*fraction)
+                    point.z=min(point.z,roof_height(point.x,point.y)+.001)
+                    vertices.append((side*point.x,point.y,point.z))
+            count=len(profile)
+            faces=[tuple(range(count-1,-1,-1)),tuple(range(12*count,13*count))]
+            for row in range(12):
+                faces.extend((row*count+j,row*count+(j+1)%count,
+                              (row+1)*count+(j+1)%count,(row+1)*count+j) for j in range(count))
+            mesh=bpy.data.meshes.new("Stamped cabin pillar")
+            mesh.from_pydata(vertices,[],faces)
+            bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+            bm.to_mesh(mesh);bm.free();mesh.materials.append(finish)
+            part=bpy.data.objects.new("Formed cabin pillar",mesh)
+            bpy.context.collection.objects.link(part);attach(part,root)
+            for face in mesh.polygons: face.use_smooth=True
 
 
 def build_wheels(root, bezel, alloy):
@@ -922,22 +1007,16 @@ def build():
               (.899, 1.20, 1.266), (.818, 2.224, 1.286)]
     top = [(.744, -.59, 1.699), (.791, -.38, 1.737), (.799, .17, 1.751),
            (.788, 1.20, 1.742), (.733, 1.926, 1.681)]
-    mesh_from_rings("Painted steel roof", [
-        (-.605, .747, 1.681, 1.683, 1.694), (-.40, .79, 1.723, 1.730, 1.748),
-        (.15, .803, 1.735, 1.745, 1.776), (1.31, .783, 1.713, 1.730, 1.757),
-        (1.94, .741, 1.656, 1.673, 1.694)], yellow, root, bevel=.008,
-        section=lambda y, w, low, eave, peak: [(-w, y, low), (-w, y, eave), (-w * .72, y, peak-.009),
-            (0, y, peak), (w * .72, y, peak-.009), (w, y, eave), (w, y, low)])
+    roof,roof_height=build_cabin_roof(root, yellow)
+    build_formed_pillars(root, bottom, top, yellow, roof_height)
     build_side_glazing(root, bottom, top, glass, bezel)
     for side in (-1, 1):
         def on_side(position):
             return side * position[0], position[1], position[2]
-        for index in (0,2,3,4):
-            radius = .033 if index in (0, 4) else .022
-            rod("Painted window pillar", [on_side(bottom[index]), on_side(top[index])], radius, yellow, root)
         rod("Window waist gasket", [on_side(point) for point in bottom], .018, bezel, root)
-        rod("Roof side rail", [(side * .685, -.39, 1.753), (side * .685, -.27, 1.808),
-            (side * .685, 1.40, 1.809), (side * .685, 1.58, 1.752)], .018, bezel, root)
+        rail_points=[(side*.685,y,roof_height(.685,y)+lift)
+                     for y,lift in [(-.39,.012),(-.27,.065),(1.40,.065),(1.58,.012)]]
+        rod("Roof side rail",rail_points,.018,bezel,root)
         for y in (.0, .98):
             cube("Door handle", (side * .951, y, 1.087), (.070, .165, .043), bezel, .018, root)
         # Door-mounted pedestal and a short neck support the mirror shell.
@@ -951,9 +1030,14 @@ def build():
     for index, name in [(0, "Raked front windscreen"), (-1, "Tailgate glass")]:
         lower, upper = bottom[index], top[index]
         rows = []
-        for point in (lower, upper):
-            rows.append([(point[0] * u, point[1] + (-1 if index == 0 else 1) * .052 * (1 - u * u), point[2])
-                         for u in (-1, -.75, -.5, -.25, 0, .25, .5, .75, 1)])
+        for row_index,point in enumerate((lower, upper)):
+            row=[]
+            for u in (-1, -.75, -.5, -.25, 0, .25, .5, .75, 1):
+                x=point[0]*u
+                y=point[1]+(-1 if index==0 else 1)*.052*(1-u*u)
+                z=min(point[2],roof_height(x,y)-.004) if row_index==1 else point[2]
+                row.append((x,y,z))
+            rows.append(row)
         panel(name, rows if index == -1 else rows[::-1], glass, root)
     build_rear(body, root, yellow, orange, red, white, bezel, alloy)
     cube("Tailgate plate trim", (0, 2.462, .828), (.61, .060, .153), bezel, .026, root)

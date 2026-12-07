@@ -1238,3 +1238,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Adressprovet ingår i byggkontrollen före export. Samma headless-kommando och loggkontroll passerade lokalt i Godot 4.7 dev5.
 
 - [x] Förfina Volva HT-9:s karossövergångar, foliekant runt hjulöppningen och givarsäten. Källan och spelfilen passerade modellkontrollen och slutexporten granskades i Godot 4.8 RC 2. Betyget behålls på 88/100; kupéform och takstolpar behöver mer arbete. [Granskning och accepterade varningar](model-reviews/volva-ht9-refinement-20261206.md#karossbearbetning-7-december)
+
+- [x] Ersätt Volva HT-9:s rörformade takstolpar med formade profiler och ge tak, rutöverkant och räckesfästen sammanhängande anslutningar. Käll- och exportkontrollerna passerade utan fel och slutmodellen granskades i Godot 4.8 RC 2. Betyget behålls på 88/100. [Bilder, referenser och kvarvarande brister](model-reviews/volva-ht9-refinement-20261206.md#tak-och-formade-kupéstolpar-7-december)
