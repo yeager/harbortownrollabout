@@ -1,0 +1,26 @@
+{
+  "mesh_resources": 160,
+  "materials": 18,
+  "triangles": 57854,
+  "bytes": 2371156,
+  "source": {
+    "pass": true,
+    "errors": 0,
+    "warnings": 69,
+    "warning_types": {
+      "ngon": 36,
+      "seam": 12,
+      "contact": 20,
+      "enclosed": 1
+    }
+  },
+  "glb": {
+    "pass": true,
+    "errors": 0,
+    "warnings": 180,
+    "warning_types": {
+      "seam": 160,
+      "contact": 20
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "front_wheels": 2,
+  "poses": 552,
+  "steering_degrees": [
+    -33,
+    33
+  ],
+  "steering_step_degrees": 3,
+  "roll_step_degrees": 30,
+  "tested_parts": [
+    "Lower intake horizontal rib",
+    "Lower intake horizontal rib.001",
+    "Lower intake recessed backing",
+    "Lower intake support web",
+    "Lower intake support web.001",
+    "Lower intake support web.002",
+    "Lower wraparound front bumper"
+  ],
+  "intersections": 0
+}

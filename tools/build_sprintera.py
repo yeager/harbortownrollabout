@@ -393,11 +393,39 @@ def build():
     for index in (1,17,27):
         cabin_pipe(f"Cab steering spoke {index}",[wheel_center,rim[index]],.021,upholstery)
     cabin_pipe("Cab steering column",[(-.466,-1.654,1.345),wheel_center],.035,trim)
-    box("Lower wraparound front bumper",(0,-2.855,.467),(1.85,.266,.241),trim,.071)
     # A closed perimeter surrounds a real blind opening in the body shell.
     # The radiator sits behind the ribs instead of being painted onto a plate.
     grille_finish=v.material("Satin graphite grille ribs",(.043,.049,.052),.08,.40)
     radiator_finish=v.material("Dark radiator core",(.009,.012,.014),.12,.81)
+    # A shaped moulding follows the nose and returns around both front corners.
+    seat_rings=[]
+    for i in range(25):
+        x=-1.10+2.20*i/24
+        top=.63-.04*min(abs(x)/1.035,1)**2
+        seat_rings.append([(x,y,z) for y,z in ((-3.3,.05),(-2.37,.05),(-2.37,top),(-3.3,top))])
+    subtract(v.profile_loft("Lower bumper shell seat cutter",seat_rings,trim,root,unwrap=True),
+             "Seat bumper around front corners")
+    bumper_rings=[]
+    for i in range(25):
+        x=-1.035+2.07*i/24
+        ratio=abs(x)/1.035
+        front=-2.99+.34*ratio**6
+        back=front+.28
+        bottom=.27+.06*ratio**2
+        top=.65-.04*ratio**2
+        bumper_rings.append([(x,y,z) for y,z in (
+            (front+.025,bottom),(back-.020,bottom),(back,bottom+.025),
+            (back,top-.025),(back-.020,top),(front+.025,top),
+            (front,top-.025),(front,bottom+.025))])
+    bumper=v.profile_loft("Lower wraparound front bumper",bumper_rings,trim,root,unwrap=True)
+    subtract(box("Lower bumper air aperture cutter",(0,-2.89,.367),
+                 (1.12,.44,.118),trim,.018),"Lower bumper air opening",bumper)
+    box("Lower intake recessed backing",(0,-2.80,.367),(1.17,.030,.14),radiator_finish,.009)
+    for z in (.344,.387):
+        box("Lower intake horizontal rib",(0,-2.945,z),(1.12,.035,.012),grille_finish,.004)
+    for x in (-.36,0,.36):
+        box("Lower intake support web",(x,-2.85,.367),(.012,.21,.118),trim,.004)
+    clean_panel(bumper)
     outline=[(-.60,.986),(.60,.986),(.655,.952),(.610,.697),
              (.535,.650),(-.535,.650),(-.610,.697),(-.655,.952)]
     contour=[]
@@ -514,7 +542,7 @@ def build():
     artwork.image.pack()
     shader=next(node for node in plate_print.node_tree.nodes if node.type=="BSDF_PRINCIPLED")
     plate_print.node_tree.links.new(artwork.outputs["Color"],shader.inputs["Base Color"])
-    for label,x,y,z,outward in (("Front",0,-3.0095,.467,-1),("Rear",.32,3.018,.845,1)):
+    for label,x,y,z,outward in (("Front",0,-3.0095,.50,-1),("Rear",.32,3.018,.845,1)):
         mount_y=-2.995 if outward<0 else 2.983
         mount_depth=.022 if outward<0 else .052
         box(label+" registration carrier",(x,mount_y,z),(.548,mount_depth,.138),trim,.006)
