@@ -13557,6 +13557,8 @@ func _build_lampposts() -> void:
 		# Keep the spot shadow from banding on curved surfaces at shallow angles.
 		light.shadow_bias = .15
 		light.shadow_normal_bias = 2.0
+		# Back faces keep closed vehicle shells from shadowing their own lit skin.
+		light.shadow_reverse_cull_face = true
 		light.shadow_enabled = streetlamp_shadows
 		shadow_streetlamps.append(light)
 		light.distance_fade_enabled = true
