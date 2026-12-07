@@ -506,7 +506,35 @@ def build():
     box("Rear step bumper",(0,2.96,.436),(1.947,.247,.165),trim,.049)
     box("Rear cargo door latch backing",(.269,2.971,1.153),(.247,.034,.105),trim,.016)
     box("Rear cargo door handle",(.267,2.999,1.157),(.179,.037,.048),trim,.011)
-    box("Rear plate mounting panel",(.249,2.983,.845),(.414,.052,.129),trim)
+    # Matching fictional registrations, with a proper carrier and enamel face.
+    plate_white=v.material("Registration plate white enamel",(.88,.90,.86),.12,.34)
+    plate_print=v.material("Printed fictional KEB 315 registration",(.88,.90,.86),.12,.34)
+    artwork=plate_print.node_tree.nodes.new("ShaderNodeTexImage")
+    artwork.image=bpy.data.images.load(str(ROOT/"source_blender/sprintera_plate.png"),check_existing=True)
+    artwork.image.pack()
+    shader=next(node for node in plate_print.node_tree.nodes if node.type=="BSDF_PRINCIPLED")
+    plate_print.node_tree.links.new(artwork.outputs["Color"],shader.inputs["Base Color"])
+    for label,x,y,z,outward in (("Front",0,-3.0095,.467,-1),("Rear",.32,3.018,.845,1)):
+        mount_y=-2.995 if outward<0 else 2.983
+        mount_depth=.022 if outward<0 else .052
+        box(label+" registration carrier",(x,mount_y,z),(.548,mount_depth,.138),trim,.006)
+        plate=box(label+" printed registration plate",(x,y,z),(.520,.010,.110),plate_white,.003)
+        plate.data.materials.append(plate_print)
+        uv=plate.data.uv_layers.active
+        # Reserve the upper texture half for the print; retain separate UVs
+        # for the white back and bevels instead of stacking them under the face.
+        for loop in uv.data:
+            loop.uv.y*=.45
+        for face in plate.data.polygons:
+            if face.normal.y*outward>.99:
+                face.material_index=1
+                for loop in face.loop_indices:
+                    point=plate.data.vertices[plate.data.loops[loop].vertex_index].co
+                    uv.data[loop].uv=(.5-outward*point.x/.520,.5+.5*(.5+point.z/.110))
+        for offset in (-.185,.185):
+            v.cylinder(label+" registration fixing",(x+offset,y+outward*.007,z+.038),
+                       .004,.004,v.METAL,axis_x=False,vertices=12,root=root).rotation_euler.x=math.pi/2
+
     box("Rear high brake lamp",(0,2.881,2.406),(.432,.066,.059),red)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/sprintera_kebab.blend"))
