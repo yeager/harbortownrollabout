@@ -1290,3 +1290,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Förbättra Sybertraks nattläsbarhet via världens reflektionsmiljö. Dagsljus i stort oförändrat; natt, mulen natt och stadsvyer granskade. Väder-/årstidsprov och Sybertraks körprov passerade. Material höjs ett steg till totalt 92/100. [Referenser och granskning](model-reviews/sybertrak-night-reflections-20261207.md).
 
 - [x] Forma HT-9:s två framstolar med sidostöd, svank-/axelpartier och golvskenor. Synlig glipa mellan rygg och dyna rättad; käll-/export-QA utan fel, mått och tre Godot-jämförelser granskade. Form höjs ett steg till totalt 92/100. [Referenser och granskning](model-reviews/volva-ht9-front-seats-20261207.md).
+
+- [x] Bygg Sybertraks bakbänk med tre formade platser, tre nackstöd och bälteslås på gemensam sockel. Överlapp vid låsfäste rättat; käll-/export-QA utan fel, takfrigång, Godot-bilder och slutligt körprov granskade. Detaljer höjs ett steg till totalt 93/100. [Referenser och granskning](model-reviews/sybertrak-rear-bench-20261207.md).

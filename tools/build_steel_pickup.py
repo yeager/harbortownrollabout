@@ -410,6 +410,60 @@ def front_seat(m, side, y, polymer, rail_finish):
     m.box("Seat head restraint",(x,y+.238,1.425),(.25,.13,.16),upholstery,.043)
 
 
+def rear_bench(m, polymer, rail_finish):
+    """Three padded places on a shared base; centre head support raised."""
+    upholstery=bpy.data.materials["Charcoal seat upholstery"]
+    centre=bpy.data.materials["Seat centre upholstery"]
+    release=v.material("Rear belt release red",(.60,.015,.020),0,.52)
+    m.box("Rear bench floor base",(0,.43,.728),(1.49,.44,.160),polymer,.022)
+    for x,width in [(-.486,.265),(0,.216),(.486,.265)]:
+        cushions=[]
+        for dy,scale,top,bottom in [(-.25,.93,.825,.795),(-.23,1,.880,.785),
+                (-.16,1,.892,.780),(.10,1,.882,.780),(.21,.99,.872,.790),
+                (.245,.94,.838,.810)]:
+            corner=min(.022,(top-bottom)*.24)
+            profile=[(-.85,bottom),(-.98,bottom+corner),(-1,top-corner),
+                     (-.88,top+.012),(-.65,top+.020),(-.50,top),
+                     (0,top-.004),(.50,top),(.65,top+.020),
+                     (.88,top+.012),(1,top-corner),(.98,bottom+corner),(.85,bottom)]
+            cushions.append([(x+fraction*width*scale,.42+dy,z) for fraction,z in profile])
+        cushion=v.profile_loft("Rear bench contoured cushion",cushions,upholstery,m.root,unwrap=True)
+        top=1.34 if x==0 else 1.375
+        backs=[]
+        for z,scale in [(.855,.97),(.89,1),(1.03,1),(1.21,.99),(top-.035,.94),(top,.89)]:
+            cy=.625+.14*(z-1.10)
+            profile=[(-.85,.065),(-1,.035),(-1,-.025),(-.89,-.075),
+                     (-.65,-.095),(-.48,-.070),(0,-.076),(.48,-.070),
+                     (.65,-.095),(.89,-.075),(1,-.025),(1,.035),(.85,.065)]
+            backs.append([(x+fraction*width*scale,cy+dy,z) for fraction,dy in profile])
+        back=v.profile_loft("Rear bench sculpted backrest",backs,upholstery,m.root,unwrap=True)
+        for obj in (cushion,back):
+            obj.data.materials.append(centre);obj.data.update()
+            for face in obj.data.polygons:
+                front=face.normal.z>.3 if obj==cushion else face.normal.y<-.3
+                if abs(face.center.x-x)<width*.52 and front:face.material_index=1
+            smooth=obj.modifiers.new("Soft rear upholstery","SUBSURF")
+            smooth.levels=1;smooth.render_levels=1
+            bpy.context.view_layer.objects.active=obj
+            bpy.ops.object.modifier_apply(modifier=smooth.name)
+        if x:
+            contour=[(-.118,1.365),(.118,1.365),(.142,1.400),(.135,1.480),
+                     (.10,1.505),(-.10,1.505),(-.135,1.480),(-.142,1.400)]
+            rings=[[(x+dx*scale,y,1.435+(z-1.435)*scale) for dx,z in contour]
+                   for y,scale in [(.615,.94),(.632,1),(.748,.94)]]
+            v.profile_loft("Rear integrated outer head support",rings,upholstery,m.root,unwrap=True)
+        else:
+            for dx in (-.065,.065):
+                v.cylinder("Rear centre headrest post",(dx,.668,1.355),.006,.090,
+                           rail_finish,False,16,m.root)
+            m.box("Rear centre raised head support",(0,.668,1.435),(.21,.135,.14),upholstery,.026)
+    for x in (-.242,.178,.247):
+        stem=m.box("Rear buckle mounting stem",(x,.57,.844),(.022,.035,.060),polymer,.004)
+        stem.rotation_euler.z=.17
+        m.box("Rear belt buckle housing",(x,.57,.889),(.043,.058,.040),polymer,.008)
+        m.box("Rear belt release button",(x,.57,.911),(.028,.035,.008),release,.002)
+
+
 def stainless_finish(finish):
     """Exportable fine, non-directional stainless roughness and normal maps."""
     import numpy as np
@@ -552,11 +606,7 @@ def build():
             (0,.056,-.009),polymer)
         m.box("Mirror glass",(side*1.102,-1.352,1.452),(.111,.016,.081),v.METAL,.012)
         front_seat(m,side,-.86,polymer,wheel_metal)
-        y=.42
-        m.box("Seat cushion",(side*.46,y,.825),(.53,.48,.135),v.DARK,.054)
-        back = m.box("Seat back",(side*.46,y+.205,1.13),(.51,.155,.48),v.DARK,.052)
-        back.rotation_euler.x = -.15
-        m.box("Seat head restraint",(side*.46,y+.238,1.425),(.25,.13,.16),v.DARK,.043)
+    rear_bench(m,polymer,wheel_metal)
     plate(m,"Large raked windshield",[(-.974,-1.972,1.365),(.974,-1.972,1.365),
         (.826,-.65,1.978),(-.826,-.65,1.978)],(0,.01,-.014),glass)
     plate(m,"Opaque roof panel",[(-.826,-.65,1.978),(.826,-.65,1.978),

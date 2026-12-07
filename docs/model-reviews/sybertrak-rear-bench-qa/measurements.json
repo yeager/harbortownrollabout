@@ -1,0 +1,40 @@
+{
+  "before": {
+    "bounds_m": [
+      [
+        -1.1829999685287476,
+        -2.8889999389648438,
+        0.0020014047622680664
+      ],
+      [
+        1.1829999685287476,
+        2.884000062942505,
+        1.9943668842315674
+      ]
+    ]
+  },
+  "after": {
+    "bounds_m": [
+      [
+        -1.1829999685287476,
+        -2.8889999389648438,
+        0.0020014047622680664
+      ],
+      [
+        1.1829999685287476,
+        2.884000062942505,
+        1.9943668842315674
+      ]
+    ],
+    "parts": {
+      "Rear bench contoured cushion": 3,
+      "Rear bench sculpted backrest": 3,
+      "Rear integrated outer head support": 2,
+      "Rear centre raised head support": 1,
+      "Rear centre headrest post": 2,
+      "Rear belt release button": 3
+    },
+    "base_floor_overlap_m": 0.001999974250793457,
+    "head_support_roof_clearance_m": 0.1683119357939602
+  }
+}

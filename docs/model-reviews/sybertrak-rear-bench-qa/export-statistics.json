@@ -1,0 +1,60 @@
+{
+  "before": {
+    "mesh_resources": 267,
+    "mesh_instances": 270,
+    "unique_mesh_triangles": 79808,
+    "instanced_triangles": 116528,
+    "materials": 24,
+    "bytes": 4404784,
+    "steel_materials": [
+      {
+        "doubleSided": true,
+        "name": "Body enamel",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.1599999964237213
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5199999809265137,
+            0.5400000214576721,
+            0.5600000023841858,
+            1
+          ],
+          "metallicRoughnessTexture": {
+            "index": 1
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "mesh_resources": 282,
+    "mesh_instances": 285,
+    "unique_mesh_triangles": 84644,
+    "instanced_triangles": 121364,
+    "materials": 25,
+    "bytes": 4556640,
+    "steel_materials": [
+      {
+        "doubleSided": true,
+        "name": "Body enamel",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.1599999964237213
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5199999809265137,
+            0.5400000214576721,
+            0.5600000023841858,
+            1
+          ],
+          "metallicRoughnessTexture": {
+            "index": 1
+          }
+        }
+      }
+    ]
+  }
+}
