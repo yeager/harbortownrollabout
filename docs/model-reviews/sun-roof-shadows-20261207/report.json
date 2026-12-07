@@ -1,0 +1,38 @@
+{
+	"engine": "4.8-rc2 (official)",
+	"renderer": "gl_compatibility",
+	"states": [
+		{
+			"label": "day",
+			"normal_bias": 2.0,
+			"shadow_bias": 0.100000001490116,
+			"shadow_range": 45.0,
+			"sun_energy": 0.730000019073486,
+			"sun_rotation": "(-0.837758, -0.488692, 0.0)"
+		},
+		{
+			"label": "night",
+			"normal_bias": 2.0,
+			"shadow_bias": 0.100000001490116,
+			"shadow_range": 45.0,
+			"sun_energy": 0.170000001788139,
+			"sun_rotation": "(-0.471239, 0.785398, 0.0)"
+		},
+		{
+			"label": "morning",
+			"normal_bias": 2.0,
+			"shadow_bias": 0.100000001490116,
+			"shadow_range": 45.0,
+			"sun_energy": 0.449999988079071,
+			"sun_rotation": "(-0.087266, -4.712389, 0.0)"
+		},
+		{
+			"label": "evening",
+			"normal_bias": 2.0,
+			"shadow_bias": 0.100000001490116,
+			"shadow_range": 45.0,
+			"sun_energy": 0.449999988079071,
+			"sun_rotation": "(-0.087266, -1.570796, 0.0)"
+		}
+	]
+}

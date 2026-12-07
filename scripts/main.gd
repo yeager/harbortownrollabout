@@ -4099,6 +4099,8 @@ func _build_world() -> void:
 	sun.light_color = Color("#fff1df")
 	sun.light_energy = 0.73
 	sun.shadow_enabled = true
+	# Avoid self-shadow stripes on closed roofs while retaining cast shadows.
+	sun.shadow_reverse_cull_face = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 24.0 if OS.get_environment("SteamDeck") == "1" else 45.0
 	add_child(sun)
