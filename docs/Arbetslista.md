@@ -1246,3 +1246,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Prova Sybertraks främre hjulhus: 368 styr-/rullningslägen och båda pedalplattorna klarar frigångskontrollen. Ordinarie körprov och spelbilder granskade. Betyget kvarstår på 88/100. Källans plana n-gons är uppmätta och accepterade, och oanvända materialplatser är borttagna. [Granskning](model-reviews/sybertrak-wheelhouse-20261207.md)
 
 - [x] Flytta Sybertraks spegelvända vindrutetorkare till förarsidan. Samtliga sex delar kontrolleras efter export. Blender-QA, frigångsprov och spelbilder passerade; betyget kvarstår på 88/100. [Referens och bilder](model-reviews/sybertrak-wiper-20261207.md)
+
+- [x] Bygg Sybertraks bakre hjulhus och rätta bakdäckens kontakt med flakgolvet. Alla fyra hjul klarar 384 provlägen; körprov, Blender-QA och spelbilder passerade. Konstruktion höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/sybertrak-rear-wheelhouse-20261207.md)

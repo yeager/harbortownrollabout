@@ -120,12 +120,12 @@ def cabin_controls(model, polymer):
 
 
 
-def front_wheelhouses(model, floor, front_structure):
-    """Closed moulded front liners; keep the swept wheel cavity out of the cabin."""
+def wheelhouses(model, structures, axle, label, dimensions=(.430,.580,.615)):
+    """Closed moulded liners and matching cavities in the surrounding structure."""
     import bmesh
     from math import acos
     finish=v.material("Matte wheelhouse polymer",(.027,.031,.035),0,.86)
-    width,length,height=.430,.580,.615
+    width,length,height=dimensions
     alpha0=acos((1.015-.860)/width)
     for side in (-1,1):
         vertices=[]
@@ -135,13 +135,13 @@ def front_wheelhouses(model, floor, front_structure):
                 for j in range(33):
                     beta=pi*j/32
                     point=Vector((side*(.860+width*cos(alpha)),
-                                  -1.8175+length*sin(alpha)*cos(beta),
+                                  axle+length*sin(alpha)*cos(beta),
                                   .447+height*sin(alpha)*sin(beta)))
                     normal=Vector((side*cos(alpha)/width,
                                    sin(alpha)*cos(beta)/length,
                                    sin(alpha)*sin(beta)/height)).normalized()
                     vertices.append(point+normal*(layer*.008))
-            vertices.append(Vector((side*(.860-width-layer*.008),-1.8175,.447)))
+            vertices.append(Vector((side*(.860-width-layer*.008),axle,.447)))
         layer_size=16*33+1
         skin=[]
         for i in range(15):
@@ -151,21 +151,21 @@ def front_wheelhouses(model, floor, front_structure):
         faces += [tuple(v+layer_size for v in face) for face in skin]
         boundary=list(range(33))+[i*33+32 for i in range(1,16)]+[16*33]+[i*33 for i in range(15,0,-1)]
         faces += [(a,b,b+layer_size,a+layer_size) for a,b in zip(boundary,boundary[1:]+boundary[:1])]
-        mesh=bpy.data.meshes.new("Closed moulded front wheelhouse")
+        mesh=bpy.data.meshes.new(label+" closed moulded wheelhouse")
         mesh.from_pydata(vertices,[],faces);mesh.materials.append(finish)
         bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
         bm.to_mesh(mesh);bm.free()
-        liner=bpy.data.objects.new("Front wheelhouse liner",mesh)
+        liner=bpy.data.objects.new(label+" wheelhouse liner",mesh)
         bpy.context.collection.objects.link(liner);v.attach(liner,model.root)
         for face in mesh.polygons:face.use_smooth=True
         # Open the structural blocks around the actual hollow space, not just hide the tyre.
         bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,
-                    location=(side*.860,-1.8175,.447))
+                    location=(side*.860,axle,.447))
         cutter=bpy.context.object
         cutter.name="Front wheel cavity cutter"
         cutter.scale=(width+.012,length+.012,height+.012)
         bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-        for part in (floor,front_structure):
+        for part in structures:
             bpy.context.view_layer.objects.active=part
             for modifier in list(part.modifiers):
                 bpy.ops.object.modifier_apply(modifier=modifier.name)
@@ -173,12 +173,12 @@ def front_wheelhouses(model, floor, front_structure):
             modifier.operation="DIFFERENCE";modifier.solver="EXACT";modifier.object=cutter
             bpy.ops.object.modifier_apply(modifier=modifier.name)
         bpy.data.objects.remove(cutter,do_unlink=True)
-    for part in (floor,front_structure):
+    for part in structures:
         used={face.material_index for face in part.data.polygons}
         for index in reversed(range(len(part.data.materials))):
             if index not in used: part.data.materials.pop(index=index)
     # The untextured cut faces and liners need fresh UVs after the booleans.
-    for part in [floor,front_structure]+[o for o in model.root.children if o.name.startswith("Front wheelhouse liner")]:
+    for part in list(structures)+[o for o in model.root.children if o.name.startswith(label+" wheelhouse liner")]:
         bpy.ops.object.select_all(action="DESELECT");part.select_set(True)
         bpy.context.view_layer.objects.active=part
         bpy.ops.object.mode_set(mode="EDIT");bpy.ops.mesh.select_all(action="SELECT")
@@ -213,14 +213,14 @@ def wheel_barrel(model,pivot,side,finish):
     hub.matrix_parent_inverse=Matrix.Identity(4)
 
 
-def front_drive_support(model,finish):
-    model.box("Front suspension crossmember",(0,-1.8175,.580),(.840,.150,.120),finish,.018)
-    model.box("Front drive unit",(0,-1.8175,.510),(.460,.220,.210),finish,.026)
+def drive_support(model,finish,axle,label):
+    model.box(label+" suspension crossmember",(0,axle,.580),(.840,.150,.120),finish,.018)
+    model.box(label+" drive unit",(0,axle,.510),(.460,.220,.210),finish,.026)
     for side in (-1,1):
-        model.disc("Front driveshaft",(side*.530,-1.8175,.447),.030,.660,finish,True,24)
+        model.disc(label+" driveshaft",(side*.530,axle,.447),.030,.660,finish,True,24)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,
-                       radius=.050,location=(side*.860,-1.8175,.447))
-        joint=bpy.context.object;joint.name="Front outer CV joint"
+                       radius=.050,location=(side*.860,axle,.447))
+        joint=bpy.context.object;joint.name=label+" outer CV joint"
         joint.data.materials.append(finish);v.attach(joint,model.root)
         for face in joint.data.polygons:face.use_smooth=True
 
@@ -246,9 +246,13 @@ def build():
     front, rear = -1.8175, 1.8175
     m.box("Underfloor battery enclosure",(0,0,.43),(1.60,2.40,.24),polymer,.066)
     cabin_floor=m.box("Cab floor",(0,-.2925,.59),(1.83,2.455,.12),bedmat)
-    m.box("Bed pan",(0,1.87,.94),(1.75,1.82,.14),bedmat)
+    bed_pan=m.box("Bed pan",(0,1.87,.94),(1.75,1.82,.14),bedmat)
     for x in range(-7,8):
-        m.box("Longitudinal bed rib",(x*.109,1.87,1.015),(.038,1.76,.021),polymer,.006)
+        # Outer ribs stop either side of the wheelhouse rather than share its cut face.
+        spans=[(.99,1.22),(2.42,2.75)] if abs(x)==7 else [(.99,2.75)]
+        for start,end in spans:
+            m.box("Longitudinal bed rib",(x*.109,(start+end)/2,1.015),
+                  (.038,end-start,.021),polymer,.006)
     front_structure=m.box("Front insulation and bonnet structure",(0,-2.16,.83),(1.83,1.28,.49),polymer)
     plate(m,"Flat stainless bonnet",[(-.946,-2.80,1.164),(.946,-2.80,1.164),
          (.944,-1.97,1.372),(-.944,-1.97,1.372)],(0,0,-.045),steel)
@@ -358,8 +362,12 @@ def build():
         m.box("Reversing lens",(side*.484,2.847,.591),(.153,.024,.036),v.HEADLAMP)
     m.box("Rear registration plate",(0,2.847,.595),(.324,.032,.100),v.HEADLAMP,.009)
     bed_hardware(m, bedmat, polymer)
-    front_wheelhouses(m, cabin_floor, front_structure)
-    front_drive_support(m,wheel_metal)
+    wheelhouses(m, (cabin_floor,front_structure),front,"Front")
+    wheelhouses(m, (bed_pan,),rear,"Rear",(.30,.53,.58))
+    drive_support(m,wheel_metal,front,"Front")
+    drive_support(m,wheel_metal,rear,"Rear")
+    for side in (-1,1):
+        m.box("Rear subframe mounting tower",(side*.30,rear,.765),(.10,.12,.43),wheel_metal,.016)
     m.output("teslo_sybertrak")
 
 
