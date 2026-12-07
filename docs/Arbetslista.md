@@ -1282,3 +1282,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Forma Sprinteras sidoglas med högre lutande kontur, sammanhängande infattning och anpassad dörrspringa. UV-fel på avdelaren rättat; käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Form höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/sprintera-sideglass-20261207.md).
 
 - [x] Bygg Chevrays öppna grill med karossurtag, separat kanal, försänkt kylaryta och monteringsstöd. Sammanfallande väggar och löst emblem rättade; käll-/export-QA utan fel, stråldjup, Godot-vyer och ordinarie körprov passerade. Konstruktion höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/chevray-grille-20261207.md).
+
+- [x] Ge Sybertraks stålpaneler en exporterbar riktningslös ytstruktur och metrisk UV-skala. Extra UV-lager i stötfångaren rensat; käll-/export-QA utan fel, texturkanaler, Godot-import, spelbilder och körprov granskade. Betyget kvarstår på 91/100 eftersom mörkersikten behöver förbättras. [Referenser och granskning](model-reviews/sybertrak-steel-20261207.md).

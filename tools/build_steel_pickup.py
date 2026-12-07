@@ -410,12 +410,52 @@ def front_seat(m, side, y, polymer, rail_finish):
     m.box("Seat head restraint",(x,y+.238,1.425),(.25,.13,.16),upholstery,.043)
 
 
+def stainless_finish(finish):
+    """Exportable fine, non-directional stainless roughness and normal maps."""
+    import numpy as np
+    size=512
+    rng=np.random.default_rng(90731)
+    grain=rng.normal(size=(size,size))
+    for _ in range(2):
+        grain=(4*grain+np.roll(grain,1,0)+np.roll(grain,-1,0)
+               +np.roll(grain,1,1)+np.roll(grain,-1,1))/8
+    grain/=grain.std()
+    roughness=np.clip(.43+.018*grain,.39,.47)
+    dx=(np.roll(grain,-1,1)-np.roll(grain,1,1))*.025
+    dy=(np.roll(grain,-1,0)-np.roll(grain,1,0))*.025
+    normal=np.stack((-dx,-dy,np.ones_like(grain)),axis=-1)
+    normal/=np.linalg.norm(normal,axis=-1,keepdims=True)
+    def packed_image(name,rgb):
+        image=bpy.data.images.new(name,size,size,alpha=False)
+        image.colorspace_settings.name="Non-Color"
+        rgba=np.concatenate((rgb,np.ones((size,size,1))),axis=-1).astype(np.float32)
+        image.pixels.foreach_set(rgba.ravel())
+        image.pack()
+        return image
+    rough_image=packed_image("Fine orbital stainless roughness",np.repeat(roughness[:,:,None],3,axis=2))
+    normal_image=packed_image("Fine orbital stainless tangent normal",normal*.5+.5)
+    nodes=finish.node_tree.nodes;links=finish.node_tree.links
+    shader=next(node for node in nodes if node.type=="BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value=(.52,.54,.56,1)
+    finish.diffuse_color=(.52,.54,.56,1)
+    shader.inputs["Metallic"].default_value=1.0
+    shader.inputs["Roughness"].default_value=.43
+    shader.inputs["Coat Weight"].default_value=0
+    uv=nodes.new("ShaderNodeTexCoord")
+    for image,socket in [(rough_image,"Roughness"),(normal_image,"Normal")]:
+        texture=nodes.new("ShaderNodeTexImage");texture.image=image;texture.extension="REPEAT"
+        links.new(uv.outputs["UV"],texture.inputs["Vector"])
+        if socket=="Normal":
+            decode=nodes.new("ShaderNodeNormalMap");decode.inputs["Strength"].default_value=.16
+            links.new(texture.outputs["Color"],decode.inputs["Color"])
+            links.new(decode.outputs["Normal"],shader.inputs["Normal"])
+        else:links.new(texture.outputs["Color"],shader.inputs[socket])
+
+
 def build():
     m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
     steel = m.paint
-    shader = next(node for node in steel.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-    shader.inputs["Metallic"].default_value = .79
-    shader.inputs["Roughness"].default_value = .37
+    stainless_finish(steel)
     polymer = v.material("Textured graphite cladding",(.026,.034,.045),.13,.53)
     wheel_metal = v.material("Satin wheel and driveline metal",(.12,.14,.16),.72,.43)
     bedmat = v.material("Dark bed liner",(.040,.049,.061),.18,.56)
@@ -555,6 +595,30 @@ def build():
     drive_support(m,wheel_metal,rear,"Rear")
     for side in (-1,1):
         m.box("Rear subframe mounting tower",(side*.30,rear,.765),(.10,.12,.43),wheel_metal,.016)
+    # Metric planar UVs avoid stretching the isotropic grain into streaks.
+    # Bake four repeats/metre; Godot drops transforms on these texture channels.
+    processed_meshes=set()
+    for obj in bpy.data.objects:
+        if obj.type!="MESH" or obj.data in processed_meshes:
+            continue
+        mesh=obj.data
+        active=mesh.uv_layers.active
+        # Boolean primitives can leave a stale UV layer ahead of the unwrapped
+        # one. Keep the active map and give it a locale-independent export name.
+        for name in [layer.name for layer in mesh.uv_layers if layer!=active]:
+            mesh.uv_layers.remove(mesh.uv_layers[name])
+        active.name="UVMap"
+        active.active_render=True
+        if steel in mesh.materials[:]:
+            world=obj.matrix_world
+            for face in mesh.polygons:
+                normal=world.to_3x3()@face.normal
+                axis=max(range(3),key=lambda index:abs(normal[index]))
+                u,w=[index for index in range(3) if index!=axis]
+                for loop in face.loop_indices:
+                    point=world@mesh.vertices[mesh.loops[loop].vertex_index].co
+                    active.uv[loop].vector=(point[u]*4,point[w]*4)
+        processed_meshes.add(mesh)
     m.output("teslo_sybertrak")
 
 

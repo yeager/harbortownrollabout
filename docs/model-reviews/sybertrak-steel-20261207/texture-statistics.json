@@ -1,0 +1,54 @@
+[
+  {
+    "image": "Fine orbital stainless tangent normal",
+    "size": [
+      512,
+      512
+    ],
+    "channel_ranges_8bit": [
+      [
+        109,
+        146
+      ],
+      [
+        108,
+        147
+      ],
+      [
+        253,
+        255
+      ]
+    ],
+    "mean_8bit": [
+      127.50051498413086,
+      127.49930572509766,
+      254.97711944580078
+    ]
+  },
+  {
+    "image": "Fine orbital stainless roughness",
+    "size": [
+      512,
+      512
+    ],
+    "channel_ranges_8bit": [
+      [
+        255,
+        255
+      ],
+      [
+        99,
+        120
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "mean_8bit": [
+      255.0,
+      109.64745712280273,
+      255.0
+    ]
+  }
+]

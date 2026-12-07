@@ -1,0 +1,26 @@
+{
+  "mesh_uv_max": [
+    3.96612620353699,
+    12.3003816604614
+  ],
+  "mesh_uv_min": [
+    -11.3003816604614,
+    -3.5486888885498
+  ],
+  "metallic": 1.0,
+  "normal_scale": 0.159999996423721,
+  "normal_size": [
+    512,
+    512
+  ],
+  "repeats_per_metre": 3.99987874719769,
+  "roughness_factor": 1.0,
+  "roughness_size": [
+    512,
+    512
+  ],
+  "uv_scale": [
+    1.0,
+    1.0
+  ]
+}
