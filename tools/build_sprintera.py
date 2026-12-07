@@ -93,9 +93,9 @@ def build():
         unwrap_body(bpy.context.object)
 
     stations=[
-        (-2.966,.82,.39,.956,1.034),(-2.914,.922,.361,1.036,1.116),
-        (-2.78,1.006,.352,1.113,1.186),(-2.47,1.031,.355,1.196,1.264),
-        (-2.14,1.033,.367,1.273,1.321),(-1.973,1.034,.374,1.37,1.398),
+        (-2.966,.82,.39,1.14,1.195),(-2.914,.922,.361,1.16,1.215),
+        (-2.78,1.006,.352,1.20,1.25),(-2.47,1.031,.355,1.25,1.30),
+        (-2.14,1.033,.367,1.29,1.34),(-1.973,1.034,.374,1.37,1.398),
         (-1.681,1.041,.407,1.79,1.886),(-1.403,1.046,.408,2.284,2.373),
         (-1.225,1.051,.408,2.481,2.573),(-.98,1.051,.408,2.560,2.668),
         (-.70,1.053,.409,2.605,2.713),(-.28,1.054,.410,2.626,2.725),
@@ -160,13 +160,18 @@ def build():
         subtract(tool,name)
         bpy.data.meshes.remove(mesh)
 
-    def clean_panel(panel):
+    def clean_panel(panel,merge_distance=.0004):
         # Merge sub-millimetre fragments left where the projected cuts cross shell stations.
         clean=bmesh.new()
         clean.from_mesh(panel.data)
-        bmesh.ops.remove_doubles(clean,verts=clean.verts,dist=.0004)
-        bmesh.ops.dissolve_degenerate(clean,edges=clean.edges,dist=.0004)
+        bmesh.ops.remove_doubles(clean,verts=clean.verts,dist=merge_distance)
+        bmesh.ops.dissolve_degenerate(clean,edges=clean.edges,dist=merge_distance)
         bmesh.ops.triangulate(clean,faces=clean.faces,quad_method="BEAUTY",ngon_method="BEAUTY")
+        if merge_distance < .0001:
+            # Tessellating the curved lamp recess can leave a zero-area sliver.
+            # Collapse it after triangulation without welding opposite recess walls.
+            bmesh.ops.dissolve_degenerate(clean,edges=clean.edges,dist=merge_distance)
+            bmesh.ops.triangulate(clean,faces=clean.faces,quad_method="BEAUTY",ngon_method="BEAUTY")
         bmesh.ops.recalc_face_normals(clean,faces=clean.faces)
         clean.to_mesh(panel.data)
         clean.free()
@@ -269,10 +274,6 @@ def build():
         box("Cab door pocket lip",(side*.883,-1.143,.935),(.076,.478,.070),trim,.011)
         box("Cargo rub strip",(side*1.045,.53,.734),(.070,2.86,.112),trim)
         box("Amber side position marker",(side*1.061,2.407,.647),(.025,.108,.055),amber)
-        lamp=box("Inset lamp housing",(side*.704,-2.889,1.058),(.438,.123,.16),trim)
-        lamp.rotation_euler.z=side*.19
-        lens=box("Swept LED headlamp",(side*.706,-2.955,1.072),(.387,.033,.116),v.HEADLAMP)
-        lens.rotation_euler.z=side*.19
         box("Rear vertical light gasket",(side*.906,2.951,1.152),(.141,.096,.597),trim)
         box("Rear running lens",(side*.906,3.006,1.159),(.101,.040,.521),red)
         box("Reversing lens",(side*.906,3.032,1.004),(.081,.019,.079),v.HEADLAMP)
@@ -440,7 +441,58 @@ def build():
                            (.018,.015),(.013,.024),(-.013,.024),(-.018,.015))])
         v.profile_loft("Bowed grille rib",rings,grille_finish,root,unwrap=True)
     clean_panel(frame)
-    clean_panel(hull)
+
+    lens_finish=v.material("Clear front lamp cover",(.70,.80,.85),0,.10)
+    lens_shader=next(n for n in lens_finish.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
+    lens_shader.inputs["Alpha"].default_value=.18
+    lens_finish.surface_render_method="BLENDED"
+    reflector_finish=v.material("Front lamp aluminium reflector",(.55,.58,.60),.85,.19)
+    lamp_outline=[(.66,1.145),(.96,1.175),(.997,1.135),
+                  (.965,1.035),(.86,.99),(.67,1.018)]
+    lamp_contour=[]
+    for i,point in enumerate(lamp_outline):
+        corner=Vector(point)
+        entry=corner+(Vector(lamp_outline[i-1])-corner).normalized()*.012
+        exit=corner+(Vector(lamp_outline[(i+1)%len(lamp_outline)])-corner).normalized()*.012
+        for step in range(5):
+            t=step/4
+            lamp_contour.append(entry.lerp(corner,t).lerp(corner.lerp(exit,t),t))
+    # Cache the uncut skin once. Every nested contour follows the actual nose,
+    # including the turn around its outer corner; no rectangular floating overlay.
+    lamp_paths={}
+    bulb_points={}
+    for side in (-1,1):
+        for scale in (1,.94,.86,.852,.72,.64):
+            points=[]
+            for point in lamp_contour:
+                x=side*(.825+(point.x-.825)*scale)
+                z=1.085+(point.y-1.085)*scale
+                position,_=skin((x,-3.3,z),(0,1,0))
+                points.append(position.copy())
+            lamp_paths[(side,scale)]=points
+        bulb_points[side]=skin((side*.81,-3.3,1.08),(0,1,0))[0].copy()
+    def lamp_solid(name,side,scale,front,back,finish):
+        rings=[[(p.x,p.y+offset,p.z) for p in lamp_paths[(side,scale)]]
+               for offset in (front,back)]
+        obj=v.profile_loft(name,rings,finish,root,unwrap=True)
+        clean_panel(obj)
+        return obj
+    for side in (-1,1):
+        housing=lamp_solid("Swept front lamp housing",side,1,-.027,.110,trim)
+        subtract(lamp_solid("Lamp housing aperture cutter",side,.86,-.12,.080,trim),
+                 "Hollow front lamp housing",housing)
+        subtract(lamp_solid("Body lamp recess cutter",side,.94,-.08,.14,trim),
+                 "Inset front lamp in nose")
+        lamp_solid("Clear swept front lamp cover",side,.852,-.027,-.020,lens_finish)
+        reflector=lamp_solid("Front lamp reflector bowl",side,.72,.020,.082,reflector_finish)
+        subtract(lamp_solid("Reflector cavity cutter",side,.64,-.01,.060,reflector_finish),
+                 "Hollow reflector bowl",reflector)
+        point=bulb_points[side]
+        box("Front lamp light source",(point.x,point.y+.05,point.z),
+            (.030,.022,.030),v.HEADLAMP,.006)
+        clean_panel(housing)
+        clean_panel(reflector)
+    clean_panel(hull,merge_distance=.00005)
     box("Rear step bumper",(0,2.96,.436),(1.947,.247,.165),trim,.049)
     box("Rear cargo door latch backing",(.269,2.971,1.153),(.247,.034,.105),trim,.016)
     box("Rear cargo door handle",(.267,2.999,1.157),(.179,.037,.048),trim,.011)
