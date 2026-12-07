@@ -3,6 +3,7 @@ extends Node3D
 
 const SITE := Rect2(-92,39.8,35,44)
 const AISLE := Rect2(-81,39.8,11,44)
+const DRAINS := [Vector2(-91.4,57),Vector2(-57.6,57),Vector2(-91.4,77.5),Vector2(-57.6,77.5)]
 const TOP := -.015
 const ROWS := [44.5,53.0,61.5,70.0]
 const STATIC_FOOD := Vector3(-86,TOP,53)
@@ -26,6 +27,7 @@ func build(world: Node3D) -> void:
 	var pavement: MeshInstance3D = world._make_driving_surface("Fleet parking asphalt",
 		Vector3(SITE.size.x,.185,SITE.size.y),Vector3(SITE.get_center().x,TOP-.0925,SITE.get_center().y),
 		Color.WHITE,true,self)
+	pavement.mesh = _pavement_mesh()
 	pavement.material_override = world.road_finish
 	for x in [-92.75,-56.25]:
 		var path: MeshInstance3D = world._make_driving_surface("Fleet parking footpath",
@@ -57,3 +59,36 @@ func stripe(world: Node3D, size: Vector3, at: Vector3) -> void:
 	var paint: MeshInstance3D = world._make_box("Fleet parking line",size,at,Color.WHITE,false,self)
 	paint.material_override = world.marking_finish
 	paint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func build_drains(world: Node3D) -> void:
+	for at in DRAINS:
+		var water: MeshInstance3D = world.work_vehicle_yard._make_vacuum_drain(self,Vector3(at.x,TOP,at.y))
+		# These drains are clear; standing water belongs to the vacuum-truck jobs.
+		water.queue_free()
+
+func _pavement_mesh() -> ArrayMesh:
+	# Keep the driving surface continuous, but leave real openings beneath the grates.
+	var strips: Array[Rect2] = [SITE]
+	for at in DRAINS:
+		var opening := Rect2(at-Vector2(.289,.204),Vector2(.578,.408))
+		var next: Array[Rect2] = []
+		for strip in strips:
+			if not strip.intersects(opening):
+				next.append(strip)
+				continue
+			var cut := strip.intersection(opening)
+			for piece in [
+				Rect2(strip.position,Vector2(cut.position.x-strip.position.x,strip.size.y)),
+				Rect2(Vector2(cut.end.x,strip.position.y),Vector2(strip.end.x-cut.end.x,strip.size.y)),
+				Rect2(Vector2(cut.position.x,strip.position.y),Vector2(cut.size.x,cut.position.y-strip.position.y)),
+				Rect2(Vector2(cut.position.x,cut.end.y),Vector2(cut.size.x,strip.end.y-cut.end.y)),
+			]:
+				if piece.has_area():next.append(piece)
+		strips=next
+	var surface := SurfaceTool.new()
+	for strip in strips:
+		var box := BoxMesh.new()
+		box.size=Vector3(strip.size.x,.185,strip.size.y)
+		var middle := strip.get_center()-SITE.get_center()
+		surface.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(middle.x,0,middle.y)))
+	return surface.commit()

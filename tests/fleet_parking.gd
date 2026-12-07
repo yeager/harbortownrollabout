@@ -13,6 +13,15 @@ func check_parking() -> void:
 	game.traffic_data.clear()
 	var fleet: Node = game.find_child("Western fleet parking",true,false)
 	assert(fleet != null)
+	assert(fleet.find_children("Recessed storm drain throat","MeshInstance3D",true,false).size()==4)
+	var pavement: MeshInstance3D = fleet.find_child("Fleet parking asphalt",true,false)
+	var faces := pavement.mesh.get_faces()
+	for at in Fleet.DRAINS:
+		var origin := pavement.to_local(Vector3(at.x,1,at.y))
+		for face in range(0,faces.size(),3):
+			assert(Geometry3D.ray_intersects_triangle(origin,Vector3.DOWN,faces[face],faces[face+1],faces[face+2])==null,
+				"Asphalt closes a drain opening")
+		assert(is_equal_approx(game._surface_height(at.x,at.y),Fleet.TOP),"Grate is not driveable")
 	var vehicles: Array[AABB] = []
 	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER]:
 		var car: Node3D = game.parked_cars[index]
@@ -76,5 +85,5 @@ func check_parking() -> void:
 
 		game.ambulance.transform=home
 		game.speed=0
-	print("Fleet bays, half-metre clearances, driver access, aisle routes, flush entrance, rotated ice crates and six powered bay departures passed.")
+	print("Fleet bays, half-metre clearances, driver access, aisle routes, flush entrance, rotated ice crates four open driveable drains and six powered bay departures passed.")
 	game._finish_quit(false)

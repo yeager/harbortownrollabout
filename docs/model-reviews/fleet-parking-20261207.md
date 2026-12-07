@@ -48,3 +48,17 @@ Alla scenarioprov kördes med separata nya XDG_DATA_HOME under projektets lokala
 - `tests/weather_transition.gd`: årstidsövergångar, ljus och snörensning.
 
 Loggar finns i bildmappen. Utfartsprovet kontrollerar själva rutornas frigång; det är inte ett fullständigt test av alla möjliga manuella svängar eller trafiklägen.
+
+## Uppföljning: dagvattenbrunnar
+
+Fyra kantnära brunnar återanvänder arbetsområdets befintliga detaljerade modell: gjuten ram, åtta separata gallerribbor, greppklackar, gångjärn, lyftöglor, asfaltlagning och nedsänkt brunnshals. Asfaltens synliga nät har fyra genomgående öppningar på 578 × 408 mm; körhöjden är sammanhängande över gallren. Ingen ny uppdragsvattenpöl eller vattenfysik har lagts till.
+
+[ACO:s bild av Combipoint vid asfaltkant](https://www.aco.hr/proizvodi/cestovni-i-mosni-slivnici/combipoint) och [ACO:s parkeringsbrunnar](https://www.aco.co.uk/carpark-gullies) användes som nya placerings- och materialreferenser. Modellen är en återanvänd spelmodell, inte en måttriktig kopia av dessa produkter. Två andra ACO-sidor kunde inte öppnas i webbverktyget och användes inte som visuellt granskningsunderlag.
+
+![Närbild av gallret](fleet-parking-drains-20261207/close.png)
+
+![Parkeringen med fyra brunnar](fleet-parking-drains-20261207/overview.png)
+
+Betyg **91/100** (23 + 23 + 17 + 18 + 10): detaljnivån höjs ett steg. Gångmiljö, grön anslutning och mer varierad beläggning återstår till 99. Detta ändrar inte övriga objekts betyg.
+
+Det utökade parkeringsprovet kontrollerar att alla fyra brunnar finns, att nedåtriktade strålar genom öppningarna inte träffar asfalt och att ytan fortfarande är körbar i rätt höjd. Alla sex motoriserade utfarter och tidigare dörr-/frigångsprov passerade. Nya när- och översiktsbilder granskades i Godot. Även väder-/årstidsprovet passerade efter ändringen. [Parkeringslogg](fleet-parking-drains-20261207/fleet.log).

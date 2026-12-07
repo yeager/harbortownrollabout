@@ -4136,6 +4136,7 @@ func _build_world() -> void:
 	harvest_landmark.build(self)
 	SpaceMuseum.new().build(self)
 	work_vehicle_yard.build(self)
+	find_child("Western fleet parking",true,false).build_drains(self)
 	monster_course.build(self)
 	_build_city_wall()
 	_build_waterfront()
