@@ -931,6 +931,51 @@ def build_wheels(root, bezel, alloy):
 
 
 
+def build_dashboard_vents(root, dashboard, bezel, alloy):
+    """Four recessed vertical outlets with horizontal vanes and an adjusting tab."""
+    vent_plastic=material("Matte air outlet plastic",(.025,.028,.031),0,.68)
+    def stack_section(z,width,front,back,unused):
+        radius=.018
+        return [(-width+radius,front,z),(width-radius,front,z),
+                (width,front-radius,z),(width,back+radius,z),
+                (width-radius,back,z),(-width+radius,back,z),
+                (-width,back+radius,z),(-width,front-radius,z)]
+    stack=mesh_from_rings("Integrated centre dashboard stack",
+        [(.960,.14,-.400,-.790,0),(1.000,.22,-.570,-.820,0),
+         (1.050,.25,-.650,-.870,0),(1.150,.25,-.690,-.900,0)],
+        bezel,root,bevel=0,section=stack_section)
+    for face in stack.data.polygons:face.use_smooth=False
+    bpy.context.view_layer.objects.active=dashboard
+    union=dashboard.modifiers.new("Joined centre dashboard structure","BOOLEAN")
+    union.operation="UNION";union.solver="EXACT";union.object=stack
+    bpy.ops.object.modifier_apply(modifier=union.name)
+    bpy.data.objects.remove(stack,do_unlink=True)
+    for side in (-1,1):
+        for center,height in [(.165,.270),(.680,.240)]:
+            x=side*center;z=1.108 if center<.5 else 1.123
+            cut(dashboard,cube("Dashboard outlet opening",(x,-.70,z),
+                               (.065,.30,height-.012),None,.008))
+            frame=cube("Dashboard vent metallic rim",(x,-.625,z),
+                       (.075,.070,height),alloy,.013,root)
+            cut(frame,cube("Dashboard vent aperture",(x,-.625,z),
+                           (.051,.15,height-.032),None,.006))
+            for face in frame.data.polygons:face.material_index=0
+            while len(frame.data.materials)>1:frame.data.materials.pop(index=1)
+            cube("Dashboard vent dark back",(x,-.662,z),
+                 (.056,.018,height-.024),vent_plastic,.007,root)
+            count=12 if center<.5 else 10
+            for index in range(count):
+                blade=cube("Dashboard vent horizontal vane",(x,-.638,z+(index-(count-1)/2)*.019),
+                           (.055,.039,.009),vent_plastic,.002,root)
+                blade.rotation_euler.x=.22
+            cube("Dashboard vent adjusting tab",(x,-.609,z),(.028,.023,.017),alloy,.004,root)
+    for face in dashboard.data.polygons:face.material_index=0
+    while len(dashboard.data.materials)>1:dashboard.data.materials.pop(index=1)
+    for side in (-1,1):
+        cube("Brushed dashboard crossbar",(side*.4275,-.66,1.095),
+             (.445,.020,.033),alloy,.009,root)
+
+
 def build_door_trim(root, bezel, upholstery, alloy):
     """Four separate padded cards, with supported pulls and window controls."""
     for side in (-1,1):
@@ -947,11 +992,12 @@ def build_door_trim(root, bezel, upholstery, alloy):
             for offset in ((-.045,.035) if front else (0,)):
                 cube("Window rocker switch",(side*.676,center-.08+offset,1.074),
                      (.045,.046,.014),bezel,.004,root)
-            cube("Interior release recess",(side*.729,center-.21,1.160),
+            release_y=center-(.10 if front else .21)
+            cube("Interior release recess",(side*.729,release_y,1.160),
                  (.036,.211,.075),bezel,.019,root)
-            rod("Interior release lever",[(side*.729,center-.28,1.160),
-                (side*.709,center-.24,1.160),(side*.709,center-.15,1.160),
-                (side*.727,center-.13,1.160)],.009,alloy,root)
+            rod("Interior release lever",[(side*.729,release_y-.07,1.160),
+                (side*.709,release_y-.03,1.160),(side*.709,release_y+.06,1.160),
+                (side*.727,release_y+.08,1.160)],.009,alloy,root)
             cube("Door upper trim rail",(side*.773,center,1.207),(.100,length-.02,.029),
                  alloy,.010,root)
 
@@ -1082,8 +1128,8 @@ def build():
     build_wheels(root, bezel, alloy)
 
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
-    cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), bezel, .093, root)
-    cube("Brushed dashboard crossbar", (0, -.66, 1.095), (1.40, .020, .033), alloy, .009, root)
+    dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), bezel, .093, root)
+    build_dashboard_vents(root,dashboard,bezel,alloy)
     cube("Portrait display surround", (0, -.641, 1.109), (.233, .068, .322), bezel, .027, root)
     cube("Portrait touchscreen", (0, -.603, 1.110), (.153, .014, .253), display, .011, root)
     cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), bezel, .030, root)
