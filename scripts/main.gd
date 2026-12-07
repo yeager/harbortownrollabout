@@ -94,6 +94,7 @@ var traffic_headlights: Array[SpotLight3D] = []
 var quay_finish := ShaderMaterial.new()
 var soil_finish: ShaderMaterial
 var sidewalk_finish: ShaderMaterial
+const FleetParking := preload("res://environment/fleet_parking.gd")
 const StreetSweeper := preload("res://scripts/street_sweeper.gd")
 var street_sweeper: StreetSweeper
 var marking_finish: ShaderMaterial
@@ -4761,10 +4762,12 @@ func _build_west_district() -> void:
 	tipper_dump.hide()
 	excavator_wall = building_bounds.size()
 	building_bounds.append(_crawler_bounds())
+	var fleet_parking := FleetParking.new()
+	add_child(fleet_parking)
+	fleet_parking.build(self)
 	var truck := preload("res://vehicles/food_truck.glb").instantiate() as Node3D
-	var layby := Vector3(-85,-.16,44)
-	_make_driving_surface("Food truck layby",Vector3(10,.12,8),layby,Color("#928779"))
-	truck.position = layby + Vector3.UP*.06
+	truck.name = "Parked food kiosk"
+	truck.position = FleetParking.STATIC_FOOD
 	truck.rotation.y = PI*.5
 	add_child(truck)
 	# The raised hatch overhangs the pavement above head height.
@@ -4775,10 +4778,8 @@ func _build_west_district() -> void:
 	]:
 		building_bounds.append(truck.global_transform * local_box)
 	var kebab_van := preload("res://vehicles/kebab_van.gd").new()
-	kebab_van.position = Vector3(-75.7,-.024,45.6)
-	kebab_van.rotation.y = PI*.5
-	_make_driving_surface("Delivery van layby",Vector3(7,.12,3.8),
-		Vector3(-75.7,-.087,45.6),Color("#928779"))
+	kebab_van.position = FleetParking.KEBAB
+	kebab_van.rotation.y = -PI*.5
 	add_child(kebab_van)
 	kebab_van.build()
 	building_bounds.append(kebab_van.global_transform * _model_bounds(kebab_van,kebab_van))
@@ -4825,6 +4826,11 @@ func _build_west_district() -> void:
 			if median:
 				_make_driving_surface("Tram avenue", Vector3(block_length,.12,16.8),Vector3(block_center,-.078,z), Color.WHITE).material_override = road_finish
 			for side in [-1,1]:
+				if z == 35 and side == 1 and FleetParking.AISLE.get_center().x > junction_x[i-1] and FleetParking.AISLE.get_center().x < junction_x[i]:
+					for span: Vector2 in [Vector2(junction_x[i-1]+4.8,FleetParking.AISLE.position.x),Vector2(FleetParking.AISLE.end.x,junction_x[i]-4.8)]:
+						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),Vector3((span.x+span.y)*.5,.005,z+paving_offset),Color.WHITE).material_override = sidewalk_finish
+					_make_driving_surface("Fleet parking driveway",Vector3(FleetParking.AISLE.size.x,.185,2.8),Vector3(FleetParking.AISLE.get_center().x,FleetParking.TOP-.0925,z+paving_offset),Color.WHITE).material_override = road_finish
+					continue
 				if z == 35 and side == 1 and dax.LOCATION.x > junction_x[i-1] and dax.LOCATION.x < junction_x[i]:
 					var west := dax.LOCATION.x - dax.LANE_OFFSET
 					var east := dax.LOCATION.x + dax.LANE_OFFSET
@@ -13464,6 +13470,7 @@ func _build_lampposts() -> void:
 		for z in [PRACTICE_YARD.position.y-1, PRACTICE_YARD.end.y+1]:
 			course_lamps.append(Vector3(x,0,z))
 	sites.append_array(course_lamps)
+	sites.append_array(FleetParking.LAMP_SITES)
 	var housing_mesh := SphereMesh.new()
 	housing_mesh.radial_segments = 24
 	housing_mesh.rings = 10
@@ -13498,9 +13505,12 @@ func _build_lampposts() -> void:
 	var footing_finish := _material(Color("#929087"), .9, false, "mineral")
 	for p in sites:
 		var on_course := p in course_lamps
+		var on_fleet := p in FleetParking.LAMP_SITES
 		p.y = _surface_height(p.x,p.z)
 		var street := navigator.closest_street_point(Vector2(p.x, p.z))
 		var inward := Vector3(street.x - p.x, 0, street.y - p.z).normalized()
+		if on_fleet:
+			inward = Vector3.RIGHT if p.x < FleetParking.AISLE.get_center().x else Vector3.LEFT
 		if on_course:
 			inward = Vector3.BACK if p.z < PRACTICE_YARD.get_center().y else Vector3.FORWARD
 		var post := MeshInstance3D.new()
@@ -13948,10 +13958,11 @@ const DISTRICT_PARKING := [
 	[Vector2(-288,-65), [7, 8, 9]],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
-	[Vector2(-73,52), [14, 16, 22]],
 ]
 
 func _depot_bay(i: int) -> Vector2:
+	var key := String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()
+	if FleetParking.BAYS.has(key): return FleetParking.BAYS[key]
 	if i == 0: return STATION_AMBULANCE_BAY
 	if i == LADDER_TRUCK: return STATION_LADDER_BAY
 	if i == MONSTER_TRUCK: return Vector2(MonsterCourse.STAGING.x,MonsterCourse.STAGING.z)
@@ -13962,9 +13973,6 @@ func _depot_bay(i: int) -> Vector2:
 			return center + Vector2((slot - 1) * 6, 0)
 	if i == 2: return Vector2(FIRE_RETURN_BAY.x,FIRE_RETURN_BAY.z)
 	if i == WHEEL_LOADER: return Vector2(-102,44)
-	if i == SHOPPER: return Vector2(-67,60)
-	if i == REFUSE: return Vector2(-101,56)
-	if i == TIPPER: return Vector2(-95, 57)
 	if i == ROAD_MILL: return WorkVehicleYard.MILL_BAY
 	if i == ROAD_MARKER: return WorkVehicleYard.MARKER_BAY
 	if i == VACUUM_TRUCK: return WorkVehicleYard.VACUUM_BAY
@@ -14200,11 +14208,16 @@ func _set_spreader_active(active: bool) -> void:
 		spreader_audio.stop()
 
 
+func _depot_yaw(index: int) -> float:
+	var key := String(VEHICLE_SCENES_ALL[index]).get_file().get_basename()
+	if FleetParking.BAYS.has(key): return FleetParking.yaw_for(key)
+	return -PI*.5 if index in [MONSTER_TRUCK, SWEEPER] else PI if _depot_bay(index).y < -48 or index in [FARM_TRACTOR, SNOW_BLOWER] else 0.0
+
 func _park_at_home(body: Node3D, index: int) -> void:
 	var bay := _depot_bay(index)
 	body.position = Vector3(bay.x, _surface_height(bay.x, bay.y), bay.y)
 	# The northern bays open southwards onto the avenue.
-	body.rotation = Vector3(0, -PI*.5 if index in [MONSTER_TRUCK, SWEEPER] else PI if body.position.z < -48 or index in [FARM_TRACTOR, SNOW_BLOWER] else 0.0, 0)
+	body.rotation = Vector3(0,_depot_yaw(index),0)
 	if index in ARTICULATED_VEHICLES:
 		var hitch := body.find_child("Trailer articulation", true, false) as Node3D
 		hitch.rotation.y = 0.0
@@ -14369,8 +14382,7 @@ func _build_road_signs() -> void:
 			var x: float = zone[0] + direction * 6
 			var z := 8.03 * float(direction)
 			_speed_sign(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, zone[1])
-	var ice_bay := _depot_bay(ICE_CREAM)
-	var post_position := Vector3(ice_bay.x,0,ice_bay.y+5.7)
+	var post_position := FleetParking.ICE_SIGN
 	post_position.y = _surface_height(post_position.x,post_position.z)
 	var depot_sign := _signpost(post_position, PI, 1.12)
 	depot_sign.name = "IceCreamDepotSign"
@@ -14659,8 +14671,6 @@ func _build_depot() -> void:
 			_update_tractor_footprint()
 		if i == PUCH_DAKOTA:
 			_add_parked_moped_stand(body)
-			for side in [-1,1]:
-				_make_box("Moped bay stripe",Vector3(.07,.019,3.3),body.position+Vector3(side*.91,.015,0),Color("#deddd1")).material_override = marking_finish
 		elif i == BUS:
 			for side in [-1,1]:
 				_make_box("Bus bay stripe",Vector3(.10,.025,11.6),body.position+Vector3(side*2.3,.014,0),Color("#deddd1")).material_override = marking_finish
@@ -14673,7 +14683,7 @@ func _build_depot() -> void:
 		elif i == RECOVERY:
 			for side in [-1,1]:
 				_make_box("Recovery bay stripe",Vector3(.1,.025,9.3),body.position+Vector3(side*2.5,.014,.45),Color("#deddd1")).material_override = marking_finish
-		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
+		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
 			for side in [-1,1]:
 				_make_box("Parking stripe",Vector3(.10,.025,7.8),body.position+Vector3(side*2.35,.014,0),Color("#deddd1")).material_override = marking_finish
 		if i == GULLWING:
@@ -22610,7 +22620,12 @@ func _sync_ice_crates() -> void:
 	if not ice_crates.is_inside_tree(): return
 	var bay := _depot_bay(ICE_CREAM)
 	ice_crates.visible = crate_stage != CrateStage.IN_VAN
-	ice_crates.position = Vector3(bay.x-2.1,.04,bay.y) if crate_stage == CrateStage.AT_DEPOT else Vector3(shops.storefront_x(1)+1,.04,41)
+	if crate_stage == CrateStage.AT_DEPOT:
+		var at := Vector3(bay.x,0,bay.y)+Basis(Vector3.UP,_depot_yaw(ICE_CREAM))*Vector3(-2.1,0,0)
+		at.y = _surface_height(at.x,at.z)+.14
+		ice_crates.position = at
+	else:
+		ice_crates.position = Vector3(shops.storefront_x(1)+1,.04,41)
 
 func _update_crate_return() -> void:
 	if not free_drive or vehicle_index != ICE_CREAM or walker.visible or boating or operating_excavator or tram_mode != 0 or ferry_passenger or absf(speed) >= .12: return

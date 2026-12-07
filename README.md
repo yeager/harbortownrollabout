@@ -215,6 +215,8 @@ Daniel Nylander made Harbor Town Rollabout for his children. Its Swedish title i
 
 Open `project.godot` in Godot 4.8 RC 2 and press **F5**.
 
+In the current source version, the western parking area beside the equipment yard has numbered bays and a wide central aisle onto Station Avenue. The ice cream van, food trucks, moped and shopping trike park there. Smaller vehicles stand nearest the entrance, with larger vehicles farther back.
+
 ## Help out
 
 Can you sing a radio song in your language, improve a translation or take a test drive? [See how to contribute](CONTRIBUTE.md).

@@ -1,0 +1,50 @@
+# Västra fordonsparkeringen, 2026-12-07
+
+Sprinteran och de andra fordonen stod i små, delvis överlappande uppställningar. Den nya gemensamma parkeringen har två rader med fyra numrerade platser, med nosarna mot en fri mittgång. De mindre fordonen står närmast infarten och de större längre bak.
+
+## Utförande
+
+- Asfaltsyta 35 × 44 meter; åtta markerade platser om 10 × 6 meter och 2,5 meter mellan radernas sidolinjer.
+- Mittgång 11 meter bred, bakre vändyta, gångbanor vid ytterkanterna, P-skylt och fyra befintliga typer av gatlyktor.
+- Plan infart mot Stationsallén. Den tidigare obrutna trottoaren är delad vid infarten.
+- Glassbil, moped, shoppingtrike, matbil, tippbil och sopbil har roterade hemplatser. Den stationära matkiosken och Sprinteran har egna rutor. Hjullastaren står kvar inne på arbetsområdet.
+- Navigeringen väljer mittgången även från rutorna närmast gatan. Glasslådornas placering följer bilens nya riktning.
+- Provkörningen upptäckte automatiskt skapade gatunamnsskyltar inne i första rutan. En privat parkeringsinfart skapar nu inga sådana hörnstolpar.
+
+Måtten är avsiktligt generösa spelmått för barnvänlig manövrering, inte ett påstående om en normgodkänd trafikprojektering.
+
+## Bildreferenser
+
+Sökning och granskning av parkeringsdiagram användes som inspiration för separata rutor, mittgång och körvägar:
+
+- [ACT, parkeringsdiagram](https://www.cmtedd.act.gov.au/__data/assets/pdf_file/0016/2163040/2022-337.pdf#page=109).
+- [PennDOT, typiska parkeringsupplägg](https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/pubsforms/publications/pub-13/september%202023%20change%20no.%204.pdf#page=457).
+- [B&NES, parkering med mittgång](https://www.bathnes.gov.uk/sites/default/files/2023-05/BNES%20Transport%20and%20Development%20SPD%202023.pdf#page=94).
+
+## Visuell bedömning
+
+Parkeringen bedöms till **90/100**: form 23/25, konstruktion 23/25, material 17/20, detaljer 17/20, funktion 10/10. Fordonens egna modellbetyg ändras inte av flytten. För 99 återstår bland annat mer naturlig anslutning till grönområdet, dräneringsdetaljer, varierad beläggning och mer genomarbetad gångmiljö. Betyget gäller denna parkeringsyta, inte stadens samtliga parkeringar.
+
+## Bilder i Godot 4.8 RC 2
+
+Samma översiktskamera före och efter. Slutvyerna granskas även vid infarten och på natten.
+
+![Före](fleet-parking-20261207/before.png)
+
+![Efter](fleet-parking-20261207/after.png)
+
+![Infart](fleet-parking-20261207/entrance.png)
+
+![Natt](fleet-parking-20261207/night.png)
+
+## Verifiering
+
+Alla scenarioprov kördes med separata nya XDG_DATA_HOME under projektets lokala cache.
+
+- `tests/fleet_parking.gd`: samtliga åtta modellers fulla gränslådor inom ytan, minst en halv meters frigång mellan modeller, fri förardörr och rätt fordonsval för alla sex körbara fordon, navigering genom mittgången, plan infart, glasslådor utanför bilen och åtta meters motoriserad utfart ur varje körbar ruta.
+- `tests/street_parking.gd`: taxin parkerar i alla sju gatuplatser på torr asfalt och i kraftig snö.
+- `tests/ice_cream_route.gd -- --continuous`: tre kunder, tre utbetalningar och glassbilens melodi.
+- `tests/tipper_delivery.gd`: lastning, återöppning med last, tippning och betalning.
+- `tests/weather_transition.gd`: årstidsövergångar, ljus och snörensning.
+
+Loggar finns i bildmappen. Utfartsprovet kontrollerar själva rutornas frigång; det är inte ett fullständigt test av alla möjliga manuella svängar eller trafiklägen.

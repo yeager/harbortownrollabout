@@ -1,7 +1,8 @@
 extends RefCounted
+const FleetParking := preload("res://environment/fleet_parking.gd")
 # Centrelines of the connected streets, including both canal bridges.
-const ROWS := [[-82,102,162],[-48,-510,-420,-330,-240,-150,-55,0,48,102,162],[0,-510,-420,-330,-240,-150,-55,0,48,102,162],[35,-510,-420,-330,-240,-150,-55,0,48],[60,102,162]]
-const COLUMNS := [[-510,-48,0,35],[-420,-48,0,35],[-330,-48,0,35],[-240,-48,0,35],[-150,-48,0,35],[-55,-48,0,35],[0,-48,0,35],[48,-48,0,35],[102,-82,-48,0,60],[162,-82,-48,0,60]]
+const ROWS := [[-82,102,162],[-48,-510,-420,-330,-240,-150,-55,0,48,102,162],[0,-510,-420,-330,-240,-150,-55,0,48,102,162],[35,-510,-420,-330,-240,-150,-75.5,-55,0,48],[60,102,162]]
+const COLUMNS := [[-75.5,35,79],[-510,-48,0,35],[-420,-48,0,35],[-330,-48,0,35],[-240,-48,0,35],[-150,-48,0,35],[-55,-48,0,35],[0,-48,0,35],[48,-48,0,35],[102,-82,-48,0,60],[162,-82,-48,0,60]]
 const TRAM_LANE_OFFSET := 6.0
 var graph := AStar2D.new()
 var edges: Array[Vector2i] = []
@@ -23,6 +24,12 @@ func _init() -> void:
 				previous=id
 
 func _nearest(point: Vector2, heading := Vector2.ZERO) -> Vector2i:
+	# Bays use the parking aisle even when the avenue is closer across a kerb.
+	if FleetParking.SITE.has_point(point):
+		for edge in edges:
+			if (is_equal_approx(graph.get_point_position(edge.x).x,FleetParking.AISLE.get_center().x)
+					and is_equal_approx(graph.get_point_position(edge.y).x,FleetParking.AISLE.get_center().x)):
+				return edge
 	var best := INF
 	var best_alignment := 0.0
 	var result := edges[0]
@@ -60,6 +67,11 @@ func path(start: Vector2, goal: Vector2, heading := Vector2.ZERO, wide_turns := 
 	var first := _nearest(start + heading * 1.5, heading) if driving else _nearest(start)
 	var axis := graph.get_point_position(first.x).direction_to(graph.get_point_position(first.y))
 	var forward_id := first.y if axis.dot(heading) >= 0 else first.x
+	# A bay faces across the aisle, not along its graph edge. Choose the gate
+	# for departures instead of sending a sideways-facing truck to the dead end.
+	if (driving and FleetParking.SITE.has_point(start) and is_zero_approx(axis.x)
+			and is_equal_approx(graph.get_point_position(first.x).x,FleetParking.AISLE.get_center().x)):
+		forward_id = first.y if FleetParking.SITE.has_point(goal) and goal.y > start.y else first.x
 	var forward := axis if forward_id == first.y else -axis
 	var last := _nearest(goal, arrival_heading)
 	var directed_arrival := driving and not arrival_heading.is_zero_approx()
@@ -195,6 +207,8 @@ const AVENUE_NAMES := {-82:"North Quay Street",-48:"Workshop Street",0:"Main Str
 const CROSS_STREET_NAMES := {-510:"Terminus Road",-420:"Linden Street",-330:"Tram Shed Street",-240:"Track Street",-150:"Filling Station Road",-55:"Depot Street",0:"Market Square Street",48:"Park Street",102:"Quayside Lane",162:"Waterfront Street"}
 
 func street_name(point: Vector2, horizontal: bool) -> String:
+	if not horizontal and point.y > FleetParking.SITE.position.y and is_equal_approx(point.x,FleetParking.AISLE.get_center().x):
+		return "Vehicle depot"
 	var names := AVENUE_NAMES if horizontal else CROSS_STREET_NAMES
 	var axis := point.y if horizontal else point.x
 	var nearest: int = names.keys()[0]
