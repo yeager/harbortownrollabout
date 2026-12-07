@@ -1262,3 +1262,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Runda HT-9:s knäck mellan skärm och mittkonsol med monotont interpolerade tvärsnitt. Käll- och export-QA utan fel, material/trådnät och jämförbara Godot-vyer granskade. Betyget kvarstår på 89/100. [Referens och bilder](model-reviews/volva-ht9-stack-curve-20261207.md)
 
 - [x] Ge HT-9:s instrumentpanel, instrumenthuv och armstöd ett eget matt dielektriskt material. Blanka skärmramen behålls. Käll- och export-QA utan fel, exporterade materialvärden och två jämförbara Godot-vyer granskade. Betyget kvarstår på 89/100. [Referenser och bilder](model-reviews/volva-ht9-softdash-20261207.md)
+
+- [x] Rätta HT-9:s skärmnederkant och bygg hemknapp samt separat knapprad med volymvred och geometriska symboler. Käll- och export-QA utan fel, material/trådnät och två Godot-vyer granskade. Detaljer höjs ett steg till totalt 90/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-centre-controls-20261207.md)

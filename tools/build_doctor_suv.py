@@ -945,8 +945,8 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
                 angle=a-i*pi/8
                 points.append((x+radius*cos(angle),y+radius*sin(angle),z))
         return points
-    stations=[(.960,.14,-.400,-.790,0),(1.000,.22,-.570,-.820,0),
-              (1.050,.25,-.650,-.870,0),(1.150,.25,-.690,-.900,0)]
+    stations=[(.860,.14,-.360,-.790,0),(.910,.23,-.580,-.820,0),
+              (.960,.25,-.650,-.870,0),(1.150,.25,-.690,-.900,0)]
     # Monotone cubic interpolation rounds the knee without overshooting its envelope.
     slopes=[[0.0]*4 for _ in stations]
     for column in range(1,5):
@@ -1003,6 +1003,44 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
     for side in (-1,1):
         cube("Brushed dashboard crossbar",(side*.4275,-.66,1.095),
              (.445,.020,.033),alloy,.009,root)
+
+
+def build_centre_controls(root, bezel, alloy):
+    """Static home key and media/defrost rail, attached below the portrait display."""
+    key_plastic=material("Centre control matte plastic",(.017,.020,.023),0,.52)
+    symbol=material("Ivory control markings",(.72,.76,.78),0,.65)
+    hazard=material("Hazard triangle red",(.62,.018,.025),0,.50)
+    cube("Display home key",(0,-.606,.966),(.046,.014,.012),key_plastic,.003,root)
+    cube("Home key horizontal mark",(0,-.597,.966),(.020,.004,.0025),symbol,.0008,root)
+    cube("Centre media control rail",(0,-.624,.929),(.292,.040,.042),alloy,.007,root)
+    cube("Media rail dark inset",(0,-.601,.929),(.264,.012,.026),key_plastic,.004,root)
+    knob=cylinder("Audio volume satin grip",(0,-.589,.929),.018,.016,
+                  alloy,axis_x=False,vertices=40,root=root)
+    knob.rotation_euler.x=pi/2
+    face=cylinder("Audio volume dark face",(0,-.579,.929),.0145,.006,
+                  key_plastic,axis_x=False,vertices=40,root=root)
+    face.rotation_euler.x=pi/2
+    # Six separate keys with original, language-independent pictograms.
+    for x,kind in [(-.109,'hazard'),(-.075,'front defrost'),(-.041,'rear defrost'),
+                   (.041,'previous'),(.075,'next'),(.109,'glovebox')]:
+        cube("Centre control key "+kind,(x,-.592,.929),(.028,.012,.021),key_plastic,.003,root)
+        y=-.5835
+        if kind=='hazard':
+            rod("Hazard outline",[(x-.007,y,.923),(x+.007,y,.923),(x,y,.936)],
+                .0013,hazard,root,closed=True)
+        elif 'defrost' in kind:
+            rod("Defrost window outline",[(x-.008,y,.924),(x-.008,y,.932),
+                 (x+.008,y,.932),(x+.008,y,.924)],.0010,symbol,root)
+            for offset in [-.004,0,.004]:
+                rod("Defrost heat stroke",[(x+offset,y,.921),(x+offset+.001,y,.928)],
+                    .0008,symbol,root)
+        elif kind in ['previous','next']:
+            direction=1 if kind=='next' else -1
+            rod("Track chevron",[(x-direction*.003,y,.924),(x+direction*.004,y,.929),
+                (x-direction*.003,y,.934)],.0011,symbol,root)
+        else:
+            rod("Glovebox outline",[(x-.007,y,.931),(x+.007,y,.931),
+                 (x+.006,y,.924),(x-.006,y,.924)],.0010,symbol,root,closed=True)
 
 
 def build_door_trim(root, bezel, upholstery, alloy):
@@ -1162,6 +1200,7 @@ def build():
     build_dashboard_vents(root,dashboard,soft_dashboard,alloy)
     cube("Portrait display surround", (0, -.641, 1.109), (.233, .068, .322), bezel, .027, root)
     cube("Portrait touchscreen", (0, -.603, 1.110), (.153, .014, .253), display, .011, root)
+    build_centre_controls(root,bezel,alloy)
     cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
     cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
