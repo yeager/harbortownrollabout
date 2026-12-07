@@ -977,32 +977,33 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
     bpy.ops.object.modifier_apply(modifier=union.name)
     bpy.data.objects.remove(stack,do_unlink=True)
     for side in (-1,1):
-        for center,height in [(.165,.270),(.680,.240)]:
-            x=side*center;z=1.108 if center<.5 else 1.123
+        for center,height in [(.144,.220),(.680,.240)]:
+            x=side*center;z=1.131 if center<.5 else 1.123
+            width=.065 if center<.5 else .075
             cut(dashboard,cube("Dashboard outlet opening",(x,-.70,z),
-                               (.071,.30,height-.006),None,.004))
+                               (width-.004,.30,height-.006),None,.004))
             frame=cube("Dashboard vent metallic rim",(x,-.625,z),
-                       (.075,.070,height),alloy,.006,root)
+                       (width,.070,height),alloy,.006,root)
             cut(frame,cube("Dashboard vent aperture",(x,-.625,z),
-                           (.065,.15,height-.014),None,.003))
+                           (width-.010,.15,height-.014),None,.003))
             while len(frame.data.materials)>1:frame.data.materials.pop(index=1)
             frame.data.materials.append(vent_plastic)
             frame.data.update()
             for face in frame.data.polygons:
                 face.material_index=0 if face.center.y>=.028 else 1
             cube("Dashboard vent dark back",(x,-.662,z),
-                 (.070,.018,height-.010),vent_plastic,.004,root)
-            count=12 if center<.5 else 10
+                 (width-.005,.018,height-.010),vent_plastic,.004,root)
+            count=10
             for index in range(count):
                 blade=cube("Dashboard vent horizontal vane",(x,-.638,z+(index-(count-1)/2)*.019),
-                           (.069,.039,.009),vent_plastic,.002,root)
+                           (width-.006,.039,.009),vent_plastic,.002,root)
                 blade.rotation_euler.x=.22
             cube("Dashboard vent adjusting tab",(x,-.609,z),(.028,.023,.017),alloy,.004,root)
     for face in dashboard.data.polygons:face.material_index=0
     while len(dashboard.data.materials)>1:dashboard.data.materials.pop(index=1)
     for side in (-1,1):
-        cube("Brushed dashboard crossbar",(side*.4275,-.66,1.095),
-             (.445,.020,.033),alloy,.009,root)
+        cube("Brushed dashboard crossbar",(side*.41425,-.66,1.095),
+             (.4715,.020,.033),alloy,.009,root)
 
 
 def build_centre_controls(root, bezel, alloy):
@@ -1010,37 +1011,37 @@ def build_centre_controls(root, bezel, alloy):
     key_plastic=material("Centre control matte plastic",(.017,.020,.023),0,.52)
     symbol=material("Ivory control markings",(.72,.76,.78),0,.65)
     hazard=material("Hazard triangle red",(.62,.018,.025),0,.50)
-    cube("Display home key",(0,-.606,.966),(.046,.014,.012),key_plastic,.003,root)
-    cube("Home key horizontal mark",(0,-.597,.966),(.020,.004,.0025),symbol,.0008,root)
-    cube("Centre media control rail",(0,-.624,.929),(.292,.040,.042),alloy,.007,root)
-    cube("Media rail dark inset",(0,-.601,.929),(.264,.012,.026),key_plastic,.004,root)
-    knob=cylinder("Audio volume satin grip",(0,-.589,.929),.018,.016,
+    cube("Display home key",(0,-.606,.999),(.046,.014,.012),key_plastic,.003,root)
+    cube("Home key horizontal mark",(0,-.597,.999),(.020,.004,.0025),symbol,.0008,root)
+    cube("Centre media control rail",(0,-.624,.947),(.292,.040,.042),alloy,.007,root)
+    cube("Media rail dark inset",(0,-.601,.947),(.264,.012,.026),key_plastic,.004,root)
+    knob=cylinder("Audio volume satin grip",(0,-.589,.947),.018,.016,
                   alloy,axis_x=False,vertices=40,root=root)
     knob.rotation_euler.x=pi/2
-    face=cylinder("Audio volume dark face",(0,-.579,.929),.0145,.006,
+    face=cylinder("Audio volume dark face",(0,-.579,.947),.0145,.006,
                   key_plastic,axis_x=False,vertices=40,root=root)
     face.rotation_euler.x=pi/2
     # Six separate keys with original, language-independent pictograms.
     for x,kind in [(-.109,'hazard'),(-.075,'front defrost'),(-.041,'rear defrost'),
                    (.041,'previous'),(.075,'next'),(.109,'glovebox')]:
-        cube("Centre control key "+kind,(x,-.592,.929),(.028,.012,.021),key_plastic,.003,root)
+        cube("Centre control key "+kind,(x,-.592,.947),(.028,.012,.021),key_plastic,.003,root)
         y=-.5835
         if kind=='hazard':
-            rod("Hazard outline",[(x-.007,y,.923),(x+.007,y,.923),(x,y,.936)],
+            rod("Hazard outline",[(x-.007,y,.941),(x+.007,y,.941),(x,y,.954)],
                 .0013,hazard,root,closed=True)
         elif 'defrost' in kind:
-            rod("Defrost window outline",[(x-.008,y,.924),(x-.008,y,.932),
-                 (x+.008,y,.932),(x+.008,y,.924)],.0010,symbol,root)
+            rod("Defrost window outline",[(x-.008,y,.942),(x-.008,y,.950),
+                 (x+.008,y,.950),(x+.008,y,.942)],.0010,symbol,root)
             for offset in [-.004,0,.004]:
-                rod("Defrost heat stroke",[(x+offset,y,.921),(x+offset+.001,y,.928)],
+                rod("Defrost heat stroke",[(x+offset,y,.939),(x+offset+.001,y,.946)],
                     .0008,symbol,root)
         elif kind in ['previous','next']:
             direction=1 if kind=='next' else -1
-            rod("Track chevron",[(x-direction*.003,y,.924),(x+direction*.004,y,.929),
-                (x-direction*.003,y,.934)],.0011,symbol,root)
+            rod("Track chevron",[(x-direction*.003,y,.942),(x+direction*.004,y,.947),
+                (x-direction*.003,y,.952)],.0011,symbol,root)
         else:
-            rod("Glovebox outline",[(x-.007,y,.931),(x+.007,y,.931),
-                 (x+.006,y,.924),(x-.006,y,.924)],.0010,symbol,root,closed=True)
+            rod("Glovebox outline",[(x-.007,y,.949),(x+.007,y,.949),
+                 (x+.006,y,.942),(x-.006,y,.942)],.0010,symbol,root,closed=True)
 
 
 def build_door_trim(root, bezel, upholstery, alloy):
@@ -1198,8 +1199,11 @@ def build():
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
     dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), soft_dashboard, .093, root)
     build_dashboard_vents(root,dashboard,soft_dashboard,alloy)
-    cube("Portrait display surround", (0, -.641, 1.109), (.233, .068, .322), bezel, .027, root)
-    cube("Portrait touchscreen", (0, -.603, 1.110), (.153, .014, .253), display, .011, root)
+    cube("Portrait display surround", (0, -.641, 1.109), (.197, .068, .252), bezel, .024, root)
+    # Nine-inch 4:3 panel in portrait orientation: 137.16 x 182.88 mm.
+    display_diagonal=9*.0254
+    cube("Portrait touchscreen", (0, -.603, 1.110),
+         (display_diagonal*3/5, .014, display_diagonal*4/5), display, .008, root)
     build_centre_controls(root,bezel,alloy)
     cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
     cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
