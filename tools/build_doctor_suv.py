@@ -1044,6 +1044,51 @@ def build_centre_controls(root, bezel, alloy):
                  (x+.006,y,.942),(x-.006,y,.942)],.0010,symbol,root,closed=True)
 
 
+def build_front_seat(root, side, base_finish, rail_finish):
+    """Comfort-style padding with raised bolsters and a tapered shoulder."""
+    leather=bpy.data.materials.get("Front seat charcoal leather") or material("Front seat charcoal leather",(.035,.039,.043),0,.58)
+    centre=bpy.data.materials.get("Front seat matte centre") or material("Front seat matte centre",(.045,.048,.052),0,.70)
+    x=side*.433
+    y=.072
+    rings=[]
+    for dy,width,top,bottom,rise in [(-.250,.15,.943,.918,.005),
+            (-.232,.21,.990,.899,.018),(-.160,.225,1.000,.895,.025),
+            (.090,.228,.987,.895,.028),(.210,.198,.975,.902,.020),
+            (.245,.16,.950,.922,.005)]:
+        corner=min(.022,(top-bottom)*.24)
+        profile=[(-.83,bottom),(-.98,bottom+corner),(-1,top-corner),
+                 (-.93,top+rise*.6),(-.76,top+rise),(-.58,top+.002),
+                 (-.28,top-.003),(0,top),(.28,top-.003),(.58,top+.002),
+                 (.76,top+rise),(.93,top+rise*.6),(1,top-corner),
+                 (.98,bottom+corner),(.83,bottom)]
+        rings.append([(x+fraction*width,y+dy,z) for fraction,z in profile])
+    cushion=profile_loft("Front sculpted cushion",rings,leather,root)
+    rings=[]
+    for z,width in [(.940,.160),(.968,.200),(1.080,.224),(1.230,.226),
+                    (1.360,.218),(1.425,.181),(1.453,.142),(1.459,.130)]:
+        cy=y+.199+.15*(z-1.197)
+        profile=[(-.85,.065),(-1,.035),(-1,-.025),(-.90,-.080),
+                 (-.72,-.120),(-.54,-.080),(-.28,-.065),(0,-.074),
+                 (.28,-.065),(.54,-.080),(.72,-.120),(.90,-.080),
+                 (1,-.025),(1,.035),(.85,.065)]
+        rings.append([(x+fraction*width,cy+dy,z) for fraction,dy in profile])
+    back=profile_loft("Front sculpted backrest",rings,leather,root)
+    for obj in (cushion,back):
+        obj.data.materials.append(centre);obj.data.update()
+        for face in obj.data.polygons:
+            middle=abs(face.center.x-x)<.13
+            front=face.normal.z>.3 if obj==cushion else face.normal.y<-.3
+            if middle and front:face.material_index=1
+        smooth=obj.modifiers.new("Soft upholstery subdivision","SUBSURF")
+        smooth.levels=1;smooth.render_levels=1
+        bpy.context.view_layer.objects.active=obj
+        bpy.ops.object.modifier_apply(modifier=smooth.name)
+    for dx in (-.135,.135):
+        cube("Front seat floor rail",(x+dx,y,.887),(.045,.39,.036),rail_finish,.007,root)
+    cube("Front seat lower trim",(x,y,.912),(.378,.36,.040),base_finish,.012,root)
+    cube("Front padded head restraint",(x,y+.239,1.482),(.242,.153,.182),leather,.057,root)
+
+
 def build_door_trim(root, bezel, upholstery, alloy):
     """Four separate padded cards, with supported pulls and window controls."""
     for side in (-1,1):
@@ -1263,7 +1308,8 @@ def build():
     cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
     cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
-        for y in (.072, 1.104):
+        build_front_seat(root,side,bezel,alloy)
+        for y in (1.104,):
             cube("Contoured seat cushion", (side * .433, y, .921), (.441, .506, .156), upholstery, .075, root)
             back = cube("Seat back with side bolster", (side * .433, y + .199, 1.197), (.438, .164, .515),
                         upholstery, .075, root)
