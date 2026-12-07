@@ -1044,6 +1044,70 @@ def build_centre_controls(root, bezel, alloy):
                  (x+.006,y,.942),(x-.006,y,.942)],.0010,symbol,root,closed=True)
 
 
+def build_tunnel_console(root, alloy):
+    """Closed tunnel, twin cup wells, leather selector and separate padded lid."""
+    shell=material("Console satin polymer",(.023,.027,.031),0,.62)
+    inset=material("Console dark control inset",(.016,.020,.023),0,.36)
+    leather=bpy.data.materials["Front seat charcoal leather"]
+    rubber=material("Console well rubber",(.017,.020,.022),0,.82)
+    markings=material("Console ivory symbols",(.70,.74,.77),0,.65)
+    rings=[]
+    for y,width,top,bottom in [(-.56,.128,.906,.874),(-.53,.163,.930,.870),
+              (-.44,.180,1.000,.870),(.31,.180,1.000,.870),(.35,.160,.980,.880)]:
+        radius=min(.018,(top-bottom)*.24)
+        outline=[(-width+radius,bottom),(-width,bottom+radius),(-width,top-radius),
+                 (-width+radius,top),(width-radius,top),(width,top-radius),
+                 (width,bottom+radius),(width-radius,bottom)]
+        rings.append([(x,y,z) for x,z in outline])
+    body=profile_loft("Console tunnel body",rings,shell,root)
+    deck=cube("Console satin top frame",(0,-.16,1.007),(.330,.56,.018),alloy,.013,root)
+    for part in (body,deck):
+        cut(part,cube("Console storage pocket cutter",(-.075,-.15,1.035),
+                      (.142,.46,.220),None,.014))
+    cube("Console storage floor mat",(-.075,-.15,.931),(.132,.447,.012),rubber,.010,root)
+    cup_floor=material("Console cup bottom insert",(.003,.004,.005),0,.92)
+    for y in (-.22,-.07):
+        rings=[]
+        for radius,z in [(.044,.937),(.048,1.014),(.041,1.014),(.036,.942)]:
+            rings.append([(-.075+radius*cos(tau*i/40),y+radius*sin(tau*i/40),z) for i in range(40)])
+        well=profile_loft("Console closed cup well",rings,rubber,root)
+        well.data.materials.append(cup_floor);well.data.update()
+        for face in well.data.polygons:
+            if abs(face.normal.z)>.95:face.use_smooth=False
+            if face.normal.z>.95 and face.center.z<.95:face.material_index=1
+    cube("Console power socket mount",(-.075,-.330,.950),(.09,.075,.026),shell,.007,root)
+    cylinder("Console power socket cap",(-.075,-.330,.967),.015,.008,rubber,False,32,root)
+    cube("Console driver control inset",(.078,-.13,1.020),(.134,.48,.012),inset,.009,root)
+    bezel=cube("Selector metallic aperture frame",(.078,-.270,1.032),(.104,.180,.018),alloy,.009,root)
+    cut(bezel,cube("Selector aperture cutter",(.078,-.270,1.07),(.075,.150,.12),None,.008))
+    rings=[]
+    for z,width,length in [(1.034,.036,.064),(1.047,.037,.061),(1.058,.030,.055),
+                           (1.069,.032,.052),(1.087,.021,.037),(1.103,.018,.024)]:
+        y=-.270-.018*(z-1.034)/.069
+        outline=[(-width+.008,-length),(-width,-length+.008),(-width,length-.008),
+                 (-width+.008,length),(width-.008,length),(width,length-.008),
+                 (width,-length+.008),(width-.008,-length)]
+        rings.append([(.078+x,y+dy,z) for x,dy in outline])
+    profile_loft("Selector folded leather gaiter",rings,leather,root)
+    cube("Selector padded grip",(.078,-.290,1.128),(.063,.078,.073),leather,.016,root)
+    for side in (-1,1):
+        cube("Selector satin side cheek",(.078+side*.0315,-.290,1.126),(.006,.064,.045),alloy,.008,root)
+    cylinder("Console rotary engine dial",(.078,-.112,1.036),.024,.020,alloy,False,48,root)
+    cylinder("Console engine dial dark face",(.078,-.112,1.048),.0195,.006,inset,False,48,root)
+    cube("Console mode roller base",(.078,-.026,1.030),(.052,.030,.012),inset,.004,root)
+    cube("Console drive mode roller",(.078,-.026,1.044),(.050,.027,.016),alloy,.005,root)
+    for y in (.042,.078):
+        cube("Console brake control key",(.078,y,1.029),(.053,.030,.012),inset,.004,root)
+        points=[(.078+.008*cos(tau*i/24),y+.008*sin(tau*i/24),1.0365) for i in range(24)]
+        rod("Console brake symbol ring",points,.001,markings,root,closed=True)
+    cube("Console armrest rigid support",(0,.255,1.014),(.312,.30,.052),shell,.015,root)
+    cube("Console armrest lid seam",(0,.255,1.042),(.318,.304,.008),rubber,.007,root)
+    cube("Console padded armrest lid",(0,.255,1.081),(.324,.308,.074),leather,.025,root)
+    for part in (body,deck,bezel):
+        for face in part.data.polygons:face.material_index=0
+        while len(part.data.materials)>1:part.data.materials.pop(index=1)
+
+
 def build_front_seat(root, side, base_finish, rail_finish):
     """Comfort-style padding with raised bolsters and a tapered shoulder."""
     leather=bpy.data.materials.get("Front seat charcoal leather") or material("Front seat charcoal leather",(.035,.039,.043),0,.58)
@@ -1324,8 +1388,7 @@ def build():
         endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
         rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
     cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
-    cube("Center tunnel and armrest", (0, -.006, .991), (.272, .811, .244), soft_dashboard, .065, root)
-    cube("Short gear selector", (0, -.240, 1.140), (.062, .081, .101), alloy, .023, root)
+    build_tunnel_console(root,alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):
         cube("Drawer face", (side * .309, 2.126, 1.013), (.596, .035, .262), alloy, .018, root)

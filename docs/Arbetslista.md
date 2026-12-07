@@ -1292,3 +1292,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Forma HT-9:s två framstolar med sidostöd, svank-/axelpartier och golvskenor. Synlig glipa mellan rygg och dyna rättad; käll-/export-QA utan fel, mått och tre Godot-jämförelser granskade. Form höjs ett steg till totalt 92/100. [Referenser och granskning](model-reviews/volva-ht9-front-seats-20261207.md).
 
 - [x] Bygg Sybertraks bakbänk med tre formade platser, tre nackstöd och bälteslås på gemensam sockel. Överlapp vid låsfäste rättat; käll-/export-QA utan fel, takfrigång, Godot-bilder och slutligt körprov granskade. Detaljer höjs ett steg till totalt 93/100. [Referenser och granskning](model-reviews/sybertrak-rear-bench-20261207.md).
+
+- [x] Bygg HT-9:s mittkonsol med separat växelväljare, reglage, vadderat lock och två försänkta mugghållare. Bottnarnas återgivning och oanvända materialplatser rättade; käll-/export-QA utan fel, 72 mm djup och tre Godot-jämförelser granskade. Konstruktion höjs ett steg till totalt 93/100. [Referenser och granskning](model-reviews/volva-ht9-tunnel-console-20261207.md).

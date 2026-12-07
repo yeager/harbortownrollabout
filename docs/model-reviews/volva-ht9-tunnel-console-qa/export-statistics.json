@@ -1,0 +1,18 @@
+{
+  "before": {
+    "mesh_resources": 64,
+    "mesh_instances": 64,
+    "unique_mesh_triangles": 176278,
+    "instanced_triangles": 176278,
+    "materials": 31,
+    "bytes": 12841116
+  },
+  "after": {
+    "mesh_resources": 70,
+    "mesh_instances": 70,
+    "unique_mesh_triangles": 181862,
+    "instanced_triangles": 181862,
+    "materials": 36,
+    "bytes": 13261040
+  }
+}
