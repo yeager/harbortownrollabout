@@ -1276,3 +1276,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Forma Sybertraks två framstolar med sidostöd, rundare dynor och ryggstöd, separata matta mittdelar samt skenor och sockel mot golvet. Korsande ändprofiler rättade; käll-/export-QA utan fel, samma-kamera-bilder och slutligt körprov passerade. Form höjs ett steg till totalt 91/100. [Referenser och kvarvarande sätesbrister](model-reviews/sybertrak-front-seats-20261207.md)
 
 - [x] Kör om hela bärgningsrundan med frö 3 på Godot 4.8 RC 2 och färsk profil. Båda hämtningarna och leveranserna, engångsbelöningar, omladdning i samma process samt återställning i en ny process passerade med exitkod 0. Tidigare sporadiska fel kvarstår som öppna. [Protokoll och avgränsning](recovery-verification-20261207.md).
+
+- [x] Runda Sprinteras karossknäckar och anslut lösa sidomarkeringsljus samt skiljevägg. Käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Betyget kvarstår på 91/100; front, fönster och bredd återstår. [Referens och granskning](model-reviews/sprintera-body-rounding-20261207.md).

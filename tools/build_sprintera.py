@@ -18,9 +18,25 @@ def section(y,width,bottom,shoulder,roof):
     side=[(0,roof),(.54,roof-.004),(.75,roof-.027),(.87,shoulder),
           (.94,shoulder-.053),(.984,shoulder-.117),(1,bottom+.32),
           (.972,bottom+.087),(.87,bottom)]
-    return [(x*width,y,z) for x,z in side]+[
-        (-x*width,y,z) for x,z in reversed(side[1:])
+    outline = [Vector((x*width, z)) for x,z in side] + [
+        Vector((-x*width, z)) for x,z in reversed(side[1:])
     ]
+    # Round each pressed-sheet transition in cross section before the longitudinal
+    # loft. Limit the trim to neighbouring edges so shallow bonnet sections do
+    # not fold over; retain the same point count at every station.
+    rounded = []
+    for index, corner in enumerate(outline):
+        previous = outline[index-1]
+        following = outline[(index+1) % len(outline)]
+        trim = min(.035, (previous-corner).length*.30,
+                   (following-corner).length*.30)
+        entry = corner + (previous-corner).normalized()*trim
+        exit = corner + (following-corner).normalized()*trim
+        for step in range(5):
+            t = step/4
+            point = entry.lerp(corner,t).lerp(corner.lerp(exit,t),t)
+            rounded.append((point.x,y,point.y))
+    return rounded
 
 
 def seat_textile():
@@ -218,7 +234,7 @@ def build():
         box("Cab inner door release",(side*.895,-.875,1.330),(.047,.112,.049),v.METAL,.008)
         box("Cab door pocket lip",(side*.883,-1.143,.935),(.076,.478,.070),trim,.011)
         box("Cargo rub strip",(side*1.045,.53,.734),(.070,2.86,.112),trim)
-        box("Amber side position marker",(side*1.086,2.407,.647),(.025,.108,.055),amber)
+        box("Amber side position marker",(side*1.061,2.407,.647),(.025,.108,.055),amber)
         lamp=box("Inset lamp housing",(side*.704,-2.889,1.058),(.438,.123,.16),trim)
         lamp.rotation_euler.z=side*.19
         lens=box("Swept LED headlamp",(side*.706,-2.955,1.072),(.387,.033,.116),v.HEADLAMP)
@@ -298,7 +314,7 @@ def build():
         cabin_pipe(f"Windscreen wiper arm {side_name}",[pivot+Vector((0,-.012,0)),elbow,rail[4]],
                    .010,trim)
 
-    box("Cab rubber floor",(0,-1.26,.743),(1.72,.99,.080),trim,.02)
+    box("Cab rubber floor",(0,-1.26,.743),(1.72,1.20,.080),trim,.02)
     box("Cargo partition",(0,-.624,1.56),(1.86,.086,1.62),upholstery,.02)
     box("Moulded dashboard lower beam",(0,-1.72,1.233),(1.70,.404,.17),trim,.034)
     box("Moulded dashboard top",(0,-1.741,1.343),(1.67,.318,.08),upholstery,.023)
