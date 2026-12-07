@@ -954,19 +954,22 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
         for center,height in [(.165,.270),(.680,.240)]:
             x=side*center;z=1.108 if center<.5 else 1.123
             cut(dashboard,cube("Dashboard outlet opening",(x,-.70,z),
-                               (.065,.30,height-.012),None,.008))
+                               (.071,.30,height-.006),None,.004))
             frame=cube("Dashboard vent metallic rim",(x,-.625,z),
-                       (.075,.070,height),alloy,.013,root)
+                       (.075,.070,height),alloy,.006,root)
             cut(frame,cube("Dashboard vent aperture",(x,-.625,z),
-                           (.051,.15,height-.032),None,.006))
-            for face in frame.data.polygons:face.material_index=0
+                           (.065,.15,height-.014),None,.003))
             while len(frame.data.materials)>1:frame.data.materials.pop(index=1)
+            frame.data.materials.append(vent_plastic)
+            frame.data.update()
+            for face in frame.data.polygons:
+                face.material_index=0 if face.center.y>=.028 else 1
             cube("Dashboard vent dark back",(x,-.662,z),
-                 (.056,.018,height-.024),vent_plastic,.007,root)
+                 (.070,.018,height-.010),vent_plastic,.004,root)
             count=12 if center<.5 else 10
             for index in range(count):
                 blade=cube("Dashboard vent horizontal vane",(x,-.638,z+(index-(count-1)/2)*.019),
-                           (.055,.039,.009),vent_plastic,.002,root)
+                           (.069,.039,.009),vent_plastic,.002,root)
                 blade.rotation_euler.x=.22
             cube("Dashboard vent adjusting tab",(x,-.609,z),(.028,.023,.017),alloy,.004,root)
     for face in dashboard.data.polygons:face.material_index=0

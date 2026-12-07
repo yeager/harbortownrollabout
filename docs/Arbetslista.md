@@ -1256,3 +1256,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Bygg Sybertraks nedre strålkastare med böjda hus, separata ljusceller och skyddsglas. Egna blinkersglas ersätter de automatiska rutorna som skymde lamporna. Körprov med dag/natt och blinkers, 384 frigångslägen, Blender-QA och spelbilder passerade. Betyget kvarstår på 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/sybertrak-headlamps-20261207.md)
 
 - [x] Förfina akutläkarbilens instrumentpanel med fyra försänkta luftutsläpp, lameller, justeringsgrepp och en sammanhängande mittsektion mot mittkonsolen. Dörrhandtagens överlapp rättade. Blender-källa, export och Godot-bilder passerade utan geometrifel; betyget kvarstår på 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-dashboard-vents-20261207.md)
+
+- [x] Förfina HT-9:s gallerramar med tunnare metallkant och matt plast invändigt. Käll- och export-QA utan fel samt tre kupévyer i Godot granskade. Betyget kvarstår på 89/100. [Granskning och bilder](model-reviews/volva-ht9-vent-trim-20261207.md)
