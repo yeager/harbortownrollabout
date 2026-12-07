@@ -7,7 +7,55 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_reference_vehicles import Vehicle, bpy, v
-from build_retro_van import radial_tire_mesh, trim
+from build_retro_van import trim
+
+
+def pickup_tire_mesh(radius):
+    """Build the sidewalls and recessed grooves as one closed tire casing."""
+    # Axial position, depth below the tread crown, influence of the shoulder sipes.
+    shoulder = [(0.113,.105,0),(.116,.073,0),(.115,.046,0),
+                (.109,.025,.10),(.100,.013,.72),(.090,.006,1),
+                (.077,.002,.90),(.068,.001,.55)]
+    crown = [(.061,.002,1),(.057,.011,0),(.050,.011,0),(.046,0,1),
+             (.025,0,1),(.020,.010,0),(.013,.010,0),(.009,0,1)]
+    profile = shoulder + crown + [(-x,depth,cut) for x,depth,cut in reversed(crown)]
+    profile += [(-x,depth,cut) for x,depth,cut in reversed(shoulder)]
+    profile += [(-.096,.125,0),(.096,.125,0)]
+    pitch_count = 36
+    slots = [(0,0),(.37,0),(.47,.010),(.62,.010),(.72,0)]
+    stride = pitch_count*len(slots)
+    vertices = []
+    for x,depth,cut in profile:
+        for pitch in range(pitch_count):
+            for offset,notch in slots:
+                angle = tau*(pitch+offset+1.6*x)/pitch_count
+                tread_radius = radius-depth-cut*notch
+                vertices.append((x,tread_radius*sin(angle),tread_radius*cos(angle)))
+    faces = []
+    for row in range(len(profile)):
+        next_row = (row+1)%len(profile)
+        for column in range(stride):
+            next_column = (column+1)%stride
+            faces.append((row*stride+column,next_row*stride+column,
+                          next_row*stride+next_column,row*stride+next_column))
+    mesh = bpy.data.meshes.new("Closed pickup casing with transverse tread blocks")
+    mesh.from_pydata(vertices,[],faces)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
+    uv = mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        row,column = divmod(face.index,stride)
+        for loop,(u,w) in zip(face.loop_indices,((column,row),(column,row+1),
+                (column+1,row+1),(column+1,row))):
+            uv.uv[loop].vector = (u/stride,w/len(profile))
+        # Keep the sloping groove walls readable; sidewalls remain smooth.
+        face.use_smooth = abs(profile[row][0]) > .100
+    mesh.materials.append(v.RUBBER)
+    return mesh
 
 
 def plate(model, name, outline, thickness, finish):
@@ -242,7 +290,7 @@ def build():
     emitter.inputs["Emission Color"].default_value = (.58,.76,1,1)
     emitter.inputs["Emission Strength"].default_value = 1.4
     radius = .445
-    tire_mesh = radial_tire_mesh(radius)
+    tire_mesh = pickup_tire_mesh(radius)
     front, rear = -1.8175, 1.8175
     m.box("Underfloor battery enclosure",(0,0,.43),(1.60,2.40,.24),polymer,.066)
     cabin_floor=m.box("Cab floor",(0,-.2925,.59),(1.83,2.455,.12),bedmat)

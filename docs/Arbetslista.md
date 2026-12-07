@@ -1250,3 +1250,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Bygg Sybertraks bakre hjulhus och rätta bakdäckens kontakt med flakgolvet. Alla fyra hjul klarar 384 provlägen; körprov, Blender-QA och spelbilder passerade. Konstruktion höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/sybertrak-rear-wheelhouse-20261207.md)
 
 - [x] Ersätt akutläkarbilens långa kupélister med fyra dörrpaneler, armstöd, öppningshandtag och statiska fönsterreglage. Blender-källa, export och Godot-bilder granskade utan geometrifel. Detaljer höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-doortrim-20261207.md)
+
+- [x] Gör Sybertraks slitbana tydligare med tvärgående urtag och läsbara block. Fyra hjul delar samma slutna däckstomme. Triangelantalet är oförändrat; körprov, 384 frigångslägen, Blender-QA och spelbilder passerade. Betyget kvarstår på 89/100. [Referenser och bilder](model-reviews/sybertrak-tread-20261207.md)
