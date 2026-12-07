@@ -936,13 +936,39 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
     vent_plastic=material("Matte air outlet plastic",(.025,.028,.031),0,.68)
     def stack_section(z,width,front,back,unused):
         radius=.018
-        return [(-width+radius,front,z),(width-radius,front,z),
-                (width,front-radius,z),(width,back+radius,z),
-                (width-radius,back,z),(-width+radius,back,z),
-                (-width,back+radius,z),(-width,front-radius,z)]
-    stack=mesh_from_rings("Integrated centre dashboard stack",
-        [(.960,.14,-.400,-.790,0),(1.000,.22,-.570,-.820,0),
-         (1.050,.25,-.650,-.870,0),(1.150,.25,-.690,-.900,0)],
+        points=[]
+        for x,y,a in [(width-radius,front-radius,pi/2),
+                      (width-radius,back+radius,0),
+                      (-width+radius,back+radius,-pi/2),
+                      (-width+radius,front-radius,-pi)]:
+            for i in range(5):
+                angle=a-i*pi/8
+                points.append((x+radius*cos(angle),y+radius*sin(angle),z))
+        return points
+    stations=[(.960,.14,-.400,-.790,0),(1.000,.22,-.570,-.820,0),
+              (1.050,.25,-.650,-.870,0),(1.150,.25,-.690,-.900,0)]
+    # Monotone cubic interpolation rounds the knee without overshooting its envelope.
+    slopes=[[0.0]*4 for _ in stations]
+    for column in range(1,5):
+        secants=[(b[column]-a[column])/(b[0]-a[0]) for a,b in zip(stations,stations[1:])]
+        slopes[0][column-1]=secants[0];slopes[-1][column-1]=secants[-1]
+        for i in range(1,len(stations)-1):
+            left,right=secants[i-1:i+1]
+            if left*right>0:
+                before=stations[i][0]-stations[i-1][0]
+                after=stations[i+1][0]-stations[i][0]
+                slopes[i][column-1]=3*(before+after)/((2*after+before)/left+(after+2*before)/right)
+    rings=[]
+    for i,(a,b) in enumerate(zip(stations,stations[1:])):
+        distance=b[0]-a[0]
+        for step in range(8):
+            t=step/8
+            values=[(2*t**3-3*t*t+1)*a[col]+(t**3-2*t*t+t)*distance*slopes[i][col-1]
+                    +(-2*t**3+3*t*t)*b[col]+(t**3-t*t)*distance*slopes[i+1][col-1]
+                    for col in range(1,5)]
+            rings.append((a[0]+t*distance,*values))
+    rings.append(stations[-1])
+    stack=mesh_from_rings("Integrated centre dashboard stack",rings,
         bezel,root,bevel=0,section=stack_section)
     for face in stack.data.polygons:face.use_smooth=False
     bpy.context.view_layer.objects.active=dashboard
