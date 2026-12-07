@@ -41,8 +41,8 @@ BODY = [
 def body_section(y, width, sill, shoulder, bonnet):
     half = [
         (.82, sill), (.92, sill + .025), (.975, sill + .09),
-        (.997, sill + .20), (1.0, .68), (.998, .83),
-        (.987, shoulder - .15), (.976, shoulder - .075),
+        (.984, sill + .20), (.988, .68), (.996, .83),
+        (1.0, shoulder - .15), (.976, shoulder - .075),
         (.944, shoulder), (.86, shoulder + .48*(bonnet-shoulder)),
         (.72, bonnet-.014), (.50, bonnet-.006), (.25, bonnet-.0015),
     ]
@@ -50,8 +50,30 @@ def body_section(y, width, sill, shoulder, bonnet):
     nose_blend = max(0.0, 1.0-(y-BODY[0][0])/.20)**2
     def point(fraction, z):
         return (fraction*width, y + .028*fraction*fraction*nose_blend, z)
-    return ([point(-x, z) for x,z in half] + [(0, y, bonnet)] +
-            [point(x, z) for x,z in reversed(half)])
+    section=[Vector((x*width,z)) for x,z in half]
+    section=[Vector((-p.x,p.y)) for p in section]+[Vector((0,bonnet))]+list(reversed(section))
+    rounded=[]
+    for previous,corner,following in zip(section[-1:]+section[:-1],section,section[1:]+section[:1]):
+        radius=min(.016,(previous-corner).length/3,(following-corner).length/3)
+        entry=corner+(previous-corner).normalized()*radius
+        exit=corner+(following-corner).normalized()*radius
+        for t in (0.,.5,1.):
+            p=(1-t)**2*entry+2*(1-t)*t*corner+t*t*exit
+            rounded.append(point(p.x/width,p.y))
+    return rounded
+
+
+def form_wheel_arch_lips(body):
+    """Integrate a shallow pressed flare into each existing arch, not an overlay."""
+    for vertex in body.data.vertices:
+        if abs(vertex.co.x)<.84:
+            continue
+        distance=min(abs(sqrt((vertex.co.y-axle)**2+(vertex.co.z-TIRE_RADIUS)**2)-.435) for axle in AXLES)
+        if distance<.075:
+            # Compact smooth falloff keeps the door and the arch continuous.
+            strength=.008*(1-(distance/.075)**2)**2
+            vertex.co.x+=strength*(1 if vertex.co.x>0 else -1)
+    body.data.update()
 
 
 def rounded_body_rings():
@@ -126,7 +148,7 @@ def side_decals(body, root, green, orange):
 
     def project(side, y, z):
         hit, point, normal, _ = shell.ray_cast(Vector((side * 2, y, z)), Vector((-side, 0, 0)))
-        return tuple(point + normal * .0014) if hit and abs(point.x) > .84 else None
+        return tuple(point + normal * .0045) if hit and abs(point.x) > .84 else None
 
     for side in (-1, 1):
         for row, (lower, upper) in enumerate(((.63, .825), (.829, 1.029))):
@@ -134,20 +156,56 @@ def side_decals(body, root, green, orange):
                 if (column + row) % 2:
                     continue
                 start = -2.10 + column * .52
-                rows = [[project(side, start + .508 * j / 24, lower + (upper - lower) * i / 8)
-                         for j in range(25)] for i in range(9)]
                 vertices, faces, points = [], [], {}
-                for i in range(8):
-                    for j in range(24):
-                        cell = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
-                        if None in cell:
+                def emit(y0,y1,z0,z1,depth=0):
+                    params=[(y0,z0),(y1,z0),(y1,z1),(y0,z1)]
+                    cell=[project(side,*p) for p in params]
+                    polygons=[cell] if None not in cell else []
+                    if None in cell:
+                        # Clip boundary triangles against the real panel opening;
+                        # skipping a whole grid cell leaves a staircase at the arch.
+                        for triangle in [(0,1,2),(0,2,3)]:
+                            clipped=[]
+                            for current,following in zip(triangle,triangle[1:]+triangle[:1]):
+                                if cell[current] is not None: clipped.append(cell[current])
+                                if (cell[current] is None)==(cell[following] is None): continue
+                                inside,outside=(current,following) if cell[current] is not None else (following,current)
+                                a,b=Vector(params[inside]),Vector(params[outside])
+                                hit=cell[inside]
+                                for _ in range(14):
+                                    middle=(a+b)*.5
+                                    sample=project(side,*middle)
+                                    if sample is None: b=middle
+                                    else: a,hit=middle,sample
+                                clipped.append(hit)
+                            if len(clipped)>=3: polygons.append(clipped)
+                    # Leave the same clear shut gap in the film as in the letters.
+                    split=[]
+                    for polygon in polygons:
+                        if max(v[1] for v in polygon)<=.167 or min(v[1] for v in polygon)>=.173:
+                            split.append(polygon)
                             continue
-                        for point in cell:
+                        for limit,less in [(.167,True),(.173,False)]:
+                            clipped=[]
+                            for a,b in zip(polygon,polygon[1:]+polygon[:1]):
+                                inside_a=a[1]<=limit if less else a[1]>=limit
+                                inside_b=b[1]<=limit if less else b[1]>=limit
+                                if inside_a: clipped.append(a)
+                                if inside_a!=inside_b:
+                                    t=(limit-a[1])/(b[1]-a[1])
+                                    clipped.append(tuple(Vector(a).lerp(Vector(b),t)))
+                            if len(clipped)>=3: split.append(clipped)
+                    for polygon in split:
+                        for point in polygon:
                             if point not in points:
-                                points[point] = len(vertices)
+                                points[point]=len(vertices)
                                 vertices.append(point)
-                        corners = tuple(points[point] for point in cell)
-                        faces.append(corners if side > 0 else corners[::-1])
+                        corners=tuple(points[point] for point in polygon)
+                        faces.append(corners if side>0 else corners[::-1])
+                for i in range(16):
+                    for j in range(48):
+                        emit(start+.508*j/48,start+.508*(j+1)/48,
+                             lower+(upper-lower)*i/16,lower+(upper-lower)*(i+1)/16)
                 if faces:
                     mesh = bpy.data.meshes.new("Projected reflector")
                     mesh.from_pydata(vertices, [], faces)
@@ -155,8 +213,7 @@ def side_decals(body, root, green, orange):
                     part = bpy.data.objects.new("Green reflective checker", mesh)
                     bpy.context.collection.objects.link(part)
                     part.parent = root
-                    backing = part.modifiers.new("Film against door skin", "SOLIDIFY")
-                    backing.thickness = .002
+                    # Reflective film is a single surface, with no visible sidewall at this scale.
         # The strip and its lettering sit on the door rocker between the wheel arches.
         cube("Orange rocker insert", (side * .921, -.018, .380), (.066, 1.89, .133), orange, .028, root)
         word = center_word(text_obj("Doctor side marking", "AKUTLÄKARE", (side * .95, .04, .506),
@@ -169,6 +226,16 @@ def side_decals(body, root, green, orange):
             target = project(side, location.y, location.z)
             if target:
                 vertex.co = inverse @ Vector(target)
+        # Printed letters stop at the physical shut joint between the two doors.
+        bm=bmesh.new();bm.from_mesh(word.data)
+        normal=frame.to_3x3().transposed()@Vector((0,1,0))
+        for cut_y in (.167,.173):
+            bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+                                  dist=1e-8,plane_co=inverse@Vector((0,cut_y,0)),plane_no=normal)
+        remove=[f for f in bm.faces if .167-1e-7<(frame@f.calc_center_median()).y<.173+1e-7]
+        bmesh.ops.delete(bm,geom=remove,context='FACES')
+        bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
+        bm.to_mesh(word.data);bm.free()
 
 
 
@@ -244,6 +311,8 @@ def build_tail_lamps(body, root, deep_red, red, white):
         mesh.from_pydata(verts, [], faces)
         bm = bmesh.new()
         bm.from_mesh(mesh)
+        bmesh.ops.delete(bm, geom=[edge for edge in bm.edges if not edge.link_faces], context="EDGES")
+        bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_edges], context="VERTS")
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.to_mesh(mesh)
         bm.free()
@@ -400,6 +469,8 @@ def build_headlamps(body, root, bezel, alloy, white):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(verts, [], faces)
         bm = bmesh.new(); bm.from_mesh(mesh)
+        bmesh.ops.delete(bm, geom=[edge for edge in bm.edges if not edge.link_faces], context="EDGES")
+        bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_edges], context="VERTS")
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.to_mesh(mesh); bm.free()
         part = bpy.data.objects.new(name, mesh)
@@ -459,6 +530,8 @@ def build_bumper_intakes(body, root, bezel, alloy, white):
         mesh.from_pydata(verts, [], faces)
         bm = bmesh.new()
         bm.from_mesh(mesh)
+        bmesh.ops.delete(bm, geom=[edge for edge in bm.edges if not edge.link_faces], context="EDGES")
+        bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_edges], context="VERTS")
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.to_mesh(mesh)
         bm.free()
@@ -479,10 +552,15 @@ def build_bumper_intakes(body, root, bezel, alloy, white):
         # A cup, rather than a solid block: open mouth and an inset dark back wall.
         centre_x = sum(x for x,z in boundary)/n
         centre_z = sum(z for x,z in boundary)/n
-        inner = []
-        for x,z in boundary:
-            direction = Vector((centre_x-x, centre_z-z)).normalized()
-            inner.append((x+.006*direction.x, z+.006*direction.y))
+        # A true perpendicular inset keeps the thick cup walls inside the cutout.
+        orientation=1 if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(boundary,boundary[1:]+boundary[:1]))>0 else -1
+        inner=[]
+        for previous,point,following in zip(boundary[-1:]+boundary[:-1],boundary,boundary[1:]+boundary[:1]):
+            previous,point,following=Vector(previous),Vector(point),Vector(following)
+            before=(point-previous).normalized();after=(following-point).normalized()
+            normal=orientation*Vector((-before.y,before.x))
+            bisector=(normal+orientation*Vector((-after.y,after.x))).normalized()
+            inner.append(tuple(point+bisector*(.006/bisector.dot(normal))))
         verts = [(x,y-.002,z) for (x,z),y in zip(inner,front)]
         verts += [(x,y+.084,z) for (x,z),y in zip(inner,front)]
         cup = make_mesh(name+" moulded inner walls", verts,
@@ -490,7 +568,7 @@ def build_bumper_intakes(body, root, bezel, alloy, white):
         solid = cup.modifiers.new("Duct wall thickness", "SOLIDIFY")
         solid.thickness = .004
         solid.offset = 0
-        rod(name+" mouth seal", [(x,y-.003,z) for (x,z),y in zip(boundary,front)],
+        rod(name+" mouth seal", [(x,y-.006,z) for (x,z),y in zip(boundary,front)],
             .0055, bezel, root, closed=True)
         bottom, top = min(z for x,z in boundary), max(z for x,z in boundary)
         for row in range(4):
@@ -513,6 +591,10 @@ def build_bumper_intakes(body, root, bezel, alloy, white):
 
 
 def build_front_fittings(body, root, yellow, bezel):
+    # Fit the small fittings to the finished skin, then drill their concealed seats.
+    bpy.context.view_layer.objects.active=body
+    for modifier in list(body.modifiers):
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
     bpy.context.view_layer.update()
     shell = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
 
@@ -557,8 +639,14 @@ def build_front_fittings(body, root, yellow, bezel):
         solid.thickness = .003
         solid.offset = 0
 
-        for x,z in [(side*.455,.704), (side*.873,.762)]:
+        for x,z in [(side*.455,.718), (side*.873,.762)]:
             point, normal = on_skin((x,-3,z), (0,1,0), 0)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.0155,depth=.03,
+                                                location=point-normal*.010)
+            pocket=bpy.context.object
+            pocket.name="Parking sensor recessed seat"
+            pocket.rotation_euler=normal.to_track_quat('Z','Y').to_euler()
+            cut(body,pocket)
             for name,radius,depth,offset,finish in [
                 ("Front parking sensor seal",.014,.004,.0005,bezel),
                 ("Painted front parking sensor",.0105,.004,.0035,yellow)]:
@@ -772,20 +860,26 @@ def build():
     upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
     display = material("Display glass", (.009, .032, .046), .08, .26, .15)
     body = mesh_from_rings("Stamped panels", rounded_body_rings(), yellow, root, bevel=0, section=body_section)
+    # The crowned end caps are non-planar; explicit fans avoid an ambiguous n-gon diagonal.
+    bm=bmesh.new();bm.from_mesh(body.data)
+    bmesh.ops.poke(bm,faces=[face for face in bm.faces if len(face.verts)>4])
+    bm.to_mesh(body.data);bm.free()
     for axle in AXLES:
         for side in (-1, 1):
             cutter = cylinder("Wheel housing cut", (side * .875, axle, TIRE_RADIUS), .424, .60,
                               None, vertices=56)
             cut(body, cutter)
+    form_wheel_arch_lips(body)
     cut(body, cube("Cabin volume", (0, .46, 1.31), (1.53, 3.19, 1.08), None, .13))
     cut(body, cube("Recess behind grille", (0, -2.49, .935), (1.01, .30, .326), None, .056))
     build_headlamps(body, root, bezel, alloy, white)
     build_bumper_intakes(body, root, bezel, alloy, white)
-    side_decals(body, root, green, orange)
     build_side_panel_joints(body, root, bezel)
     edge = body.modifiers.new("Stamped edge rounding", "BEVEL")
     edge.width = .008
     edge.segments = 2
+    edge.limit_method = "ANGLE"
+    edge.angle_limit = .52
     body.modifiers.new("Weighted body normals", "WEIGHTED_NORMAL")
 
     grille = cube("Recessed graphite grille frame", (0, -2.453, .935), (1.02, .070, .335), bezel, .033, root)
@@ -799,6 +893,7 @@ def build():
         cube("Satin grille vane", (slot * .047, y, .935), (.018, .080, .254 - .0015 * abs(slot)),
              bezel, .006, root)
     build_front_fittings(body, root, yellow, bezel)
+    side_decals(body, root, green, orange)
     cube("Number plate backing", (0, -2.506, .693), (.47, .026, .111), bezel, .010, root)
     cube("Number plate", (0, -2.523, .693), (.44, .012, .091), white, .008, root)
     reg = text_obj("Front fleet plate", "MED 90A", (0, -2.5325, .663), .061, bezel, root=root, flat=True)
@@ -930,6 +1025,8 @@ def finish_meshes(vehicle):
         for face in list(bm.faces):
             if face.calc_area() < 1e-9:
                 bm.faces.remove(face)
+        bmesh.ops.delete(bm, geom=[edge for edge in bm.edges if not edge.link_faces], context="EDGES")
+        bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_edges], context="VERTS")
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
         bm.to_mesh(mesh)
         bm.free()

@@ -1236,3 +1236,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Kartans platslista radbryts över kartans bredd redan vid öppning. Adressreglagen och avbrott verifierades i OpenGL på alla sju språk i båda surfplatteformaten.
   - När stadskartan öppnas med ett aktivt adressmål får gatuväljaren fokus. Handkontrollprovet verifierade att B stänger kartan med rutten kvar och att A på avbrottsknappen tar bort rutten. Fokusmarkeringen granskades i OpenGL.
   - Adressprovet ingår i byggkontrollen före export. Samma headless-kommando och loggkontroll passerade lokalt i Godot 4.7 dev5.
+
+- [x] Förfina Volva HT-9:s karossövergångar, foliekant runt hjulöppningen och givarsäten. Källan och spelfilen passerade modellkontrollen och slutexporten granskades i Godot 4.8 RC 2. Betyget behålls på 88/100; kupéform och takstolpar behöver mer arbete. [Granskning och accepterade varningar](model-reviews/volva-ht9-refinement-20261206.md#karossbearbetning-7-december)
