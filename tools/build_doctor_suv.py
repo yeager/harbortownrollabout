@@ -931,6 +931,31 @@ def build_wheels(root, bezel, alloy):
 
 
 
+def build_door_trim(root, bezel, upholstery, alloy):
+    """Four separate padded cards, with supported pulls and window controls."""
+    for side in (-1,1):
+        for front,center in [(True,-.36),(False,.70)]:
+            length=.98 if front else .94
+            cube("Interior door card",(side*.780,center,1.015),(.086,length,.370),
+                 bezel,.035,root)
+            cube("Padded door insert",(side*.733,center,1.067),(.030,length-.14,.155),
+                 upholstery,.023,root)
+            cube("Door armrest",(side*.707,center+.06,1.020),(.145,.53,.075),
+                 upholstery,.029,root)
+            cube("Window switch bezel",(side*.676,center-.08,1.061),(.075,.20,.020),
+                 bezel,.007,root)
+            for offset in ((-.045,.035) if front else (0,)):
+                cube("Window rocker switch",(side*.676,center-.08+offset,1.074),
+                     (.045,.046,.014),bezel,.004,root)
+            cube("Interior release recess",(side*.729,center-.21,1.160),
+                 (.036,.211,.075),bezel,.019,root)
+            rod("Interior release lever",[(side*.729,center-.28,1.160),
+                (side*.709,center-.24,1.160),(side*.709,center-.15,1.160),
+                (side*.727,center-.13,1.160)],.009,alloy,root)
+            cube("Door upper trim rail",(side*.773,center,1.207),(.100,length-.02,.029),
+                 alloy,.010,root)
+
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -1070,7 +1095,7 @@ def build():
                         upholstery, .075, root)
             back.rotation_euler.x = -.10
             cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
-        cube("Cabin side door trim", (side * .758, .33, .995), (.08, 2.46, .245), bezel, .034, root)
+    build_door_trim(root,bezel,upholstery,alloy)
     wheel_center = Vector((.45, -.464, 1.204))
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]

@@ -1248,3 +1248,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Flytta Sybertraks spegelvända vindrutetorkare till förarsidan. Samtliga sex delar kontrolleras efter export. Blender-QA, frigångsprov och spelbilder passerade; betyget kvarstår på 88/100. [Referens och bilder](model-reviews/sybertrak-wiper-20261207.md)
 
 - [x] Bygg Sybertraks bakre hjulhus och rätta bakdäckens kontakt med flakgolvet. Alla fyra hjul klarar 384 provlägen; körprov, Blender-QA och spelbilder passerade. Konstruktion höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/sybertrak-rear-wheelhouse-20261207.md)
+
+- [x] Ersätt akutläkarbilens långa kupélister med fyra dörrpaneler, armstöd, öppningshandtag och statiska fönsterreglage. Blender-källa, export och Godot-bilder granskade utan geometrifel. Detaljer höjs ett poäng till totalt 89/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-doortrim-20261207.md)
