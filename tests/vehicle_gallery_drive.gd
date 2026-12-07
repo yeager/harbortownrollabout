@@ -454,6 +454,28 @@ func check_driving(game) -> void:
 			printerr("The pickup steering wheel must be on the vehicle's left side")
 			quit(1)
 			return
+		if index == game.CHEVRAY_G20:
+			var lamps: Array = game.driven_turn_signals.left + game.driven_turn_signals.right
+			if game.driven_turn_signals.left.size() != 2 or game.driven_turn_signals.right.size() != 2 or not lamps.all(func(part: MeshInstance3D):
+				return String(part.get_parent().name).begins_with("Front indicator lens") or String(part.get_parent().name).begins_with("Tail lamp lens")):
+				printerr("Van indicators must use the four authored lenses")
+				quit(1)
+				return
+			for lamp: MeshInstance3D in lamps:
+				if String(lamp.get_parent().name).begins_with("Tail lamp lens"):
+					var flash := lamp.material_override as StandardMaterial3D
+					var base := (lamp.get_parent() as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+					if flash.emission.r <= flash.emission.g * 3 or base.albedo_color.r <= base.albedo_color.g * 3:
+						printerr("Van rear signals must flash red and retain their red unlit lenses")
+						quit(1)
+						return
+			for direction in [-1, 1]:
+				game.driven_turn_signals.advance(direction, 0.0, true)
+				if not game.driven_turn_signals.left.all(func(lamp: MeshInstance3D): return lamp.visible == (direction < 0)) or not game.driven_turn_signals.right.all(func(lamp: MeshInstance3D): return lamp.visible == (direction > 0)):
+					printerr("Van indicators must follow the selected side")
+					quit(1)
+					return
+			game.driven_turn_signals.advance(0.0, 0.0, false)
 		if index == game.SYBERTRAK:
 			var indicators: Array = game.driven_turn_signals.left + game.driven_turn_signals.right
 			if game.driven_turn_signals.left.size() != 2 or game.driven_turn_signals.right.size() != 2 or not indicators.all(func(part: MeshInstance3D):
@@ -897,8 +919,8 @@ func check_driving(game) -> void:
 				printerr("The speedometer did not follow actual motion on ", tile.text)
 				quit(1)
 				return
-		if index in [2, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.SYBERTRAK]:
-			var lens_pattern: String = {2: "Swept transparent headlamp cover*", game.MINI_CABRIO: "Projector lens*", game.MULTUM: "Lower headlight lens*", game.LADDER_TRUCK: "Headlamp projector lens*", game.CONTINENTALE: "Headlamp lens*", game.MATREX: "Swept headlamp lens*", game.HUNTSMAN: "Convex lamp lens*", game.SYBERTRAK: "Headlamp lens*"}.get(index, "Headlight lens*")
+		if index in [2, game.ELECTRIC_SEDAN, game.SHOPPER, game.REFUSE, game.QUATTRO, game.A_TRACTOR, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
+			var lens_pattern: String = {2: "Swept transparent headlamp cover*", game.MINI_CABRIO: "Projector lens*", game.MULTUM: "Lower headlight lens*", game.LADDER_TRUCK: "Headlamp projector lens*", game.CONTINENTALE: "Headlamp lens*", game.MATREX: "Swept headlamp lens*", game.HUNTSMAN: "Convex lamp lens*", game.CHEVRAY_G20: "Headlamp lens*", game.SYBERTRAK: "Headlamp lens*"}.get(index, "Headlight lens*")
 			var lenses: Array = game.vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 			var expected_lenses: int = {game.SHOPPER: 1, game.CONTINENTALE: 4}.get(index, 2)
 			if lenses.size() != expected_lenses or lenses.size() != game.headlights.size():
@@ -911,7 +933,7 @@ func check_driving(game) -> void:
 					printerr("Headlight beam offset from lens")
 					quit(1)
 					return
-		if index in [game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.SYBERTRAK]:
+		if index in [game.ELECTRIC_SEDAN, game.SHOPPER, game.MINI_CABRIO, game.MONSTER_TRUCK, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.LADDER_TRUCK, game.CONTINENTALE, game.MATREX, game.HUNTSMAN, game.CHEVRAY_G20, game.SYBERTRAK]:
 			for night in [true,false]:
 				game.time_mode = 1 if night else 0
 				game._update_daylight(0)

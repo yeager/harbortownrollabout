@@ -66,6 +66,13 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 		return
 	# On these machines the lamp locations need not be near the ends of the vehicle bounds.
 	var model_name := model.scene_file_path.get_file()
+	if model_name == "chevray_g20.glb":
+		for pattern in ["Front indicator lens*", "Tail lamp lens*"]:
+			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				var side := -1 if actor.to_local(lens.global_position).x < 0.0 else 1
+				# The original US-style rear cluster flashes red; retain its unlit red lens.
+				use_existing_lens(lens, side, false, Color("#ff3030") if pattern.begins_with("Tail") else ON_COLOR)
+		return
 	var authored_lenses := {
 		"classic_moped.glb": ["Dakota indicator lens*"],
 		"teslo_sybertrak.glb": ["Front side amber marker*", "Rear indicator lens*"],
@@ -129,16 +136,21 @@ func _is_indicator_lens(label: String) -> bool:
 			return true
 	return false
 
-func use_existing_lens(lens: MeshInstance3D, side: int, center_overlay := false) -> void:
+func use_existing_lens(lens: MeshInstance3D, side: int, center_overlay := false, flash_color := Color.TRANSPARENT) -> void:
 	var lit := MeshInstance3D.new()
 	lit.name = "Amber flash"
 	lit.mesh = lens.mesh
 	lit.material_override = amber
+	if flash_color.a > 0.0:
+		var custom_flash := amber.duplicate() as StandardMaterial3D
+		custom_flash.albedo_color = flash_color
+		custom_flash.emission = flash_color
+		lit.material_override = custom_flash
 	lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lit.scale = Vector3.ONE * 1.005
 	if center_overlay:
 		lit.position = lens.get_aabb().get_center() * (Vector3.ONE - lit.scale)
-	if not String(lens.name).begins_with("Taxi rear indicator lens"):
+	if flash_color.a == 0.0 and not String(lens.name).begins_with("Taxi rear indicator lens"):
 		lens.material_override = housing
 	lens.add_child(lit)
 	_track(lit, side)

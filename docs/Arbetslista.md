@@ -1266,3 +1266,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Rätta HT-9:s skärmnederkant och bygg hemknapp samt separat knapprad med volymvred och geometriska symboler. Käll- och export-QA utan fel, material/trådnät och två Godot-vyer granskade. Detaljer höjs ett steg till totalt 90/100. [Referenser, bilder och kvarvarande brister](model-reviews/volva-ht9-centre-controls-20261207.md)
 
 - [x] Bygg Sybertraks två försänkta mugghållare med gripstöd och separat matt armstöd. Konsolens UV och materialplatser städade; käll-/export-QA utan fel, Godot-vyer och ordinarie körprov passerade. Detaljer höjs ett steg till totalt 90/100. [Referenser och bilder](model-reviews/sybertrak-console-20261207.md)
+
+- [x] Rätta Chevrays lampglas till H6054-proportioner och bygg räfflor, låsring samt försänkt monteringsficka. Egna blinkersglas ersätter extrablock, med röda bakre signaler. Käll-/export-QA utan fel, Godot-bilder, körprov med dag/natt och blinkers samt trafikens regressionsprov passerade. Betyget kvarstår på 90/100. [Referenser och kvarvarande optikbrister](model-reviews/chevray-headlamps-20261207.md)

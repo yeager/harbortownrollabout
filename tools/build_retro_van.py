@@ -114,6 +114,55 @@ def radial_tire_mesh(radius):
     return mesh
 
 
+def sealed_beam(model, side, chrome):
+    """H6054-size glass with integral vertical optical ribs and a retaining rim."""
+    from math import sqrt
+    from build_doctor_suv import cut
+    x=side*.743;z=1.040
+    surround=model.box("Headlamp bucket",(x,-2.544,1.026),(.358,.095,.284),chrome,.018)
+    cut(surround,v.cube("Headlamp surround aperture",(x,-2.544,z),(.246,.20,.198),None,.014))
+    model.box("Sealed beam dark mounting pocket",(x,-2.566,z),(.238,.050,.190),v.BLACK,.012)
+    rim=model.box("Sealed beam retaining rim",(x,-2.603,z),(.2188,.030,.1608),chrome,.011)
+    cut(rim,v.cube("Retaining rim opening",(x,-2.603,z),(.1958,.10,.1378),None,.008))
+    optic=v.material("Prismatic sealed beam glass",(.64,.69,.70),0,.22)
+    width,height=.2008,.1428
+    cols,rows=40,8
+    vertices=[]
+    for back in [False,True]:
+        for row in range(rows+1):
+            dz=(row/rows*2-1)*height/2
+            radius=.010
+            edge=width/2 if abs(dz)<=height/2-radius else width/2-radius+sqrt(max(0,radius**2-(abs(dz)-(height/2-radius))**2))
+            for col in range(cols+1):
+                dx=(col/cols*2-1)*edge
+                crown=.003*(1-(dx/(width/2))**2)*(1-(dz/(height/2))**2)
+                flute=.0013*(1-cos(tau*dx/.010))
+                y=-2.602 if back else -2.624-crown+flute
+                vertices.append((x+dx,y,z+dz))
+    stride=cols+1;layer=stride*(rows+1);faces=[]
+    for row in range(rows):
+        for col in range(cols):
+            a=row*stride+col
+            faces.append((a,a+1,a+stride+1,a+stride))
+            faces.append((a+layer,a+stride+layer,a+stride+1+layer,a+1+layer))
+    perimeter=list(range(stride))+[r*stride+cols for r in range(1,rows+1)]
+    perimeter+=list(range(rows*stride+cols-1,rows*stride-1,-1))+[r*stride for r in range(rows-1,0,-1)]
+    for a,b in zip(perimeter,perimeter[1:]+perimeter[:1]):faces.append((a,a+layer,b+layer,b))
+    mesh=bpy.data.meshes.new("Closed H6054 optical surface");mesh.from_pydata(vertices,[],faces);mesh.update()
+    lens=bpy.data.objects.new("Headlamp lens",mesh);bpy.context.collection.objects.link(lens)
+    lens.parent=model.root;mesh.materials.append(optic)
+    import bmesh
+    bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+    for part in [surround,rim,lens]:
+        for face in part.data.polygons:face.material_index=0
+        while len(part.data.materials)>1:part.data.materials.pop(index=1)
+        bpy.ops.object.select_all(action="DESELECT");part.select_set(True);bpy.context.view_layer.objects.active=part
+        bpy.ops.object.mode_set(mode="EDIT");bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.quads_convert_to_tris(quad_method="BEAUTY",ngon_method="BEAUTY")
+        bpy.ops.uv.smart_project(angle_limit=.8,island_margin=.015)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def build():
     m = Vehicle("Chevray G-20 Midnight Canyon", (.0086,.0116,.0343))
     chrome = v.material("Polished brightwork", (.68,.72,.78), .88,.22)
@@ -224,10 +273,7 @@ def build():
         m.box("Tail lamp lens",(side*.828,2.55,1.086),(.176,.028,.163),m.red)
         m.box("Reverse lamp lens",(side*.828,2.55,.974),(.176,.028,.044),v.HEADLAMP)
         m.box("Front indicator lens",(side*.743,-2.553,.846),(.257,.043,.082),m.orange)
-        m.box("Headlamp bucket",(side*.743,-2.544,1.026),(.358,.095,.284),chrome)
-        m.box("Headlamp lens",(side*.743,-2.603,1.04),(.264,.031,.167),v.HEADLAMP)
-        for rib in range(5):
-            m.box("Sealed beam prism",(side*.743+(rib-2)*.038,-2.62,1.04),(.006,.006,.14),chrome)
+        sealed_beam(m,side,chrome)
         m.box("Cab seat cushion",(side*.48,-1.06,1.21),(.49,.46,.12),v.DARK)
         seat = m.box("Cab seat back",(side*.48,-.88,1.49),(.47,.13,.54),v.DARK)
         seat.rotation_euler.x = -.14
