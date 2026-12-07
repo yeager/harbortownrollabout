@@ -493,6 +493,16 @@ def build():
         clean_panel(housing)
         clean_panel(reflector)
     clean_panel(hull,merge_distance=.00005)
+    # Boolean cutter faces carry flat shading into the skin. Restore one
+    # consistent surface while keeping steep aperture walls sharply separated.
+    shading=bmesh.new()
+    shading.from_mesh(hull.data)
+    for face in shading.faces:
+        face.smooth=True
+    for edge in shading.edges:
+        edge.smooth=edge.is_manifold and edge.calc_face_angle(0)<math.radians(35)
+    shading.to_mesh(hull.data)
+    shading.free()
     box("Rear step bumper",(0,2.96,.436),(1.947,.247,.165),trim,.049)
     box("Rear cargo door latch backing",(.269,2.971,1.153),(.247,.034,.105),trim,.016)
     box("Rear cargo door handle",(.267,2.999,1.157),(.179,.037,.048),trim,.011)

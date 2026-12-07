@@ -1,0 +1,16 @@
+{
+  "before": {
+    "geometry": "a765fdb01f3b3e5590a9a9d88a1df782aafedd1ac63a3da03b2583e8944fa6fa",
+    "uv": "25f39b9f47e76de0fe658e58d85626b7d27dbc6d1ed9bb5a643c338c829380b8",
+    "smooth": 12556,
+    "faces": 16668,
+    "sharp": 0
+  },
+  "after": {
+    "geometry": "a765fdb01f3b3e5590a9a9d88a1df782aafedd1ac63a3da03b2583e8944fa6fa",
+    "uv": "25f39b9f47e76de0fe658e58d85626b7d27dbc6d1ed9bb5a643c338c829380b8",
+    "smooth": 16668,
+    "faces": 16668,
+    "sharp": 4026
+  }
+}
