@@ -1284,3 +1284,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Bygg Chevrays öppna grill med karossurtag, separat kanal, försänkt kylaryta och monteringsstöd. Sammanfallande väggar och löst emblem rättade; käll-/export-QA utan fel, stråldjup, Godot-vyer och ordinarie körprov passerade. Konstruktion höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/chevray-grille-20261207.md).
 
 - [x] Ge Sybertraks stålpaneler en exporterbar riktningslös ytstruktur och metrisk UV-skala. Extra UV-lager i stötfångaren rensat; käll-/export-QA utan fel, texturkanaler, Godot-import, spelbilder och körprov granskade. Betyget kvarstår på 91/100 eftersom mörkersikten behöver förbättras. [Referenser och granskning](model-reviews/sybertrak-steel-20261207.md).
+
+- [x] Forma HT-9:s ytterbackspeglar med försänkt glas, gummikanter och ytpassad dekor. Genomskärning i dekoren rättad; käll-/export-QA utan fel, frigångsmått och jämförbara Godot-bilder granskade. Betyget kvarstår på 91/100. [Referens och granskning](model-reviews/volva-ht9-mirrors-20261207.md).

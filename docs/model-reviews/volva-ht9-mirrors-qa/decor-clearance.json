@@ -1,0 +1,26 @@
+[
+  {
+    "part": "Mirror orange safety film",
+    "sampled_faces": 255,
+    "min_front_clearance_m": 0.0029343366622924805,
+    "max_front_clearance_m": 0.0035001039505004883
+  },
+  {
+    "part": "Mirror indicator lens",
+    "sampled_faces": 256,
+    "min_front_clearance_m": 0.0030373334884643555,
+    "max_front_clearance_m": 0.0035001039505004883
+  },
+  {
+    "part": "Mirror orange safety film.001",
+    "sampled_faces": 255,
+    "min_front_clearance_m": 0.0029344558715820312,
+    "max_front_clearance_m": 0.0035001039505004883
+  },
+  {
+    "part": "Mirror indicator lens.001",
+    "sampled_faces": 256,
+    "min_front_clearance_m": 0.0030374526977539062,
+    "max_front_clearance_m": 0.0035001039505004883
+  }
+]

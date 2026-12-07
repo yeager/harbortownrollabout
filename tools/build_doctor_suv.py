@@ -11,7 +11,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import (BLUE_LAMP, DARK, METAL, RUBBER, OUT_DIR, SOURCE_DIR, attach, clear_scene,
-                            cube, cylinder, export_vehicle, material, mesh_from_rings, text_obj)
+                            cube, cylinder, export_vehicle, material, mesh_from_rings, profile_loft, text_obj)
 from build_track_coupe import grid, tube
 from batch_static_glb import batch_static_glb
 
@@ -1070,6 +1070,63 @@ def build_door_trim(root, bezel, upholstery, alloy):
                  alloy,.010,root)
 
 
+def build_door_mirror(root, side, bezel, orange):
+    """Form the mirror cup around a recessed, independently finished glass."""
+    outline=[Vector(point) for point in [(-.071,-.036),(-.055,-.052),(.043,-.050),
+              (.075,-.028),(.076,.031),(.047,.054),(-.045,.055),(-.073,.033)]]
+    contour=[]
+    for previous,corner,following in zip(outline[-1:]+outline[:-1],outline,outline[1:]+outline[:1]):
+        radius=min(.012,(previous-corner).length/3,(following-corner).length/3)
+        entry=corner+(previous-corner).normalized()*radius
+        exit=corner+(following-corner).normalized()*radius
+        for step in range(5):
+            t=step/4
+            contour.append(entry.lerp(corner,t).lerp(corner.lerp(exit,t),t))
+    def ring(y,scale):
+        return [(side*(.997+point.x*scale),y,1.24+point.y*scale) for point in contour]
+    shell=profile_loft("Mirror body",[ring(y,scale) for y,scale in [
+        (-1.033,.22),(-1.026,.52),(-1.002,.86),(-.968,1),(-.855,1),(-.831,.98)]],bezel,root)
+    cut(shell,profile_loft("Mirror glass pocket",[ring(-.875,.83),ring(-.780,.83)],bezel,root))
+    silver=bpy.data.materials.get("Mirror reflective silver") or material("Mirror reflective silver",(.73,.79,.82),1,.06)
+    profile_loft("Door mirror glass",[ring(-.841,.81),ring(-.835,.81)],silver,root)
+    rod("Mirror glass edge gasket",ring(-.833,.82),.0015,bezel,root,closed=True)
+    mount=cylinder("Mirror glass backing mount",(side*.997,-.858,1.24),.032,.040,bezel,False,24,root)
+    mount.rotation_euler.x=pi/2
+
+    def ribbon(name,low,high,finish):
+        points=[]
+        # Sample in both directions: a single vertical span cuts through
+        # the curved cup between its end points, even when both hit the shell.
+        columns=32
+        rows=8
+        for row in range(rows+1):
+            z=low+(high-low)*row/rows
+            for index in range(columns+1):
+                x=-.055+.110*index/columns
+                hit,point,_,_=shell.ray_cast((side*(.997+x),-1.20,1.24+z),(0,1,0))
+                if not hit:raise ValueError(f"Mirror ribbon misses shell: {x}, {z}")
+                points.append(point)
+        count=len(points)
+        verts=[point+Vector((0,-offset,0)) for offset in (.0035,.0015) for point in points]
+        faces=[]
+        stride=columns+1
+        for row in range(rows):
+            for index in range(columns):
+                a=row*stride+index;b=a+1;c=b+stride;d=a+stride
+                faces.extend([(a,b,c,d),(count+d,count+c,count+b,count+a)])
+        boundary=(list(range(stride))+
+                  [row*stride+columns for row in range(1,rows+1)]+
+                  list(range(rows*stride+columns-1,rows*stride-1,-1))+
+                  [row*stride for row in range(rows-1,0,-1)])
+        for a,b in zip(boundary,boundary[1:]+boundary[:1]):
+            faces.append((a,count+a,count+b,b))
+        mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.materials.append(finish)
+        obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj);attach(obj,root)
+    ribbon("Mirror orange safety film",-.032,-.010,orange)
+    lens=bpy.data.materials.get("Mirror opal signal lens") or material("Mirror opal signal lens",(.63,.70,.72),.04,.24)
+    ribbon("Mirror indicator lens",-.004,.003,lens)
+
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -1164,9 +1221,7 @@ def build():
              (.061, .113, .095), bezel, .015, root)
         rod("Door mirror support neck", [(side * .913, -.93, 1.205),
             (side * .961, -.93, 1.221)], .027, bezel, root)
-        cube("Mirror body", (side * .997, -.93, 1.24), (.154, .207, .115), bezel, .042, root)
-        cube("Mirror orange stripe", (side * .998, -.984, 1.212), (.155, .111, .023), orange, .008, root)
-        cube("Door mirror glass", (side * .994, -.821, 1.245), (.119, .014, .079), alloy, .007, root)
+        build_door_mirror(root,side,bezel,orange)
     for index, name in [(0, "Raked front windscreen"), (-1, "Tailgate glass")]:
         lower, upper = bottom[index], top[index]
         rows = []
