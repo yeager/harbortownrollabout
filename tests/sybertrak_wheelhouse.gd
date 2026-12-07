@@ -10,6 +10,13 @@ func run() -> void:
  root.add_child(stage)
  var car := (load("res://vehicles/teslo_sybertrak.glb") as PackedScene).instantiate() as Node3D
  stage.add_child(car)
+ # Model coordinates face +Z; after the game's half-turn +X is the left side.
+ for name in ["Wiper spindle cap", "Wiper arm heel", "Wiper arm", "Wiper blade backbone", "Wiper rubber lip", "Wiper blade coupling"]:
+  var part := car.find_child(name,true,false) as MeshInstance3D
+  if not part or car.to_local(part.to_global(part.get_aabb().get_center())).x < .75:
+   printerr("Wiper part is missing or on the passenger side: ",name)
+   quit(1)
+   return
  var fixed_count := 0
  var liner_count := 0
  for part: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):

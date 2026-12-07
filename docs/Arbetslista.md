@@ -1244,3 +1244,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Förfina lägst betygsatta Teslo Sybertraks förarplats: formad ratt med reglage, vänster förarplats och kupékamera samt upphängd broms och golvmonterad gaspedal. Blender- och Godot-granskning samt kör- och rattlutningsprov passerade. Betyget höjs från 87 till 88/100. [Bilder, referenser och återstående brister](model-reviews/sybertrak-controls-20261207.md)
 
 - [x] Prova Sybertraks främre hjulhus: 368 styr-/rullningslägen och båda pedalplattorna klarar frigångskontrollen. Ordinarie körprov och spelbilder granskade. Betyget kvarstår på 88/100. Källans plana n-gons är uppmätta och accepterade, och oanvända materialplatser är borttagna. [Granskning](model-reviews/sybertrak-wheelhouse-20261207.md)
+
+- [x] Flytta Sybertraks spegelvända vindrutetorkare till förarsidan. Samtliga sex delar kontrolleras efter export. Blender-QA, frigångsprov och spelbilder passerade; betyget kvarstår på 88/100. [Referens och bilder](model-reviews/sybertrak-wiper-20261207.md)

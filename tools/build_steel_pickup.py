@@ -335,13 +335,13 @@ def build():
         (.899,.936,1.335),(-.899,.936,1.335)],(0,-.016,0),glass)
     m.box("Cab rear bulkhead",(0,.935,1.183),(1.78,.056,.269),steel)
     # The long blade parks along the left edge of the windshield.
-    spindle = m.disc("Wiper spindle cap",(-.897,-1.929,1.399),.032,.028,polymer,segments=20)
+    spindle = m.disc("Wiper spindle cap",(.897,-1.929,1.399),.032,.028,polymer,segments=20)
     spindle.rotation_euler.x = .434
-    trim(m,"Wiper arm heel",(-.897,-1.929,1.411),(-.898,-1.788,1.491),.018,polymer)
-    trim(m,"Wiper arm",(-.898,-1.788,1.491),(-.873,-1.310,1.711),.011,polymer)
-    trim(m,"Wiper blade backbone",(-.921,-1.849,1.453),(-.835,-.786,1.946),.009,polymer)
-    trim(m,"Wiper rubber lip",(-.921,-1.846,1.440),(-.835,-.783,1.933),.007,v.BLACK)
-    trim(m,"Wiper blade coupling",(-.873,-1.310,1.711),(-.877,-1.310,1.690),.018,polymer)
+    trim(m,"Wiper arm heel",(.897,-1.929,1.411),(.898,-1.788,1.491),.018,polymer)
+    trim(m,"Wiper arm",(.898,-1.788,1.491),(.873,-1.310,1.711),.011,polymer)
+    trim(m,"Wiper blade backbone",(.921,-1.849,1.453),(.835,-.786,1.946),.009,polymer)
+    trim(m,"Wiper rubber lip",(.921,-1.846,1.440),(.835,-.783,1.933),.007,v.BLACK)
+    trim(m,"Wiper blade coupling",(.873,-1.310,1.711),(.877,-1.310,1.690),.018,polymer)
     m.box("Instrument shelf",(0,-1.53,1.239),(1.77,.52,.139),polymer,.038)
     screen = m.box("Central display",(0,-1.355,1.381),(.475,.047,.259),v.BLACK,.020)
     screen.rotation_euler.x = -.18
