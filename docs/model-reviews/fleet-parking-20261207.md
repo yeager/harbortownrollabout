@@ -62,3 +62,17 @@ Fyra kantnära brunnar återanvänder arbetsområdets befintliga detaljerade mod
 Betyg **91/100** (23 + 23 + 17 + 18 + 10): detaljnivån höjs ett steg. Gångmiljö, grön anslutning och mer varierad beläggning återstår till 99. Detta ändrar inte övriga objekts betyg.
 
 Det utökade parkeringsprovet kontrollerar att alla fyra brunnar finns, att nedåtriktade strålar genom öppningarna inte träffar asfalt och att ytan fortfarande är körbar i rätt höjd. Alla sex motoriserade utfarter och tidigare dörr-/frigångsprov passerade. Nya när- och översiktsbilder granskades i Godot. Även väder-/årstidsprovet passerade efter ändringen. [Parkeringslogg](fleet-parking-drains-20261207/fleet.log).
+
+## Uppföljning: fogad kantsten
+
+De två 44 meter långa synliga kantblocken har ersatts med 88 separata enmetersmoduler: 992 mm sten och 8 mm fog, med 20 mm fas på båda överkanterna. Samtliga stenar delar ett slutet nät med 20 trianglar och ett material via en MultiMesh. De tidigare enkla kollisionsblocken finns kvar på samma plats och är dolda. Körutrymmet ändras inte.
+
+[Benders produktbilder av betongkantsten](https://www.benders.se/sortiment/mark/kant-block-plint/) och [slät kantsten hos Allt i Mark](https://www.alltimark.se/produkter/kantsten-betong/kantsten-betong/) användes för inspiration till separata moduler, grå betong och fasade kanter. Spelmodulernas mått är egna och kopierar inte en viss produkt.
+
+![Före](fleet-parking-kerbs-20261207/before.png)
+
+![Efter med fogar och fasningar](fleet-parking-kerbs-20261207/after.png)
+
+Nätkontrollen verifierade 20 icke-degenererade trianglar, 30 unika kanter med exakt två angränsande trianglar och korrekt orientering mot normalerna. Ordinarie parkeringsprov med sex motoriserade utfarter passerade. Bilden granskades i Godot 4.8 RC 2 från samma kamera som före. [Geometriloggen](fleet-parking-kerbs-20261207/mesh.log) · [Parkeringsprovet](fleet-parking-kerbs-20261207/fleet.log).
+
+Betyget kvarstår på **91/100** (23 + 23 + 17 + 18 + 10). Kantstenen är tydligare konstruerad i närbild, men ändringen räcker inte för ett högre helhetsbetyg. Gångbanornas stora obrutna ytor och grönområdets anslutning återstår.

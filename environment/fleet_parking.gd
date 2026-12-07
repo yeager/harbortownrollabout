@@ -33,8 +33,10 @@ func build(world: Node3D) -> void:
 		var path: MeshInstance3D = world._make_driving_surface("Fleet parking footpath",
 			Vector3(1.5,.265,SITE.size.y),Vector3(x,-.0675,SITE.get_center().y),Color.WHITE,true,self)
 		path.material_override = world.sidewalk_finish
-		world._make_roadside_solid("Fleet parking kerb",Vector3(.16,.16,SITE.size.y),
+		var guard: MeshInstance3D = world._make_roadside_solid("Fleet parking kerb",Vector3(.16,.16,SITE.size.y),
 			Vector3(x+.67 if x < -80 else x-.67,.025,SITE.get_center().y),Color("#aaa79e"),true,self)
+		guard.hide()
+	_build_kerb_stones(world)
 	# Eight generous ten-metre stalls, separated by 2.5 m pedestrian gaps.
 	for bank in [-86.0,-63.5]:
 		for row in ROWS:
@@ -92,3 +94,47 @@ func _pavement_mesh() -> ArrayMesh:
 		var middle := strip.get_center()-SITE.get_center()
 		surface.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(middle.x,0,middle.y)))
 	return surface.commit()
+
+func _build_kerb_stones(world: Node3D) -> void:
+	var stones := MultiMeshInstance3D.new()
+	stones.name = "Fleet parking jointed kerbstones"
+	var copies := MultiMesh.new()
+	copies.transform_format = MultiMesh.TRANSFORM_3D
+	copies.mesh = _kerb_mesh()
+	copies.instance_count = 88
+	for bank in 2:
+		var x := -92.08 if bank == 0 else -56.92
+		for stone in 44:
+			copies.set_instance_transform(bank*44+stone,Transform3D(Basis.IDENTITY,
+				Vector3(x,.025,SITE.position.y+stone+.5)))
+	stones.multimesh = copies
+	stones.material_override = world._material(Color("#aaa79e"),.9,false,"mineral")
+	add_child(stones)
+
+func _kerb_mesh() -> ArrayMesh:
+	# One-metre modules with an 8 mm joint and a 20 mm bevel on both top edges.
+	var section := PackedVector2Array([Vector2(-.08,-.08),Vector2(.08,-.08),
+		Vector2(.08,.06),Vector2(.06,.08),Vector2(-.06,.08),Vector2(-.08,.06)])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for edge in section.size():
+		var a := section[edge]
+		var b := section[(edge+1)%section.size()]
+		var normal := Vector3(b.y-a.y,a.x-b.x,0).normalized()
+		var corners := [Vector3(a.x,a.y,-.496),Vector3(b.x,b.y,-.496),
+			Vector3(b.x,b.y,.496),Vector3(a.x,a.y,.496)]
+		_kerb_triangle(surface,corners[0],corners[1],corners[2],normal)
+		_kerb_triangle(surface,corners[0],corners[2],corners[3],normal)
+	for side in [-1,1]:
+		for i in range(1,section.size()-1):
+			_kerb_triangle(surface,Vector3(section[0].x,section[0].y,side*.496),
+				Vector3(section[i].x,section[i].y,side*.496),
+				Vector3(section[i+1].x,section[i+1].y,side*.496),Vector3(0,0,side))
+	return surface.commit()
+
+func _kerb_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
+	var vertices := [a,b,c] if (b-a).cross(c-a).dot(normal)<0 else [a,c,b]
+	for vertex: Vector3 in vertices:
+		surface.set_normal(normal)
+		surface.set_uv(Vector2(vertex.x,vertex.z))
+		surface.add_vertex(vertex)
