@@ -367,6 +367,49 @@ def centre_console(m):
     m.box("Armrest lid lower seam",(0,-.165,.914),(.279,.414,.010),v.BLACK,.004)
 
 
+def front_seat(m, side, y, polymer, rail_finish):
+    """Continuous padded surfaces with lateral bolsters and floor-mounted slides."""
+    upholstery=bpy.data.materials.get("Charcoal seat upholstery") or v.material("Charcoal seat upholstery",(.045,.049,.054),0,.74)
+    centre=bpy.data.materials.get("Seat centre upholstery") or v.material("Seat centre upholstery",(.035,.039,.043),0,.82)
+    x=side*.46
+    cushions=[]
+    for dy,w,top,bottom,rise in [(-.24,.19,.810,.780,.010),(-.22,.25,.850,.763,.018),
+              (-.16,.265,.870,.758,.026),(.08,.26,.870,.758,.030),
+              (.19,.23,.862,.771,.023),(.24,.18,.825,.795,.010)]:
+        corner=min(.025,(top-bottom)*.24)
+        profile=[(-.84,bottom),(-.98,bottom+corner),(-1,top-corner),
+                 (-.94,top+rise*.6),(-.76,top+rise),(-.60,top+.004),
+                 (-.30,top-.002),(0,top),(.30,top-.002),(.60,top+.004),
+                 (.76,top+rise),(.94,top+rise*.6),(1,top-corner),
+                 (.98,bottom+corner),(.84,bottom)]
+        cushions.append([(x+fraction*w,y+dy,z) for fraction,z in profile])
+    cushion=v.profile_loft("Front contoured seat cushion",cushions,upholstery,m.root,unwrap=True)
+    backs=[]
+    for z,w in [(.868,.18),(.91,.23),(.99,.255),(1.15,.255),
+                (1.28,.235),(1.35,.215),(1.37,.17)]:
+        cy=y+.205+.15*(z-1.13)
+        profile=[(-.85,.075),(-1,.040),(-1,-.025),(-.90,-.085),
+                 (-.72,-.120),(-.57,-.090),(-.30,-.074),(0,-.080),
+                 (.30,-.074),(.57,-.090),(.72,-.120),(.90,-.085),
+                 (1,-.025),(1,.040),(.85,.075)]
+        backs.append([(x+fraction*w,cy+dy,z) for fraction,dy in profile])
+    back=v.profile_loft("Front contoured seat back",backs,upholstery,m.root,unwrap=True)
+    for obj in [cushion,back]:
+        obj.data.materials.append(centre);obj.data.update()
+        for face in obj.data.polygons:
+            middle=abs(face.center.x-x)<.15
+            front=face.normal.z>.3 if obj==cushion else face.normal.y<-.3
+            if middle and front:face.material_index=1
+        smooth=obj.modifiers.new("Soft padded surface","SUBSURF")
+        smooth.levels=1;smooth.render_levels=1
+        bpy.context.view_layer.objects.active=obj
+        bpy.ops.object.modifier_apply(modifier=smooth.name)
+    for dx in [-.14,.14]:
+        m.box("Front seat slide rail",(x+dx,y,.681),(.055,.42,.065),rail_finish,.009)
+    m.box("Front seat mounting pedestal",(x,y,.735),(.40,.35,.055),polymer,.012)
+    m.box("Seat head restraint",(x,y+.238,1.425),(.25,.13,.16),upholstery,.043)
+
+
 def build():
     m = Vehicle("Teslo Sybertrak", (.43,.46,.49))
     steel = m.paint
@@ -468,11 +511,12 @@ def build():
             (1.037,-1.557,1.386),(1.183,-1.491,1.426),(1.142,-1.396,1.565),(1.025,-1.421,1.407)]],
             (0,.056,-.009),polymer)
         m.box("Mirror glass",(side*1.102,-1.352,1.452),(.111,.016,.081),v.METAL,.012)
-        for y in (-.86,.42):
-            m.box("Seat cushion",(side*.46,y,.825),(.53,.48,.135),v.DARK,.054)
-            back = m.box("Seat back",(side*.46,y+.205,1.13),(.51,.155,.48),v.DARK,.052)
-            back.rotation_euler.x = -.15
-            m.box("Seat head restraint",(side*.46,y+.238,1.425),(.25,.13,.16),v.DARK,.043)
+        front_seat(m,side,-.86,polymer,wheel_metal)
+        y=.42
+        m.box("Seat cushion",(side*.46,y,.825),(.53,.48,.135),v.DARK,.054)
+        back = m.box("Seat back",(side*.46,y+.205,1.13),(.51,.155,.48),v.DARK,.052)
+        back.rotation_euler.x = -.15
+        m.box("Seat head restraint",(side*.46,y+.238,1.425),(.25,.13,.16),v.DARK,.043)
     plate(m,"Large raked windshield",[(-.974,-1.972,1.365),(.974,-1.972,1.365),
         (.826,-.65,1.978),(-.826,-.65,1.978)],(0,.01,-.014),glass)
     plate(m,"Opaque roof panel",[(-.826,-.65,1.978),(.826,-.65,1.978),
