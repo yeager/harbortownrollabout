@@ -1280,3 +1280,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Runda Sprinteras karossknäckar och anslut lösa sidomarkeringsljus samt skiljevägg. Käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Betyget kvarstår på 91/100; front, fönster och bredd återstår. [Referens och granskning](model-reviews/sprintera-body-rounding-20261207.md).
 
 - [x] Forma Sprinteras sidoglas med högre lutande kontur, sammanhängande infattning och anpassad dörrspringa. UV-fel på avdelaren rättat; käll-/export-QA utan fel, tre Godot-jämförelser och dekorprovet på sju språk granskade. Form höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/sprintera-sideglass-20261207.md).
+
+- [x] Bygg Chevrays öppna grill med karossurtag, separat kanal, försänkt kylaryta och monteringsstöd. Sammanfallande väggar och löst emblem rättade; käll-/export-QA utan fel, stråldjup, Godot-vyer och ordinarie körprov passerade. Konstruktion höjs ett steg till totalt 92/100. [Referenser, bilder och kvarvarande brister](model-reviews/chevray-grille-20261207.md).

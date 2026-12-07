@@ -199,6 +199,60 @@ def sealed_beam(model, side, chrome):
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def recessed_grille(model, shell, chrome):
+    """Open slatted insert with a duct, recessed core and bolted top tabs."""
+    from build_doctor_suv import cut
+    from build_camping_models import unwrap_body
+    import bmesh
+    frame=model.box("Grille frame",(0,-2.580,1.021),(1.13,.098,.30),chrome,.010)
+    cut(frame,v.cube("Grille frame opening",(0,-2.580,1.021),
+                     (1.047,.24,.237),None,.008))
+    cut(shell,v.cube("Body grille recess",(0,-2.60,1.021),
+                     (1.100,.50,.286),None,.008))
+    duct_finish=v.material("Matte grille duct",(.018,.021,.024),0,.83)
+    core_finish=v.material("Dark radiator metal",(.049,.057,.061),.58,.65)
+    duct=model.box("Recessed grille duct",(0,-2.460,1.021),(1.084,.210,.270),duct_finish,.010)
+    cut(duct,v.cube("Grille duct through opening",(0,-2.460,1.021),
+                    (1.023,.30,.213),None,.008))
+    model.box("Radiator dark backing",(0,-2.343,1.021),(1.047,.020,.237),duct_finish,.006)
+    # One mesh of closed fins keeps the grille detail to one draw surface.
+    verts=[];faces=[]
+    for index in range(32):
+        x=-.483+index*.966/31;start=len(verts)
+        verts.extend((x+dx,-2.364+dy,1.021+dz)
+                     for dx,dy,dz in [(-.002,-.011,-.0965),(.002,-.011,-.0965),
+                                     (.002,.011,-.0965),(-.002,.011,-.0965),
+                                     (-.002,-.011,.0965),(.002,-.011,.0965),
+                                     (.002,.011,.0965),(-.002,.011,.0965)])
+        faces.extend(tuple(start+i for i in face) for face in
+                     [(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+    mesh=bpy.data.meshes.new("Radiator vertical fins");mesh.from_pydata(verts,[],faces)
+    fins=bpy.data.objects.new("Radiator vertical fins",mesh);bpy.context.collection.objects.link(fins)
+    fins.parent=model.root;mesh.materials.append(core_finish)
+    for x in (-.35,0,.35):
+        model.box("Grille slat vertical carrier",(x,-2.585,1.021),(.014,.070,.239),duct_finish,.003)
+    for row in range(5):
+        model.box("Grille horizontal bar",(0,-2.618,.933+row*.046),(1.066,.026,.015),chrome,.004)
+    for x in (-.48,-.16,.16,.48):
+        model.box("Grille upper mounting tab",(x,-2.475,1.182),(.045,.14,.026),duct_finish,.004)
+        bolt=v.cylinder("Grille retaining screw",(x,-2.632,1.156),.007,.008,
+                        chrome,axis_x=False,vertices=8,root=model.root)
+        bolt.rotation_euler.x=pi/2
+    for x in (-.46,.46):
+        model.box("Grille lower mounting tab",(x,-2.475,.860),(.045,.14,.026),duct_finish,.004)
+        bolt=v.cylinder("Grille lower retaining screw",(x,-2.632,.887),.007,.008,
+                        chrome,axis_x=False,vertices=8,root=model.root)
+        bolt.rotation_euler.x=pi/2
+    for part in (frame,shell,duct,fins):
+        for face in part.data.polygons:face.material_index=0
+        while len(part.data.materials)>1:part.data.materials.pop(index=1)
+        bm=bmesh.new();bm.from_mesh(part.data)
+        bmesh.ops.triangulate(bm,faces=list(bm.faces))
+        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+        bm.to_mesh(part.data);bm.free()
+        unwrap_body(part)
+
+
 def build():
     m = Vehicle("Chevray G-20 Midnight Canyon", (.0086,.0116,.0343))
     chrome = v.material("Polished brightwork", (.68,.72,.78), .88,.22)
@@ -332,11 +386,8 @@ def build():
     wheel.parent = m.root
     wheel.data.materials.append(v.BLACK)
     m.box("Steering wheel spoke",(-.48,-1.46,1.48),(.34,.024,.038),v.BLACK)
-    m.box("Grille frame",(0,-2.553,1.021),(1.13,.098,.30),chrome)
-    m.box("Recessed grille",(0,-2.604,1.021),(1.047,.042,.237),v.BLACK)
-    for row in range(5):
-        m.box("Grille horizontal bar",(0,-2.632,.933+row*.046),(1.046,.026,.015),chrome)
-    m.box("Original grille emblem",(0,-2.654,1.022),(.12,.032,.089),copper).rotation_euler.y = pi/4
+    recessed_grille(m,shell,chrome)
+    m.box("Original grille emblem",(0,-2.644,1.022),(.12,.032,.089),copper).rotation_euler.y = pi/4
     for end in (-1,1):
         m.box("Wraparound chrome bumper",(0,end*2.52,.54),(1.965,.27,.198),chrome,.067)
         m.box("Bumper rubber insert",(0,end*2.66,.552),(1.70,.022,.042),v.BLACK)
