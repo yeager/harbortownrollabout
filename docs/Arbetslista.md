@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova samtliga 58 vägfordon mot båda kanalstränderna vid körning framåt och vid backning. Sex delkörningar täckte hela matrisen och ett extra bussprov på snö. Peterbild 379 och husbilen med Airstrim provades också med kontroll av själva släpens frigång. [Kanalprov](../tests/water_exit.gd).
+
 - [x] Kör kanalens båtprov separat med `tests/water_exit.gd -- --boats-only`. Provet omfattar båda broarna i båda riktningarna med motorbåt och polisbåt, Lottens väjning, kajläget efter omladdning och trafikslingorna runt vattnet. Hela fordonsmatrisen körs fortfarande med standardanropet. [Kanalprov](../tests/water_exit.gd).
 
 - [x] Låt båtarnas svall påverka båtar och bojar i en kil bakom aktern. Provet verifierade båda sidor av kilen, omvänd riktning vid backning och fortsatt svall efter stopp. Motorbåten och polisbåten lyfte den förtöjda passagerarbåten cirka 2,7 cm, och färjan lyfte motorbåten cirka 3,9 cm på båda turerna vid 7,5 m avstånd i sidled. [Svallprov](../tests/boat_wakes.gd). [Referens för divergerande svall](https://journals.ametsoc.org/view/journals/atot/37/8/jtechD190192.xml).

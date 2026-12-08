@@ -1,13 +1,32 @@
 extends SceneTree
 ## Add -- --boats-only to skip the matrix of player road vehicles.
+## Use -- --road-shard=1/6 through --road-shard=6/6 to divide that matrix.
 
 func _initialize() -> void:
 	call_deferred("check_exits")
 
 func check_exits() -> void:
+	var road_shard := Vector2i.ZERO
+	for argument in OS.get_cmdline_user_args():
+		if not argument.begins_with("--road-shard="):
+			continue
+		var parts := argument.trim_prefix("--road-shard=").split("/")
+		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			printerr("Use --road-shard=<part>/<total>, starting at 1.")
+			quit(1)
+			return
+		road_shard = Vector2i(parts[0].to_int(), parts[1].to_int())
+		if road_shard.x < 1 or road_shard.y < road_shard.x:
+			printerr("The road shard must be between 1 and the total number of shards.")
+			quit(1)
+			return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	if road_shard != Vector2i.ZERO:
+		if check_land_vehicles(game, road_shard):
+			game._finish_quit(false)
+		return
 	if not check_traffic_circuits(game):
 		quit(1)
 		return
@@ -397,12 +416,12 @@ func check_traffic_circuits(game: Node) -> bool:
 	print("All ambient traffic circuits stayed out of open water, including at the bridges.")
 	return true
 
-func check_land_vehicles(game: Node) -> bool:
+func check_land_vehicles(game: Node, shard := Vector2i(1, 1)) -> bool:
 	var vehicles := range(game.VEHICLE_NAMES_ALL.size())
 	vehicles.append(game.BUS)
 	var original_snow: float = game.weather.snow
 	var track_only: Array[int] = [game.BULLDOZER, game.PAVER, game.ROAD_MILL]
-	for pass_index in vehicles.size():
+	for pass_index in range(shard.x - 1, vehicles.size(), shard.y):
 		var index: int = vehicles[pass_index]
 		var snow_trial := pass_index == vehicles.size() - 1
 		game.mode = "menu"
@@ -432,7 +451,15 @@ func check_land_vehicles(game: Node) -> bool:
 				for frame in 520:
 					game._drive(1.0 / 60.0)
 					var extent: Vector2 = game._player_extent()
+					var trailer_bounds := AABB()
+					if game.semitrailer:
+						trailer_bounds = game.semitrailer.hitch.global_transform * game.semitrailer.local_bounds
+					var trailer_extent := Vector2(trailer_bounds.size.x, trailer_bounds.size.z) * .5
 					for span: Vector2 in game.OPEN_WATER:
+						if game.semitrailer and game._shore_overlap(span, trailer_bounds.get_center(), trailer_extent) > .01:
+							printerr(game.VEHICLE_NAMES_ALL[index], " trailer entered the canal, reverse: ", reverse)
+							quit(1)
+							return false
 						if game._shore_overlap(span, game.ambulance.position, extent) > .01:
 							printerr(game.VEHICLE_NAMES_ALL[index], " entered the canal, reverse: ", reverse)
 							quit(1)
@@ -443,8 +470,10 @@ func check_land_vehicles(game: Node) -> bool:
 					return false
 			game.mouse_brake = false
 		game.mouse_gas = false
+		print("%s%s cleared both banks in forward and reverse." % [
+			game.VEHICLE_NAMES_ALL[index], " on snow" if snow_trial else ""])
 	game.weather.snow = original_snow
-	print("All road vehicles stayed out of the canal from both banks in forward and reverse. The bus passed on snow as well.")
+	print("Road shard %d/%d cleared both banks." % [shard.x, shard.y])
 	return true
 
 func check_bridge_wheel_contact(game: Node, index: int) -> bool:
