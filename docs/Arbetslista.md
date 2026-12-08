@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera släckbil 711:s fyra invändiga dörrpaneler med armstöd och grepphandtag. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Förankra de fyra stolarna i släckbil 711:s golv med separata skenor, fästbultar och reglage för framstolarna. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Lägg gjutet gummigolv och räfflade fotmattor i släckbil 711:s dubbelhytt. [Modellbedömning](Modellbetyg.md#släckbil-711).

@@ -19557,6 +19557,55 @@ func _fit_pumper_cab_floor(model: Node3D) -> void:
 			tread.multimesh = ridges
 			mat.add_child(tread)
 
+func _fit_pumper_door_linings(model: Node3D) -> void:
+	var lining := _material(Color("#42484b"), .78, false, "rubber")
+	lining.uv2_scale = Vector3.ONE * 12.0
+	var grip := _material(Color("#2e3437"), .68)
+	for door: MeshInstance3D in model.find_children("Pressed crew door panel*", "MeshInstance3D", true, false):
+		var bounds := door.get_aabb()
+		var center := bounds.get_center()
+		var side := signf(center.x)
+		var lower := bounds.position.z + .08
+		var upper := bounds.end.z - .09
+		var inner_x := bounds.position.x if side > 0 else bounds.end.x
+		var profile := PackedVector2Array([
+			Vector2(1.62,lower+.050), Vector2(1.68,lower), Vector2(1.860,lower),
+			Vector2(1.903,lower+.047), Vector2(1.870,upper-.037),
+			Vector2(1.815,upper), Vector2(1.661,upper-.040), Vector2(1.620,upper-.118),
+		])
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var front := PackedVector3Array()
+		var back := PackedVector3Array()
+		for point in profile:
+			front.append(Vector3(inner_x-side*.047,point.x,point.y))
+			back.append(Vector3(inner_x+side*.012,point.x,point.y))
+		if side < 0:
+			front.reverse()
+			back.reverse()
+		surface.add_triangle_fan(front)
+		for index in front.size():
+			var next := (index + 1) % front.size()
+			surface.add_triangle_fan(PackedVector3Array([front[next],front[index],back[index],back[next]]))
+		back.reverse()
+		surface.add_triangle_fan(back)
+		surface.generate_normals()
+		var trim := MeshInstance3D.new()
+		trim.name = "Moulded crew door lining"
+		trim.mesh = surface.commit()
+		trim.material_override = lining
+		door.add_child(trim)
+		var arm_at := Vector3(inner_x-side*.055,1.806,center.z-.052)
+		var armrest := _make_box("Crew door armrest", Vector3(.052,.031,.335),
+			arm_at, Color.WHITE, false, door)
+		armrest.material_override = grip
+		var handle_x := arm_at.x - side * .045
+		var handle_start := arm_at.z + .006
+		var handle_end := handle_start + .145
+		_tube_between(door,Vector3(arm_at.x,1.798,handle_start),Vector3(handle_x,1.765,handle_start),.012,grip)
+		_tube_between(door,Vector3(handle_x,1.765,handle_start),Vector3(handle_x,1.765,handle_end),.012,grip)
+		_tube_between(door,Vector3(handle_x,1.765,handle_end),Vector3(arm_at.x,1.798,handle_end),.012,grip)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
 	_fit_pumper_fog_lamps(model)
@@ -19564,6 +19613,7 @@ func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_instrument_cluster(model)
 	_fit_pumper_center_console(model)
 	_fit_pumper_cab_floor(model)
+	_fit_pumper_door_linings(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")

@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Släckbil 711 | 97/100 | Form 23/25, konstruktion 25/25, ytor 19/20, detaljer 20/20, spelvy och funktion 10/10 |
+| Släckbil 711 | 98/100 | Form 23/25, konstruktion 25/25, ytor 20/20, detaljer 20/20, spelvy och funktion 10/10 |
 
 Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
 
@@ -32,6 +32,8 @@ De bakre fotstegens öppna galler har en matt, lätt melerad zinkyta. Den gula t
 Dubbelhyttens golv har en matt gummibeläggning med avfasade hörn och fyra separata fotmattor med upphöjda räfflor. Den lackerade dörrtröskeln syns fortfarande. Golvet granskades från förarplatsen och proven för brandstationen och utrustningsluckan passerade. Ytor höjs från 18 till 19 av 20. [Katalogbilder av gjutna gummimattor](https://www.scania.com/content/dam/www/market/uk/about-us/brochures/parts-and-accessories/scania_vehicle_accessories_catalogue_2021%28en%29.pdf#page=50).
 
 Hyttens fyra stolar har golvförankrade skenor, separata underreden och synliga fästbultar. Framstolarna har handtag för skenornas spärr. Dynorna är tunnare på undersidan för att ge skenorna plats vid befintlig sitthöjd. Handtagen är visuella detaljer. Infästningarna granskades i Godot och brandstationsprovet kontrollerade Axel och Alma vid förarplatsen. Konstruktion höjs från 24 till 25 av 25. [Sprängskiss över stolsbas och glidskena](https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Removing-fixtures-and-fittings.pdf#page=1).
+
+Dubbelhyttens fyra dörrar har formade, mörka innerpaneler med armstöd och grepphandtag. Panelerna följer dörrarnas form under sidorutorna. De granskades från förarplatsen i Godot. Brandstationsprovet och provet av utrustningsluckan passerade. Ytor höjs från 19 till 20 av 20. [Reservdelsbilder av den invändiga dörrbeklädnaden](https://autoline.info/-/sale/doors/truck-tractor/Scania--26090309553062180100).
 
 
 ## Kranbil med arbetskorg
