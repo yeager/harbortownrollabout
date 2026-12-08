@@ -284,7 +284,7 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 			var wordmark := truck.get_node_or_null("RefuseWordmark%d" % side) as Label3D
 			var slogan := truck.get_node_or_null("RefuseSlogan%d" % side) as Label3D
 			if not badge or not badge.texture or badge.texture.resource_path != "res://art/refuse_logo.svg" \
-					or not wordmark or wordmark.text != "SJÖSTADEN" or not slogan:
+					or not wordmark or wordmark.text != "Harbor Town" or not slogan:
 				printerr("Missing side livery on ", truck.name)
 				return false
 			for part: Node3D in [badge, wordmark, slogan]:
@@ -311,6 +311,9 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 				var badge := truck.get_node("RefuseBadge%d" % side) as Sprite3D
 				var title := truck.get_node("RefuseWordmark%d" % side) as Label3D
 				var slogan := truck.get_node("RefuseSlogan%d" % side) as Label3D
+				if locale == "sv" and (not title.uppercase or title.atr(title.text) != "Sjöstaden"):
+					printerr("The refuse truck wordmark must render as SJÖSTADEN in Swedish")
+					valid = false
 				var title_font := title.font if title.font else ThemeDB.fallback_font
 				var slogan_font := slogan.font if slogan.font else ThemeDB.fallback_font
 				var title_height := (title_font.get_height(title.font_size) + title.outline_size*2) * title.pixel_size

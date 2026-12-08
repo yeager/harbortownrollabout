@@ -240,7 +240,9 @@ func check_depot_cyclist_release(game) -> bool:
 		return false
 	game.ambulance.position = Vector3(-72.31, -.02, 2.35)
 	game.ambulance.rotation.y = -PI * .5
-	fire.distance = fire.route.get_closest_offset(Vector3(-63.87, 0, 2.35))
+	# Start behind the crossing without placing the fire engine’s nose in the bicycle lane.
+	var approach_point := Vector3(-64.52, 0, 2.35)
+	fire.distance = fire.route.get_closest_offset(approach_point)
 	game._place_traffic(fire)
 	var line: float = fire.actor.position.x
 	game._update_traffic(.05)
@@ -261,7 +263,7 @@ func check_depot_cyclist_release(game) -> bool:
 	if cruiser.is_empty():
 		fail("The depot crossing needs the cruiser")
 		return false
-	fire.distance = fire.route.get_closest_offset(Vector3(-63.87, 0, 2.35))
+	fire.distance = fire.route.get_closest_offset(approach_point)
 	fire.speed = 0.0
 	game._place_traffic(fire)
 	cruiser.distance = cruiser.route.get_closest_offset(Vector3(-54.26744, 0, -1.410901))

@@ -292,7 +292,11 @@ func check_profiles() -> void:
 	assert(not game.cockpit_view and game.road_driver.visible)
 	for index: int in [neighbour_index, game.GULLWING]:
 		var parked: Node3D = game.parked_cars[index]
-		assert(parked.visible and parked.global_position.distance_to(beside_parked_cars) < 7.0,
-			"The checkpoint must leave neighbouring driveable cars parked near the restored estate")
-	print("Continue selected the saved estate beside two other driveable cars.")
+		var expected: Vector2 = game._depot_bay(index)
+		var parked_at := Vector2(parked.global_position.x, parked.global_position.z)
+		assert(parked.visible and parked_at.is_equal_approx(expected),
+			"The checkpoint must leave the other driveable cars in their assigned bays")
+	assert(game.parked_cars[neighbour_index].global_position.distance_to(beside_parked_cars) < 7.0,
+		"The Volvo must remain near the restored estate")
+	print("Continue selected the saved estate and preserved the two other parking positions.")
 	game._finish_quit(false)

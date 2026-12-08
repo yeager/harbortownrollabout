@@ -4914,7 +4914,13 @@ func _build_west_district() -> void:
 				var container_entry := WorkVehicleYard.CONTAINER_ENTRY_X
 				if z == tram.SOUTH and side == 1 and container_entry > walk_start and container_entry < walk_end:
 					var half_entry := WorkVehicleYard.CONTAINER_ENTRY_HALF_WIDTH
-					for span: Vector2 in [Vector2(walk_start, container_entry - half_entry), Vector2(container_entry + half_entry, walk_end)]:
+					var spans := [Vector2(walk_start, container_entry-half_entry), Vector2(container_entry+half_entry, walk_end)]
+					var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
+					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH*.5
+					if vacuum_gate-half_gate > walk_start and vacuum_gate+half_gate < container_entry-half_entry:
+						spans[0] = Vector2(walk_start, vacuum_gate-half_gate)
+						spans.insert(1, Vector2(vacuum_gate+half_gate, container_entry-half_entry))
+					for span: Vector2 in spans:
 						_make_driving_surface("Container yard pavement", Vector3(span.y - span.x, .12, 2.8),
 							Vector3((span.x + span.y) * .5, .005, z + paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue

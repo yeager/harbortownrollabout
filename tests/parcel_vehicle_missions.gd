@@ -11,7 +11,8 @@ func check() -> void:
 	for vehicle in game.VEHICLE_NAMES_ALL.size():
 		game.mode = "menu"
 		game._on_vehicle_selected(vehicle)
-		if vehicle in game.MARKED_WORK_JOBS + [game.TAXI, game.BUS, game.RECOVERY, game.VACUUM_TRUCK] \
+		if vehicle in game.MARKED_WORK_JOBS + [game.TAXI, game.BUS, game.RECOVERY, game.VACUUM_TRUCK,
+				game.BUCKET_TRUCK, game.CONTAINER_TRUCK] \
 				or game._vehicle_tasks() != game.DELIVERY_TASKS:
 			continue
 		game.start_button.pressed.emit()
