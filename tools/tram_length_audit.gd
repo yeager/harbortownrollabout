@@ -8,6 +8,7 @@ const HINGE_OFFSET := 5.35
 const HINGE_TO_OUTER_BOGIE := 4.25
 const FULL_BODY_WIDTH := 2.65
 const END_BODY_REACH := TARGET_LENGTH*.5-HINGE_OFFSET
+const FULL_BODY_LENGTHS := [HINGE_OFFSET*2,END_BODY_REACH,END_BODY_REACH]
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -60,7 +61,10 @@ func run() -> void:
 		platform_poses.append(pose)
 		platform_sizes.append(Vector2(bounds.size.x,bounds.size.z))
 		platform_tops.append(pose.origin.y+bounds.size.y*.5)
+	var full_route_poses: Array[Array] = []
 	for route: Curve3D in [tram.track,tram.return_track]:
+		var route_poses: Array[Transform3D] = []
+		full_route_poses.append(route_poses)
 		var max_angle := 0.0
 		var full_joint_angle := 0.0
 		var full_joint_location := Vector3.ZERO
@@ -101,21 +105,16 @@ func run() -> void:
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
 					full_joint_location = hinge
+			route_poses.append_array(full_footprints)
 			# Include the joint gap in these rectangular envelopes. This
 			# deliberately encloses the tapered ends of the actual shells.
 			for body in full_footprints.size():
-				var reach := HINGE_OFFSET*2 if body == 0 else END_BODY_REACH
+				var reach: float = FULL_BODY_LENGTHS[body]
 				for i in platform_poses.size():
 					var gap := projected_gap(full_footprints[body],
 						Vector2(FULL_BODY_WIDTH,reach),platform_poses[i],platform_sizes[i])
 					if gap <= 0.0 and not body_profiles.is_empty():
-						var shell_pose := full_footprints[body]
-						if body > 0:
-							var outward := -shell_pose.basis.z
-							# The Blender shell origin is 5.10 m outboard of the hinge.
-							shell_pose.origin += outward*(5.10-END_BODY_REACH*.5)
-							if body == 1:
-								shell_pose.basis = Basis.looking_at(-outward)
+						var shell_pose := exported_shell_pose(full_footprints[body],body)
 						var area := outline_overlap(body_profiles[body],shell_pose,
 							platform_poses[i],platform_sizes[i])
 						if area > 0.0:
@@ -177,6 +176,7 @@ func run() -> void:
 						meeting_gap = gap
 						meeting_location = main_footprint.origin.lerp(return_footprint.origin,.5)
 	print("Opposing end-car footprints: smallest separating projection %.3f m near %s" % [meeting_gap,meeting_location])
+	audit_full_meetings(full_route_poses[0],full_route_poses[1],body_profiles)
 	game._finish_quit(false)
 
 func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:
@@ -211,19 +211,66 @@ func outer_bogie_point(route: Curve3D, offset: float, span: float,
 			upper = step
 	return sample_track(route,offset+direction*(lower+upper)*.5,span)
 
+func audit_full_meetings(main_poses: Array, return_poses: Array,
+		profiles: Array[PackedVector2Array]) -> void:
+	var minimum_gap := INF
+	var max_overlap := 0.0
+	var worst_offsets := Vector2.ZERO
+	# Try all independently sampled positions on both routes. The middle
+	# origins bound each train's entire footprint within 16 m.
+	for main_index in range(0,main_poses.size(),3):
+		var main_center: Vector3 = main_poses[main_index].origin
+		for return_index in range(0,return_poses.size(),3):
+			if main_center.distance_squared_to(return_poses[return_index].origin) > 34.0*34.0:
+				continue
+			for i in 3:
+				var first: Transform3D = main_poses[main_index+i]
+				for j in 3:
+					var second: Transform3D = return_poses[return_index+j]
+					if first.origin.distance_squared_to(second.origin) > 13.0*13.0:
+						continue
+					var gap := projected_gap(first,Vector2(FULL_BODY_WIDTH,FULL_BODY_LENGTHS[i]),
+						second,Vector2(FULL_BODY_WIDTH,FULL_BODY_LENGTHS[j]))
+					if gap < minimum_gap:
+						minimum_gap = gap
+						worst_offsets = Vector2(main_index/3.0,return_index/3.0)*.25
+					if gap <= 0.0 and not profiles.is_empty():
+						var relative := exported_shell_pose(second,j).affine_inverse()*exported_shell_pose(first,i)
+						var area := overlap_area(transform_outline(profiles[i],relative),
+							transform_outline(profiles[j],Transform3D.IDENTITY))
+						max_overlap = maxf(area,max_overlap)
+	print("Opposing four-bogie envelopes: minimum projection %.3f m at route offsets %s" % [
+		minimum_gap,worst_offsets])
+	if not profiles.is_empty():
+		print("Opposing exported shell outlines: max plan overlap %.3f m²" % max_overlap)
+
+func exported_shell_pose(footprint: Transform3D, body: int) -> Transform3D:
+	if body > 0:
+		var outward := -footprint.basis.z
+		# The Blender shell origin is 5.10 m outboard of the hinge.
+		footprint.origin += outward*(5.10-END_BODY_REACH*.5)
+		if body == 1:
+			footprint.basis = Basis.looking_at(-outward)
+	return footprint
+
 func outline_overlap(profile: PackedVector2Array, shell_pose: Transform3D,
 		platform_pose: Transform3D, size: Vector2) -> float:
-	var platform_space := platform_pose.affine_inverse()*shell_pose
+	var half := size*.5
+	var deck := PackedVector2Array([-half,Vector2(half.x,-half.y),half,Vector2(-half.x,half.y)])
+	return overlap_area(transform_outline(profile,platform_pose.affine_inverse()*shell_pose),deck)
+
+func transform_outline(profile: PackedVector2Array, pose: Transform3D) -> PackedVector2Array:
 	var outline := PackedVector2Array()
 	# convex_hull repeats its first vertex at the end.
 	for index in profile.size()-1:
 		var point := profile[index]
-		var local := platform_space * Vector3(point.x,0,point.y)
+		var local := pose * Vector3(point.x,0,point.y)
 		outline.append(Vector2(local.x,local.z))
-	var half := size*.5
-	var deck := PackedVector2Array([-half,Vector2(half.x,-half.y),half,Vector2(-half.x,half.y)])
+	return outline
+
+func overlap_area(first: PackedVector2Array, second: PackedVector2Array) -> float:
 	var area := 0.0
-	for polygon in Geometry2D.intersect_polygons(outline,deck):
+	for polygon in Geometry2D.intersect_polygons(first,second):
 		for index in polygon.size():
 			area += polygon[index].cross(polygon[(index+1)%polygon.size()])*.5
 	return absf(area)

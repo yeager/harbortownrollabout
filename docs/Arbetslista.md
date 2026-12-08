@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] Åtgärda möteskonflikten för två fullängdsvagnar. Fyrboggiprovet visar upp till 0,745 m² överlapp mellan karossernas konvexa konturer. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
+
 - [x] Prova fullängdsvagnens exporterade karosskonturer mot plattformsdäcken. Karosserna går minst 50 mm över däcket där konturerna överlappar i plan. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 
 - [x] Prova fullängdsvagnens fasta boggiavstånd i kurvor på båda spåren. Största provade avståndsfel var 0,287 mm. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
