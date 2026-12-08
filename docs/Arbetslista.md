@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Anpassa släckbil 711:s mätarbelysning och uppdragsskärm efter dagsljuset och prova växling åt båda håll. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Modellera fästskruvar och tätningar kring släckbil 711:s bakre kombinationslyktor. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Modellera släckbil 711:s mittpanel med ventilationsutblås, klimatvred och vippbrytare kring uppdragsskärmen. [Modellbedömning](Modellbetyg.md#släckbil-711).

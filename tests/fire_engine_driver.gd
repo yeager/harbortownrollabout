@@ -59,6 +59,32 @@ func check_driver() -> void:
 					printerr("The fire engine plate lights did not follow day and night")
 					quit(1)
 					return
+	var locker = game.driven_fire_locker
+	var instrument_finishes: Array[StandardMaterial3D] = [
+		locker.gauge_marks, locker.gauge_needles, locker.dispatch_screen,
+	]
+	for finish in instrument_finishes:
+		if not finish or not finish.emission_enabled:
+			printerr("The fire engine needs backlit instruments and a dispatch screen")
+			quit(1)
+			return
+	var daylight: Array[float] = []
+	for finish in instrument_finishes:
+		daylight.append(finish.emission_energy_multiplier)
+	game.time_mode = 1
+	game._update_daylight(0)
+	for i in instrument_finishes.size():
+		if instrument_finishes[i].emission_energy_multiplier <= daylight[i]:
+			printerr("The fire engine instrument lighting did not respond to darkness")
+			quit(1)
+			return
+	game.time_mode = 0
+	game._update_daylight(0)
+	for i in instrument_finishes.size():
+		if not is_equal_approx(instrument_finishes[i].emission_energy_multiplier, daylight[i]):
+			printerr("The fire engine instrument lighting did not return to its daytime setting")
+			quit(1)
+			return
 	var wheel_x := truck.to_local(game.cabin_wheel.global_position).x
 	if wheel_x >= 0:
 		printerr("Fire engine steering wheel must be on the left side of the cab")

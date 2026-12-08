@@ -13508,6 +13508,8 @@ func _update_daylight(delta: float) -> void:
 	if pumper_glazing: pumper_glazing.set_shader_parameter("night",night)
 	if multum_glazing: multum_glazing.set_shader_parameter("night", night)
 	_update_quattro_gauge_light(night)
+	if is_instance_valid(driven_fire_locker):
+		driven_fire_locker.update_instrument_lighting(night)
 	city_env.ambient_light_energy = lerpf(.38,.28,night)
 	city_env.ambient_light_color = Color("#c4d5d1").lerp(Color("#9cb1d3"),night)
 	city_fill.light_energy = .45*(1-night)
@@ -21727,6 +21729,7 @@ func _load_vehicle_model() -> void:
 		_fit_pumper_roof_hardware(vehicle_model)
 		_finish_pumper_surfaces(vehicle_model)
 		driven_fire_locker.rev_needle = vehicle_model.find_child("Fire tachometer needle", true, false)
+		driven_fire_locker.fit_instrument_lighting(vehicle_model, maxf(last_night, 0.0))
 		_fit_pumper_entry_steps(vehicle_model)
 	if vehicle_index == SCHOOL_CAR:
 		_add_school_car_sign(vehicle_model)
