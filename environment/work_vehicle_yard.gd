@@ -1564,11 +1564,24 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 		var bezel := _box(bumper,"Recessed auxiliary lamp bezel",Vector3(.208,.091,.045),
 			Vector3(side*.898,.773,-4.634),FRAME)
 		_round_lift_panel(bezel,.021)
-		var lens := _box(bumper,"Auxiliary lower lamp lens",Vector3(.162,.057,.024),
-			Vector3(side*.898,.774,-4.654),Color("#cddbe0"))
-		_round_lift_panel(lens,.011)
-		for index in 6:
-			_box(lens,"Lens prism",Vector3(.005,.033,.004),Vector3((index-2.5)*.021,0,-.013),WHITE)
+		var lamp_center := Vector3(side * .898,.774,-4.653)
+		var seal := _box(bumper, "Lower lamp lens seal", Vector3(.177,.066,.013), lamp_center, TIRE)
+		_round_lift_panel(seal, .006)
+		var reflector_finish: StandardMaterial3D = city._material(Color("#aebdc3"), .24)
+		reflector_finish.metallic = .88
+		for offset in [-.041,.041]:
+			var reflector := _cylinder(bumper, "Lower lamp reflector", .025,.010,
+				lamp_center + Vector3(offset,0,-.009), STEEL, Vector3.FORWARD)
+			reflector.material_override = reflector_finish
+			_cylinder(bumper, "Lower lamp optic", .011,.006,
+				lamp_center + Vector3(offset,.001,-.014), Color("#e0eef0"), Vector3.FORWARD)
+		var lens := _box(bumper, "Auxiliary lower lamp lens", Vector3(.161,.056,.010),
+			lamp_center + Vector3.FORWARD * .018, Color("#cddbe0"))
+		_round_lift_panel(lens, .0045)
+		var lens_finish: StandardMaterial3D = city._material(Color(.75,.87,.91,.26), .17)
+		lens_finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lens.material_override = lens_finish
+		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# The moulding narrows and drops from the bumper into the upper step.
 		var step_sections: Array[PackedVector3Array] = []
 		for edge: Vector4 in [Vector4(-4.123,.915,1.116,.746), Vector4(-4.060,.910,1.121,.721),

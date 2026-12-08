@@ -1405,6 +1405,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Profilera instrumentpanelen och modellera mittventiler, handskfack och lås i kranbilens kupé.
 - [x] Forma mittkonsolens anslutning till instrumentpanelen och granska utrymmet vid förarplatsen.
 - [x] Anslut beklädnaden under handskfacket till instrumentpanelen och granska kupéns form till 100/100.
+- [x] Modellera kranbilens nedre lampor med klara linser, metallreflektorer och separata tätningar.
 - [ ] Förfina kranbilens exteriör till 100/100. Närgranska de kvarvarande materialövergångarna. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
 
 ### Fordonsmärkning vid språkbyte

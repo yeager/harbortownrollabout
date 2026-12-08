@@ -4,7 +4,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Kranbil med arbetskorg, exteriör | 98/100 | Form 25/25, utformning 25/25, ytor 18/20, närbild 20/20, spelvy 10/10 |
+| Kranbil med arbetskorg, exteriör | 99/100 | Form 25/25, utformning 25/25, ytor 19/20, närbild 20/20, spelvy 10/10 |
 | Kranbil med arbetskorg, interiör | 100/100 | Form 25/25, utformning 25/25, ytor 20/20, närbild 20/20, spelvy 10/10 |
 
 Spelvyer i Godot 4.8 RC 2 visar chassit med infälld arm och arbetslägen vid gatlyktan, trädet och kafétaket. Stödbenen rör sig i två steg. Armen har synlig cylinder och teleskopsektion och korgen har galler, halkskydd och en kontrollbox. Växlingen mellan körning och arbete går att spela genom telefonen.
@@ -53,6 +53,8 @@ Nedre karossen har en rundad, tredelad stötfångare med indraget luftintag, sep
 Kranbilens fyra insteg har upphöjda ribbor i borstad metall. Mellan ribborna syns den mörkare infällningen, och ytterkanten har en rundad nos. Modellen granskades i närbild. Godot 4.8 RC 2 körde hjulens frigångsprov vid 23 styrvinklar per sida och alla tre arbetsuppdragen. [Reservdelskatalog med foton av perforerade insteg](https://cdn.autos.com.pl/upload/producer/files/65522ebf69306_OTP-Truck-Body-Parts-Catalogue-2023.pdf#page=70).
 
 Stötfångarens mörka anslutningar till instegen har modellerats om med avsmalnande tvärsnitt, fall mot steget och en matt ytstruktur. Godot 4.8 RC 2 provade frigången mot däcken vid 23 styrvinklar per sida. [Reservdelsbilder för stötfångare, hjulhus och insteg](https://www.amalcaburio.com.br/Uploads/ImageBankItem/75977479-ce0b-47ab-8727-d763756e49bf.pdf#page=38).
+
+De nedre frontlamporna har nu transparent glas över två optiska insatser per sida, metallreflektorer och en mörk tätning. Tillsammans med dörrplåtarnas lack och instegens metall höjer den visuella granskningen delbetyget för ytor från 18 till 19 av 20. Huvudstrålkastarnas ljusa fronter ser fortfarande platta ut i närbild. [Reservdelsbilder av lampglas, reflektor och hölje](https://file.autodoc.ru/catalog/katalog_depo.pdf#page=25).
 
 De nedre dörrplåtarna har en pressning som tonar ut mot plåtens kanter. Lacken har en lätt ytstruktur och pressningen ligger ovanför hjulhusets urtag. Dörrhandtagens infästningar följer nu den nya plåtytan. Närbild och provet med 23 styrvinklar per sida användes för att kontrollera formen och frigången. [Reservdelsfoto av hyttdörren](https://kutlutruck.com/wp-content/uploads/2023/10/truck-body-part.pdf#page=55).
 
