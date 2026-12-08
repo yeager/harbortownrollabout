@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt båtarnas svall påverka båtar och bojar i en kil bakom aktern. Provet verifierade båda sidor av kilen, omvänd riktning vid backning och fortsatt svall efter stopp. Motorbåten och polisbåten lyfte den förtöjda passagerarbåten cirka 2,7 cm, och färjan lyfte motorbåten cirka 3,9 cm på båda turerna vid 7,5 m avstånd i sidled. [Svallprov](../tests/boat_wakes.gd). [Referens för divergerande svall](https://journals.ametsoc.org/view/journals/atot/37/8/jtechD190192.xml).
+
 - [x] Lägg en lätt dopplereffekt på Tvärbanans inspelade rulljud. Ljudprovet verifierade högre ton när tåget närmar sig, lägre ton när det åker bort och tystnad vid stopp, paus eller utanför hörhåll. [Ljudprov i trafiktestet](../tests/tram_signals.gd).
 
 - [x] Återanvänd A35:s ledbälgsgeometri vid oförändrad ledvinkel. På huvudvarvet återanvändes nätet för den uppmätta bälgen vid 398 av 524 rörelsesteg. [Körprov](../tools/tram_full_main_audit.gd).

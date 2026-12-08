@@ -119,6 +119,11 @@ func verify() -> void:
 				assert(is_equal_approx(moored.position.y, rest.y))
 			measured_heave = maxf(measured_heave, absf(moored.position.y - rest.y))
 		game.mouse_gas = false
+		game.launch_speed = 0.0
+		# Wakes travel outward after the boat passes the berth and stops.
+		for frame in 360:
+			game._update_moorings(1.0 / 60.0)
+			measured_heave = maxf(measured_heave, absf(moored.position.y - rest.y))
 		assert(game.launch.position.z < 80.0 and measured_heave > .025, "Launch %s, moored boat heave %.4f m" % [game.launch.position, measured_heave])
 		assert(Vector2(moored.position.x, moored.position.z) == Vector2(rest.x, rest.z))
 		print("Passenger ship heave from ", "police boat" if police else "motorboat", ": ", measured_heave, " m")
@@ -151,6 +156,26 @@ func verify() -> void:
 			"Boat tilt must follow the actual gradient across both sides of the wake.")
 	wakes.update(wakes.LIFETIME,center,0,Vector2.ZERO,0)
 	assert(wakes.packets.is_empty())
+
+	# At the same radius only positions downstream of the stern should react.
+	wakes.clear()
+	wakes.update(.01, Vector2.ZERO, .29, Vector2.ZERO, 0.0, Vector2.UP)
+	wakes.update(1.9, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+	var left := Vector3(-4.65, 0, 3.0)
+	var right := Vector3(4.65, 0, 3.0)
+	var left_wave: Vector3 = wakes.surface(left)
+	var right_wave: Vector3 = wakes.surface(right)
+	assert(absf(left_wave.y) > .001 and left_wave.is_equal_approx(Vector3(-right_wave.x, right_wave.y, right_wave.z)))
+	assert(wakes.surface(Vector3(left.x, 0, -left.z)).is_zero_approx())
+	assert(wakes.surface(Vector3(5.65, 0, .1)).is_zero_approx())
+	var slope_across: float = (wakes.surface(left + Vector3.RIGHT * .01).y - wakes.surface(left - Vector3.RIGHT * .01).y) / .02
+	var slope_aft: float = (wakes.surface(left + Vector3.BACK * .01).y - wakes.surface(left - Vector3.BACK * .01).y) / .02
+	assert(Vector2(left_wave.x, left_wave.z).distance_to(Vector2(slope_across, slope_aft)) < .001)
+	wakes.clear()
+	wakes.update(.01, Vector2.ZERO, .29, Vector2.ZERO, 0.0, Vector2.DOWN)
+	wakes.update(1.9, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+	assert(wakes.surface(left).is_zero_approx())
+	assert(is_equal_approx(wakes.surface(Vector3(left.x, 0, -left.z)).y, left_wave.y))
 
 	# Compare the same clock instant, so wind-driven idle motion cannot pass this check.
 	game.wave_time = 19.0
@@ -213,7 +238,7 @@ func verify() -> void:
 		"The buoy must return to its calm-water height after both wakes expire.")
 
 	# Let the ferry emit its own wakes on both legs with the motorboat alongside.
-	var ferry_probe := Vector2(79.0, -42.0)
+	var ferry_probe := Vector2(75.5, -42.0)
 	for departure in [0.0, 29.0]:
 		game.wave_time = departure
 		game.ferry_delay = 0.0

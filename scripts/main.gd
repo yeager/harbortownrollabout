@@ -10811,7 +10811,7 @@ func _apply_boat_waves(heading: Vector2) -> void:
 	for berth in south_moored_vessels:
 		var vessel: Node3D = berth.boat
 		var wave := boat_wakes.surface(vessel.position)
-		var height := float(berth.height) + clampf(wave.y * .38, -.12, .12)
+		var height := float(berth.height) + clampf(wave.y * .55, -.12, .12)
 		var pitch := clampf(wave.z * .15, -.06, .06)
 		var roll := clampf(wave.x * .15, -.06, .06)
 		if is_equal_approx(vessel.position.y, height) and is_equal_approx(vessel.rotation.x, pitch) and is_equal_approx(vessel.rotation.z, roll):
