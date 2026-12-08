@@ -174,4 +174,4 @@ func check_villas() -> void:
 		quit(1)
 		return
 	print("Four villa driveways, two free approaches, two solid parked cars and both seasonal displays passed.")
-	quit()
+	game._finish_quit(false)

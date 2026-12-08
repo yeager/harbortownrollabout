@@ -29,6 +29,7 @@ const CENTRAL_SIDEWALK_WIDTH := 2.45
 const TRAM_AVENUE_HALF := 8.4
 # Inside faces of the continuous perimeter wall, in world X/Z.
 const PRACTICE_YARD := Rect2(-130, 89, 64, 40)
+const SCHOOL_ENTRANCE_PAVEMENT := Rect2(-125,99.01,12,2.5)
 const SCHOOL_CAR := 3
 const PRACTICE_SPEED_LIMIT := 20
 const PRACTICE_SPEED_DISTANCE := 15.0
@@ -14672,7 +14673,7 @@ func _build_depot() -> void:
 	_make_driving_surface("Visitor parking",Vector3(30,.10,9),Vector3(-21.5,-.12,28),Color("#565c5a"))
 	_make_driving_surface("Bus bay extension",Vector3(5,.10,4.6),Vector3(-34,-.12,21.2),Color("#565c5a"))
 	# A continuous pedestrian route from the parking bays to Stationsallén.
-	for span in [Vector2(20.5,31.3),Vector2(38.7,42.5)]:
+	for span in [Vector2(20.5,31.3),Vector2(38.7,40.0)]:
 		_make_driving_surface("Depot footpath",Vector3(2.3,.08,span.y-span.x),
 			Vector3(-39,-.09,(span.x+span.y)*.5),Color("#afa99b"))
 	_make_driving_surface("Shop pavement",Vector3(37,.08,2.5),Vector3(-24.9,-.09,41.25),Color("#afa99b"))
@@ -26012,7 +26013,19 @@ func _build_practice_yard() -> void:
 	var center := PRACTICE_YARD.get_center()
 	_make_driving_surface("Practice meadow", Vector3(120,.30,96),
 		Vector3(center.x,-.36,center.y+18), Color.WHITE).material_override = soil_finish
-	_make_driving_surface("Practice asphalt", Vector3(64,.2,40), Vector3(center.x,-.1,center.y), Color.WHITE).material_override = road_finish
+	var entrance := SCHOOL_ENTRANCE_PAVEMENT
+	var yard := PRACTICE_YARD
+	for section: Rect2 in [
+		Rect2(yard.position, Vector2(yard.size.x,entrance.position.y-yard.position.y)),
+		Rect2(yard.position.x,entrance.end.y,yard.size.x,yard.end.y-entrance.end.y),
+		Rect2(yard.position.x,entrance.position.y,entrance.position.x-yard.position.x,entrance.size.y),
+		Rect2(entrance.end.x,entrance.position.y,yard.end.x-entrance.end.x,entrance.size.y),
+	]:
+		var at := section.get_center()
+		var pavement := _make_driving_surface("Practice asphalt", Vector3(section.size.x,.2,section.size.y),
+			Vector3(at.x,-.1,at.y), Color.WHITE)
+		pavement.material_override = road_finish
+		pavement.add_to_group("practice_yard_asphalt")
 	for z in [90,128]:
 		_make_box("Course edge", Vector3(62,.02,.14), Vector3(center.x,.01,z), Color.WHITE).material_override = marking_finish
 	for x in [-129,-67]:
@@ -26333,8 +26346,10 @@ func _build_driving_school() -> void:
 			Vector3(edge * 2.544, 0, 0), Color.WHITE, false, fascia).material_override = roof_metal
 	var sign := _station_sign("Driving school",Vector3(0,0,.07),.009,Color("#fff1c8"),0,fascia)
 	_size_world_sign(sign,4.84)
-	_make_driving_surface("School entrance pavement", Vector3(12, .14, 2.5),
-		site + Vector3(0, -.068, 4.26), Color.WHITE).material_override = quay_finish
+	var entrance := SCHOOL_ENTRANCE_PAVEMENT
+	var entrance_center := entrance.get_center()
+	_make_driving_surface("School entrance pavement", Vector3(entrance.size.x,.14,entrance.size.y),
+		Vector3(entrance_center.x,-.068,entrance_center.y), Color.WHITE).material_override = quay_finish
 	var edging_finish := _material(Color("#85837b"), .9, false, "mineral")
 	for piece in 20:
 		_make_box("School pavement front edging stone", Vector3(.594, .038, .145),

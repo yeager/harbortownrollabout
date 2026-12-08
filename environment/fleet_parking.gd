@@ -41,8 +41,10 @@ func build(world: Node3D) -> void:
 	pavement.mesh = _pavement_mesh()
 	pavement.material_override = world.road_finish
 	for x in [-92.75,-56.25]:
+		var path_start := APRON.position.y if x < -80 else SITE.position.y
+		var path_depth := SITE.end.y - path_start
 		var path: MeshInstance3D = world._make_driving_surface("Fleet parking footpath",
-			Vector3(1.5,.265,SITE.size.y),Vector3(x,-.0675,SITE.get_center().y),Color.WHITE,true,self)
+			Vector3(1.5,.265,path_depth),Vector3(x,-.0675,path_start+path_depth*.5),Color.WHITE,true,self)
 		path.material_override = footpath_finish
 		var guard: MeshInstance3D = world._make_roadside_solid("Fleet parking kerb",Vector3(.16,.16,SITE.size.y),
 			Vector3(x+.67 if x < -80 else x-.67,.025,SITE.get_center().y),Color("#aaa79e"),true,self)

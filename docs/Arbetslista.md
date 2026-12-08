@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg gångar och markytor kant i kant vid villorna, körskolan, fordonsparkeringen och butiksstråket. [Placeringsgranskning](verification/city-placement-20261208.md#sista-skarvarna-mellan-körbara-ytor).
+
 - [x] Lägg brandstationens körplan kant i kant med gångbanan och polisgårdens infart kant i kant med parkeringen. Godot 4.8 RC 2 kontrollerade tio punkter och provade utryckningsfordonens körvägar. [Placeringsgranskning](verification/city-placement-20261208.md#brandstationens-och-polisgårdens-anslutningar).
 
 - [x] Lägg entréytorna vid Glasgården och köpcentret kant i kant med gångar, golv och parkering. Godot 4.8 RC 2 kontrollerade 14 mätpunkter, båda automatdörrarna och tolv parkeringsplatser. [Placeringsgranskning](verification/city-placement-20261208.md#entréytorna-vid-glasgården-och-köpcentret).

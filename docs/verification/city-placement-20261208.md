@@ -60,3 +60,11 @@ Vid Glasgården möter gångpassagen entréplanens stenläggning och butiksgolve
 ### Brandstationens och polisgårdens anslutningar
 
 Brandstationens körplan slutar vid gångbanans kant. Polisgårdens två asfaltdelar följer parkeringsytans kanter. Godot 4.8 RC 2 kontrollerade höjd och ytöverlapp i tio punkter. Fordonsportar och körvägar provades med brandbil, ambulans och polisbil. Placeringsrapporten gick från nio till sju möjliga överlapp. [Foto av Fjärdhundra brandstations körplan](https://politik.enkoping.se/welcome-sv/namnder-styrelser/kommunstyrelsen/kommunstyrelsen-5-maj-2026/agenda/slutredovisning-nybyggnation-fjardhundra-brandstation-2025-12-15pdf?downloadMode=download#page=1) · [Bild av den belagda polisgården i Flemingsberg](https://www.aftonbladet.se/nyheter/a/gPzPxq/arrestvakt-misshandlad-i-flemingsberg).
+
+### Sista skarvarna mellan körbara ytor
+
+Fyra entrégångar vid villorna möter trottoarens bakkant. Gången väster om fordonsparkeringen och gånganslutningen vid butiksstråket möter också angränsande beläggning kant i kant. På körskolan omsluter asfalten stenentrén.
+
+Godot 4.8 RC 2 körde scenarierna för stadsperimetern, körskolan, fordonsparkeringen, villorna och tvärbanans signaler. Skarvarna granskades i renderade spelvyer. Inventeringen vid spelstart gick från sju till noll möjliga överlapp mellan nästan jämnhöga körbara ytor. Den flaggar fortfarande 63 par bland vägobjekten och 138 par kring byggnader och konstruktioner för vidare granskning.
+
+Referenser för beläggning och övningsyta. [Entrégång och uppfart i Jakobsberg](https://byggare-jarfalla.se/inspiration/stenlaggning-av-uppfart-och-entregang-i-jakobsberg-jarfalla/), [Trafikövningsplats i Sjösa](https://korkortscenter.nu/halkbana-motorbana).

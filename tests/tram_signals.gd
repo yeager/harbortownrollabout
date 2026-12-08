@@ -930,7 +930,7 @@ func check_sign_verges(game: Node3D) -> bool:
 		if mesh.material_override != game.road_finish and mesh.material_override != game.sidewalk_finish \
 				and mesh.name not in ["Depot footpath", "Shop pavement", "Neighbourhood parking", "Visitor parking", "Motor pool", "Recovery apron", "Bus bay extension"]:
 			continue
-		if mesh.name == "Practice asphalt":
+		if mesh.is_in_group("practice_yard_asphalt"):
 			continue # Its two signs stand on raised grass islands outside the marked lanes.
 		var bounds := mesh.global_transform * mesh.get_aabb()
 		pavement.append(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)))

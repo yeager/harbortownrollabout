@@ -22,7 +22,7 @@ func check_geometry(game) -> void:
 	var private_driveways: Array[Rect2] = []
 	for child in game.get_children():
 		if child is MeshInstance3D and child.material_override == game.road_finish:
-			if child.name == "Practice asphalt": continue # The separate training course has no street connection.
+			if child.is_in_group("practice_yard_asphalt"): continue # The separate training course has no street connection.
 			var bounds: AABB = child.transform * child.get_aabb()
 			asphalt.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 			if child.name in ["Heavy recovery driveway", "Fleet parking driveway"]:
@@ -47,6 +47,20 @@ func check_geometry(game) -> void:
 				if layers != 1 or absf(game._surface_height(sample.x, sample.y) + .02) > .005:
 					fail("Gap, overlap or height step at a Parkgatan seam: " + str(sample))
 					return
+	var school_entrance: Rect2 = game.SCHOOL_ENTRANCE_PAVEMENT
+	var school_center := school_entrance.get_center()
+	for seam in [Vector2(school_center.x,school_entrance.position.y), Vector2(school_center.x,school_entrance.end.y),
+			Vector2(school_entrance.position.x,school_center.y), Vector2(school_entrance.end.x,school_center.y)]:
+		var direction := school_center.direction_to(seam)
+		for offset in [-.10, .10]:
+			var sample: Vector2 = seam + direction * offset
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y) < .005 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(sample):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample.x,sample.y)) > .005:
+				fail("Gap, step or overlap at a driving school seam: " + str(sample))
+				return
 	# The station entrance crosses the pavement into a yard, outside the street graph.
 	var driveway_mesh: MeshInstance3D = game.get_node("Station driveway")
 	var yard_mesh: MeshInstance3D = game.get_node("Station forecourt")
