@@ -165,6 +165,7 @@
 - [x] Låt containerns underskenor följa bakrullarna och låt rullarna rotera under lastning och lossning. Kontrollera kontaktytorna och sparningen i Godot. [Modellbedömning 98/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Spara containeruppdragets steg. Prova **Fortsätt** efter avbruten lastning, avbruten lossning och färdig leverans. Kontrollera att belöningen bara delas ut en gång. [Modellbedömning 97/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+  - Containerleveransens kvitto läses nu tillbaka i telefonen. Godot 4.8 RC 2 verifierade ett kvitto med rätt fordon, 15 mynt och 15 poäng efter omladdning. Kvittona fungerade för både en ny leverans och den sparfil som skapades före rättningen. [Sparprovet](../tests/container_resume.gd)
 
 - [x] Ge containerlastbilen separata ytbehandlingar för målad plåt, slitet containergolv, polerade löpskenor och borstad aluminium. [Modellbedömning 96/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 

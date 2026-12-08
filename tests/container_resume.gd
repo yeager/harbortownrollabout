@@ -13,6 +13,8 @@ func verify() -> void:
 	game.start_button.pressed.emit()
 	var job = game.container_jobs
 	var starting_coins: int = game.wallet
+	var starting_points: int = game.delivery_points
+	var starting_receipts: int = game.phone.delivery_receipts.count(job.RECEIPT)
 	game.phone.town_activity.pressed.emit()
 	if not require(game.road_checkpoint.get("container_job") == "pickup", "Accepting the job should save pickup immediately."):
 		return
@@ -68,8 +70,14 @@ func verify() -> void:
 		return
 	job = game.container_jobs
 	if not require(job.stage == job.Stage.DONE and job.cargo.get_parent() == game
-			and game.wallet == starting_coins + 15 and not game.mission_marker.visible,
+			and game.wallet == starting_coins + 15 and game.delivery_points == starting_points + 15
+			and not game.mission_marker.visible,
 			"Resuming a completed delivery must leave the container in the bay and never pay twice."):
+		return
+	var receipt_index: int = game.phone.delivery_receipts.rfind(job.RECEIPT)
+	if not require(game.phone.delivery_receipts.count(job.RECEIPT) == starting_receipts + 1
+			and game.phone.delivery_receipt_vehicles.get(receipt_index) == game.VEHICLE_NAMES_ALL[game.CONTAINER_TRUCK],
+			"Resuming a completed delivery must restore exactly one container truck receipt."):
 		return
 	game.phone.town_activity.pressed.emit()
 	if not require(job.stage == job.Stage.PICKUP and game.wallet == starting_coins + 15,

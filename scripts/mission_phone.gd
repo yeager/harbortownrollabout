@@ -60,6 +60,7 @@ const GRAVEL_RECEIPT := "Gravel delivered. You earned 15 points and 15 coins."
 const TAXI_RECEIPT := "Fare complete. You earned 15 points and 15 coins."
 const BUS_RECEIPT := "Bus journey complete. You earned 15 points and 15 coins."
 const RECOVERY_RECEIPT := "Recovery complete. You earned 20 points and 20 coins."
+const CONTAINER_RECEIPT := "Container delivered!"
 const FIRST_AID_RECEIPT := "First-aid supplies delivered to the marina. You earned 10 points and 10 coins."
 const MARINA_RECEIPT := "The marina received the last parcel. You earned 10 points and 10 coins."
 const ICE_CREAM_RECEIPT := "Ice cream served! You earned 10 points and 10 coins."
@@ -105,6 +106,7 @@ const RECEIPT_DESTINATIONS := {
 	TAXI_RECEIPT: "",
 	BUS_RECEIPT: "",
 	RECOVERY_RECEIPT: "",
+	CONTAINER_RECEIPT: "",
 	FIRST_AID_RECEIPT: "MARINA",
 	MARINA_RECEIPT: "MARINA",
 	ICE_CREAM_RECEIPT: "",

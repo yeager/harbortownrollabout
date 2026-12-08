@@ -6,7 +6,7 @@ const COLLECT := "Drive to the container pickup bay"
 const DELIVER := "Drive to the container delivery bay"
 const LOAD := "Load container"
 const UNLOAD := "Unload container"
-const RECEIPT := "Container delivered!"
+const RECEIPT := preload("res://scripts/mission_phone.gd").CONTAINER_RECEIPT
 const ALIGN_RADIUS := 3.2
 const MOUNT := Vector3(0, 1.21, 1.17)
 const GROUND := Vector3(0, 0, 9.38)
@@ -156,7 +156,7 @@ func advance(game, delta: float) -> void:
 		_release_carrier()
 		cargo.reparent(game)
 		stage = Stage.DONE
-		game.phone.record_delivery(RECEIPT, "Container truck")
+		game.phone.record_delivery(RECEIPT, game.VEHICLE_NAMES_ALL[game.CONTAINER_TRUCK])
 		game._reward_delivery(15)
 	game._save_checkpoint()
 	game._update_mission_marker()
