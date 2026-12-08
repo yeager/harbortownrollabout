@@ -25,6 +25,22 @@ func check_prices() -> void:
 		if not check_displays(game, locale):
 			quit(1)
 			return
+	var wash: Vector3 = game.wash_center
+	for distance in [-3.6, 0.0, 3.6]:
+		for side in [-1.2, 0.0, 1.2]:
+			var at := wash + Vector3(side, 0, distance)
+			at.y = game._surface_height(at.x, at.z)
+			if absf(at.y) > .04 or not game._on_foot_clear(at):
+				printerr("The wash lane is blocked or off the station apron at ", at)
+				quit(1)
+				return
+	game.vehicle_dirt[game.vehicle_index] = .4
+	game.speed = 0.0
+	game._update_vehicle_dirt(wash, wash, 2.0)
+	if game.vehicle_dirt[game.vehicle_index] > .01:
+		printerr("The relocated wash lane did not clean a stopped vehicle")
+		quit(1)
+		return
 	print("All eight pump displays and twenty-four nozzle prices matched their grades in all seven languages.")
 	game._finish_quit()
 

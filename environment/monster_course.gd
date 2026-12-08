@@ -78,13 +78,18 @@ func _build_start_markings() -> void:
 func _build_start_gantry() -> void:
 	var steel := Color("#26383b")
 	var brace_finish := Color("#516667")
+	const FOOTING_TOP := .215
+	const PLATE_THICKNESS := .047
+	const POST_TOP := 5.89
+	var plate_top := FOOTING_TOP + PLATE_THICKNESS
 	for side in [-1,1]:
 		var post := Vector3(-25,0,TURN_RADIUS+side*9.65)
-		city._make_roadside_solid("Starting gantry post",Vector3(.32,5.98,.32),
-			post+Vector3.UP*2.9,steel,false,self)
-		city._make_roadside_solid("Gantry concrete footing",Vector3(.68,.28,.68),
-			post+Vector3.UP*.075,Color("#a39b85"),false,self)
-		city._make_box("Post base plate",Vector3(.49,.047,.49),post+Vector3.UP*.23,steel,false,self)
+		city._make_roadside_solid("Starting gantry post", Vector3(.32,POST_TOP - plate_top,.32),
+			post + Vector3.UP * ((POST_TOP + plate_top) * .5), steel, false, self)
+		city._make_roadside_solid("Gantry concrete footing", Vector3(.68,.28,.68),
+			post + Vector3.UP * (FOOTING_TOP - .14), Color("#a39b85"), false, self)
+		city._make_box("Post base plate", Vector3(.49,PLATE_THICKNESS,.49),
+			post + Vector3.UP * (FOOTING_TOP + PLATE_THICKNESS * .5), steel, false, self)
 		for x in [-.185,.185]:
 			for z in [-.185,.185]:
 				city._make_box("Base plate anchor",Vector3(.061,.049,.061),
@@ -128,12 +133,14 @@ func _build_service_bay() -> void:
 	var safety := Color("#e6b053")
 	city._make_driving_surface("Service slab",Vector3(10.8,.08,8.2),Vector3(0,-.035,0),
 		Color("#918c80"),false,bay)
+	const FOOTING_TOP := .16
+	const COLUMN_TOP := 4.645
 	for x in [-4.8,4.8]:
 		for z: float in [-3.35,3.35]:
-			city._make_roadside_solid("Shelter column",Vector3(.19,4.65,.19),
-				Vector3(x,2.32,z),frame,false,bay)
-			city._make_roadside_solid("Column footing",Vector3(.48,.16,.48),
-				Vector3(x,.08,z),steel,false,bay)
+			city._make_roadside_solid("Shelter column", Vector3(.19,COLUMN_TOP - FOOTING_TOP,.19),
+				Vector3(x,(COLUMN_TOP + FOOTING_TOP) * .5,z), frame, false, bay)
+			city._make_roadside_solid("Column footing", Vector3(.48,FOOTING_TOP,.48),
+				Vector3(x,FOOTING_TOP * .5,z), steel, false, bay)
 			var guard := city._make_box("Column impact guard",Vector3(.32,.68,.32),
 				Vector3(x,.50,z),Color("#252927"),false,bay) as MeshInstance3D
 			for band_y in [-.23,0.0,.23]:

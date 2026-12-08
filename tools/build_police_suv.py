@@ -44,6 +44,18 @@ for obj in vehicle.children:
     if obj.name.startswith(("Front wiper pivot", "Rear wiper pivot cap", "Rear wiper spindle gasket")):
         obj.data.transform(Matrix.Diagonal(obj.scale.to_4d()))
         obj.scale = (1.0, 1.0, 1.0)
+    if obj.name.startswith(("Patrol door lettering", "Bonnet police legend", "Tailgate police lettering")):
+        # Project the flat glyphs in their original lettering plane before export.
+        uv = obj.data.uv_layers.active or obj.data.uv_layers.new(name="Lettering UV")
+        vertices = obj.data.vertices
+        low_x = min(vertex.co.x for vertex in vertices)
+        low_y = min(vertex.co.y for vertex in vertices)
+        width = max(vertex.co.x for vertex in vertices) - low_x
+        height = max(vertex.co.y for vertex in vertices) - low_y
+        for loop in obj.data.loops:
+            point = vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = ((point.x - low_x) / width, (point.y - low_y) / height)
+        continue
     if obj.name.startswith(("FlashBlue","FlashRed","Centre brake lamp",
                             "Rear registration plate", "Rear plate lamp diffuser",
                             "Front amber indicator", "Rear indicator lens", "Mirror indicator optic",

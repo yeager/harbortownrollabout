@@ -47,6 +47,15 @@ locale/translations=PackedStringArray("res://l10n/sv.po")
 
 [input]
 
+camera_raise={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194323)]
+}
+camera_lower={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194324)]
+}
+
 pad_left={
 "deadzone": 0.2,
 "events": [Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":-1.0)]

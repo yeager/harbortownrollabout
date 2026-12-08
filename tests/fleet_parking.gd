@@ -28,6 +28,10 @@ func check_parking() -> void:
 		assert(is_equal_approx(game._surface_height(at.x,at.z),.065))
 		at.y=game._foot_height(at.x,at.z)
 		assert(game._on_foot_clear(at),"Rear pedestrian connection blocked")
+	for x in [-59.9, -58.4, -57.0, -56.25]:
+		var at := Vector3(x, game._foot_height(x, 41.2), 41.2)
+		assert(is_equal_approx(game._surface_height(x, at.z), .065), "Gap in the avenue footpath connection")
+		assert(game._on_foot_clear(at), "The avenue footpath connection is blocked")
 	assert(fleet.find_children("Fleet parking tree bed*","Node3D",true,false).size()==3)
 	var vehicles: Array[AABB] = []
 	for index in [game.ICE_CREAM,game.TIPPER,game.REFUSE,game.FOOD_TRUCK,game.PUCH_DAKOTA,game.SHOPPER]:

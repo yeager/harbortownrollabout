@@ -3,6 +3,7 @@ extends Node3D
 
 const SITE := Vector3(-600, 0, 75)
 const MAP_STOP := Vector3(-544,0,64)
+const GRAIN_APRON := Rect2(18,-9,28,22)
 const DELIVERY := Vector3(30, 0, -6)
 
 const LOAD_TARGET := 12
@@ -28,7 +29,7 @@ var drive_speed := 0.0
 var delivered := false
 var grate_beacon: MeshInstance3D
 
-func build(town: Node3D) -> void:
+func build(town: Node3D, plant_edge_x: float) -> void:
 	city = town
 	name = "Kornvik"
 	position = SITE
@@ -39,10 +40,21 @@ func build(town: Node3D) -> void:
 	var field: MeshInstance3D = city._make_driving_surface("Field surface", Vector3(68,.18,29),
 		Vector3(-18,-.103,8), soil, true, self)
 	field.material_override = city._noise_material(Color("#513724"), Color("#866449"), 3.0, .28)
-	city._make_driving_surface("Farm access", Vector3(119,.16,7.8),
-		Vector3(30,-.10,-11), Color("#968c78"), true, self)
-	city._make_driving_surface("Farm lane to the avenue", Vector3(7.8,.16,27),
-		Vector3(60,-.102,-23), Color("#968c78"), true, self)
+	var road_start := -29.5
+	var road_end := plant_edge_x - SITE.x
+	var north_edge := -14.9
+	var south_edge := -7.1
+	for section: Rect2 in [
+		Rect2(road_start,north_edge,GRAIN_APRON.position.x-road_start,south_edge-north_edge),
+		Rect2(GRAIN_APRON.position.x,north_edge,GRAIN_APRON.size.x,GRAIN_APRON.position.y-north_edge),
+		Rect2(GRAIN_APRON.end.x,north_edge,road_end-GRAIN_APRON.end.x,south_edge-north_edge),
+	]:
+		var center := section.get_center()
+		city._make_driving_surface("Farm access", Vector3(section.size.x,.16,section.size.y),
+			Vector3(center.x,-.10,center.y), Color("#968c78"), true, self)
+	var lane_start := -36.5
+	city._make_driving_surface("Farm lane to the avenue", Vector3(7.8,.16,north_edge-lane_start),
+		Vector3(60,-.102,(lane_start+north_edge)*.5), Color("#968c78"), true, self)
 	_add_grain_intake()
 	var row_soil: Material = city._noise_material(Color("#674934"), Color("#997658"), 3.1, .24)
 	for row in 16:
@@ -106,7 +118,7 @@ func build(town: Node3D) -> void:
 
 func _add_grain_intake() -> void:
 	var concrete := Color("#8d9493")
-	var apron := Rect2(18,-9,28,22)
+	var apron := GRAIN_APRON
 	var opening := Rect2(DELIVERY.x-1.82, DELIVERY.z-.86, 3.64, 1.72)
 	var apron_finish: ShaderMaterial = city._noise_material(Color("#777d79"), Color("#a3a6a0"), 5.2, .15)
 	apron_finish.set_shader_parameter("paving_size", Vector2(3.5, 3.8))

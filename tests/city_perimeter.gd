@@ -19,13 +19,48 @@ func check_geometry(game) -> void:
 	var route = preload("res://scripts/street_route.gd").new()
 	var asphalt: Array[Rect2] = []
 	var bridge_sections: Array[Rect2] = []
+	var private_driveways: Array[Rect2] = []
 	for child in game.get_children():
 		if child is MeshInstance3D and child.material_override == game.road_finish:
-			if child.name == "Practice asphalt": continue # The separate training course has no street connection.
+			if child.is_in_group("practice_yard_asphalt"): continue # The separate training course has no street connection.
 			var bounds: AABB = child.transform * child.get_aabb()
 			asphalt.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
+			if child.name in ["Heavy recovery driveway", "Fleet parking driveway"]:
+				private_driveways.append(asphalt.back())
 			if child.is_in_group("north_bridge_deck") or child.is_in_group("south_bridge_deck"):
 				bridge_sections.append(asphalt.back())
+	# Check both sides of each transverse seam across both wheel tracks.
+	for street_x in [102.0, 162.0]:
+		for seam_z in [-78.3, -52.8, -43.2, -4.8, 4.8, 56.3]:
+			for offset_x in [-3.5, 0.0, 3.5]:
+				for offset_z in [-.10, .10]:
+					var sample := Vector2(street_x + offset_x, seam_z + offset_z)
+					if absf(game._surface_height(sample.x, sample.y) + .02) > .005:
+						fail("Gap or height step in eastern street paving at " + str(sample))
+						return
+	# Parkgatan meets three streets. Each side of each seam needs one level surface.
+	for seam_z in [-43.2, -4.8, 4.8, 30.2]:
+		for sample_x in [45.1, 48.0, 50.9]:
+			for offset_z in [-.10, .10]:
+				var sample := Vector2(sample_x, seam_z + offset_z)
+				var layers := asphalt.filter(func(rect: Rect2): return rect.has_point(sample)).size()
+				if layers != 1 or absf(game._surface_height(sample.x, sample.y) + .02) > .005:
+					fail("Gap, overlap or height step at a Parkgatan seam: " + str(sample))
+					return
+	var school_entrance: Rect2 = game.SCHOOL_ENTRANCE_PAVEMENT
+	var school_center := school_entrance.get_center()
+	for seam in [Vector2(school_center.x,school_entrance.position.y), Vector2(school_center.x,school_entrance.end.y),
+			Vector2(school_entrance.position.x,school_center.y), Vector2(school_entrance.end.x,school_center.y)]:
+		var direction := school_center.direction_to(seam)
+		for offset in [-.10, .10]:
+			var sample: Vector2 = seam + direction * offset
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y) < .005 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(sample):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample.x,sample.y)) > .005:
+				fail("Gap, step or overlap at a driving school seam: " + str(sample))
+				return
 	# The station entrance crosses the pavement into a yard, outside the street graph.
 	var driveway_mesh: MeshInstance3D = game.get_node("Station driveway")
 	var yard_mesh: MeshInstance3D = game.get_node("Station forecourt")
@@ -49,29 +84,85 @@ func check_geometry(game) -> void:
 	if not asphalt.any(func(rect: Rect2): return rect.grow(.001).has_point(bay_entry)):
 		fail("Motorboat parking bay does not connect to the street")
 		return
+	var apron := game.warehouse.get_node("Warehouse apron") as MeshInstance3D
+	var apron_bounds := apron.global_transform * apron.get_aabb()
+	var street_edge: float = 35.0 + game.ROAD_HALF
+	if not is_equal_approx(apron_bounds.position.z, street_edge):
+		fail("The warehouse apron overlaps the avenue or leaves a gap")
+		return
+	for junction: float in [game.tram.WEST, game.tram.EAST]:
+		for side in [-1, 1]:
+			var x: float = junction + side * 9.8
+			var meets_tram_avenue: bool = x > game.tram.WEST and x < game.tram.EAST
+			for corner in [Vector2(-48, 1), Vector2(0, -1), Vector2(0, 1), Vector2(35, -1)]:
+				var median: bool = meets_tram_avenue and corner.x != 0
+				var seam: float = corner.x + corner.y * (11.2 if median else 7.6)
+				var carriageway_x: float = junction + side * 6.6
+				var carriageway_z: float = corner.x + corner.y * (9.8 if median else 6.2)
+				if game._surface_height(carriageway_x, carriageway_z) >= .06:
+					fail("Raised pavement covers a tram cross street at " + str(Vector2(carriageway_x, carriageway_z)))
+					return
+				for delta in [-.10, .10]:
+					if not is_equal_approx(game._surface_height(x, seam + delta), .065):
+						fail("Gap or height step at a west-side pavement corner: " + str(Vector2(x, seam)))
+						return
+	var work_yard := preload("res://environment/work_vehicle_yard.gd")
+	for gate: Vector2 in [
+		Vector2(work_yard.SAWMILL_DRIVEWAY_X, work_yard.SAWMILL_DRIVEWAY_WIDTH),
+		Vector2(work_yard.CITY_VACUUM_ACCESS.x, work_yard.CITY_VACUUM_ACCESS_WIDTH),
+	]:
+		for z in [43.5, 44.8, 46.1]:
+			var sides := [-1] if is_equal_approx(gate.x, work_yard.SAWMILL_DRIVEWAY_X) else [-1, 1]
+			for side in sides:
+				var inner: float = gate.x + side * (gate.y * .5 - .20)
+				var outer: float = gate.x + side * (gate.y * .5 + .20)
+				if absf(game._surface_height(inner, z)) > .04 or not is_equal_approx(game._surface_height(outer, z), .065):
+					fail("Vehicle access and sidewalk do not meet at %s. Heights: %s %s" % [Vector2(gate.x, z), game._surface_height(inner, z), game._surface_height(outer, z)])
+					return
 	var ids: PackedInt64Array = route.graph.get_point_ids()
 	for id in ids:
-		if route.graph.get_point_connections(id).size() < 2 or route.graph.get_id_path(ids[0], id).is_empty():
-			fail("Isolated junction or dead end at " + str(route.graph.get_point_position(id)))
+		var connections: PackedInt64Array = route.graph.get_point_connections(id)
+		var point: Vector2 = route.graph.get_point_position(id)
+		var private_endpoint: bool = connections.size() == 1 and is_equal_approx(point.x, -75.5) and point.y >= 79.0
+		if (connections.size() < 2 and not private_endpoint) or route.graph.get_id_path(ids[0], id).is_empty():
+			fail("Isolated junction or public dead end at " + str(point))
 			return
+	var private_aprons: Array[Rect2] = []
+	for label in ["Fleet parking asphalt"]:
+		var mesh := game.find_child(label, true, false) as MeshInstance3D
+		if mesh == null:
+			fail("Missing private access surface " + label)
+			return
+		var bounds := mesh.global_transform * mesh.get_aabb()
+		private_aprons.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 	for edge in route.edges:
 		var start: Vector2 = route.graph.get_point_position(edge.x)
 		var end: Vector2 = route.graph.get_point_position(edge.y)
+		var coverage := asphalt + private_aprons if is_equal_approx(start.x, -75.5) and is_equal_approx(end.x, -75.5) and minf(start.y, end.y) >= 35.0 else asphalt
 		var samples := ceili(start.distance_to(end) * 4)
 		for i in range(samples + 1):
 			var sample := start.lerp(end, float(i) / samples)
-			if not asphalt.any(func(rect: Rect2): return rect.grow(.001).has_point(sample)):
+			if not coverage.any(func(rect: Rect2): return rect.grow(.001).has_point(sample)):
 				fail("Gap in street surface at " + str(sample))
 				return
 	# Also check actual asphalt for street ends missing from the navigation graph.
 	for rect in asphalt:
+		if rect in private_driveways:
+			continue
 		var axis := Vector2.RIGHT if rect.size.x >= rect.size.y else Vector2.DOWN
 		if rect in bridge_sections: axis = Vector2.RIGHT
 		for sign_value in [-1, 1]:
 			var tip := rect.get_center() + rect.size * axis * .5 * float(sign_value)
 			var nearest: Vector2i = route._nearest(tip)
-			var projection := Geometry2D.get_closest_point_to_segment(tip, route.graph.get_point_position(nearest.x), route.graph.get_point_position(nearest.y))
-			if tip.distance_to(projection) > game.ROAD_HALF + .01:
+			var start: Vector2 = route.graph.get_point_position(nearest.x)
+			var end: Vector2 = route.graph.get_point_position(nearest.y)
+			var projection := Geometry2D.get_closest_point_to_segment(tip, start, end)
+			var half: float = game.ROAD_HALF + .01
+			# Square junction paving can extend diagonally farther than the lane half-width.
+			var junction_size := Vector2(half, half)
+			var inside_junction := Rect2(start-junction_size, junction_size*2).has_point(tip) \
+				or Rect2(end-junction_size, junction_size*2).has_point(tip)
+			if not inside_junction and tip.distance_to(projection) > half:
 				fail("Unconnected asphalt extension at " + str(tip))
 				return
 	var wall := game.get_node("CityPerimeter") as Node3D

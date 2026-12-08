@@ -1,11 +1,13 @@
 extends Node3D
 
 const LOCATION := Vector3(-468, 0, 55)
-const MAP_STOP := Vector3(-479, 0, 38)
-const LANE_OFFSET := 11.0
-const LANE_WIDTH := 5.5
-const ORDER := Vector3(-11, 0, -.40)
-const PICKUP := Vector3(-1, 0, 10)
+const MAP_STOP := Vector3(-479.75, 0, 38)
+const LANE_OFFSET := 11.75
+const LANE_WIDTH := 7.0
+const REAR_LANE_Z := 11.75
+const REAR_LANE_WIDTH := 8.0
+const ORDER := Vector3(-LANE_OFFSET, 0, -.40)
+const PICKUP := Vector3(-1, 0, 10.6)
 const PRICE := 8
 const DARK := Color("#263739")
 const WOOD := Color("#a46943")
@@ -29,23 +31,25 @@ var menu_light: SpotLight3D
 var rendered_night := INF
 var sign_glow: StandardMaterial3D
 var ad_glow: StandardMaterial3D
+var burger_neon: Array[StandardMaterial3D] = []
+var burger_light: OmniLight3D
 
 func build(world: Node3D) -> void:
 	city = world
 	name = "Dax restaurant"
 	position = LOCATION
 	for x in [-LANE_OFFSET, LANE_OFFSET]:
-		_asphalt(Vector2(LANE_WIDTH, 28), Vector2(x, -1.25))
-	_asphalt(Vector2(2 * LANE_OFFSET - LANE_WIDTH, 5.5), Vector2(0, 10))
-	_asphalt(Vector2(14.5, 11), Vector2(21.0, -7.25))
-	for x in [14.3, 17.1, 19.9, 22.7, 25.5]:
-		_box("Parking division", Vector3(.09, .012, 4.8), Vector3(x, .019, -9.9), PAINT)
+		_asphalt(Vector2(LANE_WIDTH, 33.25), Vector2(x, -.875))
+	_asphalt(Vector2(2 * LANE_OFFSET - LANE_WIDTH, REAR_LANE_WIDTH), Vector2(0, REAR_LANE_Z))
+	_asphalt(Vector2(14.5, 11), Vector2(0, 21.25))
+	for x in [-5.6, -2.8, 0.0, 2.8, 5.6]:
+		_box("Parking division", Vector3(.09, .012, 4.8), Vector3(x, .019, 24.15), PAINT)
 	for x in [-LANE_OFFSET, LANE_OFFSET]:
 		for z in [-11.4, 4.0]:
 			_arrow(Vector3(x, .024, z), PI if x < 0 else 0.0)
-	_arrow(Vector3(5, .024, 10), -PI / 2)
+	_arrow(Vector3(5, .024, REAR_LANE_Z), -PI / 2)
 	for stop in [ORDER, PICKUP]:
-		var stripe := _box("Drive-through stop line", Vector3(3.4, .014, .22), stop + Vector3(0, .023, 0), PAINT)
+		var stripe := _box("Drive-through stop line", Vector3(4.5, .014, .22), stop + Vector3(0, .023, 0), PAINT)
 		stripe.rotation.y = PI / 2 if stop == PICKUP else 0.0
 
 	var terrace: MeshInstance3D = city._make_driving_surface("Dax terrace", Vector3(16, .13, 5.6), Vector3(0, -.018, -9.4), Color.WHITE, false, self)
@@ -58,6 +62,7 @@ func build(world: Node3D) -> void:
 	ad_glow = city._material(Color("#963f2b"), .55, true)
 	_fit_timber_fascia()
 	_roof_signs()
+	_roof_burger()
 	for x in [-2.0, 4.0]:
 		_box("Roof ventilation", Vector3(1.6, .45, 1.13), Vector3(x, 4.62, 2), Color("#6b7471"))
 	for wall_x in [-7.92, 7.92]:
@@ -194,6 +199,10 @@ func update_lights(night: float) -> void:
 	pickup_light.visible = night > .01
 	menu_light.light_energy = .60 * night
 	menu_light.visible = night > .01
+	for tube in burger_neon:
+		tube.emission_energy_multiplier = lerpf(.55, 3.2, night)
+	burger_light.light_energy = 2.4 * night
+	burger_light.visible = night > .01
 
 func _roof_signs() -> void:
 	for side in [-1.0, 1.0]:
@@ -215,6 +224,94 @@ func _roof_signs() -> void:
 		frame.material_override = sign_glow
 		_box("Roof sign face", Vector3(5.12, 1.08, .068), Vector3(0, 5.25, z + side * .207), TEAL)
 		_sign("Dax", Vector3(0, 5.32, z + side * .25), 4.8, PI if side < 0 else 0.0, CREAM, .020)
+
+func _roof_burger() -> void:
+	var base := Vector3(5.0, 4.52, -4.35)
+	_box("Burger roof mounting plinth", Vector3(3.12, .60, 2.85),
+		base - Vector3.UP * .11, DARK)
+	_burger_layer("Bottom bun", base, [
+		Vector2(0, .195), Vector2(1.47, .195), Vector2(1.91, .26),
+		Vector2(2.10, .45), Vector2(2.13, .57), Vector2(1.98, .64), Vector2(0, .64),
+	], Color("#d78339"))
+	_burger_layer("Grilled patty", base, [
+		Vector2(0, .60), Vector2(1.96, .60), Vector2(2.16, .69),
+		Vector2(2.20, .79), Vector2(2.16, .92), Vector2(1.96, .99), Vector2(0, .99),
+	], Color("#683126"), .035)
+	_burger_layer("Melted cheese", base, [
+		Vector2(0, .92), Vector2(2.02, .92), Vector2(2.18, .98),
+		Vector2(2.03, 1.07), Vector2(0, 1.07),
+	], Color("#ffb521"), .10)
+	_burger_layer("Tomato", base, [
+		Vector2(0, 1.02), Vector2(1.99, 1.02), Vector2(2.06, 1.08),
+		Vector2(2.06, 1.18), Vector2(1.96, 1.22), Vector2(0, 1.22),
+	], Color("#d72f2d"))
+	_burger_layer("Ruffled lettuce", base, [
+		Vector2(0, 1.16), Vector2(1.97, 1.17), Vector2(2.24, 1.23),
+		Vector2(2.12, 1.32), Vector2(1.95, 1.36), Vector2(0, 1.36),
+	], Color("#61a93c"), .115)
+	_burger_layer("Sesame crown", base, [
+		Vector2(0, 1.29), Vector2(1.86, 1.29), Vector2(2.10, 1.38), Vector2(2.15, 1.54),
+		Vector2(2.08, 1.82), Vector2(1.87, 2.12), Vector2(1.56, 2.35),
+		Vector2(1.18, 2.52), Vector2(.66, 2.64), Vector2(0, 2.69),
+	], Color("#e69445"))
+	var seed_mesh := SphereMesh.new()
+	seed_mesh.radial_segments = 10
+	seed_mesh.rings = 5
+	for index in 23:
+		var angle := index * 2.399963
+		var distance := sqrt((index + .5) / 23.0) * 1.54
+		var height := 2.689 - .143 * distance * distance
+		var seed := _mesh("Sesame seed", seed_mesh, base + Vector3(
+			cos(angle) * distance, height, sin(angle) * distance), CREAM)
+		seed.scale = Vector3(.22, .074, .089)
+		seed.rotation = Vector3(.15, angle, .17)
+	_burger_tube("Amber bun neon", base + Vector3.UP * .46, 2.11, Color("#ff971f"))
+	_burger_tube("Red tomato neon", base + Vector3.UP * 1.12, 2.076, Color("#ff4542"))
+	_burger_tube("Green lettuce neon", base + Vector3.UP * 1.267, 2.26, Color("#8dff48"))
+	_burger_tube("Golden crown neon", base + Vector3.UP * 1.54, 2.17, Color("#ffb443"))
+	burger_light = OmniLight3D.new()
+	burger_light.name = "Burger neon roof spill"
+	burger_light.position = base + Vector3(0, 1.47, -2.40)
+	burger_light.light_color = Color("#ff9756")
+	burger_light.omni_range = 8.0
+	burger_light.distance_fade_enabled = true
+	burger_light.distance_fade_begin = 80.0
+	add_child(burger_light)
+
+func _burger_tube(label: String, at: Vector3, radius: float, tint: Color) -> void:
+	var tube := TorusMesh.new()
+	tube.inner_radius = radius - .031
+	tube.outer_radius = radius + .031
+	tube.rings = 72
+	tube.ring_segments = 10
+	var finish: StandardMaterial3D = city._material(tint, .36, true)
+	burger_neon.append(finish)
+	_mesh(label, tube, at, tint).material_override = finish
+
+func _burger_layer(label: String, at: Vector3, profile: Array[Vector2], tint: Color, ripple := 0.0) -> void:
+	const SEGMENTS := 72
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in profile.size() - 1:
+		for step in SEGMENTS:
+			var a := _burger_ring_point(profile[row], step * TAU / SEGMENTS, ripple)
+			var b := _burger_ring_point(profile[row], (step + 1) * TAU / SEGMENTS, ripple)
+			var c := _burger_ring_point(profile[row + 1], step * TAU / SEGMENTS, ripple)
+			var d := _burger_ring_point(profile[row + 1], (step + 1) * TAU / SEGMENTS, ripple)
+			if profile[row].x > 0.0:
+				for point in [a, b, c]:
+					surface.add_vertex(point)
+			if profile[row + 1].x > 0.0:
+				for point in [b, d, c]:
+					surface.add_vertex(point)
+	surface.index()
+	surface.generate_normals()
+	_mesh(label, surface.commit(), at, tint)
+
+func _burger_ring_point(section: Vector2, angle: float, ripple: float) -> Vector3:
+	var wave := sin(13.0 * angle) * .68 + cos(9.0 * angle) * .32
+	var radius := section.x + ripple * wave * section.x / 2.2
+	return Vector3(radius * cos(angle), section.y + ripple * wave * radius * .15, radius * sin(angle))
 
 func _burger_ad() -> void:
 	var at := Vector3(5.90, 1.68, -6.58)
@@ -300,10 +397,10 @@ func _order_station() -> void:
 	_sign("1 · Order here", Vector3(-8.88, 1.66, -.11), 1.09, -PI / 2)
 	_box("Ordering station header", Vector3(.32, .21, 2.92), Vector3(-8.18, 2.70, -3.49), TEAL)
 	_sign("Drive-through", Vector3(-8.35, 2.72, -3.49), 2.55, -PI / 2, CREAM, .005)
-	_box("Entrance sign post", Vector3(.20, 2.23, .20), Vector3(-8.15, 1.115, -15.29), DARK)
-	_box("Entrance sign panel", Vector3(1.96, .89, .12), Vector3(-8.15, 2.46, -15.4), TEAL)
-	_sign("Dax", Vector3(-8.15, 2.65, -15.48), 1.65, PI)
-	_sign("Drive-through", Vector3(-8.15, 2.23, -15.48), 1.76, PI)
+	_box("Entrance sign post", Vector3(.20, 2.23, .20), Vector3(-7.65, 1.115, -14.8), DARK)
+	_box("Entrance sign panel", Vector3(1.96, .89, .12), Vector3(-7.65, 2.46, -14.91), TEAL)
+	_sign("Dax", Vector3(-7.65, 2.65, -14.99), 1.65, PI)
+	_sign("Drive-through", Vector3(-7.65, 2.23, -14.99), 1.76, PI)
 	_obstacle(Vector3(.40, 1.84, 1.35), Vector3(-8.67, .92, -.40))
 
 func _update_order_indicator() -> void:

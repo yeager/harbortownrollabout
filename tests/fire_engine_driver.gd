@@ -9,6 +9,16 @@ func check_driver() -> void:
 	game._on_vehicle_selected(2)
 	game._start_game()
 	var station: Node3D = game.get_node("Brandstationen")
+	for sample_x in [-36.0, -23.0, -10.0]:
+		for sample_z in [7.15, 7.35]:
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .02) < .008 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(Vector2(sample_x,sample_z)):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample_x,sample_z) + .02) > .008:
+				printerr("Gap, step or overlap at the fire station apron: ", Vector2(sample_x,sample_z))
+				quit(1)
+				return
 	if not game.sound_on:
 		game._toggle_sound()
 	if not game.siren_player.playing:
@@ -49,6 +59,32 @@ func check_driver() -> void:
 					printerr("The fire engine plate lights did not follow day and night")
 					quit(1)
 					return
+	var locker = game.driven_fire_locker
+	var instrument_finishes: Array[StandardMaterial3D] = [
+		locker.gauge_marks, locker.gauge_needles, locker.dispatch_screen,
+	]
+	for finish in instrument_finishes:
+		if not finish or not finish.emission_enabled:
+			printerr("The fire engine needs backlit instruments and a dispatch screen")
+			quit(1)
+			return
+	var daylight: Array[float] = []
+	for finish in instrument_finishes:
+		daylight.append(finish.emission_energy_multiplier)
+	game.time_mode = 1
+	game._update_daylight(0)
+	for i in instrument_finishes.size():
+		if instrument_finishes[i].emission_energy_multiplier <= daylight[i]:
+			printerr("The fire engine instrument lighting did not respond to darkness")
+			quit(1)
+			return
+	game.time_mode = 0
+	game._update_daylight(0)
+	for i in instrument_finishes.size():
+		if not is_equal_approx(instrument_finishes[i].emission_energy_multiplier, daylight[i]):
+			printerr("The fire engine instrument lighting did not return to its daytime setting")
+			quit(1)
+			return
 	var wheel_x := truck.to_local(game.cabin_wheel.global_position).x
 	if wheel_x >= 0:
 		printerr("Fire engine steering wheel must be on the left side of the cab")
@@ -94,6 +130,9 @@ func check_driver() -> void:
 	var bay: Vector3 = game.FIRE_RETURN_BAY
 	truck.position = Vector3(bay.x, game._surface_height(bay.x, bay.z), bay.z)
 	truck.rotation = Vector3.ZERO
+	if not check_pumper_bay_envelope(game, station, truck):
+		quit(1)
+		return
 	game.traffic_data.clear()
 	game.walker_data.clear()
 	game.crossing_pedestrian.hide()
@@ -396,6 +435,71 @@ func check_driver() -> void:
 		quit(1)
 		return
 	game._finish_quit(false)
+
+func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
+	const REFERENCE_LENGTH := 8.10
+	var bounds: AABB = game._model_bounds(truck, game.vehicle_model)
+	if absf(bounds.size.z - REFERENCE_LENGTH) > .015:
+		printerr("Pumper exterior length differs from the reference: ", bounds.size.z)
+		return false
+	var body := AABB()
+	for handle: MeshInstance3D in game.vehicle_model.find_children("Shutter handle rubber grip*", "MeshInstance3D", true, false):
+		var handle_bounds := (truck.global_transform.affine_inverse() * handle.global_transform) * handle.get_aabb()
+		body = body.merge(handle_bounds)
+	if absf(body.size.x - 2.550) > .015:
+		printerr("Pumper width across the fitted locker handles differs from the reference: ", body.size.x)
+		return false
+	var tires: Array[Node] = game.vehicle_model.find_children("All terrain tire*", "MeshInstance3D", true, false)
+	if tires.size() != 4:
+		printerr("The two-axle pumper needs four outer tires")
+		return false
+	var first_axle := INF
+	var last_axle := -INF
+	for tire: MeshInstance3D in tires:
+		var tire_bounds := (truck.global_transform.affine_inverse() * tire.global_transform) * tire.get_aabb()
+		if absf(tire_bounds.size.y - tire_bounds.size.z) > .015:
+			printerr("Pumper body extension distorted a tire: ", tire.name)
+			return false
+		first_axle = minf(first_axle, tire_bounds.get_center().z)
+		last_axle = maxf(last_axle, tire_bounds.get_center().z)
+	if absf(last_axle - first_axle - 4.865) > .02:
+		printerr("Unexpected distance between the pumper axles: ", last_axle - first_axle)
+		return false
+	var to_station := station.global_transform.affine_inverse() * truck.global_transform
+	var parked := to_station * bounds
+	var toward_exit := station.to_local(truck.global_position + Vector3.FORWARD * 15.0) - station.to_local(truck.global_position)
+	var swept := parked.merge(AABB(parked.position + toward_exit, parked.size))
+	var side_gap := INF
+	var headroom := INF
+	var rear_gap := INF
+	for fixture: MeshInstance3D in station.find_children("*", "MeshInstance3D", false, false):
+		var title := String(fixture.name)
+		if not fixture.visible or not (title.begins_with("Garage pier") or title.begins_with("Door guide")
+				or title.begins_with("Garage guard post") or title.begins_with("Door track wall bracket")
+				or title.begins_with("Open red sectional door") or title.begins_with("Station shell")
+				or title.begins_with("Ceiling light strip") or title.begins_with("Garage ceiling beam")
+				or title.begins_with("Workshop bench") or title.begins_with("Equipment cabinet")
+				or title.begins_with("Equipment rack")):
+			continue
+		var obstacle := (station.global_transform.affine_inverse() * fixture.global_transform) * fixture.get_aabb()
+		if swept.intersects(obstacle):
+			printerr("Reference-length pumper does not clear the bay: ", title)
+			return false
+		var across := parked.position.x < obstacle.end.x and obstacle.position.x < parked.end.x
+		var at_height := parked.position.y < obstacle.end.y and obstacle.position.y < parked.end.y
+		var along := swept.position.z < obstacle.end.z and obstacle.position.z < swept.end.z
+		if along and at_height:
+			side_gap = minf(side_gap, maxf(obstacle.position.x - parked.end.x, parked.position.x - obstacle.end.x))
+		if along and across and obstacle.position.y >= parked.end.y:
+			headroom = minf(headroom, obstacle.position.y - parked.end.y)
+		if across and at_height and obstacle.end.z <= parked.position.z:
+			rear_gap = minf(rear_gap, parked.position.z - obstacle.end.z)
+	if not is_finite(side_gap) or not is_finite(headroom) or not is_finite(rear_gap):
+		printerr("Could not measure the pumper bay side, roof and rear clearances")
+		return false
+	print("Pumper centre bay: %.3f m length, %.3f m body width, %.3f m wheelbase, %.3f m side, %.3f m overhead and %.3f m rear clearance." %
+		[bounds.size.z, body.size.x, last_axle - first_axle, side_gap, headroom, rear_gap])
+	return true
 
 func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 	var ladder := game.parked_cars[game.LADDER_TRUCK] as Node3D

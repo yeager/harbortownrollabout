@@ -28,8 +28,8 @@ func verify() -> void:
 	var stop_z := yard.global_position.z - 8.0
 	for i in range(41):
 		var z := lerpf(street_z, stop_z, float(i)/40.0)
-		if game._surface_height(x, z) < -.05:
-			fail("The paved approach is interrupted at %s" % Vector2(x, z))
+		if absf(game._surface_height(x, z) + .018) > .005:
+			fail("The paved approach has a gap or raised step at %s" % Vector2(x, z))
 			return
 	for vehicle in [game.QUATTRO, game.TIPPER]:
 		game.vehicle_index = vehicle
@@ -38,7 +38,7 @@ func verify() -> void:
 			return
 		if not check_street_turn(game, x, street_z, stop_z, label):
 			return
-	quit()
+	game._finish_quit(false)
 
 func check_marking_wheels(game: Node3D, marker: Node3D) -> bool:
 	var wheels: Array[Node3D] = game._rig_wheels(marker)

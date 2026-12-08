@@ -2872,3 +2872,123 @@ msgstr "Fahr ein Stück zurück, damit die anderen vorbeikommen."
 
 msgid "Sjöstaden Garage"
 msgstr "Autowerkstatt Sjöstaden"
+
+msgid "3D resolution"
+msgstr "3D-Auflösung"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantenglättung (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Nachträgliche Kantenglättung"
+
+msgid "Texture filtering"
+msgstr "Texturfilterung"
+
+msgid "Frame rate limit"
+msgstr "Bildratenlimit"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikale Synchronisation (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Sonnenschatten"
+
+msgid "Light glow"
+msgstr "Lichtschein"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktschatten (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikstandard"
+
+msgid "Reset graphics details"
+msgstr "Grafikdetails zurücksetzen"
+
+msgid "Unlimited"
+msgstr "Unbegrenzt"
+
+msgid "On"
+msgstr "An"
+
+msgid "%d FPS"
+msgstr "%d FPS"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Hubarbeitsbühnen-Lkw"
+
+msgid "Crane truck jobs"
+msgstr "Aufträge für den Kranwagen"
+
+msgid "Raise the work basket"
+msgstr "Arbeitskorb anheben"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Fahr zur Straßenlaterne und wechsle die Glühbirne."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Fahr zum Baum und hol den Drachen."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Fahr zum Café und hol den Ball vom Dach."
+
+msgid "Change the bulb"
+msgstr "Glühbirne wechseln"
+
+msgid "Pick up the kite"
+msgstr "Drachen holen"
+
+msgid "Pick up the ball"
+msgstr "Ball holen"
+
+msgid "All three crane truck jobs are done!"
+msgstr "Alle drei Kranwagenaufträge sind erledigt!"
+
+msgid "Police"
+msgstr "Polizei"
+
+msgid "Fire and rescue"
+msgstr "Feuerwehr"
+
+msgid "Street food"
+msgstr "Straßenküche"
+
+msgid "Quayside burgers"
+msgstr "Burger am Kai"
+
+msgid "Quayside"
+msgstr "Kai"
+
+msgid "Burgers"
+msgstr "Burger"
+
+msgid "Monster"
+msgstr "Monster"
+
+msgid "Emergency doctor"
+msgstr "Notarzt"
+
+msgid "Harbor Town"
+msgstr "Hafenstadt"

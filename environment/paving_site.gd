@@ -42,7 +42,7 @@ func build(town: Node3D) -> void:
 		Vector3(11,-.078,0),Color("#a19684"),true,self)
 	gravel_surface = gravel.global_transform * gravel.get_aabb()
 	road_surface_index = city.driving_surfaces.size()
-	city.driving_surfaces.append(gravel_surface)
+	city.driving_surfaces.append(AABB(gravel_surface.position, Vector3.ZERO))
 	gravel.material_override = city._noise_material(Color("#827968"),Color("#b7ad96"),7,.23)
 	city.ground_finishes.append(gravel.material_override)
 	var asphalt: ShaderMaterial = city._noise_material(Color("#27282a"),Color("#47474a"),17,.32)
@@ -382,5 +382,5 @@ func _display_surface() -> void:
 	var asphalt_top := center.position.y + center.get_aabb().end.y
 	var paved_lane := AABB(Vector3(0,0,-WIDTH*.5), Vector3(LENGTH,asphalt_top,WIDTH))
 	var complete := stage() == 2
-	city.driving_surfaces[road_surface_index] = global_transform * paved_lane if complete else gravel_surface
+	city.driving_surfaces[road_surface_index] = global_transform * paved_lane if complete else AABB(gravel_surface.position, Vector3.ZERO)
 	work_cones.visible = not complete

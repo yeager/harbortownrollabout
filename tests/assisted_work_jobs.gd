@@ -86,6 +86,31 @@ func check() -> void:
 		return
 
 	game.mode = "menu"
+	var sawmill_model := game.find_child("Sawmill", true, false) as Node3D
+	var hall := sawmill_model.get_node("Sawmill hall") as MeshInstance3D
+	var hall_min_x := (hall.global_transform * hall.get_aabb()).position.x
+	var loading_edge := sawmill_model.global_position.x + 2.2
+	var logs := sawmill_model.get_children().filter(func(node: Node) -> bool:
+		return node is MeshInstance3D and node.mesh is CylinderMesh)
+	if logs.size() != 9:
+		printerr("The sawmill needs all nine logs in its stockpile")
+		quit(1)
+		return
+	var lowest_log := INF
+	for log: MeshInstance3D in logs:
+		var bounds := log.global_transform * log.get_aabb()
+		lowest_log = minf(lowest_log, bounds.position.y)
+		if hall_min_x - bounds.end.x < .45 or bounds.position.x - loading_edge < .35:
+			printerr("Sawmill logs obstruct the wall or marked delivery lane")
+			quit(1)
+			return
+	for index in range(2):
+		var sleeper := sawmill_model.get_node("Log pile sleeper %d" % index) as MeshInstance3D
+		var bounds := sleeper.global_transform * sleeper.get_aabb()
+		if absf(bounds.end.y - lowest_log) > .005:
+			printerr("The lowest logs do not rest on their timber supports")
+			quit(1)
+			return
 	game._on_vehicle_selected(game.TIMBER_TRUCK)
 	game.start_button.pressed.emit()
 	balance = game.wallet

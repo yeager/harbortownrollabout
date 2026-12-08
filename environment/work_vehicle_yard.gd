@@ -4,7 +4,17 @@ extends Node3D
 const WorkBeltLoop := preload("res://environment/work_belt_loop.gd")
 
 const SITE := Vector3(-169, 0, 60)
+const BUCKET_BAY := Vector2(SITE.x-26,SITE.z+5)
+const LIFT_RAM_BASE := Vector3(0, .17, .34)
+const LIFT_RAM_PIN := Vector3(0, -.30, 1.85)
+const LIFT_BARREL_LENGTH := 1.24
 const TIMBER_DELIVERY := Vector3(-338,.02,59)
+const SAWMILL_DRIVEWAY_X := TIMBER_DELIVERY.x + 5.85
+const SAWMILL_DRIVEWAY_WIDTH := 5.3
+const SERVICE_ACCESS_X := SITE.x + 11.0
+const SERVICE_ACCESS_HALF_WIDTH := 2.75
+const AVENUE_EDGE_Z := 43.4
+const WALK_BACK_Z := 46.2
 const PUMP_BAY := Vector2(SITE.x-9, SITE.z+3)
 const TIMBER_BAY := Vector2(SITE.x-15, SITE.z+3)
 const BLOWER_BAY := Vector2(SITE.x-3, SITE.z+3)
@@ -19,11 +29,15 @@ const CENTERLINE_DASH_LENGTH := 1.0
 const CENTERLINE_SPACING := 2.0
 const CROSSWALK_BAR_Z := 4.0
 const GENTLE_PAINT_TOLERANCE := .55
+const YARD_HALF_DEPTH := 11.0
 const BLOWER_LANE_START := 66.0
 const BLOWER_LANE_END := 72.0
 const VACUUM_BAY := Vector2(SITE.x+15, SITE.z+3)
 const VACUUM_DRAIN := Vector3(15.79, 0, -.27)
 const CITY_VACUUM_STOP := Vector3(-230,-.018,50)
+const CITY_VACUUM_ACCESS_END := 46.5
+const CITY_VACUUM_ACCESS := Vector3(CITY_VACUUM_STOP.x + 6, CITY_VACUUM_STOP.y - .06, (AVENUE_EDGE_Z + CITY_VACUUM_ACCESS_END) * .5)
+const CITY_VACUUM_ACCESS_WIDTH := 5.5
 const CITY_VACUUM_DRAIN := CITY_VACUUM_STOP + Vector3(-4.73,0,.79)
 const VACUUM_FLOOD_LEVEL := .20
 const MARKER_BAY := Vector2(SITE.x+9, SITE.z+3)
@@ -92,8 +106,13 @@ func build(world: Node3D) -> void:
 	name = "Work vehicle yard"
 	world.add_child(self)
 	position = SITE
-	_drain_pavement("Service yard",Vector3(40,.12,22),Vector3(0,-.078,0),VACUUM_DRAIN)
-	world._make_driving_surface("Service yard access", Vector3(5.5,.18,12), Vector3(11,-.024,-16),
+	_drain_pavement("Service yard",Vector3(40,.12,YARD_HALF_DEPTH*2),Vector3(0,-.078,0),VACUUM_DRAIN)
+	world._make_driving_surface("Bucket truck bay", Vector3(12,.12,12),
+		Vector3(BUCKET_BAY.x-SITE.x,-.078,BUCKET_BAY.y-SITE.z), Color.WHITE, false, self).material_override = world.road_finish
+	var yard_front := SITE.z - YARD_HALF_DEPTH
+	world._make_driving_surface("Service yard access",
+		Vector3(SERVICE_ACCESS_HALF_WIDTH * 2, .12, yard_front - AVENUE_EDGE_Z),
+		Vector3(SERVICE_ACCESS_X - SITE.x, -.078, (AVENUE_EDGE_Z + yard_front) * .5 - SITE.z),
 		Color.WHITE, false, self).material_override = world.road_finish
 	_mark_parking_bay(-15.0)
 	for z in [4.85, 8.25]:
@@ -260,8 +279,9 @@ func fit_crosswalk_bar(truck: Node3D) -> Node3D:
 
 func _build_blower_lane() -> void:
 	var lane_length := BLOWER_LANE_END - BLOWER_LANE_START
-	city._make_driving_surface("Snow clearing lane", Vector3(4.6,.12,6.0),
-		Vector3(-3,-.078,BLOWER_LANE_START - SITE.z + lane_length * .5), WHITE, false, self).material_override = city.road_finish
+	var lane_end := BLOWER_LANE_END - SITE.z
+	city._make_driving_surface("Snow clearing lane", Vector3(4.6,.12,lane_end-YARD_HALF_DEPTH),
+		Vector3(-3,-.078,(lane_end+YARD_HALF_DEPTH)*.5), WHITE, false, self).material_override = city.road_finish
 	for edge in [-1,1]:
 		var line := _box(self,"Snow lane side stripe",Vector3(.09,.009,6.0),
 			Vector3(-3+edge*1.35,-.011,9),YELLOW)
@@ -319,8 +339,13 @@ func restore_blower_lane(ground_work) -> void:
 
 func _build_sawmill() -> void:
 	var mill := _pivot(self, "Sawmill", TIMBER_DELIVERY - SITE)
-	city._make_driving_surface("Sawmill receiving apron", Vector3(17,.14,30),
-		Vector3(0,-.108,-4), WHITE, false, mill).material_override = city.road_finish
+	var apron_start := WALK_BACK_Z - TIMBER_DELIVERY.z
+	var apron_end := 11.0
+	city._make_driving_surface("Sawmill receiving apron", Vector3(17,.14,apron_end - apron_start),
+		Vector3(0,-.108,(apron_start + apron_end) * .5), WHITE, false, mill).material_override = city.road_finish
+	city._make_driving_surface("Sawmill driveway", Vector3(SAWMILL_DRIVEWAY_WIDTH,.14,WALK_BACK_Z - AVENUE_EDGE_Z),
+		Vector3(SAWMILL_DRIVEWAY_X - TIMBER_DELIVERY.x,-.108,(AVENUE_EDGE_Z + WALK_BACK_Z) * .5 - TIMBER_DELIVERY.z),
+		WHITE, false, mill).material_override = city.road_finish
 	city._make_roadside_solid("Sawmill hall", Vector3(15,4.7,14),
 		Vector3(13,2.26,1), Color("#934b3e"), false, mill)
 	_box(mill, "Roof cap", Vector3(15.6,.24,14.7), Vector3(13,4.72,1), FRAME)
@@ -337,12 +362,19 @@ func _build_sawmill() -> void:
 		for z in [-5,-3,-1,1,3,5]:
 			_box(mill, "Receiving bay stripe", Vector3(.10,.012,1.2),
 				Vector3(side*2.15,-.035,z), YELLOW).material_override = city.marking_finish
+	for index in range(2):
+		_box(mill, "Log pile sleeper %d" % index, Vector3(2.36,.07,.22),
+			Vector3(3.75,-.005,-.75 + index * 3.5), Color("#84654b"))
+	var pile_bounds := AABB()
 	for layer in range(3):
 		for log in range(4-layer):
 			var stock := _cylinder(mill, "Mill log pile", .29, 5.2,
-				Vector3(5.1 + (log-(3.0-layer)*.5)*.57,.32+layer*.47,1), Color("#795237"), Vector3.BACK)
+				Vector3(3.75 + (log-(3.0-layer)*.5)*.57,.32+layer*.47,1), Color("#795237"), Vector3.BACK)
 			stock.material_override = preload("res://environment/bark.tres")
-	city.roadside_solids.append(AABB(TIMBER_DELIVERY+Vector3(3.83,-.2,-1.7),Vector3(2.55,1.85,5.4)))
+			var bounds := stock.global_transform * stock.get_aabb()
+			pile_bounds = bounds if not pile_bounds.has_volume() else pile_bounds.merge(bounds)
+	city.roadside_solids.append(pile_bounds.grow(.05).expand(
+		Vector3(pile_bounds.position.x, TIMBER_DELIVERY.y - .2, pile_bounds.position.z)))
 
 func _build_vacuum_drain() -> void:
 	var stop_line := _box(self, "Vacuum truck stop line", Vector3(2.9,.005,.12),
@@ -353,8 +385,8 @@ func _build_vacuum_drain() -> void:
 	var stop := CITY_VACUUM_STOP - SITE
 	_drain_pavement("Junction service lay-by",Vector3(19,.12,7),
 		stop+Vector3.DOWN*.06,CITY_VACUUM_DRAIN-SITE)
-	city._make_driving_surface("Junction service access",Vector3(5.5,.12,5.5),
-		stop+Vector3(6,-.06,-6.25),WHITE,false,self).material_override = city.road_finish
+	city._make_driving_surface("Junction service access",Vector3(CITY_VACUUM_ACCESS_WIDTH,.12,CITY_VACUUM_ACCESS_END - AVENUE_EDGE_Z),
+		CITY_VACUUM_ACCESS-SITE,WHITE,false,self).material_override = city.road_finish
 	var city_line := _box(self,"Junction vacuum stop line",Vector3(.095,.006,2.9),
 		stop+Vector3(4.6,.005,0),YELLOW)
 	city_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -916,7 +948,7 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 		_box(cab, "Cab floor", Vector3(width,.09,depth), Vector3(0,.045,0), FRAME)
 		_box(cab, "Lower front cab panel", Vector3(width-.08,.49,.10), Vector3(0,.335,-depth*.5+.06), tint)
 		for side in [-1,1]:
-			_box(cab, "Lower door panel", Vector3(.10,.53,depth), Vector3(side*(width*.5-.05),.315,0), tint)
+			_box(cab, "Lower door panel %s" % side, Vector3(.10,.53,depth), Vector3(side*(width*.5-.05),.315,0), tint)
 	else:
 		_box(cab, "Lower cab", Vector3(width,.58-lower_edge,depth), Vector3(0,(.58+lower_edge)*.5,0), tint)
 	var front := -depth * .5
@@ -954,23 +986,23 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 		pane_surface.add_triangle_fan(pane)
 		pane_surface.generate_normals()
 		var door_glass := MeshInstance3D.new()
-		door_glass.name = "Side door glass"
+		door_glass.name = "Side door glass %s" % side
 		door_glass.mesh = pane_surface.commit()
 		door_glass.material_override = glazing
 		cab.add_child(door_glass)
-		_beam(cab, "Sloped A pillar", Vector3(x*.95,sill,front+.012), Vector3(x*.95,brow,front+.195), .09,.09,tint)
+		_beam(cab, "Sloped A pillar %s" % side, Vector3(x*.95,sill,front+.012), Vector3(x*.95,brow,front+.195), .09,.09,tint)
 		_box(cab, "B pillar", Vector3(.085,.83,.09), Vector3(x*.95,.99,depth*.5-.13), tint)
 		_box(cab, "Door belt seal", Vector3(.07,.08,depth-.10), Vector3(x*.95,sill,.02), FRAME)
-		_box(cab, "Door handle", Vector3(.035,.05,.19), Vector3(x,.46,.39), STEEL)
-		_box(cab, "Mirror arm", Vector3(.22,.045,.06), Vector3(x+side*.10,1.13,front+.22), FRAME)
-		_box(cab, "Mirror housing", Vector3(.12,.25,.08), Vector3(x+side*.22,1.10,front+.22), FRAME)
-		_box(cab, "Headlamp bezel", Vector3(.35,.25,.08), Vector3(x*.76,.24,front-.078), FRAME)
-		_box(cab, "Headlamp lens", Vector3(.255,.10,.04), Vector3(x*.76,.272,front-.131), WHITE)
+		_box(cab, "Door handle %s" % side, Vector3(.035,.05,.19), Vector3(x,.46,.39), STEEL)
+		_box(cab, "Mirror arm %s" % side, Vector3(.22,.045,.06), Vector3(x+side*.10,1.13,front+.22), FRAME)
+		_box(cab, "Mirror housing %s" % side, Vector3(.12,.25,.08), Vector3(x+side*.22,1.10,front+.22), FRAME)
+		_box(cab, "Headlamp bezel %s" % side, Vector3(.35,.25,.08), Vector3(x*.76,.24,front-.078), FRAME)
+		_box(cab, "Headlamp lens %s" % x, Vector3(.255,.10,.04), Vector3(x*.76,.272,front-.131), WHITE)
 		_box(cab, "Running light strip", Vector3(.225,.028,.025), Vector3(x*.76,.196,front-.127), WHITE)
-		_box(cab, "Corner indicator", Vector3(.065,.065,.028), Vector3(x*.76+side*.15,.27,front-.12), AMBER)
+		_box(cab, "Corner indicator %s" % side, Vector3(.065,.065,.028), Vector3(x*.76+side*.15,.27,front-.12), AMBER)
 		var lower := Vector3(x*.21,.65,front-.015)
 		var upper := Vector3(x*.46,.95,front+.060)
-		_beam(cab, "Wiper", lower, upper, .029,.025,FRAME)
+		_beam(cab, "Wiper %s" % side, lower, upper, .029,.025,FRAME)
 	return cab
 
 func _warning_beacon(parent: Node3D, at: Vector3) -> void:
@@ -984,14 +1016,17 @@ func _warning_beacon(parent: Node3D, at: Vector3) -> void:
 	for side in [-1,1]:
 		_cylinder(beacon, "Mount screw", .010,.010,Vector3(side*.093,.038,0),STEEL)
 
-func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1) -> void:
+func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1, lift_front := false) -> void:
 	_cab(parent, -3.5, .82, 2.32, 2.03, tint, .24, has_interior, has_interior)
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.83,2.35,-3.22))
 	_box(parent, "Cab mounting cradle", Vector3(1.38,.235,1.67), Vector3(0,.958,-3.45), FRAME)
 	for side in [-1, 1]:
 		_box(parent,"Chassis rail",Vector3(.17,.33,rear+4.4),Vector3(side*.53,.71,(rear-4.4)*.5),FRAME)
-		_box(parent,"Entry step",Vector3(.40,.11,.73),Vector3(side*.94,.65,-3.22),STEEL)
+		if lift_front:
+			_build_lift_entry_steps(parent, side)
+		else:
+			_box(parent,"Entry step",Vector3(.40,.11,.73),Vector3(side*.94,.65,-3.22),STEEL)
 		_box(parent,"Tail lamp",Vector3(.25,.13,.06),Vector3(side*.91,.72,rear+.08),RED)
 		for axle in axles:
 			var wheel_center := Vector3(side*.97,.50,axle)
@@ -1000,7 +1035,10 @@ func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has
 				_wheel(knuckle, Vector3.ZERO, .50, side)
 			else:
 				_wheel(parent, wheel_center, .50, side)
-			_wheel_guard(parent, wheel_center)
+			if lift_front and axle == axles[0]:
+				_build_lift_wheel_arch(parent, wheel_center, side)
+			else:
+				_wheel_guard(parent, wheel_center)
 		_box(parent, "Rear mud flap", Vector3(.35,.39,.032),
 			Vector3(side*.97,.32,axles.back()+.56), TIRE)
 	_box(parent,"Underrun bar",Vector3(2.24,.15,.13),Vector3(0,.51,rear+.08),STEEL)
@@ -1064,6 +1102,82 @@ func _make_mudguard_mesh() -> ArrayMesh:
 	surface.set_material(finish)
 	return surface.commit()
 
+func _build_lift_wheel_arch(parent: Node3D, hub: Vector3, side: int) -> void:
+	# Cross-section in axial offset and radius. The inside edge clears the steered tyre.
+	var profile := PackedVector2Array([
+		Vector2(-.223,.551), Vector2(.171,.551), Vector2(.213,.572),
+		Vector2(.213,.603), Vector2(.176,.623), Vector2(-.223,.607),
+	])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 26
+	var previous := PackedVector3Array()
+	for index in SEGMENTS+1:
+		var azimuth := lerpf(-1.29,1.42,float(index)/SEGMENTS)
+		var radial := Vector3(0,cos(azimuth),sin(azimuth))
+		var section := PackedVector3Array()
+		for point in profile:
+			section.append(Vector3.RIGHT*(point.x*side)+radial*point.y)
+		if index > 0:
+			for corner in profile.size():
+				var next := (corner+1)%profile.size()
+				var quad := PackedVector3Array([previous[corner],section[corner],section[next],previous[next]])
+				if side < 0:
+					quad.reverse()
+				surface.add_triangle_fan(quad)
+		if index == 0 or index == SEGMENTS:
+			var end_cap := section.duplicate()
+			if (index == 0) == (side < 0):
+				end_cap.reverse()
+			surface.add_triangle_fan(end_cap)
+		previous = section
+	surface.generate_normals()
+	var arch := MeshInstance3D.new()
+	arch.name = "Lift front wheel arch %s" % side
+	arch.mesh = surface.commit()
+	arch.position = hub
+	arch.material_override = city._material(Color("#333d42"), .71, false, "rubber")
+	parent.add_child(arch)
+
+func _build_lift_entry_steps(parent: Node3D, side: int) -> void:
+	var steps := _pivot(parent, "Lift entry steps %s" % side, Vector3(side*.96,0,-3.91))
+	var casing := _box(steps, "Moulded step backing", Vector3(.145,.53,.58), Vector3(-side*.108,.554,0), FRAME)
+	_round_lift_panel(casing, .060)
+	var grip_mesh := _lift_step_grip()
+	var grip_finish: StandardMaterial3D = city._material(Color("#aeb6ba"), .48, false, "brushed")
+	grip_finish.metallic = .68
+	for level in [Vector2(.44,-.06),Vector2(.68,.023)]:
+		var shelf := _box(steps, "Entry step tread", Vector3(.35,.063,.38), Vector3(0,level.x,level.y), FRAME)
+		_round_lift_panel(shelf, .029)
+		var grip := MeshInstance3D.new()
+		grip.name = "Recessed step grip"
+		grip.mesh = grip_mesh
+		grip.position = Vector3(0, level.x + .038, level.y)
+		grip.material_override = grip_finish
+		steps.add_child(grip)
+		var nosing := _box(steps, "Tread nosing", Vector3(.026,.028,.29),
+			Vector3(side * .169, level.x + .024, level.y), STEEL)
+		nosing.material_override = grip_finish
+		_round_lift_panel(nosing, .011)
+	var join := _box(steps, "Upper step door sill", Vector3(.329,.078,.50), Vector3(0,.808,.013), WHITE)
+	_round_lift_panel(join, .034)
+
+func _lift_step_grip() -> ArrayMesh:
+	# Leave dark recesses between the raised ribs instead of painting them on.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rib := BoxMesh.new()
+	rib.size = Vector3(.018,.014,.300)
+	for column in range(-2, 3):
+		surface.append_from(rib, 0, Transform3D(Basis.IDENTITY, Vector3(column * .066, 0, 0)))
+	var crossbar := BoxMesh.new()
+	crossbar.size = Vector3(.048,.014,.021)
+	for row in range(-2, 3):
+		for column in range(-2, 2):
+			var center := Vector3((column + .5) * .066, 0, row * .069)
+			surface.append_from(crossbar, 0, Transform3D(Basis.IDENTITY, center))
+	return surface.commit()
+
 func _outriggers(parent: Node3D, z: float, width: float, stowed := false) -> void:
 	for side in [-1,1]:
 		var x: float = side * (1.10 if stowed else width)
@@ -1082,6 +1196,681 @@ func _outriggers(parent: Node3D, z: float, width: float, stowed := false) -> voi
 				var marker := _box(support, "Outrigger warning stripe", Vector3(.19,.048,.01),
 					Vector3(0,.64+stripe*.10,face*.133), RED)
 				marker.rotation.z = side*.37
+
+func build_lift_truck(parent: Node3D) -> void:
+	var service_yellow := Color("#e6bc42")
+	_carrier(parent, WHITE, [-3.05, 2.15], 3.95, true, 1, true)
+	_build_work_truck_cockpit(parent, true)
+	_detail_lift_truck_cab(parent)
+	_box(parent, "Lift deck", Vector3(2.28,.15,5.75), Vector3(0,1.14,1.04), STEEL)
+	for side in [-1,1]:
+		for z in [-.16,1.32,2.80]:
+			var locker := _box(parent, "Lift equipment locker", Vector3(.43,.64,1.36), Vector3(side*.87,1.51,z), FRAME)
+			_round_lift_panel(locker, .028)
+			var door := _box(parent, "Recessed locker door", Vector3(.035,.604,1.316), Vector3(side*1.086,1.51,z), service_yellow)
+			_round_lift_panel(door, .015)
+			_box(parent, "Locker flush latch", Vector3(.020,.065,.16), Vector3(side*1.103,1.60,z), FRAME)
+			_box(parent, "Locker latch handle", Vector3(.022,.023,.102), Vector3(side*1.113,1.60,z), STEEL)
+	_outriggers(parent, -1.36, 1.94, true)
+	_outriggers(parent, 3.53, 1.94, true)
+	var turret := _pivot(parent, "Lift turret", Vector3(0,1.34,-1.34))
+	_cylinder(turret, "Slew bearing", .49,.24,Vector3.ZERO,FRAME)
+	_box(turret, "Lift pedestal", Vector3(.64,.61,.66), Vector3(0,.35,0), service_yellow)
+	var boom := _pivot(turret, "Lift boom", Vector3(0,.67,0))
+	_beam(boom, "Outer boom", Vector3.ZERO, Vector3(0,0,3.54), .39,.34,service_yellow)
+	_cylinder(boom, "Boom hinge pin", .115,.47,Vector3.ZERO,STEEL,Vector3.RIGHT)
+	_build_lift_hydraulics(turret, boom, service_yellow)
+	var extension := _pivot(boom, "Lift extension", Vector3(0,0,2.60))
+	_beam(extension, "Nested boom section", Vector3(0,0,-1.45), Vector3(0,0,1.66), .305,.26,STEEL)
+	var basket := _pivot(extension, "Work basket", Vector3(0,0,1.66))
+	_box(basket, "Basket mounting yoke", Vector3(.57,.34,.21), Vector3(0,-.17,.09), FRAME)
+	_box(basket, "Non-slip basket floor", Vector3(1.09,.095,.85), Vector3(0,-.32,.56), STEEL)
+	for x in [-.50,.50]:
+		for z in [.18,.94]:
+			_beam(basket, "Basket rail post", Vector3(x,-.29,z), Vector3(x,.66,z), .045,.045,STEEL)
+		for y in [.18,.66]:
+			_beam(basket, "Basket side rail", Vector3(x,y,.18), Vector3(x,y,.94), .044,.044,STEEL)
+		_box(basket, "Basket side kick plate", Vector3(.036,.16,.78), Vector3(x,-.20,.56), STEEL)
+	for z in [.18,.94]:
+		for y in [.18,.66]:
+			_beam(basket, "Basket end rail", Vector3(-.50,y,z), Vector3(.50,y,z), .044,.044,STEEL)
+	for z in range(7):
+		_box(basket, "Basket grip strip", Vector3(.91,.006,.02), Vector3(0,-.269,.25+z*.105), FRAME)
+	_box(basket, "Basket control enclosure", Vector3(.25,.15,.13), Vector3(-.32,.55,.18), FRAME)
+	_box(basket, "Basket emergency stop", Vector3(.048,.025,.048), Vector3(-.35,.638,.18), RED)
+
+# Retain flat centres on the stamped panels and roll the edges into the adjacent face.
+func _round_lift_panel(part: MeshInstance3D, radius: float) -> void:
+	var size: Vector3 = (part.mesh as BoxMesh).size
+	var box := BoxMesh.new()
+	box.size = size
+	box.subdivide_width = 5
+	box.subdivide_height = 5
+	box.subdivide_depth = 5
+	var arrays := box.get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var half := size * .5
+	var core := half - Vector3.ONE * radius
+	for index in vertices.size():
+		var vertex := vertices[index]
+		for axis in 3:
+			var ratio := vertex[axis] / half[axis]
+			var edge := absf(ratio)
+			if edge > .6:
+				vertex[axis] = signf(ratio) * lerpf(half[axis] - radius, half[axis], (edge - .6) / .4)
+			else:
+				vertex[axis] = ratio * core[axis] / .6
+		var nearest := vertex.clamp(-core, core)
+		var normal := (vertex - nearest).normalized()
+		vertices[index] = nearest + normal * radius
+		normals[index] = normal
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = null
+	var rounded := ArrayMesh.new()
+	rounded.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	part.mesh = rounded
+
+func _lift_wheel_opening_bottom(z: float) -> float:
+	var offset := z-.45
+	return -.32 + sqrt(maxf(0.0, .588**2-offset**2))
+
+func _fit_lift_wheel_wells(cab: Node3D) -> void:
+	# The cab origin is 820 mm above the road. Retain the same floor height
+	# around the pedals and seats while narrowing the slab between the tyres.
+	const AXLE_Z := .45
+	var stations := PackedFloat32Array([-1.015, -.16, -.135])
+	for index in 29:
+		stations.append(lerpf(-.13, 1.015, index / 28.0))
+	var floor_sections: Array[PackedVector3Array] = []
+	var left_door_sections: Array[PackedVector3Array] = []
+	var right_door_sections: Array[PackedVector3Array] = []
+	var tunnel_sections: Array[PackedVector3Array] = []
+	for z in stations:
+		var gap := absf(z-AXLE_Z)
+		var lower_edge := maxf(.05, _lift_wheel_opening_bottom(z))
+		# The front wing transitions outside the tyre's swept length.
+		var half_width := lerpf(.616, 1.142, clampf((gap-.58)/.03,0.0,1.0))
+		floor_sections.append(_lift_well_section(-half_width,half_width,0,.09,z))
+		var fold := smoothstep(-1.015, -.79, z) * (1.0 - smoothstep(.83, 1.015, z))
+		var door := PackedVector3Array([
+			Vector3(1.06,lower_edge,z), Vector3(1.16,lower_edge,z),
+			Vector3(1.16,.33,z), Vector3(1.16 + .012 * fold,.41,z),
+			Vector3(1.16 + .015 * fold,.47,z), Vector3(1.16,.58,z),
+			Vector3(1.06,.58,z),
+		])
+		right_door_sections.append(door)
+		var left := door.duplicate()
+		for vertex in left.size():
+			left[vertex].x *= -1.0
+		left.reverse()
+		left_door_sections.append(left)
+		if z >= -.161:
+			var crown := maxf(.106, lower_edge + .017)
+			tunnel_sections.append(PackedVector3Array([
+				Vector3(.596,.065,z), Vector3(.618,.065,z),
+				Vector3(.618,crown-.027,z), Vector3(1.081,crown-.027,z),
+				Vector3(1.081,crown,z), Vector3(.596,crown,z),
+			]))
+	var floor := cab.get_node("Cab floor") as MeshInstance3D
+	_fit_lift_section_mesh(floor, floor_sections)
+	floor.material_override = city._material(Color("#40454a"), .92, false, "rubber")
+	_fit_lift_floor_mats(cab)
+	var paint: StandardMaterial3D = city._material(WHITE, .46, false, "paint")
+	for side in [-1,1]:
+		var door := cab.get_node("Lower door panel %s" % side) as MeshInstance3D
+		_fit_lift_section_mesh(door, left_door_sections if side < 0 else right_door_sections)
+		door.material_override = paint
+	for side in [-1,1]:
+		var sections: Array[PackedVector3Array] = []
+		for section in tunnel_sections:
+			var mirrored := section.duplicate()
+			if side < 0:
+				for index in mirrored.size():
+					mirrored[index].x = -mirrored[index].x
+				mirrored.reverse()
+			sections.append(mirrored)
+		var tunnel := MeshInstance3D.new()
+		tunnel.name = "Cab wheel well %s" % side
+		tunnel.material_override = city._material(Color("#424a4d"), .82, false, "rubber")
+		cab.add_child(tunnel)
+		_fit_lift_section_mesh(tunnel, sections)
+
+func _fit_lift_floor_mats(cab: Node3D) -> void:
+	var rubber: StandardMaterial3D = city._material(Color("#292f33"), .96, false, "rubber")
+	for side in [-1,1]:
+		var sections: Array[PackedVector3Array] = []
+		for edge in [Vector3(-.947,.235,.806),Vector3(-.895,.210,.868),
+			Vector3(-.293,.195,.862),Vector3(-.208,.249,.798)]:
+			var left: float = edge.y if side > 0 else -edge.z
+			var right: float = edge.z if side > 0 else -edge.y
+			sections.append(_lift_well_section(left,right,.089,.092,edge.x))
+		var mat := MeshInstance3D.new()
+		mat.name = "Cab rubber mat %s" % side
+		mat.material_override = rubber
+		cab.add_child(mat)
+		_fit_lift_section_mesh(mat,sections)
+		for index in 12:
+			_box(cab,"Drainage rib",Vector3(.51,.003,.009),
+				Vector3(side*.539,.092,-.852+index*.047),Color("#343a3d"))
+
+func _lift_well_section(left: float, right: float, bottom: float, top: float, z: float) -> PackedVector3Array:
+	return PackedVector3Array([
+		Vector3(left,bottom,z),Vector3(right,bottom,z),
+		Vector3(right,top,z),Vector3(left,top,z),
+	])
+
+func _fit_lift_section_mesh(part: MeshInstance3D, sections: Array[PackedVector3Array]) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in range(1,sections.size()):
+		var first := sections[index-1]
+		var second := sections[index]
+		for edge in first.size():
+			var next := (edge+1)%first.size()
+			surface.add_triangle_fan(PackedVector3Array([first[edge],second[edge],second[next],first[next]]))
+	for end in [0,sections.size()-1]:
+		var section := sections[end]
+		var points := PackedVector2Array()
+		for vertex in section:
+			points.append(Vector2(vertex.x,vertex.y))
+		var triangles := Geometry2D.triangulate_polygon(points)
+		for index in range(0,triangles.size(),3):
+			var order := [0,1,2] if end == 0 else [2,1,0]
+			for column: int in order:
+				surface.add_vertex(section[triangles[index+column]])
+	surface.generate_normals()
+	part.mesh = surface.commit()
+	part.position = Vector3.ZERO
+
+func _fit_lift_glazing(cab: Node3D) -> void:
+	var old_glass := cab.get_node("Raked windshield") as MeshInstance3D
+	var tint := old_glass.material_override.duplicate() as StandardMaterial3D
+	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	old_glass.hide()
+	cab.get_node("Windshield brow seal").hide()
+	cab.get_node("Windshield lower seal").hide()
+	var foot := Vector3(1.071,.627,-1.014)
+	var crown := Vector3(1.035,1.367,-.833)
+	var foot_left := Vector3(-foot.x,foot.y,foot.z)
+	var crown_left := Vector3(-crown.x,crown.y,crown.z)
+	_lift_glass_pane(cab,"Lift windscreen",PackedVector3Array([foot_left,foot,crown,crown_left]),tint)
+	var upper := _beam(cab,"Lift bonded upper seal",crown_left,crown,.074,.073,TIRE)
+	_round_lift_panel(upper,.024)
+	var lower := _beam(cab,"Lift bonded lower seal",foot_left,foot,.086,.090,TIRE)
+	_round_lift_panel(lower,.029)
+	var roof := cab.get_node("Roof cap") as MeshInstance3D
+	var roof_mesh := roof.mesh.duplicate() as BoxMesh
+	roof_mesh.size.z += .10
+	roof.mesh = roof_mesh
+	roof.position.z -= .05
+	var headliner := _box(cab,"Cab fabric headliner",Vector3(2.18,.048,1.72),Vector3(0,1.381,.033),FRAME)
+	_round_lift_panel(headliner,.020)
+	headliner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
+	var cowl := _box(cab,"Cab windshield cowl",Vector3(2.14,.074,.208),Vector3(0,.595,-.935),FRAME)
+	_round_lift_panel(cowl,.033)
+	for side in [-1,1]:
+		var suffix := " %s" % side
+		cab.get_node("Sloped A pillar" + suffix).hide()
+		cab.get_node("Side door glass" + suffix).hide()
+		var bottom := foot if side > 0 else foot_left
+		var top := crown if side > 0 else crown_left
+		var direction := bottom.direction_to(top)
+		var outer := _beam(cab,"Formed windscreen pillar"+suffix,bottom-direction*.045,top+direction*.039,.109,.114,WHITE)
+		_round_lift_panel(outer,.038)
+		var liner := Vector3(-side*.029,0,.066)
+		var inner := _beam(cab,"Cab pillar trim"+suffix,bottom+liner,top+liner,.073,.043,FRAME)
+		_round_lift_panel(inner,.019)
+		var behind_bottom := Vector3(side*1.104,.614,.880)
+		var behind_top := Vector3(side*1.101,1.353,.880)
+		var sides := PackedVector3Array([bottom,top,behind_top,behind_bottom])
+		_lift_glass_pane(cab,"Lift cab side window"+suffix,sides,tint)
+		var sash := _beam(cab,"Upper side glass sash"+suffix,top,behind_top,.070,.055,TIRE)
+		_round_lift_panel(sash,.021)
+		var belt := _beam(cab,"Inner window sill"+suffix,bottom,behind_bottom,.074,.059,FRAME)
+		_round_lift_panel(belt,.023)
+		var corner := _box(cab,"Pillar lower transition"+suffix,
+			Vector3(.136,.102,.164),bottom+Vector3(side*.010,-.045,.049),WHITE)
+		_round_lift_panel(corner,.040)
+
+	for wiper in cab.find_children("Wiper*", "MeshInstance3D", false, false):
+		wiper.hide()
+	var screen_slope := (crown.z-foot.z)/(crown.y-foot.y)
+	for x in [-.83, .20]:
+		var root := Vector3(x,.66,foot.z+.033*screen_slope-.018)
+		var middle := root + Vector3(.20,.10,.10*screen_slope)
+		var blade_half := Vector3(.28,.019,.019*screen_slope)
+		_cylinder(cab, "Wiper spindle", .024,.032,root,FRAME,Vector3.FORWARD)
+		_beam(cab, "Wiper linkage", root,middle,.022,.021,FRAME)
+		_beam(cab, "Parked wiper blade", middle-blade_half,middle+blade_half,.025,.014,TIRE)
+
+
+func _lift_glass_pane(cab: Node3D, label: String, corners: PackedVector3Array, tint: Material) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.add_triangle_fan(corners)
+	surface.generate_normals()
+	var pane := MeshInstance3D.new()
+	pane.name = label
+	pane.mesh = surface.commit()
+	pane.material_override = tint
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cab.add_child(pane)
+
+func _fit_lift_door_equipment(cab: Node3D) -> void:
+	var mirror_finish: StandardMaterial3D = city._material(Color("#a9bbc0"), .13)
+	mirror_finish.metallic = .93
+	var vinyl: StandardMaterial3D = city._material(Color("#383f44"), .78, false, "rubber")
+	for side in [-1,1]:
+		var suffix := " %s" % side
+		for label in ["Door handle","Mirror arm","Mirror housing"]:
+			cab.get_node(label+suffix).hide()
+		var mount := _box(cab,"Mirror mounting plate"+suffix,
+			Vector3(.079,.216,.13),Vector3(side*1.115,1.005,-.901),FRAME)
+		_round_lift_panel(mount,.034)
+		var rack := _pivot(cab,"Lift mirror assembly"+suffix,Vector3(side*1.420,1.024,-.855))
+		rack.rotation.y = -side*.36
+		for height in [-.11,.093]:
+			_shaft(cab,"Mirror angled support",Vector3(side*1.128,1.005+height*.56,-.901),
+				rack.position+Vector3(0,height,-.03),.023,FRAME)
+		for glass_spec in [Vector2(.095,.237),Vector2(-.107,.143)]:
+			var size := Vector3(.173,glass_spec.y,.090)
+			var origin := Vector3(0,glass_spec.x,0)
+			var cap := _box(rack,"Formed mirror shell",size,origin,FRAME)
+			_round_lift_panel(cap,.040)
+			var rim := _box(rack,"Mirror rubber surround",Vector3(size.x-.018,size.y-.016,.028),
+				origin+Vector3.BACK*.041,TIRE)
+			_round_lift_panel(rim,.013)
+			var label := "Mirror glass main" if glass_spec.x > 0 else "Mirror glass wide"
+			var face := _box(rack,label,Vector3(size.x-.035,size.y-.032,.012),
+				origin+Vector3.BACK*.055,WHITE)
+			_round_lift_panel(face,.005)
+			face.material_override = mirror_finish
+		var backing := _box(cab,"Exterior handle recess"+suffix,Vector3(.022,.067,.196),
+			Vector3(side*1.175,.463,.43),FRAME)
+		_round_lift_panel(backing,.010)
+		var handle := _box(cab,"Exterior door handle"+suffix,Vector3(.045,.037,.157),
+			Vector3(side*1.190,.463,.426),STEEL)
+		_round_lift_panel(handle,.017)
+		var door_sections: Array[PackedVector3Array] = []
+		for index in 25:
+			var z := lerpf(-.833,.677,index/24.0)
+			var bottom := maxf(.150,_lift_wheel_opening_bottom(z)+.014)
+			door_sections.append(_lift_well_section(side*1.066-.043,side*1.066+.043,bottom,.552,z))
+		var card := MeshInstance3D.new()
+		card.name = "Cab door upholstered panel"+suffix
+		card.material_override = vinyl
+		cab.add_child(card)
+		_fit_lift_section_mesh(card,door_sections)
+		var rest := _box(cab,"Moulded armrest"+suffix,Vector3(.123,.067,.547),
+			Vector3(side*1.016,.479,-.148),TIRE)
+		_round_lift_panel(rest,.030)
+		var switches := _box(cab,"Window switch bezel"+suffix,Vector3(.079,.018,.112),
+			Vector3(side*1.008,.514,-.307),FRAME)
+		_round_lift_panel(switches,.008)
+		for z in [-.337,-.277]:
+			var rocker := _box(cab,"Window rocker",Vector3(.047,.014,.038),
+				Vector3(side*1.007,.525,z),TIRE)
+			rocker.rotation.x = .18
+		var pocket := _box(cab,"Door storage pocket lip"+suffix,Vector3(.111,.106,.49),
+			Vector3(side*.998,.212,-.23),FRAME)
+		_round_lift_panel(pocket,.040)
+		var release := _box(cab,"Interior latch recess"+suffix,Vector3(.023,.055,.152),
+			Vector3(side*1.015,.493,.338),TIRE)
+		_round_lift_panel(release,.010)
+		var lever := _box(cab,"Interior latch lever"+suffix,Vector3(.027,.018,.103),
+			Vector3(side*.995,.498,.343),STEEL)
+		_round_lift_panel(lever,.008)
+		var speaker := _cylinder(cab,"Door speaker bezel",.068,.022,
+			Vector3(side*1.017,.280,-.575),TIRE,Vector3.RIGHT)
+		for row in range(-2,3):
+			_box(speaker,"Speaker grille slat",Vector3(.104-absf(row)*.017,.004,.024),
+				Vector3(0,-side*.009,row*.021),FRAME)
+
+func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
+	cab.get_node("Front fascia").hide()
+	cab.get_node("Lower skid lip").hide()
+	var bumper := _pivot(parent,"Lift lower bumper",Vector3.ZERO)
+	# Four separate mouldings leave a recessed air inlet between the lamps.
+	for rail in [Vector2(.692,.103),Vector2(.979,.124)]:
+		var trim := _box(bumper,"Bumper crosspiece",Vector3(1.59,rail.y,.192),
+			Vector3(0,rail.x,-4.541),WHITE)
+		_round_lift_panel(trim,.043)
+	var backing := _box(bumper,"Recessed lower radiator",Vector3(1.43,.194,.037),
+		Vector3(0,.829,-4.487),TIRE)
+	_round_lift_panel(backing,.016)
+	for index in 26:
+		_box(bumper,"Lower grille vertical vane",Vector3(.013,.160,.016),
+			Vector3(-.663+index*.053,.833,-4.511),FRAME)
+	for y in [.790,.862]:
+		_box(bumper,"Lower grille cross rail",Vector3(1.43,.015,.025),Vector3(0,y,-4.520),FRAME)
+	var valance := _box(bumper,"Formed lower valance",Vector3(1.65,.083,.301),Vector3(0,.631,-4.432),FRAME)
+	_round_lift_panel(valance,.036)
+	for side in [-1,1]:
+		var suffix := " %s" % side
+		var sections: Array[PackedVector3Array] = []
+		for edge in [Vector4(-4.633,.674,1.025,.688),Vector4(-4.588,.676,1.121,.643),
+			Vector4(-4.463,.711,1.153,.628),Vector4(-4.279,.824,1.157,.665),
+			Vector4(-4.111,.888,1.143,.714),Vector4(-3.999,.951,1.132,.754)]:
+			var first: float = edge.y if side > 0 else -edge.z
+			var last: float = edge.z if side > 0 else -edge.y
+			sections.append(_lift_well_section(first,last,edge.w,1.017,edge.x))
+		var wrap := MeshInstance3D.new()
+		wrap.name = "Wrapped bumper corner"+suffix
+		wrap.material_override = city._material(WHITE,.47,false,"paint")
+		bumper.add_child(wrap)
+		_fit_lift_section_mesh(wrap,sections)
+		var bezel := _box(bumper,"Recessed auxiliary lamp bezel",Vector3(.208,.091,.045),
+			Vector3(side*.898,.773,-4.634),FRAME)
+		_round_lift_panel(bezel,.021)
+		var lamp_center := Vector3(side * .898,.774,-4.653)
+		var seal := _box(bumper, "Lower lamp lens seal", Vector3(.177,.066,.013), lamp_center, TIRE)
+		_round_lift_panel(seal, .006)
+		var reflector_finish: StandardMaterial3D = city._material(Color("#aebdc3"), .24)
+		reflector_finish.metallic = .88
+		for offset in [-.041,.041]:
+			var reflector := _cylinder(bumper, "Lower lamp reflector", .025,.010,
+				lamp_center + Vector3(offset,0,-.009), STEEL, Vector3.FORWARD)
+			reflector.material_override = reflector_finish
+			_cylinder(bumper, "Lower lamp optic", .011,.006,
+				lamp_center + Vector3(offset,.001,-.014), Color("#e0eef0"), Vector3.FORWARD)
+		var lens := _box(bumper, "Auxiliary lower lamp lens", Vector3(.161,.056,.010),
+			lamp_center + Vector3.FORWARD * .018, Color("#cddbe0"))
+		_round_lift_panel(lens, .0045)
+		var lens_finish: StandardMaterial3D = city._material(Color(.75,.87,.91,.26), .17)
+		lens_finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lens.material_override = lens_finish
+		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The moulding narrows and drops from the bumper into the upper step.
+		var step_sections: Array[PackedVector3Array] = []
+		for edge: Vector4 in [Vector4(-4.123,.915,1.116,.746), Vector4(-4.060,.910,1.121,.721),
+				Vector4(-3.992,.909,1.115,.708), Vector4(-3.902,.925,1.095,.713),
+				Vector4(-3.824,.950,1.067,.729)]:
+			var first := edge.y if side > 0 else -edge.z
+			var last := edge.z if side > 0 else -edge.y
+			var top := lerpf(.865, .795, inverse_lerp(-4.123, -3.824, edge.x))
+			step_sections.append(_lift_well_section(first, last, edge.w, top, edge.x))
+		var step_return := MeshInstance3D.new()
+		step_return.name = "Moulded bumper step return" + suffix
+		step_return.material_override = city._material(Color("#313b40"), .69, false, "rubber")
+		bumper.add_child(step_return)
+		_fit_lift_section_mesh(step_return, step_sections)
+		for span: Vector2 in [Vector2(-1.07,1.40),Vector2(2.78,3.24)]:
+			var hatch_z := (span.x+span.y)*.5
+			var length := span.y-span.x
+			var guard := _box(parent,"Lift chassis side guard %s %s" % [side,span.x],Vector3(.312,.415,length),
+				Vector3(side*.92,.855,hatch_z),FRAME)
+			_round_lift_panel(guard,.058)
+			var panel := _box(parent,"Lift skirt stamped panel",Vector3(.064,.285,length-.088),
+				Vector3(side*1.076,.838,hatch_z),Color("#e2ba42"))
+			_round_lift_panel(panel,.030)
+			_box(parent,"Skirt reflector",Vector3(.017,.039,.127),
+				Vector3(side*1.115,.773,span.x+.136),AMBER)
+			_box(parent,"Side guard mounting cleat",Vector3(.285,.098,.16),
+				Vector3(side*.747,.737,span.x+.20),FRAME)
+		_box(parent,"Cab rearmost splash flap",Vector3(.26,.35,.025),
+			Vector3(side*.957,.339,-2.445),TIRE)
+	var tow_cover := _box(bumper,"Tow eye cover",Vector3(.137,.069,.019),
+		Vector3(.556,.980,-4.642),Color("#dce4e4"))
+	_round_lift_panel(tow_cover,.009)
+
+	parent.get_node("Underrun bar").hide()
+	var tail := _pivot(parent,"Lift lower rear apron",Vector3(0,0,4.031))
+	var beam := _box(tail,"Rear underrun crossmember",Vector3(2.22,.177,.17),Vector3(0,.485,0),FRAME)
+	_round_lift_panel(beam,.048)
+	var tread := _box(tail,"Rear service step",Vector3(.80,.072,.260),Vector3(0,.612,.018),STEEL)
+	_round_lift_panel(tread,.032)
+	for stripe in range(7):
+		_box(tail,"Rear step traction strip",Vector3(.63,.010,.015),Vector3(0,.650,-.077+stripe*.029),TIRE)
+	for side in [-1,1]:
+		var return_panel := _box(tail,"Rear lower corner return",Vector3(.305,.264,.198),
+			Vector3(side*.917,.595,-.020),WHITE)
+		_round_lift_panel(return_panel,.062)
+		var reflector := _box(tail,"Rear bumper red reflector",Vector3(.153,.050,.020),
+			Vector3(side*.899,.563,.082),RED)
+		_round_lift_panel(reflector,.009)
+		_beam(tail,"Crossmember mounting bracket",Vector3(side*.55,.495,-.068),
+			Vector3(side*.55,.736,-.275),.092,.075,FRAME)
+	_cylinder(tail,"Trailer socket cap",.046,.048,Vector3(.509,.576,.081),TIRE,Vector3.BACK)
+
+
+func _detail_lift_truck_cab(parent: Node3D) -> void:
+	var cab := parent.get_node("Glazed cab")
+	_fit_lift_wheel_wells(cab)
+	_fit_lift_glazing(cab)
+	_fit_lift_door_equipment(cab)
+	_round_lift_panel(cab.get_node("Roof cap"), .07)
+	var rear_closure := _box(cab, "Lower rear cab closure", Vector3(2.24,.519,.139), Vector3(0,.340,.946), WHITE)
+	_round_lift_panel(rear_closure, .022)
+	var rear_liner := _box(cab, "Cab rear acoustic liner", Vector3(2.16,1.173,.041), Vector3(0,.693,.833), FRAME)
+	_round_lift_panel(rear_liner, .018)
+	rear_liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
+	_fit_lift_lower_body(parent, cab)
+	_round_lift_panel(cab.get_node("Recessed grille"), .024)
+	for piece: MeshInstance3D in cab.find_children("Headlamp lens*", "MeshInstance3D", false, false):
+		piece.hide()
+	for piece: MeshInstance3D in cab.find_children("Corner indicator*", "MeshInstance3D", false, false):
+		piece.hide()
+	for piece: MeshInstance3D in cab.find_children("Headlamp bezel*", "MeshInstance3D", false, false):
+		_round_lift_panel(piece, .023)
+	var grille := cab.get_node("Recessed grille") as MeshInstance3D
+	for slot in 19:
+		var x := (slot - 9) * .060
+		_box(grille, "Grille vertical rib", Vector3(.012,.222,.013), Vector3(x,0,-.026), Color("#32393d"))
+	for side in [-1,1]:
+		_build_lift_headlamp(cab, side)
+		var rear := _box(parent, "Rear combination lamp surround", Vector3(.27,.146,.060), Vector3(side*.915,.72,4.049), FRAME)
+		_round_lift_panel(rear, .022)
+		_box(parent, "Rear brake lens", Vector3(.12,.087,.015), Vector3(side*.976,.736,4.087), RED)
+		_box(parent, "Rear indicator lens %s" % side, Vector3(.072,.087,.015), Vector3(side*.868,.736,4.087), AMBER)
+		_box(parent, "Rear reverse lens", Vector3(.142,.017,.015), Vector3(side*.934,.667,4.087), WHITE)
+	var dashboard := parent.get_node("Dashboard") as MeshInstance3D
+	var dashboard_sections: Array[PackedVector3Array] = []
+	for section: Vector4 in [Vector4(-4.33,.96,1.39,1.475), Vector4(-4.30,1.01,1.36,1.509),
+			Vector4(-4.24,1.025,1.352,1.515), Vector4(-4.00,1.025,1.352,1.512),
+			Vector4(-3.95,.993,1.369,1.493), Vector4(-3.93,.957,1.398,1.459)]:
+		dashboard_sections.append(_lift_well_section(-section.y, section.y, section.z, section.w, section.x))
+	_fit_lift_section_mesh(dashboard, dashboard_sections)
+	dashboard.material_override = city._material(Color("#42484d"), .78, false, "rubber")
+	var cluster := parent.get_node("Instrument cluster") as MeshInstance3D
+	cluster.position.y += .074
+	cluster.mesh = cluster.mesh.duplicate()
+	(cluster.mesh as BoxMesh).size.x = .381
+	var shroud := _box(parent, "Instrument shroud base", Vector3(.35,.11,.14), Vector3(-.53,1.53,-3.995), FRAME)
+	_round_lift_panel(shroud, .028)
+	cluster.material_override = city._material(FRAME)
+	_round_lift_panel(cluster, .026)
+	parent.set_meta("lift_speed_pointer", _build_lift_gauge(parent, -.643, 120, 20))
+	parent.set_meta("lift_rev_pointer", _build_lift_gauge(parent, -.417, 30, 5))
+	var display := _box(parent, "Instrument display frame", Vector3(.084,.083,.019), Vector3(-.53,1.614,-3.910), TIRE)
+	_round_lift_panel(display, .008)
+	_box(parent, "Instrument display glass", Vector3(.067,.067,.010), Vector3(-.53,1.614,-3.899), Color("#263c40"))
+	var readout := _lift_gauge_text(parent, "Speed readout", "0", Vector3(-.53,1.621,-3.892), .00077)
+	parent.set_meta("lift_speed_readout", readout)
+	var console := MeshInstance3D.new()
+	console.name = "Centre console"
+	console.material_override = dashboard.material_override
+	parent.add_child(console)
+	var console_sections: Array[PackedVector3Array] = []
+	for section: Vector4 in [Vector4(-4.22,.195,1.175,1.418), Vector4(-4.13,.221,1.167,1.492),
+			Vector4(-4.00,.225,1.176,1.500), Vector4(-3.92,.210,1.199,1.485),
+			Vector4(-3.875,.193,1.222,1.459), Vector4(-3.86,.180,1.246,1.430)]:
+		console_sections.append(_lift_well_section(.035 - section.y, .035 + section.y, section.z, section.w, section.x))
+	_fit_lift_section_mesh(console, console_sections)
+	var switch_panel := _box(parent, "Climate control surround", Vector3(.314,.062,.024),
+		Vector3(.035,1.307,-3.858), TIRE)
+	_round_lift_panel(switch_panel, .011)
+	var pocket := _box(parent, "Console stowage recess", Vector3(.240,.025,.015),
+		Vector3(.035,1.260,-3.857), TIRE)
+	_round_lift_panel(pocket, .006)
+	_box(parent, "Radio face", Vector3(.30,.078,.016), Vector3(.035,1.387,-3.855), TIRE)
+	_box(parent, "Radio display", Vector3(.154,.036,.009), Vector3(.035,1.390,-3.843), Color("#47716c"))
+	for x in [-.058,.035,.128]:
+		_cylinder(parent, "Climate dial", .025,.021,Vector3(x,1.307,-3.85),STEEL,Vector3.BACK)
+	for side in [-1,1]:
+		var x: float = side * .53
+		var vent := _box(parent, "Outer air vent", Vector3(.17,.067,.028), Vector3(x*1.50,1.484,-3.911), TIRE)
+		_round_lift_panel(vent, .013)
+		for blade in 3:
+			_box(parent, "Vent louvre", Vector3(.128,.005,.006), Vector3(x*1.50,1.466+blade*.017,-3.894), STEEL)
+	var vent_panel := _box(parent, "Centre air vent panel", Vector3(.35,.076,.042),
+		Vector3(.035,1.479,-3.924), TIRE)
+	_round_lift_panel(vent_panel, .018)
+	for x in [-.054,.124]:
+		for blade in range(3):
+			_box(parent, "Centre vent louvre", Vector3(.130,.005,.009),
+				Vector3(x,1.461 + blade * .017,-3.900), FRAME)
+	_box(parent, "Centre vent divider", Vector3(.018,.057,.020), Vector3(.035,1.479,-3.904), FRAME)
+	var lower_trim := MeshInstance3D.new()
+	lower_trim.name = "Passenger lower dashboard trim"
+	lower_trim.material_override = dashboard.material_override
+	parent.add_child(lower_trim)
+	var trim_sections: Array[PackedVector3Array] = [
+		_lift_well_section(.215,.964,1.180,1.412,-4.18),
+		_lift_well_section(.226,.970,1.190,1.418,-4.10),
+		_lift_well_section(.236,.948,1.209,1.419,-4.02),
+		_lift_well_section(.254,.921,1.250,1.418,-3.96),
+		_lift_well_section(.279,.889,1.299,1.404,-3.924),
+	]
+	_fit_lift_section_mesh(lower_trim, trim_sections)
+	var glovebox := _box(parent, "Passenger glovebox panel", Vector3(.51,.119,.047),
+		Vector3(.568,1.388,-3.924), Color("#353a3f"))
+	_round_lift_panel(glovebox, .019)
+	var latch := _box(parent, "Glovebox latch recess", Vector3(.108,.025,.014),
+		Vector3(.568,1.414,-3.896), TIRE)
+	_round_lift_panel(latch, .006)
+	for x in [-.61,-.43]:
+		var pedal := _box(parent, "Rubber pedal", Vector3(.095,.12,.028), Vector3(x,1.04,-4.05), TIRE)
+		pedal.rotation.x = -.35
+		for row in 3:
+			_box(pedal, "Pedal grip", Vector3(.071,.006,.007), Vector3(0,-.032+row*.032,.017), FRAME)
+
+func _build_lift_headlamp(cab: Node3D, side: int) -> void:
+	var center := Vector3(side * .883,.272,-1.162)
+	var gasket := _box(cab, "Headlamp gasket", Vector3(.279,.119,.021), center, TIRE)
+	_round_lift_panel(gasket, .009)
+	var reflector_finish: StandardMaterial3D = city._material(Color("#9baeb7"), .23)
+	reflector_finish.metallic = .88
+	for optic: Vector2 in [Vector2(-.052,.043), Vector2(.051,.035)]:
+		var at := center + Vector3(side * optic.x,0,-.013)
+		var well := _cylinder(cab, "Headlamp reflector", optic.y,.016, at, STEEL, Vector3.FORWARD)
+		well.material_override = reflector_finish
+		_cylinder(cab, "Headlamp optic seat", optic.y * .73,.008,
+			at + Vector3.FORWARD * .008, FRAME, Vector3.FORWARD)
+		_cylinder(cab, "Headlamp projector", optic.y * .50,.008,
+			at + Vector3.FORWARD * .014, Color("#d8e6e9"), Vector3.FORWARD)
+	var cover := _box(cab, "Clear headlamp cover %s" % side, Vector3(.258,.105,.009),
+		center + Vector3.FORWARD * .034, WHITE)
+	_round_lift_panel(cover, .004)
+	var clear: StandardMaterial3D = city._material(Color(.81,.91,.94,.24), .16)
+	clear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cover.material_override = clear
+	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var indicator_at := center + Vector3(side * .155,0,.005)
+	var indicator := _box(cab, "Front amber indicator %s" % side, Vector3(.053,.074,.025), indicator_at, AMBER)
+	_round_lift_panel(indicator, .010)
+	for rib in range(-1, 2):
+		_box(indicator, "Indicator lens ridge", Vector3(.035,.004,.006), Vector3(0,rib * .017,-.014),
+			Color("#e4a857"))
+
+func _build_lift_gauge(parent: Node3D, x: float, maximum: int, step: int) -> Node3D:
+	var centre := Vector3(x,1.614,-3.897)
+	_cylinder(parent, "Instrument dial bezel", .067,.018,centre-Vector3.BACK*.018,STEEL,Vector3.BACK)
+	_cylinder(parent, "Instrument dial face", .060,.020,centre-Vector3.BACK*.012,TIRE,Vector3.BACK)
+	for index in 13:
+		var fraction := index / 12.0
+		var angle := lerpf(-2.2, 2.2, fraction)
+		var radial := Vector3(sin(angle),cos(angle),0)
+		var major := index % 2 == 0
+		var colour := WHITE
+		if maximum == 30 and fraction >= .83:
+			colour = Color("#d45449")
+		elif maximum == 30 and fraction >= .33 and fraction <= .67:
+			colour = Color("#91b78c")
+		var inner := .047 if major else .051
+		_beam(parent, "Instrument dial mark", centre+radial*inner,centre+radial*.056,
+			.0028 if major else .0015,.002,colour)
+		if major:
+			_lift_gauge_text(parent, "Scale numeral", str(roundi(fraction * 6.0) * step),
+				centre+radial*.039+Vector3.BACK*.002,.00031)
+	var needle := _pivot(parent, "Instrument pointer", centre+Vector3.BACK*.010)
+	_box(needle, "Red needle", Vector3(.004,.045,.004), Vector3(0,.020,0), RED)
+	_cylinder(needle, "Needle hub", .007,.007,Vector3.BACK*.003,FRAME,Vector3.BACK)
+	needle.rotation.z = 2.2
+	return needle
+
+func _lift_gauge_text(parent: Node3D, label: String, value: String, at: Vector3, pixel_size: float) -> Label3D:
+	var text := Label3D.new()
+	text.name = label
+	text.text = value
+	text.position = at
+	text.pixel_size = pixel_size
+	text.font_size = 32
+	text.outline_size = 0
+	text.modulate = Color("#e3eee9")
+	parent.add_child(text)
+	return text
+
+func _build_lift_hydraulics(turret: Node3D, boom: Node3D, paint: Color) -> void:
+	for side in [-1, 1]:
+		_box(turret, "Cylinder base clevis cheek", Vector3(.045, .24, .24),
+			LIFT_RAM_BASE + Vector3(side * .115, -.025, -.045), paint)
+		_box(boom, "Cylinder boom clevis cheek", Vector3(.047, .22, .22),
+			LIFT_RAM_PIN + Vector3(side * .098, .075, 0), paint)
+	_cylinder(turret, "Cylinder base pin", .058, .29, LIFT_RAM_BASE, STEEL, Vector3.RIGHT)
+	_cylinder(boom, "Cylinder boom pin", .052, .26, LIFT_RAM_PIN, STEEL, Vector3.RIGHT)
+	var ram := _pivot(turret, "Lift ram", LIFT_RAM_BASE)
+	_cylinder(ram, "Cylinder base eye", .069, .18, Vector3.ZERO, FRAME, Vector3.RIGHT)
+	_cylinder(ram, "Lift cylinder barrel", .084, LIFT_BARREL_LENGTH, Vector3.BACK * (LIFT_BARREL_LENGTH * .5), FRAME, Vector3.BACK)
+	_cylinder(ram, "Cylinder gland", .098, .062, Vector3.BACK * LIFT_BARREL_LENGTH, STEEL, Vector3.BACK)
+	_cylinder(ram, "Lift cylinder rod", .045, 1.0, Vector3.ZERO, STEEL, Vector3.BACK)
+	_cylinder(boom, "Cylinder rod eye", .063, .14, LIFT_RAM_PIN, STEEL, Vector3.RIGHT)
+	for side in [-1.0, 1.0]:
+		var supply := Vector3(side * .23, 0, 0)
+		var port := Vector3(side * .106, 0, .28 if side < 0 else .60)
+		_cylinder(turret, "Clevis oil feed union", .031, .095, LIFT_RAM_BASE + supply * .85, STEEL, Vector3.RIGHT)
+		_cylinder(ram, "Barrel oil port ferrule", .032, .073, port, STEEL, Vector3.RIGHT)
+		_lift_hose(ram, supply, supply + Vector3(side * .13, 0, 0),
+			port + Vector3(side * .27, 0, 0), port)
+	pose_lift_hydraulics(turret, boom)
+
+func _lift_hose(parent: Node3D, start: Vector3, bend_out: Vector3, bend_in: Vector3, end: Vector3) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const RINGS := 16
+	const SIDES := 10
+	for ring in RINGS + 1:
+		var t := float(ring) / RINGS
+		var point := start.bezier_interpolate(bend_out, bend_in, end, t)
+		var tangent := start.bezier_derivative(bend_out, bend_in, end, t).normalized()
+		var radial := Vector3.UP.cross(tangent)
+		for edge in SIDES:
+			var angle := TAU * float(edge) / SIDES
+			var normal := Vector3.UP * cos(angle) + radial * sin(angle)
+			surface.set_normal(normal)
+			surface.add_vertex(point + normal * .018)
+	for ring in RINGS:
+		for edge in SIDES:
+			var a := ring * SIDES + edge
+			var b := ring * SIDES + ((edge + 1) % SIDES)
+			for index in [a, b, a + SIDES, b, b + SIDES, a + SIDES]:
+				surface.add_index(index)
+	var hose := MeshInstance3D.new()
+	hose.name = "Lift hydraulic hose"
+	hose.mesh = surface.commit()
+	hose.material_override = city._material(TIRE, .88)
+	parent.add_child(hose, true)
+
+static func pose_lift_hydraulics(turret: Node3D, boom: Node3D) -> void:
+	var ram := turret.get_node("Lift ram") as Node3D
+	var travel := boom.transform * LIFT_RAM_PIN - LIFT_RAM_BASE
+	ram.basis = Basis.looking_at(travel, Vector3.UP, true)
+	var rod := ram.get_node("Lift cylinder rod") as MeshInstance3D
+	var exposed := travel.length() - LIFT_BARREL_LENGTH
+	rod.position.z = LIFT_BARREL_LENGTH + exposed * .5
+	# Cylinder mesh length is one metre and its local Y axis points along the ram.
+	rod.scale.y = exposed
 
 func build_timber_truck(parent: Node3D) -> void:
 	_carrier(parent,Color("#345758"),[-3.05,1.57,2.77],4.22,true)
@@ -1317,6 +2106,14 @@ func build_milling_machine(parent: Node3D) -> void:
 	_box(parent,"Engine enclosure",Vector3(2.27,1.18,2.55),Vector3(0,1.72,1.01),WHITE)
 	_box(parent,"Operator platform",Vector3(1.92,.17,1.42),Vector3(0,1.55,-.77),STEEL)
 	_box(parent,"Sun canopy",Vector3(2.26,.13,1.88),Vector3(0,3.03,-.74),WHITE)
+	# Front-only canopy lights; rear work lights must not join the light horn.
+	for side in [-1,1]:
+		var lamp := _pivot(parent,"Mill forward lamp %s" % side,Vector3(side*.96,2.88,-1.69))
+		_box(lamp,"Mill lamp mounting foot",Vector3(.09,.07,.07),Vector3(0,.085,.025),STEEL)
+		_box(lamp,"Mill lamp housing",Vector3(.23,.16,.12),Vector3.ZERO,FRAME)
+		_box(lamp,"Mill lamp gasket",Vector3(.20,.13,.018),Vector3(0,0,-.061),Color("#181d20"))
+		for cell in range(3):
+			_box(lamp,"Mill forward lamp LED %s" % cell,Vector3(.048,.089,.012),Vector3((cell-1)*.059,0,-.075),WHITE)
 	_build_mill_operator_station(parent)
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.91,3.095,-.05))
@@ -1467,14 +2264,63 @@ func build_marking_truck(parent: Node3D) -> void:
 	_shaft(parent, "Paint hose supply", Vector3(.62,1.58,1.39), Vector3(.89,.68,3.30),.038,TIRE)
 	_shaft(arm, "Flexible paint hose", Vector3(.09,.02,-.24), Vector3(.70,-.06,-.12),.027,TIRE)
 
-func _build_work_truck_cockpit(parent: Node3D) -> void:
-	for side in [-1,1]:
-		var x: float = side*.53
-		_box(parent, "Seat pedestal", Vector3(.30,.23,.33), Vector3(x,1.025,-3.32), FRAME)
-		_box(parent, "Cab seat cushion %s" % side, Vector3(.49,.12,.43), Vector3(x,1.20,-3.32), TIRE)
-		var back := _box(parent, "Cab seat backrest", Vector3(.47,.55,.09), Vector3(x,1.505,-3.11), TIRE)
+func _build_lift_seats(parent: Node3D) -> void:
+	var cloth: StandardMaterial3D = city._material(Color("#555b62"), .97, false, "weave")
+	var bolster: StandardMaterial3D = city._material(Color("#343a40"), .92, false, "weave")
+	var vinyl: StandardMaterial3D = city._material(Color("#303438"), .67, false, "rubber")
+	for side in [-1, 1]:
+		var seat := _pivot(parent, "Lift cab seat %s" % side, Vector3(side*.53, .91, -3.32))
+		for width in [-.125, .125]:
+			_box(seat, "Seat slide rail", Vector3(.064,.037,.39), Vector3(width,.023,0), STEEL)
+		_box(seat, "Seat suspension bellows", Vector3(.245,.20,.25), Vector3(0,.134,0), TIRE)
+		for fold in 5:
+			var lip := _box(seat, "Bellows fold", Vector3(.266,.025,.271), Vector3(0,.06+fold*.038,0), FRAME)
+			_round_lift_panel(lip, .011)
+		var lower := _box(seat, "Seat cushion carrier", Vector3(.49,.073,.43), Vector3(0,.271,0), FRAME)
+		_round_lift_panel(lower, .031)
+		var cushion := _box(seat, "Seat fabric cushion", Vector3(.344,.095,.412), Vector3(0,.3025,-.006), TIRE)
+		_round_lift_panel(cushion, .038)
+		cushion.material_override = cloth
+		for width in [-.197, .197]:
+			var thigh := _box(seat, "Thigh bolster", Vector3(.101,.103,.415), Vector3(width,.315,-.003), TIRE)
+			_round_lift_panel(thigh, .048)
+			thigh.material_override = bolster
+		var back := _pivot(seat, "Reclined upholstered back", Vector3(0,.595,.219))
 		back.rotation.x = .10
-		_box(parent, "Head restraint", Vector3(.30,.22,.11), Vector3(x,1.86,-3.06), TIRE)
+		var shell := _box(back, "Backrest vinyl shell", Vector3(.458,.540,.094), Vector3(0,0,.022), FRAME)
+		_round_lift_panel(shell, .042)
+		shell.material_override = vinyl
+		var insert := _box(back, "Backrest woven centre", Vector3(.343,.483,.076), Vector3(0,0,-.038), TIRE)
+		_round_lift_panel(insert, .031)
+		insert.material_override = cloth
+		for width in [-.193, .193]:
+			var wing := _box(back, "Backrest side bolster", Vector3(.096,.451,.114), Vector3(width,-.020,-.033), TIRE)
+			_round_lift_panel(wing, .044)
+			wing.material_override = bolster
+		for width in [-.074, .074]:
+			_cylinder(back, "Headrest support rod", .008,.075,Vector3(width,.276,.006),STEEL)
+		var headrest := _box(back, "Contoured head restraint", Vector3(.284,.184,.128), Vector3(0,.380,.008), TIRE)
+		_round_lift_panel(headrest, .059)
+		headrest.material_override = bolster
+		var trim := _box(seat, "Seat adjustment trim", Vector3(.031,.085,.224), Vector3(side*.256,.24,-.003), FRAME)
+		_round_lift_panel(trim, .013)
+		_cylinder(seat, "Recline adjuster", .038,.027,Vector3(side*.278,.247,.067),TIRE,Vector3.RIGHT)
+		var buckle := _box(seat, "Seat belt buckle", Vector3(.048,.066,.044), Vector3(-side*.262,.37,.09), FRAME)
+		_round_lift_panel(buckle, .012)
+		_box(seat, "Buckle release button", Vector3(.032,.009,.027), Vector3(-side*.262,.406,.09), RED)
+		_beam(seat, "Buckle stalk", Vector3(-side*.248,.244,.09),Vector3(-side*.262,.347,.09),.020,.021,FRAME)
+
+func _build_work_truck_cockpit(parent: Node3D, lift_seats := false) -> void:
+	if lift_seats:
+		_build_lift_seats(parent)
+	else:
+		for side in [-1,1]:
+			var x: float = side*.53
+			_box(parent, "Seat pedestal", Vector3(.30,.23,.33), Vector3(x,1.025,-3.32), FRAME)
+			_box(parent, "Cab seat cushion %s" % side, Vector3(.49,.12,.43), Vector3(x,1.20,-3.32), TIRE)
+			var back := _box(parent, "Cab seat backrest", Vector3(.47,.55,.09), Vector3(x,1.505,-3.11), TIRE)
+			back.rotation.x = .10
+			_box(parent, "Head restraint", Vector3(.30,.22,.11), Vector3(x,1.86,-3.06), TIRE)
 	_box(parent, "Dashboard", Vector3(2.05,.17,.40), Vector3(0,1.43,-4.13), FRAME)
 	_box(parent, "Instrument cluster", Vector3(.35,.14,.12), Vector3(-.53,1.53,-3.98), GLASS)
 	var wheel := _pivot(parent, "Work truck steering wheel", Vector3(-.53,1.53,-3.70))

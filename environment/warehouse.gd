@@ -1,6 +1,6 @@
 extends Node3D
 
-const SITE := Vector3(-441, 0, 65)
+const SITE := Vector3(-437.5, 0, 65)
 const MAP_STOP := SITE + Vector3(-11, 0, -18)
 const CHASSIS := preload("res://vehicles/tipper.glb")
 const CYCLE := 60.0
@@ -104,8 +104,11 @@ func build(town: Node3D) -> void:
 	name = "Warehouse"
 	position = SITE
 	city.add_child(self)
-	city._make_driving_surface("Warehouse apron", Vector3(34,.16,50),
-		Vector3(0,-.09,-11), Color("#657177"), false, self)
+	# Meet the south edge of the avenue without covering the carriageway.
+	var apron_start := 39.8 - SITE.z
+	var apron_end := 14.0
+	city._make_driving_surface("Warehouse apron", Vector3(34,.16,apron_end - apron_start),
+		Vector3(0,-.09,(apron_start + apron_end) * .5), Color("#657177"), false, self)
 	city._register_sheltered_floor(city._make_driving_surface("Warehouse slab", Vector3(26,.12,20),
 		Vector3(0,-.055,0), Color("#969c9e"), false, self))
 	_wall(Vector3(26,7.3,.25), Vector3(0,3.65,10))

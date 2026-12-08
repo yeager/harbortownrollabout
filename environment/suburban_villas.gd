@@ -373,13 +373,16 @@ func _grounds(lot: Node3D, index: int) -> void:
 	driveway.add_to_group("villa_driveways")
 	for x in [drive_x - 1.88, drive_x + 1.88]:
 		_box(lot, "Granite driveway edging", Vector3(.13, .09, slab.z - .7), Vector3(x, .24, (front + back) * .5 - .35), Color("#a0998c"))
-	var path: MeshInstance3D = world._make_driving_surface("Garden path", Vector3(1.28, .07, front - 1.42), Vector3(-1.65, .225, (front + 1.42) * .5), Color.WHITE, false, lot)
+	# The pedestrian path meets the back of the sidewalk; the driveway reaches the curb.
+	var path_front: float = world.tram.NORTH - world.TRAM_AVENUE_HALF - 2.8 - lot.position.z
+	var path: MeshInstance3D = world._make_driving_surface("Garden path", Vector3(1.28,.07,path_front-1.42),
+		Vector3(-1.65,.225,(path_front+1.42)*.5), Color.WHITE, false, lot)
 	path.material_override = world.sidewalk_finish
 	var joints := BoxMesh.new()
 	joints.size = Vector3.ONE
 	joints.material = world._material(Color("#74716a"), .93)
 	var spacing: float = [.56, .82, .42, .67][index]
-	var rows := floori((front - 1.52) / spacing)
+	var rows := floori((path_front - 1.52) / spacing)
 	var paving := MultiMesh.new()
 	paving.transform_format = MultiMesh.TRANSFORM_3D
 	paving.mesh = joints

@@ -126,6 +126,9 @@ func verify() -> void:
 				or not blade_directions.has(Vector2(0, quadrant.y)):
 			fail("A corner needs one name blade along each outgoing street at " + str(key))
 			return
+	if not corners.has(Vector4(48, -48, -1, 1)):
+		fail("The workshop corner sign is missing")
+		return
 	if station_junctions.size() < 3:
 		fail("The Station Avenue check needs at least three signed junctions")
 		return
@@ -136,7 +139,9 @@ func verify() -> void:
 		var at := graph.get_point_position(id)
 		var directions := []
 		for neighbour in graph.get_point_connections(id):
-			directions.append((graph.get_point_position(neighbour)-at).sign())
+			var destination := graph.get_point_position(neighbour)
+			if not game.navigator.is_private_access_edge(at, destination):
+				directions.append((destination - at).sign())
 		if directions.size() == 3:
 			t_junctions += 1
 		for dx in [-1, 1]:

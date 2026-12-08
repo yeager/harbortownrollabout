@@ -109,12 +109,84 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 	world._make_box("Doctor car bay end stripe", Vector3(3.13, .012, .09),
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
 	var car := preload("res://vehicles/doctor_suv.glb").instantiate() as Node3D
+	LocalizedVehicleMarkings.install(car, LocalizedVehicleMarkings.DOCTOR_CAR)
 	car.name = "Parked Volva HT-9"
 	car.position = Vector3(bay_center.x, -.02, 1.2)
 	add_child(car)
 	car.add_to_group("parked_doctor_vehicle")
+	_fit_doctor_car_display(car)
+	_fit_doctor_car_instruments(car)
 	var occupied := car.global_transform * world._model_bounds(car, car) as AABB
 	world.building_bounds.append(occupied.expand(Vector3(car.global_position.x, -1, car.global_position.z)))
+
+
+func _fit_doctor_car_display(car: Node3D) -> void:
+	# A static dispatch map for the parked car, drawn in the game's own colours.
+	var image := Image.create_empty(120, 160, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#15262c"))
+	image.fill_rect(Rect2i(5, 6, 110, 108), Color("#263d43"))
+	image.fill_rect(Rect2i(74, 6, 41, 108), Color("#2f6675"))
+	for block: Rect2i in [Rect2i(10,12,25,26), Rect2i(43,13,22,25), Rect2i(10,53,25,23),
+			Rect2i(43,53,23,23), Rect2i(10,88,25,19), Rect2i(43,88,24,19)]:
+		image.fill_rect(block, Color("#47605c"))
+	for road: Rect2i in [Rect2i(35,6,8,108), Rect2i(5,40,69,11), Rect2i(5,78,99,9), Rect2i(65,6,9,108)]:
+		image.fill_rect(road, Color("#a3b3ab"))
+	image.fill_rect(Rect2i(37,80,40,4), Color("#ffc867"))
+	image.fill_rect(Rect2i(67,49,4,34), Color("#ffc867"))
+	image.fill_rect(Rect2i(63,46,13,9), Color("#223231"))
+	image.fill_rect(Rect2i(66,48,7,5), Color("#ffe4a9"))
+	var icon := Color("#adc8be")
+	for tile in 3:
+		image.fill_rect(Rect2i(5 + tile * 37,120,34,32), Color("#31474c"))
+	# Map layers, medical destination and vehicle position.
+	for row in 3:
+		image.fill_rect(Rect2i(15 + row,129 + row * 5,14 - row * 2,2), icon)
+	image.fill_rect(Rect2i(54,133,12,4), icon)
+	image.fill_rect(Rect2i(58,129,4,12), icon)
+	for row in 7:
+		var half_width := mini(row + 1, 5)
+		image.fill_rect(Rect2i(97 - half_width,129 + row,half_width * 2 + 1,1), icon)
+	image.fill_rect(Rect2i(95,136,5,4), icon)
+	_add_doctor_car_display(car, "Parked doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
+
+func _fit_doctor_car_instruments(car: Node3D) -> void:
+	var image := Image.create_empty(256, 80, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#141e24"))
+	var tick := Color("#59777e")
+	var accent := Color("#9fc8c8")
+	var number := Color("#e1e9e3")
+	image.fill_rect(Rect2i(16,54,224,2), tick)
+	image.fill_rect(Rect2i(16,54,15,2), accent)
+	for mark in 13:
+		var tall := 8 if mark % 3 == 0 else 4
+		image.fill_rect(Rect2i(16 + mark * 18,54 - tall,2,tall), tick)
+	# Zero speed, drawn without units because the car is parked.
+	image.fill_rect(Rect2i(119,11,18,3), number)
+	image.fill_rect(Rect2i(119,38,18,3), number)
+	image.fill_rect(Rect2i(116,14,4,24), number)
+	image.fill_rect(Rect2i(136,14,4,24), number)
+	# A small medical status mark distinguishes the vehicle at a glance.
+	image.fill_rect(Rect2i(21,19,14,4), accent)
+	image.fill_rect(Rect2i(26,14,4,14), accent)
+	image.fill_rect(Rect2i(222,66,18,4), Color("#697f6d"))
+	image.fill_rect(Rect2i(16,66,18,4), accent)
+	_add_doctor_car_display(car, "Parked doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
+
+func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> void:
+	var glass := StandardMaterial3D.new()
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glass.albedo_texture = ImageTexture.create_from_image(image)
+	glass.albedo_color = Color(.81,.81,.81)
+	var face := QuadMesh.new()
+	face.size = size
+	face.material = glass
+	var screen := MeshInstance3D.new()
+	screen.name = label
+	screen.mesh = face
+	screen.position = position_on_dash
+	screen.rotation.y = PI
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	car.add_child(screen)
 
 
 func _build_ward_shell(world: Node3D, height: float) -> void:
@@ -360,11 +432,14 @@ func _build_intake(world: Node3D) -> void:
 	_box_batch("Intake drain grate", Vector3(.042, .010, .141), Vector3.ZERO,
 		world._material(Color("#828a8e"), .53), grate_poses)
 	var diffuser_finish: StandardMaterial3D = world._material(Color("#f4e5bd"), .38, true)
+	const PORTAL_DEPTH := .30
+	const PORTAL_CENTER := 6.75
+	var wall_depth := PORTAL_CENTER - PORTAL_DEPTH * .5
 	for side in [-1.0, 1.0]:
-		world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, 6.90),
-			Vector3(side * 4.24, 2.075, 3.45), BRICK, true, self)
-		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, .30),
-			Vector3(side * 4.21, 2.065, 6.75), METAL, true, self)
+		world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
+			Vector3(side * 4.24, 2.075, wall_depth * .5), BRICK, true, self)
+		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, PORTAL_DEPTH),
+			Vector3(side * 4.21, 2.065, PORTAL_CENTER), METAL, true, self)
 		var guard := Vector3(side * 3.88, .52, 5.98)
 		var post: MeshInstance3D = world._make_roadside_solid("Intake column guard",
 			Vector3(.20, 1.08, .20), guard, Color("#dfa936"), true, self)

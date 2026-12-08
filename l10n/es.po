@@ -2862,3 +2862,123 @@ msgstr "Da marcha atrás un poco para dejar pasar al tráfico."
 
 msgid "Sjöstaden Garage"
 msgstr "Taller de Sjöstaden"
+
+msgid "3D resolution"
+msgstr "Resolución 3D"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Suavizado de bordes (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Suavizado en posprocesado"
+
+msgid "Texture filtering"
+msgstr "Filtrado de texturas"
+
+msgid "Frame rate limit"
+msgstr "Límite de fotogramas"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Sincronización vertical (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Sombras del sol"
+
+msgid "Light glow"
+msgstr "Resplandor de luces"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Sombras de contacto (SSAO)"
+
+msgid "Graphics default"
+msgstr "Gráficos predeterminados"
+
+msgid "Reset graphics details"
+msgstr "Restablecer detalles gráficos"
+
+msgid "Unlimited"
+msgstr "Sin límite"
+
+msgid "On"
+msgstr "Activado"
+
+msgid "%d FPS"
+msgstr "%d FPS"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Camión con cesta elevadora"
+
+msgid "Crane truck jobs"
+msgstr "Misiones del camión con cesta"
+
+msgid "Raise the work basket"
+msgstr "Subir la cesta"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Ve a la farola para cambiar la bombilla."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Ve al árbol para recoger la cometa."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Ve a la cafetería para recoger la pelota del tejado."
+
+msgid "Change the bulb"
+msgstr "Cambiar la bombilla"
+
+msgid "Pick up the kite"
+msgstr "Recoger la cometa"
+
+msgid "Pick up the ball"
+msgstr "Recoger la pelota"
+
+msgid "All three crane truck jobs are done!"
+msgstr "¡Las tres misiones del camión están completas!"
+
+msgid "Police"
+msgstr "Policía"
+
+msgid "Fire and rescue"
+msgstr "Bomberos"
+
+msgid "Street food"
+msgstr "Comida callejera"
+
+msgid "Quayside burgers"
+msgstr "Hamburguesas del muelle"
+
+msgid "Quayside"
+msgstr "Del muelle"
+
+msgid "Burgers"
+msgstr "Hamburguesas"
+
+msgid "Monster"
+msgstr "Monstruo"
+
+msgid "Emergency doctor"
+msgstr "Médico de urgencias"
+
+msgid "Harbor Town"
+msgstr "Ciudad portuaria"

@@ -1,7 +1,6 @@
 extends Node3D
 ## Road names come from the same network that supplies the navigation arrows.
 
-const FleetParking := preload("res://environment/fleet_parking.gd")
 const INK := Color("#172d42")
 const ENAMEL := Color("#eef3ee")
 const METAL := Color("#677781")
@@ -65,12 +64,12 @@ func _build_corners() -> void:
 	var routes = city.navigator
 	for id: int in routes.graph.get_point_ids():
 		var center: Vector2 = routes.graph.get_point_position(id)
-		# A private parking entrance is not a street junction with corner posts.
-		if is_equal_approx(center.x,FleetParking.AISLE.get_center().x) and center.y >= 35:
-			continue
 		var directions := {}
 		for connected: int in routes.graph.get_point_connections(id):
-			var along: Vector2 = routes.graph.get_point_position(connected) - center
+			var destination: Vector2 = routes.graph.get_point_position(connected)
+			if routes.is_private_access_edge(center, destination):
+				continue
+			var along := destination - center
 			var direction := along.sign()
 			var nearby := center + direction
 			directions[direction] = routes.street_name(nearby, direction.x != 0)

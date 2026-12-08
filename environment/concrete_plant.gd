@@ -2,6 +2,8 @@ extends Node3D
 
 const SITE := Vector3(-495,0,59)
 const SPAWN := SITE + Vector3(-8,0,-13)
+const YARD_HALF_WIDTH := 21.5
+const ENTRY_HALF_WIDTH := 4.5
 const LOAD_STOP := SITE + Vector3(-8,0,-1)
 const LOAD_SECONDS := 4.0
 const UNLOAD_SECONDS := 5.0
@@ -13,6 +15,7 @@ const STEEL := Color("#65767a")
 const WHITE := Color("#d4d9d2")
 const ORANGE := Color("#d08135")
 const CYCLE := 30.0
+const GRAVEL_LANE_X := 8.5
 const SCREEN_TOP := 1.2825
 const SCREEN_FRONT := -6.95
 const SCREEN_BACK := -11.975
@@ -27,15 +30,17 @@ var conveyor_travel := 0.0
 var conveyor_loads: Array[MeshInstance3D] = []
 var loaders: Array[Dictionary] = []
 
-func build(town: Node3D) -> void:
+func build(town: Node3D, road_edge_z: float) -> void:
 	city = town
 	name = "ConcretePlant"
 	position = SITE
 	city.add_child(self)
-	var yard: MeshInstance3D = city._make_driving_surface("Plant yard",Vector3(43,.12,38),Vector3(0,-.078,-1),Color.WHITE,true,self)
+	var front_edge := road_edge_z - SITE.z
+	var rear_edge := 18.0
+	var yard: MeshInstance3D = city._make_driving_surface("Plant yard", Vector3(YARD_HALF_WIDTH*2,.12,rear_edge-front_edge),
+		Vector3(0,-.078,(front_edge+rear_edge)*.5),Color.WHITE,true,self)
 	yard.material_override = city._noise_material(Color("#74756f"),Color("#a3a094"),8,.18)
 	city.ground_finishes.append(yard.material_override)
-	city._make_driving_surface("Plant driveway",Vector3(9,.12,9),Vector3(-8,-.078,-21),Color("#777c79"),true,self)
 	for x in [-12.1,-3.9]:
 		_wall("Portal column",Vector3(1.14,5.7,5.3),Vector3(x,2.85,-4.5),BLUE)
 		for z in [-7.25,-1.75]:
@@ -129,7 +134,7 @@ func build(town: Node3D) -> void:
 	_box("Mixer loading stop line",Vector3(4.14,.015,.19),
 		LOAD_STOP-SITE+Vector3(0,.012,4.24),Color("#f2cd68"))
 	for index in range(2):
-		var x := float([2.0,12.0][index])
+		var x := float([.35,GRAVEL_LANE_X][index])
 		var tint := Color("#ae9370") if index == 0 else Color("#757978")
 		_bin(x,13,2.1,false)
 		_bin(x,-10,1.38,true)
@@ -137,12 +142,9 @@ func build(town: Node3D) -> void:
 		var finish: ShaderMaterial = city._noise_material(tint.darkened(.10 if sand else .31),
 			tint.lightened(.085 if sand else .24),35.0 if sand else 10.0,.23 if sand else .61)
 		finish.set_shader_parameter("triplanar_grain", true)
-		var stock: MeshInstance3D = city.excavation_sand.mound(self,finish)
-		stock.position = Vector3(x,.02,13.0)
-		stock.scale = Vector3(2.9,1.75,2.92)
-		var received: MeshInstance3D = city.excavation_sand.mound(self,finish)
-		received.position = Vector3(x,.42,-10.3)
-		received.scale = Vector3(2.45,.78,2.45)
+		var profile := _aggregate_profile(sand)
+		var stock := _aggregate_heap("Aggregate stockpile", profile, finish, Vector3(x,-.018,13.15), Vector3(2.72,1.75,2.7))
+		var received := _aggregate_heap("Received aggregate", profile, finish, Vector3(x,.42,-10.3), Vector3(2.45,.78,2.45))
 		var material_name := "Sand" if index == 0 else "Gravel"
 		var sign_x := x+1.65 if index == 0 else x-1.65
 		for side in [-.76,.76]:
@@ -165,7 +167,7 @@ func build(town: Node3D) -> void:
 		city._size_world_sign(label,4.7)
 		_loader(x,index,stock,received,finish)
 	var transfer := Vector3(2,2.4,-13)
-	_conveyor(Vector3(12,1.1,-12.5),transfer+Vector3.UP*.48)
+	_conveyor(Vector3(GRAVEL_LANE_X,1.1,-12.5),transfer+Vector3.UP*.48)
 	_conveyor(transfer,Vector3(-5.3,8.1,-7.45))
 	_build_conveyor_transfer(transfer)
 
@@ -227,8 +229,14 @@ func _beam(label: String, a: Vector3, b: Vector3, width: float, color: Color) ->
 	part.basis = Basis.looking_at(a.direction_to(b))
 
 func _silo(x: float, z: float) -> void:
+	const FOUNDATION_TOP := .145
+	const FOUNDATION_THICKNESS := .27
+	const GROUT_THICKNESS := .026
+	const PLATE_THICKNESS := .032
+	const LEG_TOP := 4.295
 	var origin := Vector3(x,0,z)
-	_wall("Silo foundation",Vector3(4.35,.27,4.35),origin+Vector3.UP*.01,Color("#9a9d94"))
+	_wall("Silo foundation", Vector3(4.35,FOUNDATION_THICKNESS,4.35),
+		origin + Vector3.UP * (FOUNDATION_TOP - FOUNDATION_THICKNESS * .5), Color("#9a9d94"))
 	_cylinder("Silo discharge cone",origin+Vector3.UP*3.06,.30,1.72,2.47,WHITE)
 	var valve := origin+Vector3.UP*1.72
 	_cylinder("Silo discharge valve body",valve,.307,.307,.158,BLUE)
@@ -255,14 +263,18 @@ func _silo(x: float, z: float) -> void:
 	_silo_fill_pipe(origin)
 	for sx in [-1,1]:
 		for sz in [-1,1]:
-			var foot := origin+Vector3(sx*1.22,.15,sz*1.22)
-			_wall("Silo steel leg",Vector3(.16,4.15,.16),foot+Vector3.UP*2.07,STEEL)
-			_box("Silo leg grout pad",Vector3(.41,.026,.41),foot+Vector3.UP*.008,
-				Color("#b2b0a1"))
-			_box("Silo leg anchor plate",Vector3(.385,.032,.385),foot+Vector3.UP*.036,STEEL)
+			var foot := origin + Vector3(sx * 1.22,FOUNDATION_TOP,sz * 1.22)
+			var plate_base := foot + Vector3.UP * GROUT_THICKNESS
+			var leg_base := plate_base + Vector3.UP * PLATE_THICKNESS
+			var leg_height := LEG_TOP - leg_base.y
+			_wall("Silo steel leg", Vector3(.16,leg_height,.16), leg_base + Vector3.UP * (leg_height * .5), STEEL)
+			_box("Silo leg grout pad", Vector3(.41,GROUT_THICKNESS,.41),
+				foot + Vector3.UP * (GROUT_THICKNESS * .5), Color("#b2b0a1"))
+			_box("Silo leg anchor plate", Vector3(.385,PLATE_THICKNESS,.385),
+				plate_base + Vector3.UP * (PLATE_THICKNESS * .5), STEEL)
 			for offset_x in [-.129,.129]:
 				for offset_z in [-.129,.129]:
-					var anchor := foot+Vector3(offset_x,.054,offset_z)
+					var anchor := leg_base + Vector3(offset_x,.001,offset_z)
 					_cylinder("Silo anchor washer",anchor,.041,.041,.011,Color("#4c5c61"))
 					var nut := _cylinder("Silo anchor nut",anchor+Vector3.UP*.019,
 						.030,.030,.028,Color("#879498"))
@@ -354,11 +366,56 @@ func _silo_fill_pipe(origin: Vector3) -> void:
 	_box("Silo tanker dust cap grip",Vector3(.133,.030,.026),
 		inlet+Vector3(0,.006,-.169),STEEL)
 
+func _aggregate_profile(sand: bool) -> ArrayMesh:
+	const RINGS := 12
+	const SECTORS := 48
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.add_vertex(Vector3(.10,1,0))
+	for ring in range(1, RINGS + 1):
+		var radius := float(ring) / RINGS
+		for sector in SECTORS:
+			var angle := TAU * sector / SECTORS
+			var outline := 1.0 + .045 * sin(3.0 * angle) + .022 * cos(5.0 * angle)
+			var slope := 1.0 - radius
+			var height := slope * (1.0 + .36 * radius)
+			var ridges := sin(angle * 7.0 + radius * 9.0) * sin(PI * radius)
+			height += ridges * (.018 if sand else .043)
+			var drift := .10 * slope * slope
+			surface.add_vertex(Vector3(cos(angle) * radius * outline + drift, height, sin(angle) * radius * outline))
+	for sector in SECTORS:
+		var next := (sector + 1) % SECTORS
+		for index in [0, 1 + sector, 1 + next]:
+			surface.add_index(index)
+		for ring in range(1, RINGS):
+			var inner := 1 + (ring - 1) * SECTORS
+			var outer := inner + SECTORS
+			for index in [inner + sector, outer + sector, outer + next, inner + sector, outer + next, inner + next]:
+				surface.add_index(index)
+	surface.generate_normals()
+	return surface.commit()
+
+func _aggregate_heap(label: String, profile: ArrayMesh, finish: Material, at: Vector3, dimensions: Vector3) -> MeshInstance3D:
+	var heap := MeshInstance3D.new()
+	heap.name = label
+	heap.mesh = profile
+	heap.material_override = finish
+	heap.position = at
+	heap.scale = dimensions
+	add_child(heap, true)
+	return heap
+
 func _bin(x: float, z: float, height: float, feed: bool) -> void:
-	var openings := -1 if not feed else 1
+	const SIDE_OFFSET := 3.21
+	const SIDE_THICKNESS := .34
+	const BACK_THICKNESS := .32
+	const HALF_DEPTH := 3.35
+	var back_direction := -1.0 if feed else 1.0
 	for side in [-1,1]:
-		_wall("Aggregate bin blockwork",Vector3(.34,height,6.7),Vector3(x+side*3.21,height*.5,z),WHITE)
-	_wall("Aggregate bin back",Vector3(6.6,height,.32),Vector3(x,height*.5,z-openings*3.35),WHITE)
+		_wall("Aggregate bin blockwork", Vector3(SIDE_THICKNESS,height,HALF_DEPTH * 2.0 + BACK_THICKNESS * .5),
+			Vector3(x + side * SIDE_OFFSET,height * .5,z + back_direction * BACK_THICKNESS * .25), WHITE)
+	_wall("Aggregate bin back", Vector3(SIDE_OFFSET * 2.0 - SIDE_THICKNESS,height,BACK_THICKNESS),
+		Vector3(x,height * .5,z + back_direction * HALF_DEPTH), WHITE)
 	if feed:
 		_box("Receiving hopper lip",Vector3(6.35,.12,.27),Vector3(x,1.37,z+3.30),BLUE)
 		for i in range(17):

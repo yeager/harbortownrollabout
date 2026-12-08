@@ -110,6 +110,22 @@ func verify() -> void:
 	if not crane.working:
 		fail("The crane did not start from the site console")
 		return
+	game._toggle_camera_view()
+	if not crane.cab_view or game.camera.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) > .002:
+		fail("The crane camera did not move to the operator's eye position")
+		return
+	game._update_camera(0.0, true)
+	if not game.camera_button.visible:
+		fail("The camera button disappeared while operating the crane")
+		return
+	var hook_direction: Vector3 = game.camera.global_position.direction_to(crane.hook.global_position)
+	if game.camera.global_basis.z.dot(hook_direction) > -.999:
+		fail("The operator camera did not follow the hook")
+		return
+	game._toggle_camera_view()
+	if crane.cab_view or game.camera.global_position.distance_to(crane.to_global(Vector3(10,9,-11))) > .002:
+		fail("The crane camera did not return to the overview")
+		return
 	game._help_at_target()
 	if crane.attached:
 		fail("The hook picked up the beam from too high")
@@ -144,6 +160,20 @@ func verify() -> void:
 	if absf(crane.swing-crane.DROP_ANGLE) > .052:
 		fail("The controls could not position the crane over the drop pad")
 		return
+	# Check both ground-level landings from the cab, even when the hook is raised.
+	var mixer_bounds: AABB = game.building_bounds[game.construction_site.pump_mixer_bounds]
+	for angle: float in [crane.PICKUP_ANGLE, crane.DROP_ANGLE]:
+		var station: Vector3 = crane.to_global(crane._at_angle(angle))
+		var eye: Vector3 = crane.to_global(Vector3.UP * crane.turret.position.y + crane.OPERATOR_EYE.rotated(Vector3.UP, angle))
+		var beam_space := AABB(station + Vector3(-2.01,.19,-.25), Vector3(4.02,.47,.50))
+		if mixer_bounds.intersects(beam_space):
+			fail("The beam or its 32 cm clearance overlapped the pump supply mixer")
+			return
+		for edge: float in [-1.69, 0.0, 1.69]:
+			if mixer_bounds.intersects_segment(eye, station + Vector3(edge, .40, 0.0)) != null:
+				printerr("Mixer bounds: ", mixer_bounds, " beam station: ", station)
+				fail("The pump supply mixer blocked the beam from the operator cab")
+				return
 	var before: int = game.wallet
 	game._help_at_target()
 	if not crane.attached or crane.delivered or game.wallet != before \

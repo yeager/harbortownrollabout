@@ -1,5 +1,99 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Bygg in akutläkarbilens höjda instrumentdisplay i den exporterade instrumentbrädan och kontrollera sikten genom ratten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Modellera akutläkarbilens tre rattekrar och tumknappar. Kontrollera sikten mot förardisplayen och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Ge akutläkarbilens kupélister och reglage en separat satinfinish och dämpa glansen på rattens ekrar. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Försänk akutläkarbilens fyra ventilationsutblås, tunna ut metallramarna och kontrollera källan och spelexporten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Ge akutläkarbilens förardisplay ett läsbart viloläge ovanför rattnavet och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Lägg en textfri kartbild i mittskärmen på akutläkarbilen vid sjukhuset. Granska skärmen i spelet och kör sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
+- [x] Anpassa släckbil 711:s bredd över skåphandtagen till 2,55 m och mät kaross och garagepassage i spelet. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Förläng släckbil 711:s påbyggnad till referenslängden 8,10 m och verifiera däcken samt mittporten med den uppdaterade modellen. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Mät släckbil 711:s nuvarande längd och kontrollera att referenslängden 8,10 m ryms i brandstationens mittport. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Modellera släckbil 711:s fyra invändiga dörrpaneler med armstöd och grepphandtag. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Förankra de fyra stolarna i släckbil 711:s golv med separata skenor, fästbultar och reglage för framstolarna. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Lägg gjutet gummigolv och räfflade fotmattor i släckbil 711:s dubbelhytt. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Ge släckbil 711:s bakre fotsteg en galvaniserad yta och upphöjt grepp på den gula trappnosen. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Anpassa släckbil 711:s mätarbelysning och uppdragsskärm efter dagsljuset och prova växling åt båda håll. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Modellera fästskruvar och tätningar kring släckbil 711:s bakre kombinationslyktor. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Modellera släckbil 711:s mittpanel med ventilationsutblås, klimatvred och vippbrytare kring uppdragsskärmen. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Ge släckbil 711 dubbla instrument med fungerande hastighets- och varvtalsvisare. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Ge släckbil 711 ett sammanhängande främre underkörningsskydd med fasade kanter och bakåtsvepta ändar. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Modellera släckbil 711:s nedre dimljus med klart glas och två optiska insatser per sida. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Ge släckbil 711:s fyra reflektorer djup bakom de befintliga lampglasen och prova helljusblinkningen. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
+- [x] Ge släckbil 711:s sido- och bakjalusier borstad aluminium och skilj bakjalusiernas lamellkanter från själva ytan. [Betyg och referens](Modellbetyg.md#släckbil-711).
+
+- [x] Granska den aktuella släckbilens exteriör och förarplats i Godot. Utgångsbetyg 86/100. [Betyg och referenser](Modellbetyg.md#släckbil-711).
+
+- [x] Lägg silornas tolv stålben på fotplåtarna och kontrollera anslutningen ner till betongen. [Modellgranskning](verification/city-placement-20261208.md#silornas-infästningar).
+
+- [x] Lägg monstertruckbanans stolpar på sina fundament och kontrollera att serviceplatsen går att köra igenom. [Placeringsgranskning](verification/city-placement-20261208.md#monstertruckbanans-stolpfundament).
+
+- [x] Lägg ambulanshallens väggar kant i kant med portpelarna och provkör patientöverlämningen. [Placeringsgranskning](verification/city-placement-20261208.md#ambulanshallens-port).
+
+- [x] Lägg Glasgårdens väggar och fasad kant i kant vid fyra hörn. [Placeringsgranskning](verification/city-placement-20261208.md#glasgårdens-väggskarvar).
+
+- [x] Ge betongfabrikens sand- och grusupplag flackare, marknära profiler med olika ytstruktur. [Modellgranskning](verification/city-placement-20261208.md#sand--och-grusupplagen).
+
+- [x] Lägg väggarna kant i kant i betongfabrikens fyra materialfack och prova betongleveransen. [Placeringsgranskning](verification/city-placement-20261208.md#betongfabrikens-materialfack).
+
+- [x] Flytta bärgningens avlämningsskylt så att lackboxens infart blir fri. [Placeringsgranskning](verification/city-placement-20261208.md#bärgningens-skylt-vid-lackboxen).
+
+- [x] Anpassa lackboxens bakvägg till sidoväggarna och prova infart och lackering. [Placeringsgranskning](verification/city-placement-20261208.md#lackboxens-bakre-hörn).
+
+- [x] Lägg Sjömackens takpelare på pumpöarnas ovansida. Båda pumpöarna kontrollerade i Godot. [Placeringsgranskning](verification/city-placement-20261208.md#sjömackens-pumpöar).
+
+- [x] Lägg gångar och markytor kant i kant vid villorna, körskolan, fordonsparkeringen och butiksstråket. [Placeringsgranskning](verification/city-placement-20261208.md#sista-skarvarna-mellan-körbara-ytor).
+
+- [x] Lägg brandstationens körplan kant i kant med gångbanan och polisgårdens infart kant i kant med parkeringen. Godot 4.8 RC 2 kontrollerade tio punkter och provade utryckningsfordonens körvägar. [Placeringsgranskning](verification/city-placement-20261208.md#brandstationens-och-polisgårdens-anslutningar).
+
+- [x] Lägg entréytorna vid Glasgården och köpcentret kant i kant med gångar, golv och parkering. Godot 4.8 RC 2 kontrollerade 14 mätpunkter, båda automatdörrarna och tolv parkeringsplatser. [Placeringsgranskning](verification/city-placement-20261208.md#entréytorna-vid-glasgården-och-köpcentret).
+
+- [x] Registrera vägarbetets grusunderlag en gång och behåll det färdiga asfaltlagrets höjd efter omladdning. Placeringsrapporten visar nu vilka spelnoder som hör till varje möjlig ytkrock. [Placeringsgranskning](verification/city-placement-20261208.md#vägarbetets-grusunderlag).
+
+- [x] Anslut Kornviks gårdsväg kant i kant till betongverket, spannmålsplanen och vägen från allén. Godot 4.8 RC 2 kontrollerade åtta mätpunkter och verifierade en kornleverans. [Placeringsgranskning](verification/city-placement-20261208.md#gårdsvägen-till-kornvik).
+
+- [x] Lägg flygmuseets parkeringsrutor innanför trottoaren och öppna en plan infart från Västra allén. Flytta lyktstolpen ur öppningen och anslut entréplanen kant i kant med uppställningsytan för DC-3. [Placeringsgranskning](verification/city-placement-20261208.md#flygmuseets-entréplan-och-parkering).
+
+- [x] Lägg Parkgatans anslutningar kant i kant med de tre korsande gatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivå och ytöverlapp i 24 punkter. Adress- och lackverkstadsproven passerade. [Placeringsgranskning](verification/city-placement-20261208.md#parkgatans-anslutningar).
+
+- [x] Lägg kajgatornas och Östra alléns anslutningar i samma nivå som tvärgatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivån i 72 mätpunkter. Södra kajens båtpatrull och taxins parkering i snö och på torr asfalt passerade. [Placeringsgranskning](verification/city-placement-20261208.md#östra-stadsdelens-kajgator).
+
+- [x] Lägg servicegårdens infart i nivå med Västra allén vid östra spårvägskurvan. Godot-provet mätte körhöjden i 41 punkter. Både Quattro och tippbilen körde in, stannade och backade ut. [Placeringsgranskning](verification/city-placement-20261208.md#servicegårdens-infart-vid-spårvägskurvan).
+
+- [x] Dela vägytorna vid västra stadsdelens tvärgator och spårvägens vändkurvor så att asfalten möter alléns körbanekant. Vägnätet, spårvägen och signalerna verifierades i Godot 4.8 RC 2. [Placeringsgranskning](verification/city-placement-20261208.md#tvärgatorna-mellan-alléerna).
+
+- [x] Sänk passagen genom byggplatsens grind till körbanans nivå. Bulldozerbladet hade 66–68 mm frigång under passagen. Godot-provet kräver nu minst 25 mm och kontrollerar att gångytan bredvid grinden fortfarande går att använda.
+
+- [x] Öppna trottoaren vid betongverkets gula infartspil, flytta lyktstolpen ur körvägen och passa in verksgården och byggplatsens grusplan mot allén. Bulldozern återställs vänd mot utfarten. Godot 4.8 RC 2 verifierade lastning, leverans och sparat kvitto. Byggplatsen, vägnätet och Dax drive-in passerade också. [Placeringsgranskning](verification/city-placement-20261208.md#betongverkets-infart).
+
+- [x] Verifiera att gatunamnsskylten vid bilverkstaden står på gräset i hörnet mot Parkgatan och lämnar båda körinfarter fria. Parkeringsgången finns kvar i vägvisningen och har ingen gatunamnsskylt. Adressprovet kontrollerade 75 hörn och 75 unika adresser. Lackverkstads- och parkeringsproven passerade. [Kommunal referens för gatunamnsskyltar](https://vara.se/download/18.401d361956515ff8411ee5/1743060275536/Teknisk%20handbok%20Gatu-%20och%20Parkenheten%202025.pdf#page=33).
+
+- [x] Låt den parkerade matbilens märkning vid disken och mot gatan följa spelspråket. Tre skyltar verifierades i sju språk. Båda sidor granskades på tyska i Godot. Exporten behöll 109 003 trianglar och 21 material. Blender kontrollerade de tre skyltarnas UV-ytor och normaler. De friliggande bokstäverna är avsiktliga. [Bildreferens för text vid serveringsluckan](https://www.flott.se/).
+
+- [x] Låt PgUp och PgDown styra höjden även i yttre fordonsvyer. Provbilen nådde 0,8–16 meter över sitt origo på plan väg. Godot 4.8 RC 2 provade höjdreglagen på väg, till fots, på vatten och vid spårvagnen, samt att bilens förarvy och telefonen behöll sina reglage. [Hög bilkamera](verification/kamera-bil-hog.jpg) · [Låg bilkamera](verification/kamera-bil-lag.jpg).
+
+- [x] Låt båda spårvagnarna ta hänsyn till synliga vägfordon på spåret. Godot 4.8 RC 2 verifierade att returvagnen stannar för ett vägfordon och fortsätter när spåret är fritt. Spårvägs- och signalproven passerade också. [Returvagnsprovet](../tests/tram_meetings.gd)
+
 - [x] Bygg om akutläkarbilens sidorutor med sammanhängande främre dörrglas, rundade hörn, svag välvning, matta glaskanaler och mörkare bakre glas. Överlappningsfynd åtgärdades. Käll- och exportkontroll, Godot-vyer från båda sidor och sjukhusöverlämning passerade. Betyget höjs till 88/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#fönsterlinje-och-sidoglas-7-december).
 
 - [x] Bygg om akutläkarbilens hjul med välvda däck, ihåliga mörka fälgbanor, förgrenade dubbla ekrar, skruvsäten, skivor, fasta bromsok och mörka innerskärmar. Modellkontroll, fyra hjulpivoter i fem rotationslägen, markkontakt, Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 87/100. [Granskning, resursökning och referenser](model-reviews/volva-ht9-refinement-20261206.md#hjul-bromsar-och-innerskärmar-7-december).
@@ -1320,3 +1414,45 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Ge Sprinteran matchande fiktiva KEB 315-skyltar fram/bak med separata hållare och fästen. UV-överlapp rättat; käll-/export-QA utan fel, accepterade varningar redovisade och hjulpivoter oförändrade. Godot-vyer och dekorprov på sju språk granskade. Betyget kvarstår på 92/100. [Bilder, referenser och granskning](model-reviews/sprintera-plates-20261207.md).
 
 - [x] Bygg Sprinterans sammanhängande frontstötfångare med hörnåtergångar, anpassat karossurtag och öppet nedre luftintag. Sammanfallande ytor och dolda hörn rättade; käll-/export-QA utan fel, 552 hjullägen samt Godot-vyer, dekor- och parkeringsprov granskade. Form höjs ett steg till totalt 93/100. [Bilder, referenser och granskning](model-reviews/sprintera-bumper-20261207.md).
+
+## Placeringsgranskning 2026-12-08
+
+- [x] Bredda Dax drive-in, verifiera körslingan och installera den lysande takburgaren.
+- [x] Ge mobilkranen fri sikt till balken och en operatörsvy som följer kroken.
+- [x] Justera trottoarskarvar, gårdsinfarter och parkeringsplatser. Kontrollera utställningsplanen i flygmuseet och stockupplaget vid sågverket.
+- [ ] Bedöm kvarvarande träffar mellan byggnader, vägobjekt och körbara ytor samt placeringar som förändras under spel.
+
+[Provresultat och spelbilder](verification/city-placement-20261208.md).
+
+### Kranbil med arbetskorg
+- [x] Lägg till en körbar kranbil bland arbetsfordonen med egen asfalterad ruta vid arbetsgården, teleskoparm, stödben och vågrät arbetskorg. [Bildreferens för teleskoparm och arbetskorg](https://www.kuhn.at/de/ladetechnik/krane/p-180-bk_p_4654).
+- [x] Lägg till tre uppdrag i telefonen. Byt glödlampan i en gatlykta, hämta en drake ur ett träd och en boll från kafétaket. Godot 4.8 RC 2 kontrollerade parkeringskravet, körspärren, korgens läge, lampans återställning och omspelning.
+- [x] Kontrollera Axels och Almas sittställning i kranbilen. Rattgreppet fungerar nu även vid stillastående.
+- [x] Modellera kranbilens cylinderfästen, slangar och hydraulkopplingar. Verifiera stångens infästningar genom rörelsen vid alla tre uppdragen.
+- [x] Prova kranarmens väg till gatlyktan, trädet och kafétaket. Kranbilen rättar in sig i en fri arbetsposition och armen höjs och dras in före svängen. När arbetspositionen är blockerad stannar bilen där spelaren parkerade.
+- [x] Reservera stödbenens arbetsyta under kranjobbet. Godot-provet blockerade ett lyft när bara ett stödben var skymt och körde en trafikbil fram till stödbenet. Bilen stannade före området och fortsatte när stödbenen var infällda.
+- [x] Runda kanterna på hytt och luckor, ge kranbilen separat belysningsgeometri och lägg till förarvy med fungerande hastighetsvisare.
+- [x] Ge kranbilens instrument läsbara skalor, digital fartvisning och varvtalsrespons. Verifierat i förarvyn och i uppdragsprovet.
+- [x] Modellera kranbilens tygklädda säten och slut kupéns bakvägg mot golvet. [Närbild](screenshots/model-survey/kranbil-saten.jpg).
+- [x] Modellera profilerade framskärmar och fotsteg med halkribbor. Kontrollera däckens frigång mot dessa delar vid 23 styrvinklar per sida.
+- [x] Forma dörrplåtarnas och kupégolvets urtag kring framhjulen. Prova frigång mot även golv och invändiga hjulhus.
+- [x] Forma vindruteram, A-stolpar, glasanslutningar, torkarnas viloläge och innertak. Kontrollera rutornas anslutning till stolparna.
+- [x] Modellera kranbilens dubbla spegelhus, fästen och glas samt profilera dörrklädseln och lägg till handtag, fönsterreglage och dörrfickor.
+- [x] Stäng glipan mellan kupégolv och invändiga hjulhus och forma gummimattorna. Prova täckning samt frigång och förarnas golvkontakt.
+- [x] Forma kranbilens nedre kaross med omslutande främre stötfångare, luftintag, sidokjolar och bakre servicesteg. Verifiera styrning och stödben vid de tre uppdragen.
+- [x] Visa den levande spelvärlden i kranbilens två huvudspeglar. Verifiera båda bilderna med ett rörligt objekt och stoppad rendering utanför förarvyn.
+- [x] Lägg till bredare levande utsnitt i vidvinkelspeglarna med samma två kameror. Verifiera bildförändring i alla fyra glas.
+- [x] Kontrollera kranarmens och arbetskorgens frigång mot stadsbussen i bortre körfältet vid alla tre uppdrag.
+- [x] Modellera nedsänkta halkmönster och rundade metallkanter på kranbilens fyra insteg.
+- [x] Profilera de mörka anslutningarna mellan stötfångarens hörn och kranbilens insteg.
+- [x] Modellera pressningen i kranbilens nedre dörrplåtar och prova hjulfrigången.
+- [x] Profilera instrumentpanelen och modellera mittventiler, handskfack och lås i kranbilens kupé.
+- [x] Forma mittkonsolens anslutning till instrumentpanelen och granska utrymmet vid förarplatsen.
+- [x] Anslut beklädnaden under handskfacket till instrumentpanelen och granska kupéns form till 100/100.
+- [x] Modellera kranbilens nedre lampor med klara linser, metallreflektorer och separata tätningar.
+- [x] Modellera kranbilens huvudstrålkastare och verifiera lampglas, ljuskäglor och blinkers. Exteriören når 100/100 enligt projektets modellbedömning. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
+
+### Fordonsmärkning vid språkbyte
+
+- [x] Koppla separata märkningsmeshar till spelets språkval. Godot 4.8 RC 2 växlade mellan samtliga sju språk under körning och kontrollerade hur texten fick plats på spelarförda, parkerade och trafikstyrda modeller. [Ambulansen](verification/ambulans-tysk-markning.jpg) · [Patrullbilen](verification/polisbil-tysk-markning.jpg) · [Polis-SUV:en](verification/polis-suv-tysk-markning.jpg).
+- [ ] Inventera kvarvarande text i bakade texturer, små dekaler och instrumentgrafik.

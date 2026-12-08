@@ -23,6 +23,12 @@ func _init() -> void:
 					edges.append(Vector2i(previous,id))
 				previous=id
 
+# The fleet aisle is available to route finding, but it has no street name.
+func is_private_access_edge(from: Vector2, to: Vector2) -> bool:
+	var aisle_x := FleetParking.AISLE.get_center().x
+	return is_equal_approx(from.x, aisle_x) and is_equal_approx(to.x, aisle_x) \
+		and minf(from.y, to.y) >= 35.0
+
 func _nearest(point: Vector2, heading := Vector2.ZERO) -> Vector2i:
 	# Bays use the parking aisle even when the avenue is closer across a kerb.
 	if FleetParking.SITE.has_point(point):

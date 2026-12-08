@@ -8,6 +8,7 @@ const PUMP_FORM := PUMP_PAD + Vector3(.94,0,5.55)
 const PUMP_POUR_TIME := 5.0
 const PUMP_FEED_PITCH := .37
 const MAP_STOP := SITE + Vector3(1,0,-7)
+const GATE_X := Vector2(SITE.x - 2.0, SITE.x + 11.0)
 const TIMBER := Color("#c69860")
 const FORM := Color("#856343")
 const CONCRETE := Color("#9b9890")
@@ -30,13 +31,15 @@ var pump_slab: MeshInstance3D
 var pump_stream: MeshInstance3D
 var pump_chute_opening := 0.0
 
-func build(town: Node3D) -> void:
+func build(town: Node3D, road_edge_z: float) -> void:
 	city = town
 	name = "ConstructionSite"
 	position = SITE
 	city.add_child(self)
-	var yard: MeshInstance3D = city._make_driving_surface("Construction gravel", Vector3(63,.14,34),
-		Vector3(0,-.09,6), Color("#9a8067"), true, self)
+	var front_edge := road_edge_z - SITE.z
+	var rear_edge := 23.0
+	var yard: MeshInstance3D = city._make_driving_surface("Construction gravel", Vector3(63,.14,rear_edge-front_edge),
+		Vector3(0,-.09,(front_edge+rear_edge)*.5), Color("#9a8067"), true, self)
 	yard.material_override = city._noise_material(Color("#826b55"), Color("#ad9474"), 3.0, .13)
 	city.ground_finishes.append(yard.material_override)
 	for x in [-31.2, 31.2]:

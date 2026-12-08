@@ -10,6 +10,10 @@ var fittings: Array[MeshInstance3D] = []
 var closed_height := 0.0
 var dispatch := Label3D.new()
 var speed_needle: Node3D
+var rev_needle: Node3D
+var gauge_marks: StandardMaterial3D
+var gauge_needles: StandardMaterial3D
+var dispatch_screen: StandardMaterial3D
 var lift := 0.0
 
 func fit(model: Node3D) -> void:
@@ -325,13 +329,54 @@ func _fit_rear_reflector(blind: MeshInstance3D) -> void:
 	reflector.position = Vector3(outside * (bounds.size.x * .5 + .045), bounds.position.y - .025, bounds.position.z - .008)
 	blind.add_child(reflector)
 
+func fit_instrument_lighting(model: Node3D, night: float) -> void:
+	var graduation := model.find_child("Speed graduation", true, false) as MeshInstance3D
+	var screen := model.find_child("Dispatch terminal display", true, false) as MeshInstance3D
+	if not graduation or not screen or not speed_needle or not rev_needle:
+		return
+	gauge_marks = graduation.get_active_material(0).duplicate() as StandardMaterial3D
+	gauge_marks.emission_enabled = true
+	gauge_marks.emission = Color("#e7e9c9")
+	for pattern in ["Speed graduation*", "Speed dial numeral*"]:
+		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			part.material_override = gauge_marks
+	gauge_needles = speed_needle.get_active_material(0).duplicate() as StandardMaterial3D
+	gauge_needles.emission_enabled = true
+	gauge_needles.emission = Color("#ff684b")
+	speed_needle.material_override = gauge_needles
+	var tach_pointer := rev_needle.get_node("Tachometer pointer blade") as MeshInstance3D
+	tach_pointer.material_override = gauge_needles
+	dispatch_screen = screen.get_active_material(0).duplicate() as StandardMaterial3D
+	dispatch_screen.emission_enabled = true
+	dispatch_screen.emission = Color("#8abdb8")
+	screen.material_override = dispatch_screen
+	update_instrument_lighting(night)
+
+func update_instrument_lighting(night: float) -> void:
+	if not dispatch_screen:
+		return
+	gauge_marks.emission_energy_multiplier = lerpf(.30,.62,night)
+	gauge_needles.emission_energy_multiplier = lerpf(.02,.51,night)
+	dispatch_screen.emission_energy_multiplier = lerpf(.06,.47,night)
+
 func set_destination(destination: String) -> void:
 	dispatch.text = "711" if destination.is_empty() else "711\n" + destination
 	var width := ThemeDB.fallback_font.get_string_size(destination, HORIZONTAL_ALIGNMENT_LEFT, -1, dispatch.font_size).x
 	dispatch.pixel_size = minf(.0007, .215 / maxf(1, width))
 
-func set_road_speed(metres_per_second: float) -> void:
+func set_road_speed(metres_per_second: float, engine_load: float) -> void:
 	speed_needle.rotation.z = deg_to_rad(-135.0 + 270.0 * clampf(absf(metres_per_second) * 3.6 / 120.0, 0.0, 1.0))
+	if is_instance_valid(rev_needle):
+		var pace := absf(metres_per_second) * 3.6
+		var lower := 0.0
+		var rpm := 2200.0
+		for upper: float in [18.0, 34.0, 52.0, 76.0, 110.0]:
+			if pace <= upper:
+				rpm = lerpf(650.0 if lower == 0.0 else 1100.0, 1950.0, inverse_lerp(lower, upper, pace))
+				break
+			lower = upper
+		rev_needle.rotation.z = lerpf(-PI * .75, PI * .75, (rpm + 300.0 * engine_load) / 3000.0)
+
 
 func advance(delta: float, opening: bool, reversing := false) -> void:
 	var active := opening or reversing

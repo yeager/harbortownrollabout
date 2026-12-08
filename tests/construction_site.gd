@@ -630,7 +630,7 @@ func verify() -> void:
 		if game.ambulance.global_position.z <= asphalt_z:
 			break
 	Input.action_release("ui_up")
-	if game.ambulance.global_position.z > asphalt_z or lowest < -.021 or highest > .16:
+	if game.ambulance.global_position.z > asphalt_z or lowest < .025 or highest > .16:
 		printerr("Bulldozer gravel-to-asphalt crossing failed, pose and blade clearance: ",
 			game.ambulance.global_position, " ", lowest, "–", highest, " m")
 		quit(1)
@@ -665,7 +665,8 @@ func verify() -> void:
 func check_walking_checkpoints(game, approach: Vector3) -> void:
 	var previous_height := INF
 	for offset in [1.3, 0.0]:
-		var saved_step := Vector3(approach.x, 0, approach.z + offset)
+		# Use the walking strip west of the bulldozer bay and its blade.
+		var saved_step := Vector3(approach.x - 4.0, 0, approach.z + offset)
 		saved_step.y = game._foot_height(saved_step.x, saved_step.z)
 		if not game._on_foot_clear(saved_step) or is_equal_approx(saved_step.y, previous_height):
 			printerr("Expected clear walking surfaces at different heights beside the construction gate: ", saved_step)

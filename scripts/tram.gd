@@ -1169,6 +1169,9 @@ func advance(delta: float, manual: bool, gas: float, brake: float) -> void:
 	var parked_bounds: Array[AABB] = world._visible_parked_bounds()
 	var users := _street_users(parked_bounds)
 	_advance_road_cars(delta, users, parked_bounds)
+	for traffic in world.traffic_data:
+		if traffic.actor.is_visible_in_tree():
+			users.append(world._traffic_bounds(traffic))
 	if delta > 0.0:
 		_advance_return_train(delta, users, manual)
 	if dwell>0:

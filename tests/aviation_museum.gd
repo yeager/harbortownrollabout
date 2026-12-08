@@ -10,6 +10,27 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum: Node3D = game.get_node("AviationMuseum")
+	for lane_x in [7.0, 10.5, 13.0, 14.0]:
+		for step in range(16):
+			var sample := museum.to_global(Vector3(lane_x, 0, -17.7 + step * .50))
+			if absf(game._surface_height(sample.x, sample.z) + .013) > .008 \
+					or not game._on_foot_clear(sample):
+				printerr("Gap, raised curb or obstacle on the museum parking approach: ", sample)
+				quit(1)
+				return
+	# Sample the parking edge and both sides of the DC-3 apron corner.
+	for seam: Vector3 in [Vector3(10.5, 0, -14.8), Vector3(10.5, 0, -9.55), Vector3(-26, 0, -12.1), Vector3(-20.65, 0, -10.5)]:
+		var across := Vector3.RIGHT if is_equal_approx(seam.x, -20.65) else Vector3.BACK
+		for offset in [-.10, .10]:
+			var sample := museum.to_global(seam + across * offset)
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .013) < .003 and Rect2(floor.position.x, floor.position.z, floor.size.x, floor.size.z).has_point(Vector2(sample.x, sample.z)):
+					layers += 1
+			if layers != 1 or absf(game._foot_height(sample.x, sample.z) + .013) > .003:
+				printerr("Gap, height difference or overlap at a museum paving seam: ", sample, ", layers: ", layers)
+				quit(1)
+				return
 	var names := [
 		"Douglas DC-3", "Viggen", "Draken",
 		"P-51 Mustang", "Mosquito", "P-47 Thunderbolt", "Hawker Hurricane",
@@ -108,6 +129,24 @@ func verify() -> void:
 				printerr("Suspension cable does not terminate inside a roof beam: ", cable.name)
 				quit(1)
 				return
+	# Whole-aircraft bounding boxes can overlap between tapered wings.
+	# Compare the individual model parts wherever those larger boxes meet.
+	for index in names.size():
+		var first := museum.get_node(names[index]) as Node3D
+		var first_bounds: AABB = first.global_transform * game._model_bounds(first, first)
+		for next in range(index + 1, names.size()):
+			var second := museum.get_node(names[next]) as Node3D
+			var second_bounds: AABB = second.global_transform * game._model_bounds(second, second)
+			if not first_bounds.intersects(second_bounds):
+				continue
+			for a: MeshInstance3D in first.find_children("*", "MeshInstance3D", true, false):
+				var a_bounds := a.global_transform * a.get_aabb()
+				for b: MeshInstance3D in second.find_children("*", "MeshInstance3D", true, false):
+					var overlap := a_bounds.intersection(b.global_transform * b.get_aabb())
+					if minf(overlap.size.x, minf(overlap.size.y, overlap.size.z)) > .02:
+						printerr("Aircraft parts overlap: ", first.name, "/", a.name, " and ", second.name, "/", b.name)
+						quit(1)
+						return
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
 	var mustang: Node3D = museum.get_node("P-51 Mustang")
 	for side in [-1, 1]:
@@ -195,5 +234,5 @@ func verify() -> void:
 				return
 	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
-	print("Ten named exhibits, all placements and suspension cables, and the walking route through the main hangar passed.")
+	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
 	game._finish_quit(false)

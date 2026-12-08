@@ -38,6 +38,17 @@ func verify() -> void:
 			fail("The cycle parking sign overlaps the station glazing")
 			return
 	var yard := station.get_node("PoliceVehicleYard") as Node3D
+	for seam in [Vector3(7.8,0,-10), Vector3(7.05,0,-4.3)]:
+		var across := Vector3.RIGHT if is_equal_approx(seam.x,7.8) else Vector3.BACK
+		for offset in [-.10, .10]:
+			var sample := yard.to_global(seam + across * offset)
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .06) < .003 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(Vector2(sample.x,sample.z)):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample.x,sample.z) + .06) > .005:
+				fail("Gap, step or overlap at a police yard seam: " + str(sample))
+				return
 	var cycle_lamps := station.find_children("Cycle parking downlight*", "SpotLight3D", false, false)
 	if cycle_lamps.size() != 2:
 		fail("The cycle parking needs two facade lights")
