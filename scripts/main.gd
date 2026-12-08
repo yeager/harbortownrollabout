@@ -23384,6 +23384,18 @@ func _pump_at_pour_bay() -> bool:
 	return ambulance.global_position.distance_to(ConstructionSite.PUMP_PAD) < (.85 if gentle_driving else .50) \
 		and ambulance.basis.z.z > (.95 if gentle_driving else .99)
 
+func _container_apron_turn(from: Vector2, goal: Vector2) -> PackedVector2Array:
+	const RADIUS := 8.0
+	var course := PackedVector2Array()
+	for i in range(13):
+		var angle := PI * .5 * i / 12.0
+		course.append(from + Vector2(cos(angle) - 1.0, -sin(angle)) * RADIUS)
+	for i in range(13):
+		var angle := PI * .5 * i / 12.0
+		course.append(goal + Vector2(1.0 - sin(angle), -cos(angle)) * RADIUS)
+	return course
+
+
 func _update_route_arrows() -> void:
 	turn_preview.text = ""
 	turn_preview.hide()
@@ -23514,10 +23526,17 @@ func _update_route_arrows() -> void:
 	var reverse_guide := mixer_leaving_plant or timber_leaving_bay or pump_leaving_bay \
 		or pump_reversing_into_pad or pump_turning_into_pad
 	var container_bay_approach := _container_jobs_available() and container_jobs.active() \
-		and start.y >= WorkVehicleYard.CONTAINER_APRON_START + 4.0 and absf(start.x - goal.x) <= 1.4
+		and WorkVehicleYard.CONTAINER_APRON.has_point(start)
 	if container_bay_approach:
 		navigator.remaining_lane.clear()
 		points = PackedVector2Array([start, goal])
+		var from := WorkVehicleYard.CONTAINER_BAY
+		if container_jobs.stage == container_jobs.Stage.DELIVERY:
+			from = Vector2(WorkVehicleYard.CONTAINER_PICKUP.x, WorkVehicleYard.CONTAINER_PICKUP.z)
+		if start.x > goal.x + 1.4 and start.x < from.x + 2.0 and start.y <= from.y + 2.0:
+			points = _remaining_route(start, _container_apron_turn(from, goal))
+		var heading := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
+		reverse_guide = heading.dot(start.direction_to(points[1])) < -.15
 	elif _container_jobs_available() and container_jobs.active():
 		var entry_x := WorkVehicleYard.CONTAINER_ENTRY_X
 		var apron_z := WorkVehicleYard.CONTAINER_APRON_START

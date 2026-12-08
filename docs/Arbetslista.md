@@ -166,6 +166,7 @@
 
 - [x] Spara containeruppdragets steg. Prova **Fortsätt** efter avbruten lastning, avbruten lossning och färdig leverans. Kontrollera att belöningen bara delas ut en gång. [Modellbedömning 97/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
   - Containerleveransens kvitto läses nu tillbaka i telefonen. Godot 4.8 RC 2 verifierade ett kvitto med rätt fordon, 15 mynt och 15 poäng efter omladdning. Kvittona fungerade för både en ny leverans och den sparfil som skapades före rättningen. [Sparprovet](../tests/container_resume.gd)
+  - Containerlastbilens pilar leder runt mjuka svängar på den asfalterade planen. Startplatsen flyttades sju meter österut för svängrum. Körprovet följde spelets pilar från parkeringen till hämtning och vidare till lossning, kontrollerade att lastbilen och pilarna stannade på planen och verifierade leveransbelöningen. Körprovet ingår i paketeringskontrollen. [Spelbild](verification/containerlastbil-depakorning-20261208.jpg) · [Körprovet](../tests/container_route.gd)
 
 - [x] Ge containerlastbilen separata ytbehandlingar för målad plåt, slitet containergolv, polerade löpskenor och borstad aluminium. [Modellbedömning 96/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 

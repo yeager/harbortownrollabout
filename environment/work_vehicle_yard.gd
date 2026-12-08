@@ -7,10 +7,11 @@ const SITE := Vector3(-169, 0, 60)
 const CONTAINER_ROLLER_CENTER := Vector3(0, 1.125, 3.83)
 const CONTAINER_ROLLER_RADIUS := .13
 const CONTAINER_RUNNER_BOTTOM := .045
-const CONTAINER_BAY := Vector2(-215, 88)
+const CONTAINER_BAY := Vector2(-208, 88)
 const CONTAINER_ENTRY_X := -207.0
 const CONTAINER_ENTRY_HALF_WIDTH := 4.0
 const CONTAINER_APRON_START := 76.0
+const CONTAINER_APRON := Rect2(-251.0, CONTAINER_APRON_START, 48.0, 25.0)
 const CONTAINER_PICKUP := Vector3(-225, -.018, 88)
 const CONTAINER_DROPOFF := Vector3(-243, -.018, 88)
 const BUCKET_BAY := Vector2(SITE.x-26,SITE.z+5)
@@ -1978,8 +1979,10 @@ func _build_container_yard() -> void:
 	city._make_driving_surface("Container yard access", Vector3(CONTAINER_ENTRY_HALF_WIDTH * 2, .12, length),
 		Vector3(CONTAINER_ENTRY_X - SITE.x, road_y, AVENUE_EDGE_Z + length * .5 - SITE.z),
 		WHITE, false, self).material_override = city.road_finish
-	city._make_driving_surface("Container handling apron", Vector3(48.0, .12, 25.0),
-		Vector3(-227.0 - SITE.x, road_y, CONTAINER_APRON_START + 12.5 - SITE.z),
+	var apron_center := CONTAINER_APRON.get_center()
+	city._make_driving_surface("Container handling apron",
+		Vector3(CONTAINER_APRON.size.x, .12, CONTAINER_APRON.size.y),
+		Vector3(apron_center.x - SITE.x, road_y, apron_center.y - SITE.z),
 		WHITE, false, self).material_override = city.road_finish
 	for stop in [Vector3(CONTAINER_BAY.x, CONTAINER_PICKUP.y, CONTAINER_BAY.y), CONTAINER_PICKUP, CONTAINER_DROPOFF]:
 		for side in [-1, 1]:
