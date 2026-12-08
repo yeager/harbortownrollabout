@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera fästskruvar och tätningar kring släckbil 711:s bakre kombinationslyktor. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Modellera släckbil 711:s mittpanel med ventilationsutblås, klimatvred och vippbrytare kring uppdragsskärmen. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Ge släckbil 711 dubbla instrument med fungerande hastighets- och varvtalsvisare. [Modellbedömning](Modellbetyg.md#släckbil-711).

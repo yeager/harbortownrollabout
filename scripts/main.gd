@@ -19428,9 +19428,37 @@ func _fit_pumper_center_console(model: Node3D) -> void:
 		_make_box("Vent direction tab", Vector3(.024,.012,.013), Vector3(0,0,-.057),
 			Color("#858c8c"), false, vent)
 
+func _fit_pumper_rear_lamp_hardware(model: Node3D) -> void:
+	var fastener := CylinderMesh.new()
+	fastener.top_radius = .008
+	fastener.bottom_radius = .009
+	fastener.height = .004
+	fastener.radial_segments = 20
+	var steel := _material(Color("#a4a8aa"), .41)
+	steel.metallic = .72
+	fastener.material = steel
+	for seal: MeshInstance3D in model.find_children("Rear combination lamp seal*", "MeshInstance3D", true, false):
+		var bounds := seal.get_aabb()
+		var center := bounds.get_center()
+		var face_z := bounds.position.z
+		for fastener_y in [bounds.position.y + .012, bounds.end.y - .012]:
+			var screw := MeshInstance3D.new()
+			screw.name = "Rear combination lamp captive screw"
+			screw.mesh = fastener
+			screw.position = Vector3(center.x,fastener_y,face_z - .001)
+			screw.rotation.x = -PI * .5
+			seal.add_child(screw)
+			var slot := _make_box("Rear lamp screw recess", Vector3(.009,.001,.002),
+				Vector3(0,.002,0), Color("#303539"), false, screw)
+			slot.rotation.y = PI * .25
+		for separator_y in [-.094, .085]:
+			_make_box("Rear lamp lens gasket divider", Vector3(bounds.size.x * .87,.004,.016),
+				Vector3(center.x,center.y + separator_y,face_z - .005), Color("#282a2b"), false, seal)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
 	_fit_pumper_fog_lamps(model)
+	_fit_pumper_rear_lamp_hardware(model)
 	_fit_pumper_instrument_cluster(model)
 	_fit_pumper_center_console(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")

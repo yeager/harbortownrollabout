@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Släckbil 711 | 92/100 | Form 23/25, konstruktion 24/25, ytor 17/20, detaljer 19/20, spelvy och funktion 9/10 |
+| Släckbil 711 | 93/100 | Form 23/25, konstruktion 24/25, ytor 17/20, detaljer 20/20, spelvy och funktion 9/10 |
 
 Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
 
@@ -22,6 +22,8 @@ Det främre underkörningsskyddet har en sammanhängande balk med fasade kanter 
 Instrumenthuset har separata hastighets- och varvtalsmätare, varvtalsmarkeringar i grönt och rött samt en infälld rad kontrollampor. Varvtalsvisaren följer en uppskattning av dieselmotorns varvtal utifrån fart, gaspådrag och simulerade växlingar. Förarvyn och båda visarna kontrollerades i Godot. Detaljer höjs från 18 till 19 av 20. [Referens för instrumentklustret från 2008](https://autoline-ge.com/en/-/sale/dashboards/truck/Scania/P-Series-01-05---25091118085918954700).
 
 Mittpanelen har två ventilationsutblås med separata lameller och ställflikar. Under uppdragsskärmen sitter en vinklad panel med tre klimatvred och fem vippbrytare. De nya reglagen är modellerade interiördetaljer. Uppdragsskärmen är läsbar från förarplatsen i Godot. Brandstationsprovet och utrustningsluckans prov passerade. Konstruktion höjs från 23 till 24 av 25. [Teknisk ritning av instrumentpanel och ventilationsutblås](https://til.scania.com/idcplg?IdcService=GET_FILE&Rendition=web&RevisionSelectionMethod=LatestReleased&dDocName=DIS_0000020_01#page=1).
+
+De bakre kombinationslyktornas tre räfflade fält har egna avskiljande tätningar. Varje lykthus har två synliga fästskruvar med spår. Lyktorna granskades i närbild i Godot och bromsljusets material verifierades i både broms- och viloläge. Detaljer höjs från 19 till 20 av 20. [Reservdelsbilder av kombinationslyktor](https://orpgermany.com/wp-content/uploads/2025/03/SCANIA.pdf#page=213).
 
 
 ## Kranbil med arbetskorg
