@@ -22,9 +22,24 @@ func check() -> void:
 		if housings.size() != 3 or covers.size() != 3:
 			fail("A road signal is missing a moulded housing or service cover")
 			return
+		var spine := mast.get_node_or_null("Signal mounting spine") as MeshInstance3D
+		var clamps := mast.find_children("Signal mast clamp *", "Node3D", false, false)
+		if spine == null or clamps.size() != 2:
+			fail("A road signal is missing its mounting spine or clamps")
+			return
+		var mounted_bounds: AABB = spine.transform * spine.get_aabb()
+		for clamp: Node3D in clamps:
+			if clamp.find_children("Saddle *", "MeshInstance3D", false, false).size() != 2 \
+					or clamp.find_children("Signal clamp hex fixing *", "MeshInstance3D", false, false).size() != 4 \
+					or not mounted_bounds.has_point(Vector3(0,clamp.position.y,spine.position.z)):
+				fail("A road signal clamp does not support the mounting spine")
+				return
 		for index in 3:
 			var housing := housings[index] as MeshInstance3D
 			var cover := covers[index] as MeshInstance3D
+			if not mounted_bounds.intersects(housing.transform * housing.get_aabb()):
+				fail("A road signal housing is unsupported by the mounting spine")
+				return
 			var shell_brim := housing.position.z+housing.get_aabb().end.z
 			var cover_back := cover.position.z+cover.get_aabb().position.z
 			if not housing.mesh is ArrayMesh or not cover.mesh is ArrayMesh \

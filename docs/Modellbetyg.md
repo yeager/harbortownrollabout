@@ -13,11 +13,13 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Trafikljus med tre ljusfält | 89/100 | Silhuett 93/100, proportioner 86/100, material 86/100, exteriöra detaljer 82/100, funktion 100/100 |
+| Trafikljus med tre ljusfält | 91/100 | Silhuett 94/100, proportioner 86/100, material 88/100, exteriöra detaljer 87/100, funktion 100/100 |
 
-Betyget är avrundat från det oviktade medlet, med samma skala som den tidigare bedömningen på 87/100. De tre separata signalhusen har rundade hörn och en svagt avsmalnande baksida. Serviceluckornas fasade kanter möter husen vid flänsen. Formgjuten plast, fästringar och signalglas går att skilja åt även snett från sidan. Stolpbeslagen är fortsatt kantiga och ljusfälten har större öppningar än produktreferensen. [Datablad med front-, sido- och bakbilder](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
+Betyget är avrundat från det oviktade medlet, med samma skala som den tidigare bedömningen på 87/100. De tre separata signalhusen har rundade hörn och en svagt avsmalnande baksida. Serviceluckornas fasade kanter möter husen vid flänsen. Formgjuten plast, fästringar och signalglas går att skilja åt även snett från sidan. Stolpbeslagen har rundade kanter och synliga fästen. Ljusfälten har fortfarande större öppningar än produktreferensen. [Datablad med front-, sido- och bakbilder](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
 
 Fram- och baksidan granskades i Godot 4.8 RC 2. Signalprovet verifierade de nya husens passning på fyra stolpar och körde igenom de sex signalstegen för övergångsställena. Utryckningstestet passerade. Det fullständiga signalprovet passerade efter att bärgningens avlämningsskylt flyttades från kanten av Sjömackens förgård till gräsremsan.
+
+En sammanhängande bärskena förbinder de tre signalhusen med stolpen. Två delade klämmor sitter runt stolpen med genomgående bultar, brickor och sexkantsfästen. Beslagen granskades snett bakifrån i Godot. Signalprovet kontrollerar att alla tre hus möter skenan och att båda klämmorna har två halvor och fyra sexkantsfästen. [Produktbilder av signalhus och montage](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/).
 
 ## Stadsbuss 74
 

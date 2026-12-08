@@ -206,6 +206,68 @@ func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float) -> Ar
 	surface.generate_normals()
 	return surface.commit()
 
+func _fit_vehicle_head_mount(mast: Node3D) -> void:
+	var world := get_parent()
+	if mount_spine_mesh == null:
+		var steel: StandardMaterial3D = world._material(Color("#596460"),.64)
+		steel.metallic = .28
+		mount_spine_mesh = _moulded_signal_shell([
+			Vector3(.051,.364,-.016),Vector3(.059,.372,-.009),
+			Vector3(.059,.372,.012),Vector3(.052,.365,.020),
+		],.010)
+		mount_spine_mesh.surface_set_material(0,steel)
+		mount_saddle_mesh = _moulded_signal_shell([
+			Vector3(.101,.032,-.012),Vector3(.108,.038,-.007),
+			Vector3(.108,.038,.007),Vector3(.100,.030,.013),
+		],.015)
+		mount_saddle_mesh.surface_set_material(0,steel)
+		var zinc: StandardMaterial3D = world._material(Color("#a9afa8"),.40)
+		zinc.metallic = .62
+		mount_bolt_mesh = CylinderMesh.new()
+		mount_bolt_mesh.top_radius = .013
+		mount_bolt_mesh.bottom_radius = .013
+		mount_bolt_mesh.height = .013
+		mount_bolt_mesh.radial_segments = 6
+		mount_bolt_mesh.material = zinc
+		mount_washer_mesh = CylinderMesh.new()
+		mount_washer_mesh.top_radius = .016
+		mount_washer_mesh.bottom_radius = .016
+		mount_washer_mesh.height = .004
+		mount_washer_mesh.radial_segments = 12
+		mount_washer_mesh.material = zinc
+	var spine := MeshInstance3D.new()
+	spine.name = "Signal mounting spine"
+	spine.mesh = mount_spine_mesh
+	spine.position = Vector3(0,3.55,.011)
+	mast.add_child(spine)
+	for level in [3.29,3.61]:
+		var clamp := Node3D.new()
+		clamp.name = "Signal mast clamp %.2f" % level
+		clamp.position.y = level
+		mast.add_child(clamp)
+		for face in [-1,1]:
+			var saddle := MeshInstance3D.new()
+			saddle.name = "Saddle %d" % face
+			saddle.mesh = mount_saddle_mesh
+			saddle.position.z = face*.063
+			clamp.add_child(saddle)
+		for side in [-1,1]:
+			var x: float = side*.084
+			world._tube_between(clamp,Vector3(x,0,-.077),Vector3(x,0,.077),.007,
+				mount_bolt_mesh.material)
+			for face in [-1,1]:
+				var washer := MeshInstance3D.new()
+				washer.mesh = mount_washer_mesh
+				washer.rotation.x = PI*.5
+				washer.position = Vector3(x,0,face*.077)
+				clamp.add_child(washer)
+				var nut := MeshInstance3D.new()
+				nut.name = "Signal clamp hex fixing %d %d" % [side,face]
+				nut.mesh = mount_bolt_mesh
+				nut.rotation.x = PI*.5
+				nut.position = Vector3(x,0,face*.085)
+				clamp.add_child(nut)
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	get_parent()._make_roadside_solid("Signal mast",Vector3(.12,3.7,.12),Vector3.UP*1.85,Color("#777e78"),false,mast)
 	if visor_mesh == null:
@@ -236,15 +298,7 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		hinge_mesh.radial_segments = 12
 		hinge_mesh.rings = 0
 		hinge_mesh.material = get_parent()._material(Color("#505552"), .36)
-	var clamp_color := Color("#515a56")
-	for level in [3.29, 3.61]:
-		get_parent()._make_box("Signal mounting plate", Vector3(.23, .087, .025),
-			Vector3(0, level, -.011), clamp_color, false, mast)
-		get_parent()._make_box("Signal mast clamp", Vector3(.155, .064, .146),
-			Vector3(0, level, 0), clamp_color, false, mast)
-		for side in [-1, 1]:
-			get_parent()._make_box("Signal clamp bolt", Vector3(.027, .027, .014),
-				Vector3(side * .065, level, -.079), Color("#969d96"), false, mast)
+	_fit_vehicle_head_mount(mast)
 	var lamps: Array = []
 	var colors := [Color("#ff2622"),Color("#ffab16"),Color("#15d279")]
 	for j in 3:
@@ -308,6 +362,10 @@ var hinge_mesh: CylinderMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
 var housing_mesh: ArrayMesh
+var mount_spine_mesh: ArrayMesh
+var mount_saddle_mesh: ArrayMesh
+var mount_bolt_mesh: CylinderMesh
+var mount_washer_mesh: CylinderMesh
 var cover_mesh: ArrayMesh
 
 func _make_visor() -> ArrayMesh:
