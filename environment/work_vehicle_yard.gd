@@ -1708,6 +1708,18 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 			_box(parent, "Centre vent louvre", Vector3(.130,.005,.009),
 				Vector3(x,1.461 + blade * .017,-3.900), FRAME)
 	_box(parent, "Centre vent divider", Vector3(.018,.057,.020), Vector3(.035,1.479,-3.904), FRAME)
+	var lower_trim := MeshInstance3D.new()
+	lower_trim.name = "Passenger lower dashboard trim"
+	lower_trim.material_override = dashboard.material_override
+	parent.add_child(lower_trim)
+	var trim_sections: Array[PackedVector3Array] = [
+		_lift_well_section(.215,.964,1.180,1.412,-4.18),
+		_lift_well_section(.226,.970,1.190,1.418,-4.10),
+		_lift_well_section(.236,.948,1.209,1.419,-4.02),
+		_lift_well_section(.254,.921,1.250,1.418,-3.96),
+		_lift_well_section(.279,.889,1.299,1.404,-3.924),
+	]
+	_fit_lift_section_mesh(lower_trim, trim_sections)
 	var glovebox := _box(parent, "Passenger glovebox panel", Vector3(.51,.119,.047),
 		Vector3(.568,1.388,-3.924), Color("#353a3f"))
 	_round_lift_panel(glovebox, .019)
