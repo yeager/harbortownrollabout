@@ -19281,8 +19281,41 @@ func _fit_pumper_headlamp_reflectors(model: Node3D) -> void:
 		reflector.mesh = surface.commit()
 		reflector.material_override = chrome
 
+func _fit_pumper_fog_lamps(model: Node3D) -> void:
+	var glass := _material(Color(.78,.89,.93,.20), .18)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var chrome := _material(Color("#aebdc3"), .24)
+	chrome.metallic = .85
+	var reflector := CylinderMesh.new()
+	reflector.top_radius = .029
+	reflector.bottom_radius = .020
+	reflector.height = .007
+	reflector.radial_segments = 24
+	reflector.material = chrome
+	var optic := CylinderMesh.new()
+	optic.top_radius = .013
+	optic.bottom_radius = .013
+	optic.height = .002
+	optic.radial_segments = 24
+	optic.material = _material(Color("#dde6e5"), .29)
+	for lens: MeshInstance3D in model.find_children("Fog lens*", "MeshInstance3D", true, false):
+		var bounds := lens.get_aabb()
+		var center := bounds.get_center()
+		lens.material_override = glass
+		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for offset in [-.037,.037]:
+			var front := Vector3(center.x + offset, center.y, bounds.end.z)
+			for part in [[reflector,"Fog reflector",.0085], [optic,"Fog projector optic",.004]]:
+				var insert := MeshInstance3D.new()
+				insert.name = part[1]
+				insert.mesh = part[0]
+				insert.position = front - Vector3.BACK * part[2]
+				insert.rotation.x = PI * .5
+				lens.add_child(insert, true)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
+	_fit_pumper_fog_lamps(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")
