@@ -28,12 +28,29 @@ func run() -> void:
 	if game.tram_mode != 2 or tram.open_station() != 0:
 		fail("Driving mode did not start at an open A35 platform.")
 		return
+	var bellows := tram.full_main.visual.find_child("Inter-car bellows*", false, false) as MeshInstance3D
+	if bellows == null:
+		fail("Missing A35 articulation bellows.")
+		return
+	var initial_bellows := bellows.mesh
+	tram.place_sections()
+	if bellows.mesh != initial_bellows:
+		fail("An unchanged articulation rebuilt its mesh.")
+		return
+	var changed_poses := 0
+	var reused_poses := 0
 	var covered := 0.0
 	var seen: Dictionary[int, bool] = {}
 	var span: float = tram.track.get_baked_length()
 	for tick in 2300:
 		var before: float = tram.distance
+		var previous_mesh := bellows.mesh
 		tram.advance(.25, true, 1.0, 0.0)
+		if not is_equal_approx(tram.distance, before):
+			if bellows.mesh == previous_mesh:
+				reused_poses += 1
+			else:
+				changed_poses += 1
 		covered += fposmod(tram.distance - before, span)
 		var stop: int = tram.open_station()
 		if stop >= 0:
@@ -43,6 +60,10 @@ func run() -> void:
 	if seen.size() != 4 or covered < span - .001:
 		fail("Player-driven A35 missed stations or failed to complete the loop: %s, %.1f m" % [seen.keys(), covered])
 		return
+	if changed_poses == 0 or reused_poses == 0:
+		fail("The bellows must bend in curves and reuse their mesh on straight track.")
+		return
+	print("A35 articulation rebuilt %d moving poses and reused %d." % [changed_poses, reused_poses])
 	game._change_seat()
 	if game.tram_mode != 0 or not game.walker.visible or tram.platform_at(game.walker.position) < 0:
 		fail("The player did not step onto the A35 boarding platform.")
