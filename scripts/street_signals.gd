@@ -831,13 +831,13 @@ func _fit_crossing_luminaire(mast: Node3D) -> void:
 			Vector3(.009,.021,-.015), Vector3(.013,.025,-.011),
 			Vector3(.012,.024,.021), Vector3(.008,.020,.025),
 		],.006)
-		var aluminium: StandardMaterial3D = world._material(Color("#424b4c"),.57)
-		aluminium.metallic = .40
-		crossing_luminaire_shell.surface_set_material(0,aluminium)
-		crossing_luminaire_lid.surface_set_material(0,aluminium)
-		crossing_luminaire_gasket.surface_set_material(0,world._material(Color("#202628"),.82))
-		var latch_finish: StandardMaterial3D = world._material(Color("#6d797a"),.43)
-		latch_finish.metallic = .45
+		var powder_coat: StandardMaterial3D = world._material(Color("#4b5455"),.64,false,"paint")
+		powder_coat.uv2_scale = Vector3.ONE*24.0
+		crossing_luminaire_shell.surface_set_material(0,powder_coat)
+		crossing_luminaire_lid.surface_set_material(0,powder_coat)
+		crossing_luminaire_gasket.surface_set_material(0,world._material(Color("#202628"),.89,false,"rubber"))
+		var latch_finish: StandardMaterial3D = world._material(Color("#788384"),.43,false,"brushed")
+		latch_finish.metallic = .68
 		crossing_luminaire_latch.surface_set_material(0,latch_finish)
 		crossing_luminaire_optic_plate = _moulded_signal_shell([
 			Vector3(.094,.166,-.009), Vector3(.102,.175,-.006),

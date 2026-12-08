@@ -51,11 +51,13 @@ Gångsignalens stolpe är rund, 90 mm i diameter i spelmodellen, med borstad alu
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Övergångsbelysning med LED-optik | 98/100 | Silhuett 98/100, proportioner 96/100, material 95/100, exteriöra detaljer 99/100, funktion 100/100 |
+| Övergångsbelysning med LED-optik | 98/100 | Silhuett 98/100, proportioner 96/100, material 99/100, exteriöra detaljer 99/100, funktion 100/100 |
 
 Den rundade aluminiumkåpan har en infälld grafitgrå platta med åtta separata linser. Kåpan och undersidan granskades i Godot. Signalprovet i Godot 4.8 RC 2 kontrollerade linsmontaget, ljusets riktning mot zebran och växlingen mellan dag och natt. En rund stolptoppadapter med två sexkantsskruvar ansluter kåpan till montagekragen bakom linsfältet. Signalprovet kontrollerar att adaptern möter både kåpan och kragen och lämnar linsfältet fritt. Ljusbilden använder spelets riktade ljuskälla. [Schréders montageritning](https://uk.schreder.com/sites/default/files/2024-08/AMPERA_EVO_ProductSheet_EN.pdf#page=11). [Tupex armatur för övergångsställen](https://tupex.se/wp-content/uploads/file_collection/led_belysn%C4%B1ng_22_v2.pdf#page=148). [Fagerhults övergångsoptik](https://www.fagerhult.com/sv/kunskapscenter/LED/optik-utomhus/optik-for-overgangsstallen/).
 
 Kåpan har ett separat gjutet lock, en försänkt packning längs skarven och två metallås. Skarven och låsen granskades i sidovy i Godot. Låsen är modellerade i stängt läge. [Schréders produktblad för den tvådelade kåpan](https://www.schreder.com/sites/default/files/2023-11/AMPERA_ProductSheet_EN_0.pdf#page=2).
+
+Kåpa och lock har matt, finkornig pulverlack. Skarven har en separat matt gummiyta och sidolåsen har borstad metall. Ytorna granskades i dagsljus i Godot. [Materialspecifikation för Schréder AMPERA EVO](https://www.schreder.com/en/products/ampera-evo).
 
 ## Stadsbuss 74
 
