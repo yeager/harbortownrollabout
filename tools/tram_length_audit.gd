@@ -2,13 +2,14 @@ extends SceneTree
 ## Sample a stretched three-section tram envelope on the current routes.
 ## Pass an exported TramFullLength GLB after -- to also check shell outlines.
 ## Add a route name (main/return), offset in metres and output PNG to render a pose.
-## Append a positive travel distance to move through a sequence of poses.
+## Append a signed travel distance to move through a sequence of poses.
 
 const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
 const HINGE_OFFSET := 5.35
 const HINGE_TO_OUTER_BOGIE := 4.25
 const BOGIE_HALF_WHEELBASE := .90
+const FULL_WHEEL_RADIUS := .315
 const FULL_BODY_WIDTH := 2.65
 const END_BODY_REACH := TARGET_LENGTH*.5-HINGE_OFFSET
 const FULL_BODY_LENGTHS := [HINGE_OFFSET*2,END_BODY_REACH,END_BODY_REACH]
@@ -239,6 +240,21 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 			bogies.append(bogie)
 			bogie_rest.append(bogie.transform)
 
+	var axles: Array[Node3D] = []
+	for bogie in bogies:
+		for axle: Node3D in bogie.find_children("TramWheelset*","Node3D",true,false):
+			axle.set_meta("radius",FULL_WHEEL_RADIUS)
+			axles.append(axle)
+	if axles.size() != 8:
+		push_error("Expected eight wheelsets in the full-length tram.")
+		quit(1)
+		return
+	var axle_offsets := PackedFloat32Array()
+	var axle_travel := PackedFloat32Array()
+	axle_offsets.resize(axles.size())
+	axle_travel.resize(axles.size())
+	var single_axle: Array[Node3D] = []
+
 	var passage_parts: Array[MeshInstance3D] = []
 	var passage_rest: Array[Transform3D] = []
 	var passage_meshes: Array[Mesh] = []
@@ -249,9 +265,9 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 			passage_meshes.append(part.mesh)
 
 	var span := route.get_baked_length()
-	var steps := ceili(maxf(0.0,travel)/.30)
+	var steps := ceili(absf(travel)/.30)
 	for step in range(steps+1):
-		var distance := minf(step*.30,maxf(0.0,travel))
+		var distance := minf(step*.30,absf(travel))*signf(travel)
 		var pose := full_train_pose(route,offset+distance,span)
 		var footprints: Array[Transform3D] = pose.footprints
 		for body in shells.size():
@@ -261,6 +277,17 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 			bogie.transform = bogie_rest[index]
 			var rail_pose := bogie_pose(route,tram.to_local(bogie.global_position),span)
 			bogie.global_transform = tram.global_transform*rail_pose
+		for index in axles.size():
+			var axle := axles[index]
+			var rail_offset := route.get_closest_offset(tram.to_local(axle.global_position))
+			if step > 0:
+				# Use each axle's own path distance, including across the loop seam.
+				var advance := wrapf(rail_offset-axle_offsets[index],-span*.5,span*.5)
+				axle_travel[index] += advance
+				single_axle.assign([axle])
+				var bogie := axle.get_parent() as Node3D
+				game._roll_wheels(single_axle,advance,-bogie.global_basis.z)
+			axle_offsets[index] = rail_offset
 		var middle := footprints[0]
 		for index in passage_parts.size():
 			var part := passage_parts[index]
@@ -279,12 +306,19 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 		game.camera.look_at(target+Vector3.UP)
 		await RenderingServer.frame_post_draw
 
+	for index in axles.size():
+		var roll := Vector3.UP.signed_angle_to(axles[index].basis.y,Vector3.RIGHT)
+		if absf(wrapf(roll+axle_travel[index]/FULL_WHEEL_RADIUS,-PI,PI)) > .002:
+			push_error("A tram wheelset did not roll with its signed track distance.")
+			quit(1)
+			return
 	var result := root.get_texture().get_image().save_png(output)
 	if result != OK:
 		push_error("Could not save tram preview.")
 		quit(1)
 		return
 	print("Rendered %d full-length tram poses over %.1f m to %s" % [steps+1,travel,output])
+	print("Verified signed rotation of all eight wheelsets.")
 	game._finish_quit(false)
 
 func bridge_plate_basis(middle: Basis, outer: Basis) -> Basis:

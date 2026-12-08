@@ -152,6 +152,8 @@ Fullängdsvagnens Godot-prov placerar boggin mitt på kordan mellan dess två hj
 
 Mätverktygets provbildsläge kan nu följa en sträcka genom att ange reslängden i meter efter PNG-sökvägen. Godot 4.8 RC 2 renderade 61 lägen över 18 m i östra kurvan. Karosser, boggier, bälgar och gångplattor räknades om från sina vilolägen i varje bild. Banprovet gav samma axelavvikelser och mötesfrigång som före ändringen och golvprovet passerade. Provsekvensen körs separat från trafik- och spelarstyrningen. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
 
+Fullängdsvagnens provsekvens återanvänder spelets hjulrotation och mäter varje axels egen signerade spårsträcka. Godot 4.8 RC 2 verifierade alla åtta rotationsnoder vid 2,4 m framåt respektive bakåt, inklusive passage över returspårets nollpunkt. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
