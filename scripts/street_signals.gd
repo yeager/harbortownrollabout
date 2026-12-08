@@ -815,6 +815,9 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 
 func _fit_crossing_luminaire(mast: Node3D) -> void:
 	var world := get_parent()
+	# Match the 200 mm × 650 mm enclosure from the crossing luminaire drawing.
+	var housing_width_scale := .200/.280
+	var housing_length_scale := .650/.558
 	if crossing_luminaire_shell == null:
 		crossing_luminaire_shell = _moulded_signal_shell([
 			Vector3(.107,.231,-.048), Vector3(.136,.274,-.029),
@@ -848,6 +851,7 @@ func _fit_crossing_luminaire(mast: Node3D) -> void:
 	shell.name = "Crossing luminaire"
 	shell.mesh = crossing_luminaire_shell
 	shell.rotation.x = -PI*.5
+	shell.scale = Vector3(housing_width_scale,housing_length_scale,1.0)
 	shell.position = Vector3(0,3.75,.19)
 	mast.add_child(shell)
 	var lid := MeshInstance3D.new()
@@ -868,14 +872,15 @@ func _fit_crossing_luminaire(mast: Node3D) -> void:
 	plate.name = "Crossing optic plate"
 	plate.mesh = crossing_luminaire_optic_plate
 	plate.rotation.x = -PI*.5
+	plate.scale = Vector3(housing_width_scale,housing_length_scale,1.0)
 	plate.position = Vector3(0,3.700,.234)
 	mast.add_child(plate)
-	for x in [-.047,.047]:
-		for z in [.117,.195,.273,.351]:
+	for x in [-.034,.034]:
+		for z in [.117,.207,.297,.387]:
 			var optic := lens(mast,Vector3(x,3.688,z),Color("#ffdfac"))
 			optic.name = "Crossing LED optic"
 			optic.rotation.x = PI*.5
-			optic.scale = Vector3(.30,.25,.058)
+			optic.scale = Vector3(.24,.25,.058)
 			optic.material_override = world.lamp_glass
 
 func _add_crossing_light(mast: Node3D, center: Vector3) -> void:

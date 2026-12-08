@@ -157,6 +157,10 @@ func check() -> void:
 	if shell == null or not shell.mesh is ArrayMesh or optic_plate == null or optics.size() != 8:
 		fail("The crossing lamp needs a shaped housing and eight separate optics")
 		return
+	var housing_bounds := shell.transform * shell.get_aabb()
+	if absf(housing_bounds.size.x-.200) > .001 or absf(housing_bounds.size.z-.650) > .001:
+		fail("The crossing luminaire housing must measure 200 by 650 mm")
+		return
 	var collar := lamp_mast.get_node("Crossing luminaire mounting collar") as MeshInstance3D
 	var socket := lamp_mast.get_node("Crossing luminaire post-top socket") as MeshInstance3D
 	var socket_bounds := socket.transform * socket.get_aabb()
