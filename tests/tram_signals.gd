@@ -97,6 +97,21 @@ func check() -> void:
 					or seal.position.z+seal_bounds.end.z < cover_back:
 				fail("A road signal seal does not bridge the housing and cover")
 				return
+	var walking_heads: Array = lights.heads.filter(func(head: Dictionary) -> bool: return head.has("figures"))
+	for crossing: Dictionary in lights.tram_crossings:
+		walking_heads.append_array(crossing.pedestrians)
+	for head: Dictionary in walking_heads:
+		var mast: Node3D = head.mast
+		var apertures := mast.find_children("Walk signal aperture*", "MeshInstance3D", false, false)
+		if apertures.size() != 2:
+			fail("A pedestrian signal must have two separate apertures")
+			return
+		var green: MeshInstance3D = apertures[1]
+		var bounds := green.global_transform * green.get_aabb()
+		var pavement_y: float = game._surface_height(mast.global_position.x,mast.global_position.z)
+		if absf(bounds.position.y-pavement_y-2.30) > .001 or absf(bounds.size.y-.200) > .001:
+			fail("A pedestrian signal needs a 200 mm green aperture 2.30 m above the pavement")
+			return
 	if not check_recorded_rolling_sound(game, train):
 		return
 	if not check_approach_warning(lights, train):

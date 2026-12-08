@@ -557,6 +557,8 @@ var visor_mesh: ArrayMesh
 var road_visor_mesh: ArrayMesh
 var road_bezel_mesh: TorusMesh
 var road_lens_mesh: SphereMesh
+var walk_housing_mesh: ArrayMesh
+var walk_bezel: TorusMesh
 var housing_mesh: ArrayMesh
 var mount_spine_mesh: ArrayMesh
 var mount_saddle_mesh: ArrayMesh
@@ -617,6 +619,39 @@ func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -
 		"walk_phase":0 if east_west else 3, "curb_distance":curb_distance, "signals":signals})
 	return signals
 
+const WALK_SIGNAL_GREEN_EDGE := 2.30
+const WALK_SIGNAL_PITCH := .250
+
+func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
+	if walk_housing_mesh == null:
+		walk_housing_mesh = _moulded_signal_shell([
+			Vector3(.110,.109,-.155), Vector3(.122,.122,-.140),
+			Vector3(.125,.124,-.023), Vector3(.120,.120,-.008),
+		],.015)
+		var polymer: StandardMaterial3D = get_parent()._material(Color("#292d2d"),.62)
+		walk_housing_mesh.surface_set_material(0,_signal_polycarbonate(polymer))
+		walk_bezel = TorusMesh.new()
+		walk_bezel.inner_radius = ROAD_SIGNAL_APERTURE*.5
+		walk_bezel.outer_radius = .113
+		walk_bezel.rings = 32
+		walk_bezel.ring_segments = 8
+		walk_bezel.material = get_parent()._material(Color("#303637"),.68)
+	var housing := MeshInstance3D.new()
+	housing.name = "Walk signal enclosure"
+	housing.mesh = walk_housing_mesh
+	housing.position = at
+	mast.add_child(housing)
+	var backing := lens(mast, at-Vector3.BACK*.008, Color("#252e2f"))
+	backing.name = "Walk signal aperture"
+	backing.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.065)
+	backing.material_override = get_parent()._material(Color("#161c1d"),.44)
+	var rim := MeshInstance3D.new()
+	rim.name = "Walk signal lens rim"
+	rim.mesh = walk_bezel
+	rim.rotation.x = PI*.5
+	rim.position = at
+	mast.add_child(rim)
+
 func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) -> Array[Dictionary]:
 	var signals: Array[Dictionary] = []
 	for side in [-1,1]:
@@ -624,10 +659,12 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		add_child(mast)
 		mast.position = center + Vector3(pavement_offset*side,0,-1.55*side) if east_west else center + Vector3(-1.55*side,0,pavement_offset*side)
 		mast.rotation.y = (-PI/2 if side==1 else PI/2) if east_west else (PI if side==1 else 0.)
-		get_parent()._make_roadside_solid("Crossing pole",Vector3(.09,2.45,.09),Vector3.UP*1.22,Color("#737d7a"),false,mast)
-		var mast_bounds: AABB = get_parent().roadside_solids.back()
 		var pavement_y: float = get_parent()._surface_height(mast.global_position.x, mast.global_position.z)
 		var base_y := pavement_y - mast.global_position.y
+		var pole_height := 2.79
+		get_parent()._make_roadside_solid("Crossing pole", Vector3(.09,pole_height,.09),
+			Vector3.UP*(base_y+pole_height*.5),Color("#737d7a"),false,mast)
+		var mast_bounds: AABB = get_parent().roadside_solids.back()
 		get_parent()._make_box("Crossing pole plinth", Vector3(.211, .058, .211),
 			Vector3(0, base_y + .009, 0), Color("#938f83"), false, mast)
 		get_parent()._make_box("Crossing pole foot plate", Vector3(.169, .021, .169),
@@ -636,25 +673,17 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 				Vector2(-.061, .061), Vector2(.061, .061)]:
 			get_parent()._make_box("Crossing pole anchor", Vector3(.021, .014, .021),
 				Vector3(corner.x, base_y + .065, corner.y), Color("#8e9793"), false, mast)
-		get_parent()._make_box("Pedestrian signal",Vector3(.52,.9,.18),Vector3.UP*2.2,Color("#202927"),false,mast)
 		if side == 1:
-			_add_crossing_light(mast, center)
+			_add_crossing_light(mast, center, base_y+pole_height)
 		var signs: Array = []
 		for j in 2:
-			var panel_y := 2.43 - .45 * j
-			var surround := Color("#404946")
-			get_parent()._make_box("Pedestrian signal panel", Vector3(.342, .361, .014),
-				Vector3(0, panel_y, .095), Color("#111716"), false, mast)
-			for edge in [-1, 1]:
-				get_parent()._make_box("Pedestrian signal side rim", Vector3(.026, .389, .043),
-					Vector3(edge * .179, panel_y, .109), surround, false, mast)
-			get_parent()._make_box("Pedestrian signal upper visor", Vector3(.385, .029, .136),
-				Vector3(0, panel_y + .192, .14), surround, false, mast)
-			get_parent()._make_box("Pedestrian signal lower rim", Vector3(.385, .025, .043),
-				Vector3(0, panel_y - .192, .109), surround, false, mast)
+			var panel_y := base_y+WALK_SIGNAL_GREEN_EDGE+ROAD_SIGNAL_APERTURE*.5+WALK_SIGNAL_PITCH*(1-j)
+			var panel := Vector3(0,panel_y,.187)
+			_fit_walk_signal_module(mast, panel)
 			var figure := Node3D.new()
 			mast.add_child(figure)
-			figure.position = Vector3(0, panel_y, .115)
+			figure.position = panel + Vector3(0,.006,.003)
+			figure.scale = Vector3.ONE*.53
 			var color := Color.RED if j == 0 else Color.LIME_GREEN
 			var finish: Material = get_parent()._material(color, .35, true)
 			var standing := [
@@ -690,9 +719,10 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		breakable_masts.append(head)
 	return signals
 
-func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
+func _add_crossing_light(mast: Node3D, center: Vector3, pole_top: float) -> void:
 	var world := get_parent()
-	world._make_box("Crossing mast extension",Vector3(.09,1.36,.09),Vector3.UP*3.1,Color("#737d7a"),false,mast)
+	world._make_box("Crossing mast extension",Vector3(.09,3.78-pole_top,.09),
+		Vector3.UP*((3.78+pole_top)*.5),Color("#737d7a"),false,mast)
 	var bracket_color := Color("#505d5e")
 	world._make_box("Crossing luminaire mounting collar", Vector3(.121, .145, .122),
 		Vector3(0, 3.63, 0), bracket_color, false, mast)

@@ -33,6 +33,14 @@ Varje ljusfält har en rund 200 mm-lins, en mörk fästring och ett visir med mo
 
 Signalstolparna är 114 mm i diameter och står i markanpassade betongfundament med metallkrage. Fundamentet är en separat del i scenen och står kvar när en stolpe körs ner. Stolpens profil och fundamentet granskades i närbild. Signalprovet mäter profilen och kontrollerar att stolpen möter marken och har ett fundament. [Referens för profil och fundament](https://www.uppsala.se/contentassets/83cee89e27fa406281979f7a8f50c347/8.-upphandling-utbyggnad-tullgarnsbron-vastra-sidan.pdf#page=93).
 
+## Gångsignal vid övergångsställe
+
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Gångsignal med två ljusfält | 94/100 | Silhuett 95/100, proportioner 98/100, material 94/100, exteriöra detaljer 83/100, funktion 100/100 |
+
+Två separata signalhus i mörk polykarbonat har rundade hörn, runda ljusöppningar på 200 mm och separata fästringar. Den gröna ljusöppningens underkant sitter 2,30 m över gångbanan. Stolpen når upp bakom båda modulerna. Framsidan, baksidan och båda signalbilderna granskades i närbild. Den röda signalen granskades även från andra sidan gatan. Signalprovet i Godot 4.8 RC 2 kontrollerade måtten vid vanliga övergångsställen och vid spårvägen samt att gång- och vägtrafiken får rätt signal. Stolpbeslag, tätning och optikens ytstruktur återstår att detaljera. [Produktbilder för gångsignal med 200 mm öppningar](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x2GFS.pdf#page=1). [Transportstyrelsens föreskrifter, kapitel 5](https://www.transportstyrelsen.se/sv/om-oss/dina-rattigheter-lagar-och-regler/forfattningssamling/ts-foreskrifter-i-nummerordning/2014/?RuleNumber=2014%3A30&RulePrefix=TSFS).
+
 ## Stadsbuss 74
 
 | Modell | Nu | Delbetyg |
