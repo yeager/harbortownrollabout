@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Öppna trottoaren vid betongverkets gula infartspil, flytta lyktstolpen ur körvägen och passa in verksgården och byggplatsens grusplan mot allén. Bulldozern återställs vänd mot utfarten. Godot 4.8 RC 2 verifierade lastning, leverans och sparat kvitto. Byggplatsen, vägnätet och Dax drive-in passerade också. [Placeringsgranskning](verification/city-placement-20261208.md#betongverkets-infart).
+
 - [x] Verifiera att gatunamnsskylten vid bilverkstaden står på gräset i hörnet mot Parkgatan och lämnar båda körinfarter fria. Parkeringsgången finns kvar i vägvisningen och har ingen gatunamnsskylt. Adressprovet kontrollerade 75 hörn och 75 unika adresser. Lackverkstads- och parkeringsproven passerade. [Kommunal referens för gatunamnsskyltar](https://vara.se/download/18.401d361956515ff8411ee5/1743060275536/Teknisk%20handbok%20Gatu-%20och%20Parkenheten%202025.pdf#page=33).
 
 - [x] Låt den parkerade matbilens märkning vid disken och mot gatan följa spelspråket. Tre skyltar verifierades i sju språk. Båda sidor granskades på tyska i Godot. Exporten behöll 109 003 trianglar och 21 material. Blender kontrollerade de tre skyltarnas UV-ytor och normaler. De friliggande bokstäverna är avsiktliga. [Bildreferens för text vid serveringsluckan](https://www.flott.se/).

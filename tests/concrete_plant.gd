@@ -16,6 +16,18 @@ func verify() -> void:
 	game._start_game()
 	var plant = game.concrete_plant
 	plant.set_process(false)
+	var road_edge: float = game.tram.SOUTH + game.ROAD_HALF
+	var entry_x: float = plant.SPAWN.x
+	for offset in [-1.25, 0.0, 1.25]:
+		for step in range(7):
+			var z: float = road_edge + step * .5
+			if absf(game._surface_height(entry_x + offset, z) + .018) > .005:
+				fail("The concrete plant entrance still has a raised curb across the loading lane")
+				return
+	var sidewalk_height: float = game._surface_height(entry_x + plant.ENTRY_HALF_WIDTH + 1.0, road_edge + 1.4)
+	if sidewalk_height < .05:
+		fail("The sidewalk beside the concrete plant entrance is missing")
+		return
 	if plant.conveyor_loads.size() != 8:
 		fail("Both conveyor belts need visible aggregate")
 		return

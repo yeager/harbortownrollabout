@@ -2,6 +2,8 @@ extends Node3D
 
 const SITE := Vector3(-495,0,59)
 const SPAWN := SITE + Vector3(-8,0,-13)
+const YARD_HALF_WIDTH := 21.5
+const ENTRY_HALF_WIDTH := 4.5
 const LOAD_STOP := SITE + Vector3(-8,0,-1)
 const LOAD_SECONDS := 4.0
 const UNLOAD_SECONDS := 5.0
@@ -28,15 +30,17 @@ var conveyor_travel := 0.0
 var conveyor_loads: Array[MeshInstance3D] = []
 var loaders: Array[Dictionary] = []
 
-func build(town: Node3D) -> void:
+func build(town: Node3D, road_edge_z: float) -> void:
 	city = town
 	name = "ConcretePlant"
 	position = SITE
 	city.add_child(self)
-	var yard: MeshInstance3D = city._make_driving_surface("Plant yard",Vector3(43,.12,38),Vector3(0,-.078,-1),Color.WHITE,true,self)
+	var front_edge := road_edge_z - SITE.z
+	var rear_edge := 18.0
+	var yard: MeshInstance3D = city._make_driving_surface("Plant yard", Vector3(YARD_HALF_WIDTH*2,.12,rear_edge-front_edge),
+		Vector3(0,-.078,(front_edge+rear_edge)*.5),Color.WHITE,true,self)
 	yard.material_override = city._noise_material(Color("#74756f"),Color("#a3a094"),8,.18)
 	city.ground_finishes.append(yard.material_override)
-	city._make_driving_surface("Plant driveway",Vector3(9,.12,9),Vector3(-8,-.078,-21),Color("#777c79"),true,self)
 	for x in [-12.1,-3.9]:
 		_wall("Portal column",Vector3(1.14,5.7,5.3),Vector3(x,2.85,-4.5),BLUE)
 		for z in [-7.25,-1.75]:

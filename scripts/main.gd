@@ -4132,10 +4132,10 @@ func _build_world() -> void:
 	add_child(dax)
 	dax.build(self)
 	AviationMuseum.new().build(self)
-	construction_site.build(self)
+	construction_site.build(self, tram.SOUTH + 8.4)
 	mobile_crane.build(self,ConstructionSite.SITE + Vector3(6.5,0,.4))
 	paving.build(self)
-	concrete_plant.build(self)
+	concrete_plant.build(self, tram.SOUTH + ROAD_HALF)
 	warehouse = Warehouse.new()
 	warehouse.build(self)
 	harvest_landmark.build(self)
@@ -4852,7 +4852,9 @@ func _build_west_district() -> void:
 					var west := dax.LOCATION.x - dax.LANE_OFFSET
 					var east := dax.LOCATION.x + dax.LANE_OFFSET
 					var half_lane := dax.LANE_WIDTH * .5
-					for span: Vector2 in [Vector2(walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
+					var plant_exit_edge := ConcretePlant.SPAWN.x + ConcretePlant.ENTRY_HALF_WIDTH
+					var shared_walk_start := maxf(walk_start, plant_exit_edge) if ConcretePlant.SPAWN.x > west_junction and ConcretePlant.SPAWN.x < east_junction else walk_start
+					for span: Vector2 in [Vector2(shared_walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
 						_make_driving_surface("Dax pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
 				if z == 0 and side == 1 and STATION_DROP.x > junction_x[i-1] and STATION_DROP.x < junction_x[i]:
@@ -13494,7 +13496,10 @@ func _build_lampposts() -> void:
 			for offset in [10,34,57,80]:
 				var verge := 9.8 if avenue_z != 0 and block_x >= tram.WEST and block_x < tram.EAST else 5.65
 				if offset in [34,80]: verge = -verge
-				sites.append(Vector3(block_x+offset,0,avenue_z+verge))
+				var lamp_x := float(block_x + offset)
+				if avenue_z == tram.SOUTH and verge > 0.0 and absf(lamp_x - ConcretePlant.SPAWN.x) < ConcretePlant.ENTRY_HALF_WIDTH:
+					lamp_x = ConcretePlant.SPAWN.x + ConcretePlant.ENTRY_HALF_WIDTH + 1.0
+				sites.append(Vector3(lamp_x,0,avenue_z+verge))
 		for side_street_z in [-34,-14,17]:
 			var verge := 9.8 if block_x in [tram.WEST,tram.EAST] else 5.65
 			sites.append(Vector3(block_x-verge,0,side_street_z))
@@ -25814,6 +25819,9 @@ func _recover_road_vehicle(workshop := false) -> bool:
 	for site in sites:
 		if workshop:
 			ambulance.rotation.y = 0.0 if site.y == STATION_DROP.z else -PI * .5
+		elif vehicle_index == BULLDOZER:
+			var exit_heading := BULLDOZER_BAY.direction_to(BULLDOZER_YARD_EXIT)
+			ambulance.rotation.y = atan2(-exit_heading.x, -exit_heading.y) if site == BULLDOZER_BAY else -PI * .5
 		var extent := _player_extent() + Vector2(.4, .4)
 		ambulance.position = Vector3(site.x, _surface_height(site.x, site.y), site.y)
 		var clear := true
