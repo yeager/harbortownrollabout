@@ -312,7 +312,7 @@ func check_driver_fit(game) -> bool:
 	var cab := model.get_node("Glazed cab")
 	var wheel: Node3D = game.cabin_wheel
 	var roof := cab.get_node("Roof cap") as MeshInstance3D
-	var roof_bottom := bounds_in(model, roof).position.y
+	var roof_faces := roof.mesh.get_faces()
 	var cushion := model.get_node("Lift cab seat -1/Seat fabric cushion") as MeshInstance3D
 	var cushion_top := bounds_in(model, cushion).end.y
 	for alma in [false, true]:
@@ -322,7 +322,15 @@ func check_driver_fit(game) -> bool:
 		var driver: Node3D = game.road_driver
 		var head := bounds_in(model, driver.get_node("Face")).merge(bounds_in(model, driver.get_node("Hair")))
 		var hips := model.to_local(driver.to_global(Vector3.UP * .66))
-		if not check(roof_bottom - head.end.y > .10 and absf(hips.y - cushion_top) < .02,
+		var head_top := Vector3(head.get_center().x, head.end.y, head.get_center().z)
+		var roof_origin := roof.to_local(model.to_global(head_top))
+		var roof_bottom := INF
+		for i in range(0, roof_faces.size(), 3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(roof_origin, Vector3.UP,
+				roof_faces[i], roof_faces[i + 1], roof_faces[i + 2])
+			if hit is Vector3:
+				roof_bottom = minf(roof_bottom, model.to_local(roof.to_global(hit)).y)
+		if not check(is_finite(roof_bottom) and roof_bottom - head.end.y > .10 and absf(hips.y - cushion_top) < .02,
 				"The driver should sit on the cushion with more than 10 cm of headroom. Headroom %f" % (roof_bottom - head.end.y)):
 			return false
 		for shoulder: Node3D in driver.get_meta("arms"):

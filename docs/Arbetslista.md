@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Forma containerlastbilens tak och övre bakvägg som ett sammanhängande skal. Granska utsida och förarvy samt mät den verkliga huvudfrigången i spelet. [Modellbedömning 100/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 - [x] Modellera containerlastbilens hydrauloljetank, verktygsskåp och sidoskyddens infästningar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#sidoutrustning-på-chassit).
 - [x] Modellera containerlastbilens bakre underkörningsskydd med stag och kombinationslyktor. Kontrollera ljusanslutningarna i uppdragsprovet. [Detaljgranskning och referens](model-reviews/containerlastbil.md#bakre-underkörningsskydd-och-lyktor).
 - [x] Modellera containerns golvram med tvärgående C-profiler och kantbalkar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#containerns-golvram).

@@ -2241,15 +2241,10 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 	_fit_lift_glazing(cab, tint)
 	_fit_lift_door_equipment(cab)
 	var roof := cab.get_node("Roof cap") as MeshInstance3D
-	var crown := roof.mesh.duplicate() as BoxMesh
-	crown.size.y = .26
-	roof.position.y += .045
-	roof.mesh = crown
-	_round_lift_panel(roof, .108)
+	roof.position = Vector3.ZERO
+	roof.mesh = _container_cab_crown()
 	roof.material_override = city._material(tint, .46, false, "paint")
-	var rear := cab.get_node("Rear cab shell") as MeshInstance3D
-	_round_lift_panel(rear, .068)
-	rear.material_override = roof.material_override
+	cab.get_node("Rear cab shell").free()
 	var skirt := _box(cab, "Cab rear lower closure", Vector3(2.24, .51, .143),
 		Vector3(0, .35, .944), tint)
 	_round_lift_panel(skirt, .061)
@@ -2271,7 +2266,50 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 			Vector3(side * 1.005, 1.42, -.842), tint)
 		_round_lift_panel(bracket, .037)
 	for beacon: Node3D in parent.find_children("Amber warning beacon*", "Node3D", false, false):
-		beacon.position.y = cab.position.y + roof.position.y + crown.size.y * .5
+		beacon.position.y = cab.position.y + roof.get_aabb().end.y
+
+
+func _container_cab_crown() -> ArrayMesh:
+	# A folded cross-section carries the roof around the rear corner into the back wall.
+	# Profile coordinates are longitudinal distance and height in cab space.
+	var profile := PackedVector2Array([
+		Vector2(-.88, 1.409), Vector2(-.85, 1.49), Vector2(-.77, 1.565),
+		Vector2(-.63, 1.608), Vector2(-.46, 1.62), Vector2(.51, 1.62),
+		Vector2(.68, 1.605), Vector2(.82, 1.561), Vector2(.924, 1.493),
+		Vector2(.981, 1.402), Vector2(1.015, 1.274), Vector2(1.015, .57),
+		Vector2(.86, .57), Vector2(.86, 1.245), Vector2(.815, 1.323),
+		Vector2(.75, 1.36), Vector2(-.76, 1.36), Vector2(-.85, 1.374),
+	])
+	var widths := [-1.14, -1.11, -1.05, -.96, .96, 1.05, 1.11, 1.14]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for strip in range(widths.size() - 1):
+		for edge in profile.size():
+			var next := (edge + 1) % profile.size()
+			for corner in [Vector2i(0, edge), Vector2i(1, edge), Vector2i(1, next),
+					Vector2i(0, edge), Vector2i(1, next), Vector2i(0, next)]:
+				var x: float = widths[strip + corner.x]
+				var point := profile[corner.y]
+				surface.set_uv(Vector2(x, point.x + point.y))
+				surface.add_vertex(_container_crown_vertex(x, point))
+	var cap := Geometry2D.triangulate_polygon(profile)
+	for side in [-1, 1]:
+		surface.set_smooth_group(-1)
+		for index in range(0, cap.size(), 3):
+			for corner in ([0, 1, 2] if side > 0 else [0, 2, 1]):
+				var point := profile[cap[index + corner]]
+				surface.set_uv(point)
+				surface.add_vertex(_container_crown_vertex(side * 1.14, point))
+	surface.index()
+	surface.generate_normals()
+	return surface.commit()
+
+
+func _container_crown_vertex(x: float, point: Vector2) -> Vector3:
+	var edge := smoothstep(.96, 1.14, absf(x))
+	var roof := smoothstep(1.36, 1.60, point.y)
+	var rear := smoothstep(.70, 1.015, point.x)
+	return Vector3(x, point.y - .068 * roof * edge, point.x - .065 * rear * edge)
 
 
 func _build_container_instruments(parent: Node3D) -> void:

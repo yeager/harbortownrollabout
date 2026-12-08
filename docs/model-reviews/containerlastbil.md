@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 99/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 100/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -104,3 +104,7 @@ Det rundade underkörningsskyddet har två stag till chassibalkarna, en separat 
 ### Sidoutrustning på chassit
 
 Höger sida har en borstad hydrauloljetank med påfyllningslock, returfilter, nivåglas och tankband. Vänster sida har ett verktygsskåp med dörrlist, gångjärn och två infällda låshandtag. Tank, skåp och sidoskydd har separata fästen till längsbalkarna. [Krokväxlare med tank och verktygsskåp](https://www.hiab.com/en-gb/media/hiab-news-and-stories/new-multilift-hooklift-for-marius-pedersen-in-denmark).
+
+### Sammanhängande tak och bakvägg
+
+En sammanhängande skalform rundar av taket bakåt och övergår i en nästan lodrät bakvägg. Ytterhörnen smalnar av mot B-stolparna. Takets plana mittparti bär de båda varningsfyrarna. Frigången mäts från respektive förares huvud till skalets faktiska undersida. [Chassivyer och hyttprofil för FH 460](https://a1-truck.com/en/40308_Volvo-Abrollkipper-LKW-7-5-FH-460-Multilift-Lift-Lenkachse/export#page=3).
