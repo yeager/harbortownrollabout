@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Öppna längsgående salonger i fullängdsvagnens tre vagnskorgar. Verifiera entréer, golv och stopp för geometriska överlapp med dörrblad och boggier. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Modellera fullängdsvagnens sex passagerarentréer och tolv skjutdörrblad. Blender-provet verifierade bladens frigång och Godot läste in tolv separata noder. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Modellera fyra boggiurtag i fullängdsvagnens kaross. Varje boggie klarade 51 vridlägen i Blender och hierarkin verifierades åter i Godot. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Modellera fullängdsvagnens fyra boggier med åtta hjulaxlar. Godot verifierade rotationsnoderna och spårvidden i provexporten. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).

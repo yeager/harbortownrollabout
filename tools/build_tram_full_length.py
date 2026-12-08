@@ -21,6 +21,8 @@ silver = material("Pearl grey enamel", (0.63, 0.69, 0.72), 0.0, 0.37)
 dark = material("Rubber skirt", (0.025, 0.032, 0.036), 0.0, 0.67)
 glazing_study = material("Glazing area study", (0.025, 0.055, 0.069), 0.12, 0.25)
 door_blue = material("Bright blue door enamel", (0.012, 0.32, 0.61), 0.0, 0.31)
+saloon_floor = material("Slate saloon floor", (0.18, 0.21, 0.22), 0.0, 0.80)
+saloon_lining = material("Warm saloon lining", (0.72, 0.72, 0.65), 0.0, 0.66)
 
 # Right side rises from the underfloor edge to the centre of the roof.
 half_profile = [
@@ -191,24 +193,67 @@ bogies = [
 
 def cut_opening(shell, name, centre, dimensions, bevel):
     cutter = cube(name, centre, dimensions, dark, bevel, bevel_segments=4)
-    boolean = shell.modifiers.new(name, "BOOLEAN")
+    subtract_from_shell(shell, cutter)
+
+
+def subtract_from_shell(shell, cutter):
+    boolean = shell.modifiers.new(cutter.name, "BOOLEAN")
     boolean.operation = "DIFFERENCE"
     boolean.solver = "EXACT"
+    boolean.material_mode = "TRANSFER"
     boolean.object = cutter
     bpy.context.view_layer.objects.active = shell
     bpy.ops.object.modifier_apply(modifier=boolean.name)
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
-def fit_sliding_doors(shell, doorway_y):
+def hollow_saloon(shell, floor_stations):
+    """Use a closed cavity with higher floor over the bogie pockets."""
+    # The cavity spans the saloon width, with rounded upper shoulders inside the shell.
+    inner_profile = [(-1.16, 0), (1.16, 0), (1.16, 2.62),
+                     (1.01, 2.83), (0.72, 2.96), (-0.72, 2.96),
+                     (-1.01, 2.83), (-1.16, 2.62)]
+    vertices = [
+        (x, y + shell.location.y, z if z else floor)
+        for y, floor in floor_stations for x, z in inner_profile
+    ]
+    n = len(inner_profile)
+    faces = [tuple(reversed(range(n)))]
+    for ring in range(len(floor_stations) - 1):
+        for index in range(n):
+            first = ring * n + index
+            next_index = ring * n + (index + 1) % n
+            faces.append((first, next_index, next_index + n, first + n))
+    faces.append(tuple(range(len(vertices) - n, len(vertices))))
+    mesh = bpy.data.meshes.new("Saloon cavity")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(saloon_lining)
+    mesh.materials.append(saloon_floor)
+    for face in mesh.polygons:
+        face.material_index = int(face.index > 0 and (face.index - 1) % n == 0)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    cutter = bpy.data.objects.new("Saloon cavity", mesh)
+    bpy.context.collection.objects.link(cutter)
+    subtract_from_shell(shell, cutter)
+
+
+def fit_sliding_doors(shell, doorway_y, sill_height):
     """Build two sliding leaves at each side of the transverse vestibule."""
-    cut_opening(shell, "Passenger doorway", (0, doorway_y, 1.49),
-                (3.15, 1.30, 2.12), 0.027)
+    doorway_top = 2.55
+    cut_bottom = sill_height - 0.012
+    cut_opening(shell, "Passenger doorway",
+                (0, doorway_y, (doorway_top + cut_bottom) / 2),
+                (3.15, 1.30, doorway_top - cut_bottom), 0.027)
+    leaf_bottom = sill_height + 0.025
     for side in (-1, 1):
         for direction in (-1, 1):
             leaf = empty("Passenger sliding door leaf", shell)
-            cube("Lower door panel", (0, 0, 0.795), (0.058, 0.628, 0.66),
-                 door_blue, 0.018, leaf)
+            cube("Lower door panel", (0, 0, (1.125 + leaf_bottom) / 2),
+                 (0.058, 0.628, 1.125 - leaf_bottom), door_blue, 0.018, leaf)
             cube("Upper door rail", (0, 0, 2.407), (0.056, 0.628, 0.21),
                  door_blue, 0.017, leaf)
             for edge in (-1, 1):
@@ -216,8 +261,8 @@ def fit_sliding_doors(shell, doorway_y):
                      (0.054, 0.071, 1.18), dark, 0.012, leaf)
             cube("Recessed door glazing", (side * -0.003, 0, 1.71),
                  (0.026, 0.503, 1.192), glazing_study, 0.009, leaf)
-            cube("Door meeting seal", (0, -direction * 0.308, 1.48),
-                 (0.045, 0.016, 2.02), dark, 0.005, leaf)
+            cube("Door meeting seal", (0, -direction * 0.308, (2.49 + leaf_bottom) / 2),
+                 (0.045, 0.016, 2.49 - leaf_bottom), dark, 0.005, leaf)
             leaf.location = (side * 1.306, doorway_y - shell.location.y + direction * 0.325, 0)
             # Pull out before sliding longitudinally to clear the side walls.
             leaf["outward_travel_m"] = side * 0.092
@@ -233,12 +278,24 @@ for bogie, y, shell in zip(
     bogie.parent = shell
     bogie.location.y = y - shell.location.y
 
-for shell, doorway_y in ((leading_body, 8.3), (centre_body, 0.0), (trailing_body, -8.3)):
-    fit_sliding_doors(shell, doorway_y)
+# Retain a continuous floor above the bogies while keeping the centre entrance lower.
+leading_floor = [(-4.84, 0.46), (-3.62, 0.46), (-2.84, 0.76),
+                 (0.78, 0.76), (1.47, 0.46), (3.15, 0.46)]
+centre_floor = [(-5.08, 0.46), (-4.65, 0.76), (-1.23, 0.76), (-0.74, 0.46),
+                (0.74, 0.46), (1.23, 0.76), (4.65, 0.76), (5.08, 0.46)]
+hollow_saloon(leading_body, leading_floor)
+hollow_saloon(centre_body, centre_floor)
+hollow_saloon(trailing_body, [(-y, height) for y, height in reversed(leading_floor)])
+
+for shell, doorway_y, sill_height in (
+    (leading_body, 8.3, 0.76), (centre_body, 0.0, 0.46), (trailing_body, -8.3, 0.76),
+):
+    fit_sliding_doors(shell, doorway_y, sill_height)
 
 for shell in (leading_body, centre_body, trailing_body):
     edit = bmesh.new()
     edit.from_mesh(shell.data)
+    bmesh.ops.remove_doubles(edit, verts=edit.verts, dist=1e-5)
     bmesh.ops.triangulate(edit, faces=[face for face in edit.faces if len(face.verts) > 4])
     edit.to_mesh(shell.data)
     edit.free()
