@@ -142,6 +142,8 @@ Blender-provet vred varje ändvagn relativt mittvagnen vid ledens mittpunkt, i s
 
 Karossändarna har nu diagonala urtag med 20 mm marginal per sida vid 45°. Blender-provet gav inga karosskollisioner i någon av lederna i steg om 0,25° från −45° till +45°. Bälgarnas ändar följer urtagen och de längre gångplattorna ger sammanhängande golv i rakt läge. Karosserna och gångpassagernas delar passerade geometrikontrollen. Godot 4.8 RC 2 läste in fyra boggier, åtta hjulaxlar, tolv dörrblad och båda gångpassagerna. Bälgarnas deformation och gångplattornas rörelse i kurvor återstår. [Blender-prov](../tools/tram_joint_audit.py). [Referensbilder av Urbos AXL:s interiör](https://commons.wikimedia.org/wiki/Category:Interiors_of_CAF_Urbos_AXL).
 
+En provbild av hela vagnen på returspåret avslöjade att ändvagnarnas dörrpaneler följde fel koordinatsystem. Panelerna byggs nu kring dörrbladets lokala origo innan bladet fästs i karossen. Blender provade alla tolv blad i 21 rörelselägen utan karosskontakt. Godot 4.8 RC 2 verifierade panelernas lokala placering och de tolv dörrlägena i GLB-exporten. Mätverktygets provbildsläge tar GLB, spårnamn (`main` eller `return`), avstånd längs spåret och PNG-sökväg efter `--`. Bälgar och gångplattor visas i ett fast provläge. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [A35:s sidoprofil och dörrar](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

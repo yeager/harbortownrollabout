@@ -1,6 +1,7 @@
 extends SceneTree
 ## Sample a stretched three-section tram envelope on the current routes.
 ## Pass an exported TramFullLength GLB after -- to also check shell outlines.
+## Add a route name (main/return), offset in metres and output PNG to render a pose.
 
 const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
@@ -29,6 +30,7 @@ func run() -> void:
 	var car_center := Vector3(0,0,(middle_reach-end_reach)*.5)
 	var body_profiles: Array[PackedVector2Array] = []
 	var shell_bottom := INF
+	var preview_model: Node3D
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		var document := GLTFDocument.new()
@@ -49,7 +51,10 @@ func run() -> void:
 					points.append(Vector2(vertex.x,vertex.z))
 					shell_bottom = minf(shell_bottom,vertex.y)
 			body_profiles.append(Geometry2D.convex_hull(points))
-		model.free()
+		if args.size() == 4:
+			preview_model = model
+		else:
+			model.free()
 	var platform_poses: Array[Transform3D] = []
 	var platform_sizes: Array[Vector2] = []
 	var platform_tops: Array[float] = []
@@ -63,6 +68,8 @@ func run() -> void:
 		platform_tops.append(pose.origin.y+bounds.size.y*.5)
 	var full_route_poses: Array[Array] = []
 	for route: Curve3D in [tram.track,tram.return_track]:
+		if preview_model != null and (args[1] == "return") != (route == tram.return_track):
+			continue
 		var route_poses: Array[Transform3D] = []
 		full_route_poses.append(route_poses)
 		var max_angle := 0.0
@@ -79,7 +86,7 @@ func run() -> void:
 		var maximum_outline_overlap := 0.0
 		var minimum_vertical_gap := INF
 		for sample in ceili(span*4):
-			var offset := sample*.25
+			var offset := sample*.25 if preview_model == null else fposmod(args[2].to_float(),span)
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
 			var angle := first.basis.z.angle_to(second.basis.z)
@@ -105,6 +112,9 @@ func run() -> void:
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
 					full_joint_location = hinge
+			if preview_model != null:
+				await render_pose(game,preview_model,route,full_footprints,args[3])
+				return
 			route_poses.append_array(full_footprints)
 			# Include the joint gap in these rectangular envelopes. This
 			# deliberately encloses the tapered ends of the actual shells.
@@ -177,6 +187,46 @@ func run() -> void:
 						meeting_location = main_footprint.origin.lerp(return_footprint.origin,.5)
 	print("Opposing end-car footprints: smallest separating projection %.3f m near %s" % [meeting_gap,meeting_location])
 	audit_full_meetings(full_route_poses[0],full_route_poses[1],body_profiles)
+	game._finish_quit(false)
+
+func render_pose(game: Node, model: Node3D, route: Curve3D,
+		footprints: Array[Transform3D], output: String) -> void:
+	var tram = game.tram
+	for car: Node3D in tram.sections+tram.return_sections:
+		car.hide()
+	for joint: Node3D in tram.gangways+tram.return_gangways:
+		joint.hide()
+	for layer in game.find_children("*","CanvasLayer",true,false):
+		layer.hide()
+	tram.add_child(model)
+	var body_names := ["Centre body","Trailing cab body","Leading cab body"]
+	for body in body_names.size():
+		var shell := model.find_child(body_names[body],true,false) as Node3D
+		shell.transform = exported_shell_pose(footprints[body],body)
+		for bogie: Node3D in shell.find_children("*motor bogie","Node3D",true,false):
+			var track_offset := route.get_closest_offset(tram.to_local(bogie.global_position))
+			var span := route.get_baked_length()
+			var tangent := sample_track(route,track_offset-.9,span).direction_to(
+				sample_track(route,track_offset+.9,span))
+			bogie.global_basis = Basis.looking_at(tangent)
+	var middle := footprints[0]
+	for part: Node3D in model.get_children():
+		if part.name.begins_with("Inter-car bellows") or part.name.begins_with("Gangway bridge plate"):
+			var side := signf(part.position.z)
+			part.transform = middle*part.transform
+			var outer := footprints[1 if side > 0 else 2]
+			var forward := -outer.basis.z * -side
+			part.basis = Basis.looking_at((-middle.basis.z+forward).normalized())
+	var target: Vector3 = tram.to_global(middle.origin)
+	game.camera.global_position = target + Vector3(15,18,14)
+	game.camera.look_at(target+Vector3.UP)
+	await RenderingServer.frame_post_draw
+	var result := root.get_texture().get_image().save_png(output)
+	if result != OK:
+		push_error("Could not save tram preview.")
+		quit(1)
+		return
+	print("Rendered four-bogie tram pose to ",output)
 	game._finish_quit(false)
 
 func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:

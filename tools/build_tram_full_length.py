@@ -252,7 +252,7 @@ def fit_sliding_doors(shell, doorway_y, sill_height):
     leaf_bottom = sill_height + 0.025
     for side in (-1, 1):
         for direction in (-1, 1):
-            leaf = empty("Passenger sliding door leaf", shell)
+            leaf = empty("Passenger sliding door leaf")
             cube("Lower door panel", (0, 0, (1.125 + leaf_bottom) / 2),
                  (0.058, 0.628, 1.125 - leaf_bottom), door_blue, 0.018, leaf)
             cube("Upper door rail", (0, 0, 2.407), (0.056, 0.628, 0.21),
@@ -264,6 +264,7 @@ def fit_sliding_doors(shell, doorway_y, sill_height):
                  (0.026, 0.503, 1.192), glazing_study, 0.009, leaf)
             cube("Door meeting seal", (0, -direction * 0.308, (2.49 + leaf_bottom) / 2),
                  (0.045, 0.016, 2.49 - leaf_bottom), dark, 0.005, leaf)
+            leaf.parent = shell
             leaf.location = (side * 1.306, doorway_y - shell.location.y + direction * 0.325, 0)
             # Pull out before sliding longitudinally to clear the side walls.
             leaf["outward_travel_m"] = side * 0.092
