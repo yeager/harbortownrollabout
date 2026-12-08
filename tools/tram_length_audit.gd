@@ -1,6 +1,6 @@
 extends SceneTree
 ## Sample a stretched three-section tram envelope on the current routes.
-## This is an exploratory geometry check, not a dynamic collision test.
+## Pass an exported TramFullLength GLB after -- to also check shell outlines.
 
 const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
@@ -26,8 +26,32 @@ func run() -> void:
 	var middle_reach := spacing*.5
 	var car_size := Vector2(2.5,end_reach+middle_reach)
 	var car_center := Vector3(0,0,(middle_reach-end_reach)*.5)
+	var body_profiles: Array[PackedVector2Array] = []
+	var shell_bottom := INF
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		var document := GLTFDocument.new()
+		var state := GLTFState.new()
+		if document.append_from_file(args[0],state) != OK:
+			quit(1)
+			return
+		var model := document.generate_scene(state)
+		for body_name in ["Centre body","Trailing cab body","Leading cab body"]:
+			var shell := model.find_child(body_name,true,false) as MeshInstance3D
+			if shell == null:
+				model.free()
+				quit(1)
+				return
+			var points := PackedVector2Array()
+			for surface in shell.mesh.get_surface_count():
+				for vertex: Vector3 in shell.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					points.append(Vector2(vertex.x,vertex.z))
+					shell_bottom = minf(shell_bottom,vertex.y)
+			body_profiles.append(Geometry2D.convex_hull(points))
+		model.free()
 	var platform_poses: Array[Transform3D] = []
 	var platform_sizes: Array[Vector2] = []
+	var platform_tops: Array[float] = []
 	for station: Node3D in tram.stations:
 		var deck: MeshInstance3D = station.get_node("Island platform")
 		var bounds := deck.get_aabb()
@@ -35,6 +59,7 @@ func run() -> void:
 		pose.origin = pose * bounds.get_center()
 		platform_poses.append(pose)
 		platform_sizes.append(Vector2(bounds.size.x,bounds.size.z))
+		platform_tops.append(pose.origin.y+bounds.size.y*.5)
 	for route: Curve3D in [tram.track,tram.return_track]:
 		var max_angle := 0.0
 		var full_joint_angle := 0.0
@@ -47,6 +72,8 @@ func run() -> void:
 		var full_platform_gap := INF
 		var closest_full_station := ""
 		var closest_full_offset := 0.0
+		var maximum_outline_overlap := 0.0
+		var minimum_vertical_gap := INF
 		for sample in ceili(span*4):
 			var offset := sample*.25
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
@@ -81,6 +108,20 @@ func run() -> void:
 				for i in platform_poses.size():
 					var gap := projected_gap(full_footprints[body],
 						Vector2(FULL_BODY_WIDTH,reach),platform_poses[i],platform_sizes[i])
+					if gap <= 0.0 and not body_profiles.is_empty():
+						var shell_pose := full_footprints[body]
+						if body > 0:
+							var outward := -shell_pose.basis.z
+							# The Blender shell origin is 5.10 m outboard of the hinge.
+							shell_pose.origin += outward*(5.10-END_BODY_REACH*.5)
+							if body == 1:
+								shell_pose.basis = Basis.looking_at(-outward)
+						var area := outline_overlap(body_profiles[body],shell_pose,
+							platform_poses[i],platform_sizes[i])
+						if area > 0.0:
+							maximum_outline_overlap = maxf(area,maximum_outline_overlap)
+							minimum_vertical_gap = minf(minimum_vertical_gap,
+								shell_pose.origin.y+shell_bottom-platform_tops[i])
 					if gap < full_platform_gap:
 						full_platform_gap = gap
 						closest_full_station = tram.STATION_NAMES[i]
@@ -104,6 +145,9 @@ func run() -> void:
 			rad_to_deg(full_joint_angle),full_joint_location,maximum_spacing_error*1000])
 		print("Four-bogie platform envelope: %.3f m at %s, route offset %.2f m" % [
 			full_platform_gap,closest_full_station,closest_full_offset])
+		if not body_profiles.is_empty():
+			print("Exported shell outlines: max plan overlap %.3f m²; min shell-to-deck vertical gap on overlap %.3f m" % [
+				maximum_outline_overlap,minimum_vertical_gap])
 		if maximum_spacing_error > .001:
 			push_error("A full-length tram bogie did not reach its fixed mounting distance.")
 			quit(1)
@@ -166,6 +210,23 @@ func outer_bogie_point(route: Curve3D, offset: float, span: float,
 		else:
 			upper = step
 	return sample_track(route,offset+direction*(lower+upper)*.5,span)
+
+func outline_overlap(profile: PackedVector2Array, shell_pose: Transform3D,
+		platform_pose: Transform3D, size: Vector2) -> float:
+	var platform_space := platform_pose.affine_inverse()*shell_pose
+	var outline := PackedVector2Array()
+	# convex_hull repeats its first vertex at the end.
+	for index in profile.size()-1:
+		var point := profile[index]
+		var local := platform_space * Vector3(point.x,0,point.y)
+		outline.append(Vector2(local.x,local.z))
+	var half := size*.5
+	var deck := PackedVector2Array([-half,Vector2(half.x,-half.y),half,Vector2(-half.x,half.y)])
+	var area := 0.0
+	for polygon in Geometry2D.intersect_polygons(outline,deck):
+		for index in polygon.size():
+			area += polygon[index].cross(polygon[(index+1)%polygon.size()])*.5
+	return absf(area)
 
 func projected_gap(first: Transform3D, first_size: Vector2, second: Transform3D, second_size: Vector2) -> float:
 	var offset := second.origin-first.origin
