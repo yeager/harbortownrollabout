@@ -8,7 +8,7 @@ import struct
 import numpy as np
 
 
-def batch_static_glb(path):
+def batch_static_glb(path, keep_prefixes=()):
     path = Path(path)
     data = path.read_bytes()
     if struct.unpack_from("<III", data) != (0x46546C67, 2, len(data)):
@@ -63,7 +63,8 @@ def batch_static_glb(path):
                           "indices": read_accessor(primitive["indices"]).reshape(-1),
                           "material": primitive["material"]})
         primitives[index] = parts
-        if len(parts) != 1 or node.get("children") or index not in parents:
+        if (len(parts) != 1 or node.get("children") or index not in parents
+                or node.get("name", "").startswith(keep_prefixes)):
             continue
         material = parts[0]["material"]
         if source["materials"][material].get("alphaMode", "OPAQUE") != "OPAQUE":

@@ -4163,6 +4163,7 @@ func _build_world() -> void:
 	_build_camera()
 	add_child(tram)
 	helicopter = preload("res://vehicles/polishelikopter.glb").instantiate()
+	LocalizedVehicleMarkings.install(helicopter, LocalizedVehicleMarkings.POLICE_HELICOPTER)
 	_finish_helicopter_paint(helicopter, {
 		"Polis blue lacquer": Vector3(.33, .58, .25),
 		"White enamel": Vector3(.40, .41, .33),
@@ -4768,6 +4769,7 @@ func _build_west_district() -> void:
 	add_child(fleet_parking)
 	fleet_parking.build(self)
 	var truck := preload("res://vehicles/food_truck.glb").instantiate() as Node3D
+	LocalizedVehicleMarkings.install(truck, LocalizedVehicleMarkings.FOOD_TRUCK)
 	truck.name = "Parked food kiosk"
 	truck.position = FleetParking.STATIC_FOOD
 	truck.rotation.y = PI*.5
@@ -11655,12 +11657,16 @@ func _build_police_yard(station: Node3D) -> void:
 		light.look_at(yard.to_global(Vector3(-3.9 if x < 0 else 9.6,0,-8.7)))
 	var patrol := (load("res://vehicles/polisbil.glb") as PackedScene).instantiate() as Node3D
 	var suv := (load("res://vehicles/police_suv.glb") as PackedScene).instantiate() as Node3D
+	_localize_road_markings(patrol, 1)
+	_localize_road_markings(suv, XC60_POLICE)
 	_fit_police_suv_roof_hardware(suv)
 	_park_police_display(yard, patrol, "PatrolCar", -5.65, "Performance tire*")
 	_park_police_display(yard, suv, "VolvaPatrolSUV", -2.55, "Performance tire*")
 	_fit_rear_plate_lamps(suv, false, "Rear registration plate", true)
 	var minibus := (load("res://vehicles/police_minibus.glb") as PackedScene).instantiate() as Node3D
 	var motorcycle := (load("res://vehicles/police_motorcycle.glb") as PackedScene).instantiate() as Node3D
+	LocalizedVehicleMarkings.install(minibus, LocalizedVehicleMarkings.POLICE_VAN)
+	LocalizedVehicleMarkings.install(motorcycle, LocalizedVehicleMarkings.POLICE_MOTORCYCLE)
 	_park_police_display(yard, minibus, "PoliceMinibus", .55, "Van tyre*")
 	var van_steel := _material(Color("#adb5ba"), .34, false, "brushed")
 	van_steel.metallic = .65
@@ -16476,6 +16482,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	var model := packed.instantiate() as Node3D
 	model.scale = Vector3.ONE * model_scale
 	model.rotation.y = PI
+	_localize_road_markings(model, VEHICLE_SCENES_ALL.find(scene_path))
 	actor.add_child(model)
 	if scene_path == VEHICLE_SCENES_ALL[PUCH_DAKOTA]:
 		_finish_dakotta_surfaces(model)
@@ -19361,9 +19368,9 @@ func _fit_refuse_livery(model: Node3D) -> void:
 		model.add_child(badge)
 		# Fit both lines inside the text panel, leaving a gap to the badge.
 		var text_width := 2.12
-		var title := _station_sign("SJÖSTADEN", Vector3(side * 1.255,2.65,-.32-side*.48), .006, cream, yaw, model)
+		var title := _station_sign("Harbor Town", Vector3(side * 1.255,2.65,-.32-side*.48), .006, cream, yaw, model)
 		title.name = "RefuseWordmark%d" % side
-		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		title.uppercase = true
 		title.shaded = true
 		_size_world_sign(title, text_width)
 		var slogan := _station_sign("Rubbish job. We love it!", Vector3(side * 1.255,2.24,-.32-side*.48), .0044, cream, yaw, model)
@@ -20467,6 +20474,19 @@ func _fit_airstrim_caravan(model: Node3D) -> void:
 		foot.position.y += .43
 
 
+func _localize_road_markings(model: Node3D, index: int) -> void:
+	var definitions: Array
+	match index:
+		0: definitions = LocalizedVehicleMarkings.AMBULANCE
+		1: definitions = LocalizedVehicleMarkings.PATROL
+		2: definitions = LocalizedVehicleMarkings.FIRE_ENGINE
+		XC60_POLICE: definitions = LocalizedVehicleMarkings.PATROL_SUV
+		TAXI: definitions = LocalizedVehicleMarkings.TAXI
+		FOOD_TRUCK: definitions = LocalizedVehicleMarkings.FOOD_TRUCK
+		MONSTER_TRUCK: definitions = LocalizedVehicleMarkings.MONSTER_TRUCK
+		_: return
+	LocalizedVehicleMarkings.install(model, definitions)
+
 func _instantiate_road_model(index: int) -> Node3D:
 	if index == SWEEPER:
 		var sweeper := Node3D.new()
@@ -20517,6 +20537,7 @@ func _instantiate_road_model(index: int) -> Node3D:
 		mixer.update_mixer(0,0,false,0,0)
 		return model
 	var model := (load(VEHICLE_SCENES_ALL[index]) as PackedScene).instantiate() as Node3D
+	_localize_road_markings(model, index)
 	if index == AIRSTRIM:
 		_fit_airstrim_caravan(model)
 	_fit_imported_steering_rake(model, index)

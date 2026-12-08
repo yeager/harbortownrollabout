@@ -2877,3 +2877,30 @@ msgstr ""
 
 msgid "All three crane truck jobs are done!"
 msgstr ""
+
+msgid "Police"
+msgstr ""
+
+msgid "Fire and rescue"
+msgstr ""
+
+msgid "Street food"
+msgstr ""
+
+msgid "Quayside burgers"
+msgstr ""
+
+msgid "Quayside"
+msgstr ""
+
+msgid "Burgers"
+msgstr ""
+
+msgid "Monster"
+msgstr ""
+
+msgid "Emergency doctor"
+msgstr ""
+
+msgid "Harbor Town"
+msgstr ""

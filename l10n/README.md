@@ -16,6 +16,10 @@ Lägg också till spelets översatta titel som `GenericName[pl]` och en kort bes
 
 Godot läser katalogerna vid spelstart. Engelska är källspråket. Lägg nya speltexter i katalogerna och mallen med samma engelska nyckel.
 
+## Text på fordon
+
+Lägg fordonsmärkningar och beskrivande texter i samma kataloger som övrig speltext. [Localized vehicle markings](../vehicles/localized_markings.gd) byter de separata bokstavsmesharna vid språkbyte och anpassar ersättningstexten till dekalens bredd och höjd. Exportera därför nya texter som egna objekt. Registreringsnummer, enhetsnummer, nationskoder och modellbeteckningar återger fordonets identitet.
+
 ## Bilder och ljud
 
 - En språkknapp kan få en bild i `branding/language-pl.svg`. Översätt speltiteln under `Harbor Town Rollabout` och lägg logotypen med samma titel i `branding/rollabout-pl.png`. Startskärmen och huvudmenyn använder samma bild. För en regional variant försöker spelet först läsa variantens logotyp, sedan grundspråkets och sist den engelska.

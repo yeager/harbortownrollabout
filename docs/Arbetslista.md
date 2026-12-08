@@ -1349,3 +1349,8 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Visa den levande spelvärlden i kranbilens två huvudspeglar. Verifiera båda bilderna med ett rörligt objekt och stoppad rendering utanför förarvyn.
 - [x] Lägg till bredare levande utsnitt i vidvinkelspeglarna med samma två kameror. Verifiera bildförändring i alla fyra glas.
 - [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. Kontrollera armens frigång ovanför höga fordon. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
+
+### Fordonsmärkning vid språkbyte
+
+- [x] Koppla separata märkningsmeshar till spelets språkval. Godot 4.8 RC 2 växlade mellan samtliga sju språk under körning och kontrollerade hur texten fick plats på spelarförda, parkerade och trafikstyrda modeller. [Ambulansen](verification/ambulans-tysk-markning.jpg) · [Patrullbilen](verification/polisbil-tysk-markning.jpg) · [Polis-SUV:en](verification/polis-suv-tysk-markning.jpg).
+- [ ] Inventera kvarvarande text i bakade texturer, små dekaler och instrumentgrafik.

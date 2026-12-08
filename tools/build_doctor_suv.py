@@ -1444,4 +1444,4 @@ if __name__ == "__main__":
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
     export_vehicle(vehicle, "doctor_suv.glb")
-    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb")
+    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb", ("Doctor side marking", "Bonnet doctor marking"))

@@ -2944,3 +2944,30 @@ msgstr "Hae pallo"
 
 msgid "All three crane truck jobs are done!"
 msgstr "Kaikki kolme nosturiauton tehtävää on tehty!"
+
+msgid "Police"
+msgstr "Poliisi"
+
+msgid "Fire and rescue"
+msgstr "Pelastuslaitos"
+
+msgid "Street food"
+msgstr "Katuruoka"
+
+msgid "Quayside burgers"
+msgstr "Laiturin hampurilaiset"
+
+msgid "Quayside"
+msgstr "Laiturin"
+
+msgid "Burgers"
+msgstr "Hampurilaiset"
+
+msgid "Monster"
+msgstr "Hirviö"
+
+msgid "Emergency doctor"
+msgstr "Ensihoitolääkäri"
+
+msgid "Harbor Town"
+msgstr "Satamakaupunki"

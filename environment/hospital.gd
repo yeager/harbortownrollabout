@@ -109,6 +109,7 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 	world._make_box("Doctor car bay end stripe", Vector3(3.13, .012, .09),
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
 	var car := preload("res://vehicles/doctor_suv.glb").instantiate() as Node3D
+	LocalizedVehicleMarkings.install(car, LocalizedVehicleMarkings.DOCTOR_CAR)
 	car.name = "Parked Volva HT-9"
 	car.position = Vector3(bay_center.x, -.02, 1.2)
 	add_child(car)

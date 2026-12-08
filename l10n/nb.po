@@ -2948,3 +2948,30 @@ msgstr "Hent ballen"
 
 msgid "All three crane truck jobs are done!"
 msgstr "Alle tre kranbiloppdragene er fullført!"
+
+msgid "Police"
+msgstr "Politi"
+
+msgid "Fire and rescue"
+msgstr "Brann og redning"
+
+msgid "Street food"
+msgstr "Gatemat"
+
+msgid "Quayside burgers"
+msgstr "Kaiburgere"
+
+msgid "Quayside"
+msgstr "Kaiens"
+
+msgid "Burgers"
+msgstr "Burgere"
+
+msgid "Monster"
+msgstr "Monster"
+
+msgid "Emergency doctor"
+msgstr "Akuttlege"
+
+msgid "Harbor Town"
+msgstr "Havnebyen"

@@ -2963,3 +2963,30 @@ msgstr "Récupérer le ballon"
 
 msgid "All three crane truck jobs are done!"
 msgstr "Les trois missions du camion nacelle sont terminées !"
+
+msgid "Police"
+msgstr "Police"
+
+msgid "Fire and rescue"
+msgstr "Pompiers"
+
+msgid "Street food"
+msgstr "Cuisine de rue"
+
+msgid "Quayside burgers"
+msgstr "Burgers du quai"
+
+msgid "Quayside"
+msgstr "Du quai"
+
+msgid "Burgers"
+msgstr "Burgers"
+
+msgid "Monster"
+msgstr "Monstre"
+
+msgid "Emergency doctor"
+msgstr "Médecin urgentiste"
+
+msgid "Harbor Town"
+msgstr "Ville portuaire"

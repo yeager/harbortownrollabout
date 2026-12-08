@@ -683,7 +683,7 @@ def build():
         face_patch("Tailgate blue identity panel",rear,[(side*x,z) for x,z in [
             (.284,1.317),(.484,1.317),(.535,1.269),(.48,1.231),(.287,1.242)]],.023,blue)
         x=side*.395
-        panel_word("Tailgate fleet marking",legend,(x,face_y(rear,x,1.275)+.039,1.275),
+        panel_word("Tailgate police lettering" if legend=="POLIS" else "Tailgate fleet marking",legend,(x,face_y(rear,x,1.275)+.039,1.275),
                    .046 if legend=="POLIS" else .039,pi,white)
     for lo,hi,finish in [(-.68,-.305,blue),(-.305,.305,yellow),(.305,.68,blue)]:
         face_patch("Tailgate horizontal reflective band",rear,[

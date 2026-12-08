@@ -2965,3 +2965,30 @@ msgstr "Ball holen"
 
 msgid "All three crane truck jobs are done!"
 msgstr "Alle drei Kranwagenaufträge sind erledigt!"
+
+msgid "Police"
+msgstr "Polizei"
+
+msgid "Fire and rescue"
+msgstr "Feuerwehr"
+
+msgid "Street food"
+msgstr "Straßenküche"
+
+msgid "Quayside burgers"
+msgstr "Burger am Kai"
+
+msgid "Quayside"
+msgstr "Kai"
+
+msgid "Burgers"
+msgstr "Burger"
+
+msgid "Monster"
+msgstr "Monster"
+
+msgid "Emergency doctor"
+msgstr "Notarzt"
+
+msgid "Harbor Town"
+msgstr "Hafenstadt"

@@ -37,6 +37,7 @@ func configure(landing_center: Vector3) -> Node3D:
 		pad + Vector3(-205, 40, -105),
 	]
 	var aircraft := MODEL.instantiate()
+	LocalizedVehicleMarkings.install(aircraft, LocalizedVehicleMarkings.AMBULANCE_HELICOPTER)
 	add_child(aircraft)
 	main_rotor = aircraft.find_child("MainRotor", true, false) as Node3D
 	tail_rotor = aircraft.find_child("TailRotor", true, false) as Node3D

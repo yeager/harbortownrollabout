@@ -2878,3 +2878,30 @@ msgstr "Hämta bollen"
 
 msgid "All three crane truck jobs are done!"
 msgstr "Alla tre kranbilsuppdrag är klara!"
+
+msgid "Police"
+msgstr "Polis"
+
+msgid "Fire and rescue"
+msgstr "Räddningstjänst"
+
+msgid "Street food"
+msgstr "Gatumat"
+
+msgid "Quayside burgers"
+msgstr "Kajens burgare"
+
+msgid "Quayside"
+msgstr "Kajens"
+
+msgid "Burgers"
+msgstr "Burgare"
+
+msgid "Monster"
+msgstr "Monster"
+
+msgid "Emergency doctor"
+msgstr "Akutläkare"
+
+msgid "Harbor Town"
+msgstr "Sjöstaden"

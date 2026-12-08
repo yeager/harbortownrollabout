@@ -2955,3 +2955,30 @@ msgstr "Recoger la pelota"
 
 msgid "All three crane truck jobs are done!"
 msgstr "¡Las tres misiones del camión están completas!"
+
+msgid "Police"
+msgstr "Policía"
+
+msgid "Fire and rescue"
+msgstr "Bomberos"
+
+msgid "Street food"
+msgstr "Comida callejera"
+
+msgid "Quayside burgers"
+msgstr "Hamburguesas del muelle"
+
+msgid "Quayside"
+msgstr "Del muelle"
+
+msgid "Burgers"
+msgstr "Hamburguesas"
+
+msgid "Monster"
+msgstr "Monstruo"
+
+msgid "Emergency doctor"
+msgstr "Médico de urgencias"
+
+msgid "Harbor Town"
+msgstr "Ciudad portuaria"
