@@ -19382,10 +19382,57 @@ func _fit_pumper_instrument_cluster(model: Node3D) -> void:
 		_make_box("Recessed warning indicator", Vector3(.008,.010,.003),
 			Vector3(column * .013,0,-.004), Color("#394449"), false, warning_panel)
 
+func _fit_pumper_center_console(model: Node3D) -> void:
+	var dash := model.find_child("Crew dashboard top", true, false) as MeshInstance3D
+	var terminal := model.find_child("Dispatch terminal casing", true, false) as MeshInstance3D
+	if not dash or not terminal:
+		return
+	var edge := dash.get_aabb().position.z
+	var center_x := terminal.position.x - dash.position.x
+	var housing := _make_box("Centre console lower surround", Vector3(.512,.125,.091),
+		Vector3(center_x,.033,edge + .012), Color("#353d41"), false, dash)
+	housing.rotation.x = deg_to_rad(-9.0)
+	var controls := _make_box("Climate and switch panel", Vector3(.482,.104,.012),
+		Vector3(0,0,-.047), Color("#1c2226"), false, housing)
+	var knob := CylinderMesh.new()
+	knob.top_radius = .017
+	knob.bottom_radius = .016
+	knob.height = .011
+	knob.radial_segments = 24
+	knob.material = _material(Color("#555d60"), .69)
+	for x in [-.171, -.126, -.081]:
+		var dial := MeshInstance3D.new()
+		dial.name = "Climate control knob"
+		dial.mesh = knob
+		dial.position = Vector3(x,0,-.010)
+		dial.rotation.x = -PI * .5
+		controls.add_child(dial)
+		_make_box("Climate control index", Vector3(.003,.008,.001), Vector3(0,.006,.010),
+			Color("#e0e0cb"), false, dial)
+	for index in 5:
+		var switch_x := -.004 + index * .042
+		var key := _make_box("Auxiliary rocker switch", Vector3(.030,.042,.013),
+			Vector3(switch_x,-.002,-.010), Color("#3d464a"), false, controls)
+		key.rotation.x = deg_to_rad(11.0)
+		_make_box("Auxiliary switch lens", Vector3(.012,.004,.002), Vector3(0,.010,-.007),
+			Color("#758992"), false, key)
+	for side in [-1, 1]:
+		var vent := _make_box("Centre ventilation outlet", Vector3(.145,.076,.085),
+			Vector3(center_x + side * .211,.139,edge + .044), Color("#3a4246"), false, dash)
+		_make_box("Vent recessed interior", Vector3(.129,.058,.006), Vector3(0,0,-.043),
+			Color("#161a1c"), false, vent)
+		for blade in range(-1, 2):
+			var vane := _make_box("Vent louvre", Vector3(.124,.005,.014), Vector3(0,blade * .015,-.046),
+				Color("#60686b"), false, vent)
+			vane.rotation.x = deg_to_rad(-18.0)
+		_make_box("Vent direction tab", Vector3(.024,.012,.013), Vector3(0,0,-.057),
+			Color("#858c8c"), false, vent)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
 	_fit_pumper_fog_lamps(model)
 	_fit_pumper_instrument_cluster(model)
+	_fit_pumper_center_console(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")
