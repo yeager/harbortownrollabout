@@ -19458,12 +19458,74 @@ func _fit_pumper_rear_lamp_hardware(model: Node3D) -> void:
 			_make_box("Rear lamp lens gasket divider", Vector3(bounds.size.x * .87,.004,.016),
 				Vector3(center.x,center.y + separator_y,face_z - .005), Color("#282a2b"), false, seal)
 
+func _fit_pumper_cab_floor(model: Node3D) -> void:
+	var floor_panel := model.find_child("Crew cab floor", true, false) as MeshInstance3D
+	var chassis := model.find_child("Ladder chassis", true, false) as MeshInstance3D
+	if not floor_panel or not chassis:
+		return
+	var floor_level := (chassis.transform * chassis.get_aabb()).end.y
+	var floor_bounds := floor_panel.transform * floor_panel.get_aabb()
+	var liner := _material(Color("#33383a"), .88, false, "rubber")
+	liner.uv2_scale = Vector3.ONE * 9.0
+	var mat_finish := _material(Color("#242829"), .91, false, "rubber")
+	mat_finish.uv2_scale = Vector3.ONE * 15.0
+	var grip := BoxMesh.new()
+	grip.size = Vector3(.026,.003,.34)
+	grip.material = _material(Color("#333839"), .92)
+	var margin := .027
+	var left := floor_bounds.position.x + margin
+	var right := floor_bounds.end.x - margin
+	var rear := floor_bounds.position.z + margin
+	var front := floor_bounds.end.z - margin
+	var corner := .06
+	var outline := PackedVector2Array([
+		Vector2(left+corner,rear), Vector2(right-corner,rear),
+		Vector2(right,rear+corner), Vector2(right,front-corner),
+		Vector2(right-corner,front), Vector2(left+corner,front),
+		Vector2(left,front-corner), Vector2(left,rear+corner),
+	])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := PackedVector3Array()
+	var bottom := PackedVector3Array()
+	for point in outline:
+		top.append(Vector3(point.x,floor_level+.003,point.y))
+		bottom.append(Vector3(point.x,floor_level-.005,point.y))
+	surface.add_triangle_fan(top)
+	for index in outline.size():
+		var next := (index + 1) % outline.size()
+		surface.add_triangle_fan(PackedVector3Array([bottom[index],bottom[next],top[next],top[index]]))
+	bottom.reverse()
+	surface.add_triangle_fan(bottom)
+	surface.generate_normals()
+	var coating := MeshInstance3D.new()
+	coating.name = "Moulded rubber cab floor liner"
+	coating.mesh = surface.commit()
+	coating.material_override = liner
+	model.add_child(coating)
+	for depth in [1.95, 2.88]:
+		for side in [-1, 1]:
+			var mat := _make_box("Removable cab footwell mat", Vector3(.624,.007,.405),
+				Vector3(side * .56,floor_level+.006,depth), Color.WHITE, false, model)
+			mat.material_override = mat_finish
+			var ridges := MultiMesh.new()
+			ridges.transform_format = MultiMesh.TRANSFORM_3D
+			ridges.mesh = grip
+			ridges.instance_count = 11
+			for index in ridges.instance_count:
+				ridges.set_instance_transform(index, Transform3D(Basis.IDENTITY, Vector3((index-5) * .049,.004,0)))
+			var tread := MultiMeshInstance3D.new()
+			tread.name = "Moulded footwell mat drainage ribs"
+			tread.multimesh = ridges
+			mat.add_child(tread)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
 	_fit_pumper_fog_lamps(model)
 	_fit_pumper_rear_lamp_hardware(model)
 	_fit_pumper_instrument_cluster(model)
 	_fit_pumper_center_console(model)
+	_fit_pumper_cab_floor(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")

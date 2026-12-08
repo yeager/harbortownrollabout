@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg gjutet gummigolv och räfflade fotmattor i släckbil 711:s dubbelhytt. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Ge släckbil 711:s bakre fotsteg en galvaniserad yta och upphöjt grepp på den gula trappnosen. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Anpassa släckbil 711:s mätarbelysning och uppdragsskärm efter dagsljuset och prova växling åt båda håll. [Modellbedömning](Modellbetyg.md#släckbil-711).
