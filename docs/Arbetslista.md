@@ -1399,6 +1399,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Visa den levande spelvärlden i kranbilens två huvudspeglar. Verifiera båda bilderna med ett rörligt objekt och stoppad rendering utanför förarvyn.
 - [x] Lägg till bredare levande utsnitt i vidvinkelspeglarna med samma två kameror. Verifiera bildförändring i alla fyra glas.
 - [x] Kontrollera kranarmens och arbetskorgens frigång mot stadsbussen i bortre körfältet vid alla tre uppdrag.
+- [x] Modellera nedsänkta halkmönster och rundade metallkanter på kranbilens fyra insteg.
 - [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
 
 ### Fordonsmärkning vid språkbyte

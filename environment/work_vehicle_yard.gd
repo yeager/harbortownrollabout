@@ -1143,16 +1143,40 @@ func _build_lift_entry_steps(parent: Node3D, side: int) -> void:
 	var steps := _pivot(parent, "Lift entry steps %s" % side, Vector3(side*.96,0,-3.91))
 	var casing := _box(steps, "Moulded step backing", Vector3(.145,.53,.58), Vector3(-side*.108,.554,0), FRAME)
 	_round_lift_panel(casing, .060)
+	var grip_mesh := _lift_step_grip()
+	var grip_finish: StandardMaterial3D = city._material(Color("#aeb6ba"), .48, false, "brushed")
+	grip_finish.metallic = .68
 	for level in [Vector2(.44,-.06),Vector2(.68,.023)]:
 		var shelf := _box(steps, "Entry step tread", Vector3(.35,.063,.38), Vector3(0,level.x,level.y), FRAME)
 		_round_lift_panel(shelf, .029)
-		for index in 5:
-			var tread := _box(steps, "Raised anti-slip bar", Vector3(.27,.015,.022),
-				Vector3(0,level.x+.034,level.y-.128+index*.064), STEEL)
-			_round_lift_panel(tread, .006)
-		_box(steps, "Tread nosing", Vector3(.025,.027,.207), Vector3(side*.169,level.x+.024,level.y), STEEL)
+		var grip := MeshInstance3D.new()
+		grip.name = "Recessed step grip"
+		grip.mesh = grip_mesh
+		grip.position = Vector3(0, level.x + .038, level.y)
+		grip.material_override = grip_finish
+		steps.add_child(grip)
+		var nosing := _box(steps, "Tread nosing", Vector3(.026,.028,.29),
+			Vector3(side * .169, level.x + .024, level.y), STEEL)
+		nosing.material_override = grip_finish
+		_round_lift_panel(nosing, .011)
 	var join := _box(steps, "Upper step door sill", Vector3(.329,.078,.50), Vector3(0,.808,.013), WHITE)
 	_round_lift_panel(join, .034)
+
+func _lift_step_grip() -> ArrayMesh:
+	# Leave dark recesses between the raised ribs instead of painting them on.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rib := BoxMesh.new()
+	rib.size = Vector3(.018,.014,.300)
+	for column in range(-2, 3):
+		surface.append_from(rib, 0, Transform3D(Basis.IDENTITY, Vector3(column * .066, 0, 0)))
+	var crossbar := BoxMesh.new()
+	crossbar.size = Vector3(.048,.014,.021)
+	for row in range(-2, 3):
+		for column in range(-2, 2):
+			var center := Vector3((column + .5) * .066, 0, row * .069)
+			surface.append_from(crossbar, 0, Transform3D(Basis.IDENTITY, center))
+	return surface.commit()
 
 func _outriggers(parent: Node3D, z: float, width: float, stowed := false) -> void:
 	for side in [-1,1]:
