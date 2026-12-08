@@ -29,6 +29,31 @@ func verify() -> void:
 		fail("The door signal must come from the middle car before the tram moves")
 		return
 	train.door_chime.stop()
+	var leaves: Dictionary[Node3D, Vector3] = {}
+	train.stop_at_station(0)
+	for car in train.sections:
+		for leaf: Node3D in car.find_children("Passenger sliding door leaf*", "Node3D", false, false):
+			leaves[leaf] = leaf.position
+	var departure_step: Node3D = train.full_main.cars[0].get_node("Sliding boarding step")
+	for manual in [false, true]:
+		train.stop_at_station(0)
+		train.dwell = train.DOOR_TRAVEL_TIME
+		train.advance(0.0, manual, 1.0, 0.0)
+		if not departure_step.visible:
+			fail("Expected the main train boarding step before the departure test")
+			return
+		train.advance(train.DOOR_TRAVEL_TIME * .5, manual, 1.0, 0.0)
+		if train.distance != stopped_distance or train.velocity != 0.0:
+			fail("The main train moved while closing its doors")
+			return
+		train.advance(train.DOOR_TRAVEL_TIME, manual, 1.0, 0.0)
+		if train.distance != stopped_distance or train.velocity != 0.0 or departure_step.visible:
+			fail("The main train moved before the doors and step retracted")
+			return
+		for leaf: Node3D in leaves:
+			if not leaf.position.is_equal_approx(leaves[leaf]):
+				fail("The main train released the stop with an open door")
+				return
 	for invalid in ["moving", "away from platform"]:
 		train.stop_at_station(0)
 		train.dwell = train.STOP_DURATION * .5

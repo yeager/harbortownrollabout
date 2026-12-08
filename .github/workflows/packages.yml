@@ -76,7 +76,7 @@ jobs:
             player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit south_quay south_quay_touch boat_wakes
             junction_queue emergency_traffic traffic_turn_indicators street_parking
-            street_addresses street_addresses_touch street_tram city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit
+            street_addresses street_addresses_touch street_tram city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_meetings
             hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
             fire_engine_driver fire_engine_locker jumps
             vehicle_gallery_drive kiosk_and_shopper dax_drive_through pump_prices bus_route taxi_dispatch recovery_route refuse_route ice_cream_route

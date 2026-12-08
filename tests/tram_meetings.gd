@@ -68,6 +68,11 @@ func verify() -> void:
 		primary_bounds.append((car as MeshInstance3D).get_aabb())
 	for car: Node3D in tram.return_sections:
 		return_bounds.append((car as MeshInstance3D).get_aabb())
+	var closed_leaves: Dictionary[Node3D, Vector3] = {}
+	for car in tram.return_sections:
+		for leaf: Node3D in car.find_children("Passenger sliding door leaf*", "Node3D", false, false):
+			closed_leaves[leaf] = leaf.position
+	var departures: Array[int] = []
 	var minimum_gap := INF
 	var meetings: Array[int] = []
 	var last_meeting := -1
@@ -146,7 +151,19 @@ func verify() -> void:
 			var route: Curve3D = tram.track if i < tram.section_axles.size() else tram.return_track
 			rail_offsets.append(route.get_closest_offset(tram.to_local(axle.global_position)))
 			angles.append(axle.rotation.x)
+		var was_waiting: bool = tram.return_waiting
+		var waiting_position: float = tram.return_distance
 		tram.advance(.25,false,0,0)
+		if was_waiting and not tram.return_waiting:
+			if tram.return_distance != waiting_position or not is_zero_approx(tram.return_velocity) or step.visible:
+				fail("The return tram moved on the frame that closed its doors.")
+				return
+			for leaf: Node3D in closed_leaves:
+				if not leaf.position.is_equal_approx(closed_leaves[leaf]):
+					fail("The return tram released the stop with an open door.")
+					return
+			if station not in departures:
+				departures.append(station)
 		for near_index in tram.sections.size():
 			var near_car: Node3D = tram.sections[near_index]
 			for far_index in tram.return_sections.size():
@@ -169,7 +186,7 @@ func verify() -> void:
 			if absf(turn - angle_difference(0.0, -axle_step / radius)) > .002:
 				fail("A tram wheelset did not follow its own vehicle's travel")
 				return
-	if meetings != [0,2,0] or open_stations != [0,2]:
+	if meetings != [0,2,0] or open_stations != [0,2] or departures != [0,2]:
 		fail("The automatic trams did not repeat both meetings: %s" % [meetings])
 		return
 	if not is_finite(minimum_gap):

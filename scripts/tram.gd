@@ -1266,6 +1266,8 @@ func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> vo
 		for display in return_displays:
 			display.text = STATION_NAMES[MEETING_STATIONS[return_stop]]
 			get_parent()._fit_world_sign(display)
+		# Finish the door cycle before applying motion on the next update.
+		return
 	var length := return_track.get_baked_length()
 	var remaining := fposmod(return_stops[return_stop]-return_distance,length)
 	var signal_gap: float = _track_signal_clearance(true)
