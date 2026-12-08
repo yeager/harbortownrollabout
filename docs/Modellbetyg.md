@@ -9,7 +9,7 @@
 
 Spelvyer i Godot 4.8 RC 2 visar chassit med infälld arm och arbetslägen vid gatlyktan, trädet och kafétaket. Stödbenen rör sig i två steg. Armen har synlig cylinder och teleskopsektion och korgen har galler, halkskydd och en kontrollbox. Växlingen mellan körning och arbete går att spela genom telefonen.
 
-Hyttens kantiga pressningar, de platta luckorna och de enkla materialövergångarna ger svagare detaljåtergivning än förebilden. Armens fasta arbetsbanor har granskats. Trafiken vid de utfällda stödbenen har provats. Frigång ovanför höga fordon återstår att granska. Båda förarnas rattgrepp, golvkontakt och takfrigång har verifierats. Modellen är byggd med spelets befintliga byggdelar för arbetsfordon. [Bildreferens för bil, bom och korg](https://www.kuhn.at/de/ladetechnik/krane/p-180-bk_p_4654).
+Hyttens kantiga pressningar, de platta luckorna och de enkla materialövergångarna ger svagare detaljåtergivning än förebilden. Armens fasta arbetsbanor har granskats. Trafiken vid de utfällda stödbenen har provats. Armen och korgen går fria från stadsbussens profil i bortre körfältet på Stationsallén. Spelets bussmodell anger bredden och höjden för en sammanhängande kontrollvolym längs körfältet. Godot 4.8 RC 2 körde 16 steg upp och 16 steg ner vid varje uppdrag. Kontrollen täcker stadsbussen i bortre körfältet. Båda förarnas rattgrepp, golvkontakt och takfrigång har verifierats. Modellen är byggd med spelets befintliga byggdelar för arbetsfordon. [Bildreferens för bil, bom och korg](https://www.kuhn.at/de/ladetechnik/krane/p-180-bk_p_4654).
 
 [Spelbild med infälld arm](screenshots/model-survey/kranbil-korlage.jpg) · [Spelbild vid kafétaket](screenshots/model-survey/kranbil-arbetslage.jpg).
 

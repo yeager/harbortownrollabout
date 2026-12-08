@@ -1398,7 +1398,8 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Forma kranbilens nedre kaross med omslutande främre stötfångare, luftintag, sidokjolar och bakre servicesteg. Verifiera styrning och stödben vid de tre uppdragen.
 - [x] Visa den levande spelvärlden i kranbilens två huvudspeglar. Verifiera båda bilderna med ett rörligt objekt och stoppad rendering utanför förarvyn.
 - [x] Lägg till bredare levande utsnitt i vidvinkelspeglarna med samma två kameror. Verifiera bildförändring i alla fyra glas.
-- [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. Kontrollera armens frigång ovanför höga fordon. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
+- [x] Kontrollera kranarmens och arbetskorgens frigång mot stadsbussen i bortre körfältet vid alla tre uppdrag.
+- [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
 
 ### Fordonsmärkning vid språkbyte
 

@@ -72,6 +72,15 @@ func run() -> void:
 	var jobs = game.bucket_jobs
 	game._use_town_activity()
 	assert(jobs.stage == jobs.Stage.DRIVE)
+	var bus: Node3D = game.parked_cars[game.BUS]
+	var bus_bounds: AABB = game._model_bounds(bus, bus)
+	var avenue := game.get_node("Stationsallén") as MeshInstance3D
+	var avenue_bounds := avenue.global_transform * avenue.get_aabb()
+	# Reserve the bus's entire passing lane beside all three work sites.
+	var far_lane_center := lerpf(avenue_bounds.position.z, avenue_bounds.get_center().z, .5)
+	var bus_lane := AABB(
+		Vector3(avenue_bounds.position.x, avenue_bounds.end.y, far_lane_center - bus_bounds.size.x * .5),
+		Vector3(avenue_bounds.size.x, bus_bounds.size.y, bus_bounds.size.x))
 	var lamp: Light3D = jobs.lamp
 	assert(is_instance_valid(lamp) and lamp.has_meta("service_outage") and not lamp.visible)
 	game._use_town_activity()
@@ -114,6 +123,7 @@ func run() -> void:
 			jobs.advance(game, .201)
 			check_ram(jobs.turret, jobs.boom)
 			check_lamp_clearance(jobs.boom, jobs.helper, street_fixtures)
+			check_bus_clearance(jobs.boom, bus_lane)
 		assert(jobs.stage == jobs.Stage.WORK and game.phone.town_activity.visible)
 		assert(not game.road_driver.visible and jobs.helper.visible)
 		assert(jobs.basket.global_basis.y.normalized().dot(Vector3.UP) > .999)
@@ -136,6 +146,7 @@ func run() -> void:
 		for step in 16:
 			jobs.advance(game, .201)
 			check_ram(jobs.turret, jobs.boom)
+			check_bus_clearance(jobs.boom, bus_lane)
 		assert(jobs.turret.rotation.is_zero_approx() and jobs.boom.rotation.is_zero_approx())
 		assert(jobs.support_clearances.is_empty())
 		if not stopped.is_empty():
@@ -406,6 +417,13 @@ func check_lamp_clearance(boom: Node3D, helper: Node3D, fixtures: Array[AABB]) -
 					var corner := part.to_global(Vector3(x, y, z))
 					for fixture in fixtures:
 						assert(not fixture.has_point(corner), "The boom and basket must clear the street lamp.")
+
+
+func check_bus_clearance(boom: Node3D, bus_lane: AABB) -> void:
+	for part: MeshInstance3D in boom.find_children("*", "MeshInstance3D", true, false):
+		if part.is_visible_in_tree():
+			var bounds := part.global_transform * part.get_aabb()
+			assert(not bounds.intersects(bus_lane), "The boom and basket must clear a bus in the far lane.")
 
 
 func approach_work_zone(game: Node3D) -> Dictionary:
