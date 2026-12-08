@@ -22326,8 +22326,8 @@ func _load_vehicle_model() -> void:
 					body.set_surface_override_material(surface, tractor_beacon)
 	var headlight_color := Color("#ffe2b5") if vehicle_index == VOVLO_434 else Color("#fff0d9")
 	var beam_origins: Array[Vector3] = []
-	if vehicle_index in [2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
-		var lens_pattern: String = {2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*"}[vehicle_index]
+	if vehicle_index in [2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK, CONTAINER_TRUCK]:
+		var lens_pattern: String = {2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", CONTAINER_TRUCK:"Clear headlamp cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
@@ -22337,6 +22337,8 @@ func _load_vehicle_model() -> void:
 			var emitters := lenses
 			if vehicle_index == 2:
 				emitters = vehicle_model.find_children("Cab projector*", "MeshInstance3D", true, false)
+			elif vehicle_index == CONTAINER_TRUCK:
+				emitters = vehicle_model.find_children("Headlamp projector*", "MeshInstance3D", true, false)
 			elif vehicle_index == QUATTRO:
 				emitters = vehicle_model.find_children("Headlamp reflector*", "MeshInstance3D", true, false)
 			elif vehicle_index == A_TRACTOR:
@@ -22359,7 +22361,10 @@ func _load_vehicle_model() -> void:
 					projector_finish.emission_enabled = true
 					projector_finish.emission = headlight_color
 					projector_finish.emission_energy_multiplier = 3.0*maxf(last_night,0)
-				emitter.set_surface_override_material(0,projector_finish)
+				if vehicle_index == CONTAINER_TRUCK:
+					emitter.material_override = projector_finish
+				else:
+					emitter.set_surface_override_material(0, projector_finish)
 	if vehicle_index in [0, XC60_POLICE]:
 		var lenses := vehicle_model.find_children(EMERGENCY_HEADLAMP_PATTERNS[vehicle_index], "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:

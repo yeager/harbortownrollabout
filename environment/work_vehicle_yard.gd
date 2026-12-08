@@ -1058,7 +1058,7 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 	_box(cab, "Lower skid lip", Vector3(width-.18,.06,.14), Vector3(0,.048,front-.012), STEEL)
 	_box(cab, "Recessed grille", Vector3(width*.54,.30,.055), Vector3(0,.38,front-.062), FRAME)
 	for slot in range(4):
-		_box(cab, "Grille slat", Vector3(width*.48,.023,.02), Vector3(0,.27+slot*.068,front-.096), STEEL)
+		_box(cab, "Grille slat %s" % slot, Vector3(width*.48,.023,.02), Vector3(0,.27+slot*.068,front-.096), STEEL)
 	for side in [-1,1]:
 		var x: float = side*width*.5
 		var window_x := x*.956
@@ -1085,7 +1085,7 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 		_box(cab, "Mirror housing %s" % side, Vector3(.12,.25,.08), Vector3(x+side*.22,1.10,front+.22), FRAME)
 		_box(cab, "Headlamp bezel %s" % side, Vector3(.35,.25,.08), Vector3(x*.76,.24,front-.078), FRAME)
 		_box(cab, "Headlamp lens %s" % x, Vector3(.255,.10,.04), Vector3(x*.76,.272,front-.131), WHITE)
-		_box(cab, "Running light strip", Vector3(.225,.028,.025), Vector3(x*.76,.196,front-.127), WHITE)
+		_box(cab, "Running light strip %s" % side, Vector3(.225,.028,.025), Vector3(x*.76,.196,front-.127), WHITE)
 		_box(cab, "Corner indicator %s" % side, Vector3(.065,.065,.028), Vector3(x*.76+side*.15,.27,front-.12), AMBER)
 		var lower := Vector3(x*.21,.65,front-.015)
 		var upper := Vector3(x*.46,.95,front+.060)
@@ -1619,14 +1619,14 @@ func _fit_lift_door_equipment(cab: Node3D) -> void:
 			_box(speaker,"Speaker grille slat",Vector3(.104-absf(row)*.017,.004,.024),
 				Vector3(0,-side*.009,row*.021),FRAME)
 
-func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
+func _fit_lift_lower_body(parent: Node3D, cab: Node3D, body_color := WHITE, front_only := false) -> void:
 	cab.get_node("Front fascia").hide()
 	cab.get_node("Lower skid lip").hide()
-	var bumper := _pivot(parent,"Lift lower bumper",Vector3.ZERO)
+	var bumper := _pivot(parent,"Container front bumper" if front_only else "Lift lower bumper",Vector3.ZERO)
 	# Four separate mouldings leave a recessed air inlet between the lamps.
 	for rail in [Vector2(.692,.103),Vector2(.979,.124)]:
 		var trim := _box(bumper,"Bumper crosspiece",Vector3(1.59,rail.y,.192),
-			Vector3(0,rail.x,-4.541),WHITE)
+			Vector3(0,rail.x,-4.541),body_color)
 		_round_lift_panel(trim,.043)
 	var backing := _box(bumper,"Recessed lower radiator",Vector3(1.43,.194,.037),
 		Vector3(0,.829,-4.487),TIRE)
@@ -1649,7 +1649,7 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 			sections.append(_lift_well_section(first,last,edge.w,1.017,edge.x))
 		var wrap := MeshInstance3D.new()
 		wrap.name = "Wrapped bumper corner"+suffix
-		wrap.material_override = city._material(WHITE,.47,false,"paint")
+		wrap.material_override = city._material(body_color,.47,false,"paint")
 		bumper.add_child(wrap)
 		_fit_lift_section_mesh(wrap,sections)
 		var bezel := _box(bumper,"Recessed auxiliary lamp bezel",Vector3(.208,.091,.045),
@@ -1687,6 +1687,8 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 		step_return.material_override = city._material(Color("#313b40"), .69, false, "rubber")
 		bumper.add_child(step_return)
 		_fit_lift_section_mesh(step_return, step_sections)
+		if front_only:
+			continue
 		for span: Vector2 in [Vector2(-1.07,1.40),Vector2(2.78,3.24)]:
 			var hatch_z := (span.x+span.y)*.5
 			var length := span.y-span.x
@@ -1706,6 +1708,8 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 		Vector3(.556,.980,-4.642),Color("#dce4e4"))
 	_round_lift_panel(tow_cover,.009)
 
+	if front_only:
+		return
 	parent.get_node("Underrun bar").hide()
 	var tail := _pivot(parent,"Lift lower rear apron",Vector3(0,0,4.031))
 	var beam := _box(tail,"Rear underrun crossmember",Vector3(2.22,.177,.17),Vector3(0,.485,0),FRAME)
@@ -1849,7 +1853,7 @@ func _build_lift_headlamp(cab: Node3D, side: int) -> void:
 		well.material_override = reflector_finish
 		_cylinder(cab, "Headlamp optic seat", optic.y * .73,.008,
 			at + Vector3.FORWARD * .008, FRAME, Vector3.FORWARD)
-		_cylinder(cab, "Headlamp projector", optic.y * .50,.008,
+		_cylinder(cab, "Headlamp projector %s %s" % [side, optic.x], optic.y * .50,.008,
 			at + Vector3.FORWARD * .014, Color("#d8e6e9"), Vector3.FORWARD)
 	var cover := _box(cab, "Clear headlamp cover %s" % side, Vector3(.258,.105,.009),
 		center + Vector3.FORWARD * .034, WHITE)
@@ -1987,6 +1991,7 @@ func build_container_truck(parent: Node3D) -> void:
 	var cab := parent.get_node("Glazed cab") as Node3D
 	_fit_lift_wheel_wells(cab, cab_blue)
 	_fit_container_cab_shell(parent, cab, cab_blue)
+	_fit_container_front(parent, cab, cab_blue)
 	var console := _box(parent, "Angled centre dashboard console", Vector3(.41, .25, .16),
 		Vector3(.05, 1.45, -3.94), FRAME)
 	_round_lift_panel(console, .037)
@@ -2018,6 +2023,35 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -2.37), Vector3(0, .92, -2.37), .17, .13, YELLOW)
 	_shaft(frame, "Hydraulic lift barrel", Vector3(.27, -.12, -.46), Vector3(.27, -.09, -2.22), .092, FRAME)
 	_shaft(frame, "Chrome hydraulic rod", Vector3(.27, -.09, -2.22), Vector3(.27, .03, -3.03), .053, STEEL)
+
+
+func _fit_container_front(parent: Node3D, cab: Node3D, tint: Color) -> void:
+	_fit_lift_lower_body(parent, cab, tint, true)
+	for mesh: MeshInstance3D in cab.find_children("*", "MeshInstance3D", false, false):
+		var label := String(mesh.name)
+		if label.begins_with("Headlamp lens") or label.begins_with("Corner indicator") \
+				or label.begins_with("Grille slat") or label.begins_with("Running light strip") or label == "Recessed grille":
+			mesh.hide()
+	var grille := _pivot(cab, "Container upper grille", Vector3(0, .395, -1.102))
+	var surround := _box(grille, "Upper grille surround", Vector3(1.49, .297, .092),
+		Vector3(0, 0, -.014), FRAME)
+	_round_lift_panel(surround, .038)
+	var inlet := _box(grille, "Upper radiator recess", Vector3(1.35, .211, .025),
+		Vector3(0, -.005, -.062), Color("#1b2024"))
+	_round_lift_panel(inlet, .012)
+	for index in 30:
+		_box(grille, "Recessed radiator fin", Vector3(.012, .196, .017),
+			Vector3((index - 14.5) * .043, -.005, -.078), Color("#323a40"))
+	for index in 3:
+		var bar := _box(grille, "Swept grille crossbar", Vector3(1.38, .032, .046),
+			Vector3(0, (index - 1) * .069, -.104), FRAME)
+		_round_lift_panel(bar, .014)
+		_box(bar, "Satin leading edge", Vector3(1.277, .008, .004),
+			Vector3(0, .005, -.024), Color("#879196"))
+	for side in [-1, 1]:
+		var bezel := cab.get_node("Headlamp bezel %s" % side) as MeshInstance3D
+		_round_lift_panel(bezel, .031)
+		_build_lift_headlamp(cab, side)
 
 
 func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:

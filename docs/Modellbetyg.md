@@ -5,9 +5,9 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Containerlastbil med krokväxlare | 89/100 | Form 23/25, konstruktion 21/25, material 17/20, detaljer 19/20, spelanpassning 9/10 |
+| Containerlastbil med krokväxlare | 92/100 | Form 24/25, konstruktion 22/25, material 17/20, detaljer 20/20, spelanpassning 9/10 |
 
-De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Grillen, stötfångaren och strålkastarna är fortfarande förenklade. Krokväxlaruppdraget är spelbart och kan upprepas. Ett pågående uppdrag sparas inte när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
+De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Fronten har försänkta luftintag, rundade stötfångarhörn och två strålkastarhus med separata projektorer och blinkers. Materialen på chassit och containersidorna samt påbyggnadens mekaniska detaljer behöver en samlad granskning. Krokväxlaruppdraget är spelbart och kan upprepas. Ett pågående uppdrag sparas inte när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
 
 ## Akutläkarbil Volva HT-9
 

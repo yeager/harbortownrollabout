@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera containerlastbilens grill, stötfångare och strålkastarhus. Kontrollera halvljusets infästning, dags- och nattlägen och blinkers. [Modellbedömning 92/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+
 - [x] Forma containerlastbilens tak, vindruteram, solskydd, spegelhus och bakvägg. Kontrollera infästningar och förarnas huvudfrigång i Godot. [Modellbedömning 89/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Modellera containerlastbilens styrnav, fälgar, däck, dubbla bakhjul och framhjulhus. Kontrollera markkontakt, rambalkar och 23 styrvinklar per sida. [Modellbedömning 87/100](Modellbetyg.md#containerlastbil-med-krokväxlare).

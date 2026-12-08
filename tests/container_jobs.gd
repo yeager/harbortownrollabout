@@ -19,6 +19,8 @@ func verify() -> void:
 		return
 	if not check_cab_shell(game.vehicle_model):
 		return
+	if not check_headlamps(game):
+		return
 	if not check_wheel_fit(game):
 		return
 	if not check_driver_fit(game):
@@ -73,6 +75,39 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_headlamps(game) -> bool:
+	var model: Node3D = game.vehicle_model
+	var covers := model.find_children("Clear headlamp cover*", "MeshInstance3D", true, false)
+	var optics := model.find_children("Headlamp projector*", "MeshInstance3D", true, false)
+	if not check(covers.size() == 2 and optics.size() == 4 and game.headlights.size() == 2,
+			"The front needs two clear covers, four projectors and two beam origins."):
+		return false
+	var time_mode: int = game.time_mode
+	game.time_mode = 1
+	game._update_daylight(0.0)
+	for index in covers.size():
+		var cover := covers[index] as MeshInstance3D
+		var beam: SpotLight3D = game.headlights[index]
+		if not check(beam.visible and beam.position.is_equal_approx(game.ambulance.to_local(cover.global_position) + Vector3.FORWARD * .035)
+				and cover.material_override.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA,
+				"Night beams must start at the clear covers."):
+			return false
+	for optic: MeshInstance3D in optics:
+		if not check(optic.get_active_material(0) == game.projector_finish and game.projector_finish.emission_energy_multiplier > 0.0,
+				"The projector surface should emit light at night."):
+			return false
+	for side in [-1, 1]:
+		var indicator := model.find_child("Front amber indicator %s" % side, true, false)
+		if not check(is_instance_valid(indicator) and indicator.has_node("Amber flash"),
+				"The front direction signal should flash through its dedicated lens."):
+			return false
+	game.time_mode = 0
+	game._update_daylight(0.0)
+	var daylight: bool = not game.headlights.any(func(beam: SpotLight3D): return beam.visible)
+	game.time_mode = time_mode
+	game._update_daylight(0.0)
+	return check(daylight, "Both dipped beams should switch off in daylight.")
 
 func check_cab_shell(model: Node3D) -> bool:
 	var cab := model.get_node("Glazed cab")

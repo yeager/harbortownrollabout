@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 89/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 92/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -45,3 +45,11 @@ Det pressade taket har rundade hörn. Vindrutan och sidorutorna har ramprofiler,
 
 - [Hyttens taklinje och vindruta på en P 360-krokväxlare](https://www.mascus.co.nz/transportation/hook-lift-trucks/scania-p-360/trmvm2eq.html)
 - [Rutramar och dubbla spegelhus på en P420-krokväxlare](https://www.truck1.eu/trucks/hook-lifts/scania-p420-6x2-4-a10299459.html)
+
+
+## Front och belysning
+
+Fronten har en försänkt kylarmaskering med lameller, tre horisontella tvärslåar och ett separat nedre luftintag. Stötfångarens hörn följer hyttens sidor och ansluter till fotstegen. Varje strålkastare har reflektorer och projektorer bakom ett genomskinligt glas. Det orange blinkersglaset används av spelets körriktningsvisare. Halvljusets ljuskäglor utgår från strålkastarnas lägen, och projektorlinserna tänds i nattläge. De nedre extraljusen är modellerade detaljer.
+
+- [Frontplåt, stötfångare och strålkastarhus på en P420](https://www.truck1.eu/trucks/hook-lifts/scania-p420-6x2-4-a10299459.html)
+- [Stötfångarens nedre lampor och infattning på en G450](https://www.blinto.de/auction/Scania-G450-LoF-Zul-4x4-2-Kreis-Hydraulik-112487-16999/)
