@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Jämna ut returspårets övergångar vid hållplatserna och mät vad en längre spårvagn kräver. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Modellera spårvagnens fyra stödisolatorer med kragar, plattor och fästen. Kontrollera takvyn i Godot och kör spårvagnsprovet. [Modellbedömning 89/100](Modellbetyg.md#tvärbanans-spårvagn).
 - [x] Betygsätt Tvärbanans spårvagn mot A35 och dokumentera skillnaden i vagnslängd. Godot-provet verifierade fyra hållplatser, ombordstigning, avstigning och stopp för fotgängare. [Modellbedömning 89/100](Modellbetyg.md#tvärbanans-spårvagn).
 - [x] Stäm av fordonsgalleriet mot modellbetygen. Inventeringen täcker 61 galleriposter och länkar de fem samlade betygen. Övriga fordonsbetyg och inventeringen av stadsobjekt återstår under punkt 31. [Täckning av fordonsgalleriet](Modellbetyg.md#täckning-av-fordonsgalleriet).

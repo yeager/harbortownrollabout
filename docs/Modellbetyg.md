@@ -83,6 +83,19 @@ Salongen har klädda säten, gula ledstänger, hänghandtag, takbelysning och h�
 
 Strömavtagarens fundament har fyra isolatorer med tre kragar vardera samt separata fästplattor och skruvhuvuden. Fundamentet granskades i takhöjd i Godot. Vagnslängden är fortfarande den största avvikelsen från referensen. [Schunks ritning av en stödisolator](https://rskr.irimee.in/forum/wp-content/uploads/2023/07/Operational%20Manual%20Pantograph%20_Train%2018.pdf#page=33).
 
+### Vagnslängd och bana
+
+Ett prov i Godot skalar sektionsavståndet från 4,83 till cirka 9,52 m för att undersöka en vagn på 30,8 m. Med nuvarande stoppunkt hamnar den bakersta dörren vid +19,30 m i hållplatsens koordinater. Alla fyra plattformar slutar vid +13,00 m. En sådan förlängning kräver alltså längre plattformar eller en annan kombination av stoppunkt och dörrlägen.
+
+Returspårets sidoförskjutning tonas nu ut gradvis i kurvorna kring plattformarna. Mätning var 0,5 m längs spåret gav följande största vinkel mellan två sektioner. Vinkeln beskriver spelets geometri och är ingen gräns för en verklig spårvagn.
+
+| Sektionsavstånd | Före spårändring | Efter spårändring |
+| --- | ---: | ---: |
+| 4,83 m, dagens vagn | 79,4° | 39,6° |
+| Cirka 9,52 m, prov för längre vagn | 101,1° | 62,0° |
+
+Även den längre försöksgeometrin ger stora ledvinklar. En fullängdsvagn behöver därför provas med reviderade kurvor och hållplatser. [A35:s vagnmått](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035). [Referens för gradvisa spårövergångar](https://yarratrams.com.au/media/bacbh2n2/infrastructure-tram-track-design.pdf#page=11).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

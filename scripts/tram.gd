@@ -160,9 +160,10 @@ func _build_track() -> void:
 		var pose := _track_pose(length*(count-i)/count,street_axis)
 		var shift := 0.0
 		for stop: Vector2 in STATION_CENTRES:
-			if absf(pose.origin.z-stop.y) < .03:
-				var separation := absf(pose.origin.x-stop.x)
-				shift = maxf(shift,(PLATFORM_TRACK_SPACING-TRACK_OFFSET)*(1.0-smoothstep(14.0,27.0,separation)))
+			var along := absf(pose.origin.x-stop.x)
+			var across := absf(pose.origin.z-stop.y)
+			var platform_blend := (1.0-smoothstep(14.0,27.0,along)) * (1.0-smoothstep(.03,7.0,across))
+			shift = maxf(shift,(PLATFORM_TRACK_SPACING-TRACK_OFFSET)*platform_blend)
 		return_track.add_point(pose.origin + pose.basis.x * shift)
 
 func _track_pose(offset: float, route: Curve3D = track) -> Transform3D:
