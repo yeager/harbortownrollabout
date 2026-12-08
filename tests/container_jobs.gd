@@ -52,6 +52,8 @@ func verify() -> void:
 	game.phone.town_activity.pressed.emit()
 	if not check(job.stage == job.Stage.PICKUP, "The container must stay on the ground until the truck reaches it."):
 		return
+	if not check_bay_guidance(game, job.target()):
+		return
 	truck.position = job.target() + Vector3(1.0, 0, -.55)
 	truck.rotation.y = .3
 	game.speed = 0.0
@@ -106,6 +108,8 @@ func verify() -> void:
 			and jaw_bounds.end.z > keeper_bounds.position.z,
 			"The closed jaw should sit immediately above the keeper and overlap it horizontally."):
 		return
+	if not check_bay_guidance(game, job.target()):
+		return
 	truck.position = job.target() + Vector3(-.5, 0, .8)
 	game._refresh_ui()
 	var balance: int = game.wallet
@@ -131,6 +135,35 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_bay_guidance(game, goal: Vector3) -> bool:
+	var truck: Node3D = game.ambulance
+	for side in [-1, 1]:
+		truck.position = goal + Vector3(0, 0, side * 4.0)
+		truck.rotation.y = 0.0 if side > 0 else PI
+		game.speed = 0.0
+		game._update_route_arrows()
+		var arrow: Node3D = game.route_arrows[0]
+		if not check(arrow.visible and absf(arrow.position.x - goal.x) < .15 \
+				and absf(arrow.position.z - goal.z) < 4.0,
+				"An aligned container truck must be guided straight to the bay from either end."):
+			return false
+		game.mouse_gas = true
+		for frame in 120:
+			game._drive(1.0 / 60.0)
+			if truck.position.distance_to(goal) < 2.6:
+				break
+		game.mouse_gas = false
+		game.mouse_brake = true
+		for frame in 60:
+			game._drive(1.0 / 60.0)
+			if absf(game.speed) < .15:
+				break
+		game.mouse_brake = false
+		if not check(game.container_jobs.ready(game),
+				"The truck must be able to follow the arrows into loading range and stop."):
+			return false
+	return true
 
 func check_rear_lamps(game) -> bool:
 	var tail := game.vehicle_model.get_node("Container rear protection") as Node3D

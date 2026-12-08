@@ -23505,7 +23505,12 @@ func _update_route_arrows() -> void:
 		and start.y >= goal.y - 12.0 and start.y < goal.y and ambulance.global_basis.z.z > .95
 	var reverse_guide := mixer_leaving_plant or timber_leaving_bay or pump_leaving_bay \
 		or pump_reversing_into_pad or pump_turning_into_pad
-	if _container_jobs_available() and container_jobs.active():
+	var container_bay_approach := _container_jobs_available() and container_jobs.active() \
+		and start.y >= WorkVehicleYard.CONTAINER_APRON_START + 4.0 and absf(start.x - goal.x) <= 1.4
+	if container_bay_approach:
+		navigator.remaining_lane.clear()
+		points = PackedVector2Array([start, goal])
+	elif _container_jobs_available() and container_jobs.active():
 		var entry_x := WorkVehicleYard.CONTAINER_ENTRY_X
 		var apron_z := WorkVehicleYard.CONTAINER_APRON_START
 		var entry := Vector2(entry_x, WorkVehicleYard.AVENUE_EDGE_Z)
@@ -23730,7 +23735,7 @@ func _update_route_arrows() -> void:
 		if not next_turn.is_empty():
 			turn_preview.text = next_turn
 			turn_preview.show()
-	var close_guide := timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
+	var close_guide := container_bay_approach or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
 	var gap := minf(3.5, start.distance_to(goal) * .5) if close_guide else 3.5
 	if (pump_leaving_bay or pump_eastbound) and points.size() > 1:
 		gap = minf(gap, start.distance_to(points[-1]) * .5)
