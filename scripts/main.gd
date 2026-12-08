@@ -19970,6 +19970,44 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+func _bus_front_bumper_mesh() -> ArrayMesh:
+	# Cross sections give the center tow cover a flat face and turn the ends into the body.
+	var sections := [
+		Vector3(0,.419,5.263),Vector3(.58,.419,5.263),
+		Vector3(.67,.455,5.299),Vector3(.76,.499,5.371),
+		Vector3(.96,.503,5.333),Vector3(1.09,.488,5.307),
+		Vector3(1.17,.458,5.268),Vector3(1.216,.424,5.170),
+	]
+	var rings: Array[PackedVector3Array] = []
+	for index in range(-sections.size()+1,sections.size()):
+		var section: Vector3 = sections[absi(index)]
+		var x := signf(index)*section.x
+		var top := section.y
+		var front := section.z
+		rings.append(PackedVector3Array([
+			Vector3(x,.321,front-.16),Vector3(x,.302,front-.072),
+			Vector3(x,.310,front-.024),Vector3(x,.333,front),
+			Vector3(x,top-.026,front),Vector3(x,top-.009,front-.018),
+			Vector3(x,top,front-.047),Vector3(x,top-.011,front-.16),
+		]))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for band in rings.size()-1:
+		var left := rings[band]
+		var right := rings[band+1]
+		for index in left.size():
+			var next := (index+1)%left.size()
+			for vertex: Vector3 in [left[index],right[next],right[index],left[index],left[next],right[next]]:
+				surface.add_vertex(vertex)
+	var left_end := rings.front() as PackedVector3Array
+	var right_end := rings.back() as PackedVector3Array
+	for index in range(1,left_end.size()-1):
+		for vertex: Vector3 in [left_end[0],left_end[index+1],left_end[index],
+				right_end[0],right_end[index],right_end[index+1]]:
+			surface.add_vertex(vertex)
+	surface.generate_normals()
+	return surface.commit()
+
 func _bus_headlamp_housing_mesh(side: float) -> ArrayMesh:
 	# Positive outline X points towards the outside corner on either side.
 	var outline := PackedVector2Array([
@@ -20135,6 +20173,14 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	_make_box("Front towing eye cover release notch",Vector3(.027,.008,.003),
 		front_tow_cover+Vector3(0,-.021,.009),Color("#151b1e"),false,model)
 	var valance_mesh := _bus_corner_valance_mesh()
+	var original_bumper := model.find_child("Bumper", true, false) as MeshInstance3D
+	if original_bumper != null:
+		original_bumper.hide()
+	var front_bumper := MeshInstance3D.new()
+	front_bumper.name = "Bus wraparound front bumper"
+	front_bumper.mesh = _bus_front_bumper_mesh()
+	front_bumper.material_override = _material(Color("#30383d"),.61)
+	model.add_child(front_bumper)
 	var reflector_fastener := _material(Color("#919d9d"),.37)
 	for side in [-1,1]:
 		var brow := _make_box("Bus running light housing %s" % side,Vector3(.253,.031,.020),
@@ -20142,10 +20188,11 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		brow.rotation.y = side*.13
 		_make_box("Bus headlamp running light",Vector3(.231,.019,.008),
 			Vector3(0,0,.011),Color("#dce8e7"),false,brow)
-		var bumper := _make_box("Bus lower corner valance",Vector3(.39,.14,.12),
-			Vector3(side*.91,.441,5.291),Color("#283136"),false,model)
-		bumper.mesh = valance_mesh
+		var bumper := Node3D.new()
+		bumper.name = "Bus front reflector mount"
+		bumper.position = Vector3(side*.91,.441,5.291)
 		bumper.rotation.y = side*.19
+		model.add_child(bumper)
 		var reflector_center := Vector3(-side*.015,.022,.061)
 		_make_box("Bus bumper reflector seal",Vector3(.194,.044,.008),
 			reflector_center,Color("#151b1e"),false,bumper)

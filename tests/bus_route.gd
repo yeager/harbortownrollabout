@@ -794,20 +794,24 @@ func check_registration(body: Node3D) -> bool:
 	return true
 
 func check_front_tow_cover(body: Node3D) -> bool:
-	var bumper := body.find_child("Bumper", true, false) as MeshInstance3D
+	var bumper := body.find_child("Bus wraparound front bumper", true, false) as MeshInstance3D
+	var original := body.find_child("Bumper", true, false) as MeshInstance3D
 	var seam := body.find_child("Front towing eye cover seam", true, false) as MeshInstance3D
 	var cover := body.find_child("Front towing eye cover", true, false) as MeshInstance3D
 	var notch := body.find_child("Front towing eye cover release notch", true, false) as MeshInstance3D
-	if not bumper or not seam or not cover or not notch:
+	if not bumper or not original or original.visible or not seam or not cover or not notch:
 		printerr("A bus variant is missing its front towing eye cover or fitting")
 		return false
 	var seam_center := bumper.to_local(seam.global_position)
-	var bumper_bounds := bumper.get_aabb()
-	if absf(seam_center.z - bumper_bounds.end.z) > .005 \
-			or absf(seam_center.x) + seam.get_aabb().size.x * .5 > bumper_bounds.size.x * .5:
-		printerr("A bus towing eye cover is not attached to its front bumper")
-		return false
-	return true
+	var faces := bumper.mesh.get_faces()
+	for index in range(0,faces.size(),3):
+		var hit: Variant = Geometry3D.segment_intersects_triangle(
+			seam_center+Vector3.BACK*.005,seam_center+Vector3.FORWARD*.005,
+			faces[index],faces[index+1],faces[index+2])
+		if hit != null:
+			return true
+	printerr("A bus towing eye cover is not attached to its front bumper")
+	return false
 
 func check_accessible_bay(body: Node3D) -> bool:
 	var bay := body.find_child("Bus accessible bay", true, false) as Node3D
