@@ -26,6 +26,18 @@ func add_candidate(records: Array[Dictionary], first: String, second: String, sh
 	if shared.has_volume():
 		records.append({"first": first, "second": second, "overlap": describe(shared)})
 
+func record_mesh_path(paths: Dictionary, bounds: AABB, path: String) -> void:
+	if paths.has(bounds) and not paths[bounds].has(path):
+		paths[bounds].append(path)
+
+func add_collision_paths(records: Array[Dictionary], paths: Dictionary) -> void:
+	for record in records:
+		for endpoint: String in ["first", "second"]:
+			var label: String = record[endpoint]
+			if paths.has(label):
+				record[endpoint + "_meshes"] = paths[label]
+
+
 func audit() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -52,12 +64,24 @@ func audit() -> void:
 	var road_pavement: Array[MeshInstance3D] = []
 	var sidewalk_pavement: Array[MeshInstance3D] = []
 	var surface_paths: Dictionary = {}
+	var structure_paths: Dictionary = {}
+	var prop_paths: Dictionary = {}
+	for bounds in structures:
+		if bounds.has_volume():
+			structure_paths[bounds] = []
+	for bounds in props:
+		if bounds.has_volume():
+			prop_paths[bounds] = []
 	for bounds in surfaces:
 		surface_paths[bounds] = []
 	for mesh: MeshInstance3D in game.find_children("*", "MeshInstance3D", true, false):
 		var bounds := mesh.global_transform * mesh.get_aabb()
-		if surface_paths.has(bounds):
-			surface_paths[bounds].append(str(mesh.get_path()))
+		var path := str(mesh.get_path())
+		record_mesh_path(surface_paths, bounds, path)
+		record_mesh_path(structure_paths, bounds, path)
+		record_mesh_path(structure_paths, bounds.expand(Vector3(bounds.position.x, -1.0, bounds.position.z)), path)
+		record_mesh_path(prop_paths, bounds, path)
+		record_mesh_path(prop_paths, bounds.expand(bounds.position + Vector3.DOWN * 2.0), path)
 		if mesh.material_override == game.road_finish:
 			road_pavement.append(mesh)
 		elif mesh.material_override == game.sidewalk_finish:
@@ -115,6 +139,15 @@ func audit() -> void:
 				candidate["first_meshes"] = surface_paths[a]
 				candidate["second_meshes"] = surface_paths[b]
 				candidate["top_height_difference"] = absf(a.end.y - b.end.y)
+
+	var collision_paths: Dictionary = {}
+	for index in structures.size():
+		collision_paths["structure %d" % index] = structure_paths.get(structures[index], [])
+	for index in props.size():
+		collision_paths["roadside solid %d" % index] = prop_paths.get(props[index], [])
+	add_collision_paths(vehicle_candidates, collision_paths)
+	add_collision_paths(structure_candidates, collision_paths)
+	add_collision_paths(roadside_candidates, collision_paths)
 
 	var report := {
 		"counts": {"parked_vehicles": parked.size(), "structural_bounds": structures.size(), "roadside_bounds": props.size(), "driving_surfaces": surfaces.filter(func(bounds: AABB) -> bool: return bounds.has_volume()).size()},
