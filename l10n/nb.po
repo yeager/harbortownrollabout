@@ -2999,3 +2999,6 @@ msgstr "Loss containeren"
 
 msgid "Container delivered!"
 msgstr "Containeren er levert!"
+
+msgid "No addresses found"
+msgstr "Ingen adresser funnet"

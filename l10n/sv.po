@@ -2929,3 +2929,6 @@ msgstr "Lossa containern"
 
 msgid "Container delivered!"
 msgstr "Containern är levererad!"
+
+msgid "No addresses found"
+msgstr "Inga adresser hittades"

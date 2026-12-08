@@ -2995,3 +2995,6 @@ msgstr "Pura kontti"
 
 msgid "Container delivered!"
 msgstr "Kontti on toimitettu!"
+
+msgid "No addresses found"
+msgstr "Osoitteita ei löytynyt"

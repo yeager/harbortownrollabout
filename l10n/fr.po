@@ -3014,3 +3014,6 @@ msgstr "Décharger le conteneur"
 
 msgid "Container delivered!"
 msgstr "Conteneur livré !"
+
+msgid "No addresses found"
+msgstr "Aucune adresse trouvée"

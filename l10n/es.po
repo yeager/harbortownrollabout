@@ -3006,3 +3006,6 @@ msgstr "Descargar el contenedor"
 
 msgid "Container delivered!"
 msgstr "¡Contenedor entregado!"
+
+msgid "No addresses found"
+msgstr "No se encontraron direcciones"

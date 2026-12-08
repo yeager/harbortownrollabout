@@ -969,6 +969,7 @@ func check_address_map_layout(game: Node3D) -> bool:
 	var map := game.get_node("TownMap") as AcceptDialog
 	var picker := map.find_child("MapAddressPicker", true, false)
 	var cancel := map.find_child("CancelRoute", true, false) as Button
+	var search := picker.get_node("AddressSearch") as LineEdit
 	var street := picker.get_node("AddressStreet") as OptionButton
 	var number := picker.get_node("AddressNumber") as OptionButton
 	var route := picker.get_node("AddressRoute") as Button
@@ -978,8 +979,22 @@ func check_address_map_layout(game: Node3D) -> bool:
 		game.free_drive = true
 		game.map_button.pressed.emit()
 		await process_frame
-		picker.chosen.emit(game.address_signs.entries[0])
+		var address: Dictionary = game.address_signs.entries[0]
+		var caption := TranslationServer.translate(address.street)
+		var query := "%s%s %d" % [caption.substr(0, 1), caption, address.number]
+		search.text = query
+		search.text_changed.emit(query)
 		await process_frame
+		if route.disabled or street.get_selected_metadata() != address.street \
+				or number.get_item_text(number.selected) != str(address.number):
+			printerr("Mistyped full address was not selected in tablet layout in ", locale)
+			return false
+		route.pressed.emit()
+		await process_frame
+		if map.visible or game.map_goal_address.get("street") != address.street \
+				or game.map_goal_address.get("number") != address.number:
+			printerr("The selected address did not start a route in tablet layout in ", locale)
+			return false
 		game.map_button.pressed.emit()
 		await process_frame
 		await process_frame
@@ -988,10 +1003,39 @@ func check_address_map_layout(game: Node3D) -> bool:
 		if not root.get_visible_rect().encloses(Rect2(map_area)):
 			printerr("Address map exceeds the tablet viewport in ", locale, ": ", map_area)
 			return false
-		for button in [street, number, route, cancel]:
+		for button in [search, street, number, route, cancel]:
 			if not button.is_visible_in_tree() or not content_area.encloses(button.get_global_rect()):
 				printerr("Address control is clipped in ", locale, ": ", button.name)
 				return false
+		var longest_address := ""
+		var font := search.get_theme_font("font")
+		var font_size := search.get_theme_font_size("font_size")
+		var longest_width := 0.0
+		for candidate: Dictionary in game.address_signs.entries:
+			var label := "%s %s" % [TranslationServer.translate(candidate.street), candidate.number]
+			var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			if width > longest_width:
+				longest_address = label
+				longest_width = width
+		var search_padding := search.get_theme_stylebox("normal").get_minimum_size().x
+		var clear_icon_width := search.get_theme_icon("clear").get_width()
+		if search.size.x < longest_width + search_padding + clear_icon_width:
+			printerr("Address search clips ", longest_address, " in ", locale)
+			return false
+		search.text = "zzzzzz 99999"
+		search.text_changed.emit(search.text)
+		await process_frame
+		var empty_caption := TranslationServer.translate("No addresses found")
+		if not street.disabled or not number.disabled or not route.disabled \
+				or street.get_item_text(0) != empty_caption or street.accessibility_name != empty_caption \
+				or not content_area.encloses(street.get_global_rect()):
+			printerr("No-result search feedback is missing or clipped in ", locale)
+			return false
+		search.clear()
+		await process_frame
+		if street.disabled or street.item_count <= 1:
+			printerr("Clearing the search must restore the street list in ", locale)
+			return false
 		cancel.pressed.emit()
 		if map.visible or game.map_goal.is_finite():
 			printerr("Address cancellation failed in tablet layout in ", locale)

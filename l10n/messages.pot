@@ -2928,3 +2928,6 @@ msgstr ""
 
 msgid "Container delivered!"
 msgstr ""
+
+msgid "No addresses found"
+msgstr ""

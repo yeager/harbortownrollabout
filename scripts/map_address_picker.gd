@@ -24,6 +24,7 @@ func configure(entries: Array[Dictionary]) -> void:
 		streets[key].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.number < b.number)
 	search.name = "AddressSearch"
 	search.custom_minimum_size = Vector2(155, 42)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(_query: String): _fill_streets({}))
 	add_child(search)
@@ -78,7 +79,7 @@ func _fill_streets(active_address: Dictionary) -> void:
 	var street_keys := streets.keys()
 	street_keys.sort_custom(func(a: String, b: String) -> bool: return tr(a).naturalnocasecmp_to(tr(b)) < 0)
 	street.clear()
-	street.add_item(tr("Choose street"))
+	street.add_item("")
 	var selected_street := 0
 	var selected_number = active_address.get("number")
 	for key in street_keys:
@@ -100,6 +101,13 @@ func _fill_streets(active_address: Dictionary) -> void:
 			selected_number = matching_number
 		elif key == active_address.get("street"):
 			selected_street = index
+	if street.item_count == 1 and _contains_digit(query):
+		var suggestion := _similar_address(compact_query, street_keys)
+		if not suggestion.is_empty():
+			street.add_item(tr(suggestion.street))
+			street.set_item_metadata(1, suggestion.street)
+			selected_street = 1
+			selected_number = suggestion.number
 	if street.item_count == 1 and query.length() >= 4 and not _contains_digit(query):
 		var suggestions := _similar_streets(query, street_keys)
 		for key in suggestions:
@@ -108,8 +116,12 @@ func _fill_streets(active_address: Dictionary) -> void:
 		if suggestions.size() == 1:
 			selected_street = 1
 			selected_number = null
+	var no_matches := not query.is_empty() and street.item_count == 1
+	var street_prompt := tr("No addresses found") if no_matches else tr("Choose street")
+	street.set_item_text(0, street_prompt)
+	street.disabled = no_matches
 	street.select(selected_street)
-	street.accessibility_name = tr("Choose street")
+	street.accessibility_name = street_prompt
 	number.accessibility_name = tr("House number")
 	route_button.text = "Find address"
 	_select_street(selected_street)
@@ -147,6 +159,25 @@ func _contains_digit(value: String) -> bool:
 		if character >= "0" and character <= "9":
 			return true
 	return false
+
+
+func _similar_address(query: String, street_keys: Array) -> Dictionary:
+	var suggestion := {}
+	for key in street_keys:
+		var caption := _compact_address_key(_search_key(tr(key)))
+		for address in streets[key]:
+			var house_number := str(address.number)
+			var typed_street := ""
+			if query.begins_with(house_number):
+				typed_street = query.trim_prefix(house_number)
+			elif query.ends_with(house_number):
+				typed_street = query.trim_suffix(house_number)
+			if typed_street.length() < 4 or _contains_digit(typed_street) or not _one_typo(typed_street, caption):
+				continue
+			if not suggestion.is_empty():
+				return {}
+			suggestion = address
+	return suggestion
 
 
 func _similar_streets(query: String, street_keys: Array) -> Array:

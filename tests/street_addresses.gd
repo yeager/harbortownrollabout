@@ -287,6 +287,20 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 				or street.selected != 1 or number.item_count < 2 or number.selected != 0 or not go.disabled:
 			fail("Expected the only street suggestion to offer house numbers without automatic routing for " + query)
 			return
+	var station_number: int = picker.streets["Station Avenue"][0].number
+	for query in ["Statoinsallén %d" % station_number, "%d Stationsalln" % station_number]:
+		search.text = query
+		search.text_changed.emit(query)
+		if street.item_count != 2 or street.get_item_metadata(1) != "Station Avenue" \
+				or street.selected != 1 or number.get_item_text(number.selected) != str(station_number) or go.disabled:
+			fail("Expected the mistyped full address to preselect the exact house number: " + query)
+			return
+	var unknown_number := "Statoinsallén 99999"
+	search.text = unknown_number
+	search.text_changed.emit(unknown_number)
+	if street.item_count != 1 or not go.disabled:
+		fail("Address suggestions must never replace a mistyped or unknown house number")
+		return
 	for query in ["Stationsallé", "stationsalle", "  Stationsallén  "]:
 		search.text = query
 		search.text_changed.emit(query)

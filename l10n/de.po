@@ -3016,3 +3016,6 @@ msgstr "Container abladen"
 
 msgid "Container delivered!"
 msgstr "Container geliefert!"
+
+msgid "No addresses found"
+msgstr "Keine Adressen gefunden"

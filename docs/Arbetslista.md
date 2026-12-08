@@ -4,6 +4,8 @@
 
 - [x] Starta lastning och lossning från containerlastbilens ruta med Mellanslag, handkontrollens uppdragsknapp eller pekreglagets bock. Speltelefonens knapp finns också kvar. Containerprovet använde tangent och simulerade pektryck genom hela lastningen och lossningen. [Containerprovet](../tests/container_jobs.gd).
 
+- [x] Låt kartan hitta hela adresser med ett stavfel i gatunamnet när husnumret stämmer och träffen är entydig. Sökfältet delar bredden med gatulistan och visar ”Inga adresser hittades” vid tomt resultat. Godot 4.8 RC 2 verifierade adressval, vägvisning och plats för den bredaste adressen på alla sju språk i 4:3 och 16:10. [Adressprovet](../tests/street_addresses.gd) · [Surfplatteprovet](../tests/tablet_controls.gd)
+
 - [x] Kör om specialfordonens uppdragsprov i Godot 4.8 RC 2. Bärgaren klarade båda hämtningarna och leveranserna i trafik med sparad last, poäng och saldo. Proverna för sopbil, snöslunga, vägmarkering, glassbil, asfaltering, tippbil, vakuumbil och grävmaskin passerade också. [Bärgarprovet](../tests/recovery_route.gd).
 
 - [x] Låt containerlastbilens pilar leda rakt in när lastbilen redan står i linje med rätt ruta. Godot 4.8 RC 2 körde in och stannade från båda hållen vid både hämtning och lämning. Lastning, lossning och en enda betalning verifierades i samma prov. [Containerprovet](../tests/container_jobs.gd).
