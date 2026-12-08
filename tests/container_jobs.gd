@@ -45,6 +45,8 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.PICKUP and game.mission_marker.visible and is_instance_valid(job.cargo),
 			"Accepting the job must display the pickup location and create a container."):
 		return
+	if not check_container_finishes(game.vehicle_model, job.cargo):
+		return
 	game.phone.town_activity.pressed.emit()
 	if not check(job.stage == job.Stage.PICKUP, "The container must stay on the ground until the truck reaches it."):
 		return
@@ -94,6 +96,20 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_container_finishes(truck: Node3D, container: Node3D) -> bool:
+	var floor := container.get_node("Welded steel floor") as MeshInstance3D
+	var panel := container.get_node("Steel side panel 1") as MeshInstance3D
+	var floor_finish := floor.material_override as ShaderMaterial
+	var panel_finish := panel.material_override as ShaderMaterial
+	var cap := truck.get_node("Polished guide rail cap 1") as MeshInstance3D
+	var beam := truck.get_node("Container guide rail 1") as MeshInstance3D
+	var cap_finish := cap.material_override as StandardMaterial3D
+	var beam_finish := beam.material_override as StandardMaterial3D
+	return check(floor_finish != panel_finish and floor_finish.get_shader_parameter("floor_plate")
+			and not panel_finish.get_shader_parameter("floor_plate")
+			and cap_finish.metallic > beam_finish.metallic and cap_finish.roughness < beam_finish.roughness,
+			"The floor and side wear must be separate, and contact surfaces smoother than the guide rails.")
 
 func check_hook_contact(model: Node3D, job) -> bool:
 	var frame := model.get_node("Hooklift rear hinge") as Node3D

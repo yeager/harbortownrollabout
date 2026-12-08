@@ -2001,16 +2001,37 @@ func build_container_truck(parent: Node3D) -> void:
 	for i in 4:
 		_box(console, "Switch rocker", Vector3(.034, .032, .022),
 			Vector3(-.087 + i * .058, -.054, .083), TIRE)
+	var rail_cap_finish: StandardMaterial3D = city._material(Color("#9ba7ad"), .44, false, "brushed")
+	rail_cap_finish.metallic = .72
+	var chassis_coat: StandardMaterial3D = city._material(Color("#333d43"), .72, false, "paint")
+	chassis_coat.metallic = .37
+	var guard_finish: StandardMaterial3D = city._material(Color("#b2bac0"), .48, false, "brushed")
+	guard_finish.metallic = .61
+	for rail: MeshInstance3D in parent.find_children("Chassis rail*", "MeshInstance3D", false, false):
+		rail.material_override = chassis_coat
 	for side in [-1, 1]:
 		var rail_x: float = side * .53
-		_box(parent, "Container guide rail", Vector3(.18, .19, 5.84), Vector3(rail_x, 1.18, 1.19), FRAME)
-		_box(parent, "Polished guide rail cap", Vector3(.14, .025, 5.77), Vector3(rail_x, 1.284, 1.19), STEEL)
-		_cylinder(parent, "Rear guide roller", .13, .29, Vector3(rail_x, 1.155, 4.02), FRAME, Vector3.RIGHT)
-		_cylinder(parent, "Guide roller spindle", .055, .34, Vector3(rail_x, 1.155, 4.02), STEEL, Vector3.RIGHT)
-		_box(parent, "Container travel lock", Vector3(.21, .095, .23), Vector3(rail_x, 1.30, 2.08), STEEL)
+		var guide := _box(parent, "Container guide rail %s" % side, Vector3(.18, .19, 5.84),
+			Vector3(rail_x, 1.18, 1.19), FRAME)
+		_round_lift_panel(guide, .026)
+		guide.material_override = chassis_coat
+		var cap := _box(parent, "Polished guide rail cap %s" % side, Vector3(.14, .025, 5.77),
+			Vector3(rail_x, 1.284, 1.19), STEEL)
+		cap.material_override = rail_cap_finish
+		_cylinder(parent, "Rear guide roller %s" % side, .13, .29,
+			Vector3(rail_x, 1.155, 4.02), FRAME, Vector3.RIGHT).material_override = chassis_coat
+		_cylinder(parent, "Guide roller spindle %s" % side, .055, .34,
+			Vector3(rail_x, 1.155, 4.02), STEEL, Vector3.RIGHT).material_override = rail_cap_finish
+		var lock := _box(parent, "Container travel lock %s" % side, Vector3(.21, .095, .23),
+			Vector3(rail_x, 1.30, 2.08), STEEL)
+		_round_lift_panel(lock, .024)
+		lock.material_override = chassis_coat
 		var protection_x: float = side * 1.14
 		for height in [.50, .78]:
-			_box(parent, "Aluminium side guard", Vector3(.10, .09, 2.25), Vector3(protection_x, height, -.37), STEEL)
+			var guard := _box(parent, "Aluminium side guard %s %s" % [side, height], Vector3(.10, .09, 2.25),
+				Vector3(protection_x, height, -.37), STEEL)
+			_round_lift_panel(guard, .027)
+			guard.material_override = guard_finish
 		_box(parent, "Side guard stanchion", Vector3(.10, .42, .12), Vector3(protection_x, .64, .62), FRAME)
 		_box(parent, "Side guard amber marker", Vector3(.025, .062, .135), Vector3(side * 1.20, .79, .58), AMBER)
 	var frame := _pivot(parent, "Hooklift rear hinge", Vector3(0, 1.17, 3.78))
@@ -2178,28 +2199,77 @@ func _build_container_instruments(parent: Node3D) -> void:
 			Vector3((index - 1) * .029, -.023, .063), Color("#436760"))
 
 
+func _container_plate_finish(tint: Color, wear: float, is_floor := false) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://environment/container_steel.gdshader")
+	material.set_shader_parameter("paint", tint)
+	material.set_shader_parameter("wear", wear)
+	material.set_shader_parameter("floor_plate", is_floor)
+	return material
+
+
 func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
 	var container := _pivot(parent, "Roll-off container", Vector3.ZERO)
-	_box(container, "Welded steel floor", Vector3(2.26, .12, 5.48), Vector3(0, .21, 0), tint.darkened(.22))
+	var sheet_finish := _container_plate_finish(tint, .68)
+	var floor_finish := _container_plate_finish(Color("#67574d"), .96, true)
+	var formed_finish: StandardMaterial3D = city._material(tint.darkened(.19), .68, false, "paint")
+	formed_finish.metallic = .32
+	var runner_finish: StandardMaterial3D = city._material(Color("#3c4246"), .65, false, "brushed")
+	runner_finish.metallic = .55
+	var polished_steel: StandardMaterial3D = city._material(Color("#a2adb2"), .43, false, "brushed")
+	polished_steel.metallic = .70
+	var floor := _box(container, "Welded steel floor", Vector3(2.26, .12, 5.48), Vector3(0, .21, 0), tint)
+	floor.material_override = floor_finish
 	for side in [-1, 1]:
+		var suffix := " %s" % side
 		var x: float = side * 1.11
-		_box(container, "Steel side panel", Vector3(.075, 1.57, 5.43), Vector3(x, 1.02, 0), tint)
-		for rib in range(8):
-			var z := -2.61 + rib * .745
-			_box(container, "Pressed reinforcing rib", Vector3(.094, 1.57, .091), Vector3(side * 1.163, 1.02, z), tint.darkened(.12))
-		_box(container, "Box section top rim", Vector3(.135, .12, 5.55), Vector3(x, 1.845, 0), tint.darkened(.12))
-		_box(container, "Container runner", Vector3(.15, .16, 5.52), Vector3(side * .53, .125, 0), FRAME)
-		_cylinder(container, "Container landing roller", .12, .24, Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT)
-		_box(container, "Rear door leaf", Vector3(1.09, 1.57, .08), Vector3(side * .553, 1.02, 2.70), tint)
-		_cylinder(container, "Rear door locking rod", .022, 1.39, Vector3(side * .32, 1.04, 2.77), STEEL)
-		_box(container, "Door latch handle", Vector3(.18, .05, .047), Vector3(side * .25, .75, 2.78), FRAME)
+		var panel := _box(container, "Steel side panel" + suffix,
+			Vector3(.075, 1.57, 5.43), Vector3(x, 1.02, 0), tint)
+		panel.material_override = sheet_finish
+		for index in 8:
+			var z := -2.61 + index * .745
+			var rib := _box(container, "Pressed reinforcing rib",
+				Vector3(.094, 1.57, .091), Vector3(side * 1.163, 1.02, z), tint)
+			_round_lift_panel(rib, .024)
+			rib.material_override = formed_finish
+		var rim := _box(container, "Box section top rim" + suffix,
+			Vector3(.135, .12, 5.55), Vector3(x, 1.845, 0), tint)
+		_round_lift_panel(rim, .027)
+		rim.material_override = formed_finish
+		var runner := _box(container, "Container runner" + suffix,
+			Vector3(.15, .16, 5.52), Vector3(side * .53, .125, 0), FRAME)
+		runner.material_override = runner_finish
+		_cylinder(container, "Container landing roller" + suffix, .12, .24,
+			Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT).material_override = runner_finish
+		var door := _box(container, "Rear door leaf" + suffix,
+			Vector3(1.09, 1.57, .08), Vector3(side * .553, 1.02, 2.70), tint)
+		door.material_override = sheet_finish
+		_cylinder(container, "Rear door locking rod" + suffix, .022, 1.39,
+			Vector3(side * .32, 1.04, 2.77), STEEL).material_override = polished_steel
+		var latch := _box(container, "Door latch handle" + suffix, Vector3(.18, .05, .047),
+			Vector3(side * .25, .75, 2.78), FRAME)
+		_round_lift_panel(latch, .017)
+		latch.material_override = runner_finish
 		for y in [.49, 1.54]:
-			_cylinder(container, "Rear door hinge barrel", .047, .17, Vector3(x, y, 2.77), FRAME)
-	_box(container, "Front headboard", Vector3(2.25, 1.63, .09), Vector3(0, 1.01, -2.70), tint)
-	_box(container, "Hook receiver reinforcement", Vector3(.53, .70, .12), Vector3(0, .82, -2.76), FRAME)
+			var tab := _box(container, "Welded hinge mounting plate", Vector3(.162, .145, .029),
+				Vector3(side * 1.073, y, 2.753), tint)
+			_round_lift_panel(tab, .013)
+			tab.material_override = formed_finish
+			_cylinder(container, "Rear door hinge barrel", .047, .17,
+				Vector3(x, y, 2.77), FRAME).material_override = runner_finish
+		var seam := _box(container, "Lower interior weld seam", Vector3(.024, .023, 5.35),
+			Vector3(side * 1.06, .272, 0), tint)
+		_round_lift_panel(seam, .008)
+		seam.material_override = floor_finish
+	var bulkhead := _box(container, "Front headboard", Vector3(2.25, 1.63, .09), Vector3(0, 1.01, -2.70), tint)
+	bulkhead.material_override = sheet_finish
+	_box(container, "Hook receiver reinforcement", Vector3(.53, .70, .12),
+		Vector3(0, .82, -2.76), FRAME).material_override = runner_finish
 	for side in [-1, 1]:
-		_box(container, "Hook receiver cheek", Vector3(.10, .24, .21), Vector3(side * .18, .82, -2.86), STEEL)
-	_cylinder(container, "Hook pickup bar", .045, .36, Vector3(0, .83, -2.95), STEEL, Vector3.RIGHT)
+		_box(container, "Hook receiver cheek", Vector3(.10, .24, .21),
+			Vector3(side * .18, .82, -2.86), STEEL).material_override = runner_finish
+	_cylinder(container, "Hook pickup bar", .045, .36, Vector3(0, .83, -2.95),
+		STEEL, Vector3.RIGHT).material_override = polished_steel
 	return container
 
 

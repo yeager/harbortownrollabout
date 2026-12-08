@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 94/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 96/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -68,3 +68,11 @@ Dubbla cylindrar sitter i chassit med separata tappar, kolvstångsören, glander
 Lastbilen riktar in sig i rutan, för kroken till bygeln och flyttar containern först därefter. Vid lossning följer krok och container samma bana i omvänd riktning innan kroken går tillbaka till körläge. Testet kontrollerade att containern låg still fram till krokens ankomst, att avståndet mellan kroken och bygeln höll sig under 12 mm i lastnings- och lossningsfasen samt att ramen stannade över sitt nedre ändläge. Containerns rörelse använder en beräknad stödhöjd över rullarna.
 
 - [Illustrationer av krokens ingrepp och lastningsrörelse](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=30)
+
+
+## Chassi och containerns ytor
+
+Containersidorna har målad stålplåt med slitage längs nederkanten. Golvet har en egen ytbehandling med längsgående repor efter lastning. Slitaget ligger i delarnas lokala koordinater och följer containern. Pressade förstärkningar, svetsfogar och gångjärnsplattor är modellerade. Chassits målade balkar har högre strävhet och lägre metallvärde än löpskenornas blanka kontaktytor. Sidounderkörningsskydden använder borstad aluminium.
+
+- [Slitet golv, väggar och svetsar på en CMT-krokcontainer](https://www.blinto.se/auction/Krokcontainer-cmt-239310-156784/)
+- [Slitage på målad plåt, förstärkningar och lastytor på ett lastväxlarflak](https://www.retrade.eu/aitem/515541/Lastv%C3%A4xlarflak_20_Kubik_CMT__Hooklift_Bodies_20_Cc)

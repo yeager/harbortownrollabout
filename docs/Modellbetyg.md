@@ -5,9 +5,9 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Containerlastbil med krokväxlare | 94/100 | Form 24/25, konstruktion 24/25, material 17/20, detaljer 20/20, spelanpassning 9/10 |
+| Containerlastbil med krokväxlare | 96/100 | Form 24/25, konstruktion 24/25, material 19/20, detaljer 20/20, spelanpassning 9/10 |
 
-De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Fronten har försänkta luftintag, rundade stötfångarhörn och två strålkastarhus med separata projektorer och blinkers. Krokväxlaren har två hydraulcylindrar med ledade fästen och teleskoperande kolvstänger. Kroken går till bygeln innan containern lyfts. Materialen på chassit och containersidorna behöver fortsatt granskning. Krokväxlaruppdraget är spelbart och kan upprepas. Ett pågående uppdrag sparas inte när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
+De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Fronten har försänkta luftintag, rundade stötfångarhörn och två strålkastarhus med separata projektorer och blinkers. Krokväxlaren har två hydraulcylindrar med ledade fästen och teleskoperande kolvstänger. Kroken går till bygeln innan containern lyfts. Containersidorna, golvet, de målade balkarna och löpskenornas kontaktytor har egna ytbehandlingar. Rullkontakterna och påbyggnadens form är fortfarande förenklade. Uppdraget kan upprepas och återställs när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
 
 ## Akutläkarbil Volva HT-9
 
