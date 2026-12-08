@@ -69,10 +69,20 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.LOADING and job.cargo.rotation.x > .10,
 			"The container should tilt during loading."):
 		return
+	var roller := game.vehicle_model.get_node("Rear guide roller pivot 1") as Node3D
+	var rotation_before := roller.basis
+	var contact_samples := 0
 	for frame in 28:
 		job.advance(game, .10001)
 		if not check_hydraulics(game.vehicle_model) or not check_hook_contact(game.vehicle_model, job):
 			return
+		if is_finite(job.roller_contact):
+			contact_samples += 1
+			if not check_roller_contact(job, roller):
+				return
+	if not check(contact_samples >= 5 and not roller.basis.is_equal_approx(rotation_before),
+			"The rear rollers must carry the runner for several frames and turn during loading."):
+		return
 	if not check(job.stage == job.Stage.DELIVERY and job.cargo.get_parent() == truck and job.cargo.position.is_equal_approx(job.MOUNT),
 			"The loaded container must ride on the truck and the job must point to the delivery bay."):
 		return
@@ -87,6 +97,8 @@ func verify() -> void:
 		if job.elapsed >= job.ALIGN_TIME and job.elapsed <= job.ALIGN_TIME + job.TRANSFER_TIME:
 			if not check_hook_contact(game.vehicle_model, job):
 				return
+		if is_finite(job.roller_contact) and not check_roller_contact(job, roller):
+			return
 	if not check(job.stage == job.Stage.DONE and job.cargo.get_parent() == game and game.wallet == balance + 15,
 			"Unloading must leave the container in the delivery bay and reward the player once."):
 		return
@@ -96,6 +108,13 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_roller_contact(job, roller: Node3D) -> bool:
+	const Yard := preload("res://environment/work_vehicle_yard.gd")
+	var local := job.cargo.to_local(roller.global_position) as Vector3
+	return check(absf(local.y + Yard.CONTAINER_ROLLER_RADIUS - Yard.CONTAINER_RUNNER_BOTTOM) < .001
+			and absf(local.z) <= 2.76 and absf(absf(local.x) - .53) < .001,
+			"The rear roller should touch the underside of its own runner within 1 mm.")
 
 func check_container_finishes(truck: Node3D, container: Node3D) -> bool:
 	var floor := container.get_node("Welded steel floor") as MeshInstance3D

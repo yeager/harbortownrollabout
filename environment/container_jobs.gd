@@ -23,6 +23,7 @@ var stage := Stage.OFF
 var cargo: Node3D
 var elapsed := 0.0
 var truck_start := Transform3D.IDENTITY
+var roller_contact := INF
 
 func target() -> Vector3:
 	return Yard.CONTAINER_PICKUP if stage in [Stage.PICKUP, Stage.LOADING] else Yard.CONTAINER_DROPOFF
@@ -64,6 +65,7 @@ func reset() -> void:
 	cargo = null
 	stage = Stage.OFF
 	elapsed = 0
+	roller_contact = INF
 
 func checkpoint_stage() -> String:
 	match stage:
@@ -94,6 +96,7 @@ func use(game) -> void:
 	elif ready(game):
 		truck_start = game.ambulance.transform
 		elapsed = 0
+		roller_contact = INF
 		stage = Stage.LOADING if stage == Stage.PICKUP else Stage.UNLOADING
 		game._release_mouse_pedals()
 
@@ -116,7 +119,7 @@ func advance(game, delta: float) -> void:
 	var frame := game.vehicle_model.get_node("Hooklift rear hinge") as Node3D
 	var arm := frame.get_node("Hooklift arm hinge") as Node3D
 	var throat := arm.get_node("Hook throat") as Node3D
-	var receiver_position := _pose_container(frame.position, arm.position, throat.position, progress)
+	var receiver_position := _pose_container(game.vehicle_model, frame.position, arm.position, throat.position, progress)
 	var joint_angles := _hook_angles(receiver_position - frame.position, arm.position, throat.position)
 	var engagement := smoothstep(ALIGN_TIME, transfer_start, elapsed) if loading else (
 		1.0 - smoothstep(transfer_end, TOTAL_TIME, elapsed))
@@ -137,7 +140,7 @@ func advance(game, delta: float) -> void:
 	game._refresh_ui()
 
 
-func _pose_container(hinge: Vector3, arm_offset: Vector3, throat: Vector3, progress: float) -> Vector3:
+func _pose_container(model: Node3D, hinge: Vector3, arm_offset: Vector3, throat: Vector3, progress: float) -> Vector3:
 	var ground_bar := GROUND + PICKUP_BAR - hinge
 	var mounted_bar := MOUNT + PICKUP_BAR - hinge
 	var ground_angle := atan2(ground_bar.y, -ground_bar.z) + TAU
@@ -153,12 +156,32 @@ func _pose_container(hinge: Vector3, arm_offset: Vector3, throat: Vector3, progr
 		reach = mounted_bar.length()
 	var receiver := hinge + Vector3(0, sin(angle), -cos(angle)) * reach
 	var contact := REAR_CONTACT - PICKUP_BAR
-	var bed_height := MOUNT.y * smoothstep(.55, 1.0, progress)
-	var tilt := asin(clampf((receiver.y - bed_height) / contact.length(), -1.0, 1.0)) \
+	var ground_tilt := asin(clampf(receiver.y / contact.length(), -1.0, 1.0)) \
 		+ atan2(contact.y, contact.z)
+	var tilt := _roll_on_guides(model, receiver, ground_tilt)
 	cargo.rotation = Vector3(tilt, 0, 0)
 	cargo.position = receiver - cargo.basis * PICKUP_BAR
 	return receiver
+
+
+func _roll_on_guides(model: Node3D, receiver: Vector3, ground_tilt: float) -> float:
+	var offset := receiver - Yard.CONTAINER_ROLLER_CENTER
+	var center_distance := Vector2(offset.y, offset.z).length()
+	var offset_to_runner := PICKUP_BAR.y - Yard.CONTAINER_RUNNER_BOTTOM
+	# Find the low-angle tangent through the runner's underside in the longitudinal plane.
+	var tangent_tilt := atan2(offset.z, offset.y) \
+		+ acos(clampf((offset_to_runner + Yard.CONTAINER_ROLLER_RADIUS) / center_distance, -1.0, 1.0))
+	var along_runner := PICKUP_BAR.z + offset.y * sin(tangent_tilt) - offset.z * cos(tangent_tilt)
+	if tangent_tilt < -.001 or tangent_tilt > ground_tilt or absf(along_runner) > 2.76:
+		roller_contact = INF
+		return ground_tilt
+	if is_finite(roller_contact):
+		var angle := (roller_contact - along_runner) / Yard.CONTAINER_ROLLER_RADIUS
+		for side in [-1, 1]:
+			var roller := model.get_node("Rear guide roller pivot %s" % side) as Node3D
+			roller.rotate_x(angle)
+	roller_contact = along_runner
+	return maxf(tangent_tilt, 0.0)
 
 
 func _hook_angles(receiver: Vector3, arm_offset: Vector3, throat: Vector3) -> Vector2:

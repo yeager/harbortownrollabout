@@ -4,6 +4,9 @@ extends Node3D
 const WorkBeltLoop := preload("res://environment/work_belt_loop.gd")
 
 const SITE := Vector3(-169, 0, 60)
+const CONTAINER_ROLLER_CENTER := Vector3(0, 1.125, 3.83)
+const CONTAINER_ROLLER_RADIUS := .13
+const CONTAINER_RUNNER_BOTTOM := .045
 const CONTAINER_BAY := Vector2(-215, 88)
 const CONTAINER_ENTRY_X := -207.0
 const CONTAINER_ENTRY_HALF_WIDTH := 4.0
@@ -2001,6 +2004,7 @@ func build_container_truck(parent: Node3D) -> void:
 	for i in 4:
 		_box(console, "Switch rocker", Vector3(.034, .032, .022),
 			Vector3(-.087 + i * .058, -.054, .083), TIRE)
+	var rail_deck := CONTAINER_ROLLER_CENTER.y + CONTAINER_ROLLER_RADIUS
 	var rail_cap_finish: StandardMaterial3D = city._material(Color("#9ba7ad"), .44, false, "brushed")
 	rail_cap_finish.metallic = .72
 	var chassis_coat: StandardMaterial3D = city._material(Color("#333d43"), .72, false, "paint")
@@ -2012,16 +2016,19 @@ func build_container_truck(parent: Node3D) -> void:
 	for side in [-1, 1]:
 		var rail_x: float = side * .53
 		var guide := _box(parent, "Container guide rail %s" % side, Vector3(.18, .19, 5.84),
-			Vector3(rail_x, 1.18, 1.19), FRAME)
+			Vector3(rail_x, rail_deck - .1175, 1.19), FRAME)
 		_round_lift_panel(guide, .026)
 		guide.material_override = chassis_coat
 		var cap := _box(parent, "Polished guide rail cap %s" % side, Vector3(.14, .025, 5.77),
-			Vector3(rail_x, 1.284, 1.19), STEEL)
+			Vector3(rail_x, rail_deck - .0125, 1.19), STEEL)
 		cap.material_override = rail_cap_finish
-		_cylinder(parent, "Rear guide roller %s" % side, .13, .29,
-			Vector3(rail_x, 1.155, 4.02), FRAME, Vector3.RIGHT).material_override = chassis_coat
+		var roller_center := CONTAINER_ROLLER_CENTER + Vector3.RIGHT * rail_x
+		var roller := _pivot(parent, "Rear guide roller pivot %s" % side, roller_center)
+		_cylinder(roller, "Rear guide roller", CONTAINER_ROLLER_RADIUS, .29,
+			Vector3.ZERO, FRAME, Vector3.RIGHT).material_override = chassis_coat
 		_cylinder(parent, "Guide roller spindle %s" % side, .055, .34,
-			Vector3(rail_x, 1.155, 4.02), STEEL, Vector3.RIGHT).material_override = rail_cap_finish
+			roller_center, STEEL, Vector3.RIGHT).material_override = rail_cap_finish
+
 		var lock := _box(parent, "Container travel lock %s" % side, Vector3(.21, .095, .23),
 			Vector3(rail_x, 1.30, 2.08), STEEL)
 		_round_lift_panel(lock, .024)
@@ -2237,7 +2244,7 @@ func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
 		_round_lift_panel(rim, .027)
 		rim.material_override = formed_finish
 		var runner := _box(container, "Container runner" + suffix,
-			Vector3(.15, .16, 5.52), Vector3(side * .53, .125, 0), FRAME)
+			Vector3(.15, .16, 5.52), Vector3(side * .53, CONTAINER_RUNNER_BOTTOM + .08, 0), FRAME)
 		runner.material_override = runner_finish
 		_cylinder(container, "Container landing roller" + suffix, .12, .24,
 			Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT).material_override = runner_finish

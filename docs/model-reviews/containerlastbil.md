@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 97/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 98/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -65,7 +65,7 @@ Dubbla cylindrar sitter i chassit med separata tappar, kolvstångsören, glander
 
 ## Krokens rörelse
 
-Lastbilen riktar in sig i rutan, för kroken till bygeln och flyttar containern först därefter. Vid lossning följer krok och container samma bana i omvänd riktning innan kroken går tillbaka till körläge. Testet kontrollerade att containern låg still fram till krokens ankomst, att avståndet mellan kroken och bygeln höll sig under 12 mm i lastnings- och lossningsfasen samt att ramen stannade över sitt nedre ändläge. Containerns rörelse använder en beräknad stödhöjd över rullarna.
+Lastbilen riktar in sig i rutan, för kroken till bygeln och flyttar containern först därefter. Vid lossning följer krok och container samma bana i omvänd riktning innan kroken går tillbaka till körläge. Testet kontrollerade att containern låg still fram till krokens ankomst, att avståndet mellan kroken och bygeln höll sig under 12 mm i lastnings- och lossningsfasen samt att ramen stannade över sitt nedre ändläge. Stödhöjden ersattes senare med beräknad kontakt mot de modellerade bakrullarna.
 
 - [Illustrationer av krokens ingrepp och lastningsrörelse](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=30)
 
@@ -81,3 +81,10 @@ Containersidorna har målad stålplåt med slitage längs nederkanten. Golvet ha
 ## Återuppta uppdraget
 
 Spelet sparar steget vid accepterat uppdrag, färdig lastning och slutförd lossning. Vid avbrott mitt i en rörelse ställer **Fortsätt** åter containern på marken vid hämtningen eller på flaket vid lämningen. Det avbrutna arbetsmomentet kan sedan startas från telefonen. Ett avslutat uppdrag återställer den levererade containern i rutan och behåller den ursprungliga belöningen. Testet laddar om sparfilen efter tre avbrott och kontrollerar även äldre sparningar utan containeruppdrag.
+
+
+## Kontakt mellan underskenor och bakrullar
+
+Containern vilar först på sina markrullar. När underskenorna når lastbilens bakrullar följer animationen tangenten mellan rullarna och skenornas undersidor. Rullarna roterar i takt med att skenorna passerar. Deras ovankant ligger i samma plan som de fasta stödskenorna i transportläge. Godot-testet mätte högst 1 mm avvikelse mellan rulle och underskena vid kontakt under lastning och lossning.
+
+- [Bakrullarnas placering och hur containern riktas in](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=23)
