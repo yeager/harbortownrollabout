@@ -96,3 +96,7 @@ Bakväggen och fasadens två delar möter sidoväggarnas innerkanter. Fyra över
 ### Ambulanshallens port
 
 Sidoväggarna slutar vid portpelarnas bakkant. Två överlapp försvann och placeringsrapporten gick från 49 till 47 möjliga överlapp för vägobjekt. Infarten granskades i en renderad spelvy. Godot 4.8 RC 2 körde ambulansen in i hallen och verifierade patientöverlämningen samt kvittot. Testet utgår från vägsegmentet som täcker uppfarten, vilket fungerar när segmentets längd ändras. [Fotoreferens från Sahlgrenska sjukhuset](https://mellanarkiv-offentlig.vgregion.se/alfresco/s/archive/stream/public/v1/source/available/sofia/sfss13133-1671002391-70/surrogate/Projektnyheter%20Sahlgrenska%20sjukhuset%20Juli%20-%20Augusti%20-%20September%202024.pdf#page=6).
+
+### Monstertruckbanans stolpfundament
+
+Serviceplatsens fyra pelare möter fundamenten. Startportalens två stolpar möter fotplåtarna, som i sin tur ligger an mot betongen. Åtta kontaktytor kontrollerades i Godot 4.8 RC 2 och båda konstruktionerna granskades i renderade spelvyer. Monstertruckscenariot provade serviceplatsen, lopprundan, hoppen och vinstpriset. Registerboxarna för körkollision går fortfarande ner under mark och kan därför mötas i placeringsrapporten. [Fotoreferens för fotplåtar och betongfundament](https://ceae.ku.edu/sites/ceae/files/documents/2024%20Structural%20Conf/BLDGS%20PM%201.05%20-%20Kanvinde%20-%20Column%20Base%20Connections.pdf#page=16).
