@@ -2021,8 +2021,53 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Hook upright", Vector3(0, .04, -2.62), Vector3(0, .79, -2.62), .24, .20, FRAME)
 	_beam(arm, "Hook nose", Vector3(0, .79, -2.62), Vector3(0, .79, -2.37), .17, .14, YELLOW)
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -2.37), Vector3(0, .92, -2.37), .17, .13, YELLOW)
-	_shaft(frame, "Hydraulic lift barrel", Vector3(.27, -.12, -.46), Vector3(.27, -.09, -2.22), .092, FRAME)
-	_shaft(frame, "Chrome hydraulic rod", Vector3(.27, -.09, -2.22), Vector3(.27, .03, -3.03), .053, STEEL)
+	_build_container_hydraulics(parent, frame)
+
+
+const CONTAINER_RAM_BARREL := 1.04
+
+
+func _build_container_hydraulics(truck: Node3D, frame: Node3D) -> void:
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var base := Vector3(side * .32, .57, 2.32)
+		var pin := Vector3(side * .32, -.03, -.50)
+		var cylinder := _pivot(truck, "Hooklift cylinder" + suffix, base)
+		var rod_pin := _pivot(frame, "Hooklift rod pin" + suffix, pin)
+		_box(truck, "Hooklift fixed clevis" + suffix, Vector3(.21, .22, .23), base + Vector3.DOWN * .063, FRAME)
+		_cylinder(truck, "Hooklift base pin" + suffix, .055, .23, base, STEEL, Vector3.RIGHT)
+		_box(frame, "Hooklift tilting clevis" + suffix, Vector3(.22, .18, .24),
+			Vector3(side * .255, -.018, pin.z), FRAME)
+		_cylinder(rod_pin, "Hooklift rod eye", .059, .143, Vector3.ZERO, FRAME, Vector3.RIGHT)
+		_cylinder(rod_pin, "Hooklift upper pin", .036, .233, Vector3.ZERO, STEEL, Vector3.RIGHT)
+		_cylinder(cylinder, "Fixed hydraulic barrel", .082, CONTAINER_RAM_BARREL,
+			Vector3.BACK * (CONTAINER_RAM_BARREL * .5), FRAME, Vector3.BACK)
+		_cylinder(cylinder, "Hydraulic gland", .092, .061,
+			Vector3.BACK * CONTAINER_RAM_BARREL, STEEL, Vector3.BACK)
+		var rod := _cylinder(cylinder, "Telescoping rod", .042, 1.0, Vector3.ZERO, STEEL, Vector3.BACK)
+		rod.material_override = city._material(Color("#aebfc7"), .20).duplicate()
+		(rod.material_override as StandardMaterial3D).metallic = .85
+		var port := Vector3(side * .087, 0, .39)
+		_cylinder(cylinder, "Cylinder hose ferrule", .027, .070, port, STEEL, Vector3.RIGHT)
+		var feed := Vector3(side * .15, 0, 0)
+		_lift_hose(cylinder, feed, feed + Vector3.BACK * .17,
+			port + Vector3.RIGHT * side * .15, port)
+	pose_container_hydraulics(truck)
+
+
+static func pose_container_hydraulics(truck: Node3D) -> void:
+	var frame := truck.get_node("Hooklift rear hinge") as Node3D
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var cylinder := truck.get_node("Hooklift cylinder" + suffix) as Node3D
+		var pin := frame.get_node("Hooklift rod pin" + suffix) as Node3D
+		var travel := (frame.transform * pin.position) - cylinder.position
+		cylinder.basis = Basis.looking_at(travel, Vector3.UP, true)
+		var rod := cylinder.get_node("Telescoping rod") as MeshInstance3D
+		var end := travel.length()
+		var start := CONTAINER_RAM_BARREL - .025
+		rod.position.z = (start + end) * .5
+		rod.scale.y = end - start
 
 
 func _fit_container_front(parent: Node3D, cab: Node3D, tint: Color) -> void:

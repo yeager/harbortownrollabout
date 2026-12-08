@@ -53,11 +53,17 @@ func verify() -> void:
 	game.speed = 0.0
 	game._refresh_ui()
 	game.phone.town_activity.pressed.emit()
-	job.advance(game, 2.6)
+	for frame in 26:
+		job.advance(game, .1)
+		if not check_hydraulics(game.vehicle_model):
+			return
 	if not check(job.stage == job.Stage.LOADING and job.cargo.rotation.x > .10,
 			"The container should tilt during loading."):
 		return
-	job.advance(game, 2)
+	for frame in 19:
+		job.advance(game, .1)
+		if not check_hydraulics(game.vehicle_model):
+			return
 	if not check(job.stage == job.Stage.DELIVERY and job.cargo.get_parent() == truck and job.cargo.position.is_equal_approx(job.MOUNT),
 			"The loaded container must ride on the truck and the job must point to the delivery bay."):
 		return
@@ -65,7 +71,10 @@ func verify() -> void:
 	game._refresh_ui()
 	var balance: int = game.wallet
 	game.phone.town_activity.pressed.emit()
-	job.advance(game, 4.5)
+	for frame in 45:
+		job.advance(game, .1)
+		if not check_hydraulics(game.vehicle_model):
+			return
 	if not check(job.stage == job.Stage.DONE and job.cargo.get_parent() == game and game.wallet == balance + 15,
 			"Unloading must leave the container in the delivery bay and reward the player once."):
 		return
@@ -75,6 +84,24 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_hydraulics(model: Node3D) -> bool:
+	var frame := model.get_node("Hooklift rear hinge")
+	const BARREL := preload("res://environment/work_vehicle_yard.gd").CONTAINER_RAM_BARREL
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var ram := model.get_node("Hooklift cylinder" + suffix) as Node3D
+		var pin := frame.get_node("Hooklift rod pin" + suffix) as Node3D
+		var rod := ram.get_node("Telescoping rod") as MeshInstance3D
+		var barrel := ram.get_node("Fixed hydraulic barrel") as MeshInstance3D
+		var rod_begin := rod.to_global(Vector3.DOWN * .5)
+		var rod_end := rod.to_global(Vector3.UP * .5)
+		if not check(rod_end.distance_to(pin.global_position) < .001
+				and rod_begin.distance_to(ram.to_global(Vector3.BACK * (BARREL - .025))) < .001
+				and barrel.scale.is_equal_approx(Vector3.ONE) and rod.scale.y > .05 and rod.scale.y < 1.25,
+				"Both hooklift rods must connect to their pins throughout the stroke."):
+			return false
+	return true
 
 func check_headlamps(game) -> bool:
 	var model: Node3D = game.vehicle_model

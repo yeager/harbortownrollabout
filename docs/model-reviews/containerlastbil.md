@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 92/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 93/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -53,3 +53,11 @@ Fronten har en försänkt kylarmaskering med lameller, tre horisontella tvärsl�
 
 - [Frontplåt, stötfångare och strålkastarhus på en P420](https://www.truck1.eu/trucks/hook-lifts/scania-p420-6x2-4-a10299459.html)
 - [Stötfångarens nedre lampor och infattning på en G450](https://www.blinto.de/auction/Scania-G450-LoF-Zul-4x4-2-Kreis-Hydraulik-112487-16999/)
+
+
+## Krokväxlarens hydraulik
+
+Dubbla cylindrar sitter i chassit med separata tappar, kolvstångsören, glander och slanganslutningar. Cylinderhusen vrider sig runt basfästena. Kolvstängerna förlängs mot de båda rörliga tapparna på tippramen. Godot-testet mätte båda ändarna av varje kolvstång vid 90 tidssteg över lastning och lossning, inklusive hopfällt läge. Toleransen vid fästena är 1 mm. Krokarmens bana vid den första kontakten med containern behöver fortfarande förfinas.
+
+- [Krokväxlarchassi och cylindrar på Multilift Ultima 21S](https://www.moeller-fahrzeugbau.de/fahrzeuge/kaufen-detail.html/999010_hiab-multilift-abrollkipper-ultima-21s-5900)
+- [Cylindrar och slangdragning i Hiabs referensbilder](https://www.hiab.com/en-us/campaigns/galfab--multilift)

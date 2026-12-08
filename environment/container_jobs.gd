@@ -93,11 +93,13 @@ func advance(game, delta: float) -> void:
 	cargo.position.y = maxf(cargo.position.y, sin(tilt) * 2.60)
 	cargo.rotation = Vector3(tilt, 0, 0)
 	_pose_hook(game.vehicle_model, cargo)
+	Yard.pose_container_hydraulics(game.vehicle_model)
 	if elapsed < 4.45:
 		return
 	var arm: Node3D = game.vehicle_model.get_node("Hooklift rear hinge")
 	arm.rotation.x = 0.0
 	arm.get_node("Hooklift arm hinge").rotation.x = 0.0
+	Yard.pose_container_hydraulics(game.vehicle_model)
 	if loading:
 		cargo.position = MOUNT
 		stage = Stage.DELIVERY
