@@ -7,6 +7,7 @@ const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
 const HINGE_OFFSET := 5.35
 const HINGE_TO_OUTER_BOGIE := 4.25
+const BOGIE_HALF_WHEELBASE := .90
 const FULL_BODY_WIDTH := 2.65
 const END_BODY_REACH := TARGET_LENGTH*.5-HINGE_OFFSET
 const FULL_BODY_LENGTHS := [HINGE_OFFSET*2,END_BODY_REACH,END_BODY_REACH]
@@ -76,6 +77,9 @@ func run() -> void:
 		var full_joint_angle := 0.0
 		var full_joint_location := Vector3.ZERO
 		var maximum_spacing_error := 0.0
+		var maximum_axle_error := 0.0
+		var maximum_bogie_yaw := 0.0
+		var maximum_bogie_shift := 0.0
 		var tightest_position := Vector3.ZERO
 		var overlapping_stations: Dictionary[String, bool] = {}
 		var span := route.get_baked_length()
@@ -97,6 +101,8 @@ func run() -> void:
 			var middle_forward := rear.direction_to(front)
 			maximum_spacing_error = maxf(maximum_spacing_error,
 				absf(front.distance_to(rear)-INNER_BOGIE_SPACING))
+			var bogie_centers: Array[Vector3] = [rear,front]
+			var body_axes: Array[Vector3] = [middle_forward,middle_forward]
 			var full_footprints: Array[Transform3D] = [
 				Transform3D(Basis.looking_at(middle_forward),middle_center)]
 			for side: float in [-1.0,1.0]:
@@ -108,6 +114,8 @@ func run() -> void:
 				var end_axis := (bogie-hinge).normalized()
 				full_footprints.append(Transform3D(Basis.looking_at(end_axis),
 					hinge+end_axis*END_BODY_REACH*.5))
+				bogie_centers.append(bogie)
+				body_axes.append(end_axis*side)
 				var full_angle := middle_axis.angle_to(end_axis)
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
@@ -115,6 +123,15 @@ func run() -> void:
 			if preview_model != null:
 				await render_pose(game,preview_model,route,full_footprints,args[3])
 				return
+			for bogie_index in bogie_centers.size():
+				var center := bogie_centers[bogie_index]
+				var rail_pose := bogie_pose(route,center,span)
+				var forward := -rail_pose.basis.z
+				maximum_bogie_shift = maxf(maximum_bogie_shift,center.distance_to(rail_pose.origin))
+				maximum_bogie_yaw = maxf(maximum_bogie_yaw,forward.angle_to(body_axes[bogie_index]))
+				for side: float in [-1.0,1.0]:
+					var axle := rail_pose.origin+forward*(BOGIE_HALF_WHEELBASE*side)
+					maximum_axle_error = maxf(maximum_axle_error,axle.distance_to(route.get_closest_point(axle)))
 			route_poses.append_array(full_footprints)
 			# Include the joint gap in these rectangular envelopes. This
 			# deliberately encloses the tapered ends of the actual shells.
@@ -152,6 +169,8 @@ func run() -> void:
 
 		print("Four-bogie layout: joint %.1f degrees near %s; maximum spacing error %.3f mm" % [
 			rad_to_deg(full_joint_angle),full_joint_location,maximum_spacing_error*1000])
+		print("Four-bogie layout: maximum axle error %.1f mm; maximum bogie yaw %.1f degrees; maximum bogie center shift %.1f mm" % [
+			maximum_axle_error*1000,rad_to_deg(maximum_bogie_yaw),maximum_bogie_shift*1000])
 		print("Four-bogie platform envelope: %.3f m at %s, route offset %.2f m" % [
 			full_platform_gap,closest_full_station,closest_full_offset])
 		if not body_profiles.is_empty():
@@ -204,11 +223,8 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 		var shell := model.find_child(body_names[body],true,false) as Node3D
 		shell.transform = exported_shell_pose(footprints[body],body)
 		for bogie: Node3D in shell.find_children("*motor bogie","Node3D",true,false):
-			var track_offset := route.get_closest_offset(tram.to_local(bogie.global_position))
-			var span := route.get_baked_length()
-			var tangent := sample_track(route,track_offset-.9,span).direction_to(
-				sample_track(route,track_offset+.9,span))
-			bogie.global_basis = Basis.looking_at(tangent)
+			var rail_pose := bogie_pose(route,tram.to_local(bogie.global_position),route.get_baked_length())
+			bogie.global_transform = tram.global_transform*rail_pose
 	var middle := footprints[0]
 	for part: Node3D in model.get_children():
 		var is_bellows := part.name.begins_with("Inter-car bellows")
@@ -263,6 +279,12 @@ func bend_bellows(part: MeshInstance3D, middle: Basis, outer: Basis, side: float
 		bent.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		bent.surface_set_material(surface,source.surface_get_material(surface))
 	part.mesh = bent
+
+func bogie_pose(route: Curve3D, center: Vector3, span: float) -> Transform3D:
+	var offset := route.get_closest_offset(center)
+	var first := sample_track(route,offset-BOGIE_HALF_WHEELBASE,span)
+	var last := sample_track(route,offset+BOGIE_HALF_WHEELBASE,span)
+	return Transform3D(Basis.looking_at(first.direction_to(last)),(first+last)*.5)
 
 func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:
 	return route.sample_baked(fposmod(offset,span))

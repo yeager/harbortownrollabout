@@ -148,6 +148,8 @@ Godots provbildsläge böjer nu båda bälgarna mellan vagnskorgarnas orienterin
 
 Gångplattorna i Godots provmodell vrids med leden och förlängs för att överlappa salongsgolven. Det är en visuell approximation av en glidande gångplatta. Ett strålprov från −45° till +45° i steg om en grad fann golv vid samtliga 71 890 provpunkter, inom 0,55 m från ledens mittlinje. Provet gäller golvstöd vid fasta ledvinklar. Interiörbilden från Godot visar fortfarande små öppningar vid gångplattans ytterkanter. Frigång mot bälgar och integration i den körbara vagnen återstår. [Golvprov i Godot](../tools/tram_gangway_floor_audit.gd). [HÜBNER:s ritning av en gångplatta mellan två vagnskorgar](https://patents.google.com/patent/ES2382587T3/en).
 
+Fullängdsvagnens Godot-prov placerar boggin mitt på kordan mellan dess två hjulaxlar. Vid prov var 0,25 m sjönk största avvikelsen från 44,1 till 0,1 mm på huvudspåret och från 58,7 till 0,2 mm på returspåret. Boggins centrum flyttades som mest 58,8 mm relativt det nominella läget och boggin vreds som mest 14,8°. Blender provade 165 kombinationer per boggi med ±16° vridning och ±65 mm förskjutning i sidled utan karosskontakt. Provet omfattar boggier på fast höjd. Fjädringsrörelse och körbar integration återstår. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
