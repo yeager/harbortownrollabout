@@ -150,6 +150,8 @@ Gångplattorna i Godots provmodell vrids med leden och förlängs för att över
 
 Fullängdsvagnens Godot-prov placerar boggin mitt på kordan mellan dess två hjulaxlar. Vid prov var 0,25 m sjönk största avvikelsen från 44,1 till 0,1 mm på huvudspåret och från 58,7 till 0,2 mm på returspåret. Boggins centrum flyttades som mest 58,8 mm relativt det nominella läget och boggin vreds som mest 14,8°. Blender provade 165 kombinationer per boggi med ±16° vridning och ±65 mm förskjutning i sidled utan karosskontakt. Provet omfattar boggier på fast höjd. Fjädringsrörelse och körbar integration återstår. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
 
+Mätverktygets provbildsläge kan nu följa en sträcka genom att ange reslängden i meter efter PNG-sökvägen. Godot 4.8 RC 2 renderade 61 lägen över 18 m i östra kurvan. Karosser, boggier, bälgar och gångplattor räknades om från sina vilolägen i varje bild. Banprovet gav samma axelavvikelser och mötesfrigång som före ändringen och golvprovet passerade. Provsekvensen körs separat från trafik- och spelarstyrningen. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

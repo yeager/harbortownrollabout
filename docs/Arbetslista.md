@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova fullängdsvagnens karosser, boggier och gångpassager i rörelse genom östra kurvan. Godot renderade 61 lägen över 18 m. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Rikta fullängdsvagnens boggier efter hjulaxlarnas spårpositioner. Största uppmätta avvikelse till spårmitt var 0,2 mm i Godot. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Prova gångplattornas golvstöd genom fullängdsvagnens båda leder från −45° till +45°. Godot-provet fann golv vid alla provpunkter. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).

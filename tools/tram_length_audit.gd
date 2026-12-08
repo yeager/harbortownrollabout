@@ -2,6 +2,7 @@ extends SceneTree
 ## Sample a stretched three-section tram envelope on the current routes.
 ## Pass an exported TramFullLength GLB after -- to also check shell outlines.
 ## Add a route name (main/return), offset in metres and output PNG to render a pose.
+## Append a positive travel distance to move through a sequence of poses.
 
 const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
@@ -52,7 +53,7 @@ func run() -> void:
 					points.append(Vector2(vertex.x,vertex.z))
 					shell_bottom = minf(shell_bottom,vertex.y)
 			body_profiles.append(Geometry2D.convex_hull(points))
-		if args.size() == 4:
+		if args.size() in [4,5]:
 			preview_model = model
 		else:
 			model.free()
@@ -89,40 +90,31 @@ func run() -> void:
 		var closest_full_offset := 0.0
 		var maximum_outline_overlap := 0.0
 		var minimum_vertical_gap := INF
+		if preview_model != null:
+			var travel := args[4].to_float() if args.size() == 5 else 0.0
+			await render_pose(game,preview_model,route,args[2].to_float(),travel,args[3])
+			return
 		for sample in ceili(span*4):
-			var offset := sample*.25 if preview_model == null else fposmod(args[2].to_float(),span)
+			var offset := sample*.25
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
 			var angle := first.basis.z.angle_to(second.basis.z)
-			var half_arc := inner_bogie_half_arc(route,offset,span)
-			var front := sample_track(route,offset+half_arc,span)
-			var rear := sample_track(route,offset-half_arc,span)
-			var middle_center := (front+rear)*.5
-			var middle_forward := rear.direction_to(front)
+			var pose := full_train_pose(route,offset,span)
+			var full_footprints: Array[Transform3D] = pose.footprints
+			var bogie_centers: Array[Vector3] = pose.bogie_centers
+			var body_axes: Array[Vector3] = pose.body_axes
+			var middle := full_footprints[0]
 			maximum_spacing_error = maxf(maximum_spacing_error,
-				absf(front.distance_to(rear)-INNER_BOGIE_SPACING))
-			var bogie_centers: Array[Vector3] = [rear,front]
-			var body_axes: Array[Vector3] = [middle_forward,middle_forward]
-			var full_footprints: Array[Transform3D] = [
-				Transform3D(Basis.looking_at(middle_forward),middle_center)]
-			for side: float in [-1.0,1.0]:
-				var middle_axis := middle_forward * side
-				var hinge := middle_center + middle_axis * HINGE_OFFSET
-				var bogie := outer_bogie_point(route,offset,span,hinge,side)
+				absf(bogie_centers[0].distance_to(bogie_centers[1])-INNER_BOGIE_SPACING))
+			for end in range(1,3):
+				var side := -1.0 if end == 1 else 1.0
+				var hinge := middle.origin-middle.basis.z*(side*HINGE_OFFSET)
 				maximum_spacing_error = maxf(maximum_spacing_error,
-					absf(bogie.distance_to(hinge)-HINGE_TO_OUTER_BOGIE))
-				var end_axis := (bogie-hinge).normalized()
-				full_footprints.append(Transform3D(Basis.looking_at(end_axis),
-					hinge+end_axis*END_BODY_REACH*.5))
-				bogie_centers.append(bogie)
-				body_axes.append(end_axis*side)
-				var full_angle := middle_axis.angle_to(end_axis)
+					absf(bogie_centers[end+1].distance_to(hinge)-HINGE_TO_OUTER_BOGIE))
+				var full_angle := (-middle.basis.z).angle_to(body_axes[end+1])
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
 					full_joint_location = hinge
-			if preview_model != null:
-				await render_pose(game,preview_model,route,full_footprints,args[3])
-				return
 			for bogie_index in bogie_centers.size():
 				var center := bogie_centers[bogie_index]
 				var rail_pose := bogie_pose(route,center,span)
@@ -208,8 +200,26 @@ func run() -> void:
 	audit_full_meetings(full_route_poses[0],full_route_poses[1],body_profiles)
 	game._finish_quit(false)
 
+func full_train_pose(route: Curve3D, offset: float, span: float) -> Dictionary:
+	var half_arc := inner_bogie_half_arc(route,offset,span)
+	var front := sample_track(route,offset+half_arc,span)
+	var rear := sample_track(route,offset-half_arc,span)
+	var center := (front+rear)*.5
+	var forward := rear.direction_to(front)
+	var bogie_centers: Array[Vector3] = [rear,front]
+	var body_axes: Array[Vector3] = [forward,forward]
+	var footprints: Array[Transform3D] = [Transform3D(Basis.looking_at(forward),center)]
+	for side: float in [-1.0,1.0]:
+		var hinge := center+forward*(side*HINGE_OFFSET)
+		var bogie := outer_bogie_point(route,offset,span,hinge,side)
+		var outward := hinge.direction_to(bogie)
+		footprints.append(Transform3D(Basis.looking_at(outward),hinge+outward*END_BODY_REACH*.5))
+		bogie_centers.append(bogie)
+		body_axes.append(outward*side)
+	return {"footprints":footprints,"bogie_centers":bogie_centers,"body_axes":body_axes}
+
 func render_pose(game: Node, model: Node3D, route: Curve3D,
-		footprints: Array[Transform3D], output: String) -> void:
+		offset: float, travel: float, output: String) -> void:
 	var tram = game.tram
 	for car: Node3D in tram.sections+tram.return_sections:
 		car.hide()
@@ -218,36 +228,63 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 	for layer in game.find_children("*","CanvasLayer",true,false):
 		layer.hide()
 	tram.add_child(model)
-	var body_names := ["Centre body","Trailing cab body","Leading cab body"]
-	for body in body_names.size():
-		var shell := model.find_child(body_names[body],true,false) as Node3D
-		shell.transform = exported_shell_pose(footprints[body],body)
-		for bogie: Node3D in shell.find_children("*motor bogie","Node3D",true,false):
-			var rail_pose := bogie_pose(route,tram.to_local(bogie.global_position),route.get_baked_length())
-			bogie.global_transform = tram.global_transform*rail_pose
-	var middle := footprints[0]
-	for part: Node3D in model.get_children():
-		var is_bellows := part.name.begins_with("Inter-car bellows")
-		if not is_bellows and not part.name.begins_with("Gangway bridge plate"):
-			continue
-		var side := signf(part.position.z)
-		var outer := exported_shell_pose(footprints[1 if side > 0 else 2],1 if side > 0 else 2)
-		part.transform = middle*part.transform
-		if is_bellows:
-			bend_bellows(part as MeshInstance3D,middle.basis,outer.basis,side)
-		else:
-			part.basis = bridge_plate_basis(middle.basis,outer.basis)
 
-	var target: Vector3 = tram.to_global(middle.origin)
-	game.camera.global_position = target + Vector3(15,18,14)
-	game.camera.look_at(target+Vector3.UP)
-	await RenderingServer.frame_post_draw
+	var shells: Array[Node3D] = []
+	var bogies: Array[Node3D] = []
+	var bogie_rest: Array[Transform3D] = []
+	for name in ["Centre body","Trailing cab body","Leading cab body"]:
+		var shell := model.find_child(name,true,false) as Node3D
+		shells.append(shell)
+		for bogie: Node3D in shell.find_children("*motor bogie","Node3D",true,false):
+			bogies.append(bogie)
+			bogie_rest.append(bogie.transform)
+
+	var passage_parts: Array[MeshInstance3D] = []
+	var passage_rest: Array[Transform3D] = []
+	var passage_meshes: Array[Mesh] = []
+	for part in model.get_children():
+		if part.name.begins_with("Inter-car bellows") or part.name.begins_with("Gangway bridge plate"):
+			passage_parts.append(part)
+			passage_rest.append(part.transform)
+			passage_meshes.append(part.mesh)
+
+	var span := route.get_baked_length()
+	var steps := ceili(maxf(0.0,travel)/.30)
+	for step in range(steps+1):
+		var distance := minf(step*.30,maxf(0.0,travel))
+		var pose := full_train_pose(route,offset+distance,span)
+		var footprints: Array[Transform3D] = pose.footprints
+		for body in shells.size():
+			shells[body].transform = exported_shell_pose(footprints[body],body)
+		for index in bogies.size():
+			var bogie := bogies[index]
+			bogie.transform = bogie_rest[index]
+			var rail_pose := bogie_pose(route,tram.to_local(bogie.global_position),span)
+			bogie.global_transform = tram.global_transform*rail_pose
+		var middle := footprints[0]
+		for index in passage_parts.size():
+			var part := passage_parts[index]
+			var rest := passage_rest[index]
+			var side := signf(rest.origin.z)
+			var body := 1 if side > 0 else 2
+			var outer := exported_shell_pose(footprints[body],body)
+			part.transform = middle*rest
+			if part.name.begins_with("Inter-car bellows"):
+				part.mesh = passage_meshes[index]
+				bend_bellows(part,middle.basis,outer.basis,side)
+			else:
+				part.basis = bridge_plate_basis(middle.basis,outer.basis)
+		var target: Vector3 = tram.to_global(middle.origin)
+		game.camera.global_position = target+Vector3(15,18,14)
+		game.camera.look_at(target+Vector3.UP)
+		await RenderingServer.frame_post_draw
+
 	var result := root.get_texture().get_image().save_png(output)
 	if result != OK:
 		push_error("Could not save tram preview.")
 		quit(1)
 		return
-	print("Rendered four-bogie tram pose to ",output)
+	print("Rendered %d full-length tram poses over %.1f m to %s" % [steps+1,travel,output])
 	game._finish_quit(false)
 
 func bridge_plate_basis(middle: Basis, outer: Basis) -> Basis:
