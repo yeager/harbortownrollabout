@@ -1248,6 +1248,8 @@ def build():
     red = material("Rear red light guides", (.67, .012, .022), .11, .26, .27)
     white = material("Cool white light guides", (.82, .93, 1.0), .04, .21, .5)
     alloy = material("Diamond cut alloy", (.52, .57, .60), .68, .25)
+    cabin_alloy = material("Cabin satin aluminium", (.31, .34, .36), .57, .46)
+    wheel_trim = material("Steering wheel satin graphite", (.043, .048, .052), .12, .48)
     soft_dashboard = material("Soft charcoal dashboard", (.024, .027, .030), 0, .72)
     upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
     display = material("Display glass", (.009, .032, .046), .08, .26, .15)
@@ -1363,13 +1365,13 @@ def build():
 
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
     dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), soft_dashboard, .093, root)
-    build_dashboard_vents(root,dashboard,soft_dashboard,alloy)
+    build_dashboard_vents(root,dashboard,soft_dashboard,cabin_alloy)
     cube("Portrait display surround", (0, -.641, 1.109), (.197, .068, .252), bezel, .024, root)
     # Nine-inch 4:3 panel in portrait orientation: 137.16 x 182.88 mm.
     display_diagonal=9*.0254
     cube("Portrait touchscreen", (0, -.603, 1.110),
          (display_diagonal*3/5, .014, display_diagonal*4/5), display, .008, root)
-    build_centre_controls(root,bezel,alloy)
+    build_centre_controls(root,bezel,cabin_alloy)
     cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
     cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
@@ -1380,16 +1382,16 @@ def build():
                         upholstery, .075, root)
             back.rotation_euler.x = -.10
             cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
-    build_door_trim(root,bezel,upholstery,alloy)
+    build_door_trim(root,bezel,upholstery,cabin_alloy)
     wheel_center = Vector((.45, -.464, 1.204))
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
     rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
     for angle in (0, pi, pi * 1.5):
         endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
-        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
+        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, wheel_trim, root)
     cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
-    build_tunnel_console(root,alloy)
+    build_tunnel_console(root,cabin_alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):
         cube("Drawer face", (side * .309, 2.126, 1.013), (.596, .035, .262), alloy, .018, root)

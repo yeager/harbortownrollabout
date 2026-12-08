@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 93/100 | Form 23/25, konstruktion 24/25, material 18/20, detaljer 20/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 94/100 | Form 23/25, konstruktion 24/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
 
 Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 
@@ -15,6 +15,10 @@ Förardisplayen har ett eget viloläge med nollvisning, hastighetsskala och en m
 De fyra ventilationsutblåsen sitter djupare i instrumentpanelen. Mittutblåsen flyttades in 23 mm och de yttre 10 mm. Metallramens sidokanter är 4 mm tjocka och justerflikarna är mindre. Första kontrollen hittade nära överlappande ytor vid gallrens öppningar. En justering av öppningarna tog bort överlappen. Konstruktion höjs från 23 till 24 av 25. [Referens för vertikala utblås och justerflikar](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90Hybrid_QuickGuide_MY20_ar-SA_TP30917/XC90Hybrid_QuickGuide_MY20_ar-SA_TP30917.pdf#page=34).
 
 Källan innehåller 529 nätdelar. Spelexporten innehåller 73 nätdelar, 36 material och 181 862 trianglar. Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 132 varningar gäller delade exporthörn, staplade UV-ytor på otexturerade material och dolda kontaktytor. De accepteras för den här exporten. Material- och trådvyer granskades i Blender. Mittpanelen och de yttre utblåsen granskades i Godot 4.8 RC 2, och sjukhusöverlämningen passerade.
+
+Kupéns dekorlister, utblåsramar, dörrhandtag och mittkonsol använder nu ett eget satinerat aluminiummaterial. Reglagens och fälgarnas material kan därför justeras oberoende. Rattens ekrar har en separat mattare grafitfinish. Kupén jämfördes i samma kameravinklar i Godot. Material höjs från 18 till 19 av 20. [Referens för metallinläggen i kupén](https://images.jazelc.com/uploads/galpinvolvo/2020-Volvo-XC90-Brochure.pdf#page=25).
+
+Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. De 136 exportvarningarna gäller 75 delade normal- och UV-sömmar, 41 staplade UV-ytor på otexturerade material och 20 dolda kontaktytor. Exporten har 75 nätdelar, 38 material och 181 862 trianglar. De två materialgrupperna tillkommer utan fler trianglar. Material- och trådvyer granskades och sjukhusöverlämningen passerade.
 
 ## Släckbil 711
 

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge akutläkarbilens kupélister och reglage en separat satinfinish och dämpa glansen på rattens ekrar. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
 - [x] Försänk akutläkarbilens fyra ventilationsutblås, tunna ut metallramarna och kontrollera källan och spelexporten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
 
 - [x] Ge akutläkarbilens förardisplay ett läsbart viloläge ovanför rattnavet och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
