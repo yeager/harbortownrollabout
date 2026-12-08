@@ -1635,6 +1635,7 @@ func _save_checkpoint() -> void:
 			"timber_loaded": timber_loaded,
 			"timber_delivered": timber_delivered,
 			"pump_fill": construction_site.pump_fill,
+			"harvest": harvest_landmark.checkpoint(),
 			"blower_lane_complete": blower_lane_complete,
 			"blower_snow_mask": work_vehicle_yard.blower_snow_mask(),
 			"sweeper_job_cleared": street_sweeper.job_cleared,
@@ -27895,6 +27896,7 @@ func _resume_road_checkpoint() -> void:
 		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
 	elif vehicle_index == BUCKET_TRUCK:
 		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
+	harvest_landmark.restore_checkpoint(road_checkpoint.get("harvest"))
 	_refresh_address_route_target(true)
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -29675,7 +29677,9 @@ func _refresh_ui() -> void:
 		var resume := start_button.get_parent().get_node_or_null("ResumeCheckpoint") as Button
 		if resume:
 			resume.text = tr("Resume")
-			if road_checkpoint.has("walk_position"):
+			var harvest: Variant = road_checkpoint.get("harvest")
+			var resuming_combine: bool = harvest is Dictionary and harvest.get("driving") == true
+			if road_checkpoint.has("walk_position") and not resuming_combine:
 				resume.text = tr("Continue walking") + " · " + tr(VEHICLE_NAMES_ALL[road_checkpoint.vehicle])
 	elif mode == "complete":
 		title_label.text = "All missions complete!"

@@ -64,6 +64,20 @@ func run() -> void:
 	farm.combine.transform = starting_pose
 	farm.drive_speed = 0.0
 	var reel_before_cut: Basis = farm.reel_pivot.basis
+	for frame in 180:
+		farm.advance(Vector2.UP, 1.0 / 60)
+	assert(farm.loaded > 0 and farm.loaded < farm.LOAD_TARGET)
+	var partial_pose: Transform3D = farm.combine.transform
+	var partial_crop: Dictionary = farm.harvested.duplicate()
+	game._save_checkpoint()
+	game = await reopen_game(game)
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.drive_speed == 0.0)
+	assert(farm.combine.transform.is_equal_approx(partial_pose))
+	assert(farm.harvested == partial_crop and farm.loaded == partial_crop.size())
+	assert(not farm.grate_beacon.visible)
+	if DisplayServer.get_name() != "headless":
+		_assert_crop_visibility(farm)
 	for frame in 1120:
 		farm.advance(Vector2.UP,1.0/60)
 		if farm.loaded == farm.LOAD_TARGET:
@@ -75,6 +89,12 @@ func run() -> void:
 		_assert_crop_visibility(farm)
 	assert(farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest and not game.phone.delivery_receipts.has(delivery_message))
+	var full_pose: Transform3D = farm.combine.transform
+	# Filling the hopper saves automatically before the player leaves the field.
+	game = await reopen_game(game)
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
+	assert(farm.combine.transform.is_equal_approx(full_pose))
 	game._change_seat()
 	assert(not farm.driving)
 	game._change_seat()
@@ -105,6 +125,11 @@ func run() -> void:
 	assert(game.wallet == coins_before_harvest + 15)
 	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	assert(game.phone.messages.count(delivery_message) == 1)
+	# Reload the automatic save without saving again after the delivery.
+	game = await reopen_game(game)
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
+	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	for frame in 30:
 		game._walk(1.0 / 60.0)
 	assert(farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
@@ -115,18 +140,24 @@ func run() -> void:
 	assert(farm.driving and farm.harvested.is_empty())
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
+	print("Combine restored a partial harvest, full hopper and paid delivery without repeating the payout.")
+	game._finish_quit(false)
+
+func reopen_game(game: Node) -> Node:
 	for player in game.find_children("*", "AudioStreamPlayer3D", true, false):
 		player.stop()
 	for player in game.find_children("*", "AudioStreamPlayer", true, false):
 		player.stop()
 	game.queue_free()
-	await create_timer(.4).timeout
-	game = load("res://main.tscn").instantiate()
-	root.add_child(game)
-	assert(game.wallet == coins_before_harvest + 15)
-	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
-	print("Combine boards, rolls forward and back on four wheels, harvests barley and delivers at Kornvik.")
-	game._finish_quit(false)
+	await process_frame
+	var reopened = load("res://main.tscn").instantiate()
+	root.add_child(reopened)
+	reopened.set_process(false)
+	reopened.set_physics_process(false)
+	var continue_button := reopened.find_child("ResumeCheckpoint", true, false) as Button
+	assert(continue_button != null)
+	continue_button.pressed.emit()
+	return reopened
 
 func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW

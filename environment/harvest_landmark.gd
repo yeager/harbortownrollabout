@@ -673,12 +673,57 @@ func can_board() -> bool:
 	return is_instance_valid(combine) and city.walker.visible and not city.scooter.visible \
 		and city.walker.global_position.distance_to(combine.global_position) < 7.0
 
+func checkpoint() -> Dictionary:
+	return {
+		"position": combine.position, "heading": combine.rotation.y,
+		"cells": harvested.keys(), "delivered": delivered, "driving": driving,
+	}
+
+func restore_checkpoint(saved: Variant) -> void:
+	if not saved is Dictionary or not saved.get("position") is Vector3 \
+			or not saved.get("heading") is float or not saved.get("cells") is Array \
+			or not saved.get("delivered") is bool or not saved.get("driving") is bool:
+		return
+	var position_in_field: Vector3 = saved.position
+	if not position_in_field.is_finite() or not is_finite(saved.heading) \
+			or not _can_drive_to(position_in_field) or not is_equal_approx(position_in_field.y, .005):
+		return
+	var cells: Array = saved.cells
+	if cells.size() > LOAD_TARGET or (saved.delivered and cells.size() != LOAD_TARGET):
+		return
+	var restored := {}
+	for cell in cells:
+		if not cell is Vector2i or cell.x < 0 or cell.x >= 16 or cell.y < 0 or cell.y >= 16 or restored.has(cell):
+			return
+		restored[cell] = true
+	_reset_barley()
+	harvested = restored
+	for cell: Vector2i in harvested:
+		_pose_cell(cell, false)
+	combine.position = position_in_field
+	combine.rotation.y = saved.heading
+	city.building_bounds[bounds_index] = combine.global_transform * vehicle_bounds
+	delivered = saved.delivered
+	loaded = 0 if delivered else harvested.size()
+	grate_beacon.visible = loaded == LOAD_TARGET
+	drive_speed = 0.0
+	driving = saved.driving and city.walker.visible and not city.scooter.visible
+
+func _reset_barley() -> void:
+	for cell: Vector2i in harvested:
+		_pose_cell(cell, true)
+	harvested.clear()
+
+func _pose_cell(cell: Vector2i, standing: bool) -> void:
+	for column in 10:
+		_pose_barley(cell.y, cell.x * 10 + column, standing)
+
+func _can_drive_to(point: Vector3) -> bool:
+	return DRIVING_AREA.has_point(Vector2(point.x, point.z)) and (point.x <= 18 or point.z <= 3.8)
+
 func board() -> void:
 	if delivered:
-		for key: Vector2i in harvested:
-			for column in 10:
-				_pose_barley(key.y,key.x*10+column,true)
-		harvested.clear()
+		_reset_barley()
 		delivered = false
 	driving = true
 	drive_speed = 0.0
@@ -701,8 +746,7 @@ func advance(keys: Vector2, delta: float) -> void:
 	combine.rotate_y(-keys.x * delta * .91 * signf(drive_speed))
 	var movement := -combine.basis.z * drive_speed * delta
 	var next := combine.position + movement
-	var point := Vector2(next.x,next.z)
-	if not DRIVING_AREA.has_point(point) or (next.x > 18 and next.z > 3.8):
+	if not _can_drive_to(next):
 		return
 	combine.position = next
 	city.building_bounds[bounds_index] = combine.global_transform * vehicle_bounds
@@ -724,10 +768,10 @@ func advance(keys: Vector2, delta: float) -> void:
 		city._reward_delivery(15)
 		city.phone.record_delivery("Barley delivered to Kornvik.", "")
 		city.phone.receive("Barley delivered to Kornvik.")
-		city._save_checkpoint()
 		loaded = 0
 		delivered = true
 		grate_beacon.hide()
+		city._save_checkpoint()
 
 func _cut_barley(point: Vector2) -> void:
 	if not HARVEST_AREA.has_point(point):
@@ -739,8 +783,8 @@ func _cut_barley(point: Vector2) -> void:
 		return
 	harvested[key] = true
 	loaded += 1
-	for column in 10:
-		_pose_barley(row,section*10+column,false)
+	_pose_cell(key, false)
 	if loaded == LOAD_TARGET:
 		grate_beacon.show()
 		city.phone.receive("Drive over the grain grate at Kornvik.")
+		city._save_checkpoint()
