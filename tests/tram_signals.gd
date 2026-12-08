@@ -22,6 +22,20 @@ func check() -> void:
 		if housings.size() != 3 or covers.size() != 3:
 			fail("A road signal is missing a moulded housing or service cover")
 			return
+		var optics := mast.find_children("Road signal unlit optic *", "MeshInstance3D", false, false)
+		var visors := mast.find_children("Signal sun visor *", "MeshInstance3D", false, false)
+		if optics.size() != 3 or visors.size() != 3:
+			fail("A road signal is missing one of its three optics or visors")
+			return
+		for index in 3:
+			var unlit := optics[index] as MeshInstance3D
+			var lit := head.lamps[index] as MeshInstance3D
+			var visor := visors[index] as MeshInstance3D
+			var diameter := (unlit.transform * unlit.get_aabb()).size
+			if absf(diameter.x-.200) > .001 or absf(diameter.y-.200) > .001 or lit.scale != unlit.scale \
+					or visor.position != unlit.position or visor.get_aabb().end.z <= .14:
+				fail("Road signal optics must have 200 mm lenses and aligned sun visors")
+				return
 		var spine := mast.get_node_or_null("Signal mounting spine") as MeshInstance3D
 		var clamps := mast.find_children("Signal mast clamp *", "Node3D", false, false)
 		if spine == null or clamps.size() != 2:

@@ -268,10 +268,14 @@ func _fit_vehicle_head_mount(mast: Node3D) -> void:
 				nut.position = Vector3(x,0,face*.085)
 				clamp.add_child(nut)
 
+const ROAD_SIGNAL_APERTURE := .200
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	get_parent()._make_roadside_solid("Signal mast",Vector3(.12,3.7,.12),Vector3.UP*1.85,Color("#777e78"),false,mast)
 	if visor_mesh == null:
 		visor_mesh = _make_visor()
+	if road_visor_mesh == null:
+		road_visor_mesh = _make_road_visor()
 	if bezel_mesh == null:
 		bezel_mesh = TorusMesh.new()
 		bezel_mesh.inner_radius = .136
@@ -279,6 +283,10 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		bezel_mesh.rings = 32
 		bezel_mesh.ring_segments = 8
 		bezel_mesh.material = get_parent()._material(Color("#4a504f"), .49)
+		road_bezel_mesh = bezel_mesh.duplicate() as TorusMesh
+		road_bezel_mesh.inner_radius = ROAD_SIGNAL_APERTURE*.5
+		road_bezel_mesh.outer_radius = .116
+		road_bezel_mesh.material = get_parent()._material(Color("#353b3b"), .59)
 	if housing_mesh == null:
 		housing_mesh = _moulded_signal_shell([
 			Vector3(.130,.131,-.246), Vector3(.149,.143,-.221),
@@ -322,14 +330,15 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			pos+Vector3(-.162,0,-.018), Color("#454947"), false, mast)
 		var bezel := MeshInstance3D.new()
 		bezel.name = "Signal lens retaining ring"
-		bezel.mesh = bezel_mesh
+		bezel.mesh = bezel_mesh if rail else road_bezel_mesh
 		bezel.position = pos
 		bezel.rotation.x = PI * .5
 		mast.add_child(bezel)
 		var glass := lens(mast,pos,colors[j])
 		glass.material_override = get_parent()._material((Color("#202426") if rail else colors[j].darkened(.79)),.33)
 		var visor := MeshInstance3D.new()
-		visor.mesh = visor_mesh
+		visor.name = "Signal sun visor %d" % j
+		visor.mesh = visor_mesh if rail else road_visor_mesh
 		mast.add_child(visor)
 		visor.position = pos
 		if rail:
@@ -345,6 +354,15 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			lamps.append(symbol)
 			continue
 		var lit := lens(mast,pos+Vector3.BACK*.002,colors[j])
+		lit.name = "Road signal lit optic %d" % j
+		glass.name = "Road signal unlit optic %d" % j
+		if road_lens_mesh == null:
+			road_lens_mesh = lens_mesh.duplicate() as SphereMesh
+			road_lens_mesh.rings = 15
+		for optic: MeshInstance3D in [glass,lit]:
+			optic.mesh = road_lens_mesh
+			optic.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.18)
+
 		if not lit_finishes.has(colors[j]):
 			var finish := ShaderMaterial.new()
 			finish.shader = preload("res://environment/signal_lens.gdshader")
@@ -361,6 +379,9 @@ var bezel_mesh: TorusMesh
 var hinge_mesh: CylinderMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
+var road_visor_mesh: ArrayMesh
+var road_bezel_mesh: TorusMesh
+var road_lens_mesh: SphereMesh
 var housing_mesh: ArrayMesh
 var mount_spine_mesh: ArrayMesh
 var mount_saddle_mesh: ArrayMesh
@@ -386,6 +407,31 @@ func _make_visor() -> ArrayMesh:
 			surface.set_normal(Vector3(corners[index].x,corners[index].y,0).normalized())
 			surface.add_vertex(corners[index])
 	return surface.commit()
+
+func _make_road_visor() -> ArrayMesh:
+	var rings: Array[PackedVector3Array] = []
+	for index in 48:
+		var angle := TAU*index/48
+		var radial := Vector3(cos(angle),sin(angle),0)
+		var projection := .015+.151*smoothstep(-.40,.72,radial.y)
+		rings.append(PackedVector3Array([
+			radial*.106+Vector3.BACK*.002,radial*.112+Vector3.BACK*.002,
+			radial*.111+Vector3.BACK*projection,radial*.105+Vector3.BACK*projection,
+		]))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in rings.size():
+		var from := rings[index]
+		var to := rings[(index+1)%rings.size()]
+		for band in from.size():
+			var next := (band+1)%from.size()
+			for vertex: Vector3 in [from[band],to[next],to[band],from[band],from[next],to[next]]:
+				surface.add_vertex(vertex)
+	surface.generate_normals()
+	var finish: StandardMaterial3D = get_parent()._material(Color("#1a1e1e"),.62)
+	var mesh := surface.commit()
+	mesh.surface_set_material(0,finish)
+	return mesh
 
 func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -> Array[Dictionary]:
 	var signals := _add_crossing(center,east_west)
