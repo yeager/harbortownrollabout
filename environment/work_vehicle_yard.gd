@@ -999,7 +999,7 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 		_box(cab, "Headlamp bezel %s" % side, Vector3(.35,.25,.08), Vector3(x*.76,.24,front-.078), FRAME)
 		_box(cab, "Headlamp lens %s" % x, Vector3(.255,.10,.04), Vector3(x*.76,.272,front-.131), WHITE)
 		_box(cab, "Running light strip", Vector3(.225,.028,.025), Vector3(x*.76,.196,front-.127), WHITE)
-		_box(cab, "Corner indicator", Vector3(.065,.065,.028), Vector3(x*.76+side*.15,.27,front-.12), AMBER)
+		_box(cab, "Corner indicator %s" % side, Vector3(.065,.065,.028), Vector3(x*.76+side*.15,.27,front-.12), AMBER)
 		var lower := Vector3(x*.21,.65,front-.015)
 		var upper := Vector3(x*.46,.95,front+.060)
 		_beam(cab, "Wiper %s" % side, lower, upper, .029,.025,FRAME)
@@ -1648,21 +1648,22 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 	rear_liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
 	_fit_lift_lower_body(parent, cab)
 	_round_lift_panel(cab.get_node("Recessed grille"), .024)
-	for piece: MeshInstance3D in cab.find_children("Headlamp*", "MeshInstance3D", false, false):
-		_round_lift_panel(piece, .017)
+	for piece: MeshInstance3D in cab.find_children("Headlamp lens*", "MeshInstance3D", false, false):
+		piece.hide()
+	for piece: MeshInstance3D in cab.find_children("Corner indicator*", "MeshInstance3D", false, false):
+		piece.hide()
+	for piece: MeshInstance3D in cab.find_children("Headlamp bezel*", "MeshInstance3D", false, false):
+		_round_lift_panel(piece, .023)
 	var grille := cab.get_node("Recessed grille") as MeshInstance3D
 	for slot in 19:
 		var x := (slot - 9) * .060
 		_box(grille, "Grille vertical rib", Vector3(.012,.222,.013), Vector3(x,0,-.026), Color("#32393d"))
 	for side in [-1,1]:
-		var x: float = side * .883
-		var lamp := _cylinder(cab, "Headlamp reflector", .039, .017, Vector3(x,.272,-1.167), STEEL, Vector3.FORWARD)
-		lamp.material_override = city._material(Color("#819199"), .23)
-		_cylinder(cab, "Headlamp projector", .027, .022, Vector3(x,.272,-1.174), WHITE, Vector3.FORWARD)
+		_build_lift_headlamp(cab, side)
 		var rear := _box(parent, "Rear combination lamp surround", Vector3(.27,.146,.060), Vector3(side*.915,.72,4.049), FRAME)
 		_round_lift_panel(rear, .022)
 		_box(parent, "Rear brake lens", Vector3(.12,.087,.015), Vector3(side*.976,.736,4.087), RED)
-		_box(parent, "Rear indicator lens", Vector3(.072,.087,.015), Vector3(side*.868,.736,4.087), AMBER)
+		_box(parent, "Rear indicator lens %s" % side, Vector3(.072,.087,.015), Vector3(side*.868,.736,4.087), AMBER)
 		_box(parent, "Rear reverse lens", Vector3(.142,.017,.015), Vector3(side*.934,.667,4.087), WHITE)
 	var dashboard := parent.get_node("Dashboard") as MeshInstance3D
 	var dashboard_sections: Array[PackedVector3Array] = []
@@ -1744,6 +1745,34 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 		pedal.rotation.x = -.35
 		for row in 3:
 			_box(pedal, "Pedal grip", Vector3(.071,.006,.007), Vector3(0,-.032+row*.032,.017), FRAME)
+
+func _build_lift_headlamp(cab: Node3D, side: int) -> void:
+	var center := Vector3(side * .883,.272,-1.162)
+	var gasket := _box(cab, "Headlamp gasket", Vector3(.279,.119,.021), center, TIRE)
+	_round_lift_panel(gasket, .009)
+	var reflector_finish: StandardMaterial3D = city._material(Color("#9baeb7"), .23)
+	reflector_finish.metallic = .88
+	for optic: Vector2 in [Vector2(-.052,.043), Vector2(.051,.035)]:
+		var at := center + Vector3(side * optic.x,0,-.013)
+		var well := _cylinder(cab, "Headlamp reflector", optic.y,.016, at, STEEL, Vector3.FORWARD)
+		well.material_override = reflector_finish
+		_cylinder(cab, "Headlamp optic seat", optic.y * .73,.008,
+			at + Vector3.FORWARD * .008, FRAME, Vector3.FORWARD)
+		_cylinder(cab, "Headlamp projector", optic.y * .50,.008,
+			at + Vector3.FORWARD * .014, Color("#d8e6e9"), Vector3.FORWARD)
+	var cover := _box(cab, "Clear headlamp cover %s" % side, Vector3(.258,.105,.009),
+		center + Vector3.FORWARD * .034, WHITE)
+	_round_lift_panel(cover, .004)
+	var clear: StandardMaterial3D = city._material(Color(.81,.91,.94,.24), .16)
+	clear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cover.material_override = clear
+	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var indicator_at := center + Vector3(side * .155,0,.005)
+	var indicator := _box(cab, "Front amber indicator %s" % side, Vector3(.053,.074,.025), indicator_at, AMBER)
+	_round_lift_panel(indicator, .010)
+	for rib in range(-1, 2):
+		_box(indicator, "Indicator lens ridge", Vector3(.035,.004,.006), Vector3(0,rib * .017,-.014),
+			Color("#e4a857"))
 
 func _build_lift_gauge(parent: Node3D, x: float, maximum: int, step: int) -> Node3D:
 	var centre := Vector3(x,1.614,-3.897)

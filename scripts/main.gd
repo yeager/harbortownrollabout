@@ -21924,6 +21924,9 @@ func _load_vehicle_model() -> void:
 		running_lights.emission_energy_multiplier = .65
 		for strip: MeshInstance3D in vehicle_model.find_children("Headlamp running strip*", "MeshInstance3D", true, false):
 			strip.set_surface_override_material(0, running_lights)
+	if vehicle_index == BUCKET_TRUCK:
+		for cover: MeshInstance3D in vehicle_model.find_children("Clear headlamp cover*", "MeshInstance3D", true, false):
+			beam_origins.append(ambulance.to_local(cover.global_position) + Vector3.FORWARD * .035)
 	if vehicle_index == PUCH_DAKOTA:
 		beam_origins.append(Vector3(0,.793,-.58))
 	if beam_origins.is_empty():

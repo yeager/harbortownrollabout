@@ -13,6 +13,15 @@ func run() -> void:
 	game.traffic_data.clear()
 	check_cab(game)
 	check_front_clearance(game.vehicle_model, game.front_knuckles)
+	var covers: Array[Node] = game.vehicle_model.find_children("Clear headlamp cover*", "MeshInstance3D", true, false)
+	assert(covers.size() == 2 and game.headlights.size() == 2)
+	for index in covers.size():
+		var lamp: SpotLight3D = game.headlights[index]
+		var expected: Vector3 = game.ambulance.to_local(covers[index].global_position) + Vector3.FORWARD * .035
+		assert(lamp.position.is_equal_approx(expected), "Each headlight beam must align with its clear cover.")
+	for side in [-1, 1]:
+		var indicator := game.vehicle_model.find_child("Front amber indicator %s" % side, true, false) as MeshInstance3D
+		assert(indicator != null and indicator.has_node("Amber flash"), "Each turn signal must use its modelled lens.")
 	var speed_pointer := game.vehicle_model.get_meta("lift_speed_pointer") as Node3D
 	var readout := game.vehicle_model.get_meta("lift_speed_readout") as Label3D
 	var rev_pointer := game.vehicle_model.get_meta("lift_rev_pointer") as Node3D
