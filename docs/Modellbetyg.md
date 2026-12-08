@@ -1,6 +1,76 @@
 # Modellbetyg
 
 
+## Täckning av fordonsgalleriet
+
+Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och galleriet lägger till 3 aktiviteter. Av de 61 posterna har 5 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
+
+| Galleri | Modell | Samlat modellbetyg |
+| ---: | --- | --- |
+| 1 | Ambulance | Återstår |
+| 2 | Police car | Återstår |
+| 3 | Fire engine | [Släckbil 711](#släckbil-711) |
+| 4 | BWM Y5 N70i | Återstår |
+| 5 | Taxi | Återstår |
+| 6 | Recovery truck | Återstår |
+| 7 | BWM M3 E33 | Återstår |
+| 8 | Volva 241 | Återstår |
+| 9 | Saav 97 | Återstår |
+| 10 | Teslo Model Z | Återstår |
+| 11 | City bus | [Stadsbuss 74](#stadsbuss-74) |
+| 12 | Snowmobile | Återstår |
+| 13 | Volva HT-6 police SUV | Återstår |
+| 14 | Porsje GT5RS | Återstår |
+| 15 | Ice cream van | Återstår |
+| 16 | Mino Kuper S | Återstår |
+| 17 | Pusch Dakotta | Återstår |
+| 18 | Monster truck | Återstår |
+| 19 | A-tractor | Återstår |
+| 20 | Classic cruiser | Återstår |
+| 21 | Volva L91 wheel loader | Återstår |
+| 22 | Farm tractor | Återstår |
+| 23 | Food truck | Återstår |
+| 24 | Ride-on mower | Återstår |
+| 25 | Garbage truck | Återstår |
+| 26 | Norrsjö Shoppa | Återstår |
+| 27 | DAM pickup | Återstår |
+| 28 | Audo Sport Kvattro | Återstår |
+| 29 | Fait Multum | Återstår |
+| 30 | Vovlo 434 | Återstår |
+| 31 | Voksmark Passaro | Återstår |
+| 32 | Tipper truck | Återstår |
+| 33 | Bulldozer | Återstår |
+| 34 | Merseda SLS | Återstår |
+| 35 | Asphalt paver | Återstår |
+| 36 | Concrete mixer | Återstår |
+| 37 | Ladder truck | Återstår |
+| 38 | Road milling machine | Återstår |
+| 39 | Road marking truck | Återstår |
+| 40 | Vacuum truck | Återstår |
+| 41 | Snow blower | Återstår |
+| 42 | Timber truck | Återstår |
+| 43 | Concrete pump truck | Återstår |
+| 44 | Street sweeper | Återstår |
+| 45 | Foord Modell T | Återstår |
+| 46 | Lamborgini Aventaro | Återstår |
+| 47 | Porsje 911 Turbå ’86 | Återstår |
+| 48 | Willis Jip | Återstår |
+| 49 | Bentli Continentale GT | Återstår |
+| 50 | Adrio Matrex 670 SL | Återstår |
+| 51 | Viarello Huntsman 350 Pro 4×4 | Återstår |
+| 52 | Peterbild 379 | Återstår |
+| 53 | Adrio Matrex with Airstrim Globetour | Återstår |
+| 54 | Chevray G-20 Midnight Canyon | Återstår |
+| 55 | Teslo Sybertrak | Återstår |
+| 56 | Bucket truck | [Kranbil med arbetskorg](#kranbil-med-arbetskorg) |
+| 57 | Emergency doctor car | [Akutläkarbil](#akutläkarbil-volva-ht-9) |
+| 58 | Container truck | [Containerlastbil](#containerlastbil-med-krokväxlare) |
+| 59 | Volva HT-16 tracked excavator | Återstår |
+| 60 | Tram | Återstår |
+| 61 | Motorboat | Återstår |
+
+Polisbåten och Trionn 530 byggs utanför fordonsgalleriet och behöver egna granskningsposter. Byggnader, möbler och övriga stadsobjekt behöver också en inventering för betygsättning. [Stadens placeringsgranskning](verification/city-placement-20261208.md) dokumenterar frigång och överlapp.
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

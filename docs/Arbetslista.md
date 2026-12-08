@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Stäm av fordonsgalleriet mot modellbetygen. Inventeringen täcker 61 galleriposter och länkar de fem samlade betygen. Övriga fordonsbetyg och inventeringen av stadsobjekt återstår under punkt 31. [Täckning av fordonsgalleriet](Modellbetyg.md#täckning-av-fordonsgalleriet).
 - [x] Anpassa övergångsarmaturens kåpa till 200 × 650 mm och dra ut linsfältet. Signalprovet mäter kåpan och kontrollerar att stolpfästet lämnar linserna fria. [Modellbedömning 99/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Ge övergångsarmaturen pulverlackerad kåpa, gummipackning och borstade metallås. Ytorna granskades i Godot och signalprovet passerade. [Modellbedömning 98/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Modellera övergångsarmaturens lock, packning och sidolås. Kontrollera skarven i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#armatur-vid-övergångsställe).
