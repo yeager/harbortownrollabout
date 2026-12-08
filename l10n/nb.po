@@ -2855,3 +2855,66 @@ msgstr "Rygg litt så trafikken kan komme forbi."
 
 msgid "Sjöstaden Garage"
 msgstr "Sjöstaden bilverksted"
+
+msgid "3D resolution"
+msgstr "3D-oppløsning"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantutjevning (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Kantutjevning i etterbehandling"
+
+msgid "Texture filtering"
+msgstr "Teksturfiltrering"
+
+msgid "Frame rate limit"
+msgstr "Bildefrekvensgrense"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikal synk (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Solskygger"
+
+msgid "Light glow"
+msgstr "Lysglød"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktskygger (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikkstandard"
+
+msgid "Reset graphics details"
+msgstr "Tilbakestill grafikkdetaljer"
+
+msgid "Unlimited"
+msgstr "Ubegrenset"
+
+msgid "On"
+msgstr "På"
+
+msgid "%d FPS"
+msgstr "%d bilder/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

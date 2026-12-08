@@ -2785,3 +2785,66 @@ msgstr "Backa lite så att trafiken kan komma förbi."
 
 msgid "Sjöstaden Garage"
 msgstr "Sjöstadens bilverkstad"
+
+msgid "3D resolution"
+msgstr "3D-upplösning"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantutjämning (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Kantutjämning i efterhand"
+
+msgid "Texture filtering"
+msgstr "Texturfiltrering"
+
+msgid "Frame rate limit"
+msgstr "Bildfrekvensgräns"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikal synk (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Solskuggor"
+
+msgid "Light glow"
+msgstr "Ljusglöd"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktskuggor (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikstandard"
+
+msgid "Reset graphics details"
+msgstr "Återställ grafikdetaljer"
+
+msgid "Unlimited"
+msgstr "Obegränsad"
+
+msgid "On"
+msgstr "På"
+
+msgid "%d FPS"
+msgstr "%d bild/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

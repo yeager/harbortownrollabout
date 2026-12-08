@@ -2870,3 +2870,66 @@ msgstr "Recule un peu pour laisser passer les autres véhicules."
 
 msgid "Sjöstaden Garage"
 msgstr "Garage de Sjöstaden"
+
+msgid "3D resolution"
+msgstr "Résolution 3D"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Anticrénelage (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Anticrénelage en post-traitement"
+
+msgid "Texture filtering"
+msgstr "Filtrage des textures"
+
+msgid "Frame rate limit"
+msgstr "Limite d’images par seconde"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Synchronisation verticale (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Ombres du soleil"
+
+msgid "Light glow"
+msgstr "Halo lumineux"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Ombres de contact (SSAO)"
+
+msgid "Graphics default"
+msgstr "Graphismes par défaut"
+
+msgid "Reset graphics details"
+msgstr "Réinitialiser les détails graphiques"
+
+msgid "Unlimited"
+msgstr "Illimitée"
+
+msgid "On"
+msgstr "Activé"
+
+msgid "%d FPS"
+msgstr "%d i/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

@@ -38,3 +38,7 @@ De 18 replikerna omfattar hälsningar, småprat och uppdragen med den borttappad
 Om både den regionala och grundspråkets låtlista saknas spelar radion engelska låtar. Vid språkbyte med radion på hörs ett kort stationsrop för de fem språk som har en sådan inspelning.
 
 De syntetiserade rösterna använder Piper-modellerna Thorsten (tyska), DaveFX (spanska), Harri (finska), Talesyntese (norska) och SIWIS (franska), alla i medium-version. Den franska rösten bygger på SIWIS French Speech Synthesis Database med licensen [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [SIWIS-dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) · [Pipers röstmodeller](https://huggingface.co/rhasspy/piper-voices)
+
+## Inställningar
+
+Lägg fliktitlar, reglageetiketter, val, hjälptexter och tillgänglighetsnamn i katalogerna. För kontroller som behöver uppdateras uttryckligen vid språkbyte använder inställningsdialogen `_refresh_settings_language()`. Provet `tests/settings_localization.gd` byter språk i samma spelinstans och kontrollerar att grafikvalet behålls.

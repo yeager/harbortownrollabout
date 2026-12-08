@@ -37,6 +37,8 @@ Choose **Linux tar.gz** from the table above. In Desktop Mode, extract it into y
 
 The game defaults to **Compatibility (OpenGL)**. If streets or objects turn light blue while using another graphics mode, select **Compatibility (OpenGL)** under **Settings → Graphics** and restart the game. In Swedish, the option is **Inställningar → Grafik → Kompatibilitet (OpenGL)**.
 
+Under **Settings → Graphics**, change the 3D resolution, MSAA, texture filtering, frame rate limit, V-Sync, sun shadows and light glow while the game is running. Lowering the 3D resolution keeps the menus and text at their normal resolution. Forward+ and Mobile also offer post-process antialiasing. Forward+ adds contact shadows and offers TAA when temporal upscaling is off. **Reset graphics details** restores the rendering mode’s defaults. Changing the rendering mode still requires a restart.
+
 If preview **v0.1.3-ci.10** closes before the menu appears on Steam Deck, create an `override.cfg` file in the folder with `harbortown` and `harbortown.pck`. Add these settings and start the game again.
 
 ```ini

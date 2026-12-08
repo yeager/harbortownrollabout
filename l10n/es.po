@@ -2862,3 +2862,66 @@ msgstr "Da marcha atrás un poco para dejar pasar al tráfico."
 
 msgid "Sjöstaden Garage"
 msgstr "Taller de Sjöstaden"
+
+msgid "3D resolution"
+msgstr "Resolución 3D"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Suavizado de bordes (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Suavizado en posprocesado"
+
+msgid "Texture filtering"
+msgstr "Filtrado de texturas"
+
+msgid "Frame rate limit"
+msgstr "Límite de fotogramas"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Sincronización vertical (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Sombras del sol"
+
+msgid "Light glow"
+msgstr "Resplandor de luces"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Sombras de contacto (SSAO)"
+
+msgid "Graphics default"
+msgstr "Gráficos predeterminados"
+
+msgid "Reset graphics details"
+msgstr "Restablecer detalles gráficos"
+
+msgid "Unlimited"
+msgstr "Sin límite"
+
+msgid "On"
+msgstr "Activado"
+
+msgid "%d FPS"
+msgstr "%d FPS"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

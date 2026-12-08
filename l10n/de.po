@@ -2872,3 +2872,66 @@ msgstr "Fahr ein Stück zurück, damit die anderen vorbeikommen."
 
 msgid "Sjöstaden Garage"
 msgstr "Autowerkstatt Sjöstaden"
+
+msgid "3D resolution"
+msgstr "3D-Auflösung"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantenglättung (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Nachträgliche Kantenglättung"
+
+msgid "Texture filtering"
+msgstr "Texturfilterung"
+
+msgid "Frame rate limit"
+msgstr "Bildratenlimit"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikale Synchronisation (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Sonnenschatten"
+
+msgid "Light glow"
+msgstr "Lichtschein"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktschatten (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikstandard"
+
+msgid "Reset graphics details"
+msgstr "Grafikdetails zurücksetzen"
+
+msgid "Unlimited"
+msgstr "Unbegrenzt"
+
+msgid "On"
+msgstr "An"
+
+msgid "%d FPS"
+msgstr "%d FPS"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

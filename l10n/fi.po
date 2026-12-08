@@ -2851,3 +2851,66 @@ msgstr "Peruuta hieman, jotta muut pääsevät ohi."
 
 msgid "Sjöstaden Garage"
 msgstr "Sjöstadenin autokorjaamo"
+
+msgid "3D resolution"
+msgstr "3D-tarkkuus"
+
+msgid "Edge smoothing (MSAA)"
+msgstr "Reunojen pehmennys (MSAA)"
+
+msgid "Post-process smoothing"
+msgstr "Jälkikäsittelyn pehmennys"
+
+msgid "Texture filtering"
+msgstr "Tekstuurien suodatus"
+
+msgid "Frame rate limit"
+msgstr "Kuvataajuuden raja"
+
+msgid "Vertical sync (V-Sync)"
+msgstr "Pystytahdistus (V-Sync)"
+
+msgid "Sun shadows"
+msgstr "Auringon varjot"
+
+msgid "Light glow"
+msgstr "Valon hehku"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kosketusvarjot (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafiikan oletus"
+
+msgid "Reset graphics details"
+msgstr "Palauta grafiikan yksityiskohdat"
+
+msgid "Unlimited"
+msgstr "Rajoittamaton"
+
+msgid "On"
+msgstr "Päällä"
+
+msgid "%d FPS"
+msgstr "%d kuvaa/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"

@@ -622,7 +622,9 @@ var arriving_passenger: Node3D
 var passenger: Node3D
 var seat_button: Button
 var vehicle_index := 0
+const SETTINGS_TABS := ["Graphics", "Sound", "Driving", "World", "Language", "Gamepad"]
 var renderer_choices := GridContainer.new()
+var graphics_quality := preload("res://scripts/graphics_quality.gd").new()
 var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := {
@@ -1184,6 +1186,7 @@ func _ready() -> void:
 		get_viewport().scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale=.75
 		get_viewport().msaa_3d=Viewport.MSAA_DISABLED
+	graphics_quality.capture(get_window(), RenderingServer.get_current_rendering_method())
 	_load_preferences()
 	add_child(weather)
 	wardrobe.update(weather.season, weather.intensity)
@@ -1942,26 +1945,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(renderer_choices):
 		if evening_parade.hunting:
 			evening_parade.refresh_signs(self)
-		var settings_dialog := get_node_or_null("GameSettings") as AcceptDialog
-		if settings_dialog:
-			settings_dialog.title = tr("Settings")
-			settings_dialog.ok_button_text = tr("Close settings")
+		_refresh_settings_language()
 		if bubble_time > 0 and not speech_key.is_empty() and speech_locale != TranslationServer.get_locale():
 			_say(greeting.get_parent(), speech_key, speech_clip)
 		_translate_boule_controls()
-		renderer_choices.accessibility_name = tr("Graphics mode")
-		game_volume_slider.accessibility_name = tr("Game volume")
-		var pad_sliders := {
-			"GamepadDeadzone": "Left stick dead zone",
-			"GamepadCameraDeadzone": "Right stick dead zone",
-			"GamepadTriggerDeadzone": "Trigger dead zone",
-			"GamepadCameraSpeed": "Gamepad camera speed",
-		}
-		for slider_name in pad_sliders:
-			var slider := find_child(slider_name, true, false) as HSlider
-			if slider:
-				slider.accessibility_name = tr(pad_sliders[slider_name])
-		traffic_volume_slider.accessibility_name = tr("Traffic sirens")
 		for tile: Button in vehicle_selector.get_children():
 			tile.accessibility_name = tr(tile.text)
 			tile.tooltip_text = tile.accessibility_name
@@ -4105,6 +4092,7 @@ func _build_world() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 24.0 if OS.get_environment("SteamDeck") == "1" else 45.0
 	add_child(sun)
+	graphics_quality.apply_lighting(city_sun, city_env)
 	var fill := OmniLight3D.new()
 	city_fill = fill
 	fill.position = Vector3(0, 10, 0)
@@ -24928,9 +24916,10 @@ func _build_overlay() -> void:
 	dialog.transient = true
 	add_child(dialog)
 	var tabs := TabContainer.new()
+	tabs.name = "SettingsTabs"
 	dialog.add_child(tabs)
 	var pages: Array[VBoxContainer] = []
-	for title in ["Graphics", "Sound", "Driving", "World", "Language", "Gamepad"]:
+	for title in SETTINGS_TABS:
 		var page := VBoxContainer.new()
 		page.alignment = BoxContainer.ALIGNMENT_CENTER
 		page.add_theme_constant_override("separation",12)
@@ -25175,7 +25164,7 @@ func _build_overlay() -> void:
 	renderer_choices.columns = 2
 	renderer_choices.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	renderer_choices.name = "RendererChoice"
-	renderer_choices.accessibility_name = tr("Graphics mode")
+	_set_settings_accessibility(renderer_choices, "Graphics mode")
 	var methods := ["gl_compatibility","mobile","forward_plus","fsr2"]
 	var captions := ["Compatibility (OpenGL)", "Mobile", "Forward+", "Forward+ · AMD FSR 2.2"]
 	var supports_dlss := _engine_supports_dlss_mode() and _active_renderer_reports_dlss()
@@ -25223,6 +25212,7 @@ func _build_overlay() -> void:
 		_save_preferences()
 	)
 	pages[0].add_child(shadow_choice)
+	_build_graphics_quality_settings(pages[0])
 	var save_renderer := func(index: int):
 		var fsr: bool = methods[index]=="fsr2"
 		var dlss: bool = methods[index]=="dlss"
@@ -25242,7 +25232,8 @@ func _build_overlay() -> void:
 		var tile := _button(captions[index], 180)
 		if methods[index] == "dlss":
 			tile.text = "NVIDIA DLSS"
-			tile.tooltip_text = captions[index]
+			tile.set_meta("settings_tooltip", captions[index])
+			tile.tooltip_text = tr(captions[index])
 		var icon := AtlasTexture.new()
 		icon.atlas = preload("res://branding/graphics-modes.svg")
 		icon.region = Rect2(index*32,0,32,32)
@@ -25324,7 +25315,8 @@ func _build_overlay() -> void:
 	pages[2].add_child(street_names)
 	var red_lights := CheckButton.new()
 	red_lights.text = "Allow driving through red lights"
-	red_lights.tooltip_text = "Red means stop. Orange means slow down. Green means go."
+	red_lights.set_meta("settings_tooltip", "Red means stop. Orange means slow down. Green means go.")
+	red_lights.tooltip_text = tr(red_lights.get_meta("settings_tooltip"))
 	red_lights.accessibility_description = red_lights.tooltip_text
 	red_lights.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	red_lights.button_pressed = allow_red_lights
@@ -25348,7 +25340,7 @@ func _build_overlay() -> void:
 	volume_label.text = "Game volume"
 	volume_row.add_child(volume_label)
 	var volume := game_volume_slider
-	volume.accessibility_name = tr("Game volume")
+	_set_settings_accessibility(volume, "Game volume")
 	volume.custom_minimum_size.x = 180
 	volume.max_value = 100
 	volume.step = 5
@@ -25362,7 +25354,7 @@ func _build_overlay() -> void:
 	traffic_volume_label.text = "Traffic sirens"
 	traffic_volume_row.add_child(traffic_volume_label)
 	var traffic_volume := traffic_volume_slider
-	traffic_volume.accessibility_name = tr("Traffic sirens")
+	_set_settings_accessibility(traffic_volume, "Traffic sirens")
 	traffic_volume.custom_minimum_size.x = volume.custom_minimum_size.x
 	traffic_volume.max_value = 100
 	traffic_volume.step = 5
@@ -25385,7 +25377,7 @@ func _build_overlay() -> void:
 		row.add_child(caption)
 		var slider := HSlider.new()
 		slider.name = channel + "Volume"
-		slider.accessibility_name = channel
+		_set_settings_accessibility(slider, channel)
 		slider.custom_minimum_size.x = 180
 		slider.step = 5
 		slider.value = radio_ducking if channel == "Lower radio during speech" else _channel_volume(channel)
@@ -27279,6 +27271,94 @@ func _apply_gamepad_deadzone() -> void:
 	InputMap.action_set_deadzone("pad_accelerate", gamepad_trigger_deadzone)
 	InputMap.action_set_deadzone("pad_brake", gamepad_trigger_deadzone)
 
+func _set_settings_accessibility(control: Control, key: String) -> void:
+	control.set_meta("settings_accessibility_key", key)
+	control.accessibility_name = tr(key)
+
+func _graphics_option_caption(key: String, option: int, caption: String) -> String:
+	if option > 0 and key == "frame_limit":
+		return tr("%d FPS") % option
+	if option > 0 and key == "render_scale":
+		return tr("%d%%") % option
+	return tr(caption)
+
+func _refresh_settings_language() -> void:
+	var settings := get_node_or_null("GameSettings") as AcceptDialog
+	if not settings:
+		return
+	settings.title = tr("Settings")
+	settings.ok_button_text = tr("Close settings")
+	var tabs := settings.get_node_or_null("SettingsTabs") as TabContainer
+	if tabs:
+		for index in mini(tabs.get_tab_count(), SETTINGS_TABS.size()):
+			tabs.set_tab_title(index, tr(SETTINGS_TABS[index]))
+	for control: Control in settings.find_children("*", "Control", true, false):
+		if control.has_meta("settings_percentage_slider"):
+			var slider := control.get_node(control.get_meta("settings_percentage_slider")) as HSlider
+			(control as Label).text = tr("%d%%") % int(slider.value)
+		if control.has_meta("settings_accessibility_key"):
+			control.accessibility_name = tr(control.get_meta("settings_accessibility_key"))
+		if control.has_meta("settings_tooltip"):
+			control.tooltip_text = tr(control.get_meta("settings_tooltip"))
+			control.accessibility_description = control.tooltip_text
+	var grid := settings.find_child("GraphicsQuality", true, false) as GridContainer
+	if not grid:
+		return
+	for control in grid.get_children():
+		var choice := control as OptionButton
+		if not choice:
+			continue
+		var key := String(choice.name)
+		for index in choice.item_count:
+			var option: Array = graphics_quality.choices(key)[index]
+			choice.set_item_text(index, _graphics_option_caption(key, option[0], option[1]))
+
+func _build_graphics_quality_settings(page: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.name = "GraphicsQuality"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 8)
+	page.add_child(grid)
+	var controls: Array[OptionButton] = []
+	for key: String in graphics_quality.OPTIONS:
+		if not graphics_quality.supports(key):
+			continue
+		var label := Label.new()
+		label.text = graphics_quality.OPTIONS[key][0]
+		grid.add_child(label)
+		var choice := OptionButton.new()
+		choice.name = key
+		choice.custom_minimum_size = Vector2(158, 36)
+		_set_settings_accessibility(choice, label.text)
+		for option: Array in graphics_quality.choices(key):
+			var value: int = option[0]
+			choice.add_item(_graphics_option_caption(key, value, option[1]), value if value >= 0 else 999)
+		choice.select(maxi(0, choice.get_item_index(graphics_quality.values.get(key, 999))))
+		grid.add_child(choice)
+		controls.append(choice)
+		choice.item_selected.connect(func(index: int):
+			graphics_quality.select(key, choice.get_item_id(index))
+			graphics_quality.apply_viewport(get_window())
+			graphics_quality.apply_lighting(city_sun, city_env)
+			_save_preferences()
+		)
+	var reset := Button.new()
+	reset.name = "ResetGraphicsQuality"
+	reset.text = "Reset graphics details"
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	reset.pressed.connect(func():
+		for key: String in graphics_quality.OPTIONS:
+			graphics_quality.select(key, graphics_quality.DEFAULT)
+		for choice in controls:
+			choice.select(0)
+		graphics_quality.apply_viewport(get_window())
+		graphics_quality.apply_lighting(city_sun, city_env)
+		_save_preferences()
+	)
+	page.add_child(reset)
+
 func _build_gamepad_settings(page: VBoxContainer) -> HSlider:
 	var deadzone := HSlider.new()
 	deadzone.name = "GamepadDeadzone"
@@ -27339,10 +27419,11 @@ func _build_gamepad_settings(page: VBoxContainer) -> HSlider:
 		label.text = caption
 		var slider: HSlider = sliders[caption]
 		var value_label := Label.new()
-		value_label.text = "%d%%" % slider.value
+		value_label.text = tr("%d%%") % int(slider.value)
+		value_label.set_meta("settings_percentage_slider", NodePath("../" + String(slider.name)))
 		value_label.custom_minimum_size.x = 58
-		slider.value_changed.connect(func(value: float): value_label.text = "%d%%" % value)
-		slider.accessibility_name = tr(caption)
+		slider.value_changed.connect(func(value: float): value_label.text = tr("%d%%") % int(value))
+		_set_settings_accessibility(slider, caption)
 		slider.focus_mode = Control.FOCUS_ALL
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.custom_minimum_size.x = 140
@@ -27434,6 +27515,9 @@ func _load_preferences() -> void:
 	gamepad_invert_x = config.get_value("gamepad", "invert_x", false) == true
 	gamepad_invert_y = config.get_value("gamepad", "invert_y", false) == true
 	_apply_gamepad_deadzone()
+	graphics_quality.load_preferences(config)
+	graphics_quality.apply_viewport(get_window())
+	graphics_quality.apply_lighting(city_sun, city_env)
 	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", OS.get_environment("SteamDeck") != "1") == true
 	if not loaded:
 		return
@@ -27477,6 +27561,7 @@ func _save_preferences() -> void:
 	config.set_value("accessibility", "large_text", large_text)
 	config.set_value("graphics", "long_view_distance", long_view_distance)
 	config.set_value("graphics", "streetlamp_shadows", streetlamp_shadows)
+	graphics_quality.save_preferences(config)
 	config.set_value("player","alma",play_as_alma)
 	config.set_value("player","separate_profiles",separate_profiles)
 	_store_player_progress(config, _profile_section())

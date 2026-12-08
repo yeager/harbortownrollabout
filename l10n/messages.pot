@@ -2784,3 +2784,66 @@ msgstr ""
 
 msgid "Sjöstaden Garage"
 msgstr ""
+
+msgid "3D resolution"
+msgstr ""
+
+msgid "Edge smoothing (MSAA)"
+msgstr ""
+
+msgid "Post-process smoothing"
+msgstr ""
+
+msgid "Texture filtering"
+msgstr ""
+
+msgid "Frame rate limit"
+msgstr ""
+
+msgid "Vertical sync (V-Sync)"
+msgstr ""
+
+msgid "Sun shadows"
+msgstr ""
+
+msgid "Light glow"
+msgstr ""
+
+msgid "Contact shadows (SSAO)"
+msgstr ""
+
+msgid "Graphics default"
+msgstr ""
+
+msgid "Reset graphics details"
+msgstr ""
+
+msgid "Unlimited"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "%d FPS"
+msgstr ""
+
+msgid "%d%%"
+msgstr ""
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr ""
+
+msgid "NVIDIA DLSS"
+msgstr ""
+
+msgid "Forward+"
+msgstr ""
+
+msgid "FXAA"
+msgstr ""
+
+msgid "SMAA"
+msgstr ""
+
+msgid "TAA"
+msgstr ""
