@@ -543,12 +543,23 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 	game._process(.15)
 	assert(absf(game.bus_door_hinges[0].rotation.y) > opening_angle)
 	var stop_pose: Transform3D = game.ambulance.transform
+	var depart_angle: float = absf(game.bus_door_hinges[0].rotation.y)
 	game.mouse_gas = true
 	game._drive(.02)
-	game.mouse_gas = false
+	assert(game.ambulance.transform.is_equal_approx(stop_pose) and is_zero_approx(game.speed))
+	assert(check_door_angles(game, depart_angle) and game.bus_door_time <= game.BUS_DOOR_SWING_TIME)
+	game._process(game.bus_door_time * .5)
+	assert(absf(game.bus_door_hinges[0].rotation.y) < depart_angle)
+	assert(game.ambulance.transform.is_equal_approx(stop_pose) and is_zero_approx(game.speed))
+	for frame in 60:
+		game._process(.01)
+		if is_zero_approx(game.bus_door_time):
+			break
 	assert(is_zero_approx(game.bus_door_time))
 	for hinge: Node3D in game.bus_door_hinges:
 		assert(is_zero_approx(hinge.rotation.y))
+	assert(game.speed > 0.0)
+	game.mouse_gas = false
 	game.ambulance.transform = stop_pose
 	game.speed = 0.0
 	if not check_departure_indicator(game):

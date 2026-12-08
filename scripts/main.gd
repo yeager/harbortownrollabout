@@ -2529,9 +2529,17 @@ func _drive(delta: float) -> void:
 	if not _world_controls_available() or paint_menu.visible:
 		throttle = 0.0
 		steer_input = 0.0
-	if bus_door_time > 0.0 and (not is_zero_approx(throttle) or absf(speed) > .2):
-		bus_door_time = 0.0
-		_pose_bus_doors()
+	if bus_door_time > 0.0:
+		if not is_zero_approx(throttle):
+			# Reverse an opening door at its current angle or start closing a fully open door.
+			bus_door_time = minf(minf(bus_door_time, BUS_DOOR_CYCLE - bus_door_time), BUS_DOOR_SWING_TIME)
+			_pose_bus_doors()
+		if bus_door_time > 0.0:
+			speed = 0.0
+			_update_road_speed_needles(0.0)
+			if player_brake_lens:
+				_set_rear_lights(player_brake_lens, true)
+			return
 	var road_cover := _road_coverage()
 	var road_snow := road_cover.x * (1.0-.55*road_cover.y)
 	var winter_tyres: bool = VEHICLE_SCENES_ALL[vehicle_index] in winter_tyre_models
