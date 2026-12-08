@@ -12,4 +12,11 @@ Användarens bilder styr hyttens färg, den öppna lastväxlarramen och containe
 
 Godot 4.8 RC 2 körde lastbilen från fordonsvalet, inklusive framåt, styrning, bromsning och backning. Uppdragstestet kontrollerade tillfarten, upphämtningsmarkören, lastning, lastens infästning, lossning, belöning och omstart. Lastningen granskades visuellt i spelet. Hämtning och lämning ligger i varsin ruta på terminalen, med gemensam infart.
 
-Hytten återanvänder spelets grundmodell för arbetslastbilar. Modellens detaljbetyg och en separat förarpassning för Axel och Alma återstår.
+## Förarplats
+
+Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och bälteslås. Räfflade gummimattor, formade dörrpaneler med armstöd och en vinklad mittkonsol ingår. Axel och Alma använder varsin sittställning. Spelet mätte 108 mm över Axels huvud och 147 mm över Almas. Testet kontrollerade även kontakten mellan sits och höft, båda fötternas kontakt med mattan och handflatornas grepp om ratten.
+
+- [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
+- [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
+
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 84/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).

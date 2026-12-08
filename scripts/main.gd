@@ -28911,7 +28911,7 @@ func _refresh_ui() -> void:
 
 		if vehicle_index in PLAYER_DRIVER_HEADS:
 			road_driver.position = PLAYER_DRIVER_HEADS[vehicle_index] - road_driver.basis * Vector3(0, 1.635, -.003)
-		if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK]:
+		if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
 			var cushion_name := "Seat cushion" if vehicle_index in [SNOW_BLOWER, SWEEPER] else "Cab seat cushion -1"
 			var cushion := vehicle_model.find_child(cushion_name, true, false) as MeshInstance3D
 			var seat_top := road_driver_mount.to_local(cushion.to_global(Vector3.UP * cushion.get_aabb().end.y))
@@ -28938,10 +28938,10 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AxelBusLegs").visible = vehicle_index == BUS and not play_as_alma
 		road_driver.get_node("AxelMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and not play_as_alma
 		road_driver.get_node("AlmaMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and play_as_alma
-		road_driver.get_node("Axel work truck legs").visible = vehicle_index == BUCKET_TRUCK and not play_as_alma
-		road_driver.get_node("Alma work truck legs").visible = vehicle_index == BUCKET_TRUCK and play_as_alma
+		road_driver.get_node("Axel work truck legs").visible = vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK] and not play_as_alma
+		road_driver.get_node("Alma work truck legs").visible = vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK] and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index != BUCKET_TRUCK and vehicle_index != MONSTER_TRUCK and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [2,3,PORSCHE,XC60_POLICE,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
-		if vehicle_index == BUCKET_TRUCK:
+		if vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK]:
 			road_driver.scale = Vector3.ONE * (.6864 if play_as_alma else .72)
 			road_driver.position = Vector3(-.53, 1.248 - .66 * road_driver.scale.y, -3.32)
 			if cabin_wheel:

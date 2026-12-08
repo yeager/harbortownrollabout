@@ -1898,7 +1898,29 @@ func _build_container_yard() -> void:
 func build_container_truck(parent: Node3D) -> void:
 	var cab_blue := Color("#234b73")
 	_carrier(parent, cab_blue, [-3.05, 1.57, 2.77], 4.22, true)
-	_build_work_truck_cockpit(parent)
+	_build_work_truck_cockpit(parent, true)
+	var cab := parent.get_node("Glazed cab") as Node3D
+	for side in [-1, 1]:
+		var mat := _box(parent, "Container cab rubber mat %s" % side, Vector3(.66, .004, .67),
+			Vector3(side * .53, .91, -3.84), TIRE)
+		mat.material_override = city._material(Color("#292f33"), .96, false, "rubber")
+		for index in 8:
+			_box(parent, "Rubber mat grip rib", Vector3(.56, .005, .012),
+				Vector3(side * .53, .914, -4.11 + index * .053), FRAME)
+		var door := _box(cab, "Moulded inner door trim", Vector3(.061, .31, .87),
+			Vector3(side * 1.06, .396, .20), FRAME)
+		_round_lift_panel(door, .025)
+		_box(cab, "Padded door armrest", Vector3(.13, .073, .64),
+			Vector3(side * 1.02, .512, .20), TIRE)
+	var console := _box(parent, "Angled centre dashboard console", Vector3(.41, .25, .16),
+		Vector3(.05, 1.45, -3.94), FRAME)
+	_round_lift_panel(console, .037)
+	console.rotation.x = -.20
+	var fascia := _box(console, "Radio face", Vector3(.27, .075, .017), Vector3(0, .051, .082), GLASS)
+	_round_lift_panel(fascia, .007)
+	for i in 4:
+		_box(console, "Switch rocker", Vector3(.034, .032, .022),
+			Vector3(-.087 + i * .058, -.054, .083), TIRE)
 	for side in [-1, 1]:
 		var rail_x: float = side * .53
 		_box(parent, "Container guide rail", Vector3(.18, .19, 5.84), Vector3(rail_x, 1.18, 1.19), FRAME)

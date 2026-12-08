@@ -17,6 +17,8 @@ func verify() -> void:
 	if not check(game.vehicle_index == game.CONTAINER_TRUCK and game.player_wheels.size() == 6,
 			"The container truck must be selectable and have six rolling wheels."):
 		return
+	if not check_driver_fit(game):
+		return
 	var yard = game.work_vehicle_yard
 	var corridors := [
 		AABB(Vector3(yard.CONTAINER_ENTRY_X - 1.4, .02, yard.AVENUE_EDGE_Z), Vector3(2.8, 3.42, 39.0)),
@@ -65,6 +67,44 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_driver_fit(game) -> bool:
+	var model: Node3D = game.vehicle_model
+	var cab := model.get_node("Glazed cab")
+	var wheel: Node3D = game.cabin_wheel
+	var roof := cab.get_node("Roof cap") as MeshInstance3D
+	var roof_bottom := bounds_in(model, roof).position.y
+	var cushion := model.get_node("Lift cab seat -1/Seat fabric cushion") as MeshInstance3D
+	var cushion_top := bounds_in(model, cushion).end.y
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		var driver: Node3D = game.road_driver
+		var head := bounds_in(model, driver.get_node("Face")).merge(bounds_in(model, driver.get_node("Hair")))
+		var hips := model.to_local(driver.to_global(Vector3.UP * .66))
+		if not check(roof_bottom - head.end.y > .10 and absf(hips.y - cushion_top) < .02,
+				"The driver should sit on the cushion with more than 10 cm of headroom. Headroom %f" % (roof_bottom - head.end.y)):
+			return false
+		for shoulder: Node3D in driver.get_meta("arms"):
+			var hand := shoulder.get_node("Hand") as Node3D
+			var palm := wheel.to_local(hand.to_global(game.PALM_GRIP))
+			if not check(absf(palm.length() - game.grip_radius) < .003 and absf(palm.y) < .003,
+					"The driver's palm must touch the steering rim."):
+				return false
+		var legs := driver.get_node("Alma work truck legs" if alma else "Axel work truck legs") as Node3D
+		var shoes := legs.find_children("*boot*", "MeshInstance3D", true, false)
+		if not check(legs.visible and shoes.size() == 2, "Both modelled shoes must be visible."):
+			return false
+		print("%s driver headroom: %.0f mm." % ["Alma" if alma else "Axel", (roof_bottom - head.end.y) * 1000.0])
+		for shoe: MeshInstance3D in shoes:
+			if not check(legs.visible and absf(bounds_in(model, shoe).position.y - .912) < .004,
+					"Both visible shoes must rest on the mat."):
+				return false
+	return check(wheel.basis.z.y < 0, "The upper steering rim should lean toward the windscreen.")
+
+func bounds_in(model: Node3D, part: MeshInstance3D) -> AABB:
+	return (model.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()
 
 func check(condition: bool, failure: String) -> bool:
 	if not condition:

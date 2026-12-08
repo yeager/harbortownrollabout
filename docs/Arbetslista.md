@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Förfina containerlastbilens kupé och verifiera sits, huvudfrigång, fötter och rattgrepp för Axel och Alma. Båda granskades i Godot 4.8 RC 2. [Modellbedömning 84/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+
 - [x] Lägg in containerlastbilen i fordonsvalet och bygg ett repeterbart krokväxlaruppdrag med hämtning och lossning. Provkörning från fordonsvalet, automatisk uppdragskontroll och visuell granskning i Godot. [Modellanteckningar](model-reviews/containerlastbil.md).
 
 - [x] Lägg akutläkarbil Volva HT-9 bland utryckningsfordonen i fordonsvalet och behåll dess parkeringsruta vid sjukhuset. Provkörning från fordonsvalet omfattade start, styrning, bromsning och backning. Sjukhusöverlämningen provades separat.
