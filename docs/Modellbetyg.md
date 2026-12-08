@@ -1,5 +1,17 @@
 # Modellbetyg
 
+
+## Släckbil 711
+
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Släckbil 711 | 86/100 | Form 22/25, konstruktion 22/25, ytor 16/20, detaljer 17/20, spelvy och funktion 9/10 |
+
+Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
+
+Godot-proven verifierade förarvyn, utfart och återgång genom brandstationens mittport samt den främre jalusins öppning, utrustning och arbetsbelysning. Betyget gäller släckbilen och lämnar stegbilen öppen för en egen bedömning.
+
+
 ## Kranbil med arbetskorg
 
 | Modell | Nu | Delbetyg |

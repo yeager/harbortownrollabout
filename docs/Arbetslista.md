@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Granska den aktuella släckbilens exteriör och förarplats i Godot. Utgångsbetyg 86/100. [Betyg och referenser](Modellbetyg.md#släckbil-711).
+
 - [x] Lägg silornas tolv stålben på fotplåtarna och kontrollera anslutningen ner till betongen. [Modellgranskning](verification/city-placement-20261208.md#silornas-infästningar).
 
 - [x] Lägg monstertruckbanans stolpar på sina fundament och kontrollera att serviceplatsen går att köra igenom. [Placeringsgranskning](verification/city-placement-20261208.md#monstertruckbanans-stolpfundament).
