@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Flytta bärgningens avlämningsskylt så att lackboxens infart blir fri. [Placeringsgranskning](verification/city-placement-20261208.md#bärgningens-skylt-vid-lackboxen).
+
 - [x] Anpassa lackboxens bakvägg till sidoväggarna och prova infart och lackering. [Placeringsgranskning](verification/city-placement-20261208.md#lackboxens-bakre-hörn).
 
 - [x] Lägg Sjömackens takpelare på pumpöarnas ovansida. Båda pumpöarna kontrollerade i Godot. [Placeringsgranskning](verification/city-placement-20261208.md#sjömackens-pumpöar).

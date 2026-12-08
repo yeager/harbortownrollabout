@@ -76,3 +76,7 @@ Takpelarna börjar vid pumpöarnas ovansida och behåller sin anslutning till ta
 ### Lackboxens bakre hörn
 
 Lackboxens bakvägg möter sidoväggarnas innerkanter. De två överlappen på 15 cm försvann ur rapporten och antalet möjliga överlapp för vägobjekt gick från 63 till 61. Godot 4.8 RC 2 körde scenarierna för lackering och däckbyte. Hörnen granskades från lackboxens infart i en renderad spelvy. [Monteringsritning för lackboxens väggpaneler](https://daytonaproducts.com/wp-content/uploads/Paint-Booth-PSB-AFCF23ASY-Manual.pdf#page=11).
+
+### Bärgningens skylt vid lackboxen
+
+Avlämningsskylten flyttades 1,9 meter mot bärgningens uppställningsplats. Närmaste skyltkant har nu 30 cm marginal till lackboxens körplan, uppmätt i Godot 4.8 RC 2. Den renderade spelvyn visar fri infart, och krock- och bärgningsscenariot passerade. [Foto av fristående verkstadsskylt intill en väg](https://www.boverket.se/globalassets/publikationer/dokument/2025/lov-och-anmalningsplikt.pdf#page=215).
