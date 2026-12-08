@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Kör grafik- och språkproven före paketering i GitHub Actions. Godot 4.8 RC 2 verifierade sparning och återställning av grafikval i Compatibility, språkbyte i inställningarna samt överlagrad fordonstext i samtliga sju språk. Fordonsprovet omfattar även parkerade och utryckande fordon. [Grafikprov](../tests/graphics_quality.gd) · [Inställningsprov](../tests/settings_localization.gd) · [Fordonstext](../tests/vehicle_localization.gd).
+
 - [x] Rensa kvarvarande snösprut från däcken när vintern tar slut. Väderprovet kontrollerade både snabba manuella byten under paus och automatisk vår, inklusive att snöspår och fotavtryck försvinner och ny snö kan lägga sig nästa vinter. [Väderprovet](../tests/weather_transition.gd).
 
 - [x] Starta lastning och lossning från containerlastbilens ruta med Mellanslag, handkontrollens uppdragsknapp eller pekreglagets bock. Speltelefonens knapp finns också kvar. Containerprovet använde tangent och simulerade pektryck genom hela lastningen och lossningen. [Containerprovet](../tests/container_jobs.gd).

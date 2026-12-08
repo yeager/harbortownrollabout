@@ -85,6 +85,7 @@ jobs:
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
             crash_tow harvest_delivery concrete_plant parcel_vehicle_missions runaway_duck idle_camera
             bucket_truck_jobs bucket_truck_resume container_jobs container_resume container_route
+            graphics_quality settings_localization vehicle_localization
           )
           run_scenario() {
             local scenario="$1" scene="$1" directory=tests deck_mode=0
