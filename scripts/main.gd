@@ -27803,8 +27803,9 @@ func _resume_road_checkpoint() -> void:
 		var trip: Dictionary = road_checkpoint.tram
 		tram_driver_exit_requested = tram_mode == 2 and trip.get("driver_exit_requested", false)
 		tram.stop_at_station(posmod(trip.next_stop - 1, tram.stops.size()))
-		tram.distance = trip.distance
 		tram.dwell = trip.dwell
+		if tram.dwell <= 0.0:
+			tram.distance = trip.distance
 		tram.velocity = trip.get("velocity",0.0) if tram.dwell <= 0 else 0.0
 		tram.place_sections()
 		tram.advance(0, tram_mode == 2, 0.0, 0.0)

@@ -1,7 +1,7 @@
 extends Node3D
 
 const STATION_NAMES := ["Västra torget", "Lindparken", "Verkstadstorget", "Norra allén"]
-const STATION_CENTRES := [Vector2(-183,35), Vector2(-370,35), Vector2(-378,-48), Vector2(-195,-48)]
+const STATION_CENTRES := [Vector2(-193,35), Vector2(-370,35), Vector2(-378,-48), Vector2(-195,-48)]
 const WEST := -420.0
 const EAST := -150.0
 const NORTH := -48.0
@@ -150,7 +150,8 @@ func _build_track() -> void:
 			var origin := Vector3(centre.x,.04,centre.y)
 			corners.append(origin + radial * RADIUS)
 			outer_corners.append(origin + radial * (RADIUS + TRACK_OFFSET))
-	var start := Vector3(STATION_CENTRES[0].x,.04,SOUTH)
+	# Keep the distance origin fixed for saved driving sessions.
+	var start := Vector3(-183,.04,SOUTH)
 	street_axis.add_point(start)
 	track.add_point(start + Vector3.BACK * TRACK_OFFSET)
 	for i in corners.size():
@@ -422,7 +423,7 @@ func _ready() -> void:
 			tactile_pattern.set_instance_transform(i * 2 + row, Transform3D(Basis.IDENTITY, at))
 	for i in STATION_CENTRES.size():
 		var point: Vector2 = STATION_CENTRES[i]
-		var offset := track.get_closest_offset(Vector3(point.x,.04,point.y)) if i>0 else 0.0
+		var offset := track.get_closest_offset(Vector3(point.x,.04,point.y))
 		stops.append(offset)
 		var station := Node3D.new()
 		add_child(station)
@@ -721,6 +722,7 @@ func _ready() -> void:
 		gangway.material_override = bellows_finish
 		add_child(gangway)
 		gangways.append(gangway)
+	distance = stops[0]
 	place_sections()
 	_build_return_train()
 	var sample := ROLLING_SOUND.duplicate() as AudioStreamWAV

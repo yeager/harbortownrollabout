@@ -156,7 +156,7 @@ func verify() -> void:
 			reached+=1
 			previous=train.next_stop
 			if reached==4: break
-	if reached!=4 or train.distance!=0:
+	if reached != 4 or not is_equal_approx(train.distance, train.stops[0]):
 		fail("Failed to complete four-stop service")
 		return
 	train.advance(1, false, 0.0, 0.0)

@@ -100,6 +100,8 @@ Vagnskorgen riktas nu längs linjen mellan de två hjulaxlarna. Vid prov var 0,2
 
 En 30,8 m lång tredelad provmodell placerades på de förlängda plattformarnas spår med axelstyrd placering. Största uppmätta ledvinkel var 36,3° på huvudspåret och 63,9° på returspåret. Vid Västra torget kom returvagnens provade vagnskorg in över plattformen. Huvudspåret gav inga plattformsträffar i de provade punkterna. Provet använder en längdskalad spelmodell och punktprov var 0,25 m, så full frigång kräver en separat kontroll för en färdig vagn. A35 har fyra boggier och provmodellen behåller spelvagnens tre boggier. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [A35:s axelföljd](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
 
+Västra torgets hållplats flyttades 10 m västerut så att plattformen ligger längre från kurvan. Efter flytten gav punktprovet inga plattformsträffar på något spår och den största uppmätta ledvinkeln på returspåret sjönk från 63,9° till 56,6°. Provvagnen med full längd behöver fortfarande en färdig vagnskorg och ett körprov. [Region Stockholms princip om hållplatser på rakspår](https://www.regionstockholm.se/4a4a13/contentassets/17e162413c004fc692623688c9ada7d4/gestaltningsprogram-tvarbanan-till-helenelund-version-2.0.pdf#page=31).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

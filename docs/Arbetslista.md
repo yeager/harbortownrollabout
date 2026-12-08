@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Flytta Västra torgets hållplats 10 m från kurvan. Punktprovet för den 30,8 m långa provvagnen hittade inga plattformsträffar efter flytten. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Prova en 30,8 m lång spårvagn på båda spåren och identifiera plattformskonflikten på returspåret vid Västra torget. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Rikta spårvagnens vagnsdelar efter båda hjulaxlarna. Mät avståndet till spårmitt i kurvor på båda spåren och kontrollera hållplatsmöten. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Förläng Tvärbanans fyra plattformar till 24,25 m och förläng båda taktila kantmarkeringarna. Godot-provet kontrollerar gångytan vid det tänkta bakersta dörrläget och frigången mellan spåren. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
