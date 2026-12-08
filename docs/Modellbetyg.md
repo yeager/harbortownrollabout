@@ -126,6 +126,8 @@ Varje vagnskorg har nu en längsgående salong med egen golvyta och ljus innerv�
 
 De tre salongerna är nu förbundna med två ledpassager. Passagerna har öppna portaler, veckade bälgar med 416 trianglar vardera och gångplattor med 108 trianglar vardera. Blender-provet kontrollerade fri passage och sammanhängande golv i rakt läge. Geometrikontrollen passerade med förväntade varningar om att bälgar och gångplattor ligger ovanför rälsen. Godot importerade båda bälgarna och båda gångplattorna som separata delar. Hur bälgar och plattor ska följa leden i kurvor återstår att verifiera. [HÜBNER:s referens för bälgar och ledade gångplattor](https://www.hubner-group.com/fileadmin/user_upload/hubner-group.com/downloads/broschueren/HUBNER_Rail_Brochure_EN_Web_2019-09.pdf#page=10).
 
+Blender-provet vred varje ändvagn relativt mittvagnen vid ledens mittpunkt, i steg om 0,25° upp till ±45°. Karosserna var fria i rakt läge och första provade kontakt kom vid 13,75° i båda lederna och båda riktningarna. Vid 43° skar karosserna in i varandra. En frigångsyta längs vinkelns bisektris kräver upp till 0,341 m extra lokalt indrag per kaross vid 43°. Detta är ett konservativt mått för profileringen. Bälgar och gångplattor behöver provas separat när karossändarna har fått frigång. [Blender-prov](../tools/tram_joint_audit.py).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
