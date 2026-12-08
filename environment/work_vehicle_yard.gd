@@ -5,6 +5,10 @@ const WorkBeltLoop := preload("res://environment/work_belt_loop.gd")
 
 const SITE := Vector3(-169, 0, 60)
 const TIMBER_DELIVERY := Vector3(-338,.02,59)
+const SAWMILL_DRIVEWAY_X := TIMBER_DELIVERY.x + 5.85
+const SAWMILL_DRIVEWAY_WIDTH := 5.3
+const AVENUE_EDGE_Z := 43.4
+const WALK_BACK_Z := 46.2
 const PUMP_BAY := Vector2(SITE.x-9, SITE.z+3)
 const TIMBER_BAY := Vector2(SITE.x-15, SITE.z+3)
 const BLOWER_BAY := Vector2(SITE.x-3, SITE.z+3)
@@ -24,6 +28,9 @@ const BLOWER_LANE_END := 72.0
 const VACUUM_BAY := Vector2(SITE.x+15, SITE.z+3)
 const VACUUM_DRAIN := Vector3(15.79, 0, -.27)
 const CITY_VACUUM_STOP := Vector3(-230,-.018,50)
+const CITY_VACUUM_ACCESS_END := 46.5
+const CITY_VACUUM_ACCESS := Vector3(CITY_VACUUM_STOP.x + 6, CITY_VACUUM_STOP.y - .06, (AVENUE_EDGE_Z + CITY_VACUUM_ACCESS_END) * .5)
+const CITY_VACUUM_ACCESS_WIDTH := 5.5
 const CITY_VACUUM_DRAIN := CITY_VACUUM_STOP + Vector3(-4.73,0,.79)
 const VACUUM_FLOOD_LEVEL := .20
 const MARKER_BAY := Vector2(SITE.x+9, SITE.z+3)
@@ -319,8 +326,13 @@ func restore_blower_lane(ground_work) -> void:
 
 func _build_sawmill() -> void:
 	var mill := _pivot(self, "Sawmill", TIMBER_DELIVERY - SITE)
-	city._make_driving_surface("Sawmill receiving apron", Vector3(17,.14,30),
-		Vector3(0,-.108,-4), WHITE, false, mill).material_override = city.road_finish
+	var apron_start := WALK_BACK_Z - TIMBER_DELIVERY.z
+	var apron_end := 11.0
+	city._make_driving_surface("Sawmill receiving apron", Vector3(17,.14,apron_end - apron_start),
+		Vector3(0,-.108,(apron_start + apron_end) * .5), WHITE, false, mill).material_override = city.road_finish
+	city._make_driving_surface("Sawmill driveway", Vector3(SAWMILL_DRIVEWAY_WIDTH,.14,WALK_BACK_Z - AVENUE_EDGE_Z),
+		Vector3(SAWMILL_DRIVEWAY_X - TIMBER_DELIVERY.x,-.108,(AVENUE_EDGE_Z + WALK_BACK_Z) * .5 - TIMBER_DELIVERY.z),
+		WHITE, false, mill).material_override = city.road_finish
 	city._make_roadside_solid("Sawmill hall", Vector3(15,4.7,14),
 		Vector3(13,2.26,1), Color("#934b3e"), false, mill)
 	_box(mill, "Roof cap", Vector3(15.6,.24,14.7), Vector3(13,4.72,1), FRAME)
@@ -337,12 +349,19 @@ func _build_sawmill() -> void:
 		for z in [-5,-3,-1,1,3,5]:
 			_box(mill, "Receiving bay stripe", Vector3(.10,.012,1.2),
 				Vector3(side*2.15,-.035,z), YELLOW).material_override = city.marking_finish
+	for index in range(2):
+		_box(mill, "Log pile sleeper %d" % index, Vector3(2.36,.07,.22),
+			Vector3(3.75,-.005,-.75 + index * 3.5), Color("#84654b"))
+	var pile_bounds := AABB()
 	for layer in range(3):
 		for log in range(4-layer):
 			var stock := _cylinder(mill, "Mill log pile", .29, 5.2,
-				Vector3(5.1 + (log-(3.0-layer)*.5)*.57,.32+layer*.47,1), Color("#795237"), Vector3.BACK)
+				Vector3(3.75 + (log-(3.0-layer)*.5)*.57,.32+layer*.47,1), Color("#795237"), Vector3.BACK)
 			stock.material_override = preload("res://environment/bark.tres")
-	city.roadside_solids.append(AABB(TIMBER_DELIVERY+Vector3(3.83,-.2,-1.7),Vector3(2.55,1.85,5.4)))
+			var bounds := stock.global_transform * stock.get_aabb()
+			pile_bounds = bounds if not pile_bounds.has_volume() else pile_bounds.merge(bounds)
+	city.roadside_solids.append(pile_bounds.grow(.05).expand(
+		Vector3(pile_bounds.position.x, TIMBER_DELIVERY.y - .2, pile_bounds.position.z)))
 
 func _build_vacuum_drain() -> void:
 	var stop_line := _box(self, "Vacuum truck stop line", Vector3(2.9,.005,.12),
@@ -353,8 +372,8 @@ func _build_vacuum_drain() -> void:
 	var stop := CITY_VACUUM_STOP - SITE
 	_drain_pavement("Junction service lay-by",Vector3(19,.12,7),
 		stop+Vector3.DOWN*.06,CITY_VACUUM_DRAIN-SITE)
-	city._make_driving_surface("Junction service access",Vector3(5.5,.12,5.5),
-		stop+Vector3(6,-.06,-6.25),WHITE,false,self).material_override = city.road_finish
+	city._make_driving_surface("Junction service access",Vector3(CITY_VACUUM_ACCESS_WIDTH,.12,CITY_VACUUM_ACCESS_END - AVENUE_EDGE_Z),
+		CITY_VACUUM_ACCESS-SITE,WHITE,false,self).material_override = city.road_finish
 	var city_line := _box(self,"Junction vacuum stop line",Vector3(.095,.006,2.9),
 		stop+Vector3(4.6,.005,0),YELLOW)
 	city_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

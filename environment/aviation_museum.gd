@@ -10,6 +10,8 @@ enum Aircraft { MUSTANG, SPITFIRE, MOSQUITO, VIGGEN, DRAKEN, SK60, DC3, THUNDERB
 
 var city: Node3D
 
+var exhibit_bounds_owners: Dictionary[int, StringName] = {}
+
 func build(town: Node3D) -> void:
 	city = town
 	name = "AviationMuseum"
@@ -74,7 +76,7 @@ func build(town: Node3D) -> void:
 	_display("Hawker Hurricane", Vector3(11.2,0,10.1), .13, Aircraft.HURRICANE, Color("#645e40"), Color("#c4a867"))
 	_display("Spitfire", Vector3(-7.0,6.2,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
 	_display("Hawker Tempest", Vector3(0,6.25,11.8), 1.22, Aircraft.TEMPEST, Color("#54645a"), Color("#d8cda9"))
-	_display("SK 60", Vector3(8.2,6.45,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
+	_display("SK 60", Vector3(8.8,6.45,3.1), .84, Aircraft.SK60, Color("#dcddd2"), Color("#b34438"))
 
 func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Color, accent: Color) -> void:
 	var plane := Node3D.new()
@@ -123,7 +125,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			var height := body_y + maxf(front.z, rear.z)
 			var section := AABB(Vector3(-half_width, -.15, front.x),
 				Vector3(half_width * 2, height + .15, rear.x - front.x))
-			city.building_bounds.append(plane.global_transform * section)
+			_add_exhibit_bounds(plane, plane.global_transform * section)
 
 	var canopy := Vector3(0, body_y+.55, -.99)
 	if transport:
@@ -154,7 +156,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		if not elevated:
 			var bounds := wing_panel.global_transform * wing_panel.get_aabb()
 			bounds = bounds.expand(Vector3(bounds.position.x, global_position.y-.15, bounds.position.z))
-			city.building_bounds.append(bounds)
+			_add_exhibit_bounds(plane, bounds)
 			var walking_outline := PackedVector2Array()
 			for vertex in wing_outline:
 				var point := wing_panel.to_global(Vector3(vertex.x, 0, vertex.y))
@@ -257,7 +259,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			tire.rotation.z = PI*.5
 			var rim := _disc("Wheel hub", wheel, wheel.y*.60,.25,body,plane)
 			rim.rotation.z = PI*.5
-		city.building_bounds.append(plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
+		_add_exhibit_bounds(plane, plane.global_transform * AABB(Vector3(-.85,0,-4.5),Vector3(1.7,3.45,9.0)))
 		var plaque := at + Vector3(0,.78,-12.0 if transport else -5.56)
 		var plaque_yaw := 0.0
 		if kind in [Aircraft.MUSTANG, Aircraft.MOSQUITO]:
@@ -379,6 +381,10 @@ func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> L
 	label.rotation.y = PI
 	city._size_world_sign(label, max_width)
 	return label
+
+func _add_exhibit_bounds(plane: Node3D, bounds: AABB) -> void:
+	exhibit_bounds_owners[city.building_bounds.size()] = plane.name
+	city.building_bounds.append(bounds)
 
 func _wall(title: String, size: Vector3, at: Vector3, tint: Color) -> void:
 	var piece := _box(title,size,at,tint)

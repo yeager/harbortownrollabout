@@ -415,7 +415,7 @@ const VACUUM_JOB := "Drive to the yellow stop line at the work yard, then empty 
 const REVERSE_WARNING_VEHICLES := [0, 2, RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER, PAVER, MIXER_TRUCK, LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]
 const GULLWING := 33
 const MILL_PARCEL_DEPARTURE := Rect2(-190, 41.08, 13.4, 16)
-const BULLDOZER_BAY := Vector2(-276, 51)
+const BULLDOZER_BAY := Vector2(-284.5, 49.5)
 const BULLDOZER_YARD_EXIT := Vector2(-280.5, 44.8)
 const BULLDOZER_EXIT_POINTS := [BULLDOZER_YARD_EXIT, Vector2(-280.9,42.9),
 	Vector2(-279.8,41.45), Vector2(-277.8,41.0)]
@@ -4128,7 +4128,7 @@ func _build_world() -> void:
 	dax.build(self)
 	AviationMuseum.new().build(self)
 	construction_site.build(self)
-	mobile_crane.build(self,ConstructionSite.SITE + Vector3(1,0,.4))
+	mobile_crane.build(self,ConstructionSite.SITE + Vector3(6.5,0,.4))
 	paving.build(self)
 	concrete_plant.build(self)
 	warehouse = Warehouse.new()
@@ -4825,11 +4825,19 @@ func _build_west_district() -> void:
 			var block_center := (junction_x[i] + junction_x[i-1]) * .5
 			var median := z != 0 and block_center > tram.WEST and block_center < tram.EAST
 			var paving_offset := 9.8 if median else 6.2
+			var west_junction := float(junction_x[i - 1])
+			var east_junction := float(junction_x[i])
+			var west_has_tram := west_junction == tram.WEST or west_junction == tram.EAST
+			var east_has_tram := east_junction == tram.WEST or east_junction == tram.EAST
+			var walk_start := west_junction + (8.4 if west_has_tram else 4.8)
+			var walk_end := east_junction - (8.4 if east_has_tram else 4.8)
 			if median:
 				_make_driving_surface("Tram avenue", Vector3(block_length,.12,16.8),Vector3(block_center,-.078,z), Color.WHITE).material_override = road_finish
+			else:
+				_make_driving_surface("West avenue", Vector3(block_length,.12,9.6),Vector3(block_center,-.08,z), Color.WHITE).material_override = road_finish
 			for side in [-1,1]:
 				if z == 35 and side == 1 and FleetParking.AISLE.get_center().x > junction_x[i-1] and FleetParking.AISLE.get_center().x < junction_x[i]:
-					for span: Vector2 in [Vector2(junction_x[i-1]+4.8,FleetParking.AISLE.position.x),Vector2(FleetParking.AISLE.end.x,junction_x[i]-4.8)]:
+					for span: Vector2 in [Vector2(walk_start,FleetParking.AISLE.position.x),Vector2(FleetParking.AISLE.end.x,walk_end)]:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),Vector3((span.x+span.y)*.5,.005,z+paving_offset),Color.WHITE).material_override = sidewalk_finish
 					_make_driving_surface("Fleet parking driveway",Vector3(FleetParking.AISLE.size.x,.185,2.8),Vector3(FleetParking.AISLE.get_center().x,FleetParking.TOP-.0925,z+paving_offset),Color.WHITE).material_override = road_finish
 					continue
@@ -4837,24 +4845,31 @@ func _build_west_district() -> void:
 					var west := dax.LOCATION.x - dax.LANE_OFFSET
 					var east := dax.LOCATION.x + dax.LANE_OFFSET
 					var half_lane := dax.LANE_WIDTH * .5
-					for span: Vector2 in [Vector2(junction_x[i-1]+4.8, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, junction_x[i]-4.8)]:
+					for span: Vector2 in [Vector2(walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
 						_make_driving_surface("Dax pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
 				if z == 0 and side == 1 and STATION_DROP.x > junction_x[i-1] and STATION_DROP.x < junction_x[i]:
 					var entry_left := STATION_DROP.x - 3.0
 					var entry_right := STATION_DROP.x + 3.0
-					for span: Vector2 in [Vector2(junction_x[i-1]+4.8, entry_left), Vector2(entry_right, junction_x[i]-4.8)]:
+					for span: Vector2 in [Vector2(walk_start, entry_left), Vector2(entry_right, walk_end)]:
 						_make_driving_surface("Station pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,paving_offset), Color.WHITE).material_override = sidewalk_finish
 					_make_driving_surface("Station driveway", Vector3(6,.12,2.8), Vector3(STATION_DROP.x,-.075,paving_offset), Color.WHITE).material_override = road_finish
 					continue
 				if z == -48 and side == -1 and ShoppingCenter.SITE.x > junction_x[i-1] and ShoppingCenter.SITE.x < junction_x[i]:
 					var west := ShoppingCenter.SITE.x - ShoppingCenter.PARKING_HALF_WIDTH
 					var east := ShoppingCenter.SITE.x + ShoppingCenter.PARKING_HALF_WIDTH
-					for span: Vector2 in [Vector2(junction_x[i-1]+4.8,west),Vector2(east,junction_x[i]-4.8)]:
+					for span: Vector2 in [Vector2(walk_start,west),Vector2(east,walk_end)]:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z-paving_offset),Color.WHITE).material_override = sidewalk_finish
 					continue
-				var sidewalk := _make_driving_surface("West sidewalk", Vector3(block_length-9.6,.12,2.8), Vector3(block_center,.005,z+side*paving_offset), Color.WHITE)
+				var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
+				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < walk_end:
+					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5
+					for span: Vector2 in [Vector2(walk_start, vacuum_gate-half_gate), Vector2(vacuum_gate+half_gate, walk_end)]:
+						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
+							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
+					continue
+				var sidewalk := _make_driving_surface("West sidewalk", Vector3(walk_end-walk_start,.12,2.8), Vector3((walk_start+walk_end)*.5,.005,z+side*paving_offset), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if median: continue
 			for x in range(junction_x[i-1]+9,junction_x[i]-7,6):
@@ -4869,8 +4884,12 @@ func _build_west_district() -> void:
 				_make_driving_surface("Tram cross street", Vector3(16.8,.12,block_depth),Vector3(junction_x[i],-.077,middle_z), Color.WHITE).material_override = road_finish
 			for side in [-1,1]:
 				if i == junction_x.size()-1: continue
-				# End at the inside edge of the adjoining pavement to keep the corner flush.
-				var sidewalk := _make_driving_surface("West side street pavement", Vector3(2.8,.12,block_depth-15.2), Vector3(junction_x[i]+side*paving_offset,.005,middle_z), Color.WHITE)
+				# Meet the adjoining avenue pavement at the far edge of its corner.
+				var adjacent_block: float = junction_x[i] + side * 4.8
+				var next_to_tram: bool = adjacent_block > tram.WEST and adjacent_block < tram.EAST
+				var walk_from := junction_z[j-1] + (11.2 if next_to_tram and junction_z[j-1] != 0 else 7.6)
+				var walk_to := junction_z[j] - (11.2 if next_to_tram and junction_z[j] != 0 else 7.6)
+				var sidewalk := _make_driving_surface("West side street pavement", Vector3(2.8,.12,walk_to-walk_from), Vector3(junction_x[i]+side*paving_offset,.005,(walk_from+walk_to)*.5), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if i == junction_x.size()-1 or median: continue
 			for z in range(junction_z[j-1]+9,junction_z[j]-7,6):
@@ -4890,8 +4909,6 @@ func _build_west_district() -> void:
 	add_child(markings)
 	_build_practice_yard()
 	_make_driving_surface("West district ground", Vector3(618,.3,CITY_INTERIOR.size.y), Vector3(-369,-.35,CITY_INTERIOR.get_center().y), Color.WHITE).material_override = soil_finish
-	for z in junction_z:
-		_make_driving_surface("West avenue", Vector3(455,.12,9.6), Vector3(-282.5,-.08,z), Color.WHITE).material_override = road_finish
 	for i in junction_x.size()-1:
 		var x := junction_x[i]
 		_make_driving_surface("Connecting street", Vector3(9.6,.12,92.6), Vector3(x,-.075,-6.5), Color.WHITE).material_override = road_finish
@@ -5233,7 +5250,7 @@ func _show_mud(visible_mud: bool) -> void:
 		entry.part.set_surface_override_material(entry.surface,entry.coat if visible_mud else entry.original)
 
 func _build_petrol_station(center: Vector3) -> void:
-	wash_center = center + Vector3(-11.8,0,1.8)
+	wash_center = center + Vector3(9.7,0,5.0)
 	var drop := SphereMesh.new()
 	drop.radius = .014
 	drop.height = .028
@@ -5277,7 +5294,10 @@ func _build_petrol_station(center: Vector3) -> void:
 		"95": _material(Color("#188654"), .42),
 		"98": _material(Color("#b53b29"), .42)
 	}
-	_make_driving_surface("Station forecourt", Vector3(27,.12,23), center+Vector3(0,-.08,-1.5), Color("#616567")).material_override = road_finish
+	# Keep the apron behind the public paving, with access through its cut in the kerb.
+	var forecourt := Rect2(Vector2(center.x - 8.8, 7.6), Vector2(22.3, center.z + 10.0 - 7.6))
+	_make_driving_surface("Station forecourt", Vector3(forecourt.size.x,.12,forecourt.size.y),
+		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
 	_make_box("Canopy underside",Vector3(16,.22,9),center+Vector3(-2,4.45,-3),cream).material_override = enamel
 	_make_box("Golden fascia",Vector3(16.15,.46,9.15),center+Vector3(-2,4.73,-3),gold).material_override = gold_enamel
 	_make_box("Roof flashing",Vector3(16.24,.09,9.24),center+Vector3(-2,5,-3),cream).material_override = enamel
@@ -5290,7 +5310,7 @@ func _build_petrol_station(center: Vector3) -> void:
 			_make_box("Sign bracket",Vector3(.11,.28,.11),sign_center+Vector3(x,-.59,0).rotated(Vector3.UP,yaw),graphite)
 		_size_world_sign(_station_sign("HARBOR FUEL",sign_center+outward*.082,.010,cream,yaw), 4.98)
 	const GRADES := ["95", "D", "98", "95"]
-	var tower := center+Vector3(-11.8,0,-8)
+	var tower := center+Vector3(-8.35,0,-8)
 	_make_roadside_solid("Price tower",Vector3(.45,6.4,1.85),tower+Vector3.UP*3.2,graphite)
 	tower_lightbox = _material(gold,.48,true)
 	_make_box("Tower crown",Vector3(.51,1.18,1.97),tower+Vector3.UP*5.87,gold).material_override = tower_lightbox
@@ -13974,7 +13994,7 @@ func _depot_bay(i: int) -> Vector2:
 			var center: Vector2 = lot[0]
 			return center + Vector2((slot - 1) * 6, 0)
 	if i == 2: return Vector2(FIRE_RETURN_BAY.x,FIRE_RETURN_BAY.z)
-	if i == WHEEL_LOADER: return Vector2(-102,44)
+	if i == WHEEL_LOADER: return Vector2(-102,48.5)
 	if i == ROAD_MILL: return WorkVehicleYard.MILL_BAY
 	if i == ROAD_MARKER: return WorkVehicleYard.MARKER_BAY
 	if i == VACUUM_TRUCK: return WorkVehicleYard.VACUUM_BAY
@@ -13985,7 +14005,7 @@ func _depot_bay(i: int) -> Vector2:
 	if i == PAVER: return Vector2(PavingSite.SPAWN.x, PavingSite.START.z + 5.8)
 	if i == MIXER_TRUCK: return Vector2(ConcretePlant.SPAWN.x - 5.9, ConcretePlant.SPAWN.z + 1.0)
 	if i == BULLDOZER: return BULLDOZER_BAY
-	if i == GULLWING: return Vector2(9,28)
+	if i == GULLWING: return Vector2(dax.LOCATION.x + 4.2, dax.LOCATION.z + 24.15)
 	if i == CHEVRAY_G20: return Vector2(12.5,28)
 	if i == SYBERTRAK: return Vector2(16.2,28)
 	if i == FOORD_T: return Vector2(-28,28)
@@ -13995,12 +14015,12 @@ func _depot_bay(i: int) -> Vector2:
 	if i == CONTINENTALE: return Vector2(-15,28)
 	if i == MATREX: return Vector2(-42,26)
 	if i == HUNTSMAN: return Vector2(-26,28)
-	if i == PETERBILD: return Vector2(-426.15,47)
-	if i == AIRSTRIM: return Vector2(-456.25,46)
+	if i == PETERBILD: return Vector2(Warehouse.SITE.x + 14.85, 47)
+	if i == AIRSTRIM: return Vector2(-452.7,46.6)
 	if i == MOWER: return Vector2(-24,28)
 	if i == DAM_PICKUP: return Vector2(-12,28)
 	if i == QUATTRO: return Vector2(-35,15)
-	if i == MULTUM: return Vector2(-7,28)
+	if i == MULTUM: return Vector2(dax.LOCATION.x - 4.2, dax.LOCATION.z + 24.15)
 	if i == VOVLO_434: return Vector2(-2,28)
 	if i == FAMILY_ESTATE: return Vector2(3,28)
 	if i == FARM_TRACTOR: return Vector2(-18,28)
@@ -14685,7 +14705,7 @@ func _build_depot() -> void:
 		elif i == RECOVERY:
 			for side in [-1,1]:
 				_make_box("Recovery bay stripe",Vector3(.1,.025,9.3),body.position+Vector3(side*2.5,.014,.45),Color("#deddd1")).material_override = marking_finish
-		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
+		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
 			for side in [-1,1]:
 				_make_box("Parking stripe",Vector3(.10,.025,7.8),body.position+Vector3(side*2.35,.014,0),Color("#deddd1")).material_override = marking_finish
 		if i == GULLWING:
@@ -22259,6 +22279,7 @@ func _pump_at_pour_bay() -> bool:
 		and ambulance.basis.z.z > (.95 if gentle_driving else .99)
 
 func _update_route_arrows() -> void:
+	turn_preview.text = ""
 	turn_preview.hide()
 	for arrow in route_arrows: arrow.visible = false
 	if ferry_passenger or tram_mode != 0 or mode!="playing" or boating or operating_excavator: return
@@ -23259,8 +23280,12 @@ func _build_camera() -> void:
 	_update_camera(0.0, true)
 
 func _toggle_camera_view() -> void:
-	if boating or tram_mode != 0 or walker.visible or not _world_controls_available(): return
-	if operating_excavator:
+	if boating or tram_mode != 0 or not _world_controls_available(): return
+	if mobile_crane.working:
+		mobile_crane.cab_view = not mobile_crane.cab_view
+	elif walker.visible:
+		return
+	elif operating_excavator:
 		excavator_work_view = not excavator_work_view
 	elif vehicle_index in DRIVER_VIEW_VEHICLES:
 		cockpit_look = Vector2.ZERO
@@ -23458,6 +23483,11 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		camera.look_at(combine.to_global(Vector3(0,1.45,-2.4)))
 		return
 	if mobile_crane.working:
+		if mobile_crane.cab_view:
+			camera.fov = 80
+			camera.global_position = mobile_crane.turret.to_global(mobile_crane.OPERATOR_EYE)
+			camera.look_at(mobile_crane.hook.global_position)
+			return
 		camera.fov = 58
 		camera.global_position = mobile_crane.to_global(Vector3(10,9,-11))
 		camera.look_at(mobile_crane.to_global(Vector3(0,3.8,3.8)))
@@ -28134,7 +28164,10 @@ func _refresh_ui() -> void:
 	for control in [light_button, siren_button, pause_button]:
 		control.focus_mode = Control.FOCUS_NONE if show_overlay else Control.FOCUS_ALL
 	camera_button.visible = tram_mode == 0 and not boating and (operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
-	var camera_caption := tr("Outside view · C") if cockpit_view else tr("Driver view · C")
+	if mobile_crane.working:
+		camera_button.visible = not show_overlay
+	var driver_view_active := mobile_crane.cab_view if mobile_crane.working else cockpit_view
+	var camera_caption := tr("Outside view · C") if driver_view_active else tr("Driver view · C")
 	if operating_excavator:
 		camera_caption = tr("Outside view · C") if excavator_work_view else tr("Bucket view · C")
 	camera_button.text = camera_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(camera_caption, "Y") if _shows_controller_hints() else camera_caption + (" / F6" if camera_f6 else "")

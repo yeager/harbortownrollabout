@@ -1,0 +1,13 @@
+# Placeringsgranskning av staden den 8 december 2026
+
+- Dax fick bredare drive-in och en tredimensionell takburgare med neon. Betongverkets lastarstråk och parkeringen vid lagerhallen flyttades för att lämna plats åt in- och utfarten. [Takskylten dag och natt](dax-neonskylt-20261207.jpg).
+- Mobilkranen och lyftzonerna flyttades så att betongbilen inte täcker balken. Tryck C medan du använder kranen för att växla till operatörens vy. [Upphämtning från hytten](../screenshots/model-survey/mobilkran-upphamtning.jpg).
+- Gångytorna vid spårvägskorsningarna följer körbanans bredd. Sågverkets tillfart och slamsugarens serviceinfart når körbanan utan en upphöjd trottoar i öppningen. [Spårvägskorsningen](gangytor-sparvagn.jpg) · [Serviceinfarten](gangytor-serviceinfart.jpg).
+- Sjömackens förplats och fordonsdepåns asfalt slutar vid gångbanorna. Bilens tvättplats har fri körväg, och depåns östra gångväg ansluter till alléns trottoar. [Sjömacken](gardsinfart-station.jpg) · [Fordonsdepån](gardsinfart-fordonsdepa.jpg).
+- Flygmuseets SK 60 fick 60 centimeter extra utrymme i sidled. Sågverkets stockar flyttades från väggen, fick två träunderlag och en kollisionsyta anpassad till upplaget. [Flygmuseet](flygmuseum-frigang.jpg) · [Sågverket](sagverk-stockar-frigang.jpg).
+
+[Placeringsverktyget](../../tools/city_placement_audit.gd) rapporterar gränslådor vid spelstart. Kvarvarande träffar mellan byggnader, vägobjekt och körbara ytor behöver bedömas i spelvyn.
+
+I den här versionen gav startinventeringen noll träffar för de 55 parkerade fordonen mot varandra, registrerade fasta hinder och de kontrollerade gångytorna. Den hittade noll överlapp mellan upphöjd gångyta och asfalt. Stadsprovet kontrollerade 34 korsningar, 51 vägsträckor och 205 asfaltsytor.
+
+Bildreferenser för placering och form finns hos [Ottawa om drive-in-planering](https://documents.ottawa.ca/sites/default/files/urban_design_drivethrus_en.pdf#page=9), [Liebherr om mobilkranens operatörshytt](https://www.liebherr.com/en-int/mobile-and-crawler-cranes/mobile-cranes/mobile-crane-technology/crane-cab-5387322), [Stockholm om gatans ytindelning](https://tillstand.stockholm/globalassets/foretag-och-organisationer/tillstand-och-regler/tillstand-regler-och-tillsyn/mark--och-gatuarbeten/handbocker-och-riktlinjer-vid-byggnation-i-stockholm/gata-stockholm.pdf#page=22), [F 21 Flygmuseet](https://www.fht.nu/bilder/Flygvapnet/tiff_artiklar/tiff_2019_1_Flygmuseet%20F21%20Lule%C3%A5.pdf#page=3) och [ett upplag vid ett sågverk](https://www.gov.nt.ca/sites/ecc/files/reports/community_sawmill_opportunities_study.pdf#page=32).

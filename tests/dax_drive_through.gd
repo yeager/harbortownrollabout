@@ -8,13 +8,33 @@ func check_lights(game) -> bool:
 	game._update_daylight(0.0)
 	var day_sign: float = game.dax.sign_glow.emission_energy_multiplier
 	var day_ad: float = game.dax.ad_glow.emission_energy_multiplier
+	var tubes: Array[StandardMaterial3D] = game.dax.burger_neon
+	if tubes.size() != 4 or game.dax.burger_light.visible:
+		return false
+	var day_tube_levels := PackedFloat32Array()
+	for tube in tubes:
+		if not tube.emission_enabled or tube.emission_energy_multiplier <= 0.0:
+			return false
+		day_tube_levels.append(tube.emission_energy_multiplier)
 	if game.dax.menu_light.visible or not is_zero_approx(game.dax.menu_light.light_energy):
 		return false
 	game.time_mode = 1
 	game._update_daylight(0.0)
-	return game.dax.menu_light.visible and game.dax.menu_light.light_energy > 0.0 \
-		and game.dax.sign_glow.emission_energy_multiplier > day_sign \
+	if not (game.dax.menu_light.visible and game.dax.menu_light.light_energy > 0.0
+		and game.dax.sign_glow.emission_energy_multiplier > day_sign
 		and game.dax.ad_glow.emission_energy_multiplier > day_ad
+		and game.dax.burger_light.visible and game.dax.burger_light.light_energy > 0.0):
+		return false
+	for index in tubes.size():
+		if tubes[index].emission_energy_multiplier <= day_tube_levels[index]:
+			return false
+
+	game.time_mode = 0
+	game._update_daylight(0.0)
+	for index in tubes.size():
+		if not is_equal_approx(tubes[index].emission_energy_multiplier, day_tube_levels[index]):
+			return false
+	return not game.dax.burger_light.visible and is_zero_approx(game.dax.burger_light.light_energy)
 
 func press_gamepad_accept() -> void:
 	for pressed in [true, false]:
@@ -95,6 +115,75 @@ func check_touch_order(game) -> bool:
 	return not dax.order_pending and not button.is_visible_in_tree() and game.wallet == 0 \
 		and not dax.pickup_bag.visible and game.purchases.get("Dax burger", 0) == 1
 
+func check_route(game) -> bool:
+	var dax = game.dax
+	var paving: Array[AABB] = []
+	for node in dax.get_children():
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.material_override != game.road_finish:
+			continue
+		var bounds := mesh.transform * mesh.get_aabb()
+		paving.append(AABB(Vector3(bounds.position.x,-1,bounds.position.z), Vector3(bounds.size.x,2,bounds.size.z)))
+	for index: int in [game.MULTUM, game.GULLWING]:
+		var car: Node3D = game.parked_cars[index]
+		var bounds: AABB = dax.global_transform.affine_inverse() * car.global_transform * game._model_bounds(car, car)
+		for x in [bounds.position.x, bounds.end.x]:
+			for z in [bounds.position.z, bounds.end.z]:
+				var corner := Vector3(x, 0, z)
+				if not paving.any(func(area: AABB) -> bool: return area.has_point(corner)):
+					printerr("A parked Dax vehicle extends off the asphalt: ", game.VEHICLE_NAMES_ALL[index])
+					return false
+	var obstacles: Array[AABB] = game.building_bounds.duplicate()
+	# The neighboring aggregate loaders need clearance throughout their work cycle.
+	var plant = game.concrete_plant
+	for item: Dictionary in plant.loaders:
+		var envelope: AABB = obstacles[item.bounds]
+		for frame in range(121):
+			plant._pose_loader(item, frame * .25)
+			envelope = envelope.merge(game.building_bounds[item.bounds])
+		plant._pose_loader(item, item.time)
+		obstacles[item.bounds] = envelope
+	for index in game.parked_cars.size():
+		if game.parked_cars[index].visible:
+			obstacles.append(game._parked_bounds(index))
+
+	var samples: Array[Transform3D] = []
+	var radius := 5.0
+	for side in [-1, 1]:
+		var turn_start: float = dax.REAR_LANE_Z - radius
+		for step in range(44):
+			var z := lerpf(-14.5, turn_start, step / 43.0)
+			samples.append(Transform3D(Basis.IDENTITY, Vector3(side * dax.LANE_OFFSET, 0, z)))
+		for step in range(19):
+			var angle := step * PI / 36.0
+			var turn := Vector3(side * (dax.LANE_OFFSET - radius + cos(angle) * radius), 0.0,
+				turn_start + sin(angle) * radius)
+			samples.append(Transform3D(Basis(Vector3.UP, -side * angle), turn))
+	for step in range(28):
+		var x := lerpf(-dax.LANE_OFFSET + radius, dax.LANE_OFFSET - radius, step / 27.0)
+		samples.append(Transform3D(Basis(Vector3.UP, PI * .5), Vector3(x, 0, dax.REAR_LANE_Z)))
+	samples.append(Transform3D(Basis(Vector3.UP, PI * .5), dax.PICKUP))
+
+	for pose in samples:
+		# Check the perimeter and center of a 5.5 × 2.4 m vehicle.
+		for length in [-2.75, -1.375, 0.0, 1.375, 2.75]:
+			for width in [-1.20, -.60, 0.0, .60, 1.20]:
+				var point := pose * Vector3(width, 0, length)
+				var paved := false
+				for bounds in paving:
+					if bounds.has_point(point):
+						paved = true
+						break
+				if not paved:
+					printerr("Drive-through route leaves the asphalt at ", point)
+					return false
+				var world_point: Vector3 = dax.to_global(point)
+				for bounds in obstacles:
+					if bounds.has_point(world_point):
+						printerr("Drive-through route hits an obstacle at ", point, " bounds ", bounds)
+						return false
+	return true
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -107,13 +196,8 @@ func run() -> void:
 		printerr("Dax menu, roof signs and advertisement did not follow the day/night setting")
 	if not order_ok:
 		printerr("Dax ordering, payment or pickup state was incorrect")
-	for player in game.find_children("*", "AudioStreamPlayer", true, false) + game.find_children("*", "AudioStreamPlayer3D", true, false):
-		player.stop()
-	await create_timer(.10).timeout
-	game.queue_free()
-	await process_frame
-	if lights_ok and order_ok:
-		print("Dax lighting, ordering and single-charge pickup passed.")
-		quit()
+	if lights_ok and order_ok and check_route(game):
+		print("Dax full-route clearance, lighting, ordering and single-charge pickup passed.")
+		game._finish_quit(false)
 	else:
 		quit(1)

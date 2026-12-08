@@ -3,6 +3,7 @@ extends Node3D
 
 const SITE := Rect2(-92,39.8,35,44)
 const AISLE := Rect2(-81,39.8,11,44)
+const APRON := Rect2(-92,42.6,35,41.2)
 const DRAINS := [Vector2(-91.4,57),Vector2(-57.6,57),Vector2(-91.4,77.5),Vector2(-57.6,77.5)]
 const REAR_WALK := Rect2(-93.5,83.8,38,1.5)
 const GARDEN_CENTRES := [-87.5,-74.5,-61.5]
@@ -10,7 +11,9 @@ const TOP := -.015
 const ROWS := [44.5,53.0,61.5,70.0]
 const STATIC_FOOD := Vector3(-86,TOP,53)
 const KEBAB := Vector3(-63.5,TOP,61.5)
-const ICE_SIGN := Vector3(-92.65,0,44.5)
+const PARKING_SIGN := Vector3(-54.8,TOP,40)
+const ICE_SIGN := Vector3(-54.8,0,45)
+const ICE_SIGN_YAW := -PI*.5
 const LAMP_SITES := [Vector3(-92.5,0,57),Vector3(-56.5,0,57),Vector3(-92.5,0,77.5),Vector3(-56.5,0,77.5)]
 const BAYS := {
 	"ice_cream_van": Vector2(-86,44.5),
@@ -33,7 +36,7 @@ func build(world: Node3D) -> void:
 	footpath_finish.set_shader_parameter("paving_stagger",.5)
 	world.ground_finishes.append(footpath_finish)
 	var pavement: MeshInstance3D = world._make_driving_surface("Fleet parking asphalt",
-		Vector3(SITE.size.x,.185,SITE.size.y),Vector3(SITE.get_center().x,TOP-.0925,SITE.get_center().y),
+		Vector3(APRON.size.x,.185,APRON.size.y),Vector3(APRON.get_center().x,TOP-.0925,APRON.get_center().y),
 		Color.WHITE,true,self)
 	pavement.mesh = _pavement_mesh()
 	pavement.material_override = world.road_finish
@@ -44,13 +47,20 @@ func build(world: Node3D) -> void:
 		var guard: MeshInstance3D = world._make_roadside_solid("Fleet parking kerb",Vector3(.16,.16,SITE.size.y),
 			Vector3(x+.67 if x < -80 else x-.67,.025,SITE.get_center().y),Color("#aaa79e"),true,self)
 		guard.hide()
+	# Join the avenue pavement to the eastern footpath across the end of the block.
+	var corner: MeshInstance3D = world._make_driving_surface("Fleet parking footpath connection",
+		Vector3(2.8,.265,2.8),Vector3(SITE.end.x - 1.4,-.0675,SITE.position.y + 1.4),Color.WHITE,true,self)
+	corner.material_override = footpath_finish
 	_build_kerb_stones(world)
 	# Eight generous ten-metre stalls, separated by 2.5 m pedestrian gaps.
 	for bank in [-86.0,-63.5]:
 		for row in ROWS:
-			for edge in [-3.0,3.0]:
-				stripe(world,Vector3(10,.012,.12),Vector3(bank,TOP+.009,row+edge))
-			stripe(world,Vector3(.12,.012,6.12),Vector3(bank-5 if bank < -80 else bank+5,TOP+.009,row))
+			var front := maxf(row - 3.0, APRON.position.y + .06)
+			var rear: float = row + 3.0
+			for z in [front, rear]:
+				stripe(world,Vector3(10,.012,.12),Vector3(bank,TOP+.009,z))
+			stripe(world,Vector3(.12,.012,rear-front+.12),
+				Vector3(bank-5 if bank < -80 else bank+5,TOP+.009,(front+rear)*.5))
 			var number := ROWS.find(row)+1+(0 if bank < -80 else 4)
 			var label: Label3D = world._station_sign(str(number),
 				Vector3(bank+4 if bank < -80 else bank-4,TOP+.021,row),.015,Color.WHITE,0,self)
@@ -60,7 +70,7 @@ func build(world: Node3D) -> void:
 	for z in [44.0,49.0,54.0,59.0,64.0,69.0,74.0,79.0]:
 		stripe(world,Vector3(.12,.012,2.4),Vector3(AISLE.get_center().x,TOP+.009,z))
 	stripe(world,Vector3(SITE.size.x,.012,.12),Vector3(SITE.get_center().x,TOP+.009,SITE.end.y-.5))
-	var sign: Node3D = world._signpost(Vector3(-69,TOP,40),PI,1.05)
+	var sign: Node3D = world._signpost(PARKING_SIGN,PI,0.0,2.45)
 	world._make_box("Fleet parking sign rim",Vector3(.65,.75,.05),Vector3(0,2.1,0),Color.WHITE,false,sign)
 	world._make_box("Fleet parking sign blue",Vector3(.59,.69,.018),Vector3(0,2.1,.035),Color("#175499"),false,sign)
 	world._station_sign("P",Vector3(0,2.1,.049),.012,Color.WHITE,0,sign)
@@ -78,7 +88,7 @@ func build_drains(world: Node3D) -> void:
 
 func _pavement_mesh() -> ArrayMesh:
 	# Keep the driving surface continuous, but leave real openings beneath the grates.
-	var strips: Array[Rect2] = [SITE]
+	var strips: Array[Rect2] = [APRON]
 	for at in DRAINS:
 		var opening := Rect2(at-Vector2(.289,.204),Vector2(.578,.408))
 		var next: Array[Rect2] = []
@@ -99,7 +109,7 @@ func _pavement_mesh() -> ArrayMesh:
 	for strip in strips:
 		var box := BoxMesh.new()
 		box.size=Vector3(strip.size.x,.185,strip.size.y)
-		var middle := strip.get_center()-SITE.get_center()
+		var middle := strip.get_center()-APRON.get_center()
 		surface.append_from(box,0,Transform3D(Basis.IDENTITY,Vector3(middle.x,0,middle.y)))
 	return surface.commit()
 

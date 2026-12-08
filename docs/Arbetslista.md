@@ -1320,3 +1320,12 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Ge Sprinteran matchande fiktiva KEB 315-skyltar fram/bak med separata hållare och fästen. UV-överlapp rättat; käll-/export-QA utan fel, accepterade varningar redovisade och hjulpivoter oförändrade. Godot-vyer och dekorprov på sju språk granskade. Betyget kvarstår på 92/100. [Bilder, referenser och granskning](model-reviews/sprintera-plates-20261207.md).
 
 - [x] Bygg Sprinterans sammanhängande frontstötfångare med hörnåtergångar, anpassat karossurtag och öppet nedre luftintag. Sammanfallande ytor och dolda hörn rättade; käll-/export-QA utan fel, 552 hjullägen samt Godot-vyer, dekor- och parkeringsprov granskade. Form höjs ett steg till totalt 93/100. [Bilder, referenser och granskning](model-reviews/sprintera-bumper-20261207.md).
+
+## Placeringsgranskning 2026-12-08
+
+- [x] Bredda Dax drive-in, verifiera körslingan och installera den lysande takburgaren.
+- [x] Ge mobilkranen fri sikt till balken och en operatörsvy som följer kroken.
+- [x] Justera trottoarskarvar, gårdsinfarter och parkeringsplatser. Kontrollera utställningsplanen i flygmuseet och stockupplaget vid sågverket.
+- [ ] Bedöm kvarvarande träffar mellan byggnader, vägobjekt och körbara ytor samt placeringar som förändras under spel.
+
+[Provresultat och spelbilder](verification/city-placement-20261208.md).

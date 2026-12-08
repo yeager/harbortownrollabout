@@ -108,6 +108,24 @@ func verify() -> void:
 				printerr("Suspension cable does not terminate inside a roof beam: ", cable.name)
 				quit(1)
 				return
+	# Whole-aircraft bounding boxes can overlap between tapered wings.
+	# Compare the individual model parts wherever those larger boxes meet.
+	for index in names.size():
+		var first := museum.get_node(names[index]) as Node3D
+		var first_bounds: AABB = first.global_transform * game._model_bounds(first, first)
+		for next in range(index + 1, names.size()):
+			var second := museum.get_node(names[next]) as Node3D
+			var second_bounds: AABB = second.global_transform * game._model_bounds(second, second)
+			if not first_bounds.intersects(second_bounds):
+				continue
+			for a: MeshInstance3D in first.find_children("*", "MeshInstance3D", true, false):
+				var a_bounds := a.global_transform * a.get_aabb()
+				for b: MeshInstance3D in second.find_children("*", "MeshInstance3D", true, false):
+					var overlap := a_bounds.intersection(b.global_transform * b.get_aabb())
+					if minf(overlap.size.x, minf(overlap.size.y, overlap.size.z)) > .02:
+						printerr("Aircraft parts overlap: ", first.name, "/", a.name, " and ", second.name, "/", b.name)
+						quit(1)
+						return
 	var dc3: Node3D = museum.get_node("Douglas DC-3")
 	var mustang: Node3D = museum.get_node("P-51 Mustang")
 	for side in [-1, 1]:
@@ -195,5 +213,5 @@ func verify() -> void:
 				return
 	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
-	print("Ten named exhibits, all placements and suspension cables, and the walking route through the main hangar passed.")
+	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")
 	game._finish_quit(false)

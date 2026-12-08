@@ -1,7 +1,8 @@
 extends Node3D
 
+const OPERATOR_EYE := Vector3(-.79,1.35,.30)
 const REGISTRATION := "SJO 407"
-const CONSOLE := Vector3(2.6,0,-4.4)
+const CONSOLE := Vector3(-2.6,0,-4.4)
 const RADIUS := 7.0
 const PICKUP_ANGLE := -.96
 const DROP_ANGLE := .96
@@ -28,6 +29,7 @@ var hoist_falls: Array[MeshInstance3D] = []
 var beam_load: Node3D
 var slings: Array[MeshInstance3D] = []
 var working := false
+var cab_view := false
 var attached := false
 var delivered := false
 var swing := PICKUP_ANGLE
@@ -125,10 +127,7 @@ func build(town: Node3D, at: Vector3) -> void:
 	_box("Upper machinery deck",Vector3(2.50,.24,2.91),Vector3(0,.17,-.38),DARK,turret)
 	_build_machinery_housing()
 	_build_counterweight()
-	_box("Crane operator cab",Vector3(.9,1.43,1.46),Vector3(-.79,.93,.45),GOLD,turret)
-	_box("Crane windshield",Vector3(.77,.74,.05),Vector3(-.79,1.12,1.20),GLASS,turret)
-	_build_operator_door()
-	_box("Crane cab roof",Vector3(1,.12,1.56),Vector3(-.79,1.71,.45),DARK,turret)
+	_build_operator_cab()
 	_build_operator_walkway()
 	var base := Vector3(.14,.81,-.67)
 	var tip := Vector3(0,7.44,RADIUS)
@@ -193,22 +192,60 @@ func build(town: Node3D, at: Vector3) -> void:
 	_box("Crane station post",Vector3(.10,1.21,.10),CONSOLE+Vector3.UP*.59,DARK)
 	_pose()
 
-func _build_operator_door() -> void:
-	_box("Operator door perimeter seal",Vector3(.034,1.255,1.27),
-		Vector3(-1.251,.937,.455),DARK,turret)
-	_box("Operator sliding door",Vector3(.043,1.204,1.218),
-		Vector3(-1.274,.937,.455),GOLD,turret)
-	_box("Operator door glazing seal",Vector3(.031,.75,1.123),
-		Vector3(-1.30,1.127,.455),DARK,turret)
-	_box("Crane side window",Vector3(.023,.681,1.055),
-		Vector3(-1.321,1.127,.455),GLASS,turret)
-	_box("Operator door handle recess",Vector3(.022,.083,.176),
-		Vector3(-1.302,.679,.845),DARK,turret)
-	_box("Operator door handle",Vector3(.026,.030,.112),
-		Vector3(-1.319,.68,.845),STEEL,turret)
+func _build_operator_cab() -> void:
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(.22,.39,.45,.17)
+	glass.roughness = .27
+	var skirt := Vector3(-.79,.475,.45)
+	_box("Operator cab floor",Vector3(.9,.11,1.46),Vector3(-.79,.27,.45),DARK,turret)
+	for x in [-1.21,-.37]:
+		_box("Operator cab side skirt",Vector3(.061,.53,1.46),Vector3(x,skirt.y,skirt.z),GOLD,turret)
+	for z in [-.245,1.145]:
+		_box("Operator cab lower end panel",Vector3(.78,.53,.065),Vector3(-.79,skirt.y,z),GOLD,turret)
+	_box("Operator seat pedestal",Vector3(.25,.425,.255),Vector3(-.79,.521,.15),DARK,turret)
+	_box("Operator cab rear wall",Vector3(.9,.925,.066),Vector3(-.79,1.20,-.247),GOLD,turret)
+	for x in [-1.21,-.37]:
+		for z in [-.222,1.145]:
+			_box("Operator cab pillar",Vector3(.061,.93,.068),Vector3(x,1.20,z),DARK,turret)
+		_box("Operator cab side glazing",Vector3(.021,.906,1.32),
+			Vector3(x,1.198,.46),GLASS,turret).material_override = glass
+	_box("Crane windshield",Vector3(.804,.908,.023),
+		Vector3(-.79,1.20,1.168),GLASS,turret).material_override = glass
+	for x in [-1.23,-.35]:
+		_box("Operator roof rail",Vector3(.088,.094,1.55),Vector3(x,1.696,.45),GOLD,turret)
+	_box("Operator rear roof panel",Vector3(.88,.09,.66),Vector3(-.79,1.701,.015),DARK,turret)
+	_box("Operator roof glazing",Vector3(.81,.021,.84),
+		Vector3(-.79,1.711,.762),GLASS,turret).material_override = glass
+	_box("Operator windshield header",Vector3(.90,.078,.073),Vector3(-.79,1.68,1.16),DARK,turret)
+	_box("Operator door handle",Vector3(.033,.035,.15),Vector3(-1.252,.697,.845),STEEL,turret)
 	for height in [.378,1.593]:
-		_box("Sliding door guide rail",Vector3(.062,.041,1.286),
-			Vector3(-1.275,height,.43),STEEL,turret)
+		_box("Sliding door guide rail",Vector3(.062,.035,1.286),
+			Vector3(-1.241,height,.43),STEEL,turret)
+
+	# The sill is hollow behind the front panel to leave room for the operator's legs.
+	_box("Operator seat slide",Vector3(.32,.055,.34),Vector3(-.79,.768,.15),STEEL,turret)
+	_box("Operator seat cushion",Vector3(.43,.11,.41),Vector3(-.79,.837,.24),DARK,turret)
+	var back := _box("Operator padded seat back",Vector3(.40,.43,.115),Vector3(-.79,1.066,.045),DARK,turret)
+	back.rotation.x = -.13
+	_box("Operator headrest",Vector3(.25,.136,.105),Vector3(-.79,1.335,.015),DARK,turret)
+	for x in [-1.092,-.488]:
+		_box("Operator console pedestal",Vector3(.087,.609,.117),Vector3(x,.630,.52),DARK,turret)
+		_box("Operator armrest",Vector3(.123,.078,.42),Vector3(x,.937,.307),DARK,turret)
+		_box("Operator control console",Vector3(.134,.084,.226),Vector3(x,.967,.619),DARK,turret)
+		_cylinder("Operator joystick boot",Vector3(x,1.023,.592),.043,.034,Color("#151a1c"),false,turret)
+		_link("Operator joystick stem",Vector3(x,1.032,.592),Vector3(x,1.122,.567),.021,STEEL,turret)
+		_box("Operator joystick grip",Vector3(.045,.065,.044),Vector3(x,1.126,.565),DARK,turret)
+		for index in range(3):
+			_box("Operator console button",Vector3(.018,.009,.021),
+				Vector3(x+(index-1)*.032,1.016,.696),GOLD if index == 0 else STEEL,turret)
+	_box("Operator display stalk",Vector3(.065,.20,.067),Vector3(-1.041,.846,.936),STEEL,turret)
+	var monitor := _box("Operator display bezel",Vector3(.212,.146,.039),
+		Vector3(-1.041,1.002,.936),DARK,turret)
+	monitor.rotation.x = .18
+	_box("Operator display glass",Vector3(.185,.119,.007),
+		Vector3(-1.041,1.002,.913),Color("#203f47"),turret).rotation.x = .18
+
 
 func _build_operator_walkway() -> void:
 	_box("Operator access platform",Vector3(.44,.082,1.34),
@@ -927,6 +964,7 @@ func _pose() -> void:
 
 func leave() -> void:
 	working = false
+	cab_view = false
 	if attached:
 		attached = false
 		swing = PICKUP_ANGLE
@@ -936,6 +974,7 @@ func leave() -> void:
 
 func restore(complete: bool) -> void:
 	working = false
+	cab_view = false
 	attached = false
 	delivered = complete
 	swing = DROP_ANGLE if complete else PICKUP_ANGLE

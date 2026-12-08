@@ -13,6 +13,7 @@ const STEEL := Color("#65767a")
 const WHITE := Color("#d4d9d2")
 const ORANGE := Color("#d08135")
 const CYCLE := 30.0
+const GRAVEL_LANE_X := 8.5
 const SCREEN_TOP := 1.2825
 const SCREEN_FRONT := -6.95
 const SCREEN_BACK := -11.975
@@ -129,7 +130,7 @@ func build(town: Node3D) -> void:
 	_box("Mixer loading stop line",Vector3(4.14,.015,.19),
 		LOAD_STOP-SITE+Vector3(0,.012,4.24),Color("#f2cd68"))
 	for index in range(2):
-		var x := float([2.0,12.0][index])
+		var x := float([.35,GRAVEL_LANE_X][index])
 		var tint := Color("#ae9370") if index == 0 else Color("#757978")
 		_bin(x,13,2.1,false)
 		_bin(x,-10,1.38,true)
@@ -165,7 +166,7 @@ func build(town: Node3D) -> void:
 		city._size_world_sign(label,4.7)
 		_loader(x,index,stock,received,finish)
 	var transfer := Vector3(2,2.4,-13)
-	_conveyor(Vector3(12,1.1,-12.5),transfer+Vector3.UP*.48)
+	_conveyor(Vector3(GRAVEL_LANE_X,1.1,-12.5),transfer+Vector3.UP*.48)
 	_conveyor(transfer,Vector3(-5.3,8.1,-7.45))
 	_build_conveyor_transfer(transfer)
 
