@@ -34,3 +34,8 @@ Servicegårdens tidigare infart låg över trottoaren och fortsatte 5,4 meter in
 ### Östra stadsdelens kajgator
 
 Kajgatorna och Östra alléns båda sträckor når ut till tvärgatornas ytterkanter. Tvärgatornas beläggning delas mellan de fyra längsgående gatorna. Körbanorna har samma höjd på båda sidor om skarvarna, vilket verifierades i 72 mätpunkter. Den norra och den södra kajanslutningen granskades i spelvyn. Antalet överlappskandidater mellan körbara ytor sjönk från 35 till 30. [Stockholms handbok med planvy över lokalgatans körbana och gångbana](https://tillstand.stockholm/globalassets/foretag-och-organisationer/tillstand-och-regler/tillstand-regler-och-tillsyn/mark--och-gatuarbeten/handbocker-och-riktlinjer-vid-byggnation-i-stockholm/gata-stockholm.pdf#page=43).
+
+
+### Parkgatans anslutningar
+
+Parkgatans två asfaltsträckor slutar vid de korsande gatornas körbanekanter. Stationsallén fyller den södra korsningen ut till Parkgatans ytterkant. I 24 punkter kontrollerade Godot både höjden och att exakt en asfaltsyta täckte punkten. Antalet överlappskandidater för körbara ytor sjönk från 30 till 25. [Stockholms handbok med illustration av dubbelriktad lokalgata](https://tillstand.stockholm/globalassets/foretag-och-organisationer/tillstand-och-regler/tillstand-regler-och-tillsyn/mark--och-gatuarbeten/handbocker-och-riktlinjer-vid-byggnation-i-stockholm/gata-stockholm.pdf#page=38).

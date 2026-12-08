@@ -38,6 +38,15 @@ func check_geometry(game) -> void:
 					if absf(game._surface_height(sample.x, sample.y) + .02) > .005:
 						fail("Gap or height step in eastern street paving at " + str(sample))
 						return
+	# Parkgatan meets three streets. Each side of each seam needs one level surface.
+	for seam_z in [-43.2, -4.8, 4.8, 30.2]:
+		for sample_x in [45.1, 48.0, 50.9]:
+			for offset_z in [-.10, .10]:
+				var sample := Vector2(sample_x, seam_z + offset_z)
+				var layers := asphalt.filter(func(rect: Rect2): return rect.has_point(sample)).size()
+				if layers != 1 or absf(game._surface_height(sample.x, sample.y) + .02) > .005:
+					fail("Gap, overlap or height step at a Parkgatan seam: " + str(sample))
+					return
 	# The station entrance crosses the pavement into a yard, outside the street graph.
 	var driveway_mesh: MeshInstance3D = game.get_node("Station driveway")
 	var yard_mesh: MeshInstance3D = game.get_node("Station forecourt")

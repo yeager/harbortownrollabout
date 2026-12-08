@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg Parkgatans anslutningar kant i kant med de tre korsande gatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivå och ytöverlapp i 24 punkter. Adress- och lackverkstadsproven passerade. [Placeringsgranskning](verification/city-placement-20261208.md#parkgatans-anslutningar).
+
 - [x] Lägg kajgatornas och Östra alléns anslutningar i samma nivå som tvärgatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivån i 72 mätpunkter. Södra kajens båtpatrull och taxins parkering i snö och på torr asfalt passerade. [Placeringsgranskning](verification/city-placement-20261208.md#östra-stadsdelens-kajgator).
 
 - [x] Lägg servicegårdens infart i nivå med Västra allén vid östra spårvägskurvan. Godot-provet mätte körhöjden i 41 punkter. Både Quattro och tippbilen körde in, stannade och backade ut. [Placeringsgranskning](verification/city-placement-20261208.md#servicegårdens-infart-vid-spårvägskurvan).

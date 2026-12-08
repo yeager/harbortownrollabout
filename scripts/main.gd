@@ -5952,18 +5952,13 @@ func _build_waterfront() -> void:
 	for quay in [["Norra kajgatan",north_quay],["Södra kajgatan",south_quay]]:
 		_make_driving_surface(quay[0], Vector3(quay_length,.12,quay_half_width*2),
 			Vector3((east_cross_streets.x+east_cross_streets.y)*.5,-.08,quay[1]),asphalt).material_override = road_finish
-	# Form two western blocks around the depot and square.
-	for route in [
-		["Stationsallén",Vector2(-55,35),Vector2(48,35)],
-		["Parkgatan",Vector2(48,-48),Vector2(48,35)]
-	]:
-		var start: Vector2 = route[1]
-		var end: Vector2 = route[2]
-		var middle := (start+end)*.5
-		var width := 9.6 if route[0] == "Stationsallén" else 7.4
-		var span := (end-start).abs()+Vector2(width,width)
-		var top := -.02 if width == 9.6 or route[0] == "Parkgatan" else -.045
-		_make_driving_surface(route[0],Vector3(span.x,.12,span.y),Vector3(middle.x,top-.06,middle.y),asphalt).material_override = road_finish
+	var station_avenue_start := -55.0
+	var station_avenue_end := 48.0 + ROAD_HALF
+	_make_driving_surface("Stationsallén",Vector3(station_avenue_end-station_avenue_start,.12,ROAD_HALF*2),
+		Vector3((station_avenue_start+station_avenue_end)*.5,-.08,35),asphalt).material_override = road_finish
+	for span: Vector2 in [Vector2(-48.0 + ROAD_HALF, -ROAD_HALF), Vector2(ROAD_HALF, 35.0 - ROAD_HALF)]:
+		_make_driving_surface("Parkgatan", Vector3(7.4,.12,span.y-span.x),
+			Vector3(48,-.08,(span.x+span.y)*.5),asphalt).material_override = road_finish
 	_make_driving_surface("Depåinfarten", Vector3(5, .12, 9.6), Vector3(-52.5, -.08, 0), asphalt).material_override = road_finish
 	var depot_blocks := [Vector2(-43.2, -4.8), Vector2(4.8, 30.2)]
 	for block in depot_blocks.size():
