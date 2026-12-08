@@ -104,6 +104,8 @@ Västra torgets hållplats flyttades 10 m västerut så att plattformen ligger l
 
 Returspårets sidoförskjutning följer nu avståndet längs spåret från respektive plattformsände. Den börjar avta tidigare på sidan med rampen, där gångytan slutar närmare stoppunkten. Det sänkte provvagnens största ledvinkel på returspåret från 56,6° till 52,4°. Den uppstod i nordvästra kurvan väster om Verkstadstorget. Punktprovet gav inga plattformsträffar. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
 
+En kontroll med roterade rektanglar runt de långa ändvagnarna gav minsta uppmätta avstånd till plattform på 0,285 m längs huvudspåret och 0,206 m längs returspåret. När vagnarna provades i möte överlappade deras fotavtryck i den nordvästra kurvan väster om Verkstadstorget. Den minsta separationsprojektionen var −0,833 m. Mötet är ett geometriskt scenario med oberoende vagnslägen. Det behöver provas med den färdiga vagnens kaross och trafikstyrning innan fullängdsvagnen tas i bruk. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
