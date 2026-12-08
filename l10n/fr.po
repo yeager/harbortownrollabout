@@ -2933,3 +2933,33 @@ msgstr "SMAA"
 
 msgid "TAA"
 msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Camion-nacelle"
+
+msgid "Crane truck jobs"
+msgstr "Missions du camion nacelle"
+
+msgid "Raise the work basket"
+msgstr "Lever la nacelle"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Va au lampadaire pour changer son ampoule."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Va à l’arbre pour récupérer le cerf-volant."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Va au café pour récupérer le ballon sur le toit."
+
+msgid "Change the bulb"
+msgstr "Changer l’ampoule"
+
+msgid "Pick up the kite"
+msgstr "Récupérer le cerf-volant"
+
+msgid "Pick up the ball"
+msgstr "Récupérer le ballon"
+
+msgid "All three crane truck jobs are done!"
+msgstr "Les trois missions du camion nacelle sont terminées !"

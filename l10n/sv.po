@@ -2848,3 +2848,33 @@ msgstr "SMAA"
 
 msgid "TAA"
 msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Kranbil med arbetskorg"
+
+msgid "Crane truck jobs"
+msgstr "Kranbilens uppdrag"
+
+msgid "Raise the work basket"
+msgstr "Höj arbetskorgen"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Kör till gatlyktan för att byta glödlampan."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Kör till trädet för att hämta draken."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Kör till kaféet för att hämta bollen på taket."
+
+msgid "Change the bulb"
+msgstr "Byt glödlampan"
+
+msgid "Pick up the kite"
+msgstr "Hämta draken"
+
+msgid "Pick up the ball"
+msgstr "Hämta bollen"
+
+msgid "All three crane truck jobs are done!"
+msgstr "Alla tre kranbilsuppdrag är klara!"

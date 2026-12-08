@@ -2935,3 +2935,33 @@ msgstr "SMAA"
 
 msgid "TAA"
 msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Hubarbeitsbühnen-Lkw"
+
+msgid "Crane truck jobs"
+msgstr "Aufträge für den Kranwagen"
+
+msgid "Raise the work basket"
+msgstr "Arbeitskorb anheben"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Fahr zur Straßenlaterne und wechsle die Glühbirne."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Fahr zum Baum und hol den Drachen."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Fahr zum Café und hol den Ball vom Dach."
+
+msgid "Change the bulb"
+msgstr "Glühbirne wechseln"
+
+msgid "Pick up the kite"
+msgstr "Drachen holen"
+
+msgid "Pick up the ball"
+msgstr "Ball holen"
+
+msgid "All three crane truck jobs are done!"
+msgstr "Alle drei Kranwagenaufträge sind erledigt!"

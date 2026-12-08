@@ -1329,3 +1329,23 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Bedöm kvarvarande träffar mellan byggnader, vägobjekt och körbara ytor samt placeringar som förändras under spel.
 
 [Provresultat och spelbilder](verification/city-placement-20261208.md).
+
+### Kranbil med arbetskorg
+- [x] Lägg till en körbar kranbil bland arbetsfordonen med egen asfalterad ruta vid arbetsgården, teleskoparm, stödben och vågrät arbetskorg. [Bildreferens för teleskoparm och arbetskorg](https://www.kuhn.at/de/ladetechnik/krane/p-180-bk_p_4654).
+- [x] Lägg till tre uppdrag i telefonen. Byt glödlampan i en gatlykta, hämta en drake ur ett träd och en boll från kafétaket. Godot 4.8 RC 2 kontrollerade parkeringskravet, körspärren, korgens läge, lampans återställning och omspelning.
+- [x] Kontrollera Axels och Almas sittställning i kranbilen. Rattgreppet fungerar nu även vid stillastående.
+- [x] Modellera kranbilens cylinderfästen, slangar och hydraulkopplingar. Verifiera stångens infästningar genom rörelsen vid alla tre uppdragen.
+- [x] Prova kranarmens väg till gatlyktan, trädet och kafétaket. Kranbilen rättar in sig i en fri arbetsposition och armen höjs och dras in före svängen. När arbetspositionen är blockerad stannar bilen där spelaren parkerade.
+- [x] Reservera stödbenens arbetsyta under kranjobbet. Godot-provet blockerade ett lyft när bara ett stödben var skymt och körde en trafikbil fram till stödbenet. Bilen stannade före området och fortsatte när stödbenen var infällda.
+- [x] Runda kanterna på hytt och luckor, ge kranbilen separat belysningsgeometri och lägg till förarvy med fungerande hastighetsvisare.
+- [x] Ge kranbilens instrument läsbara skalor, digital fartvisning och varvtalsrespons. Verifierat i förarvyn och i uppdragsprovet.
+- [x] Modellera kranbilens tygklädda säten och slut kupéns bakvägg mot golvet. [Närbild](screenshots/model-survey/kranbil-saten.jpg).
+- [x] Modellera profilerade framskärmar och fotsteg med halkribbor. Kontrollera däckens frigång mot dessa delar vid 23 styrvinklar per sida.
+- [x] Forma dörrplåtarnas och kupégolvets urtag kring framhjulen. Prova frigång mot även golv och invändiga hjulhus.
+- [x] Forma vindruteram, A-stolpar, glasanslutningar, torkarnas viloläge och innertak. Kontrollera rutornas anslutning till stolparna.
+- [x] Modellera kranbilens dubbla spegelhus, fästen och glas samt profilera dörrklädseln och lägg till handtag, fönsterreglage och dörrfickor.
+- [x] Stäng glipan mellan kupégolv och invändiga hjulhus och forma gummimattorna. Prova täckning samt frigång och förarnas golvkontakt.
+- [x] Forma kranbilens nedre kaross med omslutande främre stötfångare, luftintag, sidokjolar och bakre servicesteg. Verifiera styrning och stödben vid de tre uppdragen.
+- [x] Visa den levande spelvärlden i kranbilens två huvudspeglar. Verifiera båda bilderna med ett rörligt objekt och stoppad rendering utanför förarvyn.
+- [x] Lägg till bredare levande utsnitt i vidvinkelspeglarna med samma två kameror. Verifiera bildförändring i alla fyra glas.
+- [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. Kontrollera armens frigång ovanför höga fordon. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).

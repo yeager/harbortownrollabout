@@ -2914,3 +2914,33 @@ msgstr "SMAA"
 
 msgid "TAA"
 msgstr "TAA"
+
+msgid "Bucket truck"
+msgstr "Henkilönostinauto"
+
+msgid "Crane truck jobs"
+msgstr "Nosturiauton tehtävät"
+
+msgid "Raise the work basket"
+msgstr "Nosta työkori"
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr "Aja katulampulle vaihtamaan polttimo."
+
+msgid "Drive to the tree to get the kite."
+msgstr "Aja puun luo hakemaan leija."
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr "Aja kahvilaan hakemaan pallo katolta."
+
+msgid "Change the bulb"
+msgstr "Vaihda polttimo"
+
+msgid "Pick up the kite"
+msgstr "Hae leija"
+
+msgid "Pick up the ball"
+msgstr "Hae pallo"
+
+msgid "All three crane truck jobs are done!"
+msgstr "Kaikki kolme nosturiauton tehtävää on tehty!"

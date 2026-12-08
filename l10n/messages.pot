@@ -2847,3 +2847,33 @@ msgstr ""
 
 msgid "TAA"
 msgstr ""
+
+msgid "Bucket truck"
+msgstr ""
+
+msgid "Crane truck jobs"
+msgstr ""
+
+msgid "Raise the work basket"
+msgstr ""
+
+msgid "Drive to the street lamp to change its bulb."
+msgstr ""
+
+msgid "Drive to the tree to get the kite."
+msgstr ""
+
+msgid "Drive to the café to get the ball off the roof."
+msgstr ""
+
+msgid "Change the bulb"
+msgstr ""
+
+msgid "Pick up the kite"
+msgstr ""
+
+msgid "Pick up the ball"
+msgstr ""
+
+msgid "All three crane truck jobs are done!"
+msgstr ""
