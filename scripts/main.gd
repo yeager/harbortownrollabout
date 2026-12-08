@@ -4712,10 +4712,17 @@ func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color) ->
 	var tile := Color("#b5aaa0")
 	var wood := Color("#a87d51")
 	_make_driving_surface("Glasgården ground floor", Vector3(24,.15,14.4), Vector3(0,-.076,-1.7), tile, true, arcade)
-	_make_roadside_solid("Arcade rear wall", Vector3(24,3.28,.25), Vector3(0,1.61,-8.78), brick, true, arcade)
+	const SIDE_WALL_CENTER := 11.88
+	const SIDE_WALL_THICKNESS := .25
+	const ENTRANCE_HALF_WIDTH := 2.26
+	var inside_edge := SIDE_WALL_CENTER - SIDE_WALL_THICKNESS * .5
+	_make_roadside_solid("Arcade rear wall", Vector3(inside_edge * 2.0,3.28,.25),
+		Vector3(0,1.61,-8.78), brick, true, arcade)
 	for side in [-1,1]:
-		_make_roadside_solid("Arcade side wall", Vector3(.25,3.28,14.4), Vector3(side*11.88,1.61,-1.7), brick, true, arcade)
-		_make_roadside_solid("Arcade glazed frontage", Vector3(10.0,3.28,.22), Vector3(side*7.26,1.61,5.43), brick, true, arcade)
+		_make_roadside_solid("Arcade side wall", Vector3(SIDE_WALL_THICKNESS,3.28,14.4),
+			Vector3(side * SIDE_WALL_CENTER,1.61,-1.7), brick, true, arcade)
+		_make_roadside_solid("Arcade glazed frontage", Vector3(inside_edge - ENTRANCE_HALF_WIDTH,3.28,.22),
+			Vector3(side * (inside_edge + ENTRANCE_HALF_WIDTH) * .5,1.61,5.43), brick, true, arcade)
 		_make_roadside_solid("Entrance sidelight barrier", Vector3(1.05,2.88,.11), Vector3(side*1.74,1.44,5.69), frame, true, arcade).hide()
 		for span in [Vector2(-8.66,-3.22),Vector2(.58,5.32)]:
 			_make_roadside_solid("Shop partition", Vector3(.18,3.24,span.y-span.x),

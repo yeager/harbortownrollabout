@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg Glasgårdens väggar och fasad kant i kant vid fyra hörn. [Placeringsgranskning](verification/city-placement-20261208.md#glasgårdens-väggskarvar).
+
 - [x] Ge betongfabrikens sand- och grusupplag flackare, marknära profiler med olika ytstruktur. [Modellgranskning](verification/city-placement-20261208.md#sand--och-grusupplagen).
 
 - [x] Lägg väggarna kant i kant i betongfabrikens fyra materialfack och prova betongleveransen. [Placeringsgranskning](verification/city-placement-20261208.md#betongfabrikens-materialfack).

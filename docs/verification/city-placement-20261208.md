@@ -88,3 +88,7 @@ Bakväggarna möter sidoväggarna kant i kant i de fyra materialfacken. Åtta ö
 ### Sand- och grusupplagen
 
 Sand och grus vid betongfabriken har flackare slänter som går ner till underlaget. Grushögarna har mer ojämn yta än sanden. Profilerna återanvänds i mottagningsfacken. Sand- och grusupplagen granskades i en renderad spelvy. Godot 4.8 RC 2 körde båda ballastcyklerna, betonglastningen och leveransen med sparad last, utbetalning och kvitto. [Fotoreferens för sand och grus i upplag](https://moasphalt.org/wp-content/uploads/2025/02/QC-Overview-Plant-Operations.pdf#page=26).
+
+### Glasgårdens väggskarvar
+
+Bakväggen och fasadens två delar möter sidoväggarnas innerkanter. Fyra överlapp försvann ur vägobjektsrapporten, som gick från 53 till 49 träffar. Entrén granskades i en renderad spelvy. Godot 4.8 RC 2 körde placeringskontrollen, stadsperimetern och köpcentrumscenariot som även mäter nivåskillnader vid Glasgårdens gångpassage. [Foto av glasfasad och gångpassage i Sergelgången](https://hufvudstaden.se/globalassets/finansiell-information/flerarsoversikt/annual-report-2004.pdf#page=79).
