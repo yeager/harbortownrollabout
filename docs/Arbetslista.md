@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera övergångsarmaturens lock, packning och sidolås. Kontrollera skarven i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Flytta övergångsarmaturens infästning bakom linsfältet och modellera stolptoppadaptern med två sexkantsskruvar. Signalprovet kontrollerade infästningen och linsfältet. [Modellbedömning 97/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Modellera övergångsbelysningens rundade kåpa och separata LED-linser. Granska dag- och nattvyn i Godot och verifiera linsmontage och ljus mot zebran. [Modellbedömning 96/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Modellera gångsignalens runda stolpe, topplock och infästning vid övergångsbelysningen. Signal- och kollisionsproven passerade. [Modellbedömning 99/100](Modellbetyg.md#gångsignal-vid-övergångsställe).

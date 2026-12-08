@@ -564,6 +564,9 @@ var walk_optic_finishes: Dictionary[Color, ShaderMaterial]
 var walk_mount_plate: ArrayMesh
 var walk_mount_arm: ArrayMesh
 var crossing_luminaire_shell: ArrayMesh
+var crossing_luminaire_lid: ArrayMesh
+var crossing_luminaire_gasket: ArrayMesh
+var crossing_luminaire_latch: ArrayMesh
 var crossing_luminaire_optic_plate: ArrayMesh
 var housing_mesh: ArrayMesh
 var mount_spine_mesh: ArrayMesh
@@ -815,12 +818,27 @@ func _fit_crossing_luminaire(mast: Node3D) -> void:
 	if crossing_luminaire_shell == null:
 		crossing_luminaire_shell = _moulded_signal_shell([
 			Vector3(.107,.231,-.048), Vector3(.136,.274,-.029),
-			Vector3(.140,.279,.010), Vector3(.125,.263,.043),
-			Vector3(.106,.239,.052),
+			Vector3(.140,.279,.007), Vector3(.139,.278,.011),
 		],.065)
+		crossing_luminaire_lid = _moulded_signal_shell([
+			Vector3(.136,.274,.016), Vector3(.138,.277,.019),
+			Vector3(.125,.263,.043), Vector3(.106,.239,.052),
+		],.065)
+		crossing_luminaire_gasket = _moulded_signal_shell([
+			Vector3(.135,.273,.010), Vector3(.135,.273,.017),
+		],.063)
+		crossing_luminaire_latch = _moulded_signal_shell([
+			Vector3(.009,.021,-.015), Vector3(.013,.025,-.011),
+			Vector3(.012,.024,.021), Vector3(.008,.020,.025),
+		],.006)
 		var aluminium: StandardMaterial3D = world._material(Color("#424b4c"),.57)
 		aluminium.metallic = .40
 		crossing_luminaire_shell.surface_set_material(0,aluminium)
+		crossing_luminaire_lid.surface_set_material(0,aluminium)
+		crossing_luminaire_gasket.surface_set_material(0,world._material(Color("#202628"),.82))
+		var latch_finish: StandardMaterial3D = world._material(Color("#6d797a"),.43)
+		latch_finish.metallic = .45
+		crossing_luminaire_latch.surface_set_material(0,latch_finish)
 		crossing_luminaire_optic_plate = _moulded_signal_shell([
 			Vector3(.094,.166,-.009), Vector3(.102,.175,-.006),
 			Vector3(.102,.175,.003), Vector3(.097,.170,.006),
@@ -832,6 +850,20 @@ func _fit_crossing_luminaire(mast: Node3D) -> void:
 	shell.rotation.x = -PI*.5
 	shell.position = Vector3(0,3.75,.19)
 	mast.add_child(shell)
+	var lid := MeshInstance3D.new()
+	lid.name = "Crossing luminaire lid"
+	lid.mesh = crossing_luminaire_lid
+	shell.add_child(lid)
+	var gasket := MeshInstance3D.new()
+	gasket.name = "Crossing luminaire gasket"
+	gasket.mesh = crossing_luminaire_gasket
+	shell.add_child(gasket)
+	for side in [-1,1]:
+		var latch := MeshInstance3D.new()
+		latch.name = "Crossing luminaire side latch"
+		latch.mesh = crossing_luminaire_latch
+		latch.position = Vector3(side*.139,.041,0)
+		shell.add_child(latch)
 	var plate := MeshInstance3D.new()
 	plate.name = "Crossing optic plate"
 	plate.mesh = crossing_luminaire_optic_plate
