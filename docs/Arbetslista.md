@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera stadsbussens båda rattspakar och kontrollera rattfrigång med Axel och Alma. [Modellbedömning 98/100](Modellbetyg.md#stadsbuss-74).
 - [x] Förfina stadsbussens instrumentpanel med separata ytor, rundad knappsats och mörk beklädnad under panelen. [Modellbedömning 97/100](Modellbetyg.md#stadsbuss-74).
 - [x] Skär fyra ventilationsöppningar i stadsbussens takkåpa och bygg försänkta kanaler med vinklade lameller. [Modellbedömning 96/100](Modellbetyg.md#stadsbuss-74).
 - [x] Runda stadsbussens bakpanel och bakre stötfångare och kontrollera passningen kring bakljus och reflexer. [Modellbedömning 95/100](Modellbetyg.md#stadsbuss-74).

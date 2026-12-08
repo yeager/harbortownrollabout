@@ -821,7 +821,8 @@ func check_dashboard_finishes(body: Node3D) -> bool:
 	var binnacle := body.find_child("Instrument binnacle", true, false) as MeshInstance3D
 	var surround := body.find_child("Switch bank surround", true, false) as MeshInstance3D
 	var rockers := body.find_children("Dashboard rocker*", "MeshInstance3D", true, false)
-	if dashboard == null or binnacle == null or surround == null or rockers.size() != 10:
+	var stalks := body.find_children("Bus column stalk grip*", "MeshInstance3D", true, false)
+	if stalks.size() != 2 or dashboard == null or binnacle == null or surround == null or rockers.size() != 10:
 		printerr("A bus variant is missing its dashboard trim or switch bank")
 		return false
 	var dashboard_finish := dashboard.material_override as StandardMaterial3D
@@ -1110,6 +1111,13 @@ func check_driver(game: Node) -> bool:
 	if not wheel or bus.to_local(wheel.global_position).x >= 0.0:
 		printerr("Bus steering wheel is missing or is on the wrong side")
 		return false
+	var stalks := game.vehicle_model.find_children("Bus column stalk grip*", "MeshInstance3D", true, false) as Array
+	if stalks.size() != 2:
+		printerr("The bus must have two steering column stalks")
+		return false
+	var stalk_rest: Array[Vector3] = []
+	for stalk: MeshInstance3D in stalks:
+		stalk_rest.append(bus.to_local(stalk.global_position))
 	var door_sills: Array[Node] = game.vehicle_model.find_children("Passenger door sill*","MeshInstance3D",true,false)
 	var tyres: Array[Node] = game.vehicle_model.find_children("Däck*","MeshInstance3D",true,false)
 	if door_sills.size() != 3 or tyres.size() != 4:
@@ -1145,6 +1153,17 @@ func check_driver(game: Node) -> bool:
 			game.mouse_steering = turn
 			game.steering = turn
 			game._drive(1.0/60.0)
+			for index in stalks.size():
+				var stalk: MeshInstance3D = stalks[index]
+				if not bus.to_local(stalk.global_position).is_equal_approx(stalk_rest[index]):
+					printerr("A bus column stalk rotated with the steering wheel")
+					return false
+				var plane_side := signf(wheel.to_local(stalk.global_position).dot(game.cabin_wheel_axis))
+				for corner in 8:
+					var point := wheel.to_local(stalk.to_global(stalk.get_aabb().get_endpoint(corner)))
+					if plane_side*point.dot(game.cabin_wheel_axis) < .045:
+						printerr("A bus column stalk is too close to the steering wheel plane")
+						return false
 			var contact := cushion.to_local(driver.to_global(Vector3.UP * .64))
 			if absf(contact.y - cushion_bounds.end.y) > .035 \
 					or contact.x < cushion_bounds.position.x or contact.x > cushion_bounds.end.x \

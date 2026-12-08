@@ -20358,6 +20358,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.position.z -= .96
 	_fit_bus_rear_panels(model)
 	_fit_bus_roof_fairing(model)
+	_fit_bus_column_controls(model)
 	_fit_bus_dashboard_controls(model)
 	_fit_bus_accessible_bay(model)
 	var front_tow_cover := Vector3(.46,.360,5.267)
@@ -22010,6 +22011,33 @@ func _fit_bus_dashboard_controls(model: Node3D) -> void:
 				indicator = [Color("#8ac79d"), Color("#e6bc65"), Color("#c76560")][column - 2]
 			_make_box("Rocker indicator", Vector3(.016, .002, .005),
 				Vector3(0, .008, -.009), indicator, false, key)
+
+func _fit_bus_column_controls(model: Node3D) -> void:
+	var column := Node3D.new()
+	column.name = "Bus steering column controls"
+	column.position = Vector3(.58,1.614,4.690)
+	model.add_child(column)
+	var housing := _material(Color("#293133"),.73,false,"rubber")
+	var shaft := _material(Color("#414a4d"),.48)
+	var grip := _material(Color("#303b3f"),.61,false,"rubber")
+	var index_mark := _material(Color("#bec4c0"),.51)
+	_tube_between(column,Vector3(0,-.077,.052),Vector3(0,.014,-.026),.053,housing)
+	for side in [-1,1]:
+		var root := Vector3(side*.039,0,0)
+		var knee := Vector3(side*.15,-.010,-.011)
+		var handle := Vector3(side*.211,-.008,-.020)
+		var tip := Vector3(side*.277,-.008,-.020)
+		_tube_between(column,root,Vector3(side*.078,-.004,0),.026,housing)
+		_tube_between(column,root,knee,.011,shaft)
+		_tube_between(column,knee,handle,.009,shaft)
+		var paddle := _tube_between(column,handle,tip,.015,grip)
+		paddle.name = "Bus column stalk grip %d" % side
+		_tube_between(column,tip-Vector3(side*.006,0,0),tip+Vector3(side*.008,0,0),.013,housing)
+		for groove in range(3):
+			var band := handle+Vector3(side*(.010+groove*.009),0,0)
+			_tube_between(column,band,band+Vector3(side*.001,0,0),.016,housing)
+		_make_box("Bus column stalk index %d" % side,Vector3(.013,.0015,.0035),
+			tip-Vector3(side*.021,-.015,0),Color.WHITE,false,column).material_override = index_mark
 
 func _fit_bus_grab_pole_mounts(model: Node3D) -> void:
 	var steel := _material(Color("#a9b5b7"), .32)
