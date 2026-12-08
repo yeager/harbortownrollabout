@@ -836,14 +836,21 @@ func check_rear_panel_fittings(body: Node3D) -> bool:
 
 func check_roof_fairing(body: Node3D) -> bool:
 	var fairing := body.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
-	var vents := body.find_children("Roof fairing vent*", "MeshInstance3D", true, false)
+	var vents := body.find_children("Bus roof vent*", "Node3D", true, false)
 	var lids := body.find_children("Roof service gasket*", "MeshInstance3D", true, false)
 	if fairing == null or vents.size() != 4 or lids.size() != 2:
 		printerr("A bus variant is missing its roof fairing fittings")
 		return false
-	for vent: MeshInstance3D in vents:
-		if not mesh_meets_fitting(fairing, vent.global_position, Vector3.RIGHT*.015):
-			printerr("A roof vent is detached from the fairing")
+	for vent: Node3D in vents:
+		var air_gap := vent.to_global(Vector3.UP*.013)
+		var upper_rim := vent.to_global(Vector3.UP*.066)
+		var backing := vent.get_node_or_null("Recessed duct back") as MeshInstance3D
+		if mesh_meets_fitting(fairing, air_gap, Vector3.RIGHT*.028) \
+				or not mesh_meets_fitting(fairing, upper_rim, Vector3.RIGHT*.028):
+			printerr("A roof grille is missing its opening or surrounding fairing")
+			return false
+		if backing == null or absf(backing.position.x) < .080 or vent.get_child_count() != 8:
+			printerr("A roof grille is missing its recessed duct or louvres")
 			return false
 	for gasket: MeshInstance3D in lids:
 		if not mesh_meets_fitting(fairing, gasket.to_global(gasket.get_aabb().get_center()), Vector3.UP*.020):

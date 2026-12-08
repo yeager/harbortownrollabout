@@ -19970,6 +19970,12 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+const BUS_ROOF_VENT_CENTERS := [-1.28, -.80]
+const BUS_ROOF_VENT_WIDTH := .34
+const BUS_ROOF_VENT_BOTTOM := .137
+const BUS_ROOF_VENT_TOP := .245
+const BUS_ROOF_FAIRING_BASE := 3.144
+
 func _fit_bus_roof_fairing(model: Node3D) -> void:
 	var fairing := model.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
 	if fairing == null:
@@ -19977,7 +19983,8 @@ func _fit_bus_roof_fairing(model: Node3D) -> void:
 	# Cross sections carry a low crown, upright vent cheeks and a skirt that meets the roof.
 	var profile := PackedVector2Array([
 		Vector2(.88,0), Vector2(.928,.028), Vector2(.937,.112),
-		Vector2(.932,.210), Vector2(.906,.306), Vector2(.850,.383),
+		Vector2(.936,BUS_ROOF_VENT_BOTTOM), Vector2(.932,.210),
+		Vector2(.923,BUS_ROOF_VENT_TOP), Vector2(.906,.306), Vector2(.850,.383),
 		Vector2(.757,.424), Vector2(.605,.443), Vector2(.340,.450), Vector2(0,.452),
 	])
 	# Z, width multiplier, and rise above the roof.
@@ -19988,20 +19995,31 @@ func _fit_bus_roof_fairing(model: Node3D) -> void:
 		Vector3(3.76,.923,.634), Vector3(4.02,.858,.414), Vector3(4.23,.783,.209),
 		Vector3(4.36,.708,.081),
 	]
+	# Stations on either side of each grille allow the skin to stop at the opening.
+	for center: float in BUS_ROOF_VENT_CENTERS:
+		for edge in [-.5,.5]:
+			sections.append(Vector3(center+edge*BUS_ROOF_VENT_WIDTH,1,1))
+	sections.sort_custom(func(first: Vector3, second: Vector3) -> bool: return first.x < second.x)
 	var rings: Array[PackedVector3Array] = []
 	for section: Vector3 in sections:
 		var ring := PackedVector3Array()
 		for index in range(1-profile.size(),profile.size()):
 			var point := profile[profile.size()-1-absi(index)]
-			ring.append(Vector3(-signf(index)*point.x*section.y,3.144+point.y*section.z,section.x))
+			ring.append(Vector3(-signf(index)*point.x*section.y,BUS_ROOF_FAIRING_BASE+point.y*section.z,section.x))
 		rings.append(ring)
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for band in rings.size()-1:
 		var rear := rings[band]
 		var front := rings[band+1]
+		var band_midpoint := (rear[0].z+front[0].z)*.5
+		var crosses_vent := BUS_ROOF_VENT_CENTERS.any(
+			func(center: float) -> bool: return absf(band_midpoint-center) < BUS_ROOF_VENT_WIDTH*.5)
 		for index in rear.size():
 			var next := (index+1)%rear.size()
+			var mid_height := (rear[index].y+rear[next].y)*.5-BUS_ROOF_FAIRING_BASE
+			if crosses_vent and mid_height > BUS_ROOF_VENT_BOTTOM and mid_height < BUS_ROOF_VENT_TOP:
+				continue
 			for vertex: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
 				surface.add_vertex(vertex)
 	var rear_end := rings.front() as PackedVector3Array
@@ -20018,11 +20036,32 @@ func _fit_bus_roof_fairing(model: Node3D) -> void:
 	for pattern in ["Roof service gasket*", "Roof service lid*", "Roof lid captive screw*"]:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			part.position.y -= .090
-	for part: MeshInstance3D in model.find_children("Roof fairing vent*", "MeshInstance3D", true, false):
-		part.position.x -= signf(part.position.x)*.011
-	for rib: MeshInstance3D in model.find_children("Roof vent dividing rib*", "MeshInstance3D", true, false):
-		rib.position.x -= signf(rib.position.x)*.010
-		rib.rotation.z = signf(rib.position.x)*.22
+	for pattern in ["Roof fairing vent*", "Roof vent dividing rib*"]:
+		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			part.hide()
+	var frame_finish := _material(Color("#424a4d"),.59)
+	var blade_finish := _material(Color("#565e62"),.48)
+	var duct_finish := _material(Color("#191e21"),.88)
+	var height := BUS_ROOF_VENT_TOP-BUS_ROOF_VENT_BOTTOM
+	var vent_y := BUS_ROOF_FAIRING_BASE+(BUS_ROOF_VENT_BOTTOM+BUS_ROOF_VENT_TOP)*.5
+	for side in [-1,1]:
+		for center: float in BUS_ROOF_VENT_CENTERS:
+			var vent := Node3D.new()
+			vent.name = "Bus roof vent %s %s" % [side,center]
+			vent.position = Vector3(side*.930,vent_y,center)
+			model.add_child(vent)
+			_make_box("Recessed duct back", Vector3(.012,height+.016,BUS_ROOF_VENT_WIDTH+.016),
+				Vector3(-side*.087,0,0), Color.WHITE, false, vent).material_override = duct_finish
+			for edge in [-.5,.5]:
+				_make_box("Horizontal duct return", Vector3(.092,.014,BUS_ROOF_VENT_WIDTH+.024),
+					Vector3(-side*.037,edge*height,0), Color.WHITE, false, vent).material_override = frame_finish
+				_make_box("Vertical duct return", Vector3(.092,height,.015),
+					Vector3(-side*.037,0,edge*BUS_ROOF_VENT_WIDTH), Color.WHITE, false, vent).material_override = frame_finish
+			for blade in range(-1,2):
+				var louvre := _make_box("Angled louvre", Vector3(.038,.006,BUS_ROOF_VENT_WIDTH-.012),
+					Vector3(-side*.023,blade*.026,0), Color.WHITE, false, vent)
+				louvre.rotation.z = side*.38
+				louvre.material_override = blade_finish
 
 func _bus_front_apron_mesh() -> ArrayMesh:
 	# The crown meets the windscreen seal and drops into the side panel at each corner.
