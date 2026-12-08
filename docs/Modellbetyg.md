@@ -1,6 +1,15 @@
 # Modellbetyg
 
 
+## Akutläkarbil Volva HT-9
+
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Akutläkarbil Volva HT-9 | 91/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 8/10 |
+
+Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. Helhetsbetyget ligger kvar på 91/100, där bland annat de kraftiga utblåsramarna och förarens tomma instrumentdisplay återstår. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
+
+
 ## Släckbil 711
 
 | Modell | Nu | Delbetyg |

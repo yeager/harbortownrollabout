@@ -114,8 +114,52 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 	car.position = Vector3(bay_center.x, -.02, 1.2)
 	add_child(car)
 	car.add_to_group("parked_doctor_vehicle")
+	_fit_doctor_car_display(car)
 	var occupied := car.global_transform * world._model_bounds(car, car) as AABB
 	world.building_bounds.append(occupied.expand(Vector3(car.global_position.x, -1, car.global_position.z)))
+
+
+func _fit_doctor_car_display(car: Node3D) -> void:
+	# A static dispatch map for the parked car, drawn in the game's own colours.
+	var image := Image.create_empty(120, 160, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#15262c"))
+	image.fill_rect(Rect2i(5, 6, 110, 108), Color("#263d43"))
+	image.fill_rect(Rect2i(74, 6, 41, 108), Color("#2f6675"))
+	for block: Rect2i in [Rect2i(10,12,25,26), Rect2i(43,13,22,25), Rect2i(10,53,25,23),
+			Rect2i(43,53,23,23), Rect2i(10,88,25,19), Rect2i(43,88,24,19)]:
+		image.fill_rect(block, Color("#47605c"))
+	for road: Rect2i in [Rect2i(35,6,8,108), Rect2i(5,40,69,11), Rect2i(5,78,99,9), Rect2i(65,6,9,108)]:
+		image.fill_rect(road, Color("#a3b3ab"))
+	image.fill_rect(Rect2i(37,80,40,4), Color("#ffc867"))
+	image.fill_rect(Rect2i(67,49,4,34), Color("#ffc867"))
+	image.fill_rect(Rect2i(63,46,13,9), Color("#223231"))
+	image.fill_rect(Rect2i(66,48,7,5), Color("#ffe4a9"))
+	var icon := Color("#adc8be")
+	for tile in 3:
+		image.fill_rect(Rect2i(5 + tile * 37,120,34,32), Color("#31474c"))
+	# Map layers, medical destination and vehicle position.
+	for row in 3:
+		image.fill_rect(Rect2i(15 + row,129 + row * 5,14 - row * 2,2), icon)
+	image.fill_rect(Rect2i(54,133,12,4), icon)
+	image.fill_rect(Rect2i(58,129,4,12), icon)
+	for row in 7:
+		var half_width := mini(row + 1, 5)
+		image.fill_rect(Rect2i(97 - half_width,129 + row,half_width * 2 + 1,1), icon)
+	image.fill_rect(Rect2i(95,136,5,4), icon)
+	var glass := StandardMaterial3D.new()
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glass.albedo_texture = ImageTexture.create_from_image(image)
+	glass.albedo_color = Color(.81,.81,.81)
+	var face := QuadMesh.new()
+	face.size = Vector2(.126,.171)
+	face.material = glass
+	var screen := MeshInstance3D.new()
+	screen.name = "Parked doctor car dispatch map"
+	screen.mesh = face
+	screen.position = Vector3(0,1.110,.595)
+	screen.rotation.y = PI
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	car.add_child(screen)
 
 
 func _build_ward_shell(world: Node3D, height: float) -> void:
