@@ -269,6 +269,51 @@ def fit_sliding_doors(shell, doorway_y, sill_height):
             leaf["longitudinal_travel_m"] = direction * 0.66
 
 
+def make_gangway(y):
+    """Join the two open vestibules with a closed corrugated bellows and floor."""
+    outer = [(-0.88, 0.36), (0.88, 0.36), (1.05, 0.58), (1.05, 2.58),
+             (0.89, 2.78), (-0.89, 2.78), (-1.05, 2.58), (-1.05, 0.58)]
+    inner = [(-0.62, 0.445), (0.62, 0.445), (0.68, 0.55), (0.68, 2.51),
+             (0.60, 2.61), (-0.60, 2.61), (-0.68, 2.51), (-0.68, 0.55)]
+    vertices, faces = [], []
+    rings = 13
+    ring_size = len(outer)
+    for index in range(rings):
+        span = GANGWAY_GAP + 0.022
+        ring_y = -span / 2 + span * index / (rings - 1)
+        inset = 0.955 if index % 2 else 1.0
+        vertices.extend((x * inset, ring_y, 1.585 + (z - 1.585) * inset) for x, z in outer)
+        vertices.extend((x, ring_y, z) for x, z in inner)
+
+    for ring in range(rings):
+        start = ring * ring_size * 2
+        for i in range(ring_size):
+            following = (i + 1) % ring_size
+            a, b = start + i, start + following
+            if ring < rings - 1:
+                step = ring_size * 2
+                faces.append((a, b, b + step, a + step))
+                faces.append((a + ring_size, a + ring_size + step, b + ring_size + step, b + ring_size))
+            if ring in (0, rings - 1):
+                faces.append((a, a + ring_size, b + ring_size, b))
+
+    mesh = bpy.data.meshes.new("Inter-car bellows")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(dark)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    assign_atlas(mesh)
+    bellows = bpy.data.objects.new("Inter-car bellows", mesh)
+    bpy.context.collection.objects.link(bellows)
+    bellows.location.y = y
+    cube("Gangway bridge plate", (0, y, 0.444), (1.225, 0.322, 0.044),
+         saloon_floor, 0.009, bevel_segments=2)
+
+
+
 # The foremost outer bogie is 5.8 m from the nose. Inner centres are provisional.
 for bogie, y, shell in zip(
     bogies, (9.6, 2.85, -2.85, -9.6),
@@ -291,6 +336,13 @@ for shell, doorway_y, sill_height in (
     (leading_body, 8.3, 0.76), (centre_body, 0.0, 0.46), (trailing_body, -8.3, 0.76),
 ):
     fit_sliding_doors(shell, doorway_y, sill_height)
+
+for side, end_body in ((-1, trailing_body), (1, leading_body)):
+    joint_y = side * (5.2 + GANGWAY_GAP / 2)
+    for shell in (centre_body, end_body):
+        cut_opening(shell, "Saloon gangway portal", (0, joint_y, 1.544),
+                    (1.30, 0.82, 2.198), 0.034)
+    make_gangway(joint_y)
 
 for shell in (leading_body, centre_body, trailing_body):
     edit = bmesh.new()
