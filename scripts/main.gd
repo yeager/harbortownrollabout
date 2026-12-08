@@ -21054,6 +21054,7 @@ func _instantiate_road_model(index: int) -> Node3D:
 	_localize_road_markings(model, index)
 	if index == DOCTOR_SUV:
 		Hospital.fit_doctor_car_display(model)
+		Hospital.fit_doctor_cabin_materials(model)
 	if index == AIRSTRIM:
 		_fit_airstrim_caravan(model)
 	_fit_imported_steering_rake(model, index)

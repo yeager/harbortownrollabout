@@ -10,4 +10,8 @@ Förarvyn granskades med vänster och höger styrutslag i Godot 4.8 RC 2. Vid st
 
 Instrumentdisplayen behåller sin aktiva visning. En separat projektion i förarens siktfält visar samma uppmätta hastighet med lokaliserad enhet och döljs när spelaren växlar till utvändig kamera. Den är placerad ovanför ratten. Godot-provet kontrollerade 105 punkter över det tresiffriga värdet, inklusive enheten, vid 41 rattvinklar mellan fulla styrutslag. Ingen punkt skymdes av ratten. Båda ytterlägena granskades också i spelvyn. [Instruktionsbokens bild av projektion och instrumentpanel](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-INT_TP30866/XC90_TWINENGINE_OwnersManual_MY20_en-INT_TP30866.pdf#page=37).
 
-[Modellbetyg 98/100](../Modellbetyg.md#akutläkarbil-volva-ht-9). Återstående poäng gäller form och material.
+### Ytor i förarens närfält
+
+Rattkransen har en grövre läderstruktur och navet en finare, mattare yta. Instrumentpanelen har tätare ytstruktur än stolarnas läderklädsel. Materialen använder spelets befintliga detaljkartor, projicerade i tre riktningar på den importerade modellen. Rattens material verifierades på både körbar och parkerad bil. Förarvyn och rattens närbild granskades i Godot. [Referens för svart läderratt och instrumentpanelens ytstruktur](https://personalizeyourvolvo.com/PDF_Brochures/2020%20Volvo%20XC90%20Quick%20Guide.pdf#page=10).
+
+[Modellbetyg 99/100](../Modellbetyg.md#akutläkarbil-volva-ht-9). Återstående poäng gäller formen, framför allt avslutet under instrumentpanelen.

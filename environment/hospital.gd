@@ -111,6 +111,24 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
 
 
+static func fit_doctor_cabin_materials(car: Node3D) -> void:
+	var finishes := {
+		"Three-spoke steering rim": Vector2(.53, 12.0),
+		"Padded steering hub": Vector2(.78, 20.0),
+		"Static_Soft_charcoal_dashboard*": Vector2(.81, 19.0),
+		"Static_Front_seat_charcoal_leather": Vector2(.63, 10.0),
+	}
+	for pattern: String in finishes:
+		var tuning: Vector2 = finishes[pattern]
+		for part: MeshInstance3D in car.find_children(pattern, "MeshInstance3D", true, false):
+			var material := part.get_active_material(0).duplicate() as StandardMaterial3D
+			preload("res://art/surfaces/model_finish.gd").apply(material, "rubber")
+			material.detail_normal = preload("res://art/surfaces/rollator_grip_normal.png")
+			material.uv2_scale = Vector3.ONE * tuning.y
+			material.roughness = tuning.x
+			part.set_surface_override_material(0, material)
+
+
 static func fit_doctor_car_display(car: Node3D) -> void:
 	# A static dispatch map for the parked car, drawn in the game's own colours.
 	var image := Image.create_empty(120, 160, false, Image.FORMAT_RGBA8)

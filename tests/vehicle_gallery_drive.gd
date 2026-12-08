@@ -625,6 +625,13 @@ func check_driving(game) -> void:
 			var wheel: Node3D = game.cabin_wheel
 			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			assert(wheel.has_node("Three-spoke steering rim") and wheel.has_node("Padded steering hub"))
+			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
+				var rim := car.find_child("Three-spoke steering rim", true, false) as MeshInstance3D
+				var hub := car.find_child("Padded steering hub", true, false) as MeshInstance3D
+				var rim_finish := rim.get_active_material(0) as StandardMaterial3D
+				var hub_finish := hub.get_active_material(0) as StandardMaterial3D
+				assert(rim_finish.detail_enabled and rim_finish.detail_normal and rim_finish.uv2_triplanar)
+				assert(hub_finish.detail_enabled and hub_finish.roughness > rim_finish.roughness)
 			var axis: Vector3 = wheel.global_basis * game.cabin_wheel_axis
 			assert(axis.dot(game.ambulance.global_basis.z) > .9 and axis.y > 0.0)
 			var original_avatar: bool = game.play_as_alma
