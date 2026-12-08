@@ -9,6 +9,16 @@
 
 De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Fronten har försänkta luftintag, rundade stötfångarhörn och två strålkastarhus med separata projektorer och blinkers. Krokväxlaren har två hydraulcylindrar med ledade fästen och teleskoperande kolvstänger. Kroken går till bygeln innan containern lyfts. Containersidorna, golvet, de målade balkarna och löpskenornas kontaktytor har egna ytbehandlingar. Containerns underskenor följer bakrullarna, som roterar under lastning och lossning. Transportlåsen har egna fästen, tappar och klor som fälls in över anslagen på containerns underskenor. Containerns undersida har en separat golvplåt med tolv C-profiler och svetsade kantbalkar. Lastbilens bakre underrede har stagat underkörningsskydd, reflexer och separata kombinationslyktor med fungerande positionsljus, bromsljus, backljus och blinkers. Mellan hytten och bakaxlarna sitter hydrauloljetank och verktygsskåp med separata infästningar. Borstad aluminium, lackerat stål och gummi granskades på båda sidor i Godot. Materialbetyget höjs till 20 av 20. Taket och den övre bakväggen bildar nu ett sammanhängande skal med avsmalnande hörn. Övergången och förarvyn granskades i Godot. Formbetyget höjs till 25 av 25. Uppdraget kan upprepas och sparas vid säkra övergångar mellan hämtning och lämning. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
 
+## Trafikljus med tre ljusfält
+
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Trafikljus med tre ljusfält | 89/100 | Silhuett 93/100, proportioner 86/100, material 86/100, exteriöra detaljer 82/100, funktion 100/100 |
+
+Betyget är avrundat från det oviktade medlet, med samma skala som den tidigare bedömningen på 87/100. De tre separata signalhusen har rundade hörn och en svagt avsmalnande baksida. Serviceluckornas fasade kanter möter husen vid flänsen. Formgjuten plast, fästringar och signalglas går att skilja åt även snett från sidan. Stolpbeslagen är fortsatt kantiga och ljusfälten har större öppningar än produktreferensen. [Datablad med front-, sido- och bakbilder](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
+
+Fram- och baksidan granskades i Godot 4.8 RC 2. Signalprovet verifierade de nya husens passning på fyra stolpar och körde igenom de sex signalstegen för övergångsställena. Utryckningstestet passerade. Signalprovet stannade senare vid en äldre överlappning för en skyltfot vid kartkoordinat −117,82 / 21,35.
+
 ## Stadsbuss 74
 
 | Modell | Nu | Delbetyg |

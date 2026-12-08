@@ -15,6 +15,22 @@ func check() -> void:
 	game.lights_on = false
 	var lights = game.street_signals
 	var train = game.tram
+	for head: Dictionary in lights.heads.slice(0,4):
+		var mast: Node3D = head.mast
+		var housings := mast.find_children("Signal housing *", "MeshInstance3D", false, false)
+		var covers := mast.find_children("Signal service cover *", "MeshInstance3D", false, false)
+		if housings.size() != 3 or covers.size() != 3:
+			fail("A road signal is missing a moulded housing or service cover")
+			return
+		for index in 3:
+			var housing := housings[index] as MeshInstance3D
+			var cover := covers[index] as MeshInstance3D
+			var shell_brim := housing.position.z+housing.get_aabb().end.z
+			var cover_back := cover.position.z+cover.get_aabb().position.z
+			if not housing.mesh is ArrayMesh or not cover.mesh is ArrayMesh \
+					or absf(shell_brim-cover_back) > .010 or housing.position != cover.position:
+				fail("A road signal cover is detached from its housing")
+				return
 	if not check_recorded_rolling_sound(game, train):
 		return
 	if not check_approach_warning(lights, train):

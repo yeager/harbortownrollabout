@@ -176,6 +176,36 @@ func add_practice_head(at: Vector3) -> Array:
 	mast.rotation.y = -PI*.5
 	return _vehicle_head(mast,true).lamps
 
+func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float) -> ArrayMesh:
+	# The rear is narrower than the gasket flange, as on a moulded enclosure.
+	var rings: Array[PackedVector3Array] = []
+	for section in sections:
+		var points := PackedVector3Array()
+		for corner in 4:
+			var angle := corner*PI*.5
+			var quadrant := Vector2.from_angle(angle+PI*.25).sign()
+			var center := Vector2(section.x-corner_radius,section.y-corner_radius)*quadrant
+			for sample in 5:
+				var point := center+Vector2.from_angle(angle+sample*PI/8.0)*corner_radius
+				points.append(Vector3(point.x,point.y,section.z))
+		rings.append(points)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in rings[0].size():
+		var next := (index+1)%rings[0].size()
+		for band in rings.size()-1:
+			var rear := rings[band]
+			var front := rings[band+1]
+			for point: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
+				surface.add_vertex(point)
+		var back := rings[0]
+		var face := rings[-1]
+		for point: Vector3 in [Vector3(0,0,back[0].z),back[index],back[next],
+				Vector3(0,0,face[0].z),face[next],face[index]]:
+			surface.add_vertex(point)
+	surface.generate_normals()
+	return surface.commit()
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	get_parent()._make_roadside_solid("Signal mast",Vector3(.12,3.7,.12),Vector3.UP*1.85,Color("#777e78"),false,mast)
 	if visor_mesh == null:
@@ -187,6 +217,17 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		bezel_mesh.rings = 32
 		bezel_mesh.ring_segments = 8
 		bezel_mesh.material = get_parent()._material(Color("#4a504f"), .49)
+	if housing_mesh == null:
+		housing_mesh = _moulded_signal_shell([
+			Vector3(.130,.131,-.246), Vector3(.149,.143,-.221),
+			Vector3(.158,.151,-.110), Vector3(.158,.151,-.030),
+		],.024)
+		housing_mesh.surface_set_material(0,get_parent()._material(Color("#242829"),.76,false,"rubber"))
+		cover_mesh = _moulded_signal_shell([
+			Vector3(.157,.144,-.036), Vector3(.163,.148,-.027),
+			Vector3(.163,.148,-.012), Vector3(.154,.143,-.003),
+		],.021)
+		cover_mesh.surface_set_material(0,get_parent()._material(Color("#343a3a"),.66))
 	if hinge_mesh == null:
 		hinge_mesh = CylinderMesh.new()
 		hinge_mesh.top_radius = .014
@@ -208,10 +249,16 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	var colors := [Color("#ff2622"),Color("#ffab16"),Color("#15d279")]
 	for j in 3:
 		var pos := Vector3(0,3.85-.31*j,.25)
-		get_parent()._make_box("Signal housing",Vector3(.316,.308,.24),pos-Vector3.BACK*.13,
-			Color("#191b1b"),false,mast)
-		get_parent()._make_box("Signal service cover", Vector3(.326,.296,.029),
-			pos-Vector3.BACK*.017, Color("#303332"), false, mast)
+		var housing := MeshInstance3D.new()
+		housing.name = "Signal housing %d" % j
+		housing.position = pos
+		housing.mesh = housing_mesh
+		mast.add_child(housing)
+		var cover := MeshInstance3D.new()
+		cover.name = "Signal service cover %d" % j
+		cover.position = pos
+		cover.mesh = cover_mesh
+		mast.add_child(cover)
 		for height in [-.090, .090]:
 			var hinge := MeshInstance3D.new()
 			hinge.mesh = hinge_mesh
@@ -260,6 +307,8 @@ var bezel_mesh: TorusMesh
 var hinge_mesh: CylinderMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
+var housing_mesh: ArrayMesh
+var cover_mesh: ArrayMesh
 
 func _make_visor() -> ArrayMesh:
 	var surface := SurfaceTool.new()
