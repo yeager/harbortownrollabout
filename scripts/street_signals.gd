@@ -853,12 +853,24 @@ func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
 	collar_finish.metallic = .32
 	var collar: MeshInstance3D = world._tube_between(mast,Vector3.UP*3.558,Vector3.UP*3.70,.060,collar_finish)
 	collar.name = "Crossing luminaire mounting collar"
-	var bracket: MeshInstance3D = world._make_box("Crossing luminaire support arm",
-		Vector3(.068, .068, .29), Vector3(0, 3.699, .131), bracket_color, false, mast)
-	bracket.rotation.x = -.24
+	var socket: MeshInstance3D = world._tube_between(mast,
+		Vector3(0,3.664,.020),Vector3(0,3.749,.038),.043,collar_finish)
+	socket.name = "Crossing luminaire post-top socket"
+	var bolt_finish: StandardMaterial3D = world._material(Color("#919d9e"),.43)
+	bolt_finish.metallic = .45
+	var bolt_mesh := CylinderMesh.new()
+	bolt_mesh.radial_segments = 6
+	bolt_mesh.top_radius = .008
+	bolt_mesh.bottom_radius = .008
+	bolt_mesh.height = .008
 	for side in [-1, 1]:
-		world._make_box("Crossing bracket bolt", Vector3(.020, .031, .031),
-			Vector3(side * .058, 3.625, .02), Color("#9aa3a1"), false, mast)
+		var bolt := MeshInstance3D.new()
+		bolt.name = "Crossing socket hex fixing"
+		bolt.mesh = bolt_mesh
+		bolt.material_override = bolt_finish
+		bolt.rotation.z = PI*.5
+		bolt.position = Vector3(side*.044,3.708,.029)
+		mast.add_child(bolt)
 	_fit_crossing_luminaire(mast)
 	var light := SpotLight3D.new()
 	mast.add_child(light)

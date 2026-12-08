@@ -51,9 +51,9 @@ Gångsignalens stolpe är rund, 90 mm i diameter i spelmodellen, med borstad alu
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Övergångsbelysning med LED-optik | 96/100 | Silhuett 98/100, proportioner 96/100, material 95/100, exteriöra detaljer 91/100, funktion 100/100 |
+| Övergångsbelysning med LED-optik | 97/100 | Silhuett 98/100, proportioner 96/100, material 95/100, exteriöra detaljer 96/100, funktion 100/100 |
 
-Den rundade aluminiumkåpan har en infälld grafitgrå platta med åtta separata linser. Kåpan och undersidan granskades i Godot. Signalprovet i Godot 4.8 RC 2 kontrollerade linsmontaget, ljusets riktning mot zebran och växlingen mellan dag och natt. Fästarmen är förenklad och ljusbilden använder spelets riktade ljuskälla. [Tupex armatur för övergångsställen](https://tupex.se/wp-content/uploads/file_collection/led_belysn%C4%B1ng_22_v2.pdf#page=148). [Fagerhults övergångsoptik](https://www.fagerhult.com/sv/kunskapscenter/LED/optik-utomhus/optik-for-overgangsstallen/).
+Den rundade aluminiumkåpan har en infälld grafitgrå platta med åtta separata linser. Kåpan och undersidan granskades i Godot. Signalprovet i Godot 4.8 RC 2 kontrollerade linsmontaget, ljusets riktning mot zebran och växlingen mellan dag och natt. En rund stolptoppadapter med två sexkantsskruvar ansluter kåpan till montagekragen bakom linsfältet. Signalprovet kontrollerar att adaptern möter både kåpan och kragen och lämnar linsfältet fritt. Ljusbilden använder spelets riktade ljuskälla. [Schréders montageritning](https://uk.schreder.com/sites/default/files/2024-08/AMPERA_EVO_ProductSheet_EN.pdf#page=11). [Tupex armatur för övergångsställen](https://tupex.se/wp-content/uploads/file_collection/led_belysn%C4%B1ng_22_v2.pdf#page=148). [Fagerhults övergångsoptik](https://www.fagerhult.com/sv/kunskapscenter/LED/optik-utomhus/optik-for-overgangsstallen/).
 
 ## Stadsbuss 74
 

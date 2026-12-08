@@ -157,11 +157,21 @@ func check() -> void:
 	if shell == null or not shell.mesh is ArrayMesh or optic_plate == null or optics.size() != 8:
 		fail("The crossing lamp needs a shaped housing and eight separate optics")
 		return
+	var collar := lamp_mast.get_node("Crossing luminaire mounting collar") as MeshInstance3D
+	var socket := lamp_mast.get_node("Crossing luminaire post-top socket") as MeshInstance3D
+	var socket_bounds := socket.transform * socket.get_aabb()
+	if not socket_bounds.intersects(collar.transform * collar.get_aabb()) \
+			or not socket_bounds.intersects(shell.transform * shell.get_aabb()):
+		fail("The crossing luminaire socket must join the collar to the housing")
+		return
 	var optic_plate_bounds := optic_plate.global_transform * optic_plate.get_aabb()
 	for optic: MeshInstance3D in optics:
 		if not optic_plate_bounds.intersects(optic.global_transform * optic.get_aabb()) \
 				or optic.material_override != game.lamp_glass:
 			fail("A crossing lamp optic is detached or uses the wrong glass finish")
+			return
+		if socket_bounds.end.z >= (optic.transform * optic.get_aabb()).position.z:
+			fail("The crossing luminaire socket must sit behind the LED array")
 			return
 	for night in [false, true, false]:
 		game.time_mode = 1 if night else 0
