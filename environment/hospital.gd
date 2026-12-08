@@ -115,6 +115,7 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 	add_child(car)
 	car.add_to_group("parked_doctor_vehicle")
 	_fit_doctor_car_display(car)
+	_fit_doctor_car_instruments(car)
 	var occupied := car.global_transform * world._model_bounds(car, car) as AABB
 	world.building_bounds.append(occupied.expand(Vector3(car.global_position.x, -1, car.global_position.z)))
 
@@ -146,17 +147,54 @@ func _fit_doctor_car_display(car: Node3D) -> void:
 		var half_width := mini(row + 1, 5)
 		image.fill_rect(Rect2i(97 - half_width,129 + row,half_width * 2 + 1,1), icon)
 	image.fill_rect(Rect2i(95,136,5,4), icon)
+	_add_doctor_car_display(car, "Parked doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
+
+func _fit_doctor_car_instruments(car: Node3D) -> void:
+	var image := Image.create_empty(256, 80, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#141e24"))
+	var tick := Color("#59777e")
+	var accent := Color("#9fc8c8")
+	var number := Color("#e1e9e3")
+	image.fill_rect(Rect2i(16,54,224,2), tick)
+	image.fill_rect(Rect2i(16,54,15,2), accent)
+	for mark in 13:
+		var tall := 8 if mark % 3 == 0 else 4
+		image.fill_rect(Rect2i(16 + mark * 18,54 - tall,2,tall), tick)
+	# Zero speed, drawn without units because the car is parked.
+	image.fill_rect(Rect2i(119,11,18,3), number)
+	image.fill_rect(Rect2i(119,38,18,3), number)
+	image.fill_rect(Rect2i(116,14,4,24), number)
+	image.fill_rect(Rect2i(136,14,4,24), number)
+	# A small medical status mark distinguishes the vehicle at a glance.
+	image.fill_rect(Rect2i(21,19,14,4), accent)
+	image.fill_rect(Rect2i(26,14,4,14), accent)
+	image.fill_rect(Rect2i(222,66,18,4), Color("#697f6d"))
+	image.fill_rect(Rect2i(16,66,18,4), accent)
+	var housing := MeshInstance3D.new()
+	housing.name = "Raised doctor car instrument surround"
+	var shell := BoxMesh.new()
+	shell.size = Vector3(.277,.174,.059)
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = Color("#283136")
+	finish.roughness = .79
+	shell.material = finish
+	housing.mesh = shell
+	housing.position = Vector3(.437,1.239,.609)
+	car.add_child(housing)
+	_add_doctor_car_display(car, "Parked doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
+
+func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> void:
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.albedo_texture = ImageTexture.create_from_image(image)
 	glass.albedo_color = Color(.81,.81,.81)
 	var face := QuadMesh.new()
-	face.size = Vector2(.126,.171)
+	face.size = size
 	face.material = glass
 	var screen := MeshInstance3D.new()
-	screen.name = "Parked doctor car dispatch map"
+	screen.name = label
 	screen.mesh = face
-	screen.position = Vector3(0,1.110,.595)
+	screen.position = position_on_dash
 	screen.rotation.y = PI
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	car.add_child(screen)

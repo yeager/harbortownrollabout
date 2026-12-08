@@ -5,10 +5,12 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 91/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 92/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 20/20, spelanpassning 8/10 |
 
-Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. Helhetsbetyget ligger kvar på 91/100, där bland annat de kraftiga utblåsramarna och förarens tomma instrumentdisplay återstår. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
+Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. Utblåsramarna behöver fortfarande en tunnare profil. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 
+
+Förardisplayen har ett eget viloläge med nollvisning, hastighetsskala och en medicinsk symbol. Skärmens mittpunkt höjdes 87 mm för att siffran och skalan ska synas ovanför rattnavet. Läget är statiskt eftersom bilen står parkerad. Skärmen granskades från förarplatsen i Godot och sjukhusöverlämningen passerade. Detaljer höjs från 19 till 20 av 20. [Referens för digitala förarinstrument](https://cdn.dealereprocess.org/cdn/servicemanuals/volvo/2020-xc90.pdf#page=90).
 
 ## Släckbil 711
 
