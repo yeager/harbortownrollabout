@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Betygsätt Tvärbanans spårvagn mot A35 och dokumentera skillnaden i vagnslängd. Godot-provet verifierade fyra hållplatser, ombordstigning, avstigning och stopp för fotgängare. [Modellbedömning 89/100](Modellbetyg.md#tvärbanans-spårvagn).
 - [x] Stäm av fordonsgalleriet mot modellbetygen. Inventeringen täcker 61 galleriposter och länkar de fem samlade betygen. Övriga fordonsbetyg och inventeringen av stadsobjekt återstår under punkt 31. [Täckning av fordonsgalleriet](Modellbetyg.md#täckning-av-fordonsgalleriet).
 - [x] Anpassa övergångsarmaturens kåpa till 200 × 650 mm och dra ut linsfältet. Signalprovet mäter kåpan och kontrollerar att stolpfästet lämnar linserna fria. [Modellbedömning 99/100](Modellbetyg.md#armatur-vid-övergångsställe).
 - [x] Ge övergångsarmaturen pulverlackerad kåpa, gummipackning och borstade metallås. Ytorna granskades i Godot och signalprovet passerade. [Modellbedömning 98/100](Modellbetyg.md#armatur-vid-övergångsställe).

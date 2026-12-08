@@ -3,7 +3,7 @@
 
 ## Täckning av fordonsgalleriet
 
-Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och galleriet lägger till 3 aktiviteter. Av de 61 posterna har 5 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
+Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och galleriet lägger till 3 aktiviteter. Av de 61 posterna har 6 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
 
 | Galleri | Modell | Samlat modellbetyg |
 | ---: | --- | --- |
@@ -66,10 +66,20 @@ Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och gal
 | 57 | Emergency doctor car | [Akutläkarbil](#akutläkarbil-volva-ht-9) |
 | 58 | Container truck | [Containerlastbil](#containerlastbil-med-krokväxlare) |
 | 59 | Volva HT-16 tracked excavator | Återstår |
-| 60 | Tram | Återstår |
+| 60 | Tram | [Tvärbanans spårvagn](#tvärbanans-spårvagn) |
 | 61 | Motorboat | Återstår |
 
 Polisbåten och Trionn 530 byggs utanför fordonsgalleriet och behöver egna granskningsposter. Byggnader, möbler och övriga stadsobjekt behöver också en inventering för betygsättning. [Stadens placeringsgranskning](verification/city-placement-20261208.md) dokumenterar frigång och överlapp.
+
+## Tvärbanans spårvagn
+
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Tvärbanans spårvagn | 89/100 | Silhuett 90/100, proportioner 72/100, material 92/100, detaljer 91/100, funktion 100/100 |
+
+Spelvagnen har tre sektioner, blåvit lack, välvd vindruta, destinationsskyltar, strömavtagare och ledade övergångar. A35 används som visuell jämförelse för låggolvssiluetten och den stora framrutan. Spelvagnens kollisionslängd på rakspår är cirka 15,6 m utifrån två mellanrum på 4,83 m och två vagnsändar på 2,98 m. Referensen mäter 30,8 m över vagnskorgen. Måtten har olika mätpunkter men visar en tydlig förkortning. En ändrad vagnslängd behöver också provas mot kurvor, hållplatser och dörrlägen. [Spelmodellens exteriör](tram-exterior.png). [Svenska Spårvägssällskapets mått och foto för A35](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
+
+Salongen har klädda säten, gula ledstänger, hänghandtag, takbelysning och hållplatsskylt. Sätesryggar och stolpfästen har enklare former än i referensen. Förarhytten har en separat modell men sittställning och sikt bedöms i en egen närbildsgranskning. [Spelmodellens interiör](tram-interior.png). [Planritning över salongen i A35](https://www.diva-portal.org/smash/get/diva2%3A1444047/FULLTEXT01.pdf#page=52).
 
 ## Containerlastbil med krokväxlare
 
