@@ -52,6 +52,8 @@ Kranbilens fyra insteg har upphöjda ribbor i borstad metall. Mellan ribborna sy
 
 Stötfångarens mörka anslutningar till instegen har modellerats om med avsmalnande tvärsnitt, fall mot steget och en matt ytstruktur. Godot 4.8 RC 2 provade frigången mot däcken vid 23 styrvinklar per sida. [Reservdelsbilder för stötfångare, hjulhus och insteg](https://www.amalcaburio.com.br/Uploads/ImageBankItem/75977479-ce0b-47ab-8727-d763756e49bf.pdf#page=38).
 
+De nedre dörrplåtarna har en pressning som tonar ut mot plåtens kanter. Lacken har en lätt ytstruktur och pressningen ligger ovanför hjulhusets urtag. Dörrhandtagens infästningar följer nu den nya plåtytan. Närbild och provet med 23 styrvinklar per sida användes för att kontrollera formen och frigången. [Reservdelsfoto av hyttdörren](https://kutlutruck.com/wp-content/uploads/2023/10/truck-body-part.pdf#page=55).
+
 
 Båda huvudspeglarna visar den levande spelvärlden från förarens position. Spegelplanet styr den reflekterade kamerans position och utsnitt. Bilderna uppdateras högst 15 gånger i sekunden när spegeln är i bild och stängs av utanför förarvyn. Det grafiska provet i Godot 4.8 RC 2 med OpenGL flyttade ett objekt och kontrollerade att båda kamerabilderna ändrades. Vidvinkelglasen fick levande återgivning i nästa omgång. [Vänster spegel i förarvyn](screenshots/model-survey/kranbil-spegelsikt-vanster.jpg) · [Höger spegel i förarvyn](screenshots/model-survey/kranbil-spegelsikt-hoger.jpg) · [Godots dokumentation om SubViewport](https://docs.godotengine.org/en/latest/classes/class_subviewport.html) · [Godots dokumentation om Camera3D](https://docs.godotengine.org/en/latest/classes/class_camera3d.html).
 

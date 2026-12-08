@@ -1293,8 +1293,19 @@ func _fit_lift_wheel_wells(cab: Node3D) -> void:
 		# The front wing transitions outside the tyre's swept length.
 		var half_width := lerpf(.616, 1.142, clampf((gap-.58)/.03,0.0,1.0))
 		floor_sections.append(_lift_well_section(-half_width,half_width,0,.09,z))
-		left_door_sections.append(_lift_well_section(-1.16,-1.06,lower_edge,.58,z))
-		right_door_sections.append(_lift_well_section(1.06,1.16,lower_edge,.58,z))
+		var fold := smoothstep(-1.015, -.79, z) * (1.0 - smoothstep(.83, 1.015, z))
+		var door := PackedVector3Array([
+			Vector3(1.06,lower_edge,z), Vector3(1.16,lower_edge,z),
+			Vector3(1.16,.33,z), Vector3(1.16 + .012 * fold,.41,z),
+			Vector3(1.16 + .015 * fold,.47,z), Vector3(1.16,.58,z),
+			Vector3(1.06,.58,z),
+		])
+		right_door_sections.append(door)
+		var left := door.duplicate()
+		for vertex in left.size():
+			left[vertex].x *= -1.0
+		left.reverse()
+		left_door_sections.append(left)
 		if z >= -.161:
 			var crown := maxf(.106, lower_edge + .017)
 			tunnel_sections.append(PackedVector3Array([
@@ -1306,8 +1317,11 @@ func _fit_lift_wheel_wells(cab: Node3D) -> void:
 	_fit_lift_section_mesh(floor, floor_sections)
 	floor.material_override = city._material(Color("#40454a"), .92, false, "rubber")
 	_fit_lift_floor_mats(cab)
-	_fit_lift_section_mesh(cab.get_node("Lower door panel -1"), left_door_sections)
-	_fit_lift_section_mesh(cab.get_node("Lower door panel 1"), right_door_sections)
+	var paint: StandardMaterial3D = city._material(WHITE, .46, false, "paint")
+	for side in [-1,1]:
+		var door := cab.get_node("Lower door panel %s" % side) as MeshInstance3D
+		_fit_lift_section_mesh(door, left_door_sections if side < 0 else right_door_sections)
+		door.material_override = paint
 	for side in [-1,1]:
 		var sections: Array[PackedVector3Array] = []
 		for section in tunnel_sections:
@@ -1474,10 +1488,10 @@ func _fit_lift_door_equipment(cab: Node3D) -> void:
 			_round_lift_panel(face,.005)
 			face.material_override = mirror_finish
 		var backing := _box(cab,"Exterior handle recess"+suffix,Vector3(.022,.067,.196),
-			Vector3(side*1.163,.463,.43),FRAME)
+			Vector3(side*1.175,.463,.43),FRAME)
 		_round_lift_panel(backing,.010)
 		var handle := _box(cab,"Exterior door handle"+suffix,Vector3(.045,.037,.157),
-			Vector3(side*1.178,.463,.426),STEEL)
+			Vector3(side*1.190,.463,.426),STEEL)
 		_round_lift_panel(handle,.017)
 		var door_sections: Array[PackedVector3Array] = []
 		for index in 25:
