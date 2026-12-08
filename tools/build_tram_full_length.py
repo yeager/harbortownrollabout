@@ -8,7 +8,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_vehicles import SOURCE_DIR, clear_scene, cube, cylinder, material
+from build_vehicles import SOURCE_DIR, attach, clear_scene, cube, cylinder, material
 
 LENGTH = 30.8
 WIDTH = 2.65
@@ -460,6 +460,71 @@ fit_saloon_windows(leading_body, end_windows)
 fit_saloon_windows(trailing_body, [(-end, -start) for start, end in end_windows])
 fit_saloon_windows(centre_body, middle_half_windows +
                    [(-end, -start) for start, end in middle_half_windows])
+
+
+def cab_side_width(y, z):
+    """Sample the tapered end-body loft at a window corner."""
+    for (low_x, low_z), (high_x, high_z) in zip(half_profile, half_profile[1:]):
+        if low_z <= z <= high_z and high_z > low_z:
+            height_fraction = (z - low_z) / (high_z - low_z)
+            profile_width = low_x + (high_x - low_x) * height_fraction
+            break
+    local_y = y - section_center
+    for (rear, rear_width, rear_rake), (front, front_width, front_rake) in zip(front_stations, front_stations[1:]):
+        rear += rear_rake * (z - 1.15)
+        front += front_rake * (z - 1.15)
+        if rear <= local_y <= front:
+            fraction = (local_y - rear) / (front - rear)
+            return profile_width * (rear_width + (front_width - rear_width) * fraction)
+    raise ValueError(f"Cab window point outside the end-body loft: {(y, z)}")
+
+
+def cab_window_prism(name, outline, side, direction, layers, finish):
+    count = len(outline)
+    vertices = [(side * (cab_side_width(y, z) + layer), direction * y, z)
+                for layer in layers for y, z in outline]
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))]
+    for i in range(count):
+        following = (i + 1) % count
+        faces.append((i, following, following + count, i + count))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(finish)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.triangulate(edit, faces=[face for face in edit.faces if len(face.verts) > 4])
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    assign_atlas(mesh)
+    node = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(node)
+    return node
+
+
+def fit_cab_side_glazing(shell, direction):
+    # The forward pane narrows toward the raked windscreen. The short
+    # rear quarter pane is separated by the blue cab-side mullion.
+    outlines = (
+        [(13.48, 1.34), (14.84, 1.34), (14.72, 1.55), (14.38, 2.74), (13.48, 2.74)],
+        [(12.98, 1.34), (13.40, 1.34), (13.40, 2.74), (13.12, 2.74), (12.98, 2.56)],
+    )
+    for side in (-1, 1):
+        for outline in outlines:
+            pocket = cab_window_prism("Cab side glazing recess", outline, side, direction,
+                                      (-0.085, 0.18), glazing_study)
+            subtract_from_shell(shell, pocket)
+            y_center = sum(y for y, z in outline) / len(outline)
+            z_center = sum(z for y, z in outline) / len(outline)
+            pane_outline = [(y_center + (y - y_center) * 1.012,
+                             z_center + (z - z_center) * 1.012) for y, z in outline]
+            pane = cab_window_prism("Recessed cab side glazing", pane_outline, side, direction,
+                                    (-0.054, -0.024), windscreen)
+            attach(pane, shell)
+
+
+fit_cab_side_glazing(leading_body, 1)
+fit_cab_side_glazing(trailing_body, -1)
 
 
 def taper_gangway_end(shell, hinge_y, body_side):
