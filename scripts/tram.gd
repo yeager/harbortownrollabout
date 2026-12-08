@@ -1258,11 +1258,11 @@ func stop_at_station(index: int) -> void:
 func place_sections() -> void:
 	_place_train(track,distance,sections,gangways)
 
-func _tram_car_pose(route: Curve3D, offset: float) -> Transform3D:
+func _tram_car_pose(route: Curve3D, offset: float, half_wheelbase := HALF_WHEELBASE) -> Transform3D:
 	# The two axle centres define the chord of the track under the rigid car.
 	var length := route.get_baked_length()
-	var front := route.sample_baked(fposmod(offset+HALF_WHEELBASE,length))
-	var rear := route.sample_baked(fposmod(offset-HALF_WHEELBASE,length))
+	var front := route.sample_baked(fposmod(offset+half_wheelbase,length))
+	var rear := route.sample_baked(fposmod(offset-half_wheelbase,length))
 	return Transform3D(Basis.looking_at(rear.direction_to(front)),(front+rear)*.5)
 
 func _place_train(route: Curve3D, offset: float, cars: Array[Node3D], joints: Array[MeshInstance3D]) -> void:

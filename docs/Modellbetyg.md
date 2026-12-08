@@ -98,6 +98,8 @@ Mätningen gjordes före plattformsförlängningen. Den längre försöksgeometr
 
 Vagnskorgen riktas nu längs linjen mellan de två hjulaxlarna. Vid prov var 0,25 m längs båda spåren sjönk största avståndet mellan axelcentrum och spårmitt från 89 till under 1 mm på huvudspåret och från 101 till cirka 1 mm på returspåret. Mätningen avser spelmodellen med 1,82 m axelavstånd. [CAF:s illustration av axel och drivning för Urbos AXL](https://www.cafmiira.com/wp-content/uploads/2023/12/LRV-TRAMS_solutions.pdf#page=22).
 
+En 30,8 m lång tredelad provmodell placerades på de förlängda plattformarnas spår med axelstyrd placering. Största uppmätta ledvinkel var 36,3° på huvudspåret och 63,9° på returspåret. Vid Västra torget kom returvagnens provade vagnskorg in över plattformen. Huvudspåret gav inga plattformsträffar i de provade punkterna. Provet använder en längdskalad spelmodell och punktprov var 0,25 m, så full frigång kräver en separat kontroll för en färdig vagn. A35 har fyra boggier och provmodellen behåller spelvagnens tre boggier. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [A35:s axelföljd](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
