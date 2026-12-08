@@ -755,6 +755,13 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 	if not outbound.playing or inbound.playing or not outbound.global_position.is_equal_approx(tail_end):
 		fail("Rolling audio must reach a listener near the tail and follow the nearest part of the train")
 		return false
+	var receding_pitch := outbound.pitch_scale
+	var front_car := cars[0] as MeshInstance3D
+	var nose := front_car.to_global(Vector3(0, .3, front_car.get_aabb().position.z))
+	train.update_rolling_sounds(nose + Vector3.FORWARD * 12.0)
+	if not outbound.playing or outbound.pitch_scale <= 1.0 or receding_pitch >= 1.0:
+		fail("The rolling recording should shift up on approach and down as the tram recedes.")
+		return false
 	train.update_rolling_sounds(near_tail + Vector3.BACK * 2.0)
 	if outbound.playing:
 		fail("Rolling audio must stop outside the range of the tail")

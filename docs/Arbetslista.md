@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg en lätt dopplereffekt på Tvärbanans inspelade rulljud. Ljudprovet verifierade högre ton när tåget närmar sig, lägre ton när det åker bort och tystnad vid stopp, paus eller utanför hörhåll. [Ljudprov i trafiktestet](../tests/tram_signals.gd).
+
 - [x] Återanvänd A35:s ledbälgsgeometri vid oförändrad ledvinkel. På huvudvarvet återanvändes nätet för den uppmätta bälgen vid 398 av 524 rörelsesteg. [Körprov](../tools/tram_full_main_audit.gd).
 
 - [x] Kontrollera att hela A35-dörröppningen har en plattformskant intill sig. Godot provade ordinarie, förkortade och förskjutna plattformar vid samtliga sex stopp på de båda slingorna. [Plattformsprov](../tools/tram_platform_audit.gd).

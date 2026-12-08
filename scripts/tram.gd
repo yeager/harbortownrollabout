@@ -18,6 +18,7 @@ const FullTramGeometry := preload("res://scripts/full_tram_geometry.gd")
 const FullTramModel := preload("res://scripts/full_tram_model.gd")
 const ROLLING_SOUND := preload("res://audio/tram_rolling.wav")
 const ROLLING_SOUND_RANGE := 30.0
+const SPEED_OF_SOUND := 343.0
 
 const TRACK_OFFSET := 3.25
 const PLATFORM_TRACK_SPACING := 5.6
@@ -767,7 +768,7 @@ func _ready() -> void:
 	_build_return_train()
 	var sample := ROLLING_SOUND.duplicate() as AudioStreamWAV
 	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	sample.loop_end = sample.data.size() >> 1
+	sample.loop_end = roundi(sample.get_length() * sample.mix_rate)
 	rolling_sound = _rolling_source(sections[1], sample)
 	return_rolling_sound = _rolling_source(return_sections[1], sample)
 	onboard_rider = _new_rider(sections[1] if full_main != null else sections[0], Color("#925649"), Vector3(.36,.35,0) if full_main != null else Vector3(.36,.51,.13))
@@ -810,6 +811,7 @@ func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], sp
 		source.stop()
 		return
 	var closest := source.global_position
+	var toward_listener_speed := 0.0
 	var distance_squared := INF
 	for index in cars.size():
 		var pose := cars[index].global_transform
@@ -826,13 +828,16 @@ func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], sp
 		if candidate_distance < distance_squared:
 			closest = point
 			distance_squared = candidate_distance
+			# Update from the car's motion, not the sound emitter sliding along it.
+			toward_listener_speed = speed * (-pose.basis.z).dot(point.direction_to(listener_position))
 	if distance_squared >= ROLLING_SOUND_RANGE * ROLLING_SOUND_RANGE:
 		source.stop()
 		return
 	source.global_position = closest
 	var pace := clampf(speed / 7.0, 0.0, 1.0)
 	source.volume_db = lerpf(-32.0, -9.0, smoothstep(0.0, 1.0, pace))
-	source.pitch_scale = lerpf(.76, 1.0, pace)
+	var doppler := SPEED_OF_SOUND / (SPEED_OF_SOUND - toward_listener_speed)
+	source.pitch_scale = lerpf(.76, 1.0, pace) * doppler
 	if not source.playing:
 		source.play()
 
