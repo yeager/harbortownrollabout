@@ -16,7 +16,7 @@ See the [GitHub release notes](https://github.com/yeager/harbortownrollabout/rel
 
 ## Container truck
 
-Choose **Container truck** under **Work vehicles**. Open the in-game phone and choose **Take a container job**. Follow the arrows and stop in the marked bay. Select **Load container**, then drive to the delivery bay and select **Unload container**. The truck lines itself up within the bay and works the hooklift. The delivery earns 15 points and 15 coins, and you can accept a new job on the phone.
+Choose **Container truck** under **Work vehicles**. Open the in-game phone and choose **Take a container job**. Follow the arrows and stop in the marked bay. Select **Load container**, then drive to the delivery bay and select **Unload container**. The truck lines itself up within the bay and works the hooklift. The delivery earns 15 points and 15 coins, and you can accept a new job on the phone. If you quit during loading or unloading, **Continue** takes you back to the start of that operation with the container in its previous position.
 
 ## Download and play
 

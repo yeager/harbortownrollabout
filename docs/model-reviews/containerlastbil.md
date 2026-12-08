@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 96/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 97/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -76,3 +76,8 @@ Containersidorna har målad stålplåt med slitage längs nederkanten. Golvet ha
 
 - [Slitet golv, väggar och svetsar på en CMT-krokcontainer](https://www.blinto.se/auction/Krokcontainer-cmt-239310-156784/)
 - [Slitage på målad plåt, förstärkningar och lastytor på ett lastväxlarflak](https://www.retrade.eu/aitem/515541/Lastv%C3%A4xlarflak_20_Kubik_CMT__Hooklift_Bodies_20_Cc)
+
+
+## Återuppta uppdraget
+
+Spelet sparar steget vid accepterat uppdrag, färdig lastning och slutförd lossning. Vid avbrott mitt i en rörelse ställer **Fortsätt** åter containern på marken vid hämtningen eller på flaket vid lämningen. Det avbrutna arbetsmomentet kan sedan startas från telefonen. Ett avslutat uppdrag återställer den levererade containern i rutan och behåller den ursprungliga belöningen. Testet laddar om sparfilen efter tre avbrott och kontrollerar även äldre sparningar utan containeruppdrag.

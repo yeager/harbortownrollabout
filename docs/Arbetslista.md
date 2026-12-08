@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Spara containeruppdragets steg. Prova **Fortsätt** efter avbruten lastning, avbruten lossning och färdig leverans. Kontrollera att belöningen bara delas ut en gång. [Modellbedömning 97/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+
 - [x] Ge containerlastbilen separata ytbehandlingar för målad plåt, slitet containergolv, polerade löpskenor och borstad aluminium. [Modellbedömning 96/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Låt containerlastbilens krok nå bygeln före lyftet och följa den genom lastning och lossning. Kontrollera avstånd, ändläge och hydraulik i Godot. [Modellbedömning 94/100](Modellbetyg.md#containerlastbil-med-krokväxlare).

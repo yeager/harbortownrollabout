@@ -1642,6 +1642,10 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		if vehicle_index == CONTAINER_TRUCK and not boating and tram_mode == 0:
+			var container_stage := container_jobs.checkpoint_stage()
+			if not container_stage.is_empty():
+				road_checkpoint["container_job"] = container_stage
 		if recovery_pull_elapsed > 0.0 and vehicle_index == RECOVERY and not walker.visible and not toy_recovery.active():
 			road_checkpoint["recovery_pull_elapsed"] = recovery_pull_elapsed
 		if ground_work.meadow_pixels > 0:
@@ -27360,6 +27364,8 @@ func _resume_road_checkpoint() -> void:
 		elif road_checkpoint.get("boule_bench",false) or (walker.position.y < BOULE_CENTRE.y and Vector2(walker.position.x,walker.position.z).is_equal_approx(Vector2(BOULE_BENCH.x,BOULE_BENCH.z))):
 			# Earlier saves on this bench stored only the lowered seated position.
 			_set_boule_seated(true)
+	if vehicle_index == CONTAINER_TRUCK:
+		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
 	_refresh_address_route_target(true)
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -27813,6 +27819,10 @@ func _valid_checkpoint(saved: Variant) -> bool:
 	var optional := {"practice": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
 	for key in optional:
 		if saved.has(key) and not _checkpoint_fields(saved, {key: optional[key]}):
+			return false
+	if saved.has("container_job"):
+		if saved.vehicle != CONTAINER_TRUCK or not _checkpoint_fields(saved, {"container_job": TYPE_STRING}) \
+				or saved.container_job not in ["pickup", "delivery", "done"]:
 			return false
 	if saved.has("radio"):
 		if not _checkpoint_fields(saved.radio, {"enabled": TYPE_BOOL, "track": TYPE_STRING, "position": TYPE_FLOAT}):

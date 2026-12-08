@@ -65,12 +65,32 @@ func reset() -> void:
 	stage = Stage.OFF
 	elapsed = 0
 
+func checkpoint_stage() -> String:
+	match stage:
+		Stage.PICKUP, Stage.LOADING: return "pickup"
+		Stage.DELIVERY, Stage.UNLOADING: return "delivery"
+		Stage.DONE: return "done"
+	return ""
+
+
+func restore_checkpoint(game, saved_stage: String) -> void:
+	reset()
+	match saved_stage:
+		"pickup": stage = Stage.PICKUP
+		"delivery": stage = Stage.DELIVERY
+		"done": stage = Stage.DONE
+		_: return
+	cargo = game.work_vehicle_yard.build_rolloff_container(game, Color("#b54e35"))
+	if stage == Stage.DELIVERY:
+		mount_on(game.parked_cars[game.CONTAINER_TRUCK] if game.walker.visible else game.ambulance)
+	else:
+		cargo.position = target() + GROUND
+
+
 func use(game) -> void:
 	if not active():
-		reset()
-		stage = Stage.PICKUP
-		cargo = game.work_vehicle_yard.build_rolloff_container(game, Color("#b54e35"))
-		cargo.position = target() + GROUND
+		restore_checkpoint(game, "pickup")
+		game._save_checkpoint()
 	elif ready(game):
 		truck_start = game.ambulance.transform
 		elapsed = 0
@@ -112,7 +132,7 @@ func advance(game, delta: float) -> void:
 		stage = Stage.DONE
 		game.phone.record_delivery(RECEIPT, "Container truck")
 		game._reward_delivery(15)
-		game._save_checkpoint()
+	game._save_checkpoint()
 	game._update_mission_marker()
 	game._refresh_ui()
 
