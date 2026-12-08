@@ -11,9 +11,17 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 ## Stadsbuss 74
 
-Den tidigare exteriörbedömningen gav 81/100 efter ändringarna av front, dörrar och takkåpa. Den avsåg fyra exteriördelbetyg och är ett historiskt jämförelsevärde. Något nytt helhetsbetyg sätts först efter en samlad granskning av den aktuella bussen.
+| Modell | Nu | Delbetyg |
+| --- | ---: | --- |
+| Stadsbuss 74 | 91/100 | Form 21/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
 
-Kupén har nu en markerad plats för rullstol eller barnvagn mittemot mittdörren. Platsen har ett vadderat ryggstöd, ett gult räcke längs sidoväggen och en golvsymbol. Fordonsprovet kontrollerar att säten, stolsunderreden, stolpar och hjulhus lämnar en uppställningsyta på 66 × 130 cm fri på körbar och parkerad buss. Golvmarkeringen granskades från två vinklar i Godot. [Planritning med yta för rullstol eller barnvagn](https://wikibus.blob.core.windows.net/sources2782/Scania%20Citywide%20LF.pdf#page=2).
+Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Front- och bakhörn är fortfarande kantigare och takkåpan har en förenklad profil. Form får 21/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
+
+Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage och takkåpans ventilationsdetaljer har utrymme för ytterligare formarbete. Detaljer får 19/20.
+
+Spelanpassning får 10/10 efter kontroll av bussrutten, passagerarna, förarvyn, dörrarna och återupptagning av sparad rutt. Kupén har även en markerad plats för rullstol eller barnvagn med ett vadderat ryggstöd, räcke och golvsymbol. Fordonsprovet kontrollerar att säten, stolsunderreden, stolpar och hjulhus lämnar en uppställningsyta på 66 × 130 cm fri på körbar och parkerad buss.
+
+Den historiska exteriörbedömningen på 81/100 använde fyra andra delbetyg. Helhetsbetyget ovan bygger på den aktuella spelmodellen och samma fem delbetyg som används för övriga fordon i dokumentet. [Exteriör och förarplats](https://www.bahnbus.at/technischedaten/Technische%20Daten%20_%20NICHT%20HOCHLADEN/Scania_Citywide_LF_range_tcm114-413299.pdf#page=2) · [Kupé och paneler](https://wikibus.blob.core.windows.net/sources2037/Scania%20PRESS%20info-%20Scania%20Citywide%20LF%20and%20LE.pdf#page=3) · [Planritning med yta för rullstol eller barnvagn](https://wikibus.blob.core.windows.net/sources2782/Scania%20Citywide%20LF.pdf#page=2).
 
 ## Akutläkarbil Volva HT-9
 

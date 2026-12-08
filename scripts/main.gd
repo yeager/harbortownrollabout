@@ -20035,11 +20035,21 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		for z in [-2.94,3.12]:
 			_make_box("Wheel arch enclosure",Vector3(.47,.37,1.32),
 				Vector3(side*.84,BUS_SALOON_FLOOR_Y+.155,z),Color("#394349"),false,model)
-	_make_box("Saloon sidewall liner",Vector3(.054,.86,8.85),
-		Vector3(1.102,1.00,.125),Color("#929b9b"),false,model)
-	for bay in [Vector2(-3.55,-.86),Vector2(.25,3.83)]:
-		_make_box("Saloon door-side liner",Vector3(.054,.86,bay.y-bay.x),
-			Vector3(-1.102,1.00,(bay.x+bay.y)*.5),Color("#929b9b"),false,model)
+	# Place the trim on the passenger side of the painted shell's inner surface.
+	var liner_finish := _material(Color("#929b9b"), .82, false, "rubber")
+	var rail_finish := _material(Color("#4b5559"), .72)
+	var wall_runs := {
+		1: [Vector2(-4.30, 4.55)],
+		-1: [Vector2(-3.55, -.86), Vector2(.25, 3.83)],
+	}
+	for side: int in wall_runs:
+		for span: Vector2 in wall_runs[side]:
+			var z := (span.x + span.y) * .5
+			var width := span.y - span.x
+			_make_box("Saloon sidewall liner", Vector3(.054, .86, width),
+				Vector3(side * 1.049, 1.00, z), Color.WHITE, false, model).material_override = liner_finish
+			_make_box("Saloon window sill molding", Vector3(.061, .041, width),
+				Vector3(side * 1.054, 1.435, z), Color.WHITE, false, model).material_override = rail_finish
 	_make_box("Driver platform",Vector3(.90,.40,1.04),
 		Vector3(.61,.76,4.15),Color("#333b40"),false,model)
 	_make_box("Driver footboard",Vector3(.42,.12,.34),
