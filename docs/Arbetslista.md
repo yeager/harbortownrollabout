@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt båda spårvagnarna ta hänsyn till synliga vägfordon på spåret. Godot 4.8 RC 2 verifierade att returvagnen stannar för ett vägfordon och fortsätter när spåret är fritt. Spårvägs- och signalproven passerade också. [Returvagnsprovet](../tests/tram_meetings.gd)
+
 - [x] Bygg om akutläkarbilens sidorutor med sammanhängande främre dörrglas, rundade hörn, svag välvning, matta glaskanaler och mörkare bakre glas. Överlappningsfynd åtgärdades. Käll- och exportkontroll, Godot-vyer från båda sidor och sjukhusöverlämning passerade. Betyget höjs till 88/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#fönsterlinje-och-sidoglas-7-december).
 
 - [x] Bygg om akutläkarbilens hjul med välvda däck, ihåliga mörka fälgbanor, förgrenade dubbla ekrar, skruvsäten, skivor, fasta bromsok och mörka innerskärmar. Modellkontroll, fyra hjulpivoter i fem rotationslägen, markkontakt, Godot-vyer och sjukhusöverlämning passerade. Betyget höjs till 87/100. [Granskning, resursökning och referenser](model-reviews/volva-ht9-refinement-20261206.md#hjul-bromsar-och-innerskärmar-7-december).

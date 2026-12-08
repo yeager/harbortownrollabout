@@ -186,6 +186,23 @@ func verify() -> void:
 	if is_equal_approx(tram.return_distance,before):
 		fail("The return tram waited indefinitely for the player")
 		return
+	var obstacle := Node3D.new()
+	game.add_child(obstacle)
+	before = tram.return_distance
+	obstacle.position = tram.return_track.sample_baked(before + tram.CAB_REACH * .5)
+	game.traffic_data.append({"actor": obstacle, "width": 1.0, "length": 1.0})
+	tram.advance(.25, true, 0, 0)
+	if not is_equal_approx(tram.return_distance, before):
+		fail("The return tram moved into a visible road vehicle")
+		return
+	obstacle.hide()
+	tram.advance(.25, true, 0, 0)
+	game.traffic_data.pop_back()
+	obstacle.queue_free()
+	if is_equal_approx(tram.return_distance, before):
+		fail("The return tram did not resume after the road vehicle cleared")
+		return
+	print("The return tram stopped for a visible road vehicle and resumed after it cleared.")
 	print("Four centered platforms, both scheduled meetings, six return signals and independent departure verified.")
 	game._finish_quit(false)
 
