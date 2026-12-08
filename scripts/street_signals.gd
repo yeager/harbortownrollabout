@@ -337,8 +337,6 @@ func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 	var world := get_parent()
 	var steel: StandardMaterial3D = world._material(Color("#a2aaa6"), .44)
 	steel.metallic = .55
-	var housing_plastic: StandardMaterial3D = housing_mesh.surface_get_material(0)
-	var cover_plastic: StandardMaterial3D = cover_mesh.surface_get_material(0)
 	for height in [-.090, .090]:
 		var axis := pos + Vector3(.169,height,-.027)
 		var pin: MeshInstance3D = world._tube_between(mast, axis-Vector3.UP*.024, axis+Vector3.UP*.024, .0045, steel)
@@ -349,19 +347,33 @@ func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 		_add_moulded_hinge_lug(mast, axis+Vector3(-.011,0,.005), cover_finish, "Signal hinge lug on cover")
 
 	var latch := pos + Vector3(-.168,0,-.027)
-	var anchor: MeshInstance3D = world._make_box("Signal latch anchor", Vector3(.018,.014,.014),
-		latch + Vector3(.012,0,-.013), Color.WHITE, false, mast)
-	anchor.material_override = housing_plastic
-	var keeper: MeshInstance3D = world._make_box("Signal latch keeper", Vector3(.018,.029,.015),
-		latch + Vector3(.009,0,.013), Color.WHITE, false, mast)
-	keeper.material_override = cover_plastic
 	if cover_latch_eye == null:
+		latch_anchor_mesh = _moulded_signal_shell([
+			Vector3(.006,.005,-.008), Vector3(.009,.007,-.005),
+			Vector3(.009,.007,.004), Vector3(.006,.005,.007),
+		],.004)
+		latch_keeper_mesh = _moulded_signal_shell([
+			Vector3(.006,.011,-.008), Vector3(.009,.015,-.004),
+			Vector3(.009,.015,.003), Vector3(.007,.012,.007),
+		],.005)
 		cover_latch_eye = TorusMesh.new()
 		cover_latch_eye.inner_radius = .003
 		cover_latch_eye.outer_radius = .008
 		cover_latch_eye.rings = 12
 		cover_latch_eye.ring_segments = 6
 		cover_latch_eye.material = steel
+	var anchor := MeshInstance3D.new()
+	anchor.name = "Signal latch anchor"
+	anchor.mesh = latch_anchor_mesh
+	anchor.position = latch + Vector3(.012,0,-.013)
+	anchor.material_override = housing_finish
+	mast.add_child(anchor)
+	var keeper := MeshInstance3D.new()
+	keeper.name = "Signal latch keeper"
+	keeper.mesh = latch_keeper_mesh
+	keeper.position = latch + Vector3(.008,0,.013)
+	keeper.material_override = cover_finish
+	mast.add_child(keeper)
 	var eye := MeshInstance3D.new()
 	eye.name = "Signal latch eye"
 	eye.mesh = cover_latch_eye
@@ -484,6 +496,8 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 var lit_finishes: Dictionary = {}
 var bezel_mesh: TorusMesh
 var cover_latch_eye: TorusMesh
+var latch_anchor_mesh: ArrayMesh
+var latch_keeper_mesh: ArrayMesh
 var cover_hinge_lug: ArrayMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
