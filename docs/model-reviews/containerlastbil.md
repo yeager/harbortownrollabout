@@ -88,3 +88,7 @@ Spelet sparar steget vid accepterat uppdrag, färdig lastning och slutförd loss
 Containern vilar först på sina markrullar. När underskenorna når lastbilens bakrullar följer animationen tangenten mellan rullarna och skenornas undersidor. Rullarna roterar i takt med att skenorna passerar. Deras ovankant ligger i samma plan som de fasta stödskenorna i transportläge. Godot-testet mätte högst 1 mm avvikelse mellan rulle och underskena vid kontakt under lastning och lossning.
 
 - [Bakrullarnas placering och hur containern riktas in](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=23)
+
+### Transportlås
+
+Två vridbara låsklor stödjs av separata konsoler och tappar utanför löpskenorna. Klorna fälls in över containerns anslag när den har lagt sig på ramen. Före lossning svänger de ut så att anslagen kan passera. Uppdragsprovet kontrollerar låsens läge under lastning, transport och lossning samt spelet mellan klo och anslag. [Tillverkarens illustration av utvändiga containerlås](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=77).

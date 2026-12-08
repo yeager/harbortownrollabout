@@ -15,12 +15,14 @@ const REAR_CONTACT := Vector3(0, 0, 2.60)
 const ALIGN_TIME := .85
 const ENGAGE_TIME := .95
 const TRANSFER_TIME := 3.60
+const LOCK_TIME := .35
 const TOTAL_TIME := ALIGN_TIME + ENGAGE_TIME + TRANSFER_TIME
 
 enum Stage { OFF, PICKUP, LOADING, DELIVERY, UNLOADING, DONE }
 
 var stage := Stage.OFF
 var cargo: Node3D
+var locked_model: Node3D
 var elapsed := 0.0
 var truck_start := Transform3D.IDENTITY
 var roller_contact := INF
@@ -54,12 +56,26 @@ func ground_bounds() -> AABB:
 	return AABB(cargo.global_position + Vector3(-1.22, -1.0, -2.96), Vector3(2.44, 2.96, 5.79))
 
 func mount_on(truck: Node3D) -> void:
-	if is_instance_valid(cargo) and cargo.get_parent() != truck:
+	if not is_instance_valid(cargo):
+		return
+	if cargo.get_parent() != truck:
 		cargo.reparent(truck, false)
 		cargo.position = MOUNT
 		cargo.rotation = Vector3.ZERO
+	var lock := truck.find_child("Transport lock pivot 1", true, false)
+	if lock == null or lock.get_parent() == locked_model:
+		return
+	_release_carrier()
+	locked_model = lock.get_parent() as Node3D
+	Yard.pose_container_locks(locked_model, 1.0)
+
+func _release_carrier() -> void:
+	if is_instance_valid(locked_model):
+		Yard.pose_container_locks(locked_model, 0.0)
+	locked_model = null
 
 func reset() -> void:
+	_release_carrier()
 	if is_instance_valid(cargo):
 		cargo.queue_free()
 	cargo = null
@@ -111,8 +127,8 @@ func advance(game, delta: float) -> void:
 		return
 	if cargo.get_parent() != truck:
 		cargo.reparent(truck)
-	var transfer_start := ALIGN_TIME + (ENGAGE_TIME if loading else 0.0)
-	var transfer_end := transfer_start + TRANSFER_TIME
+	var transfer_start := ALIGN_TIME + (ENGAGE_TIME if loading else LOCK_TIME)
+	var transfer_end := transfer_start + TRANSFER_TIME - LOCK_TIME
 	var progress := smoothstep(transfer_start, transfer_end, elapsed)
 	if not loading:
 		progress = 1.0 - progress
@@ -125,12 +141,16 @@ func advance(game, delta: float) -> void:
 		1.0 - smoothstep(transfer_end, TOTAL_TIME, elapsed))
 	frame.rotation.x = lerp_angle(0.0, joint_angles.x, engagement)
 	arm.rotation.x = lerp_angle(0.0, joint_angles.y, engagement)
+	var closure := smoothstep(transfer_end, TOTAL_TIME, elapsed) if loading else (
+		1.0 - smoothstep(ALIGN_TIME, transfer_start, elapsed))
+	Yard.pose_container_locks(game.vehicle_model, closure)
 	Yard.pose_container_hydraulics(game.vehicle_model)
 	if elapsed < TOTAL_TIME:
 		return
 	if loading:
 		stage = Stage.DELIVERY
 	else:
+		_release_carrier()
 		cargo.reparent(game)
 		stage = Stage.DONE
 		game.phone.record_delivery(RECEIPT, "Container truck")

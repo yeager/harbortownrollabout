@@ -2029,10 +2029,22 @@ func build_container_truck(parent: Node3D) -> void:
 		_cylinder(parent, "Guide roller spindle %s" % side, .055, .34,
 			roller_center, STEEL, Vector3.RIGHT).material_override = rail_cap_finish
 
-		var lock := _box(parent, "Container travel lock %s" % side, Vector3(.21, .095, .23),
-			Vector3(rail_x, 1.30, 2.08), STEEL)
-		_round_lift_panel(lock, .024)
-		lock.material_override = chassis_coat
+		var lock_x: float = side * .85
+		var lock_center := Vector3(lock_x, 1.235, 2.08)
+		var bracket := _box(parent, "Transport lock bracket %s" % side,
+			Vector3(.29, .16, .25), Vector3(side * .735, 1.14, 2.08), FRAME)
+		_round_lift_panel(bracket, .024)
+		bracket.material_override = chassis_coat
+		var lock := _pivot(parent, "Transport lock pivot %s" % side, lock_center)
+		_cylinder(parent, "Transport lock pin %s" % side, .044, .146,
+			lock_center - Vector3.UP * .013, STEEL).material_override = rail_cap_finish
+		_box(lock, "Forged lock shoulder", Vector3(.093, .101, .12),
+			Vector3(-side * .024, .044, 0), FRAME).material_override = chassis_coat
+		var jaw := _box(lock, "Forged lock jaw", Vector3(.173, .043, .117),
+			Vector3(-side * .126, .099, 0), STEEL)
+		_round_lift_panel(jaw, .012)
+		jaw.material_override = rail_cap_finish
+		lock.rotation.y = side * PI * .5
 		var protection_x: float = side * 1.14
 		for height in [.50, .78]:
 			var guard := _box(parent, "Aluminium side guard %s %s" % [side, height], Vector3(.10, .09, 2.25),
@@ -2215,6 +2227,12 @@ func _container_plate_finish(tint: Color, wear: float, is_floor := false) -> Sha
 	return material
 
 
+static func pose_container_locks(model: Node3D, closure: float) -> void:
+	for side in [-1, 1]:
+		var lock := model.get_node("Transport lock pivot %s" % side) as Node3D
+		lock.rotation.y = side * lerpf(PI * .5, 0.0, closure)
+
+
 func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
 	var container := _pivot(parent, "Roll-off container", Vector3.ZERO)
 	var sheet_finish := _container_plate_finish(tint, .68)
@@ -2246,6 +2264,10 @@ func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
 		var runner := _box(container, "Container runner" + suffix,
 			Vector3(.15, .16, 5.52), Vector3(side * .53, CONTAINER_RUNNER_BOTTOM + .08, 0), FRAME)
 		runner.material_override = runner_finish
+		var keeper := _box(container, "Transport lock keeper" + suffix,
+			Vector3(.146, .055, .197), Vector3(side * .664, .068, .91), FRAME)
+		_round_lift_panel(keeper, .012)
+		keeper.material_override = runner_finish
 		_cylinder(container, "Container landing roller" + suffix, .12, .24,
 			Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT).material_override = runner_finish
 		var door := _box(container, "Rear door leaf" + suffix,

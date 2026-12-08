@@ -70,12 +70,16 @@ func verify() -> void:
 			"The container should tilt during loading."):
 		return
 	var roller := game.vehicle_model.get_node("Rear guide roller pivot 1") as Node3D
+	var lock := game.vehicle_model.get_node("Transport lock pivot 1") as Node3D
 	var rotation_before := roller.basis
 	var contact_samples := 0
 	for frame in 28:
 		job.advance(game, .10001)
 		if not check_hydraulics(game.vehicle_model) or not check_hook_contact(game.vehicle_model, job):
 			return
+		if job.elapsed < job.TOTAL_TIME - job.LOCK_TIME:
+			if not check(is_equal_approx(lock.rotation.y, PI * .5), "The lock must stay open while loading."):
+				return
 		if is_finite(job.roller_contact):
 			contact_samples += 1
 			if not check_roller_contact(job, roller):
@@ -86,6 +90,20 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.DELIVERY and job.cargo.get_parent() == truck and job.cargo.position.is_equal_approx(job.MOUNT),
 			"The loaded container must ride on the truck and the job must point to the delivery bay."):
 		return
+	if not check(is_zero_approx(lock.rotation.y), "The lock must close for transport."):
+		return
+	var jaw := lock.get_node("Forged lock jaw") as MeshInstance3D
+	var keeper := job.cargo.get_node("Transport lock keeper 1") as MeshInstance3D
+	var jaw_bounds := jaw.global_transform * jaw.get_aabb()
+	var keeper_bounds := keeper.global_transform * keeper.get_aabb()
+	var vertical_gap := jaw_bounds.position.y - keeper_bounds.end.y
+	if not check(vertical_gap > 0.0 and vertical_gap < .01
+			and jaw_bounds.position.x < keeper_bounds.end.x
+			and jaw_bounds.end.x > keeper_bounds.position.x
+			and jaw_bounds.position.z < keeper_bounds.end.z
+			and jaw_bounds.end.z > keeper_bounds.position.z,
+			"The closed jaw should sit immediately above the keeper and overlap it horizontally."):
+		return
 	truck.position = job.target() + Vector3(-.5, 0, .8)
 	game._refresh_ui()
 	var balance: int = game.wallet
@@ -94,6 +112,9 @@ func verify() -> void:
 		job.advance(game, .10001)
 		if not check_hydraulics(game.vehicle_model):
 			return
+		if job.elapsed >= job.ALIGN_TIME + job.LOCK_TIME:
+			if not check(is_equal_approx(lock.rotation.y, PI * .5), "The lock must open before unloading."):
+				return
 		if job.elapsed >= job.ALIGN_TIME and job.elapsed <= job.ALIGN_TIME + job.TRANSFER_TIME:
 			if not check_hook_contact(game.vehicle_model, job):
 				return

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera transportlås som lämnar fri passage under lastning och lossning och håller containern över anslagen under färd. [Detaljgranskning och referens](model-reviews/containerlastbil.md#transportlås).
 - [x] Låt containerns underskenor följa bakrullarna och låt rullarna rotera under lastning och lossning. Kontrollera kontaktytorna och sparningen i Godot. [Modellbedömning 98/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Spara containeruppdragets steg. Prova **Fortsätt** efter avbruten lastning, avbruten lossning och färdig leverans. Kontrollera att belöningen bara delas ut en gång. [Modellbedömning 97/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
