@@ -170,17 +170,6 @@ func _fit_doctor_car_instruments(car: Node3D) -> void:
 	image.fill_rect(Rect2i(26,14,4,14), accent)
 	image.fill_rect(Rect2i(222,66,18,4), Color("#697f6d"))
 	image.fill_rect(Rect2i(16,66,18,4), accent)
-	var housing := MeshInstance3D.new()
-	housing.name = "Raised doctor car instrument surround"
-	var shell := BoxMesh.new()
-	shell.size = Vector3(.277,.174,.059)
-	var finish := StandardMaterial3D.new()
-	finish.albedo_color = Color("#283136")
-	finish.roughness = .79
-	shell.material = finish
-	housing.mesh = shell
-	housing.position = Vector3(.437,1.239,.609)
-	car.add_child(housing)
 	_add_doctor_car_display(car, "Parked doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
 
 func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> void:

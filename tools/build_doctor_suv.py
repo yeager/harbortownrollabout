@@ -1392,8 +1392,10 @@ def build():
     cube("Portrait touchscreen", (0, -.603, 1.110),
          (display_diagonal*3/5, .014, display_diagonal*4/5), display, .008, root)
     build_centre_controls(root,bezel,cabin_alloy)
-    cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
-    cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
+    cube("Rounded raised instrument cowl", (.437, -.644, 1.244),
+         (.297, .109, .164), soft_dashboard, .022, root)
+    cube("Instrument display", (.437, -.590, 1.282),
+         (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
         build_front_seat(root,side,bezel,alloy)
         for y in (1.104,):

@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 95/100 | Form 24/25, konstruktion 24/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 96/100 | Form 24/25, konstruktion 25/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
 
 Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 
@@ -23,6 +23,10 @@ Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 
 Rattens tre ekrar har formade profiler med fasade kanter. De två sidoekrarna har fyra modellerade tumknappar. Rattens lutning behölls och provvyn visar hastighetsskalan ovanför navet. Knapparna är statiska interiördetaljer. Form höjs från 23 till 24 av 25. [Referens för treekrad ratt med reglage](https://nd-mediagallery2-public-production.s3.amazonaws.com/81eef0f2405ec145db1e0e1665d99d1f/volvo_xc90_my20_edition_7.pdf#page=4).
 
 Källan innehåller 533 nätdelar. Spelexporten har 75 nätdelar, 38 material och 183 062 trianglar. Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 136 varningar gäller delade exporthörn, staplade UV-ytor på otexturerade material och dolda kontaktytor. Ratten granskades från förarplatsen i Godot 4.8 RC 2, och sjukhusöverlämningen passerade.
+
+Förardisplayens rundade kåpa och skärmglas ingår nu i den exporterade instrumentbrädan. Den tidigare extra kåpan som spelet lade ovanpå modellen har tagits bort. Skärmbilden ligger kvar på samma höjd ovanför rattnavet. Förarvyn och passformen från passagerarsidan granskades i Godot. Konstruktion höjs från 24 till 25 av 25. [Referens för instrumenthusets placering](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=84).
+
+Källan innehåller 533 nätdelar. Spelexporten har 75 nätdelar, 38 material och 183 062 trianglar. Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 136 varningar gäller delade exporthörn, staplade UV-ytor på otexturerade material och dolda kontaktytor. Material- och trådvyer granskades i Blender. Sjukhusöverlämningen passerade i Godot 4.8 RC 2.
 
 ## Släckbil 711
 

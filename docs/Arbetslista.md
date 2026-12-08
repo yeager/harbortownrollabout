@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Bygg in akutläkarbilens höjda instrumentdisplay i den exporterade instrumentbrädan och kontrollera sikten genom ratten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
 - [x] Modellera akutläkarbilens tre rattekrar och tumknappar. Kontrollera sikten mot förardisplayen och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
 
 - [x] Ge akutläkarbilens kupélister och reglage en separat satinfinish och dämpa glansen på rattens ekrar. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
