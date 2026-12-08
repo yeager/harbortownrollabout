@@ -1376,6 +1376,8 @@ func _process(delta: float) -> void:
 	_update_school_plough()
 	_update_meadow_sign()
 	if previous_season != weather.season:
+		if previous_season == 4:
+			_end_skid(true)
 		for winter_attachment in ploughs:
 			winter_attachment.visible = weather.season == 4
 		_set_spreader_active(false)
@@ -3179,10 +3181,12 @@ func _build_brake_effects() -> void:
 	tire_player.stream = scrub
 	add_child(tire_player)
 
-func _end_skid() -> void:
+func _end_skid(clear_spray := false) -> void:
 	skid_anchors.clear()
 	for trail in skid_spray:
 		trail.set("emitting", false)
+		if clear_spray:
+			trail.call("clear")
 	if tire_player.playing:
 		tire_player.stop()
 

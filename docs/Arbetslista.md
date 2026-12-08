@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Rensa kvarvarande snösprut från däcken när vintern tar slut. Väderprovet kontrollerade både snabba manuella byten under paus och automatisk vår, inklusive att snöspår och fotavtryck försvinner och ny snö kan lägga sig nästa vinter. [Väderprovet](../tests/weather_transition.gd).
+
 - [x] Starta lastning och lossning från containerlastbilens ruta med Mellanslag, handkontrollens uppdragsknapp eller pekreglagets bock. Speltelefonens knapp finns också kvar. Containerprovet använde tangent och simulerade pektryck genom hela lastningen och lossningen. [Containerprovet](../tests/container_jobs.gd).
 
 - [x] Kör om specialfordonens uppdragsprov i Godot 4.8 RC 2. Bärgaren klarade båda hämtningarna och leveranserna i trafik med sparad last, poäng och saldo. Proverna för sopbil, snöslunga, vägmarkering, glassbil, asfaltering, tippbil, vakuumbil och grävmaskin passerade också. [Bärgarprovet](../tests/recovery_route.gd).

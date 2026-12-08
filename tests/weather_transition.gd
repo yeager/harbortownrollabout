@@ -575,6 +575,9 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 	for season in [2, 4, 3, 4, 1, 4, 2]:
 		if game.weather.season == 4:
 			game.snow_slip_angle = .20
+			game.skid_anchors.append(Vector3.ZERO)
+			for spray: Node3D in game.skid_spray:
+				spray.set("emitting", true)
 		seasons.get_child(season).pressed.emit()
 		if season == 4:
 			conditions.get_child(3).pressed.emit()
@@ -583,8 +586,9 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 			printerr("Rapid paused season change resurrected old snow in season ", season)
 			quit(1)
 			return false
-		if season != 4 and not is_zero_approx(game.snow_slip_angle):
-			printerr("Season change preserved a winter slide on bare asphalt")
+		if season != 4 and (not is_zero_approx(game.snow_slip_angle) or not game.skid_anchors.is_empty() \
+				or game.skid_spray.any(func(spray: Node3D): return spray.get("emitting"))):
+			printerr("Season change preserved a winter slide or spray on bare asphalt")
 			quit(1)
 			return false
 		for surface in ground:
@@ -624,6 +628,9 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		printerr("Automatic season test needs visible winter snow on the railings")
 		quit(1)
 		return false
+	game.skid_anchors.append(Vector3.ZERO)
+	for spray: Node3D in game.skid_spray:
+		spray.set("emitting", true)
 	seasons.get_child(0).pressed.emit()
 	game.weather.season_age = 1799.0
 	game.weather.tick(1.0)
@@ -637,11 +644,12 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		return false
 	if game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0 \
 			or game.snow_marks.visible_instance_count != 0 or game.snow_cursor != 0 \
+			or not game.skid_anchors.is_empty() or game.skid_spray.any(func(spray: Node3D): return spray.get("emitting")) \
 			or game.snow_track_finish.get_shader_parameter("snow_opacity") != 0.0 \
 			or game.sole_finish.get_shader_parameter("snow_opacity") != 0.0 \
 			or game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible) \
 			or game.quay_railing_finishes.any(func(surface): return surface.get_shader_parameter("snow_cover") != 0.0):
-		printerr("Automatic spring left snow marks or snow on the quay railings")
+		printerr("Automatic spring left winter spray, snow marks or snow on the quay railings")
 		quit(1)
 		return false
 	print("Automatic spring clears winter effects in the main scene.")
