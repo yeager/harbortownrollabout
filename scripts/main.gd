@@ -19257,7 +19257,32 @@ func _fit_estate_windscreen(model: Node3D) -> void:
 			finish.metallic_specular = .19
 			pane.set_surface_override_material(surface, finish)
 
+func _fit_pumper_headlamp_reflectors(model: Node3D) -> void:
+	var chrome := _material(Color("#c5d0d5"), .23)
+	chrome.metallic = .88
+	for reflector: MeshInstance3D in model.find_children("Cab reflector*", "MeshInstance3D", true, false):
+		var bounds := reflector.get_aabb()
+		var center := bounds.get_center()
+		var profile: Array[Vector2] = [Vector2(.59,-.026), Vector2(.70,-.012), Vector2(.85,-.003), Vector2(1.0,0)]
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const SEGMENTS := 32
+		for ring in range(profile.size() - 1):
+			for segment in SEGMENTS:
+				var patch := PackedVector3Array()
+				for corner: Vector2i in [Vector2i(ring,segment), Vector2i(ring,segment + 1),
+						Vector2i(ring + 1,segment + 1), Vector2i(ring + 1,segment)]:
+					var radial := Vector2.from_angle(corner.y * TAU / SEGMENTS) * profile[corner.x].x
+					var across := radial.x * bounds.size.x * .5
+					patch.append(Vector3(center.x + across, center.y + radial.y * bounds.size.y * .5,
+						bounds.end.z - .013 - signf(center.x) * across * .15 + profile[corner.x].y))
+				surface.add_triangle_fan(patch)
+		surface.generate_normals()
+		reflector.mesh = surface.commit()
+		reflector.material_override = chrome
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
+	_fit_pumper_headlamp_reflectors(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")

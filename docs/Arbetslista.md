@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge släckbil 711:s fyra reflektorer djup bakom de befintliga lampglasen och prova helljusblinkningen. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Ge släckbil 711:s sido- och bakjalusier borstad aluminium och skilj bakjalusiernas lamellkanter från själva ytan. [Betyg och referens](Modellbetyg.md#släckbil-711).
 
 - [x] Granska den aktuella släckbilens exteriör och förarplats i Godot. Utgångsbetyg 86/100. [Betyg och referenser](Modellbetyg.md#släckbil-711).
