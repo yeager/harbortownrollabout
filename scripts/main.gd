@@ -4264,6 +4264,7 @@ func _build_world() -> void:
 	_fit_flight_crew(medical_aircraft, "Glazed ambulance fuselage", "Blue-black cockpit glazing", Vector3(.46, 2.02, 2.11))
 	_update_patrol(0)
 	await _startup_step(75, "Finishing town setup…")
+	lamp_glass = _material(Color("#ffdfac"), .35, true)
 	add_child(street_signals)
 	practice_signal_lamps = street_signals.add_practice_head(Vector3(PRACTICE_SIGNAL_X,0,PRACTICE_STOP_LANE_Z-3.1))
 	_set_practice_signal(0)
@@ -13585,7 +13586,6 @@ func _update_daylight(delta: float) -> void:
 		beam.light_energy = 4.5*night
 
 func _build_lampposts() -> void:
-	lamp_glass = _material(Color("#ffdfac"), .35, true)
 	var sites: Array[Vector3] = [Vector3(92,0,6),Vector3(92,0,-54),Vector3(143,0,-54),Vector3(70,0,5.6),Vector3(70,0,-53.6),Vector3(-35,0,10),Vector3(-5.8,0,-7), Vector3(5.8,0,8), Vector3(18,0,-7), Vector3(40,0,8), Vector3(-37,0,-7)]
 	# Align the post with the pier between the ladder and pumper bays.
 	sites.append(Vector3(-13.37,0,6))

@@ -150,6 +150,19 @@ func check() -> void:
 	if eastern_lamp == null or eastern_lamp.global_position.distance_to(eastern_zebra) >= eastern_lamp.spot_range:
 		fail("The eastern zebra needs a lamp aimed at the crossing")
 		return
+	var lamp_mast := eastern_lamp.get_parent()
+	var shell := lamp_mast.get_node_or_null("Crossing luminaire") as MeshInstance3D
+	var optic_plate := lamp_mast.get_node_or_null("Crossing optic plate") as MeshInstance3D
+	var optics := lamp_mast.find_children("Crossing LED optic*", "MeshInstance3D", false, false)
+	if shell == null or not shell.mesh is ArrayMesh or optic_plate == null or optics.size() != 8:
+		fail("The crossing lamp needs a shaped housing and eight separate optics")
+		return
+	var optic_plate_bounds := optic_plate.global_transform * optic_plate.get_aabb()
+	for optic: MeshInstance3D in optics:
+		if not optic_plate_bounds.intersects(optic.global_transform * optic.get_aabb()) \
+				or optic.material_override != game.lamp_glass:
+			fail("A crossing lamp optic is detached or uses the wrong glass finish")
+			return
 	for night in [false, true, false]:
 		game.time_mode = 1 if night else 0
 		game._update_daylight(0)

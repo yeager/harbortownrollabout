@@ -563,6 +563,8 @@ var walk_lens_seal: TorusMesh
 var walk_optic_finishes: Dictionary[Color, ShaderMaterial]
 var walk_mount_plate: ArrayMesh
 var walk_mount_arm: ArrayMesh
+var crossing_luminaire_shell: ArrayMesh
+var crossing_luminaire_optic_plate: ArrayMesh
 var housing_mesh: ArrayMesh
 var mount_spine_mesh: ArrayMesh
 var mount_saddle_mesh: ArrayMesh
@@ -808,6 +810,42 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		breakable_masts.append(head)
 	return signals
 
+func _fit_crossing_luminaire(mast: Node3D) -> void:
+	var world := get_parent()
+	if crossing_luminaire_shell == null:
+		crossing_luminaire_shell = _moulded_signal_shell([
+			Vector3(.107,.231,-.048), Vector3(.136,.274,-.029),
+			Vector3(.140,.279,.010), Vector3(.125,.263,.043),
+			Vector3(.106,.239,.052),
+		],.065)
+		var aluminium: StandardMaterial3D = world._material(Color("#424b4c"),.57)
+		aluminium.metallic = .40
+		crossing_luminaire_shell.surface_set_material(0,aluminium)
+		crossing_luminaire_optic_plate = _moulded_signal_shell([
+			Vector3(.094,.166,-.009), Vector3(.102,.175,-.006),
+			Vector3(.102,.175,.003), Vector3(.097,.170,.006),
+		],.024)
+		crossing_luminaire_optic_plate.surface_set_material(0,world._material(Color("#222a2b"),.64))
+	var shell := MeshInstance3D.new()
+	shell.name = "Crossing luminaire"
+	shell.mesh = crossing_luminaire_shell
+	shell.rotation.x = -PI*.5
+	shell.position = Vector3(0,3.75,.19)
+	mast.add_child(shell)
+	var plate := MeshInstance3D.new()
+	plate.name = "Crossing optic plate"
+	plate.mesh = crossing_luminaire_optic_plate
+	plate.rotation.x = -PI*.5
+	plate.position = Vector3(0,3.700,.234)
+	mast.add_child(plate)
+	for x in [-.047,.047]:
+		for z in [.117,.195,.273,.351]:
+			var optic := lens(mast,Vector3(x,3.688,z),Color("#ffdfac"))
+			optic.name = "Crossing LED optic"
+			optic.rotation.x = PI*.5
+			optic.scale = Vector3(.30,.25,.058)
+			optic.material_override = world.lamp_glass
+
 func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
 	var world := get_parent()
 	var bracket_color := Color("#505d5e")
@@ -821,9 +859,7 @@ func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
 	for side in [-1, 1]:
 		world._make_box("Crossing bracket bolt", Vector3(.020, .031, .031),
 			Vector3(side * .058, 3.625, .02), Color("#9aa3a1"), false, mast)
-	world._make_box("Crossing luminaire",Vector3(.28,.12,.56),Vector3(0,3.75,.19),Color("#424b4c"),false,mast)
-	var diffuser = world._make_box("Crossing diffuser",Vector3(.22,.025,.34),Vector3(0,3.68,.26),Color.WHITE,false,mast)
-	diffuser.material_override = world.lamp_glass
+	_fit_crossing_luminaire(mast)
 	var light := SpotLight3D.new()
 	mast.add_child(light)
 	light.position = Vector3(0,3.64,.26)
