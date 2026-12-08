@@ -19458,6 +19458,43 @@ func _fit_pumper_rear_lamp_hardware(model: Node3D) -> void:
 			_make_box("Rear lamp lens gasket divider", Vector3(bounds.size.x * .87,.004,.016),
 				Vector3(center.x,center.y + separator_y,face_z - .005), Color("#282a2b"), false, seal)
 
+func _fit_pumper_seat_bases(model: Node3D, floor_level: float, cabin_mid_z: float) -> void:
+	var rail_finish := _material(Color("#5a6265"), .48)
+	rail_finish.metallic = .62
+	var mount_finish := _material(Color("#303639"), .76)
+	for seat: MeshInstance3D in model.find_children("Crew seat cushion*", "MeshInstance3D", true, false):
+		var cushion := seat.get_aabb()
+		# Keep the seating surface at the same height while making space for the rails.
+		var top_y := seat.position.y + cushion.end.y * seat.scale.y
+		seat.scale.y *= .72
+		seat.position.y = top_y - cushion.end.y * seat.scale.y
+		var bounds := seat.transform * cushion
+		var center := bounds.get_center()
+		var front_row := center.z > cabin_mid_z
+		var rail_length := bounds.size.z * .65
+		var base := _make_box("Cab seat lower frame", Vector3(bounds.size.x * .80,.018,rail_length),
+			Vector3(center.x,bounds.position.y-.005,center.z), Color.WHITE, false, model)
+		base.material_override = mount_finish
+		for side in [-1, 1]:
+			var rail_x := center.x + float(side) * bounds.size.x * .35
+			var track := _make_box("Cab seat mounting rail", Vector3(.039,.017,rail_length + .026),
+				Vector3(rail_x,floor_level+.007,center.z), Color.WHITE, false, model)
+			track.material_override = rail_finish
+			var carriage_height := bounds.position.y - floor_level - .012
+			var carriage := _make_box("Cab seat carriage", Vector3(.031,carriage_height,rail_length * .75),
+				Vector3(rail_x,floor_level+.012+carriage_height*.5,center.z), Color.WHITE, false, model)
+			carriage.material_override = mount_finish
+			for end in [-1, 1]:
+				var bolt := Vector3(rail_x, floor_level + .015, center.z + end * (rail_length * .5 + .003))
+				_tube_between(model, bolt, bolt + Vector3.UP * .004, .006, rail_finish)
+		if front_row:
+			var lever_at := Vector3(center.x - signf(center.x) * bounds.size.x * .38,
+				bounds.position.y-.009,center.z + rail_length * .5 - .007)
+			var lever_tip := lever_at + Vector3(0,.006,.062)
+			_tube_between(model, lever_at, lever_tip, .006, rail_finish)
+			_make_box("Cab seat slide release grip", Vector3(.030,.016,.027), lever_tip,
+				Color("#292d2f"), false, model)
+
 func _fit_pumper_cab_floor(model: Node3D) -> void:
 	var floor_panel := model.find_child("Crew cab floor", true, false) as MeshInstance3D
 	var chassis := model.find_child("Ladder chassis", true, false) as MeshInstance3D
@@ -19503,6 +19540,7 @@ func _fit_pumper_cab_floor(model: Node3D) -> void:
 	coating.mesh = surface.commit()
 	coating.material_override = liner
 	model.add_child(coating)
+	_fit_pumper_seat_bases(model, floor_level + .003, floor_bounds.get_center().z)
 	for depth in [1.95, 2.88]:
 		for side in [-1, 1]:
 			var mat := _make_box("Removable cab footwell mat", Vector3(.624,.007,.405),
