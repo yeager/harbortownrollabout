@@ -4139,7 +4139,7 @@ func _build_world() -> void:
 	concrete_plant.build(self, tram.SOUTH + ROAD_HALF)
 	warehouse = Warehouse.new()
 	warehouse.build(self)
-	harvest_landmark.build(self)
+	harvest_landmark.build(self, ConcretePlant.SITE.x - ConcretePlant.YARD_HALF_WIDTH)
 	SpaceMuseum.new().build(self)
 	work_vehicle_yard.build(self)
 	find_child("Western fleet parking",true,false).build_drains(self)

@@ -147,6 +147,10 @@ func verify() -> void:
 		fail("The work zone must retain all twelve cones")
 		return
 	var road_sample: Vector3 = site.to_global(Vector3(12.5,0,0))
+	if game.driving_surfaces.count(site.gravel_surface) != 1 \
+			or game.driving_surfaces[site.road_surface_index].has_volume():
+		fail("The unfinished road must register the gravel base once and keep the asphalt slot inactive")
+		return
 	var gravel_height: float = game._surface_height(road_sample.x, road_sample.z)
 	var gravel_grip: float = site.road_grip_at(road_sample)
 	if gravel_grip >= 1.0 or site.road_grip_at(road_sample + Vector3.BACK * 5.0) != 1.0:
@@ -612,6 +616,10 @@ func verify() -> void:
 			return
 	if site.road_grip_at(road_sample) != 1.0 or site.road_grip_at(road_sample + Vector3.BACK * 2.5) != gravel_grip:
 		fail("Finished asphalt must restore normal road grip while the shoulder stays gravel")
+		return
+	if game.driving_surfaces.count(site.gravel_surface) != 1 \
+			or not game.driving_surfaces[site.road_surface_index].has_volume():
+		fail("The completed road must retain one gravel base and restore the active asphalt surface")
 		return
 	if asphalt_height <= gravel_height or not is_equal_approx(game._surface_height(road_sample.x, road_sample.z), asphalt_height) \
 			or not is_equal_approx(game._surface_height(road_sample.x, road_sample.z + site.WIDTH), gravel_height):

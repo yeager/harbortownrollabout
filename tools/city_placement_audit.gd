@@ -51,7 +51,13 @@ func audit() -> void:
 	var sidewalk_candidates: Array[Dictionary] = []
 	var road_pavement: Array[MeshInstance3D] = []
 	var sidewalk_pavement: Array[MeshInstance3D] = []
+	var surface_paths: Dictionary = {}
+	for bounds in surfaces:
+		surface_paths[bounds] = []
 	for mesh: MeshInstance3D in game.find_children("*", "MeshInstance3D", true, false):
+		var bounds := mesh.global_transform * mesh.get_aabb()
+		if surface_paths.has(bounds):
+			surface_paths[bounds].append(str(mesh.get_path()))
 		if mesh.material_override == game.road_finish:
 			road_pavement.append(mesh)
 		elif mesh.material_override == game.sidewalk_finish:
@@ -103,11 +109,15 @@ func audit() -> void:
 			if absf(a.end.y - b.end.y) > .005:
 				continue
 			var shared := a.intersection(b)
-			if shared.size.x > .10 and shared.size.z > .10:
+			if shared.has_volume() and shared.size.x > .10 and shared.size.z > .10:
 				add_candidate(surface_candidates, "surface %d" % index, "surface %d" % second, shared)
+				var candidate := surface_candidates.back() as Dictionary
+				candidate["first_meshes"] = surface_paths[a]
+				candidate["second_meshes"] = surface_paths[b]
+				candidate["top_height_difference"] = absf(a.end.y - b.end.y)
 
 	var report := {
-		"counts": {"parked_vehicles": parked.size(), "structural_bounds": structures.size(), "roadside_bounds": props.size(), "driving_surfaces": surfaces.size()},
+		"counts": {"parked_vehicles": parked.size(), "structural_bounds": structures.size(), "roadside_bounds": props.size(), "driving_surfaces": surfaces.filter(func(bounds: AABB) -> bool: return bounds.has_volume()).size()},
 		"vehicle_candidates": vehicle_candidates,
 		"sidewalk_candidates": sidewalk_candidates,
 		"curb_candidates": curb_candidates,

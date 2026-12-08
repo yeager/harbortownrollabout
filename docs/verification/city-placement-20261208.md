@@ -43,3 +43,12 @@ Parkgatans två asfaltsträckor slutar vid de korsande gatornas körbanekanter. 
 ### Flygmuseets entréplan och parkering
 
 Besöksparkeringens tre rutor flyttades 5,25 meter från allén så att de ligger innanför trottoaren. Infarten slutar vid körbanans kant och lyktstolpen står vid sidan av öppningen. Entréplanens betong möter parkeringen och DC-3:ans uppställningsyta kant i kant. Godot 4.8 RC 2 kontrollerade infartens höjd och hinder i 64 punkter, åtta mätpunkter vid skarvarna samt gångvägen till båda utställningsytorna. [Flygvapenmuseets besöksparkering](https://flygvapenmuseum.se/besok-oss/hitta-hit/).
+
+
+### Vägarbetets grusunderlag
+
+Grusunderlaget registreras en gång i spelets markhöjder. Asfaltlagrets yta aktiveras när båda vältarna är klara. Asfaltprovet verifierade utläggning, vältning, grepp, kvitto och utbetalning efter omstart. Placeringsrapporten visar nu vilka spelnoder som motsvarar de registrerade ytorna och anger skillnaden mellan ytornas höjd.
+
+### Gårdsvägen till Kornvik
+
+Gårdsvägen möter betongverkets gård och spannmålsplanen vid deras kanter. Vägen från allén slutar vid gårdsvägens ytterkant. Skördeprovet kontrollerade höjd och antal ytlager i åtta punkter och levererade korn. Betongleveransprovet passerade också. Tillsammans med grusregistreringen minskade antalet ytkandidater från 23 till 19. [Bildreferens för en gård med betongplan och körväg](https://www.malsater.se/?deal_id=MDU5MnwwMDAwMDAwMDEyN3w1OA..&page_id=6&type=deal).

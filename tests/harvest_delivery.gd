@@ -12,6 +12,20 @@ func run() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var farm = game.harvest_landmark
+	# Check the farm lane against the grain apron, avenue spur and concrete yard.
+	for seam: Vector3 in [Vector3(18, 0, -8), Vector3(46, 0, -8),
+			Vector3(60, 0, -14.9), Vector3(83.5, 0, -11)]:
+		var across := Vector3.BACK if is_equal_approx(seam.x,60.0) else Vector3.RIGHT
+		for offset in [-.10, .10]:
+			var sample: Vector3 = farm.to_global(seam + across * offset)
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .02) < .005 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(Vector2(sample.x,sample.z)):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample.x,sample.z) + .02) > .005:
+				printerr("Gap, overlap or step at a farm road seam: ", sample, ", layers: ", layers)
+				quit(1)
+				return
 	if not check_dock_lights(game, farm):
 		quit(1)
 		return
