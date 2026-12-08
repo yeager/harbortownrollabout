@@ -5657,16 +5657,20 @@ func _build_paint_workshop() -> void:
 	var bay := PAINT_BAY
 	_make_driving_surface("Workshop apron", Vector3(7,.12,16), bay+Vector3(0,-.076,-3.2), Color("#5d6468"))
 	_make_driving_surface("Paint booth floor", Vector3(5.5,.10,8.5), bay+Vector3(0,-.054,0), Color("#8b969a"))
+	const SIDE_WALL_CENTER := 2.7
+	const WALL_THICKNESS := .20
 	for side in [-1,1]:
-		var wall := bay+Vector3(side*2.7,1.85,0)
-		_make_roadside_solid("Paint booth side wall", Vector3(.20,3.7,8.6), wall, panel, true)
+		var wall := bay + Vector3(side * SIDE_WALL_CENTER,1.85,0)
+		_make_roadside_solid("Paint booth side wall", Vector3(WALL_THICKNESS,3.7,8.6), wall, panel, true)
 		_make_box("Paint booth kick plate", Vector3(.04,.54,8.3), wall+Vector3(-side*.115,-1.55,0), steel)
 		_make_box("Paint bay guide line", Vector3(.08,.013,6.8), bay+Vector3(side*1.52,.012,0), trim)
 		for z in [-3.6,-1.2,1.2,3.6]:
 			_make_box("Cladding rib", Vector3(.12,3.62,.08), wall+Vector3(side*.14,0,z), steel)
 		for z in [-2.7,0,2.7]:
 			_add_entry_light(bay+Vector3(side*1.72,3.51,z), Vector3(.18,.05,1.65), 5.0)
-	_make_roadside_solid("Paint booth rear wall", Vector3(5.5,3.7,.20), bay+Vector3(0,1.85,4.2), panel, true)
+	var inner_span := SIDE_WALL_CENTER * 2.0 - WALL_THICKNESS
+	_make_roadside_solid("Paint booth rear wall", Vector3(inner_span,3.7,WALL_THICKNESS),
+		bay + Vector3(0,1.85,4.2), panel, true)
 	for z in [-6.4,-5.7]:
 		for side in [-1,1]:
 			var arrow := _make_box("Paint bay approach chevron", Vector3(.075,.012,.7), bay+Vector3(side*.22,.013,z), trim)

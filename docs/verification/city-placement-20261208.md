@@ -72,3 +72,7 @@ Referenser för beläggning och övningsyta. [Entrégång och uppfart i Jakobsbe
 ### Sjömackens pumpöar
 
 Takpelarna börjar vid pumpöarnas ovansida och behåller sin anslutning till taket. Godot 4.8 RC 2 kontrollerade att båda pelarna, alla fyra pumparna och alla fyra slangställens baser möter och ryms på respektive ö. Placeringen granskades i en renderad spelvy. Kollisionsvolymernas förlängning under mark för körningen ger fortfarande avsiktliga träffar i placeringsrapporten. [Foto av pumpöar i Kalmar kommuns underlag, bild 2.3](https://kalmar.se/download/18.72ef30d615ce78c344b9e2/1499165697649/Riskanalys%20sept%202016.pdf#page=7).
+
+### Lackboxens bakre hörn
+
+Lackboxens bakvägg möter sidoväggarnas innerkanter. De två överlappen på 15 cm försvann ur rapporten och antalet möjliga överlapp för vägobjekt gick från 63 till 61. Godot 4.8 RC 2 körde scenarierna för lackering och däckbyte. Hörnen granskades från lackboxens infart i en renderad spelvy. [Monteringsritning för lackboxens väggpaneler](https://daytonaproducts.com/wp-content/uploads/Paint-Booth-PSB-AFCF23ASY-Manual.pdf#page=11).

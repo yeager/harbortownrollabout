@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Anpassa lackboxens bakvägg till sidoväggarna och prova infart och lackering. [Placeringsgranskning](verification/city-placement-20261208.md#lackboxens-bakre-hörn).
+
 - [x] Lägg Sjömackens takpelare på pumpöarnas ovansida. Båda pumpöarna kontrollerade i Godot. [Placeringsgranskning](verification/city-placement-20261208.md#sjömackens-pumpöar).
 
 - [x] Lägg gångar och markytor kant i kant vid villorna, körskolan, fordonsparkeringen och butiksstråket. [Placeringsgranskning](verification/city-placement-20261208.md#sista-skarvarna-mellan-körbara-ytor).
