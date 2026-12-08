@@ -312,6 +312,56 @@ func _fit_vehicle_signal_mast(mast: Node3D) -> void:
 	var collar: MeshInstance3D = world._tube_between(foot,Vector3.UP*.018,Vector3.UP*.053,.081,zinc)
 	collar.name = "Signal foundation collar"
 
+func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
+	var world := get_parent()
+	var steel: StandardMaterial3D = world._material(Color("#a2aaa6"), .44)
+	steel.metallic = .55
+	var housing_plastic: StandardMaterial3D = housing_mesh.surface_get_material(0)
+	var cover_plastic: StandardMaterial3D = cover_mesh.surface_get_material(0)
+	for height in [-.090, .090]:
+		var axis := pos + Vector3(.169,height,-.027)
+		var pin: MeshInstance3D = world._tube_between(mast, axis-Vector3.UP*.024, axis+Vector3.UP*.024, .0045, steel)
+		pin.name = "Signal hinge pin %.2f %.2f" % [pos.y, height]
+		for side in [-1,1]:
+			var lug: Vector3 = axis + Vector3.UP*side*.015
+			world._tube_between(mast, lug-Vector3.UP*.004, lug+Vector3.UP*.004,
+				.010, housing_plastic)
+			var foot: MeshInstance3D = world._make_box("Signal hinge housing foot", Vector3(.025,.014,.017),
+				lug + Vector3(-.013,0,-.010), Color.WHITE, false, mast)
+			foot.material_override = housing_plastic
+		world._tube_between(mast, axis-Vector3.UP*.004, axis+Vector3.UP*.004, .010, cover_plastic)
+		var leaf: MeshInstance3D = world._make_box("Signal hinge cover foot", Vector3(.024,.014,.014),
+			axis + Vector3(-.010,0,.009), Color.WHITE, false, mast)
+		leaf.material_override = cover_plastic
+
+	var latch := pos + Vector3(-.168,0,-.027)
+	var anchor: MeshInstance3D = world._make_box("Signal latch anchor", Vector3(.018,.014,.014),
+		latch + Vector3(.012,0,-.013), Color.WHITE, false, mast)
+	anchor.material_override = housing_plastic
+	var keeper: MeshInstance3D = world._make_box("Signal latch keeper", Vector3(.018,.029,.015),
+		latch + Vector3(.009,0,.013), Color.WHITE, false, mast)
+	keeper.material_override = cover_plastic
+	if cover_latch_eye == null:
+		cover_latch_eye = TorusMesh.new()
+		cover_latch_eye.inner_radius = .003
+		cover_latch_eye.outer_radius = .008
+		cover_latch_eye.rings = 12
+		cover_latch_eye.ring_segments = 6
+		cover_latch_eye.material = steel
+	var eye := MeshInstance3D.new()
+	eye.name = "Signal latch eye"
+	eye.mesh = cover_latch_eye
+	eye.position = latch + Vector3(.002,0,-.010)
+	mast.add_child(eye)
+	var shaft_start := eye.position
+	var shaft_end := latch + Vector3(0,0,.025)
+	world._tube_between(mast, shaft_start+Vector3.BACK*.005, shaft_end, .0035, steel)
+	for side in [-1,1]:
+		var wing: MeshInstance3D = world._make_box("Signal latch wing", Vector3(.007,.010,.008),
+			shaft_end + Vector3(0,side*.008,-.004), Color.WHITE, false, mast)
+		wing.rotation.x = side*.34
+		wing.material_override = steel
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	_fit_vehicle_signal_mast(mast)
 	if visor_mesh == null:
@@ -346,14 +396,6 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			Vector3(.151,.140,-.024), Vector3(.151,.140,-.032),
 		],.021,false)
 		cover_seal_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
-	if hinge_mesh == null:
-		hinge_mesh = CylinderMesh.new()
-		hinge_mesh.top_radius = .014
-		hinge_mesh.bottom_radius = .014
-		hinge_mesh.height = .044
-		hinge_mesh.radial_segments = 12
-		hinge_mesh.rings = 0
-		hinge_mesh.material = get_parent()._material(Color("#505552"), .36)
 	_fit_vehicle_head_mount(mast)
 	var lamps: Array = []
 	var colors := [Color("#ff2622"),Color("#ffab16"),Color("#15d279")]
@@ -374,13 +416,7 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		seal.position = pos
 		seal.mesh = cover_seal_mesh
 		mast.add_child(seal)
-		for height in [-.090, .090]:
-			var hinge := MeshInstance3D.new()
-			hinge.mesh = hinge_mesh
-			hinge.position = pos + Vector3(.163,height,-.027)
-			mast.add_child(hinge)
-		get_parent()._make_box("Cover latch", Vector3(.016,.045,.029),
-			pos+Vector3(-.162,0,-.018), Color("#454947"), false, mast)
+		_fit_service_cover_hardware(mast, pos)
 		var bezel := MeshInstance3D.new()
 		bezel.name = "Signal lens retaining ring"
 		bezel.mesh = bezel_mesh if rail else road_bezel_mesh
@@ -429,7 +465,7 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 
 var lit_finishes: Dictionary = {}
 var bezel_mesh: TorusMesh
-var hinge_mesh: CylinderMesh
+var cover_latch_eye: TorusMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
 var road_visor_mesh: ArrayMesh
