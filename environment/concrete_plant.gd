@@ -142,12 +142,9 @@ func build(town: Node3D, road_edge_z: float) -> void:
 		var finish: ShaderMaterial = city._noise_material(tint.darkened(.10 if sand else .31),
 			tint.lightened(.085 if sand else .24),35.0 if sand else 10.0,.23 if sand else .61)
 		finish.set_shader_parameter("triplanar_grain", true)
-		var stock: MeshInstance3D = city.excavation_sand.mound(self,finish)
-		stock.position = Vector3(x,.02,13.0)
-		stock.scale = Vector3(2.9,1.75,2.92)
-		var received: MeshInstance3D = city.excavation_sand.mound(self,finish)
-		received.position = Vector3(x,.42,-10.3)
-		received.scale = Vector3(2.45,.78,2.45)
+		var profile := _aggregate_profile(sand)
+		var stock := _aggregate_heap("Aggregate stockpile", profile, finish, Vector3(x,-.018,13.15), Vector3(2.72,1.75,2.7))
+		var received := _aggregate_heap("Received aggregate", profile, finish, Vector3(x,.42,-10.3), Vector3(2.45,.78,2.45))
 		var material_name := "Sand" if index == 0 else "Gravel"
 		var sign_x := x+1.65 if index == 0 else x-1.65
 		for side in [-.76,.76]:
@@ -358,6 +355,45 @@ func _silo_fill_pipe(origin: Vector3) -> void:
 	dust_cap.rotation.x = PI*.5
 	_box("Silo tanker dust cap grip",Vector3(.133,.030,.026),
 		inlet+Vector3(0,.006,-.169),STEEL)
+
+func _aggregate_profile(sand: bool) -> ArrayMesh:
+	const RINGS := 12
+	const SECTORS := 48
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.add_vertex(Vector3(.10,1,0))
+	for ring in range(1, RINGS + 1):
+		var radius := float(ring) / RINGS
+		for sector in SECTORS:
+			var angle := TAU * sector / SECTORS
+			var outline := 1.0 + .045 * sin(3.0 * angle) + .022 * cos(5.0 * angle)
+			var slope := 1.0 - radius
+			var height := slope * (1.0 + .36 * radius)
+			var ridges := sin(angle * 7.0 + radius * 9.0) * sin(PI * radius)
+			height += ridges * (.018 if sand else .043)
+			var drift := .10 * slope * slope
+			surface.add_vertex(Vector3(cos(angle) * radius * outline + drift, height, sin(angle) * radius * outline))
+	for sector in SECTORS:
+		var next := (sector + 1) % SECTORS
+		for index in [0, 1 + sector, 1 + next]:
+			surface.add_index(index)
+		for ring in range(1, RINGS):
+			var inner := 1 + (ring - 1) * SECTORS
+			var outer := inner + SECTORS
+			for index in [inner + sector, outer + sector, outer + next, inner + sector, outer + next, inner + next]:
+				surface.add_index(index)
+	surface.generate_normals()
+	return surface.commit()
+
+func _aggregate_heap(label: String, profile: ArrayMesh, finish: Material, at: Vector3, dimensions: Vector3) -> MeshInstance3D:
+	var heap := MeshInstance3D.new()
+	heap.name = label
+	heap.mesh = profile
+	heap.material_override = finish
+	heap.position = at
+	heap.scale = dimensions
+	add_child(heap, true)
+	return heap
 
 func _bin(x: float, z: float, height: float, feed: bool) -> void:
 	const SIDE_OFFSET := 3.21

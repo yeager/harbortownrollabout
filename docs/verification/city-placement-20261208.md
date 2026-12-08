@@ -84,3 +84,7 @@ Avlämningsskylten flyttades 1,9 meter mot bärgningens uppställningsplats. Nä
 ### Betongfabrikens materialfack
 
 Bakväggarna möter sidoväggarna kant i kant i de fyra materialfacken. Åtta överlapp försvann och placeringsrapporten gick från 61 till 53 möjliga överlapp för vägobjekt. En renderad spelvy kontrollerade hörnen vid sand och grus. Godot 4.8 RC 2 körde betongbilen till båda platserna och verifierade lastning, sparad last, leverans, kvitto och båda ballastcyklerna. [Foto av materialfack vid en betongfabrik](https://www.concrete.org/portals/0/files/pdf/webinars/ACI2018-Utah-Icev3.pdf#page=9).
+
+### Sand- och grusupplagen
+
+Sand och grus vid betongfabriken har flackare slänter som går ner till underlaget. Grushögarna har mer ojämn yta än sanden. Profilerna återanvänds i mottagningsfacken. Sand- och grusupplagen granskades i en renderad spelvy. Godot 4.8 RC 2 körde båda ballastcyklerna, betonglastningen och leveransen med sparad last, utbetalning och kvitto. [Fotoreferens för sand och grus i upplag](https://moasphalt.org/wp-content/uploads/2025/02/QC-Overview-Plant-Operations.pdf#page=26).
