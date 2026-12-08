@@ -19,6 +19,7 @@ func run() -> void:
 	for locale in Locales.locales():
 		TranslationServer.set_locale(locale)
 		await process_frame
+		assert(game.start_button.text == game.tr("Free exploration"))
 		assert(settings.title == game.tr("Settings"))
 		assert(settings.ok_button_text == game.tr("Close settings"))
 		assert(tabs.get_tab_count() == game.SETTINGS_TABS.size())
@@ -36,4 +37,23 @@ func run() -> void:
 				var slider: HSlider = control.get_node(control.get_meta("settings_percentage_slider"))
 				assert(control.text == game.tr("%d%%") % int(slider.value))
 		print("Settings language verified: ", locale)
+	TranslationServer.set_locale("sv")
+	await process_frame
+	assert(game.start_button.text == "Utforska staden")
+	game._on_vehicle_selected(game.MIXER_TRUCK)
+	assert(game.start_button.text == game.tr("Start driving"))
+	game._select_gallery_activity(3)
+	assert(game.tr(game.start_button.text) == game.tr("Drive the tram"))
+	game._select_gallery_activity(4)
+	assert(game.tr(game.start_button.text) == game.tr("Start boating"))
+	game._on_vehicle_selected(0)
+	assert(game.start_button.text == "Utforska staden")
+	game.start_button.pressed.emit()
+	assert(game.free_drive and game.mission_label.text == "Utforska staden")
+	TranslationServer.set_locale("en")
+	await process_frame
+	assert(game.mission_label.text == "Free exploration")
+	TranslationServer.set_locale("sv")
+	await process_frame
+	assert(game.mission_label.text == "Utforska staden")
 	game._finish_quit(false)

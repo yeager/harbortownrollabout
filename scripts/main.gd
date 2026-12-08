@@ -443,6 +443,7 @@ const TIPPER_DROP := Vector3(-109, 0, 53)
 const TIPPER_LOADING_LANE := Rect2(-122, 52, 15, 2)
 const TIPPER_TASKS := ["Collect gravel from the excavator yard", "Tip the gravel at the unloading point", "Gravel delivered."]
 const MARKED_WORK_JOBS := [TIMBER_TRUCK, PUMP_TRUCK, SNOW_BLOWER, ROAD_MARKER, SWEEPER]
+const START_IN_JOB_VEHICLES := [PAVER, MIXER_TRUCK]
 const TIPPER_PREPARE := "Use the excavator to load gravel onto the loading deck first."
 const EXCAVATOR_GRAVEL_TASK := "Dig up gravel and empty the bucket onto the loading deck."
 const EXCAVATOR_GRAVEL_WAIT := "Haul the gravel with the tipper before digging again."
@@ -28042,7 +28043,7 @@ func _start_game() -> void:
 	chat_wait = 0
 	walk_jump_left = 0
 	bridge_jump_left = 0
-	free_drive = vehicle_index not in [PAVER, MIXER_TRUCK]
+	free_drive = vehicle_index not in START_IN_JOB_VEHICLES
 	concrete_load_elapsed = 0.0
 	concrete_unload_elapsed = 0.0
 	concrete_plant.set_mixer_loading(false)
@@ -29575,7 +29576,7 @@ func _refresh_ui() -> void:
 	elif not walker.visible and vehicle_index in MARKED_WORK_JOBS and not phone.current_job.is_empty():
 		mission_label.text = phone.current_job
 	elif free_drive:
-		mission_label.text = "Practice course" if practice_active else "Free exploration"
+		mission_label.text = tr("Practice course") if practice_active else tr("Free exploration")
 	elif vehicle_index==RECOVERY:
 		mission_label.text=tr(SERVICE_MESSAGES[recovery_leg%4])
 	elif vehicle_index==BUS:
@@ -29696,7 +29697,7 @@ func _refresh_ui() -> void:
 	get_window().title = tr("Harbor Town Rollabout")
 	if mode == "menu":
 		title_label.text = "Harbor Town Rollabout"
-		start_button.text = "Start driving"
+		start_button.text = tr("Start driving") if vehicle_index in START_IN_JOB_VEHICLES else tr("Free exploration")
 		var resume := start_button.get_parent().get_node_or_null("ResumeCheckpoint") as Button
 		if resume:
 			resume.text = tr("Resume")

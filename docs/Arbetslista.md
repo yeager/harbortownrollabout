@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Använd ”Utforska staden” på huvudmenyns startknapp och i den svenska spelvyn när fri körning startar. Språkprovet kontrollerade startknappen på alla sju språk, språkbyte i spelvyn och separata starttexter för arbetsuppdrag, motorbåt och Tvärbanan. Både menyn och spelvyn granskades på svenska i Godot 4.8 RC 2. [Språkprov](../tests/settings_localization.gd).
+
 - [x] Låt A35:s returvagn stå kvar medan sista dörrbladet stängs och insteget fälls in. Godot 4.8 RC 2 kontrollerade alla tolv dörrblad och stillastående vid båda möteshållplatserna. Huvudvagnen provades också med både automatisk körning och gas nedtryckt under stängningen. Mötesspårets prov körs före paketering i GitHub Actions. [Returprov](../tests/tram_meetings.gd) · [Huvudspår](../tests/street_tram.gd).
 
 - [x] Håll buss 74 stilla tills alla dörrar stängts vid avgång. Gas eller backning påbörjar stängningen från den aktuella dörrvinkeln. Godot 4.8 RC 2 laddade om med dörrarna på väg att öppnas, provade gas under stängningen och körde vidare när alla sex dörrblad var stängda. Alla sex hållplatser och tre biljettkvitton passerade. [Bussprov](../tests/bus_route.gd).
