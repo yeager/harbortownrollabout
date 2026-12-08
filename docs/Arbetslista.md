@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Mät ledvinklar för fullängdsvagnens fyrboggilayout på båda spåren. Största provade vinkel var 43,0° på returspåret. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
+
 - [x] Förbind fullängdsvagnens salonger med två gångpassager. Blender-provet verifierade fri passage och sammanhängande golv i rakt läge, och Godot läste in bälgarna och gångplattorna separat. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Öppna längsgående salonger i fullängdsvagnens tre vagnskorgar. Verifiera entréer, golv och stopp för geometriska överlapp med dörrblad och boggier. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Modellera fullängdsvagnens sex passagerarentréer och tolv skjutdörrblad. Blender-provet verifierade bladens frigång och Godot läste in tolv separata noder. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).

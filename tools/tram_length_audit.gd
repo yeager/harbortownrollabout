@@ -32,6 +32,8 @@ func run() -> void:
 		platform_sizes.append(Vector2(bounds.size.x,bounds.size.z))
 	for route: Curve3D in [tram.track,tram.return_track]:
 		var max_angle := 0.0
+		var full_joint_angle := 0.0
+		var full_joint_location := Vector3.ZERO
 		var tightest_position := Vector3.ZERO
 		var overlapping_stations: Dictionary[String, bool] = {}
 		var span := route.get_baked_length()
@@ -41,6 +43,16 @@ func run() -> void:
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
 			var angle := first.basis.z.angle_to(second.basis.z)
+			var middle: Transform3D = tram._tram_car_pose(route,offset,2.85)
+			for side: float in [-1.0,1.0]:
+				var middle_axis := -middle.basis.z * side
+				var hinge := middle.origin + middle_axis * 5.35
+				var bogie := sample_at_distance(route,offset,hinge,side,4.25)
+				var end_axis := (bogie-hinge).normalized()
+				var full_angle := middle_axis.angle_to(end_axis)
+				if full_angle > full_joint_angle:
+					full_joint_angle = full_angle
+					full_joint_location = hinge
 			if angle > max_angle:
 				max_angle = angle
 				tightest_position = first.origin.lerp(second.origin,.5)
@@ -55,6 +67,9 @@ func run() -> void:
 		print("%s, %.1f m: joint %.1f degrees near %s; platform clearance %.3f m; overlaps %s" % [
 			"Main route" if route == tram.track else "Return route",
 			span,rad_to_deg(max_angle),tightest_position,minimum_platform_gap,overlapping_stations.keys()])
+
+		print("Four-bogie layout: joint %.1f degrees near %s" % [
+			rad_to_deg(full_joint_angle),full_joint_location])
 
 	var main_route: Curve3D = tram.track
 	var return_route: Curve3D = tram.return_track
@@ -81,6 +96,21 @@ func run() -> void:
 						meeting_location = main_footprint.origin.lerp(return_footprint.origin,.5)
 	print("Opposing end-car footprints: smallest separating projection %.3f m near %s" % [meeting_gap,meeting_location])
 	game._finish_quit(false)
+
+# The end body shares the hinge with the middle body. Place its bogie
+# on the rail at the model's fixed hinge-to-bogie distance.
+func sample_at_distance(route: Curve3D, offset: float, hinge: Vector3,
+		direction: float, distance: float) -> Vector3:
+	var lower := 5.35
+	var upper := 15.0
+	for iteration in 16:
+		var step := (lower+upper)*.5
+		var point := route.sample_baked(fposmod(offset+direction*step,route.get_baked_length()))
+		if point.distance_to(hinge) < distance:
+			lower = step
+		else:
+			upper = step
+	return route.sample_baked(fposmod(offset+direction*(lower+upper)*.5,route.get_baked_length()))
 
 func projected_gap(first: Transform3D, first_size: Vector2, second: Transform3D, second_size: Vector2) -> float:
 	var offset := second.origin-first.origin
