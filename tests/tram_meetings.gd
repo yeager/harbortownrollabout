@@ -32,8 +32,14 @@ func verify() -> void:
 			return
 	for station: Node3D in tram.stations:
 		var platform := station.get_node("Island platform") as MeshInstance3D
-		for along in [-7.5, 0.0, 7.5]:
-			var center := platform.position + Vector3(0,0,along)
+		var platform_bounds := platform.transform * platform.get_aabb()
+		var prospective_door := Vector3(2.81, .29, 19.30)
+		if not platform_bounds.grow(.01).has_point(prospective_door) \
+				or is_nan(tram.platform_height(station.to_global(prospective_door))):
+			fail("A future rear door needs a walkable platform next to it")
+			return
+		for along in [platform_bounds.position.z+.5, platform.position.z, platform_bounds.end.z-.5]:
+			var center := Vector3(platform.position.x,platform.position.y,along)
 			var near_track := Vector3(0,0,center.z)
 			var far_track := Vector3(tram.PLATFORM_TRACK_SPACING,0,center.z)
 			var near_local := station.to_local(tram.track.get_closest_point(station.to_global(near_track)))

@@ -85,7 +85,7 @@ Strömavtagarens fundament har fyra isolatorer med tre kragar vardera samt separ
 
 ### Vagnslängd och bana
 
-Ett prov i Godot skalar sektionsavståndet från 4,83 till cirka 9,52 m för att undersöka en vagn på 30,8 m. Med nuvarande stoppunkt hamnar den bakersta dörren vid +19,30 m i hållplatsens koordinater. Alla fyra plattformar slutar vid +13,00 m. En sådan förlängning kräver alltså längre plattformar eller en annan kombination av stoppunkt och dörrlägen.
+Ett prov i Godot skalar sektionsavståndet från 4,83 till cirka 9,52 m för att undersöka en vagn på 30,8 m. Med nuvarande stoppunkt hamnar den bakersta dörren vid +19,30 m i hållplatsens koordinater. De ursprungliga plattformarna slutade vid +13,00 m. Alla fyra har nu förlängts från 17 till 24,25 m och slutar vid +20,25 m. Godot-provet kontrollerar att det framtida dörrläget ligger på gångytan och att plattformen ligger mellan spåren även nära ändarna. Båda taktila kantmarkeringarna följer den förlängda plattformen. [Region Stockholms gestaltningsprogram för Tvärbanan](https://www.regionstockholm.se/48fba3/contentassets/0c210f6f32f248219aaa0bbeb362a785/gestaltningsprogram-tvarbanans-utbyggnad-helenelund-2.0.pdf#page=49).
 
 Returspårets sidoförskjutning tonas nu ut gradvis i kurvorna kring plattformarna. Mätning var 0,5 m längs spåret gav följande största vinkel mellan två sektioner. Vinkeln beskriver spelets geometri och är ingen gräns för en verklig spårvagn.
 
@@ -94,7 +94,7 @@ Returspårets sidoförskjutning tonas nu ut gradvis i kurvorna kring plattformar
 | 4,83 m, dagens vagn | 79,4° | 39,6° |
 | Cirka 9,52 m, prov för längre vagn | 101,1° | 62,0° |
 
-Även den längre försöksgeometrin ger stora ledvinklar. En fullängdsvagn behöver därför provas med reviderade kurvor och hållplatser. [A35:s vagnmått](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035). [Referens för gradvisa spårövergångar](https://yarratrams.com.au/media/bacbh2n2/infrastructure-tram-track-design.pdf#page=11).
+Mätningen gjordes före plattformsförlängningen. Den längre försöksgeometrin gav stora ledvinklar, så en fullängdsvagn behöver fortfarande provas i kurvor och vid hållplatsmöten. [A35:s vagnmått](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035). [Referens för gradvisa spårövergångar](https://yarratrams.com.au/media/bacbh2n2/infrastructure-tram-track-design.pdf#page=11).
 
 ## Containerlastbil med krokväxlare
 

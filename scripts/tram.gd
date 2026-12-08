@@ -19,6 +19,10 @@ const ROLLING_SOUND_RANGE := 30.0
 
 const TRACK_OFFSET := 3.25
 const PLATFORM_TRACK_SPACING := 5.6
+const PLATFORM_START := -4.0
+const PLATFORM_END := 20.25
+const PLATFORM_LENGTH := PLATFORM_END - PLATFORM_START
+const PLATFORM_CENTER := (PLATFORM_END + PLATFORM_START) * .5
 const MEETING_STATIONS := [0, 2]
 var street_axis := Curve3D.new()
 var track := Curve3D.new()
@@ -162,7 +166,7 @@ func _build_track() -> void:
 		for stop: Vector2 in STATION_CENTRES:
 			var along := absf(pose.origin.x-stop.x)
 			var across := absf(pose.origin.z-stop.y)
-			var platform_blend := (1.0-smoothstep(14.0,27.0,along)) * (1.0-smoothstep(.03,7.0,across))
+			var platform_blend := (1.0-smoothstep(PLATFORM_END+.75,PLATFORM_END+14.0,along)) * (1.0-smoothstep(.03,7.0,across))
 			shift = maxf(shift,(PLATFORM_TRACK_SPACING-TRACK_OFFSET)*platform_blend)
 		return_track.add_point(pose.origin + pose.basis.x * shift)
 
@@ -409,11 +413,11 @@ func _ready() -> void:
 	var tactile_pattern := MultiMesh.new()
 	tactile_pattern.transform_format = MultiMesh.TRANSFORM_3D
 	tactile_pattern.mesh = studs
-	const STUD_PAIRS := 185
-	tactile_pattern.instance_count = STUD_PAIRS * 2
-	for i in STUD_PAIRS:
+	var stud_pairs := floori((PLATFORM_LENGTH-.44)/.09)+1
+	tactile_pattern.instance_count = stud_pairs * 2
+	for i in stud_pairs:
 		for row in 2:
-			var at := Vector3(1.65 + row * .08, .314, -3.78 + i * .09)
+			var at := Vector3(1.65 + row * .08, .314, PLATFORM_START + .22 + i * .09)
 			tactile_pattern.set_instance_transform(i * 2 + row, Transform3D(Basis.IDENTITY, at))
 	for i in STATION_CENTRES.size():
 		var point: Vector2 = STATION_CENTRES[i]
@@ -425,11 +429,11 @@ func _ready() -> void:
 		station.position = track.sample_baked(offset)
 		station.look_at(track.sample_baked(offset+.2))
 		# Stops lie on the straight portions with space for all three cars.
-		var platform := world._make_box("Island platform", Vector3(2.55, .34, 17),
-			Vector3(2.81, .12, 4.5), Color.WHITE, false, station) as MeshInstance3D
+		var platform := world._make_box("Island platform", Vector3(2.55, .34, PLATFORM_LENGTH),
+			Vector3(2.81, .12, PLATFORM_CENTER), Color.WHITE, false, station) as MeshInstance3D
 		platform.material_override = platform_finish
-		world._make_box("Tactile strip",Vector3(.18,.019,16.8),Vector3(1.69,.299,4.5),Color("#edce73"),false,station)
-		world._make_box("Opposite tactile strip",Vector3(.18,.019,16.8),Vector3(3.92,.299,4.5),Color("#edce73"),false,station)
+		world._make_box("Tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(1.69,.299,PLATFORM_CENTER),Color("#edce73"),false,station)
+		world._make_box("Opposite tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(3.92,.299,PLATFORM_CENTER),Color("#edce73"),false,station)
 		var opposite_studs := MultiMeshInstance3D.new()
 		opposite_studs.multimesh = tactile_pattern
 		opposite_studs.position.x = 2.23
@@ -1091,7 +1095,7 @@ func platform_height(p: Vector3) -> float:
 	for i in stations.size():
 		var station := stations[i]
 		var local := station.to_local(p)
-		if local.x >= 1.47 and local.x <= 4.085 and local.z >= -7 and local.z <= 13:
+		if local.x >= 1.47 and local.x <= 4.085 and local.z >= -7 and local.z <= PLATFORM_END:
 			return station.position.y+lerpf(ramp_starts[i],.29,clampf((local.z+7)/3,0,1))
 	return NAN
 
@@ -1137,7 +1141,7 @@ func _mark_stroller_bay(car: Node3D) -> void:
 func platform_at(p: Vector3) -> int:
 	for i in stations.size():
 		var local := stations[i].to_local(p)
-		if local.x >= 1.48 and local.x <= 4.2 and local.z >= -3.5 and local.z <= 12.8: return i
+		if local.x >= 1.48 and local.x <= 4.2 and local.z >= -3.5 and local.z <= PLATFORM_END-.2: return i
 	return -1
 
 func crosses_boarding_edge(start: Vector3, finish: Vector3) -> bool:
