@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt containerlastbilens krok nå bygeln före lyftet och följa den genom lastning och lossning. Kontrollera avstånd, ändläge och hydraulik i Godot. [Modellbedömning 94/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+
 - [x] Modellera och animera containerlastbilens dubbla hydraulcylindrar. Verifiera båda kolvstångsändarna under lastning och lossning. [Modellbedömning 93/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Modellera containerlastbilens grill, stötfångare och strålkastarhus. Kontrollera halvljusets infästning, dags- och nattlägen och blinkers. [Modellbedömning 92/100](Modellbetyg.md#containerlastbil-med-krokväxlare).

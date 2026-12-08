@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 93/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 94/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -57,7 +57,14 @@ Fronten har en försänkt kylarmaskering med lameller, tre horisontella tvärsl�
 
 ## Krokväxlarens hydraulik
 
-Dubbla cylindrar sitter i chassit med separata tappar, kolvstångsören, glander och slanganslutningar. Cylinderhusen vrider sig runt basfästena. Kolvstängerna förlängs mot de båda rörliga tapparna på tippramen. Godot-testet mätte båda ändarna av varje kolvstång vid 90 tidssteg över lastning och lossning, inklusive hopfällt läge. Toleransen vid fästena är 1 mm. Krokarmens bana vid den första kontakten med containern behöver fortfarande förfinas.
+Dubbla cylindrar sitter i chassit med separata tappar, kolvstångsören, glander och slanganslutningar. Cylinderhusen vrider sig runt basfästena. Kolvstängerna förlängs mot de båda rörliga tapparna på tippramen. Godot-testet mätte båda ändarna av varje kolvstång vid 90 tidssteg över lastning och lossning, inklusive hopfällt läge. Toleransen vid fästena är 1 mm. Krokarmens rörelse vid första kontakt har därefter byggts om.
 
 - [Krokväxlarchassi och cylindrar på Multilift Ultima 21S](https://www.moeller-fahrzeugbau.de/fahrzeuge/kaufen-detail.html/999010_hiab-multilift-abrollkipper-ultima-21s-5900)
 - [Cylindrar och slangdragning i Hiabs referensbilder](https://www.hiab.com/en-us/campaigns/galfab--multilift)
+
+
+## Krokens rörelse
+
+Lastbilen riktar in sig i rutan, för kroken till bygeln och flyttar containern först därefter. Vid lossning följer krok och container samma bana i omvänd riktning innan kroken går tillbaka till körläge. Testet kontrollerade att containern låg still fram till krokens ankomst, att avståndet mellan kroken och bygeln höll sig under 12 mm i lastnings- och lossningsfasen samt att ramen stannade över sitt nedre ändläge. Containerns rörelse använder en beräknad stödhöjd över rullarna.
+
+- [Illustrationer av krokens ingrepp och lastningsrörelse](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=30)

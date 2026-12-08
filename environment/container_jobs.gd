@@ -9,8 +9,13 @@ const UNLOAD := "Unload container"
 const RECEIPT := "Container delivered!"
 const ALIGN_RADIUS := 3.2
 const MOUNT := Vector3(0, 1.21, 1.17)
-const GROUND := Vector3(0, 0, 7.08)
-const ROLL_ON := Vector3(0, 1.13, 4.83)
+const GROUND := Vector3(0, 0, 9.38)
+const PICKUP_BAR := Vector3(0, .83, -2.95)
+const REAR_CONTACT := Vector3(0, 0, 2.60)
+const ALIGN_TIME := .85
+const ENGAGE_TIME := .95
+const TRANSFER_TIME := 3.60
+const TOTAL_TIME := ALIGN_TIME + ENGAGE_TIME + TRANSFER_TIME
 
 enum Stage { OFF, PICKUP, LOADING, DELIVERY, UNLOADING, DONE }
 
@@ -77,31 +82,30 @@ func advance(game, delta: float) -> void:
 	var loading := stage == Stage.LOADING
 	var truck: Node3D = game.ambulance
 	var aligned := Transform3D(Basis.IDENTITY, target())
-	truck.transform = truck_start.interpolate_with(aligned, smoothstep(0.0, .85, elapsed))
+	truck.transform = truck_start.interpolate_with(aligned, smoothstep(0.0, ALIGN_TIME, elapsed))
 	game.speed = 0.0
-	# Line up in the marked bay, then roll the container over the rear guide rollers.
-	if elapsed < .85:
+	if elapsed < ALIGN_TIME:
 		return
 	if cargo.get_parent() != truck:
 		cargo.reparent(truck)
-	var motion := smoothstep(.85, 4.45, elapsed)
-	var load_progress := motion if loading else 1.0 - motion
-	var rise := smoothstep(0.0, .58, load_progress)
-	var slide := smoothstep(.36, 1.0, load_progress)
-	var tilt := sin(load_progress * PI) * .32
-	cargo.position = GROUND.lerp(ROLL_ON, rise).lerp(MOUNT, slide)
-	cargo.position.y = maxf(cargo.position.y, sin(tilt) * 2.60)
-	cargo.rotation = Vector3(tilt, 0, 0)
-	_pose_hook(game.vehicle_model, cargo)
+	var transfer_start := ALIGN_TIME + (ENGAGE_TIME if loading else 0.0)
+	var transfer_end := transfer_start + TRANSFER_TIME
+	var progress := smoothstep(transfer_start, transfer_end, elapsed)
+	if not loading:
+		progress = 1.0 - progress
+	var frame := game.vehicle_model.get_node("Hooklift rear hinge") as Node3D
+	var arm := frame.get_node("Hooklift arm hinge") as Node3D
+	var throat := arm.get_node("Hook throat") as Node3D
+	var receiver_position := _pose_container(frame.position, arm.position, throat.position, progress)
+	var joint_angles := _hook_angles(receiver_position - frame.position, arm.position, throat.position)
+	var engagement := smoothstep(ALIGN_TIME, transfer_start, elapsed) if loading else (
+		1.0 - smoothstep(transfer_end, TOTAL_TIME, elapsed))
+	frame.rotation.x = lerp_angle(0.0, joint_angles.x, engagement)
+	arm.rotation.x = lerp_angle(0.0, joint_angles.y, engagement)
 	Yard.pose_container_hydraulics(game.vehicle_model)
-	if elapsed < 4.45:
+	if elapsed < TOTAL_TIME:
 		return
-	var arm: Node3D = game.vehicle_model.get_node("Hooklift rear hinge")
-	arm.rotation.x = 0.0
-	arm.get_node("Hooklift arm hinge").rotation.x = 0.0
-	Yard.pose_container_hydraulics(game.vehicle_model)
 	if loading:
-		cargo.position = MOUNT
 		stage = Stage.DELIVERY
 	else:
 		cargo.reparent(game)
@@ -112,18 +116,38 @@ func advance(game, delta: float) -> void:
 	game._update_mission_marker()
 	game._refresh_ui()
 
-func _pose_hook(model: Node3D, container: Node3D) -> void:
-	var frame := model.get_node("Hooklift rear hinge") as Node3D
-	var arm := frame.get_node("Hooklift arm hinge") as Node3D
-	var grip := frame.to_local(container.to_global(Vector3(0, .83, -2.95)))
-	# Solve the linkage in the longitudinal plane. The second link includes the upright.
-	var reach := Vector2(-grip.z, grip.y)
-	var first := arm.position.length()
-	var second := Vector2(2.44, .85).length()
-	var distance := clampf(reach.length(), absf(first - second) + .001, first + second - .001)
+
+func _pose_container(hinge: Vector3, arm_offset: Vector3, throat: Vector3, progress: float) -> Vector3:
+	var ground_bar := GROUND + PICKUP_BAR - hinge
+	var mounted_bar := MOUNT + PICKUP_BAR - hinge
+	var ground_angle := atan2(ground_bar.y, -ground_bar.z) + TAU
+	var mounted_angle := atan2(mounted_bar.y, -mounted_bar.z)
+	var angle := lerpf(ground_angle, mounted_angle, progress)
+	var reach := lerpf(ground_bar.length(), mounted_bar.length(), pow(progress, 1.8))
+	# Keep the tipping frame above its lower stop while the container approaches the rails.
+	var limit := deg_to_rad(-5.0) + atan2(arm_offset.y, -arm_offset.z)
+	var projection := arm_offset.length() * cos(angle - limit)
+	var lateral := arm_offset.length() * sin(angle - limit)
+	reach = maxf(reach, projection + sqrt(maxf(0.0, throat.length_squared() - lateral * lateral)))
+	if progress >= 1.0:
+		reach = mounted_bar.length()
+	var receiver := hinge + Vector3(0, sin(angle), -cos(angle)) * reach
+	var contact := REAR_CONTACT - PICKUP_BAR
+	var bed_height := MOUNT.y * smoothstep(.55, 1.0, progress)
+	var tilt := asin(clampf((receiver.y - bed_height) / contact.length(), -1.0, 1.0)) \
+		+ atan2(contact.y, contact.z)
+	cargo.rotation = Vector3(tilt, 0, 0)
+	cargo.position = receiver - cargo.basis * PICKUP_BAR
+	return receiver
+
+
+func _hook_angles(receiver: Vector3, arm_offset: Vector3, throat: Vector3) -> Vector2:
+	var first := arm_offset.length()
+	var second := throat.length()
+	var distance := clampf(receiver.length(), absf(first - second), first + second)
 	var elbow_angle := acos(clampf((first * first + distance * distance - second * second) /
 		(2.0 * first * distance), -1.0, 1.0))
-	var shoulder := atan2(reach.y, reach.x) - elbow_angle
-	frame.rotation.x += shoulder - atan2(arm.position.y, -arm.position.z)
-	var local_grip := arm.to_local(container.to_global(Vector3(0, .83, -2.95)))
-	arm.rotation.x += atan2(local_grip.y, -local_grip.z) - atan2(.85, 2.44)
+	var shoulder := atan2(receiver.y, -receiver.z) - elbow_angle - atan2(arm_offset.y, -arm_offset.z)
+	var relative := Basis(Vector3.RIGHT, -shoulder) * receiver - arm_offset
+	var wrist := atan2(relative.y, -relative.z) - atan2(throat.y, -throat.z)
+	return Vector2(shoulder, wrist)

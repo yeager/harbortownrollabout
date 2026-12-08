@@ -53,16 +53,23 @@ func verify() -> void:
 	game.speed = 0.0
 	game._refresh_ui()
 	game.phone.town_activity.pressed.emit()
+	var pickup_origin: Vector3 = job.cargo.global_position
 	for frame in 26:
 		job.advance(game, .1)
 		if not check_hydraulics(game.vehicle_model):
 			return
+		if job.elapsed <= job.ALIGN_TIME + job.ENGAGE_TIME + .00001:
+			if not check(job.cargo.global_position.distance_to(pickup_origin) < .001,
+					"The container must stay still until the hook has reached its pickup bar."):
+				return
+		if job.elapsed >= job.ALIGN_TIME + job.ENGAGE_TIME - .00001 and not check_hook_contact(game.vehicle_model, job):
+			return
 	if not check(job.stage == job.Stage.LOADING and job.cargo.rotation.x > .10,
 			"The container should tilt during loading."):
 		return
-	for frame in 19:
-		job.advance(game, .1)
-		if not check_hydraulics(game.vehicle_model):
+	for frame in 28:
+		job.advance(game, .10001)
+		if not check_hydraulics(game.vehicle_model) or not check_hook_contact(game.vehicle_model, job):
 			return
 	if not check(job.stage == job.Stage.DELIVERY and job.cargo.get_parent() == truck and job.cargo.position.is_equal_approx(job.MOUNT),
 			"The loaded container must ride on the truck and the job must point to the delivery bay."):
@@ -71,10 +78,13 @@ func verify() -> void:
 	game._refresh_ui()
 	var balance: int = game.wallet
 	game.phone.town_activity.pressed.emit()
-	for frame in 45:
-		job.advance(game, .1)
+	for frame in 54:
+		job.advance(game, .10001)
 		if not check_hydraulics(game.vehicle_model):
 			return
+		if job.elapsed >= job.ALIGN_TIME and job.elapsed <= job.ALIGN_TIME + job.TRANSFER_TIME:
+			if not check_hook_contact(game.vehicle_model, job):
+				return
 	if not check(job.stage == job.Stage.DONE and job.cargo.get_parent() == game and game.wallet == balance + 15,
 			"Unloading must leave the container in the delivery bay and reward the player once."):
 		return
@@ -84,6 +94,14 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_hook_contact(model: Node3D, job) -> bool:
+	var frame := model.get_node("Hooklift rear hinge") as Node3D
+	var throat := frame.get_node("Hooklift arm hinge/Hook throat") as Node3D
+	var receiver: Vector3 = job.cargo.to_global(job.PICKUP_BAR)
+	var gap := receiver.distance_to(throat.global_position)
+	return check(gap < .012 and frame.rotation_degrees.x > -5.02,
+		"The hook must stay at the pickup bar above the frame stop. Gap %.3f, tilt %.2f." % [gap, frame.rotation_degrees.x])
 
 func check_hydraulics(model: Node3D) -> bool:
 	var frame := model.get_node("Hooklift rear hinge")
