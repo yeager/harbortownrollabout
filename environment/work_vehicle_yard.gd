@@ -2013,6 +2013,7 @@ func build_container_truck(parent: Node3D) -> void:
 	chassis_coat.metallic = .37
 	var guard_finish: StandardMaterial3D = city._material(Color("#b2bac0"), .48, false, "brushed")
 	guard_finish.metallic = .61
+	_build_container_side_equipment(parent, chassis_coat, guard_finish)
 	_build_container_rear(parent, chassis_coat, guard_finish)
 	for rail: MeshInstance3D in parent.find_children("Chassis rail*", "MeshInstance3D", false, false):
 		rail.material_override = chassis_coat
@@ -2054,7 +2055,11 @@ func build_container_truck(parent: Node3D) -> void:
 				Vector3(protection_x, height, -.37), STEEL)
 			_round_lift_panel(guard, .027)
 			guard.material_override = guard_finish
-		_box(parent, "Side guard stanchion", Vector3(.10, .42, .12), Vector3(protection_x, .64, .62), FRAME)
+		for z in [-1.34, .62]:
+			_box(parent, "Side guard stanchion", Vector3(.10, .42, .102),
+				Vector3(protection_x, .64, z), FRAME).material_override = chassis_coat
+			_box(parent, "Side guard chassis mount", Vector3(.57, .086, .106),
+				Vector3(side * .863, .70, z), FRAME).material_override = chassis_coat
 		_box(parent, "Side guard amber marker", Vector3(.025, .062, .135), Vector3(side * 1.20, .79, .58), AMBER)
 	var frame := _pivot(parent, "Hooklift rear hinge", Vector3(0, 1.17, 3.78))
 	_cylinder(frame, "Hooklift pivot pin", .116, .71, Vector3.ZERO, STEEL, Vector3.RIGHT)
@@ -2066,6 +2071,58 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -3.86), Vector3(0, .92, -3.86), .17, .13, YELLOW)
 	_pivot(arm, "Hook throat", Vector3(0, .83, -3.94))
 	_build_container_hydraulics(parent, frame)
+
+
+func _build_container_side_equipment(truck: Node3D, chassis: StandardMaterial3D,
+		aluminium: StandardMaterial3D) -> void:
+	var tank := _pivot(truck, "Chassis hydraulic reservoir", Vector3(.84, .662, -.42))
+	var shell := _box(tank, "Welded oil tank shell", Vector3(.434, .484, 1.31),
+		Vector3.ZERO, STEEL)
+	_round_lift_panel(shell, .087)
+	shell.material_override = aluminium
+	for z in [-.40, .40]:
+		var strap := _box(tank, "Rubber lined tank strap", Vector3(.456, .501, .062),
+			Vector3(0, 0, z), FRAME)
+		_round_lift_panel(strap, .029)
+		strap.material_override = chassis
+		_box(tank, "Chassis saddle", Vector3(.466, .091, .105),
+			Vector3(-.082, -.233, z), FRAME).material_override = chassis
+		_box(tank, "Tank saddle rail cleat", Vector3(.105, .238, .106),
+			Vector3(-.263, -.131, z), FRAME).material_override = chassis
+	var neck := Vector3(.105, .256, -.405)
+	_cylinder(tank, "Filler neck", .052, .064, neck, STEEL).material_override = aluminium
+	_cylinder(tank, "Knurled filler cap", .062, .032, neck + Vector3.UP * .036, TIRE)
+	var sight := _box(tank, "Oil level sight glass", Vector3(.022, .124, .041),
+		Vector3(.217, .054, .235), GLASS)
+	_round_lift_panel(sight, .010)
+	_box(sight, "Oil level indication", Vector3(.007, .063, .023),
+		Vector3(.011, -.020, 0), AMBER)
+	_cylinder(tank, "Return filter cover", .077, .035, Vector3(-.07, .249, .18), FRAME)
+	var locker := _pivot(truck, "Chassis tool locker", Vector3(-.836, .662, -.36))
+	var case_shell := _box(locker, "Welded locker case", Vector3(.440, .425, 1.22),
+		Vector3.ZERO, FRAME)
+	_round_lift_panel(case_shell, .051)
+	case_shell.material_override = chassis
+	var seal := _box(locker, "Rubber door seal", Vector3(.031, .375, 1.163),
+		Vector3(-.209, 0, 0), TIRE)
+	_round_lift_panel(seal, .014)
+	var door := _box(locker, "Pressed aluminium locker door", Vector3(.046, .350, 1.135),
+		Vector3(-.229, 0, 0), STEEL)
+	_round_lift_panel(door, .022)
+	door.material_override = aluminium
+	for z in [-.40, .40]:
+		_box(locker, "Locker chassis bracket", Vector3(.426, .091, .102),
+			Vector3(.086, -.198, z), FRAME).material_override = chassis
+		_box(locker, "Locker bracket rail cleat", Vector3(.104, .202, .106),
+			Vector3(.261, -.118, z), FRAME).material_override = chassis
+		_cylinder(locker, "Locker hinge barrel", .024, .142,
+			Vector3(-.220, -.179, z), STEEL, Vector3.BACK).material_override = aluminium
+	for z in [-.32, .32]:
+		var latch := _box(locker, "Recessed paddle latch", Vector3(.023, .10, .145),
+			Vector3(-.25, .048, z), TIRE)
+		_round_lift_panel(latch, .011)
+		_box(latch, "Paddle grip", Vector3(.008, .041, .093),
+			Vector3(-.012, .008, 0), STEEL).material_override = aluminium
 
 
 func _build_container_rear(truck: Node3D, chassis: StandardMaterial3D, steel: StandardMaterial3D) -> void:

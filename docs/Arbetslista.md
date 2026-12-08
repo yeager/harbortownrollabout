@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera containerlastbilens hydrauloljetank, verktygsskåp och sidoskyddens infästningar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#sidoutrustning-på-chassit).
 - [x] Modellera containerlastbilens bakre underkörningsskydd med stag och kombinationslyktor. Kontrollera ljusanslutningarna i uppdragsprovet. [Detaljgranskning och referens](model-reviews/containerlastbil.md#bakre-underkörningsskydd-och-lyktor).
 - [x] Modellera containerns golvram med tvärgående C-profiler och kantbalkar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#containerns-golvram).
 - [x] Modellera transportlås som lämnar fri passage under lastning och lossning och håller containern över anslagen under färd. [Detaljgranskning och referens](model-reviews/containerlastbil.md#transportlås).

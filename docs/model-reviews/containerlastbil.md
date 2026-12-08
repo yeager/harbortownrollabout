@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 98/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 99/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -100,3 +100,7 @@ Golvplåten vilar på tolv C-profiler som går mellan de svetsade kantbalkarna. 
 ### Bakre underkörningsskydd och lyktor
 
 Det rundade underkörningsskyddet har två stag till chassibalkarna, en separat tvärbalk och röda reflexer. Kombinationslyktorna sitter på egna konsoler med tätade hus, linser och fästskruvar. Positionsljus, bromsljus, backljus och blinkers använder spelets ordinarie ljusstyrning. [Bakvyer på krokväxlaren](https://zetterbergs.se/wp-content/uploads/2024/04/Hooklift-Livab-ZVX17_ENG.pdf#page=2).
+
+### Sidoutrustning på chassit
+
+Höger sida har en borstad hydrauloljetank med påfyllningslock, returfilter, nivåglas och tankband. Vänster sida har ett verktygsskåp med dörrlist, gångjärn och två infällda låshandtag. Tank, skåp och sidoskydd har separata fästen till längsbalkarna. [Krokväxlare med tank och verktygsskåp](https://www.hiab.com/en-gb/media/hiab-news-and-stories/new-multilift-hooklift-for-marius-pedersen-in-denmark).
