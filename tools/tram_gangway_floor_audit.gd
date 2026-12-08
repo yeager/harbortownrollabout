@@ -37,7 +37,7 @@ func run() -> void:
 			var floor_triangles := PackedVector3Array()
 			append_floor(floor_triangles,middle.mesh,Transform3D.IDENTITY)
 			append_floor(floor_triangles,outer.mesh,Transform3D(rotation,hinge+rotation*(outer.position-hinge)))
-			append_floor(floor_triangles,part.mesh,Transform3D(bridge_plate_basis(Basis.IDENTITY,rotation),part.position))
+			append_floor(floor_triangles,part.mesh,Transform3D(preload("res://scripts/full_tram_model.gd").bridge_plate_basis(Basis.IDENTITY,rotation),part.position))
 			var unsupported := 0
 			for lateral: float in [-.55,-.40,0,.40,.55]:
 				for step in range(-39,40):

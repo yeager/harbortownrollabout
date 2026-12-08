@@ -29,6 +29,7 @@ glazing_study = material("Dark cab surround", (0.014, 0.021, 0.027), 0.1, 0.27)
 windscreen = material("Curved cab windscreen", (0.032, 0.076, 0.100), 0.12, 0.14)
 headlamp_lens = material("A35 headlamp glass", (0.78, 0.82, 0.80), 0.23, 0.16, 0.18)
 tail_lens = material("A35 marker lens", (0.32, 0.019, 0.025), 0.12, 0.19)
+destination_glass = material("Smoked destination display glass", (0.008, 0.013, 0.011), 0.0, 0.25)
 door_blue = blue
 side_glass = material("Tinted saloon glazing", (0.038, 0.073, 0.092), 0.0, 0.17)
 side_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = 0.48
@@ -195,7 +196,47 @@ def cab_face_point(shell, direction, x, z, offset):
     return (x, shell.location.y + direction * (face + offset), z)
 
 
+def fit_destination_display(shell, direction):
+    """Fit the unlit destination glass to the bowed band above the windscreen."""
+    lateral_stops = (-.72, -.55, -.28, 0, .28, .55, .72)
+    vertices = []
+    for depth in (-.006, .009):
+        for height in (2.78, 2.96):
+            width = CAB_CAP_WIDTH * (1.25 - .12 * (height - 2.77) / .22)
+            for lateral in lateral_stops:
+                center = cab_face_point(shell, direction, lateral * width, height, depth)
+                # The cap is piecewise planar between its bow stations.
+                if abs(lateral) == .72:
+                    correction = (.72 - .55) * (.76 - .72) * CAB_BOW
+                    center = (center[0], center[1] - direction * correction, center[2])
+                vertices.append(Vector(center) - shell.location)
+
+    row = len(lateral_stops)
+    layer = 2 * row
+    faces = []
+    for i in range(row - 1):
+        faces.extend(((i, i + 1, i + row + 1, i + row),
+                      (i + layer, i + layer + row, i + layer + row + 1, i + layer + 1),
+                      (i, i + layer, i + layer + 1, i + 1),
+                      (i + row, i + row + 1, i + row + layer + 1, i + row + layer)))
+    for i in (0, row - 1):
+        faces.append((i, i + row, i + row + layer, i + layer))
+    mesh = bpy.data.meshes.new("Destination display glass")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(destination_glass)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    assign_atlas(mesh)
+    display = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.collection.objects.link(display)
+    display.parent = shell
+
+
 def fit_cab_details(shell, direction):
+    fit_destination_display(shell, direction)
     # Twin round lenses sit in the dark panel below the windscreen.
     for side in (-1, 1):
         for x, z, radius, lens in (
@@ -234,6 +275,89 @@ def empty(name, parent=None, location=(0.0, 0.0, 0.0)):
     node.parent = parent
     node.location = location
     return node
+
+
+def build_pantograph(shell):
+    """Fit the single-arm collector to the middle car roof."""
+    assembly = empty("Raised pantograph", shell)
+    steel = material("Pantograph painted steel", (0.075, 0.091, 0.099), .42, .41)
+    porcelain = material("Pantograph insulator ceramic", (0.25, 0.15, 0.092), 0, .39)
+    carbon = material("Pantograph carbon strip", (0.026, 0.030, 0.031), .08, .74)
+
+    def arm(name, start, end, width, thickness):
+        start, end = Vector(start), Vector(end)
+        vector = end - start
+        beam = cube(name, (start + end) / 2, (width, thickness, vector.length),
+                    steel, .007, assembly, bevel_segments=2)
+        beam.rotation_euler = vector.to_track_quat("Z", "Y").to_euler()
+
+    cube("Pantograph mounting tray", (0, 0, 3.222), (1.07, 1.24, .085),
+         steel, .025, assembly)
+    for x in (-.37, .37):
+        for y in (-.40, .40):
+            cylinder("Pantograph insulator core", (x, y, 3.315), .038, .115,
+                     porcelain, False, 20, assembly)
+            for z in (3.282, 3.309, 3.336):
+                cylinder("Pantograph insulator shed", (x, y, z), .067, .013,
+                         porcelain, False, 20, assembly)
+    cube("Pantograph hinge frame", (0, 0, 3.378), (.94, .94, .046),
+         steel, .016, assembly)
+    for x in (-.28, .28):
+        heel = (x, .38, 3.40)
+        elbow = (x, -.76, 3.79)
+        crown = (x, .02, 4.144)
+        arm("Pantograph lower link", heel, elbow, .071, .079)
+        arm("Pantograph upper link", elbow, crown, .055, .061)
+    for y, z in ((.38, 3.40), (-.76, 3.79), (.02, 4.144)):
+        cylinder("Pantograph hinge pin", (0, y, z), .040, .64, steel, True, 20, assembly)
+    cube("Pantograph contact head", (0, .02, 4.154), (1.19, .20, .033),
+         steel, .013, assembly)
+    for y in (-.038, .078):
+        cube("Pantograph contact strip", (0, y, 4.175), (1.17, .044, .020),
+             carbon, .005, assembly)
+    for side in (-1, 1):
+        for y in (-.038, .078):
+            arm("Pantograph guide horn", (side * .579, y, 4.173),
+                (side * .728, y, 4.094), .034, .032)
+
+
+build_pantograph(centre_body)
+
+
+def build_roof_ventilation():
+    """Place the gridded roof cases on the three bodies using the overhead reference."""
+    casing = material("Galvanized ventilation casing", (.39, .44, .47), .43, .44)
+    mesh_dark = material("Ventilation grille recess", (.085, .098, .103), .18, .66)
+
+    for shell, stations in (
+        (leading_body, ((8.1, 1.16), (11.5, 1.55), (13.55, .75))),
+        (centre_body, ((-3.68, 1.26), (-1.92, 1.38), (3.55, 1.40))),
+        (trailing_body, ((-8.1, 1.16), (-11.5, 1.55), (-13.55, .75))),
+    ):
+        for position, length in stations:
+            # Give each case a local origin so it follows its car through curves.
+            group = empty("Roof ventilation case", shell, (0, position - shell.location.y, 3.18))
+            bpy.context.view_layer.update()
+            # The primitive helpers receive world coordinates and preserve them when parenting.
+            def part(name, x, y, z, dims, finish, bevel):
+                return cube(name, (x, position + y, 3.18 + z), dims,
+                            finish, bevel, group, bevel_segments=2)
+
+            part("Ventilation rolled base", 0, 0, .068, (1.69, length, .22), casing, .032)
+            part("Ventilation raised lid", 0, 0, .199, (1.61, length - .08, .055), casing, .022)
+            inlet_length = length * .56
+            for side in (-1, 1):
+                x = side * .43
+                part("Ventilation dark grille insert", x, 0, .227,
+                     (.66, inlet_length, .014), mesh_dark, .005)
+                # Raised louvres leave real gaps between slats without holes in the lid.
+                slats = max(4, round(inlet_length / .087))
+                for i in range(slats):
+                    y = inlet_length * ((i + .5) / slats - .5)
+                    part("Ventilation grille louvre", x, y, .238, (.61, .032, .018), casing, .004)
+
+
+build_roof_ventilation()
 
 
 def build_bogie():
@@ -345,9 +469,16 @@ def fit_sliding_doors(shell, doorway_y, sill_height):
     """Build two sliding leaves at each side of the transverse vestibule."""
     doorway_top = 2.55
     cut_bottom = sill_height - 0.012
-    cut_opening(shell, "Passenger doorway",
-                (0, doorway_y, (doorway_top + cut_bottom) / 2),
-                (3.15, 1.30, doorway_top - cut_bottom), 0.027)
+    if shell == centre_body:
+        # Keep the low structural floor between the side apertures.
+        for side in (-1, 1):
+            cut_opening(shell, "Passenger doorway",
+                        (side * 1.40, doorway_y, (doorway_top + cut_bottom) / 2),
+                        (.60, 1.30, doorway_top - cut_bottom), 0.027)
+    else:
+        cut_opening(shell, "Passenger doorway",
+                    (0, doorway_y, (doorway_top + cut_bottom) / 2),
+                    (3.15, 1.30, doorway_top - cut_bottom), 0.027)
     leaf_bottom = sill_height + 0.025
     for side in (-1, 1):
         for direction in (-1, 1):
@@ -372,8 +503,8 @@ def fit_sliding_doors(shell, doorway_y, sill_height):
 
 def make_gangway(y):
     """Join the two open vestibules with a closed corrugated bellows and floor."""
-    outer = [(-0.88, 0.36), (0.88, 0.36), (1.05, 0.58), (1.05, 2.58),
-             (0.89, 2.78), (-0.89, 2.78), (-1.05, 2.58), (-1.05, 0.58)]
+    outer = [(-0.88, 0.36), (0.88, 0.36), (1.19, 0.58), (1.19, 2.64),
+             (0.88, 3.04), (-0.88, 3.04), (-1.19, 2.64), (-1.19, 0.58)]
     inner = [(-0.62, 0.445), (0.62, 0.445), (0.68, 0.55), (0.68, 2.51),
              (0.60, 2.61), (-0.60, 2.61), (-0.68, 2.51), (-0.68, 0.55)]
     vertices, faces = [], []
@@ -384,7 +515,8 @@ def make_gangway(y):
         inset = 0.955 if index % 2 else 1.0
         for contour, scale in ((outer, inset), (inner, 1.0)):
             for x, z in contour:
-                extent = max(GANGWAY_GAP / 2 + 0.011, abs(x) * GANGWAY_END_SLOPE + 0.035)
+                # Seat the end rings inside the tapered body rather than on its cut face.
+                extent = max(GANGWAY_GAP / 2 + 0.035, abs(x * scale) * GANGWAY_END_SLOPE + 0.070)
                 vertices.append((x * scale, along * extent, 1.585 + (z - 1.585) * scale))
 
     for ring in range(rings):
@@ -428,16 +560,23 @@ for bogie, y, shell in zip(
 # Retain a continuous floor above the bogies while keeping the centre entrance lower.
 leading_floor = [(-4.84, 0.46), (-3.62, 0.46), (-2.84, 0.76),
                  (0.78, 0.76), (1.47, 0.46), (3.15, 0.46)]
-centre_floor = [(-5.08, 0.46), (-4.65, 0.76), (-1.23, 0.76), (-0.74, 0.46),
-                (0.74, 0.46), (1.23, 0.76), (4.65, 0.76), (5.08, 0.46)]
+CENTRE_ENTRY_HEIGHT = 0.35
+centre_floor = [(-5.08, 0.46), (-4.65, 0.76), (-1.41, 0.76), (-0.66, CENTRE_ENTRY_HEIGHT),
+                (0.66, CENTRE_ENTRY_HEIGHT), (1.41, 0.76), (4.65, 0.76), (5.08, 0.46)]
 hollow_saloon(leading_body, leading_floor)
 hollow_saloon(centre_body, centre_floor)
 hollow_saloon(trailing_body, [(-y, height) for y, height in reversed(leading_floor)])
 
 for shell, doorway_y, sill_height in (
-    (leading_body, 9.6, 0.76), (centre_body, 0.0, 0.46), (trailing_body, -9.6, 0.76),
+    (leading_body, 9.6, 0.76), (centre_body, 0.0, CENTRE_ENTRY_HEIGHT), (trailing_body, -9.6, 0.76),
 ):
     fit_sliding_doors(shell, doorway_y, sill_height)
+
+# Extend the low vestibule floor across the hollowed exterior sill.
+for side in (-1, 1):
+    cube("Centre entry threshold", (side * 1.18, 0, CENTRE_ENTRY_HEIGHT - .022),
+         (.27, 1.245, .046), saloon_floor, .006, centre_body, bevel_segments=2)
+
 
 def fit_saloon_windows(shell, spans):
     """Cut the saloon apertures and set tinted glass inside the blue mullions."""
@@ -527,6 +666,100 @@ fit_cab_side_glazing(leading_body, 1)
 fit_cab_side_glazing(trailing_body, -1)
 
 
+def cab_windscreen_piece(shell, direction, name, heights, lateral_stops, offsets, finish):
+    vertices = []
+    for offset in offsets:
+        for height in heights:
+            width = CAB_CAP_WIDTH * (WIDTH * .5 + (1.30 - WIDTH * .5) * (height - 1.27) / 1.28)
+            for lateral in lateral_stops:
+                x = width * lateral
+                if height > 1.27:
+                    point = cab_face_point(shell, direction, x, height, offset)
+                else:
+                    # At foot level the cavity is behind the same raked nose.
+                    face = cab_limit - cab_rake * (height - 1.15) + CAB_BOW * (1 - lateral**2)
+                    point = (x, shell.location.y + direction * (face + offset), height)
+                vertices.append(point)
+    row = len(lateral_stops)
+    layer = 2 * row
+    faces = []
+    for i in range(row - 1):
+        faces.extend(((i, i + 1, i + row + 1, i + row),
+                      (i + layer, i + layer + row, i + layer + row + 1, i + layer + 1),
+                      (i, i + layer, i + layer + 1, i + 1),
+                      (i + row, i + row + 1, i + row + layer + 1, i + row + layer)))
+    for i in (0, row - 1):
+        faces.append((i, i + row, i + row + layer, i + layer))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(finish)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def fit_cab_windscreen(shell, direction, glass):
+    stops = (-.76, -.55, -.28, 0, .28, .55, .76)
+    cabin = cab_windscreen_piece(shell, direction, "Driver cab cavity", (.63, 2.50),
+                                stops, (-1.20, -.115), saloon_lining)
+    subtract_from_shell(shell, cabin)
+    aperture = cab_windscreen_piece(shell, direction, "Windscreen aperture", (1.34, 2.49),
+                                   stops, (-.145, .055), glazing_study)
+    subtract_from_shell(shell, aperture)
+    pane = cab_windscreen_piece(shell, direction, "Clear cab windscreen", (1.34, 2.49),
+                               stops, (-.043, -.018), glass)
+    for vertex in pane.data.vertices:
+        vertex.co -= shell.location
+    assign_atlas(pane.data)
+    pane.parent = shell
+
+
+cab_glass = material("Clear tinted cab laminated glass", (.09, .18, .21), .0, .16)
+cab_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .27
+cab_glass.surface_render_method = "DITHERED"
+fit_cab_windscreen(leading_body, 1, cab_glass)
+fit_cab_windscreen(trailing_body, -1, cab_glass)
+
+
+def build_saloon_seats():
+    upholstery = material("Blue woven seat upholstery", (.035, .087, .245), 0, .86)
+    casing = material("Warm grey seat shell", (.36, .40, .40), 0, .57)
+    yellow = material("Yellow saloon grab handles", (.82, .58, .048), .05, .43)
+    rear_rows = ((-2.37, .76, 1), (.43, .76, -1), (1.92, .46, 1), (2.80, .46, -1))
+    centre_rows = tuple((side * y, .76, int(side * facing))
+                        for side in (-1, 1) for y, facing in ((2.02, 1), (3.03, -1), (4.02, -1)))
+    for shell, rows in (
+        (leading_body, rear_rows),
+        (centre_body, centre_rows),
+        (trailing_body, tuple((-y, z, -facing) for y, z, facing in rear_rows)),
+    ):
+        for row, floor, facing in rows:
+            for x in (-.81, .39, .81):
+                anchor = empty("Passenger seat", shell, (x, row, floor))
+                anchor.rotation_euler.z = 0 if facing > 0 else math.pi
+                bpy.context.view_layer.update()
+                y = shell.location.y + row
+                cube("Seat support", (x, y, floor + .20), (.24, .24, .40), dark, .028, anchor)
+                cube("Upholstered cushion", (x, y, floor + .433), (.38, .43, .09),
+                     upholstery, .037, anchor)
+                back = cube("Moulded seat back", (x, y - facing * .208, floor + .726),
+                            (.39, .077, .57), casing, .032, anchor)
+                back.rotation_euler.x = facing * .11
+                pad = cube("Upholstered backrest", (x, y - facing * .165, floor + .734),
+                           (.346, .066, .50), upholstery, .028, anchor)
+                pad.rotation_euler.x = facing * .11
+                cylinder("Seat-top grab rail", (x, y - facing * .228, floor + 1.023),
+                         .015, .30, yellow, True, 16, anchor)
+
+
+build_saloon_seats()
+
+
 def taper_gangway_end(shell, hinge_y, body_side):
     # Keep every vertex on its own side of the bisector at 45 degrees.
     width = 1.6
@@ -571,3 +804,7 @@ for shell in (leading_body, centre_body, trailing_body):
     assign_atlas(shell.data)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "TramFullLength.blend"))
+
+if "--" in sys.argv and "--export" in sys.argv[sys.argv.index("--") + 1:]:
+    target = Path(SOURCE_DIR).parent / "vehicles" / "tram_full_length.glb"
+    bpy.ops.export_scene.gltf(filepath=str(target))

@@ -417,7 +417,7 @@ func check() -> void:
 		train.dwell=0
 		train.place_sections()
 		for i in 120: train.advance(.1, manual, 1.0, 0.0)
-		var gap: float = crossing.offset-train.distance-lights.BOULEVARD_LINE-train.CAB_REACH
+		var gap: float = crossing.offset-train.distance-lights.BOULEVARD_LINE-train.main_track_envelope().y
 		if absf(gap)>.08 or train.velocity>.01:
 			fail("Tram failed to stop at red, gap %f" % gap)
 			return
@@ -443,7 +443,7 @@ func check() -> void:
 		# Advance both users on the same clock during the pedestrians' protected phase.
 		for i in 100:
 			train.advance(.1, false, 0.0, 0.0)
-		var tram_gap: float = crossing.offset - train.distance - lights.BOULEVARD_LINE - train.CAB_REACH
+		var tram_gap: float = crossing.offset - train.distance - lights.BOULEVARD_LINE - train.main_track_envelope().y
 		if absf(tram_gap) > .08 or train.velocity > .01:
 			fail("The tram did not stop at its signal while a boulevard car waited")
 			return
@@ -748,7 +748,8 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 	if not outbound.playing or inbound.playing:
 		fail("Only the moving tram within earshot should play the recording")
 		return false
-	var tail_end := cars[car_count - 1].global_position + Vector3(0, .3, train.CAB_REACH)
+	var rear_car := cars[car_count - 1] as MeshInstance3D
+	var tail_end := rear_car.global_position + Vector3(0, .3, rear_car.get_aabb().end.z)
 	var near_tail: Vector3 = tail_end + Vector3.BACK * (train.ROLLING_SOUND_RANGE - 1.0)
 	train.update_rolling_sounds(near_tail)
 	if not outbound.playing or inbound.playing or not outbound.global_position.is_equal_approx(tail_end):
@@ -862,6 +863,14 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 			var rear_reach: float = (car_count - 1) * train.CAR_SPACING + train.CAB_REACH
 			var road_clear: float = road_after_zebra + rear_reach + train.CROSSING_ROAD_WIDTH * .5
 			var last_edge := zebra_offset + maxf(rear_reach + 1.2, road_clear)
+			if train.full_main != null and train.full_return != null:
+				var route: Curve3D = train.return_track if returning else train.track
+				var clear_edge := zebra_offset + maxf(1.2, road_after_zebra + train.CROSSING_ROAD_WIDTH * .5)
+				# Solve for the centre position where the projected rear clears the edge.
+				for iteration in 8:
+					var footprint: Vector2 = train.FullTramGeometry.route_envelope(
+						route, last_edge, track_length)
+					last_edge = clear_edge - footprint.x
 			train.set(distance_property, fposmod(last_edge - .05, track_length))
 			crossing.warning_time = lights.TRAM_WARNING_PERIOD - .005
 			lights.advance_tram_crossings(.01)

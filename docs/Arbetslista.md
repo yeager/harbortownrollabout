@@ -1,5 +1,51 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lys upp A35:s salonger med taklampor och återkastat ljus på väggar, golv och säten. Verifierat i Godot 4.8 RC 2 vid dag- och nattläge på båda tågen. [Körprov](../tools/tram_full_return_audit.gd).
+
+- [x] Täta gliporna runt A35:s ledgångar. Kontrollerat från salongen i Godot 4.8 RC 2. Båda övergångsgolven klarade provet från −45° till +45°. [Golvprov](../tools/tram_gangway_floor_audit.gd).
+
+- [x] Lägg blå mönstrad sätesklädsel i A35. Godot 4.8 RC 2 kontrollerade sits och ryggstöd för alla 42 passagerarsäten på båda vagnarna. [Körprov](../tools/tram_full_return_audit.gd).
+
+- [x] Koppla A35-vagnarnas vita frontljus och röda bakljus till färdriktningen och frontstrålkastarna till mörkerläget. Godot 4.8 RC 2 verifierade båda vagnarna i dagsljus och mörker. [Körprov](../tools/tram_full_return_audit.gd).
+
+- [x] Använd A35-fullängdsvagnen även på huvudslingan vid normal spelstart. Äldre sparade spårvagnsresor behåller sitt nästa stopp och sin framdrift mellan hållplatserna. [Körprov](../tools/tram_full_main_audit.gd).
+
+- [x] Prova A35-fullängdsvagnen i körläget på huvudslingan. Godot bekräftade ett helt varv med fyra stopp samt avstigning och återombordstigning. [Körprov](../tools/tram_full_main_audit.gd).
+
+- [x] Kör fullängdsvagnen A35 i ordinarie returtrafik vid normal spelstart. Verifiera möten, plattformssida, signaler, hinderstopp och på- och avstigning på den körbara huvudslingan. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Öppna förarhytterna bakom genomskinliga vindrutor och montera föraren med säte, fotplatta och körpult i returvagnens provläge. Lägg till gula vestibulstolpar och takljus enligt salongsbilden. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Lägg blå passagerarsäten och gula handgrepp i A35-fullängdsvagnens tre salonger. Verifiera sittkontakt och stöd för passagerarnas fötter i den automatiska returtrafiken. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Rikta returplattformarnas dörrmarkeringar efter A35-modellens öppningar. Godot bekräftade två markeringar per dörr vid Västra torget och Verkstadstorget. [Körprov](../tools/tram_full_return_audit.gd).
+
+- [x] Kör A35-fullängdsvagnen i den automatiska returtrafiken i provläget. Godot bekräftade ett helt varv, båda hållplatserna, plattformssidans dörrar, hinderstopp och åtta rullande axlar. [Körprov](../tools/tram_full_return_audit.gd).
+
+- [x] Prova fullängdsvagnens stoppmarginal mot röda signaler och kontrollera att den får plats vid de sex hållplatslägena utan att täcka vägkorsningar eller övergångsställen. [Plattformsprov](../tools/tram_platform_audit.gd).
+
+- [x] Importera A35:s fullängdsmodell som spelresurs. Verifiera samma modell i spårprovet, plattformsprovet och den grafiska förhandsvisningen. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Koppla fullängdsvagnens provdörrar och mittfotsteg till plattformsspärren. Provet omfattade alla tolv dörrblad vid samtliga sex planerade stopp. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Spärra spårvagnsdörrarna vid rörelse och utanför hållplatsläget. Godot-proven kontrollerade att båda tågen bara öppnar plattformssidan vid stillastående stopp. [Huvudslingan](../tests/street_tram.gd) · [Returspåret](../tests/tram_meetings.gd).
+
+- [x] Prova ett rörligt fotsteg för fullängdsvagnens låga mittinsteg. Utfällning och infällning verifierades vid alla sex planerade stopp. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Sänk fullängdsvagnens mittinsteg till 350 mm över rälsen och verifiera sammanhängande golv vid båda mittdörrarna. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Mät avståndet mellan fullängdsvagnens dörrar och plattformarna vid samtliga sex planerade stopp. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Lägg fullängdsvagnens spårgeometri i spelets skript. Godot-provet verifierade båda slingorna med den delade beräkningen. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Modellera takhuvar med ventilationsgaller på fullängdsvagnens tre vagnskorgar. Godot bekräftade tre huvar per vagnskorg på returspåret. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Modellera den uppfällda strömavtagaren och kontrollera kontaktläget i Godots förhandsvisning på returspåret. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Visa nästa hållplats på fullängdsvagnens destinationsskyltar i Godots förhandsvisning. Närbild på returspåret verifierade läsbar text ovanför vindrutan. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
+- [x] Modellera destinationsskyltarnas glas ovanför båda frontrutorna. Godot importerade en separat skylt per ändvagn. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Modellera A35:s sneda förarhyttsrutor och smala bakre rutor på båda vagnsändarna. Godot importerade alla åtta glasytor under rätt kaross. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Lägg A35:s dubbla vita sidolinjer i karossens färgskikt. Blender och Godot verifierade lacken på alla tre vagnskorgar. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).

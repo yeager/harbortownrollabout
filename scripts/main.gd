@@ -1689,6 +1689,7 @@ func _save_checkpoint() -> void:
 			road_checkpoint["tram"] = {
 				"mode": tram_mode, "distance": tram.distance, "next_stop": tram.next_stop,
 				"dwell": tram.dwell, "velocity": tram.velocity, "parked": not ambulance.visible,
+				"full_length": tram.full_main != null,
 				"driver_exit_requested": tram_driver_exit_requested
 			}
 		elif operating_excavator:
@@ -13508,6 +13509,7 @@ func _update_daylight(delta: float) -> void:
 		light.light_energy = float(light.get_meta("plate_night_energy",.35))*night
 	for plate_finish: StandardMaterial3D in rear_plate_finishes.values():
 		plate_finish.emission_energy_multiplier = .38 * night
+	tram.update_saloon_lights(night)
 	_update_bus_ceiling_lights(night)
 	var patrol_light := smoothstep(.30, .75, night)
 	for light in patrol_landing_lights:
@@ -15507,7 +15509,7 @@ func _change_seat() -> void:
 				_update_entry_button()
 			return
 		var station: Node3D = tram.stations[open_stop]
-		var landing := station.to_global(Vector3(2.75,.29,.15))
+		var landing: Vector3 = tram.platform_landing(open_stop)
 		if not _on_foot_clear(landing): return
 		if ambulance.visible:
 			_set_parked_pose(vehicle_index, ambulance.transform)
@@ -24603,7 +24605,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		return
 	if tram_mode == 1 and tram.sections.size() > 1:
 		var saloon: Node3D = tram.sections[1]
-		var eye := Vector3(-.18, 1.75, 1.8)
+		var eye: Vector3 = tram.passenger_eye()
 		var gaze := eye.direction_to(Vector3(0, 1.55, -2.2))
 		gaze = gaze.rotated(Vector3.RIGHT, passenger_look.y).rotated(Vector3.UP, passenger_look.x)
 		camera.global_position = saloon.to_global(eye)
@@ -27805,7 +27807,7 @@ func _resume_road_checkpoint() -> void:
 		tram.stop_at_station(posmod(trip.next_stop - 1, tram.stops.size()))
 		tram.dwell = trip.dwell
 		if tram.dwell <= 0.0:
-			tram.distance = trip.distance
+			tram.distance = tram.restore_trip_distance(trip.distance, trip.get("full_length", false))
 		tram.velocity = trip.get("velocity",0.0) if tram.dwell <= 0 else 0.0
 		tram.place_sections()
 		tram.advance(0, tram_mode == 2, 0.0, 0.0)

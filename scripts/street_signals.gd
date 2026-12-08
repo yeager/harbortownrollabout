@@ -1417,16 +1417,20 @@ func advance_tram_crossings(delta: float) -> void:
 	var train = get_parent().tram
 	var track_length: float = train.track.get_baked_length()
 	var return_length: float = train.return_track.get_baked_length()
-	var forward_tail: float = (train.sections.size() - 1) * train.CAR_SPACING + train.CAB_REACH
-	var return_tail: float = (train.return_sections.size() - 1) * train.CAR_SPACING + train.CAB_REACH
+	var forward_envelope: Vector2 = train.main_track_envelope()
+	var forward_tail := forward_envelope.y - forward_envelope.x if train.full_main != null else -forward_envelope.x
+	var forward_distance: float = train.distance + (forward_envelope.y if train.full_main != null else 0.0)
+	var return_envelope: Vector2 = train.return_track_envelope()
+	var return_tail := return_envelope.y - return_envelope.x if train.full_return != null else -return_envelope.x
+	var return_distance: float = train.return_distance + (return_envelope.y if train.full_return != null else 0.0)
 	var road_half_width: float = train.CROSSING_ROAD_WIDTH * .5
 	for crossing in tram_crossings:
 		if delta > 0.0:
 			_update_tram_warning(crossing, delta,
-				_tram_in_warning_zone(crossing.offset, train.distance, track_length, forward_tail + road_half_width)
-				or _tram_in_warning_zone(crossing.return_offset, train.return_distance, return_length, return_tail + road_half_width)
-				or _tram_in_warning_zone(crossing.pedestrian_warning_offset, train.distance, track_length, forward_tail + 1.2)
-				or _tram_in_warning_zone(crossing.return_pedestrian_warning_offset, train.return_distance, return_length, return_tail + 1.2))
+				_tram_in_warning_zone(crossing.offset, forward_distance, track_length, forward_tail + road_half_width)
+				or _tram_in_warning_zone(crossing.return_offset, return_distance, return_length, return_tail + road_half_width)
+				or _tram_in_warning_zone(crossing.pedestrian_warning_offset, forward_distance, track_length, forward_tail + 1.2)
+				or _tram_in_warning_zone(crossing.return_pedestrian_warning_offset, return_distance, return_length, return_tail + 1.2))
 		if crossing.get("blocked_entry", false) and not _junction_occupied(crossing):
 			crossing.blocked_entry = false
 			_show_crossing(crossing)
@@ -1450,13 +1454,18 @@ func advance_tram_crossings(delta: float) -> void:
 			crossing.stage = Stage.BOULEVARD
 		_show_crossing(crossing)
 
-func tram_clearance(distance: float, length: float, return_direction := false) -> float:
+func tram_clearance(distance: float, length: float, return_direction := false, front_extent := -1.0) -> float:
+	if front_extent < 0.0:
+		front_extent = get_parent().tram.CAB_REACH
 	var nearest := INF
 	for crossing in tram_crossings:
-		if crossing.stage==Stage.BOULEVARD and not crossing.get("blocked_entry", false): continue
+		if crossing.stage == Stage.BOULEVARD and not crossing.get("blocked_entry", false):
+			continue
 		# Once the cab passes its line, let the whole articulated train clear it.
-		var gap: float = fposmod(float(crossing.return_offset if return_direction else crossing.offset)-distance,length)-BOULEVARD_LINE-get_parent().tram.CAB_REACH
-		if gap >= -.001: nearest = minf(nearest,maxf(0,gap))
+		var center: float = crossing.return_offset if return_direction else crossing.offset
+		var gap := fposmod(center - distance, length) - BOULEVARD_LINE - front_extent
+		if gap >= -.001:
+			nearest = minf(nearest, maxf(0, gap))
 	return nearest
 
 func _enters_crosswalk(from: Vector3, to: Vector3, center: Vector3, axis: Vector3, curb_distance: float) -> bool:

@@ -1,18 +1,11 @@
 extends SceneTree
 ## Sample a stretched three-section tram envelope on the current routes.
-## Pass an exported TramFullLength GLB after -- to also check shell outlines.
+## Pass an exported TramFullLength GLB or "imported" after -- to select the model.
 ## Add a route name (main/return), offset in metres and output PNG to render a pose.
 ## Append a signed travel distance to move through a sequence of poses.
 
-const TARGET_LENGTH := 30.8
-const INNER_BOGIE_SPACING := 5.70
-const HINGE_OFFSET := 5.35
-const HINGE_TO_OUTER_BOGIE := 4.25
-const BOGIE_HALF_WHEELBASE := .90
-const FULL_WHEEL_RADIUS := .315
-const FULL_BODY_WIDTH := 2.65
-const END_BODY_REACH := TARGET_LENGTH*.5-HINGE_OFFSET
-const FULL_BODY_LENGTHS := [HINGE_OFFSET*2,END_BODY_REACH,END_BODY_REACH]
+const FullTramGeometry := preload("res://scripts/full_tram_geometry.gd")
+const FullTramModel := preload("res://scripts/full_tram_model.gd")
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -24,7 +17,7 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var tram = game.tram
-	var ratio: float = TARGET_LENGTH/(2.0*(tram.CAR_SPACING+tram.CAB_REACH))
+	var ratio: float = FullTramGeometry.TARGET_LENGTH/(2.0*(tram.CAR_SPACING+tram.CAB_REACH))
 	var spacing: float = tram.CAR_SPACING*ratio
 	var half_wheelbase: float = tram.HALF_WHEELBASE*ratio
 	var end_reach: float = tram.CAB_REACH*ratio
@@ -35,29 +28,32 @@ func run() -> void:
 	var shell_bottom := INF
 	var preview_model: Node3D
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty():
+	var model: Node3D
+	if not args.is_empty() and args[0] != "imported":
 		var document := GLTFDocument.new()
 		var state := GLTFState.new()
 		if document.append_from_file(args[0],state) != OK:
 			quit(1)
 			return
-		var model := document.generate_scene(state)
-		for body_name in ["Centre body","Trailing cab body","Leading cab body"]:
-			var shell := model.find_child(body_name,true,false) as MeshInstance3D
-			if shell == null:
-				model.free()
-				quit(1)
-				return
-			var points := PackedVector2Array()
-			for surface in shell.mesh.get_surface_count():
-				for vertex: Vector3 in shell.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
-					points.append(Vector2(vertex.x,vertex.z))
-					shell_bottom = minf(shell_bottom,vertex.y)
-			body_profiles.append(Geometry2D.convex_hull(points))
-		if args.size() in [4,5]:
-			preview_model = model
-		else:
+		model = document.generate_scene(state) as Node3D
+	else:
+		model = FullTramModel.Asset.instantiate() as Node3D
+	for body_name in ["Centre body","Trailing cab body","Leading cab body"]:
+		var shell := model.find_child(body_name,true,false) as MeshInstance3D
+		if shell == null:
 			model.free()
+			quit(1)
+			return
+		var points := PackedVector2Array()
+		for surface in shell.mesh.get_surface_count():
+			for vertex: Vector3 in shell.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				points.append(Vector2(vertex.x,vertex.z))
+				shell_bottom = minf(shell_bottom,vertex.y)
+		body_profiles.append(Geometry2D.convex_hull(points))
+	if args.size() in [4,5]:
+		preview_model = model
+	else:
+		model.free()
 	var platform_poses: Array[Transform3D] = []
 	var platform_sizes: Array[Vector2] = []
 	var platform_tops: Array[float] = []
@@ -100,41 +96,41 @@ func run() -> void:
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
 			var angle := first.basis.z.angle_to(second.basis.z)
-			var pose := full_train_pose(route,offset,span)
+			var pose := FullTramGeometry.full_train_pose(route,offset,span)
 			var full_footprints: Array[Transform3D] = pose.footprints
 			var bogie_centers: Array[Vector3] = pose.bogie_centers
 			var body_axes: Array[Vector3] = pose.body_axes
 			var middle := full_footprints[0]
 			maximum_spacing_error = maxf(maximum_spacing_error,
-				absf(bogie_centers[0].distance_to(bogie_centers[1])-INNER_BOGIE_SPACING))
+				absf(bogie_centers[0].distance_to(bogie_centers[1])-FullTramGeometry.INNER_BOGIE_SPACING))
 			for end in range(1,3):
 				var side := -1.0 if end == 1 else 1.0
-				var hinge := middle.origin-middle.basis.z*(side*HINGE_OFFSET)
+				var hinge := middle.origin-middle.basis.z*(side*FullTramGeometry.HINGE_OFFSET)
 				maximum_spacing_error = maxf(maximum_spacing_error,
-					absf(bogie_centers[end+1].distance_to(hinge)-HINGE_TO_OUTER_BOGIE))
+					absf(bogie_centers[end+1].distance_to(hinge)-FullTramGeometry.HINGE_TO_OUTER_BOGIE))
 				var full_angle := (-middle.basis.z).angle_to(body_axes[end+1])
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
 					full_joint_location = hinge
 			for bogie_index in bogie_centers.size():
 				var center := bogie_centers[bogie_index]
-				var rail_pose := bogie_pose(route,center,span)
+				var rail_pose := FullTramGeometry.bogie_pose(route,center,span)
 				var forward := -rail_pose.basis.z
 				maximum_bogie_shift = maxf(maximum_bogie_shift,center.distance_to(rail_pose.origin))
 				maximum_bogie_yaw = maxf(maximum_bogie_yaw,forward.angle_to(body_axes[bogie_index]))
 				for side: float in [-1.0,1.0]:
-					var axle := rail_pose.origin+forward*(BOGIE_HALF_WHEELBASE*side)
+					var axle := rail_pose.origin+forward*(FullTramGeometry.BOGIE_HALF_WHEELBASE*side)
 					maximum_axle_error = maxf(maximum_axle_error,axle.distance_to(route.get_closest_point(axle)))
 			route_poses.append_array(full_footprints)
 			# Include the joint gap in these rectangular envelopes. This
 			# deliberately encloses the tapered ends of the actual shells.
 			for body in full_footprints.size():
-				var reach: float = FULL_BODY_LENGTHS[body]
+				var reach: float = FullTramGeometry.FULL_BODY_LENGTHS[body]
 				for i in platform_poses.size():
 					var gap := projected_gap(full_footprints[body],
-						Vector2(FULL_BODY_WIDTH,reach),platform_poses[i],platform_sizes[i])
+						Vector2(FullTramGeometry.FULL_BODY_WIDTH,reach),platform_poses[i],platform_sizes[i])
 					if gap <= 0.0 and not body_profiles.is_empty():
-						var shell_pose := exported_shell_pose(full_footprints[body],body)
+						var shell_pose := FullTramGeometry.exported_shell_pose(full_footprints[body],body)
 						var area := outline_overlap(body_profiles[body],shell_pose,
 							platform_poses[i],platform_sizes[i])
 						if area > 0.0:
@@ -201,24 +197,6 @@ func run() -> void:
 	audit_full_meetings(full_route_poses[0],full_route_poses[1],body_profiles)
 	game._finish_quit(false)
 
-func full_train_pose(route: Curve3D, offset: float, span: float) -> Dictionary:
-	var half_arc := inner_bogie_half_arc(route,offset,span)
-	var front := sample_track(route,offset+half_arc,span)
-	var rear := sample_track(route,offset-half_arc,span)
-	var center := (front+rear)*.5
-	var forward := rear.direction_to(front)
-	var bogie_centers: Array[Vector3] = [rear,front]
-	var body_axes: Array[Vector3] = [forward,forward]
-	var footprints: Array[Transform3D] = [Transform3D(Basis.looking_at(forward),center)]
-	for side: float in [-1.0,1.0]:
-		var hinge := center+forward*(side*HINGE_OFFSET)
-		var bogie := outer_bogie_point(route,offset,span,hinge,side)
-		var outward := hinge.direction_to(bogie)
-		footprints.append(Transform3D(Basis.looking_at(outward),hinge+outward*END_BODY_REACH*.5))
-		bogie_centers.append(bogie)
-		body_axes.append(outward*side)
-	return {"footprints":footprints,"bogie_centers":bogie_centers,"body_axes":body_axes}
-
 func render_pose(game: Node, model: Node3D, route: Curve3D,
 		offset: float, travel: float, output: String) -> void:
 	var tram = game.tram
@@ -228,55 +206,72 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 		joint.hide()
 	for layer in game.find_children("*","CanvasLayer",true,false):
 		layer.hide()
-	tram.add_child(model)
-
-	var shells: Array[Node3D] = []
-	var bogies: Array[Node3D] = []
-	var bogie_rest: Array[Transform3D] = []
-	for name in ["Centre body","Trailing cab body","Leading cab body"]:
-		var shell := model.find_child(name,true,false) as Node3D
-		shells.append(shell)
-		for bogie: Node3D in shell.find_children("*motor bogie","Node3D",true,false):
-			bogies.append(bogie)
-			bogie_rest.append(bogie.transform)
-
-	var axles: Array[Node3D] = []
-	for bogie in bogies:
-		for axle: Node3D in bogie.find_children("TramWheelset*","Node3D",true,false):
-			axle.set_meta("radius",FULL_WHEEL_RADIUS)
-			axles.append(axle)
-	if axles.size() != 8:
-		push_error("Expected eight wheelsets in the full-length tram.")
+	var train := FullTramModel.new()
+	tram.add_child(train)
+	if not train.configure(model):
+		push_error("Missing car, doors, bogies or axles on the full-length tram.")
 		quit(1)
 		return
+
+	var displays: Array[Label3D] = []
+	for shell in train.cars:
+		var name := String(shell.name)
+		if name != "Centre body":
+			var glass := shell.find_child("Destination display glass*", false, false) as MeshInstance3D
+			if glass == null:
+				push_error("Missing destination glass on " + name)
+				quit(1)
+				return
+			var bounds := glass.get_aabb()
+			var front := -1.0 if name == "Leading cab body" else 1.0
+			var center := bounds.get_center()
+			center.z = (bounds.position.z if front < 0 else bounds.end.z) - front * .20 * bounds.size.y * .5 + front * .008
+			var display: Label3D = tram.sign_at(glass, "", center, PI if front < 0 else 0.0, .0025)
+			display.rotation.x = -atan(.20)
+			display.modulate = Color("#ffc268")
+			display.outline_size = 0
+			display.set_meta("design_pixel_size", display.pixel_size)
+			display.set_meta("available_width", bounds.size.x * .85)
+			displays.append(display)
+	var axles := train.axles
 	var axle_offsets := PackedFloat32Array()
 	var axle_travel := PackedFloat32Array()
 	axle_offsets.resize(axles.size())
 	axle_travel.resize(axles.size())
 	var single_axle: Array[Node3D] = []
 
-	var passage_parts: Array[MeshInstance3D] = []
-	var passage_rest: Array[Transform3D] = []
-	var passage_meshes: Array[Mesh] = []
-	for part in model.get_children():
-		if part.name.begins_with("Inter-car bellows") or part.name.begins_with("Gangway bridge plate"):
-			passage_parts.append(part)
-			passage_rest.append(part.transform)
-			passage_meshes.append(part.mesh)
-
 	var span := route.get_baked_length()
+	var returning: bool = route == tram.return_track
+	var stop_offsets: Array[float] = tram.return_stops if returning else tram.stops
+	var boarding_deck: MeshInstance3D
+	var boarding_offset := 0.0
+	if is_zero_approx(travel):
+		var boarding_stations: Array = tram.MEETING_STATIONS if returning else range(tram.stations.size())
+		for index: int in boarding_stations:
+			var deck: MeshInstance3D = tram.stations[index].get_node("Island platform")
+			var center: Vector3 = tram.to_local(deck.to_global(deck.get_aabb().get_center()))
+			var platform_offset := route.get_closest_offset(center)
+			if FullTramGeometry.at_platform_stop(route, offset, platform_offset, 0.0):
+				boarding_deck = deck
+				boarding_offset = platform_offset
+				break
 	var steps := ceili(absf(travel)/.30)
 	for step in range(steps+1):
 		var distance := minf(step*.30,absf(travel))*signf(travel)
-		var pose := full_train_pose(route,offset+distance,span)
+		var next := 0
+		var nearest := INF
+		for i in stop_offsets.size():
+			var remaining := fposmod((stop_offsets[i] - offset - distance) * (-1.0 if travel < 0 else 1.0), span)
+			if remaining < nearest:
+				next = i
+				nearest = remaining
+		var station_index: int = tram.MEETING_STATIONS[next] if returning else next
+		for display in displays:
+			display.text = tram.STATION_NAMES[station_index]
+			game._fit_world_sign(display)
+		var pose := train.place(route, offset + distance, span)
 		var footprints: Array[Transform3D] = pose.footprints
-		for body in shells.size():
-			shells[body].transform = exported_shell_pose(footprints[body],body)
-		for index in bogies.size():
-			var bogie := bogies[index]
-			bogie.transform = bogie_rest[index]
-			var rail_pose := bogie_pose(route,tram.to_local(bogie.global_position),span)
-			bogie.global_transform = tram.global_transform*rail_pose
+		train.doors.pose(route, offset + distance, boarding_offset, absf(travel), boarding_deck, 1.0)
 		for index in axles.size():
 			var axle := axles[index]
 			var rail_offset := route.get_closest_offset(tram.to_local(axle.global_position))
@@ -289,18 +284,6 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 				game._roll_wheels(single_axle,advance,-bogie.global_basis.z)
 			axle_offsets[index] = rail_offset
 		var middle := footprints[0]
-		for index in passage_parts.size():
-			var part := passage_parts[index]
-			var rest := passage_rest[index]
-			var side := signf(rest.origin.z)
-			var body := 1 if side > 0 else 2
-			var outer := exported_shell_pose(footprints[body],body)
-			part.transform = middle*rest
-			if part.name.begins_with("Inter-car bellows"):
-				part.mesh = passage_meshes[index]
-				bend_bellows(part,middle.basis,outer.basis,side)
-			else:
-				part.basis = bridge_plate_basis(middle.basis,outer.basis)
 		var target: Vector3 = tram.to_global(middle.origin)
 		game.camera.global_position = target+Vector3(15,18,14)
 		game.camera.look_at(target+Vector3.UP)
@@ -308,7 +291,7 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 
 	for index in axles.size():
 		var roll := Vector3.UP.signed_angle_to(axles[index].basis.y,Vector3.RIGHT)
-		if absf(wrapf(roll+axle_travel[index]/FULL_WHEEL_RADIUS,-PI,PI)) > .002:
+		if absf(wrapf(roll+axle_travel[index]/FullTramGeometry.FULL_WHEEL_RADIUS,-PI,PI)) > .002:
 			push_error("A tram wheelset did not roll with its signed track distance.")
 			quit(1)
 			return
@@ -320,74 +303,6 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 	print("Rendered %d full-length tram poses over %.1f m to %s" % [steps+1,travel,output])
 	print("Verified signed rotation of all eight wheelsets.")
 	game._finish_quit(false)
-
-func bridge_plate_basis(middle: Basis, outer: Basis) -> Basis:
-	var angle := middle.z.angle_to(outer.z)
-	# Preview the overlap of a sliding bridge with both saloon floors.
-	var extension := 1.27+.45*sin(minf(angle*3.2,PI*.5))
-	return middle.slerp(outer,.5).scaled_local(Vector3(1,1,extension))
-
-func bend_bellows(part: MeshInstance3D, middle: Basis, outer: Basis, side: float) -> void:
-	var source := part.mesh
-	var bent := ArrayMesh.new()
-	# Match the flared mounting rings generated by Blender. The middle-side
-	# ring stays fixed while the other ring follows the adjacent body.
-	var relative := middle.inverse()*outer
-	var flare := tan(deg_to_rad(22.5))
-	for surface in source.get_surface_count():
-		var arrays := source.surface_get_arrays(surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for index in vertices.size():
-			var point := vertices[index]
-			var extent := maxf(.161,absf(point.x)*flare+.035)
-			var weight := clampf(.5+side*point.z/(2*extent),0,1)
-			vertices[index] = point.lerp(relative*point,weight)
-			normals[index] = normals[index].lerp(relative*normals[index],weight).normalized()
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_TANGENT] = null
-		bent.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		bent.surface_set_material(surface,source.surface_get_material(surface))
-	part.mesh = bent
-
-func bogie_pose(route: Curve3D, center: Vector3, span: float) -> Transform3D:
-	var offset := route.get_closest_offset(center)
-	var first := sample_track(route,offset-BOGIE_HALF_WHEELBASE,span)
-	var last := sample_track(route,offset+BOGIE_HALF_WHEELBASE,span)
-	return Transform3D(Basis.looking_at(first.direction_to(last)),(first+last)*.5)
-
-func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:
-	return route.sample_baked(fposmod(offset,span))
-
-# Arc distance is longer than the fixed bogie spacing on a bend.
-func inner_bogie_half_arc(route: Curve3D, offset: float, span: float) -> float:
-	var lower := INNER_BOGIE_SPACING*.5
-	var upper := HINGE_OFFSET
-	for iteration in 16:
-		var step := (lower+upper)*.5
-		var forward := sample_track(route,offset+step,span)
-		var backward := sample_track(route,offset-step,span)
-		if forward.distance_to(backward) < INNER_BOGIE_SPACING:
-			lower = step
-		else:
-			upper = step
-	return (lower+upper)*.5
-
-# The end body shares the hinge with the middle body. Place its bogie
-# on the rail at the model's fixed hinge-to-bogie distance.
-func outer_bogie_point(route: Curve3D, offset: float, span: float,
-		hinge: Vector3, direction: float) -> Vector3:
-	var lower := HINGE_OFFSET
-	var upper := 15.0
-	for iteration in 16:
-		var step := (lower+upper)*.5
-		var point := sample_track(route,offset+direction*step,span)
-		if point.distance_to(hinge) < HINGE_TO_OUTER_BOGIE:
-			lower = step
-		else:
-			upper = step
-	return sample_track(route,offset+direction*(lower+upper)*.5,span)
 
 func audit_full_meetings(main_poses: Array, return_poses: Array,
 		profiles: Array[PackedVector2Array]) -> void:
@@ -407,13 +322,13 @@ func audit_full_meetings(main_poses: Array, return_poses: Array,
 					var second: Transform3D = return_poses[return_index+j]
 					if first.origin.distance_squared_to(second.origin) > 13.0*13.0:
 						continue
-					var gap := projected_gap(first,Vector2(FULL_BODY_WIDTH,FULL_BODY_LENGTHS[i]),
-						second,Vector2(FULL_BODY_WIDTH,FULL_BODY_LENGTHS[j]))
+					var gap := projected_gap(first,Vector2(FullTramGeometry.FULL_BODY_WIDTH,FullTramGeometry.FULL_BODY_LENGTHS[i]),
+						second,Vector2(FullTramGeometry.FULL_BODY_WIDTH,FullTramGeometry.FULL_BODY_LENGTHS[j]))
 					if gap < minimum_gap:
 						minimum_gap = gap
 						worst_offsets = Vector2(main_index/3.0,return_index/3.0)*.25
 					if gap <= 0.0 and not profiles.is_empty():
-						var relative := exported_shell_pose(second,j).affine_inverse()*exported_shell_pose(first,i)
+						var relative := FullTramGeometry.exported_shell_pose(second,j).affine_inverse()*FullTramGeometry.exported_shell_pose(first,i)
 						var area := overlap_area(transform_outline(profiles[i],relative),
 							transform_outline(profiles[j],Transform3D.IDENTITY))
 						max_overlap = maxf(area,max_overlap)
@@ -421,15 +336,6 @@ func audit_full_meetings(main_poses: Array, return_poses: Array,
 		minimum_gap,worst_offsets])
 	if not profiles.is_empty():
 		print("Opposing exported shell outlines: max plan overlap %.3f m²" % max_overlap)
-
-func exported_shell_pose(footprint: Transform3D, body: int) -> Transform3D:
-	if body > 0:
-		var outward := -footprint.basis.z
-		# The Blender shell origin is 5.10 m outboard of the hinge.
-		footprint.origin += outward*(5.10-END_BODY_REACH*.5)
-		if body == 1:
-			footprint.basis = Basis.looking_at(-outward)
-	return footprint
 
 func outline_overlap(profile: PackedVector2Array, shell_pose: Transform3D,
 		platform_pose: Transform3D, size: Vector2) -> float:

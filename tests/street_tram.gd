@@ -29,6 +29,19 @@ func verify() -> void:
 		fail("The door signal must come from the middle car before the tram moves")
 		return
 	train.door_chime.stop()
+	for invalid in ["moving", "away from platform"]:
+		train.stop_at_station(0)
+		train.dwell = train.STOP_DURATION * .5
+		if invalid == "moving":
+			train.velocity = .25
+		else:
+			train.distance += .6
+			train.place_sections()
+		train.advance(.05, true, 0.0, 0.0)
+		if train.open_station() != -1 or train.full_main.cars[0].get_node("Sliding boarding step").visible:
+			fail("Doors and steps activated while " + invalid)
+			return
+	train.stop_at_station(0)
 	for i in train.stations.size():
 		var station: Node3D = train.stations[i]
 		var toe := station.to_global(Vector3(2.81,0,-6.999))
@@ -59,27 +72,30 @@ func verify() -> void:
 	for stop in train.stations.size():
 		train.stop_at_station(stop)
 		train.advance(1, false, 0.0, 0.0)
-		for car: Node3D in train.sections:
-			for side in [-1,1]:
-				var doorway := car.to_global(Vector3(1.5,.29,.13))
-				world.walker.position = car.to_global(Vector3(2.8,.29,.13+side*.55))
-				world.walker.look_at(Vector3(doorway.x,world.walker.position.y,doorway.z))
+		var station: Node3D = train.stations[stop]
+		var deck: MeshInstance3D = station.get_node("Island platform")
+		for center: Vector3 in train.full_main.doors.doorway_centers_toward(deck.global_position):
+			var z := station.to_local(center).z
+			for approach in [-1, 1]:
+				var doorway := station.to_global(Vector3(1.47, .29, z))
+				world.walker.position = station.to_global(Vector3(2.8, .29, z + approach * .55))
+				world.walker.look_at(Vector3(doorway.x, world.walker.position.y, doorway.z))
 				Input.action_press("ui_up")
 				for frame in 60:
-					world._walk(1.0/60)
+					world._walk(1.0 / 60)
 					if world.tram_mode == 1: break
 				Input.action_release("ui_up")
 				if world.tram_mode != 1:
-					fail("Diagonal boarding failed at stop %d, car %s, side %d" % [stop,car.name,side])
+					fail("Diagonal boarding failed at stop %d, door %.2f, side %d" % [stop, z, approach])
 					return
 				world._change_seat()
 				if not world.walker.visible or train.platform_at(world.walker.position) != stop:
-					fail("Alighting failed at stop "+str(stop))
+					fail("Alighting failed at stop " + str(stop))
 					return
 	train.stop_at_station(0)
 	train.advance(1, false, 0.0, 0.0)
 	var platform: Node3D = train.stations[0]
-	world.walker.position = platform.to_global(Vector3(2.8,.29,0))
+	world.walker.position = platform.to_global(Vector3(2.8,.29,train.PLATFORM_CENTER))
 	world.walker.rotation.y = platform.global_rotation.y + PI / 2
 	Input.action_press("ui_up")
 	for frame in 60:
@@ -112,6 +128,9 @@ func verify() -> void:
 			if absf(footboard.to_local(boot.to_global(sole)).y - footboard.get_aabb().end.y) > .005:
 				fail("A tram driver's shoe misses the footboard")
 				return
+		if train.full_main != null and train.full_return != null:
+			# The full-length test checks every occupied cushion and its own floor height.
+			continue
 		var seated_count := 0
 		for car: Node3D in cars:
 			var group := car.find_child("SeatedPassengers", true, false) as Node3D
@@ -210,15 +229,17 @@ func verify() -> void:
 		return
 	map.hide()
 	# Stand on the track and verify service stops before the train reaches the player.
-	var ahead: Vector3 = train.track.sample_baked(16)
+	var obstacle_offset := 30.0
+	var ahead: Vector3 = train.track.sample_baked(obstacle_offset)
 	world.walker.position = ahead
 	for tick in 100: train.advance(.2, false, 0.0, 0.0)
-	if train.distance>=14 or train.distance<8 or train.velocity>.01:
+	var nose_gap: float = obstacle_offset - train.distance - train.main_track_envelope().y
+	if nose_gap < .25 or nose_gap > 2.0 or train.velocity > .01:
 		fail("Unsafe approach to player on tracks at offset "+str(train.distance))
 		return
-	world.walker.position=platform.to_global(Vector3(2.8,.29,0))
+	world.walker.position=platform.to_global(Vector3(2.8,.29,train.PLATFORM_CENTER))
 	for tick in 30: train.advance(.2, true, 1.0, 0.0)
-	if train.distance <= 16:
+	if train.distance + train.main_track_envelope().y <= obstacle_offset:
 		fail("Driver could not restart with clear track")
 		return
 	for role in [1, 2]:
