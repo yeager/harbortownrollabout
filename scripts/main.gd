@@ -4871,6 +4871,12 @@ func _build_west_district() -> void:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z-paving_offset),Color.WHITE).material_override = sidewalk_finish
 					continue
+				var site_gate := ConstructionSite.GATE_X
+				if z == tram.SOUTH and side == 1 and site_gate.x > walk_start and site_gate.y < walk_end:
+					for span: Vector2 in [Vector2(walk_start, site_gate.x), Vector2(site_gate.y, walk_end)]:
+						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
+							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
+					continue
 				var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
 				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < walk_end:
 					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5

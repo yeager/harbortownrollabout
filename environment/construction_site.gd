@@ -8,6 +8,7 @@ const PUMP_FORM := PUMP_PAD + Vector3(.94,0,5.55)
 const PUMP_POUR_TIME := 5.0
 const PUMP_FEED_PITCH := .37
 const MAP_STOP := SITE + Vector3(1,0,-7)
+const GATE_X := Vector2(SITE.x - 2.0, SITE.x + 11.0)
 const TIMBER := Color("#c69860")
 const FORM := Color("#856343")
 const CONCRETE := Color("#9b9890")

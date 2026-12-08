@@ -630,7 +630,7 @@ func verify() -> void:
 		if game.ambulance.global_position.z <= asphalt_z:
 			break
 	Input.action_release("ui_up")
-	if game.ambulance.global_position.z > asphalt_z or lowest < -.021 or highest > .16:
+	if game.ambulance.global_position.z > asphalt_z or lowest < .025 or highest > .16:
 		printerr("Bulldozer gravel-to-asphalt crossing failed, pose and blade clearance: ",
 			game.ambulance.global_position, " ", lowest, "–", highest, " m")
 		quit(1)
