@@ -4872,6 +4872,12 @@ func _build_west_district() -> void:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z-paving_offset),Color.WHITE).material_override = sidewalk_finish
 					continue
+				var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
+				if z == tram.SOUTH and side == 1 and museum_gate.x > walk_start and museum_gate.y < walk_end:
+					for span: Vector2 in [Vector2(walk_start, museum_gate.x), Vector2(museum_gate.y, walk_end)]:
+						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
+							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
+					continue
 				var site_gate := ConstructionSite.GATE_X
 				if z == tram.SOUTH and side == 1 and site_gate.x > walk_start and site_gate.y < walk_end:
 					for span: Vector2 in [Vector2(walk_start, site_gate.x), Vector2(site_gate.y, walk_end)]:
@@ -13537,6 +13543,9 @@ func _build_lampposts() -> void:
 				var lamp_x := float(block_x + offset)
 				if avenue_z == tram.SOUTH and verge > 0.0 and absf(lamp_x - ConcretePlant.SPAWN.x) < ConcretePlant.ENTRY_HALF_WIDTH:
 					lamp_x = ConcretePlant.SPAWN.x + ConcretePlant.ENTRY_HALF_WIDTH + 1.0
+				var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
+				if avenue_z == tram.SOUTH and verge > 0.0 and lamp_x > museum_gate.x and lamp_x < museum_gate.y:
+					lamp_x = museum_gate.x - 1.0
 				sites.append(Vector3(lamp_x,0,avenue_z+verge))
 		for side_street_z in [-34,-14,17]:
 			var verge := 9.8 if block_x in [tram.WEST,tram.EAST] else 5.65

@@ -39,3 +39,7 @@ Kajgatorna och Östra alléns båda sträckor når ut till tvärgatornas ytterka
 ### Parkgatans anslutningar
 
 Parkgatans två asfaltsträckor slutar vid de korsande gatornas körbanekanter. Stationsallén fyller den södra korsningen ut till Parkgatans ytterkant. I 24 punkter kontrollerade Godot både höjden och att exakt en asfaltsyta täckte punkten. Antalet överlappskandidater för körbara ytor sjönk från 30 till 25. [Stockholms handbok med illustration av dubbelriktad lokalgata](https://tillstand.stockholm/globalassets/foretag-och-organisationer/tillstand-och-regler/tillstand-regler-och-tillsyn/mark--och-gatuarbeten/handbocker-och-riktlinjer-vid-byggnation-i-stockholm/gata-stockholm.pdf#page=38).
+
+### Flygmuseets entréplan och parkering
+
+Besöksparkeringens tre rutor flyttades 5,25 meter från allén så att de ligger innanför trottoaren. Infarten slutar vid körbanans kant och lyktstolpen står vid sidan av öppningen. Entréplanens betong möter parkeringen och DC-3:ans uppställningsyta kant i kant. Godot 4.8 RC 2 kontrollerade infartens höjd och hinder i 64 punkter, åtta mätpunkter vid skarvarna samt gångvägen till båda utställningsytorna. [Flygvapenmuseets besöksparkering](https://flygvapenmuseum.se/besok-oss/hitta-hit/).

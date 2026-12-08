@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg flygmuseets parkeringsrutor innanför trottoaren och öppna en plan infart från Västra allén. Flytta lyktstolpen ur öppningen och anslut entréplanen kant i kant med uppställningsytan för DC-3. [Placeringsgranskning](verification/city-placement-20261208.md#flygmuseets-entréplan-och-parkering).
+
 - [x] Lägg Parkgatans anslutningar kant i kant med de tre korsande gatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivå och ytöverlapp i 24 punkter. Adress- och lackverkstadsproven passerade. [Placeringsgranskning](verification/city-placement-20261208.md#parkgatans-anslutningar).
 
 - [x] Lägg kajgatornas och Östra alléns anslutningar i samma nivå som tvärgatorna. Godot 4.8 RC 2 kontrollerade asfaltsnivån i 72 mätpunkter. Södra kajens båtpatrull och taxins parkering i snö och på torr asfalt passerade. [Placeringsgranskning](verification/city-placement-20261208.md#östra-stadsdelens-kajgator).

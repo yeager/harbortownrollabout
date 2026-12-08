@@ -1,6 +1,9 @@
 extends Node3D
 
 const SITE := Vector3(-376, 0, 61)
+const PARKING_X := Vector2(5.4, 15.6)
+const PARKING_FRONT := -14.8
+const PARKING_DEPTH := 5.25
 const MAP_STOP := Vector3(-376, 0, 41.0)
 const ROOF_CENTER_Y := 10.25
 const ROOF_THICKNESS := .44
@@ -22,14 +25,33 @@ func build(town: Node3D) -> void:
 	var navy := Color("#172c41")
 	var copper := Color("#a64a34")
 	var concrete := Color("#8c9395")
-	_floor("Museum forecourt", Vector3(69,.14,6.10), Vector3(0,-.083,-11.75), concrete)
-	_floor("Museum visitor parking", Vector3(10.2,.14,5.4), Vector3(10.5,-.082,-17.35), Color("#535b60"))
+	var forecourt := Rect2(-34.5,PARKING_FRONT,69,6.1)
+	var west_pad := Rect2(-42.65,-12.1,22.0,31.0)
+	var parking_rear := PARKING_FRONT + PARKING_DEPTH
+	for section: Rect2 in [
+		Rect2(forecourt.position, Vector2(PARKING_X.x-forecourt.position.x, west_pad.position.y-PARKING_FRONT)),
+		Rect2(west_pad.end.x,west_pad.position.y,PARKING_X.x-west_pad.end.x,forecourt.end.y-west_pad.position.y),
+		Rect2(PARKING_X.y,PARKING_FRONT,forecourt.end.x-PARKING_X.y,forecourt.size.y),
+		Rect2(PARKING_X.x,parking_rear,PARKING_X.y-PARKING_X.x,forecourt.end.y-parking_rear),
+	]:
+		var center := section.get_center()
+		_floor("Museum forecourt", Vector3(section.size.x,.14,section.size.y), Vector3(center.x,-.083,center.y), concrete)
+	var parking_width := PARKING_X.y - PARKING_X.x
+	var parking_x := (PARKING_X.x + PARKING_X.y) * .5
+	var parking_center := PARKING_FRONT + PARKING_DEPTH * .5
+	var driveway_depth := 2.8
+	var parking_tint := Color("#535b60")
+	_floor("Museum driveway", Vector3(parking_width,.14,driveway_depth),
+		Vector3(parking_x,-.083,PARKING_FRONT-driveway_depth*.5), parking_tint)
+	_floor("Museum visitor parking", Vector3(parking_width,.14,PARKING_DEPTH),
+		Vector3(parking_x,-.083,parking_center), parking_tint)
 	for x in [6.0, 9.0, 12.0, 15.0]:
-		_box("Visitor parking stripe", Vector3(.10,.012,5.1), Vector3(x,-.004,-17.35), Color.WHITE)
-	_box("Visitor parking end line", Vector3(9.1,.012,.10), Vector3(10.5,-.004,-14.8), Color.WHITE)
-	_box("Visitor parking sign post", Vector3(.08,2.3,.08), Vector3(16.1,1.15,-15.7), zinc)
-	_box("Visitor parking sign face", Vector3(.65,.75,.09), Vector3(16.1,2.0,-15.74), Color("#215997"))
-	_sign("P", Vector3(16.1,2.0,-15.8), .009, .55)
+		_box("Visitor parking stripe", Vector3(.10,.012,5.1), Vector3(x,-.004,parking_center), Color.WHITE)
+	_box("Visitor parking end line", Vector3(9.1,.012,.10), Vector3(10.5,-.004,parking_rear), Color.WHITE)
+	var sign_z := parking_rear - .9
+	_box("Visitor parking sign post", Vector3(.08,2.3,.08), Vector3(16.1,1.15,sign_z), zinc)
+	_box("Visitor parking sign face", Vector3(.65,.75,.09), Vector3(16.1,2.0,sign_z-.04), Color("#215997"))
+	_sign("P", Vector3(16.1,2.0,sign_z-.10), .009, .55)
 	city._register_sheltered_floor(_floor("Museum concrete floor", Vector3(41,.14,25.8), Vector3(0,-.081,4.20), Color("#a2a6a1")))
 	_wall("Hangar west wall", Vector3(.34,10.1,26), Vector3(-20.5,5.05,4.15), zinc)
 	_wall("Hangar east wall", Vector3(.34,10.1,26), Vector3(20.5,5.05,4.15), zinc)
@@ -64,7 +86,8 @@ func build(town: Node3D) -> void:
 		add_child(lamp)
 	for x in [-2.35,2.35]:
 		_box("Visitor aisle marking", Vector3(.09,.006,22), Vector3(x,-.005,3.2), Color("#f4c763"))
-	_floor("Side display pad west", Vector3(22.0,.14,31.0), Vector3(-31.65,-.083,3.4), concrete)
+	var west_pad_center := west_pad.get_center()
+	_floor("Side display pad west", Vector3(west_pad.size.x,.14,west_pad.size.y), Vector3(west_pad_center.x,-.083,west_pad_center.y), concrete)
 	_floor("Side display pad east", Vector3(14.0,.14,27.2), Vector3(28,-.083,4.9), concrete)
 
 	_display("Douglas DC-3", Vector3(-32.4,0,3.4), PI*.5, Aircraft.DC3, Color("#c3c6c2"), Color("#284e73"))

@@ -10,6 +10,27 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	var museum: Node3D = game.get_node("AviationMuseum")
+	for lane_x in [7.0, 10.5, 13.0, 14.0]:
+		for step in range(16):
+			var sample := museum.to_global(Vector3(lane_x, 0, -17.7 + step * .50))
+			if absf(game._surface_height(sample.x, sample.z) + .013) > .008 \
+					or not game._on_foot_clear(sample):
+				printerr("Gap, raised curb or obstacle on the museum parking approach: ", sample)
+				quit(1)
+				return
+	# Sample the parking edge and both sides of the DC-3 apron corner.
+	for seam: Vector3 in [Vector3(10.5, 0, -14.8), Vector3(10.5, 0, -9.55), Vector3(-26, 0, -12.1), Vector3(-20.65, 0, -10.5)]:
+		var across := Vector3.RIGHT if is_equal_approx(seam.x, -20.65) else Vector3.BACK
+		for offset in [-.10, .10]:
+			var sample := museum.to_global(seam + across * offset)
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .013) < .003 and Rect2(floor.position.x, floor.position.z, floor.size.x, floor.size.z).has_point(Vector2(sample.x, sample.z)):
+					layers += 1
+			if layers != 1 or absf(game._foot_height(sample.x, sample.z) + .013) > .003:
+				printerr("Gap, height difference or overlap at a museum paving seam: ", sample, ", layers: ", layers)
+				quit(1)
+				return
 	var names := [
 		"Douglas DC-3", "Viggen", "Draken",
 		"P-51 Mustang", "Mosquito", "P-47 Thunderbolt", "Hawker Hurricane",
