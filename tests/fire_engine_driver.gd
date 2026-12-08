@@ -130,6 +130,9 @@ func check_driver() -> void:
 	var bay: Vector3 = game.FIRE_RETURN_BAY
 	truck.position = Vector3(bay.x, game._surface_height(bay.x, bay.z), bay.z)
 	truck.rotation = Vector3.ZERO
+	if not check_pumper_bay_envelope(game, station, truck):
+		quit(1)
+		return
 	game.traffic_data.clear()
 	game.walker_data.clear()
 	game.crossing_pedestrian.hide()
@@ -432,6 +435,48 @@ func check_driver() -> void:
 		quit(1)
 		return
 	game._finish_quit(false)
+
+func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
+	const REFERENCE_LENGTH := 8.10
+	var bounds: AABB = game._model_bounds(truck, game.vehicle_model)
+	var proposed := bounds
+	# Keep the cab at the same stop line and allow extra length at the rear.
+	proposed.size.z = maxf(proposed.size.z, REFERENCE_LENGTH)
+	var to_station := station.global_transform.affine_inverse() * truck.global_transform
+	var parked := to_station * proposed
+	var toward_exit := station.to_local(truck.global_position + Vector3.FORWARD * 15.0) - station.to_local(truck.global_position)
+	var swept := parked.merge(AABB(parked.position + toward_exit, parked.size))
+	var side_gap := INF
+	var headroom := INF
+	var rear_gap := INF
+	for fixture: MeshInstance3D in station.find_children("*", "MeshInstance3D", false, false):
+		var title := String(fixture.name)
+		if not fixture.visible or not (title.begins_with("Garage pier") or title.begins_with("Door guide")
+				or title.begins_with("Garage guard post") or title.begins_with("Door track wall bracket")
+				or title.begins_with("Open red sectional door") or title.begins_with("Station shell")
+				or title.begins_with("Ceiling light strip") or title.begins_with("Garage ceiling beam")
+				or title.begins_with("Workshop bench") or title.begins_with("Equipment cabinet")
+				or title.begins_with("Equipment rack")):
+			continue
+		var obstacle := (station.global_transform.affine_inverse() * fixture.global_transform) * fixture.get_aabb()
+		if swept.intersects(obstacle):
+			printerr("Reference-length pumper does not clear the bay: ", title)
+			return false
+		var across := parked.position.x < obstacle.end.x and obstacle.position.x < parked.end.x
+		var at_height := parked.position.y < obstacle.end.y and obstacle.position.y < parked.end.y
+		var along := swept.position.z < obstacle.end.z and obstacle.position.z < swept.end.z
+		if along and at_height:
+			side_gap = minf(side_gap, maxf(obstacle.position.x - parked.end.x, parked.position.x - obstacle.end.x))
+		if along and across and obstacle.position.y >= parked.end.y:
+			headroom = minf(headroom, obstacle.position.y - parked.end.y)
+		if across and at_height and obstacle.end.z <= parked.position.z:
+			rear_gap = minf(rear_gap, parked.position.z - obstacle.end.z)
+	if not is_finite(side_gap) or not is_finite(headroom) or not is_finite(rear_gap):
+		printerr("Could not measure the pumper bay side, roof and rear clearances")
+		return false
+	print("Pumper centre bay: model length %.3f m, %.2f m envelope has %.3f m side, %.3f m overhead, %.3f m rear clearance." %
+		[bounds.size.z, proposed.size.z, side_gap, headroom, rear_gap])
+	return true
 
 func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 	var ladder := game.parked_cars[game.LADDER_TRUCK] as Node3D

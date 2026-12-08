@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Mät släckbil 711:s nuvarande längd och kontrollera att referenslängden 8,10 m ryms i brandstationens mittport. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Modellera släckbil 711:s fyra invändiga dörrpaneler med armstöd och grepphandtag. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Förankra de fyra stolarna i släckbil 711:s golv med separata skenor, fästbultar och reglage för framstolarna. [Modellbedömning](Modellbetyg.md#släckbil-711).

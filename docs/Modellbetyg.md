@@ -35,6 +35,8 @@ Hyttens fyra stolar har golvförankrade skenor, separata underreden och synliga 
 
 Dubbelhyttens fyra dörrar har formade, mörka innerpaneler med armstöd och grepphandtag. Panelerna följer dörrarnas form under sidorutorna. De granskades från förarplatsen i Godot. Brandstationsprovet och provet av utrustningsluckan passerade. Ytor höjs från 19 till 20 av 20. [Reservdelsbilder av den invändiga dörrbeklädnaden](https://autoline.info/-/sale/doors/truck-tractor/Scania--26090309553062180100).
 
+Brandstationsprovet mäter spelbilens längd till 7,476 m. En provvolym på 8,10 m med befintlig bredd och höjd samt längdtillägget bakom hytten har cirka 67 cm sidomarginal, 110 cm fri höjd och 12 cm till närmaste bakre hinder vid rak in- och utkörning genom mittporten. Mätningen avser fasta stationsobjekt. Modellbetyget ligger kvar på 98/100 i väntan på en ombyggd sidoprofil. [Referensfordonets registrerade längd](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530).
+
 
 ## Kranbil med arbetskorg
 
