@@ -19313,9 +19313,79 @@ func _fit_pumper_fog_lamps(model: Node3D) -> void:
 				insert.rotation.x = PI * .5
 				lens.add_child(insert, true)
 
+func _fit_pumper_instrument_cluster(model: Node3D) -> void:
+	var hood := model.find_child("Driver instrument binnacle", true, false) as MeshInstance3D
+	var speed_dial := model.find_child("Speedometer dial", true, false) as MeshInstance3D
+	if not hood or not speed_dial:
+		return
+	var center := _transform_under(speed_dial, hood.get_parent()).origin
+	var bezel := model.find_child("Speedometer bezel", true, false) as MeshInstance3D
+	if not bezel:
+		return
+	var rev_dial := speed_dial.duplicate() as MeshInstance3D
+	rev_dial.name = "Fire tachometer dial"
+	speed_dial.get_parent().add_child(rev_dial)
+	rev_dial.position.x -= .115
+	var rev_bezel := bezel.duplicate() as MeshInstance3D
+	rev_bezel.name = "Fire tachometer bezel"
+	bezel.get_parent().add_child(rev_bezel)
+	rev_bezel.position.x -= .115
+	for pattern in ["Speedometer bezel", "Speedometer dial", "Speedometer spindle",
+			"Speed dial numeral*", "Speed graduation*", "Fire speed needle"]:
+		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			part.position.x += .115
+	var rev_center := center - Vector3(.115, 0, .020)
+	var ticks := SurfaceTool.new()
+	ticks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for mark in 25:
+		var angle := lerpf(-PI * .75, PI * .75, mark / 24.0)
+		var radial := Vector3.UP.rotated(Vector3.BACK, angle)
+		var tangent := Vector3(-radial.y, radial.x, 0) * (.0013 if mark % 4 == 0 else .0007)
+		var outer := rev_center + radial * .088
+		var inner := rev_center + radial * (.077 if mark % 4 == 0 else .083)
+		var tint := Color("#dce4db")
+		if mark >= 20:
+			tint = Color("#d87961")
+		elif mark >= 8 and mark <= 15:
+			tint = Color("#92c18d")
+		ticks.add_triangle_fan(PackedVector3Array([inner-tangent, outer-tangent, outer+tangent, inner+tangent]),
+			PackedVector2Array(), PackedColorArray([tint,tint,tint,tint]),
+			PackedVector2Array(), PackedVector3Array([Vector3.FORWARD,Vector3.FORWARD,Vector3.FORWARD,Vector3.FORWARD]))
+		if mark % 8 == 0:
+			var numeral := Label3D.new()
+			numeral.text = str(roundi(mark / 8.0))
+			numeral.pixel_size = .00034
+			numeral.font_size = 32
+			numeral.outline_size = 0
+			numeral.rotation.y = PI
+			numeral.position = rev_center + radial * .062 + Vector3.FORWARD * .001
+			hood.get_parent().add_child(numeral)
+	var scale_mesh := MeshInstance3D.new()
+	scale_mesh.name = "Fire tachometer scale"
+	scale_mesh.mesh = ticks.commit()
+	var ink := _material(Color.WHITE)
+	ink.vertex_color_use_as_albedo = true
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	scale_mesh.material_override = ink
+	hood.get_parent().add_child(scale_mesh)
+	var pointer := Node3D.new()
+	pointer.name = "Fire tachometer needle"
+	pointer.position = rev_center + Vector3.FORWARD * .003
+	pointer.rotation.z = deg_to_rad(-75.0)
+	hood.get_parent().add_child(pointer)
+	_make_box("Tachometer pointer blade", Vector3(.003,.071,.003), Vector3(0,.026,0),
+		Color("#c95038"), false, pointer)
+	var warning_panel := _make_box("Instrument warning panel", Vector3(.046,.030,.008),
+		center + Vector3(0,-.083,-.013), Color("#161d20"), false, hood.get_parent())
+	for column in range(-1, 2):
+		_make_box("Recessed warning indicator", Vector3(.008,.010,.003),
+			Vector3(column * .013,0,-.004), Color("#394449"), false, warning_panel)
+
 func _finish_pumper_surfaces(model: Node3D) -> void:
 	_fit_pumper_headlamp_reflectors(model)
 	_fit_pumper_fog_lamps(model)
+	_fit_pumper_instrument_cluster(model)
 	var cloth := _material(Color("#565e62"), .89, false, "wool_boucle")
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")
@@ -21581,6 +21651,7 @@ func _load_vehicle_model() -> void:
 		_fit_pumper_front_guard(vehicle_model)
 		_fit_pumper_roof_hardware(vehicle_model)
 		_finish_pumper_surfaces(vehicle_model)
+		driven_fire_locker.rev_needle = vehicle_model.find_child("Fire tachometer needle", true, false)
 		_fit_pumper_entry_steps(vehicle_model)
 	if vehicle_index == SCHOOL_CAR:
 		_add_school_car_sign(vehicle_model)
@@ -28883,7 +28954,7 @@ func _update_road_speed_needles(metres_per_second: float) -> void:
 		var full_scale := 260.0 if vehicle_index == FAMILY_ESTATE else 250.0
 		analog_speed_needle.rotation_degrees.z = 240.0 * clampf(kmh / full_scale, 0.0, 1.0)
 	if is_instance_valid(driven_fire_locker):
-		driven_fire_locker.set_road_speed(metres_per_second)
+		driven_fire_locker.set_road_speed(metres_per_second, road_engine_load)
 
 func _current_measured_speed(actor: Node3D) -> float:
 	return measured_speed if speedometer_actor == actor else 0.0

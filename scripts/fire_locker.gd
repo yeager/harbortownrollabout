@@ -10,6 +10,7 @@ var fittings: Array[MeshInstance3D] = []
 var closed_height := 0.0
 var dispatch := Label3D.new()
 var speed_needle: Node3D
+var rev_needle: Node3D
 var lift := 0.0
 
 func fit(model: Node3D) -> void:
@@ -330,8 +331,19 @@ func set_destination(destination: String) -> void:
 	var width := ThemeDB.fallback_font.get_string_size(destination, HORIZONTAL_ALIGNMENT_LEFT, -1, dispatch.font_size).x
 	dispatch.pixel_size = minf(.0007, .215 / maxf(1, width))
 
-func set_road_speed(metres_per_second: float) -> void:
+func set_road_speed(metres_per_second: float, engine_load: float) -> void:
 	speed_needle.rotation.z = deg_to_rad(-135.0 + 270.0 * clampf(absf(metres_per_second) * 3.6 / 120.0, 0.0, 1.0))
+	if is_instance_valid(rev_needle):
+		var pace := absf(metres_per_second) * 3.6
+		var lower := 0.0
+		var rpm := 2200.0
+		for upper: float in [18.0, 34.0, 52.0, 76.0, 110.0]:
+			if pace <= upper:
+				rpm = lerpf(650.0 if lower == 0.0 else 1100.0, 1950.0, inverse_lerp(lower, upper, pace))
+				break
+			lower = upper
+		rev_needle.rotation.z = lerpf(-PI * .75, PI * .75, (rpm + 300.0 * engine_load) / 3000.0)
+
 
 func advance(delta: float, opening: bool, reversing := false) -> void:
 	var active := opening or reversing

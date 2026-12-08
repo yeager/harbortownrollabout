@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge släckbil 711 dubbla instrument med fungerande hastighets- och varvtalsvisare. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Ge släckbil 711 ett sammanhängande främre underkörningsskydd med fasade kanter och bakåtsvepta ändar. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Modellera släckbil 711:s nedre dimljus med klart glas och två optiska insatser per sida. [Modellbedömning](Modellbetyg.md#släckbil-711).
