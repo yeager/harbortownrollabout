@@ -55,6 +55,8 @@ var bellows_finish := StandardMaterial3D.new()
 const CAR_SPACING := 4.83
 const HALF_WHEELBASE := .91
 var boarding_steps: Array[Node3D] = []
+var _main_signal_stops := PackedFloat64Array()
+var _return_signal_stops := PackedFloat64Array()
 var platform_door_leaves: Array[Node3D] = []
 var return_door_leaves: Array[Node3D] = []
 var return_boarding_steps: Array[Node3D] = []
@@ -1201,6 +1203,38 @@ func _pose_platform_doors(leaves: Array[Node3D], steps: Array[Node3D], opening: 
 		var direction := -1 if i % 2 == 0 else 1
 		leaves[i].position.z = .13 + direction * (.26 + .51 * opening)
 
+func _track_signal_clearance(returning: bool) -> float:
+	var signals := get_parent().street_signals as Node
+	var route := return_track if returning else track
+	var at := return_distance if returning else distance
+	var span := route.get_baked_length()
+	if (full_return if returning else full_main) == null:
+		return signals.tram_clearance(at, span, returning)
+	var stops_at_signals := _return_signal_stops if returning else _main_signal_stops
+	if stops_at_signals.size() != signals.tram_crossings.size():
+		stops_at_signals.clear()
+		for crossing: Dictionary in signals.tram_crossings:
+			var line: float = (crossing.return_offset if returning else crossing.offset) - signals.BOULEVARD_LINE
+			# The nose's projected reach changes as the cars straighten. Solve for
+			# the same centre stop on each approach instead of using the current pose.
+			var estimate := line - FullTramGeometry.TARGET_LENGTH * .5
+			var before := estimate - 4.0
+			var after := estimate + 4.0
+			for i in 16:
+				var middle := (before + after) * .5
+				var reach := FullTramGeometry.route_envelope(route, middle, span).y
+				if middle + reach <= line:
+					before = middle
+				else:
+					after = middle
+			stops_at_signals.append(fposmod(before, span))
+		if returning:
+			_return_signal_stops = stops_at_signals
+		else:
+			_main_signal_stops = stops_at_signals
+	return signals.tram_clearance(at, span, returning, -1.0, stops_at_signals)
+
+
 func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> void:
 	var meeting: int = MEETING_STATIONS[return_stop]
 	if return_waiting:
@@ -1234,7 +1268,7 @@ func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> vo
 			get_parent()._fit_world_sign(display)
 	var length := return_track.get_baked_length()
 	var remaining := fposmod(return_stops[return_stop]-return_distance,length)
-	var signal_gap: float = get_parent().street_signals.tram_clearance(return_distance, length, true, return_track_envelope().y)
+	var signal_gap: float = _track_signal_clearance(true)
 	var stopping_gap := minf(remaining,signal_gap)
 	var initial := return_velocity
 	var half_change := SERVICE_BRAKE * delta * .5
@@ -1608,7 +1642,7 @@ func advance(delta: float, manual: bool, gas: float, brake: float) -> void:
 		return
 	var length := track.get_baked_length()
 	var remaining := distance_to_next_stop()
-	var signal_gap: float = get_parent().street_signals.tram_clearance(distance, length, false, main_track_envelope().y)
+	var signal_gap: float = _track_signal_clearance(false)
 	var stopping_gap := minf(remaining,signal_gap)
 	var target := 7.0
 	if manual:

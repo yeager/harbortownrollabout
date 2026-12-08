@@ -711,7 +711,7 @@ func check() -> void:
 	if game.ambulance.position.x >= east_stop.x - 2.5:
 		fail("The player car did not continue across the eastern zebra on green")
 		return
-	if not check_police_at_occupied_tracks(game):
+	if not check_police_at_occupied_tracks(game) or not check_return_tram_at_signals(train, lights):
 		return
 	finish.call_deferred(game)
 
@@ -722,6 +722,50 @@ func finish(game: Node) -> void:
 	await create_timer(.4).timeout
 	print("All six crossings, all eight phases, manual and automatic tram stopping, driver stopping, pedestrian permission and junction clearance verified.")
 	quit()
+
+
+func check_return_tram_at_signals(train: Node, lights: Node) -> bool:
+	if train.full_return == null:
+		fail("The signal scenario must exercise the full-length return A35.")
+		return false
+	var span: float = train.return_track.get_baked_length()
+	var users: Array[AABB] = []
+	for crossing: Dictionary in lights.tram_crossings:
+		crossing.stage = lights.Stage.BOULEVARD
+		crossing.blocked_entry = false
+	for crossing: Dictionary in lights.tram_crossings:
+		train.return_distance = fposmod(crossing.return_offset - 30.0, span)
+		train.return_velocity = 5.0
+		train.return_waiting = false
+		# Use the next platform beyond the crossing, so the signal is the first stop.
+		var nearest := INF
+		for i in train.return_stops.size():
+			var distance := fposmod(train.return_stops[i] - float(crossing.return_offset), span)
+			if distance < nearest:
+				nearest = distance
+				train.return_stop = i
+		train.full_return.place(train.return_track, train.return_distance, span)
+		crossing.stage = lights.Stage.SIDE_STREET
+		for i in 100:
+			train._advance_return_train(.1, users, false)
+			if not a35_closed_at_signal(train.full_return.doors):
+				return false
+		var gap := fposmod(float(crossing.return_offset) - train.return_distance, span) \
+			- float(lights.BOULEVARD_LINE) - float(train.return_track_envelope().y)
+		if absf(gap) > .08 or train.return_velocity > .01 or train.return_waiting:
+			fail("The return A35 failed to wait at its red signal. Gap: %.3f m." % gap)
+			return false
+		var at_red: float = train.return_distance
+		crossing.stage = lights.Stage.BOULEVARD
+		for i in 30:
+			train._advance_return_train(.1, users, false)
+			if not a35_closed_at_signal(train.full_return.doors):
+				return false
+		if fposmod(train.return_distance - at_red, span) < 1.0:
+			fail("The return A35 did not continue when its signal cleared.")
+			return false
+	print("The full-length return A35 kept all doors and its step closed at all six red signals and restarted on green.")
+	return true
 
 
 func a35_closed_at_signal(doors: RefCounted) -> bool:

@@ -1454,16 +1454,22 @@ func advance_tram_crossings(delta: float) -> void:
 			crossing.stage = Stage.BOULEVARD
 		_show_crossing(crossing)
 
-func tram_clearance(distance: float, length: float, return_direction := false, front_extent := -1.0) -> float:
+func tram_clearance(distance: float, length: float, return_direction := false, front_extent := -1.0,
+		stop_centres := PackedFloat64Array()) -> float:
 	if front_extent < 0.0:
 		front_extent = get_parent().tram.CAB_REACH
 	var nearest := INF
-	for crossing in tram_crossings:
+	for i in tram_crossings.size():
+		var crossing: Dictionary = tram_crossings[i]
 		if crossing.stage == Stage.BOULEVARD and not crossing.get("blocked_entry", false):
 			continue
-		# Once the cab passes its line, let the whole articulated train clear it.
-		var center: float = crossing.return_offset if return_direction else crossing.offset
-		var gap := fposmod(center - distance, length) - BOULEVARD_LINE - front_extent
+		var gap: float
+		if i < stop_centres.size():
+			gap = wrapf(stop_centres[i] - distance, -.001, length - .001)
+		else:
+			# Once the cab passes its line, let the whole articulated train clear it.
+			var center: float = crossing.return_offset if return_direction else crossing.offset
+			gap = fposmod(center - distance, length) - BOULEVARD_LINE - front_extent
 		if gap >= -.001:
 			nearest = minf(nearest, maxf(0, gap))
 	return nearest
