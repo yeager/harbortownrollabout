@@ -31,6 +31,18 @@ half_profile = [
 profile = half_profile + [(-x, z) for x, z in reversed(half_profile[1:-1])]
 
 
+def assign_atlas(mesh):
+    for layer in list(mesh.uv_layers):
+        mesh.uv_layers.remove(layer)
+    uv = mesh.uv_layers.new(name="Body study atlas")
+    columns = math.ceil(math.sqrt(len(mesh.polygons)))
+    corners = ((0.08, 0.08), (0.92, 0.08), (0.92, 0.92), (0.08, 0.92))
+    for polygon in mesh.polygons:
+        column, row = polygon.index % columns, polygon.index // columns
+        for loop_index, (u, v) in zip(polygon.loop_indices, corners):
+            uv.data[loop_index].uv = ((column + u) / columns, (row + v) / columns)
+
+
 def make_section(name, centre_y, stations, cab_end=0):
     """Loft closed cross sections with continuous side and roof surfaces."""
     vertices = []
@@ -81,23 +93,17 @@ def make_section(name, centre_y, stations, cab_end=0):
         polygon.material_index = finish
         polygon.use_smooth = polygon.loop_total == 4
 
-    # Recalculate the closed loft normals before assigning a non-overlapping UV atlas.
+    # Recalculate the closed loft normals before cutting the bogie openings.
     edit = bmesh.new()
     edit.from_mesh(mesh)
     bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
     edit.to_mesh(mesh)
     edit.free()
-    uv = mesh.uv_layers.new(name="Body study atlas")
-    columns = math.ceil(math.sqrt(len(mesh.polygons)))
-    corners = ((0.08, 0.08), (0.92, 0.08), (0.92, 0.92), (0.08, 0.92))
-    for polygon in mesh.polygons:
-        column, row = polygon.index % columns, polygon.index // columns
-        for loop_index, (u, v) in zip(polygon.loop_indices, corners):
-            uv.data[loop_index].uv = ((column + u) / columns, (row + v) / columns)
 
     section = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(section)
     section.location.y = centre_y
+    return section
 
 
 half_end_body = (LENGTH - 10.4 - 2 * GANGWAY_GAP) / 4
@@ -110,12 +116,12 @@ front_stations = [
     (cab_limit - 0.34, 0.95, -cab_rake * 0.35), (cab_limit, 0.84, -cab_rake),
 ]
 section_center = 5.2 + GANGWAY_GAP + half_end_body
-make_section("Leading cab body", section_center, front_stations, 1)
-make_section("Centre body", 0.0, [
+leading_body = make_section("Leading cab body", section_center, front_stations, 1)
+centre_body = make_section("Centre body", 0.0, [
     (-5.2, 0.94, 0.0), (-4.85, 1.0, 0.0), (0.0, 1.0, 0.0),
     (4.85, 1.0, 0.0), (5.2, 0.94, 0.0),
 ])
-make_section("Trailing cab body", -section_center, [
+trailing_body = make_section("Trailing cab body", -section_center, [
     (-y, width, -rake) for y, width, rake in reversed(front_stations)
 ], -1)
 
@@ -180,8 +186,36 @@ bogies = [
     copy_bogie(master_bogie, "Rear centre motor bogie"),
     copy_bogie(master_bogie, "Trailing motor bogie"),
 ]
+
+
+def cut_bogie_opening(shell, y):
+    # The cutter spans both skirts. Round the corners where the skirt rises.
+    cutter = cube("Bogie opening cutter", (0, y, 0.32), (3.0, 3.18, 0.79),
+                  dark, 0.11, bevel_segments=4)
+    boolean = shell.modifiers.new("Bogie opening", "BOOLEAN")
+    boolean.operation = "DIFFERENCE"
+    boolean.solver = "EXACT"
+    boolean.object = cutter
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.modifier_apply(modifier=boolean.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
 # The foremost outer bogie is 5.8 m from the nose. Inner centres are provisional.
-for bogie, y in zip(bogies, (9.6, 2.85, -2.85, -9.6)):
-    bogie.location.y = y
+for bogie, y, shell in zip(
+    bogies, (9.6, 2.85, -2.85, -9.6),
+    (leading_body, centre_body, centre_body, trailing_body),
+):
+    cut_bogie_opening(shell, y)
+    bogie.parent = shell
+    bogie.location.y = y - shell.location.y
+
+for shell in (leading_body, centre_body, trailing_body):
+    edit = bmesh.new()
+    edit.from_mesh(shell.data)
+    bmesh.ops.triangulate(edit, faces=[face for face in edit.faces if len(face.verts) > 4])
+    edit.to_mesh(shell.data)
+    edit.free()
+    assign_atlas(shell.data)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "TramFullLength.blend"))
