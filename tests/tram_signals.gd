@@ -409,34 +409,6 @@ func check() -> void:
 		return
 	parked.transform = original_parking
 	var crossing: Dictionary = lights.tram_crossings.back()
-	if train.full_main == null:
-		fail("The signal scenario must exercise the full-length A35.")
-		return
-	var doors = train.full_main.doors
-	for manual in [false,true]:
-		crossing.stage=lights.Stage.SIDE_STREET
-		crossing.timer=-20
-		train.distance=crossing.offset-35
-		train.velocity=7
-		train.dwell=0
-		train.place_sections()
-		for i in 120:
-			train.advance(.1, manual, 1.0, 0.0)
-			if not a35_closed_at_signal(doors):
-				return
-		var gap: float = crossing.offset-train.distance-lights.BOULEVARD_LINE-train.main_track_envelope().y
-		if absf(gap)>.08 or train.velocity>.01:
-			fail("Tram failed to stop at red, gap %f" % gap)
-			return
-		crossing.stage=lights.Stage.BOULEVARD
-		crossing.timer=0
-		for i in 30:
-			train.advance(.1, manual, 1.0, 0.0)
-			if not a35_closed_at_signal(doors):
-				return
-		if train.velocity<1:
-			fail("Tram failed to restart at green")
-			return
 	var car: Dictionary = train.road_cars[0]
 	var unobstructed: Array[AABB] = []
 	for travel in [-1,1]:
@@ -711,7 +683,8 @@ func check() -> void:
 	if game.ambulance.position.x >= east_stop.x - 2.5:
 		fail("The player car did not continue across the eastern zebra on green")
 		return
-	if not check_police_at_occupied_tracks(game) or not check_return_tram_at_signals(train, lights):
+	if not check_police_at_occupied_tracks(game) or not check_main_tram_at_signals(train, lights) \
+			or not check_return_tram_at_signals(train, lights):
 		return
 	finish.call_deferred(game)
 
@@ -722,6 +695,47 @@ func finish(game: Node) -> void:
 	await create_timer(.4).timeout
 	print("All six crossings, all eight phases, manual and automatic tram stopping, driver stopping, pedestrian permission and junction clearance verified.")
 	quit()
+
+
+func check_main_tram_at_signals(train: Node, lights: Node) -> bool:
+	if train.full_main == null:
+		fail("The signal scenario must exercise the full-length A35.")
+		return false
+	var span: float = train.track.get_baked_length()
+	for crossing: Dictionary in lights.tram_crossings:
+		for manual in [false, true]:
+			for other: Dictionary in lights.tram_crossings:
+				other.stage = lights.Stage.BOULEVARD
+				other.timer = -30.0
+				other.blocked_entry = false
+			train.distance = fposmod(crossing.offset - 35.0, span)
+			train.velocity = 7.0
+			train.dwell = 0.0
+			train.next_stop = next_platform_after(train.stops, crossing.offset, span)
+			train.place_sections()
+			crossing.stage = lights.Stage.SIDE_STREET
+			for i in 120:
+				train.advance(.1, manual, 1.0, 0.0)
+				if not a35_closed_at_signal(train.full_main.doors):
+					return false
+			var gap := fposmod(float(crossing.offset) - train.distance, span) \
+				- float(lights.BOULEVARD_LINE) - float(train.main_track_envelope().y)
+			if absf(gap) > .08 or train.velocity > .01 or train.dwell > 0.0:
+				fail("The main A35 failed to wait at red. Signal %.2f m, gap %.3f m, manual %s." %
+					[crossing.offset, gap, manual])
+				return false
+			var at_red: float = train.distance
+			crossing.stage = lights.Stage.BOULEVARD
+			crossing.timer = 0.0
+			for i in 30:
+				train.advance(.1, manual, 1.0, 0.0)
+				if not a35_closed_at_signal(train.full_main.doors):
+					return false
+			if fposmod(train.distance - at_red, span) < 1.0 or train.velocity < 1.0:
+				fail("The main A35 did not continue when its signal cleared.")
+				return false
+	print("The main A35 stopped and restarted at all six signals, in automatic and manual control.")
+	return true
 
 
 func check_return_tram_at_signals(train: Node, lights: Node) -> bool:
@@ -737,13 +751,7 @@ func check_return_tram_at_signals(train: Node, lights: Node) -> bool:
 		train.return_distance = fposmod(crossing.return_offset - 30.0, span)
 		train.return_velocity = 5.0
 		train.return_waiting = false
-		# Use the next platform beyond the crossing, so the signal is the first stop.
-		var nearest := INF
-		for i in train.return_stops.size():
-			var distance := fposmod(train.return_stops[i] - float(crossing.return_offset), span)
-			if distance < nearest:
-				nearest = distance
-				train.return_stop = i
+		train.return_stop = next_platform_after(train.return_stops, crossing.return_offset, span)
 		train.full_return.place(train.return_track, train.return_distance, span)
 		crossing.stage = lights.Stage.SIDE_STREET
 		for i in 100:
@@ -766,6 +774,18 @@ func check_return_tram_at_signals(train: Node, lights: Node) -> bool:
 			return false
 	print("The full-length return A35 kept all doors and its step closed at all six red signals and restarted on green.")
 	return true
+
+
+func next_platform_after(stops: Array[float], crossing_offset: float, span: float) -> int:
+	# Use the next platform beyond the crossing, so the signal is the first stop.
+	var nearest := INF
+	var index := 0
+	for i in stops.size():
+		var distance := fposmod(stops[i] - crossing_offset, span)
+		if distance < nearest:
+			nearest = distance
+			index = i
+	return index
 
 
 func a35_closed_at_signal(doors: RefCounted) -> bool:
