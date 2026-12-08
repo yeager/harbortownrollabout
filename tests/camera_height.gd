@@ -9,6 +9,7 @@ func run() -> void:
 	game._on_vehicle_selected(3)
 	game._start_game()
 	game.set_process(false)
+	game.set_physics_process(false)
 	game.traffic_data.clear()
 	assert(InputMap.action_get_events("camera_raise")[0].physical_keycode == KEY_PAGEUP)
 	assert(InputMap.action_get_events("camera_lower")[0].physical_keycode == KEY_PAGEDOWN)
@@ -31,8 +32,13 @@ func run() -> void:
 			assert(eye.y >= game._surface_height(eye.x, eye.z) + game.camera.near)
 		if DisplayServer.get_name() != "headless":
 			await process_frame
-			await RenderingServer.frame_post_draw
+			RenderingServer.force_draw()
 			root.get_texture().get_image().save_jpg("res://.cache/%s-vehicle.jpg" % action, .9)
+	var road_height: float = game.orbit_height
+	var road_view: Vector3 = game.camera.global_position
+	game = await reopen_game(game)
+	assert(not game.walker.visible and is_equal_approx(game.orbit_height, road_height))
+	assert(game.camera.global_position.is_equal_approx(road_view))
 	var lowered: float = game.orbit_height
 	Input.action_press("camera_raise")
 	game.phone.toggle()
@@ -49,6 +55,12 @@ func run() -> void:
 	game._update_camera_height_input(10.0)
 	Input.action_release("camera_raise")
 	assert(game.walk_camera_height == game.WALK_CAMERA_HEIGHT_MAX and game.orbit_height == lowered)
+	game._update_camera(0.0, true)
+	var foot_view: float = game.camera.global_position.y
+	game = await reopen_game(game)
+	assert(game.walker.visible and is_equal_approx(game.walk_camera_height, game.WALK_CAMERA_HEIGHT_MAX))
+	assert(is_equal_approx(game.camera.global_position.y, foot_view))
+	assert(is_equal_approx(game.orbit_height, lowered))
 	Input.action_press("camera_lower")
 	game._update_camera_height_input(10.0)
 	Input.action_release("camera_lower")
@@ -78,5 +90,19 @@ func run() -> void:
 	game._update_camera_height_input(10.0)
 	Input.action_release("camera_lower")
 	assert(game.orbit_height == game.CHASE_CAMERA_HEIGHT_MAX)
-	print("PgUp/PgDown bindings and limits verified on foot, on the road, on water and in the tram.")
+	print("PgUp/PgDown limits verified on foot, on the road, on water and in the tram. Road and walking heights survived reopening.")
 	game._finish_quit(false)
+
+
+func reopen_game(game: Node) -> Node:
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	var reopened = load("res://main.tscn").instantiate()
+	root.add_child(reopened)
+	reopened.set_process(false)
+	reopened.set_physics_process(false)
+	var resume := reopened.find_child("ResumeCheckpoint", true, false) as Button
+	assert(resume != null)
+	resume.pressed.emit()
+	return reopened

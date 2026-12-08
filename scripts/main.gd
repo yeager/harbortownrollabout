@@ -1619,6 +1619,7 @@ func _save_checkpoint() -> void:
 			"vehicle": vehicle_index, "position": ambulance.global_position, "practice": practice_active,
 			"crash_tow_left": crash_tow_left,
 			"heading": ambulance.rotation.y, "mission": mission_index,
+			"orbit_height": orbit_height, "walk_camera_height": walk_camera_height,
 			"sand": Vector2i(excavation_sand.remaining, excavation_sand.delivered),
 			"sand_hauled": excavation_sand.hauled, "tipper_load": tipper_load,
 			"tipper_stockpile": tipper_stockpile,
@@ -27726,6 +27727,12 @@ func _resume_road_checkpoint() -> void:
 		building_bounds[excavator_wall] = _crawler_bounds()
 		start_in_excavator = true
 	_start_game()
+	orbit_height = 0.0
+	walk_camera_height = 0.0
+	if _checkpoint_fields(road_checkpoint, {"orbit_height": TYPE_FLOAT}):
+		orbit_height = clampf(road_checkpoint.orbit_height, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
+	if _checkpoint_fields(road_checkpoint, {"walk_camera_height": TYPE_FLOAT}):
+		walk_camera_height = clampf(road_checkpoint.walk_camera_height, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 	var saved_milling: Variant = road_checkpoint.get("milled_length", 0.0)
 	work_vehicle_yard.restore_milling(float(saved_milling) if saved_milling is float or saved_milling is int else 0.0)
 	var saved_truck_clearance: Variant = road_checkpoint.get("mill_truck_clearance", 0.0)

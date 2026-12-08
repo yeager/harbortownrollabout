@@ -206,7 +206,7 @@ A hard crash can stop your vehicle and make smoke rise from the engine. Wait for
 | Pause or resume | P (or enable F7 in Driving settings) |
 | Quit | F10 (or F8 in Driving settings), then confirm |
 
-After more than 20 seconds standing still, the camera slowly circles your vehicle or Axel or Alma on foot. Move or adjust the camera to return to your usual view.
+After more than 20 seconds standing still, the camera slowly circles your vehicle or Axel or Alma on foot. Move or adjust the camera to return to your usual view. When you resume a saved trip, the game restores separate camera heights for walking and for vehicles.
 
 Under **Settings → Driving**, you can choose Backspace for recovery, 0 for jumping, 9 and 3 for camera height, or F2 for the phone.
 

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Spara separata PgUp/PgDown-höjder för gångvyn och den yttre fordonsvyn. Godot 4.8 RC 2 jämförde kameraläget före och efter omladdning till fots och i bil. Samma prov körde även höjdreglagen i motorbåten och Tvärbanan. [Kameraprov](../tests/camera_height.gd).
+
 - [x] Återuppta mobilkranens lyft vid byggplatsen med samma svängvinkel, krokhöjd, last och förarvy. Godot 4.8 RC 2 laddade om mitt i svängen, följde krokens linor och slutförde leveransen med ett enda kvitto och 15 mynt. [Kranprov](../tests/mobile_crane.gd).
 
 - [x] Dölj gångfiguren under lagertruckens lastning och lossning. Godot 4.8 RC 2 kontrollerade att gångfiguren är dold efter omladdning och visas när spelaren kliver ur. Spelbilden efter omladdning visar den sittande truckföraren. [Sparprov](../tests/warehouse_resume.gd).
