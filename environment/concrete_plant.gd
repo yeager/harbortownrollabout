@@ -360,10 +360,16 @@ func _silo_fill_pipe(origin: Vector3) -> void:
 		inlet+Vector3(0,.006,-.169),STEEL)
 
 func _bin(x: float, z: float, height: float, feed: bool) -> void:
-	var openings := -1 if not feed else 1
+	const SIDE_OFFSET := 3.21
+	const SIDE_THICKNESS := .34
+	const BACK_THICKNESS := .32
+	const HALF_DEPTH := 3.35
+	var back_direction := -1.0 if feed else 1.0
 	for side in [-1,1]:
-		_wall("Aggregate bin blockwork",Vector3(.34,height,6.7),Vector3(x+side*3.21,height*.5,z),WHITE)
-	_wall("Aggregate bin back",Vector3(6.6,height,.32),Vector3(x,height*.5,z-openings*3.35),WHITE)
+		_wall("Aggregate bin blockwork", Vector3(SIDE_THICKNESS,height,HALF_DEPTH * 2.0 + BACK_THICKNESS * .5),
+			Vector3(x + side * SIDE_OFFSET,height * .5,z + back_direction * BACK_THICKNESS * .25), WHITE)
+	_wall("Aggregate bin back", Vector3(SIDE_OFFSET * 2.0 - SIDE_THICKNESS,height,BACK_THICKNESS),
+		Vector3(x,height * .5,z + back_direction * HALF_DEPTH), WHITE)
 	if feed:
 		_box("Receiving hopper lip",Vector3(6.35,.12,.27),Vector3(x,1.37,z+3.30),BLUE)
 		for i in range(17):

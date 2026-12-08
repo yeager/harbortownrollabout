@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg väggarna kant i kant i betongfabrikens fyra materialfack och prova betongleveransen. [Placeringsgranskning](verification/city-placement-20261208.md#betongfabrikens-materialfack).
+
 - [x] Flytta bärgningens avlämningsskylt så att lackboxens infart blir fri. [Placeringsgranskning](verification/city-placement-20261208.md#bärgningens-skylt-vid-lackboxen).
 
 - [x] Anpassa lackboxens bakvägg till sidoväggarna och prova infart och lackering. [Placeringsgranskning](verification/city-placement-20261208.md#lackboxens-bakre-hörn).

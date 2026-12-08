@@ -80,3 +80,7 @@ Lackboxens bakvägg möter sidoväggarnas innerkanter. De två överlappen på 1
 ### Bärgningens skylt vid lackboxen
 
 Avlämningsskylten flyttades 1,9 meter mot bärgningens uppställningsplats. Närmaste skyltkant har nu 30 cm marginal till lackboxens körplan, uppmätt i Godot 4.8 RC 2. Den renderade spelvyn visar fri infart, och krock- och bärgningsscenariot passerade. [Foto av fristående verkstadsskylt intill en väg](https://www.boverket.se/globalassets/publikationer/dokument/2025/lov-och-anmalningsplikt.pdf#page=215).
+
+### Betongfabrikens materialfack
+
+Bakväggarna möter sidoväggarna kant i kant i de fyra materialfacken. Åtta överlapp försvann och placeringsrapporten gick från 61 till 53 möjliga överlapp för vägobjekt. En renderad spelvy kontrollerade hörnen vid sand och grus. Godot 4.8 RC 2 körde betongbilen till båda platserna och verifierade lastning, sparad last, leverans, kvitto och båda ballastcyklerna. [Foto av materialfack vid en betongfabrik](https://www.concrete.org/portals/0/files/pdf/webinars/ACI2018-Utah-Icev3.pdf#page=9).
