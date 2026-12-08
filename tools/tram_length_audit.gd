@@ -19,6 +19,7 @@ func run() -> void:
 	var half_wheelbase: float = tram.HALF_WHEELBASE*ratio
 	for route: Curve3D in [tram.track,tram.return_track]:
 		var max_angle := 0.0
+		var tightest_position := Vector3.ZERO
 		var overlapping_stations: Dictionary[String, bool] = {}
 		var span := route.get_baked_length()
 		var platforms: Array[AABB] = []
@@ -29,7 +30,10 @@ func run() -> void:
 			var offset := sample*.25
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
-			max_angle = maxf(max_angle,first.basis.z.angle_to(second.basis.z))
+			var angle := first.basis.z.angle_to(second.basis.z)
+			if angle > max_angle:
+				max_angle = angle
+				tightest_position = first.origin.lerp(second.origin,.5)
 			var reach: float = tram.CAB_REACH*ratio
 			# Sample the sides of the end-car envelope at platform height.
 			for longitudinal in [-reach, -reach*.5,0.0,reach*.5,reach]:
@@ -38,7 +42,7 @@ func run() -> void:
 					for i in platforms.size():
 						if platforms[i].has_point(point):
 							overlapping_stations[tram.STATION_NAMES[i]] = true
-		print("%s, %.1f m: largest sampled joint angle %.1f degrees; platform intersections: %s" % [
+		print("%s, %.1f m: largest sampled joint angle %.1f degrees near %s; platform intersections: %s" % [
 			"Main route" if route == tram.track else "Return route",
-			span,rad_to_deg(max_angle),overlapping_stations.keys()])
+			span,rad_to_deg(max_angle),tightest_position,overlapping_stations.keys()])
 	game._finish_quit(false)

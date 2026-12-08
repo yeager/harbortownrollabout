@@ -162,13 +162,17 @@ func _build_track() -> void:
 	# The inner track makes room for the island platforms without moving the road lanes.
 	var length := street_axis.get_baked_length()
 	var count := ceili(length/.75)
+	var station_offsets := PackedFloat32Array()
+	for stop: Vector2 in STATION_CENTRES:
+		station_offsets.append(street_axis.get_closest_offset(Vector3(stop.x,.04,stop.y)))
 	for i in range(count+1):
-		var pose := _track_pose(length*(count-i)/count,street_axis)
+		var offset := length*(count-i)/count
+		var pose := _track_pose(offset,street_axis)
 		var shift := 0.0
-		for stop: Vector2 in STATION_CENTRES:
-			var along := absf(pose.origin.x-stop.x)
-			var across := absf(pose.origin.z-stop.y)
-			var platform_blend := (1.0-smoothstep(PLATFORM_END+.75,PLATFORM_END+14.0,along)) * (1.0-smoothstep(.03,7.0,across))
+		for station_offset in station_offsets:
+			var from_stop := wrapf(offset-station_offset,-length*.5,length*.5)
+			var beyond_deck := maxf(from_stop+PLATFORM_START,-from_stop-PLATFORM_END)
+			var platform_blend := 1.0-smoothstep(.75,11.0,beyond_deck)
 			shift = maxf(shift,(PLATFORM_TRACK_SPACING-TRACK_OFFSET)*platform_blend)
 		return_track.add_point(pose.origin + pose.basis.x * shift)
 

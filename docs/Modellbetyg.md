@@ -102,6 +102,8 @@ En 30,8 m lång tredelad provmodell placerades på de förlängda plattformarnas
 
 Västra torgets hållplats flyttades 10 m västerut så att plattformen ligger längre från kurvan. Efter flytten gav punktprovet inga plattformsträffar på något spår och den största uppmätta ledvinkeln på returspåret sjönk från 63,9° till 56,6°. Provvagnen med full längd behöver fortfarande en färdig vagnskorg och ett körprov. [Region Stockholms princip om hållplatser på rakspår](https://www.regionstockholm.se/4a4a13/contentassets/17e162413c004fc692623688c9ada7d4/gestaltningsprogram-tvarbanan-till-helenelund-version-2.0.pdf#page=31).
 
+Returspårets sidoförskjutning följer nu avståndet längs spåret från respektive plattformsände. Den börjar avta tidigare på sidan med rampen, där gångytan slutar närmare stoppunkten. Det sänkte provvagnens största ledvinkel på returspåret från 56,6° till 52,4°. Den uppstod i nordvästra kurvan väster om Verkstadstorget. Punktprovet gav inga plattformsträffar. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
