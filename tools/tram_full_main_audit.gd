@@ -1,5 +1,5 @@
 extends SceneTree
-## Check player controls and boarding on the default full-length tram.
+## Check driving, boarding and checkpoints using a fresh XDG_DATA_HOME.
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -9,6 +9,10 @@ func fail(reason: String) -> void:
 	quit(1)
 
 func run() -> void:
+	var save_path := preload("res://l10n/localization.gd").SETTINGS_PATH
+	if FileAccess.file_exists(save_path):
+		fail("Use a fresh XDG_DATA_HOME so this audit cannot overwrite an existing profile.")
+		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
@@ -20,14 +24,6 @@ func run() -> void:
 	tram.stop_at_station(0)
 	var route: Curve3D = tram.track
 	var route_length := route.get_baked_length()
-	var old_from := route.get_closest_offset(tram.stations[0].position)
-	var old_to := route.get_closest_offset(tram.stations[1].position)
-	var old_position := fposmod(old_from + .5 * fposmod(old_to - old_from, route_length), route_length)
-	var resumed: float = tram.restore_trip_distance(old_position, false)
-	var expected: float = fposmod(tram.stops[0] + .5 * fposmod(tram.stops[1] - tram.stops[0], route_length), route_length)
-	if not is_equal_approx(resumed, expected):
-		fail("An older save did not preserve progress between stops.")
-		return
 	tram.advance(1.0, true, 1.0, 0.0)
 	if game.tram_mode != 2 or tram.open_station() != 0:
 		fail("Driving mode did not start at an open A35 platform.")
@@ -56,4 +52,49 @@ func run() -> void:
 		fail("The player could not reboard into the full-length saloon.")
 		return
 	print("Drove %.1f m in the A35, served four stops, exited and reboarded." % covered)
+	# Save a trip between the last and first stops, then load it into a fresh game.
+	var next_stop := 0
+	var previous: int = tram.stops.size() - 1
+	var progress := .43
+	var expected := route_position(tram.stops[previous], tram.stops[next_stop], progress, route_length)
+	tram.next_stop = next_stop
+	tram.distance = expected
+	tram.dwell = 0.0
+	tram.velocity = 3.25
+	game._save_checkpoint()
+	var profile: String = game._profile_section()
+	var config := ConfigFile.new()
+	if config.load(save_path) != OK:
+		fail("The current A35 checkpoint was not saved to disk.")
+		return
+	var current: Dictionary = config.get_value(profile, "road_checkpoint")
+	if current.tram.get("full_length") != true:
+		fail("The current A35 checkpoint did not record its geometry.")
+		return
+	var legacy: Dictionary = current.duplicate(true)
+	legacy.tram.erase("full_length")
+	var old_from: Vector2 = tram.STATION_CENTRES[previous]
+	var old_to: Vector2 = tram.STATION_CENTRES[next_stop]
+	legacy.tram.distance = route_position(
+		route.get_closest_offset(Vector3(old_from.x, .04, old_from.y)),
+		route.get_closest_offset(Vector3(old_to.x, .04, old_to.y)), progress, route_length)
+	for checkpoint: Dictionary in [current, legacy]:
+		config.set_value(profile, "road_checkpoint", checkpoint)
+		if config.save(save_path) != OK:
+			fail("Could not write the A35 checkpoint fixture.")
+			return
+		game.free()
+		game = load("res://main.tscn").instantiate()
+		root.add_child(game)
+		game._resume_road_checkpoint()
+		tram = game.tram
+		if game.tram_mode != 1 or tram.next_stop != next_stop or absf(tram.distance - expected) > .01 \
+				or not is_equal_approx(tram.velocity, 3.25) or tram.open_station() != -1 \
+				or game.listener.get_parent() != tram.sections[1]:
+			fail("Could not resume the saved A35 passenger trip across the start of the loop.")
+			return
+	print("Current and legacy passenger checkpoints preserve route progress, speed and seat across the loop origin.")
 	game._finish_quit(false)
+
+func route_position(from: float, to: float, progress: float, span: float) -> float:
+	return fposmod(from + progress * fposmod(to - from, span), span)

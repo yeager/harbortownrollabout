@@ -917,7 +917,7 @@ func _build_full_main_train() -> void:
 	for index in stations.size():
 		var station := stations[index]
 		var deck := station.get_node("Island platform") as MeshInstance3D
-		stops[index] = track.get_closest_offset(to_local(deck.to_global(deck.get_aabb().get_center())))
+		stops[index] = _full_station_offset(index)
 		train.place(track, stops[index], span)
 		var doors := train.doors.doorway_centers_toward(deck.global_position)
 		for door in doors.size():
@@ -1515,18 +1515,22 @@ func crosses_boarding_edge(start: Vector3, finish: Vector3) -> bool:
 			return true
 	return false
 
+func _full_station_offset(index: int) -> float:
+	var deck := stations[index].get_node("Island platform") as MeshInstance3D
+	return track.get_closest_offset(to_local(deck.to_global(deck.get_aabb().get_center())))
+
 func restore_trip_distance(saved_distance: float, was_full_length: bool) -> float:
 	var span := track.get_baked_length()
 	if was_full_length == (full_main != null):
 		return fposmod(saved_distance, span)
 	var previous := posmod(next_stop - 1, stops.size())
-	var old_from := track.get_closest_offset(stations[previous].position)
-	var old_to := track.get_closest_offset(stations[next_stop].position)
+	var from_point: Vector2 = STATION_CENTRES[previous]
+	var to_point: Vector2 = STATION_CENTRES[next_stop]
+	var old_from := track.get_closest_offset(Vector3(from_point.x, .04, from_point.y))
+	var old_to := track.get_closest_offset(Vector3(to_point.x, .04, to_point.y))
 	if was_full_length:
-		var from_deck := stations[previous].get_node("Island platform") as MeshInstance3D
-		var to_deck := stations[next_stop].get_node("Island platform") as MeshInstance3D
-		old_from = track.get_closest_offset(to_local(from_deck.global_position))
-		old_to = track.get_closest_offset(to_local(to_deck.global_position))
+		old_from = _full_station_offset(previous)
+		old_to = _full_station_offset(next_stop)
 	var progress := clampf(fposmod(saved_distance - old_from, span) / fposmod(old_to - old_from, span), 0.0, 1.0)
 	return fposmod(stops[previous] + progress * fposmod(stops[next_stop] - stops[previous], span), span)
 

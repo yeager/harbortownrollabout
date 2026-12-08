@@ -28339,6 +28339,8 @@ func _valid_checkpoint(saved: Variant) -> bool:
 			return false
 		if saved.tram.has("velocity") and (not _checkpoint_fields(saved.tram, {"velocity": TYPE_FLOAT}) or saved.tram.velocity < 0 or saved.tram.velocity > 7.0):
 			return false
+		if saved.tram.has("full_length") and not saved.tram.full_length is bool:
+			return false
 		if saved.tram.has("driver_exit_requested") and not saved.tram.driver_exit_requested is bool:
 			return false
 	if saved.has("quests"):

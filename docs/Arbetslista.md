@@ -8,7 +8,7 @@
 
 - [x] Koppla A35-vagnarnas vita frontljus och röda bakljus till färdriktningen och frontstrålkastarna till mörkerläget. Godot 4.8 RC 2 verifierade båda vagnarna i dagsljus och mörker. [Körprov](../tools/tram_full_return_audit.gd).
 
-- [x] Använd A35-fullängdsvagnen även på huvudslingan vid normal spelstart. Äldre sparade spårvagnsresor behåller sitt nästa stopp och sin framdrift mellan hållplatserna. [Körprov](../tools/tram_full_main_audit.gd).
+- [x] Använd A35-fullängdsvagnen även på huvudslingan vid normal spelstart. Provet laddade både en ny och en äldre spelprofil från disk och verifierade nästa hållplats, läge, fart och passagerarplats på sträckan från sista till första hållplatsen. [Körprov](../tools/tram_full_main_audit.gd).
 
 - [x] Prova A35-fullängdsvagnen i körläget på huvudslingan. Godot bekräftade ett helt varv med fyra stopp samt avstigning och återombordstigning. [Körprov](../tools/tram_full_main_audit.gd).
 
