@@ -137,6 +137,7 @@ func _door_window(side: int, direction: int, leaf: Node3D) -> void:
 func _build_track() -> void:
 	var corners := PackedVector3Array()
 	var outer_corners := PackedVector3Array()
+	var return_axis := Curve3D.new()
 	for corner in [
 		[Vector2(WEST+RADIUS,SOUTH-RADIUS),PI/2],
 		[Vector2(WEST+RADIUS,NORTH+RADIUS),PI],
@@ -144,12 +145,18 @@ func _build_track() -> void:
 		[Vector2(EAST-RADIUS,SOUTH-RADIUS),0.0]
 	]:
 		var centre: Vector2 = corner[0]
+		const RETURN_RADIUS_EXTRA := 7.0
+		var return_radius := RADIUS+RETURN_RADIUS_EXTRA
+		var return_centre := centre + Vector2(
+			1.0 if centre.x < (WEST+EAST)*.5 else -1.0,
+			1.0 if centre.y < (NORTH+SOUTH)*.5 else -1.0)*RETURN_RADIUS_EXTRA
 		for i in 17:
 			var angle: float = corner[1] + PI*.5*i/16
 			var radial := Vector3(cos(angle),0,sin(angle))
 			var origin := Vector3(centre.x,.04,centre.y)
 			corners.append(origin + radial * RADIUS)
 			outer_corners.append(origin + radial * (RADIUS + TRACK_OFFSET))
+			return_axis.add_point(Vector3(return_centre.x,.04,return_centre.y) + radial*return_radius)
 	# Keep the distance origin fixed for saved driving sessions.
 	var start := Vector3(-183,.04,SOUTH)
 	street_axis.add_point(start)
@@ -160,14 +167,16 @@ func _build_track() -> void:
 	street_axis.add_point(start)
 	track.add_point(start + Vector3.BACK * TRACK_OFFSET)
 	# The inner track makes room for the island platforms without moving the road lanes.
-	var length := street_axis.get_baked_length()
+	return_axis.add_point(start,Vector3.ZERO,Vector3.ZERO,0)
+	return_axis.add_point(start)
+	var length := return_axis.get_baked_length()
 	var count := ceili(length/.75)
 	var station_offsets := PackedFloat32Array()
 	for stop: Vector2 in STATION_CENTRES:
-		station_offsets.append(street_axis.get_closest_offset(Vector3(stop.x,.04,stop.y)))
+		station_offsets.append(return_axis.get_closest_offset(Vector3(stop.x,.04,stop.y)))
 	for i in range(count+1):
 		var offset := length*(count-i)/count
-		var pose := _track_pose(offset,street_axis)
+		var pose := _track_pose(offset,return_axis)
 		var shift := 0.0
 		for station_offset in station_offsets:
 			var from_stop := wrapf(offset-station_offset,-length*.5,length*.5)

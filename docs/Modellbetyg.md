@@ -106,6 +106,8 @@ Returspårets sidoförskjutning följer nu avståndet längs spåret från respe
 
 En kontroll med roterade rektanglar runt de långa ändvagnarna gav minsta uppmätta avstånd till plattform på 0,285 m längs huvudspåret och 0,206 m längs returspåret. När vagnarna provades i möte överlappade deras fotavtryck i den nordvästra kurvan väster om Verkstadstorget. Den minsta separationsprojektionen var −0,833 m. Mötet är ett geometriskt scenario med oberoende vagnslägen. Det behöver provas med den färdiga vagnens kaross och trafikstyrning innan fullängdsvagnen tas i bruk. [Mätverktyg i Godot](../tools/tram_length_audit.gd).
 
+Returspårets fyra grundkurvor har breddats från 12 till 19 m radie. Spårförskjutningen vid plattformarna läggs ovanpå grundkurvorna. Den största uppmätta ledvinkeln för provvagnen sjönk från 52,4° till 48,1°. Den minsta separationsprojektionen vid möte förbättrades från −0,833 till −0,179 m. Den återstående provkonflikten ligger öster om Verkstadstorget. Plattformarna var fria i provet. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [Referens om vagnens utrymme i kurvor](https://yarratrams.com.au/media/z22nde44/infrastructure-tram-track-design.pdf#page=14).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
