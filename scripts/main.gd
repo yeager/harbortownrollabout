@@ -14770,6 +14770,7 @@ func _build_depot() -> void:
 			_add_parked_wheel_chock(model,"All terrain tire*")
 			parked_fire_locker = FireLocker.new()
 			parked_fire_locker.fit(model)
+			preload("res://scripts/pumper_body_length.gd").fit(model)
 		for lamp in model.find_children("Flash*", "MeshInstance3D", true, false):
 			lamp.visible = false
 		if REPAINTABLE.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
@@ -16583,6 +16584,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		_fit_pumper_roof_hardware(model)
 		_finish_pumper_surfaces(model)
 		_fit_pumper_entry_steps(model)
+		preload("res://scripts/pumper_body_length.gd").fit(model)
 	elif scene_path in [VEHICLE_SCENES_ALL[DAM_PICKUP], "res://vehicles/traffic_suv_blue.glb", "res://vehicles/traffic_suv_silver.glb"]:
 		_fit_rear_plate_lamps(model)
 		if scene_path != VEHICLE_SCENES_ALL[DAM_PICKUP]:
@@ -22245,6 +22247,8 @@ func _load_vehicle_model() -> void:
 		if reverse_camera_lens:
 			_create_reverse_feed()
 			ladder_reverse_display.texture = reverse_feed.get_texture()
+	if vehicle_index == 2:
+		preload("res://scripts/pumper_body_length.gd").fit(vehicle_model)
 	player_half_size = _vehicle_half_size(ambulance, vehicle_model)
 	driven_turn_signals = TurnIndicators.new()
 	driven_turn_signals.fit(ambulance, vehicle_model, _model_bounds(ambulance, vehicle_model))

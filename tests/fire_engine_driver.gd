@@ -439,11 +439,27 @@ func check_driver() -> void:
 func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
 	const REFERENCE_LENGTH := 8.10
 	var bounds: AABB = game._model_bounds(truck, game.vehicle_model)
-	var proposed := bounds
-	# Keep the cab at the same stop line and allow extra length at the rear.
-	proposed.size.z = maxf(proposed.size.z, REFERENCE_LENGTH)
+	if absf(bounds.size.z - REFERENCE_LENGTH) > .015:
+		printerr("Pumper exterior length differs from the reference: ", bounds.size.z)
+		return false
+	var tires: Array[Node] = game.vehicle_model.find_children("All terrain tire*", "MeshInstance3D", true, false)
+	if tires.size() != 4:
+		printerr("The two-axle pumper needs four outer tires")
+		return false
+	var first_axle := INF
+	var last_axle := -INF
+	for tire: MeshInstance3D in tires:
+		var tire_bounds := (truck.global_transform.affine_inverse() * tire.global_transform) * tire.get_aabb()
+		if absf(tire_bounds.size.y - tire_bounds.size.z) > .015:
+			printerr("Pumper body extension distorted a tire: ", tire.name)
+			return false
+		first_axle = minf(first_axle, tire_bounds.get_center().z)
+		last_axle = maxf(last_axle, tire_bounds.get_center().z)
+	if absf(last_axle - first_axle - 4.865) > .02:
+		printerr("Unexpected distance between the pumper axles: ", last_axle - first_axle)
+		return false
 	var to_station := station.global_transform.affine_inverse() * truck.global_transform
-	var parked := to_station * proposed
+	var parked := to_station * bounds
 	var toward_exit := station.to_local(truck.global_position + Vector3.FORWARD * 15.0) - station.to_local(truck.global_position)
 	var swept := parked.merge(AABB(parked.position + toward_exit, parked.size))
 	var side_gap := INF
@@ -474,8 +490,8 @@ func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
 	if not is_finite(side_gap) or not is_finite(headroom) or not is_finite(rear_gap):
 		printerr("Could not measure the pumper bay side, roof and rear clearances")
 		return false
-	print("Pumper centre bay: model length %.3f m, %.2f m envelope has %.3f m side, %.3f m overhead, %.3f m rear clearance." %
-		[bounds.size.z, proposed.size.z, side_gap, headroom, rear_gap])
+	print("Pumper centre bay: %.3f m length, %.3f m wheelbase, %.3f m side, %.3f m overhead and %.3f m rear clearance." %
+		[bounds.size.z, last_axle - first_axle, side_gap, headroom, rear_gap])
 	return true
 
 func check_ladder_driving_clearance(game, station: Node3D) -> bool:

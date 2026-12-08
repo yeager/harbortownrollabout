@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Släckbil 711 | 98/100 | Form 23/25, konstruktion 25/25, ytor 20/20, detaljer 20/20, spelvy och funktion 10/10 |
+| Släckbil 711 | 99/100 | Form 24/25, konstruktion 25/25, ytor 20/20, detaljer 20/20, spelvy och funktion 10/10 |
 
 Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
 
@@ -35,7 +35,9 @@ Hyttens fyra stolar har golvförankrade skenor, separata underreden och synliga 
 
 Dubbelhyttens fyra dörrar har formade, mörka innerpaneler med armstöd och grepphandtag. Panelerna följer dörrarnas form under sidorutorna. De granskades från förarplatsen i Godot. Brandstationsprovet och provet av utrustningsluckan passerade. Ytor höjs från 19 till 20 av 20. [Reservdelsbilder av den invändiga dörrbeklädnaden](https://autoline.info/-/sale/doors/truck-tractor/Scania--26090309553062180100).
 
-Brandstationsprovet mäter spelbilens längd till 7,476 m. En provvolym på 8,10 m med befintlig bredd och höjd samt längdtillägget bakom hytten har cirka 67 cm sidomarginal, 110 cm fri höjd och 12 cm till närmaste bakre hinder vid rak in- och utkörning genom mittporten. Mätningen avser fasta stationsobjekt. Modellbetyget ligger kvar på 98/100 i väntan på en ombyggd sidoprofil. [Referensfordonets registrerade längd](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530).
+Före förlängningen mätte brandstationsprovet spelbilens längd till 7,476 m. En provvolym på 8,10 m med befintlig bredd och höjd samt längdtillägget bakom hytten har cirka 67 cm sidomarginal, 110 cm fri höjd och 12 cm till närmaste bakre hinder vid rak in- och utkörning genom mittporten. Mätningen avser fasta stationsobjekt. [Referensfordonets registrerade längd](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530).
+
+Spelmodellen är nu 8,10 m lång. Av de 624 mm som lagts till bakom hytten ligger 345 mm framför bakaxeln och 279 mm bakom den. Den nya hjulbasen mäter 4,865 m i Godot. Bakaxeln flyttades med hjulhusen och däcken har kvar sin runda profil. Garageprovet mäter den faktiska karossen och bekräftar 67 cm sidomarginal, 110 cm fri höjd och 12 cm till närmaste bakre hinder vid rak in- och utkörning. Form höjs från 23 till 24 av 25. Karossbredden behöver en egen jämförelse, eftersom spelets registrerade yttermått omfattar backspeglarna. [Referensfordonets registrerade karossmått](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530).
 
 
 ## Kranbil med arbetskorg
