@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Granska det justerade returspåret visuellt och bygg en sammanhängande gräsyta i spårreservatet. De mörka skarvarna i kurvan försvann i Godot. Spårvägsprovet passerade. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
+
 - [x] Ge två fullängdsvagnar geometrisk mötesfrigång genom att öka spåravståndet mellan hållplatserna. Minsta separationsprojektion i Godot-provet var 0,187 m. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 
 - [x] Prova fullängdsvagnens exporterade karosskonturer mot plattformsdäcken. Karosserna går minst 50 mm över däcket där konturerna överlappar i plan. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).

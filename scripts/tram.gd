@@ -283,18 +283,7 @@ func _build_trackbed() -> void:
 	var world := get_parent()
 	var porcelain: StandardMaterial3D = world._material(Color("#d4ceba"), .46)
 	var length := track.get_baked_length()
-	var grass: Array[Transform3D] = []
-	# Cover the full reservation between the road lanes, including both tracks.
-	# Crossing asphalt and pedestrian paving sit above this surface.
-	var median_length := street_axis.get_baked_length()
-	var median_segments := ceili(median_length / 1.1)
-	for i in median_segments:
-		var start := street_axis.sample_baked(median_length * i / median_segments)
-		var end := street_axis.sample_baked(median_length * (i + 1) / median_segments)
-		var heading := Basis.looking_at(start.direction_to(end))
-		var span := start.distance_to(end) + .25
-		grass.append(Transform3D(heading.scaled_local(Vector3(8.15,.06,span)),
-			(start + end) * .5 - Vector3.UP * .062))
+	_build_grass_reservation(world.soil_finish)
 	var wires: Array[Transform3D] = []
 	var count := ceili(length/1.1)
 	for i in count:
@@ -346,8 +335,35 @@ func _build_trackbed() -> void:
 		var heading := Basis.looking_at(from.direction_to(to))
 		var span := from.distance_to(to)+.055
 		wires.append(Transform3D(heading.scaled_local(Vector3(.027,.03,span)), (from+to)*.5+Vector3.UP*4.2))
-	_rail_batch("Grass reservation", grass, world.soil_finish)
 	_rail_batch("Contact wire", wires, world._material(Color("#464e4c")))
+
+func _build_grass_reservation(finish: Material) -> void:
+	# Join the offset edges at every section so the grass has no seams in bends.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(finish)
+	var length := street_axis.get_baked_length()
+	var segments := ceili(length/1.1)
+	for index in range(segments+1):
+		var offset := length*(index%segments)/segments
+		var point := street_axis.sample_baked(offset) - Vector3.UP*.032
+		var before := street_axis.sample_baked(fposmod(offset-.2,length))
+		var after := street_axis.sample_baked(fposmod(offset+.2,length))
+		var right := Basis.looking_at(before.direction_to(after)).x
+		for side in [-1,1]:
+			var edge: Vector3 = point+right*(4.075*side)
+			surface.set_normal(Vector3.UP)
+			surface.set_uv(Vector2(edge.x,edge.z))
+			surface.add_vertex(edge)
+		if index > 0:
+			var first := (index-1)*2
+			for vertex in [first,first+2,first+1,first+1,first+2,first+3]:
+				surface.add_index(vertex)
+	var grass := MeshInstance3D.new()
+	grass.name = "Grass reservation"
+	grass.mesh = surface.commit()
+	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grass)
 
 func _build_rail_profiles(route: Curve3D, length: float, count: int) -> void:
 	const CHUNK_SIZE := 22
