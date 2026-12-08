@@ -12,6 +12,26 @@ func verify() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var mall = game.shopping_center
+	var arcade := game.get_node("Glasgarden") as Node3D
+	for threshold in [
+		[mall, Vector3(0,0,-9.15), Vector3.BACK],
+		[mall, Vector3(0,0,9.15), Vector3.BACK],
+		[mall, Vector3(0,0,11.65), Vector3.BACK],
+		[mall, Vector3(17,0,0), Vector3.RIGHT],
+		[mall, Vector3(-17,0,0), Vector3.RIGHT],
+		[arcade, Vector3(0,0,5.5), Vector3.BACK],
+		[arcade, Vector3(0,0,8.66), Vector3.BACK],
+	]:
+		for offset in [-.10, .10]:
+			var sample: Vector3 = threshold[0].to_global(threshold[1] + threshold[2] * offset)
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y) < .02 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(Vector2(sample.x,sample.z)):
+					layers += 1
+			if layers != 1 or absf(game._foot_height(sample.x,sample.z)) > .008:
+				printerr("Gap, step or overlap at a shopping entrance: ", sample, ", layers: ", layers)
+				quit(1)
+				return
 	assert(game.walker.visible and mall.entrances.size() == 2)
 	assert(mall.find_children("Parking bay side stripe*", "MeshInstance3D", false, false).size() == 14)
 	assert(mall.find_children("Café service counter*", "MeshInstance3D", false, false).size() == 2)

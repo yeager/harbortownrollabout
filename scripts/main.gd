@@ -4591,8 +4591,12 @@ func _build_shopping_arcade() -> void:
 	var frame := Color("#33464c")
 	var glass := Color("#486c77")
 	var paving := Color("#b2aa97")
-	_make_driving_surface("Glasgården forecourt", Vector3(24.6,.12,3.8), Vector3(0,-.061,10.56), paving, false, arcade)
-	_make_driving_surface("Arcade paving", Vector3(24,.12,4.0), Vector3(0,-.061,7.4), paving, false, arcade)
+	var forecourt_edge := 8.66
+	var arcade_edge := 5.5
+	_make_driving_surface("Glasgården forecourt", Vector3(24.6,.12,3.8),
+		Vector3(0,-.061,forecourt_edge+1.9), paving, false, arcade)
+	_make_driving_surface("Arcade paving", Vector3(24,.12,forecourt_edge-arcade_edge),
+		Vector3(0,-.061,(arcade_edge+forecourt_edge)*.5), paving, false, arcade)
 	_make_box("Arcade upper storey", Vector3(24,3.86,14.4), Vector3(0,5.21,-1.7), brick, false, arcade)
 	_build_shopping_ground_floor(arcade, brick, frame)
 	_make_box("Arcade front parapet", Vector3(24.4,1.14,.35), Vector3(0,6.83,5.55), frame, false, arcade)

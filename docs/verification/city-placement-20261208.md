@@ -52,3 +52,7 @@ Grusunderlaget registreras en gång i spelets markhöjder. Asfaltlagrets yta akt
 ### Gårdsvägen till Kornvik
 
 Gårdsvägen möter betongverkets gård och spannmålsplanen vid deras kanter. Vägen från allén slutar vid gårdsvägens ytterkant. Skördeprovet kontrollerade höjd och antal ytlager i åtta punkter och levererade korn. Betongleveransprovet passerade också. Tillsammans med grusregistreringen minskade antalet ytkandidater från 23 till 19. [Bildreferens för en gård med betongplan och körväg](https://www.malsater.se/?deal_id=MDU5MnwwMDAwMDAwMDEyN3w1OA..&page_id=6&type=deal).
+
+### Entréytorna vid Glasgården och köpcentret
+
+Vid Glasgården möter gångpassagen entréplanens stenläggning och butiksgolvet kant i kant. Köpcentrumets båda entréterrasser och sidogångar slutar vid de angränsande ytorna. Parkeringens asfalt börjar vid främre terrassens kant. Godot kontrollerade höjd och antal ytlager i 14 punkter. Båda automatiska dörrarna öppnade i gångprovet, och tolv parkeringsplatser verifierades. Placeringsrapporten gick från 19 till 9 möjliga överlapp. [Entréer i marknivå i Nackas plan för Sickla köpkvarter](https://infobank.nacka.se/ext/bo_bygga/detaljplaner/laga_kraft/skannade_planer/2008_132.pdf#page=11).

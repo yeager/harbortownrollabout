@@ -1,5 +1,8 @@
 extends Node3D
 
+const FLOOR_HALF_WIDTH := 17.0
+const FLOOR_HALF_DEPTH := 9.15
+const FRONT_TERRACE_EDGE := 11.65
 const SITE := Vector3(-185,0,-78.2)
 const MAP_STOP := SITE + Vector3(15,0,18)
 const WALL_Z := 9.0
@@ -43,16 +46,20 @@ func build(town: Node3D) -> void:
 	masonry.set_shader_parameter("mortar", Color("#aa8f7e"))
 	timber = city._material(WOOD,.62,false,"wood")
 	_parking()
-	var floor := _floor("Shopping centre stone floor",Vector3(34,.16,18.3),Vector3(0,-.074,0),STONE)
+	var floor := _floor("Shopping centre stone floor",Vector3(FLOOR_HALF_WIDTH*2,.16,FLOOR_HALF_DEPTH*2),Vector3(0,-.074,0),STONE)
 	city._register_sheltered_floor(floor)
 	for side in [-1,1]:
 		_wall("Brick end wall",Vector3(.32,5.25,18),Vector3(side*16.85,2.625,0),BRICK)
 		_facade(float(side))
 		_entrance(float(side))
 	_build_promenade_shopfront_surrounds()
-	_floor("Quiet entrance terrace",Vector3(34,.14,3.8),Vector3(0,-.065,-10.9),STONE)
+	var quiet_terrace_edge := -12.8
+	_floor("Quiet entrance terrace",Vector3(FLOOR_HALF_WIDTH*2,.14,-FLOOR_HALF_DEPTH-quiet_terrace_edge),
+		Vector3(0,-.065,(quiet_terrace_edge-FLOOR_HALF_DEPTH)*.5),STONE)
+	var walk_outer_edge := 19.45
 	for side in [-1,1]:
-		_floor("Side walk to second entrance",Vector3(2.6,.14,23),Vector3(side*18.15,-.065,-.4),STONE)
+		_floor("Side walk to second entrance",Vector3(walk_outer_edge-FLOOR_HALF_WIDTH,.14,FRONT_TERRACE_EDGE+11.9),
+			Vector3(side*(walk_outer_edge+FLOOR_HALF_WIDTH)*.5,-.065,(FRONT_TERRACE_EDGE-11.9)*.5),STONE)
 	_box("Standing seam roof",Vector3(34.5,.29,18.7),Vector3(0,5.30,0),INK)
 	for x in range(-16,17):
 		_box("Folded roof seam",Vector3(.035,.058,18.55),Vector3(x,5.46,0),Color("#495958"))
@@ -287,8 +294,11 @@ func _pose_entrance(door: Entrance) -> void:
 
 func _parking() -> void:
 	var asphalt := Color("#53595d")
-	_floor("Shopping centre car park and driveway",Vector3(2*PARKING_HALF_WIDTH,.14,12.8),Vector3(0,-.072,15.4),asphalt)
-	_floor("Front pedestrian terrace",Vector3(34,.13,2.7),Vector3(0,-.060,10.30),STONE)
+	var parking_edge := 21.8
+	_floor("Shopping centre car park and driveway",Vector3(2*PARKING_HALF_WIDTH,.14,parking_edge-FRONT_TERRACE_EDGE),
+		Vector3(0,-.072,(FRONT_TERRACE_EDGE+parking_edge)*.5),asphalt)
+	_floor("Front pedestrian terrace",Vector3(FLOOR_HALF_WIDTH*2,.13,FRONT_TERRACE_EDGE-FLOOR_HALF_DEPTH),
+		Vector3(0,-.060,(FLOOR_HALF_DEPTH+FRONT_TERRACE_EDGE)*.5),STONE)
 	for bank in [-1,1]:
 		for i in 7:
 			var x: float = bank*(2.5+2.45*i)

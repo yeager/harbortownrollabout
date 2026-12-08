@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg entréytorna vid Glasgården och köpcentret kant i kant med gångar, golv och parkering. Godot 4.8 RC 2 kontrollerade 14 mätpunkter, båda automatdörrarna och tolv parkeringsplatser. [Placeringsgranskning](verification/city-placement-20261208.md#entréytorna-vid-glasgården-och-köpcentret).
+
 - [x] Registrera vägarbetets grusunderlag en gång och behåll det färdiga asfaltlagrets höjd efter omladdning. Placeringsrapporten visar nu vilka spelnoder som hör till varje möjlig ytkrock. [Placeringsgranskning](verification/city-placement-20261208.md#vägarbetets-grusunderlag).
 
 - [x] Anslut Kornviks gårdsväg kant i kant till betongverket, spannmålsplanen och vägen från allén. Godot 4.8 RC 2 kontrollerade åtta mätpunkter och verifierade en kornleverans. [Placeringsgranskning](verification/city-placement-20261208.md#gårdsvägen-till-kornvik).
