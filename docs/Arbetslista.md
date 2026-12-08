@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg servicegårdens infart i nivå med Västra allén vid östra spårvägskurvan. Godot-provet mätte körhöjden i 41 punkter. Både Quattro och tippbilen körde in, stannade och backade ut. [Placeringsgranskning](verification/city-placement-20261208.md#servicegårdens-infart-vid-spårvägskurvan).
+
 - [x] Dela vägytorna vid västra stadsdelens tvärgator och spårvägens vändkurvor så att asfalten möter alléns körbanekant. Vägnätet, spårvägen och signalerna verifierades i Godot 4.8 RC 2. [Placeringsgranskning](verification/city-placement-20261208.md#tvärgatorna-mellan-alléerna).
 
 - [x] Sänk passagen genom byggplatsens grind till körbanans nivå. Bulldozerbladet hade 66–68 mm frigång under passagen. Godot-provet kräver nu minst 25 mm och kontrollerar att gångytan bredvid grinden fortfarande går att använda.

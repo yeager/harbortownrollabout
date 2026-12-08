@@ -109,7 +109,10 @@ func build(world: Node3D) -> void:
 	_drain_pavement("Service yard",Vector3(40,.12,YARD_HALF_DEPTH*2),Vector3(0,-.078,0),VACUUM_DRAIN)
 	world._make_driving_surface("Bucket truck bay", Vector3(12,.12,12),
 		Vector3(BUCKET_BAY.x-SITE.x,-.078,BUCKET_BAY.y-SITE.z), Color.WHITE, false, self).material_override = world.road_finish
-	world._make_driving_surface("Service yard access", Vector3(SERVICE_ACCESS_HALF_WIDTH*2,.18,12), Vector3(SERVICE_ACCESS_X-SITE.x,-.024,-16),
+	var yard_front := SITE.z - YARD_HALF_DEPTH
+	world._make_driving_surface("Service yard access",
+		Vector3(SERVICE_ACCESS_HALF_WIDTH * 2, .12, yard_front - AVENUE_EDGE_Z),
+		Vector3(SERVICE_ACCESS_X - SITE.x, -.078, (AVENUE_EDGE_Z + yard_front) * .5 - SITE.z),
 		Color.WHITE, false, self).material_override = world.road_finish
 	_mark_parking_bay(-15.0)
 	for z in [4.85, 8.25]:

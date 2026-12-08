@@ -4878,14 +4878,19 @@ func _build_west_district() -> void:
 						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
+				var sidewalk_end := walk_end
+				var service_gate := WorkVehicleYard.SERVICE_ACCESS_X - WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH
+				if z == tram.SOUTH and side == 1 and service_gate > walk_start and service_gate < walk_end \
+						and WorkVehicleYard.SERVICE_ACCESS_X + WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH >= walk_end:
+					sidewalk_end = service_gate
 				var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
-				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < walk_end:
+				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < sidewalk_end:
 					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5
-					for span: Vector2 in [Vector2(walk_start, vacuum_gate-half_gate), Vector2(vacuum_gate+half_gate, walk_end)]:
+					for span: Vector2 in [Vector2(walk_start, vacuum_gate-half_gate), Vector2(vacuum_gate+half_gate, sidewalk_end)]:
 						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
-				var sidewalk := _make_driving_surface("West sidewalk", Vector3(walk_end-walk_start,.12,2.8), Vector3((walk_start+walk_end)*.5,.005,z+side*paving_offset), Color.WHITE)
+				var sidewalk := _make_driving_surface("West sidewalk", Vector3(sidewalk_end-walk_start,.12,2.8), Vector3((walk_start+sidewalk_end)*.5,.005,z+side*paving_offset), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if median: continue
 			for x in range(junction_x[i-1]+9,junction_x[i]-7,6):
