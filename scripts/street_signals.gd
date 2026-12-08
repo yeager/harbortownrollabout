@@ -559,6 +559,8 @@ var road_bezel_mesh: TorusMesh
 var road_lens_mesh: SphereMesh
 var walk_housing_mesh: ArrayMesh
 var walk_bezel: TorusMesh
+var walk_mount_plate: ArrayMesh
+var walk_mount_arm: ArrayMesh
 var housing_mesh: ArrayMesh
 var mount_spine_mesh: ArrayMesh
 var mount_saddle_mesh: ArrayMesh
@@ -640,7 +642,7 @@ func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
 	housing.name = "Walk signal enclosure"
 	housing.mesh = walk_housing_mesh
 	housing.position = at
-	mast.add_child(housing)
+	mast.add_child(housing, true)
 	var backing := lens(mast, at-Vector3.BACK*.008, Color("#252e2f"))
 	backing.name = "Walk signal aperture"
 	backing.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.065)
@@ -651,6 +653,41 @@ func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
 	rim.rotation.x = PI*.5
 	rim.position = at
 	mast.add_child(rim)
+
+func _fit_walk_signal_mount(mast: Node3D, at: Vector3) -> void:
+	if walk_mount_plate == null:
+		var steel: StandardMaterial3D = get_parent()._material(Color("#65716f"),.61)
+		steel.metallic = .36
+		walk_mount_plate = _moulded_signal_shell([
+			Vector3(.060,.023,-.010), Vector3(.065,.027,-.006),
+			Vector3(.065,.027,.006), Vector3(.060,.023,.010),
+		],.008)
+		walk_mount_plate.surface_set_material(0,steel)
+		walk_mount_arm = _moulded_signal_shell([
+			Vector3(.037,.011,-.014), Vector3(.043,.015,-.008),
+			Vector3(.043,.015,.057), Vector3(.031,.012,.075),
+		],.008)
+		walk_mount_arm.surface_set_material(0,steel)
+	var bracket := Node3D.new()
+	bracket.name = "Walk signal pole bracket"
+	bracket.position = at
+	mast.add_child(bracket,true)
+	var plate := MeshInstance3D.new()
+	plate.name = "Walk signal bracket plate"
+	plate.mesh = walk_mount_plate
+	bracket.add_child(plate)
+	var arm := MeshInstance3D.new()
+	arm.name = "Walk signal bracket arm"
+	arm.mesh = walk_mount_arm
+	bracket.add_child(arm)
+	for side in [-1,1]:
+		var bolt := MeshInstance3D.new()
+		bolt.name = "Walk signal bracket hex fixing"
+		bolt.mesh = mount_bolt_mesh
+		bolt.rotation.x = PI*.5
+		bolt.scale = Vector3(.59,.57,.59)
+		bolt.position = Vector3(side*.054,0,-.013)
+		bracket.add_child(bolt,true)
 
 func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) -> Array[Dictionary]:
 	var signals: Array[Dictionary] = []
@@ -678,7 +715,8 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		var signs: Array = []
 		for j in 2:
 			var panel_y := base_y+WALK_SIGNAL_GREEN_EDGE+ROAD_SIGNAL_APERTURE*.5+WALK_SIGNAL_PITCH*(1-j)
-			var panel := Vector3(0,panel_y,.187)
+			var panel := Vector3(0,panel_y,.265)
+			_fit_walk_signal_mount(mast, Vector3(0,panel_y+(.083 if j == 0 else -.083),.044))
 			_fit_walk_signal_module(mast, panel)
 			var figure := Node3D.new()
 			mast.add_child(figure)

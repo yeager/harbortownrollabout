@@ -106,6 +106,23 @@ func check() -> void:
 		if apertures.size() != 2:
 			fail("A pedestrian signal must have two separate apertures")
 			return
+		var enclosures := mast.find_children("Walk signal enclosure*", "MeshInstance3D", false, false)
+		var brackets := mast.find_children("Walk signal pole bracket*", "Node3D", false, false)
+		if enclosures.size() != 2 or brackets.size() != 2:
+			fail("A pedestrian signal must have two housings and two mounting brackets")
+			return
+		var pole := mast.get_node("Crossing pole") as MeshInstance3D
+		var pole_bounds := pole.global_transform * pole.get_aabb()
+		for index in 2:
+			var bracket: Node3D = brackets[index]
+			var plate := bracket.get_node("Walk signal bracket plate") as MeshInstance3D
+			var arm := bracket.get_node("Walk signal bracket arm") as MeshInstance3D
+			var enclosure := enclosures[index] as MeshInstance3D
+			if not pole_bounds.intersects(plate.global_transform * plate.get_aabb()) \
+					or not (arm.global_transform * arm.get_aabb()).intersects(enclosure.global_transform * enclosure.get_aabb()) \
+					or bracket.find_children("Walk signal bracket hex fixing*", "MeshInstance3D", false, false).size() != 2:
+				fail("A pedestrian signal mounting bracket must reach both the pole and the enclosure")
+				return
 		var green: MeshInstance3D = apertures[1]
 		var bounds := green.global_transform * green.get_aabb()
 		var pavement_y: float = game._surface_height(mast.global_position.x,mast.global_position.z)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Förse gångsignalen med separata stålbeslag och kontrollera att båda når från stolpen till signalhusen. [Modellbedömning 96/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
 - [x] Modellera gångsignalens separata hus och runda ljusöppningar. Mät den gröna ljusöppningens underkant från gångbanan och granska båda signalbilderna i spelet. [Modellbedömning 94/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
 - [x] Håll båda fordonsinfarter öppna när containerterminalen och serviceinfarten delar trottoar. Stadsgränsprovet mäter infart och gångbana på båda sidor om öppningen. [Referens för nivåövergång vid infart](https://www.lillaedet.se/download/18.63d4f4d4191e50b94cf9701/1727085427223/Trafikutredning.pdf#page=27).
 - [x] Anpassa vägsignalens hus till 250 × 750 mm och montera den gröna ljusöppningens underkant 2,30 m över körbanan. [Modellbedömning 99/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).

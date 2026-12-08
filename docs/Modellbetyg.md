@@ -37,9 +37,11 @@ Signalstolparna är 114 mm i diameter och står i markanpassade betongfundament 
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Gångsignal med två ljusfält | 94/100 | Silhuett 95/100, proportioner 98/100, material 94/100, exteriöra detaljer 83/100, funktion 100/100 |
+| Gångsignal med två ljusfält | 96/100 | Silhuett 95/100, proportioner 98/100, material 94/100, exteriöra detaljer 93/100, funktion 100/100 |
 
-Två separata signalhus i mörk polykarbonat har rundade hörn, runda ljusöppningar på 200 mm och separata fästringar. Den gröna ljusöppningens underkant sitter 2,30 m över gångbanan. Stolpen når upp bakom båda modulerna. Framsidan, baksidan och båda signalbilderna granskades i närbild. Den röda signalen granskades även från andra sidan gatan. Signalprovet i Godot 4.8 RC 2 kontrollerade måtten vid vanliga övergångsställen och vid spårvägen samt att gång- och vägtrafiken får rätt signal. Stolpbeslag, tätning och optikens ytstruktur återstår att detaljera. [Produktbilder för gångsignal med 200 mm öppningar](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x2GFS.pdf#page=1). [Transportstyrelsens föreskrifter, kapitel 5](https://www.transportstyrelsen.se/sv/om-oss/dina-rattigheter-lagar-och-regler/forfattningssamling/ts-foreskrifter-i-nummerordning/2014/?RuleNumber=2014%3A30&RulePrefix=TSFS).
+Två separata signalhus i mörk polykarbonat har rundade hörn, runda ljusöppningar på 200 mm och separata fästringar. Den gröna ljusöppningens underkant sitter 2,30 m över gångbanan. Stolpen når upp bakom båda modulerna. Framsidan, baksidan och båda signalbilderna granskades i närbild. Den röda signalen granskades även från andra sidan gatan. Signalprovet i Godot 4.8 RC 2 kontrollerade måtten vid vanliga övergångsställen och vid spårvägen samt att gång- och vägtrafiken får rätt signal. Tätningar och optikens ytstruktur återstår att detaljera. [Produktbilder för gångsignal med 200 mm öppningar](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x2GFS.pdf#page=1). [Transportstyrelsens föreskrifter, kapitel 5](https://www.transportstyrelsen.se/sv/om-oss/dina-rattigheter-lagar-och-regler/forfattningssamling/ts-foreskrifter-i-nummerordning/2014/?RuleNumber=2014%3A30&RulePrefix=TSFS).
+
+Två fasade stålbeslag med sexkantsfästen håller signalhusen på avstånd från stolpen. Jag granskade infästningarna bakifrån i Godot. Signalprovet kontrollerar att båda beslagen möter stolpen och respektive signalhus. [Montageritning för gångsignal med övre och nedre fästen](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x2GFS.pdf#page=1).
 
 ## Stadsbuss 74
 
