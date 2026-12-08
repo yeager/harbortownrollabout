@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg silornas tolv stålben på fotplåtarna och kontrollera anslutningen ner till betongen. [Modellgranskning](verification/city-placement-20261208.md#silornas-infästningar).
+
 - [x] Lägg monstertruckbanans stolpar på sina fundament och kontrollera att serviceplatsen går att köra igenom. [Placeringsgranskning](verification/city-placement-20261208.md#monstertruckbanans-stolpfundament).
 
 - [x] Lägg ambulanshallens väggar kant i kant med portpelarna och provkör patientöverlämningen. [Placeringsgranskning](verification/city-placement-20261208.md#ambulanshallens-port).

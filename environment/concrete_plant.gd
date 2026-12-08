@@ -229,8 +229,14 @@ func _beam(label: String, a: Vector3, b: Vector3, width: float, color: Color) ->
 	part.basis = Basis.looking_at(a.direction_to(b))
 
 func _silo(x: float, z: float) -> void:
+	const FOUNDATION_TOP := .145
+	const FOUNDATION_THICKNESS := .27
+	const GROUT_THICKNESS := .026
+	const PLATE_THICKNESS := .032
+	const LEG_TOP := 4.295
 	var origin := Vector3(x,0,z)
-	_wall("Silo foundation",Vector3(4.35,.27,4.35),origin+Vector3.UP*.01,Color("#9a9d94"))
+	_wall("Silo foundation", Vector3(4.35,FOUNDATION_THICKNESS,4.35),
+		origin + Vector3.UP * (FOUNDATION_TOP - FOUNDATION_THICKNESS * .5), Color("#9a9d94"))
 	_cylinder("Silo discharge cone",origin+Vector3.UP*3.06,.30,1.72,2.47,WHITE)
 	var valve := origin+Vector3.UP*1.72
 	_cylinder("Silo discharge valve body",valve,.307,.307,.158,BLUE)
@@ -257,14 +263,18 @@ func _silo(x: float, z: float) -> void:
 	_silo_fill_pipe(origin)
 	for sx in [-1,1]:
 		for sz in [-1,1]:
-			var foot := origin+Vector3(sx*1.22,.15,sz*1.22)
-			_wall("Silo steel leg",Vector3(.16,4.15,.16),foot+Vector3.UP*2.07,STEEL)
-			_box("Silo leg grout pad",Vector3(.41,.026,.41),foot+Vector3.UP*.008,
-				Color("#b2b0a1"))
-			_box("Silo leg anchor plate",Vector3(.385,.032,.385),foot+Vector3.UP*.036,STEEL)
+			var foot := origin + Vector3(sx * 1.22,FOUNDATION_TOP,sz * 1.22)
+			var plate_base := foot + Vector3.UP * GROUT_THICKNESS
+			var leg_base := plate_base + Vector3.UP * PLATE_THICKNESS
+			var leg_height := LEG_TOP - leg_base.y
+			_wall("Silo steel leg", Vector3(.16,leg_height,.16), leg_base + Vector3.UP * (leg_height * .5), STEEL)
+			_box("Silo leg grout pad", Vector3(.41,GROUT_THICKNESS,.41),
+				foot + Vector3.UP * (GROUT_THICKNESS * .5), Color("#b2b0a1"))
+			_box("Silo leg anchor plate", Vector3(.385,PLATE_THICKNESS,.385),
+				plate_base + Vector3.UP * (PLATE_THICKNESS * .5), STEEL)
 			for offset_x in [-.129,.129]:
 				for offset_z in [-.129,.129]:
-					var anchor := foot+Vector3(offset_x,.054,offset_z)
+					var anchor := leg_base + Vector3(offset_x,.001,offset_z)
 					_cylinder("Silo anchor washer",anchor,.041,.041,.011,Color("#4c5c61"))
 					var nut := _cylinder("Silo anchor nut",anchor+Vector3.UP*.019,
 						.030,.030,.028,Color("#879498"))

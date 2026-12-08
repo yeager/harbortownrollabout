@@ -100,3 +100,7 @@ Sidoväggarna slutar vid portpelarnas bakkant. Två överlapp försvann och plac
 ### Monstertruckbanans stolpfundament
 
 Serviceplatsens fyra pelare möter fundamenten. Startportalens två stolpar möter fotplåtarna, som i sin tur ligger an mot betongen. Åtta kontaktytor kontrollerades i Godot 4.8 RC 2 och båda konstruktionerna granskades i renderade spelvyer. Monstertruckscenariot provade serviceplatsen, lopprundan, hoppen och vinstpriset. Registerboxarna för körkollision går fortfarande ner under mark och kan därför mötas i placeringsrapporten. [Fotoreferens för fotplåtar och betongfundament](https://ceae.ku.edu/sites/ceae/files/documents/2024%20Structural%20Conf/BLDGS%20PM%201.05%20-%20Kanvinde%20-%20Column%20Base%20Connections.pdf#page=16).
+
+### Silornas infästningar
+
+Stålben, fotplåt, undergjutning och betongfundament möts kant i kant på samtliga tolv ben vid betongfabriken. Kontaktytorna mättes i Godot 4.8 RC 2 och infästningarna granskades i närbild. Betonglastningen, leveransen och de båda ballastcyklerna passerade. [Foton av siloben med bultade fotplåtar](https://www.eliteprecast.co.uk/gallery/silo-foundation-base-slabs).
