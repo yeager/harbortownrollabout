@@ -1651,7 +1651,14 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 		_box(parent, "Rear brake lens", Vector3(.12,.087,.015), Vector3(side*.976,.736,4.087), RED)
 		_box(parent, "Rear indicator lens", Vector3(.072,.087,.015), Vector3(side*.868,.736,4.087), AMBER)
 		_box(parent, "Rear reverse lens", Vector3(.142,.017,.015), Vector3(side*.934,.667,4.087), WHITE)
-	_round_lift_panel(parent.get_node("Dashboard"), .068)
+	var dashboard := parent.get_node("Dashboard") as MeshInstance3D
+	var dashboard_sections: Array[PackedVector3Array] = []
+	for section: Vector4 in [Vector4(-4.33,.96,1.39,1.475), Vector4(-4.30,1.01,1.36,1.509),
+			Vector4(-4.24,1.025,1.352,1.515), Vector4(-4.00,1.025,1.352,1.512),
+			Vector4(-3.95,.993,1.369,1.493), Vector4(-3.93,.957,1.398,1.459)]:
+		dashboard_sections.append(_lift_well_section(-section.y, section.y, section.z, section.w, section.x))
+	_fit_lift_section_mesh(dashboard, dashboard_sections)
+	dashboard.material_override = city._material(Color("#42484d"), .78, false, "rubber")
 	var cluster := parent.get_node("Instrument cluster") as MeshInstance3D
 	cluster.position.y += .074
 	cluster.mesh = cluster.mesh.duplicate()
@@ -1679,6 +1686,20 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 		_round_lift_panel(vent, .013)
 		for blade in 3:
 			_box(parent, "Vent louvre", Vector3(.128,.005,.006), Vector3(x*1.50,1.466+blade*.017,-3.894), STEEL)
+	var vent_panel := _box(parent, "Centre air vent panel", Vector3(.35,.076,.042),
+		Vector3(.035,1.479,-3.924), TIRE)
+	_round_lift_panel(vent_panel, .018)
+	for x in [-.054,.124]:
+		for blade in range(3):
+			_box(parent, "Centre vent louvre", Vector3(.130,.005,.009),
+				Vector3(x,1.461 + blade * .017,-3.900), FRAME)
+	_box(parent, "Centre vent divider", Vector3(.018,.057,.020), Vector3(.035,1.479,-3.904), FRAME)
+	var glovebox := _box(parent, "Passenger glovebox panel", Vector3(.51,.119,.047),
+		Vector3(.568,1.388,-3.924), Color("#353a3f"))
+	_round_lift_panel(glovebox, .019)
+	var latch := _box(parent, "Glovebox latch recess", Vector3(.108,.025,.014),
+		Vector3(.568,1.414,-3.896), TIRE)
+	_round_lift_panel(latch, .006)
 	for x in [-.61,-.43]:
 		var pedal := _box(parent, "Rubber pedal", Vector3(.095,.12,.028), Vector3(x,1.04,-4.05), TIRE)
 		pedal.rotation.x = -.35

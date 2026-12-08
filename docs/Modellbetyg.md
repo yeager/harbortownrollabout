@@ -5,7 +5,7 @@
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
 | Kranbil med arbetskorg, exteriör | 98/100 | Form 25/25, utformning 25/25, ytor 18/20, närbild 20/20, spelvy 10/10 |
-| Kranbil med arbetskorg, interiör | 98/100 | Form 23/25, utformning 25/25, ytor 20/20, närbild 20/20, spelvy 10/10 |
+| Kranbil med arbetskorg, interiör | 99/100 | Form 24/25, utformning 25/25, ytor 20/20, närbild 20/20, spelvy 10/10 |
 
 Spelvyer i Godot 4.8 RC 2 visar chassit med infälld arm och arbetslägen vid gatlyktan, trädet och kafétaket. Stödbenen rör sig i två steg. Armen har synlig cylinder och teleskopsektion och korgen har galler, halkskydd och en kontrollbox. Växlingen mellan körning och arbete går att spela genom telefonen.
 
@@ -26,6 +26,8 @@ Kupén fick formad instrumentpanel, separata instrumentringar, fungerande hastig
 
 
 Instrumenthuset har nu skalor för 0–120 km/h och 0–3 000 varv/min samt en digital fartvisning mellan mätarna. Varvtalsvisaren reagerar på gaspådrag och förenklade växlingar. Godot 4.8 RC 2 kontrollerade analoga visaren och den digitala farten vid stillastående och 60 km/h, visad fart vid backning och varvtalsrespons vid gaspådrag. Skärmbilden från förarplatsen bekräftar att båda skalorna och digitalvisningen syns ovanför ratten. [Förarvy i spelet](screenshots/model-survey/kranbil-forarvy.jpg) · [Reservdelsbilder av instrumentpanelen](https://www.schmidt-trucks.com/en/parts/44486727/mercedes-benz--a-967-446-48-21-instrumentenpaneel-mercedes-atego-euro-6.pdf#page=1) · [Instruktionsbok med skalor](https://www.fahrschule-oliverhuth.de/intern/Atego.pdf#page=36).
+
+Instrumentpanelens form följer vindrutan och rundas av mot kupén. Den har en matt ytstruktur, ett par mittventiler med separata spjäll och ett handskfack med nedsänkt lås. Panelen granskades från kupén och reglagen provades i Godot 4.8 RC 2. Formbetyget höjs från 23 till 24 av 25. Övergången från mittkonsolen till panelens undersida behöver fortfarande en mer sammanhängande form. [Kupéfoto i Atego-broschyren](https://xr793.com/wp-content/uploads/2022/12/2013-Mercedes-Benz-Atego-Construction-UK.pdf#page=8).
 
 
 Båda sätena har nu vävd klädsel, sidostöd, rundade nackstöd på stänger, glidskenor, veckade fjädringsbälgar och bälteslås. Den nya nedre bakväggen täcker öppningen mellan golv och bakstycke. Den invändiga panelen har en separat textilyta. Godot-provet jämför dynornas höjd med den tidigare sittytan, kontrollerar nackstödens frigång och provar handgrepp och golvkontakt för Axel och Alma. Stolsreglagen och bälteslåsen är modellerade detaljer. [Närbild av sätena](screenshots/model-survey/kranbil-saten.jpg) · [Klädsel och olika typer av fjädrande säten i Atego](https://www.mercedes-benz-trucks-koblenz.de/content/dam/retail/global/Mercedes-Benz-Trucks-Genuine-Accessories-Atego-Axor-de.pdf.coredownload.pdf#page=41) · [Förarstol som reservdel](https://smoods.online/marktplatz/teil/955586?baujahr=2018&hersteller=5084).
