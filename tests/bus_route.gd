@@ -922,6 +922,22 @@ func check_door_floor(body: Node3D) -> bool:
 	if floor_panel == null or sills.size() != 3:
 		printerr("The bus must have a saloon floor and three passenger door sills")
 		return false
+	var aisle := body.find_child("Saloon non-slip aisle", true, false) as MeshInstance3D
+	var liner := body.find_child("Saloon ceiling liner", true, false) as MeshInstance3D
+	var soffits := body.find_children("Saloon ceiling side liner*", "MeshInstance3D", true, false)
+	if aisle == null or liner == null or soffits.size() != 2:
+		printerr("A bus variant is missing its saloon finishes")
+		return false
+	var aisle_finish := aisle.material_override as ShaderMaterial
+	var floor_finish := floor_panel.material_override as ShaderMaterial
+	var liner_finish := liner.material_override as ShaderMaterial
+	var soffit_finish := soffits[0].material_override as ShaderMaterial
+	if aisle_finish == null or floor_finish == null or aisle_finish.shader != floor_finish.shader \
+			or aisle_finish.get_shader_parameter("aisle_tone") != 1.0 or liner_finish == null \
+			or soffit_finish == null or liner_finish.shader != soffit_finish.shader \
+			or liner_finish.get_shader_parameter("laminate_color") == soffit_finish.get_shader_parameter("laminate_color"):
+		printerr("The bus must distinguish slip-resistant flooring, ceiling liner and side trim")
+		return false
 	var body_space := body.global_transform.affine_inverse()
 	var floor_y := ((body_space * floor_panel.global_transform) * floor_panel.get_aabb()).end.y
 	for sill: MeshInstance3D in sills:

@@ -20314,9 +20314,33 @@ func _fit_bus_accessible_bay(model: Node3D) -> void:
 			Vector3(x, y, .05), Color("#d5aa40"), false, bay)
 
 
+func _fit_bus_saloon_finishes(model: Node3D, floor_finish: ShaderMaterial) -> void:
+	var aisle_finish := floor_finish.duplicate() as ShaderMaterial
+	aisle_finish.set_shader_parameter("aisle_tone",1.0)
+	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
+		Vector3(0,BUS_SALOON_FLOOR_Y+.006,-.31),Color.WHITE,false,model).material_override = aisle_finish
+	var ceiling_finish := ShaderMaterial.new()
+	ceiling_finish.shader = preload("res://environment/city_bus_ceiling.gdshader")
+	ceiling_finish.set_shader_parameter("laminate_color",Color("#d4d0c3"))
+	var soffit_finish := ceiling_finish.duplicate() as ShaderMaterial
+	soffit_finish.set_shader_parameter("laminate_color",Color("#b8bbae"))
+	soffit_finish.set_shader_parameter("laminate_roughness",.76)
+	_make_box("Saloon ceiling liner",Vector3(1.56,.032,8.02),
+		Vector3(0,2.918,-.46),Color.WHITE,false,model).material_override = ceiling_finish
+	for side in [-1,1]:
+		var soffit := _make_box("Saloon ceiling side liner %d" % side,Vector3(.28,.044,7.20),
+			Vector3(side*.87,2.88,-.39),Color.WHITE,false,model)
+		soffit.material_override = soffit_finish
+		_make_box("Saloon ceiling joint trim %d" % side,Vector3(.019,.024,7.20),
+			Vector3(side*.752,2.889,-.39),Color("#8b9088"),false,model)
+	for joint in [-3.02,-1.34,.42,2.04]:
+		_make_box("Saloon ceiling panel joint %.2f" % joint,Vector3(1.48,.002,.006),
+			Vector3(0,2.901,joint),Color("#b4b1a6"),false,model)
+
 func _fit_bus_exterior(model: Node3D) -> void:
 	var floor_finish := ShaderMaterial.new()
 	floor_finish.shader = preload("res://environment/city_bus_floor.gdshader")
+	_fit_bus_saloon_finishes(model, floor_finish)
 	var floor_panel := model.find_child("Passenger saloon floor",true,false) as MeshInstance3D
 	if floor_panel:
 		floor_panel.position.y = BUS_SALOON_FLOOR_Y - floor_panel.get_aabb().end.y
@@ -20953,13 +20977,7 @@ func _fit_bus_interior() -> void:
 	var handrail := Color("#eabc4e")
 	var lining := Color("#b5b7ad")
 	var rail_finish := _material(handrail,.42)
-	_make_box("Saloon ceiling liner",Vector3(1.56,.032,8.02),
-		Vector3(0,2.918,-.46),Color("#cfd0c6"),false,vehicle_model)
-	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
-		Vector3(0,BUS_SALOON_FLOOR_Y+.006,-.31),Color("#353d41"),false,vehicle_model)
 	for side in [-1,1]:
-		_make_box("Saloon ceiling side liner",Vector3(.28,.044,7.20),
-			Vector3(side*.87,2.88,-.39),lining,false,vehicle_model)
 		_make_box("Saloon overhead grab rail",Vector3(.037,.037,5.30),
 			Vector3(side*.50,2.55,-.58),handrail,false,vehicle_model)
 		for z in [-2.9,-1.23,.51,1.94]:
@@ -20986,7 +21004,7 @@ func _fit_bus_interior() -> void:
 		fitting.add_child(lamp)
 		lamp.position.y = -.045
 		lamp.rotation.x = -PI*.5
-		lamp.spot_range = 2.35
+		lamp.spot_range = 3.10
 		lamp.spot_angle = 51
 		lamp.light_color = Color("#fff4df")
 		bus_ceiling_lights.append(lamp)

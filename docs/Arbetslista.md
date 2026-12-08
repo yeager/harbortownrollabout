@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge stadsbussen matt taklaminat och kornigt halkskydd i mittgången. Granska kupén i dagsljus och mörker. [Modellbedömning 100/100](Modellbetyg.md#stadsbuss-74).
 - [x] Bind ihop stadsbussens takkant och övre fönsterband med en rundad list över dörrarna och runt alla fyra hörn. [Modellbedömning 99/100](Modellbetyg.md#stadsbuss-74).
 - [x] Modellera stadsbussens båda rattspakar och kontrollera rattfrigång med Axel och Alma. [Modellbedömning 98/100](Modellbetyg.md#stadsbuss-74).
 - [x] Förfina stadsbussens instrumentpanel med separata ytor, rundad knappsats och mörk beklädnad under panelen. [Modellbedömning 97/100](Modellbetyg.md#stadsbuss-74).

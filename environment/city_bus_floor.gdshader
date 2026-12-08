@@ -1,5 +1,7 @@
 shader_type spatial;
 
+uniform float aisle_tone : hint_range(0.0, 1.0) = 0.0;
+
 varying vec3 floor_position;
 varying float top_face;
 
@@ -23,6 +25,7 @@ void fragment() {
 	chip *= smoothstep(0.65, 0.98, top_face) * (1.0 - smoothstep(0.36, 0.83, width));
 	vec3 base = vec3(0.055, 0.066, 0.070);
 	vec3 fleck = mix(vec3(0.106, 0.125, 0.127), vec3(0.247, 0.267, 0.240), step(0.84, seed));
+	base = mix(base, vec3(0.087, 0.099, 0.105), aisle_tone);
 	ALBEDO = mix(base, fleck, chip);
 	ROUGHNESS = mix(0.89, 0.75, chip);
 }
