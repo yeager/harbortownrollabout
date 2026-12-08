@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera vägsignalens bakre anslutningslucka med packning och skruvar. Granska från baksidan i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Forma öglelåsets fäste och mothåll med rundade hörn och fasade kanter. Granska från låssidan i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Runda av de formgjutna gångjärnsöronen och granska övergångarna mot signalhus och lucka i Godot. Signal- och kollisionsproven passerade.
 - [x] Ge signalhus och luckor en fin struktur som tonas ned med avstånd. Granska materialet i närbild och från körbanan. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).

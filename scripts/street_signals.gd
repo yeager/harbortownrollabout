@@ -388,6 +388,35 @@ func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 		wing.rotation.x = side*.34
 		wing.material_override = steel
 
+func _fit_signal_terminal_cover(mast: Node3D, lamp_pos: Vector3) -> void:
+	if terminal_cover_mesh == null:
+		terminal_gasket_mesh = _moulded_signal_shell([
+			Vector3(.031,.050,-.004), Vector3(.031,.050,.003),
+		],.008)
+		terminal_gasket_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
+		terminal_cover_mesh = _moulded_signal_shell([
+			Vector3(.027,.047,-.010), Vector3(.030,.049,-.007),
+			Vector3(.030,.049,-.003), Vector3(.028,.047,-.001),
+		],.007)
+	var panel := Node3D.new()
+	panel.name = "Signal terminal access"
+	panel.position = lamp_pos + Vector3(.094,0,-.246)
+	mast.add_child(panel)
+	var gasket := MeshInstance3D.new()
+	gasket.mesh = terminal_gasket_mesh
+	panel.add_child(gasket)
+	var cover := MeshInstance3D.new()
+	cover.mesh = terminal_cover_mesh
+	cover.material_override = housing_finish
+	panel.add_child(cover)
+	for height in [-.034,.034]:
+		var screw := MeshInstance3D.new()
+		screw.mesh = mount_bolt_mesh
+		screw.scale = Vector3(.34,.24,.34)
+		screw.rotation.x = PI*.5
+		screw.position = Vector3(0,height,-.011)
+		panel.add_child(screw)
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 	_fit_vehicle_signal_mast(mast)
 	if visor_mesh == null:
@@ -447,6 +476,8 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		seal.mesh = cover_seal_mesh
 		mast.add_child(seal)
 		_fit_service_cover_hardware(mast, pos)
+		if not rail and j == 1:
+			_fit_signal_terminal_cover(mast, pos)
 		var bezel := MeshInstance3D.new()
 		bezel.name = "Signal lens retaining ring"
 		bezel.mesh = bezel_mesh if rail else road_bezel_mesh
@@ -499,6 +530,8 @@ var cover_latch_eye: TorusMesh
 var latch_anchor_mesh: ArrayMesh
 var latch_keeper_mesh: ArrayMesh
 var cover_hinge_lug: ArrayMesh
+var terminal_cover_mesh: ArrayMesh
+var terminal_gasket_mesh: ArrayMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
 var road_visor_mesh: ArrayMesh
