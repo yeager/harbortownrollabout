@@ -711,6 +711,38 @@ func _fit_walk_signal_mount(mast: Node3D, at: Vector3) -> void:
 		bolt.position = Vector3(side*.054,0,-.013)
 		bracket.add_child(bolt,true)
 
+func _fit_walk_signal_pole(mast: Node3D, base_y: float, with_luminaire: bool) -> AABB:
+	var world := get_parent()
+	const SIGNAL_POLE_HEIGHT := 2.79
+	const POLE_RADIUS := .045
+	var pole: MeshInstance3D = world._make_roadside_solid("Crossing pole",
+		Vector3(2*POLE_RADIUS,SIGNAL_POLE_HEIGHT,2*POLE_RADIUS),
+		Vector3.UP*(base_y+SIGNAL_POLE_HEIGHT*.5),Color("#737d7a"),false,mast)
+	var impact_bounds: AABB = world.roadside_solids.back()
+	var pole_top := 3.78 if with_luminaire else base_y+SIGNAL_POLE_HEIGHT
+	var tube := CylinderMesh.new()
+	tube.top_radius = POLE_RADIUS
+	tube.bottom_radius = POLE_RADIUS
+	tube.height = pole_top-base_y
+	tube.radial_segments = 24
+	pole.mesh = tube
+	pole.position.y = (base_y+pole_top)*.5
+	var aluminium: StandardMaterial3D = world._material(Color("#828e8d"),.49,false,"brushed")
+	aluminium.metallic = .44
+	pole.material_override = aluminium
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = .042
+	cap_mesh.bottom_radius = .047
+	cap_mesh.height = .015
+	cap_mesh.radial_segments = 24
+	var cap := MeshInstance3D.new()
+	cap.name = "Crossing pole cap"
+	cap.mesh = cap_mesh
+	cap.position.y = pole_top+.003
+	cap.material_override = world._material(Color("#4b5553"),.67)
+	mast.add_child(cap)
+	return impact_bounds
+
 func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) -> Array[Dictionary]:
 	var signals: Array[Dictionary] = []
 	for side in [-1,1]:
@@ -720,10 +752,7 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		mast.rotation.y = (-PI/2 if side==1 else PI/2) if east_west else (PI if side==1 else 0.)
 		var pavement_y: float = get_parent()._surface_height(mast.global_position.x, mast.global_position.z)
 		var base_y := pavement_y - mast.global_position.y
-		var pole_height := 2.79
-		get_parent()._make_roadside_solid("Crossing pole", Vector3(.09,pole_height,.09),
-			Vector3.UP*(base_y+pole_height*.5),Color("#737d7a"),false,mast)
-		var mast_bounds: AABB = get_parent().roadside_solids.back()
+		var mast_bounds := _fit_walk_signal_pole(mast, base_y, side == 1)
 		get_parent()._make_box("Crossing pole plinth", Vector3(.211, .058, .211),
 			Vector3(0, base_y + .009, 0), Color("#938f83"), false, mast)
 		get_parent()._make_box("Crossing pole foot plate", Vector3(.169, .021, .169),
@@ -733,7 +762,7 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 			get_parent()._make_box("Crossing pole anchor", Vector3(.021, .014, .021),
 				Vector3(corner.x, base_y + .065, corner.y), Color("#8e9793"), false, mast)
 		if side == 1:
-			_add_crossing_light(mast, center, base_y+pole_height)
+			_add_crossing_light(mast, center)
 		var signs: Array = []
 		for j in 2:
 			var panel_y := base_y+WALK_SIGNAL_GREEN_EDGE+ROAD_SIGNAL_APERTURE*.5+WALK_SIGNAL_PITCH*(1-j)
@@ -779,19 +808,19 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		breakable_masts.append(head)
 	return signals
 
-func _add_crossing_light(mast: Node3D, center: Vector3, pole_top: float) -> void:
+func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
 	var world := get_parent()
-	world._make_box("Crossing mast extension",Vector3(.09,3.78-pole_top,.09),
-		Vector3.UP*((3.78+pole_top)*.5),Color("#737d7a"),false,mast)
 	var bracket_color := Color("#505d5e")
-	world._make_box("Crossing luminaire mounting collar", Vector3(.121, .145, .122),
-		Vector3(0, 3.63, 0), bracket_color, false, mast)
+	var collar_finish: StandardMaterial3D = world._material(bracket_color,.57)
+	collar_finish.metallic = .32
+	var collar: MeshInstance3D = world._tube_between(mast,Vector3.UP*3.558,Vector3.UP*3.70,.060,collar_finish)
+	collar.name = "Crossing luminaire mounting collar"
 	var bracket: MeshInstance3D = world._make_box("Crossing luminaire support arm",
 		Vector3(.068, .068, .29), Vector3(0, 3.699, .131), bracket_color, false, mast)
 	bracket.rotation.x = -.24
 	for side in [-1, 1]:
 		world._make_box("Crossing bracket bolt", Vector3(.020, .031, .031),
-			Vector3(side * .063, 3.625, .02), Color("#9aa3a1"), false, mast)
+			Vector3(side * .058, 3.625, .02), Color("#9aa3a1"), false, mast)
 	world._make_box("Crossing luminaire",Vector3(.28,.12,.56),Vector3(0,3.75,.19),Color("#424b4c"),false,mast)
 	var diffuser = world._make_box("Crossing diffuser",Vector3(.22,.025,.34),Vector3(0,3.68,.26),Color.WHITE,false,mast)
 	diffuser.material_override = world.lamp_glass

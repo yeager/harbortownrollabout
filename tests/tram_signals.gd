@@ -112,6 +112,11 @@ func check() -> void:
 			fail("A pedestrian signal must have two housings and two mounting brackets")
 			return
 		var pole := mast.get_node("Crossing pole") as MeshInstance3D
+		var cap := mast.get_node_or_null("Crossing pole cap") as MeshInstance3D
+		if not pole.mesh is CylinderMesh or absf(pole.mesh.top_radius-.045) > .001 or cap == null \
+				or absf(pole.position.y+pole.get_aabb().end.y-cap.position.y) > .010:
+			fail("A pedestrian signal requires a round mast and fitted top cap")
+			return
 		var pole_bounds := pole.global_transform * pole.get_aabb()
 		for index in 2:
 			var bracket: Node3D = brackets[index]

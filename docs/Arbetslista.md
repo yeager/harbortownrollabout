@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera gångsignalens runda stolpe, topplock och infästning vid övergångsbelysningen. Signal- och kollisionsproven passerade. [Modellbedömning 99/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
 - [x] Ge gångsignalens linser gummitätningar och en optisk punktstruktur. Granska båda signalbilderna i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
 - [x] Förse gångsignalen med separata stålbeslag och kontrollera att båda når från stolpen till signalhusen. [Modellbedömning 96/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
 - [x] Modellera gångsignalens separata hus och runda ljusöppningar. Mät den gröna ljusöppningens underkant från gångbanan och granska båda signalbilderna i spelet. [Modellbedömning 94/100](Modellbetyg.md#gångsignal-vid-övergångsställe).
