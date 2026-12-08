@@ -115,14 +115,18 @@ func run() -> void:
 	assert(farm.driving and farm.harvested.is_empty())
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
+	for player in game.find_children("*", "AudioStreamPlayer3D", true, false):
+		player.stop()
+	for player in game.find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
 	game.queue_free()
-	await process_frame
+	await create_timer(.4).timeout
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	assert(game.wallet == coins_before_harvest + 15)
 	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	print("Combine boards, rolls forward and back on four wheels, harvests barley and delivers at Kornvik.")
-	quit()
+	game._finish_quit(false)
 
 func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW
