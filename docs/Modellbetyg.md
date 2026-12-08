@@ -23,6 +23,8 @@ Spelanpassning får 10/10 efter kontroll av bussrutten, passagerarna, förarvyn,
 
 Den historiska exteriörbedömningen på 81/100 använde fyra andra delbetyg. Helhetsbetyget ovan bygger på den aktuella spelmodellen och samma fem delbetyg som används för övriga fordon i dokumentet. [Exteriör och förarplats](https://www.bahnbus.at/technischedaten/Technische%20Daten%20_%20NICHT%20HOCHLADEN/Scania_Citywide_LF_range_tcm114-413299.pdf#page=2) · [Kupé och paneler](https://wikibus.blob.core.windows.net/sources2037/Scania%20PRESS%20info-%20Scania%20Citywide%20LF%20and%20LE.pdf#page=3) · [Planritning med yta för rullstol eller barnvagn](https://wikibus.blob.core.windows.net/sources2782/Scania%20Citywide%20LF.pdf#page=2).
 
+Strålkastarhusen har avsmalnande ytterhörn och fasade kanter som följer frontens rundning. Alla fyra projektorer granskades rakt och snett framifrån i Godot 4.8 RC 2. Betyget ligger kvar på 91/100. Karossens frontpanel och stötfångare behöver fortfarande mjukare övergångar. [Front och optik i tillverkarens pressmaterial](https://wikibus.blob.core.windows.net/sources2037/Scania%20PRESS%20info-%20Scania%20Citywide%20LF%20and%20LE.pdf#page=2).
+
 ## Akutläkarbil Volva HT-9
 
 | Modell | Nu | Delbetyg |

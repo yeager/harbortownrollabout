@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Forma stadsbussens strålkastarhus så att de följer frontens ytterhörn och håller projektorerna fria. [Modellgranskning och referens](Modellbetyg.md#stadsbuss-74).
 - [x] Passa in stadsbussens sidoväggar och fönsterlister och bedöm hela den aktuella modellen i Godot. [Modellbedömning 91/100](Modellbetyg.md#stadsbuss-74).
 - [x] Modellera stadsbussens rullstols- och barnvagnsplats mittemot mittdörren. Kontrollera fri uppställningsyta på körbar och parkerad buss. [Modellgranskning och referens](Modellbetyg.md#stadsbuss-74).
 - [x] Forma akutläkarbilens nedre instrumentpanel och fotutrymmesinsatser. Granska förarvyn och verifiera frigång mot ratten. [Modellbedömning 100/100](Modellbetyg.md#akutläkarbil-volva-ht-9).

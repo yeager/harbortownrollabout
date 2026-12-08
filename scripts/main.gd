@@ -19970,6 +19970,36 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+func _bus_headlamp_housing_mesh(side: float) -> ArrayMesh:
+	# Positive outline X points towards the outside corner on either side.
+	var outline := PackedVector2Array([
+		Vector2(-.239,-.062), Vector2(-.210,-.109), Vector2(.141,-.109),
+		Vector2(.232,-.069), Vector2(.247,.010), Vector2(.214,.083),
+		Vector2(.129,.116), Vector2(-.195,.106), Vector2(-.239,.084),
+	])
+	var rings: Array[PackedVector3Array] = []
+	for section: Vector2 in [Vector2(1,-.067), Vector2(1,.039), Vector2(.91,.053)]:
+		var ring := PackedVector3Array()
+		for index in outline.size():
+			var corner := outline[index if side > 0 else outline.size()-1-index]
+			var point := corner*section.x
+			ring.append(Vector3(side*point.x,point.y,section.y-maxf(point.x-.12,0)*.20))
+		rings.append(ring)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in outline.size():
+		var next := (index+1)%outline.size()
+		for band in rings.size()-1:
+			var rear := rings[band]
+			var front := rings[band+1]
+			for vertex: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
+				surface.add_vertex(vertex)
+		for vertex: Vector3 in [Vector3(0,0,-.067),rings[0][index],rings[0][next],
+				Vector3(0,0,.053),rings[2][next],rings[2][index]]:
+			surface.add_vertex(vertex)
+	surface.generate_normals()
+	return surface.commit()
+
 func _fit_bus_accessible_bay(model: Node3D) -> void:
 	var bay := Node3D.new()
 	bay.name = "Bus accessible bay"
@@ -20541,14 +20571,14 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	lamp_screw_mesh.material = hinge_finish
 	for pocket: MeshInstance3D in model.find_children("Wraparound headlamp pocket*", "MeshInstance3D", true, false):
 		pocket.position.z -= .025
-		pocket.scale.z *= .72
+		pocket.mesh = _bus_headlamp_housing_mesh(signf(pocket.position.x))
 		pocket.material_override = lamp_pocket_finish
 		for y in [-.081, .081]:
 			var screw := MeshInstance3D.new()
 			screw.name = "Headlamp pocket retaining screw"
 			screw.mesh = lamp_screw_mesh
 			screw.rotation.x = PI * .5
-			screw.position = Vector3(0, y, .056)
+			screw.position = Vector3(0, y, .055)
 			pocket.add_child(screw)
 	var optic_ring := TorusMesh.new()
 	optic_ring.inner_radius = .033
