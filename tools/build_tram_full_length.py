@@ -13,6 +13,7 @@ LENGTH = 30.8
 WIDTH = 2.65
 BODY_TOP = 3.22
 GANGWAY_GAP = 0.30
+GANGWAY_END_SLOPE = math.tan(math.radians(22.5))
 
 clear_scene()
 bpy.context.scene.unit_settings.system = "METRIC"
@@ -279,11 +280,12 @@ def make_gangway(y):
     rings = 13
     ring_size = len(outer)
     for index in range(rings):
-        span = GANGWAY_GAP + 0.022
-        ring_y = -span / 2 + span * index / (rings - 1)
+        along = 2 * index / (rings - 1) - 1
         inset = 0.955 if index % 2 else 1.0
-        vertices.extend((x * inset, ring_y, 1.585 + (z - 1.585) * inset) for x, z in outer)
-        vertices.extend((x, ring_y, z) for x, z in inner)
+        for contour, scale in ((outer, inset), (inner, 1.0)):
+            for x, z in contour:
+                extent = max(GANGWAY_GAP / 2 + 0.011, abs(x) * GANGWAY_END_SLOPE + 0.035)
+                vertices.append((x * scale, along * extent, 1.585 + (z - 1.585) * scale))
 
     for ring in range(rings):
         start = ring * ring_size * 2
@@ -309,7 +311,7 @@ def make_gangway(y):
     bellows = bpy.data.objects.new("Inter-car bellows", mesh)
     bpy.context.collection.objects.link(bellows)
     bellows.location.y = y
-    cube("Gangway bridge plate", (0, y, 0.444), (1.225, 0.322, 0.044),
+    cube("Gangway bridge plate", (0, y, 0.444), (1.225, 0.568, 0.044),
          saloon_floor, 0.009, bevel_segments=2)
 
 
@@ -337,9 +339,36 @@ for shell, doorway_y, sill_height in (
 ):
     fit_sliding_doors(shell, doorway_y, sill_height)
 
+def taper_gangway_end(shell, hinge_y, body_side):
+    # Keep every vertex on its own side of the bisector at 45 degrees.
+    width = 1.6
+    setback = width * GANGWAY_END_SLOPE + 0.020
+    footprint = [(-width, -0.6), (width, -0.6), (width, setback),
+                 (0.0, 0.020), (-width, setback)]
+    vertices = [(x, hinge_y + body_side * y, z)
+                for z in (0.0, 3.5) for x, y in footprint]
+    count = len(footprint)
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))]
+    for i in range(count):
+        following = (i + 1) % count
+        faces.append((i, following, following + count, i + count))
+    mesh = bpy.data.meshes.new("Gangway clearance cutter")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(dark)
+    edit = bmesh.new()
+    edit.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces)
+    edit.to_mesh(mesh)
+    edit.free()
+    cutter = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.collection.objects.link(cutter)
+    subtract_from_shell(shell, cutter)
+
+
 for side, end_body in ((-1, trailing_body), (1, leading_body)):
     joint_y = side * (5.2 + GANGWAY_GAP / 2)
-    for shell in (centre_body, end_body):
+    for shell, body_side in ((centre_body, -side), (end_body, side)):
+        taper_gangway_end(shell, joint_y, body_side)
         cut_opening(shell, "Saloon gangway portal", (0, joint_y, 1.544),
                     (1.30, 0.82, 2.198), 0.034)
     make_gangway(joint_y)

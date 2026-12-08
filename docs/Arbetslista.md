@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Forma in karossändarna vid båda lederna och kontrollera att karosserna går fria upp till ±45°. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Prova karossfrigången vid fullängdsvagnens leder. Första provade kontakt vid 13,75° i båda lederna och båda svängriktningarna. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Mät ledvinklar för fullängdsvagnens fyrboggilayout på båda spåren. Största provade vinkel var 43,0° på returspåret. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
