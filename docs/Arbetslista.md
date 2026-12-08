@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Öka avståndet mellan spåren utanför plattformarna och förläng övergångarna. Provet med långa ändvagnar visar positiv separationsprojektion vid möte. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Bredda returspårets fyra grundkurvor och mät frigången för två långa provvagnar. Den återstående möteskonflikten minskade till cirka 18 cm i provet. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Prova hela ändvagnarnas fotavtryck mot plattformar och mötande provvagnar. Godot-provet hittade en möteskonflikt i nordvästra kurvan. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Anpassa returspårets sidoförskjutning till plattformarnas båda ändar. Mätverktyget pekar ut kurvan med störst ledvinkel för den långa provvagnen. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
