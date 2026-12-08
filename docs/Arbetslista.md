@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Verifiera att gatunamnsskylten vid bilverkstaden står på gräset i hörnet mot Parkgatan och lämnar båda körinfarter fria. Parkeringsgången finns kvar i vägvisningen och har ingen gatunamnsskylt. Adressprovet kontrollerade 75 hörn och 75 unika adresser. Lackverkstads- och parkeringsproven passerade. [Kommunal referens för gatunamnsskyltar](https://vara.se/download/18.401d361956515ff8411ee5/1743060275536/Teknisk%20handbok%20Gatu-%20och%20Parkenheten%202025.pdf#page=33).
+
 - [x] Låt den parkerade matbilens märkning vid disken och mot gatan följa spelspråket. Tre skyltar verifierades i sju språk. Båda sidor granskades på tyska i Godot. Exporten behöll 109 003 trianglar och 21 material. Blender kontrollerade de tre skyltarnas UV-ytor och normaler. De friliggande bokstäverna är avsiktliga. [Bildreferens för text vid serveringsluckan](https://www.flott.se/).
 
 - [x] Låt PgUp och PgDown styra höjden även i yttre fordonsvyer. Provbilen nådde 0,8–16 meter över sitt origo på plan väg. Godot 4.8 RC 2 provade höjdreglagen på väg, till fots, på vatten och vid spårvagnen, samt att bilens förarvy och telefonen behöll sina reglage. [Hög bilkamera](verification/kamera-bil-hog.jpg) · [Låg bilkamera](verification/kamera-bil-lag.jpg).
