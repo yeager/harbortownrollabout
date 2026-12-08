@@ -17,11 +17,14 @@ GANGWAY_END_SLOPE = math.tan(math.radians(22.5))
 
 clear_scene()
 bpy.context.scene.unit_settings.system = "METRIC"
-blue = material("Baltic blue enamel", (0.015, 0.24, 0.49), 0.0, 0.31)
+blue = material("A35 blue enamel", (0.025, 0.115, 0.36), 0.0, 0.31)
 silver = material("Pearl grey enamel", (0.63, 0.69, 0.72), 0.0, 0.37)
 dark = material("Rubber skirt", (0.025, 0.032, 0.036), 0.0, 0.67)
 glazing_study = material("Glazing area study", (0.025, 0.055, 0.069), 0.12, 0.25)
-door_blue = material("Bright blue door enamel", (0.012, 0.32, 0.61), 0.0, 0.31)
+door_blue = blue
+side_glass = material("Tinted saloon glazing", (0.038, 0.073, 0.092), 0.0, 0.17)
+side_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = 0.48
+side_glass.surface_render_method = "DITHERED"
 saloon_floor = material("Slate saloon floor", (0.18, 0.21, 0.22), 0.0, 0.80)
 saloon_lining = material("Warm saloon lining", (0.72, 0.72, 0.65), 0.0, 0.66)
 
@@ -65,10 +68,8 @@ def make_section(name, centre_y, stations, cab_end=0):
             faces.append((a, b, b + ring_size, a + ring_size))
             height = (profile[index][1] + profile[next_index][1]) / 2
             finish = 2 if height < 0.49 else 0
-            if height > 2.68:
+            if height > 2.88:
                 finish = 1
-            elif 1.45 < height < 2.55:
-                finish = 3
             finishes.append(finish)
 
     for section in (0, len(stations) - 1):
@@ -336,9 +337,32 @@ hollow_saloon(centre_body, centre_floor)
 hollow_saloon(trailing_body, [(-y, height) for y, height in reversed(leading_floor)])
 
 for shell, doorway_y, sill_height in (
-    (leading_body, 8.3, 0.76), (centre_body, 0.0, 0.46), (trailing_body, -8.3, 0.76),
+    (leading_body, 9.6, 0.76), (centre_body, 0.0, 0.46), (trailing_body, -9.6, 0.76),
 ):
     fit_sliding_doors(shell, doorway_y, sill_height)
+
+def fit_saloon_windows(shell, spans):
+    """Cut the saloon apertures and set tinted glass inside the blue mullions."""
+    for side in (-1, 1):
+        for start, end in spans:
+            center_y = (start + end) / 2
+            width = end - start
+            cut_opening(shell, "Saloon window aperture", (side * 1.27, center_y, 1.96),
+                        (0.60, width, 1.02), 0.058)
+            cube("Recessed saloon glazing", (side * 1.275, center_y, 1.96),
+                 (0.021, width + 0.020, 1.04), side_glass, 0.009, shell,
+                 bevel_segments=2)
+
+
+# The floor plan places the end doors 5.8 m from the noses and 9.6 m
+# from the middle door. Place the window bays between those openings.
+end_windows = [(6.05, 7.32), (7.43, 8.78), (10.40, 11.19), (11.31, 12.80)]
+middle_half_windows = [(0.80, 1.60), (1.72, 3.24), (3.36, 4.17)]
+fit_saloon_windows(leading_body, end_windows)
+fit_saloon_windows(trailing_body, [(-end, -start) for start, end in end_windows])
+fit_saloon_windows(centre_body, middle_half_windows +
+                   [(-end, -start) for start, end in middle_half_windows])
+
 
 def taper_gangway_end(shell, hinge_y, body_side):
     # Keep every vertex on its own side of the bisector at 45 degrees.
