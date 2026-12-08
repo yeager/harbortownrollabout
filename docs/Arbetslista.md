@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt PgUp och PgDown styra höjden även i yttre fordonsvyer. Provbilen nådde 0,8–16 meter över sitt origo på plan väg. Godot 4.8 RC 2 provade höjdreglagen på väg, till fots, på vatten och vid spårvagnen, samt att bilens förarvy och telefonen behöll sina reglage. [Hög bilkamera](verification/kamera-bil-hog.jpg) · [Låg bilkamera](verification/kamera-bil-lag.jpg).
+
 - [x] Låt båda spårvagnarna ta hänsyn till synliga vägfordon på spåret. Godot 4.8 RC 2 verifierade att returvagnen stannar för ett vägfordon och fortsätter när spåret är fritt. Spårvägs- och signalproven passerade också. [Returvagnsprovet](../tests/tram_meetings.gd)
 
 - [x] Bygg om akutläkarbilens sidorutor med sammanhängande främre dörrglas, rundade hörn, svag välvning, matta glaskanaler och mörkare bakre glas. Överlappningsfynd åtgärdades. Käll- och exportkontroll, Godot-vyer från båda sidor och sjukhusöverlämning passerade. Betyget höjs till 88/100. [Granskning och reservdelsreferenser](model-reviews/volva-ht9-refinement-20261206.md#fönsterlinje-och-sidoglas-7-december).

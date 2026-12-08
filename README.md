@@ -195,7 +195,7 @@ A hard crash can stop your vehicle and make smoke rise from the engine. Wait for
 | Return to a safe spot if you get stuck on foot or in a vehicle | R |
 | Help at a mission stop | Space |
 | Jump on foot | E |
-| Raise or lower the camera on foot | Page Up or Page Down |
+| Raise or lower the exterior camera | Page Up or Page Down |
 | Open the phone | T |
 | Turn the radio on or off | J |
 | Skip to the next song, when available | N |

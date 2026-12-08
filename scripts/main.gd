@@ -238,11 +238,15 @@ var footstep_random := RandomNumberGenerator.new()
 var last_footstep := -1
 var footstep := AudioStreamPlayer.new()
 var star_chime := AudioStreamPlayer.new()
+const WALK_CAMERA_HEIGHT_MIN := -2.7
+const WALK_CAMERA_HEIGHT_MAX := 10.0
 var walk_camera_height := 0.0
 var exit_camera_origin := Vector3.INF
 var exit_camera_roof := 0.0
 var walk_camera_orbit := 0.0
 var tablet_camera_finger := -1
+const CHASE_CAMERA_HEIGHT_MIN := -5.2
+const CHASE_CAMERA_HEIGHT_MAX := 10.0
 var orbit_height := 0.0
 const DAY_CYCLE_SECONDS := 360.0
 var time_mode := 2
@@ -1586,6 +1590,7 @@ func _process(delta: float) -> void:
 				rain_sheltered = true
 				break
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
+	_update_camera_height_input(delta)
 	_update_camera(delta)
 	if deck_short_parking_view:
 		_update_parked_render_distance(delta)
@@ -1753,10 +1758,10 @@ func _look_around(motion: Vector2) -> void:
 		cockpit_look.y = clampf(cockpit_look.y-motion.y*.006,-.45,.52)
 		return
 	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger or operating_excavator):
-		walk_camera_height = clampf(walk_camera_height + motion.y*.022,-1.5,3.5)
+		walk_camera_height = clampf(walk_camera_height + motion.y * .022, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 		return
 	orbit_angle -= motion.x*.007
-	orbit_height = clampf(orbit_height+motion.y*.022,-1.8,5)
+	orbit_height = clampf(orbit_height+motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
 func _on_gamepad_connection_changed(device: int, connected: bool) -> void:
 	if connected or device != active_gamepad:
@@ -15630,16 +15635,6 @@ func _walk(delta: float) -> void:
 	if scooter.visible:
 		scooter.ride(self,-clampf(keys.y,-1,1),clampf(keys.x,-1,1),delta)
 		return
-	if _world_controls_available():
-		var raise_camera := Input.is_key_pressed(KEY_PAGEUP)
-		var lower_camera := Input.is_key_pressed(KEY_PAGEDOWN)
-		if number_camera:
-			raise_camera = Input.is_key_pressed(KEY_9) or Input.is_key_pressed(KEY_KP_9)
-			lower_camera = Input.is_key_pressed(KEY_3) or Input.is_key_pressed(KEY_KP_3)
-		var height_input := int(raise_camera) - int(lower_camera)
-		if height_input != 0:
-			_reset_idle_camera()
-		walk_camera_height = clampf(walk_camera_height + height_input*delta*2.0,-1.5,3.5)
 	walker.rotate_y(-clampf(keys.x,-1,1)*2.5*delta)
 	walk_basis = Basis(Vector3.UP,walker.rotation.y)
 	var running := (Input.is_key_pressed(KEY_CTRL if ctrl_run else KEY_SHIFT) or Input.is_action_pressed("pad_left_shoulder")) and not winded and keys.y < 0
@@ -23448,6 +23443,28 @@ func _update_idle_camera(delta: float) -> bool:
 		camera.look_at(focus)
 	return true
 
+func _update_camera_height_input(delta: float) -> void:
+	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
+		return
+	if operating_excavator or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
+			or bucket_jobs.deployed() or crash_tow_left > 0.0 or tram_mode == 1:
+		return
+	var raise_camera := Input.is_action_pressed("camera_raise")
+	var lower_camera := Input.is_action_pressed("camera_lower")
+	if number_camera:
+		raise_camera = raise_camera or Input.is_key_pressed(KEY_9) or Input.is_key_pressed(KEY_KP_9)
+		lower_camera = lower_camera or Input.is_key_pressed(KEY_3) or Input.is_key_pressed(KEY_KP_3)
+	var height_input := int(raise_camera) - int(lower_camera)
+	if height_input == 0:
+		return
+	_reset_idle_camera()
+	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger):
+		walk_camera_height = clampf(walk_camera_height + height_input * delta * 2.0,
+			WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
+	elif not (cockpit_view and not boating and not ferry_passenger and tram_mode == 0 and vehicle_index in DRIVER_VIEW_VEHICLES):
+		orbit_height = clampf(orbit_height + height_input * delta * 3.0,
+			CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
+
 func _update_camera(delta: float, snap_to_car := false) -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(ambulance): return
 	camera.fov = 58
@@ -23491,11 +23508,11 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 			camera.fov = 74
 	if ferry_passenger:
 		var focus := walker.position + Vector3.UP*.95
-		camera.position = focus + Vector3(5,3.3+orbit_height,7).rotated(Vector3.UP,orbit_angle)
+		camera.position = focus + Vector3(5,maxf(.65, 3.3 + orbit_height),7).rotated(Vector3.UP,orbit_angle)
 		camera.look_at(focus)
 		return
 	if boating and is_instance_valid(launch):
-		var chase := launch.to_global(Vector3(1,3.6+orbit_height,7).rotated(Vector3.UP,orbit_angle))
+		var chase := launch.to_global(Vector3(1,maxf(.72, 3.6 + orbit_height),7).rotated(Vector3.UP,orbit_angle))
 		# Lower the chase camera before the deck can hide the boat from view.
 		var bridge_z := -48.0 if launch.position.z < -24.0 else 0.0
 		var distance := absf(launch.position.z - bridge_z)
@@ -23517,7 +23534,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		return
 	if tram_mode > 0 and not tram.sections.is_empty():
 		var cab: Node3D = tram.sections[0]
-		camera.position = cab.to_global(Vector3(4.0,4.1+orbit_height,8.0).rotated(Vector3.UP,orbit_angle))
+		camera.position = cab.to_global(Vector3(4.0,maxf(.65, 4.1 + orbit_height),8.0).rotated(Vector3.UP,orbit_angle))
 		camera.look_at(cab.to_global(Vector3(0,1.4,-1)))
 		return
 	if operating_excavator:
@@ -23564,7 +23581,9 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 			chase.y += maxf(0.0, exit_camera_roof - chase.y) * clearance
 			if clearance <= 0.0:
 				exit_camera_origin = Vector3.INF
-		camera.position = _clear_camera_view(target,chase)
+		var eye := _clear_camera_view(target,chase)
+		eye.y = maxf(eye.y, _foot_height(eye.x, eye.z) + camera.near + .15)
+		camera.position = eye
 		camera.look_at(target)
 		return
 	if cockpit_view and vehicle_index in DRIVER_VIEW_VEHICLES:
@@ -23682,9 +23701,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		followed.y = minf(followed.y, ambulance.global_position.y + ceiling)
 	var anchor := ambulance.global_position + Vector3.UP * anchor_height
 	var eye := _clear_camera_view(anchor, followed)
-	if eye.x >= HIGH_BRIDGE_X.front() and eye.x <= HIGH_BRIDGE_X.back() and minf(absf(eye.z + 48.0), absf(eye.z)) <= 5.8:
-		# Looking ahead or reversing can put the camera farther up the ramp than the vehicle.
-		eye.y = maxf(eye.y, _surface_height(eye.x, eye.z) + camera.near + .15)
+	eye.y = maxf(eye.y, _surface_height(eye.x, eye.z) + camera.near + .15)
 	camera.global_position = eye
 	camera.look_at(look, Vector3.UP)
 
