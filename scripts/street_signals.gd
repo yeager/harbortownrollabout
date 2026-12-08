@@ -559,6 +559,8 @@ var road_bezel_mesh: TorusMesh
 var road_lens_mesh: SphereMesh
 var walk_housing_mesh: ArrayMesh
 var walk_bezel: TorusMesh
+var walk_lens_seal: TorusMesh
+var walk_optic_finishes: Dictionary[Color, ShaderMaterial]
 var walk_mount_plate: ArrayMesh
 var walk_mount_arm: ArrayMesh
 var housing_mesh: ArrayMesh
@@ -624,6 +626,15 @@ func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -
 const WALK_SIGNAL_GREEN_EDGE := 2.30
 const WALK_SIGNAL_PITCH := .250
 
+func _walk_optic_finish(color: Color, lit: bool) -> ShaderMaterial:
+	if not walk_optic_finishes.has(color):
+		var finish := ShaderMaterial.new()
+		finish.shader = preload("res://environment/walk_signal_optic.gdshader")
+		finish.set_shader_parameter("optic_color",color)
+		finish.set_shader_parameter("lit",lit)
+		walk_optic_finishes[color] = finish
+	return walk_optic_finishes[color]
+
 func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
 	if walk_housing_mesh == null:
 		walk_housing_mesh = _moulded_signal_shell([
@@ -638,6 +649,11 @@ func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
 		walk_bezel.rings = 32
 		walk_bezel.ring_segments = 8
 		walk_bezel.material = get_parent()._material(Color("#303637"),.68)
+		walk_lens_seal = walk_bezel.duplicate() as TorusMesh
+		walk_lens_seal.inner_radius = .107
+		walk_lens_seal.outer_radius = .118
+		walk_lens_seal.material = get_parent()._material(Color("#101414"),.92)
+
 	var housing := MeshInstance3D.new()
 	housing.name = "Walk signal enclosure"
 	housing.mesh = walk_housing_mesh
@@ -646,7 +662,13 @@ func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
 	var backing := lens(mast, at-Vector3.BACK*.008, Color("#252e2f"))
 	backing.name = "Walk signal aperture"
 	backing.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.065)
-	backing.material_override = get_parent()._material(Color("#161c1d"),.44)
+	backing.material_override = _walk_optic_finish(Color("#161c1d"),false)
+	var seal := MeshInstance3D.new()
+	seal.name = "Walk signal lens seal"
+	seal.mesh = walk_lens_seal
+	seal.rotation.x = PI*.5
+	seal.position = at-Vector3.BACK*.005
+	mast.add_child(seal,true)
 	var rim := MeshInstance3D.new()
 	rim.name = "Walk signal lens rim"
 	rim.mesh = walk_bezel
@@ -723,7 +745,7 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 			figure.position = panel + Vector3(0,.006,.003)
 			figure.scale = Vector3.ONE*.53
 			var color := Color.RED if j == 0 else Color.LIME_GREEN
-			var finish: Material = get_parent()._material(color, .35, true)
+			var finish := _walk_optic_finish(color,true)
 			var standing := [
 				[Vector2(0, .081), Vector2(0, -.052)],
 				[Vector2(-.015, .063), Vector2(-.05, -.038)],
