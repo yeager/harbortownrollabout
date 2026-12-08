@@ -20358,6 +20358,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.position.z -= .96
 	_fit_bus_rear_panels(model)
 	_fit_bus_roof_fairing(model)
+	_fit_bus_dashboard_controls(model)
 	_fit_bus_accessible_bay(model)
 	var front_tow_cover := Vector3(.46,.360,5.267)
 	_make_box("Front towing eye cover seam",Vector3(.138,.071,.008),
@@ -21417,7 +21418,6 @@ func _instantiate_road_model(index: int) -> Node3D:
 			blade.set_surface_override_material(0, carbon)
 	if index == BUS:
 		_fit_bus_grab_pole_mounts(model)
-		_fit_bus_dashboard_controls(model)
 		var upholstery := _material(Color("#365f78"), .88, false, "wool_boucle")
 		upholstery.uv2_scale = Vector3.ONE * 5.0
 		for pattern in ["Seat back upholstery*", "Seat cushion*"]:
@@ -21958,22 +21958,52 @@ func _fit_teslo_door_speakers(model: Node3D) -> void:
 		surround.add_child(cover)
 
 func _fit_bus_dashboard_controls(model: Node3D) -> void:
+	var dashboard_finish := _material(Color("#555b57"),.81,false,"rubber")
+	dashboard_finish.uv2_scale = Vector3.ONE*11.0
+	var instrument_finish := _material(Color("#30383a"),.69,false,"rubber")
+	instrument_finish.uv2_scale = Vector3.ONE*17.0
+	for dashboard: MeshInstance3D in model.find_children("Curved dashboard housing", "MeshInstance3D", true, false):
+		dashboard.material_override = dashboard_finish
+	for binnacle: MeshInstance3D in model.find_children("Instrument binnacle", "MeshInstance3D", true, false):
+		binnacle.material_override = instrument_finish
+	# The kick panel closes the visible underside of the dash against the front bulkhead.
+	var kick_panel := MeshInstance3D.new()
+	kick_panel.name = "Bus dashboard kick panel"
+	kick_panel.mesh = _bus_corner_valance_mesh()
+	kick_panel.position = Vector3(0,1.077,4.969)
+	kick_panel.rotation.y = PI
+	kick_panel.scale = Vector3(2.07/.394,.74/.146,.125/.120)
+	kick_panel.material_override = instrument_finish
+	model.add_child(kick_panel)
 	var panel := Node3D.new()
 	panel.name = "Bus dashboard switch bank"
 	panel.position = Vector3(.082, 1.618, 4.879)
 	panel.rotation.x = deg_to_rad(20.0)
 	model.add_child(panel)
-	var surround := _material(Color("#495254"), .63, false, "rubber")
-	_make_box("Switch bank surround", Vector3(.36, .053, .176),
-		Vector3.ZERO, Color.WHITE, false, panel).material_override = surround
+	var surround := MeshInstance3D.new()
+	surround.name = "Switch bank surround"
+	surround.mesh = _bus_corner_valance_mesh()
+	surround.rotation.x = -PI*.5
+	surround.scale = Vector3(.38/.394,.190/.146,.052/.120)
+	surround.material_override = dashboard_finish
+	panel.add_child(surround)
 	_make_box("Switch bank recessed face", Vector3(.33, .009, .147),
-		Vector3(0, .029, 0), Color("#1e262a"), false, panel)
-	var rocker := Color("#6a7478")
+		Vector3(0, .027, 0), Color.WHITE, false, panel).material_override = instrument_finish
+	var key_finish := _material(Color("#616c70"),.51,false,"rubber")
+	key_finish.uv2_scale = Vector3.ONE*24.0
+	var fastener_finish := _material(Color("#6c7475"),.42)
+	fastener_finish.metallic = .62
+	for side in [-1,1]:
+		var screw := Vector3(side*.151,.032,0)
+		_tube_between(panel,screw,screw+Vector3.UP*.004,.007,fastener_finish)
+		_make_box("Switch bank fastener slot %d" % side,Vector3(.007,.001,.002),
+			screw+Vector3.UP*.0045,Color("#263033"),false,panel)
 	for row in [-1, 1]:
 		for column in 5:
 			var center := Vector3((column - 2) * .057, .039, row * .034)
 			var key := _make_box("Dashboard rocker %d %d" % [row, column],
-				Vector3(.041, .014, .039), center, rocker, false, panel)
+				Vector3(.041, .014, .039), center, Color.WHITE, false, panel)
+			key.material_override = key_finish
 			key.rotation.x = row * .095
 			var indicator := Color("#d7dde0")
 			if row < 0 and column >= 2:
@@ -22366,12 +22396,14 @@ func _load_vehicle_model() -> void:
 		_update_bus_ceiling_lights(maxf(last_night, 0.0))
 		display.rotation.x = -2.20
 		display.rotate_object_local(Vector3.BACK,PI)
-		var housing := Color("#252a2d")
-		_make_box("Bus display housing", Vector3(.388,.206,.041), Vector3(0,0,-.024), housing, false, display)
-		_make_box("Bus display sun visor", Vector3(.394,.022,.065), Vector3(0,.094,.005), housing, false, display)
+		var housing := Color("#343d3e")
+		var display_trim := _material(housing,.74,false,"rubber")
+		display_trim.uv2_scale = Vector3.ONE*18.0
+		_make_box("Bus display housing", Vector3(.388,.206,.041), Vector3(0,0,-.024), housing, false, display).material_override = display_trim
+		_make_box("Bus display sun visor", Vector3(.394,.022,.065), Vector3(0,.094,.005), housing, false, display).material_override = display_trim
 		for side in [-1.0, 1.0]:
-			_make_box("Bus display bezel", Vector3(.018,.185,.036), Vector3(side * .187,0,.001), housing, false, display)
-		_make_box("Bus display lower bezel", Vector3(.388,.023,.038), Vector3(0,-.092,0), housing, false, display)
+			_make_box("Bus display bezel", Vector3(.018,.185,.036), Vector3(side * .187,0,.001), housing, false, display).material_override = display_trim
+		_make_box("Bus display lower bezel", Vector3(.388,.023,.038), Vector3(0,-.092,0), housing, false, display).material_override = display_trim
 		dash_speed = _station_sign("",Vector3(0,-.004,.011),.00135,Color("#def4f7"),0,display)
 		dash_speed.font_size = 44
 		dash_direction = _station_sign("",Vector3(0,.051,.011),.00115,Color("#def4f7"),0,display)

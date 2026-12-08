@@ -814,7 +814,24 @@ func check_body_fittings(body: Node3D) -> bool:
 		if not mesh_meets_fitting(apron, edge.global_position, Vector3.BACK*.008):
 			printerr("A bus service hatch edge is detached from the front apron")
 			return false
-	return check_roof_fairing(body) and check_rear_panel_fittings(body)
+	return check_roof_fairing(body) and check_rear_panel_fittings(body) and check_dashboard_finishes(body)
+
+func check_dashboard_finishes(body: Node3D) -> bool:
+	var dashboard := body.find_child("Curved dashboard housing", true, false) as MeshInstance3D
+	var binnacle := body.find_child("Instrument binnacle", true, false) as MeshInstance3D
+	var surround := body.find_child("Switch bank surround", true, false) as MeshInstance3D
+	var rockers := body.find_children("Dashboard rocker*", "MeshInstance3D", true, false)
+	if dashboard == null or binnacle == null or surround == null or rockers.size() != 10:
+		printerr("A bus variant is missing its dashboard trim or switch bank")
+		return false
+	var dashboard_finish := dashboard.material_override as StandardMaterial3D
+	var binnacle_finish := binnacle.material_override as StandardMaterial3D
+	if dashboard_finish == null or binnacle_finish == null or not dashboard_finish.detail_enabled \
+			or not binnacle_finish.detail_enabled or dashboard_finish.roughness <= binnacle_finish.roughness \
+			or surround.material_override != dashboard_finish:
+		printerr("The bus dashboard should have distinct grained surfaces and a matching switch surround")
+		return false
+	return true
 
 func check_rear_panel_fittings(body: Node3D) -> bool:
 	var apron := body.find_child("Bus rounded rear apron", true, false) as MeshInstance3D

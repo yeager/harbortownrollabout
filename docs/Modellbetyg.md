@@ -13,11 +13,11 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Stadsbuss 74 | 96/100 | Form 25/25, konstruktion 24/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
+| Stadsbuss 74 | 97/100 | Form 25/25, konstruktion 24/25, material 19/20, detaljer 19/20, spelanpassning 10/10 |
 
 Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Takkåpan har en lägre välvd mitt och sluttande ändar. Bakpanelen och den bakre stötfångaren viker mjukt in mot sidorna kring baklyktorna. Form får 25/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 24/25 efter att takgallren fått öppningar och egna kanaler.
 
-Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage har utrymme för ytterligare detaljarbete. Detaljer får 19/20.
+Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelens övre del har en matt, finkornig yta. Instrumenthuset och fotutrymmets beklädnad har mörkare polymer med egen ytstruktur. Material får 19/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage har utrymme för ytterligare detaljarbete. Detaljer får 19/20.
 
 Spelanpassning får 10/10 efter kontroll av bussrutten, passagerarna, förarvyn, dörrarna och återupptagning av sparad rutt. Kupén har även en markerad plats för rullstol eller barnvagn med ett vadderat ryggstöd, räcke och golvsymbol. Fordonsprovet kontrollerar att säten, stolsunderreden, stolpar och hjulhus lämnar en uppställningsyta på 66 × 130 cm fri på körbar och parkerad buss.
 
@@ -34,6 +34,8 @@ Takkåpans högsta punkt sänktes cirka åtta centimeter. Framänden har en lån
 Den lackerade bakpanelen formar rundade hörn kring bakljusen. En separat grafitgrå stötfångare följer konturen och bär reflexerna. Granskat rakt och snett bakifrån i Godot. Ruttestet kontrollerar passningen för båda lykthusen och båda reflexerna på spelarbussen, depåbussen och trafikbussen. [Reservdelskatalog för bakpanel och stötfångarhörn](https://www.evz-online.dk/catalogs).
 
 Takkåpans fyra galler har öppningar i karossnätet, tre vinklade lameller per galler och mörka kanaler med bakstycken cirka nio centimeter innanför ytterkanten. Närbilder från sidan och snett uppifrån i Godot visar djupet mellan lamellerna. Ruttestet kontrollerar att kåpan är öppen bakom varje galler, att kanten runt öppningen finns kvar och att kanalens bakstycke är indraget. [Takutrustning på referensbussen](https://transport-logistika.cz/testy/testy-autobusu/scania-citywide-lf-cng-ciste-tise-a-pohodlne/) · [Detaljreferens för takmonterat ventilationsaggregat](https://www.americanstandardair.com/content/dam/tki/pdf/SLR-Series.pdf#page=2).
+
+Knappsatsen har ett rundat hölje, mörkare infälld yta och synliga infästningar. Displayens ram har en separat matt ytbehandling. Förarvyn och panelen snett från mittgången granskades i Godot. Ruttestet kontrollerar att alla tre bussvarianter har separata material för instrumenthuset och instrumentpanelens överdel. [Tillverkarens foto av förarplatsen](https://wikibus.blob.core.windows.net/sources2037/Scania%20PRESS%20info-%20Scania%20Citywide%20LF%20and%20LE.pdf#page=3).
 
 ## Akutläkarbil Volva HT-9
 
