@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera stadsbussens rullstols- och barnvagnsplats mittemot mittdörren. Kontrollera fri uppställningsyta på körbar och parkerad buss. [Modellgranskning och referens](Modellbetyg.md#stadsbuss-74).
 - [x] Forma akutläkarbilens nedre instrumentpanel och fotutrymmesinsatser. Granska förarvyn och verifiera frigång mot ratten. [Modellbedömning 100/100](Modellbetyg.md#akutläkarbil-volva-ht-9).
 - [x] Förfina ytorna på akutläkarbilens ratt, instrumentpanel och stolar. Granska förarvyn och verifiera rattens material på båda spelmodellerna. [Modellbedömning 99/100](Modellbetyg.md#akutläkarbil-volva-ht-9).
 - [x] Visa akutläkarbilens hastighet i förarens siktfält även när en ratteker skymmer instrumentet. [Granskning av hastighetsprojektionen](model-reviews/volva-ht9-moving-steering.md#hastighetsprojektion).

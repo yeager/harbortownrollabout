@@ -41,6 +41,10 @@ func check_route() -> void:
 	if not check_door_floor(game.vehicle_model):
 		quit(1)
 		return
+	for bus_model: Node3D in [game.vehicle_model, game.parked_cars[game.BUS]]:
+		if not check_accessible_bay(bus_model):
+			quit(1)
+			return
 	var driver: Node3D = game.road_driver
 	var cushion := game.vehicle_model.find_child("Driver seat cushion",true,false) as MeshInstance3D
 	var hips := driver.to_global(Vector3.UP*.64)
@@ -803,6 +807,21 @@ func check_front_tow_cover(body: Node3D) -> bool:
 			or absf(seam_center.x) + seam.get_aabb().size.x * .5 > bumper_bounds.size.x * .5:
 		printerr("A bus towing eye cover is not attached to its front bumper")
 		return false
+	return true
+
+func check_accessible_bay(body: Node3D) -> bool:
+	var bay := body.find_child("Bus accessible bay", true, false) as Node3D
+	if bay == null or not bay.has_node("Accessible bay floor pictogram"):
+		printerr("The middle door should face a marked accessible bay")
+		return false
+	var bay_space := bay.global_transform.affine_inverse()
+	var parking_space := AABB(Vector3(-.34, .03, -.44), Vector3(.66, 1.24, 1.30))
+	for pattern in ["Seat cushion*", "Seat pedestal*", "Passenger grab pole*", "Wheel arch enclosure*"]:
+		for part: MeshInstance3D in body.find_children(pattern, "MeshInstance3D", true, false):
+			var bounds := (bay_space * part.global_transform) * part.get_aabb()
+			if parking_space.intersects(bounds):
+				printerr("Accessible bay is blocked by ", part.name, ": ", bounds)
+				return false
 	return true
 
 func check_door_floor(body: Node3D) -> bool:

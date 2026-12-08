@@ -19970,6 +19970,52 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+func _fit_bus_accessible_bay(model: Node3D) -> void:
+	var bay := Node3D.new()
+	bay.name = "Bus accessible bay"
+	bay.position = Vector3(.70, BUS_SALOON_FLOOR_Y, -.22)
+	model.add_child(bay)
+	var pad := _material(Color("#35454d"), .81, false, "rubber")
+	var rail := _material(Color("#eabc4e"), .42)
+	var shell := Color("#4c595c")
+	var plate := _make_box("Accessible backrest mounting plate", Vector3(.62, .76, .07),
+		Vector3(.03, .76, .977), shell, false, bay)
+	_make_box("Accessible backrest cushion", Vector3(.52, .57, .073),
+		Vector3(0, .035, -.060), pad.albedo_color, false, plate).material_override = pad
+	for x in [-.20, .20]:
+		_make_box("Accessible backrest post", Vector3(.047, .61, .060),
+			Vector3(x, .305, .977), shell, false, bay)
+	for z in [-.51, .58]:
+		_tube_between(bay, Vector3(.34, .57, z), Vector3(.425, .57, z), .019, rail)
+	_tube_between(bay, Vector3(.34, .57, -.51), Vector3(.34, .57, .58), .019, rail)
+
+	var pictogram := Image.new()
+	pictogram.load_svg_from_string(
+		'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">'
+		+ '<rect x="1" y="1" width="62" height="62" rx="8" fill="#26647a"/>'
+		+ '<circle cx="30" cy="12" r="4" fill="white"/>'
+		+ '<path d="M29 30a14 14 0 1 0 12 16 M31 20l2 17h12l6 12 6-3 M33 29h11"'
+		+ ' fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+	var marker := MeshInstance3D.new()
+	marker.name = "Accessible bay floor pictogram"
+	var surface := QuadMesh.new()
+	surface.size = Vector2(.278, .278)
+	var finish := StandardMaterial3D.new()
+	finish.albedo_texture = ImageTexture.create_from_image(pictogram)
+	finish.roughness = .86
+	finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	surface.material = finish
+	marker.mesh = surface
+	marker.rotation.x = -PI * .5
+	marker.position.y = .003
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bay.add_child(marker)
+	for x in [-.35, .35]:
+		var y := .014 if x < 0.0 else .002
+		_make_box("Accessible bay floor edge", Vector3(.021, .002, 1.18),
+			Vector3(x, y, .05), Color("#d5aa40"), false, bay)
+
+
 func _fit_bus_exterior(model: Node3D) -> void:
 	var floor_finish := ShaderMaterial.new()
 	floor_finish.shader = preload("res://environment/city_bus_floor.gdshader")
@@ -20040,6 +20086,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.name = "%s route row" % part.name
 			part.get_parent().add_child(copy,true)
 			copy.position.z -= .96
+	_fit_bus_accessible_bay(model)
 	var front_tow_cover := Vector3(.46,.360,5.267)
 	_make_box("Front towing eye cover seam",Vector3(.138,.071,.008),
 		front_tow_cover,Color("#151b1e"),false,model)

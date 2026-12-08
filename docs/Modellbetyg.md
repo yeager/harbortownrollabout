@@ -9,6 +9,12 @@
 
 De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Däck och hjulhus har formade profiler. Dubbla bakdäck, pressade fälgar och separata nav ger chassit ett mer korrekt utseende. Takets hörn, rutramarna och bakväggen har rundade övergångar. Fronten har försänkta luftintag, rundade stötfångarhörn och två strålkastarhus med separata projektorer och blinkers. Krokväxlaren har två hydraulcylindrar med ledade fästen och teleskoperande kolvstänger. Kroken går till bygeln innan containern lyfts. Containersidorna, golvet, de målade balkarna och löpskenornas kontaktytor har egna ytbehandlingar. Containerns underskenor följer bakrullarna, som roterar under lastning och lossning. Transportlåsen har egna fästen, tappar och klor som fälls in över anslagen på containerns underskenor. Containerns undersida har en separat golvplåt med tolv C-profiler och svetsade kantbalkar. Lastbilens bakre underrede har stagat underkörningsskydd, reflexer och separata kombinationslyktor med fungerande positionsljus, bromsljus, backljus och blinkers. Mellan hytten och bakaxlarna sitter hydrauloljetank och verktygsskåp med separata infästningar. Borstad aluminium, lackerat stål och gummi granskades på båda sidor i Godot. Materialbetyget höjs till 20 av 20. Taket och den övre bakväggen bildar nu ett sammanhängande skal med avsmalnande hörn. Övergången och förarvyn granskades i Godot. Formbetyget höjs till 25 av 25. Uppdraget kan upprepas och sparas vid säkra övergångar mellan hämtning och lämning. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
 
+## Stadsbuss 74
+
+Den tidigare exteriörbedömningen gav 81/100 efter ändringarna av front, dörrar och takkåpa. Den avsåg fyra exteriördelbetyg och är ett historiskt jämförelsevärde. Något nytt helhetsbetyg sätts först efter en samlad granskning av den aktuella bussen.
+
+Kupén har nu en markerad plats för rullstol eller barnvagn mittemot mittdörren. Platsen har ett vadderat ryggstöd, ett gult räcke längs sidoväggen och en golvsymbol. Fordonsprovet kontrollerar att säten, stolsunderreden, stolpar och hjulhus lämnar en uppställningsyta på 66 × 130 cm fri på körbar och parkerad buss. Golvmarkeringen granskades från två vinklar i Godot. [Planritning med yta för rullstol eller barnvagn](https://wikibus.blob.core.windows.net/sources2782/Scania%20Citywide%20LF.pdf#page=2).
+
 ## Akutläkarbil Volva HT-9
 
 | Modell | Nu | Delbetyg |
