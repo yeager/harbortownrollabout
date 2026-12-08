@@ -31,8 +31,9 @@ func check() -> void:
 			return
 		var housings := mast.find_children("Signal housing *", "MeshInstance3D", false, false)
 		var covers := mast.find_children("Signal service cover *", "MeshInstance3D", false, false)
-		if housings.size() != 3 or covers.size() != 3:
-			fail("A road signal is missing a moulded housing or service cover")
+		var seals := mast.find_children("Signal cover seal *", "MeshInstance3D", false, false)
+		if housings.size() != 3 or covers.size() != 3 or seals.size() != 3:
+			fail("A road signal is missing a moulded housing, cover or seal")
 			return
 		var optics := mast.find_children("Road signal unlit optic *", "MeshInstance3D", false, false)
 		var visors := mast.find_children("Signal sun visor *", "MeshInstance3D", false, false)
@@ -71,6 +72,12 @@ func check() -> void:
 			if not housing.mesh is ArrayMesh or not cover.mesh is ArrayMesh \
 					or absf(shell_brim-cover_back) > .010 or housing.position != cover.position:
 				fail("A road signal cover is detached from its housing")
+				return
+			var seal := seals[index] as MeshInstance3D
+			var seal_bounds := seal.get_aabb()
+			if seal.position != cover.position or seal.position.z+seal_bounds.position.z > shell_brim \
+					or seal.position.z+seal_bounds.end.z < cover_back:
+				fail("A road signal seal does not bridge the housing and cover")
 				return
 	if not check_recorded_rolling_sound(game, train):
 		return

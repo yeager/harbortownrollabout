@@ -176,7 +176,7 @@ func add_practice_head(at: Vector3) -> Array:
 	mast.rotation.y = -PI*.5
 	return _vehicle_head(mast,true).lamps
 
-func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float) -> ArrayMesh:
+func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float, cap_ends := true) -> ArrayMesh:
 	# The rear is narrower than the gasket flange, as on a moulded enclosure.
 	var rings: Array[PackedVector3Array] = []
 	for section in sections:
@@ -198,6 +198,8 @@ func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float) -> Ar
 			var front := rings[band+1]
 			for point: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
 				surface.add_vertex(point)
+		if not cap_ends:
+			continue
 		var back := rings[0]
 		var face := rings[-1]
 		for point: Vector3 in [Vector3(0,0,back[0].z),back[index],back[next],
@@ -332,12 +334,18 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			Vector3(.130,.131,-.246), Vector3(.149,.143,-.221),
 			Vector3(.158,.151,-.110), Vector3(.158,.151,-.030),
 		],.024)
-		housing_mesh.surface_set_material(0,get_parent()._material(Color("#242829"),.76,false,"rubber"))
+		housing_mesh.surface_set_material(0,get_parent()._material(Color("#242829"),.62))
 		cover_mesh = _moulded_signal_shell([
-			Vector3(.157,.144,-.036), Vector3(.163,.148,-.027),
+			Vector3(.157,.144,-.025), Vector3(.163,.148,-.020),
 			Vector3(.163,.148,-.012), Vector3(.154,.143,-.003),
 		],.021)
-		cover_mesh.surface_set_material(0,get_parent()._material(Color("#343a3a"),.66))
+		cover_mesh.surface_set_material(0,get_parent()._material(Color("#343a3a"),.56))
+		cover_seal_mesh = _moulded_signal_shell([
+			Vector3(.151,.140,-.032), Vector3(.158,.146,-.032),
+			Vector3(.160,.148,-.028), Vector3(.157,.145,-.024),
+			Vector3(.151,.140,-.024), Vector3(.151,.140,-.032),
+		],.021,false)
+		cover_seal_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
 	if hinge_mesh == null:
 		hinge_mesh = CylinderMesh.new()
 		hinge_mesh.top_radius = .014
@@ -361,6 +369,11 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		cover.position = pos
 		cover.mesh = cover_mesh
 		mast.add_child(cover)
+		var seal := MeshInstance3D.new()
+		seal.name = "Signal cover seal %d" % j
+		seal.position = pos
+		seal.mesh = cover_seal_mesh
+		mast.add_child(seal)
 		for height in [-.090, .090]:
 			var hinge := MeshInstance3D.new()
 			hinge.mesh = hinge_mesh
@@ -428,6 +441,7 @@ var mount_saddle_mesh: ArrayMesh
 var mount_bolt_mesh: CylinderMesh
 var mount_washer_mesh: CylinderMesh
 var cover_mesh: ArrayMesh
+var cover_seal_mesh: ArrayMesh
 
 func _make_visor() -> ArrayMesh:
 	var surface := SurfaceTool.new()
