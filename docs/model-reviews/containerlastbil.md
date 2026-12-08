@@ -19,4 +19,11 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 84/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 85/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+
+
+## Instrumenthus
+
+Kåpan har radier, en infästning mot instrumentbrädan och två mätare med separata sargar, skalstreck och visare. Hastighetsmätaren och den digitala displayen använder samma uppmätta fart. Varvräknaren använder en uppskattning baserad på fart och motorbelastning. Testet kontrollerade både nolläget och 36 km/h.
+
+- [Instrument och ratt i en treaxlig P420-krokväxlare](https://www.njuskalo.hr/kamioni-kiperi/scania-p420-6x4-palfinger-abroll-epsilon-kran-grajfer-oglas-42350178)

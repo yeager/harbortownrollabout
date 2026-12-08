@@ -22621,6 +22621,8 @@ func _load_vehicle_model() -> void:
 			flash.mesh = lens.mesh
 			flash.scale = Vector3.ONE * 1.005
 			lens.add_child(flash)
+	if vehicle_index == CONTAINER_TRUCK:
+		dash_speed = vehicle_model.get_node("Container instrument panel/Container dashboard speed")
 	if vehicle_index == DOCTOR_SUV:
 		var display := Hospital.fit_doctor_car_instruments(vehicle_model, false)
 		dash_speed = Label3D.new()
@@ -29483,6 +29485,13 @@ func _refresh_status() -> void:
 				dash_direction.text = direction
 				if vehicle_index == BUS: _fit_world_sign(dash_direction)
 			dash_direction.modulate = Color("#ffd07a") if reversing else Color("#def4f7")
+		if vehicle_index == CONTAINER_TRUCK:
+			var cluster := vehicle_model.get_node("Container instrument panel")
+			var speed_needle: Node3D = cluster.get_node("Speed gauge/Needle pivot")
+			var engine_needle: Node3D = cluster.get_node("Engine gauge/Needle pivot")
+			speed_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(current_speed * .036, 0.0, 1.0))
+			var diesel_load := .18 + .44 * clampf(current_speed * .036, 0.0, 1.0) + .25 * road_engine_load
+			engine_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(diesel_load, 0.0, 1.0))
 		var reading := tr("%d km/h") % roundi(current_speed * 3.6)
 		if dash_speed.text != reading:
 			dash_speed.text = reading

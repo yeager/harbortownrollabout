@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge containerlastbilen ett rundat instrumenthus med analoga mätare och digital hastighetsvisning. Mätarnål och display testades vid 0 och 36 km/h. [Modellbedömning 85/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
+
 - [x] Förfina containerlastbilens kupé och verifiera sits, huvudfrigång, fötter och rattgrepp för Axel och Alma. Båda granskades i Godot 4.8 RC 2. [Modellbedömning 84/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 - [x] Lägg in containerlastbilen i fordonsvalet och bygg ett repeterbart krokväxlaruppdrag med hämtning och lossning. Provkörning från fordonsvalet, automatisk uppdragskontroll och visuell granskning i Godot. [Modellanteckningar](model-reviews/containerlastbil.md).

@@ -19,6 +19,8 @@ func verify() -> void:
 		return
 	if not check_driver_fit(game):
 		return
+	if not check_instruments(game):
+		return
 	var yard = game.work_vehicle_yard
 	var corridors := [
 		AABB(Vector3(yard.CONTAINER_ENTRY_X - 1.4, .02, yard.AVENUE_EDGE_Z), Vector3(2.8, 3.42, 39.0)),
@@ -67,6 +69,21 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_instruments(game) -> bool:
+	var pointer := game.vehicle_model.get_node("Container instrument panel/Speed gauge/Needle pivot") as Node3D
+	game._refresh_status()
+	if not check(game.dash_speed.text == game.tr("%d km/h") % 0 and is_equal_approx(pointer.rotation_degrees.z, 126.0),
+			"The dashboard should start at zero."):
+		return false
+	game.speedometer_actor = game.ambulance
+	game.measured_speed = 10.0
+	game._refresh_status()
+	var shows_speed: bool = game.dash_speed.text == game.tr("%d km/h") % 36 \
+		and is_equal_approx(pointer.rotation_degrees.z, lerpf(126.0, -126.0, .36))
+	game.measured_speed = 0.0
+	game._refresh_status()
+	return check(shows_speed, "The needle and display must follow the same measured speed.")
 
 func check_driver_fit(game) -> bool:
 	var model: Node3D = game.vehicle_model

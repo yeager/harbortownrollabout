@@ -5,9 +5,9 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Containerlastbil med krokväxlare | 84/100 | Form 20/25, konstruktion 21/25, material 17/20, detaljer 17/20, spelanpassning 9/10 |
+| Containerlastbil med krokväxlare | 85/100 | Form 20/25, konstruktion 21/25, material 17/20, detaljer 18/20, spelanpassning 9/10 |
 
-De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Hyttens raka ytterhörn, förenklade instrumenthus och generiska hjul drar ned betyget. Krokväxlaruppdraget är spelbart och kan upprepas. Ett pågående uppdrag sparas inte när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
+De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade sittställningen stärker kupén. Det rundade instrumenthuset har två försänkta mätartavlor och en hastighetsdisplay som följer den uppmätta farten. Hyttens raka ytterhörn och generiska hjul drar ned betyget. Krokväxlaruppdraget är spelbart och kan upprepas. Ett pågående uppdrag sparas inte när spelet stängs. [Modellgranskning och referenser](model-reviews/containerlastbil.md).
 
 ## Akutläkarbil Volva HT-9
 

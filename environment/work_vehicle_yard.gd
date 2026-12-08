@@ -1898,7 +1898,8 @@ func _build_container_yard() -> void:
 func build_container_truck(parent: Node3D) -> void:
 	var cab_blue := Color("#234b73")
 	_carrier(parent, cab_blue, [-3.05, 1.57, 2.77], 4.22, true)
-	_build_work_truck_cockpit(parent, true)
+	_build_work_truck_cockpit(parent, true, false)
+	_build_container_instruments(parent)
 	var cab := parent.get_node("Glazed cab") as Node3D
 	for side in [-1, 1]:
 		var mat := _box(parent, "Container cab rubber mat %s" % side, Vector3(.66, .004, .67),
@@ -1943,6 +1944,47 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -2.37), Vector3(0, .92, -2.37), .17, .13, YELLOW)
 	_shaft(frame, "Hydraulic lift barrel", Vector3(.27, -.12, -.46), Vector3(.27, -.09, -2.22), .092, FRAME)
 	_shaft(frame, "Chrome hydraulic rod", Vector3(.27, -.09, -2.22), Vector3(.27, .03, -3.03), .053, STEEL)
+
+
+func _build_container_instruments(parent: Node3D) -> void:
+	var cluster := _pivot(parent, "Container instrument panel", Vector3(-.53, 1.64, -3.99))
+	var mount := _box(cluster, "Instrument housing saddle", Vector3(.43, .047, .17),
+		Vector3(0, -.111, -.060), FRAME)
+	_round_lift_panel(mount, .018)
+	var hood := _box(cluster, "Moulded instrument hood", Vector3(.552, .224, .155),
+		Vector3(0, .003, -.030), FRAME)
+	_round_lift_panel(hood, .047)
+	var face := _box(cluster, "Recessed dial panel", Vector3(.492, .177, .031),
+		Vector3(0, .006, .043), Color("#1b2328"))
+	_round_lift_panel(face, .014)
+	_box(cluster, "Speed display glass", Vector3(.143, .057, .008), Vector3(0, .049, .066), Color("#25383c"))
+	var readout := Label3D.new()
+	readout.name = "Container dashboard speed"
+	readout.position = Vector3(0, .049, .071)
+	readout.pixel_size = .00105
+	readout.font_size = 27
+	readout.outline_size = 0
+	readout.modulate = Color("#d7f0ed")
+	readout.text = city.tr("%d km/h") % 0
+	cluster.add_child(readout)
+	for side in [-1, 1]:
+		var gauge := _pivot(cluster, "Speed gauge" if side < 0 else "Engine gauge",
+			Vector3(side * .150, -.004, .064))
+		_cylinder(gauge, "Instrument bezel", .067, .015, Vector3.ZERO, Color("#6a7479"), Vector3.BACK)
+		_cylinder(gauge, "Matte dial", .061, .016, Vector3(0, 0, .004), Color("#181e23"), Vector3.BACK)
+		for index in 11:
+			var angle := lerpf(deg_to_rad(126), deg_to_rad(-126), index / 10.0)
+			var radial := Vector2.UP.rotated(-angle)
+			var tick := _box(gauge, "Dial scale tick", Vector3(.0026, .010 if index % 5 == 0 else .006, .002),
+				Vector3(radial.x * .051, -radial.y * .051, .014), Color("#d0dad7"))
+			tick.rotation.z = angle
+		var pointer := _pivot(gauge, "Needle pivot", Vector3(0, 0, .018))
+		pointer.rotation.z = deg_to_rad(126)
+		_box(pointer, "Dial needle", Vector3(.0036, .046, .003), Vector3(0, .018, 0), Color("#f27954"))
+		_cylinder(gauge, "Needle hub", .007, .005, Vector3(0, 0, .021), FRAME, Vector3.BACK)
+	for index in 3:
+		_box(cluster, "Recessed status window", Vector3(.018, .008, .004),
+			Vector3((index - 1) * .029, -.023, .063), Color("#436760"))
 
 
 func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
@@ -2408,7 +2450,7 @@ func _build_lift_seats(parent: Node3D) -> void:
 		_box(seat, "Buckle release button", Vector3(.032,.009,.027), Vector3(-side*.262,.406,.09), RED)
 		_beam(seat, "Buckle stalk", Vector3(-side*.248,.244,.09),Vector3(-side*.262,.347,.09),.020,.021,FRAME)
 
-func _build_work_truck_cockpit(parent: Node3D, lift_seats := false) -> void:
+func _build_work_truck_cockpit(parent: Node3D, lift_seats := false, shared_cluster := true) -> void:
 	if lift_seats:
 		_build_lift_seats(parent)
 	else:
@@ -2420,7 +2462,8 @@ func _build_work_truck_cockpit(parent: Node3D, lift_seats := false) -> void:
 			back.rotation.x = .10
 			_box(parent, "Head restraint", Vector3(.30,.22,.11), Vector3(x,1.86,-3.06), TIRE)
 	_box(parent, "Dashboard", Vector3(2.05,.17,.40), Vector3(0,1.43,-4.13), FRAME)
-	_box(parent, "Instrument cluster", Vector3(.35,.14,.12), Vector3(-.53,1.53,-3.98), GLASS)
+	if shared_cluster:
+		_box(parent, "Instrument cluster", Vector3(.35,.14,.12), Vector3(-.53,1.53,-3.98), GLASS)
 	var wheel := _pivot(parent, "Work truck steering wheel", Vector3(-.53,1.53,-3.70))
 	wheel.rotation.x = .52
 	var rim := TorusMesh.new()
