@@ -68,3 +68,7 @@ Fyra entrégångar vid villorna möter trottoarens bakkant. Gången väster om f
 Godot 4.8 RC 2 körde scenarierna för stadsperimetern, körskolan, fordonsparkeringen, villorna och tvärbanans signaler. Skarvarna granskades i renderade spelvyer. Inventeringen vid spelstart gick från sju till noll möjliga överlapp mellan nästan jämnhöga körbara ytor. Den flaggar fortfarande 63 par bland vägobjekten och 138 par kring byggnader och konstruktioner för vidare granskning.
 
 Referenser för beläggning och övningsyta. [Entrégång och uppfart i Jakobsberg](https://byggare-jarfalla.se/inspiration/stenlaggning-av-uppfart-och-entregang-i-jakobsberg-jarfalla/), [Trafikövningsplats i Sjösa](https://korkortscenter.nu/halkbana-motorbana).
+
+### Sjömackens pumpöar
+
+Takpelarna börjar vid pumpöarnas ovansida och behåller sin anslutning till taket. Godot 4.8 RC 2 kontrollerade att båda pelarna, alla fyra pumparna och alla fyra slangställens baser möter och ryms på respektive ö. Placeringen granskades i en renderad spelvy. Kollisionsvolymernas förlängning under mark för körningen ger fortfarande avsiktliga träffar i placeringsrapporten. [Foto av pumpöar i Kalmar kommuns underlag, bild 2.3](https://kalmar.se/download/18.72ef30d615ce78c344b9e2/1499165697649/Riskanalys%20sept%202016.pdf#page=7).

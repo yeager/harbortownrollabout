@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg Sjömackens takpelare på pumpöarnas ovansida. Båda pumpöarna kontrollerade i Godot. [Placeringsgranskning](verification/city-placement-20261208.md#sjömackens-pumpöar).
+
 - [x] Lägg gångar och markytor kant i kant vid villorna, körskolan, fordonsparkeringen och butiksstråket. [Placeringsgranskning](verification/city-placement-20261208.md#sista-skarvarna-mellan-körbara-ytor).
 
 - [x] Lägg brandstationens körplan kant i kant med gångbanan och polisgårdens infart kant i kant med parkeringen. Godot 4.8 RC 2 kontrollerade tio punkter och provade utryckningsfordonens körvägar. [Placeringsgranskning](verification/city-placement-20261208.md#brandstationens-och-polisgårdens-anslutningar).

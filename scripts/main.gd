@@ -5393,14 +5393,20 @@ func _build_petrol_station(center: Vector3) -> void:
 			fin.rotation.z = -fin_side*.43
 	for x in [-7,3]:
 		var island := center+Vector3(x,0,-3)
-		_make_roadside_solid("Pump island",Vector3(1.45,.18,5.5),island+Vector3.UP*.08,Color("#a9aa9e")).material_override = concrete
-		_make_roadside_solid("Canopy column",Vector3(.48,4.4,.54),island+Vector3.UP*2.2,gold).material_override = gold_enamel
+		const ISLAND_TOP := .17
+		const COLUMN_TOP := 4.4
+		var footing := _make_roadside_solid("Pump island", Vector3(1.45,.18,5.5),
+			island + Vector3.UP * (ISLAND_TOP - .09), Color("#a9aa9e"))
+		footing.material_override = concrete
+		var column := _make_roadside_solid("Canopy column", Vector3(.48,COLUMN_TOP - ISLAND_TOP,.54),
+			island + Vector3.UP * ((ISLAND_TOP + COLUMN_TOP) * .5), gold)
+		column.material_override = gold_enamel
 		_make_box("Column impact guard",Vector3(.54,.64,.60),island+Vector3.UP*.50,graphite)
 		_make_box("Column reflector",Vector3(.50,.12,.56),island+Vector3.UP*1.43,cream)
 		for z in [-1.65,1.65]:
 			var pump := Node3D.new()
 			pump.name = "Pump"
-			pump.position = island+Vector3(0,.17,z+.44)
+			pump.position = island+Vector3(0,ISLAND_TOP,z+.44)
 			pump.rotation.y = PI*.5
 			add_child(pump)
 			var cabinet := _make_roadside_solid("Fuel dispenser",Vector3(.83,1.65,.67),Vector3.UP*.825,cream,false,pump)
