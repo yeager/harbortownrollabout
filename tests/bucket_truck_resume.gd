@@ -9,8 +9,15 @@ func verify() -> void:
 	var game := open_game()
 	game.vehicle_selector.get_child(game.BUCKET_TRUCK).pressed.emit()
 	game.start_button.pressed.emit()
-	game.phone.town_activity.pressed.emit()
 	var jobs = game.bucket_jobs
+	var task_lamp: Light3D = game.street_signals.lamp_at_upright_position(jobs.ITEMS[0])
+	var mast := task_lamp.get_parent() as Node3D
+	var collision_point := mast.global_position
+	var strike := Transform3D(Basis.looking_at(Vector3.RIGHT), collision_point - Vector3.RIGHT * 3.0)
+	game.street_signals.strike_masts(strike, collision_point, .24, .4, .45)
+	if not require(mast.has_meta("broken_signal"), "The test must knock down the lamp before accepting the job."):
+		return
+	game.phone.town_activity.pressed.emit()
 	if not require(game.road_checkpoint.get("bucket_job") == 0 and is_instance_valid(jobs.lamp)
 			and game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(jobs.STOPS[0]),
 			"Accepting the crane job must save the lamp task."):
@@ -22,8 +29,19 @@ func verify() -> void:
 	if not require(game._valid_checkpoint(legacy) and not game._valid_checkpoint(invalid),
 			"Old crane truck saves must still load and invalid job numbers must be rejected."):
 		return
+	game = await reopen_game(game)
+	jobs = game.bucket_jobs
+	if not require(is_instance_valid(jobs.lamp) and jobs.lamp.get_parent().has_meta("broken_signal"),
+			"The lamp job must find the damaged pole after loading the saved trip."):
+		return
 	game.ambulance.position = jobs.STOPS[0]
 	game._use_town_activity()
+	game.time_mode = 1
+	game._update_daylight(0.0)
+	if not require(jobs.lamp.global_position.distance_to(jobs.ITEMS[0]) < .2 \
+			and not jobs.lamp.visible and not jobs.lamp.get_parent().has_meta("broken_signal"),
+			"The pole must stand upright but the faulty bulb must stay off at night during the lift."):
+		return
 	jobs.advance(game, .9)
 	if not require(jobs.stage == jobs.Stage.RAISING, "Expected to interrupt the rising basket."):
 		return
@@ -46,6 +64,11 @@ func verify() -> void:
 			and game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(jobs.STOPS[1])
 			and not game.street_lights.any(func(light: Light3D) -> bool: return light.has_meta("service_outage")),
 			"Resuming after changing the bulb must show the kite and keep the repaired lamp working."):
+		return
+	game.time_mode = 1
+	game._update_daylight(0.0)
+	var repaired_light: Light3D = game.street_signals.lamp_at_upright_position(jobs.ITEMS[0])
+	if not require(repaired_light.visible, "The repaired bulb must turn on at night after loading."):
 		return
 	for i in [1, 2]:
 		game.ambulance.position = jobs.STOPS[i]

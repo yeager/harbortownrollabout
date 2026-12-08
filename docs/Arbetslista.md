@@ -1644,6 +1644,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 [Provresultat och spelbilder](verification/city-placement-20261208.md).
 
 ### Kranbil med arbetskorg
+- [x] Låt lampjobbet hitta en nedkörd lyktstolpe även efter omladdning. Stolpen reses inför lyftet och lampan förblir släckt vid nattläge tills glödlampan har bytts. Godot 4.8 RC 2 provade en påkörd stolpe, omladdning under lyftet och en fungerande lampa efter slutfört arbete. [Uppdragsprov](../tests/bucket_truck_resume.gd).
 - [x] Spara kranbilens uppdragssteg. Ett avbrutet lyft börjar om med korgen infälld. Ett slutfört arbete för spelaren vidare även om korgen fortfarande fälls in. Visa nästa arbetsplats på vägen och behåll stöd för äldre sparfiler. Verifierat i Godot 4.8 RC 2 med [uppdragsprovet](../tests/bucket_truck_resume.gd).
 - [x] Lägg till en körbar kranbil bland arbetsfordonen med egen asfalterad ruta vid arbetsgården, teleskoparm, stödben och vågrät arbetskorg. [Bildreferens för teleskoparm och arbetskorg](https://www.kuhn.at/de/ladetechnik/krane/p-180-bk_p_4654).
 - [x] Lägg till tre uppdrag i telefonen. Byt glödlampan i en gatlykta, hämta en drake ur ett träd och en boll från kafétaket. Godot 4.8 RC 2 kontrollerade parkeringskravet, körspärren, korgens läge, lampans återställning och omspelning.

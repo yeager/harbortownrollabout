@@ -1014,27 +1014,49 @@ func restore_furniture_damage(saved: Variant) -> void:
 				and direction.is_normalized() and not head.get("broken", false):
 			_topple_mast(head, direction, false)
 
+func lamp_at_upright_position(point: Vector3) -> Light3D:
+	for head in breakable_furniture:
+		var mast: Node3D = head.mast
+		var upright := Transform3D(head.get("upright_basis", mast.basis), mast.position)
+		for lamp: Light3D in head.get("lamps", []):
+			var lamp_position := (mast.get_parent() as Node3D).to_global(upright * lamp.position)
+			if lamp_position.distance_to(point) < .2:
+				return lamp
+	return null
+
+func restore_furniture_mast(mast: Node3D) -> void:
+	if not mast.has_meta("broken_signal"):
+		return
+	for head in breakable_furniture:
+		if head.mast == mast and head.get("broken", false):
+			_restore_mast(head)
+			get_parent().rendered_street_light_and_tree_night = -1.0
+			return
+
+func _restore_mast(head: Dictionary) -> void:
+	var fall: Tween = head.get("fall")
+	if fall:
+		fall.kill()
+	var mast: Node3D = head.mast
+	mast.basis = head.upright_basis
+	mast.remove_meta("broken_signal")
+	for bounds: AABB in head.get("supports", [head.bounds]):
+		get_parent().roadside_solids.append(bounds)
+	for lamp: Node3D in head.visible_lamps:
+		if not lamp.has_meta("service_outage"):
+			lamp.show()
+	head.erase("broken")
+	head.erase("fall")
+	head.erase("fall_direction")
+	head.erase("upright_basis")
+	head.erase("visible_lamps")
+
 func restore_masts() -> void:
 	var restored := false
 	for head in breakable_masts + breakable_furniture:
-		if not head.get("broken", false):
-			continue
-		var fall: Tween = head.get("fall")
-		if fall:
-			fall.kill()
-		var mast: Node3D = head.mast
-		mast.basis = head.upright_basis
-		mast.remove_meta("broken_signal")
-		for bounds: AABB in head.get("supports", [head.bounds]):
-			get_parent().roadside_solids.append(bounds)
-		for lamp: Node3D in head.visible_lamps:
-			lamp.show()
-		head.erase("broken")
-		head.erase("fall")
-		head.erase("fall_direction")
-		head.erase("upright_basis")
-		head.erase("visible_lamps")
-		restored = true
+		if head.get("broken", false):
+			_restore_mast(head)
+			restored = true
 	if restored:
 		get_parent().rendered_street_light_and_tree_night = -1.0
 		phase = -1

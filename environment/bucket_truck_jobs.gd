@@ -68,17 +68,15 @@ func restore_checkpoint(city: Node3D, saved_job: int) -> void:
 func _prepare(city: Node3D, notify := true) -> void:
 	stage = Stage.DRIVE
 	if job == 0:
-		for light: Light3D in city.street_lights:
-			if light.global_position.distance_to(ITEMS[0]) < .2:
-				lamp = light
-				lamp.set_meta("service_outage", true)
-				lamp.hide()
-				lens = lamp.get_parent().get_node("Lamp diffuser") as MeshInstance3D
-				lens_finish = lens.material_override
-				var dark := StandardMaterial3D.new()
-				dark.albedo_color = Color("#40444a")
-				lens.material_override = dark
-				break
+		lamp = city.street_signals.lamp_at_upright_position(ITEMS[0])
+		if is_instance_valid(lamp):
+			lamp.set_meta("service_outage", true)
+			lamp.hide()
+			lens = lamp.get_parent().get_node("Lamp diffuser") as MeshInstance3D
+			lens_finish = lens.material_override
+			var dark := StandardMaterial3D.new()
+			dark.albedo_color = Color("#40444a")
+			lens.material_override = dark
 	else:
 		prop = Node3D.new()
 		add_child(prop)
@@ -129,6 +127,9 @@ func begin(city: Node3D) -> bool:
 		var end := maxf(local.x, edge) + half.x
 		clearance.append(work_pose * AABB(Vector3(start, 0, local.z - half.z),
 			Vector3(end - start, 1.03, half.z * 2.0)))
+	# Refit a knocked-down pole before the basket approaches its lamp.
+	if job == 0 and is_instance_valid(lamp):
+		city.street_signals.restore_furniture_mast(lamp.get_parent())
 	var bounds: AABB = city._model_bounds(city.ambulance, model)
 	var obstacles: Array[AABB] = city._road_obstacles(city._visible_parked_bounds())
 	for vehicle in city.traffic_data:

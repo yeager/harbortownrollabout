@@ -13598,7 +13598,8 @@ func _update_daylight(delta: float) -> void:
 		var street_lights_visible := night > .05
 		var street_light_energy := night * 3.2
 		for lamp in street_lights:
-			lamp.visible = street_lights_visible and not lamp.get_parent().has_meta("broken_signal")
+			lamp.visible = street_lights_visible and not lamp.get_parent().has_meta("broken_signal") \
+				and not lamp.has_meta("service_outage")
 			lamp.light_energy = street_light_energy
 		lamp_glass.emission_energy_multiplier = .1 + night * 3.0
 		for path in distant_tree_meshes:
