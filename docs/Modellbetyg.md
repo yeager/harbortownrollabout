@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Släckbil 711 | 94/100 | Form 23/25, konstruktion 24/25, ytor 17/20, detaljer 20/20, spelvy och funktion 10/10 |
+| Släckbil 711 | 95/100 | Form 23/25, konstruktion 24/25, ytor 18/20, detaljer 20/20, spelvy och funktion 10/10 |
 
 Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
 
@@ -26,6 +26,8 @@ Mittpanelen har två ventilationsutblås med separata lameller och ställflikar.
 De bakre kombinationslyktornas tre räfflade fält har egna avskiljande tätningar. Varje lykthus har två synliga fästskruvar med spår. Lyktorna granskades i närbild i Godot och bromsljusets material verifierades i både broms- och viloläge. Detaljer höjs från 19 till 20 av 20. [Reservdelsbilder av kombinationslyktor](https://orpgermany.com/wp-content/uploads/2025/03/SCANIA.pdf#page=213).
 
 I den körda släckbilen anpassas belysningen i hastighetsskalan, de röda visarna och uppdragsskärmen efter spelets dagsljus. Varvtalsskalans färger har fast ljusstyrka. Förarvyn jämfördes i natt- och dagsläge. Brandstationsprovet växlar från dag till natt och tillbaka och kontrollerar alla tre belysta material. Spelvy och funktion höjs från 9 till 10 av 10. [Referens för bakgrundsbelysning i instrumentklustret för årsmodell 2008 och framåt](https://cvelectronics.co.uk/product/scania-icl2-instrument-dash-cluster-repair/).
+
+De bakre fotstegens öppna galler har en matt, lätt melerad zinkyta. Den gula trappnosen har upphöjda grepp och används även på släckbilen i trafiken. Fotstegen granskades i närbild. Brandstationsprovet, utrustningsluckans prov och utryckningstrafikprovet passerade. Ytor höjs från 17 till 18 av 20. [Ritning av galvaniserat gallerdurksteg med halkskyddad trappnos](https://assets.mcnichols.com/content/dam/mcnichols/cad-drawings/640431T6.pdf#page=1).
 
 
 ## Kranbil med arbetskorg

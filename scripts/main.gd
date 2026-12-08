@@ -16576,6 +16576,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	if scene_path == VEHICLE_SCENES_ALL[REFUSE]:
 		_fit_refuse_livery(model)
 	if scene_path == VEHICLE_SCENES_ALL[2]:
+		_fit_fire_rear_footboard_edges(model)
 		_fit_rear_plate_lamps(model, true)
 		_fit_pumper_glazing(model)
 		_fit_pumper_front_guard(model)
@@ -21543,10 +21544,20 @@ func _fit_patrol_lightbar(model: Node3D) -> void:
 			Vector3(0,base.position.y+.003,0),Color("#262a2b"),false,foot)
 
 func _fit_fire_rear_footboard_edges(model: Node3D) -> void:
-	var yellow := _material(Color("#d8af35"), .48)
+	var yellow := _material(Color("#d8af35"), .61)
 	var steel := _material(Color("#a6afb1"), .39)
 	steel.metallic = .62
+	var zinc := _material(Color("#afb7b8"), .49, false, "mineral")
+	zinc.metallic = .66
+	zinc.uv2_scale = Vector3.ONE * 17.0
+	var zinc_mask := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	zinc_mask.fill(Color(.20,.20,.20,.20))
+	zinc.detail_mask = ImageTexture.create_from_image(zinc_mask)
+	var tooth := BoxMesh.new()
+	tooth.size = Vector3(.016,.004,.004)
+	tooth.material = yellow
 	for step: MeshInstance3D in model.find_children("Galvanized rear footboard*","MeshInstance3D",true,false):
+		step.material_override = zinc
 		var bounds := step.get_aabb()
 		var center := bounds.get_center()
 		var edge := bounds.position.z
@@ -21558,6 +21569,19 @@ func _fit_fire_rear_footboard_edges(model: Node3D) -> void:
 		var lip := _make_box("Footboard folded upper lip",Vector3(width,.008,.024),
 			Vector3(center.x,bounds.end.y+.002,edge+.005),Color.WHITE,false,step)
 		lip.material_override = yellow
+		var teeth := MultiMesh.new()
+		teeth.transform_format = MultiMesh.TRANSFORM_3D
+		teeth.mesh = tooth
+		teeth.instance_count = 22
+		for index in teeth.instance_count:
+			var x := lerpf(-width * .465, width * .465, index / float(teeth.instance_count - 1))
+			var angle := deg_to_rad(38.0 if index % 2 == 0 else -38.0)
+			teeth.set_instance_transform(index, Transform3D(Basis(Vector3.UP, angle),
+				Vector3(center.x + x,bounds.end.y + .006,edge + .005)))
+		var grip := MultiMeshInstance3D.new()
+		grip.name = "Raised footboard nosing grip"
+		grip.multimesh = teeth
+		step.add_child(grip)
 		for offset in [-.42, -.14, .14, .42]:
 			var fixing := Vector3(center.x+width*offset,face_height,edge-.006)
 			_tube_between(step,fixing,fixing+Vector3.FORWARD*.004,.006,steel)
