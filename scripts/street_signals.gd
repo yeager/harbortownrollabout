@@ -968,33 +968,60 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 			break
 		if not contact:
 			continue
-		head.broken = true
-		for bounds: AABB in supports:
-			get_parent().roadside_solids.erase(bounds)
-		var visible_lamps: Array[Node3D] = []
-		for lamp: Node3D in head.get("lamps", head.get("figures", [])):
-			if lamp.visible:
-				visible_lamps.append(lamp)
-			lamp.hide()
-		head.visible_lamps = visible_lamps
-		var mast: Node3D = head.mast
-		head.upright_basis = mast.basis
-		mast.set_meta("broken_signal", true)
-		var fall_axis := Vector3.UP.cross(travel.normalized())
-		var rest := Basis(fall_axis, deg_to_rad(82.0)) * mast.basis
+		_topple_mast(head, travel.normalized(), true)
+		struck = true
+	return struck
+
+func _topple_mast(head: Dictionary, direction: Vector3, animate: bool) -> void:
+	head.broken = true
+	head.fall_direction = direction
+	for bounds: AABB in head.get("supports", [head.bounds]):
+		get_parent().roadside_solids.erase(bounds)
+	var visible_lamps: Array[Node3D] = []
+	for lamp: Node3D in head.get("lamps", head.get("figures", [])):
+		if lamp.visible:
+			visible_lamps.append(lamp)
+		lamp.hide()
+	head.visible_lamps = visible_lamps
+	var mast: Node3D = head.mast
+	head.upright_basis = mast.basis
+	mast.set_meta("broken_signal", true)
+	var rest := Basis(Vector3.UP.cross(direction), deg_to_rad(82.0)) * mast.basis
+	if animate:
 		var fall := mast.create_tween()
 		fall.tween_property(mast, "basis", rest, .32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		head.fall = fall
-		struck = true
-	return struck
+	else:
+		mast.basis = rest
+
+func _mast_checkpoint_key(mast: Node3D) -> Vector3i:
+	# A placement key remains stable across changes in construction order.
+	return Vector3i((mast.global_position * 100.0).round())
+
+func damaged_furniture() -> Dictionary:
+	var saved := {}
+	for head in breakable_furniture:
+		if head.get("broken", false):
+			saved[_mast_checkpoint_key(head.mast)] = head.fall_direction
+	return saved
+
+func restore_furniture_damage(saved: Variant) -> void:
+	if not saved is Dictionary or saved.is_empty():
+		return
+	for head in breakable_furniture:
+		var direction: Variant = saved.get(_mast_checkpoint_key(head.mast))
+		if direction is Vector3 and direction.is_finite() and is_zero_approx(direction.y) \
+				and direction.is_normalized() and not head.get("broken", false):
+			_topple_mast(head, direction, false)
 
 func restore_masts() -> void:
 	var restored := false
 	for head in breakable_masts + breakable_furniture:
 		if not head.get("broken", false):
 			continue
-		var fall: Tween = head.fall
-		fall.kill()
+		var fall: Tween = head.get("fall")
+		if fall:
+			fall.kill()
 		var mast: Node3D = head.mast
 		mast.basis = head.upright_basis
 		mast.remove_meta("broken_signal")
@@ -1004,6 +1031,7 @@ func restore_masts() -> void:
 			lamp.show()
 		head.erase("broken")
 		head.erase("fall")
+		head.erase("fall_direction")
 		head.erase("upright_basis")
 		head.erase("visible_lamps")
 		restored = true

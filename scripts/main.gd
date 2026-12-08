@@ -1648,6 +1648,9 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		var road_damage := street_signals.damaged_furniture()
+		if not road_damage.is_empty():
+			road_checkpoint["road_damage"] = road_damage
 		if mobile_crane.working and not mobile_crane.delivered:
 			road_checkpoint["crane_lift"] = mobile_crane.checkpoint()
 		if warehouse.forklift_job:
@@ -27742,6 +27745,7 @@ func _resume_road_checkpoint() -> void:
 		orbit_height = clampf(road_checkpoint.orbit_height, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 	if _checkpoint_fields(road_checkpoint, {"walk_camera_height": TYPE_FLOAT}):
 		walk_camera_height = clampf(road_checkpoint.walk_camera_height, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
+	street_signals.restore_furniture_damage(road_checkpoint.get("road_damage"))
 	var saved_milling: Variant = road_checkpoint.get("milled_length", 0.0)
 	work_vehicle_yard.restore_milling(float(saved_milling) if saved_milling is float or saved_milling is int else 0.0)
 	var saved_truck_clearance: Variant = road_checkpoint.get("mill_truck_clearance", 0.0)

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Spara nedkörda skyltar och lyktstolpar så att de ligger kvar när en tur återupptas. Godot 4.8 RC 2 kontrollerade att lampan förblir släckt på natten, att trafiksignalen repareras vid omladdning och att en ny tur återställer skyltar och stolpar med en kollisionsyta per fundament. [Sparprov](../tests/road_damage_resume.gd).
+
 - [x] Använd ”Utforska staden” på huvudmenyns startknapp och i den svenska spelvyn när fri körning startar. Språkprovet kontrollerade startknappen på alla sju språk, språkbyte i spelvyn och separata starttexter för arbetsuppdrag, motorbåt och Tvärbanan. Både menyn och spelvyn granskades på svenska i Godot 4.8 RC 2. [Språkprov](../tests/settings_localization.gd).
 
 - [x] Låt A35:s returvagn stå kvar medan sista dörrbladet stängs och insteget fälls in. Godot 4.8 RC 2 kontrollerade alla tolv dörrblad och stillastående vid båda möteshållplatserna. Huvudvagnen provades också med både automatisk körning och gas nedtryckt under stängningen. Mötesspårets prov körs före paketering i GitHub Actions. [Returprov](../tests/tram_meetings.gd) · [Huvudspår](../tests/street_tram.gd).
