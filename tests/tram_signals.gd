@@ -15,6 +15,18 @@ func check() -> void:
 	game.lights_on = false
 	var lights = game.street_signals
 	var train = game.tram
+	var road_heads: Array = lights.heads.filter(func(head: Dictionary) -> bool: return head.has("road_point"))
+	for crossing: Dictionary in lights.tram_crossings:
+		road_heads.append_array(crossing.boulevard)
+		road_heads.append_array(crossing.side)
+	for head: Dictionary in road_heads:
+		var road_point: Vector3 = head.road_point
+		var road_y: float = game._surface_height(road_point.x, road_point.z)
+		var green: MeshInstance3D = head.lamps[2]
+		var green_bottom := (green.global_transform * green.get_aabb()).position.y
+		if absf(green_bottom-road_y-2.30) > .001:
+			fail("A road signal green aperture is not 2.30 metres above the carriageway")
+			return
 	for head: Dictionary in lights.heads.slice(0,4):
 		var mast: Node3D = head.mast
 		var pole := mast.get_node_or_null("Signal mast") as MeshInstance3D
@@ -34,6 +46,12 @@ func check() -> void:
 		var seals := mast.find_children("Signal cover seal *", "MeshInstance3D", false, false)
 		if housings.size() != 3 or covers.size() != 3 or seals.size() != 3:
 			fail("A road signal is missing a moulded housing, cover or seal")
+			return
+		var head_bounds: AABB = housings[0].transform * housings[0].get_aabb()
+		for section: MeshInstance3D in housings + covers:
+			head_bounds = head_bounds.merge(section.transform * section.get_aabb())
+		if absf(head_bounds.size.x-.250) > .001 or absf(head_bounds.size.y-.750) > .001:
+			fail("A road signal enclosure is not 250 mm wide and 750 mm tall")
 			return
 		var optics := mast.find_children("Road signal unlit optic *", "MeshInstance3D", false, false)
 		var visors := mast.find_children("Signal sun visor *", "MeshInstance3D", false, false)

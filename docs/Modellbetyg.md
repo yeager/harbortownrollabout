@@ -13,7 +13,7 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Trafikljus med tre ljusfält | 98/100 | Silhuett 97/100, proportioner 97/100, material 97/100, exteriöra detaljer 100/100, funktion 100/100 |
+| Trafikljus med tre ljusfält | 99/100 | Silhuett 98/100, proportioner 99/100, material 97/100, exteriöra detaljer 100/100, funktion 100/100 |
 
 Betyget är avrundat från det oviktade medlet, med samma skala som den tidigare bedömningen på 87/100. De tre separata signalhusen har rundade hörn och en svagt avsmalnande baksida. Serviceluckornas fasade kanter möter husen vid flänsen. Formgjuten plast, fästringar och signalglas går att skilja åt även snett från sidan. Stolpbeslagen har rundade kanter och synliga fästen. Vägsignalernas öppningar är nu 200 mm, som i produktreferensen. Stolparna är runda, med eget metallmaterial. Signalhus och luckor har separata matta plastmaterial. En formad mörk gummilist fyller skarven runt varje servicelucka. Tätningen granskades från sidan i Godot, och signalprovet verifierar att den möter både hus och lucka. [Produktbilder och datablad för gummitätning och formgjuten plast](https://www.mccain-inc.com/products/signals/traffic-signals/traffic-signal-housings). [Datablad med front-, sido- och bakbilder](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
 
@@ -22,6 +22,8 @@ Serviceluckornas gångjärn har tre separata ledöron per gångjärn och synliga
 Signalhus och luckor har nu en fin struktur som varierar färg och glans i den formgjutna plasten. Kornigheten tonas ned när den blir mindre än en bildpunkt. Närbild och köravstånd granskades i Godot 4.8 RC 2, och hela signalprovet passerade. [Produktfoto av signalhus i mörk polykarbonat](https://www.fortrantraffic.com/products/polycarbonate-traffic-signal).
 
 Vägsignalens mittsektion har en bakre anslutningslucka bredvid bärskenan, med fasad kant, mörk packning och två fästskruvar. Luckans placering granskades från baksidan i Godot 4.8 RC 2 och signalprovet passerade. Detaljbetyget höjs till 100/100. Helhetsbetyget avrundas till 98/100 eftersom silhuett, proportioner och material bedöms separat. [Produktblad med anslutningslucka och packning](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
+
+Vägsignalens tre sektioner mäter 250 × 750 mm tillsammans, med linser på 200 mm. Fordonssignalens gröna ljusöppning börjar 2,30 m över körbanan. Signalprovet mäter höjden vid vanliga korsningar och spårvägskorsningar. Det kontrollerar även husens mått och passning mot bärskenan. [Installationsritning](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1). [Transportstyrelsens föreskrifter om trafiksignaler](https://www.transportstyrelsen.se/sv/om-oss/dina-rattigheter-lagar-och-regler/forfattningssamling/ts-foreskrifter-i-nummerordning/2014/?RuleNumber=2014%3A30&RulePrefix=TSFS).
 
 Fram- och baksidan granskades i Godot 4.8 RC 2. Signalprovet verifierade de nya husens passning på fyra stolpar och körde igenom de sex signalstegen för övergångsställena. Utryckningstestet passerade. Det fullständiga signalprovet passerade efter att bärgningens avlämningsskylt flyttades från kanten av Sjömackens förgård till gräsremsan.
 

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Anpassa vägsignalens hus till 250 × 750 mm och montera den gröna ljusöppningens underkant 2,30 m över körbanan. [Modellbedömning 99/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Modellera vägsignalens bakre anslutningslucka med packning och skruvar. Granska från baksidan i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Forma öglelåsets fäste och mothåll med rundade hörn och fasade kanter. Granska från låssidan i Godot och kör signalprovet. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Runda av de formgjutna gångjärnsöronen och granska övergångarna mot signalhus och lucka i Godot. Signal- och kollisionsproven passerade.

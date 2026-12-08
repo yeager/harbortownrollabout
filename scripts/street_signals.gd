@@ -37,7 +37,12 @@ func _ready() -> void:
 		mast.position = mast.basis*Vector3(5.4,0,6)
 		if i % 2 == 1:
 			mast.position.x = signf(mast.position.x) * 13.65
-		heads.append(_vehicle_head(mast,i%2==1))
+		var road_point := mast.position
+		if i % 2 == 1:
+			road_point.z = signf(road_point.z)*1.85
+		else:
+			road_point.x = signf(road_point.x)*1.85
+		heads.append(_vehicle_head(mast,i%2==1, false, road_point))
 	for approach in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
 		var forward: Vector3 = approach
 		var setback := BOULEVARD_STOP_DISTANCE if forward.x != 0 else JUNCTION_STOP_DISTANCE
@@ -164,7 +169,7 @@ func _build_street_crossing(center: Vector3) -> void:
 		add_child(mast)
 		mast.position = center + Vector3(-3*direction,0,4.1*direction)
 		mast.rotation.y = -direction*PI/2
-		heads.append(_vehicle_head(mast,true))
+		heads.append(_vehicle_head(mast,true, false, center+Vector3(-3*direction,0,1.85*direction)))
 		var line: MeshInstance3D = get_parent()._make_box("Crossing stop line",Vector3(.21,.016,3.25),
 			center+Vector3(-3*direction,.016,1.85*direction),Color.WHITE,false,self)
 		line.material_override = get_parent().marking_finish
@@ -174,7 +179,7 @@ func add_practice_head(at: Vector3) -> Array:
 	add_child(mast)
 	mast.position = at
 	mast.rotation.y = -PI*.5
-	return _vehicle_head(mast,true).lamps
+	return _vehicle_head(mast,true, false, at+Vector3.BACK*3.1).lamps
 
 func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float, cap_ends := true) -> ArrayMesh:
 	# The rear is narrower than the gasket flange, as on a moulded enclosure.
@@ -208,7 +213,7 @@ func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float, cap_e
 	surface.generate_normals()
 	return surface.commit()
 
-func _fit_vehicle_head_mount(mast: Node3D) -> void:
+func _fit_vehicle_head_mount(mast: Node3D, rail: bool, height_offset: float) -> void:
 	var world := get_parent()
 	if mount_spine_mesh == null:
 		var steel: StandardMaterial3D = world._material(Color("#596460"),.64)
@@ -240,12 +245,14 @@ func _fit_vehicle_head_mount(mast: Node3D) -> void:
 	var spine := MeshInstance3D.new()
 	spine.name = "Signal mounting spine"
 	spine.mesh = mount_spine_mesh
-	spine.position = Vector3(0,3.55,.011)
+	spine.position = Vector3(0,3.55+height_offset,.011)
+	if not rail:
+		spine.scale.y = .82
 	mast.add_child(spine)
 	for level in [3.29,3.61]:
 		var clamp := Node3D.new()
 		clamp.name = "Signal mast clamp %.2f" % level
-		clamp.position.y = level
+		clamp.position.y = level+height_offset
 		mast.add_child(clamp)
 		for face in [-1,1]:
 			var saddle := MeshInstance3D.new()
@@ -271,6 +278,8 @@ func _fit_vehicle_head_mount(mast: Node3D) -> void:
 				clamp.add_child(nut)
 
 const ROAD_SIGNAL_APERTURE := .200
+const ROAD_SIGNAL_GREEN_LOWER_EDGE := 2.30
+const ROAD_SIGNAL_SPACING := .252
 
 func _fit_vehicle_signal_mast(mast: Node3D) -> void:
 	var world := get_parent()
@@ -417,7 +426,10 @@ func _fit_signal_terminal_cover(mast: Node3D, lamp_pos: Vector3) -> void:
 		screw.position = Vector3(0,height,-.011)
 		panel.add_child(screw)
 
-func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
+func _vehicle_head(mast: Node3D, east_west: bool, rail: bool, road_point := Vector3.ZERO) -> Dictionary:
+	var road_y: float = get_parent()._surface_height(road_point.x,road_point.z) if not rail else 0.0
+	var green_center := road_y-mast.global_position.y+ROAD_SIGNAL_GREEN_LOWER_EDGE+ROAD_SIGNAL_APERTURE*.5
+	var middle_center := green_center+ROAD_SIGNAL_SPACING
 	_fit_vehicle_signal_mast(mast)
 	if visor_mesh == null:
 		visor_mesh = _make_visor()
@@ -453,11 +465,12 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			Vector3(.151,.140,-.024), Vector3(.151,.140,-.032),
 		],.021,false)
 		cover_seal_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
-	_fit_vehicle_head_mount(mast)
+	_fit_vehicle_head_mount(mast, rail, 0.0 if rail else middle_center-3.54)
 	var lamps: Array = []
 	var colors := [Color("#ff2622"),Color("#ffab16"),Color("#15d279")]
 	for j in 3:
-		var pos := Vector3(0,3.85-.31*j,.25)
+		var pos := Vector3(0,3.85-.31*j if rail else middle_center+ROAD_SIGNAL_SPACING*(1-j),.25)
+		var first_enclosure_part := mast.get_child_count()
 		var housing := MeshInstance3D.new()
 		housing.name = "Signal housing %d" % j
 		housing.position = pos
@@ -478,6 +491,13 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		_fit_service_cover_hardware(mast, pos)
 		if not rail and j == 1:
 			_fit_signal_terminal_cover(mast, pos)
+		if not rail:
+			# Match the 250 by 750 mm enclosure without shrinking the 200 mm optics.
+			var shell_scale := Vector3(.250/.326,.246/.302,1)
+			var fit := Transform3D(Basis.from_scale(shell_scale),pos-pos*shell_scale)
+			for index in range(first_enclosure_part,mast.get_child_count()):
+				var part := mast.get_child(index) as Node3D
+				part.transform = fit * part.transform
 		var bezel := MeshInstance3D.new()
 		bezel.name = "Signal lens retaining ring"
 		bezel.mesh = bezel_mesh if rail else road_bezel_mesh
@@ -520,7 +540,7 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			lit_finishes[colors[j]] = finish
 		lit.material_override = lit_finishes[colors[j]]
 		lamps.append(lit)
-	var head := {"lamps": lamps, "east_west": east_west, "mast": mast, "bounds": get_parent().roadside_solids.back()}
+	var head := {"lamps": lamps, "east_west": east_west, "mast": mast, "bounds": get_parent().roadside_solids.back(), "road_point": road_point}
 	breakable_masts.append(head)
 	return head
 
@@ -869,14 +889,15 @@ func _build_tram_crossings() -> void:
 				mast.position = edge+right*(8.7 if along_tram else 4.9)
 				mast.basis = Basis.looking_at(forward)
 				var group: Array = crossing.boulevard if along_tram else crossing.side
-				group.append(_vehicle_head(mast,absf(forward.x)>.9))
-				crossing.warning_lamps.append(_tram_warning_lamp(mast, 2.82))
+				var paint_position := edge + right * (6.0 if along_tram else 2.3)
+				group.append(_vehicle_head(mast,absf(forward.x)>.9, false, paint_position))
+				var road_y: float = world._surface_height(paint_position.x,paint_position.z)
+				crossing.warning_lamps.append(_tram_warning_lamp(mast, road_y-mast.global_position.y+2.03))
 				if not along_tram:
 					var verge := edge - forward * 4.0 + right * 8.05
 					verge.y = world._surface_height(verge.x, verge.z)
 					var signpost: Node3D = world._signpost(verge, mast.rotation.y, 0.0, 2.55)
 					crossing.warning_signs.append(_add_tram_warning_sign(signpost))
-				var paint_position := edge + right * (6.0 if along_tram else 2.3)
 				paint_position.y = world._surface_height(paint_position.x,paint_position.z) + .002
 				var line: MeshInstance3D = world._make_box("Haltlinje",Vector3(4.4 if along_tram else 4.1,.006,.22),paint_position,Color("#f0eadc"),false,self)
 				crossing.stop_lines.append(line)
