@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Återuppta lastning och lossning i lagret med samma truckläge, gaffelhöjd och pallar. Godot 4.8 RC 2 provade båda uppdragen med en pall på gafflarna och direkt efter sista pallen. Varje uppdrag betalades och kvitterades en gång. [Sparprov](../tests/warehouse_resume.gd).
+
 - [x] Kör om skördeprovets grafiska avslut med en renderad bild efter varje omladdning. Godot 4.8 RC 2 på Radeon avslutades utan de två tidigare texturvarningarna. [Protokoll](verification/opengl-exit-20261207.md#hela-skördeprovet-9-december).
 
 - [x] Återuppta skörden vid Kornvik med samma skördetröska, position, last och skördade rader. Full tank och leverans sparas direkt. Godot 4.8 RC 2 provade omladdning under arbetet, före lossning och direkt efter betalning. Fortsatt körning vid gallret gav varken extra betalning eller ett andra kvitto. [Skördeprov](../tests/harvest_delivery.gd).

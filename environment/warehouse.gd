@@ -1330,25 +1330,55 @@ func job_hint(controller := false, tablet := false) -> String:
 	var action := tr("%s: Unload truck with forklift") if _at_unload_console() else tr("%s: Load truck with forklift")
 	return action % ("✓" if tablet else ("A" if controller else tr("Space")))
 
+func job_checkpoint() -> Dictionary:
+	return {
+		"unloading": job_unloading, "carrying": job_has_pallet, "placed": job_pallet_count,
+		"loader_z": loader.position.z, "fork_height": carriage.position.y,
+	}
+
+func restore_job_checkpoint(saved: Variant) -> void:
+	if not city.walker.visible or city.scooter.visible or not saved is Dictionary \
+			or not saved.get("unloading") is bool or not saved.get("carrying") is bool \
+			or not saved.get("placed") is int or not saved.get("loader_z") is float \
+			or not saved.get("fork_height") is float:
+		return
+	if saved.placed < 0 or saved.placed > PALLET_COUNT or (saved.placed == PALLET_COUNT and saved.carrying) \
+			or not is_finite(saved.loader_z) or not is_finite(saved.fork_height) \
+			or saved.loader_z < INSERT_Z - .001 or saved.loader_z > FORKLIFT_HOME_Z + .001 \
+			or saved.fork_height < 0.0 or saved.fork_height > FLOOR + .001 \
+			or (saved.loader_z < FORKLIFT_AT_SILL - .001 and saved.fork_height < FORKS_CLEAR_FLOOR - .001):
+		return
+	_begin_job(saved.unloading)
+	job_has_pallet = saved.carrying
+	job_pallet_count = saved.placed
+	loader.position.z = saved.loader_z
+	_set_forklift_height(saved.fork_height)
+	_sync_forklift_wheels()
+	_pose_job_cargo()
+
+func _begin_job(unloading: bool) -> void:
+	forklift_job = true
+	job_unloading = unloading
+	job_has_pallet = false
+	job_pallet_count = 0
+	loader.position.z = FORKLIFT_HOME_Z
+	_sync_forklift_wheels()
+	_set_forklift_height(0.0)
+	for i in doors.size():
+		doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * deg_to_rad(169.0)
+	_sync_cargo_lamps()
+	truck.position.z = TRUCK_Z
+	tail_lift.hide()
+
 func job_action() -> bool:
 	if not forklift_job:
 		if not at_job_console():
 			return false
 		if not truck_available_for_job():
 			return true
-		forklift_job = true
-		job_unloading = _at_unload_console()
-		job_has_pallet = false
-		job_pallet_count = 0
-		loader.position.z = FORKLIFT_HOME_Z
-		_sync_forklift_wheels()
-		_set_forklift_height(0.0)
-		for i in doors.size():
-			doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * deg_to_rad(169.0)
-		_sync_cargo_lamps()
-		truck.position.z = TRUCK_Z
-		tail_lift.hide()
+		_begin_job(_at_unload_console())
 		_pose_job_cargo()
+		city._save_checkpoint()
 		return true
 
 	if job_pallet_count == PALLET_COUNT:
@@ -1361,19 +1391,16 @@ func job_action() -> bool:
 	_sync_forklift_wheels()
 	if job_has_pallet:
 		job_pallet_count += 1
-		if job_pallet_count == PALLET_COUNT:
-			city._reward_delivery(15)
-			var receipt: String = city.phone.WAREHOUSE_UNLOAD_RECEIPT if job_unloading else city.phone.WAREHOUSE_LOAD_RECEIPT
-			city.phone.record_delivery(receipt, "")
-			city.phone.receive(receipt)
-			city._save_checkpoint()
-			job_has_pallet = false
-			_pose_lift_control(0.0,1.0)
-			_update_fork_beacon(false,0.0)
-			_pose_job_cargo()
-			return true
 	job_has_pallet = not job_has_pallet
+	if job_pallet_count == PALLET_COUNT:
+		city._reward_delivery(15)
+		var receipt: String = city.phone.WAREHOUSE_UNLOAD_RECEIPT if job_unloading else city.phone.WAREHOUSE_LOAD_RECEIPT
+		city.phone.record_delivery(receipt, "")
+		city.phone.receive(receipt)
+		_pose_lift_control(0.0,1.0)
+		_update_fork_beacon(false,0.0)
 	_pose_job_cargo()
+	city._save_checkpoint()
 	return true
 
 func _sync_forklift_wheels() -> void:
