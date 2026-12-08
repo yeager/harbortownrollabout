@@ -44,3 +44,10 @@ OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa -
 
 Camera rendered and freed; exiting after three more frames.
 ```
+
+
+## Hela skördeprovet 9 december
+
+Första körningen av `res://tests/harvest_delivery.gd` på Radeon med Wayland och Compatibility avslutades med kod 0, men renderaren rapporterade två texturer om 349 524 byte vardera vid avslut. Testet laddade om flera fullständiga spelscener i samma process. En separat kontroll som renderade och frigjorde fyra skyar med stadens ordinarie shader avslutades utan motsvarande meddelanden.
+
+Det grafiska skördeprovet renderar nu en bild efter spelstart och efter varje omladdning före nästa steg i testet. Godot 4.8 RC 2 körde igenom samtliga tre omladdningar och avslutades med kod 0 utan läckmeddelanden. Omprovet använde Radeon, Wayland och Compatibility i 960 × 600 med en färsk sparprofil. En passiv väntan på `frame_post_draw` kunde fastna i testet, så testet använder `RenderingServer.force_draw()` efter en processbild. Testläget utan grafik hoppar över den renderingen. Den underliggande orsaken till ursprungsloggen är fortfarande okänd.

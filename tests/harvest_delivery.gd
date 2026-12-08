@@ -10,6 +10,10 @@ func run() -> void:
 		await process_frame
 	game._start_game()
 	game.set_process(false)
+	# Render each scene before the scripted part can replace it within one frame.
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		RenderingServer.force_draw()
 	game._change_seat()
 	var farm = game.harvest_landmark
 	# Check the farm lane against the grain apron, avenue spur and concrete yard.
@@ -157,6 +161,9 @@ func reopen_game(game: Node) -> Node:
 	var continue_button := reopened.find_child("ResumeCheckpoint", true, false) as Button
 	assert(continue_button != null)
 	continue_button.pressed.emit()
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		RenderingServer.force_draw()
 	return reopened
 
 func _assert_crop_visibility(farm: Node3D) -> void:
