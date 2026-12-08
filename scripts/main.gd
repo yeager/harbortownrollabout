@@ -1649,6 +1649,10 @@ func _save_checkpoint() -> void:
 			var container_stage := container_jobs.checkpoint_stage()
 			if not container_stage.is_empty():
 				road_checkpoint["container_job"] = container_stage
+		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
+			var bucket_job := bucket_jobs.checkpoint_job()
+			if bucket_job >= 0:
+				road_checkpoint["bucket_job"] = bucket_job
 		if recovery_pull_elapsed > 0.0 and vehicle_index == RECOVERY and not walker.visible and not toy_recovery.active():
 			road_checkpoint["recovery_pull_elapsed"] = recovery_pull_elapsed
 		if ground_work.meadow_pixels > 0:
@@ -25046,14 +25050,18 @@ func _update_mission_marker() -> void:
 		label.show()
 		mission_marker.show()
 		return
-	if _container_jobs_available() and container_jobs.active():
-		mission_marker.global_position = container_jobs.target()
+	var servicing_with_basket := _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE
+	if servicing_with_basket or (_container_jobs_available() and container_jobs.active()):
+		var job_target: Vector3 = bucket_jobs.STOPS[bucket_jobs.job] if servicing_with_basket else container_jobs.target()
+		var radius: float = bucket_jobs.RADIUS if servicing_with_basket else container_jobs.ALIGN_RADIUS
+		var instruction: String = bucket_jobs.instruction(self) if servicing_with_basket else container_jobs.instruction()
+		mission_marker.global_position = job_target
 		curb_bay.hide()
 		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
-		stop_zone.scale = Vector3(3.2, .4, 3.2)
+		stop_zone.scale = Vector3(radius, .4, radius)
 		stop_zone.show()
 		var stop_label := mission_marker.get_node("MissionLabel") as Label3D
-		stop_label.text = tr(container_jobs.instruction())
+		stop_label.text = tr(instruction)
 		stop_label.position.y = 4.4
 		stop_label.show()
 		mission_marker.show()
@@ -27885,6 +27893,8 @@ func _resume_road_checkpoint() -> void:
 			_set_boule_seated(true)
 	if vehicle_index == CONTAINER_TRUCK:
 		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
+	elif vehicle_index == BUCKET_TRUCK:
+		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	_refresh_address_route_target(true)
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -28338,6 +28348,10 @@ func _valid_checkpoint(saved: Variant) -> bool:
 	var optional := {"practice": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
 	for key in optional:
 		if saved.has(key) and not _checkpoint_fields(saved, {key: optional[key]}):
+			return false
+	if saved.has("bucket_job"):
+		if saved.vehicle != BUCKET_TRUCK or not _checkpoint_fields(saved, {"bucket_job": TYPE_INT}) \
+				or saved.bucket_job < 0 or saved.bucket_job >= bucket_jobs.STOPS.size():
 			return false
 	if saved.has("container_job"):
 		if saved.vehicle != CONTAINER_TRUCK or not _checkpoint_fields(saved, {"container_job": TYPE_STRING}) \

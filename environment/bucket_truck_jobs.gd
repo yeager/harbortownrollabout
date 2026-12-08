@@ -48,8 +48,24 @@ func deployed() -> bool:
 func start(city: Node3D) -> void:
 	job = 0
 	_prepare(city)
+	city._update_mission_marker()
+	city._save_checkpoint()
 
-func _prepare(city: Node3D) -> void:
+func checkpoint_job() -> int:
+	if stage == Stage.OFF:
+		return -1
+	# Work has already been done when the basket starts to lower.
+	var saved_job := job + 1 if stage == Stage.LOWERING else job
+	return saved_job if saved_job < STOPS.size() else -1
+
+func restore_checkpoint(city: Node3D, saved_job: int) -> void:
+	reset(city)
+	if saved_job < 0 or saved_job >= STOPS.size():
+		return
+	job = saved_job
+	_prepare(city, false)
+
+func _prepare(city: Node3D, notify := true) -> void:
 	stage = Stage.DRIVE
 	if job == 0:
 		for light: Light3D in city.street_lights:
@@ -85,7 +101,8 @@ func _prepare(city: Node3D) -> void:
 			ball.mesh = shape
 			ball.material_override = finish
 			prop.add_child(ball)
-	city.phone.receive(DRIVE[job])
+	if notify:
+		city.phone.receive(DRIVE[job])
 
 func begin(city: Node3D) -> bool:
 	var model: Node3D = city.vehicle_model
@@ -153,6 +170,7 @@ func do_work(city: Node3D) -> void:
 		prop.rotation.x = PI * .5
 	elapsed = 0.0
 	stage = Stage.LOWERING
+	city._save_checkpoint()
 
 func advance(city: Node3D, delta: float) -> void:
 	if stage == Stage.WORK:
@@ -174,6 +192,7 @@ func advance(city: Node3D, delta: float) -> void:
 			city.phone.receive(DONE)
 			city.message = tr(DONE)
 			city.message_timer = 8.0
+	city._update_mission_marker()
 	city._refresh_ui()
 
 func _pose(amount: float) -> void:
