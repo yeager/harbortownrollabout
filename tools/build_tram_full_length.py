@@ -20,6 +20,7 @@ blue = material("Baltic blue enamel", (0.015, 0.24, 0.49), 0.0, 0.31)
 silver = material("Pearl grey enamel", (0.63, 0.69, 0.72), 0.0, 0.37)
 dark = material("Rubber skirt", (0.025, 0.032, 0.036), 0.0, 0.67)
 glazing_study = material("Glazing area study", (0.025, 0.055, 0.069), 0.12, 0.25)
+door_blue = material("Bright blue door enamel", (0.012, 0.32, 0.61), 0.0, 0.31)
 
 # Right side rises from the underfloor edge to the centre of the roof.
 half_profile = [
@@ -188,11 +189,9 @@ bogies = [
 ]
 
 
-def cut_bogie_opening(shell, y):
-    # The cutter spans both skirts. Round the corners where the skirt rises.
-    cutter = cube("Bogie opening cutter", (0, y, 0.32), (3.0, 3.18, 0.79),
-                  dark, 0.11, bevel_segments=4)
-    boolean = shell.modifiers.new("Bogie opening", "BOOLEAN")
+def cut_opening(shell, name, centre, dimensions, bevel):
+    cutter = cube(name, centre, dimensions, dark, bevel, bevel_segments=4)
+    boolean = shell.modifiers.new(name, "BOOLEAN")
     boolean.operation = "DIFFERENCE"
     boolean.solver = "EXACT"
     boolean.object = cutter
@@ -201,14 +200,41 @@ def cut_bogie_opening(shell, y):
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
+def fit_sliding_doors(shell, doorway_y):
+    """Build two sliding leaves at each side of the transverse vestibule."""
+    cut_opening(shell, "Passenger doorway", (0, doorway_y, 1.49),
+                (3.15, 1.30, 2.12), 0.027)
+    for side in (-1, 1):
+        for direction in (-1, 1):
+            leaf = empty("Passenger sliding door leaf", shell)
+            cube("Lower door panel", (0, 0, 0.795), (0.058, 0.628, 0.66),
+                 door_blue, 0.018, leaf)
+            cube("Upper door rail", (0, 0, 2.407), (0.056, 0.628, 0.21),
+                 door_blue, 0.017, leaf)
+            for edge in (-1, 1):
+                cube("Door window stile", (0, edge * 0.278, 1.71),
+                     (0.054, 0.071, 1.18), dark, 0.012, leaf)
+            cube("Recessed door glazing", (side * -0.003, 0, 1.71),
+                 (0.026, 0.503, 1.192), glazing_study, 0.009, leaf)
+            cube("Door meeting seal", (0, -direction * 0.308, 1.48),
+                 (0.045, 0.016, 2.02), dark, 0.005, leaf)
+            leaf.location = (side * 1.306, doorway_y - shell.location.y + direction * 0.325, 0)
+            # Pull out before sliding longitudinally to clear the side walls.
+            leaf["outward_travel_m"] = side * 0.092
+            leaf["longitudinal_travel_m"] = direction * 0.66
+
+
 # The foremost outer bogie is 5.8 m from the nose. Inner centres are provisional.
 for bogie, y, shell in zip(
     bogies, (9.6, 2.85, -2.85, -9.6),
     (leading_body, centre_body, centre_body, trailing_body),
 ):
-    cut_bogie_opening(shell, y)
+    cut_opening(shell, "Bogie opening", (0, y, 0.32), (3.0, 3.18, 0.79), 0.11)
     bogie.parent = shell
     bogie.location.y = y - shell.location.y
+
+for shell, doorway_y in ((leading_body, 8.3), (centre_body, 0.0), (trailing_body, -8.3)):
+    fit_sliding_doors(shell, doorway_y)
 
 for shell in (leading_body, centre_body, trailing_body):
     edit = bmesh.new()
