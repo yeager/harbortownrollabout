@@ -3862,6 +3862,10 @@ func _help_at_target(ice_choice := -1) -> void:
 	if operating_excavator: return
 	if vehicle_index in [PAVER, MIXER_TRUCK]:
 		return
+	if vehicle_index == CONTAINER_TRUCK:
+		if _container_jobs_available() and _forklift_controls_available() and container_jobs.ready(self):
+			_use_town_activity()
+		return
 	if vehicle_index == TIPPER:
 		_help_tipper()
 		return
@@ -29194,8 +29198,7 @@ func _refresh_dispatch() -> void:
 	if _container_jobs_available():
 		var ready := container_jobs.ready(self)
 		phone.town_activity.visible = not container_jobs.active() or ready
-		phone.town_activity.text = (container_jobs.LOAD if container_jobs.stage == container_jobs.Stage.PICKUP \
-			else container_jobs.UNLOAD) if ready else container_jobs.TITLE
+		phone.town_activity.text = container_jobs.action_label() if ready else container_jobs.TITLE
 	if _bucket_jobs_available():
 		phone.town_activity.visible = bucket_jobs.stage in [bucket_jobs.Stage.OFF, bucket_jobs.Stage.WORK] \
 			or (bucket_jobs.stage == bucket_jobs.Stage.DRIVE and bucket_jobs.ready_to_raise(self))
@@ -29932,6 +29935,8 @@ func _refresh_status() -> void:
 			can_help = active and police_boating and police_patrol_stage == 0 and absf(launch_speed) < .12
 		elif vehicle_index == VACUUM_TRUCK and not on_foot:
 			can_help = active and _can_start_vacuum()
+		elif vehicle_index == CONTAINER_TRUCK:
+			can_help = active and _container_jobs_available() and container_jobs.ready(self)
 		# Keep walking available at the shop counter so touch players can walk back out.
 		var walking_active := on_foot and mode == "playing" and not paused and not phone.handset.is_visible_in_tree()
 		if warehouse_help and not _forklift_controls_available():
@@ -30096,7 +30101,11 @@ func _refresh_status() -> void:
 		else:
 			status_label.text = tr(_police_patrol_instruction()) + " · %d m" % ceili(distance)
 	elif _container_jobs_available():
-		status_label.text = tr(container_jobs.instruction())
+		if container_jobs.ready(self):
+			var action := tr(container_jobs.action_label())
+			status_label.text = action + " · A" if _shows_controller_hints() else _movement_hint(action + " · {help}")
+		else:
+			status_label.text = tr(container_jobs.instruction())
 	elif _bucket_jobs_available() and bucket_jobs.stage != bucket_jobs.Stage.OFF:
 		status_label.text = tr(bucket_jobs.instruction(self))
 	elif _pancake_rescue_available() and pancake_rescue.active():

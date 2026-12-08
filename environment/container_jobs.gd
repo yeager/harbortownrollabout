@@ -40,6 +40,9 @@ func ready(game) -> bool:
 	return stage in [Stage.PICKUP, Stage.DELIVERY] and absf(game.speed) < .15 \
 		and game.ambulance.position.distance_to(target()) <= ALIGN_RADIUS
 
+func action_label() -> String:
+	return LOAD if stage == Stage.PICKUP else UNLOAD
+
 func instruction() -> String:
 	match stage:
 		Stage.PICKUP: return COLLECT

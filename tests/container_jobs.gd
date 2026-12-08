@@ -58,7 +58,8 @@ func verify() -> void:
 	truck.rotation.y = .3
 	game.speed = 0.0
 	game._refresh_ui()
-	game.phone.town_activity.pressed.emit()
+	if not activate_bay_action(game, job.LOAD) or not check(job.stage == job.Stage.LOADING, "Loading did not start."):
+		return
 	var pickup_origin: Vector3 = job.cargo.global_position
 	for frame in 26:
 		job.advance(game, .1)
@@ -113,7 +114,8 @@ func verify() -> void:
 	truck.position = job.target() + Vector3(-.5, 0, .8)
 	game._refresh_ui()
 	var balance: int = game.wallet
-	game.phone.town_activity.pressed.emit()
+	if not activate_bay_action(game, job.UNLOAD) or not check(job.stage == job.Stage.UNLOADING, "Unloading did not start."):
+		return
 	for frame in 54:
 		job.advance(game, .10001)
 		if not check_hydraulics(game.vehicle_model):
@@ -135,6 +137,32 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func activate_bay_action(game, label: String) -> bool:
+	game._refresh_status()
+	if not check(game.status_label.text.begins_with(tr(label)),
+			"The HUD must announce the action available at the container bay."):
+		return false
+	if game.tablet_controls:
+		var pad: TouchScreenButton = game.tablet_controls.help_pad
+		if not check(pad.is_visible_in_tree(), "The container action must be available on touchscreens."):
+			return false
+		var touch := InputEventScreenTouch.new()
+		touch.index = 3
+		touch.position = pad.get_global_transform_with_canvas().origin
+		touch.pressed = true
+		root.push_input(touch, true)
+		Input.flush_buffered_events()
+		var release := touch.duplicate() as InputEventScreenTouch
+		release.pressed = false
+		root.push_input(release, true)
+		Input.flush_buffered_events()
+	else:
+		var event := InputEventKey.new()
+		event.keycode = KEY_SPACE
+		event.pressed = true
+		game._unhandled_key_input(event)
+	return true
 
 func check_bay_guidance(game, goal: Vector3) -> bool:
 	var truck: Node3D = game.ambulance
