@@ -13,9 +13,9 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Stadsbuss 74 | 92/100 | Form 22/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
+| Stadsbuss 74 | 93/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
 
-Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen och bakhörnen har fortfarande hårda övergångar och takkåpan har en förenklad profil. Form får 22/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
+Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Bakhörnen har fortfarande hårda övergångar och takkåpan har en förenklad profil. Form får 23/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
 
 Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage och takkåpans ventilationsdetaljer har utrymme för ytterligare formarbete. Detaljer får 19/20.
 
@@ -26,6 +26,8 @@ Den historiska exteriörbedömningen på 81/100 använde fyra andra delbetyg. He
 Strålkastarhusen har avsmalnande ytterhörn och fasade kanter som följer frontens rundning. Alla fyra projektorer granskades rakt och snett framifrån i Godot 4.8 RC 2. [Front och optik i tillverkarens pressmaterial](https://wikibus.blob.core.windows.net/sources2037/Scania%20PRESS%20info-%20Scania%20Citywide%20LF%20and%20LE.pdf#page=2).
 
 Den främre stötfångaren löper från dragögleluckan ut till båda karosshörnen i ett sammanhängande nät. De två reflexerna sitter i de rundade hörnpartierna. Ruttestet kontrollerar att dragögleluckan möter det synliga nätets yta på spelarbussen, depåbussen och trafikbussen. [Reservdelsbilder på stötfångarhörnen](https://autoline.info/-/sale/bumpers/bus/Scania/Citywide--22050915153646542200).
+
+Den lackerade frontpanelen har en obruten övre profil under vindrutan och rundade ytterkanter som viker in mot karosssidorna. Närbilder rakt och snett framifrån i Godot visar hur panelen möter stötfångare, strålkastarhus och vindrutans nederkant. Ruttestet kontrollerar att serviceluckans fyra fogar följer panelens yta på spelarbussen, depåbussen och trafikbussen. [Frontstudie i OmniBusRevue](https://www.omnibusrevue.de/mediathek/scania-citywide-lf-2554097).
 
 ## Akutläkarbil Volva HT-9
 

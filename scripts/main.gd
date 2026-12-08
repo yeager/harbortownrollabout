@@ -19970,6 +19970,64 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+func _bus_front_apron_mesh() -> ArrayMesh:
+	# The crown meets the windscreen seal and drops into the side panel at each corner.
+	var profile := [
+		Vector2(.411,5.252), Vector2(.442,5.290), Vector2(.484,5.317),
+		Vector2(.555,5.336), Vector2(.624,5.342), Vector2(.710,5.342),
+		Vector2(.785,5.327), Vector2(.955,5.295), Vector2(1.040,5.279),
+		Vector2(1.160,5.254), Vector2(1.270,5.234), Vector2(1.355,5.220),
+		Vector2(1.416,5.212), Vector2(1.463,5.203),
+	]
+	var sweep := [
+		Vector2(0,0), Vector2(.28,.001), Vector2(.56,.003), Vector2(.74,.011),
+		Vector2(.86,.020), Vector2(.96,.034), Vector2(1.04,.046), Vector2(1.11,.062),
+		Vector2(1.165,.081), Vector2(1.204,.105), Vector2(1.228,.134),
+		Vector2(1.234,.168), Vector2(1.237,.204), Vector2(1.239,.240),
+	]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows: Array[PackedVector3Array] = []
+	for section: Vector2 in profile:
+		var row := PackedVector3Array()
+		for index in range(1-sweep.size(),sweep.size()):
+			var offset: Vector2 = sweep[absi(index)]
+			var crown := smoothstep(1.18,1.463,section.x)
+			var corner := pow(offset.x/1.241,4.0)
+			row.append(Vector3(signf(index)*offset.x*(1.0-crown*corner*.066),
+				section.x-crown*corner*.071,section.y-offset.y))
+		rows.append(row)
+	# Paint both faces and close the folded edges of the skin.
+	var thickness := Vector3.FORWARD*.015
+	for band in rows.size()-1:
+		var lower := rows[band]
+		var upper := rows[band+1]
+		for index in lower.size()-1:
+			var a := lower[index]
+			var b := lower[index+1]
+			var c := upper[index+1]
+			var d := upper[index]
+			for vertex: Vector3 in [a,d,c,a,c,b,a+thickness,b+thickness,c+thickness,
+					a+thickness,c+thickness,d+thickness]:
+				surface.add_vertex(vertex)
+		var left := lower[0]
+		var left_top := upper[0]
+		var right := lower[-1]
+		var right_top := upper[-1]
+		for vertex: Vector3 in [left,left+thickness,left_top+thickness,left,left_top+thickness,left_top,
+				right,right_top,right_top+thickness,right,right_top+thickness,right+thickness]:
+			surface.add_vertex(vertex)
+	for index in rows[0].size()-1:
+		var low_left := rows[0][index]
+		var low_right := rows[0][index+1]
+		var high_left := rows[-1][index]
+		var high_right := rows[-1][index+1]
+		for vertex: Vector3 in [low_left,low_right,low_right+thickness,low_left,low_right+thickness,low_left+thickness,
+				high_left,high_left+thickness,high_right+thickness,high_left,high_right+thickness,high_right]:
+			surface.add_vertex(vertex)
+	surface.generate_normals()
+	return surface.commit()
+
 func _bus_front_bumper_mesh() -> ArrayMesh:
 	# Cross sections give the center tow cover a flat face and turn the ends into the body.
 	var sections := [
@@ -20172,6 +20230,11 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		front_tow_cover+Vector3.BACK*.003,Color("#353d40"),false,model)
 	_make_box("Front towing eye cover release notch",Vector3(.027,.008,.003),
 		front_tow_cover+Vector3(0,-.021,.009),Color("#151b1e"),false,model)
+	var apron := model.find_child("Sculpted red front apron", true, false) as MeshInstance3D
+	if apron != null:
+		var paint := apron.get_active_material(0)
+		apron.mesh = _bus_front_apron_mesh()
+		apron.material_override = paint
 	var valance_mesh := _bus_corner_valance_mesh()
 	var original_bumper := model.find_child("Bumper", true, false) as MeshInstance3D
 	if original_bumper != null:
@@ -20586,7 +20649,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	for index in hatch_outline.size():
 		var start := hatch_outline[index]
 		var finish := hatch_outline[(index + 1) % hatch_outline.size()]
-		var seam := _make_box("Front service hatch seam", Vector3(.006,.006,start.distance_to(finish)),
+		var seam := _make_box("Front service hatch seam %d" % index, Vector3(.006,.006,start.distance_to(finish)),
 			(start + finish) * .5, Color("#481b22"), false, model)
 		seam.basis = Basis.looking_at(start.direction_to(finish))
 	for x in [-.35,.35]:

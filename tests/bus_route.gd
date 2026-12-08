@@ -151,7 +151,7 @@ func check_route() -> void:
 		return
 	if not check_glazing(game, game.vehicle_model) or not check_door_apertures(game.vehicle_model) \
 		or not check_registration(game.vehicle_model) \
-			or not check_front_tow_cover(game.vehicle_model):
+			or not check_front_panel_fittings(game.vehicle_model):
 		quit(1)
 		return
 	var original_time: int = game.time_mode
@@ -793,7 +793,7 @@ func check_registration(body: Node3D) -> bool:
 		return false
 	return true
 
-func check_front_tow_cover(body: Node3D) -> bool:
+func check_front_panel_fittings(body: Node3D) -> bool:
 	var bumper := body.find_child("Bus wraparound front bumper", true, false) as MeshInstance3D
 	var original := body.find_child("Bumper", true, false) as MeshInstance3D
 	var seam := body.find_child("Front towing eye cover seam", true, false) as MeshInstance3D
@@ -802,15 +802,29 @@ func check_front_tow_cover(body: Node3D) -> bool:
 	if not bumper or not original or original.visible or not seam or not cover or not notch:
 		printerr("A bus variant is missing its front towing eye cover or fitting")
 		return false
-	var seam_center := bumper.to_local(seam.global_position)
-	var faces := bumper.mesh.get_faces()
+	if not front_panel_meets_fitting(bumper, seam, .005):
+		printerr("A bus towing eye cover is not attached to its front bumper")
+		return false
+	var apron := body.find_child("Sculpted red front apron", true, false) as MeshInstance3D
+	var hatch_edges := body.find_children("Front service hatch seam*", "MeshInstance3D", true, false)
+	if apron == null or hatch_edges.size() != 4:
+		printerr("A bus variant is missing its front apron or service hatch")
+		return false
+	for edge: MeshInstance3D in hatch_edges:
+		if not front_panel_meets_fitting(apron, edge, .008):
+			printerr("A bus service hatch edge is detached from the front apron")
+			return false
+	return true
+
+func front_panel_meets_fitting(panel: MeshInstance3D, fitting: MeshInstance3D, tolerance: float) -> bool:
+	var center := panel.to_local(fitting.global_position)
+	var faces := panel.mesh.get_faces()
 	for index in range(0,faces.size(),3):
 		var hit: Variant = Geometry3D.segment_intersects_triangle(
-			seam_center+Vector3.BACK*.005,seam_center+Vector3.FORWARD*.005,
+			center+Vector3.BACK*tolerance,center+Vector3.FORWARD*tolerance,
 			faces[index],faces[index+1],faces[index+2])
 		if hit != null:
 			return true
-	printerr("A bus towing eye cover is not attached to its front bumper")
 	return false
 
 func check_accessible_bay(body: Node3D) -> bool:
@@ -857,7 +871,7 @@ func check_traffic_lights(game: Node) -> bool:
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false
 	for body: Node3D in [bus, game.parked_cars[game.BUS]]:
-		if not check_registration(body) or not check_front_tow_cover(body) or not check_door_floor(body):
+		if not check_registration(body) or not check_front_panel_fittings(body) or not check_door_floor(body):
 			return false
 		var markers := body.find_children("Bus rear upper marker lens*", "MeshInstance3D", true, false)
 		if markers.size() != 2 or not markers.all(func(lens: MeshInstance3D): return lens.material_override == game.bus_rear_marker_finish):
