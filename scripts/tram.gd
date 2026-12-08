@@ -616,10 +616,26 @@ func _ready() -> void:
 			_mark_stroller_bay(car)
 			var steel := Color("#384448")
 			world._make_box("Pantograph mounting tray", Vector3(1.05, .075, 1.26), Vector3(0, 2.735, .25), steel, false, car)
+			var insulator: StandardMaterial3D = world._material(Color("#826650"),.39)
+			var fastener: StandardMaterial3D = world._material(Color("#929c9d"),.48)
+			fastener.metallic = .55
 			for mount_x in [-.37, .37]:
 				for mount_z in [-.15, .65]:
-					world._make_box("Pantograph insulated mounting foot", Vector3(.21, .095, .23),
-						Vector3(mount_x, 2.805, mount_z), Color("#c2bba7"), false, car)
+					var base := Vector3(mount_x,2.77,mount_z)
+					world._make_box("Pantograph insulator base plate", Vector3(.186,.012,.194),
+						base + Vector3.UP*.007, steel.lightened(.14), false, car)
+					var core: MeshInstance3D = world._tube_between(car,base + Vector3.UP*.012,
+						base + Vector3.UP*.08,.039,insulator)
+					core.name = "Pantograph insulator core"
+					for height in [.023,.044,.065]:
+						var rib: MeshInstance3D = world._tube_between(car,base + Vector3.UP*height,
+							base + Vector3.UP*(height+.005),.068,insulator)
+						rib.name = "Pantograph insulator shed"
+					for corner in [Vector3(-.072,0,-.076),Vector3(-.072,0,.076),
+							Vector3(.072,0,-.076),Vector3(.072,0,.076)]:
+						var bolt: MeshInstance3D = world._tube_between(car,base+corner+Vector3.UP*.012,
+							base+corner+Vector3.UP*.024,.011,fastener)
+						bolt.name = "Pantograph base fastener"
 			world._make_box("Pantograph hinge bed", Vector3(.94, .07, 1.05),
 				Vector3(0, 2.88, .25), steel, false, car)
 			beam(Vector3(-.40, 3.53, -.54), Vector3(.40, 3.53, -.54), .095, .095, steel.lightened(.17), car)

@@ -75,11 +75,13 @@ Polisbåten och Trionn 530 byggs utanför fordonsgalleriet och behöver egna gra
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Tvärbanans spårvagn | 89/100 | Silhuett 90/100, proportioner 72/100, material 92/100, detaljer 91/100, funktion 100/100 |
+| Tvärbanans spårvagn | 89/100 | Silhuett 90/100, proportioner 72/100, material 92/100, detaljer 92/100, funktion 100/100 |
 
 Spelvagnen har tre sektioner, blåvit lack, välvd vindruta, destinationsskyltar, strömavtagare och ledade övergångar. A35 används som visuell jämförelse för låggolvssiluetten och den stora framrutan. Spelvagnens kollisionslängd på rakspår är cirka 15,6 m utifrån två mellanrum på 4,83 m och två vagnsändar på 2,98 m. Referensen mäter 30,8 m över vagnskorgen. Måtten har olika mätpunkter men visar en tydlig förkortning. En ändrad vagnslängd behöver också provas mot kurvor, hållplatser och dörrlägen. [Spelmodellens exteriör](tram-exterior.png). [Svenska Spårvägssällskapets mått och foto för A35](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
 
 Salongen har klädda säten, gula ledstänger, hänghandtag, takbelysning och hållplatsskylt. Sätesryggar och stolpfästen har enklare former än i referensen. Förarhytten har en separat modell men sittställning och sikt bedöms i en egen närbildsgranskning. [Spelmodellens interiör](tram-interior.png). [Planritning över salongen i A35](https://www.diva-portal.org/smash/get/diva2%3A1444047/FULLTEXT01.pdf#page=52).
+
+Strömavtagarens fundament har fyra isolatorer med tre kragar vardera samt separata fästplattor och skruvhuvuden. Fundamentet granskades i takhöjd i Godot. Vagnslängden är fortfarande den största avvikelsen från referensen. [Schunks ritning av en stödisolator](https://rskr.irimee.in/forum/wp-content/uploads/2023/07/Operational%20Manual%20Pantograph%20_Train%2018.pdf#page=33).
 
 ## Containerlastbil med krokväxlare
 
