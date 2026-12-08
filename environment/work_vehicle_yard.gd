@@ -1555,9 +1555,20 @@ func _fit_lift_lower_body(parent: Node3D, cab: Node3D) -> void:
 		_round_lift_panel(lens,.011)
 		for index in 6:
 			_box(lens,"Lens prism",Vector3(.005,.033,.004),Vector3((index-2.5)*.021,0,-.013),WHITE)
-		var tower := _box(bumper,"Step return filler",Vector3(.215,.126,.31),
-			Vector3(side*1.013,.771,-3.970),FRAME)
-		_round_lift_panel(tower,.052)
+		# The moulding narrows and drops from the bumper into the upper step.
+		var step_sections: Array[PackedVector3Array] = []
+		for edge: Vector4 in [Vector4(-4.123,.915,1.116,.746), Vector4(-4.060,.910,1.121,.721),
+				Vector4(-3.992,.909,1.115,.708), Vector4(-3.902,.925,1.095,.713),
+				Vector4(-3.824,.950,1.067,.729)]:
+			var first := edge.y if side > 0 else -edge.z
+			var last := edge.z if side > 0 else -edge.y
+			var top := lerpf(.865, .795, inverse_lerp(-4.123, -3.824, edge.x))
+			step_sections.append(_lift_well_section(first, last, edge.w, top, edge.x))
+		var step_return := MeshInstance3D.new()
+		step_return.name = "Moulded bumper step return" + suffix
+		step_return.material_override = city._material(Color("#313b40"), .69, false, "rubber")
+		bumper.add_child(step_return)
+		_fit_lift_section_mesh(step_return, step_sections)
 		for span: Vector2 in [Vector2(-1.07,1.40),Vector2(2.78,3.24)]:
 			var hatch_z := (span.x+span.y)*.5
 			var length := span.y-span.x

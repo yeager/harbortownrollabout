@@ -50,6 +50,8 @@ Nedre karossen har en rundad, tredelad stötfångare med indraget luftintag, sep
 
 Kranbilens fyra insteg har upphöjda ribbor i borstad metall. Mellan ribborna syns den mörkare infällningen, och ytterkanten har en rundad nos. Modellen granskades i närbild. Godot 4.8 RC 2 körde hjulens frigångsprov vid 23 styrvinklar per sida och alla tre arbetsuppdragen. [Reservdelskatalog med foton av perforerade insteg](https://cdn.autos.com.pl/upload/producer/files/65522ebf69306_OTP-Truck-Body-Parts-Catalogue-2023.pdf#page=70).
 
+Stötfångarens mörka anslutningar till instegen har modellerats om med avsmalnande tvärsnitt, fall mot steget och en matt ytstruktur. Godot 4.8 RC 2 provade frigången mot däcken vid 23 styrvinklar per sida. [Reservdelsbilder för stötfångare, hjulhus och insteg](https://www.amalcaburio.com.br/Uploads/ImageBankItem/75977479-ce0b-47ab-8727-d763756e49bf.pdf#page=38).
+
 
 Båda huvudspeglarna visar den levande spelvärlden från förarens position. Spegelplanet styr den reflekterade kamerans position och utsnitt. Bilderna uppdateras högst 15 gånger i sekunden när spegeln är i bild och stängs av utanför förarvyn. Det grafiska provet i Godot 4.8 RC 2 med OpenGL flyttade ett objekt och kontrollerade att båda kamerabilderna ändrades. Vidvinkelglasen fick levande återgivning i nästa omgång. [Vänster spegel i förarvyn](screenshots/model-survey/kranbil-spegelsikt-vanster.jpg) · [Höger spegel i förarvyn](screenshots/model-survey/kranbil-spegelsikt-hoger.jpg) · [Godots dokumentation om SubViewport](https://docs.godotengine.org/en/latest/classes/class_subviewport.html) · [Godots dokumentation om Camera3D](https://docs.godotengine.org/en/latest/classes/class_camera3d.html).
 
