@@ -2,7 +2,7 @@
 
 ## Devices
 
-- Apple App Store: iPad only. The iOS export preset must use device family `2` (iPad). Do not enable iPhone support.
+- Apple App Store: iPad only. In Godot, the iOS export preset value is `1` for iPad; this produces Apple's device family `2`. Do not enable iPhone support.
 - Google Play: large-screen Android tablets only. Keep `normal` and `small` screen support disabled; enable `large` and `xlarge`.
 - Do not list or target phones in either store.
 
