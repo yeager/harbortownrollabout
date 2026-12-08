@@ -632,6 +632,12 @@ func check_driving(game) -> void:
 				var hub_finish := hub.get_active_material(0) as StandardMaterial3D
 				assert(rim_finish.detail_enabled and rim_finish.detail_normal and rim_finish.uv2_triplanar)
 				assert(hub_finish.detail_enabled and hub_finish.roughness > rim_finish.roughness)
+			var rim := wheel.get_node("Three-spoke steering rim") as MeshInstance3D
+			var lower_dash := game.vehicle_model.find_child("Driver lower dashboard", true, false) as MeshInstance3D
+			var to_car: Transform3D = game.ambulance.global_transform.affine_inverse()
+			var trim_bounds: AABB = (to_car * lower_dash.global_transform) * lower_dash.get_aabb()
+			var steering_bounds: AABB = (to_car * rim.global_transform) * rim.get_aabb()
+			assert(steering_bounds.position.z - trim_bounds.end.z > .05)
 			var axis: Vector3 = wheel.global_basis * game.cabin_wheel_axis
 			assert(axis.dot(game.ambulance.global_basis.z) > .9 and axis.y > 0.0)
 			var original_avatar: bool = game.play_as_alma

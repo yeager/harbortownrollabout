@@ -1237,6 +1237,29 @@ def build_door_mirror(root, side, bezel, orange):
     ribbon("Mirror indicator lens",-.004,.003,lens)
 
 
+def build_lower_dashboard(root, soft_finish, carpet):
+    # The upper lip meets the existing dash while the lower edge recedes into the footwell.
+    rings = []
+    for x, depth, base in ((.105, -.642, .946), (.135, -.619, .928),
+                           (.33, -.612, .915), (.57, -.615, .918),
+                           (.737, -.631, .938), (.775, -.665, .968)):
+        rings.append([
+            (x, -.701, 1.111), (x, depth - .025, 1.099),
+            (x, depth, 1.063), (x, depth - .010, base + .050),
+            (x, depth - .057, base), (x, -.756, base + .012),
+            (x, -.774, 1.078),
+        ])
+    for side, name in ((1, "Driver lower dashboard"), (-1, "Passenger lower dashboard")):
+        mirrored = [[(x * side, y, z) for x, y, z in ring] for ring in rings]
+        trim = profile_loft(name, mirrored, soft_finish, root)
+        edge = trim.modifiers.new("Soft lower trim edge", "BEVEL")
+        edge.width = .008
+        edge.segments = 3
+        toe_board = cube(name + " footwell lining", (side * .435, -.812, .918),
+                         (.620, .066, .131), carpet, .020, root)
+        toe_board.rotation_euler.x = -.20
+
+
 def build_steering_spoke(root, center, outline, finish):
     count = len(outline)
     vertices = [center + Vector((x, depth - .25 * z, z))
@@ -1386,6 +1409,7 @@ def build():
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
     dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), soft_dashboard, .093, root)
     build_dashboard_vents(root,dashboard,soft_dashboard,cabin_alloy)
+    build_lower_dashboard(root, soft_dashboard, upholstery)
     cube("Portrait display surround", (0, -.641, 1.109), (.197, .068, .252), bezel, .024, root)
     # Nine-inch 4:3 panel in portrait orientation: 137.16 x 182.88 mm.
     display_diagonal=9*.0254
@@ -1484,4 +1508,5 @@ if __name__ == "__main__":
     export_vehicle(vehicle, "doctor_suv.glb")
     batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb",
                      ("Doctor side marking", "Bonnet doctor marking",
-                      "Three-spoke steering rim", "Padded steering hub"))
+                      "Three-spoke steering rim", "Padded steering hub",
+                      "Driver lower dashboard", "Passenger lower dashboard"))

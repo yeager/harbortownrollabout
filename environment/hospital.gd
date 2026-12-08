@@ -116,6 +116,8 @@ static func fit_doctor_cabin_materials(car: Node3D) -> void:
 		"Three-spoke steering rim": Vector2(.53, 12.0),
 		"Padded steering hub": Vector2(.78, 20.0),
 		"Static_Soft_charcoal_dashboard*": Vector2(.81, 19.0),
+		"Driver lower dashboard": Vector2(.81, 19.0),
+		"Passenger lower dashboard": Vector2(.81, 19.0),
 		"Static_Front_seat_charcoal_leather": Vector2(.63, 10.0),
 	}
 	for pattern: String in finishes:

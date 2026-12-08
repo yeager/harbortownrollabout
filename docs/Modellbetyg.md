@@ -13,9 +13,9 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 99/100 | Form 24/25, konstruktion 25/25, material 20/20, detaljer 20/20, spelanpassning 10/10 |
+| Akutläkarbil Volva HT-9 | 100/100 | Form 25/25, konstruktion 25/25, material 20/20, detaljer 20/20, spelanpassning 10/10 |
 
-Rattkrans, nav, instrumentpanel och stolsklädsel har nu separata ytor med varierad struktur och glans. Materialbetyget höjs till 20 av 20. Avslutet under instrumentpanelen är fortfarande förenklat. [Materialgranskning och referens](model-reviews/volva-ht9-moving-steering.md#ytor-i-förarens-närfält).
+Rattkrans, nav, instrumentpanel och stolsklädsel har nu separata ytor med varierad struktur och glans. Materialbetyget höjs till 20 av 20. Formade paneler sluter nu öppningen under instrumentpanelen och övergår i mörka fotutrymmesinsatser. Förarvyn och frigången mot ratten verifierades i Godot. Formbetyget höjs till 25 av 25. [Materialgranskning och referens](model-reviews/volva-ht9-moving-steering.md#ytor-i-förarens-närfält).
 
 Rattkrans, ekrar, nav och knappar följer styrningen runt rattens lutande axel. Fordonsprovet kontrollerar att både Axel och Alma når rattkransen utan att korsa händerna. Källmodellen och den återimporterade spelexporten passerade Blender 5.3:s modellkontroll utan fel. Spelanpassningen höjs till 10 av 10. [Granskning av den rörliga ratten](model-reviews/volva-ht9-moving-steering.md).
 

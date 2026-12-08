@@ -14,4 +14,10 @@ Instrumentdisplayen behåller sin aktiva visning. En separat projektion i förar
 
 Rattkransen har en grövre läderstruktur och navet en finare, mattare yta. Instrumentpanelen har tätare ytstruktur än stolarnas läderklädsel. Materialen använder spelets befintliga detaljkartor, projicerade i tre riktningar på den importerade modellen. Rattens material verifierades på både körbar och parkerad bil. Förarvyn och rattens närbild granskades i Godot. [Referens för svart läderratt och instrumentpanelens ytstruktur](https://personalizeyourvolvo.com/PDF_Brochures/2020%20Volvo%20XC90%20Quick%20Guide.pdf#page=10).
 
-[Modellbetyg 99/100](../Modellbetyg.md#akutläkarbil-volva-ht-9). Återstående poäng gäller formen, framför allt avslutet under instrumentpanelen.
+### Nedre instrumentpanel och fotutrymme
+
+Sidornas formade paneler löper från ytterkanterna vid dörrarna till mittkonsolen och viker in mot fotutrymmet. Mörka fotutrymmesinsatser täcker den gula plåt som tidigare syntes under rattkransen. Godot-provet verifierade mer än 50 mm längsgående frigång mellan krans och panel vid provets styrutslag. Förarvyn och panelerna granskades från två vinklar. [Reservdelsritning för instrumentpanelen](https://www.volvopartscounter.com/v-2020-volvo-xc90--t8-momentum--2-0l-l4-electric-gas/body--dashboard?assembly=4).
+
+Spelexporten har 82 nätdelar, 38 material och 184 774 trianglar. Panelerna har 668 trianglar vardera och fotutrymmesinsatserna 188 vardera. Blender 5.3 rapporterade noll fel i källan och den återimporterade GLB-filen. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 144 varningar gäller delade hörn vid normal- och UV-sömmar, staplade UV-ytor på otexturerade material och dolda kontaktytor. De fyra nya varningarna gäller exportsömmarna på de nya delarna och accepteras efter granskning av exporten. Fordonsprovet och sjukhusöverlämningen passerade.
+
+[Modellbetyg 100/100](../Modellbetyg.md#akutläkarbil-volva-ht-9).
