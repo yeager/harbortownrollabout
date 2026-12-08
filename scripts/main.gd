@@ -19262,8 +19262,16 @@ func _finish_pumper_surfaces(model: Node3D) -> void:
 	cloth.uv2_scale = Vector3.ONE * 7.0
 	var cab_polymer := _material(Color("#424b51"), .76, false, "rubber")
 	cab_polymer.uv2_scale = Vector3.ONE * 12.0
-	var slats := _material(Color("#bac3c6"), .52)
-	slats.metallic = .38
+	var slats := _material(Color("#aeb8bd"), .46, false, "brushed")
+	slats.metallic = .53
+	slats.uv2_scale = Vector3(12.0, 26.0, 12.0)
+	var brush_mask := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	brush_mask.fill(Color(.24,.24,.24,.24))
+	slats.detail_mask = ImageTexture.create_from_image(brush_mask)
+	var lips := _material(Color("#77858b"), .47, false, "brushed")
+	lips.metallic = .57
+	lips.uv2_scale = slats.uv2_scale
+	lips.detail_mask = slats.detail_mask
 	var frame := _material(Color("#d1d8da"), .30, false, "brushed")
 	frame.metallic = .72
 	var finishes := {
@@ -19274,7 +19282,7 @@ func _finish_pumper_surfaces(model: Node3D) -> void:
 		"Driver instrument binnacle": cab_polymer,
 		"Roller shutter*": slats,
 		"Rear roller blind*": slats,
-		"Rear shutter slat lips*": slats,
+		"Rear shutter slat lips*": lips,
 		"Shutter bottom extrusion*": frame,
 		"Shutter guide rail*": frame,
 	}
