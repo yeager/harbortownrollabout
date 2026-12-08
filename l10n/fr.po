@@ -2990,3 +2990,6 @@ msgstr "Médecin urgentiste"
 
 msgid "Harbor Town"
 msgstr "Ville portuaire"
+
+msgid "Emergency doctor car"
+msgstr "Véhicule médical d’urgence"

@@ -388,6 +388,8 @@ func check_driving(game) -> void:
 		game.VACUUM_TRUCK: preload("res://vehicles/vacuum_truck_thumbnail.png"),
 		game.ROAD_MARKER: preload("res://vehicles/road_marker_thumbnail.png"),
 		game.ROAD_MILL: preload("res://vehicles/road_mill_thumbnail.png"),
+		game.BUCKET_TRUCK: preload("res://vehicles/bucket_truck_thumbnail.png"),
+		game.DOCTOR_SUV: preload("res://vehicles/doctor_suv_thumbnail.png"),
 	}
 	for tile: Button in game.vehicle_selector.get_children():
 		var standalone := standalone_pictures.get(tile.get_index()) as Texture2D

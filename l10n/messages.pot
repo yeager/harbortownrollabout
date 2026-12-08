@@ -2904,3 +2904,6 @@ msgstr ""
 
 msgid "Harbor Town"
 msgstr ""
+
+msgid "Emergency doctor car"
+msgstr ""

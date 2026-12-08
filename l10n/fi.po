@@ -2971,3 +2971,6 @@ msgstr "Ensihoitolääkäri"
 
 msgid "Harbor Town"
 msgstr "Satamakaupunki"
+
+msgid "Emergency doctor car"
+msgstr "Lääkäriauto"

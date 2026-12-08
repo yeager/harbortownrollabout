@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg akutläkarbil Volva HT-9 bland utryckningsfordonen i fordonsvalet och behåll dess parkeringsruta vid sjukhuset. Provkörning från fordonsvalet omfattade start, styrning, bromsning och backning. Sjukhusöverlämningen provades separat.
+
 - [x] Bygg in akutläkarbilens höjda instrumentdisplay i den exporterade instrumentbrädan och kontrollera sikten genom ratten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
 
 - [x] Modellera akutläkarbilens tre rattekrar och tumknappar. Kontrollera sikten mot förardisplayen och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).

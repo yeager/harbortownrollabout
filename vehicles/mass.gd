@@ -7,7 +7,7 @@ const KG := {
 	"ambulance": 4100, "polisbil": 1820, "brandbil": 16500, "luxury_suv": 2475,
 	"taxi": 1740, "bargare": 7200, "sport_sedan": 1250, "classic_estate": 1380,
 	"classic_fastback": 970, "electric_sedan": 2160, "city_bus": 13200, "snowmobile": 320,
-	"police_suv": 2110, "track_coupe": 1480, "ice_cream_van": 3350,
+	"police_suv": 2110, "doctor_suv": 2350, "track_coupe": 1480, "ice_cream_van": 3350,
 	"compact_convertible": 1370, "classic_moped": 115, "monster_truck": 5400,
 	"a_traktor": 1530, "raggarbil": 1930, "wheel_loader": 19800,
 	"farm_tractor": 6800, "food_truck_road": 4650, "ride_on_mower": 295,

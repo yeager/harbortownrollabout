@@ -2905,3 +2905,6 @@ msgstr "Akutläkare"
 
 msgid "Harbor Town"
 msgstr "Sjöstaden"
+
+msgid "Emergency doctor car"
+msgstr "Akutläkarbil"

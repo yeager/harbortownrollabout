@@ -40,13 +40,13 @@ const PRACTICE_START := Vector3(-119, 0, 109)
 const CITY_INTERIOR := Rect2(-678, -92, 848, 196)
 const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
-const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Bucket truck"]
-const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 5.2]
+const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Bucket truck", "Emergency doctor car"]
+const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 5.2, 2.984]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
 const CLASSIC_FASTBACK := 8
-const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://environment/work_vehicle_yard.gd"]
-const SIREN_SOUNDS := ["res://audio/siren_ambulance.wav", "res://audio/siren_police.wav", "res://audio/siren_fire.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/suv_engine.wav", "res://audio/sled_engine.wav", "res://audio/siren_police.wav", "res://audio/track_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/moped_engine.wav", "res://audio/monster_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/tractor_diesel.wav", "res://audio/suv_engine.wav", "res://audio/mower_engine.wav", "res://audio/loader_diesel.wav", "res://audio/moped_engine.wav", "res://audio/suv_engine.wav", "res://audio/rally_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/track_coupe_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/loader_diesel.wav"]
+const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/doctor_suv.glb"]
+const SIREN_SOUNDS := ["res://audio/siren_ambulance.wav", "res://audio/siren_police.wav", "res://audio/siren_fire.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/suv_engine.wav", "res://audio/sled_engine.wav", "res://audio/siren_police.wav", "res://audio/track_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/moped_engine.wav", "res://audio/monster_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/tractor_diesel.wav", "res://audio/suv_engine.wav", "res://audio/mower_engine.wav", "res://audio/loader_diesel.wav", "res://audio/moped_engine.wav", "res://audio/suv_engine.wav", "res://audio/rally_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/track_coupe_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/loader_diesel.wav", "res://audio/siren_ambulance.wav"]
 const BUILDING_SCENES := {"Polisstationen":"res://environment/polisstation.glb", "Bageriet":"res://environment/bageri.glb", "Vårdcentralen":"res://environment/vardcentral.glb", "Brandstationen":"res://environment/brandstation.glb", "Biblioteket":"res://environment/bibliotek.glb"}
 const TREE_SCENES := ["res://environment/lovtrad.glb", "res://environment/gran.glb", "res://environment/bredkronigt_lovtrad.glb"]
 
@@ -388,6 +388,7 @@ const MATREX := 49
 const HUNTSMAN := 50
 const PETERBILD := 51
 const BUCKET_TRUCK := 55
+const DOCTOR_SUV := 56
 const AIRSTRIM := 52
 const CHEVRAY_G20 := 53
 const SYBERTRAK := 54
@@ -501,7 +502,7 @@ var bus_dashboard_backlight: StandardMaterial3D
 const BUS_STOP_NAMES := ["THE SQUARE","HEALTH CENTRE","MARINA","HARBOR TOWN SCHOOL","VÄSTRA TORGET","SICKLA UDDE"]
 var bus_leg := 0
 const TAXI := 4
-const HORNS := ["ambulance","police","fire","suv","taxi","recovery", "sport_sedan", "classic_estate", "classic_fastback", "electric_sedan", "city_bus","snowmobile", "police", "track_coupe", "icecream", "suv", "classic_fastback", "suv", "classic_estate", "suv", "recovery", "recovery", "suv", "classic_fastback", "recovery", "classic_fastback", "suv", "sport_sedan", "classic_estate"]
+const HORNS := ["ambulance","police","fire","suv","taxi","recovery", "sport_sedan", "classic_estate", "classic_fastback", "electric_sedan", "city_bus","snowmobile", "police", "track_coupe", "icecream", "suv", "classic_fastback", "suv", "classic_estate", "suv", "recovery", "recovery", "suv", "classic_fastback", "recovery", "classic_fastback", "suv", "sport_sedan", "classic_estate", "suv"]
 var horn := AudioStreamPlayer.new()
 var next_song_button: Button
 var radio_button: Button
@@ -637,7 +638,7 @@ var graphics_quality := preload("res://scripts/graphics_quality.gd").new()
 var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := {
-	"Emergency vehicles": ["Ambulance", "Police car", "Volva HT-6 police SUV", "Fire engine", "Ladder truck"],
+	"Emergency vehicles": ["Ambulance", "Police car", "Volva HT-6 police SUV", "Emergency doctor car", "Fire engine", "Ladder truck"],
 	"Work vehicles": ["Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck"],
 	"Cars": ["BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak"],
 	"Passenger transport": ["City bus", "Tram", "Taxi"],
@@ -1560,7 +1561,7 @@ func _process(delta: float) -> void:
 		_update_pedestrians(delta)
 		_update_moorings(delta)
 		runaway_duck.advance(self, delta)
-		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, MONSTER_TRUCK] and siren_player.playing:
+		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, MONSTER_TRUCK, DOCTOR_SUV] and siren_player.playing:
 			var pitch_speed := 12.0 if vehicle_index in [FARM_TRACTOR, WHEEL_LOADER] else 8.33 if vehicle_index == PUCH_DAKOTA else 32.0 if vehicle_index == SNOWMOBILE else 250.0 / 3.6
 			if vehicle_index == QUATTRO: pitch_speed = 29.0
 			siren_player.pitch_scale = 0.88 + clampf(absf(speed) / pitch_speed, 0.0, 1.0) * 0.72
@@ -14086,6 +14087,7 @@ const DISTRICT_PARKING := [
 ]
 
 func _depot_bay(i: int) -> Vector2:
+	if i == DOCTOR_SUV: return Hospital.DOCTOR_BAY
 	if i == BUCKET_TRUCK: return WorkVehicleYard.BUCKET_BAY
 	var key := String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()
 	if FleetParking.BAYS.has(key): return FleetParking.BAYS[key]
@@ -14755,6 +14757,9 @@ func _build_depot() -> void:
 		if i in [FAMILY_ESTATE, XC60_POLICE, CLASSIC_FASTBACK]:
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 		_park_at_home(body, i)
+		if i == DOCTOR_SUV:
+			body.add_to_group("parked_doctor_vehicle")
+			Hospital.fit_doctor_car_instruments(model, true)
 		if i == LADDER_TRUCK:
 			body.name = "LadderTruck"
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
@@ -14810,7 +14815,7 @@ func _build_depot() -> void:
 		elif i == RECOVERY:
 			for side in [-1,1]:
 				_make_box("Recovery bay stripe",Vector3(.1,.025,9.3),body.position+Vector3(side*2.5,.014,.45),Color("#deddd1")).material_override = marking_finish
-		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
+		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING, DOCTOR_SUV] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
 			for side in [-1,1]:
 				_make_box("Parking stripe",Vector3(.10,.025,7.8),body.position+Vector3(side*2.35,.014,0),Color("#deddd1")).material_override = marking_finish
 		if i == GULLWING:
@@ -16145,6 +16150,7 @@ const EMERGENCY_HEADLAMP_PATTERNS := {
 	1: "Projector lens*",
 	2: "Cab projector*",
 	XC60_POLICE: "Patrol headlamp projector glass*",
+	DOCTOR_SUV: "Headlamp LED optical centre*",
 	LADDER_TRUCK: "Headlamp projector lens*",
 }
 
@@ -16852,7 +16858,7 @@ func _player_extent() -> Vector2:
 
 func _player_emergency_response() -> bool:
 	return mode == "playing" and ambulance.visible and not walker.visible and not boating and tram_mode == 0 and not operating_excavator \
-		and (((vehicle_index < 3 or vehicle_index == XC60_POLICE) and (lights_on or sound_on)) \
+		and (((vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV]) and (lights_on or sound_on)) \
 			or (vehicle_index == LADDER_TRUCK and lights_on))
 
 func _responding_road_vehicles() -> Array[Node3D]:
@@ -18988,6 +18994,9 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 			pivots.append(axle)
 	if not pivots.is_empty(): return pivots
 	var exported_wheels := model.find_children("Rolling wheel*", "Node3D", true, false)
+	for wheel in model.find_children("Wheel *", "Node3D", true, false):
+		if wheel.find_child("Rounded touring tire with four drainage grooves*", false, false):
+			exported_wheels.append(wheel)
 	var trailer_hitch := model.find_child("Trailer articulation", true, false)
 	if trailer_hitch:
 		exported_wheels = exported_wheels.filter(func(wheel: Node): return not trailer_hitch.is_ancestor_of(wheel))
@@ -20958,6 +20967,7 @@ func _localize_road_markings(model: Node3D, index: int) -> void:
 		1: definitions = LocalizedVehicleMarkings.PATROL
 		2: definitions = LocalizedVehicleMarkings.FIRE_ENGINE
 		XC60_POLICE: definitions = LocalizedVehicleMarkings.PATROL_SUV
+		DOCTOR_SUV: definitions = LocalizedVehicleMarkings.DOCTOR_CAR
 		TAXI: definitions = LocalizedVehicleMarkings.TAXI
 		FOOD_TRUCK: definitions = LocalizedVehicleMarkings.FOOD_TRUCK
 		MONSTER_TRUCK: definitions = LocalizedVehicleMarkings.MONSTER_TRUCK
@@ -21015,6 +21025,8 @@ func _instantiate_road_model(index: int) -> Node3D:
 		return model
 	var model := (load(VEHICLE_SCENES_ALL[index]) as PackedScene).instantiate() as Node3D
 	_localize_road_markings(model, index)
+	if index == DOCTOR_SUV:
+		Hospital.fit_doctor_car_display(model)
 	if index == AIRSTRIM:
 		_fit_airstrim_caravan(model)
 	_fit_imported_steering_rake(model, index)
@@ -22586,6 +22598,28 @@ func _load_vehicle_model() -> void:
 			flash.name = "FlashBlueRoofBeacon" if ambulance.to_local(lens.global_position).x < 0 else "FlashRedRoofBeacon"
 			flash.mesh = lens.mesh
 			flash.scale = Vector3.ONE * 1.005
+			lens.add_child(flash)
+	if vehicle_index == DOCTOR_SUV:
+		var display := Hospital.fit_doctor_car_instruments(vehicle_model, false)
+		dash_speed = Label3D.new()
+		dash_speed.position = Vector3(0, .009, .001)
+		dash_speed.font_size = 34
+		dash_speed.pixel_size = .00105
+		dash_speed.outline_size = 0
+		dash_speed.modulate = Color("#e1e9e3")
+		dash_speed.text = tr("%d km/h") % 0
+		display.add_child(dash_speed)
+		var blue_lenses := vehicle_model.find_children("Blue lightbar outer lens*", "MeshInstance3D", true, false)
+		var lit_finish := _material(Color("#3688ff"), .28, true)
+		lit_finish.emission_energy_multiplier = 3.0
+		for i in blue_lenses.size():
+			var lens := blue_lenses[i] as MeshInstance3D
+			var flash := MeshInstance3D.new()
+			flash.name = "FlashBlueRoofBeacon" if i == 0 else "FlashRedRoofBeacon"
+			flash.mesh = lens.mesh
+			flash.material_override = lit_finish
+			flash.position = -lens.get_aabb().get_center() * .025
+			flash.scale = Vector3.ONE * 1.025
 			lens.add_child(flash)
 	_find_light_meshes(vehicle_model)
 	_update_emergency_lights()
@@ -25366,7 +25400,9 @@ func _build_overlay() -> void:
 		elif index == SWEEPER:
 			tile.icon = preload("res://vehicles/street_sweeper_thumbnail.png")
 		elif index == BUCKET_TRUCK:
-			tile.icon = null
+			tile.icon = preload("res://vehicles/bucket_truck_thumbnail.png")
+		elif index == DOCTOR_SUV:
+			tile.icon = preload("res://vehicles/doctor_suv_thumbnail.png")
 		elif index == PUMP_TRUCK:
 			tile.icon = preload("res://vehicles/concrete_pump_thumbnail.png")
 		elif index == TIMBER_TRUCK:
@@ -27676,7 +27712,7 @@ func _toggle_lights() -> void:
 			_update_emergency_lights()
 			_refresh_ui()
 		return
-	if (vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, FARM_TRACTOR, LADDER_TRUCK]) or walker.visible: return
+	if (vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, DOCTOR_SUV, FARM_TRACTOR, LADDER_TRUCK]) or walker.visible: return
 	lights_on = not lights_on
 	_update_emergency_lights()
 	_refresh_ui()
@@ -28340,7 +28376,7 @@ func _update_player_reverse_warning(displacement: Vector3, delta: float) -> void
 	_set_reverse_warning(player_reverse_warning, true)
 
 func _vehicle_sound_bus() -> StringName:
-	return &"Traffic and radio" if vehicle_index < 3 or vehicle_index == XC60_POLICE else &"Engines"
+	return &"Traffic and radio" if vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV] else &"Engines"
 
 func _update_siren() -> void:
 	if (operating_excavator or boating) and mode == "playing" and not paused:
@@ -28363,7 +28399,7 @@ func _update_siren() -> void:
 				siren_player.volume_db = -12.0
 				siren_player.play()
 			return
-		if vehicle_index < 3 or vehicle_index == XC60_POLICE:
+		if vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV]:
 			siren_player.pitch_scale = 1.0
 		siren_player.volume_db = -1.0
 		if not siren_player.playing: siren_player.play()
@@ -28760,6 +28796,9 @@ func _refresh_ui() -> void:
 		if vehicle_index == MONSTER_TRUCK:
 			road_driver.scale = Vector3.ONE * MONSTER_DRIVER_SCALE * (.88 if play_as_alma else 1.0)
 			road_driver.position = Vector3(0,MONSTER_SEAT_TOP-.64*road_driver.scale.y-.012,.07)
+		if vehicle_index == DOCTOR_SUV:
+			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0) * .72
+			road_driver.position = Vector3(-.433,.998-.64*road_driver.scale.y,0)
 		if vehicle_index == XC60_POLICE:
 			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0) * .72
 			road_driver.position = Vector3(-.43,.810-.64*road_driver.scale.y,-.17)
@@ -28929,7 +28968,7 @@ func _refresh_ui() -> void:
 		spreader_button.text = tr(spreader_button.text) + " · 7"
 	spreader_button.visible = not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
 	seat_button.visible = not show_overlay and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
-	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, FARM_TRACTOR, LADDER_TRUCK]))
+	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV, FARM_TRACTOR, LADDER_TRUCK]))
 	siren_button.visible = tram_mode == 0 and not boating and not walker.visible
 	if walker.visible or tram_mode != 0 or operating_excavator or boating:
 		_update_entry_button()
@@ -28987,7 +29026,7 @@ func _refresh_ui() -> void:
 	if gallery_scroll.visible: _filter_gallery()
 	else: category_tabs.hide()
 	preview_sound_button.visible = not start_in_excavator and mode == "menu" and not boating and tram_mode == 0
-	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if vehicle_index >= 3 and vehicle_index != XC60_POLICE else "Preview siren")
+	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, DOCTOR_SUV] else "Preview siren")
 	brand_logo.texture = L10n.logo(TranslationServer.get_locale())
 	driving_logo.texture = brand_logo.texture
 	driving_logo.accessibility_name = tr("Harbor Town Rollabout")

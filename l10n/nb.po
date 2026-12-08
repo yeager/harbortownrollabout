@@ -2975,3 +2975,6 @@ msgstr "Akuttlege"
 
 msgid "Harbor Town"
 msgstr "Havnebyen"
+
+msgid "Emergency doctor car"
+msgstr "Akuttlegebil"

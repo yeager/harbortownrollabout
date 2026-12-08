@@ -2,6 +2,7 @@ extends Node3D
 
 # The ward footprint ends at the intake's rear wall. Only the intake is open.
 const ORIGIN := Vector3(128, 0, -59)
+const DOCTOR_BAY := Vector2(ORIGIN.x + 18.9, ORIGIN.z + 1.2)
 const APRON_WIDTH := 9.6
 const STREET_EDGE_Z := -52.8
 const ENTRANCE_X := -9.30
@@ -108,19 +109,9 @@ func _build_doctor_vehicle_bay(world: Node3D) -> void:
 			Vector3(bay_center.x + side * 1.52, -.012, 1.18), TRIM, false, self)
 	world._make_box("Doctor car bay end stripe", Vector3(3.13, .012, .09),
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
-	var car := preload("res://vehicles/doctor_suv.glb").instantiate() as Node3D
-	LocalizedVehicleMarkings.install(car, LocalizedVehicleMarkings.DOCTOR_CAR)
-	car.name = "Parked Volva HT-9"
-	car.position = Vector3(bay_center.x, -.02, 1.2)
-	add_child(car)
-	car.add_to_group("parked_doctor_vehicle")
-	_fit_doctor_car_display(car)
-	_fit_doctor_car_instruments(car)
-	var occupied := car.global_transform * world._model_bounds(car, car) as AABB
-	world.building_bounds.append(occupied.expand(Vector3(car.global_position.x, -1, car.global_position.z)))
 
 
-func _fit_doctor_car_display(car: Node3D) -> void:
+static func fit_doctor_car_display(car: Node3D) -> void:
 	# A static dispatch map for the parked car, drawn in the game's own colours.
 	var image := Image.create_empty(120, 160, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#15262c"))
@@ -147,9 +138,9 @@ func _fit_doctor_car_display(car: Node3D) -> void:
 		var half_width := mini(row + 1, 5)
 		image.fill_rect(Rect2i(97 - half_width,129 + row,half_width * 2 + 1,1), icon)
 	image.fill_rect(Rect2i(95,136,5,4), icon)
-	_add_doctor_car_display(car, "Parked doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
+	_add_doctor_car_display(car, "Doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
 
-func _fit_doctor_car_instruments(car: Node3D) -> void:
+static func fit_doctor_car_instruments(car: Node3D, parked: bool) -> MeshInstance3D:
 	var image := Image.create_empty(256, 80, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#141e24"))
 	var tick := Color("#59777e")
@@ -160,19 +151,19 @@ func _fit_doctor_car_instruments(car: Node3D) -> void:
 	for mark in 13:
 		var tall := 8 if mark % 3 == 0 else 4
 		image.fill_rect(Rect2i(16 + mark * 18,54 - tall,2,tall), tick)
-	# Zero speed, drawn without units because the car is parked.
-	image.fill_rect(Rect2i(119,11,18,3), number)
-	image.fill_rect(Rect2i(119,38,18,3), number)
-	image.fill_rect(Rect2i(116,14,4,24), number)
-	image.fill_rect(Rect2i(136,14,4,24), number)
+	if parked:
+		image.fill_rect(Rect2i(119,11,18,3), number)
+		image.fill_rect(Rect2i(119,38,18,3), number)
+		image.fill_rect(Rect2i(116,14,4,24), number)
+		image.fill_rect(Rect2i(136,14,4,24), number)
 	# A small medical status mark distinguishes the vehicle at a glance.
 	image.fill_rect(Rect2i(21,19,14,4), accent)
 	image.fill_rect(Rect2i(26,14,4,14), accent)
 	image.fill_rect(Rect2i(222,66,18,4), Color("#697f6d"))
 	image.fill_rect(Rect2i(16,66,18,4), accent)
-	_add_doctor_car_display(car, "Parked doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
+	return _add_doctor_car_display(car, "Doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
 
-func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> void:
+static func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> MeshInstance3D:
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.albedo_texture = ImageTexture.create_from_image(image)
@@ -187,6 +178,7 @@ func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vec
 	screen.rotation.y = PI
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	car.add_child(screen)
+	return screen
 
 
 func _build_ward_shell(world: Node3D, height: float) -> void:

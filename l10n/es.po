@@ -2982,3 +2982,6 @@ msgstr "Médico de urgencias"
 
 msgid "Harbor Town"
 msgstr "Ciudad portuaria"
+
+msgid "Emergency doctor car"
+msgstr "Vehículo médico de urgencias"

@@ -2992,3 +2992,6 @@ msgstr "Notarzt"
 
 msgid "Harbor Town"
 msgstr "Hafenstadt"
+
+msgid "Emergency doctor car"
+msgstr "Notarztwagen"
