@@ -669,6 +669,21 @@ func check_glazing(game: Node, body: Node3D) -> bool:
 	if not cabin_uses_glazing or doors.size() != 6 or not doors.all(func(pane: MeshInstance3D): return pane.material_override == game.bus_glazing):
 		printerr("Unexpected bus glazing on ", body.name, " (", doors.size(), " panes, cabin override ", cabin_uses_glazing, ")")
 		return false
+	var header := body.find_child("Bus continuous upper glazing header", true, false) as MeshInstance3D
+	if header == null:
+		printerr("The bus must have a continuous upper glazing header")
+		return false
+	for side in [-1.0,1.0]:
+		for z in [-4.7,-2.5,0.0,2.5,4.7]:
+			var sill := header.to_global(Vector3(side*1.168,2.88,z))
+			if not mesh_meets_fitting(header, sill, Vector3.RIGHT*.045):
+				printerr("The glazing header does not cover the top of a side window")
+				return false
+		for z in [-4.951,4.971]:
+			var corner := header.to_global(Vector3(side*1.10,2.88,z))
+			if not mesh_meets_fitting(header, corner, Vector3(side,0,signf(z))*.06):
+				printerr("The glazing header does not wrap around a window corner")
+				return false
 	return true
 
 func check_door_apertures(body: Node3D) -> bool:

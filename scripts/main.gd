@@ -19976,6 +19976,44 @@ const BUS_ROOF_VENT_BOTTOM := .137
 const BUS_ROOF_VENT_TOP := .245
 const BUS_ROOF_FAIRING_BASE := 3.144
 
+func _fit_bus_glazing_header(model: Node3D, finish: StandardMaterial3D) -> void:
+	# A closed extrusion wraps the upper window band around all four corners.
+	var section := PackedVector2Array([
+		Vector2(-.047,2.822), Vector2(.010,2.810), Vector2(.025,2.821),
+		Vector2(.031,2.845), Vector2(.031,2.913), Vector2(.022,2.943),
+		Vector2(.006,2.955), Vector2(-.042,2.961), Vector2(-.056,2.943),
+	])
+	var rings: Array[PackedVector3Array] = []
+	for corner in 4:
+		var quadrant := Vector2.from_angle(corner*PI*.5+PI*.25).sign()
+		var center := Vector2(quadrant.x*1.038,quadrant.y*4.886+.010)
+		for step in range(7):
+			var radial := Vector2.from_angle((corner+step/6.0)*PI*.5)
+			var point := center+radial*.130
+			var ring := PackedVector3Array()
+			for cross_section in section:
+				var profile_point := point+radial*cross_section.x
+				ring.append(Vector3(profile_point.x,cross_section.y,profile_point.y))
+			rings.append(ring)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for station in rings.size():
+		var from := rings[station]
+		var to := rings[(station+1)%rings.size()]
+		for index in section.size():
+			var next := (index+1)%section.size()
+			for vertex: Vector3 in [from[index],to[index],to[next],from[index],to[next],from[next]]:
+				surface.add_vertex(vertex)
+	surface.generate_normals()
+	var seal := MeshInstance3D.new()
+	seal.name = "Bus continuous upper glazing header"
+	seal.mesh = surface.commit()
+	seal.material_override = finish
+	model.add_child(seal)
+	for rail: MeshInstance3D in model.find_children("Roof rail*", "MeshInstance3D", true, false):
+		if rail.position.y > 2.8:
+			rail.hide()
+
 func _fit_bus_roof_fairing(model: Node3D) -> void:
 	var fairing := model.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
 	if fairing == null:
@@ -20549,12 +20587,10 @@ func _fit_bus_exterior(model: Node3D) -> void:
 				trim.scale.y *= 1.4
 			if trim.name.begins_with("Roof rail") and trim.position.z < -4.9:
 				trim.scale = Vector3(.70,1,.70)
-	for side in [-1.0,1.0]:
-		var trim := _make_box("Upper side window seal",Vector3(.049,.139,9.96),Vector3(side*1.174,2.875,.01),window_seal.albedo_color,false,model)
-		trim.material_override = window_seal
-	for edge in [Vector3(0,2.92,5.006),Vector3(0,2.92,-4.99),Vector3(0,1.451,-5.205)]:
-		var trim := _make_box("Cross-window seal",Vector3(2.27,.047,.034),edge,window_seal.albedo_color,false,model)
-		trim.material_override = window_seal
+	_fit_bus_glazing_header(model, window_seal)
+	var lower_rear_seal := _make_box("Cross-window seal",Vector3(2.27,.047,.034),
+		Vector3(0,1.451,-5.205),window_seal.albedo_color,false,model)
+	lower_rear_seal.material_override = window_seal
 	# Close the tapered gap between the last side pillar and the sloping rear seal.
 	for side in [-1.0, 1.0]:
 		var corner := SurfaceTool.new()
