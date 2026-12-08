@@ -1117,7 +1117,8 @@ func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has
 			_build_lift_entry_steps(parent, side)
 		else:
 			_box(parent,"Entry step",Vector3(.40,.11,.73),Vector3(side*.94,.65,-3.22),STEEL)
-		_box(parent,"Tail lamp",Vector3(.25,.13,.06),Vector3(side*.91,.72,rear+.08),RED)
+		if not container_wheels:
+			_box(parent,"Tail lamp",Vector3(.25,.13,.06),Vector3(side*.91,.72,rear+.08),RED)
 		for axle in axles:
 			var wheel_center := Vector3(side*.97,.50,axle)
 			if axles.find(axle) < steering_axles:
@@ -1134,7 +1135,8 @@ func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has
 					guard.scale.x = 1.65
 		_box(parent, "Rear mud flap", Vector3(.35,.39,.032),
 			Vector3(side*.97,.32,axles.back()+.56), TIRE)
-	_box(parent,"Underrun bar",Vector3(2.24,.15,.13),Vector3(0,.51,rear+.08),STEEL)
+	if not container_wheels:
+		_box(parent,"Underrun bar",Vector3(2.24,.15,.13),Vector3(0,.51,rear+.08),STEEL)
 	_build_truck_running_gear(parent, axles)
 
 func _build_truck_running_gear(parent: Node3D, axles: Array[float]) -> void:
@@ -2011,6 +2013,7 @@ func build_container_truck(parent: Node3D) -> void:
 	chassis_coat.metallic = .37
 	var guard_finish: StandardMaterial3D = city._material(Color("#b2bac0"), .48, false, "brushed")
 	guard_finish.metallic = .61
+	_build_container_rear(parent, chassis_coat, guard_finish)
 	for rail: MeshInstance3D in parent.find_children("Chassis rail*", "MeshInstance3D", false, false):
 		rail.material_override = chassis_coat
 	for side in [-1, 1]:
@@ -2063,6 +2066,43 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -3.86), Vector3(0, .92, -3.86), .17, .13, YELLOW)
 	_pivot(arm, "Hook throat", Vector3(0, .83, -3.94))
 	_build_container_hydraulics(parent, frame)
+
+
+func _build_container_rear(truck: Node3D, chassis: StandardMaterial3D, steel: StandardMaterial3D) -> void:
+	var tail := _pivot(truck, "Container rear protection", Vector3(0, 0, 4.22))
+	var beam := _box(tail, "Rear underrun crossmember", Vector3(2.22, .17, .18),
+		Vector3(0, .51, .045), FRAME)
+	_round_lift_panel(beam, .047)
+	beam.material_override = chassis
+	_box(tail, "Rear chassis tie member", Vector3(1.20, .14, .16),
+		Vector3(0, .825, -.121), FRAME).material_override = chassis
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		_beam(tail, "Underrun brace" + suffix, Vector3(side * .53, .51, .018),
+			Vector3(side * .53, .744, -.31), .135, .125, FRAME).material_override = chassis
+		_box(tail, "Rear lamp carrier" + suffix, Vector3(.43, .082, .145),
+			Vector3(side * .723, .775, -.097), FRAME).material_override = chassis
+		var pod := _pivot(tail, "Rear combination lamp" + suffix, Vector3(side * .880, .75, .04))
+		var housing := _box(pod, "Gasketed lamp housing", Vector3(.416, .17, .139),
+			Vector3.ZERO, TIRE)
+		_round_lift_panel(housing, .031)
+		for index in 4:
+			var size := Vector3(.073, .097, .019)
+			var tint: Color = [Color("#dce6e9"), Color("#921a23"), Color("#a71b20"), Color("#cc7d20")][index]
+			var label: String = ["Reversing lens", "Tail lamp brake lens", "Tail lamp position lens", "Rear indicator lens"][index]
+			var glass := _box(pod, label, size, Vector3(side * ((index - 1.5) * .083), 0, .072), tint)
+			_round_lift_panel(glass, .008)
+			var lens: StandardMaterial3D = city._material(tint, .26)
+			if index in [1, 2]:
+				lens.resource_name = "Tail lamp"
+			glass.mesh.surface_set_material(0, lens)
+			glass.material_override = null
+		for end in [-1, 1]:
+			_cylinder(pod, "Lamp face screw", .010, .013, Vector3(end * .181, 0, .067),
+				STEEL, Vector3.BACK).material_override = steel
+		var reflector := _box(tail, "Underrun reflector" + suffix, Vector3(.192, .053, .012),
+			Vector3(side * .939, .51, .136), RED)
+		_round_lift_panel(reflector, .005)
 
 
 const CONTAINER_RAM_BARREL := 1.04

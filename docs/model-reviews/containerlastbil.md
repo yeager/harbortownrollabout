@@ -96,3 +96,7 @@ Två vridbara låsklor stödjs av separata konsoler och tappar utanför löpsken
 ### Containerns golvram
 
 Golvplåten vilar på tolv C-profiler som går mellan de svetsade kantbalkarna. Löpskenorna sitter kvar under tvärbalkarna och bär mot bakrullarna. Uppdragsprovet verifierar kontakten mellan löpskena och rulle samt transportlåsens funktion. [Tillverkarens specifikation för tvärbalkar och löpskenor](https://rolloffs.net/products/rectangle-rolloffs).
+
+### Bakre underkörningsskydd och lyktor
+
+Det rundade underkörningsskyddet har två stag till chassibalkarna, en separat tvärbalk och röda reflexer. Kombinationslyktorna sitter på egna konsoler med tätade hus, linser och fästskruvar. Positionsljus, bromsljus, backljus och blinkers använder spelets ordinarie ljusstyrning. [Bakvyer på krokväxlaren](https://zetterbergs.se/wp-content/uploads/2024/04/Hooklift-Livab-ZVX17_ENG.pdf#page=2).

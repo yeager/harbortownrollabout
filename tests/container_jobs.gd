@@ -21,6 +21,8 @@ func verify() -> void:
 		return
 	if not check_headlamps(game):
 		return
+	if not check_rear_lamps(game):
+		return
 	if not check_wheel_fit(game):
 		return
 	if not check_driver_fit(game):
@@ -129,6 +131,25 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_rear_lamps(game) -> bool:
+	var tail := game.vehicle_model.get_node("Container rear protection") as Node3D
+	for side in [-1, 1]:
+		var pod := tail.get_node("Rear combination lamp %s" % side) as Node3D
+		var brake := pod.get_node("Tail lamp brake lens") as MeshInstance3D
+		var position := pod.get_node("Tail lamp position lens") as MeshInstance3D
+		var reverse := pod.get_node("Reversing lens") as MeshInstance3D
+		if not check(game.player_brake_lens != null and game.reverse_lens != null
+				and brake.get_active_material(0) == game.player_brake_lens
+				and position.get_active_material(0) == game.player_brake_lens.get_meta("position_lamp")
+				and reverse.get_active_material(0) == game.reverse_lens,
+				"Both rear pods must use the live brake, position and reversing materials."):
+			return false
+		var flash := pod.get_node_or_null("Rear indicator lens/Amber flash") as MeshInstance3D
+		var signals: Array[MeshInstance3D] = game.driven_turn_signals.left if side < 0 else game.driven_turn_signals.right
+		if not check(flash != null and signals.has(flash), "Rear indicators must flash inside their lamp housings."):
+			return false
+	return true
 
 func check_roller_contact(job, roller: Node3D) -> bool:
 	const Yard := preload("res://environment/work_vehicle_yard.gd")
