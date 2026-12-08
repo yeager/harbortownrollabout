@@ -1237,6 +1237,26 @@ def build_door_mirror(root, side, bezel, orange):
     ribbon("Mirror indicator lens",-.004,.003,lens)
 
 
+def build_steering_spoke(root, center, outline, finish):
+    count = len(outline)
+    vertices = [center + Vector((x, depth - .25 * z, z))
+                for depth in (-.014, .018) for x, z in outline]
+    faces = [tuple(reversed(range(count))), tuple(range(count, 2 * count))]
+    for index in range(count):
+        following = (index + 1) % count
+        faces.append((index, following, following + count, index + count))
+    mesh = bpy.data.meshes.new("Tapered steering spoke")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    spoke = bpy.data.objects.new("Tapered steering spoke", mesh)
+    bpy.context.collection.objects.link(spoke)
+    mesh.materials.append(finish)
+    attach(spoke, root)
+    bevel = spoke.modifiers.new("Moulded spoke edge radius", "BEVEL")
+    bevel.width = .004
+    bevel.segments = 3
+
+
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -1387,10 +1407,18 @@ def build():
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
     rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
-    for angle in (0, pi, pi * 1.5):
-        endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
-        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, wheel_trim, root)
-    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
+    for side in (-1, 1):
+        outline = [(side * x, z) for x, z in
+                   [(.053, -.032), (.143, -.020), (.164, -.012),
+                    (.164, .012), (.133, .025), (.053, .031)]]
+        build_steering_spoke(root, wheel_center, outline, wheel_trim)
+        for z in (-.011, .011):
+            key = cube("Steering thumb button", wheel_center + Vector((side * .111, .020 - .25 * z, z)),
+                       (.028, .009, .014), soft_dashboard, .003, root)
+            key.rotation_euler.x = .245
+    build_steering_spoke(root, wheel_center,
+                         [(-.039, -.041), (-.018, -.161), (.018, -.161), (.039, -.041)], wheel_trim)
+    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .035, root)
     build_tunnel_console(root,cabin_alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):

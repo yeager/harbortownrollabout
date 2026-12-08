@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 94/100 | Form 23/25, konstruktion 24/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 95/100 | Form 24/25, konstruktion 24/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
 
 Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 
@@ -19,6 +19,10 @@ Källan innehåller 529 nätdelar. Spelexporten innehåller 73 nätdelar, 36 mat
 Kupéns dekorlister, utblåsramar, dörrhandtag och mittkonsol använder nu ett eget satinerat aluminiummaterial. Reglagens och fälgarnas material kan därför justeras oberoende. Rattens ekrar har en separat mattare grafitfinish. Kupén jämfördes i samma kameravinklar i Godot. Material höjs från 18 till 19 av 20. [Referens för metallinläggen i kupén](https://images.jazelc.com/uploads/galpinvolvo/2020-Volvo-XC90-Brochure.pdf#page=25).
 
 Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. De 136 exportvarningarna gäller 75 delade normal- och UV-sömmar, 41 staplade UV-ytor på otexturerade material och 20 dolda kontaktytor. Exporten har 75 nätdelar, 38 material och 181 862 trianglar. De två materialgrupperna tillkommer utan fler trianglar. Material- och trådvyer granskades och sjukhusöverlämningen passerade.
+
+Rattens tre ekrar har formade profiler med fasade kanter. De två sidoekrarna har fyra modellerade tumknappar. Rattens lutning behölls och provvyn visar hastighetsskalan ovanför navet. Knapparna är statiska interiördetaljer. Form höjs från 23 till 24 av 25. [Referens för treekrad ratt med reglage](https://nd-mediagallery2-public-production.s3.amazonaws.com/81eef0f2405ec145db1e0e1665d99d1f/volvo_xc90_my20_edition_7.pdf#page=4).
+
+Källan innehåller 533 nätdelar. Spelexporten har 75 nätdelar, 38 material och 183 062 trianglar. Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 136 varningar gäller delade exporthörn, staplade UV-ytor på otexturerade material och dolda kontaktytor. Ratten granskades från förarplatsen i Godot 4.8 RC 2, och sjukhusöverlämningen passerade.
 
 ## Släckbil 711
 
