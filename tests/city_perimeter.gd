@@ -29,6 +29,15 @@ func check_geometry(game) -> void:
 				private_driveways.append(asphalt.back())
 			if child.is_in_group("north_bridge_deck") or child.is_in_group("south_bridge_deck"):
 				bridge_sections.append(asphalt.back())
+	# Check both sides of each transverse seam across both wheel tracks.
+	for street_x in [102.0, 162.0]:
+		for seam_z in [-78.3, -52.8, -43.2, -4.8, 4.8, 56.3]:
+			for offset_x in [-3.5, 0.0, 3.5]:
+				for offset_z in [-.10, .10]:
+					var sample := Vector2(street_x + offset_x, seam_z + offset_z)
+					if absf(game._surface_height(sample.x, sample.y) + .02) > .005:
+						fail("Gap or height step in eastern street paving at " + str(sample))
+						return
 	# The station entrance crosses the pavement into a yard, outside the street graph.
 	var driveway_mesh: MeshInstance3D = game.get_node("Station driveway")
 	var yard_mesh: MeshInstance3D = game.get_node("Station forecourt")

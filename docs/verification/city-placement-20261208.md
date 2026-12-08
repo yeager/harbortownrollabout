@@ -29,3 +29,8 @@ Tvärgatornas asfalt slutar vid de anslutande körbanornas kanter. På vardera s
 ### Servicegårdens infart vid spårvägskurvan
 
 Servicegårdens tidigare infart låg över trottoaren och fortsatte 5,4 meter in över alléns asfalt. Infarten är nu i nivå med gården och allén, och trottoaren slutar vid infartens västra kant. Spårvägens östra kurva granskades på nytt i spelvyn. Antalet överlappskandidater mellan körbara ytor sjönk från 36 till 35. [Stockholms stads beskrivning av anslutningar över kantsten](https://boende.stockholm/regler-tillstand/infarter-utfarter/).
+
+
+### Östra stadsdelens kajgator
+
+Kajgatorna och Östra alléns båda sträckor når ut till tvärgatornas ytterkanter. Tvärgatornas beläggning delas mellan de fyra längsgående gatorna. Körbanorna har samma höjd på båda sidor om skarvarna, vilket verifierades i 72 mätpunkter. Den norra och den södra kajanslutningen granskades i spelvyn. Antalet överlappskandidater mellan körbara ytor sjönk från 35 till 30. [Stockholms handbok med planvy över lokalgatans körbana och gångbana](https://tillstand.stockholm/globalassets/foretag-och-organisationer/tillstand-och-regler/tillstand-regler-och-tillsyn/mark--och-gatuarbeten/handbocker-och-riktlinjer-vid-byggnation-i-stockholm/gata-stockholm.pdf#page=43).

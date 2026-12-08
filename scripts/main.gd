@@ -5930,17 +5930,30 @@ func _build_waterfront() -> void:
 	rail_mesh.radial_segments = 12
 	rail_mesh.rings = 0
 	rail_mesh.material = metal
+	var east_cross_streets := Vector2(102, 162)
+	var north_quay := -82.0
+	var south_quay := 60.0
+	var quay_half_width := 3.7
+	var east_edge := east_cross_streets.y + ROAD_HALF
+	var bridge_approach := 87.0
 	for street_z in [0.0,-48.0]:
 		var start_x := 50.0 if street_z == 0 else -55.0
 		_make_driving_surface("Kajgata", Vector3(55-start_x,.12,9.6), Vector3((55+start_x)/2,-.08,street_z),asphalt).material_override = road_finish
 		_build_canal_bridge(street_z, asphalt, rail_mesh)
-		_make_driving_surface("Östra allén",Vector3(78,.12,9.6),Vector3(126,-.08,street_z),asphalt).material_override = road_finish
-	for x in [102,162]:
-		_make_driving_surface("Tvärgata",Vector3(9.6,.10,144),Vector3(x,-.09,-10),asphalt).material_override = road_finish
-	# Close the eastern avenues and form two western blocks around the depot and square.
+		_make_driving_surface("Östra allén", Vector3(east_edge-bridge_approach,.12,ROAD_HALF*2),
+			Vector3((bridge_approach+east_edge)*.5,-.08,street_z),asphalt).material_override = road_finish
+	var east_spans := [Vector2(north_quay+quay_half_width,-48.0-ROAD_HALF),
+		Vector2(-48.0+ROAD_HALF,-ROAD_HALF), Vector2(ROAD_HALF,south_quay-quay_half_width)]
+	for x in [east_cross_streets.x,east_cross_streets.y]:
+		for span: Vector2 in east_spans:
+			_make_driving_surface("Tvärgata", Vector3(ROAD_HALF*2,.12,span.y-span.x),
+				Vector3(x,-.08,(span.x+span.y)*.5),asphalt).material_override = road_finish
+	var quay_length := east_edge - (east_cross_streets.x - ROAD_HALF)
+	for quay in [["Norra kajgatan",north_quay],["Södra kajgatan",south_quay]]:
+		_make_driving_surface(quay[0], Vector3(quay_length,.12,quay_half_width*2),
+			Vector3((east_cross_streets.x+east_cross_streets.y)*.5,-.08,quay[1]),asphalt).material_override = road_finish
+	# Form two western blocks around the depot and square.
 	for route in [
-		["Norra kajgatan",Vector2(102,-82),Vector2(162,-82)],
-		["Södra kajgatan",Vector2(102,60),Vector2(162,60)],
 		["Stationsallén",Vector2(-55,35),Vector2(48,35)],
 		["Parkgatan",Vector2(48,-48),Vector2(48,35)]
 	]:
