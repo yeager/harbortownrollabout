@@ -20,6 +20,8 @@
 
 - [x] Återanvänd A35:s ledbälgsgeometri vid oförändrad ledvinkel. På huvudvarvet återanvändes nätet för den uppmätta bälgen vid 398 av 524 rörelsesteg. [Körprov](../tools/tram_full_main_audit.gd).
 
+- [x] Kör A35:s plattformsprov före paketering i GitHub Actions. Godot 4.8 RC 2 verifierade vid alla sex stopp att den andra sidan förblir stängd och att dörrar och insteg förblir infällda om plattformen flyttas för långt i längd- eller sidled. [Plattformsprov](../tools/tram_platform_audit.gd).
+
 - [x] Kontrollera att hela A35-dörröppningen har en plattformskant intill sig. Godot provade ordinarie, förkortade och förskjutna plattformar vid samtliga sex stopp på de båda slingorna. [Plattformsprov](../tools/tram_platform_audit.gd).
   - Signalprovet i Godot 4.8 RC 2 kontrollerar alla tolv dörrblad och insteget på fullängdsvagnen vid inbromsning, väntan på rött och start på grönt, både med automatisk och manuell körning. Det separata plattformsprovet passerade vid alla sex stopp. Returtåget körde ett helt varv med dörröppning endast mot plattformen vid båda möteshållplatserna. [Signalprovet](../tests/tram_signals.gd) · [Returprovet](../tools/tram_full_return_audit.gd)
   - Fullängdsvagnens stoppunkt beräknas nu från framändens läge vid själva stopplinjen. Det hindrar en kurva från att få tåget att tappa den röda signalen när det stannar. Godot 4.8 RC 2 verifierade att returtåget stod kvar vid alla sex röda signaler med stängda dörrar och infällt insteg, och körde vidare på grönt. Hållplats- och mötesproven passerade också.

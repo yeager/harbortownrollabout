@@ -123,16 +123,17 @@ func run() -> void:
 						quit(1)
 						return
 			# Model a shortened platform that still reaches the middle door, and
-			# a separate deck on the correct side but beyond the train.
+			# decks on the correct side but beyond the train or too far from the rail.
 			var short_deck := MeshInstance3D.new()
 			short_deck.mesh = deck.mesh
 			deck.get_parent().add_child(short_deck)
 			short_deck.transform = deck.transform
 			short_deck.scale.z *= .42
-			for displacement in [0.0, 60.0]:
-				short_deck.global_position = deck.global_position + deck.global_basis.z.normalized() * displacement
+			var away := signf((deck.global_position - train.cars[0].global_position).dot(deck.global_basis.x))
+			for displacement in [Vector2.ZERO, Vector2(0, 60), Vector2(away * 2.0, 0)]:
+				short_deck.global_position = deck.to_global(Vector3(displacement.x, 0, displacement.y))
 				train.doors.pose(route, offset, offset, 0.0, short_deck, 1.0)
-				var expected_open := 2 if displacement == 0.0 else 0
+				var expected_open := 2 if displacement == Vector2.ZERO else 0
 				var open_leaves := 0
 				for leaf: Node3D in closed:
 					if leaf.position.is_equal_approx(closed[leaf]):
