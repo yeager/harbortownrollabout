@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt fullängdsvagnens ledbälgar följa karosserna i Godots provbildsläge och kontrollera bälgmesharna vid ±45°. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Rätta dörrpanelernas lokala koordinater på fullängdsvagnens ändvagnar. Alla tolv dörrblad provades i rörelse i Blender och verifierades i GLB-importen. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Granska det justerade returspåret visuellt och bygg en sammanhängande gräsyta i spårreservatet. De mörka skarvarna i kurvan försvann i Godot. Spårvägsprovet passerade. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).

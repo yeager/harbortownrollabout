@@ -144,6 +144,8 @@ Karossändarna har nu diagonala urtag med 20 mm marginal per sida vid 45°. Blen
 
 En provbild av hela vagnen på returspåret avslöjade att ändvagnarnas dörrpaneler följde fel koordinatsystem. Panelerna byggs nu kring dörrbladets lokala origo innan bladet fästs i karossen. Blender provade alla tolv blad i 21 rörelselägen utan karosskontakt. Godot 4.8 RC 2 verifierade panelernas lokala placering och de tolv dörrlägena i GLB-exporten. Mätverktygets provbildsläge tar GLB, spårnamn (`main` eller `return`), avstånd längs spåret och PNG-sökväg efter `--`. Bälgar och gångplattor visas i ett fast provläge. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [A35:s sidoprofil och dörrar](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035).
 
+Godots provbildsläge böjer nu båda bälgarna mellan vagnskorgarnas orienteringar. Ett geometriprov i steg om en grad från −45° till +45° behöll alla 416 trianglar per bälg. Minsta uppmätta triangelyta var 0,000358 m². Bälgarna granskades på returspåret i Godot 4.8 RC 2. Gångplattan visas fortfarande som en stel platta i ledens mittvinkel. Prov av kontakt mellan bälg och kaross, golvets frigång och integrering i den körbara vagnen återstår. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [HÜBNER:s referens för spårvagnsleder](https://www.hubner-group.com/en/products/articulations/articulation-systems-for-trams/).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |
