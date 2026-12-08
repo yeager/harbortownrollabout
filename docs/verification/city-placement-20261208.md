@@ -92,3 +92,7 @@ Sand och grus vid betongfabriken har flackare slänter som går ner till underla
 ### Glasgårdens väggskarvar
 
 Bakväggen och fasadens två delar möter sidoväggarnas innerkanter. Fyra överlapp försvann ur vägobjektsrapporten, som gick från 53 till 49 träffar. Entrén granskades i en renderad spelvy. Godot 4.8 RC 2 körde placeringskontrollen, stadsperimetern och köpcentrumscenariot som även mäter nivåskillnader vid Glasgårdens gångpassage. [Foto av glasfasad och gångpassage i Sergelgången](https://hufvudstaden.se/globalassets/finansiell-information/flerarsoversikt/annual-report-2004.pdf#page=79).
+
+### Ambulanshallens port
+
+Sidoväggarna slutar vid portpelarnas bakkant. Två överlapp försvann och placeringsrapporten gick från 49 till 47 möjliga överlapp för vägobjekt. Infarten granskades i en renderad spelvy. Godot 4.8 RC 2 körde ambulansen in i hallen och verifierade patientöverlämningen samt kvittot. Testet utgår från vägsegmentet som täcker uppfarten, vilket fungerar när segmentets längd ändras. [Fotoreferens från Sahlgrenska sjukhuset](https://mellanarkiv-offentlig.vgregion.se/alfresco/s/archive/stream/public/v1/source/available/sofia/sfss13133-1671002391-70/surrogate/Projektnyheter%20Sahlgrenska%20sjukhuset%20Juli%20-%20Augusti%20-%20September%202024.pdf#page=6).

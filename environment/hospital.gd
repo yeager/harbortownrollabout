@@ -361,11 +361,14 @@ func _build_intake(world: Node3D) -> void:
 	_box_batch("Intake drain grate", Vector3(.042, .010, .141), Vector3.ZERO,
 		world._material(Color("#828a8e"), .53), grate_poses)
 	var diffuser_finish: StandardMaterial3D = world._material(Color("#f4e5bd"), .38, true)
+	const PORTAL_DEPTH := .30
+	const PORTAL_CENTER := 6.75
+	var wall_depth := PORTAL_CENTER - PORTAL_DEPTH * .5
 	for side in [-1.0, 1.0]:
-		world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, 6.90),
-			Vector3(side * 4.24, 2.075, 3.45), BRICK, true, self)
-		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, .30),
-			Vector3(side * 4.21, 2.065, 6.75), METAL, true, self)
+		world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
+			Vector3(side * 4.24, 2.075, wall_depth * .5), BRICK, true, self)
+		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, PORTAL_DEPTH),
+			Vector3(side * 4.21, 2.065, PORTAL_CENTER), METAL, true, self)
 		var guard := Vector3(side * 3.88, .52, 5.98)
 		var post: MeshInstance3D = world._make_roadside_solid("Intake column guard",
 			Vector3(.20, 1.08, .20), guard, Color("#dfa936"), true, self)

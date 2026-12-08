@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg ambulanshallens väggar kant i kant med portpelarna och provkör patientöverlämningen. [Placeringsgranskning](verification/city-placement-20261208.md#ambulanshallens-port).
+
 - [x] Lägg Glasgårdens väggar och fasad kant i kant vid fyra hörn. [Placeringsgranskning](verification/city-placement-20261208.md#glasgårdens-väggskarvar).
 
 - [x] Ge betongfabrikens sand- och grusupplag flackare, marknära profiler med olika ytstruktur. [Modellgranskning](verification/city-placement-20261208.md#sand--och-grusupplagen).

@@ -14,7 +14,8 @@ func verify() -> void:
 	var apron_bounds := apron.global_transform * apron.get_aabb()
 	var street_bounds := AABB()
 	for bounds: AABB in game.driving_surfaces:
-		if bounds.get_center().is_equal_approx(Vector3(126, -.08, -48)):
+		if is_equal_approx(bounds.get_center().z, -48.0) and bounds.position.x <= apron_bounds.position.x \
+				and bounds.end.x >= apron_bounds.end.x and is_equal_approx(bounds.end.y, -.02):
 			street_bounds = bounds
 			break
 	if not is_equal_approx(apron_bounds.end.z, street_bounds.position.z) or not is_equal_approx(apron_bounds.end.y, street_bounds.end.y):
