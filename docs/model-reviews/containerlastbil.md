@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 85/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 87/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -27,3 +27,13 @@ Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhet
 Kåpan har radier, en infästning mot instrumentbrädan och två mätare med separata sargar, skalstreck och visare. Hastighetsmätaren och den digitala displayen använder samma uppmätta fart. Varvräknaren använder en uppskattning baserad på fart och motorbelastning. Testet kontrollerade både nolläget och 36 km/h.
 
 - [Instrument och ratt i en treaxlig P420-krokväxlare](https://www.njuskalo.hr/kamioni-kiperi/scania-p420-6x4-palfinger-abroll-epsilon-kran-grajfer-oglas-42350178)
+
+
+## Hjul och hjulhus
+
+De sex hjulnaven bär tio däck. De fyra bakre hjulnaven har dubbla däck och navkåpor för drivaxeln. Framhjulen har styrnav, formade hjulhus och infällda fotsteg. Däckens rundade skuldror och längsgående spår är modellerade i geometrin. Fälgarna har en pressad profil, tio muttrar och mörka ventilationsförsänkningar.
+
+Godot-testet kontrollerar antal däck och muttrar, markkontakt, de dubbla bakdäckens frigång mot rambalkarna samt minst 25 mm radiell frigång mot framskärmarna vid 23 styrvinklar per sida.
+
+- [Scania R420 6×4 krokväxlar­chassi](https://www.degrootetrucks.com/en/trucks/hooklift-system/scania-r420-6x4-18061225)
+- [Bakaxlar, nav och stänkskärmar på en verklig krokväxlare](https://www.kleyntrucks.com/en/vehicle/details/323024/SCANIAR520)

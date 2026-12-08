@@ -933,12 +933,15 @@ func _beam(parent: Node3D, label: String, start: Vector3, end: Vector3, width: f
 	part.basis = Basis.looking_at(direction, Vector3.BACK if absf(direction.normalized().y) > .99 else Vector3.UP)
 	return part
 
-func _wheel(parent: Node3D, at: Vector3, radius: float, side: float) -> void:
+func _wheel(parent: Node3D, at: Vector3, radius: float, side: float, container_style := false, dual := false) -> void:
 	var axle := _pivot(parent, "Wheel axle", at)
 	axle.rotate_y(PI)
 	var wheel := _pivot(axle, "Wheel", Vector3.ZERO)
 	wheel.set_meta("radius", radius)
 	wheel.add_to_group("yard_wheels")
+	if container_style:
+		_fit_container_wheel(wheel, side, dual)
+		return
 	_cylinder(wheel, "Tire", radius, radius*.54, Vector3.ZERO, TIRE, Vector3.RIGHT)
 	_cylinder(wheel, "Pressed rim", radius*.64, .045, Vector3(side*radius*.26,0,0), STEEL, Vector3.RIGHT)
 	_cylinder(wheel, "Hub", radius*.26, .075, Vector3(side*radius*.32,0,0), FRAME, Vector3.RIGHT)
@@ -948,6 +951,83 @@ func _wheel(parent: Node3D, at: Vector3, radius: float, side: float) -> void:
 
 	for part: Node3D in wheel.get_children():
 		part.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * part.transform
+
+var container_tire_mesh: ArrayMesh
+var container_rim_mesh: ArrayMesh
+
+func _fit_container_wheel(wheel: Node3D, side: float, dual: bool) -> void:
+	if not container_tire_mesh:
+		container_tire_mesh = _container_wheel_profile(PackedVector2Array([
+			Vector2(-.106, .285), Vector2(-.124, .382), Vector2(-.121, .445),
+			Vector2(-.112, .469), Vector2(-.093, .488), Vector2(-.071, .499),
+			Vector2(-.047, .500), Vector2(-.041, .491), Vector2(-.031, .491),
+			Vector2(-.024, .500), Vector2(.024, .500), Vector2(.031, .491),
+			Vector2(.041, .491), Vector2(.047, .500), Vector2(.071, .499),
+			Vector2(.093, .488), Vector2(.112, .469), Vector2(.121, .445),
+			Vector2(.124, .382), Vector2(.106, .285), Vector2(-.106, .285),
+		]))
+		container_rim_mesh = _container_wheel_profile(PackedVector2Array([
+			Vector2(.071, .268), Vector2(.094, .286), Vector2(.095, .304),
+			Vector2(.113, .303), Vector2(.116, .281), Vector2(.108, .259),
+			Vector2(.060, .218), Vector2(.014, .175), Vector2(.014, .078),
+		]))
+	var outer := _pivot(wheel, "Outer wheel assembly", Vector3(-side * (.035 if dual else 0.0), 0, 0))
+	var rim := MeshInstance3D.new()
+	rim.name = "Dished ten-stud steel wheel"
+	rim.mesh = container_rim_mesh
+	rim.rotation.y = PI if side > 0 else 0.0
+	rim.material_override = city._material(Color("#959fa4"), .48)
+	outer.add_child(rim)
+	var tire_offsets := [0.0, side * .265] if dual else [0.0]
+	for offset: float in tire_offsets:
+		var tire := MeshInstance3D.new()
+		tire.name = "Rounded grooved tire" if offset == 0.0 else "Rounded grooved tire inner"
+		tire.mesh = container_tire_mesh
+		tire.position.x = offset
+		tire.material_override = city._material(Color("#242629"), .93, false, "rubber")
+		outer.add_child(tire)
+	if dual:
+		var inner_rim := MeshInstance3D.new()
+		inner_rim.name = "Inner pressed steel wheel"
+		inner_rim.mesh = container_rim_mesh
+		inner_rim.position.x = side * .265
+		inner_rim.rotation.y = 0.0 if side > 0 else PI
+		inner_rim.material_override = rim.material_override
+		outer.add_child(inner_rim)
+		_cylinder(outer, "Dual wheel spacer", .087, .265, Vector3(side * .1325, 0, 0), FRAME, Vector3.RIGHT)
+	_cylinder(outer, "Hub flange", .131, .043, Vector3(-side * .045, 0, 0), STEEL, Vector3.RIGHT)
+	_cylinder(outer, "Drive axle cap" if dual else "Steering axle dust cap", .094 if dual else .067,
+		.095 if dual else .058, Vector3(-side * (.089 if dual else .066), 0, 0), FRAME, Vector3.RIGHT)
+	for index in 10:
+		var angle := TAU * index / 10.0
+		var radial := Vector3(0, cos(angle), sin(angle))
+		_cylinder(outer, "Lug nut %s" % index, .0175, .033, radial * .111 + Vector3.LEFT * side * .079, STEEL, Vector3.RIGHT)
+		var vent_normal := (Vector3.LEFT * side * .043 - radial * .046).normalized()
+		_cylinder(outer, "Vent recess %s" % index, .019, .002,
+			radial * .198 + Vector3.LEFT * side * .039 + vent_normal * .003, FRAME, vent_normal)
+
+
+func _container_wheel_profile(profile: PackedVector2Array) -> ArrayMesh:
+	const SEGMENTS := 48
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for line in range(profile.size() - 1):
+		var a := profile[line]
+		var b := profile[line + 1]
+		var direction := (b - a).normalized()
+		for step in SEGMENTS:
+			for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1),
+					Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var turn := float(step + corner.y) / SEGMENTS
+				var angle := turn * TAU
+				var radial := Vector3(0, cos(angle), sin(angle))
+				var point := a if corner.x == 0 else b
+				surface.set_normal(Vector3(-direction.y, 0, 0) + radial * direction.x)
+				surface.set_uv(Vector2(turn, (point.x + .124) / .248))
+				surface.add_vertex(Vector3(point.x, 0, 0) + radial * point.y)
+	surface.index()
+	return surface.commit()
+
 
 func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: float, tint: Color, lower_edge := 0.0, clear_glass := false, has_interior := false) -> Node3D:
 	var cab := _pivot(parent, "Glazed cab", Vector3(0,floor_height,z))
@@ -1023,7 +1103,7 @@ func _warning_beacon(parent: Node3D, at: Vector3) -> void:
 	for side in [-1,1]:
 		_cylinder(beacon, "Mount screw", .010,.010,Vector3(side*.093,.038,0),STEEL)
 
-func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1, lift_front := false) -> void:
+func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1, lift_front := false, container_wheels := false) -> void:
 	_cab(parent, -3.5, .82, 2.32, 2.03, tint, .24, has_interior, has_interior)
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.83,2.35,-3.22))
@@ -1039,13 +1119,16 @@ func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has
 			var wheel_center := Vector3(side*.97,.50,axle)
 			if axles.find(axle) < steering_axles:
 				var knuckle := _pivot(parent, "Front steering knuckle %s %s" % [side, axle], wheel_center)
-				_wheel(knuckle, Vector3.ZERO, .50, side)
+				_wheel(knuckle, Vector3.ZERO, .50, side, container_wheels)
 			else:
-				_wheel(parent, wheel_center, .50, side)
+				_wheel(parent, wheel_center, .50, side, container_wheels, container_wheels)
 			if lift_front and axle == axles[0]:
 				_build_lift_wheel_arch(parent, wheel_center, side)
 			else:
-				_wheel_guard(parent, wheel_center)
+				var guard := _wheel_guard(parent, wheel_center)
+				if container_wheels and axle != axles[0]:
+					guard.position.x -= side * .11
+					guard.scale.x = 1.65
 		_box(parent, "Rear mud flap", Vector3(.35,.39,.032),
 			Vector3(side*.97,.32,axles.back()+.56), TIRE)
 	_box(parent,"Underrun bar",Vector3(2.24,.15,.13),Vector3(0,.51,rear+.08),STEEL)
@@ -1081,7 +1164,7 @@ func _build_truck_running_gear(parent: Node3D, axles: Array[float]) -> void:
 			_shaft(axle, "Damper", Vector3(x+side*.11,.03,.19),
 				Vector3(x+side*.11,.338,-.06),.039,STEEL)
 
-func _wheel_guard(parent: Node3D, hub: Vector3) -> void:
+func _wheel_guard(parent: Node3D, hub: Vector3) -> MeshInstance3D:
 	if not mudguard_mesh:
 		mudguard_mesh = _make_mudguard_mesh()
 	var guard := MeshInstance3D.new()
@@ -1089,6 +1172,7 @@ func _wheel_guard(parent: Node3D, hub: Vector3) -> void:
 	guard.mesh = mudguard_mesh
 	guard.position = hub
 	parent.add_child(guard)
+	return guard
 
 func _make_mudguard_mesh() -> ArrayMesh:
 	const SEGMENTS := 16
@@ -1283,7 +1367,7 @@ func _lift_wheel_opening_bottom(z: float) -> float:
 	var offset := z-.45
 	return -.32 + sqrt(maxf(0.0, .588**2-offset**2))
 
-func _fit_lift_wheel_wells(cab: Node3D) -> void:
+func _fit_lift_wheel_wells(cab: Node3D, body_color := WHITE) -> void:
 	# The cab origin is 820 mm above the road. Retain the same floor height
 	# around the pedals and seats while narrowing the slab between the tyres.
 	const AXLE_Z := .45
@@ -1324,7 +1408,7 @@ func _fit_lift_wheel_wells(cab: Node3D) -> void:
 	_fit_lift_section_mesh(floor, floor_sections)
 	floor.material_override = city._material(Color("#40454a"), .92, false, "rubber")
 	_fit_lift_floor_mats(cab)
-	var paint: StandardMaterial3D = city._material(WHITE, .46, false, "paint")
+	var paint: StandardMaterial3D = city._material(body_color, .46, false, "paint")
 	for side in [-1,1]:
 		var door := cab.get_node("Lower door panel %s" % side) as MeshInstance3D
 		_fit_lift_section_mesh(door, left_door_sections if side < 0 else right_door_sections)
@@ -1897,17 +1981,12 @@ func _build_container_yard() -> void:
 
 func build_container_truck(parent: Node3D) -> void:
 	var cab_blue := Color("#234b73")
-	_carrier(parent, cab_blue, [-3.05, 1.57, 2.77], 4.22, true)
+	_carrier(parent, cab_blue, [-3.05, 1.57, 2.77], 4.22, true, 1, true, true)
 	_build_work_truck_cockpit(parent, true, false)
 	_build_container_instruments(parent)
 	var cab := parent.get_node("Glazed cab") as Node3D
+	_fit_lift_wheel_wells(cab, cab_blue)
 	for side in [-1, 1]:
-		var mat := _box(parent, "Container cab rubber mat %s" % side, Vector3(.66, .004, .67),
-			Vector3(side * .53, .91, -3.84), TIRE)
-		mat.material_override = city._material(Color("#292f33"), .96, false, "rubber")
-		for index in 8:
-			_box(parent, "Rubber mat grip rib", Vector3(.56, .005, .012),
-				Vector3(side * .53, .914, -4.11 + index * .053), FRAME)
 		var door := _box(cab, "Moulded inner door trim", Vector3(.061, .31, .87),
 			Vector3(side * 1.06, .396, .20), FRAME)
 		_round_lift_panel(door, .025)

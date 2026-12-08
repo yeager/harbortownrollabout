@@ -17,6 +17,8 @@ func verify() -> void:
 	if not check(game.vehicle_index == game.CONTAINER_TRUCK and game.player_wheels.size() == 6,
 			"The container truck must be selectable and have six rolling wheels."):
 		return
+	if not check_wheel_fit(game):
+		return
 	if not check_driver_fit(game):
 		return
 	if not check_instruments(game):
@@ -69,6 +71,42 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_wheel_fit(game) -> bool:
+	var model: Node3D = game.vehicle_model
+	var total_tires := 0
+	for wheel: Node3D in game.player_wheels:
+		var outer := wheel.get_node("Outer wheel assembly")
+		var tires := outer.find_children("Rounded grooved tire*", "MeshInstance3D", false, false)
+		var rear := model.to_local(wheel.global_position).z > 0.0
+		if not check(tires.size() == (2 if rear else 1) and outer.find_children("Lug nut*", "MeshInstance3D", false, false).size() == 10,
+				"Each hub needs the correct number of tires and ten lug nuts."):
+			return false
+		total_tires += tires.size()
+		for tire: MeshInstance3D in tires:
+			var bounds := bounds_in(model, tire)
+			if not check(absf(bounds.position.y) < .001 and (not rear or minf(absf(bounds.position.x), absf(bounds.end.x)) > .615),
+					"The tire should touch the road and rear duals must clear the chassis rails."):
+				return false
+	for knuckle: Node3D in game.front_knuckles:
+		var side := signi(roundi(knuckle.position.x))
+		var arch := model.get_node("Lift front wheel arch %s" % side) as MeshInstance3D
+		var tire := knuckle.get_node("Wheel axle/Wheel/Outer wheel assembly/Rounded grooved tire") as MeshInstance3D
+		var radii: PackedVector3Array = arch.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var inside_radius := INF
+		for point in radii:
+			inside_radius = minf(inside_radius, Vector2(point.y, point.z).length())
+		var vertices: PackedVector3Array = tire.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for turn in range(-33, 34, 3):
+			knuckle.rotation_degrees.y = turn
+			var pose := arch.global_transform.affine_inverse() * tire.global_transform
+			for vertex in vertices:
+				var point := pose * vertex
+				if not check(inside_radius - Vector2(point.y, point.z).length() > .025,
+						"The front tire should clear the wheel arch at full steering."):
+					return false
+		knuckle.rotation.y = 0.0
+	return check(total_tires == 10, "A six-wheel-pivot chassis should have ten tires with dual rear axles.")
 
 func check_instruments(game) -> bool:
 	var pointer := game.vehicle_model.get_node("Container instrument panel/Speed gauge/Needle pivot") as Node3D
