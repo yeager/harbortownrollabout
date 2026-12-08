@@ -2243,11 +2243,25 @@ func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
 	runner_finish.metallic = .55
 	var polished_steel: StandardMaterial3D = city._material(Color("#a2adb2"), .43, false, "brushed")
 	polished_steel.metallic = .70
-	var floor := _box(container, "Welded steel floor", Vector3(2.26, .12, 5.48), Vector3(0, .21, 0), tint)
+	var floor := _box(container, "Welded steel floor", Vector3(2.26, .032, 5.48), Vector3(0, .254, 0), tint)
 	floor.material_override = floor_finish
+	# Place the channels above the working surfaces of the runners and lock keepers.
+	for index in 12:
+		var z := (index - 5.5) * .46
+		var channel := _pivot(container, "Floor crossmember %d" % (index + 1), Vector3(0, 0, z))
+		_box(channel, "Channel web", Vector3(2.17, .082, .019),
+			Vector3(0, .205, -.027), tint).material_override = formed_finish
+		_box(channel, "Lower channel flange", Vector3(2.17, .018, .075),
+			Vector3(0, .174, 0), tint).material_override = formed_finish
+		_box(channel, "Upper channel flange", Vector3(2.17, .018, .075),
+			Vector3(0, .237, 0), tint).material_override = formed_finish
 	for side in [-1, 1]:
 		var suffix := " %s" % side
 		var x: float = side * 1.11
+		var sill := _box(container, "Welded lower sill" + suffix,
+			Vector3(.098, .103, 5.48), Vector3(x, .205, 0), tint)
+		_round_lift_panel(sill, .012)
+		sill.material_override = formed_finish
 		var panel := _box(container, "Steel side panel" + suffix,
 			Vector3(.075, 1.57, 5.43), Vector3(x, 1.02, 0), tint)
 		panel.material_override = sheet_finish

@@ -92,3 +92,7 @@ Containern vilar först på sina markrullar. När underskenorna når lastbilens 
 ### Transportlås
 
 Två vridbara låsklor stödjs av separata konsoler och tappar utanför löpskenorna. Klorna fälls in över containerns anslag när den har lagt sig på ramen. Före lossning svänger de ut så att anslagen kan passera. Uppdragsprovet kontrollerar låsens läge under lastning, transport och lossning samt spelet mellan klo och anslag. [Tillverkarens illustration av utvändiga containerlås](https://cms.hiab.com/contentassets/6ff9833f2e7748d3ae9c998f9a7669dd/multilift---optima---operator-manual.pdf#page=77).
+
+### Containerns golvram
+
+Golvplåten vilar på tolv C-profiler som går mellan de svetsade kantbalkarna. Löpskenorna sitter kvar under tvärbalkarna och bär mot bakrullarna. Uppdragsprovet verifierar kontakten mellan löpskena och rulle samt transportlåsens funktion. [Tillverkarens specifikation för tvärbalkar och löpskenor](https://rolloffs.net/products/rectangle-rolloffs).

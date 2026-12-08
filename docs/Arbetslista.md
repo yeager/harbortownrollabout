@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera containerns golvram med tvärgående C-profiler och kantbalkar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#containerns-golvram).
 - [x] Modellera transportlås som lämnar fri passage under lastning och lossning och håller containern över anslagen under färd. [Detaljgranskning och referens](model-reviews/containerlastbil.md#transportlås).
 - [x] Låt containerns underskenor följa bakrullarna och låt rullarna rotera under lastning och lossning. Kontrollera kontaktytorna och sparningen i Godot. [Modellbedömning 98/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 
