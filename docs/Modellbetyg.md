@@ -17,7 +17,7 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 Rattkrans, ekrar, nav och knappar följer styrningen runt rattens lutande axel. Fordonsprovet kontrollerar att både Axel och Alma når rattkransen utan att korsa händerna. Källmodellen och den återimporterade spelexporten passerade Blender 5.3:s modellkontroll utan fel. Spelanpassningen höjs till 10 av 10. [Granskning av den rörliga ratten](model-reviews/volva-ht9-moving-steering.md).
 
-Den körbara akutläkarbilen har förarvy med fri sikt över huven och hastighetsvisning genom rattkransen. Kameran utgår från en gemensam punkt i förarsätet för Axel och Alma. Fordonsprovet verifierade båda profilerna och växling tillbaka till utvändig kamera. Den nya förarvyn höjer spelanpassningen till 9 av 10.
+Den körbara akutläkarbilen har förarvy med fri sikt över huven och hastighetsvisning genom rattkransen. Kameran utgår från en gemensam punkt i förarsätet för Axel och Alma. Fordonsprovet verifierade båda profilerna och växling tillbaka till utvändig kamera. En hastighetsprojektion ovanför ratten kompletterar instrumentet vid stora styrutslag.
 
 Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 

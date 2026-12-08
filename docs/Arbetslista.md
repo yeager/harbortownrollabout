@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Visa akutläkarbilens hastighet i förarens siktfält även när en ratteker skymmer instrumentet. [Granskning av hastighetsprojektionen](model-reviews/volva-ht9-moving-steering.md#hastighetsprojektion).
 - [x] Koppla akutläkarbilens ratt till styrningen. Verifiera vridning, lutning och grepp för Axel och Alma. [Modellbedömning 98/100](Modellbetyg.md#akutläkarbil-volva-ht-9).
 - [x] Lägg till förarvy i akutläkarbilen med fri sikt genom vindrutan och läsbar hastighetsvisning. Prova kamerabyte för Axel och Alma. [Modellbedömning 97/100](Modellbetyg.md#akutläkarbil-volva-ht-9).
 - [x] Forma containerlastbilens tak och övre bakvägg som ett sammanhängande skal. Granska utsida och förarvy samt mät den verkliga huvudfrigången i spelet. [Modellbedömning 100/100](Modellbetyg.md#containerlastbil-med-krokväxlare).

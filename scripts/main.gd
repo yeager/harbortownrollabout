@@ -68,6 +68,7 @@ var ladder_reverse_display := TextureRect.new()
 var reverse_camera_lens: MeshInstance3D
 var dash_direction: Label3D
 var dash_speed: Label3D
+var doctor_speed_projection: Label3D
 var vovlo_speed_needle: Node3D
 var shopper_boarding := false
 var shopper_recovery_requested := false
@@ -21993,6 +21994,7 @@ func _load_vehicle_model() -> void:
 		mud_finish.set_shader_parameter("dirt",vehicle_dirt[vehicle_index])
 	dash_direction = null
 	dash_speed = null
+	doctor_speed_projection = null
 	vovlo_speed_needle = null
 	reverse_feed = null
 	reverse_monitor = null
@@ -22646,6 +22648,18 @@ func _load_vehicle_model() -> void:
 		dash_speed.modulate = Color("#e1e9e3")
 		dash_speed.text = tr("%d km/h") % 0
 		display.add_child(dash_speed)
+		doctor_speed_projection = Label3D.new()
+		doctor_speed_projection.name = "Doctor windshield speed projection"
+		doctor_speed_projection.font_size = 34
+		doctor_speed_projection.pixel_size = .00088
+		doctor_speed_projection.outline_size = 5
+		doctor_speed_projection.modulate = Color("#d6fff1")
+		doctor_speed_projection.outline_modulate = Color("#15292b")
+		doctor_speed_projection.text = dash_speed.text
+		doctor_speed_projection.hide()
+		vehicle_model.add_child(doctor_speed_projection)
+		doctor_speed_projection.global_transform = ambulance.global_transform * Transform3D(
+			Basis.IDENTITY, Vector3(-.40, 1.48, -.54))
 		var blue_lenses := vehicle_model.find_children("Blue lightbar outer lens*", "MeshInstance3D", true, false)
 		var lit_finish := _material(Color("#3688ff"), .28, true)
 		lit_finish.emission_energy_multiplier = 3.0
@@ -29519,6 +29533,10 @@ func _refresh_status() -> void:
 		if dash_speed.text != reading:
 			dash_speed.text = reading
 			if vehicle_index == BUS: _fit_world_sign(dash_speed)
+		if doctor_speed_projection:
+			doctor_speed_projection.visible = cockpit_view and mode == "playing" and not walker.visible
+			if doctor_speed_projection.text != reading:
+				doctor_speed_projection.text = reading
 	var winching := recovery_pull_elapsed > 0.0
 	var mixer_loading := vehicle_index == MIXER_TRUCK and concrete_load_elapsed > 0.0
 	var mixer_unloading := vehicle_index == MIXER_TRUCK and concrete_unload_elapsed > 0.0

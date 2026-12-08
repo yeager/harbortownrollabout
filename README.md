@@ -146,7 +146,7 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 - **Tow the Airstrim Globetour.** In **Leisure vehicles**, choose **Adrio Matrex with Airstrim Globetour**. The caravan starts coupled to the motorhome in the eastbound lane of Station Avenue.
 - **Drive the Viarello Huntsman 350 Pro 4×4.** Choose it under **Leisure vehicles** or get on at the depot visitor parking.
 - **Drive the Peterbild 379 with its semitrailer.** Choose it under **Work vehicles** to start in the eastbound lane of Station Avenue, or board it beside the warehouse. Take wider turns so the trailer has room to follow.
-- **Drive the emergency doctor car from inside.** Select **Emergency doctor car** under **Emergency vehicles** and press **C** to switch between the driver view and the exterior camera. The instrument display shows your current speed.
+- **Drive the emergency doctor car from inside.** Select **Emergency doctor car** under **Emergency vehicles** and press **C** to switch between the driver view and the exterior camera. The instrument display and the windshield projection show your current speed.
 - **Drive the Passaro from inside.** Press **C** to switch between the driver’s seat and the outside camera. **Continue** restores the saved view.
 - **Drive the Sport Kvattro from inside.** Choose **Audo Sport Kvattro** under **Cars** and press **C** to switch between the left-hand driver’s seat and the outside camera.
 - **Deliver parcels in the DAM pickup.** Choose the pickup under **Work vehicles**, open the phone with **T** and select **Take a job**. Pick up two parcels at the square and watch them ride in the bed. Deliver them to the health centre and marina. Open **Delivery receipts** on the phone to read either receipt again.

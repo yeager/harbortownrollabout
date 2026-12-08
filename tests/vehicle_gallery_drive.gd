@@ -1288,12 +1288,17 @@ func check_driving(game) -> void:
 					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
 					quit(1)
 					return
+				if index == game.DOCTOR_SUV:
+					assert(game.doctor_speed_projection.visible)
+					assert(game.doctor_speed_projection.text == game.dash_speed.text)
 				game.camera_button.pressed.emit()
 				if game.cockpit_view or not game.road_driver.is_visible_in_tree() \
 						or not is_equal_approx(game.road_driver.scale.y, driver_scale):
 					printerr("Exterior camera must restore the seated player on ", tile.text, " for ", character)
 					quit(1)
 					return
+				if index == game.DOCTOR_SUV:
+					assert(not game.doctor_speed_projection.visible)
 			game.play_as_alma = previous_alma
 			game._refresh_ui()
 		if index == game.GULLWING:
