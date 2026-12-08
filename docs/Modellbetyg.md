@@ -96,6 +96,8 @@ Returspårets sidoförskjutning tonas nu ut gradvis i kurvorna kring plattformar
 
 Mätningen gjordes före plattformsförlängningen. Den längre försöksgeometrin gav stora ledvinklar, så en fullängdsvagn behöver fortfarande provas i kurvor och vid hållplatsmöten. [A35:s vagnmått](https://www.sparvagssallskapet.se/vagnhallen/typ.php?typ_id=1035). [Referens för gradvisa spårövergångar](https://yarratrams.com.au/media/bacbh2n2/infrastructure-tram-track-design.pdf#page=11).
 
+Vagnskorgen riktas nu längs linjen mellan de två hjulaxlarna. Vid prov var 0,25 m längs båda spåren sjönk största avståndet mellan axelcentrum och spårmitt från 89 till under 1 mm på huvudspåret och från 101 till cirka 1 mm på returspåret. Mätningen avser spelmodellen med 1,82 m axelavstånd. [CAF:s illustration av axel och drivning för Urbos AXL](https://www.cafmiira.com/wp-content/uploads/2023/12/LRV-TRAMS_solutions.pdf#page=22).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

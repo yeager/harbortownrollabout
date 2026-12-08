@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Rikta spårvagnens vagnsdelar efter båda hjulaxlarna. Mät avståndet till spårmitt i kurvor på båda spåren och kontrollera hållplatsmöten. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Förläng Tvärbanans fyra plattformar till 24,25 m och förläng båda taktila kantmarkeringarna. Godot-provet kontrollerar gångytan vid det tänkta bakersta dörrläget och frigången mellan spåren. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Jämna ut returspårets övergångar vid hållplatserna och mät vad en längre spårvagn kräver. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Modellera spårvagnens fyra stödisolatorer med kragar, plattor och fästen. Kontrollera takvyn i Godot och kör spårvagnsprovet. [Modellbedömning 89/100](Modellbetyg.md#tvärbanans-spårvagn).

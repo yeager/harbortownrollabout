@@ -23,13 +23,19 @@ func verify() -> void:
 	if tram.section_axles.size() != 6 or tram.return_axles.size() != 6:
 		fail("Each three-car tram needs six rotating wheelsets")
 		return
-	for sample in ceili(length*2.0):
-		var offset := sample*.5
-		var front: Transform3D = tram._track_pose(offset,tram.return_track)
-		var rear: Transform3D = tram._track_pose(offset-tram.CAR_SPACING,tram.return_track)
-		if front.basis.z.angle_to(rear.basis.z) > deg_to_rad(45.0):
-			fail("Adjacent cars turn more than 45 degrees on the return track")
-			return
+	for route: Curve3D in [tram.track,tram.return_track]:
+		for sample in ceili(route.get_baked_length()*2.0):
+			var offset := sample*.5
+			var front: Transform3D = tram._tram_car_pose(route,offset)
+			var rear: Transform3D = tram._tram_car_pose(route,offset-tram.CAR_SPACING)
+			if front.basis.z.angle_to(rear.basis.z) > deg_to_rad(45.0):
+				fail("Adjacent cars turn more than 45 degrees on the track")
+				return
+			for side in [-1,1]:
+				var axle_center := front * Vector3(0,0,side*tram.HALF_WHEELBASE)
+				if axle_center.distance_to(route.get_closest_point(axle_center)) > .01:
+					fail("A tram wheelset strays more than 10 mm from the track centre")
+					return
 	for station: Node3D in tram.stations:
 		var platform := station.get_node("Island platform") as MeshInstance3D
 		var platform_bounds := platform.transform * platform.get_aabb()

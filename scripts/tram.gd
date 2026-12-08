@@ -44,6 +44,7 @@ var gangways: Array[MeshInstance3D] = []
 var gangway_contour := _gangway_profile()
 var bellows_finish := StandardMaterial3D.new()
 const CAR_SPACING := 4.83
+const HALF_WHEELBASE := .91
 var boarding_steps: Array[Node3D] = []
 var platform_door_leaves: Array[Node3D] = []
 var return_door_leaves: Array[Node3D] = []
@@ -1257,9 +1258,16 @@ func stop_at_station(index: int) -> void:
 func place_sections() -> void:
 	_place_train(track,distance,sections,gangways)
 
+func _tram_car_pose(route: Curve3D, offset: float) -> Transform3D:
+	# The two axle centres define the chord of the track under the rigid car.
+	var length := route.get_baked_length()
+	var front := route.sample_baked(fposmod(offset+HALF_WHEELBASE,length))
+	var rear := route.sample_baked(fposmod(offset-HALF_WHEELBASE,length))
+	return Transform3D(Basis.looking_at(rear.direction_to(front)),(front+rear)*.5)
+
 func _place_train(route: Curve3D, offset: float, cars: Array[Node3D], joints: Array[MeshInstance3D]) -> void:
 	for i in cars.size():
-		cars[i].transform = _track_pose(offset-CAR_SPACING*i,route)
+		cars[i].transform = _tram_car_pose(route,offset-CAR_SPACING*i)
 	for i in joints.size():
 		_shape_gangway(joints[i].mesh,cars[i].transform,cars[i+1].transform)
 
