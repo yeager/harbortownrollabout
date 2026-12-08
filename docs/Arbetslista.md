@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Runda av de formgjutna gångjärnsöronen och granska övergångarna mot signalhus och lucka i Godot. Signal- och kollisionsproven passerade.
 - [x] Ge signalhus och luckor en fin struktur som tonas ned med avstånd. Granska materialet i närbild och från körbanan. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Modellera serviceluckornas gångjärn med separata ledöron och ståltappar samt öglelås med vingmutter. Granska båda sidor i Godot och kör signalprovet. [Modellbedömning 97/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Modellera serviceluckornas slutna gummitätningar och skilj plastens glans från gummits. Kontrollera passningen och signalväxlingen i Godot. [Modellbedömning 96/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).

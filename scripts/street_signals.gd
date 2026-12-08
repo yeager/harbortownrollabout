@@ -319,6 +319,20 @@ func _signal_polycarbonate(base: StandardMaterial3D) -> ShaderMaterial:
 	finish.set_shader_parameter("polymer_roughness", base.roughness)
 	return finish
 
+func _add_moulded_hinge_lug(mast: Node3D, at: Vector3, finish: ShaderMaterial, label: String) -> void:
+	if cover_hinge_lug == null:
+		cover_hinge_lug = _moulded_signal_shell([
+			Vector3(.018,.009,-.007), Vector3(.020,.011,-.005),
+			Vector3(.020,.011,.005), Vector3(.018,.009,.007),
+		],.008)
+	var lug := MeshInstance3D.new()
+	lug.name = label
+	lug.mesh = cover_hinge_lug
+	lug.material_override = finish
+	lug.position = at
+	lug.rotation.x = -PI*.5
+	mast.add_child(lug)
+
 func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 	var world := get_parent()
 	var steel: StandardMaterial3D = world._material(Color("#a2aaa6"), .44)
@@ -330,16 +344,9 @@ func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 		var pin: MeshInstance3D = world._tube_between(mast, axis-Vector3.UP*.024, axis+Vector3.UP*.024, .0045, steel)
 		pin.name = "Signal hinge pin %.2f %.2f" % [pos.y, height]
 		for side in [-1,1]:
-			var lug: Vector3 = axis + Vector3.UP*side*.015
-			world._tube_between(mast, lug-Vector3.UP*.004, lug+Vector3.UP*.004,
-				.010, housing_plastic)
-			var foot: MeshInstance3D = world._make_box("Signal hinge housing foot", Vector3(.025,.014,.017),
-				lug + Vector3(-.013,0,-.010), Color.WHITE, false, mast)
-			foot.material_override = housing_plastic
-		world._tube_between(mast, axis-Vector3.UP*.004, axis+Vector3.UP*.004, .010, cover_plastic)
-		var leaf: MeshInstance3D = world._make_box("Signal hinge cover foot", Vector3(.024,.014,.014),
-			axis + Vector3(-.010,0,.009), Color.WHITE, false, mast)
-		leaf.material_override = cover_plastic
+			var lug_center: Vector3 = axis + Vector3(-.011,side*.015,-.004)
+			_add_moulded_hinge_lug(mast, lug_center, housing_finish, "Signal hinge lug on housing")
+		_add_moulded_hinge_lug(mast, axis+Vector3(-.011,0,.005), cover_finish, "Signal hinge lug on cover")
 
 	var latch := pos + Vector3(-.168,0,-.027)
 	var anchor: MeshInstance3D = world._make_box("Signal latch anchor", Vector3(.018,.014,.014),
@@ -477,6 +484,7 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 var lit_finishes: Dictionary = {}
 var bezel_mesh: TorusMesh
 var cover_latch_eye: TorusMesh
+var cover_hinge_lug: ArrayMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
 var road_visor_mesh: ArrayMesh
