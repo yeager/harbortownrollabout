@@ -1674,8 +1674,22 @@ func _detail_lift_truck_cab(parent: Node3D) -> void:
 	_box(parent, "Instrument display glass", Vector3(.067,.067,.010), Vector3(-.53,1.614,-3.899), Color("#263c40"))
 	var readout := _lift_gauge_text(parent, "Speed readout", "0", Vector3(-.53,1.621,-3.892), .00077)
 	parent.set_meta("lift_speed_readout", readout)
-	var console := _box(parent, "Centre console", Vector3(.37,.215,.18), Vector3(.035,1.344,-3.953), FRAME)
-	_round_lift_panel(console, .025)
+	var console := MeshInstance3D.new()
+	console.name = "Centre console"
+	console.material_override = dashboard.material_override
+	parent.add_child(console)
+	var console_sections: Array[PackedVector3Array] = []
+	for section: Vector4 in [Vector4(-4.22,.195,1.175,1.418), Vector4(-4.13,.221,1.167,1.492),
+			Vector4(-4.00,.225,1.176,1.500), Vector4(-3.92,.210,1.199,1.485),
+			Vector4(-3.875,.193,1.222,1.459), Vector4(-3.86,.180,1.246,1.430)]:
+		console_sections.append(_lift_well_section(.035 - section.y, .035 + section.y, section.z, section.w, section.x))
+	_fit_lift_section_mesh(console, console_sections)
+	var switch_panel := _box(parent, "Climate control surround", Vector3(.314,.062,.024),
+		Vector3(.035,1.307,-3.858), TIRE)
+	_round_lift_panel(switch_panel, .011)
+	var pocket := _box(parent, "Console stowage recess", Vector3(.240,.025,.015),
+		Vector3(.035,1.260,-3.857), TIRE)
+	_round_lift_panel(pocket, .006)
 	_box(parent, "Radio face", Vector3(.30,.078,.016), Vector3(.035,1.387,-3.855), TIRE)
 	_box(parent, "Radio display", Vector3(.154,.036,.009), Vector3(.035,1.390,-3.843), Color("#47716c"))
 	for x in [-.058,.035,.128]:

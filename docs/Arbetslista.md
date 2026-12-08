@@ -1403,6 +1403,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Profilera de mörka anslutningarna mellan stötfångarens hörn och kranbilens insteg.
 - [x] Modellera pressningen i kranbilens nedre dörrplåtar och prova hjulfrigången.
 - [x] Profilera instrumentpanelen och modellera mittventiler, handskfack och lås i kranbilens kupé.
+- [x] Forma mittkonsolens anslutning till instrumentpanelen och granska utrymmet vid förarplatsen.
 - [ ] Förfina kranbilens kaross och kupé till 100/100. Närgranska de kvarvarande materialövergångarna. [Betyg och granskning](Modellbetyg.md#kranbil-med-arbetskorg).
 
 ### Fordonsmärkning vid språkbyte
