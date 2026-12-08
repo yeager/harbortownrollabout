@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Återuppta mobilkranens lyft vid byggplatsen med samma svängvinkel, krokhöjd, last och förarvy. Godot 4.8 RC 2 laddade om mitt i svängen, följde krokens linor och slutförde leveransen med ett enda kvitto och 15 mynt. [Kranprov](../tests/mobile_crane.gd).
+
 - [x] Dölj gångfiguren under lagertruckens lastning och lossning. Godot 4.8 RC 2 kontrollerade att gångfiguren är dold efter omladdning och visas när spelaren kliver ur. Spelbilden efter omladdning visar den sittande truckföraren. [Sparprov](../tests/warehouse_resume.gd).
 
 - [x] Återuppta lastning och lossning i lagret med samma truckläge, gaffelhöjd och pallar. Godot 4.8 RC 2 provade båda uppdragen med en pall på gafflarna och direkt efter sista pallen. Varje uppdrag betalades och kvitterades en gång. [Sparprov](../tests/warehouse_resume.gd).

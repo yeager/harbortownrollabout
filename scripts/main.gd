@@ -1646,6 +1646,8 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		if mobile_crane.working and not mobile_crane.delivered:
+			road_checkpoint["crane_lift"] = mobile_crane.checkpoint()
 		if warehouse.forklift_job:
 			road_checkpoint["warehouse_job"] = warehouse.job_checkpoint()
 		if vehicle_index == CONTAINER_TRUCK and not boating and tram_mode == 0:
@@ -15442,6 +15444,7 @@ func _change_seat() -> void:
 	if timber_crane and timber_crane.active: return
 	if mobile_crane.working:
 		mobile_crane.leave()
+		_save_checkpoint()
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		warehouse.leave_forklift_job(true)
@@ -27901,6 +27904,7 @@ func _resume_road_checkpoint() -> void:
 		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	harvest_landmark.restore_checkpoint(road_checkpoint.get("harvest"))
 	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
+	mobile_crane.restore_checkpoint(road_checkpoint.get("crane_lift"))
 	_refresh_address_route_target(true)
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -29683,7 +29687,8 @@ func _refresh_ui() -> void:
 			resume.text = tr("Resume")
 			var harvest: Variant = road_checkpoint.get("harvest")
 			var resuming_combine: bool = harvest is Dictionary and harvest.get("driving") == true
-			if road_checkpoint.has("walk_position") and not resuming_combine and not road_checkpoint.has("warehouse_job"):
+			if road_checkpoint.has("walk_position") and not resuming_combine \
+					and not road_checkpoint.has("warehouse_job") and not road_checkpoint.has("crane_lift"):
 				resume.text = tr("Continue walking") + " · " + tr(VEHICLE_NAMES_ALL[road_checkpoint.vehicle])
 	elif mode == "complete":
 		title_label.text = "All missions complete!"

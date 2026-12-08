@@ -7,6 +7,9 @@ const RADIUS := 7.0
 const PICKUP_ANGLE := -.96
 const DROP_ANGLE := .96
 const CRADLE_HEIGHT := 1.22
+const CARRY_CLEARANCE := 2.5
+const HOOK_CEILING := 6.6
+const SWING_LIMIT := 1.13
 const GOLD := Color("#e6a530")
 const DARK := Color("#27333a")
 const STEEL := Color("#829197")
@@ -910,12 +913,34 @@ func at_console() -> bool:
 	return city.walker.visible and not city.scooter.visible and not delivered \
 		and city.walker.global_position.distance_to(to_global(CONSOLE)) < 1.6
 
+func checkpoint() -> Dictionary:
+	return {"attached": attached, "swing": swing, "height": hook_height, "cab_view": cab_view}
+
+func restore_checkpoint(saved: Variant) -> void:
+	if delivered or not city.walker.visible or city.scooter.visible or not saved is Dictionary \
+			or not saved.get("attached") is bool or not saved.get("swing") is float \
+			or not saved.get("height") is float or not saved.get("cab_view") is bool:
+		return
+	if not is_finite(saved.swing) or absf(saved.swing) > SWING_LIMIT or not is_finite(saved.height):
+		return
+	var minimum := _minimum_height(saved.swing, saved.attached)
+	if saved.height < minimum or saved.height > HOOK_CEILING:
+		return
+	working = true
+	attached = saved.attached
+	swing = saved.swing
+	hook_height = saved.height
+	cab_view = saved.cab_view
+	_pose()
+	city._update_entry_button()
+
 func action() -> void:
 	if not working:
 		if at_console():
 			working = true
 			city.walking_velocity = Vector3.ZERO
 			city._update_entry_button()
+			city._save_checkpoint()
 		return
 	if delivered or absf(hook_height-CRADLE_HEIGHT) > .20:
 		return
@@ -927,19 +952,24 @@ func action() -> void:
 		city._reward_delivery(15)
 		city.phone.record_delivery(HINT_DONE,"Mobile crane")
 		city.phone.receive(HINT_DONE)
-		city._save_checkpoint()
+	else:
+		return
 	_pose()
+	city._save_checkpoint()
 
 func move(control: Vector2, delta: float) -> void:
 	if delivered:
 		return
-	var angle := clampf(swing+clampf(control.x,-1,1)*delta*.52,-1.13,1.13)
-	if not attached or hook_height >= 2.5:
+	var angle := clampf(swing+clampf(control.x,-1,1)*delta*.52,-SWING_LIMIT,SWING_LIMIT)
+	if not attached or hook_height >= CARRY_CLEARANCE:
 		swing = angle
-	var over_pad := minf(absf(swing-PICKUP_ANGLE),absf(swing-DROP_ANGLE)) < .055
-	var lower_limit := 2.5 if attached and not over_pad else CRADLE_HEIGHT
-	hook_height = clampf(hook_height-clampf(control.y,-1,1)*delta*1.65,lower_limit,6.6)
+	hook_height = clampf(hook_height-clampf(control.y,-1,1)*delta*1.65,
+		_minimum_height(swing, attached), HOOK_CEILING)
 	_pose()
+
+func _minimum_height(angle: float, carrying: bool) -> float:
+	var over_pad := minf(absf(angle-PICKUP_ANGLE),absf(angle-DROP_ANGLE)) < .055
+	return CARRY_CLEARANCE if carrying and not over_pad else CRADLE_HEIGHT
 
 func _pose() -> void:
 	turret.rotation.y = swing

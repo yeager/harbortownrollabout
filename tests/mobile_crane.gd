@@ -153,7 +153,31 @@ func verify() -> void:
 	if not is_equal_approx(crane.swing,initial_angle):
 		fail("The crane responded with the phone open")
 		return
-	hold(game,&"ui_right",221)
+	hold(game, &"ui_right", 110)
+	game._toggle_camera_view()
+	var lifted: Dictionary = crane.checkpoint()
+	var mid_lift_beam: Vector3 = crane.beam_load.global_position
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+	var continue_lift := game.find_child("ResumeCheckpoint", true, false) as Button
+	if not continue_lift:
+		fail("The active lift did not save a checkpoint")
+		return
+	continue_lift.pressed.emit()
+	crane = game.mobile_crane
+	if not crane.working or not crane.attached or not crane.cab_view \
+			or not is_equal_approx(crane.swing, lifted.swing) or not is_equal_approx(crane.hook_height, lifted.height) \
+			or not crane.beam_load.global_position.is_equal_approx(mid_lift_beam) \
+			or game.camera.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) > .002:
+		fail("The suspended beam, controls or cab view did not resume: %s, expected %s" % [crane.checkpoint(), lifted])
+		return
+	road_tyres = crane.find_children("Road tyre*", "MeshInstance3D", true, false)
+	hold(game, &"ui_right", 111)
 	if not hoist_lines_follow(crane):
 		fail("The two hoist lines detached from their reeving points")
 		return
