@@ -19439,17 +19439,43 @@ func _fit_pumper_front_guard(model: Node3D) -> void:
 	if not bumper:
 		return
 	var enamel := bumper.mesh.surface_get_material(0)
-	var guard := _make_box("Pumper front underrun beam",Vector3(1.65,.135,.18),
-		Vector3(0,.301,3.414),Color.WHITE,false,bumper)
+	# A folded beam follows the bumper and stays within the previous guard's envelope.
+	var profile := PackedVector2Array([
+		Vector2(.368, -.075), Vector2(.368, .060), Vector2(.351, .090),
+		Vector2(.253, .090), Vector2(.234, .069), Vector2(.234, -.073),
+		Vector2(.249, -.090), Vector2(.353, -.090),
+	])
+	var stations := PackedVector2Array([
+		Vector2(-1.078, 3.325), Vector2(-.83, 3.414),
+		Vector2(.83, 3.414), Vector2(1.078, 3.325),
+	])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for station in stations.size() - 1:
+		for edge in profile.size():
+			var next := (edge + 1) % profile.size()
+			var face := PackedVector3Array()
+			for index: Vector2i in [Vector2i(station, edge), Vector2i(station + 1, edge),
+					Vector2i(station + 1, next), Vector2i(station, next)]:
+				var point := profile[index.y]
+				face.append(Vector3(stations[index.x].x, point.x, stations[index.x].y + point.y))
+			surface.add_triangle_fan(face)
+	for end in [0, stations.size() - 1]:
+		var cap := PackedVector3Array()
+		for point in profile:
+			cap.append(Vector3(stations[end].x, point.x, stations[end].y + point.y))
+		if end > 0:
+			cap.reverse()
+		surface.add_triangle_fan(cap)
+	surface.generate_normals()
+	var guard := MeshInstance3D.new()
+	guard.name = "Pumper front underrun beam"
+	guard.mesh = surface.commit()
 	guard.material_override = enamel
-	for side in [-1,1]:
-		var edge := float(side)
-		var end := _make_box("Pumper underrun beam return",Vector3(.279,.135,.18),
-			Vector3(edge*.944,.301,3.373),Color.WHITE,false,bumper)
-		end.rotation.y = -edge*.32
-		end.material_override = enamel
-		_make_box("Pumper underrun beam bracket",Vector3(.11,.21,.23),
-			Vector3(edge*.61,.37,3.31),Color("#343637"),false,bumper)
+	bumper.add_child(guard)
+	for side in [-1, 1]:
+		_make_box("Pumper underrun beam bracket", Vector3(.11,.21,.23),
+			Vector3(side*.61,.37,3.31), Color("#343637"), false, bumper)
 
 func _truck_glazing_reflections() -> ShaderMaterial:
 	if not pumper_glazing:

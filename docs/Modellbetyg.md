@@ -5,7 +5,7 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Släckbil 711 | 89/100 | Form 22/25, konstruktion 23/25, ytor 17/20, detaljer 18/20, spelvy och funktion 9/10 |
+| Släckbil 711 | 90/100 | Form 23/25, konstruktion 23/25, ytor 17/20, detaljer 18/20, spelvy och funktion 9/10 |
 
 Aktuell spelmodell granskad från sidan, snett framifrån, snett bakifrån och från förarplatsen i Godot 4.8 RC 2. Den äldre exteriörbedömningen i arbetslistan använder andra delbetyg och ligger kvar som historisk observation. Den importerade modellens längd är 7,48 m inklusive främre och bakre utskjutande delar. Den är kortare än det dokumenterade referensfordonet DEN530 på 8,10 m. Båda har dubbelhytt, två axlar och jalusier. Fasaden på spelbilens front behöver djupare lampoptik och en tydligare övergång mellan nedre grill och stötfångare. Sidornas jalusier har synliga profiler men släta och likartade material. Förarvyn har en fungerande och läsbar hastighetsmätare. Instrumenthuset och mittpanelen har enklare former än i referensen. [Referensfordonet DEN530](https://www.netauktion.se/auktion/produkt/brandbil-scania-p380-2008-den530) · [Samtida svenska släckbilar med samma chassifamilj](https://utryckningsfordon.se/wopre/wp-content/uploads/2013/02/2009_1.pdf#page=9).
 
@@ -16,6 +16,8 @@ Jalusierna har nu riktad borststruktur i aluminiumytan och ett separat mörkare 
 Huvudstrålkastarnas fyra reflektorer har nu försänkta, stegade skålar bakom de befintliga projektorerna och ytterglasen. Närbilden i Godot visar separata optiska ytor även i dagsljus. Körprovet vid brandstationen och provet av helljusblinkningen passerade. Konstruktion höjs från 22 till 23 av 25. Stötfångarens materialövergångar återstår. [Reservdelsbilder av strålkastarnas optiska delar](https://ayfar.com/wp-content/uploads/2024/02/03-Agir-Ticari-Araclar-2023-2024-Katalog.pdf#page=12).
 
 De nedre dimljusen har nu klart glas över två optiska insatser per sida. Reflektorerna och optikens mittenytor är modellerade separat bakom glaset och granskade i närbild. Detaljer höjs från 17 till 18 av 20. [Reservdelsbilder av de rektangulära dimljusen](https://orpgermany.com/wp-content/uploads/2025/03/SCANIA.pdf#page=209).
+
+Det främre underkörningsskyddet har en sammanhängande balk med fasade kanter och bakåtsvepta ändar. Fästena är fortsatt separata från den lackerade balken. Formen och anslutningen mot stötfångaren granskades i närbild i Godot. Brandstations- och utryckningstrafikproven passerade. Form höjs från 22 till 23 av 25. [Referens för stötfångarens hörn och frontpanel](https://airsprings.com/download/pdf/j4/J4-Catalogue-2025-digital-web.pdf#page=95).
 
 
 ## Kranbil med arbetskorg
