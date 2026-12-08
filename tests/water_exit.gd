@@ -1,5 +1,5 @@
 extends SceneTree
-## Run from the imported project with godot --headless --script res://tests/water_exit.gd
+## Add -- --boats-only to skip the matrix of player road vehicles.
 
 func _initialize() -> void:
 	call_deferred("check_exits")
@@ -12,7 +12,7 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game.traffic_data.clear()
-	if not check_land_vehicles(game):
+	if "--boats-only" not in OS.get_cmdline_user_args() and not check_land_vehicles(game):
 		return
 	game.mode = "menu"
 	game._on_vehicle_selected(0)
@@ -368,7 +368,7 @@ func check_exits() -> void:
 				quit(1)
 				return
 	print("Bridge exits, offshore safety and the motorboat pier checkpoint passed.")
-	quit()
+	game._finish_quit(false)
 
 
 func check_traffic_circuits(game: Node) -> bool:
