@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera A35:s välvda frontglasfält, mörka lampfält, runda lyktor och torkare på båda ändarna. Godot bekräftade frontdelarna och 30,80 m karosslängd. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Anpassa fullängdsvagnens salongsfönster, blå kaross och dörrlägen efter Tvärbanans A35. Godot importerade 28 fönsterrutor och tolv dörrblad. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Prova alla åtta hjulaxlars rotation på fullängdsvagnen framåt och bakåt i Godot. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).

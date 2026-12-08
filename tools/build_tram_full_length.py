@@ -5,6 +5,7 @@ import sys
 
 import bmesh
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import SOURCE_DIR, clear_scene, cube, cylinder, material
@@ -14,13 +15,18 @@ WIDTH = 2.65
 BODY_TOP = 3.22
 GANGWAY_GAP = 0.30
 GANGWAY_END_SLOPE = math.tan(math.radians(22.5))
+CAB_BOW = 0.255
+CAB_CAP_WIDTH = 0.84
 
 clear_scene()
 bpy.context.scene.unit_settings.system = "METRIC"
 blue = material("A35 blue enamel", (0.025, 0.115, 0.36), 0.0, 0.31)
 silver = material("Pearl grey enamel", (0.63, 0.69, 0.72), 0.0, 0.37)
 dark = material("Rubber skirt", (0.025, 0.032, 0.036), 0.0, 0.67)
-glazing_study = material("Glazing area study", (0.025, 0.055, 0.069), 0.12, 0.25)
+glazing_study = material("Dark cab surround", (0.014, 0.021, 0.027), 0.1, 0.27)
+windscreen = material("Curved cab windscreen", (0.032, 0.076, 0.100), 0.12, 0.14)
+headlamp_lens = material("A35 headlamp glass", (0.78, 0.82, 0.80), 0.23, 0.16, 0.18)
+tail_lens = material("A35 marker lens", (0.32, 0.019, 0.025), 0.12, 0.19)
 door_blue = blue
 side_glass = material("Tinted saloon glazing", (0.038, 0.073, 0.092), 0.0, 0.17)
 side_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = 0.48
@@ -50,6 +56,45 @@ def assign_atlas(mesh):
             uv.data[loop_index].uv = ((column + u) / columns, (row + v) / columns)
 
 
+def build_cab_cap(vertices, faces, finishes, ring, ring_size, direction):
+    """Connect the loft boundary to a bowed, segmented front surface."""
+    cross_sections = (-1, -.92, -.76, -.55, -.28, 0, .28, .55, .76, .92, 1)
+    rows = []
+    for index in range(2, len(half_profile) - 1):
+        right = ring + index
+        left = ring + (-index) % ring_size
+        x, y, z = vertices[right]
+        row = [left]
+        for lateral in cross_sections[1:-1]:
+            row.append(len(vertices))
+            vertices.append((x * lateral, y + direction * CAB_BOW * (1 - lateral**2), z))
+        row.append(right)
+        rows.append(row)
+
+    bottom = ring
+    x, y, z = vertices[bottom]
+    vertices[bottom] = (x, y + direction * CAB_BOW, z)
+    top = ring + len(half_profile) - 1
+    x, y, z = vertices[top]
+    vertices[top] = (x, y + direction * CAB_BOW, z)
+    faces.append((bottom, ring + ring_size - 1, rows[0][0]))
+    faces.append((bottom, rows[0][-1], ring + 1))
+    finishes.extend((0, 0))
+    for segment in range(len(cross_sections) - 1):
+        faces.append((bottom, rows[0][segment], rows[0][segment + 1]))
+        faces.append((top, rows[-1][segment + 1], rows[-1][segment]))
+        finishes.extend((0, 0))
+        for index, (lower, upper) in enumerate(zip(rows, rows[1:]), start=2):
+            faces.append((lower[segment], lower[segment + 1], upper[segment + 1], upper[segment]))
+            inboard = max(abs(cross_sections[segment]), abs(cross_sections[segment + 1])) <= .92
+            if inboard and index in (4, 6, 7):
+                finishes.append(3)
+            elif inboard and index == 5:
+                finishes.append(4)
+            else:
+                finishes.append(0)
+
+
 def make_section(name, centre_y, stations, cab_end=0):
     """Loft closed cross sections with continuous side and roof surfaces."""
     vertices = []
@@ -74,6 +119,10 @@ def make_section(name, centre_y, stations, cab_end=0):
 
     for section in (0, len(stations) - 1):
         ring = section * ring_size
+        is_cab = (section == 0 and cab_end < 0) or (section > 0 and cab_end > 0)
+        if is_cab:
+            build_cab_cap(vertices, faces, finishes, ring, ring_size, cab_end)
+            continue
         for index in range(1, len(half_profile) - 1):
             right_bottom = index
             right_top = index + 1
@@ -82,17 +131,14 @@ def make_section(name, centre_y, stations, cab_end=0):
             strips = [(right_bottom, right_top, left_top, left_bottom)]
             if index == 1:
                 strips = [(right_bottom, right_top, 0), (0, right_top, left_top), (0, left_top, left_bottom)]
-            is_cab = (section == 0 and cab_end < 0) or (section > 0 and cab_end > 0)
-            height = (half_profile[index][1] + half_profile[index + 1][1]) / 2
-            finish = (3 if 1.45 < height < 2.75 else 0) if is_cab else 2
             for strip in strips:
                 faces.append(tuple(ring + vertex for vertex in dict.fromkeys(strip)))
-                finishes.append(finish)
+                finishes.append(2)
 
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
-    for finish in (blue, silver, dark, glazing_study):
+    for finish in (blue, silver, dark, glazing_study, windscreen):
         mesh.materials.append(finish)
     for polygon, finish in zip(mesh.polygons, finishes):
         polygon.material_index = finish
@@ -114,11 +160,11 @@ def make_section(name, centre_y, stations, cab_end=0):
 half_end_body = (LENGTH - 10.4 - 2 * GANGWAY_GAP) / 4
 cab_rake = 0.20
 # Reserve the external end dimension for the foremost point of the raked cap.
-cab_limit = half_end_body - cab_rake * (1.15 - half_profile[0][1])
+cab_limit = half_end_body - CAB_BOW - cab_rake * (1.15 - half_profile[0][1])
 front_stations = [
     (-half_end_body, 0.94, 0.0), (-half_end_body + 0.35, 1.0, 0.0),
     (0.0, 1.0, 0.0), (cab_limit - 1.35, 1.0, 0.0),
-    (cab_limit - 0.34, 0.95, -cab_rake * 0.35), (cab_limit, 0.84, -cab_rake),
+    (cab_limit - 0.34, 0.95, -cab_rake * 0.35), (cab_limit, CAB_CAP_WIDTH, -cab_rake),
 ]
 section_center = 5.2 + GANGWAY_GAP + half_end_body
 leading_body = make_section("Leading cab body", section_center, front_stations, 1)
@@ -129,6 +175,51 @@ centre_body = make_section("Centre body", 0.0, [
 trailing_body = make_section("Trailing cab body", -section_center, [
     (-y, width, -rake) for y, width, rake in reversed(front_stations)
 ], -1)
+
+def cab_face_point(shell, direction, x, z, offset):
+    # Interpolate the cap's varying width before applying its lateral bow.
+    for (lower_x, lower_z), (upper_x, upper_z) in zip(half_profile, half_profile[1:]):
+        if upper_z >= z > lower_z:
+            fraction = (z - lower_z) / (upper_z - lower_z)
+            width = (lower_x + (upper_x - lower_x) * fraction) * CAB_CAP_WIDTH
+            break
+    lateral = x / width
+    face = cab_limit - cab_rake * (z - 1.15) + CAB_BOW * (1 - lateral**2)
+    return (x, shell.location.y + direction * (face + offset), z)
+
+
+def fit_cab_details(shell, direction):
+    # Twin round lenses sit in the dark panel below the windscreen.
+    for side in (-1, 1):
+        for x, z, radius, lens in (
+            (0.81, 1.06, 0.070, headlamp_lens),
+            (0.61, 0.99, 0.048, tail_lens),
+        ):
+            center = cab_face_point(shell, direction, side * x, z, .011)
+            light = cylinder("Round cab lens", center, radius, 0.035, lens,
+                             axis_x=False, vertices=24, root=shell)
+            light.rotation_euler.x = direction * math.radians(80)
+            light.rotation_euler.z = -side * direction * math.radians(14)
+    crown_lamp = cylinder("Upper cab marker", cab_face_point(shell, direction, 0, 3.12, .012),
+                          .055, .034, headlamp_lens, axis_x=False, vertices=24, root=shell)
+    crown_lamp.rotation_euler.x = direction * math.radians(80)
+
+    for anchor_x, end_x in ((-.62, -.28), (.58, .25)):
+        anchor = Vector(cab_face_point(shell, direction, anchor_x, 1.32, .025))
+        arm_tip = Vector(cab_face_point(shell, direction, end_x, 1.99, .029))
+        blade_tip = Vector(cab_face_point(shell, direction, end_x * .63, 2.26, .032))
+        for name, first, last, width in (
+            ("Cab wiper arm", anchor, arm_tip, .018),
+            ("Cab wiper blade", arm_tip.lerp(anchor, .24), blade_tip, .029),
+        ):
+            rod = cube(name, (first + last) * .5, (width, .018, (last - first).length),
+                       glazing_study, .005, shell, bevel_segments=2)
+            rod.rotation_euler = (last - first).to_track_quat("Z", "Y").to_euler()
+
+
+fit_cab_details(leading_body, 1)
+fit_cab_details(trailing_body, -1)
+
 
 def empty(name, parent=None, location=(0.0, 0.0, 0.0)):
     node = bpy.data.objects.new(name, None)
