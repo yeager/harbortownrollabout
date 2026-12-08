@@ -17,11 +17,13 @@ GANGWAY_GAP = 0.30
 GANGWAY_END_SLOPE = math.tan(math.radians(22.5))
 CAB_BOW = 0.255
 CAB_CAP_WIDTH = 0.84
+SIDE_STRIPES = ((0.89, 0.925), (1.095, 1.165))
 
 clear_scene()
 bpy.context.scene.unit_settings.system = "METRIC"
 blue = material("A35 blue enamel", (0.025, 0.115, 0.36), 0.0, 0.31)
 silver = material("Pearl grey enamel", (0.63, 0.69, 0.72), 0.0, 0.37)
+stripe_paint = material("A35 white side lining", (0.78, 0.82, 0.83), 0.0, 0.34)
 dark = material("Rubber skirt", (0.025, 0.032, 0.036), 0.0, 0.67)
 glazing_study = material("Dark cab surround", (0.014, 0.021, 0.027), 0.1, 0.27)
 windscreen = material("Curved cab windscreen", (0.032, 0.076, 0.100), 0.12, 0.14)
@@ -37,7 +39,9 @@ saloon_lining = material("Warm saloon lining", (0.72, 0.72, 0.65), 0.0, 0.66)
 # Right side rises from the underfloor edge to the centre of the roof.
 half_profile = [
     (0.0, 0.34), (1.13, 0.34), (1.23, 0.42), (1.31, 0.58),
-    (WIDTH / 2, 0.83), (WIDTH / 2, 1.27), (1.30, 2.55),
+    (WIDTH / 2, 0.83),
+    *((WIDTH / 2, height) for band in SIDE_STRIPES for height in band),
+    (WIDTH / 2, 1.27), (1.30, 2.55),
     (1.25, 2.77), (1.13, 2.99), (0.92, 3.13), (0.63, 3.19),
     (0.0, BODY_TOP),
 ]
@@ -87,9 +91,10 @@ def build_cab_cap(vertices, faces, finishes, ring, ring_size, direction):
         for index, (lower, upper) in enumerate(zip(rows, rows[1:]), start=2):
             faces.append((lower[segment], lower[segment + 1], upper[segment + 1], upper[segment]))
             inboard = max(abs(cross_sections[segment]), abs(cross_sections[segment + 1])) <= .92
-            if inboard and index in (4, 6, 7):
+            height = (half_profile[index][1] + half_profile[index + 1][1]) / 2
+            if inboard and (0.83 < height < 1.27 or 2.55 < height < 2.99):
                 finishes.append(3)
-            elif inboard and index == 5:
+            elif inboard and 1.27 < height < 2.55:
                 finishes.append(4)
             else:
                 finishes.append(0)
@@ -115,6 +120,8 @@ def make_section(name, centre_y, stations, cab_end=0):
             finish = 2 if height < 0.49 else 0
             if height > 2.88:
                 finish = 1
+            elif any(lower < height < upper for lower, upper in SIDE_STRIPES):
+                finish = 5
             finishes.append(finish)
 
     for section in (0, len(stations) - 1):
@@ -138,7 +145,7 @@ def make_section(name, centre_y, stations, cab_end=0):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
-    for finish in (blue, silver, dark, glazing_study, windscreen):
+    for finish in (blue, silver, dark, glazing_study, windscreen, stripe_paint):
         mesh.materials.append(finish)
     for polygon, finish in zip(mesh.polygons, finishes):
         polygon.material_index = finish
