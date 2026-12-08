@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Låt den parkerade matbilens märkning vid disken och mot gatan följa spelspråket. Tre skyltar verifierades i sju språk. Båda sidor granskades på tyska i Godot. Exporten behöll 109 003 trianglar och 21 material. Blender kontrollerade de tre skyltarnas UV-ytor och normaler. De friliggande bokstäverna är avsiktliga. [Bildreferens för text vid serveringsluckan](https://www.flott.se/).
+
 - [x] Låt PgUp och PgDown styra höjden även i yttre fordonsvyer. Provbilen nådde 0,8–16 meter över sitt origo på plan väg. Godot 4.8 RC 2 provade höjdreglagen på väg, till fots, på vatten och vid spårvagnen, samt att bilens förarvy och telefonen behöll sina reglage. [Hög bilkamera](verification/kamera-bil-hog.jpg) · [Låg bilkamera](verification/kamera-bil-lag.jpg).
 
 - [x] Låt båda spårvagnarna ta hänsyn till synliga vägfordon på spåret. Godot 4.8 RC 2 verifierade att returvagnen stannar för ett vägfordon och fortsätter när spåret är fritt. Spårvägs- och signalproven passerade också. [Returvagnsprovet](../tests/tram_meetings.gd)

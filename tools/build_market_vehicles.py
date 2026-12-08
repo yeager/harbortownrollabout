@@ -50,20 +50,36 @@ def hydraulic_hose(name, hose_points, radius=.018):
     bpy.ops.object.convert(target="MESH")
 
 
-def save(stem, filename, body_name, separate_glass):
+def save(stem, filename, body_name, separate_glass, separate_parts=()):
+    for part in root.children:
+        if part.type != "MESH" or not part.name.startswith(separate_parts):
+            continue
+        uv_map = part.data.uv_layers.active or part.data.uv_layers.new()
+        width = max(part.dimensions)
+        for loop in part.data.loops:
+            vertex = part.data.vertices[loop.vertex_index].co
+            uv_map.data[loop.index].uv = (vertex.x / width, vertex.y / width + 0.1)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR) / (stem + '.blend')))
     bpy.ops.object.select_all(action="DESELECT")
     # Keep alpha-blended windows independently sortable in Godot.
     body_parts = [part for part in root.children if part.type == "MESH"
                   and not part.name.startswith((separate_glass, "Cab glass", "All terrain tire", "Projector lens", "Upper running light",
-                                                "Front amber indicator", "Rear indicator lens"))]
+                                                "Front amber indicator", "Rear indicator lens") + separate_parts)]
     for part in body_parts:
         part.select_set(True)
     bpy.context.view_layer.objects.active = body_parts[0]
     bpy.ops.object.convert(target="MESH")
     bpy.ops.object.join()
     bpy.context.object.name = body_name
+    # Blender 5.3's glTF exporter skips bevelled curves unless converted.
+    curves = [part for part in root.children if part.type == "CURVE"]
+    if curves:
+        bpy.ops.object.select_all(action="DESELECT")
+        for curve in curves:
+            curve.select_set(True)
+        bpy.context.view_layer.objects.active = curves[0]
+        bpy.ops.object.convert(target="MESH")
     v.export_vehicle(root, filename)
 
 
@@ -586,7 +602,8 @@ v.text_obj("Roadside name","KAJENS BURGARE",(-1.12,2.83,1.89),.39,v.PAINT_WHITE,
 v.text_obj("Roadside kitchen sign","STREET FOOD",(-1.12,1.99,1.60),.19,v.PAINT_WHITE,side=1,root=root,flat=True)
 for trim_z in [1.52,2.27]:
     box("Sign pinstripe",(-1.12,1.19,trim_z),(.012,3.38,.018),red,.004)
-save("FoodTruck","food_truck.glb","Food truck body","Parked service pane")
+save("FoodTruck", "food_truck.glb", "Food truck body", "Parked service pane",
+     ("Serving counter lettering", "Roadside name", "Roadside kitchen sign"))
 
 root = start("Lantbrukstraktor")
 red=v.material("Vermilion tractor enamel",(.63,.018,.021),.34,.24)

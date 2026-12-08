@@ -19,6 +19,9 @@ func run() -> void:
 	game._start_game()
 	game.set_process(false)
 	var controllers: Array[Node] = game.find_children("Localized vehicle markings*", "Node", true, false)
+	var kiosk := game.find_child("Parked food kiosk", true, false) as Node3D
+	var kiosk_markings := kiosk.get_node("Localized vehicle markings") as LocalizedVehicleMarkings
+	assert(kiosk_markings.markings.size() == 3)
 	var totals := {}
 	for group: Node in controllers:
 		for marking in group.markings:
@@ -41,6 +44,14 @@ func run() -> void:
 					assert(marking.mesh.text == translated)
 					assert(marking.mesh.get_aabb().size.x * marking.overlay.scale.x <= marking.width + .001)
 		if DisplayServer.get_name() != "headless" and locale == "de":
+			for side in [-1, 1]:
+				var focus := kiosk.to_global(Vector3(0, 1.65, 0))
+				game.camera.global_position = kiosk.to_global(Vector3(side * 7.0, 2.45, 0))
+				game.camera.look_at(focus)
+				game.camera.fov = 52
+				await process_frame
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg("res://.cache/kiosk-%d.jpg" % side, .94)
 			for index in [0, 1, game.XC60_POLICE]:
 				var actor: Node3D = game.ambulance if index == 0 else game.parked_cars[index]
 				if index == 0:
