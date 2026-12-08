@@ -2908,3 +2908,24 @@ msgstr "Sjöstaden"
 
 msgid "Emergency doctor car"
 msgstr "Akutläkarbil"
+
+msgid "Container truck"
+msgstr "Containerlastbil"
+
+msgid "Take a container job"
+msgstr "Ta ett containeruppdrag"
+
+msgid "Drive to the container pickup bay"
+msgstr "Kör till platsen där containern står"
+
+msgid "Drive to the container delivery bay"
+msgstr "Kör till platsen där containern ska lämnas"
+
+msgid "Load container"
+msgstr "Lasta containern"
+
+msgid "Unload container"
+msgstr "Lossa containern"
+
+msgid "Container delivered!"
+msgstr "Containern är levererad!"

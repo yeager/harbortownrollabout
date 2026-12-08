@@ -14,6 +14,10 @@ Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby 
 
 See the [GitHub release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.1.7) for the full overview and package checksums.
 
+## Container truck
+
+Choose **Container truck** under **Work vehicles**. Open the in-game phone and choose **Take a container job**. Follow the arrows and stop in the marked bay. Select **Load container**, then drive to the delivery bay and select **Unload container**. The truck lines itself up within the bay and works the hooklift. The delivery earns 15 points and 15 coins, and you can accept a new job on the phone.
+
 ## Download and play
 
 Choose the download for your computer. During startup, the bar below the logo follows the game as it loads and builds the town. The line above it shows the current step and an estimate of the time remaining.

@@ -2978,3 +2978,24 @@ msgstr "Havnebyen"
 
 msgid "Emergency doctor car"
 msgstr "Akuttlegebil"
+
+msgid "Container truck"
+msgstr "Containerbil"
+
+msgid "Take a container job"
+msgstr "Ta et containeroppdrag"
+
+msgid "Drive to the container pickup bay"
+msgstr "Kjør til hentestedet for containeren"
+
+msgid "Drive to the container delivery bay"
+msgstr "Kjør til leveringsstedet for containeren"
+
+msgid "Load container"
+msgstr "Last containeren"
+
+msgid "Unload container"
+msgstr "Loss containeren"
+
+msgid "Container delivered!"
+msgstr "Containeren er levert!"

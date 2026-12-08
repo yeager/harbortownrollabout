@@ -2907,3 +2907,24 @@ msgstr ""
 
 msgid "Emergency doctor car"
 msgstr ""
+
+msgid "Container truck"
+msgstr ""
+
+msgid "Take a container job"
+msgstr ""
+
+msgid "Drive to the container pickup bay"
+msgstr ""
+
+msgid "Drive to the container delivery bay"
+msgstr ""
+
+msgid "Load container"
+msgstr ""
+
+msgid "Unload container"
+msgstr ""
+
+msgid "Container delivered!"
+msgstr ""

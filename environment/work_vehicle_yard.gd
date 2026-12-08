@@ -4,6 +4,12 @@ extends Node3D
 const WorkBeltLoop := preload("res://environment/work_belt_loop.gd")
 
 const SITE := Vector3(-169, 0, 60)
+const CONTAINER_BAY := Vector2(-215, 88)
+const CONTAINER_ENTRY_X := -207.0
+const CONTAINER_ENTRY_HALF_WIDTH := 4.0
+const CONTAINER_APRON_START := 76.0
+const CONTAINER_PICKUP := Vector3(-225, -.018, 88)
+const CONTAINER_DROPOFF := Vector3(-243, -.018, 88)
 const BUCKET_BAY := Vector2(SITE.x-26,SITE.z+5)
 const LIFT_RAM_BASE := Vector3(0, .17, .34)
 const LIFT_RAM_PIN := Vector3(0, -.30, 1.85)
@@ -130,6 +136,7 @@ func build(world: Node3D) -> void:
 	_build_crosswalk_lane()
 	_build_centerline()
 	_build_parking_marking()
+	_build_container_yard()
 
 func _build_crosswalk_lane() -> void:
 	var start := CROSSWALK_START - SITE
@@ -1871,6 +1878,75 @@ static func pose_lift_hydraulics(turret: Node3D, boom: Node3D) -> void:
 	rod.position.z = LIFT_BARREL_LENGTH + exposed * .5
 	# Cylinder mesh length is one metre and its local Y axis points along the ram.
 	rod.scale.y = exposed
+
+func _build_container_yard() -> void:
+	var road_y := CONTAINER_PICKUP.y - .06
+	var length := CONTAINER_APRON_START - AVENUE_EDGE_Z
+	city._make_driving_surface("Container yard access", Vector3(CONTAINER_ENTRY_HALF_WIDTH * 2, .12, length),
+		Vector3(CONTAINER_ENTRY_X - SITE.x, road_y, AVENUE_EDGE_Z + length * .5 - SITE.z),
+		WHITE, false, self).material_override = city.road_finish
+	city._make_driving_surface("Container handling apron", Vector3(48.0, .12, 25.0),
+		Vector3(-227.0 - SITE.x, road_y, CONTAINER_APRON_START + 12.5 - SITE.z),
+		WHITE, false, self).material_override = city.road_finish
+	for stop in [Vector3(CONTAINER_BAY.x, CONTAINER_PICKUP.y, CONTAINER_BAY.y), CONTAINER_PICKUP, CONTAINER_DROPOFF]:
+		for side in [-1, 1]:
+			var stripe := _box(self, "Container bay stripe", Vector3(.10, .009, 15.0),
+				stop - SITE + Vector3(side * 2.45, .005, 2.0), WHITE)
+			stripe.material_override = city.marking_finish
+
+
+func build_container_truck(parent: Node3D) -> void:
+	var cab_blue := Color("#234b73")
+	_carrier(parent, cab_blue, [-3.05, 1.57, 2.77], 4.22, true)
+	_build_work_truck_cockpit(parent)
+	for side in [-1, 1]:
+		var rail_x: float = side * .53
+		_box(parent, "Container guide rail", Vector3(.18, .19, 5.84), Vector3(rail_x, 1.18, 1.19), FRAME)
+		_box(parent, "Polished guide rail cap", Vector3(.14, .025, 5.77), Vector3(rail_x, 1.284, 1.19), STEEL)
+		_cylinder(parent, "Rear guide roller", .13, .29, Vector3(rail_x, 1.155, 4.02), FRAME, Vector3.RIGHT)
+		_cylinder(parent, "Guide roller spindle", .055, .34, Vector3(rail_x, 1.155, 4.02), STEEL, Vector3.RIGHT)
+		_box(parent, "Container travel lock", Vector3(.21, .095, .23), Vector3(rail_x, 1.30, 2.08), STEEL)
+		var protection_x: float = side * 1.14
+		for height in [.50, .78]:
+			_box(parent, "Aluminium side guard", Vector3(.10, .09, 2.25), Vector3(protection_x, height, -.37), STEEL)
+		_box(parent, "Side guard stanchion", Vector3(.10, .42, .12), Vector3(protection_x, .64, .62), FRAME)
+		_box(parent, "Side guard amber marker", Vector3(.025, .062, .135), Vector3(side * 1.20, .79, .58), AMBER)
+	var frame := _pivot(parent, "Hooklift rear hinge", Vector3(0, 1.17, 3.78))
+	_cylinder(frame, "Hooklift pivot pin", .116, .71, Vector3.ZERO, STEEL, Vector3.RIGHT)
+	_beam(frame, "Tilting subframe", Vector3.ZERO, Vector3(0, .04, -3.09), .38, .20, FRAME)
+	var arm := _pivot(frame, "Hooklift arm hinge", Vector3(0, .04, -3.09))
+	_beam(arm, "Sliding hook arm", Vector3.ZERO, Vector3(0, .04, -2.62), .28, .22, FRAME)
+	_beam(arm, "Hook upright", Vector3(0, .04, -2.62), Vector3(0, .79, -2.62), .24, .20, FRAME)
+	_beam(arm, "Hook nose", Vector3(0, .79, -2.62), Vector3(0, .79, -2.37), .17, .14, YELLOW)
+	_beam(arm, "Raised hook tip", Vector3(0, .79, -2.37), Vector3(0, .92, -2.37), .17, .13, YELLOW)
+	_shaft(frame, "Hydraulic lift barrel", Vector3(.27, -.12, -.46), Vector3(.27, -.09, -2.22), .092, FRAME)
+	_shaft(frame, "Chrome hydraulic rod", Vector3(.27, -.09, -2.22), Vector3(.27, .03, -3.03), .053, STEEL)
+
+
+func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
+	var container := _pivot(parent, "Roll-off container", Vector3.ZERO)
+	_box(container, "Welded steel floor", Vector3(2.26, .12, 5.48), Vector3(0, .21, 0), tint.darkened(.22))
+	for side in [-1, 1]:
+		var x: float = side * 1.11
+		_box(container, "Steel side panel", Vector3(.075, 1.57, 5.43), Vector3(x, 1.02, 0), tint)
+		for rib in range(8):
+			var z := -2.61 + rib * .745
+			_box(container, "Pressed reinforcing rib", Vector3(.094, 1.57, .091), Vector3(side * 1.163, 1.02, z), tint.darkened(.12))
+		_box(container, "Box section top rim", Vector3(.135, .12, 5.55), Vector3(x, 1.845, 0), tint.darkened(.12))
+		_box(container, "Container runner", Vector3(.15, .16, 5.52), Vector3(side * .53, .125, 0), FRAME)
+		_cylinder(container, "Container landing roller", .12, .24, Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT)
+		_box(container, "Rear door leaf", Vector3(1.09, 1.57, .08), Vector3(side * .553, 1.02, 2.70), tint)
+		_cylinder(container, "Rear door locking rod", .022, 1.39, Vector3(side * .32, 1.04, 2.77), STEEL)
+		_box(container, "Door latch handle", Vector3(.18, .05, .047), Vector3(side * .25, .75, 2.78), FRAME)
+		for y in [.49, 1.54]:
+			_cylinder(container, "Rear door hinge barrel", .047, .17, Vector3(x, y, 2.77), FRAME)
+	_box(container, "Front headboard", Vector3(2.25, 1.63, .09), Vector3(0, 1.01, -2.70), tint)
+	_box(container, "Hook receiver reinforcement", Vector3(.53, .70, .12), Vector3(0, .82, -2.76), FRAME)
+	for side in [-1, 1]:
+		_box(container, "Hook receiver cheek", Vector3(.10, .24, .21), Vector3(side * .18, .82, -2.86), STEEL)
+	_cylinder(container, "Hook pickup bar", .045, .36, Vector3(0, .83, -2.95), STEEL, Vector3.RIGHT)
+	return container
+
 
 func build_timber_truck(parent: Node3D) -> void:
 	_carrier(parent,Color("#345758"),[-3.05,1.57,2.77],4.22,true)

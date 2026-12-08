@@ -2995,3 +2995,24 @@ msgstr "Hafenstadt"
 
 msgid "Emergency doctor car"
 msgstr "Notarztwagen"
+
+msgid "Container truck"
+msgstr "Container-Lkw"
+
+msgid "Take a container job"
+msgstr "Containerauftrag annehmen"
+
+msgid "Drive to the container pickup bay"
+msgstr "Fahr zum Abholplatz für den Container"
+
+msgid "Drive to the container delivery bay"
+msgstr "Fahr zum Lieferplatz für den Container"
+
+msgid "Load container"
+msgstr "Container laden"
+
+msgid "Unload container"
+msgstr "Container abladen"
+
+msgid "Container delivered!"
+msgstr "Container geliefert!"

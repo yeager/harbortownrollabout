@@ -2993,3 +2993,24 @@ msgstr "Ville portuaire"
 
 msgid "Emergency doctor car"
 msgstr "Véhicule médical d’urgence"
+
+msgid "Container truck"
+msgstr "Camion porte-conteneur"
+
+msgid "Take a container job"
+msgstr "Accepter une mission de transport"
+
+msgid "Drive to the container pickup bay"
+msgstr "Va chercher le conteneur au point de retrait"
+
+msgid "Drive to the container delivery bay"
+msgstr "Conduis jusqu’au point de livraison"
+
+msgid "Load container"
+msgstr "Charger le conteneur"
+
+msgid "Unload container"
+msgstr "Décharger le conteneur"
+
+msgid "Container delivered!"
+msgstr "Conteneur livré !"

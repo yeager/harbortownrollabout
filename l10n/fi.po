@@ -2974,3 +2974,24 @@ msgstr "Satamakaupunki"
 
 msgid "Emergency doctor car"
 msgstr "Lääkäriauto"
+
+msgid "Container truck"
+msgstr "Konttiauto"
+
+msgid "Take a container job"
+msgstr "Ota konttikeikka"
+
+msgid "Drive to the container pickup bay"
+msgstr "Aja kontin noutopaikalle"
+
+msgid "Drive to the container delivery bay"
+msgstr "Aja kontin toimituspaikalle"
+
+msgid "Load container"
+msgstr "Lastaa kontti"
+
+msgid "Unload container"
+msgstr "Pura kontti"
+
+msgid "Container delivered!"
+msgstr "Kontti on toimitettu!"
