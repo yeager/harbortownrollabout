@@ -270,8 +270,48 @@ func _fit_vehicle_head_mount(mast: Node3D) -> void:
 
 const ROAD_SIGNAL_APERTURE := .200
 
+func _fit_vehicle_signal_mast(mast: Node3D) -> void:
+	var world := get_parent()
+	var ground: float = world._surface_height(mast.global_position.x,mast.global_position.z)
+	var base := ground-mast.global_position.y
+	var length := 3.70-base
+	# Keep the conservative sweep bounds used to detect impacts with the pole.
+	var pole: MeshInstance3D = world._make_roadside_solid("Signal mast",Vector3(.12,length,.12),
+		Vector3.UP*(base+length*.5),Color("#777e78"),false,mast)
+	var zinc: StandardMaterial3D = world._material(Color("#919d98"),.53,false,"brushed")
+	zinc.uv2_scale = Vector3.ONE*7.0
+	zinc.metallic = .58
+	var tube := CylinderMesh.new()
+	tube.top_radius = .057
+	tube.bottom_radius = .057
+	tube.height = length
+	tube.radial_segments = 24
+	pole.mesh = tube
+	pole.material_override = zinc
+	var cap: MeshInstance3D = world._tube_between(mast,Vector3.UP*3.687,Vector3.UP*3.706,.059,zinc)
+	cap.name = "Signal mast top cap"
+
+	# The foundation is fixed to the verge and stays in place if the mast is struck.
+	var foot := Node3D.new()
+	foot.name = "Vehicle signal foundation"
+	add_child(foot,true)
+	foot.global_position = Vector3(mast.global_position.x,ground,mast.global_position.z)
+	var concrete: StandardMaterial3D = world._material(Color("#9c9b8e"),.92,false,"mineral")
+	var footing := MeshInstance3D.new()
+	footing.name = "Signal concrete footing"
+	footing.mesh = _moulded_signal_shell([
+		Vector3(.136,.136,-.134),Vector3(.150,.150,-.122),
+		Vector3(.150,.150,.100),Vector3(.134,.134,.116),
+	],.018)
+	footing.rotation.x = -PI*.5
+	footing.position.y = -.096
+	footing.material_override = concrete
+	foot.add_child(footing)
+	var collar: MeshInstance3D = world._tube_between(foot,Vector3.UP*.018,Vector3.UP*.053,.081,zinc)
+	collar.name = "Signal foundation collar"
+
 func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
-	get_parent()._make_roadside_solid("Signal mast",Vector3(.12,3.7,.12),Vector3.UP*1.85,Color("#777e78"),false,mast)
+	_fit_vehicle_signal_mast(mast)
 	if visor_mesh == null:
 		visor_mesh = _make_visor()
 	if road_visor_mesh == null:

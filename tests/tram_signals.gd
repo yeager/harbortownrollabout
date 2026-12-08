@@ -17,6 +17,18 @@ func check() -> void:
 	var train = game.tram
 	for head: Dictionary in lights.heads.slice(0,4):
 		var mast: Node3D = head.mast
+		var pole := mast.get_node_or_null("Signal mast") as MeshInstance3D
+		if pole == null or not pole.mesh is CylinderMesh or absf(pole.mesh.top_radius-.057) > .001:
+			fail("A road signal must be mounted on a round 114 mm mast")
+			return
+		var ground: float = game._surface_height(mast.global_position.x,mast.global_position.z)
+		var pole_bottom := pole.to_global(Vector3(0,pole.get_aabb().position.y,0))
+		var footing_origin := Vector3(mast.global_position.x,ground,mast.global_position.z)
+		var has_footing: bool = lights.find_children("Vehicle signal foundation*", "Node3D", false, false).any(
+			func(foot: Node3D): return foot.global_position.distance_to(footing_origin) < .001)
+		if absf(pole_bottom.y-ground) > .001 or not has_footing:
+			fail("A road signal mast is detached from its fixed foundation")
+			return
 		var housings := mast.find_children("Signal housing *", "MeshInstance3D", false, false)
 		var covers := mast.find_children("Signal service cover *", "MeshInstance3D", false, false)
 		if housings.size() != 3 or covers.size() != 3:

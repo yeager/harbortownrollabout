@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge trafikljusen runda stålstolpar på 114 mm och separata betongfundament med metallkrage. [Modellbedömning 95/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Anpassa vägsignalernas linser till 200 mm, passa in fästringarna och modellera visirens godstjocklek. [Modellbedömning 94/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Ge trafikljusen en sammanhängande bärskena, delade stolpklämmor och sexkantsfästen. Granska infästningen i Godot och kör signalprovet. [Modellbedömning 91/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Flytta bärgningens avlämningsskylt till gräsremsan mellan Sjömackens förgård och lackverkstadens uppfart. Båda fundamenten står utanför körytorna och skylten vetter mot förgården. Signalprovet kontrollerar skyltfötterna. [Referens för skyltplacering](https://trafikverket.diva-portal.org/smash/get/diva2%3A1542422/FULLTEXT01.pdf#page=10).
