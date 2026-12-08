@@ -17,6 +17,8 @@ func verify() -> void:
 	if not check(game.vehicle_index == game.CONTAINER_TRUCK and game.player_wheels.size() == 6,
 			"The container truck must be selectable and have six rolling wheels."):
 		return
+	if not check_cab_shell(game.vehicle_model):
+		return
 	if not check_wheel_fit(game):
 		return
 	if not check_driver_fit(game):
@@ -71,6 +73,31 @@ func verify() -> void:
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
 	game._finish_quit(false)
+
+func check_cab_shell(model: Node3D) -> bool:
+	var cab := model.get_node("Glazed cab")
+	var roof := cab.get_node("Roof cap") as MeshInstance3D
+	var roof_bounds := bounds_in(model, roof)
+	var visor := cab.get_node("Rounded windscreen visor") as MeshInstance3D
+	var visor_bounds := bounds_in(model, visor)
+	var screen := cab.get_node("Lift windscreen") as MeshInstance3D
+	var screen_bounds := bounds_in(model, screen)
+	if not check(roof.mesh is ArrayMesh and visor_bounds.position.y > screen_bounds.end.y - .04,
+			"The shaped roof and visor must leave the windscreen opening clear."):
+		return false
+	var beacons := model.find_children("Amber warning beacon*", "Node3D", false, false)
+	if not check(beacons.size() == 2, "Both roof beacons must be present."):
+		return false
+	for beacon: Node3D in beacons:
+		if not check(absf(model.to_local(beacon.global_position).y - roof_bounds.end.y) < .002,
+				"The beacon feet should sit on the roof."):
+			return false
+	for side in [-1, 1]:
+		var mirror := cab.get_node("Lift mirror assembly %s" % side) as Node3D
+		if not check(absf(model.to_local(mirror.global_position).x) > roof_bounds.size.x * .5,
+				"The side mirrors should extend beyond the cab."):
+			return false
+	return true
 
 func check_wheel_fit(game) -> bool:
 	var model: Node3D = game.vehicle_model

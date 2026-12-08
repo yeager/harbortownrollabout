@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 87/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 89/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -37,3 +37,11 @@ Godot-testet kontrollerar antal däck och muttrar, markkontakt, de dubbla bakdä
 
 - [Scania R420 6×4 krokväxlar­chassi](https://www.degrootetrucks.com/en/trucks/hooklift-system/scania-r420-6x4-18061225)
 - [Bakaxlar, nav och stänkskärmar på en verklig krokväxlare](https://www.kleyntrucks.com/en/vehicle/details/323024/SCANIAR520)
+
+
+## Hyttens övre kaross
+
+Det pressade taket har rundade hörn. Vindrutan och sidorutorna har ramprofiler, formade stolpar och separata tätningslister. Solskyddet har egna fästen. De dubbla spegelhusen har separata armar, och hyttens bakvägg har en sluten nedre del med invändig textilpanel. Kabinens utsida granskades framifrån och snett bakifrån i Godot. Testet kontrollerade takfyrarnas infästning, solskyddets höjd vid rutan, speglarnas placering och förarnas huvudfrigång.
+
+- [Hyttens taklinje och vindruta på en P 360-krokväxlare](https://www.mascus.co.nz/transportation/hook-lift-trucks/scania-p-360/trmvm2eq.html)
+- [Rutramar och dubbla spegelhus på en P420-krokväxlare](https://www.truck1.eu/trucks/hook-lifts/scania-p420-6x2-4-a10299459.html)

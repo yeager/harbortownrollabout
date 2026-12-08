@@ -1078,7 +1078,7 @@ func _cab(parent: Node3D, z: float, floor_height: float, width: float, depth: fl
 		door_glass.material_override = glazing
 		cab.add_child(door_glass)
 		_beam(cab, "Sloped A pillar %s" % side, Vector3(x*.95,sill,front+.012), Vector3(x*.95,brow,front+.195), .09,.09,tint)
-		_box(cab, "B pillar", Vector3(.085,.83,.09), Vector3(x*.95,.99,depth*.5-.13), tint)
+		_box(cab, "B pillar %s" % side, Vector3(.085,.83,.09), Vector3(x*.95,.99,depth*.5-.13), tint)
 		_box(cab, "Door belt seal", Vector3(.07,.08,depth-.10), Vector3(x*.95,sill,.02), FRAME)
 		_box(cab, "Door handle %s" % side, Vector3(.035,.05,.19), Vector3(x,.46,.39), STEEL)
 		_box(cab, "Mirror arm %s" % side, Vector3(.22,.045,.06), Vector3(x+side*.10,1.13,front+.22), FRAME)
@@ -1475,7 +1475,7 @@ func _fit_lift_section_mesh(part: MeshInstance3D, sections: Array[PackedVector3A
 	part.mesh = surface.commit()
 	part.position = Vector3.ZERO
 
-func _fit_lift_glazing(cab: Node3D) -> void:
+func _fit_lift_glazing(cab: Node3D, body_color := WHITE) -> void:
 	var old_glass := cab.get_node("Raked windshield") as MeshInstance3D
 	var tint := old_glass.material_override.duplicate() as StandardMaterial3D
 	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -1508,7 +1508,7 @@ func _fit_lift_glazing(cab: Node3D) -> void:
 		var bottom := foot if side > 0 else foot_left
 		var top := crown if side > 0 else crown_left
 		var direction := bottom.direction_to(top)
-		var outer := _beam(cab,"Formed windscreen pillar"+suffix,bottom-direction*.045,top+direction*.039,.109,.114,WHITE)
+		var outer := _beam(cab,"Formed windscreen pillar"+suffix,bottom-direction*.045,top+direction*.039,.109,.114,body_color)
 		_round_lift_panel(outer,.038)
 		var liner := Vector3(-side*.029,0,.066)
 		var inner := _beam(cab,"Cab pillar trim"+suffix,bottom+liner,top+liner,.073,.043,FRAME)
@@ -1522,7 +1522,7 @@ func _fit_lift_glazing(cab: Node3D) -> void:
 		var belt := _beam(cab,"Inner window sill"+suffix,bottom,behind_bottom,.074,.059,FRAME)
 		_round_lift_panel(belt,.023)
 		var corner := _box(cab,"Pillar lower transition"+suffix,
-			Vector3(.136,.102,.164),bottom+Vector3(side*.010,-.045,.049),WHITE)
+			Vector3(.136,.102,.164),bottom+Vector3(side*.010,-.045,.049),body_color)
 		_round_lift_panel(corner,.040)
 
 	for wiper in cab.find_children("Wiper*", "MeshInstance3D", false, false):
@@ -1986,12 +1986,7 @@ func build_container_truck(parent: Node3D) -> void:
 	_build_container_instruments(parent)
 	var cab := parent.get_node("Glazed cab") as Node3D
 	_fit_lift_wheel_wells(cab, cab_blue)
-	for side in [-1, 1]:
-		var door := _box(cab, "Moulded inner door trim", Vector3(.061, .31, .87),
-			Vector3(side * 1.06, .396, .20), FRAME)
-		_round_lift_panel(door, .025)
-		_box(cab, "Padded door armrest", Vector3(.13, .073, .64),
-			Vector3(side * 1.02, .512, .20), TIRE)
+	_fit_container_cab_shell(parent, cab, cab_blue)
 	var console := _box(parent, "Angled centre dashboard console", Vector3(.41, .25, .16),
 		Vector3(.05, 1.45, -3.94), FRAME)
 	_round_lift_panel(console, .037)
@@ -2023,6 +2018,43 @@ func build_container_truck(parent: Node3D) -> void:
 	_beam(arm, "Raised hook tip", Vector3(0, .79, -2.37), Vector3(0, .92, -2.37), .17, .13, YELLOW)
 	_shaft(frame, "Hydraulic lift barrel", Vector3(.27, -.12, -.46), Vector3(.27, -.09, -2.22), .092, FRAME)
 	_shaft(frame, "Chrome hydraulic rod", Vector3(.27, -.09, -2.22), Vector3(.27, .03, -3.03), .053, STEEL)
+
+
+func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
+	_fit_lift_glazing(cab, tint)
+	_fit_lift_door_equipment(cab)
+	var roof := cab.get_node("Roof cap") as MeshInstance3D
+	var crown := roof.mesh.duplicate() as BoxMesh
+	crown.size.y = .26
+	roof.position.y += .045
+	roof.mesh = crown
+	_round_lift_panel(roof, .108)
+	roof.material_override = city._material(tint, .46, false, "paint")
+	var rear := cab.get_node("Rear cab shell") as MeshInstance3D
+	_round_lift_panel(rear, .068)
+	rear.material_override = roof.material_override
+	var skirt := _box(cab, "Cab rear lower closure", Vector3(2.24, .51, .143),
+		Vector3(0, .35, .944), tint)
+	_round_lift_panel(skirt, .061)
+	skirt.material_override = roof.material_override
+	var liner := _box(cab, "Rear cab fabric trim", Vector3(2.13, 1.14, .046),
+		Vector3(0, .686, .841), FRAME)
+	_round_lift_panel(liner, .020)
+	liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
+	var visor := _box(cab, "Rounded windscreen visor", Vector3(2.12, .105, .229),
+		Vector3(0, 1.411, -.919), FRAME)
+	_round_lift_panel(visor, .044)
+	visor.rotation.x = .18
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var b_pillar := cab.get_node("B pillar" + suffix) as MeshInstance3D
+		_round_lift_panel(b_pillar, .032)
+		b_pillar.material_override = roof.material_override
+		var bracket := _box(cab, "Visor end mount" + suffix, Vector3(.087, .108, .169),
+			Vector3(side * 1.005, 1.42, -.842), tint)
+		_round_lift_panel(bracket, .037)
+	for beacon: Node3D in parent.find_children("Amber warning beacon*", "Node3D", false, false):
+		beacon.position.y = cab.position.y + roof.position.y + crown.size.y * .5
 
 
 func _build_container_instruments(parent: Node3D) -> void:
