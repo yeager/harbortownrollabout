@@ -1406,21 +1406,26 @@ def build():
             cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
     build_door_trim(root,bezel,upholstery,cabin_alloy)
     wheel_center = Vector((.45, -.464, 1.204))
+    steering = bpy.data.objects.new("DoctorSteeringPivot", None)
+    bpy.context.collection.objects.link(steering)
+    steering.location = wheel_center
+    attach(steering, root)
+    bpy.context.view_layer.update()
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
-    rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
+    rod("Three-spoke steering rim", wheel_points, .018, upholstery, steering, closed=True)
     for side in (-1, 1):
         outline = [(side * x, z) for x, z in
                    [(.053, -.032), (.143, -.020), (.164, -.012),
                     (.164, .012), (.133, .025), (.053, .031)]]
-        build_steering_spoke(root, wheel_center, outline, wheel_trim)
+        build_steering_spoke(steering, wheel_center, outline, wheel_trim)
         for z in (-.011, .011):
             key = cube("Steering thumb button", wheel_center + Vector((side * .111, .020 - .25 * z, z)),
-                       (.028, .009, .014), soft_dashboard, .003, root)
+                       (.028, .009, .014), soft_dashboard, .003, steering)
             key.rotation_euler.x = .245
-    build_steering_spoke(root, wheel_center,
+    build_steering_spoke(steering, wheel_center,
                          [(-.039, -.041), (-.018, -.161), (.018, -.161), (.039, -.041)], wheel_trim)
-    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .035, root)
+    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .035, steering)
     build_tunnel_console(root,cabin_alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):
@@ -1477,4 +1482,6 @@ if __name__ == "__main__":
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
     export_vehicle(vehicle, "doctor_suv.glb")
-    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb", ("Doctor side marking", "Bonnet doctor marking"))
+    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb",
+                     ("Doctor side marking", "Bonnet doctor marking",
+                      "Three-spoke steering rim", "Padded steering hub"))

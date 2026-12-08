@@ -621,6 +621,27 @@ func check_driving(game) -> void:
 			var wheel: Node3D = game.cabin_wheel
 			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			assert(wheel.has_node("Patrol steering rim") and wheel.has_node("Patrol steering controls"))
+		if index == game.DOCTOR_SUV:
+			var wheel: Node3D = game.cabin_wheel
+			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
+			assert(wheel.has_node("Three-spoke steering rim") and wheel.has_node("Padded steering hub"))
+			var axis: Vector3 = wheel.global_basis * game.cabin_wheel_axis
+			assert(axis.dot(game.ambulance.global_basis.z) > .9 and axis.y > 0.0)
+			var original_avatar: bool = game.play_as_alma
+			for alma in [false, true]:
+				game.play_as_alma = alma
+				game._apply_player_appearance()
+				game._refresh_ui()
+				var arms: Array = game.road_driver.get_meta("arms")
+				for hand_index in arms.size():
+					var shoulder: Node3D = arms[hand_index]
+					var palm: Node3D = shoulder.get_node("Hand")
+					var grip := wheel.to_local(palm.to_global(game.PALM_GRIP))
+					assert(absf(grip.length() - .169) < .005)
+					assert(grip.x * shoulder.position.x < 0.0)
+			game.play_as_alma = original_avatar
+			game._apply_player_appearance()
+			game._refresh_ui()
 		if index == game.WHEEL_LOADER:
 			var wheel: Node3D = game.cabin_wheel
 			assert(not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))

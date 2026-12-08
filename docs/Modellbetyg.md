@@ -13,7 +13,9 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 97/100 | Form 24/25, konstruktion 25/25, material 19/20, detaljer 20/20, spelanpassning 9/10 |
+| Akutläkarbil Volva HT-9 | 98/100 | Form 24/25, konstruktion 25/25, material 19/20, detaljer 20/20, spelanpassning 10/10 |
+
+Rattkrans, ekrar, nav och knappar följer styrningen runt rattens lutande axel. Fordonsprovet kontrollerar att både Axel och Alma når rattkransen utan att korsa händerna. Källmodellen och den återimporterade spelexporten passerade Blender 5.3:s modellkontroll utan fel. Spelanpassningen höjs till 10 av 10. [Granskning av den rörliga ratten](model-reviews/volva-ht9-moving-steering.md).
 
 Den körbara akutläkarbilen har förarvy med fri sikt över huven och hastighetsvisning genom rattkransen. Kameran utgår från en gemensam punkt i förarsätet för Axel och Alma. Fordonsprovet verifierade båda profilerna och växling tillbaka till utvändig kamera. Den nya förarvyn höjer spelanpassningen till 9 av 10.
 

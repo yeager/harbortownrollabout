@@ -22633,6 +22633,10 @@ func _load_vehicle_model() -> void:
 	if vehicle_index == CONTAINER_TRUCK:
 		dash_speed = vehicle_model.get_node("Container instrument panel/Container dashboard speed")
 	if vehicle_index == DOCTOR_SUV:
+		cabin_wheel = vehicle_model.find_child("DoctorSteeringPivot", true, false)
+		cabin_wheel_rest_basis = cabin_wheel.basis
+		cabin_wheel_axis = Vector3(0, .042, -.167).normalized()
+		grip_radius = -.169
 		var display := Hospital.fit_doctor_car_instruments(vehicle_model, false)
 		dash_speed = Label3D.new()
 		dash_speed.position = Vector3(0, .009, .001)
@@ -28968,7 +28972,7 @@ func _refresh_ui() -> void:
 			if cabin_wheel:
 				_pose_driver_arms()
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK, FOORD_T, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK] and cabin_wheel:
+		if vehicle_index in [2,XC60_POLICE,DOCTOR_SUV,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK, FOORD_T, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK] and cabin_wheel:
 			_pose_driver_arms()
 	if skipper:
 		skipper.visible = boating and mode == "playing"
