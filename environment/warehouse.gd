@@ -1280,6 +1280,7 @@ var forklift_job := false
 var job_unloading := false
 var job_has_pallet := false
 var job_pallet_count := 0
+var walking_render_layers: Dictionary[VisualInstance3D, int] = {}
 
 func at_job_console() -> bool:
 	return city.walker.visible and not city.scooter.visible \
@@ -1358,6 +1359,11 @@ func restore_job_checkpoint(saved: Variant) -> void:
 
 func _begin_job(unloading: bool) -> void:
 	forklift_job = true
+	# Keep the walking node active for checkpoints and controls while the
+	# forklift's seated operator is the only rendered figure for the player.
+	for part: VisualInstance3D in city.walker.find_children("*", "VisualInstance3D", true, false):
+		walking_render_layers[part] = part.layers
+		part.layers = 0
 	job_unloading = unloading
 	job_has_pallet = false
 	job_pallet_count = 0
@@ -1453,6 +1459,10 @@ func leave_forklift_job(dispatch_completed_load := false) -> void:
 		load_round = PALLET_COUNT - 1
 		cycle_time = PALLET_HANDOFF_TIME
 	forklift_job = false
+	for part: VisualInstance3D in walking_render_layers:
+		if is_instance_valid(part):
+			part.layers = walking_render_layers[part]
+	walking_render_layers.clear()
 	_pose_lift_control(0.0,1.0)
 	_update_fork_beacon(false,0.0)
 	if job_unloading and job_pallet_count < PALLET_COUNT:

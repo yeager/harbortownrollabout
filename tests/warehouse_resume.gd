@@ -14,6 +14,7 @@ func run() -> void:
 		game.walker.global_position = warehouse.to_global(warehouse.UNLOAD_CONSOLE if unloading else warehouse.JOB_CONSOLE)
 		game._help_at_target()
 		assert(warehouse.forklift_job and warehouse.job_unloading == unloading)
+		assert(game.walker.visible and game.walker.get_node("Face").layers == 0)
 		var coins: int = game.wallet
 		var receipts: int = game.phone.delivery_receipts.size()
 		for pallet in warehouse.PALLET_COUNT:
@@ -24,6 +25,7 @@ func run() -> void:
 				game = await reopen_game(game)
 				warehouse = game.warehouse
 				assert(warehouse.forklift_job and warehouse.job_checkpoint() == grabbed)
+				assert(game.walker.visible and game.walker.get_node("Face").layers == 0)
 				assert(warehouse.cargo.visible and warehouse.cargo.position.is_equal_approx(
 					Vector3(warehouse.BAY, warehouse.carriage.position.y, warehouse.loader.position.z + warehouse.FORK_OFFSET)))
 				assert(game.wallet == coins and game.phone.delivery_receipts.size() == receipts)
@@ -37,6 +39,7 @@ func run() -> void:
 		assert(game.wallet == coins + 15 and game.phone.delivery_receipts.size() == receipts + 1)
 		game._change_seat()
 		assert(not warehouse.forklift_job and not game.road_checkpoint.has("warehouse_job"))
+		assert(game.walker.visible and game.walker.get_node("Face").layers == 1)
 	print("Both warehouse jobs restored a carried pallet and completed with exactly one receipt each.")
 	game._finish_quit(false)
 
