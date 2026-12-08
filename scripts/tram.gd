@@ -171,7 +171,7 @@ func _build_track() -> void:
 	return_axis.add_point(start)
 	var length := return_axis.get_baked_length()
 	var count := ceili(length/.75)
-	const RETURN_TRACK_INSET := .30
+	const RETURN_TRACK_INSET := 1.15
 	var station_offsets := PackedFloat32Array()
 	for stop: Vector2 in STATION_CENTRES:
 		station_offsets.append(return_axis.get_closest_offset(Vector3(stop.x,.04,stop.y)))
@@ -182,7 +182,7 @@ func _build_track() -> void:
 		for station_offset in station_offsets:
 			var from_stop := wrapf(offset-station_offset,-length*.5,length*.5)
 			var beyond_deck := maxf(from_stop+PLATFORM_START,-from_stop-PLATFORM_END)
-			var platform_blend := 1.0-smoothstep(.75,17.0,beyond_deck)
+			var platform_blend := 1.0-smoothstep(.75,13.0,beyond_deck)
 			shift = maxf(shift,lerpf(RETURN_TRACK_INSET,PLATFORM_TRACK_SPACING-TRACK_OFFSET,platform_blend))
 		return_track.add_point(pose.origin + pose.basis.x * shift)
 
