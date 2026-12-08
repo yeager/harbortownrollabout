@@ -220,7 +220,7 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 		if is_bellows:
 			bend_bellows(part as MeshInstance3D,middle.basis,outer.basis,side)
 		else:
-			part.basis = middle.basis.slerp(outer.basis,.5)
+			part.basis = bridge_plate_basis(middle.basis,outer.basis)
 
 	var target: Vector3 = tram.to_global(middle.origin)
 	game.camera.global_position = target + Vector3(15,18,14)
@@ -233,6 +233,12 @@ func render_pose(game: Node, model: Node3D, route: Curve3D,
 		return
 	print("Rendered four-bogie tram pose to ",output)
 	game._finish_quit(false)
+
+func bridge_plate_basis(middle: Basis, outer: Basis) -> Basis:
+	var angle := middle.z.angle_to(outer.z)
+	# Preview the overlap of a sliding bridge with both saloon floors.
+	var extension := 1.27+.45*sin(minf(angle*3.2,PI*.5))
+	return middle.slerp(outer,.5).scaled_local(Vector3(1,1,extension))
 
 func bend_bellows(part: MeshInstance3D, middle: Basis, outer: Basis, side: float) -> void:
 	var source := part.mesh

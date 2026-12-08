@@ -146,6 +146,8 @@ En provbild av hela vagnen på returspåret avslöjade att ändvagnarnas dörrpa
 
 Godots provbildsläge böjer nu båda bälgarna mellan vagnskorgarnas orienteringar. Ett geometriprov i steg om en grad från −45° till +45° behöll alla 416 trianglar per bälg. Minsta uppmätta triangelyta var 0,000358 m². Bälgarna granskades på returspåret i Godot 4.8 RC 2. Gångplattan visas fortfarande som en stel platta i ledens mittvinkel. Prov av kontakt mellan bälg och kaross, golvets frigång och integrering i den körbara vagnen återstår. [Mätverktyg i Godot](../tools/tram_length_audit.gd). [HÜBNER:s referens för spårvagnsleder](https://www.hubner-group.com/en/products/articulations/articulation-systems-for-trams/).
 
+Gångplattorna i Godots provmodell vrids med leden och förlängs för att överlappa salongsgolven. Det är en visuell approximation av en glidande gångplatta. Ett strålprov från −45° till +45° i steg om en grad fann golv vid samtliga 71 890 provpunkter, inom 0,55 m från ledens mittlinje. Provet gäller golvstöd vid fasta ledvinklar. Interiörbilden från Godot visar fortfarande små öppningar vid gångplattans ytterkanter. Frigång mot bälgar och integration i den körbara vagnen återstår. [Golvprov i Godot](../tools/tram_gangway_floor_audit.gd). [HÜBNER:s ritning av en gångplatta mellan två vagnskorgar](https://patents.google.com/patent/ES2382587T3/en).
+
 ## Containerlastbil med krokväxlare
 
 | Modell | Nu | Delbetyg |

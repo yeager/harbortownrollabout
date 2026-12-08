@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova gångplattornas golvstöd genom fullängdsvagnens båda leder från −45° till +45°. Godot-provet fann golv vid alla provpunkter. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
+
 - [x] Låt fullängdsvagnens ledbälgar följa karosserna i Godots provbildsläge och kontrollera bälgmesharna vid ±45°. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Rätta dörrpanelernas lokala koordinater på fullängdsvagnens ändvagnar. Alla tolv dörrblad provades i rörelse i Blender och verifierades i GLB-importen. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
