@@ -409,6 +409,10 @@ func check() -> void:
 		return
 	parked.transform = original_parking
 	var crossing: Dictionary = lights.tram_crossings.back()
+	if train.full_main == null:
+		fail("The signal scenario must exercise the full-length A35.")
+		return
+	var doors = train.full_main.doors
 	for manual in [false,true]:
 		crossing.stage=lights.Stage.SIDE_STREET
 		crossing.timer=-20
@@ -416,14 +420,20 @@ func check() -> void:
 		train.velocity=7
 		train.dwell=0
 		train.place_sections()
-		for i in 120: train.advance(.1, manual, 1.0, 0.0)
+		for i in 120:
+			train.advance(.1, manual, 1.0, 0.0)
+			if not a35_closed_at_signal(doors):
+				return
 		var gap: float = crossing.offset-train.distance-lights.BOULEVARD_LINE-train.main_track_envelope().y
 		if absf(gap)>.08 or train.velocity>.01:
 			fail("Tram failed to stop at red, gap %f" % gap)
 			return
 		crossing.stage=lights.Stage.BOULEVARD
 		crossing.timer=0
-		for i in 30: train.advance(.1, manual, 1.0, 0.0)
+		for i in 30:
+			train.advance(.1, manual, 1.0, 0.0)
+			if not a35_closed_at_signal(doors):
+				return
 		if train.velocity<1:
 			fail("Tram failed to restart at green")
 			return
@@ -712,6 +722,17 @@ func finish(game: Node) -> void:
 	await create_timer(.4).timeout
 	print("All six crossings, all eight phases, manual and automatic tram stopping, driver stopping, pedestrian permission and junction clearance verified.")
 	quit()
+
+
+func a35_closed_at_signal(doors: RefCounted) -> bool:
+	if doors._leaves.size() != 12 or doors._step.visible:
+		fail("The full-length A35 must have twelve door leaves and keep its boarding step retracted at a signal.")
+		return false
+	for i in doors._leaves.size():
+		if not doors._leaves[i].position.is_equal_approx(doors._closed[i]):
+			fail("A full-length A35 door opened during a signal stop.")
+			return false
+	return true
 
 
 func check_recorded_rolling_sound(game: Node, train: Node) -> bool:

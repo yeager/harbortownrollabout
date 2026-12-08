@@ -21,6 +21,7 @@
 - [x] Återanvänd A35:s ledbälgsgeometri vid oförändrad ledvinkel. På huvudvarvet återanvändes nätet för den uppmätta bälgen vid 398 av 524 rörelsesteg. [Körprov](../tools/tram_full_main_audit.gd).
 
 - [x] Kontrollera att hela A35-dörröppningen har en plattformskant intill sig. Godot provade ordinarie, förkortade och förskjutna plattformar vid samtliga sex stopp på de båda slingorna. [Plattformsprov](../tools/tram_platform_audit.gd).
+  - Signalprovet i Godot 4.8 RC 2 kontrollerar alla tolv dörrblad och insteget på fullängdsvagnen vid inbromsning, väntan på rött och start på grönt, både med automatisk och manuell körning. Det separata plattformsprovet passerade vid alla sex stopp. Returtåget körde ett helt varv med dörröppning endast mot plattformen vid båda möteshållplatserna. [Signalprovet](../tests/tram_signals.gd) · [Returprovet](../tools/tram_full_return_audit.gd)
 
 - [x] Lys upp A35:s salonger med taklampor och återkastat ljus på väggar, golv och säten. Verifierat i Godot 4.8 RC 2 vid dag- och nattläge på båda tågen. [Körprov](../tools/tram_full_return_audit.gd).
 
