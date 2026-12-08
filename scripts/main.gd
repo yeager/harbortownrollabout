@@ -25,6 +25,7 @@ const Mass := preload("res://vehicles/mass.gd")
 const Semitrailer := preload("res://vehicles/semitrailer.gd")
 const Gait := preload("res://characters/walking_gait.gd")
 const ROAD_HALF := 4.8
+const CENTRAL_SIDEWALK_WIDTH := 2.45
 const TRAM_AVENUE_HALF := 8.4
 # Inside faces of the continuous perimeter wall, in world X/Z.
 const PRACTICE_YARD := Rect2(-130, 89, 64, 40)
@@ -4530,8 +4531,8 @@ func _build_road_network() -> void:
 			var walk_start := start_distance if direction.x != 0 else 7.575
 			var walk_end := end_distance - 7.25 if direction.x == 0 else end_distance
 			var walk_length := walk_end - walk_start
-			var walk := _make_driving_surface("Stone sidewalk", direction.abs() * walk_length + edge.abs() * 2.45 + Vector3.UP * 0.10,
-				direction * (walk_start + walk_length / 2) + edge * side * 6.025 + Vector3.DOWN * 0.07, Color("#aaa899"), true)
+			var walk := _make_driving_surface("Stone sidewalk", direction.abs() * walk_length + edge.abs() * CENTRAL_SIDEWALK_WIDTH + Vector3.UP * 0.10,
+				direction * (walk_start + walk_length / 2) + edge * side * (ROAD_HALF + CENTRAL_SIDEWALK_WIDTH * .5) + Vector3.DOWN * 0.07, Color("#aaa899"), true)
 			walk.material_override = sidewalk_finish
 			var kerb_end := end_distance - ROAD_HALF if direction.x == 0 else end_distance
 			var length := kerb_end - start_distance
@@ -11650,9 +11651,20 @@ func _build_police_yard(station: Node3D) -> void:
 	var yard := Node3D.new()
 	yard.name = "PoliceVehicleYard"
 	station.add_child(yard)
-	_make_driving_surface("Police yard asphalt", Vector3(15.6,.12,11.1), Vector3(0,-.12,-9.85), Color("#535a60"), false, yard)
+	var parking_area := Rect2(-7.8,-15.4,15.6,11.1)
+	var driveway := Rect2(6.475,-15.25,5.15,23.2)
+	var yard_tint := Color("#535a60")
+	var parking_center := parking_area.get_center()
+	_make_driving_surface("Police yard asphalt", Vector3(parking_area.size.x,.12,parking_area.size.y),
+		Vector3(parking_center.x,-.12,parking_center.y), yard_tint, false, yard)
+	for section: Rect2 in [
+		Rect2(parking_area.end.x,driveway.position.y,driveway.end.x-parking_area.end.x,parking_area.end.y-driveway.position.y),
+		Rect2(driveway.position.x,parking_area.end.y,driveway.size.x,driveway.end.y-parking_area.end.y),
+	]:
+		var center := section.get_center()
+		_make_driving_surface("Police driveway", Vector3(section.size.x,.12,section.size.y),
+			Vector3(center.x,-.12,center.y), yard_tint, false, yard)
 	var fence := Color("#4b5961")
-	_make_driving_surface("Police driveway", Vector3(5.15,.12,23.2), Vector3(9.05,-.12,-3.65), Color("#535a60"), false, yard)
 	var drain := Vector3(7.05,-.055,-5.0)
 	var iron := Color("#485157")
 	_make_box("Police yard drain recess",Vector3(.34,.008,.34),
@@ -12211,7 +12223,11 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 	floor_finish.shader = preload("res://environment/fire_bay_floor.gdshader")
 	floor.material_override = floor_finish
 	_register_sheltered_floor(floor)
-	var apron := _make_box("Station apron", Vector3(31.2,.12,4.02), Vector3(7.3,-.084,8.42), Color("#777976"), false, model)
+	var apron_back := 6.41
+	var sidewalk_edge := Vector3(model.global_position.x,0,ROAD_HALF + CENTRAL_SIDEWALK_WIDTH)
+	var apron_front := model.to_local(sidewalk_edge).z
+	var apron := _make_box("Station apron", Vector3(31.2,.12,apron_front-apron_back),
+		Vector3(7.3,-.084,(apron_back+apron_front)*.5), Color("#777976"), false, model)
 	driving_surfaces.append(apron.global_transform * apron.get_aabb())
 	var apron_finish := ShaderMaterial.new()
 	apron_finish.shader = preload("res://environment/fire_station_apron.gdshader")

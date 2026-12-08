@@ -9,6 +9,16 @@ func check_driver() -> void:
 	game._on_vehicle_selected(2)
 	game._start_game()
 	var station: Node3D = game.get_node("Brandstationen")
+	for sample_x in [-36.0, -23.0, -10.0]:
+		for sample_z in [7.15, 7.35]:
+			var layers := 0
+			for floor: AABB in game.driving_surfaces:
+				if absf(floor.end.y + .02) < .008 and Rect2(floor.position.x,floor.position.z,floor.size.x,floor.size.z).has_point(Vector2(sample_x,sample_z)):
+					layers += 1
+			if layers != 1 or absf(game._surface_height(sample_x,sample_z) + .02) > .008:
+				printerr("Gap, step or overlap at the fire station apron: ", Vector2(sample_x,sample_z))
+				quit(1)
+				return
 	if not game.sound_on:
 		game._toggle_sound()
 	if not game.siren_player.playing:

@@ -56,3 +56,7 @@ Gårdsvägen möter betongverkets gård och spannmålsplanen vid deras kanter. V
 ### Entréytorna vid Glasgården och köpcentret
 
 Vid Glasgården möter gångpassagen entréplanens stenläggning och butiksgolvet kant i kant. Köpcentrumets båda entréterrasser och sidogångar slutar vid de angränsande ytorna. Parkeringens asfalt börjar vid främre terrassens kant. Godot kontrollerade höjd och antal ytlager i 14 punkter. Båda automatiska dörrarna öppnade i gångprovet, och tolv parkeringsplatser verifierades. Placeringsrapporten gick från 19 till 9 möjliga överlapp. [Entréer i marknivå i Nackas plan för Sickla köpkvarter](https://infobank.nacka.se/ext/bo_bygga/detaljplaner/laga_kraft/skannade_planer/2008_132.pdf#page=11).
+
+### Brandstationens och polisgårdens anslutningar
+
+Brandstationens körplan slutar vid gångbanans kant. Polisgårdens två asfaltdelar följer parkeringsytans kanter. Godot 4.8 RC 2 kontrollerade höjd och ytöverlapp i tio punkter. Fordonsportar och körvägar provades med brandbil, ambulans och polisbil. Placeringsrapporten gick från nio till sju möjliga överlapp. [Foto av Fjärdhundra brandstations körplan](https://politik.enkoping.se/welcome-sv/namnder-styrelser/kommunstyrelsen/kommunstyrelsen-5-maj-2026/agenda/slutredovisning-nybyggnation-fjardhundra-brandstation-2025-12-15pdf?downloadMode=download#page=1) · [Bild av den belagda polisgården i Flemingsberg](https://www.aftonbladet.se/nyheter/a/gPzPxq/arrestvakt-misshandlad-i-flemingsberg).
