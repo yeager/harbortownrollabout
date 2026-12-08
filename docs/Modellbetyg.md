@@ -5,12 +5,16 @@
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 92/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 20/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 93/100 | Form 23/25, konstruktion 24/25, material 18/20, detaljer 20/20, spelanpassning 8/10 |
 
-Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. Utblåsramarna behöver fortfarande en tunnare profil. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
+Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 
 
 Förardisplayen har ett eget viloläge med nollvisning, hastighetsskala och en medicinsk symbol. Skärmens mittpunkt höjdes 87 mm för att siffran och skalan ska synas ovanför rattnavet. Läget är statiskt eftersom bilen står parkerad. Skärmen granskades från förarplatsen i Godot och sjukhusöverlämningen passerade. Detaljer höjs från 19 till 20 av 20. [Referens för digitala förarinstrument](https://cdn.dealereprocess.org/cdn/servicemanuals/volvo/2020-xc90.pdf#page=90).
+
+De fyra ventilationsutblåsen sitter djupare i instrumentpanelen. Mittutblåsen flyttades in 23 mm och de yttre 10 mm. Metallramens sidokanter är 4 mm tjocka och justerflikarna är mindre. Första kontrollen hittade nära överlappande ytor vid gallrens öppningar. En justering av öppningarna tog bort överlappen. Konstruktion höjs från 23 till 24 av 25. [Referens för vertikala utblås och justerflikar](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90Hybrid_QuickGuide_MY20_ar-SA_TP30917/XC90Hybrid_QuickGuide_MY20_ar-SA_TP30917.pdf#page=34).
+
+Källan innehåller 529 nätdelar. Spelexporten innehåller 73 nätdelar, 36 material och 181 862 trianglar. Blender 5.3 kontrollerade källan och återimporterad GLB utan fel. Källans 24 varningar gäller oanvända materialplatser och dolda kontaktytor. Exportens 132 varningar gäller delade exporthörn, staplade UV-ytor på otexturerade material och dolda kontaktytor. De accepteras för den här exporten. Material- och trådvyer granskades i Blender. Mittpanelen och de yttre utblåsen granskades i Godot 4.8 RC 2, och sjukhusöverlämningen passerade.
 
 ## Släckbil 711
 

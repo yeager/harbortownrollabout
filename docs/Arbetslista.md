@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Försänk akutläkarbilens fyra ventilationsutblås, tunna ut metallramarna och kontrollera källan och spelexporten. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
+
 - [x] Ge akutläkarbilens förardisplay ett läsbart viloläge ovanför rattnavet och prova sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).
 
 - [x] Lägg en textfri kartbild i mittskärmen på akutläkarbilen vid sjukhuset. Granska skärmen i spelet och kör sjukhusöverlämningen. [Modellbedömning](Modellbetyg.md#akutläkarbil-volva-ht-9).

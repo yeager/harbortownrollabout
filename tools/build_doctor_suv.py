@@ -980,25 +980,26 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
         for center,height in [(.144,.220),(.680,.240)]:
             x=side*center;z=1.131 if center<.5 else 1.123
             width=.065 if center<.5 else .075
+            setback=.023 if center<.5 else .010
             cut(dashboard,cube("Dashboard outlet opening",(x,-.70,z),
                                (width-.004,.30,height-.006),None,.004))
-            frame=cube("Dashboard vent metallic rim",(x,-.625,z),
+            frame=cube("Dashboard vent metallic rim",(x,-.625-setback,z),
                        (width,.070,height),alloy,.006,root)
-            cut(frame,cube("Dashboard vent aperture",(x,-.625,z),
-                           (width-.010,.15,height-.014),None,.003))
+            cut(frame,cube("Dashboard vent aperture",(x,-.625-setback,z),
+                           (width-.008,.15,height-.012),None,.003))
             while len(frame.data.materials)>1:frame.data.materials.pop(index=1)
             frame.data.materials.append(vent_plastic)
             frame.data.update()
             for face in frame.data.polygons:
                 face.material_index=0 if face.center.y>=.028 else 1
-            cube("Dashboard vent dark back",(x,-.662,z),
+            cube("Dashboard vent dark back",(x,-.662-setback,z),
                  (width-.005,.018,height-.010),vent_plastic,.004,root)
             count=10
             for index in range(count):
-                blade=cube("Dashboard vent horizontal vane",(x,-.638,z+(index-(count-1)/2)*.019),
-                           (width-.006,.039,.009),vent_plastic,.002,root)
+                blade=cube("Dashboard vent horizontal vane",(x,-.638-setback,z+(index-(count-1)/2)*.019),
+                           (width-.010,.039,.009),vent_plastic,.002,root)
                 blade.rotation_euler.x=.22
-            cube("Dashboard vent adjusting tab",(x,-.609,z),(.028,.023,.017),alloy,.004,root)
+            cube("Dashboard vent adjusting tab",(x,-.609-setback,z),(.023,.021,.014),alloy,.004,root)
     for face in dashboard.data.polygons:face.material_index=0
     while len(dashboard.data.materials)>1:dashboard.data.materials.pop(index=1)
     for side in (-1,1):
