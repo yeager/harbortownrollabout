@@ -442,6 +442,13 @@ func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
 	if absf(bounds.size.z - REFERENCE_LENGTH) > .015:
 		printerr("Pumper exterior length differs from the reference: ", bounds.size.z)
 		return false
+	var body := AABB()
+	for handle: MeshInstance3D in game.vehicle_model.find_children("Shutter handle rubber grip*", "MeshInstance3D", true, false):
+		var handle_bounds := (truck.global_transform.affine_inverse() * handle.global_transform) * handle.get_aabb()
+		body = body.merge(handle_bounds)
+	if absf(body.size.x - 2.550) > .015:
+		printerr("Pumper width across the fitted locker handles differs from the reference: ", body.size.x)
+		return false
 	var tires: Array[Node] = game.vehicle_model.find_children("All terrain tire*", "MeshInstance3D", true, false)
 	if tires.size() != 4:
 		printerr("The two-axle pumper needs four outer tires")
@@ -490,8 +497,8 @@ func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
 	if not is_finite(side_gap) or not is_finite(headroom) or not is_finite(rear_gap):
 		printerr("Could not measure the pumper bay side, roof and rear clearances")
 		return false
-	print("Pumper centre bay: %.3f m length, %.3f m wheelbase, %.3f m side, %.3f m overhead and %.3f m rear clearance." %
-		[bounds.size.z, last_axle - first_axle, side_gap, headroom, rear_gap])
+	print("Pumper centre bay: %.3f m length, %.3f m body width, %.3f m wheelbase, %.3f m side, %.3f m overhead and %.3f m rear clearance." %
+		[bounds.size.z, body.size.x, last_axle - first_axle, side_gap, headroom, rear_gap])
 	return true
 
 func check_ladder_driving_clearance(game, station: Node3D) -> bool:

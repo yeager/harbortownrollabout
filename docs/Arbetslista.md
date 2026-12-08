@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Anpassa släckbil 711:s bredd över skåphandtagen till 2,55 m och mät kaross och garagepassage i spelet. [Modellbedömning](Modellbetyg.md#släckbil-711).
+
 - [x] Förläng släckbil 711:s påbyggnad till referenslängden 8,10 m och verifiera däcken samt mittporten med den uppdaterade modellen. [Modellbedömning](Modellbetyg.md#släckbil-711).
 
 - [x] Mät släckbil 711:s nuvarande längd och kontrollera att referenslängden 8,10 m ryms i brandstationens mittport. [Modellbedömning](Modellbetyg.md#släckbil-711).

@@ -6,6 +6,10 @@ const FORE_ZONE := Vector2(-1.40, .80)
 const AFT_ZONE := Vector2(-3.34, -2.70)
 const FORE_EXTENSION := .345
 const AFT_EXTENSION := .279
+# Width across the fitted locker handles. The cab, mirrors and wheels
+# have their own geometry and are excluded from this adjustment.
+const BODY_WIDTH_SCALE := 2.550 / 2.523
+const BODY_FRONT := .88
 
 static func fit(model: Node3D) -> void:
 	for child in model.get_children():
@@ -27,7 +31,8 @@ static func _fit_part(part: Node3D, parent_to_model: Transform3D) -> void:
 	var local_to_model := parent_to_model * part.transform
 	if part is MeshInstance3D and part.mesh:
 		var bounds: AABB = local_to_model * part.get_aabb()
-		if bounds.position.z >= FORE_ZONE.y:
+		var width_scale := _body_width_scale(bounds)
+		if bounds.position.z >= FORE_ZONE.y and width_scale == 1.0:
 			return
 		var crosses_zone_edge := false
 		for edge: float in [AFT_ZONE.x, AFT_ZONE.y, FORE_ZONE.x, FORE_ZONE.y]:
@@ -36,13 +41,14 @@ static func _fit_part(part: Node3D, parent_to_model: Transform3D) -> void:
 				break
 		if not crosses_zone_edge:
 			var slope := _slope(bounds.get_center().z)
-			var stretch := Transform3D(Basis.from_scale(Vector3(1,1,slope)),
+			var stretch := Transform3D(Basis.from_scale(Vector3(width_scale,1,slope)),
 				Vector3(0,0,_mapped_z(bounds.position.z) - slope * bounds.position.z))
 			part.transform = parent_to_model.affine_inverse() * stretch * local_to_model
 			return
-		_stretch_mesh(part, local_to_model)
+		_stretch_mesh(part, local_to_model, width_scale)
 	elif part.get_child_count() == 0:
 		var center := local_to_model.origin
+		center.x *= _body_width_scale(AABB(center, Vector3.ZERO))
 		center.z = _mapped_z(center.z)
 		part.position = parent_to_model.affine_inverse() * center
 		return
@@ -50,7 +56,15 @@ static func _fit_part(part: Node3D, parent_to_model: Transform3D) -> void:
 		if child is Node3D:
 			_fit_part(child, local_to_model)
 
-static func _stretch_mesh(part: MeshInstance3D, to_model: Transform3D) -> void:
+static func _body_width_scale(bounds: AABB) -> float:
+	if bounds.end.z > BODY_FRONT:
+		return 1.0
+	# Keep the rear axle, wheel covers, mud flaps and their fittings in their track.
+	if bounds.end.y < 1.12 and bounds.position.z >= AFT_ZONE.y and bounds.end.z <= FORE_ZONE.x:
+		return 1.0
+	return BODY_WIDTH_SCALE
+
+static func _stretch_mesh(part: MeshInstance3D, to_model: Transform3D, width_scale: float) -> void:
 	var to_local := to_model.affine_inverse()
 	var source := part.mesh
 	var stretched := ArrayMesh.new()
@@ -63,15 +77,18 @@ static func _stretch_mesh(part: MeshInstance3D, to_model: Transform3D) -> void:
 		for vertex in points.size():
 			var point := to_model * points[vertex]
 			var slope := _slope(point.z)
+			point.x *= width_scale
 			point.z = _mapped_z(point.z)
 			points[vertex] = to_local * point
 			if vertex < normals.size():
 				var normal := to_local.basis.transposed() * normals[vertex]
+				normal.x /= width_scale
 				normal.z /= slope
 				normals[vertex] = (to_model.basis.transposed() * normal).normalized()
 			if vertex * 4 + 3 < tangents.size():
 				var offset := vertex * 4
 				var tangent := to_model.basis * Vector3(tangents[offset], tangents[offset + 1], tangents[offset + 2])
+				tangent.x *= width_scale
 				tangent.z *= slope
 				tangent = (to_local.basis * tangent).normalized()
 				tangents[offset] = tangent.x
