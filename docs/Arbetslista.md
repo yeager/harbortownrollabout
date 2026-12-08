@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova fullängdsvagnens fasta boggiavstånd i kurvor på båda spåren. Största provade avståndsfel var 0,287 mm. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
+
 - [x] Forma in karossändarna vid båda lederna och kontrollera att karosserna går fria upp till ±45°. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).
 
 - [x] Prova karossfrigången vid fullängdsvagnens leder. Första provade kontakt vid 13,75° i båda lederna och båda svängriktningarna. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).

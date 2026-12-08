@@ -3,6 +3,9 @@ extends SceneTree
 ## This is an exploratory geometry check, not a dynamic collision test.
 
 const TARGET_LENGTH := 30.8
+const INNER_BOGIE_SPACING := 5.70
+const HINGE_OFFSET := 5.35
+const HINGE_TO_OUTER_BOGIE := 4.25
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -34,6 +37,7 @@ func run() -> void:
 		var max_angle := 0.0
 		var full_joint_angle := 0.0
 		var full_joint_location := Vector3.ZERO
+		var maximum_spacing_error := 0.0
 		var tightest_position := Vector3.ZERO
 		var overlapping_stations: Dictionary[String, bool] = {}
 		var span := route.get_baked_length()
@@ -43,11 +47,19 @@ func run() -> void:
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
 			var second: Transform3D = tram._tram_car_pose(route,offset-spacing,half_wheelbase)
 			var angle := first.basis.z.angle_to(second.basis.z)
-			var middle: Transform3D = tram._tram_car_pose(route,offset,2.85)
+			var half_arc := inner_bogie_half_arc(route,offset,span)
+			var front := sample_track(route,offset+half_arc,span)
+			var rear := sample_track(route,offset-half_arc,span)
+			var middle_center := (front+rear)*.5
+			var middle_forward := rear.direction_to(front)
+			maximum_spacing_error = maxf(maximum_spacing_error,
+				absf(front.distance_to(rear)-INNER_BOGIE_SPACING))
 			for side: float in [-1.0,1.0]:
-				var middle_axis := -middle.basis.z * side
-				var hinge := middle.origin + middle_axis * 5.35
-				var bogie := sample_at_distance(route,offset,hinge,side,4.25)
+				var middle_axis := middle_forward * side
+				var hinge := middle_center + middle_axis * HINGE_OFFSET
+				var bogie := outer_bogie_point(route,offset,span,hinge,side)
+				maximum_spacing_error = maxf(maximum_spacing_error,
+					absf(bogie.distance_to(hinge)-HINGE_TO_OUTER_BOGIE))
 				var end_axis := (bogie-hinge).normalized()
 				var full_angle := middle_axis.angle_to(end_axis)
 				if full_angle > full_joint_angle:
@@ -68,8 +80,12 @@ func run() -> void:
 			"Main route" if route == tram.track else "Return route",
 			span,rad_to_deg(max_angle),tightest_position,minimum_platform_gap,overlapping_stations.keys()])
 
-		print("Four-bogie layout: joint %.1f degrees near %s" % [
-			rad_to_deg(full_joint_angle),full_joint_location])
+		print("Four-bogie layout: joint %.1f degrees near %s; maximum spacing error %.3f mm" % [
+			rad_to_deg(full_joint_angle),full_joint_location,maximum_spacing_error*1000])
+		if maximum_spacing_error > .001:
+			push_error("A full-length tram bogie did not reach its fixed mounting distance.")
+			quit(1)
+			return
 
 	var main_route: Curve3D = tram.track
 	var return_route: Curve3D = tram.return_track
@@ -97,20 +113,37 @@ func run() -> void:
 	print("Opposing end-car footprints: smallest separating projection %.3f m near %s" % [meeting_gap,meeting_location])
 	game._finish_quit(false)
 
-# The end body shares the hinge with the middle body. Place its bogie
-# on the rail at the model's fixed hinge-to-bogie distance.
-func sample_at_distance(route: Curve3D, offset: float, hinge: Vector3,
-		direction: float, distance: float) -> Vector3:
-	var lower := 5.35
-	var upper := 15.0
+func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:
+	return route.sample_baked(fposmod(offset,span))
+
+# Arc distance is longer than the fixed bogie spacing on a bend.
+func inner_bogie_half_arc(route: Curve3D, offset: float, span: float) -> float:
+	var lower := INNER_BOGIE_SPACING*.5
+	var upper := HINGE_OFFSET
 	for iteration in 16:
 		var step := (lower+upper)*.5
-		var point := route.sample_baked(fposmod(offset+direction*step,route.get_baked_length()))
-		if point.distance_to(hinge) < distance:
+		var forward := sample_track(route,offset+step,span)
+		var backward := sample_track(route,offset-step,span)
+		if forward.distance_to(backward) < INNER_BOGIE_SPACING:
 			lower = step
 		else:
 			upper = step
-	return route.sample_baked(fposmod(offset+direction*(lower+upper)*.5,route.get_baked_length()))
+	return (lower+upper)*.5
+
+# The end body shares the hinge with the middle body. Place its bogie
+# on the rail at the model's fixed hinge-to-bogie distance.
+func outer_bogie_point(route: Curve3D, offset: float, span: float,
+		hinge: Vector3, direction: float) -> Vector3:
+	var lower := HINGE_OFFSET
+	var upper := 15.0
+	for iteration in 16:
+		var step := (lower+upper)*.5
+		var point := sample_track(route,offset+direction*step,span)
+		if point.distance_to(hinge) < HINGE_TO_OUTER_BOGIE:
+			lower = step
+		else:
+			upper = step
+	return sample_track(route,offset+direction*(lower+upper)*.5,span)
 
 func projected_gap(first: Transform3D, first_size: Vector2, second: Transform3D, second_size: Vector2) -> float:
 	var offset := second.origin-first.origin
