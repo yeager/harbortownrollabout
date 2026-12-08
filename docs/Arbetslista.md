@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Modellera fullängdsvagnens fyra boggier med åtta hjulaxlar. Godot verifierade rotationsnoderna och spårvidden i provexporten. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Modellera den första fullängdskarossen i Blender. Tre vagnskorgar och måtten 30,80 × 2,65 m verifierades i Godot. [Kaross i full längd](Modellbetyg.md#kaross-i-full-längd).
 - [x] Öka avståndet mellan spåren utanför plattformarna och förläng övergångarna. Provet med långa ändvagnar visar positiv separationsprojektion vid möte. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 - [x] Bredda returspårets fyra grundkurvor och mät frigången för två långa provvagnar. Den återstående möteskonflikten minskade till cirka 18 cm i provet. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).

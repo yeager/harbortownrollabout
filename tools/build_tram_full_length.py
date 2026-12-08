@@ -7,7 +7,7 @@ import bmesh
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_vehicles import SOURCE_DIR, clear_scene, material
+from build_vehicles import SOURCE_DIR, clear_scene, cube, cylinder, material
 
 LENGTH = 30.8
 WIDTH = 2.65
@@ -118,5 +118,70 @@ make_section("Centre body", 0.0, [
 make_section("Trailing cab body", -section_center, [
     (-y, width, -rake) for y, width, rake in reversed(front_stations)
 ], -1)
+
+def empty(name, parent=None, location=(0.0, 0.0, 0.0)):
+    node = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(node)
+    node.parent = parent
+    node.location = location
+    return node
+
+
+def build_bogie():
+    """Model a powered two-axle bogie at the local rail origin."""
+    bogie = empty("Leading motor bogie")
+    steel = material("Bogie cast steel", (0.105, 0.126, 0.137), 0.54, 0.56)
+    bright = material("Wheel machined steel", (0.40, 0.45, 0.46), 0.76, 0.32)
+    brake = material("Brake caliper enamel", (0.28, 0.10, 0.047), 0.12, 0.57)
+    cube("Bogie transom", (0, 0, 0.44), (1.68, 0.44, 0.21), steel, 0.04, bogie)
+    for side in (-1, 1):
+        cube("Bogie side frame", (side * 0.78, 0, 0.44),
+             (0.19, 2.03, 0.20), steel, 0.04, bogie)
+        cylinder("Secondary suspension pad", (side * 0.67, 0, 0.574),
+                 0.16, 0.08, dark, False, 24, bogie)
+        cube("Bogie bolster plate", (side * 0.67, 0, 0.624),
+             (0.35, 0.43, 0.035), steel, 0.012, bogie)
+
+    for signed_axle in (-1, 1):
+        axle_y = signed_axle * 0.90
+        axle = empty("TramWheelset", bogie)
+        cylinder("Axle shaft", (0, 0, 0), 0.062, 1.73, steel, True, 24, axle)
+        for side in (-1, 1):
+            cylinder("Wheel tread", (side * 0.7175, 0, 0), 0.315, 0.136, bright, True, 40, axle)
+            cylinder("Inner flange", (side * 0.647, 0, 0), 0.334, 0.032, bright, True, 40, axle)
+            cylinder("Wheel hub", (side * 0.793, 0, 0), 0.125, 0.046, steel, True, 24, axle)
+            cylinder("Brake disc", (side * 0.544, 0, 0), 0.165, 0.033, bright, True, 32, axle)
+            cylinder("Primary suspension pad", (side * 0.88, axle_y, 0.461),
+                     0.087, 0.132, dark, False, 24, bogie)
+            cube("Axlebox", (side * 0.90, axle_y, 0.35),
+                 (0.13, 0.23, 0.25), steel, 0.035, bogie)
+            cube("Brake caliper saddle", (side * 0.55, axle_y - signed_axle * 0.14, 0.345),
+                 (0.13, 0.12, 0.12), brake, 0.017, bogie)
+        axle.location = (0, axle_y, 0.315)
+    return bogie
+
+
+def copy_bogie(source, name):
+    """Reuse the bogie meshes while keeping independent rolling transforms."""
+    bogie = empty(name)
+    copies = {source: bogie}
+    for child in source.children_recursive:
+        duplicate = child.copy()
+        bpy.context.collection.objects.link(duplicate)
+        duplicate.parent = copies[child.parent]
+        copies[child] = duplicate
+    return bogie
+
+
+master_bogie = build_bogie()
+bogies = [
+    master_bogie,
+    copy_bogie(master_bogie, "Forward centre motor bogie"),
+    copy_bogie(master_bogie, "Rear centre motor bogie"),
+    copy_bogie(master_bogie, "Trailing motor bogie"),
+]
+# The foremost outer bogie is 5.8 m from the nose. Inner centres are provisional.
+for bogie, y in zip(bogies, (9.6, 2.85, -2.85, -9.6)):
+    bogie.location.y = y
 
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "TramFullLength.blend"))
