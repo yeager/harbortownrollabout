@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] Kontrollera fullängdsvagnens faktiska karossytor vid Verkstadstorgets plattform. Fyrboggiprovet med omslutande rektanglar visar överlapp på båda spåren. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
+
 - [x] Prova fullängdsvagnens fasta boggiavstånd i kurvor på båda spåren. Största provade avståndsfel var 0,287 mm. [Vagnslängd och bana](Modellbetyg.md#vagnslängd-och-bana).
 
 - [x] Forma in karossändarna vid båda lederna och kontrollera att karosserna går fria upp till ±45°. [Modellbedömning](Modellbetyg.md#kaross-i-full-längd).

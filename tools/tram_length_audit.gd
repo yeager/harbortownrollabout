@@ -6,6 +6,8 @@ const TARGET_LENGTH := 30.8
 const INNER_BOGIE_SPACING := 5.70
 const HINGE_OFFSET := 5.35
 const HINGE_TO_OUTER_BOGIE := 4.25
+const FULL_BODY_WIDTH := 2.65
+const END_BODY_REACH := TARGET_LENGTH*.5-HINGE_OFFSET
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -42,6 +44,9 @@ func run() -> void:
 		var overlapping_stations: Dictionary[String, bool] = {}
 		var span := route.get_baked_length()
 		var minimum_platform_gap := INF
+		var full_platform_gap := INF
+		var closest_full_station := ""
+		var closest_full_offset := 0.0
 		for sample in ceili(span*4):
 			var offset := sample*.25
 			var first: Transform3D = tram._tram_car_pose(route,offset,half_wheelbase)
@@ -54,6 +59,8 @@ func run() -> void:
 			var middle_forward := rear.direction_to(front)
 			maximum_spacing_error = maxf(maximum_spacing_error,
 				absf(front.distance_to(rear)-INNER_BOGIE_SPACING))
+			var full_footprints: Array[Transform3D] = [
+				Transform3D(Basis.looking_at(middle_forward),middle_center)]
 			for side: float in [-1.0,1.0]:
 				var middle_axis := middle_forward * side
 				var hinge := middle_center + middle_axis * HINGE_OFFSET
@@ -61,10 +68,23 @@ func run() -> void:
 				maximum_spacing_error = maxf(maximum_spacing_error,
 					absf(bogie.distance_to(hinge)-HINGE_TO_OUTER_BOGIE))
 				var end_axis := (bogie-hinge).normalized()
+				full_footprints.append(Transform3D(Basis.looking_at(end_axis),
+					hinge+end_axis*END_BODY_REACH*.5))
 				var full_angle := middle_axis.angle_to(end_axis)
 				if full_angle > full_joint_angle:
 					full_joint_angle = full_angle
 					full_joint_location = hinge
+			# Include the joint gap in these rectangular envelopes. This
+			# deliberately encloses the tapered ends of the actual shells.
+			for body in full_footprints.size():
+				var reach := HINGE_OFFSET*2 if body == 0 else END_BODY_REACH
+				for i in platform_poses.size():
+					var gap := projected_gap(full_footprints[body],
+						Vector2(FULL_BODY_WIDTH,reach),platform_poses[i],platform_sizes[i])
+					if gap < full_platform_gap:
+						full_platform_gap = gap
+						closest_full_station = tram.STATION_NAMES[i]
+						closest_full_offset = offset
 			if angle > max_angle:
 				max_angle = angle
 				tightest_position = first.origin.lerp(second.origin,.5)
@@ -82,6 +102,8 @@ func run() -> void:
 
 		print("Four-bogie layout: joint %.1f degrees near %s; maximum spacing error %.3f mm" % [
 			rad_to_deg(full_joint_angle),full_joint_location,maximum_spacing_error*1000])
+		print("Four-bogie platform envelope: %.3f m at %s, route offset %.2f m" % [
+			full_platform_gap,closest_full_station,closest_full_offset])
 		if maximum_spacing_error > .001:
 			push_error("A full-length tram bogie did not reach its fixed mounting distance.")
 			quit(1)
