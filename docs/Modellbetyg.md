@@ -13,11 +13,11 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Stadsbuss 74 | 93/100 | Form 23/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
+| Stadsbuss 74 | 94/100 | Form 24/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
 
-Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Bakhörnen har fortfarande hårda övergångar och takkåpan har en förenklad profil. Form får 23/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
+Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Takkåpan har en lägre välvd mitt och sluttande ändar. Bakhörnen har fortfarande hårda övergångar. Form får 24/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
 
-Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage och takkåpans ventilationsdetaljer har utrymme för ytterligare formarbete. Detaljer får 19/20.
+Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage och ventilationsgallrens djup har utrymme för ytterligare detaljarbete. Detaljer får 19/20.
 
 Spelanpassning får 10/10 efter kontroll av bussrutten, passagerarna, förarvyn, dörrarna och återupptagning av sparad rutt. Kupén har även en markerad plats för rullstol eller barnvagn med ett vadderat ryggstöd, räcke och golvsymbol. Fordonsprovet kontrollerar att säten, stolsunderreden, stolpar och hjulhus lämnar en uppställningsyta på 66 × 130 cm fri på körbar och parkerad buss.
 
@@ -28,6 +28,8 @@ Strålkastarhusen har avsmalnande ytterhörn och fasade kanter som följer front
 Den främre stötfångaren löper från dragögleluckan ut till båda karosshörnen i ett sammanhängande nät. De två reflexerna sitter i de rundade hörnpartierna. Ruttestet kontrollerar att dragögleluckan möter det synliga nätets yta på spelarbussen, depåbussen och trafikbussen. [Reservdelsbilder på stötfångarhörnen](https://autoline.info/-/sale/bumpers/bus/Scania/Citywide--22050915153646542200).
 
 Den lackerade frontpanelen har en obruten övre profil under vindrutan och rundade ytterkanter som viker in mot karosssidorna. Närbilder rakt och snett framifrån i Godot visar hur panelen möter stötfångare, strålkastarhus och vindrutans nederkant. Ruttestet kontrollerar att serviceluckans fyra fogar följer panelens yta på spelarbussen, depåbussen och trafikbussen. [Frontstudie i OmniBusRevue](https://www.omnibusrevue.de/mediathek/scania-citywide-lf-2554097).
+
+Takkåpans högsta punkt sänktes cirka åtta centimeter. Framänden har en lång sluttning och bakänden en kortare rundning. De två serviceluckorna och de fyra sidogallren passades in mot den nya ytan. Formen granskades snett uppifrån och från gatan i Godot. Ruttestet kontrollerar att sidogallren och serviceluckornas tätningar möter kåpan på alla tre bussvarianter. [Takutrustning på referensbussen](https://transport-logistika.cz/testy/testy-autobusu/scania-citywide-lf-cng-ciste-tise-a-pohodlne/).
 
 ## Akutläkarbil Volva HT-9
 

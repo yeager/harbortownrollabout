@@ -802,7 +802,7 @@ func check_front_panel_fittings(body: Node3D) -> bool:
 	if not bumper or not original or original.visible or not seam or not cover or not notch:
 		printerr("A bus variant is missing its front towing eye cover or fitting")
 		return false
-	if not front_panel_meets_fitting(bumper, seam, .005):
+	if not mesh_meets_fitting(bumper, seam.global_position, Vector3.BACK*.005):
 		printerr("A bus towing eye cover is not attached to its front bumper")
 		return false
 	var apron := body.find_child("Sculpted red front apron", true, false) as MeshInstance3D
@@ -811,18 +811,34 @@ func check_front_panel_fittings(body: Node3D) -> bool:
 		printerr("A bus variant is missing its front apron or service hatch")
 		return false
 	for edge: MeshInstance3D in hatch_edges:
-		if not front_panel_meets_fitting(apron, edge, .008):
+		if not mesh_meets_fitting(apron, edge.global_position, Vector3.BACK*.008):
 			printerr("A bus service hatch edge is detached from the front apron")
+			return false
+	return check_roof_fairing(body)
+
+func check_roof_fairing(body: Node3D) -> bool:
+	var fairing := body.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
+	var vents := body.find_children("Roof fairing vent*", "MeshInstance3D", true, false)
+	var lids := body.find_children("Roof service gasket*", "MeshInstance3D", true, false)
+	if fairing == null or vents.size() != 4 or lids.size() != 2:
+		printerr("A bus variant is missing its roof fairing fittings")
+		return false
+	for vent: MeshInstance3D in vents:
+		if not mesh_meets_fitting(fairing, vent.global_position, Vector3.RIGHT*.015):
+			printerr("A roof vent is detached from the fairing")
+			return false
+	for gasket: MeshInstance3D in lids:
+		if not mesh_meets_fitting(fairing, gasket.to_global(gasket.get_aabb().get_center()), Vector3.UP*.020):
+			printerr("A roof service gasket is detached from the fairing")
 			return false
 	return true
 
-func front_panel_meets_fitting(panel: MeshInstance3D, fitting: MeshInstance3D, tolerance: float) -> bool:
-	var center := panel.to_local(fitting.global_position)
+func mesh_meets_fitting(panel: MeshInstance3D, global_center: Vector3, reach: Vector3) -> bool:
+	var center := panel.to_local(global_center)
 	var faces := panel.mesh.get_faces()
 	for index in range(0,faces.size(),3):
 		var hit: Variant = Geometry3D.segment_intersects_triangle(
-			center+Vector3.BACK*tolerance,center+Vector3.FORWARD*tolerance,
-			faces[index],faces[index+1],faces[index+2])
+			center+reach,center-reach,faces[index],faces[index+1],faces[index+2])
 		if hit != null:
 			return true
 	return false
