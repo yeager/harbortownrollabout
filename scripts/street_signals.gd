@@ -312,6 +312,13 @@ func _fit_vehicle_signal_mast(mast: Node3D) -> void:
 	var collar: MeshInstance3D = world._tube_between(foot,Vector3.UP*.018,Vector3.UP*.053,.081,zinc)
 	collar.name = "Signal foundation collar"
 
+func _signal_polycarbonate(base: StandardMaterial3D) -> ShaderMaterial:
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://environment/signal_polycarbonate.gdshader")
+	finish.set_shader_parameter("polymer_color", base.albedo_color)
+	finish.set_shader_parameter("polymer_roughness", base.roughness)
+	return finish
+
 func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
 	var world := get_parent()
 	var steel: StandardMaterial3D = world._material(Color("#a2aaa6"), .44)
@@ -390,6 +397,8 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 			Vector3(.163,.148,-.012), Vector3(.154,.143,-.003),
 		],.021)
 		cover_mesh.surface_set_material(0,get_parent()._material(Color("#343a3a"),.56))
+		housing_finish = _signal_polycarbonate(housing_mesh.surface_get_material(0))
+		cover_finish = _signal_polycarbonate(cover_mesh.surface_get_material(0))
 		cover_seal_mesh = _moulded_signal_shell([
 			Vector3(.151,.140,-.032), Vector3(.158,.146,-.032),
 			Vector3(.160,.148,-.028), Vector3(.157,.145,-.024),
@@ -405,11 +414,13 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
 		housing.name = "Signal housing %d" % j
 		housing.position = pos
 		housing.mesh = housing_mesh
+		housing.material_override = housing_finish
 		mast.add_child(housing)
 		var cover := MeshInstance3D.new()
 		cover.name = "Signal service cover %d" % j
 		cover.position = pos
 		cover.mesh = cover_mesh
+		cover.material_override = cover_finish
 		mast.add_child(cover)
 		var seal := MeshInstance3D.new()
 		seal.name = "Signal cover seal %d" % j
@@ -478,6 +489,8 @@ var mount_bolt_mesh: CylinderMesh
 var mount_washer_mesh: CylinderMesh
 var cover_mesh: ArrayMesh
 var cover_seal_mesh: ArrayMesh
+var housing_finish: ShaderMaterial
+var cover_finish: ShaderMaterial
 
 func _make_visor() -> ArrayMesh:
 	var surface := SurfaceTool.new()

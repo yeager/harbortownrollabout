@@ -13,11 +13,13 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Trafikljus med tre ljusfält | 97/100 | Silhuett 97/100, proportioner 97/100, material 93/100, exteriöra detaljer 98/100, funktion 100/100 |
+| Trafikljus med tre ljusfält | 98/100 | Silhuett 97/100, proportioner 97/100, material 97/100, exteriöra detaljer 98/100, funktion 100/100 |
 
 Betyget är avrundat från det oviktade medlet, med samma skala som den tidigare bedömningen på 87/100. De tre separata signalhusen har rundade hörn och en svagt avsmalnande baksida. Serviceluckornas fasade kanter möter husen vid flänsen. Formgjuten plast, fästringar och signalglas går att skilja åt även snett från sidan. Stolpbeslagen har rundade kanter och synliga fästen. Vägsignalernas öppningar är nu 200 mm, som i produktreferensen. Stolparna är runda, med eget metallmaterial. Signalhus och luckor har separata matta plastmaterial. En formad mörk gummilist fyller skarven runt varje servicelucka. Tätningen granskades från sidan i Godot, och signalprovet verifierar att den möter både hus och lucka. [Produktbilder och datablad för gummitätning och formgjuten plast](https://www.mccain-inc.com/products/signals/traffic-signals/traffic-signal-housings). [Datablad med front-, sido- och bakbilder](https://www.ledochled.se/produkter/trafiksignal/PRO_200_hus/Datablad_TP200x3D.pdf#page=1).
 
-Serviceluckornas gångjärn har tre separata ledöron per gångjärn och synliga ståltappar. På motsatt sida sitter ett öglelås med vingmutter och separata fästen på huset och luckan. Båda sidorna granskades i närbild i Godot 4.8 RC 2, och signalprovet passerade. Plastytornas struktur och övergångarna kring beslagen har utrymme för ytterligare förfining. [Datablad för gångjärn och öglelås](https://www.mccain-inc.com/hubfs/Collateral/Cut%20Sheets/Signals/Traffic%20Signals/Traffic%20Signal%20Housing.pdf#page=2).
+Serviceluckornas gångjärn har tre separata ledöron per gångjärn och synliga ståltappar. På motsatt sida sitter ett öglelås med vingmutter och separata fästen på huset och luckan. Båda sidorna granskades i närbild i Godot 4.8 RC 2, och signalprovet passerade. Övergångarna kring beslagen kan rundas ytterligare. [Datablad för gångjärn och öglelås](https://www.mccain-inc.com/hubfs/Collateral/Cut%20Sheets/Signals/Traffic%20Signals/Traffic%20Signal%20Housing.pdf#page=2).
+
+Signalhus och luckor har nu en fin struktur som varierar färg och glans i den formgjutna plasten. Kornigheten tonas ned när den blir mindre än en bildpunkt. Närbild och köravstånd granskades i Godot 4.8 RC 2, och hela signalprovet passerade. [Produktfoto av signalhus i mörk polykarbonat](https://www.fortrantraffic.com/products/polycarbonate-traffic-signal).
 
 Fram- och baksidan granskades i Godot 4.8 RC 2. Signalprovet verifierade de nya husens passning på fyra stolpar och körde igenom de sex signalstegen för övergångsställena. Utryckningstestet passerade. Det fullständiga signalprovet passerade efter att bärgningens avlämningsskylt flyttades från kanten av Sjömackens förgård till gräsremsan.
 

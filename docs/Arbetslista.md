@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Ge signalhus och luckor en fin struktur som tonas ned med avstånd. Granska materialet i närbild och från körbanan. [Modellbedömning 98/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Modellera serviceluckornas gångjärn med separata ledöron och ståltappar samt öglelås med vingmutter. Granska båda sidor i Godot och kör signalprovet. [Modellbedömning 97/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Modellera serviceluckornas slutna gummitätningar och skilj plastens glans från gummits. Kontrollera passningen och signalväxlingen i Godot. [Modellbedömning 96/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
 - [x] Ge trafikljusen runda stålstolpar på 114 mm och separata betongfundament med metallkrage. [Modellbedömning 95/100](Modellbetyg.md#trafikljus-med-tre-ljusfält).
