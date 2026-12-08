@@ -919,7 +919,7 @@ func _build_full_main_train() -> void:
 		var deck := station.get_node("Island platform") as MeshInstance3D
 		stops[index] = _full_station_offset(index)
 		train.place(track, stops[index], span)
-		var doors := train.doors.doorway_centers_toward(deck.global_position)
+		var doors := train.doors.doorway_centers_at(deck)
 		for door in doors.size():
 			var door_z := station.to_local(doors[door]).z
 			for side in [-1, 1]:
@@ -1012,7 +1012,7 @@ func _build_full_return_train() -> bool:
 		var station := stations[MEETING_STATIONS[index]]
 		var deck := station.get_node("Island platform") as MeshInstance3D
 		train.place(return_track, return_stops[index], span)
-		var centers := train.doors.doorway_centers_toward(deck.to_global(deck.get_aabb().get_center()))
+		var centers := train.doors.doorway_centers_at(deck)
 		for door in centers.size():
 			var door_z := station.to_local(centers[door]).z
 			for side in [-1, 1]:
@@ -1501,7 +1501,7 @@ func crosses_boarding_edge(start: Vector3, finish: Vector3) -> bool:
 	if stop < 0 or platform_at(start) != stop: return false
 	if full_main != null:
 		var deck := stations[stop].get_node("Island platform") as MeshInstance3D
-		for center in full_main.doors.doorway_centers_toward(deck.global_position):
+		for center in full_main.doors.doorway_centers_at(deck):
 			var platform := stations[stop]
 			var before := platform.to_local(start)
 			var after := platform.to_local(finish)

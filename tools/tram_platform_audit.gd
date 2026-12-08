@@ -122,6 +122,32 @@ func run() -> void:
 						push_error("Incorrect full-length door state at " + tram.STATION_NAMES[station_index])
 						quit(1)
 						return
+			# Model a shortened platform that still reaches the middle door, and
+			# a separate deck on the correct side but beyond the train.
+			var short_deck := MeshInstance3D.new()
+			short_deck.mesh = deck.mesh
+			deck.get_parent().add_child(short_deck)
+			short_deck.transform = deck.transform
+			short_deck.scale.z *= .42
+			for displacement in [0.0, 60.0]:
+				short_deck.global_position = deck.global_position + deck.global_basis.z.normalized() * displacement
+				train.doors.pose(route, offset, offset, 0.0, short_deck, 1.0)
+				var expected_open := 2 if displacement == 0.0 else 0
+				var open_leaves := 0
+				for leaf: Node3D in closed:
+					if leaf.position.is_equal_approx(closed[leaf]):
+						continue
+					if leaf.get_parent() != train.cars[0]:
+						push_error("A door opened beyond the shortened platform at " + tram.STATION_NAMES[station_index])
+						quit(1)
+						return
+					open_leaves += 1
+				if open_leaves != expected_open or bridge.visible != (expected_open > 0) \
+						or train.doors.doorway_centers_at(short_deck).size() != (1 if expected_open > 0 else 0):
+					push_error("Wrong doors or step at a shortened or displaced platform.")
+					quit(1)
+					return
+			short_deck.free()
 			var approach := platform_pose.affine_inverse()
 			var values: Array[String] = []
 			for body in CAR_NAMES.size():
@@ -150,6 +176,7 @@ func run() -> void:
 					CAR_NAMES[body], absf(sill.x - lip), sill.y - bounds.end.y, distance_from_end])
 			print("%s %s at %.2f m: %s" % [
 				"Return" if returning else "Main", tram.STATION_NAMES[station_index], offset, " | ".join(values)])
+	print("Verified doors and step at shortened and displaced platforms on both tracks.")
 	print("Verified full extension and retraction for %d central platform doors." % bridge_checks)
 	game._finish_quit(false)
 

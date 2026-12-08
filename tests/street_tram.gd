@@ -74,7 +74,7 @@ func verify() -> void:
 		train.advance(1, false, 0.0, 0.0)
 		var station: Node3D = train.stations[stop]
 		var deck: MeshInstance3D = station.get_node("Island platform")
-		for center: Vector3 in train.full_main.doors.doorway_centers_toward(deck.global_position):
+		for center: Vector3 in train.full_main.doors.doorway_centers_at(deck):
 			var z := station.to_local(center).z
 			for approach in [-1, 1]:
 				var doorway := station.to_global(Vector3(1.47, .29, z))

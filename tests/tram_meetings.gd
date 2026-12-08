@@ -103,7 +103,7 @@ func verify() -> void:
 				if chevrons.size() != tram.return_sections.size() * 2:
 					fail("Expected two chevrons at each return door")
 					return
-				for doorway: Vector3 in tram.full_return.doors.doorway_centers_toward(platform.to_global(Vector3(2.81, .29, tram.PLATFORM_CENTER))):
+				for doorway: Vector3 in tram.full_return.doors.doorway_centers_at(platform.get_node("Island platform")):
 					var door_z := platform.to_local(doorway).z
 					var aligned := 0
 					for chevron: MeshInstance3D in chevrons:

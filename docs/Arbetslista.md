@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Kontrollera att hela A35-dörröppningen har en plattformskant intill sig. Godot provade ordinarie, förkortade och förskjutna plattformar vid samtliga sex stopp på de båda slingorna. [Plattformsprov](../tools/tram_platform_audit.gd).
+
 - [x] Lys upp A35:s salonger med taklampor och återkastat ljus på väggar, golv och säten. Verifierat i Godot 4.8 RC 2 vid dag- och nattläge på båda tågen. [Körprov](../tools/tram_full_return_audit.gd).
 
 - [x] Täta gliporna runt A35:s ledgångar. Kontrollerat från salongen i Godot 4.8 RC 2. Båda övergångsgolven klarade provet från −45° till +45°. [Golvprov](../tools/tram_gangway_floor_audit.gd).
