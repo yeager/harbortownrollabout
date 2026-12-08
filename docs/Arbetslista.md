@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Dela vägytorna vid västra stadsdelens tvärgator och spårvägens vändkurvor så att asfalten möter alléns körbanekant. Vägnätet, spårvägen och signalerna verifierades i Godot 4.8 RC 2. [Placeringsgranskning](verification/city-placement-20261208.md#tvärgatorna-mellan-alléerna).
+
 - [x] Sänk passagen genom byggplatsens grind till körbanans nivå. Bulldozerbladet hade 66–68 mm frigång under passagen. Godot-provet kräver nu minst 25 mm och kontrollerar att gångytan bredvid grinden fortfarande går att använda.
 
 - [x] Öppna trottoaren vid betongverkets gula infartspil, flytta lyktstolpen ur körvägen och passa in verksgården och byggplatsens grusplan mot allén. Bulldozern återställs vänd mot utfarten. Godot 4.8 RC 2 verifierade lastning, leverans och sparat kvitto. Byggplatsen, vägnätet och Dax drive-in passerade också. [Placeringsgranskning](verification/city-placement-20261208.md#betongverkets-infart).

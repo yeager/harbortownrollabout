@@ -20,3 +20,8 @@ Betongverkets gårdsyta möter Västra allén vid körbanans kant. Trottoaren so
 Byggplatsens grusplan slutar vid alléns körbanekant och bulldozern vänds mot utfarten vid återställning. Båda anslutningarna granskades i spelvyn. Inventeringen gav sex färre överlappskandidater mellan körbara ytor, från 89 till 83. Byggplatsprovet uppmätte som lägst 17 mm kontakt mellan bulldozerbladet och asfalten vid passage.
 
 En senare kontroll visade att upphöjd gångyta gick tvärs över grinden. Gångbanan slutar nu vid stängseländarna och grusytan fortsätter i nivå med körbanan genom öppningen. Bulldozerbladet hade 66–68 mm frigång över hela passagen i Godot 4.8 RC 2. Den nya lägsta godkända frigången i byggplatsprovet är 25 mm. [Stockholms stads beskrivning av anslutningar över kantsten](https://boende.stockholm/regler-tillstand/infarter-utfarter/).
+
+
+### Tvärgatorna mellan alléerna
+
+Tvärgatornas asfalt slutar vid de anslutande körbanornas kanter. På vardera sidan om spårvägens vändkurvor följer vägskarven den anslutande alléns bredd. Inventeringen gav 36 överlappskandidater för körbara ytor, jämfört med 83 före ändringen. Båda vändkurvorna granskades i spelvyn. En synlig ytskarv vid östra anslutningen återstår. Stadens vägprov kontrollerade 34 korsningar och 51 vägsträckor. Spårvägs- och signalproven passerade. [Region Stockholms illustration av gatukorsning över spårområde](https://www.regionstockholm.se/4a4a13/contentassets/17e162413c004fc692623688c9ada7d4/gestaltningsprogram-tvarbanan-till-helenelund-version-2.0.pdf#page=62).

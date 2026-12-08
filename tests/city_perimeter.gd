@@ -122,8 +122,15 @@ func check_geometry(game) -> void:
 		for sign_value in [-1, 1]:
 			var tip := rect.get_center() + rect.size * axis * .5 * float(sign_value)
 			var nearest: Vector2i = route._nearest(tip)
-			var projection := Geometry2D.get_closest_point_to_segment(tip, route.graph.get_point_position(nearest.x), route.graph.get_point_position(nearest.y))
-			if tip.distance_to(projection) > game.ROAD_HALF + .01:
+			var start: Vector2 = route.graph.get_point_position(nearest.x)
+			var end: Vector2 = route.graph.get_point_position(nearest.y)
+			var projection := Geometry2D.get_closest_point_to_segment(tip, start, end)
+			var half: float = game.ROAD_HALF + .01
+			# Square junction paving can extend diagonally farther than the lane half-width.
+			var junction_size := Vector2(half, half)
+			var inside_junction := Rect2(start-junction_size, junction_size*2).has_point(tip) \
+				or Rect2(end-junction_size, junction_size*2).has_point(tip)
+			if not inside_junction and tip.distance_to(projection) > half:
 				fail("Unconnected asphalt extension at " + str(tip))
 				return
 	var wall := game.get_node("CityPerimeter") as Node3D

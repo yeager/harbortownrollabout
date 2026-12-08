@@ -25,6 +25,7 @@ const Mass := preload("res://vehicles/mass.gd")
 const Semitrailer := preload("res://vehicles/semitrailer.gd")
 const Gait := preload("res://characters/walking_gait.gd")
 const ROAD_HALF := 4.8
+const TRAM_AVENUE_HALF := 8.4
 # Inside faces of the continuous perimeter wall, in world X/Z.
 const PRACTICE_YARD := Rect2(-130, 89, 64, 40)
 const SCHOOL_CAR := 3
@@ -4132,7 +4133,7 @@ func _build_world() -> void:
 	add_child(dax)
 	dax.build(self)
 	AviationMuseum.new().build(self)
-	construction_site.build(self, tram.SOUTH + 8.4)
+	construction_site.build(self, tram.SOUTH + TRAM_AVENUE_HALF)
 	mobile_crane.build(self,ConstructionSite.SITE + Vector3(6.5,0,.4))
 	paving.build(self)
 	concrete_plant.build(self, tram.SOUTH + ROAD_HALF)
@@ -4891,19 +4892,23 @@ func _build_west_district() -> void:
 				strokes.append(Transform3D(Basis.IDENTITY,Vector3(x,-.009,z)))
 	for i in junction_x.size():
 		for j in range(1,junction_z.size()):
-			var block_depth := junction_z[j] - junction_z[j-1]
-			var middle_z := (junction_z[j] + junction_z[j-1]) * .5
-			var median := junction_x[i] == tram.WEST or junction_x[i] == tram.EAST
+			var junction := float(junction_x[i])
+			var median := junction == tram.WEST or junction == tram.EAST
 			var paving_offset := 9.8 if median else 6.2
-			if median:
-				_make_driving_surface("Tram cross street", Vector3(16.8,.12,block_depth),Vector3(junction_x[i],-.077,middle_z), Color.WHITE).material_override = road_finish
 			for side in [-1,1]:
 				if i == junction_x.size()-1: continue
-				# Meet the adjoining avenue pavement at the far edge of its corner.
-				var adjacent_block: float = junction_x[i] + side * 4.8
+				var adjacent_block: float = junction + side * ROAD_HALF
 				var next_to_tram: bool = adjacent_block > tram.WEST and adjacent_block < tram.EAST
-				var walk_from := junction_z[j-1] + (11.2 if next_to_tram and junction_z[j-1] != 0 else 7.6)
-				var walk_to := junction_z[j] - (11.2 if next_to_tram and junction_z[j] != 0 else 7.6)
+				var near_half := TRAM_AVENUE_HALF if next_to_tram and junction_z[j-1] != 0 else ROAD_HALF
+				var far_half := TRAM_AVENUE_HALF if next_to_tram and junction_z[j] != 0 else ROAD_HALF
+				if median:
+					var road_from := junction_z[j-1] + near_half
+					var road_to := junction_z[j] - far_half
+					_make_driving_surface("Tram cross street", Vector3(TRAM_AVENUE_HALF,.12,road_to-road_from),
+						Vector3(junction+side*TRAM_AVENUE_HALF*.5,-.077,(road_from+road_to)*.5),Color.WHITE).material_override = road_finish
+				# Meet the adjoining avenue pavement at the far edge of its corner.
+				var walk_from := junction_z[j-1] + near_half + 2.8
+				var walk_to := junction_z[j] - far_half - 2.8
 				var sidewalk := _make_driving_surface("West side street pavement", Vector3(2.8,.12,walk_to-walk_from), Vector3(junction_x[i]+side*paving_offset,.005,(walk_from+walk_to)*.5), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if i == junction_x.size()-1 or median: continue
@@ -4926,7 +4931,21 @@ func _build_west_district() -> void:
 	_make_driving_surface("West district ground", Vector3(618,.3,CITY_INTERIOR.size.y), Vector3(-369,-.35,CITY_INTERIOR.get_center().y), Color.WHITE).material_override = soil_finish
 	for i in junction_x.size()-1:
 		var x := junction_x[i]
-		_make_driving_surface("Connecting street", Vector3(9.6,.12,92.6), Vector3(x,-.075,-6.5), Color.WHITE).material_override = road_finish
+		if i == 0:
+			# The avenues fill the east half of each intersection.
+			var west_span := Vector2(junction_z[0] - ROAD_HALF, junction_z[2] + ROAD_HALF)
+			_make_driving_surface("Connecting street", Vector3(ROAD_HALF,.12,west_span.y-west_span.x),
+				Vector3(x-ROAD_HALF*.5,-.075,(west_span.x+west_span.y)*.5), Color.WHITE).material_override = road_finish
+			for j in range(1,junction_z.size()):
+				var road_from := junction_z[j-1] + ROAD_HALF
+				var road_to := junction_z[j] - ROAD_HALF
+				_make_driving_surface("Connecting street", Vector3(ROAD_HALF,.12,road_to-road_from),
+					Vector3(x+ROAD_HALF*.5,-.075,(road_from+road_to)*.5), Color.WHITE).material_override = road_finish
+		elif x > tram.WEST and x < tram.EAST:
+			for span: Vector2 in [Vector2(junction_z[0] + TRAM_AVENUE_HALF, -ROAD_HALF),
+					Vector2(ROAD_HALF, junction_z[2] - TRAM_AVENUE_HALF)]:
+				_make_driving_surface("Connecting street", Vector3(ROAD_HALF*2,.12,span.y-span.x),
+					Vector3(x,-.075,(span.x+span.y)*.5), Color.WHITE).material_override = road_finish
 		for z in [-24,17]:
 			for offset in [20,62]:
 				var center := Vector3(x+offset,0,z)
