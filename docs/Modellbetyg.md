@@ -13,9 +13,9 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Stadsbuss 74 | 94/100 | Form 24/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
+| Stadsbuss 74 | 95/100 | Form 25/25, konstruktion 23/25, material 18/20, detaljer 19/20, spelanpassning 10/10 |
 
-Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Takkåpan har en lägre välvd mitt och sluttande ändar. Bakhörnen har fortfarande hårda övergångar. Form får 24/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
+Karossens proportioner, det obrutna fönsterbandet och de tre dörrpartierna ligger nära referenstypen. Den främre stötfångaren svänger nu in mot karossens hörn. Den röda frontpanelen har en jämnare välvning mellan vindrutan och stötfångaren. Takkåpan har en lägre välvd mitt och sluttande ändar. Bakpanelen och den bakre stötfångaren viker mjukt in mot sidorna kring baklyktorna. Form får 25/25. Dörrar, trösklar, ramp, sätesfästen och stolpar bildar en genomarbetad konstruktion. Några övergångar mellan tak, vägg och fönster är fortfarande byggda av raka separata delar. Konstruktion får 23/25.
 
 Röd lack, fönsterreflexer, textilklädsel och halkskyddsgolv är tydligt skilda. Kupén har nu grå väggpaneler innanför karossplåten, med ytstruktur och mörka fönsterlister. Instrumentpanelen har fortfarande jämna, förenklade ytor. Material får 18/20. Yttre belysning, luckor, skyltar och kupéns handräcken är detaljerade. Rattnära reglage och ventilationsgallrens djup har utrymme för ytterligare detaljarbete. Detaljer får 19/20.
 
@@ -30,6 +30,8 @@ Den främre stötfångaren löper från dragögleluckan ut till båda karosshör
 Den lackerade frontpanelen har en obruten övre profil under vindrutan och rundade ytterkanter som viker in mot karosssidorna. Närbilder rakt och snett framifrån i Godot visar hur panelen möter stötfångare, strålkastarhus och vindrutans nederkant. Ruttestet kontrollerar att serviceluckans fyra fogar följer panelens yta på spelarbussen, depåbussen och trafikbussen. [Frontstudie i OmniBusRevue](https://www.omnibusrevue.de/mediathek/scania-citywide-lf-2554097).
 
 Takkåpans högsta punkt sänktes cirka åtta centimeter. Framänden har en lång sluttning och bakänden en kortare rundning. De två serviceluckorna och de fyra sidogallren passades in mot den nya ytan. Formen granskades snett uppifrån och från gatan i Godot. Ruttestet kontrollerar att sidogallren och serviceluckornas tätningar möter kåpan på alla tre bussvarianter. [Takutrustning på referensbussen](https://transport-logistika.cz/testy/testy-autobusu/scania-citywide-lf-cng-ciste-tise-a-pohodlne/).
+
+Den lackerade bakpanelen formar rundade hörn kring bakljusen. En separat grafitgrå stötfångare följer konturen och bär reflexerna. Granskat rakt och snett bakifrån i Godot. Ruttestet kontrollerar passningen för båda lykthusen och båda reflexerna på spelarbussen, depåbussen och trafikbussen. [Reservdelskatalog för bakpanel och stötfångarhörn](https://www.evz-online.dk/catalogs).
 
 ## Akutläkarbil Volva HT-9
 

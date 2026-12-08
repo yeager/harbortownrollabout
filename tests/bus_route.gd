@@ -151,7 +151,7 @@ func check_route() -> void:
 		return
 	if not check_glazing(game, game.vehicle_model) or not check_door_apertures(game.vehicle_model) \
 		or not check_registration(game.vehicle_model) \
-			or not check_front_panel_fittings(game.vehicle_model):
+			or not check_body_fittings(game.vehicle_model):
 		quit(1)
 		return
 	var original_time: int = game.time_mode
@@ -793,7 +793,7 @@ func check_registration(body: Node3D) -> bool:
 		return false
 	return true
 
-func check_front_panel_fittings(body: Node3D) -> bool:
+func check_body_fittings(body: Node3D) -> bool:
 	var bumper := body.find_child("Bus wraparound front bumper", true, false) as MeshInstance3D
 	var original := body.find_child("Bumper", true, false) as MeshInstance3D
 	var seam := body.find_child("Front towing eye cover seam", true, false) as MeshInstance3D
@@ -814,7 +814,25 @@ func check_front_panel_fittings(body: Node3D) -> bool:
 		if not mesh_meets_fitting(apron, edge.global_position, Vector3.BACK*.008):
 			printerr("A bus service hatch edge is detached from the front apron")
 			return false
-	return check_roof_fairing(body)
+	return check_roof_fairing(body) and check_rear_panel_fittings(body)
+
+func check_rear_panel_fittings(body: Node3D) -> bool:
+	var apron := body.find_child("Bus rounded rear apron", true, false) as MeshInstance3D
+	var bumper := body.find_child("Bus wraparound rear bumper", true, false) as MeshInstance3D
+	var lamps := body.find_children("Rear combination lamp housing*", "MeshInstance3D", true, false)
+	var reflectors := body.find_children("Rear reflector gasket*", "MeshInstance3D", true, false)
+	if apron == null or bumper == null or lamps.size() != 2 or reflectors.size() != 2:
+		printerr("A bus variant is missing its rear panel fittings")
+		return false
+	for lamp: MeshInstance3D in lamps:
+		if not mesh_meets_fitting(apron, lamp.global_position, Vector3.BACK*.045):
+			printerr("A rear lamp housing is detached from the apron")
+			return false
+	for reflector: MeshInstance3D in reflectors:
+		if not mesh_meets_fitting(bumper, reflector.global_position, Vector3.BACK*.012):
+			printerr("A rear reflector is detached from the bumper")
+			return false
+	return true
 
 func check_roof_fairing(body: Node3D) -> bool:
 	var fairing := body.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
@@ -887,7 +905,7 @@ func check_traffic_lights(game: Node) -> bool:
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false
 	for body: Node3D in [bus, game.parked_cars[game.BUS]]:
-		if not check_registration(body) or not check_front_panel_fittings(body) or not check_door_floor(body):
+		if not check_registration(body) or not check_body_fittings(body) or not check_door_floor(body):
 			return false
 		var markers := body.find_children("Bus rear upper marker lens*", "MeshInstance3D", true, false)
 		if markers.size() != 2 or not markers.all(func(lens: MeshInstance3D): return lens.material_override == game.bus_rear_marker_finish):

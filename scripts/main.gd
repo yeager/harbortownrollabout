@@ -20039,8 +20039,6 @@ func _bus_front_apron_mesh() -> ArrayMesh:
 		Vector2(1.165,.081), Vector2(1.204,.105), Vector2(1.228,.134),
 		Vector2(1.234,.168), Vector2(1.237,.204), Vector2(1.239,.240),
 	]
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows: Array[PackedVector3Array] = []
 	for section: Vector2 in profile:
 		var row := PackedVector3Array()
@@ -20051,6 +20049,11 @@ func _bus_front_apron_mesh() -> ArrayMesh:
 			row.append(Vector3(signf(index)*offset.x*(1.0-crown*corner*.066),
 				section.x-crown*corner*.071,section.y-offset.y))
 		rows.append(row)
+	return _bus_apron_surface(rows)
+
+func _bus_apron_surface(rows: Array[PackedVector3Array]) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Paint both faces and close the folded edges of the skin.
 	var thickness := Vector3.FORWARD*.015
 	for band in rows.size()-1:
@@ -20082,14 +20085,7 @@ func _bus_front_apron_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
-func _bus_front_bumper_mesh() -> ArrayMesh:
-	# Cross sections give the center tow cover a flat face and turn the ends into the body.
-	var sections := [
-		Vector3(0,.419,5.263),Vector3(.58,.419,5.263),
-		Vector3(.67,.455,5.299),Vector3(.76,.499,5.371),
-		Vector3(.96,.503,5.333),Vector3(1.09,.488,5.307),
-		Vector3(1.17,.458,5.268),Vector3(1.216,.424,5.170),
-	]
+func _bus_bumper_mesh(sections: Array) -> ArrayMesh:
 	var rings: Array[PackedVector3Array] = []
 	for index in range(-sections.size()+1,sections.size()):
 		var section: Vector3 = sections[absi(index)]
@@ -20119,6 +20115,51 @@ func _bus_front_bumper_mesh() -> ArrayMesh:
 			surface.add_vertex(vertex)
 	surface.generate_normals()
 	return surface.commit()
+
+func _fit_bus_rear_panels(model: Node3D) -> void:
+	var shell := model.find_child("Painted bodyshell", true, false) as MeshInstance3D
+	var original_bumper := model.find_child("Bumper_001", true, false) as MeshInstance3D
+	# Imported node naming can retain the Blender suffix.
+	if original_bumper == null:
+		original_bumper = model.find_child("Bumper.001", true, false) as MeshInstance3D
+	if shell == null or original_bumper == null:
+		return
+	var profile := [
+		Vector2(.420,5.235),Vector2(.463,5.255),Vector2(.525,5.253),
+		Vector2(.610,5.220),Vector2(.730,5.215),Vector2(.980,5.220),
+		Vector2(1.230,5.224),Vector2(1.334,5.229),Vector2(1.412,5.232),Vector2(1.457,5.223),
+	]
+	var sweep := [
+		Vector2(0,0),Vector2(.45,0),Vector2(.73,.001),Vector2(.88,.003),
+		Vector2(.98,.007),Vector2(1.06,.013),Vector2(1.125,.023),Vector2(1.174,.047),
+		Vector2(1.211,.081),Vector2(1.232,.119),Vector2(1.238,.155),Vector2(1.239,.195),
+	]
+	var rows: Array[PackedVector3Array] = []
+	for section: Vector2 in profile:
+		var row := PackedVector3Array()
+		for index in range(1-sweep.size(),sweep.size()):
+			var offset: Vector2 = sweep[absi(index)]
+			var shoulder := smoothstep(1.30,1.457,section.x)*pow(offset.x/1.239,5.0)
+			row.append(Vector3(signf(index)*offset.x*(1.0-shoulder*.039),
+				section.x-shoulder*.050,section.y-offset.y))
+		rows.append(row)
+	var apron := MeshInstance3D.new()
+	apron.name = "Bus rounded rear apron"
+	apron.mesh = _bus_apron_surface(rows)
+	apron.rotation.y = PI
+	apron.material_override = shell.get_active_material(0)
+	model.add_child(apron)
+	original_bumper.hide()
+	var bumper := MeshInstance3D.new()
+	bumper.name = "Bus wraparound rear bumper"
+	bumper.mesh = _bus_bumper_mesh([
+		Vector3(0,.433,5.266),Vector3(.58,.433,5.266),Vector3(.80,.450,5.269),
+		Vector3(.99,.455,5.271),Vector3(1.085,.450,5.252),Vector3(1.161,.432,5.204),
+		Vector3(1.206,.414,5.146),Vector3(1.235,.397,5.087),
+	])
+	bumper.rotation.y = PI
+	bumper.material_override = _material(Color("#30383d"),.61)
+	model.add_child(bumper)
 
 func _bus_headlamp_housing_mesh(side: float) -> ArrayMesh:
 	# Positive outline X points towards the outside corner on either side.
@@ -20276,6 +20317,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.name = "%s route row" % part.name
 			part.get_parent().add_child(copy,true)
 			copy.position.z -= .96
+	_fit_bus_rear_panels(model)
 	_fit_bus_roof_fairing(model)
 	_fit_bus_accessible_bay(model)
 	var front_tow_cover := Vector3(.46,.360,5.267)
@@ -20296,7 +20338,14 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		original_bumper.hide()
 	var front_bumper := MeshInstance3D.new()
 	front_bumper.name = "Bus wraparound front bumper"
-	front_bumper.mesh = _bus_front_bumper_mesh()
+	# Cross sections give the center tow cover a flat face and turn the ends into the body.
+	var front_sections := [
+		Vector3(0,.419,5.263),Vector3(.58,.419,5.263),
+		Vector3(.67,.455,5.299),Vector3(.76,.499,5.371),
+		Vector3(.96,.503,5.333),Vector3(1.09,.488,5.307),
+		Vector3(1.17,.458,5.268),Vector3(1.216,.424,5.170),
+	]
+	front_bumper.mesh = _bus_bumper_mesh(front_sections)
 	front_bumper.material_override = _material(Color("#30383d"),.61)
 	model.add_child(front_bumper)
 	var reflector_fastener := _material(Color("#919d9d"),.37)

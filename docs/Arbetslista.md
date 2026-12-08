@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Runda stadsbussens bakpanel och bakre stötfångare och kontrollera passningen kring bakljus och reflexer. [Modellbedömning 95/100](Modellbetyg.md#stadsbuss-74).
 - [x] Sänk och forma stadsbussens takkåpa med rundade ändar. Passa in sidogaller och serviceluckor. [Modellbedömning 94/100](Modellbetyg.md#stadsbuss-74).
 - [x] Välv stadsbussens lackerade frontpanel och kontrollera övergången till vindrutan samt serviceluckans fyra fogar. [Modellbedömning 93/100](Modellbetyg.md#stadsbuss-74).
 - [x] Forma stadsbussens främre stötfångare med rundade hörn och kontrollera reflexer och dragöglelucka. [Modellbedömning 92/100](Modellbetyg.md#stadsbuss-74).
