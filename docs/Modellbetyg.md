@@ -13,7 +13,9 @@ De klädda stolarna, den vinklade mittkonsolen, armstöden och den verifierade s
 
 | Modell | Nu | Delbetyg |
 | --- | ---: | --- |
-| Akutläkarbil Volva HT-9 | 96/100 | Form 24/25, konstruktion 25/25, material 19/20, detaljer 20/20, spelanpassning 8/10 |
+| Akutläkarbil Volva HT-9 | 97/100 | Form 24/25, konstruktion 25/25, material 19/20, detaljer 20/20, spelanpassning 9/10 |
+
+Den körbara akutläkarbilen har förarvy med fri sikt över huven och hastighetsvisning genom rattkransen. Kameran utgår från en gemensam punkt i förarsätet för Axel och Alma. Fordonsprovet verifierade båda profilerna och växling tillbaka till utvändig kamera. Den nya förarvyn höjer spelanpassningen till 9 av 10.
 
 Mittskärmen på bilen vid sjukhuset visar nu en egen kartbild med vatten, gatunät och markerad färdväg. Bilden ligger innanför skärmens befintliga ram och de tre symbolerna kräver ingen översättning. Skärmen är en statisk del av kupén. Den granskades på plats i Godot 4.8 RC 2 och sjukhusöverlämningen passerade. [Senaste helhetsbedömningen](model-reviews/volva-ht9-mirrors-20261207.md) · [Referens för den verkliga bilens stående mittskärm](https://ldgsvccassets.blob.core.windows.net/pdfs/19w46/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887/XC90_TWINENGINE_OwnersManual_MY20_en-US_TP30887.pdf#page=118).
 

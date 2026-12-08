@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg till förarvy i akutläkarbilen med fri sikt genom vindrutan och läsbar hastighetsvisning. Prova kamerabyte för Axel och Alma. [Modellbedömning 97/100](Modellbetyg.md#akutläkarbil-volva-ht-9).
 - [x] Forma containerlastbilens tak och övre bakvägg som ett sammanhängande skal. Granska utsida och förarvy samt mät den verkliga huvudfrigången i spelet. [Modellbedömning 100/100](Modellbetyg.md#containerlastbil-med-krokväxlare).
 - [x] Modellera containerlastbilens hydrauloljetank, verktygsskåp och sidoskyddens infästningar. [Detaljgranskning och referens](model-reviews/containerlastbil.md#sidoutrustning-på-chassit).
 - [x] Modellera containerlastbilens bakre underkörningsskydd med stag och kombinationslyktor. Kontrollera ljusanslutningarna i uppdragsprovet. [Detaljgranskning och referens](model-reviews/containerlastbil.md#bakre-underkörningsskydd-och-lyktor).
