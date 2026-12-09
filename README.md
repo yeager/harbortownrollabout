@@ -26,13 +26,13 @@ Choose the download for your computer. During startup, the bar below the logo fo
 | Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-windows-x64.exe) | Run the installer, choose your language, then open **harbortown** from the Start menu. |
 | Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-macOS-arm64.dmg) | Open the disk image and drag **harbortown** into **Applications**. |
 | Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-macOS-x86_64.dmg) | Open the disk image and drag **harbortown** into **Applications**. |
-| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-x86_64.deb) | Install the package, then open **harbortown** from your apps. |
-| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-x86_64.rpm) | Install the package, then open **harbortown** from your apps. |
+| Ubuntu 22.04+ or Debian 12+ (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10-binaries.2/harbortown-0.1.10-2-x86_64.deb) | Install with `sudo apt install ./harbortown-0.1.10-2-x86_64.deb`, then open **harbortown** from your apps. |
+| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10-binaries.2/harbortown-0.1.10-2-x86_64.rpm) | Install with `sudo dnf install ./harbortown-0.1.10-2-x86_64.rpm`, then open **harbortown** from your apps. |
 | Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
 
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.
 
-On Fedora, the RPM pulls in DejaVu Sans for the shop signs. If you use the portable archive on a minimal Fedora installation, install the `dejavu-sans-fonts` package first.
+The DEB and RPM install the Linux runtime libraries and DejaVu Sans used by the game. Your system's graphics driver provides hardware rendering. If you use the portable archive on a minimal Fedora installation, install `dejavu-sans-fonts` for the shop signs.
 
 ### Steam Deck
 
