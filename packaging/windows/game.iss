@@ -1,10 +1,10 @@
 [Setup]
 AppId=HarborTownRollabout
-AppName=harbortown
+AppName=Harbortown Rollabout
 AppVersion={#GameVersion}
 AppPublisher=Daniel Nylander
 DefaultDirName={localappdata}\Programs\harbortown
-DefaultGroupName=harbortown
+DefaultGroupName=Harbortown Rollabout
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -28,4 +28,4 @@ Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\export\windows\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\harbortown"; Filename: "{app}\harbortown.exe"
+Name: "{group}\Harbortown Rollabout"; Filename: "{app}\harbortown.exe"

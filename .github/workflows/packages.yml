@@ -272,7 +272,7 @@ jobs:
           mkdir "$image"
           ditto -x -k "export/mac/harbortown.zip" "$image"
           python3 packaging/macos/name_app.py "$image"
-          app="$image/harbortown.app"
+          app="$image/Harbortown Rollabout.app"
           test -s "$app/Contents/Resources/icon.icns"
           executable="$app/Contents/MacOS/harbortown"
           install -m 755 "export/mac/godot-$arch" "$executable"
@@ -280,16 +280,17 @@ jobs:
           codesign --force --deep --sign - "$app"
           ln -s /Applications "$image/Applications"
           dmg="dist/harbortown-$VERSION-macOS-$arch.dmg"
-          hdiutil create -volname harbortown -srcfolder "$image" -format UDZO "$dmg"
+          hdiutil create -volname "Harbortown Rollabout" -srcfolder "$image" -format UDZO "$dmg"
           mount="$RUNNER_TEMP/harbortown-$arch"
           mkdir "$mount"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$dmg"
-          app="$mount/harbortown.app"
+          app="$mount/Harbortown Rollabout.app"
           codesign --verify --deep --strict "$app"
           # Finder resolves the executable through the mounted bundle's plist.
           plist="$app/Contents/Info.plist"
           name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")
           test "$name" = harbortown
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$plist")" = "Harbortown Rollabout"
           test -s "$app/Contents/Resources/$name.pck"
           test -s "$app/Contents/Resources/icon.icns"
           test "$(readlink "$mount/Applications")" = /Applications
@@ -336,8 +337,8 @@ jobs:
             cat > "$RUNNER_TEMP/harbortown-release-notes.md" <<EOF
           ## Downloads
 
-          - **Windows x64:** Run the installer and open harbortown from the Start menu.
-          - **macOS:** Choose the DMG for Apple Silicon or Intel and drag harbortown into Applications.
+          - **Windows x64:** Run the installer and open Harbortown Rollabout from the Start menu.
+          - **macOS:** Choose the DMG for Apple Silicon or Intel and drag Harbortown Rollabout into Applications.
           - **Linux and Steam Deck:** Choose the DEB, RPM or portable tar.gz archive. Keep \`harbortown\` and \`harbortown.pck\` together if you use the portable archive.
 
           See \`SHA256SUMS\` to verify the downloads and the [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#readme) for controls and graphics options.

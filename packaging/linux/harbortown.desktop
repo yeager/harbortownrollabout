@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=harbortown
+Name=Harbortown Rollabout
 GenericName=Harbor Town Rollabout
 GenericName[sv]=Full rulle i Sjöstaden
 GenericName[de]=Volle Fahrt in der Hafenstadt
@@ -21,5 +21,5 @@ Exec=harbortown
 Icon=harbortown
 Terminal=false
 Categories=Game;Simulation;
-StartupWMClass=Harbor Town Rollabout
+StartupWMClass=Harbortown Rollabout
 StartupNotify=true
