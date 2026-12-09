@@ -53,18 +53,36 @@ func build(town: Node3D) -> void:
 	_box("Visitor parking sign face", Vector3(.65,.75,.09), Vector3(16.1,2.0,sign_z-.04), Color("#215997"))
 	_sign("P", Vector3(16.1,2.0,sign_z-.10), .009, .55)
 	city._register_sheltered_floor(_floor("Museum concrete floor", Vector3(41,.14,25.8), Vector3(0,-.081,4.20), Color("#a2a6a1")))
-	_wall("Hangar west wall", Vector3(.34,10.1,26), Vector3(-20.5,5.05,4.15), zinc)
-	_wall("Hangar east wall", Vector3(.34,10.1,26), Vector3(20.5,5.05,4.15), zinc)
-	_wall("Hangar back wall", Vector3(41,10.1,.34), Vector3(0,5.05,17.15), cream)
+	const WALL_THICKNESS := .34
+	const SIDE_WALL_X := 20.5
+	const FASCIA_Z := -8.66
+	const FASCIA_DEPTH := .40
+	const SIDE_FRONT_Z := FASCIA_Z + FASCIA_DEPTH * .5
+	const BACK_WALL_Z := 17.15
+	const ENTRANCE_HALF_WIDTH := 2.8
+	const WING_FRONT_Z := -8.89
+	var outside_x := SIDE_WALL_X + WALL_THICKNESS * .5
+	var wing_width := outside_x - ENTRANCE_HALF_WIDTH
+	var wing_center_x := (outside_x + ENTRANCE_HALF_WIDTH) * .5
+	var back_edge := BACK_WALL_Z + WALL_THICKNESS * .5
+	var side_wall_size := Vector3(WALL_THICKNESS, 10.1, back_edge - SIDE_FRONT_Z)
+	var side_wall_z := (SIDE_FRONT_Z + back_edge) * .5
+	_wall("Hangar west wall", side_wall_size, Vector3(-SIDE_WALL_X, 5.05, side_wall_z), zinc)
+	_wall("Hangar east wall", side_wall_size, Vector3(SIDE_WALL_X, 5.05, side_wall_z), zinc)
+	_wall("Hangar back wall", Vector3(2.0 * SIDE_WALL_X - WALL_THICKNESS, 10.1, WALL_THICKNESS),
+		Vector3(0, 5.05, BACK_WALL_Z), cream)
 	for side in [-1,1]:
-		_wall("Entrance wing", Vector3(17.7,4.4,.38), Vector3(side*11.65,2.2,-8.7), navy)
-		_box("Clerestory backing", Vector3(17.7,2.82,.24), Vector3(side*11.65,5.78,-8.60), zinc)
+		_wall("Entrance wing", Vector3(wing_width, 4.4, SIDE_FRONT_Z - WING_FRONT_Z),
+			Vector3(side * wing_center_x, 2.2, (SIDE_FRONT_Z + WING_FRONT_Z) * .5), navy)
+		_box("Clerestory backing", Vector3(wing_width, 2.82, .26),
+			Vector3(side * wing_center_x, 5.78, SIDE_FRONT_Z - .13), zinc)
 		for x in [5.8, 9.55, 13.3, 17.05]:
 			_box("Clerestory frame", Vector3(3.46,2.15,.40), Vector3(side*x,6.1,-8.71), zinc)
 			var pane := _box("Clerestory glazing", Vector3(3.17,1.85,.42), Vector3(side*x,6.1,-8.73), Color("#739cad"))
 			pane.material_override = city._material(Color("#739cad"), .28, true)
 			_box("Clerestory mullion", Vector3(.085,1.87,.44), Vector3(side*x,6.1,-8.75), zinc)
-	_wall("Hangar fascia", Vector3(41.35,2.95,.40), Vector3(0,8.67,-8.66), zinc)
+	_wall("Hangar fascia", Vector3(outside_x * 2.0, 2.95, FASCIA_DEPTH),
+		Vector3(0, 8.67, FASCIA_Z), zinc)
 	_wall("Entrance header", Vector3(5.6,3.15,.38), Vector3(0,5.58,-8.7), navy)
 	_box("Entrance marquee", Vector3(10.6,.27,2.55), Vector3(0,4.07,-9.65), copper)
 	_box("Marquee lettering panel", Vector3(10.35,1.05,.15), Vector3(0,4.62,-10.87), navy)

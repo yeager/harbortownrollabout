@@ -9,10 +9,54 @@ homepage: https://github.com/yeager/harbortownrollabout
 depends:
   - fontconfig
 overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.34)
+      - fontconfig
+      - fonts-dejavu-core
+      - libx11-6
+      - libxcursor1
+      - libxext6
+      - libxi6
+      - libxinerama1
+      - libxrandr2
+      - libxrender1
+      - libgl1
+      - libegl1
+      - libgles2
+      - libvulkan1
+      - libwayland-client0
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libxkbcommon0
+      - libasound2t64 | libasound2
+      - libpulse0
+      - libdbus-1-3
+      - libudev1
   rpm:
     depends:
+      - glibc >= 2.34
       - fontconfig
       - dejavu-sans-fonts
+      - libX11
+      - libXcursor
+      - libXext
+      - libXi
+      - libXinerama
+      - libXrandr
+      - libXrender
+      - libglvnd-glx
+      - libglvnd-egl
+      - libglvnd-gles
+      - vulkan-loader
+      - libwayland-client
+      - libwayland-cursor
+      - libwayland-egl
+      - libxkbcommon
+      - alsa-lib
+      - pulseaudio-libs
+      - dbus-libs
+      - systemd-libs
 contents:
   - src: LICENSE
     dst: /usr/share/doc/harbortown/copyright

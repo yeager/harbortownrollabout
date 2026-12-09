@@ -6,6 +6,10 @@ const FRONT_TERRACE_EDGE := 11.65
 const SITE := Vector3(-185,0,-78.2)
 const MAP_STOP := SITE + Vector3(15,0,18)
 const WALL_Z := 9.0
+const END_WALL_X := 16.85
+const END_WALL_THICKNESS := .32
+const FACADE_HALF_WIDTH := END_WALL_X - END_WALL_THICKNESS * .5
+const FASCIA_DEPTH := .35
 const PARKING_HALF_WIDTH := 17.5
 const INK := Color("#26383c")
 const BRICK := Color("#a65d44")
@@ -49,7 +53,8 @@ func build(town: Node3D) -> void:
 	var floor := _floor("Shopping centre stone floor",Vector3(FLOOR_HALF_WIDTH*2,.16,FLOOR_HALF_DEPTH*2),Vector3(0,-.074,0),STONE)
 	city._register_sheltered_floor(floor)
 	for side in [-1,1]:
-		_wall("Brick end wall",Vector3(.32,5.25,18),Vector3(side*16.85,2.625,0),BRICK)
+		_wall("Brick end wall", Vector3(END_WALL_THICKNESS, 5.25, WALL_Z * 2.0 + FASCIA_DEPTH),
+			Vector3(side * END_WALL_X, 2.625, 0), BRICK)
 		_facade(float(side))
 		_entrance(float(side))
 	_build_promenade_shopfront_surrounds()
@@ -100,10 +105,21 @@ func _build_promenade_shopfront_surrounds() -> void:
 
 
 func _facade(side: float) -> void:
+	const FASCIA_HEIGHT := 1.85
+	const FASCIA_CENTER_Y := 4.26
+	const PIER_HEIGHT := FASCIA_CENTER_Y - FASCIA_HEIGHT * .5
+	const PIER_OFFSET := -2.24
+	const PIER_WIDTH := .34
+	const PLINTH_LEFT := PIER_OFFSET + PIER_WIDTH * .5
+	const PLINTH_RIGHT := 2.22
 	for x in [-14.45,-9.6,-4.75,4.75,9.6,14.45]:
 		var at := Vector3(x,0,side*WALL_Z)
-		_wall("Brick facade pier",Vector3(.34,4.05,.34),at+Vector3(-2.24,2.025,0),BRICK)
-		_wall("Facade window plinth",Vector3(4.44,.58,.31),at+Vector3.UP*.29,BRICK)
+		var pier_right: float = x + PIER_OFFSET + PIER_WIDTH * .5
+		var pier_left := maxf(-FACADE_HALF_WIDTH, pier_right - PIER_WIDTH)
+		_wall("Brick facade pier", Vector3(pier_right - pier_left, PIER_HEIGHT, .34),
+			Vector3((pier_left + pier_right) * .5, PIER_HEIGHT * .5, at.z), BRICK)
+		_wall("Facade window plinth", Vector3(PLINTH_RIGHT - PLINTH_LEFT, .58, .31),
+			at + Vector3((PLINTH_LEFT + PLINTH_RIGHT) * .5, .29, 0), BRICK)
 		var pane := _wall("Facade display window",Vector3(4.40,2.68,.045),at+Vector3.UP*1.94,WHITE)
 		pane.material_override = glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -127,11 +143,22 @@ func _facade(side: float) -> void:
 		for vent in [-1.74,-.73,.73,1.74]:
 			_box("Display window drain outlet",Vector3(.063,.014,.012),
 				at+Vector3(vent,.624,side*.108),gasket)
-	_wall("Entrance lintel and facade fascia",Vector3(33.9,1.85,.35),Vector3(0,4.26,side*WALL_Z),BRICK)
+	_wall("Entrance lintel and facade fascia", Vector3(FACADE_HALF_WIDTH * 2.0, FASCIA_HEIGHT, FASCIA_DEPTH),
+		Vector3(0, FASCIA_CENTER_Y, side * WALL_Z), BRICK)
 	for x in range(-16,17):
 		_box("Vertical fascia fin",Vector3(.055,.72,.084),Vector3(x,4.68,side*(WALL_Z+.19)),WOOD)
-	for x in [-16.74,-11.98,-7.16,-2.36,2.36,7.16,11.98,16.74]:
-		_wall("Facade structural jamb",Vector3(.24,3.34,.32),Vector3(x,1.67,side*WALL_Z),INK)
+	_wall("Facade structural jamb", Vector3(.24, PIER_HEIGHT, .32),
+		Vector3(-2.36, PIER_HEIGHT * .5, side * WALL_Z), INK)
+	# Fit each dark jamb up to the brick pier beside the next window.
+	for jamb: Vector2 in [Vector2(-11.98,-9.6), Vector2(-7.16,-4.75), Vector2(2.36,4.75),
+			Vector2(7.16,9.6), Vector2(11.98,14.45)]:
+		var left := jamb.x - .12
+		var right := jamb.y + PIER_OFFSET - PIER_WIDTH * .5
+		_wall("Facade structural jamb", Vector3(right - left, PIER_HEIGHT, .32),
+			Vector3((left + right) * .5, PIER_HEIGHT * .5, side * WALL_Z), INK)
+	var outer_jamb_left := 14.45 + PLINTH_RIGHT
+	_wall("Facade structural jamb", Vector3(FACADE_HALF_WIDTH - outer_jamb_left, PIER_HEIGHT, .32),
+		Vector3((FACADE_HALF_WIDTH + outer_jamb_left) * .5, PIER_HEIGHT * .5, side * WALL_Z), INK)
 	_box("Entrance canopy",Vector3(6.6,.24,2.6),Vector3(0,3.53,side*(WALL_Z+1.05)),TEAL)
 	_box("Canopy timber soffit",Vector3(6.48,.06,2.47),Vector3(0,3.385,side*(WALL_Z+1.05)),WOOD)
 	_box("Entrance signboard",Vector3(6.15,.84,.12),Vector3(0,4.30,side*(WALL_Z+.25)),TEAL)
@@ -326,13 +353,19 @@ func _storefront(side: float, z: float, title: String, accent: Color, cafe: bool
 	var x := side*9.55
 	if z > 0.0:
 		_wall("Partition between stores",Vector3(12.8,3.48,.16),Vector3(x,1.74,0),STONE)
-	for end in [-1,1]:
-		var post_z: float = z+end*4.29
-		_wall("Storefront post",Vector3(.16,3.46,.18),Vector3(side*3.1,1.73,post_z),INK)
-		var pane := _wall("Storefront display glazing",Vector3(.045,2.56,2.76),Vector3(side*3.1,1.56,z+end*2.85),WHITE)
+	const POST_DEPTH := .18
+	for end: float in [-1.0,1.0]:
+		var post_offset := minf(4.29, WALL_Z - FASCIA_DEPTH * .5 - POST_DEPTH * .5 - z * end)
+		var post_z := z + end * post_offset
+		_wall("Storefront post", Vector3(.16,3.46,POST_DEPTH), Vector3(side*3.1,1.73,post_z), INK)
+		var pane_start := 1.47
+		var pane_end := minf(4.23, post_offset - POST_DEPTH * .5)
+		var pane_width := pane_end - pane_start
+		var pane_z := z + end * (pane_end + pane_start) * .5
+		var pane := _wall("Storefront display glazing", Vector3(.045,2.56,pane_width), Vector3(side*3.1,1.56,pane_z), WHITE)
 		pane.material_override = glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_box("Storefront window sill",Vector3(.17,.13,2.76),Vector3(side*3.1,.27,z+end*2.85),WOOD)
+		_box("Storefront window sill", Vector3(.17,.13,pane_width), Vector3(side*3.1,.27,pane_z), WOOD)
 	_box("Shop fascia",Vector3(.24,.62,8.66),Vector3(side*3.1,3.15,z),accent)
 	var label := _sign(title,Vector3(side*2.96,3.15,z),1.0,5.3,.011)
 	label.rotation.y = -side*PI*.5

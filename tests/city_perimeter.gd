@@ -38,6 +38,18 @@ func check_geometry(game) -> void:
 					if absf(game._surface_height(sample.x, sample.y) + .02) > .005:
 						fail("Gap or height step in eastern street paving at " + str(sample))
 						return
+	# The South Quay pavement joins the cross street and housing entrance.
+	for sample in [Vector2(107.4, 53.8), Vector2(107.4, 54.0), Vector2(115, 55),
+			Vector2(136, 53.7), Vector2(136, 54.1), Vector2(157, 56.25)]:
+		if absf(game._surface_height(sample.x, sample.y) - .08) > .005:
+			fail("A South Quay pavement seam or entrance approach is missing at " + str(sample))
+			return
+	for sample in [Vector2(107.4, -77.2), Vector2(107.4, -77.6),
+			Vector2(114, -77.825), Vector2(128, -77.825), Vector2(150, -77.825)]:
+		var height: float = game._surface_height(sample.x, sample.y)
+		if absf(height - .08) > .005 or not game._on_foot_clear(Vector3(sample.x, height, sample.y)):
+			fail("The pavement behind the hospital is missing or obstructed at " + str(sample))
+			return
 	# Parkgatan meets three streets. Each side of each seam needs one level surface.
 	for seam_z in [-43.2, -4.8, 4.8, 30.2]:
 		for sample_x in [45.1, 48.0, 50.9]:

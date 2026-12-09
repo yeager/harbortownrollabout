@@ -333,7 +333,18 @@ jobs:
           args=()
           if [[ "$TAG" == *-ci.* ]]; then args+=(--prerelease); fi
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes "${args[@]}"
+            cat > "$RUNNER_TEMP/harbortown-release-notes.md" <<EOF
+          ## Downloads
+
+          - **Windows x64:** Run the installer and open harbortown from the Start menu.
+          - **macOS:** Choose the DMG for Apple Silicon or Intel and drag harbortown into Applications.
+          - **Linux and Steam Deck:** Choose the DEB, RPM or portable tar.gz archive. Keep \`harbortown\` and \`harbortown.pck\` together if you use the portable archive.
+
+          See \`SHA256SUMS\` to verify the downloads and the [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#readme) for controls and graphics options.
+
+          [Browse the source history for this build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/$GITHUB_SHA).
+          EOF
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$RUNNER_TEMP/harbortown-release-notes.md" "${args[@]}"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*
           if [[ "$REVIEW_DRAFT" != true ]]; then

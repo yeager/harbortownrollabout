@@ -25,6 +25,11 @@ const Mass := preload("res://vehicles/mass.gd")
 const Semitrailer := preload("res://vehicles/semitrailer.gd")
 const Gait := preload("res://characters/walking_gait.gd")
 const ROAD_HALF := 4.8
+const EAST_QUAY_HALF_WIDTH := 3.7
+const NORTH_QUAY_Z := -82.0
+const NORTH_QUAY_WALK_EDGE := NORTH_QUAY_Z + EAST_QUAY_HALF_WIDTH + .95
+const SOUTH_QUAY_Z := 60.0
+const SOUTH_QUAY_WALK_EDGE := SOUTH_QUAY_Z - EAST_QUAY_HALF_WIDTH - 2.4
 const CENTRAL_SIDEWALK_WIDTH := 2.45
 const TRAM_AVENUE_HALF := 8.4
 # Inside faces of the continuous perimeter wall, in world X/Z.
@@ -6020,9 +6025,9 @@ func _build_waterfront() -> void:
 	rail_mesh.rings = 0
 	rail_mesh.material = metal
 	var east_cross_streets := Vector2(102, 162)
-	var north_quay := -82.0
-	var south_quay := 60.0
-	var quay_half_width := 3.7
+	var north_quay := NORTH_QUAY_Z
+	var south_quay := SOUTH_QUAY_Z
+	var quay_half_width := EAST_QUAY_HALF_WIDTH
 	var east_edge := east_cross_streets.y + ROAD_HALF
 	var bridge_approach := 87.0
 	for street_z in [0.0,-48.0]:
@@ -6119,12 +6124,24 @@ func _build_waterfront() -> void:
 	# The eastern quay promenade follows the water between the bridge approaches.
 	quay_finish.shader = preload("res://environment/quay_paving.gdshader")
 	# Keep each bridge approach open where the pavement meets the junction.
-	for span in [Vector2(-74,-52.8), Vector2(-43.2,-4.8), Vector2(4.8,60)]:
+	for span in [Vector2(NORTH_QUAY_WALK_EDGE,-52.8), Vector2(-43.2,-4.8), Vector2(4.8,SOUTH_QUAY_WALK_EDGE)]:
 		var middle: float = (span.x + span.y) * .5
 		var length: float = span.y - span.x
 		var footway := _make_driving_surface("Trottoar vid kajhusen",Vector3(1.08,.26,length),Vector3(107.46,-.05,middle),Color("#b7afa2"))
 		footway.material_override = quay_finish
 		_make_driving_surface("Granitkant",Vector3(.12,.26,length),Vector3(106.86,-.05,middle),Color("#999893"))
+	var walk_span := Vector2(east_cross_streets.x + ROAD_HALF, east_cross_streets.y - ROAD_HALF)
+	for walk: Vector2 in [Vector2(north_quay + quay_half_width, NORTH_QUAY_WALK_EDGE),
+			Vector2(south_quay - quay_half_width, SOUTH_QUAY_WALK_EDGE)]:
+		var inward := signf(walk.y - walk.x)
+		var walkway_start := walk.x + inward * .12
+		var walkway := _make_driving_surface("Trottoar vid kajhusen",
+			Vector3(walk_span.y - walk_span.x, .26, absf(walk.y - walkway_start)),
+			Vector3((walk_span.x + walk_span.y) * .5, -.05, (walk.y + walkway_start) * .5),
+			Color("#b7afa2"))
+		walkway.material_override = quay_finish
+		_make_driving_surface("Granitkant", Vector3(walk_span.y - walk_span.x, .26, .12),
+			Vector3(walkway.position.x, -.05, walk.x + inward * .06), Color("#999893"))
 	var railing_foot := _quay_railing_foot_mesh(metal)
 	var railing_post := _quay_railing_post_mesh()
 	var post_finish := _quay_railing_steel(Color("#526166"), true, false)
@@ -6219,7 +6236,7 @@ func _build_waterfront() -> void:
 	for row in range(3):
 		for col in range(4):
 			var x := 115.0 + (col % 2)*21
-			var z: float = [-69, -35, -21, 17, 34, 51][row * 2 + floori(col/2.0)]
+			var z: float = [-69, -35, -21, 17, 34, 48.5][row * 2 + floori(col/2.0)]
 			if z == -69: continue # Hospital plot
 			if x==136 and z==17: continue # School plot
 			var floors := 3+(col+row)%4
@@ -6241,9 +6258,9 @@ func _build_waterfront() -> void:
 				if atlas:
 					var outward := -1.0 if z < 0 else 1.0
 					var threshold := z+outward*5.0
-					var kerb := -78.3 if z < 0 else 56.3
+					var kerb := -78.3 if z < 0 else SOUTH_QUAY_WALK_EDGE
 					var approach := _make_driving_surface("Atlasgårdens entrégång",
-						Vector3(2.1,.16,absf(kerb-threshold)),Vector3(x,-.085,(threshold+kerb)*.5),Color.WHITE)
+						Vector3(2.1,.16,absf(kerb-threshold)),Vector3(x,-.085 if z < 0 else 0.0,(threshold+kerb)*.5),Color.WHITE)
 					approach.material_override = quay_finish
 					_add_entry_light(Vector3(x,2.45,threshold+outward*.14),Vector3(.46,.04,.14),3.6)
 				continue
@@ -11729,8 +11746,13 @@ func _build_police_yard(station: Node3D) -> void:
 	var yard := Node3D.new()
 	yard.name = "PoliceVehicleYard"
 	station.add_child(yard)
-	var parking_area := Rect2(-7.8,-15.4,15.6,11.1)
-	var driveway := Rect2(6.475,-15.25,5.15,23.2)
+	const YARD_BACK := -19.3
+	const YARD_RIGHT := 12.25
+	const VEHICLE_GATE_LEFT := 6.7
+	const VEHICLE_GATE_RIGHT := 12.05
+	const PARKING_FRONT := -4.3
+	var parking_area := Rect2(-7.8, YARD_BACK, 15.6, PARKING_FRONT - YARD_BACK)
+	var driveway := Rect2(6.475, YARD_BACK, 12.23 - 6.475, 7.95 - YARD_BACK)
 	var yard_tint := Color("#535a60")
 	var parking_center := parking_area.get_center()
 	_make_driving_surface("Police yard asphalt", Vector3(parking_area.size.x,.12,parking_area.size.y),
@@ -11759,14 +11781,14 @@ func _build_police_yard(station: Node3D) -> void:
 		_make_box("Police drain cross rib",Vector3(.29,.011,.014),
 			drain+Vector3(0,.0005,rib*.052),iron,false,yard)
 	_make_driving_surface("Police entrance path", Vector3(2.5,.12,3.8), Vector3(0,-.12,6.15), Color("#a6a29a"), false, yard)
-	for x in [-8.05,11.65]:
-		_build_police_fence(yard, Vector2(x,-15.3), Vector2(x,8.0), fence)
-	_build_police_fence(yard, Vector2(-8.05,-15.3), Vector2(11.65,-15.3), fence)
+	for x in [-8.05,YARD_RIGHT]:
+		_build_police_fence(yard, Vector2(x,YARD_BACK), Vector2(x,8.0), fence)
+	_build_police_fence(yard, Vector2(-8.05,YARD_BACK), Vector2(YARD_RIGHT,YARD_BACK), fence)
 	_build_police_fence(yard, Vector2(-8.05,8.0), Vector2(-1.25,8.0), fence)
-	_build_police_fence(yard, Vector2(1.25,8.0), Vector2(6.7,8.0), fence)
-	_build_police_fence(yard, Vector2(11.5,8.0), Vector2(11.65,8.0), fence)
+	_build_police_fence(yard, Vector2(1.25,8.0), Vector2(VEHICLE_GATE_LEFT,8.0), fence)
+	_build_police_fence(yard, Vector2(VEHICLE_GATE_RIGHT,8.0), Vector2(YARD_RIGHT,8.0), fence)
 	_add_police_gate(yard, -1.25, 1.25, true)
-	_add_police_gate(yard, 6.7, 11.5, false)
+	_add_police_gate(yard, VEHICLE_GATE_LEFT, VEHICLE_GATE_RIGHT, false)
 	const STRIPE_WIDTH := .075
 	const STRIPE_HEIGHT := .002
 	const FRONT_LINE := -5.43
@@ -11794,12 +11816,13 @@ func _build_police_yard(station: Node3D) -> void:
 	_make_box("Open patrol bay stop line", Vector3(3.0+PATROL_EDGE_WIDTH,STRIPE_HEIGHT,PATROL_STOP_WIDTH),
 		Vector3(9.6,-.059,-14.4), bay_paint, false, yard)
 	for x in [-7.2, 7.2]:
-		_make_box("Yard lamp mast", Vector3(.12,4.2,.12), Vector3(x,2.1,-14.5), fence, false, yard)
-		_make_box("Yard lamp head", Vector3(.32,.12,.43), Vector3(x,4.18,-14.37), fence, false, yard)
-		var light := _add_entry_light(Vector3(x,4.11,-14.37), Vector3(.25,.025,.32), 12.0, yard)
+		var mast_z := YARD_BACK + .30
+		_make_box("Yard lamp mast", Vector3(.12,4.2,.12), Vector3(x,2.1,mast_z), fence, false, yard)
+		_make_box("Yard lamp head", Vector3(.32,.12,.43), Vector3(x,4.18,mast_z + .13), fence, false, yard)
+		var light := _add_entry_light(Vector3(x,4.11,mast_z + .13), Vector3(.25,.025,.32), 12.0, yard)
 		light.name = "Police yard downlight"
 		light.spot_angle = 47.0
-		light.look_at(yard.to_global(Vector3(-3.9 if x < 0 else 9.6,0,-8.7)))
+		light.look_at(yard.to_global(Vector3(-3.9 if x < 0 else 9.6,0,-12.5)))
 	var patrol := (load("res://vehicles/polisbil.glb") as PackedScene).instantiate() as Node3D
 	var suv := (load("res://vehicles/police_suv.glb") as PackedScene).instantiate() as Node3D
 	_localize_road_markings(patrol, 1)
@@ -12286,11 +12309,20 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 	var concrete := Color("#a2a39b")
 	var brick := model.find_child("Red brick fire station", true, false) as MeshInstance3D
 	var brick_finish := brick.get_active_material(0)
+	const SIDE_HALF_SPAN := 7.79
+	const SIDE_THICKNESS := .42
+	const BACK_EDGE := -6.85
+	const PIER_Z := 6.96
+	const PIER_DEPTH := .35
+	const SIDE_FRONT := PIER_Z - PIER_DEPTH * .5
+	const INNER_WIDTH := 2.0 * SIDE_HALF_SPAN - SIDE_THICKNESS
+	var side_wall_size := Vector3(SIDE_THICKNESS, 7.08, SIDE_FRONT - BACK_EDGE)
+	var side_wall_z := (SIDE_FRONT + BACK_EDGE) * .5
 	for wall in [
-		[Vector3(.42,7.08,13.70), Vector3(-7.79,3.54,0)],
-		[Vector3(.42,7.08,13.70), Vector3(7.79,3.54,0)],
-		[Vector3(15.30,7.08,.32), Vector3(0,3.54,-6.68)],
-		[Vector3(15.30,2.48,.34), Vector3(0,5.84,6.73)],
+		[side_wall_size, Vector3(-SIDE_HALF_SPAN, 3.54, side_wall_z)],
+		[side_wall_size, Vector3(SIDE_HALF_SPAN, 3.54, side_wall_z)],
+		[Vector3(INNER_WIDTH,7.08,.32), Vector3(0,3.54,-6.68)],
+		[Vector3(INNER_WIDTH,2.48,.34), Vector3(0,5.84,6.73)],
 	]:
 		var section := _make_box("Station shell", wall[0], wall[1], Color.WHITE, false, model)
 		section.material_override = brick_finish
@@ -12331,7 +12363,7 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 		_make_box("Garage fascia panel seam",Vector3(.027,.91,.016),
 			Vector3(x,5.40,7.249),folded_trim,false,model)
 	for x in [-7.54,-2.63,2.63,7.54]:
-		var pier := _make_box("Garage pier", Vector3(.44,4.62,.35), Vector3(x,2.31,6.96), cladding, false, model)
+		var pier := _make_box("Garage pier", Vector3(.44,4.62,PIER_DEPTH), Vector3(x,2.31,PIER_Z), cladding, false, model)
 		building_bounds.append(pier.global_transform * pier.get_aabb())
 		_build_fire_bay_guard_post(model, x)
 		if x > -7.54:
@@ -13623,19 +13655,20 @@ func _build_lampposts() -> void:
 	# Align the post with the pier between the ladder and pumper bays.
 	sites.append(Vector3(-13.37,0,6))
 	for x in [102,162]:
-		for z in [-72,-55,-34,-16,10,28,47,57]:
+		for z in [-72,-55,-34,-16,10,28,47,60.0 - EAST_QUAY_HALF_WIDTH - .45]:
 			sites.append(Vector3(x+5.4,0,z))
-	for z in [-82,60]:
-		for x in [114,132,150]:
-			# Clear the parking bays and their approach on Södra kajgatan.
-			var verge := 7.92 if z == 60 and x != 150 else 4.1
-			sites.append(Vector3(x,0,z+verge))
+	for x in [114,132,150]:
+		# Keep the narrow hospital pavement and the south quay parking bays clear.
+		var north_x := 136.0 if x == 132 else float(x)
+		sites.append(Vector3(north_x, 0, NORTH_QUAY_Z - EAST_QUAY_HALF_WIDTH - .45))
+		sites.append(Vector3(x, 0, SOUTH_QUAY_Z + (7.92 if x != 150 else 4.1)))
 	for x in [-55,48]:
 		for z in [-37,-18,14,22]:
 			sites.append(Vector3(x-6.0,0,z))
 	for x in [-43,-24,-8,13,34]:
-		sites.append(Vector3(x,0,39.3))
-		sites.append(Vector3(x,0,-52.3))
+		const LAMP_CURB_SETBACK := .45
+		sites.append(Vector3(x, 0, 35.0 + ROAD_HALF + LAMP_CURB_SETBACK))
+		sites.append(Vector3(x, 0, -48.0 - ROAD_HALF - LAMP_CURB_SETBACK))
 	for block_x in [-510,-420,-330,-240,-150]:
 		for avenue_z in [-48,0,35]:
 			for offset in [10,34,57,80]:
@@ -16080,7 +16113,11 @@ func _build_traffic() -> void:
 		_place_traffic(item)
 
 func _traffic_circuit(block: Rect2,lane: float,outside: bool) -> Curve3D:
-	var edges := block.grow(lane if outside else -lane)
+	var sign := 1.0 if outside else -1.0
+	var quay_lane := minf(lane, EAST_QUAY_HALF_WIDTH - .70)
+	var north_lane := quay_lane if block.position.y == NORTH_QUAY_Z else lane
+	var south_lane := quay_lane if block.end.y == SOUTH_QUAY_Z else lane
+	var edges := block.grow_individual(lane * sign, north_lane * sign, lane * sign, south_lane * sign)
 	var corners := [edges.position,Vector2(edges.position.x,edges.end.y),edges.end,Vector2(edges.end.x,edges.position.y)]
 	if not outside: corners.reverse()
 	var route := Curve3D.new()
@@ -30279,6 +30316,8 @@ func _refresh_status() -> void:
 
 func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node3D = self) -> MeshInstance3D:
 	var surface := _make_box(label, size, pos, color, collision, parent)
+	if label in ["Trottoar vid kajhusen", "Granitkant", "Strandpromenad"]:
+		surface.add_to_group("public_quay_pavement")
 	if label in ["West sidewalk", "West side street pavement", "West avenue", "Tram avenue", "Tram cross street",
 			"Main street", "Cross street", "Stone sidewalk", "Connecting street",
 			"Kajgata", "Östra allén", "Tvärgata", "Norra kajgatan", "Södra kajgatan",

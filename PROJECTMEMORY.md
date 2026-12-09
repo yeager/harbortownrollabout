@@ -2,6 +2,8 @@
 
 ## Release builds
 
+- Write all release notes in English, including drafts and package-only releases.
+
 - Build the full set of release packages together when the user explicitly asks for a release. Tablet support is requested for iPad and Android tablets only.
 
 ## Playable in the main scene

@@ -33,6 +33,14 @@ func verify() -> void:
 		printerr("Expected three house plots")
 		quit(1)
 		return
+	for house_x in [0.0, 18.0]:
+		for offset in [-.20, 0.0, .20]:
+			var doorway: Vector3 = site.to_global(Vector3(house_x, 0, 9.62 + offset))
+			doorway.y = game._foot_height(doorway.x, doorway.z)
+			if not game._on_foot_clear(doorway):
+				printerr("The timber frame must leave the doorway clear at ", doorway)
+				quit(1)
+				return
 	var workers: Array[Node3D] = []
 	var workers_per_plot := [0, 0, 0]
 	for brim: MeshInstance3D in site.find_children("Helmet brim", "MeshInstance3D", true, false):

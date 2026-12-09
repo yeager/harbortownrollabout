@@ -101,7 +101,8 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 	elif center.is_zero_approx():
 		# Use gaps between the signals, tree crowns and nearby facades.
 		if quadrant == Vector2(-1, 1):
-			position_2d = Vector2(-10.2, 8.7)
+			# The narrow grass strip sits between the fire station apron and the sidewalk.
+			position_2d = Vector2(-7.48, 9.3)
 		elif quadrant == Vector2(1, -1):
 			position_2d = Vector2(8.4, -8.1)
 		elif quadrant == Vector2(1, 1):
@@ -112,7 +113,7 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 	elif center == Vector2(102, -48) and quadrant == Vector2(1, 1):
 		position_2d = Vector2(109.9, -42.1)
 	elif center == Vector2(102, 60) and quadrant == Vector2(1, -1):
-		position_2d = Vector2(123.0, 56.0)
+		position_2d = Vector2(123.0, city.SOUTH_QUAY_WALK_EDGE - .35)
 	var at := Vector3(position_2d.x, city._surface_height(position_2d.x, position_2d.y), position_2d.y)
 	var post := Node3D.new()
 	post.name = "StreetCorner"

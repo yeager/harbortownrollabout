@@ -226,20 +226,29 @@ func _plot(at: Vector3, phase: int) -> void:
 	var eave := 3.25
 	var tall := phase == 2
 	var studs: Array[Transform3D] = []
+	const SIDE_X := 4.9
+	const END_Z := 4.38
+	const PLATE_DEPTH := .19
+	const WALL_THICKNESS := .22
+	const SIDE_INNER := SIDE_X - WALL_THICKNESS * .5
+	const DOOR_HALF_WIDTH := 1.10
 	for side in [-1, 1]:
 		for i in range(15):
 			var x := -4.9 + i*.7
 			if side == -1 and absf(x) < 1.1:
 				continue
 			studs.append(Transform3D(Basis().scaled(Vector3(.13,2.85,.16)),at+Vector3(x,1.825,side*4.38)))
-		_box("Wall top plate", Vector3(10,.16,.19), at+Vector3(0,eave,side*4.38),TIMBER)
-		_box("Wall top plate", Vector3(.19,.16,8.8), at+Vector3(side*4.9,eave,0),TIMBER)
+		_box("Wall top plate", Vector3(SIDE_X * 2.0 - PLATE_DEPTH,.16,PLATE_DEPTH),
+			at + Vector3(0, eave, side * END_Z), TIMBER)
+		_box("Wall top plate", Vector3(PLATE_DEPTH,.16,END_Z * 2.0 + PLATE_DEPTH),
+			at + Vector3(side * SIDE_X, eave, 0), TIMBER)
 		for i in range(1,13):
 			studs.append(Transform3D(Basis().scaled(Vector3(.16,2.85,.13)),at+Vector3(side*4.9,1.825,-4.4+i*.68)))
-		_wall(at+Vector3(side*4.9,1.83,0),Vector3(.22,2.85,8.8))
-	_wall(at+Vector3(0,1.83,4.38),Vector3(10,2.85,.22))
+		_wall(at + Vector3(side * SIDE_X, 1.83, 0), Vector3(WALL_THICKNESS,2.85,END_Z * 2.0 + WALL_THICKNESS))
+	_wall(at + Vector3(0, 1.83, END_Z), Vector3(SIDE_INNER * 2.0,2.85,WALL_THICKNESS))
 	for side in [-1, 1]:
-		_wall(at+Vector3(side*3.05,1.83,-4.38),Vector3(3.9,2.85,.22))
+		_wall(at + Vector3(side * (SIDE_INNER + DOOR_HALF_WIDTH) * .5, 1.83, -END_Z),
+			Vector3(SIDE_INNER - DOOR_HALF_WIDTH,2.85,WALL_THICKNESS))
 	_batch("Wall studs", studs, TIMBER)
 	_box("Door header", Vector3(2.15,.25,.18),at+Vector3(0,2.70,-4.38),TIMBER)
 	if not tall:

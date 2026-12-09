@@ -38,7 +38,7 @@ func verify() -> void:
 			fail("The cycle parking sign overlaps the station glazing")
 			return
 	var yard := station.get_node("PoliceVehicleYard") as Node3D
-	for seam in [Vector3(7.8,0,-10), Vector3(7.05,0,-4.3)]:
+	for seam in [Vector3(7.8,0,-10), Vector3(7.8,0,-17), Vector3(7.05,0,-4.3)]:
 		var across := Vector3.RIGHT if is_equal_approx(seam.x,7.8) else Vector3.BACK
 		for offset in [-.10, .10]:
 			var sample := yard.to_global(seam + across * offset)
@@ -69,7 +69,7 @@ func verify() -> void:
 		var beam := yard.global_basis.inverse() * -lamp.global_basis.z
 		var distance := (-.04 - origin.y) / beam.y
 		var target := origin + beam * distance
-		if distance <= 0.0 or distance >= lamp.spot_range or target.x <= 6.7 or target.x >= 11.5 or target.z <= 8.0:
+		if distance <= 0.0 or distance >= lamp.spot_range or target.x <= 6.7 or target.x >= 12.05 or target.z <= 8.0:
 			fail("A vehicle gate light misses the driveway")
 			return
 	var original_time: int = game.time_mode
@@ -340,7 +340,7 @@ func check_vehicle_gate(game, yard: Node3D, vehicle_gate: Node3D, vehicle_center
 			game.ambulance.global_position = vehicle_center + Vector3.BACK*direction*distance
 			game._update_police_gates(1.0/60.0)
 			distance -= game.speed/60.0
-		if vehicle_gate.position.x + 2.4 > 6.7:
+		if vehicle_gate.position.x + 2.675 > 6.7:
 			fail("The vehicle port must fully clear before the bumper arrives at 30 km/h")
 			return
 		game.ambulance.global_position = vehicle_center + Vector3.BACK*direction*20.0
@@ -508,6 +508,20 @@ func check_vehicle_gate(game, yard: Node3D, vehicle_gate: Node3D, vehicle_center
 				fail("The parked minibus model cannot clear the open vehicle route: %s" % obstacle)
 				return
 	print("The minibus model clears the open gate and the entire straight approach.")
+	var turning_obstacles := open_route.duplicate()
+	for mast: MeshInstance3D in yard.find_children("Yard lamp mast*", "MeshInstance3D", false, false):
+		var mast_bounds := mast.global_transform * mast.get_aabb()
+		turning_obstacles.append(mast_bounds)
+	for step in range(33):
+		var angle := step * PI / 64.0
+		var local_position := Vector3(5.4 + 4.0 * cos(angle), -.06, -12.9 - 4.0 * sin(angle))
+		var pose := yard.global_transform * Transform3D(Basis(Vector3.UP, angle), local_position)
+		var swept_bounds := pose * minibus_bounds
+		for obstacle: AABB in turning_obstacles:
+			if swept_bounds.intersects(obstacle):
+				fail("The minibus cannot turn behind the display bays: %s" % obstacle)
+				return
+	print("The minibus clears the rear turning area on a four-metre-radius approach.")
 	# Start outside the approach and let the gate react to the changing heading.
 	game.ambulance.global_position = street_start + Vector3.RIGHT * 18.0
 	game._update_police_gates(2.0)
@@ -549,12 +563,12 @@ func check_fence_perimeter(yard: Node3D) -> bool:
 		var to_yard := yard.global_transform.affine_inverse() * collider.global_transform
 		barriers.append(to_yard * AABB(-shape.size * .5, shape.size))
 	var spans := [
-		[Vector2(-8.05,-15.3), Vector2(11.65,-15.3)],
-		[Vector2(-8.05,-15.3), Vector2(-8.05,8)],
-		[Vector2(11.65,-15.3), Vector2(11.65,8)],
+		[Vector2(-8.05,-19.3), Vector2(12.25,-19.3)],
+		[Vector2(-8.05,-19.3), Vector2(-8.05,8)],
+		[Vector2(12.25,-19.3), Vector2(12.25,8)],
 		[Vector2(-8.05,8), Vector2(-1.25,8)],
 		[Vector2(1.25,8), Vector2(6.7,8)],
-		[Vector2(11.5,8), Vector2(11.65,8)],
+		[Vector2(12.05,8), Vector2(12.25,8)],
 	]
 	for span: Array in spans:
 		var steps := ceili(span[0].distance_to(span[1]) / .05)

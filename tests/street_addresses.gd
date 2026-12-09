@@ -55,6 +55,11 @@ func verify() -> void:
 	for post: Node3D in get_nodes_in_group("town_street_corners"):
 		var at: Vector2 = post.get_meta("junction")
 		var quadrant: Vector2 = post.get_meta("quadrant")
+		if at == Vector2.ZERO and quadrant == Vector2(-1, 1):
+			var ground: Vector3 = post.global_position
+			if not Rect2(-7.70, 7.25, .45, 2.85).has_point(Vector2(ground.x, ground.z)) or ground.y >= -.08:
+				fail("The fire station corner sign belongs on the grass beside the apron")
+				return
 		if at == Vector2(48, -48) and quadrant == Vector2(-1, 1):
 			var ground: Vector3 = post.global_position
 			if not Rect2(41.2, -40.73, 1.8, 1.1).has_point(Vector2(ground.x, ground.z)) or ground.y >= -.08:

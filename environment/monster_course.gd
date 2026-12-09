@@ -250,7 +250,7 @@ func _build_service_bay() -> void:
 	tyre.rings = 24
 	tyre.ring_segments = 12
 	tyre.material = city._material(Color("#292927"),.9)
-	var stack_center := Vector3(3.88,0,-2.4)
+	var stack_center := Vector3(3.88,0,-2.15)
 	var pallet_top := .14
 	var pallet_finish := Color("#50656b")
 	for x in [-.58,0.0,.58]:

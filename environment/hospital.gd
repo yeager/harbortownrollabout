@@ -8,6 +8,7 @@ const STREET_EDGE_Z := -52.8
 const ENTRANCE_X := -9.30
 const ENTRANCE_WIDTH := 6.10
 const VESTIBULE_DEPTH := 1.55
+const WARD_DEPTH := 18.3
 const WALL := Color("#d7cfba")
 const BRICK := Color("#b5a389")
 const METAL := Color("#303e44")
@@ -18,13 +19,13 @@ func build(world: Node3D) -> void:
 	name = "Harbor Town hospital"
 	position = ORIGIN
 	var ward_height := 10.12
-	var ward_collision: MeshInstance3D = world._make_box("Sealed hospital ward", Vector3(27, ward_height, 20),
-		Vector3(0, ward_height * .5, -10), WALL, true, self)
+	var ward_collision: MeshInstance3D = world._make_box("Sealed hospital ward", Vector3(27, ward_height, WARD_DEPTH),
+		Vector3(0, ward_height * .5, -WARD_DEPTH * .5), WALL, true, self)
 	ward_collision.hide()
 	_build_ward_shell(world, ward_height)
-	world.building_bounds.append(AABB(ORIGIN + Vector3(-13.5, -1, -20), Vector3(27, ward_height + 1, 20)))
-	var ward_roof: MeshInstance3D = world._make_box("Dark roof flashing", Vector3(27.18, .22, 20.16),
-		Vector3(0, 10.035, -10), METAL, false, self)
+	world.building_bounds.append(AABB(ORIGIN + Vector3(-13.5, -1, -WARD_DEPTH), Vector3(27, ward_height + 1, WARD_DEPTH)))
+	var ward_roof: MeshInstance3D = world._make_box("Dark roof flashing", Vector3(27.18, .22, WARD_DEPTH + .16),
+		Vector3(0, 10.035, -WARD_DEPTH * .5), METAL, false, self)
 	var ward_roof_finish: ShaderMaterial = world._noise_material(METAL.darkened(.15), METAL.lightened(.08), 3.0, .18)
 	ward_roof_finish.set_shader_parameter("roof_surface", true)
 	ward_roof.material_override = ward_roof_finish
@@ -45,10 +46,10 @@ func build(world: Node3D) -> void:
 		world._make_box("Precast concrete course", Vector3(27.04, .15, .19),
 			Vector3(0, band, .035), TRIM, false, self)
 		world._make_box("Rear concrete course", Vector3(27.04, .15, .19),
-			Vector3(0, band, -20.035), TRIM, false, self)
+			Vector3(0, band, -WARD_DEPTH - .035), TRIM, false, self)
 		for side in [-1.0, 1.0]:
-			world._make_box("Side concrete course", Vector3(.15, .15, 20),
-				Vector3(side * 13.51, band, -10), TRIM, false, self)
+			world._make_box("Side concrete course", Vector3(.15, .15, WARD_DEPTH),
+				Vector3(side * 13.51, band, -WARD_DEPTH * .5), TRIM, false, self)
 	var glazing: StandardMaterial3D = world._material(GLASS, .22)
 	glazing.metallic = .19
 	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -74,7 +75,7 @@ func build(world: Node3D) -> void:
 			_add_panes(pose, lit_panes if (column + 2 * floor_index) % 5 == 1 else clear_panes)
 		for column in 11:
 			var x := (column - 5) * 2.34
-			var pose := Transform3D(rear_facing, Vector3(x, 2.62 + floor_index * 2.60, -20))
+			var pose := Transform3D(rear_facing, Vector3(x, 2.62 + floor_index * 2.60, -WARD_DEPTH))
 			windows.append(pose)
 			_add_panes(pose, lit_panes if (2 * column + floor_index) % 7 == 2 else clear_panes)
 			if column % 2 == 0:
@@ -204,8 +205,8 @@ static func _add_doctor_car_display(car: Node3D, label: String, image: Image, si
 func _build_ward_shell(world: Node3D, height: float) -> void:
 	var left := ENTRANCE_X - ENTRANCE_WIDTH*.5
 	var right := ENTRANCE_X + ENTRANCE_WIDTH*.5
-	world._make_box("Ward facade behind vestibule",Vector3(27,height,20-VESTIBULE_DEPTH),
-		Vector3(0,height*.5,(-20-VESTIBULE_DEPTH)*.5),WALL,false,self)
+	world._make_box("Ward facade behind vestibule",Vector3(27,height,WARD_DEPTH-VESTIBULE_DEPTH),
+		Vector3(0,height*.5,(-WARD_DEPTH-VESTIBULE_DEPTH)*.5),WALL,false,self)
 	world._make_box("Ward facade west of entrance",Vector3(left+13.5,height,VESTIBULE_DEPTH),
 		Vector3((left-13.5)*.5,height*.5,-VESTIBULE_DEPTH*.5),WALL,false,self)
 	world._make_box("Ward facade east of entrance",Vector3(13.5-right,height,VESTIBULE_DEPTH),

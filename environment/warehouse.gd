@@ -111,9 +111,15 @@ func build(town: Node3D) -> void:
 		Vector3(0,-.09,(apron_start + apron_end) * .5), Color("#657177"), false, self)
 	city._register_sheltered_floor(city._make_driving_surface("Warehouse slab", Vector3(26,.12,20),
 		Vector3(0,-.055,0), Color("#969c9e"), false, self))
-	_wall(Vector3(26,7.3,.25), Vector3(0,3.65,10))
+	const SIDE_WALL_X := 13.0
+	const SIDE_WALL_THICKNESS := .24
+	const END_WALL_THICKNESS := .25
+	const INNER_EDGE := SIDE_WALL_X - SIDE_WALL_THICKNESS * .5
+	const LOADING_OPENING_EDGE := 9.10
+	_wall(Vector3(INNER_EDGE * 2.0, 7.3, END_WALL_THICKNESS), Vector3(0,3.65,10))
 	for side in [-1, 1]:
-		_wall(Vector3(.24,7.3,20), Vector3(side*13,3.65,0))
+		_wall(Vector3(SIDE_WALL_THICKNESS, 7.3, 20.0 + END_WALL_THICKNESS),
+			Vector3(side * SIDE_WALL_X, 3.65, 0))
 		var roof := _box("Pitched metal roof", Vector3(13.42,.24,20.65),
 			Vector3(side*6.54,7.95,0), TRIM, self)
 		roof.rotation.z = -side * .106
@@ -126,7 +132,8 @@ func build(town: Node3D) -> void:
 		for end in [-1,1]:
 			_box("Folded corner flashing", Vector3(.102,6.68,.22),
 				Vector3(side*13.145,3.9,end*9.89), TRIM, self)
-		_wall(Vector3(3.9,7.3,.25), Vector3(side*11.05,3.65,-10))
+		_wall(Vector3(INNER_EDGE - LOADING_OPENING_EDGE, 7.3, END_WALL_THICKNESS),
+			Vector3(side * (INNER_EDGE + LOADING_OPENING_EDGE) * .5, 3.65, -10))
 		_box("Clerestory glazing", Vector3(2.65,.79,.06), Vector3(side*10.8,5.65,-10.15),
 			Color("#527887"), self)
 		for z in [-9.85,-5,0,5,9.8]:
@@ -434,7 +441,7 @@ func _build_roof_drainage(side: int) -> void:
 
 func _wall(size: Vector3, center: Vector3) -> void:
 	var wall := _box("Insulated warehouse wall", size, center, CLADDING, self)
-	city.building_bounds.append((wall.global_transform * wall.get_aabb()).grow(.025))
+	city.building_bounds.append(wall.global_transform * wall.get_aabb())
 
 func _box(label: String, size: Vector3, center: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
 	return city._make_box(label, size, center, color, false, parent)
