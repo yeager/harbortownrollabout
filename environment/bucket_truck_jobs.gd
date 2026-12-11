@@ -10,7 +10,7 @@ const DRIVE := [
 const WORK := ["Change the bulb", "Pick up the kite", "Pick up the ball"]
 const DONE := "All three crane truck jobs are done!"
 const STOPS := [Vector3(-43, 0, 35.8), Vector3(-46, 0, 37.5), Vector3(-39, 0, 37.5)]
-const ITEMS := [Vector3(-43, 4.25, 38.57), Vector3(-46, 3.65, 41.7), Vector3(-39, 3.92, 42.55)]
+const ITEMS := [Vector3(-43, 4.25, 39.52), Vector3(-46, 3.65, 41.7), Vector3(-39, 3.92, 42.55)]
 const RADIUS := 1.35
 const JACK_REACH := 1.94
 const STANDOFF := [1.32, 1.10, 1.10]
@@ -52,19 +52,27 @@ func deployed() -> bool:
 func start(city: Node3D) -> void:
 	job = 0
 	_prepare(city)
+	city._update_mission_marker()
+	city._save_checkpoint()
 
-func _prepare(city: Node3D) -> void:
+func checkpoint_job() -> int:
+	if stage == Stage.OFF:
+		return -1
+	# Work has already been done when the basket starts to lower.
+	var saved_job := job + 1 if stage == Stage.LOWERING else job
+	return saved_job if saved_job < STOPS.size() else -1
+
+func restore_checkpoint(city: Node3D, saved_job: int) -> void:
+	reset(city)
+	if saved_job < 0 or saved_job >= STOPS.size():
+		return
+	job = saved_job
+	_prepare(city, false)
+
+func _prepare(city: Node3D, notify := true) -> void:
 	stage = Stage.DRIVE
 	if job == 0:
-		var nearest_distance := 2.0
-		for light: Light3D in city.street_lights:
-			var diffuser: MeshInstance3D = light.get_meta("street_diffuser", null)
-			if not is_instance_valid(diffuser):
-				continue
-			var distance := diffuser.global_position.distance_to(ITEMS[0])
-			if distance < nearest_distance:
-				nearest_distance = distance
-				lamp = light
+		lamp = city.street_signals.lamp_at_upright_position(ITEMS[0])
 		if is_instance_valid(lamp):
 			lamp.set_meta("service_outage", true)
 			city._refresh_street_lamp_fault(lamp)
@@ -90,7 +98,8 @@ func _prepare(city: Node3D) -> void:
 			ball.mesh = shape
 			ball.material_override = finish
 			prop.add_child(ball)
-	city.phone.receive(DRIVE[job])
+	if notify:
+		city.phone.receive(DRIVE[job])
 
 func begin(city: Node3D) -> bool:
 	var model: Node3D = city.vehicle_model
@@ -117,6 +126,9 @@ func begin(city: Node3D) -> bool:
 		var end := maxf(local.x, edge) + half.x
 		clearance.append(work_pose * AABB(Vector3(start, 0, local.z - half.z),
 			Vector3(end - start, 1.03, half.z * 2.0)))
+	# Repair the fallen mast before aiming at the current modelled diffuser.
+	if job == 0 and is_instance_valid(lamp):
+		city.street_signals.restore_furniture_mast(lamp.get_parent())
 	var bounds: AABB = city._model_bounds(city.ambulance, model)
 	var obstacles: Array[AABB] = city._road_obstacles(city._visible_parked_bounds())
 	for vehicle in city.traffic_data:
@@ -158,6 +170,7 @@ func do_work(city: Node3D) -> void:
 		prop.rotation.x = PI * .5
 	elapsed = 0.0
 	stage = Stage.LOWERING
+	city._save_checkpoint()
 
 func advance(city: Node3D, delta: float) -> void:
 	if stage == Stage.WORK:
@@ -179,6 +192,7 @@ func advance(city: Node3D, delta: float) -> void:
 			city.phone.receive(DONE)
 			city.message = tr(DONE)
 			city.message_timer = 8.0
+	city._update_mission_marker()
 	city._refresh_ui()
 
 func _pose(amount: float) -> void:

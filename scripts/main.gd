@@ -2069,6 +2069,13 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
+			var bucket_job := bucket_jobs.checkpoint_job()
+			if bucket_job >= 0:
+				road_checkpoint["bucket_job"] = bucket_job
+		var road_damage := street_signals.damaged_furniture()
+		if not road_damage.is_empty():
+			road_checkpoint["road_damage"] = road_damage
 		if warehouse.forklift_job:
 			road_checkpoint["warehouse_job"] = warehouse.job_checkpoint()
 		if vehicle_index == DOCTOR_CAR and mission_index == 0 and not free_drive and doctor_ambulance_requested:
@@ -29273,6 +29280,18 @@ func _update_mission_marker() -> void:
 		label.show()
 		mission_marker.show()
 		return
+	if _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE:
+		mission_marker.global_position = bucket_jobs.STOPS[bucket_jobs.job]
+		curb_bay.hide()
+		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
+		stop_zone.scale = Vector3(bucket_jobs.RADIUS, .4, bucket_jobs.RADIUS)
+		stop_zone.show()
+		var stop_label := mission_marker.get_node("MissionLabel") as Label3D
+		stop_label.text = tr(bucket_jobs.instruction(self))
+		stop_label.position.y = 4.4
+		stop_label.show()
+		mission_marker.show()
+		return
 	if mode == "playing" and vehicle_index == TIMBER_TRUCK and timber_crane and not timber_delivered and not walker.visible and tram_mode == 0 and not boating:
 		var destination := WorkVehicleYard.TIMBER_DELIVERY if timber_crane.loaded else Vector3(WorkVehicleYard.TIMBER_BAY.x,.02,WorkVehicleYard.TIMBER_BAY.y)
 		mission_marker.global_position = destination
@@ -32227,6 +32246,7 @@ func _resume_road_checkpoint() -> void:
 		replace_building_bound(excavator_wall, _crawler_bounds())
 		start_in_excavator = true
 	_start_game()
+	street_signals.restore_furniture_damage(road_checkpoint.get("road_damage"))
 	var saved_milling: Variant = road_checkpoint.get("milled_length", 0.0)
 	work_vehicle_yard.restore_milling(float(saved_milling) if saved_milling is float or saved_milling is int else 0.0)
 	var saved_truck_clearance: Variant = road_checkpoint.get("mill_truck_clearance", 0.0)
@@ -32458,6 +32478,8 @@ func _resume_road_checkpoint() -> void:
 	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
 	_restore_parked_mixer()
 	_refresh_address_route_target(true)
+	if vehicle_index == BUCKET_TRUCK:
+		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -32983,6 +33005,10 @@ func _valid_checkpoint(saved: Variant) -> bool:
 	if saved.has("hose_seconds"):
 		var seconds: Variant = saved.hose_seconds
 		if not seconds is float or not is_finite(seconds) or seconds < 0.0 or seconds >= 2.5:
+			return false
+	if saved.has("bucket_job"):
+		if saved.vehicle != BUCKET_TRUCK or not _checkpoint_fields(saved, {"bucket_job": TYPE_INT}) \
+				or saved.bucket_job < 0 or saved.bucket_job >= bucket_jobs.STOPS.size():
 			return false
 	if saved.has("cockpit_view") and not saved.cockpit_view is bool:
 		return false

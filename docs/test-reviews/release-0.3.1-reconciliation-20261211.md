@@ -34,3 +34,22 @@ Published 0.3.0 uses indices 55=bucket truck, 56=doctor SUV, 57=container truck.
 - Warehouse code now retains the local fitted loading-truck crews and restores the published forklift job checkpoint/hidden walking-figure support. Main saves the pallet job, restores it after the walking pose, and saves after leaving the forklift to clear the old job checkpoint. `tests/warehouse_resume.gd` passed in fresh user data: both directions restored a carried pallet, completed with exactly one receipt/reward, and restored the walking figure on exit. An earlier intermediate attempt exposed the missing save-on-exit call and was terminated after its assertion; the final repeat passed.
 - `tests/profile_resume.gd` now checks that sirens remain off after resume, following the explicit current requirement. It still checks engine mix volume, separate profiles, bench saves, bulldozer tracks, cockpit views and the parked police motorcycle patrol. The complete isolated repeat passed without SCRIPT ERROR. An initial 3-minute observation was too short and was preserved as a timeout, not a pass; the final run used a 7-minute upper bound and finished normally.
 - These are partial fixes. Full tram/container/street-furniture integration, vehicle-ID migration and the other failed gates still prevent publication. Recreate three-way buffers before using them on these edited files; stored buffers predate these changes.
+
+## Street furniture and basket-job saves reconciled
+
+Published damaged-furniture save/restore and basket-job checkpoints are integrated with the local spatial strike lookup, oriented collision sweep, fixed collision slots and shared street-lamp fault/diffuser handling. Fallen props restore immediately from their placement key/direction; a new trip restores poles and collision slots. Lamp servicing locates a fallen lamp from its upright position and repairs the mast before the basket approaches. The target now matches the current diffuser at z=39.52, rather than the old z=38.57 location.
+
+Main saves/restores `road_damage` and `bucket_job`, rejects invalid saved basket-job numbers and displays the specific arrival marker. Completed work is saved before lowering the basket, preventing repeated rewards. Current arm targeting still follows the actual diffuser and current fault materials remain in use.
+
+Fresh-data Godot 4.8 RC 2 results:
+
+- `tests/road_damage_resume.gd`: passed headless and graphical Compatibility. Signs and lamps remained fallen on resume; a new trip restored them.
+- `tests/bumper_contact.gd`: passed, including three restoration cycles with exact original collision slots, assisted stops and traffic behavior during a signal fall.
+- `tests/bucket_truck_resume.gd`: passed lamp/kite interrupted-lift restoration, invalid/legacy checkpoint validation, repaired bulb at night and completed checkpoint cleanup.
+- `tests/bucket_truck_jobs.gd`: passed all three jobs, work-zone clearance, traffic restart, basket leveling and 23 steering positions on each side.
+
+Initial basket-resume attempts exposed the stale target and missing arrival-marker branch. Those attempts failed and were not treated as passes. Final complete repeats passed without script errors. The graphical road test now optionally writes images using `--images=/absolute/path`; both night views were inspected.
+
+[Resumed fallen lamp](../verification/road-damage-resumed-night-20261211.jpg) · [New trip, upright lamp](../verification/road-damage-new-trip-night-20261211.jpg).
+
+The complete release is still unapproved: container integration, full-length tram compatibility, vehicle-ID migration and other failed gates remain.

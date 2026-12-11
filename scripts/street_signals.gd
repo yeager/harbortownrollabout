@@ -541,60 +541,114 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 			break
 		if not contact:
 			continue
-		head.broken = true
-		standing_support_sizes = Vector2i(-1, -1)
-		# Work vehicles update their own bounds by slot, so keep the array order.
-		var solids: Array[AABB] = get_parent().roadside_solids
-		var support_slots := PackedInt32Array()
-		for bounds: AABB in supports:
-			var slot := solids.find(bounds)
-			support_slots.append(slot)
-			if slot >= 0:
-				get_parent().replace_roadside_solid(slot, AABB())
-		head.support_slots = support_slots
-		var visible_lamps: Array[Node3D] = []
-		for lamp: Node3D in head.get("lamps", head.get("figures", [])):
-			if lamp.visible:
-				visible_lamps.append(lamp)
-			lamp.hide()
-		head.visible_lamps = visible_lamps
-		var mast: Node3D = head.mast
-		head.upright_basis = mast.basis
-		mast.set_meta("broken_signal", true)
-		if head.has("street_light"):
-			get_parent()._refresh_street_lamp_fault(head.street_light)
-		var fall_axis := Vector3.UP.cross(travel.normalized())
-		var rest := Basis(fall_axis, deg_to_rad(82.0)) * mast.basis
+		_topple_mast(head, travel.normalized(), true)
+		struck = true
+	return struck
+
+func _topple_mast(head: Dictionary, direction: Vector3, animate: bool) -> void:
+	head.broken = true
+	head.fall_direction = direction
+	standing_support_sizes = Vector2i(-1, -1)
+	# Work vehicles update their own bounds by slot, so keep the array order.
+	var solids: Array[AABB] = get_parent().roadside_solids
+	var support_slots := PackedInt32Array()
+	for bounds: AABB in head.get("supports", [head.bounds]):
+		var slot := solids.find(bounds)
+		support_slots.append(slot)
+		if slot >= 0:
+			get_parent().replace_roadside_solid(slot, AABB())
+	head.support_slots = support_slots
+	var visible_lamps: Array[Node3D] = []
+	for lamp: Node3D in head.get("lamps", head.get("figures", [])):
+		if lamp.visible:
+			visible_lamps.append(lamp)
+		lamp.hide()
+	head.visible_lamps = visible_lamps
+	var mast: Node3D = head.mast
+	head.upright_basis = mast.basis
+	mast.set_meta("broken_signal", true)
+	if head.has("street_light"):
+		get_parent()._refresh_street_lamp_fault(head.street_light)
+	var fall_axis := Vector3.UP.cross(direction)
+	var rest := Basis(fall_axis, deg_to_rad(82.0)) * mast.basis
+	if animate:
 		var fall := mast.create_tween()
 		fall.tween_property(mast, "basis", rest, .32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		head.fall = fall
-		struck = true
-	return struck
+	else:
+		mast.basis = rest
+
+
+func _restore_mast(head: Dictionary) -> void:
+	var fall: Tween = head.get("fall")
+	if fall:
+		fall.kill()
+	var mast: Node3D = head.mast
+	mast.basis = head.upright_basis
+	mast.remove_meta("broken_signal")
+	var supports: Array = head.get("supports", [head.bounds])
+	var support_slots: PackedInt32Array = head.support_slots
+	for i in support_slots.size():
+		if support_slots[i] >= 0:
+			get_parent().replace_roadside_solid(support_slots[i], supports[i])
+	for lamp: Node3D in head.visible_lamps:
+		if not lamp.has_meta("service_outage"):
+			lamp.show()
+	if head.has("street_light"):
+		get_parent()._refresh_street_lamp_fault(head.street_light)
+	head.erase("fall_direction")
+	head.erase("broken")
+	head.erase("fall")
+	head.erase("upright_basis")
+	head.erase("visible_lamps")
+	head.erase("support_slots")
+	standing_support_sizes = Vector2i(-1, -1)
+
+func _mast_checkpoint_key(mast: Node3D) -> Vector3i:
+	# A placement key remains stable across changes in construction order.
+	return Vector3i((mast.global_position * 100.0).round())
+
+func damaged_furniture() -> Dictionary:
+	var saved := {}
+	for head in breakable_furniture:
+		if head.get("broken", false):
+			saved[_mast_checkpoint_key(head.mast)] = head.fall_direction
+	return saved
+
+func restore_furniture_damage(saved: Variant) -> void:
+	if not saved is Dictionary or saved.is_empty():
+		return
+	for head in breakable_furniture:
+		var direction: Variant = saved.get(_mast_checkpoint_key(head.mast))
+		if direction is Vector3 and direction.is_finite() and is_zero_approx(direction.y) \
+				and direction.is_normalized() and not head.get("broken", false):
+			_topple_mast(head, direction, false)
+
+func lamp_at_upright_position(point: Vector3) -> Light3D:
+	for head in breakable_furniture:
+		var mast: Node3D = head.mast
+		var upright := Transform3D(head.get("upright_basis", mast.basis), mast.position)
+		for lamp: Light3D in head.get("lamps", []):
+			var lamp_position := (mast.get_parent() as Node3D).to_global(upright * lamp.position)
+			if lamp_position.distance_to(point) < .2:
+				return lamp
+	return null
+
+func restore_furniture_mast(mast: Node3D) -> void:
+	if not mast.has_meta("broken_signal"):
+		return
+	for head in breakable_furniture:
+		if head.mast == mast and head.get("broken", false):
+			_restore_mast(head)
+			get_parent().rendered_street_light_and_tree_night = -1.0
+			return
 
 func restore_masts() -> void:
 	var restored := false
 	for head in breakable_masts + breakable_furniture:
 		if not head.get("broken", false):
 			continue
-		var fall: Tween = head.fall
-		fall.kill()
-		var mast: Node3D = head.mast
-		mast.basis = head.upright_basis
-		mast.remove_meta("broken_signal")
-		var supports: Array = head.get("supports", [head.bounds])
-		var support_slots: PackedInt32Array = head.support_slots
-		for i in support_slots.size():
-			if support_slots[i] >= 0:
-				get_parent().replace_roadside_solid(support_slots[i], supports[i])
-		for lamp: Node3D in head.visible_lamps:
-			lamp.show()
-		if head.has("street_light"):
-			get_parent()._refresh_street_lamp_fault(head.street_light)
-		head.erase("broken")
-		head.erase("fall")
-		head.erase("upright_basis")
-		head.erase("visible_lamps")
-		head.erase("support_slots")
+		_restore_mast(head)
 		restored = true
 	if restored:
 		standing_support_sizes = Vector2i(-1, -1)

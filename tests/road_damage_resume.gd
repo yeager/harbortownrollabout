@@ -48,6 +48,7 @@ func run() -> void:
 	game.time_mode = 1
 	game._update_daylight(0.0)
 	assert(not lamp.lamps[0].visible)
+	await capture(game, lamp.mast, "resumed-fallen-night")
 	game.mode = "menu"
 	game._start_game()
 	assert(signals.damaged_furniture().is_empty())
@@ -55,8 +56,28 @@ func run() -> void:
 		assert(entry.mast.basis.y.dot(Vector3.UP) > .99)
 		for support in entry.get("supports", [entry.bounds]):
 			assert(game.roadside_solids.count(support) == 1)
+	await capture(game, lamp.mast, "new-trip-upright-night")
 	print("Road sign and street lamp restored fallen. The signal was repaired and a new trip reset both props.")
 	game._finish_quit(false)
+
+func capture(game: Node, mast: Node3D, name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var output := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--images="):
+			output = argument.trim_prefix("--images=")
+	if output.is_empty():
+		return
+	assert(output.is_absolute_path() and DirAccess.make_dir_recursive_absolute(output) == OK)
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280, 800)
+	game.camera.global_position = mast.global_position + Vector3(10, 6, 9)
+	game.camera.look_at(mast.global_position + Vector3(1.8, 1, 0))
+	for frame in 20:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png(output.path_join(name + ".png")) == OK)
 
 func first_lamp(signals: Node) -> Dictionary:
 	for entry in signals.breakable_furniture:

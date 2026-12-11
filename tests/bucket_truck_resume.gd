@@ -20,7 +20,9 @@ func verify() -> void:
 	game.phone.town_activity.pressed.emit()
 	if not require(game.road_checkpoint.get("bucket_job") == 0 and is_instance_valid(jobs.lamp)
 			and game.mission_marker.visible and game.mission_marker.global_position.is_equal_approx(jobs.STOPS[0]),
-			"Accepting the crane job must save the lamp task."):
+			"Accepting the crane job must save the lamp task: saved=%s, lamp=%s, marker=%s, position=%s" % [
+			game.road_checkpoint.get("bucket_job"), is_instance_valid(jobs.lamp),
+			game.mission_marker.visible, game.mission_marker.global_position]):
 		return
 	var legacy: Dictionary = game.road_checkpoint.duplicate()
 	legacy.erase("bucket_job")
