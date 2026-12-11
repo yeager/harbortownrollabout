@@ -96,10 +96,10 @@ func check_profiles() -> void:
 		Input.action_press("ui_up")
 		game.find_child("ResumeCheckpoint", true, false).pressed.emit()
 		assert(game.vehicle_index == i)
-		assert(game.sound_on == (i == 1), "Each profile must resume its own vehicle sound selection")
+		assert(not game.sound_on, "Resumed profiles must start with the siren switched off")
 		assert(is_equal_approx(game._channel_volume("Engines"), 37.0), "Engine mix volume must survive resume")
 		game._update_siren()
-		assert(game.siren_player.playing == (i == 1), "The restored siren selection must control playback")
+		assert(not game.siren_player.playing, "Resuming a trip must not start siren playback")
 		assert(game.ambulance.global_position.is_equal_approx(positions[i]))
 		var forward: Vector3 = -game.ambulance.global_basis.z
 		var view: Vector3 = -game.camera.global_basis.z

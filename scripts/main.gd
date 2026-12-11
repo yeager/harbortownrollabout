@@ -2069,6 +2069,8 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		if warehouse.forklift_job:
+			road_checkpoint["warehouse_job"] = warehouse.job_checkpoint()
 		if vehicle_index == DOCTOR_CAR and mission_index == 0 and not free_drive and doctor_ambulance_requested:
 			road_checkpoint["doctor_ambulance_requested"] = true
 		if weather.season == 4:
@@ -17786,6 +17788,7 @@ func _change_seat() -> void:
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		warehouse.leave_forklift_job(true)
+		_save_checkpoint()
 		return
 	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0: return
 	if shopper_boarding or tipper_tip_elapsed > 0.0 or vacuum_elapsed > 0.0: return
@@ -32455,6 +32458,7 @@ func _resume_road_checkpoint() -> void:
 	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
 	_restore_parked_mixer()
 	_refresh_address_route_target(true)
+	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
 		var quests: Dictionary = road_checkpoint.quests
