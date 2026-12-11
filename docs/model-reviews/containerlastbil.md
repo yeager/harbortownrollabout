@@ -19,7 +19,7 @@ Hytten har tygklädda stolar med separata sidostöd, stolskenor, nackstöd och b
 - [Scania P-seriens hyttbilder med säten, dörrpanel och instrumentpanel](https://www.scania.com/content/dam/scanianoe/market/au/products-and-services/trucks/g500-promotion/SCA0567-Launch-Brochure.pdf#page=6)
 - [Scania om den välvda instrumentpanelen och förarens sikt över ratten](https://www.scania.com/content/dam/group/investor-relations/financial-reports/annual-reports/2003-en-scania-annual-report.pdf#page=27)
 
-Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Helhetsbetyg 100/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
+Båda förarprofilerna mättes och granskades visuellt i Godot 4.8 RC 2. [Aktuell ombedömning 60/100](../Modellbetyg.md#containerlastbil-med-krokväxlare).
 
 
 ## Instrumenthus
@@ -108,3 +108,19 @@ Höger sida har en borstad hydrauloljetank med påfyllningslock, returfilter, ni
 ### Sammanhängande tak och bakvägg
 
 En sammanhängande skalform rundar av taket bakåt och övergår i en nästan lodrät bakvägg. Ytterhörnen smalnar av mot B-stolparna. Takets plana mittparti bär de båda varningsfyrarna. Frigången mäts från respektive förares huvud till skalets faktiska undersida. [Chassivyer och hyttprofil för FH 460](https://a1-truck.com/en/40308_Volvo-Abrollkipper-LKW-7-5-FH-460-Multilift-Lift-Lenkachse/export#page=3).
+
+
+## Återställning 2026-12-11
+
+Den publicerade modellens funktioner försvann vid sammanfogning med den nyare GLB-lastbilen. Den äldre krokväxlaren är nu åter valbar som **Volva Flakväx 6×2**. Dess egna hytt- och hjulfunktioner ligger i `environment/container_truck_model.gd` så att andra arbetsfordons nyare former bevaras. GLB-lastbilen **Volva Flakväx 460** finns kvar med sina ursprungliga uppdrag och har flyttats 85 m västerut till en separat gård. Gårdsinfarter skär nu ut alla berörda öppningar i trottoaren, även när flera infarter ligger på samma gatusegment.
+
+Godot 4.8 RC 2 verifierade sex hjulupphängningar med tio däck, två styrda hjul, fram- och baklampor, instrument, krokens kontakt med bygeln, hydraulikens fästen och rullarnas kontakt med underskenorna. Båda förarna sitter på dynan och når ratten; huvudfrigången mättes till 108 mm för Axel och 147 mm för Alma. Hela rutten från parkering till hämtning och lämning passerade utan att provet flyttade bilen till målet. Avbruten lastning, avbruten lossning och färdig leverans återupptas utan dubbel belöning. Äldre publicerade sparningar väljer rätt kranbil, akutläkarbil och containerlastbil och bevarar fordonsuppdragens steg.
+
+Den visuella granskningen gjordes i det körande spelet med Compatibility-renderaren. Den lokala virtuella skärmen använde llvmpipe; detta är en bildkontroll, inte en FPS-mätning eller Windows/RTX-verifiering. Front, bakdel, kupé och ett lastningsläge granskades. Preliminärt betyg är 60/100 enligt de fem delarna i modellistan. Tidigare 100/100 återtas för denna version. Grova rutstolpar, generisk hytt, förenklad kupé och mekanikens detaljer återstår att förbättra mot referenserna.
+
+Den återställda koden ändrar inte den publicerade krokväxlarens mått. [Hiabs Ultima 21S](https://www.hiab.com/en-gb/product-finder/hooklifts--skiploaders/multilift/multilift-ultima-21s) och [tekniska ritningar](https://cms.hiab.com/globalassets/documents/local/united-states/ultima-21-26-_-30---hooklift-tech-data.pdf) används som oberoende mekaniska referenser, inte som belägg för en exakt kopia av ett visst chassi. [Hyvas bruksanvisning](https://www.truck-components.se/uploads/files/2199/Hyva_Lift_User_Manual_for_Hookloaders.pdf) beskriver kontakt med bakrullar och separat containerlåsning.
+
+![Återställd front](../verification/container-restored-front-20261211.png)
+![Återställt chassi och bakdel](../verification/container-restored-rear-20261211.png)
+![Förarvy](../verification/container-restored-cockpit-20261211.png)
+![Lastning i spelet](../verification/container-restored-loading-20261211.png)

@@ -92,3 +92,44 @@ behavior missing. Published vehicle identifiers 55/56/57 also overlap different
 local vehicles, so the complete model/job restoration must include save-identity
 migration before publication. No conflicting three-way buffers were copied into
 runtime during this investigation.
+
+
+### Container component restoration (first verification)
+
+Restored the published roll-off container, hydraulic cylinder construction/pose,
+transport-lock pose and eleven geometric/yard constants in `work_vehicle_yard.gd`.
+The newer GLB hooklift vehicle and its jobs are untouched. Restored the missing
+phone receipt constant using the existing localized “Container delivered.” entry;
+there is one receipt dictionary key, with no duplicate string keys.
+
+`tests/container_mechanism.gd` passes in Godot 4.8 RC 2 with fresh isolated user
+data. Both hydraulic rod endpoints remain attached to their clevis pins within
+0.1 mm through 76 frame angles (−5° to 70°); rod extension stays positive. The
+check also covers open/half/closed locks, runner underside height, both lock
+keepers and landing rollers. The retained container job script now compiles.
+All seven localization catalogs pass (1,043 messages each).
+
+Independent mechanical reference: [Hyva hookloader user manual, lifting and
+locking sequence](https://www.truck-components.se/uploads/files/2199/Hyva_Lift_User_Manual_for_Hookloaders.pdf).
+The manual describes runner contact with rear rollers and separate hydraulic
+container locks; it does not establish exact dimensions of this game vehicle.
+
+Still pending: complete carrier/cab restoration, yard clearance, playable job
+wiring and published-save vehicle identity migration. The existing full
+`container_jobs`, `container_resume` and route scenarios are not passing yet.
+No release or visual-quality completion is claimed by this isolated check.
+
+
+### Playable container restoration and save identity
+
+The published procedural carrier is selectable again as **Volva Flakväx 6×2** at appended road ID 63. Its specialized cab/wheel code is isolated in `environment/container_truck_model.gd`; the newer GLB hooklift at ID 59 remains playable. Its yard moved 85 m west because its container blocked the restored apron. Multiple driveway cutouts now coexist on the same pavement segment.
+
+Fresh-profile Godot 4.8 RC 2 checks passed: `container_mechanism`, `checkpoint_vehicle_ids`, `published_vehicle_resume`, `container_jobs`, `container_route`, `container_resume`, `hooklift_drive` and `hooklift_delivery`. The latter intentionally simulates a failed settings write; its expected warning is followed by successful recovery and two exactly-once payouts. The route scenario drives by the game arrows from the real parking bay to both work bays. The two seating checks measured 108/147 mm headroom and correct hand/foot contact. Five restored mission strings use their original translations; all six catalogs pass with 1,048 messages each.
+
+Checkpoint normalization distinguishes published IDs 55/56/57 (bucket/doctor/container) from the untagged expanded development fleet. New saves include layout and stable vehicle/progress keys. The integration check loads reconstructed published-layout ConfigFile entries through the normal progress loader and resumes each of the three vehicles. Unknown layouts/keys are rejected instead of silently choosing a different car.
+
+`container_review` completed graphically under Compatibility in Xvfb/llvmpipe. Four images were inspected and retained in `docs/verification/container-restored-*-20261211.png`. Only Xvfb input-method/V-Sync environment warnings occurred. This is not a GPU performance benchmark. The current model rating was corrected from an unsupported 100/100 to a provisional 60/100; visual refinement and performance remain open. No main push, tag or release has been made.
+
+The full `profile_resume`, `work_vehicle_yard_access` and `vacuum_drain` regressions also passed after identity and driveway changes. Failed exploratory runs are retained in the local cache; the passing route log includes both driven leg endpoints.
+
+Final driver-occupancy regression passed for 128 player road selections plus autonomous and special vehicles. Fourteen workflow Bash blocks pass syntax checking. The nine scenario-launcher Python tests still pass.

@@ -404,3 +404,5 @@ Blåljusen kastar blått ljus på mark, fordon och andra föremål i närheten n
 Porsje 917 finns bland bilarna. Den har ett eget kraftigt racingmotorljud och kan nå en inställd maxfart på 320 km/h. Försiktig körning begränsar den till 30 km/h. Motorljudet följer spelets ljudreglage. Tryck C för att växla mellan förarplatsen och kameran utanför bilen.
 
 Development vehicle: choose **Foord Sandcat** under **Emergency vehicles** to drive the armored police vehicle. Its siren and blue lights start off; use the normal light, siren, camera and enter/leave controls.
+
+The work-vehicle gallery includes **Volva Flakväx 6×2**. Use its phone activity to take a container job, follow the arrows to a bay, stop and load or unload. **Volva Flakväx 460** keeps its own container jobs in the separate western yard. Interrupted work resumes from a settled pickup or loaded state.

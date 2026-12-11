@@ -12,6 +12,8 @@ This update brings the current city, vehicle and interface changes to Windows, m
 - Added seated crews to the loading-bay trucks, including fitted seats and steering controls. Driver occupancy is checked across the player road fleet, special activities and autonomous traffic.
 - Removed the construction-site perimeter fence and its collision barriers, opening access across the former boundary.
 - Restored save/resume support for forklift and work-basket jobs, including damaged street lamps and signs.
+- Restored the procedural container carrier and repeatable pickup/delivery jobs alongside the newer hooklift truck, with separate working yards.
+- Preserved published bucket-truck, emergency-doctor and container-truck saves when loading the expanded vehicle fleet. New checkpoints store vehicle identities as well as indices.
 - Emergency lights and sirens start switched off, including when resuming a saved drive. Ordinary engine audio remains available.
 - Includes further vehicle-access, road-layout, audio and rendering fixes.
 

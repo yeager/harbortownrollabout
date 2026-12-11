@@ -60,6 +60,7 @@ const GRAVEL_RECEIPT := "Gravel delivered. You earned 15 points and 15 coins."
 const TAXI_RECEIPT := "Fare complete. You earned 15 points and 15 coins."
 const BUS_RECEIPT := "Bus journey complete. You earned 15 points and 15 coins."
 const RECOVERY_RECEIPT := "Recovery complete. You earned 20 points and 20 coins."
+const CONTAINER_RECEIPT := "Container delivered."
 const HEAVY_RECOVERY_RECEIPT := "Heavy vehicle delivered. Thank you!"
 const POLICE_PATROL_RECEIPT := "Canal patrol complete. You earned 15 coins."
 const FIRST_AID_RECEIPT := "First-aid supplies delivered to the marina. You earned 10 points and 10 coins."
@@ -116,7 +117,7 @@ const RECEIPT_DESTINATIONS := {
 	"The new road is ready.": "Roadworks",
 	"Concrete loaded.": "Concrete plant",
 	"Concrete delivered.": "Construction site",
-	"Container delivered.": "",
+	CONTAINER_RECEIPT: "",
 	"Beam delivered · 15 coins": "Mobile crane",
 	"Barley delivered to Kornvik.": "Kornvik",
 	"Race won · 35 coins": "Monster truck track",

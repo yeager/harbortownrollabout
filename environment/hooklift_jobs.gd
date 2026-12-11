@@ -5,10 +5,10 @@ const TASKS := ["Back up to the marker and stop to load.", "Drive straight to th
 const WORKING := "Moving the container. Stay stopped."
 const BLOCKED := "Clear the loading area first."
 const UNEVEN := "The loading area needs level ground."
-const PICKUP := Vector2(-226, 82)
-const DELIVERY := Vector2(-226, 70)
-const PARKING := Vector2(-226, 72)
-const YARD := Rect2(-231, 67, 20, 33)
+const PICKUP := Vector2(-311, 82)
+const DELIVERY := Vector2(-311, 70)
+const PARKING := Vector2(-311, 72)
+const YARD := Rect2(-316, 67, 20, 33)
 const DURATION := 5.0
 const PAYOUT := 20
 const PAYLOAD := 1800.0
@@ -30,6 +30,8 @@ func build(world: Node3D) -> void:
 	var center := YARD.get_center()
 	city._make_driving_surface("Container yard asphalt", Vector3(YARD.size.x, .12, YARD.size.y),
 		Vector3(center.x, -.078, center.y), Color.WHITE, false, self).material_override = city.road_finish
+	city._make_driving_surface("Hooklift yard access", Vector3(8, .12, 23.6),
+		Vector3(PARKING.x, -.078, 55.2), Color.WHITE, false, self).material_override = city.road_finish
 	container = preload("res://vehicles/hooklift_container.glb").instantiate()
 	add_child(container)
 	bar = container.find_child("Hook pickup bar", true, false)

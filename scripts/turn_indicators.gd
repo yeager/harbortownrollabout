@@ -65,6 +65,12 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 				use_existing_lens(lens, side)
 		return
 	# On these machines the lamp locations need not be near the ends of the vehicle bounds.
+	if model.has_node("Hooklift rear hinge") and model.has_node("Container instrument panel"):
+		for pattern in ["Front amber indicator*", "Rear indicator lens*"]:
+			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				var center := actor.to_local(lens.to_global(lens.get_aabb().get_center()))
+				use_existing_lens(lens, -1 if center.x < 0.0 else 1)
+		return
 	var model_name := model.scene_file_path.get_file()
 	if model_name == "chevray_g20.glb":
 		for pattern in ["Front indicator lens*", "Tail lamp lens*"]:

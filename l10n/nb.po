@@ -3273,3 +3273,18 @@ msgstr "Om Daniel"
 #. About dialog
 msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
 msgstr "Jeg bor i Hammarby Sjöstad i Stockholm og jobber med IT-sikkerhet. På fritiden oversetter jeg fri programvare og dokumentasjon til svensk. Siden tidlig på 2000-tallet har jeg bidratt til blant annet GNU, GNOME, Debian og Ubuntu."
+
+msgid "Take a container job"
+msgstr "Ta et containeroppdrag"
+
+msgid "Drive to the container pickup bay"
+msgstr "Kjør til hentestedet for containeren"
+
+msgid "Drive to the container delivery bay"
+msgstr "Kjør til leveringsstedet for containeren"
+
+msgid "Load container"
+msgstr "Last containeren"
+
+msgid "Unload container"
+msgstr "Loss containeren"

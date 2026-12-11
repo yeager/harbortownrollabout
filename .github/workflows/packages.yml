@@ -99,7 +99,7 @@ jobs:
             snow_slide bumper_contact road_damage_resume workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
             crash_tow harvest_delivery concrete_plant parcel_vehicle_missions runaway_duck idle_camera
-            bucket_truck_jobs bucket_truck_resume container_jobs container_resume container_route
+            bucket_truck_jobs bucket_truck_resume container_mechanism checkpoint_vehicle_ids published_vehicle_resume container_jobs container_resume container_route hooklift_drive hooklift_delivery
             graphics_quality settings_localization vehicle_localization
             warehouse_resume mobile_crane camera_height
           )

@@ -93,12 +93,12 @@ const CITY_INTERIOR := Rect2(-678, -92, 848, 196)
 const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
 const EmergencyRoofBar := preload("res://vehicles/emergency_roof_bar.gd")
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
-const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat"]
-const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23)]
+const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat", "Volva Flakväx 6×2"]
+const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
 const CLASSIC_FASTBACK := 8
-const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://vehicles/heavy_recovery.glb", "res://vehicles/porsje_917.glb", "res://vehicles/merseda_maybar.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/hooklift_truck.glb", "res://vehicles/police_motorcycle.glb", "res://vehicles/doctor_suv.glb", "res://vehicles/sandcat.tscn"]
+const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://vehicles/heavy_recovery.glb", "res://vehicles/porsje_917.glb", "res://vehicles/merseda_maybar.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/hooklift_truck.glb", "res://vehicles/police_motorcycle.glb", "res://vehicles/doctor_suv.glb", "res://vehicles/sandcat.tscn", "res://environment/container_truck_model.gd"]
 const AMBULANCE_SIREN := "res://audio/siren_ambulance.wav"
 const POLICE_SIREN := "res://audio/siren_police.wav"
 const FIRE_SIREN := "res://audio/siren_fire.wav"
@@ -490,7 +490,10 @@ const BUCKET_TRUCK := 58
 const HOOKLIFT_TRUCK := 59
 const POLICE_MOTORCYCLE := 60
 const DOCTOR_CAR := 61
+const CheckpointVehicles := preload("res://scripts/checkpoint_vehicles.gd")
 const SANDCAT := 62
+const CONTAINER_TRUCK := 63
+var container_jobs := preload("res://environment/container_jobs.gd").new()
 var sandcat_home := Vector3.ZERO
 var sandcat_yaw := 0.0
 var police_motorcycle_home := Vector3.ZERO
@@ -525,7 +528,7 @@ var blower_discharge: CPUParticles3D
 var blower_throw_right := true
 var blower_lane_complete := false
 const VACUUM_JOB := "Drive to the yellow stop line at the work yard, then empty the flooded drain."
-const REVERSE_WARNING_VEHICLES := [HOOKLIFT_TRUCK, HEAVY_RECOVERY, 0, 2, RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER, PAVER, MIXER_TRUCK, LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]
+const REVERSE_WARNING_VEHICLES := [CONTAINER_TRUCK, HOOKLIFT_TRUCK, HEAVY_RECOVERY, 0, 2, RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER, PAVER, MIXER_TRUCK, LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]
 const GULLWING := 33
 const MILL_PARCEL_DEPARTURE := Rect2(-190, 41.08, 13.4, 16)
 const BULLDOZER_BAY := Vector2(-284.5, 49.5)
@@ -550,7 +553,7 @@ const TIPPER_LOADING_LANE := Rect2(-122, 52, 15, 2)
 const TIPPER_TASKS := ["Collect gravel from the excavator yard", "Tip the gravel at the unloading point", "Gravel delivered."]
 const MARKED_WORK_JOBS := [TIMBER_TRUCK, PUMP_TRUCK, SNOW_BLOWER, ROAD_MARKER, SWEEPER]
 const AUTOMATIC_WORK_JOBS := [PAVER, MIXER_TRUCK, HOOKLIFT_TRUCK]
-const ACTIVITY_ONLY_ROAD_JOBS := [LADDER_TRUCK, MONSTER_TRUCK, BUCKET_TRUCK, ROAD_MILL, MOWER, WHEEL_LOADER, BULLDOZER]
+const ACTIVITY_ONLY_ROAD_JOBS := [CONTAINER_TRUCK, LADDER_TRUCK, MONSTER_TRUCK, BUCKET_TRUCK, ROAD_MILL, MOWER, WHEEL_LOADER, BULLDOZER]
 const LOADER_GRAVEL_PICKUP := Vector3(-104.99, -.10, 43)
 const LOADER_GRAVEL_DROP := Vector3(-111.65, -.10, 49)
 const LOADER_GRAVEL_LOAD := "Scoop gravel at the stockpile."
@@ -563,7 +566,7 @@ const TIPPER_PREPARE := "Use the excavator to load gravel onto the loading deck 
 const EXCAVATOR_GRAVEL_TASK := "Dig up gravel and empty the bucket onto the loading deck."
 const EXCAVATOR_GRAVEL_WAIT := "Haul the gravel with the tipper before digging again."
 const EXCAVATOR_GRAVEL_FULL := "The bucket is full. Swing over the loading deck and empty it."
-const WIDE_TURN_VEHICLES := [HOOKLIFT_TRUCK, HEAVY_RECOVERY, 2, RECOVERY, BUS, REFUSE, TIPPER, MIXER_TRUCK, LADDER_TRUCK, MATREX, PETERBILD, AIRSTRIM, SYBERTRAK]
+const WIDE_TURN_VEHICLES := [CONTAINER_TRUCK, HOOKLIFT_TRUCK, HEAVY_RECOVERY, 2, RECOVERY, BUS, REFUSE, TIPPER, MIXER_TRUCK, LADDER_TRUCK, MATREX, PETERBILD, AIRSTRIM, SYBERTRAK]
 var ground_work := preload("res://environment/ground_work.gd").new(CITY_INTERIOR)
 var blade_left: Vector3
 var blade_right: Vector3
@@ -574,9 +577,9 @@ var spreader_audio: AudioStreamPlayer3D
 var spreader_button: Button
 var spreader_enabled := true
 const SPREADER_EDGE := Vector3(1.72,0,-3.18)
-const DRIVER_VIEW_VEHICLES := [SANDCAT, HOOKLIFT_TRUCK, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
+const DRIVER_VIEW_VEHICLES := [CONTAINER_TRUCK, SANDCAT, HOOKLIFT_TRUCK, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
 const SLED_SEAT_Z := .05
-const SHARED_WORK_TRUCK_CAB := [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]
+const SHARED_WORK_TRUCK_CAB := [CONTAINER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]
 const MopedRider := preload("res://vehicles/moped_rider.gd")
 var moped_pose := MopedRider.new()
 const ICE_STOPS := [0, SCHOOL, 2]
@@ -763,7 +766,7 @@ var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := {
 	"Emergency vehicles": ["Foord Sandcat", "Ambulance", "Police car", "Volva HT-6 police SUV", "Police motorcycle", "Fire engine", "Ladder truck", "Emergency doctor"],
-	"Work vehicles": ["Volva Bargo 840 heavy recovery", "Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Volva Flakväx 460"],
+	"Work vehicles": ["Volva Bargo 840 heavy recovery", "Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Volva Flakväx 460", "Volva Flakväx 6×2"],
 	"Cars": ["Porsje 917", "Merseda Maybar S 680", "BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak"],
 	"Passenger transport": ["City bus", "Tram", "Taxi"],
 	"Leisure vehicles": ["Monster truck", "Pusch Dakotta", "Snowmobile", "Norrsjö Shoppa", "Motorboat", "Chevray G-20 Midnight Canyon", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Adrio Matrex with Airstrim Globetour"]
@@ -1918,6 +1921,8 @@ func _process(delta: float) -> void:
 		else:
 			_drive(delta, rail_bodies)
 		_advance_loader_bucket(delta)
+		if container_jobs.moving():
+			container_jobs.advance(self, delta)
 		heavy_recovery.advance(delta)
 		hooklift_jobs.advance(delta)
 		speedometer_actor = motion_actor
@@ -2074,6 +2079,7 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		CheckpointVehicles.stamp(road_checkpoint, VEHICLE_SCENES_ALL)
 		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
 			var bucket_job := bucket_jobs.checkpoint_job()
 			if bucket_job >= 0:
@@ -2081,6 +2087,10 @@ func _save_checkpoint() -> void:
 		var road_damage := street_signals.damaged_furniture()
 		if not road_damage.is_empty():
 			road_checkpoint["road_damage"] = road_damage
+		if vehicle_index == CONTAINER_TRUCK and not boating and tram_mode == 0:
+			var container_stage := container_jobs.checkpoint_stage()
+			if not container_stage.is_empty():
+				road_checkpoint["container_job"] = container_stage
 		if warehouse.forklift_job:
 			road_checkpoint["warehouse_job"] = warehouse.job_checkpoint()
 		if vehicle_index == DOCTOR_CAR and mission_index == 0 and not free_drive and doctor_ambulance_requested:
@@ -2885,6 +2895,7 @@ func _vehicle_payload() -> float:
 	if vehicle_index == PETERBILD and not free_drive:
 		return PETERBILD_FREIGHT_MASS[clampi(mission_index, 0, PETERBILD_FREIGHT_MASS.size() - 1)]
 	if vehicle_index == HEAVY_RECOVERY: return heavy_recovery.payload()
+	if vehicle_index == CONTAINER_TRUCK and container_jobs.stage == container_jobs.Stage.DELIVERY: return 1800.0
 	if vehicle_index == HOOKLIFT_TRUCK: return HookliftJobs.PAYLOAD if hooklift_jobs.stage == 1 else 0.0
 	if vehicle_index == TIMBER_TRUCK:
 		return 0.0 if timber_delivered else 4400.0 if timber_loaded else 3800.0
@@ -2952,7 +2963,7 @@ func _road_top_speed() -> float:
 		return 2.3
 	if vehicle_index == SWEEPER:
 		return 4.5
-	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]:
+	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, CONTAINER_TRUCK]:
 		return 8.0
 	if vehicle_index == SNOW_BLOWER:
 		return 4.5
@@ -2984,7 +2995,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		return
 	if cushion_party.flight > 0.0:
 		return
-	if pancake_rescue.deployed() or bucket_jobs.deployed():
+	if pancake_rescue.deployed() or bucket_jobs.deployed() or container_jobs.moving():
 		return
 	if pump_boom and pump_boom.blocks_driving():
 		if _forklift_controls_available():
@@ -4715,6 +4726,9 @@ func _update_doctor_response() -> void:
 		return
 
 func _help_at_target(ice_choice := -1) -> void:
+	if _container_jobs_available() and container_jobs.ready(self):
+		_use_town_activity()
+		return
 	if _electric_charge_active() and parked_at_target < ELECTRIC_CHARGE_SECONDS:
 		return
 	if vehicle_index == HOOKLIFT_TRUCK and not walker.visible and not boating and tram_mode == 0:
@@ -5904,25 +5918,31 @@ func _build_west_district() -> Array[Transform3D]:
 				var service_edge := WorkVehicleYard.SERVICE_ACCESS_X - WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH
 				if z == tram.SOUTH and side == 1 and service_edge > walk_start and service_edge < walk_end:
 					sidewalk_end = service_edge
-				var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
-				if z == tram.SOUTH and side == 1 and museum_gate.x > walk_start and museum_gate.y < walk_end:
-					for span: Vector2 in [Vector2(walk_start, museum_gate.x), Vector2(museum_gate.y, walk_end)]:
-						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
-							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
-					continue
-				var site_gate := ConstructionSite.GATE_X
-				if z == tram.SOUTH and side == 1 and site_gate.x > walk_start and site_gate.y < walk_end:
-					for span: Vector2 in [Vector2(walk_start, site_gate.x), Vector2(site_gate.y, walk_end)]:
-						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
-							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
-					continue
-				var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
-				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < sidewalk_end:
-					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5
-					for span: Vector2 in [Vector2(walk_start, vacuum_gate-half_gate), Vector2(vacuum_gate+half_gate, sidewalk_end)]:
-						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
-							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
-					continue
+				if z == tram.SOUTH and side == 1:
+					var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
+					var site_gate := ConstructionSite.GATE_X
+					var gates := [Vector2((museum_gate.x + museum_gate.y) * .5, (museum_gate.y - museum_gate.x) * .5),
+						Vector2((site_gate.x + site_gate.y) * .5, (site_gate.y - site_gate.x) * .5),
+						Vector2(WorkVehicleYard.CITY_VACUUM_ACCESS.x, WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5),
+						Vector2(WorkVehicleYard.CONTAINER_ENTRY_X, WorkVehicleYard.CONTAINER_ENTRY_HALF_WIDTH),
+						Vector2(HookliftJobs.PARKING.x, 4.0)]
+					gates.sort_custom(func(a: Vector2, b: Vector2): return a.x < b.x)
+					var cursor := walk_start
+					var cut := false
+					for gate: Vector2 in gates:
+						if gate.x + gate.y <= cursor or gate.x - gate.y >= sidewalk_end:
+							continue
+						var edge := clampf(gate.x - gate.y, cursor, sidewalk_end)
+						if edge > cursor:
+							_make_driving_surface("West sidewalk", Vector3(edge-cursor,.12,2.8),
+								Vector3((cursor+edge)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
+						cursor = minf(sidewalk_end, maxf(cursor, gate.x + gate.y))
+						cut = true
+					if cut:
+						if cursor < sidewalk_end:
+							_make_driving_surface("West sidewalk", Vector3(sidewalk_end-cursor,.12,2.8),
+								Vector3((cursor+sidewalk_end)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
+						continue
 				var sidewalk := _make_driving_surface("West sidewalk", Vector3(sidewalk_end-walk_start,.12,2.8), Vector3((walk_start+sidewalk_end)*.5,.005,z+side*paving_offset), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if median: continue
@@ -16114,6 +16134,7 @@ const DISTRICT_PARKING := [
 ]
 
 func _depot_bay(i: int) -> Vector2:
+	if i == CONTAINER_TRUCK: return WorkVehicleYard.CONTAINER_BAY
 	if i == SANDCAT: return Vector2(sandcat_home.x, sandcat_home.z)
 	if i == DOCTOR_CAR: return Vector2(Hospital.ORIGIN.x + Hospital.DOCTOR_BAY_X, Hospital.ORIGIN.z + 1.2)
 	if i == POLICE_MOTORCYCLE: return Vector2(police_motorcycle_home.x, police_motorcycle_home.z)
@@ -16777,7 +16798,7 @@ func _build_depot() -> void:
 		add_child(body)
 		var model := _instantiate_road_model(i)
 		var model_ready_usec := Time.get_ticks_usec() if trace_vehicles else 0
-		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] else PI
+		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
 		body.add_child(model)
 		if i == DOCTOR_CAR:
 			model.add_to_group("parked_doctor_vehicle")
@@ -17389,6 +17410,7 @@ func _walking_hits_building(torso: Vector3, wall: AABB) -> bool:
 
 func _on_foot_clear(p: Vector3, parked_bounds: Array[Rect2] = [], tram_bounds: Array[AABB] = [],
 		parked_already_clear := false) -> bool:
+	if container_jobs.on_ground() and container_jobs.ground_bounds().grow(.22).has_point(p + Vector3.UP): return false
 	if is_instance_valid(workshop_car) and workshop_car.visible and WORKSHOP_CAR_BOUNDS.grow(.2).has_point(p): return false
 	if is_instance_valid(casualty) and casualty.visible and casualty.get_parent()==self and AABB(casualty.position-Vector3(2.35,1,1.1),Vector3(4.7,3,2.2)).has_point(p): return false
 	if not _play_bounds().grow(-.25).has_point(Vector2(p.x,p.z)):
@@ -17837,7 +17859,7 @@ func _change_seat() -> void:
 		warehouse.leave_forklift_job(true)
 		_save_checkpoint()
 		return
-	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0: return
+	if container_jobs.moving() or hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0: return
 	if shopper_boarding or tipper_tip_elapsed > 0.0 or vacuum_elapsed > 0.0: return
 	if ambulance.visible and vehicle_index == REFUSE and refuse_lift and refuse_lift.is_valid(): return
 	if walk_jump_left > 0 or bridge_jump_left > 0: return
@@ -24717,6 +24739,14 @@ func _localize_road_markings(model: Node3D, index: int) -> void:
 	LocalizedVehicleMarkings.install(model, definitions)
 
 func _instantiate_road_model(index: int) -> Node3D:
+	if index == CONTAINER_TRUCK:
+		var truck := Node3D.new()
+		truck.name = "Container truck"
+		var builder := preload("res://environment/container_truck_model.gd").new()
+		builder.city = self
+		builder.build_container_truck(truck)
+		builder.free()
+		return truck
 	if index == BUCKET_TRUCK:
 		var truck := Node3D.new()
 		truck.name = "Bucket truck"
@@ -26131,7 +26161,7 @@ func _load_vehicle_model() -> void:
 		_fit_refuse_plate_lamps(vehicle_model)
 		_fit_refuse_livery(vehicle_model)
 	vehicle_model.name = VEHICLE_NAMES_ALL[vehicle_index] + "_BlenderModel"
-	vehicle_model.rotation.y = 0.0 if vehicle_index in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] else PI
+	vehicle_model.rotation.y = 0.0 if vehicle_index in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
 	ambulance.add_child(vehicle_model)
 	bucket_mirrors = null
 	if vehicle_index == BUCKET_TRUCK and DisplayServer.get_name() != "headless":
@@ -26662,8 +26692,8 @@ func _load_vehicle_model() -> void:
 				projector_finish.emission = headlight_color
 				projector_finish.emission_energy_multiplier = 1.1 * maxf(last_night, 0.0)
 			lens.set_surface_override_material(0, projector_finish)
-	if vehicle_index in [PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
-		var lens_pattern: String = {PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
+	if vehicle_index in [CONTAINER_TRUCK, PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
+		var lens_pattern: String = {CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
@@ -26675,6 +26705,8 @@ func _load_vehicle_model() -> void:
 				emitters = vehicle_model.find_children("Heavy headlamp emitter*", "MeshInstance3D", true, false)
 			elif vehicle_index == 2:
 				emitters = vehicle_model.find_children("Cab projector*", "MeshInstance3D", true, false)
+			elif vehicle_index == CONTAINER_TRUCK:
+				emitters = vehicle_model.find_children("Headlamp projector*", "MeshInstance3D", true, false)
 			elif vehicle_index == QUATTRO:
 				emitters = vehicle_model.find_children("Headlamp reflector*", "MeshInstance3D", true, false)
 			elif vehicle_index == A_TRACTOR:
@@ -26693,7 +26725,10 @@ func _load_vehicle_model() -> void:
 					projector_finish.emission_enabled = true
 					projector_finish.emission = headlight_color
 					projector_finish.emission_energy_multiplier = 3.0*maxf(last_night,0)
-				emitter.set_surface_override_material(0,projector_finish)
+				if vehicle_index == CONTAINER_TRUCK:
+					emitter.material_override = projector_finish
+				else:
+					emitter.set_surface_override_material(0, projector_finish)
 	if vehicle_index in [0, XC60_POLICE]:
 		var lenses := vehicle_model.find_children(EMERGENCY_HEADLAMP_PATTERNS[vehicle_index], "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
@@ -27025,7 +27060,7 @@ func _load_vehicle_model() -> void:
 	if vehicle_index == TIMBER_TRUCK:
 		timber_crane = TimberCrane.new(vehicle_model)
 		_restore_timber_load()
-	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]:
+	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, CONTAINER_TRUCK]:
 		front_knuckles.assign(vehicle_model.find_children("Front steering knuckle*", "Node3D", false, false))
 		cabin_wheel = vehicle_model.get_node("Work truck steering wheel")
 		cabin_wheel_rest_basis = cabin_wheel.basis
@@ -27043,6 +27078,8 @@ func _load_vehicle_model() -> void:
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3.UP
 		grip_radius = .144
+	if vehicle_index == CONTAINER_TRUCK:
+		dash_speed = vehicle_model.get_node("Container instrument panel/Container dashboard speed")
 	road_marker_nozzle = vehicle_model.find_child("Paint nozzle", true, false) if vehicle_index == ROAD_MARKER else null
 	road_marker_spray = work_vehicle_yard.fit_paint_spray(road_marker_nozzle) if road_marker_nozzle else null
 	crosswalk_bar = work_vehicle_yard.fit_crosswalk_bar(vehicle_model) if road_marker_nozzle else null
@@ -27057,7 +27094,7 @@ func _load_vehicle_model() -> void:
 		if pivot.has_meta("equipment_wheel"):
 			continue
 		var hub := ambulance.to_local(pivot.global_position)
-		if hub.z < (-1.0 if vehicle_index == LADDER_TRUCK else 0.0) and vehicle_index not in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] and not loader_articulation and not front_knuckles.has(pivot.get_parent()):
+		if hub.z < (-1.0 if vehicle_index == LADDER_TRUCK else 0.0) and vehicle_index not in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] and not loader_articulation and not front_knuckles.has(pivot.get_parent()):
 			front_knuckles.append(pivot.get_parent())
 		elif hub.z > 0.0:
 			rear_tire_contacts.append(Vector3(hub.x, 0.0, hub.z))
@@ -27350,6 +27387,18 @@ func _electric_charge_route(start: Vector2, heading: Vector2) -> PackedVector2Ar
 	route.append_array(guide.slice(1))
 	return route
 
+func _container_apron_turn(from: Vector2, goal: Vector2) -> PackedVector2Array:
+	const RADIUS := 8.0
+	var course := PackedVector2Array()
+	for i in range(13):
+		var angle := PI * .5 * i / 12.0
+		course.append(from + Vector2(cos(angle) - 1.0, -sin(angle)) * RADIUS)
+	for i in range(13):
+		var angle := PI * .5 * i / 12.0
+		course.append(goal + Vector2(1.0 - sin(angle), -cos(angle)) * RADIUS)
+	return course
+
+
 func _update_route_arrows() -> void:
 	turn_preview.text = ""
 	turn_preview.hide()
@@ -27372,6 +27421,8 @@ func _update_route_arrows() -> void:
 		activity_destination = bucket_jobs.STOPS[bucket_jobs.job]
 	if _loader_gravel_available():
 		activity_destination = _loader_gravel_destination()
+	if _container_jobs_available() and container_jobs.active():
+		activity_destination = container_jobs.target()
 	var work_destination := activity_destination
 	if free_drive and not walker.visible and map_goal == Vector3.INF:
 		if _mowing_job_available():
@@ -27451,6 +27502,8 @@ func _update_route_arrows() -> void:
 		var radius := pancake_rescue.RADIUS if activity_destination == pancake_rescue.STOP else toy_recovery.RADIUS if activity_destination == toy_recovery.STOP else snow_ice_cream.SERVING_RADIUS
 		if _bucket_jobs_available():
 			radius = bucket_jobs.RADIUS
+		if _container_jobs_available():
+			radius = container_jobs.ALIGN_RADIUS
 		if Vector2(origin.x - target.x, origin.z - target.z).length() < radius:
 			return
 	if free_drive and arrived and not activity_destination.is_finite():
@@ -27501,7 +27554,33 @@ func _update_route_arrows() -> void:
 	var hooklift_yard_route := vehicle_index == HOOKLIFT_TRUCK and not free_drive and not walker.visible \
 		and HookliftJobs.YARD.grow(1.0).has_point(start)
 	var camp_arrival := vehicle_index == AIRSTRIM and not free_drive and not walker.visible
-	if camp_arrival and Rect2(-420.0, 35.0, 42.0, 15.0).has_point(start):
+	var container_bay_approach := _container_jobs_available() and container_jobs.active() \
+		and WorkVehicleYard.CONTAINER_APRON.has_point(start)
+	if container_bay_approach:
+		navigator.remaining_lane.clear()
+		points = PackedVector2Array([start, goal])
+		var from := WorkVehicleYard.CONTAINER_BAY
+		if container_jobs.stage == container_jobs.Stage.DELIVERY:
+			from = Vector2(WorkVehicleYard.CONTAINER_PICKUP.x, WorkVehicleYard.CONTAINER_PICKUP.z)
+		if start.x > goal.x + 1.4 and start.x < from.x + 2.0 and start.y <= from.y + 2.0:
+			points = _remaining_route(start, _container_apron_turn(from, goal))
+		var heading := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
+		reverse_guide = heading.dot(start.direction_to(points[1])) < -.15
+	elif _container_jobs_available() and container_jobs.active():
+		var entry_x := WorkVehicleYard.CONTAINER_ENTRY_X
+		var apron_z := WorkVehicleYard.CONTAINER_APRON_START
+		var entry := Vector2(entry_x, WorkVehicleYard.AVENUE_EDGE_Z)
+		if start.y < entry.y:
+			points = navigator.path(start, entry)
+			points.append(entry)
+		else:
+			navigator.remaining_lane.clear()
+			points = PackedVector2Array([start])
+		if start.y < apron_z + 4.0:
+			points.append(Vector2(entry_x, apron_z + 4.0))
+		points.append(Vector2(goal.x, apron_z + 4.0))
+		points.append(goal)
+	elif camp_arrival and Rect2(-420.0, 35.0, 42.0, 15.0).has_point(start):
 		navigator.remaining_lane.clear()
 		var guide := PackedVector2Array()
 		for i in range(13):
@@ -27749,7 +27828,7 @@ func _update_route_arrows() -> void:
 			turn_preview.text = next_turn
 			turn_preview.show()
 	var limousine_arrival := vehicle_index == MAYBAR and not free_drive and not walker.visible
-	var close_guide := _electric_charge_active() or _porsje_trial_active() or limousine_arrival or hooklift_yard_route or mixer_loading_lane or mixer_delivery_lane or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
+	var close_guide := container_bay_approach or _electric_charge_active() or _porsje_trial_active() or limousine_arrival or hooklift_yard_route or mixer_loading_lane or mixer_delivery_lane or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
 	var gap := minf(3.5, start.distance_to(goal) * .5) if close_guide else 3.5
 	if (pump_leaving_bay or pump_eastbound) and points.size() > 1:
 		gap = minf(gap, start.distance_to(points[-1]) * .5)
@@ -28970,7 +29049,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 			HOOKLIFT_TRUCK:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				pitch = -1.32
-			BUCKET_TRUCK:
+			BUCKET_TRUCK, CONTAINER_TRUCK:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				camera.fov = 74
 				pitch = -1.32
@@ -29337,6 +29416,18 @@ func _update_mission_marker() -> void:
 		label.text = tr("Concrete pump bay")
 		label.position.y = 4.4
 		label.show()
+		mission_marker.show()
+		return
+	if _container_jobs_available() and container_jobs.active():
+		mission_marker.global_position = container_jobs.target()
+		curb_bay.hide()
+		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
+		stop_zone.scale = Vector3(container_jobs.ALIGN_RADIUS, .4, container_jobs.ALIGN_RADIUS)
+		stop_zone.show()
+		var stop_label := mission_marker.get_node("MissionLabel") as Label3D
+		stop_label.text = tr(container_jobs.instruction())
+		stop_label.position.y = 4.4
+		stop_label.show()
 		mission_marker.show()
 		return
 	if _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE:
@@ -30442,6 +30533,8 @@ func _build_overlay() -> void:
 			tile.icon = preload("res://vehicles/street_sweeper_thumbnail.png")
 		elif index == BUCKET_TRUCK:
 			tile.icon = preload("res://vehicles/bucket_truck_thumbnail.png")
+		elif index == CONTAINER_TRUCK:
+			tile.icon = preload("res://vehicles/container_truck_thumbnail.png")
 		elif index == HOOKLIFT_TRUCK:
 			tile.icon = preload("res://vehicles/hooklift_truck_thumbnail.png")
 		elif index == PUMP_TRUCK:
@@ -31283,6 +31376,8 @@ func _trunk_slots_in_area(area: Rect2) -> Array:
 func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area := Rect2(),
 		rail_bodies: Array[AABB] = []) -> Array[AABB]:
 	var obstacles: Array[AABB] = []
+	if container_jobs.on_ground():
+		obstacles.append(container_jobs.ground_bounds())
 	if area.has_area():
 		for index: int in _obstacle_slots_in_area(area, walking_building_grid,
 				building_bounds.size(), walking_building_count):
@@ -32138,6 +32233,7 @@ func _starting_position() -> Vector3:
 	if vehicle_index == SANDCAT: return parked_cars[SANDCAT].position
 	if vehicle_index == DOCTOR_CAR: return parked_cars[DOCTOR_CAR].position
 	if vehicle_index == POLICE_MOTORCYCLE: return police_motorcycle_home
+	if vehicle_index == CONTAINER_TRUCK: return parked_cars[CONTAINER_TRUCK].position
 	if vehicle_index == HOOKLIFT_TRUCK: return parked_cars[HOOKLIFT_TRUCK].position
 	if vehicle_index == BUCKET_TRUCK: return parked_cars[BUCKET_TRUCK].position
 	if vehicle_index == HEAVY_RECOVERY: return parked_cars[HEAVY_RECOVERY].position
@@ -32539,6 +32635,8 @@ func _resume_road_checkpoint() -> void:
 	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
 	_restore_parked_mixer()
 	_refresh_address_route_target(true)
+	if vehicle_index == CONTAINER_TRUCK:
+		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
 	if vehicle_index == BUCKET_TRUCK:
 		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
@@ -32745,9 +32843,10 @@ func _start_game() -> void:
 		parked_cars[i].visible = i != vehicle_index
 		_park_at_home(parked_cars[i], i)
 	heavy_recovery.reset()
+	container_jobs.reset()
 	hooklift_jobs.restore(0)
 	ambulance.global_position = _starting_position()
-	ambulance.rotation = Vector3(0, PI if vehicle_index in [MIXER_TRUCK, SNOW_BLOWER] else 0.0 if vehicle_index in [LADDER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, HOOKLIFT_TRUCK] else -PI * 0.5, 0)
+	ambulance.rotation = Vector3(0, PI if vehicle_index in [MIXER_TRUCK, SNOW_BLOWER] else 0.0 if vehicle_index in [LADDER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, HOOKLIFT_TRUCK, CONTAINER_TRUCK] else -PI * 0.5, 0)
 	if vehicle_index == POLICE_MOTORCYCLE:
 		ambulance.rotation.y = police_motorcycle_yaw
 	if vehicle_index == SANDCAT:
@@ -32832,6 +32931,7 @@ func _mark_selected_vehicle(index: int) -> void:
 	tile.button_pressed = true
 
 func _on_vehicle_selected(index: int) -> void:
+	if container_jobs.moving(): return
 	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0 or pancake_rescue.deployed() or bucket_jobs.deployed(): return
 	if tipper_tip_elapsed > 0.0 or (mode == "playing" and not paused):
 		_mark_selected_vehicle(vehicle_index)
@@ -32843,6 +32943,7 @@ func _on_vehicle_selected(index: int) -> void:
 	if index != vehicle_index:
 		toy_recovery.reset()
 		bucket_jobs.reset(self)
+		container_jobs.reset()
 		pancake_rescue.reset()
 		cushion_party.reset()
 		parked_light_settings[vehicle_index] = lights_on
@@ -33069,6 +33170,10 @@ func _valid_checkpoint(saved: Variant) -> bool:
 		var seconds: Variant = saved.hose_seconds
 		if not seconds is float or not is_finite(seconds) or seconds < 0.0 or seconds >= 2.5:
 			return false
+	if saved.has("container_job"):
+		if saved.vehicle != CONTAINER_TRUCK or not _checkpoint_fields(saved, {"container_job": TYPE_STRING}) \
+				or saved.container_job not in ["pickup", "delivery", "done"]:
+			return false
 	if saved.has("bucket_job"):
 		if saved.vehicle != BUCKET_TRUCK or not _checkpoint_fields(saved, {"bucket_job": TYPE_INT}) \
 				or saved.bucket_job < 0 or saved.bucket_job >= bucket_jobs.STOPS.size():
@@ -33155,7 +33260,7 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 	var shared_favorites = config.get_value("gallery", "favorites", PackedStringArray())
 	var saved_favorites = config.get_value(section, "favorites", shared_favorites) if separate_profiles else shared_favorites
 	favorites = saved_favorites if saved_favorites is PackedStringArray else PackedStringArray()
-	var saved = config.get_value(section, "road_checkpoint", {})
+	var saved := CheckpointVehicles.normalize(config.get_value(section, "road_checkpoint", {}), VEHICLE_SCENES_ALL)
 	road_checkpoint = saved if _valid_checkpoint(saved) else {}
 	purchases=config.get_value(section,"purchases",{})
 	var saved_shop_receipt: Variant = config.get_value(section, "latest_shop_receipt", {})
@@ -33901,7 +34006,19 @@ func _bucket_jobs_available() -> bool:
 	return mode == "playing" and not paused and not walker.visible and vehicle_index == BUCKET_TRUCK \
 		and crash_tow_left <= 0.0
 
+func _container_jobs_available() -> bool:
+	return mode == "playing" and vehicle_index == CONTAINER_TRUCK and not paused \
+		and not walker.visible and not boating and tram_mode == 0 and crash_tow_left <= 0.0
+
 func _use_town_activity() -> void:
+	if _container_jobs_available():
+		free_drive = true
+		container_jobs.use(self)
+		if phone.handset.visible:
+			phone.toggle_with_focus()
+		_update_mission_marker()
+		_refresh_ui()
+		return
 	if _loader_bucket_available():
 		if absf(speed) < .12:
 			loader_bucket_raised = not loader_bucket_raised
@@ -34026,6 +34143,10 @@ func _refresh_dispatch() -> void:
 		phone.town_activity_alternative.show()
 		phone.town_activity_alternative.text = LOADER_GRAVEL_UNLOAD if excavation_sand.loader_carrying else LOADER_GRAVEL_LOAD
 		phone.town_activity_alternative.disabled = not _loader_gravel_ready()
+	if _container_jobs_available():
+		var ready := container_jobs.ready(self)
+		phone.town_activity.visible = not container_jobs.active() or ready
+		phone.town_activity.text = container_jobs.action_label() if ready else container_jobs.TITLE
 	var snow_customer := _snow_ice_cream_available()
 	if snow_customer:
 		var serving := snow_ice_cream.active and snow_ice_cream.near_stop(self) and absf(speed) < .12
@@ -34170,6 +34291,11 @@ func _refresh_dispatch() -> void:
 		last_dispatch = ""
 		phone.refresh()
 		return
+	if _container_jobs_available():
+		phone.current_job = container_jobs.instruction()
+		phone.take_job.hide()
+		phone.refresh()
+		return
 	if vehicle_index == HOOKLIFT_TRUCK and mode == "playing" and not free_drive:
 		phone.current_job = HookliftJobs.TASKS[hooklift_jobs.stage]
 		phone.vehicle_action = phone.Action.COLLECT if hooklift_jobs.stage == 0 else phone.Action.DELIVER
@@ -34251,6 +34377,8 @@ func _refresh_star_progress() -> void:
 	wallet_label.accessibility_name = tr("Wallet") + ". " + wallet_label.text
 
 func _refresh_ui() -> void:
+	if vehicle_index == CONTAINER_TRUCK and container_jobs.stage == container_jobs.Stage.DELIVERY:
+		container_jobs.mount_on(parked_cars[CONTAINER_TRUCK] if walker.visible else ambulance)
 	var theme_music := get_node("/root/ThemeMusic")
 	if mode == "menu":
 		theme_music.show_menu(TranslationServer.get_locale())
@@ -34466,7 +34594,7 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK] and cabin_wheel:
+		if vehicle_index in [CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK] and cabin_wheel:
 			_pose_driver_arms()
 		if vehicle_index == BULLDOZER:
 			_pose_dozer_hands()
@@ -34580,7 +34708,7 @@ func _refresh_ui() -> void:
 	if number_vehicle_switches and not hide_keyboard_shortcuts:
 		spreader_button.text = tr(spreader_button.text) + " · 7"
 	spreader_button.visible = not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
-	seat_button.visible = not show_overlay and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
+	seat_button.visible = not show_overlay and not container_jobs.moving() and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
 	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, FARM_TRACTOR, LADDER_TRUCK, HEAVY_RECOVERY]))
 	siren_button.visible = tram_mode == 0 and not boating and not walker.visible
 	if walker.visible or tram_mode != 0 or operating_excavator or boating:
@@ -35094,6 +35222,8 @@ func _refresh_status() -> void:
 		if _mowing_job_available() != (phone.current_job == MOWING_JOB):
 			_refresh_dispatch()
 			_update_route_arrows()
+	if _container_jobs_available() and container_jobs.active() and container_jobs.ready(self) != phone.town_activity.visible:
+		_refresh_dispatch()
 	if _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE:
 		if bucket_jobs.ready_to_raise(self) != phone.town_activity.visible:
 			_refresh_dispatch()
@@ -35134,6 +35264,8 @@ func _refresh_status() -> void:
 		var can_help := active and stopped and not waiting_for_ambulance and not operating_excavator and not lifting_bin and not waiting_for_gravel and not ice_order.visible and tipper_tip_elapsed == 0.0 and (_at_target() or _nearby_villa_bin() != null)
 		if boating:
 			can_help = active and police_boating and police_patrol_stage == 0 and absf(launch_speed) < .12
+		elif vehicle_index == CONTAINER_TRUCK:
+			can_help = active and _container_jobs_available() and container_jobs.ready(self)
 		elif vehicle_index == VACUUM_TRUCK and not on_foot:
 			can_help = active and _can_start_vacuum()
 		# Keep walking available at the shop counter so touch players can walk back out.
@@ -35201,6 +35333,13 @@ func _refresh_status() -> void:
 				if dash_direction.has_meta("available_width"):
 					_fit_world_sign(dash_direction)
 			dash_direction.modulate = Color("#ffd07a") if reversing else Color("#def4f7")
+		if vehicle_index == CONTAINER_TRUCK:
+			var cluster := vehicle_model.get_node("Container instrument panel")
+			var speed_needle: Node3D = cluster.get_node("Speed gauge/Needle pivot")
+			var engine_needle: Node3D = cluster.get_node("Engine gauge/Needle pivot")
+			speed_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(current_speed * .036, 0.0, 1.0))
+			var diesel_load := .18 + .44 * clampf(current_speed * .036, 0.0, 1.0) + .25 * road_engine_load
+			engine_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(diesel_load, 0.0, 1.0))
 		var reading := tr("%d km/h") % roundi(current_speed * 3.6)
 		if continentale_cluster_speed and continentale_cluster_speed.text != reading:
 			continentale_cluster_speed.text = reading
@@ -35319,6 +35458,12 @@ func _refresh_status() -> void:
 			status_text = tr("Slow down to register your arrival.")
 		else:
 			status_text = tr(_police_patrol_instruction()) + " · %d m" % ceili(distance)
+	elif _container_jobs_available():
+		if container_jobs.ready(self):
+			var action := tr(container_jobs.action_label())
+			status_text = action + " · A" if _shows_controller_hints() else _movement_hint(action + " · {help}")
+		else:
+			status_text = tr(container_jobs.instruction())
 	elif _bucket_jobs_available() and bucket_jobs.stage != bucket_jobs.Stage.OFF:
 		status_text = tr(bucket_jobs.instruction(self))
 	elif _pancake_rescue_available() and pancake_rescue.active():

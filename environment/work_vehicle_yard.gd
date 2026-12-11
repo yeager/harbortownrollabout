@@ -1,6 +1,18 @@
 extends Node3D
 ## Parked municipal and contractor equipment. Separate tool pivots are in local model space.
 
+const CONTAINER_ROLLER_CENTER := Vector3(0, 1.125, 3.83)
+const CONTAINER_ROLLER_RADIUS := .13
+const CONTAINER_RUNNER_BOTTOM := .045
+const CONTAINER_BAY := Vector2(-208, 88)
+const CONTAINER_ENTRY_X := -207.0
+const CONTAINER_ENTRY_HALF_WIDTH := 4.0
+const CONTAINER_APRON_START := 76.0
+const CONTAINER_APRON := Rect2(-251.0, CONTAINER_APRON_START, 48.0, 25.0)
+const CONTAINER_PICKUP := Vector3(-225, -.018, 88)
+const CONTAINER_DROPOFF := Vector3(-243, -.018, 88)
+const CONTAINER_RAM_BARREL := 1.04
+
 const WorkBeltLoop := preload("res://environment/work_belt_loop.gd")
 
 const SITE := Vector3(-169, 0, 60)
@@ -136,6 +148,7 @@ func build(world: Node3D) -> void:
 	_build_crosswalk_lane()
 	_build_centerline()
 	_build_parking_marking()
+	_build_container_yard()
 
 func _build_winter_tool_carrier() -> void:
 	_mark_parking_bay(3.0)
@@ -2428,3 +2441,158 @@ func build_vacuum_truck(parent: Node3D) -> void:
 	_cylinder(drop,"Suction coupling",.139,.22,points[3]-points[2],STEEL)
 	for rib in range(12):
 		_cylinder(drop, "Suction hose rib", .115,.024,Vector3(0,-.10-rib*.09,0),FRAME)
+
+# Published container handling components; vehicle and yard integration follows separately.
+
+func _build_container_hydraulics(truck: Node3D, frame: Node3D) -> void:
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var base := Vector3(side * .32, .57, 2.32)
+		var pin := Vector3(side * .32, -.03, -.50)
+		var cylinder := _pivot(truck, "Hooklift cylinder" + suffix, base)
+		var rod_pin := _pivot(frame, "Hooklift rod pin" + suffix, pin)
+		_box(truck, "Hooklift fixed clevis" + suffix, Vector3(.21, .22, .23), base + Vector3.DOWN * .063, FRAME)
+		_cylinder(truck, "Hooklift base pin" + suffix, .055, .23, base, STEEL, Vector3.RIGHT)
+		_box(frame, "Hooklift tilting clevis" + suffix, Vector3(.22, .18, .24),
+			Vector3(side * .255, -.018, pin.z), FRAME)
+		_cylinder(rod_pin, "Hooklift rod eye", .059, .143, Vector3.ZERO, FRAME, Vector3.RIGHT)
+		_cylinder(rod_pin, "Hooklift upper pin", .036, .233, Vector3.ZERO, STEEL, Vector3.RIGHT)
+		_cylinder(cylinder, "Fixed hydraulic barrel", .082, CONTAINER_RAM_BARREL,
+			Vector3.BACK * (CONTAINER_RAM_BARREL * .5), FRAME, Vector3.BACK)
+		_cylinder(cylinder, "Hydraulic gland", .092, .061,
+			Vector3.BACK * CONTAINER_RAM_BARREL, STEEL, Vector3.BACK)
+		var rod := _cylinder(cylinder, "Telescoping rod", .042, 1.0, Vector3.ZERO, STEEL, Vector3.BACK)
+		rod.material_override = city._material(Color("#aebfc7"), .20).duplicate()
+		(rod.material_override as StandardMaterial3D).metallic = .85
+		var port := Vector3(side * .087, 0, .39)
+		_cylinder(cylinder, "Cylinder hose ferrule", .027, .070, port, STEEL, Vector3.RIGHT)
+		var feed := Vector3(side * .15, 0, 0)
+		_lift_hose(cylinder, feed, feed + Vector3.BACK * .17,
+			port + Vector3.RIGHT * side * .15, port)
+	pose_container_hydraulics(truck)
+
+static func pose_container_hydraulics(truck: Node3D) -> void:
+	var frame := truck.get_node("Hooklift rear hinge") as Node3D
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var cylinder := truck.get_node("Hooklift cylinder" + suffix) as Node3D
+		var pin := frame.get_node("Hooklift rod pin" + suffix) as Node3D
+		var travel := (frame.transform * pin.position) - cylinder.position
+		cylinder.basis = Basis.looking_at(travel, Vector3.UP, true)
+		var rod := cylinder.get_node("Telescoping rod") as MeshInstance3D
+		var end := travel.length()
+		var start := CONTAINER_RAM_BARREL - .025
+		rod.position.z = (start + end) * .5
+		rod.scale.y = end - start
+
+func _container_plate_finish(tint: Color, wear: float, is_floor := false) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://environment/container_steel.gdshader")
+	material.set_shader_parameter("paint", tint)
+	material.set_shader_parameter("wear", wear)
+	material.set_shader_parameter("floor_plate", is_floor)
+	return material
+
+static func pose_container_locks(model: Node3D, closure: float) -> void:
+	for side in [-1, 1]:
+		var lock := model.get_node("Transport lock pivot %s" % side) as Node3D
+		lock.rotation.y = side * lerpf(PI * .5, 0.0, closure)
+
+func build_rolloff_container(parent: Node3D, tint: Color) -> Node3D:
+	var container := _pivot(parent, "Roll-off container", Vector3.ZERO)
+	var sheet_finish := _container_plate_finish(tint, .68)
+	var floor_finish := _container_plate_finish(Color("#67574d"), .96, true)
+	var formed_finish: StandardMaterial3D = city._material(tint.darkened(.19), .68, false, "paint")
+	formed_finish.metallic = .32
+	var runner_finish: StandardMaterial3D = city._material(Color("#3c4246"), .65, false, "brushed")
+	runner_finish.metallic = .55
+	var polished_steel: StandardMaterial3D = city._material(Color("#a2adb2"), .43, false, "brushed")
+	polished_steel.metallic = .70
+	var floor := _box(container, "Welded steel floor", Vector3(2.26, .032, 5.48), Vector3(0, .254, 0), tint)
+	floor.material_override = floor_finish
+	# Place the channels above the working surfaces of the runners and lock keepers.
+	for index in 12:
+		var z := (index - 5.5) * .46
+		var channel := _pivot(container, "Floor crossmember %d" % (index + 1), Vector3(0, 0, z))
+		_box(channel, "Channel web", Vector3(2.17, .082, .019),
+			Vector3(0, .205, -.027), tint).material_override = formed_finish
+		_box(channel, "Lower channel flange", Vector3(2.17, .018, .075),
+			Vector3(0, .174, 0), tint).material_override = formed_finish
+		_box(channel, "Upper channel flange", Vector3(2.17, .018, .075),
+			Vector3(0, .237, 0), tint).material_override = formed_finish
+	for side in [-1, 1]:
+		var suffix := " %s" % side
+		var x: float = side * 1.11
+		var sill := _box(container, "Welded lower sill" + suffix,
+			Vector3(.098, .103, 5.48), Vector3(x, .205, 0), tint)
+		_round_lift_panel(sill, .012)
+		sill.material_override = formed_finish
+		var panel := _box(container, "Steel side panel" + suffix,
+			Vector3(.075, 1.57, 5.43), Vector3(x, 1.02, 0), tint)
+		panel.material_override = sheet_finish
+		for index in 8:
+			var z := -2.61 + index * .745
+			var rib := _box(container, "Pressed reinforcing rib",
+				Vector3(.094, 1.57, .091), Vector3(side * 1.163, 1.02, z), tint)
+			_round_lift_panel(rib, .024)
+			rib.material_override = formed_finish
+		var rim := _box(container, "Box section top rim" + suffix,
+			Vector3(.135, .12, 5.55), Vector3(x, 1.845, 0), tint)
+		_round_lift_panel(rim, .027)
+		rim.material_override = formed_finish
+		var runner := _box(container, "Container runner" + suffix,
+			Vector3(.15, .16, 5.52), Vector3(side * .53, CONTAINER_RUNNER_BOTTOM + .08, 0), FRAME)
+		runner.material_override = runner_finish
+		var keeper := _box(container, "Transport lock keeper" + suffix,
+			Vector3(.146, .055, .197), Vector3(side * .664, .068, .91), FRAME)
+		_round_lift_panel(keeper, .012)
+		keeper.material_override = runner_finish
+		_cylinder(container, "Container landing roller" + suffix, .12, .24,
+			Vector3(side * .53, .12, 2.60), FRAME, Vector3.RIGHT).material_override = runner_finish
+		var door := _box(container, "Rear door leaf" + suffix,
+			Vector3(1.09, 1.57, .08), Vector3(side * .553, 1.02, 2.70), tint)
+		door.material_override = sheet_finish
+		_cylinder(container, "Rear door locking rod" + suffix, .022, 1.39,
+			Vector3(side * .32, 1.04, 2.77), STEEL).material_override = polished_steel
+		var latch := _box(container, "Door latch handle" + suffix, Vector3(.18, .05, .047),
+			Vector3(side * .25, .75, 2.78), FRAME)
+		_round_lift_panel(latch, .017)
+		latch.material_override = runner_finish
+		for y in [.49, 1.54]:
+			var tab := _box(container, "Welded hinge mounting plate", Vector3(.162, .145, .029),
+				Vector3(side * 1.073, y, 2.753), tint)
+			_round_lift_panel(tab, .013)
+			tab.material_override = formed_finish
+			_cylinder(container, "Rear door hinge barrel", .047, .17,
+				Vector3(x, y, 2.77), FRAME).material_override = runner_finish
+		var seam := _box(container, "Lower interior weld seam", Vector3(.024, .023, 5.35),
+			Vector3(side * 1.06, .272, 0), tint)
+		_round_lift_panel(seam, .008)
+		seam.material_override = floor_finish
+	var bulkhead := _box(container, "Front headboard", Vector3(2.25, 1.63, .09), Vector3(0, 1.01, -2.70), tint)
+	bulkhead.material_override = sheet_finish
+	_box(container, "Hook receiver reinforcement", Vector3(.53, .70, .12),
+		Vector3(0, .82, -2.76), FRAME).material_override = runner_finish
+	for side in [-1, 1]:
+		_box(container, "Hook receiver cheek", Vector3(.10, .24, .21),
+			Vector3(side * .18, .82, -2.86), STEEL).material_override = runner_finish
+	_cylinder(container, "Hook pickup bar", .045, .36, Vector3(0, .83, -2.95),
+		STEEL, Vector3.RIGHT).material_override = polished_steel
+	return container
+
+func _build_container_yard() -> void:
+	var road_y := CONTAINER_PICKUP.y - .06
+	var length := CONTAINER_APRON_START - AVENUE_EDGE_Z
+	city._make_driving_surface("Container yard access", Vector3(CONTAINER_ENTRY_HALF_WIDTH * 2, .12, length),
+		Vector3(CONTAINER_ENTRY_X - SITE.x, road_y, AVENUE_EDGE_Z + length * .5 - SITE.z),
+		WHITE, false, self).material_override = city.road_finish
+	var apron_center := CONTAINER_APRON.get_center()
+	city._make_driving_surface("Container handling apron",
+		Vector3(CONTAINER_APRON.size.x, .12, CONTAINER_APRON.size.y),
+		Vector3(apron_center.x - SITE.x, road_y, apron_center.y - SITE.z),
+		WHITE, false, self).material_override = city.road_finish
+	for stop in [Vector3(CONTAINER_BAY.x, CONTAINER_PICKUP.y, CONTAINER_BAY.y), CONTAINER_PICKUP, CONTAINER_DROPOFF]:
+		for side in [-1, 1]:
+			var stripe := _box(self, "Container bay stripe", Vector3(.10, .009, 15.0),
+				stop - SITE + Vector3(side * 2.45, .005, 2.0), WHITE)
+			stripe.material_override = city.marking_finish
