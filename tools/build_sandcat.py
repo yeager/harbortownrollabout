@@ -1,0 +1,393 @@
+"""Early Swedish police SandCat study; estimated dimensions pending a period drawing.
+
+Run with Blender in an isolated background process. Reference links and limitations:
+docs/model-reviews/a40-sandcat-20261211.md.
+"""
+import math
+from pathlib import Path
+import sys
+import bpy
+import bmesh
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_vehicles as v
+
+ROOT = Path(__file__).resolve().parents[1]
+AXLES = (-1.68, 1.68)  # photograph estimate, not a certified F-450 dimension
+RADIUS = .570
+
+
+def empty(name, at=(0, 0, 0), parent=None):
+    obj = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(obj)
+    obj.location = at
+    bpy.context.view_layer.update()
+    if parent:
+        v.attach(obj, parent)
+    bpy.context.view_layer.update()
+    return obj
+
+
+def uv(obj):
+    mesh = obj.data
+    layer = mesh.uv_layers.active or mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        axes = sorted(range(3), key=lambda n: abs(face.normal[n]))[:2]
+        for loop in face.loop_indices:
+            point = mesh.vertices[mesh.loops[loop].vertex_index].co
+            layer.data[loop].uv = (point[axes[0]], point[axes[1]])
+
+
+def mesh(name, verts, faces, finish, parent, bevel=0):
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(verts, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(data)
+    bm.free()
+    data.update()
+    obj = bpy.data.objects.new(name, data)
+    bpy.context.collection.objects.link(obj)
+    data.materials.append(finish)
+    v.attach(obj, parent)
+    uv(obj)
+    if bevel:
+        mod = obj.modifiers.new("Panel edge radius", "BEVEL")
+        mod.width, mod.segments = bevel, 2
+        mod.use_clamp_overlap = True
+        mod.harden_normals = True
+        obj.modifiers.new("Panel normals", "WEIGHTED_NORMAL")
+    return obj
+
+
+def slab(name, points, thickness, finish, parent):
+    normal = (Vector(points[1]) - Vector(points[0])).cross(Vector(points[2]) - Vector(points[0])).normalized()
+    verts = [Vector(p) + normal * offset for offset in (-thickness / 2, thickness / 2) for p in points]
+    count = len(points)
+    faces = [tuple(reversed(range(count))), tuple(range(count, count * 2))]
+    faces += [(i, (i + 1) % count, (i + 1) % count + count, i + count) for i in range(count)]
+    return mesh(name, verts, faces, finish, parent)
+
+
+def box(name, at, size, finish, parent, bevel=.02):
+    return v.cube(name, at, size, finish, bevel, parent, bevel_segments=2)
+
+
+def rod(name, start, end, radius, finish, parent):
+    a, b = Vector(start), Vector(end)
+    obj = v.cylinder(name, (a + b) / 2, radius, (b - a).length,
+                     finish, axis_x=False, vertices=16, root=parent)
+    obj.rotation_euler = (b - a).to_track_quat("Z", "Y").to_euler()
+    return obj
+
+
+def join_parts(objects, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    result = bpy.context.object
+    result.name = name
+    return result
+
+
+
+def calibrate(root):
+    """Apply period envelope estimates in geometry; never leave scaled pivots.
+
+    Registered width excludes mirrors; the period tire diameter is calculated
+    from 285/70R19.5. Wheelbase remains a photograph estimate.
+    """
+    envelope = Vector((2.22 / 2.42, 5.20 / 6.23, 2.60 / 2.885))
+    tire_radius = (19.5 * .0254 + 2 * .285 * .70) / 2
+    wheel_roots = [o for o in root.children_recursive if o.type == "EMPTY" and o.name.startswith(("Front_wheel_", "Rear_wheel_"))]
+    assert len(wheel_roots) == 4, "Four axle-centered wheel pivots; steering anchors are not wheels"
+    wheel_meshes = {o for pivot in wheel_roots for o in pivot.children_recursive if o.type == "MESH"}
+    bpy.context.view_layer.update()
+    for obj in [o for o in root.children_recursive if o.type == "MESH"]:
+        transform = obj.matrix_world.copy()
+        inverse = transform.inverted()
+        for point in obj.data.vertices:
+            world = transform @ point.co
+            if obj in wheel_meshes:
+                pivot = obj.parent
+                center = pivot.matrix_world.translation
+                target = Vector((center.x * envelope.x, center.y * envelope.y, tire_radius))
+                world = target + (world - center) * (tire_radius / RADIUS)
+            else:
+                world = Vector((world.x * envelope.x, world.y * envelope.y, world.z * envelope.z))
+            point.co = inverse @ world
+    # Reparent while keeping transformed geometry in place, then update anchors.
+    for obj in [o for o in root.children_recursive if o.type == "MESH"]:
+        obj.parent = root
+        obj.matrix_parent_inverse = root.matrix_world.inverted()
+    for pivot in wheel_roots:
+        center = pivot.matrix_world.translation.copy()
+        pivot.location = Vector((center.x * envelope.x, center.y * envelope.y, tire_radius))
+        pivot.matrix_parent_inverse.identity()
+    bpy.context.view_layer.update()
+    for obj in [o for o in root.children if o.type == "MESH"]:
+        if "_wheel_" in obj.name:
+            pivot = next(p for p in wheel_roots if obj.name == p.name + "_mesh")
+            world = obj.matrix_world.copy();obj.parent=pivot;obj.matrix_world=world
+    for anchor in [o for o in root.children_recursive if o.type == "EMPTY" and "anchor" in o.name]:
+        at = anchor.matrix_world.translation.copy()
+        anchor.location = Vector((at.x * envelope.x, at.y * envelope.y, at.z * envelope.z))
+        anchor.matrix_parent_inverse.identity()
+    root["nominal_length_m"] = 5.20
+    root["nominal_width_without_mirrors_m"] = 2.22
+    root["nominal_height_m"] = 2.60
+    root["tire_radius_m"] = tire_radius
+    root["dimension_status"] = "Period 5.20/2.22/2.60 m envelope; estimated wheelbase; 285/70R19.5 tires"
+
+def build():
+    v.clear_scene()
+    paint = v.material("Sandcat_midnight_blue", (.028, .047, .082), .12, .37)
+    trim = v.material("Sandcat_black_armor_trim", (.018, .022, .027), .05, .62)
+    rubber = v.material("Sandcat_tire_rubber", (.023, .025, .028), 0, .85)
+    metal = v.material("Sandcat_satin_steel", (.30, .33, .36), .8, .32)
+    glass = v.material("Sandcat_armored_glass", (.035, .080, .105), .15, .16)
+    bsdf=next(n for n in glass.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
+    bsdf.inputs["Alpha"].default_value=.38
+    glass.diffuse_color=(.035,.080,.105,.38)
+    glass.surface_render_method="DITHERED"
+    gold=v.material("Sandcat_original_crest_gold",(.83,.51,.035),.50,.34)
+    amber = v.material("Sandcat_amber_lens", (.95, .25, .015), .02, .25)
+    white = v.material("Sandcat_white_lens", (.82, .86, .88), .08, .20)
+    blue = v.material("Sandcat_blue_lens", (.012, .08, .65), .05, .21)
+    red = v.material("Sandcat_red_lens", (.55, .013, .018), .03, .27)
+    olive = v.material("Sandcat_jerrycan", (.12, .16, .055), .12, .59)
+    root = empty("Foord_Sandcat_development")
+    root["development_status"] = "Reference study; not approved as a playable vehicle"
+    root["dimension_status"] = "Provisional photograph estimates, early Swedish F-450 variant"
+    body = empty("Body", parent=root)
+    for x in (-.48, .48):
+        box("Chassis_rail", (x, 0, .64), (.18, 5.0, .23), trim, body)
+    for y in AXLES:
+        rod("Axle", (-1.00, y, RADIUS), (1.00, y, RADIUS), .10, trim, body)
+        v.cylinder("Differential", (0, y, RADIUS), .19, .45, trim, root=body)
+        for side in (-1, 1):
+            center = Vector((side * .97, y, RADIUS))
+            pivot = empty(("Front" if y < 0 else "Rear") + ("_wheel_L" if side < 0 else "_wheel_R"), center, root)
+            profile = [(-.175,.32),(-.175,.43),(-.135,.535),(.135,.535),(.175,.43),(.175,.32)]
+            verts = [center + Vector((x, math.sin(i*math.tau/48)*r, math.cos(i*math.tau/48)*r)) for x,r in profile for i in range(48)]
+            faces = [(j*48+i,j*48+(i+1)%48,((j+1)%len(profile))*48+(i+1)%48,((j+1)%len(profile))*48+i) for j in range(len(profile)) for i in range(48)]
+            tire = mesh("Tire", verts, faces, rubber, pivot)
+            for face in tire.data.polygons: face.use_smooth = True
+            parts = [tire]
+            for i in range(32):
+                a = i*math.tau/32
+                for flank in (-1,1):
+                    lug = box("Tread", center+Vector((flank*.088,-math.sin(a)*.545,math.cos(a)*.545)), (.17,.105,.05),rubber,pivot,.004)
+                    lug.rotation_euler.x = a
+                    parts.append(lug)
+            parts.append(v.cylinder("Rim",center,.325,.34,metal,root=pivot))
+            parts.append(v.cylinder("Hub",center+Vector((side*.17,0,0)),.15,.06,trim,root=pivot))
+            for i in range(10):
+                a=i*math.tau/10
+                parts.append(v.cylinder("Wheel_bolt",center+Vector((side*.177,math.sin(a)*.23,math.cos(a)*.23)),.024,.028,metal,vertices=8,root=pivot))
+            join_parts(parts,pivot.name+"_mesh")
+    # Lower body uses open wheel wells, rather than a solid box through the tires.
+    box("Cab_floor", (0,.56,.91),(1.85,3.55,.18),trim,body)
+    for side in (-1,1):
+        x=side*1.01
+        box("Between_axles_armor",(x,0,1.08),(.09,1.90,.43),paint,body)
+        box("Rear_quarter_lower",(x,2.38,1.17),(.09,.40,.48),paint,body)
+        # Faceted belt-to-roof profile, windshield rake and narrow quarter lights.
+        lower=[(x,-1.06,1.29),(x,2.59,1.29),(side*.92,2.59,2.46),(side*.92,-.50,2.46),(x,-1.06,1.85)]
+        armor=slab("Side_armor",lower,.075,paint,body)
+        # Actual window openings are cut through the armor, with recessed glazing.
+        windows=[(-.91,.37,1.82,2.31),(.49,1.47,1.85,2.31),(1.64,2.38,2.02,2.29)]
+        for n,(a,b,lo,hi) in enumerate(windows):
+            points=[(side*1.0,a,lo),(side*1.0,b,lo),(side*.935,b-.08,hi),(side*.935,a+.20,hi)]
+            cutter=slab("Window_cutter",points,.5,trim,body)
+            if armor:
+                mod=armor.modifiers.new("Armored_window_opening","BOOLEAN");mod.operation="DIFFERENCE";mod.solver="EXACT";mod.object=cutter
+                bpy.context.view_layer.objects.active=armor
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+            bpy.data.objects.remove(cutter,do_unlink=True)
+            slab("Armored_window",points,.025,glass,body)
+            for i,point in enumerate(points):
+                rod("Armored_window_gasket",point,points[(i+1)%len(points)],.018,trim,body)
+        for y in (-.91,.43,1.53):
+            rod("Door_seam",(side*1.055,y,1.31),(side*1.00,y,1.85),.009,trim,body)
+            for z in (1.41,1.76):
+                box("Exposed_door_hinge",(side*1.025,y,z),(.075,.12,.065),trim,body,.007)
+        for y in (.16,1.28):
+            box("Door_handle",(side*1.02,y,1.77),(.05,.17,.045),trim,body,.006)
+        rod("Side_step",(side*1.10,-1.02,.68),(side*1.10,1.06,.68),.055,metal,body)
+        for y in (-.80,.85):
+            rod("Step_mount",(side*.80,y,.79),(side*1.10,y,.68),.045,trim,body)
+        # Curved armored fender lips, with a clear wheel opening.
+        for y in AXLES:
+            steps=20
+            vv=[]
+            for xx in (side*.91,side*1.21):
+                for radius in (.64,.73):
+                    vv += [(xx,y+math.cos(i*math.pi/steps)*radius,RADIUS+.04+math.sin(i*math.pi/steps)*radius) for i in range(steps+1)]
+            N=steps+1
+            ff=[]
+            for i in range(steps):
+                ff.extend([(i,i+1,N+i+1,N+i),(2*N+i,3*N+i,3*N+i+1,2*N+i+1),(i,2*N+i,2*N+i+1,i+1),(N+i,N+i+1,3*N+i+1,3*N+i)])
+            ff += [(0,N,3*N,2*N),(N-1,3*N-1,4*N-1,2*N-1)]
+            mesh("Fender_arch",vv,ff,trim,body)
+    windshield=slab("Windshield_frame",[(-1.04,-1.075,1.80),(1.04,-1.075,1.80),(.93,-.50,2.47),(-.93,-.50,2.47)],.08,paint,body)
+    front_points=[(-.84,-.982,1.91),(.84,-.982,1.91),(.78,-.586,2.37),(-.78,-.586,2.37)]
+    cutter=slab("Windshield_cutter",front_points,.40,trim,body)
+    mod=windshield.modifiers.new("Actual_windshield_opening","BOOLEAN");mod.operation="DIFFERENCE";mod.solver="EXACT";mod.object=cutter
+    bpy.context.view_layer.objects.active=windshield;bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cutter,do_unlink=True)
+    slab("Front_glass",front_points,.025,glass,body)
+    for i,point in enumerate(front_points):
+        rod("Windshield_gasket",point,front_points[(i+1)%4],.021,trim,body)
+    for x in (-.48,.48):
+        rod("Wiper_arm",(x,-1.03,1.87),(x-.12,-.83,2.13),.012,trim,body)
+        rod("Wiper_blade",(x-.30,-.83,2.13),(x+.07,-.83,2.13),.016,trim,body)
+    box("Roof",(0,1.05,2.48),(1.90,3.14,.12),paint,body)
+    rear_wall=box("Rear_wall",(0,2.58,1.86),(2.02,.11,1.25),paint,body)
+    for x in (-.47,.47):
+        cutter=box("Rear_window_cutter",(x,2.58,2.03),(.67,.40,.43),trim,body,0)
+        mod=rear_wall.modifiers.new("Rear_window_opening","BOOLEAN");mod.operation="DIFFERENCE";mod.object=cutter
+        bpy.context.view_layer.objects.active=rear_wall;bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cutter,do_unlink=True)
+    for x in (-.47,.47):
+        box("Rear_door_window",(x,2.646,2.03),(.67,.03,.43),glass,body,.006)
+        box("Rear_tail_lamp",(x*1.8,2.66,1.20),(.13,.055,.20),red,body,.016)
+    # Sloped hood, recognizable tall grille and separate headlamp pockets.
+    slab("Hood",[(-.92,-2.62,1.48),(.92,-2.62,1.48),(1.02,-1.05,1.83),(-1.02,-1.05,1.83)],.10,paint,body)
+    for side in (-1,1):
+        slab("Hood_side",[(side*.92,-2.62,1.02),(side*1.02,-1.05,1.10),(side*1.02,-1.05,1.83),(side*.92,-2.62,1.48)],.08,paint,body)
+    box("Grille_recess",(0,-2.65,1.13),(1.32,.11,.67),trim,body)
+    for z in (.90,1.10,1.30):
+        box("Grille_crossbar",(0,-2.72,z),(1.20,.055,.055),trim,body,.008)
+    for x in (-.44,-.22,0,.22,.44):
+        box("Grille_vertical",(x,-2.73,1.12),(.04,.04,.57),metal,body,.004)
+    for side in (-1,1):
+        box("Headlamp_bezel",(side*.81,-2.66,1.18),(.28,.11,.40),trim,body,.025)
+        box("Headlamp_lens",(side*.81,-2.727,1.23),(.22,.025,.18),white,body,.008)
+        box("Turn_indicator",(side*.81,-2.722,1.04),(.22,.025,.08),amber,body,.005)
+        box("Grille_blue_module",(side*.44,-2.77,1.37),(.15,.06,.055),blue,body,.006)
+    box("Front_bumper",(0,-2.71,.76),(2.19,.25,.25),trim,body)
+    box("Winch",(0,-2.91,.80),(.52,.20,.21),trim,body)
+    rod("Bullbar_top",(-.72,-2.91,1.12),(.72,-2.91,1.12),.04,metal,body)
+    for x in (-.72,.72):
+        rod("Bullbar_upright",(x,-2.91,.72),(x,-2.91,1.12),.04,metal,body)
+    for x in (-.37,.37):
+        lamp=v.cylinder("Auxiliary_high_beam",(x,-2.95,1.10),.12,.08,white,axis_x=False,root=body)
+        lamp.rotation_euler.x=math.pi/2
+    # Rack, white-center lightbar and rear boarding step/ladder.
+    for x in (-.82,.82):
+        for y in (-.22,2.20):
+            rod("Rack_leg",(x,y,2.51),(x,y,2.69),.035,trim,body)
+        rod("Rack_side",(x,-.32,2.70),(x,2.29,2.70),.035,trim,body)
+    for y in (-.30,.38,1.10,1.78,2.27):
+        rod("Rack_crossmember",(-.84,y,2.70),(.84,y,2.70),.035,trim,body)
+    box("Lightbar_base",(0,-.16,2.77),(1.52,.25,.07),metal,body,.025)
+    box("Lightbar_white_center",(0,-.16,2.84),(.38,.23,.09),white,body,.014)
+    for x in (-.49,.49):
+        box("Lightbar_blue_end",(x,-.16,2.84),(.58,.23,.09),blue,body,.025)
+    box("Rear_bumper",(0,2.73,.79),(2.16,.22,.23),trim,body)
+    box("Boarding_step",(0,2.96,.65),(1.86,.52,.09),metal,body)
+    for x in (-.70,.70):
+        rod("Rear_ladder_rail",(x,2.87,.70),(x,2.87,2.72),.035,trim,body)
+    for z in (.95,1.30,1.65,2.0,2.35):
+        rod("Rear_ladder_rung",(-.70,2.87,z),(.70,2.87,z),.025,trim,body)
+    for side in (-1,1):
+        box("Jerrycan_bracket",(side*1.09,2.16,1.65),(.16,.52,.62),trim,body)
+        box("Jerrycan",(side*1.19,2.16,1.72),(.18,.42,.55),olive,body,.035)
+        for yy in (2.01,2.31):
+            rod("Jerrycan_handle_leg",(side*1.19,yy,1.96),(side*1.19,yy,2.05),.022,olive,body)
+        rod("Jerrycan_handle",(side*1.19,2.01,2.05),(side*1.19,2.31,2.05),.022,olive,body)
+        for flip in (-1,1):
+            rod("Jerrycan_pressed_rib",(side*1.283,2.03,1.72-flip*.15),(side*1.283,2.29,1.72+flip*.15),.012,olive,body)
+        # Original game crest, distinct from the real police coat of arms.
+        pts=[(side*1.054,-.03,1.40),(side*1.054,.11,1.46),(side*1.054,.11,1.70),
+             (side*1.054,-.17,1.70),(side*1.054,-.17,1.46)]
+        slab("Original_crest_gold_border",pts,.012,gold,body)
+        small=[(side*1.063,-.03+(pt[1]+.03)*.78,1.56+(pt[2]-1.56)*.78) for pt in pts]
+        slab("Original_crest_blue_field",small,.012,blue,body)
+        for yy in (-.11,-.03,.05):
+            box("Original_crest_gold_mark",(side*1.075,yy,1.57),(.012,.036,.065),gold,body,.002)
+        rod("Mirror_stalk",(side*1.02,-.88,1.81),(side*1.29,-1.05,1.98),.025,trim,body)
+        box("Mirror",(side*1.30,-1.05,2.04),(.16,.29,.22),trim,body,.03)
+    # Seats and floor retained for fit checks. Driver rig/runtime integration follow.
+    for x in (-.47,.47):
+        box("Front_seat_base",(x,-.12,1.16),(.47,.52,.29),trim,body)
+        box("Front_seat_back",(x,.14,1.56),(.47,.13,.61),trim,body)
+        empty("Driver_seat_anchor" if x>0 else "Passenger_seat_anchor",(x,-.12,1.305),root)
+    for x in (-.68,.68):
+        box("Dashboard_bracket",(x,-.75,1.30),(.12,.22,.70),trim,body)
+    box("Dashboard",(0,-.80,1.63),(1.72,.31,.22),trim,body)
+    empty("Steering_wheel_anchor",(.47,-.54,1.69),root)
+    # Lower rim toward driver (+Y), upper rim toward windshield (-Y).
+    bpy.ops.mesh.primitive_torus_add(major_radius=.17,minor_radius=.018,major_segments=40,minor_segments=8,
+        location=(.47,-.54,1.69),rotation=(math.radians(-65),0,0))
+    wheel=bpy.context.object;wheel.name="Steering_rim";wheel.data.materials.append(trim);v.attach(wheel,body)
+    rod("Steering_column",(.47,-.82,1.55),(.47,-.54,1.69),.035,trim,body)
+    box("Steering_hub",(.47,-.54,1.69),(.28,.055,.055),trim,body,.012)
+    box("Instrument_binnacle",(.47,-.79,1.80),(.41,.19,.15),trim,body)
+    for x in (.55,.39):
+        dial=v.cylinder("Instrument_dial",(x,-.700,1.82),.055,.015,white,axis_x=False,vertices=24,root=body)
+        dial.rotation_euler.x=math.pi/2
+    for y in (1.25,):
+        for x in (-.58,0,.58):
+            box("Crew_seat_pedestal",(x,y,1.10),(.36,.39,.30),trim,body)
+            box("Crew_seat_cushion",(x,y,1.30),(.46,.48,.12),trim,body)
+            box("Crew_seat_back",(x,y+.20,1.63),(.46,.12,.58),trim,body)
+    for side in (-1,1):
+        empty("Police_word_anchor_L" if side<0 else "Police_word_anchor_R",(side*1.065,1.05,1.62),root)
+    empty("Police_word_anchor_rear",(0,2.65,1.65),root)
+    # F-450 donor layout: circular outer vents, central audio and climate stack.
+    box("Center_console",(0,-.70,1.48),(.47,.35,.37),trim,body)
+    for x in (-.79,.16,.75):
+        vent=v.cylinder("Round_dashboard_vent",(x,-.625,1.74),.063,.055,metal,axis_x=False,vertices=24,root=body)
+        vent.rotation_euler.x=math.pi/2
+        for z in (1.72,1.75,1.78):
+            rod("Vent_louver",(x-.045,-.590,z),(x+.045,-.590,z),.008,trim,body)
+    box("Radio_panel",(0,-.512,1.62),(.31,.035,.16),trim,body,.008)
+    box("Radio_display",(0,-.490,1.66),(.19,.012,.042),glass,body,.002)
+    for x in (-.12,.12):
+        knob=v.cylinder("Radio_knob",(x,-.494,1.60),.023,.025,metal,axis_x=False,vertices=16,root=body)
+        knob.rotation_euler.x=math.pi/2
+    for x in (-.105,0,.105):
+        knob=v.cylinder("Climate_knob",(x,-.512,1.43),.029,.025,trim,axis_x=False,vertices=16,root=body)
+        knob.rotation_euler.x=math.pi/2
+    empty("Footwell_floor_anchor",(.47,-.58,1.0),root)
+    empty("Driver_eye_anchor",(.47,-.12,2.07),root)
+    # Merge fixed geometry by finish; retain wheel pivots and their separate geometry.
+    # This avoids hundreds of draw calls for rack bars, bolts and trim.
+    fixed=[o for o in body.children_recursive if o.type=="MESH" and not o.name.startswith(("Steering_rim","Steering_hub","Lightbar_blue_end","Grille_blue_module","Headlamp_lens","Auxiliary_high_beam"))]
+    groups={}
+    for obj in fixed:
+        groups.setdefault(tuple(m.name for m in obj.data.materials),[]).append(obj)
+    for index,parts in enumerate(groups.values()):
+        merged=join_parts(parts,"Sandcat_fixed_%02d"%index)
+        v.attach(merged,body)
+    for obj in [o for o in root.children_recursive if o.type=="MESH"]:
+        used={p.material_index for p in obj.data.polygons}
+        for slot in reversed(range(len(obj.data.materials))):
+            if slot not in used: obj.data.materials.pop(index=slot)
+    for obj in root.children_recursive:
+        if obj.type=="MESH": uv(obj)
+    calibrate(root)
+    bpy.context.preferences.filepaths.save_version=0
+    source=ROOT/"source_blender/sandcat.blend";source.parent.mkdir(exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(source))
+    # Export remains a development asset until the review and runtime gates pass.
+    args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    if "--qa-scripts" in args:
+        qa_path=Path(args[args.index("--qa-scripts")+1])
+        sys.path.insert(0,str(qa_path))
+        import qa_check
+        report=qa_check.run(objects=[o.name for o in root.children_recursive if o.type=="MESH"],profile="game")
+        if not report["pass"]: raise RuntimeError("Sandcat export rejected: " + str(report["errors"]))
+        v.export_vehicle(root,"sandcat.glb")
+    else:
+        print("SOURCE_ONLY: review with blender-asset-qa; pass -- --qa-scripts <skill/scripts> to gate export")
+    print("SANDCAT_REFERENCE_STUDY",len(root.children_recursive),source)
+
+
+if __name__=="__main__": build()

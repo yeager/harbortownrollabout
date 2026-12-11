@@ -402,3 +402,5 @@ Motorljuden för vägfordon och trafik varierar med fordonstyp, massa, fart, acc
 Blåljusen kastar blått ljus på mark, fordon och andra föremål i närheten när det är mörkt. Ljuset följer blinkningen; i lugnt läge lyser det stadigt.
 
 Porsje 917 finns bland bilarna. Den har ett eget kraftigt racingmotorljud och kan nå en inställd maxfart på 320 km/h. Försiktig körning begränsar den till 30 km/h. Motorljudet följer spelets ljudreglage. Tryck C för att växla mellan förarplatsen och kameran utanför bilen.
+
+Development vehicle: choose **Foord Sandcat** under **Emergency vehicles** to drive the armored police vehicle. Its siren and blue lights start off; use the normal light, siren, camera and enter/leave controls.

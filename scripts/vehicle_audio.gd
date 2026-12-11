@@ -15,6 +15,7 @@ const HORNS := {"electric":"electric_sedan","sport":"track_coupe","small":"moped
 # Measured source RMS: combustion loops target -17 dBFS, electric -24 dBFS.
 const ENGINE_GAIN_DB := {"porsje_917_recorded_engine":5.0,"suv_engine":-.9,"loader_diesel":-2.4,"tractor_diesel":-.1,"electric_drive":14.8,"track_coupe_engine":-3.2,"moped_engine":4.7,"monster_recorded_engine":-4.9}
 const MODEL_HORNS := {
+	"sandcat": "pickup",
 	"a_traktor": "a_traktor",
 	"adrio_matrex": "adrio_matrex",
 	"airstrim": "adrio_matrex",
@@ -78,6 +79,7 @@ const MODEL_HORNS := {
 	"willis_jip": "classic_jeep",
 }
 const MODEL_ENGINES := {
+	"sandcat": "service_van_diesel",
 	"sport_sedan": "sport_sedan_recorded_engine",
 	"food_truck_road": "sprintera_recorded_engine",
 	"adrio_matrex": "sprintera_recorded_engine",
@@ -136,6 +138,7 @@ const MODEL_ENGINES := {
 const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0}
 const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
 const MODEL_POWER_KW := {
+	"sandcat": 239.0,
 	"porsje_917":433.0,
 	"merseda_maybar":450.0,
 	"scooter":1.0,
@@ -343,7 +346,7 @@ func update(city: Node3D, delta: float) -> void:
 	var driving: bool = playing and player.visible and not city.walker.visible and not city.boating \
 		and city.tram_mode == 0 and not city.operating_excavator
 	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
-		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR])
+		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR, city.SANDCAT])
 	if not driving:
 		_stop_road_brake()
 		if is_instance_valid(indicator_click) and indicator_click.playing:

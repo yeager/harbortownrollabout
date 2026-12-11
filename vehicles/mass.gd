@@ -1,6 +1,7 @@
 extends RefCounted
 ## Approximate operating masses in kg, including the rider on two-wheelers.
 const KG := {
+	"sandcat": 6510,
 	"hooklift_truck":11500.0,
 	"porsje_917": 850,
 	"merseda_maybar": 2400,

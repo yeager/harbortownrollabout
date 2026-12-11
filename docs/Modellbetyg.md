@@ -429,3 +429,28 @@ Båda huvudspeglarna visar den levande spelvärlden från förarens position. Sp
 
 
 Båda vidvinkelspeglarna visar ett bredare, lägre utsnitt av samma levande kamerabild som huvudspegeln på respektive sida. Vidvinkelutsnittet täcker en 65 procent större horisontellt utsnitt i kamerans projektionsplan. Det grafiska provet kontrollerade att rörliga objekt ändrade bilden i alla fyra glas och att renderingen stängdes av utanför förarvyn. [Vänster spegelpar](screenshots/model-survey/kranbil-vidvinkel-vanster.jpg) · [Höger spegelpar](screenshots/model-survey/kranbil-vidvinkel-hoger.jpg) · [Förebild för nedre vidvinkelspegel](https://stpi.it.volvo.com/STPIFiles/Volvo/FactSheet/MIRCFCPS_Eng_05_338533580.pdf#page=2).
+
+
+### Foord Sandcat — early Swedish police development study, 2026-12-11
+
+Provisional review: silhouette 12/20, exterior assemblies 12/20, interior 6/20,
+materials/detail 8/20, game integration 3/20: **41/100**. This records the actual
+unfinished state, not the project's quality target. Four pivots and localized
+markings pass isolated Godot checks, but the model is not city-selectable yet.
+[References, verification and open findings](model-reviews/a40-sandcat-20261211.md#sandcat-study-built-and-inspected-2026-12-11).
+
+
+Sandcat follow-up, 2026-12-11: exterior silhouette now follows the period envelope
+and tire size, with a working city selection and corrected wheel inclination.
+Provisional score: silhouette 14/20, exterior 12/20, interior 8/20, materials 9/20,
+integration 10/20 = **53/100**. Driver arms, instrument detail, auxiliary beams,
+clearance sweeps and exact armored-interior evidence remain open. See the latest
+[review](model-reviews/a40-sandcat-20261211.md#playable-candidate-and-corrected-steering-wheel-inclination-2026-12-11).
+
+
+Sandcat driver/lamp follow-up, 2026-12-11: silhouette 14/20, exterior 12/20,
+interior 11/20, materials 9/20, integration 12/20 = **58/100** (provisional).
+Actual rim-center alignment, uncrossed grip, both avatars' floor contact, four
+high-beam lenses and independent engine playback are now verified. Exact interior
+references, complete instruments, full steering-clearance/gate-route review and
+further exterior refinement remain open.
