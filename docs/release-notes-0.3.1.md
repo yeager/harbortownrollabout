@@ -16,6 +16,9 @@ This update brings the current city, vehicle and interface changes to Windows, m
 - Restored the procedural container carrier and repeatable pickup/delivery jobs alongside the newer hooklift truck, with separate working yards.
 - Preserved published bucket-truck, emergency-doctor and container-truck saves when loading the expanded vehicle fleet. New checkpoints store vehicle identities as well as indices.
 - Emergency lights and sirens start switched off, including when resuming a saved drive. Ordinary engine audio remains available.
+- Vehicle collision clearance follows the actual front and rear overhangs, improving departure from tight bays.
+- Separated the workshop's washing, unloading and repaired-car spaces, with aligned driveway crossings and a forward route out to Station Avenue.
+- The road scooter follows a closed traffic circuit with directional lanes and traffic signals.
 - Includes further vehicle-access, road-layout, audio and rendering fixes.
 
 ## Downloads
@@ -26,6 +29,12 @@ This update brings the current city, vehicle and interface changes to Windows, m
 - **Linux x86-64:** choose DEB, RPM or the portable `.tar.gz`. Keep `harbortown` and `harbortown.pck` together in the portable installation.
 
 Use `SHA256SUMS` to verify downloaded files. Linux packages are also mirrored and indexed in `yeager/debian-repo` and `yeager/rpm-repo` after publication.
+
+## Traffic and service-yard corrections
+
+- Recovery-truck collision checks use the actual front and rear overhangs at obstacles and canal banks.
+- Separate workshop unloading, repaired-car parking and wash areas, with connected crossings and a northbound departure corridor.
+- The helmeted road scooter follows a signal-controlled traffic circuit and keeps moving toward a safe refuge when it cannot fully pull aside for an emergency vehicle.
 
 ## Known limitations
 

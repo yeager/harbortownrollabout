@@ -108,20 +108,33 @@ func check_geometry(game) -> void:
 			if layers != 1 or absf(game._surface_height(sample.x,sample.y)) > .005:
 				fail("Gap, step or overlap at a driving school seam: " + str(sample))
 				return
-	# The station entrance crosses the pavement into a yard, outside the street graph.
-	var driveway_mesh: MeshInstance3D = game.get_node("Station driveway")
+	# All station crossings must join the forecourt to an actual public street.
 	var yard_mesh: MeshInstance3D = game.get_node("Station forecourt")
-	var drive_box := driveway_mesh.transform * driveway_mesh.get_aabb()
 	var yard_box := yard_mesh.transform * yard_mesh.get_aabb()
-	var driveway := Rect2(drive_box.position.x, drive_box.position.z, drive_box.size.x, drive_box.size.z)
-	var yard := Rect2(yard_box.position.x, yard_box.position.z, yard_box.size.x, yard_box.size.z)
-	asphalt.erase(driveway)
+	var yard := Rect2(yard_box.position.x,yard_box.position.z,yard_box.size.x,yard_box.size.z)
 	asphalt.erase(yard)
-	var entry := Vector2(game.STATION_DROP.x, driveway.position.y)
-	var exit := Vector2(entry.x, driveway.end.y)
-	if not asphalt.any(func(rect: Rect2): return rect.grow(.001).has_point(entry)) or not yard.grow(.001).has_point(exit):
-		fail("Station driveway does not connect the street and forecourt")
+	var station_driveways: Array[Rect2] = []
+	for mesh: MeshInstance3D in get_nodes_in_group("station_driveways"):
+		var bounds := mesh.global_transform * mesh.get_aabb()
+		var rect := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+		station_driveways.append(rect)
+		asphalt.erase(rect)
+	if station_driveways.size() != 3:
+		fail("Expected wash, unloading and north-exit station crossings")
 		return
+	for driveway in station_driveways:
+		var low := Vector2(driveway.get_center().x,driveway.position.y)
+		var high := Vector2(low.x,driveway.end.y)
+		var low_street := asphalt.any(func(rect: Rect2): return rect.grow(.001).has_point(low))
+		var high_street := asphalt.any(func(rect: Rect2): return rect.grow(.001).has_point(high))
+		if not ((low_street and yard.grow(.001).has_point(high)) or (high_street and yard.grow(.001).has_point(low))):
+			fail("Station driveway does not connect the street and forecourt: " + str(driveway))
+			return
+		for point: Vector2 in [low,high]:
+			for offset in [-.01,.01]:
+				if absf(game._surface_height(point.x,point.y+offset))>.04:
+					fail("Raised paving or a height gap at station crossing " + str(point))
+					return
 	# Parking bays leave the street graph but must still join the carriageway.
 	var bay_mesh := game.get_node("Motorboat parking bay") as MeshInstance3D
 	var bay_bounds := bay_mesh.transform * bay_mesh.get_aabb()

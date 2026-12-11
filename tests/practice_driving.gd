@@ -549,7 +549,9 @@ func verify() -> void:
 		quit(1)
 		return
 	game.ambulance.transform = start_pose
-	var contact_x: float = start.x + game._player_extent().x + .14
+	# Place the test wall 14 cm beyond the actual nose; the rear overhang
+	# no longer extends an artificial symmetric collision box in front.
+	var contact_x: float = start.x + game.front_reach + .14
 	game.roadside_solids.append(AABB(Vector3(contact_x, -1, start.z - 2), Vector3(.5, 3, 4)))
 	var previous_crashes: bool = game.allow_crashes
 	game.allow_crashes = true

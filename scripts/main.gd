@@ -650,6 +650,7 @@ var song_card_seconds := 0.0
 var horn_button: Button
 const RECOVERY := 5
 const STATION_DROP := Vector3(-121,0,12)
+const STATION_WASH := Vector3(-132,0,14.8)
 const WORKSHOP_PLOT := Vector3(34, 0, -32)
 const WORKSHOP_SHUTTER_X := [-4.0, 4.0]
 const WORKSHOP_ENTRY_HALF_WIDTH := 3.1
@@ -661,7 +662,7 @@ const CRASH_TOW_WAIT := 8.0
 const CRASH_TOW_CALL := "Tow truck: I'm coming to pick you up and take you to the workshop."
 const CRASH_TOW_DONE := "Your vehicle has been repaired at the workshop."
 const BACK_UP_FOR_TRAFFIC := "Back up a little to let traffic through."
-const STATION_PARKING := Vector3(-120,0,20)
+const STATION_PARKING := Vector3(-125,0,26.2)
 const PAINT_BAY := Vector3(-111.5, 0, 23.7)
 const PAINT_MAP_STOP := Vector3(-115.5, 0, 14)
 const REPAINTABLE := {
@@ -714,7 +715,7 @@ var flour_sacks := Node3D.new()
 const FLOUR_CURB := Vector3(-15,0,-3)
 const FLOUR_PICKUP := "Stop the flatbed at the square in the morning to collect flour."
 const FLOUR_ROUTE := "Drive to the bakery. Look for the coffee cup above the door. Drop off the flour there."
-const WORKSHOP_CAR_BOUNDS := AABB(STATION_PARKING - Vector3(2.1,1,.86),Vector3(4.2,3,1.72))
+const WORKSHOP_CAR_BOUNDS := AABB(STATION_PARKING - Vector3(2.1,1,.90),Vector3(4.2,3,1.80))
 var workshop_wheel: Node3D
 var wheel_rest: Vector3
 var workshop_smoke: CPUParticles3D
@@ -3200,7 +3201,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	ambulance.rotate_y(-clampf(yaw_rate, -max_yaw_rate, max_yaw_rate) * delta)
 	var extent := _player_extent()
 	for span in OPEN_WATER:
-		if _shore_overlap(span, ambulance.position, extent) > _shore_overlap(span, ambulance.position, previous_extent):
+		var water := _shore_water_bounds(span)
+		if _vehicle_overlap_depth(water,extent,ambulance.basis) > _vehicle_overlap_depth(water,previous_extent,previous_pose.basis) + .00001:
 			ambulance.basis = previous_pose.basis
 			extent = previous_extent
 			break
@@ -3279,6 +3281,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	people.append_array(bus_companions)
 	people.append_array(clinic_fire_team)
 	for item in walker_data:
+		if item.get("traffic_route",false): continue
 		people.append(item.actor)
 		if item.has("pet") and item.pet.is_visible_in_tree():
 			var bounds: AABB = (ambulance.global_transform.affine_inverse() * item.pet.global_transform) * item.pet.BODY_BOUNDS
@@ -3306,8 +3309,6 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if vehicle_index == ROAD_MILL and forward.dot(Vector3.RIGHT) > .98:
 		# The elevated conveyor can reach over the tailgate while the chassis stays clear.
 		mill_truck_margin.x = 2.45
-	var road_half := Vector2(player_half_size.x, (front_reach + rear_reach) * .5)
-	var road_center := ambulance.position + forward * ((front_reach - rear_reach) * .5)
 	var lookahead := ambulance.position + travel_direction * (1.0 + speed*speed/10.0 + absf(speed)*delta)
 	# The lookahead encloses the shorter movement after braking. Allow for the
 	# complete rotated footprint, parking margin and road-mill conveyor margin.
@@ -3340,16 +3341,21 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			guard_margin = lerpf(.08, .35, smoothstep(1.0, 3.0, absf(speed)))
 		for hazard in hazards:
 			if vehicle_index == BULLDOZER:
-				var guard_contact := _dozer_obstacle_contact(hazard.grow(guard_margin), lookahead-ambulance.position)
+				var guard_contact := _road_body_contact(hazard.grow(guard_margin), lookahead-ambulance.position)
 				stopping_distance = minf(stopping_distance, guard_contact)
 				continue
 			if is_zero_approx(snow_slip_angle) and _outside_driving_strip(hazard, guard_margin): continue
-			if _is_narrow_road_obstacle(hazard):
-				var contact := _narrow_road_contact(hazard, road_center, road_half, lookahead - ambulance.position, guard_margin)
-				stopping_distance = minf(stopping_distance, contact)
-				continue
 			var hazard_margin := mill_truck_margin if hazard == mill_truck_bounds else margin
 			var guard := AABB(hazard.position-hazard_margin,hazard.size+2*hazard_margin).grow(guard_margin)
+			if vehicle_index != ROAD_MILL or hazard != mill_truck_bounds:
+				if guard.has_point(ambulance.position) or guard.intersects_segment(ambulance.position, lookahead) != null:
+					var guard_contact := _road_body_contact(hazard.grow(guard_margin), lookahead - ambulance.position)
+					# A vehicle already inside the comfort margin must still be able
+					# to leave a tight bay. The physical footprint remains solid.
+					if is_zero_approx(guard_contact):
+						guard_contact = _road_body_contact(hazard, lookahead - ambulance.position)
+					stopping_distance = minf(stopping_distance, guard_contact)
+				continue
 			if guard.has_point(ambulance.position):
 				if _moves_deeper_into_box(guard, ambulance.position, travel_direction):
 					stopping_distance = 0
@@ -3362,7 +3368,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		for item in traffic_data:
 			if vehicle_index == BULLDOZER:
 				stopping_distance = minf(stopping_distance,
-					_dozer_obstacle_contact(_traffic_bounds(item).grow(guard_margin), sweep))
+					_road_body_contact(_traffic_bounds(item).grow(guard_margin), sweep))
 				continue
 			var other: Node3D = item.actor
 			var offset := ambulance.position - other.position
@@ -3376,19 +3382,13 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			stopping_distance = minf(stopping_distance, gap)
 			if absf(float(item.speed)) < .1 and absf(forward.dot(other.basis.z)) < .98:
 				angled_traffic_gap = minf(angled_traffic_gap, gap)
-	# Stop with the bumper on dry ground, including when approaching in reverse.
+	# The expanded world box is only a broad phase. A rear overhang must
+	# not create an invisible bank in front of the cab beside a bridge.
 	for span in OPEN_WATER:
-		var west := SOUTH_BASIN.position.x if span.x >= SOUTH_BASIN.position.y else CANAL_BOUNDS.position.x
-		var water := AABB(Vector3(west - extent.x, -10, span.x - extent.y),
-			Vector3(CANAL_BOUNDS.end.x - west + 2*extent.x, 20, span.y - span.x + 2*extent.y))
-		if water.has_point(ambulance.position):
-			var depth := _shore_overlap(span, ambulance.position, extent)
-			if _shore_overlap(span, ambulance.position + travel_direction*.01, extent) > depth + .00001:
-				stopping_distance = 0
-		else:
-			var hit = water.intersects_segment(ambulance.position, lookahead)
-			if hit != null:
-				stopping_distance = minf(stopping_distance, ambulance.position.distance_to(hit))
+		var water := _shore_water_bounds(span)
+		var search := AABB(water.position-margin,water.size+margin*2)
+		if search.has_point(ambulance.position) or search.intersects_segment(ambulance.position,lookahead) != null:
+			stopping_distance = minf(stopping_distance,_road_body_contact(water,lookahead-ambulance.position))
 	for item in traffic_data:
 		if item.has("rider"):
 			var rider_offset := ambulance.to_local(item.actor.global_position)
@@ -3462,21 +3462,24 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	for building in road_obstacles:
 		if is_zero_approx(snow_slip_angle) and _outside_driving_strip(building, 0.0): continue
 		if vehicle_index == BULLDOZER:
-			var dozer_contact := _dozer_obstacle_contact(building, step)
+			var dozer_contact := _road_body_contact(building, step)
 			if dozer_contact < INF:
 				crash_impact = maxf(crash_impact, absf(speed))
 				step = step.limit_length(maxf(0.0, dozer_contact - .02))
 				speed = 0.0
 			continue
-		if _is_narrow_road_obstacle(building):
-			var narrow_contact := _narrow_road_contact(building, road_center, road_half, step)
-			if narrow_contact < INF:
-				crash_impact = maxf(crash_impact, absf(speed))
-				step = step.limit_length(maxf(0.0, narrow_contact - .02))
-				speed = 0.0
-			continue
 		var clearance_margin := mill_truck_margin if building == mill_truck_bounds else margin
 		var wall := AABB(building.position - clearance_margin, building.size + 2 * clearance_margin)
+		if vehicle_index != ROAD_MILL or building != mill_truck_bounds:
+			# The expanded world box is only a broad phase; a long rear overhang
+			# must not create an invisible wall in front of a shorter cab.
+			if wall.has_point(ambulance.position) or wall.intersects_segment(ambulance.position, ambulance.position + step) != null:
+				var body_contact := _road_body_contact(building, step)
+				if body_contact < INF:
+					crash_impact = maxf(crash_impact, absf(speed))
+					step = step.limit_length(maxf(0.0, body_contact - .02))
+					speed = 0.0
+			continue
 		if wall.has_point(ambulance.position):
 			# A vehicle swap can enlarge the footprint beside an existing wall.
 			if _moves_deeper_into_box(wall, ambulance.position, step):
@@ -5900,12 +5903,21 @@ func _build_west_district() -> Array[Transform3D]:
 					for span: Vector2 in [Vector2(shared_walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
 						_make_driving_surface("Dax pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
-				if z == 0 and side == 1 and STATION_DROP.x > junction_x[i-1] and STATION_DROP.x < junction_x[i]:
-					var entry_left := STATION_DROP.x - 3.0
-					var entry_right := STATION_DROP.x + 3.0
-					for span: Vector2 in [Vector2(walk_start, entry_left), Vector2(entry_right, walk_end)]:
-						_make_driving_surface("Station pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,paving_offset), Color.WHITE).material_override = sidewalk_finish
-					_make_driving_surface("Station driveway", Vector3(6,.12,2.8), Vector3(STATION_DROP.x,-.075,paving_offset), Color.WHITE).material_override = road_finish
+				if ((z == 0 and side == 1) or (z == STATION_AVENUE_Z and side == -1)) \
+						and STATION_DROP.x > junction_x[i-1] and STATION_DROP.x < junction_x[i]:
+					var gates := [Vector2(STATION_DROP.x,3.0)]
+					if z == 0: gates.append(Vector2(STATION_WASH.x,2.25))
+					gates.sort_custom(func(a: Vector2,b: Vector2): return a.x < b.x)
+					var cursor := walk_start
+					for gate: Vector2 in gates:
+						var left := clampf(gate.x-gate.y,walk_start,walk_end)
+						var right := clampf(gate.x+gate.y,walk_start,walk_end)
+						if left > cursor:
+							_make_driving_surface("Station pavement",Vector3(left-cursor,.12,2.8),Vector3((cursor+left)*.5,.005,z+side*paving_offset),Color.WHITE).material_override = sidewalk_finish
+						_make_driving_surface("Station driveway",Vector3(right-left,.12,2.8),Vector3((left+right)*.5,-.075,z+side*paving_offset),Color.WHITE).material_override = road_finish
+						cursor = right
+					if cursor < walk_end:
+						_make_driving_surface("Station pavement",Vector3(walk_end-cursor,.12,2.8),Vector3((cursor+walk_end)*.5,.005,z+side*paving_offset),Color.WHITE).material_override = sidewalk_finish
 					continue
 				if z == -48 and side == -1 and ShoppingCenter.SITE.x > junction_x[i-1] and ShoppingCenter.SITE.x < junction_x[i]:
 					var west := ShoppingCenter.SITE.x - ShoppingCenter.PARKING_HALF_WIDTH
@@ -6563,7 +6575,7 @@ func _build_ev_charge_bay() -> void:
 		ELECTRIC_CHARGE_STOP + Vector3(0, -.01, 2.90), stripe)
 
 func _build_petrol_station(center: Vector3) -> void:
-	wash_center = center + Vector3(9.7,0,5.0)
+	wash_center = STATION_WASH
 	var drop := SphereMesh.new()
 	drop.radius = .014
 	drop.height = .028
@@ -6615,7 +6627,9 @@ func _build_petrol_station(center: Vector3) -> void:
 		"98": _material(Color("#b53b29"), .42)
 	}
 	# Keep the apron behind the public paving, with access through its cut in the kerb.
-	var forecourt := Rect2(Vector2(center.x - 8.8, 7.6), Vector2(22.3, center.z + 10.0 - 7.6))
+	# Meet both driveway crossings and cover the whole relocated wash lane.
+	var forecourt_left := minf(center.x-8.8,STATION_WASH.x-2.25)
+	var forecourt := Rect2(Vector2(forecourt_left,7.6),Vector2(center.x+13.5-forecourt_left,STATION_AVENUE_Z-ROAD_HALF-2.8-7.6))
 	_make_driving_surface("Station forecourt", Vector3(forecourt.size.x,.12,forecourt.size.y),
 		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
 	_build_ev_charge_bay()
@@ -6910,15 +6924,15 @@ func _build_petrol_station(center: Vector3) -> void:
 	_make_box("Entrance awning",Vector3(3,.14,1.23),kiosk+Vector3(1.12,2.66,-2.66),gold)
 	_add_entry_light(kiosk+Vector3(1.12,2.56,-2.84),Vector3(.86,.035,.16),3.3)
 	_make_box("Shop cornice",Vector3(12.25,.27,4.65),kiosk+Vector3.UP*3.18,gold)
-	_make_box("Recovery bay stripe",Vector3(5,.012,.09),STATION_PARKING+Vector3(0,.002,1.35),cream)
-	var bay_sign := _signpost(Vector3(-114.9,0,21.35), PI, 1.12)
+	_make_box("Recovery bay stripe",Vector3(5,.012,.09),STATION_PARKING+Vector3(0,.002,1.10),cream)
+	var bay_sign := _signpost(STATION_PARKING + Vector3(-3.4,0,.7), PI, 1.12)
 	_make_box("Recovery bay sign",Vector3(2.8,.74,.08),Vector3(0,2.65,.07),graphite,false,bay_sign)
 	var bay_label := _road_sign_text(bay_sign,"Tow drop-off",Vector3(0,2.65,.12),.0048,cream)
 	bay_label.width = 2.6 / bay_label.pixel_size
 	bay_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Keep the repair equipment clear of the tow approach and loading marker.
-	var service_cart := STATION_PARKING + Vector3(-3.2,0,1.9)
+	var service_cart := STATION_PARKING + Vector3(-3.2,0,0)
 	_make_roadside_solid("Mechanic's tool chest", Vector3(.87,.86,.54), service_cart+Vector3.UP*.56, Color("#973b35"), true)
 	_make_box("Tool chest worktop", Vector3(.94,.06,.60), service_cart+Vector3.UP*1.01, graphite)
 	for row in 4:
@@ -18532,7 +18546,10 @@ func _place_traffic(item: Dictionary) -> void:
 	var position := Vector3(pos.x, _surface_height(pos.x, pos.z), pos.z)
 	if actor.position != position:
 		actor.position = position
-	_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
+	if item.has("scooter"):
+		actor.position.y += Scooter.DECK_HEIGHT * actor.scale.y
+	else:
+		_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
 
 func _traffic_bounds(item: Dictionary) -> AABB:
 	var half := _traffic_extent(item)
@@ -19943,22 +19960,15 @@ func _vehicle_half_size(actor: Node3D, model: Node3D) -> Vector2:
 
 const OPEN_WATER := [Vector2(-93,-52.9), Vector2(-43.1,-4.9), Vector2(4.9,81), Vector2(81,105)]
 
+func _shore_water_bounds(span: Vector2) -> AABB:
+	var west := SOUTH_BASIN.position.x if span.x >= SOUTH_BASIN.position.y else CANAL_BOUNDS.position.x
+	return AABB(Vector3(west,-10,span.x),Vector3(CANAL_BOUNDS.end.x-west,20,span.y-span.x))
+
 func _shore_overlap(span: Vector2, point: Vector3, extent: Vector2) -> float:
 	var west := SOUTH_BASIN.position.x if span.x >= SOUTH_BASIN.position.y else CANAL_BOUNDS.position.x
 	var across := minf(point.x - west + extent.x, CANAL_BOUNDS.end.x - point.x + extent.x)
 	var along := minf(point.z - span.x + extent.y, span.y - point.z + extent.y)
 	return maxf(0, minf(across, along))
-
-func _is_narrow_road_obstacle(bounds: AABB) -> bool:
-	return bounds.size.x <= .5 and bounds.size.z <= .5
-
-func _narrow_road_contact(bounds: AABB, center: Vector3, half: Vector2, step: Vector3, padding := 0.0) -> float:
-	if center.y < bounds.position.y - padding or center.y > bounds.end.y + padding:
-		return INF
-	var obstacle_half := Vector2(bounds.size.x, bounds.size.z) * .5
-	var contact := _traffic_body_contact(center - bounds.get_center(), step, ambulance.basis,
-		half + Vector2.ONE * padding, Basis.IDENTITY, obstacle_half)
-	return contact.y * step.length() if contact.is_finite() else INF
 
 func _outside_driving_strip(obstacle: AABB, extra: float) -> bool:
 	var lateral := ambulance.global_basis.x.normalized()
@@ -19975,22 +19985,21 @@ static func _moves_deeper_into_box(box: AABB, point: Vector3, motion: Vector3) -
 		return inward_x and inward_z
 	return inward_x if x_depth < z_depth else inward_z
 
-func _vehicle_overlap_depth(obstacle: AABB, extent: Vector2, orientation: Basis) -> float:
-	var center := ambulance.position
-	if center.y < obstacle.position.y or center.y > obstacle.end.y:
+func _vehicle_overlap_depth(obstacle: AABB, _extent: Vector2, orientation: Basis) -> float:
+	if ambulance.position.y < obstacle.position.y or ambulance.position.y > obstacle.end.y:
 		return 0.0
-	var dx := minf(center.x - obstacle.position.x, obstacle.end.x - center.x) + extent.x
-	var dz := minf(center.z - obstacle.position.z, obstacle.end.z - center.z) + extent.y
-	var depth := minf(dx, dz)
-	if depth <= 0: return 0
-	var offset := obstacle.get_center() - center
 	var across := orientation.x
 	var along := orientation.z
-	var half_width := (absf(across.x) * obstacle.size.x + absf(across.z) * obstacle.size.z) * .5
-	var half_length := (absf(along.x) * obstacle.size.x + absf(along.z) * obstacle.size.z) * .5
-	depth = minf(depth, player_half_size.x + half_width - absf(offset.dot(across)))
-	depth = minf(depth, player_half_size.y + half_length - absf(offset.dot(along)))
-	return maxf(0, depth)
+	var center := ambulance.position + along * ((rear_reach - front_reach) * .5)
+	var half_length := (front_reach + rear_reach) * .5
+	var offset := obstacle.get_center() - center
+	var depth := INF
+	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK, across, along]:
+		var radius := absf(axis.dot(across)) * player_half_size.x + absf(axis.dot(along)) * half_length
+		radius += (absf(axis.x) * obstacle.size.x + absf(axis.z) * obstacle.size.z) * .5
+		depth = minf(depth, radius - absf(offset.dot(axis)))
+		if depth <= 0.0: return 0.0
+	return depth
 
 func _dozer_sweep_bounds(motion: Vector3, padding: float) -> Rect2:
 	var across := ambulance.global_basis.x
@@ -20003,11 +20012,11 @@ func _dozer_sweep_bounds(motion: Vector3, padding: float) -> Rect2:
 	var shift := Vector2(motion.x, motion.z)
 	return Rect2(start.min(start + shift) - half_span, half_span * 2.0 + shift.abs()).grow(padding)
 
-func _dozer_obstacle_contact(obstacle: AABB, motion: Vector3) -> float:
+func _road_body_contact(obstacle: AABB, motion: Vector3) -> float:
 	var distance := motion.length()
 	if is_zero_approx(distance) or ambulance.position.y < obstacle.position.y or ambulance.position.y > obstacle.end.y:
 		return INF
-	# Sweep the oriented footprint, centred between the blade and rear bumper.
+	# Sweep the actual front/rear footprint instead of a symmetric maximum overhang.
 	var across := ambulance.global_basis.x
 	var along := ambulance.global_basis.z
 	var center := ambulance.global_position + along * ((rear_reach-front_reach)*.5)
@@ -20165,6 +20174,8 @@ func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AA
 		if absf(separation.dot(axis)) < float(item.length) + player_reach + .35 and lane_gap < float(item.width) + player_width + .35:
 			return false
 	var position := actor.position + actor.basis.x * (next_offset - offset)
+	if item.has("scooter") and not item.scooter.riding_surface_clear(self, position, actor.rotation.y, actor.scale.y):
+		return false
 	var extent := _traffic_extent(item)
 	for span: Vector2 in OPEN_WATER:
 		if _shore_overlap(span, position, extent) > .01:
@@ -20263,7 +20274,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	pedestrians.append_array(bus_companions)
 	pedestrians.append_array(clinic_fire_team)
 	for entry in walker_data:
-		pedestrians.append(entry.actor)
+		if not entry.get("traffic_route",false): pedestrians.append(entry.actor)
 	var pedestrian_positions := PackedVector3Array()
 	for person in pedestrians:
 		if person.is_visible_in_tree():
@@ -20306,7 +20317,11 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			else:
 				_move_traffic_yield(item, delta, parked_bounds)
 			if emergency_pull_over and float(item.get("yield_offset", 0.0)) > .001:
-				clearance = minf(clearance, 1.0)
+				# A scooter cannot use the pavement as a refuge. Keep moving
+				# predictably until it can pull over fully, instead of pinning
+				# an emergency vehicle behind a half-finished lateral move.
+				if not item.has("scooter") or float(item.yield_offset) >= float(item.yield_target)-.03:
+					clearance = minf(clearance, 1.0)
 		var queue_gap := INF
 		if street_signals.has_junction_approach(actor.position):
 			var own_bounds := AABB()
@@ -20437,7 +20452,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if item.brake_lens:
 			var braking := float(item.speed) < previous_speed - .0001 or target == 0.0
 			_set_rear_lights(item.brake_lens, braking)
-		if travel != 0.0:
+		if item.has("scooter"):
+			item.scooter.roll(travel,actor.scale.y,delta)
+		elif travel != 0.0:
 			_roll_wheels(item.wheels, travel, -actor.global_basis.z)
 		if item.get("pedals"): item.pedals.advance(travel)
 		item.distance = fposmod(float(item.distance)+travel,item.route.get_baked_length())
@@ -20492,7 +20509,10 @@ func _back_traffic_out(item: Dictionary, delta: float, parked_bounds: Array[AABB
 	item.speed = 0.0
 	item.distance = fposmod(float(item.distance) - travel, item.route.get_baked_length())
 	item.junction_reverse -= travel
-	_roll_wheels(item.wheels, -travel, -item.actor.basis.z)
+	if item.has("scooter"):
+		item.scooter.roll(-travel,item.actor.scale.y,delta)
+	else:
+		_roll_wheels(item.wheels, -travel, -item.actor.basis.z)
 	_place_traffic(item)
 
 func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[AABB], rail_bodies: Array[AABB]) -> bool:
@@ -20702,7 +20722,7 @@ func _build_pedestrians() -> void:
 	var shopping_bag := _make_grocery_bag(shopper_hand)
 	shopping_bag.rotation.y = PI*.5
 	shopping_bag.position = PALM_GRIP - shopping_bag.basis*Vector3(0,.410,-.096)
-	_make_walker("Scooter neighbour",-36.0,-3.65,-1.0,Color("#c78653"),Color("#424957"))
+	_make_walker("Scooter neighbour",-36.0,-3.2,-1.0,Color("#c78653"),Color("#424957"))
 	var neighbour: Dictionary = walker_data.back()
 	var local_scooter := Scooter.new()
 	neighbour.actor.add_child(local_scooter)
@@ -20710,8 +20730,33 @@ func _build_pedestrians() -> void:
 	_animate_steps(neighbour.actor,0.0,1.0)
 	local_scooter.mount(self, neighbour.actor)
 	neighbour.scooter = local_scooter
-	neighbour.stretch = Vector2(-43,-8)
 	neighbour.speed = 2.9
+	# Road riders use the same closed, signal-controlled lanes as traffic.
+	# Reversing a pedestrian patrol on one lane creates head-on deadlocks.
+	neighbour.traffic_route = true
+	neighbour.route = _traffic_circuit(Rect2(-55,-48,55,48), 3.2, false)
+	neighbour.distance = neighbour.route.get_closest_offset(neighbour.actor.position)
+	neighbour.cruise = 2.9
+	neighbour.length = .72
+	neighbour.width = .32
+	neighbour.mass_kg = 90.0
+	neighbour.tractor = false
+	neighbour.model = local_scooter
+	neighbour.wheels = local_scooter.wheels
+	for wheel: Node3D in neighbour.wheels:
+		wheel.set_meta("radius",.118 * neighbour.actor.scale.y)
+	neighbour.brake_lens = null
+	neighbour.pedals = null
+	neighbour.rider = neighbour.actor
+	neighbour.turn_signals = local_scooter.turn_signals
+	neighbour.horn = AudioStreamPlayer3D.new()
+	neighbour.horn.stream = load(vehicle_audio.profile("res://environment/cyklist.glb").horn)
+	neighbour.horn.bus = &"Traffic and radio"
+	neighbour.actor.add_child(neighbour.horn)
+	neighbour.horn_wait = 0.0
+	neighbour.queue_honk = false
+	traffic_data.append(neighbour)
+	_place_traffic(neighbour)
 	_make_walker("JoggingNeighbour", -31.0, -6.32, 1.0, Color("#344e63"), Color("#4c514a"))
 	_make_walker("WalkingNeighbour", 31.0, 6.32, -1.0, Color("#9a5836"), Color("#33424a"))
 	shepherd = preload("res://characters/shepherd.gd").new()
@@ -20766,7 +20811,7 @@ func _build_pedestrians() -> void:
 		_make_walker("West resident %d" % i, start_x+27+i*4, pavement_z, 1 if i%2==0 else -1, coat, Color("#404757"))
 		var resident: Dictionary = walker_data.back()
 		resident.stretch = Vector2(start_x+9,start_x+81)
-		resident.workshop_driveway = is_equal_approx(pavement_z, 6.7) and STATION_DROP.x > resident.stretch.x and STATION_DROP.x < resident.stretch.y
+		resident.workshop_driveway = (is_equal_approx(pavement_z, 6.7) or is_equal_approx(pavement_z, STATION_AVENUE_Z-6.7)) and STATION_DROP.x > resident.stretch.x and STATION_DROP.x < resident.stretch.y
 		resident.actor.position.y = _foot_height(start_x+27+i*4,pavement_z)
 
 	# Keep the quay's landward lane free of the railing and the stair opening.
@@ -22292,6 +22337,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var car_visible := ambulance.visible
 	var world_to_car := ambulance.global_transform.affine_inverse() if car_visible else Transform3D.IDENTITY
 	for item in walker_data:
+		if item.get("traffic_route",false): continue
 		var person: Node3D = item["actor"]
 		if person == santa:
 			if not santa.visible: continue
@@ -22320,7 +22366,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var local := world_to_car * next
 		var blocked := car_visible and absf(local.x) < player_half_size.x+.4 and local.z > -front_reach-.4 and local.z < rear_reach+.4
 		# Clear the driveway if a vehicle and the resident are waiting on each other.
-		var at_workshop := bool(item.get("workshop_driveway", false)) and absf(person.position.x - STATION_DROP.x) < 3.5
+		var at_workshop := bool(item.get("workshop_driveway", false)) and minf(absf(person.position.x-STATION_DROP.x),absf(person.position.x-STATION_WASH.x)) < 3.5
 		var at_ladder_exit := ladder_at_exit and absf(person.position.x - STATION_LADDER_BAY.x) < 3.5 \
 			and absf(person.position.z - 6.4) < .35
 		if blocked and (at_workshop or at_ladder_exit):
@@ -27767,6 +27813,17 @@ func _update_route_arrows() -> void:
 			if point.y < start.y:
 				points.append(point)
 		points.append(Vector2(goal.x,2.35))
+	elif vehicle_index == RECOVERY and not free_drive and not walker.visible and recovery_leg % 4 == 2 \
+			and Rect2(-124,7.6,13,29.7).has_point(start):
+		# Keep the cab in the clear corridor, then join Station Avenue through
+		# its matching driveway instead of cutting through the paint booth.
+		navigator.remaining_lane.clear()
+		var departure := PackedVector2Array([Vector2(STATION_DROP.x,STATION_DROP.z), Vector2(STATION_DROP.x,31.35)])
+		for sample in range(1,25):
+			var angle := PI-PI*.5*sample/24.0
+			departure.append(Vector2(STATION_DROP.x+6+cos(angle)*6,31.35+sin(angle)*6))
+		departure.append(Vector2(-105,37.35))
+		points = _remaining_route(start,departure)
 	elif vehicle_index == RECOVERY and not free_drive and not walker.visible and recovery_leg % 2 == 1 \
 			and Rect2(-149.4, 6.0, 6.0, 22.0).has_point(start) and ambulance.basis.z.z > .65:
 		# Keep the loaded flatbed between the wash column and the roadside posts.
@@ -31408,6 +31465,7 @@ func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area :=
 		obstacles.append(AABB(person.position-Vector3(.28,1,.28),Vector3(.56,3,.56)))
 	for neighbour in walker_data:
 		var person: Node3D = neighbour.actor
+		if person == exclude or neighbour.get("traffic_route",false): continue
 		if not person.is_visible_in_tree(): continue
 		obstacles.append(AABB(person.position-Vector3(.28,1,.28),Vector3(.56,3,.56)))
 		if neighbour.has("pet") and neighbour.pet.is_visible_in_tree():
@@ -35569,6 +35627,7 @@ func _refresh_status() -> void:
 
 func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node3D = self) -> MeshInstance3D:
 	var surface := _make_box(label, size, pos, color, collision, parent)
+	if label == "Station driveway": surface.add_to_group("station_driveways")
 	if label in ["Trottoar vid kajhusen", "Granitkant", "Strandpromenad"]:
 		surface.add_to_group("public_quay_pavement")
 	if label in ["West sidewalk", "West side street pavement", "West avenue", "Tram avenue", "Tram cross street",

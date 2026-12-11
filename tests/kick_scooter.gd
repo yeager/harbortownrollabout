@@ -176,23 +176,34 @@ func check_neighbour_wheels(game: Node3D, item: Dictionary) -> bool:
 	if wheels.size() != 2 or not item.scooter.is_visible_in_tree() or not item.scooter.helmet.is_visible_in_tree():
 		printerr("The scooter neighbour needs two visible rolling wheels")
 		return false
-	# Keep both ends of the route in the clear section around the spawn.
-	item.stretch = Vector2(rider.position.x - 1.0, rider.position.x + 1.0)
+	assert(item.get("traffic_route",false), "The road rider must use a closed traffic circuit")
+	var all_traffic: Array[Dictionary] = game.traffic_data.duplicate()
+	game.traffic_data.clear()
+	game.traffic_data.append(item)
 	var directions := {}
-	for step in 60:
-		var start := rider.position.x
-		var before: Array = wheels.map(func(wheel: Node3D): return wheel.basis)
-		game._update_pedestrians(.1)
-		var travel := rider.position.x - start
-		if absf(travel) > .04:
-			directions[signf(travel)] = true
-		var angle := -absf(travel) / (.118 * rider.scale.y)
-		for i in wheels.size():
-			if not wheels[i].basis.is_equal_approx(before[i] * Basis(Vector3.RIGHT, angle)):
-				printerr("Scooter neighbour wheel ", i, " did not match rider travel")
-				return false
+	for desired in [-1.0,1.0]:
+		var route: Curve3D = item.route
+		var point := Vector3(-28,0,-3.2 if desired < 0 else -44.8)
+		item.distance = route.get_closest_offset(point)
+		item.speed = item.cruise
+		game._place_traffic(item)
+		for step in 10:
+			var start := rider.position
+			var old_distance: float = item.distance
+			var before: Array = wheels.map(func(wheel: Node3D): return wheel.basis)
+			game._update_traffic(.1)
+			var travel: float = item.distance - old_distance
+			if absf(rider.position.x - start.x) > .04:
+				directions[signf(rider.position.x-start.x)] = true
+			var angle := -travel / (.118 * rider.scale.y)
+			for i in wheels.size():
+				if not wheels[i].basis.is_equal_approx(before[i] * Basis(Vector3.RIGHT, angle)):
+					printerr("Scooter neighbour wheel ", i, " did not match rider travel")
+					return false
+	game.traffic_data.clear()
+	game.traffic_data.append_array(all_traffic)
 	if directions.size() != 2:
-		printerr("The scooter neighbour did not travel both ways")
+		printerr("The scooter neighbour did not follow both directional lanes")
 		return false
 	return true
 

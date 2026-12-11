@@ -519,12 +519,10 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 				for frame in 520:
 					var previous_position: Vector3 = game.ambulance.position
 					game._drive(1.0 / 60.0)
-					var extent: Vector2 = game._player_extent()
-					for span: Vector2 in game.OPEN_WATER:
-						if game._shore_overlap(span, game.ambulance.position, extent) > .01:
-							printerr(game.VEHICLE_NAMES_ALL[index], " entered the canal, reverse: ", reverse)
-							quit(1)
-							return false
+					if road_body_intersects_open_water(game):
+						printerr(game.VEHICLE_NAMES_ALL[index], " entered the canal, reverse: ", reverse)
+						quit(1)
+						return false
 					if is_zero_approx(game.speed) and game.ambulance.position.is_equal_approx(previous_position):
 						stopped_frames += 1
 						if stopped_frames >= 30:
@@ -543,6 +541,23 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 		return true
 	print("All road vehicles stayed out of the canal from both banks in forward and reverse. The bus passed on snow as well.")
 	return true
+
+# Independent polygon clipping checks the actual calibrated four corners;
+# a symmetric maximum overhang is not the vehicle's forward bumper.
+func road_body_intersects_open_water(game: Node3D) -> bool:
+	var body := PackedVector2Array()
+	for corner: Vector3 in [Vector3(-game.player_half_size.x,0,-game.front_reach),
+		Vector3(game.player_half_size.x,0,-game.front_reach),
+		Vector3(game.player_half_size.x,0,game.rear_reach),
+		Vector3(-game.player_half_size.x,0,game.rear_reach)]:
+		var point: Vector3 = game.ambulance.global_transform * corner
+		body.append(Vector2(point.x,point.z))
+	for span: Vector2 in game.OPEN_WATER:
+		var west: float = game.SOUTH_BASIN.position.x if span.x >= game.SOUTH_BASIN.position.y else game.CANAL_BOUNDS.position.x
+		var inset := Rect2(Vector2(west+.01,span.x+.01),Vector2(game.CANAL_BOUNDS.end.x-west-.02,span.y-span.x-.02))
+		var water := PackedVector2Array([inset.position,Vector2(inset.end.x,inset.position.y),inset.end,Vector2(inset.position.x,inset.end.y)])
+		if not Geometry2D.intersect_polygons(body,water).is_empty(): return true
+	return false
 
 func check_bridge_wheel_contact(game: Node, index: int) -> bool:
 	var actor: Node3D = game.ambulance

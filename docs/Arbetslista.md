@@ -1727,3 +1727,14 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Kontrollera sopbilens stadsnamn och slogan på alla sju språk. Det fullständiga uppdragsprovet verifierar nu den lokaliserade märkningen och faktiska versalbredder, samt fortsätter kontrollera logotyp, frigång, tömning, omladdning och belöning. Godot 4.8 RC 2 passerade hela `tests/refuse_route.gd`.
 - [x] Radbryt den långa inställningen för fordonens siffertangenter utan att korta översättningarna. `tests/tractor_grit.gd` passerade 800 × 600 med stor text på alla sju språk. Spansk körvy för inställningen granskad grafiskt; texten upptar två rader och ryms bredvid reglaget.
+
+- [x] Rätta bärgarens asymmetriska kollisionsyta: kortare front och längre bakände mäts separat även vid sväng. Körhjälpens redan överlappade komfortmarginal får inte låsa utfart. Riktat prov i båda lägen samt bumper_contact, practice_driving, work_vehicle_yard_access och container_route passerade i Godot 4.8 RC 2. Hela recovery_route når nu andra hämtningen men har ett återstående trafikstopp under andra leveransen; releasegrinden är fortfarande öppen.
+
+- [x] Koppla elsparkcykelgrannen till en sluten trafikrunda med rätt körfält, signaler, köer, blinkers och hjulrörelse. Hela rundans 600 provpunkter, undanmanöver utan trottoarkörning, backande hjul och höjd verifierade. kick_scooter och traffic_turn_indicators passerade; två spelvyer granskade. Fullständiga bärgningsuppdraget är fortfarande öppet på grund av verkstadsgården.
+
+- [x] Separera verkstadens lossningsplats, tvätt och reparationsruta. Anpassa asfalt och trottoaröppningar samt led utfarten norrut runt lackboxen. Faktiska bilmått och frigång mot fasta objekt kontrollerade; tre aktuella spelvyer granskade. pump_prices och bumper_contact passerade. Hela recovery_route lämnar nu gården men stannar senare vid (50.38,4.21); den releasegrinden återstår.
+
+- [x] Rätta bärgarens falska stopp vid kanalstranden: faktisk asymmetrisk kaross används för vattenbromsning och sväng. asymmetric_shore_clearance samt hela water_exit passerade; city_perimeter verifierade samtliga tre verkstadsinfarter.
+- [x] Låt elsparkcykelgrannen fortsätta framåt om den bara delvis kan väja utan trottoarkörning. Riktat scenario med levande trafikljus verifierade fri brandbilsrutt, fortsatt cykelrörelse och inga överlapp. Hela bärgningsrutten är fortfarande en separat releasegrind.
+
+- [x] Verifiera hela bärgningsrutten med aktiv trafik efter korrigerad karosskollision, kanalbromsning, verkstadsgård och elsparkcykelväjning. Oförändrade recovery_route passerade båda leveranserna, engångsbelöningar och återläst sparfil i Godot 4.8 RC 2 (seed 2). Utryckningstrafik och elsparkcykelrunda passerade också. Full release väntar på tvärbanans modellgrind och paket-CI.

@@ -166,3 +166,100 @@ not a frame-rate benchmark.
 Next revalidate `recovery_route` and `tram_platform_audit` against the current
 candidate. The original full CI run remains failed; no desktop packages or main
 publication are approved by these two local fixes.
+
+
+### Asymmetric vehicle collision clearance — 2026-12-11, in review
+
+The complete recovery scenario reproduced a false stop leaving the workshop
+at approximately (-120.55, 13.82). Its rear reach is 5.120 m, but the cab front
+reach is 3.595 m. The former expanded AABB used the longer reach at both ends.
+The current candidate uses the existing swept oriented footprint for static
+obstacles and four-axis overlap checks for turns. The special road-mill
+conveyor clearance remains separate. Comfort padding already intersecting a
+vehicle falls back to solid-body clearance so it cannot pin departure from a
+tight bay. This also fixes the rear-side post encountered with driving help.
+
+The new asymmetric_vehicle_clearance scenario passes with and without driving
+help, requiring forward movement followed by a stop before the repaired car.
+Existing bumper_contact, work_vehicle_yard_access and container_route scenarios
+pass. The full recovery_route now clears the former failure, reaches the second
+pickup, but fails later on delivery leg 3 at (-20.15999, -2.350017), alongside a
+stationary cyclist and Scooter neighbour. Signal/rail clearance is 115.745 m
+and junction clearance is infinite. This remaining failure is not waived.
+practice_driving also passes with its partial-frame contact wall placed
+14 cm beyond the actual nose instead of the former symmetric bounding extent.
+Its partial movement, measured speed and subsequent zero-speed assertions are
+unchanged.
+No main push or release approval follows from these partial checks.
+
+
+### Road scooter traffic integration — 2026-12-12
+
+The stalled "Scooter neighbour" was a helmeted road scooter, not a pedestrian.
+After turning at its patrol limit it approached a wide vehicle on the same
+side of the street. An initial turn-away fix passed the exact-position test,
+but the complete route showed that it only moved the deadlock to the other
+patrol endpoint. That workaround was rejected.
+
+The rider now participates in normal traffic on a closed directional circuit,
+with the existing signal, junction, queue, indicator and collision behavior.
+It is excluded from duplicate pedestrian obstacle lists, including its own
+reverse-clearance search. A 3.65 m lane offset failed a corner's wheel-clearance
+check; the final 3.2 m offset passed all 600 sampled wheel positions. Both
+directional straight lanes, movement beyond the former endpoint, emergency
+yielding without sidewalk riding, safe reverse wheel roll and deck height pass
+in scooter_traffic_route. kick_scooter passes for both playable riders and the
+road neighbour. traffic_turn_indicators passes for all 11 city traffic actors
+and four boulevard cars; scooter wheels are included with physical roll sign.
+Compatibility views were inspected with the rider on the asphalt at its former
+blocked position and later on the adjoining street. These llvmpipe views are
+not frame-rate evidence.
+
+![Road scooter at the former obstruction](../verification/scooter-circuit-start-20261212.png)
+![Road scooter continuing around the block](../verification/scooter-circuit-route-20261212.png)
+
+### Workshop yard — still under review
+
+An experimental reverse departure guide passed an ideal-pose check but failed
+the complete resumed route and was removed. The original recovery_route test
+controller and all its assertions are restored.
+
+A direct contact audit of the actual stalled pose at (-118.8176,18.19728)
+identified the wash spray column at (-118.35,22), with only 0.26 mm clearance.
+The repaired car was a separate obstruction farther ahead. The candidate now
+separates the wash working area (-132,14.8) from the unload bay (-121,12), and
+places the repair bay at (-125,26.2), with its sign and tool cart alongside.
+The asymmetric regression retains the original failed spacing as an explicit
+car-sized solid, independently of yard placement, and passes both help modes.
+
+The forecourt now has matching south entrances and a north pavement opening.
+Forward departure arrows keep the cab clear of the paint booth before joining
+Station Avenue. This passes the workshop portion of the full unchanged route
+controller. The scenario fails later at (50.37999,4.213765), heading
+(.699832,0,-.714316), with signal/rail clearance infinite and queue gap infinite;
+a stationary moped was nearby at (50.35,8.731603). Diagnose the actual static,
+water/bridge and traffic contacts there rather than weakening the route test.
+
+pump_prices passes the relocated wash's nine physical clearance samples,
+cleaning and all seven-language display checks. bumper_contact passes. The
+first proposed wash rectangle was rejected because it intersected a price
+pylon; the next failed the curved-pavement height check. Final placement was
+chosen with static-solid and dense surface checks. Actual car bounds also
+pass; an initial world-frame helper call incorrectly included the world origin
+and was corrected to measure in the model's own frame.
+See [yard review and visual reference](../model-reviews/workshop-yard-20261212.md).
+No main push, release tag or package approval is implied by these local checks.
+
+
+### Actual road-body water clearance and scooter refuge — 2026-12-12
+
+The second-pickup stop at (50.38, 4.21) was the canal braking broad phase using the recovery truck's longer rear reach for its short nose. Water braking and rotation now use the same asymmetric oriented body as solid obstacles. `asymmetric_shore_clearance` passes both driving-help modes and independent front/rear boundary checks. The complete `water_exit` scenario passes, including both banks, forward/reverse fleet approaches and both bridges. Its road-water assertion now clips actual calibrated body corners against water polygons instead of requiring a symmetric bounding square to remain dry. `city_perimeter` also passes all three real station driveway connections and public-road checks.
+
+The full recovery scenario then reached the second delivery and exposed an actual traffic queue: the road scooter stopped after only partially pulling aside for the fire engine, because the rest of the sideways move would reach pavement. It now continues forward until it can fully reach a safe refuge. `scooter_emergency_yield` passes the reproduced queue with live signals/pedestrians: the rider moves, stays off pavement, never intersects the fire engine's oriented footprint, and the fire engine travels over 30 m and clears the original blockage. The two routes diverge, so a same-heading overtaking assertion would not describe this case. Full recovery and emergency traffic regressions are running; no full-release completion is claimed.
+
+`emergency_traffic` also passes after the scooter change (civilian yielding, red-light response, high-beam pulses, siren pacing and ladder-truck junction clearance). The graphical reproduction passed using Godot 4.8 RC 2 Compatibility/llvmpipe; before/clearing views were inspected. The clearing view is retained as `docs/verification/scooter-refuge-clearing-20261212.png`. This is a geometry/behavior review, not a performance benchmark.
+
+
+### Recovery integration verified — 2026-12-12
+
+The complete unchanged `tests/recovery_route.gd` passes in Godot 4.8 RC 2 with seed 2 and live traffic: both pickups, both loaded deliveries, yielding, mechanical loading/unloading, single rewards, and saved score/wallet restoration. Log: `~/.cache/harbortown-tests/recovery-scooter-refuge.log`. `scooter_traffic_route`, `scooter_emergency_yield` and `emergency_traffic` also pass after the final refuge change. Graphical before/clearing views were inspected. Full release remains unverified: the tram model hierarchy gate and full package CI are still open.

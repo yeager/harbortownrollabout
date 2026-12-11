@@ -174,7 +174,7 @@ func verify_city_wheels(game: Node3D) -> bool:
 	var moved := {}
 	for item: Dictionary in game.traffic_data:
 		var packed_path: String = item.model.scene_file_path
-		var expected := 2 if packed_path.ends_with("cyklist.glb") or packed_path.ends_with("classic_moped.glb") else 4
+		var expected := 2 if item.has("scooter") or packed_path.ends_with("cyklist.glb") or packed_path.ends_with("classic_moped.glb") else 4
 		if item.wheels.size() != expected:
 			fail("%s has %d animated wheel pivots, expected %d" % [packed_path, item.wheels.size(), expected])
 			return false
@@ -218,7 +218,8 @@ func verify_city_wheels(game: Node3D) -> bool:
 				moved[index] = true
 			for i in item.wheels.size():
 				var wheel: Node3D = item.wheels[i]
-				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, travel / float(wheel.get_meta("radius")))
+				var edge_motion := wheel.global_basis.x.normalized().cross(Vector3.DOWN).dot(-item.actor.global_basis.z.normalized())
+				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, -signf(edge_motion) * travel / float(wheel.get_meta("radius")))
 				if not wheel.basis.is_equal_approx(expected_basis):
 					fail("%s wheel %d did not follow traffic movement" % [item.model.scene_file_path, i])
 					return false

@@ -249,7 +249,7 @@ func ride(game: Node3D, throttle: float, steer: float, delta: float) -> void:
 	roll(previous.distance_to(rider.position), rider.scale.y, delta)
 
 func roll(distance: float, actor_scale: float, delta: float) -> void:
-	var reading := str(roundi(3.6 * distance / maxf(delta, .00001)))
+	var reading := str(roundi(3.6 * absf(distance) / maxf(delta, .00001)))
 	if speed_display.text != reading:
 		speed_display.text = reading
 	for wheel in wheels:
