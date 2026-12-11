@@ -53,3 +53,42 @@ Initial basket-resume attempts exposed the stale target and missing arrival-mark
 [Resumed fallen lamp](../verification/road-damage-resumed-night-20261211.jpg) · [New trip, upright lamp](../verification/road-damage-new-trip-night-20261211.jpg).
 
 The complete release is still unapproved: container integration, full-length tram compatibility, vehicle-ID migration and other failed gates remain.
+
+
+## Prompt scenario failure handling verified (2026-12-11)
+
+The Linux gameplay job now runs each unchanged scenario through
+`tools/run_godot_scenario.py`. The 840-second cap, three scenario shards, test list,
+nonzero-exit handling and final error-log check remain. The launcher streams merged
+stdout/stderr, detects the existing `SCRIPT ERROR:`/`ERROR:` failure signatures
+(including colored/split output), retains the following diagnostic trace, then
+terminates only the process group it created. It also stops descendants that ignore
+TERM. A closed stdout cannot evade either a logged-error stop or the timeout.
+Every invocation uses a fresh save directory, retained for investigation.
+
+Verification: nine Python behavioral tests passed, including a real owned child
+process that ignored TERM. A Godot 4.8 RC 2 fixture intentionally asserted and hung;
+the launcher returned 1 after **0.635 s**, preserving the assertion and stack trace.
+The real `sandcat_model` scenario returned 0 through the same launcher. Python
+parsing and the extracted gameplay shell block's `bash -n` check passed. The Python
+checks are now a separate workflow step before gameplay scenarios. Native Windows
+package smoke tests retain their separate existing runner.
+
+This change does not turn a failed scenario green or approve the release.
+Fresh executions still fail `container_jobs` on missing roller/runner/hydraulic
+constants, and `container_resume` on missing `CONTAINER_TRUCK`. The second now
+terminates promptly after its runtime error rather than hanging until 14 minutes.
+Raw local logs: `~/.cache/harbortown-tests/scenario-runner-godot-assertion.log`,
+`reconcile-container_jobs-runner.log` and `reconcile-container_resume-runner.log`.
+
+The next container reconciliation must preserve both sets of behavior: the local
+`environment/hooklift_jobs.gd` and latest GLB vehicle use a different yard, loading
+motion and checkpoint stage from published `environment/container_jobs.gd`.
+Published 0.3.0's yard has **16 container helper functions** and **11 constants**
+that are absent from this candidate, including the complete procedural truck,
+container shell, rollers, hydraulic linkage and transport locks. Adding constant
+aliases alone would leave the required physical loading/locking and saved job
+behavior missing. Published vehicle identifiers 55/56/57 also overlap different
+local vehicles, so the complete model/job restoration must include save-identity
+migration before publication. No conflicting three-way buffers were copied into
+runtime during this investigation.

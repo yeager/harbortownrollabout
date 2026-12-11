@@ -81,6 +81,8 @@ jobs:
           echo "GODOT_EXPORT_TEMPLATES=$dir" >> "$GITHUB_ENV"
       - name: Import game
         run: godot --headless --editor --import
+      - name: Check scenario runner
+        run: python3 -m unittest discover -s tests -p test_scenario_runner.py
       - name: Check gameplay scenarios before export
         timeout-minutes: 45
         shell: bash
@@ -114,7 +116,7 @@ jobs:
             if [[ "$scene" == tram_platform_audit ]]; then directory=tools; fi
             local log="$XDG_DATA_HOME/result.log"
             local exit_code=0
-            SteamDeck="$deck_mode" timeout 14m godot --headless --script "res://$directory/$scene.gd" "${args[@]}" > "$log" 2>&1 || exit_code=$?
+            SteamDeck="$deck_mode" python3 tools/run_godot_scenario.py --timeout 840 -- godot --headless --script "res://$directory/$scene.gd" "${args[@]}" > "$log" 2>&1 || exit_code=$?
             printf '\n--- %s (exit %s) ---\n' "$scenario" "$exit_code"
             cat "$log"
             [[ "$exit_code" == 0 ]] && ! grep -Eq '^(SCRIPT )?ERROR:' "$log"
