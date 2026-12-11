@@ -206,6 +206,9 @@ msgstr "Halte erst an, bevor du aussteigst."
 msgid "Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"
 msgstr "Geh mit {up}{left}{down}{right} oder den Pfeiltasten · Drück {seat} zum Einsteigen"
 
+msgid "Time · Current time"
+msgstr "Zeit · Aktuelle Uhrzeit"
+
 msgid "Time · Day"
 msgstr "Tageszeit · Tag"
 

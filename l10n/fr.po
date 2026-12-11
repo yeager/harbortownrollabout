@@ -206,6 +206,9 @@ msgstr "Arrête le véhicule avant de descendre."
 msgid "Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"
 msgstr "Marche avec {up}{left}{down}{right} ou les flèches · Appuie sur {seat} pour monter"
 
+msgid "Time · Current time"
+msgstr "Heure · Heure actuelle"
+
 msgid "Time · Day"
 msgstr "Moment de la journée · Jour"
 

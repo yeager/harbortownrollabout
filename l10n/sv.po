@@ -194,6 +194,9 @@ msgstr "Stanna först för att kliva ur."
 msgid "Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"
 msgstr "Gå med {up}{left}{down}{right} eller pilarna · {seat} för att kliva in"
 
+msgid "Time · Current time"
+msgstr "Tid · Aktuell tid"
+
 msgid "Time · Day"
 msgstr "Tid · Dag"
 

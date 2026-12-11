@@ -36,7 +36,9 @@ On a Mac, open **Apple menu → About This Mac** if you’re unsure which downlo
 
 On Fedora, the RPM pulls in DejaVu Sans for the shop signs. If you use the portable archive on a minimal Fedora installation, install the `dejavu-sans-fonts` package first.
 
-### Graphics performance
+#The city follows your device’s current local time by default. In **Settings → World**, choose **Time · Day**, **Time · Night** or **Time · Day and night** to override it, or **Time · Current time** to follow the clock again. Your choice is saved.
+
+## Graphics performance
 
 New Windows graphics profiles start with MSAA and streetlamp shadows off and distant parked vehicles hidden. You can change these settings in the Graphics tab. The game keeps choices already saved in a profile.
 

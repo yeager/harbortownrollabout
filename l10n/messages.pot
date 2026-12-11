@@ -193,6 +193,9 @@ msgstr ""
 msgid "Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"
 msgstr ""
 
+msgid "Time · Current time"
+msgstr ""
+
 msgid "Time · Day"
 msgstr ""
 

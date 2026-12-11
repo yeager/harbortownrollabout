@@ -339,7 +339,9 @@ const CHASE_CAMERA_HEIGHT_MIN := -5.2
 const CHASE_CAMERA_HEIGHT_MAX := 10.0
 var orbit_height := 0.0
 const DAY_CYCLE_SECONDS := 360.0
-var time_mode := 2
+const SYSTEM_TIME := 3
+var time_mode := SYSTEM_TIME
+var system_clock_sample_msec := -1000
 # Noon is phase zero. Begin on the eastern, rising part of the arc.
 var school_hour_hand := Node3D.new()
 var school_minute_hand := Node3D.new()
@@ -15231,12 +15233,26 @@ func _build_workshop_street_courtyards() -> void:
 			_tube_between(self, seat + Vector3(side * .22, .023, 0),
 				playground + Vector3(x + side * .28, 2.325, 0), .013, chain)
 
+func _local_clock_time() -> Dictionary:
+	return Time.get_time_dict_from_system(false)
+
+func _sync_system_daylight() -> void:
+	var now := Time.get_ticks_msec()
+	if now - system_clock_sample_msec < 1000:
+		return
+	system_clock_sample_msec = now
+	var clock := _local_clock_time()
+	var seconds: float = clock.hour * 3600.0 + clock.minute * 60.0 + clock.second
+	day_phase = fposmod(seconds / 86400.0 - .5, 1.0)
+
 func _update_daylight(delta: float) -> void:
-	if time_mode == 2:
+	if time_mode == SYSTEM_TIME:
+		_sync_system_daylight()
+	elif time_mode == 2:
 		if mode == "playing" and not paused:
 			day_phase = fmod(day_phase+delta/DAY_CYCLE_SECONDS,1.0)
 	# Phase zero is noon and phase one half is midnight.
-	var clock_hours := 21.0 if evening_parade.playing() else 0.0 if time_mode == 1 else (12.0 + day_phase * 24.0 if time_mode == 2 else 12.0)
+	var clock_hours := 21.0 if evening_parade.playing() else 0.0 if time_mode == 1 else (12.0 + day_phase * 24.0 if time_mode in [2, SYSTEM_TIME] else 12.0)
 	if clock_hours != displayed_school_hour:
 		displayed_school_hour = clock_hours
 		school_hour_hand.rotation.z = -clock_hours * TAU / 12
@@ -15244,7 +15260,7 @@ func _update_daylight(delta: float) -> void:
 		if is_instance_valid(estate_clock_hour):
 			estate_clock_hour.rotation.z = school_hour_hand.rotation.z
 			estate_clock_minute.rotation.z = school_minute_hand.rotation.z
-	var night := 1.0 if time_mode == 1 or evening_parade.playing() else (smoothstep(-.4,.4,-cos(day_phase*TAU)) if time_mode == 2 else 0.0)
+	var night := 1.0 if time_mode == 1 or evening_parade.playing() else (smoothstep(-.4,.4,-cos(day_phase*TAU)) if time_mode in [2, SYSTEM_TIME] else 0.0)
 	var beacon_on := false
 	if night >= .5:
 		if calm_mode:
@@ -15267,7 +15283,7 @@ func _update_daylight(delta: float) -> void:
 	midsummer_pole.move_wreaths(weather.wind_time, weather.wind_angle)
 	field_fountain.set_season(weather.season)
 	var cloud := weather.cloud_cover*(1.0-night)
-	var solar_mode := 1 if evening_parade.playing() else time_mode
+	var solar_mode := 1 if evening_parade.playing() else (2 if time_mode == SYSTEM_TIME else time_mode)
 	var lighting_state := Vector3(solar_mode, day_phase if solar_mode == 2 else 0.0, cloud)
 	if lighting_state != sun_lighting_state:
 		sun_lighting_state = lighting_state
@@ -27756,7 +27772,7 @@ func _update_flour_delivery() -> void:
 	if not free_drive or vehicle_index != RECOVERY or walker.visible or absf(speed) >= .12: return
 	if flour_stage == FlourStage.AT_SQUARE:
 		var hour := fposmod(12.0+day_phase*24.0,24.0)
-		if time_mode != 2 or hour < 5 or hour >= 12 or ambulance.position.distance_to(TARGETS[0]) > 4.8: return
+		if time_mode not in [2, SYSTEM_TIME] or hour < 5 or hour >= 12 or ambulance.position.distance_to(TARGETS[0]) > 4.8: return
 		flour_stage = FlourStage.ON_TRUCK
 		phone.receive(FLOUR_ROUTE)
 	elif flour_stage == FlourStage.ON_TRUCK and ambulance.position.distance_to(FLOUR_CURB) < 4.8:
@@ -31116,8 +31132,8 @@ func _build_overlay() -> void:
 	daylight.name = "TimeChoices"
 	daylight.alignment = FlowContainer.ALIGNMENT_CENTER
 	var time_group := ButtonGroup.new()
-	var time_icons := [preload("res://branding/time-day.svg"), preload("res://branding/time-night.svg"), preload("res://branding/time-cycle.svg")]
-	var time_labels := ["Time · Day", "Time · Night", "Time · Day and night"]
+	var time_icons := [preload("res://branding/time-day.svg"), preload("res://branding/time-night.svg"), preload("res://branding/time-cycle.svg"), preload("res://branding/time-cycle.svg")]
+	var time_labels := ["Time · Day", "Time · Night", "Time · Day and night", "Time · Current time"]
 	for index in time_labels.size():
 		var tile := _button(time_labels[index], 132)
 		tile.icon = time_icons[index]
@@ -31126,6 +31142,7 @@ func _build_overlay() -> void:
 		tile.button_pressed = time_mode == index
 		tile.pressed.connect(func():
 			time_mode = index
+			system_clock_sample_msec = -1000
 			_update_daylight(0)
 			_save_preferences()
 		)
@@ -33522,7 +33539,7 @@ func _load_preferences() -> void:
 	_load_player_progress(config, _profile_section())
 	weather.season_setting = clampi(int(config.get_value("world","season",0)),0,4)
 	weather.weather_setting = clampi(int(config.get_value("world","weather",0)),0,4)
-	time_mode = clampi(int(config.get_value("world","daylight",2)),0,2)
+	time_mode = clampi(int(config.get_value("world","daylight",SYSTEM_TIME)),0,SYSTEM_TIME)
 	_apply_calm_mode(config.get_value("accessibility","calm_mode",false) == true)
 	steady_player_lights = config.get_value("driving","steady_lights",false) == true
 	show_turn_street = config.get_value("driving","turn_street_names",false) == true

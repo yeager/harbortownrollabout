@@ -206,6 +206,9 @@ msgstr "Stopp kjøretøyet før du går ut."
 msgid "Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"
 msgstr "Gå med {up}{left}{down}{right} eller piltastene · Trykk {seat} for å gå inn i et kjøretøy"
 
+msgid "Time · Current time"
+msgstr "Tid · Nåværende tid"
+
 msgid "Time · Day"
 msgstr "Tid på døgnet · Dag"
 

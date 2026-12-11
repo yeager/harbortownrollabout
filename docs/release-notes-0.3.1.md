@@ -4,6 +4,8 @@ This update brings the current city, vehicle and interface changes to Windows, m
 
 ## Changes
 
+- The city follows the device’s current local time by default, with saved manual day/night/cycle overrides.
+
 - Updated Tvärbanan tram geometry and passenger cabin, with doors opening on the platform side at a stop.
 - Added the snow-clearing vehicle and expanded vehicle-specific city activities.
 - Refreshed the menus, settings and About window, and updated the language catalogs.
