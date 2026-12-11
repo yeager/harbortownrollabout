@@ -9,6 +9,7 @@ Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby 
 - Explore the updated Tvärbanan tram and its passenger cabin, with platform-side door handling.
 - Try the snow-clearing vehicle and more vehicle-specific city jobs.
 - Use the refreshed menus, settings and About window, with updated translations.
+- Loading-bay trucks now have seated crews, and the construction site has an open perimeter.
 - Emergency lights and sirens now start off, including when continuing a saved drive.
 - This update also includes vehicle-access, street-layout, audio and rendering fixes.
 

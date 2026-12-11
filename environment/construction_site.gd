@@ -48,11 +48,7 @@ func build(town: Node3D, road_edge_z: float) -> void:
 		Vector3(0,-.09,(front_edge+rear_edge)*.5), Color("#9a8067"), true, self)
 	yard.material_override = city._noise_material(Color("#826b55"), Color("#ad9474"), 3.0, .13)
 	city.ground_finishes.append(yard.material_override)
-	for x in [-31.2, 31.2]:
-		_fence(Vector3(x,0,7.4),31.2, true)
-	_fence(Vector3(0,0,22.8),62, false)
-	for x in [-27, -6, 21]:
-		_fence(Vector3(x,0,-8.15),8 if x != 21 else 20, false)
+	# The construction yard has an open perimeter; foundations keep their own collisions.
 	_build_pump_station()
 	for side in [-1, 1]:
 		var line := MIXER_DELIVERY_STOP - SITE + Vector3(side * 1.65, -.012, 0)
@@ -356,18 +352,6 @@ func _worker_helmet(person: Node3D, colour: Color) -> void:
 	for side in [-1, 1]:
 		_box("Helmet accessory slot", Vector3(.018,.021,.046),
 			helmet.position + Vector3(side*.120*face.scale.x,.007,.024),colour.darkened(.44),person)
-
-func _fence(at: Vector3, span: float, along_z: bool) -> void:
-	var parts: Array[Transform3D] = []
-	for i in range(ceili(span/.32)+1):
-		var offset := minf(i*.32,span) - span*.5
-		parts.append(Transform3D(Basis().scaled(Vector3(.027,1.54,.027)),
-			at+Vector3(0 if along_z else offset,.88,offset if along_z else 0)))
-	for height in [.16,.58,1.17,1.62]:
-		parts.append(Transform3D(Basis().scaled(Vector3(.055 if along_z else span,.045,span if along_z else .055)),
-			at+Vector3.UP*height))
-	_batch("Temporary site fence",parts,STEEL)
-	_wall(at+Vector3.UP*.9,Vector3(.10 if along_z else span,1.8,span if along_z else .10))
 
 func _wall(at: Vector3, size: Vector3) -> void:
 	var start := to_global(at-size*.5)

@@ -1696,3 +1696,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Koppla separata märkningsmeshar till spelets språkval. Godot 4.8 RC 2 växlade mellan samtliga sju språk under körning och kontrollerade hur texten fick plats på spelarförda, parkerade och trafikstyrda modeller. [Ambulansen](verification/ambulans-tysk-markning.jpg) · [Patrullbilen](verification/polisbil-tysk-markning.jpg) · [Polis-SUV:en](verification/polis-suv-tysk-markning.jpg).
 - [ ] Inventera kvarvarande text i bakade texturer, små dekaler och instrumentgrafik.
+
+- [x] Säkerställ förare i fordon som används. Runtimekontrollen passerade 124 vägfordonsval med Axel/Alma samt specialaktiviteter och autonoma väg-, spår-, vatten-, luft- och arbetsfordon. Lagerlastbilarna saknade chaufförer och har nu sittande besättning med säten, golv och rattgrepp. Dag-/nattbilder och lagerproven är granskade. [Verifiering](model-reviews/vehicle-occupancy-20261211.md).
+- [x] Ta bort byggarbetsplatsens staket inklusive sex kollisionsbarriärer. Tretton gångprov och bilkörning över den gamla staketlinjen passerade. Grundernas och arbetsutrustningens kollisioner behålls; ordinarie byggarbetsplatsprov och grafisk översikt passerade. [Bild](verification/construction-open-20261211.jpg).
+- [ ] Publicera 0.3.1 för Windows, macOS Intel/Apple Silicon och Linux samt indexera DEB/RPM i paketförråden. Releasekandidatens lokala prov och hemlighetsskanning är klara; fullständigt GitHub-bygge, paketgranskning och publicering återstår.

@@ -18819,9 +18819,12 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 	occupants.name = "TrafficOccupants"
 	model.add_child(occupants)
 	var fitted_suv := vehicle in ["traffic_suv_blue", "traffic_suv_silver", "polisbil"]
+	var fitted_work_cab := vehicle == "tipper" and model.get_parent().find_child("Construction truck steering wheel", true, false) != null
 	for index in head_anchors.size():
-		var occupant := _add_seated_occupant(occupants, vehicle, head_anchors[index], index == 0, not fitted_suv and vehicle not in ["raggarbil", "brandbil", "a_traktor", "ambulance", "police_suv"])
-		if fitted_suv:
+		var occupant := _add_seated_occupant(occupants, vehicle, head_anchors[index], index == 0, not fitted_suv and not fitted_work_cab and vehicle not in ["raggarbil", "brandbil", "a_traktor", "ambulance", "police_suv"])
+		if fitted_work_cab:
+			_fit_work_truck_occupant(model, occupant, index == 0)
+		elif fitted_suv:
 			_fit_traffic_suv_occupant(model, occupant, index == 0, vehicle == "polisbil")
 		elif vehicle == "raggarbil":
 			_fit_traffic_cruiser_occupant(model, occupant, head_anchors[index].z < 0.0, index == 0)
@@ -18876,6 +18879,35 @@ func _add_seated_occupant(group: Node3D, vehicle: String, head: Vector3, driver 
 	for arm: Node3D in person.get_meta("arms"):
 		arm.rotation.x = 1.02 if driver else .62
 	return person
+
+func _fit_work_truck_occupant(model: Node3D, occupant: Node3D, is_driver: bool) -> void:
+	# Reuse the actual procedural seat/floor, rather than a guessed cab height.
+	var cab := model.get_parent() as Node3D
+	var inverse := model.global_transform.affine_inverse()
+	var side := signf(occupant.position.x)
+	var seat: MeshInstance3D
+	var floor: MeshInstance3D
+	for candidate: MeshInstance3D in cab.find_children("Construction truck seat cushion*", "MeshInstance3D", true, false):
+		if signf(model.to_local(candidate.global_position).x) == side:
+			seat = candidate
+	for candidate: MeshInstance3D in cab.find_children("Construction truck footwell mat*", "MeshInstance3D", true, false):
+		if signf(model.to_local(candidate.global_position).x) == side:
+			floor = candidate
+	assert(seat != null and floor != null)
+	var seat_bounds: AABB = (inverse * seat.global_transform) * seat.get_aabb()
+	var floor_bounds: AABB = (inverse * floor.global_transform) * floor.get_aabb()
+	occupant.scale = Vector3.ONE * .53
+	occupant.position = Vector3(seat_bounds.get_center().x, seat_bounds.end.y - .008 - .66 * .53, seat_bounds.get_center().z)
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (floor_bounds.end.y - occupant.position.y) / .53 + .045 - sole
+	_build_driving_legs(occupant, "Seated legs", Vector3(.16, .71, -.32), Vector3(.15, ankle_y, -.50))
+	occupant.get_node("Seated legs").show()
+	if is_driver:
+		_add_gripping_hands(occupant)
+		var wheel := cab.find_child("Construction truck steering wheel", true, false) as Node3D
+		for arm: Node3D in occupant.get_meta("arms"):
+			_fit_driver_arm(arm, wheel.to_global(Vector3(signf(arm.position.x) * .15, 0, 0)))
+
 
 func _fit_traffic_police_suv_occupant(model: Node3D, occupant: Node3D, rear: bool, is_driver: bool) -> void:
 	# The export batches the front cushions and rear bench into one upholstery mesh.

@@ -6,13 +6,14 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D) -> void:
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
 		var x: float = .56 * side
-		city._make_box("Construction truck footwell mat", Vector3(.65, .025, .48),
+		var suffix := " passenger" if side > 0 else ""
+		city._make_box("Construction truck footwell mat" + suffix, Vector3(.65, .025, .48),
 			Vector3(x, 2.0775, -3.13), rubber, false, cab)
-		city._make_box("Construction truck seat pedestal", Vector3(.32, .195, .36),
+		city._make_box("Construction truck seat pedestal" + suffix, Vector3(.32, .195, .36),
 			Vector3(x, 2.1625, -2.758), rubber, false, cab)
-		city._make_box("Construction truck seat cushion", Vector3(.49, .113, .50),
+		city._make_box("Construction truck seat cushion" + suffix, Vector3(.49, .113, .50),
 			Vector3(x, 2.3165, -2.758), vinyl, false, cab)
-		city._make_box("Construction truck head restraint", Vector3(.29, .20, .105),
+		city._make_box("Construction truck head restraint" + suffix, Vector3(.29, .20, .105),
 			Vector3(x, 2.755, -2.58), vinyl, false, cab)
 
 	for backrest: MeshInstance3D in chassis.find_children("Cab seat back*", "MeshInstance3D", true, false):

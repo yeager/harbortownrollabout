@@ -884,6 +884,8 @@ func _truck(x: float, z: float, working: bool) -> Node3D:
 	var chassis := CHASSIS.instantiate() as Node3D
 	body.add_child(chassis)
 	chassis.rotation.y = PI
+	preload("res://vehicles/construction_truck_cab.gd").build(city, body, chassis)
+	city._add_traffic_occupants(chassis, CHASSIS.resource_path)
 	for part in ["TipBed","TipRam"]:
 		chassis.find_child(part,true,false).hide()
 	var registration := "SJO 731" if working else "SJO 732"

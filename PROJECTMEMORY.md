@@ -448,3 +448,9 @@ Overall visual score **87/100** (348 ÷ 4). The front shell corners and the surf
 ## Renderer diagnostics
 
 - On Godot 4.7 dev5 with Compatibility and Radeon Renoir, two texture RIDs (87,376 and 65,532 bytes) are reported at shutdown. The same warnings reproduce in a standalone scene with only a camera and a box, as well as when quitting Harbor Town through its confirmation dialog. Use the standalone scene as a baseline when investigating future rendering warnings.
+
+## Release 0.3.1 preparation and occupancy, 2026-12-11
+
+- Desktop release is being prepared in `/home/yeager/.codex/worktrees/release-0-3-1/harbortownrollabout`, branch `codex/release-0.3.1`, based on current origin/main. The original workspace Git base was 197 commits behind; do not overwrite newer public packaging metadata with its old copies. Preserve public display name Harbortown Rollabout.
+- Loading-bay trucks now reuse the construction-truck cab and seated crew builder. Work-cab crew fit actual seat/floor bounds, with hands at the wheel. The 124-selection occupancy audit and site/warehouse regressions pass. Construction perimeter fences and six registered barriers were removed; 13 walking samples and a vehicle crossing pass. See `docs/model-reviews/vehicle-occupancy-20261211.md`.
+- Numbered workflow dispatch accepts `release_version`, requires matching project.godot, and leaves a draft for inspection. Run 48847474207 failed a stale launcher-name test (fixed); 48847935458 was cancelled to include the user's driver/fence changes before publication. No 0.3.1 release has been published yet. Android/iPad signing remain deferred.
