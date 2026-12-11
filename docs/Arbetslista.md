@@ -1724,3 +1724,6 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Återställ containerlastbilens publicerade lastmekanik och uppdrag utan att förlora den nyare GLB-lastbilen. Godot 4.8 RC 2 verifierade mekanik, förarpassning, hela körvägen efter pilar, avbruten lastning/lossning, engångsbelöning och migrering av publicerade fordonsnummer. Den nyare GLB-lastbilen klarade körning och två leveranser på den separata västra gården. Fyra spelbilder granskade. Modellens fortsatta formarbete och prestanda är separata öppna punkter.
 
 - [ ] Förfina Volva Flakväx 6×2:s generiska hytt, grova rutstolpar, kupé, slangdragning och material mot samma verkliga fordonsvariant. Ombedömd till preliminära 60/100 efter nya spelbilder; 100/100 är inte uppnått.
+
+- [x] Kontrollera sopbilens stadsnamn och slogan på alla sju språk. Det fullständiga uppdragsprovet verifierar nu den lokaliserade märkningen och faktiska versalbredder, samt fortsätter kontrollera logotyp, frigång, tömning, omladdning och belöning. Godot 4.8 RC 2 passerade hela `tests/refuse_route.gd`.
+- [x] Radbryt den långa inställningen för fordonens siffertangenter utan att korta översättningarna. `tests/tractor_grit.gd` passerade 800 × 600 med stor text på alla sju språk. Spansk körvy för inställningen granskad grafiskt; texten upptar två rader och ryms bredvid reglaget.

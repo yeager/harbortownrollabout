@@ -30811,6 +30811,7 @@ func _build_overlay() -> void:
 	pages[2].add_child(map_binding)
 	var vehicle_switches := CheckButton.new()
 	vehicle_switches.name = "NumberVehicleSwitches"
+	vehicle_switches.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vehicle_switches.text = "Use 1 for warning lights, 2 for vehicle sound and 7 for the spreader"
 	vehicle_switches.button_pressed = number_vehicle_switches
 	vehicle_switches.toggled.connect(func(enabled: bool):

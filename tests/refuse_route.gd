@@ -1,5 +1,10 @@
 extends SceneTree
 
+const TOWN_NAMES := {
+	"en": "Harbor Town", "sv": "Sjöstaden", "de": "Hafenstadt", "es": "Ciudad portuaria",
+	"fi": "Satamakaupunki", "fr": "Ville portuaire", "nb": "Havnebyen",
+}
+
 func _initialize() -> void:
 	call_deferred("check_route")
 
@@ -284,7 +289,7 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 			var wordmark := truck.get_node_or_null("RefuseWordmark%d" % side) as Label3D
 			var slogan := truck.get_node_or_null("RefuseSlogan%d" % side) as Label3D
 			if not badge or not badge.texture or badge.texture.resource_path != "res://art/refuse_logo.svg" \
-					or not wordmark or wordmark.text != "SJÖSTADEN" or not slogan:
+					or not wordmark or wordmark.text != "Harbor Town" or not wordmark.uppercase or not slogan:
 				printerr("Missing side livery on ", truck.name)
 				return false
 			for part: Node3D in [badge, wordmark, slogan]:
@@ -311,6 +316,9 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 				var badge := truck.get_node("RefuseBadge%d" % side) as Sprite3D
 				var title := truck.get_node("RefuseWordmark%d" % side) as Label3D
 				var slogan := truck.get_node("RefuseSlogan%d" % side) as Label3D
+				if title.atr(title.text) != TOWN_NAMES[locale]:
+					printerr("Wrong refuse town name in ", locale, " on ", truck.name)
+					valid = false
 				var title_font := title.font if title.font else ThemeDB.fallback_font
 				var slogan_font := slogan.font if slogan.font else ThemeDB.fallback_font
 				var title_height := (title_font.get_height(title.font_size) + title.outline_size*2) * title.pixel_size
@@ -321,7 +329,9 @@ func check_livery(driven: Node3D, parked: Node3D) -> bool:
 				for prefix in ["RefuseWordmark", "RefuseSlogan"]:
 					var label := truck.get_node("%s%d" % [prefix, side]) as Label3D
 					var font := label.font if label.font else ThemeDB.fallback_font
-					var width := font.get_string_size(label.atr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+					var rendered := label.atr(label.text)
+					if label.uppercase: rendered = rendered.to_upper()
+					var width := font.get_string_size(rendered, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
 					var badge_width := badge.texture.get_width()*badge.pixel_size
 					var label_width := (width + label.outline_size*2)*label.pixel_size
 					if absf(badge.position.z-label.position.z) - (badge_width+label_width)*.5 <= .10:

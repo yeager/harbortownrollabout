@@ -8,7 +8,7 @@ The original workspace was based on `1bb4c411a`, 197 commits behind published ma
 
 Three-way candidate buffers (not applied and not importable code) are stored outside the project in `~/.cache/harbortown-tests/release-0.3.1-reconcile`. `results.json` lists affected files. Main has 117 conflict regions, tram 35, work-vehicle yard 19 and street signals 7. A clean textual merge alone will not prove behavior or visual fidelity.
 
-## Failed gates
+## Original failed gates (later fixes below)
 
 | Scenario | Evidence / required investigation |
 | --- | --- |
@@ -133,3 +133,36 @@ Checkpoint normalization distinguishes published IDs 55/56/57 (bucket/doctor/con
 The full `profile_resume`, `work_vehicle_yard_access` and `vacuum_drain` regressions also passed after identity and driveway changes. Failed exploratory runs are retained in the local cache; the passing route log includes both driven leg endpoints.
 
 Final driver-occupancy regression passed for 128 player road selections plus autonomous and special vehicles. Fourteen workflow Bash blocks pass syntax checking. The nine scenario-launcher Python tests still pass.
+
+
+### Refuse route and spreader settings text
+
+`refuse_route` failed at an obsolete hardcoded Swedish `SJÖSTADEN` expectation.
+The current model already uses the `Harbor Town` localization key with uppercase
+rendering and fitted lettering. The test now checks the explicit town name in
+all seven languages and measures uppercase glyphs when the label renders in
+uppercase. Logo identity, outward placement, spacing, slogan translation and
+movement with the compactor remain checked. The complete route passes,
+including villa-bin retries after interrupted lifting, collection, unloading,
+checkpoint restoration and payment. No vehicle artwork or geometry changed.
+
+The NumberVehicleSwitches CheckButton now uses word wrapping, keeping the full
+existing translated setting and its 1/2/7 bindings. `tractor_grit` passes at
+800 × 600 with large text in all seven languages, including the Spanish case
+that previously required 733 px in a 626 px content area. Winter spreading,
+vehicle/traffic friction, reverse behavior, saved on/off state and both keyboard
+shortcuts remain covered by the same scenario. API reference:
+[Godot Button.autowrap_mode](https://docs.godotengine.org/en/latest/classes/class_button.html#class-button-property-autowrap-mode).
+
+The Spanish setting was also inspected in the running Compatibility renderer
+with an 800 × 600 game window and large text. The complete phrase wraps onto
+two lines beside the toggle (logical control bounds 625 × 68); the retained
+capture shows the scrolled control, not the top of the list. Only the expected
+Xvfb input-method/V-Sync environment warnings occurred. This is a layout check,
+not a frame-rate benchmark.
+
+![Spanish large-text setting](../verification/settings-shortcut-es-20261211.png)
+
+Next revalidate `recovery_route` and `tram_platform_audit` against the current
+candidate. The original full CI run remains failed; no desktop packages or main
+publication are approved by these two local fixes.
