@@ -879,8 +879,10 @@ for gauge_x in (-.112,.112):
         theta = radians(-118+tick*29.5)
         rod("Dial graduation",(gauge_x+.047*sin(theta),-.036,2.176+.047*cos(theta)),
             (gauge_x+.057*sin(theta),-.036,2.176+.057*cos(theta)),.0027,v.PAINT_WHITE)
-    rod("Instrument pointer",(gauge_x,-.032,2.176),
-        (gauge_x+.036,-.032,2.201),.004,v.PAINT_RED)
+    needle_name = "Tractor speed needle" if gauge_x > 0 else "Tractor rev needle"
+    zero = radians(118)
+    rod(needle_name, (gauge_x,-.032,2.176),
+        (gauge_x+.045*sin(zero),-.032,2.176+.045*cos(zero)),.003,v.PAINT_RED)
 box("Hydraulic lever console",(.47,.58,1.99),(.19,.41,.16),v.DARK,.025)
 rod("Hydraulic lever",(.47,.53,2.06),(.46,.48,2.21),.014,v.BLACK)
 box("Hydraulic lever grip",(.46,.48,2.22),(.062,.065,.076),v.DARK,.022)
@@ -1366,4 +1368,5 @@ for part in root.children:
         if point.z > 2.35:
             point.z -= min((point.z - 2.35) * .34, .27)
             vertex.co = inverse @ point
-save("FarmTractor","farm_tractor.glb","Tractor body","Glazed operator cab")
+save("FarmTractor", "farm_tractor.glb", "Tractor body", "Glazed operator cab",
+     ("Steering wheel", "Steering spoke", "Steering column", "Tractor speed needle", "Tractor rev needle"))

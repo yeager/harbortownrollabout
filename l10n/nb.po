@@ -510,6 +510,9 @@ msgstr "Venter på grønt lys"
 msgid "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
 msgstr "Hold venstre museknapp inne for å gi gass eller høyre for å bremse og rygge. Styr ved å bevege musa sidelengs, med {left}/{right} eller med piltastene."
 
+msgid "Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse."
+msgstr "Styr med ◀ og ▶. Hold inne gasspedalen for å kjøre framover eller bremsepedalen for å senke farten og rygge."
+
 msgid "Start boating"
 msgstr "Start båtturen"
 
@@ -844,6 +847,9 @@ msgstr ""
 
 msgid "Find clear ground to unfold the scooter."
 msgstr "Finn et sted med god plass til å slå ut sparkesykkelen."
+
+msgid "Fold the scooter before using the sidewalk."
+msgstr "Slå sammen elsparkesykkelen før du bruker fortauet."
 
 msgid "Fold scooter · F"
 msgstr "Slå sammen sparkesykkelen · F"
@@ -1315,8 +1321,6 @@ msgstr "Ingen sanger ennå"
 msgid "Messages"
 msgstr "Meldinger"
 
-msgid "We don’t go to Ekerö"
-msgstr "Vi kjører ikke til Ekerö"
 
 msgid "Current jobs"
 msgstr "Oppdragene dine"
@@ -1367,6 +1371,10 @@ msgstr "Vent til krysset er klart."
 #, c-format
 msgid "%d km/h"
 msgstr "%d km/t"
+
+#, c-format
+msgid "%d kn"
+msgstr "%d kn"
 
 msgid "Hold the left or right mouse button and move the mouse sideways to steer."
 msgstr "Hold inne venstre eller høyre museknapp og beveg musa til siden for å styre."
@@ -2561,6 +2569,12 @@ msgstr "Støpingen er ferdig."
 msgid "Snow clearing lane"
 msgstr "Snøryddingsstrekning"
 
+msgid "Clear the snowy construction exit with the blade."
+msgstr "Rydd snøen ved utkjøringen fra byggeplassen med skjæret."
+
+msgid "Construction exit cleared."
+msgstr "Utkjøringen fra byggeplassen er ryddet."
+
 msgid "Snow clearing complete."
 msgstr "Snøryddingen er ferdig."
 
@@ -2856,68 +2870,51 @@ msgstr "Rygg litt så trafikken kan komme forbi."
 msgid "Sjöstaden Garage"
 msgstr "Sjöstaden bilverksted"
 
-msgid "3D resolution"
-msgstr "3D-oppløsning"
+#: environment/heavy_recovery.gd
+msgid "Volva Bargo 840 heavy recovery"
+msgstr "Volva Bargo 840 tungberger"
 
-msgid "Edge smoothing (MSAA)"
-msgstr "Kantutjevning (MSAA)"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down bus."
+msgstr "Hent bussen som har stoppet."
 
-msgid "Post-process smoothing"
-msgstr "Kantutjevning i etterbehandling"
+#: environment/heavy_recovery.gd
+msgid "Bring the bus to the recovery yard."
+msgstr "Kjør bussen til bergingsplassen."
 
-msgid "Texture filtering"
-msgstr "Teksturfiltrering"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down truck."
+msgstr "Hent lastebilen som har stoppet."
 
-msgid "Frame rate limit"
-msgstr "Bildefrekvensgrense"
+#: environment/heavy_recovery.gd
+msgid "Bring the truck to the recovery yard."
+msgstr "Kjør lastebilen til bergingsplassen."
 
-msgid "Vertical sync (V-Sync)"
-msgstr "Vertikal synk (V-Sync)"
+#: environment/heavy_recovery.gd
+msgid "Both heavy vehicles are safely home!"
+msgstr "Begge de tunge kjøretøyene er trygt hjemme!"
 
-msgid "Sun shadows"
-msgstr "Solskygger"
+#: environment/heavy_recovery.gd
+msgid "The underlift is working. Please wait."
+msgstr "Løftearmen arbeider. Vent litt."
 
-msgid "Light glow"
-msgstr "Lysglød"
+#: environment/heavy_recovery.gd
+msgid "Heavy vehicle delivered. Thank you!"
+msgstr "Det tunge kjøretøyet er levert. Takk!"
 
-msgid "Contact shadows (SSAO)"
-msgstr "Kontaktskygger (SSAO)"
+#: environment/heavy_recovery.gd
+msgid "The recovery bay is blocked. Move a little and try again."
+msgstr "Bergingsplassen er blokkert. Flytt deg litt og prøv igjen."
 
-msgid "Graphics default"
-msgstr "Grafikkstandard"
+msgid "Flash headlights · L"
+msgstr "Lyshorn · L"
 
-msgid "Reset graphics details"
-msgstr "Tilbakestill grafikkdetaljer"
+#: scripts/main.gd
+msgid "Porsje 917"
+msgstr "Porsje 917"
 
-msgid "Unlimited"
-msgstr "Ubegrenset"
-
-msgid "On"
-msgstr "På"
-
-msgid "%d FPS"
-msgstr "%d bilder/s"
-
-msgid "%d%%"
-msgstr "%d %%"
-
-msgid "Forward+ · AMD FSR 2.2"
-msgstr "Forward+ · AMD FSR 2.2"
-
-msgid "NVIDIA DLSS"
-msgstr "NVIDIA DLSS"
-
-msgid "Forward+"
-msgstr "Forward+"
-
-msgid "FXAA"
-msgstr "FXAA"
-
-msgid "SMAA"
-msgstr "SMAA"
-
-msgid "TAA"
-msgstr "TAA"
+msgid "Merseda Maybar S 680"
+msgstr "Merseda Maybar S 680"
 
 msgid "Bucket truck"
 msgstr "Liftbil med arbeidskurv"
@@ -2976,29 +2973,300 @@ msgstr "Akuttlege"
 msgid "Harbor Town"
 msgstr "Havnebyen"
 
-msgid "Emergency doctor car"
-msgstr "Akuttlegebil"
+msgid "3D resolution"
+msgstr "3D-oppløsning"
 
-msgid "Container truck"
-msgstr "Containerbil"
+msgid "Adaptive graphics"
+msgstr "Adaptiv grafikk"
 
-msgid "Take a container job"
-msgstr "Ta et containeroppdrag"
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantutjevning (MSAA)"
 
-msgid "Drive to the container pickup bay"
-msgstr "Kjør til hentestedet for containeren"
+msgid "Post-process smoothing"
+msgstr "Kantutjevning i etterbehandling"
 
-msgid "Drive to the container delivery bay"
-msgstr "Kjør til leveringsstedet for containeren"
+msgid "Texture filtering"
+msgstr "Teksturfiltrering"
 
-msgid "Load container"
-msgstr "Last containeren"
+msgid "Frame rate limit"
+msgstr "Bildefrekvensgrense"
 
-msgid "Unload container"
-msgstr "Loss containeren"
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikal synk (V-Sync)"
 
-msgid "Container delivered!"
-msgstr "Containeren er levert!"
+msgid "Sun shadows"
+msgstr "Solskygger"
+
+msgid "Short range"
+msgstr "Kort rekkevidde"
+
+msgid "Hide objects behind buildings"
+msgstr "Skjul objekter bak bygninger"
+
+msgid "Model detail"
+msgstr "Modelldetaljer"
+
+msgid "Sky reflections"
+msgstr "Himmelrefleksjoner"
+
+msgid "Low"
+msgstr "Lav"
+
+msgid "High"
+msgstr "Høy"
+
+msgid "Light glow"
+msgstr "Lysglød"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktskygger (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikkstandard"
+
+msgid "Hide distant parked vehicles"
+msgstr "Skjul parkerte kjøretøy langt unna"
+
+msgid "Use performance settings"
+msgstr "Bruk ytelsesinnstillinger"
+
+msgid "Reset graphics details"
+msgstr "Tilbakestill grafikkdetaljer"
+
+msgid "Unlimited"
+msgstr "Ubegrenset"
+
+msgid "On"
+msgstr "På"
+
+msgid "%d FPS"
+msgstr "%d bilder/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
 
 msgid "No addresses found"
 msgstr "Ingen adresser funnet"
+
+msgid "Back up to the marker and stop to load."
+msgstr "Rygg til markeringen og stopp for å laste."
+
+msgid "Drive straight to the next marker and stop."
+msgstr "Kjør rett fram til neste markering og stopp."
+
+msgid "Container delivered."
+msgstr "Containeren er levert."
+
+msgid "Moving the container. Stay stopped."
+msgstr "Containeren flyttes. Stå stille."
+
+msgid "Clear the loading area first."
+msgstr "Rydd lasteområdet først."
+
+msgid "The loading area needs level ground."
+msgstr "Lasteområdet må ha flatt underlag."
+
+#, c-format
+msgid "%d RPM"
+msgstr "%d o/min"
+
+msgid "×1000 r/min"
+msgstr "×1000 o/min"
+
+msgid "km/h"
+msgstr "km/h"
+
+msgid "QUARTZ"
+msgstr "KVARTS"
+
+msgid "Zoom out"
+msgstr "Zoom ut"
+
+msgid "Zoom in"
+msgstr "Zoom inn"
+
+msgid "Mill the marked asphalt strip."
+msgstr "Fres den merkede asfaltstripen."
+
+msgid "Mow 80% of the picnic meadow."
+msgstr "Klipp 80 % av gresset på piknikenga."
+
+msgid "Plough the snowy road to school."
+msgstr "Brøyt den snødekte veien til skolen."
+
+msgid "Raise the bucket"
+msgstr "Hev skuffen"
+
+msgid "Lower the bucket"
+msgstr "Senk skuffen"
+
+msgid "Scoop gravel at the stockpile."
+msgstr "Skuff opp grus fra haugen."
+
+msgid "Unload gravel onto the loading deck."
+msgstr "Tøm grusen på lasteplanet."
+
+msgid "Wheel loader gravel delivered."
+msgstr "Hjullasteren leverte grus."
+
+msgid "Limit distant parked vehicle shadows"
+msgstr "Begrens skygger fra parkerte kjøretøy langt unna"
+
+msgid "Load both pallets into the trailer"
+msgstr "Last begge pallene i tilhengeren"
+
+msgid "Deliver medical supplies to the clinic"
+msgstr "Lever medisinsk utstyr til helsesenteret"
+
+msgid "Deliver marine equipment to the marina"
+msgstr "Lever båtutstyr til småbåthavna"
+
+msgid "Trailer freight loaded."
+msgstr "Godset er lastet i tilhengeren."
+
+msgid "Medical supplies delivered."
+msgstr "Medisinsk utstyr er levert."
+
+msgid "Marine equipment delivered."
+msgstr "Båtutstyr er levert."
+
+msgid "Return to your freight truck"
+msgstr "Gå tilbake til lastebilen din"
+
+msgid "Park the motorhome and caravan at the campsite"
+msgstr "Parker bobilen og campingvogna på campingplassen"
+
+msgid "The motorhome and caravan are parked at the campsite."
+msgstr "Bobilen og campingvogna er parkert på campingplassen."
+
+msgid "Campsite"
+msgstr "Campingplass"
+
+msgid "Return to your motorhome"
+msgstr "Gå tilbake til bobilen"
+
+msgid "Pick up the limousine guest at the square"
+msgstr "Hent limousinpassasjeren på torget"
+
+msgid "Drop off the limousine guest at the marina"
+msgstr "Slipp av limousinpassasjeren ved marinaen"
+
+msgid "The limousine guest arrived at the marina."
+msgstr "Limousinpassasjeren kom frem til marinaen."
+
+msgid "Return to your limousine"
+msgstr "Gå tilbake til limousinen"
+
+msgid "Reach 25 km/h at the first marker"
+msgstr "Nå 25 km/t ved det første merket"
+
+msgid "Brake and stop at the second marker"
+msgstr "Brems og stans ved det andre merket"
+
+msgid "Start the track test"
+msgstr "Start baneprøven"
+
+msgid "Restart the track test"
+msgstr "Start baneprøven på nytt"
+
+msgid "Acceleration and braking test complete."
+msgstr "Akselerasjons- og bremseprøven er ferdig."
+
+msgid "Park in the charging bay at Harbor Fuel"
+msgstr "Parker på ladeplassen ved Harbor Fuel"
+
+msgid "EV charging"
+msgstr "Elbillading"
+
+msgid "Charging complete at Harbor Fuel."
+msgstr "Ladingen ved Harbor Fuel er ferdig."
+
+msgid "Charging. Stay parked."
+msgstr "Lader. Bli stående på ladeplassen."
+
+msgid "Traffic headlight range"
+msgstr "Rekkevidde for trafikkens frontlys"
+
+msgid "View distance"
+msgstr "Siktavstand"
+
+#, c-format
+msgid "%d m"
+msgstr "%d m"
+
+msgid "Police motorcycle"
+msgstr "Politimotorsykkel"
+
+msgid "Check the speed signs at the square"
+msgstr "Sjekk fartsgrenseskiltene ved torget"
+
+msgid "Check that the clinic access lane is clear"
+msgstr "Sjekk at innkjørselen til helsesenteret er fri"
+
+msgid "Check the cycle crossing at the marina"
+msgstr "Sjekk sykkelkryssingen ved småbåthavna"
+
+msgid "Audio credits"
+msgstr "Lydkreditering"
+
+msgid "Respond to the medical call at the square"
+msgstr "Rykk ut til det medisinske oppdraget på torget"
+
+msgid "Report the assessment to the clinic"
+msgstr "Meld fra om vurderingen til helsesenteret"
+
+msgid "Check the first-aid station at the marina"
+msgstr "Sjekk førstehjelpsstasjonen i småbåthavna"
+
+msgid "Medical team arrived at the square."
+msgstr "Det medisinske teamet kom fram til torget."
+
+msgid "Assessment reported to the clinic."
+msgstr "Vurderingen ble meldt til helsesenteret."
+
+msgid "Marina first-aid station checked."
+msgstr "Førstehjelpsstasjonen i småbåthavna ble sjekket."
+
+msgid "The ambulance is on its way. Stay near the square."
+msgstr "Ambulansen er på vei. Bli i nærheten av torget."
+
+msgid "The ambulance has arrived. Confirm the handover."
+msgstr "Ambulansen har kommet. Bekreft overleveringen."
+
+#. About dialog
+msgid "Created by Daniel Nylander"
+msgstr "Laget av Daniel Nylander"
+
+#. About dialog
+msgid "A town to explore at your own pace"
+msgstr "En by å utforske i ditt eget tempo"
+
+#. About dialog
+msgid "Behind the game"
+msgstr "Bak spillet"
+
+#. About dialog
+msgid "About Daniel"
+msgstr "Om Daniel"
+
+#. About dialog
+msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
+msgstr "Jeg bor i Hammarby Sjöstad i Stockholm og jobber med IT-sikkerhet. På fritiden oversetter jeg fri programvare og dokumentasjon til svensk. Siden tidlig på 2000-tallet har jeg bidratt til blant annet GNU, GNOME, Debian og Ubuntu."

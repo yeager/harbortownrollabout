@@ -33,6 +33,15 @@ func verify() -> void:
 				quit(1)
 				return
 	assert(game.walker.visible and mall.entrances.size() == 2)
+	var asphalt := mall.get_node("Shopping centre car park and driveway") as MeshInstance3D
+	var asphalt_bounds := asphalt.transform * asphalt.get_aabb()
+	var stripes: Array[Node] = mall.find_children("Pedestrian crossing stripe*", "MeshInstance3D", false, false)
+	assert(stripes.size() == 13)
+	for stripe: MeshInstance3D in stripes:
+		var bounds := stripe.transform * stripe.get_aabb()
+		assert(bounds.position.z > asphalt_bounds.position.z and bounds.end.z < asphalt_bounds.end.z)
+		assert(bounds.position.x > asphalt_bounds.position.x and bounds.end.x < asphalt_bounds.end.x)
+		assert(absf(bounds.position.y - asphalt_bounds.end.y) < .002)
 	assert(mall.find_children("Parking bay side stripe*", "MeshInstance3D", false, false).size() == 14)
 	assert(mall.find_children("Café service counter*", "MeshInstance3D", false, false).size() == 2)
 	assert(mall.find_children("Shop checkout counter*", "MeshInstance3D", false, false).size() == 2)

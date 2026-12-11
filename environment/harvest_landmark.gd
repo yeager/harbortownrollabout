@@ -6,6 +6,8 @@ const MAP_STOP := Vector3(-544,0,64)
 const GRAIN_APRON := Rect2(18,-9,28,22)
 const DELIVERY := Vector3(30, 0, -6)
 
+const COMBINE_HOME := Vector3(2, .005, -6.8)
+const COMBINE_HOME_HEADING := PI * .57
 const LOAD_TARGET := 12
 const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
@@ -26,6 +28,17 @@ var loaded := 0
 var bounds_index := -1
 var vehicle_bounds: AABB
 var drive_speed := 0.0
+var reaping := false
+var cab_view := false
+var steering_wheel: Node3D
+var steering_wheel_angle := 0.0
+var operator: Node3D
+var lever_grip: MeshInstance3D
+var drive_lever: Node3D
+var brake_pedals: Array[Node3D] = []
+var monitor_speed: Label3D
+var monitor_load: Label3D
+var monitor_fill: MeshInstance3D
 var delivered := false
 var grate_beacon: MeshInstance3D
 
@@ -82,8 +95,7 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 			city._make_box("Loading door slat",Vector3(3.71,.31,.14),
 				Vector3(x,.23+.34*slat,8.50),zinc.darkened(.25),false,self)
 		_add_loading_light(x, blue)
-	city._make_box("Receiving canopy",Vector3(8.7,.25,3.4),
-		Vector3(31,4.24,7.16),blue,false,self)
+	_add_receiving_canopy(blue)
 	_add_loading_facade_details(blue)
 	for x in [21.0,25.25,29.5]:
 		_silo(city,Vector3(x,5.25,24.0),zinc)
@@ -104,17 +116,143 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 		DELIVERY+Vector3(1.95,.61,.0),blue,false,self)
 	combine = Node3D.new()
 	combine.name = "ParkedTrionn530"
-	combine.position = Vector3(2,.005,-6.8)
-	combine.rotation.y = PI*.57
+	combine.position = COMBINE_HOME
+	combine.rotation.y = COMBINE_HOME_HEADING
 	add_child(combine)
 	var model := preload("res://vehicles/trionn_530.glb").instantiate() as Node3D
 	model.rotation.y = PI
 	combine.add_child(model)
+	_arrange_cab(model)
 	vehicle_bounds = city._model_bounds(combine,combine)
+	_add_cab_monitor(model)
+	_mount_steering_wheel(model)
+	_mount_cab_controls(model)
+	_build_operator()
 	wheel_pivots = combine.find_children("Rolling wheel*", "Node3D", true, false)
 	reel_pivot = combine.find_child("Reel rotation pivot", true, false) as Node3D
 	bounds_index = city.building_bounds.size()
 	city.building_bounds.append(combine.global_transform * vehicle_bounds)
+
+func _arrange_cab(model: Node3D) -> void:
+	# The imported model faces +Z. Negative X puts the console on the driver's right.
+	for pattern in ["Cab armrest*", "Cab *joystick*", "Cab monitor*"]:
+		for part in model.find_children(pattern, "MeshInstance3D", true, false):
+			part.position.x = -part.position.x + .05
+	# Leave room between the armrest and instructor seat.
+	for part in model.find_children("Cab seat*", "MeshInstance3D", true, false):
+		if part.position.x < -.6:
+			part.position += Vector3(-.125, 0, -.07)
+
+func _mount_steering_wheel(model: Node3D) -> void:
+	steering_wheel = Node3D.new()
+	steering_wheel.name = "Cab steering wheel pivot"
+	model.add_child(steering_wheel)
+	var hub := model.find_child("Cab steering wheel hub", true, false) as Node3D
+	steering_wheel.global_position = hub.global_position
+	for part in model.find_children("Cab steering wheel*", "MeshInstance3D", true, false):
+		part.reparent(steering_wheel)
+
+func _set_steering_wheel_angle(angle: float) -> void:
+	steering_wheel_angle = angle
+	# Rotate around the inclined shaft, keeping the rim in its original plane.
+	steering_wheel.basis = Basis(Vector3(0,-.441,.897).normalized(), angle)
+
+func _build_operator() -> void:
+	city._make_walker("Combine driver", 0, 0, 1, Color("#648faa"), Color("#30414d"))
+	operator = city.walker_data.pop_back().actor
+	operator.reparent(combine, false)
+	operator.rotation = Vector3.ZERO
+	city._add_gripping_hands(operator)
+	for arm: Node3D in operator.get_meta("arms"):
+		arm.get_child(1).hide()
+	for leg: Node3D in operator.get_meta("legs"):
+		leg.hide()
+	operator.hide()
+
+func _seat_operator() -> void:
+	var size := .64 if city.play_as_alma else .70
+	operator.scale = Vector3.ONE * size
+	operator.position = Vector3(0, 2.548 - .66 * size, -1.952)
+	var old_pose := operator.get_node_or_null("Combine driving legs")
+	if old_pose:
+		operator.remove_child(old_pose)
+		old_pose.queue_free()
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (2.20 - operator.position.y) / size + .045 - sole
+	city._build_driving_legs(operator, "Combine driving legs",
+		Vector3(.18,.69,-.32), Vector3(.18, ankle_y, -.30))
+	operator.get_node("Combine driving legs").show()
+	_pose_operator_hands()
+	operator.show()
+
+func driver_eye() -> Vector3:
+	return operator.position + Vector3(0,1.67,-.23) * operator.scale.x
+
+func _pose_operator_hands() -> void:
+	var arms: Array = operator.get_meta("arms")
+	# The rim slides through the hand when a larger turn would twist the arm.
+	var grip := Vector3(.15,.053,.025).rotated(Vector3(0,-.441,.897).normalized(),
+		clampf(steering_wheel_angle, -.35, .35) - steering_wheel_angle)
+	var rim := steering_wheel.to_global(grip)
+	city._fit_combine_hand(arms[0], rim)
+	city._fit_combine_hand(arms[1], lever_grip.to_global(lever_grip.get_aabb().get_center()) + Vector3.UP * .043)
+
+func _mount_cab_controls(model: Node3D) -> void:
+	drive_lever = Node3D.new()
+	drive_lever.name = "Cab drive lever pivot"
+	drive_lever.position = Vector3(-.516, 2.698, 2.058)
+	model.add_child(drive_lever)
+	lever_grip = model.find_child("Cab multifunction joystick grip", true, false) as MeshInstance3D
+	for part in model.find_children("Cab *joystick*", "MeshInstance3D", true, false):
+		part.reparent(drive_lever)
+	for pedal in model.find_children("Cab brake pedal*", "MeshInstance3D", true, false):
+		var hinge := Node3D.new()
+		hinge.name = "Cab brake pedal hinge"
+		model.add_child(hinge, true)
+		hinge.global_position = pedal.global_position + model.global_basis * Vector3(0,.01,.037)
+		pedal.reparent(hinge)
+		brake_pedals.append(hinge)
+
+func _update_cab_controls(throttle: float, braking: bool, max_step: float) -> void:
+	drive_lever.rotation.x = move_toward(drive_lever.rotation.x, throttle * .24, max_step)
+	for pedal in brake_pedals:
+		pedal.rotation.x = move_toward(pedal.rotation.x, -.26 if braking else 0.0, max_step)
+
+func _add_cab_monitor(model: Node3D) -> void:
+	var mount := Node3D.new()
+	mount.position = Vector3(-.762, 2.901, 2.231)
+	model.add_child(mount)
+	for part_name in ["Cab monitor case", "Cab monitor display"]:
+		var part := model.find_child(part_name, true, false) as Node3D
+		part.reparent(mount)
+	mount.rotation.y = -.88
+	var panel := Node3D.new()
+	panel.name = "Harvest instruments"
+	panel.position.z = -.05
+	panel.rotation.y = PI
+	mount.add_child(panel)
+	monitor_speed = city._station_sign("", Vector3(0,.036,.001), .00056, Color("#f1faff"), 0, panel)
+	monitor_load = city._station_sign("", Vector3(0,-.009,.001), .00053, Color("#fff1b1"), 0, panel)
+	for readout in [monitor_speed, monitor_load]:
+		readout.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	city._make_box("Grain gauge track", Vector3(.18,.014,.001), Vector3(0,-.05,0),
+		Color("#243640"), false, panel)
+	monitor_fill = city._make_box("Grain gauge fill", Vector3(.18,.01,.001),
+		Vector3(0,-.05,.001), Color("#ffd15c"), false, panel)
+	monitor_fill.material_override = city._material(Color("#ffd15c"), .6, true)
+	_update_cab_monitor(0.0)
+
+func _update_cab_monitor(speed: float) -> void:
+	var speed_text := tr("%d km/h") % roundi(absf(speed) * 3.6)
+	var load_text := "%d/%d" % [loaded, LOAD_TARGET]
+	if monitor_speed.text != speed_text:
+		monitor_speed.text = speed_text
+	if monitor_load.text != load_text:
+		monitor_load.text = load_text
+		var share := float(loaded) / LOAD_TARGET
+		monitor_fill.visible = loaded > 0
+		monitor_fill.scale.x = maxf(.001, share)
+		monitor_fill.position.x = -.09 * (1.0 - share)
 
 func _add_grain_intake() -> void:
 	var concrete := Color("#8d9493")
@@ -243,6 +381,42 @@ func _add_loading_light(x: float, blue: Color) -> void:
 	beam.light_color = Color("#ffdfb4")
 	beam.distance_fade_enabled = true
 	beam.distance_fade_begin = 45.0
+
+func _add_receiving_canopy(blue: Color) -> void:
+	var steel := blue.darkened(.17)
+	var zinc: StandardMaterial3D = city._material(Color("#8d9796"), .44)
+	zinc.metallic = .62
+	city._make_box("Receiving canopy roof sheet", Vector3(8.70, .075, 3.40),
+		Vector3(31, 4.30, 7.16), blue, false, self)
+	city._make_box("Receiving canopy front beam", Vector3(8.58, .215, .13),
+		Vector3(31, 4.167, 5.57), steel, false, self)
+	city._make_box("Receiving canopy wall flashing", Vector3(8.70, .18, .13),
+		Vector3(31, 4.37, 8.67), blue, false, self)
+	for z in [6.37, 7.13, 7.90]:
+		city._make_box("Receiving canopy purlin", Vector3(8.51, .082, .09),
+			Vector3(31, 4.224, z), steel, false, self)
+	for x in [26.83, 31.0, 35.17]:
+		city._make_box("Receiving canopy rafter", Vector3(.105, .17, 3.14),
+			Vector3(x, 4.146, 7.17), steel, false, self)
+		city._make_box("Receiving canopy wall plate", Vector3(.265, .36, .12),
+			Vector3(x, 5.48, 8.65), steel, false, self)
+		for y in [5.36, 5.60]:
+			for offset in [-.084, .084]:
+				var bolt: MeshInstance3D = city._make_box("Receiving canopy anchor", Vector3(.044, .044, .028),
+					Vector3(x + offset, y, 8.577), Color.WHITE, false, self)
+				bolt.rotation.z = PI / 4.0
+				bolt.material_override = zinc
+		var wall_eye := Vector3(x, 5.47, 8.48)
+		var beam_eye := Vector3(x, 4.41, 5.66)
+		city._make_box("Receiving canopy tie lug", Vector3(.105, .17, .15),
+			Vector3(x, 4.35, 5.66), steel, false, self)
+		city._make_box("Receiving canopy wall clevis", Vector3(.10, .12, .17),
+			Vector3(x, 5.47, 8.53), steel, false, self)
+		city._tube_between(self, wall_eye, beam_eye, .028, zinc).name = "Receiving canopy diagonal tie"
+		var axis := beam_eye.direction_to(wall_eye)
+		city._tube_between(self, beam_eye + axis * .165, beam_eye + axis * .37,
+			.045, zinc).name = "Receiving canopy turnbuckle sleeve"
+
 
 func _add_loading_facade_details(blue: Color) -> void:
 	var gutter := blue.lightened(.20)
@@ -669,69 +843,77 @@ func _pose_barley(row: int, column: int, visible: bool) -> void:
 		var fragment_basis := Basis(Vector3.UP,phase * 1.32).scaled_local(fragment_scale)
 		straw.set_instance_transform(first + stem,Transform3D(fragment_basis,point))
 
+func checkpoint() -> Dictionary:
+	return {
+		"position": combine.position, "heading": combine.rotation.y,
+		"cut": harvested.keys(), "delivered": delivered,
+		"driving": driving, "cab_view": cab_view,
+	}
+
+func restore(saved: Dictionary, resume_driver := true) -> void:
+	if driving:
+		leave()
+	var position: Variant = saved.get("position", COMBINE_HOME)
+	var heading: Variant = saved.get("heading", COMBINE_HOME_HEADING)
+	var cut: Variant = saved.get("cut", [])
+	if not position is Vector3 or not position.is_finite() or not heading is float or not is_finite(heading) \
+			or not cut is Array or cut.size() > LOAD_TARGET:
+		return
+	if not DRIVING_AREA.has_point(Vector2(position.x, position.z)) or (position.x > 18 and position.z > 3.8):
+		return
+	for key in cut:
+		if not key is Vector2i or key.x < 0 or key.x > 15 or key.y < 0 or key.y > 15:
+			return
+	var restored := {}
+	for key: Vector2i in cut:
+		restored[key] = true
+	if restored.size() != cut.size():
+		return
+	for key: Vector2i in harvested:
+		if not restored.has(key):
+			for column in 10:
+				_pose_barley(key.y, key.x * 10 + column, true)
+	harvested = restored
+	for key: Vector2i in harvested:
+		for column in 10:
+			_pose_barley(key.y, key.x * 10 + column, false)
+	combine.position = Vector3(position.x, combine.position.y, position.z)
+	combine.rotation.y = heading
+	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
+	delivered = saved.get("delivered", false) == true and harvested.size() == LOAD_TARGET
+	loaded = 0 if delivered else harvested.size()
+	grate_beacon.visible = loaded == LOAD_TARGET
+	if resume_driver and saved.get("driving", false) == true and city.walker.visible and not city.scooter.visible:
+		driving = true
+		cab_view = saved.get("cab_view", false) == true
+		_seat_operator()
+	_update_cab_monitor(0.0)
+
 func can_board() -> bool:
 	return is_instance_valid(combine) and city.walker.visible and not city.scooter.visible \
 		and city.walker.global_position.distance_to(combine.global_position) < 7.0
 
-func checkpoint() -> Dictionary:
-	return {
-		"position": combine.position, "heading": combine.rotation.y,
-		"cells": harvested.keys(), "delivered": delivered, "driving": driving,
-	}
-
-func restore_checkpoint(saved: Variant) -> void:
-	if not saved is Dictionary or not saved.get("position") is Vector3 \
-			or not saved.get("heading") is float or not saved.get("cells") is Array \
-			or not saved.get("delivered") is bool or not saved.get("driving") is bool:
-		return
-	var position_in_field: Vector3 = saved.position
-	if not position_in_field.is_finite() or not is_finite(saved.heading) \
-			or not _can_drive_to(position_in_field) or not is_equal_approx(position_in_field.y, .005):
-		return
-	var cells: Array = saved.cells
-	if cells.size() > LOAD_TARGET or (saved.delivered and cells.size() != LOAD_TARGET):
-		return
-	var restored := {}
-	for cell in cells:
-		if not cell is Vector2i or cell.x < 0 or cell.x >= 16 or cell.y < 0 or cell.y >= 16 or restored.has(cell):
-			return
-		restored[cell] = true
-	_reset_barley()
-	harvested = restored
-	for cell: Vector2i in harvested:
-		_pose_cell(cell, false)
-	combine.position = position_in_field
-	combine.rotation.y = saved.heading
-	city.building_bounds[bounds_index] = combine.global_transform * vehicle_bounds
-	delivered = saved.delivered
-	loaded = 0 if delivered else harvested.size()
-	grate_beacon.visible = loaded == LOAD_TARGET
-	drive_speed = 0.0
-	driving = saved.driving and city.walker.visible and not city.scooter.visible
-
-func _reset_barley() -> void:
-	for cell: Vector2i in harvested:
-		_pose_cell(cell, true)
-	harvested.clear()
-
-func _pose_cell(cell: Vector2i, standing: bool) -> void:
-	for column in 10:
-		_pose_barley(cell.y, cell.x * 10 + column, standing)
-
-func _can_drive_to(point: Vector3) -> bool:
-	return DRIVING_AREA.has_point(Vector2(point.x, point.z)) and (point.x <= 18 or point.z <= 3.8)
-
 func board() -> void:
 	if delivered:
-		_reset_barley()
+		for key: Vector2i in harvested:
+			for column in 10:
+				_pose_barley(key.y,key.x*10+column,true)
+		harvested.clear()
 		delivered = false
 	driving = true
+	_seat_operator()
 	drive_speed = 0.0
 	city.phone.receive("Drive over the grain grate at Kornvik." if loaded == LOAD_TARGET else "Harvest barley with the combine.")
 
 func leave() -> void:
+	reaping = false
 	driving = false
+	operator.hide()
+	cab_view = false
+	_set_steering_wheel_angle(0.0)
+	_update_cab_controls(0.0, false, 1.0)
 	drive_speed = 0.0
+	_update_cab_monitor(0.0)
 	city.walker.global_position = combine.to_global(Vector3(3.1,0,1.3))
 
 func hint() -> String:
@@ -742,18 +924,27 @@ func hint() -> String:
 	return tr("Drive over the grain grate at Kornvik.")
 
 func advance(keys: Vector2, delta: float) -> void:
+	reaping = false
+	# A shorter visual lock than the real hydraulic steering suits digital controls.
+	var steering := clampf(keys.x, -1.0, 1.0)
+	_set_steering_wheel_angle(move_toward(steering_wheel_angle, steering * PI * .85, delta * 8.0))
+	var throttle := clampf(-keys.y, -1.0, 1.0)
+	var braking := absf(drive_speed) > .05 and throttle * drive_speed < 0.0
+	_update_cab_controls(0.0 if braking else throttle, braking, delta * 2.1)
+	_pose_operator_hands()
 	drive_speed = move_toward(drive_speed, -keys.y * (3.4 if keys.y < 0 else 1.65), delta * 5.2)
 	combine.rotate_y(-keys.x * delta * .91 * signf(drive_speed))
 	var movement := -combine.basis.z * drive_speed * delta
 	var next := combine.position + movement
-	if not _can_drive_to(next):
+	var point := Vector2(next.x,next.z)
+	if not DRIVING_AREA.has_point(point) or (next.x > 18 and next.z > 3.8):
+		_update_cab_monitor(0.0)
 		return
 	combine.position = next
-	city.building_bounds[bounds_index] = combine.global_transform * vehicle_bounds
+	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
 	for wheel: Node3D in wheel_pivots:
 		wheel.rotate_x(drive_speed * delta / maxf(.2,wheel.position.y))
 	if drive_speed > .05 and not delivered and loaded < LOAD_TARGET:
-		var reaping := false
 		for sample in [-1.8, 0.0, 1.8]:
 			if loaded == LOAD_TARGET:
 				break
@@ -772,6 +963,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		delivered = true
 		grate_beacon.hide()
 		city._save_checkpoint()
+	_update_cab_monitor(drive_speed)
 
 func _cut_barley(point: Vector2) -> void:
 	if not HARVEST_AREA.has_point(point):
@@ -783,8 +975,8 @@ func _cut_barley(point: Vector2) -> void:
 		return
 	harvested[key] = true
 	loaded += 1
-	_pose_cell(key, false)
+	for column in 10:
+		_pose_barley(row,section*10+column,false)
 	if loaded == LOAD_TARGET:
 		grate_beacon.show()
 		city.phone.receive("Drive over the grain grate at Kornvik.")
-		city._save_checkpoint()

@@ -5,6 +5,11 @@ var elapsed := 0.0
 var heads: Array[Dictionary] = []
 var breakable_masts: Array[Dictionary] = []
 var breakable_furniture: Array[Dictionary] = []
+var standing_support_counts: Dictionary[AABB, int] = {}
+var standing_support_sizes := Vector2i(-1, -1)
+var strike_index_sizes := Vector2i(-1, -1)
+var strike_fixtures: Array[Dictionary] = []
+var strike_grid: Dictionary[Vector2i, Array] = {}
 var phase := -1
 # Boulevard and tram share a phase. Crossing traffic and pedestrians each have
 # their own green, separated by amber and all-red clearance intervals.
@@ -16,6 +21,7 @@ const SIDE_LINE := 10.5
 const ZEBRA_OFFSET := 6.3
 const TRAM_WARNING_APPROACH := 34.0
 const TRAM_WARNING_PERIOD := .7
+enum TramWarningDisplay { OFF, FIRST, SECOND, STEADY }
 var tram_crossings: Array[Dictionary] = []
 var warning_sign_finish: ShaderMaterial
 var warning_sign_yellow: ShaderMaterial
@@ -23,6 +29,8 @@ var street_crosswalks: Array[Dictionary] = []
 const JUNCTION_LOOKAHEAD := 55.0
 var junction_boxes: Array[AABB] = []
 var junction_approach_boxes: Array[AABB] = []
+var junction_approach_grid: Dictionary[Vector2i, Array] = {}
+var junction_grid_size := 0.0
 const SHOP_CROSSING := Vector3(-39,0,35)
 const EAST_CROSSINGS := [Vector3(91,0,0),Vector3(91,0,-48),Vector3(143,0,-48)]
 const CENTRAL_BOULEVARD_CROSSINGS := [-12.0, 12.0]
@@ -37,12 +45,7 @@ func _ready() -> void:
 		mast.position = mast.basis*Vector3(5.4,0,6)
 		if i % 2 == 1:
 			mast.position.x = signf(mast.position.x) * 13.65
-		var road_point := mast.position
-		if i % 2 == 1:
-			road_point.z = signf(road_point.z)*1.85
-		else:
-			road_point.x = signf(road_point.x)*1.85
-		heads.append(_vehicle_head(mast,i%2==1, false, road_point))
+		heads.append(_vehicle_head(mast,i%2==1))
 	for approach in [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD]:
 		var forward: Vector3 = approach
 		var setback := BOULEVARD_STOP_DISTANCE if forward.x != 0 else JUNCTION_STOP_DISTANCE
@@ -69,16 +72,23 @@ func _build_junction_boxes() -> void:
 		var point := streets.get_point_position(id)
 		var center := Vector3(point.x, 0, point.y)
 		var half := Vector2(5.0, 5.0)
+		var is_junction := streets.get_point_connections(id).size() >= 3
 		if center == Vector3.ZERO:
 			half = Vector2(BOULEVARD_STOP_DISTANCE, JUNCTION_STOP_DISTANCE)
+			is_junction = true
 		for crossing in tram_crossings:
 			if crossing.center.is_equal_approx(center):
 				var size: Vector3 = crossing.tangent.abs() * BOULEVARD_LINE + crossing.across.abs() * SIDE_LINE
 				half = Vector2(size.x, size.z)
+				is_junction = true
 				break
-		_add_junction_box(center, half)
+		# Navigation also has waypoints along ordinary road segments.
+		if is_junction:
+			_add_junction_box(center, half)
 	for center: Vector3 in [SHOP_CROSSING] + EAST_CROSSINGS:
 		_add_junction_box(center, Vector2(3.0, 4.8))
+	junction_grid_size = get_parent().SURFACE_GRID_SIZE
+	junction_approach_grid = get_parent()._build_walking_obstacle_grid(junction_approach_boxes, 0.0)
 
 func _add_junction_box(center: Vector3, half: Vector2) -> void:
 	var extent := Vector3(half.x, 5, half.y)
@@ -87,29 +97,45 @@ func _add_junction_box(center: Vector3, half: Vector2) -> void:
 	junction_approach_boxes.append(zone.grow(JUNCTION_LOOKAHEAD))
 
 func vehicle_in_junction(bounds: AABB) -> bool:
-	return junction_boxes.any(func(zone: AABB): return zone.intersects(bounds))
+	for zone in junction_boxes:
+		if zone.intersects(bounds):
+			return true
+	return false
+
+func has_junction_approach(pos: Vector3) -> bool:
+	var start := Vector3(pos.x, 0, pos.z)
+	for index: int in junction_approach_grid.get(_junction_approach_cell(start), []):
+		if not junction_boxes[index].has_point(start) and junction_approach_boxes[index].has_point(start):
+			return true
+	return false
+
+func _junction_approach_cell(pos: Vector3) -> Vector2i:
+	return Vector2i(floori(pos.x / junction_grid_size), floori(pos.z / junction_grid_size))
 
 func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: float,
 		half_width: float, obstacles: Array[AABB], route: Curve3D = null, distance := 0.0,
-		require_clear := false) -> float:
+		require_clear := false, blocker: Array[AABB] = []) -> float:
+	blocker.clear()
 	var nearest := INF
 	var start := Vector3(pos.x, 0, pos.z)
+	var far := start + heading * JUNCTION_LOOKAHEAD
 	var route_length := route.get_baked_length() if route else 0.0
 	var route_samples := PackedVector3Array()
 	if obstacles.is_empty() or heading.is_zero_approx():
 		return nearest
-	for index in junction_boxes.size():
+	var approach_cell := _junction_approach_cell(start)
+	for index: int in junction_approach_grid.get(approach_cell, []):
 		var zone := junction_boxes[index]
 		if zone.has_point(start) or not junction_approach_boxes[index].has_point(start):
 			continue
 		var vicinity := zone.grow(length + half_width + 1.0)
-		if not _has_junction_obstacle(vicinity, obstacles):
-			continue
 		var approach: float = INF
 		var entry_point := Vector3.ZERO
 		var exit_point: Variant = null
 		var exit_heading := heading
 		if route_length > 0:
+			if not _has_junction_obstacle(vicinity, obstacles):
+				continue
 			var previous := start
 			for step in range(1, int(JUNCTION_LOOKAHEAD) + 1):
 				if route_samples.size() < step:
@@ -132,7 +158,6 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 			if exit_point == null:
 				continue
 		else:
-			var far := start + heading * JUNCTION_LOOKAHEAD
 			if zone.has_point(far):
 				continue
 			var hit: Variant = zone.intersects_segment(start, far)
@@ -144,14 +169,20 @@ func junction_queue_gap(pos: Vector3, heading: Vector3, reach: float, length: fl
 		# A vehicle already entering must be able to finish crossing.
 		if approach < reach - .05 or approach - reach >= nearest:
 			continue
+		if route_length <= 0.0 and not _has_junction_obstacle(vicinity, obstacles):
+			continue
 		var outlet_end: Vector3 = exit_point + exit_heading * (length + 1.0)
+		# Only obstacles near the crossing can touch its entry or outlet segments.
+		var outlet_vicinity := vicinity.grow(.001)
 		for obstacle in obstacles:
-			if require_clear and zone.intersects(obstacle) and obstacle.grow(half_width).intersects_segment(entry_point, exit_point) != null:
+			if not outlet_vicinity.intersects(obstacle):
+				continue
+			var expanded := obstacle.grow(half_width)
+			var blocks_entry := require_clear and zone.intersects(obstacle) and expanded.intersects_segment(entry_point, exit_point) != null
+			if blocks_entry or expanded.has_point(exit_point) or expanded.intersects_segment(exit_point, outlet_end) != null:
 				nearest = maxf(0, approach - reach)
-				break
-			var outlet_obstacle := obstacle.grow(half_width)
-			if outlet_obstacle.has_point(exit_point) or outlet_obstacle.intersects_segment(exit_point, outlet_end) != null:
-				nearest = maxf(0, approach - reach)
+				blocker.resize(1)
+				blocker[0] = obstacle
 				break
 	return nearest
 
@@ -162,279 +193,38 @@ func _has_junction_obstacle(vicinity: AABB, obstacles: Array[AABB]) -> bool:
 	return false
 
 func _build_street_crossing(center: Vector3) -> void:
-	center.y = get_parent()._surface_height(center.x,center.z)
-	heads.append_array(_street_crosswalk(center,false))
-	for direction in [-1,1]:
+	var world := get_parent()
+	center.y = world._surface_height(center.x, center.z)
+	heads.append_array(_street_crosswalk(center, false))
+	for direction in [-1, 1]:
 		var mast := Node3D.new()
 		add_child(mast)
-		mast.position = center + Vector3(-3*direction,0,4.1*direction)
-		mast.rotation.y = -direction*PI/2
-		heads.append(_vehicle_head(mast,true, false, center+Vector3(-3*direction,0,1.85*direction)))
-		var line: MeshInstance3D = get_parent()._make_box("Crossing stop line",Vector3(.21,.016,3.25),
-			center+Vector3(-3*direction,.016,1.85*direction),Color.WHITE,false,self)
-		line.material_override = get_parent().marking_finish
+		mast.position = center + Vector3(-3 * direction, 0, 4.1 * direction)
+		mast.position.y = world._surface_height(mast.position.x, mast.position.z)
+		mast.rotation.y = -direction * PI / 2
+		heads.append(_vehicle_head(mast, true))
+		var at := center + Vector3(-3 * direction, 0, 1.85 * direction)
+		var left: float = world._surface_height(at.x - .105, at.z)
+		var right: float = world._surface_height(at.x + .105, at.z)
+		var grade := Vector2(.21, right - left)
+		at.y = (left + right) * .5 + .01
+		var line: MeshInstance3D = world._make_box("Crossing stop line", Vector3(grade.length(), .008, 3.25),
+			at, Color.WHITE, false, self)
+		line.rotation.z = grade.angle()
+		line.material_override = world.marking_finish
+
 
 func add_practice_head(at: Vector3) -> Array:
 	var mast := Node3D.new()
 	add_child(mast)
 	mast.position = at
 	mast.rotation.y = -PI*.5
-	return _vehicle_head(mast,true, false, at+Vector3.BACK*3.1).lamps
+	return _vehicle_head(mast,true).lamps
 
-func _moulded_signal_shell(sections: Array[Vector3], corner_radius: float, cap_ends := true) -> ArrayMesh:
-	# The rear is narrower than the gasket flange, as on a moulded enclosure.
-	var rings: Array[PackedVector3Array] = []
-	for section in sections:
-		var points := PackedVector3Array()
-		for corner in 4:
-			var angle := corner*PI*.5
-			var quadrant := Vector2.from_angle(angle+PI*.25).sign()
-			var center := Vector2(section.x-corner_radius,section.y-corner_radius)*quadrant
-			for sample in 5:
-				var point := center+Vector2.from_angle(angle+sample*PI/8.0)*corner_radius
-				points.append(Vector3(point.x,point.y,section.z))
-		rings.append(points)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in rings[0].size():
-		var next := (index+1)%rings[0].size()
-		for band in rings.size()-1:
-			var rear := rings[band]
-			var front := rings[band+1]
-			for point: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
-				surface.add_vertex(point)
-		if not cap_ends:
-			continue
-		var back := rings[0]
-		var face := rings[-1]
-		for point: Vector3 in [Vector3(0,0,back[0].z),back[index],back[next],
-				Vector3(0,0,face[0].z),face[next],face[index]]:
-			surface.add_vertex(point)
-	surface.generate_normals()
-	return surface.commit()
-
-func _fit_vehicle_head_mount(mast: Node3D, rail: bool, height_offset: float) -> void:
-	var world := get_parent()
-	if mount_spine_mesh == null:
-		var steel: StandardMaterial3D = world._material(Color("#596460"),.64)
-		steel.metallic = .28
-		mount_spine_mesh = _moulded_signal_shell([
-			Vector3(.051,.364,-.016),Vector3(.059,.372,-.009),
-			Vector3(.059,.372,.012),Vector3(.052,.365,.020),
-		],.010)
-		mount_spine_mesh.surface_set_material(0,steel)
-		mount_saddle_mesh = _moulded_signal_shell([
-			Vector3(.101,.032,-.012),Vector3(.108,.038,-.007),
-			Vector3(.108,.038,.007),Vector3(.100,.030,.013),
-		],.015)
-		mount_saddle_mesh.surface_set_material(0,steel)
-		var zinc: StandardMaterial3D = world._material(Color("#a9afa8"),.40)
-		zinc.metallic = .62
-		mount_bolt_mesh = CylinderMesh.new()
-		mount_bolt_mesh.top_radius = .013
-		mount_bolt_mesh.bottom_radius = .013
-		mount_bolt_mesh.height = .013
-		mount_bolt_mesh.radial_segments = 6
-		mount_bolt_mesh.material = zinc
-		mount_washer_mesh = CylinderMesh.new()
-		mount_washer_mesh.top_radius = .016
-		mount_washer_mesh.bottom_radius = .016
-		mount_washer_mesh.height = .004
-		mount_washer_mesh.radial_segments = 12
-		mount_washer_mesh.material = zinc
-	var spine := MeshInstance3D.new()
-	spine.name = "Signal mounting spine"
-	spine.mesh = mount_spine_mesh
-	spine.position = Vector3(0,3.55+height_offset,.011)
-	if not rail:
-		spine.scale.y = .82
-	mast.add_child(spine)
-	for level in [3.29,3.61]:
-		var clamp := Node3D.new()
-		clamp.name = "Signal mast clamp %.2f" % level
-		clamp.position.y = level+height_offset
-		mast.add_child(clamp)
-		for face in [-1,1]:
-			var saddle := MeshInstance3D.new()
-			saddle.name = "Saddle %d" % face
-			saddle.mesh = mount_saddle_mesh
-			saddle.position.z = face*.063
-			clamp.add_child(saddle)
-		for side in [-1,1]:
-			var x: float = side*.084
-			world._tube_between(clamp,Vector3(x,0,-.077),Vector3(x,0,.077),.007,
-				mount_bolt_mesh.material)
-			for face in [-1,1]:
-				var washer := MeshInstance3D.new()
-				washer.mesh = mount_washer_mesh
-				washer.rotation.x = PI*.5
-				washer.position = Vector3(x,0,face*.077)
-				clamp.add_child(washer)
-				var nut := MeshInstance3D.new()
-				nut.name = "Signal clamp hex fixing %d %d" % [side,face]
-				nut.mesh = mount_bolt_mesh
-				nut.rotation.x = PI*.5
-				nut.position = Vector3(x,0,face*.085)
-				clamp.add_child(nut)
-
-const ROAD_SIGNAL_APERTURE := .200
-const ROAD_SIGNAL_GREEN_LOWER_EDGE := 2.30
-const ROAD_SIGNAL_SPACING := .252
-
-func _fit_vehicle_signal_mast(mast: Node3D) -> void:
-	var world := get_parent()
-	var ground: float = world._surface_height(mast.global_position.x,mast.global_position.z)
-	var base := ground-mast.global_position.y
-	var length := 3.70-base
-	# Keep the conservative sweep bounds used to detect impacts with the pole.
-	var pole: MeshInstance3D = world._make_roadside_solid("Signal mast",Vector3(.12,length,.12),
-		Vector3.UP*(base+length*.5),Color("#777e78"),false,mast)
-	var zinc: StandardMaterial3D = world._material(Color("#919d98"),.53,false,"brushed")
-	zinc.uv2_scale = Vector3.ONE*7.0
-	zinc.metallic = .58
-	var tube := CylinderMesh.new()
-	tube.top_radius = .057
-	tube.bottom_radius = .057
-	tube.height = length
-	tube.radial_segments = 24
-	pole.mesh = tube
-	pole.material_override = zinc
-	var cap: MeshInstance3D = world._tube_between(mast,Vector3.UP*3.687,Vector3.UP*3.706,.059,zinc)
-	cap.name = "Signal mast top cap"
-
-	# The foundation is fixed to the verge and stays in place if the mast is struck.
-	var foot := Node3D.new()
-	foot.name = "Vehicle signal foundation"
-	add_child(foot,true)
-	foot.global_position = Vector3(mast.global_position.x,ground,mast.global_position.z)
-	var concrete: StandardMaterial3D = world._material(Color("#9c9b8e"),.92,false,"mineral")
-	var footing := MeshInstance3D.new()
-	footing.name = "Signal concrete footing"
-	footing.mesh = _moulded_signal_shell([
-		Vector3(.136,.136,-.134),Vector3(.150,.150,-.122),
-		Vector3(.150,.150,.100),Vector3(.134,.134,.116),
-	],.018)
-	footing.rotation.x = -PI*.5
-	footing.position.y = -.096
-	footing.material_override = concrete
-	foot.add_child(footing)
-	var collar: MeshInstance3D = world._tube_between(foot,Vector3.UP*.018,Vector3.UP*.053,.081,zinc)
-	collar.name = "Signal foundation collar"
-
-func _signal_polycarbonate(base: StandardMaterial3D) -> ShaderMaterial:
-	var finish := ShaderMaterial.new()
-	finish.shader = preload("res://environment/signal_polycarbonate.gdshader")
-	finish.set_shader_parameter("polymer_color", base.albedo_color)
-	finish.set_shader_parameter("polymer_roughness", base.roughness)
-	return finish
-
-func _add_moulded_hinge_lug(mast: Node3D, at: Vector3, finish: ShaderMaterial, label: String) -> void:
-	if cover_hinge_lug == null:
-		cover_hinge_lug = _moulded_signal_shell([
-			Vector3(.018,.009,-.007), Vector3(.020,.011,-.005),
-			Vector3(.020,.011,.005), Vector3(.018,.009,.007),
-		],.008)
-	var lug := MeshInstance3D.new()
-	lug.name = label
-	lug.mesh = cover_hinge_lug
-	lug.material_override = finish
-	lug.position = at
-	lug.rotation.x = -PI*.5
-	mast.add_child(lug)
-
-func _fit_service_cover_hardware(mast: Node3D, pos: Vector3) -> void:
-	var world := get_parent()
-	var steel: StandardMaterial3D = world._material(Color("#a2aaa6"), .44)
-	steel.metallic = .55
-	for height in [-.090, .090]:
-		var axis := pos + Vector3(.169,height,-.027)
-		var pin: MeshInstance3D = world._tube_between(mast, axis-Vector3.UP*.024, axis+Vector3.UP*.024, .0045, steel)
-		pin.name = "Signal hinge pin %.2f %.2f" % [pos.y, height]
-		for side in [-1,1]:
-			var lug_center: Vector3 = axis + Vector3(-.011,side*.015,-.004)
-			_add_moulded_hinge_lug(mast, lug_center, housing_finish, "Signal hinge lug on housing")
-		_add_moulded_hinge_lug(mast, axis+Vector3(-.011,0,.005), cover_finish, "Signal hinge lug on cover")
-
-	var latch := pos + Vector3(-.168,0,-.027)
-	if cover_latch_eye == null:
-		latch_anchor_mesh = _moulded_signal_shell([
-			Vector3(.006,.005,-.008), Vector3(.009,.007,-.005),
-			Vector3(.009,.007,.004), Vector3(.006,.005,.007),
-		],.004)
-		latch_keeper_mesh = _moulded_signal_shell([
-			Vector3(.006,.011,-.008), Vector3(.009,.015,-.004),
-			Vector3(.009,.015,.003), Vector3(.007,.012,.007),
-		],.005)
-		cover_latch_eye = TorusMesh.new()
-		cover_latch_eye.inner_radius = .003
-		cover_latch_eye.outer_radius = .008
-		cover_latch_eye.rings = 12
-		cover_latch_eye.ring_segments = 6
-		cover_latch_eye.material = steel
-	var anchor := MeshInstance3D.new()
-	anchor.name = "Signal latch anchor"
-	anchor.mesh = latch_anchor_mesh
-	anchor.position = latch + Vector3(.012,0,-.013)
-	anchor.material_override = housing_finish
-	mast.add_child(anchor)
-	var keeper := MeshInstance3D.new()
-	keeper.name = "Signal latch keeper"
-	keeper.mesh = latch_keeper_mesh
-	keeper.position = latch + Vector3(.008,0,.013)
-	keeper.material_override = cover_finish
-	mast.add_child(keeper)
-	var eye := MeshInstance3D.new()
-	eye.name = "Signal latch eye"
-	eye.mesh = cover_latch_eye
-	eye.position = latch + Vector3(.002,0,-.010)
-	mast.add_child(eye)
-	var shaft_start := eye.position
-	var shaft_end := latch + Vector3(0,0,.025)
-	world._tube_between(mast, shaft_start+Vector3.BACK*.005, shaft_end, .0035, steel)
-	for side in [-1,1]:
-		var wing: MeshInstance3D = world._make_box("Signal latch wing", Vector3(.007,.010,.008),
-			shaft_end + Vector3(0,side*.008,-.004), Color.WHITE, false, mast)
-		wing.rotation.x = side*.34
-		wing.material_override = steel
-
-func _fit_signal_terminal_cover(mast: Node3D, lamp_pos: Vector3) -> void:
-	if terminal_cover_mesh == null:
-		terminal_gasket_mesh = _moulded_signal_shell([
-			Vector3(.031,.050,-.004), Vector3(.031,.050,.003),
-		],.008)
-		terminal_gasket_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
-		terminal_cover_mesh = _moulded_signal_shell([
-			Vector3(.027,.047,-.010), Vector3(.030,.049,-.007),
-			Vector3(.030,.049,-.003), Vector3(.028,.047,-.001),
-		],.007)
-	var panel := Node3D.new()
-	panel.name = "Signal terminal access"
-	panel.position = lamp_pos + Vector3(.094,0,-.246)
-	mast.add_child(panel)
-	var gasket := MeshInstance3D.new()
-	gasket.mesh = terminal_gasket_mesh
-	panel.add_child(gasket)
-	var cover := MeshInstance3D.new()
-	cover.mesh = terminal_cover_mesh
-	cover.material_override = housing_finish
-	panel.add_child(cover)
-	for height in [-.034,.034]:
-		var screw := MeshInstance3D.new()
-		screw.mesh = mount_bolt_mesh
-		screw.scale = Vector3(.34,.24,.34)
-		screw.rotation.x = PI*.5
-		screw.position = Vector3(0,height,-.011)
-		panel.add_child(screw)
-
-func _vehicle_head(mast: Node3D, east_west: bool, rail: bool, road_point := Vector3.ZERO) -> Dictionary:
-	var road_y: float = get_parent()._surface_height(road_point.x,road_point.z) if not rail else 0.0
-	var green_center := road_y-mast.global_position.y+ROAD_SIGNAL_GREEN_LOWER_EDGE+ROAD_SIGNAL_APERTURE*.5
-	var middle_center := green_center+ROAD_SIGNAL_SPACING
-	_fit_vehicle_signal_mast(mast)
+func _vehicle_head(mast: Node3D, east_west: bool, rail := false) -> Dictionary:
+	get_parent()._make_roadside_solid("Signal mast",Vector3(.12,3.7,.12),Vector3.UP*1.85,Color("#777e78"),false,mast)
 	if visor_mesh == null:
 		visor_mesh = _make_visor()
-	if road_visor_mesh == null:
-		road_visor_mesh = _make_road_visor()
 	if bezel_mesh == null:
 		bezel_mesh = TorusMesh.new()
 		bezel_mesh.inner_radius = .136
@@ -442,73 +232,48 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail: bool, road_point := Vect
 		bezel_mesh.rings = 32
 		bezel_mesh.ring_segments = 8
 		bezel_mesh.material = get_parent()._material(Color("#4a504f"), .49)
-		road_bezel_mesh = bezel_mesh.duplicate() as TorusMesh
-		road_bezel_mesh.inner_radius = ROAD_SIGNAL_APERTURE*.5
-		road_bezel_mesh.outer_radius = .116
-		road_bezel_mesh.material = get_parent()._material(Color("#353b3b"), .59)
-	if housing_mesh == null:
-		housing_mesh = _moulded_signal_shell([
-			Vector3(.130,.131,-.246), Vector3(.149,.143,-.221),
-			Vector3(.158,.151,-.110), Vector3(.158,.151,-.030),
-		],.024)
-		housing_mesh.surface_set_material(0,get_parent()._material(Color("#242829"),.62))
-		cover_mesh = _moulded_signal_shell([
-			Vector3(.157,.144,-.025), Vector3(.163,.148,-.020),
-			Vector3(.163,.148,-.012), Vector3(.154,.143,-.003),
-		],.021)
-		cover_mesh.surface_set_material(0,get_parent()._material(Color("#343a3a"),.56))
-		housing_finish = _signal_polycarbonate(housing_mesh.surface_get_material(0))
-		cover_finish = _signal_polycarbonate(cover_mesh.surface_get_material(0))
-		cover_seal_mesh = _moulded_signal_shell([
-			Vector3(.151,.140,-.032), Vector3(.158,.146,-.032),
-			Vector3(.160,.148,-.028), Vector3(.157,.145,-.024),
-			Vector3(.151,.140,-.024), Vector3(.151,.140,-.032),
-		],.021,false)
-		cover_seal_mesh.surface_set_material(0,get_parent()._material(Color("#141717"),.89))
-	_fit_vehicle_head_mount(mast, rail, 0.0 if rail else middle_center-3.54)
+	if hinge_mesh == null:
+		hinge_mesh = CylinderMesh.new()
+		hinge_mesh.top_radius = .014
+		hinge_mesh.bottom_radius = .014
+		hinge_mesh.height = .044
+		hinge_mesh.radial_segments = 12
+		hinge_mesh.rings = 0
+		hinge_mesh.material = get_parent()._material(Color("#505552"), .36)
+	var clamp_color := Color("#515a56")
+	for level in [3.29, 3.61]:
+		get_parent()._make_box("Signal mounting plate", Vector3(.23, .087, .025),
+			Vector3(0, level, -.011), clamp_color, false, mast)
+		get_parent()._make_box("Signal mast clamp", Vector3(.155, .064, .146),
+			Vector3(0, level, 0), clamp_color, false, mast)
+		for side in [-1, 1]:
+			get_parent()._make_box("Signal clamp bolt", Vector3(.027, .027, .014),
+				Vector3(side * .065, level, -.079), Color("#969d96"), false, mast)
 	var lamps: Array = []
 	var colors := [Color("#ff2622"),Color("#ffab16"),Color("#15d279")]
 	for j in 3:
-		var pos := Vector3(0,3.85-.31*j if rail else middle_center+ROAD_SIGNAL_SPACING*(1-j),.25)
-		var first_enclosure_part := mast.get_child_count()
-		var housing := MeshInstance3D.new()
-		housing.name = "Signal housing %d" % j
-		housing.position = pos
-		housing.mesh = housing_mesh
-		housing.material_override = housing_finish
-		mast.add_child(housing)
-		var cover := MeshInstance3D.new()
-		cover.name = "Signal service cover %d" % j
-		cover.position = pos
-		cover.mesh = cover_mesh
-		cover.material_override = cover_finish
-		mast.add_child(cover)
-		var seal := MeshInstance3D.new()
-		seal.name = "Signal cover seal %d" % j
-		seal.position = pos
-		seal.mesh = cover_seal_mesh
-		mast.add_child(seal)
-		_fit_service_cover_hardware(mast, pos)
-		if not rail and j == 1:
-			_fit_signal_terminal_cover(mast, pos)
-		if not rail:
-			# Match the 250 by 750 mm enclosure without shrinking the 200 mm optics.
-			var shell_scale := Vector3(.250/.326,.246/.302,1)
-			var fit := Transform3D(Basis.from_scale(shell_scale),pos-pos*shell_scale)
-			for index in range(first_enclosure_part,mast.get_child_count()):
-				var part := mast.get_child(index) as Node3D
-				part.transform = fit * part.transform
+		var pos := Vector3(0,3.85-.31*j,.25)
+		get_parent()._make_box("Signal housing",Vector3(.316,.308,.24),pos-Vector3.BACK*.13,
+			Color("#191b1b"),false,mast)
+		get_parent()._make_box("Signal service cover", Vector3(.326,.296,.029),
+			pos-Vector3.BACK*.017, Color("#303332"), false, mast)
+		for height in [-.090, .090]:
+			var hinge := MeshInstance3D.new()
+			hinge.mesh = hinge_mesh
+			hinge.position = pos + Vector3(.163,height,-.027)
+			mast.add_child(hinge)
+		get_parent()._make_box("Cover latch", Vector3(.016,.045,.029),
+			pos+Vector3(-.162,0,-.018), Color("#454947"), false, mast)
 		var bezel := MeshInstance3D.new()
 		bezel.name = "Signal lens retaining ring"
-		bezel.mesh = bezel_mesh if rail else road_bezel_mesh
+		bezel.mesh = bezel_mesh
 		bezel.position = pos
 		bezel.rotation.x = PI * .5
 		mast.add_child(bezel)
 		var glass := lens(mast,pos,colors[j])
 		glass.material_override = get_parent()._material((Color("#202426") if rail else colors[j].darkened(.79)),.33)
 		var visor := MeshInstance3D.new()
-		visor.name = "Signal sun visor %d" % j
-		visor.mesh = visor_mesh if rail else road_visor_mesh
+		visor.mesh = visor_mesh
 		mast.add_child(visor)
 		visor.position = pos
 		if rail:
@@ -524,15 +289,6 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail: bool, road_point := Vect
 			lamps.append(symbol)
 			continue
 		var lit := lens(mast,pos+Vector3.BACK*.002,colors[j])
-		lit.name = "Road signal lit optic %d" % j
-		glass.name = "Road signal unlit optic %d" % j
-		if road_lens_mesh == null:
-			road_lens_mesh = lens_mesh.duplicate() as SphereMesh
-			road_lens_mesh.rings = 15
-		for optic: MeshInstance3D in [glass,lit]:
-			optic.mesh = road_lens_mesh
-			optic.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.18)
-
 		if not lit_finishes.has(colors[j]):
 			var finish := ShaderMaterial.new()
 			finish.shader = preload("res://environment/signal_lens.gdshader")
@@ -540,43 +296,15 @@ func _vehicle_head(mast: Node3D, east_west: bool, rail: bool, road_point := Vect
 			lit_finishes[colors[j]] = finish
 		lit.material_override = lit_finishes[colors[j]]
 		lamps.append(lit)
-	var head := {"lamps": lamps, "east_west": east_west, "mast": mast, "bounds": get_parent().roadside_solids.back(), "road_point": road_point}
+	var head := {"lamps": lamps, "east_west": east_west, "mast": mast, "bounds": get_parent().roadside_solids.back()}
 	breakable_masts.append(head)
 	return head
 
 var lit_finishes: Dictionary = {}
 var bezel_mesh: TorusMesh
-var cover_latch_eye: TorusMesh
-var latch_anchor_mesh: ArrayMesh
-var latch_keeper_mesh: ArrayMesh
-var cover_hinge_lug: ArrayMesh
-var terminal_cover_mesh: ArrayMesh
-var terminal_gasket_mesh: ArrayMesh
+var hinge_mesh: CylinderMesh
 var lens_mesh: SphereMesh
 var visor_mesh: ArrayMesh
-var road_visor_mesh: ArrayMesh
-var road_bezel_mesh: TorusMesh
-var road_lens_mesh: SphereMesh
-var walk_housing_mesh: ArrayMesh
-var walk_bezel: TorusMesh
-var walk_lens_seal: TorusMesh
-var walk_optic_finishes: Dictionary[Color, ShaderMaterial]
-var walk_mount_plate: ArrayMesh
-var walk_mount_arm: ArrayMesh
-var crossing_luminaire_shell: ArrayMesh
-var crossing_luminaire_lid: ArrayMesh
-var crossing_luminaire_gasket: ArrayMesh
-var crossing_luminaire_latch: ArrayMesh
-var crossing_luminaire_optic_plate: ArrayMesh
-var housing_mesh: ArrayMesh
-var mount_spine_mesh: ArrayMesh
-var mount_saddle_mesh: ArrayMesh
-var mount_bolt_mesh: CylinderMesh
-var mount_washer_mesh: CylinderMesh
-var cover_mesh: ArrayMesh
-var cover_seal_mesh: ArrayMesh
-var housing_finish: ShaderMaterial
-var cover_finish: ShaderMaterial
 
 func _make_visor() -> ArrayMesh:
 	var surface := SurfaceTool.new()
@@ -597,156 +325,14 @@ func _make_visor() -> ArrayMesh:
 			surface.add_vertex(corners[index])
 	return surface.commit()
 
-func _make_road_visor() -> ArrayMesh:
-	var rings: Array[PackedVector3Array] = []
-	for index in 48:
-		var angle := TAU*index/48
-		var radial := Vector3(cos(angle),sin(angle),0)
-		var projection := .015+.151*smoothstep(-.40,.72,radial.y)
-		rings.append(PackedVector3Array([
-			radial*.106+Vector3.BACK*.002,radial*.112+Vector3.BACK*.002,
-			radial*.111+Vector3.BACK*projection,radial*.105+Vector3.BACK*projection,
-		]))
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in rings.size():
-		var from := rings[index]
-		var to := rings[(index+1)%rings.size()]
-		for band in from.size():
-			var next := (band+1)%from.size()
-			for vertex: Vector3 in [from[band],to[next],to[band],from[band],from[next],to[next]]:
-				surface.add_vertex(vertex)
-	surface.generate_normals()
-	var finish: StandardMaterial3D = get_parent()._material(Color("#1a1e1e"),.62)
-	var mesh := surface.commit()
-	mesh.surface_set_material(0,finish)
-	return mesh
-
 func _street_crosswalk(center: Vector3, east_west: bool, curb_distance := 4.0) -> Array[Dictionary]:
 	var signals := _add_crossing(center,east_west)
-	street_crosswalks.append({"center":center, "axis":Vector3.RIGHT if east_west else Vector3.BACK,
+	var axis := Vector3.RIGHT if east_west else Vector3.BACK
+	var half_span := axis.abs() * curb_distance + axis.cross(Vector3.UP).abs() * 1.45 + Vector3.UP * 2.0
+	var zone := AABB(center + Vector3.UP - half_span, half_span * 2.0)
+	street_crosswalks.append({"center":center, "axis":axis, "occupancy_zone":zone,
 		"walk_phase":0 if east_west else 3, "curb_distance":curb_distance, "signals":signals})
 	return signals
-
-const WALK_SIGNAL_GREEN_EDGE := 2.30
-const WALK_SIGNAL_PITCH := .250
-
-func _walk_optic_finish(color: Color, lit: bool) -> ShaderMaterial:
-	if not walk_optic_finishes.has(color):
-		var finish := ShaderMaterial.new()
-		finish.shader = preload("res://environment/walk_signal_optic.gdshader")
-		finish.set_shader_parameter("optic_color",color)
-		finish.set_shader_parameter("lit",lit)
-		walk_optic_finishes[color] = finish
-	return walk_optic_finishes[color]
-
-func _fit_walk_signal_module(mast: Node3D, at: Vector3) -> void:
-	if walk_housing_mesh == null:
-		walk_housing_mesh = _moulded_signal_shell([
-			Vector3(.110,.109,-.155), Vector3(.122,.122,-.140),
-			Vector3(.125,.124,-.023), Vector3(.120,.120,-.008),
-		],.015)
-		var polymer: StandardMaterial3D = get_parent()._material(Color("#292d2d"),.62)
-		walk_housing_mesh.surface_set_material(0,_signal_polycarbonate(polymer))
-		walk_bezel = TorusMesh.new()
-		walk_bezel.inner_radius = ROAD_SIGNAL_APERTURE*.5
-		walk_bezel.outer_radius = .113
-		walk_bezel.rings = 32
-		walk_bezel.ring_segments = 8
-		walk_bezel.material = get_parent()._material(Color("#303637"),.68)
-		walk_lens_seal = walk_bezel.duplicate() as TorusMesh
-		walk_lens_seal.inner_radius = .107
-		walk_lens_seal.outer_radius = .118
-		walk_lens_seal.material = get_parent()._material(Color("#101414"),.92)
-
-	var housing := MeshInstance3D.new()
-	housing.name = "Walk signal enclosure"
-	housing.mesh = walk_housing_mesh
-	housing.position = at
-	mast.add_child(housing, true)
-	var backing := lens(mast, at-Vector3.BACK*.008, Color("#252e2f"))
-	backing.name = "Walk signal aperture"
-	backing.scale = Vector3(ROAD_SIGNAL_APERTURE/.252,ROAD_SIGNAL_APERTURE/.252,.065)
-	backing.material_override = _walk_optic_finish(Color("#161c1d"),false)
-	var seal := MeshInstance3D.new()
-	seal.name = "Walk signal lens seal"
-	seal.mesh = walk_lens_seal
-	seal.rotation.x = PI*.5
-	seal.position = at-Vector3.BACK*.005
-	mast.add_child(seal,true)
-	var rim := MeshInstance3D.new()
-	rim.name = "Walk signal lens rim"
-	rim.mesh = walk_bezel
-	rim.rotation.x = PI*.5
-	rim.position = at
-	mast.add_child(rim)
-
-func _fit_walk_signal_mount(mast: Node3D, at: Vector3) -> void:
-	if walk_mount_plate == null:
-		var steel: StandardMaterial3D = get_parent()._material(Color("#65716f"),.61)
-		steel.metallic = .36
-		walk_mount_plate = _moulded_signal_shell([
-			Vector3(.060,.023,-.010), Vector3(.065,.027,-.006),
-			Vector3(.065,.027,.006), Vector3(.060,.023,.010),
-		],.008)
-		walk_mount_plate.surface_set_material(0,steel)
-		walk_mount_arm = _moulded_signal_shell([
-			Vector3(.037,.011,-.014), Vector3(.043,.015,-.008),
-			Vector3(.043,.015,.057), Vector3(.031,.012,.075),
-		],.008)
-		walk_mount_arm.surface_set_material(0,steel)
-	var bracket := Node3D.new()
-	bracket.name = "Walk signal pole bracket"
-	bracket.position = at
-	mast.add_child(bracket,true)
-	var plate := MeshInstance3D.new()
-	plate.name = "Walk signal bracket plate"
-	plate.mesh = walk_mount_plate
-	bracket.add_child(plate)
-	var arm := MeshInstance3D.new()
-	arm.name = "Walk signal bracket arm"
-	arm.mesh = walk_mount_arm
-	bracket.add_child(arm)
-	for side in [-1,1]:
-		var bolt := MeshInstance3D.new()
-		bolt.name = "Walk signal bracket hex fixing"
-		bolt.mesh = mount_bolt_mesh
-		bolt.rotation.x = PI*.5
-		bolt.scale = Vector3(.59,.57,.59)
-		bolt.position = Vector3(side*.054,0,-.013)
-		bracket.add_child(bolt,true)
-
-func _fit_walk_signal_pole(mast: Node3D, base_y: float, with_luminaire: bool) -> AABB:
-	var world := get_parent()
-	const SIGNAL_POLE_HEIGHT := 2.79
-	const POLE_RADIUS := .045
-	var pole: MeshInstance3D = world._make_roadside_solid("Crossing pole",
-		Vector3(2*POLE_RADIUS,SIGNAL_POLE_HEIGHT,2*POLE_RADIUS),
-		Vector3.UP*(base_y+SIGNAL_POLE_HEIGHT*.5),Color("#737d7a"),false,mast)
-	var impact_bounds: AABB = world.roadside_solids.back()
-	var pole_top := 3.78 if with_luminaire else base_y+SIGNAL_POLE_HEIGHT
-	var tube := CylinderMesh.new()
-	tube.top_radius = POLE_RADIUS
-	tube.bottom_radius = POLE_RADIUS
-	tube.height = pole_top-base_y
-	tube.radial_segments = 24
-	pole.mesh = tube
-	pole.position.y = (base_y+pole_top)*.5
-	var aluminium: StandardMaterial3D = world._material(Color("#828e8d"),.49,false,"brushed")
-	aluminium.metallic = .44
-	pole.material_override = aluminium
-	var cap_mesh := CylinderMesh.new()
-	cap_mesh.top_radius = .042
-	cap_mesh.bottom_radius = .047
-	cap_mesh.height = .015
-	cap_mesh.radial_segments = 24
-	var cap := MeshInstance3D.new()
-	cap.name = "Crossing pole cap"
-	cap.mesh = cap_mesh
-	cap.position.y = pole_top+.003
-	cap.material_override = world._material(Color("#4b5553"),.67)
-	mast.add_child(cap)
-	return impact_bounds
 
 func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) -> Array[Dictionary]:
 	var signals: Array[Dictionary] = []
@@ -755,9 +341,10 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 		add_child(mast)
 		mast.position = center + Vector3(pavement_offset*side,0,-1.55*side) if east_west else center + Vector3(-1.55*side,0,pavement_offset*side)
 		mast.rotation.y = (-PI/2 if side==1 else PI/2) if east_west else (PI if side==1 else 0.)
+		get_parent()._make_roadside_solid("Crossing pole",Vector3(.09,2.45,.09),Vector3.UP*1.22,Color("#737d7a"),false,mast)
+		var mast_bounds: AABB = get_parent().roadside_solids.back()
 		var pavement_y: float = get_parent()._surface_height(mast.global_position.x, mast.global_position.z)
 		var base_y := pavement_y - mast.global_position.y
-		var mast_bounds := _fit_walk_signal_pole(mast, base_y, side == 1)
 		get_parent()._make_box("Crossing pole plinth", Vector3(.211, .058, .211),
 			Vector3(0, base_y + .009, 0), Color("#938f83"), false, mast)
 		get_parent()._make_box("Crossing pole foot plate", Vector3(.169, .021, .169),
@@ -766,20 +353,28 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 				Vector2(-.061, .061), Vector2(.061, .061)]:
 			get_parent()._make_box("Crossing pole anchor", Vector3(.021, .014, .021),
 				Vector3(corner.x, base_y + .065, corner.y), Color("#8e9793"), false, mast)
+		get_parent()._make_box("Pedestrian signal",Vector3(.52,.9,.18),Vector3.UP*2.2,Color("#202927"),false,mast)
+		var street_light: SpotLight3D
 		if side == 1:
-			_add_crossing_light(mast, center)
+			street_light = _add_crossing_light(mast, center)
 		var signs: Array = []
 		for j in 2:
-			var panel_y := base_y+WALK_SIGNAL_GREEN_EDGE+ROAD_SIGNAL_APERTURE*.5+WALK_SIGNAL_PITCH*(1-j)
-			var panel := Vector3(0,panel_y,.265)
-			_fit_walk_signal_mount(mast, Vector3(0,panel_y+(.083 if j == 0 else -.083),.044))
-			_fit_walk_signal_module(mast, panel)
+			var panel_y := 2.43 - .45 * j
+			var surround := Color("#404946")
+			get_parent()._make_box("Pedestrian signal panel", Vector3(.342, .361, .014),
+				Vector3(0, panel_y, .095), Color("#111716"), false, mast)
+			for edge in [-1, 1]:
+				get_parent()._make_box("Pedestrian signal side rim", Vector3(.026, .389, .043),
+					Vector3(edge * .179, panel_y, .109), surround, false, mast)
+			get_parent()._make_box("Pedestrian signal upper visor", Vector3(.385, .029, .136),
+				Vector3(0, panel_y + .192, .14), surround, false, mast)
+			get_parent()._make_box("Pedestrian signal lower rim", Vector3(.385, .025, .043),
+				Vector3(0, panel_y - .192, .109), surround, false, mast)
 			var figure := Node3D.new()
 			mast.add_child(figure)
-			figure.position = panel + Vector3(0,.006,.003)
-			figure.scale = Vector3.ONE*.53
+			figure.position = Vector3(0, panel_y, .115)
 			var color := Color.RED if j == 0 else Color.LIME_GREEN
-			var finish := _walk_optic_finish(color,true)
+			var finish: Material = get_parent()._material(color, .35, true)
 			var standing := [
 				[Vector2(0, .081), Vector2(0, -.052)],
 				[Vector2(-.015, .063), Vector2(-.05, -.038)],
@@ -809,106 +404,27 @@ func _add_crossing(center: Vector3, east_west: bool, pavement_offset := 5.45) ->
 				stroke.material_override = finish
 			signs.append(figure)
 		var head := {"figures": signs, "walk_phase": 0 if east_west else 3, "mast": mast, "bounds": mast_bounds}
+		if street_light != null:
+			head.street_light = street_light
 		signals.append(head)
 		breakable_masts.append(head)
 	return signals
 
-func _fit_crossing_luminaire(mast: Node3D) -> void:
+func _add_crossing_light(mast: Node3D, center: Vector3) -> SpotLight3D:
 	var world := get_parent()
-	# Match the 200 mm × 650 mm enclosure from the crossing luminaire drawing.
-	var housing_width_scale := .200/.280
-	var housing_length_scale := .650/.558
-	if crossing_luminaire_shell == null:
-		crossing_luminaire_shell = _moulded_signal_shell([
-			Vector3(.107,.231,-.048), Vector3(.136,.274,-.029),
-			Vector3(.140,.279,.007), Vector3(.139,.278,.011),
-		],.065)
-		crossing_luminaire_lid = _moulded_signal_shell([
-			Vector3(.136,.274,.016), Vector3(.138,.277,.019),
-			Vector3(.125,.263,.043), Vector3(.106,.239,.052),
-		],.065)
-		crossing_luminaire_gasket = _moulded_signal_shell([
-			Vector3(.135,.273,.010), Vector3(.135,.273,.017),
-		],.063)
-		crossing_luminaire_latch = _moulded_signal_shell([
-			Vector3(.009,.021,-.015), Vector3(.013,.025,-.011),
-			Vector3(.012,.024,.021), Vector3(.008,.020,.025),
-		],.006)
-		var powder_coat: StandardMaterial3D = world._material(Color("#4b5455"),.64,false,"paint")
-		powder_coat.uv2_scale = Vector3.ONE*24.0
-		crossing_luminaire_shell.surface_set_material(0,powder_coat)
-		crossing_luminaire_lid.surface_set_material(0,powder_coat)
-		crossing_luminaire_gasket.surface_set_material(0,world._material(Color("#202628"),.89,false,"rubber"))
-		var latch_finish: StandardMaterial3D = world._material(Color("#788384"),.43,false,"brushed")
-		latch_finish.metallic = .68
-		crossing_luminaire_latch.surface_set_material(0,latch_finish)
-		crossing_luminaire_optic_plate = _moulded_signal_shell([
-			Vector3(.094,.166,-.009), Vector3(.102,.175,-.006),
-			Vector3(.102,.175,.003), Vector3(.097,.170,.006),
-		],.024)
-		crossing_luminaire_optic_plate.surface_set_material(0,world._material(Color("#222a2b"),.64))
-	var shell := MeshInstance3D.new()
-	shell.name = "Crossing luminaire"
-	shell.mesh = crossing_luminaire_shell
-	shell.rotation.x = -PI*.5
-	shell.scale = Vector3(housing_width_scale,housing_length_scale,1.0)
-	shell.position = Vector3(0,3.75,.19)
-	mast.add_child(shell)
-	var lid := MeshInstance3D.new()
-	lid.name = "Crossing luminaire lid"
-	lid.mesh = crossing_luminaire_lid
-	shell.add_child(lid)
-	var gasket := MeshInstance3D.new()
-	gasket.name = "Crossing luminaire gasket"
-	gasket.mesh = crossing_luminaire_gasket
-	shell.add_child(gasket)
-	for side in [-1,1]:
-		var latch := MeshInstance3D.new()
-		latch.name = "Crossing luminaire side latch"
-		latch.mesh = crossing_luminaire_latch
-		latch.position = Vector3(side*.139,.041,0)
-		shell.add_child(latch)
-	var plate := MeshInstance3D.new()
-	plate.name = "Crossing optic plate"
-	plate.mesh = crossing_luminaire_optic_plate
-	plate.rotation.x = -PI*.5
-	plate.scale = Vector3(housing_width_scale,housing_length_scale,1.0)
-	plate.position = Vector3(0,3.700,.234)
-	mast.add_child(plate)
-	for x in [-.034,.034]:
-		for z in [.117,.207,.297,.387]:
-			var optic := lens(mast,Vector3(x,3.688,z),Color("#ffdfac"))
-			optic.name = "Crossing LED optic"
-			optic.rotation.x = PI*.5
-			optic.scale = Vector3(.24,.25,.058)
-			optic.material_override = world.lamp_glass
-
-func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
-	var world := get_parent()
+	world._make_box("Crossing mast extension",Vector3(.09,1.36,.09),Vector3.UP*3.1,Color("#737d7a"),false,mast)
 	var bracket_color := Color("#505d5e")
-	var collar_finish: StandardMaterial3D = world._material(bracket_color,.57)
-	collar_finish.metallic = .32
-	var collar: MeshInstance3D = world._tube_between(mast,Vector3.UP*3.558,Vector3.UP*3.70,.060,collar_finish)
-	collar.name = "Crossing luminaire mounting collar"
-	var socket: MeshInstance3D = world._tube_between(mast,
-		Vector3(0,3.664,.020),Vector3(0,3.749,.038),.043,collar_finish)
-	socket.name = "Crossing luminaire post-top socket"
-	var bolt_finish: StandardMaterial3D = world._material(Color("#919d9e"),.43)
-	bolt_finish.metallic = .45
-	var bolt_mesh := CylinderMesh.new()
-	bolt_mesh.radial_segments = 6
-	bolt_mesh.top_radius = .008
-	bolt_mesh.bottom_radius = .008
-	bolt_mesh.height = .008
+	world._make_box("Crossing luminaire mounting collar", Vector3(.121, .145, .122),
+		Vector3(0, 3.63, 0), bracket_color, false, mast)
+	var bracket: MeshInstance3D = world._make_box("Crossing luminaire support arm",
+		Vector3(.068, .068, .29), Vector3(0, 3.699, .131), bracket_color, false, mast)
+	bracket.rotation.x = -.24
 	for side in [-1, 1]:
-		var bolt := MeshInstance3D.new()
-		bolt.name = "Crossing socket hex fixing"
-		bolt.mesh = bolt_mesh
-		bolt.material_override = bolt_finish
-		bolt.rotation.z = PI*.5
-		bolt.position = Vector3(side*.044,3.708,.029)
-		mast.add_child(bolt)
-	_fit_crossing_luminaire(mast)
+		world._make_box("Crossing bracket bolt", Vector3(.020, .031, .031),
+			Vector3(side * .063, 3.625, .02), Color("#9aa3a1"), false, mast)
+	world._make_box("Crossing luminaire",Vector3(.28,.12,.56),Vector3(0,3.75,.19),Color("#424b4c"),false,mast)
+	var diffuser = world._make_box("Crossing diffuser",Vector3(.22,.025,.34),Vector3(0,3.68,.26),Color.WHITE,false,mast)
+	diffuser.material_override = world.lamp_glass
 	var light := SpotLight3D.new()
 	mast.add_child(light)
 	light.position = Vector3(0,3.64,.26)
@@ -922,6 +438,8 @@ func _add_crossing_light(mast: Node3D, center: Vector3) -> void:
 	light.visible = world.last_night > .05
 	light.light_energy = maxf(0,world.last_night)*3.2
 	world.street_lights.append(light)
+	light.set_meta("street_diffuser", diffuser)
+	return light
 
 func lens(parent: Node3D, pos: Vector3, color: Color) -> MeshInstance3D:
 	var lamp := MeshInstance3D.new()
@@ -938,6 +456,47 @@ func lens(parent: Node3D, pos: Vector3, color: Color) -> MeshInstance3D:
 	lamp.material_override=get_parent()._material(color,.32,true)
 	return lamp
 
+func remove_breakable_supports(obstacles: Array[AABB]) -> void:
+	var sizes := Vector2i(breakable_masts.size(), breakable_furniture.size())
+	if sizes != standing_support_sizes:
+		standing_support_counts.clear()
+		for head in breakable_masts + breakable_furniture:
+			if not head.get("broken", false):
+				for support: AABB in head.get("supports", [head.bounds]):
+					standing_support_counts[support] = standing_support_counts.get(support, 0) + 1
+		standing_support_sizes = sizes
+	# Only count supports that occur in this local obstacle list.
+	var removed: Dictionary[AABB, int] = {}
+	var next := 0
+	for bounds in obstacles:
+		var copies: int = standing_support_counts.get(bounds, 0)
+		if copies > 0:
+			var consumed: int = removed.get(bounds, 0)
+			if consumed < copies:
+				removed[bounds] = consumed + 1
+				continue
+		obstacles[next] = bounds
+		next += 1
+	obstacles.resize(next)
+
+
+func _strike_slots(nearby: AABB) -> Array:
+	var world := get_parent()
+	var sizes := Vector2i(breakable_masts.size(), breakable_furniture.size())
+	if sizes != strike_index_sizes:
+		strike_fixtures = breakable_masts + breakable_furniture
+		var footprints: Array[AABB] = []
+		for fixture in strike_fixtures:
+			var footprint: AABB = fixture.bounds
+			for support: AABB in fixture.get("supports", [footprint]):
+				footprint = footprint.merge(support)
+			footprints.append(footprint)
+		strike_grid = world._build_walking_obstacle_grid(footprints, 0.0)
+		strike_index_sizes = sizes
+	var area := Rect2(Vector2(nearby.position.x, nearby.position.z), Vector2(nearby.size.x, nearby.size.z))
+	return world._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
+
+
 func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, front: float, rear: float) -> bool:
 	var travel := destination - pose.origin
 	travel.y = 0
@@ -945,12 +504,14 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 		return false
 	var radius := Vector2(half_width, maxf(front, rear)).length()
 	var nearby := AABB(pose.origin, Vector3.ZERO).expand(destination).grow(radius + .01)
-	var world_to_car := pose.affine_inverse()
-	var local_destination := world_to_car * destination
-	var expansion := Vector3(half_width * 2.0, 0, front + rear)
-	var expansion_origin := Vector3(half_width, 0, rear)
+	var rear_axis := Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized()
+	var center := pose.origin + rear_axis * ((rear - front) * .5)
+	var half_size := Vector2(half_width, (front + rear) * .5)
+	var height_change := destination.y - pose.origin.y
+	var world := get_parent()
 	var struck := false
-	for head in breakable_masts + breakable_furniture:
+	for index: int in _strike_slots(nearby):
+		var head := strike_fixtures[index]
 		if head.get("broken", false):
 			continue
 		var supports: Array = head.get("supports", [head.bounds])
@@ -958,108 +519,89 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 		for bounds: AABB in supports:
 			if not nearby.intersects(bounds):
 				continue
-			var local_bounds := world_to_car * bounds
-			var sweep := AABB(local_bounds.position - expansion_origin, local_bounds.size + expansion)
-			if sweep.intersects_segment(Vector3.ZERO, local_destination) == null:
-				continue
-			if sweep.has_point(Vector3.ZERO) and not get_parent()._moves_deeper_into_box(sweep, Vector3.ZERO, local_destination):
+			var first := 0.0
+			var last := 1.0
+			if is_zero_approx(height_change):
+				if pose.origin.y < bounds.position.y or pose.origin.y > bounds.end.y:
+					continue
+			else:
+				var entry := (bounds.position.y - pose.origin.y) / height_change
+				var exit := (bounds.end.y - pose.origin.y) / height_change
+				first = maxf(first, minf(entry, exit))
+				last = minf(last, maxf(entry, exit))
+				if first > last:
+					continue
+			var offset := center + travel * first - bounds.get_center()
+			var support_half := Vector2(bounds.size.x, bounds.size.z) * .5
+			var hit: Vector3 = world._traffic_body_contact(offset, travel * (last - first), pose.basis,
+				half_size, Basis.IDENTITY, support_half)
+			if not hit.is_finite():
 				continue
 			contact = true
 			break
 		if not contact:
 			continue
-		_topple_mast(head, travel.normalized(), true)
-		struck = true
-	return struck
-
-func _topple_mast(head: Dictionary, direction: Vector3, animate: bool) -> void:
-	head.broken = true
-	head.fall_direction = direction
-	for bounds: AABB in head.get("supports", [head.bounds]):
-		get_parent().roadside_solids.erase(bounds)
-	var visible_lamps: Array[Node3D] = []
-	for lamp: Node3D in head.get("lamps", head.get("figures", [])):
-		if lamp.visible:
-			visible_lamps.append(lamp)
-		lamp.hide()
-	head.visible_lamps = visible_lamps
-	var mast: Node3D = head.mast
-	head.upright_basis = mast.basis
-	mast.set_meta("broken_signal", true)
-	var rest := Basis(Vector3.UP.cross(direction), deg_to_rad(82.0)) * mast.basis
-	if animate:
+		head.broken = true
+		standing_support_sizes = Vector2i(-1, -1)
+		# Work vehicles update their own bounds by slot, so keep the array order.
+		var solids: Array[AABB] = get_parent().roadside_solids
+		var support_slots := PackedInt32Array()
+		for bounds: AABB in supports:
+			var slot := solids.find(bounds)
+			support_slots.append(slot)
+			if slot >= 0:
+				get_parent().replace_roadside_solid(slot, AABB())
+		head.support_slots = support_slots
+		var visible_lamps: Array[Node3D] = []
+		for lamp: Node3D in head.get("lamps", head.get("figures", [])):
+			if lamp.visible:
+				visible_lamps.append(lamp)
+			lamp.hide()
+		head.visible_lamps = visible_lamps
+		var mast: Node3D = head.mast
+		head.upright_basis = mast.basis
+		mast.set_meta("broken_signal", true)
+		if head.has("street_light"):
+			get_parent()._refresh_street_lamp_fault(head.street_light)
+		var fall_axis := Vector3.UP.cross(travel.normalized())
+		var rest := Basis(fall_axis, deg_to_rad(82.0)) * mast.basis
 		var fall := mast.create_tween()
 		fall.tween_property(mast, "basis", rest, .32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		head.fall = fall
-	else:
-		mast.basis = rest
-
-func _mast_checkpoint_key(mast: Node3D) -> Vector3i:
-	# A placement key remains stable across changes in construction order.
-	return Vector3i((mast.global_position * 100.0).round())
-
-func damaged_furniture() -> Dictionary:
-	var saved := {}
-	for head in breakable_furniture:
-		if head.get("broken", false):
-			saved[_mast_checkpoint_key(head.mast)] = head.fall_direction
-	return saved
-
-func restore_furniture_damage(saved: Variant) -> void:
-	if not saved is Dictionary or saved.is_empty():
-		return
-	for head in breakable_furniture:
-		var direction: Variant = saved.get(_mast_checkpoint_key(head.mast))
-		if direction is Vector3 and direction.is_finite() and is_zero_approx(direction.y) \
-				and direction.is_normalized() and not head.get("broken", false):
-			_topple_mast(head, direction, false)
-
-func lamp_at_upright_position(point: Vector3) -> Light3D:
-	for head in breakable_furniture:
-		var mast: Node3D = head.mast
-		var upright := Transform3D(head.get("upright_basis", mast.basis), mast.position)
-		for lamp: Light3D in head.get("lamps", []):
-			var lamp_position := (mast.get_parent() as Node3D).to_global(upright * lamp.position)
-			if lamp_position.distance_to(point) < .2:
-				return lamp
-	return null
-
-func restore_furniture_mast(mast: Node3D) -> void:
-	if not mast.has_meta("broken_signal"):
-		return
-	for head in breakable_furniture:
-		if head.mast == mast and head.get("broken", false):
-			_restore_mast(head)
-			get_parent().rendered_street_light_and_tree_night = -1.0
-			return
-
-func _restore_mast(head: Dictionary) -> void:
-	var fall: Tween = head.get("fall")
-	if fall:
-		fall.kill()
-	var mast: Node3D = head.mast
-	mast.basis = head.upright_basis
-	mast.remove_meta("broken_signal")
-	for bounds: AABB in head.get("supports", [head.bounds]):
-		get_parent().roadside_solids.append(bounds)
-	for lamp: Node3D in head.visible_lamps:
-		if not lamp.has_meta("service_outage"):
-			lamp.show()
-	head.erase("broken")
-	head.erase("fall")
-	head.erase("fall_direction")
-	head.erase("upright_basis")
-	head.erase("visible_lamps")
+		struck = true
+	return struck
 
 func restore_masts() -> void:
 	var restored := false
 	for head in breakable_masts + breakable_furniture:
-		if head.get("broken", false):
-			_restore_mast(head)
-			restored = true
+		if not head.get("broken", false):
+			continue
+		var fall: Tween = head.fall
+		fall.kill()
+		var mast: Node3D = head.mast
+		mast.basis = head.upright_basis
+		mast.remove_meta("broken_signal")
+		var supports: Array = head.get("supports", [head.bounds])
+		var support_slots: PackedInt32Array = head.support_slots
+		for i in support_slots.size():
+			if support_slots[i] >= 0:
+				get_parent().replace_roadside_solid(support_slots[i], supports[i])
+		for lamp: Node3D in head.visible_lamps:
+			lamp.show()
+		if head.has("street_light"):
+			get_parent()._refresh_street_lamp_fault(head.street_light)
+		head.erase("broken")
+		head.erase("fall")
+		head.erase("upright_basis")
+		head.erase("visible_lamps")
+		head.erase("support_slots")
+		restored = true
 	if restored:
+		standing_support_sizes = Vector2i(-1, -1)
 		get_parent().rendered_street_light_and_tree_night = -1.0
 		phase = -1
+		for zebra in street_crosswalks:
+			zebra.erase("displayed_walk")
 		advance(0.0)
 		for crossing in tram_crossings:
 			_show_crossing(crossing)
@@ -1077,6 +619,9 @@ func advance(delta: float) -> void:
 				head.lamps[j].visible = j==(2 if phase==green else 1 if phase==green+1 else 0)
 	for zebra in street_crosswalks:
 		var walk := _street_walk_green(zebra)
+		if zebra.get("displayed_walk") == walk:
+			continue
+		zebra.displayed_walk = walk
 		for head in zebra.signals:
 			if head.get("broken", false): continue
 			head.figures[0].visible = not walk
@@ -1096,12 +641,15 @@ func _build_tram_crossings() -> void:
 			"parallel_walk":center.is_equal_approx(Vector3(train.EAST,0,0)),
 			"stage":Stage.BOULEVARD,"timer":fmod(offset*.1,STAGE_SECONDS[0]),"boulevard":[],"side":[],"rail":[],
 			"pedestrians":_add_crossing(zebra,absf(across.x)>.9,9.15)}
+		var crossing_pose := Transform3D(Basis.looking_at(tangent), center)
+		crossing.track_zone = crossing_pose * AABB(Vector3(-5.3,-.6,-6.1), Vector3(10.6,4.0,12.2))
 		crossing.pedestrian_warning_offset = train.track.get_closest_offset(zebra)
 		crossing.return_pedestrian_warning_offset = train.return_track.get_closest_offset(zebra)
 		crossing.warning_lamps = []
 		crossing.warning_signs = []
 		crossing.warning_time = 0.0
 		crossing.warning_active = false
+		crossing.warning_display = TramWarningDisplay.OFF
 		var bell := AudioStreamPlayer3D.new()
 		bell.name = "Tram crossing bell"
 		bell.stream = warning_tone
@@ -1121,14 +669,18 @@ func _build_tram_crossings() -> void:
 		crossing.walkway = walkway
 		crossing.markings = []
 		crossing.stop_lines = []
-		for stripe in range(-9,10):
-			var paint_position := zebra + across*stripe*.91
-			# The procedural track bed is slightly higher than uncovered terrain.
-			paint_position.y = maxf(0.0,world._surface_height(paint_position.x,paint_position.z)) + .006
-			var mark: MeshInstance3D = world._make_box("Spårövergång",Vector3(2.1,.012,.49),paint_position,Color("#dfdfd4"),false,self)
-			crossing.markings.append(mark)
-			mark.basis = Basis.looking_at(across)
-			mark.material_override = world.marking_finish
+		for side in [-1, 1]:
+			for stripe in range(6, 10):
+				var center_offset := stripe * .91
+				var inner := center_offset - .245
+				var outer: float = minf(center_offset + .245, world.TRAM_AVENUE_HALF - .025)
+				var paint_position: Vector3 = zebra + across * (side * (inner + outer) * .5)
+				paint_position.y = world._surface_height(paint_position.x, paint_position.z) + .008
+				var mark: MeshInstance3D = world._make_box("Spårövergång", Vector3(2.1, .012, outer - inner),
+					paint_position, Color.WHITE, false, self)
+				crossing.markings.append(mark)
+				mark.basis = Basis.looking_at(across)
+				mark.material_override = world.marking_finish
 		for along_tram in [true,false]:
 			for direction in [-1,1]:
 				var forward: Vector3 = (tangent if along_tram else across)*direction
@@ -1143,15 +695,14 @@ func _build_tram_crossings() -> void:
 				mast.position = edge+right*(8.7 if along_tram else 4.9)
 				mast.basis = Basis.looking_at(forward)
 				var group: Array = crossing.boulevard if along_tram else crossing.side
-				var paint_position := edge + right * (6.0 if along_tram else 2.3)
-				group.append(_vehicle_head(mast,absf(forward.x)>.9, false, paint_position))
-				var road_y: float = world._surface_height(paint_position.x,paint_position.z)
-				crossing.warning_lamps.append(_tram_warning_lamp(mast, road_y-mast.global_position.y+2.03))
+				group.append(_vehicle_head(mast,absf(forward.x)>.9))
+				crossing.warning_lamps.append(_tram_warning_lamp(mast, 2.82))
 				if not along_tram:
 					var verge := edge - forward * 4.0 + right * 8.05
 					verge.y = world._surface_height(verge.x, verge.z)
 					var signpost: Node3D = world._signpost(verge, mast.rotation.y, 0.0, 2.55)
 					crossing.warning_signs.append(_add_tram_warning_sign(signpost))
+				var paint_position := edge + right * (6.0 if along_tram else 2.3)
 				paint_position.y = world._surface_height(paint_position.x,paint_position.z) + .002
 				var line: MeshInstance3D = world._make_box("Haltlinje",Vector3(4.4 if along_tram else 4.1,.006,.22),paint_position,Color("#f0eadc"),false,self)
 				crossing.stop_lines.append(line)
@@ -1361,9 +912,18 @@ func _tram_warning_tone() -> AudioStreamWAV:
 	tone.data = pcm
 	return tone
 
-func _tram_in_warning_zone(offset: float, distance: float, length: float, tail: float) -> bool:
+func _tram_in_warning_zone(offset: float, distance: float, length: float, tail: float, approach: float) -> bool:
 	var gap := fposmod(offset - distance, length)
-	return gap <= TRAM_WARNING_APPROACH or gap >= length - tail
+	return gap <= approach or gap >= length - tail
+
+func tram_crossing_warning(crossing: Dictionary, distance: float, length: float,
+		train_extents: Vector2, return_direction := false) -> bool:
+	var train = get_parent().tram
+	var road: float = crossing.return_offset if return_direction else crossing.offset
+	var pedestrian: float = crossing.return_pedestrian_warning_offset if return_direction else crossing.pedestrian_warning_offset
+	var approach: float = TRAM_WARNING_APPROACH + train_extents.x - train.CAB_REACH
+	return _tram_in_warning_zone(road, distance, length, train_extents.y + train.CROSSING_ROAD_WIDTH * .5, approach) \
+		or _tram_in_warning_zone(pedestrian, distance, length, train_extents.y + 1.2, approach)
 
 func stop_tram_bells() -> void:
 	for crossing: Dictionary in tram_crossings:
@@ -1386,10 +946,19 @@ func _update_tram_warning(crossing: Dictionary, delta: float, approach: bool) ->
 	else:
 		crossing.warning_time += delta
 	crossing.warning_active = approach
-	var second_phase: bool = crossing.warning_time >= TRAM_WARNING_PERIOD * .5
+	var display := TramWarningDisplay.OFF
+	if approach:
+		if get_parent().calm_mode:
+			display = TramWarningDisplay.STEADY
+		else:
+			display = TramWarningDisplay.SECOND if crossing.warning_time >= TRAM_WARNING_PERIOD * .5 else TramWarningDisplay.FIRST
+	if crossing.warning_display == display:
+		return
+	crossing.warning_display = display
 	for lamp: MeshInstance3D in crossing.warning_lamps:
 		var alternate: bool = lamp.get_meta(&"alternate_phase", false)
-		lamp.visible = approach and (get_parent().calm_mode or alternate == second_phase)
+		var blink_phase := TramWarningDisplay.SECOND if alternate else TramWarningDisplay.FIRST
+		lamp.visible = display == TramWarningDisplay.STEADY or display == blink_phase
 
 func _show_crossing(crossing: Dictionary) -> void:
 	var stage := int(crossing.stage)
@@ -1414,11 +983,11 @@ func _walk_green(crossing: Dictionary) -> bool:
 	# The east zebra lies beside the side street and runs parallel to its lanes.
 	return not crossing.get("blocked_entry", false) and crossing.stage == (Stage.SIDE_STREET if crossing.parallel_walk else Stage.WALK)
 
-func _junction_occupied(crossing: Dictionary) -> bool:
+func _junction_occupied(crossing: Dictionary, tram_bounds: Array[AABB] = []) -> bool:
 	var world := get_parent()
 	var basis := Basis.looking_at(crossing.tangent)
 	var zone := Transform3D(basis,crossing.center)*AABB(Vector3(-8.45,-.6,-7.65),Vector3(16.9,4,15.3))
-	for body in world.tram.car_bounds():
+	for body in (world.tram.car_bounds() if tram_bounds.is_empty() else tram_bounds):
 		if zone.intersects(body): return true
 	if _road_vehicle_in(zone): return true
 	if world.walker.visible and zone.has_point(world.walker.position): return true
@@ -1428,29 +997,27 @@ func _junction_occupied(crossing: Dictionary) -> bool:
 
 func _road_vehicle_in(zone: AABB) -> bool:
 	var world := get_parent()
-	for item in world.traffic_data:
-		var actor: Node3D = item.actor
-		var half_size := Vector3(item.width, 1.2, item.length)
-		var footprint := actor.transform * AABB(Vector3(-half_size.x, -.2, -half_size.z), half_size * 2)
-		if zone.intersects(footprint): return true
-	for i in world.parked_cars.size():
-		if world.parked_cars[i].visible and zone.intersects(world._parked_bounds(i)):
-			return true
 	if is_instance_valid(world.ambulance) and world.ambulance.visible:
 		var half_width: float = world.player_half_size.x
 		var local_body := AABB(Vector3(-half_width, -.2, -world.front_reach),
 			Vector3(2 * half_width, 3, world.front_reach + world.rear_reach))
 		var player_car: AABB = world.ambulance.transform * local_body
 		if zone.intersects(player_car): return true
+	for item in world.traffic_data:
+		var actor: Node3D = item.actor
+		if not actor.is_visible_in_tree():
+			continue
+		var half_size := Vector3(item.width, 1.2, item.length)
+		var footprint := actor.transform * AABB(Vector3(-half_size.x, -.2, -half_size.z), half_size * 2)
+		if zone.intersects(footprint): return true
+	for i in world.parked_cars.size():
+		if world.parked_cars[i].visible and zone.intersects(world._parked_bounds(i)):
+			return true
 	return false
 
 func _street_walk_green(zebra: Dictionary) -> bool:
-	if phase != zebra.walk_phase: return false
-	var across: Vector3 = zebra.axis
-	var half_span := across.abs() * float(zebra.curb_distance)
-	half_span += across.cross(Vector3.UP).abs() * 1.45 + Vector3.UP * 2.0
-	var center: Vector3 = zebra.center + Vector3.UP
-	return not _road_vehicle_in(AABB(center - half_span, half_span * 2.0))
+	return phase == zebra.walk_phase and not _road_vehicle_in(zebra.occupancy_zone)
+
 
 func _pedestrian_near_crosswalk(crossing: Dictionary) -> bool:
 	var world := get_parent()
@@ -1467,29 +1034,31 @@ func advance_tram_crossings(delta: float) -> void:
 	var train = get_parent().tram
 	var track_length: float = train.track.get_baked_length()
 	var return_length: float = train.return_track.get_baked_length()
-	var forward_envelope: Vector2 = train.main_track_envelope()
-	var forward_tail := forward_envelope.y - forward_envelope.x if train.full_main != null else -forward_envelope.x
-	var forward_distance: float = train.distance + (forward_envelope.y if train.full_main != null else 0.0)
-	var return_envelope: Vector2 = train.return_track_envelope()
-	var return_tail := return_envelope.y - return_envelope.x if train.full_return != null else -return_envelope.x
-	var return_distance: float = train.return_distance + (return_envelope.y if train.full_return != null else 0.0)
-	var road_half_width: float = train.CROSSING_ROAD_WIDTH * .5
+	var forward_extents: Vector2 = train.signal_extents()
+	var return_extents: Vector2 = train.signal_extents(true)
+	var tram_bounds: Array[AABB] = []
 	for crossing in tram_crossings:
 		if delta > 0.0:
 			_update_tram_warning(crossing, delta,
-				_tram_in_warning_zone(crossing.offset, forward_distance, track_length, forward_tail + road_half_width)
-				or _tram_in_warning_zone(crossing.return_offset, return_distance, return_length, return_tail + road_half_width)
-				or _tram_in_warning_zone(crossing.pedestrian_warning_offset, forward_distance, track_length, forward_tail + 1.2)
-				or _tram_in_warning_zone(crossing.return_pedestrian_warning_offset, return_distance, return_length, return_tail + 1.2))
-		if crossing.get("blocked_entry", false) and not _junction_occupied(crossing):
-			crossing.blocked_entry = false
-			_show_crossing(crossing)
-		crossing.timer += delta
+				tram_crossing_warning(crossing, train.distance, track_length, forward_extents)
+				or tram_crossing_warning(crossing, train.return_distance, return_length, return_extents, true))
 		var duration: float = STAGE_SECONDS[crossing.stage]
 		if crossing.parallel_walk and crossing.stage == Stage.BOULEVARD:
 			duration = 2.0
-		if crossing.timer < duration: continue
-		if crossing.stage in [Stage.CLEAR_BOULEVARD, Stage.CLEAR_SIDE, Stage.CLEAR_WALK] and _junction_occupied(crossing):
+		var stage_ends: bool = crossing.timer + delta >= duration
+		var needs_clearance: bool = stage_ends and crossing.stage in [Stage.CLEAR_BOULEVARD, Stage.CLEAR_SIDE, Stage.CLEAR_WALK]
+		var blocked: bool = crossing.get("blocked_entry", false)
+		var occupied := false
+		if blocked or needs_clearance:
+			if tram_bounds.is_empty():
+				tram_bounds = train.car_bounds()
+			occupied = _junction_occupied(crossing, tram_bounds)
+		if blocked and not occupied:
+			crossing.blocked_entry = false
+			_show_crossing(crossing)
+		crossing.timer += delta
+		if not stage_ends: continue
+		if needs_clearance and occupied:
 			crossing.clearance_wait = float(crossing.get("clearance_wait", 0.0)) + delta
 			if crossing.clearance_wait < MAX_EXTRA_CLEARANCE:
 				crossing.timer = duration
@@ -1504,24 +1073,15 @@ func advance_tram_crossings(delta: float) -> void:
 			crossing.stage = Stage.BOULEVARD
 		_show_crossing(crossing)
 
-func tram_clearance(distance: float, length: float, return_direction := false, front_extent := -1.0,
-		stop_centres := PackedFloat64Array()) -> float:
-	if front_extent < 0.0:
-		front_extent = get_parent().tram.CAB_REACH
+func tram_clearance(distance: float, length: float, return_direction := false, nose_reach := -1.0) -> float:
+	if nose_reach < 0.0:
+		nose_reach = get_parent().tram.signal_extents(return_direction).x
 	var nearest := INF
-	for i in tram_crossings.size():
-		var crossing: Dictionary = tram_crossings[i]
-		if crossing.stage == Stage.BOULEVARD and not crossing.get("blocked_entry", false):
-			continue
-		var gap: float
-		if i < stop_centres.size():
-			gap = wrapf(stop_centres[i] - distance, -.001, length - .001)
-		else:
-			# Once the cab passes its line, let the whole articulated train clear it.
-			var center: float = crossing.return_offset if return_direction else crossing.offset
-			gap = fposmod(center - distance, length) - BOULEVARD_LINE - front_extent
-		if gap >= -.001:
-			nearest = minf(nearest, maxf(0, gap))
+	for crossing in tram_crossings:
+		if crossing.stage==Stage.BOULEVARD and not crossing.get("blocked_entry", false): continue
+		# Once the cab passes its line, let the whole articulated train clear it.
+		var gap: float = fposmod(float(crossing.return_offset if return_direction else crossing.offset)-distance,length)-BOULEVARD_LINE-nose_reach
+		if gap >= -.001: nearest = minf(nearest,maxf(0,gap))
 	return nearest
 
 func _enters_crosswalk(from: Vector3, to: Vector3, center: Vector3, axis: Vector3, curb_distance: float) -> bool:
@@ -1563,19 +1123,28 @@ func red_clearance(pos: Vector3, heading: Vector3, half_length: float, red_only 
 	return nearest
 
 func road_rail_clearance(pos: Vector3, heading: Vector3, reach: float, rail_bodies: Array[AABB]) -> float:
-	var nearest := INF
+	return occupied_rail_clearance(pos, heading, reach, occupied_rail_crossings(rail_bodies))
+
+func occupied_rail_crossings(rail_bodies: Array[AABB]) -> Array[Dictionary]:
+	var occupied: Array[Dictionary] = []
+	if rail_bodies.is_empty():
+		return occupied
 	for crossing in tram_crossings:
+		var track_zone: AABB = crossing.track_zone
+		for body in rail_bodies:
+			if track_zone.intersects(body):
+				occupied.append(crossing)
+				break
+	return occupied
+
+func occupied_rail_clearance(pos: Vector3, heading: Vector3, reach: float, occupied: Array[Dictionary]) -> float:
+	var nearest := INF
+	for crossing in occupied:
 		var across: Vector3 = crossing.across
 		var tangent: Vector3 = crossing.tangent
 		if absf(heading.dot(across)) <= absf(heading.dot(tangent)):
 			continue
-		var gap := _line_clearance(pos, heading, reach, crossing.center, across, SIDE_LINE, 4.85)
-		if gap >= nearest:
-			continue
-		var crossing_pose := Transform3D(Basis.looking_at(tangent), crossing.center)
-		var track_zone := crossing_pose * AABB(Vector3(-5.3,-.6,-6.1), Vector3(10.6,4.0,12.2))
-		if rail_bodies.any(func(body: AABB) -> bool: return track_zone.intersects(body)):
-			nearest = gap
+		nearest = minf(nearest, _line_clearance(pos, heading, reach, crossing.center, across, SIDE_LINE, 4.85))
 	return nearest
 
 func _line_clearance(pos: Vector3, heading: Vector3, reach: float, center: Vector3, axis: Vector3, setback: float, width: float) -> float:

@@ -16,22 +16,24 @@ func verify() -> void:
 	game._start_game()
 	var starting_pose: Transform3D = game.ambulance.global_transform
 	game.sound_on = true
-	game._update_siren()
-	var engine: AudioStreamPlayer = game.siren_player
+	game.vehicle_audio.update(game, 0.0)
+	var engine: AudioStreamPlayer3D = game.ambulance.get_meta("motor_player")
 	var idle_pitch := engine.pitch_scale
-	if not engine.playing or engine.stream.resource_path != "res://audio/monster_engine.wav" \
-			or engine.stream.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+	var idle_volume := engine.volume_db
+	if not engine.playing or engine.stream != game.vehicle_audio.loop("res://audio/monster_recorded_engine.wav") \
+			or engine.stream.loop_mode != AudioStreamWAV.LOOP_FORWARD or game.siren_player.playing:
 		fail("The monster truck must play its own looped V8 exhaust")
 		return
 	game.mouse_gas = true
 	for frame in 15:
 		game._drive(1.0/60)
+		game.vehicle_audio.update(game, 1.0/60)
 	game.mouse_gas = false
-	if engine.pitch_scale <= idle_pitch + .2 or engine.volume_db <= -10.0:
+	if engine.pitch_scale <= idle_pitch + .2 or engine.volume_db <= idle_volume + 2.0:
 		fail("The monster truck exhaust did not react to the throttle")
 		return
 	game.sound_on = false
-	game._update_siren()
+	game.vehicle_audio.update(game, 0.0)
 	if engine.playing:
 		fail("The monster truck exhaust ignored the sound toggle")
 		return
@@ -174,20 +176,27 @@ func verify() -> void:
 			fail("A rival driver's hand misses the steering wheel")
 			return
 	# A race and its countdown already give the free-drive player an activity.
-	if not game.free_drive or not game.phone.take_job.visible or not game._world_controls_available() \
+	if not game.free_drive or not game._world_controls_available() \
 			or game.map_goal != Vector3.INF or not game.phone.current_job.is_empty():
 		fail("The race fixture must otherwise qualify for a timed job offer")
 		return
+	if game.phone.take_job.visible:
+		fail("The monster truck must offer its race instead of generic road jobs")
+		return
+	# Simulate an available phone job to exercise the race-specific guard.
+	game.phone.take_job.show()
 	var saved_measured_speed: float = game.measured_speed
 	game.measured_speed = 5.0
 	game.job_call_driving_time = game.JOB_CALL_DELAY - .01
 	game._update_job_call(.1)
 	game.measured_speed = saved_measured_speed
+	game.phone.take_job.hide()
 	if game.job_call_offered or game.phone.job_ringtone.playing or game.job_call_driving_time != 0.0:
 		fail("The job phone interrupted an active monster truck race")
 		return
 	var rival_engine: AudioStreamPlayer3D = course.rival_engine
-	if not rival_engine.playing or rival_engine.get_parent() != course.rival or rival_engine.bus != &"Engines":
+	if not rival_engine.playing or rival_engine.stream != engine.stream \
+			or rival_engine.get_parent() != course.rival or rival_engine.bus != &"Engines":
 		fail("The rival truck needs a positional V8 loop during the countdown")
 		return
 	var countdown_clock: float = course.clock

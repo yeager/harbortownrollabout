@@ -3,6 +3,8 @@ extends Node3D
 const L10n := preload("res://l10n/localization.gd")
 const Hospital := preload("res://environment/hospital.gd")
 const RotorMotion := preload("res://scripts/rotor_motion.gd")
+const PerformanceCapture := preload("res://scripts/performance_capture.gd")
+var performance_capture: PerformanceCapture
 
 const TARGETS: Array[Vector3] = [Vector3(30, 0, 3), Vector3(0, 0, -25), Vector3(99.65, 0, -24)]
 const HOSPITAL_INTAKE_INSTRUCTION := "Drive into the hospital ambulance bay and stop to drop off the patient."
@@ -12,12 +14,50 @@ const HOSPITAL_HELIPAD := Vector3(128, 10.42, -68.5)
 const WALK_TARGETS: Array[Vector3] = [Vector3(30,0,12), Vector3(6.35,0,-25), Vector3(90,0,-24)]
 const TARGET_NAMES := ["Pick up the patient at the square", "Drop off the patient at the hospital", "Deliver first aid to the marina"]
 const PATROL_TASKS := ["Check the crossing at the square", "Check the clinic entrance", "Patrol the marina"]
+const MOTORCYCLE_PATROL_TASKS := [
+	"Check the speed signs at the square",
+	"Check that the clinic access lane is clear",
+	"Check the cycle crossing at the marina",
+]
+const DOCTOR_RESPONSE_TASKS := [
+	"Respond to the medical call at the square",
+	"Report the assessment to the clinic",
+	"Check the first-aid station at the marina",
+]
+const DOCTOR_WAIT_FOR_AMBULANCE := "The ambulance is on its way. Stay near the square."
+const DOCTOR_AMBULANCE_ARRIVED := "The ambulance has arrived. Confirm the handover."
+const DOCTOR_AMBULANCE_STOP := Vector3(40.0, 0.0, -2.35)
+var doctor_ambulance_requested := false
+var doctor_ambulance_traffic: Dictionary = {}
 const FIRE_TASKS := ["Test the water hose at the square", "Meet the fire safety team at the clinic", "Check the rescue equipment at the marina"]
 const DELIVERY_TASKS := ["Collect parcels at the square", "Deliver a parcel to the clinic", "Deliver the last parcel to the marina"]
+const PETERBILD_FREIGHT_TASKS := [
+	"Load both pallets into the trailer",
+	"Deliver medical supplies to the clinic",
+	"Deliver marine equipment to the marina",
+]
+const PETERBILD_FREIGHT_MASS := [0.0, 2400.0, 900.0, 0.0]
+const PORSJE_TRIAL_TASKS := ["Reach 25 km/h at the first marker", "Brake and stop at the second marker"]
+const PORSJE_TRIAL_START := Vector3(-121, 0, 120)
+const PORSJE_TRIAL_GATE := Vector3(-104, 0, 120)
+const PORSJE_TRIAL_STOP := Vector3(-78, 0, 120)
+const PORSJE_TRIAL_MIN_SPEED := 25.0 / 3.6
+const ELECTRIC_CHARGE_TASK := "Park in the charging bay at Harbor Fuel"
+const ELECTRIC_CHARGE_STOP := Vector3(-121, 0, 11.6)
+const ELECTRIC_CHARGE_SECONDS := 4.0
+const MAYBAR_CHAUFFEUR_TASKS := ["Pick up the limousine guest at the square", "Drop off the limousine guest at the marina"]
+const MAYBAR_MARINA_STOP := Vector3(104.35, 0, -24)
+const MAYBAR_MARINA_PAVEMENT := Vector3(107.46, 0, -24)
+const AIRSTRIM_CAMP_TASK := "Park the motorhome and caravan at the campsite"
+const AIRSTRIM_CAMP_ENTRY := Vector2(-419.0, 37.35)
+const AIRSTRIM_CAMP_STRAIGHT := Vector2(-389.0, 47.0)
+const AIRSTRIM_CAMP_STOP := Vector2(-381.0, 47.0)
+const AIRSTRIM_CAMP_PITCH := Rect2(-397.0, 44.2, 23.0, 5.3)
 const SLED_TASKS := ["Collect warm blankets at the square", "Bring blankets to the clinic", "Bring blankets to the marina"]
 func _mission_stop() -> int:
 	match vehicle_index:
 		1, XC60_POLICE: return [2, 0, 1][mission_index]
+		POLICE_MOTORCYCLE: return [0, 2, 1][mission_index]
 		2: return [1, 2, 0][mission_index]
 		_: return mission_index
 
@@ -25,6 +65,12 @@ const Mass := preload("res://vehicles/mass.gd")
 const Semitrailer := preload("res://vehicles/semitrailer.gd")
 const Gait := preload("res://characters/walking_gait.gd")
 const ROAD_HALF := 4.8
+const WESTMOST_STREET_X := -510.0
+const STATION_AVENUE_Z := 35.0
+const EAST_CROSS_STREETS := Vector2(102, 162)
+const EAST_QUAY_ROAD_SPAN := Vector2(EAST_CROSS_STREETS.x - ROAD_HALF, EAST_CROSS_STREETS.y + ROAD_HALF)
+const StreetParking := preload("res://environment/street_parking.gd")
+const EAST_AVENUE_WALK_WIDTH := 1.2
 const EAST_QUAY_HALF_WIDTH := 3.7
 const NORTH_QUAY_Z := -82.0
 const NORTH_QUAY_WALK_EDGE := NORTH_QUAY_Z + EAST_QUAY_HALF_WIDTH + .95
@@ -34,6 +80,7 @@ const CENTRAL_SIDEWALK_WIDTH := 2.45
 const TRAM_AVENUE_HALF := 8.4
 # Inside faces of the continuous perimeter wall, in world X/Z.
 const PRACTICE_YARD := Rect2(-130, 89, 64, 40)
+const SCHOOL_SITE := Vector3(-119,0,96)
 const SCHOOL_ENTRANCE_PAVEMENT := Rect2(-125,99.01,12,2.5)
 const SCHOOL_CAR := 3
 const PRACTICE_SPEED_LIMIT := 20
@@ -44,25 +91,45 @@ const PRACTICE_STOP_LANE_Z := 109.0
 const PRACTICE_START := Vector3(-119, 0, 109)
 const CITY_INTERIOR := Rect2(-678, -92, 848, 196)
 const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
+const EmergencyRoofBar := preload("res://vehicles/emergency_roof_bar.gd")
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
-const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Bucket truck", "Emergency doctor car", "Container truck"]
-const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 5.2, 2.984, 4.62]
+const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor"]
+const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
 const CLASSIC_FASTBACK := 8
-const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/doctor_suv.glb", "res://environment/work_vehicle_yard.gd"]
-const SIREN_SOUNDS := ["res://audio/siren_ambulance.wav", "res://audio/siren_police.wav", "res://audio/siren_fire.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/suv_engine.wav", "res://audio/sled_engine.wav", "res://audio/siren_police.wav", "res://audio/track_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/moped_engine.wav", "res://audio/monster_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/tractor_diesel.wav", "res://audio/suv_engine.wav", "res://audio/mower_engine.wav", "res://audio/loader_diesel.wav", "res://audio/moped_engine.wav", "res://audio/suv_engine.wav", "res://audio/rally_coupe_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/track_coupe_engine.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/loader_diesel.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/suv_engine.wav", "res://audio/electric_drive.wav", "res://audio/loader_diesel.wav", "res://audio/siren_ambulance.wav", "res://audio/loader_diesel.wav"]
+const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://vehicles/heavy_recovery.glb", "res://vehicles/porsje_917.glb", "res://vehicles/merseda_maybar.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/hooklift_truck.glb", "res://vehicles/police_motorcycle.glb", "res://vehicles/doctor_suv.glb"]
+const AMBULANCE_SIREN := "res://audio/siren_ambulance.wav"
+const POLICE_SIREN := "res://audio/siren_police.wav"
+const FIRE_SIREN := "res://audio/siren_fire.wav"
 const BUILDING_SCENES := {"Polisstationen":"res://environment/polisstation.glb", "Bageriet":"res://environment/bageri.glb", "Vårdcentralen":"res://environment/vardcentral.glb", "Brandstationen":"res://environment/brandstation.glb", "Biblioteket":"res://environment/bibliotek.glb"}
 const TREE_SCENES := ["res://environment/lovtrad.glb", "res://environment/gran.glb", "res://environment/bredkronigt_lovtrad.glb"]
 
 var ambulance: Node3D
 var trunks := PackedVector3Array() # Centre X, trunk radius, centre Z.
+var trunk_bounds: Array[AABB] = []
+var walking_trunk_grid: Dictionary[Vector2i, Array] = {}
+var trailer_terrain_obstacles: Array[AABB] = []
 var roadside_solids: Array[AABB] = []
+const WALKING_ROADSIDE_MARGIN := .22
+var walking_roadside_grid: Dictionary[Vector2i, Array] = {}
+var walking_roadside_count := -1
+const WALKING_BUILDING_MARGIN := .25
+var walking_building_grid: Dictionary[Vector2i, Array] = {}
+var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
 var canopy_camera_bounds: Array[AABB] = []
 var pier_surfaces: Array[AABB] = []
+var pier_surface_grid: Dictionary[Vector2i, Array] = {}
+var indexed_pier_count := -1
+var scooter_walk_surfaces: Array[AABB] = []
+var scooter_walk_grid: Dictionary[Vector2i, Array] = {}
 var driving_surfaces: Array[AABB] = []
+const SURFACE_GRID_SIZE := 16.0
+const SURFACE_SEAM_TOLERANCE := .0001
+var surface_grid: Dictionary[Vector2i, Array] = {}
+var indexed_surface_count := -1
 var sheltered_floors: Array[Rect2] = []
 var bucket_mirrors: Node3D
 var reverse_feed: SubViewport
@@ -72,8 +139,11 @@ var reverse_monitor: Sprite3D
 var ladder_reverse_display := TextureRect.new()
 var reverse_camera_lens: MeshInstance3D
 var dash_direction: Label3D
+var police_screen_clock: Label3D
+var police_screen_heading: Label3D
+var police_screen_needle: Node3D
 var dash_speed: Label3D
-var doctor_speed_projection: Label3D
+var continentale_cluster_speed: Label3D
 var vovlo_speed_needle: Node3D
 var shopper_boarding := false
 var shopper_recovery_requested := false
@@ -86,6 +156,9 @@ var vehicle_model: Node3D
 var taxi_roof_diffuser: StandardMaterial3D
 var headlights: Array[SpotLight3D] = []
 var player_high_beams: Node3D
+const HeadlightFlash := preload("res://scripts/headlight_flash.gd")
+var headlight_flash := HeadlightFlash.new()
+var flash_button: Button
 var tractor_beacon: StandardMaterial3D
 var projector_finish: StandardMaterial3D
 var estate_instrument_lights: Array[StandardMaterial3D] = []
@@ -105,6 +178,10 @@ var quay_finish := ShaderMaterial.new()
 var soil_finish: ShaderMaterial
 var sidewalk_finish: ShaderMaterial
 const FleetParking := preload("res://environment/fleet_parking.gd")
+const HeavyRecovery := preload("res://environment/heavy_recovery.gd")
+const HookliftJobs := preload("res://environment/hooklift_jobs.gd")
+var hooklift_jobs := HookliftJobs.new()
+var heavy_recovery := HeavyRecovery.new()
 const StreetSweeper := preload("res://scripts/street_sweeper.gd")
 var street_sweeper: StreetSweeper
 var marking_finish: ShaderMaterial
@@ -114,11 +191,13 @@ var quay_railing_snow: Array[MeshInstance3D] = []
 var rendered_ground_weather := Vector2(-1.0, -1.0)
 var rendered_rain := -1.0
 var rendered_cloud_cover := -1.0
+var sky_cloud_cover := -1.0
 var road_finish: ShaderMaterial
 var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var rally_coupe_glazing: ShaderMaterial
+var porsje_glazing: ShaderMaterial
 var bus_glazing: ShaderMaterial
 var pumper_glazing: ShaderMaterial
 var multum_glazing: ShaderMaterial
@@ -138,6 +217,8 @@ var entrance_diffuser: StandardMaterial3D
 var street_lights: Array[SpotLight3D] = []
 var rendered_street_light_and_tree_night := -1.0
 var lamp_glass: StandardMaterial3D
+var broken_lamp_glass: StandardMaterial3D
+var quay_lamp_positions: Dictionary[Light3D, Vector3] = {}
 var weather := preload("res://scripts/city_weather.gd").new()
 var previous_season := 0
 var greeting_timer := 0.0
@@ -288,6 +369,7 @@ var tipper_load := 0
 var excavator_gravel_job := false
 var tipper_stockpile := 0
 var tipper_tip_elapsed := 0.0
+var tipper_discharged := 0.0
 var tipper_bed: Node3D
 var tipper_gate: Node3D
 var tipper_ram: Node3D
@@ -328,6 +410,7 @@ var bucket_profile := PackedVector2Array()
 const EXTRA_GALLERY_NAMES := ["Volva HT-16 tracked excavator", "Tram", "Motorboat"]
 var start_in_excavator := false
 var crawler_speed := 0.0
+var crawler_contact_speed := 0.0
 var operating_excavator := false
 var excavator_wall := -1
 var run_reserve := 60.0
@@ -337,6 +420,7 @@ var police_gates: Array[Dictionary] = []
 var walker: Node3D
 var parked_cars: Array[Node3D] = []
 var parked_footprints: Array[Rect2] = []
+var parked_local_bounds: Array[AABB] = []
 var tractor_bare_bounds: AABB
 var tractor_plough_bounds: AABB
 var parked_sizes: Array[Vector2] = []
@@ -393,12 +477,19 @@ const CONTINENTALE := 48
 const MATREX := 49
 const HUNTSMAN := 50
 const PETERBILD := 51
-const BUCKET_TRUCK := 55
-const DOCTOR_SUV := 56
-const CONTAINER_TRUCK := 57
 const AIRSTRIM := 52
 const CHEVRAY_G20 := 53
 const SYBERTRAK := 54
+const HEAVY_RECOVERY := 55
+const PORSJE_917 := 56
+const PORSJE_917_DRIVER_RECLINE := .22
+const MAYBAR := 57
+const BUCKET_TRUCK := 58
+const HOOKLIFT_TRUCK := 59
+const POLICE_MOTORCYCLE := 60
+const DOCTOR_CAR := 61
+var police_motorcycle_home := Vector3.ZERO
+var police_motorcycle_yaw := 0.0
 const ARTICULATED_VEHICLES := [PETERBILD, AIRSTRIM]
 var semitrailer: Semitrailer
 var player_sweeper_brushes: Array[Node3D] = []
@@ -429,11 +520,16 @@ var blower_discharge: CPUParticles3D
 var blower_throw_right := true
 var blower_lane_complete := false
 const VACUUM_JOB := "Drive to the yellow stop line at the work yard, then empty the flooded drain."
-const REVERSE_WARNING_VEHICLES := [0, 2, RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER, PAVER, MIXER_TRUCK, LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]
+const REVERSE_WARNING_VEHICLES := [HOOKLIFT_TRUCK, HEAVY_RECOVERY, 0, 2, RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER, PAVER, MIXER_TRUCK, LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]
 const GULLWING := 33
 const MILL_PARCEL_DEPARTURE := Rect2(-190, 41.08, 13.4, 16)
 const BULLDOZER_BAY := Vector2(-284.5, 49.5)
 const BULLDOZER_YARD_EXIT := Vector2(-280.5, 44.8)
+const DOZER_SNOW_JOB := "Clear the snowy construction exit with the blade."
+const DOZER_SNOW_RECEIPT := "Construction exit cleared."
+const DOZER_SNOW_SAVE_AREA := Rect2(-284, 43, 6, 6)
+var dozer_snow_complete := false
+var pending_dozer_snow := PackedByteArray()
 const BULLDOZER_EXIT_POINTS := [BULLDOZER_YARD_EXIT, Vector2(-280.9,42.9),
 	Vector2(-279.8,41.45), Vector2(-277.8,41.0)]
 const BULLDOZER_TRACK_CONTACTS := [
@@ -448,12 +544,21 @@ const TIPPER_DROP := Vector3(-109, 0, 53)
 const TIPPER_LOADING_LANE := Rect2(-122, 52, 15, 2)
 const TIPPER_TASKS := ["Collect gravel from the excavator yard", "Tip the gravel at the unloading point", "Gravel delivered."]
 const MARKED_WORK_JOBS := [TIMBER_TRUCK, PUMP_TRUCK, SNOW_BLOWER, ROAD_MARKER, SWEEPER]
-const START_IN_JOB_VEHICLES := [PAVER, MIXER_TRUCK]
+const AUTOMATIC_WORK_JOBS := [PAVER, MIXER_TRUCK, HOOKLIFT_TRUCK]
+const ACTIVITY_ONLY_ROAD_JOBS := [LADDER_TRUCK, MONSTER_TRUCK, BUCKET_TRUCK, ROAD_MILL, MOWER, WHEEL_LOADER, BULLDOZER]
+const LOADER_GRAVEL_PICKUP := Vector3(-104.99, -.10, 43)
+const LOADER_GRAVEL_DROP := Vector3(-111.65, -.10, 49)
+const LOADER_GRAVEL_LOAD := "Scoop gravel at the stockpile."
+const LOADER_GRAVEL_UNLOAD := "Unload gravel onto the loading deck."
+const LOADER_GRAVEL_RECEIPT := "Wheel loader gravel delivered."
+const MOWING_JOB := "Mow 80% of the picnic meadow."
+const MOWING_GOAL := .8
+const MILLING_JOB := "Mill the marked asphalt strip."
 const TIPPER_PREPARE := "Use the excavator to load gravel onto the loading deck first."
 const EXCAVATOR_GRAVEL_TASK := "Dig up gravel and empty the bucket onto the loading deck."
 const EXCAVATOR_GRAVEL_WAIT := "Haul the gravel with the tipper before digging again."
 const EXCAVATOR_GRAVEL_FULL := "The bucket is full. Swing over the loading deck and empty it."
-const WIDE_TURN_VEHICLES := [2, RECOVERY, BUS, REFUSE, TIPPER, MIXER_TRUCK, LADDER_TRUCK, MATREX, PETERBILD, AIRSTRIM, SYBERTRAK]
+const WIDE_TURN_VEHICLES := [HOOKLIFT_TRUCK, HEAVY_RECOVERY, 2, RECOVERY, BUS, REFUSE, TIPPER, MIXER_TRUCK, LADDER_TRUCK, MATREX, PETERBILD, AIRSTRIM, SYBERTRAK]
 var ground_work := preload("res://environment/ground_work.gd").new(CITY_INTERIOR)
 var blade_left: Vector3
 var blade_right: Vector3
@@ -464,7 +569,9 @@ var spreader_audio: AudioStreamPlayer3D
 var spreader_button: Button
 var spreader_enabled := true
 const SPREADER_EDGE := Vector3(1.72,0,-3.18)
-const DRIVER_VIEW_VEHICLES := [2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, BUCKET_TRUCK, CONTAINER_TRUCK, DOCTOR_SUV]
+const DRIVER_VIEW_VEHICLES := [HOOKLIFT_TRUCK, PORSJE_917, MAYBAR, AVENTARO, TURBO_86, 1, 2, 3, TAXI, PUCH_DAKOTA, FOOD_TRUCK, ICE_CREAM, SNOWMOBILE, FARM_TRACTOR, BUS, REFUSE, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, PAVER, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, SYBERTRAK, MATREX, AIRSTRIM, CONTINENTALE, BUCKET_TRUCK]
+const SLED_SEAT_Z := .05
+const SHARED_WORK_TRUCK_CAB := [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]
 const MopedRider := preload("res://vehicles/moped_rider.gd")
 var moped_pose := MopedRider.new()
 const ICE_STOPS := [0, SCHOOL, 2]
@@ -473,6 +580,10 @@ const SCHOOL := 3
 const SCHOOL_CURB := Vector3(136,0,3)
 var school_plough_flags: Array[Label3D] = []
 var school_plough_open := false
+var school_plough_active := false
+var school_plough_flags_visible := false
+var school_plough_revision := -1
+const SCHOOL_PLOUGH_JOB := "Plough the snowy road to school."
 var meadow_sign: Label3D
 var meadow_sign_percent := -1
 var meadow_sign_locale := ""
@@ -510,7 +621,6 @@ var bus_dashboard_backlight: StandardMaterial3D
 const BUS_STOP_NAMES := ["THE SQUARE","HEALTH CENTRE","MARINA","HARBOR TOWN SCHOOL","VÄSTRA TORGET","SICKLA UDDE"]
 var bus_leg := 0
 const TAXI := 4
-const HORNS := ["ambulance","police","fire","suv","taxi","recovery", "sport_sedan", "classic_estate", "classic_fastback", "electric_sedan", "city_bus","snowmobile", "police", "track_coupe", "icecream", "suv", "classic_fastback", "suv", "classic_estate", "suv", "recovery", "recovery", "suv", "classic_fastback", "recovery", "classic_fastback", "suv", "sport_sedan", "classic_estate", "suv", "recovery"]
 var horn := AudioStreamPlayer.new()
 var next_song_button: Button
 var radio_button: Button
@@ -631,11 +741,12 @@ var ice_flavours: Array[AtlasTexture] = []
 var grocery_bags: Array[Node3D] = []
 const PARCEL_MASS_KG := [32.0, 9.0]
 const PARCEL_SPACING := .50
-const PARCEL_VEHICLES := [3,6,7,8,9,PORSCHE,MINI_CABRIO,DAM_PICKUP]
+const PARCEL_VEHICLES := [3,6,7,8,PORSCHE,MINI_CABRIO,DAM_PICKUP]
 var carried_parcel_leg := -1
 var delivery_parcels: Array[Node3D] = []
 var clinic_fire_team: Array[Node3D] = []
 var bus_companions: Array[Node3D] = []
+var maybar_guest_on_foot: Node3D
 var arriving_passenger: Node3D
 var passenger: Node3D
 var seat_button: Button
@@ -646,9 +757,9 @@ var graphics_quality := preload("res://scripts/graphics_quality.gd").new()
 var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := {
-	"Emergency vehicles": ["Ambulance", "Police car", "Volva HT-6 police SUV", "Emergency doctor car", "Fire engine", "Ladder truck"],
-	"Work vehicles": ["Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Container truck"],
-	"Cars": ["BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak"],
+	"Emergency vehicles": ["Ambulance", "Police car", "Volva HT-6 police SUV", "Police motorcycle", "Fire engine", "Ladder truck", "Emergency doctor"],
+	"Work vehicles": ["Volva Bargo 840 heavy recovery", "Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Volva Flakväx 460"],
+	"Cars": ["Porsje 917", "Merseda Maybar S 680", "BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak"],
 	"Passenger transport": ["City bus", "Tram", "Taxi"],
 	"Leisure vehicles": ["Monster truck", "Pusch Dakotta", "Snowmobile", "Norrsjö Shoppa", "Motorboat", "Chevray G-20 Midnight Canyon", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Adrio Matrex with Airstrim Globetour"]
 }
@@ -673,8 +784,14 @@ var cockpit_view := false
 var camera_button: Button
 var camera: Camera3D
 var long_view_distance := false
-var deck_short_parking_view := OS.get_environment("SteamDeck") == "1"
+var limit_parked_vehicle_view := OS.get_environment("SteamDeck") == "1"
+var parked_vehicle_view_range := 80.0
+var limit_parked_vehicle_shadows := false
+var suppressed_parked_shadows := {}
+var parked_shadow_scan_age := 0.0
+var parked_shadow_last_scan := Vector3.INF
 var culled_parked_layers := {}
+var parked_geometry_lod := preload("res://scripts/parked_vehicle_lod.gd").new()
 var parked_view_last_scan := Vector3.INF
 var parked_view_scan_age := 0.0
 var streetlamp_shadows := true
@@ -696,13 +813,117 @@ var player_reverse_warning: AudioStreamPlayer3D
 var front_reach := 0.0
 var rear_reach := 0.0
 var player_half_size := Vector2.ZERO # Local half-width and half-length.
+var road_brake_hinge: Node3D
+var road_accelerator_hinge: Node3D
 var cabin_wheel: Node3D
 var cabin_wheel_rest_basis := Basis.IDENTITY
 var cabin_wheel_axis := Vector3.BACK
 var loader_articulation: Node3D
 var loader_steering_jacks: Array[Array] = []
+var loader_jack_steering := INF
+var loader_jack_basis := Basis.IDENTITY
+var loader_lift_arm: Node3D
+var loader_bucket: Node3D
+var loader_gravel: MeshInstance3D
+var parked_loader_gravel: MeshInstance3D
+var parked_loader_lift: Node3D
+var parked_loader_bucket: Node3D
+var parked_loader_lift_rest := 0.0
+var parked_loader_bucket_rest := 0.0
+var loader_lift_rest := 0.0
+var loader_bucket_rest := 0.0
+var loader_bucket_progress := 0.0
+var loader_bucket_raised := false
+
+func _loader_bucket_available() -> bool:
+	return mode == "playing" and not paused and vehicle_index == WHEEL_LOADER \
+		and not walker.visible and not boating and not operating_excavator and tram_mode == 0 \
+		and not ferry_passenger and crash_tow_left <= 0.0 and is_instance_valid(loader_bucket)
+
+func _make_loader_gravel(bucket: Node3D) -> MeshInstance3D:
+	var cargo: MeshInstance3D = excavation_sand.mound(bucket, excavation_sand.pile.material_override)
+	cargo.position = Vector3(0, -.075, .47)
+	cargo.scale = Vector3(1.10, .39, .46)
+	return cargo
+
+func _sync_parked_loader_gravel() -> void:
+	var carrying: bool = excavation_sand.loader_carrying
+	if not is_instance_valid(parked_loader_gravel):
+		if not carrying:
+			return
+		var parked: Node3D = parked_cars[WHEEL_LOADER]
+		parked_loader_lift = parked.find_child("LiftArms", true, false) as Node3D
+		parked_loader_bucket = parked.find_child("Bucket", true, false) as Node3D
+		parked_loader_lift_rest = parked_loader_lift.rotation.x
+		parked_loader_bucket_rest = parked_loader_bucket.rotation.x
+		parked_loader_gravel = _make_loader_gravel(parked_loader_bucket)
+		if culled_parked_layers.has(parked):
+			culled_parked_layers[parked][parked_loader_gravel] = parked_loader_gravel.layers
+			parked_loader_gravel.layers = 0
+		if suppressed_parked_shadows.has(parked):
+			parked_loader_gravel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			suppressed_parked_shadows[parked].append(parked_loader_gravel)
+	parked_loader_gravel.visible = carrying
+	var lift := 1.0 if carrying else 0.0
+	parked_loader_lift.rotation.x = parked_loader_lift_rest - .42 * lift
+	parked_loader_bucket.rotation.x = parked_loader_bucket_rest + .44 * lift
+
+func _loader_gravel_available() -> bool:
+	return _loader_bucket_available() and free_drive and not practice_active \
+		and (excavation_sand.loader_carrying or excavation_sand.remaining > 0)
+
+func _loader_gravel_destination() -> Vector3:
+	return LOADER_GRAVEL_DROP if excavation_sand.loader_carrying else LOADER_GRAVEL_PICKUP
+
+func _loader_gravel_ready() -> bool:
+	var height := 1.0 if excavation_sand.loader_carrying else 0.0
+	return _loader_gravel_available() and absf(speed) < .12 and loader_bucket_progress == height \
+		and ambulance.global_position.distance_squared_to(_loader_gravel_destination()) < .85 * .85 \
+		and ambulance.global_basis.z.x > .95
+
+func _transfer_loader_gravel() -> void:
+	if not _loader_gravel_ready():
+		return
+	var delivered: bool = excavation_sand.loader_carrying
+	excavation_sand.loader_carrying = not delivered
+	if delivered:
+		excavation_sand.delivered += 1
+	else:
+		excavation_sand.remaining -= 1
+	loader_gravel.visible = not delivered
+	_sync_parked_loader_gravel()
+	loader_bucket_raised = not delivered
+	excavation_sand.refresh()
+	_release_mouse_pedals()
+	if delivered:
+		_finish_road_work(LOADER_GRAVEL_RECEIPT, 10)
+	else:
+		_update_mission_marker()
+		_save_checkpoint()
+	_refresh_dispatch()
+
+func _advance_loader_bucket(delta: float) -> void:
+	var target := 1.0 if loader_bucket_raised else 0.0
+	if not _loader_bucket_available() or loader_bucket_progress == target or delta <= 0.0:
+		loader_hydraulics.stop()
+		return
+	loader_hydraulics.pitch_scale = 1.08 if loader_bucket_raised else .86
+	if not loader_hydraulics.playing:
+		loader_hydraulics.play()
+	loader_bucket_progress = move_toward(loader_bucket_progress, target, delta / 1.2)
+	var lift := smoothstep(0.0, 1.0, loader_bucket_progress)
+	loader_lift_arm.rotation.x = loader_lift_rest - .42 * lift
+	loader_bucket.rotation.x = loader_bucket_rest + .44 * lift
+	if loader_bucket_progress == target:
+		loader_hydraulics.stop()
 
 func _pose_loader_steering() -> void:
+	var basis_now := vehicle_model.global_basis
+	# Translation moves both anchors with the vehicle and keeps the local jack pose.
+	if steering == loader_jack_steering and basis_now == loader_jack_basis:
+		return
+	loader_jack_steering = steering
+	loader_jack_basis = basis_now
 	loader_articulation.rotation.y = -steering * deg_to_rad(28.0)
 	for jack in loader_steering_jacks:
 		var foot: Vector3 = jack[0].global_position
@@ -718,10 +939,31 @@ func _pose_loader_steering() -> void:
 		rod.global_transform = Transform3D(frame.scaled_local(Vector3(1, rod_scale, 1)), rod_base.lerp(head, .5))
 
 var front_knuckles: Array[Node3D] = []
+var porsje_steering_links: Array[Dictionary] = []
 var moped_speed_needle: Node3D
 var quattro_speed_needle: Node3D
 var taxi_speed_needle: Node3D
+var patrol_speed_fill: MeshInstance3D
 var analog_speed_needle: Node3D
+var e33_tachometer_needle: Node3D
+var estate_clock_hour: Node3D
+var estate_clock_minute: Node3D
+var maybar_instrument_material: ShaderMaterial
+var maybar_instrument_input := Vector2.INF
+var porsje_tachometer: Node3D
+var porsje_gauge_marks: StandardMaterial3D
+var porsje_gauge_needle: StandardMaterial3D
+var porsje_dial_labels: Array[Label3D] = []
+var porsje_oil_pressure: Node3D
+var porsje_oil_temperature: Node3D
+var porsje_cooling_fan: Node3D
+var road_engine_load := 0.0
+var road_engine_grade := 0.0
+var road_contact_speed := 0.0
+var road_contact_snow := 0.0
+var tractor_speed_pointer: Node3D
+var tractor_rev_pointer: Node3D
+var matrex_rev_pointer: Node3D
 var player_wheels: Array[Node3D] = []
 var player_brake_lens: StandardMaterial3D
 var driving_controls := preload("res://scripts/driving_controls.gd").new()
@@ -767,6 +1009,7 @@ var map_goal := Vector3.INF
 var map_goal_heading := Vector2.ZERO
 var map_goal_address: Dictionary = {}
 var map_button := Button.new()
+var town_map_zoom := 0
 var leave_practice_button := Button.new()
 const FOUNTAIN_APPROACH := Vector3(41,0,39.5)
 const MAP_STOREFRONTS := ["Pizzeria","Sweet shop","Momo & Bori","Toy Harbour"]
@@ -780,6 +1023,7 @@ const MixerTruck := preload("res://vehicles/concrete_mixer.gd")
 var concrete_plant := ConcretePlant.new()
 var concrete_load_elapsed := 0.0
 var concrete_unload_elapsed := 0.0
+var foundation_delivery_kg := 0.0
 const PavingSite := preload("res://environment/paving_site.gd")
 var paving := PavingSite.new()
 const MobileCrane := preload("res://environment/mobile_crane.gd")
@@ -822,17 +1066,28 @@ func _change_mission_vehicle(next: int) -> void:
 		job_call_driving_time = 0.0
 		job_call_offered = false
 		phone.job_ringtone.stop()
+		if next in AUTOMATIC_WORK_JOBS:
+			free_drive = false
 	vehicle_progress[vehicle_index] = mission_index
 	vehicle_index = next
 	mission_index = vehicle_progress.get(next, 0)
 
 func _vehicle_tasks() -> Array:
+	if vehicle_index == HOOKLIFT_TRUCK: return HookliftJobs.TASKS
+	if vehicle_index == HEAVY_RECOVERY: return HeavyRecovery.TASKS
 	match vehicle_index:
 		TIPPER: return TIPPER_TASKS
 		PAVER: return PavingSite.TASKS
 		MIXER_TRUCK: return ConcretePlant.TASKS
+		PETERBILD: return PETERBILD_FREIGHT_TASKS
+		AIRSTRIM: return [AIRSTRIM_CAMP_TASK]
+		MAYBAR: return MAYBAR_CHAUFFEUR_TASKS
+		PORSJE_917: return PORSJE_TRIAL_TASKS
+		ELECTRIC_SEDAN: return [ELECTRIC_CHARGE_TASK]
 		0: return TARGET_NAMES
 		1, XC60_POLICE: return PATROL_TASKS
+		POLICE_MOTORCYCLE: return MOTORCYCLE_PATROL_TASKS
+		DOCTOR_CAR: return DOCTOR_RESPONSE_TASKS
 		2: return FIRE_TASKS
 		FARM_TRACTOR: return ["Collect seedlings at the square", "Deliver herbs to the clinic garden", "Bring flowers to the marina"]
 		SHOPPER: return ["Pick up groceries at the square", "Deliver groceries to the clinic", "Deliver groceries to the marina"]
@@ -842,8 +1097,19 @@ func _vehicle_tasks() -> Array:
 		ICE_CREAM: return ["Serve ice cream at the square", "Serve ice cream outside the school", "Serve ice cream at the marina"]
 		_: return DELIVERY_TASKS
 
+func _road_mission_count() -> int:
+	match vehicle_index:
+		AIRSTRIM, ELECTRIC_SEDAN: return 1
+		MAYBAR: return MAYBAR_CHAUFFEUR_TASKS.size()
+		PORSJE_917: return PORSJE_TRIAL_TASKS.size()
+		_: return TARGETS.size()
+
 var quit_dialog := ConfirmationDialog.new()
 var parked_at_target := 0.0
+var ev_charge_indicator: StandardMaterial3D
+var ev_charge_socket: Node3D
+var ev_charge_cable: Node3D
+var ev_charge_segments: Array[MeshInstance3D] = []
 var mode := "menu":
 	set(value):
 		var leaving_play := mode == "playing" and value != mode
@@ -864,13 +1130,20 @@ var paused := false:
 		if value and is_instance_valid(tram):
 			tram.stop_rolling_sounds()
 		if weather.is_node_ready():
+			if value:
+				weather.update_rain_audio(0.0, false, false)
 			weather.rain_particles.speed_scale = 0.0 if value else 1.0
 			weather.snow_particles.speed_scale = weather.rain_particles.speed_scale
+		if is_instance_valid(launch_foam):
+			launch_foam.process_mode = Node.PROCESS_MODE_DISABLED if value else Node.PROCESS_MODE_INHERIT
+			ferry_foam.process_mode = launch_foam.process_mode
 var lights_on := false
 var parked_light_settings: Array[bool] = []
-var sound_on := true
+var sound_on := false
 var parked_sound_settings: Array[bool] = []
 var siren_player: AudioStreamPlayer
+var excavator_hydraulics: AudioStreamPlayer3D
+var loader_hydraulics: AudioStreamPlayer3D
 var menu_footer := HBoxContainer.new()
 var version_label := Label.new()
 var ui: CanvasLayer
@@ -952,7 +1225,7 @@ var light_phase := 0.0
 var blue_light_meshes: Array[MeshInstance3D] = []
 var red_light_meshes: Array[MeshInstance3D] = []
 var player_roof_spills: Array[OmniLight3D] = []
-var siren_streams: Array[AudioStreamWAV] = []
+var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 var tree_count := 0
 var traffic_data: Array[Dictionary] = []
 const SETTINGS_PATH := L10n.SETTINGS_PATH
@@ -971,52 +1244,76 @@ var south_moored_vessels: Array[Dictionary] = []
 var evening_parade := preload("res://environment/evening_parade.gd").new()
 var cushion_party := preload("res://environment/cushion_party.gd").new()
 var bucket_jobs := preload("res://environment/bucket_truck_jobs.gd").new()
-var container_jobs := preload("res://environment/container_jobs.gd").new()
 var pancake_rescue := preload("res://environment/pancake_rescue.gd").new()
 var toy_recovery := preload("res://environment/toy_recovery.gd").new()
 var snow_ice_cream := preload("res://environment/snow_ice_cream.gd").new()
 var runaway_duck := preload("res://environment/runaway_duck.gd").new()
 var boat_wakes := preload("res://scripts/boat_wakes.gd").new()
 var rendered_wake_count := 0
+var rendered_wake_courses := PackedVector2Array()
 var restaurant_glow: StandardMaterial3D
 var restaurant_lights: Array[OmniLight3D] = []
 var tower_glow: StandardMaterial3D
 var tower_lobby_lights: Array[OmniLight3D] = []
 var street_signals := preload("res://scripts/street_signals.gd").new()
+var use_full_length_trams := true
 var tram := preload("res://scripts/tram.gd").new()
 var boating := false
-var handlebar_grip_points: Array[Vector3] = []
+var driver_control_grip_points: Array[Vector3] = []
+var dozer_grips: Array[Node3D] = []
 var grip_radius := 0.0
 var road_driver: Node3D
 var road_driver_mount := Node3D.new()
 var skipper: Node3D
 var launch_passengers := Node3D.new()
+const LAUNCH_SPEED_SCALE_KNOTS := 18.0
+const METRES_PER_SECOND_TO_KNOTS := 3600.0 / 1852.0
+var launch_speed_pointer: Node3D
+var launch_speed_reading: Label3D
+const LAUNCH_IDLE_RPM := 750.0
+const LAUNCH_MAX_RPM := 6000.0
+var launch_engine_rpm := 0.0
+var launch_rpm_pointer: Node3D
+var launch_rpm_reading: Label3D
 var launch_helm: MeshInstance3D
 var launch_throttle: Node3D
+var boat_cab_view := false
 var launch_helm_angle := 0.0
 var launch_propeller_thrust := 0.0
+var launch_wash := AudioStreamPlayer3D.new()
 const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
 const POLICE_HULL_STERN_Z := 5.90
 const POLICE_BOAT_HALF_LENGTH := 6.60
-const POLICE_BOAT_BERTH := Vector3(80.45,-.94,78)
+const POLICE_BOAT_BERTH := Vector3(79.85,-.94,78)
 const POLICE_BOAT_LANDING := Vector2(82.65,78)
 const POLICE_BOAT_PIER := Rect2(81.85,76.8,5.5,2.4)
 const POLICE_BEACON_OFFSET := Vector3(.79,2.43,-.94)
 const POLICE_PATROL_STOPS := [Vector3(67,-.94,97), Vector3(66,-.94,56), POLICE_BOAT_BERTH]
+const LAUNCH_BRAKE_FORCE := 2890.0
 const POLICE_PATROL_RADIUS := 3.2
 const POLICE_PATROL_CHECK_SPEED := .6
 const BOAT_BERTH_RADIUS := 1.0
 const BOAT_BERTH_SPEED := .2
+var police_boat_chart: ShaderMaterial
+var rendered_police_chart_center := Vector2.INF
+var rendered_police_chart_course := Vector2.INF
+var rendered_police_chart_stage := -1
+var police_boat_speed_reading: Label3D
+var police_boat_course_reading: Label3D
+var police_boat_course_pointer: Node3D
 var police_boat := Node3D.new()
 var police_boating := false
 var police_boat_lights_on := false
 var police_reflections_visible := false
 var police_boat_beacons: Array[StandardMaterial3D] = []
+var police_boat_spills: Array[OmniLight3D] = []
 var police_patrol_stage := 0
 var police_patrol_marker := MeshInstance3D.new()
 var civilian_launch_pose := Transform3D.IDENTITY
 var parked_launch := Node3D.new()
+const PATROL_SEAT_DROP := .11
+const PATROL_SKIPPER_LIFT := .55 - PATROL_SEAT_DROP
 var police_helm: MeshInstance3D
 const LAUNCH_LANDING := Vector2(80.9,46)
 const LAUNCH_PIER := Rect2(80.5,44.75,7.2,2.5)
@@ -1042,8 +1339,11 @@ var patrol_rotor_audio := AudioStreamPlayer3D.new()
 var main_rotor: Node3D
 var tail_rotor: Node3D
 var patrol_angle := 0.0
+var patrol_flight_readouts: Array[Label3D]
+var medical_flight_readouts: Array[Label3D]
 var passenger_look := Vector2.ZERO
 var tram_mode := 0
+var tram_cab_view := false
 var tram_driver_exit_requested := false
 var water_finish := ShaderMaterial.new()
 var saloon_glazing: StandardMaterial3D
@@ -1059,6 +1359,11 @@ const MOORING_BUOY_HEIGHT := .89
 const FERRY_LANDINGS := [-72.0, -12.0]
 const CANAL_BOUNDS := Rect2(55,-93,32,198)
 const SOUTH_BASIN := Rect2(48,81,39,24)
+const QUAY_BRIDGE_LINK_START := 93.0
+const QUAY_BRIDGE_LINK_END := EAST_CROSS_STREETS.x - ROAD_HALF
+const QUAY_BRIDGE_LINK_OPENING := 95.5
+const QUAY_BRIDGE_LINK_EDGE := 6.05
+const QUAY_BRIDGE_LINK_OUTER := 7.7
 const HIGH_BRIDGE_X := [51.5, 65.0, 78.0, 98.0]
 const BRIDGE_DECK_STEP := .50
 const HIGH_BRIDGE_RISE := 5.85
@@ -1081,6 +1386,8 @@ var ferry_deck_lights: Array[SpotLight3D] = []
 var ferry_sidelights: Array[StandardMaterial3D] = []
 var ferry_hull_bounds: AABB
 var ferry_engine := AudioStreamPlayer3D.new()
+var ferry_wash := AudioStreamPlayer3D.new()
+var ferry_wash_strength := 0.0
 var wave_time := 0.0
 var ferry_delay := 0.0
 var ferry_speed_factor := 1.0
@@ -1161,17 +1468,36 @@ func _reset_parked_controls() -> void:
 	parked_sound_settings.resize(VEHICLE_SCENES_ALL.size())
 	parked_light_settings.fill(false)
 	for i in parked_sound_settings.size():
-		parked_sound_settings[i] = i >= 3
+		parked_sound_settings[i] = _siren_path(i).is_empty()
 
 # Set by the splash only. Direct scene launches and scenario tests initialize synchronously.
 var startup_progress := Callable()
+var startup_trace_started_usec := -1
+var startup_trace_previous_usec := -1
 
 func _startup_step(value: float, stage: String) -> void:
+	_trace_startup_step(value, stage)
 	if startup_progress.is_valid():
+		var started_usec := Time.get_ticks_usec() if startup_trace_started_usec >= 0 else -1
 		startup_progress.call(value, stage)
 		await get_tree().process_frame
+		if started_usec >= 0:
+			print("City startup frame wait | %.2f%% | %.2f ms" % [
+				value, (Time.get_ticks_usec() - started_usec) / 1000.0,
+			])
+
+func _trace_startup_step(value: float, stage: String) -> void:
+	if startup_trace_started_usec < 0:
+		return
+	var now_usec := Time.get_ticks_usec()
+	print("City startup | %.2f%% | since previous %.2f ms | total %.2f ms | %s" % [value,
+		(now_usec - startup_trace_previous_usec) / 1000.0, (now_usec - startup_trace_started_usec) / 1000.0, stage])
+	startup_trace_previous_usec = now_usec
 
 func _ready() -> void:
+	if "--log-city-startup" in OS.get_cmdline_user_args():
+		startup_trace_started_usec = Time.get_ticks_usec()
+		startup_trace_previous_usec = startup_trace_started_usec
 	if OS.get_name() == "Android":
 		get_tree().quit_on_go_back = false
 	var menu_buttons := {
@@ -1201,7 +1527,7 @@ func _ready() -> void:
 	footstep.volume_db = -13
 	add_child(footstep)
 	_reset_parked_controls()
-	_recover_unsupported_dlss_setting()
+	_apply_saved_dlss_setting()
 	if RenderingServer.get_current_rendering_method()=="forward_plus" and "--fsr2" in OS.get_cmdline_user_args():
 		get_viewport().scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale=.75
@@ -1211,6 +1537,25 @@ func _ready() -> void:
 	add_child(weather)
 	wardrobe.update(weather.season, weather.intensity)
 	await _build_world()
+	for trunk in trunks:
+		trunk_bounds.append(AABB(Vector3(trunk.x-trunk.y,-2,trunk.z-trunk.y),Vector3(2*trunk.y,6,2*trunk.y)))
+	trailer_terrain_obstacles.append_array(trunk_bounds)
+	walking_trunk_grid = _build_walking_obstacle_grid(trunk_bounds, .22)
+	for span in OPEN_WATER:
+		var west := SOUTH_BASIN.position.x if span.x >= SOUTH_BASIN.position.y else CANAL_BOUNDS.position.x
+		trailer_terrain_obstacles.append(AABB(Vector3(west,-2,span.x), Vector3(CANAL_BOUNDS.end.x-west,5,span.y-span.x)))
+	_rebuild_surface_grid()
+	pier_surface_grid = _build_walking_obstacle_grid(pier_surfaces, 0.0)
+	indexed_pier_count = pier_surfaces.size()
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == sidewalk_finish or mesh.is_in_group("public_quay_pavement"):
+			scooter_walk_surfaces.append(mesh.global_transform * mesh.get_aabb())
+	scooter_walk_grid = _build_walking_obstacle_grid(scooter_walk_surfaces, 0.0)
+	walking_roadside_grid = _build_walking_obstacle_grid(roadside_solids, WALKING_ROADSIDE_MARGIN)
+	walking_roadside_count = roadside_solids.size()
+	walking_building_grid = _build_walking_obstacle_grid(building_bounds, WALKING_BUILDING_MARGIN)
+	walking_building_count = building_bounds.size()
+	_apply_building_occlusion()
 	_restore_gravel_progress()
 	ground_finishes.append_array([road_finish, marking_finish, sidewalk_finish, soil_finish, quay_finish])
 	for ground_material in ground_finishes:
@@ -1218,6 +1563,9 @@ func _ready() -> void:
 	soil_finish.set_shader_parameter("is_grass",true)
 	_build_stars()
 	await _startup_step(90, "Preparing the main menu…")
+	vehicle_audio.prepare_driver_audio(self)
+	vehicle_audio.prepare_traffic_motors(traffic_data)
+	vehicle_audio.prepare_traffic_motors(tram.road_cars)
 	_build_ui()
 	add_child(runaway_duck)
 	runaway_duck.reset()
@@ -1234,22 +1582,23 @@ func _ready() -> void:
 	phone.parade_primary.pressed.connect(_use_evening_parade.bind(false))
 	phone.parade_alternative.pressed.connect(_use_evening_parade.bind(true))
 	phone.town_activity.pressed.connect(_use_town_activity)
-	phone.town_activity_alternative.pressed.connect(_serve_snow_ice_cream.bind(true))
-	var dialog_theme := Theme.new()
+	phone.town_activity_alternative.pressed.connect(_use_alternative_town_activity)
+	var dialog_theme := get_window().theme
 	dialog_theme.set_constant("buttons_min_width","AcceptDialog",120)
 	dialog_theme.set_constant("buttons_min_height","AcceptDialog",48)
 	quit_dialog.theme = dialog_theme
 	quit_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
 	quit_dialog.exclusive = true
 	add_child(quit_dialog)
-	_color_action(quit_dialog.get_ok_button(), true)
-	_color_action(quit_dialog.get_cancel_button(), false)
+	_color_action(quit_dialog.get_ok_button(), false)
+	_color_action(quit_dialog.get_cancel_button(), true)
 	quit_dialog.confirmed.connect(_finish_quit)
 	quit_dialog.canceled.connect(_cancel_quit)
 	_build_brake_effects()
 	_update_mission_marker()
 	_refresh_ui()
 	start_button.grab_focus()
+	_trace_startup_step(100.0, "Main menu ready")
 	if startup_progress.is_valid():
 		var report := startup_progress
 		startup_progress = Callable()
@@ -1257,6 +1606,10 @@ func _ready() -> void:
 	if get_tree().get_root().has_meta("dlss_lab_autostart"):
 		var lab_config: Dictionary = get_tree().get_root().get_meta("dlss_lab_autostart")
 		_set_vehicle_and_activity_for_dlss_lab(lab_config)
+	if "--capture-performance" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		performance_capture = PerformanceCapture.new()
+		performance_capture.tree_exited.connect(func(): performance_capture = null)
+		add_child(performance_capture)
 	if "--check-startup" in OS.get_cmdline_user_args():
 		_finish_startup_check.call_deferred()
 
@@ -1293,23 +1646,36 @@ func _active_renderer_reports_dlss() -> bool:
 		return false
 	return bool(RenderingServer.call("is_dlss_supported"))
 
-func _recover_unsupported_dlss_setting() -> void:
-	if _engine_supports_dlss_mode() and _active_renderer_reports_dlss():
-		return
+func _saved_dlss_selected(graphics: ConfigFile) -> bool:
+	return graphics.get_value("harbortown", "upscaler", "") == "dlss"
+
+func _apply_saved_dlss_setting() -> void:
 	var graphics := ConfigFile.new()
 	if graphics.load("user://graphics.cfg") != OK:
 		return
-	if int(graphics.get_value("rendering", "scaling_3d/mode", 0)) != 5:
+	# Older Linux NGX builds stored 5 for DLSS, which stock Godot now uses for Nearest.
+	var legacy_dlss: bool = not graphics.has_section_key("harbortown", "upscaler") \
+		and OS.has_feature("linux") \
+		and graphics.get_value("rendering", "renderer/rendering_method", "") == "forward_plus" \
+		and graphics.get_value("rendering", "scaling_3d/mode", 0) == 5 \
+		and is_equal_approx(float(graphics.get_value("rendering", "scaling_3d/scale", 1.0)), .67) \
+		and graphics.get_value("rendering", "anti_aliasing/quality/msaa_3d", -1) == Viewport.MSAA_DISABLED
+	if legacy_dlss:
+		graphics.set_value("harbortown", "upscaler", "dlss")
+		graphics.set_value("rendering", "scaling_3d/mode", Viewport.SCALING_3D_MODE_BILINEAR)
+		graphics.set_value("rendering", "scaling_3d/scale", 1.0)
+		if graphics.save("user://graphics.cfg") != OK:
+			push_warning("Could not migrate the saved DLSS selection.")
+	if not _saved_dlss_selected(graphics):
 		return
-	# A user may switch back to stock Godot after selecting DLSS in the custom fork.
-	# Clear the fork-only value so the stock renderer never keeps an unknown mode.
-	graphics.set_value("rendering", "scaling_3d/mode", 0)
-	graphics.set_value("rendering", "scaling_3d/scale", 1.0)
-	graphics.set_value("rendering", "anti_aliasing/quality/msaa_3d", 0 if OS.has_feature("linux") else 2)
-	graphics.save("user://graphics.cfg")
-	get_viewport().set("scaling_3d_mode", 0)
-	get_viewport().scaling_3d_scale = 1.0
-	push_warning("Saved DLSS setting is unsupported by this Godot build or active video adapter; restored standard Forward+ scaling.")
+	var dlss_available := RenderingServer.get_current_rendering_method() == "forward_plus" \
+		and _engine_supports_dlss_mode() and _active_renderer_reports_dlss()
+	var viewport := get_viewport()
+	viewport.set("scaling_3d_mode", ClassDB.class_get_integer_constant("Viewport", "SCALING_3D_MODE_DLSS")
+		if dlss_available else Viewport.SCALING_3D_MODE_BILINEAR)
+	viewport.scaling_3d_scale = .67 if dlss_available else 1.0
+	if dlss_available:
+		viewport.msaa_3d = Viewport.MSAA_DISABLED
 
 func _sync_flight_audio() -> void:
 	var flight_audio_active := mode == "playing" and not paused and not AudioServer.is_bus_mute(0)
@@ -1321,6 +1687,19 @@ func _sync_flight_audio() -> void:
 			patrol_rotor_audio.stop()
 
 func _process(delta: float) -> void:
+	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
+	if graphics_quality.adaptive_enabled() and DisplayServer.get_name() != "headless":
+		var window := get_window()
+		var previous_shadow_step := graphics_quality.adaptive_shadow_step
+		var previous_view_step := graphics_quality.adaptive_view_step
+		# Measure wall time so simulation catch-up cannot overstate the actual FPS.
+		graphics_quality.sample_adaptive_frame(window,
+			mode == "playing" and not paused and window.has_focus(), Time.get_ticks_usec(),
+			0.0 if long_view_distance else _configured_view_distance())
+		if previous_view_step != graphics_quality.adaptive_view_step:
+			camera.far = _camera_view_distance()
+		if previous_shadow_step != graphics_quality.adaptive_shadow_step:
+			graphics_quality.apply_sun_shadows(city_sun)
 	if mode == "playing" and not paused:
 		_advance_workshop_shutters(delta)
 	if mode == "playing" and not paused and crash_tow_left > 0.0:
@@ -1331,8 +1710,6 @@ func _process(delta: float) -> void:
 		_pose_bus_doors()
 	if recovery_pull_elapsed > 0.0 and mode == "playing" and not paused:
 		_advance_recovery_pull(delta)
-	if container_jobs.moving() and mode == "playing" and not paused:
-		container_jobs.advance(self, delta)
 	if bucket_jobs.deployed() and mode == "playing" and not paused:
 		bucket_jobs.advance(self, delta)
 	if pancake_rescue.deployed() and mode == "playing" and not paused:
@@ -1378,12 +1755,16 @@ func _process(delta: float) -> void:
 	# Practice rows persist across seasons. Reapply their clearance when real snow settles.
 	if rendered_ground_weather.y <= .01 and weather.snow > .01:
 		work_vehicle_yard.restore_blower_lane(ground_work)
+	if not pending_dozer_snow.is_empty():
+		if weather.season != 4:
+			pending_dozer_snow = PackedByteArray()
+		elif weather.snow >= .12:
+			ground_work.restore_snow(DOZER_SNOW_SAVE_AREA, pending_dozer_snow)
+			pending_dozer_snow = PackedByteArray()
 	ground_work.update(delta, weather.snow)
 	_update_school_plough()
 	_update_meadow_sign()
 	if previous_season != weather.season:
-		if previous_season == 4:
-			_end_skid(true)
 		for winter_attachment in ploughs:
 			winter_attachment.visible = weather.season == 4
 		_set_spreader_active(false)
@@ -1391,40 +1772,47 @@ func _process(delta: float) -> void:
 		previous_season = weather.season
 		for finish in foliage_finishes:
 			var tint: Color = finish.albedo_color
-			if not finish.resource_name.begins_with("Spruce"):
+			if finish.resource_name.begins_with("Spruce"):
+				foliage_finishes[finish].set_shader_parameter("spruce_spring_growth", 1.0 if weather.season == 1 else 0.0)
+			else:
 				match weather.season:
 					1: tint = tint.lerp(Color("#9ab959"),.35)
 					3: tint = tint.lerp(Color("#bd742e"),.72)
 					4: tint = tint.lerp(Color("#acb2a8"),.78)
 			foliage_finishes[finish].set_shader_parameter("leaf_color", tint)
 	var ground_weather := Vector2(weather.wet, weather.snow)
-	if rendered_ground_weather != ground_weather:
+	if rendered_ground_weather.x != ground_weather.x:
 		for surface in ground_finishes:
 			surface.set_shader_parameter("wet", ground_weather.x)
-			surface.set_shader_parameter("snow_cover", ground_weather.y)
 		for surface in quay_railing_finishes:
 			surface.set_shader_parameter("wet", ground_weather.x)
-			surface.set_shader_parameter("snow_cover", ground_weather.y)
 		quay_windsock_finish.set_shader_parameter("wet", ground_weather.x)
 		work_vehicle_yard.drain_iron_finish.set_shader_parameter("wet", ground_weather.x)
 		paving.update_drum_weather(ground_weather.x)
+	if rendered_ground_weather.y != ground_weather.y:
+		for surface in ground_finishes:
+			surface.set_shader_parameter("snow_cover", ground_weather.y)
+		for surface in quay_railing_finishes:
+			surface.set_shader_parameter("snow_cover", ground_weather.y)
 		var rail_snow_depth := smoothstep(.08, .93, ground_weather.y)
-		for snow_cap in quay_railing_snow:
-			snow_cap.visible = rail_snow_depth > 0.0
-			snow_cap.scale.y = maxf(.01, rail_snow_depth)
-			# Thin snow leaves more of the round pipe and its exposed ends visible.
-			var bounds := snow_cap.mesh.get_aabb().size
-			var length := bounds.z
-			# Keep the thinning crest at the tube crown rather than inside the steel.
-			snow_cap.position.y = bounds.x * lerpf(.63, .3782, rail_snow_depth)
-			var retreat := minf(.24, length * .18) * (1.0 - rail_snow_depth)
-			snow_cap.position.z = retreat
-			snow_cap.scale.z = 1.0 - 2.0 * retreat / length
-			snow_cap.scale.x = lerpf(.54, 1.0, rail_snow_depth)
+		var previous_rail_snow_depth := smoothstep(.08, .93, rendered_ground_weather.y)
+		if rendered_ground_weather.y < 0.0 or rail_snow_depth != previous_rail_snow_depth:
+			for snow_cap in quay_railing_snow:
+				snow_cap.visible = rail_snow_depth > 0.0
+				snow_cap.scale.y = maxf(.01, rail_snow_depth)
+				# Thin snow leaves more of the round pipe and its exposed ends visible.
+				var bounds := snow_cap.mesh.get_aabb().size
+				var length := bounds.z
+				# Keep the thinning crest at the tube crown rather than inside the steel.
+				snow_cap.position.y = bounds.x * lerpf(.63, .3782, rail_snow_depth)
+				var retreat := minf(.24, length * .18) * (1.0 - rail_snow_depth)
+				snow_cap.position.z = retreat
+				snow_cap.scale.z = 1.0 - 2.0 * retreat / length
+				snow_cap.scale.x = lerpf(.54, 1.0, rail_snow_depth)
 		asphalt_track_finish.set_shader_parameter("snow_opacity", 1.0 - smoothstep(.05,.7,ground_weather.y))
 		snow_track_finish.set_shader_parameter("snow_opacity", smoothstep(.01,.25,ground_weather.y))
 		sole_finish.set_shader_parameter("snow_opacity", smoothstep(.05,.35,ground_weather.y))
-		rendered_ground_weather = ground_weather
+	rendered_ground_weather = ground_weather
 	if weather.snow <= .01 and sole_marks.visible_instance_count > 0:
 		sole_marks.visible_instance_count = 0
 		sole_cursor = 0
@@ -1434,10 +1822,16 @@ func _process(delta: float) -> void:
 	if rendered_rain != weather.intensity.x:
 		water_finish.set_shader_parameter("rain",weather.intensity.x)
 		rendered_rain = weather.intensity.x
+	# Each sky uniform change invalidates radiance. Keep sub-percent changes in
+	# the simulation and update the sky only when it reaches the next percent.
+	var sky_cover := snappedf(weather.cloud_cover, .01)
+	if sky_cloud_cover != sky_cover:
+		sky_cloud_cover = sky_cover
+		city_env.sky.sky_material.set_shader_parameter("overcast", sky_cover)
 	if rendered_cloud_cover != weather.cloud_cover:
 		rendered_cloud_cover = weather.cloud_cover
-		city_env.sky.sky_material.set_shader_parameter("overcast", rendered_cloud_cover)
 		rally_coupe_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
+		if porsje_glazing: porsje_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
 		if bus_glazing: bus_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
 		if pumper_glazing: pumper_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
 		if multum_glazing: multum_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
@@ -1487,8 +1881,9 @@ func _process(delta: float) -> void:
 			if mouse_gas: tram_gas = 1.0
 			if mouse_brake or brake_pedal_held: tram_brake = 1.0
 		tram.advance(delta, tram_mode == 2, tram_gas, tram_brake)
+		var rail_bodies := tram.rail_bounds()
 		evening_parade.advance(self, delta)
-		tram.update_rolling_sounds(listener.global_position)
+		tram.update_rolling_sounds(listener.global_position, tram_mode > 0)
 		if tram_mode == 2 and tram_driver_exit_requested and tram.open_station() >= 0:
 			_change_seat()
 		if tram_mode != 0: _update_entry_button()
@@ -1510,13 +1905,16 @@ func _process(delta: float) -> void:
 		elif tram_mode > 0 or ferry_passenger:
 			_end_skid()
 		elif walker.visible:
-			_walk(delta)
+			_walk(delta, rail_bodies)
 		elif tipper_tip_elapsed > 0.0 and vehicle_index == TIPPER:
 			_advance_tipper(delta)
 		elif vacuum_elapsed > 0.0 and vehicle_index == VACUUM_TRUCK:
 			_advance_vacuum(delta)
 		else:
-			_drive(delta)
+			_drive(delta, rail_bodies)
+		_advance_loader_bucket(delta)
+		heavy_recovery.advance(delta)
+		hooklift_jobs.advance(delta)
 		speedometer_actor = motion_actor
 		var displacement := star_actor.global_position - before
 		measured_speed = _horizontal_speed(motion_actor.global_position - motion_before, delta)
@@ -1529,15 +1927,18 @@ func _process(delta: float) -> void:
 			work_vehicle_yard.resurface_lane(motion_before, ambulance.global_position,
 				-ambulance.global_basis.z, PavingSite.SCREED)
 			var laid_length := paving.laid + work_vehicle_yard.resurfaced_length
-			for auger: Node3D in paver_augers:
-				auger.rotation.x = fposmod(-laid_length * 2.7, TAU)
-			for flight: Node3D in paver_conveyor:
-				var row := String(flight.name).trim_prefix("PaverConveyor").to_int()
-				var travel := fposmod(row*.145 + .073 + laid_length*.58, 2.03)
-				flight.position.z = 2.763 - travel
-				# Lower flights beneath the bed where the chain turns around.
-				var end_clearance := minf(travel, 2.03-travel)
-				flight.position.y = lerpf(.55,.66,smoothstep(0.0,.07,end_clearance))
+			if laid_length != paver_rendered_length:
+				paver_rendered_length = laid_length
+				var auger_angle := fposmod(-laid_length * 2.7, TAU)
+				for auger: Node3D in paver_augers:
+					auger.rotation.x = auger_angle
+				for flight: Node3D in paver_conveyor:
+					var row := String(flight.name).trim_prefix("PaverConveyor").to_int()
+					var travel := fposmod(row*.145 + .073 + laid_length*.58, 2.03)
+					# Lower flights beneath the bed where the chain turns around.
+					var end_clearance := minf(travel, 2.03-travel)
+					var height := lerpf(.55,.66,smoothstep(0.0,.07,end_clearance))
+					flight.position = Vector3(flight.position.x, height, 2.763 - travel)
 			if before_stage != paving.stage():
 				mission_index = paving.stage()
 				_update_mission_marker()
@@ -1570,23 +1971,29 @@ func _process(delta: float) -> void:
 		if route_timer<=0:
 			_update_route_arrows()
 			route_timer=.3
-		_update_traffic(delta)
-		_update_pedestrians(delta)
+		_update_doctor_response()
+		_update_traffic(delta, rail_bodies)
+		if vehicle_index == DOCTOR_CAR and mission_index == 0 and phone.current_job == DOCTOR_WAIT_FOR_AMBULANCE and _doctor_ambulance_arrived():
+			_refresh_dispatch()
+		_update_pedestrians(delta, rail_bodies)
 		_update_moorings(delta)
 		runaway_duck.advance(self, delta)
-		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, MONSTER_TRUCK, DOCTOR_SUV] and siren_player.playing:
+		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, MONSTER_TRUCK] and siren_player.playing:
 			var pitch_speed := 12.0 if vehicle_index in [FARM_TRACTOR, WHEEL_LOADER] else 8.33 if vehicle_index == PUCH_DAKOTA else 32.0 if vehicle_index == SNOWMOBILE else 250.0 / 3.6
 			if vehicle_index == QUATTRO: pitch_speed = 29.0
 			siren_player.pitch_scale = 0.88 + clampf(absf(speed) / pitch_speed, 0.0, 1.0) * 0.72
 	else:
 		_set_reverse_warning(player_reverse_warning, false)
 		_set_spreader_active(false)
-		ferry_engine.stop()
+		_sync_ferry_engine()
 		_end_skid()
 	_update_traffic_signals(delta)
 	if (lights_on or police_boat_lights_on) and not (calm_mode or steady_player_lights) and mode == "playing" and not paused:
 		light_phase += delta * 3.2
 		_update_emergency_lights()
+	_update_porsje_engine_animation(delta)
+	vehicle_audio.update(self,delta)
+	_update_complaint_flashes(delta)
 	_update_player_high_beams()
 	var entrance_target := -1
 	if mode == "playing" and not paused and walker.visible and tram_mode == 0 and not ferry_passenger and not boating and not phone.handset.is_visible_in_tree():
@@ -1597,7 +2004,9 @@ func _process(delta: float) -> void:
 	shops.update_entrance_picture(entrance_target,walker.position)
 	shops.update_customer(walker.visible and not ferry_passenger and not boating and tram_mode==0,walker.position,mode=="playing" and not paused)
 	var indoors: bool = shops.customer_is_indoors()
-	weather.visible = not indoors and tram_mode != 1
+	# Full-length trams shield their cabins locally, preserving the weather
+	# outside their windows. The legacy fallback has no fitted shelters.
+	weather.visible = not indoors and (tram_mode != 1 or not tram.long_main_bogies.is_empty())
 	var rain_sheltered := indoors or tram_mode != 0
 	if not rain_sheltered:
 		var actor_position := _player_actor().global_position
@@ -1609,10 +2018,16 @@ func _process(delta: float) -> void:
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
 	_update_camera_height_input(delta)
 	_update_camera(delta)
-	if deck_short_parking_view:
+	parked_geometry_lod.update(camera.global_position)
+	if limit_parked_vehicle_view:
 		_update_parked_render_distance(delta)
+	if limit_parked_vehicle_shadows:
+		_update_parked_shadow_distance(delta)
 	weather.position = camera.position + Vector3.UP*8
 	_refresh_status()
+	if capture_start > 0:
+		performance_capture.game_update_usec = Time.get_ticks_usec() - capture_start
+
 
 func _save_checkpoint() -> void:
 	if mode == "complete":
@@ -1623,12 +2038,14 @@ func _save_checkpoint() -> void:
 		road_checkpoint.clear()
 		road_checkpoint = {
 			"vehicle": vehicle_index, "position": ambulance.global_position, "practice": practice_active,
+			"vehicle_sound": sound_on,
 			"crash_tow_left": crash_tow_left,
-			"heading": ambulance.rotation.y, "mission": mission_index,
-			"orbit_height": orbit_height, "walk_camera_height": walk_camera_height,
+			"heading": ambulance.rotation.y, "mission": mission_index, "maybar_chauffeur": true,
+			"porsje_trial": _porsje_trial_active(), "electric_charge_job": true,
+			"heavy_recovery": heavy_recovery.checkpoint(), "hooklift_stage": hooklift_jobs.stage,
 			"sand": Vector2i(excavation_sand.remaining, excavation_sand.delivered),
-			"sand_hauled": excavation_sand.hauled, "tipper_load": tipper_load,
-			"tipper_stockpile": tipper_stockpile,
+			"sand_hauled": excavation_sand.hauled, "loader_gravel": excavation_sand.loader_carrying, "sand_spills": excavation_sand.spill_positions(), "tipper_load": tipper_load,
+			"tipper_stockpile": tipper_stockpile, "tipper_discharged": tipper_discharged,
 			"paved_length": paving.laid, "paving_complete": paving.stage() == 2,
 			"milled_length": work_vehicle_yard.milled_length,
 			"resurfaced_length": work_vehicle_yard.resurfaced_length,
@@ -1641,9 +2058,8 @@ func _save_checkpoint() -> void:
 			"city_vacuum_water": vacuum_water_at_start if vacuum_elapsed > 0.0 and vacuum_at_junction else work_vehicle_yard.city_vacuum_water,
 			"timber_loaded": timber_loaded,
 			"timber_delivered": timber_delivered,
-			"pump_fill": construction_site.pump_fill,
-			"harvest": harvest_landmark.checkpoint(),
-			"blower_lane_complete": blower_lane_complete,
+			"pump_fill": construction_site.pump_fill, "foundation_delivery_kg": foundation_delivery_kg,
+			"blower_lane_complete": blower_lane_complete, "dozer_snow_complete": dozer_snow_complete,
 			"blower_snow_mask": work_vehicle_yard.blower_snow_mask(),
 			"sweeper_job_cleared": street_sweeper.job_cleared,
 			"mill_truck_clearance": work_vehicle_yard.mill_truck_clearance,
@@ -1653,21 +2069,12 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
-		var road_damage := street_signals.damaged_furniture()
-		if not road_damage.is_empty():
-			road_checkpoint["road_damage"] = road_damage
-		if mobile_crane.working and not mobile_crane.delivered:
-			road_checkpoint["crane_lift"] = mobile_crane.checkpoint()
-		if warehouse.forklift_job:
-			road_checkpoint["warehouse_job"] = warehouse.job_checkpoint()
-		if vehicle_index == CONTAINER_TRUCK and not boating and tram_mode == 0:
-			var container_stage := container_jobs.checkpoint_stage()
-			if not container_stage.is_empty():
-				road_checkpoint["container_job"] = container_stage
-		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
-			var bucket_job := bucket_jobs.checkpoint_job()
-			if bucket_job >= 0:
-				road_checkpoint["bucket_job"] = bucket_job
+		if vehicle_index == DOCTOR_CAR and mission_index == 0 and not free_drive and doctor_ambulance_requested:
+			road_checkpoint["doctor_ambulance_requested"] = true
+		if weather.season == 4:
+			road_checkpoint["dozer_snow_pixels"] = ground_work.save_snow(DOZER_SNOW_SAVE_AREA) if pending_dozer_snow.is_empty() else pending_dozer_snow
+		if vehicle_index != MIXER_TRUCK and vehicle_progress.get(MIXER_TRUCK, 0) == 1:
+			road_checkpoint["parked_mixer"] = parked_cars[MIXER_TRUCK].transform
 		if recovery_pull_elapsed > 0.0 and vehicle_index == RECOVERY and not walker.visible and not toy_recovery.active():
 			road_checkpoint["recovery_pull_elapsed"] = recovery_pull_elapsed
 		if ground_work.meadow_pixels > 0:
@@ -1703,14 +2110,20 @@ func _save_checkpoint() -> void:
 				road_checkpoint["map_goal_number"] = map_goal_address.number
 			if not map_goal_heading.is_zero_approx():
 				road_checkpoint["map_goal_heading"] = map_goal_heading
+		if semitrailer and is_instance_valid(semitrailer.hitch):
+			var trailer_hitch := semitrailer.hitch
+			if not ambulance.visible:
+				trailer_hitch = parked_cars[vehicle_index].find_child("Trailer articulation", true, false) as Node3D
+			if is_instance_valid(trailer_hitch):
+				road_checkpoint["trailer_angle"] = trailer_hitch.rotation.y
 		road_checkpoint["civilian_launch_transform"] = civilian_launch_pose if police_boating else launch.transform
 		if police_patrol_stage > 0:
 			road_checkpoint["police_patrol_stage"] = police_patrol_stage
 		if tram_mode != 0:
 			road_checkpoint["tram"] = {
 				"mode": tram_mode, "distance": tram.distance, "next_stop": tram.next_stop,
+				"route_version": 1 if tram.long_main_bogies.is_empty() else 2,
 				"dwell": tram.dwell, "velocity": tram.velocity, "parked": not ambulance.visible,
-				"full_length": tram.full_main != null,
 				"driver_exit_requested": tram_driver_exit_requested
 			}
 		elif operating_excavator:
@@ -1721,6 +2134,8 @@ func _save_checkpoint() -> void:
 		elif boating:
 			road_checkpoint["launch_transform"] = launch.transform
 			road_checkpoint["police_boating"] = police_boating
+			if boat_cab_view:
+				road_checkpoint["boat_cab_view"] = true
 		elif walker.visible:
 			road_checkpoint["carried_parcel_leg"] = carried_parcel_leg
 			road_checkpoint["walk_position"] = walker.position
@@ -1732,6 +2147,8 @@ func _save_checkpoint() -> void:
 			if ferry_passenger:
 				road_checkpoint["ferry_time"] = _ferry_clock()
 				road_checkpoint["exit_at_landing"] = ferry_exit_requested
+		if harvest_landmark.driving or not harvest_landmark.harvested.is_empty():
+			road_checkpoint["kornvik_harvest"] = harvest_landmark.checkpoint()
 		road_checkpoint["quests"] = {
 			"shoe": shoe_quest, "cat": cat_quest, "shoe_owner": shoe_owner.position,
 			"cat_owner": cat_owner.position, "lost_cat": lost_cat.position,
@@ -1739,7 +2156,7 @@ func _save_checkpoint() -> void:
 		}
 		_save_preferences()
 
-func _finish_quit(save_checkpoint := true) -> void:
+func _finish_quit(save_checkpoint := true, exit_code := 0) -> void:
 	if save_checkpoint:
 		_save_checkpoint()
 	var tree := get_tree()
@@ -1749,7 +2166,7 @@ func _finish_quit(save_checkpoint := true) -> void:
 		player.stop()
 	for player in find_children("*", "AudioStreamPlayer3D", true, false):
 		player.stop()
-	tree.create_timer(maxf(.4, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix())).timeout.connect(tree.quit)
+	tree.create_timer(maxf(.4, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix())).timeout.connect(tree.quit.bind(exit_code))
 	queue_free()
 
 func _dialog_quit_key(event: InputEvent, dialog: Window) -> void:
@@ -1788,15 +2205,17 @@ func _look_around(motion: Vector2) -> void:
 		passenger_look.x = wrapf(passenger_look.x - motion.x * .007, -PI, PI)
 		passenger_look.y = clampf(passenger_look.y - motion.y * .006, -1.1, 1.1)
 		return
-	if cockpit_view and not walker.visible and not boating and tram_mode==0:
+	if (tram_mode == 2 and tram_cab_view) or (harvest_landmark.driving and harvest_landmark.cab_view) \
+			or (boating and boat_cab_view) \
+			or (cockpit_view and not walker.visible and not boating and tram_mode == 0):
 		cockpit_look.x = clampf(cockpit_look.x-motion.x*.007,-1.4,1.4)
 		cockpit_look.y = clampf(cockpit_look.y-motion.y*.006,-.45,.52)
 		return
 	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger or operating_excavator):
-		walk_camera_height = clampf(walk_camera_height + motion.y * .022, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
+		walk_camera_height = clampf(walk_camera_height + motion.y*.022, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 		return
 	orbit_angle -= motion.x*.007
-	orbit_height = clampf(orbit_height+motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
+	orbit_height = clampf(orbit_height + motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
 func _on_gamepad_connection_changed(device: int, connected: bool) -> void:
 	if connected or device != active_gamepad:
@@ -1993,6 +2412,8 @@ func _notification(what: int) -> void:
 		if evening_parade.hunting:
 			evening_parade.refresh_signs(self)
 		_refresh_settings_language()
+		tram.refresh_destination_displays()
+		tram.refresh_destination_displays(true)
 		if bubble_time > 0 and not speech_key.is_empty() and speech_locale != TranslationServer.get_locale():
 			_say(greeting.get_parent(), speech_key, speech_clip)
 		_translate_boule_controls()
@@ -2060,6 +2481,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		match event.keycode:
 			KEY_H: _honk()
+			KEY_L: _flash_headlights()
 			KEY_F4:
 				if horn_f4: _honk()
 			KEY_F, KEY_F3:
@@ -2222,11 +2644,41 @@ func _radio_announcement_target_gain() -> float:
 	return radio_announcement_gain_db - (18.0 if phone.job_voice.playing else 0.0)
 
 func _honk() -> void:
-	if not _world_controls_available() or (walker.visible and not boating and tram_mode == 0) or tram_mode == 1 or horn.playing: return
-	horn.stream = load("res://audio/horn_%s.wav" % ("tram" if tram_mode == 2 else "motorboat" if boating else HORNS[vehicle_index] if vehicle_index < HORNS.size() else "recovery"))
+	var driving_combine := harvest_landmark.driving
+	var driving_forklift := is_instance_valid(warehouse) and warehouse.forklift_job
+	if not _world_controls_available() or ((driving_forklift or driving_combine) and not _forklift_controls_available()) or tram_mode == 1 or horn.playing:
+		return
+	if walker.visible and not scooter.visible and not boating and tram_mode == 0 and not driving_forklift and not driving_combine:
+		return
+	var voice: String
+	if tram_mode==2: voice="res://audio/horn_tram.wav"
+	elif boating: voice="res://audio/horn_police_boat.wav" if police_boating else "res://audio/horn_motorboat.wav"
+	elif scooter.visible: voice=vehicle_audio.profile("scooter").horn
+	elif driving_combine: voice=vehicle_audio.profile("combine").horn
+	elif operating_excavator: voice="res://audio/horn_excavator.wav"
+	elif driving_forklift: voice=vehicle_audio.profile("warehouse_forklift").horn
+	else: voice=vehicle_audio.profile(VEHICLE_SCENES_ALL[vehicle_index],vehicle_index).horn
+	horn.stream=load(voice)
 	horn.play()
-	if not boating and tram_mode == 0:
+	if not boating and tram_mode == 0 and not driving_forklift and not driving_combine:
 		evening_parade.honk(self, ambulance.global_position)
+
+func _update_flight_displays(readouts: Array[Label3D], ground_speed: float, height: float) -> void:
+	_update_flight_attitude(readouts[0].get_parent())
+	var speed_text := tr("%d km/h") % roundi(ground_speed * 3.6)
+	var height_text := "%d m" % roundi(height)
+	if readouts[0].text != speed_text:
+		readouts[0].text = speed_text
+	if readouts[1].text != height_text:
+		readouts[1].text = height_text
+
+
+func _update_flight_attitude(model: Node3D) -> void:
+	var panel := model.get_node("Flight attitude glass") as MeshInstance3D
+	var attitude := panel.material_override as ShaderMaterial
+	var aircraft_up := model.global_basis.orthonormalized().transposed() * Vector3.UP
+	attitude.set_shader_parameter("aircraft_up", aircraft_up)
+
 
 func _update_patrol(delta: float) -> void:
 	var angular_speed := .115
@@ -2243,6 +2695,10 @@ func _update_patrol(delta: float) -> void:
 	var tangent := Vector3(74 * cos(a), 4 * cos(2 * a) - descent_slope, dz)
 	var horizontal_speed := Vector2(tangent.x, tangent.z).length()
 	tangent.y = clampf(tangent.y, -.18 * horizontal_speed, .18 * horizontal_speed)
+	var pace := inverse_lerp(37.0, 74.0, horizontal_speed)
+	var climb := maxf(0.0, tangent.y / horizontal_speed) / .18
+	patrol_rotor_audio.pitch_scale = .97 + .05 * pace + .02 * climb
+	patrol_rotor_audio.volume_db = -13.0 + 1.5 * pace + 2.0 * climb
 	# The Blender nose faces -Y, imported as local +Z.
 	helicopter.look_at(helicopter.position+tangent,Vector3.UP,true)
 	var acceleration := Vector3(-74*sin(a), 0, -37*cos(a)) * angular_speed * angular_speed
@@ -2252,6 +2708,10 @@ func _update_patrol(delta: float) -> void:
 	main_rotor.rotate_y(delta*28)
 	tail_rotor.rotate_x(delta*52)
 	medical_helicopter.advance(delta)
+	_update_flight_displays(patrol_flight_readouts, horizontal_speed * angular_speed,
+		helicopter.position.y - HOSPITAL_HELIPAD.y)
+	_update_flight_displays(medical_flight_readouts, medical_helicopter.horizontal_speed,
+		medical_helicopter.position.y - HOSPITAL_HELIPAD.y)
 
 func _drive_launch(delta: float) -> void:
 	var controls_available := _world_controls_available()
@@ -2282,7 +2742,7 @@ func _drive_launch(delta: float) -> void:
 		target = (5.0 if gentle_driving else 9.0) * gas_strength
 	var thrust := 1275.0
 	if brake:
-		thrust = 2890.0 * brake_strength
+		thrust = LAUNCH_BRAKE_FORCE * brake_strength
 	elif gas:
 		thrust *= gas_strength
 	launch_speed = move_toward(launch_speed, target, delta * thrust / Mass.LAUNCH_KG)
@@ -2309,13 +2769,24 @@ func _drive_launch(delta: float) -> void:
 	var next := launch.position+heading*launch_speed*delta
 	var bounded := Vector3(clampf(next.x, west_limit, LAUNCH_CHANNEL.end.x), -.94+.026*sin(wave_time*1.7), clampf(next.z, north_limit, LAUNCH_CHANNEL.end.y))
 	if absf(next.x-bounded.x)+absf(next.z-bounded.z)>.0001: launch_speed=0
-	if _launch_obstacle_overlap(bounded, launch.rotation.y) > _launch_obstacle_overlap(launch.position, previous_yaw) + .0001:
-		bounded.x = launch.position.x
-		bounded.z = launch.position.z
+	var overlap_before := _launch_obstacle_overlap(launch.position, previous_yaw)
+	if _launch_obstacle_overlap(bounded, launch.rotation.y) > overlap_before + .0001:
+		# A pier may block the steering angle while leaving room to move straight.
 		launch.rotation.y = previous_yaw
-		launch_speed = 0.0
+		var straight := launch.position + Vector3.FORWARD.rotated(Vector3.UP, previous_yaw) * launch_speed * delta
+		bounded.x = clampf(straight.x, west_limit, LAUNCH_CHANNEL.end.x)
+		bounded.z = clampf(straight.z, north_limit, LAUNCH_CHANNEL.end.y)
+		if _launch_obstacle_overlap(bounded, previous_yaw) > overlap_before + .0001 \
+				or absf(straight.x - bounded.x) + absf(straight.z - bounded.z) > .0001:
+			bounded.x = launch.position.x
+			bounded.z = launch.position.z
+			launch_speed = 0.0
 	var engine_load := brake_strength * .55 if reverse_requested else gas_strength if gas and not brake else 0.0
-	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, 0.8 + engine_load * .85, delta * 1.5)
+	if not police_boating:
+		launch_engine_rpm = move_toward(launch_engine_rpm, lerpf(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, engine_load), delta * 5200.0)
+	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, (.64 + engine_load * .58) if police_boating else (0.8 + engine_load * .85), delta * 1.5)
+	if police_boating:
+		siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-11.0, -6.0, engine_load), delta * 16.0)
 	launch.position=bounded
 	launch_steering_roll = lerpf(launch_steering_roll,-turn*absf(launch_speed)*.012,1-exp(-3*delta))
 	launch.rotation.z = launch_steering_roll
@@ -2332,6 +2803,17 @@ func _set_launch_thrust(thrust: float) -> void:
 	launch_propeller_thrust = thrust
 	if launch_throttle:
 		launch_throttle.rotation.x = 0.0 if police_boating else thrust * .72
+	var load_strength := absf(thrust)
+	if not boating or paused or mode != "playing" or load_strength <= .02:
+		launch_wash.stop()
+		return
+	launch_wash.global_position = launch.to_global(Vector3(0, -.4, POLICE_HULL_STERN_Z + .13)) \
+		if police_boating else launch_propeller.global_position
+	var base_pitch := .88 if police_boating else 1.08
+	launch_wash.pitch_scale = base_pitch + .22 * load_strength
+	launch_wash.volume_db = lerpf(-39.0, -14.0, load_strength)
+	if not launch_wash.playing:
+		launch_wash.play()
 
 func _launch_footprint(position_on_water: Vector3, yaw: float, civilian := false) -> Rect2:
 	# Project the hull's width and length onto the pier axes.
@@ -2386,14 +2868,16 @@ func _parcel_load() -> Vector2:
 	return load
 
 func _vehicle_payload() -> float:
-	if vehicle_index == CONTAINER_TRUCK and container_jobs.stage == container_jobs.Stage.DELIVERY:
-		return 2800.0
+	if vehicle_index == PETERBILD and not free_drive:
+		return PETERBILD_FREIGHT_MASS[clampi(mission_index, 0, PETERBILD_FREIGHT_MASS.size() - 1)]
+	if vehicle_index == HEAVY_RECOVERY: return heavy_recovery.payload()
+	if vehicle_index == HOOKLIFT_TRUCK: return HookliftJobs.PAYLOAD if hooklift_jobs.stage == 1 else 0.0
 	if vehicle_index == TIMBER_TRUCK:
 		return 0.0 if timber_delivered else 4400.0 if timber_loaded else 3800.0
 	if vehicle_index == MIXER_TRUCK:
 		return 4800.0 if mission_index == 1 else 0.0
 	if vehicle_index == TIPPER:
-		return 500.0 * tipper_load
+		return 500.0 * tipper_load * (1.0 - tipper_discharged)
 	if vehicle_index == 0 and not free_drive and mission_index == 1:
 		return 75.0
 	if vehicle_index == ICE_CREAM and crate_stage == CrateStage.IN_VAN: return 4.0
@@ -2405,6 +2889,8 @@ func _vehicle_payload() -> float:
 		return 1380.0
 	if not free_drive and vehicle_index == TAXI and taxi_leg % 2 == 1:
 		return 35.0 if _school_fare(taxi_leg) else 75.0
+	if not free_drive and vehicle_index == MAYBAR and mission_index == 1:
+		return 75.0
 	if not free_drive and vehicle_index == BUS and bus_leg % 2 == 1:
 		return 6 * 75.0
 	if vehicle_index == REFUSE and not free_drive and mission_index < 3:
@@ -2438,14 +2924,19 @@ func _road_coverage() -> Vector2:
 	return coverage / contact_count
 
 func _road_top_speed() -> float:
-	if vehicle_index == BUCKET_TRUCK: return 5.5 if gentle_driving else 10.0
+	if vehicle_index == POLICE_MOTORCYCLE:
+		return (30.0 if gentle_driving else 100.0) / 3.6
+	if vehicle_index == PORSJE_917:
+		if _porsje_trial_active(): return (30.0 if gentle_driving else 45.0) / 3.6
+		return (30.0 if gentle_driving else 320.0) / 3.6
+	if vehicle_index in [HEAVY_RECOVERY, HOOKLIFT_TRUCK]: return 5.5 if gentle_driving else 12.0
 	if vehicle_index == MIXER_TRUCK:
 		return 5.5 if gentle_driving else 12.0
 	if vehicle_index in [PAVER, ROAD_MILL]:
 		return 2.3
 	if vehicle_index == SWEEPER:
 		return 4.5
-	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, CONTAINER_TRUCK]:
+	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]:
 		return 8.0
 	if vehicle_index == SNOW_BLOWER:
 		return 4.5
@@ -2457,24 +2948,27 @@ func _road_top_speed() -> float:
 		return A_TRACTOR_LIMIT
 	if gentle_driving or vehicle_index in [PUCH_DAKOTA, SHOPPER, HUNTSMAN]:
 		return (90.0 if free_drive and vehicle_index in [PORSCHE, GULLWING, AVENTARO, TURBO_86] else 30.0) / 3.6
-	var top_speed := 250.0 / 3.6 if vehicle_index in [3, XC60_POLICE] else 11.0
+	var top_speed := 250.0 / 3.6 if vehicle_index in [3, XC60_POLICE, DOCTOR_CAR] else 11.0
 	if vehicle_index >= 6 and vehicle_index <= SNOWMOBILE:
 		top_speed = ROAD_BASE_SPEEDS[vehicle_index - 6]
 	if vehicle_index == QUATTRO:
 		top_speed = 22.0
-	if vehicle_index in [GULLWING, AVENTARO, TURBO_86]:
+	if vehicle_index in [GULLWING, AVENTARO, TURBO_86, MAYBAR]:
 		return 250.0 / 3.6
 	return top_speed * (6.0 if vehicle_index == PORSCHE else 2.0)
 
-var road_engine_load := 0.0
-
-func _drive(delta: float) -> void:
+func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	road_engine_load = 0.0
+	road_engine_grade = 0.0
+	road_contact_speed = 0.0
+	if (vehicle_index == HEAVY_RECOVERY and heavy_recovery.elapsed > 0.0) or hooklift_jobs.working:
+		speed = 0.0
+		return
 	if crash_tow_left > 0.0:
 		return
 	if cushion_party.flight > 0.0:
 		return
-	if pancake_rescue.deployed() or bucket_jobs.deployed() or container_jobs.moving():
+	if pancake_rescue.deployed() or bucket_jobs.deployed():
 		return
 	if pump_boom and pump_boom.blocks_driving():
 		if _forklift_controls_available():
@@ -2538,21 +3032,35 @@ func _drive(delta: float) -> void:
 	if not _world_controls_available() or paint_menu.visible:
 		throttle = 0.0
 		steer_input = 0.0
-	if bus_door_time > 0.0:
-		if not is_zero_approx(throttle):
-			# Reverse an opening door at its current angle or start closing a fully open door.
-			bus_door_time = minf(minf(bus_door_time, BUS_DOOR_CYCLE - bus_door_time), BUS_DOOR_SWING_TIME)
-			_pose_bus_doors()
-		if bus_door_time > 0.0:
-			speed = 0.0
-			_update_road_speed_needles(0.0)
-			if player_brake_lens:
-				_set_rear_lights(player_brake_lens, true)
-			return
+	if road_brake_hinge and vehicle_index == MOWER:
+		road_brake_hinge.rotation.x = move_toward(road_brake_hinge.rotation.x, maxf(-throttle, 0.0) * .28, delta * 2.8)
+		road_accelerator_hinge.rotation.x = move_toward(road_accelerator_hinge.rotation.x, maxf(throttle, 0.0) * .28, delta * 2.8)
+		if road_driver.visible:
+			_pose_mower_pedal_foot(delta)
+	elif road_brake_hinge:
+		road_brake_hinge.rotation.x = move_toward(road_brake_hinge.rotation.x, minf(throttle, 0.0) * .065, delta * 1.4)
+		var gas_travel := .11 if vehicle_index == SPORT_SEDAN else -.11
+		road_accelerator_hinge.rotation.x = move_toward(road_accelerator_hinge.rotation.x, maxf(throttle, 0.0) * gas_travel, delta * 1.4)
+		if road_driver.visible:
+			if vehicle_index == FARM_TRACTOR:
+				_pose_driver_pedal_foot("AlmaTractorLegs" if play_as_alma else "AxelTractorLegs", "Outer brake pedal pad", delta)
+			elif vehicle_index == MULTUM:
+				_pose_driver_pedal_foot("Alma Multum legs" if play_as_alma else "Multum driver legs", "Brake pedal pad", delta)
+			elif vehicle_index == DAM_PICKUP:
+				_pose_driver_pedal_foot("Alma pickup legs" if play_as_alma else "Pickup driver legs", "Brake pedal pad", delta)
+			elif vehicle_index in [MATREX, AIRSTRIM]:
+				_pose_driver_pedal_foot("Matrex driver legs", "Brake pedal pad", delta)
+	if bus_door_time > 0.0 and (not is_zero_approx(throttle) or absf(speed) > .2):
+		bus_door_time = 0.0
+		_pose_bus_doors()
 	var road_cover := _road_coverage()
 	var road_snow := road_cover.x * (1.0-.55*road_cover.y)
 	var winter_tyres: bool = VEHICLE_SCENES_ALL[vehicle_index] in winter_tyre_models
 	var max_speed := _road_top_speed()
+	if gentle_driving and vehicle_index == HOOKLIFT_TRUCK and not free_drive and hooklift_jobs.stage == 1 \
+			and HookliftJobs.YARD.has_point(Vector2(ambulance.position.x, ambulance.position.z)):
+		# Leave room to coast to a stop when a player releases a full-strength touch pedal.
+		max_speed = minf(max_speed, 2.4)
 	if gentle_driving and vehicle_index == ROAD_MILL and not free_drive and mission_index == 0 \
 			and MILL_PARCEL_DEPARTURE.has_point(Vector2(ambulance.position.x, ambulance.position.z)):
 		var yard_pace := lerpf(.53, .27, smoothstep(.42, 1.0, absf(steer_input)))
@@ -2563,6 +3071,8 @@ func _drive(delta: float) -> void:
 	var acceleration := lerpf(8.0, 2.3, clampf(speed / (250.0 / 3.6), 0.0, 1.0)) if vehicle_index in [3, XC60_POLICE] else 7.2
 	if vehicle_index >= 6 and vehicle_index <= SNOWMOBILE:
 		acceleration = [7.8, 2.2, 1.8, 10.0, 2.6, 5.2][vehicle_index-6]
+	if vehicle_index == PORSJE_917:
+		acceleration = lerpf(10.0,3.8,clampf(absf(speed)/(320.0/3.6),0.0,1.0))
 	if vehicle_index == QUATTRO:
 		# The all-wheel-drive launch retains grip on wet roads. Snow still
 		# limits the traction that the tyres can transmit to the ground.
@@ -2589,22 +3099,9 @@ func _drive(delta: float) -> void:
 		brake_held = true
 	elif throttle >= 0.0:
 		brake_held = false
+	road_engine_load = 0.0 if brake_held else absf(throttle)
 	var previous_speed := speed
-	var empty_mass := Mass.for_model(VEHICLE_SCENES_ALL[vehicle_index])
-	if vehicle_index == AIRSTRIM:
-		empty_mass += 3100.0
-	if vehicle_index == ROAD_MARKER:
-		empty_mass = 13200.0
-	elif vehicle_index == VACUUM_TRUCK:
-		empty_mass = 16400.0
-	elif vehicle_index == SNOW_BLOWER:
-		empty_mass = 8900.0
-	elif vehicle_index == TIMBER_TRUCK:
-		empty_mass = 14000.0
-	elif vehicle_index == PUMP_TRUCK:
-		empty_mass = 31000.0
-	elif vehicle_index == CONTAINER_TRUCK:
-		empty_mass = 12500.0
+	var empty_mass := Mass.for_road_vehicle(VEHICLE_SCENES_ALL[vehicle_index],vehicle_index)
 	var load_mass := _vehicle_payload()
 	var response := Mass.road_response(empty_mass, load_mass)
 	var paving_grip := paving.road_grip_at(ambulance.global_position)
@@ -2618,15 +3115,23 @@ func _drive(delta: float) -> void:
 		speed = move_toward(speed, throttle * minf(max_speed, 1.8 if gentle_driving else 4.0), 3.0 * tyre_traction * response * delta)
 	else:
 		var target_speed := 0.0 if speed < 0.0 else throttle * max_speed
+		if gentle_driving and vehicle_index == MIXER_TRUCK and not free_drive and mission_index < 2:
+			var bay := ConcretePlant.LOAD_STOP if mission_index == 0 else ConstructionSite.MIXER_DELIVERY_STOP
+			if ambulance.position.distance_squared_to(bay) < 16.0 * 16.0:
+				target_speed = minf(target_speed, 2.4)
 		speed = move_toward(speed, target_speed, acceleration * response * delta)
 	steering = move_toward(steering, steer_input, (2.0 if gentle_driving else 3.4) * delta)
+	if vehicle_index == BULLDOZER and dozer_grips.size() == 2:
+		var drive_lever := dozer_grips[0].get_parent_node_3d()
+		drive_lever.rotation.x = move_toward(drive_lever.rotation.x, -throttle * .15, delta * 2.4)
+		drive_lever.rotation.z = -steering * .18
+		_pose_dozer_hands()
 	if cabin_wheel:
-		var angle := deg_to_rad(33.0) if vehicle_index in [SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN] else 1.2
+		var angle := deg_to_rad(33.0) if vehicle_index in [SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
 		cabin_wheel.basis = cabin_wheel_rest_basis * Basis(cabin_wheel_axis,-steering*angle)
 		_pose_driver_arms()
 	if is_instance_valid(loader_articulation):
 		_pose_loader_steering()
-	road_engine_load = absf(throttle) if not brake_held else 0.0
 	for knuckle in front_knuckles:
 		var wheel_angle := steering * deg_to_rad(33.0)
 		if vehicle_index == SHOPPER:
@@ -2634,9 +3139,12 @@ func _drive(delta: float) -> void:
 			var side_offset := ambulance.to_local(knuckle.global_position).x
 			var tangent := tan(wheel_angle)
 			wheel_angle = atan2(1.61 * tangent, 1.61 - side_offset * tangent)
+		if vehicle_index == HEAVY_RECOVERY and ambulance.to_local(knuckle.global_position).z > -2.5:
+			wheel_angle = atan(tan(wheel_angle) * .75)
 		if vehicle_index == PUMP_TRUCK and knuckle.position.z > -1.0:
 			wheel_angle = atan(tan(wheel_angle) * .55)
 		knuckle.rotation.y = -wheel_angle
+	_update_porsje_steering_links()
 	driving_controls.set_controls(steering, throttle > 0, brake_held, throttle < 0 and not brake_held)
 	var wheelbase: float = VEHICLE_WHEELBASES[vehicle_index]
 	var yaw_rate := speed * tan(steering * deg_to_rad(33.0)) / wheelbase
@@ -2670,20 +3178,32 @@ func _drive(delta: float) -> void:
 			extent = previous_extent
 			break
 	var parked_bounds := _visible_parked_bounds()
-	var obstacles := _road_obstacles(parked_bounds)
 	# At walking pace the bumper stops against the post. Stronger impacts can topple it.
 	var can_break_post := allow_crashes and absf(speed) >= 1.5
-	if can_break_post:
-		for head in street_signals.breakable_masts + street_signals.breakable_furniture:
-			if not head.get("broken", false):
-				for bounds: AABB in head.get("supports", [head.bounds]):
-					obstacles.erase(bounds)
+	var shared_obstacles: Array[AABB] = []
+	var reuse_full_search := false
 	if not extent.is_equal_approx(previous_extent):
-		var turn_obstacles := obstacles.duplicate()
+		var turn_center := ambulance.position
+		var turn_area := Rect2(Vector2(turn_center.x, turn_center.z) - extent, extent * 2.0)
+		# If an indexed array shrank, reuse one full search for turning and movement.
+		reuse_full_search = building_bounds.size() < walking_building_count \
+			or roadside_solids.size() < walking_roadside_count
+		if reuse_full_search:
+			shared_obstacles = _road_obstacles(parked_bounds, null, Rect2(), rail_bodies)
+		var turn_obstacles := shared_obstacles.duplicate() if reuse_full_search \
+			else _road_obstacles(parked_bounds, null, turn_area, rail_bodies)
+		if can_break_post:
+			street_signals.remove_breakable_supports(turn_obstacles)
 		for item in traffic_data:
 			turn_obstacles.append(_traffic_bounds(item))
-		for obstacle in turn_obstacles:
-			var turn_overlap := _vehicle_overlap_depth(obstacle, extent, ambulance.basis)
+		var turn_basis := ambulance.basis
+		for obstacle: AABB in turn_obstacles:
+			var end := obstacle.end
+			# The world axes must overlap before the oriented footprint can overlap.
+			if minf(turn_center.x - obstacle.position.x, end.x - turn_center.x) + extent.x <= .00001 \
+					or minf(turn_center.z - obstacle.position.z, end.z - turn_center.z) + extent.y <= .00001:
+				continue
+			var turn_overlap := _vehicle_overlap_depth(obstacle, extent, turn_basis)
 			if turn_overlap <= .00001:
 				continue
 			if turn_overlap > _vehicle_overlap_depth(obstacle, previous_extent, previous_pose.basis) + .00001:
@@ -2693,7 +3213,10 @@ func _drive(delta: float) -> void:
 	if ambulance.global_transform.basis != previous_pose.basis:
 		var reach := maxf(front_reach, rear_reach)
 		var corner_radius := Vector2(player_half_size.x, reach).length()
-		for trunk in trunks:
+		var turn_origin := Vector2(ambulance.position.x, ambulance.position.z)
+		var turn_area := Rect2(turn_origin, Vector2.ZERO).grow(corner_radius + .001)
+		for index: int in _trunk_slots_in_area(turn_area):
+			var trunk := trunks[index]
 			var center := Vector3(trunk.x, ambulance.position.y, trunk.z)
 			if center.distance_squared_to(ambulance.position) > (corner_radius + trunk.y) ** 2:
 				continue
@@ -2708,10 +3231,12 @@ func _drive(delta: float) -> void:
 	var approach := forward if is_zero_approx(speed) else travel_direction
 	var responding := _player_emergency_response()
 	var signal_gap := street_signals.red_clearance(ambulance.position,approach,leading_reach,false,false,responding)
-	var queue_gap := street_signals.junction_queue_gap(ambulance.position, approach, leading_reach,
-		front_reach + rear_reach, player_half_size.x, _junction_vehicle_obstacles(ambulance, parked_bounds), null, 0.0, responding)
+	var queue_gap := INF
+	if street_signals.has_junction_approach(ambulance.position):
+		queue_gap = street_signals.junction_queue_gap(ambulance.position, approach, leading_reach,
+			front_reach + rear_reach, player_half_size.x, _junction_vehicle_obstacles(ambulance, parked_bounds), null, 0.0, responding)
 	queue_gap = minf(queue_gap, street_signals.road_rail_clearance(
-		ambulance.position, approach, leading_reach, tram.rail_bounds()))
+		ambulance.position, approach, leading_reach, tram.rail_bounds() if rail_bodies.is_empty() else rail_bodies))
 	if responding and vehicle_index != LADDER_TRUCK and siren_player.playing:
 		var traffic_gap := queue_gap
 		for item in traffic_data:
@@ -2757,12 +3282,31 @@ func _drive(delta: float) -> void:
 	var road_half := Vector2(player_half_size.x, (front_reach + rear_reach) * .5)
 	var road_center := ambulance.position + forward * ((front_reach - rear_reach) * .5)
 	var lookahead := ambulance.position + travel_direction * (1.0 + speed*speed/10.0 + absf(speed)*delta)
+	# The lookahead encloses the shorter movement after braking. Allow for the
+	# complete rotated footprint, parking margin and road-mill conveyor margin.
+	var sweep_radius := maxf(Vector2(player_half_size.x + .35,
+		maxf(front_reach, rear_reach) + .35).length(), maxf(mill_truck_margin.x, mill_truck_margin.z) + .35) + .001
+	var origin_xz := Vector2(ambulance.position.x, ambulance.position.z)
+	var lookahead_xz := Vector2(lookahead.x, lookahead.z)
+	var sweep_bounds := Rect2(origin_xz.min(lookahead_xz), (origin_xz - lookahead_xz).abs()).grow(sweep_radius)
+	if vehicle_index == BULLDOZER:
+		sweep_bounds = _dozer_sweep_bounds(lookahead - ambulance.position, .351)
+	var obstacles := shared_obstacles if reuse_full_search else _road_obstacles(parked_bounds, null, sweep_bounds, rail_bodies)
+	if can_break_post:
+		street_signals.remove_breakable_supports(obstacles)
+	var road_obstacles: Array[AABB] = []
+	for obstacle in obstacles:
+		if sweep_bounds.intersects(Rect2(Vector2(obstacle.position.x, obstacle.position.z),
+				Vector2(obstacle.size.x, obstacle.size.z)), true):
+			road_obstacles.append(obstacle)
 	var angled_traffic_gap := INF
 	if not allow_crashes and not travel_direction.is_zero_approx():
 		# Leave a visible gap in assisted mode, including when reversing.
-		var hazards := obstacles.duplicate()
-		for trunk in trunks:
-			hazards.append(AABB(Vector3(trunk.x-trunk.y,-2,trunk.z-trunk.y),Vector3(2*trunk.y,6,2*trunk.y)))
+		var hazards := road_obstacles.duplicate()
+		for index: int in _trunk_slots_in_area(sweep_bounds):
+			var bounds := trunk_bounds[index]
+			if sweep_bounds.intersects(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), true):
+				hazards.append(bounds)
 		# Allow tight manoeuvres at parking speed. The solid collision sweeps below still apply.
 		var guard_margin := .35
 		if absf(steer_input) > .15:
@@ -2850,8 +3394,23 @@ func _drive(delta: float) -> void:
 	# clears the bumper corners when passing diagonally beside a tree.
 	var travel_sign := signf(step.dot(forward))
 	var crash_impact := 0.0
-	for trunk in trunks:
-		if not is_zero_approx(snow_slip_angle):
+	var sliding := not is_zero_approx(snow_slip_angle)
+	var road_position := Vector2(ambulance.global_position.x, ambulance.global_position.z)
+	var world_to_vehicle := ambulance.global_transform.affine_inverse()
+	var trunk_sweep_radius := INF
+	if ambulance.global_basis.y == Vector3.UP:
+		# Enclose the swept bumper corners before adding each trunk's radius.
+		trunk_sweep_radius = Vector2(player_half_size.x, leading_reach + step.length()).length() + .001
+	var trunk_area := Rect2()
+	if sliding:
+		var step_xz := Vector2(step.x, step.z)
+		trunk_area = Rect2(road_position + step_xz.min(Vector2.ZERO), step_xz.abs())
+		trunk_area = Rect2(trunk_area.position - extent, trunk_area.size + extent * 2.0).grow(.001)
+	elif is_finite(trunk_sweep_radius):
+		trunk_area = Rect2(road_position, Vector2.ZERO).grow(trunk_sweep_radius)
+	for index: int in _trunk_slots_in_area(trunk_area):
+		var trunk := trunks[index]
+		if sliding:
 			var half_size := Vector3(extent.x+trunk.y,1,extent.y+trunk.y)
 			var guard := AABB(Vector3(trunk.x,ambulance.position.y,trunk.z)-half_size,half_size*2)
 			if guard.has_point(ambulance.position) and not _moves_deeper_into_box(guard,ambulance.position,step):
@@ -2862,7 +3421,9 @@ func _drive(delta: float) -> void:
 				step = step.limit_length(maxf(0.0,ambulance.position.distance_to(hit)-.02))
 				speed = 0.0
 			continue
-		var relative := ambulance.to_local(Vector3(trunk.x, ambulance.position.y, trunk.z))
+		if travel_sign == 0.0 or road_position.distance_squared_to(Vector2(trunk.x, trunk.z)) > (trunk_sweep_radius + trunk.y) ** 2:
+			continue
+		var relative := world_to_vehicle * Vector3(trunk.x, ambulance.position.y, trunk.z)
 		var side_gap := maxf(absf(relative.x) - player_half_size.x, 0.0)
 		if side_gap >= trunk.y or relative.z * travel_sign >= 0.0:
 			continue
@@ -2871,7 +3432,7 @@ func _drive(delta: float) -> void:
 			crash_impact = maxf(crash_impact, absf(speed))
 			step = step.limit_length(maxf(0.0, clearance - 0.02))
 			speed = 0.0
-	for building in obstacles:
+	for building in road_obstacles:
 		if is_zero_approx(snow_slip_angle) and _outside_driving_strip(building, 0.0): continue
 		if vehicle_index == BULLDOZER:
 			var dozer_contact := _dozer_obstacle_contact(building, step)
@@ -2972,6 +3533,10 @@ func _drive(delta: float) -> void:
 				police_stop_left = 3.0
 				patrol.horn.play()
 				message = "Police stopped you for running a red light."
+	if vehicle_index == HEAVY_RECOVERY and not heavy_recovery.convoy_clear(Transform3D(ambulance.basis,pos),previous_pose):
+		ambulance.basis = previous_pose.basis
+		pos = previous_pose.origin
+		speed = 0.0
 	if semitrailer and _semitrailer_hits_obstacle(pos - previous_pose.origin, obstacles):
 		ambulance.basis = previous_pose.basis
 		pos = previous_pose.origin
@@ -2981,12 +3546,6 @@ func _drive(delta: float) -> void:
 		speed *= .85
 	if allow_crashes and crash_impact >= CRASH_TOW_IMPACT and mode == "playing" and not practice_active:
 		_start_crash_tow()
-	if vehicle_index == MONSTER_TRUCK and siren_player.playing:
-		var load := absf(throttle) if not brake_held else 0.0
-		var road_rpm := clampf(absf(speed) / 18.0, 0.0, 1.0)
-		var revs := .68 + 1.65 * road_rpm + .48 * load
-		siren_player.pitch_scale = move_toward(siren_player.pitch_scale, revs, delta * (2.8 if load > 0.0 else 1.6))
-		siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-12.0,-2.5,load), delta * 24.0)
 	var distance_travelled := (pos - previous_pose.origin).dot(forward)
 	if bulldozer_tracks:
 		var yaw := previous_pose.basis.z.signed_angle_to(ambulance.basis.z, Vector3.UP)
@@ -3030,6 +3589,13 @@ func _drive(delta: float) -> void:
 		crosswalk_bar.visible = crosswalk_painting
 		if crosswalk_painting and work_vehicle_yard.crosswalk_length >= WorkVehicleYard.CROSSWALK_LENGTH:
 			_finish_road_work("Crosswalk painted.")
+	if road_engine_load > 0.0 and bridge_jump_left <= 0.0:
+		var travel := Vector2(pos.x - previous_pose.origin.x, pos.z - previous_pose.origin.z).length()
+		if travel > .01:
+			var grade := (pos.y - previous_pose.origin.y) / travel
+			# Ignore changes above road gradients, such as a curb or a repaired pose.
+			if grade > .015 and grade < .75:
+				road_engine_grade = grade
 	# Carry a little upward momentum from the climbing ramp onto the level span.
 	var eastbound := previous_pose.origin.x < HIGH_BRIDGE_X[1] and pos.x >= HIGH_BRIDGE_X[1]
 	var westbound := previous_pose.origin.x > HIGH_BRIDGE_X[2] and pos.x <= HIGH_BRIDGE_X[2]
@@ -3048,7 +3614,12 @@ func _drive(delta: float) -> void:
 		bridge_jump_left = maxf(0, bridge_jump_left-delta)
 		pos.y += 4.905*bridge_jump_left*(bridge_jump_time-bridge_jump_left)
 	ambulance.global_position = pos
-	_update_road_speed_needles(_horizontal_speed(pos - previous_pose.origin, delta))
+	var measured_road_speed := _horizontal_speed(pos - previous_pose.origin, delta)
+	if bridge_jump_left <= 0.0 and (not rear_tire_contacts.is_empty()
+			or not vehicle_audio.has_road_tyres(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index)):
+		road_contact_speed = measured_road_speed
+		road_contact_snow = road_cover.x
+	_update_road_speed_needles(measured_road_speed)
 	_track_practice_speed((pos-previous_pose.origin).dot(forward))
 	_track_practice_stop(pos,extent.x,forward.x)
 	_track_practice_signal(previous_pose.origin,pos,extent.x,forward.x,delta)
@@ -3072,10 +3643,12 @@ func _drive(delta: float) -> void:
 
 	var moving_on_ground := bridge_jump_left <= 0 and previous_pose.origin.distance_squared_to(pos) > .000001
 	if not player_sweeper_brushes.is_empty():
+		street_sweeper.fit_suction_supports(vehicle_model,signf(speed) * distance_travelled)
 		for index in player_sweeper_brushes.size():
 			var brush := player_sweeper_brushes[index]
 			var hub := brush.global_position
 			brush.position.y += _surface_height(hub.x,hub.z) + StreetSweeper.BRUSH_GROUND_OFFSET - hub.y
+			street_sweeper.fit_brush_support(brush)
 			if distance_travelled > .0001:
 				brush.rotate_y(distance_travelled * (10.0 if index == 0 else -10.0))
 		if distance_travelled > .0001:
@@ -3112,13 +3685,28 @@ func _drive(delta: float) -> void:
 			ground_work.sweep(previous_model_pose,vehicle_model.global_transform,Vector3(-SPREADER_EDGE.x,0,SPREADER_EDGE.z),SPREADER_EDGE,false,true)
 	if moving_on_ground:
 		if vehicle_index == MOWER and weather.snow < .12:
+			var was_mown := _meadow_cut_fraction() >= MOWING_GOAL
 			ground_work.sweep(previous_pose, ambulance.global_transform, Vector3(-.65,0,-1.04), Vector3(.65,0,-1.04), true)
+			if free_drive and not practice_active and not was_mown and _meadow_cut_fraction() >= MOWING_GOAL:
+				_finish_road_work("Ready for a picnic!")
 		elif vehicle_index == FARM_TRACTOR and weather.season == 4 and weather.snow >= .12 and speed > 0:
 			ground_work.sweep(previous_model_pose, vehicle_model.global_transform, blade_left, blade_right, false)
+		elif vehicle_index == BULLDOZER and weather.season == 4 and weather.snow >= .12 and speed > .12 \
+				and (pos - previous_pose.origin).dot(forward) > .0001:
+			var swept := ground_work.sweep(previous_model_pose, vehicle_model.global_transform, blade_left, blade_right, false)
+			if swept and _dozer_snow_job_available() and _dozer_exit_cleared():
+				dozer_snow_complete = true
+				_finish_road_work(DOZER_SNOW_RECEIPT)
+	var rear_work_lights_on := speed < -.12
 	for lamp: SpotLight3D in ambulance_work_lights:
-		lamp.visible = speed < -.12
+		if lamp.visible != rear_work_lights_on:
+			lamp.visible = rear_work_lights_on
 	if reverse_lens:
-		reverse_lens.emission_energy_multiplier = 2.0 if speed < -0.01 else 0.0
+		var reverse_energy := 2.0 if speed < -.01 else 0.0
+		if reverse_lens.emission_energy_multiplier != reverse_energy:
+			reverse_lens.emission_energy_multiplier = reverse_energy
+	var brake_deceleration := maxf(0.0, absf(previous_speed) - absf(speed)) / delta if delta > 0.0 else 0.0
+	vehicle_audio.road_brake_sound(self, brake_held and throttle < 0.0, absf(previous_speed), brake_deceleration)
 	var hard_braking := brake_held and throttle < -0.7 and previous_speed > (2.0 if not skid_anchors.is_empty() else 7.0)
 	var snow_trail := vehicle_index in [SNOWMOBILE, BULLDOZER] and road_cover.x >= .25
 	var translated := previous_pose.origin.distance_squared_to(pos) > .000001
@@ -3129,9 +3717,16 @@ func _drive(delta: float) -> void:
 	else:
 		_end_skid()
 
+func _meadow_cut_fraction() -> float:
+	var total := ground_work.PICNIC_MEADOW.get_area() * ground_work.DENSITY * ground_work.DENSITY
+	return ground_work.meadow_pixels / total
+
+func _mowing_job_available() -> bool:
+	return free_drive and not practice_active and vehicle_index == MOWER and weather.snow < .12 \
+		and _meadow_cut_fraction() < MOWING_GOAL
+
 func _update_meadow_sign() -> void:
-	var total := int(ground_work.PICNIC_MEADOW.get_area()) * ground_work.DENSITY * ground_work.DENSITY
-	var percent := floori(100.0 * ground_work.meadow_pixels / total)
+	var percent := floori(100.0 * _meadow_cut_fraction())
 	var locale := TranslationServer.get_locale()
 	if percent != meadow_sign_percent or locale != meadow_sign_locale:
 		meadow_sign_percent = percent
@@ -3139,11 +3734,37 @@ func _update_meadow_sign() -> void:
 		meadow_sign.text = tr("Picnic meadow · %d%%") % percent if percent < 100 else tr("Ready for a picnic!")
 	meadow_sign.visible = weather.snow < .12
 
+func _dozer_snow_job_available() -> bool:
+	return vehicle_index == BULLDOZER and free_drive and not practice_active \
+		and weather.season == 4 and weather.snow >= .12 and not dozer_snow_complete
+
+func _dozer_exit_cleared() -> bool:
+	var heading := BULLDOZER_BAY.direction_to(BULLDOZER_YARD_EXIT)
+	var across := heading.orthogonal()
+	for distance in [3.7, 4.4, 5.1]:
+		for side in [-.65, 0.0, .65]:
+			var sample: Vector2 = BULLDOZER_BAY + heading * distance + across * side
+			if not ground_work.cleared_at(Vector3(sample.x, 0, sample.y)):
+				return false
+	return true
+
+func _school_plough_job_available() -> bool:
+	return vehicle_index == FARM_TRACTOR and free_drive and not practice_active \
+		and weather.season == 4 and weather.snow >= .12 and not school_plough_open
+
 func _update_school_plough() -> void:
 	var active := weather.season == 4 and weather.snow >= .12
+	var show_flags := active and vehicle_index == FARM_TRACTOR and mode == "playing"
+	var revision: int = ground_work.plough_revision
+	if active == school_plough_active and show_flags == school_plough_flags_visible \
+			and (not active or revision == school_plough_revision):
+		return
+	school_plough_active = active
+	school_plough_flags_visible = show_flags
+	school_plough_revision = revision
 	var complete := active
 	for flag in school_plough_flags:
-		flag.visible = active and vehicle_index == FARM_TRACTOR and mode == "playing"
+		flag.visible = show_flags
 		if not active:
 			continue
 		var cleared := true
@@ -3151,14 +3772,22 @@ func _update_school_plough() -> void:
 			for along in [-.75,-.25,.25,.75]:
 				if not ground_work.cleared_at(Vector3(flag.position.x+along,0,2.35+offset)):
 					cleared = false
-		flag.text = "✓" if cleared else "❄"
-		flag.modulate = Color("#68e895") if cleared else Color("#bceaff")
+					break
+			if not cleared:
+				break
+		var marker := "✓" if cleared else "❄"
+		var tint := Color("#68e895") if cleared else Color("#bceaff")
+		if flag.text != marker:
+			flag.text = marker
+		if flag.modulate != tint:
+			flag.modulate = tint
 		complete = complete and cleared
-	if complete and not school_plough_open:
+	var just_cleared := complete and not school_plough_open
+	school_plough_open = complete
+	if just_cleared:
 		message = "The road to school is clear!"
 		message_timer = 5
 		_refresh_status()
-	school_plough_open = complete
 
 func _build_brake_effects() -> void:
 	if ClassDB.class_exists(&"Trail3D"):
@@ -3201,19 +3830,13 @@ func _build_brake_effects() -> void:
 	footprints.multimesh = sole_marks
 	footprints.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(footprints)
-	var scrub := preload("res://audio/tire_scrub.wav").duplicate() as AudioStreamWAV
-	scrub.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	scrub.loop_end = roundi(scrub.get_length() * scrub.mix_rate)
 	tire_player.bus = &"Traffic and radio"
-	tire_player.stream = scrub
 	add_child(tire_player)
 
-func _end_skid(clear_spray := false) -> void:
+func _end_skid() -> void:
 	skid_anchors.clear()
 	for trail in skid_spray:
 		trail.set("emitting", false)
-		if clear_spray:
-			trail.call("clear")
 	if tire_player.playing:
 		tire_player.stop()
 
@@ -3269,10 +3892,22 @@ func _draw_skid(previous_pose: Transform3D, snow_cover: float) -> void:
 			skid_cursor = cursor
 		marks.visible_instance_count = mini(SKID_CAPACITY, marks.visible_instance_count + 1)
 		skid_anchors[wheel] = endpoint
-	if vehicle_index not in [SNOWMOBILE, BULLDOZER] and not AudioServer.is_bus_mute(0):
+	if not contacts.is_empty() and not AudioServer.is_bus_mute(0) \
+			and vehicle_audio.has_road_tyres(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index):
+		var snow_scrub := snow_cover >= .25
+		var narrow_tyres := vehicle_index in [PUCH_DAKOTA, POLICE_MOTORCYCLE]
+		var heavy := Mass.for_road_vehicle(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index) >= 6000.0
+		var sample := "res://audio/tire_slush.wav" if snow_scrub else "res://audio/tire_heavy_scrub.wav" if heavy else "res://audio/tire_scrub.wav"
+		if narrow_tyres and not snow_scrub:
+			sample = "res://audio/tire_narrow_scrub.wav"
+		var scrub := vehicle_audio.loop(sample)
+		if tire_player.stream != scrub:
+			tire_player.stream = scrub
 		var rolling_speed := absf(speed)
 		tire_player.pitch_scale = 0.78 + clampf(rolling_speed / (250.0 / 3.6), 0, 1) * 0.45
 		tire_player.volume_db = lerpf(-20.0, -8.0, clampf(rolling_speed / 22.0, 0, 1)) - 5.0*snow_cover
+		if narrow_tyres and not snow_scrub:
+			tire_player.volume_db -= 3.0
 		if not tire_player.playing:
 			tire_player.play()
 	elif tire_player.playing:
@@ -3340,13 +3975,75 @@ func _taxi_instruction() -> String:
 	return "Pick up your passenger" if taxi_leg%2==0 else "Drop off your passenger"
 
 func _needs_mission_vehicle() -> bool:
-	return walker.visible and vehicle_index in [TAXI, RECOVERY, BUS, ICE_CREAM, REFUSE]
+	return walker.visible and vehicle_index in [HEAVY_RECOVERY, TAXI, RECOVERY, BUS, ICE_CREAM, REFUSE, PETERBILD, AIRSTRIM, MAYBAR, DOCTOR_CAR]
+
+func _porsje_trial_active() -> bool:
+	return vehicle_index == PORSJE_917 and practice_active and not free_drive
+
+func _start_porsje_trial() -> void:
+	practice_active = true
+	free_drive = false
+	mission_index = 0
+	parked_at_target = 0.0
+	map_goal = Vector3.INF
+	map_goal_heading = Vector2.ZERO
+	map_goal_address = {}
+	ambulance.position = PORSJE_TRIAL_START
+	ambulance.rotation.y = -PI * .5
+	speed = 0.0
+	steering = 0.0
+	_release_mouse_pedals()
+	_end_skid()
+	if phone.handset.visible:
+		phone.toggle_with_focus()
+	_update_camera(0.0, true)
+	_update_mission_marker()
+	_refresh_ui()
+	_save_checkpoint()
+
+func _update_porsje_trial(delta: float) -> void:
+	if mode != "playing" or walker.visible or not ambulance.visible:
+		parked_at_target = 0.0
+		return
+	if mission_index == 0:
+		var offset := ambulance.position - PORSJE_TRIAL_GATE
+		if absf(offset.x) <= 2.0 and absf(offset.z) <= 1.6 and speed >= PORSJE_TRIAL_MIN_SPEED and -ambulance.basis.z.x > .93:
+			mission_index = 1
+			_update_mission_marker()
+			_refresh_ui()
+			_save_checkpoint()
+	elif _at_target() and absf(speed) < .12:
+		parked_at_target += delta
+		if parked_at_target >= HELP_DURATION:
+			_help_at_target()
+	else:
+		parked_at_target = 0.0
+
+func _electric_charge_active() -> bool:
+	return vehicle_index == ELECTRIC_SEDAN and not free_drive and mission_index == 0
+
+func _electric_charge_aligned() -> bool:
+	return not walker.visible and ambulance.visible and ambulance.basis.z.z < -.94 \
+		and absf(ambulance.position.x - ELECTRIC_CHARGE_STOP.x) < .8 \
+		and absf(ambulance.position.z - ELECTRIC_CHARGE_STOP.z) < 1.15
 
 func _mission_destination() -> Vector3:
+	if vehicle_index == ELECTRIC_SEDAN:
+		return Vector3(ELECTRIC_CHARGE_STOP.x, _surface_height(ELECTRIC_CHARGE_STOP.x, ELECTRIC_CHARGE_STOP.z), ELECTRIC_CHARGE_STOP.z)
+	if _porsje_trial_active():
+		return PORSJE_TRIAL_GATE if mission_index == 0 else PORSJE_TRIAL_STOP
+	if vehicle_index == HOOKLIFT_TRUCK: return hooklift_jobs.destination()
 	if _needs_mission_vehicle():
 		var door := parked_cars[vehicle_index].to_global(parked_door_offset)
 		door.y = _foot_height(door.x, door.z)
 		return door
+	if vehicle_index == HEAVY_RECOVERY: return heavy_recovery.destination()
+	if vehicle_index == AIRSTRIM:
+		return Vector3(AIRSTRIM_CAMP_STOP.x, _surface_height(AIRSTRIM_CAMP_STOP.x, AIRSTRIM_CAMP_STOP.y), AIRSTRIM_CAMP_STOP.y)
+	if vehicle_index == MAYBAR:
+		var curb := TARGETS[0] if mission_index == 0 else MAYBAR_MARINA_STOP
+		curb.y = _surface_height(curb.x, curb.z)
+		return curb
 	var stop := _mission_stop()
 	var destination := WALK_TARGETS[stop] if walker.visible else TARGETS[stop]
 	if vehicle_index in ARTICULATED_VEHICLES and not walker.visible and mission_index == 0 and not free_drive:
@@ -3375,6 +4072,10 @@ func _mission_destination() -> Vector3:
 	return destination
 
 func _arrival_radius() -> float:
+	if _porsje_trial_active() and not walker.visible: return 2.2
+	if vehicle_index == AIRSTRIM and not walker.visible: return 1.8
+	if vehicle_index == MAYBAR and not walker.visible: return 2.2
+	if vehicle_index == HOOKLIFT_TRUCK: return 1.5
 	if vehicle_index == MIXER_TRUCK:
 		return .55 if mission_index == 0 else 1.0
 	if vehicle_index == 0 and mission_index == 1 and not free_drive:
@@ -3382,6 +4083,19 @@ func _arrival_radius() -> float:
 	return 2.1 if walker.visible else 5.2
 
 func _at_target() -> bool:
+	if vehicle_index == ELECTRIC_SEDAN:
+		return _electric_charge_active() and _electric_charge_aligned() and not boating and tram_mode == 0 and not scooter.visible
+	if _porsje_trial_active():
+		return mission_index == 1 and not walker.visible and ambulance.visible \
+			and ambulance.position.distance_to(PORSJE_TRIAL_STOP) < 2.2 and -ambulance.basis.z.x > .93
+	if vehicle_index == AIRSTRIM:
+		return _airstrim_camp_parked()
+	if vehicle_index in [MAYBAR, DOCTOR_CAR] and (walker.visible or mission_index >= _road_mission_count()):
+		return false
+	if vehicle_index == PETERBILD and (walker.visible or not is_instance_valid(semitrailer)):
+		return false
+	if vehicle_index == HOOKLIFT_TRUCK: return hooklift_jobs.can_act()
+	if vehicle_index == HEAVY_RECOVERY: return heavy_recovery.can_act()
 	if vehicle_index in [PAVER, MIXER_TRUCK]:
 		return false
 	if vehicle_index == 0 and mission_index == 1 and walker.visible:
@@ -3394,7 +4108,38 @@ func _at_target() -> bool:
 		return false
 	return actor.position.distance_to(_mission_destination()) < _arrival_radius()
 
+func _airstrim_camp_parked() -> bool:
+	if free_drive or mission_index >= _road_mission_count() or walker.visible or boating \
+			or ferry_passenger or tram_mode != 0 or not ambulance.visible or not is_instance_valid(semitrailer):
+		return false
+	if absf(speed) >= .12 or -ambulance.basis.z.x < .985 or absf(semitrailer.hitch.rotation.y) > deg_to_rad(8.0):
+		return false
+	var trailer := semitrailer.hitch.global_transform * semitrailer.local_bounds
+	var local_motorhome := AABB(Vector3(-player_half_size.x, 0, -front_reach),
+		Vector3(2.0 * player_half_size.x, 0, front_reach + rear_reach))
+	var motorhome := ambulance.global_transform * local_motorhome
+	for bounds in [motorhome, trailer]:
+		if not AIRSTRIM_CAMP_PITCH.encloses(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)):
+			return false
+	return true
+
+func _airstrim_camp_curve(t: float) -> Vector2:
+	return AIRSTRIM_CAMP_ENTRY.bezier_interpolate(AIRSTRIM_CAMP_ENTRY + Vector2.RIGHT * 13.0,
+		AIRSTRIM_CAMP_STRAIGHT + Vector2.LEFT * 13.0, AIRSTRIM_CAMP_STRAIGHT, t)
+
 func _update_arrival(delta: float) -> void:
+	if vehicle_index == DOCTOR_CAR and mission_index == 0 and doctor_ambulance_requested:
+		parked_at_target = 0.0
+		return
+	if _electric_charge_active():
+		parked_at_target = parked_at_target + delta if _at_target() and absf(speed) < .12 else 0.0
+		_update_ev_charge_indicator()
+		if parked_at_target >= ELECTRIC_CHARGE_SECONDS:
+			_help_at_target()
+		return
+	if _porsje_trial_active():
+		_update_porsje_trial(delta)
+		return
 	if recovery_pull_elapsed > 0.0:
 		parked_at_target = 0.0
 		return
@@ -3422,6 +4167,18 @@ func _update_arrival(delta: float) -> void:
 		parked_at_target = 0.0
 
 func _delivery_receipt() -> String:
+	if vehicle_index == DOCTOR_CAR:
+		return phone.DOCTOR_RESPONSE_RECEIPTS[mission_index - 1]
+	if vehicle_index == ELECTRIC_SEDAN:
+		return phone.ELECTRIC_CHARGE_RECEIPT
+	if _porsje_trial_active():
+		return phone.PORSJE_TRIAL_RECEIPT
+	if vehicle_index == AIRSTRIM:
+		return phone.CAMP_PARKING_RECEIPT
+	if vehicle_index == MAYBAR:
+		return "Passenger on board." if mission_index == 1 else phone.LIMOUSINE_RECEIPT
+	if vehicle_index == PETERBILD:
+		return phone.TRAILER_FREIGHT_RECEIPTS[mission_index - 1]
 	if vehicle_index == 0 and mission_index == 2:
 		return phone.HOSPITAL_RECEIPT
 	if vehicle_index == 0 and mission_index == TARGETS.size():
@@ -3507,7 +4264,7 @@ func _finish_road_work(receipt: String, coins := 15) -> void:
 	_reward_delivery(coins)
 	phone.record_delivery(receipt, VEHICLE_NAMES_ALL[vehicle_index])
 	_update_mission_marker()
-	if vehicle_index in MARKED_WORK_JOBS:
+	if vehicle_index in MARKED_WORK_JOBS or vehicle_index in [ROAD_MILL, MOWER, BULLDOZER]:
 		_refresh_ui()
 	_save_checkpoint()
 
@@ -3518,6 +4275,7 @@ func _reward_delivery(amount: int) -> void:
 
 func _move_excavator_bucket(curl: float) -> void:
 	var directly_loaded := false
+	var spill_count := excavation_sand.spills.size()
 	if operating_excavator and vehicle_index == TIPPER and not free_drive and mission_index == 0 \
 			and curl < 0 and excavation_sand.cargo.visible and bucket_joint.rotation.x < -.20:
 		var truck := parked_cars[TIPPER]
@@ -3531,8 +4289,12 @@ func _move_excavator_bucket(curl: float) -> void:
 				_update_tipper_load()
 				_update_mission_marker()
 				directly_loaded = true
+			elif absf(tooth.x) >= 1.65 and absf(tooth.x) < 3.2 and tooth.z > .18 and tooth.z < 5.12 and tooth.y > 1.26:
+				var point := bed.to_global(tooth)
+				point.y = _surface_height(point.x, point.z)
+				excavation_sand.add_spill(excavation_sand.to_local(point))
 	var before := excavation_sand.delivered
-	if not directly_loaded:
+	if not directly_loaded and spill_count == excavation_sand.spills.size():
 		excavation_sand.move_bucket(bucket_joint, curl)
 	var finished_digging := excavator_gravel_job and (directly_loaded or excavation_sand.delivered > before)
 	if finished_digging:
@@ -3542,7 +4304,7 @@ func _move_excavator_bucket(curl: float) -> void:
 		message_timer = 4.0
 		phone.record_delivery(phone.EXCAVATOR_RECEIPT, EXTRA_GALLERY_NAMES[0])
 		phone.receive(phone.EXCAVATOR_RECEIPT)
-	if directly_loaded or finished_digging:
+	if directly_loaded or finished_digging or spill_count != excavation_sand.spills.size():
 		_save_checkpoint()
 		_refresh_ui()
 
@@ -3550,15 +4312,19 @@ func _tipper_load_scale() -> Vector3:
 	return Vector3(1.01, .67, 2.26) * pow(maxi(1, tipper_load) / float(excavation_sand.LOADS), 1.0 / 3.0)
 
 func _update_tipper_load() -> void:
-	var load_scale := _tipper_load_scale()
+	var load_scale := _tipper_load_scale() * pow(maxf(.001, 1.0 - tipper_discharged), 1.0 / 3.0)
 	for gravel: MeshInstance3D in [tipper_gravel, parked_tipper_gravel]:
 		if is_instance_valid(gravel):
-			gravel.visible = tipper_load > 0
+			gravel.visible = tipper_load > 0 and tipper_discharged < 1.0
 			gravel.position = Vector3(0, .27, 2.55)
 			gravel.scale = load_scale
-	tipper_dump.visible = tipper_stockpile > 0
-	tipper_dump.scale = Vector3(1.65, .58, 1.15) * pow(maxi(1, tipper_stockpile) / float(excavation_sand.LOADS), 1.0 / 3.0)
+	_update_tipper_dump()
 	excavation_sand.refresh()
+
+func _update_tipper_dump() -> void:
+	var volume := minf(excavation_sand.LOADS, tipper_stockpile + tipper_load * tipper_discharged)
+	tipper_dump.visible = volume > 0.0
+	tipper_dump.scale = Vector3(1.65, .58, 1.15) * pow(maxf(.001, volume) / excavation_sand.LOADS, 1.0 / 3.0)
 
 func _update_concrete_pickup(delta: float) -> void:
 	var driving := vehicle_index == MIXER_TRUCK and ambulance.visible and not walker.visible \
@@ -3571,11 +4337,17 @@ func _update_concrete_pickup(delta: float) -> void:
 		and ambulance.position.distance_to(_mission_destination()) < _arrival_radius() \
 		and ambulance.basis.z.z < -.985
 	concrete_unload_elapsed = concrete_unload_elapsed + delta if unloading else 0.0
+	if unloading or not is_equal_approx(construction_site.supplied_concrete_kg, foundation_delivery_kg):
+		var pour_fraction := clampf(inverse_lerp(1.0, ConcretePlant.UNLOAD_SECONDS, concrete_unload_elapsed), 0.0, 1.0)
+		var preview_kg := _vehicle_payload() * pour_fraction
+		construction_site.set_foundation_supply(maxf(foundation_delivery_kg, preview_kg))
 	if driving:
 		var mixer := vehicle_model.get_child(0) as MixerTruck
 		var opening := minf(1.0, concrete_unload_elapsed)
 		mixer.update_mixer(delta,opening,unloading and opening >= 1.0,0,0)
 	if unloading and concrete_unload_elapsed >= ConcretePlant.UNLOAD_SECONDS:
+		foundation_delivery_kg = _vehicle_payload()
+		construction_site.set_foundation_supply(foundation_delivery_kg)
 		concrete_unload_elapsed = 0.0
 		mission_index = 2
 		_reward_delivery(20)
@@ -3778,14 +4550,17 @@ func _advance_tipper(delta: float) -> void:
 	for i in tipper_ram_stages.size():
 		tipper_ram_stages[i].position.y = RETRACTED_RAM_LENGTH + stroke * (i + 1) / tipper_ram_stages.size()
 	_pose_tipper_hose()
-	var discharged := smoothstep(.43, .63, progress)
+	var previous_discharge := tipper_discharged
+	tipper_discharged = maxf(tipper_discharged, smoothstep(.43, .63, progress))
+	_update_tipper_dump()
+	var discharged := tipper_discharged
 	tipper_gravel.visible = discharged < 1.0
 	if tipper_gravel.visible:
 		tipper_gravel.scale = _tipper_load_scale() * pow(1.0 - discharged, 1.0 / 3.0)
 		var rear_extent := -tipper_gravel.get_aabb().position.z * tipper_gravel.scale.z
 		var sliding_center := lerpf(2.55, .15, smoothstep(.22, .63, progress))
 		tipper_gravel.position.z = maxf(rear_extent + .04, sliding_center)
-	tipper_falling_gravel.emitting = progress >= .43 and progress < .66
+	tipper_falling_gravel.emitting = discharged > previous_discharge
 	if progress < 1.0:
 		return
 	tipper_bed.rotation.x = 0.0
@@ -3795,9 +4570,10 @@ func _advance_tipper(delta: float) -> void:
 		tipper_hose.hide()
 	_set_rear_lights(player_brake_lens, false)
 	tipper_tip_elapsed = 0.0
-	phone.gravel_receipt_kg[phone.delivery_receipts.size()] = int(_vehicle_payload())
+	phone.gravel_receipt_kg[phone.delivery_receipts.size()] = 500 * tipper_load
 	tipper_stockpile = mini(excavation_sand.LOADS, tipper_stockpile + tipper_load)
 	tipper_load = 0
+	tipper_discharged = 0.0
 	if excavation_sand.hauled == excavation_sand.LOADS:
 		excavation_sand.hauled = 0
 		excavation_sand.remaining = excavation_sand.LOADS
@@ -3875,7 +4651,62 @@ func _advance_vacuum(delta: float) -> void:
 func _crane_key_axis(positive: Key, negative: Key) -> float:
 	return float(Input.is_key_pressed(positive)) - float(Input.is_key_pressed(negative))
 
+func _doctor_ambulance_arrived() -> bool:
+	return doctor_ambulance_traffic.has("arrival_distance") \
+		and float(doctor_ambulance_traffic.distance) >= float(doctor_ambulance_traffic.arrival_distance) - .01
+
+func _clear_doctor_response() -> void:
+	doctor_ambulance_requested = false
+	if doctor_ambulance_traffic.is_empty():
+		return
+	var actor: Node3D = doctor_ambulance_traffic.actor
+	traffic_data.erase(doctor_ambulance_traffic)
+	traffic_headlights.erase(actor.get_node("Dipped beam") as SpotLight3D)
+	for index in emergency_traffic.size():
+		if emergency_traffic[index].traffic.actor == actor:
+			emergency_traffic.remove_at(index)
+			break
+	actor.hide()
+	actor.queue_free()
+	doctor_ambulance_traffic = {}
+
+func _update_doctor_response() -> void:
+	if not doctor_ambulance_requested:
+		return
+	if vehicle_index != DOCTOR_CAR or free_drive or (mission_index > 0 and _player_actor().position.distance_squared_to(DOCTOR_AMBULANCE_STOP) > 65.0 * 65.0):
+		_clear_doctor_response()
+		return
+	if mission_index > 0 or not doctor_ambulance_traffic.is_empty():
+		return
+	for x: float in [64.0, 75.0, 86.0]:
+		var start := Vector3(x, 0.0, DOCTOR_AMBULANCE_STOP.z)
+		var footprint := AABB(start - Vector3(4, 1, 1.3), Vector3(8, 3, 2.6))
+		if footprint.has_point(ambulance.position) or footprint.has_point(walker.position) and walker.visible:
+			continue
+		var area := Rect2(Vector2(footprint.position.x, footprint.position.z), Vector2(footprint.size.x, footprint.size.z))
+		var obstacles := _road_obstacles(_visible_parked_bounds(), null, area)
+		if obstacles.any(func(bounds: AABB) -> bool: return bounds.intersects(footprint)):
+			continue
+		if traffic_data.any(func(item: Dictionary) -> bool: return _traffic_bounds(item).intersects(footprint)):
+			continue
+		_spawn_emergency_traffic(0, x, start.z, -1.0)
+		doctor_ambulance_traffic = traffic_data.back()
+		var route := _traffic_circuit(Rect2(0, -48, 102, 48), absf(start.z), false)
+		doctor_ambulance_traffic.route = route
+		doctor_ambulance_traffic.distance = route.get_closest_offset(start)
+		doctor_ambulance_traffic.arrival_distance = route.get_closest_offset(DOCTOR_AMBULANCE_STOP)
+		doctor_ambulance_traffic.speed = 0.0
+		return
+
 func _help_at_target(ice_choice := -1) -> void:
+	if _electric_charge_active() and parked_at_target < ELECTRIC_CHARGE_SECONDS:
+		return
+	if vehicle_index == HOOKLIFT_TRUCK and not walker.visible and not boating and tram_mode == 0:
+		hooklift_jobs.action()
+		return
+	if vehicle_index == HEAVY_RECOVERY and not walker.visible:
+		heavy_recovery.action()
+		return
 	if boating and police_boating:
 		_advance_police_patrol()
 		return
@@ -3892,10 +4723,6 @@ func _help_at_target(ice_choice := -1) -> void:
 		return
 	if operating_excavator: return
 	if vehicle_index in [PAVER, MIXER_TRUCK]:
-		return
-	if vehicle_index == CONTAINER_TRUCK:
-		if _container_jobs_available() and _forklift_controls_available() and container_jobs.ready(self):
-			_use_town_activity()
 		return
 	if vehicle_index == TIPPER:
 		_help_tipper()
@@ -3960,7 +4787,7 @@ func _help_at_target(ice_choice := -1) -> void:
 				emptied_villa_bins.append(bin_id)
 				_save_checkpoint(), CONNECT_ONE_SHOT)
 		return
-	if free_drive or mission_index >= TARGETS.size(): return
+	if free_drive or mission_index >= _road_mission_count(): return
 	if vehicle_index == BUS:
 		if _at_target() and absf(speed)<.2:
 			bus_leg += 1
@@ -4019,6 +4846,15 @@ func _help_at_target(ice_choice := -1) -> void:
 			_refresh_ui()
 		return
 	if _at_target() and (walker.visible or absf(speed)<.12):
+		if vehicle_index == DOCTOR_CAR and mission_index == 0:
+			if not _doctor_ambulance_arrived():
+				if not doctor_ambulance_requested:
+					doctor_ambulance_requested = true
+					_refresh_dispatch()
+					_save_checkpoint()
+				return
+			doctor_ambulance_traffic.erase("arrival_distance")
+			doctor_ambulance_traffic.emergency = false
 		if _refuse_bin_ahead():
 			_refresh_status()
 			return
@@ -4073,7 +4909,9 @@ func _help_at_target(ice_choice := -1) -> void:
 		speed = 0.0
 		message = "Mission complete. Well done!"
 		message_timer = 3.0
-		if mission_index >= TARGETS.size():
+		if mission_index >= _road_mission_count():
+			if vehicle_index == DOCTOR_CAR:
+				_clear_doctor_response()
 			mode = "complete"
 			_update_siren()
 			message = "All missions complete! The city thanks you."
@@ -4128,7 +4966,7 @@ func _collect_stars(start: Vector3, finish: Vector3) -> void:
 		marker.hide()
 		marker.queue_free()
 		_save_preferences()
-		_refresh_ui()
+		_refresh_star_progress()
 
 func _build_world() -> void:
 	var environment := WorldEnvironment.new()
@@ -4140,7 +4978,8 @@ func _build_world() -> void:
 	sky_mat.shader = preload("res://environment/daylight.gdshader")
 	sky_mat.set_shader_parameter("city_light", preload("res://environment/portland_landing_pad.exr"))
 	sky_mat.set_shader_parameter("cloud_density", preload("res://environment/cloud_density.png"))
-	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	# Weather and daylight change the sky uniforms during play.
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -4160,7 +4999,6 @@ func _build_world() -> void:
 	# Avoid self-shadow stripes on closed roofs while retaining cast shadows.
 	sun.shadow_reverse_cull_face = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 24.0 if OS.get_environment("SteamDeck") == "1" else 45.0
 	add_child(sun)
 	graphics_quality.apply_lighting(city_sun, city_env)
 	var fill := OmniLight3D.new()
@@ -4176,34 +5014,41 @@ func _build_world() -> void:
 	_build_road_network()
 	await _startup_step(22, "Building streets and neighborhoods…")
 	_build_city_blocks()
-	_build_west_district()
+	await _startup_step(24, "Building streets and neighborhoods…")
+	var west_edge_paint := _build_west_district()
+	await _startup_step(26, "Building streets and neighborhoods…")
 	_build_shopping_arcade()
 	shopping_center.build(self)
 	await _startup_step(28, "Preparing city landmarks…")
 	add_child(suburban_villas)
 	suburban_villas.build(self)
 	add_child(dax)
-	dax.build(self)
+	dax.build(self, tram.SOUTH + ROAD_HALF)
 	AviationMuseum.new().build(self)
+	await _startup_step(29, "Preparing city landmarks…")
 	construction_site.build(self, tram.SOUTH + TRAM_AVENUE_HALF)
 	mobile_crane.build(self,ConstructionSite.SITE + Vector3(6.5,0,.4))
 	paving.build(self)
 	concrete_plant.build(self, tram.SOUTH + ROAD_HALF)
 	warehouse = Warehouse.new()
 	warehouse.build(self)
+	await _startup_step(30, "Preparing city landmarks…")
 	harvest_landmark.build(self, ConcretePlant.SITE.x - ConcretePlant.YARD_HALF_WIDTH)
-	SpaceMuseum.new().build(self)
+	SpaceMuseum.new().build(self, WESTMOST_STREET_X - ROAD_HALF)
+	await _startup_step(31, "Preparing city landmarks…")
 	work_vehicle_yard.build(self)
 	find_child("Western fleet parking",true,false).build_drains(self)
-	monster_course.build(self)
+	monster_course.build(self, WESTMOST_STREET_X - ROAD_HALF)
+	await _startup_step(32, "Preparing city landmarks…")
 	_build_city_wall()
-	_build_waterfront()
+	await _startup_step(32.2, "Building streets and neighborhoods…")
+	await _build_waterfront()
 	await _startup_step(33, "Building streets and neighborhoods…")
 	_build_trees()
 	_build_new_blocks()
 	monster_course.plant_woodland()
 	await _startup_step(35, "Preparing vehicles and traffic…")
-	var street_parking := preload("res://environment/street_parking.gd").new()
+	var street_parking := StreetParking.new()
 	add_child(street_parking)
 	street_parking.build(self)
 	add_child(shops)
@@ -4212,6 +5057,7 @@ func _build_world() -> void:
 	await _startup_step(41, "Preparing vehicles and traffic…")
 	_build_pedestrians()
 	await _build_depot()
+	await _startup_step(51, "Finishing town setup…")
 	_build_site_addresses()
 	address_signs.build(self)
 	await _startup_step(54, "Finishing town setup…")
@@ -4220,6 +5066,10 @@ func _build_world() -> void:
 	_build_target_marker()
 	_build_camera()
 	add_child(tram)
+	if use_full_length_trams:
+		var full_length_model := load("res://vehicles/tram_full_length.glb") as PackedScene
+		if full_length_model == null or not preload("res://scripts/tram_full_length.gd").start_world_service(self, full_length_model):
+			push_error("Could not start full-length tram service.")
 	helicopter = preload("res://vehicles/polishelikopter.glb").instantiate()
 	LocalizedVehicleMarkings.install(helicopter, LocalizedVehicleMarkings.POLICE_HELICOPTER)
 	_finish_helicopter_paint(helicopter, {
@@ -4236,7 +5086,7 @@ func _build_world() -> void:
 		recess.material_override = exhaust_recess
 	add_child(helicopter)
 	_fit_patrol_skid_fasteners(helicopter)
-	_fit_flight_crew(helicopter, "Glazed passenger fuselage", "Smoked canopy", Vector3(.47, 1.99, 2.12))
+	patrol_flight_readouts = _fit_flight_crew(helicopter, "Glazed passenger fuselage", "Smoked canopy", Vector3(.47, 1.99, 2.12))
 	for lens: MeshInstance3D in helicopter.find_children("Landing lamp lens*", "MeshInstance3D", true, false):
 		if not patrol_landing_lens:
 			patrol_landing_lens = lens.get_active_material(0).duplicate() as StandardMaterial3D
@@ -4288,20 +5138,19 @@ func _build_world() -> void:
 	_finish_medical_access_steps(medical_aircraft)
 	_fit_medical_skid_pads(medical_aircraft)
 	patrol_rotor_audio.name = "Police helicopter rotor sound"
-	patrol_rotor_audio.stream = medical_helicopter.rotor_audio.stream
+	patrol_rotor_audio.stream = vehicle_audio.loop("res://audio/police_helicopter_rotor.wav")
 	patrol_rotor_audio.bus = &"Traffic and radio"
 	patrol_rotor_audio.position.y = 2.5
-	patrol_rotor_audio.unit_size = 15.0
+	patrol_rotor_audio.unit_size = 22.0
 	patrol_rotor_audio.max_distance = 125.0
-	patrol_rotor_audio.pitch_scale = 1.12
 	patrol_rotor_audio.volume_db = -13.0
 	helicopter.add_child(patrol_rotor_audio)
 
-	_fit_flight_crew(medical_aircraft, "Glazed ambulance fuselage", "Blue-black cockpit glazing", Vector3(.46, 2.02, 2.11))
+	medical_flight_readouts = _fit_flight_crew(medical_aircraft, "Glazed ambulance fuselage", "Blue-black cockpit glazing", Vector3(.46, 2.02, 2.11))
 	_update_patrol(0)
 	await _startup_step(75, "Finishing town setup…")
-	lamp_glass = _material(Color("#ffdfac"), .35, true)
 	add_child(street_signals)
+	_build_west_edge_markings(west_edge_paint)
 	practice_signal_lamps = street_signals.add_practice_head(Vector3(PRACTICE_SIGNAL_X,0,PRACTICE_STOP_LANE_Z-3.1))
 	_set_practice_signal(0)
 	_build_lampposts()
@@ -4427,7 +5276,8 @@ func _build_site_addresses() -> void:
 		var center: Vector2 = lot[0]
 		var street_z := -48.0 if center.y < 0.0 else 35.0
 		var edge := center.y + signf(street_z - center.y) * 8.0
-		address_signs.register(Vector3(center.x-8.5,1.36,edge), Vector2(center.x,street_z), true, true)
+		var half_width: float = 3.5 + (lot[1].size() - 1) * 3.0
+		address_signs.register(Vector3(center.x - half_width + 1.0,1.36,edge), Vector2(center.x,street_z), true, true)
 	for x in [-18, 0, 18]:
 		var plot: Vector3 = ConstructionSite.SITE + Vector3(x+2.5,1.36,8.2)
 		address_signs.register(plot, Vector2(plot.x,35), true, true, 11 if x == 18 else 0)
@@ -4497,42 +5347,61 @@ func _build_city_wall() -> void:
 	coping_finish.set_shader_parameter("use_instance_tint", true)
 	ground_finishes.append(coping_finish)
 	var slab := _city_wall_coping_mesh(coping_finish)
-	var middle := CITY_INTERIOR.get_center()
-	for along_x in [true, false]:
-		var length := CITY_INTERIOR.size.x if along_x else CITY_INTERIOR.size.y
-		var half_depth := CITY_INTERIOR.size.y * .5 if along_x else CITY_INTERIOR.size.x * .5
+	var thickness := .6
+	var left := CITY_INTERIOR.position.x
+	var right := CITY_INTERIOR.end.x
+	var north := CITY_INTERIOR.position.y
+	var south := CITY_INTERIOR.end.y
+	var course_left := PRACTICE_YARD.position.x - 3.0
+	var course_right := PRACTICE_YARD.end.x + 3.0
+	var course_south := PRACTICE_YARD.end.y + 3.0
+	var footprints: Array[Rect2] = [
+		Rect2(left-thickness,north-thickness,right-left+2*thickness,thickness),
+		Rect2(left-thickness,north,thickness,south-north),
+		Rect2(right,north,thickness,south-north),
+		Rect2(left-thickness,south,course_left-left,thickness),
+		Rect2(course_right+thickness,south,right-course_right,thickness),
+		Rect2(course_left-thickness,south,thickness,course_south-south),
+		Rect2(course_right,south,thickness,course_south-south),
+		Rect2(course_left-thickness,course_south,course_right-course_left+2*thickness,thickness),
+	]
+	for run in footprints.size():
+		var footprint := footprints[run]
+		var along_x := footprint.size.x > footprint.size.y
 		var tangent := Vector3.RIGHT if along_x else Vector3.BACK
-		var normal := Vector3.BACK if along_x else Vector3.RIGHT
-		for side in [-1, 1]:
-			# The east and west walls butt against the north and south walls.
-			var center: Vector3 = Vector3(middle.x,0,middle.y) + normal * side * (half_depth + .3)
-			var masonry_length := length + 1.2 if along_x else length
-			var size := tangent * masonry_length + normal * .6
-			var masonry := _make_box("Granitmur", size + Vector3.UP * 3.8, center + Vector3.UP * .4, Color.WHITE, true, wall)
-			masonry.material_override = stone
-			masonry.add_to_group("city_perimeter_masonry")
-			# One coping spans each corner. The perpendicular coping meets its inside edge.
-			var coping_length := length + 1.28 if along_x else length - .08
-			var bedding_size := tangent * masonry_length + normal * .60
-			_make_box("Coping bedding %s %s" % [along_x, side], bedding_size + Vector3.UP * .04,
-				center + Vector3.UP * 2.32, Color("#706d63"), false, wall)
-			var coping := MultiMesh.new()
-			coping.transform_format = MultiMesh.TRANSFORM_3D
-			coping.use_colors = true
-			coping.mesh = slab
-			coping.instance_count = ceili(coping_length / 1.44)
-			var step := coping_length / coping.instance_count
-			var heading := 0.0 if along_x else -PI * .5
-			var axes := Basis(Vector3.UP, heading).scaled_local(Vector3(step - .014, 1, 1))
-			for index in coping.instance_count:
-				var offset := (index + .5) * step - coping_length * .5
-				coping.set_instance_transform(index, Transform3D(axes, center + tangent * offset + Vector3.UP * 2.385))
-				var shade := .67 + .06 * sin(index * 2.39)
-				coping.set_instance_color(index, Color(shade, shade * .98, shade * .92))
-			var slabs := MultiMeshInstance3D.new()
-			slabs.name = "Perimeter coping stones"
-			slabs.multimesh = coping
-			wall.add_child(slabs)
+		var middle := footprint.get_center()
+		var center := Vector3(middle.x,0,middle.y)
+		var masonry_length := footprint.size.x if along_x else footprint.size.y
+		var size := Vector3(footprint.size.x,0,footprint.size.y)
+		var masonry := _make_box("Granitmur", size + Vector3.UP * 3.8, center + Vector3.UP * .4, Color.WHITE, true, wall)
+		masonry.material_override = stone
+		masonry.add_to_group("city_perimeter_masonry")
+		# One coping spans each corner. The perpendicular coping meets its inside edge.
+		var coping_length := masonry_length + .08 if along_x else masonry_length - .08
+		var coping_center := center
+		# At the two inside corners, the return wall's coping spans the joint.
+		if run == 3 or run == 4:
+			coping_length = masonry_length
+			coping_center.x += -.04 if run == 3 else .04
+		_make_box("Coping bedding %d" % run, size + Vector3.UP * .04,
+			center + Vector3.UP * 2.32, Color("#706d63"), false, wall)
+		var coping := MultiMesh.new()
+		coping.transform_format = MultiMesh.TRANSFORM_3D
+		coping.use_colors = true
+		coping.mesh = slab
+		coping.instance_count = ceili(coping_length / 1.44)
+		var step := coping_length / coping.instance_count
+		var heading := 0.0 if along_x else -PI * .5
+		var axes := Basis(Vector3.UP, heading).scaled_local(Vector3(step - .014, 1, 1))
+		for index in coping.instance_count:
+			var offset := (index + .5) * step - coping_length * .5
+			coping.set_instance_transform(index, Transform3D(axes, coping_center + tangent * offset + Vector3.UP * 2.385))
+			var shade := .67 + .06 * sin(index * 2.39)
+			coping.set_instance_color(index, Color(shade, shade * .98, shade * .92))
+		var slabs := MultiMeshInstance3D.new()
+		slabs.name = "Perimeter coping stones"
+		slabs.multimesh = coping
+		wall.add_child(slabs)
 
 func _city_wall_coping_mesh(finish: Material) -> ArrayMesh:
 	var profile := PackedVector2Array([
@@ -4562,6 +5431,9 @@ func _city_wall_coping_mesh(finish: Material) -> ArrayMesh:
 	return surface.commit()
 
 func _build_road_network() -> void:
+	const PAINT_Y := -.011
+	const CROSS_STREET_ZEBRA := 6.35
+	var paint: Array[Transform3D] = []
 	marking_finish = _noise_material(Color("#ededed"), Color.WHITE, 2.3, .12)
 	marking_finish.set_shader_parameter("road_paint", true)
 	road_finish = _noise_material(Color("#111213"), Color("#27292b"), 4.0, .15)
@@ -4580,7 +5452,7 @@ func _build_road_network() -> void:
 		var edge: Vector3 = direction.cross(Vector3.UP)
 		var start_distance := ROAD_HALF
 		for side in [-1.0, 1.0]:
-			var walk_start := start_distance if direction.x != 0 else 7.575
+			var walk_start := start_distance if direction.x != 0 else ROAD_HALF + CENTRAL_SIDEWALK_WIDTH
 			var walk_end := end_distance - 7.25 if direction.x == 0 else end_distance
 			var walk_length := walk_end - walk_start
 			var walk := _make_driving_surface("Stone sidewalk", direction.abs() * walk_length + edge.abs() * CENTRAL_SIDEWALK_WIDTH + Vector3.UP * 0.10,
@@ -4591,17 +5463,59 @@ func _build_road_network() -> void:
 			var middle: Vector3 = direction * (start_distance + length / 2)
 			_make_box("Kerb", direction.abs() * length + edge.abs() * 0.22 + Vector3.UP * 0.18,
 				middle + edge * side * 4.91, Color("#ddd6ba"), true)
-			_make_box("Cycle lane border", direction.abs() * length + edge.abs() * 0.07 + Vector3.UP * 0.025,
-				middle + edge * side * 3.85 + Vector3.UP * 0.015, Color("#e0dfda")).material_override = marking_finish
-		for distance in range(12, int(end_distance) - 1, 6):
+			var stripe_spans: Array[Vector2]
+			if direction.x != 0.0:
+				stripe_spans = [Vector2(start_distance, 10.55), Vector2(13.45, kerb_end)]
+			else:
+				stripe_spans = [Vector2(CROSS_STREET_ZEBRA + 1.2, kerb_end)]
+			for span in stripe_spans:
+				var border_size: Vector3 = direction.abs() * (span.y - span.x) + edge.abs() * .12 + Vector3.UP * .008
+				var border_position: Vector3 = direction * ((span.x + span.y) * .5) + edge * side * (ROAD_HALF - .18)
+				border_position.y = PAINT_Y
+				paint.append(Transform3D(Basis.from_scale(border_size), border_position))
+		const DASH_LENGTH := 3.0
+		var dash_size: Vector3 = direction.abs() * DASH_LENGTH + edge.abs() * .15 + Vector3.UP * .008
+		var marking_end := end_distance - ROAD_HALF if direction.z != 0.0 else end_distance
+		for distance in range(12, floori(marking_end - DASH_LENGTH * .5) + 1, 6):
 			if street_signals.CENTRAL_BOULEVARD_CROSSINGS.has(direction.x * distance):
 				continue
-			_make_box("Road marking", direction.abs() * 3.0 + edge.abs() * 0.15 + Vector3.UP * 0.025,
-				direction * distance, Color("#e0dfda")).material_override = marking_finish
+			paint.append(Transform3D(Basis.from_scale(dash_size), direction * distance + Vector3.UP * PAINT_Y))
 	# Crossings align with the pedestrians' east-west route.
-	for z in [-6.35, 6.35]:
+	for z in [-CROSS_STREET_ZEBRA, CROSS_STREET_ZEBRA]:
 		for x in range(-4, 5):
-			_make_box("Crosswalk", Vector3(0.50, 0.025, 2.1), Vector3(x, 0.016, z), Color("#eee9d9")).material_override = marking_finish
+			paint.append(Transform3D(Basis.from_scale(Vector3(.50, .008, 2.1)), Vector3(x, PAINT_Y, z)))
+	_batch_world_boxes("Central road paint", paint, marking_finish)
+
+func _batch_world_boxes(label: String, boxes: Array[Transform3D], finish: Material, size := Vector3.ONE) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = finish
+	_batch_world_mesh(label, boxes, box)
+
+func _batch_world_mesh(label: String, transforms: Array[Transform3D], mesh: Mesh, finish: Material = null) -> void:
+	const CHUNK_SIZE := 24.0
+	var chunks := {}
+	for transform in transforms:
+		var chunk := Vector2i(floori(transform.origin.x / CHUNK_SIZE), floori(transform.origin.z / CHUNK_SIZE))
+		if not chunks.has(chunk):
+			chunks[chunk] = []
+		chunks[chunk].append(transform)
+	for chunk: Vector2i in chunks:
+		var origin := Vector3(chunk.x * CHUNK_SIZE, 0, chunk.y * CHUNK_SIZE)
+		var instances := MultiMesh.new()
+		instances.transform_format = MultiMesh.TRANSFORM_3D
+		instances.mesh = mesh
+		instances.instance_count = chunks[chunk].size()
+		for i in instances.instance_count:
+			var instance_transform: Transform3D = chunks[chunk][i]
+			instance_transform.origin -= origin
+			instances.set_instance_transform(i, instance_transform)
+		var batch := MultiMeshInstance3D.new()
+		batch.name = label
+		batch.position = origin
+		batch.multimesh = instances
+		batch.material_override = finish
+		add_child(batch, true)
 
 const EQUIPMENT_YARD := Rect2(-123,39,30,16)
 
@@ -4646,8 +5560,9 @@ func _build_shopping_arcade() -> void:
 	var paving := Color("#b2aa97")
 	var forecourt_edge := 8.66
 	var arcade_edge := 5.5
-	_make_driving_surface("Glasgården forecourt", Vector3(24.6,.12,3.8),
-		Vector3(0,-.061,forecourt_edge+1.9), paving, false, arcade)
+	var street_edge: float = tram.SOUTH - TRAM_AVENUE_HALF - GLASGARDEN_ORIGIN.z
+	_make_driving_surface("Glasgården forecourt", Vector3(24.6,.12,street_edge-forecourt_edge),
+		Vector3(0,-.061,(forecourt_edge+street_edge)*.5), paving, false, arcade)
 	_make_driving_surface("Arcade paving", Vector3(24,.12,forecourt_edge-arcade_edge),
 		Vector3(0,-.061,(arcade_edge+forecourt_edge)*.5), paving, false, arcade)
 	_make_box("Arcade upper storey", Vector3(24,3.86,14.4), Vector3(0,5.21,-1.7), brick, false, arcade)
@@ -4810,7 +5725,7 @@ func _build_shopping_ground_floor(arcade: Node3D, brick: Color, frame: Color) ->
 		_make_box("Entrance hall timber slat", Vector3(.084,2.64,.12), Vector3(-2.51+index*.192,1.56,-8.59), wood.lightened(.10), false, arcade)
 	_make_roadside_solid("Hall bench", Vector3(3.2,.43,.65), Vector3(0,.22,-7.65), wood, true, arcade)
 
-func _build_west_district() -> void:
+func _build_west_district() -> Array[Transform3D]:
 	var yard_center := EQUIPMENT_YARD.get_center()
 	var yard := Vector3(yard_center.x,-.16,yard_center.y)
 	var extent := EQUIPMENT_YARD.size
@@ -4826,6 +5741,13 @@ func _build_west_district() -> void:
 	excavator.rotation.y = PI*.5
 	add_child(excavator)
 	_rig_excavator()
+	# Leave the cutting edge clear of the stockpile until the player lowers the arm.
+	boom_joint.rotation.x = -.43
+	cab_turntable.rotation.y = -.8
+	for lift in boom_lifts:
+		lift.update_pose()
+	stick_cylinder.update_pose()
+	bucket_cylinder.update_pose()
 	_fit_excavator_operator()
 	excavator_turn_signals.fit(excavator, excavator, AABB(Vector3(-1.93, 0, -2.75), Vector3(3.86, 3.8, 5.5)))
 	add_child(excavation_sand)
@@ -4838,6 +5760,9 @@ func _build_west_district() -> void:
 	var fleet_parking := FleetParking.new()
 	add_child(fleet_parking)
 	fleet_parking.build(self)
+	add_child(heavy_recovery)
+	heavy_recovery.build(self)
+	hooklift_jobs.build(self)
 	var truck := preload("res://vehicles/food_truck.glb").instantiate() as Node3D
 	LocalizedVehicleMarkings.install(truck, LocalizedVehicleMarkings.FOOD_TRUCK)
 	truck.name = "Parked food kiosk"
@@ -4888,7 +5813,8 @@ func _build_west_district() -> void:
 		counter_light.spot_range = 2.2
 		counter_light.distance_fade_enabled = true
 		counter_light.distance_fade_begin = 18
-	var junction_x := PackedInt32Array([-510,-420,-330,-240,-150,-55])
+	var first_street_piece := get_child_count()
+	var junction_x := PackedInt32Array([int(WESTMOST_STREET_X),-420,-330,-240,-150,-55])
 	var junction_z := PackedInt32Array([-48,0,35])
 	var strokes: Array[Transform3D] = []
 	for z in junction_z:
@@ -4896,18 +5822,38 @@ func _build_west_district() -> void:
 			var block_length := junction_x[i] - junction_x[i-1]
 			var block_center := (junction_x[i] + junction_x[i-1]) * .5
 			var median := z != 0 and block_center > tram.WEST and block_center < tram.EAST
-			var paving_offset := 9.8 if median else 6.2
+			var road_half_width := TRAM_AVENUE_HALF if median else ROAD_HALF
+			var paving_offset := road_half_width + 1.4
 			var west_junction := float(junction_x[i - 1])
 			var east_junction := float(junction_x[i])
 			var west_has_tram := west_junction == tram.WEST or west_junction == tram.EAST
 			var east_has_tram := east_junction == tram.WEST or east_junction == tram.EAST
-			var walk_start := west_junction + (8.4 if west_has_tram else 4.8)
-			var walk_end := east_junction - (8.4 if east_has_tram else 4.8)
+			var block_walk_start := west_junction + (8.4 if west_has_tram else 4.8)
+			var block_walk_end := east_junction - (8.4 if east_has_tram else 4.8)
 			if median:
-				_make_driving_surface("Tram avenue", Vector3(block_length,.12,16.8),Vector3(block_center,-.078,z), Color.WHITE).material_override = road_finish
+				_make_driving_surface("Tram avenue", Vector3(block_length,.12,road_half_width * 2),Vector3(block_center,-.078,z), Color.WHITE).material_override = road_finish
 			else:
-				_make_driving_surface("West avenue", Vector3(block_length,.12,9.6),Vector3(block_center,-.08,z), Color.WHITE).material_override = road_finish
+				_make_driving_surface("West avenue", Vector3(block_length,.12,road_half_width * 2),Vector3(block_center,-.08,z), Color.WHITE).material_override = road_finish
 			for side in [-1,1]:
+				var walk_start := block_walk_start
+				var walk_end := block_walk_end
+				var inner_tram_side: bool = (z == tram.NORTH and side == 1) or (z == tram.SOUTH and side == -1)
+				if inner_tram_side and median:
+					if west_junction == tram.WEST:
+						walk_start = tram.WEST + tram.RADIUS
+					if east_junction == tram.EAST:
+						walk_end = tram.EAST - tram.RADIUS
+				if z == tram.NORTH and side < 0 and suburban_villas.LOTS[0] > west_junction and suburban_villas.LOTS[-1] < east_junction:
+					_build_villa_sidewalk(Vector2(walk_start, walk_end), z - paving_offset)
+					continue
+				if z == -48 and side == -1 and HeavyRecovery.HOME.x > junction_x[i-1] and HeavyRecovery.HOME.x < junction_x[i]:
+					for span: Vector2 in [Vector2(walk_start,HeavyRecovery.ENTRY.position.x),Vector2(HeavyRecovery.ENTRY.end.x,walk_end)]:
+						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),Vector3((span.x+span.y)*.5,.005,z-paving_offset),Color.WHITE).material_override = sidewalk_finish
+					var road_edge := z - road_half_width
+					var apron_edge := HeavyRecovery.APRON.end.y
+					_make_driving_surface("Heavy recovery driveway",Vector3(HeavyRecovery.ENTRY.size.x,.18,road_edge-apron_edge),
+						Vector3(HeavyRecovery.HOME.x,-.105,(road_edge+apron_edge)*.5),Color.WHITE).material_override = road_finish
+					continue
 				if z == 35 and side == 1 and FleetParking.AISLE.get_center().x > junction_x[i-1] and FleetParking.AISLE.get_center().x < junction_x[i]:
 					for span: Vector2 in [Vector2(walk_start,FleetParking.AISLE.position.x),Vector2(FleetParking.AISLE.end.x,walk_end)]:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),Vector3((span.x+span.y)*.5,.005,z+paving_offset),Color.WHITE).material_override = sidewalk_finish
@@ -4917,8 +5863,10 @@ func _build_west_district() -> void:
 					var west := dax.LOCATION.x - dax.LANE_OFFSET
 					var east := dax.LOCATION.x + dax.LANE_OFFSET
 					var half_lane := dax.LANE_WIDTH * .5
-					var plant_exit_edge := ConcretePlant.SPAWN.x + ConcretePlant.ENTRY_HALF_WIDTH
-					var shared_walk_start := maxf(walk_start, plant_exit_edge) if ConcretePlant.SPAWN.x > west_junction and ConcretePlant.SPAWN.x < east_junction else walk_start
+					# Dax and the concrete plant share this block's southern sidewalk.
+					var shared_walk_start := walk_start
+					if ConcretePlant.SPAWN.x > west_junction and ConcretePlant.SPAWN.x < east_junction:
+						shared_walk_start = maxf(walk_start, ConcretePlant.SPAWN.x + ConcretePlant.ENTRY_HALF_WIDTH)
 					for span: Vector2 in [Vector2(shared_walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
 						_make_driving_surface("Dax pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
@@ -4936,6 +5884,10 @@ func _build_west_district() -> void:
 						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z-paving_offset),Color.WHITE).material_override = sidewalk_finish
 					continue
+				var sidewalk_end := walk_end
+				var service_edge := WorkVehicleYard.SERVICE_ACCESS_X - WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH
+				if z == tram.SOUTH and side == 1 and service_edge > walk_start and service_edge < walk_end:
+					sidewalk_end = service_edge
 				var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
 				if z == tram.SOUTH and side == 1 and museum_gate.x > walk_start and museum_gate.y < walk_end:
 					for span: Vector2 in [Vector2(walk_start, museum_gate.x), Vector2(museum_gate.y, walk_end)]:
@@ -4948,24 +5900,6 @@ func _build_west_district() -> void:
 						_make_driving_surface("West sidewalk", Vector3(span.y-span.x,.12,2.8),
 							Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
-				var container_entry := WorkVehicleYard.CONTAINER_ENTRY_X
-				if z == tram.SOUTH and side == 1 and container_entry > walk_start and container_entry < walk_end:
-					var half_entry := WorkVehicleYard.CONTAINER_ENTRY_HALF_WIDTH
-					var spans := [Vector2(walk_start, container_entry-half_entry), Vector2(container_entry+half_entry, walk_end)]
-					var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
-					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH*.5
-					if vacuum_gate-half_gate > walk_start and vacuum_gate+half_gate < container_entry-half_entry:
-						spans[0] = Vector2(walk_start, vacuum_gate-half_gate)
-						spans.insert(1, Vector2(vacuum_gate+half_gate, container_entry-half_entry))
-					for span: Vector2 in spans:
-						_make_driving_surface("Container yard pavement", Vector3(span.y - span.x, .12, 2.8),
-							Vector3((span.x + span.y) * .5, .005, z + paving_offset), Color.WHITE).material_override = sidewalk_finish
-					continue
-				var sidewalk_end := walk_end
-				var service_gate := WorkVehicleYard.SERVICE_ACCESS_X - WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH
-				if z == tram.SOUTH and side == 1 and service_gate > walk_start and service_gate < walk_end \
-						and WorkVehicleYard.SERVICE_ACCESS_X + WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH >= walk_end:
-					sidewalk_end = service_gate
 				var vacuum_gate := WorkVehicleYard.CITY_VACUUM_ACCESS.x
 				if z == 35 and side == 1 and vacuum_gate > walk_start and vacuum_gate < sidewalk_end:
 					var half_gate := WorkVehicleYard.CITY_VACUUM_ACCESS_WIDTH * .5
@@ -4976,7 +5910,7 @@ func _build_west_district() -> void:
 				var sidewalk := _make_driving_surface("West sidewalk", Vector3(sidewalk_end-walk_start,.12,2.8), Vector3((walk_start+sidewalk_end)*.5,.005,z+side*paving_offset), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if median: continue
-			for x in range(junction_x[i-1]+9,junction_x[i]-7,6):
+			for x in range(junction_x[i-1]+11,junction_x[i]-10,6):
 				strokes.append(Transform3D(Basis.IDENTITY,Vector3(x,-.009,z)))
 	for i in junction_x.size():
 		for j in range(1,junction_z.size()):
@@ -4997,11 +5931,57 @@ func _build_west_district() -> void:
 				# Meet the adjoining avenue pavement at the far edge of its corner.
 				var walk_from := junction_z[j-1] + near_half + 2.8
 				var walk_to := junction_z[j] - far_half - 2.8
+				if junction == WESTMOST_STREET_X and side == -1:
+					if junction_z[j] == 0:
+						walk_from = SpaceMuseum.FORECOURT_SOUTH_Z
+						walk_to = -MonsterCourse.DRIVEWAY_HALF_WIDTH
+					else:
+						walk_from = MonsterCourse.DRIVEWAY_HALF_WIDTH
+						walk_to = STATION_AVENUE_Z + ROAD_HALF
+				if median and next_to_tram:
+					if junction_z[j-1] == tram.NORTH:
+						walk_from = tram.NORTH + tram.RADIUS
+					if junction_z[j] == tram.SOUTH:
+						walk_to = tram.SOUTH - tram.RADIUS
 				var sidewalk := _make_driving_surface("West side street pavement", Vector3(2.8,.12,walk_to-walk_from), Vector3(junction_x[i]+side*paving_offset,.005,(walk_from+walk_to)*.5), Color.WHITE)
 				sidewalk.material_override = sidewalk_finish
 			if i == junction_x.size()-1 or median: continue
 			for z in range(junction_z[j-1]+9,junction_z[j]-7,6):
+				var intersection_clearance := TRAM_AVENUE_HALF + 1.5
+				if (junction_z[j-1] != 0 and z - junction_z[j-1] < intersection_clearance) \
+						or (junction_z[j] != 0 and junction_z[j] - z < intersection_clearance):
+					continue
 				strokes.append(Transform3D(Basis(Vector3.UP,PI/2),Vector3(junction_x[i],-.009,z)))
+	_build_service_yard_corner()
+	var edge_paint: Array[Transform3D] = []
+	for index in range(first_street_piece, get_child_count()):
+		var pavement := get_child(index) as MeshInstance3D
+		if pavement == null or pavement.material_override != sidewalk_finish or pavement.is_in_group("villa_driveway_crossings") or pavement.name == "Service sidewalk return":
+			continue
+		var bounds := pavement.transform * pavement.get_aabb()
+		var along_x := is_equal_approx(bounds.size.z, 2.8) and bounds.size.x > 2.8
+		var along_z := is_equal_approx(bounds.size.x, 2.8) and bounds.size.z > 2.8
+		if not along_x and not along_z:
+			continue
+		var center := bounds.get_center()
+		var axis := 0 if along_x else 2
+		var cross_axis := 2 if along_x else 0
+		var street_centers := junction_z if along_x else junction_x
+		var closest_street := float(street_centers[0])
+		for street in street_centers:
+			if absf(center[cross_axis] - street) < absf(center[cross_axis] - closest_street):
+				closest_street = street
+		var road_side := signf(closest_street - center[cross_axis])
+		center[cross_axis] += road_side * (1.4 + .18)
+		center.y = -.009
+		var stripe_size := Vector3(.12, .006, .12)
+		stripe_size[axis] = bounds.size[axis] - 1.4
+		edge_paint.append(Transform3D(Basis.from_scale(stripe_size), center))
+	var return_from := WESTMOST_STREET_X - ROAD_HALF - 2.8
+	var return_to := ConcretePlant.SPAWN.x - ConcretePlant.ENTRY_HALF_WIDTH
+	_make_driving_surface("West sidewalk", Vector3(return_to-return_from,.12,2.8),
+		Vector3((return_from+return_to)*.5,.005,STATION_AVENUE_Z+ROAD_HALF+1.4),
+		Color.WHITE).material_override = sidewalk_finish
 	var stripe := BoxMesh.new()
 	stripe.size = Vector3(3,.006,.15)
 	stripe.material = marking_finish
@@ -5054,7 +6034,88 @@ func _build_west_district() -> void:
 				building_bounds.append(bounds.expand(Vector3(center.x,-1,center.z)))
 				var front := bounds.end.z + .05 if z < 0 else bounds.position.z - .05
 				address_signs.register(Vector3(center.x+2.0,1.85,front), Vector2(center.x,0), true)
-				_make_tree(center+Vector3(11,0,5),1.0)
+				var tree_offset := Vector3(11,0,1 if x == -240 and offset == 62 and z == 17 else 5)
+				_make_tree(center + tree_offset, 1.0)
+	return edge_paint
+
+
+func _build_west_edge_markings(strokes: Array[Transform3D]) -> void:
+	var gaps: Array[Rect2] = []
+	for crossing in street_signals.tram_crossings:
+		var at: Vector3 = crossing.walkway.global_position
+		var half: Vector3 = crossing.across.abs() * (TRAM_AVENUE_HALF + .2) + crossing.tangent.abs() * 1.25
+		gaps.append(Rect2(Vector2(at.x - half.x, at.z - half.z), Vector2(half.x * 2.0, half.z * 2.0)))
+	for station in tram.stations:
+		var platform_access := station.to_global(Vector3(0, 0, tram.PLATFORM_CROSSING_CENTER))
+		var at := tram.street_axis.get_closest_point(platform_access)
+		var half := Vector2(tram.PLATFORM_CROSSING_WIDTH * .5 + .2, TRAM_AVENUE_HALF + .2)
+		gaps.append(Rect2(Vector2(at.x, at.z) - half, 2.0 * half))
+	var paint: Array[Transform3D] = []
+	for stroke in strokes:
+		var size := Vector2(stroke.basis.x.x, stroke.basis.z.z)
+		var center := Vector2(stroke.origin.x, stroke.origin.z)
+		var along := 0 if size.x > size.y else 1
+		var bounds := Rect2(center - size * .5, size)
+		var spans: Array[Vector2] = [Vector2(bounds.position[along], bounds.end[along])]
+		for gap in gaps:
+			if not bounds.intersects(gap):
+				continue
+			var before := gap.position[along]
+			var after := gap.end[along]
+			var remaining: Array[Vector2] = []
+			for span in spans:
+				if span.x < before:
+					remaining.append(Vector2(span.x, minf(span.y, before)))
+				if span.y > after:
+					remaining.append(Vector2(maxf(span.x, after), span.y))
+			spans = remaining
+		for span in spans:
+			if span.y - span.x < .1:
+				continue
+			var center_3d := stroke.origin
+			var length_axis := 0 if along == 0 else 2
+			center_3d[length_axis] = (span.x + span.y) * .5
+			var dimensions := Vector3(size.x, stroke.basis.y.y, size.y)
+			dimensions[length_axis] = span.y - span.x
+			paint.append(Transform3D(Basis.from_scale(dimensions), center_3d))
+	_batch_world_boxes("West avenue edge paint", paint, marking_finish)
+
+
+func _build_service_yard_corner() -> void:
+	const WALK_WIDTH := 2.8
+	var service_exit := WorkVehicleYard.SERVICE_ACCESS_X + WorkVehicleYard.SERVICE_ACCESS_HALF_WIDTH
+	var corner_x: float = tram.EAST
+	var west_edge: float = tram.SOUTH + TRAM_AVENUE_HALF
+	var east_edge: float = tram.SOUTH + ROAD_HALF
+	var east_walk_start := corner_x + TRAM_AVENUE_HALF
+	# The avenue becomes narrower east of the tram corridor.
+	_make_driving_surface("West sidewalk", Vector3(corner_x - service_exit, .12, WALK_WIDTH),
+		Vector3((corner_x + service_exit) * .5, .005, west_edge + WALK_WIDTH * .5), Color.WHITE).material_override = sidewalk_finish
+	var corner := _make_driving_surface("West sidewalk", Vector3(WALK_WIDTH, .12, west_edge - east_edge + WALK_WIDTH),
+		Vector3(corner_x + WALK_WIDTH * .5, .005, (west_edge + east_edge + WALK_WIDTH) * .5), Color.WHITE)
+	corner.name = "Service sidewalk return"
+	corner.material_override = sidewalk_finish
+	_make_driving_surface("West sidewalk", Vector3(east_walk_start - corner_x - WALK_WIDTH, .12, WALK_WIDTH),
+		Vector3((corner_x + WALK_WIDTH + east_walk_start) * .5, .005, east_edge + WALK_WIDTH * .5), Color.WHITE).material_override = sidewalk_finish
+
+
+func _build_villa_sidewalk(span: Vector2, z: float) -> void:
+	var start := span.x
+	var half_width: float = suburban_villas.DRIVEWAY_WIDTH * .5
+	for lot_x: float in suburban_villas.LOTS:
+		var driveway_x: float = lot_x + suburban_villas.DRIVEWAY_OFFSET
+		var left := driveway_x - half_width
+		var right := driveway_x + half_width
+		_make_driving_surface("West sidewalk", Vector3(left - start, .12, 2.8),
+			Vector3((left + start) * .5, .005, z), Color.WHITE).material_override = sidewalk_finish
+		var crossing := _make_driving_surface("West sidewalk", Vector3(right - left, .12, 2.8),
+			Vector3(driveway_x, -.045, z), Color.WHITE)
+		crossing.material_override = sidewalk_finish
+		crossing.add_to_group("villa_driveway_crossings")
+		start = right
+	_make_driving_surface("West sidewalk", Vector3(span.y - start, .12, 2.8),
+		Vector3((span.y + start) * .5, .005, z), Color.WHITE).material_override = sidewalk_finish
+
 
 # Fixed game prices in hundredths of the local currency per litre.
 const FUEL_TARIFFS := {
@@ -5104,18 +6165,27 @@ func _size_world_sign(label: Label3D, available_width: float) -> void:
 
 func _fit_world_sign(label: Label3D) -> void:
 	var font := label.font if label.font else ThemeDB.fallback_font
-	var width := font.get_string_size(label.atr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+	var words := label.atr(label.text)
+	var width := font.get_string_size(words.to_upper() if label.uppercase else words, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
 	label.pixel_size = minf(label.get_meta("design_pixel_size"), float(label.get_meta("available_width")) / maxf(width, 1.0))
 
 
-func _tube_between(parent: Node3D, start: Vector3, end: Vector3, radius: float, finish: StandardMaterial3D) -> MeshInstance3D:
-	var tube := CylinderMesh.new()
-	tube.top_radius = radius
-	tube.bottom_radius = radius
-	tube.radial_segments = 10
-	tube.rings = 0
-	var axis := end-start
-	tube.height = axis.length()+.006
+var tube_meshes_by_size: Dictionary[Vector3, CylinderMesh] = {}
+
+func _tube_between(parent: Node3D, start: Vector3, end: Vector3, radius: float,
+		finish: StandardMaterial3D, radial_segments := 10, height_override := 0.0) -> MeshInstance3D:
+	var axis := end - start
+	var height := height_override if height_override > 0.0 else axis.length() + .006
+	var dimensions := Vector3(radius, height, radial_segments)
+	var tube: CylinderMesh = tube_meshes_by_size.get(dimensions)
+	if tube == null:
+		tube = CylinderMesh.new()
+		tube.top_radius = radius
+		tube.bottom_radius = radius
+		tube.radial_segments = radial_segments
+		tube.rings = 0
+		tube.height = height
+		tube_meshes_by_size[dimensions] = tube
 	var part := MeshInstance3D.new()
 	part.mesh = tube
 	part.material_override = finish
@@ -5371,6 +6441,91 @@ func _show_mud(visible_mud: bool) -> void:
 	for entry in muddy_parts:
 		entry.part.set_surface_override_material(entry.surface,entry.coat if visible_mud else entry.original)
 
+func _update_ev_charge_indicator() -> void:
+	if ev_charge_indicator:
+		var charging := _electric_charge_active() and parked_at_target > 0.0
+		if ev_charge_indicator.emission_enabled != charging:
+			ev_charge_indicator.emission_enabled = charging
+
+		ev_charge_cable.visible = charging
+		if charging:
+			var port := vehicle_model.find_child("Teslo charge door seal", true, false) as MeshInstance3D
+			if port == null:
+				ev_charge_cable.hide()
+				return
+			var start := ev_charge_socket.global_position
+			var end := port.to_global(port.get_aabb().get_center() - Vector3.RIGHT * .025)
+			var previous := start
+			for i in ev_charge_segments.size():
+				var next := start.bezier_interpolate(start + Vector3(.35, -.68, 0),
+					end + Vector3(-.25, -.44, 0), end, float(i + 1) / ev_charge_segments.size())
+				var span := next - previous
+				var segment := ev_charge_segments[i]
+				segment.global_transform = Transform3D(
+					Basis(Quaternion(Vector3.UP, span.normalized())).scaled_local(Vector3(1, span.length() + .015, 1)),
+					(previous + next) * .5)
+				previous = next
+
+func _build_ev_charge_bay() -> void:
+	var station := Node3D.new()
+	station.name = "Harbor Fuel charging post"
+	var site := ELECTRIC_CHARGE_STOP + Vector3(-2.15, -.02, -1.68)
+	add_child(station)
+	station.position = site
+	station.rotation.y = PI * .5
+	var charcoal := Color("#27353a")
+	var shell := Color("#eaeee5")
+	var rubber := _material(Color("#222a2e"), .79)
+	_make_roadside_solid("Charger pedestal", Vector3(.20, 1.14, .23), Vector3.UP * .57, charcoal, false, station)
+	_make_box("Pedestal base", Vector3(.44, .068, .43), Vector3.UP * .034, charcoal, false, station)
+	_make_roadside_solid("Charger enclosure", Vector3(.34, .48, .19), Vector3.UP * 1.32, shell, false, station)
+	_make_box("Recessed socket panel", Vector3(.26, .21, .023), Vector3(0, 1.26, .105), charcoal, false, station)
+	_add_moored_round_fitting(station, "Socket bezel", Vector3(0, 1.24, .12),
+		Vector3(0, 1.24, .14), .070, rubber)
+	ev_charge_indicator = _material(Color("#65df9c"), .32, true)
+	ev_charge_indicator.emission_enabled = false
+	_make_box("Charging status lamp", Vector3(.12, .024, .012),
+		Vector3(0, 1.45, .101), shell, false, station).material_override = ev_charge_indicator
+	var cable := TorusMesh.new()
+	cable.inner_radius = .14
+	cable.outer_radius = .164
+	cable.rings = 20
+	cable.ring_segments = 8
+	var loop := MeshInstance3D.new()
+	loop.name = "Stowed charging cable"
+	loop.mesh = cable
+	loop.rotation.x = PI * .5
+	loop.position = Vector3(0, .84, .164)
+	loop.material_override = rubber
+	station.add_child(loop)
+	ev_charge_socket = Node3D.new()
+	ev_charge_socket.position = Vector3(0, 1.24, .145)
+	station.add_child(ev_charge_socket)
+	ev_charge_cable = Node3D.new()
+	add_child(ev_charge_cable)
+	var span_mesh := CylinderMesh.new()
+	span_mesh.top_radius = .017
+	span_mesh.bottom_radius = .017
+	span_mesh.height = 1.0
+	span_mesh.radial_segments = 8
+	span_mesh.rings = 0
+	span_mesh.material = rubber
+	for i in 8:
+		var segment := MeshInstance3D.new()
+		segment.mesh = span_mesh
+		ev_charge_cable.add_child(segment)
+		ev_charge_segments.append(segment)
+	ev_charge_cable.hide()
+	var sign := _station_sign("EV charging", site + Vector3.RIGHT * .12 + Vector3.UP * 1.60, .0028, Color.WHITE, PI * .5)
+	sign.double_sided = false
+	_size_world_sign(sign, .78)
+	var stripe := Color("#68d2a4")
+	for side: int in [-1, 1]:
+		_make_box("Charging bay stripe", Vector3(.08, .01, 5.80),
+			ELECTRIC_CHARGE_STOP + Vector3(side * 1.62, -.01, 0), stripe)
+	_make_box("Charging bay end stripe", Vector3(3.24, .01, .08),
+		ELECTRIC_CHARGE_STOP + Vector3(0, -.01, 2.90), stripe)
+
 func _build_petrol_station(center: Vector3) -> void:
 	wash_center = center + Vector3(9.7,0,5.0)
 	var drop := SphereMesh.new()
@@ -5405,6 +6560,13 @@ func _build_petrol_station(center: Vector3) -> void:
 	var steel := _material(Color("#c7ced0"), .27, false, "brushed")
 	steel.metallic = .82
 	meter_backlight = _material(Color("#b5c9b4"), .35, true)
+	var meter_glass := StandardMaterial3D.new()
+	meter_glass.albedo_color = Color(.71, .82, .78, .15)
+	meter_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	meter_glass.roughness = .19
+	meter_glass.clearcoat_enabled = true
+	meter_glass.clearcoat_roughness = .19
+	meter_glass.render_priority = 1
 	var rubber := _material(Color("#242829"), .84, false, "rubber")
 	var stucco := _material(cream, .91, false, "mineral")
 	var concrete := _material(Color("#a9aa9e"), .93, false, "mineral")
@@ -5420,6 +6582,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	var forecourt := Rect2(Vector2(center.x - 8.8, 7.6), Vector2(22.3, center.z + 10.0 - 7.6))
 	_make_driving_surface("Station forecourt", Vector3(forecourt.size.x,.12,forecourt.size.y),
 		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
+	_build_ev_charge_bay()
 	_make_box("Canopy underside",Vector3(16,.22,9),center+Vector3(-2,4.45,-3),cream).material_override = enamel
 	_make_box("Golden fascia",Vector3(16.15,.46,9.15),center+Vector3(-2,4.73,-3),gold).material_override = gold_enamel
 	_make_box("Roof flashing",Vector3(16.24,.09,9.24),center+Vector3(-2,5,-3),cream).material_override = enamel
@@ -5564,6 +6727,12 @@ func _build_petrol_station(center: Vector3) -> void:
 				_station_sign("volume",Vector3(0,1.352,-.384),.00125,lcd_ink,PI,face,true)
 				_make_box("Unit price LCD",Vector3(.60,.14,.012),Vector3(0,1.194,-.375),Color("#21353a"),false,face)
 				_station_sign("unit_" + grade,Vector3(0,1.194,-.384),.00175,Color("#b5f2cc"),PI,face,true)
+				for opening: Vector2 in [Vector2(1.386, .186), Vector2(1.194, .140)]:
+					var pane_name := "Fuel meter protective glass total" if opening.x > 1.28 else "Fuel meter protective glass price"
+					var glass := _make_box(pane_name, Vector3(.600, opening.y, .004),
+						Vector3(0, opening.x, -.393), Color.WHITE, false, surround)
+					glass.material_override = meter_glass
+					glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_make_box("Fuel grade badge",Vector3(.25,.28,.02),Vector3(-.19,.92,-.35),grip,false,face)
 				_station_sign(grade,Vector3(-.19,.966,-.363),.0018,cream,PI,face)
 				var fuel_name := "Diesel" if grade == "D" else "Petrol"
@@ -5706,8 +6875,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	_add_entry_light(kiosk+Vector3(1.12,2.56,-2.84),Vector3(.86,.035,.16),3.3)
 	_make_box("Shop cornice",Vector3(12.25,.27,4.65),kiosk+Vector3.UP*3.18,gold)
 	_make_box("Recovery bay stripe",Vector3(5,.012,.09),STATION_PARKING+Vector3(0,.002,1.35),cream)
-	# Both supports fit on the grass strip between the station forecourt and workshop apron.
-	var bay_sign := _signpost(STATION_PARKING + Vector3(4.2,0,1.35), -PI*.5, 1.12)
+	var bay_sign := _signpost(Vector3(-114.9,0,21.35), PI, 1.12)
 	_make_box("Recovery bay sign",Vector3(2.8,.74,.08),Vector3(0,2.65,.07),graphite,false,bay_sign)
 	var bay_label := _road_sign_text(bay_sign,"Tow drop-off",Vector3(0,2.65,.12),.0048,cream)
 	bay_label.width = 2.6 / bay_label.pixel_size
@@ -5772,6 +6940,7 @@ func _build_waterfront() -> void:
 	var water := Shader.new()
 	water.code = """
 	shader_type spatial;
+	uniform float water_clock = 0.0;
 	uniform float rain = 0.0;
 	uniform vec4 bridge_limits;
 	uniform vec2 bridge_rises;
@@ -5798,9 +6967,9 @@ func _build_waterfront() -> void:
 	void vertex(){ surface=(MODEL_MATRIX*vec4(VERTEX,1.)).xz; }
 	void fragment(){
 		vec2 p = surface;
-		float swell = sin(dot(p,vec2(1.3,.7)) + TIME*.72);
-		float chop = sin(dot(p,vec2(4.1,-2.3)) + swell*1.6 - TIME*1.25);
-		float fine = sin(dot(p,vec2(8.3,3.9)) + chop*1.1 + TIME*2.0);
+		float swell = sin(dot(p,vec2(1.3,.7)) + water_clock*.72);
+		float chop = sin(dot(p,vec2(4.1,-2.3)) + swell*1.6 - water_clock*1.25);
+		float fine = sin(dot(p,vec2(8.3,3.9)) + chop*1.1 + water_clock*2.0);
 		float detail = 1.0 - smoothstep(.05,.35,length(fwidth(p)));
 		vec2 slope = vec2(.024,.013)*swell + vec2(.040,-.022)*chop + detail*vec2(.026,.013)*fine;
 		if (rain > .001 && detail > .001) {
@@ -5808,7 +6977,7 @@ func _build_waterfront() -> void:
 			float seed = fract(sin(dot(cell,vec2(37.1,91.7)))*4317.);
 			vec2 radial = fract(p*2.)-.5+(vec2(seed,fract(seed*31.7))-.5)*.18;
 			float radius = length(radial);
-			float age = fract(TIME*1.4+seed);
+			float age = fract(water_clock*1.4+seed);
 			float crest = (radius-age*.38)*48.;
 			slope += radial/max(radius,.001)*crest*exp(-crest*crest)*(1.-age)*rain*detail*.32;
 		}
@@ -5820,17 +6989,19 @@ func _build_waterfront() -> void:
 			vec2 offset = p - packet.xy;
 			float aft = -dot(offset,course);
 			float age = packet.z;
-			float span = 2.0 + age * 1.4;
+			float span = 2.0 + age * 2.7;
 			if (aft <= 0.0 || aft >= span) { continue; }
 			vec2 side = vec2(-course.y,course.x);
 			float across = dot(offset,side);
-			float edge = abs(across) - (.355*aft + age*.56);
+			float edge = abs(across) - (.355*aft + age*1.2);
 			float width = .20 + age*.065;
 			float band = edge / width;
+			// Outside this band the crest is imperceptible. Use the same cutoff as buoyancy.
+			if (abs(band) > 5.0) { continue; }
 			float envelope = smoothstep(0.,.9,aft)*(1.-smoothstep(span*.43,span,aft));
 			float strength = abs(packet.w)*(1.-age/8.)*envelope;
 			float crest = exp(-band*band) * strength;
-			slope += side * sign(across) * band * crest * .43;
+			slope += (side * sign(across) + .355 * course) * band * crest * .43;
 			passed_wake = max(passed_wake, crest);
 		}
 		NORMAL_MAP = normalize(vec3(slope,1.0))*.5+.5;
@@ -5847,7 +7018,7 @@ func _build_waterfront() -> void:
 		float prop_width = dot(prop_trail,vec2(-launch_propeller_direction.y,launch_propeller_direction.x));
 		float plume_width = mix(.14,.34,smoothstep(0.,1.65,prop_aft));
 		float plume_edge = prop_width/plume_width;
-		float bubbles = .7+.3*sin(prop_aft*17.-TIME*8.+fine*3.);
+		float bubbles = .7+.3*sin(prop_aft*17.-water_clock*8.+fine*3.);
 		float prop_foam = .46*abs(launch_propeller_wash.z)*smoothstep(-.12,.18,prop_aft)
 			*(1.-smoothstep(.60,1.85,prop_aft))*exp(-plume_edge*plume_edge)*bubbles;
 		foam = max(foam,prop_foam);
@@ -5916,7 +7087,7 @@ func _build_waterfront() -> void:
 		vec2 contact_offset = p-vec2(mooring_layout.x, mooring_layout.y+contact_berth*mooring_layout.z);
 		float contact_radius = length(contact_offset);
 		float contact_edge = smoothstep(.10,.15,contact_radius)*(1.-smoothstep(.16,.27,contact_radius));
-		float contact_ripple = .64+.36*sin(contact_radius*42.-TIME*3.+chop);
+		float contact_ripple = .64+.36*sin(contact_radius*42.-water_clock*3.+chop);
 		float contact_weight = contact_edge*contact_ripple*(1.-clamp(foam,0.,1.))*(1.-.75*dusk);
 		ALBEDO = mix(ALBEDO, vec3(.085,.15,.17), contact_weight*.55);
 		EMISSION = dusk*(vec3(.034,.058,.084)*(.75+.25*chop)+vec3(.66,.42,.21)*reflection*(.25+.75*smoothstep(-.5,.8,chop+fine*.38)));
@@ -6024,7 +7195,7 @@ func _build_waterfront() -> void:
 	rail_mesh.radial_segments = 12
 	rail_mesh.rings = 0
 	rail_mesh.material = metal
-	var east_cross_streets := Vector2(102, 162)
+	var east_cross_streets := EAST_CROSS_STREETS
 	var north_quay := NORTH_QUAY_Z
 	var south_quay := SOUTH_QUAY_Z
 	var quay_half_width := EAST_QUAY_HALF_WIDTH
@@ -6034,6 +7205,7 @@ func _build_waterfront() -> void:
 		var start_x := 50.0 if street_z == 0 else -55.0
 		_make_driving_surface("Kajgata", Vector3(55-start_x,.12,9.6), Vector3((55+start_x)/2,-.08,street_z),asphalt).material_override = road_finish
 		_build_canal_bridge(street_z, asphalt, rail_mesh)
+		_build_quay_bridge_links(street_z)
 		_make_driving_surface("Östra allén", Vector3(east_edge-bridge_approach,.12,ROAD_HALF*2),
 			Vector3((bridge_approach+east_edge)*.5,-.08,street_z),asphalt).material_override = road_finish
 	var east_spans := [Vector2(north_quay+quay_half_width,-48.0-ROAD_HALF),
@@ -6049,18 +7221,29 @@ func _build_waterfront() -> void:
 	var station_avenue_start := -55.0
 	var station_avenue_end := 48.0 + ROAD_HALF
 	_make_driving_surface("Stationsallén",Vector3(station_avenue_end-station_avenue_start,.12,ROAD_HALF*2),
-		Vector3((station_avenue_start+station_avenue_end)*.5,-.08,35),asphalt).material_override = road_finish
-	for span: Vector2 in [Vector2(-48.0 + ROAD_HALF, -ROAD_HALF), Vector2(ROAD_HALF, 35.0 - ROAD_HALF)]:
-		_make_driving_surface("Parkgatan", Vector3(7.4,.12,span.y-span.x),
-			Vector3(48,-.08,(span.x+span.y)*.5),asphalt).material_override = road_finish
+		Vector3((station_avenue_start+station_avenue_end)*.5,-.08,STATION_AVENUE_Z),asphalt).material_override = road_finish
+	var side_street_blocks: Array[Vector2] = [Vector2(-48.0 + ROAD_HALF, -ROAD_HALF),
+		Vector2(ROAD_HALF, STATION_AVENUE_Z - ROAD_HALF)]
+	const SIDE_STREET_HALF := 3.7
+	var side_street_paint: Array[Transform3D] = []
+	for street in [["Depågatan", -55.0], ["Parkgatan", 48.0]]:
+		for span in side_street_blocks:
+			var x: float = street[1]
+			var length := span.y - span.x
+			_make_driving_surface(street[0], Vector3(SIDE_STREET_HALF * 2.0, .12, length),
+				Vector3(x, -.08, (span.x + span.y) * .5), asphalt).material_override = road_finish
+			for z in range(ceili(span.x + 3.0), floori(span.y - 2.0), 6):
+				side_street_paint.append(Transform3D(Basis.from_scale(Vector3(.13, .008, 2.7)), Vector3(x, -.011, z)))
+			for z in range(ceili(span.x + 1.5), floori(span.y - .5), 3):
+				for side in [-1, 1]:
+					var stripe := Vector3(x + side * (SIDE_STREET_HALF - .30), -.011, z)
+					side_street_paint.append(Transform3D(Basis.from_scale(Vector3(.12, .008, 1.0)), stripe))
+	_batch_world_boxes("Depot and park road paint", side_street_paint, marking_finish)
 	_make_driving_surface("Depåinfarten", Vector3(5, .12, 9.6), Vector3(-52.5, -.08, 0), asphalt).material_override = road_finish
-	var depot_blocks := [Vector2(-43.2, -4.8), Vector2(4.8, 30.2)]
-	for block in depot_blocks.size():
-		var span: Vector2 = depot_blocks[block]
+	for block in side_street_blocks.size():
+		var span := side_street_blocks[block]
 		var length := span.y - span.x
 		var z := (span.x + span.y) * .5
-		_make_driving_surface("Depågatan", Vector3(7.4, .12, length),
-			Vector3(-55, -.08, z), asphalt).material_override = road_finish
 		var east_end := span.y - 2.45 if block == 0 else span.y
 		_make_driving_surface("Stone sidewalk", Vector3(2.45, .10, east_end - span.x - 2.45),
 			Vector3(-50.075, -.07, (span.x + 2.45 + east_end) * .5), Color.WHITE).material_override = sidewalk_finish
@@ -6071,15 +7254,15 @@ func _build_waterfront() -> void:
 		if block == 0:
 			_make_driving_surface("Stone sidewalk", Vector3(1.3, .10, 2.45),
 				Vector3(-50.65, -.07, span.y - 1.225), Color.WHITE).material_override = sidewalk_finish
-		# Join the raised west sidewalks at their outside edges, clear of the junctions.
+		# Close the verge between the raised west walk and the narrower road.
+		var west_road_edge := -55.0 - SIDE_STREET_HALF
+		const DEPOT_VERGE_WIDTH := 1.1
+		_make_driving_surface("Depot inner sidewalk", Vector3(DEPOT_VERGE_WIDTH, .12, length),
+			Vector3(west_road_edge - DEPOT_VERGE_WIDTH * .5, .005, z),
+			Color.WHITE).material_override = sidewalk_finish
 		_make_driving_surface("West side street pavement", Vector3(2.8, .12, length - 5.6),
-			Vector3(-60.1, .005, z), Color.WHITE).material_override = sidewalk_finish
-		for end in [span.x + 1.4, span.y - 1.4]:
-			_make_driving_surface("West side street pavement", Vector3(1.1, .12, 2.8),
-				Vector3(-59.25, .005, end), Color.WHITE).material_override = sidewalk_finish
-		for index in floori((length - 4.0) / 6.0):
-			_make_box("Depot lane marking", Vector3(.13, .008, 2.7),
-				Vector3(-55, -.014, span.x + 5.0 + index * 6.0), Color.WHITE).material_override = marking_finish
+			Vector3(west_road_edge - DEPOT_VERGE_WIDTH - 1.4, .005, z),
+			Color.WHITE).material_override = sidewalk_finish
 	_build_depot_garden()
 	for side in [-1, 1]:
 		var spans := [Vector2(-50.2, 44.3)] if side == -1 else [Vector2(-50.2, -4.8), Vector2(4.8, 44.3)]
@@ -6099,38 +7282,63 @@ func _build_waterfront() -> void:
 				var stone := _make_box("Workshop Street kerb", Vector3(kerb.y - kerb.x, .18, .22),
 					Vector3((kerb.x + kerb.y) * .5, 0, -48.0 + side * 4.91), Color("#ddd6ba"), true)
 				stone.add_to_group("workshop_street_kerbs")
+	# The north side has no junction opening before the bridge footway.
+	var north_bridge_walk := Vector2(44.3, HIGH_BRIDGE_X[0])
+	_make_driving_surface("Stone sidewalk", Vector3(north_bridge_walk.y - north_bridge_walk.x, .10, 2.45),
+		Vector3((north_bridge_walk.x + north_bridge_walk.y) * .5, -.07, -54.025), Color.WHITE).material_override = sidewalk_finish
 	_build_workshop_driveways()
 	# Depågatan ends here. The sidewalk on the far side of the T can continue straight.
 	_make_driving_surface("Stone sidewalk", Vector3(9.6, .10, 2.45),
 		Vector3(-55, -.07, -54.025), Color.WHITE).material_override = sidewalk_finish
-	# The western pavement narrows past the workshop wall and stops for the junction.
-	for span: Vector2 in [Vector2(-40.75, -7.25), Vector2(7.25, 27.75)]:
-		var length := span.y - span.x
-		var z := (span.x + span.y) * .5
-		_make_driving_surface("Stone sidewalk", Vector3(1.25, .10, length),
-			Vector3(43.675, -.07, z), Color.WHITE).material_override = sidewalk_finish
-		_make_box("Park Street kerb", Vector3(.22, .18, length),
-			Vector3(44.19, 0, z), Color("#ddd6ba"), true)
-	_make_driving_surface("Stone sidewalk", Vector3(5.3, .10, 2.45),
-		Vector3(41.65, -.07, 28.975), Color.WHITE).material_override = sidewalk_finish
-	for span: Vector2 in [Vector2(-43.2, -4.8), Vector2(4.8, 30.2)]:
-		_make_driving_surface("Stone sidewalk", Vector3(2.45, .10, span.y - span.x),
-			Vector3(52.925, -.07, (span.x + span.y) * .5), Color.WHITE).material_override = sidewalk_finish
-	_build_quay_lane_markings()
-	_make_driving_surface("Motorboat parking bay", Vector3(4.8,.10,9.4), LAUNCH_ROAD_STOP + Vector3(.35,-.05,0), asphalt).material_override = road_finish
+	# The corner pavements occupy the first and last 2.45 m of the west side.
+	const PARK_CORNER_DEPTH := 2.45
+	const PARK_WEST_WALK_WIDTH := 1.25
+	const KERB_WIDTH := .22
+	var park_x := 48.0
+	for span: Vector2 in side_street_blocks:
+		var middle := (span.x + span.y) * .5
+		var kerb_length := span.y - span.x - 2.0 * PARK_CORNER_DEPTH
+		var west_edge := park_x - SIDE_STREET_HALF
+		var park_east_edge := park_x + SIDE_STREET_HALF
+		_make_driving_surface("Stone sidewalk", Vector3(PARK_WEST_WALK_WIDTH, .10, kerb_length),
+			Vector3(west_edge - PARK_WEST_WALK_WIDTH * .5, -.07, middle),
+			Color.WHITE).material_override = sidewalk_finish
+		_make_driving_surface("Stone sidewalk", Vector3(PARK_CORNER_DEPTH, .10, span.y - span.x),
+			Vector3(park_east_edge + PARK_CORNER_DEPTH * .5, -.07, middle),
+			Color.WHITE).material_override = sidewalk_finish
+		for side in [-1, 1]:
+			var kerb_x: float = park_x + side * (SIDE_STREET_HALF + KERB_WIDTH * .5)
+			_make_box("Park Street kerb", Vector3(KERB_WIDTH, .18, kerb_length),
+				Vector3(kerb_x, 0, middle), Color("#ddd6ba"), true)
+	var station_corner_edge := STATION_AVENUE_Z - ROAD_HALF
+	var station_corner_east := park_x - SIDE_STREET_HALF
+	_make_driving_surface("Parkgatan station corner pavement",
+		Vector3(station_corner_east - StreetParking.STATION_CORNER_WEST, .10, StreetParking.STATION_CORNER_DEPTH),
+		Vector3((station_corner_east + StreetParking.STATION_CORNER_WEST) * .5, StreetParking.STATION_WALK_TOP - .05,
+			station_corner_edge - StreetParking.STATION_CORNER_DEPTH * .5), Color.WHITE).material_override = sidewalk_finish
+	_build_quay_lane_markings(east_cross_streets, east_spans)
+	var parking_outer_edge := LAUNCH_ROAD_STOP.x - 2.05
+	var parking_road_edge := east_cross_streets.x - ROAD_HALF
+	_make_driving_surface("Motorboat parking bay", Vector3(parking_road_edge-parking_outer_edge,.10,9.4),
+		Vector3((parking_road_edge+parking_outer_edge)*.5,LAUNCH_ROAD_STOP.y-.05,LAUNCH_ROAD_STOP.z),
+		asphalt).material_override = road_finish
 	for end in [-1.0,1.0]:
 		_make_box("Motorboat parking end marking", Vector3(3.2,.012,.12), LAUNCH_ROAD_STOP + Vector3(0,.015,end * 4.3), Color.WHITE).material_override = marking_finish
 	_make_box("Motorboat parking edge marking", Vector3(.12,.012,8.6), LAUNCH_ROAD_STOP + Vector3(-1.6,.015,0), Color.WHITE).material_override = marking_finish
 	# The eastern quay promenade follows the water between the bridge approaches.
 	quay_finish.shader = preload("res://environment/quay_paving.gdshader")
-	# Keep each bridge approach open where the pavement meets the junction.
-	for span in [Vector2(NORTH_QUAY_WALK_EDGE,-52.8), Vector2(-43.2,-4.8), Vector2(4.8,SOUTH_QUAY_WALK_EDGE)]:
-		var middle: float = (span.x + span.y) * .5
-		var length: float = span.y - span.x
-		var footway := _make_driving_surface("Trottoar vid kajhusen",Vector3(1.08,.26,length),Vector3(107.46,-.05,middle),Color("#b7afa2"))
-		footway.material_override = quay_finish
-		_make_driving_surface("Granitkant",Vector3(.12,.26,length),Vector3(106.86,-.05,middle),Color("#999893"))
 	var walk_span := Vector2(east_cross_streets.x + ROAD_HALF, east_cross_streets.y - ROAD_HALF)
+	# Join the two quay sidewalks along the inside edges of the cross streets.
+	for span: Vector2 in [Vector2(NORTH_QUAY_WALK_EDGE, east_spans[0].y),
+			east_spans[1], Vector2(east_spans[2].x, SOUTH_QUAY_WALK_EDGE)]:
+		var middle := (span.x + span.y) * .5
+		var length := span.y - span.x
+		for side in [1.0, -1.0]:
+			var road_edge := walk_span.x if side > 0 else walk_span.y
+			_make_driving_surface("Trottoar vid kajhusen", Vector3(1.08, .26, length),
+				Vector3(road_edge + side * .66, -.05, middle), Color.WHITE).material_override = quay_finish
+			_make_driving_surface("Granitkant", Vector3(.12, .26, length),
+				Vector3(road_edge + side * .06, -.05, middle), Color("#999893"))
 	for walk: Vector2 in [Vector2(north_quay + quay_half_width, NORTH_QUAY_WALK_EDGE),
 			Vector2(south_quay - quay_half_width, SOUTH_QUAY_WALK_EDGE)]:
 		var inward := signf(walk.y - walk.x)
@@ -6142,6 +7350,12 @@ func _build_waterfront() -> void:
 		walkway.material_override = quay_finish
 		_make_driving_surface("Granitkant", Vector3(walk_span.y - walk_span.x, .26, .12),
 			Vector3(walkway.position.x, -.05, walk.x + inward * .06), Color("#999893"))
+	_build_east_avenue_sidewalks(walk_span)
+	await _startup_step(32.5, "Building streets and neighborhoods…")
+	var outer_walk_length := south_quay - north_quay + quay_half_width * 2.0
+	_make_driving_surface("Outer quay pavement", Vector3(StreetParking.QUAY_WALK_WIDTH, .16, outer_walk_length),
+		Vector3(east_edge + StreetParking.QUAY_WALK_WIDTH * .5, .01, (north_quay + south_quay) * .5),
+		Color.WHITE).material_override = sidewalk_finish
 	var railing_foot := _quay_railing_foot_mesh(metal)
 	var railing_post := _quay_railing_post_mesh()
 	var post_finish := _quay_railing_steel(Color("#526166"), true, false)
@@ -6156,6 +7370,12 @@ func _build_waterfront() -> void:
 		_quay_railing_brackets(bracket_steel, [-1.0, 1.0]),
 		_quay_railing_brackets(bracket_steel, [-1.0]),
 	]
+	var rail_posts: Array[Transform3D] = []
+	var rail_feet: Array[Transform3D] = []
+	var rail_bracket_transforms: Array[Array] = []
+	for i in railing_brackets.size():
+		var transforms: Array[Transform3D] = []
+		rail_bracket_transforms.append(transforms)
 	for span in [Vector2(-90,-54), Vector2(-42,-6), Vector2(6,102)]:
 		var middle: float = (span.x + span.y) / 2
 		if span.x < FLOATING_DOCK_ACCESS_Z and span.y > FLOATING_DOCK_ACCESS_Z:
@@ -6187,27 +7407,19 @@ func _build_waterfront() -> void:
 			var intervals := ceili((rail_end - rail_start) / 2.7)
 			for i in intervals + 1:
 				var z := lerpf(rail_start, rail_end, float(i) / intervals)
-				var post := MeshInstance3D.new()
-				post.name = "Quay railing post"
-				post.mesh = railing_post
-				post.position = Vector3(87.5, .370, z)
-				post.material_override = post_finish
-				add_child(post)
-				var foot := MeshInstance3D.new()
-				foot.name = "Quay railing foot plate"
-				foot.mesh = railing_foot
-				foot.position = Vector3(87.5, -.035, z)
-				post.add_child(foot)
-				foot.position -= post.position
-				var brackets := MeshInstance3D.new()
-				brackets.name = "Quay railing brackets"
-				brackets.mesh = railing_brackets[0 if i == 0 else (2 if i == intervals else 1)]
-				brackets.position.y = -post.position.y
-				post.add_child(brackets)
+				rail_posts.append(Transform3D(Basis.IDENTITY, Vector3(87.5, .370, z)))
+				rail_feet.append(Transform3D(Basis.IDENTITY, Vector3(87.5, -.035, z)))
+				var bracket := 0 if i == 0 else (2 if i == intervals else 1)
+				rail_bracket_transforms[bracket].append(Transform3D(Basis.IDENTITY, Vector3(87.5, 0, z)))
 			_add_quay_rail_run("Quay handrail", Vector3(87.5, .82, rail_start),
 				rail_end - rail_start, intervals, .036, handrail_finish, rail_snow)
 			_add_quay_rail_run("Quay lower rail", Vector3(87.5, .33, rail_start),
 				rail_end - rail_start, intervals, .021, lower_rail_finish, rail_snow)
+	_batch_world_mesh("Quay railing posts", rail_posts, railing_post, post_finish)
+	_batch_world_mesh("Quay railing feet", rail_feet, railing_foot)
+	for i in railing_brackets.size():
+		_batch_world_mesh("Quay railing bracket sets", rail_bracket_transforms[i], railing_brackets[i])
+	await _startup_step(32.55, "Building streets and neighborhoods…")
 	var balcony_glass := StandardMaterial3D.new()
 	balcony_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	balcony_glass.albedo_color = Color(.53,.72,.72,.36)
@@ -6233,6 +7445,7 @@ func _build_waterfront() -> void:
 			add_child(home)
 			building_bounds.append(AABB(Vector3(x-7,-1,z-5),Vector3(14,13,10)))
 			address_signs.register(Vector3(x+2,1.85,z-signf(z)*5.08), Vector2(x,0), true)
+	await _startup_step(32.6, "Building streets and neighborhoods…")
 	for row in range(3):
 		for col in range(4):
 			var x := 115.0 + (col % 2)*21
@@ -6272,7 +7485,7 @@ func _build_waterfront() -> void:
 				var tree_z := z + 3.0 if absf(z - LAUNCH_ROAD_STOP.z - 5.0) < .01 else z
 				_make_tree(Vector3(94,0,tree_z),1.25)
 				_make_quay_entrance(Vector3(x-7,-.18,z-1))
-
+		await _startup_step(32.65 + float(row) * .05, "Building streets and neighborhoods…")
 
 	for i in panes.size():
 		var glass := _material(panes[i],.19)
@@ -6297,6 +7510,7 @@ func _build_waterfront() -> void:
 		var windows := MultiMeshInstance3D.new()
 		windows.multimesh = batch
 		add_child(windows)
+	await _startup_step(32.8, "Preparing city landmarks…")
 	_build_marina(metal)
 	_build_south_quay(metal)
 
@@ -7495,8 +8709,10 @@ func _build_quay_vessel(origin: Vector3, length: float, color: Color, ferry_styl
 	_make_box("Wheelhouse roof",Vector3(3.16,.19,cabin_length+.35),Vector3(0,2.88,cabin_z),Color("#323d42"),false,boat)
 	if ferry_style:
 		_detail_quay_passenger_boat(boat, cabin_z, cabin_length, metal)
+		_limit_boat_interior_detail(boat, ["Passenger boat helm", "Saloon table ", "Saloon seat "])
 	else:
 		_detail_quay_workboat(boat, cabin_z, cabin_length, metal)
+		_limit_boat_interior_detail(boat, ["Workboat helm", "Workboat wheelhouse flooring", "Workboat seat"])
 	var shore_side := -1.0 if origin.x < SOUTH_BASIN.get_center().x else 1.0
 	var quay_x := 47.72 if shore_side < 0.0 else 87.32
 	var lines: Array[Dictionary] = []
@@ -7570,6 +8786,18 @@ func _quay_mooring_line(line_length: float, finish: Material) -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
+
+func _limit_boat_interior_detail(boat: Node3D, prefixes: Array[String]) -> void:
+	# Keep hulls, cabins, glazing, and navigation lights in the distant view.
+	for part: GeometryInstance3D in boat.find_children("*", "GeometryInstance3D", true, false):
+		var node := part as Node
+		while node != boat:
+			if prefixes.any(func(prefix: String) -> bool: return String(node.name).begins_with(prefix)):
+				if part.visibility_range_end == 0.0:
+					part.visibility_range_end = 55.0
+					part.visibility_range_end_margin = 4.0
+				break
+			node = node.get_parent()
 
 func _build_quay_bollard_foundation(origin: Vector3) -> void:
 	var surface := SurfaceTool.new()
@@ -8766,23 +9994,27 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 		_make_box("Wheelhouse side sill",Vector3(.09,.67,2.95),Vector3(side*1.05,1.0,.07),paint,false,police_boat)
 		_make_box("Wheelhouse end sill",Vector3(2.03,.67,.085),Vector3(0,1.0,.07+side*1.43),paint,false,police_boat)
 	for x in [-.21,.48]:
-		_make_box("Helm seat pedestal",Vector3(.17,.39,.18),Vector3(x,.875,.56),Color("#495760"),false,police_boat)
-		_make_box("Helm seat cushion",Vector3(.44,.105,.36),Vector3(x,1.1125,.56),Color("#2d3940"),false,police_boat)
-		_make_box("Helm seat back",Vector3(.44,.46,.085),Vector3(x,1.37,.78),Color("#2d3940"),false,police_boat)
+		_make_box("Helm seat pedestal",Vector3(.17,.39-PATROL_SEAT_DROP,.18),Vector3(x,.875-PATROL_SEAT_DROP*.5,.56),Color("#495760"),false,police_boat)
+		_make_box("Helm seat cushion",Vector3(.44,.105,.36),Vector3(x,1.1125-PATROL_SEAT_DROP,.56),Color("#2d3940"),false,police_boat)
+		_make_box("Helm seat back",Vector3(.44,.46,.085),Vector3(x,1.37-PATROL_SEAT_DROP,.78),Color("#2d3940"),false,police_boat)
 	_make_box("Wheelhouse roof",Vector3(2.30,.16,3.10),Vector3(0,2.27,.05),yellow,false,police_boat)
 	var cabin_frame := Color("#263337")
 	_build_patrol_wheelhouse_windows(cabin_frame)
+	var warning_bar := EmergencyRoofBar.add_bar(police_boat, Vector3(0, 2.399, -.94), 1.30)
 	for side in [-1, 1]:
 		for i in 4:
 			_make_box("Patrol marking",Vector3(.028,.28,.69),Vector3(side*1.107,1.07,-1.06+i*.71),yellow if i%2 == 0 else navy,false,police_boat)
 		var lettering := Label3D.new()
-		lettering.text = "POLIS"
+		lettering.name = "Patrol side lettering %s" % side
+		lettering.text = "Police"
+		lettering.uppercase = true
 		lettering.font_size = 60
 		lettering.pixel_size = .006
 		lettering.outline_size = 5
 		lettering.position = Vector3(side*1.129,1.1,.05)
 		lettering.rotation.y = side*PI*.5
 		police_boat.add_child(lettering)
+		_size_world_sign(lettering, 1.65)
 		var outboard: Node3D = preload("res://vehicles/PatrolOutboard.glb").instantiate()
 		outboard.name = "Patrol outboard %s" % side
 		outboard.position = Vector3(side * .53, 0, POLICE_HULL_STERN_Z - .02)
@@ -8801,12 +10033,21 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 				Vector3(side*1.04,.61,z),Vector3(side*1.04,1.16,z),.029,metal)
 		_add_moored_round_fitting(police_boat,"Aft deck rail",
 			Vector3(side*1.04,1.16,2.78),Vector3(side*1.04,1.16,5.55),.031,metal)
-		var beacon := _make_box("Blue warning light",Vector3(.27,.12,.19),POLICE_BEACON_OFFSET * Vector3(side,1,1),Color("#3277db"),false,police_boat)
-		var lens := _material(Color("#3277db"),.35).duplicate() as StandardMaterial3D
-		lens.emission = Color("#237bff")
-		lens.emission_energy_multiplier = 3.2
+		var bank_name := "FlashBlueRoofBar" if side < 0 else "FlashRedRoofBar"
+		var beacon := warning_bar.find_child(bank_name, true, false) as MeshInstance3D
+		var lens := beacon.get_active_material(0).duplicate() as StandardMaterial3D
+		lens.emission_enabled = false
+		lens.albedo_color = Color("#164383")
 		beacon.material_override = lens
+		beacon.show()
 		police_boat_beacons.append(lens)
+		var spill := OmniLight3D.new()
+		spill.name = "Blue patrol boat spill"
+		_configure_blue_spill(spill)
+		spill.position = POLICE_BEACON_OFFSET * Vector3(side, 1, 1) + Vector3.UP * .12
+		spill.hide()
+		police_boat.add_child(spill)
+		police_boat_spills.append(spill)
 	_make_box("Patrol aft deck hatch",Vector3(1.43,.052,1.55),Vector3(0,.649,4.12),
 		Color("#546979"),false,police_boat)
 	var radar := preload("res://vehicles/PatrolRadar.glb").instantiate() as Node3D
@@ -8814,8 +10055,8 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 	radar.position = Vector3(0,2.95,.71)
 	police_boat.add_child(radar)
 	police_radar = radar.get_node("Open-array antenna") as Node3D
-	var police_console := _make_box("Patrol helm console",Vector3(.63,.42,.49),Vector3(-.25,1.06,-.58),cabin_frame,false,police_boat)
-	_make_box("Patrol chart display",Vector3(.23,.05,.18),Vector3(.13,.25,-.06),Color("#478178"),false,police_console)
+	var police_console := _make_box("Patrol helm console",Vector3(.63,.42,.49),Vector3(-.25,1.06-PATROL_SEAT_DROP,-.58),cabin_frame,false,police_boat)
+	_fit_police_boat_display(police_console)
 	police_helm = MeshInstance3D.new()
 	police_helm.name = "Patrol steering wheel"
 	police_helm.mesh = launch_helm.mesh
@@ -8823,14 +10064,17 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 	police_boat.add_child(police_helm)
 	var helm_pose := launch.global_transform.affine_inverse() * launch_helm.global_transform
 	police_helm.transform = helm_pose
-	police_helm.position.y += .55
+	police_helm.position.y += PATROL_SKIPPER_LIFT
 	var dock_label := Label3D.new()
-	dock_label.text = "POLIS"
+	dock_label.name = "Police landing sign"
+	dock_label.text = "Police"
+	dock_label.uppercase = true
 	dock_label.font_size = 56
 	dock_label.pixel_size = .006
 	dock_label.outline_size = 7
 	dock_label.position = Vector3(88.25,1.3,78)
 	add_child(dock_label)
+	_size_world_sign(dock_label, 1.6)
 	_make_box("Police landing signpost",Vector3(.075,1.34,.075),Vector3(88.25,.58,77.93),cabin_frame)
 	var landing_finish := _deck_material(Color("#9c8065"))
 	var landing_center := POLICE_BOAT_PIER.get_center()
@@ -8930,6 +10174,101 @@ func _build_patrol_bow_cleats(mount: Vector3, pitch: float) -> void:
 				screw.mesh.radial_segments = 6
 
 
+func _fit_police_boat_display(console: Node3D) -> void:
+	var display := Node3D.new()
+	display.name = "Patrol navigation display"
+	display.position = Vector3(.128, .267, -.064)
+	display.rotation.x = -.52
+	console.add_child(display)
+	var bezel := Color("#263239")
+	var dark := Color("#10242b")
+	var cyan := Color("#98e3e3")
+	var guides := Color("#4c777e")
+	_make_box("Marine screen enclosure", Vector3(.29, .146, .036),
+		Vector3.ZERO, bezel, false, display)
+	var face := _make_box("Marine screen glass", Vector3(.269, .120, .003),
+		Vector3(0, .003, .019), dark, false, display)
+	face.material_override = _material(dark, .76, true)
+	var divider := _make_box("Readout divider", Vector3(.002, .098, .001),
+		Vector3(0, .003, .021), guides, false, display)
+	divider.material_override = _material(guides, .77, true)
+	police_boat_speed_reading = _station_sign(tr("%d kn") % 0, Vector3(-.067, -.042, .023), .00040,
+		cyan, 0, display)
+	police_boat_speed_reading.font_size = 38
+	police_boat_speed_reading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var chart := MeshInstance3D.new()
+	chart.name = "Patrol canal chart"
+	var surface := PlaneMesh.new()
+	surface.size = Vector2(.117, .077)
+	chart.mesh = surface
+	chart.position = Vector3(-.067, .013, .023)
+	chart.rotation.x = PI * .5
+	police_boat_chart = ShaderMaterial.new()
+	police_boat_chart.shader = preload("res://environment/patrol_boat_chart.gdshader")
+	var bounds := [CANAL_BOUNDS, SOUTH_BASIN, POLICE_BOAT_PIER]
+	var parameters := ["canal_bounds", "basin_bounds", "pier_bounds"]
+	for index in bounds.size():
+		var extent: Rect2 = bounds[index]
+		police_boat_chart.set_shader_parameter(parameters[index],
+			Vector4(extent.position.x, extent.position.y, extent.end.x, extent.end.y))
+	chart.material_override = police_boat_chart
+	display.add_child(chart)
+	police_boat_course_reading = _station_sign("000°", Vector3(.067, -.033, .023), .00040,
+		cyan, 0, display)
+	police_boat_course_reading.font_size = 34
+	police_boat_course_pointer = Node3D.new()
+	police_boat_course_pointer.name = "Patrol heading pointer"
+	police_boat_course_pointer.position = Vector3(.067, .019, .023)
+	display.add_child(police_boat_course_pointer)
+	var pointer_finish := _material(cyan, .73, true)
+	for direction in [-1, 1]:
+		var barb := _make_box("Heading arrow tip", Vector3(.014, .003, .002),
+			Vector3(.005 * float(direction), .009, 0), cyan, false, police_boat_course_pointer)
+		barb.rotation.z = -.79 * float(direction)
+		barb.material_override = pointer_finish
+	var stem := _make_box("Heading arrow stem", Vector3(.003, .031, .002),
+		Vector3(0, -.003, 0), cyan, false, police_boat_course_pointer)
+	stem.material_override = pointer_finish
+	for index in 8:
+		var angle := TAU * float(index) / 8.0
+		var point := police_boat_course_pointer.position + Vector3.UP.rotated(Vector3.BACK, angle) * .029
+		var mark := _make_box("Compass graduation", Vector3(.002, .005, .001), point, guides, false, display)
+		mark.rotation.z = angle
+		mark.material_override = divider.material_override
+	for row in [-1, 1]:
+		_make_box("Sealed marine display key", Vector3(.019, .006, .004),
+			Vector3(.117 * float(row), -.064, .019), Color("#5d7073"), false, display)
+
+
+func _update_police_boat_display() -> void:
+	var speed := _current_measured_speed(launch) if boating and police_boating else 0.0
+	var knots := tr("%d kn") % roundi(speed * METRES_PER_SECOND_TO_KNOTS)
+	if police_boat_speed_reading.text != knots:
+		police_boat_speed_reading.text = knots
+	var position := police_boat.global_position
+	var center := Vector2(position.x, position.z)
+	if center != rendered_police_chart_center:
+		rendered_police_chart_center = center
+		police_boat_chart.set_shader_parameter("chart_center", center)
+	var forward := -police_boat.global_basis.z
+	var course_vector := Vector2(forward.x, forward.z).normalized()
+	if course_vector != rendered_police_chart_course:
+		rendered_police_chart_course = course_vector
+		police_boat_chart.set_shader_parameter("course_vector", course_vector)
+		var course := atan2(forward.x, -forward.z)
+		police_boat_course_pointer.rotation.z = -course
+		var course_text := "%03d°" % posmod(roundi(rad_to_deg(course)), 360)
+		if police_boat_course_reading.text != course_text:
+			police_boat_course_reading.text = course_text
+	if police_patrol_stage != rendered_police_chart_stage:
+		rendered_police_chart_stage = police_patrol_stage
+		var has_target := police_patrol_stage > 0 and police_patrol_stage <= POLICE_PATROL_STOPS.size()
+		police_boat_chart.set_shader_parameter("show_target", has_target)
+		if has_target:
+			var target: Vector3 = POLICE_PATROL_STOPS[police_patrol_stage - 1]
+			police_boat_chart.set_shader_parameter("patrol_target", Vector2(target.x, target.z))
+
+
 func _at_police_boat_landing() -> bool:
 	var available := walker.visible and not ferry_passenger and tram_mode == 0 and not operating_excavator
 	var distance := Vector2(walker.position.x,walker.position.z).distance_to(POLICE_BOAT_LANDING)
@@ -8948,14 +10287,13 @@ func _select_police_boat(active: bool) -> void:
 		police_boat.reparent(launch,false)
 		police_boat.transform = Transform3D.IDENTITY
 		launch.transform = Transform3D(Basis.IDENTITY, POLICE_BOAT_BERTH)
-		skipper.position.y += .55
 	else:
 		police_boat.reparent(self,false)
 		police_boat.position = POLICE_BOAT_BERTH
 		launch.transform = civilian_launch_pose
-		skipper.position.y -= .55
 		for child in parked_launch.get_children():
 			child.reparent(launch, false)
+	_update_skipper_seat()
 	if not active:
 		police_boat_lights_on = false
 	_update_emergency_lights()
@@ -8985,7 +10323,7 @@ func _advance_police_patrol() -> void:
 		if police_patrol_stage > POLICE_PATROL_STOPS.size():
 			police_patrol_stage = 0
 			_reward_delivery(15)
-			var receipt := "Canal patrol complete. You earned 15 coins."
+			var receipt: String = phone.POLICE_PATROL_RECEIPT
 			message = tr(receipt)
 			phone.record_delivery(receipt, "Police boat")
 			phone.receive(receipt)
@@ -9199,7 +10537,8 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 	else:
 		model.remove_meta("bridge_wheel_contact")
 	var clearance := pos.y - _surface_height(pos.x, pos.z)
-	var travel := .55 if wheels.size() > 6 else .36 if wheels.size() == 6 else .09
+	# The middle axle of long three-axle trucks needs extra droop where a ramp meets the deck.
+	var travel := .55 if wheels.size() > 6 else .42 if wheels.size() == 6 else .09
 	for wheel in wheels:
 		if wheel.has_meta("equipment_wheel"):
 			continue
@@ -9215,14 +10554,70 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 		var road := _bridge_rise(contact.x, pos.z) - .02
 		wheel.global_position += Vector3.UP * clampf(road + clearance - contact.y, -travel, travel)
 
-func _add_bridge_rail(mesh: CylinderMesh, center: Vector3, length: float, slope: float) -> void:
-	var rail := MeshInstance3D.new()
-	rail.name = "Brons rundräcke"
-	rail.mesh = mesh
-	rail.position = center
-	rail.rotation.z = slope - PI * .5
-	rail.scale.y = length
-	add_child(rail)
+func _build_station_avenue_paving() -> void:
+	const CROSSING_X := -39.0
+	const WALK_WIDTH := 2.3
+	const WALK_TOP := -.05
+	const ROAD_TOP := -.02
+	const WEST := -51.3
+	const EAST := 44.3
+	var north_edge := STATION_AVENUE_Z - ROAD_HALF
+	var south_edge := STATION_AVENUE_Z + ROAD_HALF
+	var north_path := Vector2(20.5, north_edge)
+	_make_driving_surface("Depot footpath", Vector3(WALK_WIDTH, .08, north_path.y - north_path.x),
+		Vector3(CROSSING_X, WALK_TOP - .04, (north_path.x + north_path.y) * .5), Color.WHITE).material_override = sidewalk_finish
+
+	var paint: Array[Transform3D] = []
+	var marking_y := ROAD_TOP + .009
+	for stripe in 10:
+		var z := lerpf(north_edge, south_edge, (float(stripe) + .5) / 10.0)
+		paint.append(Transform3D(Basis.from_scale(Vector3(2.25, .008, .48)), Vector3(CROSSING_X, marking_y, z)))
+	for x in range(-48, 43, 6):
+		if absf(x - CROSSING_X) < 3.2:
+			continue
+		paint.append(Transform3D(Basis.from_scale(Vector3(2.7, .008, .13)), Vector3(x, marking_y, STATION_AVENUE_Z)))
+	# Keep the zebra, the central cross street and the parking openings clear.
+	for side in [-1, 1]:
+		var spans: Array[Vector2] = [Vector2(WEST, CROSSING_X - 1.4)]
+		if side < 0:
+			spans.append(Vector2(ROAD_HALF, StreetParking.PARKED_DISPLAY_WEST))
+			spans.append(Vector2(StreetParking.STATION_BAY_END, EAST))
+		else:
+			spans.append(Vector2(CROSSING_X + 1.4, EAST))
+		var z: float = STATION_AVENUE_Z + side * (ROAD_HALF - .18)
+		for span in spans:
+			var size := Vector3(span.y - span.x, .008, .12)
+			var center := Vector3((span.x + span.y) * .5, marking_y, z)
+			paint.append(Transform3D(Basis.from_scale(size), center))
+	_batch_world_boxes("Stationsallén road markings", paint, marking_finish)
+
+
+func _quay_bridge_link_top(x: float, z: float, distance: float) -> float:
+	var bridge_weight := smoothstep(QUAY_BRIDGE_LINK_START, QUAY_BRIDGE_LINK_OPENING, x)
+	var across := clampf(inverse_lerp(QUAY_BRIDGE_LINK_OUTER, QUAY_BRIDGE_LINK_EDGE, distance), 0.0, 1.0)
+	return lerpf(-.035, _bridge_rise(x, z) + .14, bridge_weight * across)
+
+func _build_quay_bridge_links(z: float) -> void:
+	for side in [-1.0, 1.0]:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const SECTIONS := 16
+		for i in SECTIONS:
+			var start := lerpf(QUAY_BRIDGE_LINK_START, QUAY_BRIDGE_LINK_END, float(i) / SECTIONS)
+			var end := lerpf(QUAY_BRIDGE_LINK_START, QUAY_BRIDGE_LINK_END, float(i + 1) / SECTIONS)
+			var corners: Array[Vector2] = [Vector2(start, QUAY_BRIDGE_LINK_EDGE), Vector2(end, QUAY_BRIDGE_LINK_EDGE),
+				Vector2(end, QUAY_BRIDGE_LINK_OUTER), Vector2(start, QUAY_BRIDGE_LINK_OUTER)]
+			var indices := [0, 1, 2, 0, 2, 3] if side > 0 else [0, 2, 1, 0, 3, 2]
+			for index: int in indices:
+				var point := corners[index]
+				surface.add_vertex(Vector3(point.x, _quay_bridge_link_top(point.x, z, point.y), z + side * point.y))
+		surface.generate_normals()
+		var link := MeshInstance3D.new()
+		link.name = "Bridge promenade link"
+		link.mesh = surface.commit()
+		link.material_override = quay_finish
+		link.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(link)
 
 func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> void:
 	var north := z < -24.0
@@ -9236,6 +10631,9 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 	var drain_stations := [59.0, 68.0, 75.0, 84.0]
 	var beam_finish := _material(Color("#858683"), .87, false, "mineral")
 	var drip_finish := _material(Color("#525858"), .88)
+	var handrails: Array[Transform3D] = []
+	var grate_bars: Array[Transform3D] = []
+	var grate_rims: Array[Transform3D] = []
 	for i in sections.size()-1:
 		var x0 := sections[i]
 		var x1 := sections[i+1]
@@ -9277,22 +10675,28 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 				fascia - normal * .489 + Vector3.BACK * side * .118, Color.WHITE)
 			drip.rotation.z = angle
 			drip.material_override = drip_finish
-			for h in [.54,1.06]:
-				_add_bridge_rail(rail_mesh, edge + Vector3.UP * h, length + .015, angle)
+			var tube_basis := Basis(Vector3.BACK, angle - PI * .5).scaled_local(Vector3(1, length + .015, 1))
+			if x0 >= QUAY_BRIDGE_LINK_OPENING:
+				continue
+			for h in [.54, 1.06]:
+				handrails.append(Transform3D(tube_basis, edge + Vector3.UP * h))
 		for drain_x: float in drain_stations:
 			if drain_x < x0 or drain_x >= x1:
 				continue
 			var grate_y := mid.y + (drain_x - mid.x) * tan(angle)
 			for side in [-1, 1]:
+				var grate_transform := Transform3D(Basis(Vector3.BACK, angle),
+					Vector3(drain_x, grate_y + .004, z + side * 4.80))
 				var grate := _make_box("Bridge storm drain bed", Vector3(.34, .014, .22),
-					Vector3(drain_x, grate_y + .004, z + side * 4.80), Color("#21272a"))
+					grate_transform.origin, Color("#21272a"))
 				grate.rotation.z = angle
 				for bar in 7:
-					_make_box("Storm grate bar", Vector3(.018, .009, .207),
-						Vector3((bar - 3) * .045, .011, 0), Color.WHITE, false, grate).material_override = rail_mesh.material
+					grate_bars.append(grate_transform.translated_local(Vector3((bar - 3) * .045, .011, 0)))
 				for edge in [-1, 1]:
-					_make_box("Storm grate rim", Vector3(.34, .01, .017),
-						Vector3(0, .011, edge * .104), Color.WHITE, false, grate).material_override = rail_mesh.material
+					grate_rims.append(grate_transform.translated_local(Vector3(0, .011, edge * .104)))
+	_batch_world_mesh("Bridge handrail tubes", handrails, rail_mesh)
+	_batch_world_boxes("Bridge drainage bars", grate_bars, rail_mesh.material, Vector3(.018, .009, .207))
+	_batch_world_boxes("Bridge drainage rims", grate_rims, rail_mesh.material, Vector3(.34, .01, .017))
 	var outlet_lip := TorusMesh.new()
 	outlet_lip.inner_radius = .043
 	outlet_lip.outer_radius = .057
@@ -9323,22 +10727,23 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 			lip.position = Vector3(drain_x, drain_y, outlet_z)
 			lip.rotation.x = PI * .5
 			add_child(lip)
-	for x in range(52, 99, 2):
+	var rail_posts: Array[Transform3D] = []
+	var rail_plates: Array[Transform3D] = []
+	var rail_anchors: Array[Transform3D] = []
+	for x: float in range(52, 96, 2) + [QUAY_BRIDGE_LINK_OPENING]:
 		var slope := atan2(_bridge_rise(x + .1, z) - _bridge_rise(x - .1, z), .2)
-		var along := Vector3.RIGHT.rotated(Vector3.BACK, slope)
-		var up := Vector3.UP.rotated(Vector3.BACK, slope)
+		var orientation := Basis(Vector3.BACK, slope)
+		var along := orientation.x
+		var up := orientation.y
 		for side in [-1, 1]:
 			var foot := Vector3(x, _bridge_rise(x, z) + .15, z + side * 5.5)
-			_make_box("Bridge railing post", Vector3(.083, .89, .083),
-				foot + Vector3.UP * .445, Color.WHITE).material_override = rail_mesh.material
-			var plate := _make_box("Bridge railing foot plate", Vector3(.201, .028, .157),
-				foot + up * .012, Color.WHITE)
-			plate.rotation.z = slope
-			plate.material_override = rail_mesh.material
+			rail_posts.append(Transform3D(Basis.IDENTITY, foot + Vector3.UP * .445))
+			rail_plates.append(Transform3D(orientation, foot + up * .012))
 			for offset in [-.065, .065]:
-				var anchor := _make_box("Bridge railing anchor", Vector3(.028, .019, .028),
-					foot + along * offset + up * .032, Color("#909a9b"))
-				anchor.rotation.z = slope
+				rail_anchors.append(Transform3D(orientation, foot + along * offset + up * .032))
+	_batch_world_boxes("Bridge railing posts", rail_posts, rail_mesh.material, Vector3(.083, .89, .083))
+	_batch_world_boxes("Bridge railing plates", rail_plates, rail_mesh.material, Vector3(.201, .028, .157))
+	_batch_world_boxes("Bridge railing anchors", rail_anchors, _material(Color("#909a9b")), Vector3(.028, .019, .028))
 	var joint_steel := _material(Color("#747e81"), .62)
 	joint_steel.metallic = .44
 	for i in [0, sections.size() - 1]:
@@ -9358,7 +10763,7 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 				Vector3(joint_x, top + .166, z + edge * 5.53), Color.WHITE).material_override = joint_steel
 	var return_mesh := _semicircular_tube_mesh(rail_mesh.material, rail_mesh.top_radius, .26)
 	for end in [-1, 1]:
-		var x: float = HIGH_BRIDGE_X.front() if end < 0 else HIGH_BRIDGE_X.back()
+		var x: float = HIGH_BRIDGE_X.front() if end < 0 else QUAY_BRIDGE_LINK_OPENING
 		for side in [-1, 1]:
 			var rail_return := MeshInstance3D.new()
 			rail_return.name = "Bridge handrail return"
@@ -9451,12 +10856,46 @@ func _semicircular_tube_mesh(finish: Material, tube_radius: float, bend_radius: 
 	return surface.commit()
 
 
-func _build_quay_lane_markings() -> void:
+func _build_east_avenue_sidewalks(cross_edges: Vector2) -> void:
+	var start := cross_edges.x + EAST_AVENUE_WALK_WIDTH
+	var end := cross_edges.y - EAST_AVENUE_WALK_WIDTH
+	var entrance_x := Hospital.ORIGIN.x + Hospital.ENTRANCE_X
+	var entrance_half := Hospital.ENTRANCE_WALK_WIDTH * .5
+	var apron_half := Hospital.APRON_WIDTH * .5
+	var doctor_x := Hospital.ORIGIN.x + Hospital.DOCTOR_BAY_X
+	var doctor_half := Hospital.DOCTOR_BAY_WIDTH * .5
+	var zebra_x: float = street_signals.EAST_CROSSINGS[2].x
+	for z in [-48.0, 0.0]:
+		for side in [-1, 1]:
+			var spans: Array[Vector2] = [Vector2(start, end)]
+			if z == -48.0 and side == -1:
+				spans = [Vector2(start, entrance_x - entrance_half),
+					Vector2(entrance_x + entrance_half, Hospital.ORIGIN.x - apron_half),
+					Vector2(Hospital.ORIGIN.x + apron_half, doctor_x - doctor_half),
+					Vector2(doctor_x + doctor_half, end)]
+			for span: Vector2 in spans:
+				var sidewalk_z: float = z + side * (ROAD_HALF + EAST_AVENUE_WALK_WIDTH * .5)
+				var flush_start := maxf(span.x, zebra_x - 1.2)
+				var flush_end := minf(span.y, zebra_x + 1.2)
+				if z != -48.0 or flush_end <= flush_start:
+					_add_east_avenue_paving(span, sidewalk_z, .08)
+					continue
+				_add_east_avenue_paving(Vector2(span.x, flush_start), sidewalk_z, .08)
+				_add_east_avenue_paving(Vector2(flush_start, flush_end), sidewalk_z, -.02)
+				_add_east_avenue_paving(Vector2(flush_end, span.y), sidewalk_z, .08)
+
+func _add_east_avenue_paving(span: Vector2, z: float, top: float) -> void:
+	if span.y <= span.x:
+		return
+	_make_driving_surface("Trottoar vid kajhusen", Vector3(span.y - span.x, .16, EAST_AVENUE_WALK_WIDTH),
+		Vector3((span.x + span.y) * .5, top - .08, z), Color.WHITE).material_override = quay_finish
+
+func _build_quay_lane_markings(cross_streets: Vector2, cross_spans: Array) -> void:
 	var dashes: Array[Transform3D] = []
 	for z in [0.0, -48.0]:
-		var first := 54 if z == 0 else 12
+		var first := 54 if z == 0 else -48
 		for x in range(first, 165, 6):
-			if absi(x - 102) < 7 or absi(x - 162) < 7:
+			if absi(x - 102) < 7 or absi(x - 162) < 7 or _east_crossing_paint_gap(x, z, 1.5) or _workshop_street_paint_gap(x, z, 1.5):
 				continue
 			var pieces := 6 if x+1.5 >= HIGH_BRIDGE_X[0] and x-1.5 <= HIGH_BRIDGE_X[3] else 1
 			for piece in pieces:
@@ -9465,24 +10904,45 @@ func _build_quay_lane_markings() -> void:
 				var rise := _surface_height(right,z)-_surface_height(left,z)
 				var slope := atan2(rise,right-left)
 				var basis := Basis(Vector3.BACK,slope).scaled_local(Vector3(Vector2(right-left,rise).length()/3,1,1))
-				var center := Vector3((left+right)*.5, _surface_height(left,z)+rise*.5+.032,z)
+				var center := Vector3((left+right)*.5, _surface_height(left,z)+rise*.5+.014,z)
 				dashes.append(Transform3D(basis, center))
 		# M2 through the quay and bridge approaches: one metre painted, two clear.
 		for x in range(first, 161, 3):
-			if absi(x-102) < 7 or absi(x-162) < 7:
+			if absi(x-102) < 7 or absi(x-162) < 7 or _east_crossing_paint_gap(x, z, .5) or _workshop_street_paint_gap(x, z, .5):
 				continue
 			var slope := atan2(_bridge_rise(x+.1,z)-_bridge_rise(x-.1,z),.2)
 			var basis := Basis(Vector3.BACK,slope).scaled_local(Vector3(1.0/3,1,1))
 			for side in [-1,1]:
-				if z == -48.0 and side == -1 and absf(x - Hospital.ORIGIN.x) < Hospital.APRON_WIDTH * .5 + .5:
+				if z == -48.0 and side == 1 and WORKSHOP_SHUTTER_X.any(func(offset: float) -> bool:
+						return absf(x - WORKSHOP_PLOT.x - offset) <= WORKSHOP_ENTRY_HALF_WIDTH + .5):
+					continue
+				if z == -48.0 and side == -1 and (
+						absf(x - Hospital.ORIGIN.x) < Hospital.APRON_WIDTH * .5 + .5
+						or absf(x - Hospital.ORIGIN.x - Hospital.DOCTOR_BAY_X) < Hospital.DOCTOR_BAY_WIDTH * .5 + .5):
 					continue
 				var edge_z: float = z + side*4.5
-				dashes.append(Transform3D(basis,Vector3(x,_surface_height(x,edge_z)+.014,edge_z)))
-	for x in [102.0, 162.0]:
-		for z in range(-70, 60, 6):
-			if absi(z) < 7 or absi(z + 48) < 7:
-				continue
-			dashes.append(Transform3D(Basis(Vector3.UP, PI/2),Vector3(x,_surface_height(x,z)+0.006,z)))
+				dashes.append(Transform3D(basis,Vector3(x,_surface_height(x,edge_z)+.010,edge_z)))
+	for x in [cross_streets.x, cross_streets.y]:
+		for span: Vector2 in cross_spans:
+			for z in range(ceili(span.x + 2.0), floori(span.y - 1.0), 6):
+				dashes.append(Transform3D(Basis(Vector3.UP, PI/2), Vector3(x, -.011, z)))
+			var edge_basis := Basis(Vector3.UP, PI/2).scaled_local(Vector3(1.0 / 3.0, 1, 1))
+			for z in range(ceili(span.x + 2.0), floori(span.y - 1.0), 3):
+				for side in [-1, 1]:
+					if x == cross_streets.x and side == -1 and absf(z - LAUNCH_ROAD_STOP.z) < 5.2:
+						continue
+					var edge_x: float = x + side * (ROAD_HALF - .30)
+					dashes.append(Transform3D(edge_basis, Vector3(edge_x, -.011, z)))
+	var quay_edge_basis := Basis.from_scale(Vector3(1.0 / 3.0, 1, 1))
+	for z in [NORTH_QUAY_Z, SOUTH_QUAY_Z]:
+		var start := ceili(cross_streets.x + ROAD_HALF + 1.0)
+		var end := floori(cross_streets.y - ROAD_HALF)
+		for x in range(start, end - 1, 6):
+			dashes.append(Transform3D(Basis.IDENTITY, Vector3(x, -.011, z)))
+		for x in range(start, end, 3):
+			for side in [-1, 1]:
+				var edge_z: float = z + side * (EAST_QUAY_HALF_WIDTH - .30)
+				dashes.append(Transform3D(quay_edge_basis, Vector3(x, -.011, edge_z)))
 	var dash := PlaneMesh.new()
 	dash.size = Vector2(3, 0.15)
 	dash.material = marking_finish
@@ -9498,6 +10958,16 @@ func _build_quay_lane_markings() -> void:
 	markings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(markings)
 
+func _workshop_street_paint_gap(x: float, z: float, half_length: float) -> bool:
+	return z == -48.0 and (absf(x) <= ROAD_HALF + half_length or absf(x - 48.0) <= 3.7 + half_length)
+
+func _east_crossing_paint_gap(x: float, z: float, half_length: float) -> bool:
+	for crossing: Vector3 in street_signals.EAST_CROSSINGS:
+		if is_equal_approx(crossing.z, z) and absf(crossing.x - x) <= 3.15 + half_length:
+			return true
+	return false
+
+
 func _deck_material(color: Color, boards_along_z := false) -> ShaderMaterial:
 	var deck := ShaderMaterial.new()
 	deck.shader = preload("res://environment/deck_planks.gdshader")
@@ -9510,6 +10980,13 @@ func _pier_section(label: String, size: Vector3, center: Vector3, color: Color, 
 	pier_surfaces.append(AABB(center-size*.5,size))
 
 func _pier_height(x: float,z: float) -> float:
+	if indexed_pier_count == pier_surfaces.size():
+		var cell := _walking_obstacle_cell(Vector3(x, 0.0, z))
+		for index: int in pier_surface_grid.get(cell, []):
+			var section := pier_surfaces[index]
+			if x >= section.position.x and x <= section.end.x and z >= section.position.z and z <= section.end.z:
+				return section.end.y
+		return NAN
 	for section in pier_surfaces:
 		if x >= section.position.x and x <= section.end.x and z >= section.position.z and z <= section.end.z:
 			return section.end.y
@@ -9520,6 +10997,67 @@ func _foot_height(x: float,z: float) -> float:
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
 	return _surface_height(x,z) if is_nan(deck) else deck
+
+func _build_launch_gauge(model: Node3D, gauge_name: String, x: float, labels: Array[int]) -> Node3D:
+	var gauge := Node3D.new()
+	gauge.name = gauge_name
+	model.add_child(gauge)
+	gauge.position = Vector3(x, .784, -.030)
+	var pointer := Node3D.new()
+	pointer.name = "Needle pivot"
+	gauge.add_child(pointer)
+	_make_box("Gauge needle", Vector3(.003, .030, .002),
+		Vector3(0, .016, -.002), Color("#f56f55"), false, pointer)
+	var hub := CylinderMesh.new()
+	hub.top_radius = .004
+	hub.bottom_radius = .004
+	hub.height = .003
+	hub.radial_segments = 12
+	var pivot_cover := MeshInstance3D.new()
+	pivot_cover.mesh = hub
+	pivot_cover.rotation.x = PI * .5
+	pivot_cover.position.z = -.004
+	pivot_cover.material_override = _material(Color("#313a3f"), .55)
+	gauge.add_child(pivot_cover)
+	for index in labels.size():
+		var fraction := float(index) / float(labels.size() - 1)
+		var point := Vector3.UP.rotated(Vector3.BACK, lerpf(-2.10, 2.10, fraction)) * .036
+		point.z = -.003
+		var number := _station_sign(str(labels[index]), point, .00027, Color("#eef1eb"), PI, gauge)
+		number.font_size = 24
+	var reading := _station_sign("", Vector3(0, -.024, -.004), .00032,
+		Color("#c0e0df"), PI, gauge)
+	reading.name = "Numeric reading"
+	reading.font_size = 28
+	return gauge
+
+
+func _fit_launch_instruments(model: Node3D) -> void:
+	for part: MeshInstance3D in model.find_children("Gauge needle*", "MeshInstance3D", true, false):
+		part.hide()
+	var speed_gauge := _build_launch_gauge(model, "Launch speed gauge", -.125, [0, 9, 18])
+	launch_speed_pointer = speed_gauge.get_node("Needle pivot") as Node3D
+	launch_speed_reading = speed_gauge.get_node("Numeric reading") as Label3D
+	var tachometer := _build_launch_gauge(model, "Launch tachometer", -.287, [0, 3, 6])
+	launch_rpm_pointer = tachometer.get_node("Needle pivot") as Node3D
+	launch_rpm_reading = tachometer.get_node("Numeric reading") as Label3D
+	launch_rpm_reading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_size_world_sign(launch_rpm_reading, .066)
+	_update_launch_instruments(0.0)
+
+
+func _update_launch_instruments(metres_per_second: float) -> void:
+	var knots := metres_per_second * METRES_PER_SECOND_TO_KNOTS
+	launch_speed_pointer.rotation.z = lerpf(-2.10, 2.10, clampf(knots / LAUNCH_SPEED_SCALE_KNOTS, 0.0, 1.0))
+	var reading := "%d kn" % roundi(knots)
+	if launch_speed_reading.text != reading:
+		launch_speed_reading.text = reading
+	launch_rpm_pointer.rotation.z = lerpf(-2.10, 2.10, launch_engine_rpm / LAUNCH_MAX_RPM)
+	var rpm := tr("%d RPM") % (roundi(launch_engine_rpm / 50.0) * 50)
+	if launch_rpm_reading.text != rpm:
+		launch_rpm_reading.text = rpm
+		_fit_world_sign(launch_rpm_reading)
+
 
 func _add_launch_console_grab_rail(model: Node3D) -> void:
 	var steel := _material(Color("#aebbc0"), .26)
@@ -9572,6 +11110,7 @@ func _build_marina(rail_metal: Material) -> void:
 	launch_model.rotation.y = PI
 	launch.add_child(launch_model)
 	_add_launch_console_grab_rail(launch_model)
+	_fit_launch_instruments(launch_model)
 	launch_passengers.name = "LaunchPassengers"
 	launch_model.add_child(launch_passengers)
 	for seat in [Vector3(-.35, 1.23, -.61), Vector3(-.35, 1.23, -1.68), Vector3(.35, 1.23, -1.68)]:
@@ -9674,14 +11213,22 @@ func _build_marina(rail_metal: Material) -> void:
 	_fit_occupant_glazing(ferry, "Continuous tinted glazing", "Light sea-green saloon glass")
 	_fit_ferry_helm()
 	_fit_ferry_saloon()
-	var engine_loop := preload("res://audio/loader_diesel.wav").duplicate() as AudioStreamWAV
-	engine_loop.loop_end = roundi(engine_loop.get_length() * engine_loop.mix_rate)
-	engine_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	ferry_engine.stream = engine_loop
+	_limit_boat_interior_detail(ferry, ["FerryPassengers", "FerryHelm", "Headrest", "Window seat back", "Window seat cushion"])
+	ferry_engine.stream = vehicle_audio.loop("res://audio/ferry_marine_diesel.wav")
 	ferry_engine.bus = &"Engines"
 	ferry_engine.unit_size = 5
 	ferry_engine.max_distance = 48
 	ferry.add_child(ferry_engine)
+	launch_wash.stream = vehicle_audio.loop("res://audio/ferry_propeller_wash.wav")
+	launch_wash.bus = &"Traffic and radio"
+	launch_wash.unit_size = 5.0
+	launch_wash.max_distance = 24.0
+	add_child(launch_wash)
+	ferry_wash.stream = vehicle_audio.loop("res://audio/ferry_propeller_wash.wav")
+	ferry_wash.bus = &"Traffic and radio"
+	ferry_wash.unit_size = 5.0
+	ferry_wash.max_distance = 24.0
+	ferry.add_child(ferry_wash)
 	var windows := ferry.find_child("Continuous tinted glazing*",true,false) as MeshInstance3D
 	saloon_glazing = windows.get_active_material(0).duplicate() as StandardMaterial3D
 	saloon_glazing.emission_enabled = true
@@ -10337,7 +11884,9 @@ func _fit_ferry_helm() -> void:
 	var finish := coaming.get_active_material(0)
 	coaming.hide()
 	var floor_top := 2.40
-	var seat_top := 2.76
+	var seat_top := 2.705
+	var cushion_depth := .065
+	var pedestal_height := seat_top - cushion_depth - floor_top
 	_make_box("Lotten wheelhouse floor", Vector3(1.98,.08,2.25),
 		Vector3(0,floor_top-.04,.46),Color("#454f52"),false,ferry)
 	for side in [-1, 1]:
@@ -10351,10 +11900,10 @@ func _fit_ferry_helm() -> void:
 	ferry_helm.position.z = .46
 	var navy := Color("#253842")
 	var seat := Vector3(.34,seat_top,-.25)
-	_make_box("Lotten helm seat pedestal", Vector3(.22,.30,.24),
-		Vector3(seat.x,2.55,seat.z),navy,false,ferry_helm)
-	_make_box("Lotten helm cushion", Vector3(.38,.065,.37),
-		seat-Vector3.UP*.0325,navy,false,ferry_helm)
+	_make_box("Lotten helm seat pedestal", Vector3(.22,pedestal_height,.24),
+		Vector3(seat.x,floor_top+pedestal_height*.5,seat.z),navy,false,ferry_helm)
+	_make_box("Lotten helm cushion", Vector3(.38,cushion_depth,.37),
+		seat-Vector3.UP*cushion_depth*.5,navy,false,ferry_helm)
 	_make_box("Lotten helm backrest", Vector3(.36,.34,.06),
 		seat+Vector3(0,.17,-.16),navy,false,ferry_helm)
 	_make_box("Lotten helm console pedestal", Vector3(.10,.53,.14),
@@ -10684,6 +12233,7 @@ func _ferry_position_z(trip_time: float) -> float:
 
 func _update_moorings(delta: float) -> void:
 	wave_time += delta
+	water_finish.set_shader_parameter("water_clock", wave_time)
 	var obstructed := false
 	if boating and delta > 0.0:
 		# Leave room ahead and astern without widening the ferry's lane.
@@ -10739,13 +12289,21 @@ func _update_moorings(delta: float) -> void:
 	var progress := clampf((fmod(half_trip,29.0)-5.0)/24.0,0,1)
 	# Normalized speed of the smoothstep crossing, signed toward the current landing.
 	var motion := 4.0 * progress * (1.0 - progress) * ferry_speed_factor
-	ferry_engine.pitch_scale = lerpf(.66, .87, motion)
-	ferry_engine.volume_db = lerpf(-22, -14, motion)
-	if mode == "playing" and not paused and not ferry_engine.playing:
-		ferry_engine.play()
+	var ferry_pitch := lerpf(.66, .87, motion)
+	var ferry_volume := lerpf(-22, -14, motion)
+	if not is_equal_approx(ferry_engine.pitch_scale, ferry_pitch):
+		ferry_engine.pitch_scale = ferry_pitch
+	if not is_equal_approx(ferry_engine.volume_db, ferry_volume):
+		ferry_engine.volume_db = ferry_volume
 	water_finish.set_shader_parameter("ferry_motion",-motion if half_trip >= 29.0 else motion)
 	ferry.position = Vector3(68,-.97+.024*sin(wave_time*1.1),_ferry_position_z(trip_time))
 	var ferry_direction := -1.0 if leg == 1 else 1.0
+	ferry_wash.position = Vector3(0, .05, -ferry_direction * 6.4)
+	ferry_wash_strength = smoothstep(.02, .8, motion)
+	var wash_volume := lerpf(-47.0, -13.0, ferry_wash_strength)
+	if not is_equal_approx(ferry_wash.volume_db, wash_volume):
+		ferry_wash.volume_db = wash_volume
+	_sync_ferry_engine()
 	var ferry_stern := Vector2(ferry.position.x, ferry.position.z - ferry_direction * 6.4)
 	var launch_strength := .29 * smoothstep(.3, 8.0, absf(launch_speed)) if boating else 0.0
 	if launch_foam and delta > 0.0:
@@ -10764,13 +12322,15 @@ func _update_moorings(delta: float) -> void:
 		water_finish.set_shader_parameter("wake_packet_count", wake_count)
 	if wake_count > 0:
 		water_finish.set_shader_parameter("wake_packets", boat_wakes.packets)
-		water_finish.set_shader_parameter("wake_courses", boat_wakes.courses)
+		if rendered_wake_courses != boat_wakes.courses:
+			rendered_wake_courses = boat_wakes.courses.duplicate()
+			water_finish.set_shader_parameter("wake_courses", rendered_wake_courses)
 	var ferry_wave := boat_wakes.surface(ferry.position, 1)
 	ferry.position.y += clampf(ferry_wave.y * .32, -.10, .10)
-	ferry.rotation.x = clampf(ferry_wave.z * .16, -.045, .045)
+	ferry.rotation.x = clampf(-ferry_wave.z * .16, -.045, .045)
 	ferry.rotation.z = (288.0 / Mass.FERRY_KG)*sin(wave_time*.88) + clampf(ferry_wave.x * .16, -.045, .045)
 	water_finish.set_shader_parameter("ferry_center",ferry.position)
-	_apply_boat_waves(heading)
+	_apply_boat_waves()
 	if police_boat_lights_on and (calm_mode or steady_player_lights):
 		_update_police_boat_reflections()
 	var civilian_boat := parked_launch if police_boating else launch
@@ -10807,15 +12367,15 @@ func _update_moorings(delta: float) -> void:
 		var buoy: Node3D = berth.buoy
 		var phase: float = wave_time*1.25 + berth.phase
 		var boat_wave := boat_wakes.surface(boat.position)
-		var buoy_wave := boat_wakes.surface(buoy.position)
+		var buoy_wave := boat_wakes.surface(buoy.position).rotated(Vector3.UP, -buoy.rotation.y)
 		boat.position.y = -0.92 + 0.035*sin(phase) + clampf(boat_wave.y * .65, -.18, .18)
 		var local_slope := boat_wave.rotated(Vector3.UP, -float(berth.heading))
-		boat.rotation = Vector3(0.016*sin(phase+0.7) + clampf(local_slope.z * .20, -.10, .10),
+		boat.rotation = Vector3(0.016*sin(phase+0.7) + clampf(-local_slope.z * .20, -.10, .10),
 			berth.heading, 0.009*cos(phase) + clampf(local_slope.x * .20, -.10, .10))
 		# Keep the rounded shoulder immersed at the crest on the flat canal mesh.
 		var buoy_heave := 0.049*sin(phase+0.5) + clampf(buoy_wave.y, -.21, .21)
 		buoy.position.y = -0.73 + minf(buoy_heave, .08)
-		buoy.rotation.x = clampf(buoy_wave.z * .65, -.28, .28)
+		buoy.rotation.x = clampf(-buoy_wave.z * .65, -.28, .28)
 		buoy.rotation.z = 0.085*sin(phase+0.9) + clampf(buoy_wave.x * .65, -.28, .28)
 		var cap_center := MOORING_BUOY_HEIGHT*.5 - MOORING_BUOY_RADIUS
 		buoy_tops.append(buoy.to_global(Vector3.UP*cap_center).y + MOORING_BUOY_RADIUS)
@@ -10839,27 +12399,27 @@ func _update_moorings(delta: float) -> void:
 	water_finish.set_shader_parameter("mooring_tops", buoy_tops)
 
 
-func _apply_boat_waves(heading: Vector2) -> void:
-	var launch_wave := boat_wakes.surface(launch.position, -1 if boating else 0)
+func _apply_boat_waves() -> void:
+	# Convert the surface gradient into hull axes, then lift the uphill side of the hull.
+	var launch_wave := boat_wakes.surface(launch.position, -1 if boating else 0).rotated(Vector3.UP, -launch.rotation.y)
 	launch.position.y = -.94 + .026*sin(wave_time*1.7) + clampf(launch_wave.y * .75, -.20, .20)
-	var slope := Vector2(launch_wave.x, launch_wave.z)
-	launch.rotation.x = clampf(-heading.dot(slope) * .22, -.12, .12)
-	launch.rotation.z = (launch_steering_roll if boating else 0.0) + clampf(-heading.orthogonal().dot(slope) * .22, -.12, .12)
+	launch.rotation.x = clampf(-launch_wave.z * .22, -.12, .12)
+	launch.rotation.z = (launch_steering_roll if boating else 0.0) + clampf(launch_wave.x * .22, -.12, .12)
 	if police_boating:
 		var civilian_wave := boat_wakes.surface(civilian_launch_pose.origin).rotated(Vector3.UP, -parked_launch.rotation.y)
 		parked_launch.position.y = civilian_launch_pose.origin.y + clampf(civilian_wave.y * .75, -.20, .20)
-		parked_launch.rotation.x = clampf(civilian_wave.z * .22, -.12, .12)
+		parked_launch.rotation.x = clampf(-civilian_wave.z * .22, -.12, .12)
 		parked_launch.rotation.z = clampf(civilian_wave.x * .22, -.12, .12)
 	else:
-		var police_wave := boat_wakes.surface(POLICE_BOAT_BERTH)
+		var police_wave := boat_wakes.surface(POLICE_BOAT_BERTH).rotated(Vector3.UP, -police_boat.rotation.y)
 		police_boat.position.y = POLICE_BOAT_BERTH.y + clampf(police_wave.y * .70, -.18, .18)
-		police_boat.rotation.x = clampf(police_wave.z * .22, -.10, .10)
+		police_boat.rotation.x = clampf(-police_wave.z * .22, -.10, .10)
 		police_boat.rotation.z = clampf(police_wave.x * .22, -.10, .10)
 	for berth in south_moored_vessels:
 		var vessel: Node3D = berth.boat
-		var wave := boat_wakes.surface(vessel.position)
-		var height := float(berth.height) + clampf(wave.y * .55, -.12, .12)
-		var pitch := clampf(wave.z * .15, -.06, .06)
+		var wave := boat_wakes.surface(vessel.position).rotated(Vector3.UP, -vessel.rotation.y)
+		var height := float(berth.height) + clampf(wave.y * .38, -.12, .12)
+		var pitch := clampf(-wave.z * .15, -.06, .06)
 		var roll := clampf(wave.x * .15, -.06, .06)
 		if is_equal_approx(vessel.position.y, height) and is_equal_approx(vessel.rotation.x, pitch) and is_equal_approx(vessel.rotation.z, roll):
 			continue
@@ -10877,7 +12437,7 @@ func _apply_boat_waves(heading: Vector2) -> void:
 		var target: Vector3 = POLICE_PATROL_STOPS[police_patrol_stage-1]
 		var wave := boat_wakes.surface(target)
 		police_patrol_marker.position.y = target.y + .65 + clampf(wave.y, -.21, .21)
-		police_patrol_marker.rotation = Vector3(clampf(wave.z * .55, -.25, .25), 0, clampf(wave.x * .55, -.25, .25))
+		police_patrol_marker.rotation = Vector3(clampf(-wave.z * .55, -.25, .25), 0, clampf(wave.x * .55, -.25, .25))
 	else:
 		police_patrol_marker.rotation = Vector3.ZERO
 
@@ -10987,13 +12547,42 @@ func _light_school_entrance(school: Node3D) -> void:
 		school.add_child(light)
 		entrance_lights.append(light)
 
+var building_occluder_count := -1
+
+func _apply_building_occlusion() -> void:
+	var enabled: bool = ("--building-occluders" in OS.get_cmdline_user_args()
+		or graphics_quality.values.get("building_occlusion", graphics_quality.DEFAULT) == 1)
+	if enabled and DisplayServer.get_name() != "headless" and building_occluder_count < 0:
+		building_occluder_count = _add_building_occluders()
+	get_viewport().use_occlusion_culling = enabled and building_occluder_count > 0
+
+func _add_building_occluders() -> int:
+	var count := 0
+	# These are solid core meshes. Keep the boxes inside the visible bevels.
+	for label in ["Townhouse", "Tower core", "Timber house shell", "Brick library"]:
+		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
+			var bounds := mesh.get_aabb().grow(-.18)
+			if not bounds.has_volume():
+				continue
+			var shape := BoxOccluder3D.new()
+			shape.size = bounds.size
+			var occluder := OccluderInstance3D.new()
+			occluder.name = "Building occluder"
+			occluder.occluder = shape
+			occluder.position = bounds.get_center()
+			mesh.add_child(occluder)
+			count += 1
+	return count
+
+
 func _build_city_blocks() -> void:
 	var school := preload("res://environment/school.glb").instantiate() as Node3D
 	add_child(school)
 	school.position = Vector3(136,-.12,17)
 	building_bounds.append(AABB(Vector3(125,-1,13.2),Vector3(22,10,7.6)))
-	var courtyard := _make_driving_surface("School courtyard", Vector3(22,.12,9),
-		Vector3(136,-.09,9), Color("#aaa198"))
+	var courtyard_edge := ROAD_HALF + EAST_AVENUE_WALK_WIDTH
+	var courtyard := _make_driving_surface("School courtyard", Vector3(22,.12,13.5 - courtyard_edge),
+		Vector3(136,-.09,(courtyard_edge + 13.5) * .5), Color("#aaa198"))
 	var paving := _noise_material(Color("#8f877c"), Color("#b5ada0"), 5.2, .14)
 	paving.set_shader_parameter("paving_size", Vector2(.48, .32))
 	paving.set_shader_parameter("paving_stagger", .5)
@@ -11182,6 +12771,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		for side in [-1.0, 1.0]:
 			_make_box("Bakery entrance jamb", Vector3(.095,2.49,.13), Vector3(side*.80,1.29,5.99), casing, false, model)
 		_make_box("Bakery entrance lintel", Vector3(1.70,.105,.13), Vector3(0,2.57,5.99), casing, false, model)
+		_build_bakery_scraper_grate(model)
 		_build_bakery_window_flashings(model)
 		_build_bakery_entry_light(model)
 		_build_bakery_cup(model)
@@ -11264,6 +12854,41 @@ func _build_clinic_entrance_mat(clinic: Node3D) -> void:
 	insert.size = Vector3(2.432,.012,.034)
 	insert.material = _noise_material(Color("#394547"), Color("#546061"), 72.0, .35)
 	_add_tower_facade_batch(mat, "Textile scraper strips", insert, inserts)
+
+func _build_bakery_scraper_grate(bakery: Node3D) -> void:
+	var grate := Node3D.new()
+	grate.name = "Bakery entrance scraper grate"
+	var landing := bakery.to_global(Vector3(0,0,6.61))
+	var paving := _surface_height(landing.x, landing.z)
+	grate.position = Vector3(0, maxf(-.025, bakery.to_local(Vector3(landing.x,paving,landing.z)).y) + .006, 6.61)
+	bakery.add_child(grate)
+	var steel := _material(Color("#919d9d"), .56, false, "brushed")
+	steel.metallic = .58
+	var stone := Color("#9b9b8b")
+	_make_box("Stone grate surround", Vector3(1.70,.052,.77), Vector3(0,-.037,-.015),
+		stone, false, grate)
+	var inner := Color("#343d3d")
+	_make_box("Grate drainage tray", Vector3(1.48,.016,.69), Vector3.DOWN * .005,
+		inner, false, grate)
+	for side in [-1, 1]:
+		_make_box("Galvanized side frame", Vector3(.033,.020,.69), Vector3(side*.724,0,0),
+			steel.albedo_color, false, grate).material_override = steel
+		_make_box("Galvanized end frame", Vector3(1.415,.020,.033), Vector3(0,0,side*.329),
+			steel.albedo_color, false, grate).material_override = steel
+	var bearing_bars: Array[Transform3D] = []
+	for row in range(-19,20):
+		bearing_bars.append(Transform3D(Basis.IDENTITY, Vector3(row*.036,0,0)))
+	var bearing_bar := BoxMesh.new()
+	bearing_bar.size = Vector3(.009,.019,.626)
+	bearing_bar.material = steel
+	_add_tower_facade_batch(grate, "Longitudinal scraper bars", bearing_bar, bearing_bars)
+	var cross_bars: Array[Transform3D] = []
+	for row in range(-5,6):
+		cross_bars.append(Transform3D(Basis.IDENTITY, Vector3(0,-.002,row*.054)))
+	var cross_bar := BoxMesh.new()
+	cross_bar.size = Vector3(1.415,.012,.008)
+	cross_bar.material = steel
+	_add_tower_facade_batch(grate, "Transverse crossbars", cross_bar, cross_bars)
 
 func _build_bakery_window_flashings(bakery: Node3D) -> void:
 	var trim := Node3D.new()
@@ -11825,16 +13450,21 @@ func _build_police_yard(station: Node3D) -> void:
 		light.look_at(yard.to_global(Vector3(-3.9 if x < 0 else 9.6,0,-12.5)))
 	var patrol := (load("res://vehicles/polisbil.glb") as PackedScene).instantiate() as Node3D
 	var suv := (load("res://vehicles/police_suv.glb") as PackedScene).instantiate() as Node3D
+	EmergencyRoofBar.install(patrol, "polisbil")
+	EmergencyRoofBar.install(suv, "police_suv")
 	_localize_road_markings(patrol, 1)
 	_localize_road_markings(suv, XC60_POLICE)
 	_fit_police_suv_roof_hardware(suv)
+	_fit_police_suv_pedals(suv)
 	_park_police_display(yard, patrol, "PatrolCar", -5.65, "Performance tire*")
 	_park_police_display(yard, suv, "VolvaPatrolSUV", -2.55, "Performance tire*")
 	_fit_rear_plate_lamps(suv, false, "Rear registration plate", true)
 	var minibus := (load("res://vehicles/police_minibus.glb") as PackedScene).instantiate() as Node3D
-	var motorcycle := (load("res://vehicles/police_motorcycle.glb") as PackedScene).instantiate() as Node3D
+	police_motorcycle_home = yard.to_global(Vector3(3.85, -.06, -8.25))
+	police_motorcycle_yaw = yard.global_rotation.y + PI * 1.25
+	EmergencyRoofBar.install(minibus, "police_minibus")
 	LocalizedVehicleMarkings.install(minibus, LocalizedVehicleMarkings.POLICE_VAN)
-	LocalizedVehicleMarkings.install(motorcycle, LocalizedVehicleMarkings.POLICE_MOTORCYCLE)
+	_finish_police_minibus_console(minibus)
 	_park_police_display(yard, minibus, "PoliceMinibus", .55, "Van tyre*")
 	var van_steel := _material(Color("#adb5ba"), .34, false, "brushed")
 	van_steel.metallic = .65
@@ -11865,10 +13495,6 @@ func _build_police_yard(station: Node3D) -> void:
 				van_film_finishes[source] = film
 			panel.set_surface_override_material(0, van_film_finishes[source])
 	_fit_rear_plate_lamps(minibus, false, "Rear fleet plate", true)
-	_fit_police_motorcycle_reservoirs(motorcycle)
-	_park_police_display(yard, motorcycle, "PoliceMotorcycle", 3.85, "Central stand foot*")
-	_finish_police_motorcycle_saddles(motorcycle)
-	_fit_rear_plate_lamps(motorcycle, false, "Motorcycle registration plate", true, "Motorcycle plate lamp lens*")
 
 
 func _fit_police_motorcycle_reservoirs(motorcycle: Node3D) -> void:
@@ -11926,6 +13552,45 @@ func _finish_police_motorcycle_saddles(motorcycle: Node3D) -> void:
 		piping.position.y = .54
 		saddle.add_child(piping)
 
+
+func _finish_police_minibus_console(model: Node3D) -> void:
+	var fascia := Node3D.new()
+	fascia.name = "Minibus radio and climate controls"
+	model.add_child(fascia)
+	var plastic := Color("#272c31")
+	var legend := Color("#dbded8")
+	var knob_finish := _material(Color("#343a42"), .71, false, "rubber")
+	var off_screen := model.find_child("Cab radio display glass", true, false) as MeshInstance3D
+	var smoked_glass := _material(Color("#263540"), .22)
+	smoked_glass.clearcoat_enabled = true
+	off_screen.material_override = smoked_glass
+	for side in [-1, 1]:
+		var axis := Vector3(side * .092,1.389,1.257)
+		var knob := _tube_between(fascia, axis, axis + Vector3.FORWARD*.008, .009, knob_finish)
+		knob.name = "Radio rotary knob %d" % side
+		_make_box("Radio knob index", Vector3(.0018,.004,.0015),
+			axis + Vector3(0,.004,-.0085), legend, false, fascia)
+	for index in 6:
+		var x := (2.5 - index) * .023
+		_make_box("Radio preset key %d" % (index + 1), Vector3(.018,.012,.007),
+			Vector3(x,1.388,1.255), plastic, false, fascia)
+		_station_sign(str(index + 1), Vector3(x,1.388,1.2508), .000106, legend, PI, fascia)
+	var hazard := Vector3(0,1.366,1.266)
+	_make_box("Hazard switch", Vector3(.028,.016,.024), hazard, Color("#973b38"), false, fascia)
+	_station_sign("△", hazard + Vector3.FORWARD*.0127, .00019, legend, PI, fascia)
+	for dial_index in 3:
+		var x := (dial_index - 1) * .09
+		_make_box("Climate knob index", Vector3(.002,.007,.002),
+			Vector3(x,1.339,1.251), legend, false, fascia)
+		for index in 5:
+			var angle := deg_to_rad(20.0 + index * 35.0)
+			var radial := Vector3(cos(angle),sin(angle),0)
+			var tint := legend
+			if dial_index == 2:
+				tint = Color("#78acd1") if index < 2 else Color("#d7695d")
+			var tick := _make_box("Climate scale tick %d %d" % [dial_index, index], Vector3(.0018,.004,.006),
+				Vector3(x,1.329,1.278) + radial * .027, tint, false, fascia)
+			tick.rotation.z = angle - PI * .5
 
 func _park_police_display(yard: Node3D, model: Node3D, label: String, x: float, contact_pattern: String) -> void:
 	model.name = label
@@ -12091,15 +13756,16 @@ func _add_police_gate(yard: Node3D, left: float, right: float, pedestrian: bool)
 func _update_police_gates(delta: float) -> void:
 	var on_foot := walker.visible
 	var actor := walker if on_foot else ambulance
+	var actor_position := actor.global_position
 	for gate in police_gates:
 		var panel := gate.panel as Node3D
 		var yard := panel.get_parent() as Node3D
 		var center: Vector3 = gate.center
-		var offset := yard.to_local(actor.global_position)-center
+		var offset := yard.to_local(actor_position)-center
 		var width: float = gate.width
 		var panel_speed := 2.7 if gate.pedestrian else 4.5
 		var open_distance := 3.2 if gate.pedestrian else 8.0
-		var eligible := on_foot if gate.pedestrian else (not on_foot and vehicle_index in [1, XC60_POLICE] and not boating and tram_mode == 0)
+		var eligible := on_foot if gate.pedestrian else (not on_foot and vehicle_index in [1, XC60_POLICE, POLICE_MOTORCYCLE] and not boating and tram_mode == 0)
 		var approaching := absf(offset.x) < width*.5+1.4 and absf(offset.z) < open_distance
 		if eligible and not gate.pedestrian and not approaching:
 			var velocity := yard.global_basis.inverse()*(-actor.global_basis.z*speed)
@@ -12111,7 +13777,8 @@ func _update_police_gates(delta: float) -> void:
 				approaching = absf(crossing_x) < width*.5 \
 					and absf(offset.z) < leading_reach + approach_speed*opening_time + .5
 		var in_passage := absf(offset.x) < width*.5+1.0 and absf(offset.z) < (1.0 if on_foot else 3.2)
-		var already_open := panel.position.x < center.x-.01
+		var previous_position := panel.position
+		var already_open := previous_position.x < center.x-.01
 		if already_open and not gate.pedestrian and not in_passage and not (eligible and approaching):
 			# The player may have stepped out and walked away from a car in the opening.
 			var passage := yard.global_transform * AABB(
@@ -12125,16 +13792,22 @@ func _update_police_gates(delta: float) -> void:
 					in_passage = true
 					break
 		var target := center.x-width-.12 if (eligible and approaching) or (already_open and in_passage) else center.x
-		panel.position.x = move_toward(panel.position.x,target,delta*panel_speed)
+		var next_position := previous_position
+		next_position.x = move_toward(previous_position.x, target, delta * panel_speed)
 		var beacon := gate.beacon as StandardMaterial3D
 		if beacon != null:
-			var moving := not is_equal_approx(panel.position.x,target)
+			var moving := not is_equal_approx(next_position.x, target)
 			var phase: float = gate.beacon_phase
-			beacon.emission_energy_multiplier = 3.0 if moving and phase < .3 else 0.0
+			var energy := 3.0 if moving and phase < .3 else 0.0
+			if beacon.emission_energy_multiplier != energy:
+				beacon.emission_energy_multiplier = energy
 			gate.beacon_phase = fmod(phase+delta,.6) if moving else 0.0
-		panel.position.z = center.z - (.24 if panel.position.x < center.x-.01 else 0.0)
+		next_position.z = center.z - (.24 if next_position.x < center.x - .01 else 0.0)
+		if next_position == previous_position:
+			continue
+		panel.position = next_position
 		var bounds := AABB(Vector3(-width*.5,-1,-.075), Vector3(width,3.8,.15))
-		building_bounds[gate.bounds_index] = panel.global_transform * bounds
+		replace_building_bound(gate.bounds_index, panel.global_transform * bounds)
 
 func _build_police_fence(yard: Node3D, start: Vector2, end: Vector2, finish: Color, gate := false) -> Node3D:
 	var panel := Node3D.new()
@@ -12479,9 +14152,33 @@ func _fire_door_track_bend() -> ArrayMesh:
 
 
 func _fit_ladder_truck(ladder: Node3D) -> void:
+	var cab := Node3D.new()
+	cab.name = "Ladder cab fittings"
+	cab.rotation.y = PI
+	cab.position = Vector3(0, -.225, -.13)
+	ladder.add_child(cab)
+	preload("res://vehicles/construction_truck_cab.gd").build(self, cab, ladder)
+	for side in [-1, 1]:
+		var back := _make_box("Ladder seat backrest", Vector3(.47, .39, .105),
+			Vector3(side * .56, 2.558, -2.58), Color("#333b41"), false, cab)
+		back.rotation.x = .08
+
+	_make_box("Ladder dashboard top", Vector3(2.12, .075, .51),
+		Vector3(0, 1.8825, 3.36), Color("#353b3e"), false, ladder)
+
+	var gasket := ladder.find_child("Windscreen rubber gasket", true, false) as MeshInstance3D
+	gasket.hide()
+	var rubber := Color("#282c2e")
+	for side in [-1, 1]:
+		_make_box("Windscreen side seal", Vector3(.037, .71, .124),
+			Vector3(side * 1.083, 2.28, 3.64), rubber, false, ladder)
+		_make_box("Windscreen horizontal seal", Vector3(2.19, .036 if side < 0 else .070, .124),
+			Vector3(0, 2.28 + side * .355 + (.013 if side > 0 else 0.0), 3.64), rubber, false, ladder)
 	for pattern in ["Windscreen", "Cab side glazing*"]:
 		for glass: MeshInstance3D in ladder.find_children(pattern, "MeshInstance3D", true, false):
 			var finish := glass.get_active_material(0).duplicate() as StandardMaterial3D
+			finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			finish.albedo_color = Color(.30, .41, .47, .24)
 			finish.next_pass = _truck_glazing_reflections()
 			glass.set_surface_override_material(0, finish)
 	var rear_reflector := ShaderMaterial.new()
@@ -12846,7 +14543,7 @@ func _build_fire_station_exhaust_extractors(model: Node3D) -> void:
 func _build_fire_station_lamp_cart(model: Node3D) -> void:
 	var cart := Node3D.new()
 	cart.name = "Emergency lamp service cart"
-	cart.position = Vector3(.43,0,-5.24)
+	cart.position = Vector3(2.7,0,-5.05)
 	model.add_child(cart)
 	var enamel := Color("#31586c")
 	var trim := Color("#a5abad")
@@ -13039,9 +14736,8 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 		finish.billboard_keep_scale = true
 		card.material = finish
 		distant_tree_meshes[path] = card
-	for part: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
-		part.visibility_range_end = 32.0
-		part.visibility_range_end_margin = 0.0
+	var detailed_parts := tree.find_children("*", "MeshInstance3D", true, false)
+	for part: MeshInstance3D in detailed_parts:
 		for surface in part.mesh.get_surface_count():
 			var finish := part.mesh.surface_get_material(surface)
 			if finish and finish.resource_name.begins_with("Natural bark"):
@@ -13077,6 +14773,8 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 					foliage.set_shader_parameter("leaf_color", finish.albedo_color)
 					foliage.set_shader_parameter("linden_leaf", path == TREE_SCENES[0])
 					foliage.set_shader_parameter("spruce_needles", path == TREE_SCENES[1])
+					if path == TREE_SCENES[1]:
+						foliage.set_shader_parameter("spruce_spring_growth", 1.0 if weather.season == 1 else 0.0)
 					foliage.set_shader_parameter("stiffness", 0.35 if finish.resource_name.begins_with("Spruce") else 1.0)
 					if path == TREE_SCENES[2] and (part.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0:
 						foliage.set_shader_parameter("use_leaf_silhouette", true)
@@ -13084,6 +14782,7 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 					foliage_finishes[finish] = foliage
 				part.set_surface_override_material(surface, foliage_finishes[finish])
 	var distant := MeshInstance3D.new()
+	distant.name = "DistantTree"
 	distant.mesh = distant_tree_meshes[path]
 	distant.visibility_range_begin = 32.0
 	distant.visibility_range_begin_margin = 0.0
@@ -13104,8 +14803,9 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	tree.scale = crown_proportions * scale_factor * .86
 	add_child(tree)
 	var canopy := AABB()
-	for branch: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
-		if branch == distant: continue
+	for branch: MeshInstance3D in detailed_parts:
+		# Use the card's bounds for the whole tree, even when mesh centers differ.
+		branch.visibility_parent = branch.get_path_to(distant)
 		var bounds := branch.global_transform * branch.get_aabb()
 		canopy = bounds if not canopy.has_volume() else canopy.merge(bounds)
 	if canopy.has_volume():
@@ -13115,6 +14815,10 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	tree_count += 1
 
 func _build_new_blocks() -> void:
+	var window_frames: Array[Transform3D] = []
+	var window_panes: Array[Transform3D] = []
+	var gable_frames: Array[Transform3D] = []
+	var gable_panes: Array[Transform3D] = []
 	for i in 5:
 		var p := Vector3(-42+i*5.4,0,-38)
 		var paint: Color = [Color("#a15940"),Color("#d7bd8b"),Color("#a7bab0")][i%3]
@@ -13127,16 +14831,14 @@ func _build_new_blocks() -> void:
 		for x in [-1.5,1.4]:
 			for y in [1.3,3.65]:
 				for facade in [-1, 1]:
-					_make_box("Window frame",Vector3(1.45,1.46,.10),p+Vector3(x,y,facade*3.54),Color("#e5e1d7"))
-					_make_box("Window pane",Vector3(1.21,1.22,.035),p+Vector3(x,y,facade*3.601),Color("#47606b"))
+					window_frames.append(Transform3D(Basis.IDENTITY, p + Vector3(x, y, facade * 3.54)))
+					window_panes.append(Transform3D(Basis.IDENTITY, p + Vector3(x, y, facade * 3.601)))
 		if i == 0 or i == 4:
 			var end_wall := -1.0 if i == 0 else 1.0
 			for y in [1.3, 3.65]:
 				for z in [-1.75, 1.75]:
-					_make_box("Gable window frame", Vector3(.10, 1.38, 1.22),
-						p + Vector3(end_wall * 2.69, y, z), Color("#e5e1d7"))
-					_make_box("Gable window pane", Vector3(.035, 1.14, 1.00),
-						p + Vector3(end_wall * 2.751, y, z), Color("#47606b"))
+					gable_frames.append(Transform3D(Basis.IDENTITY, p + Vector3(end_wall * 2.69, y, z)))
+					gable_panes.append(Transform3D(Basis.IDENTITY, p + Vector3(end_wall * 2.751, y, z)))
 		var attic := MeshInstance3D.new()
 		attic.name = "Townhouse gable walls"
 		var gable := PrismMesh.new()
@@ -13148,6 +14850,12 @@ func _build_new_blocks() -> void:
 		add_child(attic)
 		_make_box("Entrance door",Vector3(.94,2.1,.16),p+Vector3(0,.91,3.55),Color("#334b48"))
 		address_signs.register(p+Vector3(.95,1.85,3.66),Vector2(p.x,0),true)
+	var frame_finish := _material(Color("#e5e1d7"))
+	var pane_finish := _material(Color("#47606b"))
+	_batch_world_boxes("Townhouse window frames", window_frames, frame_finish, Vector3(1.45, 1.46, .10))
+	_batch_world_boxes("Townhouse window panes", window_panes, pane_finish, Vector3(1.21, 1.22, .035))
+	_batch_world_boxes("Townhouse gable window frames", gable_frames, frame_finish, Vector3(.10, 1.38, 1.22))
+	_batch_world_boxes("Townhouse gable window panes", gable_panes, pane_finish, Vector3(.035, 1.14, 1.00))
 	_build_workshop_street_courtyards()
 	var p := WORKSHOP_PLOT
 	address_signs.register(p+Vector3(0,1.85,-5.20), Vector2(p.x,-48), true)
@@ -13312,9 +15020,21 @@ func _build_new_blocks() -> void:
 	var crossings: Array = street_signals.EAST_CROSSINGS.duplicate()
 	for x in street_signals.CENTRAL_BOULEVARD_CROSSINGS:
 		crossings.append(Vector3(x,0,0))
-	for crossing in crossings:
-		for stripe in range(-4,5):
-			_make_box("Zebra crossing",Vector3(2.4,.014,.52),crossing+Vector3(0,_surface_height(crossing.x,crossing.z)+.014,stripe),Color("#eee9d9")).material_override = marking_finish
+	var paint: Array[Transform3D] = []
+	for crossing: Vector3 in crossings:
+		var pieces := 6 if crossing.x > HIGH_BRIDGE_X.front() and crossing.x < HIGH_BRIDGE_X.back() else 1
+		for i in pieces:
+			var start_x := crossing.x - 1.2 + 2.4 * float(i) / pieces
+			var end_x := crossing.x - 1.2 + 2.4 * float(i + 1) / pieces
+			var start_y := _surface_height(start_x, crossing.z)
+			var end_y := _surface_height(end_x, crossing.z)
+			var grade := Vector2(end_x - start_x, end_y - start_y)
+			var basis := Basis(Vector3.BACK, grade.angle()).scaled_local(Vector3(grade.length(), .008, .52))
+			for stripe in range(-4, 5):
+				var position := Vector3((start_x + end_x) * .5, (start_y + end_y) * .5 + .01, crossing.z + stripe)
+				paint.append(Transform3D(basis, position))
+	_batch_world_boxes("Zebra crossing paint", paint, marking_finish)
+
 
 func _advance_workshop_shutters(delta: float) -> void:
 	var player_pos := walker.position if walker.visible else ambulance.position
@@ -13512,32 +15232,40 @@ func _update_daylight(delta: float) -> void:
 		displayed_school_hour = clock_hours
 		school_hour_hand.rotation.z = -clock_hours * TAU / 12
 		school_minute_hand.rotation.z = -fmod(clock_hours, 1.0) * TAU
+		if is_instance_valid(estate_clock_hour):
+			estate_clock_hour.rotation.z = school_hour_hand.rotation.z
+			estate_clock_minute.rotation.z = school_minute_hand.rotation.z
 	var night := 1.0 if time_mode == 1 or evening_parade.playing() else (smoothstep(-.4,.4,-cos(day_phase*TAU)) if time_mode == 2 else 0.0)
+	var beacon_on := false
 	if night >= .5:
 		if calm_mode:
 			chimney_beacon_phase = 0.0
 		elif not paused:
 			chimney_beacon_phase = fmod(chimney_beacon_phase + delta, 2.0)
-		chimney_beacon.emission_enabled = chimney_beacon_phase < .5
+		beacon_on = chimney_beacon_phase < .5
 	else:
 		chimney_beacon_phase = 0.0
-		chimney_beacon.emission_enabled = false
+	if chimney_beacon.emission_enabled != beacon_on:
+		chimney_beacon.emission_enabled = beacon_on
 	suburban_villas.update_lights(weather.season == 4, night, weather.snow)
 	dax.update_lights(night)
 	shopping_center.update_lights(night)
 	christmas_spruce.update_lights(weather.season == 4 and weather.snow > .02, night)
-	shops.candy_blade_glow.emission_enabled = night >= .35
+	var candy_sign_lit := night >= .35
+	if shops.candy_blade_glow.emission_enabled != candy_sign_lit:
+		shops.candy_blade_glow.emission_enabled = candy_sign_lit
 	midsummer_pole.set_summer(weather.season == 2)
 	midsummer_pole.move_wreaths(weather.wind_time, weather.wind_angle)
 	field_fountain.set_season(weather.season)
 	var cloud := weather.cloud_cover*(1.0-night)
-	var lighting_state := Vector3(time_mode, day_phase if time_mode == 2 else 0.0, cloud)
+	var solar_mode := 1 if evening_parade.playing() else time_mode
+	var lighting_state := Vector3(solar_mode, day_phase if solar_mode == 2 else 0.0, cloud)
 	if lighting_state != sun_lighting_state:
 		sun_lighting_state = lighting_state
 		city_sun.light_energy = lerpf(.73,.17,night)*(1.0-.52*cloud)
 		city_sun.shadow_opacity = 1.0-.48*cloud
 		var sunlight := Color("#fff1df").lerp(Color("#9db5eb"),night)
-		if time_mode == 2:
+		if solar_mode == 2:
 			var height := cos(day_phase*TAU)
 			var elevation := 5.0 + absf(height)*(43.0 if height >= 0 else 22.0)
 			city_sun.rotation = Vector3(-deg_to_rad(elevation),-day_phase*TAU,0)
@@ -13547,9 +15275,24 @@ func _update_daylight(delta: float) -> void:
 			city_sun.rotation_degrees = Vector3(-48+21*night,-28+73*night,0)
 		city_sun.light_color = sunlight
 	# Always settle on full day or full night after the gradual transition.
-	if night == last_night or (night > 0.0 and night < 1.0 and absf(night-last_night) < .006):
+	var night_changed := night != last_night and (night <= 0.0 or night >= 1.0 or absf(night - last_night) >= .006)
+	if rendered_street_light_and_tree_night < 0.0 or (night_changed and rendered_street_light_and_tree_night != night):
+		rendered_street_light_and_tree_night = night
+		var street_lights_visible := night > .05
+		var street_light_energy := night * 3.2
+		for lamp in street_lights:
+			lamp.visible = street_lights_visible and not _street_lamp_faulted(lamp)
+			lamp.light_energy = street_light_energy
+		lamp_glass.emission_energy_multiplier = .1 + night * 3.0
+		for path in distant_tree_meshes:
+			var tint := Color(.82,.76,.73) if path == TREE_SCENES[1] else Color(.71,.67,.69)
+			distant_tree_meshes[path].material.albedo_color = tint.lerp(Color("#394451"),night*.92)
+	if not night_changed:
 		return
+	var previous_night := last_night
 	last_night = night
+	if lights_on or police_boat_lights_on:
+		_update_emergency_lights()
 	if library_glazing:
 		library_glazing.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)
@@ -13571,7 +15314,6 @@ func _update_daylight(delta: float) -> void:
 		light.light_energy = float(light.get_meta("plate_night_energy",.35))*night
 	for plate_finish: StandardMaterial3D in rear_plate_finishes.values():
 		plate_finish.emission_energy_multiplier = .38 * night
-	tram.update_saloon_lights(night)
 	_update_bus_ceiling_lights(night)
 	var patrol_light := smoothstep(.30, .75, night)
 	for light in patrol_landing_lights:
@@ -13589,20 +15331,28 @@ func _update_daylight(delta: float) -> void:
 		saloon_glazing.emission_energy_multiplier = night*.85
 	if player_brake_lens:
 		_set_rear_lights(player_brake_lens, player_brake_lens.emission_energy_multiplier >= 2.399)
-	for item in traffic_data:
-		if item.brake_lens:
-			_set_rear_lights(item.brake_lens, item.brake_lens.emission_energy_multiplier >= 2.4 - .001)
+	for traffic: Array[Dictionary] in [traffic_data, tram.road_cars]:
+		for item in traffic:
+			if item.brake_lens:
+				_set_rear_lights(item.brake_lens, item.brake_lens.emission_energy_multiplier >= 2.4 - .001)
 	for i in apartment_lights.size():
 		var dusk := smoothstep(.22+.18*i,.85+.12*i,night)
 		apartment_lights[i].emission_energy_multiplier = dusk*(.83-.22*i)
+	if previous_night >= 0.0 and absf(night - previous_night) >= .5 and DisplayServer.get_name() != "headless":
+		# A direct day/night switch should update the sky and its reflection together.
+		city_env.sky.process_mode = Sky.PROCESS_MODE_QUALITY
+		if not RenderingServer.frame_post_draw.is_connected(_restore_incremental_sky):
+			RenderingServer.frame_post_draw.connect(_restore_incremental_sky, CONNECT_ONE_SHOT)
 	city_env.sky.sky_material.set_shader_parameter("night",night)
 	rally_coupe_glazing.set_shader_parameter("night",night)
+	if porsje_glazing: porsje_glazing.set_shader_parameter("night", night)
 	if bus_glazing: bus_glazing.set_shader_parameter("night",night)
 	if pumper_glazing: pumper_glazing.set_shader_parameter("night",night)
 	if multum_glazing: multum_glazing.set_shader_parameter("night", night)
 	_update_quattro_gauge_light(night)
 	if is_instance_valid(driven_fire_locker):
 		driven_fire_locker.update_instrument_lighting(night)
+	_update_porsje_gauge_light(night)
 	city_env.ambient_light_energy = lerpf(.38,.28,night)
 	city_env.ambient_light_color = Color("#c4d5d1").lerp(Color("#9cb1d3"),night)
 	city_fill.light_energy = .45*(1-night)
@@ -13625,18 +15375,6 @@ func _update_daylight(delta: float) -> void:
 	for lamp in entrance_lights:
 		lamp.visible = entrance_glow > .001
 		lamp.light_energy = entrance_glow*2.1
-	if rendered_street_light_and_tree_night != night:
-		rendered_street_light_and_tree_night = night
-		var street_lights_visible := night > .05
-		var street_light_energy := night * 3.2
-		for lamp in street_lights:
-			lamp.visible = street_lights_visible and not lamp.get_parent().has_meta("broken_signal") \
-				and not lamp.has_meta("service_outage")
-			lamp.light_energy = street_light_energy
-		lamp_glass.emission_energy_multiplier = .1 + night * 3.0
-		for path in distant_tree_meshes:
-			var tint := Color(.82,.76,.73) if path == TREE_SCENES[1] else Color(.71,.67,.69)
-			distant_tree_meshes[path].material.albedo_color = tint.lerp(Color("#394451"),night*.92)
 	for lens in traffic_running_lenses:
 		lens.emission_energy_multiplier = 3.0*night
 	for beam in traffic_headlights:
@@ -13650,18 +15388,24 @@ func _update_daylight(delta: float) -> void:
 		beam.visible = night>.05
 		beam.light_energy = 4.5*night
 
+func _restore_incremental_sky() -> void:
+	city_env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+
 func _build_lampposts() -> void:
+	lamp_glass = _material(Color("#ffdfac"), .35, true)
+	broken_lamp_glass = lamp_glass.duplicate() as StandardMaterial3D
+	broken_lamp_glass.emission_enabled = false
 	var sites: Array[Vector3] = [Vector3(92,0,6),Vector3(92,0,-54),Vector3(143,0,-54),Vector3(70,0,5.6),Vector3(70,0,-53.6),Vector3(-35,0,10),Vector3(-5.8,0,-7), Vector3(5.8,0,8), Vector3(18,0,-7), Vector3(40,0,8), Vector3(-37,0,-7)]
 	# Align the post with the pier between the ladder and pumper bays.
 	sites.append(Vector3(-13.37,0,6))
 	for x in [102,162]:
 		for z in [-72,-55,-34,-16,10,28,47,60.0 - EAST_QUAY_HALF_WIDTH - .45]:
-			sites.append(Vector3(x+5.4,0,z))
+			sites.append(Vector3(x + (7.0 if x == 162 else 5.4), 0, z))
 	for x in [114,132,150]:
 		# Keep the narrow hospital pavement and the south quay parking bays clear.
 		var north_x := 136.0 if x == 132 else float(x)
-		sites.append(Vector3(north_x, 0, NORTH_QUAY_Z - EAST_QUAY_HALF_WIDTH - .45))
-		sites.append(Vector3(x, 0, SOUTH_QUAY_Z + (7.92 if x != 150 else 4.1)))
+		sites.append(Vector3(north_x, 0, NORTH_QUAY_Z - EAST_QUAY_HALF_WIDTH - 1.95))
+		sites.append(Vector3(x, 0, SOUTH_QUAY_Z + (8.5 if x != 150 else 5.65)))
 	for x in [-55,48]:
 		for z in [-37,-18,14,22]:
 			sites.append(Vector3(x-6.0,0,z))
@@ -13680,9 +15424,17 @@ func _build_lampposts() -> void:
 				var museum_gate := AviationMuseum.PARKING_X + Vector2.ONE * AviationMuseum.SITE.x
 				if avenue_z == tram.SOUTH and verge > 0.0 and lamp_x > museum_gate.x and lamp_x < museum_gate.y:
 					lamp_x = museum_gate.x - 1.0
+				# Set the northwest corner lamp back from the inner rail.
+				if block_x == tram.WEST and avenue_z == tram.NORTH and offset == 10:
+					verge += 1.0
+				if block_x + 90 == tram.EAST and avenue_z == tram.SOUTH and offset == 80:
+					verge -= 1.0
 				sites.append(Vector3(lamp_x,0,avenue_z+verge))
 		for side_street_z in [-34,-14,17]:
 			var verge := 9.8 if block_x in [tram.WEST,tram.EAST] else 5.65
+			# Keep the approach lamp behind the east curve’s tram clearance envelope.
+			if block_x == tram.EAST and side_street_z == -34:
+				verge = 10.0
 			sites.append(Vector3(block_x-verge,0,side_street_z))
 	var course_lamps: Array[Vector3] = []
 	for x in [-121,-99,-77]:
@@ -13721,10 +15473,17 @@ func _build_lampposts() -> void:
 	var nut_finish := _material(Color("#899293"), .51)
 	nut_finish.metallic = .65
 	anchor_nut.material = nut_finish
-	var footing_finish := _material(Color("#929087"), .9, false, "mineral")
+	var footing := BoxMesh.new()
+	footing.size = Vector3(.32, .069, .32)
+	footing.material = _material(Color("#929087"), .9, false, "mineral")
+	var foot_plate := BoxMesh.new()
+	foot_plate.size = Vector3(.267, .026, .267)
+	foot_plate.material = post_mesh.material
+	var base_sites: Dictionary[Vector2i, PackedVector3Array] = {}
 	for p in sites:
 		var on_course := p in course_lamps
 		var on_fleet := p in FleetParking.LAMP_SITES
+		p = tram.inner_corner_lamp_site(p)
 		p.y = _surface_height(p.x,p.z)
 		var street := navigator.closest_street_point(Vector2(p.x, p.z))
 		var inward := Vector3(street.x - p.x, 0, street.y - p.z).normalized()
@@ -13738,17 +15497,10 @@ func _build_lampposts() -> void:
 		post.position = p + Vector3.UP * 2.215
 		add_child(post)
 		roadside_solids.append(AABB(p - Vector3(.08, 2.0, .08), Vector3(.16, 6.5, .16)))
-		_make_box("Lamp post concrete footing", Vector3(.32, .069, .32), p + Vector3.UP * .014,
-			Color.WHITE).material_override = footing_finish
-		_make_box("Lamp post foot plate", Vector3(.267, .026, .267), p + Vector3.UP * .061,
-			Color.WHITE).material_override = post_mesh.material
-		for anchor in [Vector2(-.099, -.099), Vector2(.099, -.099),
-				Vector2(-.099, .099), Vector2(.099, .099)]:
-			var nut := MeshInstance3D.new()
-			nut.name = "Lamp post anchor nut"
-			nut.mesh = anchor_nut
-			nut.position = p + Vector3(anchor.x, .084, anchor.y)
-			add_child(nut)
+		var chunk := Vector2i(floori(p.x / 40.0), floori(p.z / 40.0))
+		var chunk_sites: PackedVector3Array = base_sites.get(chunk, PackedVector3Array())
+		chunk_sites.append(p)
+		base_sites[chunk] = chunk_sites
 		var yaw := atan2(inward.x, inward.z)
 		var hatch := _make_box("Lamp service hatch gasket", Vector3(.081, .236, .024),
 			p + Vector3.UP * .69 + inward * .074, Color("#222d2d"))
@@ -13758,6 +15510,9 @@ func _build_lampposts() -> void:
 		for screw_y in [-.085, .085]:
 			_make_box("Lamp service hatch screw", Vector3(.013, .013, .006),
 				Vector3(0, screw_y, .023), Color.WHITE, false, hatch).material_override = nut_finish
+		for detail: GeometryInstance3D in [hatch] + hatch.get_children():
+			detail.visibility_range_end = 48.0
+			detail.visibility_range_end_margin = 4.0
 		var arm := MeshInstance3D.new()
 		arm.name = "Lamp arm"
 		arm.mesh = arm_mesh
@@ -13797,6 +15552,7 @@ func _build_lampposts() -> void:
 		light.distance_fade_shadow = 24
 		add_child(light)
 		street_lights.append(light)
+		light.set_meta("street_diffuser", lens)
 		var mast := Node3D.new()
 		mast.name = "Breakable street lamp"
 		mast.position = p
@@ -13804,7 +15560,35 @@ func _build_lampposts() -> void:
 		for piece: Node3D in [post, hatch, arm, housing, lens, light]:
 			piece.reparent(mast)
 		var bounds := AABB(p - Vector3(.08, 2.0, .08), Vector3(.16, 6.5, .16))
-		street_signals.breakable_furniture.append({"mast": mast, "bounds": bounds, "lamps": [light]})
+		street_signals.breakable_furniture.append({"mast": mast, "bounds": bounds, "lamps": [light], "lens": lens, "street_light": light})
+
+	# Footings and anchors stay in place when a lamp falls. Group them in local
+	# batches so each group can still be culled with its part of the street.
+	var base_meshes: Array[Mesh] = [footing, foot_plate, anchor_nut]
+	var base_offsets: Array[PackedVector3Array] = [
+		PackedVector3Array([Vector3.UP * .014]),
+		PackedVector3Array([Vector3.UP * .061]),
+		PackedVector3Array([Vector3(-.099, .084, -.099), Vector3(.099, .084, -.099),
+			Vector3(-.099, .084, .099), Vector3(.099, .084, .099)]),
+	]
+	for chunk in base_sites:
+		var origin := Vector3(chunk.x * 40.0, 0, chunk.y * 40.0)
+		for i in base_meshes.size():
+			var offsets := base_offsets[i]
+			var group := MultiMesh.new()
+			group.transform_format = MultiMesh.TRANSFORM_3D
+			group.mesh = base_meshes[i]
+			group.instance_count = base_sites[chunk].size() * offsets.size()
+			var index := 0
+			for position in base_sites[chunk]:
+				for offset in offsets:
+					group.set_instance_transform(index, Transform3D(Basis.IDENTITY, position - origin + offset))
+					index += 1
+			var batch := MultiMeshInstance3D.new()
+			batch.name = "Streetlamp bases"
+			batch.multimesh = group
+			batch.position = origin
+			add_child(batch, true)
 
 	# Lower lanterns keep light near the benches and the water's edge.
 	var park_sites := [Vector3(27,0,21.6),Vector3(34,0,16),Vector3(27,0,10.5)]
@@ -13815,7 +15599,6 @@ func _build_lampposts() -> void:
 	for z in [-32,-24,-16]:
 		park_sites.append(Vector3(58.8,0,z))
 	park_sites.append(Vector3(LAUNCH_LANDING.x + 1.4,0,LAUNCH_PIER.end.y - .25))
-	var reflected_lamps := PackedVector3Array()
 	var diffuser := CylinderMesh.new()
 	diffuser.radial_segments = 16
 	diffuser.rings = 0
@@ -13904,8 +15687,9 @@ func _build_lampposts() -> void:
 		lantern.distance_fade_begin = 32
 		add_child(lantern)
 		street_lights.append(lantern)
-		if point.x > 55:
-			reflected_lamps.append(globe.position)
+		lantern.set_meta("street_diffuser", globe)
+		if point.x > 55 and quay_lamp_positions.size() < 16:
+			quay_lamp_positions[lantern] = globe.position
 		var mast := Node3D.new()
 		mast.name = "Breakable park lantern"
 		mast.position = point
@@ -13913,10 +15697,28 @@ func _build_lampposts() -> void:
 		components.append(lantern)
 		for piece in components:
 			piece.reparent(mast)
-		street_signals.breakable_furniture.append({"mast": mast, "bounds": bounds, "lamps": [lantern]})
+		street_signals.breakable_furniture.append({"mast": mast, "bounds": bounds, "lamps": [lantern], "lens": globe, "street_light": lantern})
 	for light in restaurant_lights:
-		if reflected_lamps.size() >= 16: break
-		reflected_lamps.append(light.global_position)
+		if quay_lamp_positions.size() >= 16: break
+		quay_lamp_positions[light] = light.global_position
+	_update_quay_lamp_reflections()
+
+func _street_lamp_faulted(light: Light3D) -> bool:
+	return light.has_meta("service_outage") or light.get_parent().has_meta("broken_signal")
+
+func _refresh_street_lamp_fault(light: Light3D) -> void:
+	var faulted := _street_lamp_faulted(light)
+	var diffuser: MeshInstance3D = light.get_meta("street_diffuser")
+	diffuser.material_override = broken_lamp_glass if faulted else lamp_glass
+	light.visible = last_night > .05 and not faulted
+	if quay_lamp_positions.has(light):
+		_update_quay_lamp_reflections()
+
+func _update_quay_lamp_reflections() -> void:
+	var reflected_lamps := PackedVector3Array()
+	for light in quay_lamp_positions:
+		if not _street_lamp_faulted(light):
+			reflected_lamps.append(quay_lamp_positions[light])
 	water_finish.set_shader_parameter("quay_lamps",reflected_lamps)
 	water_finish.set_shader_parameter("quay_lamp_count",reflected_lamps.size())
 
@@ -13932,7 +15734,7 @@ func _apply_player_appearance() -> void:
 	var jacket := _material(colour, .83, false, jacket_tile)
 	var alma_hair := ShaderMaterial.new()
 	alma_hair.shader = preload("res://characters/bob_hair.gdshader")
-	for figure: Node3D in [walker,skipper,road_driver]:
+	for figure: Node3D in [walker, skipper, road_driver, harvest_landmark.operator]:
 		figure.scale = Vector3.ONE*(.88 if play_as_alma else 1.0)
 		figure.get_node("Face").mesh = preload("res://characters/AlmaFace.obj") if play_as_alma else preload("res://characters/Face.obj")
 		figure.get_node("AxelPortrait").visible = not play_as_alma
@@ -14012,16 +15814,21 @@ func _apply_player_appearance() -> void:
 		wardrobe.set_colours(figure.get_node("Jacket/WeatherClothing"), fabric.albedo_color)
 		for arm in figure.get_meta("arms"):
 			arm.get_child(0).material_override = fabric
-			if figure == road_driver or figure == skipper:
+			if figure != walker:
 				arm.get_node("Forearm").material_override = fabric
 	_update_walker_cuffs(jacket)
 
-	# Keep the hips on the cushion as the selected driver's height changes.
-	skipper.position.y = .665 - .77 * skipper.scale.y + (.55 if police_boating else 0.0)
-	skipper.get_node("AxelBoatLegs").visible = not play_as_alma
-	skipper.get_node("AlmaBoatLegs").visible = play_as_alma
+	_update_skipper_seat()
 	road_driver.scale *= .78
 	road_driver.position = Vector3(-.32, .88 - .87 * road_driver.scale.y, -.04)
+
+func _update_skipper_seat() -> void:
+	# Keep the hips on the active cushion at either character height.
+	skipper.position.y = .665 - .77 * skipper.scale.y + (PATROL_SKIPPER_LIFT if police_boating else 0.0)
+	skipper.get_node("AxelBoatLegs").visible = not police_boating and not play_as_alma
+	skipper.get_node("AlmaBoatLegs").visible = not police_boating and play_as_alma
+	skipper.get_node("AxelPatrolLegs").visible = police_boating and not play_as_alma
+	skipper.get_node("AlmaPatrolLegs").visible = police_boating and play_as_alma
 
 func _update_walker_cuffs(fabric: StandardMaterial3D) -> void:
 	if not walker.has_meta("gait"):
@@ -14075,7 +15882,68 @@ func _build_driving_legs(figure: Node3D, pose_name: String, right_knee: Vector3,
 		boot.name = "Left boot" if side < 0 else "Right boot"
 		boot.position = ankle + Vector3(0,-.045,-.05)
 		riding_legs.add_child(boot)
+		if side > 0.0 and (pose_name.ends_with("TractorLegs") or pose_name.ends_with("MowerLegs") or pose_name in ["Matrex driver legs", "Pickup driver legs", "Alma pickup legs", "Multum driver legs", "Alma Multum legs"]):
+			trousers.name = "Pedal-side trouser leg"
+			riding_legs.set_meta("right_leg_joints", PackedVector3Array([hip, knee, ankle]))
 	riding_legs.hide()
+
+func _build_food_truck_legs(figure: Node3D, pose: String, figure_scale: float) -> void:
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (1.022 - 1.493) / figure_scale + .66 + .045 - sole
+	_build_driving_legs(figure, pose, Vector3(.14, .74, -.37), Vector3(.15, ankle_y, -.47))
+
+func _build_continentale_legs(figure: Node3D, pose: String, figure_scale: float) -> void:
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (.316 - .5005) / figure_scale + .66 + .045 - sole
+	_build_driving_legs(figure, pose, Vector3(.16, .74, -.37), Vector3(.15, ankle_y, -.55))
+
+func _build_track_coupe_legs(figure: Node3D, pose: String, figure_scale: float) -> void:
+	var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (.253 - .522) / figure_scale + .66 + .045 - sole
+	_build_driving_legs(figure, pose, Vector3(.16, .73, -.39), Vector3(.15, ankle_y, -.69))
+
+func _pose_mower_pedal_foot(delta: float) -> void:
+	var legs := road_driver.get_node("AlmaMowerLegs" if play_as_alma else "AxelMowerLegs") as Node3D
+	var boot := legs.get_node("Right boot") as MeshInstance3D
+	var trousers := legs.get_node("Pedal-side trouser leg") as MeshInstance3D
+	var joints: PackedVector3Array = legs.get_meta("right_leg_joints")
+	var ankle_offset := Vector3(0, -.045, -.05)
+	var desired := joints[2] + ankle_offset
+	var reversing := road_brake_hinge.rotation.x > road_accelerator_hinge.rotation.x
+	var hinge := road_brake_hinge if reversing else road_accelerator_hinge
+	if hinge.rotation.x > 0.0:
+		var pad := hinge.get_node("Reverse pad" if reversing else "Forward pad") as Node3D
+		var contact := legs.to_local(pad.to_global(Vector3.UP * .023))
+		var sole := Vector3(0, boot.get_aabb().position.y, -.065)
+		desired = desired.lerp(contact - sole, hinge.rotation.x / .28)
+	var next := boot.position.move_toward(desired, 4.0 * delta)
+	if not next.is_equal_approx(boot.position):
+		boot.position = next
+		trousers.mesh = _bent_trouser_leg(joints[0], joints[1], next - ankle_offset)
+
+func _pose_driver_pedal_foot(pose_name: String, brake_pad_name: String, delta: float) -> void:
+	var legs := road_driver.get_node(pose_name) as Node3D
+	var boot := legs.get_node("Right boot") as MeshInstance3D
+	var trousers := legs.get_node("Pedal-side trouser leg") as MeshInstance3D
+	var joints: PackedVector3Array = legs.get_meta("right_leg_joints")
+	var ankle_to_boot := Vector3(0, -.045, -.05)
+	var rest := joints[2] + ankle_to_boot
+	var brake := -road_brake_hinge.rotation.x / .065
+	var gas := -road_accelerator_hinge.rotation.x / .11
+	var weight := maxf(brake, gas)
+	var desired := rest
+	if weight > 0.0:
+		var pad := (road_brake_hinge.get_node(brake_pad_name) if brake >= gas
+			else road_accelerator_hinge.get_node("Accelerator pedal pad")) as Node3D
+		# Meet the rubber tread with the toe while keeping the shoe outside the pad.
+		var contact := legs.to_local(pad.to_global(Vector3(0, 0, -.012)))
+		var toe := Vector3(0, 0, boot.get_aabb().position.z)
+		desired = rest.lerp(contact - toe, weight)
+	var position := boot.position.move_toward(desired, 3.5 * delta)
+	if position.is_equal_approx(boot.position):
+		return
+	boot.position = position
+	trousers.mesh = _bent_trouser_leg(joints[0], joints[1], position - ankle_to_boot)
 
 func _bent_trouser_leg(hip: Vector3, knee: Vector3, ankle: Vector3) -> ArrayMesh:
 	# Continue the cloth around the bent knee so the thigh and shin share a surface.
@@ -14138,20 +16006,50 @@ func _pose_launch_helm(angle: float) -> void:
 		var grip := active_helm.to_global(Vector3(-signf(arm.position.x) * .145, 0, 0))
 		_fit_driver_arm(arm, grip)
 
+func _fit_combine_hand(shoulder: Node3D, grip: Vector3) -> void:
+	var hand := shoulder.get_node("Hand") as Node3D
+	hand.basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
+	_fit_driver_arm(shoulder, grip, Vector3.UP * .060)
+
+func _pose_dozer_hands() -> void:
+	if not road_driver.visible or dozer_grips.size() != 2:
+		return
+	var arms: Array = road_driver.get_meta("arms")
+	for i in arms.size():
+		_fit_combine_hand(arms[i], dozer_grips[i].global_position)
+
+
 func _pose_driver_arms() -> void:
 	if not road_driver.visible:
 		return
 	var arms: Array = road_driver.get_meta("arms")
 	for index in arms.size():
 		var shoulder: Node3D = arms[index]
-		var grip := cabin_wheel.to_global(Vector3.RIGHT * grip_radius * (-1 if index == 0 else 1))
-		if not handlebar_grip_points.is_empty():
-			grip = cabin_wheel.to_global(handlebar_grip_points[index])
-		_fit_driver_arm(shoulder,grip)
+		var side := -1.0 if index == 0 else 1.0
+		var hand: Node3D = shoulder.get_node("Hand")
+		var wrist := Vector3.ZERO
+		var radial := Vector3.RIGHT * side
+		if vehicle_index in [PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]:
+			# Put the palms slightly above the centre and rotate them with the rim.
+			var grip_angle := 18.0 if vehicle_index == PORSJE_917 else -18.0
+			radial = radial.rotated(cabin_wheel_axis, side * deg_to_rad(grip_angle))
+			var shoulder_basis := shoulder.global_basis.orthonormalized()
+			var wheel_basis := cabin_wheel.global_basis.orthonormalized()
+			var across := shoulder_basis.inverse() * (wheel_basis * radial)
+			var toward_driver := shoulder_basis.inverse() * (wheel_basis * cabin_wheel_axis)
+			hand.basis = Basis(across, toward_driver, across.cross(toward_driver) * signf(shoulder.position.x))
+			wrist = Vector3.UP * .060
+		else:
+			hand.basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
+		var grip := cabin_wheel.to_global(radial * grip_radius)
+		if not driver_control_grip_points.is_empty():
+			grip = cabin_wheel.to_global(driver_control_grip_points[index])
+		_fit_driver_arm(shoulder, grip, wrist)
 
-func _fit_driver_arm(shoulder: Node3D, grip: Vector3) -> void:
+func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.ZERO) -> void:
 	var hand: Node3D = shoulder.get_node("Hand")
-	var reach := shoulder.to_local(grip) - hand.basis * PALM_GRIP
+	var hand_origin := shoulder.to_local(grip) - hand.basis * PALM_GRIP
+	var reach := hand_origin + hand.basis * wrist
 	# Bend the elbow down and slightly out, keeping the wrist on the rim.
 	var axis := reach.normalized()
 	var outward := Vector3(signf(shoulder.position.x)*.25,-1,0)
@@ -14163,7 +16061,7 @@ func _fit_driver_arm(shoulder: Node3D, grip: Vector3) -> void:
 	var lower := shoulder.get_node("Forearm") as MeshInstance3D
 	_fit_driver_sleeve(upper, Vector3.ZERO, elbow)
 	_fit_driver_sleeve(lower, elbow, reach)
-	hand.position = reach
+	hand.position = hand_origin
 
 func _fit_driver_sleeve(sleeve: MeshInstance3D, start: Vector3, end: Vector3) -> void:
 	var segment := end - start
@@ -14173,16 +16071,20 @@ func _fit_driver_sleeve(sleeve: MeshInstance3D, start: Vector3, end: Vector3) ->
 
 # Each row opens directly onto the adjacent avenue. Slots are spaced for door access.
 const DISTRICT_PARKING := [
-	[Vector2(-201,52), [3, 6, 15]],
-	[Vector2(-288,-65), [7, 8, 9]],
+	[Vector2(-207,52), [VOVLO_434, FAMILY_ESTATE, 3, 6, 15]],
+	[Vector2(-292,-65), [7, 8, 9]],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
 ]
 
 func _depot_bay(i: int) -> Vector2:
-	if i == CONTAINER_TRUCK: return WorkVehicleYard.CONTAINER_BAY
-	if i == DOCTOR_SUV: return Hospital.DOCTOR_BAY
+	if i == DOCTOR_CAR: return Vector2(Hospital.ORIGIN.x + Hospital.DOCTOR_BAY_X, Hospital.ORIGIN.z + 1.2)
+	if i == POLICE_MOTORCYCLE: return Vector2(police_motorcycle_home.x, police_motorcycle_home.z)
+	if i == HOOKLIFT_TRUCK: return HookliftJobs.PARKING
 	if i == BUCKET_TRUCK: return WorkVehicleYard.BUCKET_BAY
+	if i == PORSJE_917: return Vector2(-439, -65)
+	if i == MAYBAR: return Vector2(-445, -65)
+	if i == HEAVY_RECOVERY: return HeavyRecovery.HOME
 	var key := String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()
 	if FleetParking.BAYS.has(key): return FleetParking.BAYS[key]
 	if i == 0: return STATION_AMBULANCE_BAY
@@ -14192,7 +16094,7 @@ func _depot_bay(i: int) -> Vector2:
 		var slot: int = lot[1].find(i)
 		if slot >= 0:
 			var center: Vector2 = lot[0]
-			return center + Vector2((slot - 1) * 6, 0)
+			return center + Vector2((slot - (lot[1].size() - 1) * .5) * 6.0, 0)
 	if i == 2: return Vector2(FIRE_RETURN_BAY.x,FIRE_RETURN_BAY.z)
 	if i == WHEEL_LOADER: return Vector2(-102,48.5)
 	if i == ROAD_MILL: return WorkVehicleYard.MILL_BAY
@@ -14206,8 +16108,8 @@ func _depot_bay(i: int) -> Vector2:
 	if i == MIXER_TRUCK: return Vector2(ConcretePlant.SPAWN.x - 5.9, ConcretePlant.SPAWN.z + 1.0)
 	if i == BULLDOZER: return BULLDOZER_BAY
 	if i == GULLWING: return Vector2(dax.LOCATION.x + 4.2, dax.LOCATION.z + 24.15)
-	if i == CHEVRAY_G20: return Vector2(12.5,28)
-	if i == SYBERTRAK: return Vector2(16.2,28)
+	if i == CHEVRAY_G20: return Vector2((StreetParking.PARKED_DISPLAY_WEST + StreetParking.PARKED_DISPLAY_DIVIDER) * .5, StreetParking.PARKED_DISPLAY_Z)
+	if i == SYBERTRAK: return Vector2((StreetParking.PARKED_DISPLAY_DIVIDER + StreetParking.STATION_BAY_START - .8) * .5, StreetParking.PARKED_DISPLAY_Z)
 	if i == FOORD_T: return Vector2(-28,28)
 	if i == AVENTARO: return Vector2(-31,28)
 	if i == TURBO_86: return Vector2(-9.5,28)
@@ -14216,13 +16118,12 @@ func _depot_bay(i: int) -> Vector2:
 	if i == MATREX: return Vector2(-42,26)
 	if i == HUNTSMAN: return Vector2(-26,28)
 	if i == PETERBILD: return Vector2(Warehouse.SITE.x + 14.85, 47)
+	# Leave room between the caravan's rear swing and the warehouse wall.
 	if i == AIRSTRIM: return Vector2(-452.7,46.6)
 	if i == MOWER: return Vector2(-24,28)
 	if i == DAM_PICKUP: return Vector2(-12,28)
 	if i == QUATTRO: return Vector2(-35,15)
 	if i == MULTUM: return Vector2(dax.LOCATION.x - 4.2, dax.LOCATION.z + 24.15)
-	if i == VOVLO_434: return Vector2(-2,28)
-	if i == FAMILY_ESTATE: return Vector2(3,28)
 	if i == FARM_TRACTOR: return Vector2(-18,28)
 	if i == RECOVERY: return Vector2(-45,25)
 	if i == BUS: return Vector2(-34,25.4)
@@ -14230,7 +16131,7 @@ func _depot_bay(i: int) -> Vector2:
 
 func _update_tractor_footprint() -> void:
 	var bounds := tractor_plough_bounds if weather.season == 4 else tractor_bare_bounds
-	parked_footprints[FARM_TRACTOR] = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+	_set_parked_footprint(FARM_TRACTOR, bounds)
 	parked_sizes[FARM_TRACTOR] = Vector2(maxf(-bounds.position.x,bounds.end.x),maxf(-bounds.position.z,bounds.end.z))
 	if vehicle_index == FARM_TRACTOR:
 		player_half_size = parked_sizes[FARM_TRACTOR]
@@ -14431,9 +16332,11 @@ func _set_spreader_active(active: bool) -> void:
 
 
 func _depot_yaw(index: int) -> float:
+	if index == POLICE_MOTORCYCLE: return police_motorcycle_yaw
 	var key := String(VEHICLE_SCENES_ALL[index]).get_file().get_basename()
 	if FleetParking.BAYS.has(key): return FleetParking.yaw_for(key)
-	return -PI*.5 if index in [MONSTER_TRUCK, SWEEPER] else PI if _depot_bay(index).y < -48 or index in [FARM_TRACTOR, SNOW_BLOWER] else 0.0
+	if index == CHEVRAY_G20: return PI * .5
+	return -PI*.5 if index in [MONSTER_TRUCK, SWEEPER, SYBERTRAK] else PI if _depot_bay(index).y < -48 or index in [FARM_TRACTOR, SNOW_BLOWER] else 0.0
 
 func _park_at_home(body: Node3D, index: int) -> void:
 	var bay := _depot_bay(index)
@@ -14490,7 +16393,7 @@ func _update_parked_semitrailer_bounds(body: Node3D, index: int) -> void:
 	if parked_footprints.size() <= index:
 		return
 	var bounds := _model_bounds(body, body)
-	parked_footprints[index] = Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
+	_set_parked_footprint(index, bounds)
 
 
 func _road_sign_text(post: Node3D, words: String, at: Vector3, pixel: float, color: Color) -> Label3D:
@@ -14606,7 +16509,7 @@ func _build_road_signs() -> void:
 			_speed_sign(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, zone[1])
 	var post_position := FleetParking.ICE_SIGN
 	post_position.y = _surface_height(post_position.x,post_position.z)
-	var depot_sign := _signpost(post_position, PI, 1.12)
+	var depot_sign := _signpost(post_position, FleetParking.ICE_SIGN_YAW, 1.12)
 	depot_sign.name = "IceCreamDepotSign"
 	_make_box("Depot sign border",Vector3(2.8,.68,.08),Vector3(0,2.62,.06),Color.WHITE,false,depot_sign)
 	_make_box("Depot sign face",Vector3(2.74,.62,.03),Vector3(0,2.62,.11),Color("#205786"),false,depot_sign)
@@ -14616,7 +16519,10 @@ func _build_road_signs() -> void:
 	for index in DISTRICT_PARKING.size():
 		var center: Vector2 = DISTRICT_PARKING[index][0]
 		var side := signf(center.y)
-		var at := Vector3(center.x+11.1,0,center.y-side*4)
+		var sign_offset: float = 5.1 + (DISTRICT_PARKING[index][1].size() - 1) * 3.0
+		var at := Vector3(center.x + sign_offset,0,center.y-side*4)
+		if HeavyRecovery.SITE.grow(1.5).has_point(Vector2(at.x,at.z)):
+			at.x = center.x - sign_offset
 		at.y = _surface_height(at.x,at.z)
 		var post := _signpost(at, PI if side > 0 else 0.0, 1.02)
 		_make_box("Parking sign", Vector3(.84,.94,.08), Vector3(0,2.65,.06), Color.WHITE,false,post)
@@ -14668,6 +16574,7 @@ func _add_recycling_labels(bin: Node3D, stream: WasteStream) -> void:
 			_make_box("Bottle lip",Vector3(.09,.021,.012),Vector3(0,.172,.012),ink,false,face)
 
 func _build_depot() -> void:
+	var parking_paint: Array[Transform3D] = []
 	refuse_pump.bus = &"Engines"
 	refuse_pump.stream = preload("res://audio/bin_lift.wav")
 	refuse_pump.volume_db = -8
@@ -14781,19 +16688,16 @@ func _build_depot() -> void:
 		var street_z := 35.0 if center.y > 0 else -48.0
 		var inner_edge := street_z + signf(center.y - street_z) * 4.8
 		var outer_edge := center.y + signf(center.y - street_z) * 6.0
-		_make_driving_surface("Neighbourhood parking", Vector3(19,.10,absf(outer_edge-inner_edge)),
+		var width: float = 7.0 + (lot[1].size() - 1) * 6.0
+		_make_driving_surface("Neighbourhood parking", Vector3(width,.10,absf(outer_edge-inner_edge)),
 			Vector3(center.x,-.15,(outer_edge+inner_edge)*.5),Color("#565c5a"))
 	_make_driving_surface("Motor pool", Vector3(30,.1,11), Vector3(-34.5,-.18,15), Color("#565c5a"))
 	_make_driving_surface("Recovery apron",Vector3(8.4,.10,9.8),Vector3(-45,-.18,25.4),Color("#565c5a"))
-	_make_driving_surface("Visitor parking",Vector3(30,.10,9),Vector3(-21.5,-.12,28),Color("#565c5a"))
+	var visitor_parking_edges := Vector2(23.5, STATION_AVENUE_Z - ROAD_HALF)
+	_make_driving_surface("Visitor parking", Vector3(30, .10, visitor_parking_edges.y - visitor_parking_edges.x),
+		Vector3(-21.5, -.12, (visitor_parking_edges.x + visitor_parking_edges.y) * .5), Color("#565c5a"))
 	_make_driving_surface("Bus bay extension",Vector3(5,.10,4.6),Vector3(-34,-.12,21.2),Color("#565c5a"))
-	# A continuous pedestrian route from the parking bays to Stationsallén.
-	for span in [Vector2(20.5,31.3),Vector2(38.7,40.0)]:
-		_make_driving_surface("Depot footpath",Vector3(2.3,.08,span.y-span.x),
-			Vector3(-39,-.09,(span.x+span.y)*.5),Color("#afa99b"))
-	_make_driving_surface("Shop pavement",Vector3(37,.08,2.5),Vector3(-24.9,-.09,41.25),Color("#afa99b"))
-	for i in 8:
-		_make_box("Stationsallén crossing",Vector3(2.25,.014,.48),Vector3(-39,-.028,31.85+i*.90),Color("#edece1"))
+	_build_station_avenue_paving()
 	var meadow: Rect2 = ground_work.PICNIC_MEADOW
 	for x in [meadow.position.x,meadow.end.x]:
 		for z in [meadow.position.y,meadow.end.y]:
@@ -14822,6 +16726,7 @@ func _build_depot() -> void:
 	street_sweeper = StreetSweeper.new()
 	street_sweeper.name = "Street sweeping"
 	add_child(street_sweeper)
+	var trace_vehicles := startup_trace_started_usec >= 0
 	var first_vehicle_batch := roundi(VEHICLE_SCENES_ALL.size() / 3.0)
 	var second_vehicle_batch := roundi(VEHICLE_SCENES_ALL.size() * 2.0 / 3.0)
 	for i in VEHICLE_SCENES_ALL.size():
@@ -14829,11 +16734,18 @@ func _build_depot() -> void:
 			await _startup_step(45, "Preparing vehicles and traffic…")
 		elif i == second_vehicle_batch:
 			await _startup_step(49, "Preparing vehicles and traffic…")
+		var vehicle_started_usec := Time.get_ticks_usec() if trace_vehicles else 0
 		var body := Node3D.new()
 		add_child(body)
 		var model := _instantiate_road_model(i)
-		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
+		var model_ready_usec := Time.get_ticks_usec() if trace_vehicles else 0
+		model.rotation.y = WorkVehicleYard.MILL_YAW if i == ROAD_MILL else 0.0 if i in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] else PI
 		body.add_child(model)
+		if i == DOCTOR_CAR:
+			model.add_to_group("parked_doctor_vehicle")
+		if i == POLICE_MOTORCYCLE:
+			model.name = "PoliceMotorcycle"
+			_fit_rear_plate_lamps(model, false, "Motorcycle registration plate", true, "Motorcycle plate lamp lens*")
 		if i == BUS:
 			_fit_bus_exterior(model)
 			_add_bus_destination_boards(model)
@@ -14842,6 +16754,8 @@ func _build_depot() -> void:
 			_fit_refuse_livery(model)
 		if i == QUATTRO:
 			_fit_rally_coupe_glazing(model)
+		if i == PORSJE_917:
+			_fit_porsje_glazing(model)
 		if i == SCHOOL_CAR:
 			_add_school_car_sign(model)
 		if i in [SCHOOL_CAR, DAM_PICKUP, RECOVERY, TAXI]:
@@ -14851,9 +16765,6 @@ func _build_depot() -> void:
 		if i in [FAMILY_ESTATE, XC60_POLICE, CLASSIC_FASTBACK]:
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 		_park_at_home(body, i)
-		if i == DOCTOR_SUV:
-			body.add_to_group("parked_doctor_vehicle")
-			Hospital.fit_doctor_car_instruments(model, true)
 		if i == LADDER_TRUCK:
 			body.name = "LadderTruck"
 			_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
@@ -14888,7 +16799,7 @@ func _build_depot() -> void:
 			var rib_bounds := (body.global_transform.affine_inverse() * rib.global_transform) * rib.get_aabb()
 			mount = Vector3(floor_center.x,rib_bounds.end.y,floor_center.z)
 		parcel_mounts.append(mount)
-		parked_footprints.append(Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z))
+		_set_parked_footprint(i, bounds)
 		parked_sizes.append(Vector2(maxf(-bounds.position.x,bounds.end.x),maxf(-bounds.position.z,bounds.end.z)))
 		if i == FARM_TRACTOR:
 			tractor_bare_bounds = bounds
@@ -14899,19 +16810,19 @@ func _build_depot() -> void:
 			_add_parked_moped_stand(body)
 		elif i == BUS:
 			for side in [-1,1]:
-				_make_box("Bus bay stripe",Vector3(.10,.025,11.6),body.position+Vector3(side*2.3,.014,0),Color("#deddd1")).material_override = marking_finish
+				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.10,.025,11.6)), body.position + Vector3(side*2.3,.014,0)))
 		elif i == 2:
 			for side in [-1,1]:
-				_make_box("Fire bay sideline",Vector3(.13,.025,9.8),body.position+Vector3(side*2.15,.02,0),Color.WHITE).material_override = marking_finish
-			_make_box("Fire bay rear line",Vector3(4.43,.025,.13),body.position+Vector3(0,.02,4.9),Color.WHITE).material_override = marking_finish
+				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.13,.025,9.8)), body.position + Vector3(side*2.15,.02,0)))
+			parking_paint.append(Transform3D(Basis.from_scale(Vector3(4.43,.025,.13)), body.position + Vector3(0,.02,4.9)))
 			var number := _road_sign_text(self,"711",body.position+Vector3(0,.045,-4.3),.022,Color.WHITE)
 			number.rotation = Vector3(-PI*.5,PI,0)
 		elif i == RECOVERY:
 			for side in [-1,1]:
-				_make_box("Recovery bay stripe",Vector3(.1,.025,9.3),body.position+Vector3(side*2.5,.014,.45),Color("#deddd1")).material_override = marking_finish
-		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING, DOCTOR_SUV, CONTAINER_TRUCK] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
+				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.1,.025,9.3)), body.position + Vector3(side*2.5,.014,.45)))
+		elif i not in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING, CHEVRAY_G20, SYBERTRAK, POLICE_MOTORCYCLE, DOCTOR_CAR] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
 			for side in [-1,1]:
-				_make_box("Parking stripe",Vector3(.10,.025,7.8),body.position+Vector3(side*2.35,.014,0),Color("#deddd1")).material_override = marking_finish
+				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.10,.025,7.8)), body.position + Vector3(side*2.35,.014,0)))
 		if i == GULLWING:
 			var left := model.find_child("LeftGullwingHinge", true, false) as Node3D
 			var right := model.find_child("RightGullwingHinge", true, false) as Node3D
@@ -14920,6 +16831,21 @@ func _build_depot() -> void:
 		if i == TIPPER:
 			parked_tipper_gravel = excavation_sand.mound(model.find_child("TipBed", true, false), excavation_sand.deposit.material_override)
 			parked_tipper_gravel.hide()
+		if trace_vehicles:
+			var vehicle_ready_usec := Time.get_ticks_usec()
+			print("Depot startup | %d %s | %.2f ms total | %.2f ms model | %.2f ms depot setup" % [
+				i, model.name, (vehicle_ready_usec - vehicle_started_usec) / 1000.0,
+				(model_ready_usec - vehicle_started_usec) / 1000.0,
+				(vehicle_ready_usec - model_ready_usec) / 1000.0])
+	# Build before gameplay can attach cargo or change any parked parts.
+	if "--experimental-parked-batching" in OS.get_cmdline_user_args():
+		var batch_indices := [QUATTRO, RECOVERY, BUS, LADDER_TRUCK, PORSJE_917, 2, DAM_PICKUP]
+		await _startup_step(50.0, "Preparing vehicles and traffic…")
+		for batch in batch_indices.size():
+			var index: int = batch_indices[batch]
+			_prepare_parked_geometry_lod(index, trace_vehicles)
+			await _startup_step(50.0 + float(batch + 1) / (batch_indices.size() + 1), "Preparing vehicles and traffic…")
+	_batch_world_boxes("Depot parking paint", parking_paint, marking_finish)
 	_make_walker("Player on foot",0,0,1,Color("#648faa"),Color("#30414d"))
 	walker = walker_data.pop_back().actor
 	# Restore quest props once both the recipients and the player's hands exist.
@@ -14956,13 +16882,101 @@ func _build_depot() -> void:
 		smile.hide()
 	for leg: Node3D in road_driver.get_meta("legs"):
 		leg.hide()
+	_build_driving_legs(road_driver, "Mino driver legs", Vector3(.16,.76,-.35), Vector3(.15,.469,-.52))
+	for alma in [false, true]:
+		var scale_y := .78 * (.88 if alma else 1.0)
+		var pelvis_origin := 1.216 - .64 * scale_y
+		var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (.8525 - pelvis_origin) / scale_y + .045 - shoe_bottom
+		_build_driving_legs(road_driver, "Alma ambulance legs" if alma else "Axel ambulance legs",
+			Vector3(.16,.76,-.34), Vector3(.15,ankle_y,-.48))
+	for alma in [false, true]:
+		var scale_y := .72 * (.88 if alma else 1.0)
+		var pelvis_origin := POLICE_SUV_FRONT_SEAT_TOP - .012 - .64 * scale_y
+		var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (POLICE_SUV_FLOOR_TOP - pelvis_origin) / scale_y + .045 - shoe_bottom
+		_build_driving_legs(road_driver, "Alma police SUV legs" if alma else "Axel police SUV legs",
+			Vector3(.16, .78, -.46 if alma else -.43), Vector3(.15, ankle_y, -.45 if alma else -.42))
+	_build_driving_legs(road_driver, "Cruiser driver legs", Vector3(.16,.77,-.35), Vector3(.15,.555,-.55))
+	_build_driving_legs(road_driver, "Vovlo driver legs", Vector3(.16,.77,-.35), Vector3(.15,.393,-.55))
+	_build_driving_legs(road_driver, "Teslo driver legs", Vector3(.16,.77,-.35), Vector3(.15,.465,-.55))
+	_build_driving_legs(road_driver, "Saav driver legs", Vector3(.16,.77,-.35), Vector3(.15,.46,-.55))
+	_build_driving_legs(road_driver, "Kvattro driver legs", Vector3(.16,.76,-.35), Vector3(.15,.505,-.52))
+	_build_driving_legs(road_driver, "Estate driver legs", Vector3(.16,.76,-.35), Vector3(.15,.389,-.52))
+	_build_driving_legs(road_driver, "Matrex driver legs", Vector3(.20,.70,-.29), Vector3(.18,.297,-.39))
+	_build_driving_legs(road_driver, "E33 driver legs", Vector3(.16,.76,-.35), Vector3(.15,.392,-.56))
+	_build_driving_legs(road_driver, "BWM SUV driver legs", Vector3(.16,.76,-.38), Vector3(.15,.358,-.60))
+	_build_driving_legs(road_driver, "A-tractor driver legs", Vector3(.16,.76,-.38), Vector3(.15,.295,-.62))
+	for alma in [false, true]:
+		var avatar_scale := .78 * (.88 if alma else 1.0)
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var origin := PLAYER_DRIVER_HEADS[MULTUM].y - 1.635 * avatar_scale
+		var ankle_y := (.787 - origin) / avatar_scale + .045 - sole
+		_build_driving_legs(road_driver, "Alma Multum legs" if alma else "Multum driver legs",
+			Vector3(.16,.76,-.34), Vector3(.15,ankle_y,-.43))
+	for alma in [false, true]:
+		var avatar_scale := .78 * (.88 if alma else 1.0)
+		var floor := .907
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var origin := PLAYER_DRIVER_HEADS[DAM_PICKUP].y - 1.635 * avatar_scale
+		var ankle_y := (floor - origin) / avatar_scale + .045 - sole
+		_build_driving_legs(road_driver, "Alma pickup legs" if alma else "Pickup driver legs",
+			Vector3(.16,.76,-.37), Vector3(.15,ankle_y,-.49))
+	_build_driving_legs(road_driver, "Sweeper driver legs", Vector3(.16,.76,-.38), Vector3(.15,.270,-.61))
+	for alma in [false, true]:
+		var racing_scale := .418 if alma else .420
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (.264 - .359) / racing_scale + .66 + .045 - sole
+		var pose := "917 Alma legs" if alma else "917 Axel legs"
+		_build_driving_legs(road_driver, pose, Vector3(.16,.71,-.55), Vector3(.15,ankle_y,-.94))
+		var racing_legs := road_driver.get_node(pose) as Node3D
+		# Keep the racing foot pose level while the torso reclines around the pelvis.
+		var racing_hip := Vector3.UP * .66
+		racing_legs.rotation.x = -PORSJE_917_DRIVER_RECLINE
+		racing_legs.position = racing_hip - racing_legs.basis * racing_hip
+	_build_driving_legs(road_driver, "Maybar driver legs", Vector3(.16,.76,-.38), Vector3(.15,.412,-.59))
+	_build_driving_legs(road_driver, "Sybertrak driver legs", Vector3(.16,.76,-.40), Vector3(.15,.420,-.73))
+	_build_driving_legs(road_driver, "Jip driver legs", Vector3(.16,.76,-.38), Vector3(.15,.529,-.62))
+	_build_driving_legs(road_driver, "G-20 driver legs", Vector3(.16,.76,-.38), Vector3(.15,.15,-.63))
+	_build_track_coupe_legs(road_driver, "Track coupe Axel legs", .57)
+	_build_track_coupe_legs(road_driver, "Track coupe Alma legs", .55)
+	for alma in [false, true]:
+		var fire_scale := .63 if alma else .65
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (1.497 - 1.678) / fire_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Alma fire engine legs" if alma else "Axel fire engine legs",
+			Vector3(.16, .71, -.32), Vector3(.15, ankle_y, -.37))
+	for alma in [false, true]:
+		var dozer_scale := .63 if alma else .65
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (1.677 - 1.983) / dozer_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Alma dozer legs" if alma else "Axel dozer legs",
+			Vector3(.16, .73, -.39), Vector3(.15, ankle_y, -.54))
 	for alma in [false, true]:
 		var work_truck_scale := .6864 if alma else .72
 		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
 		var ankle_y := (.912 - 1.248) / work_truck_scale + .66 + .045 - sole
 		_build_driving_legs(road_driver, "Alma work truck legs" if alma else "Axel work truck legs",
 			Vector3(.16, .73, -.33), Vector3(.15, ankle_y, -.44))
+	_build_continentale_legs(road_driver, "Continentale Axel legs", .57)
+	_build_continentale_legs(road_driver, "Continentale Alma legs", .55)
+	_build_driving_legs(road_driver, "Foord Axel legs", Vector3(.16, .77, -.28), Vector3(.15, .538, -.31))
+	_build_driving_legs(road_driver, "Foord Alma legs", Vector3(.16, .77, -.32), Vector3(.15, .375, -.39))
+	for alma in [false, true]:
+		var mixer_scale := .51 if alma else .53
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (2.092 - 2.365) / mixer_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Mixer Alma legs" if alma else "Mixer Axel legs",
+			Vector3(.18, .72, -.43), Vector3(.16, ankle_y, -.67))
+	for alma in [false, true]:
+		var ladder_scale := .42 if alma else .43
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (1.867 - 2.140) / ladder_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Ladder Alma legs" if alma else "Ladder Axel legs",
+			Vector3(.18, .72, -.48), Vector3(.16, ankle_y, -.83))
 	_build_driving_legs(road_driver, "CarLegs",Vector3(.16,.77,-.35),Vector3(.15,.40,-.55))
+	_build_driving_legs(road_driver, "Passaro driver legs", Vector3(.16,.77,-.35), Vector3(.15,.26,-.55))
+	_build_driving_legs(road_driver, "Taxi driver legs", Vector3(.16,.76,-.62), Vector3(.15,.31,-.77))
 	var boot_sole_offset := .045 - preload("res://characters/Trainer.obj").get_aabb().position.y
 	for alma in [false,true]:
 		var scale_y := .78 * (.88 if alma else 1.0)
@@ -14972,9 +16986,15 @@ func _build_depot() -> void:
 		_build_driving_legs(road_driver,"AlmaMonsterLegs" if alma else "AxelMonsterLegs",
 			Vector3(.16,.71,-.32), Vector3(.15,monster_ankle_y,-.32))
 		var sled_origin_y := .878 - .64 * scale_y
-		var sled_ankle := Vector3(.37,.354-sled_origin_y,-.10)/scale_y + Vector3(0,.098,.05)
+		var sled_ankle := Vector3(.37, .352 - sled_origin_y, .14 - SLED_SEAT_Z) / scale_y
+		sled_ankle += Vector3(0, boot_sole_offset, .05)
 		_build_driving_legs(road_driver,"AlmaSledLegs" if alma else "AxelSledLegs",
-			Vector3(.50,.63,-.31),sled_ankle)
+			Vector3(.43, .73, -.29), sled_ankle)
+		var tractor_origin := PLAYER_DRIVER_HEADS[FARM_TRACTOR] - Vector3(0, 1.635, -.003) * scale_y
+		var tractor_ankle := (Vector3(.17, 1.545 + .039, .035) - Vector3(0, tractor_origin.y, tractor_origin.z)) / scale_y
+		tractor_ankle += Vector3(0, boot_sole_offset, .05)
+		_build_driving_legs(road_driver, "AlmaTractorLegs" if alma else "AxelTractorLegs",
+			Vector3(.20, .70, -.38), tractor_ankle)
 		var paver_origin_y := 1.91 - .64 * scale_y
 		var paver_ankle := (1.58-paver_origin_y)/scale_y + .098
 		_build_driving_legs(road_driver,"AlmaPaverLegs" if alma else "AxelPaverLegs",
@@ -14982,14 +17002,21 @@ func _build_depot() -> void:
 		var bus_origin_y := 1.52 - .64 * scale_y
 		var bus_ankle := Vector3(.117, BUS_DRIVER_FOOTBOARD_Y-bus_origin_y, -.45) / scale_y + Vector3(0,.098,.05)
 		_build_driving_legs(road_driver, "AlmaBusLegs" if alma else "AxelBusLegs",Vector3(.16,.67,-.36),bus_ankle)
-		var origin_y := 1.505 - .87 * scale_y
-		# Boot centre and sole lie 9.8 cm below the ankle in character space.
-		var ankle_height := (1.02-origin_y)/scale_y + .098
-		_build_driving_legs(road_driver, "AlmaCabLegs" if alma else "AxelCabLegs",Vector3(.14,.74,-.37),Vector3(.15,ankle_height,-.47))
+		_build_food_truck_legs(road_driver, "AlmaCabLegs" if alma else "AxelCabLegs", .63 if alma else .65)
 		# Place each sole on the mower footboard, ahead of the seat.
 		var mower_origin_y := .79 - .77 * scale_y
-		var mower_ankle := Vector3(.28, .395-mower_origin_y, -.46) / scale_y + Vector3(0,.098,.05)
+		var mower_ankle := Vector3(.28, .475-mower_origin_y, -.32) / scale_y + Vector3(0,.098,.05)
 		_build_driving_legs(road_driver, "AlmaMowerLegs" if alma else "AxelMowerLegs",Vector3(.30,.69,-.38),mower_ankle)
+		var van_size := .65 if alma else .71
+		var van_sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var van_ankle_y := (.8125 - (1.487 - .66 * van_size)) / van_size + .045 - van_sole
+		_build_driving_legs(road_driver, "AlmaVanLegs" if alma else "AxelVanLegs",
+			Vector3(.18,.67,-.39), Vector3(.17,van_ankle_y,-.47))
+		var refuse_sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var refuse_origin := 1.847 - .66 * scale_y
+		var refuse_ankle_y := (1.56 - refuse_origin) / scale_y + .045 - refuse_sole
+		_build_driving_legs(road_driver, "Alma refuse legs" if alma else "Axel refuse legs",
+			Vector3(.18,.69,-.36), Vector3(.16,refuse_ankle_y,-.47))
 		var shopper_origin_y := .64 - .77 * scale_y
 		var shopper_ankle := Vector3(.17, .243-shopper_origin_y, -.49) / scale_y + Vector3(0,.098,.05)
 		_build_driving_legs(road_driver, "AlmaShopperLegs" if alma else "AxelShopperLegs",Vector3(.22,.68,-.40),shopper_ankle)
@@ -15030,6 +17057,9 @@ func _build_depot() -> void:
 		var knee := Vector3(.14, .65 - origin_y, -.35) / scale_y
 		var ankle := Vector3(.14, .14 - origin_y, -.32) / scale_y + Vector3.UP * .098
 		_build_driving_legs(skipper, "AlmaBoatLegs" if alma else "AxelBoatLegs", knee, ankle)
+		# The patrol wheelhouse floor is at .68 m in the boat's frame.
+		var patrol_ankle := ankle + Vector3.UP * ((.68 - .14 - PATROL_SKIPPER_LIFT) / scale_y)
+		_build_driving_legs(skipper, "AlmaPatrolLegs" if alma else "AxelPatrolLegs", knee, patrol_ankle)
 	_add_gripping_hands(skipper)
 	skipper.hide()
 	_apply_player_appearance()
@@ -15043,39 +17073,146 @@ func _build_depot() -> void:
 	add_child(entry_marker)
 
 
+func _set_parked_footprint(index: int, bounds: AABB) -> void:
+	var local := AABB(Vector3(bounds.position.x, -1.0, bounds.position.z),
+		Vector3(bounds.size.x, 4.0, bounds.size.z))
+	var footprint := Rect2(local.position.x, local.position.z, local.size.x, local.size.z)
+	if index == parked_footprints.size():
+		parked_footprints.append(footprint)
+		parked_local_bounds.append(local)
+	else:
+		parked_footprints[index] = footprint
+		parked_local_bounds[index] = local
+
+
+func _prepare_parked_geometry_lod(index: int, trace_vehicles := false) -> Vector2i:
+	var parked := parked_cars[index]
+	var separate_parts: Array[Node3D] = []
+	if parked.has_meta("ladder_wheels"):
+		separate_parts.append_array(parked.get_meta("ladder_wheels"))
+	if index == 2:
+		separate_parts.append(parked_fire_locker.panel)
+		separate_parts.append_array(parked_fire_locker.fittings)
+		separate_parts.append_array(parked.find_children("Floodlight reflector*", "MeshInstance3D", true, false))
+	if index == LADDER_TRUCK:
+		for shutter: MeshInstance3D in parked.find_children("Ribbed*locker*shutter*", "MeshInstance3D", true, false):
+			separate_parts.append(shutter)
+	return parked_geometry_lod.add(parked, "user://parked-batch-%d.res" % index, separate_parts, trace_vehicles)
+
 func _parked_bounds(i: int) -> AABB:
-	var area := parked_footprints[i]
-	return parked_cars[i].transform * AABB(Vector3(area.position.x,-1,area.position.y),Vector3(area.size.x,4,area.size.y))
+	return parked_cars[i].transform * parked_local_bounds[i]
 
 func _parked_driver_door_z(index: int) -> float:
+	if index == HEAVY_RECOVERY: return -3.3
 	if index == AIRSTRIM:
 		return -2.6
 	return -.65 if index == PETERBILD else -parked_sizes[index].y * .27
 
 func _nearest_car() -> int:
-	var best_distance := 2.1
+	var walker_position := walker.position
+	var shoulder := walker_position + Vector3.UP
+	var best_distance_squared := 2.1 * 2.1
 	var best := -1
 	for i in parked_cars.size():
 		var car := parked_cars[i]
-		if not car.visible: continue
-		var local := car.to_local(walker.position)
-		var size := parked_sizes[i]
-		var door := Vector3(size.x * (-1 if local.x < 0 else 1), 0, _parked_driver_door_z(i))
-		var distance := local.distance_to(door)
-		if distance >= best_distance: continue
+		if not car.visible:
+			continue
+		var local := car.to_local(walker_position)
+		var door := _road_entry_offset(i, local)
+		var distance_squared := local.distance_squared_to(door)
+		if distance_squared >= best_distance_squared:
+			continue
 		var handle := car.to_global(door) + Vector3.UP
-		var clear := true
-		for wall in building_bounds:
-			if wall.intersects_segment(walker.position+Vector3.UP,handle) != null:
-				clear = false
-				break
-		if clear:
-			best_distance = distance
+		if _road_door_path_clear(shoulder, handle):
+			best_distance_squared = distance_squared
 			best = i
 	return best
 
-func _near_parked_vehicle(p: Vector3, margin: float) -> bool:
+func _road_entry_offset(index: int, walker_local: Vector3) -> Vector3:
+	var side := -1.0 if walker_local.x < 0.0 else 1.0
+	var door := Vector3(side * parked_sizes[index].x, 0, _parked_driver_door_z(index))
+	# Let the player re-enter where they stepped down if the door area was blocked.
+	if index == vehicle_index and not parked_door_offset.is_zero_approx():
+		if walker_local.distance_squared_to(parked_door_offset) < walker_local.distance_squared_to(door):
+			return parked_door_offset
+	return door
+
+func _road_exit_position(car: Node3D, index: int) -> Vector3:
+	var body := parked_footprints[index]
+	var footprint := body.grow(.38)
+	var left := footprint.position.x
+	var right := footprint.end.x
+	var door_z := _parked_driver_door_z(index)
+	var usual_door_offset := player_half_size.x + .65
+	var points := [
+		Vector2(maxf(right, usual_door_offset), door_z),
+		Vector2(minf(left, -usual_door_offset), door_z),
+		Vector2(right, door_z), Vector2(left, door_z),
+		Vector2(right, footprint.get_center().y), Vector2(left, footprint.get_center().y),
+		Vector2(right, footprint.position.y), Vector2(left, footprint.position.y),
+		Vector2(right, footprint.end.y), Vector2(left, footprint.end.y),
+		Vector2(footprint.get_center().x, footprint.position.y),
+		Vector2(footprint.get_center().x, footprint.end.y),
+	]
+	for point: Vector2 in points:
+		var candidate := car.to_global(Vector3(point.x, 0, point.y))
+		candidate.y = _foot_height(candidate.x, candidate.z)
+		if not _on_foot_clear(candidate):
+			continue
+		var edge := point.clamp(body.position, body.end)
+		var step_from := car.to_global(Vector3(edge.x, 1, edge.y))
+		if _road_door_path_clear(step_from, candidate + Vector3.UP):
+			return candidate
+	return Vector3.INF
+
+func _road_door_path_clear(from: Vector3, to: Vector3) -> bool:
+	var start := Vector2(from.x, from.z)
+	var finish := Vector2(to.x, to.z)
+	# A door path can be parallel to either axis and still intersect an obstacle.
+	var area := Rect2(start.min(finish), (finish - start).abs()).grow(.001)
+	for index: int in _obstacle_slots_in_area(area, walking_building_grid,
+			building_bounds.size(), walking_building_count):
+		var wall := building_bounds[index]
+		if wall.intersects_segment(from, to) == null:
+			continue
+		if not walking_obstacle_outlines.has(wall):
+			return false
+		var outline: PackedVector2Array = walking_obstacle_outlines[wall]
+		if Geometry2D.is_point_in_polygon(start, outline) or Geometry2D.is_point_in_polygon(finish, outline):
+			return false
+		for i in outline.size():
+			if Geometry2D.segment_intersects_segment(start, finish, outline[i], outline[(i + 1) % outline.size()]) != null:
+				return false
+	for index: int in _obstacle_slots_in_area(area, walking_roadside_grid,
+			roadside_solids.size(), walking_roadside_count):
+		var solid := roadside_solids[index]
+		if solid.has_volume() and solid.intersects_segment(from, to) != null:
+			return false
+	for door in workshop_shutters:
+		if door.scale.y > .05 and _workshop_gate_bounds(door).intersects_segment(from, to) != null:
+			return false
+	return true
+
+# Only upright vehicles have a horizontal footprint independent of query height.
+# Expand these bounds for all walker margins and keep the exact local-space test.
+func _walker_parked_bounds() -> Array[Rect2]:
+	var bounds: Array[Rect2] = []
 	for i in parked_cars.size():
+		var pose := parked_cars[i].global_transform
+		if pose.basis.y.x != 0.0 or pose.basis.y.z != 0.0:
+			bounds.append(Rect2())
+			continue
+		var local := parked_footprints[i].grow(.4)
+		var world := pose * AABB(Vector3(local.position.x, 0, local.position.y), Vector3(local.size.x, 0, local.size.y))
+		bounds.append(Rect2(world.position.x, world.position.z, world.size.x, world.size.z).grow(.01))
+	return bounds
+
+func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = []) -> bool:
+	var point := Vector2(p.x, p.z)
+	var use_bounds := not bounds.is_empty() and margin <= .4
+	for i in parked_cars.size():
+		if use_bounds and bounds[i].has_area() and not bounds[i].has_point(point):
+			continue
 		if parked_cars[i].visible:
 			var local := parked_cars[i].to_local(p)
 			if parked_footprints[i].grow(margin).has_point(Vector2(local.x,local.z)):
@@ -15096,39 +17233,141 @@ func _feet_supported(p: Vector3) -> bool:
 				return false
 	return true
 
-func _on_foot_clear(p: Vector3) -> bool:
-	if container_jobs.on_ground() and container_jobs.ground_bounds().grow(.22).has_point(p + Vector3.UP): return false
+func _build_walking_obstacle_grid(bounds: Array[AABB], margin: float) -> Dictionary[Vector2i, Array]:
+	var grid: Dictionary[Vector2i, Array] = {}
+	for index in bounds.size():
+		var cells := _walking_obstacle_cells(bounds[index], margin)
+		for x in range(cells.position.x, cells.end.x):
+			for z in range(cells.position.y, cells.end.y):
+				var cell := Vector2i(x, z)
+				if not grid.has(cell):
+					grid[cell] = []
+				grid[cell].append(index)
+	return grid
+
+func _walking_obstacle_cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / SURFACE_GRID_SIZE), floori(point.z / SURFACE_GRID_SIZE))
+
+func _walking_obstacle_cells(bounds: AABB, margin: float) -> Rect2i:
+	var expanded := bounds.grow(margin)
+	var low := _walking_obstacle_cell(expanded.position)
+	var high := _walking_obstacle_cell(expanded.end)
+	return Rect2i(low, high - low + Vector2i.ONE)
+
+func _reindex_walking_obstacle(index: int, before: AABB, after: AABB, margin: float,
+		grid: Dictionary[Vector2i, Array]) -> void:
+	var old_cells := _walking_obstacle_cells(before, margin)
+	var new_cells := _walking_obstacle_cells(after, margin)
+	if old_cells == new_cells:
+		return
+	for x in range(old_cells.position.x, old_cells.end.x):
+		for z in range(old_cells.position.y, old_cells.end.y):
+			var cell := Vector2i(x, z)
+			if not new_cells.has_point(cell):
+				var slots: Array = grid[cell]
+				slots.erase(index)
+				if slots.is_empty():
+					grid.erase(cell)
+	for x in range(new_cells.position.x, new_cells.end.x):
+		for z in range(new_cells.position.y, new_cells.end.y):
+			var cell := Vector2i(x, z)
+			if not old_cells.has_point(cell):
+				if not grid.has(cell):
+					grid[cell] = []
+				grid[cell].append(index)
+
+func replace_roadside_solid(index: int, solid: AABB) -> void:
+	var previous := roadside_solids[index]
+	if previous == solid:
+		return
+	roadside_solids[index] = solid
+	if index < walking_roadside_count:
+		_reindex_walking_obstacle(index, previous, solid, WALKING_ROADSIDE_MARGIN, walking_roadside_grid)
+
+func _roadside_blocks_walking(point: Vector3) -> bool:
+	# Indexed city slots keep their indices. Temporary obstacles are appended.
+	if walking_roadside_count < 0 or roadside_solids.size() < walking_roadside_count:
+		for solid in roadside_solids:
+			if solid.has_volume() and solid.grow(WALKING_ROADSIDE_MARGIN).has_point(point):
+				return true
+		return false
+	for index: int in walking_roadside_grid.get(_walking_obstacle_cell(point), []):
+		var solid := roadside_solids[index]
+		if solid.has_volume() and solid.grow(WALKING_ROADSIDE_MARGIN).has_point(point):
+			return true
+	for index in range(walking_roadside_count, roadside_solids.size()):
+		var solid := roadside_solids[index]
+		if solid.has_volume() and solid.grow(WALKING_ROADSIDE_MARGIN).has_point(point):
+			return true
+	return false
+
+func replace_building_bound(index: int, bounds: AABB) -> void:
+	var previous := building_bounds[index]
+	if previous == bounds:
+		return
+	building_bounds[index] = bounds
+	if index < walking_building_count:
+		_reindex_walking_obstacle(index, previous, bounds, WALKING_BUILDING_MARGIN, walking_building_grid)
+
+func _building_blocks_walking(torso: Vector3) -> bool:
+	if walking_building_count < 0 or building_bounds.size() < walking_building_count:
+		for wall in building_bounds:
+			if _walking_hits_building(torso, wall):
+				return true
+		return false
+	for index: int in walking_building_grid.get(_walking_obstacle_cell(torso), []):
+		if _walking_hits_building(torso, building_bounds[index]):
+			return true
+	for index in range(walking_building_count, building_bounds.size()):
+		if _walking_hits_building(torso, building_bounds[index]):
+			return true
+	return false
+
+func _walking_hits_building(torso: Vector3, wall: AABB) -> bool:
+	if not wall.grow(WALKING_BUILDING_MARGIN).has_point(torso):
+		return false
+	if not walking_obstacle_outlines.has(wall):
+		return true
+	var outline: PackedVector2Array = walking_obstacle_outlines[wall]
+	var point := Vector2(torso.x, torso.z)
+	if Geometry2D.is_point_in_polygon(point, outline):
+		return true
+	for index in outline.size():
+		var edge := Geometry2D.get_closest_point_to_segment(point, outline[index], outline[(index + 1) % outline.size()])
+		if point.distance_squared_to(edge) < WALKING_BUILDING_MARGIN * WALKING_BUILDING_MARGIN:
+			return true
+	return false
+
+func _on_foot_clear(p: Vector3, parked_bounds: Array[Rect2] = [], tram_bounds: Array[AABB] = [],
+		parked_already_clear := false) -> bool:
 	if is_instance_valid(workshop_car) and workshop_car.visible and WORKSHOP_CAR_BOUNDS.grow(.2).has_point(p): return false
 	if is_instance_valid(casualty) and casualty.visible and casualty.get_parent()==self and AABB(casualty.position-Vector3(2.35,1,1.1),Vector3(4.7,3,2.2)).has_point(p): return false
 	if not _play_bounds().grow(-.25).has_point(Vector2(p.x,p.z)):
 		return false
-	for body in tram.car_bounds():
-		if body.grow(.22).has_point(p+Vector3.UP): return false
+	var torso := p + Vector3.UP
+	for body: AABB in tram.car_bounds() if tram_bounds.is_empty() else tram_bounds:
+		if body.grow(.22).has_point(torso): return false
 	if not _feet_supported(p):
 		return false
-	for wall in building_bounds:
-		if wall.grow(.25).has_point(p+Vector3.UP):
-			if not walking_obstacle_outlines.has(wall):
-				return false
-			var outline: PackedVector2Array = walking_obstacle_outlines[wall]
-			var point := Vector2(p.x, p.z)
-			if Geometry2D.is_point_in_polygon(point, outline):
-				return false
-			for index in outline.size():
-				var edge := Geometry2D.get_closest_point_to_segment(point, outline[index], outline[(index + 1) % outline.size()])
-				if point.distance_squared_to(edge) < .25 * .25:
-					return false
-	for solid in roadside_solids:
-		if solid.grow(.22).has_point(p+Vector3.UP): return false
+	if _building_blocks_walking(torso): return false
+	if _roadside_blocks_walking(torso): return false
 	for door in workshop_shutters:
-		if door.scale.y > .05 and _workshop_gate_bounds(door).grow(.22).has_point(p + Vector3.UP):
+		if door.scale.y > .05 and _workshop_gate_bounds(door).grow(.22).has_point(torso):
 			return false
-	if _near_parked_vehicle(p,.22): return false
+	if not parked_already_clear and _near_parked_vehicle(p, .22, parked_bounds): return false
 	for item in traffic_data:
-		var offset: Vector3 = item.actor.to_local(p)
+		var actor: Node3D = item.actor
+		if not actor.is_visible_in_tree():
+			continue
+		# Compare the walking body's height with the traffic collision volume.
+		var body_height := p.y + 1.0 - actor.global_position.y
+		if body_height < -1.0 or body_height > 2.0:
+			continue
+		var offset := actor.to_local(p)
 		if absf(offset.z) < float(item.length)+.28 and absf(offset.x) < float(item.width)+.28:
 			return false
-	for trunk in trunks:
+	for index: int in walking_trunk_grid.get(_walking_obstacle_cell(p), []):
+		var trunk := trunks[index]
 		if Vector2(p.x-trunk.x,p.z-trunk.z).length_squared() < pow(trunk.y+.22,2):
 			return false
 	return true
@@ -15161,20 +17400,39 @@ func _near_ferry_landing() -> int:
 			return i
 	return -1
 
+func _scooter_on_walkway(point: Vector3) -> bool:
+	var bridge_distance := minf(absf(point.z), absf(point.z + 48.0))
+	if point.x >= HIGH_BRIDGE_X[0] and point.x <= HIGH_BRIDGE_X[3] and bridge_distance >= 4.95 and bridge_distance <= 5.8:
+		return true
+	if not is_nan(tram.platform_height(Vector3(point.x, 0, point.z))) or not is_nan(_pier_height(point.x, point.z)):
+		return true
+	if tram.on_curved_walkway(Vector2(point.x, point.z)):
+		return true
+	for index: int in scooter_walk_grid.get(_walking_obstacle_cell(point), []):
+		var bounds := scooter_walk_surfaces[index]
+		if point.x >= bounds.position.x and point.x <= bounds.end.x \
+				and point.z >= bounds.position.z and point.z <= bounds.end.z:
+			return true
+	return false
+
 func _toggle_scooter() -> void:
 	if mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return
 	if walk_jump_left > 0 or boule_seated: return
 	if mode != "playing" or paused or not walker.visible or boating or tram_mode != 0 or ferry_passenger: return
 	if phone.handset.is_visible_in_tree() or shops.inside >= 0: return
 	if scooter.visible:
-		scooter.dismount(walker)
+		scooter.dismount(self, walker)
 	else:
+		if not scooter.riding_surface_clear(self, walker.position, walker.rotation.y, walker.scale.y):
+			message = Scooter.WALKWAY_MESSAGE
+			message_timer = 3.0
+			return
 		if not scooter.can_stand(self,walker.position,walker.rotation.y,walker.scale.y):
 			message = "Find clear ground to unfold the scooter."
 			message_timer = 3.0
 			return
 		_animate_steps(walker, 0.0, 1.0)
-		scooter.mount(walker)
+		scooter.mount(self, walker)
 	speedometer_actor = null
 	release_left_stick = not _gamepad_move().is_zero_approx()
 	walking_velocity = Vector3.ZERO
@@ -15343,15 +17601,35 @@ func _near_excavator() -> bool:
 
 func _crawler_clear() -> bool:
 	var hull := _crawler_bounds()
-	if not EQUIPMENT_YARD.encloses(Rect2(hull.position.x,hull.position.z,hull.size.x,hull.size.z)):
+	var footprint := Rect2(hull.position.x, hull.position.z, hull.size.x, hull.size.z)
+	if not _play_bounds().encloses(footprint):
 		return false
+	var half_extent := footprint.size * .5
+	for span in OPEN_WATER:
+		if _shore_overlap(span, hull.get_center(), half_extent) > .01:
+			return false
 	for i in building_bounds.size():
-		if i != excavator_wall and hull.intersects(building_bounds[i]): return false
+		if i != excavator_wall and hull.intersects(building_bounds[i]):
+			return false
+	for obstacle in roadside_solids:
+		if hull.intersects(obstacle):
+			return false
 	for i in parked_cars.size():
-		if parked_cars[i].visible and hull.intersects(_parked_bounds(i)): return false
+		if parked_cars[i].visible and hull.intersects(_parked_bounds(i)):
+			return false
+	for item in traffic_data:
+		if hull.intersects(_traffic_bounds(item)):
+			return false
+	for index: int in _trunk_slots_in_area(footprint):
+		var trunk := trunks[index]
+		var tree := Vector2(trunk.x, trunk.z)
+		var nearest := tree.clamp(footprint.position, footprint.end)
+		if tree.distance_squared_to(nearest) < trunk.y * trunk.y:
+			return false
 	return true
 
 func _drive_excavator(delta: float) -> void:
+	crawler_contact_speed = 0.0
 	var old := excavator.transform
 	var controls_available := _world_controls_available()
 	var touch_arm := controls_available and tablet_excavator_arm
@@ -15385,6 +17663,7 @@ func _drive_excavator(delta: float) -> void:
 		if step.is_zero_approx(): continue
 		var before := excavator.position
 		excavator.position += step
+		excavator.position.y = _surface_height(excavator.position.x, excavator.position.z)
 		if not _crawler_clear(): excavator.position = before
 	if not motion.is_zero_approx() and excavator.position == old.origin:
 		crawler_speed = 0.0
@@ -15392,8 +17671,11 @@ func _drive_excavator(delta: float) -> void:
 		var travel := (excavator.position - old.origin).dot(excavator.basis.z)
 		var turn := old.basis.z.signed_angle_to(excavator.basis.z,Vector3.UP)
 		for belt in crawler_belts:
-			belt.advance(travel - turn*belt.position.x)
-	building_bounds[excavator_wall] = _crawler_bounds()
+			var belt_travel := travel - turn * belt.position.x
+			belt.advance(belt_travel)
+			if delta > 0.0:
+				crawler_contact_speed = maxf(crawler_contact_speed, absf(belt_travel) / delta)
+	replace_building_bound(excavator_wall, _crawler_bounds())
 	var previous_slew := cab_turntable.rotation.y
 	var previous_arm := Vector3(boom_joint.rotation.x, stick_joint.rotation.x, bucket_joint.rotation.x)
 	if controls_available:
@@ -15420,8 +17702,16 @@ func _drive_excavator(delta: float) -> void:
 	_support_bucket()
 	_move_excavator_bucket(bucket_joint.rotation.x - previous_arm.z)
 	var arm_pose := Vector3(boom_joint.rotation.x, stick_joint.rotation.x, bucket_joint.rotation.x)
-	var working := not excavator.transform.is_equal_approx(old) or not is_equal_approx(previous_slew, cab_turntable.rotation.y) or not arm_pose.is_equal_approx(previous_arm)
+	var hydraulics_moving := controls_available and (
+		not is_equal_approx(previous_slew, cab_turntable.rotation.y)
+		or not arm_pose.is_equal_approx(previous_arm))
+	if hydraulics_moving and not excavator_hydraulics.playing:
+		excavator_hydraulics.play()
+	elif not hydraulics_moving:
+		excavator_hydraulics.stop()
+	var working := not excavator.transform.is_equal_approx(old) or hydraulics_moving
 	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, 1.18 if working else 0.78, delta * 1.5)
+	siren_player.volume_db = move_toward(siren_player.volume_db, -10.0 if working else -17.0, delta * 18.0)
 	for lift in boom_lifts: lift.update_pose()
 	stick_cylinder.update_pose()
 	if not is_equal_approx(previous_arm.y, stick_joint.rotation.x):
@@ -15479,25 +17769,25 @@ func _change_seat() -> void:
 		return
 	if evening_parade.playing():
 		return
-	if bucket_jobs.deployed() or container_jobs.moving() or pancake_rescue.deployed() or cushion_party.flight > 0.0: return
+	if bucket_jobs.deployed() or pancake_rescue.deployed() or cushion_party.flight > 0.0: return
 	if mode == "playing" and not paused and harvest_landmark.is_inside_tree():
 		if harvest_landmark.driving:
 			harvest_landmark.leave()
+			_refresh_ui()
 			return
 		if not boating and tram_mode == 0 and not ferry_passenger and harvest_landmark.can_board():
 			harvest_landmark.board()
+			_refresh_ui()
 			return
 	if pump_boom and pump_boom.blocks_driving(): return
 	if timber_crane and timber_crane.active: return
 	if mobile_crane.working:
 		mobile_crane.leave()
-		_save_checkpoint()
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		warehouse.leave_forklift_job(true)
-		_save_checkpoint()
 		return
-	if recovery_pull_elapsed > 0.0: return
+	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0: return
 	if shopper_boarding or tipper_tip_elapsed > 0.0 or vacuum_elapsed > 0.0: return
 	if ambulance.visible and vehicle_index == REFUSE and refuse_lift and refuse_lift.is_valid(): return
 	if walk_jump_left > 0 or bridge_jump_left > 0: return
@@ -15511,6 +17801,7 @@ func _change_seat() -> void:
 		var landing := Vector3(dock.x,_foot_height(dock.x,dock.y),dock.y)
 		if (not entering_police and not _launch_at_berth()) or not _on_foot_clear(landing): return
 		boating = not boating
+		boat_cab_view = false
 		var switching_police_boat := police_boating or entering_police
 		if switching_police_boat:
 			_select_police_boat(entering_police)
@@ -15557,6 +17848,7 @@ func _change_seat() -> void:
 			walker.hide()
 		_release_mouse_pedals()
 		crawler_speed = 0.0
+		crawler_contact_speed = 0.0
 		operating_excavator = not operating_excavator
 		_require_centered_sticks()
 		if operating_excavator: release_pedal_keys = _keyboard_pedal_pressed()
@@ -15575,14 +17867,20 @@ func _change_seat() -> void:
 				_update_entry_button()
 			return
 		var station: Node3D = tram.stations[open_stop]
-		var landing: Vector3 = tram.platform_landing(open_stop)
-		if not _on_foot_clear(landing): return
+		var landing := Vector3.INF
+		for point in tram.alighting_points(open_stop):
+			if _on_foot_clear(point):
+				landing = point
+				break
+		if not landing.is_finite(): return
 		if ambulance.visible:
 			_set_parked_pose(vehicle_index, ambulance.transform)
 			parked_cars[vehicle_index].visible = true
 			ambulance.hide()
 		_release_mouse_pedals()
 		tram_mode = 0
+		tram_cab_view = false
+		_set_tram_cab_driver_visible(true)
 		tram_driver_exit_requested = false
 		walker.position = landing
 		_require_centered_sticks()
@@ -15642,14 +17940,9 @@ func _change_seat() -> void:
 		var old_car := parked_cars[vehicle_index]
 		_set_parked_pose(vehicle_index, ambulance.transform)
 		old_car.visible = true
-		var door := ambulance.position
-		for side in [1,-1]:
-			var candidate := ambulance.to_global(Vector3(side*(player_half_size.x+.65),0,_parked_driver_door_z(vehicle_index)))
-			if _on_foot_clear(candidate):
-				door = candidate
-				break
-		if door == ambulance.position:
-			message = "Both doors are blocked. Park where there is more room."
+		var door := _road_exit_position(old_car, vehicle_index)
+		if not door.is_finite():
+			message = "No clear spot yet. Try again in a moment."
 			message_timer = 3
 			old_car.visible = false
 			return
@@ -15661,7 +17954,7 @@ func _change_seat() -> void:
 			old_car.show()
 		carried_parcel_leg = mission_index
 		parked_door_offset = old_car.to_local(door)
-		walker.position = Vector3(door.x,_foot_height(door.x,door.z),door.z)
+		walker.position = door
 		exit_camera_origin = walker.position
 		var parked_bounds := old_car.global_transform * _model_bounds(old_car, old_car)
 		exit_camera_roof = parked_bounds.end.y + .25
@@ -15670,6 +17963,8 @@ func _change_seat() -> void:
 		walker.visible = true
 		cockpit_view = false
 		ambulance.visible = false
+		headlight_flash.reset()
+		_update_player_high_beams()
 		walking_velocity = Vector3.ZERO
 		listener.reparent(walker, false)
 		listener.position = Vector3.UP*1.6
@@ -15681,6 +17976,8 @@ func _change_seat() -> void:
 		_end_skid()
 		parked_sound_settings[vehicle_index] = sound_on
 		parked_light_settings[vehicle_index] = lights_on
+		vehicle_audio.stop_driver_motor(ambulance)
+		horn.stop()
 		siren_player.stop()
 		_update_camera(0.0, true)
 		if vehicle_index == SHOPPER:
@@ -15751,6 +18048,13 @@ func _movement_hint(text: String) -> String:
 		keys["help"] = "✓"
 	return text.format(keys)
 
+func _boat_steering_hint() -> String:
+	if _shows_controller_hints():
+		return _gamepad_control_hint()
+	if tablet_controls:
+		return tr("Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse.")
+	return _movement_hint(tr("Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."))
+
 func _with_recovery_hint(controls: String) -> String:
 	return _movement_hint(controls) + "   ·   " + _recovery_hint()
 
@@ -15799,7 +18103,7 @@ func _walking_hint() -> String:
 		return tr("Ready to run again! Hold {run} and walk forward.").replace("{run}",run_key)
 	return tr("{up}/{down} Walk · {left}/{right} Turn · {run} + {up} Run · {seat} Enter · {scooter} Scooter").replace("{run}",run_key).replace("{scooter}",OS.get_keycode_string(scooter_key)) + "   ·   " + (tr("%s Jump") % OS.get_keycode_string(jump_key)) + "   ·   " + tr("9 Raise camera · 3 Lower camera" if number_camera else "PgUp Raise camera · PgDn Lower camera") + "\n" + (tr("Hold %s and move the mouse to look around") % OS.get_keycode_string(look_key))
 
-func _walk(delta: float) -> void:
+func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if boule_guest_turn or boule_seated: return
 	if shopper_boarding: return
 	var keys := _gamepad_move() if _left_stick_available() else Vector2.ZERO
@@ -15840,14 +18144,19 @@ func _walk(delta: float) -> void:
 	var motion := horizontal.move_toward(desired, acceleration * delta) * delta
 	var warehouse_prompt := warehouse.job_hint(false, tablet_controls != null) if is_instance_valid(warehouse) and warehouse.at_job_console() else ""
 	var next := walker.position
-	for step in [Vector3(motion.x,0,0),Vector3(0,0,motion.z)]:
+	var tram_bounds: Array[AABB] = []
+	if motion.x != 0.0 or motion.z != 0.0:
+		tram_bounds = tram.car_bounds(null, rail_bodies)
+	for step: Vector3 in [Vector3(motion.x,0,0),Vector3(0,0,motion.z)]:
+		if step == Vector3.ZERO:
+			continue
 		var pieces := maxi(1, ceili(step.length()/.16))
 		var stride: Vector3 = step / pieces
 		for piece in pieces:
 			if tram.crosses_boarding_edge(next, next + stride):
 				_change_seat()
 				if tram_mode == 1: return
-			if not _on_foot_clear(next+stride) or not street_signals.pedestrian_may_enter(next,next+stride): break
+			if not _on_foot_clear(next+stride, [], tram_bounds) or not street_signals.pedestrian_may_enter(next,next+stride): break
 			next += stride
 	var landed := walk_jump_left > 0 and walk_jump_left <= delta
 	walk_jump_left = maxf(0, walk_jump_left - delta)
@@ -15971,10 +18280,10 @@ func _controller_button_caption(caption: String, button: String) -> String:
 	return caption.get_slice(" · ", 0) + " · " + button
 
 func _update_entry_button() -> void:
-	if mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
+	if harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
 		entry_marker.hide()
 		seat_button.disabled = false
-		seat_button.text = tr("Get out · F").get_slice(" · ", 0) if tablet_controls else tr("Get out · F")
+		seat_button.text = _seat_action_caption("Get out · F")
 		return
 	_set_entry_action()
 	seat_button.text = _seat_action_caption(seat_button.text, not seat_button.disabled)
@@ -16053,10 +18362,11 @@ func _set_entry_action() -> void:
 	entry_marker.visible = nearest >= 0 and mode == "playing" and not paused
 	if entry_marker.visible:
 		var car := parked_cars[nearest]
-		var side := signf(car.to_local(walker.position).x)
-		entry_marker.global_position = car.to_global(Vector3(side * parked_sizes[nearest].x, 2.05, _parked_driver_door_z(nearest)))
+		var door := _road_entry_offset(nearest, car.to_local(walker.position))
+		entry_marker.global_position = car.to_global(door) + Vector3.UP * 2.05
 		var vehicle_name := tr(VEHICLE_NAMES_ALL[nearest])
-		entry_marker.text = (tr("Enter %s") % vehicle_name) if tablet_controls else tr("{key} · Enter {vehicle}").format({"key": "F / F3" if seat_f3 else "F", "vehicle": vehicle_name})
+		var key := "X" if _shows_controller_hints() else ("F / F3" if seat_f3 else "F")
+		entry_marker.text = (tr("Enter %s") % vehicle_name) if tablet_controls else tr("{key} · Enter {vehicle}").format({"key": key, "vehicle": vehicle_name})
 	seat_button.disabled = nearest < 0
 	seat_button.text = (tr("Enter %s") % tr(VEHICLE_NAMES_ALL[nearest])) + " · F" if nearest >= 0 else tr("Walk to a vehicle")
 
@@ -16067,6 +18377,7 @@ func _build_ambulance() -> void:
 	ambulance.rotation.y = -PI * 0.5
 	add_child(ambulance)
 	listener.position.y = 1.3
+	listener.doppler_tracking = AudioListener3D.DOPPLER_TRACKING_IDLE_STEP
 	ambulance.add_child(listener)
 	listener.make_current()
 	_load_vehicle_model()
@@ -16093,6 +18404,7 @@ func _build_traffic() -> void:
 	for limb: Node3D in rider.get_meta("arms") + rider.get_meta("legs"):
 		limb.hide()
 	pose.fit_to(moped.get_child(0))
+	wardrobe.set_helmet(rider.get_node("Jacket/WeatherClothing"), true)
 	traffic_data.back().rider = rider
 	# Separate neighbourhood circuits share intersections and stay entirely on paved streets.
 	var blocks := [
@@ -16139,9 +18451,15 @@ func _place_traffic(item: Dictionary) -> void:
 	var pos := route.sample_baked(item.distance)
 	var next := route.sample_baked(fposmod(float(item.distance)+.12,route.get_baked_length()))
 	var forward := pos.direction_to(next)
-	actor.rotation.y = atan2(-forward.x,-forward.z)
+	var rotation := actor.rotation
+	var previous_rotation := rotation
+	rotation.y = atan2(-forward.x,-forward.z)
+	if rotation != previous_rotation:
+		actor.rotation = rotation
 	pos += actor.basis.x * float(item.get("yield_offset", 0.0))
-	actor.position = Vector3(pos.x, _surface_height(pos.x, pos.z), pos.z)
+	var position := Vector3(pos.x, _surface_height(pos.x, pos.z), pos.z)
+	if actor.position != position:
+		actor.position = position
 	_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
 
 func _traffic_bounds(item: Dictionary) -> AABB:
@@ -16208,6 +18526,46 @@ func _forward_traffic_gap(pose: Transform3D, reach: float, half_width: float, po
 	var along := absf(back.dot(obstacle_basis.x)) * extent.x + absf(back.dot(obstacle_basis.z)) * extent.y
 	return ahead - reach - along
 
+func _parked_traffic_clearance(pose: Transform3D, reach: float, half_width: float,
+		parked_bounds: Array[AABB], clearance: float) -> float:
+	var right := pose.basis.x
+	var back := pose.basis.z
+	var across_x := absf(right.x)
+	var across_z := absf(right.z)
+	var along_x := absf(back.x)
+	var along_z := absf(back.z)
+	for bounds in parked_bounds:
+		var offset := bounds.get_center() - pose.origin
+		var ahead := -back.dot(offset)
+		if ahead <= 0.0:
+			continue
+		var extent_x := bounds.size.x * .5
+		var extent_z := bounds.size.z * .5
+		var along := along_x * extent_x + along_z * extent_z
+		var gap := ahead - reach - along
+		# A farther obstacle cannot lower the gap already found.
+		if gap >= clearance:
+			continue
+		var across := across_x * extent_x + across_z * extent_z
+		if absf(right.dot(offset)) < half_width + across:
+			clearance = gap
+	return clearance
+
+func _pedestrian_traffic_clearance(pose: Transform3D, reach: float, half_width: float,
+		positions: PackedVector3Array, clearance: float) -> float:
+	var right := pose.basis.x
+	var back := pose.basis.z
+	const EXTENT := Vector2(.45, .45)
+	var side_limit := half_width + (absf(right.x) * EXTENT.x + absf(right.z) * EXTENT.y)
+	var along := absf(back.x) * EXTENT.x + absf(back.z) * EXTENT.y
+	for point in positions:
+		var offset := point - pose.origin
+		var ahead := -back.dot(offset)
+		var gap := ahead - reach - along
+		if ahead > 0.0 and gap < clearance and absf(right.dot(offset)) < side_limit:
+			clearance = gap
+	return clearance
+
 func _moving_vehicle_gap(pose: Transform3D, half_size: Vector2, other: Transform3D,
 		other_half: Vector2) -> float:
 	var gap := _forward_traffic_gap(pose, half_size.y, half_size.x, other.origin, other_half, other.basis)
@@ -16237,30 +18595,69 @@ func _nearby_police(point: Vector3) -> Dictionary:
 
 func _configure_blue_spill(light: OmniLight3D) -> void:
 	light.light_color = Color("#3879ff")
-	light.omni_range = 4.0
-	light.omni_attenuation = 2.0
+	light.omni_range = 7.0
+	light.omni_attenuation = 1.5
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 24.0
 	light.distance_fade_length = 12.0
 
 func _blue_spill_energy() -> float:
-	return lerpf(.08, .48, clampf(last_night, 0.0, 1.0))
+	return 2.4 * clampf(last_night, 0.0, 1.0)
 
 const EMERGENCY_HEADLAMP_PATTERNS := {
 	0: "Strålkastarlins*",
 	1: "Projector lens*",
 	2: "Cab projector*",
 	XC60_POLICE: "Patrol headlamp projector glass*",
-	DOCTOR_SUV: "Headlamp LED optical centre*",
 	LADDER_TRUCK: "Headlamp projector lens*",
 }
+
+func _auxiliary_high_beam_lenses(model: Node3D) -> Array[Node]:
+	var result: Array[Node] = []
+	for pattern in ["Roof spotlight lens*", "Auxiliary projector*", "Driving lamp lens*", "Auxiliary light lens*", "Front spotlight lens*"]:
+		for part in model.find_children(pattern,"MeshInstance3D",true,false):
+			if not result.has(part): result.append(part)
+	return result
+
+func _high_beam_lenses(model: Node3D, index: int) -> Array[Node]:
+	var result := _auxiliary_high_beam_lenses(model)
+	var patterns: Array = []
+	if index==PORSJE_917: patterns=["Headlamp optical lens*"]
+	elif index==MAYBAR: patterns=["Maybar projector lens*"]
+	elif index==HEAVY_RECOVERY: patterns=["Heavy headlamp emitter*"]
+	elif EMERGENCY_HEADLAMP_PATTERNS.has(index): patterns=[EMERGENCY_HEADLAMP_PATTERNS[index]]
+	elif index in [20,32,34,37,43]: patterns=[{20:"Roof work light lens*",32:"Work lamp lens*",34:"Work lamp LED lens*",37:"Mill forward lamp LED*",43:"Worklight lens*"}[index]]
+	elif index in [4,5,6,7,11,16,19,23,44,45,46,47,50,51]:
+		# Match the authored optical part, never its housing, seal or support.
+		patterns=[{4:"Estate Main beam bulb*",5:"Cab projector*",6:"Headlight*",7:"Fluted rectangular headlamp*",11:"Headlight inner light guide*",16:"Headlamp ribbed glass*",19:"Sealed beam*",23:"Mower headlight lens*",44:"Convex lamp lens*",45:"Continuous headlamp Y light guide*",46:"Turbo domed headlamp glass*",47:"Convex lamp lens*",50:"Convex lamp lens*",51:"Headlamp*"}[index]]
+	else: patterns=["Sealed beam filament*","Headlamp filament*","Headlight bulb*","Projector headlight*","Headlight lens*","Headlamp lens*","Projector lens*","Swept headlamp lens*","Bus headlight lens*","Mixer headlamp outer lens*","Lower headlight lens*"]
+	for pattern in patterns:
+		var parts := model.find_children(pattern,"MeshInstance3D",true,false)
+		if parts.is_empty(): continue
+		for part in parts:
+			if index==PAVER and part.get_parent().position.z < -1.0: continue
+			if not ["support","retaining ring","headlamp pod"].any(func(label: String): return label in String(part.name).to_lower()) and not result.has(part): result.append(part)
+		break
+	return result
 
 func _add_emergency_high_beams(actor: Node3D, model: Node3D, index: int, origins: Array[Vector3]) -> Node3D:
 	var group := Node3D.new()
 	group.name = "Emergency high beams"
 	group.hide()
 	actor.add_child(group)
-	for origin in origins:
+	var all_origins: Array[Vector3] = origins.duplicate()
+	var auxiliary_lenses := _auxiliary_high_beam_lenses(model)
+	var lenses := _high_beam_lenses(model, index)
+	if index in [20,32,34,37,43,MAYBAR]:
+		all_origins.clear()
+		for lens: MeshInstance3D in lenses:
+			if auxiliary_lenses.has(lens): continue
+			var origin := actor.to_local(lens.to_global(lens.get_aabb().get_center())) + Vector3.FORWARD*.04
+			if all_origins.all(func(existing: Vector3): return existing.distance_to(origin)>.20):
+				all_origins.append(origin)
+	for lens: MeshInstance3D in auxiliary_lenses:
+		all_origins.append(actor.to_local(lens.to_global(lens.get_aabb().get_center())) + Vector3.FORWARD*.04)
+	for origin in all_origins:
 		var beam := SpotLight3D.new()
 		beam.position = origin
 		beam.rotation.x = deg_to_rad(-2.0)
@@ -16272,15 +18669,26 @@ func _add_emergency_high_beams(actor: Node3D, model: Node3D, index: int, origins
 		beam.distance_fade_begin = 36.0
 		beam.distance_fade_length = 14.0
 		group.add_child(beam)
-	for lens: MeshInstance3D in model.find_children(EMERGENCY_HEADLAMP_PATTERNS[index], "MeshInstance3D", true, false):
+	for lens: MeshInstance3D in lenses:
 		var original := lens.get_surface_override_material(0)
-		var finish := lens.get_active_material(0).duplicate() as StandardMaterial3D
-		finish.emission_enabled = true
-		finish.emission = Color("#fff3e3")
-		finish.emission_energy_multiplier = 4.0
+		var original_override := lens.material_override
+		var active := lens.get_active_material(0)
+		var finish: Material
+		if active is ShaderMaterial and index==SPORT_SEDAN:
+			finish = active.duplicate()
+			finish.set_shader_parameter("high_beam_energy",4.0)
+		else:
+			var optical_finish := active.duplicate() as StandardMaterial3D
+			optical_finish.emission_enabled = true
+			optical_finish.emission = Color("#fff3e3")
+			optical_finish.emission_energy_multiplier = 4.0
+			finish = optical_finish
 		group.visibility_changed.connect(func():
 			if is_instance_valid(lens):
-				lens.set_surface_override_material(0, finish if group.visible else original)
+				if original_override != null:
+					lens.material_override = finish if group.visible else original_override
+				else:
+					lens.set_surface_override_material(0, finish if group.visible else original)
 		)
 	return group
 
@@ -16293,7 +18701,8 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	var blue := _material(Color("#1679ff"), 0.2, true)
 	for node in actor.find_children("Flash*", "MeshInstance3D", true, false):
 		var lamp := node as MeshInstance3D
-		lamp.material_override = blue
+		if not lamp.has_meta(&"warning_module"):
+			lamp.material_override = blue
 		lamp.visible = false
 		if lamp.name.begins_with("FlashBlue"):
 			first_lamps.append(lamp)
@@ -16307,7 +18716,7 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	actor.add_child(spill)
 	var siren := AudioStreamPlayer3D.new()
 	siren.bus = &"Traffic and radio"
-	siren.stream = load(SIREN_SOUNDS[index])
+	siren.stream = vehicle_audio.loop(_siren_path(index))
 	siren.unit_size = 7
 	siren.max_distance = 65
 	siren.volume_db = -6 + linear_to_db(maxf(.001, traffic_siren_volume / 100.0))
@@ -16339,21 +18748,31 @@ func _update_traffic_signals(delta: float) -> void:
 		if active:
 			phase = fmod(phase + delta, 1.0)
 			unit.phase = phase
-		var lit := show_lights and (steady_lights or fmod(phase, .5) < .40)
+		var responding: bool = unit.traffic.get("emergency", false)
+		var lit := show_lights and responding and (steady_lights or fmod(phase, .5) < .40)
 		var spill: OmniLight3D = unit.spill
-		spill.visible = lit
+		var spill_visible := lit and spill_energy > 0.0
+		if spill.visible != spill_visible:
+			spill.visible = spill_visible
 		if not is_equal_approx(spill.light_energy, spill_energy):
 			spill.light_energy = spill_energy
 		var first_visible := lit and (steady_lights or phase < .5)
 		var second_visible := lit and (steady_lights or phase >= .5)
-		for lamp: MeshInstance3D in unit.first_lamps:
-			lamp.visible = first_visible
-		for lamp: MeshInstance3D in unit.second_lamps:
-			lamp.visible = second_visible
+		# Spawning and this update always set every lamp in a bank together.
+		var first_lamps: Array[MeshInstance3D] = unit.first_lamps
+		if not first_lamps.is_empty() and first_lamps[0].visible != first_visible:
+			for lamp in first_lamps:
+				lamp.visible = first_visible
+		var second_lamps: Array[MeshInstance3D] = unit.second_lamps
+		if not second_lamps.is_empty() and second_lamps[0].visible != second_visible:
+			for lamp in second_lamps:
+				lamp.visible = second_visible
 		var high_beams: Node3D = unit.high_beams
-		high_beams.visible = first_visible and not steady_lights and phase < .18
+		var high_beams_visible := first_visible and not steady_lights and phase < .18
+		if high_beams.visible != high_beams_visible:
+			high_beams.visible = high_beams_visible
 		var siren: AudioStreamPlayer3D = unit.siren
-		if play_sirens:
+		if play_sirens and responding and not (unit.traffic.has("arrival_distance") and _doctor_ambulance_arrived()):
 			var traffic: Dictionary = unit.traffic
 			var towards_listener := siren.global_position.direction_to(listener_position)
 			var source_velocity: Vector3 = -traffic.actor.basis.z * float(traffic.speed)
@@ -16368,6 +18787,10 @@ func _update_traffic_signals(delta: float) -> void:
 			siren.stop()
 
 # Head anchors are in the unscaled vehicle's coordinates, with +Z toward the bonnet.
+# Cabin heights from the police SUV's batched upholstery and carpet meshes.
+const POLICE_SUV_FRONT_SEAT_TOP := .818
+const POLICE_SUV_FLOOR_TOP := .52
+
 const TRAFFIC_DRIVER_HEADS := {
 	"ambulance": Vector3(.50, 1.94, .93),
 	"polisbil": Vector3(.48, 1.53, .09),
@@ -16395,11 +18818,21 @@ func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
 	var occupants := Node3D.new()
 	occupants.name = "TrafficOccupants"
 	model.add_child(occupants)
-	var blue_suv := vehicle == "traffic_suv_blue"
+	var fitted_suv := vehicle in ["traffic_suv_blue", "traffic_suv_silver", "polisbil"]
 	for index in head_anchors.size():
-		var occupant := _add_seated_occupant(occupants, vehicle, head_anchors[index], index == 0, not blue_suv)
-		if blue_suv:
-			_fit_blue_suv_occupant(model, occupant, index == 0)
+		var occupant := _add_seated_occupant(occupants, vehicle, head_anchors[index], index == 0, not fitted_suv and vehicle not in ["raggarbil", "brandbil", "a_traktor", "ambulance", "police_suv"])
+		if fitted_suv:
+			_fit_traffic_suv_occupant(model, occupant, index == 0, vehicle == "polisbil")
+		elif vehicle == "raggarbil":
+			_fit_traffic_cruiser_occupant(model, occupant, head_anchors[index].z < 0.0, index == 0)
+		elif vehicle == "brandbil":
+			_fit_fire_crew_occupant(model, occupant, head_anchors[index].z < 1.5, index == 0)
+		elif vehicle == "a_traktor":
+			_fit_traffic_atractor_occupant(model, occupant, index == 0)
+		elif vehicle == "ambulance":
+			_fit_traffic_ambulance_occupant(model, occupant, index == 0)
+		elif vehicle == "police_suv":
+			_fit_traffic_police_suv_occupant(model, occupant, head_anchors[index].z < 0.0, index == 0)
 		if vehicle == "city_bus" and index == 0:
 			var seat := model.find_child("Driver seat cushion",true,false) as MeshInstance3D
 			if seat:
@@ -16444,7 +18877,134 @@ func _add_seated_occupant(group: Node3D, vehicle: String, head: Vector3, driver 
 		arm.rotation.x = 1.02 if driver else .62
 	return person
 
-func _fit_blue_suv_occupant(model: Node3D, occupant: Node3D, is_driver: bool) -> void:
+func _fit_traffic_police_suv_occupant(model: Node3D, occupant: Node3D, rear: bool, is_driver: bool) -> void:
+	# The export batches the front cushions and rear bench into one upholstery mesh.
+	var cushion_top := .835 if rear else POLICE_SUV_FRONT_SEAT_TOP
+	occupant.position.y = cushion_top - .012 - .64 * occupant.scale.y
+	occupant.position.z = -.79 if rear else .23
+	# The carpet batch also includes the bulkhead. Use the floor slab's top.
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (POLICE_SUV_FLOOR_TOP - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	_build_driving_legs(occupant, "Seated legs", Vector3(.16, .78, -.48 if rear else -.43),
+		Vector3(.15, ankle_y, -.50 if rear else -.42))
+	occupant.get_node("Seated legs").show()
+	if not is_driver:
+		return
+	var wheel := model.find_child("Patrol steering rim", true, false) as MeshInstance3D
+	var rim := wheel.get_aabb()
+	_add_gripping_hands(occupant)
+	for shoulder: Node3D in occupant.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x) * .157, 0, 0)
+		_fit_driver_arm(shoulder, wheel.to_global(grip))
+
+
+func _fit_traffic_ambulance_occupant(model: Node3D, occupant: Node3D, is_driver: bool) -> void:
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	occupant.position.y = 1.216 - .64 * occupant.scale.y
+	occupant.position.z = .93
+	var ankle_y := (.8525 - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	_build_driving_legs(occupant, "Ambulance traffic legs", Vector3(.16,.76,-.34),
+		Vector3(.15,ankle_y,-.48))
+	occupant.get_node("Ambulance traffic legs").show()
+	if not is_driver:
+		return
+	var wheel := model.find_child("Ambulance steering rim", true, false) as MeshInstance3D
+	var rim := wheel.get_aabb()
+	_add_gripping_hands(occupant)
+	for shoulder: Node3D in occupant.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x)*rim.size.x*.46,0,0)
+		_fit_driver_arm(shoulder, wheel.to_global(grip))
+
+func _fit_traffic_atractor_occupant(model: Node3D, occupant: Node3D, is_driver: bool) -> void:
+	var model_space := model.global_transform.affine_inverse()
+	var floor := model.find_child("Cab carpeted floor", true, false) as MeshInstance3D
+	var floor_top := ((model_space * floor.global_transform) * floor.get_aabb()).end.y
+	var closest := INF
+	var cushion := AABB()
+	for insert: MeshInstance3D in model.find_children("Seat cushion cloth insert*", "MeshInstance3D", true, false):
+		var bounds := (model_space * insert.global_transform) * insert.get_aabb()
+		var lateral_gap := absf(bounds.get_center().x - occupant.position.x)
+		if lateral_gap < closest:
+			cushion = bounds
+			closest = lateral_gap
+	occupant.scale = Vector3.ONE * .53
+	occupant.position = cushion.get_center()
+	occupant.position.y = cushion.end.y - .64 * occupant.scale.y - .012
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (floor_top - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	_build_driving_legs(occupant, "A-tractor traffic legs", Vector3(.16,.76,-.38), Vector3(.15,ankle_y,-.55))
+	occupant.get_node("A-tractor traffic legs").show()
+	if not is_driver:
+		return
+	var wheel := model.find_child("Cab steering rim", true, false) as MeshInstance3D
+	var rim := wheel.get_aabb()
+	_add_gripping_hands(occupant)
+	for shoulder: Node3D in occupant.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x)*rim.size.x*.47,0,0)
+		_fit_driver_arm(shoulder, wheel.to_global(grip))
+
+func _fit_fire_crew_occupant(model: Node3D, occupant: Node3D, rear: bool, is_driver: bool) -> void:
+	var model_space := model.global_transform.affine_inverse()
+	var floor := model.find_child("Crew cab floor", true, false) as MeshInstance3D
+	var floor_top := ((model_space * floor.global_transform) * floor.get_aabb()).end.y
+	var expected := Vector3(occupant.position.x, 1.69, 1.4 if rear else 2.53)
+	var cushion := AABB()
+	var closest := INF
+	for seat: MeshInstance3D in model.find_children("Crew seat cushion*", "MeshInstance3D", true, false):
+		var bounds := (model_space * seat.global_transform) * seat.get_aabb()
+		var distance := bounds.get_center().distance_squared_to(expected)
+		if distance < closest:
+			cushion = bounds
+			closest = distance
+	occupant.position = cushion.get_center()
+	occupant.position.y = cushion.end.y - .64 * occupant.scale.y - .012
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (floor_top - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	_build_driving_legs(occupant, "Fire crew legs", Vector3(.16,.71,-.32),
+		Vector3(.15,ankle_y,-.37))
+	occupant.get_node("Fire crew legs").show()
+	if not is_driver:
+		return
+	var wheel := model.find_child("Crew cab steering rim", true, false) as MeshInstance3D
+	var rim := wheel.get_aabb()
+	_add_gripping_hands(occupant)
+	for shoulder: Node3D in occupant.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x)*rim.size.x*.47,0,0)
+		_fit_driver_arm(shoulder, wheel.to_global(grip))
+
+func _fit_traffic_cruiser_occupant(model: Node3D, occupant: Node3D, rear: bool, is_driver: bool) -> void:
+	var model_space := model.global_transform.affine_inverse()
+	var cushion_top := .6465
+	var floor := model.find_child("Cabin carpet", true, false) as MeshInstance3D
+	var floor_top := ((model_space * floor.global_transform) * floor.get_aabb()).end.y
+	occupant.scale = Vector3.ONE * (.50 if rear else .61)
+	occupant.position.y = cushion_top - .64 * occupant.scale.y - .012
+	occupant.position.z = -.725 if rear else .172
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (floor_top - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	_build_driving_legs(occupant, "Cruiser traffic legs", Vector3(.16,.76,-.35),
+		Vector3(.15,ankle_y,-.49))
+	occupant.get_node("Cruiser traffic legs").show()
+	if not is_driver:
+		return
+	var wheel := model.find_child("Cruiser steering rim", true, false) as MeshInstance3D
+	var rim := wheel.get_aabb()
+	_add_gripping_hands(occupant)
+	for shoulder: Node3D in occupant.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x)*rim.size.x*.47,0,0)
+		_fit_driver_arm(shoulder, wheel.to_global(grip))
+
+func _fit_traffic_suv_occupant(model: Node3D, occupant: Node3D, is_driver: bool, patrol: bool) -> void:
 	var cabin_space := model.global_transform.affine_inverse()
 	var closest := INF
 	var cushion := AABB()
@@ -16455,10 +19015,19 @@ func _fit_blue_suv_occupant(model: Node3D, occupant: Node3D, is_driver: bool) ->
 			cushion = bounds
 			closest = distance
 	var seat_center := cushion.get_center()
-	occupant.scale = Vector3.ONE * .54
+	var rear := seat_center.z < -.5
+	occupant.scale = Vector3.ONE * ((.48 if rear else .50) if patrol else .54)
 	# Seat the pelvis just inside the soft cushion while keeping the head below the roof.
 	occupant.position = Vector3(seat_center.x, cushion.end.y - .69*occupant.scale.y, seat_center.z - .026)
-	_build_driving_legs(occupant, "Seated legs", Vector3(.16,.76,-.38), Vector3(.15,.32,-.54))
+	var floor := model.find_child("Carpeted floor", true, false) as MeshInstance3D
+	var floor_top := ((cabin_space * floor.global_transform) * floor.get_aabb()).end.y
+	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
+	var ankle_y := (floor_top - occupant.position.y) / occupant.scale.y + .045 - shoe_bottom
+	var ankle := Vector3(.15, ankle_y, -.46 if rear else -.58)
+	# Keep the thigh above the cushion until the bend clears its front lip.
+	var knee := Vector3(.16, .89, -.54 if rear else -.59)
+	_build_driving_legs(occupant, "Seated legs", knee, ankle)
+
 	occupant.get_node("Seated legs").show()
 	if not is_driver:
 		return
@@ -16471,16 +19040,106 @@ func _fit_blue_suv_occupant(model: Node3D, occupant: Node3D, is_driver: bool) ->
 		var grip := rim.get_center() + Vector3(-signf(shoulder.position.x)*rim.size.x*.43,.044,.017)
 		_fit_driver_arm(shoulder, model.to_global(grip))
 
-func _fit_flight_crew(aircraft: Node3D, cabin: String, glass: String, pilot_head: Vector3) -> void:
+func _fit_flight_crew(aircraft: Node3D, cabin: String, glass: String, pilot_head: Vector3) -> Array[Label3D]:
 	_fit_occupant_glazing(aircraft, cabin, glass)
 	var crew := Node3D.new()
 	crew.name = "FlightCrew"
 	aircraft.add_child(crew)
-	_add_seated_occupant(crew, "Helicopter", pilot_head, true)
+	var pilot := _add_seated_occupant(crew, "Helicopter", pilot_head, true)
 	if traffic_occupant_random.randf() < .65:
 		_add_seated_occupant(crew, "Helicopter", Vector3(-pilot_head.x, pilot_head.y, pilot_head.z))
-	_make_box("Cockpit instrument panel", Vector3(1.26, .17, .27),
-		Vector3(0, pilot_head.y - .39, pilot_head.z + .40), Color("#232b31"), false, aircraft)
+	var floor_top := pilot_head.y - .96
+	var cushion_top := pilot_head.y - .73
+	var trim := Color("#343d43")
+	var upholstery := Color("#58616c")
+	_make_box("Flight deck footboard", Vector3(1.37,.055,.69),
+		Vector3(0,floor_top-.0275,pilot_head.z+.23), trim, false, aircraft)
+	for side in [-1, 1]:
+		var seat := Vector3(side*pilot_head.x,cushion_top,pilot_head.z)
+		var stand_height := cushion_top - .07 - floor_top
+		_make_box("Flight seat base", Vector3(.26,stand_height,.29),
+			Vector3(seat.x,floor_top+stand_height*.5,seat.z), trim, false, aircraft)
+		_make_box("Flight seat cushion", Vector3(.39,.07,.37),
+			seat - Vector3.UP*.035, upholstery, false, aircraft)
+		var back := _make_box("Flight seat backrest", Vector3(.37,.46,.075),
+			seat + Vector3(0,.229,-.192), upholstery, false, aircraft)
+		back.rotation.x = -.105
+		_make_box("Flight seat headrest", Vector3(.21,.135,.077),
+			seat + Vector3(0,.51,-.22), upholstery, false, aircraft)
+	var control_finish := _material(Color("#242a30"), .72)
+	var cyclic_base := Vector3(pilot_head.x, floor_top, pilot_head.z + .40)
+	var cyclic_grip := cyclic_base + Vector3(0,.41,-.065)
+	var bend := cyclic_base + Vector3(0,.22,.022)
+	_tube_between(aircraft, cyclic_base, bend, .019, control_finish).name = "Cyclic lower stem"
+	_tube_between(aircraft, bend, cyclic_grip, .018, control_finish).name = "Cyclic upper stem"
+	_tube_between(aircraft, cyclic_grip-Vector3.UP*.057, cyclic_grip+Vector3.UP*.057,
+		.029, control_finish).name = "Pilot cyclic grip"
+	_make_box("Cyclic thumb switch", Vector3(.026,.013,.024),
+		cyclic_grip+Vector3(0,.060,.005), Color("#aa533b"), false, aircraft)
+
+	var collective_base := Vector3(pilot_head.x-.27, cushion_top-.08, pilot_head.z-.12)
+	var collective_grip := collective_base + Vector3(0,.19,.29)
+	_tube_between(aircraft, collective_base, collective_grip, .019, control_finish).name = "Collective lever"
+	_tube_between(aircraft, collective_grip-Vector3.FORWARD*.05, collective_grip+Vector3.FORWARD*.05,
+		.025, control_finish).name = "Pilot collective grip"
+	_add_gripping_hands(pilot)
+	for shoulder: Node3D in pilot.get_meta("arms"):
+		shoulder.get_child(1).hide()
+		shoulder.rotation = Vector3.ZERO
+		var grip := cyclic_grip if shoulder.position.x < 0 else collective_grip
+		_fit_driver_arm(shoulder, aircraft.to_global(grip))
+	return _fit_flight_instruments(aircraft, pilot_head, floor_top)
+
+func _fit_flight_instruments(aircraft: Node3D, pilot_head: Vector3, floor_top: float) -> Array[Label3D]:
+	var readouts: Array[Label3D] = []
+	var panel_at := Vector3(0, pilot_head.y - .39, pilot_head.z + .40)
+	var graphite := Color("#232b31")
+	var screen_tints := [Color("#508997"), Color("#395c65"), Color("#557884")]
+	_make_box("Cockpit instrument panel", Vector3(1.26,.17,.27), panel_at, graphite, false, aircraft)
+	_make_box("Instrument glare shield", Vector3(1.30,.036,.29),
+		panel_at + Vector3(0,.100,-.018), graphite, false, aircraft)
+	for index in 3:
+		var frame_at := panel_at + Vector3((index-1)*.405,.012,-.146)
+		_make_box("Flight display bezel", Vector3(.375,.137,.025), frame_at, Color("#10191d"), false, aircraft)
+		_make_box("Flight display glass %d" % index, Vector3(.299,.103,.011),
+			frame_at + Vector3(0,.004,-.016), screen_tints[index], false, aircraft)
+		for edge in [-1, 1]:
+			for row in 3:
+				_make_box("Display key", Vector3(.020,.014,.008),
+					frame_at + Vector3(edge*.168,.032-row*.025,-.017),
+					Color("#9caeaa"), false, aircraft)
+		if index == 1:
+			var surface := PlaneMesh.new()
+			surface.size = Vector2(.299, .103)
+			var panel := MeshInstance3D.new()
+			panel.name = "Flight attitude glass"
+			panel.mesh = surface
+			panel.rotation.x = -PI * .5
+			panel.position = frame_at + Vector3(0, .004, -.023)
+			var attitude := ShaderMaterial.new()
+			attitude.shader = preload("res://environment/flight_attitude.gdshader")
+			panel.material_override = attitude
+			aircraft.add_child(panel)
+		else:
+			var reading := _station_sign("", frame_at + Vector3(0, .003, -.025), .00079,
+				Color("#ecf5f4"), PI, aircraft)
+			reading.name = "Flight ground speed" if index == 0 else "Flight height above helipad"
+			reading.font_size = 56
+			readouts.append(reading)
+	for side in [-1, 1]:
+		var station_x: float = side * pilot_head.x
+		for pedal in [-1, 1]:
+			var at := Vector3(station_x+pedal*.108,floor_top,pilot_head.z+.53)
+			_make_box("Rudder pedal hinge", Vector3(.10,.040,.054),
+				at+Vector3.UP*.02, graphite, false, aircraft)
+			var tread := _make_box("Rudder pedal tread %d %d" % [side, pedal], Vector3(.096,.119,.024),
+				at+Vector3(0,.077,.022), Color("#66777c"), false, aircraft)
+			tread.rotation.x = .30
+			for rib in 3:
+				_make_box("Rudder pedal grip rib", Vector3(.078,.009,.006),
+					Vector3(0,-.035+rib*.034,-.014), graphite, false, tread)
+	return readouts
+
 
 func _fit_occupant_glazing(model: Node3D, pane_pattern: String, finish_prefix: String) -> void:
 	for pane: MeshInstance3D in model.find_children(pane_pattern, "MeshInstance3D", true, false):
@@ -16493,70 +19152,78 @@ func _fit_occupant_glazing(model: Node3D, pane_pattern: String, finish_prefix: S
 				pane.set_surface_override_material(surface, glass)
 
 const PLAYER_DRIVER_HEADS := {
-	SYBERTRAK: Vector3(-.47, 1.53, -.80),
-	CHEVRAY_G20: Vector3(.48, 1.80, -1.02),
+	MAYBAR: Vector3(-.385, 1.316, -.442),
+	HEAVY_RECOVERY: Vector3(-.56,2.65,-3.49),
+	SYBERTRAK: Vector3(-.46, 1.467, -.86),
+	CHEVRAY_G20: Vector3(-.48, 1.807, -1.056),
 	FOORD_T: Vector3(.28, 1.65, -.17),
-	AVENTARO: Vector3(-.32, 1.015, .07),
-	TURBO_86: Vector3(-.34, 1.14, -.08),
-	CONTINENTALE: Vector3(-.34, 1.055, -.10),
-	MATREX: Vector3(-.48, 1.77, -2.68),
-	AIRSTRIM: Vector3(-.48, 1.77, -2.68),
+	AVENTARO: Vector3(-.341, .932, .055),
+	TURBO_86: Vector3(-.34, 1.024, .128),
+	MATREX: Vector3(-.48, 1.77, -2.325),
+	AIRSTRIM: Vector3(-.48, 1.77, -2.325),
 	PETERBILD: Vector3(-.52, 2.71, -.63),
-	WILLIS_JIP: Vector3(.34, 1.63, .14),
+	WILLIS_JIP: Vector3(-.34, 1.462, .14),
 	0: Vector3(-.50, 1.94, -.93),
-	1: Vector3(-.42, 1.53, -.09),
-	4: Vector3(-.42, 1.43, -.17),
-	RECOVERY: Vector3(-.57, 2.17, -2.10),
-	6: Vector3(-.37, 1.13, -.12),
-	7: Vector3(-.40, 1.20, -.08),
-	8: Vector3(-.39, 1.14, .03),
-	ELECTRIC_SEDAN: Vector3(-.40, 1.17, -.10),
-	ICE_CREAM: Vector3(-.47, 1.91, -1.27),
-	A_TRACTOR: Vector3(-.40, 1.35, -.31),
-	19: Vector3(-.43, 1.39, -.20),
+	1: Vector3(-.419, 1.576, -.119),
+	SCHOOL_CAR: Vector3(-.419, 1.576, -.119),
+	4: Vector3(-.419, 1.462, -.174),
+	RECOVERY: Vector3(-.57, 2.304, -2.53),
+	SPORT_SEDAN: Vector3(-.39, 1.041, -.010),
+	CLASSIC_ESTATE: Vector3(-.39, 1.095, -.12),
+	CLASSIC_FASTBACK: Vector3(-.35, 1.065, .030),
+	ELECTRIC_SEDAN: Vector3(-.40, 1.091, -.082),
+	A_TRACTOR: Vector3(-.386, 1.360, .213),
+	CLASSIC_CRUISER: Vector3(-.43, 1.230, -.171),
+	MINI_CABRIO: Vector3(-.38, 1.181, -.171),
 	FARM_TRACTOR: Vector3(0, 2.48, .52),
 	REFUSE: Vector3(-.55, 2.60, -3.0),
-	DAM_PICKUP: Vector3(-.46, 1.62, -.24),
-	MULTUM: Vector3(-.47, 1.41, -.36),
-	VOVLO_434: Vector3(-.37, 1.19, -.08),
-	FAMILY_ESTATE: Vector3(-.43, 1.22, -.21),
+	DAM_PICKUP: Vector3(-.432, 1.738, -.294),
+	MULTUM: Vector3(-.476, 1.559, -.307),
+	VOVLO_434: Vector3(-.355, 1.217, -.080),
+	FAMILY_ESTATE: Vector3(-.43, 1.150, .160),
 	TIPPER: Vector3(-.56, 2.65, -2.89),
 	ROAD_MARKER: Vector3(-.53, 1.98, -3.32),
 	VACUUM_TRUCK: Vector3(-.53, 1.98, -3.32),
 	SNOW_BLOWER: Vector3(-.25, 2.16, -.50),
 	BULLDOZER: Vector3(0, 2.62, .54),
-	GULLWING: Vector3(-.372, 1.105, .58),
+	GULLWING: Vector3(-.372, 1.064, .36),
 	MIXER_TRUCK: Vector3(-.56, 2.65, -2.89),
 }
 
 const PLAYER_FRONT_PASSENGER_HEADS := {
+	CONTINENTALE: Vector3(-.365, 1.035, -.10),
+	TURBO_86: Vector3(-.34, 1.024, -.128),
+	AVENTARO: Vector3(-.341, .932, -.055),
 	0: Vector3(-.50, 1.94, .93),
-	1: Vector3(-.42, 1.53, .09),
+	1: Vector3(-.419, 1.576, .119),
 	2: Vector3(-.57, 2.29, 2.53),
-	SCHOOL_CAR: Vector3(-.42, 1.53, .09),
+	SCHOOL_CAR: Vector3(-.419, 1.576, .119),
 	4: Vector3(-.42, 1.43, .17),
-	RECOVERY: Vector3(-.57, 2.17, 2.10),
-	6: Vector3(-.37, 1.13, .12),
-	7: Vector3(-.40, 1.20, .08),
-	8: Vector3(-.39, 1.14, -.03),
-	ELECTRIC_SEDAN: Vector3(-.40, 1.17, .10),
+	RECOVERY: Vector3(-.57, 2.304, 2.53),
+	SPORT_SEDAN: Vector3(-.39, 1.041, .010),
+	CLASSIC_ESTATE: Vector3(-.39, 1.095, .12),
+	CLASSIC_FASTBACK: Vector3(-.35, 1.065, -.030),
+	ELECTRIC_SEDAN: Vector3(-.40, 1.091, .082),
 	PORSCHE: Vector3(-.36, 1.05, -.10),
 	ICE_CREAM: Vector3(-.47, 1.91, 1.27),
-	MINI_CABRIO: Vector3(-.38, 1.17, .19),
-	A_TRACTOR: Vector3(-.40, 1.35, .31),
-	19: Vector3(-.43, 1.36, .20),
+	MINI_CABRIO: Vector3(-.38, 1.181, .171),
+	A_TRACTOR: Vector3(-.386, 1.360, -.213),
+	CLASSIC_CRUISER: Vector3(-.43, 1.230, .171),
 	FOOD_TRUCK: Vector3(-.46, 2.08, 1.39),
 	REFUSE: Vector3(-.55, 2.60, 3.0),
-	DAM_PICKUP: Vector3(-.46, 1.62, .24),
-	QUATTRO: Vector3(-.346, 1.10, -.16),
-	MULTUM: Vector3(-.47, 1.41, .36),
-	VOVLO_434: Vector3(-.37, 1.19, .08),
-	FAMILY_ESTATE: Vector3(-.43, 1.22, .21),
-	GULLWING: Vector3(-.372, 1.105, -.58),
+	DAM_PICKUP: Vector3(-.432, 1.738, .294),
+	CHEVRAY_G20: Vector3(-.48, 1.807, 1.056),
+	WILLIS_JIP: Vector3(-.34, 1.462, -.14),
+	SYBERTRAK: Vector3(-.46, 1.467, .86),
+	MAYBAR: Vector3(-.385, 1.316, .442),
+	QUATTRO: Vector3(-.344, 1.1195, -.083),
+	MULTUM: Vector3(-.476, 1.559, .307),
+	VOVLO_434: Vector3(-.355, 1.217, .080),
+	FAMILY_ESTATE: Vector3(-.43, 1.150, -.160),
+	GULLWING: Vector3(-.372, 1.064, -.36),
 }
 const PLAYER_REAR_PASSENGER_CARS := [
-	1, 2, SCHOOL_CAR, 4, 6, 7, ELECTRIC_SEDAN, XC60_POLICE, 19,
-	DAM_PICKUP, QUATTRO, MULTUM, VOVLO_434, FAMILY_ESTATE,
+	2, 4, RECOVERY, XC60_POLICE,
 ]
 
 func _add_bus_saloon_passengers(group: Node3D, model: Node3D) -> void:
@@ -16600,9 +19267,107 @@ func _fit_bus_passenger_seat(rider: Node3D, seat: MeshInstance3D, model: Node3D)
 	for arm: Node3D in rider.get_meta("arms"):
 		arm.rotation.x = BUS_PASSENGER_REST_ANGLE
 
+func _fit_taxi_passenger_cushion(person: Node3D, model: Node3D, rear: bool,
+		right: bool, figure_scale: float) -> void:
+	var position_hint := Vector3((-.419 if right else .419), 1.038, -1.08 if rear else .174)
+	var nearest := INF
+	var top := Vector3.ZERO
+	var half_depth := 0.0
+	for cushion: MeshInstance3D in model.find_children("Seat cushion*", "MeshInstance3D", true, false):
+		var bounds := cushion.get_aabb()
+		var seat_top := bounds.get_center()
+		seat_top.y = bounds.end.y
+		var candidate := model.to_local(cushion.to_global(seat_top))
+		var distance := candidate.distance_squared_to(position_hint)
+		if distance < nearest:
+			nearest = distance
+			top = cushion.to_global(seat_top)
+			var cabin_bounds := (model.global_transform.affine_inverse() * cushion.global_transform) * bounds
+			half_depth = cabin_bounds.size.z * .5 * model.global_basis.z.length()
+	if is_inf(nearest):
+		return
+	person.scale = Vector3.ONE * figure_scale
+	var forward := -person.global_basis.z.normalized()
+	var forward_offset := clampf(half_depth - .35 * figure_scale + .018, 0.0, half_depth * .65)
+	person.global_position = top + forward * forward_offset - person.global_basis * Vector3(0, .66, 0)
+
+
+func _sync_taxi_fare_occupant(in_cabin: bool) -> void:
+	var group := vehicle_model.get_node_or_null("TaxiFareOccupant") as Node3D
+	if not in_cabin:
+		if group:
+			group.hide()
+		return
+	if group and group.get_meta("trip_leg", -1) != taxi_leg:
+		vehicle_model.remove_child(group)
+		group.queue_free()
+		group = null
+	if not group:
+		group = Node3D.new()
+		group.name = "TaxiFareOccupant"
+		group.set_meta("trip_leg", taxi_leg)
+		vehicle_model.add_child(group)
+		var rider := _add_seated_occupant(group, "Taxi", Vector3.ZERO)
+		_fit_taxi_passenger_cushion(rider, vehicle_model, true, true, .36 if _school_fare(taxi_leg) else .42)
+	group.show()
+
+
+func _add_turbo_rear_passenger(group: Node3D, side: int) -> Node3D:
+	var passenger := _add_seated_occupant(group, "911", Vector3.ZERO, false, false)
+	passenger.scale = Vector3.ONE * .36
+	# Match the hips to the short folding cushion and keep the shoes above the carpet.
+	passenger.position = Vector3(side * .34, .501, -.708) - passenger.basis * Vector3(0, .66, 0)
+	_build_driving_legs(passenger, "Turbo rear legs", Vector3(.16,.71,-.34), Vector3(.15,.23,-.36))
+	passenger.get_node("Turbo rear legs").show()
+	return passenger
+
+
+func _add_passaro_rear_passenger(group: Node3D, vehicle: String, seat: int) -> void:
+	var figure_scale := .48 if seat == 0 else .56
+	var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+	passenger.scale = Vector3.ONE * figure_scale
+	passenger.position = Vector3(seat * .433, .665, -1.087) - passenger.basis * Vector3(0, .66, 0)
+	if seat == 0:
+		# The middle passenger puts one foot on either side of the centre tunnel.
+		_build_driving_legs(passenger, "Passaro rear legs", Vector3(.40,.74,-.35), Vector3(.46,.052,-.49))
+	else:
+		_build_driving_legs(passenger, "Passaro rear legs", Vector3(.16,.76,-.35), Vector3(.15,.15,-.49))
+	passenger.get_node("Passaro rear legs").show()
+
+
+func _pose_maybar_rear_passenger(rider: Node3D, side: int) -> void:
+	rider.scale = Vector3.ONE * .48
+	rider.position = Vector3(side * .385, .769, -.63) - rider.basis * Vector3(0, .66, 0)
+	_build_driving_legs(rider, "Maybar rear legs", Vector3(.16,.74,-.36), Vector3(.15,.302,-.56))
+	rider.get_node("Maybar rear legs").show()
+
+func _make_maybar_guest() -> Node3D:
+	_make_walker("Limousine guest", 0, 0, 1, Color("#724e74"), Color("#324c57"))
+	return walker_data.pop_back().actor
+
+func _sync_maybar_guest(in_cabin: bool) -> void:
+	var guest := vehicle_model.get_node_or_null("LimousineGuest") as Node3D
+	if guest == null and in_cabin:
+		guest = _make_maybar_guest()
+		guest.reparent(vehicle_model, false)
+		guest.name = "LimousineGuest"
+		guest.rotation.y = PI
+		for leg: Node3D in guest.get_meta("legs"):
+			leg.hide()
+		for arm: Node3D in guest.get_meta("arms"):
+			arm.rotation.x = .62
+		_pose_maybar_rear_passenger(guest, -1)
+	if guest:
+		guest.visible = in_cabin
+
 func _sync_player_passengers() -> void:
-	var visible_in_cabin := mode == "playing" and free_drive and not practice_active and ambulance.visible \
+	var in_cabin := mode == "playing" and not practice_active and ambulance.visible \
 		and not (walker.visible or boating or operating_excavator or ferry_passenger) and tram_mode == 0
+	if vehicle_index == TAXI:
+		_sync_taxi_fare_occupant(in_cabin and not free_drive and taxi_leg % 2 == 1)
+	elif vehicle_index == MAYBAR:
+		_sync_maybar_guest(in_cabin and not free_drive and mission_index == 1)
+	var visible_in_cabin := in_cabin and free_drive
 	var group := vehicle_model.get_node_or_null("FreeDrivePassengers") as Node3D
 	if not group and visible_in_cabin and (vehicle_index == BUS or vehicle_index in PLAYER_FRONT_PASSENGER_HEADS):
 		group = Node3D.new()
@@ -16613,17 +19378,269 @@ func _sync_player_passengers() -> void:
 		else:
 			var vehicle: String = VEHICLE_SCENES_ALL[vehicle_index].get_file().get_basename()
 			var front_head: Vector3 = PLAYER_FRONT_PASSENGER_HEADS[vehicle_index]
+			var passenger_scale: float = {GULLWING: .54, AVENTARO: .51, TURBO_86: .54, RECOVERY: .64, FAMILY_ESTATE: .56, CLASSIC_FASTBACK: .60, ELECTRIC_SEDAN: .60, VOVLO_434: .60, CLASSIC_CRUISER: .61, MINI_CABRIO: .61, QUATTRO: .62, CLASSIC_ESTATE: .59, SPORT_SEDAN: .59, 1: .50, SCHOOL_CAR: .50, A_TRACTOR: .53, MULTUM: .53, DAM_PICKUP: .59, CHEVRAY_G20: .56, WILLIS_JIP: .62, SYBERTRAK: .62, MAYBAR: .56}.get(vehicle_index, .72)
 			if traffic_occupant_random.randf() < .52:
-				_add_seated_occupant(group, vehicle, front_head)
-			if vehicle_index in PLAYER_REAR_PASSENGER_CARS:
-				var rear_head := Vector3(absf(front_head.x), front_head.y, front_head.z - 1.0)
-				if vehicle_index == 7:
-					rear_head = Vector3(.40, 1.33, -.60)
+				var passenger := _add_seated_occupant(group, vehicle, front_head, false, vehicle_index not in [FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, WILLIS_JIP, SYBERTRAK, MAYBAR, PORSCHE, 2, FOOD_TRUCK, CONTINENTALE])
+				if vehicle_index == TAXI:
+					_fit_taxi_passenger_cushion(passenger, vehicle_model, false, true, .42)
+				elif passenger_scale != .72:
+					passenger.scale = Vector3.ONE * passenger_scale
+					passenger.position = front_head - passenger.basis * Vector3(0, 1.635, -.003)
+				if vehicle_index == 2:
+					passenger.scale = Vector3.ONE * .65
+					_fit_fire_crew_occupant(vehicle_model, passenger, false, false)
+				if vehicle_index == FOOD_TRUCK:
+					passenger.scale = Vector3.ONE * .63
+					passenger.position = Vector3(-.46, 1.493, 1.35) - passenger.basis * Vector3.UP * .66
+					_build_food_truck_legs(passenger, "Food truck passenger legs", .63)
+					passenger.get_node("Food truck passenger legs").show()
+				if vehicle_index == CONTINENTALE:
+					passenger.scale = Vector3.ONE * .55
+					passenger.position = Vector3(-.365, .5005, -.10) - passenger.basis * Vector3.UP * .66
+					_build_continentale_legs(passenger, "Continentale passenger legs", .55)
+					passenger.get_node("Continentale passenger legs").show()
+				if vehicle_index == PORSCHE:
+					passenger.scale = Vector3.ONE * .54
+					passenger.position = Vector3(-.356, .522, -.10) - passenger.basis * Vector3.UP * .66
+					_build_track_coupe_legs(passenger, "Track coupe passenger legs", .54)
+					passenger.get_node("Track coupe passenger legs").show()
+				if vehicle_index == FAMILY_ESTATE:
+					_build_driving_legs(passenger, "Passaro front legs", Vector3(.16,.76,-.35), Vector3(.15,.26,-.49))
+					passenger.get_node("Passaro front legs").show()
+				if vehicle_index == CLASSIC_FASTBACK:
+					_build_driving_legs(passenger, "Saav front legs", Vector3(.16,.76,-.35), Vector3(.15,.46,-.49))
+					passenger.get_node("Saav front legs").show()
+				if vehicle_index == ELECTRIC_SEDAN:
+					_build_driving_legs(passenger, "Teslo front legs", Vector3(.16,.76,-.35), Vector3(.15,.465,-.49))
+					passenger.get_node("Teslo front legs").show()
+				if vehicle_index == VOVLO_434:
+					_build_driving_legs(passenger, "Vovlo front legs", Vector3(.16,.76,-.35), Vector3(.15,.393,-.49))
+					passenger.get_node("Vovlo front legs").show()
+				if vehicle_index == CLASSIC_CRUISER:
+					_build_driving_legs(passenger, "Cruiser front legs", Vector3(.16,.76,-.35), Vector3(.15,.555,-.49))
+					passenger.get_node("Cruiser front legs").show()
+				if vehicle_index == MAYBAR:
+					_build_driving_legs(passenger, "Maybar front legs", Vector3(.16,.76,-.38), Vector3(.15,.412,-.59))
+					passenger.get_node("Maybar front legs").show()
+				if vehicle_index == SYBERTRAK:
+					_build_driving_legs(passenger, "Sybertrak front legs", Vector3(.16,.76,-.38), Vector3(.15,.420,-.61))
+					passenger.get_node("Sybertrak front legs").show()
+				if vehicle_index == WILLIS_JIP:
+					_build_driving_legs(passenger, "Jip front legs", Vector3(.16,.76,-.38), Vector3(.15,.529,-.62))
+					passenger.get_node("Jip front legs").show()
+				if vehicle_index == CHEVRAY_G20:
+					_build_driving_legs(passenger, "G-20 front legs", Vector3(.16,.76,-.38), Vector3(.15,.15,-.63))
+					passenger.get_node("G-20 front legs").show()
+				if vehicle_index == DAM_PICKUP:
+					_build_driving_legs(passenger, "Pickup front legs", Vector3(.16,.76,-.38), Vector3(.15,.326,-.57))
+					passenger.get_node("Pickup front legs").show()
+				if vehicle_index == MULTUM:
+					_build_driving_legs(passenger, "Multum front legs", Vector3(.16,.76,-.34), Vector3(.15,.28,-.48))
+					passenger.get_node("Multum front legs").show()
+				if vehicle_index == A_TRACTOR:
+					_build_driving_legs(passenger, "A-tractor passenger legs", Vector3(.16,.76,-.38), Vector3(.15,.295,-.60))
+					passenger.get_node("A-tractor passenger legs").show()
+				if vehicle_index in [1, SCHOOL_CAR]:
+					_build_driving_legs(passenger, "BWM SUV front legs", Vector3(.16,.76,-.38), Vector3(.15,.358,-.58))
+					passenger.get_node("BWM SUV front legs").show()
+				if vehicle_index == SPORT_SEDAN:
+					_build_driving_legs(passenger, "E33 front legs", Vector3(.16,.76,-.35), Vector3(.15,.392,-.54))
+					passenger.get_node("E33 front legs").show()
+				if vehicle_index == CLASSIC_ESTATE:
+					_build_driving_legs(passenger, "Estate front legs", Vector3(.16,.76,-.35), Vector3(.15,.389,-.50))
+					passenger.get_node("Estate front legs").show()
+				if vehicle_index == QUATTRO:
+					_build_driving_legs(passenger, "Kvattro passenger legs", Vector3(.16,.76,-.35), Vector3(.15,.505,-.49))
+					passenger.get_node("Kvattro passenger legs").show()
+				if vehicle_index == MINI_CABRIO:
+					_build_driving_legs(passenger, "Mino front legs", Vector3(.16,.76,-.35), Vector3(.15,.469,-.49))
+					passenger.get_node("Mino front legs").show()
+			if vehicle_index == TURBO_86:
+				# The compact rear seats have room for the smaller passengers.
 				for side in [-1, 1]:
 					if traffic_occupant_random.randf() < .30:
-						_add_seated_occupant(group, vehicle, rear_head * Vector3(side, 1, 1))
+						_add_turbo_rear_passenger(group, side)
+			if vehicle_index == FAMILY_ESTATE:
+				for seat in [-1, 0, 1]:
+					if traffic_occupant_random.randf() < .30:
+						_add_passaro_rear_passenger(group, vehicle, seat)
+			elif vehicle_index == CLASSIC_FASTBACK:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .48
+						passenger.position = Vector3(side*.35, .520, -.864) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Saav rear legs", Vector3(.16,.74,-.35), Vector3(.15,.306,-.49))
+						passenger.get_node("Saav rear legs").show()
+			elif vehicle_index == ELECTRIC_SEDAN:
+				for seat in [-1, 0, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .51
+						passenger.position = Vector3(seat*.40, .508, -.770) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Teslo rear legs", Vector3(.16,.74,-.35), Vector3(.15,.404,-.49))
+						passenger.get_node("Teslo rear legs").show()
+			elif vehicle_index == VOVLO_434:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .48
+						passenger.position = Vector3(side*.287, .689, -.684) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Vovlo rear legs", Vector3(.16,.74,-.35), Vector3(.15,.184,-.49))
+						passenger.get_node("Vovlo rear legs").show()
+			elif vehicle_index == CLASSIC_CRUISER:
+				for seat in [Vector3(0,.635,.172), Vector3(-.43,.637,-.725),
+						Vector3(0,.637,-.725), Vector3(.43,.637,-.725)]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						var rear_row: bool = seat.z < 0.0
+						passenger.scale = Vector3.ONE * (.50 if rear_row else .55)
+						passenger.position = seat - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Cruiser bench legs", Vector3(.16,.76,-.35), Vector3(.15,.509 if rear_row else .531,-.49))
+						passenger.get_node("Cruiser bench legs").show()
+			elif vehicle_index in [1, SCHOOL_CAR]:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .48
+						passenger.position = Vector3(side * .419, 1.088, -1.037) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "BWM SUV rear legs",
+							Vector3(.16,.75,-.33), Vector3(.15,.342,-.46))
+						passenger.get_node("BWM SUV rear legs").show()
+			elif vehicle_index == MAYBAR:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						_pose_maybar_rear_passenger(_add_seated_occupant(group, vehicle, Vector3.ZERO, false, false), side)
+			elif vehicle_index == SYBERTRAK:
+				for seat in [-1, 0, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .53
+						passenger.position = Vector3(seat * .486, .876, -.42) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Sybertrak rear legs", Vector3(.16,.74,-.37), Vector3(.15,.332,-.57))
+						passenger.get_node("Sybertrak rear legs").show()
+			elif vehicle_index == DAM_PICKUP:
+				for seat in [-1, 0, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .54
+						passenger.position = Vector3(seat * .45, 1.104, -.753) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Pickup rear legs",
+							Vector3(.16,.75,-.34), Vector3(.15,.396,-.50))
+						passenger.get_node("Pickup rear legs").show()
+			elif vehicle_index == MULTUM:
+				for seat in [Vector3(0, 1.042, .306), Vector3(-.476, 1.042, -.805),
+						Vector3(0, 1.042, -.805), Vector3(.476, 1.042, -.805)]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .53
+						passenger.position = seat - passenger.basis * Vector3(0, .66, 0)
+						var ankle_y := .28 if seat.z > 0 else .248
+						var ankle_z := -.40 if seat.z > 0 else -.49
+						_build_driving_legs(passenger, "Multum passenger legs",
+							Vector3(.16,.76,-.34), Vector3(.15,ankle_y,ankle_z))
+						passenger.get_node("Multum passenger legs").show()
+			elif vehicle_index == SPORT_SEDAN:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .52
+						passenger.position = Vector3(side * .39, .445, -.683) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "E33 rear legs",
+							Vector3(.16,.75,-.30), Vector3(.15,.38,-.37))
+						passenger.get_node("E33 rear legs").show()
+			elif vehicle_index == CLASSIC_ESTATE:
+				for seat in [-1, 0, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .54
+						passenger.position = Vector3(seat * .40, .517, -.625) - passenger.basis * Vector3(0, .66, 0)
+						# Give the middle rider room on both sides of the raised floor tunnel.
+						var knee_offset := .33 if seat == 0 else .16
+						var ankle_offset := .38 if seat == 0 else .15
+						_build_driving_legs(passenger, "Estate rear legs",
+							Vector3(knee_offset,.75,-.30), Vector3(ankle_offset,.36,-.37))
+						passenger.get_node("Estate rear legs").show()
+			elif vehicle_index == MINI_CABRIO:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						passenger.scale = Vector3.ONE * .51
+						passenger.position = Vector3(side * .38, .585, -.705) - passenger.basis * Vector3(0, .66, 0)
+						_build_driving_legs(passenger, "Mino rear legs", Vector3(.16,.76,-.35), Vector3(.15,.415,-.49))
+						passenger.get_node("Mino rear legs").show()
+			elif vehicle_index == CONTINENTALE:
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var passenger := _add_seated_occupant(group, vehicle, Vector3.ZERO, false, false)
+						var figure_scale := .38
+						passenger.scale = Vector3.ONE * figure_scale
+						var hip := Vector3(side * .365, .522, -.705)
+						passenger.position = hip - passenger.basis * Vector3.UP * .66
+						var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+						var ankle_y := (.316 - hip.y) / figure_scale + .66 + .045 - sole
+						_build_driving_legs(passenger, "Continentale rear legs",
+							Vector3(.16, .73, -.31), Vector3(.15, ankle_y, -.36))
+						passenger.get_node("Continentale rear legs").show()
+			elif vehicle_index in PLAYER_REAR_PASSENGER_CARS:
+				var rear_head := Vector3(absf(front_head.x), front_head.y, front_head.z - 1.0)
+				if vehicle_index == RECOVERY:
+					rear_head = Vector3(.57, 2.304, 1.54)
+				for side in [-1, 1]:
+					if traffic_occupant_random.randf() < .30:
+						var seat_head := rear_head * Vector3(side, 1, 1)
+						var passenger := _add_seated_occupant(group, vehicle, seat_head, false, vehicle_index != 2)
+						if vehicle_index == 2:
+							passenger.scale = Vector3.ONE * .65
+							_fit_fire_crew_occupant(vehicle_model, passenger, true, false)
+						if vehicle_index == RECOVERY:
+							passenger.scale = Vector3.ONE * passenger_scale
+							passenger.position = seat_head - passenger.basis * Vector3(0, 1.635, -.003)
+						if vehicle_index == TAXI:
+							_fit_taxi_passenger_cushion(passenger, vehicle_model, true, side < 0, .42)
 	if group:
 		group.visible = visible_in_cabin
+
+func _fit_continentale_instrument_cluster() -> void:
+	var screen := vehicle_model.find_child("Continentale instrument glass", true, false) as MeshInstance3D
+	var display := Node3D.new()
+	display.name = "Continentale instrument graphics"
+	screen.add_child(display)
+	var bounds := screen.get_aabb()
+	display.position = bounds.get_center() + Vector3.FORWARD * (bounds.size.z * .5 + .003)
+	display.rotation.y = PI
+	continentale_cluster_speed = _station_sign(tr("%d km/h") % 0, Vector3(0, .020, 0),
+		.00074, Color("#edf8fc"), 0, display)
+	continentale_cluster_speed.font_size = 48
+	_size_world_sign(continentale_cluster_speed, .180)
+
+func _fit_coupe_driving_display(screen_name: String, display_name: String, graphic_scale := 1.0) -> void:
+	var screen := vehicle_model.find_child(screen_name, true, false) as MeshInstance3D
+	var panel_finish := _material(Color("#142730"), .54, true)
+	screen.material_override = panel_finish
+	var bezel := screen.get_aabb()
+	var display := Node3D.new()
+	display.name = display_name
+	screen.add_child(display)
+	# The display faces the cabin along the imported screen's local -Z.
+	display.position = bezel.get_center() + Vector3.FORWARD * (bezel.size.z * .5 + .003)
+	display.rotation.y = PI
+	var divider := BoxMesh.new()
+	divider.size = Vector3(.0018, .126 * graphic_scale, .001)
+	var line := MeshInstance3D.new()
+	line.name = "Display divider"
+	line.mesh = divider
+	line.material_override = _material(Color("#42616c"), .67, true)
+	display.add_child(line)
+	dash_speed = _station_sign(tr("%d km/h") % 0, Vector3(-.074 * graphic_scale, 0, .001),
+		.00094 * graphic_scale, Color("#edf8fc"), 0, display)
+	dash_speed.font_size = 48
+	_size_world_sign(dash_speed, .130 * graphic_scale)
+	dash_direction = _station_sign("Stopped", Vector3(.074 * graphic_scale, 0, .001),
+		.00086 * graphic_scale, Color("#def4f7"), 0, display)
+	dash_direction.font_size = 36
+	_size_world_sign(dash_direction, .128 * graphic_scale)
+
 
 func _fit_player_occupant_glazing() -> void:
 	var panes := {
@@ -16634,6 +19651,7 @@ func _fit_player_occupant_glazing() -> void:
 		XC60_POLICE: [["XC60 ceramic white", "Laminated blue grey windshield"]],
 		19: [["Wraparound glazing", "Blue grey safety glass"]],
 		DAM_PICKUP: [["Cab glazing", "Smoked safety glass"]],
+		CHEVRAY_G20: [["Windscreen", "Cab glazing"], ["Cab side glass*", "Cab glazing"]],
 		VOVLO_434: [["Windscreen", "Blue gray window glass"], ["Door window*", "Blue gray window glass"],
 			["Hatch glass", "Blue gray window glass"], ["Rear quarter window*", "Blue gray window glass"]],
 	}
@@ -16679,6 +19697,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	model.rotation.y = PI
 	_localize_road_markings(model, VEHICLE_SCENES_ALL.find(scene_path))
 	actor.add_child(model)
+	EmergencyRoofBar.install(model, scene_path.get_file().get_basename())
 	if scene_path == VEHICLE_SCENES_ALL[PUCH_DAKOTA]:
 		_finish_dakotta_surfaces(model)
 	if scene_path == VEHICLE_SCENES_ALL[REFUSE]:
@@ -16700,6 +19719,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		_fit_rear_plate_lamps(model, false, "Registration plate", true)
 	elif scene_path == VEHICLE_SCENES_ALL[XC60_POLICE]:
 		_fit_police_suv_roof_hardware(model)
+		_fit_police_suv_pedals(model)
 		_fit_rear_plate_lamps(model, false, "Rear registration plate", true)
 	var is_bus := scene_path == VEHICLE_SCENES_ALL[BUS]
 	if is_bus:
@@ -16731,8 +19751,8 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 			beam.spot_range = 21
 			beam.light_color = Color("#fff1dc")
 			beam.distance_fade_enabled = true
-			beam.distance_fade_begin = 32
-			beam.distance_fade_length = 14
+			beam.set_meta(&"adjustable_traffic_headlight", true)
+			_fit_traffic_headlight_range(beam)
 			beam.visible = last_night>.05
 			beam.light_energy = 2.8*maxf(last_night,0.0)
 			actor.add_child(beam)
@@ -16749,13 +19769,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 			traffic_running_lenses.append(finish)
 	var traffic_horn := AudioStreamPlayer3D.new()
 	traffic_horn.bus = &"Traffic and radio"
-	var voice: String = {"cyklist": "bicycle", "a_traktor": "a_traktor", "raggarbil": "raggarbil", "classic_moped": "classic_fastback"}.get(scene_path.get_file().get_basename(), "suv")
-	var emergency_index := VEHICLE_SCENES.find(scene_path)
-	if emergency_index >= 0:
-		voice = HORNS[emergency_index]
-	elif scene_path == VEHICLE_SCENES_ALL[XC60_POLICE]:
-		voice = "police"
-	traffic_horn.stream = load("res://audio/horn_%s.wav" % voice)
+	traffic_horn.stream = load(vehicle_audio.profile(scene_path).horn)
 	traffic_horn.volume_db = -9
 	traffic_horn.unit_size = 5
 	traffic_horn.max_distance = 45
@@ -16785,6 +19799,11 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	traffic_data.append({"pedals":pedals,"mass_kg": Mass.for_model(scene_path), "tractor":is_a_tractor, "horn":traffic_horn, "horn_wait":0.0, "queue_honk":false, "actor": actor, "model": model, "direction": direction, "cruise": speed_value, "wheels": _rig_wheels(model), "brake_lens": _brake_lens(model),
 		"speed": speed_value, "length": half_size.y,
 		"width": half_size.x, "turn_signals": turn_signals})
+	if not is_bicycle:
+		var origins: Array[Vector3] = [Vector3(-half_size.x*.65,.8,-half_size.y-.03),Vector3(half_size.x*.65,.8,-half_size.y-.03)]
+		var index := VEHICLE_SCENES_ALL.find(scene_path)
+		traffic_data.back()["complaint_beams"] = _add_emergency_high_beams(actor,model,index,origins)
+		traffic_data.back()["complaint_flash"] = HeadlightFlash.new()
 	return actor
 
 func _traffic_turn_intent(route: Curve3D, distance: float, direction: float, right: Vector3, preview: float) -> float:
@@ -16860,11 +19879,24 @@ func _vehicle_overlap_depth(obstacle: AABB, extent: Vector2, orientation: Basis)
 	var depth := minf(dx, dz)
 	if depth <= 0: return 0
 	var offset := obstacle.get_center() - center
-	for axis: Vector3 in [orientation.x, orientation.z]:
-		var half_span := (absf(axis.x)*obstacle.size.x + absf(axis.z)*obstacle.size.z)*.5
-		var reach := player_half_size.x if axis == orientation.x else player_half_size.y
-		depth = minf(depth, reach + half_span - absf(offset.dot(axis)))
+	var across := orientation.x
+	var along := orientation.z
+	var half_width := (absf(across.x) * obstacle.size.x + absf(across.z) * obstacle.size.z) * .5
+	var half_length := (absf(along.x) * obstacle.size.x + absf(along.z) * obstacle.size.z) * .5
+	depth = minf(depth, player_half_size.x + half_width - absf(offset.dot(across)))
+	depth = minf(depth, player_half_size.y + half_length - absf(offset.dot(along)))
 	return maxf(0, depth)
+
+func _dozer_sweep_bounds(motion: Vector3, padding: float) -> Rect2:
+	var across := ambulance.global_basis.x
+	var along := ambulance.global_basis.z
+	var center := ambulance.global_position + along * ((rear_reach - front_reach) * .5)
+	var half_length := (front_reach + rear_reach) * .5
+	var half_span := Vector2(absf(across.x), absf(across.z)) * player_half_size.x \
+		+ Vector2(absf(along.x), absf(along.z)) * half_length
+	var start := Vector2(center.x, center.z)
+	var shift := Vector2(motion.x, motion.z)
+	return Rect2(start.min(start + shift) - half_span, half_span * 2.0 + shift.abs()).grow(padding)
 
 func _dozer_obstacle_contact(obstacle: AABB, motion: Vector3) -> float:
 	var distance := motion.length()
@@ -16915,18 +19947,13 @@ func _semitrailer_hits_obstacle(displacement: Vector3, obstacles: Array[AABB]) -
 	var footprint := Rect2(Vector2(next.position.x, next.position.z), Vector2(next.size.x, next.size.z))
 	if not limits.encloses(footprint):
 		return true
-	var candidates := obstacles.duplicate()
-	for trunk in trunks:
-		candidates.append(AABB(Vector3(trunk.x-trunk.y,-2,trunk.z-trunk.y),Vector3(2*trunk.y,6,2*trunk.y)))
-	for span in OPEN_WATER:
-		var west := SOUTH_BASIN.position.x if span.x >= SOUTH_BASIN.position.y else CANAL_BOUNDS.position.x
-		candidates.append(AABB(Vector3(west,-2,span.x), Vector3(CANAL_BOUNDS.end.x-west,5,span.y-span.x)))
-	for obstacle in candidates:
-		if not next.intersects(obstacle):
-			continue
-		var overlap := semitrailer.overlap_depth(next_pose, obstacle)
-		if overlap > .00001 and overlap > semitrailer.overlap_depth(semitrailer.last_pose, obstacle) + .00001:
-			return true
+	for obstacle_list: Array[AABB] in [obstacles, trailer_terrain_obstacles]:
+		for obstacle: AABB in obstacle_list:
+			if not next.intersects(obstacle):
+				continue
+			var overlap := semitrailer.overlap_depth(next_pose, obstacle)
+			if overlap > .00001 and overlap > semitrailer.overlap_depth(semitrailer.last_pose, obstacle) + .00001:
+				return true
 	for item in traffic_data:
 		if not next.intersects(_traffic_bounds(item)):
 			continue
@@ -16959,7 +19986,7 @@ func _player_extent() -> Vector2:
 
 func _player_emergency_response() -> bool:
 	return mode == "playing" and ambulance.visible and not walker.visible and not boating and tram_mode == 0 and not operating_excavator \
-		and (((vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV]) and (lights_on or sound_on)) \
+		and (((vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR]) and (lights_on or sound_on)) \
 			or (vehicle_index == LADDER_TRUCK and lights_on))
 
 func _responding_road_vehicles() -> Array[Node3D]:
@@ -16971,9 +19998,9 @@ func _responding_road_vehicles() -> Array[Node3D]:
 			responding.append(item.actor)
 	return responding
 
-func _emergency_yield(item: Dictionary, responding: Array[Node3D]) -> float:
+func _emergency_yield(item: Dictionary, responding: Array[Node3D], in_junction: bool) -> float:
 	var actor: Node3D = item.actor
-	if street_signals.vehicle_in_junction(_traffic_bounds(item)):
+	if in_junction:
 		item.yield_target = 0.0
 		return INF
 	var forward := -actor.basis.z
@@ -17038,12 +20065,14 @@ func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AA
 		if _shore_overlap(span, position, extent) > .01:
 			return false
 	var bounds := AABB(position - Vector3(extent.x, .3, extent.y), Vector3(extent.x * 2, 2.0, extent.y * 2))
-	for obstacle in _road_obstacles(parked_bounds, actor):
+	var sweep := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
+	for obstacle in _road_obstacles(parked_bounds, actor, sweep):
 		if bounds.intersects(obstacle):
 			return false
 	if walker.visible and bounds.grow(.35).has_point(walker.position):
 		return false
-	for trunk in trunks:
+	for index: int in _trunk_slots_in_area(sweep):
+		var trunk := trunks[index]
 		var tree := Vector3(trunk.x, position.y, trunk.z)
 		if bounds.grow(trunk.y).has_point(tree):
 			return false
@@ -17066,10 +20095,13 @@ func _visible_parked_bounds() -> Array[AABB]:
 			bounds.append(_parked_bounds(i))
 	return bounds
 
-func _junction_vehicle_obstacles(exclude: Node3D, parked_bounds: Array[AABB]) -> Array[AABB]:
-	var bounds: Array[AABB] = []
+func _junction_vehicle_obstacles(exclude: Node3D, parked_bounds: Array[AABB],
+		traffic_slots: Dictionary[Node3D, int] = {}) -> Array[AABB]:
+	var bounds: Array[AABB] = heavy_recovery.traffic_bounds(exclude==ambulance)
 	for item in traffic_data:
-		if item.actor != exclude:
+		if item.actor != exclude and item.actor.is_visible_in_tree():
+			if exclude == null:
+				traffic_slots[item.actor] = bounds.size()
 			bounds.append(_traffic_bounds(item))
 	bounds.append_array(parked_bounds)
 	if ambulance != exclude and ambulance.visible:
@@ -17082,7 +20114,7 @@ func _junction_vehicle_obstacles(exclude: Node3D, parked_bounds: Array[AABB]) ->
 		bounds.append(_crash_tow_footprint(tow_position, tow_position))
 	return bounds
 
-func _update_traffic(delta: float) -> void:
+func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if vehicle_index != BUS or walker.visible or free_drive:
 		bus_merge_time = 0
 		bus_departure_pending = false
@@ -17096,7 +20128,11 @@ func _update_traffic(delta: float) -> void:
 			turn = steering
 			if bus_merge_time > 0 and speed >= -.12 and absf(turn) < .12:
 				turn = -1.0
+		var before := driven_turn_signals.visible_direction
 		driven_turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
+		if mode == "playing" and not paused and driven_turn_signals.direction != 0 \
+				and driven_turn_signals.visible_direction != before:
+			vehicle_audio.play_indicator_click(self, driven_turn_signals.visible_direction != 0)
 	if not operating_excavator:
 		excavator_turn_signals.advance(0.0, delta, false)
 	var weather_pace := 1.0-.12*weather.wet-.23*weather.snow
@@ -17106,32 +20142,56 @@ func _update_traffic(delta: float) -> void:
 		waited_at_red = false
 		waiting_after_green = false
 	else:
-		var red_gap := street_signals.red_clearance(ambulance.position, -ambulance.basis.z, front_reach, true, true)
-		var signal_gap := street_signals.red_clearance(ambulance.position, -ambulance.basis.z, front_reach, false, true)
-		waiting_after_green = signal_gap > 1.0 and (waited_at_red or waiting_after_green)
-		waited_at_red = red_gap <= 1.0 or (waited_at_red and signal_gap <= 1.0)
-	var pedestrians: Array = [walker, passenger, arriving_passenger, waiting_medic, marina_recipient, square_neighbour, crossing_pedestrian, shoe_owner, cat_owner]
+		var position := ambulance.position
+		var heading := -ambulance.basis.z
+		var red_gap := street_signals.red_clearance(position, heading, front_reach, true, true)
+		if red_gap <= 1.0:
+			waited_at_red = true
+			waiting_after_green = false
+		elif waited_at_red or waiting_after_green:
+			# Amber matters only after the player has stopped for this signal.
+			var signal_gap := street_signals.red_clearance(position, heading, front_reach, false, true)
+			waiting_after_green = signal_gap > 1.0
+			waited_at_red = waited_at_red and signal_gap <= 1.0
+	var pedestrians: Array[Node3D] = [passenger, arriving_passenger, waiting_medic, marina_recipient,
+		square_neighbour, crossing_pedestrian, shoe_owner, cat_owner]
 	pedestrians.append_array(bus_companions)
 	pedestrians.append_array(clinic_fire_team)
 	for entry in walker_data:
 		pedestrians.append(entry.actor)
-	pedestrians = pedestrians.filter(func(person: Node3D): return person.is_visible_in_tree())
+	var pedestrian_positions := PackedVector3Array()
+	for person in pedestrians:
+		if person.is_visible_in_tree():
+			pedestrian_positions.append(person.position)
+	var walker_visible := walker.is_visible_in_tree()
+	var walker_position := walker.position
+	var walker_projected := walker_position + walking_velocity * .8
 	var responding := _responding_road_vehicles()
 	var parked_bounds := _visible_parked_bounds()
 	parked_bounds.append_array(bucket_jobs.support_clearances)
-	var rail_bodies := tram.rail_bounds()
+	if rail_bodies.is_empty():
+		rail_bodies = tram.rail_bounds()
+	var occupied_rail := street_signals.occupied_rail_crossings(rail_bodies)
 	var blocked_by := {}
+	var junction_slots: Dictionary[Node3D, int] = {}
+	var junction_obstacles := _junction_vehicle_obstacles(null, parked_bounds, junction_slots)
+	var queue_blocker: Array[AABB] = []
 	for item in traffic_data:
 		var actor: Node3D = item.actor
+		var junction_slot: int = junction_slots.get(actor, -1)
 		if item.get("junction_reverse", 0.0) > 0.0:
 			_back_traffic_out(item, delta, parked_bounds, rail_bodies)
+			if junction_slot >= 0:
+				junction_obstacles[junction_slot] = _traffic_bounds(item)
 			continue
 		var emergency: bool = item.get("emergency", false)
 		var clearance := street_signals.red_clearance(actor.position, -actor.basis.z, float(item.length), false, false, emergency) + 1.0
 		if not emergency:
-			clearance = minf(clearance, _emergency_yield(item, responding))
+			var bounds := junction_obstacles[junction_slot] if junction_slot >= 0 else _traffic_bounds(item)
+			var in_junction := street_signals.vehicle_in_junction(bounds)
+			clearance = minf(clearance, _emergency_yield(item, responding, in_junction))
 			var emergency_pull_over: bool = item.yield_target > 0.0
-			if player_driving and not emergency_pull_over and not street_signals.vehicle_in_junction(_traffic_bounds(item)):
+			if player_driving and not emergency_pull_over and not in_junction:
 				var offset := float(item.get("yield_offset", 0.0))
 				var preferred_side := -1.0 if offset < -.001 else 1.0
 				item.yield_target = _player_avoidance_offset(item, player_size, preferred_side)
@@ -17142,10 +20202,24 @@ func _update_traffic(delta: float) -> void:
 				_move_traffic_yield(item, delta, parked_bounds)
 			if emergency_pull_over and float(item.get("yield_offset", 0.0)) > .001:
 				clearance = minf(clearance, 1.0)
-		var queue_gap := street_signals.junction_queue_gap(actor.position, -actor.basis.z, float(item.length),
-			2.0 * float(item.length), float(item.width), _junction_vehicle_obstacles(actor, parked_bounds), item.route, float(item.distance), emergency)
-		queue_gap = minf(queue_gap, street_signals.road_rail_clearance(
-			actor.position, -actor.basis.z, float(item.length), rail_bodies))
+		var queue_gap := INF
+		if street_signals.has_junction_approach(actor.position):
+			var own_bounds := AABB()
+			if junction_slot >= 0:
+				own_bounds = junction_obstacles[junction_slot]
+				junction_obstacles.remove_at(junction_slot)
+			queue_gap = street_signals.junction_queue_gap(actor.position, -actor.basis.z, float(item.length),
+				2.0 * float(item.length), float(item.width), junction_obstacles,
+				item.route, float(item.distance), emergency, queue_blocker)
+			# Keep obstacle order stable when multiple vehicles block the same exit.
+			if junction_slot >= 0:
+				junction_obstacles.insert(junction_slot, own_bounds)
+		else:
+			queue_blocker.clear()
+		var rail_gap := street_signals.occupied_rail_clearance(actor.position, -actor.basis.z, float(item.length), occupied_rail)
+		if rail_gap <= queue_gap:
+			queue_blocker.clear()
+		queue_gap = minf(queue_gap, rail_gap)
 		clearance = minf(clearance, queue_gap + 1.0)
 		var pose := actor.transform
 		var reach := float(item.length)
@@ -17167,6 +20241,12 @@ func _update_traffic(delta: float) -> void:
 			if other.tractor and gap < 8.0 and actor.basis.z.dot(other.actor.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
 				if street_signals.red_clearance(other.actor.position, -other.actor.basis.z, other.length) > 1.5:
 					tractor_gap = minf(tractor_gap, gap)
+			if not queue_blocker.is_empty() and queue_gap <= .1 and queue_gap + 1.0 < blocking_gap:
+				var other_slot: int = junction_slots.get(other_actor, -1)
+				var other_bounds := junction_obstacles[other_slot] if other_slot >= 0 else _traffic_bounds(other)
+				if other_bounds == queue_blocker[0]:
+					blocking_actor = other_actor if float(other.speed) < .1 else null
+					blocking_gap = queue_gap + 1.0
 			if gap <= 1.1 and gap < blocking_gap:
 				blocking_actor = other_actor if float(other.speed) < .1 else null
 				blocking_gap = gap
@@ -17190,12 +20270,13 @@ func _update_traffic(delta: float) -> void:
 			if bus_merge_time > 0 and speed >= -.12 and driven_turn_signals.direction < 0 and actor.basis.z.dot(ambulance.basis.z) > .85 and ambulance.to_local(actor.position).z > player_half_size.y:
 				var merge_center := ambulance.position-ambulance.basis.x*2.0
 				clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, merge_center,player_size)-3.0)
-		for bounds in parked_bounds:
-			clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, bounds.get_center(),Vector2(bounds.size.x,bounds.size.z)*.5))
-		for person: Node3D in pedestrians:
-			clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, person.position,Vector2(.45,.45)))
-			if person==walker:
-				clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, person.position+walking_velocity*.8,Vector2(.45,.45)))
+		clearance = _parked_traffic_clearance(pose, reach, half_width, parked_bounds, clearance)
+		if walker_visible:
+			# A bicycle fits beside the player at the cycle lane edge.
+			var walker_extent := Vector2(.36, .36) if item.get("pedals") != null else Vector2(.45, .45)
+			clearance = minf(clearance, _forward_traffic_gap(pose, reach, half_width, walker_position, walker_extent))
+			clearance = minf(clearance, _forward_traffic_gap(pose, reach, half_width, walker_projected, walker_extent))
+		clearance = _pedestrian_traffic_clearance(pose, reach, half_width, pedestrian_positions, clearance)
 		if emergency:
 			item.siren_traffic_gap = minf(siren_traffic_gap, player_gap)
 		var held_by_tractor := tractor_gap <= clearance and tractor_gap < 8.0
@@ -17204,6 +20285,7 @@ func _update_traffic(delta: float) -> void:
 			item.horn_wait += delta
 			if item.horn_wait >= 2.0:
 				item.horn.play()
+				if item.has("complaint_flash"): item.complaint_flash.request(8.0)
 				item.queue_honk = true
 				item.horn_wait = 0.0
 		else:
@@ -17215,6 +20297,10 @@ func _update_traffic(delta: float) -> void:
 		var target := minf(float(item.cruise)*weather_pace, free_space * .95*weather_pace)
 		if free_space < 0.1:
 			target = 0
+		if item.has("arrival_distance"):
+			var arrival_left := maxf(0.0, float(item.arrival_distance) - float(item.distance))
+			target = minf(target, sqrt(7.0 * arrival_left))
+			free_space = minf(free_space, arrival_left)
 		var previous_speed := float(item.speed)
 		var snow_under_wheels := 0.0
 		var grit_coverage := 0.0
@@ -17246,10 +20332,14 @@ func _update_traffic(delta: float) -> void:
 		if item.brake_lens:
 			var braking := float(item.speed) < previous_speed - .0001 or target == 0.0
 			_set_rear_lights(item.brake_lens, braking)
-		_roll_wheels(item.wheels, travel, -actor.global_basis.z)
+		if travel != 0.0:
+			_roll_wheels(item.wheels, travel, -actor.global_basis.z)
 		if item.get("pedals"): item.pedals.advance(travel)
 		item.distance = fposmod(float(item.distance)+travel,item.route.get_baked_length())
 		_place_traffic(item)
+		# Later drivers must see the vehicle's latest position in this update.
+		if junction_slot >= 0:
+			junction_obstacles[junction_slot] = _traffic_bounds(item)
 		var turn := _traffic_turn_intent(item.route, item.distance, 1.0, actor.basis.x, clampf(float(item.cruise) * 2.0, 6.0, 16.0))
 		item.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 	_clear_traffic_cycle(blocked_by, parked_bounds, rail_bodies, delta)
@@ -17259,11 +20349,29 @@ func _clear_traffic_cycle(blocked_by: Dictionary, parked_bounds: Array[AABB], ra
 		return
 	for item in traffic_data:
 		var actor: Node3D = item.actor
-		var first: Node3D = blocked_by.get(actor)
-		var second: Node3D = blocked_by.get(first)
-		var cyclic: bool = second != null and blocked_by.get(second) == actor
+		var blocker: Node3D = blocked_by.get(actor)
+		# Follow the blocking chain. A queue feeding another cycle must not back out.
+		for _step in range(1, blocked_by.size()):
+			if blocker == null or blocker == actor:
+				break
+			blocker = blocked_by.get(blocker)
+		var cyclic := blocker == actor
 		item.junction_wait = float(item.get("junction_wait", 0.0)) + delta if cyclic else 0.0
-		if item.junction_wait < 2.0 or not street_signals.vehicle_in_junction(_traffic_bounds(item)):
+		if item.junction_wait < 2.0:
+			continue
+		var member := actor
+		var inside_junction := false
+		for _step in blocked_by.size():
+			for participant in traffic_data:
+				if participant.actor == member and street_signals.vehicle_in_junction(_traffic_bounds(participant)):
+					inside_junction = true
+					break
+			if inside_junction:
+				break
+			member = blocked_by[member]
+			if member == actor:
+				break
+		if not inside_junction:
 			continue
 		if _traffic_can_reverse(item, 6.0, parked_bounds, rail_bodies):
 			item.junction_reverse = 6.0
@@ -17286,15 +20394,11 @@ func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[
 	var actor: Node3D = item.actor
 	var route: Curve3D = item.route
 	var length := route.get_baked_length()
-	var obstacles := _junction_vehicle_obstacles(actor, _road_obstacles(parked_bounds, actor))
-	obstacles.append_array(rail_bodies)
-	for trunk: Vector3 in trunks:
-		var radius := trunk.y
-		obstacles.append(AABB(Vector3(trunk.x - radius, -2.0, trunk.z - radius), Vector3(radius * 2.0, 6.0, radius * 2.0)))
-	if walker.visible:
-		obstacles.append(AABB(walker.position - Vector3(.35, 1, .35), Vector3(.7, 3, .7)))
 	var half := _traffic_extent(item) + Vector2.ONE * .12
 	var previous := actor.position
+	var sweeps: Array[AABB] = []
+	var search_bounds := Rect2()
+	var play_bounds := _play_bounds()
 	var samples := maxi(1, ceili(travel / .4))
 	for index in range(1, samples + 1):
 		var distance := fposmod(float(item.distance) - travel * index / samples, length)
@@ -17307,14 +20411,25 @@ func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[
 		point.y = _surface_height(point.x, point.z)
 		var swept := AABB(point - Vector3(half.x, .2, half.y), Vector3(half.x * 2, 2, half.y * 2))
 		swept = swept.merge(AABB(previous - Vector3(half.x, .2, half.y), swept.size))
-		if not _play_bounds().encloses(Rect2(swept.position.x, swept.position.z, swept.size.x, swept.size.z)):
+		var footprint := Rect2(swept.position.x, swept.position.z, swept.size.x, swept.size.z)
+		if not play_bounds.encloses(footprint):
 			return false
 		for span: Vector2 in OPEN_WATER:
 			if _shore_overlap(span, point, half) > .01:
 				return false
-		if obstacles.any(func(bounds: AABB): return bounds.intersects(swept)):
-			return false
+		search_bounds = footprint if sweeps.is_empty() else search_bounds.merge(footprint)
+		sweeps.append(swept)
 		previous = point
+	var obstacles := _junction_vehicle_obstacles(actor, _road_obstacles(parked_bounds, actor, search_bounds))
+	obstacles.append_array(rail_bodies)
+	for index: int in _trunk_slots_in_area(search_bounds):
+		obstacles.append(trunk_bounds[index])
+	if walker.visible:
+		obstacles.append(AABB(walker.position - Vector3(.35, 1, .35), Vector3(.7, 3, .7)))
+	for swept in sweeps:
+		for bounds in obstacles:
+			if bounds.intersects(swept):
+				return false
 	return true
 
 # Centre of the channel between the bent fingers and thumb in GrippingHand.obj.
@@ -17482,13 +20597,13 @@ func _build_pedestrians() -> void:
 	var shopping_bag := _make_grocery_bag(shopper_hand)
 	shopping_bag.rotation.y = PI*.5
 	shopping_bag.position = PALM_GRIP - shopping_bag.basis*Vector3(0,.410,-.096)
-	_make_walker("Scooter neighbour",-36.0,-7.22,1.0,Color("#c78653"),Color("#424957"))
+	_make_walker("Scooter neighbour",-36.0,-3.65,-1.0,Color("#c78653"),Color("#424957"))
 	var neighbour: Dictionary = walker_data.back()
 	var local_scooter := Scooter.new()
 	neighbour.actor.add_child(local_scooter)
 	local_scooter.update_lights(maxf(last_night, 0.0))
 	_animate_steps(neighbour.actor,0.0,1.0)
-	local_scooter.mount(neighbour.actor)
+	local_scooter.mount(self, neighbour.actor)
 	neighbour.scooter = local_scooter
 	neighbour.stretch = Vector2(-43,-8)
 	neighbour.speed = 2.9
@@ -17548,6 +20663,20 @@ func _build_pedestrians() -> void:
 		resident.stretch = Vector2(start_x+9,start_x+81)
 		resident.workshop_driveway = is_equal_approx(pavement_z, 6.7) and STATION_DROP.x > resident.stretch.x and STATION_DROP.x < resident.stretch.y
 		resident.actor.position.y = _foot_height(start_x+27+i*4,pavement_z)
+
+	# Keep the quay's landward lane free of the railing and the stair opening.
+	for i in 3:
+		var z := -31.0 + i * 4.0
+		var x := 89.65 + float(i % 2) * 1.1
+		var coat: Color = [Color("#446e84"), Color("#8c5946"), Color("#63815d")][i]
+		_make_walker("Quay neighbour %d" % (i + 1), x, z, 1, coat, Color("#414753"))
+		var resident: Dictionary = walker_data.back()
+		var person: Node3D = resident.actor
+		resident.quay_route = true
+		resident.stretch = [Vector2(-36, -28), Vector2(-36, -18), Vector2(-26, -18)][i]
+		resident.speed = 1.25
+		person.rotation.y = PI
+		person.position.y = _foot_height(x, z)
 
 	_build_lost_umbrella()
 	_build_birthday_delivery()
@@ -18231,6 +21360,11 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 	person.add_child(aid)
 	var wheels: Array[Node3D] = []
 	var pieces := aid.find_children("*","MeshInstance3D",true,false)
+	var solid_rollator := scene.resource_path == "res://environment/rullator.glb"
+	var tyre_finish := ShaderMaterial.new()
+	tyre_finish.shader = preload("res://environment/stroller_tyre.gdshader")
+	tyre_finish.set_shader_parameter("solid_wheel", solid_rollator)
+	var rollator_rim := _material(Color("#30363a"), .68)
 	for tyre: MeshInstance3D in pieces:
 		if not str(tyre.name).begins_with("Tyre"): continue
 		var axle := Node3D.new()
@@ -18241,16 +21375,19 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		for piece: MeshInstance3D in pieces:
 			if piece == tyre or ((str(piece.name).begins_with("Wheel dish") or str(piece.name).begins_with("Hub")) and piece.global_position.distance_to(axle.global_position)<.06):
 				piece.reparent(axle,true)
-		var valve_offset := .025 if scene.resource_path == "res://environment/barnvagn.glb" else .039
-		var valve_x := signf(axle.position.x)*valve_offset
-		_make_box("Valve stem",Vector3(.015,.025,.012),Vector3(valve_x,axle.position.y*.73,0),Color("#393631"),false,axle)
+				if solid_rollator and (str(piece.name).begins_with("Wheel dish") or str(piece.name).begins_with("Hub casting")):
+					piece.material_override = rollator_rim
+		tyre.set_surface_override_material(0, tyre_finish)
+		if not solid_rollator:
+			var valve_x := signf(axle.position.x) * .025
+			_make_box("Valve stem",Vector3(.015,.025,.012),Vector3(valve_x,axle.position.y*.73,0),Color("#393631"),false,axle)
 		wheels.append(axle)
 	neighbour.wheels = wheels
 	neighbour.speed = pace
 	neighbour.stretch = stretch
 	neighbour.pushing = true
 	person.set_meta("aid_right_grip", right_grip)
-	if scene.resource_path == "res://environment/rullator.glb":
+	if solid_rollator:
 		person.set_meta("aid_grip_pitch", -atan2(.08,.10))
 		_fit_rollator_brakes(aid)
 		_finish_rollator_bag(aid)
@@ -18276,10 +21413,7 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 				grip_rubber.roughness = .83
 			grip.material_override = grip_rubber
 	elif scene.resource_path == "res://environment/barnvagn.glb":
-		var tyre_finish := ShaderMaterial.new()
-		tyre_finish.shader = preload("res://environment/stroller_tyre.gdshader")
-		for tyre: MeshInstance3D in aid.find_children("Tyre*", "MeshInstance3D", true, false):
-			tyre.set_surface_override_material(0, tyre_finish)
+		neighbour.stroller = aid
 		var canopy := aid.find_child("Curved fabric canopy", true, false) as MeshInstance3D
 		var cloth := canopy.get_active_material(0).duplicate() as StandardMaterial3D
 		preload("res://art/surfaces/model_finish.gd").apply(cloth, "jacket_ripstop")
@@ -18290,6 +21424,10 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		var basket_cloth := _material(Color("#51595c"), .91, false, "weave")
 		basket_cloth.uv2_scale = Vector3.ONE * 5.0
 		basket.set_surface_override_material(0, basket_cloth)
+		var net := ShaderMaterial.new()
+		net.shader = preload("res://environment/stroller_basket.gdshader")
+		for panel: MeshInstance3D in aid.find_children("Basket mesh*", "MeshInstance3D", true, false):
+			panel.set_surface_override_material(0, net)
 		var binding := _material(Color("#394446"), .88, false, "avatar_jacket_twill")
 		for hem: MeshInstance3D in aid.find_children("Basket * hem*", "MeshInstance3D", true, false):
 			hem.set_surface_override_material(0, binding)
@@ -18540,6 +21678,29 @@ func _stamp_snow_step(shoe: Node3D, left: bool) -> void:
 
 const AvatarDetails = preload("res://characters/avatar_details.gd")
 
+var walker_ear_mesh: ArrayMesh
+var walker_neck_mesh: ArrayMesh
+var walker_hip_mesh: ArrayMesh
+
+func _build_walker_primitive_meshes() -> void:
+	var ear := SphereMesh.new()
+	ear.radius = .17
+	ear.height = .34
+	walker_ear_mesh = _walker_primitive_with_lods(ear)
+	var neck := CylinderMesh.new()
+	neck.top_radius = .049
+	neck.bottom_radius = .065
+	neck.height = .113
+	walker_neck_mesh = _walker_primitive_with_lods(neck)
+	var hips := SphereMesh.new()
+	walker_hip_mesh = _walker_primitive_with_lods(hips)
+
+func _walker_primitive_with_lods(source: PrimitiveMesh) -> ArrayMesh:
+	var imported := ImporterMesh.new()
+	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays())
+	imported.generate_lods(60.0, 0.0, [])
+	return imported.get_mesh()
+
 func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color) -> void:
 	var person := Node3D.new()
 	person.name = label
@@ -18559,7 +21720,7 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	torso.add_child(preload("res://characters/JacketTrim.glb").instantiate())
 	# Portrait meshes share a local origin at the centre of the face.
 	var head_origin := Vector3(0, 1.635, -.003)
-	var is_avatar := label in ["Player on foot", "Helmsperson", "SUV driver"]
+	var is_avatar := label in ["Player on foot", "Helmsperson", "SUV driver", "Combine driver"]
 	if is_avatar:
 		AvatarDetails.add_jacket_details(torso)
 		var yoke: Node3D = preload("res://characters/JacketYoke.glb").instantiate()
@@ -18612,12 +21773,13 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	hair.scale = face_scale
 	hair.material_override = _material(hair_colours[variant], .85)
 	person.add_child(hair)
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = .17
-	head_mesh.height = .34
+	if walker_ear_mesh == null:
+		_build_walker_primitive_meshes()
+	var detail_bias := 1.0 if is_avatar else .5
 	for side in [-1, 1]:
 		var ear := MeshInstance3D.new()
-		ear.mesh = head_mesh
+		ear.mesh = walker_ear_mesh
+		ear.lod_bias = detail_bias
 		ear.scale = Vector3(.076, .165, .099) * face_scale
 		ear.rotation.x = -.15
 		ear.position = head_origin + Vector3(side * .103, -.007, .010) * face_scale
@@ -18626,17 +21788,14 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		if is_avatar:
 			AvatarDetails.add_ear_details(ear, side, complexion[variant])
 	var neck := MeshInstance3D.new()
-	var neck_mesh := CylinderMesh.new()
-	neck_mesh.top_radius = .049
-	neck_mesh.bottom_radius = .065
-	neck_mesh.height = .113
-	neck.mesh = neck_mesh
+	neck.mesh = walker_neck_mesh
+	neck.lod_bias = detail_bias
 	neck.position = head_origin + Vector3(0, -.146, .014) * face_scale
 	neck.material_override = skin
 	person.add_child(neck)
 	# The portrait includes neutral lips. This anchor locates the animated smile.
 	var lip := MeshInstance3D.new()
-	lip.mesh = head_mesh
+	lip.mesh = walker_ear_mesh
 	lip.position = head_origin + Vector3(0, -.065, -.115) * face_scale
 	lip.material_override = _material(Color("#995f51"))
 	lip.hide()
@@ -18644,10 +21803,8 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	person.set_meta("lip", lip)
 	var hips := MeshInstance3D.new()
 	hips.name = "TrouserSeat"
-	var seat_mesh := SphereMesh.new()
-	seat_mesh.radius = .5
-	seat_mesh.height = 1.0
-	hips.mesh = seat_mesh
+	hips.mesh = walker_hip_mesh
+	hips.lod_bias = detail_bias
 	hips.scale = Vector3(.355,.244,.232)
 	hips.position = Vector3(0,.762,.009)
 	hips.material_override = _material(trousers,.94, false, "denim_fabric_04")
@@ -18864,8 +22021,12 @@ func _reward_foot_quest(cell: int) -> void:
 	_refresh_ui()
 
 func _greet_nearby_player(person: Node3D) -> void:
-	var nearby := person.is_visible_in_tree() and walker.visible and walker.position.distance_to(person.position)<2.9
-	if nearby and not person.get_meta("greeted",false) and greeting_timer==0:
+	if person.get_meta(&"greeted", false):
+		if walker.position.distance_squared_to(person.position) > 64.0:
+			person.remove_meta(&"greeted")
+		return
+	if walker.visible and greeting_timer == 0 and person.is_visible_in_tree() \
+			and walker.position.distance_squared_to(person.position) < 2.9 * 2.9:
 		var index := greeting_number % 3
 		var clip: String = ["hello", "how_are_you", "hi_there"][index]
 		var phrase: String = ["Hello!", "How are you?", "Hi there!"][index]
@@ -18874,9 +22035,7 @@ func _greet_nearby_player(person: Node3D) -> void:
 			phrase = "The ducks voted. They love your jacket!"
 		greeting_number += 1
 		_say(person, phrase, clip)
-		person.set_meta("greeted", true)
-	if walker.position.distance_to(person.position)>8:
-		person.set_meta("greeted", false)
+		person.set_meta(&"greeted", true)
 
 func _update_santa_encounters() -> void:
 	var people := [walker, shoe_owner, cat_owner, crossing_pedestrian, square_neighbour, waiting_medic, marina_recipient, passenger, arriving_passenger] + bus_companions + clinic_fire_team
@@ -18919,12 +22078,12 @@ func _update_small_talk(delta: float) -> void:
 	for i in walker_data.size():
 		var first: Dictionary = walker_data[i]
 		var a: Node3D = first.actor
-		if a == santa or first.has("scooter") or observer.distance_to(a.position) > 16.0: continue
+		if a == santa or first.has("scooter") or first.has("quay_route") or observer.distance_to(a.position) > 16.0: continue
 		for j in range(i+1,walker_data.size()):
 			var second: Dictionary = walker_data[j]
 			var b: Node3D = second.actor
 			var gap := b.position.x-a.position.x
-			if b == santa or second.has("scooter") or first.direction == second.direction or gap*float(first.direction) <= .85: continue
+			if b == santa or second.has("scooter") or second.has("quay_route") or first.direction == second.direction or gap*float(first.direction) <= .85: continue
 			if a.position.distance_to(b.position) > 2.3 or absf(a.position.z-b.position.z) > 1.1: continue
 			chat_pair.assign([a,b])
 			chat_reply = false
@@ -18973,7 +22132,7 @@ func _update_search_hints() -> void:
 		shoe_hint.set_pressed_no_signal(false)
 	shoe_trail.visible = shoe_hint.visible and shoe_hint.button_pressed
 
-func _update_pedestrians(delta: float) -> void:
+func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	_update_boule(delta)
 	_advance_crossing(delta)
 	greeting_timer = maxf(0,greeting_timer-delta)
@@ -19023,6 +22182,10 @@ func _update_pedestrians(delta: float) -> void:
 	var ladder_at_exit := vehicle_index == LADDER_TRUCK and ambulance.visible and absf(speed) < .15 \
 		and absf(ambulance.position.x - STATION_LADDER_BAY.x) < 2.0 \
 		and ambulance.position.z > 8.0 and ambulance.position.z <= STATION_LADDER_BAY.y
+	var parked_bounds := _walker_parked_bounds()
+	var quay_tram_bounds: Array[AABB] = []
+	var car_visible := ambulance.visible
+	var world_to_car := ambulance.global_transform.affine_inverse() if car_visible else Transform3D.IDENTITY
 	for item in walker_data:
 		var person: Node3D = item["actor"]
 		if person == santa:
@@ -19037,18 +22200,20 @@ func _update_pedestrians(delta: float) -> void:
 			if item.has("pet") and item.pet.visible: item.pet.advance(0)
 			continue
 		var direction: float = item["direction"]
-		var heading := -direction * PI * .5
+		var quay_route := item.has("quay_route")
+		var axis := 2 if quay_route else 0
+		var heading := (PI if direction > 0 else 0.0) if quay_route else -direction * PI * .5
 		var previous_heading := person.rotation.y
 		person.rotation.y = rotate_toward(person.rotation.y, heading, delta * 4.8)
 		var alignment := maxf(0.0, cos(person.rotation.y - heading))
 		var next := person.position
-		next.x += direction * float(item.speed) * delta * alignment
+		next[axis] += direction * float(item.speed) * delta * alignment
 		var stretch: Vector2 = item.get("stretch", Vector2(-44,44))
-		if next.x < stretch.x or next.x > stretch.y:
-			next.x = clampf(next.x,stretch.x,stretch.y)
+		if next[axis] < stretch.x or next[axis] > stretch.y:
+			next[axis] = clampf(next[axis], stretch.x, stretch.y)
 			item.direction = -direction
-		var local := ambulance.to_local(next)
-		var blocked := ambulance.visible and absf(local.x) < player_half_size.x+.4 and local.z > -front_reach-.4 and local.z < rear_reach+.4
+		var local := world_to_car * next
+		var blocked := car_visible and absf(local.x) < player_half_size.x+.4 and local.z > -front_reach-.4 and local.z < rear_reach+.4
 		# Clear the driveway if a vehicle and the resident are waiting on each other.
 		var at_workshop := bool(item.get("workshop_driveway", false)) and absf(person.position.x - STATION_DROP.x) < 3.5
 		var at_ladder_exit := ladder_at_exit and absf(person.position.x - STATION_LADDER_BAY.x) < 3.5 \
@@ -19057,31 +22222,66 @@ func _update_pedestrians(delta: float) -> void:
 			item.direction = signf(person.position.x - ambulance.position.x)
 			if is_zero_approx(item.direction):
 				item.direction = -direction
-			var current_local := ambulance.to_local(person.position)
+			var current_local := world_to_car * person.position
 			if absf(local.x) > absf(current_local.x):
 				blocked = false
-		blocked = blocked or not street_signals.pedestrian_may_enter(person.position,next) or _near_parked_vehicle(next,.4)
+		blocked = blocked or not street_signals.pedestrian_may_enter(person.position,next) or _near_parked_vehicle(next, .4, parked_bounds)
 		if item.get("pushing",false):
 			var front := next-person.basis.z*.88
-			var relative := ambulance.to_local(front)
-			blocked = blocked or (ambulance.visible and absf(relative.x)<player_half_size.x+.36 and relative.z > -front_reach-.4 and relative.z < rear_reach+.4)
-			blocked = blocked or _near_parked_vehicle(front,.38)
+			var relative := world_to_car * front
+			blocked = blocked or (car_visible and absf(relative.x)<player_half_size.x+.36 and relative.z > -front_reach-.4 and relative.z < rear_reach+.4)
+			blocked = blocked or _near_parked_vehicle(front, .38, parked_bounds)
 		var distance := 0.0
 		if not blocked:
-			distance = minf(absf(next.x-person.position.x), float(item.speed)*delta)
-			next.y = _foot_height(next.x,next.z)
-			person.position = next
+			var checked_height := next.y
+			next.y = _foot_height(next.x, next.z)
+			if quay_route and quay_tram_bounds.is_empty():
+				quay_tram_bounds = tram.car_bounds(null, rail_bodies)
+			var scooter_blocked: bool = item.has("scooter") \
+				and not item.scooter.riding_surface_clear(self, next, person.rotation.y, person.scale.y)
+			# The earlier .4 m check covers .22 m at the same height, even for tilted cars.
+			if scooter_blocked or (quay_route and not _on_foot_clear(next, parked_bounds, quay_tram_bounds, next.y == checked_height)):
+				item.direction = -direction
+			else:
+				distance = minf(absf(next[axis] - person.position[axis]), float(item.speed) * delta)
+				person.position = next
 		if item.has("scooter"):
 			var turn := -angle_difference(previous_heading, person.rotation.y) / maxf(delta, .00001)
 			item.scooter.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 			item.scooter.roll(distance,person.scale.y,delta)
 			person.position.y = _foot_height(person.position.x,person.position.z) + Scooter.DECK_HEIGHT*person.scale.y
 			continue
+		if item.has("stroller"):
+			_fit_stroller_to_ground(person, item.stroller, item.wheels)
 		if distance > 0 and item.has("wheels"):
 			for axle: Node3D in item.wheels:
 				axle.rotate_x(-distance / float(axle.get_meta("radius")))
 		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU)
 		if item.has("pet") and item.pet.visible: item.pet.advance(distance)
+
+func _fit_stroller_to_ground(person: Node3D, stroller: Node3D, wheels: Array[Node3D]) -> void:
+	var front := INF
+	var rear := -INF
+	for wheel in wheels:
+		var offset := stroller.to_local(wheel.global_position).z
+		front = minf(front, offset)
+		rear = maxf(rear, offset)
+	if rear - front < .01:
+		return
+	var front_point := person.to_global(Vector3(0, 0, front))
+	var rear_point := person.to_global(Vector3(0, 0, rear))
+	var front_height := _foot_height(front_point.x, front_point.z)
+	var rear_height := _foot_height(rear_point.x, rear_point.z)
+	stroller.rotation.x = atan2(clampf(front_height - rear_height, -.13, .13),
+		front_point.distance_to(rear_point))
+	stroller.position.y = 0.0
+	var lift := -INF
+	for wheel in wheels:
+		var center := wheel.global_position
+		var radius := float(wheel.get_meta("radius")) * wheel.global_basis.y.length()
+		lift = maxf(lift, _foot_height(center.x, center.z) + radius - center.y)
+	stroller.position.y = clampf(lift / person.global_basis.y.length(), -.13, .13)
+
 
 func _rig_wheels(model: Node3D) -> Array[Node3D]:
 	var pivots: Array[Node3D] = []
@@ -19095,9 +22295,6 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 			pivots.append(axle)
 	if not pivots.is_empty(): return pivots
 	var exported_wheels := model.find_children("Rolling wheel*", "Node3D", true, false)
-	for wheel in model.find_children("Wheel *", "Node3D", true, false):
-		if wheel.find_child("Rounded touring tire with four drainage grooves*", false, false):
-			exported_wheels.append(wheel)
 	var trailer_hitch := model.find_child("Trailer articulation", true, false)
 	if trailer_hitch:
 		exported_wheels = exported_wheels.filter(func(wheel: Node): return not trailer_hitch.is_ancestor_of(wheel))
@@ -19113,6 +22310,9 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 		wheel.get_parent().add_child(knuckle)
 		knuckle.position = wheel.position
 		wheel.reparent(knuckle)
+		var brake_carrier := wheel.find_child("917 fixed caliper carrier*", false, false)
+		if brake_carrier:
+			brake_carrier.reparent(knuckle)
 		var tire := wheel.find_child("Low profile tire*", false, false) as MeshInstance3D
 		if tire == null:
 			tire = wheel.find_child("Road tire*", false, false) as MeshInstance3D
@@ -19120,6 +22320,8 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 			tire = wheel.find_child("Tire*", false, false) as MeshInstance3D
 		var radius := (tire.transform * tire.get_aabb()).size.y * .5 if tire else knuckle.position.y - .002
 		wheel.set_meta("radius", radius)
+		if brake_carrier and tire:
+			_fit_porsje_tire_marking(wheel, tire, radius, signf(knuckle.position.x))
 		pivots.append(wheel)
 	if not pivots.is_empty(): return pivots
 	var pieces := model.find_children("*", "MeshInstance3D", true, false)
@@ -19159,11 +22361,28 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 		part.reparent(nearest.get_parent() if is_caliper else nearest)
 	return pivots
 
+func _fit_porsje_tire_marking(wheel: Node3D, tire: MeshInstance3D, radius: float, side: float) -> void:
+	var bounds := tire.transform * tire.get_aabb()
+	var marking := Label3D.new()
+	marking.name = "917 tire width"
+	marking.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	# Recover the nominal profile width from the moulded sidewall envelope.
+	marking.text = str(roundi(bounds.size.x * 1000.0 / 1.08))
+	marking.font_size = 48
+	marking.pixel_size = .00039
+	marking.outline_size = 0
+	marking.modulate = Color("#d0c29a")
+	marking.rotation.y = side * PI * .5
+	marking.position = Vector3(side * (bounds.size.x * .5 + .0007), radius * .817, 0)
+	wheel.add_child(marking)
+
 func _wheel_spin_sign(pivot: Node3D, forward: Vector3) -> float:
 	# Positive spin must move the tread at the bottom of the tire opposite the chassis.
 	return -1.0 if pivot.global_basis.x.cross(Vector3.DOWN).dot(forward) > 0.0 else 1.0
 
 func _roll_wheels(pivots: Array[Node3D], distance: float, forward := Vector3.ZERO) -> void:
+	if distance == 0.0:
+		return
 	for pivot in pivots:
 		pivot.rotate_x(_wheel_spin_sign(pivot,forward) * distance / float(pivot.get_meta("radius")))
 
@@ -19223,8 +22442,9 @@ func _set_rear_lights(lens: StandardMaterial3D, braking: bool) -> void:
 		lens.emission_energy_multiplier = energy
 	if lens.has_meta("centre_lamp"):
 		var centre: StandardMaterial3D = lens.get_meta("centre_lamp")
-		centre.emission_enabled = braking
-		if braking:
+		if centre.emission_enabled != braking:
+			centre.emission_enabled = braking
+		if braking and not is_equal_approx(centre.emission_energy_multiplier, 2.4):
 			centre.emission_energy_multiplier = 2.4
 
 func _register_wiper(pivot: Node3D, axis: Vector3, sweep_scale := 1.0) -> void:
@@ -19241,8 +22461,10 @@ func _next_wiper_phase(phase: float, precipitation: float, delta: float) -> floa
 func _advance_wipers(delta: float) -> void:
 	var precipitation := maxf(weather.intensity.x,weather.intensity.y)
 	if is_instance_valid(paving.large_wiper):
-		paving.large_wiper_phase = _next_wiper_phase(paving.large_wiper_phase,precipitation,delta)
-		paving.large_wiper.rotation.z = .64 * (1.0-cos(paving.large_wiper_phase))
+		var next_phase := _next_wiper_phase(paving.large_wiper_phase, precipitation, delta)
+		if next_phase != paving.large_wiper_phase:
+			paving.large_wiper_phase = next_phase
+			paving.large_wiper.rotation.z = .64 * (1.0 - cos(next_phase))
 	if wiper_pivots.is_empty() and shopper_wiper_parts.is_empty(): return
 	if precipitation < .06 and is_zero_approx(wiper_phase): return
 	wiper_phase = _next_wiper_phase(wiper_phase,precipitation,delta)
@@ -19359,6 +22581,21 @@ func _fit_rally_coupe_glazing(model: Node3D) -> void:
 			var finish := pane.get_active_material(surface)
 			if finish != null and finish.resource_name == "Blue-green laminated glazing":
 				pane.set_surface_override_material(surface,rally_coupe_glazing)
+
+func _fit_porsje_glazing(model: Node3D) -> void:
+	var pane := model.find_child("Low 1969 canopy glazing", true, false) as MeshInstance3D
+	if not pane:
+		return
+	if porsje_glazing == null:
+		porsje_glazing = ShaderMaterial.new()
+		porsje_glazing.shader = preload("res://environment/rally_coupe_glazing.gdshader")
+		porsje_glazing.set_shader_parameter("skyline", preload("res://environment/portland_landing_pad.exr"))
+		porsje_glazing.set_shader_parameter("glass_tint", Color("#76929a"))
+		porsje_glazing.set_shader_parameter("glass_opacity", Vector2(.17, .39))
+		porsje_glazing.set_shader_parameter("overcast", weather.cloud_cover)
+	for surface in pane.mesh.get_surface_count():
+		if pane.mesh.surface_get_material(surface).resource_name == "917 clear canopy glass":
+			pane.set_surface_override_material(surface, porsje_glazing)
 
 func _fit_estate_windscreen(model: Node3D) -> void:
 	var pane := model.find_child("Raked windscreen", true, false) as MeshInstance3D
@@ -19758,6 +22995,46 @@ func _finish_pumper_surfaces(model: Node3D) -> void:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			part.set_surface_override_material(0, finishes[pattern])
 
+	_fit_pumper_seat_mounts(model)
+
+func _fit_pumper_seat_mounts(model: Node3D) -> void:
+	var floor := model.find_child("Crew cab floor", true, false) as MeshInstance3D
+	if floor == null or model.has_node("Crew seat mounts"):
+		return
+	var mount_group := Node3D.new()
+	mount_group.name = "Crew seat mounts"
+	model.add_child(mount_group)
+	var to_model := model.global_transform.affine_inverse()
+	var floor_top := ((to_model * floor.global_transform) * floor.get_aabb()).end.y
+	# Keep the chassis underside at its original height and clear the cabin floor.
+	var chassis := model.find_child("Ladder chassis", true, false) as MeshInstance3D
+	if chassis:
+		var chassis_to_model := to_model * chassis.global_transform
+		var bounds := chassis_to_model * chassis.get_aabb()
+		var target_top := floor_top - .015
+		if bounds.end.y > target_top:
+			var height_scale := (target_top - bounds.position.y) / bounds.size.y
+			var lower_chassis := Transform3D(Basis.from_scale(Vector3(1,height_scale,1)),
+				Vector3.UP*bounds.position.y*(1.0-height_scale))
+			chassis.global_transform = model.global_transform * lower_chassis * chassis_to_model
+	var base_finish := Color("#343c41")
+	var rail_finish := Color("#7d8a8e")
+	for seat: MeshInstance3D in model.find_children("Crew seat cushion*", "MeshInstance3D", true, false):
+		var cushion := (to_model * seat.global_transform) * seat.get_aabb()
+		var centre := cushion.get_center()
+		var height := cushion.position.y - floor_top
+		_make_box("Seat mounting plate", Vector3(.30,.012,.31),
+			Vector3(centre.x,floor_top+.006,centre.z), base_finish, false, mount_group)
+		for side in [-1, 1]:
+			var rail_x: float = centre.x + side*.095
+			_make_box("Seat riser", Vector3(.039,height-.020,.24),
+				Vector3(rail_x,floor_top+height*.5-.004,centre.z), base_finish, false, mount_group)
+			_make_box("Seat slide rail", Vector3(.054,.016,.32),
+				Vector3(rail_x,cushion.position.y-.007,centre.z), rail_finish, false, mount_group)
+			for offset in [-.125, .125]:
+				_make_box("Seat anchor bolt", Vector3(.018,.009,.018),
+					Vector3(rail_x,floor_top+.016,centre.z+offset), rail_finish, false, mount_group)
+
 func _fit_pumper_roof_hardware(model: Node3D) -> void:
 	var steel := _material(Color("#aeb6b7"),.44)
 	for bracket: MeshInstance3D in model.find_children("Rear work light bracket*", "MeshInstance3D", true, false):
@@ -19908,6 +23185,36 @@ func _fit_pumper_glazing(model: Node3D) -> void:
 		if finish and finish.resource_name.begins_with("Laminated panoramic truck glass"):
 			cabin.set_surface_override_material(surface, glazing)
 
+func _fit_quattro_footwell_liner(model: Node3D) -> void:
+	# Follow the slope of the stamped firewall from the carpet through the lower dash.
+	var liner := _make_box("Kvattro fire wall carpet", Vector3(1.116, .399, .005),
+		Vector3(0, .543, .572), Color("#323438"), false, model)
+	liner.rotation.x = atan(.24)
+	var fabric := _material(Color("#323438"), .97, false, "weave")
+	fabric.uv2_scale = Vector3.ONE * 9.0
+	liner.material_override = fabric
+	var edging := Color("#272a2e")
+	for side in [-1, 1]:
+		_make_box("Footwell carpet edge binding", Vector3(.012, .392, .006),
+			Vector3(.553 * float(side), 0, -.002), edging, false, liner)
+
+
+func _bind_quattro_pedal(model: Node3D, pedal_name: String) -> Node3D:
+	var pivot := model.find_child(pedal_name + " pedal pivot", true, false) as MeshInstance3D
+	var hinge := Node3D.new()
+	hinge.name = pedal_name + " hinge"
+	model.add_child(hinge)
+	hinge.position = model.to_local(pivot.to_global(pivot.get_aabb().get_center()))
+	for suffix in ["lever", "backing plate", "rubber pad", "grip rib*"]:
+		for part: MeshInstance3D in model.find_children(pedal_name + " pedal " + suffix, "MeshInstance3D", true, false):
+			part.reparent(hinge)
+	if pedal_name == "Accelerator":
+		# The lower edge must clear the carpet at the end of the pedal stroke.
+		hinge.position.z -= .012
+		pivot.global_position += model.global_basis * Vector3.FORWARD * .012
+	return hinge
+
+
 func _fit_quattro_gauges(model: Node3D) -> void:
 	if quattro_gauge_marks == null:
 		quattro_gauge_marks = _material(Color("#d7d4b7"),.56,true)
@@ -20049,377 +23356,9 @@ func _bus_corner_valance_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
-const BUS_ROOF_VENT_CENTERS := [-1.28, -.80]
-const BUS_ROOF_VENT_WIDTH := .34
-const BUS_ROOF_VENT_BOTTOM := .137
-const BUS_ROOF_VENT_TOP := .245
-const BUS_ROOF_FAIRING_BASE := 3.144
-
-func _fit_bus_glazing_header(model: Node3D, finish: StandardMaterial3D) -> void:
-	# A closed extrusion wraps the upper window band around all four corners.
-	var section := PackedVector2Array([
-		Vector2(-.047,2.822), Vector2(.010,2.810), Vector2(.025,2.821),
-		Vector2(.031,2.845), Vector2(.031,2.913), Vector2(.022,2.943),
-		Vector2(.006,2.955), Vector2(-.042,2.961), Vector2(-.056,2.943),
-	])
-	var rings: Array[PackedVector3Array] = []
-	for corner in 4:
-		var quadrant := Vector2.from_angle(corner*PI*.5+PI*.25).sign()
-		var center := Vector2(quadrant.x*1.038,quadrant.y*4.886+.010)
-		for step in range(7):
-			var radial := Vector2.from_angle((corner+step/6.0)*PI*.5)
-			var point := center+radial*.130
-			var ring := PackedVector3Array()
-			for cross_section in section:
-				var profile_point := point+radial*cross_section.x
-				ring.append(Vector3(profile_point.x,cross_section.y,profile_point.y))
-			rings.append(ring)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for station in rings.size():
-		var from := rings[station]
-		var to := rings[(station+1)%rings.size()]
-		for index in section.size():
-			var next := (index+1)%section.size()
-			for vertex: Vector3 in [from[index],to[index],to[next],from[index],to[next],from[next]]:
-				surface.add_vertex(vertex)
-	surface.generate_normals()
-	var seal := MeshInstance3D.new()
-	seal.name = "Bus continuous upper glazing header"
-	seal.mesh = surface.commit()
-	seal.material_override = finish
-	model.add_child(seal)
-	for rail: MeshInstance3D in model.find_children("Roof rail*", "MeshInstance3D", true, false):
-		if rail.position.y > 2.8:
-			rail.hide()
-
-func _fit_bus_roof_fairing(model: Node3D) -> void:
-	var fairing := model.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
-	if fairing == null:
-		return
-	# Cross sections carry a low crown, upright vent cheeks and a skirt that meets the roof.
-	var profile := PackedVector2Array([
-		Vector2(.88,0), Vector2(.928,.028), Vector2(.937,.112),
-		Vector2(.936,BUS_ROOF_VENT_BOTTOM), Vector2(.932,.210),
-		Vector2(.923,BUS_ROOF_VENT_TOP), Vector2(.906,.306), Vector2(.850,.383),
-		Vector2(.757,.424), Vector2(.605,.443), Vector2(.340,.450), Vector2(0,.452),
-	])
-	# Z, width multiplier, and rise above the roof.
-	var sections := [
-		Vector3(-2.87,.71,.110), Vector3(-2.79,.80,.222), Vector3(-2.62,.90,.490),
-		Vector3(-2.40,.967,.811), Vector3(-2.12,.997,.978), Vector3(-1.85,1,1),
-		Vector3(2.78,1,1), Vector3(3.12,.992,.950), Vector3(3.47,.968,.819),
-		Vector3(3.76,.923,.634), Vector3(4.02,.858,.414), Vector3(4.23,.783,.209),
-		Vector3(4.36,.708,.081),
-	]
-	# Stations on either side of each grille allow the skin to stop at the opening.
-	for center: float in BUS_ROOF_VENT_CENTERS:
-		for edge in [-.5,.5]:
-			sections.append(Vector3(center+edge*BUS_ROOF_VENT_WIDTH,1,1))
-	sections.sort_custom(func(first: Vector3, second: Vector3) -> bool: return first.x < second.x)
-	var rings: Array[PackedVector3Array] = []
-	for section: Vector3 in sections:
-		var ring := PackedVector3Array()
-		for index in range(1-profile.size(),profile.size()):
-			var point := profile[profile.size()-1-absi(index)]
-			ring.append(Vector3(-signf(index)*point.x*section.y,BUS_ROOF_FAIRING_BASE+point.y*section.z,section.x))
-		rings.append(ring)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for band in rings.size()-1:
-		var rear := rings[band]
-		var front := rings[band+1]
-		var band_midpoint := (rear[0].z+front[0].z)*.5
-		var crosses_vent := BUS_ROOF_VENT_CENTERS.any(
-			func(center: float) -> bool: return absf(band_midpoint-center) < BUS_ROOF_VENT_WIDTH*.5)
-		for index in rear.size():
-			var next := (index+1)%rear.size()
-			var mid_height := (rear[index].y+rear[next].y)*.5-BUS_ROOF_FAIRING_BASE
-			if crosses_vent and mid_height > BUS_ROOF_VENT_BOTTOM and mid_height < BUS_ROOF_VENT_TOP:
-				continue
-			for vertex: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
-				surface.add_vertex(vertex)
-	var rear_end := rings.front() as PackedVector3Array
-	var front_end := rings.back() as PackedVector3Array
-	for index in rear_end.size():
-		var next := (index+1)%rear_end.size()
-		for vertex: Vector3 in [Vector3(0,3.16,sections.front().x),rear_end[index],rear_end[next],
-				Vector3(0,3.16,sections.back().x),front_end[next],front_end[index]]:
-			surface.add_vertex(vertex)
-	surface.generate_normals()
-	var paint := fairing.get_active_material(0)
-	fairing.mesh = surface.commit()
-	fairing.material_override = paint
-	for pattern in ["Roof service gasket*", "Roof service lid*", "Roof lid captive screw*"]:
-		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
-			part.position.y -= .090
-	for pattern in ["Roof fairing vent*", "Roof vent dividing rib*"]:
-		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
-			part.hide()
-	var frame_finish := _material(Color("#424a4d"),.59)
-	var blade_finish := _material(Color("#565e62"),.48)
-	var duct_finish := _material(Color("#191e21"),.88)
-	var height := BUS_ROOF_VENT_TOP-BUS_ROOF_VENT_BOTTOM
-	var vent_y := BUS_ROOF_FAIRING_BASE+(BUS_ROOF_VENT_BOTTOM+BUS_ROOF_VENT_TOP)*.5
-	for side in [-1,1]:
-		for center: float in BUS_ROOF_VENT_CENTERS:
-			var vent := Node3D.new()
-			vent.name = "Bus roof vent %s %s" % [side,center]
-			vent.position = Vector3(side*.930,vent_y,center)
-			model.add_child(vent)
-			_make_box("Recessed duct back", Vector3(.012,height+.016,BUS_ROOF_VENT_WIDTH+.016),
-				Vector3(-side*.087,0,0), Color.WHITE, false, vent).material_override = duct_finish
-			for edge in [-.5,.5]:
-				_make_box("Horizontal duct return", Vector3(.092,.014,BUS_ROOF_VENT_WIDTH+.024),
-					Vector3(-side*.037,edge*height,0), Color.WHITE, false, vent).material_override = frame_finish
-				_make_box("Vertical duct return", Vector3(.092,height,.015),
-					Vector3(-side*.037,0,edge*BUS_ROOF_VENT_WIDTH), Color.WHITE, false, vent).material_override = frame_finish
-			for blade in range(-1,2):
-				var louvre := _make_box("Angled louvre", Vector3(.038,.006,BUS_ROOF_VENT_WIDTH-.012),
-					Vector3(-side*.023,blade*.026,0), Color.WHITE, false, vent)
-				louvre.rotation.z = side*.38
-				louvre.material_override = blade_finish
-
-func _bus_front_apron_mesh() -> ArrayMesh:
-	# The crown meets the windscreen seal and drops into the side panel at each corner.
-	var profile := [
-		Vector2(.411,5.252), Vector2(.442,5.290), Vector2(.484,5.317),
-		Vector2(.555,5.336), Vector2(.624,5.342), Vector2(.710,5.342),
-		Vector2(.785,5.327), Vector2(.955,5.295), Vector2(1.040,5.279),
-		Vector2(1.160,5.254), Vector2(1.270,5.234), Vector2(1.355,5.220),
-		Vector2(1.416,5.212), Vector2(1.463,5.203),
-	]
-	var sweep := [
-		Vector2(0,0), Vector2(.28,.001), Vector2(.56,.003), Vector2(.74,.011),
-		Vector2(.86,.020), Vector2(.96,.034), Vector2(1.04,.046), Vector2(1.11,.062),
-		Vector2(1.165,.081), Vector2(1.204,.105), Vector2(1.228,.134),
-		Vector2(1.234,.168), Vector2(1.237,.204), Vector2(1.239,.240),
-	]
-	var rows: Array[PackedVector3Array] = []
-	for section: Vector2 in profile:
-		var row := PackedVector3Array()
-		for index in range(1-sweep.size(),sweep.size()):
-			var offset: Vector2 = sweep[absi(index)]
-			var crown := smoothstep(1.18,1.463,section.x)
-			var corner := pow(offset.x/1.241,4.0)
-			row.append(Vector3(signf(index)*offset.x*(1.0-crown*corner*.066),
-				section.x-crown*corner*.071,section.y-offset.y))
-		rows.append(row)
-	return _bus_apron_surface(rows)
-
-func _bus_apron_surface(rows: Array[PackedVector3Array]) -> ArrayMesh:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Paint both faces and close the folded edges of the skin.
-	var thickness := Vector3.FORWARD*.015
-	for band in rows.size()-1:
-		var lower := rows[band]
-		var upper := rows[band+1]
-		for index in lower.size()-1:
-			var a := lower[index]
-			var b := lower[index+1]
-			var c := upper[index+1]
-			var d := upper[index]
-			for vertex: Vector3 in [a,d,c,a,c,b,a+thickness,b+thickness,c+thickness,
-					a+thickness,c+thickness,d+thickness]:
-				surface.add_vertex(vertex)
-		var left := lower[0]
-		var left_top := upper[0]
-		var right := lower[-1]
-		var right_top := upper[-1]
-		for vertex: Vector3 in [left,left+thickness,left_top+thickness,left,left_top+thickness,left_top,
-				right,right_top,right_top+thickness,right,right_top+thickness,right+thickness]:
-			surface.add_vertex(vertex)
-	for index in rows[0].size()-1:
-		var low_left := rows[0][index]
-		var low_right := rows[0][index+1]
-		var high_left := rows[-1][index]
-		var high_right := rows[-1][index+1]
-		for vertex: Vector3 in [low_left,low_right,low_right+thickness,low_left,low_right+thickness,low_left+thickness,
-				high_left,high_left+thickness,high_right+thickness,high_left,high_right+thickness,high_right]:
-			surface.add_vertex(vertex)
-	surface.generate_normals()
-	return surface.commit()
-
-func _bus_bumper_mesh(sections: Array) -> ArrayMesh:
-	var rings: Array[PackedVector3Array] = []
-	for index in range(-sections.size()+1,sections.size()):
-		var section: Vector3 = sections[absi(index)]
-		var x := signf(index)*section.x
-		var top := section.y
-		var front := section.z
-		rings.append(PackedVector3Array([
-			Vector3(x,.321,front-.16),Vector3(x,.302,front-.072),
-			Vector3(x,.310,front-.024),Vector3(x,.333,front),
-			Vector3(x,top-.026,front),Vector3(x,top-.009,front-.018),
-			Vector3(x,top,front-.047),Vector3(x,top-.011,front-.16),
-		]))
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for band in rings.size()-1:
-		var left := rings[band]
-		var right := rings[band+1]
-		for index in left.size():
-			var next := (index+1)%left.size()
-			for vertex: Vector3 in [left[index],right[next],right[index],left[index],left[next],right[next]]:
-				surface.add_vertex(vertex)
-	var left_end := rings.front() as PackedVector3Array
-	var right_end := rings.back() as PackedVector3Array
-	for index in range(1,left_end.size()-1):
-		for vertex: Vector3 in [left_end[0],left_end[index+1],left_end[index],
-				right_end[0],right_end[index],right_end[index+1]]:
-			surface.add_vertex(vertex)
-	surface.generate_normals()
-	return surface.commit()
-
-func _fit_bus_rear_panels(model: Node3D) -> void:
-	var shell := model.find_child("Painted bodyshell", true, false) as MeshInstance3D
-	var original_bumper := model.find_child("Bumper_001", true, false) as MeshInstance3D
-	# Imported node naming can retain the Blender suffix.
-	if original_bumper == null:
-		original_bumper = model.find_child("Bumper.001", true, false) as MeshInstance3D
-	if shell == null or original_bumper == null:
-		return
-	var profile := [
-		Vector2(.420,5.235),Vector2(.463,5.255),Vector2(.525,5.253),
-		Vector2(.610,5.220),Vector2(.730,5.215),Vector2(.980,5.220),
-		Vector2(1.230,5.224),Vector2(1.334,5.229),Vector2(1.412,5.232),Vector2(1.457,5.223),
-	]
-	var sweep := [
-		Vector2(0,0),Vector2(.45,0),Vector2(.73,.001),Vector2(.88,.003),
-		Vector2(.98,.007),Vector2(1.06,.013),Vector2(1.125,.023),Vector2(1.174,.047),
-		Vector2(1.211,.081),Vector2(1.232,.119),Vector2(1.238,.155),Vector2(1.239,.195),
-	]
-	var rows: Array[PackedVector3Array] = []
-	for section: Vector2 in profile:
-		var row := PackedVector3Array()
-		for index in range(1-sweep.size(),sweep.size()):
-			var offset: Vector2 = sweep[absi(index)]
-			var shoulder := smoothstep(1.30,1.457,section.x)*pow(offset.x/1.239,5.0)
-			row.append(Vector3(signf(index)*offset.x*(1.0-shoulder*.039),
-				section.x-shoulder*.050,section.y-offset.y))
-		rows.append(row)
-	var apron := MeshInstance3D.new()
-	apron.name = "Bus rounded rear apron"
-	apron.mesh = _bus_apron_surface(rows)
-	apron.rotation.y = PI
-	apron.material_override = shell.get_active_material(0)
-	model.add_child(apron)
-	original_bumper.hide()
-	var bumper := MeshInstance3D.new()
-	bumper.name = "Bus wraparound rear bumper"
-	bumper.mesh = _bus_bumper_mesh([
-		Vector3(0,.433,5.266),Vector3(.58,.433,5.266),Vector3(.80,.450,5.269),
-		Vector3(.99,.455,5.271),Vector3(1.085,.450,5.252),Vector3(1.161,.432,5.204),
-		Vector3(1.206,.414,5.146),Vector3(1.235,.397,5.087),
-	])
-	bumper.rotation.y = PI
-	bumper.material_override = _material(Color("#30383d"),.61)
-	model.add_child(bumper)
-
-func _bus_headlamp_housing_mesh(side: float) -> ArrayMesh:
-	# Positive outline X points towards the outside corner on either side.
-	var outline := PackedVector2Array([
-		Vector2(-.239,-.062), Vector2(-.210,-.109), Vector2(.141,-.109),
-		Vector2(.232,-.069), Vector2(.247,.010), Vector2(.214,.083),
-		Vector2(.129,.116), Vector2(-.195,.106), Vector2(-.239,.084),
-	])
-	var rings: Array[PackedVector3Array] = []
-	for section: Vector2 in [Vector2(1,-.067), Vector2(1,.039), Vector2(.91,.053)]:
-		var ring := PackedVector3Array()
-		for index in outline.size():
-			var corner := outline[index if side > 0 else outline.size()-1-index]
-			var point := corner*section.x
-			ring.append(Vector3(side*point.x,point.y,section.y-maxf(point.x-.12,0)*.20))
-		rings.append(ring)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for index in outline.size():
-		var next := (index+1)%outline.size()
-		for band in rings.size()-1:
-			var rear := rings[band]
-			var front := rings[band+1]
-			for vertex: Vector3 in [rear[index],front[index],front[next],rear[index],front[next],rear[next]]:
-				surface.add_vertex(vertex)
-		for vertex: Vector3 in [Vector3(0,0,-.067),rings[0][index],rings[0][next],
-				Vector3(0,0,.053),rings[2][next],rings[2][index]]:
-			surface.add_vertex(vertex)
-	surface.generate_normals()
-	return surface.commit()
-
-func _fit_bus_accessible_bay(model: Node3D) -> void:
-	var bay := Node3D.new()
-	bay.name = "Bus accessible bay"
-	bay.position = Vector3(.70, BUS_SALOON_FLOOR_Y, -.22)
-	model.add_child(bay)
-	var pad := _material(Color("#35454d"), .81, false, "rubber")
-	var rail := _material(Color("#eabc4e"), .42)
-	var shell := Color("#4c595c")
-	var plate := _make_box("Accessible backrest mounting plate", Vector3(.62, .76, .07),
-		Vector3(.03, .76, .977), shell, false, bay)
-	_make_box("Accessible backrest cushion", Vector3(.52, .57, .073),
-		Vector3(0, .035, -.060), pad.albedo_color, false, plate).material_override = pad
-	for x in [-.20, .20]:
-		_make_box("Accessible backrest post", Vector3(.047, .61, .060),
-			Vector3(x, .305, .977), shell, false, bay)
-	for z in [-.51, .58]:
-		_tube_between(bay, Vector3(.34, .57, z), Vector3(.425, .57, z), .019, rail)
-	_tube_between(bay, Vector3(.34, .57, -.51), Vector3(.34, .57, .58), .019, rail)
-
-	var pictogram := Image.new()
-	pictogram.load_svg_from_string(
-		'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">'
-		+ '<rect x="1" y="1" width="62" height="62" rx="8" fill="#26647a"/>'
-		+ '<circle cx="30" cy="12" r="4" fill="white"/>'
-		+ '<path d="M29 30a14 14 0 1 0 12 16 M31 20l2 17h12l6 12 6-3 M33 29h11"'
-		+ ' fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-	var marker := MeshInstance3D.new()
-	marker.name = "Accessible bay floor pictogram"
-	var surface := QuadMesh.new()
-	surface.size = Vector2(.278, .278)
-	var finish := StandardMaterial3D.new()
-	finish.albedo_texture = ImageTexture.create_from_image(pictogram)
-	finish.roughness = .86
-	finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	surface.material = finish
-	marker.mesh = surface
-	marker.rotation.x = -PI * .5
-	marker.position.y = .003
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	bay.add_child(marker)
-	for x in [-.35, .35]:
-		var y := .014 if x < 0.0 else .002
-		_make_box("Accessible bay floor edge", Vector3(.021, .002, 1.18),
-			Vector3(x, y, .05), Color("#d5aa40"), false, bay)
-
-
-func _fit_bus_saloon_finishes(model: Node3D, floor_finish: ShaderMaterial) -> void:
-	var aisle_finish := floor_finish.duplicate() as ShaderMaterial
-	aisle_finish.set_shader_parameter("aisle_tone",1.0)
-	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
-		Vector3(0,BUS_SALOON_FLOOR_Y+.006,-.31),Color.WHITE,false,model).material_override = aisle_finish
-	var ceiling_finish := ShaderMaterial.new()
-	ceiling_finish.shader = preload("res://environment/city_bus_ceiling.gdshader")
-	ceiling_finish.set_shader_parameter("laminate_color",Color("#d4d0c3"))
-	var soffit_finish := ceiling_finish.duplicate() as ShaderMaterial
-	soffit_finish.set_shader_parameter("laminate_color",Color("#b8bbae"))
-	soffit_finish.set_shader_parameter("laminate_roughness",.76)
-	_make_box("Saloon ceiling liner",Vector3(1.56,.032,8.02),
-		Vector3(0,2.918,-.46),Color.WHITE,false,model).material_override = ceiling_finish
-	for side in [-1,1]:
-		var soffit := _make_box("Saloon ceiling side liner %d" % side,Vector3(.28,.044,7.20),
-			Vector3(side*.87,2.88,-.39),Color.WHITE,false,model)
-		soffit.material_override = soffit_finish
-		_make_box("Saloon ceiling joint trim %d" % side,Vector3(.019,.024,7.20),
-			Vector3(side*.752,2.889,-.39),Color("#8b9088"),false,model)
-	for joint in [-3.02,-1.34,.42,2.04]:
-		_make_box("Saloon ceiling panel joint %.2f" % joint,Vector3(1.48,.002,.006),
-			Vector3(0,2.901,joint),Color("#b4b1a6"),false,model)
-
 func _fit_bus_exterior(model: Node3D) -> void:
 	var floor_finish := ShaderMaterial.new()
 	floor_finish.shader = preload("res://environment/city_bus_floor.gdshader")
-	_fit_bus_saloon_finishes(model, floor_finish)
 	var floor_panel := model.find_child("Passenger saloon floor",true,false) as MeshInstance3D
 	if floor_panel:
 		floor_panel.position.y = BUS_SALOON_FLOOR_Y - floor_panel.get_aabb().end.y
@@ -20436,21 +23375,11 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		for z in [-2.94,3.12]:
 			_make_box("Wheel arch enclosure",Vector3(.47,.37,1.32),
 				Vector3(side*.84,BUS_SALOON_FLOOR_Y+.155,z),Color("#394349"),false,model)
-	# Place the trim on the passenger side of the painted shell's inner surface.
-	var liner_finish := _material(Color("#929b9b"), .82, false, "rubber")
-	var rail_finish := _material(Color("#4b5559"), .72)
-	var wall_runs := {
-		1: [Vector2(-4.30, 4.55)],
-		-1: [Vector2(-3.55, -.86), Vector2(.25, 3.83)],
-	}
-	for side: int in wall_runs:
-		for span: Vector2 in wall_runs[side]:
-			var z := (span.x + span.y) * .5
-			var width := span.y - span.x
-			_make_box("Saloon sidewall liner", Vector3(.054, .86, width),
-				Vector3(side * 1.049, 1.00, z), Color.WHITE, false, model).material_override = liner_finish
-			_make_box("Saloon window sill molding", Vector3(.061, .041, width),
-				Vector3(side * 1.054, 1.435, z), Color.WHITE, false, model).material_override = rail_finish
+	_make_box("Saloon sidewall liner",Vector3(.054,.86,8.85),
+		Vector3(1.102,1.00,.125),Color("#929b9b"),false,model)
+	for bay in [Vector2(-3.55,-.86),Vector2(.25,3.83)]:
+		_make_box("Saloon door-side liner",Vector3(.054,.86,bay.y-bay.x),
+			Vector3(-1.102,1.00,(bay.x+bay.y)*.5),Color("#929b9b"),false,model)
 	_make_box("Driver platform",Vector3(.90,.40,1.04),
 		Vector3(.61,.76,4.15),Color("#333b40"),false,model)
 	_make_box("Driver footboard",Vector3(.42,.12,.34),
@@ -20497,11 +23426,6 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			copy.name = "%s route row" % part.name
 			part.get_parent().add_child(copy,true)
 			copy.position.z -= .96
-	_fit_bus_rear_panels(model)
-	_fit_bus_roof_fairing(model)
-	_fit_bus_column_controls(model)
-	_fit_bus_dashboard_controls(model)
-	_fit_bus_accessible_bay(model)
 	var front_tow_cover := Vector3(.46,.360,5.267)
 	_make_box("Front towing eye cover seam",Vector3(.138,.071,.008),
 		front_tow_cover,Color("#151b1e"),false,model)
@@ -20509,27 +23433,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		front_tow_cover+Vector3.BACK*.003,Color("#353d40"),false,model)
 	_make_box("Front towing eye cover release notch",Vector3(.027,.008,.003),
 		front_tow_cover+Vector3(0,-.021,.009),Color("#151b1e"),false,model)
-	var apron := model.find_child("Sculpted red front apron", true, false) as MeshInstance3D
-	if apron != null:
-		var paint := apron.get_active_material(0)
-		apron.mesh = _bus_front_apron_mesh()
-		apron.material_override = paint
 	var valance_mesh := _bus_corner_valance_mesh()
-	var original_bumper := model.find_child("Bumper", true, false) as MeshInstance3D
-	if original_bumper != null:
-		original_bumper.hide()
-	var front_bumper := MeshInstance3D.new()
-	front_bumper.name = "Bus wraparound front bumper"
-	# Cross sections give the center tow cover a flat face and turn the ends into the body.
-	var front_sections := [
-		Vector3(0,.419,5.263),Vector3(.58,.419,5.263),
-		Vector3(.67,.455,5.299),Vector3(.76,.499,5.371),
-		Vector3(.96,.503,5.333),Vector3(1.09,.488,5.307),
-		Vector3(1.17,.458,5.268),Vector3(1.216,.424,5.170),
-	]
-	front_bumper.mesh = _bus_bumper_mesh(front_sections)
-	front_bumper.material_override = _material(Color("#30383d"),.61)
-	model.add_child(front_bumper)
 	var reflector_fastener := _material(Color("#919d9d"),.37)
 	for side in [-1,1]:
 		var brow := _make_box("Bus running light housing %s" % side,Vector3(.253,.031,.020),
@@ -20537,11 +23441,10 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		brow.rotation.y = side*.13
 		_make_box("Bus headlamp running light",Vector3(.231,.019,.008),
 			Vector3(0,0,.011),Color("#dce8e7"),false,brow)
-		var bumper := Node3D.new()
-		bumper.name = "Bus front reflector mount"
-		bumper.position = Vector3(side*.91,.441,5.291)
+		var bumper := _make_box("Bus lower corner valance",Vector3(.39,.14,.12),
+			Vector3(side*.91,.441,5.291),Color("#283136"),false,model)
+		bumper.mesh = valance_mesh
 		bumper.rotation.y = side*.19
-		model.add_child(bumper)
 		var reflector_center := Vector3(-side*.015,.022,.061)
 		_make_box("Bus bumper reflector seal",Vector3(.194,.044,.008),
 			reflector_center,Color("#151b1e"),false,bumper)
@@ -20690,10 +23593,12 @@ func _fit_bus_exterior(model: Node3D) -> void:
 				trim.scale.y *= 1.4
 			if trim.name.begins_with("Roof rail") and trim.position.z < -4.9:
 				trim.scale = Vector3(.70,1,.70)
-	_fit_bus_glazing_header(model, window_seal)
-	var lower_rear_seal := _make_box("Cross-window seal",Vector3(2.27,.047,.034),
-		Vector3(0,1.451,-5.205),window_seal.albedo_color,false,model)
-	lower_rear_seal.material_override = window_seal
+	for side in [-1.0,1.0]:
+		var trim := _make_box("Upper side window seal",Vector3(.049,.139,9.96),Vector3(side*1.174,2.875,.01),window_seal.albedo_color,false,model)
+		trim.material_override = window_seal
+	for edge in [Vector3(0,2.92,5.006),Vector3(0,2.92,-4.99),Vector3(0,1.451,-5.205)]:
+		var trim := _make_box("Cross-window seal",Vector3(2.27,.047,.034),edge,window_seal.albedo_color,false,model)
+		trim.material_override = window_seal
 	# Close the tapered gap between the last side pillar and the sloping rear seal.
 	for side in [-1.0, 1.0]:
 		var corner := SurfaceTool.new()
@@ -20933,7 +23838,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	for index in hatch_outline.size():
 		var start := hatch_outline[index]
 		var finish := hatch_outline[(index + 1) % hatch_outline.size()]
-		var seam := _make_box("Front service hatch seam %d" % index, Vector3(.006,.006,start.distance_to(finish)),
+		var seam := _make_box("Front service hatch seam", Vector3(.006,.006,start.distance_to(finish)),
 			(start + finish) * .5, Color("#481b22"), false, model)
 		seam.basis = Basis.looking_at(start.direction_to(finish))
 	for x in [-.35,.35]:
@@ -20965,14 +23870,14 @@ func _fit_bus_exterior(model: Node3D) -> void:
 	lamp_screw_mesh.material = hinge_finish
 	for pocket: MeshInstance3D in model.find_children("Wraparound headlamp pocket*", "MeshInstance3D", true, false):
 		pocket.position.z -= .025
-		pocket.mesh = _bus_headlamp_housing_mesh(signf(pocket.position.x))
+		pocket.scale.z *= .72
 		pocket.material_override = lamp_pocket_finish
 		for y in [-.081, .081]:
 			var screw := MeshInstance3D.new()
 			screw.name = "Headlamp pocket retaining screw"
 			screw.mesh = lamp_screw_mesh
 			screw.rotation.x = PI * .5
-			screw.position = Vector3(0, y, .055)
+			screw.position = Vector3(0, y, .056)
 			pocket.add_child(screw)
 	var optic_ring := TorusMesh.new()
 	optic_ring.inner_radius = .033
@@ -21056,7 +23961,13 @@ func _fit_bus_interior() -> void:
 	var handrail := Color("#eabc4e")
 	var lining := Color("#b5b7ad")
 	var rail_finish := _material(handrail,.42)
+	_make_box("Saloon ceiling liner",Vector3(1.56,.032,8.02),
+		Vector3(0,2.918,-.46),Color("#cfd0c6"),false,vehicle_model)
+	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
+		Vector3(0,BUS_SALOON_FLOOR_Y+.006,-.31),Color("#353d41"),false,vehicle_model)
 	for side in [-1,1]:
+		_make_box("Saloon ceiling side liner",Vector3(.28,.044,7.20),
+			Vector3(side*.87,2.88,-.39),lining,false,vehicle_model)
 		_make_box("Saloon overhead grab rail",Vector3(.037,.037,5.30),
 			Vector3(side*.50,2.55,-.58),handrail,false,vehicle_model)
 		for z in [-2.9,-1.23,.51,1.94]:
@@ -21083,7 +23994,7 @@ func _fit_bus_interior() -> void:
 		fitting.add_child(lamp)
 		lamp.position.y = -.045
 		lamp.rotation.x = -PI*.5
-		lamp.spot_range = 3.10
+		lamp.spot_range = 2.35
 		lamp.spot_angle = 51
 		lamp.light_color = Color("#fff4df")
 		bus_ceiling_lights.append(lamp)
@@ -21181,6 +24092,7 @@ func _reset_driver_traffic_state() -> void:
 var bulldozer_tracks: RefCounted
 var paver_augers: Array[Node] = []
 var paver_conveyor: Array[Node] = []
+var paver_rendered_length := -1.0
 
 func _rig_bus_doors() -> void:
 	var fibre := BoxMesh.new()
@@ -21386,9 +24298,21 @@ func _fit_imported_steering_rake(model: Node3D, index: int) -> void:
 	var change := wrapf(deg_to_rad(target_degrees) - tilt, -PI * .5, PI * .5)
 	var pitch := Basis(Vector3.RIGHT, change)
 	var adjustment := Transform3D(pitch, centre - pitch * centre)
+	if index == PORSCHE:
+		var extension := Vector3(0, .012, -.15)
+		adjustment.origin += extension
+		_tube_between(model, centre + Vector3(0, 0, .08), centre + extension, .035,
+			_material(Color("#25272b"), .65)).name = "Track coupe steering column"
 	if index == SPORT_SEDAN:
 		# Keep the raised rim ahead of the driver and clear of the instrument hood.
 		adjustment.origin.z -= .055
+	if index == MULTUM:
+		var extension := Vector3(0, .035, -.112)
+		adjustment.origin += extension
+		var column := model.find_child("Cabin steering column", true, false) as MeshInstance3D
+		column.hide()
+		_tube_between(model, Vector3(.465, 1.112, .813), centre + extension, .030,
+			column.get_active_material(0) as StandardMaterial3D).name = "Extended cabin steering column"
 	for pattern in patterns:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			var parent_to_model := _transform_under(part.get_parent(), model)
@@ -21457,6 +24381,243 @@ func _fit_airstrim_caravan(model: Node3D) -> void:
 		foot.position.y += .43
 
 
+func _fit_police_suv_center_screen() -> void:
+	var display := Node3D.new()
+	display.name = "Police SUV center screen"
+	vehicle_model.add_child(display)
+	# The portrait glass is baked into the dashboard glass mesh.
+	display.position = Vector3(0, 1.2356, .646)
+	var background := Color("#102029")
+	var glass := _make_box("Center screen face", Vector3(.168, .139, .002),
+		Vector3.ZERO, background, false, display)
+	glass.material_override = _material(background, .75, true)
+	var muted := Color("#506875")
+	var markings := _material(muted, .75, true)
+	var divider := _make_box("Status bar divider", Vector3(.151, .0015, .001),
+		Vector3(0, .043, -.002), muted, false, display)
+	divider.material_override = markings
+	police_screen_clock = _station_sign("12:00", Vector3(-.052, .055, -.003),
+		.00032, Color("#def4f7"), PI, display)
+	police_screen_clock.font_size = 32
+	police_screen_heading = _station_sign("000°", Vector3(0, -.052, -.003),
+		.00041, Color("#def4f7"), PI, display)
+	police_screen_heading.font_size = 40
+	var dial_center := Vector3(0, .002, -.003)
+	for graduation in 12:
+		var angle := TAU * float(graduation) / 12.0
+		var point := dial_center + Vector3.UP.rotated(Vector3.BACK, angle) * .034
+		var tick := _make_box("Compass graduation", Vector3(.0017, .004, .001),
+			point, muted, false, display)
+		tick.material_override = markings
+		tick.rotation.z = angle
+	police_screen_needle = Node3D.new()
+	police_screen_needle.name = "Compass heading needle"
+	police_screen_needle.position = dial_center
+	display.add_child(police_screen_needle)
+	var aqua := Color("#68d4ed")
+	var pointer_finish := _material(aqua, .75, true)
+	var stem := _make_box("Compass stem", Vector3(.004, .032, .001),
+		Vector3(0, .002, -.001), aqua, false, police_screen_needle)
+	stem.material_override = pointer_finish
+	for side in [-1, 1]:
+		var barb := _make_box("Compass pointer", Vector3(.003, .013, .001),
+			Vector3(.004 * float(side), .017, -.001), aqua, false, police_screen_needle)
+		barb.rotation.z = .64 * float(side)
+		barb.material_override = pointer_finish
+	_update_police_suv_center_screen()
+
+
+func _update_police_suv_center_screen() -> void:
+	var minute := posmod(floori(displayed_school_hour * 60.0), 24 * 60) if is_finite(displayed_school_hour) else 12 * 60
+	var clock := "%02d:%02d" % [floori(float(minute) / 60.0), minute % 60]
+	if police_screen_clock.text != clock:
+		police_screen_clock.text = clock
+	# North is negative Z on the town map. Heading increases clockwise toward east.
+	var forward := -ambulance.global_basis.z
+	var heading := atan2(forward.x, -forward.z)
+	police_screen_needle.rotation.z = heading
+	var reading := "%03d°" % posmod(roundi(rad_to_deg(heading)), 360)
+	if police_screen_heading.text != reading:
+		police_screen_heading.text = reading
+
+
+func _fit_police_suv_instruments() -> void:
+	# The instrument and centre display share an imported glass mesh.
+	var cluster := Node3D.new()
+	cluster.name = "Police SUV instrument display"
+	vehicle_model.add_child(cluster)
+	cluster.position = Vector3(.43, 1.331, .683)
+	cluster.scale.y = .76
+	var dark := Color("#102029")
+	var glass := _make_box("Digital instrument face", Vector3(.327, .060, .002),
+		Vector3.ZERO, dark, false, cluster)
+	glass.material_override = _material(dark, .75, true)
+	var tick_color := Color("#8ab8c5")
+	var tick_finish := _material(tick_color, .76, true)
+	for side in [-1, 1]:
+		var origin := Vector3(.117 * float(side), -.006, -.002)
+		for index in 9:
+			var angle := lerpf(-1.9, 1.9, float(index) / 8.0)
+			var radial := Vector3(sin(angle), cos(angle), 0)
+			var radius := .027 if index % 4 == 0 else .025
+			var tick := _make_box("Instrument graduation", Vector3(.0015, .004, .001),
+				origin + radial * radius, tick_color, false, cluster)
+			tick.material_override = tick_finish
+			tick.rotation.z = -angle
+	dash_speed = _station_sign(tr("%d km/h") % 0, Vector3(0, .008, -.003), .00049,
+		Color("#def4f7"), PI, cluster)
+	dash_speed.font_size = 56
+	_size_world_sign(dash_speed, .157)
+	dash_direction = _station_sign(tr("Stopped"), Vector3(0, -.014, -.003), .00030,
+		Color("#def4f7"), PI, cluster)
+	dash_direction.font_size = 32
+	_size_world_sign(dash_direction, .129)
+	var rail_width := .110
+	var rail := _make_box("Instrument speed scale", Vector3(rail_width, .003, .001),
+		Vector3(0, -.024, -.002), Color("#354758"), false, cluster)
+	rail.material_override = _material(Color("#354758"), .80, true)
+	patrol_speed_fill = _make_box("Instrument speed scale fill", Vector3(rail_width, .003, .001),
+		Vector3(0, -.024, -.003), Color("#68d4ed"), false, cluster)
+	patrol_speed_fill.material_override = _material(Color("#68d4ed"), .80, true)
+	patrol_speed_fill.hide()
+
+
+func _fit_patrol_instrument_display() -> void:
+	var screen := vehicle_model.find_child("Curved instrument screen", true, false) as MeshInstance3D
+	var bounds: AABB = ambulance.global_transform.affine_inverse() * screen.global_transform * screen.get_aabb()
+	var cluster := Node3D.new()
+	cluster.name = "Patrol instrument display"
+	vehicle_model.add_child(cluster)
+	var center := bounds.get_center()
+	center.x = ambulance.to_local(cabin_wheel.global_position).x
+	center.y += bounds.size.y * .38
+	center.z = bounds.end.z + .002
+	cluster.global_transform = ambulance.global_transform * Transform3D(Basis.IDENTITY, center)
+	var width := minf(.365, bounds.size.x * .50)
+	var height := bounds.size.y * .83
+	_make_box("Instrument display bezel", Vector3(width, height, .005), Vector3(0, 0, -.002),
+		Color("#26343c"), false, cluster)
+	var face := _make_box("Instrument display face", Vector3(width - .009, height - .009, .002),
+		Vector3(0, 0, .001), Color("#101a24"), false, cluster)
+	face.material_override = _material(Color("#101a24"), .80, true)
+	var rail_width := width * .81
+	var rail := _make_box("Speed scale rail", Vector3(rail_width, .005, .002),
+		Vector3(0, height * .38, .003), Color("#354758"), false, cluster)
+	rail.material_override = _material(Color("#354758"), .80, true)
+	patrol_speed_fill = _make_box("Patrol speed scale fill", Vector3(rail_width, .004, .002),
+		Vector3(0, rail.position.y, .005), Color("#68d4ed"), false, cluster)
+	patrol_speed_fill.material_override = _material(Color("#68d4ed"), .80, true)
+	patrol_speed_fill.hide()
+	dash_speed = _station_sign(tr("%d km/h") % 0, Vector3(-width * .14, height * .15, .005),
+		.00073, Color("#def4f7"), 0, cluster)
+	dash_speed.font_size = 56
+	_size_world_sign(dash_speed, width * .62)
+	dash_direction = _station_sign("Stopped", Vector3(width * .32, height * .15, .005),
+		.00054, Color("#def4f7"), 0, cluster)
+	dash_direction.font_size = 24
+	_size_world_sign(dash_direction, width * .30)
+
+
+func _fit_e33_dial(dial_type: String) -> Node3D:
+	var is_tachometer := dial_type == "Tachometer"
+	var face := vehicle_model.find_child("BWM %s face" % dial_type, true, false) as MeshInstance3D
+	vehicle_model.find_child("BWM %s needle" % dial_type, true, false).hide()
+	var dial := Node3D.new()
+	dial.name = "E33 %s scale" % dial_type.to_lower()
+	vehicle_model.add_child(dial)
+	dial.position = vehicle_model.to_local(face.to_global(face.get_aabb().get_center())) + Vector3.FORWARD * .018
+	dial.rotation.y = PI
+	var disc := CylinderMesh.new()
+	disc.top_radius = .0505
+	disc.bottom_radius = .0505
+	disc.height = .0015
+	disc.radial_segments = 48
+	var dial_face := MeshInstance3D.new()
+	dial_face.mesh = disc
+	dial_face.rotation.x = PI * .5
+	dial_face.material_override = _material(Color("#171a1c"), .86)
+	dial.add_child(dial_face)
+	var white := Color("#e6ebe2")
+	var divisions := 32 if is_tachometer else 28
+	for step in range(divisions + 1):
+		var angle := deg_to_rad(218.0 - 256.0 * step / divisions)
+		var direction := Vector3(cos(angle), sin(angle), 0)
+		var major := step % 4 == 0
+		var ink := Color("#f65a4a") if is_tachometer and step >= 28 else white
+		var tick := _make_box("Dial graduation", Vector3(.0012, .005 if major else .003, .001),
+			direction * .044 + Vector3.BACK * .001, ink, false, dial)
+		tick.rotation.z = angle - PI * .5
+		if major:
+			var number := step >> 2 if is_tachometer else step * 10
+			_station_sign(str(number), direction * .033 + Vector3.BACK * .002, .000081, ink, 0, dial)
+	var unit := _station_sign("×1000 r/min" if is_tachometer else "km/h",
+		Vector3(0, -.017, .002), .000072, white, 0, dial)
+	unit.name = "Dial unit"
+	_size_world_sign(unit, .064)
+	var pivot := Node3D.new()
+	dial.add_child(pivot)
+	var rest := deg_to_rad(218.0)
+	var direction := Vector3(cos(rest), sin(rest), 0)
+	var pointer := _make_box("E33 dial pointer", Vector3(.0019, .041, .0014),
+		direction * .016 + Vector3.BACK * .004, Color("#ff5437"), false, pivot)
+	pointer.rotation.z = rest - PI * .5
+	_make_box("Dial pointer spindle", Vector3(.005, .005, .0015), Vector3.BACK * .005,
+		Color("#505457"), false, dial)
+	return pivot
+
+
+func _fit_estate_instruments() -> Node3D:
+	var faces := vehicle_model.find_children("Recessed dashboard dial*", "MeshInstance3D", true, false)
+	for pointer: MeshInstance3D in vehicle_model.find_children("Instrument pointer*", "MeshInstance3D", true, false):
+		pointer.hide()
+	var cream := Color("#e6ebe2")
+	var red := Color("#ff5235")
+	var speed_pivot: Node3D
+	for face: MeshInstance3D in faces:
+		var dial := Node3D.new()
+		vehicle_model.add_child(dial)
+		var center := vehicle_model.to_local(face.to_global(face.get_aabb().get_center()))
+		var is_speed := center.x < .39
+		dial.position = center + Vector3(0, 0, -.024)
+		dial.rotation.y = PI
+		dial.name = "Estate speedometer" if is_speed else "Estate quartz clock"
+		var divisions := 20 if is_speed else 12
+		for step in range(divisions + int(is_speed)):
+			var angle := deg_to_rad(210.0 - 240.0 * step / divisions) if is_speed else PI * .5 - TAU * step / divisions
+			var direction := Vector3(cos(angle), sin(angle), 0)
+			var major := step % (2 if is_speed else 3) == 0
+			var tick := _make_box("Gauge graduation", Vector3(.0015, .006 if major else .003, .001),
+				direction * .049, cream, false, dial)
+			tick.rotation.z = angle - PI * .5
+			if major:
+				var number := step * 10 if is_speed else (12 if step == 0 else step)
+				_station_sign(str(number), direction * .037 + Vector3.BACK * .001,
+					.000095, cream, 0, dial)
+		var caption := _station_sign("km/h" if is_speed else "QUARTZ", Vector3(0, -.018, .001),
+			.000073, cream, 0, dial)
+		caption.name = "Dial caption"
+		_size_world_sign(caption, .058)
+		if is_speed:
+			speed_pivot = Node3D.new()
+			dial.add_child(speed_pivot)
+			var rest := deg_to_rad(210.0)
+			var ray := Vector3(cos(rest), sin(rest), 0)
+			var hand := _make_box("Speedometer pointer", Vector3(.0018, .044, .0012),
+				ray * .017 + Vector3.BACK * .003, red, false, speed_pivot)
+			hand.rotation.z = rest - PI * .5
+		else:
+			estate_clock_hour = Node3D.new()
+			estate_clock_minute = Node3D.new()
+			estate_clock_hour.rotation.z = school_hour_hand.rotation.z
+			estate_clock_minute.rotation.z = school_minute_hand.rotation.z
+			dial.add_child(estate_clock_hour)
+			dial.add_child(estate_clock_minute)
+			_make_box("Clock hour hand", Vector3(.0026, .028, .0012), Vector3(0, .012, .003), cream, false, estate_clock_hour)
+			_make_box("Clock minute hand", Vector3(.0016, .044, .0012), Vector3(0, .020, .005), cream, false, estate_clock_minute)
+		_make_box("Gauge spindle", Vector3(.0045, .0045, .0015), Vector3.BACK * .006, cream, false, dial)
+	return speed_pivot
+
+
 func _localize_road_markings(model: Node3D, index: int) -> void:
 	var definitions: Array
 	match index:
@@ -21464,7 +24625,8 @@ func _localize_road_markings(model: Node3D, index: int) -> void:
 		1: definitions = LocalizedVehicleMarkings.PATROL
 		2: definitions = LocalizedVehicleMarkings.FIRE_ENGINE
 		XC60_POLICE: definitions = LocalizedVehicleMarkings.PATROL_SUV
-		DOCTOR_SUV: definitions = LocalizedVehicleMarkings.DOCTOR_CAR
+		POLICE_MOTORCYCLE: definitions = LocalizedVehicleMarkings.POLICE_MOTORCYCLE
+		DOCTOR_CAR: definitions = LocalizedVehicleMarkings.DOCTOR_CAR
 		TAXI: definitions = LocalizedVehicleMarkings.TAXI
 		FOOD_TRUCK: definitions = LocalizedVehicleMarkings.FOOD_TRUCK
 		MONSTER_TRUCK: definitions = LocalizedVehicleMarkings.MONSTER_TRUCK
@@ -21472,10 +24634,10 @@ func _localize_road_markings(model: Node3D, index: int) -> void:
 	LocalizedVehicleMarkings.install(model, definitions)
 
 func _instantiate_road_model(index: int) -> Node3D:
-	if index == CONTAINER_TRUCK:
+	if index == BUCKET_TRUCK:
 		var truck := Node3D.new()
-		truck.name = "Container truck"
-		work_vehicle_yard.build_container_truck(truck)
+		truck.name = "Bucket truck"
+		work_vehicle_yard.build_lift_truck(truck)
 		return truck
 	if index == SWEEPER:
 		var sweeper := Node3D.new()
@@ -21507,11 +24669,6 @@ func _instantiate_road_model(index: int) -> Node3D:
 		marker.name = "Road marking truck"
 		work_vehicle_yard.build_marking_truck(marker)
 		return marker
-	if index == BUCKET_TRUCK:
-		var truck := Node3D.new()
-		truck.name = "Bucket truck"
-		work_vehicle_yard.build_lift_truck(truck)
-		return truck
 	if index == ROAD_MILL:
 		var mill := Node3D.new()
 		mill.name = "Cold milling machine"
@@ -21526,40 +24683,113 @@ func _instantiate_road_model(index: int) -> Node3D:
 		mixer.update_mixer(0,0,false,0,0)
 		return model
 	var model := (load(VEHICLE_SCENES_ALL[index]) as PackedScene).instantiate() as Node3D
-	_localize_road_markings(model, index)
-	if index == DOCTOR_SUV:
+	EmergencyRoofBar.install(model, String(VEHICLE_SCENES_ALL[index]).get_file().get_basename())
+	if index == DOCTOR_CAR:
 		Hospital.fit_doctor_car_display(model)
-		Hospital.fit_doctor_cabin_materials(model)
+		Hospital.fit_doctor_car_instruments(model)
+	if index in [HOOKLIFT_TRUCK, DOCTOR_CAR]:
+		# Keep each imported wheel assembly together under the normal steering rig.
+		for wheel: Node3D in model.find_children("Wheel *", "Node3D", true, false):
+			if not wheel is MeshInstance3D:
+				wheel.name = "Rolling wheel " + String(wheel.name)
+	_localize_road_markings(model, index)
+	if index == POLICE_MOTORCYCLE:
+		_fit_police_motorcycle_reservoirs(model)
+		_finish_police_motorcycle_saddles(model)
+		for tire: MeshInstance3D in model.find_children("Rounded motorcycle tyre*", "MeshInstance3D", true, false):
+			tire.name = "Road tire " + String(tire.name)
+		# Use the shared wheel rig for the rim, spokes, tread and rotating brakes.
+		for pattern in ["Wheel rim*", "Recessed wheel centre*", "Laced spoke*", "Motorcycle tread markings*", "Front drilled brake rotor*", "Front rotor*", "Rear drilled brake disc*", "Rear disc*"]:
+			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				part.name = "Wheel face " + String(part.name)
+		var saddle := model.find_child("Rider saddle", true, false) as MeshInstance3D
+		var saddle_bounds := saddle.transform * saddle.get_aabb()
+		var seat := Marker3D.new()
+		seat.name = "RiderSeat"
+		seat.position = Vector3(0, saddle_bounds.end.y, saddle_bounds.get_center().z)
+		model.add_child(seat)
+		for grip: MeshInstance3D in model.find_children("Handlebar rubber grip*", "MeshInstance3D", true, false):
+			var hand := Marker3D.new()
+			hand.position = grip.transform * grip.get_aabb().get_center()
+			hand.name = "GripLeft" if hand.position.x > 0 else "GripRight"
+			model.add_child(hand)
+		for rail: MeshInstance3D in model.find_children("Rider footrest rail*", "MeshInstance3D", true, false):
+			var peg := Marker3D.new()
+			peg.position = rail.position + Vector3.UP * .018
+			peg.name = "PegLeft" if peg.position.x > 0 else "PegRight"
+			model.add_child(peg)
+	if index in [TIPPER, HOOKLIFT_TRUCK]:
+		var cab := Node3D.new()
+		cab.name = "Construction truck cab fittings"
+		cab.rotation.y = PI
+		if index == HOOKLIFT_TRUCK:
+			cab.position.z = .75
+		model.add_child(cab)
+		preload("res://vehicles/construction_truck_cab.gd").build(self, cab, model)
+	if index == QUATTRO:
+		_fit_quattro_footwell_liner(model)
+	if index in [MATREX, AIRSTRIM]:
+		_fit_matrex_instruments(model)
+		_fit_matrex_pedals(model)
+		_tube_between(model, Vector3(.48, 1.386, 2.570), Vector3(.48, 1.322, 2.76),
+			.031, _material(Color("#303638"), .63))
 	if index == AIRSTRIM:
 		_fit_airstrim_caravan(model)
+	if index == CLASSIC_ESTATE:
+		for pattern in ["Steering rim", "Steering wheel hub", "Recessed dashboard dial*", "Instrument pointer*"]:
+			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				part.position.x = -part.position.x
+		for label in ["Steering rim", "Steering wheel hub"]:
+			var part := model.find_child(label, true, false) as MeshInstance3D
+			part.position.y -= .10
+	if index == SPORT_SEDAN:
+		_fit_e33_pedals(model)
+		for pattern in ["Steering rim", "Steering wheel hub", "BWM instrument *", "BWM dial graduations",
+				"BWM Fuel gauge *", "BWM Speedometer *", "BWM Tachometer *", "BWM Oil temperature gauge *", "BWM needle hub*"]:
+			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				part.position.x += .78
 	_fit_imported_steering_rake(model, index)
 	if index == PUCH_DAKOTA:
 		_finish_dakotta_surfaces(model)
 	if index == 0:
 		_fit_ambulance_rear_step(model)
 		_fit_ambulance_work_lights(model)
+		_fit_ambulance_cab_controls(model)
 	if index == 1:
-		_fit_patrol_lightbar(model)
 		_fit_patrol_air_curtains(model)
 	if index == 2:
 		_fit_fire_rear_footboard_edges(model)
 	if index == XC60_POLICE:
 		_fit_police_suv_roof_hardware(model)
+		_fit_police_suv_pedals(model)
+	if index == CONTINENTALE:
+		_add_cab_steering_wheel(model, Vector3(.365, .786, .265), Vector3(.365, .737, .57), .176)
 	if index == PORSCHE:
+		_fit_track_coupe_footwells(model)
 		var carbon := ShaderMaterial.new()
 		carbon.shader = preload("res://environment/wing_carbon_fiber.gdshader")
 		for blade: MeshInstance3D in model.find_children("Carbon rear wing blade*", "MeshInstance3D", true, false):
 			blade.set_surface_override_material(0, carbon)
 	if index == BUS:
 		_fit_bus_grab_pole_mounts(model)
+		_fit_bus_dashboard_controls(model)
 		var upholstery := _material(Color("#365f78"), .88, false, "wool_boucle")
 		upholstery.uv2_scale = Vector3.ONE * 5.0
 		for pattern in ["Seat back upholstery*", "Seat cushion*"]:
 			for panel: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				panel.set_surface_override_material(0, upholstery)
+	if index == ICE_CREAM:
+		_fit_ice_cream_cab(model)
+	if index == REFUSE:
+		_fit_refuse_cab(model)
 	if index == FOOD_TRUCK:
 		_fit_food_truck_shutter_pull(model)
 		_fit_food_truck_shutter_rivets(model)
+		var dial := model.find_child("Recessed dial", true, false) as Node3D
+		for tick in [0, 5, 10]:
+			var angle := deg_to_rad(220.0 - 26.0 * tick)
+			var at := dial.position + Vector3(cos(angle) * .046, sin(angle) * .046, -.008)
+			_station_sign(str(tick * 18), at, .000155, Color("#eef4f7"), PI, model)
 		var step_finish := _material(Color("#b8c0c3"), .48, false, "brushed")
 		step_finish.metallic = .72
 		for pattern in ["Rear step tread plate", "Rear step raised tread*"]:
@@ -21590,10 +24820,14 @@ func _instantiate_road_model(index: int) -> Node3D:
 	if index == FARM_TRACTOR:
 		_finish_farm_tractor_paint(model)
 		_fit_tractor_coupler_tethers(model)
+		_fit_tractor_pedals(model)
+		_fit_tractor_speed_display(model)
+		_fit_tractor_dial_scales(model)
 	if index == MOWER:
 		_fit_mower_caster_grease_points(model)
 		_fit_mower_deck_guard_mounts(model)
 		_fit_mower_height_scale(model)
+		_fit_mower_pedals(model)
 	if index == SHOPPER:
 		_fit_shopper_brake_levers(model)
 	if index == ELECTRIC_SEDAN:
@@ -21652,6 +24886,7 @@ func _instantiate_road_model(index: int) -> Node3D:
 			for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 				part.set_surface_override_material(0, leather)
 	if index == DAM_PICKUP:
+		_fit_pickup_pedals(model)
 		var seat_cloth := _material(Color("#686e72"), .91, false, "wool_boucle")
 		seat_cloth.uv2_scale = Vector3.ONE * 6.0
 		var bolster_cloth := seat_cloth.duplicate() as StandardMaterial3D
@@ -21741,6 +24976,74 @@ func _instantiate_road_model(index: int) -> Node3D:
 				Vector3(side*.96,2.111,-.78),Color("#b52a25"),false,model)
 	return model
 
+func _fit_ice_cream_cab(model: Node3D) -> void:
+	var charcoal := Color("#272c32")
+	var fabric := _material(Color("#414a56"), .88, false, "wool_boucle")
+	var seat := _make_box("Van seat cushion", Vector3(.38,.115,.43), Vector3(.47,1.43,1.155),
+		fabric.albedo_color, false, model)
+	seat.material_override = fabric
+	var back := model.find_child("Driver seat back", true, false) as MeshInstance3D
+	back.material_override = fabric
+	_make_box("Van seat base", Vector3(.32,.23,.33), Vector3(.47,1.25,1.155), charcoal, false, model)
+	_make_box("Van seat riser", Vector3(.33,.31,.36), Vector3(.47,.99,1.155), charcoal, false, model)
+	_make_box("Van cab floor", Vector3(1.64,.075,.94), Vector3(0,.775,1.275), charcoal, false, model)
+	_add_cab_steering_wheel(model, Vector3(.47,1.638,1.56), Vector3(.47,1.52,1.83), .183)
+	_make_box("Van instrument plinth", Vector3(.22,.12,.10), Vector3(.47,1.622,1.785),
+		charcoal, false, model)
+	var display_at := Vector3(.47,1.714,1.779)
+	_make_box("Van instrument pod", Vector3(.247,.103,.119), display_at, charcoal, false, model)
+	var reading := _station_sign(tr("%d km/h") % 0, display_at + Vector3(0,.024,-.061), .00063, Color("#dff6ff"), PI, model)
+	reading.name = "Van speed reading"
+
+func _add_cab_steering_wheel(model: Node3D, center: Vector3, column_mount: Vector3, radius: float) -> void:
+	var charcoal := Color("#272c32")
+	var tilt := Basis(Vector3.RIGHT, .31)
+	var rim := MeshInstance3D.new()
+	rim.name = "Steering wheel rim"
+	var rubber := TorusMesh.new()
+	rubber.inner_radius = radius - .033
+	rubber.outer_radius = radius
+	rubber.rings = 48
+	rubber.ring_segments = 12
+	rubber.material = _material(charcoal, .74, false, "rubber")
+	rim.mesh = rubber
+	rim.transform = Transform3D(tilt * Basis(Vector3.RIGHT, PI*.5), center)
+	model.add_child(rim)
+	var trim := _material(Color("#343a42"), .52)
+	for angle in [0.0, PI, PI*1.5]:
+		var spoke_end := center + tilt * Vector3(cos(angle), sin(angle), 0) * (radius - .028)
+		var spoke := _tube_between(model, center, spoke_end, .016, trim)
+		spoke.name = "Steering wheel spoke"
+	var hub := _make_box("Steering wheel hub", Vector3(.104,.086,.055), center, charcoal, false, model)
+	hub.basis = tilt
+	_tube_between(model, center + Vector3(0,0,.026), column_mount, .041, trim)
+
+
+func _fit_refuse_cab(model: Node3D) -> void:
+	var floor_finish := Color("#343c41")
+	var textile := _material(Color("#414a51"), .88, false, "wool_boucle")
+	_make_box("Refuse cab floor", Vector3(1.86,.078,1.42), Vector3(0,1.521,3.022),
+		floor_finish, false, model)
+	_make_box("Refuse seat pedestal", Vector3(.35,.211,.37), Vector3(.55,1.661,2.942),
+		floor_finish, false, model)
+	var cushion := _make_box("Refuse driver cushion", Vector3(.43,.090,.47), Vector3(.55,1.802,2.927),
+		textile.albedo_color, false, model)
+	cushion.material_override = textile
+	var back := model.find_child("Driver seat back", true, false) as MeshInstance3D
+	back.position.y = 2.17
+	back.material_override = textile
+	_add_cab_steering_wheel(model, Vector3(.55,2.369,3.37), Vector3(.55,2.15,3.63), .216)
+	var housing := Color("#2d353b")
+	var body := Vector3(.55,2.28,3.667)
+	_make_box("Refuse instrument mount", Vector3(.35,.235,.148),
+		body, housing, false, model)
+	var face := Vector3(.55,2.354,3.590)
+	_make_box("Refuse instrument screen", Vector3(.274,.093,.012), face,
+		Color("#20323a"), false, model)
+	var reading := _station_sign(tr("%d km/h") % 0, face + Vector3.FORWARD*.007, .00073,
+		Color("#e4f6fb"), PI, model)
+	reading.name = "Refuse speed reading"
+
 func _fit_food_truck_shutter_pull(model: Node3D) -> void:
 	var handle := Node3D.new()
 	handle.name = "Service shutter pull"
@@ -21807,6 +25110,34 @@ func _finish_multum_bumpers(model: Node3D) -> void:
 			mesh.set_surface_override_material(0, rub_strip)
 
 
+func _fit_track_coupe_footwells(model: Node3D) -> void:
+	var carpet := _material(Color("#292d31"), .90, false, "wool_boucle")
+	var rubber := Color("#272a2e")
+	for x in [-.356, .356]:
+		var side := "passenger" if x < 0.0 else "driver"
+		_make_box("Track coupe footwell carpet " + side, Vector3(.42, .052, .57),
+			Vector3(x, .225, .27), Color.WHITE, false, model).material_override = carpet
+		_make_box("Track coupe toe board " + side, Vector3(.42, .27, .036),
+			Vector3(x, .365, .553), Color.WHITE, false, model).material_override = carpet
+	var assembly := Node3D.new()
+	assembly.name = "Track coupe pedal assembly"
+	model.add_child(assembly)
+	var steel := _material(Color("#686c71"), .55)
+	for pedal in [["Brake", .44, .392, .10, .061], ["Accelerator", .28, .337, .051, .114]]:
+		var label: String = pedal[0]
+		var hinge := Node3D.new()
+		hinge.name = label + " hinge"
+		hinge.position = Vector3(pedal[1], .484, .524)
+		assembly.add_child(hinge)
+		_make_box(label + " pedal bracket", Vector3(.04, .035, .034),
+			hinge.position + Vector3.BACK * .015, rubber, false, assembly)
+		var offset := Vector3(0, pedal[2] - hinge.position.y, -.035)
+		_tube_between(hinge, Vector3.ZERO, offset + Vector3.BACK * .012, .008, steel)
+		var pad := _make_box(label + " pedal pad", Vector3(pedal[3], pedal[4], .019),
+			offset, rubber, false, hinge)
+		pad.rotation.x = .18
+
+
 func _fit_multum_floor_mats(model: Node3D) -> void:
 	var mats := Node3D.new()
 	mats.name = "Multum front floor mats"
@@ -21826,6 +25157,243 @@ func _fit_multum_floor_mats(model: Node3D) -> void:
 			_make_box("Raised heel grip %d" % row, Vector3(.289, .004, .011),
 				Vector3(0, .007, (row - 4) * .032), Color.WHITE, false, mat).material_override = rubber
 
+func _fit_pickup_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Pickup pedal assembly"
+	model.add_child(assembly)
+	var polymer := Color("#272b2e")
+	var steel := _material(Color("#42474a"), .54)
+	_make_box("Pickup pedal carrier", Vector3(.310,.067,.153),
+		Vector3(.352,1.278,.976), polymer, false, assembly)
+	for specification in [["Brake", .421, 1.061, .104, .061], ["Accelerator", .282, 1.029, .054, .112]]:
+		var label: String = specification[0]
+		var width: float = specification[3]
+		var height: float = specification[4]
+		var center := Vector3(specification[1], specification[2], .883)
+		var hinge := Node3D.new()
+		hinge.name = label + " hinge"
+		hinge.position = Vector3(center.x,1.257,.936)
+		assembly.add_child(hinge)
+		var offset := center - hinge.position
+		_tube_between(hinge, Vector3.ZERO, offset + Vector3.BACK * .009, .011, steel)
+		var pad := _make_box(label + " pedal pad", Vector3(width,height,.018), offset,
+			polymer, false, hinge)
+		pad.rotation.x = .30
+		var rows := 6 if label == "Accelerator" else 4
+		for row in rows:
+			var y := (float(row) / (rows - 1) - .5) * (height - .015)
+			_make_box("Pickup tread rib", Vector3(width - .012,.0038,.003),
+				Vector3(0,y,-.0095), Color("#414a4d"), false, pad)
+
+func _fit_matrex_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Matrex pedal assembly"
+	model.add_child(assembly)
+	var steel := _material(Color("#42474a"), .58)
+	var rubber := Color("#212529")
+	var tread := Color("#475055")
+	_make_box("Matrex pedal carrier", Vector3(.458, .061, .139),
+		Vector3(.454, 1.277, 2.865), Color("#343839"), false, assembly)
+	for specification: Array in [
+		["Clutch", .616, .887, .093, .074],
+		["Brake", .421, .871, .090, .074],
+		["Accelerator", .282, .806, .059, .122],
+	]:
+		var label: String = specification[0]
+		var x: float = specification[1]
+		var width: float = specification[3]
+		var height: float = specification[4]
+		var pedal_center := Vector3(x, specification[2], 2.803)
+		var hinge := Node3D.new()
+		hinge.name = label + " hinge"
+		hinge.position = Vector3(x, 1.256, 2.835)
+		assembly.add_child(hinge)
+		var crank := Vector3(0, -.177, .020)
+		var pad_position := pedal_center - hinge.position
+		_tube_between(hinge, Vector3.ZERO, crank, .013, steel)
+		_tube_between(hinge, crank, pad_position + Vector3.BACK * .009, .011, steel)
+		var pad := _make_box(label + " pedal pad", Vector3(width, height, .018),
+			pad_position, rubber, false, hinge)
+		pad.rotation.x = .27
+		var rows := 6 if label == "Accelerator" else 4
+		for row in rows:
+			var y := (float(row) / (rows - 1) - .5) * (height - .018)
+			_make_box("Matrex moulded tread", Vector3(width - .011, .004, .003),
+				Vector3(0, y, -.009), tread, false, pad)
+
+
+func _fit_matrex_instruments(model: Node3D) -> void:
+	var face := model.find_child("Matrex instrument face", true, false) as MeshInstance3D
+	var panel := Node3D.new()
+	panel.name = "Matrex instrument cluster"
+	model.add_child(panel)
+	var instrument_pose := face.transform
+	var ancestor := face.get_parent_node_3d()
+	while ancestor != model:
+		instrument_pose = ancestor.transform * instrument_pose
+		ancestor = ancestor.get_parent_node_3d()
+	panel.position = instrument_pose * face.get_aabb().get_center() + Vector3(0, .048, -.019)
+	_make_box("Matrex raised instrument housing", Vector3(.302, .087, .054),
+		Vector3(0, -.006, .026), Color("#273138"), false, panel)
+	var chrome := _material(Color("#91999a"), .43)
+	chrome.metallic = .46
+	var dial_finish := _material(Color("#182128"), .76)
+	var markings := Color("#d8e2de")
+	for speed_dial in [true, false]:
+		var center := Vector3(.105 if speed_dial else -.105, 0, 0)
+		_tube_between(panel, center, center - Vector3.BACK * .004, .028, chrome, 40, .004)
+		_tube_between(panel, center - Vector3.BACK * .004, center - Vector3.BACK * .006, .025, dial_finish, 40, .002)
+		for index in 13:
+			var angle := deg_to_rad(120.0 - 20.0 * index)
+			var radial := Vector3(sin(angle), cos(angle), 0)
+			var major := index % 4 == 0
+			var tick := _make_box("Matrex scale graduation", Vector3(.00085, .0034 if major else .0018, .0007),
+				center + radial * .022 - Vector3.BACK * .0067, markings, false, panel)
+			tick.rotation.z = -angle
+			if major:
+				var value := index * 15 if speed_dial else int(index * .5)
+				var digit := _station_sign(str(value), center + radial * .016 - Vector3.BACK * .007,
+					.00011, markings, PI, panel)
+				digit.font_size = 34
+		var pivot := Node3D.new()
+		pivot.name = "Matrex road speed needle" if speed_dial else "Matrex engine speed needle"
+		pivot.position = center - Vector3.BACK * .008
+		panel.add_child(pivot)
+		var zero_angle := deg_to_rad(120.0)
+		var zero_direction := Vector3(sin(zero_angle), cos(zero_angle), 0)
+		var needle := _make_box("Matrex red pointer", Vector3(.0019, .019, .0011),
+			zero_direction * .0095, Color("#ee654b"), false, pivot)
+		needle.rotation.z = -zero_angle
+		_tube_between(pivot, Vector3.ZERO, Vector3.FORWARD * .0014, .0032, dial_finish, 10, .0014)
+	var frame := _make_box("Matrex display frame", Vector3(.109, .039, .006),
+		Vector3(0, .016, -.005), Color("#323738"), false, panel)
+	var display := _make_box("Matrex amber information display", Vector3(.099, .031, .002),
+		Vector3(0, 0, -.004), Color("#e6bc78"), false, frame)
+	display.material_override = _material(Color("#c29050"), .66, true)
+	var readout := _station_sign(tr("%d km/h") % 0, Vector3(0, 0, -.006),
+		.00033, Color("#34291a"), PI, frame)
+	readout.name = "Matrex digital speed"
+	readout.font_size = 52
+	_size_world_sign(readout, .092)
+
+
+func _fit_e33_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "E33 pedal assembly"
+	model.add_child(assembly)
+	var steel := _material(Color("#41464a"), .58)
+	var rubber := Color("#212529")
+	var ridges := Color("#3d4143")
+	_make_box("E33 pedal support", Vector3(.28, .04, .133),
+		Vector3(.414, .622, .570), Color("#343839"), false, assembly)
+	for clutch in [true, false]:
+		var x := .484 if clutch else .345
+		var hinge := Node3D.new()
+		hinge.name = "Clutch hinge" if clutch else "Brake hinge"
+		hinge.position = Vector3(x, .612, .544)
+		assembly.add_child(hinge)
+		var lower := Vector3(0, -.171, .013)
+		var pad_position := Vector3(0, -.225, -.038)
+		_tube_between(hinge, Vector3.ZERO, lower, .011, steel)
+		_tube_between(hinge, lower, pad_position + Vector3.BACK * .008, .010, steel)
+		var pad := _make_box("Clutch pedal pad" if clutch else "Brake pedal pad",
+			Vector3(.082, .061, .016), pad_position, rubber, false, hinge)
+		pad.rotation.x = .18
+		for row in 4:
+			_make_box("Transverse rubber rib", Vector3(.070, .004, .003),
+				Vector3(0, (row - 1.5) * .014, -.008), ridges, false, pad)
+	var gas := Node3D.new()
+	gas.name = "Accelerator hinge"
+	gas.position = Vector3(.213, .260, .503)
+	assembly.add_child(gas)
+	_make_box("Accelerator floor mount", Vector3(.073, .021, .069),
+		Vector3(.213, .260, .512), rubber, false, assembly)
+	_tube_between(gas, Vector3.LEFT * .029, Vector3.RIGHT * .029, .011, steel)
+	var accelerator := _make_box("Accelerator pedal pad", Vector3(.047, .157, .014),
+		Vector3(0, .076, .023), rubber, false, gas)
+	accelerator.rotation.x = .29
+	for column in 3:
+		_make_box("Longitudinal rubber rib", Vector3(.004, .134, .003),
+			Vector3((column - 1) * .012, 0, -.007), ridges, false, accelerator)
+
+
+func _fit_tractor_dial_scales(model: Node3D) -> void:
+	for speed_dial in [true, false]:
+		var x := .112 if speed_dial else -.112
+		var markings := ["0", "20", "40"] if speed_dial else ["0", "1200", "2400"]
+		for i in markings.size():
+			var angle := deg_to_rad(118.0 - i * 118.0)
+			var mark := Vector3(x + .036 * sin(angle), 2.176 + .036 * cos(angle), .035)
+			var numeral := _station_sign(markings[i], mark, .00019, Color("#e5dbbf"), PI, model)
+			numeral.font_size = 42
+		_tube_between(model, Vector3(x, 2.176, .034), Vector3(x, 2.176, .026),
+			.005, _material(Color("#542b22"), .46))
+
+
+func _bind_tractor_dial(model: Node3D, needle_name: String, x: float) -> Node3D:
+	var needle := model.find_child(needle_name, true, false) as MeshInstance3D
+	var pivot := Node3D.new()
+	pivot.position = Vector3(x, 2.176, .032)
+	model.add_child(pivot)
+	needle.reparent(pivot)
+	return pivot
+
+
+func _fit_tractor_speed_display(model: Node3D) -> void:
+	var bezel := _make_box("Tractor speed display bezel", Vector3(.076, .036, .020),
+		Vector3(0, 2.176, .043), Color("#222526"), false, model)
+	var lcd := _make_box("Tractor amber LCD", Vector3(.069, .027, .003),
+		Vector3(0, 0, -.010), Color("#d49c51"), false, bezel)
+	lcd.material_override = _material(Color("#d49c51"), .64, true)
+	var reading := _station_sign(tr("%d km/h") % 0, Vector3(0, 0, -.013),
+		.00029, Color("#322617"), PI, bezel)
+	reading.name = "Tractor speed reading"
+	reading.font_size = 52
+	_size_world_sign(reading, .064)
+
+
+func _fit_tractor_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Tractor pedal assembly"
+	model.add_child(assembly)
+	var steel := _material(Color("#495158"), .58)
+	var rubber := Color("#21282d")
+	var tread := Color("#465156")
+	# The hanging pedals share the bracket below the instrument panel.
+	_make_box("Pedal hanger bracket", Vector3(.66, .05, .13),
+		Vector3(0, 1.899, .195), Color("#343d41"), false, assembly)
+	var hinges: Dictionary[String, Node3D] = {}
+	for pedal: Array in [
+		["Clutch", "Clutch", .18, 1.69, .092, .066],
+		["Inner brake", "Brake", -.115, 1.69, .064, .066],
+		["Outer brake", "Brake", -.193, 1.69, .064, .066],
+		["Accelerator", "Accelerator", -.266, 1.64, .053, .101],
+	]:
+		var group: String = pedal[1]
+		var hinge := hinges.get(group) as Node3D
+		if not hinge:
+			hinge = Node3D.new()
+			hinge.name = group + " hinge"
+			hinge.position = Vector3(0, 1.895, .195)
+			assembly.add_child(hinge)
+			hinges[group] = hinge
+		var x: float = pedal[2]
+		var pad_position := Vector3(x, pedal[3], .135) - hinge.position
+		var elbow := pad_position + Vector3(0, .049, .045)
+		_tube_between(hinge, Vector3(x, 0, 0), elbow, .010, steel)
+		_tube_between(hinge, elbow, pad_position + Vector3.BACK * .009, .010, steel)
+		var width: float = pedal[4]
+		var height: float = pedal[5]
+		var pad := _make_box(pedal[0] + " pedal pad", Vector3(width, height, .018),
+			pad_position, rubber, false, hinge)
+		pad.rotation.x = .30
+		var rows := 6 if group == "Accelerator" else 4
+		for row in rows:
+			var y := (float(row) / (rows - 1) - .5) * (height - .018)
+			_make_box("Rubber tread rib", Vector3(width - .012, .004, .003),
+				Vector3(0, y, -.009), tread, false, pad)
+
+
 func _fit_multum_pedals(model: Node3D) -> void:
 	var assembly := Node3D.new()
 	assembly.name = "Multum pedal assembly"
@@ -21833,24 +25401,29 @@ func _fit_multum_pedals(model: Node3D) -> void:
 	var steel := _material(Color("#495157"), .54)
 	steel.metallic = .58
 	var bracket := _make_box("Pedal hanger bracket", Vector3(.28, .054, .11),
-		Vector3(-.43, 1.012, .903), Color.WHITE, false, assembly)
+		Vector3(.43, 1.012, .903), Color.WHITE, false, assembly)
 	bracket.material_override = steel
 	var rubber := _material(Color("#23292d"), .87)
 	var tread := _material(Color("#424b50"), .79)
 	for index in 3:
 		var pedal_name: String = ["Clutch", "Brake", "Accelerator"][index]
-		var x := -.535 + index * .105
+		var x := .535 - index * .105
 		var accelerator := index == 2
 		var width := .046 if accelerator else .075
 		var height := .105 if accelerator else .061
 		var center := Vector3(x, .858 if accelerator else .883, .776 if accelerator else .738)
 		var upper := Vector3(x, .995, .896)
 		var elbow := Vector3(x, .927, .81)
-		var backing := center + Vector3(0, 0, .009)
-		_tube_between(assembly, upper, elbow, .009, steel)
-		_tube_between(assembly, elbow, backing, .009, steel)
-		var pad := _make_box(pedal_name + " rubber pad", Vector3(width, height, .015),
-			center, Color.WHITE, false, assembly)
+		var hinge := Node3D.new()
+		hinge.name = pedal_name + " hinge"
+		hinge.position = upper
+		assembly.add_child(hinge)
+		var crank := elbow - upper
+		var pad_position := center - upper
+		_tube_between(hinge, Vector3.ZERO, crank, .009, steel)
+		_tube_between(hinge, crank, pad_position + Vector3.BACK * .009, .009, steel)
+		var pad := _make_box(pedal_name + " pedal pad", Vector3(width, height, .015),
+			pad_position, Color.WHITE, false, hinge)
 		pad.material_override = rubber
 		pad.rotation.x = .27
 		var ribs := 6 if accelerator else 4
@@ -21858,6 +25431,36 @@ func _fit_multum_pedals(model: Node3D) -> void:
 			var y := (float(row) / (ribs - 1) - .5) * (height - .018)
 			_make_box("Moulded tread rib", Vector3(width - .012, .004, .003),
 				Vector3(0, y, -.008), Color.WHITE, false, pad).material_override = tread
+
+
+func _fit_dozer_controls() -> void:
+	var floor := vehicle_model.find_child("Operator platform", true, false) as MeshInstance3D
+	var to_model := vehicle_model.global_transform.affine_inverse()
+	var floor_top := ((to_model * floor.global_transform) * floor.get_aabb()).end.y
+	for lever: MeshInstance3D in vehicle_model.find_children("Control lever*", "MeshInstance3D", true, false):
+		var side := signf(ambulance.to_local(lever.global_position).x)
+		lever.global_position += ambulance.global_basis * Vector3(-side * .045, 0, .145)
+		var bounds := lever.get_aabb()
+		var up := signf(lever.global_basis.y.dot(ambulance.global_basis.y))
+		var from_center := Vector3.UP * up * bounds.size.y * .40
+		var grip := lever.to_global(bounds.get_center() + from_center)
+		var base := vehicle_model.to_local(lever.to_global(bounds.get_center() - from_center))
+		var height := base.y - floor_top
+		_make_box("Control pedestal " + str(int(side)), Vector3(.13, height, .16),
+			Vector3(base.x, floor_top + height * .5, base.z), Color("#484b49"), false, vehicle_model)
+		for rib in range(3):
+			_make_box("Control boot rib %d %d" % [int(side), rib], Vector3(.10 - rib * .014, .012, .115 - rib * .014),
+				base + Vector3.UP * rib * .011, Color("#272a29"), false, vehicle_model)
+		var pivot := Node3D.new()
+		pivot.name = "Drive control pivot" if side < 0 else "Blade control pivot"
+		vehicle_model.add_child(pivot)
+		pivot.global_transform = Transform3D(ambulance.global_basis, vehicle_model.to_global(base))
+		lever.reparent(pivot)
+		var grip_marker := Node3D.new()
+		pivot.add_child(grip_marker)
+		grip_marker.global_position = grip
+		dozer_grips.append(grip_marker)
+	dozer_grips.sort_custom(func(a: Node3D, b: Node3D): return ambulance.to_local(a.global_position).x < ambulance.to_local(b.global_position).x)
 
 
 func _fit_dozer_radiator_guard(model: Node3D) -> void:
@@ -21950,6 +25553,25 @@ func _fit_tractor_coupler_tethers(model: Node3D) -> void:
 				cap + Vector3(signf(x)*.027,.007,-.009), finish.albedo_color, false, manifold)
 
 
+func _fit_mower_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Mower pedal assembly"
+	model.add_child(assembly)
+	for index in 2:
+		var forward := index == 0
+		var hinge := Node3D.new()
+		hinge.name = "Accelerator hinge" if forward else "Brake hinge"
+		hinge.position = Vector3(-.122 if forward else -.234, .449, .428 if forward else .358)
+		assembly.add_child(hinge)
+	for piece: MeshInstance3D in model.find_children("Mower pedal *", "MeshInstance3D", true, false):
+		var forward := piece.position.x < .18
+		piece.position.x = -piece.position.x
+		var hinge := assembly.get_child(0 if forward else 1)
+		piece.owner = null
+		piece.reparent(hinge, false)
+		piece.position -= hinge.position
+		if piece.name.begins_with("Mower pedal tread") and not "cleat" in piece.name:
+			piece.name = "Forward pad" if forward else "Reverse pad"
 func _fit_mower_height_scale(model: Node3D) -> void:
 	var scale_plate := Node3D.new()
 	scale_plate.name = "Cutting height markings"
@@ -22092,85 +25714,28 @@ func _fit_teslo_door_speakers(model: Node3D) -> void:
 		surround.add_child(cover)
 
 func _fit_bus_dashboard_controls(model: Node3D) -> void:
-	var dashboard_finish := _material(Color("#555b57"),.81,false,"rubber")
-	dashboard_finish.uv2_scale = Vector3.ONE*11.0
-	var instrument_finish := _material(Color("#30383a"),.69,false,"rubber")
-	instrument_finish.uv2_scale = Vector3.ONE*17.0
-	for dashboard: MeshInstance3D in model.find_children("Curved dashboard housing", "MeshInstance3D", true, false):
-		dashboard.material_override = dashboard_finish
-	for binnacle: MeshInstance3D in model.find_children("Instrument binnacle", "MeshInstance3D", true, false):
-		binnacle.material_override = instrument_finish
-	# The kick panel closes the visible underside of the dash against the front bulkhead.
-	var kick_panel := MeshInstance3D.new()
-	kick_panel.name = "Bus dashboard kick panel"
-	kick_panel.mesh = _bus_corner_valance_mesh()
-	kick_panel.position = Vector3(0,1.077,4.969)
-	kick_panel.rotation.y = PI
-	kick_panel.scale = Vector3(2.07/.394,.74/.146,.125/.120)
-	kick_panel.material_override = instrument_finish
-	model.add_child(kick_panel)
 	var panel := Node3D.new()
 	panel.name = "Bus dashboard switch bank"
 	panel.position = Vector3(.082, 1.618, 4.879)
 	panel.rotation.x = deg_to_rad(20.0)
 	model.add_child(panel)
-	var surround := MeshInstance3D.new()
-	surround.name = "Switch bank surround"
-	surround.mesh = _bus_corner_valance_mesh()
-	surround.rotation.x = -PI*.5
-	surround.scale = Vector3(.38/.394,.190/.146,.052/.120)
-	surround.material_override = dashboard_finish
-	panel.add_child(surround)
+	var surround := _material(Color("#495254"), .63, false, "rubber")
+	_make_box("Switch bank surround", Vector3(.36, .053, .176),
+		Vector3.ZERO, Color.WHITE, false, panel).material_override = surround
 	_make_box("Switch bank recessed face", Vector3(.33, .009, .147),
-		Vector3(0, .027, 0), Color.WHITE, false, panel).material_override = instrument_finish
-	var key_finish := _material(Color("#616c70"),.51,false,"rubber")
-	key_finish.uv2_scale = Vector3.ONE*24.0
-	var fastener_finish := _material(Color("#6c7475"),.42)
-	fastener_finish.metallic = .62
-	for side in [-1,1]:
-		var screw := Vector3(side*.151,.032,0)
-		_tube_between(panel,screw,screw+Vector3.UP*.004,.007,fastener_finish)
-		_make_box("Switch bank fastener slot %d" % side,Vector3(.007,.001,.002),
-			screw+Vector3.UP*.0045,Color("#263033"),false,panel)
+		Vector3(0, .029, 0), Color("#1e262a"), false, panel)
+	var rocker := Color("#6a7478")
 	for row in [-1, 1]:
 		for column in 5:
 			var center := Vector3((column - 2) * .057, .039, row * .034)
 			var key := _make_box("Dashboard rocker %d %d" % [row, column],
-				Vector3(.041, .014, .039), center, Color.WHITE, false, panel)
-			key.material_override = key_finish
+				Vector3(.041, .014, .039), center, rocker, false, panel)
 			key.rotation.x = row * .095
 			var indicator := Color("#d7dde0")
 			if row < 0 and column >= 2:
 				indicator = [Color("#8ac79d"), Color("#e6bc65"), Color("#c76560")][column - 2]
 			_make_box("Rocker indicator", Vector3(.016, .002, .005),
 				Vector3(0, .008, -.009), indicator, false, key)
-
-func _fit_bus_column_controls(model: Node3D) -> void:
-	var column := Node3D.new()
-	column.name = "Bus steering column controls"
-	column.position = Vector3(.58,1.614,4.690)
-	model.add_child(column)
-	var housing := _material(Color("#293133"),.73,false,"rubber")
-	var shaft := _material(Color("#414a4d"),.48)
-	var grip := _material(Color("#303b3f"),.61,false,"rubber")
-	var index_mark := _material(Color("#bec4c0"),.51)
-	_tube_between(column,Vector3(0,-.077,.052),Vector3(0,.014,-.026),.053,housing)
-	for side in [-1,1]:
-		var root := Vector3(side*.039,0,0)
-		var knee := Vector3(side*.15,-.010,-.011)
-		var handle := Vector3(side*.211,-.008,-.020)
-		var tip := Vector3(side*.277,-.008,-.020)
-		_tube_between(column,root,Vector3(side*.078,-.004,0),.026,housing)
-		_tube_between(column,root,knee,.011,shaft)
-		_tube_between(column,knee,handle,.009,shaft)
-		var paddle := _tube_between(column,handle,tip,.015,grip)
-		paddle.name = "Bus column stalk grip %d" % side
-		_tube_between(column,tip-Vector3(side*.006,0,0),tip+Vector3(side*.008,0,0),.013,housing)
-		for groove in range(3):
-			var band := handle+Vector3(side*(.010+groove*.009),0,0)
-			_tube_between(column,band,band+Vector3(side*.001,0,0),.016,housing)
-		_make_box("Bus column stalk index %d" % side,Vector3(.013,.0015,.0035),
-			tip-Vector3(side*.021,-.015,0),Color.WHITE,false,column).material_override = index_mark
 
 func _fit_bus_grab_pole_mounts(model: Node3D) -> void:
 	var steel := _material(Color("#a9b5b7"), .32)
@@ -22195,6 +25760,42 @@ func _fit_bus_grab_pole_mounts(model: Node3D) -> void:
 			_tube_between(pole, screw, screw + Vector3.UP * .011, .009, gasket)
 
 
+func _fit_police_suv_pedals(model: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "Patrol pedal assembly"
+	model.add_child(assembly)
+	var steel := _material(Color("#495158"), .58)
+	var rubber := Color("#21282d")
+	var tread := Color("#465156")
+	for accelerator in [false, true]:
+		var x := .36 if accelerator else .52
+		var width := .049 if accelerator else .084
+		var height := .117 if accelerator else .067
+		var center := Vector3(x, .626 if accelerator else .686, .761 if accelerator else .749)
+		var upper := Vector3(x, .777 if accelerator else .992, .812)
+		var elbow := Vector3(x, center.y + .039, .775)
+		var hinge := Node3D.new()
+		hinge.name = "Accelerator hinge" if accelerator else "Brake hinge"
+		hinge.position = upper
+		assembly.add_child(hinge)
+		_tube_between(hinge, Vector3.ZERO, elbow - upper, .010, steel)
+		_tube_between(hinge, elbow - upper, center - upper + Vector3(0, 0, .009), .010, steel)
+		var pedal := _make_box("Patrol accelerator" if accelerator else "Patrol brake",
+			Vector3(width, height, .018), center - upper, rubber, false, hinge)
+		pedal.rotation.x = .30
+		var ribs := 6 if accelerator else 4
+		for row in ribs:
+			var y := (float(row) / (ribs - 1) - .5) * (height - .018)
+			_make_box("Rubber tread rib", Vector3(width - .012, .004, .003),
+				Vector3(0, y, -.009), tread, false, pedal)
+	var rest := _make_box("Patrol left footrest", Vector3(.093, .150, .041),
+		Vector3(.709, POLICE_SUV_FLOOR_TOP + .074, .742), rubber, false, assembly)
+	rest.rotation.x = .38
+	for row in 6:
+		_make_box("Footrest grip", Vector3(.077, .005, .004),
+			Vector3(0, -.052 + float(row) * .020, -.021), tread, false, rest)
+
+
 func _fit_police_suv_roof_hardware(model: Node3D) -> void:
 	var hardware := _material(Color("#536069"),.39)
 	var rubber := _material(Color("#252b2f"),.78)
@@ -22215,13 +25816,6 @@ func _fit_police_suv_roof_hardware(model: Node3D) -> void:
 	for ring in 3:
 		var rib := Vector3(0,1.956+ring*.007,.23)
 		_tube_between(model,rib,rib+Vector3.UP*.002,.014-ring*.0015,rubber)
-	# The caps are merged into the exported brightwork mesh.
-	for side in [-1,1]:
-		for z in [.172,.288]:
-			var screw := Vector3(side*.629,1.866,z)
-			_tube_between(model,screw,screw+Vector3.RIGHT*side*.004,.007,hardware)
-			_make_box("Lightbar end cap screw slot",Vector3(.002,.0016,.009),
-				screw+Vector3.RIGHT*side*.008,Color("#263039"),false,model)
 	# The sloped rail ends sit on black saddles over the pressed roof.
 	for side in [-1,1]:
 		for z in [-1.57,.454]:
@@ -22247,24 +25841,6 @@ func _fit_patrol_air_curtains(model: Node3D) -> void:
 				Vector3(center.x,center.y+(row-1)*.067,bounds.end.z-.033),
 				Color("#4b5357"),false,inlet)
 			vane.rotation.y = side*.47
-
-func _fit_patrol_lightbar(model: Node3D) -> void:
-	var bar := model.find_child("Patrol lightbar extrusion",true,false) as MeshInstance3D
-	if not bar:
-		return
-	var bounds := bar.get_aabb()
-	for side in [-1,1]:
-		var edge := float(side)
-		var center := bounds.get_center()+Vector3.RIGHT*edge*(bounds.size.x*.5+.008)
-		_make_box("Patrol lightbar end cap",Vector3(.026,.078,.217),center,
-			Color("#323d43"),false,bar)
-		for offset in [-.073,.073]:
-			_make_box("Lightbar end cap screw",Vector3(.008,.015,.015),
-				center+Vector3(edge*.015,0,offset),Color("#8f9899"),false,bar)
-	for foot: MeshInstance3D in model.find_children("Patrol lightbar foot*","MeshInstance3D",true,false):
-		var base := foot.get_aabb()
-		_make_box("Patrol lightbar rubber foot gasket",Vector3(.127,.014,.177),
-			Vector3(0,base.position.y+.003,0),Color("#262a2b"),false,foot)
 
 func _fit_fire_rear_footboard_edges(model: Node3D) -> void:
 	var yellow := _material(Color("#d8af35"), .61)
@@ -22329,6 +25905,37 @@ func _fit_ambulance_rear_step(model: Node3D) -> void:
 	plate.material_override = tread
 
 
+func _fit_ambulance_cab_controls(model: Node3D) -> void:
+	var cluster := _make_box("Ambulance instrument bezel", Vector3(.35, .074, .018),
+		Vector3(.50, 1.546, 1.538), Color("#273138"), false, model)
+	var face := _make_box("Ambulance instrument face", Vector3(.331, .059, .003),
+		Vector3(0, 0, -.010), Color("#102029"), false, cluster)
+	face.material_override = _material(Color("#102029"), .70, true)
+	var reading := _station_sign(tr("%d km/h") % 0, Vector3(0, .003, -.013),
+		.00058, Color("#def4f7"), PI, cluster)
+	reading.name = "Ambulance speed reading"
+	reading.font_size = 56
+	_size_world_sign(reading, .205)
+
+	var steel := _material(Color("#495157"), .60)
+	var tread := _material(Color("#414a50"), .82)
+	for accelerator in [false, true]:
+		var x := .42 if accelerator else .56
+		var width := .047 if accelerator else .087
+		var height := .117 if accelerator else .060
+		var center := Vector3(x, .929 if accelerator else .982, 1.58)
+		var mount := Vector3(x, .854 if accelerator else 1.383, 1.67)
+		_tube_between(model, mount, center + Vector3(0, 0, .009), .012, steel)
+		var pad := _make_box("Ambulance accelerator" if accelerator else "Ambulance brake",
+			Vector3(width, height, .018), center, Color("#23292d"), false, model)
+		pad.rotation.x = .27
+		var ribs := 6 if accelerator else 4
+		for row in ribs:
+			var y := (float(row) / (ribs - 1) - .5) * (height - .018)
+			_make_box("Moulded tread rib", Vector3(width - .012, .004, .003),
+				Vector3(0, y, -.009), Color.WHITE, false, pad).material_override = tread
+
+
 func _fit_ambulance_work_lights(model: Node3D) -> void:
 	var door := model.find_child("Pressad dörrplåt",true,false) as MeshInstance3D
 	if not door:
@@ -22376,12 +25983,31 @@ func _load_vehicle_model() -> void:
 		if is_instance_valid(seated_bus_riders) and seated_bus_riders.get_parent() == vehicle_model:
 			seated_bus_riders.reparent(self,false)
 			seated_bus_riders.hide()
+		if is_instance_valid(hooklift_jobs.container) and vehicle_model.is_ancestor_of(hooklift_jobs.container):
+			hooklift_jobs.container.reparent(hooklift_jobs, true)
 		vehicle_model.queue_free()
 	blue_light_meshes.clear()
 	red_light_meshes.clear()
 	player_roof_spills.clear()
 	road_driver_mount.transform = Transform3D.IDENTITY
 	vehicle_model = _instantiate_road_model(vehicle_index)
+	road_brake_hinge = null
+	road_accelerator_hinge = null
+	if vehicle_index in [XC60_POLICE, FARM_TRACTOR, SPORT_SEDAN, MATREX, AIRSTRIM, MOWER, DAM_PICKUP, MULTUM, PORSCHE]:
+		var assembly_name: String = {
+			XC60_POLICE: "Patrol pedal assembly",
+			FARM_TRACTOR: "Tractor pedal assembly",
+			SPORT_SEDAN: "E33 pedal assembly",
+			MATREX: "Matrex pedal assembly",
+			AIRSTRIM: "Matrex pedal assembly",
+			MOWER: "Mower pedal assembly",
+			DAM_PICKUP: "Pickup pedal assembly",
+			MULTUM: "Multum pedal assembly",
+			PORSCHE: "Track coupe pedal assembly",
+		}[vehicle_index]
+		var pedal_assembly := vehicle_model.get_node(assembly_name)
+		road_brake_hinge = pedal_assembly.get_node("Brake hinge") as Node3D
+		road_accelerator_hinge = pedal_assembly.get_node("Accelerator hinge") as Node3D
 	if is_instance_valid(road_driver):
 		_apply_player_appearance()
 	taxi_roof_diffuser = null
@@ -22398,6 +26024,8 @@ func _load_vehicle_model() -> void:
 	if vehicle_index == QUATTRO:
 		_fit_rally_coupe_glazing(vehicle_model)
 		_fit_quattro_gauges(vehicle_model)
+	if vehicle_index == PORSJE_917:
+		_fit_porsje_glazing(vehicle_model)
 	driven_fire_locker = null
 	if vehicle_index == 2:
 		driven_fire_locker = FireLocker.new()
@@ -22420,7 +26048,7 @@ func _load_vehicle_model() -> void:
 		_fit_refuse_plate_lamps(vehicle_model)
 		_fit_refuse_livery(vehicle_model)
 	vehicle_model.name = VEHICLE_NAMES_ALL[vehicle_index] + "_BlenderModel"
-	vehicle_model.rotation.y = 0.0 if vehicle_index in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] else PI
+	vehicle_model.rotation.y = 0.0 if vehicle_index in [ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] else PI
 	ambulance.add_child(vehicle_model)
 	bucket_mirrors = null
 	if vehicle_index == BUCKET_TRUCK and DisplayServer.get_name() != "headless":
@@ -22526,7 +26154,13 @@ func _load_vehicle_model() -> void:
 		mud_finish.set_shader_parameter("dirt",vehicle_dirt[vehicle_index])
 	dash_direction = null
 	dash_speed = null
-	doctor_speed_projection = null
+	continentale_cluster_speed = null
+	tractor_speed_pointer = null
+	tractor_rev_pointer = null
+	police_screen_clock = null
+	police_screen_heading = null
+	police_screen_needle = null
+	patrol_speed_fill = null
 	vovlo_speed_needle = null
 	reverse_feed = null
 	reverse_monitor = null
@@ -22535,7 +26169,8 @@ func _load_vehicle_model() -> void:
 	ladder_reverse_display.hide()
 	ladder_reverse_display.texture = null
 	cabin_wheel = null
-	handlebar_grip_points.clear()
+	driver_control_grip_points.clear()
+	dozer_grips.clear()
 	estate_instrument_lights.clear()
 	if vehicle_index == FAMILY_ESTATE:
 		for pattern in ["Speedometer marking*", "Dial graduation*", "Speedometer pointer*"]:
@@ -22557,14 +26192,12 @@ func _load_vehicle_model() -> void:
 		_update_bus_ceiling_lights(maxf(last_night, 0.0))
 		display.rotation.x = -2.20
 		display.rotate_object_local(Vector3.BACK,PI)
-		var housing := Color("#343d3e")
-		var display_trim := _material(housing,.74,false,"rubber")
-		display_trim.uv2_scale = Vector3.ONE*18.0
-		_make_box("Bus display housing", Vector3(.388,.206,.041), Vector3(0,0,-.024), housing, false, display).material_override = display_trim
-		_make_box("Bus display sun visor", Vector3(.394,.022,.065), Vector3(0,.094,.005), housing, false, display).material_override = display_trim
+		var housing := Color("#252a2d")
+		_make_box("Bus display housing", Vector3(.388,.206,.041), Vector3(0,0,-.024), housing, false, display)
+		_make_box("Bus display sun visor", Vector3(.394,.022,.065), Vector3(0,.094,.005), housing, false, display)
 		for side in [-1.0, 1.0]:
-			_make_box("Bus display bezel", Vector3(.018,.185,.036), Vector3(side * .187,0,.001), housing, false, display).material_override = display_trim
-		_make_box("Bus display lower bezel", Vector3(.388,.023,.038), Vector3(0,-.092,0), housing, false, display).material_override = display_trim
+			_make_box("Bus display bezel", Vector3(.018,.185,.036), Vector3(side * .187,0,.001), housing, false, display)
+		_make_box("Bus display lower bezel", Vector3(.388,.023,.038), Vector3(0,-.092,0), housing, false, display)
 		dash_speed = _station_sign("",Vector3(0,-.004,.011),.00135,Color("#def4f7"),0,display)
 		dash_speed.font_size = 44
 		dash_direction = _station_sign("",Vector3(0,.051,.011),.00115,Color("#def4f7"),0,display)
@@ -22723,9 +26356,22 @@ func _load_vehicle_model() -> void:
 				if part != rear_spindle:
 					part.reparent(rear_pivot)
 			_register_wiper(rear_pivot, rear_axis, rear_sweep)
-	if vehicle_index in [2, 3, PORSCHE, MOWER, BUS, QUATTRO, GULLWING, FAMILY_ESTATE, FOORD_T, WILLIS_JIP, CHEVRAY_G20, SYBERTRAK]:
+	if vehicle_index == GULLWING:
+		# Slide the seats on their rails for the shorter avatars' reach.
+		for pattern in ["Seat cushion*", "Bolstered seat back*", "Head restraint*"]:
+			for part: MeshInstance3D in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+				part.global_position -= ambulance.global_basis.z * .10
+	if vehicle_index in [PORSJE_917, MAYBAR, AVENTARO, TURBO_86, RECOVERY, TAXI, 0, 1, 2, 3, PORSCHE, MOWER, ICE_CREAM, REFUSE, BUS, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, MULTUM, DAM_PICKUP, FOORD_T, WILLIS_JIP, CHEVRAY_G20, SYBERTRAK, CONTINENTALE]:
 		var rim_name := "Steering wheel" if vehicle_index == MOWER else "Steering wheel rim*"
-		if vehicle_index == 2: rim_name = "Crew cab steering rim*"
+		if vehicle_index == 0: rim_name = "Ambulance steering rim"
+		if vehicle_index in [2, RECOVERY]: rim_name = "Crew cab steering rim*"
+		if vehicle_index == CLASSIC_FASTBACK: rim_name = "Saav steering rim"
+		if vehicle_index == ELECTRIC_SEDAN: rim_name = "Teslo steering rim"
+		if vehicle_index == CLASSIC_CRUISER: rim_name = "Cruiser steering rim"
+		if vehicle_index == MINI_CABRIO: rim_name = "Three spoke steering wheel"
+		if vehicle_index in [CLASSIC_ESTATE, SPORT_SEDAN]: rim_name = "Steering rim"
+		if vehicle_index == MULTUM: rim_name = "Cabin steering rim"
+		if vehicle_index == DAM_PICKUP: rim_name = "Pickup steering rim"
 		if vehicle_index == BUS: rim_name = "Bus steering wheel"
 		var rim := vehicle_model.find_child(rim_name,true,false) as MeshInstance3D
 		if rim:
@@ -22754,15 +26400,63 @@ func _load_vehicle_model() -> void:
 			var spoke_name := "Wheel spoke*" if vehicle_index == MOWER else "*steering spoke*"
 			for part in vehicle_model.find_children(spoke_name, "MeshInstance3D",true,false) + vehicle_model.find_children("Steering wheel*", "MeshInstance3D",true,false):
 				part.reparent(cabin_wheel)
+			if vehicle_index in [CLASSIC_FASTBACK, ELECTRIC_SEDAN]:
+				rim.reparent(cabin_wheel)
+				var hub_name := "Saav steering hub" if vehicle_index == CLASSIC_FASTBACK else "Teslo steering wheel hub"
+				vehicle_model.find_child(hub_name, true, false).reparent(cabin_wheel)
+			if vehicle_index == 0:
+				rim.reparent(cabin_wheel)
+				vehicle_model.find_child("Ambulance steering hub", true, false).reparent(cabin_wheel)
+			if vehicle_index == CLASSIC_CRUISER:
+				rim.reparent(cabin_wheel)
+				for component in ["Steering horn bar", "Steering hub"]:
+					vehicle_model.find_child(component, true, false).reparent(cabin_wheel)
+			if vehicle_index in [CLASSIC_ESTATE, SPORT_SEDAN, MULTUM]:
+				rim.reparent(cabin_wheel)
+			if vehicle_index == DAM_PICKUP:
+				for pattern in ["Pickup steering rim", "Pickup steering hub", "Pickup steering switch bank*"]:
+					for part in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+						part.reparent(cabin_wheel)
+			if vehicle_index == MULTUM:
+				vehicle_model.find_child("Cabin steering hub", true, false).reparent(cabin_wheel)
+				for spoke in vehicle_model.find_children("Cabin steering spoke*", "MeshInstance3D", true, false):
+					if spoke.get_parent() != cabin_wheel:
+						spoke.reparent(cabin_wheel)
+			if vehicle_index == MINI_CABRIO:
+				rim.reparent(cabin_wheel)
+				vehicle_model.find_child("Mino steering hub", true, false).reparent(cabin_wheel)
 			if vehicle_index == GULLWING:
 				vehicle_model.find_child("Steering hub", true, false).reparent(cabin_wheel)
 			if vehicle_index == BUS:
 				for part in vehicle_model.find_children("Bus steering wheel*","MeshInstance3D",true,false):
 					part.reparent(cabin_wheel)
-			if vehicle_index == 2:
+			if vehicle_index in [2, RECOVERY]:
 				rim.reparent(cabin_wheel)
 				vehicle_model.find_child("Crew steering crossbar*",true,false).reparent(cabin_wheel)
 
+	if vehicle_index == ELECTRIC_SEDAN:
+		_fit_coupe_driving_display("Teslo screen glass", "Teslo driving display")
+	elif vehicle_index == CONTINENTALE:
+		_fit_coupe_driving_display("Continentale display glass", "Continentale driving display", .78)
+		_fit_continentale_instrument_cluster()
+	if vehicle_index == 0:
+		dash_speed = vehicle_model.find_child("Ambulance speed reading", true, false) as Label3D
+	if vehicle_index == 1:
+		_fit_patrol_instrument_display()
+	if vehicle_index == QUATTRO:
+		road_brake_hinge = _bind_quattro_pedal(vehicle_model, "Brake")
+		road_accelerator_hinge = _bind_quattro_pedal(vehicle_model, "Accelerator")
+	if vehicle_index == XC60_POLICE:
+		_fit_police_suv_instruments()
+		_fit_police_suv_center_screen()
+	if vehicle_index == DAM_PICKUP:
+		var screen := vehicle_model.find_child("Pickup instrument face", true, false) as MeshInstance3D
+		var bounds: AABB = ambulance.global_transform.affine_inverse() * screen.global_transform * screen.get_aabb()
+		var face := bounds.get_center()
+		face.z = bounds.end.z + .002
+		dash_speed = _station_sign(tr("%d km/h") % 0, Vector3.ZERO, .0005, Color("#def4f7"), 0, vehicle_model)
+		dash_speed.global_transform = ambulance.global_transform * Transform3D(Basis.IDENTITY, face)
+		_size_world_sign(dash_speed, bounds.size.x * .85)
 	if vehicle_index in [3, PORSCHE]:
 		var screen := vehicle_model.find_child("Curved instrument screen*",true,false) as MeshInstance3D
 		if screen:
@@ -22784,6 +26478,8 @@ func _load_vehicle_model() -> void:
 			dash_direction.pixel_size = .00065
 			dash_direction.font_size = 32
 			dash_direction.outline_size = 0
+			_size_world_sign(dash_speed, bounds.size.x * .85)
+			_size_world_sign(dash_direction, bounds.size.x * .85)
 			_create_reverse_feed()
 			reverse_monitor = Sprite3D.new()
 			reverse_monitor.texture = reverse_feed.get_texture()
@@ -22855,6 +26551,9 @@ func _load_vehicle_model() -> void:
 				refuse_beacon.emission_energy_multiplier = 3.0
 			lens.set_surface_override_material(0, refuse_beacon)
 	if vehicle_index == FARM_TRACTOR:
+		dash_speed = vehicle_model.find_child("Tractor speed reading", true, false) as Label3D
+		tractor_speed_pointer = _bind_tractor_dial(vehicle_model, "Tractor speed needle", .112)
+		tractor_rev_pointer = _bind_tractor_dial(vehicle_model, "Tractor rev needle", -.112)
 		_fit_plough(vehicle_model)
 		_update_tractor_footprint()
 		for body: MeshInstance3D in vehicle_model.find_children("Tractor body*", "MeshInstance3D", true, false):
@@ -22866,8 +26565,8 @@ func _load_vehicle_model() -> void:
 					body.set_surface_override_material(surface, tractor_beacon)
 	var headlight_color := Color("#ffe2b5") if vehicle_index == VOVLO_434 else Color("#fff0d9")
 	var beam_origins: Array[Vector3] = []
-	if vehicle_index in [2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK, CONTAINER_TRUCK]:
-		var lens_pattern: String = {2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", CONTAINER_TRUCK:"Clear headlamp cover*"}[vehicle_index]
+	if vehicle_index in [PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
+		var lens_pattern: String = {PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
@@ -22875,10 +26574,10 @@ func _load_vehicle_model() -> void:
 				beam_origins.append(center + Vector3.FORWARD * .035)
 		if vehicle_index != SNOWMOBILE:
 			var emitters := lenses
-			if vehicle_index == 2:
+			if vehicle_index == HEAVY_RECOVERY:
+				emitters = vehicle_model.find_children("Heavy headlamp emitter*", "MeshInstance3D", true, false)
+			elif vehicle_index == 2:
 				emitters = vehicle_model.find_children("Cab projector*", "MeshInstance3D", true, false)
-			elif vehicle_index == CONTAINER_TRUCK:
-				emitters = vehicle_model.find_children("Headlamp projector*", "MeshInstance3D", true, false)
 			elif vehicle_index == QUATTRO:
 				emitters = vehicle_model.find_children("Headlamp reflector*", "MeshInstance3D", true, false)
 			elif vehicle_index == A_TRACTOR:
@@ -22889,10 +26588,6 @@ func _load_vehicle_model() -> void:
 				emitters = vehicle_model.find_children("Sealed beam filament*", "MeshInstance3D", true, false).filter(func(part: Node): return not String(part.name).begins_with("Sealed beam filament support"))
 			elif vehicle_index == FAMILY_ESTATE:
 				emitters = lenses + vehicle_model.find_children("Inner projector lens*", "MeshInstance3D", true, false)
-			elif vehicle_index == TIPPER:
-				emitters = lenses + vehicle_model.find_children("Roof spotlight lens*", "MeshInstance3D", true, false)
-				for x in [-.45, .45]:
-					beam_origins.append(Vector3(x, 3.54, -3.585))
 			for emitter: MeshInstance3D in emitters:
 				if not projector_finish:
 					projector_finish = emitter.get_active_material(0).duplicate() as StandardMaterial3D
@@ -22901,10 +26596,7 @@ func _load_vehicle_model() -> void:
 					projector_finish.emission_enabled = true
 					projector_finish.emission = headlight_color
 					projector_finish.emission_energy_multiplier = 3.0*maxf(last_night,0)
-				if vehicle_index == CONTAINER_TRUCK:
-					emitter.material_override = projector_finish
-				else:
-					emitter.set_surface_override_material(0, projector_finish)
+				emitter.set_surface_override_material(0,projector_finish)
 	if vehicle_index in [0, XC60_POLICE]:
 		var lenses := vehicle_model.find_children(EMERGENCY_HEADLAMP_PATTERNS[vehicle_index], "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
@@ -22943,8 +26635,8 @@ func _load_vehicle_model() -> void:
 		beam.visible = last_night>.05
 		ambulance.add_child(beam)
 		headlights.append(beam)
-	if EMERGENCY_HEADLAMP_PATTERNS.has(vehicle_index):
-		player_high_beams = _add_emergency_high_beams(ambulance, vehicle_model, vehicle_index, beam_origins)
+	headlight_flash.reset()
+	player_high_beams = _add_emergency_high_beams(ambulance, vehicle_model, vehicle_index, beam_origins)
 	if vehicle_index == PAVER:
 		for lamp: Node3D in vehicle_model.find_children("Canopy work lamp*", "Node3D", true, false):
 			var facing := 1.0 if lamp.position.z > -1.0 else -1.0
@@ -22962,7 +26654,60 @@ func _load_vehicle_model() -> void:
 	moped_speed_needle = vehicle_model.find_child("SpeedNeedle",true,false) if vehicle_index == PUCH_DAKOTA else null
 	quattro_speed_needle = vehicle_model.find_child("KvattroSpeedNeedle",true,false) if vehicle_index == QUATTRO else null
 	taxi_speed_needle = _fit_taxi_speed_needle() if vehicle_index == TAXI else null
-	analog_speed_needle = vehicle_model.find_child("SpeedometerNeedle", true, false) if vehicle_index in [GULLWING, FAMILY_ESTATE] else null
+	analog_speed_needle = vehicle_model.find_child("SpeedometerNeedle", true, false) if vehicle_index in [GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK] else null
+	estate_clock_hour = null
+	estate_clock_minute = null
+	e33_tachometer_needle = null
+	matrex_rev_pointer = null
+	if vehicle_index == CLASSIC_ESTATE:
+		analog_speed_needle = _fit_estate_instruments()
+	elif vehicle_index == SPORT_SEDAN:
+		analog_speed_needle = _fit_e33_dial("Speedometer")
+		e33_tachometer_needle = _fit_e33_dial("Tachometer")
+	elif vehicle_index == FOOD_TRUCK:
+		var pointer := vehicle_model.find_child("Gauge pointer", true, false) as Node3D
+		var dial := vehicle_model.find_child("Recessed dial", true, false) as Node3D
+		analog_speed_needle = Node3D.new()
+		analog_speed_needle.name = "Food truck speedometer pivot"
+		analog_speed_needle.position = Vector3(dial.position.x, dial.position.y, pointer.position.z)
+		vehicle_model.add_child(analog_speed_needle)
+		pointer.reparent(analog_speed_needle)
+	elif vehicle_index == CHEVRAY_G20:
+		analog_speed_needle = vehicle_model.find_child("G20 speedometer pivot", true, false) as Node3D
+		for graduation in 5:
+			var angle := deg_to_rad(-45.0 + graduation * 67.5)
+			var at := analog_speed_needle.position + Vector3(.045 * cos(angle), .045 * sin(angle), -.007)
+			var label := _station_sign(str(graduation * 40), at, .00016, Color("#f2eee0"), PI, vehicle_model)
+			label.font_size = 48
+	elif vehicle_index in [MATREX, AIRSTRIM]:
+		analog_speed_needle = vehicle_model.find_child("Matrex road speed needle", true, false) as Node3D
+		matrex_rev_pointer = vehicle_model.find_child("Matrex engine speed needle", true, false) as Node3D
+		dash_speed = vehicle_model.find_child("Matrex digital speed", true, false) as Label3D
+	maybar_instrument_material = null
+	maybar_instrument_input = Vector2.INF
+	if vehicle_index == MAYBAR:
+		var display := vehicle_model.find_child("Maybar digital instrument cluster", true, false) as MeshInstance3D
+		if display:
+			for surface in display.mesh.get_surface_count():
+				var finish := display.get_active_material(surface) as StandardMaterial3D
+				if finish and finish.albedo_texture:
+					maybar_instrument_material = ShaderMaterial.new()
+					maybar_instrument_material.shader = preload("res://vehicles/maybar_instruments.gdshader")
+					maybar_instrument_material.set_shader_parameter("dial_face", finish.albedo_texture)
+					display.set_surface_override_material(surface, maybar_instrument_material)
+					break
+	porsje_tachometer = vehicle_model.find_child("917 Tachometer Pivot", true, false) if vehicle_index == PORSJE_917 else null
+	porsje_oil_pressure = vehicle_model.find_child("917 Oil Pressure Pivot", true, false) if vehicle_index == PORSJE_917 else null
+	porsje_oil_temperature = vehicle_model.find_child("917 Oil Temperature Pivot", true, false) if vehicle_index == PORSJE_917 else null
+	if porsje_oil_pressure:
+		porsje_oil_pressure.rotation_degrees.z = 54.0
+	if porsje_oil_temperature:
+		porsje_oil_temperature.rotation_degrees.z = 54.0
+	porsje_cooling_fan = vehicle_model.find_child("917 Cooling Fan Pivot", true, false) if vehicle_index == PORSJE_917 else null
+	porsje_dial_labels.clear()
+	if porsje_tachometer:
+		_fit_porsje_instrument_scales()
+		_fit_porsje_gauge_light()
 	bulldozer_tracks = null
 	mill_tracks.clear()
 	mill_drum = null
@@ -22975,10 +26720,20 @@ func _load_vehicle_model() -> void:
 		mill_discharge = work_vehicle_yard.fit_milling_discharge(mill_conveyor.get_node("Discharge hood"))
 	paver_augers.clear()
 	paver_conveyor.clear()
+	paver_rendered_length = -1.0
 	if vehicle_index == BULLDOZER:
 		bulldozer_tracks = preload("res://vehicles/bulldozer_tracks.gd").new()
 		bulldozer_tracks.fit(vehicle_model)
 		_fit_dozer_radiator_guard(vehicle_model)
+		_fit_dozer_controls()
+		var blade_corners: Array[Node] = vehicle_model.find_children("Cutting corner bit*", "MeshInstance3D", true, false)
+		if blade_corners.size() == 2:
+			var blade_bounds := AABB()
+			for corner: MeshInstance3D in blade_corners:
+				var bounds := (vehicle_model.global_transform.affine_inverse() * corner.global_transform) * corner.get_aabb()
+				blade_bounds = blade_bounds.merge(bounds) if blade_bounds.has_volume() else bounds
+			blade_left = Vector3(blade_bounds.position.x, 0, blade_bounds.get_center().z)
+			blade_right = Vector3(blade_bounds.end.x, 0, blade_bounds.get_center().z)
 	elif vehicle_index == PAVER:
 		bulldozer_tracks = preload("res://vehicles/bulldozer_tracks.gd").new()
 		bulldozer_tracks.fit_paver(vehicle_model)
@@ -23010,8 +26765,8 @@ func _load_vehicle_model() -> void:
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = -cabin_wheel.to_local(column.global_position).normalized()
 		for grip: MeshInstance3D in grips:
-			handlebar_grip_points.append(cabin_wheel.to_local(grip.to_global(grip.get_aabb().get_center())))
-		handlebar_grip_points.sort_custom(func(a: Vector3,b: Vector3): return a.x < b.x)
+			driver_control_grip_points.append(cabin_wheel.to_local(grip.to_global(grip.get_aabb().get_center())))
+		driver_control_grip_points.sort_custom(func(a: Vector3,b: Vector3): return a.x < b.x)
 		bar.reparent(cabin_wheel)
 		vehicle_model.get_node("Shoppa brake lever fittings").reparent(cabin_wheel)
 		for grip in grips: grip.reparent(cabin_wheel)
@@ -23023,8 +26778,8 @@ func _load_vehicle_model() -> void:
 		cabin_wheel_axis = Vector3.UP
 		var grips := vehicle_model.find_children("ATV control grip*", "MeshInstance3D", true, false)
 		for grip: MeshInstance3D in grips:
-			handlebar_grip_points.append(cabin_wheel.to_local(grip.to_global(grip.get_aabb().get_center())))
-		handlebar_grip_points.sort_custom(func(a: Vector3,b: Vector3): return a.x < b.x)
+			driver_control_grip_points.append(cabin_wheel.to_local(grip.to_global(grip.get_aabb().get_center())))
+		driver_control_grip_points.sort_custom(func(a: Vector3,b: Vector3): return a.x < b.x)
 		for pattern in ["Handlebar*", "ATV control*"]:
 			for part in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
 				part.reparent(cabin_wheel)
@@ -23044,6 +26799,11 @@ func _load_vehicle_model() -> void:
 			grip_radius = -.132
 	if vehicle_index == FOOD_TRUCK:
 		cabin_wheel = vehicle_model.find_child("SteeringPivot",true,false)
+		var original_hub := vehicle_model.to_local(cabin_wheel.global_position)
+		var extension := Vector3.FORWARD * .15
+		cabin_wheel.global_position += vehicle_model.global_basis * extension
+		_tube_between(vehicle_model, original_hub, original_hub + extension, .030,
+			_material(Color("#25292b"), .62)).name = "Extended food truck steering column"
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3(0,.09,-.153).normalized()
 		grip_radius = -.18
@@ -23057,9 +26817,15 @@ func _load_vehicle_model() -> void:
 		cabin_wheel = vehicle_model.find_child("HandlebarPivot", true, false)
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3.UP
-		# The imported model faces the opposite direction to the driver root.
-		grip_radius = -.29
+		# The model faces the opposite direction to the driver root.
+		driver_control_grip_points.assign([Vector3(.295, 0, -.015), Vector3(-.295, 0, -.015)])
 	loader_articulation = null
+	loader_lift_arm = null
+	loader_bucket = null
+	loader_gravel = null
+	loader_bucket_raised = false
+	loader_bucket_progress = 0.0
+	loader_jack_steering = INF
 	loader_steering_jacks.clear()
 	if vehicle_index == PAVER:
 		cabin_wheel = vehicle_model.find_child("PaverSteeringPivot",true,false) as Node3D
@@ -23077,7 +26843,7 @@ func _load_vehicle_model() -> void:
 		var controls := vehicle_model.find_child("Patrol steering controls", true, false) as MeshInstance3D
 		cabin_wheel = Node3D.new()
 		vehicle_model.add_child(cabin_wheel)
-		cabin_wheel.global_transform = Transform3D(vehicle_model.global_basis, rim.global_position)
+		cabin_wheel.global_transform = Transform3D(vehicle_model.global_basis, rim.to_global(rim.get_aabb().get_center()))
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = (cabin_wheel.global_basis.inverse() * -rim.global_basis.y).normalized()
 		grip_radius = -.157
@@ -23094,6 +26860,31 @@ func _load_vehicle_model() -> void:
 		for spoke: MeshInstance3D in vehicle_model.find_children("Wheel spoke*","MeshInstance3D",true,false):
 			spoke.reparent(cabin_wheel)
 		rim.reparent(cabin_wheel)
+	if vehicle_index in [MATREX, AIRSTRIM]:
+		var rim := vehicle_model.find_child("Matrex steering rim", true, false) as MeshInstance3D
+		cabin_wheel = Node3D.new()
+		cabin_wheel.name = "Matrex steering pivot"
+		vehicle_model.add_child(cabin_wheel)
+		cabin_wheel.position = vehicle_model.to_local(rim.global_position)
+		cabin_wheel_rest_basis = cabin_wheel.basis
+		cabin_wheel_axis = Vector3(0, .66, -.75).normalized()
+		grip_radius = .174
+		for pattern in ["Matrex steering*", "Matrex lower steering spoke"]:
+			for part in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+				part.reparent(cabin_wheel)
+	if vehicle_index == FARM_TRACTOR:
+		var rim := vehicle_model.find_child("Steering wheel", true, false) as MeshInstance3D
+		var column := vehicle_model.find_child("Steering column", true, false) as MeshInstance3D
+		cabin_wheel = Node3D.new()
+		cabin_wheel.name = "Tractor steering pivot"
+		vehicle_model.add_child(cabin_wheel)
+		cabin_wheel.position = vehicle_model.to_local(rim.global_position)
+		cabin_wheel_rest_basis = cabin_wheel.basis
+		cabin_wheel_axis = -cabin_wheel.to_local(column.global_position).normalized()
+		grip_radius = .19
+		for pattern in ["Steering wheel*", "Steering spoke*"]:
+			for part in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+				part.reparent(cabin_wheel)
 	if vehicle_index == WHEEL_LOADER:
 		var rim := vehicle_model.find_child("Steering wheel", true, false) as MeshInstance3D
 		var column := vehicle_model.find_child("Steering column", true, false) as MeshInstance3D
@@ -23106,6 +26897,13 @@ func _load_vehicle_model() -> void:
 		for part in vehicle_model.find_children("Steering wheel*", "MeshInstance3D", true, false):
 			part.reparent(cabin_wheel)
 		loader_articulation = vehicle_model.find_child("Articulation", true, false) as Node3D
+		loader_lift_arm = vehicle_model.find_child("LiftArms", true, false) as Node3D
+		loader_bucket = vehicle_model.find_child("Bucket", true, false) as Node3D
+		loader_lift_rest = loader_lift_arm.rotation.x
+		loader_bucket_rest = loader_bucket.rotation.x
+		loader_gravel = _make_loader_gravel(loader_bucket)
+		loader_gravel.visible = excavation_sand.loader_carrying
+		loader_bucket_raised = excavation_sand.loader_carrying
 		for side in ["Left", "Right"]:
 			var foot := vehicle_model.find_child("SteeringFoot" + side, true, false) as Node3D
 			var head := vehicle_model.find_child("SteeringHead" + side, true, false) as Node3D
@@ -23113,21 +26911,32 @@ func _load_vehicle_model() -> void:
 			var rod := vehicle_model.find_child("SteeringRod" + side, true, false) as MeshInstance3D
 			loader_steering_jacks.append([foot, head, barrel, rod, rod.get_aabb().size.y])
 	player_sweeper_brushes.clear()
+	if vehicle_index == ICE_CREAM:
+		dash_speed = vehicle_model.find_child("Van speed reading", true, false) as Label3D
+	if vehicle_index == REFUSE:
+		dash_speed = vehicle_model.find_child("Refuse speed reading", true, false) as Label3D
 	if vehicle_index == SWEEPER:
+		dash_speed = vehicle_model.find_child("Sweeper speed reading", true, false) as Label3D
 		player_sweeper_brushes.assign(vehicle_model.find_children("Rotary gutter brush*", "Node3D", false, false))
 		front_knuckles.assign(vehicle_model.find_children("Sweeper front knuckle*", "Node3D", false, false))
 		cabin_wheel = vehicle_model.get_node("Steering wheel")
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3.UP
-		grip_radius = .14
+		grip_radius = .147
 	if vehicle_index == PUMP_TRUCK:
 		pump_boom = ConcretePumpBoom.new(vehicle_model)
 	if vehicle_index == TIMBER_TRUCK:
 		timber_crane = TimberCrane.new(vehicle_model)
 		_restore_timber_load()
-	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, CONTAINER_TRUCK]:
+	if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK]:
 		front_knuckles.assign(vehicle_model.find_children("Front steering knuckle*", "Node3D", false, false))
 		cabin_wheel = vehicle_model.get_node("Work truck steering wheel")
+		cabin_wheel_rest_basis = cabin_wheel.basis
+		cabin_wheel_axis = Vector3.UP
+		grip_radius = .165
+	if vehicle_index in [TIPPER, MIXER_TRUCK, LADDER_TRUCK, HOOKLIFT_TRUCK]:
+		cabin_wheel = vehicle_model.find_child("Construction truck steering wheel", true, false)
+		dash_speed = preload("res://vehicles/construction_truck_cab.gd").add_speed_readout(self, vehicle_model)
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3.UP
 		grip_radius = .165
@@ -23151,63 +26960,37 @@ func _load_vehicle_model() -> void:
 		if pivot.has_meta("equipment_wheel"):
 			continue
 		var hub := ambulance.to_local(pivot.global_position)
-		if hub.z < (-1.0 if vehicle_index == LADDER_TRUCK else 0.0) and vehicle_index not in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK, CONTAINER_TRUCK] and not loader_articulation and not front_knuckles.has(pivot.get_parent()):
+		if hub.z < (-1.0 if vehicle_index == LADDER_TRUCK else 0.0) and vehicle_index not in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, BUCKET_TRUCK] and not loader_articulation and not front_knuckles.has(pivot.get_parent()):
 			front_knuckles.append(pivot.get_parent())
 		elif hub.z > 0.0:
 			rear_tire_contacts.append(Vector3(hub.x, 0.0, hub.z))
+	porsje_steering_links.clear()
+	if vehicle_index == PORSJE_917:
+		_fit_porsje_steering_links()
 	player_brake_lens = _brake_lens(vehicle_model)
 	reverse_lens = _brake_lens(vehicle_model, true)
 	ambulance_work_lights = vehicle_model.find_children("Ambulance rear work beam*", "SpotLight3D", true, false)
-	if vehicle_index == LADDER_TRUCK:
-		for lens: MeshInstance3D in vehicle_model.find_children("Roof blue light*", "MeshInstance3D", true, false):
-			var flash := MeshInstance3D.new()
-			# The two flash groups alternate. Both use the blue lens material.
-			flash.name = "FlashBlueRoofBeacon" if ambulance.to_local(lens.global_position).x < 0 else "FlashRedRoofBeacon"
-			flash.mesh = lens.mesh
-			flash.scale = Vector3.ONE * 1.005
-			lens.add_child(flash)
-	if vehicle_index == CONTAINER_TRUCK:
-		dash_speed = vehicle_model.get_node("Container instrument panel/Container dashboard speed")
-	if vehicle_index == DOCTOR_SUV:
-		cabin_wheel = vehicle_model.find_child("DoctorSteeringPivot", true, false)
-		cabin_wheel_rest_basis = cabin_wheel.basis
-		cabin_wheel_axis = Vector3(0, .042, -.167).normalized()
-		grip_radius = -.169
-		var display := Hospital.fit_doctor_car_instruments(vehicle_model, false)
-		dash_speed = Label3D.new()
-		dash_speed.position = Vector3(0, .009, .001)
-		dash_speed.font_size = 34
-		dash_speed.pixel_size = .00105
-		dash_speed.outline_size = 0
-		dash_speed.modulate = Color("#e1e9e3")
-		dash_speed.text = tr("%d km/h") % 0
-		display.add_child(dash_speed)
-		doctor_speed_projection = Label3D.new()
-		doctor_speed_projection.name = "Doctor windshield speed projection"
-		doctor_speed_projection.font_size = 34
-		doctor_speed_projection.pixel_size = .00088
-		doctor_speed_projection.outline_size = 5
-		doctor_speed_projection.modulate = Color("#d6fff1")
-		doctor_speed_projection.outline_modulate = Color("#15292b")
-		doctor_speed_projection.text = dash_speed.text
-		doctor_speed_projection.hide()
-		vehicle_model.add_child(doctor_speed_projection)
-		doctor_speed_projection.global_transform = ambulance.global_transform * Transform3D(
-			Basis.IDENTITY, Vector3(-.40, 1.48, -.54))
-		var blue_lenses := vehicle_model.find_children("Blue lightbar outer lens*", "MeshInstance3D", true, false)
-		var lit_finish := _material(Color("#3688ff"), .28, true)
-		lit_finish.emission_energy_multiplier = 3.0
-		for i in blue_lenses.size():
-			var lens := blue_lenses[i] as MeshInstance3D
-			var flash := MeshInstance3D.new()
-			flash.name = "FlashBlueRoofBeacon" if i == 0 else "FlashRedRoofBeacon"
-			flash.mesh = lens.mesh
-			flash.material_override = lit_finish
-			flash.position = -lens.get_aabb().get_center() * .025
-			flash.scale = Vector3.ONE * 1.025
-			lens.add_child(flash)
+	if vehicle_index == POLICE_MOTORCYCLE:
+		_fit_rear_plate_lamps(vehicle_model, false, "Motorcycle registration plate", true, "Motorcycle plate lamp lens*")
+		for stand: MeshInstance3D in vehicle_model.find_children("Central stand*", "MeshInstance3D", true, false):
+			stand.hide()
+		var flash_finish := _material(Color("#317dff"), .28)
+		flash_finish.emission_enabled = true
+		flash_finish.emission = Color("#358cff")
+		flash_finish.emission_energy_multiplier = 4.0
+		for pattern in ["Blue warning light optic*", "Rear blue beacon*"]:
+			for lens: MeshInstance3D in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+				var flash := MeshInstance3D.new()
+				flash.name = "FlashBlueMotorcycle" if lens.position.x < 0.0 else "FlashRedMotorcycle"
+				flash.mesh = lens.mesh
+				flash.scale = Vector3.ONE * 1.025
+				flash.material_override = flash_finish
+				lens.add_child(flash, true)
 	_find_light_meshes(vehicle_model)
+	_fit_player_blue_spills()
 	_update_emergency_lights()
+	if vehicle_index == 0 and "--experimental-ambulance-trim" in OS.get_cmdline_user_args():
+		preload("res://scripts/ambulance_trim_batch.gd").build(vehicle_model)
 
 func _finish_snowmobile_panels(model: Node3D) -> void:
 	var fairing := model.find_child("Tunnel and fairing", true, false) as MeshInstance3D
@@ -23262,20 +27045,30 @@ func _create_reverse_feed() -> void:
 	reverse_feed.world_3d = get_world_3d()
 	reverse_camera = Camera3D.new()
 	reverse_camera.fov = 54
+	# The dashboard feed only needs the space used for backing and parking.
+	reverse_camera.far = 55.0
 	reverse_feed.add_child(reverse_camera)
 
+
+func _fit_player_blue_spills() -> void:
+	# One roof-level source for each alternating bank, including models whose
+	# authored beacon nodes do not contain the old RoofBeacon name.
+	for bank in [blue_light_meshes, red_light_meshes]:
+		if bank.is_empty(): continue
+		var roof: MeshInstance3D = bank[0]
+		for candidate: MeshInstance3D in bank:
+			if candidate.to_global(candidate.get_aabb().get_center()).y > roof.to_global(roof.get_aabb().get_center()).y:
+				roof = candidate
+		var spill := OmniLight3D.new()
+		spill.name = "Blue roof light"
+		_configure_blue_spill(spill)
+		spill.position = roof.get_aabb().get_center()+Vector3.UP*.14
+		roof.add_child(spill)
+		player_roof_spills.append(spill)
 
 func _find_light_meshes(node: Node) -> void:
 	for child in node.get_children():
 		if child is MeshInstance3D:
-			if "RoofBeacon" in str(child.name):
-				var spill := OmniLight3D.new()
-				spill.name = "Blue roof light"
-				_configure_blue_spill(spill)
-				spill.position = child.get_aabb().get_center() + Vector3.UP*.14
-				child.add_child(spill)
-				if child.name.begins_with("FlashBlue") or child.name.begins_with("FlashRed"):
-					player_roof_spills.append(spill)
 			if child.name.begins_with("FlashBlue"):
 				blue_light_meshes.append(child)
 				child.visible = false
@@ -23446,17 +27239,19 @@ func _pump_at_pour_bay() -> bool:
 	return ambulance.global_position.distance_to(ConstructionSite.PUMP_PAD) < (.85 if gentle_driving else .50) \
 		and ambulance.basis.z.z > (.95 if gentle_driving else .99)
 
-func _container_apron_turn(from: Vector2, goal: Vector2) -> PackedVector2Array:
-	const RADIUS := 8.0
-	var course := PackedVector2Array()
-	for i in range(13):
-		var angle := PI * .5 * i / 12.0
-		course.append(from + Vector2(cos(angle) - 1.0, -sin(angle)) * RADIUS)
-	for i in range(13):
-		var angle := PI * .5 * i / 12.0
-		course.append(goal + Vector2(1.0 - sin(angle), -cos(angle)) * RADIUS)
-	return course
-
+func _electric_charge_route(start: Vector2, heading: Vector2) -> PackedVector2Array:
+	var entry := Vector2(-113.5, -2.35)
+	var straight := Vector2(ELECTRIC_CHARGE_STOP.x, 7.6)
+	var guide := PackedVector2Array()
+	for step in range(13):
+		guide.append(entry.bezier_interpolate(entry + Vector2.LEFT * 6.5,
+			straight + Vector2.UP * 5.2, straight, step / 12.0))
+	guide.append(Vector2(ELECTRIC_CHARGE_STOP.x, ELECTRIC_CHARGE_STOP.z))
+	if Rect2(-125.0, -4.5, 12.2, 18.0).has_point(start) and (heading.x < -.2 or heading.y > .45):
+		return _remaining_route(start, guide)
+	var route := navigator.driving_path(start, entry, heading, true, Vector2.LEFT, _road_route_left_turn_radius())
+	route.append_array(guide.slice(1))
+	return route
 
 func _update_route_arrows() -> void:
 	turn_preview.text = ""
@@ -23478,16 +27273,24 @@ func _update_route_arrows() -> void:
 		activity_destination = pancake_rescue.STOP
 	elif _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE:
 		activity_destination = bucket_jobs.STOPS[bucket_jobs.job]
-	if _container_jobs_available() and container_jobs.active():
-		activity_destination = container_jobs.target()
+	if _loader_gravel_available():
+		activity_destination = _loader_gravel_destination()
 	var work_destination := activity_destination
 	if free_drive and not walker.visible and map_goal == Vector3.INF:
-		if vehicle_index == PUMP_TRUCK and construction_site.pump_fill < 1.0:
+		if _mowing_job_available():
+			var meadow: Rect2 = ground_work.PICNIC_MEADOW
+			work_destination = Vector3(meadow.get_center().x, 0, meadow.position.y)
+		elif _dozer_snow_job_available():
+			work_destination = Vector3(BULLDOZER_YARD_EXIT.x, 0, BULLDOZER_YARD_EXIT.y)
+		elif _school_plough_job_available():
+			work_destination = Vector3(school_plough_flags[0].position.x, 0, 2.35)
+		elif vehicle_index == PUMP_TRUCK and construction_site.pump_fill < 1.0:
 			work_destination = ConstructionSite.PUMP_PAD
 		elif vehicle_index == TIMBER_TRUCK and timber_loaded and not timber_delivered:
 			work_destination = WorkVehicleYard.TIMBER_DELIVERY
-	if (free_drive and map_goal == Vector3.INF and work_destination == Vector3.INF) or (not free_drive and mission_index >= TARGETS.size()): return
-	if not free_drive and vehicle_index == MIXER_TRUCK and mission_index >= 2: return
+	if (free_drive and map_goal == Vector3.INF and work_destination == Vector3.INF) or (not free_drive and mission_index >= _road_mission_count()): return
+	if not free_drive and vehicle_index in [MIXER_TRUCK, HOOKLIFT_TRUCK] and mission_index >= 2: return
+	if hooklift_jobs.working: return
 	_refresh_address_route_target()
 	var origin := walker.position if walker.visible else ambulance.position
 	var target := map_goal if free_drive else _mission_destination()
@@ -23501,6 +27304,10 @@ func _update_route_arrows() -> void:
 	var timber_delivery := vehicle_index == TIMBER_TRUCK and not walker.visible and timber_loaded and not timber_delivered \
 		and target == WorkVehicleYard.TIMBER_DELIVERY
 	var arrived := shops.at_grill_counter(origin) if walking_to_grill else origin.distance_to(target) < _arrival_radius()
+	if _electric_charge_active():
+		arrived = _electric_charge_aligned()
+	if _porsje_trial_active() and mission_index == 0:
+		arrived = false
 	if pump_delivery:
 		arrived = _pump_at_pour_bay()
 	if timber_delivery:
@@ -23547,8 +27354,6 @@ func _update_route_arrows() -> void:
 		var radius := pancake_rescue.RADIUS if activity_destination == pancake_rescue.STOP else toy_recovery.RADIUS if activity_destination == toy_recovery.STOP else snow_ice_cream.SERVING_RADIUS
 		if _bucket_jobs_available():
 			radius = bucket_jobs.RADIUS
-		if _container_jobs_available():
-			radius = container_jobs.ALIGN_RADIUS
 		if Vector2(origin.x - target.x, origin.z - target.z).length() < radius:
 			return
 	if free_drive and arrived and not activity_destination.is_finite():
@@ -23571,7 +27376,14 @@ func _update_route_arrows() -> void:
 	var goal := Vector2(target.x, target.z)
 	var tipper_loading_lane := vehicle_index == TIPPER and not free_drive and not walker.visible \
 		and tipper_load > 0 and TIPPER_LOADING_LANE.has_point(start)
+	var mixer_loading_lane := vehicle_index == MIXER_TRUCK and not free_drive and not walker.visible \
+		and mission_index == 0 and absf(start.x - goal.x) <= 1.2 \
+		and start.y >= ConcretePlant.SPAWN.z - .5 and start.y <= goal.y + 3.0
+	var mixer_reversing_to_chute := mixer_loading_lane and start.y > goal.y and ambulance.basis.z.z < -.985
 	var mixer_delivery := vehicle_index == MIXER_TRUCK and not free_drive and not walker.visible and mission_index == 1
+	var mixer_delivery_lane := mixer_delivery and absf(start.x - goal.x) <= 1.2 \
+		and start.y >= goal.y - 8.0 and start.y <= goal.y + 4.0
+	var mixer_reversing_to_delivery := mixer_delivery_lane and start.y > goal.y and ambulance.basis.z.z < -.985
 	var mixer_leaving_plant := mixer_delivery and Rect2(-512,37.2,12,22).has_point(start) and -ambulance.basis.z.x < .985
 	var timber_leaving_bay := timber_delivery and Rect2(-186,61,13,19).has_point(start) and ambulance.basis.z.x < .995
 	var pump_leaving_bay := pump_delivery and Rect2(-180,61,13,18).has_point(start) and ambulance.basis.z.x < .965
@@ -23585,34 +27397,33 @@ func _update_route_arrows() -> void:
 			and ambulance.basis.z.z > -.15 and (speed < -.05 or start.y > pump_lineup.y+.45)))
 	var pump_reversing_into_pad := pump_delivery and absf(start.x - goal.x) <= .85 \
 		and start.y >= goal.y - 12.0 and start.y < goal.y and ambulance.global_basis.z.z > .95
-	var reverse_guide := mixer_leaving_plant or timber_leaving_bay or pump_leaving_bay \
+	var heavy_yard_route := vehicle_index == HEAVY_RECOVERY and not free_drive and not walker.visible \
+		and HeavyRecovery.SITE.has_point(start) and HeavyRecovery.SITE.has_point(goal)
+	var reverse_guide := mixer_reversing_to_chute or mixer_reversing_to_delivery or mixer_leaving_plant or timber_leaving_bay or pump_leaving_bay \
 		or pump_reversing_into_pad or pump_turning_into_pad
-	var container_bay_approach := _container_jobs_available() and container_jobs.active() \
-		and WorkVehicleYard.CONTAINER_APRON.has_point(start)
-	if container_bay_approach:
+	var hooklift_yard_route := vehicle_index == HOOKLIFT_TRUCK and not free_drive and not walker.visible \
+		and HookliftJobs.YARD.grow(1.0).has_point(start)
+	var camp_arrival := vehicle_index == AIRSTRIM and not free_drive and not walker.visible
+	if camp_arrival and Rect2(-420.0, 35.0, 42.0, 15.0).has_point(start):
+		navigator.remaining_lane.clear()
+		var guide := PackedVector2Array()
+		for i in range(13):
+			guide.append(_airstrim_camp_curve(i / 12.0))
+		guide.append(goal)
+		points = _remaining_route(start, guide)
+	elif hooklift_yard_route:
 		navigator.remaining_lane.clear()
 		points = PackedVector2Array([start, goal])
-		var from := WorkVehicleYard.CONTAINER_BAY
-		if container_jobs.stage == container_jobs.Stage.DELIVERY:
-			from = Vector2(WorkVehicleYard.CONTAINER_PICKUP.x, WorkVehicleYard.CONTAINER_PICKUP.z)
-		if start.x > goal.x + 1.4 and start.x < from.x + 2.0 and start.y <= from.y + 2.0:
-			points = _remaining_route(start, _container_apron_turn(from, goal))
-		var heading := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
-		reverse_guide = heading.dot(start.direction_to(points[1])) < -.15
-	elif _container_jobs_available() and container_jobs.active():
-		var entry_x := WorkVehicleYard.CONTAINER_ENTRY_X
-		var apron_z := WorkVehicleYard.CONTAINER_APRON_START
-		var entry := Vector2(entry_x, WorkVehicleYard.AVENUE_EDGE_Z)
-		if start.y < entry.y:
-			points = navigator.path(start, entry)
-			points.append(entry)
+		var forward := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
+		reverse_guide = forward.dot(start.direction_to(goal)) < -.3 and absf(start.x - goal.x) < 3.0
+	elif heavy_yard_route:
+		navigator.remaining_lane.clear()
+		if heavy_recovery.loaded():
+			points = _remaining_route(start, heavy_recovery.delivery_course())
 		else:
-			navigator.remaining_lane.clear()
-			points = PackedVector2Array([start])
-		if start.y < apron_z + 4.0:
-			points.append(Vector2(entry_x, apron_z + 4.0))
-		points.append(Vector2(goal.x, apron_z + 4.0))
-		points.append(goal)
+			points = PackedVector2Array([start, goal])
+			var heading := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
+			reverse_guide = heading.dot(start.direction_to(goal)) < -.15
 	elif brick_paint_destination:
 		var heading := Vector2.ZERO if walker.visible else Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z).normalized()
 		points = _brick_paint_route(start, heading, true)
@@ -23678,6 +27489,9 @@ func _update_route_arrows() -> void:
 			Vector2(-318,29), Vector2(-324.35,29), Vector2(-327.41,29.61), Vector2(-330,31.35),
 			Vector2(-331.74,33.94), Vector2(-332.35,37), Vector2(-332.35,43), Vector2(-334.3,47),
 			Vector2(-337.4,51), Vector2(-338,55), goal]))
+	elif mixer_loading_lane or mixer_delivery_lane:
+		navigator.remaining_lane.clear()
+		points = PackedVector2Array([start, goal])
 	elif mixer_leaving_plant:
 		navigator.remaining_lane.clear()
 		points = PackedVector2Array([start])
@@ -23803,28 +27617,42 @@ func _update_route_arrows() -> void:
 		var forward := -ambulance.global_basis.z
 		# Take the next streets around the block instead of a tight U-turn at Park Street.
 		var parcel_clinic_approach := not free_drive and mission_index == 1 and _vehicle_tasks() == DELIVERY_TASKS
-		var needs_wide_turns := vehicle_index in WIDE_TURN_VEHICLES or parcel_clinic_approach
+		var needs_wide_turns := vehicle_index in WIDE_TURN_VEHICLES or parcel_clinic_approach or _electric_charge_active()
 		var arrival_heading := map_goal_heading if free_drive else Vector2.ZERO
 		var route_goal := Vector2(-302,41) if mixer_delivery and start.x <= -311.0 else goal
-		if pump_delivery:
+		var charge_departure := _electric_charge_active() and start.x > -19.0 and start.y >= -9.0 and start.y <= 4.8 and forward.x > .2
+		if charge_departure:
+			route_goal = Vector2(2.35, -16.0)
+			arrival_heading = Vector2.UP
+		if camp_arrival:
+			route_goal = AIRSTRIM_CAMP_ENTRY
+			arrival_heading = Vector2.RIGHT
+		elif pump_delivery:
 			route_goal = pump_lineup
 			arrival_heading = Vector2.RIGHT
-		if (vehicle_index in [BULLDOZER, ROAD_MILL] or vehicle_index in ARTICULATED_VEHICLES) \
+		if (vehicle_index in [BULLDOZER, ROAD_MILL, PETERBILD]) \
 				and not free_drive and mission_index == 0:
 			# Stay on Station Avenue until the approach to Park Street.
 			if start.x < 39.0 and absf(start.y - 35.0) < (8.0 if vehicle_index in ARTICULATED_VEHICLES else 5.0):
 				route_goal = Vector2(44,37.35)
 			elif vehicle_index not in ARTICULATED_VEHICLES:
 				arrival_heading = Vector2.LEFT
-		points = navigator.driving_path(start, route_goal, Vector2(forward.x, forward.z).normalized(),
-			needs_wide_turns, arrival_heading, _road_route_left_turn_radius())
+		var heading := Vector2(forward.x, forward.z).normalized()
+		if _porsje_trial_active():
+			points = PackedVector2Array([start, goal])
+		elif _electric_charge_active() and not charge_departure:
+			points = _electric_charge_route(start, heading)
+		else:
+			points = navigator.driving_path(start, route_goal, heading,
+				needs_wide_turns, arrival_heading, _road_route_left_turn_radius())
 	var car_forward := Vector2(-ambulance.global_basis.z.x, -ambulance.global_basis.z.z).normalized()
 	if not walker.visible and not paused and not boating and not operating_excavator:
 		var next_turn := tr("Reverse") if reverse_guide else navigator.turn_preview(points, car_forward, show_turn_street)
 		if not next_turn.is_empty():
 			turn_preview.text = next_turn
 			turn_preview.show()
-	var close_guide := container_bay_approach or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
+	var limousine_arrival := vehicle_index == MAYBAR and not free_drive and not walker.visible
+	var close_guide := _electric_charge_active() or _porsje_trial_active() or limousine_arrival or hooklift_yard_route or mixer_loading_lane or mixer_delivery_lane or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
 	var gap := minf(3.5, start.distance_to(goal) * .5) if close_guide else 3.5
 	if (pump_leaving_bay or pump_eastbound) and points.size() > 1:
 		gap = minf(gap, start.distance_to(points[-1]) * .5)
@@ -23838,6 +27666,10 @@ func _update_route_arrows() -> void:
 			break
 		while gap<length and used<route_arrows.size():
 			var point := points[i-1]+direction*gap
+			if mixer_loading_lane and start.distance_to(goal) < 3.5:
+				# Keep the short correction arrow visible beside the cab.
+				var driver_side := ambulance.basis.x
+				point += Vector2(driver_side.x, driver_side.z) * (_player_extent().x + .60)
 			var arrow := route_arrows[used]
 			var height := _foot_height(point.x,point.y) if walker.visible else _surface_height(point.x,point.y)
 			arrow.position = Vector3(point.x,height+.07,point.y)
@@ -24143,7 +27975,41 @@ func _repair_at_workshop(replace_wheel: bool) -> void:
 		repair_tween.tween_callback(workshop_smoke.set.bind("emitting",false))
 		repair_tween.tween_callback(workshop_tool.hide)
 
+func _fit_traffic_suv_seat_mounts(model: Node3D) -> void:
+	var floor := model.find_child("Carpeted floor", true, false) as MeshInstance3D
+	var to_model := model.global_transform.affine_inverse()
+	var floor_top := ((to_model * floor.global_transform) * floor.get_aabb()).end.y
+	var mount_group := Node3D.new()
+	mount_group.name = "SUV seat mounts"
+	model.add_child(mount_group)
+	var black_steel := Color("#343c42")
+	var zinc := _material(Color("#91989b"), .43)
+	zinc.metallic = .65
+	for seat: MeshInstance3D in model.find_children("Seat cushion*", "MeshInstance3D", true, false):
+		var cushion := (to_model * seat.global_transform) * seat.get_aabb()
+		var center := cushion.get_center()
+		var height := cushion.position.y - floor_top
+		var rear := center.z < -.5
+		var length := cushion.size.z * (.70 if rear else .86)
+		var mount := Node3D.new()
+		mount.name = "Rear seat brackets" if rear else "Front seat rails"
+		mount_group.add_child(mount, true)
+		mount.position = Vector3(center.x, floor_top, center.z)
+		for side in [-1, 1]:
+			var x := cushion.size.x * .27 * float(side)
+			_make_box("Floor flange", Vector3(.076, .012, length),
+				Vector3(x, .005, 0), black_steel, false, mount)
+			_make_box("Pressed steel support", Vector3(.035, height - .014, length * .64),
+				Vector3(x, height * .5 + .003, 0), black_steel, false, mount)
+			_make_box("Cushion carrier" if rear else "Slide rail", Vector3(.061, .020, length),
+				Vector3(x, height - .007, 0), black_steel, false, mount)
+			for offset in [-.42, .42]:
+				var bolt := Vector3(x, .011, length * float(offset))
+				_tube_between(mount, bolt, bolt + Vector3.UP * .007, .010, zinc)
+
+
 func _finish_traffic_suv_trim(model: Node3D) -> void:
+	_fit_traffic_suv_seat_mounts(model)
 	var cladding := _material(Color("#373b40"), .71, false, "rubber")
 	cladding.uv2_scale = Vector3.ONE * 12.0
 	cladding.detail_normal = preload("res://art/surfaces/rollator_grip_normal.png")
@@ -24450,7 +28316,8 @@ func _build_target_marker() -> void:
 	mission_marker.add_child(label)
 
 func _update_parked_render_distance(delta := -1.0) -> void:
-	if long_view_distance and culled_parked_layers.is_empty():
+	var full_view := long_view_distance or not limit_parked_vehicle_view
+	if full_view and culled_parked_layers.is_empty():
 		return
 	var camera_position := camera.global_position
 	if delta >= 0.0:
@@ -24459,30 +28326,77 @@ func _update_parked_render_distance(delta := -1.0) -> void:
 			return
 	parked_view_last_scan = camera_position
 	parked_view_scan_age = 0.0
-	# In long view only vehicles with suppressed geometry need a visit.
-	var candidates: Array = culled_parked_layers.keys() if long_view_distance else parked_cars
+	# In full view only vehicles with suppressed geometry need a visit.
+	var candidates: Array = culled_parked_layers.keys() if full_view else parked_cars
+	var hide_distance_squared := parked_vehicle_view_range * parked_vehicle_view_range
+	var show_distance := parked_vehicle_view_range - 5.0
+	var show_distance_squared := show_distance * show_distance
 	for parked: Node3D in candidates:
 		var layers: Variant = culled_parked_layers.get(parked)
 		if layers == null and not parked.visible:
 			continue
-		var distance_squared := 0.0 if long_view_distance else camera_position.distance_squared_to(parked.global_position)
+		var distance_squared := 0.0 if full_view else camera_position.distance_squared_to(parked.global_position)
 		if layers != null:
-			if distance_squared > 75.0 * 75.0:
+			if distance_squared > show_distance_squared:
 				continue
-			for geometry: GeometryInstance3D in layers:
-				geometry.layers = layers[geometry]
+			for geometry in layers:
+				if is_instance_valid(geometry):
+					geometry.layers = layers[geometry]
 			culled_parked_layers.erase(parked)
-		elif distance_squared > 80.0 * 80.0:
+		elif distance_squared > hide_distance_squared:
 			var original_layers := {}
 			for geometry: GeometryInstance3D in parked.find_children("*", "GeometryInstance3D", true, false):
-				original_layers[geometry] = geometry.layers
+				var layers_before := geometry.layers
+				if layers_before == 0:
+					continue
+				original_layers[geometry] = layers_before
 				geometry.layers = 0
 			if not original_layers.is_empty():
 				culled_parked_layers[parked] = original_layers
 
+func _update_parked_shadow_distance(delta := -1.0) -> void:
+	if limit_parked_vehicle_shadows:
+		if not city_sun.shadow_enabled and not streetlamp_shadows:
+			return
+	elif suppressed_parked_shadows.is_empty():
+		return
+	var camera_position := camera.global_position
+	if delta >= 0.0:
+		parked_shadow_scan_age += delta
+		if parked_shadow_scan_age < .1 and camera_position.distance_squared_to(parked_shadow_last_scan) < .75 * .75:
+			return
+	parked_shadow_last_scan = camera_position
+	parked_shadow_scan_age = 0.0
+	var candidates: Array = parked_cars if limit_parked_vehicle_shadows else suppressed_parked_shadows.keys()
+	for parked: Node3D in candidates:
+		var meshes: Variant = suppressed_parked_shadows.get(parked)
+		var distance := camera_position.distance_squared_to(parked.global_position) if limit_parked_vehicle_shadows else 0.0
+		if meshes != null:
+			if limit_parked_vehicle_shadows and distance > 24.0 * 24.0:
+				continue
+			for mesh in meshes:
+				if is_instance_valid(mesh):
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			suppressed_parked_shadows.erase(parked)
+		elif parked.visible and not culled_parked_layers.has(parked) and distance > 26.0 * 26.0:
+			var casters: Array[GeometryInstance3D] = []
+			for mesh: GeometryInstance3D in parked.find_children("*", "GeometryInstance3D", true, false):
+				if mesh.layers != 0 and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+					mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					casters.append(mesh)
+			if not casters.is_empty():
+				suppressed_parked_shadows[parked] = casters
+
+
 func _camera_view_distance() -> float:
 	if long_view_distance:
 		return 4000.0
+	return graphics_quality.effective_view_range(_configured_view_distance())
+
+func _configured_view_distance() -> float:
+	var preferred_range: int = graphics_quality.values.get("view_range", graphics_quality.DEFAULT)
+	if preferred_range > 0:
+		return float(preferred_range)
 	return 160.0 if OS.get_environment("SteamDeck") == "1" else 220.0
 
 func _build_camera() -> void:
@@ -24494,11 +28408,23 @@ func _build_camera() -> void:
 	_update_camera(0.0, true)
 
 func _toggle_camera_view() -> void:
-	if boating or tram_mode != 0 or not _world_controls_available(): return
-	if mobile_crane.working:
+	if tram_mode == 1 or not _world_controls_available(): return
+	if boating:
+		boat_cab_view = not boat_cab_view
+		cockpit_look = Vector2.ZERO
+	elif tram_mode == 2:
+		if tram.main_cab_controls.is_empty():
+			return
+		tram_cab_view = not tram_cab_view
+		cockpit_look = Vector2.ZERO
+		_set_tram_cab_driver_visible(not tram_cab_view)
+	elif mobile_crane.working:
 		mobile_crane.cab_view = not mobile_crane.cab_view
-	elif walker.visible:
+	elif walker.visible and not harvest_landmark.driving:
 		return
+	elif harvest_landmark.driving:
+		harvest_landmark.cab_view = not harvest_landmark.cab_view
+		cockpit_look = Vector2.ZERO
 	elif operating_excavator:
 		excavator_work_view = not excavator_work_view
 	elif vehicle_index in DRIVER_VIEW_VEHICLES:
@@ -24512,12 +28438,29 @@ func _toggle_camera_view() -> void:
 	_refresh_ui()
 	get_viewport().gui_release_focus()
 
+func _set_tram_cab_driver_visible(show_driver: bool) -> void:
+	if not tram.sections.is_empty():
+		var driver := tram.sections[0].find_child("TramDriver", true, false) as Node3D
+		if driver:
+			driver.visible = show_driver
+
+
 func _reset_idle_camera() -> void:
 	idle_camera_subject = null
 	idle_camera_seconds = 0.0
 
+func _suspend_idle_camera() -> void:
+	_reset_idle_camera()
+	idle_camera_active = false
+
+func _sync_skipper_visibility() -> void:
+	if is_instance_valid(skipper):
+		skipper.visible = boating and mode == "playing" and (not boat_cab_view or idle_camera_active)
+
+
 func _update_idle_camera(delta: float) -> bool:
-	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
+	if not _forklift_controls_available() or hooklift_jobs.working \
+			or (is_instance_valid(paint_menu) and paint_menu.visible):
 		_reset_idle_camera()
 		return false
 	var subject := ambulance
@@ -24537,6 +28480,10 @@ func _update_idle_camera(delta: float) -> bool:
 		subject = launch
 	elif tram_mode > 0 and tram.sections.size() > 1:
 		subject = tram.sections[1]
+	elif ferry_passenger:
+		subject = ferry
+	elif scooter.visible and walker.visible:
+		subject = scooter
 	elif walker.visible:
 		subject = walker
 	elif pump_boom and pump_boom.blocks_driving():
@@ -24553,9 +28500,11 @@ func _update_idle_camera(delta: float) -> bool:
 	var heading := Vector2(subject.global_basis.z.x, subject.global_basis.z.z).normalized()
 	var tool_pose := subject.global_transform.affine_inverse() * tool.global_transform if is_instance_valid(tool) else Transform3D.IDENTITY
 	# Ignore accumulated drift while waiting, but return the camera on the first real movement.
-	var movement_threshold_squared := .00000004 if idle_camera_active else .0004
+	var horizontal_motion := Vector2(displacement.x, displacement.z)
+	var moved_horizontally := not horizontal_motion.is_zero_approx() if idle_camera_active \
+		else horizontal_motion.length_squared() > .0004
 	var turn_threshold_squared := .00000004 if idle_camera_active else .0004
-	var moved := Vector2(displacement.x, displacement.z).length_squared() > movement_threshold_squared \
+	var moved := moved_horizontally \
 		or heading.distance_squared_to(idle_camera_heading) > turn_threshold_squared \
 		or not tool_pose.is_equal_approx(idle_camera_tool_pose) \
 		or (subject == walker and (walk_jump_left > 0.0 or absf(displacement.y) > .04))
@@ -24571,10 +28520,14 @@ func _update_idle_camera(delta: float) -> bool:
 		return false
 
 	var towing := subject == ambulance and semitrailer != null
-	var radius := 4.8 if subject == walker else 10.5
-	var height := 1.1 if subject == walker else 1.8
-	var rise := 3.0 if subject == walker else 3.8
+	var small_subject := subject == walker or subject == scooter
+	var radius := 4.8 if small_subject else 10.5
+	var height := 1.1 if small_subject else 1.8
+	var rise := 3.0 if small_subject else 3.8
 	var focus := position + Vector3.UP * height
+	if subject == ferry:
+		radius = 17.0
+		rise = 6.0
 	if subject == ambulance:
 		radius = clampf(player_half_size.y * 1.65 + 4.0, 6.0, 15.0)
 		if towing:
@@ -24620,7 +28573,7 @@ func _update_camera_height_input(delta: float) -> void:
 	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
 		return
 	if operating_excavator or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
-			or bucket_jobs.deployed() or crash_tow_left > 0.0 or tram_mode == 1:
+			or bucket_jobs.deployed() or crash_tow_left > 0.0 or tram_mode == 1 or (boating and boat_cab_view):
 		return
 	var raise_camera := Input.is_action_pressed("camera_raise")
 	var lower_camera := Input.is_action_pressed("camera_lower")
@@ -24655,29 +28608,42 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 				clear = false
 				break
 		if clear:
+			_suspend_idle_camera()
 			camera.position = roadside if snap_to_car else camera.position.lerp(roadside, 1.0 - exp(-5.0 * delta))
 			camera.look_at(focus)
 			return
 	if bucket_jobs.deployed() and is_instance_valid(bucket_jobs.basket):
+		_suspend_idle_camera()
 		var focus := ambulance.position.lerp(bucket_jobs.basket.global_position, .45) + Vector3.UP * .45
 		var viewpoint := focus + Vector3(8.0, 4.0, -10.0)
 		camera.position = viewpoint if snap_to_car else camera.position.lerp(viewpoint, 1.0 - exp(-5.0 * delta))
 		camera.look_at(focus)
 		return
 	if evening_parade.playing():
+		_suspend_idle_camera()
 		evening_parade.frame_camera(camera)
 		return
 	var was_idle := idle_camera_active
 	if snap_to_car:
 		_reset_idle_camera()
 	idle_camera_active = not snap_to_car and _update_idle_camera(delta)
+	if boating and was_idle != idle_camera_active:
+		_sync_skipper_visibility()
 	if idle_camera_active:
 		return
 	snap_to_car = snap_to_car or was_idle
+	if hooklift_jobs.working:
+		camera.fov = 64
+		var focus := ambulance.to_global(Vector3(0, 1.65, 3.8))
+		var view_offset := Vector3(-15, maxf(3.0, 6.0 + orbit_height), 2.8)
+		var eye := focus + ambulance.global_basis * view_offset.rotated(Vector3.UP, orbit_angle)
+		camera.global_position = _clear_camera_view(focus, eye)
+		camera.look_at(focus)
+		return
 	if cockpit_view and not walker.visible and not boating and tram_mode == 0 and not operating_excavator and not ferry_passenger:
 		if vehicle_index == 2:
 			camera.fov = 78
-		elif vehicle_index in [QUATTRO, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK]:
+		elif vehicle_index in [QUATTRO, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
 			camera.fov = 74
 	if ferry_passenger:
 		var focus := walker.position + Vector3.UP*.95
@@ -24685,10 +28651,20 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		camera.look_at(focus)
 		return
 	if boating and is_instance_valid(launch):
-		var chase := launch.to_global(Vector3(1,maxf(.72, 3.6 + orbit_height),7).rotated(Vector3.UP,orbit_angle))
-		# Lower the chase camera before the deck can hide the boat from view.
+		if boat_cab_view:
+			var face := skipper.get_node("Face") as Node3D
+			var gaze := Vector3(0, -.20, -1).rotated(Vector3.RIGHT, cockpit_look.y)
+			gaze = gaze.rotated(Vector3.UP, cockpit_look.x)
+			camera.fov = 70
+			camera.global_position = face.to_global(Vector3(0, .04, -.11))
+			camera.look_at(camera.global_position + launch.global_basis * gaze, launch.global_basis.y)
+			return
 		var bridge_z := -48.0 if launch.position.z < -24.0 else 0.0
 		var distance := absf(launch.position.z - bridge_z)
+		# Keep the longer patrol boat in frame in open water, then shorten the span before the bridge.
+		var chase_distance := 7.0 + (4.0 * smoothstep(19.0, 29.0, distance) if police_boating else 0.0)
+		var chase := launch.to_global(Vector3(1, maxf(.72, 3.6 + orbit_height), chase_distance).rotated(Vector3.UP, orbit_angle))
+		# Lower the chase camera before the deck can hide the boat from view.
 		var underpass := 1.0 - smoothstep(12.5, 19.0, distance)
 		if underpass > 0.0:
 			var lower_deck := minf(_bridge_rise(launch.position.x, bridge_z), _bridge_rise(chase.x, bridge_z))
@@ -24699,11 +28675,21 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		return
 	if tram_mode == 1 and tram.sections.size() > 1:
 		var saloon: Node3D = tram.sections[1]
-		var eye: Vector3 = tram.passenger_eye()
+		var eye := Vector3(-.18, 1.75, 1.8)
 		var gaze := eye.direction_to(Vector3(0, 1.55, -2.2))
 		gaze = gaze.rotated(Vector3.RIGHT, passenger_look.y).rotated(Vector3.UP, passenger_look.x)
 		camera.global_position = saloon.to_global(eye)
 		camera.look_at(saloon.to_global(eye + gaze), saloon.global_basis.y)
+		return
+	if tram_mode == 2 and tram_cab_view:
+		var display := tram.main_cab_controls.readout as Label3D
+		var cab := display.get_parent().get_parent() as Node3D
+		var eye := Vector3(0, 1.77, -2.36)
+		var gaze := Vector3(0, -.26, -1).rotated(Vector3.RIGHT, cockpit_look.y)
+		gaze = gaze.rotated(Vector3.UP, cockpit_look.x)
+		camera.fov = 70
+		camera.global_position = cab.to_global(eye)
+		camera.look_at(cab.to_global(eye + gaze), cab.global_basis.y)
 		return
 	if tram_mode > 0 and not tram.sections.is_empty():
 		var cab: Node3D = tram.sections[0]
@@ -24726,6 +28712,14 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	if harvest_landmark.driving:
 		camera.fov = 58
 		var combine := harvest_landmark.combine
+		if harvest_landmark.cab_view:
+			var eye := harvest_landmark.driver_eye()
+			var direction := Vector3(0,-.27,-1).rotated(Vector3.RIGHT, cockpit_look.y)
+			direction = direction.rotated(Vector3.UP, cockpit_look.x)
+			camera.fov = 76
+			camera.global_position = combine.to_global(eye)
+			camera.look_at(combine.to_global(eye + direction))
+			return
 		camera.global_position = combine.to_global(Vector3(0,5.4,8.7))
 		camera.look_at(combine.to_global(Vector3(0,1.45,-2.4)))
 		return
@@ -24763,11 +28757,28 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		var pitch := -.16
 		var curb_yaw := 0.0
 		match vehicle_index:
+			PORSJE_917:
+				camera.global_position = ambulance.to_global(Vector3(.22, .727, -.133))
+				pitch = -.64
+			AVENTARO:
+				camera.global_position = ambulance.to_global(Vector3(-.341, .961, .005))
+				pitch = -.40
+			TURBO_86:
+				camera.global_position = ambulance.to_global(Vector3(-.34, 1.058, .108))
+				pitch = -.36
+			CONTINENTALE:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 70
+				pitch = -.88
+				curb_yaw = -.13
+			MAYBAR:
+				camera.global_position = ambulance.to_global(Vector3(-.385, 1.335, -.530))
+				pitch = -.30
 			2:
 				camera.global_position = vehicle_model.to_global(Vector3(.57, 2.55, 2.45))
 				pitch = -2.68
 			TAXI:
-				camera.global_position = vehicle_model.to_global(Vector3(.52, 1.46, .11))
+				camera.global_position = ambulance.to_global(Vector3(-.419, 1.47, -.225))
 				pitch = -.78
 			BUS:
 				camera.global_position = vehicle_model.to_global(Vector3(.58,2.13,4.07))
@@ -24775,42 +28786,101 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 			QUATTRO:
 				camera.global_position = vehicle_model.to_global(Vector3(.346,1.17,-.20))
 				pitch = -1.66
+			CLASSIC_CRUISER:
+				camera.global_position = ambulance.to_global(Vector3(-.43, 1.263, -.183))
+				pitch = -.73
+			SNOWMOBILE:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 78
+				pitch = -2.35
+			TIPPER, MIXER_TRUCK, LADDER_TRUCK:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 74
+				pitch = -1.65
+			FOORD_T:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 74
+				pitch = -1.65
+			WILLIS_JIP:
+				camera.global_position = ambulance.to_global(Vector3(-.34, 1.50, .080))
+				pitch = -1.05
+			CHEVRAY_G20:
+				camera.global_position = ambulance.to_global(Vector3(-.48, 1.845, -1.088))
+				camera.fov = 74
+				pitch = -2.05
+			DAM_PICKUP:
+				camera.global_position = ambulance.to_global(Vector3(-.432, 1.772, -.323))
+				pitch = -1.05
+			MULTUM:
+				camera.global_position = ambulance.to_global(Vector3(-.476, 1.603, -.327))
+				pitch = -.92
+			A_TRACTOR:
+				camera.global_position = ambulance.to_global(Vector3(-.386, 1.403, .178))
+				pitch = -1.02
+			1, SCHOOL_CAR:
+				camera.global_position = ambulance.to_global(Vector3(-.419, 1.619, -.116))
+				pitch = -1.05
+			SPORT_SEDAN:
+				camera.global_position = ambulance.to_global(Vector3(-.39, 1.195, .008))
+				pitch = -.92
+			CLASSIC_ESTATE:
+				camera.global_position = ambulance.to_global(Vector3(-.39, 1.235, -.055))
+				pitch = -1.03
+			MINI_CABRIO:
+				camera.global_position = ambulance.to_global(Vector3(-.38, 1.221, -.205))
+				pitch = -.85
+			VOVLO_434:
+				camera.global_position = ambulance.to_global(Vector3(-.355, 1.244, -.097))
+				pitch = -1.18
+			ELECTRIC_SEDAN:
+				camera.global_position = ambulance.to_global(Vector3(-.40, 1.133, -.106))
+				pitch = -.50
+			CLASSIC_FASTBACK:
+				camera.global_position = ambulance.to_global(Vector3(-.35, 1.11, .0))
+				pitch = -.58
 			FAMILY_ESTATE:
-				camera.global_position = ambulance.to_global(Vector3(-.43, 1.28, .12))
+				camera.global_position = ambulance.to_global(Vector3(-.43, 1.19, .135))
 				pitch = -.65
 			GULLWING:
-				camera.global_position = vehicle_model.to_global(Vector3(.372,1.105,-.59))
+				camera.global_position = vehicle_model.to_global(Vector3(.372,1.079,-.33))
 				pitch = -1.54
 			REFUSE:
-				camera.global_position = ambulance.to_global(Vector3(-.52,2.60,-4.02))
-				curb_yaw = -.20
-				pitch = -1.35
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
+				camera.fov = 74
+				pitch = -1.75
+			MATREX, AIRSTRIM:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
+				pitch = -3.1
 			FARM_TRACTOR:
-				camera.global_position = ambulance.to_global(Vector3(0,2.77,.40))
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				pitch = -2.2
 			PUCH_DAKOTA:
-				camera.global_position = ambulance.to_global(Vector3(0,1.53,.30))
-				pitch = -1.90
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
+				camera.fov = 77
+				pitch = -2.55
 			FOOD_TRUCK:
 				# Midpoint of the pupils in both portrait meshes, relative to the face origin.
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				pitch = -1.18
-			DOCTOR_SUV:
-				# Keep the instrument panel visible through the upper opening of the steering rim.
-				camera.global_position = ambulance.to_global(Vector3(-.433, 1.43, .14))
+			ICE_CREAM:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
+				camera.fov = 74
+				pitch = -2.35
+			HOOKLIFT_TRUCK:
+				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0, .0139, -.1073))
 				pitch = -1.32
 			BUCKET_TRUCK:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				camera.fov = 74
 				pitch = -1.32
-			ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK:
+			ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073))
 				pitch = -1.22
 			PAVER:
 				camera.global_position = road_driver.get_node("Face").to_global(Vector3(0,.0139,-.1073)) + ambulance.global_basis.x * .42
 				pitch = -1.65
 			SYBERTRAK:
-				camera.global_position = ambulance.to_global(Vector3(-.47, 1.55, -.65))
+				camera.global_position = ambulance.to_global(Vector3(-.46, 1.505, -.899))
 				pitch = -1.35
 				curb_yaw = -.31
 			_:
@@ -24878,7 +28948,9 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		followed.y = minf(followed.y, ambulance.global_position.y + ceiling)
 	var anchor := ambulance.global_position + Vector3.UP * anchor_height
 	var eye := _clear_camera_view(anchor, followed)
-	eye.y = maxf(eye.y, _surface_height(eye.x, eye.z) + camera.near + .15)
+	if orbit_height < 0.0 or (eye.x >= HIGH_BRIDGE_X.front() and eye.x <= HIGH_BRIDGE_X.back() and minf(absf(eye.z + 48.0), absf(eye.z)) <= 5.8):
+		# The lowered camera also needs clearance from slopes and curbs away from bridges.
+		eye.y = maxf(eye.y, _surface_height(eye.x, eye.z) + camera.near + .15)
 	camera.global_position = eye
 	camera.look_at(look, Vector3.UP)
 
@@ -24931,11 +29003,40 @@ func _update_driver_bus_stop_board() -> void:
 	_fit_world_sign(driver_bus_stop_board)
 
 func _update_mission_marker() -> void:
+	_update_ev_charge_indicator()
+	hooklift_jobs.sync()
 	if taxi_roof_diffuser:
 		taxi_roof_diffuser.emission_enabled = mode == "playing" and not free_drive and taxi_leg % 2 == 0
 	_update_bus_board()
 	if not is_instance_valid(mission_marker): return
+	var maybar_guest_waiting := vehicle_index == MAYBAR and not free_drive \
+		and mission_index in [0, MAYBAR_CHAUFFEUR_TASKS.size()]
+	if maybar_guest_waiting:
+		if not is_instance_valid(maybar_guest_on_foot):
+			maybar_guest_on_foot = _make_maybar_guest()
+		if mission_index == 0:
+			_place_taxi_passenger(maybar_guest_on_foot, 0)
+		else:
+			var pavement := MAYBAR_MARINA_PAVEMENT
+			pavement.y = _foot_height(pavement.x, pavement.z)
+			maybar_guest_on_foot.position = pavement
+			maybar_guest_on_foot.look_at(Vector3(MAYBAR_MARINA_STOP.x, pavement.y, MAYBAR_MARINA_STOP.z))
+	if is_instance_valid(maybar_guest_on_foot):
+		maybar_guest_on_foot.visible = maybar_guest_waiting
 	_sync_recovery()
+	if vehicle_index==HEAVY_RECOVERY and mode=="playing" and not free_drive and not walker.visible:
+		mission_marker.position = heavy_recovery.destination()+Vector3.UP*.04
+		curb_bay.hide()
+		var zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
+		zone.scale = Vector3(1.0,.4,1.0)
+		zone.show()
+		var label := mission_marker.get_node("MissionLabel") as Label3D
+		label.text = tr(heavy_recovery.instruction())
+		label.position.y = 4.4
+		label.show()
+		mission_marker.show()
+		_update_route_arrows()
+		return
 	for i in refuse_bins.size():
 		refuse_bins[i].visible = vehicle_index == REFUSE and not free_drive
 	_update_route_arrows()
@@ -24953,6 +29054,7 @@ func _update_mission_marker() -> void:
 	if vehicle_index == ICE_CREAM and not free_drive and mission_index < ICE_STOPS.size():
 		passenger.visible = true
 		_place_taxi_passenger(passenger, ICE_STOPS[mission_index])
+
 	passenger.scale = Vector3.ONE*(.72 if vehicle_index==TAXI and _school_fare(taxi_leg) else 1.0)
 	arriving_passenger.scale = Vector3.ONE*(.72 if vehicle_index==TAXI and taxi_leg>=2 and _school_fare(taxi_leg-1) else 1.0)
 	for i in bus_companions.size():
@@ -25046,6 +29148,32 @@ func _update_mission_marker() -> void:
 		if medical_bag.visible:
 			(carrier as MeshInstance3D).mesh = preload("res://characters/GrippingHand.obj")
 	medical_bag.position = bag_position
+	if _loader_gravel_available():
+		mission_marker.global_position = _loader_gravel_destination() + Vector3.UP * .05
+		curb_bay.hide()
+		var zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
+		zone.scale = Vector3(1.0, .4, 1.0)
+		zone.show()
+		var label := mission_marker.get_node("MissionLabel") as Label3D
+		label.position.y = 4.4
+		label.text = tr(LOADER_GRAVEL_UNLOAD if excavation_sand.loader_carrying else LOADER_GRAVEL_LOAD)
+		label.show()
+		mission_marker.show()
+		return
+	if mode == "playing" and free_drive and not practice_active and vehicle_index == ROAD_MILL \
+			and not walker.visible and not boating and tram_mode == 0 \
+			and work_vehicle_yard.milled_length < WorkVehicleYard.MILL_LANE_LENGTH:
+		mission_marker.global_position = work_vehicle_yard.milling_lane.to_global(
+			Vector3(3.0, .04, WorkVehicleYard.MILL_LANE_START - WorkVehicleYard.MILL_LANE_LENGTH * .5))
+		curb_bay.hide()
+		var zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
+		zone.hide()
+		var label := mission_marker.get_node("MissionLabel") as Label3D
+		label.text = tr(MILLING_JOB)
+		label.position.y = 4.4
+		label.show()
+		mission_marker.show()
+		return
 	if mode == "playing" and vehicle_index == ROAD_MARKER and not walker.visible and not boating and tram_mode == 0 \
 			and (work_vehicle_yard.crosswalk_length < WorkVehicleYard.CROSSWALK_LENGTH or work_vehicle_yard.centerline_length < WorkVehicleYard.CENTERLINE_LENGTH or work_vehicle_yard.next_parking_stripe() >= 0):
 		var crossing_pending := work_vehicle_yard.crosswalk_length < WorkVehicleYard.CROSSWALK_LENGTH
@@ -25084,8 +29212,10 @@ func _update_mission_marker() -> void:
 		label.show()
 		mission_marker.show()
 		return
-	if mode == "playing" and vehicle_index == SNOW_BLOWER and not blower_lane_complete and not walker.visible and not boating and tram_mode == 0:
-		mission_marker.global_position = Vector3(WorkVehicleYard.BLOWER_BAY.x,.04,WorkVehicleYard.BLOWER_LANE_END)
+	var blower_job := vehicle_index == SNOW_BLOWER and not blower_lane_complete
+	if mode == "playing" and (blower_job or _dozer_snow_job_available()) and not walker.visible and not boating and tram_mode == 0:
+		mission_marker.global_position = Vector3(WorkVehicleYard.BLOWER_BAY.x,.04,WorkVehicleYard.BLOWER_LANE_END) if blower_job \
+			else Vector3(BULLDOZER_YARD_EXIT.x, _surface_height(BULLDOZER_YARD_EXIT.x, BULLDOZER_YARD_EXIT.y) + .04, BULLDOZER_YARD_EXIT.y)
 		curb_bay.hide()
 		var zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
 		zone.scale = Vector3(.65,.4,.65)
@@ -25106,22 +29236,6 @@ func _update_mission_marker() -> void:
 		label.text = tr("Concrete pump bay")
 		label.position.y = 4.4
 		label.show()
-		mission_marker.show()
-		return
-	var servicing_with_basket := _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE
-	if servicing_with_basket or (_container_jobs_available() and container_jobs.active()):
-		var job_target: Vector3 = bucket_jobs.STOPS[bucket_jobs.job] if servicing_with_basket else container_jobs.target()
-		var radius: float = bucket_jobs.RADIUS if servicing_with_basket else container_jobs.ALIGN_RADIUS
-		var instruction: String = bucket_jobs.instruction(self) if servicing_with_basket else container_jobs.instruction()
-		mission_marker.global_position = job_target
-		curb_bay.hide()
-		var stop_zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
-		stop_zone.scale = Vector3(radius, .4, radius)
-		stop_zone.show()
-		var stop_label := mission_marker.get_node("MissionLabel") as Label3D
-		stop_label.text = tr(instruction)
-		stop_label.position.y = 4.4
-		stop_label.show()
 		mission_marker.show()
 		return
 	if mode == "playing" and vehicle_index == TIMBER_TRUCK and timber_crane and not timber_delivered and not walker.visible and tram_mode == 0 and not boating:
@@ -25151,7 +29265,7 @@ func _update_mission_marker() -> void:
 		stop_label.show()
 		mission_marker.show()
 		return
-	if vehicle_index in MARKED_WORK_JOBS or vehicle_index == CONTAINER_TRUCK or free_drive or mission_index >= TARGETS.size() or (vehicle_index == PAVER and paving.stage() == 2) or (vehicle_index == MIXER_TRUCK and mission_index >= 2):
+	if vehicle_index in MARKED_WORK_JOBS or free_drive or mission_index >= _road_mission_count() or (vehicle_index == PAVER and paving.stage() == 2) or (vehicle_index in [MIXER_TRUCK, HOOKLIFT_TRUCK] and (mission_index >= 2 or hooklift_jobs.working)):
 		mission_marker.visible = false
 		return
 	mission_marker.visible = true
@@ -25171,11 +29285,28 @@ func _update_mission_marker() -> void:
 	var marker_label: Label3D = mission_marker.get_node("MissionLabel")
 	marker_label.position.y = 2.1
 	marker_label.visible = not (vehicle_index == PAVER and cockpit_view)
+	if _electric_charge_active():
+		zone.hide()
+		marker_label.text = tr("EV charging").to_upper()
+		marker_label.position.y = 2.45
+		return
 	if vehicle_index == MIXER_TRUCK:
 		marker_label.text = tr(ConcretePlant.TASKS[0] if mission_index == 0 else "Construction site").to_upper()
 		return
 	if _needs_mission_vehicle():
+		if vehicle_index == AIRSTRIM:
+			marker_label.text = tr("Return to your motorhome").to_upper()
+			return
+		if vehicle_index == PETERBILD:
+			marker_label.text = tr("Return to your freight truck").to_upper()
+			return
+		if vehicle_index == MAYBAR:
+			marker_label.text = tr("Return to your limousine").to_upper()
+			return
 		marker_label.text = tr("Return to your taxi" if vehicle_index == TAXI else "Return to your bus" if vehicle_index==BUS else "Return to your ice cream van" if vehicle_index == ICE_CREAM else "Return to your garbage truck" if vehicle_index == REFUSE else "Return to your recovery truck").to_upper()
+		return
+	if vehicle_index == AIRSTRIM:
+		marker_label.text = tr("Campsite").to_upper()
 		return
 	marker_label.text = tr(BUS_MESSAGES[bus_leg%BUS_STOPS.size()] if vehicle_index==BUS else SERVICE_MESSAGES[recovery_leg%4] if vehicle_index==RECOVERY else _taxi_instruction() if vehicle_index==TAXI else _vehicle_tasks()[_mission_stop()]).to_upper()
 
@@ -25190,31 +29321,56 @@ func _update_police_boat_reflections() -> void:
 		lamps.append(Vector4(point.x,point.y,point.z,float(police_boat_beacons[index].emission_enabled)))
 	water_finish.set_shader_parameter("police_reflections", lamps)
 
+func _flash_headlights() -> void:
+	if not _world_controls_available() or walker.visible or boating or tram_mode!=0 or operating_excavator or not ambulance.visible: return
+	if pump_boom and pump_boom.blocks_driving(): return
+	if timber_crane and timber_crane.active: return
+	if headlight_flash.request(): _update_player_high_beams()
+
+func _update_complaint_flashes(delta: float) -> void:
+	var active := mode=="playing" and not paused
+	if active: headlight_flash.advance(delta)
+	for item in traffic_data:
+		if not item.has("complaint_flash"): continue
+		if active: item.complaint_flash.advance(delta)
+		item.complaint_beams.visible = active and item.actor.is_visible_in_tree() and item.complaint_flash.lit(calm_mode)
+
 func _update_player_high_beams() -> void:
 	if is_instance_valid(player_high_beams):
-		player_high_beams.visible = lights_on and not paused and not calm_mode and not steady_player_lights \
-			and _player_emergency_response() and fposmod(light_phase, 2.0) < .38
+		var emergency := lights_on and not calm_mode and not steady_player_lights and _player_emergency_response() and fposmod(light_phase,2.0)<.38
+		var gesture := headlight_flash.lit(calm_mode or steady_player_lights)
+		player_high_beams.visible = mode=="playing" and not paused and not walker.visible and not boating and tram_mode==0 and (emergency or gesture)
 
 func _update_emergency_lights() -> void:
 	_update_player_high_beams()
 	var phase := int(light_phase * 2.0) % 2
+	var spill_energy := _blue_spill_energy()
 	for index in police_boat_beacons.size():
 		var lens := police_boat_beacons[index]
-		lens.emission_enabled = police_boat_lights_on and (calm_mode or steady_player_lights or phase == index)
+		var beacon_lit := police_boat_lights_on and (calm_mode or steady_player_lights or phase == index)
+		if lens.emission_enabled != beacon_lit:
+			lens.emission_enabled = beacon_lit
+		if index < police_boat_spills.size():
+			var spill := police_boat_spills[index]
+			spill.visible = beacon_lit and spill_energy > 0.0
+			if not is_equal_approx(spill.light_energy, spill_energy):
+				spill.light_energy = spill_energy
 	if not police_boat_beacons.is_empty():
 		_update_police_boat_reflections()
 	if tractor_beacon:
-		tractor_beacon.emission_enabled = lights_on and (calm_mode or steady_player_lights or phase == 0)
-		tractor_beacon.emission_energy_multiplier = 3.0
+		var tractor_beacon_lit := lights_on and (calm_mode or steady_player_lights or phase == 0)
+		if tractor_beacon.emission_enabled != tractor_beacon_lit:
+			tractor_beacon.emission_enabled = tractor_beacon_lit
+		if tractor_beacon.emission_energy_multiplier != 3.0:
+			tractor_beacon.emission_energy_multiplier = 3.0
 	for light in blue_light_meshes:
 		light.visible = lights_on and (calm_mode or steady_player_lights or phase == 0)
 	for light in red_light_meshes:
 		light.visible = lights_on and (calm_mode or steady_player_lights or phase == 1)
-	if not player_roof_spills.is_empty():
-		var spill_energy := _blue_spill_energy()
-		for spill in player_roof_spills:
-			if not is_equal_approx(spill.light_energy, spill_energy):
-				spill.light_energy = spill_energy
+	for spill in player_roof_spills:
+		spill.visible = spill_energy > 0.0
+		if not is_equal_approx(spill.light_energy, spill_energy):
+			spill.light_energy = spill_energy
 
 func _build_ice_order() -> void:
 	ui.add_child(ice_order)
@@ -25286,6 +29442,7 @@ func _uses_tablet_controls() -> bool:
 	return OS.has_feature("android") or OS.has_feature("ios") or "--tablet-controls" in OS.get_cmdline_user_args()
 
 func _build_ui() -> void:
+	get_window().theme = preload("res://scripts/ui_style.gd").create()
 	ui = CanvasLayer.new()
 	ui.add_child(turn_preview)
 	turn_preview.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -25442,6 +29599,15 @@ func _build_ui() -> void:
 	horn_button.offset_top = -82
 	horn_button.offset_bottom = -34
 	horn_button.pressed.connect(_honk)
+	flash_button = _button("Flash headlights · L",198)
+	flash_button.add_theme_font_size_override("font_size",22 if large_text else 16)
+	ui.add_child(flash_button)
+	flash_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	flash_button.offset_left=-246
+	flash_button.offset_right=-22
+	flash_button.offset_top=-194
+	flash_button.offset_bottom=-146
+	flash_button.pressed.connect(_flash_headlights)
 	tyre_service_button = _button("Fit winter tyres", 135)
 	tyre_service_button.add_theme_font_size_override("font_size", 22 if large_text else 16)
 	ui.add_child(tyre_service_button)
@@ -25566,6 +29732,14 @@ func _build_ui() -> void:
 				release_pedal_keys = _keyboard_pedal_pressed()
 	)
 	phone.take_job.pressed.connect(func():
+		if vehicle_index == PORSJE_917 and phone.take_job.visible and mode == "playing" \
+				and not walker.visible and not boating and not operating_excavator and not ferry_passenger and tram_mode == 0:
+			_start_porsje_trial()
+			return
+		if vehicle_index == HOOKLIFT_TRUCK and not boating:
+			if hooklift_jobs.request_next():
+				phone.toggle_with_focus()
+			return
 		if boating and police_boating:
 			phone.toggle_with_focus()
 			_advance_police_patrol()
@@ -25576,17 +29750,19 @@ func _build_ui() -> void:
 				_start_vacuum()
 			return
 		if operating_excavator:
-			if not excavator_gravel_job and (excavation_sand.remaining > 0 or excavation_sand.cargo.visible):
+			if not excavator_gravel_job and (excavation_sand.remaining > 0 or excavation_sand.cargo.visible or not excavation_sand.spills.is_empty()):
 				excavator_gravel_job = true
 				phone.toggle()
 				_save_checkpoint()
 				_refresh_ui()
 			return
-		if vehicle_index in MARKED_WORK_JOBS:
+		if _school_plough_job_available() or vehicle_index in MARKED_WORK_JOBS \
+				or (not practice_active and vehicle_index in ACTIVITY_ONLY_ROAD_JOBS):
 			return
 		if leave_practice_button.visible:
 			_leave_practice()
-			if leave_practice_button.visible: return
+			if leave_practice_button.visible or vehicle_index in ACTIVITY_ONLY_ROAD_JOBS or _school_plough_job_available():
+				return
 		map_goal = Vector3.INF
 		map_goal_heading = Vector2.ZERO
 		map_goal_address = {}
@@ -25630,12 +29806,19 @@ func _build_ui() -> void:
 	siren_player.bus = &"Traffic and radio"
 	siren_player.volume_db = -11
 	add_child(siren_player)
-	for path in SIREN_SOUNDS:
-		var stream: AudioStreamWAV = load(path)
-		stream.loop_begin = 0
-		stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		siren_streams.append(stream)
+	excavator_hydraulics = AudioStreamPlayer3D.new()
+	excavator_hydraulics.stream = vehicle_audio.loop("res://audio/excavator_hydraulics.wav")
+	excavator_hydraulics.bus = &"Engines"
+	excavator_hydraulics.volume_db = -14
+	excavator_hydraulics.max_distance = 15.0
+	cab_turntable.add_child(excavator_hydraulics)
+	loader_hydraulics = AudioStreamPlayer3D.new()
+	loader_hydraulics.stream = excavator_hydraulics.stream
+	loader_hydraulics.bus = &"Engines"
+	loader_hydraulics.volume_db = -16
+	loader_hydraulics.max_distance = 15.0
+	loader_hydraulics.position = Vector3(0, .9, 1.45)
+	ambulance.add_child(loader_hydraulics)
 
 	if _uses_tablet_controls():
 		tablet_controls = preload("res://scripts/tablet_controls.gd").new()
@@ -25676,6 +29859,15 @@ func _build_ui() -> void:
 		tablet_excavator_button.hide()
 		tablet_controls.layout_changed.connect(_position_tablet_action_buttons)
 		_position_tablet_action_buttons()
+	# CanvasLayers and Node3D parents interrupt Control theme inheritance.
+	# Assign the same shared resource to each UI root and embedded dialog.
+	for layer: CanvasLayer in [ui, tow_overlay]:
+		for child in layer.get_children():
+			if child is Control and child.theme == null:
+				child.theme = get_window().theme
+	for dialog: Window in find_children("*", "Window", true, false):
+		if dialog.theme == null:
+			dialog.theme = get_window().theme
 
 func _position_tablet_action_buttons() -> void:
 	var safe_area: Rect2 = tablet_controls.safe_area
@@ -25725,6 +29917,22 @@ func _build_town_map() -> void:
 	var chart := preload("res://scripts/town_map.gd").new()
 	chart.name = "TownMapChart"
 	body.add_child(chart)
+	var zoom_out := dialog.add_button("−", true, "")
+	zoom_out.name = "MapZoomOut"
+	var zoom_in := dialog.add_button("+", true, "")
+	zoom_in.name = "MapZoomIn"
+	for zoom_button in [zoom_out, zoom_in]:
+		zoom_button.custom_minimum_size = Vector2(48, 36)
+		zoom_button.add_theme_font_size_override("font_size", 22)
+	zoom_out.pressed.connect(func(): chart.set_zoom(chart.zoom_level - 1))
+	zoom_in.pressed.connect(func(): chart.set_zoom(chart.zoom_level + 1))
+	chart.zoom_changed.connect(func(level: int):
+		zoom_out.disabled = level == 0
+		zoom_in.disabled = level == chart.ZOOM_LEVELS.size() - 1
+		if town_map_zoom != level:
+			town_map_zoom = level
+			_save_preferences()
+	)
 	if _uses_tablet_controls():
 		chart.enable_touch_close(dialog)
 	# The legend wraps after the window opens. Recenter after its final size arrives.
@@ -25813,6 +30021,13 @@ func _build_town_map() -> void:
 		chart.custom_minimum_size.y = 220 if compact_map else 285
 		var actor := _player_actor()
 		chart.player = Vector2(actor.global_position.x,actor.global_position.z)
+		chart.set_zoom(town_map_zoom)
+		zoom_out.disabled = chart.zoom_level == 0
+		zoom_in.disabled = chart.zoom_level == chart.ZOOM_LEVELS.size() - 1
+		zoom_out.tooltip_text = tr("Zoom out")
+		zoom_out.accessibility_name = zoom_out.tooltip_text
+		zoom_in.tooltip_text = tr("Zoom in")
+		zoom_in.accessibility_name = zoom_in.tooltip_text
 		var forward := -actor.global_basis.z
 		chart.player_heading = Vector2(forward.x,forward.z).normalized()
 		var patrol_goal := Vector2.INF
@@ -25907,17 +30122,69 @@ func _build_menu_footer() -> void:
 	menu_footer.add_spacer(false)
 	menu_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_footer.add_child(about)
-	var popup := AcceptDialog.new()
+	var popup := preload("res://scripts/about_game.gd").new()
+	popup.theme = get_window().theme
 	popup.exclusive = true
 	add_child(popup)
 	popup.window_input.connect(_dialog_quit_key.bind(popup))
-	popup.dialog_autowrap = true
-	popup.get_label().custom_minimum_size.x = 480
+	var credits_button := popup.add_button(tr("Audio credits"), true, "audio_credits")
+	var credits := AcceptDialog.new()
+	credits.exclusive = true
+	credits.theme = get_window().theme
+	add_child(credits)
+	_color_action(credits.get_ok_button(), true)
+	credits.window_input.connect(_dialog_quit_key.bind(credits))
+	var recordings := RichTextLabel.new()
+	recordings.bbcode_enabled = true
+	recordings.custom_minimum_size = Vector2(520, 275)
+	recordings.text = "\n\n".join([
+		"[url=https://commons.wikimedia.org/wiki/File:Merced_The_Bus_Gillig_engine_start.ogg]Merced The Bus Gillig engine start[/url]\nEvan0512 · [url=https://creativecommons.org/licenses/by-sa/4.0/]CC BY-SA 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/ford-model-t-tin-lizzy-starting-the-engine-2/]Ford Model T: Starting the Engine[/url]\nKathinka Engels · Sounds of Changes · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/john-deere-tractor/]John Deere Tractor[/url]\nSami Laaksonen · Werstas · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/van-fiat-ducato-turbodiesel-engine-running/]Van Fiat Ducato Turbodiesel[/url]\nBoštjan Troha and Katarina Batagelj · Technical Museum of Slovenia · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/police-motorbike-engine/]Police motorbike – engine[/url]\nDušan Oblak · Technical Museum of Slovenia · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/motorcycle-tomos-colibri-special-d-3/]Motorcycle TOMOS Colibri special (D-3)[/url]\nDušan Oblak · Technical Museum of Slovenia · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/opel-kadett-b-running-engine/]Opel Kadett B: Running Engine[/url]\nKathinka Engels · Opel Museum · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://www.soundsofchanges.eu/sound/stuttgart-21-x-wheeled-loader-at-logistics-centre/]Stuttgart 21 X: Wheeled Loader at Logistics Centre[/url]\nKathinka Engels · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://freesound.org/people/ibirdfilm/sounds/128160/]Diesel Truck Idling Front[/url]\nibirdfilm · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/rabbydaw/sounds/504865/]Truck air brake release[/url]\nrabbydaw · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/KnapfordMaster98/sounds/192170/]Refuse truck air brake release[/url]\nKnapfordMaster98 · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/RutgerMuller/sounds/104026/]Tires Squeaking[/url]\nRutgerMuller · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/jackthemurray/sounds/348430/]Classic Car Idle[/url]\njackthemurray · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/kyles/sounds/637184/]Corvette idle and revs[/url]\nkyles · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/lakewoodsound/sounds/703561/]Mower Main Sequence[/url]\nlakewoodsound · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://freesound.org/people/kyles/sounds/450947/]Snowmobile idle[/url]\nkyles · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/SieuAmThanh/sounds/770430/]Excavator Engine[/url]\nSieuAmThanh · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/aharris4455/sounds/714176/]Volvo diesel idle[/url]\naharris4455 · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/j_soundeffects/sounds/639217/]1990 Volvo 240 DL engine idle[/url]\nj_soundeffects · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://freesound.org/people/Alex_hears_things/sounds/379915/]Quad Bike ATV Engine[/url]\nAlex Fitzwater / needle media · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/TheLittleCrow/sounds/669618/]Mini Cooper S 2019 engine[/url]\nTheLittleCrow · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/kyles/sounds/637203/]Boat outboard motor[/url]\nkyles · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/LG/sounds/90338/]Diesel engine boat[/url]\nLG · [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]",
+		"[url=https://freesound.org/people/nomadas/sounds/690161/]River boat with outboard engine (at a constant speed)[/url]\nnomadas · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/craigsmith/sounds/438112/]Bulldozer Idle[/url]\ncraigsmith · USC Cinema · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/victormalloy/sounds/113216/]Porsche idle[/url]\nvictormalloy · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/chiliwau/sounds/772234/]Mercedes-Benz idle sound[/url]\nchiliwau · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/joeffl/sounds/842194/]Ford Transit idle[/url]\nJoe F · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/itinerantmonk108/sounds/864821/]Idling Truck stereo[/url]\nitinerantmonk108 · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/SamuelGremaud/sounds/536957/]Street Sweeper – 4[/url]\nSamuelGremaud · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+		"[url=https://freesound.org/people/wesleywestmusic/sounds/680686/]Truck Revving Idling Engine Sound[/url]\nWesley West · [url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]",
+	])
+	recordings.meta_clicked.connect(func(url: Variant): OS.shell_open(str(url)))
+	credits.add_child(recordings)
+	popup.custom_action.connect(func(action: StringName):
+		if action == &"audio_credits":
+			popup.hide()
+			credits.title = tr("Audio credits")
+			credits.ok_button_text = tr("Close")
+			credits.popup_centered(Vector2i(580, 350))
+	)
+	credits.visibility_changed.connect(func():
+		if not credits.visible and about.is_visible_in_tree(): about.grab_focus()
+	)
 	about.pressed.connect(func():
-		popup.title = tr("About the game")
-		popup.ok_button_text = tr("Close")
-		popup.dialog_text = tr("Explore Harbor Town with Axel and Alma. Walk along the canal, take the tram or drive a tow truck to help a neighbour. You choose where to go next.") + "\n\n" + tr("My name is Daniel Nylander. I made this game for my children, who have autism and a language disorder. I wanted them to have a town they could explore at their own pace. That is why you can choose a vehicle by its picture and read what people say in speech bubbles.")
-		popup.popup_centered(Vector2i(520, 270))
+		credits_button.text = tr("Audio credits")
+		popup.show_about()
 	)
 	popup.visibility_changed.connect(func():
 		if not popup.visible and about.is_visible_in_tree(): about.grab_focus()
@@ -25925,7 +30192,7 @@ func _build_menu_footer() -> void:
 
 func _build_overlay() -> void:
 	overlay = ColorRect.new()
-	overlay.color = Color(0.015, 0.035, 0.045, 0.72)
+	overlay.color = Color(0.018, 0.038, 0.052, 0.78)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(overlay)
 	var center := CenterContainer.new()
@@ -25937,11 +30204,11 @@ func _build_overlay() -> void:
 	menu_footer.minimum_size_changed.connect(reserve_footer)
 	overlay_panel = PanelContainer.new()
 	overlay_panel.custom_minimum_size = Vector2(620, 350)
-	overlay_panel.add_theme_stylebox_override("panel", _style(Color("#172b32"), 24))
+	overlay_panel.add_theme_stylebox_override("panel", preload("res://scripts/ui_style.gd").panel())
 	center.add_child(overlay_panel)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 14)
 	overlay_panel.add_child(box)
 	var header := HBoxContainer.new()
 	box.add_child(header)
@@ -25971,23 +30238,25 @@ func _build_overlay() -> void:
 	start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	start_button.pressed.connect(_overlay_action)
 	vehicle_selector.columns = 7
+	vehicle_selector.add_theme_constant_override("h_separation", 6)
+	vehicle_selector.add_theme_constant_override("v_separation", 8)
 	vehicle_selector.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var vehicle_group := ButtonGroup.new()
-	var normal_style := _style(Color("#49616b"),8)
-	var hover_style := _style(Color("#536e78"),8)
-	var selected_style := _style(Color("#355d64"),8)
+	var normal_style := _style(Color("#244450"),12)
+	var hover_style := _style(Color("#315965"),12)
+	var selected_style := _style(Color("#254f50"),12)
 	for style in [normal_style,hover_style,selected_style]:
 		style.content_margin_left = 4
 		style.content_margin_right = 4
 		style.content_margin_top = 4
 		style.content_margin_bottom = 4
 	selected_style.set_border_width_all(3)
-	selected_style.border_color = Color("#ffe395")
+	selected_style.border_color = Color("#87e0c3")
 	var gallery_focus := StyleBoxFlat.new()
 	gallery_focus.draw_center = false
 	gallery_focus.set_corner_radius_all(10)
 	gallery_focus.set_border_width_all(3)
-	gallery_focus.border_color = Color.WHITE
+	gallery_focus.border_color = Color("#ffdb8d")
 	gallery_focus.set_expand_margin_all(2)
 	for index in VEHICLE_NAMES_ALL.size()+EXTRA_GALLERY_NAMES.size():
 		var tile := Button.new()
@@ -26006,13 +30275,19 @@ func _build_overlay() -> void:
 		tile.add_theme_stylebox_override("pressed",selected_style)
 		tile.add_theme_stylebox_override("hover_pressed",selected_style)
 		tile.add_theme_stylebox_override("focus", gallery_focus)
+		tile.add_theme_color_override("font_pressed_color", Color("#eef5f3"))
+		tile.add_theme_color_override("font_hover_pressed_color", Color("#eef5f3"))
 		var thumbnail := AtlasTexture.new()
 		thumbnail.atlas = preload("res://vehicles/menu_thumbnails.png")
 		var picture_index := index + 3 if index in [DAM_PICKUP, QUATTRO, MULTUM, VOVLO_434, FAMILY_ESTATE] else 26 + index - VEHICLE_NAMES_ALL.size() if index >= VEHICLE_NAMES_ALL.size() else index
 		thumbnail.region = Rect2(picture_index % 6 * 256, floori(picture_index / 6.0) * 128,256,128)
 		thumbnail.filter_clip = true
 		tile.icon = thumbnail
-		if index == TIPPER:
+		if index == POLICE_MOTORCYCLE:
+			tile.icon = preload("res://vehicles/police_motorcycle_thumbnail.png")
+		elif index == DOCTOR_CAR:
+			tile.icon = preload("res://vehicles/doctor_suv_thumbnail.png")
+		elif index == TIPPER:
 			tile.icon = preload("res://vehicles/tipper_thumbnail.png")
 		elif index == BULLDOZER:
 			tile.icon = preload("res://vehicles/bulldozer_thumbnail.png")
@@ -26030,6 +30305,12 @@ func _build_overlay() -> void:
 			tile.icon = preload("res://vehicles/viarello_huntsman_thumbnail.png")
 		elif index == MATREX:
 			tile.icon = preload("res://vehicles/adrio_matrex_thumbnail.png")
+		elif index == HEAVY_RECOVERY:
+			tile.icon = preload("res://vehicles/heavy_recovery_thumbnail.png")
+		elif index == PORSJE_917:
+			tile.icon = preload("res://vehicles/porsje_917_thumbnail.png")
+		elif index == MAYBAR:
+			tile.icon = preload("res://vehicles/merseda_maybar_thumbnail.png")
 		elif index == SYBERTRAK:
 			tile.icon = preload("res://vehicles/teslo_sybertrak_thumbnail.png")
 		elif index == CHEVRAY_G20:
@@ -26046,12 +30327,10 @@ func _build_overlay() -> void:
 			tile.icon = preload("res://vehicles/foord_t_thumbnail.png")
 		elif index == SWEEPER:
 			tile.icon = preload("res://vehicles/street_sweeper_thumbnail.png")
-		elif index == CONTAINER_TRUCK:
-			tile.icon = preload("res://vehicles/container_truck_thumbnail.png")
 		elif index == BUCKET_TRUCK:
 			tile.icon = preload("res://vehicles/bucket_truck_thumbnail.png")
-		elif index == DOCTOR_SUV:
-			tile.icon = preload("res://vehicles/doctor_suv_thumbnail.png")
+		elif index == HOOKLIFT_TRUCK:
+			tile.icon = preload("res://vehicles/hooklift_truck_thumbnail.png")
 		elif index == PUMP_TRUCK:
 			tile.icon = preload("res://vehicles/concrete_pump_thumbnail.png")
 		elif index == TIMBER_TRUCK:
@@ -26199,6 +30478,8 @@ func _build_overlay() -> void:
 	quit_button.pressed.connect(_request_quit)
 	var dialog := AcceptDialog.new()
 	dialog.name = "GameSettings"
+	dialog.theme = get_window().theme
+	_color_action(dialog.get_ok_button(), true)
 	dialog.wrap_controls = false
 	dialog.window_input.connect(_dialog_quit_key.bind(dialog))
 	dialog.title = tr("Settings")
@@ -26220,7 +30501,7 @@ func _build_overlay() -> void:
 		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scroll.add_child(page)
-		tabs.set_tab_title(scroll.get_index(),title)
+		tabs.set_tab_title(scroll.get_index(), tr(title))
 		if title == "Language":
 			tabs.set_tab_icon(scroll.get_index(), preload("res://branding/language-globe.svg"))
 		pages.append(page)
@@ -26467,9 +30748,9 @@ func _build_overlay() -> void:
 	var selected := str(graphics.get_value("rendering","renderer/rendering_method", RenderingServer.get_current_rendering_method()))
 	if selected=="forward_plus":
 		var saved_upscaler_mode := int(graphics.get_value("rendering","scaling_3d/mode",0))
-		if supports_dlss and saved_upscaler_mode == 5:
+		if supports_dlss and _saved_dlss_selected(graphics):
 			selected="dlss"
-		elif saved_upscaler_mode == 2 or "--fsr2" in OS.get_cmdline_user_args():
+		elif saved_upscaler_mode == Viewport.SCALING_3D_MODE_FSR2 or "--fsr2" in OS.get_cmdline_user_args():
 			selected="fsr2"
 	var renderer_note := Label.new()
 	renderer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -26484,34 +30765,54 @@ func _build_overlay() -> void:
 	view_distance.text = "Show more of the city in the distance"
 	view_distance.button_pressed = long_view_distance
 	view_distance.toggled.connect(func(enabled: bool):
-		long_view_distance = enabled
-		camera.far = _camera_view_distance()
-		if deck_short_parking_view:
-			_update_parked_render_distance()
+		_apply_long_view_distance(enabled)
 		_save_preferences()
 	)
 	pages[0].add_child(view_distance)
+	var parking_view := CheckButton.new()
+	parking_view.name = "LimitParkedVehicleView"
+	parking_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parking_view.text = "Hide distant parked vehicles"
+	parking_view.button_pressed = limit_parked_vehicle_view
+	parking_view.toggled.connect(func(enabled: bool):
+		limit_parked_vehicle_view = enabled
+		_update_parked_render_distance()
+		_save_preferences()
+	)
+	pages[0].add_child(parking_view)
+	var parking_shadows := CheckButton.new()
+	parking_shadows.name = "LimitParkedVehicleShadows"
+	parking_shadows.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parking_shadows.text = "Limit distant parked vehicle shadows"
+	parking_shadows.button_pressed = limit_parked_vehicle_shadows
+	parking_shadows.toggled.connect(func(enabled: bool):
+		limit_parked_vehicle_shadows = enabled
+		_update_parked_shadow_distance()
+		_save_preferences()
+	)
+	pages[0].add_child(parking_shadows)
 	var shadow_choice := CheckButton.new()
 	shadow_choice.name = "StreetlampShadows"
 	shadow_choice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	shadow_choice.text = "Streetlamp shadows"
 	shadow_choice.button_pressed = streetlamp_shadows
 	shadow_choice.toggled.connect(func(enabled: bool):
-		streetlamp_shadows = enabled
-		for lamp in shadow_streetlamps:
-			lamp.shadow_enabled = enabled
+		_apply_streetlamp_shadows(enabled)
 		_save_preferences()
 	)
 	pages[0].add_child(shadow_choice)
-	_build_graphics_quality_settings(pages[0])
+	_build_graphics_quality_settings(pages[0], view_distance, shadow_choice, parking_view, parking_shadows)
 	var save_renderer := func(index: int):
 		var fsr: bool = methods[index]=="fsr2"
 		var dlss: bool = methods[index]=="dlss"
 		var uses_forward_plus: bool = fsr or dlss
 		graphics.set_value("rendering","renderer/rendering_method","forward_plus" if uses_forward_plus else methods[index])
-		graphics.set_value("rendering","scaling_3d/mode",5 if dlss else (2 if fsr else 0))
-		graphics.set_value("rendering","scaling_3d/scale",.67 if dlss else (.75 if fsr else 1.0))
-		graphics.set_value("rendering","anti_aliasing/quality/msaa_3d",0 if uses_forward_plus or OS.has_feature("linux") else 2)
+		graphics.set_value("harbortown", "upscaler", methods[index])
+		graphics.set_value("rendering", "scaling_3d/mode", Viewport.SCALING_3D_MODE_FSR2 if fsr else Viewport.SCALING_3D_MODE_BILINEAR)
+		graphics.set_value("rendering", "scaling_3d/scale", .75 if fsr else 1.0)
+		var default_msaa := Viewport.MSAA_DISABLED if uses_forward_plus or OS.has_feature("linux") \
+			or OS.has_feature("windows") else Viewport.MSAA_4X
+		graphics.set_value("rendering", "anti_aliasing/quality/msaa_3d", default_msaa)
 		if graphics.save("user://graphics.cfg")!=OK:
 			renderer_note.text = "Could not save graphics settings."
 		elif dlss:
@@ -26537,7 +30838,7 @@ func _build_overlay() -> void:
 	settings_toggle.pressed.connect(func():
 		dialog.title = tr("Settings")
 		dialog.ok_button_text = tr("Close settings")
-		dialog.popup_centered_clamped(Vector2i(710, 530), .94)
+		dialog.popup_centered_clamped(Vector2i(820, 620), .92)
 		if active_gamepad >= 0 and tabs.current_tab == gamepad_tab:
 			gamepad_first_control.grab_focus()
 	)
@@ -26801,36 +31102,29 @@ func _build_overlay() -> void:
 				else:
 					weather.weather_setting = index
 				var choices := pages[3].get_node("WeatherChoices")
-				choices.get_child(weather.weather_setting).set_pressed_no_signal(true)
+				_show_weather_choice(choices, weather.weather_setting)
 				_save_preferences()
 			)
 			row.add_child(tile)
+		if not is_season:
+			weather.weather_setting_changed.connect(func(index: int):
+				_show_weather_choice(row, index)
+			)
+
+func _show_weather_choice(choices: Node, selected: int) -> void:
+	for index in choices.get_child_count():
+		var tile := choices.get_child(index) as Button
+		tile.set_pressed_no_signal(index == selected)
 
 func _button(caption: String, width: float) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size = Vector2(width, 48)
-	button.add_theme_font_size_override("font_size", 17)
-	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color("#172b32"))
-	button.add_theme_stylebox_override("normal", _style(Color("#d9e8dc"), 12))
-	button.add_theme_stylebox_override("hover", _style(Color("#f3f5e9"), 12))
-	button.add_theme_stylebox_override("pressed", _style(Color("#a8cfb1"), 12))
 	return button
 
 func _color_action(button: Button, affirmative: bool) -> void:
-	var focus_ring := StyleBoxFlat.new()
-	focus_ring.draw_center = false
-	focus_ring.set_corner_radius_all(12)
-	focus_ring.set_border_width_all(3)
-	focus_ring.border_color = Color.WHITE
-	button.add_theme_stylebox_override("focus",focus_ring)
-	var base := Color("#20743f") if affirmative else Color("#ae3339")
-	for state in ["normal","hover","pressed","hover_pressed"]:
-		var shade := base.lightened(.06) if state == "hover" else base.darkened(.15) if state != "normal" else base
-		button.add_theme_stylebox_override(state,_style(shade,12))
-	for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
-		button.add_theme_color_override(state,Color.WHITE)
+	button.theme_type_variation = "PrimaryAction" if affirmative else "DangerAction"
+
 
 func _style(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -26845,17 +31139,57 @@ func _style(color: Color, radius: int) -> StyleBoxFlat:
 	style.content_margin_bottom = 8
 	return style
 
-func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null) -> Array[AABB]:
-	var obstacles := building_bounds.duplicate()
-	if container_jobs.on_ground():
-		obstacles.append(container_jobs.ground_bounds())
+func _obstacle_slots_in_area(area: Rect2, grid: Dictionary[Vector2i, Array],
+		count: int, indexed_count: int) -> Array:
+	if not area.has_area() or indexed_count < 0 or count < indexed_count:
+		return range(count)
+	var low := _walking_obstacle_cell(Vector3(area.position.x, 0, area.position.y))
+	var high := _walking_obstacle_cell(Vector3(area.end.x, 0, area.end.y))
+	if low == high:
+		var cell: Array = grid.get(low, [])
+		var local_slots := cell.duplicate()
+		local_slots.sort()
+		if count > indexed_count:
+			local_slots.append_array(range(indexed_count, count))
+		return local_slots
+	var slots: Dictionary[int, bool] = {}
+	for x in range(low.x, high.x + 1):
+		for z in range(low.y, high.y + 1):
+			for index: int in grid.get(Vector2i(x, z), []):
+				slots[index] = true
+	var ordered := slots.keys()
+	ordered.sort()
+	if count > indexed_count:
+		ordered.append_array(range(indexed_count, count))
+	return ordered
+
+func _trunk_slots_in_area(area: Rect2) -> Array:
+	return _obstacle_slots_in_area(area, walking_trunk_grid, trunks.size(), trunk_bounds.size())
+
+func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area := Rect2(),
+		rail_bodies: Array[AABB] = []) -> Array[AABB]:
+	var obstacles: Array[AABB] = []
+	if area.has_area():
+		for index: int in _obstacle_slots_in_area(area, walking_building_grid,
+				building_bounds.size(), walking_building_count):
+			obstacles.append(building_bounds[index])
+	else:
+		obstacles = building_bounds.duplicate()
 	for door in workshop_shutters:
 		if door.scale.y > .05:
 			obstacles.append(_workshop_gate_bounds(door))
-	for i in shops.SHOPS.size():
-		obstacles.append(AABB(Vector3(shops.storefront_x(i)-4.2,-1,shops.FRONT_Z-.08),Vector3(8.4,4.7,7.14)))
-	obstacles.append_array(roadside_solids)
-	obstacles.append_array(tram.car_bounds(exclude))
+	obstacles.append_array(shops.road_bounds)
+	if area.has_area():
+		for index: int in _obstacle_slots_in_area(area, walking_roadside_grid,
+				roadside_solids.size(), walking_roadside_count):
+			var solid := roadside_solids[index]
+			if solid.has_volume():
+				obstacles.append(solid)
+	else:
+		for solid in roadside_solids:
+			if solid.has_volume():
+				obstacles.append(solid)
+	obstacles.append_array(tram.car_bounds(exclude, rail_bodies))
 	if workshop_car.visible: obstacles.append(WORKSHOP_CAR_BOUNDS)
 	if casualty.visible and casualty.get_parent()==self:
 		obstacles.append(AABB(casualty.position-Vector3(2.1,1,.86),Vector3(4.2,3,1.72)))
@@ -26872,6 +31206,7 @@ func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null) -> Arra
 			var cart_position := person.position-person.basis.z*.73
 			obstacles.append(AABB(cart_position-Vector3(.48,1,.32),Vector3(.96,3,.64)))
 	obstacles.append_array(parked_bounds)
+	obstacles.append_array(heavy_recovery.traffic_bounds(vehicle_index==HEAVY_RECOVERY))
 	return obstacles
 
 func _start_crash_tow() -> void:
@@ -26978,7 +31313,6 @@ func _reset_crash_tow() -> void:
 		crash_tow_truck = null
 
 func _recover_road_vehicle(workshop := false) -> bool:
-	if container_jobs.moving(): return false
 	var obstacles := _road_obstacles(_visible_parked_bounds())
 	for item in traffic_data:
 		if not item.actor.is_visible_in_tree():
@@ -27032,6 +31366,13 @@ func _recover_road_vehicle(workshop := false) -> bool:
 	ambulance.transform = old_pose
 	return false
 
+func _restored_street_supports() -> Array[AABB]:
+	var supports: Array[AABB] = []
+	for fixture in street_signals.breakable_masts + street_signals.breakable_furniture:
+		for support: AABB in fixture.get("supports", [fixture.bounds]):
+			supports.append(support)
+	return supports
+
 func _recover_position() -> void:
 	if crash_tow_left > 0.0:
 		return
@@ -27065,8 +31406,12 @@ func _recover_position() -> void:
 				success = true
 				break
 		else:
-			ambulance.position = PRACTICE_START
+			ambulance.position = PORSJE_TRIAL_START if _porsje_trial_active() else PRACTICE_START
 			ambulance.rotation.y = -PI * .5
+			if _porsje_trial_active():
+				mission_index = 0
+				_update_mission_marker()
+				_save_checkpoint()
 	elif tram_mode > 0:
 		tram.stop_at_station(0)
 	elif boating:
@@ -27080,7 +31425,7 @@ func _recover_position() -> void:
 		for spot in [Vector2(-115,43), Vector2(-115,51), Vector2(-108,47), Vector2(-101,51)]:
 			excavator.transform = Transform3D(Basis(Vector3.UP, PI*.5), Vector3(spot.x,-.10,spot.y))
 			if _crawler_clear():
-				building_bounds[excavator_wall] = _crawler_bounds()
+				replace_building_bound(excavator_wall, _crawler_bounds())
 				walker.position = excavator.position
 				success = true
 				break
@@ -27088,7 +31433,10 @@ func _recover_position() -> void:
 		else: excavator.transform = previous_pose
 	elif walker.visible or ferry_passenger:
 		success = false
-		for site in [Vector2(20,6.8), Vector2(-23,-6.8), Vector2(90,-24)]:
+		var sites := [Vector2(20,6.8), Vector2(-23,-6.8), Vector2(90,-24)]
+		if scooter.visible:
+			sites = [Vector2(20, 2.4), Vector2(-23, -2.4), Vector2(90, -24)]
+		for site in sites:
 			var landing := Vector3(site.x, _foot_height(site.x, site.y), site.y)
 			var clear := scooter.can_stand(self, landing, walker.rotation.y, walker.scale.y) if scooter.visible else _on_foot_clear(landing)
 			if clear:
@@ -27235,7 +31583,7 @@ func _build_practice_yard() -> void:
 	_build_driving_school()
 
 func _build_driving_school() -> void:
-	var site := Vector3(-119,0,96)
+	var site := SCHOOL_SITE
 	var school := Node3D.new()
 	school.name = "DrivingSchool"
 	school.position = site
@@ -27645,6 +31993,10 @@ func _start_practice() -> void:
 func _leave_practice() -> void:
 	if shopper_boarding or not leave_practice_button.visible: return
 	if not _recover_road_vehicle(): return
+	if _porsje_trial_active():
+		free_drive = true
+		mission_index = 0
+		parked_at_target = 0.0
 	practice_active = false
 	if walker.visible:
 		_set_parked_pose(vehicle_index, ambulance.transform)
@@ -27669,12 +32021,16 @@ func _leave_practice() -> void:
 	_save_checkpoint()
 
 func _starting_position() -> Vector3:
+	if vehicle_index == DOCTOR_CAR: return parked_cars[DOCTOR_CAR].position
+	if vehicle_index == POLICE_MOTORCYCLE: return police_motorcycle_home
+	if vehicle_index == HOOKLIFT_TRUCK: return parked_cars[HOOKLIFT_TRUCK].position
 	if vehicle_index == BUCKET_TRUCK: return parked_cars[BUCKET_TRUCK].position
+	if vehicle_index == HEAVY_RECOVERY: return parked_cars[HEAVY_RECOVERY].position
 	if vehicle_index in ARTICULATED_VEHICLES:
 		# Leave reversing room beyond the platform and its pedestrian crossing.
 		var start := Vector2(-360.0, 41.0)
 		return Vector3(start.x, _surface_height(start.x, start.y), start.y)
-	if vehicle_index in [LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK]:
+	if vehicle_index in [LADDER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
 		return parked_cars[vehicle_index].position
 	if vehicle_index == MONSTER_TRUCK:
 		return MonsterCourse.STAGING
@@ -27729,15 +32085,63 @@ func _restore_gravel_progress() -> void:
 	excavation_sand.remaining = excavation_sand.LOADS
 	excavation_sand.delivered = 0
 	excavation_sand.hauled = 0
+	excavation_sand.loader_carrying = false
 	tipper_load = 0
 	tipper_stockpile = 0
-	if sand is Vector2i and sand.x >= 0 and sand.y >= 0 and sand.x + sand.y + hauled in [excavation_sand.LOADS,excavation_sand.LOADS-1]:
+	tipper_discharged = 0.0
+	excavation_sand.clear_spills()
+	var saved_spills: Variant = road_checkpoint.get("sand_spills", [])
+	var spills: Array[Vector3] = []
+	if saved_spills is Array and saved_spills.size() <= excavation_sand.LOADS:
+		for point in saved_spills:
+			if point is Vector3 and point.is_finite() and CITY_INTERIOR.has_point(
+					Vector2(excavation_sand.to_global(point).x, excavation_sand.to_global(point).z)):
+				spills.append(point)
+	var loader_carrying: bool = road_checkpoint.get("loader_gravel", false) == true
+	if sand is Vector2i and sand.x >= 0 and sand.y >= 0 \
+			and sand.x + sand.y + hauled + spills.size() + int(loader_carrying) in [excavation_sand.LOADS, excavation_sand.LOADS - 1]:
 		excavation_sand.remaining = sand.x
 		excavation_sand.delivered = sand.y
 		excavation_sand.hauled = hauled
+		excavation_sand.loader_carrying = loader_carrying
+		for point in spills:
+			excavation_sand.add_spill(point)
 		tipper_load = clampi(int(road_checkpoint.get("tipper_load", 0)), 0, hauled)
 		tipper_stockpile = clampi(int(road_checkpoint.get("tipper_stockpile", hauled - tipper_load)), 0, excavation_sand.LOADS)
+		if tipper_load > 0:
+			tipper_discharged = clampf(float(road_checkpoint.get("tipper_discharged", 0.0)), 0.0, 1.0)
 	_update_tipper_load()
+	_sync_parked_loader_gravel()
+	if is_instance_valid(loader_gravel):
+		loader_gravel.visible = excavation_sand.loader_carrying
+		loader_bucket_raised = excavation_sand.loader_carrying
+
+func _restore_parked_mixer() -> void:
+	if vehicle_index == MIXER_TRUCK or vehicle_progress.get(MIXER_TRUCK, 0) != 1 \
+			or not road_checkpoint.has("parked_mixer"):
+		return
+	var saved: Transform3D = road_checkpoint.parked_mixer
+	var position := saved.origin
+	if not CITY_INTERIOR.has_point(Vector2(position.x, position.z)):
+		return
+	position.y = _surface_height(position.x, position.z)
+	var pose := Transform3D(Basis(Vector3.UP, saved.basis.get_euler().y), position)
+	var mixer := parked_cars[MIXER_TRUCK]
+	var footprint := pose * _model_bounds(mixer, mixer)
+	var extent := Vector2(footprint.size.x, footprint.size.z) * .5
+	if OPEN_WATER.any(func(span: Vector2): return _shore_overlap(span, footprint.get_center(), extent) > .01):
+		return
+	for index in parked_cars.size():
+		if index != MIXER_TRUCK and parked_cars[index].visible and _parked_bounds(index).intersects(footprint):
+			return
+	var active_bounds := ambulance.global_transform * _model_bounds(ambulance, vehicle_model)
+	if ambulance.visible and active_bounds.intersects(footprint):
+		return
+	for solid: AABB in building_bounds + roadside_solids:
+		if solid.has_volume() and solid.intersects(footprint):
+			return
+	_set_parked_pose(MIXER_TRUCK, pose)
+
 
 func _resume_road_checkpoint() -> void:
 	if mode != "menu" or road_checkpoint.is_empty():
@@ -27759,6 +32163,17 @@ func _resume_road_checkpoint() -> void:
 	_restore_gravel_progress()
 	restoring_radio = true
 	_on_vehicle_selected(road_checkpoint.vehicle)
+	# A resumed drive starts without emergency alerts; civilian engine preferences persist.
+	lights_on = false
+	parked_light_settings[vehicle_index] = false
+	var saved_sound: Variant = road_checkpoint.get("vehicle_sound")
+	if _siren_path(vehicle_index).is_empty():
+		if saved_sound is bool:
+			sound_on = saved_sound
+	else:
+		sound_on = false
+	parked_sound_settings[vehicle_index] = sound_on
+	_update_emergency_lights()
 	if road_checkpoint.has("tram"):
 		_select_gallery_activity(road_checkpoint.tram.mode + 1)
 	elif road_checkpoint.has("launch_transform"):
@@ -27774,16 +32189,9 @@ func _resume_road_checkpoint() -> void:
 		stick_joint.rotation.x = pose.arm.y
 		_update_stick_hoses()
 		bucket_joint.rotation.x = pose.arm.z
-		building_bounds[excavator_wall] = _crawler_bounds()
+		replace_building_bound(excavator_wall, _crawler_bounds())
 		start_in_excavator = true
 	_start_game()
-	orbit_height = 0.0
-	walk_camera_height = 0.0
-	if _checkpoint_fields(road_checkpoint, {"orbit_height": TYPE_FLOAT}):
-		orbit_height = clampf(road_checkpoint.orbit_height, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
-	if _checkpoint_fields(road_checkpoint, {"walk_camera_height": TYPE_FLOAT}):
-		walk_camera_height = clampf(road_checkpoint.walk_camera_height, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
-	street_signals.restore_furniture_damage(road_checkpoint.get("road_damage"))
 	var saved_milling: Variant = road_checkpoint.get("milled_length", 0.0)
 	work_vehicle_yard.restore_milling(float(saved_milling) if saved_milling is float or saved_milling is int else 0.0)
 	var saved_truck_clearance: Variant = road_checkpoint.get("mill_truck_clearance", 0.0)
@@ -27804,11 +32212,22 @@ func _resume_road_checkpoint() -> void:
 	work_vehicle_yard.restore_painting(float(saved_painting) if saved_painting is float or saved_painting is int else 0.0)
 	var saved_leaves: Variant = road_checkpoint.get("sweeper_job_cleared",0)
 	street_sweeper.restore_job(saved_leaves if saved_leaves is int else 0)
+	dozer_snow_complete = road_checkpoint.get("dozer_snow_complete", false) == true
+	var saved_dozer_snow = road_checkpoint.get("dozer_snow_pixels", PackedByteArray())
+	if weather.season == 4 and saved_dozer_snow is PackedByteArray:
+		pending_dozer_snow = saved_dozer_snow
+		if weather.snow >= .12:
+			ground_work.restore_snow(DOZER_SNOW_SAVE_AREA, pending_dozer_snow)
+			pending_dozer_snow = PackedByteArray()
 	blower_lane_complete = road_checkpoint.get("blower_lane_complete", false) == true
 	var saved_snow: Variant = road_checkpoint.get("blower_snow_mask", 0)
 	work_vehicle_yard.restore_blower_snow(maxi(0, saved_snow) if saved_snow is int else 0, blower_lane_complete)
 	if weather.snow >= .12:
 		work_vehicle_yard.restore_blower_lane(ground_work)
+	var legacy_delivered := int(road_checkpoint.get("vehicle", -1)) == MIXER_TRUCK and int(road_checkpoint.get("mission", 0)) == 2
+	var saved_foundation: Variant = road_checkpoint.get("foundation_delivery_kg", 4800.0 if legacy_delivered else 0.0)
+	foundation_delivery_kg = clampf(float(saved_foundation), 0.0, 4800.0) if saved_foundation is float and is_finite(saved_foundation) else 0.0
+	construction_site.set_foundation_supply(foundation_delivery_kg)
 	var saved_pump: Variant = road_checkpoint.get("pump_fill",0.0)
 	construction_site.set_pump_fill(float(saved_pump) if saved_pump is float and is_finite(saved_pump) else 0.0)
 	timber_delivered = road_checkpoint.get("timber_delivered", false) == true
@@ -27835,8 +32254,11 @@ func _resume_road_checkpoint() -> void:
 			civilian_launch_pose = road_checkpoint.get("civilian_launch_transform", civilian_launch_pose)
 			parked_launch.transform = civilian_launch_pose
 		launch.transform = road_checkpoint.launch_transform
+		boat_cab_view = road_checkpoint.get("boat_cab_view", false) == true
 	elif road_checkpoint.has("civilian_launch_transform"):
 		launch.transform = road_checkpoint.civilian_launch_transform
+	# Restore the cargo before checking the saved pose against roadside solids.
+	hooklift_jobs.restore(int(road_checkpoint.get("hooklift_stage", 0)))
 	var saved_position: Vector3 = road_checkpoint.position
 	var saved_point := Vector2(saved_position.x, saved_position.z)
 	practice_active = road_checkpoint.get("practice", PRACTICE_YARD.has_point(saved_point))
@@ -27846,6 +32268,7 @@ func _resume_road_checkpoint() -> void:
 		practice_stop_complete = lesson.stop_complete
 		practice_signal_complete = lesson.signal_complete
 	var bounds := PRACTICE_YARD if practice_active else CITY_INTERIOR
+	var restored_supports := _restored_street_supports()
 	if bounds.has_point(saved_point):
 		ambulance.rotation.y = road_checkpoint.heading
 		var extent := _player_extent()
@@ -27855,14 +32278,31 @@ func _resume_road_checkpoint() -> void:
 		if OPEN_WATER.any(func(span: Vector2): return _shore_overlap(span, saved_position, extent) > .01):
 			_recover_road_vehicle()
 		else:
-			if not practice_active and _on_south_bridge(saved_position):
-				saved_position.y = _surface_height(saved_position.x, saved_position.z)
+			var surface := _surface_height(saved_position.x, saved_position.z)
+			if absf(saved_position.y - surface) > .45 or (not practice_active and _on_south_bridge(saved_position)):
+				saved_position.y = surface
 			ambulance.global_position = saved_position
-			if not practice_active and not boating and tram_mode == 0 and not operating_excavator and not road_checkpoint.has("walk_position"):
-				for item in traffic_data:
-					if item.actor.is_visible_in_tree() and _vehicle_overlap_depth(_traffic_bounds(item), extent, ambulance.basis) > 0.0:
-						_recover_road_vehicle()
-						break
+			if semitrailer:
+				var angle: Variant = road_checkpoint.get("trailer_angle", 0.0)
+				var restored_angle := clampf(angle, -Semitrailer.MAX_ARTICULATION, Semitrailer.MAX_ARTICULATION) \
+					if angle is float and is_finite(angle) else 0.0
+				semitrailer.reset(restored_angle)
+			if not practice_active and not boating and tram_mode == 0 and not operating_excavator:
+				var parked_bounds := _visible_parked_bounds()
+				var obstacles: Array[AABB] = building_bounds + roadside_solids + restored_supports + parked_bounds
+				var blocked := obstacles.any(func(obstacle: AABB) -> bool:
+					return obstacle.has_volume() and _vehicle_overlap_depth(obstacle, extent, ambulance.basis) > .02)
+				if not blocked and not road_checkpoint.has("walk_position"):
+					blocked = traffic_data.any(func(item: Dictionary) -> bool:
+						return item.actor.is_visible_in_tree() and _vehicle_overlap_depth(
+							_traffic_bounds(item), extent, ambulance.basis) > 0.0)
+				if semitrailer and road_checkpoint.has("trailer_angle") and not blocked:
+					var trailer_pose := semitrailer.last_pose
+					var trailer_bounds := trailer_pose * semitrailer.local_bounds
+					blocked = obstacles.any(func(obstacle: AABB) -> bool:
+						return trailer_bounds.intersects(obstacle) and semitrailer.overlap_depth(trailer_pose, obstacle) > .02)
+				if blocked:
+					_recover_road_vehicle()
 	elif practice_active:
 		ambulance.position = PRACTICE_START
 		ambulance.rotation.y = -PI * .5
@@ -27891,6 +32331,19 @@ func _resume_road_checkpoint() -> void:
 				map_goal_address = address
 				break
 	mission_index = road_checkpoint.mission
+	doctor_ambulance_requested = vehicle_index == DOCTOR_CAR and mission_index == 0 and not free_drive \
+		and road_checkpoint.get("doctor_ambulance_requested", false) == true
+	if vehicle_index == ELECTRIC_SEDAN and not road_checkpoint.get("electric_charge_job", false):
+		mission_index = 0
+	if vehicle_index == PORSJE_917 and not road_checkpoint.get("porsje_trial", false):
+		mission_index = 0
+		free_drive = true
+	if vehicle_index == AIRSTRIM or (vehicle_index == MAYBAR and not road_checkpoint.get("maybar_chauffeur", false)):
+		mission_index = 0
+	heavy_recovery.restore(road_checkpoint.get("heavy_recovery",{}))
+	if vehicle_index == HOOKLIFT_TRUCK:
+		mission_index = hooklift_jobs.stage
+		free_drive = false
 	recovery_leg = road_checkpoint.recovery
 	if vehicle_index == RECOVERY and recovery_leg % 2 == 0 and not road_checkpoint.has("walk_position"):
 		recovery_pull_elapsed = clampf(road_checkpoint.get("recovery_pull_elapsed", 0.0), 0.0, RECOVERY_PULL_SECONDS)
@@ -27906,13 +32359,21 @@ func _resume_road_checkpoint() -> void:
 		bus_departure_pending = true
 		bus_merge_time = BUS_MERGE_SECONDS
 	vehicle_progress = road_checkpoint.progress.duplicate()
+	# The old caravan parcel route used the same vehicle progress slots.
+	vehicle_progress.erase(AIRSTRIM)
+	if not road_checkpoint.get("electric_charge_job", false):
+		vehicle_progress.erase(ELECTRIC_SEDAN)
+	if vehicle_index != PORSJE_917:
+		vehicle_progress.erase(PORSJE_917)
+	if not road_checkpoint.get("maybar_chauffeur", false):
+		vehicle_progress.erase(MAYBAR)
 	if tram_mode != 0:
 		var trip: Dictionary = road_checkpoint.tram
 		tram_driver_exit_requested = tram_mode == 2 and trip.get("driver_exit_requested", false)
 		tram.stop_at_station(posmod(trip.next_stop - 1, tram.stops.size()))
 		tram.dwell = trip.dwell
 		if tram.dwell <= 0.0:
-			tram.distance = tram.restore_trip_distance(trip.distance, trip.get("full_length", false))
+			tram.distance = tram.restore_trip_distance(trip.distance, trip.next_stop, trip.get("route_version", 0))
 		tram.velocity = trip.get("velocity",0.0) if tram.dwell <= 0 else 0.0
 		tram.place_sections()
 		tram.advance(0, tram_mode == 2, 0.0, 0.0)
@@ -27944,7 +32405,9 @@ func _resume_road_checkpoint() -> void:
 			ferry_delay = 0.0
 			ferry_speed_factor = 1.0
 			_update_moorings(0)
-		elif not bounds.grow(-.25).has_point(Vector2(walker.position.x, walker.position.z)):
+		elif (not bounds.grow(-.25).has_point(Vector2(walker.position.x, walker.position.z))
+				or restored_supports.any(func(support: AABB) -> bool:
+					return support.grow(.22).has_point(walker.position + Vector3.UP))):
 			# Choose recovery sites in the saved vehicle's play area.
 			walker.position = ambulance.position
 			_recover_position()
@@ -27956,13 +32419,9 @@ func _resume_road_checkpoint() -> void:
 		elif road_checkpoint.get("boule_bench",false) or (walker.position.y < BOULE_CENTRE.y and Vector2(walker.position.x,walker.position.z).is_equal_approx(Vector2(BOULE_BENCH.x,BOULE_BENCH.z))):
 			# Earlier saves on this bench stored only the lowered seated position.
 			_set_boule_seated(true)
-	if vehicle_index == CONTAINER_TRUCK:
-		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
-	elif vehicle_index == BUCKET_TRUCK:
-		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
-	harvest_landmark.restore_checkpoint(road_checkpoint.get("harvest"))
-	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
-	mobile_crane.restore_checkpoint(road_checkpoint.get("crane_lift"))
+	var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
+	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
+	_restore_parked_mixer()
 	_refresh_address_route_target(true)
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
@@ -28025,7 +32484,12 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
-	container_jobs.reset()
+	_clear_doctor_response()
+	if mode == "menu" and siren_player.playing:
+		siren_player.stop()
+	boat_cab_view = false
+	tram_cab_view = false
+	_set_tram_cab_driver_visible(true)
 	_reset_crash_tow()
 	runaway_duck.reset()
 	snow_ice_cream.reset()
@@ -28085,9 +32549,11 @@ func _start_game() -> void:
 	chat_wait = 0
 	walk_jump_left = 0
 	bridge_jump_left = 0
-	free_drive = vehicle_index not in START_IN_JOB_VEHICLES
+	free_drive = vehicle_index not in AUTOMATIC_WORK_JOBS
 	concrete_load_elapsed = 0.0
 	concrete_unload_elapsed = 0.0
+	foundation_delivery_kg = 0.0
+	construction_site.set_foundation_supply(0.0)
 	concrete_plant.set_mixer_loading(false)
 	paving.restore(0,false)
 	work_vehicle_yard.restore_milling(0.0)
@@ -28106,7 +32572,7 @@ func _start_game() -> void:
 	run_reserve = 60
 	run_ready_hint_time = 0
 	winded = false
-	scooter.dismount(walker)
+	scooter.dismount(self, walker)
 	ferry_passenger = false
 	if boating:
 		launch.transform = Transform3D(Basis.IDENTITY, LAUNCH_BERTH)
@@ -28122,6 +32588,9 @@ func _start_game() -> void:
 	phone.messages.clear()
 	phone.unread=0
 	street_sweeper.restore_job(0)
+	dozer_snow_complete = false
+	pending_dozer_snow = PackedByteArray()
+	ground_work.refill_snow(DOZER_SNOW_SAVE_AREA)
 	blower_lane_complete = false
 	work_vehicle_yard.reset_blower_lane(ground_work)
 	construction_site.reset_pump()
@@ -28133,6 +32602,9 @@ func _start_game() -> void:
 	_restore_timber_load()
 	phone.handset.hide()
 	_reset_parked_controls()
+	lights_on = false
+	if not _siren_path(vehicle_index).is_empty():
+		sound_on = false
 	mode = "playing"
 	paused = false
 	_require_centered_sticks()
@@ -28153,10 +32625,16 @@ func _start_game() -> void:
 	for i in parked_cars.size():
 		parked_cars[i].visible = i != vehicle_index
 		_park_at_home(parked_cars[i], i)
+	heavy_recovery.reset()
+	hooklift_jobs.restore(0)
 	ambulance.global_position = _starting_position()
-	ambulance.rotation = Vector3(0, PI if vehicle_index in [MIXER_TRUCK, SNOW_BLOWER] else 0.0 if vehicle_index in [LADDER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, CONTAINER_TRUCK] else -PI * 0.5, 0)
+	ambulance.rotation = Vector3(0, PI if vehicle_index in [MIXER_TRUCK, SNOW_BLOWER] else 0.0 if vehicle_index in [LADDER_TRUCK, ROAD_MARKER, VACUUM_TRUCK, TIMBER_TRUCK, PUMP_TRUCK, BUCKET_TRUCK, HOOKLIFT_TRUCK] else -PI * 0.5, 0)
+	if vehicle_index == POLICE_MOTORCYCLE:
+		ambulance.rotation.y = police_motorcycle_yaw
 	if semitrailer:
 		semitrailer.reset()
+	if vehicle_index == DOCTOR_CAR: ambulance.rotation.y = _depot_yaw(DOCTOR_CAR)
+	if vehicle_index == HEAVY_RECOVERY: ambulance.rotation.y = PI
 	if vehicle_index == BULLDOZER:
 		var exit_heading := BULLDOZER_BAY.direction_to(BULLDOZER_YARD_EXIT)
 		ambulance.rotation.y = atan2(-exit_heading.x, -exit_heading.y)
@@ -28176,6 +32654,7 @@ func _start_game() -> void:
 	message = ""
 	_update_mission_marker()
 	_update_siren()
+	_update_emergency_lights()
 	_refresh_ui()
 	get_viewport().gui_release_focus()
 
@@ -28186,7 +32665,11 @@ func _select_gallery_activity(index: int) -> void:
 		var gallery_index := VEHICLE_NAMES_ALL.size() + (2 if index == 4 else 1) if index >= 2 else vehicle_index
 		_mark_selected_vehicle(gallery_index)
 	boating = index==4
+	boat_cab_view = false
 	if mode == "menu" and index >= 2: siren_player.stop()
+	if tram_cab_view:
+		tram_cab_view = false
+		_set_tram_cab_driver_visible(true)
 	tram_mode = index-1 if index in [2,3] else 0
 	if boating or tram_mode == 2: release_pedal_keys = _keyboard_pedal_pressed()
 	tram_driver_exit_requested = false
@@ -28228,7 +32711,7 @@ func _mark_selected_vehicle(index: int) -> void:
 	tile.button_pressed = true
 
 func _on_vehicle_selected(index: int) -> void:
-	if recovery_pull_elapsed > 0.0 or pancake_rescue.deployed() or bucket_jobs.deployed() or container_jobs.moving(): return
+	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0 or pancake_rescue.deployed() or bucket_jobs.deployed(): return
 	if tipper_tip_elapsed > 0.0 or (mode == "playing" and not paused):
 		_mark_selected_vehicle(vehicle_index)
 		return
@@ -28239,15 +32722,20 @@ func _on_vehicle_selected(index: int) -> void:
 	if index != vehicle_index:
 		toy_recovery.reset()
 		bucket_jobs.reset(self)
-		container_jobs.reset()
 		pancake_rescue.reset()
 		cushion_party.reset()
 		parked_light_settings[vehicle_index] = lights_on
 		lights_on = parked_light_settings[index]
-	if paused and index != vehicle_index:
 		parked_sound_settings[vehicle_index] = sound_on
 		sound_on = parked_sound_settings[index]
-		_set_parked_pose(vehicle_index, parked_cars[index].transform)
+	if paused and index != vehicle_index:
+		if heavy_recovery.loaded() and (vehicle_index == HEAVY_RECOVERY or index == HEAVY_RECOVERY):
+			# Keep the connected recovery convoy in place when changing cars.
+			var next_pose: Transform3D = parked_cars[index].transform
+			_set_parked_pose(vehicle_index, ambulance.transform)
+			ambulance.transform = next_pose
+		else:
+			_set_parked_pose(vehicle_index, parked_cars[index].transform)
 		parked_cars[vehicle_index].visible = true
 		parked_cars[index].visible = false
 	_mark_selected_vehicle(index)
@@ -28260,15 +32748,33 @@ func _on_vehicle_selected(index: int) -> void:
 	_update_mission_marker()
 	_refresh_ui()
 
+func _siren_path(index: int) -> String:
+	match index:
+		0, DOCTOR_CAR: return AMBULANCE_SIREN
+		1, XC60_POLICE, POLICE_MOTORCYCLE: return POLICE_SIREN
+		2: return FIRE_SIREN
+	return ""
+
+func _vehicle_preview_stream(index: int) -> AudioStream:
+	var siren_path := _siren_path(index)
+	if not siren_path.is_empty():
+		return vehicle_audio.loop(siren_path)
+	var profile := vehicle_audio.profile(VEHICLE_SCENES_ALL[index], index)
+	if not profile.motorized:
+		return load(profile.horn)
+	return vehicle_audio.loop(profile.engine)
+
 func _preview_sound() -> void:
 	if siren_player.playing:
 		siren_player.stop()
-		sound_on = false
 	else:
-		sound_on = true
 		siren_player.bus = _vehicle_sound_bus()
-		siren_player.stream = siren_streams[vehicle_index]
-		siren_player.volume_db = -1.0
+		siren_player.stream = _vehicle_preview_stream(vehicle_index)
+		var gain := -1.0
+		if _siren_path(vehicle_index).is_empty():
+			var profile := vehicle_audio.profile(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index)
+			gain += float(profile.engine_gain_db)
+		siren_player.volume_db = gain
 		siren_player.pitch_scale = 1.0
 		siren_player.play()
 	_refresh_ui()
@@ -28329,6 +32835,16 @@ func _require_centered_sticks() -> void:
 	release_camera_stick = not _gamepad_look().is_zero_approx()
 	release_left_stick = not _gamepad_move().is_zero_approx()
 
+func _sync_ferry_engine() -> void:
+	if mode != "playing" or paused:
+		ferry_engine.stop()
+	elif not ferry_engine.playing:
+		ferry_engine.play()
+	if mode != "playing" or paused or ferry_wash_strength <= 0.0:
+		ferry_wash.stop()
+	elif not ferry_wash.playing:
+		ferry_wash.play()
+
 func _toggle_pause() -> void:
 	if mode != "playing": return
 	paused = not paused
@@ -28337,6 +32853,7 @@ func _toggle_pause() -> void:
 	if is_instance_valid(tipper_falling_gravel):
 		tipper_falling_gravel.speed_scale = 0.0 if paused else 1.0
 	_sync_flight_audio()
+	_sync_ferry_engine()
 	if refuse_lift and refuse_lift.is_valid():
 		if paused:
 			refuse_lift.pause()
@@ -28362,6 +32879,7 @@ func _toggle_pause() -> void:
 	greeting_voice.stream_paused = paused
 	_update_traffic_signals(0)
 	_update_siren()
+	vehicle_audio.update(self, 0.0)
 	_refresh_ui()
 	if paused:
 		start_button.grab_focus()
@@ -28381,7 +32899,7 @@ func _toggle_lights() -> void:
 			_update_emergency_lights()
 			_refresh_ui()
 		return
-	if (vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, DOCTOR_SUV, FARM_TRACTOR, LADDER_TRUCK]) or walker.visible: return
+	if (vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, FARM_TRACTOR, LADDER_TRUCK, HEAVY_RECOVERY]) or walker.visible: return
 	lights_on = not lights_on
 	_update_emergency_lights()
 	_refresh_ui()
@@ -28413,17 +32931,11 @@ func _valid_checkpoint(saved: Variant) -> bool:
 		if not vehicle is int or not step is int or step < 0 or step > TARGETS.size(): return false
 	if saved.has("walk_position") and not _checkpoint_fields(saved, {"walk_position": TYPE_VECTOR3, "walk_heading": TYPE_FLOAT, "door_offset": TYPE_VECTOR3}):
 		return false
-	var optional := {"practice": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
+	if saved.has("parked_mixer") and not _checkpoint_fields(saved, {"parked_mixer": TYPE_TRANSFORM3D}):
+		return false
+	var optional := {"practice": TYPE_BOOL, "maybar_chauffeur": TYPE_BOOL, "porsje_trial": TYPE_BOOL, "electric_charge_job": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "boat_cab_view": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
 	for key in optional:
 		if saved.has(key) and not _checkpoint_fields(saved, {key: optional[key]}):
-			return false
-	if saved.has("bucket_job"):
-		if saved.vehicle != BUCKET_TRUCK or not _checkpoint_fields(saved, {"bucket_job": TYPE_INT}) \
-				or saved.bucket_job < 0 or saved.bucket_job >= bucket_jobs.STOPS.size():
-			return false
-	if saved.has("container_job"):
-		if saved.vehicle != CONTAINER_TRUCK or not _checkpoint_fields(saved, {"container_job": TYPE_STRING}) \
-				or saved.container_job not in ["pickup", "delivery", "done"]:
 			return false
 	if saved.has("radio"):
 		if not _checkpoint_fields(saved.radio, {"enabled": TYPE_BOOL, "track": TYPE_STRING, "position": TYPE_FLOAT}):
@@ -28452,8 +32964,6 @@ func _valid_checkpoint(saved: Variant) -> bool:
 		if not _checkpoint_fields(saved.tram, {"mode": TYPE_INT, "distance": TYPE_FLOAT, "next_stop": TYPE_INT, "dwell": TYPE_FLOAT, "parked": TYPE_BOOL}) or saved.tram.mode not in [1, 2]:
 			return false
 		if saved.tram.has("velocity") and (not _checkpoint_fields(saved.tram, {"velocity": TYPE_FLOAT}) or saved.tram.velocity < 0 or saved.tram.velocity > 7.0):
-			return false
-		if saved.tram.has("full_length") and not saved.tram.full_length is bool:
 			return false
 		if saved.tram.has("driver_exit_requested") and not saved.tram.driver_exit_requested is bool:
 			return false
@@ -28494,6 +33004,8 @@ func _select_player_profile(alma: bool, separate: bool) -> void:
 		config.load(SETTINGS_PATH)
 		_load_player_progress(config, _profile_section())
 		_restore_gravel_progress()
+		var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
+		harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {}, false)
 		for marker: Node3D in star_markers.values():
 			marker.hide()
 			marker.queue_free()
@@ -28566,7 +33078,8 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 				if receipt == "Race won · 35 coins" and vehicle == "Monster Truck":
 					vehicle = VEHICLE_NAMES_ALL[MONSTER_TRUCK]
 				var known_vehicle: bool = vehicle in VEHICLE_NAMES_ALL or vehicle in EXTRA_GALLERY_NAMES \
-					or (receipt == MobileCrane.HINT_DONE and vehicle == "Mobile crane")
+					or (receipt == MobileCrane.HINT_DONE and vehicle == "Mobile crane") \
+					or (receipt == phone.POLICE_PATROL_RECEIPT and vehicle == "Police boat")
 				phone.record_delivery(receipt, vehicle if known_vehicle else "")
 	var saved_memories = config.get_value(section,"mission_memories",PackedStringArray())
 	mission_memories = saved_memories if saved_memories is PackedStringArray else PackedStringArray()
@@ -28619,6 +33132,8 @@ func _set_settings_accessibility(control: Control, key: String) -> void:
 func _graphics_option_caption(key: String, option: int, caption: String) -> String:
 	if option > 0 and key == "frame_limit":
 		return tr("%d FPS") % option
+	if option > 0 and key == "view_range":
+		return tr("%d m") % option
 	if option > 0 and key == "render_scale":
 		return tr("%d%%") % option
 	return tr(caption)
@@ -28654,7 +33169,29 @@ func _refresh_settings_language() -> void:
 			var option: Array = graphics_quality.choices(key)[index]
 			choice.set_item_text(index, _graphics_option_caption(key, option[0], option[1]))
 
-func _build_graphics_quality_settings(page: VBoxContainer) -> void:
+func _apply_long_view_distance(enabled: bool) -> void:
+	long_view_distance = enabled
+	camera.far = _camera_view_distance()
+	if limit_parked_vehicle_view:
+		_update_parked_render_distance()
+
+func _fit_traffic_headlight_range(beam: SpotLight3D) -> void:
+	var short_range: bool = graphics_quality.short_traffic_headlights()
+	beam.distance_fade_begin = 18.0 if short_range else 32.0
+	beam.distance_fade_length = 10.0 if short_range else 14.0
+
+func _apply_traffic_headlight_range() -> void:
+	for beam in traffic_headlights:
+		if beam.has_meta(&"adjustable_traffic_headlight"):
+			_fit_traffic_headlight_range(beam)
+
+func _apply_streetlamp_shadows(enabled: bool) -> void:
+	streetlamp_shadows = enabled
+	for lamp in shadow_streetlamps:
+		lamp.shadow_enabled = enabled
+
+func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckButton,
+		shadow_choice: CheckButton, parking_view: CheckButton, parking_shadows: CheckButton) -> void:
 	var grid := GridContainer.new()
 	grid.name = "GraphicsQuality"
 	grid.columns = 2
@@ -28681,10 +33218,54 @@ func _build_graphics_quality_settings(page: VBoxContainer) -> void:
 		controls.append(choice)
 		choice.item_selected.connect(func(index: int):
 			graphics_quality.select(key, choice.get_item_id(index))
+			if key == "building_occlusion":
+				_apply_building_occlusion()
+			elif key == "traffic_headlight_range":
+				_apply_traffic_headlight_range()
+			camera.far = _camera_view_distance()
 			graphics_quality.apply_viewport(get_window())
 			graphics_quality.apply_lighting(city_sun, city_env)
 			_save_preferences()
 		)
+	var performance := Button.new()
+	performance.name = "GraphicsPerformance"
+	performance.text = "Use performance settings"
+	performance.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	performance.pressed.connect(func():
+		limit_parked_vehicle_view = true
+		graphics_quality.select("view_range", 160)
+		_apply_long_view_distance(false)
+		_apply_streetlamp_shadows(false)
+		view_distance.set_pressed_no_signal(false)
+		shadow_choice.set_pressed_no_signal(false)
+		parking_view.set_pressed_no_signal(true)
+		if graphics_quality.renderer in ["forward_plus", "gl_compatibility"]:
+			limit_parked_vehicle_shadows = true
+			parking_shadows.set_pressed_no_signal(true)
+			_update_parked_shadow_distance()
+		if graphics_quality.values.get("sun_shadows", graphics_quality.DEFAULT) != 0:
+			graphics_quality.select("sun_shadows", graphics_quality.SUN_SHADOWS_SHORT)
+		if graphics_quality.renderer == "gl_compatibility":
+			graphics_quality.select("traffic_headlight_range", graphics_quality.TRAFFIC_HEADLIGHTS_SHORT)
+			_apply_traffic_headlight_range()
+		graphics_quality.select("sky_reflections", 128)
+		graphics_quality.select("model_detail", graphics_quality.MODEL_DETAIL_PERFORMANCE)
+		if graphics_quality.renderer == "forward_plus":
+			graphics_quality.select("building_occlusion", 1)
+			_apply_building_occlusion()
+		graphics_quality.select("render_scale", 75)
+		if graphics_quality.supports("adaptive_resolution"):
+			graphics_quality.select("adaptive_resolution", 1)
+		if graphics_quality.supports("msaa"):
+			graphics_quality.select("msaa", Viewport.MSAA_DISABLED)
+		for choice in controls:
+			choice.select(maxi(0, choice.get_item_index(graphics_quality.values.get(String(choice.name), 999))))
+		graphics_quality.apply_viewport(get_window())
+		graphics_quality.apply_lighting(city_sun, city_env)
+		_save_preferences()
+	)
+	page.add_child(performance)
+	page.move_child(performance, grid.get_index())
 	var reset := Button.new()
 	reset.name = "ResetGraphicsQuality"
 	reset.text = "Reset graphics details"
@@ -28694,6 +33275,9 @@ func _build_graphics_quality_settings(page: VBoxContainer) -> void:
 			graphics_quality.select(key, graphics_quality.DEFAULT)
 		for choice in controls:
 			choice.select(0)
+		_apply_building_occlusion()
+		_apply_traffic_headlight_range()
+		camera.far = _camera_view_distance()
 		graphics_quality.apply_viewport(get_window())
 		graphics_quality.apply_lighting(city_sun, city_env)
 		_save_preferences()
@@ -28840,6 +33424,8 @@ func _apply_keyboard_preferences(config: ConfigFile) -> void:
 func _load_preferences() -> void:
 	var config := ConfigFile.new()
 	var loaded := config.load(SETTINGS_PATH) == OK
+	var saved_map_zoom: Variant = config.get_value("map", "zoom_level", 0)
+	town_map_zoom = saved_map_zoom if saved_map_zoom is int else 0
 	var saved_language = config.get_value("language", "locale", "")
 	language_preference = ""
 	if saved_language is String and not saved_language.strip_edges().is_empty():
@@ -28859,7 +33445,10 @@ func _load_preferences() -> void:
 	graphics_quality.load_preferences(config)
 	graphics_quality.apply_viewport(get_window())
 	graphics_quality.apply_lighting(city_sun, city_env)
-	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", OS.get_environment("SteamDeck") != "1") == true
+	var use_lighter_graphics := OS.has_feature("windows") or OS.get_environment("SteamDeck") == "1"
+	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", not use_lighter_graphics) == true
+	limit_parked_vehicle_view = config.get_value("graphics", "limit_parked_vehicle_view", use_lighter_graphics) == true
+	limit_parked_vehicle_shadows = config.get_value("graphics", "limit_parked_vehicle_shadows", false) == true
 	if not loaded:
 		return
 	_apply_keyboard_preferences(config)
@@ -28897,10 +33486,13 @@ func _load_preferences() -> void:
 func _save_preferences() -> void:
 	var config := ConfigFile.new()
 	config.load(SETTINGS_PATH)
+	config.set_value("map", "zoom_level", town_map_zoom)
 	var volume := 0.0 if AudioServer.is_bus_mute(0) else db_to_linear(AudioServer.get_bus_volume_db(0))*100
 	config.set_value("accessibility", "extra_reading_time", extra_reading_time)
 	config.set_value("accessibility", "large_text", large_text)
 	config.set_value("graphics", "long_view_distance", long_view_distance)
+	config.set_value("graphics", "limit_parked_vehicle_view", limit_parked_vehicle_view)
+	config.set_value("graphics", "limit_parked_vehicle_shadows", limit_parked_vehicle_shadows)
 	config.set_value("graphics", "streetlamp_shadows", streetlamp_shadows)
 	graphics_quality.save_preferences(config)
 	config.set_value("player","alma",play_as_alma)
@@ -29055,30 +33647,40 @@ func _update_player_reverse_warning(displacement: Vector3, delta: float) -> void
 	_set_reverse_warning(player_reverse_warning, true)
 
 func _vehicle_sound_bus() -> StringName:
-	return &"Traffic and radio" if vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV] else &"Engines"
+	return &"Traffic and radio" if vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR] else &"Engines"
 
 func _update_siren() -> void:
+	if not boating or paused or mode != "playing":
+		launch_wash.stop()
+	if not _loader_bucket_available():
+		loader_hydraulics.stop()
+	if not operating_excavator or mode != "playing" or paused:
+		excavator_hydraulics.stop()
+	if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR] and not boating and not operating_excavator and mode=="playing":
+		siren_player.stop()
+		return
 	if (operating_excavator or boating) and mode == "playing" and not paused:
 		siren_player.bus = &"Engines"
-		var engine: AudioStream = preload("res://audio/outboard.wav") if boating else siren_streams[WHEEL_LOADER]
+		var engine: AudioStream
+		if operating_excavator:
+			engine = vehicle_audio.loop("res://audio/crawler_excavator_diesel.wav")
+		elif police_boating:
+			engine = vehicle_audio.loop("res://audio/police_boat_outboards.wav")
+		else:
+			engine = vehicle_audio.loop("res://audio/outboard.wav")
 		if siren_player.stream != engine:
 			siren_player.stream = engine
-		siren_player.volume_db = -8
 		if not siren_player.playing:
+			siren_player.volume_db = -17.0 if operating_excavator else (-11.0 if police_boating else -8.0)
 			siren_player.pitch_scale = 0.78
 			siren_player.play()
 		return
 	if sound_on and not operating_excavator and not boating and tram_mode == 0 and mode == "playing" and not paused and not walker.visible:
 		siren_player.bus = _vehicle_sound_bus()
-		if siren_player.stream != siren_streams[vehicle_index]:
-			siren_player.stream = siren_streams[vehicle_index]
-		if vehicle_index == MONSTER_TRUCK:
-			if not siren_player.playing:
-				siren_player.pitch_scale = .68
-				siren_player.volume_db = -12.0
-				siren_player.play()
-			return
-		if vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV]:
+		var stream := vehicle_audio.loop(_siren_path(vehicle_index))
+		if siren_player.stream != stream:
+			siren_player.stream = stream
+		if vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR]:
 			siren_player.pitch_scale = 1.0
 		siren_player.volume_db = -1.0
 		if not siren_player.playing: siren_player.play()
@@ -29174,18 +33776,12 @@ func _bucket_jobs_available() -> bool:
 	return mode == "playing" and not paused and not walker.visible and vehicle_index == BUCKET_TRUCK \
 		and crash_tow_left <= 0.0
 
-func _container_jobs_available() -> bool:
-	return mode == "playing" and vehicle_index == CONTAINER_TRUCK and not paused \
-		and not walker.visible and not boating and tram_mode == 0 and crash_tow_left <= 0.0
-
 func _use_town_activity() -> void:
-	if _container_jobs_available():
-		free_drive = true
-		container_jobs.use(self)
-		if phone.handset.visible:
-			phone.toggle_with_focus()
-		_update_mission_marker()
-		_refresh_ui()
+	if _loader_bucket_available():
+		if absf(speed) < .12:
+			loader_bucket_raised = not loader_bucket_raised
+			_release_mouse_pedals()
+			_refresh_dispatch()
 		return
 	if _bucket_jobs_available():
 		match bucket_jobs.stage:
@@ -29229,6 +33825,12 @@ func _use_town_activity() -> void:
 		return
 	_start_duck_rescue()
 
+func _use_alternative_town_activity() -> void:
+	if _loader_bucket_available():
+		_transfer_loader_gravel()
+	else:
+		_serve_snow_ice_cream(true)
+
 func _serve_snow_ice_cream(strawberry: bool) -> void:
 	if not _snow_ice_cream_available() or not snow_ice_cream.active \
 			or not snow_ice_cream.near_stop(self) or absf(speed) >= .12:
@@ -29257,7 +33859,7 @@ func _start_duck_rescue() -> void:
 func _parade_available() -> bool:
 	return mode == "playing" and free_drive and not paused and not walker.visible and not boating \
 		and tram_mode == 0 and not practice_active and not monster_course.race_active \
-		and not cushion_party.active and not bucket_jobs.deployed() and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed <= 0.0
+		and not cushion_party.active and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed <= 0.0
 
 func _use_evening_parade(ice_cream: bool) -> void:
 	if evening_parade.playing():
@@ -29288,7 +33890,17 @@ func _refresh_dispatch() -> void:
 	phone.town_activity.visible = mode == "playing" and not paused and boating and police_boating \
 		and police_patrol_stage == 0 and runaway_duck.instruction().is_empty()
 	phone.town_activity.text = runaway_duck.TITLE
+	phone.town_activity.disabled = false
+	if _loader_bucket_available():
+		phone.town_activity.show()
+		phone.town_activity.text = "Lower the bucket" if loader_bucket_raised else "Raise the bucket"
+		phone.town_activity.disabled = absf(speed) >= .12
 	phone.town_activity_alternative.hide()
+	phone.town_activity_alternative.disabled = false
+	if _loader_gravel_available():
+		phone.town_activity_alternative.show()
+		phone.town_activity_alternative.text = LOADER_GRAVEL_UNLOAD if excavation_sand.loader_carrying else LOADER_GRAVEL_LOAD
+		phone.town_activity_alternative.disabled = not _loader_gravel_ready()
 	var snow_customer := _snow_ice_cream_available()
 	if snow_customer:
 		var serving := snow_ice_cream.active and snow_ice_cream.near_stop(self) and absf(speed) < .12
@@ -29300,10 +33912,6 @@ func _refresh_dispatch() -> void:
 		var loading := toy_recovery.stage == toy_recovery.Stage.WAITING and toy_recovery.near_stop(self) and absf(speed) < .12
 		phone.town_activity.visible = not toy_recovery.active() or loading
 		phone.town_activity.text = toy_recovery.LOAD if loading else toy_recovery.TITLE
-	if _container_jobs_available():
-		var ready := container_jobs.ready(self)
-		phone.town_activity.visible = not container_jobs.active() or ready
-		phone.town_activity.text = container_jobs.action_label() if ready else container_jobs.TITLE
 	if _bucket_jobs_available():
 		phone.town_activity.visible = bucket_jobs.stage in [bucket_jobs.Stage.OFF, bucket_jobs.Stage.WORK] \
 			or (bucket_jobs.stage == bucket_jobs.Stage.DRIVE and bucket_jobs.ready_to_raise(self))
@@ -29335,7 +33943,12 @@ func _refresh_dispatch() -> void:
 	leave_practice_button.visible = practice_active
 	map_button.visible = free_drive and not leave_practice_button.visible
 	phone.take_job.text = "Return to town for a job" if leave_practice_button.visible else "Take a job"
-	phone.take_job.visible = free_drive and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not ferry_passenger and mission_index < TARGETS.size()
+	phone.take_job.visible = free_drive and not walker.visible and not boating and not operating_excavator \
+		and tram_mode == 0 and not ferry_passenger and mission_index < _road_mission_count() \
+		and (practice_active or vehicle_index not in ACTIVITY_ONLY_ROAD_JOBS)
+	if vehicle_index == PORSJE_917 and not walker.visible and not boating and tram_mode == 0 and not operating_excavator:
+		phone.take_job.text = "Restart the track test" if _porsje_trial_active() else "Start the track test"
+		phone.take_job.visible = mode == "playing" and (free_drive or _porsje_trial_active())
 	phone.visible = mode=="playing" and not paused
 	if boating and police_boating:
 		var returning := police_patrol_stage == POLICE_PATROL_STOPS.size()
@@ -29346,12 +33959,6 @@ func _refresh_dispatch() -> void:
 		return
 	if _cushion_party_available() and cushion_party.active:
 		phone.current_job = cushion_party.JUMP if cushion_party.flight > 0.0 else cushion_party.DRIVE
-		phone.vehicle_action = phone.Action.INSPECT
-		phone.take_job.hide()
-		phone.refresh()
-		return
-	if _container_jobs_available():
-		phone.current_job = container_jobs.instruction()
 		phone.vehicle_action = phone.Action.INSPECT
 		phone.take_job.hide()
 		phone.refresh()
@@ -29381,7 +33988,7 @@ func _refresh_dispatch() -> void:
 		phone.refresh()
 		return
 	if operating_excavator:
-		var can_dig := excavation_sand.remaining > 0 or excavation_sand.cargo.visible
+		var can_dig := excavation_sand.remaining > 0 or excavation_sand.cargo.visible or not excavation_sand.spills.is_empty()
 		phone.take_job.visible = mode == "playing" and not excavator_gravel_job and can_dig
 		phone.vehicle_action = phone.Action.COLLECT
 		var excavator_dispatch := EXCAVATOR_GRAVEL_TASK if excavator_gravel_job else "" if can_dig else EXCAVATOR_GRAVEL_WAIT
@@ -29401,13 +34008,55 @@ func _refresh_dispatch() -> void:
 		last_dispatch = ""
 		phone.refresh()
 		return
+	if mode == "playing" and not walker.visible and not boating and tram_mode == 0 and _school_plough_job_available():
+		phone.take_job.hide()
+		phone.current_job = SCHOOL_PLOUGH_JOB
+		phone.vehicle_action = phone.Action.INSPECT
+		last_dispatch = ""
+		phone.refresh()
+		return
+	if _loader_gravel_available():
+		phone.current_job = LOADER_GRAVEL_UNLOAD if excavation_sand.loader_carrying else LOADER_GRAVEL_LOAD
+		phone.vehicle_action = phone.Action.DELIVER if excavation_sand.loader_carrying else phone.Action.COLLECT
+		last_dispatch = ""
+		phone.refresh()
+		return
+	if mode == "playing" and free_drive and not practice_active and vehicle_index == BULLDOZER and not walker.visible:
+		phone.current_job = DOZER_SNOW_JOB if _dozer_snow_job_available() else ""
+		phone.vehicle_action = phone.Action.INSPECT
+		last_dispatch = ""
+		phone.refresh()
+		return
+	if mode == "playing" and free_drive and not practice_active and vehicle_index == MOWER and not walker.visible:
+		phone.current_job = MOWING_JOB if _mowing_job_available() else ""
+		phone.vehicle_action = phone.Action.INSPECT
+		last_dispatch = ""
+		phone.refresh()
+		return
+	if mode == "playing" and free_drive and not practice_active and vehicle_index == ROAD_MILL and not walker.visible:
+		phone.current_job = MILLING_JOB if work_vehicle_yard.milled_length < WorkVehicleYard.MILL_LANE_LENGTH else ""
+		phone.vehicle_action = phone.Action.INSPECT
+		last_dispatch = ""
+		phone.refresh()
+		return
 	if mode == "playing" and vehicle_index in MARKED_WORK_JOBS:
 		phone.take_job.hide()
 		phone.current_job = mission_marker.get_node("MissionLabel").text if mission_marker.visible else ""
 		last_dispatch = ""
 		phone.refresh()
 		return
-	if free_drive or mode!="playing" or mission_index>=TARGETS.size():
+	if vehicle_index == HOOKLIFT_TRUCK and mode == "playing" and not free_drive:
+		phone.current_job = HookliftJobs.TASKS[hooklift_jobs.stage]
+		phone.vehicle_action = phone.Action.COLLECT if hooklift_jobs.stage == 0 else phone.Action.DELIVER
+		phone.take_job.visible = hooklift_jobs.can_request_next()
+		phone.refresh()
+		return
+	if vehicle_index==HEAVY_RECOVERY and mode=="playing" and not free_drive:
+		phone.current_job = heavy_recovery.instruction()
+		phone.vehicle_action = phone.Action.DELIVER if heavy_recovery.loaded() else phone.Action.TOW
+		phone.refresh()
+		return
+	if free_drive or mode!="playing" or mission_index>=_road_mission_count():
 		last_dispatch=""
 		phone.current_job=""
 		if free_drive and vehicle_index == ICE_CREAM and crate_stage != CrateStage.AT_DEPOT:
@@ -29435,14 +34084,18 @@ func _refresh_dispatch() -> void:
 		dispatch = ConcretePlant.TASKS[mini(mission_index,2)]
 	else:
 		dispatch=_vehicle_tasks()[_mission_stop()]
+		if vehicle_index == DOCTOR_CAR and mission_index == 0 and doctor_ambulance_requested:
+			dispatch = DOCTOR_AMBULANCE_ARRIVED if _doctor_ambulance_arrived() else DOCTOR_WAIT_FOR_AMBULANCE
 		if vehicle_index==0:
 			dispatch=[TARGET_NAMES[0],HOSPITAL_INTAKE_INSTRUCTION,"Please bring the first-aid supplies to the marina."][mission_index]
 	match vehicle_index:
 		RECOVERY: phone.vehicle_action = phone.Action.TOW if recovery_leg % 2 == 0 else phone.Action.DELIVER
 		BUS: phone.vehicle_action = phone.Action.BOARD if bus_leg % 2 == 0 else phone.Action.ALIGHT
 		TAXI: phone.vehicle_action = phone.Action.BOARD if taxi_leg % 2 == 0 else phone.Action.ALIGHT
+		MAYBAR: phone.vehicle_action = phone.Action.BOARD if mission_index == 0 else phone.Action.ALIGHT
+		PORSJE_917, ELECTRIC_SEDAN: phone.vehicle_action = phone.Action.INSPECT
 		0: phone.vehicle_action = [phone.Action.BOARD, phone.Action.ALIGHT, phone.Action.DELIVER][mission_index]
-		1, XC60_POLICE, 2: phone.vehicle_action = phone.Action.INSPECT
+		1, XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, 2: phone.vehicle_action = phone.Action.INSPECT
 		REFUSE: phone.vehicle_action = phone.Action.BIN if mission_index < 2 else phone.Action.DELIVER
 		ICE_CREAM: phone.vehicle_action = phone.Action.ICE_CREAM
 		FOOD_TRUCK: phone.vehicle_action = phone.Action.COLLECT if mission_index == 0 else phone.Action.SOUP
@@ -29459,9 +34112,20 @@ func _quit_button_caption() -> String:
 		return "Quit game"
 	return "Quit game · F8" if quit_key == KEY_F8 else "Quit game · F10"
 
+func _refresh_star_progress() -> void:
+	phone.update_star_album(STAR_SITES, collected_stars)
+	var remaining := STAR_SITES.size() - collected_stars.size()
+	if remaining == 0:
+		phone.star_progress.text = tr("★ All stars found!")
+	else:
+		phone.star_progress.text = tr_n("★ %d star left", "★ %d stars left", remaining) % remaining
+	var points := delivery_points + foot_quest_points + collected_stars.size() * POINTS_PER_STAR
+	wallet_label.text = _format_points(points) + "   ·   " + _format_coins(wallet)
+	if happy_seconds > 0:
+		wallet_label.text += "   ☺ " + tr("%s feels extra happy!") % ("Alma" if play_as_alma else "Axel")
+	wallet_label.accessibility_name = tr("Wallet") + ". " + wallet_label.text
+
 func _refresh_ui() -> void:
-	if vehicle_index == CONTAINER_TRUCK and container_jobs.stage == container_jobs.Stage.DELIVERY:
-		container_jobs.mount_on(parked_cars[CONTAINER_TRUCK] if walker.visible else ambulance)
 	var theme_music := get_node("/root/ThemeMusic")
 	if mode == "menu":
 		theme_music.show_menu(TranslationServer.get_locale())
@@ -29487,30 +34151,31 @@ func _refresh_ui() -> void:
 	if road_driver:
 		for avatar in [walker, road_driver]:
 			avatar.get_node("Smile").visible = happy_seconds > 0
-		var on_moped := vehicle_index == PUCH_DAKOTA
+		road_driver.rotation.x = PORSJE_917_DRIVER_RECLINE if vehicle_index == PORSJE_917 else 0.0
+		var on_moped := vehicle_index in [PUCH_DAKOTA, POLICE_MOTORCYCLE]
 		road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0) * (1.0 if on_moped else .78)
 		road_driver.position = Vector3(-.32,.88-.87*road_driver.scale.y,-.04)
 		if vehicle_index == SNOWMOBILE:
-			road_driver.position = Vector3(0,.878-.64*road_driver.scale.y,.24)
+			road_driver.position = Vector3(0, .878 - .64 * road_driver.scale.y, SLED_SEAT_Z)
 		if vehicle_index == 2:
-			road_driver.position = Vector3(-.57,1.69-.87*road_driver.scale.y,-2.53)
+			road_driver.scale = Vector3.ONE * (.63 if play_as_alma else .65)
+			road_driver.position = Vector3(-.57, 1.678 - .66 * road_driver.scale.y, -2.53)
 		if vehicle_index == BUS:
 			road_driver.position = Vector3(-.59,1.52-.64*road_driver.scale.y,-4.08)
 		if vehicle_index == MONSTER_TRUCK:
 			road_driver.scale = Vector3.ONE * MONSTER_DRIVER_SCALE * (.88 if play_as_alma else 1.0)
 			road_driver.position = Vector3(0,MONSTER_SEAT_TOP-.64*road_driver.scale.y-.012,.07)
-		if vehicle_index == DOCTOR_SUV:
-			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0) * .72
-			road_driver.position = Vector3(-.433,.998-.64*road_driver.scale.y,0)
 		if vehicle_index == XC60_POLICE:
 			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0) * .72
-			road_driver.position = Vector3(-.43,.810-.64*road_driver.scale.y,-.17)
+			road_driver.position = Vector3(-.43, POLICE_SUV_FRONT_SEAT_TOP - .012 - .64 * road_driver.scale.y,
+				-.25 if play_as_alma else -.23)
 		if vehicle_index == ROAD_MILL:
 			road_driver.position = Vector3(.26,2.01-.64*road_driver.scale.y,-.51)
 		if vehicle_index == PAVER:
 			road_driver.position = paver_seat_top + Vector3(0, -.01-.64*road_driver.scale.y, .03)
 		if vehicle_index == FOOD_TRUCK:
-			road_driver.position = Vector3(-.46,1.505-.87*road_driver.scale.y,-1.39)
+			road_driver.scale = Vector3.ONE * (.63 if play_as_alma else .65)
+			road_driver.position = Vector3(-.46, 1.493 - .66 * road_driver.scale.y, -1.35)
 		if vehicle_index == MOWER:
 			road_driver.position = Vector3(0,.79-.77*road_driver.scale.y,.18)
 		if vehicle_index == SHOPPER:
@@ -29518,9 +34183,14 @@ func _refresh_ui() -> void:
 		if vehicle_index == MINI_CABRIO:
 			road_driver.position = Vector3(-.38,.595-.87*road_driver.scale.y,-.19)
 		if vehicle_index == QUATTRO:
-			road_driver.position = Vector3(-.346,.52-.87*road_driver.scale.y,.16)
+			road_driver.scale = Vector3.ONE * .62
+			road_driver.position = Vector3(-.344, .515 - .66 * road_driver.scale.y, .083)
+		if vehicle_index == CONTINENTALE:
+			road_driver.scale = Vector3.ONE * (.55 if play_as_alma else .57)
+			road_driver.position = Vector3(-.365, .5005 - .66 * road_driver.scale.y, .10)
 		if vehicle_index == PORSCHE:
-			road_driver.position = Vector3(-.356,.48-.87*road_driver.scale.y,.10)
+			road_driver.scale = Vector3.ONE * (.55 if play_as_alma else .57)
+			road_driver.position = Vector3(-.356, .522 - .66 * road_driver.scale.y, .10)
 		if vehicle_index == WHEEL_LOADER:
 			# The seat cushion top is at 2.08 m. The avatar's seated hip mesh
 			# starts at .64 m. Let it compress the cushion by .02 m.
@@ -29528,15 +34198,69 @@ func _refresh_ui() -> void:
 		if vehicle_index == HUNTSMAN:
 			road_driver.position = Vector3(0, .96 - .77 * road_driver.scale.y, .20)
 
+		if vehicle_index in [CLASSIC_CRUISER, MINI_CABRIO]:
+			road_driver.scale = Vector3.ONE * .61
+		if vehicle_index in [CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434]:
+			road_driver.scale = Vector3.ONE * .60
+		if vehicle_index in [A_TRACTOR, MULTUM]:
+			road_driver.scale = Vector3.ONE * .53
+		if vehicle_index in [1, SCHOOL_CAR]:
+			road_driver.scale = Vector3.ONE * .50
+		if vehicle_index in [CLASSIC_ESTATE, SPORT_SEDAN, DAM_PICKUP]:
+			road_driver.scale = Vector3.ONE * .59
+		if vehicle_index in [WILLIS_JIP, SYBERTRAK]:
+			road_driver.scale = Vector3.ONE * .62
+		if vehicle_index in [FAMILY_ESTATE, CHEVRAY_G20]:
+			road_driver.scale = Vector3.ONE * .56
+		if vehicle_index == RECOVERY:
+			road_driver.scale = Vector3.ONE * .64
+		if vehicle_index == TURBO_86:
+			road_driver.scale = Vector3.ONE * (.535 if play_as_alma else .54)
+		if vehicle_index == AVENTARO:
+			road_driver.scale = Vector3.ONE * (.50 if play_as_alma else .51)
+		if vehicle_index == TAXI:
+			# The estate's seat surface is high relative to its roof.
+			road_driver.scale = Vector3.ONE * (.43 if play_as_alma else .435)
+		if vehicle_index == GULLWING:
+			road_driver.scale = Vector3.ONE * (.53 if play_as_alma else .54)
+		if vehicle_index == PORSJE_917:
+			road_driver.scale = Vector3.ONE * (.418 if play_as_alma else .420)
+			road_driver.position = Vector3(.22,.359,-.055) - road_driver.basis * Vector3.UP * .66
+		if vehicle_index == MAYBAR:
+			# Match the pelvis to the sculpted seat while leaving headroom in the low saloon.
+			road_driver.scale = Vector3.ONE * .56
+		if vehicle_index in [MATREX, AIRSTRIM]:
+			road_driver.scale = Vector3.ONE * .76
 		if vehicle_index in PLAYER_DRIVER_HEADS:
 			road_driver.position = PLAYER_DRIVER_HEADS[vehicle_index] - road_driver.basis * Vector3(0, 1.635, -.003)
-		if vehicle_index in [ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
-			var cushion_name := "Seat cushion" if vehicle_index in [SNOW_BLOWER, SWEEPER] else "Cab seat cushion -1"
-			var cushion := vehicle_model.find_child(cushion_name, true, false) as MeshInstance3D
+		if vehicle_index == BULLDOZER:
+			road_driver.scale = Vector3.ONE * (.63 if play_as_alma else .65)
+			road_driver.position = Vector3(0, 1.983 - .66 * road_driver.scale.y, .628)
+		if vehicle_index == REFUSE:
+			road_driver.position = Vector3(-.55,1.847 - .66 * road_driver.scale.y,-3.0)
+		if vehicle_index == ICE_CREAM:
+			road_driver.scale = Vector3.ONE * (.65 if play_as_alma else .71)
+			road_driver.position = Vector3(-.47, 1.487 - .66 * road_driver.scale.y, -1.13)
+		if vehicle_index == SWEEPER:
+			road_driver.scale = Vector3.ONE * .69
+		if vehicle_index == 0:
+			road_driver.position = Vector3(-.50, 1.216 - .64 * road_driver.scale.y, -.93)
+		if vehicle_index in SHARED_WORK_TRUCK_CAB:
+			road_driver.scale = Vector3.ONE * (.6864 if play_as_alma else .72)
+			road_driver.position = Vector3(-.53, 1.248 - .66 * road_driver.scale.y, -3.32)
+		elif vehicle_index in [SNOW_BLOWER, SWEEPER]:
+			var cushion := vehicle_model.find_child("Seat cushion", true, false) as MeshInstance3D
 			var seat_top := road_driver_mount.to_local(cushion.to_global(Vector3.UP * cushion.get_aabb().end.y))
 			road_driver.position = seat_top - Vector3.UP * (.64 * road_driver.scale.y + .012)
+		if vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK]:
+			road_driver.scale = Vector3.ONE * (.51 if play_as_alma else .53)
+			road_driver.position = Vector3(-.56, 2.365 - .66 * road_driver.scale.y, -3.49 if vehicle_index == HOOKLIFT_TRUCK else -2.74)
+		if vehicle_index == LADDER_TRUCK:
+			road_driver.scale = Vector3.ONE * (.42 if play_as_alma else .43)
+			road_driver.position = Vector3(-.56, 2.140 - .66 * road_driver.scale.y, -2.61)
 		moped_pose.visible = on_moped
-		if on_moped:
+		wardrobe.set_helmet(road_driver.get_node("Jacket/WeatherClothing"), on_moped)
+		if on_moped and vehicle_model.is_inside_tree():
 			moped_pose.fit_to(vehicle_model)
 		for arm in road_driver.get_meta("arms"):
 			arm.visible = not on_moped
@@ -29549,6 +34273,10 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AlmaAtvLegs").visible = vehicle_index == HUNTSMAN and play_as_alma
 		road_driver.get_node("AxelAtvLegs").visible = vehicle_index == HUNTSMAN and not play_as_alma
 
+		road_driver.get_node("Alma refuse legs").visible = vehicle_index == REFUSE and play_as_alma
+		road_driver.get_node("Axel refuse legs").visible = vehicle_index == REFUSE and not play_as_alma
+		road_driver.get_node("AlmaVanLegs").visible = vehicle_index == ICE_CREAM and play_as_alma
+		road_driver.get_node("AxelVanLegs").visible = vehicle_index == ICE_CREAM and not play_as_alma
 		road_driver.get_node("AlmaCabLegs").visible = vehicle_index == FOOD_TRUCK and play_as_alma
 		road_driver.get_node("AxelCabLegs").visible = vehicle_index == FOOD_TRUCK and not play_as_alma
 		road_driver.get_node("AlmaPaverLegs").visible = vehicle_index in [PAVER, ROAD_MILL] and play_as_alma
@@ -29557,20 +34285,64 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AxelBusLegs").visible = vehicle_index == BUS and not play_as_alma
 		road_driver.get_node("AxelMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and not play_as_alma
 		road_driver.get_node("AlmaMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and play_as_alma
-		road_driver.get_node("Axel work truck legs").visible = vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK] and not play_as_alma
-		road_driver.get_node("Alma work truck legs").visible = vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK] and play_as_alma
-		road_driver.get_node("CarLegs").visible = vehicle_index != BUCKET_TRUCK and vehicle_index != MONSTER_TRUCK and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [2,3,PORSCHE,XC60_POLICE,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
-		if vehicle_index in [BUCKET_TRUCK, CONTAINER_TRUCK]:
-			road_driver.scale = Vector3.ONE * (.6864 if play_as_alma else .72)
-			road_driver.position = Vector3(-.53, 1.248 - .66 * road_driver.scale.y, -3.32)
-			if cabin_wheel:
-				_pose_driver_arms()
+		road_driver.get_node("Taxi driver legs").visible = vehicle_index == TAXI
+		road_driver.get_node("Passaro driver legs").visible = vehicle_index == FAMILY_ESTATE
+		road_driver.get_node("Mino driver legs").visible = vehicle_index == MINI_CABRIO
+		road_driver.get_node("Cruiser driver legs").visible = vehicle_index == CLASSIC_CRUISER
+		road_driver.get_node("Vovlo driver legs").visible = vehicle_index == VOVLO_434
+		road_driver.get_node("Teslo driver legs").visible = vehicle_index == ELECTRIC_SEDAN
+		road_driver.get_node("Saav driver legs").visible = vehicle_index == CLASSIC_FASTBACK
+		road_driver.get_node("Kvattro driver legs").visible = vehicle_index == QUATTRO
+		road_driver.get_node("Estate driver legs").visible = vehicle_index == CLASSIC_ESTATE
+		road_driver.get_node("Matrex driver legs").visible = vehicle_index in [MATREX, AIRSTRIM]
+		road_driver.get_node("E33 driver legs").visible = vehicle_index == SPORT_SEDAN
+		road_driver.get_node("BWM SUV driver legs").visible = vehicle_index in [1, SCHOOL_CAR]
+		road_driver.get_node("A-tractor driver legs").visible = vehicle_index == A_TRACTOR
+		road_driver.get_node("Multum driver legs").visible = vehicle_index == MULTUM and not play_as_alma
+		road_driver.get_node("Alma Multum legs").visible = vehicle_index == MULTUM and play_as_alma
+		road_driver.get_node("Pickup driver legs").visible = vehicle_index == DAM_PICKUP and not play_as_alma
+		road_driver.get_node("Alma pickup legs").visible = vehicle_index == DAM_PICKUP and play_as_alma
+		road_driver.get_node("Sweeper driver legs").visible = vehicle_index == SWEEPER
+		road_driver.get_node("917 Axel legs").visible = vehicle_index == PORSJE_917 and not play_as_alma
+		road_driver.get_node("917 Alma legs").visible = vehicle_index == PORSJE_917 and play_as_alma
+		road_driver.get_node("Maybar driver legs").visible = vehicle_index == MAYBAR
+		road_driver.get_node("Sybertrak driver legs").visible = vehicle_index == SYBERTRAK
+		road_driver.get_node("Ladder Axel legs").visible = vehicle_index == LADDER_TRUCK and not play_as_alma
+		road_driver.get_node("Ladder Alma legs").visible = vehicle_index == LADDER_TRUCK and play_as_alma
+		road_driver.get_node("Mixer Axel legs").visible = vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK] and not play_as_alma
+		road_driver.get_node("Mixer Alma legs").visible = vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK] and play_as_alma
+		road_driver.get_node("Foord Axel legs").visible = vehicle_index == FOORD_T and not play_as_alma
+		road_driver.get_node("Foord Alma legs").visible = vehicle_index == FOORD_T and play_as_alma
+		road_driver.get_node("Jip driver legs").visible = vehicle_index == WILLIS_JIP
+		road_driver.get_node("G-20 driver legs").visible = vehicle_index == CHEVRAY_G20
+		road_driver.get_node("Axel ambulance legs").visible = vehicle_index == 0 and not play_as_alma
+		road_driver.get_node("Alma ambulance legs").visible = vehicle_index == 0 and play_as_alma
+		road_driver.get_node("Axel police SUV legs").visible = vehicle_index == XC60_POLICE and not play_as_alma
+		road_driver.get_node("Alma police SUV legs").visible = vehicle_index == XC60_POLICE and play_as_alma
+		road_driver.get_node("AxelTractorLegs").visible = vehicle_index == FARM_TRACTOR and not play_as_alma
+		road_driver.get_node("AlmaTractorLegs").visible = vehicle_index == FARM_TRACTOR and play_as_alma
+		road_driver.get_node("Track coupe Axel legs").visible = vehicle_index == PORSCHE and not play_as_alma
+		road_driver.get_node("Track coupe Alma legs").visible = vehicle_index == PORSCHE and play_as_alma
+		road_driver.get_node("Axel fire engine legs").visible = vehicle_index == 2 and not play_as_alma
+		road_driver.get_node("Alma fire engine legs").visible = vehicle_index == 2 and play_as_alma
+		road_driver.get_node("Axel dozer legs").visible = vehicle_index == BULLDOZER and not play_as_alma
+		road_driver.get_node("Alma dozer legs").visible = vehicle_index == BULLDOZER and play_as_alma
+		road_driver.get_node("Axel work truck legs").visible = vehicle_index in SHARED_WORK_TRUCK_CAB and not play_as_alma
+		road_driver.get_node("Alma work truck legs").visible = vehicle_index in SHARED_WORK_TRUCK_CAB and play_as_alma
+		road_driver.get_node("Continentale Axel legs").visible = vehicle_index == CONTINENTALE and not play_as_alma
+		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
+		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [2,XC60_POLICE,DOCTOR_SUV,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, CONTAINER_TRUCK, FOORD_T, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK] and cabin_wheel:
+		if vehicle_index in [PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK] and cabin_wheel:
 			_pose_driver_arms()
+		if vehicle_index == BULLDOZER:
+			_pose_dozer_hands()
+	if road_brake_hinge and (mode != "playing" or walker.visible):
+		road_brake_hinge.rotation.x = 0.0
+		road_accelerator_hinge.rotation.x = 0.0
 	if skipper:
-		skipper.visible = boating and mode == "playing"
-		launch_passengers.visible = skipper.visible
+		_sync_skipper_visibility()
+		launch_passengers.visible = boating and mode == "playing"
 		if skipper.visible:
 			_pose_launch_helm(launch_helm_angle)
 	if not is_instance_valid(mission_label): return
@@ -29578,20 +34350,10 @@ func _refresh_ui() -> void:
 	version_label.text = tr("Version %s") % ProjectSettings.get_setting("application/config/version")
 	_refresh_dispatch()
 	_sync_radio()
-	phone.update_star_album(STAR_SITES, collected_stars)
+	_refresh_star_progress()
 	phone.update_mission_album(MEMORY_SHEETS, mission_memories, shops, purchases)
-	var remaining := STAR_SITES.size() - collected_stars.size()
-	if remaining == 0:
-		phone.star_progress.text = tr("★ All stars found!")
-	else:
-		phone.star_progress.text = tr_n("★ %d star left", "★ %d stars left", remaining) % remaining
-	var points := delivery_points + foot_quest_points + collected_stars.size() * POINTS_PER_STAR
-	wallet_label.text = _format_points(points) + "   ·   " + _format_coins(wallet)
-	if happy_seconds > 0:
-		wallet_label.text += "   ☺ " + tr("%s feels extra happy!") % ("Alma" if play_as_alma else "Axel")
-	wallet_label.accessibility_name = tr("Wallet") + ". " + wallet_label.text
 	light_button.text = "Lights ON" if (police_boat_lights_on if boating else lights_on) else "Lights OFF"
-	if vehicle_index >= 3 and vehicle_index != XC60_POLICE:
+	if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR]:
 		siren_button.text = "Engine sound ON" if sound_on else "Engine sound OFF"
 	else:
 		siren_button.text = "Siren ON" if sound_on else "Siren OFF"
@@ -29618,7 +34380,11 @@ func _refresh_ui() -> void:
 	elif not walker.visible and vehicle_index in MARKED_WORK_JOBS and not phone.current_job.is_empty():
 		mission_label.text = phone.current_job
 	elif free_drive:
-		mission_label.text = tr("Practice course") if practice_active else tr("Free exploration")
+		mission_label.text = "Practice course" if practice_active else "Free exploration"
+	elif vehicle_index == HOOKLIFT_TRUCK:
+		mission_label.text = tr(HookliftJobs.TASKS[hooklift_jobs.stage])
+	elif vehicle_index==HEAVY_RECOVERY:
+		mission_label.text=tr(heavy_recovery.instruction())
 	elif vehicle_index==RECOVERY:
 		mission_label.text=tr(SERVICE_MESSAGES[recovery_leg%4])
 	elif vehicle_index==BUS:
@@ -29631,8 +34397,8 @@ func _refresh_ui() -> void:
 		mission_label.text = tr(PavingSite.TASKS[paving.stage()])
 	elif vehicle_index == MIXER_TRUCK:
 		mission_label.text = tr(ConcretePlant.TASKS[mini(mission_index,2)])
-	elif mission_index < TARGET_NAMES.size():
-		mission_label.text = tr("MISSION %d / %d   ·   %s") % [mission_index + 1, TARGET_NAMES.size(), tr(_vehicle_tasks()[_mission_stop()])]
+	elif mission_index < _road_mission_count():
+		mission_label.text = tr("MISSION %d / %d   ·   %s") % [mission_index + 1, _road_mission_count(), tr(_vehicle_tasks()[_mission_stop()])]
 	else:
 		mission_label.text = "ALL MISSIONS COMPLETE"
 	if is_instance_valid(driven_fire_locker):
@@ -29651,39 +34417,50 @@ func _refresh_ui() -> void:
 	ui.get_node("DrivingHeader").visible = mode != "menu"
 	for control in [light_button, siren_button, pause_button]:
 		control.focus_mode = Control.FOCUS_NONE if show_overlay else Control.FOCUS_ALL
-	camera_button.visible = tram_mode == 0 and not boating and (operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
-	if mobile_crane.working:
+	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
+	if harvest_landmark.driving or mobile_crane.working:
 		camera_button.visible = not show_overlay
-	var driver_view_active := mobile_crane.cab_view if mobile_crane.working else cockpit_view
+	if tram_mode == 2:
+		camera_button.visible = not show_overlay and not tram.main_cab_controls.is_empty()
+	var driver_view_active := tram_cab_view if tram_mode == 2 else (boat_cab_view if boating else cockpit_view)
+	if harvest_landmark.driving:
+		driver_view_active = harvest_landmark.cab_view
+	elif mobile_crane.working:
+		driver_view_active = mobile_crane.cab_view
 	var camera_caption := tr("Outside view · C") if driver_view_active else tr("Driver view · C")
 	if operating_excavator:
 		camera_caption = tr("Outside view · C") if excavator_work_view else tr("Bucket view · C")
 	camera_button.text = camera_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(camera_caption, "Y") if _shows_controller_hints() else camera_caption + (" / F6" if camera_f6 else "")
-	horn_button.visible = not show_overlay and (tram_mode==2 or (tram_mode==0 and (boating or not walker.visible)))
+	flash_button.text = tr("Flash headlights · L").get_slice(" · ",0) if tablet_controls else tr("Flash headlights · L")
+	flash_button.visible = not show_overlay and not walker.visible and not boating and tram_mode==0 and not operating_excavator
+	var work_horn_available := (harvest_landmark.driving or (is_instance_valid(warehouse) and warehouse.forklift_job)) \
+		and _forklift_controls_available()
+	horn_button.visible = not show_overlay and (work_horn_available or tram_mode == 2 \
+		or (tram_mode == 0 and (boating or scooter.visible or not walker.visible)))
 	var horn_caption := tr("Horn · H")
 	if tram_mode == 2:
 		horn_caption = tr("Tram bell · H")
-	elif vehicle_index == ICE_CREAM and not boating:
+	elif vehicle_index == ICE_CREAM and not boating and not work_horn_available:
 		horn_caption = tr("Ice cream chime · H")
 	horn_button.text = horn_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(horn_caption, "R1" if _uses_deck_button_labels() else "RB") if _shows_controller_hints() else horn_caption + (" / F4" if horn_f4 else "")
 	spreader_button.text = "Spreader on" if spreader_enabled else "Spreader off"
 	if number_vehicle_switches and not hide_keyboard_shortcuts:
 		spreader_button.text = tr(spreader_button.text) + " · 7"
 	spreader_button.visible = not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
-	seat_button.visible = not show_overlay and not container_jobs.moving() and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
-	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, DOCTOR_SUV, FARM_TRACTOR, LADDER_TRUCK]))
+	seat_button.visible = not show_overlay and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
+	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, FARM_TRACTOR, LADDER_TRUCK, HEAVY_RECOVERY]))
 	siren_button.visible = tram_mode == 0 and not boating and not walker.visible
 	if walker.visible or tram_mode != 0 or operating_excavator or boating:
 		_update_entry_button()
 	else:
 		seat_button.disabled = false
 		entry_marker.visible = false
-		seat_button.text = tr("Get out · F").get_slice(" · ", 0) if tablet_controls else _controller_button_caption(tr("Get out · F"), "X") if _shows_controller_hints() else tr("Get out · F") + (" / F3" if seat_f3 else "")
+		seat_button.text = _seat_action_caption("Get out · F")
 	driving_controls.reverse_pedal = operating_excavator
 	driving_controls.show_wheel = tram_mode == 0 and not operating_excavator
 	driving_controls.visible = not _shows_controller_hints() and not tablet_controls and not show_overlay and (tram_mode == 2 or (tram_mode == 0 and (boating or not walker.visible)))
 	if evening_parade.playing():
-		for control in [camera_button, horn_button, seat_button, light_button, siren_button, spreader_button, driving_controls]:
+		for control in [camera_button, horn_button, flash_button, seat_button, light_button, siren_button, spreader_button, driving_controls]:
 			control.hide()
 	var hints := driving_hints
 	driving_footer_margin.add_theme_constant_override("margin_right", 228 if driving_controls.visible else 12)
@@ -29700,15 +34477,20 @@ func _refresh_ui() -> void:
 	else:
 		hints.text = "{up} / ↑  Drive     {left} {right} / ← →  Steer     {down} / ↓  Brake or reverse\nRelease to slow down   ·   {help} to help   ·   {pause} to pause"
 	var camera_hint := (tr("Hold %s and move the mouse to look around") % OS.get_keycode_string(look_key))
-	if walker.visible and tram_mode == 0 and not boating and not ferry_passenger and not operating_excavator and shops.inside < 0:
+	if walker.visible and not harvest_landmark.driving and tram_mode == 0 and not boating and not ferry_passenger and not operating_excavator and shops.inside < 0:
 		camera_hint = tr("{up} / ↑ Accelerate · {down} / ↓ Brake · {left} / {right} Steer · {scooter} Fold scooter") if scooter.visible else tr("{scooter} Unfold scooter") + "   ·   " + camera_hint
 		camera_hint = camera_hint.replace("{scooter}",OS.get_keycode_string(scooter_key))
+	if (boating and not boat_cab_view) or tram_mode == 2 \
+			or (not boating and not walker.visible and tram_mode == 0 and not cockpit_view and not operating_excavator):
+		camera_hint += "   ·   " + tr("9 Raise camera · 3 Lower camera" if number_camera else "PgUp Raise camera · PgDn Lower camera")
 	hints.text = camera_hint if walker.visible and tram_mode == 0 and not boating else tr(hints.text) + "   ·   " + camera_hint
 	if operating_excavator:
 		hints.text = tr("Arrows or {up}{left}{down}{right}: drive and steer · Q/E: turn the cab · {seat}: get out\nI/K: raise or lower the boom · Y/G: move the outer arm · O/L: tilt the bucket")
 		hints.text += "\n" + tr("Hold left mouse to drive forward or right mouse to reverse.") + "   ·   " + camera_hint
 		for control in [horn_button, light_button, siren_button]:
 			control.hide()
+	elif harvest_landmark.driving:
+		hints.text = tr("{up} / ↑ Drive   ·   {left} {right} / ← → Steer   ·   {down} / ↓ Brake or reverse   ·   {seat} Get out   ·   {pause} Pause") + "\n" + camera_hint
 	elif walker.visible and not scooter.visible and not ferry_passenger and not boating and tram_mode == 0:
 		hints.text = _walking_hint()
 	if tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger):
@@ -29716,7 +34498,7 @@ func _refresh_ui() -> void:
 	if tram_mode == 2:
 		hints.text += "\n" + tr("Hold left mouse to accelerate or right mouse to brake.")
 	elif boating:
-		hints.text += "\n" + tr("Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys.")
+		hints.text += "\n" + _boat_steering_hint()
 	elif tram_mode == 0 and not ferry_passenger and operating_excavator:
 		hints.text += "\n" + tr("Hold the left or right mouse button and move the mouse sideways to steer.")
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
@@ -29729,7 +34511,7 @@ func _refresh_ui() -> void:
 	if gallery_scroll.visible: _filter_gallery()
 	else: category_tabs.hide()
 	preview_sound_button.visible = not start_in_excavator and mode == "menu" and not boating and tram_mode == 0
-	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, DOCTOR_SUV] else "Preview siren")
+	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR] else "Preview siren")
 	brand_logo.texture = L10n.logo(TranslationServer.get_locale())
 	driving_logo.texture = brand_logo.texture
 	driving_logo.accessibility_name = tr("Harbor Town Rollabout")
@@ -29739,14 +34521,11 @@ func _refresh_ui() -> void:
 	get_window().title = tr("Harbor Town Rollabout")
 	if mode == "menu":
 		title_label.text = "Harbor Town Rollabout"
-		start_button.text = tr("Start driving") if vehicle_index in START_IN_JOB_VEHICLES else tr("Free exploration")
+		start_button.text = "Start driving"
 		var resume := start_button.get_parent().get_node_or_null("ResumeCheckpoint") as Button
 		if resume:
 			resume.text = tr("Resume")
-			var harvest: Variant = road_checkpoint.get("harvest")
-			var resuming_combine: bool = harvest is Dictionary and harvest.get("driving") == true
-			if road_checkpoint.has("walk_position") and not resuming_combine \
-					and not road_checkpoint.has("warehouse_job") and not road_checkpoint.has("crane_lift"):
+			if road_checkpoint.has("walk_position"):
 				resume.text = tr("Continue walking") + " · " + tr(VEHICLE_NAMES_ALL[road_checkpoint.vehicle])
 	elif mode == "complete":
 		title_label.text = "All missions complete!"
@@ -29768,7 +34547,7 @@ func _refresh_ui() -> void:
 			subtitle_label.text = "You can step ashore at either landing."
 			start_button.text = "Resume"
 		elif boating:
-			subtitle_label.text = "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
+			subtitle_label.text = _boat_steering_hint()
 			start_button.text = "Start boating" if mode=="menu" else "Continue boating"
 		elif tram_mode > 0:
 			subtitle_label.text = "The tram drives itself and stops at each platform." if tram_mode==1 else "Control the speed. The tram follows the rails and stops at each platform."
@@ -29925,7 +34704,127 @@ func _draw_speedometer() -> void:
 func _horizontal_speed(displacement: Vector3, delta: float) -> float:
 	return Vector2(displacement.x, displacement.z).length() / delta if delta > 0.0 else 0.0
 
+func _fit_porsje_steering_links() -> void:
+	var inner_joints := vehicle_model.find_children("917 inner steering joint*", "Node3D", true, false)
+	var outer_joints := vehicle_model.find_children("917 outer steering joint*", "Node3D", true, false)
+	for rod: MeshInstance3D in vehicle_model.find_children("917 steering tie rod*", "MeshInstance3D", true, false):
+		var side := signf(vehicle_model.to_local(rod.global_position).x)
+		var anchors: Array[Node3D] = []
+		for joint: Node3D in inner_joints + outer_joints:
+			if signf(vehicle_model.to_local(joint.global_position).x) == side:
+				anchors.append(joint)
+		if anchors.size() == 2:
+			porsje_steering_links.append({"rod": rod, "inner": anchors[0], "outer": anchors[1],
+				"length": rod.mesh.get_aabb().size.y})
+	_update_porsje_steering_links()
+
+func _update_porsje_steering_links() -> void:
+	for link in porsje_steering_links:
+		var rod: MeshInstance3D = link.rod
+		var frame := rod.get_parent_node_3d()
+		var inner := frame.to_local(link.inner.global_position)
+		var outer := frame.to_local(link.outer.global_position)
+		var span := outer - inner
+		var rotation := Basis(Quaternion(Vector3.UP, span.normalized()))
+		var stretch := Vector3(1, span.length() / float(link.length), 1)
+		rod.transform = Transform3D(rotation.scaled_local(stretch), inner.lerp(outer, .5))
+
+func _fit_porsje_instrument_scales() -> void:
+	var panel := porsje_tachometer.get_parent_node_3d()
+	var center := porsje_tachometer.position
+	var scales := [
+		["Tachometer", 0.0, .034, .00020, 0, 2, "×1000 r/min"],
+		["Oil pressure", .175, .022, .00014, 0, 2, "bar"],
+		["Oil temperature", .310, .022, .00014, 40, 20, "°C"],
+	]
+	for scale in scales:
+		var dial_center := center + Vector3(scale[1], 0, .0015)
+		var radius: float = scale[2]
+		for index in 6:
+			var angle := deg_to_rad(135.0 - 54.0 * index)
+			var position := dial_center + Vector3(sin(angle), cos(angle), 0) * radius
+			_add_porsje_dial_label(panel, scale[0] + " scale numeral",
+				str(scale[4] + index * scale[5]), position, scale[3])
+		if not scale[6].is_empty():
+			var is_tachometer: bool = scale[0] == "Tachometer"
+			var unit := _add_porsje_dial_label(panel, scale[0] + " unit", scale[6],
+				dial_center + Vector3.UP * (-.031 if is_tachometer else -.014),
+				.00011 if is_tachometer else scale[3])
+			if is_tachometer:
+				unit.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+				_size_world_sign(unit, .066)
+
+func _add_porsje_dial_label(panel: Node3D, label_name: String, marking: String,
+		position: Vector3, pixel_size: float) -> Label3D:
+	var label := Label3D.new()
+	label.name = label_name
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = marking
+	label.font_size = 48
+	label.pixel_size = pixel_size
+	label.outline_size = 0
+	label.rotation.y = PI
+	label.position = position
+	panel.add_child(label)
+	porsje_dial_labels.append(label)
+	return label
+
+func _fit_porsje_gauge_light() -> void:
+	if not porsje_gauge_marks:
+		porsje_gauge_marks = _material(Color("#e1ded1"), .73, true)
+		porsje_gauge_marks.emission = Color("#eed6a7")
+		porsje_gauge_needle = _material(Color("#c83d28"), .61, true)
+		porsje_gauge_needle.emission = Color("#ef5634")
+	for pattern in ["Instrument graduation*", "Oil Pressure needle*", "Oil Temperature needle*"]:
+		for mark: MeshInstance3D in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
+			mark.material_override = porsje_gauge_marks
+	for needle: MeshInstance3D in porsje_tachometer.find_children("Tachometer needle*", "MeshInstance3D", true, false):
+		needle.material_override = porsje_gauge_needle
+	var sweep := ImmediateMesh.new()
+	sweep.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, porsje_gauge_needle)
+	sweep.surface_set_normal(Vector3.FORWARD)
+	for step in range(13):
+		var angle := deg_to_rad(lerpf(-135.0, -108.0, step / 12.0))
+		var radial := Vector3(sin(angle), cos(angle), 0.0)
+		sweep.surface_add_vertex(radial * .057)
+		sweep.surface_add_vertex(radial * .054)
+	sweep.surface_end()
+	var redline := MeshInstance3D.new()
+	redline.name = "Tachometer high rev band"
+	redline.mesh = sweep
+	redline.position = porsje_tachometer.position + Vector3(0, 0, .0015)
+	porsje_tachometer.get_parent_node_3d().add_child(redline)
+	_update_porsje_gauge_light(maxf(last_night, 0.0))
+
+func _update_porsje_gauge_light(night: float) -> void:
+	if not is_instance_valid(porsje_tachometer) or not porsje_gauge_marks:
+		return
+	porsje_gauge_marks.emission_energy_multiplier = lerpf(0.0, .45, night)
+	porsje_gauge_needle.emission_energy_multiplier = lerpf(0.0, .36, night)
+	var numerals := Color.WHITE.lerp(Color("#ddc9a7"), night)
+	for label in porsje_dial_labels:
+		label.modulate = numerals
+
+func _update_porsje_engine_animation(delta: float) -> void:
+	if not is_instance_valid(porsje_cooling_fan) or mode != "playing" or paused:
+		return
+	if not ambulance.visible or walker.visible or boating or tram_mode != 0 or operating_excavator:
+		return
+	# Keep the six blades readable at gameplay frame rates.
+	var rev_fraction := vehicle_audio.porsje_917_rev_fraction(speed)
+	porsje_cooling_fan.rotation.y = fposmod(porsje_cooling_fan.rotation.y + TAU * lerpf(1.1, 4.2, rev_fraction) * delta, TAU)
+	if is_instance_valid(porsje_oil_temperature):
+		var road_load := clampf(absf(speed) * 3.6 / 320.0, 0.0, 1.0)
+		var target_angle := lerpf(108.0, 216.0, road_load)
+		var angle := porsje_oil_temperature.rotation_degrees.z
+		porsje_oil_temperature.rotation_degrees.z = lerpf(angle, target_angle, 1.0 - exp(-delta / 45.0))
+
 func _update_road_speed_needles(metres_per_second: float) -> void:
+	if is_instance_valid(porsje_tachometer):
+		var rev_fraction := vehicle_audio.porsje_917_rev_fraction(metres_per_second)
+		porsje_tachometer.rotation_degrees.z = 270.0 * rev_fraction
+		if is_instance_valid(porsje_oil_pressure):
+			porsje_oil_pressure.rotation_degrees.z = lerpf(54.0, 216.0, rev_fraction)
 	var kmh := metres_per_second * 3.6
 	if vehicle_index == BUCKET_TRUCK and is_instance_valid(vehicle_model) and vehicle_model.has_meta("lift_speed_pointer"):
 		var speed_pointer := vehicle_model.get_meta("lift_speed_pointer") as Node3D
@@ -29945,15 +34844,52 @@ func _update_road_speed_needles(metres_per_second: float) -> void:
 		var reading := str(roundi(pace))
 		if readout.text != reading:
 			readout.text = reading
+	if tractor_speed_pointer:
+		var pace := clampf(absf(kmh) / 40.0, 0.0, 1.0)
+		tractor_speed_pointer.rotation_degrees.z = 236.0 * pace
+		# Estimate the engine speed from road pace and load in the simplified drivetrain.
+		var rpm := 800.0 + 1200.0 * pace + 250.0 * road_engine_load
+		tractor_rev_pointer.rotation_degrees.z = 236.0 * rpm / 2400.0
+	if is_instance_valid(e33_tachometer_needle):
+		# The road model has no engine RPM. Approximate it with virtual shift points.
+		var rpm := 7000.0
+		var lower := 0.0
+		for upper: float in [55.0, 94.0, 139.0, 187.0, 243.0]:
+			if kmh <= upper:
+				var minimum := 800.0 if lower == 0.0 else 4200.0
+				rpm = lerpf(minimum, 6800.0, inverse_lerp(lower, upper, kmh))
+				break
+			lower = upper
+		rpm = clampf(rpm + 350.0 * road_engine_load, 800.0, 8000.0)
+		e33_tachometer_needle.rotation_degrees.z = -256.0 * rpm / 8000.0
+	if maybar_instrument_material and Vector2(absf(kmh), road_engine_load) != maybar_instrument_input:
+		var road_kmh := absf(kmh)
+		maybar_instrument_input = Vector2(road_kmh, road_engine_load)
+		maybar_instrument_material.set_shader_parameter("speed_fraction", clampf(road_kmh / 260.0, 0.0, 1.0))
+		# The road model has no transmission RPM. Approximate the revs from speed
+		# and throttle across successive automatic shift ranges.
+		var lower := 0.0
+		var rev_fraction := .9
+		for upper: float in [60.0, 100.0, 145.0, 195.0, 250.0]:
+			if road_kmh <= upper:
+				var minimum := .10 if lower == 0.0 else .44
+				rev_fraction = lerpf(minimum, .82, inverse_lerp(lower, upper, road_kmh))
+				break
+			lower = upper
+		maybar_instrument_material.set_shader_parameter("rev_fraction", minf(rev_fraction + .075 * road_engine_load, 1.0))
 	if moped_speed_needle:
 		moped_speed_needle.rotation.y = deg_to_rad(-252.0) * clampf(kmh / 40.0, 0.0, 1.0)
 	if quattro_speed_needle:
 		quattro_speed_needle.rotation.z = deg_to_rad(-252.0) * clampf(kmh / 240.0, 0.0, 1.0)
 	if taxi_speed_needle:
 		taxi_speed_needle.rotation_degrees.z = 270.0 * clampf(kmh / 240.0, 0.0, 1.0)
+	if matrex_rev_pointer:
+		var rpm := 850.0 + 2650.0 * clampf(kmh / 110.0, 0.0, 1.0) + 480.0 * road_engine_load
+		matrex_rev_pointer.rotation_degrees.z = 240.0 * rpm / 6000.0
 	if analog_speed_needle:
-		var full_scale := 260.0 if vehicle_index == FAMILY_ESTATE else 250.0
-		analog_speed_needle.rotation_degrees.z = 240.0 * clampf(kmh / full_scale, 0.0, 1.0)
+		var full_scale: float = {FAMILY_ESTATE: 260.0, CLASSIC_FASTBACK: 200.0, CLASSIC_ESTATE: 200.0, SPORT_SEDAN: 280.0, MATREX: 180.0, AIRSTRIM: 180.0, FOOD_TRUCK: 180.0, CHEVRAY_G20: 160.0}.get(vehicle_index, 250.0)
+		var sweep: float = {CLASSIC_ESTATE: -240.0, SPORT_SEDAN: -256.0, FOOD_TRUCK: -260.0, CHEVRAY_G20: 270.0}.get(vehicle_index, 240.0)
+		analog_speed_needle.rotation_degrees.z = sweep * clampf(kmh / full_scale, 0.0, 1.0)
 	if is_instance_valid(driven_fire_locker):
 		driven_fire_locker.set_road_speed(metres_per_second, road_engine_load)
 
@@ -29961,6 +34897,13 @@ func _current_measured_speed(actor: Node3D) -> float:
 	return measured_speed if speedometer_actor == actor else 0.0
 
 func _refresh_speedometer() -> void:
+	if police_boat_speed_reading:
+		_update_police_boat_display()
+	if launch_speed_pointer:
+		var motorboat_active := boating and not police_boating
+		if not motorboat_active:
+			launch_engine_rpm = 0.0
+		_update_launch_instruments(_current_measured_speed(launch) if motorboat_active else 0.0)
 	if vovlo_speed_needle:
 		var fraction := clampf(_current_measured_speed(ambulance) * 3.6 / 180.0, 0.0, 1.0)
 		# The imported pivot turns clockwise from the dial's zero graduation.
@@ -30001,8 +34944,23 @@ func _refresh_speedometer() -> void:
 		speedometer_needle.rotation_degrees = 150.0 + 240.0 * needle_fraction
 
 func _refresh_status() -> void:
-	if _container_jobs_available() and container_jobs.active() and container_jobs.ready(self) != phone.town_activity.visible:
-		_refresh_ui()
+	if _loader_bucket_available():
+		phone.town_activity.disabled = absf(speed) >= .12
+		phone.town_activity_alternative.disabled = not _loader_gravel_ready()
+	if mode == "playing" and vehicle_index == FARM_TRACTOR and free_drive and not walker.visible \
+			and not boating and tram_mode == 0:
+		if _school_plough_job_available() != (phone.current_job == SCHOOL_PLOUGH_JOB):
+			_refresh_dispatch()
+			_update_route_arrows()
+	if mode == "playing" and vehicle_index == BULLDOZER and free_drive and not walker.visible:
+		if _dozer_snow_job_available() != (phone.current_job == DOZER_SNOW_JOB):
+			_refresh_dispatch()
+			_update_mission_marker()
+			_update_route_arrows()
+	if mode == "playing" and vehicle_index == MOWER and free_drive and not walker.visible:
+		if _mowing_job_available() != (phone.current_job == MOWING_JOB):
+			_refresh_dispatch()
+			_update_route_arrows()
 	if _bucket_jobs_available() and bucket_jobs.stage == bucket_jobs.Stage.DRIVE:
 		if bucket_jobs.ready_to_raise(self) != phone.town_activity.visible:
 			_refresh_dispatch()
@@ -30023,6 +34981,8 @@ func _refresh_status() -> void:
 		phone.take_job.visible = _can_start_vacuum()
 		if phone.take_job.visible and message == "Stop with the suction hose over the flooded drain.":
 			message_timer = 0.0
+	var doctor_handover := vehicle_index == DOCTOR_CAR and not free_drive and mission_index == 0 and doctor_ambulance_requested
+	var waiting_for_ambulance := doctor_handover and not _doctor_ambulance_arrived()
 	var crane_help := mobile_crane.working or mobile_crane.at_console()
 	var warehouse_help := is_instance_valid(warehouse) and (warehouse.forklift_job or warehouse.at_job_console())
 	if tablet_controls:
@@ -30038,13 +34998,11 @@ func _refresh_status() -> void:
 		var lifting_bin := vehicle_index == REFUSE and refuse_lift and refuse_lift.is_running()
 		var waiting_for_gravel := vehicle_index == TIPPER and tipper_load == 0 and excavation_sand.delivered == 0
 		var forklift_controls := is_instance_valid(warehouse) and warehouse.forklift_job
-		var can_help := active and stopped and not operating_excavator and not lifting_bin and not waiting_for_gravel and not ice_order.visible and tipper_tip_elapsed == 0.0 and (_at_target() or _nearby_villa_bin() != null)
+		var can_help := active and stopped and not waiting_for_ambulance and not operating_excavator and not lifting_bin and not waiting_for_gravel and not ice_order.visible and tipper_tip_elapsed == 0.0 and (_at_target() or _nearby_villa_bin() != null)
 		if boating:
 			can_help = active and police_boating and police_patrol_stage == 0 and absf(launch_speed) < .12
 		elif vehicle_index == VACUUM_TRUCK and not on_foot:
 			can_help = active and _can_start_vacuum()
-		elif vehicle_index == CONTAINER_TRUCK:
-			can_help = active and _container_jobs_available() and container_jobs.ready(self)
 		# Keep walking available at the shop counter so touch players can walk back out.
 		var walking_active := on_foot and mode == "playing" and not paused and not phone.handset.is_visible_in_tree()
 		if warehouse_help and not _forklift_controls_available():
@@ -30096,6 +35054,8 @@ func _refresh_status() -> void:
 					origin = ambulance.to_local(lens_center) + Vector3.BACK * .018
 				reverse_camera.global_position = vehicle_pose * origin
 				reverse_camera.look_at(vehicle_pose * (origin + Vector3(0, -.52, 4.0)))
+	if police_screen_clock:
+		_update_police_suv_center_screen()
 	if dash_speed:
 		if vehicle_index == SYBERTRAK:
 			dash_speed.visible = not reverse_monitor.visible
@@ -30105,30 +35065,35 @@ func _refresh_status() -> void:
 		if dash_direction:
 			if dash_direction.text != direction:
 				dash_direction.text = direction
-				if vehicle_index == BUS: _fit_world_sign(dash_direction)
+				if dash_direction.has_meta("available_width"):
+					_fit_world_sign(dash_direction)
 			dash_direction.modulate = Color("#ffd07a") if reversing else Color("#def4f7")
-		if vehicle_index == CONTAINER_TRUCK:
-			var cluster := vehicle_model.get_node("Container instrument panel")
-			var speed_needle: Node3D = cluster.get_node("Speed gauge/Needle pivot")
-			var engine_needle: Node3D = cluster.get_node("Engine gauge/Needle pivot")
-			speed_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(current_speed * .036, 0.0, 1.0))
-			var diesel_load := .18 + .44 * clampf(current_speed * .036, 0.0, 1.0) + .25 * road_engine_load
-			engine_needle.rotation.z = lerpf(deg_to_rad(126), deg_to_rad(-126), clampf(diesel_load, 0.0, 1.0))
 		var reading := tr("%d km/h") % roundi(current_speed * 3.6)
+		if continentale_cluster_speed and continentale_cluster_speed.text != reading:
+			continentale_cluster_speed.text = reading
+			_fit_world_sign(continentale_cluster_speed)
 		if dash_speed.text != reading:
 			dash_speed.text = reading
-			if vehicle_index == BUS: _fit_world_sign(dash_speed)
-		if doctor_speed_projection:
-			doctor_speed_projection.visible = cockpit_view and mode == "playing" and not walker.visible
-			if doctor_speed_projection.text != reading:
-				doctor_speed_projection.text = reading
+			if dash_speed.has_meta("available_width"):
+				_fit_world_sign(dash_speed)
+		if is_instance_valid(patrol_speed_fill):
+			var fill := clampf(current_speed * 3.6 / 240.0, 0.0, 1.0)
+			patrol_speed_fill.visible = fill > .001
+			patrol_speed_fill.scale.x = maxf(fill, .001)
+			var bar_width := (patrol_speed_fill.mesh as BoxMesh).size.x
+			var fill_side := 1.0 if vehicle_index == XC60_POLICE else -1.0
+			patrol_speed_fill.position.x = fill_side * (1.0 - fill) * bar_width * .5
 	var winching := recovery_pull_elapsed > 0.0
+	var hooklift_working := hooklift_jobs.working
 	var mixer_loading := vehicle_index == MIXER_TRUCK and concrete_load_elapsed > 0.0
 	var mixer_unloading := vehicle_index == MIXER_TRUCK and concrete_unload_elapsed > 0.0
 	var vacuum_working := vehicle_index == VACUUM_TRUCK and vacuum_elapsed > 0.0
 	arrival_progress.visible = mode == "playing" and not paused \
-		and (vacuum_working or (not free_drive and (winching or mixer_loading or mixer_unloading or parked_at_target > 0.0)))
-	if vacuum_working:
+		and (hooklift_working or vacuum_working or (not free_drive and (winching or mixer_loading or mixer_unloading or parked_at_target > 0.0)))
+	if hooklift_working:
+		arrival_progress.max_value = HookliftJobs.DURATION
+		arrival_progress.value = hooklift_jobs.elapsed
+	elif vacuum_working:
 		arrival_progress.max_value = VACUUM_CYCLE_SECONDS
 		arrival_progress.value = vacuum_elapsed
 	elif mixer_loading:
@@ -30137,181 +35102,190 @@ func _refresh_status() -> void:
 	elif mixer_unloading:
 		arrival_progress.max_value = ConcretePlant.UNLOAD_SECONDS
 		arrival_progress.value = concrete_unload_elapsed
+	elif _electric_charge_active():
+		arrival_progress.max_value = ELECTRIC_CHARGE_SECONDS
+		arrival_progress.value = parked_at_target
 	else:
 		arrival_progress.max_value = RECOVERY_PULL_SECONDS if winching else HELP_DURATION
 		arrival_progress.value = recovery_pull_elapsed if winching else parked_at_target
+	var status_text := ""
 	if paused:
-		status_label.text = "Paused — take your time."
+		status_text = "Paused — take your time."
+	elif _electric_charge_active() and parked_at_target > 0.0:
+		status_text = tr("Charging. Stay parked.")
 	elif winching:
-		status_label.text = "Loading the car …"
+		status_text = "Loading the car …"
+	elif hooklift_working:
+		status_text = tr(HookliftJobs.BLOCKED if hooklift_jobs.waiting_for_clearance else HookliftJobs.WORKING)
 	elif mixer_loading:
-		status_label.text = tr("Loading concrete. Stay stopped.")
+		status_text = tr("Loading concrete. Stay stopped.")
 	elif mixer_unloading:
-		status_label.text = tr("Pouring concrete. Stay stopped.")
+		status_text = tr("Pouring concrete. Stay stopped.")
 	elif vacuum_working:
-		status_label.text = tr("Emptying the drain. Please wait.")
+		status_text = tr("Emptying the drain. Please wait.")
 	elif vehicle_index == VACUUM_TRUCK and phone.take_job.visible:
 		var action := tr("Empty the drain")
 		if _shows_controller_hints() and not tablet_controls:
 			action = _controller_button_caption(action, "A")
 		elif not tablet_controls:
 			action = _movement_hint(action + " · {help}")
-		status_label.text = action
+		status_text = action
 
 	elif mode == "playing" and vehicle_index == SWEEPER and not walker.visible and not boating \
 			and tram_mode == 0 and street_sweeper.job_cleared != StreetSweeper.JOB_LEAF_MASK:
-		status_label.text = tr("%d of %d leaf piles swept") % [street_sweeper.cleared_job_piles(), StreetSweeper.JOB_LEAF_COUNT]
+		status_text = tr("%d of %d leaf piles swept") % [street_sweeper.cleared_job_piles(), StreetSweeper.JOB_LEAF_COUNT]
 
 	elif mode == "playing" and vehicle_index == SNOW_BLOWER and not walker.visible and not boating \
 			and tram_mode == 0 and not blower_lane_complete:
-		status_label.text = tr("Snow lane: %d%% cleared") % roundi(100.0 * work_vehicle_yard.blower_cleared_fraction())
+		status_text = tr("Snow lane: %d%% cleared") % roundi(100.0 * work_vehicle_yard.blower_cleared_fraction())
 
 	elif mode == "playing" and vehicle_index == ROAD_MARKER and not walker.visible and not boating \
 			and tram_mode == 0 and mission_marker.visible:
-		status_label.text = tr("%d%% painted") % roundi(100.0 * work_vehicle_yard.road_painting_fraction())
+		status_text = tr("%d%% painted") % roundi(100.0 * work_vehicle_yard.road_painting_fraction())
 
 	elif tablet_controls and vehicle_index == ICE_CREAM and ice_order.visible:
-		status_label.text = ""
+		status_text = ""
 	elif mode == "playing" and vehicle_index == REFUSE and refuse_lift and refuse_lift.is_running():
-		status_label.text = tr("Emptying the bin. Please wait.")
-	elif message_timer > 0 and message in ["Back in a safe place.", "No clear spot yet. Try again in a moment.", CRASH_TOW_DONE]:
-		status_label.text = tr(message)
+		status_text = tr("Emptying the bin. Please wait.")
+	elif message_timer > 0 and message in ["Back in a safe place.", "No clear spot yet. Try again in a moment.", CRASH_TOW_DONE, HookliftJobs.BLOCKED, HookliftJobs.UNEVEN, Scooter.WALKWAY_MESSAGE]:
+		status_text = tr(message)
 	elif ferry_passenger:
 		if _ferry_stop() >= 0:
-			status_label.text = tr(_seat_action_caption("Step ashore · F"))
+			status_text = tr(_seat_action_caption("Step ashore · F"))
 		else:
 			var remaining := ceili(29.0-fmod(_ferry_clock(),29.0))
-			status_label.text = tr("Stepping ashore in %d s") % remaining if ferry_exit_requested else tr("Next landing in %d s") % remaining
+			status_text = tr("Stepping ashore in %d s") % remaining if ferry_exit_requested else tr("Next landing in %d s") % remaining
 	elif tram_mode > 0 and mode == "playing":
 		if tram.dwell > 0:
 			var station: String = tram.STATION_NAMES[posmod(tram.next_stop-1,tram.stops.size())]
-			status_label.text = tr("%s · Departure in %d s") % [station,ceili(tram.dwell)]
+			status_text = tr("%s · Departure in %d s") % [station,ceili(tram.dwell)]
 		elif tram_mode == 2:
-			status_label.text = tr("Next stop: %s") % tram.STATION_NAMES[tram.next_stop] + " · %d m" % ceili(tram.distance_to_next_stop())
+			status_text = tr("Next stop: %s") % tram.STATION_NAMES[tram.next_stop] + " · %d m" % ceili(tram.distance_to_next_stop())
 		else:
-			status_label.text = tr("Next stop: %s · %d m · %d km/h") % [tram.STATION_NAMES[tram.next_stop],ceili(tram.distance_to_next_stop()),roundi(tram.velocity*3.6)]
+			status_text = tr("Next stop: %s · %d m · %d km/h") % [tram.STATION_NAMES[tram.next_stop],ceili(tram.distance_to_next_stop()),roundi(tram.velocity*3.6)]
 	elif scooter.visible:
-		status_label.text = ""
+		status_text = ""
 	elif boating and police_boating and not runaway_duck.instruction().is_empty():
 		var target := runaway_duck.target()
 		if not target.is_finite():
 			target = POLICE_BOAT_BERTH
 		var distance := Vector2(launch.position.x - target.x, launch.position.z - target.z).length()
-		status_label.text = tr(runaway_duck.instruction()) + " · %d m" % ceili(distance)
+		status_text = tr(runaway_duck.instruction()) + " · %d m" % ceili(distance)
 	elif boating and police_boating and police_patrol_stage > 0:
 		var target: Vector3 = POLICE_PATROL_STOPS[police_patrol_stage-1]
-		var distance := Vector2(launch.position.x - target.x, launch.position.z - target.z).length()
+		var offset := Vector2(target.x - launch.position.x, target.z - launch.position.z)
+		var distance := offset.length()
 		var returning := police_patrol_stage == POLICE_PATROL_STOPS.size()
 		var radius := BOAT_BERTH_RADIUS if returning else POLICE_PATROL_RADIUS
 		var check_speed := BOAT_BERTH_SPEED if returning else POLICE_PATROL_CHECK_SPEED
-		if distance <= radius and absf(launch_speed) > check_speed:
-			status_label.text = tr("Slow down to register your arrival.")
+		var speed_now := absf(launch_speed)
+		var braking_distance := maxf(0.0, speed_now * speed_now - check_speed * check_speed) * Mass.LAUNCH_KG / (2.0 * LAUNCH_BRAKE_FORCE)
+		var heading := Vector2(-sin(launch.rotation.y), -cos(launch.rotation.y)) * signf(launch_speed)
+		var approaching := heading.dot(offset) > distance * .75
+		if speed_now > check_speed and (distance <= radius or (approaching and distance <= radius + braking_distance + .5 * speed_now)):
+			status_text = tr("Slow down to register your arrival.")
 		else:
-			status_label.text = tr(_police_patrol_instruction()) + " · %d m" % ceili(distance)
-	elif _container_jobs_available():
-		if container_jobs.ready(self):
-			var action := tr(container_jobs.action_label())
-			status_label.text = action + " · A" if _shows_controller_hints() else _movement_hint(action + " · {help}")
-		else:
-			status_label.text = tr(container_jobs.instruction())
+			status_text = tr(_police_patrol_instruction()) + " · %d m" % ceili(distance)
 	elif _bucket_jobs_available() and bucket_jobs.stage != bucket_jobs.Stage.OFF:
-		status_label.text = tr(bucket_jobs.instruction(self))
+		status_text = tr(bucket_jobs.instruction(self))
 	elif _pancake_rescue_available() and pancake_rescue.active():
-		status_label.text = tr(phone.current_job)
+		status_text = tr(phone.current_job)
 	elif _toy_recovery_available() and toy_recovery.active():
-		status_label.text = tr(toy_recovery.LOAD if toy_recovery.near_stop(self) or recovery_pull_elapsed > 0.0 else toy_recovery.DRIVE)
+		status_text = tr(toy_recovery.LOAD if toy_recovery.near_stop(self) or recovery_pull_elapsed > 0.0 else toy_recovery.DRIVE)
 	elif _snow_ice_cream_available() and snow_ice_cream.active:
 		if snow_ice_cream.near_stop(self):
-			status_label.text = tr(snow_ice_cream.ORDER) + " · %d/%d" % [snow_ice_cream.scoops, snow_ice_cream.SCOOP_COUNT]
+			status_text = tr(snow_ice_cream.ORDER) + " · %d/%d" % [snow_ice_cream.scoops, snow_ice_cream.SCOOP_COUNT]
 		else:
-			status_label.text = tr(snow_ice_cream.DIRECTIONS)
+			status_text = tr(snow_ice_cream.DIRECTIONS)
+	elif mode == "playing" and not paused and doctor_handover and _at_target():
+		status_text = tr(DOCTOR_WAIT_FOR_AMBULANCE if waiting_for_ambulance else DOCTOR_AMBULANCE_ARRIVED)
 	elif message_timer > 0 and message != "":
-		status_label.text = tr(JOB_CALL_MESSAGE) if message == JOB_CALL_MESSAGE else message
+		status_text = tr(JOB_CALL_MESSAGE) if message == JOB_CALL_MESSAGE else message
 	elif mode == "playing" and operating_excavator and excavator_gravel_job and excavation_sand.cargo.visible:
-		status_label.text = tr(EXCAVATOR_GRAVEL_FULL)
+		status_text = tr(EXCAVATOR_GRAVEL_FULL)
 	elif mode == "playing" and not paused and _nearby_villa_bin():
-		status_label.text = tr("Stop to empty the bin.") if absf(speed) >= .12 else _movement_hint(tr("Press {help} to empty the bin."))
+		status_text = tr("Stop to empty the bin.") if absf(speed) >= .12 else _movement_hint(tr("Press {help} to empty the bin."))
 	elif mode == "playing" and not paused and walker.visible and _at_target():
-		status_label.text = "Stand here to help" if gentle_driving else _movement_hint(tr("Press {help} to help"))
+		status_text = "Stand here to help" if gentle_driving else _movement_hint(tr("Press {help} to help"))
 	elif mode == "playing" and not paused and _at_target():
 		if _refuse_bin_ahead():
-			status_label.text = tr(REFUSE_BIN_ALIGNMENT_HINT)
+			status_text = tr(REFUSE_BIN_ALIGNMENT_HINT)
 		elif vehicle_index == RECOVERY:
 			var loading := recovery_leg % 2 == 0
 			if absf(speed) >= .12:
-				status_label.text = "Stop here to load the car." if loading else "Stop here to unload the car."
+				status_text = "Stop here to load the car." if loading else "Stop here to unload the car."
 			elif gentle_driving:
-				status_label.text = "Loading the car …" if loading else "Unloading the car …"
+				status_text = "Loading the car …" if loading else "Unloading the car …"
 			else:
-				status_label.text = _movement_hint(tr("Press {help} to load the car.")) if loading else _movement_hint(tr("Press {help} to unload the car."))
+				status_text = _movement_hint(tr("Press {help} to load the car.")) if loading else _movement_hint(tr("Press {help} to unload the car."))
 		elif tablet_controls and vehicle_index == TIPPER and absf(speed) < .12:
 			if tipper_load == 0 and excavation_sand.delivered == 0:
-				status_label.text = tr(TIPPER_PREPARE)
+				status_text = tr(TIPPER_PREPARE)
 			elif tipper_tip_elapsed > 0.0:
-				status_label.text = ""
+				status_text = ""
 			else:
-				status_label.text = "✓ · " + tr(TIPPER_TASKS[mission_index])
+				status_text = "✓ · " + tr(TIPPER_TASKS[mission_index])
 		elif vehicle_index == TAXI:
 			var pickup := taxi_leg % 2 == 0
 			if absf(speed) >= .12:
-				status_label.text = "Stop for your passenger." if pickup else "Stop to let your passenger out."
+				status_text = "Stop for your passenger." if pickup else "Stop to let your passenger out."
 			elif gentle_driving:
-				status_label.text = "Your passenger is getting in …" if pickup else "Your passenger is getting out …"
+				status_text = "Your passenger is getting in …" if pickup else "Your passenger is getting out …"
 			else:
-				status_label.text = _movement_hint(tr("Press {help} to pick up your passenger.")) if pickup else _movement_hint(tr("Press {help} to let your passenger out."))
+				status_text = _movement_hint(tr("Press {help} to pick up your passenger.")) if pickup else _movement_hint(tr("Press {help} to let your passenger out."))
 		elif absf(speed) >= .12:
-			status_label.text = "Stop here to help."
+			status_text = "Stop here to help."
 		else:
-			status_label.text = "Helping …" if gentle_driving else _movement_hint(tr("Press {help} to help"))
+			status_text = "Helping …" if gentle_driving else _movement_hint(tr("Press {help} to help"))
 	elif tyre_service_button.visible:
-		status_label.text = tyre_service_button.tooltip_text
+		status_text = tyre_service_button.tooltip_text
 	elif practice_active and vehicle_index == SCHOOL_CAR and not walker.visible and not paused:
 		if practice_signal_missed or practice_stop_missed:
-			status_label.text = tr("You passed the line. Reverse until this message clears.")
+			status_text = tr("You passed the line. Reverse until this message clears.")
 		elif absf(speed)*3.6 > PRACTICE_SPEED_LIMIT:
-			status_label.text = tr("Slow down. The limit is 20 km/h.")
+			status_text = tr("Slow down. The limit is 20 km/h.")
 		elif practice_signal_complete:
-			status_label.text = tr("Driving lesson complete.")
+			status_text = tr("Driving lesson complete.")
 		elif practice_stop_complete:
 			if practice_signal_phase == 2:
-				status_label.text = tr("Green light. Drive across the line.")
+				status_text = tr("Green light. Drive across the line.")
 			elif practice_signal_phase == 1:
-				status_label.text = tr("Orange light. Slow down.")
+				status_text = tr("Orange light. Slow down.")
 			else:
-				status_label.text = tr("Red light! Stop at the line and wait for green.")
+				status_text = tr("Red light! Stop at the line and wait for green.")
 		elif practice_speed_distance >= PRACTICE_SPEED_DISTANCE:
-			status_label.text = tr("Come to a full stop at the stop line.")
+			status_text = tr("Come to a full stop at the stop line.")
 		else:
-			status_label.text = tr("Drive 15 m at 20 km/h or less.")
+			status_text = tr("Drive 15 m at 20 km/h or less.")
 	elif slowing_for_amber and mode == "playing" and not paused and not walker.visible and not boating:
-		status_label.text = tr("Orange light. Slow down.")
+		status_text = tr("Orange light. Slow down.")
 	elif waiting_for_signal and mode=="playing" and not paused and not walker.visible and not boating:
-		status_label.text = tr("Wait until the crossing is clear." if waiting_for_clear_crossing else "Waiting for a green light")
-	elif walker.visible and not boating and not paused and not tablet_controls:
-		status_label.text = _movement_hint(tr("Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"))
-	else:
-		status_label.text = ""
+		status_text = tr("Wait until the crossing is clear." if waiting_for_clear_crossing else "Waiting for a green light")
+	elif walker.visible and not harvest_landmark.driving and not boating and not paused and not tablet_controls and not _shows_controller_hints():
+		status_text = _movement_hint(tr("Walk with {up}{left}{down}{right} or arrows · {seat} to enter a vehicle"))
 	var race_hint := monster_course.hint()
 	if not paused and evening_parade.playing():
-		status_label.text = tr(evening_parade.TITLE)
+		status_text = tr(evening_parade.TITLE)
 	elif _parade_available() and evening_parade.hunting and evening_parade.heard.size() < evening_parade.STATIONS.size():
-		status_label.text = tr(evening_parade.SEARCH) + " · %d/%d" % [evening_parade.heard.size(), evening_parade.STATIONS.size()]
+		status_text = tr(evening_parade.SEARCH) + " · %d/%d" % [evening_parade.heard.size(), evening_parade.STATIONS.size()]
 	elif _cushion_party_available() and cushion_party.active:
-		status_label.text = tr(cushion_party.JUMP) if cushion_party.flight > 0.0 else tr(cushion_party.DRIVE) + " · %d/%d" % [cushion_party.rows_hit, cushion_party.ROWS.size()]
+		status_text = tr(cushion_party.JUMP) if cushion_party.flight > 0.0 else tr(cushion_party.DRIVE) + " · %d/%d" % [cushion_party.rows_hit, cushion_party.ROWS.size()]
 	elif not paused and mode == "playing" and not race_hint.is_empty():
-		status_label.text = race_hint
+		status_text = race_hint
 	elif not paused and crane_help:
-		status_label.text = mobile_crane.hint(_shows_controller_hints(),tablet_controls != null)
+		status_text = mobile_crane.hint(_shows_controller_hints(),tablet_controls != null)
 	elif not paused and warehouse_help:
 		if tablet_controls:
-			status_label.text = warehouse.job_hint(false, true)
+			status_text = warehouse.job_hint(false, true)
 		else:
 			driving_hints.text = warehouse.job_hint(_shows_controller_hints())
 	if crash_tow_left > 0.0:
-		status_label.text = tr(CRASH_TOW_CALL)
+		status_text = tr(CRASH_TOW_CALL)
 	elif message == BACK_UP_FOR_TRAFFIC and message_timer > 0.0 and not paused and not walker.visible:
-		status_label.text = tr(BACK_UP_FOR_TRAFFIC)
-	status_label.visible = mode == "playing" and not status_label.text.is_empty()
+		status_text = tr(BACK_UP_FOR_TRAFFIC)
+	if status_label.text != status_text:
+		status_label.text = status_text
+	status_label.visible = mode == "playing" and not status_text.is_empty()
 	driving_footer_margin.visible = status_label.visible or arrival_progress.visible or (driving_hints.visible and (_shows_controller_hints() or opening_driving_hint_seconds > 0 or warehouse_help))
 
 func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node3D = self) -> MeshInstance3D:
@@ -30320,6 +35294,7 @@ func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Co
 		surface.add_to_group("public_quay_pavement")
 	if label in ["West sidewalk", "West side street pavement", "West avenue", "Tram avenue", "Tram cross street",
 			"Main street", "Cross street", "Stone sidewalk", "Connecting street",
+			"Parkgatan station corner pavement", "Parkgatan pavement link", "Stationsallén west pavement link",
 			"Kajgata", "Östra allén", "Tvärgata", "Norra kajgatan", "Södra kajgatan",
 			"Trottoar vid kajhusen", "Granitkant", "Strandpromenad", "Workshop driveway"]:
 		surface.add_to_group("sign_clearance_surface")
@@ -30331,16 +35306,50 @@ func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Co
 func _on_south_bridge(point: Vector3) -> bool:
 	return absf(point.z) <= 5.8 and point.x >= HIGH_BRIDGE_X[0] and point.x <= HIGH_BRIDGE_X[3]
 
+func _rebuild_surface_grid() -> void:
+	surface_grid.clear()
+	for surface in driving_surfaces:
+		var low := Vector2i(floori((surface.position.x - SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE),
+			floori((surface.position.z - SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE))
+		var high := Vector2i(floori((surface.end.x + SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE),
+			floori((surface.end.z + SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE))
+		for cell_x in range(low.x, high.x + 1):
+			for cell_z in range(low.y, high.y + 1):
+				var cell := Vector2i(cell_x, cell_z)
+				if not surface_grid.has(cell):
+					surface_grid[cell] = []
+				surface_grid[cell].append(surface)
+	indexed_surface_count = driving_surfaces.size()
+
+
+func replace_driving_surface(index: int, bounds: AABB) -> void:
+	if driving_surfaces[index] == bounds:
+		return
+	driving_surfaces[index] = bounds
+	if indexed_surface_count >= 0:
+		_rebuild_surface_grid()
+
+
 func _surface_height(x: float, z: float) -> float:
 	if x >= HIGH_BRIDGE_X[0] and x <= HIGH_BRIDGE_X[3] and minf(absf(z+48.0), absf(z)) <= 5.8:
 		return _bridge_rise(x, z) - .02 + (.16 if minf(absf(z+48.0), absf(z)) >= 4.95 else 0.0)
+	if x >= QUAY_BRIDGE_LINK_START and x <= QUAY_BRIDGE_LINK_END:
+		var bridge_z := -48.0 if z < -24.0 else 0.0
+		var distance := absf(z - bridge_z)
+		if distance >= 5.8 and distance <= QUAY_BRIDGE_LINK_OUTER:
+			return _quay_bridge_link_top(x, bridge_z, distance)
 	var height := -0.2
+	# Before the city is built, or with a temporary surface, use the full list.
+	var surfaces: Array = driving_surfaces
+	if indexed_surface_count == driving_surfaces.size():
+		var cell := Vector2i(floori(x / SURFACE_GRID_SIZE), floori(z / SURFACE_GRID_SIZE))
+		surfaces = surface_grid.get(cell, [])
 	# Adjacent pieces can round their shared edge in opposite directions.
-	const SEAM_TOLERANCE := .0001
-	for surface in driving_surfaces:
-		if x >= surface.position.x - SEAM_TOLERANCE and x <= surface.end.x + SEAM_TOLERANCE \
-				and z >= surface.position.z - SEAM_TOLERANCE and z <= surface.end.z + SEAM_TOLERANCE:
+	for surface: AABB in surfaces:
+		if x >= surface.position.x - SURFACE_SEAM_TOLERANCE and x <= surface.end.x + SURFACE_SEAM_TOLERANCE \
+				and z >= surface.position.z - SURFACE_SEAM_TOLERANCE and z <= surface.end.z + SURFACE_SEAM_TOLERANCE:
 			height = maxf(height, surface.end.y)
+	height = tram.curved_street_height(Vector2(x, z), height)
 	if is_equal_approx(height, tram.CROSSING_ASPHALT_TOP):
 		height = tram.crossing_surface_height(Vector3(x,0,z))
 	if monster_course.is_inside_tree() and x < -518.0:
@@ -30355,14 +35364,21 @@ func _make_roadside_solid(label: String, size: Vector3, pos: Vector3, color: Col
 	roadside_solids.append(bounds)
 	return mesh
 
-func _make_box(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node = self) -> MeshInstance3D:
+# Materials are private unless the caller explicitly supplies an immutable shared finish.
+# Duplicate the geometry before changing a mesh property.
+var box_meshes_by_size: Dictionary[Vector3, BoxMesh] = {}
+
+func _make_box(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node = self, shared_finish: Material = null) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = label
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = size
+	var box_mesh: BoxMesh = box_meshes_by_size.get(size)
+	if box_mesh == null:
+		box_mesh = BoxMesh.new()
+		box_mesh.size = size
+		box_meshes_by_size[size] = box_mesh
 	mesh_instance.mesh = box_mesh
 	mesh_instance.position = pos
-	mesh_instance.material_override = _material(color)
+	mesh_instance.material_override = shared_finish if shared_finish != null else _material(color)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(mesh_instance)
 	if collision:
@@ -30389,98 +35405,8 @@ func _material(color: Color, roughness := 0.82, glow := false, finish := "") -> 
 	return material
 
 func _noise_material(dark_color: Color, light_color: Color, frequency: float, strength: float) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = """
-	shader_type spatial;
-	#include "res://environment/road_grit.gdshaderinc"
-	uniform vec4 dark_color : source_color;
-	uniform vec4 light_color : source_color;
-	uniform float wet = 0.0;
-	uniform float snow_cover = 0.0;
-	uniform float snow_retention = 1.0;
-	uniform sampler2D work_map : hint_default_black, filter_linear, repeat_disable;
-	uniform vec4 work_bounds = vec4(0.,0.,1.,1.);
-	uniform bool is_grass = false;
-	uniform bool road_paint = false;
-	uniform bool roof_surface = false;
-	uniform bool triplanar_grain = false;
-	uniform bool use_instance_tint = false;
-	uniform float frequency = 2.0;
-	uniform float strength = 0.1;
-	uniform vec2 paving_size = vec2(0.);
-	uniform float paving_stagger = 0.0;
-	varying vec3 world_position;
-	varying vec3 grain_position;
-	varying vec3 grain_normal;
-	float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-	float noise(vec2 p) {
-		vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-		return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-	}
-	void vertex() {
-		world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		if (triplanar_grain) {
-			vec3 dimensions = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
-			grain_position = VERTEX * dimensions;
-			grain_normal = NORMAL / max(dimensions, vec3(0.0001));
-		}
-	}
-	void fragment() {
-		vec2 p = (triplanar_grain ? grain_position.xz : world_position.xz) * frequency;
-		float footprint = length(fwidth(p));
-		float broad = mix(noise(p), .5, smoothstep(.25, 1., footprint));
-		float grain = mix(noise(p * 12.), .5, smoothstep(.25, 1., footprint * 12.));
-		if (triplanar_grain) {
-			vec3 weights = pow(abs(normalize(grain_normal)), vec3(4.0));
-			weights /= max(dot(weights, vec3(1.0)), 0.0001);
-			vec2 yz = grain_position.yz * frequency + vec2(19.0, 7.0);
-			vec2 xy = grain_position.xy * frequency + vec2(11.0, 23.0);
-			float yz_footprint = length(fwidth(yz));
-			float xy_footprint = length(fwidth(xy));
-			broad = dot(weights, vec3(
-				mix(noise(yz), .5, smoothstep(.25, 1., yz_footprint)),
-				broad,
-				mix(noise(xy), .5, smoothstep(.25, 1., xy_footprint))));
-			grain = dot(weights, vec3(
-				mix(noise(yz * 12.), .5, smoothstep(.25, 1., yz_footprint * 12.)),
-				grain,
-				mix(noise(xy * 12.), .5, smoothstep(.25, 1., xy_footprint * 12.))));
-		}
-		ALBEDO = mix(dark_color.rgb, light_color.rgb, clamp(0.5 + (broad - 0.5) * strength * 3.0 + (grain - 0.5) * strength * 0.4, 0.0, 1.0));
-		if (use_instance_tint) {
-			ALBEDO *= COLOR.rgb;
-		}
-		if (paving_size.x > .0) {
-			vec2 cell = world_position.xz / paving_size;
-			cell.x += mod(floor(cell.y),2.) * paving_stagger;
-			vec2 border = (.5 - abs(fract(cell)-.5))*paving_size;
-			float joint_distance = min(border.x,border.y);
-			float aa = clamp(length(fwidth(world_position.xz)),.001,.07);
-			float mortar = 1.-smoothstep(.005,.005+aa,joint_distance);
-			float variation = mix(.91,1.09,hash(floor(cell)));
-			ALBEDO *= mix(variation,.61,mortar);
-		}
-		vec3 worked = vec3(0.0);
-		if (!roof_surface && (is_grass || snow_cover > 0.0)) {
-			worked = texture(work_map,(world_position.xz-work_bounds.xy)/work_bounds.zw).rgb;
-		}
-		if (is_grass) {
-			vec3 short_grass = light_color.rgb * vec3(1.06,1.15,.93) * (.96 + .08 * grain);
-			ALBEDO = mix(ALBEDO, short_grass, worked.g);
-		}
-		ALBEDO *= 1.0 - wet*(road_paint ? .16 : .42);
-		float coverage = smoothstep(.12, .92, snow_cover * snow_retention + (broad - .5) * .65);
-		coverage *= (1.0-worked.r) * (1.0-.27*worked.b) * smoothstep(0., .22, snow_cover);
-		if (roof_surface) {
-			coverage *= smoothstep(.65, .95, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
-		}
-		ALBEDO = mix(ALBEDO,vec3(.73,.81,.85) * (.90 + .10 * grain),coverage);
-		ALBEDO = road_grit_color(ALBEDO, world_position.xz, worked.b);
-		ROUGHNESS = mix(mix(mix(.92,road_paint ? .48 : .23,wet),.94,coverage),.94,worked.b);
-	}
-	"""
 	var material := ShaderMaterial.new()
-	material.shader = shader
+	material.shader = preload("res://environment/ground_finish.gdshader")
 	material.set_shader_parameter("dark_color", dark_color)
 	material.set_shader_parameter("light_color", light_color)
 	material.set_shader_parameter("frequency", frequency)

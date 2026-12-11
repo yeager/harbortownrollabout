@@ -63,23 +63,17 @@ func check_delivery() -> void:
 	indicators.advance(0.0, 0.0, false)
 	var lenses: Array[Node] = game.vehicle_model.find_children("Projector headlight*", "MeshInstance3D", true, false)
 	var roof_lenses: Array[Node] = game.vehicle_model.find_children("Roof spotlight lens*", "MeshInstance3D", true, false)
-	if lenses.size() != 2 or roof_lenses.size() != 6 or game.headlights.size() != 4:
-		printerr("Expected two projector headlights and six roof lenses with two shared beams")
+	if lenses.size() != 2 or roof_lenses.size() != 6 or game.headlights.size() != 2:
+		printerr("Expected two dipped projector beams and six auxiliary roof lenses")
 		quit(1)
 		return
 	for night in [true, false]:
 		game.time_mode = 1 if night else 0
 		game._update_daylight(0)
-		for lens: MeshInstance3D in roof_lenses:
-			if (lens.get_active_material(0).emission_energy_multiplier > 0.0) != night:
-				printerr("Roof spotlight lens did not match the time of day")
-				quit(1)
-				return
-		for beam_index in range(2, 4):
-			if game.headlights[beam_index].visible != night:
-				printerr("Roof spotlight beam did not match the time of day")
-				quit(1)
-				return
+		if game.player_high_beams.visible:
+			printerr("Auxiliary high beams must stay off during ordinary dipped lighting")
+			quit(1)
+			return
 		for i in lenses.size():
 			var lens := lenses[i] as MeshInstance3D
 			var beam: SpotLight3D = game.headlights[i]
@@ -197,6 +191,36 @@ func check_delivery() -> void:
 		game.stick_joint.rotation.x = -.60
 		game.bucket_joint.rotation.x = -.90
 		game._support_bucket()
+		if "--spill-beside-truck" in OS.get_cmdline_user_args():
+			var bed: Node3D = game.parked_tipper_gravel.get_parent_node_3d()
+			var tooth: Vector3 = game.bucket_joint.to_global(sand.TOOTH_TIP)
+			var beside := bed.to_local(tooth)
+			beside.x = 2.1
+			game.excavator.global_position += bed.to_global(beside) - tooth
+			game._move_excavator_bucket(-.01)
+			assert(sand.spills.size() == 1 and not sand.cargo.visible)
+			assert(game.tipper_load == 0 and sand.hauled == 0 and sand.delivered == 0)
+			var spill: MeshInstance3D = sand.spills[0]
+			var point := spill.global_position
+			assert(spill.is_visible_in_tree() and absf(point.y - game._surface_height(point.x, point.z)) < .001)
+			if "--capture-spill" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+				var camera := Camera3D.new()
+				game.add_child(camera)
+				camera.position = point + Vector3(3.2, 1.65, 3.2)
+				camera.look_at(point + Vector3.UP * .45)
+				camera.current = true
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg(".cache/tipper-gravel-spill.jpg")
+			assert(game.road_checkpoint.sand_spills.size() == 1)
+			game._restore_gravel_progress()
+			assert(sand.spills.size() == 1 and sand.spills[0].global_position.is_equal_approx(point))
+			tooth = game.bucket_joint.to_global(sand.TOOTH_TIP)
+			game.excavator.global_position += point - tooth
+			game._move_excavator_bucket(.01)
+			assert(sand.cargo.visible and sand.spills.is_empty() and game.tipper_load == 0)
+			print("Missed gravel fell beside the truck, survived checkpoint restore and could be collected again.")
+			game._finish_quit(false)
+			return
 		game._move_excavator_bucket(-.01)
 		assert(not sand.cargo.visible and sand.delivered == 0 and sand.hauled == 1)
 		assert(game.parked_tipper_gravel.is_visible_in_tree() and game.road_checkpoint.tipper_load == buckets)
@@ -487,9 +511,12 @@ func check_delivery() -> void:
 		quit(1)
 		return
 	game._toggle_pause()
-	# Interrupt after the gravel disappears from the raised bed, before delivery commits.
-	game._process(.55)
-	if game.tipper_gravel.visible or game.tipper_tip_elapsed <= 0.0 or game.tipper_load != buckets \
+	var partial := "--interrupt-partial-tip" in OS.get_cmdline_user_args()
+	game._process(.25 if partial else .55)
+	var saved_discharge: float = game.tipper_discharged
+	var saved_heap: Vector3 = game.tipper_dump.scale
+	if game.tipper_gravel.visible != partial or saved_discharge <= 0.0 or (saved_discharge < 1.0) != partial \
+			or game.tipper_tip_elapsed <= 0.0 or game.tipper_load != buckets or not game.tipper_dump.visible \
 			or game.tipper_stockpile != stockpile_before or game.wallet != before or not game.phone.delivery_receipts.is_empty():
 		printerr("The tip must remain pending after the visible gravel leaves the bed")
 		quit(1)
@@ -517,11 +544,20 @@ func check_delivery() -> void:
 		printerr("Restoring a tip should put the driver back at the saved stop with the gravel flow off")
 		quit(1)
 		return
-	if game.tipper_load != buckets or not game.tipper_gravel.visible or game.wallet != before or not game._at_target() \
+	if game.tipper_load != buckets or game.tipper_gravel.visible != partial or game.wallet != before or not game._at_target() \
+			or not is_equal_approx(game.tipper_discharged, saved_discharge) or not game.tipper_dump.scale.is_equal_approx(saved_heap) \
+			or not is_equal_approx(game._vehicle_payload(), 500.0 * buckets * (1.0 - saved_discharge)) \
 			or game.mission_index != 1 or game.free_drive or game.tipper_tip_elapsed != 0.0 \
 			or not is_zero_approx(game.tipper_bed.rotation.x) or not is_zero_approx(game.tipper_gate.rotation.x) \
 			or game.tipper_ram.visible or game.tipper_stockpile != stockpile_before or not game.phone.delivery_receipts.is_empty():
 		printerr("An interrupted tip lost the gravel, stop, or reward state")
+		quit(1)
+		return
+	help(game)
+	game._process(1.38)
+	if not is_equal_approx(game.tipper_discharged, saved_discharge) or game.tipper_falling_gravel.emitting \
+			or not game.tipper_dump.scale.is_equal_approx(saved_heap):
+		printerr("Restarting a tip discharged gravel that was already on the ground")
 		quit(1)
 		return
 	if not finish_gravel_delivery(game, before):
@@ -603,7 +639,8 @@ func verify_interrupted_unload(game: Node3D) -> void:
 	var buckets: int = game.tipper_load
 	var receipt_index: int = game.phone.delivery_receipts.size()
 	if game.vehicle_index != game.TIPPER or game.mission_index != 1 or buckets < 1 \
-			or not game._at_target() or not game.tipper_gravel.visible or game.tipper_falling_gravel.emitting \
+			or not game._at_target() or game.tipper_gravel.visible != (game.tipper_discharged < 1.0) \
+			or game.tipper_falling_gravel.emitting \
 			or not is_zero_approx(game.tipper_bed.rotation.x):
 		printerr("The saved tipper did not reopen loaded and ready to tip at the drop-off.")
 		quit(1)

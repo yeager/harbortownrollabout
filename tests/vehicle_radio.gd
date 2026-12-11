@@ -150,8 +150,12 @@ func check_controls() -> void:
 	game.mode = "menu"
 	game.vehicle_selector.get_child(game.FOOD_TRUCK).pressed.emit()
 	game.start_button.pressed.emit()
-	if not game.radio.playing or not game.siren_player.playing:
-		fail("Food truck must start with both radio and engine audio")
+	game.sound_on = true
+	game.speed = 3.0
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	var food_truck_motor: AudioStreamPlayer3D = game.ambulance.get_meta(&"motor_player")
+	if not game.radio.playing or not food_truck_motor.playing:
+		fail("The moving food truck must play both radio and engine audio")
 		return
 	TranslationServer.set_locale("de")
 	await process_frame
@@ -242,13 +246,16 @@ func check_controls() -> void:
 	if game.paused or game.radio.stream_paused or game.radio_track != song or game.radio.get_playback_position() < 7.0:
 		fail("Resuming should continue the same recording")
 		return
+	game.speed = 3.0
 	game.siren_button.pressed.emit()
-	if game.siren_player.playing or not game.radio.playing or game.radio_track != song:
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	if food_truck_motor.playing or not game.radio.playing or game.radio_track != song:
 		fail("Muting the engine interrupted its song")
 		return
 	game.radio_button.pressed.emit()
 	game.siren_button.pressed.emit()
-	if game.radio.playing or not game.siren_player.playing:
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	if game.radio.playing or not food_truck_motor.playing:
 		fail("Unmuting the engine changed the radio setting")
 		return
 	if game.radio_button.icon == null or not game.radio_button.is_visible_in_tree():
@@ -475,25 +482,32 @@ func check_controls() -> void:
 	game.ambulance.position = Vector3(-190, 0, 2.35)
 	game.ambulance.rotation.y = -PI * .5
 	var radio_playback: AudioStreamPlayback = game.radio.get_stream_playback()
-	var engine_playback: AudioStreamPlayback = game.siren_player.get_stream_playback()
 	var swedish_tracks: PackedStringArray = game.L10n.radio_tracks("sv")
 	game._process(1.0 / 60.0)
-	var idle_pitch: float = game.siren_player.pitch_scale
+	var tipper_motor: AudioStreamPlayer3D = game.ambulance.get_meta(&"motor_player")
+	var tipper_profile: Dictionary = game.vehicle_audio.profile(game.VEHICLE_SCENES_ALL[game.TIPPER], game.TIPPER)
+	var idle_pitch: float = game.vehicle_audio.pitch(tipper_profile, 0.0, game._vehicle_payload())
 	for pedal in ["ui_up", "ui_down"]:
 		game.speed = 0.0
 		game.release_pedal_keys = false
+		game.vehicle_audio.update(game, 1.0 / 60.0)
 		Input.action_press(pedal)
+		var engine_playback: AudioStreamPlayback
 		for frame in 90:
 			game._process(1.0 / 60.0)
-			if not game.radio.playing or not game.siren_player.playing \
-					or game.radio.get_stream_playback() != radio_playback \
-					or game.siren_player.get_stream_playback() != engine_playback:
+			if not game.radio.playing or game.radio.get_stream_playback() != radio_playback:
 				Input.action_release(pedal)
-				fail("The tipper changed or stopped its radio or engine playback")
+				fail("The tipper changed or stopped its radio playback")
+				return
+			if engine_playback == null and tipper_motor.playing:
+				engine_playback = tipper_motor.get_stream_playback()
+			elif engine_playback != null and (not tipper_motor.playing or tipper_motor.get_stream_playback() != engine_playback):
+				Input.action_release(pedal)
+				fail("The tipper changed or stopped its engine playback while moving")
 				return
 		Input.action_release(pedal)
-		if game.siren_player.pitch_scale <= idle_pitch or game.speed * (1 if pedal == "ui_up" else -1) <= .5:
-			fail("The tipper did not change engine pitch in the expected direction of travel")
+		if engine_playback == null or tipper_motor.pitch_scale <= idle_pitch or game.speed * (1 if pedal == "ui_up" else -1) <= .5:
+			fail("The tipper did not change engine pitch in the expected direction of travel (%s, speed %.2f, pitch %.2f, idle %.2f)" % [pedal, game.speed, tipper_motor.pitch_scale, idle_pitch])
 			return
 	if game.radio_track not in swedish_tracks:
 		fail("The tipper did not keep a song from the selected language")

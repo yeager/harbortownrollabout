@@ -74,6 +74,9 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 				use_existing_lens(lens, side, false, Color("#ff3030") if pattern.begins_with("Tail") else ON_COLOR)
 		return
 	var authored_lenses := {
+		"merseda_maybar.glb": ["Maybar front indicator lens*", "Maybar rear indicator lens*"],
+		"porsje_917.glb": ["917 front indicator*", "917 rear indicator*"],
+		"heavy_recovery.glb": ["Heavy front indicator lens*", "Heavy rear indicator lens*"],
 		"classic_moped.glb": ["Dakota indicator lens*"],
 		"teslo_sybertrak.glb": ["Front side amber marker*", "Rear indicator lens*"],
 		"bulldozer.glb": ["Front amber indicator*", "Rear indicator lens*"],
@@ -83,7 +86,11 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 	if authored_lenses.has(model_name):
 		for pattern in authored_lenses[model_name]:
 			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
-				use_existing_lens(lens, -1 if actor.to_local(lens.global_position).x < 0.0 else 1)
+				var center := actor.to_local(lens.to_global(lens.get_aabb().get_center()))
+				if model_name in ["heavy_recovery.glb", "porsje_917.glb", "merseda_maybar.glb"]:
+					use_existing_lens(lens, -1 if center.x < 0.0 else 1, true, ON_COLOR)
+				else:
+					use_existing_lens(lens, -1 if center.x < 0.0 else 1)
 		return
 	var taxi_rear := model.find_children("Taxi rear indicator lens*", "MeshInstance3D", true, false)
 	var taxi_front := model.find_children("Estate front amber indicator lens*", "MeshInstance3D", true, false)

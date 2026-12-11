@@ -8,6 +8,12 @@ func check_driver() -> void:
 	root.add_child(game)
 	game._on_vehicle_selected(2)
 	game._start_game()
+	if "--station-footway-only" in OS.get_cmdline_user_args():
+		if check_station_footway(game):
+			game._finish_quit(false)
+		else:
+			quit(1)
+		return
 	var station: Node3D = game.get_node("Brandstationen")
 	for sample_x in [-36.0, -23.0, -10.0]:
 		for sample_z in [7.15, 7.35]:
@@ -35,6 +41,20 @@ func check_driver() -> void:
 	game._toggle_sound()
 	var truck: Node3D = game.ambulance
 	for model in [game.vehicle_model, game.parked_cars[2]]:
+		var mounts := model.find_child("Crew seat mounts", true, false) as Node3D
+		if mounts == null or mounts.get_child_count() != 36:
+			printerr("Expected mounted plates, slide rails, risers and bolts for all four seats")
+			quit(1)
+			return
+		var floor := model.find_child("Crew cab floor", true, false) as MeshInstance3D
+		var chassis := model.find_child("Ladder chassis", true, false) as MeshInstance3D
+		var to_mounts := mounts.global_transform.affine_inverse()
+		var floor_top := ((to_mounts * floor.global_transform) * floor.get_aabb()).end.y
+		var chassis_top := ((to_mounts * chassis.global_transform) * chassis.get_aabb()).end.y
+		if floor_top - chassis_top < .01:
+			printerr("Chassis intrudes into the crew cab floor")
+			quit(1)
+			return
 		var lenses: Array[Node] = model.find_children("Pumper rear plate lamp lens*", "MeshInstance3D", true, false)
 		var plate := model.find_child("Rear registration plate", true, false) as MeshInstance3D
 		var glazed_cab := model.find_child("Fire crew cab", true, false) as MeshInstance3D
@@ -469,6 +489,12 @@ func check_pumper_bay_envelope(game, station: Node3D, truck: Node3D) -> bool:
 	var parked := to_station * bounds
 	var toward_exit := station.to_local(truck.global_position + Vector3.FORWARD * 15.0) - station.to_local(truck.global_position)
 	var swept := parked.merge(AABB(parked.position + toward_exit, parked.size))
+	var cart := station.get_node("Emergency lamp service cart") as Node3D
+	var cart_bounds: AABB = cart.transform * game._model_bounds(cart, cart)
+	var bench := station.get_node("Workshop bench right") as MeshInstance3D
+	if swept.grow(.15).intersects(cart_bounds) or (bench.transform * bench.get_aabb()).intersects(cart_bounds):
+		printerr("The lamp cart obstructs the pumper bay or clips the workbench")
+		return false
 	var side_gap := INF
 	var headroom := INF
 	var rear_gap := INF
@@ -564,7 +590,9 @@ func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 						or (lamp.material_override.emission_energy_multiplier > 0) != (mode == 1):
 					printerr("The ladder truck rear plate lamp did not follow day and night")
 					return false
-	if game.blue_light_meshes.size() != 1 or game.red_light_meshes.size() != 1 \
+	var left_roof := game.vehicle_model.find_child("FlashBlueRoofBar", true, false) as MeshInstance3D
+	var right_roof := game.vehicle_model.find_child("FlashRedRoofBar", true, false) as MeshInstance3D
+	if not left_roof or not right_roof \
 			or game.player_roof_spills.size() != 2 or not game.light_button.visible:
 		printerr("The ladder truck needs two controllable roof warning lights")
 		return false
@@ -574,11 +602,11 @@ func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 	for phase in [0.0, .5]:
 		game.light_phase = phase
 		game._update_emergency_lights()
-		if game.blue_light_meshes[0].visible != (phase == 0.0) or game.red_light_meshes[0].visible != (phase != 0.0):
+		if left_roof.visible != (phase == 0.0) or right_roof.visible != (phase != 0.0):
 			printerr("The ladder truck roof lenses did not alternate")
 			return false
 	game._toggle_lights()
-	if game.blue_light_meshes[0].visible or game.red_light_meshes[0].visible:
+	if left_roof.visible or right_roof.visible:
 		printerr("The ladder truck warning lights did not switch off")
 		return false
 	var wheel_angles: Array[float] = []
@@ -746,3 +774,33 @@ func overlaps_visible_traffic(game) -> bool:
 				game._traffic_bounds(item), extent, game.ambulance.basis) > 0.0:
 			return true
 	return false
+
+func check_station_footway(game: Node3D) -> bool:
+	game._change_seat()
+	game.set_process(false)
+	var player: Node3D = game.walker
+	player.position = Vector3(-23.0, game._foot_height(-23.0, 8.3), 8.3)
+	var largest_step := 0.0
+	for leg in range(2):
+		player.rotation.y = 0.0 if leg == 0 else -PI * .5
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for tick in 780:
+			var before := player.position
+			game._walk(1.0 / 60.0)
+			largest_step = maxf(largest_step, absf(player.position.y - before.y))
+			if not game._on_foot_clear(player.position):
+				Input.action_release("ui_up")
+				printerr("Blocked fire station footway at ", player.position)
+				return false
+			if (leg == 0 and player.position.z <= 6.35) or (leg == 1 and player.position.x >= -5.2):
+				break
+		Input.action_release("ui_up")
+		if (leg == 0 and player.position.z > 6.35) or (leg == 1 and player.position.x < -5.2):
+			printerr("Could not reach the fire station footway or corner: ", player.position)
+			return false
+	if largest_step > .025:
+		printerr("Unexpected step in the fire station approach: ", largest_step)
+		return false
+	print("Walked from the fire station apron to the eastern corner; maximum vertical step %.3f m." % largest_step)
+	return true

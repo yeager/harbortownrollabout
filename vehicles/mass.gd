@@ -1,19 +1,27 @@
 extends RefCounted
 ## Approximate operating masses in kg, including the rider on two-wheelers.
 const KG := {
+	"hooklift_truck":11500.0,
+	"porsje_917": 850,
+	"merseda_maybar": 2400,
+	"heavy_recovery": 28000,
 	"chevray_g20": 2250,
 	"teslo_sybertrak": 3000,
 	"foord_t": 650, "aventaro": 1650, "porsje_911_turbo86": 1335, "willis_jip": 1110, "bentli_continentale": 2245, "adrio_matrex": 3500, "viarello_huntsman": 440, "peterbild_379": 16400,
 	"ambulance": 4100, "polisbil": 1820, "brandbil": 16500, "luxury_suv": 2475,
 	"taxi": 1740, "bargare": 7200, "sport_sedan": 1250, "classic_estate": 1380,
 	"classic_fastback": 970, "electric_sedan": 2160, "city_bus": 13200, "snowmobile": 320,
-	"police_suv": 2110, "doctor_suv": 2350, "track_coupe": 1480, "ice_cream_van": 3350,
+	"police_suv": 2110, "track_coupe": 1480, "ice_cream_van": 3350,
+	"police_motorcycle": 345, "doctor_suv": 2280,
 	"compact_convertible": 1370, "classic_moped": 115, "monster_truck": 5400,
 	"a_traktor": 1530, "raggarbil": 1930, "wheel_loader": 19800,
 	"farm_tractor": 6800, "food_truck_road": 4650, "ride_on_mower": 295,
 	"shopping_trike": 185, "refuse_truck": 14200, "traffic_suv_blue": 2450, "traffic_suv_silver": 2450,
 	"cyklist": 88, "dam_pickup": 2870, "rally_coupe": 1290, "multum": 1370, "vovlo_434": 1090, "family_estate": 1710, "tipper": 12400, "bulldozer": 18900, "gullwing": 1620, "asphalt_paver": 16800, "concrete_mixer": 14700, "ladder_truck": 24500, "work_vehicle_yard": 27500, "street_sweeper": 2700,
 }
+# Indices are persistent vehicle IDs; shared procedural scenes have distinct masses.
+const ROAD_VARIANT_KG := {38:13200.0,39:16400.0,40:8900.0,41:14000.0,42:31000.0,58:11500.0}
+
 const EXCAVATOR_KG := 92000.0
 const TRAM_KG := 42000.0
 const LAUNCH_KG := 850.0
@@ -23,6 +31,10 @@ const PATROL_HELICOPTER_KG := 3200.0
 
 static func for_model(path: String) -> float:
 	return KG[path.get_file().get_basename()]
+
+static func for_road_vehicle(path: String, index: int) -> float:
+	if index==52: return for_model(path)+3100.0
+	return ROAD_VARIANT_KG.get(index,for_model(path))
 
 ## Larger vehicles have larger engines and brakes. Payload adds inertia only.
 static func road_response(empty_kg: float, load_kg := 0.0) -> float:

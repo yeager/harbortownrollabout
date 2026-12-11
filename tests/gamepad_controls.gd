@@ -181,6 +181,20 @@ func check_watercraft_and_tram(game) -> bool:
 	game.start_button.pressed.emit()
 	if not game.boating:
 		return false
+	button(JOY_BUTTON_Y)
+	if not game.boat_cab_view or not game.camera_button.text.ends_with(" · Y"):
+		printerr("Y must select the helm camera and update the controller hint")
+		return false
+	axis(JOY_AXIS_RIGHT_X, .8)
+	game._process(1.0 / 60.0)
+	axis(JOY_AXIS_RIGHT_X, 0)
+	if is_zero_approx(game.cockpit_look.x):
+		printerr("The right stick must turn the helm camera")
+		return false
+	button(JOY_BUTTON_Y)
+	if game.boat_cab_view or not game.cockpit_look.is_zero_approx():
+		printerr("Y must restore the chase camera and clear helm look")
+		return false
 	var berth: Transform3D = game.launch.transform
 	if not game._gamepad_control_hint().contains("X"):
 		printerr("Motorboat at the pier must show the disembark button")

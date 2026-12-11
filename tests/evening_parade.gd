@@ -26,13 +26,28 @@ func verify() -> void:
 		game.horn.stop()
 		game._honk()
 	assert(parade.heard.size() == 3 and game.phone.parade_alternative.visible)
+	game.time_mode = 0
+	game.weather.cloud_cover = 0.0
+	game._update_daylight(0.0)
 	var day_setting: int = game.time_mode
+	var daylight: float = game.city_sun.light_energy
+	var day_angle: Vector3 = game.city_sun.rotation
+	assert(is_equal_approx(daylight, .73))
 	var regular_cars: int = game.tram.road_cars.size()
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	assert(game.idle_camera_active)
 	game.phone.parade_primary.pressed.emit()
+	game._update_camera(1.0 / 60.0)
+	assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0,
+		"The parade view must end the previous idle orbit")
 	assert(parade.playing() and parade.cars.size() == 3 and not parade.arms.is_empty())
 	var first: Node3D = parade.cars[0].actor
 	assert(first.find_children("Parade garland bulb*", "MeshInstance3D", true, false).size() == 30)
 	assert(game.last_night > .99 and not game._world_controls_available())
+	assert(is_equal_approx(game.city_sun.light_energy, .17), "The parade must override the sun in fixed daylight")
+	assert(not game.city_sun.rotation.is_equal_approx(day_angle))
 	var arm: Node3D = parade.arms[0].node
 	var rest := arm.rotation
 	for frame in 4800:
@@ -49,6 +64,13 @@ func verify() -> void:
 			break
 	assert(not parade.playing() and game.tram.road_cars.size() == regular_cars)
 	assert(arm.rotation.is_equal_approx(rest) and game.time_mode == day_setting)
+	assert(is_equal_approx(game.city_sun.light_energy, daylight) and game.city_sun.rotation.is_equal_approx(day_angle),
+		"Finishing the parade must restore the fixed daylight")
+	game._update_camera(0.0)
+	game._update_camera(20.0)
+	assert(not game.idle_camera_active, "The parade must not accumulate idle time")
+	game._update_camera(.1)
+	assert(game.idle_camera_active)
 	game.phone.parade_alternative.pressed.emit()
 	assert(parade.playing() and parade.cars[0].model.scene_file_path == game.VEHICLE_SCENES_ALL[game.ICE_CREAM])
 	game.phone.parade_primary.pressed.emit()

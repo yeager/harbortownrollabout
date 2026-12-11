@@ -3,10 +3,12 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+from build_camping_models import unwrap_body
 
 v.clear_scene()
 root = bpy.data.objects.new("Voksmark Passaro", None)
@@ -1114,6 +1116,19 @@ for y,width in ((-.955,.733),(-.830,.756),(-.560,.766),(-.400,.768),(-.32,.770))
     ])
 v.profile_loft("Windscreen lower dash cover",dash_sections,dash_top,root)
 
+# Recess the footwells after sampling the original dashboard mounting surface.
+footwell = box("Passenger footwell cutter", (0, .43, .605),
+              (1.386, 2.26, .610), v.DARK, .034)
+bpy.context.view_layer.objects.active = footwell
+for modifier in list(footwell.modifiers):
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+bpy.context.view_layer.objects.active = body
+footwell_cut = body.modifiers.new("Passenger footwell recess", "BOOLEAN")
+footwell_cut.material_mode = "TRANSFER"
+footwell_cut.object = footwell
+bpy.ops.object.modifier_apply(modifier=footwell_cut.name)
+bpy.data.objects.remove(footwell, do_unlink=True)
+
 # The opening cuts into the painted shell behind the surrounding trim.
 intake_cutter = v.profile_loft("Lower intake opening tool", [
     [front_bumper_point(x,bottom+(top-bottom)*height,reveal)
@@ -1216,6 +1231,31 @@ box("Selector grip inlay", (0, -.066, .940), (.046, .042, .008), wheel_finish, .
 box("Parking brake switch", (-.081, .105, .772), (.049, .074, .028), v.BLACK, .008)
 box("Centre armrest", (0, .575, .803), (.242, .282, .126), v.DARK, .035)
 
+# The rear outlets face the passengers below the back edge of the armrest.
+vent_trim = v.material("Rear ventilation piano black", (.028, .031, .035), .08, .42)
+box("Rear ventilation console housing", (0, .693, .753),
+    (.231, .244, .211), dash_top, .034)
+box("Rear ventilation fascia", (0, .812, .771),
+    (.204, .023, .149), vent_trim, .011)
+box("Rear ventilation recess", (0, .825, .806),
+    (.184, .007, .063), v.BLACK, .003)
+box("Rear ventilation centre divider", (0, .835, .807),
+    (.010, .025, .060), vent_trim, .003)
+for side in (-1, 1):
+    for height in (.787, .801, .815, .829):
+        slat = box("Rear ventilation louvre", (side*.048, .834, height),
+                   (.079, .020, .006), v.DARK, .0015)
+        slat.rotation_euler.x = -.20
+    box("Rear ventilation adjustment tab", (side*.047, .848, .804),
+        (.024, .012, .012), wheel_finish, .003)
+    box("Rear ventilation temperature key", (side*.061, .831, .727),
+        (.023, .012, .018), vent_trim, .004)
+box("Rear ventilation control display", (0, .831, .735),
+    (.066, .008, .027), v.BLACK, .002)
+for part in root.children:
+    if part.name.startswith("Rear ventilation "):
+        part.location.y -= .035
+
 door_trim = v.material("Door trim charcoal", (.037, .046, .053), .02, .68)
 door_insert = v.material("Soft door bolster", (.057, .065, .073), .02, .82)
 for side in (-1, 1):
@@ -1246,6 +1286,41 @@ for side in (-1, 1):
 
 rear_cloth = v.material("Rear seat woven fabric", (.072, .086, .100), 0, .91)
 rear_bolster = v.material("Rear seat side trim", (.032, .041, .049), 0, .75)
+# The dark cloth inserts are framed by separate padded bolsters.
+box("Passenger compartment carpet", (0, .433, .311), (1.36, 2.20, .026), rear_bolster)
+front_seat_slide = -.085
+for x in (-.43, .43):
+    for rail_x in (x-.145, x+.145):
+        box("Front seat rail", (rail_x, .262 + front_seat_slide, .349), (.042, .49, .054), v.DARK)
+    box("Front seat pedestal", (x, .272 + front_seat_slide, .428), (.342, .375, .138), v.DARK, .036)
+    box("Front seat cushion shell", (x, .247 + front_seat_slide, .535), (.461, .470, .120), rear_bolster, .056)
+    box("Front seat cushion insert", (x, .239 + front_seat_slide, .593), (.314, .404, .040), rear_cloth, .019)
+    for side in (-1, 1):
+        bolster = box("Front seat thigh bolster", (x+side*.176, .257 + front_seat_slide, .592),
+                      (.094, .421 + front_seat_slide, .086), rear_bolster, .038)
+        bolster.rotation_euler.z = side*.07
+    back = box("Front seat reclining shell", (x, .485 + front_seat_slide, .825),
+               (.440, .122, .514), rear_bolster, .052)
+    back.rotation_euler.x = -.20
+    insert = box("Front seat back cloth insert", (x, .421 + front_seat_slide, .827),
+                 (.305, .041, .409), rear_cloth, .017)
+    insert.rotation_euler.x = -.20
+    for side in (-1, 1):
+        flank = box("Front seat back side support", (x+side*.172, .426 + front_seat_slide, .833),
+                    (.082, .075, .376), rear_bolster, .029)
+        flank.rotation_euler.x = -.20
+        post_x = x+side*.058
+        post = v.cylinder("Front head restraint post", (post_x, .541 + front_seat_slide, 1.096),
+                          .008, .097, wheel_finish, False, 16, root)
+        post.rotation_euler.x = -.126
+    box("Front head restraint", (x, .545 + front_seat_slide, 1.197), (.232, .113, .145), rear_bolster, .040)
+
+for x, width in ((.365, .078), (.490, .061)):
+    pedal = box("Rubber pedal face", (x, -.536, .407), (width, .031, .105), v.RUBBER, .009)
+    pedal.rotation_euler.x = -.37
+    arm = v.cylinder("Pedal arm", (x, -.5655, .516), .010, .193, v.DARK, False, 16, root)
+    arm.rotation_euler.x = .215
+
 box("Rear bench foam base", (0, 1.083, .588), (1.300, .491, .114), rear_bolster, .048)
 for seat_x, width in ((-.433, .384), (0, .408), (.433, .384)):
     box("Rear bench cushion insert", (seat_x, 1.088, .643), (width, .401, .062), rear_cloth, .024)
@@ -1293,6 +1368,14 @@ box("Retractable luggage cover cassette", (0, 1.529, .997), (1.118, .084, .065),
 box("Partly extended luggage cover", (0, 1.676, .994), (1.081, .245, .012), load_carpet, .006)
 box("Luggage cover pull bar", (0, 1.801, .996), (1.111, .033, .023), v.DARK, .008)
 box("Luggage cover grip", (0, 1.811, 1.006), (.134, .057, .014), wheel_finish, .007)
+
+# Boolean cuts can leave short edges and collapsed UV loops on the painted shell.
+body_mesh = bmesh.new()
+body_mesh.from_mesh(body.data)
+bmesh.ops.dissolve_degenerate(body_mesh, dist=.0001, edges=list(body_mesh.edges))
+body_mesh.to_mesh(body.data)
+body_mesh.free()
+unwrap_body(body)
 
 v.export_vehicle(root,"family_estate.glb")
 bpy.context.preferences.filepaths.save_version=0

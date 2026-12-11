@@ -1,9 +1,13 @@
 extends Control
 
 signal picked(index: int)
+signal zoom_changed(level: int)
 
 const MAP_BOUNDS := Rect2(-678, -94, 858, 201)
 const AERIAL_IMAGE := "res://environment/town-map-aerial.jpg"
+const ZOOM_LEVELS := [1.0, 1.5, 2.0]
+var zoom_level := 0
+var zoom_focus := Vector2.ZERO
 var player := Vector2.ZERO
 var player_heading := Vector2.ZERO
 var player_layer := Control.new()
@@ -24,6 +28,30 @@ var water_extension := Rect2()
 
 var touch_dialog: AcceptDialog
 var close_finger := -1
+
+func set_zoom(level: int) -> void:
+	var next := clampi(level, 0, ZOOM_LEVELS.size() - 1)
+	if next == zoom_level:
+		return
+	if zoom_level == 0:
+		zoom_focus = player
+	zoom_level = next
+	_position_pins()
+	zoom_changed.emit(zoom_level)
+
+func _gui_input(event: InputEvent) -> void:
+	if zoom_level == 0:
+		return
+	var delta := Vector2.ZERO
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		delta = event.relative
+	elif event is InputEventScreenDrag:
+		delta = event.relative
+	if not delta.is_zero_approx():
+		zoom_focus = (zoom_focus - delta * MAP_BOUNDS.size / _aerial_rect().size).clamp(
+			MAP_BOUNDS.position, MAP_BOUNDS.end)
+		_position_pins()
+		accept_event()
 
 func enable_touch_close(dialog: AcceptDialog) -> void:
 	touch_dialog = dialog
@@ -50,8 +78,12 @@ func plot(point: Vector2) -> Vector2:
 func _aerial_rect() -> Rect2:
 	var available := (size - Vector2(44, 44)).max(Vector2.ONE)
 	var map_scale := minf(available.x / MAP_BOUNDS.size.x, available.y / MAP_BOUNDS.size.y)
-	var dimensions := MAP_BOUNDS.size * map_scale
-	return Rect2((size - dimensions) * .5, dimensions)
+	var dimensions := MAP_BOUNDS.size * map_scale * float(ZOOM_LEVELS[zoom_level])
+	var center := (size - dimensions) * .5
+	if zoom_level > 0:
+		var focused := size * .5 - (zoom_focus - MAP_BOUNDS.position) * dimensions / MAP_BOUNDS.size
+		center = focused.clamp((size - dimensions).min(center), center.max(Vector2.ZERO))
+	return Rect2(center, dimensions)
 
 func pin_number(index: int) -> int:
 	return 0 if index == 9 else index+1
@@ -62,6 +94,7 @@ func configure(route, landmarks: PackedVector3Array, captions: Array) -> void:
 	if ResourceLoader.exists(AERIAL_IMAGE, "Texture2D"):
 		aerial_texture = load(AERIAL_IMAGE)
 	custom_minimum_size = Vector2(670, 285)
+	clip_contents = true
 	for i in stops.size():
 		var pin := Button.new()
 		pin.toggle_mode = true
@@ -84,7 +117,11 @@ func _position_pins() -> void:
 		placed.append(Rect2(plot(patrol_goal) - Vector2(10,10), Vector2(20,20)))
 	for i in stops.size():
 		var pin := get_child(i) as Button
-		var desired := plot(Vector2(stops[i].x,stops[i].z)) - pin.size*.5
+		var anchor := plot(Vector2(stops[i].x,stops[i].z))
+		pin.visible = zoom_level == 0 or Rect2(Vector2.ZERO, size).has_point(anchor)
+		if not pin.visible:
+			continue
+		var desired := anchor - pin.size*.5
 		var candidates := [desired]
 		for rect in placed:
 			candidates.append(Vector2(rect.position.x - pin.size.x - 3, desired.y))
@@ -130,6 +167,8 @@ func _draw() -> void:
 		draw_polyline(points,Color("#ffd369"),3.5,true)
 	for i in stops.size():
 		var pin := get_child(i) as Button
+		if not pin.visible:
+			continue
 		var anchor := plot(Vector2(stops[i].x,stops[i].z))
 		if not pin.get_rect().has_point(anchor):
 			var tint := Color("#ffd369") if pin.button_pressed else Color("#90ada5")

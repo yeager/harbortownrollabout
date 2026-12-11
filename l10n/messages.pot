@@ -482,6 +482,9 @@ msgstr ""
 msgid "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
 msgstr ""
 
+msgid "Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse."
+msgstr ""
+
 msgid "Start boating"
 msgstr ""
 
@@ -798,6 +801,9 @@ msgid "Could you pick up a cinnamon bun? Your dad bought cinnamon and a bun sepa
 msgstr ""
 
 msgid "Find clear ground to unfold the scooter."
+msgstr ""
+
+msgid "Fold the scooter before using the sidewalk."
 msgstr ""
 
 msgid "Fold scooter · F"
@@ -1244,8 +1250,6 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-msgid "We don’t go to Ekerö"
-msgstr ""
 
 msgid "Current jobs"
 msgstr ""
@@ -1295,6 +1299,10 @@ msgstr ""
 
 #, c-format
 msgid "%d km/h"
+msgstr ""
+
+#, c-format
+msgid "%d kn"
 msgstr ""
 
 msgid "Hold the left or right mouse button and move the mouse sideways to steer."
@@ -2490,6 +2498,12 @@ msgstr ""
 msgid "Snow clearing lane"
 msgstr ""
 
+msgid "Clear the snowy construction exit with the blade."
+msgstr ""
+
+msgid "Construction exit cleared."
+msgstr ""
+
 msgid "Snow clearing complete."
 msgstr ""
 
@@ -2785,67 +2799,50 @@ msgstr ""
 msgid "Sjöstaden Garage"
 msgstr ""
 
-msgid "3D resolution"
+#: environment/heavy_recovery.gd
+msgid "Volva Bargo 840 heavy recovery"
 msgstr ""
 
-msgid "Edge smoothing (MSAA)"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down bus."
 msgstr ""
 
-msgid "Post-process smoothing"
+#: environment/heavy_recovery.gd
+msgid "Bring the bus to the recovery yard."
 msgstr ""
 
-msgid "Texture filtering"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down truck."
 msgstr ""
 
-msgid "Frame rate limit"
+#: environment/heavy_recovery.gd
+msgid "Bring the truck to the recovery yard."
 msgstr ""
 
-msgid "Vertical sync (V-Sync)"
+#: environment/heavy_recovery.gd
+msgid "Both heavy vehicles are safely home!"
 msgstr ""
 
-msgid "Sun shadows"
+#: environment/heavy_recovery.gd
+msgid "The underlift is working. Please wait."
 msgstr ""
 
-msgid "Light glow"
+#: environment/heavy_recovery.gd
+msgid "Heavy vehicle delivered. Thank you!"
 msgstr ""
 
-msgid "Contact shadows (SSAO)"
+#: environment/heavy_recovery.gd
+msgid "The recovery bay is blocked. Move a little and try again."
 msgstr ""
 
-msgid "Graphics default"
+msgid "Flash headlights · L"
 msgstr ""
 
-msgid "Reset graphics details"
+#: scripts/main.gd
+msgid "Porsje 917"
 msgstr ""
 
-msgid "Unlimited"
-msgstr ""
-
-msgid "On"
-msgstr ""
-
-msgid "%d FPS"
-msgstr ""
-
-msgid "%d%%"
-msgstr ""
-
-msgid "Forward+ · AMD FSR 2.2"
-msgstr ""
-
-msgid "NVIDIA DLSS"
-msgstr ""
-
-msgid "Forward+"
-msgstr ""
-
-msgid "FXAA"
-msgstr ""
-
-msgid "SMAA"
-msgstr ""
-
-msgid "TAA"
+msgid "Merseda Maybar S 680"
 msgstr ""
 
 msgid "Bucket truck"
@@ -2905,29 +2902,300 @@ msgstr ""
 msgid "Harbor Town"
 msgstr ""
 
-msgid "Emergency doctor car"
+msgid "3D resolution"
 msgstr ""
 
-msgid "Container truck"
+msgid "Adaptive graphics"
 msgstr ""
 
-msgid "Take a container job"
+msgid "Edge smoothing (MSAA)"
 msgstr ""
 
-msgid "Drive to the container pickup bay"
+msgid "Post-process smoothing"
 msgstr ""
 
-msgid "Drive to the container delivery bay"
+msgid "Texture filtering"
 msgstr ""
 
-msgid "Load container"
+msgid "Frame rate limit"
 msgstr ""
 
-msgid "Unload container"
+msgid "Vertical sync (V-Sync)"
 msgstr ""
 
-msgid "Container delivered!"
+msgid "Sun shadows"
+msgstr ""
+
+msgid "Short range"
+msgstr ""
+
+msgid "Hide objects behind buildings"
+msgstr ""
+
+msgid "Model detail"
+msgstr ""
+
+msgid "Sky reflections"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "Light glow"
+msgstr ""
+
+msgid "Contact shadows (SSAO)"
+msgstr ""
+
+msgid "Graphics default"
+msgstr ""
+
+msgid "Hide distant parked vehicles"
+msgstr ""
+
+msgid "Use performance settings"
+msgstr ""
+
+msgid "Reset graphics details"
+msgstr ""
+
+msgid "Unlimited"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "%d FPS"
+msgstr ""
+
+msgid "%d%%"
+msgstr ""
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr ""
+
+msgid "NVIDIA DLSS"
+msgstr ""
+
+msgid "Forward+"
+msgstr ""
+
+msgid "FXAA"
+msgstr ""
+
+msgid "SMAA"
+msgstr ""
+
+msgid "TAA"
 msgstr ""
 
 msgid "No addresses found"
+msgstr ""
+
+msgid "Back up to the marker and stop to load."
+msgstr ""
+
+msgid "Drive straight to the next marker and stop."
+msgstr ""
+
+msgid "Container delivered."
+msgstr ""
+
+msgid "Moving the container. Stay stopped."
+msgstr ""
+
+msgid "Clear the loading area first."
+msgstr ""
+
+msgid "The loading area needs level ground."
+msgstr ""
+
+#, c-format
+msgid "%d RPM"
+msgstr ""
+
+msgid "×1000 r/min"
+msgstr ""
+
+msgid "km/h"
+msgstr ""
+
+msgid "QUARTZ"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Mill the marked asphalt strip."
+msgstr ""
+
+msgid "Mow 80% of the picnic meadow."
+msgstr ""
+
+msgid "Plough the snowy road to school."
+msgstr ""
+
+msgid "Raise the bucket"
+msgstr ""
+
+msgid "Lower the bucket"
+msgstr ""
+
+msgid "Scoop gravel at the stockpile."
+msgstr ""
+
+msgid "Unload gravel onto the loading deck."
+msgstr ""
+
+msgid "Wheel loader gravel delivered."
+msgstr ""
+
+msgid "Limit distant parked vehicle shadows"
+msgstr ""
+
+msgid "Load both pallets into the trailer"
+msgstr ""
+
+msgid "Deliver medical supplies to the clinic"
+msgstr ""
+
+msgid "Deliver marine equipment to the marina"
+msgstr ""
+
+msgid "Trailer freight loaded."
+msgstr ""
+
+msgid "Medical supplies delivered."
+msgstr ""
+
+msgid "Marine equipment delivered."
+msgstr ""
+
+msgid "Return to your freight truck"
+msgstr ""
+
+msgid "Park the motorhome and caravan at the campsite"
+msgstr ""
+
+msgid "The motorhome and caravan are parked at the campsite."
+msgstr ""
+
+msgid "Campsite"
+msgstr ""
+
+msgid "Return to your motorhome"
+msgstr ""
+
+msgid "Pick up the limousine guest at the square"
+msgstr ""
+
+msgid "Drop off the limousine guest at the marina"
+msgstr ""
+
+msgid "The limousine guest arrived at the marina."
+msgstr ""
+
+msgid "Return to your limousine"
+msgstr ""
+
+msgid "Reach 25 km/h at the first marker"
+msgstr ""
+
+msgid "Brake and stop at the second marker"
+msgstr ""
+
+msgid "Start the track test"
+msgstr ""
+
+msgid "Restart the track test"
+msgstr ""
+
+msgid "Acceleration and braking test complete."
+msgstr ""
+
+msgid "Park in the charging bay at Harbor Fuel"
+msgstr ""
+
+msgid "EV charging"
+msgstr ""
+
+msgid "Charging complete at Harbor Fuel."
+msgstr ""
+
+msgid "Charging. Stay parked."
+msgstr ""
+
+msgid "Traffic headlight range"
+msgstr ""
+
+msgid "View distance"
+msgstr ""
+
+#, c-format
+msgid "%d m"
+msgstr ""
+
+msgid "Police motorcycle"
+msgstr ""
+
+msgid "Check the speed signs at the square"
+msgstr ""
+
+msgid "Check that the clinic access lane is clear"
+msgstr ""
+
+msgid "Check the cycle crossing at the marina"
+msgstr ""
+
+msgid "Audio credits"
+msgstr ""
+
+msgid "Respond to the medical call at the square"
+msgstr ""
+
+msgid "Report the assessment to the clinic"
+msgstr ""
+
+msgid "Check the first-aid station at the marina"
+msgstr ""
+
+msgid "Medical team arrived at the square."
+msgstr ""
+
+msgid "Assessment reported to the clinic."
+msgstr ""
+
+msgid "Marina first-aid station checked."
+msgstr ""
+
+msgid "The ambulance is on its way. Stay near the square."
+msgstr ""
+
+msgid "The ambulance has arrived. Confirm the handover."
+msgstr ""
+
+#. About dialog
+msgid "Created by Daniel Nylander"
+msgstr ""
+
+#. About dialog
+msgid "A town to explore at your own pace"
+msgstr ""
+
+#. About dialog
+msgid "Behind the game"
+msgstr ""
+
+#. About dialog
+msgid "About Daniel"
+msgstr ""
+
+#. About dialog
+msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
 msgstr ""

@@ -128,6 +128,12 @@ def open_cab_panel(outline, depth):
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
+# Form the footwell and cabin void while retaining the outer bonnet, pillars and roof.
+open_cab_panel([
+    (-.88, -1.84, .811), (-.88, -.54, .811),
+    (-.88, -.54, 2.26), (-.88, -1.27, 2.26),
+], (1.76, 0, 0))
+
 # The windscreen follows both halves of the crowned steel cab surface.
 windscreen = [
     (0,-2.017,1.568),(.708,-2.017,1.534),(.688,-1.286,2.431),
@@ -450,5 +456,6 @@ for y in (.91,1.59):
     box("Serving shelf wall bracket", (1.076,y,.888), (.036,.070,.117), v.DARK,.007)
     support = box("Serving shelf angled brace", (1.137,y,.906), (.145,.036,.028), v.METAL,.007)
     support.rotation_euler.y = -.54
+v.unwrap_ambulance_cab_shell(cab)
 v.export_vehicle(root, "ice_cream_van.glb")
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR) / "IceCreamVan.blend"))

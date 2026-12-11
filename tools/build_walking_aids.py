@@ -347,7 +347,17 @@ def build(pram):
             bar((side*.238,.69,.49),(side*.172,.71,.35),.014,DARK)
             bar((side*.23,.89,.54),(side*.172,.87,.35),.014,DARK)
             pad("Basket side hem", (side*.176,.791,.354), (.026,.38,.034), binding,.011)
-        pad("Basket cradle", (0,.791,.304), (.372,.39,.100), basket,.043)
+        pad("Basket cradle", (0,.791,.267), (.342,.352,.026), basket,.011)
+        for side in (-1, 1):
+            wall_rings = []
+            end_rings = []
+            for z, half_width, half_length in ((.274,.161,.169),(.305,.168,.176),(.351,.176,.184)):
+                wall_rings.append([(side*half_width+u*.008,.791+v*half_length,z)
+                                   for u, v in ((-1,-1),(1,-1),(1,1),(-1,1))])
+                end_rings.append([(u*half_width,.791+side*half_length+v*.008,z)
+                                  for u, v in ((-1,-1),(1,-1),(1,1),(-1,1))])
+            profile_loft("Basket mesh side", wall_rings, basket, root, unwrap=True)
+            profile_loft("Basket mesh end", end_rings, basket, root, unwrap=True)
         for y in (.607,.975):
             pad("Basket end hem",(0,y,.354),(.34,.026,.034),binding,.011)
         for y in (.388,1.091):

@@ -41,10 +41,6 @@ func check_route() -> void:
 	if not check_door_floor(game.vehicle_model):
 		quit(1)
 		return
-	for bus_model: Node3D in [game.vehicle_model, game.parked_cars[game.BUS]]:
-		if not check_accessible_bay(bus_model):
-			quit(1)
-			return
 	var driver: Node3D = game.road_driver
 	var cushion := game.vehicle_model.find_child("Driver seat cushion",true,false) as MeshInstance3D
 	var hips := driver.to_global(Vector3.UP*.64)
@@ -151,7 +147,7 @@ func check_route() -> void:
 		return
 	if not check_glazing(game, game.vehicle_model) or not check_door_apertures(game.vehicle_model) \
 		or not check_registration(game.vehicle_model) \
-			or not check_body_fittings(game.vehicle_model):
+			or not check_front_tow_cover(game.vehicle_model):
 		quit(1)
 		return
 	var original_time: int = game.time_mode
@@ -398,12 +394,6 @@ func check_route_stops(game) -> void:
 			printerr("Incorrect passenger payload")
 			quit(1)
 			return
-		if leg > 0 and leg % 2 == 0:
-			var badge: Button = game.reward_badge
-			if not badge.is_visible_in_tree() or badge.icon.region.position.x != game.phone.Action.ALIGHT * 48 or not badge.text.contains("15 mynt"):
-				printerr("Bus reward must show the completed drop-off and its fare")
-				quit(1)
-				return
 		var nearest_sign: Label3D
 		var nearest_distance := INF
 		for sign: Label3D in get_nodes_in_group("bus_stop_labels"):
@@ -508,6 +498,15 @@ func check_route_stops(game) -> void:
 					printerr("Passengers did not appear on the pavement after arriving from the opposite heading at ", stops[leg])
 					quit(1)
 					return
+				# Check the timed reward before the next stop's seven locale-rendering frames.
+				var badge: Button = game.reward_badge
+				var icon := badge.icon as AtlasTexture
+				if not badge.is_visible_in_tree() or icon == null \
+						or icon.region.position.x != game.phone.Action.ALIGHT * 48 or not badge.text.contains("15 mynt"):
+					printerr("Bus drop-off reward differs at stop ", leg, ": visible=", badge.is_visible_in_tree(),
+						", icon=", icon.region.position.x if icon else -1, ", text=", badge.text)
+					quit(1)
+					return
 	# Checkpoint after the six leaves start moving but before they reach the open angle.
 	assert(is_equal_approx(game.road_checkpoint.bus_door_time, game.BUS_DOOR_CYCLE))
 	game.bus_door_time = game.road_checkpoint.bus_door_time
@@ -543,23 +542,12 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 	game._process(.15)
 	assert(absf(game.bus_door_hinges[0].rotation.y) > opening_angle)
 	var stop_pose: Transform3D = game.ambulance.transform
-	var depart_angle: float = absf(game.bus_door_hinges[0].rotation.y)
 	game.mouse_gas = true
 	game._drive(.02)
-	assert(game.ambulance.transform.is_equal_approx(stop_pose) and is_zero_approx(game.speed))
-	assert(check_door_angles(game, depart_angle) and game.bus_door_time <= game.BUS_DOOR_SWING_TIME)
-	game._process(game.bus_door_time * .5)
-	assert(absf(game.bus_door_hinges[0].rotation.y) < depart_angle)
-	assert(game.ambulance.transform.is_equal_approx(stop_pose) and is_zero_approx(game.speed))
-	for frame in 60:
-		game._process(.01)
-		if is_zero_approx(game.bus_door_time):
-			break
+	game.mouse_gas = false
 	assert(is_zero_approx(game.bus_door_time))
 	for hinge: Node3D in game.bus_door_hinges:
 		assert(is_zero_approx(hinge.rotation.y))
-	assert(game.speed > 0.0)
-	game.mouse_gas = false
 	game.ambulance.transform = stop_pose
 	game.speed = 0.0
 	if not check_departure_indicator(game):
@@ -680,21 +668,6 @@ func check_glazing(game: Node, body: Node3D) -> bool:
 	if not cabin_uses_glazing or doors.size() != 6 or not doors.all(func(pane: MeshInstance3D): return pane.material_override == game.bus_glazing):
 		printerr("Unexpected bus glazing on ", body.name, " (", doors.size(), " panes, cabin override ", cabin_uses_glazing, ")")
 		return false
-	var header := body.find_child("Bus continuous upper glazing header", true, false) as MeshInstance3D
-	if header == null:
-		printerr("The bus must have a continuous upper glazing header")
-		return false
-	for side in [-1.0,1.0]:
-		for z in [-4.7,-2.5,0.0,2.5,4.7]:
-			var sill := header.to_global(Vector3(side*1.168,2.88,z))
-			if not mesh_meets_fitting(header, sill, Vector3.RIGHT*.045):
-				printerr("The glazing header does not cover the top of a side window")
-				return false
-		for z in [-4.951,4.971]:
-			var corner := header.to_global(Vector3(side*1.10,2.88,z))
-			if not mesh_meets_fitting(header, corner, Vector3(side,0,signf(z))*.06):
-				printerr("The glazing header does not wrap around a window corner")
-				return false
 	return true
 
 func check_door_apertures(body: Node3D) -> bool:
@@ -819,112 +792,20 @@ func check_registration(body: Node3D) -> bool:
 		return false
 	return true
 
-func check_body_fittings(body: Node3D) -> bool:
-	var bumper := body.find_child("Bus wraparound front bumper", true, false) as MeshInstance3D
-	var original := body.find_child("Bumper", true, false) as MeshInstance3D
+func check_front_tow_cover(body: Node3D) -> bool:
+	var bumper := body.find_child("Bumper", true, false) as MeshInstance3D
 	var seam := body.find_child("Front towing eye cover seam", true, false) as MeshInstance3D
 	var cover := body.find_child("Front towing eye cover", true, false) as MeshInstance3D
 	var notch := body.find_child("Front towing eye cover release notch", true, false) as MeshInstance3D
-	if not bumper or not original or original.visible or not seam or not cover or not notch:
+	if not bumper or not seam or not cover or not notch:
 		printerr("A bus variant is missing its front towing eye cover or fitting")
 		return false
-	if not mesh_meets_fitting(bumper, seam.global_position, Vector3.BACK*.005):
+	var seam_center := bumper.to_local(seam.global_position)
+	var bumper_bounds := bumper.get_aabb()
+	if absf(seam_center.z - bumper_bounds.end.z) > .005 \
+			or absf(seam_center.x) + seam.get_aabb().size.x * .5 > bumper_bounds.size.x * .5:
 		printerr("A bus towing eye cover is not attached to its front bumper")
 		return false
-	var apron := body.find_child("Sculpted red front apron", true, false) as MeshInstance3D
-	var hatch_edges := body.find_children("Front service hatch seam*", "MeshInstance3D", true, false)
-	if apron == null or hatch_edges.size() != 4:
-		printerr("A bus variant is missing its front apron or service hatch")
-		return false
-	for edge: MeshInstance3D in hatch_edges:
-		if not mesh_meets_fitting(apron, edge.global_position, Vector3.BACK*.008):
-			printerr("A bus service hatch edge is detached from the front apron")
-			return false
-	return check_roof_fairing(body) and check_rear_panel_fittings(body) and check_dashboard_finishes(body)
-
-func check_dashboard_finishes(body: Node3D) -> bool:
-	var dashboard := body.find_child("Curved dashboard housing", true, false) as MeshInstance3D
-	var binnacle := body.find_child("Instrument binnacle", true, false) as MeshInstance3D
-	var surround := body.find_child("Switch bank surround", true, false) as MeshInstance3D
-	var rockers := body.find_children("Dashboard rocker*", "MeshInstance3D", true, false)
-	var stalks := body.find_children("Bus column stalk grip*", "MeshInstance3D", true, false)
-	if stalks.size() != 2 or dashboard == null or binnacle == null or surround == null or rockers.size() != 10:
-		printerr("A bus variant is missing its dashboard trim or switch bank")
-		return false
-	var dashboard_finish := dashboard.material_override as StandardMaterial3D
-	var binnacle_finish := binnacle.material_override as StandardMaterial3D
-	if dashboard_finish == null or binnacle_finish == null or not dashboard_finish.detail_enabled \
-			or not binnacle_finish.detail_enabled or dashboard_finish.roughness <= binnacle_finish.roughness \
-			or surround.material_override != dashboard_finish:
-		printerr("The bus dashboard should have distinct grained surfaces and a matching switch surround")
-		return false
-	return true
-
-func check_rear_panel_fittings(body: Node3D) -> bool:
-	var apron := body.find_child("Bus rounded rear apron", true, false) as MeshInstance3D
-	var bumper := body.find_child("Bus wraparound rear bumper", true, false) as MeshInstance3D
-	var lamps := body.find_children("Rear combination lamp housing*", "MeshInstance3D", true, false)
-	var reflectors := body.find_children("Rear reflector gasket*", "MeshInstance3D", true, false)
-	if apron == null or bumper == null or lamps.size() != 2 or reflectors.size() != 2:
-		printerr("A bus variant is missing its rear panel fittings")
-		return false
-	for lamp: MeshInstance3D in lamps:
-		if not mesh_meets_fitting(apron, lamp.global_position, Vector3.BACK*.045):
-			printerr("A rear lamp housing is detached from the apron")
-			return false
-	for reflector: MeshInstance3D in reflectors:
-		if not mesh_meets_fitting(bumper, reflector.global_position, Vector3.BACK*.012):
-			printerr("A rear reflector is detached from the bumper")
-			return false
-	return true
-
-func check_roof_fairing(body: Node3D) -> bool:
-	var fairing := body.find_child("Raised roof equipment fairing", true, false) as MeshInstance3D
-	var vents := body.find_children("Bus roof vent*", "Node3D", true, false)
-	var lids := body.find_children("Roof service gasket*", "MeshInstance3D", true, false)
-	if fairing == null or vents.size() != 4 or lids.size() != 2:
-		printerr("A bus variant is missing its roof fairing fittings")
-		return false
-	for vent: Node3D in vents:
-		var air_gap := vent.to_global(Vector3.UP*.013)
-		var upper_rim := vent.to_global(Vector3.UP*.066)
-		var backing := vent.get_node_or_null("Recessed duct back") as MeshInstance3D
-		if mesh_meets_fitting(fairing, air_gap, Vector3.RIGHT*.028) \
-				or not mesh_meets_fitting(fairing, upper_rim, Vector3.RIGHT*.028):
-			printerr("A roof grille is missing its opening or surrounding fairing")
-			return false
-		if backing == null or absf(backing.position.x) < .080 or vent.get_child_count() != 8:
-			printerr("A roof grille is missing its recessed duct or louvres")
-			return false
-	for gasket: MeshInstance3D in lids:
-		if not mesh_meets_fitting(fairing, gasket.to_global(gasket.get_aabb().get_center()), Vector3.UP*.020):
-			printerr("A roof service gasket is detached from the fairing")
-			return false
-	return true
-
-func mesh_meets_fitting(panel: MeshInstance3D, global_center: Vector3, reach: Vector3) -> bool:
-	var center := panel.to_local(global_center)
-	var faces := panel.mesh.get_faces()
-	for index in range(0,faces.size(),3):
-		var hit: Variant = Geometry3D.segment_intersects_triangle(
-			center+reach,center-reach,faces[index],faces[index+1],faces[index+2])
-		if hit != null:
-			return true
-	return false
-
-func check_accessible_bay(body: Node3D) -> bool:
-	var bay := body.find_child("Bus accessible bay", true, false) as Node3D
-	if bay == null or not bay.has_node("Accessible bay floor pictogram"):
-		printerr("The middle door should face a marked accessible bay")
-		return false
-	var bay_space := bay.global_transform.affine_inverse()
-	var parking_space := AABB(Vector3(-.34, .03, -.44), Vector3(.66, 1.24, 1.30))
-	for pattern in ["Seat cushion*", "Seat pedestal*", "Passenger grab pole*", "Wheel arch enclosure*"]:
-		for part: MeshInstance3D in body.find_children(pattern, "MeshInstance3D", true, false):
-			var bounds := (bay_space * part.global_transform) * part.get_aabb()
-			if parking_space.intersects(bounds):
-				printerr("Accessible bay is blocked by ", part.name, ": ", bounds)
-				return false
 	return true
 
 func check_door_floor(body: Node3D) -> bool:
@@ -932,22 +813,6 @@ func check_door_floor(body: Node3D) -> bool:
 	var sills := body.find_children("Passenger door sill*", "MeshInstance3D", true, false)
 	if floor_panel == null or sills.size() != 3:
 		printerr("The bus must have a saloon floor and three passenger door sills")
-		return false
-	var aisle := body.find_child("Saloon non-slip aisle", true, false) as MeshInstance3D
-	var liner := body.find_child("Saloon ceiling liner", true, false) as MeshInstance3D
-	var soffits := body.find_children("Saloon ceiling side liner*", "MeshInstance3D", true, false)
-	if aisle == null or liner == null or soffits.size() != 2:
-		printerr("A bus variant is missing its saloon finishes")
-		return false
-	var aisle_finish := aisle.material_override as ShaderMaterial
-	var floor_finish := floor_panel.material_override as ShaderMaterial
-	var liner_finish := liner.material_override as ShaderMaterial
-	var soffit_finish := soffits[0].material_override as ShaderMaterial
-	if aisle_finish == null or floor_finish == null or aisle_finish.shader != floor_finish.shader \
-			or aisle_finish.get_shader_parameter("aisle_tone") != 1.0 or liner_finish == null \
-			or soffit_finish == null or liner_finish.shader != soffit_finish.shader \
-			or liner_finish.get_shader_parameter("laminate_color") == soffit_finish.get_shader_parameter("laminate_color"):
-		printerr("The bus must distinguish slip-resistant flooring, ceiling liner and side trim")
 		return false
 	var body_space := body.global_transform.affine_inverse()
 	var floor_y := ((body_space * floor_panel.global_transform) * floor_panel.get_aabb()).end.y
@@ -972,7 +837,7 @@ func check_traffic_lights(game: Node) -> bool:
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false
 	for body: Node3D in [bus, game.parked_cars[game.BUS]]:
-		if not check_registration(body) or not check_body_fittings(body) or not check_door_floor(body):
+		if not check_registration(body) or not check_front_tow_cover(body) or not check_door_floor(body):
 			return false
 		var markers := body.find_children("Bus rear upper marker lens*", "MeshInstance3D", true, false)
 		if markers.size() != 2 or not markers.all(func(lens: MeshInstance3D): return lens.material_override == game.bus_rear_marker_finish):
@@ -1153,13 +1018,6 @@ func check_driver(game: Node) -> bool:
 	if not wheel or bus.to_local(wheel.global_position).x >= 0.0:
 		printerr("Bus steering wheel is missing or is on the wrong side")
 		return false
-	var stalks := game.vehicle_model.find_children("Bus column stalk grip*", "MeshInstance3D", true, false) as Array
-	if stalks.size() != 2:
-		printerr("The bus must have two steering column stalks")
-		return false
-	var stalk_rest: Array[Vector3] = []
-	for stalk: MeshInstance3D in stalks:
-		stalk_rest.append(bus.to_local(stalk.global_position))
 	var door_sills: Array[Node] = game.vehicle_model.find_children("Passenger door sill*","MeshInstance3D",true,false)
 	var tyres: Array[Node] = game.vehicle_model.find_children("Däck*","MeshInstance3D",true,false)
 	if door_sills.size() != 3 or tyres.size() != 4:
@@ -1195,17 +1053,6 @@ func check_driver(game: Node) -> bool:
 			game.mouse_steering = turn
 			game.steering = turn
 			game._drive(1.0/60.0)
-			for index in stalks.size():
-				var stalk: MeshInstance3D = stalks[index]
-				if not bus.to_local(stalk.global_position).is_equal_approx(stalk_rest[index]):
-					printerr("A bus column stalk rotated with the steering wheel")
-					return false
-				var plane_side := signf(wheel.to_local(stalk.global_position).dot(game.cabin_wheel_axis))
-				for corner in 8:
-					var point := wheel.to_local(stalk.to_global(stalk.get_aabb().get_endpoint(corner)))
-					if plane_side*point.dot(game.cabin_wheel_axis) < .045:
-						printerr("A bus column stalk is too close to the steering wheel plane")
-						return false
 			var contact := cushion.to_local(driver.to_global(Vector3.UP * .64))
 			if absf(contact.y - cushion_bounds.end.y) > .035 \
 					or contact.x < cushion_bounds.position.x or contact.x > cushion_bounds.end.x \

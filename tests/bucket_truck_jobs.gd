@@ -92,6 +92,11 @@ func run() -> void:
 		Vector3(avenue_bounds.size.x, bus_bounds.size.y, bus_bounds.size.x))
 	var lamp: Light3D = jobs.lamp
 	assert(is_instance_valid(lamp) and lamp.has_meta("service_outage") and not lamp.visible)
+	var diffuser: MeshInstance3D = lamp.get_meta("street_diffuser")
+	var previous_time_mode: int = game.time_mode
+	game.time_mode = 1
+	game._update_daylight(0)
+	assert(not lamp.visible and not diffuser.get_active_material(0).emission_enabled)
 	game._use_town_activity()
 	assert(jobs.stage == jobs.Stage.DRIVE, "The lift must stay stowed at the depot.")
 	for i in jobs.STOPS.size():
@@ -115,8 +120,15 @@ func run() -> void:
 			game._use_town_activity()
 			assert(jobs.stage == jobs.Stage.DRIVE and game.ambulance.global_transform == before)
 			game.building_bounds.pop_back()
+		if i == 0:
+			game._update_camera(0.0, true)
+			game._update_camera(0.0)
+			game._update_camera(20.1)
+			assert(game.idle_camera_active)
 		game._use_town_activity()
 		assert(jobs.stage == jobs.Stage.RAISING)
+		game._update_camera(1.0 / 60.0)
+		assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0)
 		var parked: Vector3 = game.ambulance.position
 		assert(Vector2(parked.x, parked.z).distance_to(Vector2(jobs.STOPS[i].x, jobs.STOPS[i].z)) < .01)
 		assert(absf(angle_difference(game.ambulance.rotation.y, -PI * .5)) < .01)
@@ -129,6 +141,8 @@ func run() -> void:
 			street_fixtures.append(part.global_transform * part.get_aabb())
 		check_ram(jobs.turret, jobs.boom)
 		for step in 16:
+			if i == 0 and step == 8:
+				check_lift_pause(game, jobs)
 			jobs.advance(game, .201)
 			check_ram(jobs.turret, jobs.boom)
 			check_lamp_clearance(jobs.boom, jobs.helper, street_fixtures)
@@ -136,7 +150,7 @@ func run() -> void:
 		assert(jobs.stage == jobs.Stage.WORK and game.phone.town_activity.visible)
 		assert(not game.road_driver.visible and jobs.helper.visible)
 		assert(jobs.basket.global_basis.y.normalized().dot(Vector3.UP) > .999)
-		assert(jobs.basket.to_global(Vector3(0, .12, .94)).distance_to(jobs.ITEMS[i]) < (.43 if i == 0 else .3))
+		assert(jobs.basket.to_global(Vector3(0, .12, .94)).distance_to(jobs.item_position(i)) < (.43 if i == 0 else .3))
 		var stopped := {}
 		if i == 0:
 			stopped = approach_work_zone(game)
@@ -150,9 +164,14 @@ func run() -> void:
 		assert(jobs.stage == jobs.Stage.LOWERING)
 		if i == 0:
 			assert(not lamp.has_meta("service_outage"))
+			assert(lamp.visible and diffuser.get_active_material(0) == game.lamp_glass)
+			game.time_mode = previous_time_mode
+			game._update_daylight(0)
 		else:
 			assert(jobs.prop.get_parent() == jobs.basket)
 		for step in 16:
+			if i == 0 and step == 8:
+				check_lift_pause(game, jobs)
 			jobs.advance(game, .201)
 			check_ram(jobs.turret, jobs.boom)
 			check_bus_clearance(jobs.boom, bus_lane)
@@ -167,10 +186,19 @@ func run() -> void:
 			stopped.actor.hide()
 
 	assert(jobs.stage == jobs.Stage.OFF)
+	game.time_mode = 1
+	game._update_daylight(0)
 	game._use_town_activity()
 	assert(lamp.has_meta("service_outage"))
+	var point := (lamp.get_parent() as Node3D).position
+	var approach := Transform3D(Basis(Vector3.UP, -PI / 2.0), point - Vector3.RIGHT * 3.0)
+	assert(game.street_signals.strike_masts(approach, point, .8, 1.0, 1.0))
+	assert(lamp.get_parent().has_meta("broken_signal"))
 	jobs.reset(game)
 	assert(not lamp.has_meta("service_outage"))
+	assert(not lamp.visible and not diffuser.get_active_material(0).emission_enabled)
+	game.street_signals.restore_masts()
+	assert(lamp.visible and diffuser.get_active_material(0) == game.lamp_glass)
 	print("Bucket truck passed all three jobs, work zone clearance, traffic restart and basket leveling.")
 	game._finish_quit(false)
 
@@ -433,6 +461,23 @@ func check_bus_clearance(boom: Node3D, bus_lane: AABB) -> void:
 		if part.is_visible_in_tree():
 			var bounds := part.global_transform * part.get_aabb()
 			assert(not bounds.intersects(bus_lane), "The boom and basket must clear a bus in the far lane.")
+
+
+func check_lift_pause(game: Node3D, jobs: Node) -> void:
+	var pose: Transform3D = jobs.basket.global_transform
+	var stage: int = jobs.stage
+	var elapsed: float = jobs.elapsed
+	game._toggle_pause()
+	assert(game.paused)
+	game._process(.5)
+	game._process(.5)
+	assert(jobs.stage == stage and is_equal_approx(jobs.elapsed, elapsed))
+	assert(jobs.basket.global_transform.is_equal_approx(pose), "The paused basket must hold its pose")
+	game._toggle_pause()
+	assert(not game.paused and jobs.basket.global_transform.is_equal_approx(pose))
+	game._process(.05)
+	assert(is_equal_approx(jobs.elapsed, elapsed + .05))
+	assert(not jobs.basket.global_transform.is_equal_approx(pose), "The basket must move again after unpausing")
 
 
 func approach_work_zone(game: Node3D) -> Dictionary:

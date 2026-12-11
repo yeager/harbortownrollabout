@@ -2,6 +2,7 @@ extends Node3D
 
 const FEED_LAYER := 20
 const REFRESH_INTERVAL := 1.0 / 15.0
+const MIRROR_RANGE := 55.0
 const WIDE_ANGLE_SCALE := 1.65
 const REFLECTION := preload("res://vehicles/bucket_mirror.gdshader")
 
@@ -105,5 +106,5 @@ func update_views(observer: Camera3D, delta: float) -> void:
 		var scale_on_near := near_plane/distance
 		var aperture := apertures[index]
 		var offset := Vector2(center_local.x,center_local.y)+aperture.get_center()
-		eye.set_frustum(aperture.size.y*scale_on_near,offset*scale_on_near,near_plane,90.0)
+		eye.set_frustum(aperture.size.y*scale_on_near,offset*scale_on_near,near_plane,MIRROR_RANGE)
 		_set_visibility(index,main_visible,wide_visible)

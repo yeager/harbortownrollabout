@@ -60,14 +60,29 @@ const GRAVEL_RECEIPT := "Gravel delivered. You earned 15 points and 15 coins."
 const TAXI_RECEIPT := "Fare complete. You earned 15 points and 15 coins."
 const BUS_RECEIPT := "Bus journey complete. You earned 15 points and 15 coins."
 const RECOVERY_RECEIPT := "Recovery complete. You earned 20 points and 20 coins."
-const CONTAINER_RECEIPT := "Container delivered!"
+const HEAVY_RECOVERY_RECEIPT := "Heavy vehicle delivered. Thank you!"
+const POLICE_PATROL_RECEIPT := "Canal patrol complete. You earned 15 coins."
 const FIRST_AID_RECEIPT := "First-aid supplies delivered to the marina. You earned 10 points and 10 coins."
 const MARINA_RECEIPT := "The marina received the last parcel. You earned 10 points and 10 coins."
 const ICE_CREAM_RECEIPT := "Ice cream served! You earned 10 points and 10 coins."
+const DOCTOR_RESPONSE_RECEIPTS := [
+	"Medical team arrived at the square.",
+	"Assessment reported to the clinic.",
+	"Marina first-aid station checked.",
+]
 const HELP_RECEIPT := "Thank you for helping! You earned 10 points and 10 coins."
 const EXCAVATOR_RECEIPT := "Gravel loaded onto the deck. You earned 10 points and 10 coins."
 const WAREHOUSE_LOAD_RECEIPT := "You loaded three pallets. You earned 15 points and 15 coins."
 const WAREHOUSE_UNLOAD_RECEIPT := "You unloaded three pallets. You earned 15 points and 15 coins."
+const TRAILER_FREIGHT_RECEIPTS := [
+	"Trailer freight loaded.",
+	"Medical supplies delivered.",
+	"Marine equipment delivered.",
+]
+const ELECTRIC_CHARGE_RECEIPT := "Charging complete at Harbor Fuel."
+const PORSJE_TRIAL_RECEIPT := "Acceleration and braking test complete."
+const LIMOUSINE_RECEIPT := "The limousine guest arrived at the marina."
+const CAMP_PARKING_RECEIPT := "The motorhome and caravan are parked at the campsite."
 const FOOT_RECEIPTS := {
 	1: "Bring the red shoe back to the neighbour.",
 	3: "Walk back to the neighbour with the cat.",
@@ -80,8 +95,17 @@ const TRANSLATED_WORK_RECEIPTS := [
 	"Concrete pour complete.", "Snow clearing complete.", "Timber delivered to the sawmill.",
 ]
 const RECEIPT_DESTINATIONS := {
+	CAMP_PARKING_RECEIPT: "Campsite",
+	LIMOUSINE_RECEIPT: "MARINA",
+	PORSJE_TRIAL_RECEIPT: "",
+	ELECTRIC_CHARGE_RECEIPT: "Fuel and tyre service",
+	TRAILER_FREIGHT_RECEIPTS[0]: "",
+	TRAILER_FREIGHT_RECEIPTS[1]: "HEALTH CENTRE",
+	TRAILER_FREIGHT_RECEIPTS[2]: "MARINA",
+	"Wheel loader gravel delivered.": "Equipment yard",
 	"Concrete pour complete.": "",
 	"Snow clearing complete.": "",
+	"Construction exit cleared.": "Construction site",
 	"Timber delivered to the sawmill.": "Sawmill",
 	"The drain is clear.": "",
 	"Milling complete.": "",
@@ -92,6 +116,7 @@ const RECEIPT_DESTINATIONS := {
 	"The new road is ready.": "Roadworks",
 	"Concrete loaded.": "Concrete plant",
 	"Concrete delivered.": "Construction site",
+	"Container delivered.": "",
 	"Beam delivered · 15 coins": "Mobile crane",
 	"Barley delivered to Kornvik.": "Kornvik",
 	"Race won · 35 coins": "Monster truck track",
@@ -106,10 +131,14 @@ const RECEIPT_DESTINATIONS := {
 	TAXI_RECEIPT: "",
 	BUS_RECEIPT: "",
 	RECOVERY_RECEIPT: "",
-	CONTAINER_RECEIPT: "",
+	HEAVY_RECOVERY_RECEIPT: "",
+	POLICE_PATROL_RECEIPT: "",
 	FIRST_AID_RECEIPT: "MARINA",
 	MARINA_RECEIPT: "MARINA",
 	ICE_CREAM_RECEIPT: "",
+	DOCTOR_RESPONSE_RECEIPTS[0]: "Town square",
+	DOCTOR_RESPONSE_RECEIPTS[1]: "HEALTH CENTRE",
+	DOCTOR_RESPONSE_RECEIPTS[2]: "MARINA",
 	HELP_RECEIPT: "",
 }
 const HISTORY_LIMIT := 32
@@ -388,7 +417,7 @@ func toggle_with_focus() -> void:
 		focused.release_focus()
 	toggle()
 	if handset.is_visible_in_tree():
-		for button in [take_job, town_activity, parade_primary, parade_alternative, repeat_job, receipt_menu, recovery_button]:
+		for button in [take_job, town_activity, town_activity_alternative, parade_primary, parade_alternative, repeat_job, receipt_menu, recovery_button]:
 			if button.is_visible_in_tree() and not button.disabled:
 				button.grab_focus()
 				break
@@ -453,7 +482,10 @@ func update_star_album(sites: Dictionary, collected: PackedStringArray) -> void:
 			star_album.add_child(stamp)
 	for stamp: Label in star_album.get_children():
 		var found := collected.has(str(stamp.name))
-		stamp.text = "★" if found else "☆"
+		var symbol := "★" if found else "☆"
+		if stamp.text == symbol:
+			continue
+		stamp.text = symbol
 		stamp.add_theme_color_override("font_color", Color("#87520c") if found else Color("#516963"))
 
 func update_mission_album(sheets: Dictionary, memories: PackedStringArray, shops, purchases: Dictionary) -> void:

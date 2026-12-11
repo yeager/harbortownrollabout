@@ -81,6 +81,11 @@ func verify() -> void:
 		if item.turn_signals.direction != 0 or not both_sides_are_dark(item.turn_signals):
 			fail("The car did not cancel its indicator after the turn")
 			return
+	if not verify_successive_turns(game, item):
+		return
+	if "--city-only" in OS.get_cmdline_user_args():
+		game._finish_quit(false)
+		return
 	var tram = game.tram
 	var users: Array[AABB] = []
 	if not verify_boulevard_wheels(tram, users, game._visible_parked_bounds()):
@@ -90,7 +95,7 @@ func verify() -> void:
 	var west_south_end := Vector3(tram.WEST, .04, tram.SOUTH - tram.RADIUS)
 	for direction in [-1, 1]:
 		var point := west_south_start if direction > 0 else west_south_end
-		car.offset = tram.track.get_closest_offset(point) - 3.0 * direction
+		car.offset = tram.street_axis.get_closest_offset(point) - 3.0 * direction
 		car.direction = direction
 		car.actor.transform = tram._carriageway_pose(car.offset, direction)
 		tram._advance_road_cars(.04, users, game._visible_parked_bounds())
@@ -114,6 +119,56 @@ func verify() -> void:
 			return
 	print("Road cars indicated left and right and cancelled after the turn. Both tram ends indicated the same side around the bend.")
 	game._finish_quit(false)
+
+func verify_successive_turns(game: Node, item: Dictionary) -> bool:
+	var start := Vector3(89.0, 0, 2.35)
+	var right_turn := Vector3(99.65, 0, 2.35)
+	var left_turn := Vector3(99.65, 0, 62.35)
+	var route := Curve3D.new()
+	for point in [start, right_turn, left_turn, Vector3(135, 0, 62.35)]:
+		route.add_point(point)
+	var first_corner := start.distance_to(right_turn)
+	var second_corner := first_corner + right_turn.distance_to(left_turn)
+	var actor: Node3D = item.actor
+	item.route = route
+	item.distance = 0.0
+	item.speed = 4.0
+	item.cruise = 4.0
+	game.street_signals.phase = 0
+	game._place_traffic(item)
+	var turns_seen := Vector2i.ZERO
+	var cancelled_between := false
+	var crossed_both := false
+	for tick in 1600:
+		game._update_traffic(.05)
+		var distance: float = item.distance
+		var selected_side: int = item.turn_signals.direction
+		if distance > first_corner - 5.0 and distance < first_corner - .3:
+			if selected_side != 1:
+				fail("The right indicator dropped out before the first crossing")
+				return false
+			turns_seen.x += 1
+		elif distance > first_corner + 2.0 and distance < second_corner - 12.0:
+			cancelled_between = true
+			if selected_side != 0 or (-actor.basis.z).dot(Vector3.BACK) < .999:
+				fail("Between crossings at %s: indicator=%s, heading=%s" % [actor.position, selected_side, -actor.basis.z])
+				return false
+		elif distance > second_corner - 5.0 and distance < second_corner - .3:
+			if selected_side != -1:
+				fail("The left indicator dropped out before the second crossing")
+				return false
+			turns_seen.y += 1
+		elif distance > second_corner + 2.0:
+			crossed_both = true
+			if selected_side != 0 or (-actor.basis.z).dot(Vector3.RIGHT) < .999:
+				fail("The car retained an indicator after taking the second turn")
+				return false
+			break
+	if not crossed_both or not cancelled_between or turns_seen.x < 5 or turns_seen.y < 5:
+		fail("The traffic car did not drive through both crossings and show both turns")
+		return false
+	print("The SUV blinked right at the first crossing and left at the second, cancelling after each turn.")
+	return true
 
 func verify_city_wheels(game: Node3D) -> bool:
 	var moved := {}

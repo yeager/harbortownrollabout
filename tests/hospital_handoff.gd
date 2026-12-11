@@ -214,4 +214,181 @@ func verify() -> void:
 		return
 	game.phone.receipt_dialog.hide()
 	print("Ambulance drove into the hospital, handed off its patient once, and left a receipt. The ward stays closed.")
+	game._on_vehicle_selected(game.TAXI)
+	game.start_button.pressed.emit()
+	game._change_seat()
+	if not game.walker.visible:
+		fail("Could not switch to walking before collecting the doctor car")
+		return
+	var doctor: Node3D = game.parked_cars[game.DOCTOR_CAR]
+	var doctor_size: Vector2 = game.parked_sizes[game.DOCTOR_CAR]
+	var doorway := doctor.to_global(Vector3(doctor_size.x + .65, 0, -doctor_size.y * .27))
+	doorway.y = game._foot_height(doorway.x, doorway.z)
+	game.walker.global_position = doorway
+	game._change_seat()
+	if game.walker.visible or game.vehicle_index != game.DOCTOR_CAR:
+		fail("Could not board the doctor car from its hospital parking bay")
+		return
+	game.mouse_gas = true
+	for tick in 180:
+		game._drive(1.0 / 60.0)
+		if game.ambulance.position.z > street_bounds.position.z + 1.0:
+			break
+	game.mouse_gas = false
+	if game.ambulance.position.z <= street_bounds.position.z + 1.0:
+		fail("The doctor's car could not reach the road from its parking bay")
+		return
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	var doctor_motor: AudioStreamPlayer3D = game.ambulance.get_meta("motor_player")
+	if not doctor_motor.playing or doctor_motor.stream != game.vehicle_audio.loop("res://audio/volvo_police_recorded_engine.wav"):
+		fail("The moving doctor car should play its recorded SUV engine fallback")
+		return
+	game._honk()
+	if not game.horn.playing or game.horn.stream.resource_path != "res://audio/horn_doctor_suv.wav":
+		fail("The doctor car should play its own horn")
+		return
+	game.horn.stop()
+	game.speed = 0.0
+	game._change_seat()
+	if not game.walker.visible:
+		fail("Could not exit the doctor car on the street")
+		return
+	game._change_seat()
+	if game.walker.visible or game.vehicle_index != game.DOCTOR_CAR:
+		fail("Could not re-enter the doctor car on the street")
+		return
+	print("Doctor car boarded in its hospital bay, driven onto the street, exited and boarded again.")
+	game.phone.open_button.pressed.emit()
+	if not game.phone.take_job.visible:
+		fail("The doctor car should offer a medical response job")
+		return
+	game.phone.take_job.pressed.emit()
+	var response_wallet: int = game.wallet
+	for stop in game.DOCTOR_RESPONSE_TASKS.size():
+		var destination: Vector3 = game._mission_destination()
+		var target: Vector3 = game.TARGETS[stop]
+		if game.phone.current_job != game.DOCTOR_RESPONSE_TASKS[stop] \
+				or game.phone.vehicle_action != game.phone.Action.INSPECT \
+				or not Vector2(destination.x, destination.z).is_equal_approx(Vector2(target.x, target.z)):
+			fail("Doctor stop %d mismatch: job %s, action %s, destination %s" % [stop, game.phone.current_job, game.phone.vehicle_action, game._mission_destination()])
+			return
+		game.ambulance.position = game._mission_destination()
+		if stop == 0:
+			game.ambulance.rotation.y = -PI * .5
+			game.ambulance.position.z = 2.35
+		game.speed = 2.0
+		game._help_at_target()
+		if game.mission_index != stop:
+			fail("Driving past a medical stop must not complete it")
+			return
+		game.speed = 0.0
+		if stop == 0:
+			confirm_response(game)
+			if game.mission_index != 0 or game.phone.current_job != game.DOCTOR_WAIT_FOR_AMBULANCE:
+				fail("The doctor's first stop must request the ambulance before paying out")
+				return
+			game._refresh_status()
+			if game.status_label.text != game.tr(game.DOCTOR_WAIT_FOR_AMBULANCE) \
+					or (game.tablet_controls and game.tablet_controls.help_pad.is_visible_in_tree()):
+				fail("The handover control must wait for the ambulance instead of prompting for another tap")
+				return
+			var waiting_position: Vector3 = game.ambulance.position
+			game.queue_free()
+			await process_frame
+			game = preload("res://main.tscn").instantiate()
+			root.add_child(game)
+			resume = game.find_child("ResumeCheckpoint", true, false) as Button
+			if not resume or not resume.visible:
+				fail("The doctor's ambulance request was not saved")
+				return
+			resume.pressed.emit()
+			if game.vehicle_index != game.DOCTOR_CAR or game.mission_index != 0 \
+					or game.ambulance.position.distance_to(waiting_position) > 12.0 \
+					or not game.doctor_ambulance_requested or game.wallet != response_wallet \
+					or game.phone.current_job != game.DOCTOR_WAIT_FOR_AMBULANCE:
+				fail("Doctor resume mismatch: position %s (saved %s), job %s, requested %s" % [game.ambulance.position, waiting_position, game.phone.current_job, game.doctor_ambulance_requested])
+				return
+			for tick in 1200:
+				game._process(1.0 / 60.0)
+				if game._doctor_ambulance_arrived():
+					break
+			if not game._doctor_ambulance_arrived() or game.phone.current_job != game.DOCTOR_AMBULANCE_ARRIVED:
+				fail("Ambulance arrival mismatch: step %d, job %s, traffic %s" % [game.mission_index, game.phone.current_job, [game.doctor_ambulance_traffic.get("distance"), game.doctor_ambulance_traffic.get("speed"), game.doctor_ambulance_traffic.get("arrival_distance")]])
+				return
+			# Checkpoint recovery may select the nearest safe spot if traffic occupies the saved lane.
+			game.ambulance.position = game._mission_destination()
+			game._refresh_status()
+			if game.status_label.text != game.tr(game.DOCTOR_AMBULANCE_ARRIVED) \
+					or (game.tablet_controls and not game.tablet_controls.help_pad.is_visible_in_tree()):
+				fail("The handover control must be available once the ambulance arrives")
+				return
+		confirm_response(game)
+		if game.mission_index != stop + 1 \
+				or game.phone.delivery_receipts.count(game.phone.DOCTOR_RESPONSE_RECEIPTS[stop]) != 1:
+			fail("Each medical stop must be recorded once")
+			return
+		if stop == 0:
+			var response_vehicle: Node3D = game.doctor_ambulance_traffic.actor
+			var response_stop := response_vehicle.position
+			for tick in 240:
+				game._process(1.0 / 60.0)
+				if response_vehicle.position.distance_to(response_stop) > 8.0:
+					break
+			var response_unit: Dictionary = game.emergency_traffic.back()
+			var visible_warning: bool = (response_unit.first_lamps + response_unit.second_lamps).any(
+				func(lamp: MeshInstance3D) -> bool: return lamp.visible)
+			if response_vehicle.position.distance_to(response_stop) <= 8.0 or game.doctor_ambulance_traffic.emergency \
+					or response_unit.traffic.actor != response_vehicle or visible_warning or response_unit.siren.playing:
+				fail("The ambulance must switch off its warning lights and clear the square after handover")
+				return
+			var response_beam := response_vehicle.get_node("Dipped beam") as SpotLight3D
+			game.ambulance.position = Vector3(-40.0, -.02, 2.35)
+			game._update_doctor_response()
+			if game.traffic_headlights.has(response_beam) or not game.doctor_ambulance_traffic.is_empty():
+				fail("Removing the response ambulance must unregister its headlight")
+				return
+			await process_frame
+			if is_instance_valid(response_beam):
+				fail("The removed ambulance's headlight should be freed")
+				return
+			game.time_mode = 1
+			game._update_daylight(0.0)
+			if not game.traffic_headlights.all(func(beam: SpotLight3D) -> bool: return beam.visible and is_equal_approx(beam.light_energy, 2.8)):
+				fail("The city's remaining traffic must still light up at night")
+				return
+			game.queue_free()
+			await process_frame
+			game = preload("res://main.tscn").instantiate()
+			root.add_child(game)
+			resume = game.find_child("ResumeCheckpoint", true, false) as Button
+			if not resume or not resume.visible:
+				fail("The doctor's first medical stop was not saved")
+				return
+			resume.pressed.emit()
+			if game.vehicle_index != game.DOCTOR_CAR or game.mission_index != 1 \
+					or game.wallet != response_wallet + 10 \
+					or game.phone.current_job != game.DOCTOR_RESPONSE_TASKS[1]:
+				fail("The resumed doctor car must continue with the clinic assessment")
+				return
+			game._help_at_target()
+			if game.mission_index != 1 or game.wallet != response_wallet + 10:
+				fail("The doctor's first stop must not be rewarded again after resuming")
+				return
+	if game.mode != "complete" or game.wallet != response_wallet + 30:
+		fail("The completed medical response should pay ten coins per stop")
+		return
+	print("Doctor car completed its three medical stops and recorded each response.")
 	game._finish_quit(false)
+
+func confirm_response(game: Node3D) -> void:
+	if not game.tablet_controls:
+		game._help_at_target()
+		return
+	game._refresh_status()
+	var pad: TouchScreenButton = game.tablet_controls.help_pad
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = pad.get_global_transform_with_canvas().origin
+		event.pressed = pressed
+		root.push_input(event, true)
+		Input.flush_buffered_events()

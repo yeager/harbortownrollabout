@@ -175,6 +175,19 @@ func check_perimeter() -> void:
 	game.weather.weather_setting = 1
 	game.weather.tick(160)
 	game.traffic_data.clear()
+	game._refresh_ui()
+	assert(game.phone.current_job == game.MOWING_JOB and not game.phone.take_job.visible)
+	assert(game.route_arrows[0].visible)
+	var previous_snow: float = game.weather.snow
+	game.weather.snow = .12
+	game._refresh_status()
+	assert(game.phone.current_job.is_empty() and not game.route_arrows[0].visible)
+	game.weather.snow = previous_snow
+	game._refresh_status()
+	assert(game.phone.current_job == game.MOWING_JOB and game.route_arrows[0].visible)
+
+	var starting_coins: int = game.wallet
+	var starting_receipts: int = game.phone.delivery_receipts.count("Ready for a picnic!")
 	var meadow: Rect2 = game.ground_work.PICNIC_MEADOW
 	for strip in 7:
 		var along_edge := strip == 6
@@ -193,5 +206,9 @@ func check_perimeter() -> void:
 		printerr("The passes across the meadow and along its eastern edge did not finish: ", game.meadow_sign.text)
 		quit(1)
 		return
+	assert(game.wallet == starting_coins + 15)
+	assert(game.phone.delivery_receipts.count("Ready for a picnic!") == starting_receipts + 1)
+	assert(game.phone.current_job.is_empty())
+	assert(game.road_checkpoint.get("mown_meadow", PackedByteArray()).count(1) >= nearly_mown.size() * game.MOWING_GOAL)
 	print("The mower completed the meadow in seven driving passes and stayed inside both play areas.")
 	game._finish_quit(false)

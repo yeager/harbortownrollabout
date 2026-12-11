@@ -483,6 +483,9 @@ msgstr "Väntar på grönt ljus"
 msgid "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
 msgstr "Håll vänster musknapp för att gasa eller höger för att sakta ner och backa. Styr genom att röra musen i sidled, med {left}/{right} eller med piltangenterna."
 
+msgid "Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse."
+msgstr "Styr med ◀ och ▶. Håll ned gaspedalen för att köra framåt eller bromspedalen för att sakta ner och backa."
+
 msgid "Start boating"
 msgstr "Starta båtturen"
 
@@ -800,6 +803,9 @@ msgstr "Kan du köpa en kanelbulle? Pappa kom hem med kanel och en fralla. – M
 
 msgid "Find clear ground to unfold the scooter."
 msgstr "Hitta en fri yta för att fälla ut elsparkcykeln."
+
+msgid "Fold the scooter before using the sidewalk."
+msgstr "Fäll ihop elsparkcykeln innan du går på trottoaren."
 
 msgid "Fold scooter · F"
 msgstr "Fäll ihop elsparkcykeln · F"
@@ -1245,8 +1251,6 @@ msgstr "Inga låtar än"
 msgid "Messages"
 msgstr "Meddelanden"
 
-msgid "We don’t go to Ekerö"
-msgstr "Vi åker inte till Ekerö"
 
 msgid "Current jobs"
 msgstr "Aktuella uppdrag"
@@ -1297,6 +1301,10 @@ msgstr "Vänta tills korsningen är fri."
 #, c-format
 msgid "%d km/h"
 msgstr "%d km/h"
+
+#, c-format
+msgid "%d kn"
+msgstr "%d kn"
 
 msgid "Hold the left or right mouse button and move the mouse sideways to steer."
 msgstr "Håll ner vänster eller höger musknapp och rör musen i sidled för att styra."
@@ -2491,6 +2499,12 @@ msgstr "Gjutningen är klar."
 msgid "Snow clearing lane"
 msgstr "Snöröjningssträcka"
 
+msgid "Clear the snowy construction exit with the blade."
+msgstr "Röj snön vid byggplatsens utfart med bladet."
+
+msgid "Construction exit cleared."
+msgstr "Byggplatsens utfart är röjd."
+
 msgid "Snow clearing complete."
 msgstr "Snöröjningen är klar."
 
@@ -2786,68 +2800,51 @@ msgstr "Backa lite så att trafiken kan komma förbi."
 msgid "Sjöstaden Garage"
 msgstr "Sjöstadens bilverkstad"
 
-msgid "3D resolution"
-msgstr "3D-upplösning"
+#: environment/heavy_recovery.gd
+msgid "Volva Bargo 840 heavy recovery"
+msgstr "Volva Bärgo 840 tungbärgare"
 
-msgid "Edge smoothing (MSAA)"
-msgstr "Kantutjämning (MSAA)"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down bus."
+msgstr "Hämta bussen som gått sönder."
 
-msgid "Post-process smoothing"
-msgstr "Kantutjämning i efterhand"
+#: environment/heavy_recovery.gd
+msgid "Bring the bus to the recovery yard."
+msgstr "Kör bussen till bärgningsgården."
 
-msgid "Texture filtering"
-msgstr "Texturfiltrering"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down truck."
+msgstr "Hämta lastbilen som gått sönder."
 
-msgid "Frame rate limit"
-msgstr "Bildfrekvensgräns"
+#: environment/heavy_recovery.gd
+msgid "Bring the truck to the recovery yard."
+msgstr "Kör lastbilen till bärgningsgården."
 
-msgid "Vertical sync (V-Sync)"
-msgstr "Vertikal synk (V-Sync)"
+#: environment/heavy_recovery.gd
+msgid "Both heavy vehicles are safely home!"
+msgstr "Båda tunga fordonen är tryggt hemma!"
 
-msgid "Sun shadows"
-msgstr "Solskuggor"
+#: environment/heavy_recovery.gd
+msgid "The underlift is working. Please wait."
+msgstr "Lyftarmen arbetar. Vänta lite."
 
-msgid "Light glow"
-msgstr "Ljusglöd"
+#: environment/heavy_recovery.gd
+msgid "Heavy vehicle delivered. Thank you!"
+msgstr "Det tunga fordonet är framme. Tack!"
 
-msgid "Contact shadows (SSAO)"
-msgstr "Kontaktskuggor (SSAO)"
+#: environment/heavy_recovery.gd
+msgid "The recovery bay is blocked. Move a little and try again."
+msgstr "Bärgningsplatsen är blockerad. Flytta dig lite och försök igen."
 
-msgid "Graphics default"
-msgstr "Grafikstandard"
+msgid "Flash headlights · L"
+msgstr "Ljustuta · L"
 
-msgid "Reset graphics details"
-msgstr "Återställ grafikdetaljer"
+#: scripts/main.gd
+msgid "Porsje 917"
+msgstr "Porsje 917"
 
-msgid "Unlimited"
-msgstr "Obegränsad"
-
-msgid "On"
-msgstr "På"
-
-msgid "%d FPS"
-msgstr "%d bild/s"
-
-msgid "%d%%"
-msgstr "%d %%"
-
-msgid "Forward+ · AMD FSR 2.2"
-msgstr "Forward+ · AMD FSR 2.2"
-
-msgid "NVIDIA DLSS"
-msgstr "NVIDIA DLSS"
-
-msgid "Forward+"
-msgstr "Forward+"
-
-msgid "FXAA"
-msgstr "FXAA"
-
-msgid "SMAA"
-msgstr "SMAA"
-
-msgid "TAA"
-msgstr "TAA"
+msgid "Merseda Maybar S 680"
+msgstr "Merseda Maybar S 680"
 
 msgid "Bucket truck"
 msgstr "Kranbil med arbetskorg"
@@ -2906,29 +2903,300 @@ msgstr "Akutläkare"
 msgid "Harbor Town"
 msgstr "Sjöstaden"
 
-msgid "Emergency doctor car"
-msgstr "Akutläkarbil"
+msgid "3D resolution"
+msgstr "3D-upplösning"
 
-msgid "Container truck"
-msgstr "Containerlastbil"
+msgid "Adaptive graphics"
+msgstr "Adaptiv grafik"
 
-msgid "Take a container job"
-msgstr "Ta ett containeruppdrag"
+msgid "Edge smoothing (MSAA)"
+msgstr "Kantutjämning (MSAA)"
 
-msgid "Drive to the container pickup bay"
-msgstr "Kör till platsen där containern står"
+msgid "Post-process smoothing"
+msgstr "Kantutjämning i efterhand"
 
-msgid "Drive to the container delivery bay"
-msgstr "Kör till platsen där containern ska lämnas"
+msgid "Texture filtering"
+msgstr "Texturfiltrering"
 
-msgid "Load container"
-msgstr "Lasta containern"
+msgid "Frame rate limit"
+msgstr "Bildfrekvensgräns"
 
-msgid "Unload container"
-msgstr "Lossa containern"
+msgid "Vertical sync (V-Sync)"
+msgstr "Vertikal synk (V-Sync)"
 
-msgid "Container delivered!"
-msgstr "Containern är levererad!"
+msgid "Sun shadows"
+msgstr "Solskuggor"
+
+msgid "Short range"
+msgstr "Kort räckvidd"
+
+msgid "Hide objects behind buildings"
+msgstr "Dölj objekt bakom byggnader"
+
+msgid "Model detail"
+msgstr "Modelldetaljer"
+
+msgid "Sky reflections"
+msgstr "Himmelreflektioner"
+
+msgid "Low"
+msgstr "Låg"
+
+msgid "High"
+msgstr "Hög"
+
+msgid "Light glow"
+msgstr "Ljusglöd"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kontaktskuggor (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafikstandard"
+
+msgid "Hide distant parked vehicles"
+msgstr "Dölj parkerade fordon på avstånd"
+
+msgid "Use performance settings"
+msgstr "Använd prestandainställningar"
+
+msgid "Reset graphics details"
+msgstr "Återställ grafikdetaljer"
+
+msgid "Unlimited"
+msgstr "Obegränsad"
+
+msgid "On"
+msgstr "På"
+
+msgid "%d FPS"
+msgstr "%d bild/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
 
 msgid "No addresses found"
 msgstr "Inga adresser hittades"
+
+msgid "Back up to the marker and stop to load."
+msgstr "Backa till markeringen och stanna för att lasta."
+
+msgid "Drive straight to the next marker and stop."
+msgstr "Kör rakt fram till nästa markering och stanna."
+
+msgid "Container delivered."
+msgstr "Containern är levererad."
+
+msgid "Moving the container. Stay stopped."
+msgstr "Containern flyttas. Stå still."
+
+msgid "Clear the loading area first."
+msgstr "Se till att lastplatsen är fri först."
+
+msgid "The loading area needs level ground."
+msgstr "Marken vid lastplatsen måste vara plan."
+
+#, c-format
+msgid "%d RPM"
+msgstr "%d varv/min"
+
+msgid "×1000 r/min"
+msgstr "×1000 varv/min"
+
+msgid "km/h"
+msgstr "km/h"
+
+msgid "QUARTZ"
+msgstr "KVARTS"
+
+msgid "Zoom out"
+msgstr "Zooma ut"
+
+msgid "Zoom in"
+msgstr "Zooma in"
+
+msgid "Mill the marked asphalt strip."
+msgstr "Fräs den markerade asfaltremsan."
+
+msgid "Mow 80% of the picnic meadow."
+msgstr "Klipp 80 % av gräset på picknickängen."
+
+msgid "Plough the snowy road to school."
+msgstr "Ploga den snötäckta vägen till skolan."
+
+msgid "Raise the bucket"
+msgstr "Höj skopan"
+
+msgid "Lower the bucket"
+msgstr "Sänk skopan"
+
+msgid "Scoop gravel at the stockpile."
+msgstr "Skopa upp grus vid högen."
+
+msgid "Unload gravel onto the loading deck."
+msgstr "Lossa gruset på lastdäcket."
+
+msgid "Wheel loader gravel delivered."
+msgstr "Hjullastaren levererade grus."
+
+msgid "Limit distant parked vehicle shadows"
+msgstr "Begränsa skuggor från avlägsna parkerade fordon"
+
+msgid "Load both pallets into the trailer"
+msgstr "Lasta båda pallarna i släpet"
+
+msgid "Deliver medical supplies to the clinic"
+msgstr "Leverera sjukvårdsmateriel till vårdcentralen"
+
+msgid "Deliver marine equipment to the marina"
+msgstr "Leverera båtutrustning till marinan"
+
+msgid "Trailer freight loaded."
+msgstr "Godset är lastat i släpet."
+
+msgid "Medical supplies delivered."
+msgstr "Sjukvårdsmaterielen är levererad."
+
+msgid "Marine equipment delivered."
+msgstr "Båtutrustningen är levererad."
+
+msgid "Return to your freight truck"
+msgstr "Gå tillbaka till din lastbil"
+
+msgid "Park the motorhome and caravan at the campsite"
+msgstr "Parkera husbilen och husvagnen på campingplatsen"
+
+msgid "The motorhome and caravan are parked at the campsite."
+msgstr "Husbilen och husvagnen är parkerade på campingplatsen."
+
+msgid "Campsite"
+msgstr "Campingplats"
+
+msgid "Return to your motorhome"
+msgstr "Gå tillbaka till husbilen"
+
+msgid "Pick up the limousine guest at the square"
+msgstr "Hämta limousinens passagerare vid torget"
+
+msgid "Drop off the limousine guest at the marina"
+msgstr "Släpp av limousinens passagerare vid marinan"
+
+msgid "The limousine guest arrived at the marina."
+msgstr "Passageraren kom fram till marinan."
+
+msgid "Return to your limousine"
+msgstr "Gå tillbaka till limousinen"
+
+msgid "Reach 25 km/h at the first marker"
+msgstr "Nå 25 km/h vid första markeringen"
+
+msgid "Brake and stop at the second marker"
+msgstr "Bromsa och stanna vid andra markeringen"
+
+msgid "Start the track test"
+msgstr "Starta banprovet"
+
+msgid "Restart the track test"
+msgstr "Starta om banprovet"
+
+msgid "Acceleration and braking test complete."
+msgstr "Accelerations- och bromsprovet är klart."
+
+msgid "Park in the charging bay at Harbor Fuel"
+msgstr "Parkera på laddplatsen vid Sjömacken"
+
+msgid "EV charging"
+msgstr "Elbilsladdning"
+
+msgid "Charging complete at Harbor Fuel."
+msgstr "Laddningen vid Sjömacken är klar."
+
+msgid "Charging. Stay parked."
+msgstr "Laddar. Stå kvar på laddplatsen."
+
+msgid "Traffic headlight range"
+msgstr "Trafikens ljusräckvidd"
+
+msgid "View distance"
+msgstr "Siktavstånd"
+
+#, c-format
+msgid "%d m"
+msgstr "%d m"
+
+msgid "Police motorcycle"
+msgstr "Polismotorcykel"
+
+msgid "Check the speed signs at the square"
+msgstr "Kontrollera hastighetsskyltarna vid torget"
+
+msgid "Check that the clinic access lane is clear"
+msgstr "Kontrollera att infarten till vårdcentralen är fri"
+
+msgid "Check the cycle crossing at the marina"
+msgstr "Kontrollera cykelpassagen vid hamnen"
+
+msgid "Audio credits"
+msgstr "Ljudkrediter"
+
+msgid "Respond to the medical call at the square"
+msgstr "Åk till det medicinska larmet på torget"
+
+msgid "Report the assessment to the clinic"
+msgstr "Rapportera bedömningen till vårdcentralen"
+
+msgid "Check the first-aid station at the marina"
+msgstr "Kontrollera första hjälpen-stationen vid småbåtshamnen"
+
+msgid "Medical team arrived at the square."
+msgstr "Vårdteamet kom fram till torget."
+
+msgid "Assessment reported to the clinic."
+msgstr "Bedömningen rapporterades till vårdcentralen."
+
+msgid "Marina first-aid station checked."
+msgstr "Första hjälpen-stationen vid småbåtshamnen kontrollerades."
+
+msgid "The ambulance is on its way. Stay near the square."
+msgstr "Ambulansen är på väg. Stanna nära torget."
+
+msgid "The ambulance has arrived. Confirm the handover."
+msgstr "Ambulansen har kommit. Bekräfta överlämningen."
+
+#. About dialog
+msgid "Created by Daniel Nylander"
+msgstr "Skapat av Daniel Nylander"
+
+#. About dialog
+msgid "A town to explore at your own pace"
+msgstr "En stad att upptäcka i din egen takt"
+
+#. About dialog
+msgid "Behind the game"
+msgstr "Bakom spelet"
+
+#. About dialog
+msgid "About Daniel"
+msgstr "Om Daniel"
+
+#. About dialog
+msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
+msgstr "Jag bor i Hammarby Sjöstad i Stockholm och arbetar med IT-säkerhet. På fritiden översätter jag fri programvara och dokumentation till svenska. Sedan början av 2000-talet har jag bidragit till bland annat GNU, GNOME, Debian och Ubuntu."

@@ -82,6 +82,7 @@ func check_crossings() -> void:
 	var captain := helm.get_node("Driver") as Node3D
 	var helm_cushion := helm.get_node("Lotten helm cushion") as MeshInstance3D
 	var helm_floor := ferry.find_child("Lotten wheelhouse floor", true, false) as MeshInstance3D
+	var helm_roof := ferry.find_child("White wheelhouse roof", true, false) as MeshInstance3D
 	for frame in 58:
 		game.wave_time = float(frame)
 		game._update_moorings(0.0)
@@ -92,6 +93,12 @@ func check_crossings() -> void:
 			return
 		var heading := 0.0 if frame < 29 else PI
 		assert(absf(angle_difference(helm.rotation.y, heading)) < .001)
+		var head_top := -INF
+		for label in ["Face", "Hair"]:
+			var part := captain.get_node(label) as MeshInstance3D
+			var to_roof := helm_roof.global_transform.affine_inverse() * part.global_transform
+			head_top = maxf(head_top, (to_roof * part.get_aabb()).end.y)
+		assert(helm_roof.get_aabb().position.y - head_top > .04)
 		var rear := helm_cushion.to_local(captain.to_global(Vector3(0,.64,0)))
 		assert(absf(rear.y - helm_cushion.get_aabb().end.y) < .02)
 		for boot_name in ["Left boot", "Right boot"]:
@@ -139,6 +146,25 @@ func check_crossings() -> void:
 		game.walker.position = Vector3(64.9, game._foot_height(64.9, quay_z), quay_z)
 		game.wave_time = departure * 29.0 + 1.0
 		game._update_moorings(0.0)
+		if departure == 1:
+			var saved_quay_position: Vector3 = game.walker.position
+			assert(game._ferry_stop() == departure and not game.ferry_passenger)
+			game._save_checkpoint()
+			game.queue_free()
+			await process_frame
+			game = load("res://main.tscn").instantiate()
+			root.add_child(game)
+			game._resume_road_checkpoint()
+			assert(game._ferry_stop() == 0 and not game.ferry_passenger)
+			assert(game.walker.visible and game.walker.position.is_equal_approx(saved_quay_position))
+			assert(game._near_ferry_landing() == departure and game._feet_supported(game.walker.position))
+			assert(game.seat_button.disabled and game._ferry_wait_seconds(departure) > 0)
+			game._change_seat()
+			assert(not game.ferry_passenger and game.walker.position.is_equal_approx(saved_quay_position))
+			game._update_moorings(29.0)
+			game._update_entry_button()
+			assert(game._ferry_stop() == departure and not game.seat_button.disabled)
+			print("Resumed on the quay with Lotten at the opposite landing; boarding became available on arrival.")
 		if not check_localized_button(game, "Board Lotten · F"):
 			return
 		var seat_binding := game.find_child("SeatF3", true, false) as CheckButton
@@ -183,7 +209,7 @@ func check_crossings() -> void:
 		var deck_position: Vector3 = game.walker.position
 		game.map_button.pressed.emit()
 		var map: AcceptDialog = game.get_node("TownMap")
-		var chart = map.get_child(0).get_child(0)
+		var chart = map.find_child("TownMapChart", true, false)
 		var destination: Vector3 = chart.stops[0]
 		if not map.visible:
 			printerr("Could not open the town map aboard Lotten")
@@ -254,7 +280,7 @@ func check_crossings() -> void:
 			return
 		game.map_button.pressed.emit()
 		var reopened_map: AcceptDialog = game.get_node("TownMap")
-		var reopened_chart = reopened_map.get_child(0).get_child(0)
+		var reopened_chart = reopened_map.find_child("TownMapChart", true, false)
 		var route: PackedVector2Array = reopened_chart.route_preview
 		var arrival_z: float = game.FERRY_LANDINGS[1 - departure]
 		var start := Vector2(game.walker.position.x, game.walker.position.z)

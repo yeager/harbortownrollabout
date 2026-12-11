@@ -2,10 +2,12 @@ extends Node3D
 
 # The ward footprint ends at the intake's rear wall. Only the intake is open.
 const ORIGIN := Vector3(128, 0, -59)
-const DOCTOR_BAY := Vector2(ORIGIN.x + 18.9, ORIGIN.z + 1.2)
 const APRON_WIDTH := 9.6
 const STREET_EDGE_Z := -52.8
 const ENTRANCE_X := -9.30
+const ENTRANCE_WALK_WIDTH := 6.60
+const DOCTOR_BAY_X := 18.9
+const DOCTOR_BAY_WIDTH := 5.2
 const ENTRANCE_WIDTH := 6.10
 const VESTIBULE_DEPTH := 1.55
 const WARD_DEPTH := 18.3
@@ -80,7 +82,7 @@ func build(world: Node3D) -> void:
 			_add_panes(pose, lit_panes if (2 * column + floor_index) % 7 == 2 else clear_panes)
 			if column % 2 == 0:
 				rear_fins.append(pose.translated_local(Vector3(-.92, 0, .13)))
-		for column in 8:
+		for column in 7:
 			var z := -1.9 - column * 2.34
 			for side in [-1.0, 1.0]:
 				var pose := Transform3D(Basis(Vector3.UP, side * PI / 2),
@@ -102,34 +104,14 @@ func build(world: Node3D) -> void:
 	_build_roof_plant(world)
 
 func _build_doctor_vehicle_bay(world: Node3D) -> void:
-	var bay_center := Vector3(18.9, -.08, 1.65)
-	world._make_driving_surface("Doctor car bay pavement", Vector3(5.2, .12, 9.1),
+	var bay_center := Vector3(DOCTOR_BAY_X, -.08, 1.65)
+	world._make_driving_surface("Doctor car bay pavement", Vector3(DOCTOR_BAY_WIDTH, .12, 9.1),
 		bay_center, BRICK, false, self).material_override = world.road_finish
 	for side in [-1, 1]:
 		world._make_box("Doctor car bay stripe", Vector3(.09, .012, 5.85),
 			Vector3(bay_center.x + side * 1.52, -.012, 1.18), TRIM, false, self)
 	world._make_box("Doctor car bay end stripe", Vector3(3.13, .012, .09),
 		Vector3(bay_center.x, -.012, -1.745), TRIM, false, self)
-
-
-static func fit_doctor_cabin_materials(car: Node3D) -> void:
-	var finishes := {
-		"Three-spoke steering rim": Vector2(.53, 12.0),
-		"Padded steering hub": Vector2(.78, 20.0),
-		"Static_Soft_charcoal_dashboard*": Vector2(.81, 19.0),
-		"Driver lower dashboard": Vector2(.81, 19.0),
-		"Passenger lower dashboard": Vector2(.81, 19.0),
-		"Static_Front_seat_charcoal_leather": Vector2(.63, 10.0),
-	}
-	for pattern: String in finishes:
-		var tuning: Vector2 = finishes[pattern]
-		for part: MeshInstance3D in car.find_children(pattern, "MeshInstance3D", true, false):
-			var material := part.get_active_material(0).duplicate() as StandardMaterial3D
-			preload("res://art/surfaces/model_finish.gd").apply(material, "rubber")
-			material.detail_normal = preload("res://art/surfaces/rollator_grip_normal.png")
-			material.uv2_scale = Vector3.ONE * tuning.y
-			material.roughness = tuning.x
-			part.set_surface_override_material(0, material)
 
 
 static func fit_doctor_car_display(car: Node3D) -> void:
@@ -159,9 +141,9 @@ static func fit_doctor_car_display(car: Node3D) -> void:
 		var half_width := mini(row + 1, 5)
 		image.fill_rect(Rect2i(97 - half_width,129 + row,half_width * 2 + 1,1), icon)
 	image.fill_rect(Rect2i(95,136,5,4), icon)
-	_add_doctor_car_display(car, "Doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
+	_add_doctor_car_display(car, "Parked doctor car dispatch map", image, Vector2(.126,.171), Vector3(0,1.110,.595))
 
-static func fit_doctor_car_instruments(car: Node3D, parked: bool) -> MeshInstance3D:
+static func fit_doctor_car_instruments(car: Node3D) -> void:
 	var image := Image.create_empty(256, 80, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#141e24"))
 	var tick := Color("#59777e")
@@ -172,19 +154,30 @@ static func fit_doctor_car_instruments(car: Node3D, parked: bool) -> MeshInstanc
 	for mark in 13:
 		var tall := 8 if mark % 3 == 0 else 4
 		image.fill_rect(Rect2i(16 + mark * 18,54 - tall,2,tall), tick)
-	if parked:
-		image.fill_rect(Rect2i(119,11,18,3), number)
-		image.fill_rect(Rect2i(119,38,18,3), number)
-		image.fill_rect(Rect2i(116,14,4,24), number)
-		image.fill_rect(Rect2i(136,14,4,24), number)
+	# Zero speed, drawn without units because the car is parked.
+	image.fill_rect(Rect2i(119,11,18,3), number)
+	image.fill_rect(Rect2i(119,38,18,3), number)
+	image.fill_rect(Rect2i(116,14,4,24), number)
+	image.fill_rect(Rect2i(136,14,4,24), number)
 	# A small medical status mark distinguishes the vehicle at a glance.
 	image.fill_rect(Rect2i(21,19,14,4), accent)
 	image.fill_rect(Rect2i(26,14,4,14), accent)
 	image.fill_rect(Rect2i(222,66,18,4), Color("#697f6d"))
 	image.fill_rect(Rect2i(16,66,18,4), accent)
-	return _add_doctor_car_display(car, "Doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
+	var housing := MeshInstance3D.new()
+	housing.name = "Raised doctor car instrument surround"
+	var shell := BoxMesh.new()
+	shell.size = Vector3(.277,.174,.059)
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = Color("#283136")
+	finish.roughness = .79
+	shell.material = finish
+	housing.mesh = shell
+	housing.position = Vector3(.437,1.239,.609)
+	car.add_child(housing)
+	_add_doctor_car_display(car, "Parked doctor car instrument panel", image, Vector2(.244,.070), Vector3(.437,1.282,.5785))
 
-static func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> MeshInstance3D:
+static func _add_doctor_car_display(car: Node3D, label: String, image: Image, size: Vector2, position_on_dash: Vector3) -> void:
 	var glass := StandardMaterial3D.new()
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.albedo_texture = ImageTexture.create_from_image(image)
@@ -199,7 +192,6 @@ static func _add_doctor_car_display(car: Node3D, label: String, image: Image, si
 	screen.rotation.y = PI
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	car.add_child(screen)
-	return screen
 
 
 func _build_ward_shell(world: Node3D, height: float) -> void:
@@ -261,6 +253,9 @@ func _box_batch(label: String, size: Vector3, offset: Vector3, finish: Material,
 	var geometry := BoxMesh.new()
 	geometry.size = size
 	geometry.material = finish
+	_mesh_batch(label, geometry, offset, poses)
+
+func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Transform3D]) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = geometry
@@ -277,13 +272,15 @@ func _build_closed_entrance(world: Node3D) -> void:
 	var walk_start := .05
 	var walk_depth := STREET_EDGE_Z - ORIGIN.z - walk_start
 	var tile_depth := walk_depth / 10.0
-	world._make_driving_surface("Hospital entrance walk", Vector3(6.60, .14, walk_depth),
+	world._make_driving_surface("Hospital entrance walk", Vector3(ENTRANCE_WALK_WIDTH, .14, walk_depth),
 		Vector3(facade_x, -.06, walk_start + walk_depth * .5), Color("#a39c8d"), false, self)
 	var paving: Array[Transform3D] = []
 	var covered_paving: Array[Transform3D] = []
 	for row in 10:
 		var target := covered_paving if row < 3 else paving
 		for column in 11:
+			if row > 0 and column == 5:
+				continue
 			target.append(Transform3D(Basis.IDENTITY,
 				Vector3(facade_x + (column - 5) * .60, .012, walk_start + (row + .5) * tile_depth)))
 	var paving_finish: ShaderMaterial = world._noise_material(Color("#afa694"), Color("#d4cbb9"), 10.0, .16)
@@ -293,6 +290,7 @@ func _build_closed_entrance(world: Node3D) -> void:
 		paving_finish, paving)
 	_box_batch("Sheltered entrance paving", tile_size, Vector3.ZERO,
 		world._material(Color("#c7bead"), .84), covered_paving)
+	_build_entrance_guidance(world, walk_start, tile_depth, tile_size)
 	var shrub_mesh := SphereMesh.new()
 	shrub_mesh.radial_segments = 10
 	shrub_mesh.rings = 5
@@ -353,6 +351,36 @@ func _build_closed_entrance(world: Node3D) -> void:
 		world._make_box("Entrance luminaire housing", Vector3(.96, .055, .22),
 			fitting, METAL, false, self)
 		world._add_entry_light(ORIGIN + fitting - Vector3.UP * .038, Vector3(.84, .022, .15), 4.5)
+
+func _build_entrance_guidance(world: Node3D, walk_start: float, tile_depth: float, tile_size: Vector3) -> void:
+	var tile_poses: Array[Transform3D] = []
+	var ribs: Array[Transform3D] = []
+	var domes: Array[Transform3D] = []
+	for row in range(1, 10):
+		var center := Vector3(ENTRANCE_X, .012, walk_start + (row + .5) * tile_depth)
+		tile_poses.append(Transform3D(Basis.IDENTITY, center))
+		if row == 1 or row == 9:
+			for z in 5:
+				for x in 5:
+					var offset := Vector3((x - 2) * .110, .005, (z - 2) * tile_depth * .17)
+					domes.append(Transform3D(Basis.IDENTITY, center + offset))
+		else:
+			for rib in 5:
+				var offset := Vector3((rib - 2) * .102, .007, 0)
+				ribs.append(Transform3D(Basis.IDENTITY, center + offset))
+
+	var stone: StandardMaterial3D = world._material(Color("#505c59"), .88)
+	var raised: StandardMaterial3D = world._material(Color("#596460"), .81)
+	_box_batch("Hospital tactile paving", tile_size, Vector3.ZERO, stone, tile_poses)
+	_box_batch("Hospital directional ribs", Vector3(.030,.009,tile_depth - .049),
+		Vector3.ZERO, raised, ribs)
+	var dome := SphereMesh.new()
+	dome.radius = .025
+	dome.height = .014
+	dome.radial_segments = 10
+	dome.rings = 4
+	dome.material = raised
+	_mesh_batch("Hospital tactile warning domes", dome, Vector3.ZERO, domes)
 
 func _build_public_canopy_trim(world: Node3D) -> void:
 	var assembly := Node3D.new()

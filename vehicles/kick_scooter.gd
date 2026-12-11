@@ -3,6 +3,7 @@ extends Node3D
 const DECK_HEIGHT := .174
 const WHEELBASE := .96
 const MAX_SPEED := 5.55 # 20 km/h
+const WALKWAY_MESSAGE := "Fold the scooter before using the sidewalk."
 var speed := 0.0
 var yaw_input := 0.0
 var grips: Array[Node3D] = []
@@ -16,6 +17,7 @@ var headlamp := SpotLight3D.new()
 var lamp_finishes: Array[StandardMaterial3D] = []
 var speed_display: Label3D
 var folding_pivot: Node3D
+var helmet: Node3D
 
 func _ready() -> void:
 	add_child(preload("res://vehicles/electric_kick_scooter.glb").instantiate())
@@ -125,8 +127,36 @@ func update_lights(night: float) -> void:
 	for finish in lamp_finishes:
 		finish.emission_energy_multiplier = 1.2 * night
 
-func mount(rider: Node3D) -> void:
+func _fit_helmet(game: Node3D, rider: Node3D) -> void:
+	helmet = Node3D.new()
+	helmet.name = "Scooter helmet"
+	helmet.position = rider.get_node("Face").position
+	rider.add_child(helmet)
+	var shell := SphereMesh.new()
+	shell.radius = .158
+	shell.height = .24
+	shell.is_hemisphere = true
+	shell.radial_segments = 24
+	shell.rings = 12
+	var crown := MeshInstance3D.new()
+	crown.mesh = shell
+	crown.scale = Vector3(.94, 1.0, 1.16)
+	crown.position.y = .048
+	crown.material_override = game._material(Color("#21a8a2"), .44)
+	helmet.add_child(crown)
+	var straps: StandardMaterial3D = game._material(Color("#242b2c"), .86)
+	for side in [-1.0, 1.0]:
+		var buckle := Vector3(side * .101, -.095, -.025)
+		game._tube_between(helmet, Vector3(side * .142, .047, -.075), buckle, .008, straps, 6)
+		game._tube_between(helmet, Vector3(side * .137, .047, .084), buckle, .008, straps, 6)
+		game._tube_between(helmet, buckle, Vector3(0, -.125, -.055), .008, straps, 6)
+
+func mount(game: Node3D, rider: Node3D) -> void:
 	if visible: return
+	if not is_instance_valid(helmet):
+		_fit_helmet(game, rider)
+	helmet.show()
+	game.wardrobe.set_helmet(rider.get_node("Jacket/WeatherClothing"), true)
 	folding_pivot.rotation.x = 0.0
 	stance.clear()
 	palm_stance.clear()
@@ -148,8 +178,10 @@ func mount(rider: Node3D) -> void:
 	speed_display.text = "0"
 	show()
 
-func dismount(rider: Node3D) -> void:
+func dismount(game: Node3D, rider: Node3D) -> void:
 	if not visible: return
+	helmet.hide()
+	game.wardrobe.set_helmet(rider.get_node("Jacket/WeatherClothing"), false)
 	var limbs: Array = rider.get_meta("legs") + rider.get_meta("arms")
 	for i in limbs.size():
 		limbs[i].transform = stance[i]
@@ -164,7 +196,16 @@ func dismount(rider: Node3D) -> void:
 	folding_pivot.rotation.x = PI * .5
 	hide()
 
+func riding_surface_clear(game: Node3D, ground: Vector3, yaw: float, actor_scale: float) -> bool:
+	var half_span := Vector3.FORWARD.rotated(Vector3.UP, yaw) * WHEELBASE * .5 * actor_scale
+	for point: Vector3 in [ground - half_span, ground, ground + half_span]:
+		if game._scooter_on_walkway(point):
+			return false
+	return true
+
 func can_stand(game: Node3D, ground: Vector3, yaw: float, actor_scale: float) -> bool:
+	if not riding_surface_clear(game, ground, yaw, actor_scale):
+		return false
 	# Both wheels and the deck need support, including when turning beside a quay.
 	var half_span := Vector3.FORWARD.rotated(Vector3.UP,yaw)*WHEELBASE*.5*actor_scale
 	for p: Vector3 in [ground-half_span,ground,ground+half_span]:
@@ -196,6 +237,9 @@ func ride(game: Node3D, throttle: float, steer: float, delta: float) -> void:
 		next.y = game._foot_height(next.x,next.z)
 		if not game.street_signals.pedestrian_may_enter(rider.position,next) or not can_stand(game,next,yaw,rider.scale.y):
 			speed = 0.0
+			if throttle > 0.0 and not riding_surface_clear(game, next, yaw, rider.scale.y):
+				game.message = WALKWAY_MESSAGE
+				game.message_timer = 3.0
 			break
 		rider.rotation.y = yaw
 		rider.position = next + Vector3.UP*DECK_HEIGHT*rider.scale.y

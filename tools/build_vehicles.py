@@ -338,6 +338,73 @@ def markings(root, text, color=BLACK, z=1.4, y=0.1, side_offset=1.1, size=0.27):
     for side in (-1, 1):
         text_obj("Side identity", text, (side * side_offset, y, z), size, color, side, root)
 
+def unwrap_ambulance_cab_shell(shell):
+    # The painted shell uses a uniform finish. Unwrap the trimmed shell, including the cut faces.
+    bpy.ops.object.select_all(action="DESELECT")
+    shell.select_set(True)
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.017)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def fit_ambulance_cab(root, shell):
+    """Recess the front footwells while keeping the bonnet and outer sills continuous."""
+    cutter = cube("Front cabin opening tool", (0, -1.02, 1.30),
+                  (1.72, 1.62, .96), DARK, .045, root)
+    bpy.context.view_layer.objects.active = shell
+    opening = shell.modifiers.new("Front cabin and footwell", "BOOLEAN")
+    opening.operation = "DIFFERENCE"
+    opening.solver = "EXACT"
+    opening.object = cutter
+    bpy.ops.object.modifier_apply(modifier=opening.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    unwrap_ambulance_cab_shell(shell)
+
+    fabric = material("Ambulance slate seat fabric", (.10, .13, .15), 0, .87)
+    trim = material("Ambulance cabin moulding", (.034, .044, .053), 0, .75)
+    rubber = material("Ambulance nonslip footwell", (.046, .051, .054), 0, .92)
+    cube("Ambulance cabin floor", (0, -1.02, .83), (1.69, 1.58, .045), rubber, .012, root)
+    for side in (-1, 1):
+        x = side * .50
+        cube("Ambulance seat pedestal", (x, -.93, 1.006), (.29, .31, .315), trim, .026, root)
+        cube("Ambulance seat cushion", (x, -.93, 1.172), (.44, .42, .112), fabric, .042, root)
+        back = cube("Ambulance seat backrest", (x, -.72, 1.435), (.43, .125, .48), fabric, .045, root)
+        back.rotation_euler.x = -.105
+        cube("Ambulance seat head restraint", (x, -.67, 1.744), (.26, .10, .145), fabric, .034, root)
+        for offset in (-.105, .105):
+            cube("Ambulance seat rail", (x + offset, -.93, 1.106), (.038, .38, .031),
+                 trim, .008, root)
+    cube("Ambulance dashboard", (0, -1.68, 1.454), (1.69, .28, .155), trim, .045, root)
+    cube("Ambulance instrument hood", (.50, -1.63, 1.546), (.40, .185, .091),
+         trim, .027, root)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.159, minor_radius=.017,
+                                    major_segments=40, minor_segments=10,
+                                    location=(.50,-1.30,1.486), rotation=(math.radians(65),0,0))
+    wheel = bpy.context.object
+    wheel.name = "Ambulance steering rim"
+    wheel.parent = root
+    wheel.data.materials.append(trim)
+    for face in wheel.data.polygons:
+        face.use_smooth = True
+    cube("Ambulance steering hub", (.50,-1.30,1.486), (.29,.058,.050), trim, .017, root)
+    fit_ambulance_steering_column(root, trim)
+
+
+def fit_ambulance_steering_column(root, trim):
+    start = Vector((.50,-1.65,1.426))
+    end = Vector((.50,-1.307,1.487))
+    axis = end - start
+    shaft = cylinder("Ambulance steering column", (start+end)*.5, .036, axis.length,
+                     trim, axis_x=False, vertices=24)
+    shaft.rotation_mode = "QUATERNION"
+    shaft.rotation_quaternion = axis.to_track_quat("Z", "Y")
+    attach(shaft, root)
+    cube("Ambulance steering column shroud", (.50,-1.61,1.433), (.104,.13,.087),
+         trim, .021, root)
+
+
 def make_ambulance():
     root = bpy.data.objects.new("Ambulans | Pickup 9310", None)
     bpy.context.collection.objects.link(root)
@@ -376,6 +443,7 @@ def make_ambulance():
         (-2.65,1.01,.50,1.35,1.40), (-1.97,1.02,.50,1.37,1.42),
         (-.28,1.01,.50,1.40,1.44)], yellow, root)
     wheel_cut(nose,-2.05)
+    fit_ambulance_cab(root, nose)
     # The sloped windscreen and the front door glass share a narrow painted
     # A-pillar. Each belt follows the same aperture around both cab corners.
     vertices,faces,slots=[],[],[]

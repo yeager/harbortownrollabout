@@ -13,9 +13,44 @@ func verify_city() -> void:
 	game._start_game()
 	await physics_frame
 	await physics_frame
+	if DisplayServer.get_name() != "headless":
+		# Let the sky finish its first render before inspecting and freeing the city.
+		await RenderingServer.frame_post_draw
 	check_geometry(game)
 
 func check_geometry(game) -> void:
+	var station_north_edge: float = game.STATION_AVENUE_Z - game.ROAD_HALF
+	var station_junction := Rect2(-game.ROAD_HALF, station_north_edge - 7.0, game.ROAD_HALF * 2.0, game.ROAD_HALF * 2.0 + 7.0)
+	for index in game.parked_cars.size():
+		var occupied: AABB = game._parked_bounds(index)
+		var footprint := Rect2(occupied.position.x, occupied.position.z, occupied.size.x, occupied.size.z)
+		if station_junction.intersects(footprint):
+			fail("A parked vehicle occupies the Stationsallén intersection")
+			return
+	var marks_checked := 0
+	for batch: MultiMeshInstance3D in game.find_children("Central road paint*", "MultiMeshInstance3D", false, false):
+		for index in batch.multimesh.instance_count:
+			var paint := batch.global_transform * batch.multimesh.get_instance_transform(index) * batch.multimesh.mesh.get_aabb()
+			if paint.get_center().z > 7.5 and paint.end.z > station_north_edge + .001:
+				fail("Cross Street paint extends into the Stationsallén intersection")
+				return
+			marks_checked += 1
+	for batch: MultiMeshInstance3D in game.find_children("Stationsallén road markings*", "MultiMeshInstance3D", false, false):
+		for index in batch.multimesh.instance_count:
+			var paint := batch.global_transform * batch.multimesh.get_instance_transform(index) * batch.multimesh.mesh.get_aabb()
+			if absf(paint.get_center().z - (station_north_edge + .18)) < .001:
+				for opening: Vector2 in [Vector2(-game.ROAD_HALF, game.ROAD_HALF),
+						Vector2(game.StreetParking.PARKED_DISPLAY_WEST, game.StreetParking.STATION_BAY_END)]:
+					if minf(paint.end.x, opening.y) - maxf(paint.position.x, opening.x) > .001:
+						fail("Stationsallén edge paint crosses a junction or parking opening")
+						return
+			marks_checked += 1
+	if marks_checked == 0:
+		fail("Expected road paint at Stationsallén")
+		return
+	# The dummy renderer does not retain MultiMesh instance transforms.
+	if DisplayServer.get_name() != "headless" and not check_zebra_heights(game):
+		return
 	var route = preload("res://scripts/street_route.gd").new()
 	var asphalt: Array[Rect2] = []
 	var bridge_sections: Array[Rect2] = []
@@ -107,10 +142,12 @@ func check_geometry(game) -> void:
 			var x: float = junction + side * 9.8
 			var meets_tram_avenue: bool = x > game.tram.WEST and x < game.tram.EAST
 			for corner in [Vector2(-48, 1), Vector2(0, -1), Vector2(0, 1), Vector2(35, -1)]:
-				var median: bool = meets_tram_avenue and corner.x != 0
-				var seam: float = corner.x + corner.y * (11.2 if median else 7.6)
+				# street_tram.gd probes the four curved inner corners and their straight joins.
+				if meets_tram_avenue and corner.x != 0:
+					continue
+				var seam: float = corner.x + corner.y * 7.6
 				var carriageway_x: float = junction + side * 6.6
-				var carriageway_z: float = corner.x + corner.y * (9.8 if median else 6.2)
+				var carriageway_z: float = corner.x + corner.y * 6.2
 				if game._surface_height(carriageway_x, carriageway_z) >= .06:
 					fail("Raised pavement covers a tram cross street at " + str(Vector2(carriageway_x, carriageway_z)))
 					return
@@ -135,12 +172,12 @@ func check_geometry(game) -> void:
 	for id in ids:
 		var connections: PackedInt64Array = route.graph.get_point_connections(id)
 		var point: Vector2 = route.graph.get_point_position(id)
-		var private_endpoint: bool = connections.size() == 1 and is_equal_approx(point.x, -75.5) and point.y >= 79.0
+		var private_endpoint: bool = connections.size() == 1 and route.is_private_access_edge(point, route.graph.get_point_position(connections[0]))
 		if (connections.size() < 2 and not private_endpoint) or route.graph.get_id_path(ids[0], id).is_empty():
 			fail("Isolated junction or public dead end at " + str(point))
 			return
 	var private_aprons: Array[Rect2] = []
-	for label in ["Fleet parking asphalt"]:
+	for label in ["Heavy recovery apron", "Fleet parking asphalt"]:
 		var mesh := game.find_child(label, true, false) as MeshInstance3D
 		if mesh == null:
 			fail("Missing private access surface " + label)
@@ -150,7 +187,7 @@ func check_geometry(game) -> void:
 	for edge in route.edges:
 		var start: Vector2 = route.graph.get_point_position(edge.x)
 		var end: Vector2 = route.graph.get_point_position(edge.y)
-		var coverage := asphalt + private_aprons if is_equal_approx(start.x, -75.5) and is_equal_approx(end.x, -75.5) and minf(start.y, end.y) >= 35.0 else asphalt
+		var coverage := asphalt + private_aprons if route.is_private_access_edge(start, end) else asphalt
 		var samples := ceili(start.distance_to(end) * 4)
 		for i in range(samples + 1):
 			var sample := start.lerp(end, float(i) / samples)
@@ -178,16 +215,22 @@ func check_geometry(game) -> void:
 				fail("Unconnected asphalt extension at " + str(tip))
 				return
 	var wall := game.get_node("CityPerimeter") as Node3D
-	if wall.find_children("*", "StaticBody3D", false, false).size() != 4:
+	if wall.find_children("*", "StaticBody3D", false, false).size() != 8:
 		fail("Missing perimeter collision")
 		return
 	for meshes in [wall.find_children("Coping bedding*", "MeshInstance3D", false, false), get_nodes_in_group("city_perimeter_masonry")]:
 		var runs: Array[AABB] = []
 		for mesh: MeshInstance3D in meshes:
 			runs.append(mesh.global_transform * mesh.get_aabb())
-		if runs.size() != 4:
+		if runs.size() != 8:
 			fail("Missing a masonry or coping run")
 			return
+		var practice: Rect2 = game.PRACTICE_YARD
+		for run in runs:
+			var footprint := Rect2(run.position.x,run.position.z,run.size.x,run.size.z)
+			if footprint.intersects(practice.grow(2.5)):
+				fail("The perimeter wall is too close to the practice course")
+				return
 		for first in runs.size():
 			for second in range(first + 1, runs.size()):
 				var overlap := runs[first].intersection(runs[second])
@@ -273,5 +316,26 @@ func check_geometry(game) -> void:
 			or not is_equal_approx(game.snow_slip_angle, .1) or not is_equal_approx(game.speed, 2.0):
 		fail("Road recovery should preserve the vehicle pose and motion when every site is blocked")
 		return
-	print("Verified ", ids.size(), " junctions, ", route.edges.size(), " road segments, ", asphalt.size(), " asphalt meshes and four perimeter walls including corner collisions.")
-	game._finish_quit()
+	print("Verified ", ids.size(), " junctions, ", route.edges.size(), " road segments, ", asphalt.size(), " asphalt meshes and eight perimeter wall runs including corner collisions.")
+	game._finish_quit(false)
+
+
+func check_zebra_heights(game: Node3D) -> bool:
+	var checked := 0
+	for batch: MultiMeshInstance3D in game.find_children("Zebra crossing paint*", "MultiMeshInstance3D", false, false):
+		var size := batch.multimesh.mesh.get_aabb().size
+		for index in batch.multimesh.instance_count:
+			var pose := batch.global_transform * batch.multimesh.get_instance_transform(index)
+			for x in [-.48, 0.0, .48]:
+				for z in [-.48, 0.0, .48]:
+					var point := pose * (Vector3(x, 0.0, z) * size)
+					var surface: float = game._surface_height(point.x, point.z)
+					if absf(point.y - surface) > .025:
+						fail("Zebra stripe does not follow the road surface at " + str(point))
+						return false
+					checked += 1
+	if checked == 0:
+		fail("No grouped zebra stripes found")
+		return false
+	print("Zebra paint follows the surface at ", checked, " samples")
+	return true

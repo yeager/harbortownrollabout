@@ -41,6 +41,7 @@ const PAINT := Color("#e6a224")
 const CLADDING := Color("#829ca4")
 const WOOD := Color("#ae8051")
 
+var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
 var loader: Node3D
 var carriage: Node3D
@@ -444,7 +445,15 @@ func _wall(size: Vector3, center: Vector3) -> void:
 	city.building_bounds.append(wall.global_transform * wall.get_aabb())
 
 func _box(label: String, size: Vector3, center: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
-	return city._make_box(label, size, center, color, false, parent)
+	# Only the fixed building skin shares these immutable factory finishes.
+	# Forklift, truck, lift and cargo parts keep their independently editable materials.
+	var finish: StandardMaterial3D
+	if parent == self:
+		finish = static_box_finishes.get(color)
+		if finish == null:
+			finish = city._material(color)
+			static_box_finishes[color] = finish
+	return city._make_box(label, size, center, color, false, parent, finish)
 
 func _node(label: String, center: Vector3, parent: Node3D) -> Node3D:
 	var part := Node3D.new()
@@ -1223,8 +1232,8 @@ func _pose_loading(t: float) -> void:
 			cargo_height = maxf(FLOOR, cargo_height)
 		cargo.position = Vector3(BAY,cargo_height,loader.position.z + FORK_OFFSET)
 	_pose_shipment(t)
-	city.building_bounds[truck_bounds_index] = truck.global_transform * TRUCK_FOOTPRINT
-	city.building_bounds[forklift_bounds_index] = loader.global_transform * FORKLIFT_FOOTPRINT
+	city.replace_building_bound(truck_bounds_index, truck.global_transform * TRUCK_FOOTPRINT)
+	city.replace_building_bound(forklift_bounds_index, loader.global_transform * FORKLIFT_FOOTPRINT)
 
 func _set_ground_pallet_visible(pallet: Node3D, bounds_index: int, visible_now: bool) -> void:
 	pallet.visible = visible_now
@@ -1232,7 +1241,7 @@ func _set_ground_pallet_visible(pallet: Node3D, bounds_index: int, visible_now: 
 	if not visible_now:
 		# Keep the indexed slot away from the playable surface while the bay is empty.
 		bounds.position.y -= 10.0
-	city.building_bounds[bounds_index] = bounds
+	city.replace_building_bound(bounds_index, bounds)
 
 func _stored_pallet_z(index: int) -> float:
 	return PALLET_ENTRY - (PALLET_COUNT - index - 1) * 1.32
@@ -1287,7 +1296,6 @@ var forklift_job := false
 var job_unloading := false
 var job_has_pallet := false
 var job_pallet_count := 0
-var walking_render_layers: Dictionary[VisualInstance3D, int] = {}
 
 func at_job_console() -> bool:
 	return city.walker.visible and not city.scooter.visible \
@@ -1338,60 +1346,25 @@ func job_hint(controller := false, tablet := false) -> String:
 	var action := tr("%s: Unload truck with forklift") if _at_unload_console() else tr("%s: Load truck with forklift")
 	return action % ("✓" if tablet else ("A" if controller else tr("Space")))
 
-func job_checkpoint() -> Dictionary:
-	return {
-		"unloading": job_unloading, "carrying": job_has_pallet, "placed": job_pallet_count,
-		"loader_z": loader.position.z, "fork_height": carriage.position.y,
-	}
-
-func restore_job_checkpoint(saved: Variant) -> void:
-	if not city.walker.visible or city.scooter.visible or not saved is Dictionary \
-			or not saved.get("unloading") is bool or not saved.get("carrying") is bool \
-			or not saved.get("placed") is int or not saved.get("loader_z") is float \
-			or not saved.get("fork_height") is float:
-		return
-	if saved.placed < 0 or saved.placed > PALLET_COUNT or (saved.placed == PALLET_COUNT and saved.carrying) \
-			or not is_finite(saved.loader_z) or not is_finite(saved.fork_height) \
-			or saved.loader_z < INSERT_Z - .001 or saved.loader_z > FORKLIFT_HOME_Z + .001 \
-			or saved.fork_height < 0.0 or saved.fork_height > FLOOR + .001 \
-			or (saved.loader_z < FORKLIFT_AT_SILL - .001 and saved.fork_height < FORKS_CLEAR_FLOOR - .001):
-		return
-	_begin_job(saved.unloading)
-	job_has_pallet = saved.carrying
-	job_pallet_count = saved.placed
-	loader.position.z = saved.loader_z
-	_set_forklift_height(saved.fork_height)
-	_sync_forklift_wheels()
-	_pose_job_cargo()
-
-func _begin_job(unloading: bool) -> void:
-	forklift_job = true
-	# Keep the walking node active for checkpoints and controls while the
-	# forklift's seated operator is the only rendered figure for the player.
-	for part: VisualInstance3D in city.walker.find_children("*", "VisualInstance3D", true, false):
-		walking_render_layers[part] = part.layers
-		part.layers = 0
-	job_unloading = unloading
-	job_has_pallet = false
-	job_pallet_count = 0
-	loader.position.z = FORKLIFT_HOME_Z
-	_sync_forklift_wheels()
-	_set_forklift_height(0.0)
-	for i in doors.size():
-		doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * deg_to_rad(169.0)
-	_sync_cargo_lamps()
-	truck.position.z = TRUCK_Z
-	tail_lift.hide()
-
 func job_action() -> bool:
 	if not forklift_job:
 		if not at_job_console():
 			return false
 		if not truck_available_for_job():
 			return true
-		_begin_job(_at_unload_console())
+		forklift_job = true
+		job_unloading = _at_unload_console()
+		job_has_pallet = false
+		job_pallet_count = 0
+		loader.position.z = FORKLIFT_HOME_Z
+		_sync_forklift_wheels()
+		_set_forklift_height(0.0)
+		for i in doors.size():
+			doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * deg_to_rad(169.0)
+		_sync_cargo_lamps()
+		truck.position.z = TRUCK_Z
+		tail_lift.hide()
 		_pose_job_cargo()
-		city._save_checkpoint()
 		return true
 
 	if job_pallet_count == PALLET_COUNT:
@@ -1404,16 +1377,19 @@ func job_action() -> bool:
 	_sync_forklift_wheels()
 	if job_has_pallet:
 		job_pallet_count += 1
+		if job_pallet_count == PALLET_COUNT:
+			city._reward_delivery(15)
+			var receipt: String = city.phone.WAREHOUSE_UNLOAD_RECEIPT if job_unloading else city.phone.WAREHOUSE_LOAD_RECEIPT
+			city.phone.record_delivery(receipt, "")
+			city.phone.receive(receipt)
+			city._save_checkpoint()
+			job_has_pallet = false
+			_pose_lift_control(0.0,1.0)
+			_update_fork_beacon(false,0.0)
+			_pose_job_cargo()
+			return true
 	job_has_pallet = not job_has_pallet
-	if job_pallet_count == PALLET_COUNT:
-		city._reward_delivery(15)
-		var receipt: String = city.phone.WAREHOUSE_UNLOAD_RECEIPT if job_unloading else city.phone.WAREHOUSE_LOAD_RECEIPT
-		city.phone.record_delivery(receipt, "")
-		city.phone.receive(receipt)
-		_pose_lift_control(0.0,1.0)
-		_update_fork_beacon(false,0.0)
 	_pose_job_cargo()
-	city._save_checkpoint()
 	return true
 
 func _sync_forklift_wheels() -> void:
@@ -1439,8 +1415,8 @@ func move_job_forklift(keys: Vector2, delta: float) -> void:
 	_pose_job_cargo()
 
 func _pose_job_cargo() -> void:
-	city.building_bounds[truck_bounds_index] = truck.global_transform * TRUCK_FOOTPRINT
-	city.building_bounds[forklift_bounds_index] = loader.global_transform * FORKLIFT_FOOTPRINT
+	city.replace_building_bound(truck_bounds_index, truck.global_transform * TRUCK_FOOTPRINT)
+	city.replace_building_bound(forklift_bounds_index, loader.global_transform * FORKLIFT_FOOTPRINT)
 	var stored := PALLET_COUNT - job_pallet_count - 1 if job_unloading else job_pallet_count
 	for i in PALLET_COUNT:
 		shipment[i].visible = i < stored
@@ -1466,10 +1442,6 @@ func leave_forklift_job(dispatch_completed_load := false) -> void:
 		load_round = PALLET_COUNT - 1
 		cycle_time = PALLET_HANDOFF_TIME
 	forklift_job = false
-	for part: VisualInstance3D in walking_render_layers:
-		if is_instance_valid(part):
-			part.layers = walking_render_layers[part]
-	walking_render_layers.clear()
 	_pose_lift_control(0.0,1.0)
 	_update_fork_beacon(false,0.0)
 	if job_unloading and job_pallet_count < PALLET_COUNT:

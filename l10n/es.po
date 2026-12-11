@@ -513,6 +513,9 @@ msgstr "Esperando a que el semáforo se ponga verde"
 msgid "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
 msgstr "Mantén pulsado el botón izquierdo para acelerar o el derecho para frenar y dar marcha atrás. Para girar, mueve el ratón hacia los lados o usa {left}/{right} o las flechas."
 
+msgid "Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse."
+msgstr "Dirige la lancha con ◀ y ▶. Mantén pulsado el acelerador para avanzar o el freno para reducir la velocidad y dar marcha atrás."
+
 msgid "Start boating"
 msgstr "Empezar el paseo en barco"
 
@@ -851,6 +854,9 @@ msgstr ""
 
 msgid "Find clear ground to unfold the scooter."
 msgstr "Busca un sitio despejado para desplegar el patinete."
+
+msgid "Fold the scooter before using the sidewalk."
+msgstr "Pliega el patinete eléctrico antes de usar la acera."
 
 msgid "Fold scooter · F"
 msgstr "Plegar el patinete · F"
@@ -1322,8 +1328,6 @@ msgstr "Aún no hay canciones"
 msgid "Messages"
 msgstr "Mensajes"
 
-msgid "We don’t go to Ekerö"
-msgstr "No vamos a Ekerö"
 
 msgid "Current jobs"
 msgstr "Misiones actuales"
@@ -1374,6 +1378,10 @@ msgstr "Espera a que el cruce esté despejado."
 #, c-format
 msgid "%d km/h"
 msgstr "%d km/h"
+
+#, c-format
+msgid "%d kn"
+msgstr "%d kn"
 
 msgid "Hold the left or right mouse button and move the mouse sideways to steer."
 msgstr "Mantén pulsado el botón izquierdo o derecho y mueve el ratón hacia los lados para girar."
@@ -2568,6 +2576,12 @@ msgstr "Vertido de hormigón completado."
 msgid "Snow clearing lane"
 msgstr "Tramo de retirada de nieve"
 
+msgid "Clear the snowy construction exit with the blade."
+msgstr "Despeja con la pala la nieve de la salida de la obra."
+
+msgid "Construction exit cleared."
+msgstr "Salida de la obra despejada."
+
 msgid "Snow clearing complete."
 msgstr "Retirada de nieve completada."
 
@@ -2863,68 +2877,51 @@ msgstr "Da marcha atrás un poco para dejar pasar al tráfico."
 msgid "Sjöstaden Garage"
 msgstr "Taller de Sjöstaden"
 
-msgid "3D resolution"
-msgstr "Resolución 3D"
+#: environment/heavy_recovery.gd
+msgid "Volva Bargo 840 heavy recovery"
+msgstr "Volva Bargo 840 grúa pesada"
 
-msgid "Edge smoothing (MSAA)"
-msgstr "Suavizado de bordes (MSAA)"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down bus."
+msgstr "Recoge el autobús averiado."
 
-msgid "Post-process smoothing"
-msgstr "Suavizado en posprocesado"
+#: environment/heavy_recovery.gd
+msgid "Bring the bus to the recovery yard."
+msgstr "Lleva el autobús al depósito de grúas."
 
-msgid "Texture filtering"
-msgstr "Filtrado de texturas"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down truck."
+msgstr "Recoge el camión averiado."
 
-msgid "Frame rate limit"
-msgstr "Límite de fotogramas"
+#: environment/heavy_recovery.gd
+msgid "Bring the truck to the recovery yard."
+msgstr "Lleva el camión al depósito de grúas."
 
-msgid "Vertical sync (V-Sync)"
-msgstr "Sincronización vertical (V-Sync)"
+#: environment/heavy_recovery.gd
+msgid "Both heavy vehicles are safely home!"
+msgstr "¡Los dos vehículos pesados están a salvo!"
 
-msgid "Sun shadows"
-msgstr "Sombras del sol"
+#: environment/heavy_recovery.gd
+msgid "The underlift is working. Please wait."
+msgstr "El brazo elevador está trabajando. Espera un momento."
 
-msgid "Light glow"
-msgstr "Resplandor de luces"
+#: environment/heavy_recovery.gd
+msgid "Heavy vehicle delivered. Thank you!"
+msgstr "Vehículo pesado entregado. ¡Gracias!"
 
-msgid "Contact shadows (SSAO)"
-msgstr "Sombras de contacto (SSAO)"
+#: environment/heavy_recovery.gd
+msgid "The recovery bay is blocked. Move a little and try again."
+msgstr "La zona de rescate está bloqueada. Muévete un poco e inténtalo otra vez."
 
-msgid "Graphics default"
-msgstr "Gráficos predeterminados"
+msgid "Flash headlights · L"
+msgstr "Ráfagas de luces · L"
 
-msgid "Reset graphics details"
-msgstr "Restablecer detalles gráficos"
+#: scripts/main.gd
+msgid "Porsje 917"
+msgstr "Porsje 917"
 
-msgid "Unlimited"
-msgstr "Sin límite"
-
-msgid "On"
-msgstr "Activado"
-
-msgid "%d FPS"
-msgstr "%d FPS"
-
-msgid "%d%%"
-msgstr "%d %%"
-
-msgid "Forward+ · AMD FSR 2.2"
-msgstr "Forward+ · AMD FSR 2.2"
-
-msgid "NVIDIA DLSS"
-msgstr "NVIDIA DLSS"
-
-msgid "Forward+"
-msgstr "Forward+"
-
-msgid "FXAA"
-msgstr "FXAA"
-
-msgid "SMAA"
-msgstr "SMAA"
-
-msgid "TAA"
-msgstr "TAA"
+msgid "Merseda Maybar S 680"
+msgstr "Merseda Maybar S 680"
 
 msgid "Bucket truck"
 msgstr "Camión con cesta elevadora"
@@ -2983,29 +2980,300 @@ msgstr "Médico de urgencias"
 msgid "Harbor Town"
 msgstr "Ciudad portuaria"
 
-msgid "Emergency doctor car"
-msgstr "Vehículo médico de urgencias"
+msgid "3D resolution"
+msgstr "Resolución 3D"
 
-msgid "Container truck"
-msgstr "Camión portacontenedores"
+msgid "Adaptive graphics"
+msgstr "Gráficos adaptativos"
 
-msgid "Take a container job"
-msgstr "Aceptar un encargo de contenedores"
+msgid "Edge smoothing (MSAA)"
+msgstr "Suavizado de bordes (MSAA)"
 
-msgid "Drive to the container pickup bay"
-msgstr "Conduce al punto de recogida del contenedor"
+msgid "Post-process smoothing"
+msgstr "Suavizado en posprocesado"
 
-msgid "Drive to the container delivery bay"
-msgstr "Conduce al punto de entrega del contenedor"
+msgid "Texture filtering"
+msgstr "Filtrado de texturas"
 
-msgid "Load container"
-msgstr "Cargar el contenedor"
+msgid "Frame rate limit"
+msgstr "Límite de fotogramas"
 
-msgid "Unload container"
-msgstr "Descargar el contenedor"
+msgid "Vertical sync (V-Sync)"
+msgstr "Sincronización vertical (V-Sync)"
 
-msgid "Container delivered!"
-msgstr "¡Contenedor entregado!"
+msgid "Sun shadows"
+msgstr "Sombras del sol"
+
+msgid "Short range"
+msgstr "Alcance corto"
+
+msgid "Hide objects behind buildings"
+msgstr "Ocultar objetos detrás de edificios"
+
+msgid "Model detail"
+msgstr "Detalle de los modelos"
+
+msgid "Sky reflections"
+msgstr "Reflejos del cielo"
+
+msgid "Low"
+msgstr "Baja"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "Light glow"
+msgstr "Resplandor de luces"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Sombras de contacto (SSAO)"
+
+msgid "Graphics default"
+msgstr "Gráficos predeterminados"
+
+msgid "Hide distant parked vehicles"
+msgstr "Ocultar vehículos aparcados lejanos"
+
+msgid "Use performance settings"
+msgstr "Usar ajustes de rendimiento"
+
+msgid "Reset graphics details"
+msgstr "Restablecer detalles gráficos"
+
+msgid "Unlimited"
+msgstr "Sin límite"
+
+msgid "On"
+msgstr "Activado"
+
+msgid "%d FPS"
+msgstr "%d FPS"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
 
 msgid "No addresses found"
 msgstr "No se encontraron direcciones"
+
+msgid "Back up to the marker and stop to load."
+msgstr "Da marcha atrás hasta la marca y para para cargar."
+
+msgid "Drive straight to the next marker and stop."
+msgstr "Sigue recto hasta la siguiente marca y detente."
+
+msgid "Container delivered."
+msgstr "Contenedor entregado."
+
+msgid "Moving the container. Stay stopped."
+msgstr "El contenedor se está moviendo. No te muevas."
+
+msgid "Clear the loading area first."
+msgstr "Despeja primero la zona de carga."
+
+msgid "The loading area needs level ground."
+msgstr "La zona de carga debe estar en terreno llano."
+
+#, c-format
+msgid "%d RPM"
+msgstr "%d rpm"
+
+msgid "×1000 r/min"
+msgstr "×1000 rpm"
+
+msgid "km/h"
+msgstr "km/h"
+
+msgid "QUARTZ"
+msgstr "CUARZO"
+
+msgid "Zoom out"
+msgstr "Alejar"
+
+msgid "Zoom in"
+msgstr "Acercar"
+
+msgid "Mill the marked asphalt strip."
+msgstr "Fresa la franja de asfalto marcada."
+
+msgid "Mow 80% of the picnic meadow."
+msgstr "Corta el 80 % de la hierba de la zona de pícnic."
+
+msgid "Plough the snowy road to school."
+msgstr "Retira la nieve del camino a la escuela."
+
+msgid "Raise the bucket"
+msgstr "Subir el cucharón"
+
+msgid "Lower the bucket"
+msgstr "Bajar el cucharón"
+
+msgid "Scoop gravel at the stockpile."
+msgstr "Recoge grava del montón."
+
+msgid "Unload gravel onto the loading deck."
+msgstr "Descarga la grava en la plataforma."
+
+msgid "Wheel loader gravel delivered."
+msgstr "Grava entregada con la cargadora."
+
+msgid "Limit distant parked vehicle shadows"
+msgstr "Limitar las sombras de vehículos aparcados lejanos"
+
+msgid "Load both pallets into the trailer"
+msgstr "Carga los dos palés en el remolque"
+
+msgid "Deliver medical supplies to the clinic"
+msgstr "Entrega material sanitario en el centro de salud"
+
+msgid "Deliver marine equipment to the marina"
+msgstr "Entrega equipamiento náutico en el puerto deportivo"
+
+msgid "Trailer freight loaded."
+msgstr "La mercancía está cargada en el remolque."
+
+msgid "Medical supplies delivered."
+msgstr "Material sanitario entregado."
+
+msgid "Marine equipment delivered."
+msgstr "Equipamiento náutico entregado."
+
+msgid "Return to your freight truck"
+msgstr "Vuelve a tu camión de carga"
+
+msgid "Park the motorhome and caravan at the campsite"
+msgstr "Aparca la autocaravana y la caravana en el camping"
+
+msgid "The motorhome and caravan are parked at the campsite."
+msgstr "La autocaravana y la caravana están aparcadas en el camping."
+
+msgid "Campsite"
+msgstr "Camping"
+
+msgid "Return to your motorhome"
+msgstr "Vuelve a la autocaravana"
+
+msgid "Pick up the limousine guest at the square"
+msgstr "Recoge al pasajero de la limusina en la plaza"
+
+msgid "Drop off the limousine guest at the marina"
+msgstr "Deja al pasajero de la limusina en el puerto deportivo"
+
+msgid "The limousine guest arrived at the marina."
+msgstr "El pasajero de la limusina llegó al puerto deportivo."
+
+msgid "Return to your limousine"
+msgstr "Vuelve a la limusina"
+
+msgid "Reach 25 km/h at the first marker"
+msgstr "Alcanza los 25 km/h en la primera marca"
+
+msgid "Brake and stop at the second marker"
+msgstr "Frena y detente en la segunda marca"
+
+msgid "Start the track test"
+msgstr "Iniciar la prueba en pista"
+
+msgid "Restart the track test"
+msgstr "Reiniciar la prueba en pista"
+
+msgid "Acceleration and braking test complete."
+msgstr "Prueba de aceleración y frenado completada."
+
+msgid "Park in the charging bay at Harbor Fuel"
+msgstr "Aparca en la plaza de recarga de Harbor Fuel"
+
+msgid "EV charging"
+msgstr "Recarga de vehículos eléctricos"
+
+msgid "Charging complete at Harbor Fuel."
+msgstr "Recarga completada en Harbor Fuel."
+
+msgid "Charging. Stay parked."
+msgstr "Cargando. Quédate en la plaza."
+
+msgid "Traffic headlight range"
+msgstr "Alcance de los faros del tráfico"
+
+msgid "View distance"
+msgstr "Distancia de visión"
+
+#, c-format
+msgid "%d m"
+msgstr "%d m"
+
+msgid "Police motorcycle"
+msgstr "Motocicleta de policía"
+
+msgid "Check the speed signs at the square"
+msgstr "Revisa las señales de límite de velocidad de la plaza"
+
+msgid "Check that the clinic access lane is clear"
+msgstr "Comprueba que el acceso al centro de salud esté libre"
+
+msgid "Check the cycle crossing at the marina"
+msgstr "Revisa el paso ciclista del puerto deportivo"
+
+msgid "Audio credits"
+msgstr "Créditos de audio"
+
+msgid "Respond to the medical call at the square"
+msgstr "Acude al aviso médico en la plaza"
+
+msgid "Report the assessment to the clinic"
+msgstr "Comunica la evaluación al centro de salud"
+
+msgid "Check the first-aid station at the marina"
+msgstr "Revisa el puesto de primeros auxilios del puerto deportivo"
+
+msgid "Medical team arrived at the square."
+msgstr "El equipo médico llegó a la plaza."
+
+msgid "Assessment reported to the clinic."
+msgstr "Se comunicó la evaluación al centro de salud."
+
+msgid "Marina first-aid station checked."
+msgstr "Se revisó el puesto de primeros auxilios del puerto deportivo."
+
+msgid "The ambulance is on its way. Stay near the square."
+msgstr "La ambulancia está en camino. Quédate cerca de la plaza."
+
+msgid "The ambulance has arrived. Confirm the handover."
+msgstr "La ambulancia ha llegado. Confirma el relevo."
+
+#. About dialog
+msgid "Created by Daniel Nylander"
+msgstr "Creado por Daniel Nylander"
+
+#. About dialog
+msgid "A town to explore at your own pace"
+msgstr "Una ciudad para explorar a tu ritmo"
+
+#. About dialog
+msgid "Behind the game"
+msgstr "La historia del juego"
+
+#. About dialog
+msgid "About Daniel"
+msgstr "Sobre Daniel"
+
+#. About dialog
+msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
+msgstr "Vivo en Hammarby Sjöstad, en Estocolmo, y trabajo en seguridad informática. En mi tiempo libre traduzco software libre y documentación al sueco. Desde principios de los años 2000 he colaborado en proyectos como GNU, GNOME, Debian y Ubuntu."

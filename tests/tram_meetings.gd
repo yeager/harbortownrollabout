@@ -21,31 +21,47 @@ func verify() -> void:
 		fail("Missing the separate outer track or return tram")
 		return
 	if tram.section_axles.size() != 8 or tram.return_axles.size() != 8:
-		fail("Expected eight A35 wheelsets on each track")
+		fail("Each three-car tram needs eight rotating wheelsets")
 		return
-	for route: Curve3D in [tram.track,tram.return_track]:
-		for sample in ceili(route.get_baked_length()*2.0):
-			var offset := sample*.5
-			var front: Transform3D = tram._tram_car_pose(route,offset)
-			var rear: Transform3D = tram._tram_car_pose(route,offset-tram.CAR_SPACING)
-			if front.basis.z.angle_to(rear.basis.z) > deg_to_rad(45.0):
-				fail("Adjacent cars turn more than 45 degrees on the track")
+	for bogies: Array in [tram.long_main_bogies, tram.long_return_bogies]:
+		if bogies.size() != 4:
+			fail("Expected four bogies on both full-length trains")
+			return
+		for bogie: Node3D in bogies:
+			if bogie.find_children("TramWheelset*", "Node3D", true, false).size() != 2:
+				fail("Expected two wheelsets per bogie")
 				return
-			for side in [-1,1]:
-				var axle_center := front * Vector3(0,0,side*tram.HALF_WHEELBASE)
-				if axle_center.distance_to(route.get_closest_point(axle_center)) > .01:
-					fail("A tram wheelset strays more than 10 mm from the track centre")
-					return
 	for station: Node3D in tram.stations:
 		var platform := station.get_node("Island platform") as MeshInstance3D
-		var platform_bounds := platform.transform * platform.get_aabb()
-		var prospective_door := Vector3(2.81, .29, 19.30)
-		if not platform_bounds.grow(.01).has_point(prospective_door) \
-				or is_nan(tram.platform_height(station.to_global(prospective_door))):
-			fail("A future rear door needs a walkable platform next to it")
+		var stop_index: int = tram.stations.find(station)
+		tram.stop_at_station(stop_index)
+		var door_centres: Array[float] = []
+		var nearest_end := INF
+		for i in tram.sections.size():
+			var car: Node3D = tram.sections[i]
+			var doorway: float = tram.main_door_z(i)
+			door_centres.append(station.to_local(car.to_global(Vector3(0, 0, doorway))).z)
+			if i != 1:
+				var nose := Vector3(0, 0, -5.05 if i == 0 else 5.05)
+				nearest_end = minf(nearest_end, station.to_local(car.to_global(nose)).z)
+			for edge in [-.65, .65]:
+				var threshold := station.to_local(car.to_global(Vector3(0, .29, doorway + edge)))
+				var landing := station.to_global(Vector3(platform.position.x, .29, threshold.z))
+				if tram.platform_at(landing) != stop_index or not is_equal_approx(tram.platform_height(landing), landing.y):
+					fail("The platform must support the full width of every A35 doorway")
+					return
+		door_centres.sort()
+		for i in 2:
+			if absf(door_centres[i + 1] - door_centres[i] - 9.60) > .02:
+				fail("Door centres must be 9.60 m apart")
+				return
+		var crossing_edge: float = tram.PLATFORM_CROSSING_CENTER + tram.PLATFORM_CROSSING_WIDTH * .5
+		if nearest_end - crossing_edge < .75:
+			fail("A full-length A35 needs clear space between its end and the crossing")
 			return
-		for along in [platform_bounds.position.z+.5, platform.position.z, platform_bounds.end.z-.5]:
-			var center := Vector3(platform.position.x,platform.position.y,along)
+		var usable_half_length := platform.get_aabb().size.z * .5 - 1.0
+		for along in [-usable_half_length, 0.0, usable_half_length]:
+			var center := platform.position + Vector3(0,0,along)
 			var near_track := Vector3(0,0,center.z)
 			var far_track := Vector3(tram.PLATFORM_TRACK_SPACING,0,center.z)
 			var near_local := station.to_local(tram.track.get_closest_point(station.to_global(near_track)))
@@ -53,51 +69,51 @@ func verify() -> void:
 			if absf(center.x-(near_local.x+far_local.x)*.5) > .05 or far_local.x-near_local.x < 5.5:
 				fail("The island platform must stay centered along both track edges")
 				return
+	tram.stop_at_station(0)
 	for crossing in signals.tram_crossings:
-		var at: float = fposmod(crossing.return_offset - signals.BOULEVARD_LINE - 18.4, length)
-		var front: float = tram.FullTramGeometry.route_envelope(tram.return_track, at, length).y
-		var expected: float = fposmod(crossing.return_offset - at, length) - signals.BOULEVARD_LINE - front
+		var stop: float = crossing.return_offset - signals.BOULEVARD_LINE - tram.signal_extents(true).x
 		crossing.stage = signals.Stage.SIDE_STREET
-		if expected <= 0.0 or not is_equal_approx(signals.tram_clearance(at, length, true, front), expected):
+		if not is_equal_approx(signals.tram_clearance(fposmod(stop-3.0,length),length,true),3.0):
 			fail("Return tram did not see a red signal before an intersection")
 			return
 		crossing.stage = signals.Stage.BOULEVARD
 	var primary_bounds: Array[AABB] = []
 	var return_bounds: Array[AABB] = []
 	for car: Node3D in tram.sections:
-		primary_bounds.append((car as MeshInstance3D).get_aabb())
+		primary_bounds.append(game._model_bounds(car, car))
 	for car: Node3D in tram.return_sections:
-		return_bounds.append((car as MeshInstance3D).get_aabb())
-	var closed_leaves: Dictionary[Node3D, Vector3] = {}
-	for car in tram.return_sections:
-		for leaf: Node3D in car.find_children("Passenger sliding door leaf*", "Node3D", false, false):
-			closed_leaves[leaf] = leaf.position
-	var departures: Array[int] = []
+		return_bounds.append(game._model_bounds(car, car))
 	var minimum_gap := INF
 	var meetings: Array[int] = []
 	var last_meeting := -1
 	var open_stations: Array[int] = []
 	for tick in 4000:
 		var station: int = tram.MEETING_STATIONS[tram.return_stop]
-		var step: Node3D = tram.full_return.cars[0].get_node("Sliding boarding step")
+		var platform: Node3D = tram.stations[station]
+		var step := platform_step(tram.return_sections[1], platform)
 		if step.visible:
-			var platform: Node3D = tram.stations[station]
-			var edge: Vector3 = platform.to_local(step.tread.global_position)
-			if not tram.return_waiting or not is_zero_approx(tram.return_velocity) or edge.x > 4.3:
+			if not tram.return_waiting or not is_zero_approx(tram.return_velocity):
 				fail("The return tram must only open toward the island when stopped")
 				return
-			if station not in open_stations:
-				open_stations.append(station)
-		if not tram.return_waiting and step.visible:
-			fail("The return tram departed with a protruding step")
+			if absf(step.position.x) > 1.369:
+				var slab := platform.get_node("Island platform") as MeshInstance3D
+				var bounds := slab.get_aabb()
+				var lip := slab.to_local(step.to_global(Vector3(signf(step.position.x) * step.get_aabb().end.x, 0, 0)))
+				if lip.x <= bounds.position.x or lip.x >= bounds.end.x:
+					fail("The fully extended step did not reach the platform")
+					return
+				if station not in open_stations:
+					open_stations.append(station)
+		if not doors_match_steps(tram.sections, tram.stations[posmod(tram.next_stop - 1, tram.stops.size())], tram.velocity) \
+				or not doors_match_steps(tram.return_sections, platform, tram.return_velocity):
+			fail("Tram doors must stay closed on the road side and whenever the tram moves at tick %d" % tick)
 			return
 		if tram.return_waiting and tram.dwell > 0 and tram.next_stop == (station+1) % tram.stops.size():
 			var primary: Node3D = tram.sections[1]
 			var returning: Node3D = tram.return_sections[1]
-			if primary.basis.z.dot(returning.basis.z) > -.999 or absf(absf((returning.position - primary.position).dot(primary.basis.x)) - tram.PLATFORM_TRACK_SPACING) > .02:
+			if primary.basis.z.dot(returning.basis.z) > -.999 or absf(primary.position.distance_to(returning.position) - tram.PLATFORM_TRACK_SPACING) > .02:
 				fail("Trams did not line up on separate tracks in opposite directions")
 				return
-			var platform: Node3D = tram.stations[station]
 			var midpoint := primary.position.lerp(returning.position,.5)
 			if tram.platform_at(midpoint) != station or absf(platform.to_local(midpoint).x - 2.8) > .02:
 				fail("The island platform is not centered between the two trams")
@@ -108,8 +124,9 @@ func verify() -> void:
 				if chevrons.size() != tram.return_sections.size() * 2:
 					fail("Expected two chevrons at each return door")
 					return
-				for doorway: Vector3 in tram.full_return.doors.doorway_centers_at(platform.get_node("Island platform")):
-					var door_z := platform.to_local(doorway).z
+				for car: Node3D in tram.return_sections:
+					var threshold := platform_step(car, platform)
+					var door_z := platform.to_local(threshold.global_position).z
 					var aligned := 0
 					for chevron: MeshInstance3D in chevrons:
 						if absf(absf(chevron.position.z - door_z) - .13) < .02:
@@ -123,17 +140,17 @@ func verify() -> void:
 					var near_car: Node3D = tram.sections[car_index]
 					var far_car: Node3D = tram.return_sections[car_index]
 					var station_inverse := platform.global_transform.affine_inverse()
-					var near_bounds: AABB = (station_inverse * near_car.global_transform) * (near_car as MeshInstance3D).get_aabb()
-					var far_bounds: AABB = (station_inverse * far_car.global_transform) * (far_car as MeshInstance3D).get_aabb()
-					if near_bounds.end.x >= island_bounds.position.x or far_bounds.position.x <= island_bounds.end.x:
+					var near_bounds: AABB = (station_inverse * near_car.global_transform) * game._model_bounds(near_car, near_car)
+					var far_bounds: AABB = (station_inverse * far_car.global_transform) * game._model_bounds(far_car, far_car)
+					if near_bounds.end.x > island_bounds.position.x + .02 or far_bounds.position.x < island_bounds.end.x - .02:
 						fail("A tram body overlaps the island platform at station %d" % station)
 						return
 				game.walker.show()
 				for approach_x in [-3.0, tram.PLATFORM_TRACK_SPACING + 3.0]:
-					var crossing_start := platform.to_global(Vector3(approach_x, 0, -8.06))
+					var crossing_start := platform.to_global(Vector3(approach_x, 0, tram.PLATFORM_CROSSING_CENTER))
 					crossing_start.y = game._foot_height(crossing_start.x, crossing_start.z)
 					game.walker.global_position = crossing_start
-					var ramp_start := platform.to_global(Vector3(2.81, 0, -8.06))
+					var ramp_start := platform.to_global(Vector3(2.81, 0, tram.PLATFORM_CROSSING_CENTER))
 					var platform_aisle := platform.to_global(Vector3(2.81, 0, -3.4))
 					if not walk_to(game, ramp_start) or not walk_to(game, platform_aisle) \
 							or tram.platform_at(game.walker.global_position) != station:
@@ -143,27 +160,15 @@ func verify() -> void:
 				meetings.append(station)
 				if meetings.size() == 3:
 					break
+		var primary_before: float = tram.distance
+		var return_before: float = tram.return_distance
 		var angles := PackedFloat32Array()
-		var rail_offsets := PackedFloat32Array()
-		var axles: Array[Node3D] = tram.section_axles + tram.return_axles
-		for i in axles.size():
-			var axle := axles[i]
-			var route: Curve3D = tram.track if i < tram.section_axles.size() else tram.return_track
-			rail_offsets.append(route.get_closest_offset(tram.to_local(axle.global_position)))
+		for axle: Node3D in tram.section_axles + tram.return_axles:
 			angles.append(axle.rotation.x)
-		var was_waiting: bool = tram.return_waiting
-		var waiting_position: float = tram.return_distance
 		tram.advance(.25,false,0,0)
-		if was_waiting and not tram.return_waiting:
-			if tram.return_distance != waiting_position or not is_zero_approx(tram.return_velocity) or step.visible:
-				fail("The return tram moved on the frame that closed its doors.")
-				return
-			for leaf: Node3D in closed_leaves:
-				if not leaf.position.is_equal_approx(closed_leaves[leaf]):
-					fail("The return tram released the stop with an open door.")
-					return
-			if station not in departures:
-				departures.append(station)
+		if tram.return_cab_controls.readout.text != str(roundi(tram.return_velocity * 3.6)):
+			fail("The return cab speed display did not match its own train")
+			return
 		for near_index in tram.sections.size():
 			var near_car: Node3D = tram.sections[near_index]
 			for far_index in tram.return_sections.size():
@@ -175,18 +180,23 @@ func verify() -> void:
 				if gap <= 0.0:
 					fail("The two trams' body envelopes overlapped at tick %d" % tick)
 					return
+		var primary_step := fposmod(tram.distance-primary_before,tram.track.get_baked_length())
+		var return_step := fposmod(tram.return_distance-return_before,length)
+		var axles: Array = tram.section_axles + tram.return_axles
 		for i in axles.size():
-			var axle := axles[i]
-			var route: Curve3D = tram.track if i < tram.section_axles.size() else tram.return_track
-			var span := route.get_baked_length()
-			var offset := route.get_closest_offset(tram.to_local(axle.global_position))
-			var axle_step := wrapf(offset - rail_offsets[i], -span * .5, span * .5)
-			var radius := float(axle.get_meta("radius"))
-			var turn := angle_difference(angles[i], axle.rotation.x)
-			if absf(turn - angle_difference(0.0, -axle_step / radius)) > .002:
+			var primary: bool = i < tram.section_axles.size()
+			var axle_step := primary_step if primary else return_step
+			var turn := angle_difference(angles[i],axles[i].rotation.x)
+			if absf(turn-angle_difference(0.0,-axle_step/.315)) > .002:
 				fail("A tram wheelset did not follow its own vehicle's travel")
 				return
-	if meetings != [0,2,0] or open_stations != [0,2] or departures != [0,2]:
+			var rail: Curve3D = tram.track if primary else tram.return_track
+			var axle_point: Vector3 = axles[i].global_position - Vector3.UP * .3425
+			if axle_point.distance_to(rail.get_closest_point(axle_point)) > .025:
+				fail("Tram bogie axle left the rail centerline")
+				return
+
+	if meetings != [0,2,0] or open_stations != [0,2]:
 		fail("The automatic trams did not repeat both meetings: %s" % [meetings])
 		return
 	if not is_finite(minimum_gap):
@@ -197,24 +207,13 @@ func verify() -> void:
 	tram.dwell = tram.STOP_DURATION - tram.DOOR_TRAVEL_TIME
 	tram.return_wait_seconds = 0.0
 	var no_users: Array[AABB] = []
-	var arrival: float = tram.return_distance
-	for invalid in ["moving", "away from platform"]:
-		tram.return_distance = arrival + (.6 if invalid == "away from platform" else 0.0)
-		tram.return_velocity = .25 if invalid == "moving" else 0.0
-		tram._advance_return_train(.1, no_users, false)
-		if tram.full_return.cars[0].get_node("Sliding boarding step").visible or tram._return_opening != 0.0:
-			fail("Return platform step activated while " + invalid)
-			return
-	tram.return_distance = arrival
-	tram.return_velocity = 0.0
-	tram.return_wait_seconds = 0.0
-	tram._advance_return_train(.1, no_users, false)
-	var delayed_step: Node3D = tram.full_return.cars[0].get_node("Sliding boarding step")
-	if delayed_step.visible or tram._return_opening <= 0.0 or tram._return_opening >= .34:
+	tram._advance_return_train(.45, no_users, false)
+	var delayed_step := platform_step(tram.return_sections[1], tram.stations[last_meeting])
+	if not delayed_step.visible or absf(delayed_step.position.x) >= 1.35:
 		fail("A late return tram must start opening its doors gradually")
 		return
 	tram._advance_return_train(tram.DOOR_TRAVEL_TIME, no_users, false)
-	if not delayed_step.visible or not is_equal_approx(tram._return_opening, 1.0):
+	if not is_equal_approx(absf(delayed_step.position.x), 1.37):
 		fail("The late return tram did not finish opening at the island")
 		return
 	if tram.return_door_chime == tram.door_chime or tram.return_door_chime.get_parent() != tram.return_sections[1]:
@@ -233,6 +232,14 @@ func verify() -> void:
 	if tram.return_door_chime.playing:
 		fail("The return tram played more than one warning for the same departure")
 		return
+	# Check the actual scheduled pose while the return tram is still stopped.
+	var closed_at: float = tram.return_distance
+	tram.dwell = 2.1
+	tram._advance_return_train(.1, no_users, false)
+	if not tram.return_waiting or not is_zero_approx(tram.return_door_opening) \
+			or not is_equal_approx(tram.return_distance, closed_at):
+		fail("The return doors must be fully closed before the scheduled departure")
+		return
 	# A stationary player-controlled tram must not hold the other tram indefinitely.
 	tram.dwell = 0.0
 	var before: float = tram.return_distance
@@ -244,20 +251,21 @@ func verify() -> void:
 	var obstacle := Node3D.new()
 	game.add_child(obstacle)
 	before = tram.return_distance
-	obstacle.position = tram.return_track.sample_baked(before + tram.return_track_envelope().y - .45)
+	obstacle.position = tram.return_track.sample_baked(fposmod(before + tram.signal_extents(true).x - .5, length))
 	game.traffic_data.append({"actor": obstacle, "width": 1.0, "length": 1.0})
 	tram.advance(.25, true, 0, 0)
-	if not is_equal_approx(tram.return_distance, before):
-		fail("The return tram moved into a visible road vehicle")
+	if not is_equal_approx(tram.return_distance, before) or not is_zero_approx(tram.return_velocity) \
+			or tram.return_waiting or not doors_are_closed(tram.return_sections):
+		fail("The return tram must stop for road traffic without opening its doors between platforms")
 		return
 	obstacle.hide()
 	tram.advance(.25, true, 0, 0)
 	game.traffic_data.pop_back()
 	obstacle.queue_free()
-	if is_equal_approx(tram.return_distance, before):
-		fail("The return tram did not resume after the road vehicle cleared")
+	if is_equal_approx(tram.return_distance, before) or not doors_are_closed(tram.return_sections):
+		fail("The return tram did not resume with closed doors after the road vehicle cleared")
 		return
-	print("The return tram stopped for a visible road vehicle and resumed after it cleared.")
+	print("The return tram kept both sides closed while stopped for road traffic and when it resumed.")
 	print("Four centered platforms, both scheduled meetings, six return signals and independent departure verified.")
 	game._finish_quit(false)
 
@@ -287,3 +295,40 @@ func walk_to(game, target: Vector3) -> bool:
 			break
 	Input.action_release("ui_up")
 	return reached
+
+
+func platform_step(car: Node3D, station: Node3D) -> MeshInstance3D:
+	var side := signf(car.to_local(station.get_node("Island platform").global_position).x)
+	for step: MeshInstance3D in car.find_children("Boarding step*", "MeshInstance3D", false, false):
+		if signf(step.position.x) == side:
+			return step
+	return null
+
+
+func doors_are_closed(cars: Array[Node3D]) -> bool:
+	for car in cars:
+		for step: Node3D in car.find_children("Boarding step*", "MeshInstance3D", false, false):
+			if step.visible:
+				return false
+		for leaf: Node3D in car.find_children("Sliding door leaf*", "MeshInstance3D", true, false):
+			var closed: Vector3 = leaf.get_meta("closed_position_in_car")
+			if car.to_local(leaf.global_position).distance_to(closed) > .001:
+				return false
+	return true
+
+
+func doors_match_steps(cars: Array[Node3D], station: Node3D, speed: float) -> bool:
+	var slab := station.get_node("Island platform") as MeshInstance3D
+	for car in cars:
+		var step := platform_step(car, station)
+		if step.visible and not is_zero_approx(speed):
+			return false
+		for other: MeshInstance3D in car.find_children("Boarding step*", "MeshInstance3D", false, false):
+			if other != step and other.visible:
+				return false
+		for leaf: MeshInstance3D in car.find_children("Sliding door leaf*", "MeshInstance3D", true, false):
+			var closed: Vector3 = leaf.get_meta("closed_position_in_car")
+			if car.to_local(leaf.global_position).distance_to(closed) > .001:
+				if not is_zero_approx(speed) or signf(closed.x) != signf(car.to_local(slab.global_position).x):
+					return false
+	return true

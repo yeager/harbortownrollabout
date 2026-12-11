@@ -11,9 +11,8 @@ func check() -> void:
 	for vehicle in game.VEHICLE_NAMES_ALL.size():
 		game.mode = "menu"
 		game._on_vehicle_selected(vehicle)
-		if vehicle in game.MARKED_WORK_JOBS + [game.TAXI, game.BUS, game.RECOVERY, game.VACUUM_TRUCK,
-				game.BUCKET_TRUCK, game.CONTAINER_TRUCK] \
-				or game._vehicle_tasks() != game.DELIVERY_TASKS:
+		if vehicle in game.MARKED_WORK_JOBS + [game.TAXI, game.BUS, game.RECOVERY, game.VACUUM_TRUCK] \
+				or (vehicle != game.PETERBILD and game._vehicle_tasks() != game.DELIVERY_TASKS):
 			continue
 		game.start_button.pressed.emit()
 		var sports_car: bool = vehicle in [game.PORSCHE, game.GULLWING, game.AVENTARO, game.TURBO_86]
@@ -21,12 +20,31 @@ func check() -> void:
 			printerr("The sports car lost its free-exploration speed")
 			quit(1)
 			return
-		if not game.phone.take_job.visible:
-			printerr("No parcel job offered for ", game.VEHICLE_NAMES_ALL[vehicle])
-			quit(1)
-			return
-		game.phone.open_button.pressed.emit()
-		game.phone.take_job.pressed.emit()
+		if vehicle in game.ACTIVITY_ONLY_ROAD_JOBS:
+			assert(not game.phone.take_job.visible)
+			match vehicle:
+				game.ROAD_MILL: assert(game.phone.current_job == game.MILLING_JOB)
+				game.MOWER: assert(game.phone.current_job == game.MOWING_JOB or game.weather.snow >= .12)
+				game.WHEEL_LOADER: assert(game.phone.current_job == game.LOADER_GRAVEL_LOAD)
+				game.BULLDOZER: assert(game.phone.current_job == (game.DOZER_SNOW_JOB if game._dozer_snow_job_available() else ""))
+				_: assert(game.phone.town_activity.visible)
+			game.phone.take_job.pressed.emit()
+			assert(game.free_drive, "A generic parcel job started for a vehicle with its own activity.")
+			if vehicle == game.BUCKET_TRUCK:
+				# The crane activity already owned this vehicle's dispatch.
+				continue
+			# Continue to cover the existing route for checkpoints made before the offer was removed.
+			game.free_drive = false
+			game._update_mission_marker()
+			game._update_route_arrows()
+			game._refresh_ui()
+		else:
+			if not game.phone.take_job.visible:
+				printerr("No parcel job offered for ", game.VEHICLE_NAMES_ALL[vehicle])
+				quit(1)
+				return
+			game.phone.open_button.pressed.emit()
+			game.phone.take_job.pressed.emit()
 		if sports_car and not is_equal_approx(game._road_top_speed() * 3.6, 30.0):
 			printerr("The sports car did not slow for its parcel job in gentle driving mode")
 			quit(1)
@@ -166,6 +184,9 @@ func check() -> void:
 		var before: int = game.wallet
 		var receipts: int = game.phone.delivery_receipts.size()
 		for leg in game.TARGETS.size():
+			if vehicle == game.PETERBILD:
+				assert(game.phone.current_job == game.PETERBILD_FREIGHT_TASKS[leg])
+				assert(is_equal_approx(game._vehicle_payload(), game.PETERBILD_FREIGHT_MASS[leg]))
 			if vehicle == game.BULLDOZER and leg == 2:
 				game.ambulance.position = Vector3(82, game._surface_height(82, -46.25), -46.25)
 				game.ambulance.rotation.y = -PI * .5
@@ -194,8 +215,8 @@ func check() -> void:
 					quit(1)
 					return
 			var destination: Vector3 = game._mission_destination()
-			if not game.mission_marker.visible or game.phone.current_job != game.DELIVERY_TASKS[leg]:
-				printerr("Missing parcel guidance for ", game.VEHICLE_NAMES_ALL[vehicle], " leg ", leg)
+			if not game.mission_marker.visible or game.phone.current_job != game._vehicle_tasks()[leg]:
+				printerr("Missing delivery guidance for ", game.VEHICLE_NAMES_ALL[vehicle], " leg ", leg)
 				quit(1)
 				return
 			if not game.route_arrows.any(func(arrow: Node3D) -> bool: return arrow.visible):
@@ -213,6 +234,9 @@ func check() -> void:
 			printerr("The completed route lost its result or receipts for ", game.VEHICLE_NAMES_ALL[vehicle])
 			quit(1)
 			return
+		if vehicle == game.PETERBILD:
+			assert(is_zero_approx(game._vehicle_payload()))
+			assert(Array(game.phone.delivery_receipts.slice(receipts)) == game.phone.TRAILER_FREIGHT_RECEIPTS)
 		game._update_arrival(game.HELP_DURATION + .05)
 		if game.wallet != before + 10 * game.TARGETS.size() \
 				or game.phone.delivery_receipts.size() != receipts + game.TARGETS.size():
@@ -220,5 +244,5 @@ func check() -> void:
 			quit(1)
 			return
 		completed.append(game.VEHICLE_NAMES_ALL[vehicle])
-	print("All parcel steps completed by parking in gentle driving mode for ", completed.size(), " vehicles: ", ", ".join(completed))
+	print("All delivery steps completed by parking in gentle driving mode for ", completed.size(), " vehicles: ", ", ".join(completed))
 	quit()

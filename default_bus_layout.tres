@@ -13,7 +13,15 @@ attack_us = 18000.0
 release_ms = 500.0
 sidechain = &"Speech"
 
+[sub_resource type="AudioEffectHardLimiter" id="MasterPeakLimiter"]
+ceiling_db = -1.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="TramCabinFilter"]
+cutoff_hz = 1900.0
+
 [resource]
+bus/0/effect/0/effect = SubResource("MasterPeakLimiter")
+bus/0/effect/0/enabled = true
 bus/1/name = &"Traffic and radio"
 bus/1/solo = false
 bus/1/mute = false
@@ -42,3 +50,11 @@ bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = 0.0
 bus/4/send = &"Traffic and radio"
+bus/5/name = &"Tram cabin"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Traffic and radio"
+bus/5/effect/0/effect = SubResource("TramCabinFilter")
+bus/5/effect/0/enabled = true

@@ -1,0 +1,26 @@
+# Harbortown Rollabout 0.3.1
+
+This update brings the current city, vehicle and interface changes to Windows, macOS and Linux, built with Godot 4.8 RC 2.
+
+## Changes
+
+- Updated Tvärbanan tram geometry and passenger cabin, with doors opening on the platform side at a stop.
+- Added the snow-clearing vehicle and expanded vehicle-specific city activities.
+- Refreshed the menus, settings and About window, and updated the language catalogs.
+- Emergency lights and sirens start switched off, including when resuming a saved drive. Ordinary engine audio remains available.
+- Includes further vehicle-access, road-layout, audio and rendering fixes.
+
+## Downloads
+
+- **Windows x64:** install the `.exe` package, then launch **Harbortown Rollabout** from the Start menu.
+- **macOS Apple Silicon:** use the `arm64.dmg` package.
+- **macOS Intel:** use the `x86_64.dmg` package.
+- **Linux x86-64:** choose DEB, RPM or the portable `.tar.gz`. Keep `harbortown` and `harbortown.pck` together in the portable installation.
+
+Use `SHA256SUMS` to verify downloaded files. Linux packages are also mirrored and indexed in `yeager/debian-repo` and `yeager/rpm-repo` after publication.
+
+## Known limitations
+
+City rendering remains expensive on some machines, including reported Windows RTX 4060 configurations. This release does not claim to resolve that performance problem. The Performance graphics preset and adaptive graphics controls are available while optimization continues. Experimental parked-vehicle batching remains disabled by default; local held-scene gains are not a guarantee of gameplay FPS on another system.
+
+Android and iPad signing remain deferred. This release contains desktop packages only.

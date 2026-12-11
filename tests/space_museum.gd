@@ -27,11 +27,44 @@ func verify() -> void:
 		if not floor_bounds.has_point(contact) or absf(bounds.position.y - floor_bounds.end.y) > .05:
 			fail("Landing gear must meet the hangar floor: %s." % tire.name)
 			return
+	var shuttle_bounds: AABB = (museum.global_transform.affine_inverse() * orbiter.global_transform) * game._model_bounds(orbiter, orbiter)
+	var exhibit := Rect2(-13.1,-19.0,26.2,38.5)
+	var footprint := Rect2(Vector2(shuttle_bounds.position.x,shuttle_bounds.position.z), Vector2(shuttle_bounds.size.x,shuttle_bounds.size.z))
+	if not exhibit.grow(-.75).encloses(footprint):
+		fail("The orbiter should be clear of the display barrier on all sides.")
+		return
+	for side: int in [-1, 1]:
+		for z in range(-20,21):
+			var point := museum.to_global(Vector3(side * 15.0,0,z))
+			point.y = game._foot_height(point.x,point.z)
+			if not game._on_foot_clear(point):
+				fail("The passage beside the orbiter is obstructed at %s." % point)
+				return
+		var rail := museum.to_global(Vector3(side * 13.1,0,4))
+		rail.y = game._foot_height(rail.x,rail.z)
+		if game._on_foot_clear(rail):
+			fail("The visible side rail does not stop visitors.")
+			return
+	for z in [-20.5, 21.0]:
+		for x in range(-15,16):
+			var point := museum.to_global(Vector3(x,0,z))
+			point.y = game._foot_height(point.x,point.z)
+			if not game._on_foot_clear(point):
+				fail("The passage around the nose or tail is obstructed at %s." % point)
+				return
 	var marquee := museum.find_child("Entrance marquee",true,false) as MeshInstance3D
 	var back := museum.find_child("Back wall",true,false) as MeshInstance3D
 	if marquee == null or back == null or museum.to_local(marquee.global_position).z >= 0 or museum.to_local(back.global_position).z <= 0:
 		fail("The model entrance must face the museum forecourt, opposite the back wall.")
 		return
+	for side in [-1, 1]:
+		for seam in [-26.14, 26.13]:
+			for offset in [-.10, 0.0, .10]:
+				var corner := museum.to_global(Vector3(side * 21.3, 0.0, seam + offset))
+				corner.y = game._foot_height(corner.x, corner.z)
+				if game._on_foot_clear(corner):
+					fail("The hangar wall joints must block walking at each corner.")
+					return
 
 	var approach := museum.to_local(game.SpaceMuseum.MAP_STOP)
 	for z in range(-32,-22):

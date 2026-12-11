@@ -11,6 +11,12 @@ func verify() -> void:
 	game.set_physics_process(false)
 	var site = game.get_node("ConstructionSite")
 	site.set_process(false)
+	if "--scaffold-only" in OS.get_cmdline_user_args():
+		if check_scaffold_walk(game, site):
+			game._finish_quit(false)
+		else:
+			quit(1)
+		return
 	var beams: Array[Node] = site.mixer.find_children("Mixer traffic headlight*", "SpotLight3D", false, false)
 	if beams.size() != 2:
 		printerr("The site mixer needs two traffic headlights")
@@ -618,8 +624,8 @@ func verify() -> void:
 		printerr("Bulldozer recovery must find another safe spot when the bay is blocked")
 		quit(1)
 		return
-	# Drive through the open gate, across the sidewalk and onto Stationsallén.
-	var gravel_start := approach + Vector3.BACK * 5.0
+	# Follow the vehicle exit through the gate. The map stop is a pedestrian landmark.
+	var gravel_start := Vector3(game.BULLDOZER_YARD_EXIT.x, 0, approach.z + 5.0)
 	gravel_start.y = game._surface_height(gravel_start.x, gravel_start.z)
 	game.ambulance.global_transform = Transform3D(Basis.IDENTITY, gravel_start)
 	game.speed = 0.0
@@ -655,8 +661,16 @@ func verify() -> void:
 	game.building_bounds.append(AABB(preferred - Vector3(.5, .2, .8), Vector3(1, 2, 1.6)))
 	game.building_bounds.append(AABB(alternate - Vector3(.5, .2, .8), Vector3(1, 2, 1.6)))
 	game._change_seat()
-	if game.walker.visible or not game.ambulance.visible:
-		printerr("The driver left the bulldozer with both sides blocked")
+	var landing: Vector3 = game.walker.global_position
+	if not game.walker.visible or game.ambulance.visible or not game._on_foot_clear(landing) \
+			or Vector2(landing.x, landing.z).distance_to(Vector2(preferred.x, preferred.z)) < .55 \
+			or Vector2(landing.x, landing.z).distance_to(Vector2(alternate.x, alternate.z)) < .55:
+		printerr("The bulldozer must use a clear fallback when both doors are blocked: ", landing)
+		quit(1)
+		return
+	game._change_seat()
+	if game.walker.visible or not game.ambulance.visible or game.vehicle_index != game.BULLDOZER:
+		printerr("The driver could not re-enter the bulldozer at the fallback point")
 		quit(1)
 		return
 	game.building_bounds.pop_back()
@@ -667,6 +681,8 @@ func verify() -> void:
 		printerr("The driver did not exit onto the clear side of the bulldozer")
 		quit(1)
 		return
+	game.building_bounds.pop_back()
+	print("Bulldozer used a clear fallback, could be re-entered, and preferred the clear door when available.")
 	# Finish the construction checks before replacing their scene.
 	check_walking_checkpoints.call_deferred(game, approach)
 
@@ -782,3 +798,27 @@ func _blade_intersects_pallet(pose: Transform3D, blade: AABB, pallet: AABB) -> b
 		Vector2(pallet.end.x,pallet.end.z), Vector2(pallet.position.x,pallet.end.z),
 	])
 	return not Geometry2D.intersect_polygons(tip, footprint).is_empty()
+
+func check_scaffold_walk(game: Node3D, site: Node3D) -> bool:
+	game._change_seat()
+	var player: Node3D = game.walker
+	for portion in [Vector2(21.3, 7.25), Vector2(23.65, 7.25)]:
+		player.position = site.to_global(Vector3(portion.x, 0, portion.y))
+		player.position.y = game._foot_height(player.position.x, player.position.z)
+		player.rotation.y = PI
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for tick in 120:
+			game._walk(1.0 / 60.0)
+			if site.to_local(player.position).z >= 9.10:
+				break
+		Input.action_release("ui_up")
+		var walk_end := site.to_local(player.position)
+		if portion.x < 22.0 and (walk_end.z < 7.9 or walk_end.z > 8.33):
+			printerr("The player did not stop at the scaffold rail: ", walk_end)
+			return false
+		if portion.x > 23.0 and walk_end.z < 9.1:
+			printerr("The player could not pass around the end of the scaffold: ", walk_end)
+			return false
+	print("The player stopped at the scaffold rail and passed outside its end.")
+	return true

@@ -508,6 +508,9 @@ msgstr "Odotetaan vihreää valoa"
 msgid "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
 msgstr "Pidä hiiren vasenta painiketta pohjassa, kun haluat kiihdyttää. Oikealla painikkeella hidastat ja peruutat. Ohjaa liikuttamalla hiirtä sivulle tai käyttämällä {left}- ja {right}-näppäimiä tai nuolinäppäimiä."
 
+msgid "Steer with ◀ and ▶. Hold the gas pedal to go forward or the brake pedal to slow down and reverse."
+msgstr "Ohjaa painikkeilla ◀ ja ▶. Pidä kaasupoljinta painettuna ajaaksesi eteenpäin tai jarrupoljinta hidastaaksesi ja peruuttaaksesi."
+
 msgid "Start boating"
 msgstr "Lähde veneilemään"
 
@@ -840,6 +843,9 @@ msgstr "Toisitko kanelipullan? Isä osti kanelin ja pullan erikseen. — Äiti"
 
 msgid "Find clear ground to unfold the scooter."
 msgstr "Etsi paikka, jossa on tilaa avata potkulauta."
+
+msgid "Fold the scooter before using the sidewalk."
+msgstr "Taita sähköpotkulauta kokoon ennen kuin menet jalkakäytävälle."
 
 msgid "Fold scooter · F"
 msgstr "Taita potkulauta · F"
@@ -1311,8 +1317,6 @@ msgstr "Ei vielä kappaleita"
 msgid "Messages"
 msgstr "Viestit"
 
-msgid "We don’t go to Ekerö"
-msgstr "Emme mene Ekeröhön"
 
 msgid "Current jobs"
 msgstr "Nykyiset tehtävät"
@@ -1363,6 +1367,10 @@ msgstr "Odota, että risteys on vapaa."
 #, c-format
 msgid "%d km/h"
 msgstr "%d km/h"
+
+#, c-format
+msgid "%d kn"
+msgstr "%d kn"
 
 msgid "Hold the left or right mouse button and move the mouse sideways to steer."
 msgstr "Pidä hiiren vasenta tai oikeaa painiketta pohjassa ja ohjaa liikuttamalla hiirtä sivulle."
@@ -2557,6 +2565,12 @@ msgstr "Betonivalu on valmis."
 msgid "Snow clearing lane"
 msgstr "Lumenraivauskaista"
 
+msgid "Clear the snowy construction exit with the blade."
+msgstr "Aura lumi työmaan ulosajosta puskulevyllä."
+
+msgid "Construction exit cleared."
+msgstr "Työmaan ulosajo on aurattu."
+
 msgid "Snow clearing complete."
 msgstr "Lumenraivaus on valmis."
 
@@ -2852,68 +2866,51 @@ msgstr "Peruuta hieman, jotta muut pääsevät ohi."
 msgid "Sjöstaden Garage"
 msgstr "Sjöstadenin autokorjaamo"
 
-msgid "3D resolution"
-msgstr "3D-tarkkuus"
+#: environment/heavy_recovery.gd
+msgid "Volva Bargo 840 heavy recovery"
+msgstr "Volva Bargo 840 raskas hinausauto"
 
-msgid "Edge smoothing (MSAA)"
-msgstr "Reunojen pehmennys (MSAA)"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down bus."
+msgstr "Hae rikkoutunut bussi."
 
-msgid "Post-process smoothing"
-msgstr "Jälkikäsittelyn pehmennys"
+#: environment/heavy_recovery.gd
+msgid "Bring the bus to the recovery yard."
+msgstr "Vie bussi hinausvarikolle."
 
-msgid "Texture filtering"
-msgstr "Tekstuurien suodatus"
+#: environment/heavy_recovery.gd
+msgid "Collect the broken-down truck."
+msgstr "Hae rikkoutunut kuorma-auto."
 
-msgid "Frame rate limit"
-msgstr "Kuvataajuuden raja"
+#: environment/heavy_recovery.gd
+msgid "Bring the truck to the recovery yard."
+msgstr "Vie kuorma-auto hinausvarikolle."
 
-msgid "Vertical sync (V-Sync)"
-msgstr "Pystytahdistus (V-Sync)"
+#: environment/heavy_recovery.gd
+msgid "Both heavy vehicles are safely home!"
+msgstr "Molemmat raskaat ajoneuvot ovat turvallisesti perillä!"
 
-msgid "Sun shadows"
-msgstr "Auringon varjot"
+#: environment/heavy_recovery.gd
+msgid "The underlift is working. Please wait."
+msgstr "Nostovarsi toimii. Odota hetki."
 
-msgid "Light glow"
-msgstr "Valon hehku"
+#: environment/heavy_recovery.gd
+msgid "Heavy vehicle delivered. Thank you!"
+msgstr "Raskas ajoneuvo toimitettu. Kiitos!"
 
-msgid "Contact shadows (SSAO)"
-msgstr "Kosketusvarjot (SSAO)"
+#: environment/heavy_recovery.gd
+msgid "The recovery bay is blocked. Move a little and try again."
+msgstr "Hinauspaikka on tukossa. Siirry hieman ja yritä uudelleen."
 
-msgid "Graphics default"
-msgstr "Grafiikan oletus"
+msgid "Flash headlights · L"
+msgstr "Vilkuta kaukovaloja · L"
 
-msgid "Reset graphics details"
-msgstr "Palauta grafiikan yksityiskohdat"
+#: scripts/main.gd
+msgid "Porsje 917"
+msgstr "Porsje 917"
 
-msgid "Unlimited"
-msgstr "Rajoittamaton"
-
-msgid "On"
-msgstr "Päällä"
-
-msgid "%d FPS"
-msgstr "%d kuvaa/s"
-
-msgid "%d%%"
-msgstr "%d %%"
-
-msgid "Forward+ · AMD FSR 2.2"
-msgstr "Forward+ · AMD FSR 2.2"
-
-msgid "NVIDIA DLSS"
-msgstr "NVIDIA DLSS"
-
-msgid "Forward+"
-msgstr "Forward+"
-
-msgid "FXAA"
-msgstr "FXAA"
-
-msgid "SMAA"
-msgstr "SMAA"
-
-msgid "TAA"
-msgstr "TAA"
+msgid "Merseda Maybar S 680"
+msgstr "Merseda Maybar S 680"
 
 msgid "Bucket truck"
 msgstr "Henkilönostinauto"
@@ -2972,29 +2969,300 @@ msgstr "Ensihoitolääkäri"
 msgid "Harbor Town"
 msgstr "Satamakaupunki"
 
-msgid "Emergency doctor car"
-msgstr "Lääkäriauto"
+msgid "3D resolution"
+msgstr "3D-tarkkuus"
 
-msgid "Container truck"
-msgstr "Konttiauto"
+msgid "Adaptive graphics"
+msgstr "Mukautuva grafiikka"
 
-msgid "Take a container job"
-msgstr "Ota konttikeikka"
+msgid "Edge smoothing (MSAA)"
+msgstr "Reunojen pehmennys (MSAA)"
 
-msgid "Drive to the container pickup bay"
-msgstr "Aja kontin noutopaikalle"
+msgid "Post-process smoothing"
+msgstr "Jälkikäsittelyn pehmennys"
 
-msgid "Drive to the container delivery bay"
-msgstr "Aja kontin toimituspaikalle"
+msgid "Texture filtering"
+msgstr "Tekstuurien suodatus"
 
-msgid "Load container"
-msgstr "Lastaa kontti"
+msgid "Frame rate limit"
+msgstr "Kuvataajuuden raja"
 
-msgid "Unload container"
-msgstr "Pura kontti"
+msgid "Vertical sync (V-Sync)"
+msgstr "Pystytahdistus (V-Sync)"
 
-msgid "Container delivered!"
-msgstr "Kontti on toimitettu!"
+msgid "Sun shadows"
+msgstr "Auringon varjot"
+
+msgid "Short range"
+msgstr "Lyhyt kantama"
+
+msgid "Hide objects behind buildings"
+msgstr "Piilota rakennusten takana olevat kohteet"
+
+msgid "Model detail"
+msgstr "Mallien yksityiskohdat"
+
+msgid "Sky reflections"
+msgstr "Taivaan heijastukset"
+
+msgid "Low"
+msgstr "Matala"
+
+msgid "High"
+msgstr "Korkea"
+
+msgid "Light glow"
+msgstr "Valon hehku"
+
+msgid "Contact shadows (SSAO)"
+msgstr "Kosketusvarjot (SSAO)"
+
+msgid "Graphics default"
+msgstr "Grafiikan oletus"
+
+msgid "Hide distant parked vehicles"
+msgstr "Piilota kaukana olevat pysäköidyt ajoneuvot"
+
+msgid "Use performance settings"
+msgstr "Käytä suorituskykyasetuksia"
+
+msgid "Reset graphics details"
+msgstr "Palauta grafiikan yksityiskohdat"
+
+msgid "Unlimited"
+msgstr "Rajoittamaton"
+
+msgid "On"
+msgstr "Päällä"
+
+msgid "%d FPS"
+msgstr "%d kuvaa/s"
+
+msgid "%d%%"
+msgstr "%d %%"
+
+msgid "Forward+ · AMD FSR 2.2"
+msgstr "Forward+ · AMD FSR 2.2"
+
+msgid "NVIDIA DLSS"
+msgstr "NVIDIA DLSS"
+
+msgid "Forward+"
+msgstr "Forward+"
+
+msgid "FXAA"
+msgstr "FXAA"
+
+msgid "SMAA"
+msgstr "SMAA"
+
+msgid "TAA"
+msgstr "TAA"
 
 msgid "No addresses found"
 msgstr "Osoitteita ei löytynyt"
+
+msgid "Back up to the marker and stop to load."
+msgstr "Peruuta merkille ja pysähdy lastaamaan."
+
+msgid "Drive straight to the next marker and stop."
+msgstr "Aja suoraan seuraavalle merkille ja pysähdy."
+
+msgid "Container delivered."
+msgstr "Kontti on toimitettu."
+
+msgid "Moving the container. Stay stopped."
+msgstr "Konttia siirretään. Pysy paikallasi."
+
+msgid "Clear the loading area first."
+msgstr "Tyhjennä ensin lastausalue."
+
+msgid "The loading area needs level ground."
+msgstr "Lastauspaikan alustan on oltava tasainen."
+
+#, c-format
+msgid "%d RPM"
+msgstr "%d r/min"
+
+msgid "×1000 r/min"
+msgstr "×1000 r/min"
+
+msgid "km/h"
+msgstr "km/h"
+
+msgid "QUARTZ"
+msgstr "KVARTSI"
+
+msgid "Zoom out"
+msgstr "Loitonna"
+
+msgid "Zoom in"
+msgstr "Lähennä"
+
+msgid "Mill the marked asphalt strip."
+msgstr "Jyrsi merkitty asfalttikaista."
+
+msgid "Mow 80% of the picnic meadow."
+msgstr "Leikkaa 80 % piknikniityn nurmesta."
+
+msgid "Plough the snowy road to school."
+msgstr "Auraa luminen koulutie."
+
+msgid "Raise the bucket"
+msgstr "Nosta kauha"
+
+msgid "Lower the bucket"
+msgstr "Laske kauha"
+
+msgid "Scoop gravel at the stockpile."
+msgstr "Kauho soraa kasasta."
+
+msgid "Unload gravel onto the loading deck."
+msgstr "Tyhjennä sora lastauslavalle."
+
+msgid "Wheel loader gravel delivered."
+msgstr "Pyöräkuormaaja toimitti soran."
+
+msgid "Limit distant parked vehicle shadows"
+msgstr "Rajoita kaukana pysäköityjen ajoneuvojen varjoja"
+
+msgid "Load both pallets into the trailer"
+msgstr "Lastaa molemmat kuormalavat perävaunuun"
+
+msgid "Deliver medical supplies to the clinic"
+msgstr "Toimita hoitotarvikkeet terveyskeskukseen"
+
+msgid "Deliver marine equipment to the marina"
+msgstr "Toimita venevarusteet venesatamaan"
+
+msgid "Trailer freight loaded."
+msgstr "Rahti on lastattu perävaunuun."
+
+msgid "Medical supplies delivered."
+msgstr "Hoitotarvikkeet on toimitettu."
+
+msgid "Marine equipment delivered."
+msgstr "Venevarusteet on toimitettu."
+
+msgid "Return to your freight truck"
+msgstr "Palaa kuorma-autosi luo"
+
+msgid "Park the motorhome and caravan at the campsite"
+msgstr "Pysäköi matkailuauto ja asuntovaunu leirintäalueelle"
+
+msgid "The motorhome and caravan are parked at the campsite."
+msgstr "Matkailuauto ja asuntovaunu on pysäköity leirintäalueelle."
+
+msgid "Campsite"
+msgstr "Leirintäalue"
+
+msgid "Return to your motorhome"
+msgstr "Palaa matkailuautolle"
+
+msgid "Pick up the limousine guest at the square"
+msgstr "Nouda limusiinin matkustaja torilta"
+
+msgid "Drop off the limousine guest at the marina"
+msgstr "Jätä limusiinin matkustaja venesatamaan"
+
+msgid "The limousine guest arrived at the marina."
+msgstr "Limusiinin matkustaja saapui venesatamaan."
+
+msgid "Return to your limousine"
+msgstr "Palaa limusiinin luo"
+
+msgid "Reach 25 km/h at the first marker"
+msgstr "Saavuta 25 km/h ensimmäisellä merkillä"
+
+msgid "Brake and stop at the second marker"
+msgstr "Jarruta ja pysähdy toisella merkillä"
+
+msgid "Start the track test"
+msgstr "Aloita ratakoe"
+
+msgid "Restart the track test"
+msgstr "Aloita ratakoe uudelleen"
+
+msgid "Acceleration and braking test complete."
+msgstr "Kiihdytys- ja jarrutuskoe on suoritettu."
+
+msgid "Park in the charging bay at Harbor Fuel"
+msgstr "Pysäköi Harbor Fuelin latauspaikalle"
+
+msgid "EV charging"
+msgstr "Sähköauton lataus"
+
+msgid "Charging complete at Harbor Fuel."
+msgstr "Lataus Harbor Fuelilla on valmis."
+
+msgid "Charging. Stay parked."
+msgstr "Ladataan. Pysy pysäköitynä."
+
+msgid "Traffic headlight range"
+msgstr "Liikenteen ajovalojen kantama"
+
+msgid "View distance"
+msgstr "Näköetäisyys"
+
+#, c-format
+msgid "%d m"
+msgstr "%d m"
+
+msgid "Police motorcycle"
+msgstr "Poliisin moottoripyörä"
+
+msgid "Check the speed signs at the square"
+msgstr "Tarkista torin nopeusrajoitusmerkit"
+
+msgid "Check that the clinic access lane is clear"
+msgstr "Tarkista, että terveyskeskuksen ajoväylä on vapaa"
+
+msgid "Check the cycle crossing at the marina"
+msgstr "Tarkista venesataman pyörätien ylityskohta"
+
+msgid "Audio credits"
+msgstr "Äänitekijät"
+
+msgid "Respond to the medical call at the square"
+msgstr "Lähde torille auttamaan lääkärin apua tarvitsevaa"
+
+msgid "Report the assessment to the clinic"
+msgstr "Kerro arviosta terveysasemalle"
+
+msgid "Check the first-aid station at the marina"
+msgstr "Tarkista venesataman ensiapupiste"
+
+msgid "Medical team arrived at the square."
+msgstr "Lääkintäryhmä saapui torille."
+
+msgid "Assessment reported to the clinic."
+msgstr "Arvio ilmoitettiin terveysasemalle."
+
+msgid "Marina first-aid station checked."
+msgstr "Venesataman ensiapupiste tarkistettiin."
+
+msgid "The ambulance is on its way. Stay near the square."
+msgstr "Ambulanssi on matkalla. Pysy torin lähellä."
+
+msgid "The ambulance has arrived. Confirm the handover."
+msgstr "Ambulanssi saapui. Vahvista luovutus."
+
+#. About dialog
+msgid "Created by Daniel Nylander"
+msgstr "Tekijä Daniel Nylander"
+
+#. About dialog
+msgid "A town to explore at your own pace"
+msgstr "Kaupunki, jota voit tutkia omaan tahtiisi"
+
+#. About dialog
+msgid "Behind the game"
+msgstr "Pelin taustalla"
+
+#. About dialog
+msgid "About Daniel"
+msgstr "Tietoa Danielista"
+
+#. About dialog
+msgid "I live in Hammarby Sjöstad in Stockholm and work in IT security. In my spare time, I translate free software and documentation into Swedish. Since the early 2000s, I have contributed to projects such as GNU, GNOME, Debian and Ubuntu."
+msgstr "Asun Tukholman Hammarby Sjöstadissa ja työskentelen tietoturvan parissa. Vapaa-ajallani käännän vapaita ohjelmistoja ja dokumentaatiota ruotsiksi. Olen osallistunut 2000-luvun alusta lähtien muun muassa GNU-, GNOME-, Debian- ja Ubuntu-projekteihin."

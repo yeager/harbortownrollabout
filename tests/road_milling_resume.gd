@@ -27,6 +27,8 @@ func verify() -> void:
 	assert(Vector2(original.x,original.z).is_equal_approx(game.WorkVehicleYard.MILL_BAY))
 	var yard = game.work_vehicle_yard
 	assert(not yard.milled_surface.visible)
+	assert(game.phone.current_job == game.MILLING_JOB and not game.phone.take_job.visible)
+	assert(game.mission_marker.visible)
 	var start: Vector3 = yard.milling_lane.to_global(Vector3(3,0,yard.MILL_LANE_START))
 	yard.mill_lane(start + Vector3.BACK, start + Vector3.BACK + Vector3.RIGHT, Vector3.RIGHT)
 	yard.mill_lane(start + Vector3.RIGHT * 2, start + Vector3.RIGHT * 3, Vector3.RIGHT)
@@ -93,6 +95,7 @@ func verify() -> void:
 	assert(game.wallet == coins + 15)
 	assert(game.phone.delivery_receipts.count("Milling complete.") == 1)
 	assert(game.road_checkpoint.milled_length == yard.MILL_LANE_LENGTH)
+	assert(game.phone.current_job.is_empty() and not game.mission_marker.visible)
 	var gate := yard.mill_truck.find_child("Tailgate", true, false) as MeshInstance3D
 	var gate_bounds := gate.global_transform * gate.get_aabb()
 	var channel := game.mill_conveyor.find_child("Conveyor side channel", false, false) as MeshInstance3D

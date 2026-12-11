@@ -24,6 +24,10 @@ func check_dakota() -> void:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)
 			return
+		var headwear := game.road_driver.get_node("Jacket/WeatherClothing") as Node3D
+		assert(not headwear.get_node("Knit cap").visible and not headwear.get_node("Rain hat").visible)
+		var cap := game.road_driver.find_child("SummerCap", true, false) as MeshInstance3D
+		assert(not cap or not cap.visible)
 		var signals = game.driven_turn_signals
 		assert(signals.left.size() == 2 and signals.right.size() == 2)
 		for lamp: MeshInstance3D in signals.left + signals.right:
@@ -36,6 +40,8 @@ func check_dakota() -> void:
 		assert(signals.right.all(func(lamp): return lamp.visible) and not signals.left.any(func(lamp): return lamp.visible))
 		signals.advance(0.0, 0.0, false)
 		assert(not signals.right.any(func(lamp): return lamp.visible))
+		var car: Node3D = game.ambulance
+		var inverse := car.global_transform.affine_inverse()
 		for i in 2:
 			var suffix := "Left" if i == 0 else "Right"
 			var grip: Node3D = model.find_child("Grip"+suffix,true,false)
@@ -44,6 +50,22 @@ func check_dakota() -> void:
 				printerr("Rider's hand is on the wrong grip")
 				quit(1)
 				return
+			var peg := model.find_child("Peg" + suffix, true, false) as Node3D
+			var footrest := car.to_local(peg.to_global(Vector3.UP * .020))
+			var shoe: MeshInstance3D = game.moped_pose.shoes[i]
+			var sole := (inverse * shoe.global_transform) * shoe.get_aabb()
+			if absf(sole.position.y - footrest.y) > .005 or footrest.z < sole.position.z or footrest.z > sole.end.z:
+				printerr("Dakotta boot must rest on its footpeg")
+				quit(1)
+				return
+		var face := game.road_driver.get_node("Face") as Node3D
+		game.camera_button.pressed.emit()
+		if not game.cockpit_view or game.camera.global_position.distance_to(face.to_global(Vector3(0, .0139, -.1073))) > .005:
+			printerr("Dakotta camera must start at the chosen rider's eye position")
+			quit(1)
+			return
+		game.camera_button.pressed.emit()
+
 		game.mouse_gas = true
 		var previous: Vector3
 		for frame in 45:

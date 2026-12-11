@@ -1,6 +1,7 @@
 extends SceneTree
 ## Run from the project root with --headless --script res://tests/parcel_trip.gd -- 44 2
-## Arguments are the vehicle index, an optional traffic seed and an optional --trace.
+## Pass 57 for the Maybar chauffeur trip. The optional second argument is a traffic seed.
+## Add --trace to print positions and route arrows.
 
 const STEP := 1.0 / 60.0
 
@@ -27,7 +28,7 @@ func run() -> void:
 	game._on_vehicle_selected(selected)
 	game.start_button.pressed.emit()
 	if not game.phone.take_job.visible:
-		printerr("No parcel job offered for ", game.VEHICLE_NAMES_ALL[selected])
+		printerr("No road job offered for ", game.VEHICLE_NAMES_ALL[selected])
 		quit(2)
 		return
 	game.phone.open_button.pressed.emit()
@@ -35,20 +36,24 @@ func run() -> void:
 	var car := game.ambulance as Node3D
 	var initial_wallet: int = game.wallet
 	var initial_receipts: int = game.phone.delivery_receipts.size()
+	var expected := PackedStringArray([game.phone.PARCEL_PICKUP_RECEIPT,
+		game.phone.CLINIC_RECEIPT, game.phone.MARINA_RECEIPT])
+	var reward := 30
+	if selected == game.MAYBAR:
+		expected = PackedStringArray([game.phone.LIMOUSINE_RECEIPT])
+		reward = 20
 	var goal := Vector3.INF
 	var reverse := false
 	var last := car.position
 	var stalled := 0.0
 	for frame in 27000:
-		if game.phone.delivery_receipts.size() >= initial_receipts + 3:
+		if game.mode == "complete":
 			var receipts: PackedStringArray = game.phone.delivery_receipts.slice(initial_receipts)
-			var expected := PackedStringArray([game.phone.PARCEL_PICKUP_RECEIPT,
-				game.phone.CLINIC_RECEIPT, game.phone.MARINA_RECEIPT])
-			if game.mode != "complete" or receipts != expected or game.wallet != initial_wallet + 30:
+			if receipts != expected or game.wallet != initial_wallet + reward:
 				printerr(game.VEHICLE_NAMES_ALL[selected], " completed with unexpected mission status, receipts or reward")
 				quit(1)
 				return
-			print(game.VEHICLE_NAMES_ALL[selected], " completed the full route with three receipts and 30 coins")
+			print(game.VEHICLE_NAMES_ALL[selected], " completed the full route with ", expected.size(), " receipt(s) and ", reward, " coins")
 			quit(0)
 			return
 		var destination: Vector3 = game._mission_destination()

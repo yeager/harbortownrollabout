@@ -558,8 +558,9 @@ def classic(touring):
             blade = m.box("Windscreen wiper blade",(x-.096,-.575,1.503),
                           (.018,.020,.222),seal,.005)
             blade.rotation_euler.y = .19
-    wheel = [(-.28+.18*math.cos(angle), -.46-.063*math.sin(angle),
-              1.27+.169*math.sin(angle))
+    wheel_x, wheel_y, wheel_z = (-.28, -.46, 1.27) if touring else (.34, -.25, 1.21)
+    wheel = [(wheel_x+.18*math.cos(angle), wheel_y-.063*math.sin(angle),
+              wheel_z+.169*math.sin(angle))
              for angle in (a*math.tau/28 for a in range(29))]
     v.pipe("Steering wheel rim",wheel,.015,m.wood if touring else v.DARK,m.root)
     from build_camping_models import unwrap_body
@@ -570,7 +571,18 @@ def classic(touring):
     bpy.context.view_layer.objects.active = steering_rim
     bpy.ops.object.convert(target="MESH")
     unwrap_body(bpy.context.object)
-    m.box("Steering wheel crossbar",(-.28,-.462,1.27),(.35,.023,.024),v.DARK)
+    if touring:
+        m.box("Steering wheel crossbar",(-.28,-.462,1.27),(.35,.023,.024),v.DARK)
+    else:
+        hub = (wheel_x, wheel_y, wheel_z)
+        atv_link(m, "Jeep steering column", (wheel_x,-.535,.924), hub, .019, v.DARK)
+        cap = m.disc("Steering wheel horn cap", hub, .039, .030, v.DARK, False, 24)
+        cap.rotation_euler.x = 1.93
+        for spoke in range(3):
+            angle = math.pi/2 + spoke * math.tau/3
+            end = (wheel_x+.168*math.cos(angle), wheel_y-.059*math.sin(angle),
+                   wheel_z+.158*math.sin(angle))
+            atv_link(m, "Steering wheel spoke", hub, end, .009, v.DARK)
     m.box("Front bumper",(0,-1.681,.55),(1.32,.128,.116),v.DARK)
     if not touring:
         jeep_cabin(m)
@@ -1467,6 +1479,224 @@ def turbo_rear_lamps(model, rear):
             lens.rotation_euler.z = angle
 
 
+def turbo_cockpit(m, canopy):
+    import bmesh
+
+    leather = v.material("Turbo black leather", (.039, .033, .031), .0, .56)
+    carpet = v.material("Turbo charcoal carpet", (.028, .028, .027), .0, .92)
+    vinyl = v.material("Turbo textured dashboard vinyl", (.047, .044, .041), .0, .71)
+    bezel = v.material("Turbo satin instrument bezels", (.11, .117, .121), .68, .39)
+    dial = v.material("Turbo black instrument faces", (.014, .016, .017), .0, .67)
+    ink = v.material("Turbo ivory instrument printing", (.77, .77, .68), .0, .76)
+
+    glass = next(node for node in m.window.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    glass.inputs["Alpha"].default_value = .32
+    m.window.use_backface_culling = True
+    canopy_mesh = bmesh.new()
+    canopy_mesh.from_mesh(canopy.data)
+    # Thirteen vertices per section. The closing strip and caps are below the glass.
+    underside = [face for face in canopy_mesh.faces
+                 if len(face.verts) != 4 or face.index % 13 == 12]
+    bmesh.ops.delete(canopy_mesh, geom=underside, context="FACES")
+    canopy_mesh.to_mesh(canopy.data)
+    canopy_mesh.free()
+
+    m.box("Turbo carpet floor", (0, .077, .287), (1.32, 1.79, .032), carpet)
+    for x in (-.34, .34):
+        m.box("Turbo seat rail base", (x, .12, .344), (.30, .42, .075), bezel)
+        m.box("Turbo front seat cushion", (x, .12, .448), (.43, .46, .10), leather, .045)
+        for side in (-1, 1):
+            m.box("Turbo cushion bolster", (x+side*.171, .115, .491),
+                  (.087, .40, .074), leather, .027)
+        seat_back = m.box("Turbo reclining front seat back", (x, .355, .704),
+                          (.422, .113, .511), leather, .055)
+        seat_back.rotation_euler.x = -.20
+        m.box("Turbo integral head restraint", (x, .414, .960),
+              (.239, .105, .159), leather, .038)
+        m.box("Turbo folding rear seat cushion", (x, .695, .459),
+              (.394, .281, .089), leather, .032)
+        rear_back = m.box("Turbo folding rear seat back", (x, .850, .630),
+                          (.397, .104, .337), leather, .033)
+        rear_back.rotation_euler.x = -.24
+        door = m.box("Turbo interior door card", (x*1.91, .034, .631),
+                     (.069, 1.06, .298), vinyl, .027)
+        door.rotation_euler.z = -.035 if x > 0 else .035
+        m.box("Turbo padded door pull", (x*1.84, .012, .712), (.105, .32, .058), leather, .021)
+
+    m.box("Turbo padded dashboard", (0, -.622, .819), (1.30, .287, .155), vinyl, .049)
+    m.box("Turbo dashboard fascia", (0, -.483, .775), (1.25, .085, .104), vinyl, .020)
+    for x, radius in ((.111, .041), (.217, .049), (.330, .058), (.441, .050), (.543, .041)):
+        for name, y, size, material in (
+            ("Turbo gauge bezel", -.469, radius, bezel),
+            ("Turbo gauge face", -.455, radius*.89, dial),
+        ):
+            gauge = m.disc(name, (x, y, .871), size, .017, material, False)
+            gauge.rotation_euler.x = -math.pi / 2
+        for tick in range(9):
+            angle = -.72*math.pi + tick*.18*math.pi
+            marker = m.box("Turbo dial tick", (x + .72*radius*math.sin(angle), -.445,
+                                              .871 + .72*radius*math.cos(angle)),
+                           (.002, .002, .007), ink, .0005)
+            marker.rotation_euler.y = angle
+        needle = m.box("Turbo analog needle", (x-.012, -.442, .884),
+                       (.003, .002, radius*.67), m.orange, .0005)
+        needle.rotation_euler.y = -.72
+
+    m.box("Turbo transmission tunnel", (0, -.06, .366), (.203, 1.10, .161), carpet, .035)
+    m.box("Turbo gear lever boot", (0, -.202, .484), (.139, .144, .122), leather, .032)
+    m.disc("Turbo manual gear lever", (0, -.202, .564), .012, .15, bezel, False)
+    m.box("Turbo shift knob", (0, -.202, .642), (.058, .060, .055), leather, .018)
+    for x in (.238, .344, .446):
+        pedal = m.box("Turbo ribbed pedal", (x, -.615, .382), (.063, .023, .112), v.RUBBER, .007)
+        pedal.rotation_euler.x = -.30
+    centre = (.34, -.168, .779)
+    rim = []
+    for step in range(48):
+        angle = step*math.tau/48
+        rise = .158*math.sin(angle)
+        rim.append((centre[0]+.163*math.cos(angle), centre[1]-.34*rise, centre[2]+rise))
+    v.pipe("Steering wheel rim", rim, .014, leather, m.root, closed=True)
+    m.box("Steering wheel horn pad", centre, (.172, .043, .098), vinyl, .021)
+    for side in (-1, 1):
+        m.box("Steering wheel upper spoke", (.34+side*.111, -.168, .779),
+              (.106, .027, .028), vinyl, .007)
+        m.box("Steering wheel lower spoke", (.34+side*.096, -.147, .721),
+              (.095, .029, .028), vinyl, .007)
+    m.box("Turbo fixed steering column", (.34, -.315, .742), (.080, .285, .067), vinyl, .019)
+
+
+def continentale_window_trim(m, canopy):
+    from build_camping_models import unwrap_body
+    from mathutils import Vector
+
+    bright = v.material("Continentale polished window surround", (.56, .58, .60), .84, .23)
+    rubber = v.material("Continentale bonded glazing seal", (.023, .026, .030), .04, .63)
+    contour = [(-.925, .760), (-.80, .910), (-.62, 1.073),
+               (-.40, 1.163), (-.17, 1.204), (.13, 1.194),
+               (.39, 1.147), (.63, 1.047), (.89, .945),
+               (1.14, .808), (1.05, .775), (.55, .760),
+               (.05, .753), (-.50, .747)]
+
+    lining = v.material("Continentale charcoal pillar lining", (.041, .038, .035), .0, .85)
+
+    def fit(name, side, outline, radius, finish, closed=False, inner_finish=None):
+        points = []
+        segments = list(zip(outline, outline[1:] + (outline[:1] if closed else [])))
+        samples = [Vector(start).lerp(Vector(end), sample / 10)
+                   for start, end in segments for sample in range(10)]
+        if not closed:
+            samples.append(Vector(outline[-1]))
+        for offset, height in samples:
+            if inner_finish is None:
+                origin, direction = (1.5 * side, offset, height), (-side, 0, 0)
+            else:
+                origin, direction = (offset * side, -1.5, height), (0, 1, 0)
+            hit, point, normal, _ = canopy.ray_cast(origin, direction)
+            if not hit:
+                raise ValueError(f"{name} misses the glazing at {offset:.3f}, {height:.3f}")
+            points.append(point + normal * radius * .24)
+        if closed:
+            # Round the closed surround in three dimensions. Set it outward
+            # against the glass so only the glazing seal shows from the cabin.
+            for _ in range(12):
+                points = [
+                    (points[index - 1] + 2 * centre + points[(index + 1) % len(points)]) / 4
+                    for index, centre in enumerate(points)
+                ]
+            points = [point + Vector((side * .005, 0, 0)) for point in points]
+        if inner_finish is not None:
+            # Remove the abrupt changes in slope where the side projection crosses
+            # individual loft faces. Preserve the cowl and roof attachment points.
+            for _ in range(12):
+                points = [points[0]] + [
+                    (before + 2 * centre + after) / 4
+                    for before, centre, after in zip(points, points[1:], points[2:])
+                ] + [points[-1]]
+
+        v.pipe(name, points, radius, finish, m.root, closed=closed)
+        strip = bpy.data.objects[name]
+        strip.data.bevel_resolution = 2 if closed or inner_finish is not None else 0
+        bpy.ops.object.select_all(action="DESELECT")
+        strip.select_set(True)
+        bpy.context.view_layer.objects.active = strip
+        bpy.ops.object.convert(target="MESH")
+        if inner_finish is not None:
+            import bmesh
+
+            mesh = strip.data
+            topology = bmesh.new()
+            topology.from_mesh(mesh)
+            bmesh.ops.remove_doubles(topology, verts=list(topology.verts), dist=.00001)
+            bmesh.ops.recalc_face_normals(topology, faces=list(topology.faces))
+            mesh.materials.append(inner_finish)
+            for face in topology.faces:
+                if face.normal.x * side < -.22:
+                    face.material_index = 1
+            topology.to_mesh(mesh)
+            topology.free()
+        unwrap_body(strip)
+
+    for side, label in ((-1, "left"), (1, "right")):
+        fit(f"Continentale window surround {label}", side, contour, .007, bright, True)
+        fit(f"Continentale windscreen pillar {label}", side,
+            [(.778, .746), (.707, .859), (.623, .999), (.542, 1.126), (.475, 1.220)],
+            .024, m.paint, inner_finish=lining)
+        fit(f"Continentale rear quarter pillar {label}", side,
+            [(.12, 1.218), (.43, 1.156), (.69, 1.051), (.96, .948), (1.23, .793)],
+            .031, m.paint)
+        fit(f"Continentale glass junction seal {label}", side,
+            [(.279, .759), (.241, .975), (.210, 1.176)], .008, rubber)
+
+
+def continentale_cockpit(m, canopy):
+    import bmesh
+
+    leather = v.material("Continentale warm ivory leather", (.50, .36, .25), .02, .53)
+    trim = v.material("Continentale dark leather", (.046, .044, .051), .02, .57)
+    veneer = v.material("Continentale walnut veneer", (.20, .083, .033), .11, .33)
+    glass = next(node for node in m.window.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    glass.inputs["Alpha"].default_value = .30
+    m.window.use_backface_culling = True
+    canopy_mesh = bmesh.new()
+    canopy_mesh.from_mesh(canopy.data)
+    underside = [face for face in canopy_mesh.faces
+                 if len(face.verts) != 4 or face.index % 13 == 12]
+    bmesh.ops.delete(canopy_mesh, geom=underside, context="FACES")
+    canopy_mesh.to_mesh(canopy.data)
+    canopy_mesh.free()
+
+    m.box("Continentale carpet floor", (0, .13, .295), (1.42, 2.03, .038), trim, .008)
+    for x in (-.365, .365):
+        m.box("Continentale front seat rail", (x, .10, .358), (.33, .39, .09), v.DARK, .012)
+        m.box("Continentale front seat cushion", (x, .10, .456), (.46, .46, .105), leather, .045)
+        for side in (-1, 1):
+            m.box("Continentale front cushion bolster", (x+side*.182, .095, .484),
+                  (.087, .39, .071), leather, .031)
+        back = m.box("Continentale front seat backrest", (x, .343, .704),
+                     (.45, .123, .468), leather, .054)
+        back.rotation_euler.x = -.16
+        m.box("Continentale front head restraint", (x, .389, .967),
+              (.267, .112, .166), trim, .044)
+        m.box("Continentale rear seat riser", (x, .73, .369),
+              (.377, .334, .121), trim, .018)
+        m.box("Continentale rear seat cushion", (x, .705, .474),
+              (.414, .33, .112), leather, .041)
+        m.box("Continentale rear seat backrest", (x, .845, .655),
+              (.419, .116, .321), leather, .044)
+        m.box("Continentale door card", (x*1.94, .106, .568),
+              (.079, 1.21, .29), trim, .030)
+        m.box("Continentale door veneer", (x*1.85, .106, .691),
+              (.033, .88, .041), veneer, .009)
+    m.box("Continentale dashboard", (0, -.655, .752), (1.46, .271, .194), trim, .055)
+    m.box("Continentale dashboard veneer", (0, -.514, .745), (1.23, .052, .081), veneer, .011)
+    m.box("Continentale display glass", (0, -.483, .794), (.328, .016, .102), v.BLACK, .012)
+    m.box("Continentale instrument hood", (.365, -.617, .875), (.362, .184, .154), trim, .040)
+    m.box("Continentale instrument glass", (.365, -.526, .895), (.304, .018, .092), v.BLACK, .012)
+    m.box("Continentale centre console", (0, -.037, .537), (.275, .73, .22), trim, .048)
+    m.box("Continentale centre console veneer", (0, -.044, .650), (.213, .56, .022), veneer, .009)
+    m.box("Continentale selector", (0, -.191, .694), (.056, .085, .083), v.METAL, .020)
+
+
 def coupe(turbo):
     m=Vehicle("Porsje 911 Turbå 86" if turbo else "Bentli Continentale GT",
               (.46,.033,.031) if turbo else (.021,.139,.225))
@@ -1508,6 +1738,15 @@ def coupe(turbo):
         m.box("Door mirror",(side*x,-.53,.945),(.23,.14,.12),m.paint,.048)
     if not turbo:
         continentale_doors(m,body)
+    # Open a footwell and passenger compartment inside the pressed shell.
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, .08 if turbo else .14, .710))
+    cutter = bpy.context.object
+    cutter.scale = (1.30, 1.81, .82) if turbo else (1.48, 2.06, .82)
+    modifier = body.modifiers.new("Cabin and footwell opening", "BOOLEAN")
+    modifier.object = cutter
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
     for layer in list(body.data.uv_layers):
         body.data.uv_layers.remove(layer)
     bpy.ops.object.select_all(action="DESELECT")
@@ -1533,8 +1772,11 @@ def coupe(turbo):
     if turbo:
         turbo_glazing_trim(m,canopy)
         turbo_wipers(m,canopy)
+        turbo_cockpit(m,canopy)
         m.box("Front bumper",(0,-length*.489,.455),(1.58,.205,.172),m.paint,.044)
     else:
+        continentale_window_trim(m, canopy)
+        continentale_cockpit(m, canopy)
         continentale_lower_intakes(m)
     bumper = m.box("Rear bumper",(0,length*.491,.445),(1.59 if turbo else 1.78,.201,.165),m.paint,.045)
     if turbo:

@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import interpolate_bezier
 
@@ -242,9 +242,13 @@ cube("Rear bulkhead",(0,1.28,.69),(1.48,.24,.57),seat,.07)
 
 def upholstery(x,y,rear):
     w=.55 if rear else .59
-    cube("Seat squab",(x,y,.515),(w,.43,.16),seat,.075)
+    cushion_name = "Rear seat cushion" if rear else "Front seat cushion"
+    cushion = cube(cushion_name,(x,y,.515),(w,.43,.16),seat,.075)
+    cushion["export_batch"] = cushion_name + (" left" if x > 0 else " right")
     back=cube("Seat back",(x,y+.18,.764),(w,.14,.44),seat,.063)
     back.rotation_euler.x=-.12
+    if not rear:
+        back["export_batch"] = "Front seat back" + (" left" if x > 0 else " right")
     for offset in [-.23,.23]:
         oval("Raised side bolster",(x+offset,y+.126,.76),(.063,.075,.206),seat,-.12)
     for z in [.64,.70,.76,.82,.88]:
@@ -260,13 +264,27 @@ for x in [-.38,.38]:
     upholstery(x,.705,True)
 cube("Centre console",(0,-.12,.56),(.19,.72,.19),trim,.052)
 oval("Gear lever",(0,-.36,.68),(.03,.032,.046),chrome)
-tube("Raked steering column",[(-.38,-.59,.855),(-.38,-.426,.916)],.035,shadow)
-center=Vector((-.38,-.423,.927))
+tube("Raked steering column",[(.38,-.59,.855),(.38,-.475,.916)],.028,shadow)
+center=Vector((.38,-.469,.927))
 steer_ring=[center+Vector((.162*cos(a),-.058*sin(a),.15*sin(a))) for a in [tau*i/48 for i in range(49)]]
 tube("Three spoke steering wheel",steer_ring,.016,trim)["export_batch"] = "Three spoke steering wheel"
-oval("Airbag pad",center,(.06,.032,.05),trim)
+hub = oval("Airbag pad",center,(.06,.032,.05),trim)
+hub.data.transform(Matrix.Diagonal((*hub.scale, 1.0)))
+hub.scale = (1, 1, 1)
+hub["export_batch"] = "Mino steering hub"
 for k in [0,16,32]:
     tube("Steering spoke",[center,steer_ring[k]],.013,chrome)["export_batch"] = "Steering spokes"
+# The driver-facing gauge pod sits behind the steering wheel.
+oval("Driver instrument pod",(.38,-.584,1.010),(.101,.060,.094),trim)
+oval("Driver instrument bezel",(.38,-.531,1.010),(.084,.014,.078),chrome)
+oval("Driver dial face",(.38,-.520,1.010),(.076,.010,.070),shadow)
+for step in range(9):
+    angle = pi*(-.67 + step*.1675)
+    tick = cube("Driver dial graduation",(.38+.055*sin(angle),-.511,1.010+.050*cos(angle)),
+                (.003,.002,.006),chrome,.0005)
+    tick.rotation_euler.y = angle
+pointer = cube("Driver dial pointer",(.397,-.508,.996),(.003,.002,.049),red,.0006)
+pointer.rotation_euler.y = -.95
 oval("Round centre instrument surround",(0,-.488,.942),(.135,.020,.132),chrome)
 oval("Centre instrument face",(0,-.464,.945),(.120,.012,.116),shadow)
 cube("Instrument screen",(0,-.449,.946),(.148,.009,.072),pane,.004)

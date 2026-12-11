@@ -4,6 +4,7 @@ const LOTS := [-405.0, -386.0, -367.0, -348.0]
 const FRONT_Z := -67.4
 const CURB_Z := -56.3
 const DRIVEWAY_OFFSET := 5.35
+const DRIVEWAY_WIDTH := 3.65
 const MAP_STOP := Vector3(LOTS[1] + DRIVEWAY_OFFSET, .09, -62.0)
 const SIDING := [Color("#a44738"), Color("#d9b26c"), Color("#647e78"), Color("#d7d7c4")]
 const ROOFING := [Color("#4a4140"), Color("#9c5746"), Color("#484e55"), Color("#815448")]
@@ -65,8 +66,9 @@ func _build_residents() -> void:
 		resident.speed = 1.05 + .12 * index
 
 func update_lights(winter: bool, night: float, snow_cover := 0.0) -> void:
-	winter_trim.visible = winter
-	flower_heads.visible = not winter
+	if winter_trim.visible != winter:
+		winter_trim.visible = winter
+		flower_heads.visible = not winter
 	if snow_cover != rendered_snow:
 		rendered_snow = snow_cover
 		for finish in roof_finishes:
@@ -353,9 +355,9 @@ func _window(lot: Node3D, at: Vector3, size: Vector2) -> void:
 
 func _grounds(lot: Node3D, index: int) -> void:
 	var drive_x := DRIVEWAY_OFFSET
-	var front := CURB_Z - lot.position.z
+	var front: float = world.tram.NORTH - world.TRAM_AVENUE_HALF - 2.8 - lot.position.z
 	var back := -5.6
-	var slab := Vector3(3.65, .09, front - back)
+	var slab := Vector3(DRIVEWAY_WIDTH, .09, front - back)
 	var driveway: MeshInstance3D = world._make_driving_surface("Villa driveway", slab, Vector3(drive_x, .232, (front + back) * .5), Color.WHITE, false, lot)
 	var finish := world.sidewalk_finish.duplicate() as ShaderMaterial
 	var dark: Color = [Color("#767062"), Color("#4e5150"), Color("#848780"), Color("#805b4c")][index]
@@ -373,8 +375,8 @@ func _grounds(lot: Node3D, index: int) -> void:
 	driveway.add_to_group("villa_driveways")
 	for x in [drive_x - 1.88, drive_x + 1.88]:
 		_box(lot, "Granite driveway edging", Vector3(.13, .09, slab.z - .7), Vector3(x, .24, (front + back) * .5 - .35), Color("#a0998c"))
-	# The pedestrian path meets the back of the sidewalk; the driveway reaches the curb.
-	var path_front: float = world.tram.NORTH - world.TRAM_AVENUE_HALF - 2.8 - lot.position.z
+	# Both garden surfaces end at the back edge of the public sidewalk.
+	var path_front := front
 	var path: MeshInstance3D = world._make_driving_surface("Garden path", Vector3(1.28,.07,path_front-1.42),
 		Vector3(-1.65,.225,(path_front+1.42)*.5), Color.WHITE, false, lot)
 	path.material_override = world.sidewalk_finish

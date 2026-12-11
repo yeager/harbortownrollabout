@@ -66,6 +66,10 @@ static func _body_width_scale(bounds: AABB) -> float:
 
 static func _stretch_mesh(part: MeshInstance3D, to_model: Transform3D, width_scale: float) -> void:
 	var to_local := to_model.affine_inverse()
+	var model_basis := to_model.basis
+	var local_basis := to_local.basis
+	var normal_to_model := local_basis.transposed()
+	var normal_to_local := model_basis.transposed()
 	var source := part.mesh
 	var stretched := ArrayMesh.new()
 	var overrides: Array[Material] = []
@@ -81,16 +85,16 @@ static func _stretch_mesh(part: MeshInstance3D, to_model: Transform3D, width_sca
 			point.z = _mapped_z(point.z)
 			points[vertex] = to_local * point
 			if vertex < normals.size():
-				var normal := to_local.basis.transposed() * normals[vertex]
+				var normal := normal_to_model * normals[vertex]
 				normal.x /= width_scale
 				normal.z /= slope
-				normals[vertex] = (to_model.basis.transposed() * normal).normalized()
+				normals[vertex] = (normal_to_local * normal).normalized()
 			if vertex * 4 + 3 < tangents.size():
 				var offset := vertex * 4
-				var tangent := to_model.basis * Vector3(tangents[offset], tangents[offset + 1], tangents[offset + 2])
+				var tangent := model_basis * Vector3(tangents[offset], tangents[offset + 1], tangents[offset + 2])
 				tangent.x *= width_scale
 				tangent.z *= slope
-				tangent = (to_local.basis * tangent).normalized()
+				tangent = (local_basis * tangent).normalized()
 				tangents[offset] = tangent.x
 				tangents[offset + 1] = tangent.y
 				tangents[offset + 2] = tangent.z

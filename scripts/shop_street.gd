@@ -44,6 +44,7 @@ const PIZZA_TOPPINGS := ["Mozzarella, tomato and carrot stars", "Popcorn, sweetc
 const SIGNS := ["CINNAMON BUN CAFÉ","HARBOR KIOSK","PIZZERIA","GODISBODEN","HARBOR GROCER","MOMO & BORI"]
 const COLORS := ["#a86343","#427868","#b65f51","#927198","#355e4b","#375c68"]
 const FRONT_Z := 42.5
+var road_bounds: Array[AABB] = []
 var grill_neon_finishes: Array[StandardMaterial3D] = []
 var grill_neon_light: OmniLight3D
 var candy_blade_glow: StandardMaterial3D
@@ -97,6 +98,8 @@ func part(label: String, pos: Vector3, size: Vector3, color: Color, solid := fal
 	return mesh
 
 func _ready() -> void:
+	for index in SHOPS.size():
+		road_bounds.append(AABB(Vector3(storefront_x(index)-4.2,-1,FRONT_Z-.08),Vector3(8.4,4.7,7.14)))
 	till_sound.stream = preload("res://audio/till.wav")
 	till_sound.volume_db = -10
 	add_child(till_sound)
@@ -104,7 +107,13 @@ func _ready() -> void:
 	shop_sign_font.font_weight = 800
 	var street_width := storefront_x(SHOPS.size()-1)-storefront_x(0)+8.7
 	var street_center := .5*(storefront_x(0)+storefront_x(SHOPS.size()-1))
-	var pavement: MeshInstance3D = get_parent()._make_driving_surface("Shop pavement",Vector3(street_width,.12,3.7),Vector3(street_center,-.07,40.65),Color("#bcb3a6"),false,self)
+	var town := get_parent()
+	var street_edge: float = town.STATION_AVENUE_Z + town.ROAD_HALF
+	const PAVEMENT_OUTER_Z := 42.5
+	var pavement: MeshInstance3D = town._make_driving_surface("Shop pavement",
+		Vector3(street_width, .12, PAVEMENT_OUTER_Z - street_edge),
+		Vector3(street_center, -.07, (street_edge + PAVEMENT_OUTER_Z) * .5),
+		Color("#bcb3a6"), false, self)
 	pavement.material_override = get_parent().sidewalk_finish
 	for i in SHOPS.size():
 		var x:=storefront_x(i)
@@ -257,6 +266,7 @@ func build_menu(ui: CanvasLayer) -> void:
 	entrance_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	entrance_view.add_child(entrance_camera)
 	entrance_camera.fov = 48
+	entrance_camera.far = 24.0
 	ui.add_child(entrance_picture)
 	entrance_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	entrance_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -318,11 +328,15 @@ func update_entrance_picture(target: int, pos: Vector3) -> void:
 		var offset := pos.x-storefront_x(target)
 		var neighbour := target + int(signf(offset))
 		between = neighbour >= 0 and neighbour < SHOPS.size() and absf(offset) >= 2.8 and absf(offset) <= 6.6
-	entrance_picture.visible = between
 	if not between:
-		pictured_shop = -1
+		if pictured_shop >= 0:
+			entrance_picture.hide()
+			entrance_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			pictured_shop = -1
 		return
-	if pictured_shop == target: return
+	if pictured_shop == target:
+		return
+	entrance_picture.show()
 	pictured_shop = target
 	var doorway := Vector3(storefront_x(target),1.6,FRONT_Z)
 	entrance_camera.global_position = doorway + Vector3(0,.15,-7)
@@ -330,16 +344,15 @@ func update_entrance_picture(target: int, pos: Vector3) -> void:
 	entrance_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func update_customer(foot: bool, pos: Vector3, active: bool) -> void:
-	var index:=-1
+	var index := -1
 	if foot:
-		for i in SHOPS.size():
-			if i == 6:
-				if at_grill_counter(pos):
-					index=i
-				continue
-			if absf(pos.x-storefront_x(i))<4 and pos.z>FRONT_Z and pos.z<49.4:
-				index=i
-				break
+		if at_grill_counter(pos):
+			index = 6
+		elif pos.z > FRONT_Z and pos.z < 49.4:
+			for i in SHOPS.size():
+				if i != 6 and absf(pos.x - storefront_x(i)) < 4.0:
+					index = i
+					break
 	var entering := index!=inside or not shop_card.visible
 	if index!=inside:
 		mixing_bag = false
@@ -351,8 +364,10 @@ func update_customer(foot: bool, pos: Vector3, active: bool) -> void:
 		if inside>=0:
 			if inside != 6: awnings[inside].hide()
 			rebuild_menu()
-	shop_card.visible=inside>=0 and active
-	if entering and shop_card.visible:
+	var show_card := inside >= 0 and active
+	if shop_card.visible != show_card:
+		shop_card.visible = show_card
+	if entering and show_card:
 		first_product.grab_focus()
 
 func rebuild_menu() -> void:

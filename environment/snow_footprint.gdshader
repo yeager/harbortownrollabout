@@ -2,8 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform sampler2D tread : source_color, hint_default_white, filter_linear_mipmap, repeat_disable;
-uniform sampler2D work_map : hint_default_black, filter_linear, repeat_disable;
-uniform vec4 work_bounds;
+#include "res://environment/ground_work.gdshaderinc"
 uniform float snow_opacity;
 uniform bool asphalt_track = false;
 varying vec2 ground_position;
@@ -14,7 +13,10 @@ void vertex() {
 
 void fragment() {
 	vec4 impression = texture(tread, UV);
-	float cleared = texture(work_map, (ground_position - work_bounds.xy) / work_bounds.zw).r;
+	float cleared = 0.0;
+	if (work_map_active) {
+		cleared = sample_ground_work(ground_position).r;
+	}
 	ALBEDO = impression.rgb * COLOR.rgb;
 	ROUGHNESS = 1.0;
 	float visibility = asphalt_track ? mix(snow_opacity, 1.0, cleared) : snow_opacity * (1.0 - cleared);

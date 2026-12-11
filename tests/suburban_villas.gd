@@ -80,6 +80,17 @@ func check_villas() -> void:
 		printerr("Expected four villa driveways, two parked cars and two residents")
 		quit(1)
 		return
+	var sidewalk_entries := get_nodes_in_group("villa_driveway_crossings")
+	assert(sidewalk_entries.size() == driveways.size())
+	for i in driveways.size():
+		var driveway := driveways[i] as MeshInstance3D
+		var sidewalk := sidewalk_entries[i] as MeshInstance3D
+		var drive := driveway.global_transform * driveway.get_aabb()
+		var walk := sidewalk.global_transform * sidewalk.get_aabb()
+		assert(absf(drive.end.z - walk.position.z) < .001)
+		assert(absf(drive.position.x - walk.position.x) < .001 and absf(drive.end.x - walk.end.x) < .001)
+		assert(absf(walk.end.z - (game.tram.NORTH - game.TRAM_AVENUE_HALF)) < .001)
+		assert(walk.end.y < .03 and game._surface_height(walk.position.x - .10, walk.get_center().z) > .06)
 	for number in [12, 14, 16, 18]:
 		var lot := game.suburban_villas.get_node_or_null("Villa %d" % number) as Node3D
 		if lot == null:

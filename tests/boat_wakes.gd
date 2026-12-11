@@ -23,12 +23,40 @@ func verify() -> void:
 	assert(absf(water_y - parked_hull.position.y - .60) < .02)
 	assert(parked_hull.end.y > water_y)
 	var wakes = game.boat_wakes
+	var direction := Vector2.UP
+	wakes.update(.01, Vector2.ZERO, .29, Vector2.ZERO, 0.0, direction)
+	wakes.update(3.0, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+	var crest_x := .355 * 4.0 + 1.2 * 3.0
+	var crest := Vector3(crest_x, 0, 4)
+	var crest_height: float = wakes.surface(crest).y
+	assert(crest_height > .07 and is_equal_approx(crest_height, wakes.surface(Vector3(-crest_x, 0, 4)).y))
+	assert(wakes.surface(Vector3(crest_x, 0, -4)).is_zero_approx())
+	assert(wakes.surface(Vector3(0, 0, 4)).is_zero_approx())
+	var wing := crest + Vector3.RIGHT * .16
+	var gradient: Vector3 = wakes.surface(wing)
+	var wing_slope_x: float = (wakes.surface(wing + Vector3.RIGHT * .001).y - wakes.surface(wing - Vector3.RIGHT * .001).y) / .002
+	var wing_slope_z: float = (wakes.surface(wing + Vector3.BACK * .001).y - wakes.surface(wing - Vector3.BACK * .001).y) / .002
+	assert(Vector2(gradient.x, gradient.z).distance_to(Vector2(wing_slope_x, wing_slope_z)) < .001)
+	wakes.update(.7, Vector2.ZERO, .29, Vector2.ZERO, 0.0, Vector2.LEFT)
+	assert(wakes.courses[0] == direction and wakes.courses[1] == Vector2.LEFT)
+	wakes.clear()
 	var launch_speeds := [0.0, 2.0, 8.0, -1.6]
 	for police in [false, true]:
 		game.launch.transform = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
 		game._select_police_boat(police)
 		game.launch.position = Vector3(66,-.94,88)
 		game.launch.rotation.y = 0.0
+		game._refresh_ui()
+		assert(game.camera_button.visible and game.skipper.visible)
+		game.camera_button.pressed.emit()
+		assert(game.boat_cab_view and not game.skipper.visible and game.camera.fov == 70.0)
+		var heading: Vector3 = -game.camera.global_basis.z
+		assert(heading.dot(-game.launch.global_basis.z) > .98)
+		game._look_around(Vector2(50, 0))
+		game._update_camera(0.0, true)
+		assert((-game.camera.global_basis.z).dot(heading) < .99)
+		game.camera_button.pressed.emit()
+		assert(not game.boat_cab_view and game.skipper.visible and game.camera.fov == 58.0)
 		if police:
 			var model_bounds: AABB = game._model_bounds(game.police_boat, game.launch)
 			for angle in [0.0, PI * .25, PI * .5, PI]:
@@ -65,6 +93,32 @@ func verify() -> void:
 					assert(foam_origin.is_equal_approx(Vector2(end.x,end.z)))
 				assert(game.water_finish.get_shader_parameter("wake_packet_count") == wakes.packets.size())
 		assert(strengths[0] == 0.0 and strengths[2] > strengths[1] and strengths[1] > 0.0 and strengths[3] > 0.0)
+		wakes.clear()
+		game.wave_time = 0.0
+		game.launch.position = Vector3(58.5, -.94, 88)
+		game.launch_speed = 0.0
+		game.mouse_gas = true
+		for frame in 120:
+			game._drive_launch(1.0 / 60.0)
+			game._update_moorings(1.0 / 60.0)
+		assert(game.launch_speed > 2.0 and wakes.courses.has(Vector2.UP))
+		game.mouse_gas = false
+		game.mouse_brake = true
+		for frame in 120:
+			game._drive_launch(1.0 / 60.0)
+			game._update_moorings(1.0 / 60.0)
+		game.mouse_brake = false
+		assert(game.launch_speed < -1.0)
+		assert(wakes.courses.has(Vector2.UP) and wakes.courses.has(Vector2.DOWN),
+			"Reversing should leave the old crests in their original direction")
+		assert(game.water_finish.get_shader_parameter("wake_courses") == wakes.courses)
+		# A crest can replace one that expired without changing the packet count.
+		var count: int = wakes.packets.size()
+		wakes.courses[0] = Vector2.RIGHT
+		assert(game.rendered_wake_courses[0] != Vector2.RIGHT)
+		game._update_moorings(0.0)
+		assert(game.water_finish.get_shader_parameter("wake_packet_count") == count)
+		assert(game.water_finish.get_shader_parameter("wake_courses") == wakes.courses)
 	wakes.clear()
 	var parked: Node3D = game.parked_launch
 	var parked_rest := parked.position
@@ -120,8 +174,8 @@ func verify() -> void:
 			measured_heave = maxf(measured_heave, absf(moored.position.y - rest.y))
 		game.mouse_gas = false
 		game.launch_speed = 0.0
-		# Wakes travel outward after the boat passes the berth and stops.
-		for frame in 360:
+		# The boat must pass the berth before either trailing crest can reach it.
+		for frame in 7 * 60:
 			game._update_moorings(1.0 / 60.0)
 			measured_heave = maxf(measured_heave, absf(moored.position.y - rest.y))
 		assert(game.launch.position.z < 80.0 and measured_heave > .025, "Launch %s, moored boat heave %.4f m" % [game.launch.position, measured_heave])
@@ -156,26 +210,6 @@ func verify() -> void:
 			"Boat tilt must follow the actual gradient across both sides of the wake.")
 	wakes.update(wakes.LIFETIME,center,0,Vector2.ZERO,0)
 	assert(wakes.packets.is_empty())
-
-	# At the same radius only positions downstream of the stern should react.
-	wakes.clear()
-	wakes.update(.01, Vector2.ZERO, .29, Vector2.ZERO, 0.0, Vector2.UP)
-	wakes.update(1.9, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
-	var left := Vector3(-4.65, 0, 3.0)
-	var right := Vector3(4.65, 0, 3.0)
-	var left_wave: Vector3 = wakes.surface(left)
-	var right_wave: Vector3 = wakes.surface(right)
-	assert(absf(left_wave.y) > .001 and left_wave.is_equal_approx(Vector3(-right_wave.x, right_wave.y, right_wave.z)))
-	assert(wakes.surface(Vector3(left.x, 0, -left.z)).is_zero_approx())
-	assert(wakes.surface(Vector3(5.65, 0, .1)).is_zero_approx())
-	var slope_across: float = (wakes.surface(left + Vector3.RIGHT * .01).y - wakes.surface(left - Vector3.RIGHT * .01).y) / .02
-	var slope_aft: float = (wakes.surface(left + Vector3.BACK * .01).y - wakes.surface(left - Vector3.BACK * .01).y) / .02
-	assert(Vector2(left_wave.x, left_wave.z).distance_to(Vector2(slope_across, slope_aft)) < .001)
-	wakes.clear()
-	wakes.update(.01, Vector2.ZERO, .29, Vector2.ZERO, 0.0, Vector2.DOWN)
-	wakes.update(1.9, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
-	assert(wakes.surface(left).is_zero_approx())
-	assert(is_equal_approx(wakes.surface(Vector3(left.x, 0, -left.z)).y, left_wave.y))
 
 	# Compare the same clock instant, so wind-driven idle motion cannot pass this check.
 	game.wave_time = 19.0
@@ -216,6 +250,20 @@ func verify() -> void:
 		wakes.clear()
 		game._update_moorings(0.0)
 		assert(floater.transform.is_equal_approx(baseline), str(floater.name))
+	for floater: Node3D in floaters:
+		var baseline_up := floater.basis.y
+		var point := floater.position
+		var strength := .29 if floater == game.launch else -.29
+		for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+			var center_at := Vector2(point.x, point.z) - axis * 5.0
+			wakes.packets = PackedVector4Array([Vector4(center_at.x, center_at.y, 1.9, strength)])
+			var wave: Vector3 = wakes.surface(point)
+			game._update_moorings(0.0)
+			var tilt := floater.basis.y - baseline_up
+			assert(tilt.dot(Vector3(wave.x, 0, wave.z)) < -.001,
+				"%s must tilt toward the higher side of the water on axis %s" % [floater.name, axis])
+			wakes.clear()
+			game._update_moorings(0.0)
 	assert(game.water_finish.get_shader_parameter("wake_packet_count") == 0)
 	var buoy: Node3D = game.moorings[0].buoy
 	var buoy_height := buoy.position.y
@@ -238,7 +286,7 @@ func verify() -> void:
 		"The buoy must return to its calm-water height after both wakes expire.")
 
 	# Let the ferry emit its own wakes on both legs with the motorboat alongside.
-	var ferry_probe := Vector2(75.5, -42.0)
+	var ferry_probe := Vector2(79.0, -42.0)
 	for departure in [0.0, 29.0]:
 		game.wave_time = departure
 		game.ferry_delay = 0.0
@@ -281,5 +329,55 @@ func verify() -> void:
 		game._process(1.0 / 60.0)
 	game.mouse_gas = false
 	assert(game.speedometer_kmh > 0 and game.speedometer_needle_fraction > 0.0)
+	game.free_drive = true
+	game.police_patrol_stage = 0
+	game.active_gamepad = -1
+	OS.unset_environment("SteamDeck")
+	var original_locale := TranslationServer.get_locale()
+	if game.paused:
+		game._toggle_pause()
+	var steering_message := "Hold left to speed up or right to slow down and reverse. Move the mouse sideways to steer, or use {left}/{right} or the arrow keys."
+	for locale in ["en", "sv", "de", "es", "fi", "fr", "nb"]:
+		TranslationServer.set_locale(locale)
+		var translated := TranslationServer.translate(steering_message)
+		assert(locale == "en" or translated != steering_message, "Untranslated boat steering help for " + locale)
+		assert(translated.contains("{left}") and translated.contains("{right}"), "Missing steering keys for " + locale)
+		for police in [false, true]:
+			game._select_police_boat(police)
+			for numbered in [false, true]:
+				game.number_movement = numbered
+				game._toggle_pause()
+				var keys := {"left": "4", "right": "6"} if numbered else {"left": "A", "right": "D"}
+				var expected := translated.format(keys)
+				var subtitle: String = game.subtitle_label.text
+				assert(subtitle == expected and not subtitle.contains("{"),
+					"The boat pause overlay did not show the selected steering keys for %s: %s" % [locale, subtitle])
+				if locale == "sv" and police and numbered and "--capture-steering" in OS.get_cmdline_user_args():
+					await RenderingServer.frame_post_draw
+					assert(root.get_texture().get_image().save_jpg("res://.cache/boat-pause-steering.jpg", .92) == OK)
+				game._toggle_pause()
+				var hint: String = game.driving_hints.text
+				assert(hint.contains(expected) and not hint.contains("{"),
+					"The boat driving hints must show the selected steering keys for " + locale)
+	TranslationServer.set_locale(original_locale)
+	game.number_movement = false
+	var before_pause: float = game.wave_time
+	var packets_before_pause: PackedVector4Array = wakes.packets.duplicate()
+	var ferry_before_pause: Transform3D = game.ferry.transform
+	var launch_before_pause: Transform3D = game.launch.transform
+	assert(is_equal_approx(game.water_finish.get_shader_parameter("water_clock"), before_pause))
+	game._toggle_pause()
+	game._process(2.0)
+	assert(game.wave_time == before_pause and wakes.packets == packets_before_pause)
+	assert(game.ferry.transform.is_equal_approx(ferry_before_pause) and game.launch.transform.is_equal_approx(launch_before_pause))
+	assert(is_equal_approx(game.water_finish.get_shader_parameter("water_clock"), before_pause))
+	if game.launch_foam != null:
+		assert(not game.launch_foam.can_process() and not game.ferry_foam.can_process())
+	game._toggle_pause()
+	game._process(.05)
+	assert(is_equal_approx(game.wave_time, before_pause + .05))
+	assert(is_equal_approx(game.water_finish.get_shader_parameter("water_clock"), game.wave_time))
+	if game.launch_foam != null:
+		assert(game.launch_foam.can_process() and game.ferry_foam.can_process())
 	print("Boat wakes scale with speed, travel after the boat stops, and lift ferries, moored boats and buoys.")
 	game._finish_quit(false)

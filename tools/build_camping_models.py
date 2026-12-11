@@ -1,5 +1,6 @@
 """Model the Airstrim Globetour and Adrio Matrex for the game."""
 import math
+import bmesh
 import sys
 from pathlib import Path
 
@@ -345,6 +346,39 @@ def build(trailer):
                     (.043,end-start,.053),trim)
             for y in (-3.09,3.04):
                 box("Amber side reflector",(side*1.28,y,1.09),(.037,.112,.057),amber)
+        # The roadside service fittings sit above the belt behind the tandem axle.
+        service_z = 1.24
+        power_y, water_y, shower_y = 1.77, 2.04, 2.43
+        power_x = side_skin(shell, -1, power_y, service_z)
+        box("Service power gasket", (-power_x, power_y, service_z), (.025,.133,.140), v.RUBBER,.017)
+        box("Service power inlet cover", (-power_x-.023, power_y, service_z),
+            (.031,.110,.116), trim,.014)
+        box("Service power release tab", (-power_x-.036, power_y, service_z-.044),
+            (.013,.050,.016), v.RUBBER,.004)
+        power_hinge = v.cylinder("Service power hinge", (-power_x-.016,power_y,service_z+.058),
+                                .011,.084,trim,axis_x=False,vertices=24,root=root)
+        power_hinge.rotation_euler.x = math.pi/2
+        water_x = side_skin(shell, -1, water_y, service_z)
+        for label, offset, radius, depth, finish in (
+            ("Water gasket", .004, .064, .018, v.RUBBER),
+            ("Water mounting flange", .016, .058, .017, v.METAL),
+            ("Water protective cap", .029, .040, .028, trim),
+        ):
+            v.cylinder("Service " + label, (-water_x-offset,water_y,service_z),
+                       radius,depth,finish,vertices=32,root=root)
+        box("Service water cap grip", (-water_x-.046,water_y,service_z),
+            (.013,.056,.014), v.RUBBER,.005)
+        shower_x = side_skin(shell, -1, shower_y, service_z)
+        box("Service shower seal", (-shower_x, shower_y, service_z), (.027,.346,.185), v.RUBBER,.018)
+        box("Service shower frame", (-shower_x-.014, shower_y, service_z), (.020,.330,.170), v.METAL,.014)
+        box("Service shower shutline", (-shower_x-.026, shower_y, service_z), (.013,.302,.145), trim,.012)
+        box("Service shower door", (-shower_x-.033, shower_y, service_z), (.013,.292,.135), body,.011)
+        box("Service shower pull", (-shower_x-.043, shower_y, service_z+.035),
+            (.014,.046,.017), trim,.004)
+        for hinge_y in (shower_y-.091, shower_y+.091):
+            hinge = v.cylinder("Service shower hinge", (-shower_x-.026,hinge_y,service_z-.073),
+                               .009,.058,v.METAL,axis_x=False,vertices=24,root=root)
+            hinge.rotation_euler.x = math.pi/2
         unwrap_body(shell)
         aluminium_seams(shell, root)
         panoramic_glass(front,.42,root,trim,glass)
@@ -404,16 +438,79 @@ def build(trailer):
                 return crown+.035*(1-fraction/.72)
             return crown+(shoulder-crown)*(fraction-.72)/.21
 
+        lining = v.material("Matrex cabin charcoal moulding", (.055,.064,.071), .07,.58)
+        cloth = v.material("Matrex seat textile", (.15,.169,.177), 0,.88)
+        cab_glass = v.material("Matrex clear cab safety glass", (.12,.21,.23), .08,.18)
+        cab_glass.surface_render_method = 'BLENDED'
+        shader = next(node for node in cab_glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+        shader.inputs["Alpha"].default_value = .16
+
+        def cabin_cut(panel, cutter):
+            bpy.context.view_layer.objects.active = panel
+            opening = panel.modifiers.new("Matrex cab opening", "BOOLEAN")
+            opening.operation = 'DIFFERENCE'
+            opening.solver = 'EXACT'
+            opening.material_mode = 'TRANSFER'
+            opening.object = cutter
+            bpy.ops.object.modifier_apply(modifier=opening.name)
+
+        hollow = v.mesh_from_rings("Cabin volume tool", [
+            (-2.91,.833,.607,1.31,1.38),(-2.60,.939,.622,1.64,1.78),
+            (-2.28,.946,.650,2.025,2.165),(-1.89,.946,.650,2.06,2.183),
+            (-1.43,.910,.653,2.045,2.163),
+        ],lining,root,bevel=0)
+        cabin_cut(cab,hollow)
+        bpy.data.objects.remove(hollow,do_unlink=True)
+
+        aperture = box("Windscreen aperture tool",(0,-2.600,1.98),
+                       (1.623,.526,1.24),lining,.011)
+        cabin_cut(cab,aperture)
         for label, half_width, first_y, last_y, lift, finish in (
             ("Windscreen rubber seal",.853,-2.899,-2.313,.014,trim),
-            ("Wraparound cab windscreen",.828,-2.881,-2.329,.027,glass),
+            ("Wraparound cab windscreen",.828,-2.881,-2.329,.027,cab_glass),
         ):
             rings = [
                 [(x,y,windscreen_height(x,y)+lift+thickness)
                  for y,thickness in ((first_y,-.007),(last_y,-.007),(last_y,0),(first_y,0))]
                 for x in (-half_width,-.740,-.49,0,.49,.740,half_width)
             ]
-            v.profile_loft(label,rings,finish,root,unwrap=True)
+            glazing = v.profile_loft(label,rings,finish,root,unwrap=True)
+            if finish == trim:
+                cabin_cut(glazing,aperture)
+        bpy.data.objects.remove(aperture,do_unlink=True)
+
+        box("Matrex cab floor",(0,-2.24,.655),(1.72,1.18,.047),lining,.012)
+        box("Matrex dashboard moulding",(0,-2.807,1.384),(1.75,.170,.149),lining,.041)
+        box("Matrex aluminium dashboard band",(0,-2.720,1.394),(1.62,.023,.023),v.METAL,.006)
+        box("Matrex instrument binnacle",(.48,-2.794,1.482),(.401,.124,.087),lining,.028)
+        box("Matrex instrument face",(.48,-2.729,1.481),(.348,.011,.062),trim,.009)
+        for x in (-.48,.48):
+            box("Matrex seat pedestal",(x,-2.275,.842),(.33,.352,.324),lining,.028)
+            box("Matrex seat cushion",(x,-2.278,.984),(.466,.463,.103),cloth,.049)
+            back = box("Matrex seat backrest",(x,-2.115,1.29),(.469,.124,.524),cloth,.054)
+            back.rotation_euler.x = -.105
+            box("Matrex seat head restraint",(x,-2.072,1.626),(.266,.128,.145),cloth,.035)
+        box("Matrex instrument centre stack",(0,-2.720,1.343),(.262,.107,.194),lining,.023)
+        box("Matrex centre display",(0,-2.660,1.382),(.202,.012,.082),trim,.010)
+        wheel_center = Vector((.48,-2.570,1.386))
+        wheel_tilt = math.radians(-49)
+        bpy.ops.mesh.primitive_torus_add(location=wheel_center,rotation=(wheel_tilt,0,0),
+                                        major_radius=.174,minor_radius=.017,
+                                        major_segments=48,minor_segments=12)
+        rim = bpy.context.object
+        rim.name = "Matrex steering rim"
+        rim.parent = root
+        rim.data.materials.append(v.RUBBER)
+        for face in rim.data.polygons:
+            face.use_smooth = True
+        hub = box("Matrex steering hub",wheel_center,(.127,.074,.112),lining,.026)
+        hub.rotation_euler.x = wheel_tilt
+        for sign in (-1,1):
+            box("Matrex steering spoke",(wheel_center.x+sign*.104,wheel_center.y,wheel_center.z),
+                (.142,.025,.039),lining,.008).rotation_euler.x = wheel_tilt
+        box("Matrex lower steering spoke",(.48,-2.497,1.302),
+            (.045,.142,.037),lining,.008).rotation_euler.x = wheel_tilt
+
         for pivot_x, start_x, end_x, start_y, end_y in (
             (-.654,-.741,-.055,-2.840,-2.777),
             (.079,.002,.720,-2.845,-2.735),
@@ -464,13 +561,57 @@ def build(trailer):
                 (x,y-depth*.27,.544+height*.5),(x,y+depth*.46,.544+height*.5),
             ])
         v.profile_loft("Wraparound lower bumper",bumper_sections,trim,root,unwrap=True)
+        def cab_door_details(side):
+            # Follow the cab pressing down to the sill behind the front wheel arch.
+            stations = [(-2.328,1.523),(-2.326,1.294),(-2.299,1.087),
+                        (-2.223,.922),(-2.112,.802),(-2.030,.701),
+                        (-1.995,.684),(-1.800,.684),(-1.767,.705),
+                        (-1.759,.739),(-1.759,1.187),(-1.759,1.523)]
+            sections = []
+            for index, (y,z) in enumerate(stations):
+                before = Vector(stations[max(0,index-1)])
+                after = Vector(stations[min(len(stations)-1,index+1)])
+                tangent = (after-before).normalized()
+                ring = []
+                for lateral, thickness in ((-.0034,-.002),(.0034,-.002),
+                                           (.0034,.003),(-.0034,.003)):
+                    sy = y-tangent.y*lateral
+                    sz = z+tangent.x*lateral
+                    ring.append((side*(side_skin(cab,side,sy,sz)+thickness),sy,sz))
+                sections.append(ring)
+            v.profile_loft("Cab door lower shutline",sections,trim,root,unwrap=True)
+
+            y,z = -1.900,1.419
+            skin = side_skin(cab,side,y,z)
+            box("Cab handle perimeter gasket",(side*(skin+.006),y,z),(.016,.194,.083),v.RUBBER,.014)
+            box("Cab handle moulded pocket",(side*(skin+.014),y,z),(.019,.181,.071),trim,.014)
+            for offset in (-.060,.047):
+                box("Cab handle end pivot",(side*(skin+.027),y+offset,z),(.029,.032,.039),trim,.009)
+            box("Cab handle pull",(side*(skin+.042),y-.012,z+.003),(.019,.149,.032),trim,.009)
+            if side > 0:
+                v.cylinder("Cab driver lock cylinder",(side*(skin+.027),y+.070,z-.012),
+                           .010,.010,v.METAL,vertices=24,root=root)
+                box("Cab driver key slot",(side*(skin+.033),y+.070,z-.012),
+                    (.005,.011,.002),v.BLACK,.0008)
+
         mirror_glass = v.material("Silver mirror glass", (.50, .58, .63), .50, .20)
         for side in (-1,1):
             housing = box("Headlamp housing",(side*.772,-3.611,1.099),(.341,.183,.156),trim,.052)
             housing.rotation_euler.z = side*.34
             lens = box("Swept headlamp lens",(side*.785,-3.700,1.116),(.295,.046,.112),v.HEADLAMP,.032)
             lens.rotation_euler.z = side*.34
-            pane("Cab door glass",side,-1.99,1.76,.68,.48,1.015)
+            side_aperture = box("Side glazing aperture tool",(side*1.009,-1.99,1.76),
+                                (.36,.599,.401),lining,.018)
+            cabin_cut(cab,side_aperture)
+            bpy.data.objects.remove(side_aperture,do_unlink=True)
+            seal = box("Cab door glass gasket",(side*1.015,-1.99,1.76),
+                       (.046,.68,.48),trim,.025)
+            seal_aperture = box("Side gasket aperture tool",(side*1.015,-1.99,1.76),
+                                (.12,.587,.389),lining,.016)
+            cabin_cut(seal,seal_aperture)
+            bpy.data.objects.remove(seal_aperture,do_unlink=True)
+            box("Cab door glass",(side*1.037,-1.99,1.76),(.010,.617,.419),cab_glass,.018)
+            cab_door_details(side)
             box("Cab mirror door mount",(side*1.022,-2.395,1.714),
                 (.085,.142,.197),trim,.026)
             for z in (1.665,1.751):
@@ -496,6 +637,13 @@ def build(trailer):
             for y,width in ((-.62,.78),(1.12,.94),(2.78,.99)):
                 pane("Living area window",side,y,2.10,width,.51,1.128)
             garage_hatch(shell,side)
+        # Boolean intersections at the glazing edges can leave microscopic edges.
+        clean = bmesh.new()
+        clean.from_mesh(cab.data)
+        bmesh.ops.dissolve_degenerate(clean,edges=list(clean.edges),dist=.0001)
+        bmesh.ops.triangulate(clean,faces=list(clean.faces))
+        clean.to_mesh(cab.data)
+        clean.free()
         for panel in (shell,cab):
             unwrap_body(panel)
         awning_finish = v.material("Anodized awning aluminum",(.35,.38,.40),.44,.43)

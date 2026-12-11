@@ -35,6 +35,7 @@ func build(city: Node3D, with_occupants := true) -> void:
 	# The imported tipper faces +Z. The mixer rig faces -Z.
 	chassis.rotation.y = PI
 	_add_registration_plate(city, "front", Vector3(0,.84,-4.105), -1.0)
+	preload("res://vehicles/construction_truck_cab.gd").build(city, self, chassis)
 	_build_headlights(city, chassis)
 	_build_windshield_wipers(city)
 	_build_side_markers(city)
@@ -420,6 +421,7 @@ func _add_registration_plate(city: Node3D, end: String, center: Vector3, directi
 		return
 	if rear_plate_base == null:
 		rear_plate_base = plate.material_override as StandardMaterial3D
+	plate.mesh = plate.mesh.duplicate()
 	(plate.mesh as BoxMesh).material = rear_plate_base
 	for side in [-1,1]:
 		var housing := center+Vector3(side*.177,.080,.014)

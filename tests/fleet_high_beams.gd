@@ -1,0 +1,44 @@
+extends SceneTree
+
+func _initialize() -> void:
+	create_timer(90).timeout.connect(func(): quit(1))
+	check.call_deferred()
+
+func check() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	for index in game.VEHICLE_SCENES_ALL.size():
+		game._on_vehicle_selected(index)
+		var optics = game._high_beam_lenses(game.vehicle_model,index)
+		assert(not optics.is_empty(),game.VEHICLE_NAMES_ALL[index])
+		assert(game.player_high_beams.get_child_count()>0)
+		var originals: Array = []
+		for optic in optics: originals.append(optic.get_active_material(0))
+		var rear: Array = []
+		if index==game.PAVER:
+			assert(optics.size()==6)
+			assert(game.player_high_beams.get_child_count()==2)
+			for optic in game.vehicle_model.find_children("Work lamp LED lens*","MeshInstance3D",true,false):
+				if not optics.has(optic): rear.append([optic,optic.get_active_material(0)])
+		if index==game.ROAD_MILL:
+			assert(optics.size()==6)
+			assert(game.player_high_beams.get_child_count()==2)
+		if index in [game.SWEEPER,38,39,40,41,42]: assert(optics.size()==2)
+		for beam in game.player_high_beams.get_children(): assert(not beam.is_visible_in_tree(),"Lights must start disabled")
+		game.player_high_beams.show()
+		for beam in game.player_high_beams.get_children(): assert(beam.is_visible_in_tree())
+		for optic in optics:
+			var finish = optic.get_active_material(0)
+			if finish is ShaderMaterial:
+				assert(finish.get_shader_parameter("high_beam_energy")==4.0)
+			else:
+				assert(finish.emission_enabled)
+				assert(finish.emission_energy_multiplier==4.0)
+		for entry in rear: assert(entry[0].get_active_material(0)==entry[1],"Rear work lights must not flash")
+		game.player_high_beams.hide()
+		for beam in game.player_high_beams.get_children(): assert(not beam.is_visible_in_tree(),"Lights must stop illuminating after the pulse")
+		for i in optics.size(): assert(optics[i].get_active_material(0)==originals[i],"Restore original lamp finish")
+		await process_frame
+	print("PASS: ",game.VEHICLE_SCENES_ALL.size()," loaded vehicles, real beams, active emission, material restoration and front-only work lamps")
+	game._finish_quit(false)

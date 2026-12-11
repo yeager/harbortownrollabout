@@ -9,6 +9,9 @@ func _initialize() -> void:
 	call_deferred("check_transition")
 
 func check_transition() -> void:
+	if "--resume-after-thaw" in OS.get_cmdline_user_args():
+		await check_resume_after_thaw()
+		return
 	var weather := preload("res://scripts/city_weather.gd").new()
 	root.add_child(weather)
 	weather.season_setting = 4
@@ -69,6 +72,8 @@ func check_transition() -> void:
 		return
 	var game := WeatherMenuGame.new()
 	root.add_child(game)
+	assert(game.road_finish != game.sidewalk_finish and game.road_finish.shader == game.sidewalk_finish.shader)
+	assert(game.road_finish.get_shader_parameter("dark_color") != game.sidewalk_finish.get_shader_parameter("dark_color"))
 	var seasons := game.find_child("SeasonChoices", true, false)
 	var conditions := game.find_child("WeatherChoices", true, false)
 	if not seasons or not conditions:
@@ -290,12 +295,27 @@ func check_transition() -> void:
 		quit(1)
 		return
 	game.time_mode = 2
+	var boulevard_rear: StandardMaterial3D = game.tram.road_cars[0].brake_lens
+	var boulevard_braking: StandardMaterial3D = game.tram.road_cars[1].brake_lens
+	game._set_rear_lights(boulevard_rear, false)
+	game._set_rear_lights(boulevard_braking, true)
 	var evening_levels: Array[float] = []
 	var sun_rays := PackedVector3Array()
 	for phase: float in [.0, .24, .5, .76, .0]:
 		game.day_phase = phase
 		game._update_daylight(0)
 		var expected_night := smoothstep(-.4, .4, -cos(phase * TAU))
+		var running_lens := boulevard_rear.get_meta("position_lamp", boulevard_rear) as StandardMaterial3D
+		if not is_equal_approx(running_lens.emission_energy_multiplier, lerpf(.18, .75, expected_night)) \
+				or not is_equal_approx(boulevard_braking.emission_energy_multiplier, 2.4):
+			printerr("Boulevard vehicles must update their running lamps and preserve braking during day/night changes")
+			quit(1)
+			return
+		var sign_glow := smoothstep(.10, .78, expected_night)
+		assert(not game.shopping_center.sign_wash_lights.is_empty())
+		for light: SpotLight3D in game.shopping_center.sign_wash_lights:
+			assert(light.visible == (sign_glow > 0.0))
+			assert(is_equal_approx(light.light_energy, sign_glow * 1.35))
 		for lamp: Light3D in game.street_lights:
 			if lamp.visible != (expected_night > .05) or not is_equal_approx(lamp.light_energy, expected_night * 3.2):
 				printerr("Street lights did not follow the automatic day cycle at phase ", phase)
@@ -482,6 +502,22 @@ func check_transition() -> void:
 		printerr("Newly loaded glazing did not inherit the current cloud cover")
 		quit(1)
 		return
+	var sky: ShaderMaterial = game.city_env.sky.sky_material
+	var sky_updates := 0
+	var previous_cover := -1.0
+	for frame in 60:
+		game.weather.cloud_cover = .4 + float(frame) / 1920.0
+		game._process(0.0)
+		var sky_cover: float = sky.get_shader_parameter("overcast")
+		assert(absf(sky_cover - game.weather.cloud_cover) <= .00501)
+		assert(is_equal_approx(game.multum_glazing.get_shader_parameter("overcast"), game.weather.cloud_cover))
+		if not is_equal_approx(previous_cover, sky_cover):
+			sky_updates += 1
+		previous_cover = sky_cover
+	assert(sky_updates == 4)
+	game.weather.cloud_cover = cloud_cover
+	game._process(0.0)
+	print("Sky cloud cover used four uniform values over 60 gradually changing frames.")
 	for snowy in [false, true]:
 		var samples: Array = game.SNOW_STEPS if snowy else game.DRY_STEPS
 		var previous: AudioStream = null
@@ -535,11 +571,12 @@ func check_transition() -> void:
 			"The drain cast iron should get wet in rain and dry in clear weather.")
 		assert(is_equal_approx(game.quay_windsock_finish.get_shader_parameter("wet"), expected_wet),
 			"The windsock fabric should return to its dry finish after rain.")
-	game.footstep.stop()
-	game.free()
+	if DisplayServer.get_name() != "headless":
+		for frame in 10:
+			await RenderingServer.frame_post_draw
 	weather.free()
 	print("Weather transitions verified on surfaces, tracks, footprints, footsteps and emitters.")
-	quit()
+	game._finish_quit(false)
 
 func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
 	for season in [2, 4]:
@@ -555,6 +592,50 @@ func check_quay_passage(game, seasons: Node, conditions: Node) -> bool:
 				quit(1)
 				return false
 	return true
+
+func check_resume_after_thaw() -> void:
+	var scene := preload("res://main.tscn")
+	var game = scene.instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.find_child("SeasonChoices", true, false).get_child(4).pressed.emit()
+	game.find_child("WeatherChoices", true, false).get_child(3).pressed.emit()
+	await game._start_game()
+	game.weather.tick(160.0)
+	game._process(0.0)
+	assert(game.road_finish.get_shader_parameter("snow_cover") > .9)
+	assert(game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible))
+	var parked: Vector3 = game.ambulance.position
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+
+	game = scene.instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	var seasons := game.find_child("SeasonChoices", true, false)
+	var conditions := game.find_child("WeatherChoices", true, false)
+	assert(game.weather.season == 4 and game.weather.weather_setting == 3)
+	seasons.get_child(2).pressed.emit()
+	var resume := game.find_child("ResumeCheckpoint", true, false) as Button
+	assert(resume != null and resume.visible)
+	resume.pressed.emit()
+	game._process(0.0)
+	assert(game.mode == "playing" and game.ambulance.position.is_equal_approx(parked))
+	assert(game.weather.season == 2 and is_zero_approx(game.weather.snow))
+	assert(not game.weather.snow_particles.emitting)
+	assert(game.road_finish.get_shader_parameter("snow_cover") == 0.0)
+	assert(not game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible))
+	assert(game.snow_marks.visible_instance_count == 0 and game.sole_marks.visible_instance_count == 0)
+	seasons.get_child(4).pressed.emit()
+	conditions.get_child(3).pressed.emit()
+	game.weather.tick(160.0)
+	game._process(0.0)
+	assert(game.road_finish.get_shader_parameter("snow_cover") > .9)
+	assert(game.weather.snow_particles.emitting)
+	print("A snowy checkpoint resumed in summer without snow, and new snow returned after selecting winter.")
+	game._finish_quit(false)
+
 
 func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: Array) -> bool:
 	var meadow := Vector3(-24, 0, 54)
@@ -575,9 +656,6 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 	for season in [2, 4, 3, 4, 1, 4, 2]:
 		if game.weather.season == 4:
 			game.snow_slip_angle = .20
-			game.skid_anchors.append(Vector3.ZERO)
-			for spray: Node3D in game.skid_spray:
-				spray.set("emitting", true)
 		seasons.get_child(season).pressed.emit()
 		if season == 4:
 			conditions.get_child(3).pressed.emit()
@@ -586,9 +664,8 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 			printerr("Rapid paused season change resurrected old snow in season ", season)
 			quit(1)
 			return false
-		if season != 4 and (not is_zero_approx(game.snow_slip_angle) or not game.skid_anchors.is_empty() \
-				or game.skid_spray.any(func(spray: Node3D): return spray.get("emitting"))):
-			printerr("Season change preserved a winter slide or spray on bare asphalt")
+		if season != 4 and not is_zero_approx(game.snow_slip_angle):
+			printerr("Season change preserved a winter slide on bare asphalt")
 			quit(1)
 			return false
 		for surface in ground:
@@ -628,9 +705,6 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		printerr("Automatic season test needs visible winter snow on the railings")
 		quit(1)
 		return false
-	game.skid_anchors.append(Vector3.ZERO)
-	for spray: Node3D in game.skid_spray:
-		spray.set("emitting", true)
 	seasons.get_child(0).pressed.emit()
 	game.weather.season_age = 1799.0
 	game.weather.tick(1.0)
@@ -644,12 +718,15 @@ func check_rapid_season_changes(game, seasons: Node, conditions: Node, ground: A
 		return false
 	if game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0 \
 			or game.snow_marks.visible_instance_count != 0 or game.snow_cursor != 0 \
-			or not game.skid_anchors.is_empty() or game.skid_spray.any(func(spray: Node3D): return spray.get("emitting")) \
 			or game.snow_track_finish.get_shader_parameter("snow_opacity") != 0.0 \
 			or game.sole_finish.get_shader_parameter("snow_opacity") != 0.0 \
 			or game.quay_railing_snow.any(func(cap: MeshInstance3D): return cap.visible) \
 			or game.quay_railing_finishes.any(func(surface): return surface.get_shader_parameter("snow_cover") != 0.0):
-		printerr("Automatic spring left winter spray, snow marks or snow on the quay railings")
+		printerr("Automatic spring left snow marks or snow on the quay railings")
+		quit(1)
+		return false
+	if not conditions.get_child(0).button_pressed or conditions.get_child(3).button_pressed:
+		printerr("Automatic spring cleared snow but left the Snow setting selected")
 		quit(1)
 		return false
 	print("Automatic spring clears winter effects in the main scene.")

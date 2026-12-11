@@ -38,7 +38,38 @@ func verify() -> void:
 			fail("A sweeper wheel did not roll")
 			return
 
+	var original_listener: Vector3 = game.listener.global_position
+	game.mode = "playing"
+	game.listener.global_position = sweeper.vehicle.global_position + Vector3.RIGHT * 5.0
+	game.vehicle_audio.update(game, .1)
+	assert(not sweeper.vehicle.has_meta("special_motor_player"), "A sweeper that has yet to move needs no motor player")
+	sweeper.advance(.1)
+	game.vehicle_audio.update(game, .1)
+	var motor: AudioStreamPlayer3D = sweeper.vehicle.get_meta("special_motor_player")
+	assert(motor.playing and motor.stream == game.vehicle_audio.loop("res://audio/street_sweeper_recorded_engine.wav"))
+	game.vehicle_audio.update(game, .1)
+	assert(not motor.playing, "The stopped sweeper must stop its recorded rolling motor")
+	game.listener.global_position += Vector3.RIGHT * 100.0
+	sweeper.advance(.1)
+	game.vehicle_audio.update(game, .1)
+	assert(not motor.playing, "A distant sweeper must not play its motor")
+	game.listener.global_position = sweeper.vehicle.global_position + Vector3.RIGHT * 5.0
+	sweeper.advance(.1)
+	game.vehicle_audio.update(game, .1)
+	assert(motor.playing)
+	game._toggle_pause()
+	assert(not motor.playing, "Pause must silence the automatic sweeper")
+	game._toggle_pause()
+	game.listener.global_position = original_listener
+	game.mode = "menu"
+
 	var straddled_curb := false
+	var suction_supports: Array[Node3D] = sweeper.vehicle.get_meta("suction_supports")
+	if suction_supports.size() != 2:
+		fail("The suction nozzle must have two support wheels")
+		return
+	var suction_roller: Node3D = suction_supports[0].get_meta("roller")
+	var suction_roll_start := suction_roller.rotation.x
 	var brushes_straddled_curb := false
 	while sweeper.distance + .1 * sweeper.SPEED < sweeper.route.get_baked_length():
 		var previous: float = sweeper.distance
@@ -57,6 +88,13 @@ func verify() -> void:
 			lowest = minf(lowest, ground)
 			highest = maxf(highest, ground)
 		straddled_curb = straddled_curb or highest - lowest > .06
+		for support in suction_supports:
+			var roller: Node3D = support.get_meta("roller")
+			var hub := roller.global_position
+			var ground: float = game._surface_height(hub.x, hub.z)
+			if absf(hub.y - ground - sweeper.SUCTION_CASTER_RADIUS) > .001:
+				fail("A suction caster lost contact over the curb")
+				return
 		var brush_heights: Array[float] = []
 		for brush: Node3D in sweeper.brushes:
 			var hub := brush.global_position
@@ -64,6 +102,30 @@ func verify() -> void:
 			if absf(hub.y - ground - sweeper.BRUSH_GROUND_OFFSET) > .001:
 				fail("A brush did not follow its own surface height")
 				return
+			var arm: Node3D = brush.get_meta("swing_arm")
+			var carrier: Node3D = brush.get_meta("motor_carrier")
+			var lift: Node3D = brush.get_meta("lift_cylinder")
+			var spindle := brush.position + Vector3.UP * .109
+			if not carrier.position.is_equal_approx(brush.position) \
+					or not (arm.transform * Vector3.FORWARD).is_equal_approx(spindle) \
+					or not (lift.transform * Vector3.UP).is_equal_approx(arm.position.lerp(spindle,.60)):
+				fail("The brush arm and lift cylinder must stay attached when crossing a curb")
+				return
+			var hoses: Array[MultiMeshInstance3D] = carrier.get_meta("service_hoses")
+			if hoses.size() != 3 or not carrier.has_node("Brass water nozzle"):
+				fail("Each brush needs two hydraulic hoses and a water line to its nozzle")
+				return
+			# The headless rendering backend does not retain MultiMesh transforms.
+			if DisplayServer.get_name() != "headless":
+				for hose in hoses:
+					var first := hose.multimesh.get_instance_transform(0)
+					var last := hose.multimesh.get_instance_transform(hose.multimesh.instance_count - 1)
+					var inlet: Vector3 = hose.get_meta("inlet")
+					var outlet: Vector3 = carrier.position + Vector3(hose.get_meta("outlet"))
+					if (first * (Vector3.DOWN * .5)).distance_to(inlet) > .003 \
+							or (last * (Vector3.UP * .5)).distance_to(outlet) > .003:
+						fail("The brush service hose must stay seated in both fittings over the curb")
+						return
 			brush_heights.append(ground)
 		brushes_straddled_curb = brushes_straddled_curb or absf(brush_heights[0] - brush_heights[1]) > .06
 		var shell: AABB = sweeper.vehicle.global_transform * AABB(Vector3(-.8, .03, -1.88), Vector3(1.6, 2.25, 3.55))
@@ -91,6 +153,9 @@ func verify() -> void:
 			if sweeper.distance <= stopped_at:
 				fail("The sweeper did not resume after the car left")
 				return
+	if is_equal_approx(suction_roller.rotation.x, suction_roll_start):
+		fail("The suction support wheels did not roll")
+		return
 	if not straddled_curb or not brushes_straddled_curb:
 		fail("The route did not test wheels and brushes on both levels of the curb")
 		return
@@ -149,6 +214,32 @@ func fail(message: String) -> void:
 func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 	game._on_vehicle_selected(game.SWEEPER)
 	game._start_game()
+	for lamps: Array in [game.driven_turn_signals.left, game.driven_turn_signals.right]:
+		if lamps.size() != 2 or not lamps.all(func(lamp: Node3D) -> bool:
+			var lens := String(lamp.get_parent().name)
+			return lens.begins_with("Rear indicator lens") or lens.begins_with("Front amber indicator")
+		):
+			fail("Sweeper indicators must stay on the authored front and rear lenses")
+			return false
+	var optics: Array[Node] = game._high_beam_lenses(game.vehicle_model, game.SWEEPER)
+	var shields: Array[Node] = game.vehicle_model.find_children("Worklight clear shield*", "MeshInstance3D", true, false)
+	if optics.size() != 2 or shields.size() != 2 or game.player_high_beams.get_child_count() != 2:
+		fail("Both sweeper lamps need a separate shield, emitter and beam")
+		return false
+	var cover_finish: Material = shields[0].material_override
+	var unlit: Material = optics[0].get_active_material(0)
+	game.player_high_beams.show()
+	var lit: StandardMaterial3D = optics[0].get_active_material(0)
+	if not lit.emission_enabled or shields[0].material_override != cover_finish:
+		fail("Only the sweeper emitter should light up")
+		return false
+	game.player_high_beams.hide()
+	if optics[0].get_active_material(0) != unlit:
+		fail("The sweeper emitter must recover its original material")
+		return false
+	if not is_instance_valid(game.dash_speed) or game.dash_speed.text != tr("%d km/h") % 0:
+		fail("The sweeper dashboard must show zero before setting off")
+		return false
 	var coins: int = game.wallet
 	var points: int = game.delivery_points
 	var receipt := "Leaves cleared."
@@ -156,7 +247,17 @@ func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 	var previous := 0
 	Input.action_press("ui_up", .4)
 	for frame in 670:
-		game._drive(1.0 / 60.0)
+		if frame == 45:
+			var start: Vector3 = game.ambulance.global_position
+			game._process(1.0 / 60.0)
+			var travel: Vector3 = game.ambulance.global_position - start
+			var speed_kmh := roundi(Vector2(travel.x,travel.z).length() * 216.0)
+			if speed_kmh <= 0 or game.dash_speed.text != tr("%d km/h") % speed_kmh:
+				Input.action_release("ui_up")
+				fail("The sweeper dashboard must show speed measured from actual movement")
+				return false
+		else:
+			game._drive(1.0 / 60.0)
 		var count: int = sweeper.cleared_job_piles()
 		if count != previous:
 			if count < sweeper.JOB_LEAF_COUNT:

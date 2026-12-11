@@ -8,10 +8,26 @@ func check_resume() -> void:
 	root.add_child(game)
 	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
 	game.start_button.pressed.emit()
-	game.mouse_gas = true
-	game.mouse_steering = .1
-	for frame in 30:
+	game.set_process(false)
+	game.traffic_data.clear()
+	game.mouse_steering = 1.0
+	for frame in 94:
 		game._drive_excavator(1.0 / 60)
+	game.mouse_steering = 0.0
+	game.mouse_gas = true
+	var off_slab := false
+	for frame in 500:
+		game._drive_excavator(1.0 / 60)
+		var hull: AABB = game._crawler_bounds()
+		var footprint := Rect2(hull.position.x, hull.position.z, hull.size.x, hull.size.z)
+		if not game.EQUIPMENT_YARD.intersects(footprint):
+			off_slab = true
+			break
+	if not off_slab or not is_equal_approx(game.excavator.position.y, game._surface_height(game.excavator.position.x, game.excavator.position.z)):
+		printerr("The excavator could not drive off the slab onto the surrounding ground")
+		quit(1)
+		return
+	game.mouse_gas = false
 	game.cab_turntable.rotation.y = .6
 	var operator: Node3D = game.excavator_operator.get_node("Driver")
 	var cushion: MeshInstance3D = game.cab_turntable.find_child("Seat cushion", true, false)

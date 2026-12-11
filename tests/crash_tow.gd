@@ -18,6 +18,11 @@ func check_crash_tow() -> void:
 	var start := Vector3(-200, game._surface_height(-200, 0), 0)
 	var barrier := AABB(start + Vector3(game._player_extent().x + .03, -1.0, -1.0), Vector3(.5, 3.0, 2.0))
 	game.roadside_solids.append(barrier)
+	car.position = start
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	assert(game.idle_camera_active)
 	var vehicle: int = game.vehicle_index
 	var mission: int = game.mission_index
 	for scenario in [Vector2(17, 0), Vector2(3, 1), Vector2(17, 1)]:
@@ -53,6 +58,9 @@ func check_crash_tow() -> void:
 		printerr("The tow truck must appear when the approach behind the car is free")
 		quit(1)
 		return
+	game._update_camera(1.0 / 60.0)
+	assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0,
+		"The towing camera must end the previous idle orbit")
 	var wheel: Node3D = game.crash_tow_wheels.front() if not game.crash_tow_wheels.is_empty() else null
 	var wheel_basis := wheel.basis if wheel else Basis.IDENTITY
 	game._advance_crash_tow(.35)
@@ -78,6 +86,12 @@ func check_crash_tow() -> void:
 		printerr("Continuing the saved trip must restore the approaching truck, smoke and one call")
 		quit(1)
 		return
+	var paused_truck_pose: Transform3D = game.crash_tow_truck.global_transform
+	game._toggle_pause()
+	game._process(1.0)
+	assert(is_equal_approx(game.crash_tow_left, remaining) and game.crash_smoke.emitting)
+	assert(game.crash_tow_truck.global_transform.is_equal_approx(paused_truck_pose))
+	game._toggle_pause()
 	game._advance_crash_tow(game.CRASH_TOW_WAIT)
 	if game.crash_tow_left > 0.0 or game.crash_smoke.emitting \
 			or car.position.distance_to(game.STATION_DROP) > 24.0 \
@@ -87,6 +101,13 @@ func check_crash_tow() -> void:
 		printerr("Workshop delivery must clear damage and keep the vehicle and mission")
 		quit(1)
 		return
+	var repaired_position := car.position
+	game.mouse_gas = true
+	for frame in 30:
+		game._drive(1.0 / 60.0)
+	game.mouse_gas = false
+	assert(car.position.distance_to(repaired_position) > .2, "The repaired car must be driveable from the workshop")
+	assert(not game.crash_smoke.emitting and game.phone.messages.count(game.CRASH_TOW_CALL) == 1)
 	car.rotation.y = -PI * .5
 	car.position = Vector3(-200, game._surface_height(-200, 2.35), 2.35)
 	var blocked_rear := car.to_global(Vector3(0, 0, 12))

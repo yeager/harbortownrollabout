@@ -2,20 +2,22 @@ extends Node3D
 ## Static hangar exhibit with an open entrance and a pedestrian perimeter.
 
 const SITE := Vector3(-531,0,-68)
+const MODEL_SCALE := .8
+const FORECOURT_SOUTH_Z := SITE.z + 35.0 * MODEL_SCALE
 const MAP_STOP := Vector3(-527,0,-42)
 
-func build(city: Node3D) -> void:
+func build(city: Node3D, street_edge_x: float) -> void:
 	name = "Rymdhamnen"
 	position = SITE
 	rotation.y = PI
-	scale = Vector3.ONE*.80
+	scale = Vector3.ONE * MODEL_SCALE
 	city.add_child(self)
 	var exhibit := preload("res://environment/rymdhamnen.glb").instantiate() as Node3D
 	# The exported entrance faces +Z. The forecourt and entrance opening sit at local -Z.
 	exhibit.rotation.y = PI
 	add_child(exhibit)
 	_add_roof_drainage(city)
-	_add_forecourt(city)
+	_add_forecourt(city, street_edge_x)
 	# Recess the lenses in the soffit of the imported entrance marquee.
 	for x in [-4.85, -2.43, 0.0, 2.43, 4.85]:
 		var fitting := Vector3(x, 5.075, -27.18)
@@ -34,14 +36,19 @@ func build(city: Node3D) -> void:
 		lamp.light_energy = 2.2
 		lamp.light_color = Color("#fff1d7")
 		add_child(lamp)
-	_wall(city,Vector3(-21.35,9.5,0),Vector3(.43,19,53))
-	_wall(city,Vector3(21.35,9.5,0),Vector3(.43,19,53))
-	_wall(city,Vector3(0,9.5,26.35),Vector3(42.7,19,.44))
+	const BACK_WALL_Z := 26.35
+	const BACK_WALL_DEPTH := .44
+	const FRONT_WALL_Z := -26.35
+	const FRONT_WALL_DEPTH := .42
+	var front_inner := FRONT_WALL_Z + FRONT_WALL_DEPTH * .5
+	var rear_inner := BACK_WALL_Z - BACK_WALL_DEPTH * .5
+	var side_wall_z := (front_inner + rear_inner) * .5
 	for side in [-1,1]:
-		_wall(city,Vector3(side*13.85,8.35,-26.35),Vector3(15.1,16.7,.42))
-	_wall(city,Vector3(0,3.8,2.0),Vector3(8.9,7.6,34))
-	_wall(city,Vector3(7.5,3.6,10),Vector3(9.0,7.2,10.8))
-	_wall(city,Vector3(-7.5,3.6,10),Vector3(9.0,7.2,10.8))
+		_wall(city, Vector3(side * 21.35, 9.5, side_wall_z), Vector3(.43, 19, rear_inner - front_inner))
+	_wall(city,Vector3(0,9.5,BACK_WALL_Z),Vector3(42.7,19,BACK_WALL_DEPTH))
+	for side in [-1,1]:
+		_wall(city,Vector3(side*13.85,8.35,FRONT_WALL_Z),Vector3(15.1,16.7,FRONT_WALL_DEPTH))
+	_add_exhibit_railings(city)
 	for index in 30:
 		var step := Vector3(-18.32,-8.2+index*.287,.13+index*.199)
 		city._make_driving_surface("Gallery stair collision",Vector3(2.65,.20,.34),
@@ -53,13 +60,37 @@ func build(city: Node3D) -> void:
 	]:
 		city._make_driving_surface("Gallery deck collision",deck[1],deck[0],Color.TRANSPARENT,true,self).hide()
 
-func _add_forecourt(city: Node3D) -> void:
+func _add_exhibit_railings(city: Node3D) -> void:
+	var steel := Color("#50636a")
+	var foot := Color("#3d4d52")
+	for side: int in [-1, 1]:
+		_exhibit_rail(city, Vector2(side*13.1,-19.0), Vector2(side*13.1,19.5), 10, steel, foot)
+	for z in [-19.0, 19.5]:
+		_exhibit_rail(city, Vector2(-13.1,z), Vector2(13.1,z), 7, steel, foot, false)
+
+func _exhibit_rail(city: Node3D, first: Vector2, last: Vector2, panels: int,
+		steel: Color, foot: Color, corner_posts := true) -> void:
+	var middle := (first + last) * .5
+	var span := (last - first).abs()
+	var size := Vector3(maxf(.096,span.x), .075, maxf(.096,span.y))
+	for height in [.47, 1.12]:
+		city._make_box("Orbiter guardrail", size, Vector3(middle.x,height,middle.y), steel,false,self)
+	_wall(city, Vector3(middle.x,.56,middle.y), Vector3(size.x,1.2,size.z))
+	for index in range(0 if corner_posts else 1, panels + (1 if corner_posts else 0)):
+		var at := first.lerp(last, float(index) / panels)
+		city._make_box("Orbiter guardrail post",Vector3(.095,1.21,.095),
+			Vector3(at.x,.605,at.y),steel,false,self)
+		city._make_box("Orbiter guardrail foot",Vector3(.18,.034,.18),
+			Vector3(at.x,.017,at.y),foot,false,self)
+
+func _add_forecourt(city: Node3D, street_edge_x: float) -> void:
 	var concrete := Color("#8e9697")
-	var forecourt := Rect2(-22.5, -35.0, 45.0, 10.0)
+	var street_edge_local := (SITE.x - street_edge_x) / MODEL_SCALE
+	var forecourt := Rect2(street_edge_local, -35.0, 22.5 - street_edge_local, 10.0)
 	var opening := Rect2(-6.60, -27.72, 13.20, .36)
 	# Keep the walking surface continuous while the concrete mesh leaves room for the channel.
-	city._make_driving_surface("Rymdhamnen forecourt", Vector3(45,.14,10),
-		Vector3(0,-.082,-30), concrete, false, self).hide()
+	city._make_driving_surface("Rymdhamnen forecourt", Vector3(forecourt.size.x,.14,forecourt.size.y),
+		Vector3(forecourt.get_center().x,-.082,forecourt.get_center().y), concrete, false, self).hide()
 	var slabs: Array[Rect2] = [
 		Rect2(forecourt.position.x, forecourt.position.y, forecourt.size.x, opening.position.y - forecourt.position.y),
 		Rect2(forecourt.position.x, opening.end.y, forecourt.size.x, forecourt.end.y - opening.end.y),

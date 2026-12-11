@@ -24,7 +24,10 @@ func check_landing() -> void:
 		quit(1)
 		return
 	var patrol_audio: AudioStreamPlayer3D = game.patrol_rotor_audio
-	if patrol_audio.get_parent() != patrol or patrol_audio.playing or patrol_audio.bus != audio.bus or patrol_audio.stream != rotor_loop:
+	var police_loop := patrol_audio.stream as AudioStreamWAV
+	if patrol_audio.get_parent() != patrol or patrol_audio.playing or patrol_audio.bus != audio.bus \
+			or police_loop == null or police_loop.loop_mode != AudioStreamWAV.LOOP_FORWARD \
+			or police_loop.data == rotor_loop.data:
 		printerr("Police rotor audio must be spatial, looped and silent in the menu")
 		quit(1)
 		return
@@ -34,6 +37,19 @@ func check_landing() -> void:
 		printerr("Rotor sound did not start during play")
 		quit(1)
 		return
+	var saved_angle: float = game.patrol_angle
+	game.patrol_angle = PI * .5
+	game._update_patrol(0.0)
+	var slow_pitch := patrol_audio.pitch_scale
+	var slow_gain := patrol_audio.volume_db
+	game.patrol_angle = PI
+	game._update_patrol(0.0)
+	if patrol_audio.pitch_scale <= slow_pitch or patrol_audio.volume_db <= slow_gain:
+		printerr("Police rotor mix did not respond to patrol pace")
+		quit(1)
+		return
+	game.patrol_angle = saved_angle
+	game._update_patrol(0.0)
 	for helicopter: Node3D in [game.helicopter, aircraft]:
 		var crew := helicopter.find_child("FlightCrew", true, false)
 		var pilot := crew.get_node_or_null("Driver") as Node3D if crew != null else null
@@ -41,6 +57,17 @@ func check_landing() -> void:
 			printerr("Missing pilot during flight for ", helicopter.name)
 			quit(1)
 			return
+		var footboard := helicopter.find_child("Flight deck footboard", true, false) as MeshInstance3D
+		for member: Node3D in crew.get_children():
+			for boot_name in ["Left boot", "Right boot"]:
+				var boot := member.get_node("Seated legs/" + boot_name) as MeshInstance3D
+				var sole := boot.get_aabb().get_center()
+				sole.y = boot.get_aabb().position.y
+				var point := footboard.to_local(boot.to_global(sole))
+				var platform := footboard.get_aabb()
+				assert(absf(point.y - platform.end.y) < .002)
+				assert(point.x >= platform.position.x and point.x <= platform.end.x)
+				assert(point.z >= platform.position.z and point.z <= platform.end.z)
 	var beacon := aircraft.find_child("Belly beacon lens", true, false) as MeshInstance3D
 	var prior_time: float = aircraft.flight_seconds
 	aircraft.flight_seconds = floorf(prior_time)
@@ -299,4 +326,30 @@ func check_landing() -> void:
 		quit(1)
 		return
 	print("Spatial rotor audio softened on the pad, ramped up for takeoff and paused with the game.")
+	aircraft.flight_seconds = 29.0
+	game._update_patrol(0.0)
+	var previous_patrol := patrol.position
+	var previous_medical := aircraft.position
+	const SAMPLE_SECONDS := .05
+	game._update_patrol(SAMPLE_SECONDS)
+	for pair in [[patrol, previous_patrol], [aircraft, previous_medical]]:
+		var craft: Node3D = pair[0]
+		var displacement: Vector3 = craft.position - pair[1]
+		var speed_kmh := Vector2(displacement.x, displacement.z).length() * 3.6 / SAMPLE_SECONDS
+		var attitude := craft.find_child("Flight attitude glass", true, false) as MeshInstance3D
+		var horizon := attitude.material_override as ShaderMaterial
+		var aircraft_up: Vector3 = horizon.get_shader_parameter("aircraft_up")
+		var airframe := attitude.get_parent() as Node3D
+		assert((airframe.global_basis.orthonormalized() * aircraft_up).is_equal_approx(Vector3.UP))
+		if craft == patrol:
+			assert(absf(aircraft_up.x) + absf(aircraft_up.z) > .001)
+		var reading := craft.find_child("Flight ground speed", true, false) as Label3D
+		var height := craft.find_child("Flight height above helipad", true, false) as Label3D
+		assert(absf(float(reading.text) - speed_kmh) < 1.0)
+		assert(height.text == "%d m" % roundi(craft.position.y - pad.y))
+	aircraft.flight_seconds = aircraft.TOUCHDOWN_AT
+	game._update_patrol(0.0)
+	assert(game.medical_flight_readouts[0].text == game.tr("%d km/h") % 0)
+	assert(game.medical_flight_readouts[1].text == "0 m")
+	print("Both flight displays matched route motion. The medical display showed zero speed and height on the helipad.")
 	game._finish_quit(false)

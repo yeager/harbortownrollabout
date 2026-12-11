@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+uniform float high_beam_energy = 0.0;
+
 varying vec2 lens;
 
 void vertex() {
@@ -17,5 +19,5 @@ void fragment() {
 	ALBEDO = vec3(0.66, 0.65, 0.59) * (0.68 + flutes * 0.21 + facets * 0.055 - edge * 0.29);
 	METALLIC = 0.25 + 0.14 * flutes;
 	ROUGHNESS = 0.31 - 0.16 * flutes;
-	EMISSION = vec3(0.42, 0.37, 0.26) * (0.68 + 0.25 * reflector + 0.15 * flutes - 0.33 * edge);
+	EMISSION = vec3(0.42, 0.37, 0.26) * (0.68 + 0.25 * reflector + 0.15 * flutes - 0.33 * edge) + vec3(1.0, 0.953, 0.89) * high_beam_energy;
 }

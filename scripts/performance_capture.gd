@@ -1,0 +1,176 @@
+extends Node
+## Opt-in frame timing for a normal drive in an exported build.
+
+const CAPTURE_USEC := 30_000_000
+const OUTPUT_PATH := "user://performance-capture.csv"
+
+var previous_tick := 0
+var sampled_usec := 0
+var rows := PackedStringArray()
+var startup_frame_ms := 0.0
+var focused_frame_times := PackedFloat64Array()
+var viewport_rid: RID
+var initial_graphics := ""
+var display_backend := ""
+var initial_refresh_rate := -1.0
+var previous_viewport_size := Vector2i.ZERO
+var previous_scale := 1.0
+var previous_sun_shadow_range := 0.0
+var previous_window_focused := false
+var focus_lost_in_interval := false
+var previous_vsync_mode := 0
+var previous_frame_limit := 0
+var previous_camera_range := 0.0
+var previous_mesh_lod_threshold := 0.0
+var previous_occlusion_culling := false
+var previous_adaptive_changes := 0
+var game_update_usec := 0
+var previous_game_update_usec := 0
+var previous_actor_position := Vector3.ZERO
+var previous_night_blend := 0.0
+var previous_rain := 0.0
+var previous_snow := 0.0
+var previous_warning_lights := false
+var previous_short_traffic_headlights := false
+var previous_camera_position := Vector3.ZERO
+var previous_scaling_mode := 0
+var previous_sky_radiance_size := 0
+
+
+func _ready() -> void:
+	get_window().focus_exited.connect(func() -> void: focus_lost_in_interval = true)
+	viewport_rid = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+
+
+func _process(_delta: float) -> void:
+	var game := get_parent()
+	if game.mode != "playing" or game.paused:
+		previous_tick = 0
+		return
+
+	var sun_shadow_range: float = game.city_sun.directional_shadow_max_distance if game.city_sun.shadow_enabled else 0.0
+	if initial_graphics.is_empty():
+		display_backend = DisplayServer.get_name()
+		initial_refresh_rate = DisplayServer.screen_get_refresh_rate(get_window().current_screen)
+		initial_graphics = "Camera range: %.0f m | Sun shadows: %s | Sun shadow range: %.0f m | Sky radiance size: %d px | Parked vehicle limit: %s | Parked shadow limit: %s | Adaptive graphics: %s" % [
+			game.camera.far,
+			game.city_sun.shadow_enabled,
+			sun_shadow_range,
+			128 if game.city_env.sky.radiance_size == Sky.RADIANCE_SIZE_128 else 256,
+			game.limit_parked_vehicle_view,
+			game.limit_parked_vehicle_shadows,
+			game.graphics_quality.adaptive_enabled(),
+		]
+	var now := Time.get_ticks_usec()
+	var viewport := get_viewport()
+	var window := get_window()
+	var window_focused := window.has_focus()
+	if previous_tick != 0:
+		var elapsed := now - previous_tick
+		var frame_ms := elapsed / 1000.0
+		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
+		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d" % [
+			frame_ms,
+			RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid),
+			RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			previous_viewport_size.x, previous_viewport_size.y, previous_scale, previous_sun_shadow_range,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH),
+			int(focused),
+			previous_vsync_mode, previous_frame_limit, previous_camera_range,
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			previous_mesh_lod_threshold, int(previous_occlusion_culling), previous_adaptive_changes,
+			previous_game_update_usec / 1000.0,
+			previous_actor_position.x, previous_actor_position.z,
+			previous_night_blend, previous_rain, previous_snow, int(previous_warning_lights),
+			int(previous_short_traffic_headlights),
+			previous_camera_position.x, previous_camera_position.y, previous_camera_position.z,
+			previous_scaling_mode, previous_sky_radiance_size,
+		])
+		# Keep the initial render interval for diagnosis without letting it consume the drive.
+		if rows.size() == 1:
+			startup_frame_ms = frame_ms
+		else:
+			sampled_usec += elapsed
+			if focused:
+				focused_frame_times.append(frame_ms)
+		if sampled_usec >= CAPTURE_USEC:
+			queue_free()
+	previous_tick = now
+	# The parent may have adapted the next frame before this callback.
+	previous_viewport_size = window.size
+	previous_window_focused = window_focused
+	focus_lost_in_interval = false
+	previous_vsync_mode = DisplayServer.window_get_vsync_mode()
+	previous_frame_limit = Engine.max_fps
+	previous_camera_range = game.camera.far
+	previous_mesh_lod_threshold = viewport.mesh_lod_threshold
+	previous_occlusion_culling = viewport.use_occlusion_culling
+	previous_adaptive_changes = game.graphics_quality.adaptive_change_count
+	previous_game_update_usec = game_update_usec
+	previous_scale = viewport.scaling_3d_scale
+	previous_sun_shadow_range = sun_shadow_range
+	previous_actor_position = game._player_actor().global_position
+	previous_night_blend = game.last_night
+	previous_rain = game.weather.intensity.x
+	previous_snow = game.weather.intensity.y
+	previous_warning_lights = game.police_boat_lights_on if game.boating else game.lights_on
+	previous_short_traffic_headlights = game.graphics_quality.short_traffic_headlights()
+	previous_camera_position = game.camera.global_position
+	previous_scaling_mode = viewport.scaling_3d_mode
+	previous_sky_radiance_size = 128 if game.city_env.sky.radiance_size == Sky.RADIANCE_SIZE_128 else 256
+
+
+func _exit_tree() -> void:
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, false)
+	if rows.is_empty():
+		return
+	var output := FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
+	if output == null:
+		push_warning("Could not write performance capture: %s" % error_string(FileAccess.get_open_error()))
+		return
+	output.store_line("# Game version: %s | Godot: %s" % [
+		ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info().string,
+	])
+	output.store_line("# Renderer: %s | Driver: %s | GPU: %s" % [
+		RenderingServer.get_current_rendering_method(),
+		RenderingServer.get_current_rendering_driver_name(),
+		RenderingServer.get_video_adapter_name(),
+	])
+	output.store_line("# Display: %s | Starting refresh rate: %.2f Hz" % [display_backend, initial_refresh_rate])
+	output.store_line("# Starting graphics | " + initial_graphics)
+	output.store_line("# The first gameplay interval can include rendering work on entry. It does not count toward the capture duration.")
+	var summary := _capture_summary()
+	output.store_line("# " + summary)
+	output.store_line("# Pipeline columns are cumulative engine counters. Compare adjacent rows for new compilations.")
+	output.store_line("# Adaptive changes are cumulative since startup and apply from the first row showing the new count.")
+	output.store_line("# Game update time covers the main scene's frame callback, before rendering and child callbacks.")
+	output.store_line("# Scene columns show the player location, night blend, precipitation and player warning-light switch state.")
+	output.store_line("# Short traffic headlights is 1 when the shorter road traffic headlight fade is selected.")
+	output.store_line("# Camera coordinates are in world metres. Scaling mode is the Godot Viewport enum value.")
+	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px")
+	output.store_string("\n".join(rows) + "\n")
+	output.close()
+	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
+
+
+func _capture_summary() -> String:
+	var summary := "Performance capture: %d intervals | Startup: %.2f ms | Focused gameplay: %d/%d intervals" % [
+		rows.size(), startup_frame_ms, focused_frame_times.size(), rows.size() - 1,
+	]
+	if focused_frame_times.is_empty():
+		return summary
+	focused_frame_times.sort()
+	return summary + " | Median: %.2f ms | p95: %.2f ms | p99: %.2f ms" % [
+		_percentile(.5), _percentile(.95), _percentile(.99),
+	]
+
+
+func _percentile(fraction: float) -> float:
+	var index := clampi(ceili(focused_frame_times.size() * fraction) - 1, 0, focused_frame_times.size() - 1)
+	return focused_frame_times[index]

@@ -133,6 +133,18 @@ func check_route(game) -> bool:
 				if not paving.any(func(area: AABB) -> bool: return area.has_point(corner)):
 					printerr("A parked Dax vehicle extends off the asphalt: ", game.VEHICLE_NAMES_ALL[index])
 					return false
+	# The approach begins on the avenue, which meets Dax at the road edge.
+	var road_edge: float = game.tram.SOUTH + game.ROAD_HALF
+	for node in game.get_children():
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.material_override != game.road_finish:
+			continue
+		var world_bounds := mesh.global_transform * mesh.get_aabb()
+		if absf(world_bounds.end.z - road_edge) > .001:
+			continue
+		var bounds: AABB = dax.global_transform.affine_inverse() * world_bounds
+		paving.append(AABB(Vector3(bounds.position.x, -1, bounds.position.z),
+			Vector3(bounds.size.x, 2, bounds.size.z)))
 	var obstacles: Array[AABB] = game.building_bounds.duplicate()
 	# The neighboring aggregate loaders need clearance throughout their work cycle.
 	var plant = game.concrete_plant

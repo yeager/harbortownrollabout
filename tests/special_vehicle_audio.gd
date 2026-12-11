@@ -1,0 +1,185 @@
+extends SceneTree
+
+func _initialize() -> void:
+	create_timer(90).timeout.connect(func():quit(1))
+	check.call_deferred()
+
+func check() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.start_button.pressed.emit()
+	game.wave_time=game.ferry_delay
+	game._update_moorings(0)
+	assert(game.ferry_engine.playing)
+	assert(game.ferry_engine.stream == game.vehicle_audio.loop("res://audio/ferry_marine_diesel.wav"))
+	assert(game.ferry_engine.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	assert(not game.ferry_wash.playing)
+	var dock_pitch: float = game.ferry_engine.pitch_scale
+	game.wave_time=game.ferry_delay+17
+	game._update_moorings(0)
+	assert(game.ferry_engine.pitch_scale>dock_pitch,"Ferry engine should respond to crossing speed")
+	assert(game.ferry_wash.playing and game.ferry_wash.position.z < 0.0)
+	var crossing_position: Vector3 = game.ferry.global_position
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED if game.tablet_controls != null
+		else Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert(game.paused and not game.ferry_engine.playing and not game.ferry_wash.playing, "Suspension must silence the ferry without another frame")
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert(game.paused and not game.ferry_engine.playing and not game.ferry_wash.playing, "The ferry must stay silent until the player continues")
+	game._toggle_pause()
+	assert(game.ferry_engine.playing and game.ferry.global_position == crossing_position,
+		"Continuing must restore the ferry audio without moving it")
+	assert(game.ferry_wash.playing)
+	game.wave_time = game.ferry_delay + 29.0 + 17.0
+	game._update_moorings(0)
+	assert(game.ferry_wash.playing and game.ferry_wash.position.z > 0.0)
+	game.wave_time = game.ferry_delay + 29.0
+	game._update_moorings(0)
+	assert(not game.ferry_wash.playing)
+	game.boating=true
+	game.police_boating=false
+	game._update_siren()
+	assert(game.siren_player.playing and game.siren_player.stream == game.vehicle_audio.loop("res://audio/outboard.wav"))
+	assert(game.siren_player.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	game._honk()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_motorboat.wav"))
+	game.horn.stop()
+	game._set_launch_thrust(-.6)
+	assert(game.launch_wash.playing and game.launch_wash.global_position.is_equal_approx(game.launch_propeller.global_position))
+	var civilian_wash_pitch: float = game.launch_wash.pitch_scale
+	game._set_launch_thrust(0.0)
+	assert(not game.launch_wash.playing)
+	game._select_police_boat(true)
+	game._update_siren()
+	assert(game.siren_player.playing)
+	assert(game.siren_player.stream == game.vehicle_audio.loop("res://audio/police_boat_outboards.wav"))
+	assert(game.siren_player.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	assert(game.siren_player.stream != game.ferry_engine.stream)
+	game._honk()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_police_boat.wav"))
+	game.horn.stop()
+	assert(game._launch_at_berth())
+	var berth_position: Vector3 = game.launch.position
+	var idle_pitch: float = game.siren_player.pitch_scale
+	var idle_boat_volume: float = game.siren_player.volume_db
+	game.mouse_gas = true
+	for frame in 30:
+		game._drive_launch(.05)
+	game.mouse_gas = false
+	assert(game.launch_wash.playing and game.launch_wash.pitch_scale < civilian_wash_pitch)
+	assert(game.launch.to_local(game.launch_wash.global_position).z > game.POLICE_HULL_STERN_Z)
+	assert(game.siren_player.pitch_scale > idle_pitch and game.launch_speed > .1)
+	assert(game.launch.position.distance_to(berth_position) > 1.0)
+	assert(game.siren_player.volume_db >= idle_boat_volume + 4.0)
+	for frame in 15:
+		game._drive_launch(.05)
+	assert(is_equal_approx(game.siren_player.volume_db, idle_boat_volume))
+	assert(not game.launch_wash.playing)
+	game._set_launch_thrust(.7)
+	game._toggle_pause()
+	assert(not game.launch_wash.playing)
+	game._toggle_pause()
+	assert(not game.launch_wash.playing)
+	game._select_police_boat(false)
+	game.boating=false
+	game.operating_excavator=true
+	game._update_siren()
+	assert(game.siren_player.playing)
+	assert(game.siren_player.stream == game.vehicle_audio.loop("res://audio/crawler_excavator_diesel.wav"))
+	assert(game.siren_player.stream != game._vehicle_preview_stream(game.WHEEL_LOADER))
+	game.horn.stop()
+	game._honk()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_excavator.wav"))
+	var idle_volume: float = game.siren_player.volume_db
+	var idle_excavator_pitch: float = game.siren_player.pitch_scale
+	Input.action_press("ui_right")
+	game._drive_excavator(.12)
+	Input.action_release("ui_right")
+	game.vehicle_audio.update(game, .12)
+	assert(game.crawler_contact_speed > .35, "Pivoting must move the tracks")
+	assert(game.vehicle_audio.track_roll.playing)
+	game._drive_excavator(.12)
+	game.vehicle_audio.update(game, .12)
+	assert(not game.vehicle_audio.track_roll.playing)
+	game.tablet_excavator_arm = true
+	var boom_angle: float = game.boom_joint.rotation.x
+	game.tablet_arm_motion = Vector2(0, -25)
+	game._drive_excavator(.12)
+	assert(not is_equal_approx(game.boom_joint.rotation.x, boom_angle))
+	assert(game.excavator_hydraulics.playing, "Moving the arm must start the hydraulic sound")
+	assert(game.excavator_hydraulics.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	assert(game.siren_player.volume_db > idle_volume and game.siren_player.pitch_scale > idle_excavator_pitch)
+	game.tablet_excavator_arm = false
+	for frame in 15:
+		game._drive_excavator(.05)
+	assert(is_equal_approx(game.siren_player.volume_db, idle_volume))
+	assert(is_equal_approx(game.siren_player.pitch_scale, idle_excavator_pitch))
+	assert(not game.excavator_hydraulics.playing, "The hydraulics must be silent at rest")
+	game.tablet_excavator_arm = true
+	game.tablet_arm_motion = Vector2(8, 0)
+	game._drive_excavator(.12)
+	assert(game.excavator_hydraulics.playing, "Slewing must also sound")
+	game._toggle_pause()
+	assert(not game.excavator_hydraulics.playing, "Pause must silence the hydraulics immediately")
+	game._toggle_pause()
+	assert(not game.excavator_hydraulics.playing, "Continuing while idle must stay silent")
+	game.tablet_excavator_arm = false
+	game.horn.stop()
+	game.operating_excavator=false
+	game.walker.show()
+	game.scooter.show()
+	game.harvest_landmark.driving=true
+	var actors: Array[Node3D] = [game.scooter,game.harvest_landmark.combine,game.warehouse.truck,game.warehouse.loader]
+	for actor in actors: actor.show()
+	game.listener.global_position = game.warehouse.truck.global_position
+	game.vehicle_audio.update(game,.1)
+	for actor in actors: actor.position.x+=.1
+	game.vehicle_audio.update(game,.1)
+	for actor in actors:
+		var player: AudioStreamPlayer3D = actor.get_meta("special_motor_player")
+		assert(player.playing,"No moving motor for "+actor.name)
+		assert(player.bus==&"Engines")
+	var scooter_motor: AudioStreamPlayer3D = game.scooter.get_meta("special_motor_player")
+	assert(scooter_motor.stream==game.vehicle_audio.loop("res://audio/scooter_drive.wav"))
+	game.vehicle_audio.update(game,.1)
+	for actor in actors: assert(not actor.get_meta("special_motor_player").playing,"Stationary special vehicle must be silent")
+	for actor in actors: actor.position.x+=.1
+	game.paused=true
+	game.vehicle_audio.update(game,.1)
+	for actor in actors: assert(not actor.get_meta("special_motor_player").playing)
+	game._update_siren()
+	assert(not game.siren_player.playing)
+	game.paused=false
+	game.walker.show()
+	game._honk()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_scooter.wav"))
+	game.horn.stop()
+	game.scooter.hide()
+	game.harvest_landmark.driving = false
+	var forklift: Node3D = game.warehouse.loader
+	var forklift_motor: AudioStreamPlayer3D = forklift.get_meta("special_motor_player")
+	var truck_motor: AudioStreamPlayer3D = game.warehouse.truck.get_meta("special_motor_player")
+	assert(truck_motor.stream == game.vehicle_audio.loop("res://audio/warehouse_truck_diesel.wav"))
+	game.listener.global_position = game.warehouse.truck.global_position + Vector3.RIGHT * 100.0
+	for actor in [game.warehouse.truck, forklift]:
+		actor.position.x += .1
+	game.vehicle_audio.update(game, .1)
+	assert(not truck_motor.playing and not forklift_motor.playing, "Distant warehouse motors must stay silent")
+	game.warehouse.forklift_job = true
+	game.warehouse._set_forklift_height(0.0)
+	game.vehicle_audio.update(game, .1)
+	var parked_pose := forklift.global_transform
+	game.warehouse.move_job_forklift(Vector2.RIGHT, .25)
+	game.vehicle_audio.update(game, .25)
+	assert(forklift.global_transform.is_equal_approx(parked_pose))
+	assert(forklift_motor.playing)
+	assert(forklift_motor.stream == game.vehicle_audio.loop("res://audio/warehouse_forklift_electric.wav"))
+	game.vehicle_audio.update(game, .1)
+	assert(not forklift_motor.playing)
+	game._refresh_ui()
+	assert(game.horn_button.visible and game.walker.visible)
+	game.horn_button.pressed.emit()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_forklift.wav"))
+	print("PASS: warehouse truck sound, stationary forklift lift and forklift horn control")
+	print("PASS: distinct boat motors, excavator, four moving special vehicles, stationary/pause and scooter bell")
+	game._finish_quit(false)

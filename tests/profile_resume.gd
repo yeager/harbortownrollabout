@@ -2,7 +2,45 @@ extends SceneTree
 ## Run with an isolated user data directory, starting without saved progress.
 
 func _initialize() -> void:
-	check_profiles.call_deferred()
+	if "--recover-saved-position" in OS.get_cmdline_user_args():
+		check_position_recovery.call_deferred()
+	else:
+		check_profiles.call_deferred()
+
+func check_position_recovery() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._on_vehicle_selected(3)
+	game.start_button.pressed.emit()
+	game.traffic_data.clear()
+	var original := Vector3(-200.0, game._surface_height(-200.0, 2.35), 2.35)
+	game.ambulance.global_position = original
+	game._save_checkpoint()
+	var checkpoint: Dictionary = game.road_checkpoint.duplicate(true)
+	var obstruction := AABB(original - Vector3(3.0, .2, 2.0), Vector3(6.0, 4.0, 4.0))
+	game.building_bounds.append(obstruction)
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	var fallback: Vector3 = game.ambulance.global_position
+	assert(game.vehicle_index == 3 and fallback.distance_to(original) > 5.0)
+	assert(not obstruction.has_point(fallback))
+	game.mouse_gas = true
+	for frame in 30:
+		game._drive(1.0 / 60.0)
+	game.mouse_gas = false
+	assert(game.ambulance.global_position.distance_to(fallback) > .2, "Fallback must be driveable")
+	game.building_bounds.pop_back()
+	game.road_checkpoint = checkpoint
+	game.road_checkpoint.position = original + Vector3.UP * 30.0
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	assert(game.ambulance.global_position.is_equal_approx(original))
+	print("Saved vehicle found a driveable fallback behind a new obstruction and returned to ground from an invalid height.")
+	game._finish_quit(false)
+
 
 func choose_driver(game: Node, driver: String) -> void:
 	for button: Button in game.find_children("*", "Button", true, false):
@@ -45,6 +83,8 @@ func check_profiles() -> void:
 			game.excavation_sand.hauled = 2
 			game.tipper_load = 1
 			game.tipper_stockpile = 1
+		game.sound_on = i == 1
+		game._apply_channel_volume("Engines", 37.0)
 		game._save_checkpoint()
 		game.free()
 		game = scene.instantiate()
@@ -56,6 +96,10 @@ func check_profiles() -> void:
 		Input.action_press("ui_up")
 		game.find_child("ResumeCheckpoint", true, false).pressed.emit()
 		assert(game.vehicle_index == i)
+		assert(game.sound_on == (i == 1), "Each profile must resume its own vehicle sound selection")
+		assert(is_equal_approx(game._channel_volume("Engines"), 37.0), "Engine mix volume must survive resume")
+		game._update_siren()
+		assert(game.siren_player.playing == (i == 1), "The restored siren selection must control playback")
 		assert(game.ambulance.global_position.is_equal_approx(positions[i]))
 		var forward: Vector3 = -game.ambulance.global_basis.z
 		var view: Vector3 = -game.camera.global_basis.z
@@ -292,11 +336,52 @@ func check_profiles() -> void:
 	assert(not game.cockpit_view and game.road_driver.visible)
 	for index: int in [neighbour_index, game.GULLWING]:
 		var parked: Node3D = game.parked_cars[index]
-		var expected: Vector2 = game._depot_bay(index)
-		var parked_at := Vector2(parked.global_position.x, parked.global_position.z)
-		assert(parked.visible and parked_at.is_equal_approx(expected),
+		var home: Vector2 = game._depot_bay(index)
+		assert(parked.visible and Vector2(parked.global_position.x, parked.global_position.z).is_equal_approx(home),
 			"The checkpoint must leave the other driveable cars in their assigned bays")
-	assert(game.parked_cars[neighbour_index].global_position.distance_to(beside_parked_cars) < 7.0,
-		"The Volvo must remain near the restored estate")
-	print("Continue selected the saved estate and preserved the two other parking positions.")
+	var neighbour: Node3D = game.parked_cars[neighbour_index]
+	assert(neighbour.global_position.distance_to(beside_parked_cars) < 7.0,
+		"The resume scenario must still have a nearby driveable car")
+	print("Continue restored the saved estate and left the nearby Vovlo and the Gullwing in their assigned bays.")
+	game.mode = "menu"
+	var motorcycle_index: int = game.POLICE_MOTORCYCLE
+	game.vehicle_selector.get_child(motorcycle_index).pressed.emit()
+	game.start_button.pressed.emit()
+	game.phone.open_button.pressed.emit()
+	assert(game.phone.take_job.visible)
+	game.phone.take_job.pressed.emit()
+	var coins_before_patrol: int = game.wallet
+	game.ambulance.global_position = game._mission_destination()
+	game._help_at_target()
+	assert(game.mission_index == 1 and game.wallet == coins_before_patrol + 10)
+	var yard := game.get_node("Polisstationen/PoliceVehicleYard") as Node3D
+	var bike_position := yard.to_global(Vector3(9.6, -.06, -6.0))
+	game.ambulance.global_position = bike_position
+	game.ambulance.rotation.y = yard.global_rotation.y + PI
+	game.seat_button.pressed.emit()
+	assert(game.walker.visible and not game.ambulance.visible, "Dismount before saving the motorcycle")
+	var walk_position: Vector3 = game.walker.position
+	var bike_pose: Transform3D = game.parked_cars[motorcycle_index].global_transform
+	game._save_checkpoint()
+	game.free()
+	game = scene.instantiate()
+	root.add_child(game)
+	game.find_child("ResumeCheckpoint", true, false).pressed.emit()
+	var motorcycle: Node3D = game.parked_cars[motorcycle_index]
+	assert(game.vehicle_index == motorcycle_index and game.walker.visible and motorcycle.visible)
+	assert(game.walker.position.is_equal_approx(walk_position))
+	assert(motorcycle.global_transform.is_equal_approx(bike_pose), "Continue must restore the parked motorcycle outside its original bay")
+	game.seat_button.pressed.emit()
+	assert(not game.walker.visible and not motorcycle.visible and game.ambulance.visible)
+	assert(game.ambulance.global_position.is_equal_approx(bike_position) and game.player_wheels.size() == 2)
+	assert(not game.free_drive and game.mission_index == 1 and game.wallet == coins_before_patrol + 10)
+	assert(game.phone.current_job == game.MOTORCYCLE_PATROL_TASKS[2])
+	for stop: int in [2, 1]:
+		var expected: Vector3 = game.TARGETS[stop]
+		var destination: Vector3 = game._mission_destination()
+		assert(Vector2(destination.x, destination.z).is_equal_approx(Vector2(expected.x, expected.z)))
+		game.ambulance.global_position = destination
+		game._help_at_target()
+	assert(game.mode == "complete" and game.wallet == coins_before_patrol + 30 and game.road_checkpoint.is_empty())
+	print("Continue restored the parked police motorcycle and resumed the patrol with no duplicate payment.")
 	game._finish_quit(false)

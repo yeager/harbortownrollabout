@@ -15,9 +15,13 @@ func verify() -> void:
 		quit(1)
 		return
 	print("The stroller and rollator each rolled on all four wheels in both directions.")
-	game.queue_free()
-	await process_frame
-	quit()
+	if not check_rollator_turn(game, aids) or not check_stroller_crossing(game, aids):
+		quit(1)
+		return
+	if not await check_dropped_kerb(game, aids):
+		quit(1)
+		return
+	game._finish_quit(false)
 
 func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 	var directions := [{}, {}]
@@ -25,9 +29,16 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 		if item.wheels.size() != 4:
 			printerr(item.actor.name, " needs four wheel pivots")
 			return false
+		var solid: bool = item.actor.find_child("Shopping bag", true, false) != null
 		for pivot: Node3D in item.wheels:
 			if pivot.find_children("Wheel dish *spoke*", "MeshInstance3D", false, false).size() != 5:
 				printerr(item.actor.name, " needs five spokes attached to each wheel pivot")
+				return false
+			var tyre := pivot.find_child("Tyre*", false, false) as MeshInstance3D
+			var finish := tyre.get_active_material(0) as ShaderMaterial if tyre != null else null
+			if finish == null or finish.get_shader_parameter("solid_wheel") != solid \
+					or pivot.has_node("Valve stem") == solid:
+				printerr(item.actor.name, " has the wrong tyre finish or valve placement")
 				return false
 		var x: float = item.actor.position.x
 		item.stretch = Vector2(x - .5, x + .5)
@@ -53,4 +64,120 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 		if directions[index].size() != 2:
 			printerr(aids[index].actor.name, " did not walk both ways")
 			return false
+	return true
+
+func check_stroller_crossing(game: Node3D, aids: Array[Dictionary]) -> bool:
+	var stroller: Dictionary = aids.filter(func(item: Dictionary) -> bool:
+		return String(item.actor.name).contains("pushchair"))[0]
+	var person: Node3D = stroller.actor
+	var crossing_x: float = game.tram.EAST
+	person.position.x = crossing_x - 9.2
+	person.position.z = 2.35
+	person.rotation.y = -PI * .5
+	stroller.direction = 1.0
+	stroller.stretch = Vector2(crossing_x - 9.2, crossing_x - 5.0)
+	game.ambulance.hide()
+	game.street_signals.phase = 3
+	var front_wheels: Array = stroller.wheels.duplicate()
+	front_wheels.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return person.to_local(a.global_position).z < person.to_local(b.global_position).z)
+	front_wheels.resize(2)
+	var first_ground := INF
+	var last_ground := -INF
+	var largest_error := 0.0
+	for tick in 170:
+		game._update_pedestrians(.05)
+		for wheel: Node3D in front_wheels:
+			var point := wheel.global_position
+			var ground: float = game._foot_height(point.x, point.z)
+			var radius := float(wheel.get_meta("radius")) * wheel.global_basis.y.length()
+			first_ground = minf(first_ground, ground)
+			last_ground = maxf(last_ground, ground)
+			largest_error = maxf(largest_error, absf(point.y - radius - ground))
+		if person.position.x >= crossing_x - 5.2:
+			break
+	if person.position.x < crossing_x - 5.2 or last_ground - first_ground < .03:
+		printerr("The stroller did not traverse both heights of the crossing: ", person.position, ", ", first_ground, ", ", last_ground)
+		return false
+	if largest_error > .01:
+		printerr("Stroller front wheel lost ground contact by %.3f m" % largest_error)
+		return false
+	print("Stroller front wheel maximum gap or penetration at the crossing: %.3f m" % largest_error)
+	return true
+
+func check_dropped_kerb(game: Node3D, aids: Array[Dictionary]) -> bool:
+	var stroller: Dictionary = aids.filter(func(item: Dictionary) -> bool:
+		return item.has("stroller"))[0]
+	var person: Node3D = stroller.actor
+	var driveway_x: float = game.WORKSHOP_PLOT.x + float(game.WORKSHOP_SHUTTER_X[0])
+	person.position = Vector3(driveway_x, game._foot_height(driveway_x, -44.4), -44.4)
+	person.rotation.y = PI
+	stroller.quay_route = true
+	stroller.direction = 1.0
+	stroller.stretch = Vector2(-44.4, -41.0)
+	game.traffic_data.clear()
+	var capture := "--capture-kerb" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
+	var camera: Camera3D
+	if capture:
+		camera = Camera3D.new()
+		game.add_child(camera)
+		camera.current = true
+		game.set_process(false)
+	var captured := false
+	var max_error := 0.0
+	for tick in 90:
+		game._update_pedestrians(.05)
+		for wheel: Node3D in stroller.wheels:
+			var center := wheel.global_position
+			var radius := float(wheel.get_meta("radius")) * wheel.global_basis.y.length()
+			max_error = maxf(max_error, absf(center.y - radius - game._foot_height(center.x, center.z)))
+		if capture and not captured and person.position.z >= -43.6:
+			camera.position = person.position + Vector3(3.0, 1.4, 2.6)
+			camera.look_at(person.position + Vector3(0, .45, .55))
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg(".cache/stroller-dropped-kerb.jpg")
+			captured = true
+		if person.position.z >= -41.2:
+			break
+	if person.position.z < -41.2 or max_error > .01:
+		printerr("The stroller did not clear the workshop kerb with wheel contact: ", person.position, ", ", max_error)
+		return false
+	print("Workshop dropped kerb maximum wheel contact error: %.3f m" % max_error)
+	return true
+
+func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
+	var rollator: Dictionary = aids.filter(func(item: Dictionary) -> bool:
+		return String(item.actor.name).contains("rollator"))[0]
+	var person: Node3D = rollator.actor
+	person.position.x = 22.0
+	person.rotation.y = PI * .5
+	rollator.direction = -1.0
+	rollator.stretch = Vector2(21.6, 23.0)
+	game.ambulance.hide()
+	var gait = person.get_meta("gait")
+	var grip: Vector3 = person.get_meta("aid_right_grip")
+	var wheel_offsets: Array[Vector3] = []
+	for wheel: Node3D in rollator.wheels:
+		wheel_offsets.append(person.to_local(wheel.global_position))
+	var turn_samples := 0
+	var max_grip_error := 0.0
+	for tick in 100:
+		var heading := person.rotation.y
+		game._update_pedestrians(.05)
+		if absf(angle_difference(heading, person.rotation.y)) > .01:
+			turn_samples += 1
+			for i in rollator.wheels.size():
+				var wheel: Node3D = rollator.wheels[i]
+				if wheel.global_position.distance_to(person.to_global(wheel_offsets[i])) > .002:
+					printerr("A rollator wheel drifted away from the turn")
+					return false
+			for i in 2:
+				var handle := grip * Vector3(-1 if i == 0 else 1, 1, 1)
+				max_grip_error = maxf(max_grip_error, gait.palms[i].global_position.distance_to(person.to_global(handle)))
+		if turn_samples > 0 and person.position.x > 22.2:
+			break
+	if turn_samples < 10 or person.position.x <= 22.2 or max_grip_error > .02:
+		printerr("Rollator turn incomplete, samples: ", turn_samples, ", x: ", person.position.x, ", grip error: ", max_grip_error)
+		return false
+	print("Rollator completed the pavement turn across %d turning frames (grip error %.3f m)." % [turn_samples, max_grip_error])
 	return true

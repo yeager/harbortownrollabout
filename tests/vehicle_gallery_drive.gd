@@ -361,9 +361,21 @@ func check_driving(game) -> void:
 			printerr("Unexpected model name in the vehicle menu: ", tile.text)
 			quit(1)
 			return
+	var road_indices := range(game.VEHICLE_NAMES_ALL.size())
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--vehicle="):
+			var index: int = game.VEHICLE_NAMES_ALL.find(argument.trim_prefix("--vehicle="))
+			if index < 0:
+				printerr("Unknown gallery vehicle ", argument)
+				quit(1)
+				return
+			road_indices = [index]
 	var thumbnails := {}
 	var atlas_image := preload("res://vehicles/menu_thumbnails.png").get_image()
 	var standalone_pictures := {
+		game.BUCKET_TRUCK: preload("res://vehicles/bucket_truck_thumbnail.png"),
+		game.POLICE_MOTORCYCLE: preload("res://vehicles/police_motorcycle_thumbnail.png"),
+		game.HOOKLIFT_TRUCK: preload("res://vehicles/hooklift_truck_thumbnail.png"),
 		game.SWEEPER: preload("res://vehicles/street_sweeper_thumbnail.png"),
 		game.PUMP_TRUCK: preload("res://vehicles/concrete_pump_thumbnail.png"),
 		game.TIMBER_TRUCK: preload("res://vehicles/timber_truck_thumbnail.png"),
@@ -380,6 +392,9 @@ func check_driving(game) -> void:
 		game.PETERBILD: preload("res://vehicles/peterbild_379_thumbnail.png"),
 		game.AIRSTRIM: preload("res://vehicles/airstrim_globetour_thumbnail.png"),
 		game.CHEVRAY_G20: preload("res://vehicles/chevray_g20_thumbnail.png"),
+		game.HEAVY_RECOVERY: preload("res://vehicles/heavy_recovery_thumbnail.png"),
+		game.PORSJE_917: preload("res://vehicles/porsje_917_thumbnail.png"),
+		game.MAYBAR: preload("res://vehicles/merseda_maybar_thumbnail.png"),
 		game.SYBERTRAK: preload("res://vehicles/teslo_sybertrak_thumbnail.png"),
 		game.PAVER: preload("res://vehicles/asphalt_paver_thumbnail.png"),
 		game.MIXER_TRUCK: preload("res://vehicles/concrete_mixer_thumbnail.png"),
@@ -388,11 +403,11 @@ func check_driving(game) -> void:
 		game.VACUUM_TRUCK: preload("res://vehicles/vacuum_truck_thumbnail.png"),
 		game.ROAD_MARKER: preload("res://vehicles/road_marker_thumbnail.png"),
 		game.ROAD_MILL: preload("res://vehicles/road_mill_thumbnail.png"),
-		game.BUCKET_TRUCK: preload("res://vehicles/bucket_truck_thumbnail.png"),
-		game.DOCTOR_SUV: preload("res://vehicles/doctor_suv_thumbnail.png"),
-		game.CONTAINER_TRUCK: preload("res://vehicles/container_truck_thumbnail.png"),
+		game.DOCTOR_CAR: preload("res://vehicles/doctor_suv_thumbnail.png"),
 	}
 	for tile: Button in game.vehicle_selector.get_children():
+		if road_indices.size() == 1 and tile.get_index() != road_indices[0]:
+			continue
 		var standalone := standalone_pictures.get(tile.get_index()) as Texture2D
 		if standalone:
 			if tile.icon != standalone or not standalone.get_image().get_used_rect().has_area():
@@ -411,24 +426,15 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		thumbnails[picture.region] = true
-	var road_indices := range(game.VEHICLE_NAMES_ALL.size())
-	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--vehicle="):
-			var index: int = game.VEHICLE_NAMES_ALL.find(argument.trim_prefix("--vehicle="))
-			if index < 0:
-				printerr("Unknown gallery vehicle ", argument)
-				quit(1)
-				return
-			road_indices = [index]
 	for index in road_indices:
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(index)
 		tile.pressed.emit()
 		game.start_button.pressed.emit()
-		if index == game.ELECTRIC_SEDAN and not check_teslo_roof(game):
+		if index == game.ELECTRIC_SEDAN and not (check_teslo_roof(game) and check_driver_clearance(game, tile.text)):
 			quit(1)
 			return
-		if tile.text == "Saav 97" and not check_saav_driver_clearance(game):
+		if index in [game.CLASSIC_FASTBACK, game.VOVLO_434, game.CLASSIC_CRUISER] and not check_driver_clearance(game, tile.text):
 			quit(1)
 			return
 		if index in game.MARKED_WORK_JOBS:
@@ -458,6 +464,12 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		if index == game.CHEVRAY_G20:
+			var speed_pointer := game.vehicle_model.find_child("G20 speedometer needle", true, false) as Node3D
+			var speed_face := game.vehicle_model.find_child("G20 speedometer face", true, false) as Node3D
+			if not speed_pointer or not speed_face or speed_pointer.global_position.distance_to(speed_face.global_position) > .05:
+				printerr("Chevray speedometer needle is detached from its dial")
+				quit(1)
+				return
 			var glass_parts: Array[Node] = game.vehicle_model.find_children("Headlamp lens*", "MeshInstance3D", true, false)
 			var filaments: Array[Node] = game.vehicle_model.find_children("Sealed beam filament*", "MeshInstance3D", true, false).filter(func(part: Node): return not String(part.name).begins_with("Sealed beam filament support"))
 			if glass_parts.size() != 2 or filaments.size() != 2:
@@ -560,9 +572,10 @@ func check_driving(game) -> void:
 			game.ambulance.transform = start
 			game.steering = 0.0
 		var expected_wheels: int = {
-			game.PUCH_DAKOTA: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
+			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
 			game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
-			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10, game.CONTAINER_TRUCK: 6,
+			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6,
+			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
 		}.get(index,4)
 		if game.player_wheels.size() != expected_wheels:
 			printerr("Incorrect rolling wheel count for ",tile.text,": ",game.player_wheels.size())
@@ -587,6 +600,9 @@ func check_driving(game) -> void:
 			printerr("Rolling gear moved while stationary on ", tile.text)
 			quit(1)
 			return
+		if index in [1, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and not check_driver_display(game, Vector3.ZERO, "Stopped"):
+			quit(1)
+			return
 		Input.action_press("ui_up")
 		Input.action_press("ui_right", .35)
 		var before_last_frame: Vector3
@@ -595,13 +611,16 @@ func check_driving(game) -> void:
 			if frame == 59:
 				forward_roll = wheel_bases(game.player_wheels)
 				forward_belt = track_group.offsets if track_group else Vector2.ZERO
-			if index == game.BULLDOZER or (index in [game.SNOWMOBILE, game.VOVLO_434] and frame == 59):
+			if index == game.BULLDOZER or (index in [1, game.SNOWMOBILE, game.VOVLO_434, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and frame == 59):
 				game._process(1.0 / 60.0)
 			else:
 				game._drive(1.0/60.0)
 		Input.action_release("ui_up")
 		Input.action_release("ui_right")
 		var forward_step: Vector3 = game.ambulance.global_position - before_last_frame
+		if index in [1, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and not check_driver_display(game, forward_step, "Forward"):
+			quit(1)
+			return
 		if index == game.SNOWMOBILE:
 			game._refresh_status()
 			if game.dash_speed.get_parent().name != "Instrument display" or game.speedometer_kmh <= 0 \
@@ -621,40 +640,6 @@ func check_driving(game) -> void:
 			var wheel: Node3D = game.cabin_wheel
 			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			assert(wheel.has_node("Patrol steering rim") and wheel.has_node("Patrol steering controls"))
-		if index == game.DOCTOR_SUV:
-			var wheel: Node3D = game.cabin_wheel
-			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
-			assert(wheel.has_node("Three-spoke steering rim") and wheel.has_node("Padded steering hub"))
-			for car: Node3D in [game.vehicle_model, game.parked_cars[index]]:
-				var rim := car.find_child("Three-spoke steering rim", true, false) as MeshInstance3D
-				var hub := car.find_child("Padded steering hub", true, false) as MeshInstance3D
-				var rim_finish := rim.get_active_material(0) as StandardMaterial3D
-				var hub_finish := hub.get_active_material(0) as StandardMaterial3D
-				assert(rim_finish.detail_enabled and rim_finish.detail_normal and rim_finish.uv2_triplanar)
-				assert(hub_finish.detail_enabled and hub_finish.roughness > rim_finish.roughness)
-			var rim := wheel.get_node("Three-spoke steering rim") as MeshInstance3D
-			var lower_dash := game.vehicle_model.find_child("Driver lower dashboard", true, false) as MeshInstance3D
-			var to_car: Transform3D = game.ambulance.global_transform.affine_inverse()
-			var trim_bounds: AABB = (to_car * lower_dash.global_transform) * lower_dash.get_aabb()
-			var steering_bounds: AABB = (to_car * rim.global_transform) * rim.get_aabb()
-			assert(steering_bounds.position.z - trim_bounds.end.z > .05)
-			var axis: Vector3 = wheel.global_basis * game.cabin_wheel_axis
-			assert(axis.dot(game.ambulance.global_basis.z) > .9 and axis.y > 0.0)
-			var original_avatar: bool = game.play_as_alma
-			for alma in [false, true]:
-				game.play_as_alma = alma
-				game._apply_player_appearance()
-				game._refresh_ui()
-				var arms: Array = game.road_driver.get_meta("arms")
-				for hand_index in arms.size():
-					var shoulder: Node3D = arms[hand_index]
-					var palm: Node3D = shoulder.get_node("Hand")
-					var grip := wheel.to_local(palm.to_global(game.PALM_GRIP))
-					assert(absf(grip.length() - .169) < .005)
-					assert(grip.x * shoulder.position.x < 0.0)
-			game.play_as_alma = original_avatar
-			game._apply_player_appearance()
-			game._refresh_ui()
 		if index == game.WHEEL_LOADER:
 			var wheel: Node3D = game.cabin_wheel
 			assert(not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
@@ -696,6 +681,15 @@ func check_driving(game) -> void:
 				printerr("Bulldozer speedometer did not match its actual movement")
 				quit(1)
 				return
+		if index == game.SWEEPER:
+			var wheel: Node3D = game.cabin_wheel
+			if wheel == null or wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
+					or not wheel.has_node("Steering wheel rim") \
+					or wheel.find_children("Steering wheel spoke*", "MeshInstance3D", false, false).size() != 3 \
+					or not game.vehicle_model.has_node("Steering column"):
+				printerr("The sweeper rim and spokes must turn around a fixed column")
+				quit(1)
+				return
 		if index == game.GULLWING:
 			var wheel: Node3D = game.cabin_wheel
 			if wheel == null or wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
@@ -706,9 +700,16 @@ func check_driving(game) -> void:
 				return
 		if index in [game.FOORD_T, game.WILLIS_JIP]:
 			var wheel: Node3D = game.cabin_wheel
+			var has_rotating_detail := false
+			if wheel != null:
+				if index == game.WILLIS_JIP:
+					has_rotating_detail = wheel.find_children("Steering wheel spoke*", "MeshInstance3D", false, false).size() == 3 \
+						and wheel.has_node("Steering wheel horn cap")
+				else:
+					has_rotating_detail = wheel.has_node("Steering wheel crossbar")
 			if wheel == null or wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis) \
-					or not wheel.has_node("Steering wheel rim") or not wheel.has_node("Steering wheel crossbar"):
-				printerr("Classic steering rim and crossbar must turn together on ", tile.text)
+					or not wheel.has_node("Steering wheel rim") or not has_rotating_detail:
+				printerr("Classic steering rim and wheel details must turn together on ", tile.text)
 				quit(1)
 				return
 			var seat_offset: Vector3 = game.road_driver_mount.to_local(wheel.global_position) - game.road_driver.position
@@ -947,7 +948,7 @@ func check_driving(game) -> void:
 				printerr("Quattro steering wheel must lean toward the dash and turn around its tilted axis")
 				quit(1)
 				return
-		if index in [2, game.TAXI, game.PUCH_DAKOTA, game.QUATTRO, game.GULLWING, game.FAMILY_ESTATE]:
+		if index in [2, game.TAXI, game.PUCH_DAKOTA, game.QUATTRO, game.GULLWING, game.FAMILY_ESTATE, game.CLASSIC_FASTBACK, game.CLASSIC_ESTATE, game.SPORT_SEDAN, game.CHEVRAY_G20]:
 			var displacement: Vector3 = game.ambulance.global_position - before_last_frame
 			var actual_kmh := Vector2(displacement.x, displacement.z).length() * 216.0
 			var actual_angle: float
@@ -965,10 +966,10 @@ func check_driving(game) -> void:
 				game.QUATTRO:
 					actual_angle = game.quattro_speed_needle.rotation.z
 					expected_angle = deg_to_rad(-252.0) * clampf(actual_kmh / 240.0, 0.0, 1.0)
-				game.GULLWING, game.FAMILY_ESTATE:
+				game.GULLWING, game.FAMILY_ESTATE, game.CLASSIC_FASTBACK, game.CLASSIC_ESTATE, game.SPORT_SEDAN, game.CHEVRAY_G20:
 					actual_angle = game.analog_speed_needle.rotation.z
-					var full_scale := 260.0 if index == game.FAMILY_ESTATE else 250.0
-					expected_angle = deg_to_rad(240.0) * clampf(actual_kmh / full_scale, 0.0, 1.0)
+					var full_scale: float = {game.FAMILY_ESTATE: 260.0, game.CLASSIC_FASTBACK: 200.0, game.CLASSIC_ESTATE: 200.0, game.SPORT_SEDAN: 280.0, game.CHEVRAY_G20: 160.0}.get(index, 250.0)
+					expected_angle = deg_to_rad({game.CLASSIC_ESTATE: -240.0, game.SPORT_SEDAN: -256.0, game.CHEVRAY_G20: 270.0}.get(index, 240.0)) * clampf(actual_kmh / full_scale, 0.0, 1.0)
 			if not is_equal_approx(actual_angle, expected_angle):
 				printerr("The speedometer did not follow actual motion on ", tile.text)
 				quit(1)
@@ -1116,10 +1117,36 @@ func check_driving(game) -> void:
 			printerr("Taxi dashboard speedometer did not return to zero")
 			quit(1)
 			return
-		if index == game.FAMILY_ESTATE and not is_zero_approx(game.analog_speed_needle.rotation.z):
-			printerr("Passaro's dashboard speed needle did not return to zero")
+		if index in [game.FAMILY_ESTATE, game.CLASSIC_ESTATE, game.SPORT_SEDAN, game.CHEVRAY_G20] and not is_zero_approx(game.analog_speed_needle.rotation.z):
+			printerr("Dashboard speed needle did not return to zero on ", tile.text)
 			quit(1)
 			return
+		if index == game.SPORT_SEDAN:
+			var idle_angle: float = game.e33_tachometer_needle.rotation_degrees.z
+			game._update_road_speed_needles(54.0 / 3.6)
+			var before_shift: float = game.e33_tachometer_needle.rotation_degrees.z
+			game._update_road_speed_needles(56.0 / 3.6)
+			var after_shift: float = game.e33_tachometer_needle.rotation_degrees.z
+			game._update_road_speed_needles(0.0)
+			if not is_equal_approx(idle_angle, -25.6) or before_shift >= after_shift \
+					or after_shift >= idle_angle or not is_equal_approx(game.e33_tachometer_needle.rotation_degrees.z, idle_angle):
+				printerr("E33 tachometer did not rise from idle, drop on upshift and return to idle")
+				quit(1)
+				return
+		if index == game.CLASSIC_ESTATE:
+			var previous_time_mode: int = game.time_mode
+			var previous_day_phase: float = game.day_phase
+			game.time_mode = 2
+			game.day_phase = 6.5 / 24.0
+			game._update_daylight(0.0)
+			if not is_equal_approx(game.estate_clock_hour.rotation.z, -18.5 * TAU / 12.0) \
+					or not is_equal_approx(game.estate_clock_minute.rotation.z, -PI):
+				printerr("Volva 241 dashboard clock did not show 18:30")
+				quit(1)
+				return
+			game.time_mode = previous_time_mode
+			game.day_phase = previous_day_phase
+			game._update_daylight(0.0)
 		if index in [game.DAM_PICKUP, game.ELECTRIC_SEDAN, game.MULTUM, game.FAMILY_ESTATE, game.GULLWING]:
 			var brake: StandardMaterial3D = game.player_brake_lens
 			var reverse: StandardMaterial3D = game.reverse_lens
@@ -1207,12 +1234,15 @@ func check_driving(game) -> void:
 			if frame == 59:
 				reverse_roll = wheel_bases(game.player_wheels)
 				reverse_belt = track_group.offsets if track_group else Vector2.ZERO
-			if index == game.VOVLO_434 and frame == 59:
+			if index in [1, game.VOVLO_434, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and frame == 59:
 				game._process(1.0/60.0)
 			else:
 				game._drive(1.0/60.0)
 		Input.action_release("ui_down")
 		var reverse_step: Vector3 = game.ambulance.global_position - before_reverse_frame
+		if index in [1, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and not check_driver_display(game, reverse_step, "Reversing"):
+			quit(1)
+			return
 		if index == game.VOVLO_434 and not check_vovlo_speed_needle(game, Vector2(reverse_step.x, reverse_step.z).length() * 60.0):
 			quit(1)
 			return
@@ -1233,11 +1263,12 @@ func check_driving(game) -> void:
 				printerr("Taxi dashboard speedometer did not follow reversing speed")
 				quit(1)
 				return
-		if index == game.FAMILY_ESTATE:
+		if index in [game.FAMILY_ESTATE, game.CLASSIC_FASTBACK, game.CLASSIC_ESTATE, game.SPORT_SEDAN, game.CHEVRAY_G20]:
 			var reverse_kmh := Vector2(reverse_step.x, reverse_step.z).length() * 216.0
-			var expected_reverse_angle := deg_to_rad(240.0) * (reverse_kmh / 260.0)
+			var full_scale: float = {game.FAMILY_ESTATE: 260.0, game.SPORT_SEDAN: 280.0, game.CHEVRAY_G20: 160.0}.get(index, 200.0)
+			var expected_reverse_angle := deg_to_rad({game.CLASSIC_ESTATE: -240.0, game.SPORT_SEDAN: -256.0, game.CHEVRAY_G20: 270.0}.get(index, 240.0)) * (reverse_kmh / full_scale)
 			if reverse_kmh <= 0.0 or not is_equal_approx(game.analog_speed_needle.rotation.z, expected_reverse_angle):
-				printerr("Passaro's dashboard needle did not show its speed while reversing")
+				printerr("Dashboard needle did not show reversing speed on ", tile.text)
 				quit(1)
 				return
 		if has_paired_reverse_lenses and game.reverse_lens.emission_energy_multiplier < 1.99:
@@ -1301,17 +1332,66 @@ func check_driving(game) -> void:
 					printerr("Driver camera must hide the seated player on ", tile.text, " for ", character)
 					quit(1)
 					return
-				if index == game.DOCTOR_SUV:
-					assert(game.doctor_speed_projection.visible)
-					assert(game.doctor_speed_projection.text == game.dash_speed.text)
+				if index in [game.FOORD_T, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK]:
+					var model := "Foord" if index == game.FOORD_T else "Ladder" if index == game.LADDER_TRUCK else "Mixer"
+					var eye: Vector3 = game.ambulance.to_local(game.camera.global_position)
+					var wheel: Vector3 = game.ambulance.to_local(game.cabin_wheel.global_position)
+					if absf(eye.x - wheel.x) > .02 or eye.y <= wheel.y or eye.z <= wheel.z:
+						printerr(model, " driver view is not behind the wheel for ", character)
+						quit(1)
+						return
+					var car: Node3D = game.ambulance
+					var inverse := car.global_transform.affine_inverse()
+					if index == game.LADDER_TRUCK:
+						var roof := game.vehicle_model.find_child("Cab roof", true, false) as MeshInstance3D
+						var roof_bounds := (inverse * roof.global_transform) * roof.get_aabb()
+						for part_name in ["Face", "Hair", "SummerCap"]:
+							var part := game.road_driver.find_child(part_name, true, false) as MeshInstance3D
+							if not part or not part.visible:
+								continue
+							var head_bounds := (inverse * part.global_transform) * part.get_aabb()
+							if head_bounds.end.y >= roof_bounds.position.y:
+								printerr("Ladder driver touches the roof for ", character, " at ", part_name)
+								quit(1)
+								return
+					var floor_mesh := game.vehicle_model.find_child("Floor pan" if index == game.FOORD_T else "Construction truck footwell mat", true, false) as MeshInstance3D
+					var floor_bounds := (inverse * floor_mesh.global_transform) * floor_mesh.get_aabb()
+					var legs: Node3D = game.road_driver.get_node(model + " " + character + " legs")
+					for boot_name in ["Left boot", "Right boot"]:
+						var boot := legs.get_node(boot_name) as MeshInstance3D
+						var bounds := (inverse * boot.global_transform) * boot.get_aabb()
+						if absf(bounds.position.y - floor_bounds.end.y) > .005 or bounds.position.z < floor_bounds.position.z:
+							printerr(model, " driver boots are off the floor for ", character)
+							quit(1)
+							return
 				game.camera_button.pressed.emit()
 				if game.cockpit_view or not game.road_driver.is_visible_in_tree() \
 						or not is_equal_approx(game.road_driver.scale.y, driver_scale):
 					printerr("Exterior camera must restore the seated player on ", tile.text, " for ", character)
 					quit(1)
 					return
-				if index == game.DOCTOR_SUV:
-					assert(not game.doctor_speed_projection.visible)
+				if index == game.SNOWMOBILE:
+					var car: Node3D = game.ambulance
+					var inverse := car.global_transform.affine_inverse()
+					var bar := game.vehicle_model.find_child("Running board traction bar", true, false) as MeshInstance3D
+					var tread := (inverse * bar.global_transform) * bar.get_aabb()
+					var legs := game.road_driver.get_node("AlmaSledLegs" if alma else "AxelSledLegs") as Node3D
+					for boot: MeshInstance3D in legs.find_children("* boot", "MeshInstance3D", true, false):
+						var sole := (inverse * boot.global_transform) * boot.get_aabb()
+						if absf(sole.position.y - tread.end.y) > .005:
+							printerr("Snowmobile boots must reach the running board for ", character)
+							quit(1)
+							return
+					var arms: Array = game.road_driver.get_meta("arms")
+					for arm_index in arms.size():
+						var shoulder := arms[arm_index] as Node3D
+						var hand := shoulder.get_node("Hand") as Node3D
+						var grip: Vector3 = game.cabin_wheel.to_global(game.driver_control_grip_points[arm_index])
+						if hand.to_global(game.PALM_GRIP).distance_to(grip) > .005 \
+								or shoulder.global_position.distance_to(hand.global_position) > .74 * driver_scale + .015:
+							printerr("Snowmobile handlebar is outside a comfortable reach for ", character)
+							quit(1)
+							return
 			game.play_as_alma = previous_alma
 			game._refresh_ui()
 		if index == game.GULLWING:
@@ -1329,6 +1409,9 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 	print("Checked ",road_indices.size()," road vehicles that started, moved, steered, braked and reversed from the picture menu.")
+	if road_indices.size() == 1:
+		game._finish_quit(false)
+		return
 	for extra in game.EXTRA_GALLERY_NAMES.size():
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + extra)
@@ -1350,7 +1433,7 @@ func check_driving(game) -> void:
 		match extra:
 			0: operator = game.excavator_operator.get_node_or_null("Driver")
 			1:
-				var cab: Node = game.tram.find_child("TramDriver", true, false)
+				var cab: Node = game.tram.sections[0].find_child("TramDriver", true, false)
 				if cab != null:
 					operator = cab.get_node_or_null("Driver")
 			2: operator = game.skipper
@@ -1447,6 +1530,27 @@ func check_driving(game) -> void:
 	game._finish_quit(false)
 
 
+func check_driver_display(game: Node, displacement: Vector3, direction: String) -> bool:
+	game._refresh_status()
+	var kmh := roundi(Vector2(displacement.x, displacement.z).length() * 216.0)
+	var direction_matches: bool = game.vehicle_index in [game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] \
+		or (game.dash_direction and game.dash_direction.text == direction)
+	if not game.dash_speed or game.dash_speed.text != game.tr("%d km/h") % kmh or not direction_matches:
+		printerr("Dashboard on ", game.VEHICLE_NAMES_ALL[game.vehicle_index], " did not show ", kmh, " km/h in state ", direction)
+		return false
+	if game.vehicle_index == game.CONTINENTALE:
+		if not game.continentale_cluster_speed or game.continentale_cluster_speed.text != game.dash_speed.text:
+			printerr("Bentli instrument cluster did not show ", kmh, " km/h")
+			return false
+	if game.vehicle_index == 1:
+		var fill: float = minf(Vector2(displacement.x, displacement.z).length() * 216.0 / 240.0, 1.0)
+		if game.patrol_speed_fill.visible != (fill > .001) \
+				or not is_equal_approx(game.patrol_speed_fill.scale.x, maxf(fill, .001)):
+			printerr("Patrol instrument scale did not follow measured speed")
+			return false
+	return true
+
+
 func check_teslo_roof(game: Node) -> bool:
 	var cabin := game.vehicle_model.find_child("Cabin", true, false) as MeshInstance3D
 	if not cabin:
@@ -1473,19 +1577,43 @@ func check_teslo_roof(game: Node) -> bool:
 	return true
 
 
-func check_saav_driver_clearance(game: Node) -> bool:
-	var cabin := game.vehicle_model.find_child("Cabin", true, false) as MeshInstance3D
+func check_driver_clearance(game: Node, vehicle_name: String) -> bool:
+	var cabin_name: String = {game.VOVLO_434: "Painted hatchback cabin",
+		game.CLASSIC_CRUISER: "Ivory hardtop"}.get(game.vehicle_index, "Cabin")
+	var cabin := game.vehicle_model.find_child(cabin_name, true, false) as MeshInstance3D
 	var hair := game.road_driver.get_node_or_null("Hair") as MeshInstance3D
 	if not cabin or not hair or not hair.is_visible_in_tree():
-		printerr("Saav 97 must have a visible driver inside the cabin")
+		printerr(vehicle_name, " must have a visible driver inside the cabin")
 		return false
+	var wheel := game.cabin_wheel as Node3D
+	if not wheel:
+		printerr(vehicle_name, " must have a functional steering pivot")
+		return false
+	var driver_hips: Vector3 = game.ambulance.to_local(game.road_driver.to_global(Vector3(0, .66, 0)))
+	var hub: Vector3 = game.ambulance.to_local(wheel.global_position)
+	if absf(hub.x - driver_hips.x) > .035 or hub.x >= 0.0 \
+			or driver_hips.z - hub.z < .25 or driver_hips.z - hub.z > .46:
+		printerr(vehicle_name, " steering must be ahead of the left-hand driver")
+		return false
+	if game.vehicle_index == game.VOVLO_434:
+		var previous_pedal_x := -INF
+		for label in ["Clutch", "Brake", "Accelerator"]:
+			var pedal := game.vehicle_model.find_child(label + " pedal pad", true, false) as MeshInstance3D
+			if not pedal:
+				printerr("Vovlo 434 driver pedal missing: ", label)
+				return false
+			var x: float = game.ambulance.to_local(pedal.global_position).x
+			if x <= previous_pedal_x or x >= 0.0:
+				printerr("Vovlo 434 pedals must run clutch, brake, accelerator on the driver's side")
+				return false
+			previous_pedal_x = x
 	var head := (cabin.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
 	var crown := Vector3(head.get_center().x, head.end.y, head.get_center().z)
 	var faces := cabin.mesh.get_faces()
 	for i in range(0, faces.size(), 3):
 		if Geometry3D.ray_intersects_triangle(crown, Vector3.UP, faces[i], faces[i + 1], faces[i + 2]) != null:
 			return true
-	printerr("The Saav 97 driver's head must sit below the roof surface")
+	printerr(vehicle_name, " driver's head must sit below the roof surface")
 	return false
 
 

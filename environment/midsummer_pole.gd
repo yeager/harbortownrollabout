@@ -3,11 +3,16 @@ extends Node3D
 var foliage := SurfaceTool.new()
 var rng := RandomNumberGenerator.new()
 var obstacle: AABB
+var obstacle_index: int
 var wreaths: Array[MeshInstance3D] = []
+var wreath_wind_time := INF
+var wreath_wind_angle := INF
 
 func _ready() -> void:
 	hide()
 	obstacle = AABB(position - Vector3(.19,0,.19), Vector3(.38,7.4,.38))
+	obstacle_index = get_parent().roadside_solids.size()
+	get_parent().roadside_solids.append(AABB())
 	rng.seed = 624
 	foliage.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := Vector3.UP * 7.4
@@ -61,11 +66,16 @@ func add_foliage(finish: StandardMaterial3D) -> MeshInstance3D:
 	return leaves
 
 func move_wreaths(time: float, wind_angle: float) -> void:
-	if not visible: return
+	if not visible or (time == wreath_wind_time and wind_angle == wreath_wind_angle):
+		return
+	wreath_wind_time = time
+	wreath_wind_angle = wind_angle
+	var side := sin(wind_angle)
+	var forward := cos(wind_angle)
 	for index in wreaths.size():
 		var sway := .065 * sin(time*1.7 + index*.65)
-		wreaths[index].rotation.x = sway * sin(wind_angle)
-		wreaths[index].rotation.z = sway * cos(wind_angle)
+		var wreath := wreaths[index]
+		wreath.rotation = Vector3(sway * side, wreath.rotation.y, sway * forward)
 
 func beam(a: Vector3,b: Vector3,radius: float) -> void:
 	var core := CylinderMesh.new()
@@ -148,5 +158,4 @@ func diamond(a: Vector3,b: Vector3,c: Vector3,d: Vector3,tint: Color) -> void:
 func set_summer(active: bool) -> void:
 	if visible == active: return
 	visible = active
-	if active: get_parent().roadside_solids.append(obstacle)
-	else: get_parent().roadside_solids.erase(obstacle)
+	get_parent().replace_roadside_solid(obstacle_index, obstacle if active else AABB())

@@ -15,11 +15,17 @@ const CONCRETE := Color("#9b9890")
 const STEEL := Color("#596366")
 const CYCLE := 40.0
 const POUR_END := 21.0
+const FRESH_CONCRETE_DENSITY := 2400.0
+const FRESH_CONCRETE_DEPTH := .10
+const FRESH_CONCRETE_LENGTH := 8.8
+const FRESH_CONCRETE_EDGE := -20.5
 
 var city: Node3D
 var mixer: Node3D
 var reverse_warning: AudioStreamPlayer3D
 var wet_slab: MeshInstance3D
+var supplied_concrete_kg := 0.0
+var worker_reflector: ShaderMaterial
 var pour_complete := AudioStreamPlayer3D.new()
 var cycle_time := 9.0
 var mixer_bounds_index: int
@@ -201,10 +207,20 @@ func _update_delivery(delta: float) -> void:
 	var discharging := cycle_time >= 10.0 and cycle_time < POUR_END
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y
 	mixer.update_mixer(delta, _chute_opening(cycle_time), discharging, travel, surface_y)
-	city.building_bounds[mixer_bounds_index] = _mixer_bounds(cycle_time)
-	var poured_width := lerpf(2.8,6.6,smoothstep(10.0,POUR_END,cycle_time))
-	wet_slab.scale.x = poured_width
-	wet_slab.position.x = -18.5 + poured_width*.5 - 2.0
+	city.replace_building_bound(mixer_bounds_index, _mixer_bounds(cycle_time))
+	_update_foundation_fill()
+
+func set_foundation_supply(kg: float) -> void:
+	if not is_equal_approx(supplied_concrete_kg, kg):
+		supplied_concrete_kg = kg
+		_update_foundation_fill()
+
+func _update_foundation_fill() -> void:
+	var automatic_width := lerpf(2.8, 6.6, smoothstep(10.0, POUR_END, cycle_time))
+	var added_width := supplied_concrete_kg / (FRESH_CONCRETE_DENSITY * FRESH_CONCRETE_LENGTH * FRESH_CONCRETE_DEPTH)
+	wet_slab.scale.x = automatic_width + added_width
+	# Extend into the unfilled strip on the other side of the automatic pour.
+	wet_slab.position.x = FRESH_CONCRETE_EDGE + (automatic_width - added_width) * .5
 
 func _plot(at: Vector3, phase: int) -> void:
 	var slab_top := .40 if phase else .20
@@ -221,7 +237,7 @@ func _plot(at: Vector3, phase: int) -> void:
 		for i in range(23):
 			bars.append(Transform3D(Basis().scaled(Vector3(9.6,.026,.034)), at+Vector3(0,.244,-4.4+i*.40)))
 		_batch("Rebar grid", bars, Color("#774939"))
-		wet_slab = _box("Fresh concrete", Vector3(1,.10,8.8),at+Vector3(-3.4,.235,0),Color("#85827b"))
+		wet_slab = _box("Fresh concrete", Vector3(1,FRESH_CONCRETE_DEPTH,FRESH_CONCRETE_LENGTH),at+Vector3(-3.4,.235,0),Color("#85827b"))
 		return
 	var eave := 3.25
 	var tall := phase == 2
@@ -267,6 +283,8 @@ func _plot(at: Vector3, phase: int) -> void:
 		_box("Scaffold standard",Vector3(.095,3.7,.095),Vector3(x,1.85,8.34),STEEL)
 	for height in [.6,2.4,3.48]:
 		_box("Scaffold rail",Vector3(10.2,.072,.074),Vector3(18,height,8.34),STEEL)
+	# Keep the collision on the rail line. The raised deck leaves the ground clear.
+	_wall(Vector3(18,.9,8.34), Vector3(10.2,1.8,.095))
 	_box("Scaffold deck",Vector3(10.0,.12,.76),Vector3(18,2.36,8.70),FORM)
 	_beam("Scaffold side brace",Vector3(13,.35,8.34),Vector3(16.3,3.48,8.34),.072,STEEL)
 
@@ -279,7 +297,11 @@ func _worker(at: Vector2, yaw: float, colour: Color) -> void:
 	feet.y = city._foot_height(feet.x, feet.z)
 	person.global_position = feet
 	person.rotation.y = yaw
+	if worker_reflector == null:
+		worker_reflector = ShaderMaterial.new()
+		worker_reflector.shader = preload("res://characters/jacket_reflector.gdshader")
 	var reflective := Color("#e7ede6")
+	var sleeves: Material = city._material(Color("#303d4b"), .92, false, "cotton_jersey")
 	var waist_band := MeshInstance3D.new()
 	waist_band.name = "Reflective waist band"
 	var waist_shape := CylinderMesh.new()
@@ -288,7 +310,7 @@ func _worker(at: Vector2, yaw: float, colour: Color) -> void:
 	waist_shape.height = .035
 	waist_shape.radial_segments = 24
 	waist_band.mesh = waist_shape
-	waist_band.material_override = city._material(reflective)
+	waist_band.material_override = worker_reflector
 	waist_band.position = Vector3(0,1.115,-.009)
 	waist_band.scale.z = .76
 	person.add_child(waist_band)
@@ -297,7 +319,10 @@ func _worker(at: Vector2, yaw: float, colour: Color) -> void:
 			var strip := _box("Reflective shoulder strip", Vector3(.029,.247,.018),
 				Vector3(side*.096,1.249,face*.137),reflective,person)
 			strip.rotation.z = side*.12
-		person.get_meta("arms")[0 if side < 0 else 1].rotation.x = .18 + .19 * float((worker_index + side + 1) % 3)
+			strip.material_override = worker_reflector
+		var arm: Node3D = person.get_meta("arms")[0 if side < 0 else 1]
+		(arm.get_child(0) as MeshInstance3D).material_override = sleeves
+		arm.rotation.x = .18 + .19 * float((worker_index + side + 1) % 3)
 	_worker_helmet(person, Color("#ffe05d") if worker_index % 3 != 1 else Color("#fffaf0"))
 
 func _worker_helmet(person: Node3D, colour: Color) -> void:

@@ -112,7 +112,7 @@ func build(town: Node3D) -> void:
 	_display("Viggen", Vector3(28.5,0,-2.4), -.21, Aircraft.VIGGEN, Color("#617055"), Color("#d6b952"))
 	_display("Draken", Vector3(28.0,0,10.7), .21, Aircraft.DRAKEN, Color("#285990"), Color("#f2cc5c"))
 	_display("P-51 Mustang", Vector3(-11.4,0,-2.1), -.15, Aircraft.MUSTANG, Color("#c3c9c9"), Color("#3879b3"))
-	_display("Mosquito", Vector3(11.1,0,-1.8), .09, Aircraft.MOSQUITO, Color("#6f8d9d"), Color("#b94131"))
+	_display("Mosquito", Vector3(11.1,0,-1.8), .83, Aircraft.MOSQUITO, Color("#6f8d9d"), Color("#b94131"))
 	_display("P-47 Thunderbolt", Vector3(-11.2,0,10.1), -.06, Aircraft.THUNDERBOLT, Color("#9da7a7"), Color("#d7503b"))
 	_display("Hawker Hurricane", Vector3(11.2,0,10.1), .13, Aircraft.HURRICANE, Color("#645e40"), Color("#c4a867"))
 	_display("Spitfire", Vector3(-7.0,6.2,1.4), -.74, Aircraft.SPITFIRE, Color("#607657"), Color("#d6bd68"))
@@ -189,11 +189,12 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			[Vector3(-.49,.44,.46),Vector3(.16,.40,.41),Vector3(1.30,.30,.26),Vector3(2.55,.15,.08)], body)
 	_loft("Canopy", plane, canopy, canopy_profile, glass)
 	var wing := _wing_profile(kind)
+	var wing_height := body_y - (.58 if transport else .22)
 	for side in [-1,1]:
 		var wing_outline := PackedVector2Array()
 		for point: Vector2 in wing:
 			wing_outline.append(Vector2(side*point.x, point.y))
-		var wing_panel := _plate("Tapered wing", wing_outline, .22, Vector3(0,body_y-.22,0), body, plane)
+		var wing_panel := _plate("Tapered wing", wing_outline, .22, Vector3(0,wing_height,0), body, plane)
 		if not elevated:
 			var bounds := wing_panel.global_transform * wing_panel.get_aabb()
 			bounds = bounds.expand(Vector3(bounds.position.x, global_position.y-.15, bounds.position.z))
@@ -210,12 +211,19 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			var stab := PackedVector2Array([Vector2(0,-.56),Vector2(side*1.92,.18),Vector2(side*2.11,.54),Vector2(0,.76)])
 			_plate("Tailplane", stab, .14, Vector3(0,body_y+.06,3.28), body, plane)
 		var mark_z := 1.35 if kind in [Aircraft.DRAKEN,Aircraft.VIGGEN] else .14
-		_disc("Exhibit roundel", Vector3(side*3.56,body_y-.096,mark_z), .42,.016,bright,plane)
-		_disc("Roundel centre", Vector3(side*3.56,body_y-.083,mark_z), .28,.014,dark,plane)
+		_disc("Exhibit roundel", Vector3(side*3.56,wing_height+.124,mark_z), .42,.016,bright,plane)
+		_disc("Roundel centre", Vector3(side*3.56,wing_height+.137,mark_z), .28,.014,dark,plane)
 		if transport:
 			for window in 8:
-				var cabin_window := city._make_box("Passenger window", Vector3(.07,.19,.24),
-					Vector3(side*.88,body_y+.10,-2.21+window*.49), Color("#3d5662"), false, plane) as MeshInstance3D
+				var window_z := -2.21 + window * .49
+				var skin_start := _fuselage_half_width(stations, window_z - .14)
+				var skin_end := _fuselage_half_width(stations, window_z + .14)
+				var frame := city._make_box("Passenger window surround", Vector3(.045,.23,.28),
+					Vector3(side * (maxf(skin_start, skin_end) + .002), body_y + .10, window_z),
+					steel, false, plane) as MeshInstance3D
+				var window_center: Vector3 = frame.position + Vector3.RIGHT * side * .024
+				var cabin_window := city._make_box("Passenger window", Vector3(.012,.19,.24),
+					window_center, Color("#3d5662"), false, plane) as MeshInstance3D
 				cabin_window.material_override = glass
 	var fin_mount := Node3D.new()
 	fin_mount.position = Vector3(0,body_y+.13,2.56)
@@ -261,7 +269,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 		var blade_count := 4 if kind in [Aircraft.MUSTANG, Aircraft.THUNDERBOLT, Aircraft.TEMPEST] else 3
 		for x: float in engine_x:
 			if transport:
-				var nacelle := Vector3(x, body_y - .13, -.65)
+				var nacelle := Vector3(x, wing_height + .18, -.65)
 				_loft("Radial engine cowling", plane, nacelle,
 					[Vector3(-1.87,.62,.60),Vector3(-1.65,.71,.68),Vector3(-.56,.70,.65),Vector3(.73,.39,.29),Vector3(1.40,.12,.14)], body)
 				var engine_face := _disc("Radial engine face", nacelle + Vector3.FORWARD * 1.88, .52, .07, dark, plane)
@@ -269,7 +277,7 @@ func _display(title: String, at: Vector3, yaw: float, kind: Aircraft, paint: Col
 			elif twin_prop:
 				_loft("Inline engine nacelle", plane, Vector3(x,body_y-.13,-.65),
 					[Vector3(-2.0,.29,.31),Vector3(-1.66,.43,.56),Vector3(-.54,.49,.57),Vector3(.72,.35,.32),Vector3(1.40,.12,.14)], body)
-			var origin := Vector3(x,body_y,-2.75 if twin_prop else -4.45)
+			var origin := Vector3(x, wing_height + .18 if transport else body_y, -2.75 if twin_prop else -4.45)
 			var spinner := _disc("Propeller spinner", origin, .26,.39,bright,plane)
 			spinner.rotation.x = PI*.5
 			for blade in blade_count:
@@ -335,6 +343,14 @@ func _wing_profile(kind: Aircraft) -> Array[Vector2]:
 			return [Vector2(0,-1.68),Vector2(2.2,-1.55),Vector2(5.87,-.61),Vector2(6.06,-.10),Vector2(5.89,.38),Vector2(2.20,1.17),Vector2(0,1.54)]
 		_:
 			return [Vector2(0,-1.53),Vector2(2.15,-1.23),Vector2(5.38,-.68),Vector2(5.64,-.47),Vector2(5.57,.39),Vector2(2.31,1.17),Vector2(0,1.34)]
+
+func _fuselage_half_width(profile: Array, z: float) -> float:
+	for index in range(profile.size() - 1):
+		var front: Vector3 = profile[index]
+		var rear: Vector3 = profile[index + 1]
+		if z <= rear.x:
+			return lerpf(front.y, rear.y, clampf(inverse_lerp(front.x, rear.x, z), 0.0, 1.0))
+	return profile.back().y
 
 func _loft(title: String, parent: Node3D, center: Vector3, profile: Array, finish: Material) -> void:
 	const SIDES := 20

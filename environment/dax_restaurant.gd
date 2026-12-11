@@ -34,12 +34,14 @@ var ad_glow: StandardMaterial3D
 var burger_neon: Array[StandardMaterial3D] = []
 var burger_light: OmniLight3D
 
-func build(world: Node3D) -> void:
+func build(world: Node3D, road_edge_z: float) -> void:
 	city = world
 	name = "Dax restaurant"
 	position = LOCATION
+	var lane_front := road_edge_z - LOCATION.z
+	var lane_back := REAR_LANE_Z + REAR_LANE_WIDTH * .5
 	for x in [-LANE_OFFSET, LANE_OFFSET]:
-		_asphalt(Vector2(LANE_WIDTH, 33.25), Vector2(x, -.875))
+		_asphalt(Vector2(LANE_WIDTH, lane_back - lane_front), Vector2(x, (lane_back + lane_front) * .5))
 	_asphalt(Vector2(2 * LANE_OFFSET - LANE_WIDTH, REAR_LANE_WIDTH), Vector2(0, REAR_LANE_Z))
 	_asphalt(Vector2(14.5, 11), Vector2(0, 21.25))
 	for x in [-5.6, -2.8, 0.0, 2.8, 5.6]:
@@ -52,7 +54,10 @@ func build(world: Node3D) -> void:
 		var stripe := _box("Drive-through stop line", Vector3(4.5, .014, .22), stop + Vector3(0, .023, 0), PAINT)
 		stripe.rotation.y = PI / 2 if stop == PICKUP else 0.0
 
-	var terrace: MeshInstance3D = city._make_driving_surface("Dax terrace", Vector3(16, .13, 5.6), Vector3(0, -.018, -9.4), Color.WHITE, false, self)
+	var terrace_front := lane_front + 2.8
+	var terrace_back := -6.6
+	var terrace: MeshInstance3D = city._make_driving_surface("Dax terrace", Vector3(16, .13, terrace_back - terrace_front),
+		Vector3(0, -.018, (terrace_back + terrace_front) * .5), Color.WHITE, false, self)
 	terrace.material_override = city.sidewalk_finish
 	_box("Dining floor", Vector3(15.94, .22, 12.92), Vector3(0, .10, 0), CREAM)
 	_box("Flat roof", Vector3(16.8, .38, 13.85), Vector3(0, 3.92, 0), DARK)

@@ -218,7 +218,51 @@ func check_gait() -> void:
 		quit(1)
 		return
 	print("Footsteps varied on pavement and snow and grew louder on the transition to running.")
+	if not check_quay_stairs(game, player):
+		quit(1)
+		return
 	game._finish_quit()
+
+func check_quay_stairs(game: Node, player: Node3D) -> bool:
+	const LAST_TREAD_HEIGHT := -.45
+	var z: float = game.FLOATING_DOCK_ACCESS_Z
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		var gait = player.get_meta("gait")
+		var touched_last_tread := false
+		# A footstep need not land on every tread. Vary where the walk begins.
+		for approach_x: float in [88.80, 89.05, 89.30]:
+			player.position = Vector3(approach_x, game._foot_height(approach_x, z), z)
+			player.rotation.y = PI * .5
+			game.walking_velocity = Vector3.ZERO
+			gait.phase = 0.0
+			game._animate_steps(player, 0.0, 1.0 / 60.0)
+			var reached_speed := false
+			Input.action_press("ui_up")
+			for frame in 340:
+				game._walk(1.0 / 120.0)
+				reached_speed = reached_speed or absf(game.walking_velocity.x) >= game.Gait.WALK_SPEED - .01
+				for side in 2:
+					if fposmod(gait.phase + side * .5, 1.0) >= gait.STANCE:
+						continue
+					var shoe: Node3D = gait.shoes[side]
+					for sole_z: float in [-.155, .075]:
+						var sole := shoe.to_global(Vector3(0, -gait.SOLE_HEIGHT, sole_z))
+						var surface: float = game._pier_height(sole.x, sole.z)
+						if is_equal_approx(surface, LAST_TREAD_HEIGHT) and absf(sole.y - surface) < .003:
+							touched_last_tread = true
+				if player.position.x < 86.0:
+					break
+			Input.action_release("ui_up")
+			if not reached_speed or not is_equal_approx(player.position.y, -.505):
+				printerr("The player did not walk at full speed down to the pontoon: ", player.position, ", Alma=", alma)
+				return false
+		if not touched_last_tread:
+			printerr("No planted sole on the last quay tread in three approaches, Alma=", alma)
+			return false
+	print("Axel and Alma made sole contact on the final quay tread at full walking speed and reached the pontoon.")
+	return true
 
 func check_footsteps(game, player: Node3D) -> bool:
 	player.position = Vector3(28, game._foot_height(28, 0), 0)

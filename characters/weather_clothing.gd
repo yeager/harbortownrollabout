@@ -83,12 +83,19 @@ func update(season: int, intensity: Vector2) -> void:
 		else:
 			garments.remove_at(index)
 
+func set_helmet(layers: Node3D, wearing: bool) -> void:
+	if layers.get_meta("wearing_helmet", false) == wearing:
+		return
+	layers.set_meta("wearing_helmet", wearing)
+	_dress(layers, current)
+
 func _dress(layers: Node3D, outfit: int) -> void:
+	var wearing_helmet: bool = layers.get_meta("wearing_helmet", false)
 	if layers.has_meta("summer_cap"):
-		layers.get_meta("summer_cap").visible = outfit not in [Outfit.WINTER, Outfit.RAIN, Outfit.SLUSH]
+		layers.get_meta("summer_cap").visible = not wearing_helmet and outfit not in [Outfit.WINTER, Outfit.RAIN, Outfit.SLUSH]
 	layers.get_node("Scarf").visible = outfit in [Outfit.SCARF, Outfit.WINTER, Outfit.SLUSH]
-	layers.get_node("Knit cap").visible = outfit == Outfit.WINTER
-	layers.get_node("Rain hat").visible = outfit in [Outfit.RAIN, Outfit.SLUSH]
+	layers.get_node("Knit cap").visible = not wearing_helmet and outfit == Outfit.WINTER
+	layers.get_node("Rain hat").visible = not wearing_helmet and outfit in [Outfit.RAIN, Outfit.SLUSH]
 	layers.get_node("Storm collar").visible = outfit in [Outfit.RAIN, Outfit.SLUSH]
 
 func _fabric(colour: Color, roughness: float, fabric: String) -> StandardMaterial3D:

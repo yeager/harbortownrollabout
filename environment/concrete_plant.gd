@@ -36,10 +36,15 @@ func build(town: Node3D, road_edge_z: float) -> void:
 	position = SITE
 	city.add_child(self)
 	var front_edge := road_edge_z - SITE.z
+	var sidewalk_back := front_edge + 2.8
 	var rear_edge := 18.0
-	var yard: MeshInstance3D = city._make_driving_surface("Plant yard", Vector3(YARD_HALF_WIDTH*2,.12,rear_edge-front_edge),
-		Vector3(0,-.078,(front_edge+rear_edge)*.5),Color.WHITE,true,self)
+	var yard: MeshInstance3D = city._make_driving_surface("Plant yard", Vector3(YARD_HALF_WIDTH * 2.0, .12, rear_edge - sidewalk_back),
+		Vector3(0, -.078, (sidewalk_back + rear_edge) * .5), Color.WHITE, true, self)
 	yard.material_override = city._noise_material(Color("#74756f"),Color("#a3a094"),8,.18)
+	var entry: MeshInstance3D = city._make_driving_surface("Plant entrance apron",
+		Vector3(ENTRY_HALF_WIDTH * 2.0, .12, sidewalk_back - front_edge),
+		Vector3(SPAWN.x - SITE.x, -.078, (front_edge + sidewalk_back) * .5), Color.WHITE, true, self)
+	entry.material_override = yard.material_override
 	city.ground_finishes.append(yard.material_override)
 	for x in [-12.1,-3.9]:
 		_wall("Portal column",Vector3(1.14,5.7,5.3),Vector3(x,2.85,-4.5),BLUE)
@@ -586,7 +591,7 @@ func _pose_loader(item: Dictionary, time: float) -> void:
 	item.fall.scale = Vector3(flow_width,drop,flow_width)
 	item.fall.rotation.y = (time-16.1)*.86
 	item.fall.visible = flow_width > .015 and drop > .04
-	city.building_bounds[item.bounds] = loader.global_transform * AABB(Vector3(-1.51,-.17,-2.75),Vector3(3.02,3.7,6.9))
+	city.replace_building_bound(item.bounds, loader.global_transform * AABB(Vector3(-1.51,-.17,-2.75),Vector3(3.02,3.7,6.9)))
 
 func _pose_conveyor_loads() -> void:
 	for parcel in conveyor_loads:

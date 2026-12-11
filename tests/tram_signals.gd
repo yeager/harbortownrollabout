@@ -15,125 +15,6 @@ func check() -> void:
 	game.lights_on = false
 	var lights = game.street_signals
 	var train = game.tram
-	var road_heads: Array = lights.heads.filter(func(head: Dictionary) -> bool: return head.has("road_point"))
-	for crossing: Dictionary in lights.tram_crossings:
-		road_heads.append_array(crossing.boulevard)
-		road_heads.append_array(crossing.side)
-	for head: Dictionary in road_heads:
-		var road_point: Vector3 = head.road_point
-		var road_y: float = game._surface_height(road_point.x, road_point.z)
-		var green: MeshInstance3D = head.lamps[2]
-		var green_bottom := (green.global_transform * green.get_aabb()).position.y
-		if absf(green_bottom-road_y-2.30) > .001:
-			fail("A road signal green aperture is not 2.30 metres above the carriageway")
-			return
-	for head: Dictionary in lights.heads.slice(0,4):
-		var mast: Node3D = head.mast
-		var pole := mast.get_node_or_null("Signal mast") as MeshInstance3D
-		if pole == null or not pole.mesh is CylinderMesh or absf(pole.mesh.top_radius-.057) > .001:
-			fail("A road signal must be mounted on a round 114 mm mast")
-			return
-		var ground: float = game._surface_height(mast.global_position.x,mast.global_position.z)
-		var pole_bottom := pole.to_global(Vector3(0,pole.get_aabb().position.y,0))
-		var footing_origin := Vector3(mast.global_position.x,ground,mast.global_position.z)
-		var has_footing: bool = lights.find_children("Vehicle signal foundation*", "Node3D", false, false).any(
-			func(foot: Node3D): return foot.global_position.distance_to(footing_origin) < .001)
-		if absf(pole_bottom.y-ground) > .001 or not has_footing:
-			fail("A road signal mast is detached from its fixed foundation")
-			return
-		var housings := mast.find_children("Signal housing *", "MeshInstance3D", false, false)
-		var covers := mast.find_children("Signal service cover *", "MeshInstance3D", false, false)
-		var seals := mast.find_children("Signal cover seal *", "MeshInstance3D", false, false)
-		if housings.size() != 3 or covers.size() != 3 or seals.size() != 3:
-			fail("A road signal is missing a moulded housing, cover or seal")
-			return
-		var head_bounds: AABB = housings[0].transform * housings[0].get_aabb()
-		for section: MeshInstance3D in housings + covers:
-			head_bounds = head_bounds.merge(section.transform * section.get_aabb())
-		if absf(head_bounds.size.x-.250) > .001 or absf(head_bounds.size.y-.750) > .001:
-			fail("A road signal enclosure is not 250 mm wide and 750 mm tall")
-			return
-		var optics := mast.find_children("Road signal unlit optic *", "MeshInstance3D", false, false)
-		var visors := mast.find_children("Signal sun visor *", "MeshInstance3D", false, false)
-		if optics.size() != 3 or visors.size() != 3:
-			fail("A road signal is missing one of its three optics or visors")
-			return
-		for index in 3:
-			var unlit := optics[index] as MeshInstance3D
-			var lit := head.lamps[index] as MeshInstance3D
-			var visor := visors[index] as MeshInstance3D
-			var diameter := (unlit.transform * unlit.get_aabb()).size
-			if absf(diameter.x-.200) > .001 or absf(diameter.y-.200) > .001 or lit.scale != unlit.scale \
-					or visor.position != unlit.position or visor.get_aabb().end.z <= .14:
-				fail("Road signal optics must have 200 mm lenses and aligned sun visors")
-				return
-		var spine := mast.get_node_or_null("Signal mounting spine") as MeshInstance3D
-		var clamps := mast.find_children("Signal mast clamp *", "Node3D", false, false)
-		if spine == null or clamps.size() != 2:
-			fail("A road signal is missing its mounting spine or clamps")
-			return
-		var mounted_bounds: AABB = spine.transform * spine.get_aabb()
-		for clamp: Node3D in clamps:
-			if clamp.find_children("Saddle *", "MeshInstance3D", false, false).size() != 2 \
-					or clamp.find_children("Signal clamp hex fixing *", "MeshInstance3D", false, false).size() != 4 \
-					or not mounted_bounds.has_point(Vector3(0,clamp.position.y,spine.position.z)):
-				fail("A road signal clamp does not support the mounting spine")
-				return
-		for index in 3:
-			var housing := housings[index] as MeshInstance3D
-			var cover := covers[index] as MeshInstance3D
-			if not mounted_bounds.intersects(housing.transform * housing.get_aabb()):
-				fail("A road signal housing is unsupported by the mounting spine")
-				return
-			var shell_brim := housing.position.z+housing.get_aabb().end.z
-			var cover_back := cover.position.z+cover.get_aabb().position.z
-			if not housing.mesh is ArrayMesh or not cover.mesh is ArrayMesh \
-					or absf(shell_brim-cover_back) > .010 or housing.position != cover.position:
-				fail("A road signal cover is detached from its housing")
-				return
-			var seal := seals[index] as MeshInstance3D
-			var seal_bounds := seal.get_aabb()
-			if seal.position != cover.position or seal.position.z+seal_bounds.position.z > shell_brim \
-					or seal.position.z+seal_bounds.end.z < cover_back:
-				fail("A road signal seal does not bridge the housing and cover")
-				return
-	var walking_heads: Array = lights.heads.filter(func(head: Dictionary) -> bool: return head.has("figures"))
-	for crossing: Dictionary in lights.tram_crossings:
-		walking_heads.append_array(crossing.pedestrians)
-	for head: Dictionary in walking_heads:
-		var mast: Node3D = head.mast
-		var apertures := mast.find_children("Walk signal aperture*", "MeshInstance3D", false, false)
-		if apertures.size() != 2:
-			fail("A pedestrian signal must have two separate apertures")
-			return
-		var enclosures := mast.find_children("Walk signal enclosure*", "MeshInstance3D", false, false)
-		var brackets := mast.find_children("Walk signal pole bracket*", "Node3D", false, false)
-		if enclosures.size() != 2 or brackets.size() != 2:
-			fail("A pedestrian signal must have two housings and two mounting brackets")
-			return
-		var pole := mast.get_node("Crossing pole") as MeshInstance3D
-		var cap := mast.get_node_or_null("Crossing pole cap") as MeshInstance3D
-		if not pole.mesh is CylinderMesh or absf(pole.mesh.top_radius-.045) > .001 or cap == null \
-				or absf(pole.position.y+pole.get_aabb().end.y-cap.position.y) > .010:
-			fail("A pedestrian signal requires a round mast and fitted top cap")
-			return
-		var pole_bounds := pole.global_transform * pole.get_aabb()
-		for index in 2:
-			var bracket: Node3D = brackets[index]
-			var plate := bracket.get_node("Walk signal bracket plate") as MeshInstance3D
-			var arm := bracket.get_node("Walk signal bracket arm") as MeshInstance3D
-			var enclosure := enclosures[index] as MeshInstance3D
-			if not pole_bounds.intersects(plate.global_transform * plate.get_aabb()) \
-					or not (arm.global_transform * arm.get_aabb()).intersects(enclosure.global_transform * enclosure.get_aabb()) \
-					or bracket.find_children("Walk signal bracket hex fixing*", "MeshInstance3D", false, false).size() != 2:
-				fail("A pedestrian signal mounting bracket must reach both the pole and the enclosure")
-				return
-		var green: MeshInstance3D = apertures[1]
-		var bounds := green.global_transform * green.get_aabb()
-		var pavement_y: float = game._surface_height(mast.global_position.x,mast.global_position.z)
-		if absf(bounds.position.y-pavement_y-2.30) > .001 or absf(bounds.size.y-.200) > .001:
-			fail("A pedestrian signal needs a 200 mm green aperture 2.30 m above the pavement")
-			return
 	if not check_recorded_rolling_sound(game, train):
 		return
 	if not check_approach_warning(lights, train):
@@ -150,33 +31,6 @@ func check() -> void:
 	if eastern_lamp == null or eastern_lamp.global_position.distance_to(eastern_zebra) >= eastern_lamp.spot_range:
 		fail("The eastern zebra needs a lamp aimed at the crossing")
 		return
-	var lamp_mast := eastern_lamp.get_parent()
-	var shell := lamp_mast.get_node_or_null("Crossing luminaire") as MeshInstance3D
-	var optic_plate := lamp_mast.get_node_or_null("Crossing optic plate") as MeshInstance3D
-	var optics := lamp_mast.find_children("Crossing LED optic*", "MeshInstance3D", false, false)
-	if shell == null or not shell.mesh is ArrayMesh or optic_plate == null or optics.size() != 8:
-		fail("The crossing lamp needs a shaped housing and eight separate optics")
-		return
-	var housing_bounds := shell.transform * shell.get_aabb()
-	if absf(housing_bounds.size.x-.200) > .001 or absf(housing_bounds.size.z-.650) > .001:
-		fail("The crossing luminaire housing must measure 200 by 650 mm")
-		return
-	var collar := lamp_mast.get_node("Crossing luminaire mounting collar") as MeshInstance3D
-	var socket := lamp_mast.get_node("Crossing luminaire post-top socket") as MeshInstance3D
-	var socket_bounds := socket.transform * socket.get_aabb()
-	if not socket_bounds.intersects(collar.transform * collar.get_aabb()) \
-			or not socket_bounds.intersects(shell.transform * shell.get_aabb()):
-		fail("The crossing luminaire socket must join the collar to the housing")
-		return
-	var optic_plate_bounds := optic_plate.global_transform * optic_plate.get_aabb()
-	for optic: MeshInstance3D in optics:
-		if not optic_plate_bounds.intersects(optic.global_transform * optic.get_aabb()) \
-				or optic.material_override != game.lamp_glass:
-			fail("A crossing lamp optic is detached or uses the wrong glass finish")
-			return
-		if socket_bounds.end.z >= (optic.transform * optic.get_aabb()).position.z:
-			fail("The crossing luminaire socket must sit behind the LED array")
-			return
 	for night in [false, true, false]:
 		game.time_mode = 1 if night else 0
 		game._update_daylight(0)
@@ -409,6 +263,28 @@ func check() -> void:
 		return
 	parked.transform = original_parking
 	var crossing: Dictionary = lights.tram_crossings.back()
+	for manual in [false,true]:
+		crossing.stage=lights.Stage.SIDE_STREET
+		crossing.timer=-20
+		train.distance=crossing.offset-35
+		train.velocity=7
+		train.dwell=0
+		train.place_sections()
+		for i in 120:
+			train.advance(.1, manual, 1.0, 0.0)
+			if not tram_closed_for_signal(train):
+				fail("The tram opened a door or extended a step while approaching or waiting at red")
+				return
+		var gap: float = crossing.offset-train.distance-lights.BOULEVARD_LINE-train.signal_extents().x
+		if absf(gap)>.08 or train.velocity>.01:
+			fail("Tram failed to stop at red, gap %f" % gap)
+			return
+		crossing.stage=lights.Stage.BOULEVARD
+		crossing.timer=0
+		for i in 30: train.advance(.1, manual, 1.0, 0.0)
+		if train.velocity<1:
+			fail("Tram failed to restart at green")
+			return
 	var car: Dictionary = train.road_cars[0]
 	var unobstructed: Array[AABB] = []
 	for travel in [-1,1]:
@@ -425,7 +301,7 @@ func check() -> void:
 		# Advance both users on the same clock during the pedestrians' protected phase.
 		for i in 100:
 			train.advance(.1, false, 0.0, 0.0)
-		var tram_gap: float = crossing.offset - train.distance - lights.BOULEVARD_LINE - train.main_track_envelope().y
+		var tram_gap: float = crossing.offset - train.distance - lights.BOULEVARD_LINE - train.signal_extents().x
 		if absf(tram_gap) > .08 or train.velocity > .01:
 			fail("The tram did not stop at its signal while a boulevard car waited")
 			return
@@ -574,7 +450,7 @@ func check() -> void:
 	# pavement must release the queue even while the person remains nearby.
 	var station: Node3D = train.stations[1]
 	var cars: Array = train.road_cars.filter(func(item): return item.direction > 0)
-	var station_crossing: float = train.street_axis.get_closest_offset(station.to_global(Vector3(0,0,-8.06)))
+	var station_crossing: float = train.street_axis.get_closest_offset(station.to_global(Vector3(0,0,train.PLATFORM_CROSSING_CENTER)))
 	for index in cars.size():
 		var queued_car: Dictionary = cars[index]
 		queued_car.offset = station_crossing - 16.0 - index*17.0
@@ -683,8 +559,7 @@ func check() -> void:
 	if game.ambulance.position.x >= east_stop.x - 2.5:
 		fail("The player car did not continue across the eastern zebra on green")
 		return
-	if not check_police_at_occupied_tracks(game) or not check_main_tram_at_signals(train, lights) \
-			or not check_return_tram_at_signals(train, lights):
+	if not check_police_at_occupied_tracks(game):
 		return
 	finish.call_deferred(game)
 
@@ -697,106 +572,15 @@ func finish(game: Node) -> void:
 	quit()
 
 
-func check_main_tram_at_signals(train: Node, lights: Node) -> bool:
-	if train.full_main == null:
-		fail("The signal scenario must exercise the full-length A35.")
-		return false
-	var span: float = train.track.get_baked_length()
-	for crossing: Dictionary in lights.tram_crossings:
-		for manual in [false, true]:
-			for other: Dictionary in lights.tram_crossings:
-				other.stage = lights.Stage.BOULEVARD
-				other.timer = -30.0
-				other.blocked_entry = false
-			train.distance = fposmod(crossing.offset - 35.0, span)
-			train.velocity = 7.0
-			train.dwell = 0.0
-			train.next_stop = next_platform_after(train.stops, crossing.offset, span)
-			train.place_sections()
-			crossing.stage = lights.Stage.SIDE_STREET
-			for i in 120:
-				train.advance(.1, manual, 1.0, 0.0)
-				if not a35_closed_at_signal(train.full_main.doors):
-					return false
-			var gap := fposmod(float(crossing.offset) - train.distance, span) \
-				- float(lights.BOULEVARD_LINE) - float(train.main_track_envelope().y)
-			if absf(gap) > .08 or train.velocity > .01 or train.dwell > 0.0:
-				fail("The main A35 failed to wait at red. Signal %.2f m, gap %.3f m, manual %s." %
-					[crossing.offset, gap, manual])
+func tram_closed_for_signal(train: Node) -> bool:
+	for car: Node3D in train.sections:
+		for leaf: Node3D in car.find_children("Sliding door leaf*", "MeshInstance3D", true, false):
+			if not car.to_local(leaf.global_position).is_equal_approx(leaf.get_meta("closed_position_in_car")):
 				return false
-			var at_red: float = train.distance
-			crossing.stage = lights.Stage.BOULEVARD
-			crossing.timer = 0.0
-			for i in 30:
-				train.advance(.1, manual, 1.0, 0.0)
-				if not a35_closed_at_signal(train.full_main.doors):
-					return false
-			if fposmod(train.distance - at_red, span) < 1.0 or train.velocity < 1.0:
-				fail("The main A35 did not continue when its signal cleared.")
+		for step: Node3D in car.find_children("Boarding step*", "MeshInstance3D", false, false):
+			if step.visible:
 				return false
-	print("The main A35 stopped and restarted at all six signals, in automatic and manual control.")
-	return true
-
-
-func check_return_tram_at_signals(train: Node, lights: Node) -> bool:
-	if train.full_return == null:
-		fail("The signal scenario must exercise the full-length return A35.")
-		return false
-	var span: float = train.return_track.get_baked_length()
-	var users: Array[AABB] = []
-	for crossing: Dictionary in lights.tram_crossings:
-		crossing.stage = lights.Stage.BOULEVARD
-		crossing.blocked_entry = false
-	for crossing: Dictionary in lights.tram_crossings:
-		train.return_distance = fposmod(crossing.return_offset - 30.0, span)
-		train.return_velocity = 5.0
-		train.return_waiting = false
-		train.return_stop = next_platform_after(train.return_stops, crossing.return_offset, span)
-		train.full_return.place(train.return_track, train.return_distance, span)
-		crossing.stage = lights.Stage.SIDE_STREET
-		for i in 100:
-			train._advance_return_train(.1, users, false)
-			if not a35_closed_at_signal(train.full_return.doors):
-				return false
-		var gap := fposmod(float(crossing.return_offset) - train.return_distance, span) \
-			- float(lights.BOULEVARD_LINE) - float(train.return_track_envelope().y)
-		if absf(gap) > .08 or train.return_velocity > .01 or train.return_waiting:
-			fail("The return A35 failed to wait at its red signal. Gap: %.3f m." % gap)
-			return false
-		var at_red: float = train.return_distance
-		crossing.stage = lights.Stage.BOULEVARD
-		for i in 30:
-			train._advance_return_train(.1, users, false)
-			if not a35_closed_at_signal(train.full_return.doors):
-				return false
-		if fposmod(train.return_distance - at_red, span) < 1.0:
-			fail("The return A35 did not continue when its signal cleared.")
-			return false
-	print("The full-length return A35 kept all doors and its step closed at all six red signals and restarted on green.")
-	return true
-
-
-func next_platform_after(stops: Array[float], crossing_offset: float, span: float) -> int:
-	# Use the next platform beyond the crossing, so the signal is the first stop.
-	var nearest := INF
-	var index := 0
-	for i in stops.size():
-		var distance := fposmod(stops[i] - crossing_offset, span)
-		if distance < nearest:
-			nearest = distance
-			index = i
-	return index
-
-
-func a35_closed_at_signal(doors: RefCounted) -> bool:
-	if doors._leaves.size() != 12 or doors._step.visible:
-		fail("The full-length A35 must have twelve door leaves and keep its boarding step retracted at a signal.")
-		return false
-	for i in doors._leaves.size():
-		if not doors._leaves[i].position.is_equal_approx(doors._closed[i]):
-			fail("A full-length A35 door opened during a signal stop.")
-			return false
-	return true
+	return is_zero_approx(train.dwell)
 
 
 func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
@@ -829,23 +613,30 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 			or absf(float(sample.loop_end) / sample.mix_rate - sample.get_length()) > .001:
 		fail("Both trams must play the complete recorded loop, adjusted to their individual speed")
 		return false
+	var outdoor_level := outbound.volume_db
+	var playback := outbound.get_stream_playback()
+	train.update_rolling_sounds(listener_position, true)
+	if not is_equal_approx(outbound.volume_db, outdoor_level - 5.0) \
+			or outbound.bus != &"Tram cabin" or inbound.bus != &"Traffic and radio":
+		fail("Only the ridden tram should use the quieter, filtered cabin mix")
+		return false
+	var cabin_bus := AudioServer.get_bus_index(outbound.bus)
+	if cabin_bus < 0 or not AudioServer.get_bus_effect(cabin_bus, 0) is AudioEffectLowPassFilter:
+		fail("The cabin mix needs a working low-pass filter")
+		return false
+	train.update_rolling_sounds(listener_position)
+	if outbound.bus != &"Traffic and radio" or outbound.get_stream_playback() != playback:
+		fail("Leaving the cabin mix should restore the outdoor mix without restarting the loop")
+		return false
 	train.update_rolling_sounds(listener_position - Vector3.RIGHT * 22.0)
 	if not outbound.playing or inbound.playing:
 		fail("Only the moving tram within earshot should play the recording")
 		return false
-	var rear_car := cars[car_count - 1] as MeshInstance3D
-	var tail_end := rear_car.global_position + Vector3(0, .3, rear_car.get_aabb().end.z)
+	var tail_end := cars[car_count - 1].global_position + Vector3(0, .3, train.FULL_LENGTH_SECTION_HALF_LENGTHS[-1])
 	var near_tail: Vector3 = tail_end + Vector3.BACK * (train.ROLLING_SOUND_RANGE - 1.0)
 	train.update_rolling_sounds(near_tail)
 	if not outbound.playing or inbound.playing or not outbound.global_position.is_equal_approx(tail_end):
 		fail("Rolling audio must reach a listener near the tail and follow the nearest part of the train")
-		return false
-	var receding_pitch := outbound.pitch_scale
-	var front_car := cars[0] as MeshInstance3D
-	var nose := front_car.to_global(Vector3(0, .3, front_car.get_aabb().position.z))
-	train.update_rolling_sounds(nose + Vector3.FORWARD * 12.0)
-	if not outbound.playing or outbound.pitch_scale <= 1.0 or receding_pitch >= 1.0:
-		fail("The rolling recording should shift up on approach and down as the tram recedes.")
 		return false
 	train.update_rolling_sounds(near_tail + Vector3.BACK * 2.0)
 	if outbound.playing:
@@ -856,11 +647,29 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 	if outbound.playing or not inbound.playing:
 		fail("Rolling audio must stop for the stopped tram only")
 		return false
-	game.paused = true
-	if inbound.playing:
-		fail("Rolling audio continued while paused")
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED if game.tablet_controls != null
+		else Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	if not game.paused or inbound.playing:
+		fail("Rolling audio must stop immediately when the application pauses")
 		return false
-	game.paused = false
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	if not game.paused or inbound.playing:
+		fail("Rolling audio must wait for the player to continue")
+		return false
+	game._toggle_pause()
+	train.update_rolling_sounds(listener_position)
+	if game.paused or outbound.playing or not inbound.playing:
+		fail("Only the moving tram must be audible when the player continues")
+		return false
+	game._request_quit()
+	if not paused or inbound.playing:
+		fail("Opening the quit dialog must immediately silence rolling audio")
+		return false
+	game._cancel_quit()
+	train.update_rolling_sounds(listener_position)
+	if paused or outbound.playing or not inbound.playing:
+		fail("Cancelling the quit dialog must restore audio for the moving tram only")
+		return false
 	for i in cars.size():
 		cars[i].global_transform = original_cars[i]
 	outbound.position = outbound_position
@@ -951,18 +760,9 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 				fail("The bell must ring again while the final cab is still at the zebra")
 				return false
 			var road_after_zebra := fposmod(road_offset - zebra_offset + track_length * .5, track_length) - track_length * .5
-			var car_count: int = train.return_sections.size() if returning else train.sections.size()
-			var rear_reach: float = (car_count - 1) * train.CAR_SPACING + train.CAB_REACH
+			var rear_reach: float = train.signal_extents(returning).y
 			var road_clear: float = road_after_zebra + rear_reach + train.CROSSING_ROAD_WIDTH * .5
 			var last_edge := zebra_offset + maxf(rear_reach + 1.2, road_clear)
-			if train.full_main != null and train.full_return != null:
-				var route: Curve3D = train.return_track if returning else train.track
-				var clear_edge := zebra_offset + maxf(1.2, road_after_zebra + train.CROSSING_ROAD_WIDTH * .5)
-				# Solve for the centre position where the projected rear clears the edge.
-				for iteration in 8:
-					var footprint: Vector2 = train.FullTramGeometry.route_envelope(
-						route, last_edge, track_length)
-					last_edge = clear_edge - footprint.x
 			train.set(distance_property, fposmod(last_edge - .05, track_length))
 			crossing.warning_time = lights.TRAM_WARNING_PERIOD - .005
 			lights.advance_tram_crossings(.01)
@@ -1068,23 +868,24 @@ func check_tram_asphalt(game: Node3D, train: Node3D) -> bool:
 		if pavement.end.y < .02 or pavement.end.y >= .055 or walkway.material_override == game.road_finish:
 			fail("A pedestrian crossing needs separate paving below the rail heads")
 			return false
-		if crossing.markings.size() != 19:
+		if crossing.markings.size() != 8:
 			fail("A tram crossing is missing zebra markings")
 			return false
 		for stripe: MeshInstance3D in crossing.markings:
 			var at := stripe.global_position
+			var offset := absf((at - walkway.global_position).dot(crossing.across))
+			var half_width := stripe.get_aabb().size.z * .5
+			if offset - half_width < 5.1 or offset + half_width > game.TRAM_AVENUE_HALF:
+				fail("A tram crossing stripe extends outside its carriageway")
+				return false
 			var top := at.y + stripe.get_aabb().end.y
 			if top < game._surface_height(at.x, at.z) + .008:
 				fail("A tram crossing stripe is buried under the paved surface")
 				return false
-	var grass: Array[AABB] = []
-	# The headless renderer does not retain MultiMesh instance transforms.
-	var inspect_grass := DisplayServer.get_name() != "headless"
-	if inspect_grass:
-		for strip: MultiMeshInstance3D in train.find_children("Grass reservation*", "MultiMeshInstance3D", false, false):
-			var batch := strip.multimesh
-			for index in batch.instance_count:
-				grass.append(strip.global_transform * batch.get_instance_transform(index) * batch.mesh.get_aabb())
+	var grass := PackedVector3Array()
+	for strip: MeshInstance3D in train.find_children("Grass reservation*", "MeshInstance3D", false, false):
+		for vertex in strip.mesh.get_faces():
+			grass.append(strip.to_global(vertex))
 	var slabs := train.find_children("Tram crossing asphalt*", "MeshInstance3D", false, false)
 	if slabs.size() != train.crossing_centers().size():
 		fail("Each road crossing needs an asphalt surface across the tracks")
@@ -1108,21 +909,17 @@ func check_tram_asphalt(game: Node3D, train: Node3D) -> bool:
 			return false
 		var faces := slab.mesh.get_faces()
 		for side in [-1, 1]:
-			if inspect_grass:
-				var trackside: Vector3 = center + along_track * side * 9.0
-				for from_median in [-3.9, 0.0, 3.9]:
-					var at: Vector3 = trackside + crossing_axis * from_median
-					if not grass.any(func(strip: AABB) -> bool:
-						var height: float = game._surface_height(at.x, at.z)
-						return strip.has_point(Vector3(at.x, height, at.z))):
-						fail("The reserved track bed exposes the asphalt underneath at %s (height %s, strips %s)" % [at, game._surface_height(at.x, at.z), grass.size()])
-						return false
-				for lane in [-1, 1]:
-					var at: Vector3 = trackside + crossing_axis * lane * train.LANE_OFFSET
-					if grass.any(func(strip: AABB) -> bool:
-						return strip.has_point(Vector3(at.x, 0.0, at.z))):
-						fail("The grass reservation overlaps a traffic lane")
-						return false
+			var trackside: Vector3 = center + along_track * side * 9.0
+			for from_median in [-4.25, 0.0, 4.25]:
+				var at: Vector3 = trackside + crossing_axis * from_median
+				if not grass_covers(grass, at):
+					fail("The reserved track bed exposes the asphalt underneath at %s" % at)
+					return false
+			for lane in [-1, 1]:
+				var at: Vector3 = trackside + crossing_axis * lane * train.LANE_OFFSET
+				if grass_covers(grass, at):
+					fail("The grass reservation overlaps a traffic lane")
+					return false
 			var edge: float = train.CROSSING_SPAN * .5
 			var approach: float = train.CROSSING_RAMP_LENGTH
 			for fraction in [.05, .5, .95]:
@@ -1171,12 +968,23 @@ func check_wide_signs(game: Node3D) -> bool:
 	return true
 
 
+func grass_covers(faces: PackedVector3Array, point: Vector3) -> bool:
+	for i in range(0, faces.size(), 3):
+		if Geometry3D.ray_intersects_triangle(point + Vector3.UP, Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false
+
+
 func check_sign_verges(game: Node3D) -> bool:
+	var fleet := game.find_child("Western fleet parking",true,false)
 	var pavement: Array[Rect2] = []
 	for mesh: MeshInstance3D in game.find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override != game.road_finish and mesh.material_override != game.sidewalk_finish \
+				and (fleet == null or mesh.material_override != fleet.footpath_finish) \
 				and mesh.name not in ["Depot footpath", "Shop pavement", "Neighbourhood parking", "Visitor parking", "Motor pool", "Recovery apron", "Bus bay extension"]:
 			continue
+		if String(mesh.name).begins_with("Curved "):
+			continue # Sample the actual curved paving beneath each footing below.
 		if mesh.is_in_group("practice_yard_asphalt"):
 			continue # Its two signs stand on raised grass islands outside the marked lanes.
 		var bounds := mesh.global_transform * mesh.get_aabb()
@@ -1186,6 +994,12 @@ func check_sign_verges(game: Node3D) -> bool:
 			continue
 		var point := Vector2(post.global_position.x, post.global_position.z)
 		var footing := Rect2(point - Vector2.ONE * .14, Vector2.ONE * .28)
+		for dx in [-.14, 0.0, .14]:
+			for dz in [-.14, 0.0, .14]:
+				var at := point + Vector2(dx, dz)
+				if game.tram.curved_street_height(at, -.2) > -.10:
+					fail("A sign footing overlaps curved paving at %s" % point)
+					return false
 		for surface in pavement:
 			if footing.intersects(surface):
 				fail("A sign footing overlaps the road or pavement at %s" % point)

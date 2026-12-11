@@ -789,8 +789,13 @@ for x in (-.355, .355):
             for angle in (math.tau*i/20 for i in range(20))
         ])
     v.profile_loft("Open padded front headrest", headrest_sections, seat_cloth, root, unwrap=True)
-box("Rear bench cushion", (0, .684, .64), (1.12, .39, .118), seat_cloth, .052)
-box("Rear bench back", (0, .899, .822), (1.12, .13, .35), seat_cloth, .047)
+for x in (-.287, .287):
+    box("Rear individual seat cushion", (x, .684, .64), (.515, .39, .118), seat_cloth, .051)
+    backrest = box("Rear individual backrest", (x, .895, .822), (.508, .13, .35), seat_cloth, .047)
+    backrest.rotation_euler.x = -.11
+    inset = box("Rear individual cloth insert", (x, .831, .823),
+                (.334, .024, .242), seat_insert, .011)
+    inset.rotation_euler.x = -.11
 box("Luggage shelf", (0, 1.20, .988), (1.20, .50, .043), shelf_felt, .018)
 
 dashboard = v.material("Matte brown dashboard vinyl", (.055, .041, .030), 0, .78)
@@ -858,12 +863,12 @@ release = v.cylinder("Handbrake release button", (-.029,-.101,.584),
 release.rotation_euler.x = math.radians(77)
 
 # Suspended pedals share a bracket underneath the driver's side of the dash.
-box("Driver footwell lining",(-.365,-.627,.633),(.475,.034,.447),shelf_felt,.012)
-box("Pedal support bracket",(-.365,-.555,.878),(.335,.088,.054),v.DARK,.009)
+box("Driver footwell lining",(.365,-.627,.633),(.475,.034,.447),shelf_felt,.012)
+box("Pedal support bracket",(.365,-.555,.878),(.335,.088,.054),v.DARK,.009)
 for name, x, height, face_width, face_height, ribs in (
-    ("Clutch",-.246,.516,.078,.062,4),
-    ("Brake",-.365,.523,.074,.061,4),
-    ("Accelerator",-.486,.484,.040,.120,7),
+    ("Clutch",.486,.516,.078,.062,4),
+    ("Brake",.365,.523,.074,.061,4),
+    ("Accelerator",.246,.484,.040,.120,7),
 ):
     pad_center = Vector((x,-.509,height))
     path = (Vector((x,-.566,.879)),Vector((x,-.584,.688)),pad_center)
@@ -885,12 +890,12 @@ for name, x, height, face_width, face_height, ribs in (
                                   .012*math.sin(tilt)+z*math.cos(tilt))),
             (face_width*.81,.005,.0045),v.RUBBER,.0015)
         ridge.rotation_euler.x = tilt
-box("Instrument hood", (-.355, -.505, 1.025), (.36, .153, .122), dashboard, .029)
-box("Instrument cluster", (-.355, -.423, 1.024), (.292, .018, .086), dial_glass, .014)
+box("Instrument hood", (.355, -.505, 1.025), (.36, .153, .122), dashboard, .029)
+box("Instrument cluster", (.355, -.423, 1.024), (.292, .018, .086), dial_glass, .014)
 for label, x, radius, needle_angle in (
-    ("Clock", -.440, .026, .22),
-    ("Speedometer", -.355, .036, 2.24),
-    ("Fuel gauge", -.273, .023, -.64),
+    ("Clock", .440, .026, .22),
+    ("Speedometer", .355, .036, 2.24),
+    ("Fuel gauge", .273, .023, -.64),
 ):
     dial = v.cylinder(label + " dial", (x,-.413,1.024), radius,.007,v.DARK,False,32,root)
     dial.rotation_euler.x = math.pi/2
@@ -940,7 +945,7 @@ for index in range(3):
 steering_pivot = bpy.data.objects.new("SteeringPivot", None)
 bpy.context.collection.objects.link(steering_pivot)
 steering_pivot.parent = root
-steering_pivot.location = (-.355, -.365, .982)
+steering_pivot.location = (.355, -.365, .982)
 steering_pivot.rotation_euler.x = math.radians(18)
 wheel_outline = [(.155 * math.cos(angle), 0, .155 * math.sin(angle))
                  for angle in (math.tau * segment / 48 for segment in range(49))]

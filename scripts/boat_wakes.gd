@@ -3,11 +3,6 @@ extends RefCounted
 const LIFETIME := 8.0
 const INTERVAL := .70
 const PROPAGATION := 2.8
-const WAKE_SLOPE := .355
-const WAKE_SPREAD := .56
-const LAUNCH_EDGE_BLEND := 4.5
-const FERRY_EDGE_BLEND := 8.0
-const STERN_BLEND := 1.2
 
 var packets := PackedVector4Array()
 var courses := PackedVector2Array()
@@ -32,11 +27,11 @@ func update(delta: float, launch: Vector2, launch_strength: float, ferry: Vector
 	# Signed strength identifies the source so a moving hull ignores its own wake.
 	if launch_strength > .01 and launch_cooldown == 0.0:
 		packets.append(Vector4(launch.x, launch.y, 0.0, -launch_strength))
-		courses.append(launch_course.normalized())
+		courses.append(launch_course)
 		launch_cooldown = INTERVAL
 	if ferry_strength > .01 and ferry_cooldown == 0.0:
 		packets.append(Vector4(ferry.x, ferry.y, 0.0, ferry_strength))
-		courses.append(ferry_course.normalized())
+		courses.append(ferry_course)
 		ferry_cooldown = INTERVAL
 
 func surface(point: Vector3, ignore_source := 0) -> Vector3:
@@ -46,6 +41,10 @@ func surface(point: Vector3, ignore_source := 0) -> Vector3:
 		if signf(packet.w) == float(ignore_source):
 			continue
 		var offset := Vector2(point.x - packet.x, point.z - packet.y)
+		var course := courses[index] if index < courses.size() else Vector2.ZERO
+		if not course.is_zero_approx():
+			result += _diverging_surface(packet, offset, course)
+			continue
 		var distance := offset.length()
 		var wave := distance - packet.z * PROPAGATION
 		if absf(wave) >= 3.0:
@@ -58,29 +57,38 @@ func surface(point: Vector3, ignore_source := 0) -> Vector3:
 		var envelope_slope := -2.0 * signf(wave) * envelope / 3.0
 		var radial_slope := cos(wave * 2.8) * strength * 2.8 + crest * amplitude * envelope_slope
 		var gradient := offset / maxf(distance, .001) * radial_slope
-		var height := crest * strength
-		var course := courses[index] if index < courses.size() else Vector2.ZERO
-		if not course.is_zero_approx():
-			var aft := -course.dot(offset)
-			var sideways := Vector2(-course.y, course.x)
-			var across := sideways.dot(offset)
-			var edge := WAKE_SLOPE * aft + WAKE_SPREAD * packet.z - absf(across)
-			var edge_blend := FERRY_EDGE_BLEND if packet.w > 0.0 else LAUNCH_EDGE_BLEND
-			if aft <= 0.0 or edge <= -edge_blend:
-				continue
-			# Fade in downstream of the stern and across the spreading wake edge.
-			var stern_progress := clampf(aft / STERN_BLEND, 0.0, 1.0)
-			var edge_progress := clampf(1.0 + edge / edge_blend, 0.0, 1.0)
-			var stern_weight := smoothstep(0.0, 1.0, stern_progress)
-			var edge_weight := smoothstep(0.0, 1.0, edge_progress)
-			var stern_slope := 6.0 * stern_progress * (1.0 - stern_progress) / STERN_BLEND
-			var edge_slope := 6.0 * edge_progress * (1.0 - edge_progress) / edge_blend
-			var edge_gradient := -WAKE_SLOPE * course - sideways * signf(across)
-			gradient = gradient * stern_weight * edge_weight + height * (
-				edge_gradient * edge_slope * stern_weight - course * stern_slope * edge_weight)
-			height *= stern_weight * edge_weight
-		result += Vector3(gradient.x, height, gradient.y)
+		result += Vector3(gradient.x, crest * strength, gradient.y)
 	return result
+
+
+func _diverging_surface(packet: Vector4, offset: Vector2, course: Vector2) -> Vector3:
+	# Match the two crest positions and longitudinal fade in the water shader.
+	var age := packet.z
+	var aft := -offset.dot(course)
+	var span := 2.0 + age * 2.7
+	if aft <= 0.0 or aft >= span:
+		return Vector3.ZERO
+	var side := Vector2(-course.y, course.x)
+	var across := offset.dot(side)
+	var width := .20 + age * .065
+	var band := (absf(across) - (.355 * aft + age * 1.2)) / width
+	if absf(band) > 5.0:
+		return Vector3.ZERO
+	var entry := clampf(aft / .9, 0.0, 1.0)
+	var exit := clampf((aft - .43 * span) / (.57 * span), 0.0, 1.0)
+	var fade_in := smoothstep(0.0, 1.0, entry)
+	var fade_out := 1.0 - smoothstep(0.0, 1.0, exit)
+	var fade_slope := 6.0 * entry * (1.0 - entry) / .9 * fade_out \
+		- fade_in * 6.0 * exit * (1.0 - exit) / (.57 * span)
+	var amplitude := absf(packet.w) * (1.0 - age / LIFETIME)
+	# A broad trough follows the narrow visible crest.
+	var crest := exp(-band * band)
+	var trough := .28 * exp(-band * band * .25)
+	var wave := crest - trough
+	var wave_slope := band * (-2.0 * crest + .5 * trough)
+	var band_gradient := (side * signf(across) + course * .355) / width
+	var gradient := amplitude * (wave_slope * fade_in * fade_out * band_gradient - wave * fade_slope * course)
+	return Vector3(gradient.x, amplitude * wave * fade_in * fade_out, gradient.y)
 
 func clear() -> void:
 	packets.clear()

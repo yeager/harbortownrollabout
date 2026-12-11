@@ -74,5 +74,105 @@ func run() -> void:
 				assert(item.model.get_node("Localized vehicle markings").markings.size() == expected)
 				present = true
 		assert(present, "Emergency traffic must use the localized model.")
+	if not await check_dashboard_language(game):
+		quit(1)
+		return
+	if not await check_dial_units(game):
+		quit(1)
+		return
+	if not await check_police_boat_language(game):
+		quit(1)
+		return
 	print("Live vehicle lettering verified across seven languages: ", totals)
 	game._finish_quit(false)
+
+func check_dashboard_language(game: Node3D) -> bool:
+	for index in [3, game.BUS, game.ELECTRIC_SEDAN, 1, game.XC60_POLICE, game.CONTINENTALE]:
+		game.paused = true
+		game._on_vehicle_selected(index)
+		var direction: Label3D = game.dash_direction
+		var reading: Label3D = game.dash_speed
+		if direction == null or reading == null:
+			printerr("Missing dashboard labels for vehicle ", index)
+			return false
+		for locale: String in EXPECTED:
+			TranslationServer.set_locale(locale)
+			await process_frame
+			for road_speed: float in [0.0, 32.0, -5.0]:
+				var key := "Stopped" if road_speed == 0.0 else "Reversing" if road_speed < 0.0 else "Forward"
+				game.speedometer_actor = game.ambulance
+				game.measured_speed = absf(road_speed)
+				game.speed = road_speed
+				game._refresh_ui()
+				var translated := game.tr(key)
+				var speed_text := game.tr("%d km/h") % roundi(absf(road_speed) * 3.6)
+				if direction.atr(direction.text) != translated or reading.atr(reading.text) != speed_text:
+					printerr("Wrong dashboard language for vehicle ", index, " in ", locale)
+					return false
+				for sign: Label3D in [direction, reading]:
+					var text := sign.atr(sign.text)
+					var font := sign.font if sign.font else ThemeDB.fallback_font
+					var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x * sign.pixel_size
+					if not sign.has_meta("available_width") or width > float(sign.get_meta("available_width")) + .001:
+						printerr("Dashboard text exceeds its display for vehicle ", index, " in ", locale)
+						return false
+	print("Six dashboards fit the localized speed and driving direction in seven languages.")
+	return true
+
+func check_dial_units(game: Node3D) -> bool:
+	for vehicle: int in [game.CLASSIC_ESTATE, 6, game.PORSJE_917]:
+		game._on_vehicle_selected(vehicle)
+		var key := "QUARTZ" if vehicle == game.CLASSIC_ESTATE else "×1000 r/min"
+		var label: Label3D
+		for candidate: Label3D in game.vehicle_model.find_children("*", "Label3D", true, false):
+			if candidate.text == key:
+				label = candidate
+				break
+		if label == null:
+			printerr("Missing gauge caption for ", vehicle)
+			return false
+		for locale: String in EXPECTED:
+			TranslationServer.set_locale(locale)
+			await process_frame
+			game.launch_engine_rpm = 2800.0
+			game._update_launch_instruments(0.0)
+			var rpm: Label3D = game.launch_rpm_reading
+			if label.atr(label.text) != game.tr(key) or rpm.text != game.tr("%d RPM") % 2800:
+				printerr("Wrong dial language for ", vehicle, " in ", locale)
+				return false
+			if locale == "sv" and (rpm.text != "2800 varv/min" or label.atr(label.text) != ("KVARTS" if vehicle == game.CLASSIC_ESTATE else "×1000 varv/min")):
+				printerr("Missing Swedish instrument translation")
+				return false
+			for caption: Label3D in [label, rpm]:
+				var font := caption.font if caption.font else ThemeDB.fallback_font
+				var width := font.get_string_size(caption.atr(caption.text), HORIZONTAL_ALIGNMENT_LEFT, -1, caption.font_size).x * caption.pixel_size
+				if width > float(caption.get_meta("available_width", 0.0)) + .001:
+					printerr("Localized gauge caption exceeds the dial in ", locale)
+					return false
+	print("Localized motorboat RPM, two tachometer scales and quartz clock fit all seven languages.")
+	return true
+
+
+func check_police_boat_language(game: Node3D) -> bool:
+	game._select_gallery_activity(4)
+	game._select_police_boat(true)
+	var signs: Array[Node] = game.police_boat.find_children("Patrol side lettering *", "Label3D", false, false)
+	assert(signs.size() == 2)
+	signs.append(game.get_node("Police landing sign"))
+	var reading: Label3D = game.police_boat_speed_reading
+	for locale: String in EXPECTED:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		game.speedometer_actor = game.launch
+		game.measured_speed = 15.0 / game.METRES_PER_SECOND_TO_KNOTS
+		game._update_police_boat_display()
+		assert(reading.text == ("15 nd" if locale == "fr" else "15 kn"))
+		for sign: Label3D in signs:
+			var text := sign.atr(sign.text).to_upper()
+			var font := sign.font if sign.font else ThemeDB.fallback_font
+			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x * sign.pixel_size
+			if text != EXPECTED[locale][1] or width > float(sign.get_meta("available_width")) + .001:
+				printerr("Police boat lettering or landing sign did not fit in ", locale)
+				return false
+	print("Police boat lettering, landing sign and speed display verified in seven languages.")
+	return true

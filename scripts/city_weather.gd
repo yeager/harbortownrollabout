@@ -1,5 +1,7 @@
 extends Node3D
 
+signal weather_setting_changed(index: int)
+
 const SEASONS := ["Season · Automatic", "Spring", "Summer", "Autumn", "Winter"]
 const CONDITIONS := ["Weather · Automatic", "Sun", "Rain", "Snow", "Slush"]
 const PRECIPITATION := [Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2(.65,.55)]
@@ -17,6 +19,7 @@ var weather_setting := 0:
 		if value == 0: forecast = weather_setting
 		weather_setting = value
 		forecast_age = 0
+		weather_setting_changed.emit(value)
 var season := 2
 var forecast := 1
 var season_age := 0.0
@@ -28,6 +31,9 @@ var wind_angle := atan2(.06,.12)
 var wind_load := .58
 var wet := 0.0
 var snow := 0.0
+# Dedicated visual layer keeps cabin shelters from affecting smoke or other effects.
+const PRECIPITATION_LAYER := 1 << 19
+const PARTICLE_DRIFT_THRESHOLD_SQUARED := .002 * .002
 const RAIN_SILENCE_DB := -60.0
 const RAIN_OUTDOOR_DB := -23.0
 const RAIN_SHELTER_DB := 12.0
@@ -39,6 +45,7 @@ var emitter_intensity := Vector2(-1.0, -1.0)
 func _ready() -> void:
 	rain_audio.name = "Rain ambience"
 	rain_audio.volume_db = RAIN_SILENCE_DB
+	rain_audio.stream = _rain_loop()
 	add_child(rain_audio)
 	rain_particles = particles(false)
 	snow_particles = particles(true)
@@ -72,6 +79,16 @@ func _seasonal_condition(condition: int) -> int:
 		if condition == 4: return 2
 	return condition
 
+static func add_cabin_shelter(parent: Node3D, bounds: AABB) -> GPUParticlesCollisionBox3D:
+	var shelter := GPUParticlesCollisionBox3D.new()
+	shelter.name = "Cabin precipitation shelter"
+	shelter.cull_mask = PRECIPITATION_LAYER
+	shelter.size = bounds.size
+	shelter.position = bounds.get_center()
+	parent.add_child(shelter)
+	return shelter
+
+
 func particles(flakes: bool) -> GPUParticles3D:
 	var emitter := GPUParticles3D.new()
 	var motion := ParticleProcessMaterial.new()
@@ -80,9 +97,11 @@ func particles(flakes: bool) -> GPUParticles3D:
 	motion.direction = Vector3(.12,-1,.06)
 	motion.spread = 7 if flakes else 2
 	motion.gravity = Vector3.ZERO
+	motion.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
 	motion.initial_velocity_min = 1.7 if flakes else 12.0
 	motion.initial_velocity_max = 2.4 if flakes else 14.0
 	emitter.process_material = motion
+	emitter.layers = PRECIPITATION_LAYER
 	var drop: PrimitiveMesh
 	if flakes:
 		var crystal := CylinderMesh.new()
@@ -147,10 +166,12 @@ func tick(delta: float) -> void:
 	_update_emitters()
 	if rain_particles.emitting or snow_particles.emitting:
 		var drift := Vector3(cos(wind_angle)*.135,-1,sin(wind_angle)*.135)
-		if rain_particles.emitting:
-			rain_particles.process_material.direction = drift
-		if snow_particles.emitting:
-			snow_particles.process_material.direction = drift
+		for emitter: GPUParticles3D in [rain_particles, snow_particles]:
+			if not emitter.emitting:
+				continue
+			var motion := emitter.process_material as ParticleProcessMaterial
+			if motion.direction.distance_squared_to(drift) >= PARTICLE_DRIFT_THRESHOLD_SQUARED:
+				motion.direction = drift
 
 func _update_emitters() -> void:
 	if emitter_intensity.x != intensity.x:
@@ -164,8 +185,10 @@ func _update_emitters() -> void:
 
 func update_rain_audio(delta: float, active: bool, sheltered: bool) -> void:
 	if not active:
-		rain_audio.stop()
-		rain_audio.volume_db = RAIN_SILENCE_DB
+		if rain_audio.playing:
+			rain_audio.stop()
+		if rain_audio.volume_db != RAIN_SILENCE_DB:
+			rain_audio.volume_db = RAIN_SILENCE_DB
 		return
 	var rain := intensity.x
 	var target_db := RAIN_SILENCE_DB
@@ -173,11 +196,9 @@ func update_rain_audio(delta: float, active: bool, sheltered: bool) -> void:
 		target_db = maxf(RAIN_SILENCE_DB, RAIN_OUTDOOR_DB + linear_to_db(rain)
 			- (RAIN_SHELTER_DB if sheltered else 0.0))
 		if not rain_audio.playing:
-			if not rain_audio.stream:
-				rain_audio.stream = _rain_loop()
 			rain_audio.play()
 	rain_audio.volume_db = move_toward(rain_audio.volume_db, target_db, delta * 46.0)
-	if rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
+	if rain_audio.playing and rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
 		rain_audio.stop()
 
 func _rain_loop() -> AudioStreamWAV:

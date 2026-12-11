@@ -376,15 +376,29 @@ func check() -> void:
 		quit(1)
 		return
 	game.ambulance.position.x += 1.2
-	var suspended_position: Vector3 = game.ambulance.global_position
 	game.sound_on = true
-	game._update_siren()
-	if not game.radio.playing or not game.siren_player.playing:
+	for frame in 6:
+		game._process(1.0 / 60.0)
+	var previous_rain: Vector2 = game.weather.intensity
+	game.weather.intensity.x = 1.0
+	game.weather.update_rain_audio(1.0, true, false)
+	var rain: AudioStreamPlayer = game.weather.rain_audio
+	if not rain.playing:
+		printerr("The suspension test needs active rain audio")
+		quit(1)
+		return
+	var suspended_position: Vector3 = game.ambulance.global_position
+	var motor: AudioStreamPlayer3D = game.ambulance.get_meta("motor_player")
+	if not game.radio.playing or not motor.playing:
 		printerr("The suspension test needs active radio and engine audio")
 		quit(1)
 		return
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	if not game.radio.stream_paused or game.siren_player.playing:
+	if rain.playing:
+		printerr("Tablet suspension did not silence rain audio before the next frame")
+		quit(1)
+		return
+	if not game.radio.stream_paused or motor.playing:
 		printerr("Tablet suspension did not silence radio and engine audio")
 		quit(1)
 		return
@@ -410,10 +424,16 @@ func check() -> void:
 		quit(1)
 		return
 	game._toggle_pause()
-	if game.radio.stream_paused or not game.siren_player.playing:
+	if game.radio.stream_paused or not motor.playing:
 		printerr("Continuing the trip did not restore radio and engine audio")
 		quit(1)
 		return
+	game._process(0.0)
+	if not rain.playing:
+		printerr("Continuing the trip did not restore the rain loop")
+		quit(1)
+		return
+	game.weather.intensity = previous_rain
 	var stale_steering := InputEventScreenDrag.new()
 	stale_steering.index = 1
 	stale_steering.position = left.get_global_transform_with_canvas().origin
@@ -719,6 +739,26 @@ func check() -> void:
 		printerr("Tablet motorboat controls or disembark button missing at the pier")
 		quit(1)
 		return
+	if not game.camera_button.is_visible_in_tree() or game.camera_button.text.contains(" · "):
+		printerr("The boat camera button must be available without keyboard shortcuts on a tablet")
+		quit(1)
+		return
+	game.camera_button.pressed.emit()
+	var helm_orbit: float = game.orbit_angle
+	camera_press.pressed = true
+	root.push_input(camera_press, true)
+	root.push_input(look, true)
+	camera_press.pressed = false
+	root.push_input(camera_press, true)
+	if not game.boat_cab_view or is_zero_approx(game.cockpit_look.x) or not is_equal_approx(helm_orbit, game.orbit_angle):
+		printerr("A tablet swipe must turn the helm camera independently of the chase camera")
+		quit(1)
+		return
+	game.camera_button.pressed.emit()
+	if game.boat_cab_view or not game.cockpit_look.is_zero_approx():
+		printerr("The tablet camera button must return to the chase camera")
+		quit(1)
+		return
 	game.seat_button.pressed.emit()
 	game._refresh_status()
 	if game.boating or not game.walker.visible:
@@ -981,7 +1021,7 @@ func check_address_map_layout(game: Node3D) -> bool:
 		await process_frame
 		var address: Dictionary = game.address_signs.entries[0]
 		var caption := TranslationServer.translate(address.street)
-		var query := "%s%s %d" % [caption.substr(0, 1), caption, address.number]
+		var query := "%s%s\u00a0%d" % [caption.substr(0, 1), caption, address.number]
 		search.text = query
 		search.text_changed.emit(query)
 		await process_frame

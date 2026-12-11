@@ -762,7 +762,71 @@ for cutter in window_cutters:
     aperture.material_mode = "TRANSFER"
     bpy.ops.object.modifier_apply(modifier=aperture.name)
     bpy.data.objects.remove(cutter,do_unlink=True)
-box("Dark cab upper trim",(0,-.028,.994),(1.42,1.68,.078),DARK,.024)
+# Cut through the solid shoulder of the body while retaining the outer sills,
+# firewall, roof liner and back wall. The upper cut follows the windscreen rake.
+footwell = profile_loft("Cab cavity cutter", [
+    [(-width, y, .548), (width, y, .548), (width, y, upper),
+     (-width, y, upper)]
+    for y, width, upper in ((-.802,.615,1.19),(-.441,.653,1.542),
+                            (.465,.653,1.542),(.635,.630,1.510))
+], DARK, root)
+for panel_part in (cab, shell):
+    if panel_part == shell:
+        # Keep the white upper shell and the lower footwell from sharing cut faces.
+        footwell.scale.x = .980
+        footwell.scale.y = .985
+    cut = panel_part.modifiers.new("Passenger cell and footwell", "BOOLEAN")
+    cut.solver = "EXACT"
+    cut.object = footwell
+    cut.material_mode = "TRANSFER"
+    with bpy.context.temp_override(object=panel_part, active_object=panel_part):
+        bpy.ops.object.modifier_apply(modifier=cut.name)
+bpy.data.objects.remove(footwell, do_unlink=True)
+carpet = material("Cab charcoal footwell carpet", (.025,.031,.034), 0,.91)
+box("Cab carpeted floor", (0,-.078,.564), (1.20,1.386,.030), carpet,.013)
+box("Cab rear bulkhead liner", (0,.618,.840), (1.22,.025,.51), carpet,.015)
+for side in (-1, 1):
+    x = side*.386
+    box("Cab rubber foot mat", (x,-.393,.588), (.407,.55,.013), RUBBER,.011)
+    for y in (-.58,-.52,-.46,-.40,-.34):
+        box("Cab foot mat rib", (x,y,.596), (.350,.010,.005), DARK,.001)
+    for rail_x in (x-.126,x+.126):
+        box("Cab seat rail", (rail_x,.213,.605), (.048,.374,.054), METAL,.006)
+    box("Cab seat riser", (x,.226,.686), (.266,.310,.132), DARK,.015)
+
+# Hang the three pedals from a cross-shaft housed against the firewall.
+box("Pedal carrier mounting plate", (.384,-.783,.903), (.402,.026,.153), DARK,.012)
+rod("Pedal cross-shaft", (.206,-.748,.922), (.562,-.748,.922), .011, METAL)
+for name, x, width, height, lower_y, lower_z in (
+    ("Clutch", .516, .073, .065, -.482, .706),
+    ("Brake", .390, .081, .071, -.478, .704),
+    ("Accelerator", .258, .047, .104, -.510, .680),
+):
+    pivot = Vector((x,-.748,.922))
+    knee = Vector((x,-.678,.771))
+    pad = Vector((x,lower_y,lower_z))
+    rod(f"{name} pedal pivot sleeve", pivot - Vector((.013,0,0)),
+        pivot + Vector((.013,0,0)), .016, METAL)
+    rod(f"{name} pedal upper arm", pivot, knee, .010, DARK)
+    rod(f"{name} pedal lower arm", knee, pad - Vector((0,.009,0)), .010, DARK)
+    pitch = math.radians(22)
+    face_normal = Vector((0,math.cos(pitch),math.sin(pitch)))
+    face_up = Vector((0,-math.sin(pitch),math.cos(pitch)))
+    backing = box(f"{name} pedal pressed backing", pad - face_normal*.008,
+                  (width+.006,.009,height+.006), METAL,.006)
+    rubber_pad = box(f"{name} pedal rubber pad", pad,
+                     (width,.014,height), RUBBER,.007)
+    backing.rotation_euler.x = rubber_pad.rotation_euler.x = pitch
+    for rib in range(-2,3):
+        tread = box(f"{name} pedal tread rib",
+                    pad + face_normal*.008 + face_up*(rib*height*.144),
+                    (width*.80,.004,.0045), DARK,.001)
+        tread.rotation_euler.x = pitch
+for x in (.224,.544):
+    fastener = cylinder("Pedal carrier fixing", (x,-.765,.966), .009,.012,
+                        METAL,axis_x=False,vertices=8,root=root)
+    fastener.rotation_euler.x = math.pi*.5
+
 # Shape a padded dash below the raked windscreen, with a hood over the dials.
 dash_trim = material("Dash charcoal vinyl",(.052,.060,.063),.04,.63)
 profile_loft("Padded dashboard", [
@@ -833,7 +897,7 @@ for part in root.children:
     if part.name.startswith(("Cab console gear", "Cab console parking")):
         part.location.z += .021
 
-wheel_center = Vector((.386,-.440,1.178))
+wheel_center = Vector((.386,-.135,1.158))
 wheel_axis = Vector((0,.93,.367)).normalized()
 wheel_up = Vector((0,-wheel_axis.z,wheel_axis.y))
 pivot = bpy.data.objects.new("SteeringPivot",None)
@@ -887,6 +951,7 @@ def seat_insert(name, at, size, face_axis):
     return insert
 
 
+existing_cabin_parts = set(root.children)
 for side in (-1, 1):
     x = side*.386
     box("Seat cushion", (x,.226,1.043), (.441,.378,.090), seat_cloth,.028)
@@ -913,8 +978,11 @@ for side in (-1, 1):
     headrest = box("Seat padded headrest", (x,.459,1.363),
                   (.232,.099,.100), seat_cloth,.028)
     headrest.rotation_euler.x = back.rotation_euler.x
+for part in set(root.children) - existing_cabin_parts:
+    part.location.z -= .250
+
 uv_parts = [part for part in root.children_recursive
-            if part.type == "MESH" and not part.data.uv_layers]
+            if part.type == "MESH" and (part == shell or not part.data.uv_layers)]
 if uv_parts:
     bpy.ops.object.select_all(action="DESELECT")
     for part in uv_parts:

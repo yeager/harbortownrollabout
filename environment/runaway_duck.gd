@@ -108,10 +108,12 @@ func advance(city: Node3D, delta: float) -> void:
 			towline.basis = Basis(Quaternion(Vector3.UP, line.normalized())).scaled_local(Vector3(1, line.length(), 1))
 
 func _float_on_water(city: Node3D, model: Node3D, offset: float) -> void:
-	var wave: Vector3 = city.boat_wakes.surface(model.position)
-	model.position.y = START.y + sin(clock * 2.5 + offset) * .065 + wave.y
-	model.rotation.x = wave.z * .45
-	model.rotation.z = -wave.x * .45
+	var wave: Vector3 = city.boat_wakes.surface(model.position).rotated(Vector3.UP, -model.rotation.y)
+	model.position.y = START.y + sin(clock * 2.5 + offset) * .065 + clampf(wave.y, -.20, .20)
+	# Keep the toys upright when several wakes overlap.
+	var lean := Vector2(-wave.z, wave.x).limit_length(.75) * .45
+	model.rotation.x = lean.x
+	model.rotation.z = lean.y
 
 func _horizontal_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()

@@ -4,6 +4,7 @@ const CENTER := Vector3(-592,0,0)
 const HALF_STRAIGHT := 35.0
 const TURN_RADIUS := 28.0
 const HALF_WIDTH := 9.0
+const DRIVEWAY_HALF_WIDTH := 5.0
 const MAP_STOP := Vector3(-514,0,0)
 const START_LINE := CENTER + Vector3(-25,0,TURN_RADIUS)
 const STRAIGHT := HALF_STRAIGHT * 2.0
@@ -16,7 +17,7 @@ var city: Node3D
 var red_start_lights: Array[MeshInstance3D] = []
 var green_start_light: MeshInstance3D
 
-func build(town: Node3D) -> void:
+func build(town: Node3D, street_edge_x: float) -> void:
 	city = town
 	name = "MonsterTruckCourse"
 	position = CENTER
@@ -24,7 +25,10 @@ func build(town: Node3D) -> void:
 	var yard: MeshInstance3D = city._make_driving_surface("Raceground",Vector3(162,.14,90),Vector3(0,-.17,0),Color.WHITE,false,self)
 	yard.material_override = city._noise_material(Color("#73614b"),Color("#997d5c"),3.6,.18)
 	city.ground_finishes.append(yard.material_override)
-	city._make_driving_surface("Racecourse driveway",Vector3(27,.14,10),Vector3(74,-.098,0),Color("#8c7761"),false,self)
+	var driveway_from := 60.5
+	var driveway_to := street_edge_x - CENTER.x
+	city._make_driving_surface("Racecourse driveway", Vector3(driveway_to - driveway_from,.14,2.0 * DRIVEWAY_HALF_WIDTH),
+		Vector3((driveway_from + driveway_to) * .5,-.098,0),Color("#8c7761"),false,self)
 	_build_road()
 	_build_rival()
 	var infield: MeshInstance3D = city._make_driving_surface("Service infield",Vector3(73,.055,26),Vector3(0,-.078,0),Color.WHITE,false,self)
@@ -733,9 +737,8 @@ func _build_rival() -> void:
 		arm.rotation.x = 0.0
 		arm.get_child(1).hide()
 		city._fit_driver_arm(arm,steering_wheel.to_global(Vector3.RIGHT * signf(arm.position.x) * -.149))
-	var exhaust := preload("res://audio/monster_engine.wav").duplicate() as AudioStreamWAV
-	exhaust.loop_end = roundi(exhaust.get_length() * exhaust.mix_rate)
-	exhaust.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	var engine_profile: Dictionary = city.vehicle_audio.profile("monster_truck")
+	var exhaust: AudioStreamWAV = city.vehicle_audio.loop(engine_profile.engine)
 	rival_engine = AudioStreamPlayer3D.new()
 	rival_engine.name = "Rival V8 exhaust"
 	rival_engine.stream = exhaust
@@ -804,7 +807,7 @@ func _pose_rival(distance: float) -> void:
 			var wheel := rival_wheels[i]
 			var travel := (wheel.global_position - previous_wheel_positions[i]).dot(heading)
 			wheel.rotate_x(-travel / float(wheel.get_meta("radius")))
-	city.building_bounds[rival_bounds] = rival.global_transform * AABB(Vector3(-1.43,-.29,-2.55),Vector3(2.86,3.8,5.1))
+	city.replace_building_bound(rival_bounds, rival.global_transform * AABB(Vector3(-1.43,-.29,-2.55),Vector3(2.86,3.8,5.1)))
 
 func _show_gate() -> void:
 	var distance := 10.0+LAP*(next_gate+1)/GATE_COUNT

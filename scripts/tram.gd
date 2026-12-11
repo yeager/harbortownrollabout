@@ -1,62 +1,86 @@
 extends Node3D
 
+const Articulation := preload("res://scripts/tram_articulation.gd")
 const STATION_NAMES := ["Västra torget", "Lindparken", "Verkstadstorget", "Norra allén"]
-const STATION_CENTRES := [Vector2(-193,35), Vector2(-370,35), Vector2(-378,-48), Vector2(-195,-48)]
+const STATION_CENTRES := [Vector2(-201,35), Vector2(-365,35), Vector2(-370,-48), Vector2(-205,-48)]
 const WEST := -420.0
 const EAST := -150.0
 const NORTH := -48.0
 const SOUTH := 35.0
-const RADIUS := 12.0
+const RADIUS := 25.0
 const LANE_OFFSET := 6.0
 var stations: Array[Node3D] = []
+var station_platform_bounds: Array[Rect2] = []
 var road_cars: Array[Dictionary] = []
+var platform_crossing_bounds: Array[AABB] = []
+var platform_crossing_lanes: Array[Vector2] = []
 
 const Mass := preload("res://vehicles/mass.gd")
 const SERVICE_BRAKE := 75600.0 / Mass.TRAM_KG
 const CAB_REACH := 2.98
-const FullTramGeometry := preload("res://scripts/full_tram_geometry.gd")
-const FullTramModel := preload("res://scripts/full_tram_model.gd")
+var body_half_width := 1.25
+var section_reaches: Array[Vector2] = [
+	Vector2(CAB_REACH, 2.21), Vector2(2.21, 2.21), Vector2(2.21, CAB_REACH),
+]
 const ROLLING_SOUND := preload("res://audio/tram_rolling.wav")
 const ROLLING_SOUND_RANGE := 30.0
-const SPEED_OF_SOUND := 343.0
 
 const TRACK_OFFSET := 3.25
 const PLATFORM_TRACK_SPACING := 5.6
 const PLATFORM_START := -4.0
-const PLATFORM_END := 20.25
+const PLATFORM_END := 19.0
+const PLATFORM_INNER_X := 1.47
+const PLATFORM_OUTER_X := 4.085
 const PLATFORM_LENGTH := PLATFORM_END - PLATFORM_START
-const PLATFORM_CENTER := (PLATFORM_END + PLATFORM_START) * .5
+const PLATFORM_CROSSING_CENTER := -8.9
+const PLATFORM_CROSSING_WIDTH := 1.95
+const RAMP_START := PLATFORM_CROSSING_CENTER + PLATFORM_CROSSING_WIDTH * .5
 const MEETING_STATIONS := [0, 2]
+const STREET_MESH_STEP := .75
+const LANE_HALF_WIDTH := 1.65
+const CURVED_ROAD_TOP := -.023
+const CURVED_WALK_TOP := .065
 var street_axis := Curve3D.new()
+const CURVED_STREET_CELL_SIZE := 8.0
+var curved_road_footprints: Dictionary[Vector2i, Array] = {}
+var curved_walk_footprints: Dictionary[Vector2i, Array] = {}
 var track := Curve3D.new()
 var return_track := Curve3D.new()
 var return_sections: Array[Node3D] = []
-var full_return: FullTramModel
-var full_main: FullTramModel
-var _saloon_lights: Array[SpotLight3D] = []
-var _saloon_fill: Dictionary[Material, StandardMaterial3D] = {}
-var _saloon_fabric := ShaderMaterial.new()
-var _return_opening := 0.0
+var long_return_bogies: Array[Node3D] = []
+var long_return_joints: Array[Node3D] = []
+var long_return_door_pose: Callable
+const FULL_LENGTH_HALF_SPAN := 15.4
+const FULL_LENGTH_HALF_WIDTH := 1.325
+const FULL_LENGTH_SECTION_HALF_LENGTHS := [5.05, 4.3, 5.05]
 var return_axles: Array[Node3D] = []
 var return_gangways: Array[MeshInstance3D] = []
 var return_stops: Array[float] = []
 var return_displays: Array[Label3D] = []
 var return_distance := 0.0
+var placed_return_distance := NAN
 var return_velocity := 0.0
 var return_stop := 0
 var return_waiting := true
+var return_door_opening := 0.0
 var return_wait_seconds := 0.0
 var sections: Array[Node3D] = []
+var long_return_indicators: Array[RefCounted] = []
+var short_model_stops: Array[float] = []
+var main_cab_controls: Dictionary = {}
+var return_cab_controls: Dictionary = {}
+var long_main_bogies: Array[Node3D] = []
+var long_main_joints: Array[Node3D] = []
+var long_main_door_pose: Callable
+var long_main_passenger_path: Callable
 var section_axles: Array[Node3D] = []
 var cab_indicators: Array[RefCounted] = []
 var gangways: Array[MeshInstance3D] = []
 var gangway_contour := _gangway_profile()
+var gangway_floor_finish := StandardMaterial3D.new()
 var bellows_finish := StandardMaterial3D.new()
 const CAR_SPACING := 4.83
-const HALF_WHEELBASE := .91
 var boarding_steps: Array[Node3D] = []
-var _main_signal_stops := PackedFloat64Array()
-var _return_signal_stops := PackedFloat64Array()
 var platform_door_leaves: Array[Node3D] = []
 var return_door_leaves: Array[Node3D] = []
 var return_boarding_steps: Array[Node3D] = []
@@ -79,6 +103,8 @@ var rolling_sound: AudioStreamPlayer3D
 var return_rolling_sound: AudioStreamPlayer3D
 const STOP_DURATION := 6.0
 const DOOR_TRAVEL_TIME := 0.85
+const RETURN_DEPARTURE_DWELL := 2.0
+const RETURN_DOOR_CLOSED_LEAD := .3
 var dwell := STOP_DURATION
 
 func beam(a: Vector3, b: Vector3, width: float, height: float, color: Color, mount: Node3D = self) -> void:
@@ -148,7 +174,6 @@ func _door_window(side: int, direction: int, leaf: Node3D) -> void:
 func _build_track() -> void:
 	var corners := PackedVector3Array()
 	var outer_corners := PackedVector3Array()
-	var return_axis := Curve3D.new()
 	for corner in [
 		[Vector2(WEST+RADIUS,SOUTH-RADIUS),PI/2],
 		[Vector2(WEST+RADIUS,NORTH+RADIUS),PI],
@@ -156,20 +181,13 @@ func _build_track() -> void:
 		[Vector2(EAST-RADIUS,SOUTH-RADIUS),0.0]
 	]:
 		var centre: Vector2 = corner[0]
-		const RETURN_RADIUS_EXTRA := 7.0
-		var return_radius := RADIUS+RETURN_RADIUS_EXTRA
-		var return_centre := centre + Vector2(
-			1.0 if centre.x < (WEST+EAST)*.5 else -1.0,
-			1.0 if centre.y < (NORTH+SOUTH)*.5 else -1.0)*RETURN_RADIUS_EXTRA
-		for i in 17:
-			var angle: float = corner[1] + PI*.5*i/16
+		for i in 25:
+			var angle: float = corner[1] + PI*.5*i/24
 			var radial := Vector3(cos(angle),0,sin(angle))
 			var origin := Vector3(centre.x,.04,centre.y)
 			corners.append(origin + radial * RADIUS)
 			outer_corners.append(origin + radial * (RADIUS + TRACK_OFFSET))
-			return_axis.add_point(Vector3(return_centre.x,.04,return_centre.y) + radial*return_radius)
-	# Keep the distance origin fixed for saved driving sessions.
-	var start := Vector3(-183,.04,SOUTH)
+	var start := Vector3(STATION_CENTRES[0].x,.04,SOUTH)
 	street_axis.add_point(start)
 	track.add_point(start + Vector3.BACK * TRACK_OFFSET)
 	for i in corners.size():
@@ -178,23 +196,20 @@ func _build_track() -> void:
 	street_axis.add_point(start)
 	track.add_point(start + Vector3.BACK * TRACK_OFFSET)
 	# The inner track makes room for the island platforms without moving the road lanes.
-	return_axis.add_point(start,Vector3.ZERO,Vector3.ZERO,0)
-	return_axis.add_point(start)
-	var length := return_axis.get_baked_length()
+	var length := street_axis.get_baked_length()
 	var count := ceili(length/.75)
-	const RETURN_TRACK_INSET := 1.15
-	var station_offsets := PackedFloat32Array()
-	for stop: Vector2 in STATION_CENTRES:
-		station_offsets.append(return_axis.get_closest_offset(Vector3(stop.x,.04,stop.y)))
 	for i in range(count+1):
-		var offset := length*(count-i)/count
-		var pose := _track_pose(offset,return_axis)
-		var shift := RETURN_TRACK_INSET
-		for station_offset in station_offsets:
-			var from_stop := wrapf(offset-station_offset,-length*.5,length*.5)
-			var beyond_deck := maxf(from_stop+PLATFORM_START,-from_stop-PLATFORM_END)
-			var platform_blend := 1.0-smoothstep(.75,13.0,beyond_deck)
-			shift = maxf(shift,lerpf(RETURN_TRACK_INSET,PLATFORM_TRACK_SPACING-TRACK_OFFSET,platform_blend))
+		var pose := _track_pose(length*(count-i)/count,street_axis)
+		var shift := 0.0
+		var horizontal := Vector2(pose.origin.x, pose.origin.z)
+		for stop: Vector2 in STATION_CENTRES:
+			var separation := horizontal.distance_to(stop)
+			var taper := smoothstep(PLATFORM_END + 1.0, PLATFORM_END + 14.0, separation)
+			shift = maxf(shift, (PLATFORM_TRACK_SPACING - TRACK_OFFSET) * (1.0 - taper))
+		var horizontal_corner := minf(horizontal.x-WEST, EAST-horizontal.x)
+		var vertical_corner := minf(horizontal.y-NORTH, SOUTH-horizontal.y)
+		var curve_shift := 2.25 * (1.0 - smoothstep(RADIUS, RADIUS + 12.0, maxf(horizontal_corner, vertical_corner)))
+		shift = maxf(shift, maxf(.75, curve_shift))
 		return_track.add_point(pose.origin + pose.basis.x * shift)
 
 func _track_pose(offset: float, route: Curve3D = track) -> Transform3D:
@@ -273,6 +288,9 @@ func _rail_batch(label: String, transforms: Array[Transform3D], finish: Material
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	box.material = finish
+	_track_mesh_batch(label, transforms, box)
+
+func _track_mesh_batch(label: String, transforms: Array[Transform3D], mesh: Mesh) -> void:
 	# Local batches let the compatibility renderer select lights near each stretch.
 	var cells := {}
 	for pose in transforms:
@@ -282,7 +300,7 @@ func _rail_batch(label: String, transforms: Array[Transform3D], finish: Material
 	for poses: Array in cells.values():
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = box
+		batch.mesh = mesh
 		batch.instance_count = poses.size()
 		for i in poses.size(): batch.set_instance_transform(i,poses[i])
 		var model := MultiMeshInstance3D.new()
@@ -290,11 +308,285 @@ func _rail_batch(label: String, transforms: Array[Transform3D], finish: Material
 		model.multimesh = batch
 		add_child(model,true)
 
+func _build_curved_road_connections() -> void:
+	var world := get_parent()
+	var street_length := street_axis.get_baked_length()
+	var steps := ceili(street_length / STREET_MESH_STEP)
+	var sidewalk_edges: Array[Rect2] = []
+	for mesh: MeshInstance3D in world.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override != world.sidewalk_finish:
+			continue
+		var bounds := mesh.global_transform * mesh.get_aabb()
+		if bounds.end.y > CURVED_ROAD_TOP:
+			sidewalk_edges.append(Rect2(Vector2(bounds.position.x, bounds.position.z),
+				Vector2(bounds.size.x, bounds.size.z)))
+	# Keep the grass median edge fixed and carry the outer shoulder to the curb.
+	var shoulder: float = world.TRAM_AVENUE_HALF - LANE_OFFSET - .025
+	# Chunk by position so each camera only submits nearby asphalt.
+	const CHUNK_SIZE := 32.0
+	var surfaces: Dictionary[Vector2i, SurfaceTool] = {}
+	for travel in [-1, 1]:
+		for i in steps:
+			var start := _carriageway_pose(street_length * i / steps, travel)
+			var finish := _carriageway_pose(street_length * (i+1) / steps, travel)
+			var heading := start.basis.z
+			var on_curve := absf(heading.x) > .001 and absf(heading.z) > .001
+			if not on_curve and world._surface_height(start.origin.x, start.origin.z) > -.10 \
+					and world._surface_height(finish.origin.x, finish.origin.z) > -.10:
+				continue
+			var corners := PackedVector2Array()
+			for corner in [start.origin - start.basis.x * LANE_HALF_WIDTH, start.origin + start.basis.x * shoulder,
+					finish.origin + finish.basis.x * shoulder, finish.origin - finish.basis.x * LANE_HALF_WIDTH]:
+				corners.append(Vector2(corner.x, corner.z))
+			var bounds := Rect2(corners[0], Vector2.ZERO)
+			for corner in corners:
+				bounds = bounds.expand(corner)
+			var pieces: Array[PackedVector2Array] = [corners]
+			for sidewalk in sidewalk_edges:
+				if not bounds.intersects(sidewalk):
+					continue
+				var clip := PackedVector2Array([sidewalk.position, Vector2(sidewalk.end.x, sidewalk.position.y),
+					sidewalk.end, Vector2(sidewalk.position.x, sidewalk.end.y)])
+				var remaining: Array[PackedVector2Array] = []
+				for piece in pieces:
+					remaining.append_array(Geometry2D.clip_polygons(piece, clip))
+				pieces = remaining
+			var cell := Vector2i((bounds.get_center() / CHUNK_SIZE).floor())
+			for piece in pieces:
+				var indices := Geometry2D.triangulate_polygon(piece)
+				if indices.is_empty():
+					continue
+				_index_curved_footprint(curved_road_footprints, piece)
+				if not surfaces.has(cell):
+					var batch := SurfaceTool.new()
+					batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+					surfaces[cell] = batch
+				var surface := surfaces[cell]
+				for index in indices:
+					var point := piece[index]
+					surface.set_normal(Vector3.UP)
+					surface.set_uv(point * .2)
+					surface.add_vertex(Vector3(point.x, CURVED_ROAD_TOP, point.y))
+	for surface in surfaces.values():
+		var connector := MeshInstance3D.new()
+		connector.name = "Curved avenue road connection"
+		connector.mesh = surface.commit()
+		connector.material_override = world.road_finish
+		add_child(connector, true)
+
+
+func _build_curved_lane_markings() -> void:
+	var world := get_parent()
+	const DASH_LENGTH := 1.0
+	const DASH_WIDTH := .13
+	const DASH_SPACING := 3.0
+	var shoulder: float = world.TRAM_AVENUE_HALF - LANE_OFFSET
+	var paint: Array[Transform3D] = []
+	for index in floori(street_axis.get_baked_length() / DASH_SPACING):
+		var distance := (index + .5) * DASH_SPACING
+		var axis := _track_pose(distance, street_axis)
+		# Straight sections already have their own markings and junction gaps.
+		if absf(axis.basis.z.x) < .07 or absf(axis.basis.z.z) < .07:
+			continue
+		for travel in [-1, 1]:
+			var lane := _carriageway_pose(distance, travel)
+			for edge in [-1, 1]:
+				var lateral := shoulder - .30 if edge > 0 else .30 - LANE_HALF_WIDTH
+				var center := lane.origin + lane.basis.x * lateral
+				var top: float = world._surface_height(center.x, center.z)
+				if top < CURVED_ROAD_TOP - .001 or top >= CURVED_WALK_TOP - .001:
+					continue
+				var fits := true
+				for along in [-.5, 0.0, .5]:
+					for across in [-.5, .5]:
+						var point: Vector3 = center + lane.basis.z * (along * DASH_LENGTH) + lane.basis.x * (across * DASH_WIDTH)
+						if absf(world._surface_height(point.x, point.z) - top) > .004:
+							fits = false
+				if fits:
+					center.y = top + .008
+					paint.append(Transform3D(lane.basis, center))
+	var dash := PlaneMesh.new()
+	dash.size = Vector2(DASH_WIDTH, DASH_LENGTH)
+	dash.material = world.marking_finish
+	world._batch_world_mesh("Tram bend edge paint", paint, dash)
+
+
+func _build_straight_median_markings() -> void:
+	var world := get_parent()
+	const HALF_DASH_LENGTH := .5
+	const DASH_SPACING := 3.0
+	const MEDIAN_EDGE := LANE_OFFSET - LANE_HALF_WIDTH + .30
+	var gaps: Array[Vector2] = []
+	for crossing in crossing_centers():
+		gaps.append(Vector2(street_axis.get_closest_offset(crossing), CROSSING_ROAD_WIDTH * .5 + 1.0))
+		var heading := -_track_pose(track.get_closest_offset(crossing)).basis.z
+		var zebra: Vector3 = crossing + heading * world.street_signals.ZEBRA_OFFSET
+		gaps.append(Vector2(street_axis.get_closest_offset(zebra), 1.15))
+	for station in stations:
+		var crossing := station.to_global(Vector3(0, 0, PLATFORM_CROSSING_CENTER))
+		gaps.append(Vector2(street_axis.get_closest_offset(crossing), PLATFORM_CROSSING_WIDTH * .5 + .75))
+	var paint: Array[Transform3D] = []
+	var length := street_axis.get_baked_length()
+	for index in floori(length / DASH_SPACING):
+		var distance := (index + .5) * DASH_SPACING
+		var axis := _track_pose(distance, street_axis)
+		if minf(absf(axis.basis.z.x), absf(axis.basis.z.z)) > .001:
+			continue
+		if gaps.any(func(gap: Vector2) -> bool:
+			var separation := absf(distance - gap.x)
+			return minf(separation, length - separation) <= gap.y + HALF_DASH_LENGTH):
+			continue
+		for side in [-1, 1]:
+			var center: Vector3 = axis.origin + axis.basis.x * (side * MEDIAN_EDGE)
+			var top: float = world._surface_height(center.x, center.z)
+			if top < -.05 or top > .01:
+				continue
+			var fits := true
+			for along in [-HALF_DASH_LENGTH, 0.0, HALF_DASH_LENGTH]:
+				for across in [-.065, .065]:
+					var point: Vector3 = center + axis.basis.z * along + axis.basis.x * across
+					if absf(world._surface_height(point.x, point.z) - top) > .004:
+						fits = false
+			if not fits:
+				continue
+			center.y = top + .008
+			paint.append(Transform3D(axis.basis, center))
+	var dash := PlaneMesh.new()
+	dash.size = Vector2(.13, HALF_DASH_LENGTH * 2.0)
+	dash.material = world.marking_finish
+	world._batch_world_mesh("Tram median edge paint", paint, dash)
+
+
+func _build_curved_inner_sidewalks() -> void:
+	var world := get_parent()
+	var outer: float = RADIUS - world.TRAM_AVENUE_HALF
+	var inner := outer - 2.8
+	for corner in [
+		[Vector2(WEST + RADIUS, SOUTH - RADIUS), PI * .5],
+		[Vector2(WEST + RADIUS, NORTH + RADIUS), PI],
+		[Vector2(EAST - RADIUS, NORTH + RADIUS), PI * 1.5],
+		[Vector2(EAST - RADIUS, SOUTH - RADIUS), 0.0],
+	]:
+		var centre: Vector2 = corner[0]
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for segment in 24:
+			var start := Vector2.from_angle(corner[1] + PI * segment / 48.0)
+			var finish := Vector2.from_angle(corner[1] + PI * (segment + 1) / 48.0)
+			var piece := PackedVector2Array([centre + start * inner, centre + start * outer,
+				centre + finish * outer, centre + finish * inner])
+			_index_curved_footprint(curved_walk_footprints, piece)
+			for index in Geometry2D.triangulate_polygon(piece):
+				var point := piece[index]
+				surface.set_normal(Vector3.UP)
+				surface.set_uv(point * .2)
+				surface.add_vertex(Vector3(point.x, CURVED_WALK_TOP, point.y))
+			for radius: float in [inner, outer]:
+				var a := centre + start * radius
+				var b := centre + finish * radius
+				var wall: Array[Vector3] = [Vector3(a.x, CURVED_WALK_TOP, a.y),
+					Vector3(b.x, CURVED_WALK_TOP, b.y), Vector3(a.x, -.055, a.y),
+					Vector3(b.x, -.055, b.y)]
+				var order := [0, 2, 1, 1, 2, 3] if radius == outer else [0, 1, 2, 1, 3, 2]
+				var radial := (start + finish).normalized() * (1.0 if radius == outer else -1.0)
+				for index in order:
+					surface.set_normal(Vector3(radial.x, 0, radial.y))
+					var point := wall[index]
+					surface.set_uv(Vector2(point.x + point.z, point.y) * .2)
+					surface.add_vertex(point)
+		var walk := MeshInstance3D.new()
+		walk.name = "Curved inner sidewalk"
+		walk.mesh = surface.commit()
+		walk.material_override = world.sidewalk_finish
+		add_child(walk, true)
+
+
+func inner_corner_lamp_site(site: Vector3) -> Vector3:
+	var road_half: float = get_parent().TRAM_AVENUE_HALF
+	for x in [WEST + RADIUS, EAST - RADIUS]:
+		for z in [NORTH + RADIUS, SOUTH - RADIUS]:
+			var radial := Vector2(site.x - x, site.z - z)
+			if radial.x * (x - (WEST + EAST) * .5) <= 0 or radial.y * (z - (NORTH + SOUTH) * .5) <= 0:
+				continue
+			if radial.length() <= RADIUS - LANE_OFFSET - 2.0 or radial.length() >= RADIUS - LANE_OFFSET + 2.0:
+				continue
+			var foot := Vector2(x, z) + radial.normalized() * (RADIUS - road_half - 1.8)
+			return Vector3(foot.x, site.y, foot.y)
+	return site
+
+
+func _index_curved_footprint(grid: Dictionary[Vector2i, Array], footprint: PackedVector2Array) -> void:
+	var bounds := Rect2(footprint[0], Vector2.ZERO)
+	for point in footprint:
+		bounds = bounds.expand(point)
+	var low := Vector2i((bounds.position / CURVED_STREET_CELL_SIZE).floor())
+	var high := Vector2i((bounds.end / CURVED_STREET_CELL_SIZE).floor())
+	for x in range(low.x, high.x + 1):
+		for z in range(low.y, high.y + 1):
+			var cell := Vector2i(x, z)
+			if not grid.has(cell):
+				grid[cell] = []
+			grid[cell].append(footprint)
+
+
+func on_curved_walkway(point: Vector2) -> bool:
+	var cell := Vector2i((point / CURVED_STREET_CELL_SIZE).floor())
+	for footprint: PackedVector2Array in curved_walk_footprints.get(cell, []):
+		if Geometry2D.is_point_in_polygon(point, footprint):
+			return true
+	return false
+
+
+func curved_street_height(point: Vector2, height: float) -> float:
+	if not height < CURVED_WALK_TOP:
+		return height
+	if on_curved_walkway(point):
+		return CURVED_WALK_TOP
+	if height < CURVED_ROAD_TOP:
+		var cell := Vector2i((point / CURVED_STREET_CELL_SIZE).floor())
+		for footprint: PackedVector2Array in curved_road_footprints.get(cell, []):
+			if Geometry2D.is_point_in_polygon(point, footprint):
+				return CURVED_ROAD_TOP
+	return height
+
+
+func _build_grass_reservation() -> void:
+	const CHUNK_SIZE := 32
+	# Share the sampling and edge with the inner boundary of both asphalt strips.
+	var length := street_axis.get_baked_length()
+	var segments := ceili(length / STREET_MESH_STEP)
+	var half_width := LANE_OFFSET - LANE_HALF_WIDTH
+	for first in range(0, segments, CHUNK_SIZE):
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(first, mini(first + CHUNK_SIZE, segments)):
+			var start := _track_pose(length * i / segments, street_axis)
+			var finish := _track_pose(length * (i + 1) / segments, street_axis)
+			var a := start.origin - start.basis.x * half_width
+			var b := start.origin + start.basis.x * half_width
+			var c := finish.origin - finish.basis.x * half_width
+			var d := finish.origin + finish.basis.x * half_width
+			for corner in [a, c, b, b, c, d]:
+				surface.set_normal(Vector3.UP)
+				surface.set_uv(Vector2(corner.x, corner.z) * .2)
+				surface.add_vertex(Vector3(corner.x, .008, corner.z))
+		var grass := MeshInstance3D.new()
+		grass.name = "Grass reservation"
+		grass.mesh = surface.commit()
+		grass.material_override = get_parent().soil_finish
+		grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(grass, true)
+
+
 func _build_trackbed() -> void:
 	var world := get_parent()
 	var porcelain: StandardMaterial3D = world._material(Color("#d4ceba"), .46)
+	var arms: Array[Transform3D] = []
+	var footings: Array[Transform3D] = []
+	var anchors: Array[Transform3D] = []
+	var insulators: Array[Transform3D] = []
 	var length := track.get_baked_length()
-	_build_grass_reservation(world.soil_finish)
+	_build_grass_reservation()
 	var wires: Array[Transform3D] = []
 	var count := ceili(length/1.1)
 	for i in count:
@@ -306,36 +598,37 @@ func _build_trackbed() -> void:
 		wires.append(Transform3D(heading.scaled_local(Vector3(.027,.03,span)),mid+Vector3.UP*4.2))
 		if i%19==0 and not _cross_street(mid):
 			var pole := mid + heading.x * 1.62
+			# Leave this signal mast and its cabinet clear of the wire supports.
+			if Vector2(pole.x, pole.z).distance_squared_to(Vector2(-230.0, -49.625)) < .25:
+				mid.x += 2.0
+				pole.x += 2.0
 			if _near_platform(pole):
 				continue
-			var arm_color := Color("#66746f")
 			get_parent()._make_roadside_solid("Contact mast", Vector3(.11, 4.79, .11),
 				pole + Vector3.UP * 2.31, Color("#698076"), false, self)
-			get_parent()._make_box("Contact mast base plate", Vector3(.24, .055, .24),
-				pole + Vector3.UP * .01, arm_color, false, self)
-			world._make_box("Contact mast concrete footing", Vector3(.31, .125, .31),
-				pole - Vector3.UP * .08, Color("#969288"), false, self)
+			arms.append(Transform3D(Basis.from_scale(Vector3(.24, .055, .24)), pole + Vector3.UP * .01))
+			footings.append(Transform3D(Basis.from_scale(Vector3(.31, .125, .31)), pole - Vector3.UP * .08))
 			for bolt_x in [-.086, .086]:
 				for bolt_z in [-.086, .086]:
-					world._make_box("Contact mast anchor nut", Vector3(.027, .019, .027),
-						pole + Vector3(bolt_x, .044, bolt_z), Color("#a0a7a4"), false, self)
-			var return_wire := return_track.get_closest_point(pole) + Vector3.UP * 4.24
-			beam(return_wire, pole + Vector3.UP * 4.39, .07, .06, arm_color)
-			beam(pole + Vector3.UP * 4.39, mid + Vector3.UP * 4.24, .07, .06, arm_color)
+					anchors.append(Transform3D(Basis.from_scale(Vector3(.027, .019, .027)),
+						pole + Vector3(bolt_x, .044, bolt_z)))
+			var return_wire := return_track.get_closest_point(Vector3(pole.x, .04, pole.z)) + Vector3.UP * 4.24
+			var arm_top := pole + Vector3.UP * 4.39
+			arms.append(_contact_arm(return_wire, arm_top, .07, .06))
+			arms.append(_contact_arm(arm_top, mid + Vector3.UP * 4.24, .07, .06))
 			get_parent()._make_box("Contact wire hanger", Vector3(.035, .049, .035),
 				mid + Vector3.UP * 4.2425, Color("#54635f"), false, self)
 			beam(mid + Vector3.UP * 4.207 - heading.z * .061,
 				mid + Vector3.UP * 4.207 + heading.z * .061, .048, .030, Color("#54635f"))
-			beam(pole + Vector3.UP * 4.65, mid - heading.x * .38 + Vector3.UP * 4.28,
-				.035, .032, arm_color)
+			arms.append(_contact_arm(pole + Vector3.UP * 4.65,
+				mid - heading.x * .38 + Vector3.UP * 4.28, .035, .032))
 			var insulator := mid - heading.x * .21 + Vector3.UP * 4.26
 			var arm_axis := (heading.x * 1.57 - Vector3.UP * .15).normalized()
-			world._tube_between(self, insulator - arm_axis * .082,
-				insulator + arm_axis * .082, .048, porcelain)
-			for ring in [-1, 0, 1]:
-				var fin_center: Vector3 = insulator + arm_axis * (.049 * ring)
-				world._tube_between(self, fin_center - arm_axis * .008,
-					fin_center + arm_axis * .008, .067, porcelain)
+			insulators.append(Transform3D(Basis(Quaternion(Vector3.UP, arm_axis)), insulator))
+	_rail_batch("Contact mast arms and plates", arms, world._material(Color("#66746f")))
+	_rail_batch("Contact mast footings", footings, world._material(Color("#969288")))
+	_rail_batch("Contact mast anchors", anchors, world._material(Color("#a0a7a4")))
+	_track_mesh_batch("Contact porcelain insulators", insulators, _contact_insulator_mesh(porcelain))
 	_build_rail_profiles(track, length, count)
 	var return_length := return_track.get_baked_length()
 	var return_count := ceili(return_length/1.1)
@@ -348,33 +641,30 @@ func _build_trackbed() -> void:
 		wires.append(Transform3D(heading.scaled_local(Vector3(.027,.03,span)), (from+to)*.5+Vector3.UP*4.2))
 	_rail_batch("Contact wire", wires, world._material(Color("#464e4c")))
 
-func _build_grass_reservation(finish: Material) -> void:
-	# Join the offset edges at every section so the grass has no seams in bends.
+func _contact_insulator_mesh(finish: Material) -> ArrayMesh:
+	var core := CylinderMesh.new()
+	core.top_radius = .048
+	core.bottom_radius = .048
+	core.height = .170
+	core.radial_segments = 10
+	core.rings = 0
+	var fin := CylinderMesh.new()
+	fin.top_radius = .067
+	fin.bottom_radius = .067
+	fin.height = .022
+	fin.radial_segments = 10
+	fin.rings = 0
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(finish)
-	var length := street_axis.get_baked_length()
-	var segments := ceili(length/1.1)
-	for index in range(segments+1):
-		var offset := length*(index%segments)/segments
-		var point := street_axis.sample_baked(offset) - Vector3.UP*.032
-		var before := street_axis.sample_baked(fposmod(offset-.2,length))
-		var after := street_axis.sample_baked(fposmod(offset+.2,length))
-		var right := Basis.looking_at(before.direction_to(after)).x
-		for side in [-1,1]:
-			var edge: Vector3 = point+right*(4.075*side)
-			surface.set_normal(Vector3.UP)
-			surface.set_uv(Vector2(edge.x,edge.z))
-			surface.add_vertex(edge)
-		if index > 0:
-			var first := (index-1)*2
-			for vertex in [first,first+2,first+1,first+1,first+2,first+3]:
-				surface.add_index(vertex)
-	var grass := MeshInstance3D.new()
-	grass.name = "Grass reservation"
-	grass.mesh = surface.commit()
-	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(grass)
+	surface.append_from(core, 0, Transform3D.IDENTITY)
+	for offset in [-.049, 0.0, .049]:
+		surface.append_from(fin, 0, Transform3D(Basis.IDENTITY, Vector3(0, offset, 0)))
+	return surface.commit()
+
+func _contact_arm(from: Vector3, to: Vector3, width: float, height: float) -> Transform3D:
+	var size := Vector3(width, height, from.distance_to(to) + .015)
+	return Transform3D(Basis.looking_at(from.direction_to(to)).scaled_local(size), (from + to) * .5)
 
 func _build_rail_profiles(route: Curve3D, length: float, count: int) -> void:
 	const CHUNK_SIZE := 22
@@ -428,9 +718,24 @@ func _rail_section(inner: float, outer: float, bottom: float, top: float) -> Arr
 			Vector3(-inner, top, 0), Vector3(-inner, bottom, 0)]),
 	]
 
+func _platform_box_pattern(size: Vector3, finish: Material, positions: PackedVector3Array) -> MultiMesh:
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = finish
+	var pattern := MultiMesh.new()
+	pattern.transform_format = MultiMesh.TRANSFORM_3D
+	pattern.mesh = box
+	pattern.instance_count = positions.size()
+	for i in positions.size():
+		pattern.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+	return pattern
+
 func _ready() -> void:
 	var world := get_parent()
 	_build_track()
+	_build_curved_road_connections()
+	_build_curved_inner_sidewalks()
+	_build_curved_lane_markings()
 	_build_trackbed()
 	_build_crossing_asphalt()
 	var length := street_axis.get_baked_length()
@@ -456,27 +761,47 @@ func _ready() -> void:
 	var tactile_pattern := MultiMesh.new()
 	tactile_pattern.transform_format = MultiMesh.TRANSFORM_3D
 	tactile_pattern.mesh = studs
-	var stud_pairs := floori((PLATFORM_LENGTH-.44)/.09)+1
-	tactile_pattern.instance_count = stud_pairs * 2
-	for i in stud_pairs:
+	const STUD_PITCH := .09
+	const STUD_PAIRS := int((PLATFORM_LENGTH - .28) / STUD_PITCH)
+	tactile_pattern.instance_count = STUD_PAIRS * 2
+	for i in STUD_PAIRS:
 		for row in 2:
-			var at := Vector3(1.65 + row * .08, .314, PLATFORM_START + .22 + i * .09)
+			var at := Vector3(1.65 + row * .08, .314, PLATFORM_START + .22 + i * STUD_PITCH)
 			tactile_pattern.set_instance_transform(i * 2 + row, Transform3D(Basis.IDENTITY, at))
+	var seam_positions := PackedVector3Array()
+	for seam in range(-4, 5):
+		seam_positions.append(Vector3(3, 2.763, .52 * seam))
+	var seams := _platform_box_pattern(Vector3(2.03, .022, .031), world._material(Color("#687981")), seam_positions)
+	var fastener_positions := PackedVector3Array()
+	for z in [-.9, .9]:
+		for slat in 3:
+			fastener_positions.append(Vector3(3.686, .962 + .098 * slat, z))
+	var fasteners := _platform_box_pattern(Vector3(.008, .018, .018), world._material(Color("#b4bcbf")), fastener_positions)
 	for i in STATION_CENTRES.size():
 		var point: Vector2 = STATION_CENTRES[i]
-		var offset := track.get_closest_offset(Vector3(point.x,.04,point.y))
+		var offset := track.get_closest_offset(Vector3(point.x,.04,point.y)) if i>0 else 0.0
 		stops.append(offset)
 		var station := Node3D.new()
 		add_child(station)
 		stations.append(station)
 		station.position = track.sample_baked(offset)
 		station.look_at(track.sample_baked(offset+.2))
+		# Only a level platform can reject an X/Z point independently of its height.
+		var bounds := Rect2()
+		if station.global_basis.y == Vector3.UP:
+			var footprint := AABB(Vector3(PLATFORM_INNER_X, 0, RAMP_START),
+				Vector3(PLATFORM_OUTER_X - PLATFORM_INNER_X, 0, PLATFORM_END - RAMP_START))
+			var world_bounds := station.global_transform * footprint
+			bounds = Rect2(Vector2(world_bounds.position.x, world_bounds.position.z),
+				Vector2(world_bounds.size.x, world_bounds.size.z)).grow(.001)
+		station_platform_bounds.append(bounds)
 		# Stops lie on the straight portions with space for all three cars.
+		var platform_mid := (PLATFORM_START + PLATFORM_END) * .5
 		var platform := world._make_box("Island platform", Vector3(2.55, .34, PLATFORM_LENGTH),
-			Vector3(2.81, .12, PLATFORM_CENTER), Color.WHITE, false, station) as MeshInstance3D
+			Vector3(2.81, .12, platform_mid), Color.WHITE, false, station) as MeshInstance3D
 		platform.material_override = platform_finish
-		world._make_box("Tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(1.69,.299,PLATFORM_CENTER),Color("#edce73"),false,station)
-		world._make_box("Opposite tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(3.92,.299,PLATFORM_CENTER),Color("#edce73"),false,station)
+		world._make_box("Tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(1.69,.299,platform_mid),Color("#edce73"),false,station)
+		world._make_box("Opposite tactile strip",Vector3(.18,.019,PLATFORM_LENGTH-.2),Vector3(3.92,.299,platform_mid),Color("#edce73"),false,station)
 		var opposite_studs := MultiMeshInstance3D.new()
 		opposite_studs.multimesh = tactile_pattern
 		opposite_studs.position.x = 2.23
@@ -497,22 +822,41 @@ func _ready() -> void:
 					var return_stripe := world._make_box("Return door chevron %d %d" % [car_index, side], Vector3(.49,.014,.085),
 						Vector3(3.49,.31,door_z-.26+side*.13), Color("#ffdf57"), false, station) as MeshInstance3D
 					return_stripe.rotation.y = side*.59
-		var toe := station.to_global(Vector3(2.81,0,-7))
+		var access := station.to_global(Vector3(0, 0, PLATFORM_CROSSING_CENTER))
+		var median := street_axis.get_closest_point(access)
+		var plaza := station.to_local(median)
+		const WALK_TOP := .026
+		const JOIN_TOLERANCE := .006
+		# The concrete covers the grass up to the asphalt edges and stays below the rail heads.
+		world._make_driving_surface("Platform median walkway",
+			Vector3(2.0 * (LANE_OFFSET - LANE_HALF_WIDTH), .06, PLATFORM_CROSSING_WIDTH + JOIN_TOLERANCE),
+			Vector3(plaza.x, WALK_TOP - station.position.y - .03, PLATFORM_CROSSING_CENTER + JOIN_TOLERANCE * .5),
+			Color.WHITE, false, station).material_override = platform_finish
+		var toe := station.to_global(Vector3(2.81,0,RAMP_START))
 		var bottom: float = world._surface_height(toe.x,toe.z) - station.position.y
 		ramp_starts.append(bottom)
 		var rise := .29 - bottom
-		var angle := -atan2(rise,3.0)
-		var ramp := world._make_box("Platform access ramp",Vector3(2.55,.09,Vector2(3,rise).length()),Vector3(2.81,(bottom+.29)*.5,-5.5),Color("#c4bbaa"),false,station) as MeshInstance3D
+		var run := PLATFORM_START - RAMP_START
+		var angle := -atan2(rise,run)
+		var ramp := world._make_box("Platform access ramp",Vector3(2.55,.09,Vector2(run,rise).length()),Vector3(2.81,(bottom+.29)*.5,(RAMP_START+PLATFORM_START)*.5),Color("#c4bbaa"),false,station) as MeshInstance3D
 		ramp.rotation.x = angle
 		ramp.position -= ramp.basis.y*.045
 		ramp.material_override = platform_finish
 		# The level approach to the ramp crosses the tracks and the adjacent traffic lanes.
+		var crossing_positions := PackedVector3Array()
 		for stripe in range(-12,15):
-			var paint_at := Vector3(2.81+stripe*.68,0,-8.06)
+			var paint_at := Vector3(2.81+stripe*.68,0,PLATFORM_CROSSING_CENTER)
 			var street_at := station.to_global(paint_at)
+			var road_offset := absf(street_at.z - point.y)
+			if road_offset - .20 < LANE_OFFSET - LANE_HALF_WIDTH or road_offset + .20 > world.TRAM_AVENUE_HALF:
+				continue
 			paint_at.y = world._surface_height(street_at.x,street_at.z) - station.position.y + .012
-			var paint := world._make_box("Pedestrian access",Vector3(.40,.014,1.95),paint_at,Color.WHITE,false,station) as MeshInstance3D
-			paint.material_override = world.marking_finish
+			crossing_positions.append(paint_at)
+		var access_paint := MultiMeshInstance3D.new()
+		access_paint.name = "Pedestrian access markings"
+		access_paint.multimesh = _platform_box_pattern(Vector3(.40, .014, PLATFORM_CROSSING_WIDTH),
+			world.marking_finish, crossing_positions)
+		station.add_child(access_paint)
 		var roof := world._make_box("Shelter roof", Vector3(2.1, .12, 5.2),
 			Vector3(3, 2.7, 0), Color.WHITE, false, station) as MeshInstance3D
 		roof.material_override = roof_finish
@@ -520,8 +864,10 @@ func _ready() -> void:
 			world._make_box("Canopy folded edge", Vector3(.055, .18, 5.20), Vector3(edge_x, 2.71, 0), Color("#35464d"), false, station)
 		for z in [-2.60, 2.60]:
 			world._make_box("Canopy end cap", Vector3(2.14, .18, .054), Vector3(3, 2.71, z), Color("#35464d"), false, station)
-		for seam in range(-4, 5):
-			world._make_box("Canopy standing seam", Vector3(2.03, .022, .031), Vector3(3, 2.763, .52 * seam), Color("#687981"), false, station)
+		var canopy_seams := MultiMeshInstance3D.new()
+		canopy_seams.name = "Canopy standing seams"
+		canopy_seams.multimesh = seams
+		station.add_child(canopy_seams)
 		world._make_box("Shelter gutter bottom", Vector3(.127, .023, 5.20),
 			Vector3(4.125, 2.666, 0), drain_finish.albedo_color, false, station)
 		world._make_box("Shelter gutter outer lip", Vector3(.021, .094, 5.20),
@@ -590,9 +936,10 @@ func _ready() -> void:
 				Vector3(3.758, .934, z), Color("#49565c"), false, station)
 			world._make_box("Bench seat bracket", Vector3(.36, .050, .10),
 				Vector3(3.61, .749, z), Color("#49565c"), false, station)
-			for slat in 3:
-				world._make_box("Bench slat fastener", Vector3(.008, .018, .018),
-					Vector3(3.686, .962 + .098 * slat, z), Color("#b4bcbf"), false, station)
+		var bench_fasteners := MultiMeshInstance3D.new()
+		bench_fasteners.name = "Bench slat fasteners"
+		bench_fasteners.multimesh = fasteners
+		station.add_child(bench_fasteners)
 		var sign_center := Vector3(2.15, 2.36, 0)
 		world._make_box("Station name board", Vector3(.08, .43, 3.8),
 			sign_center, Color("#16496a"), false, station)
@@ -621,12 +968,26 @@ func _ready() -> void:
 		display.modulate = Color("#ffbd58")
 		display.outline_size = 0
 		world._size_world_sign(display, 1.1)
+		display.set_meta("next_stop_caption", true)
 		interior_displays.append(display)
 		_fit_stop_display_frame(world, display, 1.15, .16)
 		var saloon := preload("res://vehicles/tram_saloon.glb").instantiate() as Node3D
 		car.add_child(saloon)
-		for axle: Node3D in saloon.find_children("TramWheelset*","Node3D",true,false):
-			axle.set_meta("radius",.27)
+		var bogie := saloon.find_child("TramBogie", true, false) as Node3D
+		if i == 1:
+			bogie.free()
+			for along in [-1.07, 1.07]:
+				var middle_bogie := preload("res://vehicles/tram_centre_bogie.glb").instantiate() as Node3D
+				middle_bogie.name = "TramBogieMiddleFront" if along < 0 else "TramBogieMiddleRear"
+				middle_bogie.set_meta("center_offset", along)
+				middle_bogie.set_meta("half_wheelbase", .65)
+				car.add_child(middle_bogie)
+		else:
+			bogie.reparent(car, false)
+			bogie.set_meta("center_offset", 0.0)
+			bogie.set_meta("half_wheelbase", .91)
+		for axle: Node3D in car.find_children("TramWheelset*", "Node3D", true, false):
+			axle.set_meta("radius", .27)
 			section_axles.append(axle)
 		world._fit_occupant_glazing(saloon, "Passenger window*", "Cool saloon glazing")
 		_add_saloon_passengers(world, saloon)
@@ -657,74 +1018,26 @@ func _ready() -> void:
 					Vector3(-s * .049, -.91, 0), Color("#989d9b"), false, leaf)
 				_door_window(s, opening_direction, leaf)
 				_door_window(-s, opening_direction, leaf)
-				var side_name := "PlatformDoor" if s == 1 else "StreetDoor"
+				var side_name := "PlatformDoor" if s == 1 else "OuterDoor"
 				leaf.name = side_name + ("Ahead" if opening_direction < 0 else "Behind")
 				if s == 1:
 					platform_door_leaves.append(leaf)
 		if i==1:
 			_mark_stroller_bay(car)
-			var steel := Color("#384448")
-			world._make_box("Pantograph mounting tray", Vector3(1.05, .075, 1.26), Vector3(0, 2.735, .25), steel, false, car)
-			var insulator: StandardMaterial3D = world._material(Color("#826650"),.39)
-			var fastener: StandardMaterial3D = world._material(Color("#929c9d"),.48)
-			fastener.metallic = .55
-			for mount_x in [-.37, .37]:
-				for mount_z in [-.15, .65]:
-					var base := Vector3(mount_x,2.77,mount_z)
-					world._make_box("Pantograph insulator base plate", Vector3(.186,.012,.194),
-						base + Vector3.UP*.007, steel.lightened(.14), false, car)
-					var core: MeshInstance3D = world._tube_between(car,base + Vector3.UP*.012,
-						base + Vector3.UP*.08,.039,insulator)
-					core.name = "Pantograph insulator core"
-					for height in [.023,.044,.065]:
-						var rib: MeshInstance3D = world._tube_between(car,base + Vector3.UP*height,
-							base + Vector3.UP*(height+.005),.068,insulator)
-						rib.name = "Pantograph insulator shed"
-					for corner in [Vector3(-.072,0,-.076),Vector3(-.072,0,.076),
-							Vector3(.072,0,-.076),Vector3(.072,0,.076)]:
-						var bolt: MeshInstance3D = world._tube_between(car,base+corner+Vector3.UP*.012,
-							base+corner+Vector3.UP*.024,.011,fastener)
-						bolt.name = "Pantograph base fastener"
-			world._make_box("Pantograph hinge bed", Vector3(.94, .07, 1.05),
-				Vector3(0, 2.88, .25), steel, false, car)
-			beam(Vector3(-.40, 3.53, -.54), Vector3(.40, 3.53, -.54), .095, .095, steel.lightened(.17), car)
-			beam(Vector3(-.43, 4.13, 0), Vector3(.43, 4.13, 0), .065, .065, steel.lightened(.17), car)
-			for side in [-1,1]:
-				var heel := Vector3(side*.33,2.87,.67)
-				var elbow := Vector3(side*.28,3.53,-.54)
-				var crown := Vector3(side*.39,4.13,0)
-				beam(heel,elbow,.065,.083,steel,car)
-				beam(elbow,crown,.048,.065,steel,car)
-			world._make_box("Contact shoe carrier", Vector3(1.22, .047, .17), Vector3(0, 4.145, 0), steel, false, car)
-			for z in [-.049, .049]:
-				world._make_box("Carbon contact strip", Vector3(1.18, .024, .045), Vector3(0, 4.178, z), Color("#262a2a"), false, car)
-			for side in [-1, 1]:
-				beam(Vector3(side * .59, 4.174, 0), Vector3(side * .75, 4.08, 0), .037, .051, steel, car)
+			_fit_pantograph(world, car)
 		if i in [0, 2]:
 			var cab := preload("res://vehicles/tram_cab.glb").instantiate() as Node3D
 			var end := -1 if i == 0 else 1
 			cab.rotation.y = 0 if i == 0 else PI
 			car.add_child(cab)
-			if i == 0:
-				world._fit_occupant_glazing(cab, "Swept cab shell", "Cab safety glass")
-				_fit_driver_cab(world, cab)
+			world._fit_occupant_glazing(cab, "Swept cab shell", "Cab safety glass")
+			_fit_driver_cab(world, cab, i == 0)
 			var indicators := preload("res://scripts/turn_indicators.gd").new()
 			indicators.fit_anchors(car, [Vector3(-.86, .825, end * 2.89)],
 				[Vector3(.86, .825, end * 2.89)], Vector3(.14, .045, .024))
 			cab_indicators.append(indicators)
 			if i == 2:
-				var tail_lens := StandardMaterial3D.new()
-				tail_lens.albedo_color = Color("#cb2435")
-				tail_lens.emission_enabled = true
-				tail_lens.emission = Color("#f52029")
-				tail_lens.emission_energy_multiplier = 1.5
-				var unlit := StandardMaterial3D.new()
-				unlit.albedo_color = Color("#505b60")
-				unlit.roughness = .22
-				for lens in cab.find_children("Marker light*", "MeshInstance3D", true, false):
-					lens.material_override = tail_lens
-				for lens in cab.find_children("Dipped LED lens*", "MeshInstance3D", true, false):
-					lens.material_override = unlit
+				_fit_tail_lenses(cab)
 			world._make_box("Cab bulkhead", Vector3(2.12,2.08,.12), Vector3(0,1.41,end*2.17), Color("#374b58"),false,car)
 			var end_display := sign_at(cab,STATION_NAMES[next_stop],Vector3(0,2.335,-2.558),PI,.0034)
 			end_display.modulate = Color("#ffc267")
@@ -735,48 +1048,36 @@ func _ready() -> void:
 			else:
 				rear_display = end_display
 		if i==0:
-			for side in [-1,1]:
-				var headlight := SpotLight3D.new()
-				headlight.position = Vector3(side*.86,.955,-2.97)
-				headlight.rotation_degrees.x = -8
-				headlight.spot_range = 24
-				headlight.spot_angle = 24
-				headlight.light_color = Color("#fff1dc")
-				headlight.distance_fade_enabled = true
-				headlight.distance_fade_begin = 38
-				headlight.visible = world.last_night > .05
-				headlight.light_energy = 2.8 * maxf(world.last_night,0.0)
-				car.add_child(headlight)
-				world.traffic_headlights.append(headlight)
+			for side in [-1, 1]:
+				_add_dipped_beam(world, car, Vector3(side * .86, .955, -2.97))
 			next_stop_display = sign_at(car,STATION_NAMES[next_stop],Vector3(1.23,2.48,-1.32),PI/2,.0044)
 			next_stop_display.modulate = Color("#ffbd58")
 			next_stop_display.outline_size = 0
 			world._size_world_sign(next_stop_display, 1.64)
 			_fit_stop_display_frame(world, next_stop_display, 1.68, .25)
-			world._make_box("Door notice",Vector3(.035,.32,1.4),Vector3(1.21,1.04,1.46),Color("#174460"),false,car)
-			var notice := sign_at(car,"We don’t go to Ekerö",Vector3(1.24,1.04,1.46),PI/2,.003)
-			world._size_world_sign(notice,1.32)
+
+	gangway_floor_finish.albedo_color = Color("#626667")
+	gangway_floor_finish.roughness = .78
 	bellows_finish.albedo_color = Color("#41494b")
 	bellows_finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for joint in sections.size()-1:
 		var gangway := MeshInstance3D.new()
 		gangway.mesh = ImmediateMesh.new()
-		gangway.material_override = bellows_finish
 		add_child(gangway)
 		gangways.append(gangway)
-	_build_full_main_train()
-	distance = stops[0]
 	place_sections()
+	_build_straight_median_markings()
 	_build_return_train()
+	refresh_destination_displays()
+	refresh_destination_displays(true)
 	var sample := ROLLING_SOUND.duplicate() as AudioStreamWAV
 	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	sample.loop_end = roundi(sample.get_length() * sample.mix_rate)
+	sample.loop_end = sample.data.size() >> 1
 	rolling_sound = _rolling_source(sections[1], sample)
 	return_rolling_sound = _rolling_source(return_sections[1], sample)
-	onboard_rider = _new_rider(sections[1] if full_main != null else sections[0], Color("#925649"), Vector3(.36,.35,0) if full_main != null else Vector3(.36,.51,.13))
-	var initial_queue_z := PLATFORM_CENTER - .83 if full_main != null else -.70
+	onboard_rider = _new_rider(sections[0],Color("#925649"),Vector3(.36,.51,.13))
 	for i in stations.size():
-		platform_riders.append(_new_rider(stations[i], Color.from_hsv(.16 + i * .16, .45, .7), Vector3(2.36, .29, initial_queue_z)))
+		platform_riders.append(_new_rider(stations[i],Color.from_hsv(.16+i*.16,.45,.7),Vector3(2.36,.29,-.70)))
 	for i in 4:
 		var travel := 1 if i%2==0 else -1
 		var offset := (i+.35)*length/4
@@ -787,6 +1088,83 @@ func _ready() -> void:
 		road_car.offset = offset
 		road_cars.append(road_car)
 		actor.transform = pose
+
+	# Platforms and their adjacent carriageways are fixed once the route is built.
+	var crossing_half_width := PLATFORM_CROSSING_WIDTH * .5 + .075
+	var crossing_box := AABB(Vector3(-2.1, -.2, -crossing_half_width),
+		Vector3(4.2, 2.5, 2.0 * crossing_half_width))
+	for station in stations:
+		var offset := street_axis.get_closest_offset(station.to_global(Vector3(0, 0, PLATFORM_CROSSING_CENTER)))
+		for side in [-1, 1]:
+			platform_crossing_lanes.append(Vector2(offset, side))
+			platform_crossing_bounds.append(_carriageway_pose(offset, side) * crossing_box)
+
+func _fit_pantograph(world: Node3D, car: Node3D, full_length := false) -> void:
+	# CAF's side elevation places the raised shoe above the inner bogie.
+	var tray_z := 1.66 if full_length else .25
+	var heel_z := tray_z + .42
+	var elbow_z := .60 if full_length else -.54
+	var shoe_z := 2.45 if full_length else 0.0
+	var roof_rise := 0.0
+	if full_length:
+		var roof := car.find_child("Rounded roof*", false, false) as MeshInstance3D
+		if roof != null:
+			roof_rise = (roof.transform * roof.get_aabb()).end.y - 2.70
+	var elbow_y := 3.53 + roof_rise * .5
+	var steel := Color("#384448")
+	world._make_box("Pantograph mounting tray", Vector3(1.05, .075, 1.26), Vector3(0, 2.735 + roof_rise, tray_z), steel, false, car)
+	for mount_x in [-.37, .37]:
+		for mount_z in [tray_z - .40, tray_z + .40]:
+			world._make_box("Pantograph insulated mounting foot", Vector3(.21, .095, .23),
+				Vector3(mount_x, 2.805 + roof_rise, mount_z), Color("#c2bba7"), false, car)
+	world._make_box("Pantograph hinge bed", Vector3(.94, .07, 1.05),
+		Vector3(0, 2.88 + roof_rise, tray_z), steel, false, car)
+	beam(Vector3(-.40, elbow_y, elbow_z), Vector3(.40, elbow_y, elbow_z), .095, .095, steel.lightened(.17), car)
+	beam(Vector3(-.43, 4.13, shoe_z), Vector3(.43, 4.13, shoe_z), .065, .065, steel.lightened(.17), car)
+	for side in [-1,1]:
+		var heel := Vector3(side * .33, 2.87 + roof_rise, heel_z)
+		var elbow := Vector3(side * .28, elbow_y, elbow_z)
+		var crown := Vector3(side*.39,4.13,shoe_z)
+		beam(heel,elbow,.065,.083,steel,car)
+		beam(elbow,crown,.048,.065,steel,car)
+	world._make_box("Contact shoe carrier", Vector3(1.22, .047, .17), Vector3(0, 4.145, shoe_z), steel, false, car)
+	for z in [-.049, .049]:
+		var strip_name := "Carbon contact strip front" if z < 0 else "Carbon contact strip rear"
+		world._make_box(strip_name, Vector3(1.18, .024, .045), Vector3(0, 4.178, shoe_z + z), Color("#262a2a"), false, car)
+	for side in [-1, 1]:
+		beam(Vector3(side * .59, 4.174, shoe_z), Vector3(side * .75, 4.08, shoe_z), .037, .051, steel, car)
+
+
+func _fit_tail_lenses(cab: Node3D) -> void:
+	var tail_lens := StandardMaterial3D.new()
+	tail_lens.albedo_color = Color("#cb2435")
+	tail_lens.emission_enabled = true
+	tail_lens.emission = Color("#f52029")
+	tail_lens.emission_energy_multiplier = 1.5
+	var unlit := StandardMaterial3D.new()
+	unlit.albedo_color = Color("#505b60")
+	unlit.roughness = .22
+	for lens in cab.find_children("Marker light*", "MeshInstance3D", true, false):
+		lens.material_override = tail_lens
+	for lens in cab.find_children("Dipped LED lens*", "MeshInstance3D", true, false):
+		lens.material_override = unlit
+
+
+func _add_dipped_beam(world: Node3D, mount: Node3D, at: Vector3) -> void:
+	var headlight := SpotLight3D.new()
+	headlight.name = "Tram dipped beam"
+	headlight.position = at
+	headlight.rotation_degrees.x = -8
+	headlight.spot_range = 24
+	headlight.spot_angle = 24
+	headlight.light_color = Color("#fff1dc")
+	headlight.distance_fade_enabled = true
+	headlight.distance_fade_begin = 38
+	headlight.visible = world.last_night > .05
+	headlight.light_energy = 2.8 * maxf(world.last_night,0.0)
+	mount.add_child(headlight, true)
+	world.traffic_headlights.append(headlight)
+
 
 func _rolling_source(car: Node3D, sample: AudioStreamWAV) -> AudioStreamPlayer3D:
 	var source := AudioStreamPlayer3D.new()
@@ -799,8 +1177,8 @@ func _rolling_source(car: Node3D, sample: AudioStreamWAV) -> AudioStreamPlayer3D
 	car.add_child(source)
 	return source
 
-func update_rolling_sounds(listener_position: Vector3) -> void:
-	_update_rolling_source(rolling_sound, sections, velocity if dwell <= 0.0 else 0.0, listener_position)
+func update_rolling_sounds(listener_position: Vector3, aboard := false) -> void:
+	_update_rolling_source(rolling_sound, sections, velocity if dwell <= 0.0 else 0.0, listener_position, aboard)
 	_update_rolling_source(return_rolling_sound, return_sections, return_velocity if not return_waiting else 0.0, listener_position)
 
 func stop_rolling_sounds() -> void:
@@ -808,45 +1186,47 @@ func stop_rolling_sounds() -> void:
 		rolling_sound.stop()
 		return_rolling_sound.stop()
 
-func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], speed: float, listener_position: Vector3) -> void:
+func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], speed: float, listener_position: Vector3, inside := false) -> void:
 	if speed <= .12:
-		source.stop()
+		if source.playing:
+			source.stop()
 		return
 	var closest := source.global_position
-	var toward_listener_speed := 0.0
 	var distance_squared := INF
 	for index in cars.size():
 		var pose := cars[index].global_transform
 		var center := pose * Vector3(0, .3, 0)
 		var front := CAB_REACH if index == 0 else CAR_SPACING * .5
 		var back := CAB_REACH if index == cars.size() - 1 else CAR_SPACING * .5
-		if (full_return != null and cars == return_sections) or (full_main != null and cars == sections):
-			var bounds := (cars[index] as MeshInstance3D).get_aabb()
-			front = -bounds.position.z
-			back = bounds.end.z
+		if not long_main_bogies.is_empty():
+			front = FULL_LENGTH_SECTION_HALF_LENGTHS[index]
+			back = front
 		var point := Geometry3D.get_closest_point_to_segment(listener_position,
 			center - pose.basis.z * front, center + pose.basis.z * back)
 		var candidate_distance := point.distance_squared_to(listener_position)
 		if candidate_distance < distance_squared:
 			closest = point
 			distance_squared = candidate_distance
-			# Update from the car's motion, not the sound emitter sliding along it.
-			toward_listener_speed = speed * (-pose.basis.z).dot(point.direction_to(listener_position))
 	if distance_squared >= ROLLING_SOUND_RANGE * ROLLING_SOUND_RANGE:
-		source.stop()
+		if source.playing:
+			source.stop()
 		return
 	source.global_position = closest
 	var pace := clampf(speed / 7.0, 0.0, 1.0)
-	source.volume_db = lerpf(-32.0, -9.0, smoothstep(0.0, 1.0, pace))
-	var doppler := SPEED_OF_SOUND / (SPEED_OF_SOUND - toward_listener_speed)
-	source.pitch_scale = lerpf(.76, 1.0, pace) * doppler
+	var target_bus: StringName = &"Tram cabin" if inside else &"Traffic and radio"
+	var target_volume := lerpf(-32.0, -9.0, smoothstep(0.0, 1.0, pace)) - (5.0 if inside else 0.0)
+	var target_pitch := lerpf(.76, 1.0, pace)
+	if source.bus != target_bus:
+		source.bus = target_bus
+	if not is_equal_approx(source.volume_db, target_volume):
+		source.volume_db = target_volume
+	if not is_equal_approx(source.pitch_scale, target_pitch):
+		source.pitch_scale = target_pitch
 	if not source.playing:
 		source.play()
 
 func _build_return_train() -> void:
 	var world := get_parent()
-	if _build_full_return_train():
-		return
 	for index in MEETING_STATIONS:
 		# Line up the middle carriages while the cabs face opposite directions.
 		var station := track.sample_baked(stops[index])
@@ -872,173 +1252,12 @@ func _build_return_train() -> void:
 	for joint in return_sections.size()-1:
 		var gangway := MeshInstance3D.new()
 		gangway.mesh = ImmediateMesh.new()
-		gangway.material_override = bellows_finish
 		add_child(gangway)
 		return_gangways.append(gangway)
 	return_distance = return_stops[0]
 	_place_train(return_track, return_distance, return_sections, return_gangways)
 
-func _build_full_main_train() -> void:
-	var train := FullTramModel.new()
-	add_child(train)
-	if not train.configure():
-		train.free()
-		push_warning("Could not load the full-length playable tram.")
-		return
-	full_main = train
-	var world := get_parent()
-	var chime := door_chime.duplicate(0) as AudioStreamPlayer3D
-	for headlight in world.traffic_headlights.duplicate():
-		if sections.any(func(car: Node3D): return car.is_ancestor_of(headlight)):
-			world.traffic_headlights.erase(headlight)
-	for car in sections:
-		car.free()
-	for joint in gangways:
-		joint.free()
-	gangways.clear()
-	cab_indicators.clear()
-	platform_door_leaves.clear()
-	boarding_steps.clear()
-	interior_displays.clear()
-	sections.assign([train.cars[2], train.cars[0], train.cars[1]])
-	section_axles.assign(train.axles)
-	door_chime = chime
-	sections[1].add_child(chime)
-	for car in sections:
-		_add_full_tram_passengers(car)
-		_fit_full_tram_saloon(car)
-	_mount_full_driver(train)
-	_fit_full_end_lights(train)
-	var displays := _full_destination_displays(train, STATION_NAMES[next_stop])
-	front_display = displays[0]
-	rear_display = displays[1]
-	for car in sections:
-		var display := sign_at(car, STATION_NAMES[next_stop], Vector3(0, 2.45, -1.05), 0, .002)
-		display.modulate = Color("#ffbd58")
-		display.outline_size = 0
-		world._size_world_sign(display, 1.15)
-		_fit_stop_display_frame(world, display, 1.19, .18)
-		interior_displays.append(display)
-	next_stop_display = interior_displays[1]
-	var span := track.get_baked_length()
-	for index in stations.size():
-		var station := stations[index]
-		var deck := station.get_node("Island platform") as MeshInstance3D
-		stops[index] = _full_station_offset(index)
-		train.place(track, stops[index], span)
-		var doors := train.doors.doorway_centers_at(deck)
-		for door in doors.size():
-			var door_z := station.to_local(doors[door]).z
-			for side in [-1, 1]:
-				var marker := station.get_node("Boarding chevron %d %d" % [door, side]) as MeshInstance3D
-				marker.position.z = door_z + side * .13
-
-func _mount_full_driver(train: FullTramModel) -> void:
-	var cab := Node3D.new()
-	cab.name = "Full-length driver cab"
-	cab.position.z = -1.60
-	train.cars[2].add_child(cab)
-	_fit_driver_cab(get_parent(), cab)
-
-func _fit_full_end_lights(train: FullTramModel) -> void:
-	var world := get_parent()
-	for car: Node3D in [train.cars[2], train.cars[1]]:
-		var leading := car == train.cars[2]
-		var lenses := car.find_children("Round cab lens*", "MeshInstance3D", false, false)
-		lenses.append_array(car.find_children("Upper cab marker*", "MeshInstance3D", false, false))
-		for lens: MeshInstance3D in lenses:
-			var upper := lens.name.begins_with("Upper cab marker")
-			var headlamp := upper or absf(lens.position.x) > .71
-			var finish := lens.get_active_material(0).duplicate() as StandardMaterial3D
-			lens.material_override = finish
-			finish.emission_enabled = headlamp == leading
-			if not finish.emission_enabled:
-				continue
-			finish.emission = Color("#fff1dc") if leading else Color("#ff2836")
-			finish.emission_energy_multiplier = 1.4
-			if not leading or upper:
-				continue
-			var beam := SpotLight3D.new()
-			beam.name = "A35 forward beam"
-			beam.position = lens.position + Vector3(0, 0, -.05)
-			beam.rotation_degrees.x = -8
-			beam.spot_range = 24
-			beam.spot_angle = 24
-			beam.light_color = finish.emission
-			beam.distance_fade_enabled = true
-			beam.distance_fade_begin = 38
-			beam.visible = world.last_night > .05
-			beam.light_energy = 2.8 * maxf(world.last_night, 0.0)
-			car.add_child(beam, true)
-			world.traffic_headlights.append(beam)
-
-func _full_destination_displays(train: FullTramModel, destination: String) -> Array[Label3D]:
-	var displays: Array[Label3D] = []
-	for car: Node3D in [train.cars[2], train.cars[1]]:
-		var screen := car.find_child("Destination display glass*", false, false) as MeshInstance3D
-		var bounds := screen.get_aabb()
-		var front := -1.0 if car == train.cars[2] else 1.0
-		var center := bounds.get_center()
-		center.z = (bounds.position.z if front < 0 else bounds.end.z) - front * .10 * bounds.size.y + front * .008
-		var display := sign_at(screen, destination, center, PI if front < 0 else 0.0, .0025)
-		display.rotation.x = -atan(.20)
-		display.modulate = Color("#ffc268")
-		display.outline_size = 0
-		get_parent()._size_world_sign(display, bounds.size.x * .85)
-		displays.append(display)
-	return displays
-
-func main_track_envelope() -> Vector2:
-	if full_main != null:
-		return FullTramGeometry.route_envelope(track, distance, track.get_baked_length())
-	return Vector2(-((sections.size() - 1) * CAR_SPACING + CAB_REACH), CAB_REACH)
-
-func _build_full_return_train() -> bool:
-	var train := FullTramModel.new()
-	add_child(train)
-	if not train.configure():
-		train.free()
-		push_warning("Could not load the full-length return tram.")
-		return false
-	full_return = train
-	return_sections.assign([train.cars[2], train.cars[0], train.cars[1]])
-	for car in return_sections:
-		_add_full_tram_passengers(car)
-		_fit_full_tram_saloon(car)
-	return_axles.assign(train.axles)
-	_mount_full_driver(train)
-	_fit_full_end_lights(train)
-	return_door_chime = sections[1].get_node("DoorChime").duplicate(0) as AudioStreamPlayer3D
-	return_sections[1].add_child(return_door_chime)
-	for index in MEETING_STATIONS:
-		var deck := stations[index].get_node("Island platform") as MeshInstance3D
-		return_stops.append(return_track.get_closest_offset(to_local(deck.to_global(deck.get_aabb().get_center()))))
-	return_displays.assign(_full_destination_displays(train, STATION_NAMES[MEETING_STATIONS[0]]))
-	var span := return_track.get_baked_length()
-	for index in MEETING_STATIONS.size():
-		var station := stations[MEETING_STATIONS[index]]
-		var deck := station.get_node("Island platform") as MeshInstance3D
-		train.place(return_track, return_stops[index], span)
-		var centers := train.doors.doorway_centers_at(deck)
-		for door in centers.size():
-			var door_z := station.to_local(centers[door]).z
-			for side in [-1, 1]:
-				var stripe := station.get_node("Return door chevron %d %d" % [door, side]) as MeshInstance3D
-				stripe.position.z = door_z + side * .13
-	return_distance = return_stops[0]
-	train.place(return_track, return_distance, return_track.get_baked_length())
-	return true
-
-func return_track_envelope() -> Vector2:
-	if full_return != null:
-		return FullTramGeometry.route_envelope(return_track, return_distance, return_track.get_baked_length())
-	return Vector2(-((return_sections.size() - 1) * CAR_SPACING + CAB_REACH), CAB_REACH)
-
-func _fit_driver_cab(world: Node3D, cab: Node3D) -> void:
-	var driver_mount := Node3D.new()
-	driver_mount.name = "TramDriver"
-	driver_mount.rotation.y = PI
-	cab.add_child(driver_mount)
+func _fit_driver_cab(world: Node3D, cab: Node3D, occupied: bool) -> void:
 	var floor_top := .68
 	var cushion_top := 1.15
 	var seat_z := -2.35
@@ -1053,6 +1272,38 @@ func _fit_driver_cab(world: Node3D, cab: Node3D) -> void:
 	var back: Node3D = world._make_box("Tram driver seat back", Vector3(.45,.46,.085),
 		Vector3(0,1.35,seat_z+.174), upholstery, false, cab)
 	back.rotation.x = .10
+	var console: MeshInstance3D = world._make_box("Driver console", Vector3(.84,.105,.23),
+		Vector3(0,1.323,-2.729), shell, false, cab)
+	console.rotation.x = -.06
+	var control_deck := Color("#48555c")
+	var key_trim := Color("#1b272d")
+	world._make_box("Instrument binnacle", Vector3(.255,.10,.08),
+		Vector3(.005,1.40,-2.775), key_trim, false, cab)
+	var display: MeshInstance3D = world._make_box("Tram console display", Vector3(.20,.059,.009),
+		Vector3(.005,1.407,-2.731), Color("#477681"), false, cab)
+	display.rotation.x = -.12
+	world._make_box("Traction lever socket", Vector3(.11,.017,.087),
+		Vector3(-.227,1.378,-2.695), key_trim, false, cab)
+	var lever: MeshInstance3D = world._make_box("Traction lever", Vector3(.024,.068,.025),
+		Vector3(-.227,1.414,-2.695), Color("#25292e"), false, cab)
+	lever.rotation.x = .18
+	world._make_box("Traction lever grip", Vector3(.071,.024,.031),
+		Vector3(-.227,1.449,-2.690), key_trim, false, cab)
+	for side in [-1, 1]:
+		var wing: MeshInstance3D = world._make_box("Angled console wing", Vector3(.245,.082,.28),
+			Vector3(side*.488,1.324,-2.638), control_deck, false, cab)
+		wing.rotation.y = side*.24
+	for row in [0, 1]:
+		for column in [0, 1, 2]:
+			world._make_box("Tram console key", Vector3(.031,.012,.029),
+				Vector3(.17+column*.047,1.386,-2.687-row*.049),
+				Color("#729288") if row == 0 else key_trim, false, cab)
+	if not occupied:
+		return
+	var driver_mount := Node3D.new()
+	driver_mount.name = "TramDriver"
+	driver_mount.rotation.y = PI
+	cab.add_child(driver_mount)
 	var driver: Node3D = world._add_seated_occupant(driver_mount, "Tram", Vector3.ZERO, true, false)
 	driver.position = Vector3(0,cushion_top-.64*driver.scale.y-.012,-seat_z)
 	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
@@ -1064,15 +1315,6 @@ func _fit_driver_cab(world: Node3D, cab: Node3D) -> void:
 	for arm: Node3D in driver.get_meta("arms"):
 		arm.rotation.x = .98
 		arm.get_child(0).material_override = uniform
-	world._make_box("Driver console", Vector3(.83,.095,.23),
-		Vector3(0,1.335,-2.755), shell, false, cab)
-	world._make_box("Tram console display", Vector3(.22,.011,.10),
-		Vector3(0,1.386,-2.779), Color("#477681"), false, cab)
-	world._make_box("Traction lever", Vector3(.064,.062,.047),
-		Vector3(-.143,1.391,-2.733), Color("#25292e"), false, cab)
-	for key in [-1, 0, 1]:
-		world._make_box("Tram console key", Vector3(.029,.012,.026),
-			Vector3(.113+key*.037,1.389,-2.724), Color("#729288"), false, cab)
 
 func _add_saloon_passengers(world: Node3D, saloon: Node3D) -> void:
 	var passengers := Node3D.new()
@@ -1081,120 +1323,29 @@ func _add_saloon_passengers(world: Node3D, saloon: Node3D) -> void:
 	# The aisle and wheel covers share a baked mesh, so its bounds cannot distinguish their heights.
 	const AISLE_TOP := .509
 	const WHEEL_COVER_TOP := .586
-	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
 	# These seat centres and the .99 m cushion top match the saloon model.
 	for bay in [-1.425, 1.295]:
 		for seat_x in [-.86, .462, .88]:
 			for row in [-.36, .36]:
 				if world.traffic_occupant_random.randf() >= .38:
 					continue
-				var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3.ZERO, false, false)
-				rider.rotation.y = 0.0 if bay > 0.0 else PI
-				rider.position = Vector3(seat_x, .99 - .64 * rider.scale.y - .012, -bay - row)
 				var window_seat: bool = absf(seat_x) > .70
 				var floor_y := WHEEL_COVER_TOP if window_seat else AISLE_TOP
-				var ankle_x := .15 if window_seat else .09
-				var ankle_y := (floor_y - rider.position.y) / rider.scale.y + .045 - shoe_bottom
-				world._build_driving_legs(rider, "Tram passenger legs", Vector3(.16,.71,-.32), Vector3(ankle_x,ankle_y,-.32))
-				rider.get_node("Tram passenger legs").show()
+				_seat_passenger(world, passengers, Vector3(seat_x, .99, -bay - row),
+					0.0 if bay > 0.0 else PI, floor_y, .15 if window_seat else .09)
 
-func _add_full_tram_passengers(car: Node3D) -> void:
-	var world := get_parent()
-	var seats := car.find_children("Passenger seat*", "Node3D", false, false)
-	if seats.is_empty():
-		return
-	var passengers := Node3D.new()
-	passengers.name = "SeatedPassengers"
-	car.add_child(passengers)
+
+func _seat_passenger(world: Node3D, passengers: Node3D, cushion: Vector3,
+		yaw: float, floor_y: float, ankle_x: float) -> Node3D:
+	var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3.ZERO, false, false)
+	rider.rotation.y = yaw
+	rider.position = cushion - Vector3.UP * (.64 * rider.scale.y + .012)
 	var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
-	for index in seats.size():
-		if index > 0 and world.traffic_occupant_random.randf() >= .23:
-			continue
-		var seat := seats[index] as Node3D
-		var cushion := seat.find_child("Upholstered cushion*", false, false) as MeshInstance3D
-		var floor_y := seat.position.y
-		var cushion_y := floor_y + cushion.position.y + cushion.get_aabb().end.y
-		var rider: Node3D = world._add_seated_occupant(passengers, "Tram", Vector3.ZERO, false, false)
-		rider.rotation.y = seat.rotation.y
-		rider.position = Vector3(seat.position.x, cushion_y - .64 * rider.scale.y - .012, seat.position.z)
-		var ankle_y := (floor_y - rider.position.y) / rider.scale.y + .045 - shoe_bottom
-		world._build_driving_legs(rider, "Tram passenger legs", Vector3(.16, .71, -.32), Vector3(.09, ankle_y, -.33))
-		rider.get_node("Tram passenger legs").show()
-
-func _fit_full_tram_saloon(car: Node3D) -> void:
-	var world := get_parent()
-	_saloon_fabric.shader = preload("res://environment/tram_seat_fabric.gdshader")
-	var seats := car.find_children("Passenger seat*", "Node3D", false, false)
-	for index in seats.size():
-		for pad: MeshInstance3D in seats[index].find_children("Upholstered *", "MeshInstance3D", false, false):
-			pad.material_override = _saloon_fabric
-			pad.set_instance_shader_parameter("pattern_offset", float(index) * .37)
-	# Simulate diffuse light bounced from the ceiling onto the interior panels.
-	var interior_finishes := ["Warm saloon lining", "Slate saloon floor", "Warm grey seat shell"]
-	var panels := car.find_children("*", "MeshInstance3D", true, false)
-	if car is MeshInstance3D:
-		panels.append(car)
-	for panel: MeshInstance3D in panels:
-		if panel.mesh == null or panel.material_override != null:
-			continue
-		for surface in panel.mesh.get_surface_count():
-			var source := panel.get_active_material(surface) as StandardMaterial3D
-			if source == null or source.resource_name not in interior_finishes:
-				continue
-			if not _saloon_fill.has(source):
-				var finish := source.duplicate() as StandardMaterial3D
-				finish.emission_enabled = true
-				finish.emission = source.albedo_color * Color("#fff1da")
-				finish.emission_energy_multiplier = .07
-				_saloon_fill[source] = finish
-			panel.set_surface_override_material(surface, _saloon_fill[source])
-	var grab_finish: Material = world._material(Color("#eac238"), .34)
-	var lamp_finish := StandardMaterial3D.new()
-	lamp_finish.albedo_color = Color("#fff1c8")
-	lamp_finish.emission_enabled = true
-	lamp_finish.emission = Color("#ffe4ae")
-	lamp_finish.emission_energy_multiplier = .38
-	var middle := car.name == "Centre body"
-	var vestibule_z := 0.0 if middle else (.85 if car.name == "Leading cab body" else -.85)
-	var base_y := .35 if middle else .75
-	for margin in [-.71, .71]:
-		var z: float = vestibule_z + margin
-		var pole: MeshInstance3D = world._tube_between(car, Vector3(-.57, base_y, z),
-			Vector3(-.57, 2.92, z), .021, grab_finish)
-		pole.name = "Yellow vestibule handrail"
-	var extent := 8.6 if middle else 6.7
-	var light_center := 0.0 if middle else (1.0 if car.name == "Leading cab body" else -1.0)
-	for x in [-.68, .68]:
-		var light: MeshInstance3D = world._make_box("Warm saloon light strip", Vector3(.075, .035, extent),
-			Vector3(x, 2.937, light_center), Color.WHITE, false, car)
-		light.material_override = lamp_finish
-
-	# Three overlapping pools cover the aisle and seats in each section.
-	for section in [-1, 0, 1]:
-		var downlight := SpotLight3D.new()
-		downlight.name = "Saloon downlight"
-		downlight.position = Vector3(0, 2.89, light_center + section * extent / 3.0)
-		downlight.rotation.x = -PI * .5
-		downlight.light_color = Color("#ffecd3")
-		downlight.light_specular = .25
-		downlight.spot_range = 3.5
-		downlight.spot_angle = 38.0
-		downlight.spot_angle_attenuation = .45
-		downlight.distance_fade_enabled = true
-		downlight.distance_fade_begin = 28.0
-		downlight.distance_fade_length = 12.0
-		downlight.light_energy = lerpf(.65, 3.2, maxf(world.last_night, 0.0))
-		car.add_child(downlight, true)
-		_saloon_lights.append(downlight)
-
-func update_saloon_lights(night: float) -> void:
-	var energy := lerpf(.65, 3.2, night)
-	for lamp in _saloon_lights:
-		lamp.light_energy = energy
-	var fill := lerpf(.07, .28, night)
-	for finish: StandardMaterial3D in _saloon_fill.values():
-		finish.emission_energy_multiplier = fill
-	_saloon_fabric.set_shader_parameter("bounced_light", fill)
+	var ankle_y := (floor_y - rider.position.y) / rider.scale.y + .045 - shoe_bottom
+	world._build_driving_legs(rider, "Tram passenger legs", Vector3(.16, .71, -.32),
+		Vector3(ankle_x, ankle_y, -.32))
+	rider.get_node("Tram passenger legs").show()
+	return rider
 
 func _pose_platform_doors(leaves: Array[Node3D], steps: Array[Node3D], opening: float) -> void:
 	for threshold in steps:
@@ -1203,133 +1354,72 @@ func _pose_platform_doors(leaves: Array[Node3D], steps: Array[Node3D], opening: 
 		var direction := -1 if i % 2 == 0 else 1
 		leaves[i].position.z = .13 + direction * (.26 + .51 * opening)
 
-func _track_signal_clearance(returning: bool) -> float:
-	var signals := get_parent().street_signals as Node
-	var route := return_track if returning else track
-	var at := return_distance if returning else distance
-	var span := route.get_baked_length()
-	if (full_return if returning else full_main) == null:
-		return signals.tram_clearance(at, span, returning)
-	var stops_at_signals := _return_signal_stops if returning else _main_signal_stops
-	if stops_at_signals.size() != signals.tram_crossings.size():
-		stops_at_signals.clear()
-		for crossing: Dictionary in signals.tram_crossings:
-			var line: float = (crossing.return_offset if returning else crossing.offset) - signals.BOULEVARD_LINE
-			# The nose's projected reach changes as the cars straighten. Solve for
-			# the same centre stop on each approach instead of using the current pose.
-			var estimate := line - FullTramGeometry.TARGET_LENGTH * .5
-			var before := estimate - 4.0
-			var after := estimate + 4.0
-			for i in 16:
-				var middle := (before + after) * .5
-				var reach := FullTramGeometry.route_envelope(route, middle, span).y
-				if middle + reach <= line:
-					before = middle
-				else:
-					after = middle
-			stops_at_signals.append(fposmod(before, span))
-		if returning:
-			_return_signal_stops = stops_at_signals
-		else:
-			_main_signal_stops = stops_at_signals
-	return signals.tram_clearance(at, span, returning, -1.0, stops_at_signals)
-
+func automatic_motion(initial_speed: float, stopping_gap: float, delta: float) -> Vector2:
+	var half_change := SERVICE_BRAKE * delta * .5
+	var approach := sqrt(maxf(0, half_change * half_change + SERVICE_BRAKE * (2 * stopping_gap - initial_speed * delta))) - half_change
+	var speed := move_toward(initial_speed, clampf(approach, 0, 7), delta * SERVICE_BRAKE)
+	var step := minf((initial_speed + speed) * .5 * delta, stopping_gap)
+	return Vector2(0.0 if step >= stopping_gap else speed, step)
 
 func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> void:
+	if not long_return_indicators.is_empty():
+		var world := get_parent()
+		var turn: float = world._traffic_turn_intent(return_track, return_distance, 1.0, return_sections[0].basis.x, 14.0)
+		for indicators in long_return_indicators:
+			indicators.advance(turn, delta, world.calm_mode or world.steady_player_lights)
 	var meeting: int = MEETING_STATIONS[return_stop]
 	if return_waiting:
 		return_wait_seconds += delta
-		var paired_departure := dwell > 0.0 and dwell <= 2.0 and next_stop == (meeting+1) % stops.size()
+		var paired_departure := dwell > 0.0 and dwell <= RETURN_DEPARTURE_DWELL and next_stop == (meeting+1) % stops.size()
 		# A player driving the other tram may choose to wait anywhere.
 		var opening := 0.0
-		if next_stop == (meeting+1) % stops.size() and dwell > 2.0 \
-				and FullTramGeometry.at_platform_stop(return_track, return_distance, return_stops[return_stop], return_velocity):
-			var opening_time := minf(minf(STOP_DURATION - dwell, return_wait_seconds), dwell - 2.0)
+		if next_stop == (meeting+1) % stops.size() and dwell > RETURN_DEPARTURE_DWELL:
+			var opening_time := minf(STOP_DURATION - dwell, return_wait_seconds)
+			opening_time = minf(opening_time, dwell - RETURN_DEPARTURE_DWELL - RETURN_DOOR_CLOSED_LEAD)
 			if manual:
-				opening_time = minf(opening_time, STOP_DURATION * 2.0 - return_wait_seconds)
+				opening_time = minf(opening_time, STOP_DURATION * 2.0 - return_wait_seconds - RETURN_DOOR_CLOSED_LEAD)
 			opening = smoothstep(0, DOOR_TRAVEL_TIME, opening_time)
-		if not return_door_warned and opening < _return_opening - .0001:
+		if not return_door_warned and opening < return_door_opening - .0001:
 			return_door_warned = true
 			return_door_chime.play()
-		_return_opening = opening
-		if full_return == null:
-			_pose_platform_doors(return_door_leaves, return_boarding_steps, opening)
+		return_door_opening = opening
+		if long_return_door_pose.is_valid():
+			long_return_door_pose.call(stations[meeting], return_velocity, opening)
 		else:
-			var deck := stations[meeting].get_node("Island platform") as MeshInstance3D
-			full_return.doors.pose(return_track, return_distance, return_stops[return_stop], return_velocity, deck, opening)
+			_pose_platform_doors(return_door_leaves, return_boarding_steps, opening)
 		if not paired_departure and not (manual and return_wait_seconds >= STOP_DURATION * 2.0):
 			return
 		return_waiting = false
 		return_door_warned = false
 		return_wait_seconds = 0.0
 		return_stop = (return_stop+1) % return_stops.size()
-		for display in return_displays:
-			display.text = STATION_NAMES[MEETING_STATIONS[return_stop]]
-			get_parent()._fit_world_sign(display)
-		# Finish the door cycle before applying motion on the next update.
-		return
+		refresh_destination_displays(true)
 	var length := return_track.get_baked_length()
 	var remaining := fposmod(return_stops[return_stop]-return_distance,length)
-	var signal_gap: float = _track_signal_clearance(true)
+	var signal_gap: float = get_parent().street_signals.tram_clearance(return_distance,length,true)
 	var stopping_gap := minf(remaining,signal_gap)
-	var initial := return_velocity
-	var half_change := SERVICE_BRAKE * delta * .5
-	var approach := sqrt(maxf(0,half_change*half_change + SERVICE_BRAKE*(2*stopping_gap-initial*delta))) - half_change
-	return_velocity = move_toward(initial,clampf(approach,0,7),delta*SERVICE_BRAKE)
-	var requested_step := minf((initial+return_velocity)*.5*delta,stopping_gap)
-	var step := _safe_tram_step(requested_step, users, return_track, return_distance) if full_return == null else _safe_full_return_step(requested_step, users, length)
+	var motion := automatic_motion(return_velocity, stopping_gap, delta)
+	return_velocity = motion.x
+	var requested_step := motion.y
+	var step := _safe_tram_step(requested_step, users, return_track, return_distance) if long_return_bogies.is_empty() \
+		else _safe_long_step(requested_step, users, return_track, return_distance)
 	if step < requested_step or step >= stopping_gap:
 		return_velocity = 0.0
 	if step >= remaining-.0001:
 		return_distance = return_stops[return_stop]
+		return_velocity = 0.0
 		return_waiting = true
 	else:
 		return_distance = fposmod(return_distance+step,length)
-	if full_return == null:
-		_place_train(return_track, return_distance, return_sections, return_gangways)
-		get_parent()._roll_wheels(return_axles, -step)
-	elif step > 0.0:
-		_place_full_return(length)
-
-func _place_full_return(span: float) -> void:
-	_move_full_train(full_return, return_track, return_distance, span)
-
-func _move_full_train(train: FullTramModel, route: Curve3D, at: float, span: float) -> void:
-	var previous := PackedFloat32Array()
-	for axle in train.axles:
-		previous.append(route.get_closest_offset(to_local(axle.global_position)))
-	train.place(route, at, span)
-	var single_axle: Array[Node3D] = []
-	for index in train.axles.size():
-		var axle := train.axles[index]
-		var offset := route.get_closest_offset(to_local(axle.global_position))
-		var movement := wrapf(offset - previous[index], -span * .5, span * .5)
-		single_axle.assign([axle])
-		get_parent()._roll_wheels(single_axle, movement, -axle.get_parent().global_basis.z)
-
-func _safe_full_return_step(step: float, users: Array[AABB], span: float) -> float:
-	return _safe_full_step(step, users, return_track, return_distance, span)
-
-func _safe_full_step(step: float, users: Array[AABB], route: Curve3D, at: float, span: float) -> float:
-	if step <= 0.0:
-		return 0.0
-	var near: Array[AABB] = []
-	var reference := route.sample_baked(at)
-	for body in users:
-		if body.grow(FullTramGeometry.TARGET_LENGTH * .5 + step + 3.0).has_point(reference):
-			near.append(body)
-	if near.is_empty():
-		return step
-	var samples := ceili(step / .25)
-	for i in range(1, samples + 1):
-		var pose := FullTramGeometry.full_train_pose(route, at + step * i / samples, span)
-		var front: Transform3D = pose.footprints[2]
-		var reach := FullTramGeometry.END_BODY_REACH
-		var nose := front * AABB(Vector3(-1.325, -.3, -reach * .5 - .12), Vector3(2.65, 3.5, reach * .53))
-		for body in near:
-			if nose.intersects(body):
-				return step * (i - 1) / samples
-	return step
+	if return_distance != placed_return_distance:
+		if long_return_bogies.is_empty():
+			_place_train(return_track, return_distance, return_sections, return_gangways)
+		else:
+			Articulation.place(return_track, return_distance, length, return_sections, long_return_joints, long_return_bogies)
+		placed_return_distance = return_distance
+	var wheel_travel := minf(step, remaining)
+	if wheel_travel > 0.0:
+		get_parent()._roll_wheels(return_axles, -wheel_travel)
 
 func _new_rider(parent: Node3D, shirt: Color, at: Vector3) -> Node3D:
 	var world := get_parent()
@@ -1348,13 +1438,19 @@ func _move_rider(rider: Node3D, target: Vector3, delta: float) -> void:
 
 func _exchange_riders(delta: float) -> void:
 	var index := open_station()
-	if exchange_finished or index < 0: return
-	var car := sections[1] if full_main != null else sections[0]
+	if exchange_finished or index < 0:
+		return
+	var car := sections[0]
 	var station := stations[index]
 	var elapsed := STOP_DURATION-dwell-DOOR_TRAVEL_TIME
 	var waiting := platform_riders[index]
-	var inside := Vector3(.36,.35,0) if full_main != null else Vector3(.36,.51,.13)
-	var outside := Vector3(2.36,.29,0) if full_main != null else Vector3(2.36,.29,.13)
+	if long_main_passenger_path.is_valid():
+		var path: PackedVector3Array = long_main_passenger_path.call(station)
+		if path.size() == 4:
+			_exchange_long_riders(path, station, car, index, elapsed, delta)
+		return
+	var inside := Vector3(.36,.51,.13)
+	var outside := Vector3(2.36,.29,.13)
 	var queue_side := float(station.get_meta("queue_side",-1.0))
 	var aside := outside-Vector3.BACK*queue_side*.83
 	var exit_progress := clampf(elapsed/1.45,0,1)
@@ -1367,12 +1463,41 @@ func _exchange_riders(delta: float) -> void:
 	entry = entry.lerp(inside,clampf((elapsed-2.80)/1.35,0,1))
 	_move_rider(waiting,station.to_local(car.to_global(entry)),delta)
 	if elapsed >= 4.15:
-		onboard_rider.reparent(station,true)
-		waiting.reparent(car,true)
-		station.set_meta("queue_side",-queue_side)
-		platform_riders[index] = onboard_rider
-		onboard_rider = waiting
-		exchange_finished = true
+		_finish_rider_exchange(station, car, index, queue_side)
+
+func _exchange_long_riders(path: PackedVector3Array, station: Node3D, car: Node3D,
+		index: int, elapsed: float, delta: float) -> void:
+	var queue_side := float(station.get_meta("queue_side", -1.0))
+	var queue_along := station.global_basis.z * queue_side * .83
+	var waiting := platform_riders[index]
+	if onboard_rider.get_parent() != car:
+		onboard_rider.reparent(car, false)
+		onboard_rider.position = car.to_local(path[3])
+	var exit_at := _rider_path_point(path, 1.0 - clampf(elapsed / 1.45, 0.0, 1.0))
+	exit_at -= queue_along * clampf((elapsed - 1.45) / .70, 0.0, 1.0)
+	_move_rider(onboard_rider, car.to_local(exit_at), delta)
+	if elapsed < 2.15:
+		waiting.position = station.to_local(path[0] + queue_along)
+		return
+	var entry := _rider_path_point(path, clampf((elapsed - 2.80) / 1.35, 0.0, 1.0))
+	entry += queue_along * (1.0 - clampf((elapsed - 2.15) / .65, 0.0, 1.0))
+	_move_rider(waiting, station.to_local(entry), delta)
+	if elapsed >= 4.15:
+		_finish_rider_exchange(station, car, index, queue_side)
+
+func _rider_path_point(path: PackedVector3Array, progress: float) -> Vector3:
+	var across := progress * (path.size() - 1)
+	var segment := mini(floori(across), path.size() - 2)
+	return path[segment].lerp(path[segment + 1], across - segment)
+
+func _finish_rider_exchange(station: Node3D, car: Node3D, index: int, queue_side: float) -> void:
+	var waiting := platform_riders[index]
+	onboard_rider.reparent(station, true)
+	waiting.reparent(car, true)
+	station.set_meta("queue_side", -queue_side)
+	platform_riders[index] = onboard_rider
+	onboard_rider = waiting
+	exchange_finished = true
 
 func _carriageway_pose(offset: float, travel: int) -> Transform3D:
 	var pose := _track_pose(offset,street_axis)
@@ -1395,53 +1520,70 @@ func _street_users(parked_bounds: Array[AABB]) -> Array[AABB]:
 		users.append(AABB(point-Vector3(.32,.2,.32),Vector3(.64,2,.64)))
 	return users
 
-func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[AABB]) -> void:
+func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[AABB],
+		users_include_player_and_parking := false) -> Array[AABB]:
 	var world := get_parent()
 	var responding: Array[Node3D] = world._responding_road_vehicles()
-	var road_vehicles: Array[AABB] = []
+	var player_bounds: Array[AABB] = []
 	if world.ambulance.visible:
 		var reach: Vector2 = world._player_extent()
-		road_vehicles.append(AABB(world.ambulance.position - Vector3(reach.x, .2, reach.y),
+		player_bounds.append(AABB(world.ambulance.position - Vector3(reach.x, .2, reach.y),
 			Vector3(reach.x * 2, 3, reach.y * 2)))
+	var traffic_bounds: Array[AABB] = []
+	var visible_traffic_bounds: Array[AABB] = []
 	for traffic in world.traffic_data:
-		road_vehicles.append(world._traffic_bounds(traffic))
-	road_vehicles.append_array(parked_bounds)
+		var bounds: AABB = world._traffic_bounds(traffic)
+		traffic_bounds.append(bounds)
+		if traffic.actor.is_visible_in_tree():
+			visible_traffic_bounds.append(bounds)
+	var sweep_obstacles := users.duplicate()
+	if not users_include_player_and_parking:
+		sweep_obstacles.append_array(player_bounds)
+	sweep_obstacles.append_array(traffic_bounds)
+	if not users_include_player_and_parking:
+		sweep_obstacles.append_array(parked_bounds)
+	var junction_vehicles: Array[AABB] = []
 	var occupied_crossings: Array[Vector2] = []
-	for i in stations.size():
-		var station := stations[i]
-		var offset := street_axis.get_closest_offset(station.to_global(Vector3(0,0,-8.06)))
-		for side in [-1,1]:
-			var lane := _carriageway_pose(offset,side)
-			var crossing := lane * AABB(Vector3(-2.1,-.2,-1.05),Vector3(4.2,2.5,2.1))
-			if users.any(func(body: AABB): return crossing.intersects(body)):
-				occupied_crossings.append(Vector2(offset,side))
+	for index in platform_crossing_bounds.size():
+		var crossing := platform_crossing_bounds[index]
+		for body in users:
+			if crossing.intersects(body):
+				occupied_crossings.append(platform_crossing_lanes[index])
+				break
+	var street_length := street_axis.get_baked_length()
 	for car in road_cars:
 		var actor: Node3D = car.actor
 		var travel := int(car.direction)
 		var turn: float = world._traffic_turn_intent(street_axis, car.offset, travel, actor.basis.x, 11.0)
 		car.turn_signals.advance(turn, delta, world.calm_mode or world.steady_player_lights)
 		var clearance: float = world.street_signals.red_clearance(actor.position,-actor.basis.z,car.length)
-		clearance = minf(clearance, world._emergency_yield(car, responding))
+		var in_junction: bool = world.street_signals.vehicle_in_junction(world._traffic_bounds(car))
+		clearance = minf(clearance, world._emergency_yield(car, responding, in_junction))
 		world._move_traffic_yield(car, delta, parked_bounds)
 		var yield_offset := float(car.get("yield_offset", 0.0))
 		if yield_offset > .001:
 			clearance = minf(clearance, 0.0)
-		var exits := road_vehicles.duplicate()
-		for other in road_cars:
-			if other.actor != actor:
-				exits.append(other.actor.transform * AABB(Vector3(-.94, -.3, -float(other.length)),
-					Vector3(1.88, 2.4, 2.0 * float(other.length))))
-		clearance = minf(clearance, world.street_signals.junction_queue_gap(
-			actor.position, -actor.basis.z, car.length, 2.0 * float(car.length), .94, exits))
+		if world.street_signals.has_junction_approach(actor.position):
+			if junction_vehicles.is_empty():
+				junction_vehicles.append_array(player_bounds)
+				junction_vehicles.append_array(traffic_bounds)
+				junction_vehicles.append_array(parked_bounds)
+			var exits := junction_vehicles.duplicate()
+			for other in road_cars:
+				if other.actor != actor:
+					exits.append(other.actor.transform * AABB(Vector3(-.94, -.3, -float(other.length)),
+						Vector3(1.88, 2.4, 2.0 * float(other.length))))
+			clearance = minf(clearance, world.street_signals.junction_queue_gap(
+				actor.position, -actor.basis.z, car.length, 2.0 * float(car.length), .94, exits))
 		for crossing in occupied_crossings:
 			if int(crossing.y) != travel:
 				continue
-			var gap := fposmod((crossing.x-float(car.offset))*travel,street_axis.get_baked_length()) - float(car.length) - .8
+			var gap := fposmod((crossing.x-float(car.offset))*travel,street_length) - float(car.length) - .8
 			clearance = minf(clearance,maxf(0,gap))
 		for other in road_cars:
 			if other.actor == actor or other.direction != car.direction:
 				continue
-			var spacing := fposmod((float(other.offset)-float(car.offset))*travel,street_axis.get_baked_length())
+			var spacing := fposmod((float(other.offset)-float(car.offset))*travel,street_length)
 			var free_space := spacing - float(other.length) - float(car.length) - 1.0
 			clearance = minf(clearance,maxf(0,free_space))
 		var previous_speed := float(car.speed)
@@ -1456,8 +1598,11 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		var half_width := float(car.width)
 		var sweep := next * AABB(Vector3(-half_width - .04, -.3, -half_length - .5),
 			Vector3(2.0 * half_width + .08, 3.1, 2.0 * half_length + .5))
-		var blocked := users.any(func(body: AABB): return sweep.intersects(body)) \
-			or road_vehicles.any(func(body: AABB): return sweep.intersects(body))
+		var blocked := false
+		for body in sweep_obstacles:
+			if sweep.intersects(body):
+				blocked = true
+				break
 		if car.brake_lens:
 			var braking := blocked or permitted < .01 or float(car.speed) < previous_speed - .0001
 			world._set_rear_lights(car.brake_lens,braking)
@@ -1466,9 +1611,39 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 			continue
 		world._roll_wheels(car.wheels, actor.position.distance_to(next.origin), -actor.global_basis.z)
 		actor.transform = next
-		car.offset = fposmod(next_offset,street_axis.get_baked_length())
+		car.offset = fposmod(next_offset,street_length)
+	return visible_traffic_bounds
+
+func signal_extents(return_direction := false) -> Vector2:
+	if not (long_return_bogies if return_direction else long_main_bogies).is_empty():
+		return Vector2.ONE * FULL_LENGTH_HALF_SPAN
+	var cars := return_sections if return_direction else sections
+	return Vector2(CAB_REACH, (cars.size() - 1) * CAR_SPACING + CAB_REACH)
+
+func _safe_long_step(step: float, users: Array[AABB], route: Curve3D, at: float) -> float:
+	if step <= 0.0:
+		return step
+	var cars := return_sections if route == return_track else sections
+	var front := cars.front() as Node3D
+	var nearby: Array[AABB] = []
+	for body in users:
+		if body.grow(9.0 + step).has_point(front.position):
+			nearby.append(body)
+	if nearby.is_empty():
+		return step
+	var length := route.get_baked_length()
+	var samples := maxi(1, ceili(step / .25))
+	for i in range(1, samples + 1):
+		var pose := Articulation.front_pose(route, at + step * i / samples, length)
+		var nose := Articulation.body_bounds(pose, FULL_LENGTH_HALF_WIDTH, 5.17, 0)
+		for body in nearby:
+			if nose.intersects(body):
+				return step * (i - 1) / samples
+	return step
 
 func _safe_tram_step(step: float, users: Array[AABB], route: Curve3D, offset: float) -> float:
+	if step <= 0.0:
+		return step
 	var safety_length := CAB_REACH + .9 + step
 	var lead := _track_pose(offset,route)
 	var nearby: Array[AABB] = []
@@ -1485,16 +1660,20 @@ func _safe_tram_step(step: float, users: Array[AABB], route: Curve3D, offset: fl
 	return step
 
 func platform_height(p: Vector3) -> float:
+	var point := Vector2(p.x, p.z)
 	for i in stations.size():
+		var bounds := station_platform_bounds[i]
+		if bounds.has_area() and not bounds.has_point(point):
+			continue
 		var station := stations[i]
 		var local := station.to_local(p)
-		if local.x >= 1.47 and local.x <= 4.085 and local.z >= -7 and local.z <= PLATFORM_END:
-			return station.position.y+lerpf(ramp_starts[i],.29,clampf((local.z+7)/3,0,1))
+		if local.x >= PLATFORM_INNER_X and local.x <= PLATFORM_OUTER_X and local.z >= RAMP_START and local.z <= PLATFORM_END:
+			return station.position.y+lerpf(ramp_starts[i],.29,clampf(inverse_lerp(RAMP_START, PLATFORM_START, local.z), 0, 1))
 	return NAN
 
-func _mark_stroller_bay(car: Node3D) -> void:
+func _mark_stroller_bay(car: Node3D, at := Vector3(-.55, .514, .13)) -> MeshInstance3D:
 	var world := get_parent()
-	var mat := world._make_box("Stroller bay",Vector3(1.16,.006,.85),Vector3(-.55,.514,.13),Color("#235c76"),false,car) as MeshInstance3D
+	var mat := world._make_box("Stroller bay",Vector3(1.16,.006,.85),at,Color("#235c76"),false,car) as MeshInstance3D
 	for side in [-1,1]:
 		world._make_box("Bay edge",Vector3(1.12,.003,.018),Vector3(0,.005,side*.40),Color.WHITE,false,mat)
 		world._make_box("Bay end",Vector3(.018,.003,.80),Vector3(side*.55,.005,0),Color.WHITE,false,mat)
@@ -1530,79 +1709,62 @@ func _mark_stroller_bay(car: Node3D) -> void:
 	var label := sign_at(mat,"Stroller space",Vector3(.37,.008,0),0,.003)
 	label.rotation = Vector3(-PI/2,0,PI/2)
 	world._size_world_sign(label,.75)
+	return mat
 
 func platform_at(p: Vector3) -> int:
 	for i in stations.size():
 		var local := stations[i].to_local(p)
-		if local.x >= 1.48 and local.x <= 4.2 and local.z >= -3.5 and local.z <= PLATFORM_END-.2: return i
+		if local.x >= 1.48 and local.x <= 4.2 and local.z >= PLATFORM_START + .5 and local.z <= PLATFORM_END - .2: return i
 	return -1
 
 func crosses_boarding_edge(start: Vector3, finish: Vector3) -> bool:
 	var stop := open_station()
 	if stop < 0 or platform_at(start) != stop: return false
-	if full_main != null:
-		var deck := stations[stop].get_node("Island platform") as MeshInstance3D
-		for center in full_main.doors.doorway_centers_at(deck):
-			var platform := stations[stop]
-			var before := platform.to_local(start)
-			var after := platform.to_local(finish)
-			if after.x < before.x and before.x >= 1.46 and after.x <= 1.70 and absf(after.z - platform.to_local(center).z) <= .51:
-				return true
-		return false
-	for car in sections:
+	for i in sections.size():
+		var car := sections[i]
 		var before := car.to_local(start)
 		var after := car.to_local(finish)
-		if after.x < before.x and before.x >= 1.48 and after.x <= 1.70 and absf(after.z - .13) <= .5:
+		if after.x < before.x and before.x >= 1.48 and after.x <= 1.70 and absf(after.z - main_door_z(i)) <= .5:
 			return true
 	return false
 
-func _full_station_offset(index: int) -> float:
-	var deck := stations[index].get_node("Island platform") as MeshInstance3D
-	return track.get_closest_offset(to_local(deck.to_global(deck.get_aabb().get_center())))
+func main_door_z(index: int) -> float:
+	return .13 if long_main_bogies.is_empty() else float(sections[index].get_meta("door_center", .13))
 
-func restore_trip_distance(saved_distance: float, was_full_length: bool) -> float:
-	var span := track.get_baked_length()
-	if was_full_length == (full_main != null):
-		return fposmod(saved_distance, span)
-	var previous := posmod(next_stop - 1, stops.size())
-	var from_point: Vector2 = STATION_CENTRES[previous]
-	var to_point: Vector2 = STATION_CENTRES[next_stop]
-	var old_from := track.get_closest_offset(Vector3(from_point.x, .04, from_point.y))
-	var old_to := track.get_closest_offset(Vector3(to_point.x, .04, to_point.y))
-	if was_full_length:
-		old_from = _full_station_offset(previous)
-		old_to = _full_station_offset(next_stop)
-	var progress := clampf(fposmod(saved_distance - old_from, span) / fposmod(old_to - old_from, span), 0.0, 1.0)
-	return fposmod(stops[previous] + progress * fposmod(stops[next_stop] - stops[previous], span), span)
-
-func platform_landing(index: int) -> Vector3:
-	var z := PLATFORM_CENTER if full_main != null else .15
-	return stations[index].to_global(Vector3(2.75, .29, z))
-
-func passenger_eye() -> Vector3:
-	return Vector3(-.2, 1.78, .35) if full_main != null else Vector3(-.18, 1.75, 1.8)
+func alighting_points(stop: int) -> Array[Vector3]:
+	var station := stations[stop]
+	if long_main_bogies.is_empty():
+		return [station.to_global(Vector3(2.75, .29, .15))]
+	var points: Array[Vector3] = []
+	for index in [1, 0, 2]:
+		var threshold := sections[index].to_global(Vector3(2.08, .29, main_door_z(index)))
+		var at := station.to_local(threshold)
+		at.y = .29
+		if platform_at(station.to_global(at)) == stop:
+			points.append(station.to_global(at))
+	return points
 
 func open_station() -> int:
-	if dwell < DOOR_TRAVEL_TIME or dwell > STOP_DURATION - DOOR_TRAVEL_TIME:
+	if not is_zero_approx(velocity) or dwell < DOOR_TRAVEL_TIME or dwell > STOP_DURATION - DOOR_TRAVEL_TIME:
 		return -1
 	var index := posmod(next_stop - 1, stops.size())
-	return index if FullTramGeometry.at_platform_stop(track, distance, stops[index], velocity) else -1
+	return index if is_equal_approx(distance, stops[index]) else -1
 
 func rail_bounds() -> Array[AABB]:
 	var bodies: Array[AABB] = []
 	for train: Array[Node3D] in [sections, return_sections]:
 		for i in train.size():
-			var front := CAB_REACH if i == 0 else 2.21
-			var rear := CAB_REACH if i == train.size()-1 else 2.21
-			if (full_return != null and train == return_sections) or (full_main != null and train == sections):
-				var car := train[i] as MeshInstance3D
-				bodies.append(car.transform * car.get_aabb())
-			else:
-				bodies.append(train[i].transform * AABB(Vector3(-1.25, -.3, -front), Vector3(2.5, 3.5, front + rear)))
+			var reach := section_reaches[i]
+			var width := body_half_width
+			var bogies := long_return_bogies if train == return_sections else long_main_bogies
+			if not bogies.is_empty():
+				reach = Vector2.ONE * FULL_LENGTH_SECTION_HALF_LENGTHS[i]
+				width = FULL_LENGTH_HALF_WIDTH
+			bodies.append(Articulation.body_bounds(train[i].transform, width, reach.x, reach.y))
 	return bodies
 
-func car_bounds(exclude: Node3D = null) -> Array[AABB]:
-	var bodies := rail_bounds()
+func car_bounds(exclude: Node3D = null, rail_bodies: Array[AABB] = []) -> Array[AABB]:
+	var bodies := rail_bounds() if rail_bodies.is_empty() else rail_bodies.duplicate()
 	for item in road_cars:
 		var car: Node3D = item.actor
 		if car == exclude:
@@ -1617,6 +1779,36 @@ func distance_to_next_stop() -> float:
 	return fposmod(stops[next_stop]-distance,track.get_baked_length())
 
 func advance(delta: float, manual: bool, gas: float, brake: float) -> void:
+	var previous_speed := velocity
+	var previous_return_speed := return_velocity
+	_advance_service(delta, manual, gas, brake)
+	var main_effort := clampf((velocity - previous_speed) / maxf(.001, delta * SERVICE_BRAKE), -1.0, 1.0)
+	if manual and dwell <= 0.0:
+		main_effort = -brake if brake > 0.0 else gas
+	var return_effort := clampf((return_velocity - previous_return_speed) / maxf(.001, delta * SERVICE_BRAKE), -1.0, 1.0)
+	_update_cab_controls(main_cab_controls, velocity, main_effort, delta)
+	_update_cab_controls(return_cab_controls, return_velocity, return_effort, delta)
+
+
+func _update_cab_controls(controls: Dictionary, speed: float, effort: float, delta: float) -> void:
+	if controls.is_empty():
+		return
+	var display := controls.readout as Label3D
+	var reading := str(roundi(absf(speed) * 3.6))
+	if display.text != reading:
+		display.text = reading
+	var angle: float = move_toward(controls.angle, effort * .45, delta * 2.8)
+	if is_equal_approx(angle, controls.angle):
+		return
+	controls.angle = angle
+	var pivot: Vector3 = controls.pivot
+	var rotation := Basis(Vector3.RIGHT, angle)
+	for part: Node3D in controls.neutral:
+		var rest: Transform3D = controls.neutral[part]
+		part.transform = Transform3D(rotation * rest.basis, pivot + rotation * (rest.origin - pivot))
+
+
+func _advance_service(delta: float, manual: bool, gas: float, brake: float) -> void:
 	var world := get_parent()
 	var turn: float = world._traffic_turn_intent(track, distance, 1.0, sections[0].basis.x, 14.0)
 	for indicators in cab_indicators:
@@ -1624,27 +1816,27 @@ func advance(delta: float, manual: bool, gas: float, brake: float) -> void:
 	world.street_signals.advance_tram_crossings(delta)
 	var parked_bounds: Array[AABB] = world._visible_parked_bounds()
 	var users := _street_users(parked_bounds)
-	_advance_road_cars(delta, users, parked_bounds)
-	for traffic in world.traffic_data:
-		if traffic.actor.is_visible_in_tree():
-			users.append(world._traffic_bounds(traffic))
+	users.append_array(_advance_road_cars(delta, users, parked_bounds, true))
 	if delta > 0.0:
 		_advance_return_train(delta, users, manual)
 	if dwell>0:
 		var previous_dwell := dwell
 		dwell=maxf(0,dwell-delta)
-		_exchange_riders(delta)
+		if not long_main_door_pose.is_valid():
+			_exchange_riders(delta)
 		if previous_dwell > 1.4 and dwell <= 1.4:
 			door_chime.play()
-		var opening := 0.0
-		var station_index := posmod(next_stop - 1, stops.size())
-		if FullTramGeometry.at_platform_stop(track, distance, stops[station_index], velocity):
-			opening = smoothstep(0, DOOR_TRAVEL_TIME, minf(STOP_DURATION - dwell, dwell))
-		_pose_main_doors(station_index, opening)
+		var opening := smoothstep(0,DOOR_TRAVEL_TIME,minf(STOP_DURATION-dwell,dwell))
+		if long_main_door_pose.is_valid():
+			long_main_door_pose.call(stations[posmod(next_stop - 1, stops.size())], velocity, opening)
+			if long_main_passenger_path.is_valid():
+				_exchange_riders(delta)
+		else:
+			_pose_platform_doors(platform_door_leaves, boarding_steps, opening)
 		return
 	var length := track.get_baked_length()
 	var remaining := distance_to_next_stop()
-	var signal_gap: float = _track_signal_clearance(false)
+	var signal_gap: float = get_parent().street_signals.tram_clearance(distance,length)
 	var stopping_gap := minf(remaining,signal_gap)
 	var target := 7.0
 	if manual:
@@ -1664,64 +1856,92 @@ func advance(delta: float, manual: bool, gas: float, brake: float) -> void:
 	velocity = move_toward(initial, clampf(approach_speed, 0, target), delta * rate)
 	var step := minf((initial + velocity) * .5 * delta, signal_gap)
 	if step >= signal_gap: velocity = 0.0
-	var safe_step := _safe_tram_step(step, users, track, distance) if full_main == null else _safe_full_step(step, users, track, distance, length)
+	var safe_step := _safe_tram_step(step, users, track, distance) if long_main_bogies.is_empty() \
+		else _safe_long_step(step, users, track, distance)
 	if safe_step < step:
 		step = safe_step
 		velocity = 0
 	if step <= 0.0 and remaining > .0001:
 		return
 	if remaining <= step + .0001:
-		if full_main != null:
-			_move_full_train(full_main, track, stops[next_stop], length)
 		stop_at_station(next_stop)
-		if full_main == null:
-			get_parent()._roll_wheels(section_axles, -remaining)
+		get_parent()._roll_wheels(section_axles, -remaining)
 		return
-	distance = fposmod(distance + step, length)
-	if full_main == null:
-		place_sections()
-		get_parent()._roll_wheels(section_axles, -step)
-	elif step > 0.0:
-		_move_full_train(full_main, track, distance, length)
-
-func _pose_main_doors(index: int, opening: float) -> void:
-	if full_main == null:
-		_pose_platform_doors(platform_door_leaves, boarding_steps, opening)
 	else:
-		var deck := stations[index].get_node("Island platform") as MeshInstance3D
-		full_main.doors.pose(track, distance, stops[index], velocity, deck, opening)
+		distance=fposmod(distance+step,length)
+	place_sections()
+	get_parent()._roll_wheels(section_axles, -step)
+
+func restore_trip_distance(saved_distance: float, next_station: int, version: int) -> float:
+	if version == 0:
+		return migrate_trip_distance(saved_distance, next_station)
+	if version != 1 or short_model_stops.is_empty():
+		return saved_distance
+	var length := track.get_baked_length()
+	var previous := posmod(next_station - 1, stops.size())
+	var next := next_station % stops.size()
+	var old_leg := fposmod(short_model_stops[next] - short_model_stops[previous], length)
+	var progress := clampf(fposmod(saved_distance - short_model_stops[previous], length) / old_leg, 0.0, 1.0)
+	var leg := fposmod(stops[next] - stops[previous], length)
+	return fposmod(stops[previous] + progress * leg, length)
+
+
+func migrate_trip_distance(old_distance: float, next_station: int) -> float:
+	# Baked stop offsets on the original twelve-metre curves.
+	const OLD_STOPS := [0.0, 187.0, 361.890, 544.890, 705.780]
+	var from_station := posmod(next_station - 1, stops.size())
+	var to_station := from_station + 1
+	var old_start: float = OLD_STOPS[from_station]
+	var old_end: float = OLD_STOPS[to_station]
+	var new_end := stops[to_station] if to_station < stops.size() else track.get_baked_length() + stops[0]
+	var part := clampf(inverse_lerp(old_start, old_end, old_distance), 0.0, 1.0)
+	return fposmod(lerpf(stops[from_station], new_end, part), track.get_baked_length())
+
+func refresh_destination_displays(returning := false) -> void:
+	var destination: String = STATION_NAMES[MEETING_STATIONS[return_stop] if returning else next_stop]
+	var displays: Array = return_displays if returning else [next_stop_display, front_display, rear_display] + interior_displays
+	for display: Label3D in displays:
+		if not is_instance_valid(display):
+			continue
+		if display.get_meta("next_stop_caption", false):
+			display.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			display.text = tr("Next stop: %s") % tr(destination)
+		else:
+			display.text = destination
+		get_parent()._fit_world_sign(display)
 
 func stop_at_station(index: int) -> void:
 	distance = stops[index]
 	next_stop = (index + 1) % stops.size()
-	var destination: String = STATION_NAMES[next_stop]
-	var world := get_parent()
-	for display: Label3D in [front_display, rear_display] + interior_displays:
-		display.text = destination
-		world._fit_world_sign(display)
-	if not interior_displays.has(next_stop_display):
-		var display := next_stop_display
-		display.text = destination
-		world._fit_world_sign(display)
+	refresh_destination_displays()
 	velocity = 0
 	dwell = STOP_DURATION
 	exchange_finished = false
-	_pose_main_doors(index, 0.0)
 	place_sections()
+	# A station jump starts a new dwell, with every door still closed.
+	if long_main_door_pose.is_valid():
+		long_main_door_pose.call(stations[index], velocity, 0.0)
+	else:
+		_pose_platform_doors(platform_door_leaves, boarding_steps, 0.0)
+
 
 func place_sections() -> void:
-	if full_main == null:
+	if long_main_bogies.is_empty():
 		_place_train(track, distance, sections, gangways)
 	else:
-		full_main.place(track, distance, track.get_baked_length())
-
-func _tram_car_pose(route: Curve3D, offset: float, half_wheelbase := HALF_WHEELBASE) -> Transform3D:
-	# The two axle centres define the chord of the track under the rigid car.
-	return FullTramGeometry.track_chord_pose(route, offset, half_wheelbase, route.get_baked_length())
+		Articulation.place(track, distance, track.get_baked_length(), sections, long_main_joints, long_main_bogies)
 
 func _place_train(route: Curve3D, offset: float, cars: Array[Node3D], joints: Array[MeshInstance3D]) -> void:
+	var length := route.get_baked_length()
 	for i in cars.size():
-		cars[i].transform = _tram_car_pose(route,offset-CAR_SPACING*i)
+		var car := cars[i]
+		var car_offset := offset - CAR_SPACING * i
+		car.transform = _track_pose(car_offset, route)
+		for bogie: Node3D in car.find_children("TramBogie*", "Node3D", false, false):
+			var center := car_offset - float(bogie.get_meta("center_offset"))
+			var half_wheelbase := float(bogie.get_meta("half_wheelbase"))
+			var bogie_pose := Articulation.bogie_pose(route, center, length, half_wheelbase)
+			bogie.transform = car.transform.affine_inverse() * bogie_pose
 	for i in joints.size():
 		_shape_gangway(joints[i].mesh,cars[i].transform,cars[i+1].transform)
 
@@ -1740,7 +1960,7 @@ func _gangway_profile() -> PackedVector2Array:
 func _shape_gangway(mesh: ImmediateMesh, leading: Transform3D, trailing: Transform3D) -> void:
 	# Each fold spans matching points on the two moving saloon end frames.
 	mesh.clear_surfaces()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, bellows_finish)
 	var previous := PackedVector3Array()
 	# Four pleats with broad crests and recessed valleys, each sampled
 	# between the same points on the two saloon frames.
@@ -1763,4 +1983,16 @@ func _shape_gangway(mesh: ImmediateMesh, leading: Transform3D, trailing: Transfo
 					mesh.surface_set_normal(normal)
 					mesh.surface_add_vertex(vertex)
 		previous = ring
+	mesh.surface_end()
+	# Span the whole joint at the sill height. Each end follows its own car,
+	# so the floor covers the opening even when the thresholds swing apart.
+	var lead_left := leading * Vector3(-.83, .505, 2.19)
+	var lead_right := leading * Vector3(.83, .505, 2.19)
+	var trail_left := trailing * Vector3(-.83, .505, -2.19)
+	var trail_right := trailing * Vector3(.83, .505, -2.19)
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, gangway_floor_finish)
+	var up := (leading.basis.y + trailing.basis.y).normalized()
+	for vertex in [lead_left, lead_right, trail_left, lead_right, trail_right, trail_left]:
+		mesh.surface_set_normal(up)
+		mesh.surface_add_vertex(vertex)
 	mesh.surface_end()

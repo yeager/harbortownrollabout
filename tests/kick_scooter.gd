@@ -13,7 +13,13 @@ func check_scooters() -> void:
 	for alma in [false,true]:
 		game.play_as_alma = alma
 		game._apply_player_appearance()
-		# The center is on the bridge but the leading wheel is over the water.
+		rider.position = Vector3(20, game._foot_height(20, 6.8), 6.8)
+		game._toggle_scooter()
+		if game.scooter.visible or game.message != game.scooter.WALKWAY_MESSAGE:
+			printerr("The scooter unfolded on a regular sidewalk")
+			quit(1)
+			return
+		# The center is on the bridge footway and the leading wheel is over the water.
 		rider.position = Vector3(71,game._foot_height(71,5.1),5.1)
 		rider.rotation.y = PI
 		var edge_pose := rider.transform
@@ -36,13 +42,13 @@ func check_scooters() -> void:
 			game.scooter.ride(game, 1.0, 0.0, 1.0 / 60.0)
 		game._toggle_scooter()
 		game._update_camera(0.0)
-		if game.scooter.visible or absf(game.camera.position.y - rider.position.y - walking_camera_height) > .01:
+		if game.scooter.visible or game.scooter.helmet.visible or absf(game.camera.position.y - rider.position.y - walking_camera_height) > .01:
 			printerr("Dismount failed to restore the selected walking camera height")
 			quit(1)
 			return
 		rider.position = Vector3(71, game._foot_height(71, 0), 0)
 		game._toggle_scooter()
-		if not game.scooter.is_visible_in_tree() or not rider.is_visible_in_tree():
+		if not game.scooter.is_visible_in_tree() or not game.scooter.helmet.is_visible_in_tree() or not rider.is_visible_in_tree():
 			printerr("Expected a visible mounted rider")
 			quit(1)
 			return
@@ -58,7 +64,7 @@ func check_scooters() -> void:
 		game._resume_road_checkpoint()
 		game.traffic_data.clear()
 		rider = game.walker
-		if not game.scooter.visible or not rider.transform.is_equal_approx(saved_pose) or not grips_aligned(rider, game.scooter):
+		if not game.scooter.visible or not game.scooter.helmet.is_visible_in_tree() or not rider.transform.is_equal_approx(saved_pose) or not grips_aligned(rider, game.scooter):
 			printerr("Mounted rider or deck height lost after restart")
 			quit(1)
 			return
@@ -87,6 +93,9 @@ func check_scooters() -> void:
 		var initial_yaw := rider.rotation.y
 		for frame in 12:
 			game.scooter.ride(game,1.0,.6,1.0/60.0)
+			if not grips_aligned(rider, game.scooter):
+				quit(1)
+				return
 		if absf(angle_difference(initial_yaw,rider.rotation.y)) < .025:
 			printerr("Handlebar input failed to steer")
 			quit(1)
@@ -95,6 +104,7 @@ func check_scooters() -> void:
 			printerr("The scooter did not signal right while turning")
 			quit(1)
 			return
+		game.message = ""
 		for frame in 120:
 			game.scooter.ride(game,1.0,0.0,1.0/60.0)
 		if game.scooter.turn_signals.direction != 0:
@@ -102,18 +112,21 @@ func check_scooters() -> void:
 			quit(1)
 			return
 		var front := rider.position - rider.basis.z*.48
-		if rider.position.z < 3.0 or not game._feet_supported(front) or game.scooter.speed != 0:
+		if rider.position.z < 3.0 or not game._feet_supported(front) or game.scooter.speed != 0 \
+				or game.message != game.scooter.WALKWAY_MESSAGE:
 			printerr("Both wheels should stop on the bridge")
 			quit(1)
 			return
-		game.roadside_solids.append(AABB(Vector3(19,-1,5.8),Vector3(2,4,2)))
+		game._refresh_status()
+		assert(game.status_label.text == game.tr(game.scooter.WALKWAY_MESSAGE))
+		game.roadside_solids.append(AABB(Vector3(19,-1,1.4),Vector3(2,4,2)))
 		game.scooter.speed = 3
 		game.scooter.yaw_input = .5
 		game._recover_position()
 		game.roadside_solids.pop_back()
 		var recovered := rider.position
 		var alternate := Vector2(recovered.x, recovered.z)
-		if alternate.distance_to(Vector2(-23,-6.8)) > .01 and alternate.distance_to(Vector2(90,-24)) > .01:
+		if alternate.distance_to(Vector2(-23,-2.4)) > .01 and alternate.distance_to(Vector2(90,-24)) > .01:
 			printerr("Mounted recovery must select a free alternate landing")
 			quit(1)
 			return
@@ -126,7 +139,7 @@ func check_scooters() -> void:
 			return
 		for tick in 39:
 			game._process(.1)
-		if game.status_label.text != "Back in a safe place.":
+		if game.status_label.text != game.tr("Back in a safe place."):
 			printerr("Recovery confirmation disappeared before four seconds")
 			quit(1)
 			return
@@ -160,7 +173,7 @@ func check_scooters() -> void:
 func check_neighbour_wheels(game: Node3D, item: Dictionary) -> bool:
 	var rider: Node3D = item.actor
 	var wheels: Array[Node3D] = item.scooter.wheels
-	if wheels.size() != 2 or not item.scooter.is_visible_in_tree():
+	if wheels.size() != 2 or not item.scooter.is_visible_in_tree() or not item.scooter.helmet.is_visible_in_tree():
 		printerr("The scooter neighbour needs two visible rolling wheels")
 		return false
 	# Keep both ends of the route in the clear section around the spawn.

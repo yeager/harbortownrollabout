@@ -1,0 +1,612 @@
+extends RefCounted
+## Fictional tuning values: sound character, not manufacturer specifications.
+const MASS := preload("res://vehicles/mass.gd")
+const GROUPS := {
+	"electric": ["electric_sedan","teslo_sybertrak","shopping_trike","scooter","warehouse_forklift"],
+	"sport": ["porsje_917","aventaro","porsje_911_turbo86","track_coupe","rally_coupe","gullwing"],
+	"small": ["classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
+	"tractor": ["farm_tractor","combine"],
+	"van": ["ambulance","sprintera_kebab","chevray_g20","food_truck_road","ice_cream_van","adrio_matrex","airstrim"],
+	"machine": ["wheel_loader","bulldozer","asphalt_paver","road_roller","tandem_roller","merloo_p256","street_sweeper","work_vehicle_yard","road_mill","snow_blower"],
+}
+const ENGINES := {"electric":"electric_drive","sport":"track_coupe_engine","small":"moped_engine","tractor":"tractor_diesel","van":"service_van_diesel","machine":"loader_diesel","truck":"hooklift_truck_recorded_engine","car":"suv_engine"}
+const POWER := {"electric":220.0,"sport":320.0,"small":18.0,"tractor":90.0,"van":120.0,"machine":170.0,"truck":350.0,"car":115.0}
+const HORNS := {"electric":"electric_sedan","sport":"track_coupe","small":"moped","tractor":"tractor","van":"van","machine":"work_machine","truck":"heavy_truck","car":"suv"}
+# Measured source RMS: combustion loops target -17 dBFS, electric -24 dBFS.
+const ENGINE_GAIN_DB := {"porsje_917_recorded_engine":5.0,"suv_engine":-.9,"loader_diesel":-2.4,"tractor_diesel":-.1,"electric_drive":14.8,"track_coupe_engine":-3.2,"moped_engine":4.7,"monster_recorded_engine":-4.9}
+const MODEL_HORNS := {
+	"a_traktor": "a_traktor",
+	"adrio_matrex": "adrio_matrex",
+	"airstrim": "adrio_matrex",
+	"ambulance": "ambulance",
+	"asphalt_paver": "asphalt_paver",
+	"aventaro": "aventaro",
+	"bargare": "recovery",
+	"bentli_continentale": "luxury_car",
+	"brandbil": "fire",
+	"bucket_truck": "bucket_truck",
+	"bulldozer": "bulldozer",
+	"chevray_g20": "chevray_g20",
+	"city_bus": "city_bus",
+	"classic_estate": "classic_estate",
+	"classic_fastback": "classic_fastback",
+	"combine": "combine",
+	"compact_convertible": "compact_convertible",
+	"concrete_mixer": "concrete_mixer",
+	"concrete_pump": "concrete_pump",
+	"cyklist": "bicycle",
+	"dam_pickup": "pickup",
+	"family_estate": "family_estate",
+	"food_truck_road": "food_truck",
+	"foord_t": "vintage_car",
+	"gullwing": "gullwing",
+	"heavy_recovery": "heavy_recovery",
+	"hooklift_truck": "hooklift_truck",
+	"ice_cream_van": "icecream",
+	"ladder_truck": "ladder_truck",
+	"merseda_maybar": "merseda_maybar",
+	"monster_truck": "monster",
+	"multum": "multum",
+	"peterbild_379": "peterbild_379",
+	"police_motorcycle": "police_motorcycle",
+	"doctor_suv": "doctor_suv",
+	"police_suv": "police_suv",
+	"polisbil": "police",
+	"porsje_911_turbo86": "turbo_86",
+	"porsje_917": "porsje_917",
+	"raggarbil": "raggarbil",
+	"rally_coupe": "rally_coupe",
+	"refuse_truck": "refuse_truck",
+	"ride_on_mower": "mower",
+	"road_marker": "road_marker",
+	"road_mill": "road_mill",
+	"scooter": "scooter",
+	"shopping_trike": "shopping_trike",
+	"snow_blower": "snow_blower",
+	"snowmobile": "snowmobile",
+	"sport_sedan": "sport_sedan",
+	"street_sweeper": "street_sweeper",
+	"taxi": "taxi",
+	"teslo_sybertrak": "electric_pickup",
+	"timber_truck": "timber_truck",
+	"tipper": "tipper",
+	"vacuum_truck": "vacuum_truck",
+	"viarello_huntsman": "atv",
+	"vovlo_434": "vovlo_434",
+	"warehouse_forklift": "forklift",
+	"wheel_loader": "wheel_loader",
+	"willis_jip": "classic_jeep",
+}
+const MODEL_ENGINES := {
+	"sport_sedan": "sport_sedan_recorded_engine",
+	"food_truck_road": "sprintera_recorded_engine",
+	"adrio_matrex": "sprintera_recorded_engine",
+	"airstrim": "sprintera_recorded_engine",
+	"ice_cream_van": "ice_cream_van_recorded_engine",
+	"taxi": "taxi_recorded_engine",
+	"porsje_911_turbo86": "porsje_911_recorded_engine",
+	"track_coupe": "track_coupe_recorded_engine",
+	"bulldozer": "bulldozer_recorded_engine",
+	"asphalt_paver": "crawler_excavator_diesel",
+	"road_mill": "crawler_excavator_diesel",
+	"viarello_huntsman": "atv_recorded_engine",
+	"peterbild_379": "peterbild_recorded_engine",
+	"wheel_loader": "wheel_loader_recorded_engine",
+	"snow_blower": "wheel_loader_recorded_engine",
+	"street_sweeper": "street_sweeper_recorded_engine",
+	"farm_tractor": "farm_tractor_recorded_engine",
+	"police_motorcycle": "police_motorcycle_engine",
+	"classic_moped": "pusch_dakotta_recorded_engine",
+	"city_bus": "city_bus_engine",
+	"classic_estate": "volvo_241_recorded_engine",
+	"a_traktor": "volvo_241_recorded_engine",
+	"police_suv": "volvo_police_recorded_engine",
+	"polisbil": "bmv_patrol_recorded_engine",
+	"luxury_suv": "bwm_y5_recorded_engine",
+	"traffic_suv_blue": "bwm_y5_recorded_engine",
+	"traffic_suv_silver": "bwm_y5_recorded_engine",
+	"doctor_suv": "volvo_police_recorded_engine",
+	"classic_fastback": "saav_97_recorded_engine",
+	"raggarbil": "raggarbil_recorded_engine",
+	"chevray_g20": "chevray_g20_recorded_engine",
+	"dam_pickup": "chevray_g20_recorded_engine",
+	"foord_t": "foord_t_recorded_engine",
+	"willis_jip": "willis_jip_recorded_engine",
+	"compact_convertible": "mini_recorded_engine",
+	"multum": "kadett_recorded_engine",
+	"vovlo_434": "kadett_recorded_engine",
+	"family_estate": "mini_recorded_engine",
+	"teslo_sybertrak": "electric_pickup_drive",
+	"shopping_trike": "shopping_trike_drive",
+	"scooter": "scooter_drive",
+	"porsje_917": "porsje_917_recorded_engine",
+	"aventaro": "aventaro_recorded_engine",
+	"merseda_maybar": "maybar_recorded_engine",
+	"gullwing": "gullwing_recorded_engine",
+	"bentli_continentale": "gullwing_recorded_engine",
+	"snowmobile": "snowmobile_recorded_engine",
+	"ride_on_mower": "mower_recorded_engine",
+	"rally_coupe": "rally_coupe_recorded_engine",
+	"monster_truck": "monster_recorded_engine",
+	"heavy_recovery": "heavy_recovery_recorded_engine",
+	"combine": "combine_diesel",
+	"warehouse_truck": "warehouse_truck_diesel",
+	"warehouse_forklift": "warehouse_forklift_electric",
+}
+const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0}
+const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
+const MODEL_POWER_KW := {
+	"porsje_917":433.0,
+	"merseda_maybar":450.0,
+	"scooter":1.0,
+	"warehouse_forklift":35.0,
+	"combine":220.0,
+	"warehouse_truck":180.0,
+	"road_mill":430.0,
+	"road_marker":180.0,
+	"vacuum_truck":250.0,
+	"snow_blower":200.0,
+	"timber_truck":370.0,
+	"concrete_pump":360.0,
+	"bucket_truck":220.0,
+	"airstrim":120.0,
+	"ambulance":150.0,
+	"polisbil":150.0,
+	"brandbil":260.0,
+	"luxury_suv":260.0,
+	"taxi":110.0,
+	"bargare":150.0,
+	"sport_sedan":150.0,
+	"classic_estate":85.0,
+	"classic_fastback":45.0,
+	"electric_sedan":260.0,
+	"city_bus":220.0,
+	"snowmobile":80.0,
+	"police_suv":190.0,
+	"track_coupe":380.0,
+	"ice_cream_van":75.0,
+	"compact_convertible":125.0,
+	"classic_moped":2.5,
+	"police_motorcycle":90.0,
+	"doctor_suv":173.0,
+	"monster_truck":600.0,
+	"a_traktor":70.0,
+	"raggarbil":140.0,
+	"wheel_loader":150.0,
+	"farm_tractor":90.0,
+	"food_truck_road":115.0,
+	"ride_on_mower":14.0,
+	"refuse_truck":220.0,
+	"shopping_trike":2.0,
+	"dam_pickup":185.0,
+	"rally_coupe":225.0,
+	"multum":75.0,
+	"vovlo_434":50.0,
+	"family_estate":110.0,
+	"tipper":310.0,
+	"bulldozer":190.0,
+	"gullwing":420.0,
+	"asphalt_paver":160.0,
+	"concrete_mixer":260.0,
+	"ladder_truck":350.0,
+	"street_sweeper":70.0,
+	"foord_t":15.0,
+	"aventaro":515.0,
+	"porsje_911_turbo86":221.0,
+	"willis_jip":45.0,
+	"bentli_continentale":467.0,
+	"adrio_matrex":120.0,
+	"viarello_huntsman":18.0,
+	"peterbild_379":425.0,
+	"chevray_g20":150.0,
+	"teslo_sybertrak":300.0,
+	"heavy_recovery":410.0,
+	"hooklift_truck":338.0,
+	"traffic_suv_blue":190.0,
+	"traffic_suv_silver":190.0,
+}
+var streams := {}
+
+var road_profile_id := -1
+var road_profile: Dictionary
+var road_brake: AudioStreamPlayer
+var road_roll: AudioStreamPlayer
+var road_spray: AudioStreamPlayer
+var track_roll: AudioStreamPlayer
+var electric_alert: AudioStreamPlayer3D
+var indicator_click: AudioStreamPlayer
+var air_brake_armed := false
+const AIR_BRAKE_MODELS := [
+	"brandbil", "city_bus", "refuse_truck", "tipper", "concrete_mixer", "ladder_truck",
+	"peterbild_379", "hooklift_truck", "heavy_recovery", "vacuum_truck", "timber_truck",
+	"concrete_pump", "bucket_truck", "road_marker",
+]
+const TRACKED_MODELS := ["snowmobile", "bulldozer", "road_mill", "asphalt_paver"]
+const TRUCK_SERVICE_BRAKE := "res://audio/truck_service_brake.wav"
+
+func road_brake_sound(city: Node3D, braking: bool, previous_speed: float, deceleration: float) -> void:
+	var road_id: int = city.vehicle_index
+	if road_id != road_profile_id:
+		_stop_road_brake()
+		road_profile = profile(city.VEHICLE_SCENES_ALL[road_id], road_id)
+		road_profile_id = road_id
+	if road_profile.variant in TRACKED_MODELS:
+		return
+	if road_profile.variant in AIR_BRAKE_MODELS:
+		if braking:
+			air_brake_armed = air_brake_armed or (previous_speed > 1.8 and deceleration > .9)
+			if previous_speed >= 8.0 and deceleration > 2.7:
+				_brake_player(city)
+				var scrub := loop(TRUCK_SERVICE_BRAKE)
+				if road_brake.stream != scrub:
+					road_brake.stream = scrub
+				road_brake.pitch_scale = clampf(.82 + previous_speed * .013, .92, 1.19)
+				road_brake.volume_db = lerpf(-27.0, -19.0, clampf((deceleration - 2.7) / 9.6, 0.0, 1.0))
+				if not road_brake.playing:
+					road_brake.play()
+			elif is_instance_valid(road_brake) and road_brake.stream == streams.get(TRUCK_SERVICE_BRAKE):
+				road_brake.stop()
+		elif air_brake_armed:
+			air_brake_armed = false
+			_brake_player(city)
+			road_brake.stream = preload("res://audio/refuse_air_brake_release.wav") \
+				if road_profile.variant == "refuse_truck" else preload("res://audio/air_brake_release.wav")
+			road_brake.pitch_scale = clampf(1.13 - float(road_profile.mass) / 160000.0, .85, 1.1)
+			road_brake.volume_db = -10.0
+			road_brake.play()
+		return
+	if not braking or previous_speed < .65 or deceleration <= .48:
+		if is_instance_valid(road_brake) and road_brake.playing:
+			road_brake.stop()
+		return
+	_brake_player(city)
+	var disc := loop("res://audio/disc_brake.wav")
+	if road_brake.stream != disc:
+		road_brake.stream = disc
+	road_brake.pitch_scale = clampf(lerpf(.72, 1.16, previous_speed / 24.0) * float(road_profile.base_pitch), .68, 1.35)
+	road_brake.volume_db = lerpf(-24.0, -11.0, clampf(deceleration / 9.6, 0.0, 1.0))
+	if not road_brake.playing:
+		road_brake.play()
+
+func _brake_player(city: Node3D) -> void:
+	if not is_instance_valid(road_brake):
+		road_brake = AudioStreamPlayer.new()
+		road_brake.name = "Service brakes"
+		road_brake.bus = &"Traffic and radio"
+		city.add_child(road_brake)
+
+func _stop_road_brake() -> void:
+	air_brake_armed = false
+	if is_instance_valid(road_brake):
+		road_brake.stop()
+
+var street_sweeper_profile := profile("street_sweeper")
+var scooter_profile := profile("scooter")
+var combine_profile := profile("combine")
+var warehouse_truck_profile := profile("warehouse_truck")
+var warehouse_forklift_profile := profile("warehouse_forklift")
+
+static func profile(path: String, vehicle_id := -1) -> Dictionary:
+	var name: String = ROAD_VARIANTS.get(vehicle_id,path.get_file().get_basename())
+	var mass: float = MASS.KG.get(name,EXTRA_MASS.get(name,1600.0))
+	if vehicle_id>=0: mass=MASS.for_road_vehicle(path,vehicle_id)
+	var kind := "truck" if mass>=6000 else "car"
+	for group: String in GROUPS:
+		if name in GROUPS[group]: kind=group;break
+	var horn: String = MODEL_HORNS.get(name, HORNS[kind])
+	var power: float = MODEL_POWER_KW.get(name,POWER[kind])
+	var pitch := clampf(pow(1600.0/mass,.075),.70,1.30)
+	var engine_name: String = MODEL_ENGINES.get(name,ENGINES[kind])
+	return {"kind":kind,"variant":name,"mass":mass,"power_kw":power,"engine":"res://audio/"+engine_name+".wav","engine_gain_db":ENGINE_GAIN_DB.get(engine_name,0.0),"horn":"res://audio/horn_"+horn+".wav","base_pitch":pitch,"motorized":name!="cyklist"}
+
+func loop(path: String) -> AudioStreamWAV:
+	if not streams.has(path):
+		var stream := load(path).duplicate() as AudioStreamWAV
+		stream.loop_begin=0
+		stream.loop_end=roundi(stream.get_length()*stream.mix_rate)
+		stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		streams[path]=stream
+	return streams[path]
+
+# Fictional automatic shift points for the five-speed racing profile.
+const PORSJE_917_GEAR_LIMITS_KMH := [80.0, 135.0, 190.0, 250.0, 320.0]
+
+static func porsje_917_rev_fraction(speed: float) -> float:
+	var kmh := absf(speed) * 3.6
+	for limit in PORSJE_917_GEAR_LIMITS_KMH:
+		if kmh <= limit:
+			return kmh / limit
+	return 1.0
+
+static func pitch(profile_data: Dictionary, speed: float, load_kg := 0.0) -> float:
+	if profile_data.variant=="porsje_917":
+		return .85+2.7*porsje_917_rev_fraction(speed)
+	var work := clampf(absf(speed)/maxf(5.0,sqrt(profile_data.power_kw)*1.5),0,1)
+	var burden := clampf(load_kg/profile_data.mass,0,1)
+	return profile_data.base_pitch*(.8+work*(.7-burden*.12))
+
+func prepare_driver_audio(city: Node3D) -> void:
+	var player: Node3D = city.ambulance
+	player.set_meta("motor_player", _make_player(player))
+	road_roll = _make_road_contact_player(city, "Tyre roll", "res://audio/tire_roll.wav")
+	road_spray = _make_road_contact_player(city, "Tyre spray", "res://audio/tire_water_spray.wav")
+
+func update(city: Node3D, delta: float) -> void:
+	var playing: bool = city.mode=="playing" and not city.paused
+	var player := city.ambulance as Node3D
+	var emitter: AudioStreamPlayer3D = player.get_meta("motor_player")
+	var vehicle_id: int = city.vehicle_index
+	if vehicle_id != road_profile_id:
+		_stop_road_brake()
+		road_profile = profile(city.VEHICLE_SCENES_ALL[vehicle_id], vehicle_id)
+		road_profile_id = vehicle_id
+	var driving: bool = playing and player.visible and not city.walker.visible and not city.boating \
+		and city.tram_mode == 0 and not city.operating_excavator
+	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
+		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR])
+	if not driving:
+		_stop_road_brake()
+		if is_instance_valid(indicator_click) and indicator_click.playing:
+			indicator_click.stop()
+	var contact_speed: float = city.road_contact_speed if driving else 0.0
+	_update_road_roll(city, contact_speed, delta)
+	var excavating: bool = playing and city.operating_excavator
+	var tracked: bool = road_profile.variant in TRACKED_MODELS
+	var track_speed: float = city.crawler_contact_speed if excavating else contact_speed if tracked else 0.0
+	var track_snow: float = city.road_contact_snow
+	if excavating:
+		track_snow = 0.0 if city.ground_work.cleared_at(city.excavator.global_position) else city.weather.snow
+	_update_track_roll(city, track_speed, track_snow, not excavating and road_profile.variant == "snowmobile", delta)
+	_update_electric_alert(city, player, contact_speed)
+	var throttle: float = city.road_engine_load
+	var climb_load: float = minf(city.road_engine_grade * 4.0, .45) * throttle
+	var payload: float = city._vehicle_payload() if enabled else 0.0
+	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
+	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)
+	_special_motor(city.harvest_landmark.combine, combine_profile, playing and city.harvest_landmark.driving,
+		delta, true, null, float(city.harvest_landmark.reaping))
+	var listener_position: Vector3 = city.listener.global_position
+	if is_instance_valid(city.warehouse):
+		var truck: Node3D = city.warehouse.truck
+		var forklift: Node3D = city.warehouse.loader
+		var forklift_driver: bool = city.warehouse.forklift_job
+		_special_motor(truck, warehouse_truck_profile, playing and _motor_in_range(truck, listener_position), delta)
+		_special_motor(forklift, warehouse_forklift_profile,
+			playing and (forklift_driver or _motor_in_range(forklift, listener_position)), delta,
+			forklift_driver, city.warehouse.carriage)
+	if is_instance_valid(city.street_sweeper):
+		var sweeper: Node3D = city.street_sweeper.vehicle
+		_special_motor(sweeper, street_sweeper_profile, playing and _motor_in_range(sweeper, listener_position), delta)
+	_update_traffic_motors(city.traffic_data, playing, delta, listener_position)
+	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position)
+
+const MOTOR_RANGE := 42.0
+const MOTOR_OFFSET := Vector3.UP
+
+func _motor_in_range(actor: Node3D, listener_position: Vector3) -> bool:
+	return is_instance_valid(actor) and actor.to_global(MOTOR_OFFSET).distance_squared_to(listener_position) < MOTOR_RANGE * MOTOR_RANGE
+
+func prepare_traffic_motors(vehicles: Array[Dictionary]) -> void:
+	for item in vehicles:
+		var data := _traffic_motor_profile(item)
+		if data.motorized and not is_instance_valid(item.get("motor_player")):
+			_create_traffic_motor(item, data)
+
+func _create_traffic_motor(item: Dictionary, data: Dictionary) -> AudioStreamPlayer3D:
+	var motor := _make_player(item.actor)
+	motor.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_IDLE_STEP
+	motor.stream = loop(data.engine)
+	item.motor_player = motor
+	return motor
+
+func _traffic_motor_profile(item: Dictionary) -> Dictionary:
+	if not item.has("motor_profile"):
+		item.motor_profile = profile(item.model.scene_file_path)
+	return item.motor_profile
+
+func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: float, listener_position: Vector3) -> void:
+	for item in vehicles:
+		var data: Variant = item.get("motor_profile")
+		if data != null and not data.motorized:
+			continue
+		var actor: Node3D = item.actor
+		var motor: AudioStreamPlayer3D = item.get("motor_player")
+		var audible := playing and _motor_in_range(actor, listener_position) and actor.is_visible_in_tree()
+		if not audible:
+			if is_instance_valid(motor) and motor.playing:
+				motor.stop()
+			continue
+		if data == null:
+			data = _traffic_motor_profile(item)
+			if not data.motorized:
+				continue
+		if not is_instance_valid(motor):
+			motor = _create_traffic_motor(item, data)
+		if not motor.playing:
+			motor.set_meta("motor_previous_speed", item.speed)
+		_drive(motor, data, item.speed, 0.0, true, delta, true, 0.0, true)
+
+func play_indicator_click(city: Node3D, lit: bool) -> void:
+	if not is_instance_valid(indicator_click):
+		indicator_click = AudioStreamPlayer.new()
+		indicator_click.name = "Indicator relay"
+		indicator_click.bus = &"Traffic and radio"
+		city.add_child(indicator_click)
+	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
+	indicator_click.stream = preload("res://audio/indicator_relay_on.wav") if lit else preload("res://audio/indicator_relay_off.wav")
+	indicator_click.pitch_scale = clampf(float(data.base_pitch), .8, 1.15)
+	indicator_click.volume_db = -10.0 if data.kind == "electric" else -7.0
+	indicator_click.play()
+
+func _update_electric_alert(city: Node3D, vehicle: Node3D, pace: float) -> void:
+	var reversing: bool = city.speed < 0.0
+	var gain := 0.0
+	if road_profile.variant in ["electric_sedan", "teslo_sybertrak"]:
+		gain = smoothstep(.08, .55, pace)
+		if not reversing:
+			gain *= 1.0 - smoothstep(5.5, 8.3, pace)
+	if gain <= .001:
+		if is_instance_valid(electric_alert) and electric_alert.playing:
+			electric_alert.stop()
+		return
+	if not is_instance_valid(electric_alert):
+		electric_alert = AudioStreamPlayer3D.new()
+		electric_alert.name = "Electric pedestrian sound"
+		electric_alert.bus = &"Traffic and radio"
+		electric_alert.unit_size = 3.0
+		electric_alert.max_distance = 18.0
+		vehicle.add_child(electric_alert)
+	var stream := loop("res://audio/electric_reverse_alert.wav" if reversing else "res://audio/electric_low_speed_alert.wav")
+	if electric_alert.stream != stream:
+		electric_alert.stream = stream
+	electric_alert.position = Vector3(0, .45, city.rear_reach if reversing else -city.front_reach)
+	var pickup_tone := .86 if road_profile.variant == "teslo_sybertrak" else 1.0
+	electric_alert.pitch_scale = pickup_tone * lerpf(.9, 1.23, smoothstep(0.0, 7.0, pace))
+	electric_alert.volume_db = -14.0 + linear_to_db(gain)
+	if not electric_alert.playing:
+		electric_alert.play()
+
+func has_road_tyres(path: String, vehicle_id: int) -> bool:
+	var variant: String = ROAD_VARIANTS.get(vehicle_id, path.get_file().get_basename())
+	return variant not in TRACKED_MODELS
+
+func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
+	if pace < .55 or road_profile.variant in TRACKED_MODELS:
+		if is_instance_valid(road_roll) and road_roll.playing:
+			road_roll.stop()
+		if is_instance_valid(road_spray) and road_spray.playing:
+			road_spray.stop()
+		return
+	var snow: float = city.road_contact_snow
+	var wetness := clampf(float(city.weather.wet) * (1.0 - snow), 0.0, 1.0)
+	var speed_mix := smoothstep(.55, 21.0, pace)
+	var weighted := clampf(log(float(road_profile.mass) / 1400.0) * 1.5, -4.0, 4.0)
+	var pitch_scale := lerpf(.76, 1.3, speed_mix) - .07 * snow - weighted * .025
+	var gain := lerpf(-37.0, -13.0, speed_mix) + weighted - 6.0 * snow
+	_set_road_contact_sound(road_roll, pitch_scale, gain, delta)
+	if wetness > .02:
+		_set_road_contact_sound(road_spray, pitch_scale, gain + linear_to_db(wetness), delta)
+	elif road_spray.playing:
+		road_spray.stop()
+
+func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool, delta: float) -> void:
+	if pace < .35:
+		if is_instance_valid(track_roll) and track_roll.playing:
+			track_roll.stop()
+		return
+	var path := "res://audio/snowmobile_track_roll.wav" if snowmobile else "res://audio/crawler_track_roll.wav"
+	if not is_instance_valid(track_roll):
+		track_roll = _make_road_contact_player(city, "Track roll", path)
+	var stream := loop(path)
+	if track_roll.stream != stream:
+		track_roll.stop()
+		track_roll.stream = stream
+	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
+	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
+	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _make_road_contact_player(city: Node3D, label: String, path: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = label
+	player.bus = &"Traffic and radio"
+	player.stream = loop(path)
+	city.add_child(player)
+	return player
+
+func _set_road_contact_sound(player: AudioStreamPlayer, pitch_scale: float, gain: float, delta: float) -> void:
+	var blend := 1.0 - exp(-delta * 10.0) if player.playing else 1.0
+	player.pitch_scale = lerpf(player.pitch_scale, pitch_scale, blend)
+	player.volume_db = lerpf(player.volume_db, gain, blend)
+	if not player.playing:
+		player.play()
+
+func stop_driver_motor(actor: Node3D) -> void:
+	if not actor.has_meta("motor_player"):
+		return
+	var emitter: AudioStreamPlayer3D = actor.get_meta("motor_player")
+	emitter.stop()
+	emitter.set_meta("motor_previous_speed", 0.0)
+
+func _make_player(actor: Node3D) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.name="Vehicle motor"
+	player.bus=&"Engines"
+	player.position=MOTOR_OFFSET
+	player.unit_size=3.0
+	player.max_distance=MOTOR_RANGE
+	actor.add_child(player)
+	return player
+
+func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg: float, enabled: bool, delta: float, traffic: bool, engine_load := 0.0, road_vehicle := false) -> void:
+	var racing_idle: bool = not traffic and data.variant == "porsje_917"
+	var monster_exhaust: bool = not traffic and data.variant == "monster_truck"
+	var pace := absf(speed)
+	var combustion_idle: bool = road_vehicle and data.kind != "electric"
+	if not enabled or not data.motorized or (pace < .03 and not combustion_idle and not racing_idle and not monster_exhaust):
+		if player.playing:
+			player.stop()
+		player.set_meta("motor_previous_speed",speed)
+		return
+	var attenuation := AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE if traffic or racing_idle else AudioStreamPlayer3D.ATTENUATION_DISABLED
+	if player.attenuation_model != attenuation:
+		player.attenuation_model = attenuation
+	var stream := loop(data.engine)
+	var switching_stream := player.stream != stream
+	if switching_stream:
+		player.stream = stream
+		if racing_idle:
+			player.pitch_scale = pitch(data, speed, load_kg)
+	if monster_exhaust:
+		if not player.playing:
+			player.pitch_scale = .68
+			player.play()
+		var road_rpm := clampf(pace / 18.0, 0.0, 1.0)
+		var revs := .68 + 1.65 * road_rpm + .48 * engine_load
+		player.pitch_scale = move_toward(player.pitch_scale, revs, delta * (2.8 if engine_load > 0.0 else 1.6))
+		player.volume_db = -17.0 + clampf(pace / 12.0, 0.0, 1.0) * 5.0 + float(data.engine_gain_db) + 2.0 * engine_load
+		return
+	var previous: float = player.get_meta("motor_previous_speed",speed)
+	var acceleration := clampf((pace-absf(previous))/maxf(delta,.001),0,3.0)
+	player.set_meta("motor_previous_speed",speed)
+	var player_road := road_vehicle and not traffic
+	var target := pitch(data,speed,load_kg)+acceleration*.035
+	if player_road and not racing_idle:
+		target *= 1.0 + .09 * (engine_load - 1.0)
+	if data.variant == "combine":
+		target += .12 * engine_load
+	player.pitch_scale = target if not player.playing and not racing_idle else lerpf(player.pitch_scale, target, 1.0 - exp(-delta * 7.0))
+	var burden := clampf(load_kg/data.mass,0,1)
+	var gain := (-24.0 if traffic else -17.0) + clampf(pace / 12.0, 0, 1) * 5.0 + burden * 2.0 + float(data.engine_gain_db)
+	if racing_idle:
+		var rolling := clampf(pace / 5.0, 0.0, 1.0)
+		gain -= 5.0 * (1.0 - rolling)
+		gain += rolling * lerpf(-5.0, 2.0, engine_load)
+		if player.playing and not switching_stream:
+			gain = lerpf(player.volume_db, gain, 1.0 - exp(-delta * 9.0))
+	if data.variant == "combine":
+		gain += 4.0 * engine_load
+	elif road_vehicle and not racing_idle:
+		if player_road:
+			gain += (1.8 if data.kind == "electric" else 4.0) * (engine_load - 1.0)
+		if combustion_idle:
+			gain -= (7.0 if traffic else 5.0) * (1.0 - smoothstep(0.0, 3.0, pace))
+		if player.playing and not switching_stream:
+			gain = lerpf(player.volume_db, gain, 1.0 - exp(-delta * 9.0))
+	player.volume_db = gain
+	if not player.playing: player.play()
+
+func _special_motor(actor: Node3D, data: Dictionary, enabled: bool, delta: float,
+		local_driver := false, moving_part: Node3D = null, engine_load := 0.0) -> void:
+	if not is_instance_valid(actor): return
+	var position := moving_part.global_position if is_instance_valid(moving_part) else actor.global_position
+	var previous: Vector3 = actor.get_meta("motor_previous_position", position)
+	var pace := position.distance_to(previous) / maxf(delta, .001)
+	actor.set_meta("motor_previous_position", position)
+	var audible := enabled and actor.is_visible_in_tree()
+	var motor: AudioStreamPlayer3D = actor.get_meta("special_motor_player") if actor.has_meta("special_motor_player") else null
+	if not is_instance_valid(motor):
+		if not audible or pace < .03 or not data.motorized:
+			return
+		motor = _make_player(actor)
+		actor.set_meta("special_motor_player", motor)
+	_drive(motor, data, pace, 0.0, audible, delta, not local_driver, engine_load)

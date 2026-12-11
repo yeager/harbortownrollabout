@@ -61,7 +61,6 @@ func verify() -> void:
 	print("Peterbild semitrailer: fifth-wheel pivot, eight rolling wheels, forward, reverse and articulation limits verified.")
 	tractor.free()
 	await verify_main_scene()
-	quit()
 
 func verify_main_scene() -> void:
 	var game = load("res://main.tscn").instantiate()
@@ -69,11 +68,98 @@ func verify_main_scene() -> void:
 	while not is_instance_valid(game.start_button):
 		await process_frame
 	game.set_process(false)
+	verify_airstrim_departure(game)
 	verify_vehicle(game, game.PETERBILD, 10, 8)
 	verify_vehicle(game, game.AIRSTRIM, 4, 4)
+	print("Main scene: Peterbild and Airstrim wheel travel, rear collision and recovery verified.")
+	await verify_airstrim_slope_resume(game)
+
+
+func verify_airstrim_slope_resume(game: Node3D) -> void:
+	var position := Vector3(62.0, game._surface_height(62.0, -45.65), -45.65)
+	assert(absf(game._surface_height(63.0, position.z) - position.y) > .01)
+	game.ambulance.global_position = position
+	game.ambulance.rotation.y = -PI * .5
+	game.speed = 0.0
+	game.semitrailer.reset(.07)
+	var pose: Transform3D = game.semitrailer.hitch.global_transform
+	game._save_checkpoint()
 	game.queue_free()
 	await process_frame
-	print("Main scene: Peterbild and Airstrim wheel travel, rear collision and recovery verified.")
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._resume_road_checkpoint()
+	assert(game.vehicle_index == game.AIRSTRIM and game.ambulance.global_position.is_equal_approx(position))
+	assert(game.semitrailer.hitch.global_transform.is_equal_approx(pose))
+	assert(game.semitrailer.last_pose.is_equal_approx(pose))
+	assert(is_equal_approx(game.semitrailer.hitch.rotation.y, .07))
+	game._change_seat()
+	assert(game.walker.visible, "The driver must be able to leave the camper on the incline")
+	var landing: Vector3 = game.walker.global_position
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._resume_road_checkpoint()
+	var parked: Node3D = game.parked_cars[game.AIRSTRIM]
+	var hitch := parked.find_child("Trailer articulation", true, false) as Node3D
+	assert(game.walker.visible and parked.visible and not game.ambulance.visible)
+	assert(game.walker.global_position.is_equal_approx(landing))
+	assert(hitch.global_transform.is_equal_approx(pose))
+	game._change_seat()
+	assert(not game.walker.visible and game.ambulance.visible)
+	assert(game.semitrailer.last_pose.is_equal_approx(pose))
+	print("Airstrim resumed on the bridge incline, both seated and on foot, with its original trailer angle.")
+	game._finish_quit(false)
+
+func verify_airstrim_departure(game) -> void:
+	game._start_game()
+	var parked: Node3D = game.parked_cars[game.AIRSTRIM]
+	game.ambulance.hide()
+	game.walker.show()
+	game.walker.position = parked.to_global(game._road_entry_offset(game.AIRSTRIM, Vector3(-3, 0, -2.6)))
+	game._change_seat()
+	assert(game.vehicle_index == game.AIRSTRIM and game.ambulance.visible and not game.walker.visible)
+	var start: Transform3D = game.ambulance.transform
+	for departure in [Vector2(-1, 43.5), Vector2(1, 45.8), Vector2(-1, 45.8)]:
+		var direction: float = departure.x
+		game.ambulance.transform = start
+		game.semitrailer.reset()
+		game.speed = 0.0
+		game.steering = 0.0
+		var steer_action := "ui_left" if direction < 0 else "ui_right"
+		var turning := false
+		var straightening := false
+		Input.action_press("ui_up", .62)
+		for frame in 640:
+			if not turning and game.ambulance.position.z < departure.y:
+				Input.action_press(steer_action)
+				turning = true
+			if turning and not straightening and absf(game.ambulance.rotation.y) > 1.24:
+				Input.action_release(steer_action)
+				straightening = true
+			game._drive(1.0 / 60.0)
+			if straightening and direction * (game.ambulance.position.x - start.origin.x) >= 24.0:
+				break
+		Input.action_release("ui_up")
+		Input.action_release(steer_action)
+		assert(direction * (game.ambulance.position.x - start.origin.x) >= 24.0)
+		var lane := Vector2(30.9, 35.0) if direction < 0 else Vector2(35.0, 39.1)
+		# A deliberately early left turn must clear the wall and reach the road.
+		if direction < 0 and departure.y > 44.0:
+			lane = Vector2(30.9, 39.1)
+		assert(game.ambulance.position.z > lane.x and game.ambulance.position.z < lane.y)
+		var trailer: Trailer = game.semitrailer
+		assert(trailer.last_pose.origin.z > lane.x and trailer.last_pose.origin.z < lane.y)
+		assert(trailer.hitch.global_transform.is_equal_approx(trailer.last_pose))
+	print("Airstrim and its caravan reached both lanes from the Dax parking space.")
 
 func verify_vehicle(game, index: int, tractor_wheels: int, trailer_wheels: int) -> void:
 	game.mode = "menu"

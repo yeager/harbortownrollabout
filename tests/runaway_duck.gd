@@ -36,6 +36,36 @@ func run() -> void:
 		activity.advance(game, 1.0 / 60)
 	assert(activity.stage == activity.Stage.HOME and game.police_boat_lights_on)
 	assert(not activity.towline.visible and game.phone.messages.front() == activity.DONE)
+	var ducks: Array[Node3D] = [activity.duck]
+	ducks.append_array(activity.ducklings)
+	for duck in ducks:
+		game.boat_wakes.clear()
+		activity.advance(game, 0.0)
+		var calm := duck.position
+		var sample := Vector2(calm.x, calm.z)
+		var across := .355 * 4.0 + 1.2 * 3.0
+		var source := sample + Vector2(-across, 4)
+		game.boat_wakes.update(.01, source, .29, Vector2.ZERO, 0.0, Vector2.UP)
+		game.boat_wakes.update(3.0, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+		activity.advance(game, 0.0)
+		assert(duck.position.is_equal_approx(calm), "The duck must stay calm ahead of the wake")
+		source = sample + Vector2(-across - .16, -4)
+		game.boat_wakes.clear()
+		game.boat_wakes.update(.01, source, .29, Vector2.ZERO, 0.0, Vector2.UP)
+		game.boat_wakes.update(3.0, Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+		activity.advance(game, 0.0)
+		assert(duck.position.y > calm.y + .05 and Vector2(duck.rotation.x, duck.rotation.z).length() > .05)
+		var wave: Vector3 = game.boat_wakes.surface(duck.position)
+		assert(duck.basis.y.dot(Vector3(wave.x, 0, wave.z)) < -.01)
+		assert(Vector2(duck.position.x, duck.position.z) == sample)
+		var wakes = game.boat_wakes
+		for i in 3:
+			wakes.packets.append(wakes.packets[0])
+			wakes.courses.append(wakes.courses[0])
+		activity.advance(game, 0.0)
+		assert(is_equal_approx(duck.position.y - calm.y, .20))
+		assert(Vector2(duck.rotation.x, duck.rotation.z).length() <= .338)
+	game.boat_wakes.clear()
 	assert(game.phone.town_activity.visible)
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()

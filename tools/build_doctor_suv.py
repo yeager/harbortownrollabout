@@ -980,26 +980,25 @@ def build_dashboard_vents(root, dashboard, bezel, alloy):
         for center,height in [(.144,.220),(.680,.240)]:
             x=side*center;z=1.131 if center<.5 else 1.123
             width=.065 if center<.5 else .075
-            setback=.023 if center<.5 else .010
             cut(dashboard,cube("Dashboard outlet opening",(x,-.70,z),
                                (width-.004,.30,height-.006),None,.004))
-            frame=cube("Dashboard vent metallic rim",(x,-.625-setback,z),
+            frame=cube("Dashboard vent metallic rim",(x,-.625,z),
                        (width,.070,height),alloy,.006,root)
-            cut(frame,cube("Dashboard vent aperture",(x,-.625-setback,z),
-                           (width-.008,.15,height-.012),None,.003))
+            cut(frame,cube("Dashboard vent aperture",(x,-.625,z),
+                           (width-.010,.15,height-.014),None,.003))
             while len(frame.data.materials)>1:frame.data.materials.pop(index=1)
             frame.data.materials.append(vent_plastic)
             frame.data.update()
             for face in frame.data.polygons:
                 face.material_index=0 if face.center.y>=.028 else 1
-            cube("Dashboard vent dark back",(x,-.662-setback,z),
+            cube("Dashboard vent dark back",(x,-.662,z),
                  (width-.005,.018,height-.010),vent_plastic,.004,root)
             count=10
             for index in range(count):
-                blade=cube("Dashboard vent horizontal vane",(x,-.638-setback,z+(index-(count-1)/2)*.019),
-                           (width-.010,.039,.009),vent_plastic,.002,root)
+                blade=cube("Dashboard vent horizontal vane",(x,-.638,z+(index-(count-1)/2)*.019),
+                           (width-.006,.039,.009),vent_plastic,.002,root)
                 blade.rotation_euler.x=.22
-            cube("Dashboard vent adjusting tab",(x,-.609-setback,z),(.023,.021,.014),alloy,.004,root)
+            cube("Dashboard vent adjusting tab",(x,-.609,z),(.028,.023,.017),alloy,.004,root)
     for face in dashboard.data.polygons:face.material_index=0
     while len(dashboard.data.materials)>1:dashboard.data.materials.pop(index=1)
     for side in (-1,1):
@@ -1237,49 +1236,6 @@ def build_door_mirror(root, side, bezel, orange):
     ribbon("Mirror indicator lens",-.004,.003,lens)
 
 
-def build_lower_dashboard(root, soft_finish, carpet):
-    # The upper lip meets the existing dash while the lower edge recedes into the footwell.
-    rings = []
-    for x, depth, base in ((.105, -.642, .946), (.135, -.619, .928),
-                           (.33, -.612, .915), (.57, -.615, .918),
-                           (.737, -.631, .938), (.775, -.665, .968)):
-        rings.append([
-            (x, -.701, 1.111), (x, depth - .025, 1.099),
-            (x, depth, 1.063), (x, depth - .010, base + .050),
-            (x, depth - .057, base), (x, -.756, base + .012),
-            (x, -.774, 1.078),
-        ])
-    for side, name in ((1, "Driver lower dashboard"), (-1, "Passenger lower dashboard")):
-        mirrored = [[(x * side, y, z) for x, y, z in ring] for ring in rings]
-        trim = profile_loft(name, mirrored, soft_finish, root)
-        edge = trim.modifiers.new("Soft lower trim edge", "BEVEL")
-        edge.width = .008
-        edge.segments = 3
-        toe_board = cube(name + " footwell lining", (side * .435, -.812, .918),
-                         (.620, .066, .131), carpet, .020, root)
-        toe_board.rotation_euler.x = -.20
-
-
-def build_steering_spoke(root, center, outline, finish):
-    count = len(outline)
-    vertices = [center + Vector((x, depth - .25 * z, z))
-                for depth in (-.014, .018) for x, z in outline]
-    faces = [tuple(reversed(range(count))), tuple(range(count, 2 * count))]
-    for index in range(count):
-        following = (index + 1) % count
-        faces.append((index, following, following + count, index + count))
-    mesh = bpy.data.meshes.new("Tapered steering spoke")
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update()
-    spoke = bpy.data.objects.new("Tapered steering spoke", mesh)
-    bpy.context.collection.objects.link(spoke)
-    mesh.materials.append(finish)
-    attach(spoke, root)
-    bevel = spoke.modifiers.new("Moulded spoke edge radius", "BEVEL")
-    bevel.width = .004
-    bevel.segments = 3
-
-
 def build():
     root = bpy.data.objects.new("Volva HT-9", None)
     bpy.context.collection.objects.link(root)
@@ -1291,8 +1247,6 @@ def build():
     red = material("Rear red light guides", (.67, .012, .022), .11, .26, .27)
     white = material("Cool white light guides", (.82, .93, 1.0), .04, .21, .5)
     alloy = material("Diamond cut alloy", (.52, .57, .60), .68, .25)
-    cabin_alloy = material("Cabin satin aluminium", (.31, .34, .36), .57, .46)
-    wheel_trim = material("Steering wheel satin graphite", (.043, .048, .052), .12, .48)
     soft_dashboard = material("Soft charcoal dashboard", (.024, .027, .030), 0, .72)
     upholstery = material("Anthracite seat textile", (.055, .061, .067), .0, .87)
     display = material("Display glass", (.009, .032, .046), .08, .26, .15)
@@ -1408,18 +1362,15 @@ def build():
 
     cube("Cabin floor and sill lining", (0, .47, .826), (1.48, 3.09, .104), upholstery, .060, root)
     dashboard=cube("Sculpted dashboard upper pad", (0, -.889, 1.145), (1.56, .47, .212), soft_dashboard, .093, root)
-    build_dashboard_vents(root,dashboard,soft_dashboard,cabin_alloy)
-    build_lower_dashboard(root, soft_dashboard, upholstery)
+    build_dashboard_vents(root,dashboard,soft_dashboard,alloy)
     cube("Portrait display surround", (0, -.641, 1.109), (.197, .068, .252), bezel, .024, root)
     # Nine-inch 4:3 panel in portrait orientation: 137.16 x 182.88 mm.
     display_diagonal=9*.0254
     cube("Portrait touchscreen", (0, -.603, 1.110),
          (display_diagonal*3/5, .014, display_diagonal*4/5), display, .008, root)
-    build_centre_controls(root,bezel,cabin_alloy)
-    cube("Rounded raised instrument cowl", (.437, -.644, 1.244),
-         (.297, .109, .164), soft_dashboard, .022, root)
-    cube("Instrument display", (.437, -.590, 1.282),
-         (.266, .015, .084), display, .011, root)
+    build_centre_controls(root,bezel,alloy)
+    cube("Digital instrument cluster", (.437, -.636, 1.196), (.317, .078, .132), soft_dashboard, .030, root)
+    cube("Instrument display", (.437, -.590, 1.195), (.266, .015, .084), display, .011, root)
     for side in (-1, 1):
         build_front_seat(root,side,bezel,alloy)
         for y in (1.104,):
@@ -1428,29 +1379,16 @@ def build():
                         upholstery, .075, root)
             back.rotation_euler.x = -.10
             cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
-    build_door_trim(root,bezel,upholstery,cabin_alloy)
+    build_door_trim(root,bezel,upholstery,alloy)
     wheel_center = Vector((.45, -.464, 1.204))
-    steering = bpy.data.objects.new("DoctorSteeringPivot", None)
-    bpy.context.collection.objects.link(steering)
-    steering.location = wheel_center
-    attach(steering, root)
-    bpy.context.view_layer.update()
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
-    rod("Three-spoke steering rim", wheel_points, .018, upholstery, steering, closed=True)
-    for side in (-1, 1):
-        outline = [(side * x, z) for x, z in
-                   [(.053, -.032), (.143, -.020), (.164, -.012),
-                    (.164, .012), (.133, .025), (.053, .031)]]
-        build_steering_spoke(steering, wheel_center, outline, wheel_trim)
-        for z in (-.011, .011):
-            key = cube("Steering thumb button", wheel_center + Vector((side * .111, .020 - .25 * z, z)),
-                       (.028, .009, .014), soft_dashboard, .003, steering)
-            key.rotation_euler.x = .245
-    build_steering_spoke(steering, wheel_center,
-                         [(-.039, -.041), (-.018, -.161), (.018, -.161), (.039, -.041)], wheel_trim)
-    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .035, steering)
-    build_tunnel_console(root,cabin_alloy)
+    rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
+    for angle in (0, pi, pi * 1.5):
+        endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
+        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
+    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
+    build_tunnel_console(root,alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):
         cube("Drawer face", (side * .309, 2.126, 1.013), (.596, .035, .262), alloy, .018, root)
@@ -1506,7 +1444,4 @@ if __name__ == "__main__":
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
     export_vehicle(vehicle, "doctor_suv.glb")
-    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb",
-                     ("Doctor side marking", "Bonnet doctor marking",
-                      "Three-spoke steering rim", "Padded steering hub",
-                      "Driver lower dashboard", "Passenger lower dashboard"))
+    batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb", ("Doctor side marking", "Bonnet doctor marking"))

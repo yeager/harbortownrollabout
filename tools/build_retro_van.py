@@ -1,5 +1,5 @@
 """Build the Chevray G-20 and its original airbrush-style side mural."""
-from math import cos, pi, sin, tau
+from math import cos, pi, radians, sin, tau
 from pathlib import Path
 import tempfile
 import subprocess
@@ -292,6 +292,14 @@ def build():
             tire.rotation_euler = (0,0,0)
             tire.name = "Road tire with cut tread"
             bpy.data.meshes.remove(blank_mesh)
+    from build_doctor_suv import cut as cut_footwell
+    for side in (-1, 1):
+        cutter = m.box("Cab footwell cut", (side*.48,-1.28,1.30), (.66,1.10,.82), None)
+        cut_footwell(shell, cutter)
+        m.box("G-20 footwell liner", (side*.48,-1.28,.905), (.644,1.085,.03), v.DARK, .012)
+        for rail in (-.17, .17):
+            m.box("Cab seat pedestal rail", (side*.48+rail,-1.06,1.035),
+                  (.055,.35,.23), v.BLACK, .012)
     import bmesh
     mesh = bmesh.new()
     mesh.from_mesh(shell.data)
@@ -376,16 +384,40 @@ def build():
         trim(m,"Wiper arm",(x,-1.99,1.37),(x+.31,-1.81,1.54),.012,v.BLACK)
         trim(m,"Wiper blade",(x+.12,-1.85,1.50),(x+.49,-1.77,1.58),.014,v.BLACK)
     m.box("Dashboard",(0,-1.72,1.37),(1.81,.49,.16),v.DARK)
-    m.box("Instrument cluster",(-.48,-1.56,1.46),(.37,.17,.12),v.BLACK)
-    trim(m,"Steering column",(-.48,-1.64,1.31),(-.48,-1.46,1.48),.032,v.BLACK)
+    m.box("Instrument cluster", (.48, -1.56, 1.493), (.37, .17, .187), v.BLACK)
+    x, z = .55, 1.506
+    dial = m.disc("G20 speedometer face", (x, -1.470, z), .073, .012, v.DARK, False, 48)
+    dial.rotation_euler.x = pi / 2
+    for step in range(17):
+        angle = radians(-45 + step * 270 / 16)
+        length = .012 if step % 4 == 0 else .006
+        radius = .066 - length / 2
+        tick = m.box("G20 speedometer graduation",
+                     (x + radius * cos(angle), -1.464, z + radius * sin(angle)),
+                     (length, .006, .0017), v.HEADLAMP, .0003)
+        tick.rotation_euler.y = -angle
+    pivot = bpy.data.objects.new("G20 speedometer pivot", None)
+    bpy.context.collection.objects.link(pivot)
+    pivot.parent = m.root
+    needle = m.box("G20 speedometer needle",
+                   (.026 * cos(radians(-45)), 0, .026 * sin(radians(-45))),
+                   (.056, .002, .003), m.orange, .0005, pivot)
+    needle.rotation_euler.y = radians(45)
+    cap = m.disc("G20 speedometer hub", (0, 0, 0), .008, .008, v.BLACK, False, 16, pivot)
+    cap.rotation_euler.x = pi / 2
+    pivot.location = (x, -1.456, z)
+    fuel = m.disc("G20 fuel gauge", (.411, -1.470, 1.518), .033, .010, v.DARK, False, 32)
+    fuel.rotation_euler.x = pi / 2
+    m.box("G20 fuel gauge pointer", (.411, -1.462, 1.530), (.002, .002, .022), m.orange, .0005)
+    trim(m,"Steering column",(.48,-1.65,1.34),(.48,-1.37,1.48),.032,v.BLACK)
     bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=10,
-        location=(-.48,-1.46,1.48),major_radius=.167,minor_radius=.017,
-        rotation=(-pi*.32,0,0))
+        location=(.48,-1.37,1.48),major_radius=.167,minor_radius=.017,
+        rotation=(pi*115/180,0,0))
     wheel = bpy.context.object
     wheel.name = "Steering wheel rim"
     wheel.parent = m.root
     wheel.data.materials.append(v.BLACK)
-    m.box("Steering wheel spoke",(-.48,-1.46,1.48),(.34,.024,.038),v.BLACK)
+    m.box("Steering wheel spoke",(.48,-1.37,1.48),(.34,.024,.038),v.BLACK)
     recessed_grille(m,shell,chrome)
     m.box("Original grille emblem",(0,-2.644,1.022),(.12,.032,.089),copper).rotation_euler.y = pi/4
     for end in (-1,1):

@@ -38,6 +38,18 @@ func check() -> void:
 		printerr("Could not finish the crosswalk with a small offset from the guide: ", game.ambulance.position)
 		quit(1)
 		return
+	var lane := yard.get_node("Road marking practice lane") as MeshInstance3D
+	var asphalt := lane.global_transform * lane.get_aabb()
+	for stripe: MeshInstance3D in yard.crosswalk_stripes:
+		var paint_bounds := stripe.global_transform * stripe.get_aabb()
+		for x in [paint_bounds.position.x, paint_bounds.get_center().x, paint_bounds.end.x]:
+			for z in [paint_bounds.position.z, paint_bounds.get_center().z, paint_bounds.end.z]:
+				if x < asphalt.position.x or x > asphalt.end.x or z < asphalt.position.z or z > asphalt.end.z \
+						or absf(game._surface_height(x, z) - asphalt.end.y) > .001 \
+						or absf(paint_bounds.position.y - asphalt.end.y) > .01:
+					printerr("A painted crosswalk stripe left the asphalt at ", Vector2(x, z))
+					quit(1)
+					return
 	if game.phone.current_job != tr("Paint the centerline") or game.mission_label.text != tr("Paint the centerline"):
 		printerr("The next marking task did not appear after the crosswalk")
 		quit(1)
@@ -77,5 +89,5 @@ func check() -> void:
 			printerr("Expected one receipt for: ", receipt)
 			quit(1)
 			return
-	print("The marking truck completed the crosswalk, centerline and all parking dividers 40 cm off the guide, with progress and immediate task changes.")
+	print("The marking truck completed the crosswalk, centerline and all parking dividers 40 cm off the guide, with progress and immediate task changes. All crosswalk stripes stayed on asphalt.")
 	game._finish_quit(false)

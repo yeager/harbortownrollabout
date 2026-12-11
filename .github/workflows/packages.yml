@@ -8,6 +8,10 @@ on:
         description: Rebuild packages from an existing version tag
         type: string
         default: ""
+      release_version:
+        description: Build a numbered draft from this ref; must match project.godot
+        type: string
+        default: ""
       review_draft:
         description: Leave the preview draft open for package review
         type: boolean
@@ -36,10 +40,19 @@ jobs:
         shell: bash
         env:
           EXISTING_TAG: ${{ inputs.existing_tag }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
+          if [[ -n "$EXISTING_TAG" && -n "$RELEASE_VERSION" ]]; then
+            echo "Choose an existing tag or a release version, not both." >&2
+            exit 1
+          fi
           if [[ -n "$EXISTING_TAG" ]]; then
             [[ $EXISTING_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
             version=${EXISTING_TAG#v}
+            grep -Fx "config/version=\"$version\"" project.godot
+          elif [[ -n "$RELEASE_VERSION" ]]; then
+            [[ $RELEASE_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version=$RELEASE_VERSION
             grep -Fx "config/version=\"$version\"" project.godot
           elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version=${GITHUB_REF_NAME#v}
@@ -73,7 +86,7 @@ jobs:
         shell: bash
         run: |
           scenarios=(
-            player_gait profile_resume toy_shop suburban_villas boule_rounds
+            emergency_defaults parked_vehicle_lod menu_design player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit south_quay south_quay_touch boat_wakes
             junction_queue emergency_traffic traffic_turn_indicators street_parking
             street_addresses street_addresses_touch street_tram city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_meetings
@@ -318,7 +331,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.export.outputs.tag }}
-      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.existing_tag != '' || inputs.review_draft }}
+      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.existing_tag != '' || inputs.release_version != '' || inputs.review_draft }}
     steps:
       - uses: actions/download-artifact@v4
         with:

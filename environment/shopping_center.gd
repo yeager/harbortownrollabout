@@ -25,6 +25,8 @@ class Entrance:
 	var open := 0.0
 	var hold := 0.0
 
+var share_box_finishes := "--experimental-shopping-materials" in OS.get_cmdline_user_args()
+var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
 var entrances: Array[Entrance] = []
 var glass: StandardMaterial3D
@@ -33,6 +35,7 @@ var masonry: ShaderMaterial
 var timber: StandardMaterial3D
 var sign_wash_lights: Array[SpotLight3D] = []
 var sign_wash_diffuser: StandardMaterial3D
+var rendered_sign_glow := -1.0
 
 func build(town: Node3D) -> void:
 	city = town
@@ -187,9 +190,13 @@ func _light_entrance_sign(side: float) -> void:
 
 func update_lights(night: float) -> void:
 	var glow := smoothstep(.10, .78, night)
+	if glow == rendered_sign_glow:
+		return
+	rendered_sign_glow = glow
 	sign_wash_diffuser.emission_energy_multiplier = glow * .85
 	for light in sign_wash_lights:
 		light.light_energy = glow * 1.35
+		light.visible = glow > 0.0
 
 func _canopy_details(side: float) -> void:
 	var soffit_z := side*(WALL_Z+1.05)
@@ -299,15 +306,18 @@ func _door_operator(side: float) -> void:
 func advance(delta: float) -> void:
 	if not city.walker.visible:
 		for door in entrances:
-			_advance_entrance(door,delta,false)
+			_advance_entrance(door, delta, false)
 		return
+	var walker_position: Vector3 = city.walker.global_position
 	for door in entrances:
-		var visitor := door.frame.to_local(city.walker.global_position)
-		_advance_entrance(door,delta,absf(visitor.x)<2.06 and absf(visitor.z)<2.8 and absf(visitor.y)<1.5)
+		var visitor := door.frame.to_local(walker_position)
+		_advance_entrance(door, delta, absf(visitor.x) < 2.06 and absf(visitor.z) < 2.8 and absf(visitor.y) < 1.5)
 
 func _advance_entrance(door: Entrance, delta: float, visitor_near: bool) -> void:
-	door.hold = 1.15 if visitor_near else maxf(0.0,door.hold-delta)
-	var next := move_toward(door.open,1.0 if door.hold>0 else 0.0,delta*1.8)
+	if not visitor_near and door.open == 0.0 and door.hold == 0.0:
+		return
+	door.hold = 1.15 if visitor_near else maxf(0.0, door.hold - delta)
+	var next := move_toward(door.open, 1.0 if door.hold > 0 else 0.0, delta * 1.8)
 	if next != door.open:
 		door.open = next
 		_pose_entrance(door)
@@ -317,13 +327,15 @@ func _pose_entrance(door: Entrance) -> void:
 		var leaf := door.leaves[i]
 		var side := -1.0 if i == 0 else 1.0
 		leaf.position = Vector3(side*(.72+1.23*door.open),0,-signf(door.frame.position.z)*.09)
-		city.building_bounds[door.obstacles[i]] = leaf.global_transform * AABB(Vector3(-.72,.05,-.055),Vector3(1.44,2.69,.11))
+		city.replace_building_bound(door.obstacles[i],
+			leaf.global_transform * AABB(Vector3(-.72, .05, -.055), Vector3(1.44, 2.69, .11)))
 
 func _parking() -> void:
 	var asphalt := Color("#53595d")
-	var parking_edge := 21.8
-	_floor("Shopping centre car park and driveway",Vector3(2*PARKING_HALF_WIDTH,.14,parking_edge-FRONT_TERRACE_EDGE),
-		Vector3(0,-.072,(FRONT_TERRACE_EDGE+parking_edge)*.5),asphalt)
+	const PARKING_EDGE := 21.8
+	const ASPHALT_TOP := -.002
+	_floor("Shopping centre car park and driveway", Vector3(2 * PARKING_HALF_WIDTH, .14, PARKING_EDGE - FRONT_TERRACE_EDGE),
+		Vector3(0, ASPHALT_TOP - .07, (FRONT_TERRACE_EDGE + PARKING_EDGE) * .5), asphalt)
 	_floor("Front pedestrian terrace",Vector3(FLOOR_HALF_WIDTH*2,.13,FRONT_TERRACE_EDGE-FLOOR_HALF_DEPTH),
 		Vector3(0,-.060,(FLOOR_HALF_DEPTH+FRONT_TERRACE_EDGE)*.5),STONE)
 	for bank in [-1,1]:
@@ -331,8 +343,15 @@ func _parking() -> void:
 			var x: float = bank*(2.5+2.45*i)
 			_box("Parking bay side stripe %s %s" % [bank,i],Vector3(.09,.012,4.85),Vector3(x,.010,14.13),WHITE)
 		_box("Parking bay end stripe",Vector3(14.70,.012,.09),Vector3(bank*9.85,.010,11.72),WHITE)
-	for i in 13:
-		_box("Pedestrian crossing stripe",Vector3(2.5,.012,.25),Vector3(0,.010,11.85+.80*i),WHITE)
+	const STRIPE_SPACING := .80
+	const STRIPE_END_MARGIN := .20
+	var stripe_count := floori((PARKING_EDGE - FRONT_TERRACE_EDGE - 2.0 * STRIPE_END_MARGIN) / STRIPE_SPACING) + 1
+	for i in stripe_count:
+		var z := FRONT_TERRACE_EDGE + STRIPE_END_MARGIN + STRIPE_SPACING * i
+		var stripe := _box("Pedestrian crossing stripe %d" % (i + 1), Vector3(2.5, .006, .25),
+			Vector3(0, ASPHALT_TOP + .004, z), Color.WHITE)
+		stripe.material_override = city.marking_finish
+		stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x in [-8.4,8.4]:
 		_wall("Curbside traffic island",Vector3(11.0,.13,.68),Vector3(x,.065,21.50),STONE)
 		for offset in [-3.6,0.0,3.6]:
@@ -472,9 +491,16 @@ func _floor(title: String,size: Vector3,at: Vector3,color: Color) -> MeshInstanc
 	return city._make_driving_surface(title,size,at,color,false,self)
 
 func _box(title: String,size: Vector3,at: Vector3,color: Color) -> MeshInstance3D:
-	var part: MeshInstance3D = city._make_box(title,size,at,color,false,self)
+	var finish: Material
 	if color == BRICK:
-		part.material_override = masonry
+		finish = masonry
 	elif color == WOOD:
-		part.material_override = timber
-	return part
+		finish = timber
+	elif share_box_finishes:
+		finish = static_box_finishes.get(color)
+		if finish == null:
+			finish = city._material(color)
+			static_box_finishes[color] = finish
+	else:
+		finish = city._material(color)
+	return city._make_box(title,size,at,color,false,self,finish)

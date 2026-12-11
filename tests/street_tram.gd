@@ -16,6 +16,10 @@ func verify() -> void:
 	if length < 650 or train.stops.size()!=4 or train.road_cars.size()!=4:
 		fail("Incomplete tram corridor")
 		return
+	if not verify_curved_road_support(world, train):
+		return
+	if not verify_curved_sidewalks(world, train):
+		return
 	train.stop_at_station(0)
 	var stopped_distance: float = train.distance
 	train.dwell = 1.5
@@ -29,47 +33,24 @@ func verify() -> void:
 		fail("The door signal must come from the middle car before the tram moves")
 		return
 	train.door_chime.stop()
-	var leaves: Dictionary[Node3D, Vector3] = {}
-	train.stop_at_station(0)
-	for car in train.sections:
-		for leaf: Node3D in car.find_children("Passenger sliding door leaf*", "Node3D", false, false):
-			leaves[leaf] = leaf.position
-	var departure_step: Node3D = train.full_main.cars[0].get_node("Sliding boarding step")
-	for manual in [false, true]:
-		train.stop_at_station(0)
-		train.dwell = train.DOOR_TRAVEL_TIME
-		train.advance(0.0, manual, 1.0, 0.0)
-		if not departure_step.visible:
-			fail("Expected the main train boarding step before the departure test")
-			return
-		train.advance(train.DOOR_TRAVEL_TIME * .5, manual, 1.0, 0.0)
-		if train.distance != stopped_distance or train.velocity != 0.0:
-			fail("The main train moved while closing its doors")
-			return
-		train.advance(train.DOOR_TRAVEL_TIME, manual, 1.0, 0.0)
-		if train.distance != stopped_distance or train.velocity != 0.0 or departure_step.visible:
-			fail("The main train moved before the doors and step retracted")
-			return
-		for leaf: Node3D in leaves:
-			if not leaf.position.is_equal_approx(leaves[leaf]):
-				fail("The main train released the stop with an open door")
-				return
-	for invalid in ["moving", "away from platform"]:
-		train.stop_at_station(0)
-		train.dwell = train.STOP_DURATION * .5
-		if invalid == "moving":
-			train.velocity = .25
-		else:
-			train.distance += .6
-			train.place_sections()
-		train.advance(.05, true, 0.0, 0.0)
-		if train.open_station() != -1 or train.full_main.cars[0].get_node("Sliding boarding step").visible:
-			fail("Doors and steps activated while " + invalid)
-			return
-	train.stop_at_station(0)
+	var migrated: float = train.migrate_trip_distance(187.0 * .5, 1)
+	if absf(migrated - (train.stops[0] + train.stops[1]) * .5) > .001:
+		fail("An older save must resume on the same interstation leg")
+		return
 	for i in train.stations.size():
 		var station: Node3D = train.stations[i]
-		var toe := station.to_global(Vector3(2.81,0,-6.999))
+		var walkway := station.get_node_or_null("Platform median walkway") as MeshInstance3D
+		if walkway == null:
+			fail("Missing paved pedestrian approach at stop " + str(i))
+			return
+		var bounds := walkway.global_transform * walkway.get_aabb()
+		for offset in [-4.3, -3.25, 0.0, 3.25, 4.3]:
+			var sample: Vector3 = walkway.global_position + Vector3.BACK * offset
+			var height: float = world._surface_height(sample.x, sample.z)
+			if absf(height - bounds.end.y) > .001 or height <= .008 or height >= .055:
+				fail("The paved approach has a gap or intersects a rail head at stop " + str(i))
+				return
+		var toe := station.to_global(Vector3(2.81,0,train.RAMP_START+.001))
 		if absf(train.platform_height(toe)-world._surface_height(toe.x,toe.z)) > .002:
 			fail("Step from road to ramp at stop "+str(i))
 			return
@@ -97,31 +78,32 @@ func verify() -> void:
 	for stop in train.stations.size():
 		train.stop_at_station(stop)
 		train.advance(1, false, 0.0, 0.0)
-		var station: Node3D = train.stations[stop]
-		var deck: MeshInstance3D = station.get_node("Island platform")
-		for center: Vector3 in train.full_main.doors.doorway_centers_at(deck):
-			var z := station.to_local(center).z
-			for approach in [-1, 1]:
-				var doorway := station.to_global(Vector3(1.47, .29, z))
-				world.walker.position = station.to_global(Vector3(2.8, .29, z + approach * .55))
-				world.walker.look_at(Vector3(doorway.x, world.walker.position.y, doorway.z))
+		for index in train.sections.size():
+			var car: Node3D = train.sections[index]
+			var door_z: float = train.main_door_z(index)
+			for side in [-1,1]:
+				var doorway := car.to_global(Vector3(1.5,.29,door_z))
+				world.walker.position = car.to_global(Vector3(2.8,.29,door_z+side*.55))
+				world.walker.look_at(Vector3(doorway.x,world.walker.position.y,doorway.z))
 				Input.action_press("ui_up")
 				for frame in 60:
-					world._walk(1.0 / 60)
+					world._walk(1.0/60, world.tram.rail_bounds())
 					if world.tram_mode == 1: break
 				Input.action_release("ui_up")
 				if world.tram_mode != 1:
-					fail("Diagonal boarding failed at stop %d, door %.2f, side %d" % [stop, z, approach])
+					fail("Diagonal boarding failed at stop %d, car %s, side %d" % [stop,car.name,side])
 					return
 				world._change_seat()
 				if not world.walker.visible or train.platform_at(world.walker.position) != stop:
-					fail("Alighting failed at stop " + str(stop))
+					fail("Alighting failed at stop "+str(stop))
 					return
 	train.stop_at_station(0)
 	train.advance(1, false, 0.0, 0.0)
 	var platform: Node3D = train.stations[0]
-	world.walker.position = platform.to_global(Vector3(2.8,.29,train.PLATFORM_CENTER))
-	world.walker.rotation.y = platform.global_rotation.y + PI / 2
+	var middle: Node3D = train.sections[1]
+	var doorway := middle.to_global(Vector3(1.5, .29, train.main_door_z(1)))
+	world.walker.position = middle.to_global(Vector3(2.8, .29, train.main_door_z(1)))
+	world.walker.look_at(Vector3(doorway.x, world.walker.position.y, doorway.z))
 	Input.action_press("ui_up")
 	for frame in 60:
 		world._walk(1.0/60)
@@ -132,7 +114,7 @@ func verify() -> void:
 		return
 	var reached := 0
 	var previous: int = train.next_stop
-	var cab: Node3D = train.find_child("TramDriver", true, false)
+	var cab: Node3D = train.sections[0].find_child("TramDriver", true, false)
 	var driver := cab.get_node_or_null("Driver") as Node3D if cab else null
 	if driver == null:
 		fail("Missing driver in the front tram cab")
@@ -140,6 +122,21 @@ func verify() -> void:
 	for cars: Array in [train.sections, train.return_sections]:
 		var cab_driver := cars[0].find_child("TramDriver", true, false).get_node("Driver") as Node3D
 		var driver_cab := cab_driver.get_parent().get_parent()
+		var rear_console := cars[2].find_child("Driver console", true, false) as Node3D
+		if rear_console == null or cars[2].find_child("TramDriver", true, false) != null:
+			fail("Expected a complete, unoccupied rear cab on each tram")
+			return
+		var rear_cab := rear_console.get_parent()
+		var rear_shell := rear_cab.find_child("Swept cab shell*", true, false) as MeshInstance3D
+		var glazed := false
+		for surface in rear_shell.mesh.get_surface_count():
+			var glass := rear_shell.get_surface_override_material(surface) as StandardMaterial3D
+			if glass and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				glazed = true
+		if not glazed or not rear_cab.has_node("Tram driver seat cushion") \
+				or not rear_cab.has_node("Traction lever grip") or not rear_cab.has_node("Tram console display"):
+			fail("Rear cab is missing transparent glazing, seating or controls")
+			return
 		var cushion := driver_cab.get_node("Tram driver seat cushion") as MeshInstance3D
 		var footboard := driver_cab.get_node("Tram cab footboard") as MeshInstance3D
 		var hips := cushion.to_local(cab_driver.to_global(Vector3(0,.64,0)))
@@ -153,9 +150,6 @@ func verify() -> void:
 			if absf(footboard.to_local(boot.to_global(sole)).y - footboard.get_aabb().end.y) > .005:
 				fail("A tram driver's shoe misses the footboard")
 				return
-		if train.full_main != null and train.full_return != null:
-			# The full-length test checks every occupied cushion and its own floor height.
-			continue
 		var seated_count := 0
 		for car: Node3D in cars:
 			var group := car.find_child("SeatedPassengers", true, false) as Node3D
@@ -169,7 +163,13 @@ func verify() -> void:
 					var sole := boot.get_aabb().get_center()
 					sole.y = boot.get_aabb().position.y
 					var saloon_sole := group.to_local(boot.to_global(sole))
-					var floor_y := .586 if absf(saloon_sole.x) > .59 else .509
+					var floor_y := .525
+					for housing: Node3D in car.get_children():
+						if not housing.has_meta("wheel_housing"):
+							continue
+						var bounds: AABB = housing.transform * housing.get_aabb()
+						if bounds.has_point(Vector3(saloon_sole.x, .60, saloon_sole.z)):
+							floor_y = bounds.end.y
 					if absf(saloon_sole.y - floor_y) > .005:
 						fail("A tram passenger's shoe misses the saloon floor")
 						return
@@ -194,13 +194,13 @@ func verify() -> void:
 				fail("Missing or incorrect destination display")
 				return
 			for display in train.interior_displays:
-				if display.text!=expected:
+				if display.text != world.tr("Next stop: %s") % world.tr(expected):
 					fail("Incorrect saloon display before "+expected)
 					return
 			reached+=1
 			previous=train.next_stop
 			if reached==4: break
-	if reached != 4 or not is_equal_approx(train.distance, train.stops[0]):
+	if reached!=4 or not is_equal_approx(train.distance, train.stops[0]):
 		fail("Failed to complete four-stop service")
 		return
 	train.advance(1, false, 0.0, 0.0)
@@ -254,17 +254,23 @@ func verify() -> void:
 		return
 	map.hide()
 	# Stand on the track and verify service stops before the train reaches the player.
-	var obstacle_offset := 30.0
-	var ahead: Vector3 = train.track.sample_baked(obstacle_offset)
+	var person_offset := fposmod(train.stops[0] + train.signal_extents().x + 16.0, length)
+	var ahead: Vector3 = train.track.sample_baked(person_offset)
 	world.walker.position = ahead
 	for tick in 100: train.advance(.2, false, 0.0, 0.0)
-	var nose_gap: float = obstacle_offset - train.distance - train.main_track_envelope().y
-	if nose_gap < .25 or nose_gap > 2.0 or train.velocity > .01:
+	var gap: float = fposmod(person_offset - train.distance, length) - train.signal_extents().x
+	if gap < -.10 or gap > 8.0 or train.velocity > .01:
 		fail("Unsafe approach to player on tracks at offset "+str(train.distance))
 		return
-	world.walker.position=platform.to_global(Vector3(2.8,.29,train.PLATFORM_CENTER))
+	var front: Node3D = train.sections.front()
+	var blocked_pose := front.transform
+	train.place_sections()
+	if not front.transform.is_equal_approx(blocked_pose):
+		fail("The cab moved beyond its recorded stop while blocked")
+		return
+	world.walker.position=platform.to_global(Vector3(2.8,.29,0))
 	for tick in 30: train.advance(.2, true, 1.0, 0.0)
-	if train.distance + train.main_track_envelope().y <= obstacle_offset:
+	if fposmod(train.distance - train.stops[0], length) <= 16.0:
 		fail("Driver could not restart with clear track")
 		return
 	for role in [1, 2]:
@@ -296,6 +302,9 @@ func verify() -> void:
 	if train.velocity >= velocity_before:
 		fail("The shared brake action did not slow the driven tram")
 		return
+	if train.main_cab_controls.angle >= 0.0 or train.main_cab_controls.readout.text != str(roundi(train.velocity * 3.6)):
+		fail("The cab lever or speed display did not follow braking")
+		return
 	velocity_before = train.velocity
 	world.phone.toggle()
 	Input.action_press("ui_up")
@@ -313,6 +322,21 @@ func verify() -> void:
 	Input.action_release("ui_up")
 	if train.velocity <= velocity_before:
 		fail("The shared accelerator action did not speed up the driven tram")
+		return
+	if train.main_cab_controls.angle <= 0.0 or train.main_cab_controls.readout.text != str(roundi(train.velocity * 3.6)):
+		fail("The cab lever or speed display did not follow acceleration")
+		return
+	var camera_key := InputEventKey.new()
+	camera_key.pressed = true
+	camera_key.keycode = KEY_C
+	world._unhandled_key_input(camera_key)
+	var current_driver: Node3D = train.sections[0].find_child("TramDriver", true, false)
+	if not world.tram_cab_view or current_driver.visible or world.camera.global_position.distance_to(current_driver.get_parent().to_global(Vector3(0, 1.77, -2.36))) > .02:
+		fail("The cab camera did not move to the driver's eye level")
+		return
+	world._unhandled_key_input(camera_key)
+	if world.tram_cab_view or not current_driver.visible:
+		fail("Leaving the cab camera did not restore the driver")
 		return
 	var exit_key := InputEventKey.new()
 	exit_key.pressed = true
@@ -341,3 +365,74 @@ func verify() -> void:
 		return
 	print("Verified ", snappedf(length,.1), " m of at-grade track, opposing traffic lanes, four station stops, boarding, alighting and person protection.")
 	world._finish_quit(false)
+
+func verify_curved_road_support(world: Node3D, train: Node3D) -> bool:
+	var connectors := train.find_children("Curved avenue road connection*", "MeshInstance3D", false, false)
+	var faces := PackedVector3Array()
+	for connector: MeshInstance3D in connectors:
+		for vertex in connector.mesh.get_faces():
+			faces.append(connector.to_global(vertex))
+	var asphalt_samples := 0
+	var exposed_ground_samples := 0
+	var points := PackedVector3Array()
+	for connector: MeshInstance3D in connectors:
+		var bounds := (connector.global_transform * connector.get_aabb()).grow(.35)
+		for ix in range(1, 8):
+			for iz in range(1, 8):
+				points.append(bounds.position + Vector3(bounds.size.x * ix / 8.0, 1, bounds.size.z * iz / 8.0))
+	# Also sample each triangle so asphalt coverage is independent of mesh batching.
+	for i in range(0, faces.size(), 3):
+		points.append((faces[i] + faces[i + 1] + faces[i + 2]) / 3.0 + Vector3.UP)
+	for point in points:
+		var covered := false
+		for floor: AABB in world.driving_surfaces:
+			var footprint := Rect2(Vector2(floor.position.x, floor.position.z), Vector2(floor.size.x, floor.size.z))
+			if footprint.has_point(Vector2(point.x, point.z)) and floor.end.y >= train.CURVED_ROAD_TOP:
+				covered = true
+				break
+		if covered:
+			continue
+		var hits_asphalt := false
+		for face in range(0, faces.size(), 3):
+			if Geometry3D.ray_intersects_triangle(point, Vector3.DOWN, faces[face], faces[face + 1], faces[face + 2]) != null:
+				hits_asphalt = true
+				break
+		var has_support := is_equal_approx(world._surface_height(point.x, point.z), train.CURVED_ROAD_TOP)
+		if hits_asphalt != has_support:
+			fail("Curved road height disagrees with visible asphalt at %s" % point)
+			return false
+		if hits_asphalt:
+			asphalt_samples += 1
+		else:
+			exposed_ground_samples += 1
+	if asphalt_samples == 0 or exposed_ground_samples == 0:
+		fail("Curved-road test did not cover both asphalt and exposed ground")
+		return false
+	print("Curved connections: %d asphalt samples and %d ground samples checked." % [asphalt_samples, exposed_ground_samples])
+	return true
+
+func verify_curved_sidewalks(world: Node3D, train: Node3D) -> bool:
+	var checked := 0
+	for corner in [
+		[Vector2(train.WEST + train.RADIUS, train.SOUTH - train.RADIUS), PI * .5],
+		[Vector2(train.WEST + train.RADIUS, train.NORTH + train.RADIUS), PI],
+		[Vector2(train.EAST - train.RADIUS, train.NORTH + train.RADIUS), PI * 1.5],
+		[Vector2(train.EAST - train.RADIUS, train.SOUTH - train.RADIUS), 0.0],
+	]:
+		var centre: Vector2 = corner[0]
+		var radius: float = train.RADIUS - world.TRAM_AVENUE_HALF - 1.4
+		for i in range(-1, 26):
+			var angle: float = corner[1] + PI * clampi(i, 0, 24) / 48.0
+			var radial := Vector2.from_angle(angle)
+			var tangent := Vector2(-radial.y, radial.x)
+			var point := centre + radial * radius
+			if i < 0:
+				point -= tangent * .08
+			elif i > 24:
+				point += tangent * .08
+			if not is_equal_approx(world._surface_height(point.x, point.y), train.CURVED_WALK_TOP):
+				fail("Curved sidewalk has a gap or mismatched height at %s" % point)
+				return false
+			checked += 1
+	print("Four curved sidewalks and eight joins verified at %d points." % checked)
+	return true

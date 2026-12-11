@@ -4,13 +4,14 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func tap_help(pad: TouchScreenButton) -> void:
+	touch_pad(pad, 3, true)
+	touch_pad(pad, 3, false)
+
+func touch_pad(pad: TouchScreenButton, finger: int, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
-	event.index = 3
+	event.index = finger
 	event.position = pad.get_global_transform_with_canvas().origin
-	event.pressed = true
-	root.push_input(event, true)
-	event = event.duplicate()
-	event.pressed = false
+	event.pressed = pressed
 	root.push_input(event, true)
 	Input.flush_buffered_events()
 
@@ -19,6 +20,17 @@ func verify() -> void:
 	root.add_child(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
+	if "--verify-patrol-receipt" in OS.get_cmdline_user_args():
+		var receipt := "Canal patrol complete. You earned 15 coins."
+		if game.wallet != 15 or game.delivery_points != 15 \
+				or game.phone.delivery_receipts.count(receipt) != 1 \
+				or game.phone.delivery_receipt_vehicles.get(game.phone.delivery_receipts.find(receipt)) != "Police boat":
+			printerr("The saved police boat patrol lost its reward, receipt, or vehicle label")
+			quit(1)
+			return
+		print("A fresh process restored the police boat patrol receipt and its reward.")
+		game._finish_quit(false)
+		return
 	game._start_game()
 	game.set_process(false)
 	game.traffic_data.clear()
@@ -215,6 +227,31 @@ func verify() -> void:
 	assert(game._launch_obstacle_overlap(open_water, 0.0) > 0.0)
 	game.parked_launch.transform = civilian_pose
 	var start: Vector3 = game.launch.position
+	assert(is_zero_approx(game._launch_obstacle_overlap(start, 0.0)),
+		"The police boat begins with its hull touching the dock")
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("sv")
+	game.paused = true
+	for number_keys in [false, true]:
+		game.number_movement = number_keys
+		game._refresh_ui()
+		var help: String = game.subtitle_label.text
+		assert(not help.contains("{left}") and not help.contains("{right}"))
+		if game._shows_controller_hints():
+			assert(help == game._gamepad_control_hint())
+		elif game.tablet_controls:
+			assert(help.contains("◀") and help.contains("▶") and not help.contains("musknapp"))
+		else:
+			assert(help.contains("4/6" if number_keys else "A/D"))
+	var original_gamepad: int = game.active_gamepad
+	game.active_gamepad = 0
+	game._refresh_ui()
+	assert(game.subtitle_label.text == game._gamepad_control_hint())
+	game.active_gamepad = original_gamepad
+	game.number_movement = false
+	game.paused = false
+	TranslationServer.set_locale(locale)
+	game._refresh_ui()
 	Input.action_press("ui_up")
 	for i in 35:
 		game._drive_launch(1.0/60)
@@ -226,12 +263,38 @@ func verify() -> void:
 		game._drive_launch(1.0/60)
 	Input.action_release("ui_down")
 	assert(game.launch_speed < 0.0 and game.launch.position.z > start.z - .3)
+	game.launch.transform = Transform3D(Basis.IDENTITY, start)
+	game.launch_speed = 0.0
+	game.mouse_gas = true
+	game.mouse_steering = -1.0
+	for tick in 90:
+		game._drive_launch(1.0 / 60)
+	game._release_mouse_pedals()
+	assert(game.launch.position.x < start.x - .12 and game.launch.position.z < start.z - .2,
+		"The police boat could not leave the berth while steering away from the pier")
+	if game.tablet_controls:
+		game.launch.transform = Transform3D(Basis.IDENTITY, start)
+		game.launch_speed = 0.0
+		var accelerator: TouchScreenButton = game.tablet_controls.pedals.get_node("pad_accelerate")
+		var left: TouchScreenButton = game.tablet_controls.steering.get_node("pad_left")
+		touch_pad(accelerator, 1, true)
+		touch_pad(left, 2, true)
+		for tick in 90:
+			game._drive_launch(1.0 / 60)
+		touch_pad(left, 2, false)
+		touch_pad(accelerator, 1, false)
+		assert(game.launch.position.x < start.x - .12 and game.launch.position.z < start.z - .2,
+			"The police boat could not leave the berth with two touch controls held")
+		assert(not Input.is_action_pressed("pad_accelerate") and not Input.is_action_pressed("pad_left"))
+	game.launch.transform = Transform3D(Basis.IDENTITY, start)
+	game.launch_speed = 0.0
 	var patrol_receipt := "Canal patrol complete. You earned 15 coins."
 	var receipts_before: int = game.phone.delivery_receipts.count(patrol_receipt)
 	var before: int = game.wallet
 	var points_before: int = game.delivery_points
 	if game.tablet_controls:
 		var pad: TouchScreenButton = game.tablet_controls.help_pad
+		game.launch_speed = .9
 		game._refresh_status()
 		assert(not pad.visible)
 		game.launch_speed = 0.0
@@ -321,6 +384,20 @@ func verify() -> void:
 		game._refresh_status()
 		var metres := ceili(Vector2(game.launch.position.x - checkpoint.x, game.launch.position.z - checkpoint.z).length())
 		assert(game.status_label.text == game.tr(patrol_instructions[index]) + " · %d m" % metres)
+		var approach_pose: Transform3D = game.launch.transform
+		var speed_before: float = game.launch_speed
+		var arrival_radius: float = game.BOAT_BERTH_RADIUS if index == 2 else game.POLICE_PATROL_RADIUS
+		game.launch.position = checkpoint + Vector3.BACK * (arrival_radius + 4.0)
+		game.launch.rotation.y = 0.0
+		game.launch_speed = 7.0
+		game._refresh_status()
+		assert(game.status_label.text == game.tr("Slow down to register your arrival."))
+		assert(game.police_patrol_stage == index + 1 and game.wallet == before)
+		game.launch.rotation.y = PI
+		game._refresh_status()
+		assert(game.status_label.text.begins_with(game.tr(patrol_instructions[index])))
+		game.launch.transform = approach_pose
+		game.launch_speed = speed_before
 		game.map_button.pressed.emit()
 		assert(chart.patrol_goal == Vector2(checkpoint.x, checkpoint.z))
 		var marker_area := Rect2(chart.plot(chart.patrol_goal) - Vector2(9,9), Vector2(18,18))
@@ -385,7 +462,8 @@ func drive_patrol_leg(game, waypoints: Array[Vector2], reverse: bool, next_stage
 		var final_waypoint := waypoint == waypoints.size() - 1
 		var forward_cutoff := .42 if next_stage == 0 else 2.45
 		game.mouse_brake = reverse and (not final_waypoint or offset.length() > 2.65)
-		game.mouse_gas = not reverse and game.launch_speed < 2.0 and (not final_waypoint or offset.length() > forward_cutoff)
+		var approach_speed := .85 if next_stage == 0 and offset.length() < 3.0 else 2.0
+		game.mouse_gas = not reverse and game.launch_speed < approach_speed and (not final_waypoint or offset.length() > forward_cutoff)
 		game._drive_launch(step)
 		game._update_moorings(step)
 		if game.police_patrol_stage == next_stage or (next_stage < 0 and final_waypoint and offset.length() < 3.2):

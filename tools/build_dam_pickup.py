@@ -74,7 +74,31 @@ def build_pickup():
     bolster = material("Pickup seat side fabric",(.040,.047,.049),0,.79)
     panel("Pickup padded dashboard",(0,-1.093,1.371),(1.72,.295,.154),trim,.062)
     panel("Pickup dashboard upper cap",(0,-1.072,1.445),(1.60,.268,.044),bolster,.020)
-    panel("Pickup instrument binnacle",(-.44,-1.002,1.466),(.351,.146,.094),trim,.033)
+    panel("Pickup instrument binnacle",(.432,-1.002,1.466),(.351,.146,.094),trim,.033)
+    panel("Pickup instrument face",(.432,-.927,1.468),(.263,.012,.059),rubber,.008)
+    wheel_center = Vector((.432,-.625,1.400))
+    column_anchor = Vector((.432,-.964,1.326))
+    column_axis = wheel_center - column_anchor
+    column = cylinder("Pickup steering column", (wheel_center+column_anchor)*.5,
+                      .038,column_axis.length,trim,False,24,root)
+    column.rotation_euler = column_axis.to_track_quat("Z", "Y").to_euler()
+    wheel_rake = math.radians(22)
+    bpy.ops.mesh.primitive_torus_add(major_segments=48, minor_segments=12,
+        location=wheel_center, rotation=(math.pi*.5+wheel_rake,0,0),
+        major_radius=.161, minor_radius=.018)
+    rim = bpy.context.object
+    rim.name = "Pickup steering rim"
+    rim.parent = root
+    rim.data.materials.append(rubber)
+    for polygon in rim.data.polygons:
+        polygon.use_smooth = True
+    hub = panel("Pickup steering hub",wheel_center,(.128,.053,.092),trim,.020)
+    hub.rotation_euler.x = wheel_rake
+    for side in (-1, 1):
+        panel("Pickup steering spoke",wheel_center + Vector((side*.101,0,0)),
+              (.124,.033,.032),trim,.009)
+        panel("Pickup steering switch bank",wheel_center + Vector((side*.091,.020,.013)),
+              (.047,.010,.023),alloy,.004)
     for side in (-1, 1):
         x = side*.432
         panel("Pickup front seat cushion",(x,-.285,1.098),(.487,.484,.154),bolster,.066)

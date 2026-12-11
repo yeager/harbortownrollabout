@@ -74,7 +74,7 @@ func refresh(active_address: Dictionary) -> void:
 	_fill_streets(active_address)
 
 func _fill_streets(active_address: Dictionary) -> void:
-	var query := _search_key(search.text.strip_edges())
+	var query := _search_key(search.text)
 	var compact_query := _compact_address_key(query)
 	var street_keys := streets.keys()
 	street_keys.sort_custom(func(a: String, b: String) -> bool: return tr(a).naturalnocasecmp_to(tr(b)) < 0)
@@ -143,11 +143,18 @@ func _select_street(index: int) -> void:
 
 
 func _search_key(value: String) -> String:
-	var key := value.to_lower()
+	var key := ""
+	# Treat a separate combining accent the same as an accent in a single letter.
+	for character in value.to_lower():
+		var code := character.unicode_at(0)
+		if code in [0x09, 0x0a, 0x0d, 0x00a0, 0x2007, 0x202f]:
+			key += " "
+		elif code < 0x0300 or code > 0x036f:
+			key += character
 	for group in ["aàáâãäå", "cç", "eèéêë", "iìíîï", "nñ", "oòóôõöø", "uùúûü", "yýÿ"]:
 		for character in group.substr(1):
 			key = key.replace(character, group[0])
-	return key
+	return " ".join(key.split(" ", false))
 
 
 func _compact_address_key(value: String) -> String:

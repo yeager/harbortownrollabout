@@ -68,6 +68,37 @@ def tilt_hydraulics():
     box("Tilt hose clamp",(.411,-1.266,1.332),(.057,.042,.083),dark,.004)
 
 
+def seat_suspension():
+    box("Cab seat mounting plate", (-.56, .202, .955), (.406, .367, .064), dark, .010)
+    rings = []
+    for z, width, depth in (
+        (.984, .155, .136), (.989, .164, .146), (.995, .168, .150),
+        (1.001, .158, .140), (1.007, .150, .132),
+        (1.013, .158, .140), (1.019, .168, .150),
+        (1.025, .158, .140), (1.031, .150, .132),
+        (1.037, .158, .140), (1.043, .168, .150),
+        (1.049, .158, .140), (1.055, .150, .132),
+        (1.063, .155, .136),
+    ):
+        corner = .022
+        ring = []
+        for quadrant, (side_x, side_y) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            for sample in range(4):
+                angle = (quadrant + sample / 3) * math.pi / 2
+                ring.append((-.56 + side_x * (width - corner) + corner * math.cos(angle),
+                             .202 + side_y * (depth - corner) + corner * math.sin(angle), z))
+        rings.append(ring)
+    v.profile_loft("Cab seat suspension bellows", rings, v.RUBBER, root, unwrap=True)
+    for x in (-.698, -.422):
+        box("Cab seat slide rail", (x, .177, 1.066), (.043, .364, .018), dark, .003)
+        box("Cab seat slide insert", (x, .042, 1.076), (.024, .077, .012), v.METAL, .003)
+
+    shaft("Cab seat height lever pin", (-.717, .174, 1.068), .012, .073, v.METAL)
+    box("Cab seat height lever", (-.761, .146, 1.068), (.034, .078, .019), dark, .005)
+    box("Cab seat height lever grip", (-.775, .105, 1.069), (.048, .038, .024), v.RUBBER, .006)
+
+
+
 def operator_station():
     vinyl=v.material("Cab seat woven charcoal",(.13,.145,.138),.0,.78)
     plastic=v.material("Cab moulded slate plastic",(.15,.168,.17),.03,.47)
@@ -88,9 +119,7 @@ def operator_station():
     box("Cab rubber floor mat",(-.531,-.392,.931),(.73,.64,.017),v.RUBBER,.006)
     for x in (-.72,-.53,-.34):
         box("Floor mat traction channel",(x,-.414,.942),(.036,.53,.009),v.RUBBER,.003)
-    box("Cab seat mounting plate",(-.56,.202,.964),(.406,.367,.064),dark,.010)
-    for z in (1.004,1.032,1.060):
-        box("Cab seat suspension fold",(-.56,.202,z),(.334,.294,.022),v.RUBBER,.006)
+    seat_suspension()
     box("Cab seat cushion",(-.56,.188,1.114),(.398,.415,.095),vinyl,.032)
     for x in (-.733,-.387):
         box("Cab seat cushion bolster",(x,.183,1.140),(.066,.345,.069),vinyl,.023)

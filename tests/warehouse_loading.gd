@@ -820,13 +820,13 @@ func verify() -> void:
 		var footprint: AABB = entry[2]
 		var original_bounds: AABB = game.building_bounds[bounds_index]
 		var bounds := machine.global_transform * footprint
-		game.building_bounds[bounds_index] = bounds
+		game.replace_building_bound(bounds_index, bounds)
 		for direction in [-1,1]:
 			var point: Vector3 = bounds.get_center() + warehouse.global_basis.z * direction * (bounds.size.x * .5 + .55)
 			game.walker.global_position = Vector3(point.x,bounds.position.y,point.z)
 			assert(warehouse._blocks_loading(bounds_index,float(direction)))
 			assert(not warehouse._blocks_loading(bounds_index,float(-direction)))
-		game.building_bounds[bounds_index] = original_bounds
+		game.replace_building_bound(bounds_index, original_bounds)
 	warehouse.rotation.y = original_heading
 	game.walker.global_transform = original_walker_pose
 	print("Warehouse access, pallet lift, three-pallet delivery and truck return passed.")

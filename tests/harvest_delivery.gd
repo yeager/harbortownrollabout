@@ -3,6 +3,85 @@ extends SceneTree
 func _initialize() -> void:
 	run.call_deferred()
 
+func check_harvest_resume(game: Node3D) -> void:
+	var farm = game.harvest_landmark
+	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
+	game._change_seat()
+	assert(farm.driving)
+	for frame in 1120:
+		farm.advance(Vector2.UP, 1.0 / 60.0)
+		if farm.loaded >= 3:
+			break
+	assert(farm.loaded >= 3 and farm.loaded < farm.LOAD_TARGET)
+	var saved_pose: Transform3D = farm.combine.transform
+	var saved_cut: Dictionary = farm.harvested.duplicate()
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._resume_road_checkpoint()
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.operator.visible and farm.combine.transform.is_equal_approx(saved_pose))
+	assert(farm.harvested == saved_cut and farm.loaded == saved_cut.size())
+	if DisplayServer.get_name() != "headless":
+		_assert_crop_visibility(farm)
+	for frame in 1120:
+		farm.advance(Vector2.UP, 1.0 / 60.0)
+		if farm.loaded == farm.LOAD_TARGET:
+			break
+	assert(farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
+	var balance: int = game.wallet
+	var delivery_position := Vector3(farm.DELIVERY.x, farm.combine.position.y, farm.DELIVERY.z)
+	farm.combine.position = delivery_position
+	farm.advance(Vector2.ZERO, 0.0)
+	assert(farm.delivered and farm.loaded == 0 and game.wallet == balance + 15)
+	assert(game.road_checkpoint.kornvik_harvest.delivered)
+	var receipt_count: int = game.phone.delivery_receipts.count("Barley delivered to Kornvik.")
+	assert(receipt_count == 1)
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._resume_road_checkpoint()
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
+	assert(farm.combine.position.is_equal_approx(delivery_position))
+	farm.advance(Vector2.ZERO, 1.0 / 60.0)
+	assert(game.wallet == balance + 15 and game.phone.delivery_receipts.count("Barley delivered to Kornvik.") == receipt_count)
+	game._change_seat()
+	game._change_seat()
+	assert(farm.driving and not farm.delivered and farm.harvested.is_empty())
+	assert(game.wallet == balance + 15)
+	print("Partial harvest resumed, delivered once, and could start a fresh crop after reopening.")
+	game._finish_quit(false)
+
+
+func check_harvest_profiles(game: Node3D) -> void:
+	game._select_player_profile(false, true)
+	var farm = game.harvest_landmark
+	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
+	game._change_seat()
+	assert(farm.driving)
+	farm._cut_barley(Vector2(-28.0, 0.0))
+	assert(farm.loaded == 1)
+	var axel_cut: Dictionary = farm.harvested.duplicate()
+	game._save_checkpoint()
+	game._select_player_profile(true, true)
+	assert(farm.harvested.is_empty() and farm.loaded == 0 and not farm.driving)
+	assert(farm.combine.position.is_equal_approx(farm.COMBINE_HOME))
+	game._select_player_profile(false, true)
+	assert(farm.harvested == axel_cut and farm.loaded == 1 and not farm.driving)
+	print("Axel and Alma loaded independent crop progress in the same session.")
+	game._finish_quit(false)
+
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -10,12 +89,14 @@ func run() -> void:
 		await process_frame
 	game._start_game()
 	game.set_process(false)
-	# Render each scene before the scripted part can replace it within one frame.
-	if DisplayServer.get_name() != "headless":
-		await process_frame
-		RenderingServer.force_draw()
 	game._change_seat()
 	var farm = game.harvest_landmark
+	if "--harvest-profiles" in OS.get_cmdline_user_args():
+		check_harvest_profiles(game)
+		return
+	if "--resume-harvest" in OS.get_cmdline_user_args():
+		await check_harvest_resume(game)
+		return
 	# Check the farm lane against the grain apron, avenue spur and concrete yard.
 	for seam: Vector3 in [Vector3(18, 0, -8), Vector3(46, 0, -8),
 			Vector3(60, 0, -14.9), Vector3(83.5, 0, -11)]:
@@ -36,6 +117,30 @@ func run() -> void:
 	game.walker.global_position = farm.combine.global_position + Vector3(3.0,0,1.0)
 	game._change_seat()
 	assert(farm.driving)
+	assert_operator_pose(game, farm)
+	game._change_seat()
+	assert(not farm.operator.visible)
+	game.play_as_alma = true
+	game._apply_player_appearance()
+	game._change_seat()
+	assert(farm.operator.get_node("AlmaPortrait").visible)
+	assert_operator_pose(game, farm)
+	game._change_seat()
+	game.play_as_alma = false
+	game._apply_player_appearance()
+	game._change_seat()
+	assert(farm.operator.get_node("AxelPortrait").visible)
+	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
+	assert(farm.monitor_load.text == "0/12" and not farm.monitor_fill.visible)
+	game._refresh_ui()
+	assert(game.camera_button.visible)
+	assert(game.horn_button.visible and game.walker.visible)
+	game.horn_button.pressed.emit()
+	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_combine.wav"))
+	game.horn.stop()
+	game.camera_button.pressed.emit()
+	assert(farm.cab_view)
+	assert(game.camera.global_position.distance_to(farm.combine.global_position) < 4.0)
 	assert(farm.wheel_pivots.size() == 4)
 	assert(farm.reel_pivot != null)
 	assert(farm.combine.to_local(farm.reel_pivot.global_position).z < -3.4)
@@ -43,6 +148,39 @@ func run() -> void:
 	var delivery_message := "Barley delivered to Kornvik."
 	assert(not game.phone.delivery_receipts.has(delivery_message))
 	var starting_pose: Transform3D = farm.combine.transform
+	var steering_hub: Vector3 = farm.steering_wheel.position
+	assert(farm.steering_wheel.get_child_count() == 5)
+	for frame in 30:
+		farm.advance(Vector2.RIGHT, 1.0/60)
+	assert(farm.steering_wheel_angle > 2.0 and farm.steering_wheel.position == steering_hub)
+	assert(not farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
+	var rim_normal := Vector3(0, -.441, .897).normalized()
+	assert((farm.steering_wheel.basis * rim_normal).is_equal_approx(rim_normal))
+	for frame in 60:
+		farm.advance(Vector2.LEFT, 1.0/60)
+	assert(farm.steering_wheel_angle < -2.0 and farm.steering_wheel.position == steering_hub)
+	for frame in 30:
+		farm.advance(Vector2.ZERO, 1.0/60)
+	assert(farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
+	assert(farm.combine.transform.is_equal_approx(starting_pose))
+	assert(farm.brake_pedals.size() == 2 and farm.drive_lever.get_child_count() == 3)
+	for frame in 30:
+		farm.advance(Vector2.UP, 1.0/60)
+	assert(farm.drive_lever.rotation.x > .2)
+	assert(is_zero_approx(farm.brake_pedals[0].rotation.x))
+	for frame in 10:
+		farm.advance(Vector2.DOWN, 1.0/60)
+	for pedal in farm.brake_pedals:
+		assert(pedal.rotation.x < -.2)
+	assert(is_zero_approx(farm.drive_lever.rotation.x))
+	for frame in 50:
+		farm.advance(Vector2.DOWN, 1.0/60)
+	assert(farm.drive_lever.rotation.x < -.2)
+	for pedal in farm.brake_pedals:
+		assert(is_zero_approx(pedal.rotation.x))
+	farm.combine.transform = starting_pose
+	farm.drive_speed = 0.0
+
 	var wheel_before: Array = farm.wheel_pivots.map(func(wheel: Node3D): return wheel.rotation.x)
 	for frame in 40:
 		if not check_wheel_step(farm, Vector2.UP):
@@ -68,39 +206,32 @@ func run() -> void:
 	farm.combine.transform = starting_pose
 	farm.drive_speed = 0.0
 	var reel_before_cut: Basis = farm.reel_pivot.basis
-	for frame in 180:
-		farm.advance(Vector2.UP, 1.0 / 60)
-	assert(farm.loaded > 0 and farm.loaded < farm.LOAD_TARGET)
-	var partial_pose: Transform3D = farm.combine.transform
-	var partial_crop: Dictionary = farm.harvested.duplicate()
-	game._save_checkpoint()
-	game = await reopen_game(game)
-	farm = game.harvest_landmark
-	assert(farm.driving and farm.drive_speed == 0.0)
-	assert(farm.combine.transform.is_equal_approx(partial_pose))
-	assert(farm.harvested == partial_crop and farm.loaded == partial_crop.size())
-	assert(not farm.grate_beacon.visible)
-	if DisplayServer.get_name() != "headless":
-		_assert_crop_visibility(farm)
+	game.vehicle_audio.update(game, .05)
+	var heard_reaping := false
 	for frame in 1120:
 		farm.advance(Vector2.UP,1.0/60)
+		if frame % 3 == 0:
+			game.vehicle_audio.update(game, .05)
+			if farm.reaping and farm.combine.has_meta("special_motor_player"):
+				var motor: AudioStreamPlayer3D = farm.combine.get_meta("special_motor_player")
+				if motor.playing:
+					assert(motor.stream == game.vehicle_audio.loop("res://audio/combine_diesel.wav"))
+					heard_reaping = heard_reaping or motor.volume_db > -13.0
 		if farm.loaded == farm.LOAD_TARGET:
 			break
+	assert(heard_reaping, "The combine must sound under load while the header harvests.")
 	assert(farm.loaded == farm.LOAD_TARGET)
+	assert(farm.monitor_load.text == "12/12" and is_equal_approx(farm.monitor_fill.scale.x, 1.0))
+	assert(farm.monitor_speed.text == game.tr("%d km/h") % roundi(farm.drive_speed * 3.6))
 	assert(not farm.reel_pivot.basis.is_equal_approx(reel_before_cut))
 	assert(farm.harvested.size() == farm.LOAD_TARGET)
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
 	assert(farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest and not game.phone.delivery_receipts.has(delivery_message))
-	var full_pose: Transform3D = farm.combine.transform
-	# Filling the hopper saves automatically before the player leaves the field.
-	game = await reopen_game(game)
-	farm = game.harvest_landmark
-	assert(farm.driving and farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
-	assert(farm.combine.transform.is_equal_approx(full_pose))
 	game._change_seat()
-	assert(not farm.driving)
+	assert(not farm.driving and not farm.cab_view)
+	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
 	game._change_seat()
 	assert(farm.driving and farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
 	assert(game.phone.messages.front() == "Drive over the grain grate at Kornvik.",
@@ -126,14 +257,10 @@ func run() -> void:
 		Input.action_release(action)
 	assert(farm.delivered, "The combine did not reach Kornvik from the field: %s" % farm.combine.position)
 	assert(farm.loaded == 0 and not farm.grate_beacon.visible)
+	assert(farm.monitor_load.text == "0/12" and not farm.monitor_fill.visible)
 	assert(game.wallet == coins_before_harvest + 15)
 	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	assert(game.phone.messages.count(delivery_message) == 1)
-	# Reload the automatic save without saving again after the delivery.
-	game = await reopen_game(game)
-	farm = game.harvest_landmark
-	assert(farm.driving and farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
-	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	for frame in 30:
 		game._walk(1.0 / 60.0)
 	assert(farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
@@ -144,27 +271,33 @@ func run() -> void:
 	assert(farm.driving and farm.harvested.is_empty())
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
-	print("Combine restored a partial harvest, full hopper and paid delivery without repeating the payout.")
-	game._finish_quit(false)
-
-func reopen_game(game: Node) -> Node:
-	for player in game.find_children("*", "AudioStreamPlayer3D", true, false):
-		player.stop()
-	for player in game.find_children("*", "AudioStreamPlayer", true, false):
-		player.stop()
 	game.queue_free()
 	await process_frame
-	var reopened = load("res://main.tscn").instantiate()
-	root.add_child(reopened)
-	reopened.set_process(false)
-	reopened.set_physics_process(false)
-	var continue_button := reopened.find_child("ResumeCheckpoint", true, false) as Button
-	assert(continue_button != null)
-	continue_button.pressed.emit()
-	if DisplayServer.get_name() != "headless":
-		await process_frame
-		RenderingServer.force_draw()
-	return reopened
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	assert(game.wallet == coins_before_harvest + 15)
+	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
+	print("Combine boards, rolls forward and back on four wheels, harvests barley and delivers at Kornvik.")
+	quit()
+
+func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
+	var driver: Node3D = farm.operator
+	assert(driver.visible)
+	assert(farm.combine.to_local(farm.lever_grip.global_position).x > driver.position.x)
+	assert(farm.combine.to_local(farm.monitor_speed.global_position).x > driver.position.x)
+	assert(is_equal_approx(driver.position.y + .66 * driver.scale.y, 2.548))
+	var arms: Array = driver.get_meta("arms")
+	var lever_target: Vector3 = farm.lever_grip.to_global(farm.lever_grip.get_aabb().get_center()) + Vector3.UP * .043
+	var rim_target: Vector3 = farm.steering_wheel.to_global(Vector3(.15,.053,.025))
+	for index in 2:
+		var hand: Node3D = arms[index].get_node("Hand")
+		var target := rim_target if index == 0 else lever_target
+		assert(hand.to_global(game.PALM_GRIP).distance_to(target) < .001)
+		assert(arms[index].global_position.distance_to(target) < .74 * driver.scale.y)
+	for boot_name in ["Left boot", "Right boot"]:
+		var boot := driver.get_node("Combine driving legs").get_node(boot_name) as MeshInstance3D
+		var sole := boot.to_global(Vector3.UP * boot.get_aabb().position.y)
+		assert(absf(farm.combine.to_local(sole).y - 2.20) < .003)
 
 func _assert_crop_visibility(farm: Node3D) -> void:
 	var per_row: int = farm.BARLEY_SLOTS_PER_ROW

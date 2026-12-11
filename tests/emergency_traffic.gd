@@ -9,7 +9,7 @@ func check_response() -> void:
 	var siren_tracks: Array[PackedByteArray] = []
 	for index in range(3):
 		var siren: AudioStreamWAV = game.emergency_traffic[index].siren.stream
-		if siren == null or siren.data.is_empty() or siren.data in siren_tracks or siren.data != game.siren_streams[index].data:
+		if siren == null or siren.data.is_empty() or siren.data in siren_tracks or siren.data != game._vehicle_preview_stream(index).data:
 			printerr("Each emergency service needs its own recording in traffic and player vehicles: ", index)
 			quit(1)
 			return
@@ -49,7 +49,7 @@ func check_response() -> void:
 	var daylight_energy := spill.light_energy
 	game.last_night = 1.0
 	game._update_traffic_signals(0.0)
-	if daylight_energy > .1 or spill.light_energy <= daylight_energy or spill.light_energy > .5 or spill.omni_range > 4.0:
+	if daylight_energy > .1 or spill.light_energy <= daylight_energy or spill.light_energy > 2.41 or spill.omni_range > 7.0:
 		printerr("Emergency light spill must stay local and dim in daylight")
 		quit(1)
 		return
@@ -78,7 +78,7 @@ func check_response() -> void:
 					quit(1)
 					return
 			assert(response_lights.high_beams.visible == (mode == 0 and phase == 0.0))
-	assert(not civilian.actor.has_node("Emergency high beams"))
+	assert(civilian.has("complaint_beams") and not civilian.complaint_beams.visible)
 	game.traffic_light_mode = 0
 	var route := Curve3D.new()
 	route.add_point(Vector3(-58, 0, 2.35))
@@ -255,7 +255,7 @@ func check_response() -> void:
 			game.last_night = night
 			game._update_emergency_lights()
 			for roof_spill: OmniLight3D in roof_spills:
-				if roof_spill.omni_range > 4.0 or not is_equal_approx(roof_spill.light_energy, lerpf(.08, .48, night)):
+				if roof_spill.omni_range > 7.0 or not is_equal_approx(roof_spill.light_energy, 2.4 * night):
 					printerr("Player blue light spill exceeded its local range or brightness for service ", service)
 					quit(1)
 					return
@@ -268,7 +268,7 @@ func check_response() -> void:
 		var siren_obstacle: Dictionary = game.traffic_data.back()
 		game.sound_on = true
 		game._update_siren()
-		if game.siren_player.stream != game.siren_streams[service] or not game.siren_player.playing:
+		if game.siren_player.stream != game._vehicle_preview_stream(service) or not game.siren_player.playing:
 			printerr("The player vehicle did not start the service siren: ", service)
 			quit(1)
 			return
@@ -335,7 +335,7 @@ func check_response() -> void:
 	game._place_traffic(follower)
 	game.street_signals.phase = 3
 	game._update_traffic(.1)
-	if not game.waited_at_red or follower.horn_wait > 0.0:
+	if not game.waited_at_red or follower.horn_wait > 0.0 or follower.complaint_flash.age>=0.0:
 		printerr("A driver waiting legally at red was honked at")
 		quit(1)
 		return
@@ -379,6 +379,7 @@ func check_response() -> void:
 		game._update_traffic(.1)
 		if before > 0.0 and follower.horn_wait == 0.0:
 			honks += 1
+	assert(follower.complaint_flash.cooldown>0.0,"Blocked green signal must trigger a complaint flash")
 	if honks < 2:
 		printerr("Following car did not repeat its green-light horn: ", honks)
 		quit(1)
@@ -643,8 +644,8 @@ func check_response() -> void:
 		printerr("The responding ladder truck did not wait before the occupied crossing")
 		quit(1)
 		return
-	if not game.siren_player.playing or not is_equal_approx(game.siren_player.pitch_scale, 1.0):
-		printerr("The ladder truck diesel loop reacted to the crossing like a siren")
+	if game.siren_player.playing:
+		printerr("The ladder truck engine must use its motor player, not the siren player")
 		quit(1)
 		return
 	stalled_car.actor.hide()

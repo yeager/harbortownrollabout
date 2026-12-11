@@ -122,10 +122,10 @@ for side in (-1,1):
 
 box("Padded dashboard", (0,-.743,.977), (1.66,.35,.155), paint,.055)
 box("Dashboard stainless fascia", (0,-.564,.966), (1.46,.023,.088), METAL,.008)
-box("Horizontal speedometer", (-.420,-.549,.982), (.405,.021,.060), DARK,.007)
+box("Horizontal speedometer", (.420,-.549,.982), (.405,.021,.060), DARK,.007)
 for index in range(13):
     height = .027 if index % 3 == 0 else .015
-    box("Speedometer tick", (-.592+.028*index,-.536,.969+height/2),
+    box("Speedometer tick", (.248+.028*index,-.536,.969+height/2),
         (.003,.003,height), PAINT_WHITE,.001)
 for x in (-.188,-.123,.110):
     knob = cylinder("Dashboard control knob", (x,-.545,.946), .013,.019,
@@ -134,7 +134,7 @@ for x in (-.188,-.123,.110):
 
 bpy.ops.mesh.primitive_torus_add(major_segments=48, minor_segments=10,
                                  major_radius=.173, minor_radius=.014,
-                                 location=(-.43,-.409,1.067),
+                                 location=(.43,-.469,1.067),
                                  rotation=(math.radians(69),0,0))
 rim = bpy.context.object
 rim.name = "Cruiser steering rim"
@@ -142,14 +142,23 @@ rim.parent = root
 rim.data.materials.append(leather)
 for face in rim.data.polygons:
     face.use_smooth = True
-box("Steering horn bar", (-.43,-.409,1.067), (.328,.026,.022), METAL,.006)
-box("Steering hub", (-.43,-.422,1.067), (.088,.061,.055), DARK,.017)
-column_start = Vector((-.43,-.572,.896))
-column_end = Vector((-.43,-.423,1.065))
+box("Steering horn bar", (.43,-.469,1.067), (.328,.026,.022), METAL,.006)
+box("Steering hub", (.43,-.482,1.067), (.088,.061,.055), DARK,.017)
+column_start = Vector((.43,-.572,.896))
+column_end = Vector((.43,-.483,1.065))
 column_axis = column_end - column_start
 column = cylinder("Steering column", (column_start + column_end)*.5,
                   .018,column_axis.length,DARK,False,16,root)
 column.rotation_euler = column_axis.to_track_quat('Z','Y').to_euler()
+
+for label, x, width, height in (
+    ("Cruiser brake", .480, .119, .073),
+    ("Cruiser accelerator", .345, .046, .128),
+):
+    pedal = box(label + " pedal", (x,-.612,.593), (width,.031,height), RUBBER,.011)
+    pedal.rotation_euler.x = -.30
+    support = cylinder(label + " support", (x,-.6445,.6765),.010,.180,DARK,False,16,root)
+    support.rotation_euler.x = math.radians(10.6)
 
 # Form the windshield and backlight as shallow compound curves. The side
 # panes share their corner positions and the pillars cover the seams.

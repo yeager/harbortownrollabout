@@ -11,6 +11,62 @@ from build_vehicles import (
 from mathutils import Vector
 
 
+def add_front_bumper(root):
+    def part(name, position, dimensions, finish, bevel):
+        return cube(name, position, dimensions, finish, bevel, root, bevel_segments=2)
+
+    # The apron wraps toward the entry steps and frames an open cooling duct.
+    bumper_sections = (
+        (-1.18, -3.668, .729, .965), (-1.14, -3.763, .704, 1.017),
+        (-1.06, -3.838, .687, 1.047), (-.94, -3.883, .681, 1.057),
+        (-.77, -3.908, .681, 1.062), (-.63, -3.914, .687, 1.062),
+    )
+    for side in (-1, 1):
+        profile_loft("Front bumper wraparound cheek", [
+            [(side * abs(x), y + dy, z) for dy, z in (
+                (.18, bottom + .027), (.049, bottom), (.014, bottom + .011),
+                (0, bottom + .043), (0, top - .041), (.025, top - .013),
+                (.071, top), (.182, top - .022),
+            )]
+            for x, y, bottom, top in bumper_sections
+        ], PAINT_RED, root, unwrap=True)
+        part("Front bumper fog lamp bezel", (side * .89, -3.884, .848),
+             (.266, .061, .128), DARK, .030)
+        part("Front bumper fog lamp reflector", (side * .89, -3.918, .848),
+             (.211, .021, .090), METAL, .009)
+        part("Front bumper fog lamp lens", (side * .89, -3.932, .848),
+             (.182, .015, .068), HEADLAMP, .006)
+        part("Front bumper step cheek", (side * 1.023, -3.641, .692),
+             (.285, .174, .259), PAINT_RED, .036)
+    part("Front bumper upper bridge", (0, -3.829, 1.013),
+         (1.335, .178, .10), PAINT_RED, .028)
+    part("Front lower valance", (0, -3.815, .706),
+         (1.352, .205, .098), DARK, .029)
+    part("Front lower intake back", (0, -3.720, .851),
+         (1.324, .060, .211), BLACK, .026)
+    for z in (.775, .820, .865, .910):
+        part("Front lower intake louvre", (0, -3.839, z),
+             (1.225, .094, .023), DARK, .008)
+    for x in (-.43, -.215, 0, .215, .43):
+        part("Front lower intake support", (x, -3.788, .846),
+             (.020, .099, .163), DARK, .005)
+    part("Front registration mount", (0, -3.931, 1.005),
+         (.492, .050, .100), DARK, .013)
+    part("Front registration plate", (0, -3.960, 1.005),
+         (.455, .013, .081), PAINT_WHITE, .006)
+    front_plate = text_obj("Front registration lettering", "SJT 731",
+                           (0, -3.968, .984), .064, DARK, root=root, flat=True)
+    front_plate.rotation_euler = (math.pi / 2, 0, 0)
+    front_plate.location.x = -(min(v.co.x for v in front_plate.data.vertices)
+                               + max(v.co.x for v in front_plate.data.vertices)) / 2
+    glyph_uv = front_plate.data.uv_layers.active
+    if glyph_uv is None:
+        glyph_uv = front_plate.data.uv_layers.new()
+    for loop in front_plate.data.loops:
+        point = front_plate.data.vertices[loop.vertex_index].co
+        glyph_uv.data[loop.index].uv = (point.x / .455, point.y / .081)
+
+
 def add_rear_camera(root):
     def mount(name, position, dimensions, finish, bevel):
         return cube(name, position, dimensions, finish, bevel, root, bevel_segments=2)
@@ -327,7 +383,7 @@ def build():
         part("Grille slat", (0, -3.747, z), (1.56, .10, .038), DARK, .012)
     for x in (-.57, -.285, 0, .285, .57):
         part("Grille upright", (x, -3.696, 1.39), (.023, .053, .395), DARK, .005)
-    part("Front bumper", (0, -3.79, .93), (2.36, .28, .27), PAINT_RED, .07)
+    add_front_bumper(root)
     part("Equipment deck", (0, 1.21, 1.64), (2.37, 5.22, .23), METAL)
     part("Rear apron", (0, 3.73, 1.3), (2.34, .27, .7), PAINT_RED)
     part("Rear access platform", (0, 3.92, .950), (1.64, .32, .065), METAL, .018)

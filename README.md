@@ -1,17 +1,18 @@
-# Harbor Town Rollabout
+# Harbortown Rollabout
 
 ![Harbor Town Rollabout](branding/rollabout-en.png)
 
 Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby Sjöstad in Stockholm. Drive a bus, collect the bins or leave your vehicle at the quay and take the ferry. You can follow a job or just see where the road goes.
 
-## What's new in v0.1.10
+## What's new in v0.3.1
 
-- Pick up and deliver roll-off containers in the new container truck. Use the phone to repeat the job.
-- Explore the improved city bus interior and use the emergency doctor's car in the city.
-- Find vehicles more easily in the expanded fleet parking area and use the wider drive-through at Dax.
-- Road traffic lights have more compact 200 mm signal heads and sit at the standard Swedish mounting height. Tram signals and amber crossing warnings remain separate.
+- Explore the updated Tvärbanan tram and its passenger cabin, with platform-side door handling.
+- Try the snow-clearing vehicle and more vehicle-specific city jobs.
+- Use the refreshed menus, settings and About window, with updated translations.
+- Emergency lights and sirens now start off, including when continuing a saved drive.
+- This update also includes vehicle-access, street-layout, audio and rendering fixes.
 
-See the [GitHub release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.1.10) for the full overview and package checksums.
+See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.1) for downloads, verification details and known performance limitations.
 
 ## Container truck
 
@@ -23,26 +24,56 @@ Choose the download for your computer. During startup, the bar below the logo fo
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-windows-x64.exe) | Run the installer, choose your language, then open **harbortown** from the Start menu. |
-| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-macOS-arm64.dmg) | Open the disk image and drag **harbortown** into **Applications**. |
-| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-macOS-x86_64.dmg) | Open the disk image and drag **harbortown** into **Applications**. |
-| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-x86_64.deb) | Install the package, then open **harbortown** from your apps. |
-| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-x86_64.rpm) | Install the package, then open **harbortown** from your apps. |
-| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.1.10/harbortown-0.1.10-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
+| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-windows-x64.exe) | Run the installer, choose your language, then open **Harbortown Rollabout** from the Start menu. |
+| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-macOS-arm64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-macOS-x86_64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-x86_64.deb) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
 
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.
 
 On Fedora, the RPM pulls in DejaVu Sans for the shop signs. If you use the portable archive on a minimal Fedora installation, install the `dejavu-sans-fonts` package first.
 
+### Graphics performance
+
+New Windows graphics profiles start with MSAA and streetlamp shadows off and distant parked vehicles hidden. You can change these settings in the Graphics tab. The game keeps choices already saved in a profile.
+
+**Settings → Graphics → Use performance settings** sets the starting 3D resolution to 75%, enables adaptive graphics where supported, turns off MSAA where available, sets the view distance to 160 metres, disables extended view distance and streetlamp shadows, and hides parked vehicles beyond 80 metres. Parked vehicles reappear as you approach. The preset also lowers the resolution of sky reflections and sets **Model detail** to **Low**, so models with detail levels switch to simpler geometry sooner. Select **High** or **Graphics default** to restore more detail. If sun shadows are enabled, the preset limits their range to 24 metres. In Forward+ and Compatibility, the preset also limits distant parked vehicle shadows. The separate shadow switch keeps nearby parked vehicles casting shadows even when distant vehicles are visible. You can adjust those options individually afterwards. Extended view distance shows distant parked vehicles again. On Windows, the default sun shadow range is 24 metres. Choose **On** under **Sun shadows** for the full range.
+
+For local performance testing in Godot, pass `-- --experimental-parked-batching` after the project launch arguments to try batching seven parked vehicles. The experiment covers the recovery truck, Audo Sport Kvattro, city bus, ladder truck, Porsje 917, fire engine and DAM pickup.
+
+**Settings → Graphics → Traffic headlight range** controls how soon traffic headlights fade with distance from the camera. **Short range** fades the beams from 18 to 28 m. **Graphics default** fades them from 32 to 46 m. The car's visible lights, emergency flashes and the player's headlights keep their own settings. The performance preset selects the short range in Compatibility.
+
+**Settings → Graphics → Hide objects behind buildings** skips drawing objects blocked by selected solid buildings. It is off by default. The Performance preset enables it in Forward+. You can still change it separately in the graphics menu.
+
+**Settings → Graphics → Adaptive graphics** lowers the 3D resolution in steps when the frame rate stays low. If the resolution reaches 50% and the slowdown persists, it shortens the sun shadows. Compatibility can reduce their range to 12 metres. Forward+ and Mobile can temporarily turn them off. During a severe slowdown, the game reduces sun shadows first, then shortens the view distance down to 130 m before lowering the 3D resolution. If severe slowdown continues at the minimum resolution, it can shorten the view distance to 100 m. If severe slowdown persists after those reductions, it can also lower model detail when **Model detail** is set to **Graphics default**. After a sustained recovery, it restores model detail first, followed by view distance, shadows and resolution. The selected **View distance**, **3D resolution** and **Sun shadows** settings stay saved. Select **100 m** under **View distance** to draw less of the distant city. **Show more of the city in the distance** keeps the extended camera range. The setting aims for up to 60 FPS and respects lower frame-rate caps and display refresh rates when V-Sync is on. Menus and HUD stay at their normal resolution. The option starts off until enabled manually or through **Use performance settings**. It is hidden when DLSS is active.
+
+To measure stuttering in builds that support performance capture, start the game executable with `-- --capture-performance`. On Windows, run `.\harbortown.exe -- --capture-performance` from the installation folder in PowerShell. The capture measures the first 30 seconds of unpaused gameplay. If you quit normally sooner, it saves the frames collected so far. The game writes `performance-capture.csv` in its user data folder with the renderer, GPU, starting graphics settings, frame times, rendering times, draw calls, resolution, 3D scale, the camera range and the effective sun shadow range for each frame. A shadow range of 0 m means sun shadows were off. Current development builds also log rendered primitives, the effective mesh LOD threshold in pixels and whether occlusion culling was active. The capture also records the display refresh rate at startup and the V-Sync mode, frame-rate cap and window focus for each sample. A focus value of 0 means the window was out of focus for at least part of the interval. In current development builds the pipeline columns count render pipelines compiled since startup, including 2D UI and mesh loading. Compare adjacent rows to see whether a slow frame coincides with new compilations. In current development builds, `game_update_ms` measures wall time inside the main scene’s frame update. Compare it with the rendering timers to see where slow frames spend time. The first recorded interval can include rendering work on entry. It is logged separately from the 30-second capture budget. The CSV header reports the first interval separately and calculates median, p95 and p99 using only subsequent intervals with continuous window focus. The development capture also records the player’s map coordinates, night blend, rain and snow intensity, whether the player’s warning lights were switched on, and whether the short traffic headlight range was active. It also records the camera’s world position, the 3D scaling mode, and the sky reflection resolution for each interval. Save each capture under a different name before repeating the same route with another setting.
+
+In the portable Windows diagnostics ZIP, extract the files and open `Start performance capture.cmd`. Start driving, then complete the 30-second capture or quit through the game menu to save a shorter run. Paste `%APPDATA%\godot\app_userdata\HarborTown-Diagnostics-20261211` into File Explorer to find `performance-capture.csv`. If the game closes before you can drive or the CSV is missing after a normal exit, check `logs\godot.log` in the same folder for startup and capture errors.
+
+From a source checkout, run `python3 tools/summarize_frame_capture.py first.csv second.csv` to compare exports or development benchmark CSVs. The summary skips unfocused intervals and the first gameplay interval. For each of the slowest intervals it prints the available location, darkness, graphics settings, game update time and changes in the pipeline counters. Use `--limit 10` to list more intervals.
+
+Add `--log-adaptive-graphics` after the same `--` separator to write a console line whenever adaptive graphics changes the 3D resolution, view distance or sun shadow step. Each line includes measured and target FPS. The capture CSV also records the cumulative number of automatic graphics changes, so you can match them to the affected frames. A view range of 0 means the adaptive controller leaves the distance alone, such as when extended view distance is active.
+
+For a slow launch, add `--log-city-startup` after the separator. It logs elapsed time between the city's loading milestones and the total from the start of city setup to the main menu. The `City startup frame wait` lines show how much of the following interval was spent updating the loading screen and waiting for the next process frame. It also logs model creation and depot setup times for each parked vehicle. With experimental parked-vehicle batching enabled, the log also reports cache hits and misses and the time spent checking, reading and preparing each cached mesh. Engine launch and the initial resource load happen before that timer starts.
+
+In development builds with the occlusion experiment, add `--building-occluders` after the `--` separator to skip objects fully hidden behind selected solid buildings. For a comparison, use `-- --capture-performance --building-occluders` and repeat the same route with only `--capture-performance`.
+
+If roads or buildings briefly turn light blue, compare the same location in **Compatibility (OpenGL)**. Select it under **Settings → Graphics**, then restart the game. If the color still changes, record the street or landmark, weather, the selected graphics mode and the game version. A screenshot taken during the change helps identify which surfaces are affected.
+
+If driving stutters, compare the same street in **Settings → Graphics** with **Show more of the city in the distance** off. For a night drive, try turning off **Streetlamp shadows**. To isolate the cost of directional shadows, compare **Sun shadows → Off** with **Short range** after applying the performance preset. To check whether pixel rendering is the bottleneck, compare **3D resolution** at **100%** and **75%**. The menus and text stay at their normal resolution. Compare one change at a time and use the same weather, camera and route.
+
 ### Steam Deck
 
 Choose **Linux tar.gz** from the table above. In Desktop Mode, extract it into your home folder and keep `harbortown` and `harbortown.pck` together. To launch from Gaming Mode, use **Add a Non-Steam Game** in the desktop Steam client and select the `harbortown` executable. The game runs natively on SteamOS. While playing, press the **☰** menu button to pause, then press **left** on the D-pad to move from **Resume** to **Settings**, then press **A**. Use **L1/R1** to switch tabs. The driving hints use **R2** for gas and **L2** for braking on Steam Deck.
 
-The game defaults to **Compatibility (OpenGL)**. If streets or objects turn light blue while using another graphics mode, select **Compatibility (OpenGL)** under **Settings → Graphics** and restart the game. In Swedish, the option is **Inställningar → Grafik → Kompatibilitet (OpenGL)**.
+The game defaults to **Compatibility (OpenGL)**. In Swedish, the option is **Inställningar → Grafik → Kompatibilitet (OpenGL)**.
 
-Under **Settings → Graphics**, change the 3D resolution, MSAA, texture filtering, frame rate limit, V-Sync, sun shadows and light glow while the game is running. Lowering the 3D resolution keeps the menus and text at their normal resolution. Forward+ and Mobile also offer post-process antialiasing. Forward+ adds contact shadows and offers TAA when temporal upscaling is off. **Reset graphics details** restores the rendering mode’s defaults. Changing the rendering mode still requires a restart.
+Under **Settings → Graphics**, change the 3D resolution, view distance, MSAA, texture filtering, frame rate limit, V-Sync, sun shadows and light glow while the game is running. Lowering the 3D resolution keeps the menus and text at their normal resolution. Forward+ and Mobile also offer post-process antialiasing. Forward+ adds contact shadows and offers TAA when temporal upscaling is off. **Reset graphics details** restores the rendering mode’s defaults. Changing the rendering mode still requires a restart.
 
-If preview **v0.1.3-ci.10** closes before the menu appears on Steam Deck, create an `override.cfg` file in the folder with `harbortown` and `harbortown.pck`. Add these settings and start the game again.
+If preview **v0.3.1-ci.10** closes before the menu appears on Steam Deck, create an `override.cfg` file in the folder with `harbortown` and `harbortown.pck`. Add these settings and start the game again.
 
 ```ini
 [rendering]
@@ -57,7 +88,7 @@ In the Teslo Sybertrak, press **C** to switch to the driver's view. The center s
 
 Connect a gamepad recognized by your system. Use the **D-pad** and the **bottom face button** (A on Xbox, Cross on PlayStation) to navigate and confirm in menus. Use the **left stick** to walk or steer and the **right stick** to adjust the camera. In a vehicle, the **right trigger** accelerates and the **left trigger** brakes. Release the left trigger after stopping, then press it again to reverse a road vehicle.
 
-The **left face button** (X / Square) enters or exits a vehicle, the **top face button** (Y / Triangle) switches camera view, and the **right shoulder button** sounds the horn. On foot, press the **right face button** (B / Circle) to jump or the **bottom face button** for the current mission action. While driving, **B / Circle** toggles the siren or engine sound, and the **left shoulder button** toggles emergency lights on equipped vehicles. **Start / Options** pauses or resumes. **Back / Share** opens or closes the phone. If you get stuck, open the phone and select **Return to a safe place**. Click the **left stick** to unfold or put away the scooter, and click the **right stick** to open the town map in free drive. Close it with B / Circle or by clicking the right stick again. Holding the **left shoulder button** while walking forward makes the character run. On the scooter, push the left stick forward to accelerate or pull it back to brake. The amount of tilt controls the response.
+The **left face button** (X / Square) enters or exits a vehicle, the **top face button** (Y / Triangle) switches camera view, and the **right shoulder button** sounds the horn. On foot, press the **right face button** (B / Circle) to jump or the **bottom face button** for the current mission action. While driving, **B / Circle** toggles the siren or engine sound, and the **left shoulder button** toggles emergency lights on equipped vehicles. **Start / Options** pauses or resumes. **Back / Share** opens or closes the phone. If you get stuck, open the phone and select **Return to a safe place**. Click the **left stick** to unfold or put away the scooter, and click the **right stick** to open the town map in free drive. Close it with B / Circle or by clicking the right stick again. Holding the **left shoulder button** while walking forward makes the character run. On the scooter, push the left stick forward to accelerate or pull it back to brake. The amount of tilt controls the response. Axel and Alma put on a helmet automatically when they unfold the scooter. Fold it before walking on the sidewalk.
 
 Open **Settings → Gamepad** to adjust the dead zones for the left stick, right stick and triggers independently, camera speed and horizontal or vertical camera inversion. Use **Reset gamepad settings** to restore the defaults. In Settings, use the **shoulder buttons** to switch tabs and the **D-pad** to change sliders.
 
@@ -83,7 +114,7 @@ At an ice cream stop, tap **✓**, then tap the pictures that match the customer
 
 The main menu opens on **Emergency vehicles**. Switch tabs to browse other vehicles and scroll within a tab to see more. Select the star on a vehicle to add it to the **★** tab.
 
-Click a vehicle picture, choose Axel or Alma, then select **Free exploration**. If the vehicle starts with a job, select **Start driving**. Hold **W** to move, steer with **A** and **D**, and press **S** to brake. The arrow keys work too. If you prefer the mouse, hold the left button to drive and move the mouse sideways to steer. Hold the right button to brake. To reverse, stop, release the right button, then hold it again. **R** brings you back to a safe spot if you get stuck. Traffic moves aside when it has room to avoid a collision. With collisions enabled, a strong hit can knock down traffic signals, street signs and lamps. Signs and lamps stay down when you resume the trip. Starting a new trip restores them. Hold **V** and move the mouse to look around. To use **F12** instead, turn on **Use F12 to look around** under **Settings → Driving**.
+Click a vehicle picture, choose Axel or Alma, then select **Start driving**. Hold **W** to move, steer with **A** and **D**, and press **S** to brake. The arrow keys work too. If you prefer the mouse, hold the left button to drive and move the mouse sideways to steer. Hold the right button to brake. To reverse, stop, release the right button, then hold it again. **R** brings you back to a safe spot if you get stuck. Traffic moves aside when it has room to avoid a collision. With collisions enabled, hitting a traffic light knocks it down and slows your vehicle. Hold **V** and move the mouse to look around. To use **F12** instead, turn on **Use F12 to look around** under **Settings → Driving**.
 
 Choose **Practice driving** on the main menu to start in a marked driving-school car on a traffic-free course. Practise staying within 20 km/h, stopping at the STOP sign and waiting for green. If you get stuck there, **R** returns you to a safe spot on the course. Select **Return to town** when you’re ready to explore.
 
@@ -97,6 +128,8 @@ Turn indicators come on automatically as you steer. Look for blue **P** signs on
 
 The A-tractor tops out at 30 km/h. Cars may honk if they get stuck behind it.
 
+Emergency lights and sirens start switched off, including when continuing a saved drive. Switch them on when you want to respond.
+
 Wait before a junction if there’s a queue on the other side. When you drive an ambulance, police car or fire engine with its blue lights or siren on, traffic gives way where there’s room. You can proceed on red once the crossing is clear.
 
 ![Choosing a vehicle on the main menu](docs/screenshots/vehicle-selection.png)
@@ -105,7 +138,7 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 
 ## Things to try
 
-- **Harvest barley at Kornvik.** Follow the farm lane southwest of the monster truck track. Walk up to the Claars Trionn 530 and use the usual enter-vehicle control. Drive the cutter through 12 sections of barley, then cross the grain grate beside the brewery loading bay to earn 15 coins. Leave the cab with the same control.
+- **Harvest barley at Kornvik.** Follow the farm lane southwest of the monster truck track. Walk up to the Claars Trionn 530 and use the usual enter-vehicle control. Use the camera button or C for the cab view. Look to the right to see speed and grain load on the cab monitor. Drive the cutter through 12 sections of barley, then cross the grain grate beside the brewery loading bay to earn 15 coins. Leave the cab with the same control.
 
 - **Stop at Dax.** Select Dax on the town map and follow the drive-through arrows. Stop at the speaker to order, then drive around to the pickup window. Use the on-screen order and pickup buttons or press the bottom face button on your controller. A burger costs eight coins, paid at pickup.
 
@@ -118,19 +151,23 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 - **Dig gravel as a job.** Choose the tracked excavator under **Work vehicles** and select **Take a job** on the phone. Scoop gravel from the pile and empty the bucket onto the loading deck for 10 coins. The tipper can collect the same gravel in a separate job.
 - **Visit the construction site.** Choose **Construction site** on the town map in the western district. Watch the concrete mixer reverse up to the first house and pour into the formwork.
 - **Race a monster truck.** Choose **Monster Truck** from the vehicle menu to start at the dirt track west of town. You can also find **Monster truck track** on the map and board the parked truck. Stop by the starting gantry and press **Space**, controller **A** or tablet **✓**. After the countdown, drive through all twelve markers in order. Finish ahead of the blue truck to win 35 coins.
-- **Use the mobile crane.** Go to the mobile crane sign at the construction site on foot and press **Space** (controller **A**, tablet **✓**). Use **Left/Right** to swing and **Up/Down** to raise or lower the hook. Lower the hook over the beam and press **Space** to attach it. Raise the beam, swing it to the other marked pad, lower it, then press **Space** again to release it and earn 15 coins. Press **C** (controller **Y**, tablet camera button) to switch between the overview and the operator’s view, which follows the hook. Press **F** (controller **X**) to leave. Choose **Resume** after restarting the game to continue an active lift from the saved hook position.
+- **Use the mobile crane.** Go to the mobile crane sign at the construction site on foot and press **Space** (controller **A**, tablet **✓**). Use **Left/Right** to swing and **Up/Down** to raise or lower the hook. Lower the hook over the beam and press **Space** to attach it. Raise the beam, swing it to the other marked pad, lower it, then press **Space** again to release it and earn 15 coins. Press **C** (controller **Y**, tablet camera button) to switch between the overview and the operator’s view, which follows the hook. Press **F** (controller **X**) to leave.
 - **Lay a new road.** Choose **Asphalt paver** in the vehicle menu. Drive straight down the gravel lane to lay 25 metres of asphalt, then drive past the cones to clear the way. The large roller compacts the middle and the small tandem roller finishes the edges. The finished road earns 20 coins. Press C to switch between the driver view and the exterior camera.
+- **Ride the police motorcycle.** Choose **Police motorcycle** under **Emergency vehicles**, or walk up to it in the police station yard and press **F**. Follow the driveway out of the yard. Use the blue-light and siren buttons as you would in the police car. To patrol, choose **Take a job** on the phone and follow the markers to the square, the marina and the clinic. Stop at each marker and confirm the inspection.
+- **Take a medical response call.** Board the doctor car at the hospital and choose **Take a job** on the phone. Stop at the square and press **Space** to call in the ambulance. Once it arrives, press **Space** again to confirm the handover. Then stop at the clinic and marina markers and press **Space** at each. On a tablet, tap **✓** for the same actions.
 - **Drive the road milling machine.** Choose **Road milling machine** under **Work vehicles** in the vehicle menu. Free driving starts at the southern work vehicle yard. Drive straight ahead from the parking bay between the yellow lines to mill the eight-metre test lane. Completing the cut earns 15 coins and adds a receipt to the phone. After the truck pulls clear, park the mill off the lane and drive the asphalt paver along the same strip from west to east. Move the paver off the strip to let the roller compact the asphalt.
 - **Drive the road marking truck.** Choose **Road marking truck** under **Work vehicles**. The truck starts at the southern work vehicle yard. Once the roller has backed away from the test strip, follow the dashed turquoise guide east to keep the spray nozzle just inside the asphalt edge. Press C to switch between the driver view and the exterior camera. On the paved area east of the yard, drive from west to east along the turquoise guide to paint five crossing stripes in a single pass and earn 15 coins. The parallel guide closer to the city wall marks the centerline pass. Follow it east to paint four separated dashes and earn another 15 coins. At the east end of the asphalt area, follow each of the four short turquoise guides from east to west. The four dividers mark three parking bays and earn another 15 coins. The driving view shows how much of the current stage is painted, and the next task appears in the driving view and phone as soon as the stage is complete.
 - **Drive the vacuum truck.** Choose **Vacuum truck** under **Work vehicles** to start at the southern work vehicle yard. Press C to switch to the driver view. Drive straight ahead from its bay and stop at the yellow line with the rear hose over the flooded drain. Press Space or choose Empty the drain in the phone to lower the hose and drain the water. The status line shows when the hose is in place and the progress bar shows how much of the cycle remains. A full clearance earns 15 coins. Heavy rain can flood the drain again and start another job. Sustained heavy rain also floods a second drain, in the service bay beside the tram junction west of the work yard. Follow the new marker, face east and back up until the hose is above the grate.
 - **Drive the concrete pump truck.** Choose **Concrete pump truck** under **Work vehicles** to start at the southern work vehicle yard with the boom folded and the stabilizers retracted. Press C to switch between the driver view and the exterior camera. To practise with the boom, stop in its own bay facing the same way as at the start. Press Space to deploy the stabilizers and unfold the boom. Once it is open, Q/E swing the boom and I/K, Y/G, O/L and the up/down arrows adjust the four joints. Press Space again to fold the boom and retract the stabilizers before driving. For the pour, reverse through the western entrance of the construction site and stop on the marked pump bay facing the avenue. In Gentle driving, press Space once at the construction site. The boom aims at the form and the mixer feeds the pump automatically. In manual mode, aim the hose over the square form with the boom controls. Completing the pour earns 20 coins.
+- **Deliver a container with the Volva Flakväx 460.** Choose it under **Work vehicles** to start in the container yard. Follow the arrows and reverse straight to the first marker. Stop with the container directly behind your truck and press **Space** to load it. Drive straight ahead to the next marker, stop, and press **Space** to unload. Delivery earns 20 coins and a receipt in the phone. After delivery, choose **Take a job** in the phone to reset the container to the pickup bay for another run. Press **C** to switch between the driver view and the exterior camera.
+- **Move gravel with the wheel loader.** Choose **Volva L91 wheel loader** under **Work vehicles**. Follow the marker to the stockpile and stop facing west with the bucket lowered. Open the phone and select **Scoop gravel at the stockpile**. The bucket rises for transport. Back out of the pickup spot into the open yard, then follow the next marker to the loading deck and stop facing west with the bucket raised. Select **Unload gravel onto the loading deck** to earn 10 coins and a receipt. The tipper can collect the gravel from the same deck. Use **Raise the bucket** or **Lower the bucket** on the phone when stopped to move the empty bucket or adjust it before a pickup or drop-off.
 - **Drive the bucket truck.** Choose **Bucket truck** under **Work vehicles**. Press **C** to switch between the driver view and the exterior camera. In the driver view, hold **V** and look toward a main mirror to see behind the truck. Use the activity in the phone to get a job, then follow the marker. Stop near it before raising the basket. Use the activity again to finish the job and lower the basket before driving.
 - **Drive the timber truck.** Choose **Timber truck** under **Work vehicles** to start with a load of logs at the southern work vehicle yard. Press C to switch between the driver view and the exterior camera. To practise with the crane, stop in the truck’s own bay facing the same way as at the start. Press Space to deploy the stabilizers, then use Q/E to swing, I/K for the main boom, Y/G for the knuckle and O/L to open or close the grapple. Press Space again to fold the crane before driving. In Gentle driving, deploying the crane at its bay also loads the spare log. Moving a crane control gives you manual control. To load by hand, grip the log from the left cradle and release it in the gap in the top row. Fold the crane and follow the sawmill marker west along the southern avenue. Stop in the striped receiving bay and press Space to hand over the load for 20 coins.
 - **Drive the street sweeper.** Choose **Street sweeper** under **Work vehicles** to start at the southern work vehicle yard. Press C for the driver view. Drive forward over fallen leaves so the two front brushes can collect them. Follow the row of leaves straight ahead from the parking bay. The marker moves to the next uncleared pile, and the status line counts the piles you have already swept. Clearing all twelve patches earns 15 coins.
 - **Drive the snow blower.** Choose **Snow blower** under **Work vehicles** to start at the southern work vehicle yard. Press C to switch to the driver view. Drive straight ahead between the yellow stripes to clear the six-metre practice lane and earn 15 coins. The status line shows the percentage cleared, and a saved game remembers which parts you cleared. The lane has practice snow in every season. Press Space to switch the discharge between sides.
 - **Collect concrete.** Choose **Concrete mixer** in the vehicle menu or find **Concrete plant** on the map. Stop straight under the loading chute and wait for the drum to fill. Follow the new marker to the construction site after loading. Stop straight in the marked bay to unload and receive a delivery receipt. A progress bar tells you how long to stay stopped while loading or unloading.
-- **Visit the warehouse.** Choose **Warehouse** on the town map to see forklifts, pallet racks and a roller conveyor. From the middle aisle beside the yellow forklift, press **Space** (controller **A**) when the job prompt appears. Drive the forklift straight with **Up/Down**, raise or lower the forks with **Right/Left**, and press **Space** to pick up or set down a pallet. On controller, use the left stick and **A**. On a tablet, use the arrow pads and tap **✓** to start or transfer a pallet. Move three pallets to earn 15 coins. Press **F** (controller **X**) to leave. The loading prompt is farther inside the hall. Walk toward the loading door along the middle aisle for the unloading prompt. Choose **Resume** after restarting the game to continue from the forklift with your pallet progress intact.
-- **Drive the bulldozer.** Choose **Bulldozer** under **Work vehicles** to start at the construction site. Steer while stopped to turn the tracks in opposite directions and pivot in place.
+- **Visit the warehouse.** Choose **Warehouse** on the town map to see forklifts, pallet racks and a roller conveyor. From the middle aisle beside the yellow forklift, press **Space** (controller **A**) when the job prompt appears. Drive the forklift straight with **Up/Down**, raise or lower the forks with **Right/Left**, and press **Space** to pick up or set down a pallet. On controller, use the left stick and **A**. On a tablet, use the arrow pads and tap **✓** to start or transfer a pallet. Move three pallets to earn 15 coins. Press **F** (controller **X**) to leave. The loading prompt is farther inside the hall. Walk toward the loading door along the middle aisle for the unloading prompt.
+- **Drive the bulldozer.** Choose **Bulldozer** under **Work vehicles** to start at the construction site. Steer while stopped to turn the tracks in opposite directions and pivot in place. In snowy weather, follow the marker and drive forward from the bay to clear the construction exit. The job earns 15 coins and a receipt.
 - **Reversing warning.** Work vehicles, ambulances and fire engines give a repeating double beep when moving backwards. At the construction site, the concrete mixer also gives this warning as it backs towards the formwork.
 - **Return the ice cream crates.** In **Free exploration**, stop the ice cream van outside the kiosk on Station Avenue to collect two empty crates. Drive west along the same street and park in the bay marked **Ice cream depot**.
 - **Change tyres at the garage.** Select **Fuel and tyre service** on the town map, stop beside the **Tyre service** sign and choose which tyres to fit. Summer tyres slide more and take longer to stop on snow. The game remembers the tyres fitted to each vehicle.
@@ -142,10 +179,9 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 - **Drive the Willis Jip.** Choose it under **Cars** or get in at the depot visitor parking.
 - **Drive the Bentli Continentale GT.** Choose it under **Cars** or get in at the depot visitor parking.
 - **Drive the Adrio Matrex 670 SL.** Choose it under **Leisure vehicles** or get in next to the recovery truck at the depot.
-- **Tow the Airstrim Globetour.** In **Leisure vehicles**, choose **Adrio Matrex with Airstrim Globetour**. The caravan starts coupled to the motorhome in the eastbound lane of Station Avenue.
+- **Tow the Airstrim Globetour.** In **Leisure vehicles**, choose **Adrio Matrex with Airstrim Globetour**. The caravan starts coupled to the motorhome in the eastbound lane of Station Avenue. Accept the camping job on the phone and follow the arrows to the pitch beside the aviation museum. Pull forward until both the motorhome and caravan are inside the pitch, then stop with the trailer nearly straight.
 - **Drive the Viarello Huntsman 350 Pro 4×4.** Choose it under **Leisure vehicles** or get on at the depot visitor parking.
-- **Drive the Peterbild 379 with its semitrailer.** Choose it under **Work vehicles** to start in the eastbound lane of Station Avenue, or board it beside the warehouse. Take wider turns so the trailer has room to follow.
-- **Drive the emergency doctor car from inside.** Select **Emergency doctor car** under **Emergency vehicles** and press **C** to switch between the driver view and the exterior camera. The instrument display and the windshield projection show your current speed.
+- **Drive the Peterbild 379 with its semitrailer.** Choose it under **Work vehicles** to start in the eastbound lane of Station Avenue, or board it beside the warehouse. Take wider turns so the trailer has room to follow. Accept the freight job on the phone to load two pallets, then deliver medical supplies to the clinic and marine equipment to the marina. The trailer gets lighter after each delivery.
 - **Drive the Passaro from inside.** Press **C** to switch between the driver’s seat and the outside camera. **Continue** restores the saved view.
 - **Drive the Sport Kvattro from inside.** Choose **Audo Sport Kvattro** under **Cars** and press **C** to switch between the left-hand driver’s seat and the outside camera.
 - **Deliver parcels in the DAM pickup.** Choose the pickup under **Work vehicles**, open the phone with **T** and select **Take a job**. Pick up two parcels at the square and watch them ride in the bed. Deliver them to the health centre and marina. Open **Delivery receipts** on the phone to read either receipt again.
@@ -159,10 +195,11 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 - **Visit Toy Harbour.** Find the shop on the town map or walk along Station Avenue past the hot dog stand. The window displays a wooden train, building blocks and a teddy bear. You can buy all three inside.
 - **Play boule by the canal.** Follow the signs from the ferry to the gravel court. Press **F** by the throwing circle to join. On your turn, aim with **←** or **→**, use **Tab** to choose a short, medium or long throw, then press **Enter** to throw. Try to land closest to the small yellow ball.
 - **Watch two trams meet.** The trams run on separate tracks in opposite directions. In automatic service, they meet at Västra torget and Verkstadstorget. The platforms sit between the tracks. Board or drive the tram on the outer track.
+- **Drive the emergency doctor’s car.** Select **Emergency doctor** under **Emergency vehicles**, or walk to the marked XC90 at the hospital and press **F** to get in. Use the same driving controls as for the other road vehicles.
 - **Drive the Tvärbanan tram.** Press **F** while driving to request to get off, then drive to the next station. You step onto the platform when the doors open.
 - **Cross the canal on Lotten.** Walk down the steps to a landing. When the ferry pulls alongside, press **F** to board. Press **F** during the crossing to get off at the next landing.
-- **Take the motorboat.** Choose **Motorboat** on the town map and follow the arrows to the wooden pier on the east quay. Press **F** to board or step ashore when the boat is stopped at the pier. While driving the boat, press **R** to return to its berth.
-- **Patrol the canal.** Select **Police boat** on the town map (**F5**) for directions to the east quay parking bay, then follow the arrows on foot to the pier marked **POLIS**. Press **F** to board the police boat. Choose **Take a job** on the phone, press **Space** or the controller’s **A** button, or tap **✓** while stopped in tablet mode to start a patrol. The orange ring on the town map shows your next checkpoint. Slow down at each buoy, then return to the police pier to earn 15 coins. Press **F** when stopped at the pier to step ashore, or **R** to return the boat to its berth.
+- **Take the motorboat.** Choose **Motorboat** on the town map and follow the arrows to the wooden pier on the east quay. Press **F** to board or step ashore when the boat is stopped at the pier. On either boat, press **C** or **Y** on a controller to switch between the helm view and the chase camera. Press **R** to return the boat to its berth.
+- **Patrol the canal.** Select **Police boat** on the town map (**F5**) for directions to the east quay parking bay, then follow the arrows on foot to the pier with the police sign. Press **F** to board the police boat. Choose **Take a job** on the phone, press **Space** or the controller’s **A** button, or tap **✓** while stopped in tablet mode to start a patrol. The orange ring on the town map shows your next checkpoint. Slow down at each buoy, then return to the police pier to earn 15 coins. Press **F** when stopped at the pier to step ashore, or **R** to return the boat to its berth.
 - **Visit the southern quay.** Follow the promenade past the police pier to the timber restaurant and its terrace. The restaurant lights switch on at night. Two larger vessels are moored on opposite sides of the canal, and the glass tower stands behind the promenade.
 
 ![Driving an ambulance through Harbor Town](docs/screenshots/driving.png)
@@ -171,7 +208,7 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 
 Street signs at junction corners use the same names as the turn directions, in the selected language. Look for the blue address plaques beside building entrances and at the roadside for villas, parking areas and other sites.
 
-In **Free exploration**, press **F5** or select **Town map**. Type part of a street name in **Search streets** to filter the list. Accents are optional. If a street name has one typo, the map can suggest a close match. If there is only one suggestion, the map selects the street for you. You can also type the house number together with the street name. For a unique match, the map selects both, even if the street name has one typo. Select a house number if needed, then choose **Find address** for directions to the property’s street frontage. Reopen the map to see the selected address and its diamond marker. Choose **Cancel route** to stop address guidance. Enable **Show street names with turn arrows** in Driving settings to see the current street between turn instructions.
+In **Free exploration**, press **F5** or select **Town map**. Type part of a street name in **Search streets** to filter the list. Accents are optional. If a street name has one typo, the map can suggest a close match. If there is only one suggestion, the map selects the street for you. You can also type the house number together with the street name. For a unique match, the map selects both, even if the street name has one typo. Choose **Find address** for directions to the property’s street frontage. Reopen the map to see the selected address and its diamond marker. Choose **Cancel route** to stop address guidance. Enable **Show street names with turn arrows** in Driving settings to see the current street between turn instructions.
 
 ![Aerial town map with destination markers and a route to the garage](docs/screenshots/model-survey/stadskarta-flygbild.jpg)
 
@@ -199,14 +236,14 @@ A hard crash can stop your vehicle and make smoke rise from the engine. Wait for
 | Return to a safe spot if you get stuck on foot or in a vehicle | R |
 | Help at a mission stop | Space |
 | Jump on foot | E |
-| Raise or lower the exterior camera | Page Up or Page Down |
+| Raise or lower the camera on foot or in an external vehicle view | Hold **Page Up** or **Page Down** |
 | Open the phone | T |
 | Turn the radio on or off | J |
 | Skip to the next song, when available | N |
 | Pause or resume | P (or enable F7 in Driving settings) |
 | Quit | F10 (or F8 in Driving settings), then confirm |
 
-After more than 20 seconds standing still, the camera slowly circles your vehicle or Axel or Alma on foot. Move or adjust the camera to return to your usual view. When you resume a saved trip, the game restores separate camera heights for walking and for vehicles.
+After more than 20 seconds standing still, the camera slowly circles your vehicle or Axel or Alma on foot. Move or adjust the camera to return to your usual view.
 
 Under **Settings → Driving**, you can choose Backspace for recovery, 0 for jumping, 9 and 3 for camera height, or F2 for the phone.
 
@@ -216,13 +253,24 @@ The radio switches on when you enter a vehicle. It plays songs in your chosen la
 
 The game starts in your system language and falls back to English. To change it, open **Settings** and select the globe. You can also change the weather and season there. Turn on **Show more of the city in the distance** in Settings if you want to see farther down long streets. Turn off **Streetlamp shadows** for smoother driving at night. Streetlamps still light the road.
 
-Daniel Nylander made Harbor Town Rollabout for his children. Its Swedish title is **Full rulle i Sjöstaden**.
+Daniel Nylander made Harbor Town Rollabout for his children. Its Swedish title is **Full rulle i Sjöstaden**. Open **About** at the bottom of the main menu to read about the game and its creator, visit his website or see the audio credits. Tab to the biography’s scrollbar and use the arrow keys, Page Up, Page Down, Home or End to read the longer text.
 
 ## Play from source
 
 Open `project.godot` in Godot 4.8 RC 2 and press **F5**.
 
-The 30.8 m A35 runs on both tram tracks. Choose **Drive the tram** or **Ride the tram** for the main loop, or watch the two trams meet at Västra torget and Verkstadstorget.
+Both 30.8 m trams run in the town when you start the game. Board from the platform or choose the tram driving activity. Press **C** while driving to switch between the cab and outside views. Press **F** to request to get off at the next platform.
+
+To drive the 30.8 m tram prototype, run the following from the project directory. Blender builds the local study asset and the preview uses a fresh save directory.
+
+```sh
+blender -b --python tools/build_tram_saloon.py -- --full-length-bogie
+blender -b --python tools/build_tram_length_study.py
+XDG_DATA_HOME="$(mktemp -d "$PWD/.cache/tram-preview.XXXXXX")" \
+  godot-4.8 --script res://tools/tram_length_sweep.gd -- --play
+```
+
+The preview starts in the driver's seat at Västra torget. Use the usual accelerator and brake controls. Press **F** to request to get off at the next platform.
 
 In the current source version, the western parking area beside the equipment yard has numbered bays and a wide central aisle onto Station Avenue. The ice cream van, food trucks, moped and shopping trike park there. Smaller vehicles stand nearest the entrance, with larger vehicles farther back.
 
@@ -234,6 +282,82 @@ Can you sing a radio song in your language, improve a translation or take a test
 
 Harbor Town Rollabout is licensed under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only). Third-party components retain their respective licenses.
 
+The city bus engine loop uses a trimmed, filtered and looped excerpt of **Merced The Bus Gillig engine start** by Evan0512. The edited recording is distributed under CC BY-SA 4.0. [Original recording](https://commons.wikimedia.org/wiki/File:Merced_The_Bus_Gillig_engine_start.ogg) · [License](https://creativecommons.org/licenses/by-sa/4.0/)
+
+The Foord Modell T engine loop uses a trimmed, filtered and looped excerpt of **Ford Model T „Tin Lizzy“: Starting the Engine**, recorded by Kathinka Engels for Sounds of Changes. The edited recording is distributed under CC BY 4.0. [Original recording](https://www.soundsofchanges.eu/sound/ford-model-t-tin-lizzy-starting-the-engine-2/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The farm tractor uses an edited loop from **John Deere Tractor**, a John Deere 5820 recording by Sami Laaksonen for Werstas. The service vans use an edited loop from **Van Fiat Ducato Turbodiesel**, recorded by Boštjan Troha and Katarina Batagelj for the Technical Museum of Slovenia. Both recordings are trimmed, filtered and looped under CC BY 4.0. [John Deere recording](https://www.soundsofchanges.eu/sound/john-deere-tractor/) · [Fiat Ducato recording](https://www.soundsofchanges.eu/sound/van-fiat-ducato-turbodiesel-engine-running/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The police motorcycle uses a BMW R 1150 RT boxer engine recording. The Pusch Dakotta uses a two-stroke recording from a Puch-derived TOMOS Colibri Special. Dušan Oblak recorded both engines for the Technical Museum of Slovenia. The recordings were trimmed, filtered and looped under CC BY 4.0. [BMW recording](https://www.soundsofchanges.eu/sound/police-motorbike-engine/) · [TOMOS recording](https://www.soundsofchanges.eu/sound/motorcycle-tomos-colibri-special-d-3/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The Vovlo 434, Saav 97 and Multum use passages from a recording of an older compact petrol engine in an Opel Kadett B. The Multum uses the same loop as the Vovlo 434 with its own engine response. Kathinka Engels recorded it at the Opel Museum. The recording was trimmed, filtered and looped under CC BY 4.0. [Opel Kadett recording](https://www.soundsofchanges.eu/sound/opel-kadett-b-running-engine/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The wheel loader uses an edited loop of a Komatsu WA470 recorded by Kathinka Engels. The self-propelled snow blower uses the same wheeled diesel recording with its own engine response. The clip was trimmed, filtered and looped under CC BY 4.0. [Wheel loader recording](https://www.soundsofchanges.eu/sound/stuttgart-21-x-wheeled-loader-at-logistics-centre/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The Peterbild 379 uses a recording of an unidentified diesel truck by ibirdfilm. A steady section of the recording was trimmed, filtered and looped under CC0 1.0. [Diesel truck recording](https://freesound.org/people/ibirdfilm/sounds/128160/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+Heavy road vehicles use an edited recording of a truck releasing its air brakes by rabbydaw. The clip was trimmed and filtered under CC0 1.0. [Brake recording](https://freesound.org/people/rabbydaw/sounds/504865/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) The refuse truck uses a separate air-brake recording from a garbage truck by KnapfordMaster98 (CC0 1.0). [Refuse truck recording](https://freesound.org/people/KnapfordMaster98/sounds/192170/)
+
+Passenger-car skids on asphalt use a CC0 1.0 recording of squeaking tyres by RutgerMuller, trimmed, filtered and looped. [Tyre recording](https://freesound.org/people/RutgerMuller/sounds/104026/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The police motorcycle and moped use loganzsound’s recording of a narrow bicycle tyre skidding on concrete for hard-surface slip. It was mixed to mono, trimmed, filtered and crossfaded into a loop. Snow and slush have their own surface sound. [Narrow tyre recording](https://freesound.org/people/loganzsound/sounds/774264/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+Heavy road vehicles add a quiet service-brake sound under firm braking at road speed. The recording of a truck slowing down, by tim.kahn, was mixed to mono, filtered, trimmed and crossfaded into a loop. The air release plays separately when the pedal is released. [Truck brake recording](https://freesound.org/people/tim.kahn/sounds/22885/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The BWM Y5 N70i and its blue and silver traffic variants use a BMW M6 recording by Kinoton as a petrol engine substitute. The public preview was trimmed, filtered and looped under CC0 1.0. [BMW M6 recording](https://freesound.org/people/Kinoton/sounds/478597/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Raggarbil uses a 350 Rocket V8 recorded by jackthemurray. The Chevray G20 and DAM pickup use a Chevrolet Corvette recording by kyles as a V8 substitute, with separate engine tuning and horns. Both recordings were trimmed, filtered and looped under CC0 1.0. [Rocket V8 recording](https://freesound.org/people/jackthemurray/sounds/348430/) · [Corvette recording](https://freesound.org/people/kyles/sounds/637184/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The ride-on mower uses a Cub Cadet XT1 engine recording by lakewoodsound, trimmed, filtered and looped under CC BY 4.0. [Mower Main Sequence](https://freesound.org/people/lakewoodsound/sounds/703561/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The snowmobile uses a recording of an unidentified snowmobile idling, recorded in Nunavik by kyles and trimmed, filtered and looped under CC0 1.0. [Snowmobile recording](https://freesound.org/people/kyles/sounds/450947/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The tracked excavator uses a recording of an unidentified excavator by SieuAmThanh, trimmed, filtered and looped under CC0 1.0. [Excavator recording](https://freesound.org/people/SieuAmThanh/sounds/770430/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The XC60 police SUV uses a Volvo diesel recording of an unidentified model by aharris4455 (CC0 1.0). The Volva 241 and the 740-inspired A-tractor use an interior recording of a 1990 Volvo 240 DL by j_soundeffects (CC BY 4.0). Both recordings were trimmed, filtered and looped. [Volvo diesel](https://freesound.org/people/aharris4455/sounds/714176/) · [Volvo 240 DL](https://freesound.org/people/j_soundeffects/sounds/639217/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [CC BY](https://creativecommons.org/licenses/by/4.0/)
+
+The Viarello Huntsman uses a small ATV recording by Alex Fitzwater / needle media, trimmed, filtered and looped under CC0 1.0. [ATV recording](https://freesound.org/people/Alex_hears_things/sounds/379915/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Mino Kuper S and Voksmark Passaro use a 2019 Mini Cooper S recorded with contact microphones by TheLittleCrow, mixed to mono, trimmed, filtered and looped under CC0 1.0. The Passaro uses it as a modern four-cylinder petrol substitute. [Mini Cooper S recording](https://freesound.org/people/TheLittleCrow/sounds/669618/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The motorboat uses an outboard recording by kyles (CC0 1.0). Lotten uses a Rotterdam water taxi diesel recording by LG (CC BY 4.0). Both were trimmed, filtered and looped. [Outboard recording](https://freesound.org/people/kyles/sounds/637203/) · [Water taxi recording](https://freesound.org/people/LG/sounds/90338/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [CC BY](https://creativecommons.org/licenses/by/4.0/)
+
+The police boat uses two edited passages from a Loire outboard recording by nomadas. The second layer is pitched slightly higher to represent the twin engines. The recording was filtered, mixed and looped under CC0 1.0. [Loire outboard recording](https://freesound.org/people/nomadas/sounds/690161/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The bulldozer uses an edited archival idle recording from USC Cinema, digitized by craigsmith and trimmed, filtered and looped under CC0 1.0. [Bulldozer recording](https://freesound.org/people/craigsmith/sounds/438112/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Merseda Maybar uses an idle recording of a Mercedes 450 SEL 6.9 from 1975 as a luxury limousine substitute. Bram recorded the original. The public preview was mixed to mono, trimmed, filtered and looped under CC BY 4.0. [Mercedes recording](https://freesound.org/people/Bram/sounds/15544/) · [License](https://creativecommons.org/licenses/by/4.0/)
+
+The Merseda SLS and Bentli Continentale use a Mercedes-Benz S63 AMG Coupé V8 as a luxury performance car substitute. They share the loop and have separate horn and engine response profiles. The settling engine sound in marcelweiss’s CC0 recording was mixed to mono, filtered and crossfaded into a loop. [AMG V8 recording](https://freesound.org/people/marcelweiss/sounds/505321/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Willis Jip uses the idle of an older four-cylinder petrol car, an IZ-412. Mihacappy’s CC0 recording was mixed to mono, filtered, trimmed and crossfaded into a loop. [IZ-412 recording](https://freesound.org/people/Mihacappy/sounds/871128/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The player and rival monster trucks use the rough idle of a supercharged V8 hot rod recorded by Ears68 at Summernats. The CC0 recording was mixed to mono, filtered, trimmed and crossfaded into a loop. [Supercharged V8 recording](https://freesound.org/people/Ears68/sounds/213976/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The rally coupe uses Pól’s CC0 recording of a rally car running at low revs. The recording was filtered, trimmed and crossfaded into a loop. The source does not identify the car model. [Rally car recording](https://freesound.org/people/P%C3%B3l/sounds/385930/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The hooklift truck and other road trucks without a dedicated recording use a truck idle recorded by FreeCarSoundsGaming. The heavy wrecker uses ibirdfilm’s separate diesel truck recording. Both CC0 clips were filtered, trimmed and crossfaded into loops. The recordings are substitutes from the same vehicle category. [Hooklift truck recording](https://freesound.org/people/FreeCarSoundsGaming/sounds/535044/) · [Heavy wrecker recording](https://freesound.org/people/ibirdfilm/sounds/128160/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The roaming food truck and Adrio Matrex motorhome, with or without the Airstrim caravan, use Robo9418’s recording of a 2026 Mercedes Sprinter passenger van as a substitute from the same vehicle category. A steady section of the recording was mixed to mono, filtered and crossfaded into a loop. [Sprinter recording](https://freesound.org/people/Robo9418/sounds/873236/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Porsje GT5RS uses jerry.berumen’s Porsche 911 boxer engine recording as a substitute for its specific track model. A steady low-rev section was filtered, trimmed and crossfaded into a loop. [Porsche 911 recording](https://freesound.org/people/jerry.berumen/sounds/772802/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The BWM M3 E33 uses ccdff2’s BMW M3 recording. The source does not identify the generation. A low-rev passage was mixed to mono, filtered, trimmed and crossfaded into a loop. [BMW M3 recording](https://freesound.org/people/ccdff2/sounds/343369/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
+The Aventaro uses a Lamborghini Murciélago LP 670-4 recording by cheesepuff as a V12 sports-car substitute. An even section of the public preview was trimmed, filtered and looped under CC0 1.0. [Lamborghini recording](https://freesound.org/people/cheesepuff/sounds/112075/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The Porsje 917 uses a Ferrari 340 America V12 recording by enginemusic as a period racing substitute. The public preview was mixed to mono, trimmed, filtered and looped under CC BY 3.0. The game retains the 917's five-speed pitch changes. [Ferrari recording](https://freesound.org/people/enginemusic/sounds/43483/) · [License](https://creativecommons.org/licenses/by/3.0/)
+
+The Porsje 911 Turbå ’86 uses a Porsche idle recording of an unidentified model by victormalloy, trimmed, filtered and looped under CC0 1.0. [Porsche idle recording](https://freesound.org/people/victormalloy/sounds/113216/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The taxi uses a Mercedes-Benz taxi recording by chiliwau, trimmed, filtered and looped under CC0 1.0. [Taxi recording](https://freesound.org/people/chiliwau/sounds/772234/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The ice cream van uses an idle recording of a 2018 Ford Transit van by Joe F, trimmed, filtered and looped under CC0 1.0. [Ford Transit recording](https://freesound.org/people/joeffl/sounds/842194/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The heavy recovery truck uses a Mack diesel recording by itinerantmonk108. The hooklift truck and other road trucks without a dedicated recording use a separate diesel truck recording by Wesley West. Both recordings were trimmed, filtered and looped under CC0 1.0. [Mack recording](https://freesound.org/people/itinerantmonk108/sounds/864821/) · [Hooklift sound source](https://freesound.org/people/wesleywestmusic/sounds/680686/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The street sweeper uses an edited recording of a sweeper in Le Mans by SamuelGremaud, trimmed, filtered and looped under CC0 1.0. [Recording](https://freesound.org/people/SamuelGremaud/sounds/536957/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
 ### Den förrymda badankan
 
 Kliv ombord på polisbåten och välj **Den förrymda badankan** i telefonen. Kör nära ankan så fästs bogserlinan automatiskt. Kör tillbaka till polisbryggan och sakta ner när du lägger till. Uppdraget har ingen tidsgräns och går att spela igen från telefonen.
@@ -242,9 +366,17 @@ Kliv ombord på polisbåten och välj **Den förrymda badankan** i telefonen. K�
 
 Välj **Glass till en snögubbe** i telefonen när du kör glassbilen i fri körning. Följ pilarna till torget. Stanna vid snögubben och öppna telefonen för att lägga på tre kulor snö, en i taget. Du kan också prova jordgubb och se vad som händer.
 
+### Tungbärgning
+
+Välj **Volva Bärgo 840 tungbärgare** bland arbetsfordonen. Öppna telefonen och välj **Ta ett uppdrag**. Följ målmarkeringen och stanna nära bussen eller lastbilen. Spelet hjälper till med inpassningen och fäller ut lyftarmen. Vänta tills fordonet är kopplat och kör sedan till markeringen på bärgningsgården. Stanna där för att lämna av. Uppdragen tar först hand om en buss och sedan en lastbil. Knappen för ljus slår på det orange varningsljuset.
+
 ### Den envisa leksaksbilen
 
 Välj **Den envisa leksaksbilen** i telefonen när du kör bärgaren i fri körning. Följ pilarna till torget. Stanna nära leksaksbilen och välj **Vinscha upp leksaksbilen**. Flaket tippar och vinschen drar upp bilen. Du kan köra vidare med leksaksbilen på flaket eller spela om uppdraget.
+
+### Kranbil med arbetskorg
+
+Välj **Kranbil med arbetskorg** bland arbetsfordonen. Öppna telefonen (T) och välj **Kranbilens uppdrag**. Följ pilarna, stanna vid varje mål och välj **Höj arbetskorgen** i telefonen. Kranbilen rättar in sig längs gatan när arbetsplatsen är fri. När korgen är framme kan du byta glödlampan, hämta draken ur trädet eller hämta bollen från kafétaket. Stödbenen och korgen fälls ihop automatiskt efter varje jobb. Uppdragen har ingen tidsgräns.
 
 ### Pannkaksutryckning
 
@@ -257,3 +389,13 @@ Välj **Kuddkalas** i monstertruckens telefon. Trucken flyttas till starten på 
 ### Kvällsparaden
 
 Kör ett vägfordon i fri körning och välj **Kvällsparad** i telefonen. Kör till Västra torget, Lindparken och Verkstadstorget och tuta en gång vid varje markerad hållplats. Du kan ta dem i vilken ordning du vill. Öppna telefonen igen och välj brandbilen eller glassbilen som ledarfordon. Kameran följer kortegen medan spårvagnspassagerarna dansar i sätena. Vill du köra vidare direkt kan du välja **Avsluta paraden** i telefonen.
+
+### Ljustuta och fordonsljud
+
+Tryck **L** eller knappen **Ljustuta** för att blinka med helljuset. Fordonens extraljus på taket och i fronten följer helljuset.
+
+Motorljuden för vägfordon och trafik varierar med fordonstyp, massa, fart, acceleration och last. Utryckningsfordonens motor hörs även med sirenen avstängd. Motorljuden följer ljudinställningen för motorer; tutorna skiljer sig mellan fordonsklasserna.
+
+Blåljusen kastar blått ljus på mark, fordon och andra föremål i närheten när det är mörkt. Ljuset följer blinkningen; i lugnt läge lyser det stadigt.
+
+Porsje 917 finns bland bilarna. Den har ett eget kraftigt racingmotorljud och kan nå en inställd maxfart på 320 km/h. Försiktig körning begränsar den till 30 km/h. Motorljudet följer spelets ljudreglage. Tryck C för att växla mellan förarplatsen och kameran utanför bilen.

@@ -19,11 +19,25 @@ const FINISHES := {
 func _post_import(scene: Node) -> Object:
 	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
 	var masonry_finishes: Dictionary[String, ShaderMaterial] = {}
+	var porsje_instrument_finishes: Dictionary[String, StandardMaterial3D] = {}
+	var is_porsje_917 := get_source_file().get_file() == "porsje_917.glb"
 	if scene is MeshInstance3D:
 		meshes.append(scene)
 	for mesh: MeshInstance3D in meshes:
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as StandardMaterial3D
+			if is_porsje_917:
+				if mat and mat.resource_name in ["917 warm white fibreglass", "917 fern green enamel", "917 flank racing paint"]:
+					# Preserve the exported coat when the GLTF importer omits it.
+					mat.clearcoat_enabled = true
+					mat.clearcoat = .26
+					mat.clearcoat_roughness = .24
+				elif mat and mat.resource_name == "917 clear headlamp acrylic":
+					# Draw the outer shell after the transparent optics inside its bowl.
+					mat.render_priority = 1
+				elif mat:
+					_apply_porsje_instrument_finish(mesh, i, mat, porsje_instrument_finishes)
+				continue
 			if mat and mat.resource_name == "Woven hair with root shading":
 				mat.vertex_color_use_as_albedo = true
 				mat.vertex_color_is_srgb = true
@@ -40,6 +54,39 @@ func _post_import(scene: Node) -> Object:
 			elif mat and not mat.detail_enabled and not mat.albedo_texture:
 				apply_finish(mat)
 	return scene
+
+func _apply_porsje_instrument_finish(mesh: MeshInstance3D, surface: int, source: StandardMaterial3D,
+		finishes: Dictionary[String, StandardMaterial3D]) -> void:
+	var name := ""
+	for prefix: String in ["Racing dashboard shroud", "Dashboard auxiliary switch plate",
+			"Round instrument bezel", "Dark instrument dial"]:
+		if mesh.name.begins_with(prefix):
+			name = prefix
+			break
+	if name.is_empty():
+		return
+	if not finishes.has(name):
+		var finish := source.duplicate() as StandardMaterial3D
+		finish.metallic_specular = .22
+		match name:
+			"Racing dashboard shroud":
+				Surface.apply(finish, "weave")
+				finish.uv2_scale = Vector3.ONE * 17.0
+			"Dashboard auxiliary switch plate":
+				finish.albedo_color = Color("#404545")
+				finish.metallic = .10
+				finish.roughness = .77
+				Surface.apply(finish, "rubber")
+				finish.uv2_scale = Vector3.ONE * 14.0
+			"Round instrument bezel":
+				finish.albedo_color = Color("#666a69")
+				finish.metallic = .38
+				finish.roughness = .68
+			"Dark instrument dial":
+				finish.metallic = 0.0
+				finish.roughness = .85
+		finishes[name] = finish
+	mesh.set_surface_override_material(surface, finishes[name])
 
 func apply_finish(mat: StandardMaterial3D) -> void:
 	var label := mat.resource_name.to_lower()

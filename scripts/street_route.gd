@@ -1,8 +1,9 @@
 extends RefCounted
+const HeavyRecovery := preload("res://environment/heavy_recovery.gd")
 const FleetParking := preload("res://environment/fleet_parking.gd")
 # Centrelines of the connected streets, including both canal bridges.
-const ROWS := [[-82,102,162],[-48,-510,-420,-330,-240,-150,-55,0,48,102,162],[0,-510,-420,-330,-240,-150,-55,0,48,102,162],[35,-510,-420,-330,-240,-150,-75.5,-55,0,48],[60,102,162]]
-const COLUMNS := [[-75.5,35,79],[-510,-48,0,35],[-420,-48,0,35],[-330,-48,0,35],[-240,-48,0,35],[-150,-48,0,35],[-55,-48,0,35],[0,-48,0,35],[48,-48,0,35],[102,-82,-48,0,60],[162,-82,-48,0,60]]
+const ROWS := [[-82,102,162],[-48,-510,-420,-330,-260,-240,-150,-55,0,48,102,162],[0,-510,-420,-330,-240,-150,-55,0,48,102,162],[35,-510,-420,-330,-240,-150,-75.5,-55,0,48],[60,102,162]]
+const COLUMNS := [[-260,-78,-48],[-75.5,35,79],[-510,-48,0,35],[-420,-48,0,35],[-330,-48,0,35],[-240,-48,0,35],[-150,-48,0,35],[-55,-48,0,35],[0,-48,0,35],[48,-48,0,35],[102,-82,-48,0,60],[162,-82,-48,0,60]]
 const TRAM_LANE_OFFSET := 6.0
 var graph := AStar2D.new()
 var edges: Array[Vector2i] = []
@@ -23,14 +24,20 @@ func _init() -> void:
 					edges.append(Vector2i(previous,id))
 				previous=id
 
-# The fleet aisle is available to route finding, but it has no street name.
 func is_private_access_edge(from: Vector2, to: Vector2) -> bool:
-	var aisle_x := FleetParking.AISLE.get_center().x
-	return is_equal_approx(from.x, aisle_x) and is_equal_approx(to.x, aisle_x) \
-		and minf(from.y, to.y) >= 35.0
+	if not is_equal_approx(from.x, to.x):
+		return false
+	if is_equal_approx(from.x, HeavyRecovery.HOME.x):
+		return maxf(from.y, to.y) <= -48.0
+	if is_equal_approx(from.x, FleetParking.AISLE.get_center().x):
+		return minf(from.y, to.y) >= 35.0
+	return false
 
 func _nearest(point: Vector2, heading := Vector2.ZERO) -> Vector2i:
 	# Bays use the parking aisle even when the avenue is closer across a kerb.
+	if HeavyRecovery.SITE.has_point(point):
+		for edge in edges:
+			if is_equal_approx(graph.get_point_position(edge.x).x,HeavyRecovery.HOME.x) and is_equal_approx(graph.get_point_position(edge.y).x,HeavyRecovery.HOME.x): return edge
 	if FleetParking.SITE.has_point(point):
 		for edge in edges:
 			if (is_equal_approx(graph.get_point_position(edge.x).x,FleetParking.AISLE.get_center().x)

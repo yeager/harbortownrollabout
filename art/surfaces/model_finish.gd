@@ -25,6 +25,7 @@ const FABRIC_NORMALS := {
 
 static func apply(mat: StandardMaterial3D, finish: String) -> void:
 	mat.detail_albedo = TILES[finish]
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
 	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	mat.uv2_triplanar = true

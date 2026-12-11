@@ -246,24 +246,28 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	var shoulder_roll := lateral_shift * lerpf(.85, 1.30, running)
 	if pushing:
 		shoulder_roll = 0.0
+	var leans := crouch > 0 or not is_zero_approx(forward_lean) or not is_zero_approx(shoulder_roll)
+	var body_pitch := forward_lean - .95 * crouch
+	var lean := Basis(Vector3.BACK, shoulder_roll) * Basis(Vector3.RIGHT, body_pitch)
+	var head_lean := Basis(Vector3.BACK, shoulder_roll * .28) * Basis(Vector3.RIGHT, body_pitch * .36)
+	var body_offset := Vector3(lateral_shift, hip_y - HIP_HEIGHT, 0)
+	var shoulders := Basis(Vector3.UP, shoulder_yaw)
 	for child: Node3D in upper_body:
 		var rest: Vector3 = upper_body[child]
-		if child in arms:
-			rest = rest.rotated(Vector3.UP, shoulder_yaw)
-		if child != pelvis and (crouch > 0 or not is_zero_approx(forward_lean) or not is_zero_approx(shoulder_roll)):
-			var body_pitch := forward_lean - .95 * crouch
-			var lean := Basis(Vector3.BACK, shoulder_roll) * Basis(Vector3.RIGHT, body_pitch)
+		var is_arm := child in arms
+		if is_arm:
+			rest = shoulders * rest
+		if child != pelvis and leans:
 			rest = Vector3.UP * HIP_HEIGHT + lean * (rest - Vector3.UP * HIP_HEIGHT)
-			if child not in arms:
+			if not is_arm:
 				upright_bases[child] = child.basis
 				# The head follows the torso while keeping the gaze nearer level.
-				var head_pitch := (forward_lean - .95 * crouch) * .36
 				if child == jacket:
 					child.rotation.x = body_pitch
 					child.rotation.z = shoulder_roll
 				else:
-					child.basis = Basis(Vector3.BACK, shoulder_roll * .28) * Basis(Vector3.RIGHT, head_pitch) * child.basis
-		child.position = rest + Vector3(lateral_shift, hip_y - HIP_HEIGHT, 0)
+					child.basis = head_lean * child.basis
+		child.position = rest + body_offset
 	for i in 2:
 		var foot := feet[i]
 		var down := hip_y - SOLE_HEIGHT - foot.y
@@ -272,14 +276,15 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		var length := Vector2(down, foot.x).length()
 		var thigh_angle := atan2(foot.x, down) + acos(clampf((THIGH ** 2 + length ** 2 - SHIN ** 2) / (2.0 * THIGH * length), -1.0, 1.0))
 		var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
-		legs[i].position = Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i]
-		legs[i].basis = Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
+		var leg_basis := Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
+		legs[i].transform = Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
 		knees[i].set_bone_pose_rotation(1, Quaternion(Vector3.RIGHT, -bend))
 		knees[i].set_bone_pose_rotation(2, Quaternion(Vector3.RIGHT, -.5 * bend))
 		var shin := Vector3.DOWN * SHIN
-		shoes[i].position = Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
-		shoes[i].position += legs[i].basis.inverse() * (Vector3.FORWARD * 0.025)
-		shoes[i].basis = legs[i].basis.inverse() * Basis(Vector3.RIGHT, shoe_angles[i])
+		var inverse_leg := leg_basis.inverse()
+		var shoe_position := Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
+		shoe_position += inverse_leg * (Vector3.FORWARD * 0.025)
+		shoes[i].transform = Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
 		_align_cuff(i, bend)
 		# Swing through the stride independently of ankle corrections on stairs.
 		var arm_swing := cos(TAU * (phase + .5 * i - .04)) * weight * travel_direction

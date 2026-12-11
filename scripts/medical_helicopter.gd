@@ -13,6 +13,7 @@ const LIFTOFF_AT := 61.0
 var pad: Vector3
 var waypoints: Array[Vector3]
 var flight_seconds := 29.0
+var horizontal_speed := 0.0
 var main_rotor: Node3D
 var tail_rotor: Node3D
 var rotor_blur: Array[MeshInstance3D] = []
@@ -98,6 +99,9 @@ func advance(delta: float) -> void:
 	var from: Vector3 = waypoints[phase]
 	var toward: Vector3 = waypoints[phase + 1]
 	var progress: float = remaining / SEGMENT_SECONDS[phase]
+	# Speed is the derivative of the same smoothstep used for the flight path.
+	var travel := toward - from
+	horizontal_speed = Vector2(travel.x, travel.z).length() * 6.0 * progress * (1.0 - progress) / SEGMENT_SECONDS[phase]
 	position = from.lerp(toward, smoothstep(0.0, 1.0, progress))
 	var beam := 0.0
 	if phase == 2:

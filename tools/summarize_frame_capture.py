@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Compare slow intervals in gameplay captures and station benchmark CSVs."""
+
+import argparse
+import csv
+import math
+import statistics
+from pathlib import Path
+
+
+def percentile(values, fraction):
+    ordered = sorted(values)
+    return ordered[math.ceil(len(ordered) * fraction) - 1]
+
+
+def summarize(path, limit):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(line for line in stream if not line.startswith("#")))
+    if not rows or "frame_ms" not in rows[0] or "window_focused" not in rows[0]:
+        raise ValueError(f"{path}: expected frame_ms and window_focused columns and sample rows")
+
+    for index, row in enumerate(rows, start=1):
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"{path}: sample {index} has an incomplete or extra column")
+        try:
+            frame_ms = float(row["frame_ms"])
+        except ValueError:
+            raise ValueError(f"{path}: sample {index} has an invalid frame time") from None
+        if not math.isfinite(frame_ms) or frame_ms < 0:
+            raise ValueError(f"{path}: sample {index} needs a finite, nonnegative frame time")
+        if row["window_focused"] not in ("0", "1"):
+            raise ValueError(f"{path}: sample {index} has an invalid window focus value")
+        for field in row:
+            if field.startswith("pipelines_"):
+                try:
+                    count = int(row[field])
+                except ValueError:
+                    raise ValueError(f"{path}: sample {index} has an invalid {field}") from None
+                if count < 0:
+                    raise ValueError(f"{path}: sample {index} has a negative {field}")
+
+    print(path)
+    first_sample = 0 if "frame" in rows[0] else 1
+    if first_sample:
+        print(f"  Entry interval: {float(rows[0]['frame_ms']):.2f} ms (excluded)")
+    focused = [
+        index for index in range(first_sample, len(rows))
+        if rows[index]["window_focused"] == "1"
+    ]
+    times = [float(rows[index]["frame_ms"]) for index in focused]
+    print(f"  In focus: {len(times)}/{len(rows) - first_sample}")
+    if not times:
+        return
+    print(
+        f"  Median {statistics.median(times):.2f} ms | "
+        f"p95 {percentile(times, .95):.2f} ms | max {max(times):.2f} ms"
+    )
+    pipeline_columns = [name for name in rows[0] if name.startswith("pipelines_")]
+    slowest = sorted(focused, key=lambda index: float(rows[index]["frame_ms"]), reverse=True)
+    for index in slowest[:limit]:
+        row = rows[index]
+        prior = rows[index - 1] if index else None
+        context = []
+        for field in (
+            "world_x", "world_z", "night_blend", "darkness", "scale_3d",
+            "sun_shadow_range_m", "game_update_ms",
+        ):
+            if row.get(field):
+                context.append(f"{field}={row[field]}")
+        if prior:
+            for field in pipeline_columns:
+                if row.get(field) and prior.get(field):
+                    change = int(row[field]) - int(prior[field])
+                    if change:
+                        context.append(f"{field} {change:+d}")
+        suffix = " | " + " ".join(context) if context else ""
+        print(f"  Frame {row.get('frame', index + 1)} | {float(row['frame_ms']):.2f} ms{suffix}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("captures", nargs="+", type=Path)
+    parser.add_argument("--limit", type=int, default=5, help="slowest focused intervals per capture")
+    args = parser.parse_args()
+    if args.limit < 0:
+        parser.error("--limit cannot be negative")
+    for path in args.captures:
+        try:
+            summarize(path, args.limit)
+        except (OSError, ValueError, csv.Error) as error:
+            parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

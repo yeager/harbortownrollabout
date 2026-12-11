@@ -1,0 +1,73 @@
+extends SceneTree
+
+func _initialize() -> void:
+	create_timer(150).timeout.connect(func(): quit(1))
+	run.call_deferred()
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game._start_game()
+	for alma in [false, true]:
+		game._select_player_profile(alma, false)
+		for police in [false, true, false]:
+			game._select_police_boat(police)
+			if not check_seat(game, alma, police):
+				push_error("Skipper pose failed to match the active seat, deck or roof.")
+				quit(1)
+				return
+			var helm: MeshInstance3D = game.police_helm if police else game.launch_helm
+			var longest := 0.0
+			var grip_error := 0.0
+			for turn in [0.0, -.85, .85]:
+				game._pose_launch_helm(turn)
+				for arm: Node3D in game.skipper.get_meta("arms"):
+					var hand: Node3D = arm.get_node("Hand")
+					longest = maxf(longest, hand.position.length())
+					var target := helm.to_global(Vector3(-signf(arm.position.x) * .145, 0, 0))
+					grip_error = maxf(grip_error, target.distance_to(hand.to_global(game.PALM_GRIP)))
+			if longest <= 0.0 or longest >= .74 or grip_error > .001:
+				push_error("Skipper pose exceeded arm reach or missed the helm.")
+				quit(1)
+				return
+			print("CABIN alma=", alma, " police=", police, " arm_local=", longest, " palm_error_m=", grip_error)
+		game._select_police_boat(false)
+	game._finish_quit(false)
+
+
+func check_seat(game, alma: bool, police: bool) -> bool:
+	var skipper: Node3D = game.skipper
+	skipper.show()
+	var pose := "Alma" if alma else "Axel"
+	var active_legs := pose + ("PatrolLegs" if police else "BoatLegs")
+	var visible_poses: Array[Node] = []
+	for legs in skipper.find_children("*Legs", "Node3D", false, false):
+		if legs.visible:
+			visible_poses.append(legs)
+	if visible_poses.size() != 1 or visible_poses[0].name != active_legs:
+		return false
+	var cushion_name := "Helm seat cushion" if police else "Bench cushion"
+	var cushion := game.launch.find_child(cushion_name, true, false) as MeshInstance3D
+	var seat_bounds := boat_bounds(game.launch, cushion)
+	var hip: Vector3 = game.launch.to_local(skipper.get_meta("legs")[0].global_position)
+	if absf(hip.y - seat_bounds.end.y - .05) > .005:
+		return false
+	if not police:
+		return true
+	var floor_mesh := game.police_boat.find_child("Wheelhouse floor", true, false) as MeshInstance3D
+	var roof := game.police_boat.find_child("Wheelhouse roof", true, false) as MeshInstance3D
+	var roof_bottom := boat_bounds(game.launch, roof).position.y
+	var floor_top := boat_bounds(game.launch, floor_mesh).end.y
+	var head_top := -INF
+	for part: MeshInstance3D in skipper.find_children("*", "MeshInstance3D", true, false):
+		if part.is_visible_in_tree() and (part.name in ["Face", "Hair"] or part.name.contains("Cap")):
+			head_top = maxf(head_top, boat_bounds(game.launch, part).end.y)
+	var legs := skipper.get_node(active_legs)
+	for label in ["Left boot", "Right boot"]:
+		var boot := legs.get_node(label) as MeshInstance3D
+		if absf(boat_bounds(game.launch, boot).position.y - floor_top) > .005:
+			return false
+	return is_finite(head_top) and roof_bottom - head_top >= .045
+
+func boat_bounds(boat: Node3D, part: MeshInstance3D) -> AABB:
+	return (boat.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()

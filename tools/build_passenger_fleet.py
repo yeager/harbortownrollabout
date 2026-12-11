@@ -8,7 +8,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_track_coupe import tube
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
-    export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP)
+    export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP, BLACK, PAINT_RED)
 
 CLASSIC_BADGES = {
     "sport_sedan": ("BWM M3 E33", .802),
@@ -665,7 +665,7 @@ def build(key, length, width, axles, color, belt, cabin):
         for side in (-1,1):
             box("Saav padded door liner",side*.690,.315,.663,.059,1.941,.328,DARK,.024)
             box("Saav door armrest",side*.648,-.018,.698,.102,.55,.073,RUBBER,.021)
-        wheel_center = Vector((-.35,-.347,.925))
+        wheel_center = Vector((.35,-.338,.925))
         wheel_tilt = math.radians(-66)
         bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=12,
             major_radius=.135,minor_radius=.014,location=wheel_center,rotation=(wheel_tilt,0,0))
@@ -675,9 +675,54 @@ def build(key, length, width, axles, color, belt, cabin):
         wheel.data.materials.append(RUBBER)
         for face in wheel.data.polygons:
             face.use_smooth = True
-        hub = box("Saav steering hub",*wheel_center,.228,.045,.026,DARK,.008)
-        hub.rotation_euler.x = wheel_tilt
-        bar("Saav steering column",wheel_center,(-.35,-.536,.790),.044,DARK)
+        hub = box("Saav steering hub",*wheel_center,.113,.034,.064,DARK,.015)
+        hub.rotation_euler.x = -.35
+        for direction in (math.radians(21), math.radians(159), math.radians(270)):
+            x, rise = math.cos(direction), math.sin(direction)
+            spoke_start = wheel_center + Vector((x*.032,-rise*.013,rise*.032))
+            spoke_end = wheel_center + Vector((x*.131,-rise*.053,rise*.131))
+            bar("Saav steering spoke",spoke_start,spoke_end,.015,DARK)
+        bar("Saav steering column",wheel_center,(.35,-.536,.838),.030,DARK)
+        box("Saav instrument hood",.35,-.529,.924,.434,.156,.174,DARK,.032)
+        box("Saav boost gauge pod",.130,-.481,.993,.089,.073,.093,DARK,.021)
+        dial_print = material("Saav ivory dial printing",(.73,.73,.60),0,.76)
+        for x, height, radius in ((.233,.934,.049),(.350,.939,.055),(.468,.934,.049),(.130,1.005,.034)):
+            face = cylinder("Saav analog dial",(x,-.442,height),radius,.015,BLACK,
+                            False,32,root)
+            face.rotation_euler.x = -math.pi/2
+            speedometer = x == .468
+            for tick in range(9):
+                angle = math.radians(120 - tick*30 if speedometer else -126 + tick*31.5)
+                marker_radius = radius*(.83 if speedometer else .72)
+                marker = box("Saav dial graduation",x+marker_radius*math.sin(angle),-.433,
+                             height+marker_radius*math.cos(angle),.003,.002,.006,dial_print,.0005)
+                marker.rotation_euler.y = angle
+            if speedometer:
+                for speed in (0, 50, 100, 150, 200):
+                    angle = math.radians(-30 + speed*1.2)
+                    label = text_obj("Saav speed marking", str(speed),
+                                     (x+.027*math.cos(angle),-.432,height+.027*math.sin(angle)),
+                                     .010, dial_print, root=root, flat=True)
+                    label.rotation_euler = (math.pi/2, 0, math.pi)
+                    flat_lettering_uv(label)
+                    vertices = label.data.vertices
+                    label.location.x += (min(v.co.x for v in vertices) + max(v.co.x for v in vertices))*.5
+                    label.location.z -= (min(v.co.y for v in vertices) + max(v.co.y for v in vertices))*.5
+                pivot = bpy.data.objects.new("SpeedometerNeedle", None)
+                bpy.context.collection.objects.link(pivot)
+                pivot.parent = root
+                pivot.location = (x,-.428,height)
+                angle = math.radians(-30)
+                needle_length = .040
+                pointer = box("Saav speedometer pointer",x+needle_length*.5*math.cos(angle),-.428,
+                              height+needle_length*.5*math.sin(angle),.003,.002,needle_length,PAINT_RED,.0005)
+                pointer.rotation_euler.y = math.pi/2-angle
+                pointer.parent = pivot
+                pointer.location -= pivot.location
+            else:
+                pointer = box("Saav dial pointer",x-.010,-.430,height-.003,.003,.002,radius*.65,
+                              PAINT_RED,.0005)
+                pointer.rotation_euler.y = -.86
     if key == "sport_sedan":
         carpet = material("BWM graphite carpet", (.038,.040,.042), 0,.93)
         cavity = box("BWM cabin cavity tool", 0,.174,.755, 1.445,1.598,1.077, carpet,.085)
@@ -1756,9 +1801,9 @@ def build(key, length, width, axles, color, belt, cabin):
         box("Teslo carpeted floor",0,.055,.305,1.42,2.16,.045,carpet,.016)
         box("Teslo dashboard",0,-.979,.876,1.54,.32,.153,DARK,.044)
         box("Teslo dashboard satin trim",0,-.807,.854,1.38,.025,.037,METAL,.010)
-        display = box("Teslo centre touchscreen",0,-.778,.870,.197,.038,.261,DARK,.011)
+        display = box("Teslo centre touchscreen",0,-.778,.870,.341,.038,.203,DARK,.011)
         display.rotation_euler.x = -.20
-        screen = box("Teslo screen glass",0,-.757,.871,.174,.017,.238,glass,.005)
+        screen = box("Teslo screen glass",0,-.757,.871,.317,.017,.177,glass,.005)
         screen.rotation_euler.x = display.rotation_euler.x
         box("Teslo centre console",0,-.248,.433,.237,.89,.220,DARK,.046)
         for x in (-.40,.40):
@@ -1774,7 +1819,7 @@ def build(key, length, width, axles, color, belt, cabin):
         rear_back.rotation_euler.x = -.16
         for x in (-.40,0,.40):
             box("Teslo rear headrest",x,1.088,.924,.228,.105,.116,leather,.029)
-        wheel_center = Vector((-.40,-.682,.952))
+        wheel_center = Vector((.40,-.503,.922))
         wheel_tilt = math.radians(-68)
         bpy.ops.mesh.primitive_torus_add(major_segments=40,minor_segments=12,
             major_radius=.132,minor_radius=.014,location=wheel_center,rotation=(wheel_tilt,0,0))
@@ -1784,9 +1829,14 @@ def build(key, length, width, axles, color, belt, cabin):
         rim.data.materials.append(RUBBER)
         for face in rim.data.polygons:
             face.use_smooth = True
-        hub = box("Teslo steering wheel hub",*wheel_center,.251,.057,.032,DARK,.010)
-        hub.rotation_euler.x = wheel_tilt
-        bar("Teslo steering column",wheel_center,(-.40,-.915,.849),.045,DARK)
+        hub = box("Teslo steering wheel hub",*wheel_center,.121,.046,.079,DARK,.018)
+        hub.rotation_euler.x = -.35
+        for direction in (math.radians(16), math.radians(164), math.radians(270)):
+            spoke_x, rise = math.cos(direction), math.sin(direction)
+            spoke_start = wheel_center + Vector((spoke_x*.041,-rise*.015,rise*.041))
+            spoke_end = wheel_center + Vector((spoke_x*.128,-rise*.052,rise*.128))
+            bar("Teslo steering spoke",spoke_start,spoke_end,.019,DARK)
+        bar("Teslo steering column",wheel_center,(.40,-.816,.824),.038,DARK)
         # Unwrap the final body triangles so the wheel opening bevels have UVs.
         bpy.context.view_layer.objects.active = body
         triangles = body.modifiers.new("Body export triangles", 'TRIANGULATE')

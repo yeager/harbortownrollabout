@@ -19,6 +19,19 @@ func check_prices() -> void:
 		printerr("Each service grille must have five louvres")
 		quit(1)
 		return
+	var faces: Array[Node] = game.find_children("Recessed meter surround", "Node3D", true, false)
+	if faces.size() != 8:
+		quit(1)
+		return
+	for face: Node3D in faces:
+		var panes := face.find_children("Fuel meter protective glass*", "MeshInstance3D", false, false)
+		if panes.size() != 2 or not panes.all(func(pane: MeshInstance3D) -> bool:
+			var finish := pane.material_override as StandardMaterial3D
+			return finish != null and finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA \
+				and pane.position.z < -.384 and pane.position.z > -.40):
+			printerr("Each pair of meter panes must be transparent and sit between the readout and frame")
+			quit(1)
+			return
 	for locale in ["sv", "de", "es", "fi", "fr", "nb", "en"]:
 		TranslationServer.set_locale(locale)
 		await process_frame

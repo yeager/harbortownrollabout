@@ -9,6 +9,7 @@ uniform float stiffness = 1.0;
 uniform bool linden_leaf = false;
 uniform float linden_veins : hint_range(0.0, 1.0) = 1.0;
 uniform bool spruce_needles = false;
+uniform float spruce_spring_growth : hint_range(0.0, 1.0) = 0.0;
 uniform bool use_leaf_silhouette = false;
 uniform float oak_veins : hint_range(0.0, 1.0) = 1.0;
 uniform float oak_canopy_variation : hint_range(0.0, 1.0) = 1.0;
@@ -67,6 +68,13 @@ void fragment() {
 		ALPHA = mix(1.0, outline, resolution);
 		ALBEDO *= mix(1.0, mix(.83, 1.30, shaft), resolution);
 		ROUGHNESS = mix(.88, mix(.93, .74, shaft), resolution);
+		// New growth starts at the end of each twig, with different lengths
+		// on neighbouring shoots. Keep the colour transition below the tip.
+		vec2 shoot_id = floor(atlas);
+		float maturity = fract(sin(dot(shoot_id, vec2(12.9898, 78.233))) * 43758.5453);
+		float green_tip = smoothstep(.66 + maturity * .17, .91, along) * spruce_spring_growth;
+		ALBEDO = mix(ALBEDO, ALBEDO * vec3(1.25, 1.24, .69) + vec3(.09, .12, .016), green_tip * .85);
+		ROUGHNESS = mix(ROUGHNESS, .90, green_tip);
 	}
 	if (use_leaf_silhouette) {
 		vec4 oak = texture(leaf_silhouette, UV2);

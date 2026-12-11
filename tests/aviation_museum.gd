@@ -197,6 +197,9 @@ func verify() -> void:
 		printerr("Visitor blocked between the map stop and the rear of the hangar at ", game.walker.position)
 		quit(1)
 		return
+	var town_map := game.get_node_or_null("TownMap") as Window
+	if town_map != null:
+		town_map.hide()
 	game.walker.rotation.y = 0.0
 	game.walking_velocity = Vector3.ZERO
 	Input.action_press("ui_up")
@@ -209,6 +212,29 @@ func verify() -> void:
 		printerr("Visitor blocked returning to the map stop at ", game.walker.position)
 		quit(1)
 		return
+	for edge in [-2.4, 2.4]:
+		var threshold := museum.to_global(Vector3(edge, 0, -9.65))
+		threshold.y = game._foot_height(threshold.x, threshold.z)
+		game.walker.position = threshold
+		game.walker.rotation.y = PI
+		game.walking_velocity = Vector3.ZERO
+		Input.action_press("ui_up")
+		for frame in 130:
+			game._walk(1.0 / 60.0)
+			if museum.to_local(game.walker.position).z >= -7.5:
+				break
+		Input.action_release("ui_up")
+		if museum.to_local(game.walker.position).z < -7.5 or not game._on_foot_clear(game.walker.position):
+			printerr("Walking past the inside of the museum jamb was blocked on side ", edge)
+			quit(1)
+			return
+	var jamb := museum.to_global(Vector3(2.95, 0, -8.7))
+	jamb.y = game._foot_height(jamb.x, jamb.z)
+	if game._on_foot_clear(jamb):
+		printerr("The wall beside the museum opening must remain solid")
+		quit(1)
+		return
+	print("Visitors can pass along both sides of the museum doorway with the jamb still solid.")
 	var parking: MeshInstance3D = museum.get_node("Museum visitor parking")
 	var visitor_start := parking.position + Vector3(-4.8, 0, 1.8)
 	for side in [-1, 1]:
@@ -232,6 +258,17 @@ func verify() -> void:
 				printerr("Visitor blocked on the outdoor route towards ", waypoint, " at ", game.walker.position)
 				quit(1)
 				return
+	for title in ["Douglas DC-3", "Viggen", "Draken"]:
+		var plaque: Label3D = signs[labels.find(title)]
+		var route_x := -30.0 if title == "Douglas DC-3" else 34.3 if title == "Draken" else 30.0
+		var point := museum.to_global(Vector3(route_x, 0, plaque.position.z - 2.8))
+		point.y = game._foot_height(point.x, point.z)
+		var eye := point + Vector3.UP * 1.65
+		if not game._on_foot_clear(point) or plaque.global_basis.z.dot(eye - plaque.global_position) <= 0.0:
+			printerr("Visitors cannot approach the front of the outside plaque for ", title)
+			quit(1)
+			return
+	print("The three outdoor labels face clear visitor positions on their approach side.")
 	print("Visitors can walk from the marked visitor parking to both outdoor display pads.")
 	print("Minimum walking clearance under a suspended exhibit: %.2f m" % minimum_suspended_clearance)
 	print("Ten exhibits, separation between aircraft parts, suspension cables and the walking route through the main hangar passed.")

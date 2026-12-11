@@ -293,7 +293,9 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 			fail("Expected the only street suggestion to offer house numbers without automatic routing for " + query)
 			return
 	var station_number: int = picker.streets["Station Avenue"][0].number
-	for query in ["Statoinsallén %d" % station_number, "%d Stationsalln" % station_number]:
+	for query in ["Statoinsallén %d" % station_number, "%d Stationsalln" % station_number,
+			"Statoinsalle\u0301n %d" % station_number,
+			"\u00a0Statoinsallén\u202f%d\u00a0" % station_number]:
 		search.text = query
 		search.text_changed.emit(query)
 		if street.item_count != 2 or street.get_item_metadata(1) != "Station Avenue" \
@@ -306,7 +308,7 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 	if street.item_count != 1 or not go.disabled:
 		fail("Address suggestions must never replace a mistyped or unknown house number")
 		return
-	for query in ["Stationsallé", "stationsalle", "  Stationsallén  "]:
+	for query in ["Stationsallé", "stationsalle", "  Stationsallén  ", "\u202fStationsallén\u00a0"]:
 		search.text = query
 		search.text_changed.emit(query)
 		if street.item_count != 2 or street.get_item_text(1) != "Stationsallén":
@@ -322,6 +324,20 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 	search.text_changed.emit(search.text)
 	if street.item_count != 1 or not go.disabled:
 		fail("The Finnish picker must filter by localized street names")
+		return
+	for query in ["Aseman puistoktu", "Aseman puisotkatu"]:
+		search.text = query
+		search.text_changed.emit(query)
+		if street.item_count != 2 or street.get_item_metadata(1) != "Station Avenue" \
+				or street.selected != 1 or number.selected != 0 or not go.disabled:
+			fail("Expected a Finnish street suggestion without automatic routing for " + query)
+			return
+	var finnish_address := "Aseman puistoktu\u202f%d" % station_number
+	search.text = finnish_address
+	search.text_changed.emit(finnish_address)
+	if street.item_count != 2 or street.get_item_metadata(1) != "Station Avenue" \
+			or number.get_item_text(number.selected) != str(station_number) or go.disabled:
+		fail("Expected the Finnish typo to preserve the house number")
 		return
 	TranslationServer.set_locale("nb")
 	for query in ["Stasjonsalléen", "STASJONSALLÉEN", "stasjonsalléen"]:
@@ -354,7 +370,9 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 		var address_caption := TranslationServer.translate("{number} {street}").format({
 			"street": translated_street, "number": foundation_address,
 		})
-		for query in [address_caption, address_caption.replace(" ", "").replace(",", "")]:
+		for query in [address_caption, address_caption.replace(" ", "").replace(",", ""),
+				"  " + address_caption.replace(" ", "   ") + "  ",
+				"\u00a0" + address_caption.replace(" ", "\u202f") + "\u00a0"]:
 			search.text = query
 			search.text_changed.emit(query)
 			if street.item_count != 2 or street.get_item_metadata(1) != "Station Avenue" or number.selected <= 0 or number.get_item_text(number.selected) != str(foundation_address) or go.disabled:
@@ -404,6 +422,18 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 	if go.disabled:
 		fail("Selecting an address did not enable navigation")
 		return
+	var zoom_chart := map.find_child("TownMapChart", true, false)
+	var zoom_in := map.find_child("MapZoomIn", true, false) as Button
+	var unzoomed_width: float = zoom_chart._aerial_rect().size.x
+	zoom_in.pressed.emit()
+	zoom_in.pressed.emit()
+	assert(zoom_chart.zoom_level == 2 and zoom_in.disabled)
+	assert(is_equal_approx(zoom_chart._aerial_rect().size.x, unzoomed_width * 2.0))
+	var map_before_drag: Vector2 = zoom_chart.plot(Vector2.ZERO)
+	var drag := InputEventScreenDrag.new()
+	drag.relative = Vector2(220, 0)
+	zoom_chart._gui_input(drag)
+	assert(not zoom_chart.plot(Vector2.ZERO).is_equal_approx(map_before_drag))
 	go.pressed.emit()
 	var villa_x: float = game.suburban_villas.LOTS[0]
 	var target := Vector3(villa_x, game._surface_height(villa_x,-54.0), -54.0)
@@ -437,6 +467,14 @@ func check_map_and_locales(game: Node, names: Dictionary, street_labels: Array[L
 	street = picker.get_node("AddressStreet")
 	number = picker.get_node("AddressNumber")
 	var chart := map.find_child("TownMapChart", true, false)
+	game.map_button.pressed.emit()
+	await process_frame
+	assert(chart.zoom_level == 2 and game.town_map_zoom == 2)
+	var zoom_out := map.find_child("MapZoomOut", true, false) as Button
+	zoom_out.pressed.emit()
+	zoom_out.pressed.emit()
+	assert(chart.zoom_level == 0 and zoom_out.disabled)
+	map.hide()
 	var bounds: Rect2 = chart.MAP_BOUNDS
 	if chart.aerial_texture == null:
 		fail("The town map must load the aerial image")

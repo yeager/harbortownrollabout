@@ -15,6 +15,10 @@ var large: Node3D
 var small: Node3D
 var large_parts: Array[Node] = []
 var small_drums: Array[Node] = []
+var roller_speed: Label3D
+var roller_progress_display: Label3D
+var tandem_speed: Label3D
+var tandem_progress: Label3D
 var roller_work_lights: Array[SpotLight3D] = []
 var drum_finishes: Array[ShaderMaterial] = []
 var roller_lamp_finish: StandardMaterial3D
@@ -113,6 +117,8 @@ func build(town: Node3D) -> void:
 	city._fit_occupant_glazing(large,"* glazing*","Glass reflection")
 	fit_roller_driver(large, "Road roller steering hub", .174)
 	fit_roller_driver(small, "Steering wheel hub", .175)
+	_build_roller_readouts()
+	_build_tandem_readouts()
 	bounds_index = city.building_bounds.size()
 	city.building_bounds.append(AABB())
 	city.building_bounds.append(AABB())
@@ -243,6 +249,48 @@ func roller_wheel_angles() -> PackedFloat64Array:
 		angles.append(axle.rotation.x)
 	return angles
 
+func _build_roller_readouts() -> void:
+	var display := large.find_child("Road roller display active area", true, false) as MeshInstance3D
+	for decoration: MeshInstance3D in large.find_children("Display *", "MeshInstance3D", true, false):
+		if not decoration.name.begins_with("Display soft key"):
+			decoration.hide()
+	roller_speed = _roller_readout(display, .013, .00038, Color("#e5f8ee"))
+	roller_progress_display = _roller_readout(display, -.013, .00035, Color("#ffe39a"))
+
+func _roller_readout(display: MeshInstance3D, row: float, size: float, tint: Color) -> Label3D:
+	var surface := display.get_aabb()
+	var center := surface.get_center()
+	var at := Vector3(center.x, surface.end.y + .001, center.z + row)
+	var readout: Label3D = city._station_sign("", at, size, tint, PI, display)
+	readout.rotation.x = -PI * .5
+	readout.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return readout
+
+func _show_roller_readouts(speed_label: Label3D, progress_label: Label3D, speed: float, progress: float) -> void:
+	var speed_text := tr("%d km/h") % roundi(speed * 3.6)
+	var progress_text := "%d%%" % floori(progress * 100.0)
+	if speed_label.text != speed_text:
+		speed_label.text = speed_text
+	if progress_label.text != progress_text:
+		progress_label.text = progress_text
+
+func _build_tandem_readouts() -> void:
+	# Place the instrument ahead of the wheel so its rim does not cover the digits.
+	for pattern in ["Dashboard *", "Tandem LCD*"]:
+		for part: MeshInstance3D in small.find_children(pattern, "MeshInstance3D", true, false):
+			part.position.z += .14
+	var display := small.find_child("Dashboard status display", true, false) as MeshInstance3D
+	display.material_override = city._material(Color("#18272a"), .78)
+	for decoration: MeshInstance3D in small.find_children("Tandem LCD*", "MeshInstance3D", true, false):
+		if not decoration.name.begins_with("Tandem LCD soft key"):
+			decoration.hide()
+	tandem_speed = _roller_readout(display, .011, .00032, Color("#e5f8ee"))
+	tandem_progress = _roller_readout(display, -.012, .00030, Color("#ffe39a"))
+
+func _update_roller_readouts(large_speed: float, small_speed: float) -> void:
+	_show_roller_readouts(roller_speed, roller_progress_display, large_speed, base_pass / LENGTH)
+	_show_roller_readouts(tandem_speed, tandem_progress, small_speed, (edge_pass + other_edge_pass) / (2.0 * LENGTH))
+
 func restore(length: float, complete: bool, passes := PackedFloat64Array(), wheel_angles := PackedFloat64Array()) -> void:
 	laid = clampf(length,0,LENGTH)
 	large_approach = 1.0 if complete else 0.0
@@ -267,6 +315,7 @@ func restore(length: float, complete: bool, passes := PackedFloat64Array(), whee
 		var axle := axles[index] as Node3D
 		axle.rotation.x = wrapf(wheel_angles[index], -PI, PI) if valid_angles else 0.0
 	_display_surface()
+	_update_roller_readouts(0.0, 0.0)
 	update_work_lights(maxf(city.last_night, 0.0))
 
 func stage() -> int:
@@ -335,6 +384,9 @@ func advance(delta: float) -> void:
 	for axle: Node3D in small_drums:
 		_roll_axle(axle,old_small,small.transform,.415)
 	_display_surface()
+	var speed_scale := 1.0 / delta if delta > 0.0 and stage() < 2 else 0.0
+	_update_roller_readouts(large.position.distance_to(old_large.origin) * speed_scale,
+		small.position.distance_to(old_small.origin) * speed_scale)
 	if stage() == 2:
 		update_work_lights(0.0)
 		city._finish_paving_job()
@@ -353,8 +405,8 @@ func _pose_crew() -> void:
 	small.position = Vector3(lerpf(-5.0,-.97,small_approach)+edge_pass+sin(turn)*1.17-other_edge_pass-exit_offset,
 		0,lerpf(-3.0,-1.14,small_approach)+(1.0-cos(turn))*1.14)
 	small.rotation.y = PI*.5-turn
-	city.building_bounds[bounds_index] = _bounds(large,large.position,Vector3(2.7,3.4,5.1))
-	city.building_bounds[bounds_index+1] = _bounds(small,small.position,Vector3(1.45,2.9,3.1))
+	city.replace_building_bound(bounds_index, _bounds(large,large.position,Vector3(2.7,3.4,5.1)))
+	city.replace_building_bound(bounds_index+1, _bounds(small,small.position,Vector3(1.45,2.9,3.1)))
 
 func _bounds(machine: Node3D, at: Vector3, dimensions: Vector3) -> AABB:
 	var pose := Transform3D(machine.basis,to_global(at))
@@ -382,5 +434,7 @@ func _display_surface() -> void:
 	var asphalt_top := center.position.y + center.get_aabb().end.y
 	var paved_lane := AABB(Vector3(0,0,-WIDTH*.5), Vector3(LENGTH,asphalt_top,WIDTH))
 	var complete := stage() == 2
-	city.driving_surfaces[road_surface_index] = global_transform * paved_lane if complete else AABB(gravel_surface.position, Vector3.ZERO)
+	# Keep the reserved index stable while the original gravel supports the unfinished lane.
+	city.replace_driving_surface(road_surface_index,
+		global_transform * paved_lane if complete else AABB(gravel_surface.position, Vector3.ZERO))
 	work_cones.visible = not complete

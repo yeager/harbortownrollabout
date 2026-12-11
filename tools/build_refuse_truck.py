@@ -195,6 +195,8 @@ def open_cab_panel(panel, location, dimensions, tilt=0):
     bpy.data.objects.remove(opening, do_unlink=True)
 
 
+# Join the lower passenger compartment to the glazed openings while retaining the outer skin.
+open_cab_panel(cab, (0,-3.022,2.127), (1.90,1.455,1.238))
 open_cab_panel(cab, (0,-3.15,2.57), (2.00,1.75,.83), -.09)
 # Side openings meet the cabin cavity while leaving the corner pillars solid.
 for side in (-1,1):
@@ -590,6 +592,15 @@ if unmapped:
     bpy.ops.uv.smart_project(island_margin=.015)
     bpy.ops.object.mode_set(mode="OBJECT")
 
+# Weld tiny Boolean seams and unwrap the newly exposed inner sheet metal.
+import bmesh
+cab_mesh = bmesh.new()
+cab_mesh.from_mesh(cab.data)
+bmesh.ops.remove_doubles(cab_mesh, verts=list(cab_mesh.verts), dist=.00005)
+bmesh.ops.dissolve_degenerate(cab_mesh, edges=list(cab_mesh.edges), dist=.00005)
+cab_mesh.to_mesh(cab.data)
+cab_mesh.free()
+v.unwrap_ambulance_cab_shell(cab)
 v.export_vehicle(root,"refuse_truck.glb")
 if os.getenv("TRUCK_PORTRAIT"):
     scene=bpy.context.scene

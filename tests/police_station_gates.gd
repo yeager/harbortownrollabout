@@ -81,7 +81,7 @@ func verify() -> void:
 			return
 	game.time_mode = original_time
 	game._update_daylight(0)
-	var motorcycle := yard.get_node("PoliceMotorcycle") as Node3D
+	var motorcycle := game.parked_cars[game.POLICE_MOTORCYCLE].get_node("PoliceMotorcycle") as Node3D
 	var asphalt := yard.get_node("Police yard asphalt") as MeshInstance3D
 	var asphalt_bounds := asphalt.global_transform * asphalt.get_aabb()
 	var stand_feet := motorcycle.find_children("Central stand foot*", "MeshInstance3D", true, false)
@@ -136,7 +136,7 @@ func verify() -> void:
 	var displayed_models: Array[String] = []
 	for index in parking_spaces.size():
 		var vehicle_name := parking_spaces[index]
-		var vehicle := yard.get_node(vehicle_name) as Node3D
+		var vehicle := motorcycle if vehicle_name == "PoliceMotorcycle" else yard.get_node(vehicle_name) as Node3D
 		if vehicle.scene_file_path.is_empty() or displayed_models.has(vehicle.scene_file_path):
 			fail("Each display bay must contain a distinct vehicle model: %s" % vehicle_name)
 			return
@@ -206,6 +206,9 @@ func verify() -> void:
 	var original_rear: float = game.rear_reach
 	var original_size: Vector2 = game.player_half_size
 	for vehicle in game.parked_footprints.size():
+		# The motorcycle starts in its dedicated yard bay, checked above.
+		if vehicle == game.POLICE_MOTORCYCLE:
+			continue
 		var footprint: Rect2 = game.parked_footprints[vehicle]
 		game.vehicle_index = vehicle
 		game.front_reach = -footprint.position.y
@@ -547,8 +550,106 @@ func check_vehicle_gate(game, yard: Node3D, vehicle_gate: Node3D, vehicle_center
 	print("The gate opened in time for the patrol car's turning approach from the boulevard.")
 
 	print("The patrol car reversed from the street into the bay, parked, and pulled out through the gate.")
+	if not check_motorcycle(game, yard, vehicle_gate, vehicle_center):
+		return
 	print("Police station gates passed walking clearance, access from both sides, physics and reclosure.")
 	game._finish_quit(false)
+
+func check_motorcycle(game, yard: Node3D, gate: Node3D, gate_center: Vector3) -> bool:
+	game.vehicle_index = 0
+	game._start_game()
+	game.traffic_data.clear()
+	game._change_seat()
+	var index: int = game.POLICE_MOTORCYCLE
+	var bike: Node3D = game.parked_cars[index]
+	var near := bike.to_global(game._road_entry_offset(index, Vector3.LEFT) + Vector3.LEFT * .45)
+	near.y = game._foot_height(near.x, near.z)
+	game.walker.position = near
+	game._change_seat()
+	if game.vehicle_index != index or game.walker.visible or bike.visible:
+		fail("The rider could not mount the police motorcycle from its bay")
+		return false
+	if game.player_wheels.size() != 2 or not game.moped_pose.visible:
+		fail("The police motorcycle needs two rolling wheels and a rider pose")
+		return false
+	game.lights_on = false
+	game._toggle_lights()
+	game._update_emergency_lights()
+	if not game.lights_on or game.blue_light_meshes.is_empty() or game.red_light_meshes.is_empty():
+		fail("The police motorcycle warning lights are not connected")
+		return false
+	game.sound_on = false
+	game._toggle_sound()
+	var police_siren: AudioStream = game.vehicle_audio.loop("res://audio/siren_police.wav")
+	if not game.siren_player.playing or game.siren_player.stream != police_siren:
+		fail("The police motorcycle must use the police siren")
+		return false
+	game._toggle_sound()
+	var gate_local := yard.to_local(gate_center)
+	var exit_points := [
+		yard.to_global(Vector3(gate_local.x, 0, -6.25)),
+		yard.to_global(Vector3(gate_local.x, 0, gate_local.z + 2.5)),
+	]
+	var waypoint := 0
+	Input.action_press("ui_up", .25)
+	for frame in 900:
+		var offset: Vector3 = exit_points[waypoint] - game.ambulance.position
+		offset.y = 0
+		if offset.length() < .75:
+			waypoint += 1
+			if waypoint == exit_points.size():
+				break
+			offset = exit_points[waypoint] - game.ambulance.position
+			offset.y = 0
+		var forward: Vector3 = -game.ambulance.global_basis.z
+		game.mouse_steering = clampf(-forward.signed_angle_to(offset, Vector3.UP) * 2.5, -1.0, 1.0)
+		drive_frame(game)
+	Input.action_release("ui_up")
+	game.mouse_steering = 0.0
+	if waypoint != exit_points.size() or gate.global_position.is_equal_approx(gate_center):
+		fail("The motorcycle must ride from its bay through the vehicle gate: %s, waypoint %d" % [yard.to_local(game.ambulance.position), waypoint])
+		return false
+	game.speed = 0.0
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	var motor := game.ambulance.get_meta("motor_player") as AudioStreamPlayer3D
+	var motorcycle_stream := motor.stream
+	if not motor.playing or motorcycle_stream != game.vehicle_audio.loop("res://audio/police_motorcycle_engine.wav"):
+		fail("The motorcycle must have its own engine audible before dismounting")
+		return false
+	game._change_seat()
+	if motor.playing:
+		fail("The player motor must stop immediately on dismounting")
+		return false
+	if not game.walker.visible or not bike.visible:
+		fail("The rider could not dismount the police motorcycle")
+		return false
+	print("Police motorcycle passed mounting, riding, warning lights, gate access and dismounting.")
+	game._change_seat()
+	game.vehicle_audio.update(game, 1.0 / 60.0)
+	if game.walker.visible or not motor.playing or motor.stream != motorcycle_stream:
+		fail("The same engine must idle on the first audio update after immediate remounting")
+		return false
+	game.phone.open_button.pressed.emit()
+	if not game.phone.take_job.visible:
+		fail("The motorcycle rider should be offered a patrol job")
+		return false
+	game.phone.take_job.pressed.emit()
+	var starting_coins: int = game.wallet
+	for stop: int in [0, 2, 1]:
+		var expected: Vector3 = game.TARGETS[stop]
+		var destination: Vector3 = game._mission_destination()
+		if game.phone.current_job != game.MOTORCYCLE_PATROL_TASKS[stop] \
+				or game.phone.vehicle_action != game.phone.Action.INSPECT \
+				or not Vector2(destination.x, destination.z).is_equal_approx(Vector2(expected.x, expected.z)):
+			fail("The patrol dispatch, action and destination must agree at stop %d" % stop)
+			return false
+		game.ambulance.position = destination
+		game._help_at_target()
+	if game.mode != "complete" or game.wallet != starting_coins + 30:
+		fail("Completing all three motorcycle inspections must finish the patrol and pay once per stop")
+		return false
+	print("The motorcycle patrol dispatched all three inspections and paid out 30 coins.")
+	return true
 
 func check_fence_perimeter(yard: Node3D) -> bool:
 	var panels := yard.find_children("Vertical steel bars", "MultiMeshInstance3D", true, false)

@@ -76,6 +76,18 @@ func verify() -> void:
 	game._on_vehicle_selected(game.PAVER)
 	game._start_game()
 	var site = game.paving
+	game._change_seat()
+	if not game.walker.visible:
+		fail("Could not reach the asphalt paver on foot")
+		return
+	game._change_mission_vehicle(3)
+	game.free_drive = true
+	game._change_seat()
+	if game.walker.visible or game.free_drive or game.vehicle_index != game.PAVER \
+			or game.phone.current_job != site.TASKS[0] or not game.mission_marker.visible:
+		fail("Boarding the asphalt paver from free exploration must start its paving task")
+		return
+	await process_frame
 	for roller: Node3D in [site.large,site.small]:
 		var roller_driver := roller.get_node("Driver") as Node3D
 		var hub_name := "Road roller steering hub" if roller == site.large else "Steering wheel hub"
@@ -444,7 +456,7 @@ func verify() -> void:
 	var before: Vector3 = site.large.position
 	if not advance_and_check_roller_wheels(site, .13):
 		return
-	if not site.large.position.is_equal_approx(before):
+	if not site.large.position.is_equal_approx(before) or site.roller_speed.text != game.tr("%d km/h") % 0:
 		fail("The large roller advanced into a person")
 		return
 	game.walker.hide()
@@ -537,6 +549,9 @@ func verify() -> void:
 			or not is_equal_approx(small_drum.rotation.x, blocked_drum_angle):
 		fail("Blocking the tandem roller during the turn must hold its pose, drums and progress")
 		return
+	if site.tandem_speed.text != game.tr("%d km/h") % 0 or site.tandem_progress.text != "50%":
+		fail("The blocked tandem roller must show zero speed and hold its displayed progress")
+		return
 	if not site.roller_work_lights.all(func(lamp: SpotLight3D): return lamp.visible and lamp.light_energy > 0.0):
 		fail("The work lights must stay on when compaction stops for a pedestrian at night")
 		return
@@ -569,6 +584,12 @@ func verify() -> void:
 			return
 		if site.stage() == 2:
 			break
+	if site.roller_speed.text != game.tr("%d km/h") % 0 or site.roller_progress_display.text != "100%":
+		fail("The large roller must retain 100% main pass progress after parking")
+		return
+	if site.tandem_speed.text != game.tr("%d km/h") % 0 or site.tandem_progress.text != "100%":
+		fail("The completed tandem roller must show zero speed and 100% progress")
+		return
 	if site.stage() != 2 or site.base_pass < site.LENGTH or site.edge_pass < site.LENGTH or site.other_edge_pass < site.LENGTH:
 		fail("Both rollers did not finish their passes")
 		return
@@ -627,8 +648,11 @@ func verify() -> void:
 		return
 	var speeds: Array[float] = []
 	game.mouse_brake = true
+	# Sample west of the container truck's parking bay so the comparison
+	# measures braking grip without triggering obstacle assistance.
+	var braking_sample: Vector3 = road_sample + Vector3.LEFT * 5.0
 	for offset in [0.0, 2.5]:
-		var stop: Vector3 = road_sample + Vector3.BACK * offset
+		var stop: Vector3 = braking_sample + Vector3.BACK * offset
 		stop.y = game._surface_height(stop.x, stop.z)
 		game.ambulance.global_position = stop
 		game.speed = 4.0

@@ -13,13 +13,16 @@ func run() -> void:
 	var step := 1.0 / 60.0
 	var threshold: float = game.JOB_CALL_DELAY
 	var start_position: Vector3 = game.ambulance.global_position
-	var star := Label3D.new()
-	game.add_child(star)
+	var star: Label3D = game.star_markers["main_street"]
 	star.global_position = start_position + Vector3.UP * 1.35
-	game.star_markers["job-call-test"] = star
 	game.job_call_driving_time = threshold - 0.01
 	game._process(step)
-	assert("job-call-test" in game.collected_stars)
+	assert("main_street" in game.collected_stars)
+	assert(game.phone.star_album.get_node("main_street").text == "★")
+	assert(game.wallet_label.text.begins_with(game._format_points(game.POINTS_PER_STAR)))
+	var progress := ConfigFile.new()
+	assert(progress.load(game.SETTINGS_PATH) == OK)
+	assert("main_street" in progress.get_value(game._profile_section(), "stars", []))
 	assert(not game.job_call_offered and game.job_call_driving_time == 0.0)
 	game.phone.job_ringtone.play()
 	assert(game.phone.job_ringtone.playing)

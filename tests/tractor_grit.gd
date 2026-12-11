@@ -13,6 +13,16 @@ func check() -> void:
 	game._on_vehicle_selected(game.FARM_TRACTOR)
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	assert(game.phone.current_job == game.SCHOOL_PLOUGH_JOB and not game.phone.take_job.visible)
+	assert(game.route_arrows[0].visible)
+	game.phone.take_job.pressed.emit()
+	assert(game.free_drive and game.phone.current_job == game.SCHOOL_PLOUGH_JOB)
+	game.practice_active = true
+	game.ambulance.position = game.PRACTICE_START
+	game._refresh_ui()
+	assert(game.phone.take_job.visible)
+	game.phone.take_job.pressed.emit()
+	assert(not game.practice_active and game.free_drive and game.phone.current_job == game.SCHOOL_PLOUGH_JOB)
 	game.traffic_data.clear()
 	game.allow_red_lights = true
 	game.gentle_driving = false
@@ -84,6 +94,27 @@ func check() -> void:
 	game.mouse_brake = false
 	game.brake_held = false
 	print("Tractor reversed without spreading grit.")
+	var school_start: float = game.school_plough_flags[0].position.x - 4.0
+	game.ambulance.position = Vector3(school_start, game._surface_height(school_start, 2.35), 2.35)
+	game.ambulance.rotation.y = -PI * .5
+	game.speed = 0.0
+	Input.action_press("ui_up", .50)
+	for frame in 500:
+		game._drive(1.0 / 60.0)
+		game._update_school_plough()
+		if game.school_plough_open:
+			break
+	Input.action_release("ui_up")
+	assert(game.school_plough_open and game.message == "The road to school is clear!")
+	assert(game.phone.current_job.is_empty() and not game.route_arrows[0].visible)
+	assert(game.phone.take_job.visible)
+	print("The tractor cleared all eight snow markers and the phone removed the completed instruction.")
+	var first_marker: Label3D = game.school_plough_flags[0]
+	game.ground_work.refill_snow(Rect2(first_marker.position.x - 1.0, 1.6, 2.0, 1.5))
+	game._update_school_plough()
+	game._refresh_status()
+	assert(not game.school_plough_open and first_marker.text == "❄")
+	assert(game.phone.current_job == game.SCHOOL_PLOUGH_JOB)
 	game.ground_work.has_gritted = true
 	game.mode = "menu"
 	game._on_vehicle_selected(game.QUATTRO)

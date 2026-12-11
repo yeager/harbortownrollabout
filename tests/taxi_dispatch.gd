@@ -4,6 +4,68 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_fare")
 
+func check_seated_fare(game: Node3D, expected_scale: float) -> void:
+	var group := game.vehicle_model.get_node_or_null("TaxiFareOccupant") as Node3D
+	assert(group and group.is_visible_in_tree() and group.get_child_count() == 1)
+	var rider := group.get_child(0) as Node3D
+	assert(is_equal_approx(rider.scale.x, expected_scale))
+	var cabin := game.ambulance as Node3D
+	var hip := cabin.to_local(rider.to_global(Vector3(0, .66, 0)))
+	assert(hip.x > .25 and hip.z > .80)
+	var nearest := INF
+	var front_back := INF
+	var seats: Array[Node] = game.vehicle_model.find_children("Seat cushion*", "MeshInstance3D", true, false)
+	seats.append_array(game.vehicle_model.find_children("Contoured seat back*", "MeshInstance3D", true, false))
+	for part: MeshInstance3D in seats:
+		var bounds := (cabin.global_transform.affine_inverse() * part.global_transform) * part.get_aabb()
+		var top := bounds.get_center()
+		top.y = bounds.end.y
+		if String(part.name).begins_with("Seat cushion"):
+			if hip.z >= bounds.position.z and hip.z <= bounds.end.z:
+				nearest = minf(nearest, Vector2(top.x - hip.x, top.y - hip.y).length())
+		elif bounds.get_center().z < hip.z and absf(bounds.get_center().x - hip.x) < .20:
+			for leg: MeshInstance3D in rider.find_children("Bent trouser leg", "MeshInstance3D", true, false):
+				var leg_bounds := (cabin.global_transform.affine_inverse() * leg.global_transform) * leg.get_aabb()
+				front_back = minf(front_back, leg_bounds.position.z - bounds.end.z)
+	assert(nearest < .02, "Taxi fare must sit on the rear cushion")
+	assert(not is_inf(front_back) and front_back > .25, "Taxi fare's legs must clear the front seat")
+
+	check_fare_headroom(cabin, game.vehicle_model, rider)
+
+
+func check_fare_headroom(cabin: Node3D, model: Node3D, rider: Node3D) -> void:
+	var to_cabin := cabin.global_transform.affine_inverse()
+	var face := rider.get_node("Face") as MeshInstance3D
+	var head := (to_cabin * face.global_transform) * face.get_aabb()
+	var hair := rider.get_node_or_null("Hair") as MeshInstance3D
+	if hair and hair.is_visible_in_tree():
+		head = head.merge((to_cabin * hair.global_transform) * hair.get_aabb())
+	var roof := model.find_child("Roof and cabin", true, false) as MeshInstance3D
+	assert(roof, "Taxi roof mesh is missing")
+	var to_roof := roof.global_transform.affine_inverse() * cabin.global_transform
+	var to_cabin_from_roof := to_roof.affine_inverse()
+	var faces := roof.mesh.get_faces()
+	var minimum := INF
+	var hit_count := 0
+	for x in [.15, .5, .85]:
+		for z in [.15, .5, .85]:
+			var sample := head.position + head.size * Vector3(x, .5, z)
+			var start := to_roof * sample
+			var finish := to_roof * Vector3(sample.x, head.end.y + .5, sample.z)
+			var clearance := INF
+			for i in range(0, faces.size(), 3):
+				var hit: Variant = Geometry3D.segment_intersects_triangle(start, finish,
+					faces[i], faces[i + 1], faces[i + 2])
+				if hit != null:
+					clearance = minf(clearance, (to_cabin_from_roof * hit).y - head.end.y)
+			if not is_inf(clearance):
+				hit_count += 1
+				minimum = minf(minimum, clearance)
+	assert(hit_count == 9 and minimum > .01,
+		"Taxi fare headroom: %d/9 roof hits, minimum %.3f m" % [hit_count, minimum])
+	print("Taxi fare headroom: %d/9 roof hits, minimum %.3f m" % [hit_count, minimum])
+
+
 func check_fare() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -37,6 +99,24 @@ func check_fare() -> void:
 			quit(1)
 			return
 	game.phone.toggle()
+	var pickup: Vector3 = game._mission_destination()
+	var passenger_position: Vector3 = game.passenger.position
+	assert(game.passenger.visible and game._vehicle_payload() == 0.0)
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	# Keep the saved curbside pose clear so traffic recovery cannot move the taxi.
+	game.traffic_data.clear()
+	var resume := game.find_child("ResumeCheckpoint", true, false) as Button
+	assert(resume != null and resume.visible)
+	resume.pressed.emit()
+	assert(game.passenger.visible and game.passenger.position.is_equal_approx(passenger_position))
+	assert(game._vehicle_payload() == 0.0 and game._mission_destination() == pickup)
+	assert(game.wallet == initial_wallet and game.taxi_roof_diffuser.emission_enabled)
+	assert(game._at_target(), "Restored taxi must be able to pick up at the saved stop: %s vs %s" % [game.ambulance.position, pickup])
+	print("Taxi resumed at the pickup with its passenger still waiting and no fare paid.")
 	help_key.keycode = KEY_SPACE
 	game._unhandled_key_input(help_key)
 	if game._vehicle_payload() != 75.0:
@@ -44,6 +124,7 @@ func check_fare() -> void:
 		quit(1)
 		return
 	assert(not game.taxi_roof_diffuser.emission_enabled)
+	check_seated_fare(game, .42)
 	var dropoff: Vector3 = game._mission_destination()
 
 	game.queue_free()
@@ -51,6 +132,7 @@ func check_fare() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._resume_road_checkpoint()
+	check_seated_fare(game, .42)
 	assert(not game.taxi_roof_diffuser.emission_enabled)
 	if not game.cockpit_view:
 		printerr("Taxi did not restore the driver view")
@@ -126,6 +208,7 @@ func check_fare() -> void:
 	help_key.keycode = KEY_INSERT
 	game._unhandled_key_input(help_key)
 	assert(game.taxi_roof_diffuser.emission_enabled)
+	assert(not game.vehicle_model.get_node("TaxiFareOccupant").visible)
 	if game.wallet != initial_wallet + 15:
 		printerr("Saved Insert binding did not complete the fare")
 		quit(1)
@@ -139,6 +222,7 @@ func check_fare() -> void:
 		game.ambulance.position = game._mission_destination()
 		game._help_at_target()
 		if expected_load > 0.0:
+			check_seated_fare(game, .36)
 			game.ambulance.rotation.y = -PI * .5
 			game._update_route_arrows()
 			var school_arrows := 0
@@ -182,5 +266,5 @@ func check_fare() -> void:
 		printerr("The completed taxi rotation did not return to the first pickup")
 		quit(1)
 		return
-	print("Taxi resumed the correct fare and completed the five-fare rotation with five receipts.")
+	print("Taxi resumed the correct fare and completed the five-fare rotation with seated adult and pupil checks.")
 	game._finish_quit(false)

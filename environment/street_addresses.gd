@@ -111,10 +111,19 @@ func _corner(center: Vector2, quadrant: Vector2, avenue: String, side_street: St
 		# Grass between the east workshop driveway and the Parkgatan sidewalk.
 		position_2d = Vector2(42.15, -40.05)
 	elif center == Vector2(102, -48) and quadrant == Vector2(1, 1):
-		position_2d = Vector2(109.9, -42.1)
+		position_2d = Vector2(109.9, -41.90)
 	elif center == Vector2(102, 60) and quadrant == Vector2(1, -1):
 		position_2d = Vector2(123.0, city.SOUTH_QUAY_WALK_EDGE - .35)
-	var at := Vector3(position_2d.x, city._surface_height(position_2d.x, position_2d.y), position_2d.y)
+	var base: float = city._surface_height(position_2d.x, position_2d.y)
+	var inside_x: bool = (center.x == city.tram.WEST and quadrant.x > 0) or (center.x == city.tram.EAST and quadrant.x < 0)
+	var inside_z: bool = (center.y == city.tram.NORTH and quadrant.y > 0) or (center.y == city.tram.SOUTH and quadrant.y < 0)
+	if inside_x and inside_z:
+		var radius: float = city.tram.RADIUS - city.TRAM_AVENUE_HALF - .40
+		var arc_center: Vector2 = center + quadrant * city.tram.RADIUS
+		var radial := Vector2(quadrant.x * .35, quadrant.y * .936).normalized()
+		position_2d = arc_center - radial * radius
+		base = city.tram.CURVED_WALK_TOP
+	var at := Vector3(position_2d.x, base, position_2d.y)
 	var post := Node3D.new()
 	post.name = "StreetCorner"
 	post.add_to_group("town_street_corners")

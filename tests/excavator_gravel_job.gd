@@ -10,6 +10,17 @@ func check_job() -> void:
 	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	if "--reach-only" in OS.get_cmdline_user_args():
+		if check_bucket_reach(game):
+			game._finish_quit(false)
+		else:
+			quit(1)
+		return
+	var stockpile: MeshInstance3D = game.excavation_sand.pile
+	var bucket_bounds: AABB = game.bucket_joint.global_transform * game._model_bounds(game.bucket_joint, game.bucket_joint)
+	assert(not bucket_bounds.intersects(stockpile.global_transform * stockpile.get_aabb()),
+		"The parked excavator bucket must be clear of the stockpile")
+	assert(not game.excavation_sand.cargo.visible, "The excavator bucket should start empty")
 	game.phone.open_button.pressed.emit()
 	game.excavation_sand.remaining = 0
 	game.excavation_sand.delivered = game.excavation_sand.LOADS
@@ -167,3 +178,28 @@ func check_job() -> void:
 	game.phone.receipt_dialog.hide()
 	print("Excavator and tipper completed separate jobs using the same gravel and paid 25 coins total.")
 	game._finish_quit(false)
+
+func check_bucket_reach(game: Node3D) -> bool:
+	var machine: Node3D = game.excavator
+	var parked_pose := machine.global_transform
+	var reaches: Array[float] = []
+	for side in [-1.0, 1.0]:
+		var max_reach := 0.0
+		for slew in range(65, 116, 5):
+			game.cab_turntable.rotation.y = side * deg_to_rad(slew)
+			for boom in range(17):
+				for stick in range(21):
+					for curl in range(11):
+						game.boom_joint.rotation.x = lerpf(-.82, 0.0, boom / 16.0)
+						game.stick_joint.rotation.x = lerpf(-.62, .65, stick / 20.0)
+						game.bucket_joint.rotation.x = lerpf(-.95, .95, curl / 10.0)
+						if game._bucket_clearance() < 0:
+							continue
+						var tip: Vector3 = game.bucket_joint.to_global(game.excavation_sand.TOOTH_TIP)
+						max_reach = maxf(max_reach, machine.to_local(tip).x * side)
+		reaches.append(max_reach)
+	if reaches.min() < 4.0 or absf(reaches[0] - reaches[1]) > .05 or machine.global_transform != parked_pose:
+		printerr("Unexpected lateral bucket reach from a fixed chassis: ", reaches)
+		return false
+	print("Maximum sampled tooth reach from chassis centre: left %.2f m, right %.2f m." % [reaches[0], reaches[1]])
+	return true

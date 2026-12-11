@@ -1,37 +1,22 @@
 extends SceneTree
-## Add -- --boats-only to skip the matrix of player road vehicles.
-## Use -- --road-shard=1/6 through --road-shard=6/6 to divide that matrix.
+## Run from the imported project with godot --headless --script res://tests/water_exit.gd
 
 func _initialize() -> void:
 	call_deferred("check_exits")
 
 func check_exits() -> void:
-	var road_shard := Vector2i.ZERO
-	for argument in OS.get_cmdline_user_args():
-		if not argument.begins_with("--road-shard="):
-			continue
-		var parts := argument.trim_prefix("--road-shard=").split("/")
-		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
-			printerr("Use --road-shard=<part>/<total>, starting at 1.")
-			quit(1)
-			return
-		road_shard = Vector2i(parts[0].to_int(), parts[1].to_int())
-		if road_shard.x < 1 or road_shard.y < road_shard.x:
-			printerr("The road shard must be between 1 and the total number of shards.")
-			quit(1)
-			return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
-	if road_shard != Vector2i.ZERO:
-		if check_land_vehicles(game, road_shard):
-			game._finish_quit(false)
+	if "--bridge-contact-only" in OS.get_cmdline_user_args():
+		quit(0 if check_land_vehicles(game, true) else 1)
 		return
-	if not check_traffic_circuits(game):
+	game._start_game()
+	var harbor_only := "--harbor-only" in OS.get_cmdline_user_args()
+	if not harbor_only and not check_traffic_circuits(game):
 		quit(1)
 		return
 	game.traffic_data.clear()
-	if "--boats-only" not in OS.get_cmdline_user_args() and not check_land_vehicles(game):
+	if not harbor_only and not check_land_vehicles(game):
 		return
 	game.mode = "menu"
 	game._on_vehicle_selected(0)
@@ -91,13 +76,28 @@ func check_exits() -> void:
 			return
 		if is_zero_approx(heading):
 			var saved_walk: Vector3 = game.walker.position
+			var time_choices: Node = game.find_child("TimeChoices", true, false)
+			time_choices.get_child(0).button_pressed = true
+			time_choices.get_child(0).pressed.emit()
+			assert(game._launch_at_berth() and game.time_mode == 0)
+			var moored_pose: Transform3D = game.launch.transform
 			game._save_checkpoint()
 			game.queue_free()
 			await process_frame
 			game = load("res://main.tscn").instantiate()
 			root.add_child(game)
+			time_choices = game.find_child("TimeChoices", true, false)
+			assert(game.time_mode == 0)
+			assert(game.mode == "menu" and time_choices.get_child(0).button_pressed)
+			time_choices.get_child(1).button_pressed = true
+			time_choices.get_child(1).pressed.emit()
 			game._resume_road_checkpoint()
 			game.traffic_data.clear()
+			assert(game.time_mode == 1 and time_choices.get_child(1).button_pressed)
+			assert(not game.boating and game._launch_at_berth() and game.launch.transform.is_equal_approx(moored_pose))
+			game._update_daylight(0.0)
+			assert(is_equal_approx(game.last_night, 1.0))
+			print("Moored motorboat kept its berth and heading after changing to night and resuming.")
 			if not game.walker.visible or not game.walker.position.is_equal_approx(saved_walk) or game.map_goal != game.LAUNCH_MAP_STOP or not game.route_arrows[0].visible:
 				printerr("Guidance to the motorboat was lost when resuming beside the parked car")
 				quit(1)
@@ -106,7 +106,7 @@ func check_exits() -> void:
 		var path: PackedVector2Array = game._launch_walking_path(walk_start)
 		game.map_button.pressed.emit()
 		var parking_map := game.get_node("TownMap") as AcceptDialog
-		var parking_chart = parking_map.get_child(0).get_child(0)
+		var parking_chart = parking_map.find_child("TownMapChart", true, false)
 		if parking_chart.route_preview != path:
 			printerr("The town map and walking arrows disagreed at the motorboat parking bay")
 			quit(1)
@@ -141,6 +141,9 @@ func check_exits() -> void:
 		return
 	game.launch.rotation.y = .7
 	var saved_pose: Transform3D = game.launch.transform
+	game.camera_button.pressed.emit()
+	assert(game.boat_cab_view)
+	game.cockpit_look = Vector2(.5, -.2)
 	game._save_checkpoint()
 	game.queue_free()
 	await process_frame
@@ -151,6 +154,10 @@ func check_exits() -> void:
 		printerr("Boat position, heading or controls lost after reopening")
 		quit(1)
 		return
+	if not check_helm_restore(game):
+		quit(1)
+		return
+	game.camera_button.pressed.emit()
 	var phone_pose: Transform3D = game.launch.transform
 	game.phone.toggle()
 	Input.action_press("ui_up")
@@ -177,6 +184,21 @@ func check_exits() -> void:
 	var motorboat_pose: Transform3D = game.launch.transform
 	game.launch.transform = Transform3D(Basis.IDENTITY, game.LAUNCH_BERTH)
 	game._select_police_boat(true)
+	game.camera_button.pressed.emit()
+	assert(game.boat_cab_view)
+	game.cockpit_look = Vector2(-.5, .2)
+	game._save_checkpoint()
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game._resume_road_checkpoint()
+	if not game.police_boating or not check_helm_restore(game):
+		quit(1)
+		return
+	print("Both boats restored the saved helm view looking straight ahead.")
+	game.camera_button.pressed.emit()
+	game.mouse_gas = true
 	if not check_boat_bridges(game):
 		quit(1)
 		return
@@ -246,11 +268,35 @@ func check_exits() -> void:
 		printerr("The disembark button was unavailable at the berth")
 		quit(1)
 		return
+	var approach_berth: Vector3 = game.LAUNCH_BERTH
+	game.launch.position = approach_berth + Vector3(-.5, 0, 3)
+	game.launch.rotation.y = -.16
+	assert(not game._launch_at_berth())
+	for frame in 360:
+		game.mouse_gas = game.launch.position.z > approach_berth.z + .45 and game.launch_speed < 1.1
+		game._drive_launch(1.0 / 60.0)
+		if game.launch.position.z <= approach_berth.z + .45:
+			break
+	game.mouse_gas = false
+	for frame in 90:
+		game._drive_launch(1.0 / 60.0)
+		if is_zero_approx(game.launch_speed):
+			break
+	game._process(0.0)
+	if game.launch.position.z > approach_berth.z + .45 or not game._launch_at_berth() or game.seat_button.disabled:
+		printerr("Could not stop at the motorboat berth after a shallow approach: ", game.launch.position)
+		quit(1)
+		return
 	game.free_drive = true
 	game.map_goal = game.TARGETS[0]
 	game._change_seat()
 	if game.boating or not game.walker.visible or not game._feet_supported(game.walker.position):
 		printerr("Could not step onto the motorboat landing")
+		quit(1)
+		return
+	var expected_landing := Vector2(game.walker.position.x, game.walker.position.z)
+	if not expected_landing.is_equal_approx(game.LAUNCH_LANDING):
+		printerr("The player stepped ashore at the wrong end of the pier: ", expected_landing)
 		quit(1)
 		return
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.x <= game.walker.position.x or not game.LAUNCH_PIER.has_point(Vector2(game.route_arrows[0].position.x, game.route_arrows[0].position.z)):
@@ -260,7 +306,7 @@ func check_exits() -> void:
 	var landing: Vector3 = game.walker.position
 	game.map_button.pressed.emit()
 	var town_map: AcceptDialog = game.get_node("TownMap")
-	var town_chart = town_map.get_child(0).get_child(0)
+	var town_chart = town_map.find_child("TownMapChart", true, false)
 	var outbound: PackedVector2Array = town_chart.route_preview
 	var pier_exit := Vector2(game.LAUNCH_PIER.end.x + .5, game.LAUNCH_LANDING.y)
 	if outbound.size() <= 3 or not outbound[0].is_equal_approx(Vector2(landing.x, landing.z)) or not outbound[2].is_equal_approx(pier_exit):
@@ -273,7 +319,7 @@ func check_exits() -> void:
 		if direction < 0:
 			game.map_button.pressed.emit()
 			var map: AcceptDialog = game.get_node("TownMap")
-			var chart = map.get_child(0).get_child(0)
+			var chart = map.find_child("TownMapChart", true, false)
 			var pin := chart.get_child(chart.stops.find(game.LAUNCH_MAP_STOP)) as Button
 			pin.pressed.emit()
 			if game.map_goal != game.LAUNCH_MAP_STOP:
@@ -324,19 +370,27 @@ func check_exits() -> void:
 	game.seat_f3 = true
 	game.launch.position += Vector3.LEFT * 3.0
 	game._update_entry_button()
-	game._unhandled_key_input(board_key)
+	if game.tablet_controls:
+		game.seat_button.pressed.emit()
+	else:
+		game._unhandled_key_input(board_key)
 	if not game.seat_button.disabled or game.boating or not game.walker.visible:
 		printerr("The motorboat could be boarded while away from the berth")
 		quit(1)
 		return
 	game.launch.transform = docked_pose
 	game._update_entry_button()
-	if game.seat_button.disabled or not game.seat_button.text.ends_with(" / F3"):
+	var boarding_caption: String = game.tr("Enter %s") % game.tr("Motorboat")
+	var expected_caption := boarding_caption if game.tablet_controls else boarding_caption + " · F / F3"
+	if game.seat_button.disabled or game.seat_button.atr(game.seat_button.text) != expected_caption:
 		printerr("The motorboat did not advertise the configured boarding shortcut")
 		quit(1)
 		return
 	Input.action_press("ui_up")
-	game._unhandled_key_input(board_key)
+	if game.tablet_controls:
+		game.seat_button.pressed.emit()
+	else:
+		game._unhandled_key_input(board_key)
 	game._drive_launch(.25)
 	Input.action_release("ui_up")
 	var dock_offset: Vector3 = game.launch.position - docked_pose.origin
@@ -416,22 +470,35 @@ func check_traffic_circuits(game: Node) -> bool:
 	print("All ambient traffic circuits stayed out of open water, including at the bridges.")
 	return true
 
-func check_land_vehicles(game: Node, shard := Vector2i(1, 1)) -> bool:
+func check_helm_restore(game: Node3D) -> bool:
+	var heading: Vector3 = -game.camera.global_basis.z
+	if not game.boat_cab_view or game.skipper.visible or game.cockpit_look != Vector2.ZERO \
+			or game.camera.fov != 70.0 or heading.dot(-game.launch.global_basis.z) < .98:
+		printerr("The saved helm view must reopen looking straight ahead")
+		return false
+	return true
+
+func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 	var vehicles := range(game.VEHICLE_NAMES_ALL.size())
 	vehicles.append(game.BUS)
 	var original_snow: float = game.weather.snow
 	var track_only: Array[int] = [game.BULLDOZER, game.PAVER, game.ROAD_MILL]
-	for pass_index in range(shard.x - 1, vehicles.size(), shard.y):
+	for pass_index in vehicles.size():
 		var index: int = vehicles[pass_index]
 		var snow_trial := pass_index == vehicles.size() - 1
+		var check_contact: bool = not snow_trial and index != game.SNOWMOBILE and index not in track_only
+		if bridge_contact_only and not check_contact:
+			continue
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game._start_game()
 		game.traffic_data.clear()
 		game.weather.snow = .95 if snow_trial else 0.0
-		if not snow_trial and index != game.SNOWMOBILE and index not in track_only and not check_bridge_wheel_contact(game, index):
+		if check_contact and not check_bridge_wheel_contact(game, index):
 			quit(1)
 			return false
+		if bridge_contact_only:
+			continue
 		for bank_x: float in [42.0, 98.0]:
 			var toward_water := 1.0 if bank_x < 55.0 else -1.0
 			var approach_z := -14.0 if toward_water > 0 else -64.0
@@ -448,32 +515,33 @@ func check_land_vehicles(game: Node, shard := Vector2i(1, 1)) -> bool:
 				game.brake_held = false
 				game.mouse_gas = not reverse
 				game.mouse_brake = reverse
+				var stopped_frames := 0
 				for frame in 520:
+					var previous_position: Vector3 = game.ambulance.position
 					game._drive(1.0 / 60.0)
 					var extent: Vector2 = game._player_extent()
-					var trailer_bounds := AABB()
-					if game.semitrailer:
-						trailer_bounds = game.semitrailer.hitch.global_transform * game.semitrailer.local_bounds
-					var trailer_extent := Vector2(trailer_bounds.size.x, trailer_bounds.size.z) * .5
 					for span: Vector2 in game.OPEN_WATER:
-						if game.semitrailer and game._shore_overlap(span, trailer_bounds.get_center(), trailer_extent) > .01:
-							printerr(game.VEHICLE_NAMES_ALL[index], " trailer entered the canal, reverse: ", reverse)
-							quit(1)
-							return false
 						if game._shore_overlap(span, game.ambulance.position, extent) > .01:
 							printerr(game.VEHICLE_NAMES_ALL[index], " entered the canal, reverse: ", reverse)
 							quit(1)
 							return false
+					if is_zero_approx(game.speed) and game.ambulance.position.is_equal_approx(previous_position):
+						stopped_frames += 1
+						if stopped_frames >= 30:
+							break
+					else:
+						stopped_frames = 0
 				if (game.ambulance.position.x - start_x) * toward_water < .5 or absf(game.speed) > .05:
 					printerr(game.VEHICLE_NAMES_ALL[index], " did not approach and stop before the canal, start: ", start_x, " end: ", game.ambulance.position, " speed: ", game.speed, " reverse: ", reverse)
 					quit(1)
 					return false
 			game.mouse_brake = false
 		game.mouse_gas = false
-		print("%s%s cleared both banks in forward and reverse." % [
-			game.VEHICLE_NAMES_ALL[index], " on snow" if snow_trial else ""])
 	game.weather.snow = original_snow
-	print("Road shard %d/%d cleared both banks." % [shard.x, shard.y])
+	if bridge_contact_only:
+		print("Road vehicles with tyres kept contact across both bridges and both headings.")
+		return true
+	print("All road vehicles stayed out of the canal from both banks in forward and reverse. The bus passed on snow as well.")
 	return true
 
 func check_bridge_wheel_contact(game: Node, index: int) -> bool:

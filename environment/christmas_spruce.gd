@@ -6,6 +6,7 @@ var bulbs: Array[StandardMaterial3D] = []
 var star_finish := StandardMaterial3D.new()
 var glow := OmniLight3D.new()
 var obstacle: AABB
+var obstacle_index: int
 var rendered_light_strength := INF
 
 func _ready() -> void:
@@ -57,6 +58,8 @@ func _ready() -> void:
 	glow.light_color = Color("#ffd995")
 	glow.omni_range = 7
 	obstacle = AABB(position - Vector3(.65,.6,.65), Vector3(1.3,3,1.3))
+	obstacle_index = get_parent().roadside_solids.size()
+	get_parent().roadside_solids.append(AABB())
 	hide()
 
 func _build_topper() -> void:
@@ -95,8 +98,7 @@ func _build_topper() -> void:
 func update_lights(snowy_winter: bool, darkness: float) -> void:
 	if visible != snowy_winter:
 		visible = snowy_winter
-		if visible: get_parent().roadside_solids.append(obstacle)
-		else: get_parent().roadside_solids.erase(obstacle)
+		get_parent().replace_roadside_solid(obstacle_index, obstacle if visible else AABB())
 	if not visible: return
 	var strength := smoothstep(.12,.72,darkness)
 	if strength == rendered_light_strength:

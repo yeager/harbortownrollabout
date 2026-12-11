@@ -7,6 +7,24 @@ func fail(reason: String) -> void:
 	printerr(reason)
 	quit(1)
 
+func pedal(game: Node3D, action: String, pressed: bool, strength := 1.0) -> void:
+	if game.tablet_controls == null:
+		if pressed:
+			Input.action_press(action, strength)
+		else:
+			Input.action_release(action)
+		return
+	game._refresh_status()
+	var pad_name := "pad_accelerate" if action == "ui_up" else "pad_brake"
+	var pad := game.tablet_controls.pedals.get_node(pad_name) as TouchScreenButton
+	var event := InputEventScreenTouch.new()
+	event.position = pad.get_global_transform_with_canvas().origin
+	event.pressed = pressed
+	root.push_input(event, true)
+	Input.flush_buffered_events()
+	assert(Input.is_action_pressed(pad_name) == pressed)
+
+
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -14,6 +32,21 @@ func verify() -> void:
 	game.set_physics_process(false)
 	game._on_vehicle_selected(game.MIXER_TRUCK)
 	game._start_game()
+	if "--drum-only" in OS.get_cmdline_user_args():
+		if check_mixer_drum(game):
+			game._finish_quit(false)
+		return
+	if "--foundation-fields-only" in OS.get_cmdline_user_args():
+		if check_foundation_fields(game):
+			game._finish_quit(false)
+		return
+	if "--reverse-delivery-only" in OS.get_cmdline_user_args():
+		game.mission_index = 1
+		game.free_drive = false
+		game.construction_site.set_process(false)
+		if check_mixer_reverse_approach(game, game._mission_destination()):
+			game._finish_quit(false)
+		return
 	var plant = game.concrete_plant
 	plant.set_process(false)
 	var road_edge: float = game.tram.SOUTH + game.ROAD_HALF
@@ -125,18 +158,41 @@ func verify() -> void:
 	if wipers.any(func(pivot: Node3D): return not pivot.basis.is_equal_approx(Basis.IDENTITY)):
 		fail("The mixer wipers must park when precipitation ends")
 		return
-	Input.action_press("ui_up", .3)
+	game._change_seat()
+	if not game.walker.visible:
+		fail("Could not reach the mixer door on foot")
+		return
+	game._change_mission_vehicle(3)
+	game.free_drive = true
+	game._change_seat()
+	if game.walker.visible or game.free_drive or game.vehicle_index != game.MIXER_TRUCK \
+			or game.phone.current_job != plant.TASKS[0] or not game.mission_marker.visible:
+		fail("Boarding the mixer from free exploration must start its pickup task")
+		return
+	# A short approach still shows arrows, including a reverse cue after an overshoot.
+	var spawn_pose: Transform3D = game.ambulance.transform
+	for offset in [-1.4, .9]:
+		game.ambulance.position = plant.LOAD_STOP + Vector3.BACK * offset
+		game._update_route_arrows()
+		var arrow: Node3D = game.route_arrows[0]
+		var arrow_direction := -arrow.basis.z
+		if not arrow.visible or arrow_direction.z * signf(offset) >= -.95 \
+				or (offset > 0.0 and (not game.turn_preview.visible or game.turn_preview.text != tr("Reverse"))):
+			fail("The loading arrows did not guide the mixer back to the chute at offset %s" % offset)
+			return
+	game.ambulance.transform = spawn_pose
+	pedal(game, "ui_up", true, .3)
 	for tick in 800:
 		game._process(1.0/60.0)
 		if game.ambulance.position.z >= plant.LOAD_STOP.z - .25:
 			break
-	Input.action_release("ui_up")
-	Input.action_press("ui_down")
+	pedal(game, "ui_up", false)
+	pedal(game, "ui_down", true)
 	for tick in 100:
 		game._process(1.0/60.0)
 		if absf(game.speed) < .12:
 			break
-	Input.action_release("ui_down")
+	pedal(game, "ui_down", false)
 	if game.ambulance.position.distance_to(plant.LOAD_STOP) >= .53 or absf(game.speed) >= .12:
 		fail("Could not stop the mixer under the chute: %s, speed %s" % [game.ambulance.position, game.speed])
 		return
@@ -203,6 +259,19 @@ func verify() -> void:
 	game.ambulance.position = stopped_position
 	var loaded_weight: float = game._vehicle_payload()
 	var receipt: String = plant.LOADED_RECEIPT
+	game._change_seat()
+	if not game.walker.visible:
+		fail("Could not park the loaded mixer")
+		return
+	var loaded_pose: Transform3D = game.parked_cars[game.MIXER_TRUCK].transform
+	var second_car: Node3D = game.parked_cars[3]
+	game.walker.position = second_car.to_global(Vector3(game.parked_sizes[3].x + .55, 0,
+		game._parked_driver_door_z(3)))
+	game._change_seat()
+	if game.walker.visible or game.vehicle_index != 3:
+		fail("Could not switch from the loaded mixer to another car")
+		return
+	game._save_checkpoint()
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
@@ -216,6 +285,14 @@ func verify() -> void:
 	resume.pressed.emit()
 	plant = game.concrete_plant
 	plant.set_process(false)
+	var parked_mixer: Node3D = game.parked_cars[game.MIXER_TRUCK]
+	if game.vehicle_index != 3 or not parked_mixer.visible or not parked_mixer.transform.is_equal_approx(loaded_pose):
+		fail("Resuming another vehicle must leave the loaded mixer in its parking position")
+		return
+	game._change_seat()
+	game.walker.position = parked_mixer.to_global(Vector3(game.parked_sizes[game.MIXER_TRUCK].x + .55,
+		0, game._parked_driver_door_z(game.MIXER_TRUCK)))
+	game._change_seat()
 	game._update_concrete_pickup(plant.LOAD_SECONDS)
 	if game.vehicle_index != game.MIXER_TRUCK or game.mission_index != 1 \
 			or game._vehicle_payload() != loaded_weight or game.wallet != wallet + 10 \
@@ -229,12 +306,12 @@ func verify() -> void:
 		fail("The loaded mixer did not show reverse guidance out of the bay")
 		return
 	# Back to the staging point with the full load after resuming.
-	Input.action_press("ui_down", .6)
+	pedal(game, "ui_down", true, .6)
 	for tick in 1000:
 		game._process(1.0 / 60.0)
 		if game.ambulance.position.z <= plant.SPAWN.z + .3:
 			break
-	Input.action_release("ui_down")
+	pedal(game, "ui_down", false)
 	if game.ambulance.position.z > plant.SPAWN.z + .3 or plant.concrete_stream.visible \
 			or game._vehicle_payload() != loaded_weight or game.wallet != wallet + 10:
 		fail("The full mixer could not reverse out: pose %s, speed %s, stream %s, weight %s, wallet %s" % [game.ambulance.position, game.speed, plant.concrete_stream.visible, game._vehicle_payload(), game.wallet])
@@ -282,21 +359,25 @@ func verify() -> void:
 	game.ambulance.position.y = game._surface_height(game.ambulance.position.x, game.ambulance.position.z)
 	game.ambulance.rotation.y = PI
 	game.speed = 0.0
-	Input.action_press("ui_up", .3)
+	pedal(game, "ui_up", true, .3)
 	for tick in 800:
 		game._process(1.0 / 60.0)
 		if game.ambulance.position.z >= destination.z - .5:
 			break
-	Input.action_release("ui_up")
-	Input.action_press("ui_down")
+	pedal(game, "ui_up", false)
+	pedal(game, "ui_down", true)
 	for tick in 100:
 		game._process(1.0 / 60.0)
 		if absf(game.speed) < .12:
 			break
-	Input.action_release("ui_down")
+	pedal(game, "ui_down", false)
 	if game.ambulance.position.distance_to(destination) >= 1.0 or absf(game.speed) >= .12:
 		fail("The delivery bay was not reachable from the construction entrance: %s vs %s" % [game.ambulance.position, destination])
 		return
+	if not check_mixer_reverse_approach(game, destination):
+		return
+	var construction = game.construction_site
+	var foundation_before: Transform3D = construction.wet_slab.global_transform
 	game._update_concrete_pickup(1.5)
 	var delivery_mixer = game.vehicle_model.get_child(0)
 	if not delivery_mixer.falling_concrete.visible:
@@ -314,6 +395,7 @@ func verify() -> void:
 	game._update_concrete_pickup(plant.UNLOAD_SECONDS)
 	game._refresh_status()
 	if game.concrete_unload_elapsed != 0.0 or game.arrival_progress.visible \
+			or not construction.wet_slab.global_transform.is_equal_approx(foundation_before) \
 			or delivery_mixer.falling_concrete.visible or game.mission_index != 1 \
 			or not is_equal_approx(game._vehicle_payload(), loaded_weight) \
 			or game.wallet != wallet + 10 or game.phone.delivery_receipts.has(plant.TASKS[2]) \
@@ -334,6 +416,12 @@ func verify() -> void:
 			or game.phone.messages.count(plant.TASKS[2]) != 1:
 		fail("Delivery did not empty the drum, pay once and issue a receipt")
 		return
+	var foundation_after: Transform3D = construction.wet_slab.global_transform
+	var concrete_volume := (foundation_after.basis.x.length() - foundation_before.basis.x.length()) * 8.8 * .10
+	if not is_equal_approx(concrete_volume, 2.0):
+		fail("The visible foundation did not gain the expected 2 cubic metres")
+		return
+	print("The visible foundation gained %.2f cubic metres." % concrete_volume)
 	# Reopen immediately after the receipt, without a second checkpoint save.
 	var delivery_receipt: String = plant.TASKS[2]
 	game.queue_free()
@@ -352,6 +440,7 @@ func verify() -> void:
 		resume.pressed.emit()
 		game._update_concrete_pickup(plant.LOAD_SECONDS)
 		if game.mission_index != 2 or game._vehicle_payload() != 0.0 or game.wallet != wallet + 30 \
+				or not is_equal_approx(game.construction_site.supplied_concrete_kg, 4800.0) \
 				or game.phone.delivery_receipts.count(delivery_receipt) != 1:
 			fail("Resuming a completed delivery must leave the mixer empty and never pay twice")
 			return
@@ -474,3 +563,102 @@ func verify() -> void:
 			return
 	print("Mixer drove into both bays. Pickup, saved payload, a single delivery payout and receipt, and both aggregate cycles verified.")
 	game._finish_quit(false)
+
+func check_mixer_drum(game: Node3D) -> bool:
+	var mixer = game.vehicle_model.get_child(0)
+	var drum: Node3D = mixer.drum
+	var track := drum.get_node("Mixing drum support track") as MeshInstance3D
+	var axle := drum.get_parent_node_3d()
+	var rest := drum.transform
+	if mixer.drum_rollers.size() != 2:
+		fail("Mixing drum needs two support rollers")
+		return false
+	var max_contact_error := 0.0
+	for discharging in [false, true]:
+		for tick in 220:
+			var drum_before := drum.basis
+			var roller_before: Array = mixer.drum_rollers.map(func(roller: Node3D): return roller.basis)
+			mixer.update_mixer(.05, 0.0, discharging, 0.0, 0.0)
+			var rotation := .05 * (-1.85 if discharging else .65)
+			if not drum.basis.is_equal_approx(drum_before * Basis(Vector3.UP, rotation)) \
+					or not drum.position.is_equal_approx(rest.origin) or drum.basis.y.dot(rest.basis.y) < .9999:
+				fail("Mixing drum drifted or failed to rotate around its own axis")
+				return false
+			var center := axle.to_local(track.global_position)
+			for index in mixer.drum_rollers.size():
+				var roller: Node3D = mixer.drum_rollers[index]
+				var offset := roller.position - center
+				var error := absf(Vector2(offset.x, offset.z).length() - mixer.DRUM_TRACK_RADIUS - mixer.DRUM_ROLLER_RADIUS)
+				max_contact_error = maxf(max_contact_error, error)
+				var expected := Basis(Vector3.UP, -rotation * mixer.DRUM_TRACK_RADIUS / mixer.DRUM_ROLLER_RADIUS)
+				if absf(offset.y) > .001 or error > .008 or not roller.basis.is_equal_approx(roller_before[index] * expected):
+					fail("Mixing drum lost contact or the roller turned at the wrong speed")
+					return false
+	print("Mixer rotated in both modes with no axial drift; maximum roller contact deviation %.1f mm." % (max_contact_error * 1000.0))
+	return true
+
+func check_foundation_fields(game: Node3D) -> bool:
+	var site = game.construction_site
+	site.set_process(false)
+	var cured: Array[AABB] = []
+	for index in [2, 3]:
+		var slab := site.get_node("House foundation %d" % index) as MeshInstance3D
+		var bounds := slab.global_transform * slab.get_aabb()
+		if not is_equal_approx(bounds.end.y, .40):
+			fail("A completed foundation is below its planned surface")
+			return false
+		cured.append(bounds)
+	var hose_outlet: Vector3 = site.PUMP_FORM + Vector3.UP
+	var initial_wet: Transform3D = site.wet_slab.global_transform
+	for step in range(1, 5):
+		site.update_pump(1.25, hose_outlet, true)
+		var fraction := step / 4.0
+		var slab: MeshInstance3D = site.pump_slab
+		var bounds := slab.global_transform * slab.get_aabb()
+		var volume := bounds.size.x * bounds.size.y * bounds.size.z
+		if not is_equal_approx(site.pump_fill, fraction) or not is_equal_approx(volume, 1.22 * 1.22 * .27 * fraction):
+			fail("Pump form volume failed at fraction %.2f (measured %.4f cubic metres)" % [fraction, volume])
+			return false
+		if not is_equal_approx(bounds.position.y, -.02):
+			fail("The concrete must rise from the bottom of the pump form")
+			return false
+	if not site.wet_slab.global_transform.is_equal_approx(initial_wet):
+		fail("Pumping its own form changed the mixer delivery field")
+		return false
+	site.set_foundation_supply(4800.0)
+	for index in [2, 3]:
+		var slab := site.get_node("House foundation %d" % index) as MeshInstance3D
+		if not (slab.global_transform * slab.get_aabb()).is_equal_approx(cured[index - 2]):
+			fail("A new pour altered a completed foundation")
+			return false
+	print("Pump form rose from its base in four equal steps to %.3f cubic metres; both cured slabs remained at their finished level." %
+		(1.22 * 1.22 * .27))
+	return true
+
+func check_mixer_reverse_approach(game: Node3D, destination: Vector3) -> bool:
+	game.ambulance.rotation.y = PI
+	game.speed = 0.0
+	game.ambulance.position = destination + Vector3.BACK * 1.65
+	game.ambulance.position.y = game._surface_height(game.ambulance.position.x, game.ambulance.position.z)
+	game._update_route_arrows()
+	var delivery_arrow: Node3D = game.route_arrows[0]
+	if not delivery_arrow.visible or delivery_arrow.position.z >= game.ambulance.position.z \
+			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
+		fail("The delivery bay did not show reverse guidance after overshooting")
+		return false
+	game._process(1.0 / 60.0)
+	pedal(game, "ui_down", true, .3)
+	for tick in 750:
+		game._process(1.0 / 60.0)
+		if game.ambulance.position.z <= destination.z + .45:
+			break
+	pedal(game, "ui_down", false)
+	for tick in 90:
+		game._process(1.0 / 60.0)
+		if absf(game.speed) < .12:
+			break
+	if game.ambulance.position.distance_to(destination) >= 1.0 or absf(game.speed) >= .12:
+		fail("The mixer could not reverse back onto the concrete stop: %s vs %s" % [game.ambulance.position, destination])
+		return false
+	print("The mixer followed the reverse guide to the delivery stop.")
+	return true

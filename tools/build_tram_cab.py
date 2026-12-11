@@ -78,7 +78,7 @@ for face,slot in zip(mesh.polygons,slots):
     face.material_index=slot
     face.use_smooth=True
 
-def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat):
+def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat,*,back_offset=-.010):
     # A rounded patch projected onto the actual compound-curved nose.
     outline=[]
     for cx,cz,a0 in [(x1-radius,z1-radius,0),(x0+radius,z1-radius,90),
@@ -98,6 +98,16 @@ def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat):
             j=(i+1)%len(outline)
             if ring==1: patches.append((0,start+j,start+i))
             else: patches.append((start+i-len(outline),start+j-len(outline),start+j,start+i))
+    # Give each insert a recessed backing that seats it in the parent panel.
+    rim = len(points) - len(outline)
+    back = len(points)
+    points.extend((x, surface_y(x, z) + back_offset, z) for x, z in outline)
+    back_center = len(points)
+    points.append((cx, surface_y(cx, cz) + back_offset, cz))
+    for i in range(len(outline)):
+        j = (i+1) % len(outline)
+        patches.append((rim+i, rim+j, back+j, back+i))
+        patches.append((back_center, back+i, back+j))
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(points,[],patches)
     mesh.materials.append(mat)
@@ -110,17 +120,17 @@ def fascia_patch(name,x0,x1,z0,z1,radius,offset,mat):
 for side in [-1,1]:
     x=side*.86
     fascia_patch("Recessed lamp cluster",x-.17,x+.17,.85,1.025,.075,.010,seal)
-    fascia_patch("Dipped LED lens",x-.122,x+.122,.933,.979,.021,.019,lamp)
-    fascia_patch("Marker light",x-.058,x+.058,.881,.909,.013,.019,lamp)
+    fascia_patch("Dipped LED lens",x-.122,x+.122,.933,.979,.021,.019,lamp,back_offset=.005)
+    fascia_patch("Marker light",x-.058,x+.058,.881,.909,.013,.019,lamp,back_offset=.005)
 fascia_patch("Route indicator surround",-.76,.76,2.235,2.446,.078,.010,seal)
-fascia_patch("Amber matrix panel",-.694,.694,2.256,2.424,.050,.017,glass)
+fascia_patch("Amber matrix panel",-.694,.694,2.256,2.424,.050,.017,glass,back_offset=.005)
 # Follow the rounded skirt with a replaceable rubbing strip and a flush access door.
-fascia_patch("Skirt rubbing strip",-.99,.99,.419,.471,.022,.009,seal)
+fascia_patch("Skirt rubbing strip",-.99,.99,.419,.471,.022,.020,seal)
 fascia_patch("Access door gasket",-.488,.488,.518,.708,.042,.007,seal)
-fascia_patch("Lower service hatch",-.48,.48,.525,.70,.035,.012,blue)
+fascia_patch("Lower service hatch",-.48,.48,.525,.70,.035,.012,blue,back_offset=.002)
 for x in (-.39,.39):
-    fascia_patch("Recessed quarter-turn latch",x-.017,x+.017,.643,.677,.016,.016,silver)
-    fascia_patch("Latch slot",x-.009,x+.009,.658,.662,.0015,.019,seal)
+    fascia_patch("Recessed quarter-turn latch",x-.017,x+.017,.643,.677,.016,.016,silver,back_offset=.008)
+    fascia_patch("Latch slot",x-.009,x+.009,.658,.662,.0015,.019,seal,back_offset=.012)
 def screen_point(x,z):
     return Vector((x,surface_y(x,z)+.018,z))
 
@@ -158,6 +168,28 @@ for side in [-1,1]:
     panel=bpy.data.objects.new("Swept blue flank",mesh)
     bpy.context.collection.objects.link(panel)
     panel.parent=root
+    mount = panel.modifiers.new("Painted side panel backing", "SOLIDIFY")
+    mount.thickness = .024
+    mount.offset = -1.0
+    bpy.context.view_layer.objects.active = panel
+    bpy.ops.object.modifier_apply(modifier=mount.name)
+
+for part in root.children:
+    mesh = part.data
+    if mesh.uv_layers:
+        continue
+    uv = mesh.uv_layers.new()
+    bounds = [(min(v.co[axis] for v in mesh.vertices), max(v.co[axis] for v in mesh.vertices))
+              for axis in range(3)]
+    for face in mesh.polygons:
+        axis = max(range(3), key=lambda index: abs(face.normal[index]))
+        planar_axes = ((1, 2), (0, 2), (0, 1))[axis]
+        for loop_index in face.loop_indices:
+            vertex = mesh.vertices[mesh.loops[loop_index].vertex_index]
+            uv.data[loop_index].uv = tuple(
+                (vertex.co[k]-bounds[k][0]) / (bounds[k][1]-bounds[k][0])
+                for k in planar_axes
+            )
 
 export_vehicle(root,"tram_cab.glb")
 bpy.context.preferences.filepaths.save_version=0

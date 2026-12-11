@@ -115,10 +115,20 @@ func check_layout() -> void:
 		printerr("The flour did not move off the flatbed at the bakery")
 		quit(1)
 		return
+	var finnish_button: Button
+	for button: Button in game.find_children("*", "Button", true, false):
+		if button.text == "Suomi":
+			finnish_button = button
+			break
+	assert(finnish_button != null)
+	finnish_button.pressed.emit()
+	assert(game.language_preference == "fi")
 	game.queue_free()
 	await process_frame
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	assert(TranslationServer.get_locale() == "fi" and game.language_preference == "fi",
+		"The saved language choice must take effect when the game reloads")
 	game.start_button.pressed.emit()
 	phone = game.phone
 	phone.open_button.pressed.emit()
@@ -126,7 +136,7 @@ func check_layout() -> void:
 		printerr("Bakery receipt was not saved exactly once")
 		quit(1)
 		return
-	for locale in ["sv", "en", "de", "es", "fr", "fi", "nb"]:
+	for locale in ["fi", "sv", "en", "de", "es", "fr", "nb"]:
 		TranslationServer.set_locale(locale)
 		phone.receipt_menu.about_to_popup.emit()
 		var menu: PopupMenu = phone.receipt_menu.get_popup()
@@ -137,7 +147,9 @@ func check_layout() -> void:
 				break
 		if bakery_index >= 0:
 			menu.id_pressed.emit(menu.get_item_id(bakery_index))
-		var expected_receipt: String = game.tr(game.VEHICLE_NAMES_ALL[game.RECOVERY]) + "\n" + game.tr(phone.FLOUR_RECEIPT)
+		var translated: String = game.tr(phone.FLOUR_RECEIPT)
+		assert(locale == "en" or translated != phone.FLOUR_RECEIPT, "Receipt fell back to English for " + locale)
+		var expected_receipt: String = game.tr(game.VEHICLE_NAMES_ALL[game.RECOVERY]) + "\n" + translated
 		if bakery_index < 0 or not phone.receipt_dialog.visible or phone.receipt_dialog.dialog_text != expected_receipt:
 			printerr(locale, " could not open the saved bakery receipt")
 			quit(1)

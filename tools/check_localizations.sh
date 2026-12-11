@@ -36,7 +36,7 @@ with Path("../packaging/linux/harbortown.desktop").open(encoding="utf-8") as str
     desktop.read_file(stream)
 entry = desktop["Desktop Entry"]
 source_title = "Harbor Town Rollabout"
-if entry.get("Name") != "Harbortown Rollabout" or entry.get("GenericName") != source_title or not entry.get("Comment", "").strip():
+if entry.get("Name") != "harbortown" or entry.get("GenericName") != source_title or not entry.get("Comment", "").strip():
     raise SystemExit("Check the English desktop name and description")
 for catalog in sorted(Path(".").glob("*.po")):
     compiled = subprocess.check_output(["msgfmt", "-o", "-", str(catalog)])

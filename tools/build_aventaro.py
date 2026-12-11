@@ -3,6 +3,7 @@ import math
 import bmesh
 from pathlib import Path
 import sys
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
@@ -18,7 +19,7 @@ def build():
     root = bpy.data.objects.new("Lamborgini Aventaro", None)
     bpy.context.collection.objects.link(root)
     paint = v.material("Copper orange clear-coated paint", (.82,.117,.018), .08,.31)
-    paint_shader = paint.node_tree.nodes.get("Principled BSDF")
+    paint_shader = next(node for node in paint.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
     paint_shader.inputs["Coat Weight"].default_value = .58
     paint_shader.inputs["Coat Roughness"].default_value = .17
     glass = v.material("Graphite tinted canopy", (.027,.054,.072), .21,.19)
@@ -212,6 +213,16 @@ def build():
         for index in range(4):
             box("Engine cooling louvre",(side*.49,1.25+index*.17,.766),(.34,.067,.028),carbon)
 
+    # Open the body between the bulkheads while keeping the exterior sill skins.
+    cutter = box("Passenger compartment cutter",(0,-.083,.733),(1.389,1.457,.896),carbon,.060)
+    footwell = shell.modifiers.new("Passenger cell and footwells","BOOLEAN")
+    footwell.object = cutter
+    footwell.solver = "EXACT"
+    footwell.material_mode = "TRANSFER"
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.modifier_apply(modifier=footwell.name)
+    bpy.data.objects.remove(cutter,do_unlink=True)
+
     bm=bmesh.new()
     bm.from_mesh(shell.data)
     bmesh.ops.triangulate(bm,faces=list(bm.faces))
@@ -244,6 +255,93 @@ def build():
         if all(abs(cabin.data.vertices[index].co.x)<.49 and
                -.45<cabin.data.vertices[index].co.y<.46 for index in face.vertices):
             face.material_index=1
+    next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .46
+    glass.surface_render_method = 'DITHERED'
+    glass.use_backface_culling = True
+    canopy = bmesh.new()
+    canopy.from_mesh(cabin.data)
+    canopy.faces.ensure_lookup_table()
+    stride = len(cabin_sections[0])
+    underside = (stride-1)//2
+    bmesh.ops.delete(canopy,geom=[face for face in canopy.faces
+        if face.index % stride == underside or face.index >= len(canopy.faces)-2],
+        context='FACES_ONLY')
+    canopy.to_mesh(cabin.data)
+    canopy.free()
+
+    leather = v.material("Aventaro soft black upholstery",(.040,.035,.038),.0,.62)
+    insert = v.material("Aventaro grained light seat panels",(.52,.38,.26),.0,.61)
+    stitching = v.material("Aventaro warm orange stitching",(.58,.14,.045),.0,.72)
+    console_glass = v.material("Aventaro charcoal screen glass",(.024,.043,.051),.17,.23)
+    switch_metal = v.material("Aventaro satin switch metal",(.34,.36,.38),.74,.33)
+
+    box("Aventaro carpet floor",(0,-.115,.298),(1.21,1.32,.031),leather)
+    for x in (-.341,.341):
+        box("Aventaro seat rail base",(x,.076,.343),(.277,.338,.073),carbon)
+        box("Aventaro seat cushion",(x,.055,.403),(.367,.426,.081),leather,.045)
+        box("Aventaro seat cushion insert",(x,.041,.44),(.240,.355,.020),insert,.008)
+        for side in (-1,1):
+            box("Aventaro seat side bolster",(x+side*.151,.055,.449),
+                (.069,.402,.074),leather,.031)
+        back = box("Aventaro reclining seat back",(x,.300,.602),(.366,.112,.370),leather,.042)
+        back.rotation_euler.x = -.27
+        pad = box("Aventaro seat back insert",(x,.248,.592),(.221,.032,.279),insert,.012)
+        pad.rotation_euler.x = -.27
+        box("Aventaro integral head restraint",(x,.347,.821),(.211,.090,.139),leather,.034)
+        v.pipe("Aventaro inset piping",[
+            (x-.101,.203,.491),(x-.101,.230,.584),(x-.101,.254,.673)
+        ],.002,stitching,root)
+    for side in (-1,1):
+        rail = box("Aventaro angular interior door pull",(side*.642,.006,.568),
+                   (.088,.365,.059),carbon,.017)
+        rail.rotation_euler.z = side*.11
+
+    dash = [
+        [(x,y,z) for y,z in ((-.747,.617),(-.733,.730),(-.661,.780),
+                            (-.538,.775),(-.463,.727),(-.485,.657))]
+        for x in (-.627,-.57,-.41,-.24,0,.24,.41,.57,.627)
+    ]
+    v.profile_loft("Aventaro faceted instrument dashboard",dash,carbon,root,unwrap=True)
+    box("Aventaro driver instrument binnacle",(.341,-.451,.786),(.253,.087,.107),leather,.018)
+    box("Aventaro driver display glass",(.341,-.404,.783),(.215,.018,.070),
+        console_glass,.006)
+    bridge = box("Aventaro raised centre tunnel",(0,-.133,.459),(.235,.970,.293),
+                 leather,.046)
+    bridge.rotation_euler.x = -.12
+    panel = box("Aventaro angled console surround",(0,-.341,.619),(.211,.385,.042),
+                carbon,.012)
+    panel.rotation_euler.x = -.35
+    screen = box("Aventaro centre display glass",(0,-.427,.667),(.145,.147,.020),
+                 console_glass,.007)
+    screen.rotation_euler.x = -.35
+    for x in (-.066,-.033,0,.033,.066):
+        box("Aventaro console toggle",(x,-.274,.621),(.016,.039,.020),switch_metal,.004)
+    ignition = v.material("Aventaro vermilion start guard",(.63,.017,.012),.08,.39)
+    box("Aventaro guarded start switch",(0,-.198,.596),(.039,.052,.022),ignition,.004)
+
+    steering = Vector((.341,-.263,.746))
+    path = []
+    for step in range(48):
+        angle = math.tau*step/48
+        rise = max(-.115,.140*math.sin(angle))
+        path.append(steering+Vector((.145*math.cos(angle),-.35*rise,rise)))
+    v.pipe("Steering wheel rim",path,.014,leather,root,closed=True)
+    box("Steering wheel airbag pad",steering,(.116,.049,.077),carbon,.014)
+    for side in (-1,1):
+        box("Aventaro steering spoke",steering+Vector((side*.083,0,.007)),
+            (.115,.030,.037),switch_metal,.006)
+    box("Steering wheel lower spoke",steering+Vector((0,.027,-.068)),
+        (.047,.027,.090),carbon,.006)
+    box("Aventaro fixed steering column",(.341,-.363,.723),(.075,.187,.062),carbon,.016)
+    for part in root.children:
+        if part.type != 'CURVE':
+            continue
+        bpy.ops.object.select_all(action='DESELECT')
+        part.select_set(True)
+        bpy.context.view_layer.objects.active = part
+        bpy.ops.object.convert(target='MESH')
+        unwrap_body(bpy.context.object)
+
     box("Front splitter",(0,-2.305,.164),(1.76,.21,.057),carbon)
     box("Rear diffuser",(0,2.315,.338),(1.74,.22,.209),carbon)
     for x in (-.57,-.29,.29,.57):

@@ -5,9 +5,11 @@ const TOOTH_TIP := Vector3(0, -1.048, -.95)
 var remaining := LOADS
 var delivered := 0
 var hauled := 0
+var loader_carrying := false
 var pile: MeshInstance3D
 var cargo: MeshInstance3D
 var deposit: MeshInstance3D
+var spills: Array[MeshInstance3D] = []
 var bed := Node3D.new()
 var mound_mesh: ArrayMesh
 
@@ -58,20 +60,48 @@ func mound(parent: Node3D, material: Material) -> MeshInstance3D:
 
 func refresh() -> void:
 	pile.visible = remaining > 0
-	pile.scale = Vector3(2.05,1.12,1.65) * pow(maxi(remaining,1)/float(LOADS),1.0/3.0)
-	cargo.visible = remaining + delivered + hauled < LOADS
+	pile.scale = Vector3(2.05,.72,1.65) * pow(maxi(remaining,1)/float(LOADS),1.0/3.0)
+	cargo.visible = remaining + delivered + hauled + spills.size() + int(loader_carrying) < LOADS
 	deposit.visible = delivered > 0
 	deposit.scale = Vector3(1.72,.94,1.20) * pow(maxi(delivered,1)/float(LOADS),1.0/3.0)
 
 func move_bucket(joint: Node3D, curl: float) -> void:
 	var tip := joint.to_global(TOOTH_TIP)
-	if curl > 0 and remaining > 0 and not cargo.visible:
-		var contact := pile.to_local(tip)
-		if contact.y >= -.12 and contact.length_squared() <= 1:
-			remaining -= 1
-			refresh()
+	if curl > 0 and not cargo.visible:
+		for spill in spills:
+			var contact := spill.to_local(tip)
+			if contact.y >= -.12 and contact.length_squared() <= 1:
+				spills.erase(spill)
+				spill.hide()
+				spill.queue_free()
+				refresh()
+				return
+		if remaining > 0:
+			var contact := pile.to_local(tip)
+			if contact.y >= -.12 and contact.length_squared() <= 1:
+				remaining -= 1
+				refresh()
 	elif curl < 0 and cargo.visible and joint.rotation.x < -.20:
 		var over_bed := bed.to_local(tip)
 		if absf(over_bed.x) < 1.80 and absf(over_bed.z) < 1.30 and over_bed.y >= .60:
 			delivered += 1
 			refresh()
+
+func add_spill(point: Vector3) -> void:
+	var spill := mound(self, pile.material_override)
+	spill.position = point
+	spill.scale = Vector3(.92, .32, .78)
+	spills.append(spill)
+	refresh()
+
+func spill_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for spill in spills:
+		positions.append(spill.position)
+	return positions
+
+func clear_spills() -> void:
+	for spill in spills:
+		spill.hide()
+		spill.queue_free()
+	spills.clear()

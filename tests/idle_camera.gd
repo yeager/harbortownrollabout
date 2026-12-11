@@ -45,6 +45,22 @@ func check() -> void:
 		fail("The first driving frame did not restore the driver view")
 		return
 	game.speed = 0.0
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	if not game.idle_camera_active:
+		fail("The car did not get a second orbit before the high-frame-rate check")
+		return
+	stopped_at = game.ambulance.position
+	Input.action_press("ui_up")
+	game._drive(1.0 / 240.0)
+	game._update_camera(1.0 / 240.0)
+	Input.action_release("ui_up")
+	first_step = game.ambulance.position - stopped_at
+	if Vector2(first_step.x, first_step.z).is_zero_approx() or game.idle_camera_active:
+		fail("The first actual movement at 240 FPS did not restore the driver view: %s" % first_step)
+		return
+	game.speed = 0.0
 	game._change_seat()
 	for alma in [false, true]:
 		game.play_as_alma = alma
@@ -122,12 +138,18 @@ func check() -> void:
 		fail("Paused time counted as inactivity")
 		return
 	game.paused = false
+	if not check_scooter_orbit(game):
+		return
 	game.walker.hide()
 	game._select_gallery_activity(4)
 	for police in [false, true]:
 		game._select_police_boat(police)
 		game.launch.position = Vector3(74, -.94, 25)
 		game.launch_speed = 0.0
+		game.camera_button.pressed.emit()
+		if not game.boat_cab_view or game.skipper.visible:
+			fail("The helm view must hide the skipper model")
+			return
 		game._update_camera(0.0, true)
 		game._update_camera(0.0)
 		var rest: Vector3 = game.launch.position
@@ -135,7 +157,7 @@ func check() -> void:
 		game._update_moorings(0.0)
 		game._update_camera(20.1)
 		if absf(game.launch.position.y - rest.y) <= .01 or not game.idle_camera_active \
-				or game.idle_camera_subject != game.launch:
+				or game.idle_camera_subject != game.launch or not game.skipper.visible:
 			fail("A ferry wake prevented the moored boat from getting an orbit")
 			return
 		var moored: Vector3 = game.launch.position
@@ -144,11 +166,15 @@ func check() -> void:
 		game._update_camera(1.0 / 60.0)
 		game.mouse_gas = false
 		var change: Vector3 = game.launch.position - moored
-		if Vector2(change.x, change.z).length() <= .0002 or game.idle_camera_active:
+		if Vector2(change.x, change.z).length() <= .0002 or game.idle_camera_active \
+				or not game.boat_cab_view or game.skipper.visible or game.camera.fov != 70.0:
 			fail("The boat camera did not return on the first frame of sailing (police: %s)" % police)
 			return
+		game.camera_button.pressed.emit()
 
 	game.boat_wakes.clear()
+	if not check_ferry_orbit(game):
+		return
 
 	game._select_gallery_activity(3)
 	game._update_camera(0.0, true)
@@ -190,8 +216,102 @@ func check() -> void:
 	for index in [game.PETERBILD, game.AIRSTRIM]:
 		if not check_trailer_orbit(game, index):
 			return
+	if not check_hooklift_orbit(game):
+		return
 	print("Idle orbit followed the car, boat, tram, Axel and Alma, and framed both coupled vehicles through a full turn after 20 seconds.")
 	game._finish_quit(false)
+
+
+func check_scooter_orbit(game: Node) -> bool:
+	game.walker.position = Vector3(71, game._foot_height(71, 0), 0)
+	game.walker.rotation.y = PI
+	game._toggle_scooter()
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	if not game.scooter.visible or not game.idle_camera_active or game.idle_camera_subject != game.scooter:
+		fail("The scooter was not the stationary camera subject")
+		return false
+	var parked: Vector3 = game.walker.position
+	for tick in 10:
+		game.scooter.ride(game, 1.0, 0.0, 1.0 / 60.0)
+		if game.walker.position.distance_to(parked) > .0002:
+			game._update_camera(1.0 / 60.0)
+			break
+	if game.walker.position.distance_to(parked) <= .0002 or game.idle_camera_active:
+		fail("The first scooter movement did not restore its riding view")
+		return false
+	game._toggle_scooter()
+	return true
+
+
+func check_ferry_orbit(game: Node) -> bool:
+	game._select_gallery_activity(0)
+	game.walker.show()
+	var z: float = game.FERRY_LANDINGS[0]
+	game.walker.position = Vector3(64.9, game._foot_height(64.9, z), z)
+	game.wave_time = 1.0
+	game.ferry_delay = 0.0
+	game._update_moorings(0.0)
+	game._change_seat()
+	game._update_moorings(0.0)
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	if not game.ferry_passenger or not game.idle_camera_active or game.idle_camera_subject != game.ferry:
+		fail("The camera did not orbit the stationary ferry")
+		return false
+	game._update_moorings(5.0)
+	game._update_camera(1.0 / 60.0)
+	if game.idle_camera_active:
+		fail("Departing from the ferry landing did not restore the passenger camera")
+		return false
+	game.ferry_passenger = false
+	return true
+
+
+func check_hooklift_orbit(game: Node) -> bool:
+	game.mode = "menu"
+	game._on_vehicle_selected(game.HOOKLIFT_TRUCK)
+	game._start_game()
+	var job = game.hooklift_jobs
+	game.ambulance.position = job.destination()
+	game.speed = 0.0
+	game._update_camera(0.0, true)
+	game._update_camera(0.0)
+	game._update_camera(20.1)
+	if not game.idle_camera_active:
+		fail("The parked container truck did not get an orbit")
+		return false
+	game._help_at_target()
+	game._update_camera(1.0 / 60.0)
+	if not job.working or game.idle_camera_active:
+		fail("Starting the hooklift must immediately restore the work view")
+		return false
+	job.advance(2.5)
+	game._update_camera(1.0 / 60.0)
+	var camera: Camera3D = game.camera
+	var frame := root.get_visible_rect()
+	for point: Vector3 in [game.ambulance.global_position + Vector3.UP * 2.5, job.rig.hook.global_position,
+			job.container.global_position]:
+		if camera.is_position_behind(point) or not frame.has_point(camera.unproject_position(point)):
+			fail("The loading view lost the truck, hook or container")
+			return false
+	game._update_camera(25.0)
+	if game.idle_camera_active or game.idle_camera_seconds != 0.0:
+		fail("Waiting for the hooklift must not count toward the idle orbit")
+		return false
+	job.advance(job.DURATION + .1)
+	game._update_camera(0.0)
+	game._update_camera(20.0)
+	if game.idle_camera_active:
+		fail("After loading, the idle camera must start a new 20-second timer")
+		return false
+	game._update_camera(.1)
+	if not game.idle_camera_active or job.stage != 1:
+		fail("The loaded container truck did not return to the idle orbit")
+		return false
+	return true
 
 
 func check_combine_motion(game: Node) -> bool:
