@@ -19,3 +19,15 @@ python3 tools/run_godot_scenario.py --timeout 45 -- /absolute/path/to/patched-go
 ```
 
 `--expect-rc2-bug` instead confirms the stock regression. The probe checks the visible corner box, a nearer control object and an orthographic control view. Results apply to the tested Linux/Radeon configuration; other platform builds and the broader performance goal remain unverified. Graphics defaults and published packages have not adopted this patch. See the [verification review](../test-reviews/godot-occlusion-far-plane-fixed-20261212.md).
+
+
+## Isolated OpenGL light-limit diagnostic
+
+The global `rendering/limits/opengl/max_renderable_lights` limit is separate from the per-object limit. To reproduce it without loading game assets or editing the game's settings, run:
+
+```sh
+python3 tools/run_light_capacity_probe.py --capacity 32
+python3 tools/run_light_capacity_probe.py --capacity 64
+```
+
+The runner creates a temporary project and a fresh scenario profile. An actual Compatibility renderer is required. Forty separately lit tiles produce 32 illuminated tiles at capacity 32 and all 40 at capacity 64 on the tested RC2/Radeon configuration. This diagnoses the limit; it does not recommend a default setting or measure FPS. The parking-night image effect and remaining checks are recorded in the [review](../test-reviews/godot-occlusion-far-plane-fixed-20261212.md#global-light-capacity-successful-64-light-comparison).
