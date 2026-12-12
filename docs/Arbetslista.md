@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova samritning av spårvagnarnas fasta säten: 688 delar blir 36 grupper bakom en separat flagga. Strukturprov, båda startlägena, ordinarie plattforms-/passagerarprov samt 36 närbildspar dag/natt passerade. Bildtidsvinsten är liten och försöket förblir avstängt som standard; Windows/RTX och längre körning återstår. [Granskning och mätningar](test-reviews/tram-seat-instancing-20261212.md).
+
 - [x] Inventera två stadsvyers geometri och isolera parkerade fordons bidrag. 1 280 fokuserade bildprov omfattade även köpcentrumets samritningsförsök. Spårvagn, byggarbetsplats, trafiksignaler och köpcentrum är fortsatta mål; försöket ändrar ingen grafikstandard och har inte full närbilds-/funktionsgranskning. [Resultat och begränsningar](test-reviews/render-root-inventory-20261212.md).
 
 - [x] Isolera material-, detaljtextur- och skuggkostnad i två hållna stadsvyer: 1 920 fokuserade bildprov i Godot 4.8 RC 2. Borttagna skuggor sänkte lokal bildtid, medan detaljtexturerna gav blandat resultat. Ingen grafikstandard ändrades; körning och Windows/RTX återstår. [Mätning och begränsningar](test-reviews/render-cost-isolation-20261212.md).

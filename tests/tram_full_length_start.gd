@@ -39,6 +39,21 @@ func verify() -> void:
 	root.add_child(game)
 	await game._start_game()
 	var train = game.tram
+	var instanced_seats := "--experimental-tram-seats" in OS.get_cmdline_user_args()
+	for car: Node3D in train.sections + train.return_sections:
+		var groups := car.find_children("Static seat instances*", "MultiMeshInstance3D", false, false)
+		assert((not groups.is_empty()) == instanced_seats, "Seat instancing must follow its explicit flag")
+		if not instanced_seats: continue
+		var counted := 0
+		for group: MultiMeshInstance3D in groups:
+			var sources: Array = group.get_meta(preload("res://scripts/tram_seat_instances.gd").SOURCES_META)
+			counted += sources.size()
+			for part: MeshInstance3D in sources:
+				assert(part.layers == 0 and part.is_visible_in_tree(), "Render layers must retain seat children")
+				assert(group.material_override != part.get_active_material(0), "Original private finishes remain independent")
+				assert(group.multimesh.custom_aabb.grow(.00001).encloses(preload("res://scripts/tram_seat_instances.gd").local_pose(car,part) * part.get_aabb()))
+		assert(car.get_meta("tram_seat_instance_counts") == Vector2i(counted,groups.size()))
+		assert(preload("res://scripts/tram_seat_instances.gd").build(car) == Vector2i.ZERO, "Preparing a car twice must be harmless")
 	if train.long_main_bogies.size() != 4 or train.long_return_bogies.size() != 4:
 		push_error("Missing full-length train at startup")
 		quit(1)

@@ -566,6 +566,9 @@ static func start_world_service(game: Node3D, model: PackedScene) -> bool:
 	for part: Node3D in tram.sections + tram.return_sections + tram.gangways + tram.return_gangways:
 		part.hide()
 	mount_full_length_service(game, first, second)
+	if "--experimental-tram-seats" in OS.get_cmdline_user_args():
+		for car: Node3D in first.cars + second.cars:
+			car.set_meta("tram_seat_instance_counts",preload("res://scripts/tram_seat_instances.gd").build(car))
 	return true
 
 
