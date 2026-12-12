@@ -13,6 +13,7 @@ func verify() -> void:
 	game.vehicle_selector.get_child(game.CONTAINER_TRUCK).pressed.emit()
 	game.start_button.pressed.emit()
 	var job = game.container_jobs
+	assert(game._vehicle_tasks()==[job.COLLECT,job.DELIVER],"The container truck must advertise its own job, not generic parcels")
 	var truck: Node3D = game.ambulance
 	if not check(game.vehicle_index == game.CONTAINER_TRUCK and game.player_wheels.size() == 6,
 			"The container truck must be selectable and have six rolling wheels."):

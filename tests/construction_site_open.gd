@@ -46,6 +46,8 @@ func verify() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--image=") and DisplayServer.get_name() != "headless":
 			game.ui.hide()
+			game.time_mode = 0
+			game._update_daylight(0.0)
 			game.camera.global_position = site.to_global(Vector3(-38,30,-32))
 			game.camera.look_at(site.to_global(Vector3(0,0,7)))
 			for frame in 10: await process_frame

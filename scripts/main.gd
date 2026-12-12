@@ -1082,6 +1082,7 @@ func _change_mission_vehicle(next: int) -> void:
 	mission_index = vehicle_progress.get(next, 0)
 
 func _vehicle_tasks() -> Array:
+	if vehicle_index == CONTAINER_TRUCK: return [container_jobs.COLLECT,container_jobs.DELIVER]
 	if vehicle_index == HOOKLIFT_TRUCK: return HookliftJobs.TASKS
 	if vehicle_index == HEAVY_RECOVERY: return HeavyRecovery.TASKS
 	match vehicle_index:
@@ -30546,6 +30547,8 @@ func _build_overlay() -> void:
 		tile.icon = thumbnail
 		if index == POLICE_MOTORCYCLE:
 			tile.icon = preload("res://vehicles/police_motorcycle_thumbnail.png")
+		elif index == SANDCAT:
+			tile.icon = preload("res://vehicles/sandcat_thumbnail.png")
 		elif index == DOCTOR_CAR:
 			tile.icon = preload("res://vehicles/doctor_suv_thumbnail.png")
 		elif index == TIPPER:

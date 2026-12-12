@@ -87,6 +87,7 @@ func verify() -> void:
 	var meetings: Array[int] = []
 	var last_meeting := -1
 	var open_stations: Array[int] = []
+	var full_step_positions: Dictionary[int,float] = {}
 	for tick in 4000:
 		var station: int = tram.MEETING_STATIONS[tram.return_stop]
 		var platform: Node3D = tram.stations[station]
@@ -95,13 +96,14 @@ func verify() -> void:
 			if not tram.return_waiting or not is_zero_approx(tram.return_velocity):
 				fail("The return tram must only open toward the island when stopped")
 				return
-			if absf(step.position.x) > 1.369:
+			if tram.return_door_opening >= .999:
 				var slab := platform.get_node("Island platform") as MeshInstance3D
 				var bounds := slab.get_aabb()
 				var lip := slab.to_local(step.to_global(Vector3(signf(step.position.x) * step.get_aabb().end.x, 0, 0)))
 				if lip.x <= bounds.position.x or lip.x >= bounds.end.x:
 					fail("The fully extended step did not reach the platform")
 					return
+				full_step_positions[station] = absf(step.position.x)
 				if station not in open_stations:
 					open_stations.append(station)
 		if not doors_match_steps(tram.sections, tram.stations[posmod(tram.next_stop - 1, tram.stops.size())], tram.velocity) \
@@ -209,11 +211,11 @@ func verify() -> void:
 	var no_users: Array[AABB] = []
 	tram._advance_return_train(.45, no_users, false)
 	var delayed_step := platform_step(tram.return_sections[1], tram.stations[last_meeting])
-	if not delayed_step.visible or absf(delayed_step.position.x) >= 1.35:
+	if not delayed_step.visible or absf(delayed_step.position.x) >= full_step_positions[last_meeting]-.01:
 		fail("A late return tram must start opening its doors gradually")
 		return
 	tram._advance_return_train(tram.DOOR_TRAVEL_TIME, no_users, false)
-	if not is_equal_approx(absf(delayed_step.position.x), 1.37):
+	if not is_equal_approx(absf(delayed_step.position.x), full_step_positions[last_meeting]):
 		fail("The late return tram did not finish opening at the island")
 		return
 	if tram.return_door_chime == tram.door_chime or tram.return_door_chime.get_parent() != tram.return_sections[1]:

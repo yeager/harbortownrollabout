@@ -39,6 +39,9 @@ Use `SHA256SUMS` to verify downloaded files. Linux packages are also mirrored an
 - Tram boarding treads follow the platform lip, and doors remain closed when the train is moving or displaced from its stop. The current 72-seat interior and weather shelters are preserved.
 - Workshop sign supports stand on the grass clear of the service-yard paving.
 
+- SandCat has a dedicated model-rendered gallery image, and the restored container truck advertises its own container jobs.
+- The hooklift truck parks fully clear of the construction site’s open rear walking boundary.
+
 ## Known limitations
 
 City rendering remains expensive on some machines, including reported Windows RTX 4060 configurations. This release does not claim to resolve that performance problem. The Performance graphics preset and adaptive graphics controls are available while optimization continues. Experimental parked-vehicle batching remains disabled by default; local held-scene gains are not a guarantee of gameplay FPS on another system.

@@ -7,7 +7,9 @@ const BLOCKED := "Clear the loading area first."
 const UNEVEN := "The loading area needs level ground."
 const PICKUP := Vector2(-311, 82)
 const DELIVERY := Vector2(-311, 70)
-const PARKING := Vector2(-311, 72)
+# Keep the entire parked truck inside the logistics lane, clear of the
+# construction site's open rear walking edge at z=75.8.
+const PARKING := Vector2(-311, 70)
 const YARD := Rect2(-316, 67, 20, 33)
 const DURATION := 5.0
 const PAYOUT := 20

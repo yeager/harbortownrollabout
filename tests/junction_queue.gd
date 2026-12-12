@@ -508,9 +508,13 @@ func check_depot_cyclist_release(game) -> bool:
 	if fire.actor.position.x > line + .01 or fire.speed > .05:
 		fail("The fire engine did not yield to the cyclist already in the crossing")
 		return false
+	var continued := false
 	for frame in 100:
 		game._update_traffic(.05)
-	if fire.actor.position.x < line + 4.0 or fire.speed <= .05:
+		# Resuming is an event: a later legitimate stop for another road user
+		# must not erase the observed release after the cyclist crossed.
+		continued = continued or (fire.actor.position.x >= line+4.0 and fire.speed>.05)
+	if not continued:
 		fail("The fire engine did not continue after the cyclist cleared the crossing")
 		return false
 	print("The fire engine waited for the cyclist at the depot crossing and then released the queue.")
@@ -529,8 +533,10 @@ func check_depot_cyclist_release(game) -> bool:
 	cruiser.speed = 0.0
 	game._place_traffic(cruiser)
 	line = fire.actor.position.x
+	continued = false
 	for frame in 140:
 		game._update_traffic(.05)
+		continued = continued or (fire.actor.position.x >= line+4.0 and fire.speed>.05)
 		var offset: Vector3 = fire.actor.position - cruiser.actor.position
 		var contact: Vector3 = game._traffic_body_contact(offset, -offset.normalized() * .0001,
 			fire.actor.basis, Vector2(fire.width, fire.length),
@@ -538,7 +544,7 @@ func check_depot_cyclist_release(game) -> bool:
 		if contact.is_finite() and is_zero_approx(contact.y):
 			fail("The fire engine collided with the turning cruiser")
 			return false
-	if fire.actor.position.x < line + 4.0 or fire.speed <= .05:
+	if not continued:
 		fail("The turning cruiser held the fire engine after the crossing was clear")
 		return false
 	print("The fire engine also released the queue after the cruiser finished turning.")

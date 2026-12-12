@@ -373,6 +373,8 @@ func check_driving(game) -> void:
 	var thumbnails := {}
 	var atlas_image := preload("res://vehicles/menu_thumbnails.png").get_image()
 	var standalone_pictures := {
+		game.SANDCAT: preload("res://vehicles/sandcat_thumbnail.png"),
+		game.CONTAINER_TRUCK: preload("res://vehicles/container_truck_thumbnail.png"),
 		game.BUCKET_TRUCK: preload("res://vehicles/bucket_truck_thumbnail.png"),
 		game.POLICE_MOTORCYCLE: preload("res://vehicles/police_motorcycle_thumbnail.png"),
 		game.HOOKLIFT_TRUCK: preload("res://vehicles/hooklift_truck_thumbnail.png"),
@@ -574,7 +576,7 @@ func check_driving(game) -> void:
 		var expected_wheels: int = {
 			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
 			game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
-			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6,
+			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6, game.CONTAINER_TRUCK: 6,
 			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
 		}.get(index,4)
 		if game.player_wheels.size() != expected_wheels:

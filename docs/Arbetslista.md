@@ -1741,3 +1741,8 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Verifiera den faktiskt körda tvärbanans 72-sitsmodell vid samtliga plattformar. 36 stopp-/rörelse-/kort-/förskjutningsfall, 24 dörrblad, 12 insteg och mellanlägen passerade; slaglängden följer plattformskanten och dörrar kräver rätt stoppläge. Full startup, kupé-/förarskydd och tram_signals passerade. Två instegsbilder granskade. [Granskning](model-reviews/tram-platform-current-20261212.md).
 - [x] Flytta verkstadens reparationsskylt till gräset vid östra gårdshörnet. Båda stolpfundamenten fria från asfalt/trottoar enligt hela tram_signals; aktuell översiktsbild granskad.
+
+- [x] Inventera fler parkerade arbetsfordon och jämför deras sammanslagna ritobjekt i tre kontrollerade Radeon-körningar. Färre ritningar verifierade i riktade vyer, men synliga skillnader och varierande bildtider hindrar aktivering. [Underlag](test-reviews/parked-additional-held-20261212.md).
+- [ ] Separera geometrisammanslagning från LOD-förenkling och rätta de synliga avvikelserna innan fler parkerade fordon optimeras. Verifiera därefter körning, övergångar, ommålning och natt/blåljus på Windows RTX 4060.
+
+- [x] Rätta återstående fem fel från CI-körning 48903628701: SandCats verkliga menybild, containerbilens egna uppdragsrubriker, flakväxlarens parkering fri från byggplatsens gångkant samt verifiering av återupptagen trafik och anpassade spårvagnsinsteg. Alla fem fullständiga scenarier passerade lokalt; även container_jobs, hooklift_drive och två hooklift_delivery-leveranser passerade. Dags-/nattvy och menybild granskade. Full paketkedja återstår.
