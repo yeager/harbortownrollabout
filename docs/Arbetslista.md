@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Inventera två stadsvyers geometri och isolera parkerade fordons bidrag. 1 280 fokuserade bildprov omfattade även köpcentrumets samritningsförsök. Spårvagn, byggarbetsplats, trafiksignaler och köpcentrum är fortsatta mål; försöket ändrar ingen grafikstandard och har inte full närbilds-/funktionsgranskning. [Resultat och begränsningar](test-reviews/render-root-inventory-20261212.md).
+
 - [x] Isolera material-, detaljtextur- och skuggkostnad i två hållna stadsvyer: 1 920 fokuserade bildprov i Godot 4.8 RC 2. Borttagna skuggor sänkte lokal bildtid, medan detaljtexturerna gav blandat resultat. Ingen grafikstandard ändrades; körning och Windows/RTX återstår. [Mätning och begränsningar](test-reviews/render-cost-isolation-20261212.md).
 
 - [x] Prova instansiering av bensinpumparnas återkommande detaljer med bevarade originalresurser. Strukturprov, båda flagglägena och 36 bildpar kontrollerades. Den längre mätningen gav ingen stabil bildtidsvinst; försöket förblir avstängt som standard. Windows/RTX-prestandan återstår. [Mätningar och begränsningar](test-reviews/static-instancing-20261212.md).
