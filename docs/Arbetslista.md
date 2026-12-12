@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Undvik exakt oförändrade gångposer och gångtrafikanters placering. 960 animationslägen och 240 fullständiga trafikanthierarkier matchar tidigare resultat; färre transformnotifieringar. Gångprovet passerade. Bildtidsvinst är inte fastställd. [Granskning](test-reviews/gait-pose-updates-20261212.md).
+
 - [x] Profilera motorn under riktig körning med 90 isolerade adressprov och verifierade symboler. 2 560 ytterligare bildprov visar att de provade samritnings-/ljusvarianterna inte bör aktiveras som standard. Ritvägen och uppdatering av rörliga gränsvolymer är fortsatta mål; Windows/RTX återstår. Återskapbara symbolfiler rensade efter analys (1,816 GB). [Granskning](test-reviews/native-render-cost-20261212.md).
 
 - [x] Gå ombord i rätt vagn på Tvärbanan, gå i gången och välj ledig sittplats med klick eller C/platsväljaren. Kameran och ljudet följer platsen inne i tåget. 63 lediga/9 upptagna platser, banföljning, riktig återupptagning och avstigning passerade; svensk spelvy och sju språklayouter granskade. [Granskning](test-reviews/tram-passenger-20261212.md).

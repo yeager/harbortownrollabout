@@ -180,7 +180,9 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	lateral_shift = target_shift + (error + slope * delta) * decay
 	lateral_speed = (lateral_speed - BALANCE_FREQUENCY * slope * delta) * decay
 	var twist := cos(TAU * phase) * weight * travel_direction
-	pelvis.rotation.y = -.07 * twist
+	var pelvis_rotation := pelvis.rotation
+	pelvis_rotation.y = -.07 * twist
+	if pelvis.rotation != pelvis_rotation: pelvis.rotation = pelvis_rotation
 	var shoulder_yaw := .11 * twist
 	if pushing:
 		shoulder_yaw *= .2
@@ -188,7 +190,9 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	if walking_backwards or pushing:
 		lean_target = 0.0
 	forward_lean = lerpf(forward_lean, lean_target, 1.0 - exp(-9.0 * delta))
-	jacket.rotation.y = shoulder_yaw
+	var jacket_rotation := jacket.rotation
+	jacket_rotation.y = shoulder_yaw
+	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
 	var stance := lerpf(STANCE, .30, sprint)
 	var reach := stride * stance * 0.5 * weight
 	var feet: Array[Vector2] = []
@@ -267,7 +271,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 					child.rotation.z = shoulder_roll
 				else:
 					child.basis = head_lean * child.basis
-		child.position = rest + body_offset
+		var body_position := rest + body_offset
+		if child.position != body_position: child.position = body_position
 	for i in 2:
 		var foot := feet[i]
 		var down := hip_y - SOLE_HEIGHT - foot.y
@@ -277,22 +282,26 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		var thigh_angle := atan2(foot.x, down) + acos(clampf((THIGH ** 2 + length ** 2 - SHIN ** 2) / (2.0 * THIGH * length), -1.0, 1.0))
 		var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
 		var leg_basis := Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
-		legs[i].transform = Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
-		knees[i].set_bone_pose_rotation(1, Quaternion(Vector3.RIGHT, -bend))
-		knees[i].set_bone_pose_rotation(2, Quaternion(Vector3.RIGHT, -.5 * bend))
+		var leg_pose := Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
+		if legs[i].transform != leg_pose: legs[i].transform = leg_pose
+		var knee_rotation := Quaternion(Vector3.RIGHT, -bend)
+		var shin_rotation := Quaternion(Vector3.RIGHT, -.5 * bend)
+		if knees[i].get_bone_pose_rotation(1) != knee_rotation: knees[i].set_bone_pose_rotation(1, knee_rotation)
+		if knees[i].get_bone_pose_rotation(2) != shin_rotation: knees[i].set_bone_pose_rotation(2, shin_rotation)
 		var shin := Vector3.DOWN * SHIN
 		var inverse_leg := leg_basis.inverse()
 		var shoe_position := Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
 		shoe_position += inverse_leg * (Vector3.FORWARD * 0.025)
-		shoes[i].transform = Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
+		var shoe_pose := Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
+		if shoes[i].transform != shoe_pose: shoes[i].transform = shoe_pose
 		_align_cuff(i, bend)
 		# Swing through the stride independently of ankle corrections on stairs.
 		var arm_swing := cos(TAU * (phase + .5 * i - .04)) * weight * travel_direction
 		if not pushing:
-			arms[i].rotation.y = shoulder_yaw
-			arms[i].rotation.x = -arm_swing * lerpf(.34, .68, running) - .30 * running + .40 * tuck + forward_lean
-			# Leave room for the resting thumb beside the jacket and thigh.
-			arms[i].rotation.z = signf(hip_centres[i]) * .10
+			# Compare the final float32 pose rather than writing each Euler component.
+			var arm_rotation := Vector3(-arm_swing * lerpf(.34, .68, running) - .30 * running + .40 * tuck + forward_lean,
+				shoulder_yaw, signf(hip_centres[i]) * .10)
+			if arms[i].rotation != arm_rotation: arms[i].rotation = arm_rotation
 		var palm := palms[i] as MeshInstance3D
 		# Keep authored grip meshes on the hands that hold equipment.
 		if palm.mesh == RELAXED_HAND and running >= .48:
@@ -303,7 +312,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		if pushing:
 			flex = .12
 		var elbow_rotation := Basis(Vector3.RIGHT, flex)
-		elbows[i].set_bone_pose_rotation(1, elbow_rotation.get_rotation_quaternion())
+		var elbow_quaternion := elbow_rotation.get_rotation_quaternion()
+		if elbows[i].get_bone_pose_rotation(1) != elbow_quaternion: elbows[i].set_bone_pose_rotation(1, elbow_quaternion)
 		var joint := Vector3.DOWN * UPPER_ARM
 		var rest := palm_rest[i]
 		# The wrist sits at the cuff, above the palm mesh origin. Rotate about
@@ -314,7 +324,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		wrist_angles[i] = 0.0 if pushing else lerpf(wrist_angles[i], target_angle, 1.0 - exp(-12.0 * delta))
 		var wrist_rotation := Basis(Vector3.RIGHT, wrist_angles[i]) * Basis(Vector3.DOWN, signf(hip_centres[i]) * .17 * running)
 		var palm_origin := rest.origin + wrist_offset - wrist_rotation * wrist_offset
-		palms[i].transform = Transform3D(elbow_rotation * wrist_rotation * rest.basis, joint + elbow_rotation * (palm_origin - joint))
+		var palm_pose := Transform3D(elbow_rotation * wrist_rotation * rest.basis, joint + elbow_rotation * (palm_origin - joint))
+		if palms[i].transform != palm_pose: palms[i].transform = palm_pose
 
 ## Raise the right hand to hail a vehicle, bending the elbow above the shoulder.
 func wave(time: float, raised: bool, delta: float) -> void:
@@ -354,7 +365,9 @@ func reach_with_hand(index: int, world_grip: Vector3) -> void:
 
 func _align_cuff(index: int, knee_bend: float) -> void:
 	var ankle_rotation := Basis(Vector3.RIGHT, knee_bend) * shoes[index].basis
-	knees[index].set_bone_pose_rotation(CUFF_BONE, ankle_rotation.get_rotation_quaternion())
+	var cuff_rotation := ankle_rotation.get_rotation_quaternion()
+	if knees[index].get_bone_pose_rotation(CUFF_BONE) != cuff_rotation:
+		knees[index].set_bone_pose_rotation(CUFF_BONE, cuff_rotation)
 
 
 func sit() -> void:

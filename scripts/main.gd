@@ -22371,7 +22371,9 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if person in chat_pair:
 			var other := chat_pair[1] if person == chat_pair[0] else chat_pair[0]
 			var relative := other.position-person.position
-			person.rotation.y = rotate_toward(person.rotation.y,atan2(-relative.x,-relative.z),delta*3.0)
+			var facing := person.rotation
+			facing.y = rotate_toward(facing.y,atan2(-relative.x,-relative.z),delta*3.0)
+			if person.rotation != facing: person.rotation = facing
 			_animate_steps(person,0,delta,item.get("pushing",false))
 			if item.has("pet") and item.pet.visible: item.pet.advance(0)
 			continue
@@ -22380,7 +22382,9 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var axis := 2 if quay_route else 0
 		var heading := (PI if direction > 0 else 0.0) if quay_route else -direction * PI * .5
 		var previous_heading := person.rotation.y
-		person.rotation.y = rotate_toward(person.rotation.y, heading, delta * 4.8)
+		var facing := person.rotation
+		facing.y = rotate_toward(facing.y, heading, delta * 4.8)
+		if person.rotation != facing: person.rotation = facing
 		var alignment := maxf(0.0, cos(person.rotation.y - heading))
 		var next := person.position
 		next[axis] += direction * float(item.speed) * delta * alignment
@@ -22420,7 +22424,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 				item.direction = -direction
 			else:
 				distance = minf(absf(next[axis] - person.position[axis]), float(item.speed) * delta)
-				person.position = next
+				if person.position != next: person.position = next
 		if item.has("scooter"):
 			var turn := -angle_difference(previous_heading, person.rotation.y) / maxf(delta, .00001)
 			item.scooter.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
