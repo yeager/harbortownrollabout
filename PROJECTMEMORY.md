@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Driver mount bridge alignment skips exactly unchanged basis/height assignments. All 72 baseline poses matched; repeated-placement notifications fell from 1,440 to 160. Fleet tyre-contact checks passed on both bridges/headings. FPS remains unmeasured. [Evidence](docs/test-reviews/driver-mount-updates-20261212.md).
+
 - Ordinary traffic placement avoids unchanged poses: final scaled scooter height is compared before assignment, and boulevard transforms are assigned only when exactly different. 324 former scooter poses match; 90 stable placements avoid 180 scooter and 90 boulevard notifications. Graphical rider, emergency-yield, wheels/indicators and junction regressions passed. No portable FPS gain is claimed. [Evidence](docs/test-reviews/traffic-pose-updates-20261212.md).
 - Renderer probes completed 2,560 held samples plus three real driving captures. Forward+ helps held views but live timings vary; no renderer/light-limit default changed. The opt-in capture now records engine rendering setup and last physics time; source validation found substantial live setup cost (13.418 ms median). Windows RTX and long stalls remain open. [Evidence](docs/test-reviews/renderer-comparison-20261212.md).
 - Source-only `--experimental-tram-seats` instances 688 immutable seat parts into 36 native groups. Structural and default/enabled full-length startup audits passed; 36 actual-source day/night pairs and articulated transforms were checked. Small local timing gains and concurrent I/O pressure do not prove an RTX fix; default remains unchanged. [Evidence](docs/test-reviews/tram-seat-instancing-20261212.md).

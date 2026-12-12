@@ -10568,8 +10568,11 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 				slope = atan2(east - west, east_x - west_x)
 			lift = lerpf(west, east, inverse_lerp(west_x, east_x, pos.x)) - _bridge_rise(pos.x, pos.z)
 	if actor == ambulance:
-		road_driver_mount.basis = Basis(actor.basis.inverse() * Vector3.BACK, slope)
-		road_driver_mount.position.y = lift
+		var driver_basis := Basis(actor.basis.inverse() * Vector3.BACK, slope)
+		if road_driver_mount.basis != driver_basis:
+			road_driver_mount.basis = driver_basis
+		if road_driver_mount.position.y != lift:
+			road_driver_mount.position.y = lift
 	var tilted := not (is_zero_approx(slope) and is_zero_approx(lift))
 	var was_tilted := model.has_meta("level_basis")
 	if tilted:
