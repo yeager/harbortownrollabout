@@ -2,6 +2,7 @@
 
 ## Current verified status — 2026-12-12
 
+- Optional pump native instancing is source-only and off by default (`--experimental-pump-instancing`). Functional and visual checks passed, but the longer held-scene repeat did not improve frame time reliably. Default activation was rejected; Windows RTX performance remains open. [Evidence](docs/test-reviews/static-instancing-20261212.md).
 - Post-release local work: the seven-model parked-batching opt-in reuses imported LOD topology. Structural/cache/integration checks, a limited four-block live drive and source day/night distance/blue-light sweeps were reviewed. Local live-driving benefit is modest and frame times remain poor; small far-detail differences remain. The rally coupe needed an unobstructed follow-up. Defaults and published 0.3.1 packages are unchanged. Long gameplay, other fleet models and Windows RTX 4060 remain open. [Review](docs/test-reviews/parked-additional-held-20261212.md).
 
 - Desktop release [v0.3.1](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.1) is public for Windows x64, macOS arm64/Intel and Linux DEB/RPM/portable. Released game commit: `f9a6cabbf7346ddc697964424d0b2a7d73f047de`.

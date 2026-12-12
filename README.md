@@ -48,6 +48,8 @@ New Windows graphics profiles start with MSAA and streetlamp shadows off and dis
 
 For local performance testing in Godot, pass `-- --experimental-parked-batching` after the project launch arguments to try batching seven parked vehicles. The experiment covers the recovery truck, Audo Sport Kvattro, city bus, ladder truck, Porsje 917, fire engine and DAM pickup. It stays off by default. Nearby vehicles keep their original geometry; combined background geometry reuses the models’ existing detail levels.
 
+A separate experiment in the source checkout uses `-- --experimental-pump-instancing`. It shares repeated native meshes within their original parent. It stays off by default because local frame-time results were mixed.
+
 **Settings → Graphics → Traffic headlight range** controls how soon traffic headlights fade with distance from the camera. **Short range** fades the beams from 18 to 28 m. **Graphics default** fades them from 32 to 46 m. The car's visible lights, emergency flashes and the player's headlights keep their own settings. The performance preset selects the short range in Compatibility.
 
 **Settings → Graphics → Hide objects behind buildings** skips drawing objects blocked by selected solid buildings. It is off by default. The Performance preset enables it in Forward+. You can still change it separately in the graphics menu.

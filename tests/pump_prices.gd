@@ -6,6 +6,15 @@ func _initialize() -> void:
 func check_prices() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	var optimized_pumps := 0
+	for child in game.get_children():
+		if not child.has_meta("static_detail_counts"):
+			continue
+		var counts: Vector2i = child.get_meta("static_detail_counts")
+		assert(counts.x > counts.y and counts.y > 0, "Every dispenser must instance repeated details")
+		optimized_pumps += 1
+	var expected_pumps := 4 if "--experimental-pump-instancing" in OS.get_cmdline_user_args() else 0
+	assert(optimized_pumps == expected_pumps, "Pump instancing must follow its explicit experiment flag")
 	if game.find_children("Fuel nozzle molded grip", "MeshInstance3D", true, false).size() != 24:
 		printerr("Expected one molded grip for each of the twenty-four fuel nozzles")
 		quit(1)

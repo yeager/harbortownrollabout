@@ -4,6 +4,7 @@ const L10n := preload("res://l10n/localization.gd")
 const Hospital := preload("res://environment/hospital.gd")
 const RotorMotion := preload("res://scripts/rotor_motion.gd")
 const PerformanceCapture := preload("res://scripts/performance_capture.gd")
+const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 var performance_capture: PerformanceCapture
 
 const TARGETS: Array[Vector3] = [Vector3(30, 0, 3), Vector3(0, 0, -25), Vector3(99.65, 0, -24)]
@@ -6577,6 +6578,7 @@ func _build_ev_charge_bay() -> void:
 
 func _build_petrol_station(center: Vector3) -> void:
 	wash_center = STATION_WASH
+	var pumps: Array[Node3D] = []
 	var drop := SphereMesh.new()
 	drop.radius = .014
 	drop.height = .028
@@ -6694,6 +6696,7 @@ func _build_petrol_station(center: Vector3) -> void:
 			pump.position = island+Vector3(0,ISLAND_TOP,z+.44)
 			pump.rotation.y = PI*.5
 			add_child(pump)
+			pumps.append(pump)
 			var cabinet := _make_roadside_solid("Fuel dispenser",Vector3(.83,1.65,.67),Vector3.UP*.825,cream,false,pump)
 			cabinet.mesh = preload("res://environment/pump_shell.obj")
 			_make_roadside_solid("Rack base panel",Vector3(.89,.95,.67),Vector3(.865,.475,0),cream,false,pump)
@@ -6939,6 +6942,9 @@ func _build_petrol_station(center: Vector3) -> void:
 	for row in 4:
 		_make_box("Tool drawer seam", Vector3(.78,.02,.018), service_cart+Vector3(0,.35+row*.16,-.28), graphite)
 		_make_box("Tool drawer pull", Vector3(.43,.025,.05), service_cart+Vector3(0,.41+row*.16,-.30), cream)
+	if "--experimental-pump-instancing" in OS.get_cmdline_user_args():
+		for pump: Node3D in pumps:
+			pump.set_meta("static_detail_counts", StaticMeshInstances.build(pump))
 	_build_paint_workshop()
 
 func _build_paint_workshop() -> void:

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova instansiering av bensinpumparnas återkommande detaljer med bevarade originalresurser. Strukturprov, båda flagglägena och 36 bildpar kontrollerades. Den längre mätningen gav ingen stabil bildtidsvinst; försöket förblir avstängt som standard. Windows/RTX-prestandan återstår. [Mätningar och begränsningar](test-reviews/static-instancing-20261212.md).
+
 - [x] Spara nedkörda skyltar och lyktstolpar så att de ligger kvar när en tur återupptas. Godot 4.8 RC 2 kontrollerade att lampan förblir släckt på natten, att trafiksignalen repareras vid omladdning och att en ny tur återställer skyltar och stolpar med en kollisionsyta per fundament. [Sparprov](../tests/road_damage_resume.gd).
 
 - [x] Använd ”Utforska staden” på huvudmenyns startknapp och i den svenska spelvyn när fri körning startar. Språkprovet kontrollerade startknappen på alla sju språk, språkbyte i spelvyn och separata starttexter för arbetsuppdrag, motorbåt och Tvärbanan. Både menyn och spelvyn granskades på svenska i Godot 4.8 RC 2. [Språkprov](../tests/settings_localization.gd).
