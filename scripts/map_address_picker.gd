@@ -59,7 +59,14 @@ func _fit_search_field() -> void:
 	var font := search.get_theme_font("font")
 	var font_size := search.get_theme_font_size("font_size")
 	var width := font.get_string_size(search.placeholder_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	search.custom_minimum_size.x = maxf(155.0, ceilf(width) + 24.0)
+	# Full translated addresses can be much wider than the search prompt.
+	for key: String in streets:
+		for address: Dictionary in streets[key]:
+			var caption := tr("{number} {street}").format({"number": address.number, "street": tr(key)})
+			width = maxf(width, font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var padding := search.get_theme_stylebox("normal").get_minimum_size().x
+	var clear_width := search.get_theme_icon("clear").get_width()
+	search.custom_minimum_size.x = maxf(155.0, ceilf(width + padding + clear_width + 4.0))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and is_visible_in_tree():

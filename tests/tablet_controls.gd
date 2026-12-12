@@ -1062,6 +1062,14 @@ func check_address_map_layout(game: Node3D) -> bool:
 		if search.size.x < longest_width + search_padding + clear_icon_width:
 			printerr("Address search clips ", longest_address, " in ", locale)
 			return false
+		if locale == "es":
+			for argument in OS.get_cmdline_user_args():
+				if argument.begins_with("--address-image="):
+					search.text = longest_address
+					search.text_changed.emit(search.text)
+					await process_frame
+					RenderingServer.force_draw()
+					assert(root.get_texture().get_image().save_png(argument.trim_prefix("--address-image=")) == OK)
 		search.text = "zzzzzz 99999"
 		search.text_changed.emit(search.text)
 		await process_frame

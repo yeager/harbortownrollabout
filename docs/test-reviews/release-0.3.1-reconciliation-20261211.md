@@ -278,3 +278,15 @@ Run [48903628701](https://github.com/yeager/harbortownrollabout/actions/runs/489
 All relevant local scenarios passed in Godot 4.8 RC 2 with fresh profiles. The deliberate save-write failure inside `hooklift_delivery` still emits its expected warning and successfully tests restoration. A new complete CI sweep is required before main, tagging or public release.
 
 Layout reference: [ITDP depot circulation/layout](https://brtguide.itdp.org/branch/master/guide/depots/design-layout), retained from the yard review. SandCat shape references remain in [the existing vehicle review](../model-reviews/a40-sandcat-20261211.md). The icon is a game-model render, not copied reference photography.
+
+
+### Full gameplay gate passed
+
+Workflow [48908215156](https://github.com/yeager/harbortownrollabout/actions/runs/48908215156), exact commit `e1b52217ce6b0abd5758159c8d4973e944e8302e`, completed the full gameplay-scenario step successfully on 2026-12-12 at 01:07:53 UTC. Tablet layout, exports, graphical exported-game startup, native package checks and publication are still pending. This supersedes the earlier five-failure result; it is not yet a complete release success.
+
+
+### Tablet address width correction
+
+Run 48908215156 passed the gameplay gate but then failed tablet layout with `Address search clips Calle de las Casas del Muelle 10 in es`. It produced no exports or packages. The search minimum width previously measured only its placeholder. It now measures full translated addresses and includes the theme's content padding, clear-button icon and a small gap. Street names and translations are unchanged; the flow layout remains responsive.
+
+Both complete layout-only scenarios passed locally in Godot 4.8 RC 2 / Xvfb Compatibility: 1200 × 900 and 1280 × 800, all seven languages, including existing address search/cancellation, speedometer and inset excavator controls. The original clipping checks remain unchanged. The optional `--address-image=` argument captures the longest Spanish address for visual review. [Inspected screenshot](../verification/tablet-address-spanish-20261212.png). All six translated catalogs passed with 1,048 messages each. The complete CI package workflow must run again on the resulting commit before publication.
