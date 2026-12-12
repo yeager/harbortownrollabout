@@ -18551,11 +18551,13 @@ func _place_traffic(item: Dictionary) -> void:
 		actor.rotation = rotation
 	pos += actor.basis.x * float(item.get("yield_offset", 0.0))
 	var position := Vector3(pos.x, _surface_height(pos.x, pos.z), pos.z)
+	var has_scooter := item.has("scooter")
+	# Compare the final deck height, without first lowering a waiting rider.
+	if has_scooter:
+		position.y += Scooter.DECK_HEIGHT * actor.scale.y
 	if actor.position != position:
 		actor.position = position
-	if item.has("scooter"):
-		actor.position.y += Scooter.DECK_HEIGHT * actor.scale.y
-	else:
+	if not has_scooter:
 		_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
 
 func _traffic_bounds(item: Dictionary) -> AABB:

@@ -1610,7 +1610,8 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 			car.speed = 0
 			continue
 		world._roll_wheels(car.wheels, actor.position.distance_to(next.origin), -actor.global_basis.z)
-		actor.transform = next
+		if actor.transform != next:
+			actor.transform = next
 		car.offset = fposmod(next_offset,street_length)
 	return visible_traffic_bounds
 

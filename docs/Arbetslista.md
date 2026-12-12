@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Undvik väntande elsparkcyklars dubbla höjduppdatering och oförändrade biltransformer på spårvagnsgatan. 324 scooterlägen matchade exakt; 90 stabila placeringar minskade notifieringar från 180/90 till 0/0. Grafisk rutt/hjälm/backning, utryckningsväjning, trafikens hjul/blinkers och korsningsköer passerade. Stadens bildtidsvinst är inte fastställd. [Granskning](test-reviews/traffic-pose-updates-20261212.md).
+
 - [x] Jämför Forward+ och OpenGL i hållna stadsvyer och vanlig körning. 2 560 fokuserade hållna bildprov och tre körloggar visade att stillbilder inte räcker för rendererbeslut. Utökade den valfria loggen med CPU-förberedelser och rapporterad fysiktid; verifierade 36 fullständiga CSV-kolumner och bakåtkompatibel sammanfattning. Grafikstandard och ljusgräns är oförändrade; Windows/RTX och långa stopp återstår. [Granskning](test-reviews/renderer-comparison-20261212.md).
 
 - [x] Prova samritning av spårvagnarnas fasta säten: 688 delar blir 36 grupper bakom en separat flagga. Strukturprov, båda startlägena, ordinarie plattforms-/passagerarprov samt 36 närbildspar dag/natt passerade. Bildtidsvinsten är liten och försöket förblir avstängt som standard; Windows/RTX och längre körning återstår. [Granskning och mätningar](test-reviews/tram-seat-instancing-20261212.md).
