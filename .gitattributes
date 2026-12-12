@@ -1,0 +1,2 @@
+# Unified-diff context contains required leading spaces before code tabs and blank lines.
+docs/engine-patches/*.patch whitespace=-blank-at-eol,-space-before-tab

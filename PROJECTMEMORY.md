@@ -2,7 +2,9 @@
 
 ## Current verified status — 2026-12-12
 
-- Building-occlusion registration now covers all seven procedural cores (22 total occluders). Structural containment/settings passed; graphical capture found a missing roof and a standalone stock-RC2 probe confirms a perspective far-plane disappearance. A candidate native patch is prepared and its separate local test build is compiling; it remains unverified. Graphics defaults and packages stay unchanged. [Review](docs/test-reviews/building-occlusion-20261212.md).
+- A separately compiled RC2 far-plane patch keeps the previously disappearing corner object visible: standalone and 20 camera cases passed; the missing villa roof is restored. Six functional scenarios passed after using normal cleanup in the weather fixture. Four focused live captures measured ~84 ms off / 64–67 ms on, still slow; wider images retain night-lighting differences. Patch artifact is versioned; installed editor, defaults and packages remain unchanged. [Review](docs/test-reviews/godot-occlusion-far-plane-fixed-20261212.md).
+
+- Building-occlusion registration now covers all seven procedural cores (22 total occluders). Structural containment/settings passed; graphical capture found a missing roof and a standalone stock-RC2 probe confirms a perspective far-plane disappearance. The native far-plane correction has subsequent local verification; broader occlusion fidelity remains open. Graphics defaults and packages stay unchanged. [Review](docs/test-reviews/building-occlusion-20261212.md).
 
 - Replaced short-tram geometry is freed after full-length installation while preserving the exchanging passenger, active sound players and the short-train fallback. Startup, seat selection, platform/door and weather checks passed; paired frozen cabin images match. This reduces retained scene data; FPS benefit remains unmeasured. [Review](docs/test-reviews/tram-retired-geometry-20261212.md).
 

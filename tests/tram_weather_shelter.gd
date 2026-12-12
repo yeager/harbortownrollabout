@@ -59,8 +59,7 @@ func verify() -> void:
 		printerr("Driver eye outside shelter: eye=", leading.to_local(game.camera.global_position),
 			" shelter=", leading.get_node("Cabin precipitation shelter").position,
 			" size=", leading.get_node("Cabin precipitation shelter").size)
-		game.free()
-		quit(1)
+		game._finish_quit(false, 1)
 		return
 	assert(game.weather.visible, "The driver's view must retain outdoor precipitation")
 	game.tram_mode = 1
@@ -107,11 +106,9 @@ func verify() -> void:
 				print("Diagnostic pixels: sheltered=", protected, " interior=", interior, " exterior=", exterior)
 				if exterior == 0 or (interior != 0 if protected else interior == 0):
 					printerr("Rendered precipitation must disappear from the aisle and remain outside the windows.")
-					game.free()
-					quit(1)
+					game._finish_quit(false, 1)
 					return
 			print("Rendered active precipitation: sheltered=", protected, " collision volumes=", shelters.size())
 
 	print("PASS: both full-length trains protect their saloons, articulated passages and driver's eye while retaining outdoor rain and snow.")
-	game.free()
-	quit()
+	game._finish_quit(false)
