@@ -280,9 +280,11 @@ func verify() -> void:
 			return
 	var articulation := preload("res://scripts/tram_articulation.gd")
 	var return_length: float = train.return_track.get_baked_length()
+	var saved_return_distance: float = train.return_distance
 	for index in train.return_stops.size():
 		var station: Node3D = train.stations[train.MEETING_STATIONS[index]]
 		var marks := station.find_children("Return door chevron*", "MeshInstance3D", false, false)
+		train.return_distance = train.return_stops[index]
 		articulation.place(train.return_track, train.return_stops[index], return_length,
 			train.return_sections, train.long_return_joints, train.long_return_bogies)
 		train.long_return_door_pose.call(station, 0.0, 1.0)
@@ -321,6 +323,7 @@ func verify() -> void:
 					push_error("A moving return train left a step extended")
 					quit(1)
 					return
+	train.return_distance = saved_return_distance
 	articulation.place(train.return_track, train.return_distance, return_length,
 		train.return_sections, train.long_return_joints, train.long_return_bogies)
 	train.return_wait_seconds = train.STOP_DURATION * 2.0

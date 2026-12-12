@@ -509,7 +509,15 @@ static func pose_study_doors(train: Dictionary, platform: MeshInstance3D, speed:
 		var extension := 0.0
 		if can_open and platform_allows_door(car, platform, side, part.doorway):
 			open_sides[car] = side
-			extension = smoothstep(.25, .85, opening) * .34
+			# Fit the tread to this platform lip rather than pushing a fixed
+			# stroke deeply through the deck. Keep 25 mm of supported overlap.
+			var lip := platform.to_local(car.to_global(Vector3(closed.x,0,part.doorway)))
+			var slab := platform.get_aabb()
+			lip.x = slab.position.x if lip.x < slab.get_center().x else slab.end.x
+			var contact := car.to_local(platform.to_global(lip))
+			var half_tread := step.get_aabb().size.x*.5
+			var travel := clampf(absf(contact.x)+.025-half_tread-absf(closed.x),0.0,.34)
+			extension = smoothstep(.25, .85, opening) * travel
 		step.position = closed + Vector3.RIGHT * side * extension
 		step.visible = extension > .001
 	# Each side's step and both door leaves share the same doorway.
@@ -705,9 +713,15 @@ static func install_full_length_service(game: Node3D, first: Dictionary, second:
 	tram.long_return_bogies = second.bogies
 	tram.long_return_joints = second.joints
 	tram.long_main_door_pose = func(station: Node3D, speed: float, opening: float):
-		pose_study_doors(first, station.get_node("Island platform"), speed, opening)
+		var index: int = tram.stations.find(station)
+		var span: float = tram.track.get_baked_length()
+		var aligned := index >= 0 and absf(wrapf(tram.distance-tram.stops[index],-span*.5,span*.5))<=.01
+		pose_study_doors(first, station.get_node("Island platform"), speed, opening if aligned else 0.0)
 	tram.long_return_door_pose = func(station: Node3D, speed: float, opening: float):
-		pose_study_doors(second, station.get_node("Island platform"), speed, opening)
+		var index: int = tram.MEETING_STATIONS.find(tram.stations.find(station))
+		var span: float = tram.return_track.get_baked_length()
+		var aligned := index >= 0 and absf(wrapf(tram.return_distance-tram.return_stops[index],-span*.5,span*.5))<=.01
+		pose_study_doors(second, station.get_node("Island platform"), speed, opening if aligned else 0.0)
 	tram.long_main_passenger_path = func(station: Node3D) -> PackedVector3Array:
 		var slab := station.get_node("Island platform") as MeshInstance3D
 		for part: Dictionary in first.steps:

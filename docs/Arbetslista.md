@@ -1738,3 +1738,6 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Låt elsparkcykelgrannen fortsätta framåt om den bara delvis kan väja utan trottoarkörning. Riktat scenario med levande trafikljus verifierade fri brandbilsrutt, fortsatt cykelrörelse och inga överlapp. Hela bärgningsrutten är fortfarande en separat releasegrind.
 
 - [x] Verifiera hela bärgningsrutten med aktiv trafik efter korrigerad karosskollision, kanalbromsning, verkstadsgård och elsparkcykelväjning. Oförändrade recovery_route passerade båda leveranserna, engångsbelöningar och återläst sparfil i Godot 4.8 RC 2 (seed 2). Utryckningstrafik och elsparkcykelrunda passerade också. Full release väntar på tvärbanans modellgrind och paket-CI.
+
+- [x] Verifiera den faktiskt körda tvärbanans 72-sitsmodell vid samtliga plattformar. 36 stopp-/rörelse-/kort-/förskjutningsfall, 24 dörrblad, 12 insteg och mellanlägen passerade; slaglängden följer plattformskanten och dörrar kräver rätt stoppläge. Full startup, kupé-/förarskydd och tram_signals passerade. Två instegsbilder granskade. [Granskning](model-reviews/tram-platform-current-20261212.md).
+- [x] Flytta verkstadens reparationsskylt till gräset vid östra gårdshörnet. Båda stolpfundamenten fria från asfalt/trottoar enligt hela tram_signals; aktuell översiktsbild granskad.

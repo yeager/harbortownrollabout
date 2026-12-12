@@ -6925,7 +6925,7 @@ func _build_petrol_station(center: Vector3) -> void:
 	_add_entry_light(kiosk+Vector3(1.12,2.56,-2.84),Vector3(.86,.035,.16),3.3)
 	_make_box("Shop cornice",Vector3(12.25,.27,4.65),kiosk+Vector3.UP*3.18,gold)
 	_make_box("Recovery bay stripe",Vector3(5,.012,.09),STATION_PARKING+Vector3(0,.002,1.10),cream)
-	var bay_sign := _signpost(STATION_PARKING + Vector3(-3.4,0,.7), PI, 1.12)
+	var bay_sign := _signpost(Vector3(-114.5,0,8.4), PI, 1.12)
 	_make_box("Recovery bay sign",Vector3(2.8,.74,.08),Vector3(0,2.65,.07),graphite,false,bay_sign)
 	var bay_label := _road_sign_text(bay_sign,"Tow drop-off",Vector3(0,2.65,.12),.0048,cream)
 	bay_label.width = 2.6 / bay_label.pixel_size

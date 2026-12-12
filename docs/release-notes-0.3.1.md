@@ -36,6 +36,9 @@ Use `SHA256SUMS` to verify downloaded files. Linux packages are also mirrored an
 - Separate workshop unloading, repaired-car parking and wash areas, with connected crossings and a northbound departure corridor.
 - The helmeted road scooter follows a signal-controlled traffic circuit and keeps moving toward a safe refuge when it cannot fully pull aside for an emergency vehicle.
 
+- Tram boarding treads follow the platform lip, and doors remain closed when the train is moving or displaced from its stop. The current 72-seat interior and weather shelters are preserved.
+- Workshop sign supports stand on the grass clear of the service-yard paving.
+
 ## Known limitations
 
 City rendering remains expensive on some machines, including reported Windows RTX 4060 configurations. This release does not claim to resolve that performance problem. The Performance graphics preset and adaptive graphics controls are available while optimization continues. Experimental parked-vehicle batching remains disabled by default; local held-scene gains are not a guarantee of gameplay FPS on another system.

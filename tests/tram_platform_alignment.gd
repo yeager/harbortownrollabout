@@ -1,0 +1,117 @@
+extends SceneTree
+## Audit the trains that the main scene actually runs, including their latest interiors.
+
+func _initialize() -> void: verify.call_deferred()
+
+func verify() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	var tram = game.tram
+	var checked := 0
+	for returning in [false,true]:
+		var cars: Array[Node3D] = tram.return_sections if returning else tram.sections
+		var route: Curve3D = tram.return_track if returning else tram.track
+		var stops: Array[float] = tram.return_stops if returning else tram.stops
+		var callback: Callable = tram.long_return_door_pose if returning else tram.long_main_door_pose
+		var leaves: Array[Dictionary] = []
+		var steps: Array[Dictionary] = []
+		var seats := 0
+		for car in cars:
+			seats += car.find_children("Moquette seat*","MeshInstance3D",false,false).size()
+			for leaf: MeshInstance3D in car.find_children("Sliding door leaf*","MeshInstance3D",true,false):
+				leaves.append({"node":leaf,"car":car,"rest":leaf.get_meta("closed_position_in_car")})
+			for step: MeshInstance3D in car.find_children("Boarding step*","MeshInstance3D",false,false):
+				steps.append({"node":step,"car":car})
+		assert(leaves.size()==12 and steps.size()==6 and seats==72,"Audit must cover the live full-length train and its current 72-seat interior")
+		for stop in stops.size():
+			var station: Node3D = tram.stations[tram.MEETING_STATIONS[stop] if returning else stop]
+			var deck := station.get_node("Island platform") as MeshInstance3D
+			for scenario: Vector2 in [Vector2.ZERO,Vector2(.5,0),Vector2(0,.3)]:
+				var at := fposmod(stops[stop]+scenario.x,route.get_baked_length())
+				if returning:
+					tram.return_distance = at
+					preload("res://scripts/tram_articulation.gd").place(route,at,route.get_baked_length(),cars,tram.long_return_joints,tram.long_return_bogies)
+				else:
+					tram.distance = at
+					tram.place_sections()
+				callback.call(station,scenario.y,1.0)
+				var open_count := 0
+				for leaf in leaves:
+					var actual: Vector3 = leaf.car.to_local(leaf.node.global_position)
+					var side := signf(float(leaf.rest.x))
+					var expected := scenario==Vector2.ZERO and faces_deck(leaf.car,deck,side)
+					var moved := actual.distance_to(leaf.rest)>.001
+					assert(moved==expected,"Door state disagrees with station alignment or motion: %s %s" % [station.name,scenario])
+					if moved:
+						assert((actual.x-leaf.rest.x)*side>.05 and absf(actual.z-leaf.rest.z)>.2)
+						open_count+=1
+				assert(open_count==(6 if scenario==Vector2.ZERO else 0),"All three platform-side entrances must open only at the stopped alignment")
+				for item in steps:
+					var side := signf(float(item.node.position.x))
+					assert(item.node.visible==(scenario==Vector2.ZERO and faces_deck(item.car,deck,side)),"Step deployed on wrong side or away from the stop")
+					if item.node.visible:
+						var bounds: AABB = item.node.get_aabb()
+						var tip: Vector3 = deck.to_local(item.node.to_global(Vector3(side*bounds.size.x*.5,bounds.end.y,0)))
+						var slab := deck.get_aabb()
+						var overlap := (tip.x-slab.position.x) if tip.x<slab.get_center().x else (slab.end.x-tip.x)
+						assert(overlap>=.02 and overlap<=.04,"Boarding tread must overlap the actual platform lip by 2–4 cm: %s" % overlap)
+				callback.call(station,scenario.y,0.0)
+				for leaf in leaves: assert(leaf.car.to_local(leaf.node.global_position).distance_to(leaf.rest)<.0001)
+				for item in steps: assert(not item.node.visible)
+				checked+=1
+			# Retain the old audit's shortened and displaced platform cases,
+			# but exercise the actual live consist and its installed callbacks.
+			if returning:
+				tram.return_distance = stops[stop]
+				preload("res://scripts/tram_articulation.gd").place(route,stops[stop],route.get_baked_length(),cars,tram.long_return_joints,tram.long_return_bogies)
+			else:
+				tram.distance = stops[stop]
+				tram.place_sections()
+			var original := deck.transform
+			for displacement: Vector2 in [Vector2.ZERO,Vector2(0,60),Vector2(2,0)]:
+				deck.transform = original
+				deck.scale.z *= .42
+				deck.position += original.basis*Vector3(displacement.x,0,displacement.y)
+				callback.call(station,0.0,1.0)
+				var opened := 0
+				for leaf in leaves:
+					var moved: bool = leaf.car.to_local(leaf.node.global_position).distance_to(leaf.rest)>.001
+					assert(moved==faces_deck(leaf.car,deck,signf(float(leaf.rest.x))),"A door opened beyond a shortened or displaced platform")
+					if moved: opened+=1
+				assert(opened==(2 if displacement==Vector2.ZERO else 0))
+				var deployed := 0
+				for item in steps:
+					if item.node.visible: deployed+=1
+				assert(deployed==(1 if displacement==Vector2.ZERO else 0))
+				callback.call(station,0.0,0.0)
+				checked+=1
+			deck.transform = original
+			for progress in [0.0,.35,.50,.64,.80,1.0,.8,.5,0.0]:
+				callback.call(station,0.0,progress)
+				for item in steps:
+					var side := signf(float(item.node.position.x))
+					var faces := faces_deck(item.car,deck,side)
+					if progress==0.0 or not faces:
+						assert(not item.node.visible)
+						continue
+					if not item.node.visible: continue
+					var bounds: AABB = item.node.get_aabb()
+					var tip: Vector3 = deck.to_local(item.node.to_global(Vector3(side*bounds.size.x*.5,bounds.end.y,0)))
+					var slab := deck.get_aabb()
+					var overlap := (tip.x-slab.position.x) if tip.x<slab.get_center().x else (slab.end.x-tip.x)
+					assert(overlap<=.04,"Partial extension must not penetrate the platform deck")
+					if progress==1.0: assert(overlap>=.02 and tip.y>=slab.end.y)
+	print("Live 72-seat trains: %d stopped/offset/moving/shortened/displaced platform cases, all 24 leaves, both sides and 12 steps verified." % checked)
+	game._finish_quit(false)
+
+func faces_deck(car: Node3D, deck: MeshInstance3D, side: float) -> bool:
+	var door: float = car.get_meta("door_center",0.0)
+	var bounds := deck.get_aabb()
+	if side*car.to_local(deck.global_position).x<=0: return false
+	for edge in [-.65,.65]:
+		var point := deck.to_local(car.to_global(Vector3(side*1.325,0,door+edge)))
+		var gap := maxf(bounds.position.x-point.x,point.x-bounds.end.x)
+		if gap<0 or gap>.35 or point.z<bounds.position.z or point.z>bounds.end.z: return false
+	return true
