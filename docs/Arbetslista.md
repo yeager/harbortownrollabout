@@ -2,7 +2,7 @@
 
 - [x] Registrera huskärnor oberoende av Godots automatiska syskonnamn. Alla sju procedurkärnor täcks nu (22 skymningsvolymer totalt); varje volym ryms innanför modellens verkliga fasade väggytor. Inställningsprov och grafisk jämförelse genomförda. [Granskning](test-reviews/building-occlusion-20261212.md).
 - [x] Verifiera Godot-fixen för perspektivets bortre klippgräns i separat testmotor: tvåboxprov, 20 kamerafall, återställt villatak, sex funktionella scenarier och fyra körloggar. Patch och bygganvisningar finns; installerad motor och paket är oförändrade. [Granskning](test-reviews/godot-occlusion-far-plane-fixed-20261212.md).
-- [ ] Utred kvarvarande ljus-/detaljskillnader med skymning, särskilt nattbelysningen vid parkeringen. Prova bredare körning och Windows/RTX innan grafikstandard eller paket ändras. Lokala 64–67 ms per bild med skymning räcker ännu inte för bra flyt.
+- [ ] Utred kvarvarande ljus-/detaljskillnader med skymning, särskilt nattbelysningen vid parkeringen. Nattfelets stora ljusskillnad försvann i den frysta testvyn när OpenGL:s globala ljusgräns höjdes från 32 till 64; 115 detaljpixlar återstår och antalet ritkommandon ökade. Fler vyer och mätningar återstår; ingen standard ändrad. Prova bredare körning och Windows/RTX innan grafikstandard eller paket ändras. Lokala 64–67 ms per bild med skymning räcker ännu inte för bra flyt.
 
 - [x] Frigör de ersatta kortvagnarnas dolda geometri när fullängdstrafiken startat. Bevarad utbytespassagerare, ljud och reservläge; start-, dörr-, hållplats-, sittplats- och väderprov passerade. Fryst salongsbild matchar exakt. FPS-vinst är inte fastställd. [Granskning](test-reviews/tram-retired-geometry-20261212.md).
 

@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- A frozen parking-night comparison at OpenGL global light capacity 64 removes the large illumination discrepancy, leaving the same 115-pixel daylight detail residual. Default capacity 32 is distinct from the per-object limit. Extra draw calls and wider/Windows verification remain; defaults stay unchanged. [Evidence](docs/test-reviews/godot-occlusion-far-plane-fixed-20261212.md#global-light-capacity-successful-64-light-comparison).
+
 - A separately compiled RC2 far-plane patch keeps the previously disappearing corner object visible: standalone and 20 camera cases passed; the missing villa roof is restored. Six functional scenarios passed after using normal cleanup in the weather fixture. Four focused live captures measured ~84 ms off / 64–67 ms on, still slow; wider images retain night-lighting differences. Patch artifact is versioned; installed editor, defaults and packages remain unchanged. [Review](docs/test-reviews/godot-occlusion-far-plane-fixed-20261212.md).
 
 - Building-occlusion registration now covers all seven procedural cores (22 total occluders). Structural containment/settings passed; graphical capture found a missing roof and a standalone stock-RC2 probe confirms a perspective far-plane disappearance. The native far-plane correction has subsequent local verification; broader occlusion fidelity remains open. Graphics defaults and packages stay unchanged. [Review](docs/test-reviews/building-occlusion-20261212.md).
