@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Mobile renderer follow-up completed 640 focused held samples and two focused normal-driving captures (311 and 252 intervals). Frame medians 90.825/118.976 ms remain poor; one unfocused repeat was excluded. Shader specialization and host variability prevent a default-renderer decision. [Review](docs/test-reviews/mobile-renderer-20261212.md).
+
 - Driver mount bridge alignment skips exactly unchanged basis/height assignments. All 72 baseline poses matched; repeated-placement notifications fell from 1,440 to 160. Fleet tyre-contact checks passed on both bridges/headings. FPS remains unmeasured. [Evidence](docs/test-reviews/driver-mount-updates-20261212.md).
 
 - Ordinary traffic placement avoids unchanged poses: final scaled scooter height is compared before assignment, and boulevard transforms are assigned only when exactly different. 324 former scooter poses match; 90 stable placements avoid 180 scooter and 90 boulevard notifications. Graphical rider, emergency-yield, wheels/indicators and junction regressions passed. No portable FPS gain is claimed. [Evidence](docs/test-reviews/traffic-pose-updates-20261212.md).
