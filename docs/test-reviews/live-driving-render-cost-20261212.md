@@ -67,3 +67,23 @@ Under `~/.cache/harbortown-tests/`:
 - `live-driving-day-cycle-trial-20261212/`, `live-driving-day-cycle-trial.log`, `live-driving-day-guard-failure.log` retain the limited attempts.
 
 Use the isolated scenario launcher with graphics, `-- --capture-performance --output-dir=/absolute/cache/path`. Add `--diagnostic-performance-preset` for the existing preset, and `--profile-environment-updates` only for callback instrumentation. Summarize the copied CSV with `python3 tools/summarize_frame_capture.py PATH --limit 8`. The harness and raw samples remain local; they are not shipped as a game feature.
+
+
+## Seven-model native LOD experiment during normal driving — 2026-12-12
+
+The source implementation at `a33c705dd` was compared with the same seven models' original geometry during four 20-second gameplay blocks in one process, in A/B/B/A order. Real game callbacks, traffic, normal keyboard-pedal controls, vehicle collision/queue logic, audio and HUD remained active. Only parked representation was toggled. The player was reset to the same west-road start between blocks; NPC simulation was not reset. Each block had 30 real warmup frames and covered at least 14 m across the measured range. No tow recovery replaced driving.
+
+Godot 4.8 RC 2 / Compatibility / Radeon Renoir; actual borderless 960 × 600, V-Sync off, no FPS cap, dry daylight, 3D scale 1.0 in all 969/969 focused samples. All seven batches remained in the far representation in the two candidate blocks; thus this run does not exercise representation transitions during driving.
+
+| Block | Representation | Samples | Moving adjacent intervals | Median / p95 / p99 ms | Render CPU / GPU median ms | Calls median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| A0 | Original | 226 | 223 / 225 | 81.533 / 99.246 / 325.217 | 52.656 / 51.655 | 24211.5 |
+| B1 | Seven native batches | 253 | 119 / 252 | 77.359 / 86.835 / 123.813 | 49.701 / 49.650 | 23480 |
+| B2 | Seven native batches | 254 | 251 / 253 | 78.318 / 85.981 / 95.021 | 49.273 / 48.317 | 22231.5 |
+| A3 | Original | 236 | 233 / 235 | 83.124 / 98.411 / 117.092 | 55.526 / 55.179 | 25145.5 |
+
+Main game-update medians were 8.092 / 8.039 / 8.186 / 8.222 ms. Moving-only frame medians were 81.549 / 77.528 / 78.332 / 83.076 ms. Render timers overlap work and must not be added to/subtracted from frame medians as independent costs. A0 contained an 817.959 ms maximum interval; the other maxima were 226.955 / 127.883 / 124.827 ms.
+
+B1 spent roughly half its intervals stationary because of live traffic; the inspected final image shows the blue car behind the reversing ambulance. It is not a clean equal-motion performance comparison. Other blocks were mostly moving, but NPC trajectories, camera motion and primitive counts still differ. The measurements suggest a modest local benefit, not a controlled stable gain or resolution of the lag: frame times remain poor. Do not infer Windows RTX 4060 performance or enable the experiment by default from these results.
+
+Reproduction files under `~/.cache/harbortown-tests/`: `parked-native-lod-live-drive.gd`, `parked-native-lod-live-day.log`, `parked-native-lod-live-day-20261212/{metadata.json,live-paired.csv,summary.json,block-*-final.png}`. The process exited 0 after four blocks. The actual source seven-model helper was used, not the broader 61-model frozen-scene prototype.

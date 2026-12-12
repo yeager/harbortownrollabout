@@ -197,3 +197,46 @@ All four night crop pairs were inspected. Small detail/edge differences remain, 
 After the prototype checks, `scripts/parked_vehicle_batch.gd` was updated to this native-LOD method in the existing **seven-model opt-in experiment only**. The all-fleet experiment is not enabled in normal gameplay. `tests/parked_vehicle_batch.gd` now covers transformed base triangles, shared material identity, separate working parts, cache reuse/transform/bias invalidation, mixed indexed/nonindexed sources, exact original selected LOD topology and 16/32-bit index boundaries; it passed against the actual source helper. The actual `tests/parked_vehicle_lod.gd` also passed against the new source helper with a fresh data directory, covering seven-model hysteresis/culling/bounds/working parts/driving selection. The new structural scenario was added to the future package gate; actionlint and changed-file whitespace checks passed. The released 0.3.1 artifacts remain unchanged.
 
 Default activation, expanding beyond the seven reviewed models, continuous-driving frame pacing, blue-light/transition visuals, runtime memory/startup cost and RTX 4060 verification remain open. Local source implementation does not prove a fix for the reported Windows lag.
+
+
+## Source seven-model distance and blue-light image sweeps — 2026-12-12
+
+The actual source scheduler/helper at `a33c705dd` was exercised graphically with 13 camera distances per model (60, 54, 51, 49, 46, 44, 40, 44, 46, 49, 51, 55, 60 m), in daylight and both actual player-ambulance blue-light phases at night. Camera distance and the prior hysteresis state determine the expected representation. The same-camera original reference is rendered after each actual state. The city is held stationary; this is a discrete camera-pose sweep, not sustained driving through the threshold.
+
+The corrected full run exited 0 after 273 image pairs and 63 representation changes. All 105 near-state image pairs were pixel-identical. An earlier run completed the same checks/images but left `Engine.time_scale` at zero before the game's delayed quit; its test fixture timed out and is not counted as a fully passed run. The fixture now restores time scale before quitting. No production quit behavior was changed.
+
+Visual review found that the fire station occluded the rally coupe in the first full sweep. Its zero-pixel difference was therefore not useful visual proof for that vehicle. A separate unobstructed rally sweep hid that occluding station, completed 39 image pairs and nine representation changes, and exited 0. Its 15 near comparisons were pixel-identical; its far images now show the actual coupe. The other six vehicles' day/night cropped original/actual pairs and the corrected rally pairs were inspected.
+
+| Model | Maximum changed pixels, daylight far views | Maximum changed pixels, night far views |
+| --- | ---: | ---: |
+| Rally coupe, unobstructed repeat | 46 | 42 |
+| Flatbed recovery | 89 | 70 |
+| City bus | 41 | 39 |
+| Ladder truck | 334 | 275 |
+| Porsje 917 | 36 | 62 |
+| Fire engine | 18 | 18 |
+| DAM pickup | 103 | 91 |
+
+Images are 960 × 600. Remaining differences are localized detail/edge changes from combined bounds/threshold selection, not evidence of exact far-state pixel equivalence. The ladder truck has the largest reviewed difference; this remains a limitation. Light phases were staged through the game's actual player lighting functions beside each subject; this does not replace the separate photometric blue-spill tests or prove every possible surrounding-light configuration. Windows RTX 4060, all other fleet models and long gameplay sessions remain unverified.
+
+Cache reproduction: `parked-native-lod-transitions.gd`, `parked-native-lod-transitions-final.log`, `parked-native-lod-transitions-final-20261212/{transitions.csv,image-review.json,*-actual.png,*-original.png,comparison-*.png}`; `rally-native-lod-transitions.gd`, `rally-native-lod-transitions.log`, `rally-native-lod-transitions-20261212/{transitions.csv,image-review.json,*-actual.png,*-original.png,comparison.png}`. The failed run's log, image-review summary and selected comparison were retained; its redundant raw PNGs can be recreated from the corrected run and were removed after review.
+
+
+## Static landmark/primitive-mesh follow-up probe — 2026-12-12
+
+A cache-only variant accepts explicitly supported primitive mesh shapes as well as ArrayMesh, reusing native indices for imported surfaces. Text/trail and other unsupported mesh classes remain excluded. An initial BoxMesh probe exposed that `surface_get_primitive_type()` is not bound on that class in this engine; the variant now reads the primitive type through RenderingServer. A transformed-primitive structural/cache/separate-part check passed after correction.
+
+Five landmark roots and four fuel-pump roots accepted 1,439 compatible source meshes → 103 material surfaces. Police gate panels were explicitly excluded. This experiment is not enabled in the game and has not undergone full door/gate/refuelling/night integration. The four pumps accepted only six sources each: most of their visible parts were not mergeable under the shared-material/transform/finish restrictions. Do not equate total pump geometry with the measured savings or globally share mutable materials. The source factory intentionally creates private materials unless callers supply an immutable shared finish.
+
+The held daylight city probe recorded all 320/320 focused samples and four image pairs at 960 × 600. Its shell session returned 143 after the completion log, so clean shutdown is unverified; this is diagnostic data, not a fully passed scenario or deployable candidate.
+
+| View | Original → candidate calls | Original → candidate median ms | Changed pixels / max channel |
+| --- | ---: | ---: | ---: |
+| 0 | 25338 → 24202 | 61.845 → 61.060 | 0 / 0 |
+| 1 | 25278 → 24048 | 64.734 → 63.945 | 2 / 1 |
+| 2 | 25161 → 23887 | 64.569 → 53.930 | 0 / 0 |
+| 3 | 25191 → 23859 | 62.882 → 60.027 | 2 / 51 |
+
+The candidate city image for view 2 was inspected and its paired pixel comparison was identical. Timings are not uniformly improved; the large view-2 reduction needs repetition and broader checks. Native primitive support, immutable material ownership, triplanar texture coordinates, part motion, group light limits, culling, startup/memory and Windows behavior must be resolved before considering normal use.
+
+Cache files: `static-native-lod-candidate.gd`, `static-native-lod-check.gd`, `static-native-lod-profile.gd`, `static-native-lod-day.log`, `static-native-lod-day-20261212/{paired.csv,summary.json,snapshot-*.png}`. Production remains the seven-model opt-in only.

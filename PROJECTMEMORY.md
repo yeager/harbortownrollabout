@@ -2,7 +2,7 @@
 
 ## Current verified status — 2026-12-12
 
-- Post-release local work: the existing seven-model parked-batching opt-in now reuses imported LOD topology instead of generating new simplifications. Structural/cache and seven-model integration checks passed; held-city day/night prototypes improved local timing with small detail differences. Defaults and published 0.3.1 packages are unchanged. Continuous driving, blue-light/transition visuals and Windows RTX 4060 validation remain open. [Review](docs/test-reviews/parked-additional-held-20261212.md).
+- Post-release local work: the seven-model parked-batching opt-in reuses imported LOD topology. Structural/cache/integration checks, a limited four-block live drive and source day/night distance/blue-light sweeps were reviewed. Local live-driving benefit is modest and frame times remain poor; small far-detail differences remain. The rally coupe needed an unobstructed follow-up. Defaults and published 0.3.1 packages are unchanged. Long gameplay, other fleet models and Windows RTX 4060 remain open. [Review](docs/test-reviews/parked-additional-held-20261212.md).
 
 - Desktop release [v0.3.1](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.1) is public for Windows x64, macOS arm64/Intel and Linux DEB/RPM/portable. Released game commit: `f9a6cabbf7346ddc697964424d0b2a7d73f047de`.
 - Build [48911694880](https://github.com/yeager/harbortownrollabout/actions/runs/48911694880) passed all scenario/layout/export/native-package gates. Six artifact checksums and resource-pack policy passed. [Package review](docs/test-reviews/release-0.3.1-package-audit-20261212.md).
