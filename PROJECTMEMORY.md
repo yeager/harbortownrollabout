@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Native profiling now provides 90 owned-game address snapshots with verified Godot symbols: draw path appears in 75 and dirty-instance updates in 17; these are overlapping stop counts, not CPU percentages. Another 2560 focused graphical samples reject default activation of the tested primitive merge/instancing, mesh detachment and zero-energy-light variants. Raw results stay local; 1.816 GB of symbol/archive artifacts was removed after decoding. [Review](docs/test-reviews/native-render-cost-20261212.md).
+
 - Tvärbanan passengers can board into the nearest carriage, walk in its aisle and choose any free seat across three cars. 63 selectable / 9 occupied seats, direct picking, seated eye/listener tracking, 20 route poses and real checkpoint resume passed; actual seated/aisle/Swedish picker views and seven-language layouts reviewed. [Review](docs/test-reviews/tram-passenger-20261212.md).
 
 - Mobile renderer follow-up completed 640 focused held samples and two focused normal-driving captures (311 and 252 intervals). Frame medians 90.825/118.976 ms remain poor; one unfocused repeat was excluded. Shader specialization and host variability prevent a default-renderer decision. [Review](docs/test-reviews/mobile-renderer-20261212.md).
