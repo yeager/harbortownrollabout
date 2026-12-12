@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Isolera material-, detaljtextur- och skuggkostnad i två hållna stadsvyer: 1 920 fokuserade bildprov i Godot 4.8 RC 2. Borttagna skuggor sänkte lokal bildtid, medan detaljtexturerna gav blandat resultat. Ingen grafikstandard ändrades; körning och Windows/RTX återstår. [Mätning och begränsningar](test-reviews/render-cost-isolation-20261212.md).
+
 - [x] Prova instansiering av bensinpumparnas återkommande detaljer med bevarade originalresurser. Strukturprov, båda flagglägena och 36 bildpar kontrollerades. Den längre mätningen gav ingen stabil bildtidsvinst; försöket förblir avstängt som standard. Windows/RTX-prestandan återstår. [Mätningar och begränsningar](test-reviews/static-instancing-20261212.md).
 
 - [x] Spara nedkörda skyltar och lyktstolpar så att de ligger kvar när en tur återupptas. Godot 4.8 RC 2 kontrollerade att lampan förblir släckt på natten, att trafiksignalen repareras vid omladdning och att en ny tur återställer skyltar och stolpar med en kollisionsyta per fundament. [Sparprov](../tests/road_damage_resume.gd).

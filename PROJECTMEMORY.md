@@ -2,6 +2,7 @@
 
 ## Current verified status — 2026-12-12
 
+- Held-city cost isolation completed 1,920 focused samples: all-shadow removal improved local frame time but left expensive rendering; finish-detail removal was mixed. No graphics defaults changed. Next inventory submission-heavy scene roots/material groups; normal driving and Windows/NVIDIA remain open. [Evidence](docs/test-reviews/render-cost-isolation-20261212.md).
 - Optional pump native instancing is source-only and off by default (`--experimental-pump-instancing`). Functional and visual checks passed, but the longer held-scene repeat did not improve frame time reliably. Default activation was rejected; Windows RTX performance remains open. [Evidence](docs/test-reviews/static-instancing-20261212.md).
 - Post-release local work: the seven-model parked-batching opt-in reuses imported LOD topology. Structural/cache/integration checks, a limited four-block live drive and source day/night distance/blue-light sweeps were reviewed. Local live-driving benefit is modest and frame times remain poor; small far-detail differences remain. The rally coupe needed an unobstructed follow-up. Defaults and published 0.3.1 packages are unchanged. Long gameplay, other fleet models and Windows RTX 4060 remain open. [Review](docs/test-reviews/parked-additional-held-20261212.md).
 
