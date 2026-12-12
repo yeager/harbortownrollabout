@@ -29,6 +29,8 @@ This update brings the current city, vehicle and interface changes to Windows, m
 - **macOS Intel:** use the `x86_64.dmg` package.
 - **Linux x86-64:** choose DEB, RPM or the portable `.tar.gz`. Keep `harbortown` and `harbortown.pck` together in the portable installation.
 
+Both macOS packages require macOS 11 or later and use ad-hoc signing.
+
 Use `SHA256SUMS` to verify downloaded files. Linux packages are also mirrored and indexed in `yeager/debian-repo` and `yeager/rpm-repo` after publication.
 
 ## Traffic and service-yard corrections

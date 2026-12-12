@@ -32,11 +32,13 @@ Choose the download for your computer. During startup, the bar below the logo fo
 | Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
 | Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
 
+Both Mac packages require macOS 11 or later and use ad-hoc signing.
+
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.
 
 On Fedora, the RPM pulls in DejaVu Sans for the shop signs. If you use the portable archive on a minimal Fedora installation, install the `dejavu-sans-fonts` package first.
 
-#The city follows your device’s current local time by default. In **Settings → World**, choose **Time · Day**, **Time · Night** or **Time · Day and night** to override it, or **Time · Current time** to follow the clock again. Your choice is saved.
+The city follows your device’s current local time by default. In **Settings → World**, choose **Time · Day**, **Time · Night** or **Time · Day and night** to override it, or **Time · Current time** to follow the clock again. Your choice is saved.
 
 ## Graphics performance
 

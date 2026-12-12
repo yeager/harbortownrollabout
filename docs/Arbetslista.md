@@ -1750,3 +1750,14 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Prova lokal kandidat för full geometrisammanslagning mot befintliga sju fordons avståndsväxling, kollision, färgbyte/återställning, brandbilsskåp, stegbilsundantag och separat körmodell. Alla integrationskontroller passerade i Godot 4.8 RC 2. Kandidaten är fortfarande lokal och avstängd; fyra ytterligare arbetsfordon och Windows-prestanda återstår. [Underlag](test-reviews/parked-additional-held-20261212.md).
 
 - [x] Anpassa kartans adressfält efter längsta översatta adressen, husnummer, temamarginaler och rensa-knapp. Oförändrade layoutkrav passerade alla sju språk i 1200×900 och 1280×800; hela spanska adressen granskad på bild. Komplett paketkedja körs om efter rättningen.
+
+- [x] Mäta normal körning med spelets 30-sekunderslogg och separata miljöuppdateringar. Två dagskörningar och tidsprober passerade; faktiska 960×563, Radeon Renoir, alla accepterade intervall i fokus. Renderkostnad och långa stopp kvarstår; ingen RTX 4060-rättning eller standardändring hävdas. [Underlag](test-reviews/live-driving-render-cost-20261212.md).
+
+- [x] Publicera granskad desktoprelease 0.3.1 för Windows x64, Mac arm64/Intel och Linux DEB/RPM/portabelt. Hela CI, inbyggda installations-/startprov, sex kontrollsummor, PCK-policy och paketinnehåll passerade; main och versionstagg pekar på verifierad spelkod. [Granskning](test-reviews/release-0.3.1-package-audit-20261212.md).
+- [x] Läs och bekräfta att samtliga 14 äldre releasebeskrivningar samt nya 0.3.1 är på engelska.
+
+- [x] Spegla och indexera 0.3.1 i debian-repo och rpm-repo. Exakta originalkopior verifierade med SHA-256; publik RPM-metadata 0.3.1-1 och signerad APT-kandidat 0.3.1+apt1 verifierade. Isolerad APT-hämtning, verkligt installationsskript, upprepad konfigurering, start och borttagning passerade utan systemändringar.
+- [x] Skydda paketeringsflödet mot dubbla taggbyggen och automatisk ersättning av redan publicerade releasepaket. Actionlint och läsande integration mot verklig publicerad release och utkast passerade; alla muterande testkommandon blockerades av testhaken.
+- [ ] Beräkna APT-wrapperns installerade storlek och nedladdningsbeskrivning från originalpaketet i stället för äldre fasta uppskattningar.
+
+- [x] Rensa oanvända äldre Windows-testpaket och dubbla publicerings-/granskningsexporter efter checksumme- och användningskontroll. Totalt 5,35 GiB frigjort; källkod, speldata, mätloggar och aktuellt Linux-/DEB-underlag bevarat.

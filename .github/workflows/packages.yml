@@ -19,7 +19,29 @@ on:
 permissions:
   contents: read
 jobs:
+  release-state:
+    runs-on: ubuntu-24.04
+    outputs:
+      skip: ${{ steps.published.outputs.skip }}
+    steps:
+      - id: published
+        name: Keep already published tag builds unchanged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          skip=false
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
+            published=$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null || true)
+            if [[ "$published" == false ]]; then
+              echo "The release is already published; keeping its reviewed packages."
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
   export:
+    needs: release-state
+    if: needs.release-state.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -348,7 +370,12 @@ jobs:
           sha256sum * > SHA256SUMS
           args=()
           if [[ "$TAG" == *-ci.* ]]; then args+=(--prerelease); fi
-          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if release_state=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft'); then
+            if [[ "$release_state" != true ]]; then
+              echo "The release is already published; package artifacts remain available for review without replacing its assets."
+              exit 0
+            fi
+          else
             cat > "$RUNNER_TEMP/harbortown-release-notes.md" <<EOF
           ## Downloads
 
