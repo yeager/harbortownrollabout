@@ -63,7 +63,7 @@ def summarize(path, limit):
         context = []
         for field in (
             "world_x", "world_z", "night_blend", "darkness", "scale_3d",
-            "sun_shadow_range_m", "game_update_ms",
+            "sun_shadow_range_m", "game_update_ms", "frame_setup_cpu_ms", "physics_process_ms",
         ):
             if row.get(field):
                 context.append(f"{field}={row[field]}")

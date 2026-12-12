@@ -70,7 +70,7 @@ func _process(_delta: float) -> void:
 		var elapsed := now - previous_tick
 		var frame_ms := elapsed / 1000.0
 		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
-		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d" % [
+		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f" % [
 			frame_ms,
 			RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid),
 			RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid),
@@ -91,6 +91,8 @@ func _process(_delta: float) -> void:
 			int(previous_short_traffic_headlights),
 			previous_camera_position.x, previous_camera_position.y, previous_camera_position.z,
 			previous_scaling_mode, previous_sky_radiance_size,
+			RenderingServer.get_frame_setup_time_cpu(),
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		])
 		# Keep the initial render interval for diagnosis without letting it consume the drive.
 		if rows.size() == 1:
@@ -153,7 +155,8 @@ func _exit_tree() -> void:
 	output.store_line("# Scene columns show the player location, night blend, precipitation and player warning-light switch state.")
 	output.store_line("# Short traffic headlights is 1 when the shorter road traffic headlight fade is selected.")
 	output.store_line("# Camera coordinates are in world metres. Scaling mode is the Godot Viewport enum value.")
-	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px")
+	output.store_line("# Frame setup CPU time is global across viewports. Physics time is the last reported physics frame; engine monitors may be delayed or unavailable in some builds. Do not sum these with interval wall time.")
+	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms")
 	output.store_string("\n".join(rows) + "\n")
 	output.close()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
