@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Gå ombord i rätt vagn på Tvärbanan, gå i gången och välj ledig sittplats med klick eller C/platsväljaren. Kameran och ljudet följer platsen inne i tåget. 63 lediga/9 upptagna platser, banföljning, riktig återupptagning och avstigning passerade; svensk spelvy och sju språklayouter granskade. [Granskning](test-reviews/tram-passenger-20261212.md).
+
 - [x] Prova även Mobile-renderaren: 640 fokuserade stillbildsprov och två giltiga körloggar. 91/119 ms i median räcker inte för flyt; ett ofokuserat omprov uteslöts. Ingen grafikstandard ändrad. Windows/RTX och strukturella renderingskostnader återstår. [Granskning](test-reviews/mobile-renderer-20261212.md).
 
 - [x] Undvik exakt oförändrade uppdateringar av förarens fäste: 72 lägen matchar tidigare resultat, notifieringar minskar från 1 440 till 160. Fordonsflottans däckkontakt på båda broarna i båda riktningarna passerade. FPS-vinst är inte uppmätt. [Granskning](test-reviews/driver-mount-updates-20261212.md).

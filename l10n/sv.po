@@ -3218,3 +3218,33 @@ msgstr "Lasta containern"
 
 msgid "Unload container"
 msgstr "Lossa containern"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat"
+msgstr "Välj sittplats"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat · C"
+msgstr "Välj sittplats · C"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Car %d"
+msgstr "Vagn %d"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Seat %d"
+msgstr "Plats %d"
+
+#: scripts/tram_passenger.gd
+msgid "Occupied"
+msgstr "Upptagen"
+
+#: scripts/tram_passenger.gd
+msgid "Stand in the aisle"
+msgstr "Stå i gången"
+
+#: scripts/tram_passenger.gd
+msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
+msgstr "{up}/{down} Gå i gången · {left}/{right} Sväng · C Välj sittplats"

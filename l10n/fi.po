@@ -3284,3 +3284,33 @@ msgstr "Lastaa kontti"
 
 msgid "Unload container"
 msgstr "Pura kontti"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat"
+msgstr "Valitse istumapaikka"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat · C"
+msgstr "Valitse istumapaikka · C"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Car %d"
+msgstr "Vaunu %d"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Seat %d"
+msgstr "Paikka %d"
+
+#: scripts/tram_passenger.gd
+msgid "Occupied"
+msgstr "Varattu"
+
+#: scripts/tram_passenger.gd
+msgid "Stand in the aisle"
+msgstr "Seiso käytävällä"
+
+#: scripts/tram_passenger.gd
+msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
+msgstr "{up}/{down} Kävele käytävällä · {left}/{right} Käänny · C Valitse istumapaikka"

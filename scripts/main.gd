@@ -1353,6 +1353,7 @@ var patrol_angle := 0.0
 var patrol_flight_readouts: Array[Label3D]
 var medical_flight_readouts: Array[Label3D]
 var passenger_look := Vector2.ZERO
+var tram_passenger := preload("res://scripts/tram_passenger.gd").new()
 var tram_mode := 0
 var tram_cab_view := false
 var tram_driver_exit_requested := false
@@ -1915,6 +1916,7 @@ func _process(delta: float) -> void:
 					_update_entry_button()
 		elif tram_mode > 0 or ferry_passenger:
 			_end_skid()
+			if tram_mode == 1: tram_passenger.advance(delta)
 		elif walker.visible:
 			_walk(delta, rail_bodies)
 		elif tipper_tip_elapsed > 0.0 and vehicle_index == TIPPER:
@@ -2151,7 +2153,8 @@ func _save_checkpoint() -> void:
 				"mode": tram_mode, "distance": tram.distance, "next_stop": tram.next_stop,
 				"route_version": 1 if tram.long_main_bogies.is_empty() else 2,
 				"dwell": tram.dwell, "velocity": tram.velocity, "parked": not ambulance.visible,
-				"driver_exit_requested": tram_driver_exit_requested
+				"driver_exit_requested": tram_driver_exit_requested,
+				"passenger": tram_passenger.snapshot() if tram_mode == 1 else {}
 			}
 		elif operating_excavator:
 			road_checkpoint["excavator"] = {
@@ -2227,6 +2230,7 @@ func _request_quit(parent_window: Window = null) -> void:
 	quit_dialog.get_cancel_button().grab_focus()
 
 func _look_around(motion: Vector2) -> void:
+	if tram_passenger.is_choosing(): return
 	_reset_idle_camera()
 	if tram_mode == 1:
 		passenger_look.x = wrapf(passenger_look.x - motion.x * .007, -PI, PI)
@@ -2382,12 +2386,18 @@ func _forklift_controls_available() -> bool:
 	return _world_controls_available() and not get_tree().paused and (town_map == null or not town_map.visible)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if tram_passenger.is_choosing():
+		if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_Y]: tram_passenger.close()
+		return
 	if is_instance_valid(paint_menu) and paint_menu.visible:
 		return
 	if tablet_controls:
 		_tablet_camera_input(event)
 		return
 	if not _world_controls_available(): return
+	if tram_mode == 1 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not Input.is_key_pressed(look_key):
+		if tram_passenger.pick_seat(event.position): get_viewport().set_input_as_handled()
+		return
 	if (tram_mode == 2 or (tram_mode == 0 and (boating or not walker.visible))) and event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			brake_pedal_held = driving_controls.over_brake_pedal(driving_controls.get_global_transform_with_canvas().affine_inverse() * event.position)
@@ -2471,6 +2481,9 @@ func _notification(what: int) -> void:
 			_save_checkpoint()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if tram_passenger.is_choosing():
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_C]: tram_passenger.close()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.meta_pressed:
 		if event.keycode == jump_key or (jump_key == KEY_0 and event.keycode == KEY_KP_0):
 			if _world_controls_available() and _can_jump_on_foot():
@@ -17975,6 +17988,7 @@ func _change_seat() -> void:
 			ambulance.hide()
 		_release_mouse_pedals()
 		tram_mode = 0
+		tram_passenger.clear()
 		tram_cab_view = false
 		_set_tram_cab_driver_visible(true)
 		tram_driver_exit_requested = false
@@ -17990,10 +18004,9 @@ func _change_seat() -> void:
 		return
 	if walker.visible and not ferry_passenger and open_stop >= 0 and tram.platform_at(walker.position)==open_stop:
 		tram_mode = 1
+		tram_passenger.board(walker.position)
 		walker.hide()
 		walking_velocity = Vector3.ZERO
-		listener.reparent(tram.sections[1],false)
-		listener.position = Vector3.UP*1.6
 		_update_camera(0,true)
 		_refresh_ui()
 		return
@@ -28653,7 +28666,10 @@ func _build_camera() -> void:
 	_update_camera(0.0, true)
 
 func _toggle_camera_view() -> void:
-	if tram_mode == 1 or not _world_controls_available(): return
+	if not _world_controls_available(): return
+	if tram_mode == 1:
+		tram_passenger.open()
+		return
 	if boating:
 		boat_cab_view = not boat_cab_view
 		cockpit_look = Vector2.ZERO
@@ -28844,6 +28860,10 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 		and not operating_excavator and not is_instance_valid(crash_tow_truck) and not bucket_jobs.deployed()
 	if is_instance_valid(bucket_mirrors) and not use_bucket_mirrors:
 		bucket_mirrors.hide_views()
+	if tram_mode == 1 and tram.sections.size() > 1:
+		_suspend_idle_camera()
+		tram_passenger.frame_camera(camera)
+		return
 	if is_instance_valid(crash_tow_truck):
 		var focus := ambulance.position + Vector3.UP * .9 + crash_tow_approach * 5.0 + crash_tow_lane_offset * .5
 		var roadside := ambulance.to_global(Vector3(9.0, 5.2, 0.0)) + crash_tow_approach * 9.0
@@ -28917,14 +28937,6 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 			chase.y = lerpf(chase.y, minf(chase.y, ceiling), underpass)
 		camera.position = chase
 		camera.look_at(launch.to_global(Vector3(0,.4,-1.7)))
-		return
-	if tram_mode == 1 and tram.sections.size() > 1:
-		var saloon: Node3D = tram.sections[1]
-		var eye := Vector3(-.18, 1.75, 1.8)
-		var gaze := eye.direction_to(Vector3(0, 1.55, -2.2))
-		gaze = gaze.rotated(Vector3.RIGHT, passenger_look.y).rotated(Vector3.UP, passenger_look.x)
-		camera.global_position = saloon.to_global(eye)
-		camera.look_at(saloon.to_global(eye + gaze), saloon.global_basis.y)
 		return
 	if tram_mode == 2 and tram_cab_view:
 		var display := tram.main_cab_controls.readout as Label3D
@@ -29958,6 +29970,7 @@ func _build_ui() -> void:
 	seat_button.offset_left=-220
 	seat_button.offset_right=-22
 	seat_button.pressed.connect(_change_seat)
+	tram_passenger.setup(self)
 	var help := driving_hints
 	help.name = "DrivingHints"
 	help.text = "{up} / ↑  Drive     {left} {right} / ← →  Steer     {down} / ↓  Brake or reverse\nRelease to slow down   ·   {help} to help   ·   {pause} to pause"
@@ -32669,6 +32682,7 @@ func _resume_road_checkpoint() -> void:
 		if tram_mode == 1:
 			listener.reparent(tram.sections[1], false)
 			listener.position = Vector3.UP * 1.6
+			tram_passenger.restore(trip.get("passenger", {}))
 	if road_checkpoint.has("walk_position"):
 		_set_parked_pose(vehicle_index, ambulance.transform)
 		parked_cars[vehicle_index].show()
@@ -32774,6 +32788,7 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
+	tram_passenger.clear()
 	_clear_doctor_response()
 	if mode == "menu" and siren_player.playing:
 		siren_player.stop()
@@ -32952,6 +32967,7 @@ func _start_game() -> void:
 	get_viewport().gui_release_focus()
 
 func _select_gallery_activity(index: int) -> void:
+	tram_passenger.clear()
 	_select_police_boat(false)
 	start_in_excavator = false
 	if mode == "menu":
@@ -34450,6 +34466,7 @@ func _refresh_star_progress() -> void:
 	wallet_label.accessibility_name = tr("Wallet") + ". " + wallet_label.text
 
 func _refresh_ui() -> void:
+	if (mode != "playing" or paused or tram_mode != 1) and tram_passenger.is_choosing(): tram_passenger.close()
 	if vehicle_index == CONTAINER_TRUCK and container_jobs.stage == container_jobs.Stage.DELIVERY:
 		container_jobs.mount_on(parked_cars[CONTAINER_TRUCK] if walker.visible else ambulance)
 	var theme_music := get_node("/root/ThemeMusic")
@@ -34754,6 +34771,8 @@ func _refresh_ui() -> void:
 	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
 	if harvest_landmark.driving or mobile_crane.working:
 		camera_button.visible = not show_overlay
+	if tram_mode == 1:
+		camera_button.visible = not show_overlay
 	if tram_mode == 2:
 		camera_button.visible = not show_overlay and not tram.main_cab_controls.is_empty()
 	var driver_view_active := tram_cab_view if tram_mode == 2 else (boat_cab_view if boating else cockpit_view)
@@ -34762,6 +34781,8 @@ func _refresh_ui() -> void:
 	elif mobile_crane.working:
 		driver_view_active = mobile_crane.cab_view
 	var camera_caption := tr("Outside view · C") if driver_view_active else tr("Driver view · C")
+	if tram_mode == 1:
+		camera_caption = tr("Choose a seat · C")
 	if operating_excavator:
 		camera_caption = tr("Outside view · C") if excavator_work_view else tr("Bucket view · C")
 	camera_button.text = camera_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(camera_caption, "Y") if _shows_controller_hints() else camera_caption + (" / F6" if camera_f6 else "")
@@ -34801,7 +34822,7 @@ func _refresh_ui() -> void:
 	driving_footer_margin.add_theme_constant_override("margin_left", 142 if driving_controls.visible and driving_controls.show_wheel else 12)
 	hints.visible = not tablet_controls and not show_overlay and not shops.shop_card.is_visible_in_tree() and not evening_parade.playing()
 	if tram_mode == 1:
-		hints.text = "Passenger ride · {pause} to pause"
+		hints.text = tr("Choose a seat · C") if tram_passenger.seated != null else "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
 	elif tram_mode == 2:
 		hints.text = "{up} / ↑ Accelerate · {down} / ↓ Brake · Automatic station stops"
 	elif boating:
@@ -35342,7 +35363,7 @@ func _refresh_status() -> void:
 		elif vehicle_index == VACUUM_TRUCK and not on_foot:
 			can_help = active and _can_start_vacuum()
 		# Keep walking available at the shop counter so touch players can walk back out.
-		var walking_active := on_foot and mode == "playing" and not paused and not phone.handset.is_visible_in_tree()
+		var walking_active := (on_foot or (tram_mode == 1 and tram_passenger.seated == null)) and mode == "playing" and not paused and not phone.handset.is_visible_in_tree()
 		if warehouse_help and not _forklift_controls_available():
 			active = false
 			can_help = false

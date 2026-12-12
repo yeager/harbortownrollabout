@@ -1,0 +1,17 @@
+# Selectable Tvärbanan passenger seats — 2026-12-12
+
+Passengers now enter the carriage nearest the actual platform doorway instead of using a fixed middle-car viewpoint. The existing stopped-tram/platform-side door gate remains. The camera starts inside the aisle; W/S and A/D (or walking stick/touch controls) allow bounded movement inside the clear central aisle of that carriage. The seat picker provides access to all three carriages. Gangway-to-gangway free roaming is not implemented.
+
+Click an empty seat in the current carriage, or use C / the camera button / controller Y to open a three-tab picker. It lists all 72 actual seat nodes; nine existing passengers keep their seats unavailable. Choosing a seat uses its real transform, facing direction and a seated eye height of 1.67 m in the saloon coordinate system. The sound listener follows the same eye transform. The camera remains inside, including after the ordinary idle timeout. Stand in the aisle through the picker, change seats, or press F to alight at an open station. Passenger position and seat are stored in the existing checkpoint; older saves fall back to the aisle.
+
+No mesh, vehicle silhouette, material or light was redesigned. The existing full-length model and its source-reviewed interior remain authoritative. No new asset/reference claim or overall quality score is made.
+
+## Verification
+
+- Fresh-profile Godot 4.8 RC 2 `tests/tram_passenger.gd` passed: actual rear-door boarding; all 63 available and nine unavailable seats; exact seat eye/facing and listener checks; camera following across 20 articulated route positions; standing and bounded walking; direct seat ray picking; picker button signals; Escape closes the picker without pausing; actual `_save_checkpoint` / `_resume_road_checkpoint` restore the selected seat; alighting returns to the platform.
+- Graphical run on actual Radeon Renoir / Compatibility passed. Seated and aisle views and the Swedish picker were inspected. All three tabs were made visible and checked for horizontal grid overflow in each of seven languages; the card fits the visible viewport. Swedish and French picker images were captured. The first layout-fixture attempt incorrectly tested unlaid-out hidden tabs; the final fixture activates each tab before checking it.
+- Final `street_tram.gd` passed: all four stops, normal boarding/alighting, person protection, driver cab view, map destination and tram-driving exit behavior remain intact.
+- New player-facing strings are present in the existing six translated catalogs and English template. `sh tools/check_localizations.sh` passed; the Swedish title was also asserted at runtime. Headless editor import passed. Actionlint and `git diff --check` passed.
+- The first feature fixtures found an old fixed listener reparent after boarding and a CanvasLayer/Control sizing assumption; both were corrected. The float boundary assertion uses a 0.00001 m tolerance, while seat availability and actual camera pose checks remain intact.
+
+Evidence is local in `~/.cache/harbortown-tests/`: `tram-passenger-feature-20261212.log`, `tram-passenger-render-20261212.log`, `tram-passenger-l10n-20261212.log`, `tram-passenger-import-20261212.log`, the `tram-passenger-render.gd` fixture and `tram-passenger-{seated,aisle,chooser-sv,chooser-fr}-20261212.png`. The CI scenario list now includes `tram_passenger`. No new package release or Windows performance claim is made.

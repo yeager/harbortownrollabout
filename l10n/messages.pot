@@ -3217,3 +3217,33 @@ msgstr ""
 
 msgid "Unload container"
 msgstr ""
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat · C"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Car %d"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Seat %d"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+msgid "Occupied"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+msgid "Stand in the aisle"
+msgstr ""
+
+#: scripts/tram_passenger.gd
+msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
+msgstr ""

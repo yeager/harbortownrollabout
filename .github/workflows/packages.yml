@@ -113,7 +113,7 @@ jobs:
             emergency_defaults system_time sandcat_model sandcat_drive vehicle_occupancy parked_vehicle_batch parked_vehicle_lod static_mesh_instances menu_design construction_site_open player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit south_quay south_quay_touch boat_wakes
             junction_queue emergency_traffic traffic_turn_indicators street_parking
-            street_addresses street_addresses_touch street_tram city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_full_length_start tram_full_length_start_seats tram_seat_instances tram_weather_shelter tram_meetings
+            street_addresses street_addresses_touch street_tram tram_passenger city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_full_length_start tram_full_length_start_seats tram_seat_instances tram_weather_shelter tram_meetings
             hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
             fire_engine_driver fire_engine_locker jumps
             vehicle_gallery_drive kiosk_and_shopper dax_drive_through pump_prices pump_prices_instanced bus_route taxi_dispatch recovery_route refuse_route ice_cream_route

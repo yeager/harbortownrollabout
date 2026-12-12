@@ -3303,3 +3303,33 @@ msgstr "Charger le conteneur"
 
 msgid "Unload container"
 msgstr "Décharger le conteneur"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat"
+msgstr "Choisir une place"
+
+#: scripts/tram_passenger.gd
+msgid "Choose a seat · C"
+msgstr "Choisir une place · C"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Car %d"
+msgstr "Voiture %d"
+
+#: scripts/tram_passenger.gd
+#, c-format
+msgid "Seat %d"
+msgstr "Place %d"
+
+#: scripts/tram_passenger.gd
+msgid "Occupied"
+msgstr "Occupée"
+
+#: scripts/tram_passenger.gd
+msgid "Stand in the aisle"
+msgstr "Se tenir dans l’allée"
+
+#: scripts/tram_passenger.gd
+msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
+msgstr "{up}/{down} Marcher dans l’allée · {left}/{right} Tourner · C Choisir une place"

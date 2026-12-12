@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Tvärbanan passengers can board into the nearest carriage, walk in its aisle and choose any free seat across three cars. 63 selectable / 9 occupied seats, direct picking, seated eye/listener tracking, 20 route poses and real checkpoint resume passed; actual seated/aisle/Swedish picker views and seven-language layouts reviewed. [Review](docs/test-reviews/tram-passenger-20261212.md).
+
 - Mobile renderer follow-up completed 640 focused held samples and two focused normal-driving captures (311 and 252 intervals). Frame medians 90.825/118.976 ms remain poor; one unfocused repeat was excluded. Shader specialization and host variability prevent a default-renderer decision. [Review](docs/test-reviews/mobile-renderer-20261212.md).
 
 - Driver mount bridge alignment skips exactly unchanged basis/height assignments. All 72 baseline poses matched; repeated-placement notifications fell from 1,440 to 160. Fleet tyre-contact checks passed on both bridges/headings. FPS remains unmeasured. [Evidence](docs/test-reviews/driver-mount-updates-20261212.md).

@@ -1,0 +1,103 @@
+extends SceneTree
+
+func _initialize() -> void:
+	check.call_deferred()
+
+func check() -> void:
+	var game = preload("res://main.tscn").instantiate()
+	root.add_child(game)
+	game._start_game()
+	game.set_process(false)
+	game._change_seat()
+	assert(game.walker.visible)
+	game.tram.stop_at_station(0)
+	game.tram.advance(1, false, 0, 0)
+	var rear: Node3D = game.tram.sections[2]
+	game.walker.position = rear.to_global(Vector3(2.8, .29, game.tram.main_door_z(2)))
+	game._change_seat()
+	assert(game.tram_mode == 1 and not game.walker.visible)
+	var ride = game.tram_passenger
+	assert(ride.car_index == 2, "Board into the carriage at the real doorway")
+	assert(game.listener.get_parent() == rear)
+	assert(game.camera.global_position.is_equal_approx(rear.to_global(ride.eye)))
+	assert(game.camera_button.visible)
+	game.camera_button.pressed.emit()
+	assert(ride.is_choosing() and ride.tabs.current_tab == 2)
+	assert(ride.seat_buttons.size() == 72)
+	var count := 0
+	var occupied := 0
+	for index in 3:
+		var chairs: Array[Node] = ride.seats(index)
+		for place in chairs.size():
+			var chair: MeshInstance3D = chairs[place]
+			if ride.occupied(chair):
+				occupied += 1
+				assert(not ride.sit(index, place), "Do not sit on an existing passenger")
+				continue
+			assert(ride.sit(index, place))
+			assert(not ride.is_choosing())
+			assert(game.camera.global_position.is_equal_approx(chair.to_global(Vector3(0, 1.67, .045))))
+			assert((-game.camera.global_basis.z).dot(chair.global_basis.z) > .999)
+			assert(game.listener.global_transform.is_equal_approx(game.camera.global_transform))
+			var at: Vector3 = game.camera.global_position
+			Input.action_press("ui_up")
+			ride.advance(.25)
+			Input.action_release("ui_up")
+			assert(game.camera.global_position == at, "Walking input must not slide a seated player")
+			count += 1
+	assert(count + occupied == 72 and occupied == 9)
+	var saved: Dictionary = ride.snapshot()
+	ride.clear()
+	ride.restore(saved)
+	assert(ride.snapshot() == saved)
+	game._save_checkpoint()
+	assert(game.road_checkpoint.tram.passenger == saved)
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	game.set_process(false)
+	assert(game.tram_mode == 1 and ride.snapshot() == saved, "Resume the real saved trip at the chosen seat")
+	for step in 20:
+		game.tram.distance = game.tram.track.get_baked_length() * step / 20.0
+		game.tram.place_sections()
+		game._update_camera(.1)
+		assert(game.camera.global_position.is_equal_approx(ride.seated.to_global(Vector3(0, 1.67, .045))))
+	game._look_around(Vector2(50, -20))
+	game._update_camera(25)
+	assert(game.camera.global_position.is_equal_approx(ride.seated.to_global(Vector3(0, 1.67, .045))))
+	assert(not game.idle_camera_active, "Keep the passenger camera inside even when stopped")
+	game._toggle_camera_view()
+	assert(ride.is_choosing())
+	var selected: Button
+	for button: Button in ride.seat_buttons:
+		if not button.disabled:
+			selected = button
+			break
+	selected.pressed.emit()
+	assert(not ride.is_choosing() and ride.car_index == 0)
+	ride.stand()
+	var before: Vector3 = ride.eye
+	Input.action_press("ui_up")
+	for frame in 100: ride.advance(.05)
+	Input.action_release("ui_up")
+	assert(ride.eye.z < before.z and absf(ride.eye.x) <= .18)
+	assert(ride.eye.z >= -preload("res://scripts/tram_full_length.gd").HALF_LENGTHS[ride.car_index] + 1.6 - .00001)
+	for target: MeshInstance3D in ride.seats(ride.car_index):
+		if absf(absf(target.position.x) - .466) < .001 and not ride.occupied(target):
+			game.camera.global_position = ride.car().to_global(Vector3(0, 1.55, target.position.z - .55))
+			game.camera.look_at(target.to_global(Vector3(0, 1.1, .04)))
+			var pixel: Vector2 = game.camera.unproject_position(target.to_global(Vector3(0, 1.1, .04)))
+			assert(ride.pick_seat(pixel) and ride.seated == target, "Click an actual visible seat")
+			break
+	assert(ride.seated != null)
+	game._toggle_camera_view()
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_ESCAPE
+	game._unhandled_key_input(key)
+	assert(not ride.is_choosing() and not game.paused)
+	game.tram.stop_at_station(0)
+	game.tram.advance(1, false, 0, 0)
+	game._change_seat()
+	assert(game.tram_mode == 0 and game.walker.visible and not ride.initialized)
+	print("Tram passenger: rear-door boarding, 63 selectable/9 occupied seats, real seat eyes/facing, listener, 20 route poses, standing/walking, seat picking, chooser signals, Escape, checkpoint resume and alighting passed")
+	game._finish_quit(false)
