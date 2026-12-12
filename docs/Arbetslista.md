@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Frigör de ersatta kortvagnarnas dolda geometri när fullängdstrafiken startat. Bevarad utbytespassagerare, ljud och reservläge; start-, dörr-, hållplats-, sittplats- och väderprov passerade. Fryst salongsbild matchar exakt. FPS-vinst är inte fastställd. [Granskning](test-reviews/tram-retired-geometry-20261212.md).
+
 - [x] Undvik exakt oförändrade gångposer och gångtrafikanters placering. 960 animationslägen och 240 fullständiga trafikanthierarkier matchar tidigare resultat; färre transformnotifieringar. Gångprovet passerade. Bildtidsvinst är inte fastställd. [Granskning](test-reviews/gait-pose-updates-20261212.md).
 
 - [x] Profilera motorn under riktig körning med 90 isolerade adressprov och verifierade symboler. 2 560 ytterligare bildprov visar att de provade samritnings-/ljusvarianterna inte bör aktiveras som standard. Ritvägen och uppdatering av rörliga gränsvolymer är fortsatta mål; Windows/RTX återstår. Återskapbara symbolfiler rensade efter analys (1,816 GB). [Granskning](test-reviews/native-render-cost-20261212.md).

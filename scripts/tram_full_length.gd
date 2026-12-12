@@ -563,13 +563,37 @@ static func start_world_service(game: Node3D, model: PackedScene) -> bool:
 		first.root.free()
 		second.root.free()
 		return false
-	for part: Node3D in tram.sections + tram.return_sections + tram.gangways + tram.return_gangways:
+	var retired: Array = tram.sections + tram.return_sections + tram.gangways + tram.return_gangways
+	for part: Node3D in retired:
 		part.hide()
 	mount_full_length_service(game, first, second)
+	retire_short_train(game, retired)
 	if "--experimental-tram-seats" in OS.get_cmdline_user_args():
 		for car: Node3D in first.cars + second.cars:
 			car.set_meta("tram_seat_instance_counts",preload("res://scripts/tram_seat_instances.gd").build(car))
 	return true
+
+
+static func retire_short_train(game: Node3D, retired: Array) -> void:
+	var tram = game.tram
+	# Keep the exchanging rider's hidden frame until normal boarding reparents it.
+	# Audio and active vehicle references have already moved to the new trains.
+	var rider_frame: Node = tram.onboard_rider.get_parent()
+	for part: Node3D in retired:
+		if part == rider_frame:
+			for child: Node in part.get_children():
+				if child != tram.onboard_rider: child.free()
+		else:
+			part.free()
+	tram.gangways.clear()
+	tram.return_gangways.clear()
+	tram.boarding_steps.clear()
+	tram.return_boarding_steps.clear()
+	tram.platform_door_leaves.clear()
+	tram.return_door_leaves.clear()
+	for index in range(game.wardrobe.garments.size() - 1, -1, -1):
+		if not is_instance_valid(game.wardrobe.garments[index]):
+			game.wardrobe.garments.remove_at(index)
 
 
 static func add_destination_display(game: Node3D, parent: Node3D, destination: String,

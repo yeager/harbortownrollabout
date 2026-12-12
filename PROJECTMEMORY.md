@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Replaced short-tram geometry is freed after full-length installation while preserving the exchanging passenger, active sound players and the short-train fallback. Startup, seat selection, platform/door and weather checks passed; paired frozen cabin images match. This reduces retained scene data; FPS benefit remains unmeasured. [Review](docs/test-reviews/tram-retired-geometry-20261212.md).
+
 - Ambient pedestrian and gait updates skip exact unchanged poses. 960 complete animation records and 240 pedestrian hierarchy states match the prior source, with fewer local transform notifications; existing gait checks passed. One sequential live-driving pair is encouraging but does not establish an FPS gain. [Review](docs/test-reviews/gait-pose-updates-20261212.md).
 
 - Native profiling now provides 90 owned-game address snapshots with verified Godot symbols: draw path appears in 75 and dirty-instance updates in 17; these are overlapping stop counts, not CPU percentages. Another 2560 focused graphical samples reject default activation of the tested primitive merge/instancing, mesh detachment and zero-energy-light variants. Raw results stay local; 1.816 GB of symbol/archive artifacts was removed after decoding. [Review](docs/test-reviews/native-render-cost-20261212.md).

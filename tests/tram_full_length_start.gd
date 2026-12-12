@@ -39,6 +39,18 @@ func verify() -> void:
 	root.add_child(game)
 	await game._start_game()
 	var train = game.tram
+	# Replaced vehicles must release their hidden cabins, passengers and lights.
+	# Only the live exchanging passenger may wait in its original hidden frame.
+	for child: Node in train.get_children():
+		if child is Node3D and not child.visible:
+			assert(child == train.onboard_rider.get_parent())
+			assert(child.get_children() == [train.onboard_rider])
+	for sound: AudioStreamPlayer3D in [train.rolling_sound, train.door_chime]:
+		assert(sound.get_parent() == train.sections[1])
+	for sound: AudioStreamPlayer3D in [train.return_rolling_sound, train.return_door_chime]:
+		assert(sound.get_parent() == train.return_sections[1])
+	for light in game.traffic_headlights: assert(is_instance_valid(light))
+	for garment in game.wardrobe.garments: assert(is_instance_valid(garment))
 	var instanced_seats := "--experimental-tram-seats" in OS.get_cmdline_user_args()
 	for car: Node3D in train.sections + train.return_sections:
 		var groups := car.find_children("Static seat instances*", "MultiMeshInstance3D", false, false)
