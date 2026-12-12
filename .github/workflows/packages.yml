@@ -110,7 +110,7 @@ jobs:
         shell: bash
         run: |
           scenarios=(
-            emergency_defaults system_time sandcat_model sandcat_drive vehicle_occupancy parked_vehicle_lod menu_design construction_site_open player_gait profile_resume toy_shop suburban_villas boule_rounds
+            emergency_defaults system_time sandcat_model sandcat_drive vehicle_occupancy parked_vehicle_batch parked_vehicle_lod menu_design construction_site_open player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit south_quay south_quay_touch boat_wakes
             junction_queue emergency_traffic traffic_turn_indicators street_parking
             street_addresses street_addresses_touch street_tram city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_full_length_start tram_weather_shelter tram_meetings

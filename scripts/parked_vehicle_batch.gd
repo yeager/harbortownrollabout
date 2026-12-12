@@ -1,10 +1,15 @@
 extends RefCounted
 ## Combine compatible opaque meshes on a newly built parked vehicle.
+## Reuse imported LOD index topology; round transitions up to retain detail.
+## Called only by the existing opt-in parked-vehicle experiment.
 
-const CACHE_FORMAT := 2
+const CACHE_FORMAT := 4
+const LOD_STEP := 1.6
 
 static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] = [],
 		trace_startup := false) -> Vector2i:
+	if not car.global_basis.is_conformal():
+		return Vector2i.ZERO
 	var started := Time.get_ticks_usec() if trace_startup else 0
 	var groups := {}
 	var inverse := car.global_transform.affine_inverse()
@@ -16,6 +21,8 @@ static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] =
 		if part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or part.visibility_range_begin != 0.0 or part.visibility_range_end != 0.0:
 			continue
 		if not part.mesh is ArrayMesh or part.mesh.get_surface_count() != 1 or part.mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		if part.skin != null or part.mesh.get_blend_shape_count() != 0 or part.lod_bias <= 0.0:
 			continue
 		var material := part.get_active_material(0) as BaseMaterial3D
 		if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.next_pass or material.emission_enabled or material.uv1_triplanar or material.uv2_triplanar:
@@ -66,37 +73,97 @@ static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] =
 	var replica := MeshInstance3D.new()
 	replica.name = "Batched park geometry"
 	replica.mesh = mesh
-	replica.lod_bias = 0.25
+	replica.lod_bias = 1.0
 	car.add_child(replica)
 	return Vector2i(originals, mesh.get_surface_count())
 
 
+## Decode native imported LODs; never generate simplified replacement topology.
+static func _native_lods(mesh: ArrayMesh, surface: int) -> Dictionary:
+	var data: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+	var width := 2 if int(data.vertex_count) <= 65536 else 4
+	var result := {}
+	for lod: Dictionary in data.get("lods", []):
+		var bytes: PackedByteArray = lod.index_data
+		assert(bytes.size() % width == 0)
+		var indices := PackedInt32Array()
+		indices.resize(bytes.size() / width)
+		for i in indices.size():
+			indices[i] = bytes.decode_u16(i * width) if width == 2 else bytes.decode_u32(i * width)
+			assert(indices[i] >= 0 and indices[i] < int(data.vertex_count))
+		result[float(lod.edge_length)] = indices
+	return result
+
 static func _merge_geometry(groups: Dictionary, inverse: Transform3D) -> ArrayMesh:
-	var merged := ImporterMesh.new()
+	var merged := ArrayMesh.new()
 	for material in groups:
 		var builder := SurfaceTool.new()
 		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var descriptions: Array[Dictionary] = []
+		var bins := {}
+		var offset := 0
 		for part: MeshInstance3D in groups[material]:
-			builder.append_from(part.mesh, 0, inverse * part.global_transform)
-		merged.add_surface(Mesh.PRIMITIVE_TRIANGLES, builder.commit_to_arrays(), [], {}, null)
-	merged.generate_lods(60.0, 25.0, [])
-	return merged.get_mesh()
+			var transform := inverse * part.global_transform
+			var arrays: Array = part.mesh.surface_get_arrays(0)
+			var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var source: ArrayMesh = part.mesh
+			if base.is_empty():
+				base.resize(arrays[Mesh.ARRAY_VERTEX].size())
+				for i in base.size(): base[i] = i
+				arrays[Mesh.ARRAY_INDEX] = base
+				source = ArrayMesh.new()
+				source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			builder.append_from(source, 0, transform)
+			var native := _native_lods(part.mesh, 0)
+			var scaled := {}
+			for error in native:
+				var adjusted: float = float(error) * transform.basis.get_scale().x * part.lod_bias
+				if adjusted <= 0.0: continue
+				scaled[adjusted] = native[error]
+				# Round transitions up, postponing simplification rather than advancing it.
+				var bucket: float = pow(LOD_STEP, ceil(log(adjusted) / log(LOD_STEP)))
+				bins[bucket] = true
+			var thresholds: Array = scaled.keys()
+			thresholds.sort()
+			descriptions.append({"offset": offset, "base": base, "lods": scaled, "thresholds": thresholds})
+			offset += part.mesh.surface_get_array_len(0)
+		var combined: Array = builder.commit_to_arrays()
+		assert(combined[Mesh.ARRAY_VERTEX].size() == offset)
+		var combined_lods := {}
+		var thresholds: Array = bins.keys()
+		thresholds.sort()
+		var previous: PackedInt32Array = combined[Mesh.ARRAY_INDEX]
+		for threshold: float in thresholds:
+			var indices := PackedInt32Array()
+			for description in descriptions:
+				var selected: PackedInt32Array = description.base
+				for error: float in description.thresholds:
+					if error > threshold: break
+					selected = description.lods[error]
+				var shifted := selected.duplicate()
+				for i in shifted.size(): shifted[i] += int(description.offset)
+				indices.append_array(shifted)
+			if indices.size() < combined[Mesh.ARRAY_INDEX].size() and indices != previous:
+				combined_lods[threshold] = indices
+				previous = indices
+		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, combined, [], combined_lods)
+	return merged
 
 
 static func _geometry_signature(groups: Dictionary, inverse: Transform3D) -> String:
 	var mesh_digests: Dictionary[Mesh, PackedByteArray] = {}
 	var checksum := HashingContext.new()
 	checksum.start(HashingContext.HASH_SHA256)
-	checksum.update(var_to_bytes([CACHE_FORMAT, Engine.get_version_info().string, OS.get_name(), groups.size()]))
+	checksum.update(var_to_bytes([CACHE_FORMAT, LOD_STEP, Engine.get_version_info().string, OS.get_name(), groups.size()]))
 	for material in groups:
 		checksum.update(var_to_bytes(groups[material].size()))
 		for part: MeshInstance3D in groups[material]:
-			checksum.update(var_to_bytes(inverse * part.global_transform))
+			checksum.update(var_to_bytes([inverse * part.global_transform, part.lod_bias]))
 			var mesh := part.mesh
 			if not mesh_digests.has(mesh):
 				var mesh_checksum := HashingContext.new()
 				mesh_checksum.start(HashingContext.HASH_SHA256)
-				mesh_checksum.update(var_to_bytes(mesh.surface_get_arrays(0)))
+				mesh_checksum.update(var_to_bytes([mesh.surface_get_arrays(0), _native_lods(mesh, 0)]))
 				mesh_digests[mesh] = mesh_checksum.finish()
 			checksum.update(mesh_digests[mesh])
 	return checksum.finish().hex_encode()

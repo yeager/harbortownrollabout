@@ -123,3 +123,77 @@ A separate held-city probe toggled only the existing `limit_parked_vehicle_shado
 GPU median render time also fell in these held views (34.879 → 31.717, 41.865 → 37.013, 52.278 → 42.449, 48.632 → 43.684 ms). This is an explicit quality tradeoff: vehicle shadows disappear, visible in the inspected road-mill view. It is already part of the existing Performance preset; this experiment changes no defaults. The small total-frame improvements do not explain or resolve all reported RTX 4060 lag. Continuous-driving frame pacing, city geometry and lighting still need investigation.
 
 Local files: `parked-shadow-cost-profile.gd`, `parked-shadow-cost-day.log`, `parked-shadow-cost-day-20261212/{paired.csv,summary.json,snapshot-*.png}`. The CSV's generic `batched` column means the shadow limit is enabled in this probe; no batching is performed.
+
+
+## Full-fleet full-geometry probe and native LOD readback — 2026-12-12
+
+Cache-only full-geometry batching accepted 61 parked models: 13,949 original mesh instances became 692 material surfaces. Production defaults and helpers remain unchanged. Actual Radeon Renoir / Compatibility viewport was 960 × 600, daylight/dry, with 320/320 focused samples and held-state ABBA/BAAB comparisons.
+
+| View | Original → batched median ms | Calls | Primitives |
+| --- | ---: | ---: | ---: |
+| Heavy recovery | 22.052 → 18.597 | 9084 → 7553 | 910369 → 1372000 |
+| Road paver | 35.300 → 29.565 | 16303 → 12658 | 1612688 → 2738153 |
+| Container truck | 37.967 → 31.413 | 18334 → 14953 | 1699308 → 2546693 |
+| Bucket truck | 55.119 → 44.983 | 22210 → 18811 | 2183181 → 3029966 |
+
+The first original/candidate city image pair was inspected: overall placement is retained, but vehicle detail differs. Pixel comparisons changed 523/933/461/486 pixels, with maximum channel differences 227/232/224/234. This is one held-scene local run, not Windows RTX 4060 validation, continuous-driving evidence, or grounds to enable the candidate. Full geometry increases primitive counts substantially relative to the original native LODs.
+
+The next investigation can read existing imported LOD topology instead of generating replacement geometry. The official [RenderingServer API](https://docs.godotengine.org/en/latest/classes/class_renderingserver.html#class-renderingserver-method-mesh-get-surface) documents `mesh_get_surface()` and the `lods` entries containing `edge_length` and `index_data`. A direct Godot 4.8 RC 2 probe on the actual SandCat GLB passed: 34 surfaces, 33 with native LODs, 91 LOD levels, all with nonempty index buffers. This proves readback availability only; decoding indices, combining LODs, distance thresholds, animation, lighting, memory and visual fidelity remain unimplemented/unverified.
+
+Reproduction files under `~/.cache/harbortown-tests/`: `parked-full-fleet-profile.gd`, `parked-full-fleet-day.log`, `parked-full-fleet-day-20261212/{paired.csv,summary.json,snapshot-*.png}`, and `native-lod-readback.gd`. The readback ran through the fresh-userdata scenario launcher and exited 0.
+
+
+### Native LOD topology round-trip validation
+
+A cache-only decoder/round-trip prototype now reconstructs each native LOD's `PackedInt32Array` from RenderingServer byte buffers and passes those original indices and thresholds to `ArrayMesh.add_surface_from_arrays()`. It verifies exact threshold/key and index-array equality after re-reading the rebuilt mesh. All 34 actual SandCat surfaces and 91 native LOD levels passed. Synthetic 65,535-, 65,536- and 65,537-vertex meshes exercise the 16-bit/32-bit index boundary and passed, including references to the last vertex.
+
+The local 4.8 RC 2 build does not expose `ArrayMesh.surface_get_lods()` through ClassDB; the documented RenderingServer readback is necessary here. An initial synthetic fixture incorrectly gave its LOD as many indices as the base mesh; Godot rejected it. Correcting the fixture to provide a genuinely smaller LOD produced a clean exit with no logged errors. No production mesh or runtime code changed.
+
+Reproduce: `python3 tools/run_godot_scenario.py --timeout 90 -- godot-4.8 --headless --path . --script /home/yeager/.cache/harbortown-tests/native-lod-roundtrip.gd`. This validates lossless individual-surface readback/reconstruction, not the as-yet-unimplemented combined-surface distance selection or performance.
+
+
+## Native-LOD combined-surface candidate — 2026-12-12
+
+The new cache-only helper combines original imported index topology rather than invoking `ImporterMesh.generate_lods()`. Source errors are scaled by each part's uniform local scale and `lod_bias`; transition errors are rounded upward into logarithmic bins with ratio 1.6 to bound duplicate index-buffer storage. At each combined threshold, every part contributes its original base indices or one of its original native LOD index arrays, shifted by its vertex offset. Group-level bounds and threshold rounding can retain more detail than separate original instances, so this does not promise identical per-pixel LOD selection. Skinned/blend-shaped meshes and nonconformal car transforms are excluded. Material/resource sharing, explicit working-part exclusions and the opt-in boundary remain intact.
+
+The actual pinned [GLES3 LOD selection source](https://github.com/godotengine/godot/blob/5ba7e0ac4/drivers/gles3/storage/mesh_storage.h) and [camera/AABB distance calculation](https://github.com/godotengine/godot/blob/5ba7e0ac4/drivers/gles3/rasterizer_scene_gles3.cpp) were inspected. Native LOD errors are screen-scaled by model scale/bias and distance; replacing many part AABBs with a combined AABB can change selection. Cache format 4 includes native LOD topology and per-part bias in its geometry signature.
+
+### Verified structural and integration checks
+
+- Exact original base/LOD indices, transformed base vertices, mixed indexed/nonindexed sources, uniform-scale and bias compensation passed. Individual imported readback also passed the 16/32-bit boundary cases described above.
+- Cache reuse, transform invalidation and bias invalidation passed.
+- SandCat: 13 compatible sources become 3 surfaces with 18 combined native LOD levels.
+- Actual seven-model scheduler rehearsal passed near/far hysteresis, layer-culling restoration, unchanged collision bounds, live fire-locker opening/closing and work lamps, ladder exclusions, shared workshop repaint/reset and complete separate driving-model selection.
+
+### Held-city daylight measurements
+
+Godot 4.8 RC 2 / Compatibility / Radeon Renoir, actual 960 × 600, daylight/dry, 320/320 focused samples, same-process ABBA/BAAB. 61 parked models accepted: 13,936 sources → 690 surfaces. This is a broader cache-only experiment than the production seven-model opt-in.
+
+| View | Original → native-batch median ms | Calls | Primitives | Changed pixels / max channel |
+| --- | ---: | ---: | ---: | ---: |
+| Heavy recovery | 23.961 → 20.457 | 9084 → 7556 | 925861 → 928395 | 89 / 167 |
+| Road paver | 36.936 → 29.204 | 16303 → 12658 | 1612574 → 1643256 | 253 / 169 |
+| Container truck | 39.079 → 31.279 | 18334 → 14953 | 1699122 → 1707874 | 121 / 179 |
+| Bucket truck | 49.251 → 42.732 | 22210 → 18811 | 2194273 → 2205843 | 142 / 190 |
+
+All four original/candidate cropped image pairs were inspected. The large shape/glazing differences from regenerated combined LODs are reduced; small detail/edge differences remain. Primitive counts are now approximately 0.27–1.90% above each paired original rather than the much larger full-geometry increase. This is one held-state local run, not sustained driving or RTX 4060 proof. View 0 has noticeable block-to-block timing drift (original block medians 27.307 and 22.122 ms; candidate 25.401 and 19.808 ms), so its pooled median needs particular caution. Views 1–3 have much steadier per-block results. Do not compare absolute timing across older runs as a controlled A/B experiment.
+
+Cache reproduction files: `parked-native-lod-candidate.gd`, `parked-native-lod-check.gd`, `parked-native-lod-topology-check.gd`, `parked-native-lod-integration.{gd,log}`, `parked-native-lod-fleet-profile.gd`, `parked-native-lod-fleet-day.log`, `parked-native-lod-fleet-day-20261212/{paired.csv,summary.json,snapshot-*.png,comparison-crops-*.png}`. Night/rain, continuous transitions/driving, runtime memory/startup and Windows hardware verification remain open. No production source/default changes at this review point.
+
+
+### Night/rain results and opt-in implementation
+
+The same full-fleet prototype completed a separate night/wet run: 320/320 focused samples, 960 × 600, actual night and wet blends both 1.0, clean exit.
+
+| View | Original → native-batch median ms | Calls | Primitives | Changed pixels / max channel |
+| --- | ---: | ---: | ---: | ---: |
+| Heavy recovery | 32.789 → 31.308 | 10234 → 8706 | 1129850 → 1132384 | 67 / 93 |
+| Road paver | 45.194 → 34.994 | 17402 → 13543 | 1807330 → 1839180 | 181 / 128 |
+| Container truck | 41.522 → 35.462 | 18465 → 15084 | 1741872 → 1750624 | 96 / 106 |
+| Bucket truck | 52.626 → 44.132 | 22686 → 19283 | 2308823 → 2320361 | 128 / 170 |
+
+All four night crop pairs were inspected. Small detail/edge differences remain, with the original painted body, glass and lighting arrangement retained in these views. This is not a blue-light sequence, near/far transition movie or Windows measurement. Files: `parked-native-lod-fleet-night.log` and `parked-native-lod-fleet-night-20261212/{paired.csv,summary.json,snapshot-*.png,comparison-crops-*.png}` in the local test cache.
+
+After the prototype checks, `scripts/parked_vehicle_batch.gd` was updated to this native-LOD method in the existing **seven-model opt-in experiment only**. The all-fleet experiment is not enabled in normal gameplay. `tests/parked_vehicle_batch.gd` now covers transformed base triangles, shared material identity, separate working parts, cache reuse/transform/bias invalidation, mixed indexed/nonindexed sources, exact original selected LOD topology and 16/32-bit index boundaries; it passed against the actual source helper. The actual `tests/parked_vehicle_lod.gd` also passed against the new source helper with a fresh data directory, covering seven-model hysteresis/culling/bounds/working parts/driving selection. The new structural scenario was added to the future package gate; actionlint and changed-file whitespace checks passed. The released 0.3.1 artifacts remain unchanged.
+
+Default activation, expanding beyond the seven reviewed models, continuous-driving frame pacing, blue-light/transition visuals, runtime memory/startup cost and RTX 4060 verification remain open. Local source implementation does not prove a fix for the reported Windows lag.

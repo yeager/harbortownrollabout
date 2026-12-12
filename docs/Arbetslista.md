@@ -1761,3 +1761,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Beräkna APT-wrapperns installerade storlek och nedladdningsbeskrivning från originalpaketet i stället för äldre fasta uppskattningar.
 
 - [x] Rensa oanvända äldre Windows-testpaket och dubbla publicerings-/granskningsexporter efter checksumme- och användningskontroll. Totalt 5,35 GiB frigjort; källkod, speldata, mätloggar och aktuellt Linux-/DEB-underlag bevarat.
+
+- [x] Mäta full flottas sammanslagna parkeringsgeometri i fyra stillastående dagvyer och verifiera läsning av befintliga importerade LOD-data i Godot 4.8 RC 2. Bildtiden minskade lokalt men trianglar och synliga detaljskillnader ökade; produktionsaktivering och RTX 4060-verifiering återstår. [Mätning](test-reviews/parked-additional-held-20261212.md#full-fleet-full-geometry-probe-and-native-lod-readback--2026-12-12).
+
+- [x] Återanvända importerade detaljnivåer i det befintliga experimentläget för sju parkerade fordonsmodeller. Geometri-, index-, cache- och sju modellernas integrationsprov passerade i Godot 4.8 RC 2; dag-/nattbilder granskade. Nytt strukturprov ingår i framtida paketkontroller. Standardaktivering, fler modeller, körning/ljusväxlingar och RTX 4060-verifiering återstår. [Underlag](test-reviews/parked-additional-held-20261212.md#native-lod-combined-surface-candidate--2026-12-12).

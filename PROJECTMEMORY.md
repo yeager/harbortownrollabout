@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Post-release local work: the existing seven-model parked-batching opt-in now reuses imported LOD topology instead of generating new simplifications. Structural/cache and seven-model integration checks passed; held-city day/night prototypes improved local timing with small detail differences. Defaults and published 0.3.1 packages are unchanged. Continuous driving, blue-light/transition visuals and Windows RTX 4060 validation remain open. [Review](docs/test-reviews/parked-additional-held-20261212.md).
+
 - Desktop release [v0.3.1](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.1) is public for Windows x64, macOS arm64/Intel and Linux DEB/RPM/portable. Released game commit: `f9a6cabbf7346ddc697964424d0b2a7d73f047de`.
 - Build [48911694880](https://github.com/yeager/harbortownrollabout/actions/runs/48911694880) passed all scenario/layout/export/native-package gates. Six artifact checksums and resource-pack policy passed. [Package review](docs/test-reviews/release-0.3.1-package-audit-20261212.md).
 - Both package mirrors and indexes are current. Signed canonical APT finds `0.3.1+apt1`; public RPM metadata finds `0.3.1-1`. The real APT configuration/download/start/remove exercise passed in an isolated root without changing system sources or package state.
