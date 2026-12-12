@@ -2,6 +2,8 @@
 
 ## Current verified status — 2026-12-12
 
+- Building-occlusion registration now covers all seven procedural cores (22 total occluders). Structural containment/settings passed; graphical capture found a missing roof and a standalone stock-RC2 probe confirms a perspective far-plane disappearance. A candidate native patch is prepared and its separate local test build is compiling; it remains unverified. Graphics defaults and packages stay unchanged. [Review](docs/test-reviews/building-occlusion-20261212.md).
+
 - Replaced short-tram geometry is freed after full-length installation while preserving the exchanging passenger, active sound players and the short-train fallback. Startup, seat selection, platform/door and weather checks passed; paired frozen cabin images match. This reduces retained scene data; FPS benefit remains unmeasured. [Review](docs/test-reviews/tram-retired-geometry-20261212.md).
 
 - Ambient pedestrian and gait updates skip exact unchanged poses. 960 complete animation records and 240 pedestrian hierarchy states match the prior source, with fewer local transform notifications; existing gait checks passed. One sequential live-driving pair is encouraging but does not establish an FPS gain. [Review](docs/test-reviews/gait-pose-updates-20261212.md).

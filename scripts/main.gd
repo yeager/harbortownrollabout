@@ -12621,6 +12621,7 @@ func _light_school_entrance(school: Node3D) -> void:
 		entrance_lights.append(light)
 
 var building_occluder_count := -1
+var building_occluder_cores: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
 	var enabled: bool = ("--building-occluders" in OS.get_cmdline_user_args()
@@ -12632,19 +12633,23 @@ func _apply_building_occlusion() -> void:
 func _add_building_occluders() -> int:
 	var count := 0
 	# These are solid core meshes. Keep the boxes inside the visible bevels.
-	for label in ["Townhouse", "Tower core", "Timber house shell", "Brick library"]:
+	# Procedural siblings may receive generated names, so keep their references.
+	var cores: Array[MeshInstance3D] = building_occluder_cores.duplicate()
+	for label in ["Timber house shell", "Brick library"]:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
-			var bounds := mesh.get_aabb().grow(-.18)
-			if not bounds.has_volume():
-				continue
-			var shape := BoxOccluder3D.new()
-			shape.size = bounds.size
-			var occluder := OccluderInstance3D.new()
-			occluder.name = "Building occluder"
-			occluder.occluder = shape
-			occluder.position = bounds.get_center()
-			mesh.add_child(occluder)
-			count += 1
+			cores.append(mesh)
+	for mesh: MeshInstance3D in cores:
+		var bounds := mesh.get_aabb().grow(-.18)
+		if not bounds.has_volume():
+			continue
+		var shape := BoxOccluder3D.new()
+		shape.size = bounds.size
+		var occluder := OccluderInstance3D.new()
+		occluder.name = "Building occluder"
+		occluder.occluder = shape
+		occluder.position = bounds.get_center()
+		mesh.add_child(occluder)
+		count += 1
 	return count
 
 
@@ -35758,6 +35763,8 @@ func _make_box(label: String, size: Vector3, pos: Vector3, color: Color, collisi
 	mesh_instance.material_override = shared_finish if shared_finish != null else _material(color)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(mesh_instance)
+	if label == "Townhouse" or label == "Tower core":
+		building_occluder_cores.append(mesh_instance)
 	if collision:
 		var body := StaticBody3D.new()
 		body.position = pos

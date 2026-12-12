@@ -1,5 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Registrera huskärnor oberoende av Godots automatiska syskonnamn. Alla sju procedurkärnor täcks nu (22 skymningsvolymer totalt); varje volym ryms innanför modellens verkliga fasade väggytor. Inställningsprov och grafisk jämförelse genomförda. [Granskning](test-reviews/building-occlusion-20261212.md).
+- [ ] Verifiera den förberedda Godot-fixen för perspektivets bortre klippgräns. Separat tvåboxprov bekräftar att synliga objekt försvinner med skymning på RC2; lokalt testbygge pågår. Prova rättad motor, stadsbilder, scenarier och vanlig körning innan något standardläge ändras.
+
 - [x] Frigör de ersatta kortvagnarnas dolda geometri när fullängdstrafiken startat. Bevarad utbytespassagerare, ljud och reservläge; start-, dörr-, hållplats-, sittplats- och väderprov passerade. Fryst salongsbild matchar exakt. FPS-vinst är inte fastställd. [Granskning](test-reviews/tram-retired-geometry-20261212.md).
 
 - [x] Undvik exakt oförändrade gångposer och gångtrafikanters placering. 960 animationslägen och 240 fullständiga trafikanthierarkier matchar tidigare resultat; färre transformnotifieringar. Gångprovet passerade. Bildtidsvinst är inte fastställd. [Granskning](test-reviews/gait-pose-updates-20261212.md).
