@@ -8,6 +8,13 @@ func check_model() -> void:
 	root.add_child(model)
 	var locker := preload("res://scripts/fire_locker.gd").new()
 	locker.fit(model)
+	var seams := model.find_children("Shutter seam*", "MeshInstance3D", true, false)
+	var batch := model.find_child("Fixed shutter seams", true, false) as MeshInstance3D
+	var folded := seams.filter(func(part): return part.layers == 0)
+	if batch == null or folded.size() < 40 or batch.mesh.get_surface_count() != 1:
+		printerr("Fixed shutter seams were not grouped")
+		quit(1)
+		return
 	if not locker.panel or locker.fittings.is_empty() or locker.work_lights.size() != 2 or not locker.hose_pack:
 		printerr("Incomplete shutter or work lights on imported fire engine")
 		quit(1)
@@ -28,5 +35,5 @@ func check_model() -> void:
 		printerr("Work lights or shutter fittings did not reset")
 		quit(1)
 		return
-	print("Imported fire engine opened and closed the shutter, restored fittings and switched both work lights.")
+	print("Imported fire engine grouped %d fixed seams, opened and closed the shutter, restored fittings and switched both work lights." % folded.size())
 	quit()

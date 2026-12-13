@@ -77,11 +77,37 @@ func fit(model: Node3D) -> void:
 		fittings.append(part)
 	panel.set_meta("closed_y",panel.position.y)
 	_shape_side_lockers(carrier)
+	_batch_shutter_seams(carrier)
 	_fit_supply_hose()
 	_fit_coupling_panel()
 	equipment_case = make_equipment_case(self,Vector3(-1.106,1.66,panel.position.z-.65),.74)
 	equipment_case.rotation.y = -PI*.5
 	equipment_case.hide()
+
+func _batch_shutter_seams(carrier: Node3D) -> void:
+	var fixed: Array[MeshInstance3D] = []
+	for child in carrier.get_children():
+		var part := child as MeshInstance3D
+		if part == null or not part.name.begins_with("Shutter seam") or not part.mesh is ArrayMesh:
+			continue
+		if part.mesh.get_surface_count() != 1 or part.mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES \
+				or part.get_child_count() != 0 or part.material_overlay != null:
+			continue
+		if not part in fittings and (fixed.is_empty() or part.get_active_material(0) == fixed[0].get_active_material(0)):
+			fixed.append(part)
+	if fixed.size() < 2:
+		return
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(fixed[0].get_active_material(0))
+	for part: MeshInstance3D in fixed:
+		surface.append_from(part.mesh, 0, part.transform)
+	var batch := MeshInstance3D.new()
+	batch.name = "Fixed shutter seams"
+	batch.mesh = surface.commit()
+	carrier.add_child(batch)
+	for part: MeshInstance3D in fixed:
+		part.layers = 0
 
 func _fit_supply_hose() -> void:
 	hose_pack = Node3D.new()
