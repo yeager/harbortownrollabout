@@ -12628,8 +12628,11 @@ var building_occluder_count := -1
 var building_occluder_cores: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
+	var choice: int = graphics_quality.values.get("building_occlusion", graphics_quality.DEFAULT)
+	var desktop_compatibility_default := choice == graphics_quality.DEFAULT \
+		and graphics_quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
 	var enabled: bool = ("--building-occluders" in OS.get_cmdline_user_args()
-		or graphics_quality.values.get("building_occlusion", graphics_quality.DEFAULT) == 1)
+		or choice == 1 or desktop_compatibility_default)
 	if enabled and DisplayServer.get_name() != "headless" and building_occluder_count < 0:
 		building_occluder_count = _add_building_occluders()
 	get_viewport().use_occlusion_culling = enabled and building_occluder_count > 0
@@ -33803,7 +33806,7 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 			_apply_traffic_headlight_range()
 		graphics_quality.select("sky_reflections", 128)
 		graphics_quality.select("model_detail", graphics_quality.MODEL_DETAIL_PERFORMANCE)
-		if graphics_quality.renderer == "forward_plus":
+		if graphics_quality.renderer in ["forward_plus", "gl_compatibility"]:
 			graphics_quality.select("building_occlusion", 1)
 			_apply_building_occlusion()
 		graphics_quality.select("render_scale", 75)

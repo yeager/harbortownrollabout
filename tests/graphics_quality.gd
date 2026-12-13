@@ -34,6 +34,11 @@ func run() -> void:
 		# Exercise the running renderer after the city's sky has drawn.
 		await RenderingServer.frame_post_draw
 	var quality = game.graphics_quality
+	var desktop_compatibility_default: bool = DisplayServer.get_name() != "headless" \
+		and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
+	assert(root.use_occlusion_culling == desktop_compatibility_default)
+	if desktop_compatibility_default:
+		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 22)
 	var grid: GridContainer = game.find_child("GraphicsQuality", true, false)
 	assert(is_instance_valid(grid) and grid.get_node_or_null("msaa") != null)
 	set_choice(grid, "render_scale", 75)
@@ -471,7 +476,7 @@ func run() -> void:
 		quality.update_adaptive_resolution(root, .125, true, 100.0)
 	assert(not quality.adaptive_model_detail and root.mesh_lod_threshold == 1.0)
 	var graphical := DisplayServer.get_name() != "headless"
-	var preset_occlusion: bool = quality.renderer == "forward_plus"
+	var preset_occlusion: bool = quality.renderer in ["forward_plus", "gl_compatibility"]
 	assert(config.load(game.SETTINGS_PATH) == OK)
 	assert((config.get_value("graphics", "building_occlusion", quality.DEFAULT) == 1) == preset_occlusion)
 	assert(root.use_occlusion_culling == (graphical and preset_occlusion))
@@ -489,7 +494,7 @@ func run() -> void:
 	var reset: Button = game.find_child("ResetGraphicsQuality", true, false)
 	reset.pressed.emit()
 	assert(dipped.distance_fade_begin == 32.0 and dipped.distance_fade_length == 14.0)
-	assert(not root.use_occlusion_culling)
+	assert(root.use_occlusion_culling == (graphical and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")))
 	assert(is_equal_approx(root.scaling_3d_scale, quality.startup.render_scale))
 	assert(root.mesh_lod_threshold == quality.startup.mesh_lod_threshold)
 	assert(root.msaa_3d == quality.startup.msaa and Engine.max_fps == quality.startup.frame_limit)

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Aktivera de 22 säkra husvolymerna som standard för skrivbordets Compatibility-läge och i prestandaförvalet. Ett uttryckligt Av-val fungerar. Parat prov gav pixelidentiska bilder och 16 147→14 624 ritanrop; dag- och nattkörningar gav också färre ritanrop. Grafikprov i fönster och headless passerade. [Granskning](test-reviews/building-occlusion-compatibility-20261214.md).
+
 - [x] Pröva köpcentrumets delade material i fyra fasta dag-/nattvyer och därefter native instancing under normal körning. Bildparen var pixelidentiska, men materialdelning ändrade inga ritanrop och instancing sparade bara sex i körmedianen med fler trianglar; båda försöken är avstängda. [Granskning](test-reviews/shopping-material-profile-20261214.md).
 
 - [x] Gruppera 69 fasta jalusiskarvar på brandbilen till en rityta. Den rörliga luckans delar fortsätter döljas var för sig vid öppning. Isolerad OpenGL-vy gav 703→635 ritanrop och pixelidentiska bilder; luck- och kollisionsproven passerade. Stads-FPS är ännu inte fastställd. [Granskning](test-reviews/fire-shutter-seams-20261214.md).
@@ -1808,7 +1810,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Slå samman ambulansens fasta övre reflexer och grillkanter med den befintliga trimgrupperingen. Den publicerade GLB-modellen behålls. Tre fasta dag-/nattvyer och ett parat körprov med 336 mätningar passerade, inklusive rörliga hjul, torkare, varningsljus och smuts. Ritanropen minskade med cirka 180 i körprovet. Ingen mätning på RTX 4060 finns för denna ändring. [Underlag](test-reviews/ambulance-trim-grouping-20261213.md).
 
-- [ ] Få stabil spelbar bildfrekvens i vanlig stadskörning och verifiera på RTX 4060/Windows. Nattkörningen gav 55,21 ms median med 11 trafikanter på lokal Radeon. Ett parat, fryst dagprov visade att 15 rörliga trafikmodeller kostade 2 277 ritanrop i översikten men bara 383 vid mackens närbild; statiska stadsrötter behöver också optimeras. [Nattmätning](test-reviews/current-traffic-cost-20261213.md) · [Parat trafikprov](test-reviews/traffic-held-cost-20261214.md).
+- [ ] Få stabil spelbar bildfrekvens i vanlig stadskörning och verifiera på RTX 4060/Windows. Nattkörningen gav 55,21 ms median med 11 trafikanter på lokal Radeon. Ett parat, fryst dagprov visade att 15 rörliga trafikmodeller kostade 2 277 ritanrop i översikten men bara 383 vid mackens närbild. Husocclusion sänkte ritanropen i parat prov och i dag-/nattkörning; nattmedianen var ännu 75,63 ms med funktionen på. Fortsatt optimering av statiska stadsrötter och trafik samt Windows-mätning återstår. [Nattmätning](test-reviews/current-traffic-cost-20261213.md) · [Parat trafikprov](test-reviews/traffic-held-cost-20261214.md) · [Husocclusion](test-reviews/building-occlusion-compatibility-20261214.md).
 
 - [x] Aktivera ambulansens verifierade trimgruppering i vanlig spelstart. Det grafiska provet kräver nu att spelet bygger grupperingen utan experimentflagga och kontrollerar dag/natt, hjul, torkare, varningsljus och smuts. Sjukhus- och fordonsgalleriproven passerade. [Underlag](test-reviews/ambulance-trim-grouping-20261213.md#normal-game-activation--2026-12-13).
 
