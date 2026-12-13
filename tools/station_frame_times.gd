@@ -53,8 +53,9 @@ extends SceneTree
 ## Use --traffic-shadow-radius to test a 24 m shadow range for moving road vehicles.
 ## Use --traffic-lod to try earlier switching to imported mesh LODs.
 ## Use --mesh-lod-4 or --mesh-lod-1 to force the viewport mesh LOD threshold.
-## Use --building-occluders to test occlusion from selected opaque building cores.
-## Use --no-building-occluders to turn occlusion off after applying the performance preset.
+## Desktop Compatibility enables the 22 opaque building-core occluders by default.
+## Use --building-occluders to enable them explicitly in other renderers.
+## Use --no-building-occluders to compare without them, including after applying the performance preset.
 ## Add --experimental-parked-batching to measure the game's seven batched parked vehicles.
 ## Use --batch-parking-lod with --depot --full-parking-view to profile a static parking snapshot.
 ## Add --cache-parking-lod to save and reuse that snapshot in the benchmark user directory.
@@ -804,7 +805,7 @@ func run() -> void:
 				"pipelines_canvas_total", "pipelines_mesh_total"])
 		if measure_engine_times:
 			columns.append_array(["engine_process_snapshot_ms", "engine_physics_snapshot_ms", "engine_navigation_snapshot_ms", "render_server_span_ms", "render_setup_cpu_ms"])
-		columns.append_array(["window_focused", "scale_3d", "view_range_m", "sun_shadow_range_m", "mesh_lod_threshold_px", "darkness", "depth_prepass_configured", "player_warning_lights", "player_siren_enabled"])
+		columns.append_array(["window_focused", "scale_3d", "view_range_m", "sun_shadow_range_m", "mesh_lod_threshold_px", "darkness", "building_occlusion_enabled", "depth_prepass_configured", "player_warning_lights", "player_siren_enabled"])
 		csv.store_csv_line(columns)
 		for i in times.size():
 			var position := route_positions[i]
@@ -817,7 +818,7 @@ func run() -> void:
 				var engine := engine_samples[i]
 				row.append_array(["%.3f" % engine.x, "%.3f" % engine.y, "%.3f" % engine.z, "%.3f" % engine.w, "%.3f" % render_setup_samples[i]])
 			var graphics := graphics_samples[i]
-			row.append_array([str(focused_samples[i]), "%.3f" % graphics.x, "%.1f" % graphics.y, "%.1f" % graphics.z, "%.2f" % graphics.w, "%.4f" % darkness_samples[i], str(int(depth_prepass_configured)), str(alert_samples[i] & 1), str((alert_samples[i] >> 1) & 1)])
+			row.append_array([str(focused_samples[i]), "%.3f" % graphics.x, "%.1f" % graphics.y, "%.1f" % graphics.z, "%.2f" % graphics.w, "%.4f" % darkness_samples[i], str(int(root.use_occlusion_culling)), str(int(depth_prepass_configured)), str(alert_samples[i] & 1), str((alert_samples[i] >> 1) & 1)])
 			csv.store_csv_line(row)
 		csv.flush()
 		if csv.get_error() != OK:
