@@ -7,3 +7,14 @@ The draw-call counts were unchanged: 3,845 day exterior, 3,664 night exterior, 2
 The mall's brick and glass facade is consistent with the independently checked [Sickla Galleria architectural reference](https://www.al.se/press/nyheter/2026/nya-butiksetableringar-starker-sicklas-utbud/). The optimization probe changed no forms, materials or normal gameplay. Raw log, samples and images: `~/.cache/harbortown-tests/goal-perf-20261214/shopping-materials/`.
 
 Next performance work should reduce geometry submissions while preserving culling and material appearance, and must be measured in normal city driving. Windows RTX 4060 performance remains unverified.
+
+## Native instance follow-up
+
+An experimental, uncommitted call to `StaticMeshInstances.build(self)` was added after the mall factory, requiring the shared finishes above. `tests/shopping_center.gd` passed with the candidate: twelve parking spaces, both cafés and shops, walking through both automatic entrances, and closure. The normal shopping-centre avenue benchmark then compared default gameplay with the candidate at 960×600, dry daylight, 130 m view, 0.75 3D scale and 24 m sun shadows. Both runs had 120/120 focused frames and the same traffic trajectory checksum `1298381367`.
+
+| Run | Median frame | p95 frame | Median draw calls | Median primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 37.07 ms | 59.52 ms | 6,918 | 711,647 |
+| Shared finishes + native instances | 32.77 ms | 65.24 ms | 6,912 | 712,270 |
+
+Only six draw calls were removed in the driving median and 623 more primitives were submitted. The lower candidate median does not establish an optimization: the p95 worsened and both independent runs had large outliers. The remaining repetitions were stopped once the negligible draw-call reduction was clear. The experimental call was removed; normal gameplay code remains unchanged. Raw logs and CSVs: `~/.cache/harbortown-tests/goal-perf-20261214/shopping-drive/`.
