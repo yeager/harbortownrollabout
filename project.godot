@@ -5,7 +5,7 @@ config_version=5
 config/project_settings_override="user://graphics.cfg"
 config/name="Harbortown Rollabout"
 config/icon="res://branding/app-icon.png"
-config/version="0.3.1"
+config/version="0.3.2"
 config/custom_user_dir_name="godot/app_userdata/Axels Utryckning"
 config/use_custom_user_dir=true
 boot_splash/show_image=false
@@ -31,6 +31,8 @@ window/vsync/vsync_mode=0
 window/handheld/orientation=0
 
 [rendering]
+; Avoid a second geometry pass: reviewed city views are identical without it.
+driver/depth_prepass/enable=false
 textures/vram_compression/import_etc2_astc=true
 limits/opengl/max_lights_per_object=32
 renderer/rendering_method="gl_compatibility"

@@ -1,5 +1,15 @@
 # Harbor Town Rollabout project notes
 
+## Desktop release 0.3.2 — 2026-12-13
+
+Release requested for Windows, macOS and Linux. Authoritative isolated candidate: `/home/yeager/.codex/worktrees/release-0-3-2/harbortownrollabout`, branch `codex/release-0.3.2`, based on3343537da. Original dirty worktrees/indexes remain preserved. Publication and package/index review are pending; do not describe the game release as published yet.
+
+Godot-ng stable1 is published, downloaded and installed: source `a1e61e9170d7ad3283da054b7c7618392f2b8b62`, based on official4.8stable. Reviewed portable Linux editor/debug/release require maximumGLIBC2.35; Windows/macOS same-source outputs reused after provenance checks. Engine build49146772670 uses workflow121164c99f and reuses desktop run49141801171. All four public engine asset digests/sizes match the reviewed local files. Both godot-ng and godot-4.8 point to stable1; game lock and template receipt match. Original Ubuntu24 Linux outputs were rejected, never published; current packages use Ubuntu22-built engine and declared GLIBC2.35 minimum. No official Godot PR/issues.
+
+Graphics/source preflight:109scenarios passed before traffic integration,17Pythonchecks and seven-language settings passed, actual native/FSR1/FSR2 and portable OpenGL city captures inspected. Collision regression integration includes shared avenue traffic, curved routes, standing posts and turn footprints; dedicated480moving-step, turn, emergency, queue, tram and scooter checks passed. Final111scenario gate is running. Two old fixtures froze independent traffic/trams and now require corresponding simulation/fixture isolation; targeted checks retain full movement/indicator/collision assertions. Release review records exact final results. Real RTX/HDR/MetalFX/VRS hardware acceptance and broad FPS improvements remain open. No unverified native pair-cache/profiler or unrelated asset work included.
+
+Desktop candidate removes unused mobile signing identity. All release notes English; Android/iPad signing deferred. After native package/content/hash review, push verified commit to main, publish0.3.2 and mirror/index exact DEB/RPM in yeager/debian-repo and yeager/rpm-repo. See docs/test-reviews/release-0.3.2-package-audit-20261213.md.
+
 ## Current verified status — 2026-12-12
 
 - A frozen parking-night comparison at OpenGL global light capacity 64 removes the large illumination discrepancy, leaving the same 115-pixel daylight detail residual. Default capacity 32 is distinct from the per-object limit. Extra draw calls and wider/Windows verification remain; defaults stay unchanged. [Evidence](docs/test-reviews/godot-occlusion-far-plane-fixed-20261212.md#global-light-capacity-successful-64-light-comparison).

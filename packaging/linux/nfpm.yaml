@@ -11,7 +11,7 @@ depends:
 overrides:
   deb:
     depends:
-      - libc6 (>= 2.34)
+      - libc6 (>= 2.35)
       - fontconfig
       - fonts-dejavu-core
       - libx11-6
@@ -35,7 +35,7 @@ overrides:
       - libudev1
   rpm:
     depends:
-      - glibc >= 2.34
+      - glibc >= 2.35
       - fontconfig
       - dejavu-sans-fonts
       - libX11
@@ -60,12 +60,9 @@ overrides:
 contents:
   - src: LICENSE
     dst: /usr/share/doc/harbortown/copyright
-  - src: export/linux/harbortown
-    dst: /usr/lib/harbortown/harbortown
-    file_info:
-      mode: 0755
-  - src: export/linux/harbortown.pck
-    dst: /usr/lib/harbortown/harbortown.pck
+  - src: export/linux/
+    dst: /usr/lib/harbortown
+    type: tree
   - src: /usr/lib/harbortown/harbortown
     dst: /usr/bin/harbortown
     type: symlink

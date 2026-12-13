@@ -1506,6 +1506,18 @@ func _carriageway_pose(offset: float, travel: int) -> Transform3D:
 	if travel < 0: pose.basis = pose.basis.rotated(Vector3.UP,PI)
 	return pose
 
+# Use the same sampled centreline and lane offset as the visible carriageways.
+func carriageway_circuit(travel: int) -> Curve3D:
+	var route := Curve3D.new()
+	var length := street_axis.get_baked_length()
+	var samples := ceili(length / .75)
+	for index in samples + 1:
+		var pose := _carriageway_pose(travel * length * index / samples, travel)
+		route.add_point(pose.origin)
+	route.set_meta("tram_carriageway", true)
+	route.set_meta("tram_direction", travel)
+	return route
+
 func _street_users(parked_bounds: Array[AABB]) -> Array[AABB]:
 	var world := get_parent()
 	var users: Array[AABB] = []
@@ -1561,7 +1573,11 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		clearance = minf(clearance, world._emergency_yield(car, responding, in_junction))
 		world._move_traffic_yield(car, delta, parked_bounds)
 		var yield_offset := float(car.get("yield_offset", 0.0))
-		if yield_offset > .001:
+		# Do not stop halfway round a bend: a long responding vehicle still needs
+		# room to straighten before it can pass the pulled-over car.
+		var approach_pose := _carriageway_pose(float(car.offset) - travel * (float(car.length) + 9.0), travel)
+		var near_bend := actor.basis.z.dot(approach_pose.basis.z) < .995
+		if yield_offset > .001 and not near_bend:
 			clearance = minf(clearance, 0.0)
 		if world.street_signals.has_junction_approach(actor.position):
 			if junction_vehicles.is_empty():

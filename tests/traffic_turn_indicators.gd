@@ -210,6 +210,8 @@ func verify_city_wheels(game: Node3D) -> bool:
 		for item: Dictionary in game.traffic_data:
 			offsets.append(item.distance)
 			poses.append(item.wheels.map(func(wheel: Node3D) -> Basis: return wheel.basis))
+		# Advance the avenue and trains too; wheel checks must not freeze a blocking tram.
+		game.tram.advance(.1, false, 0.0, 0.0)
 		game._update_traffic(.1)
 		for index in game.traffic_data.size():
 			var item: Dictionary = game.traffic_data[index]
@@ -224,6 +226,10 @@ func verify_city_wheels(game: Node3D) -> bool:
 					fail("%s wheel %d did not follow traffic movement" % [item.model.scene_file_path, i])
 					return false
 	if moved.size() != game.traffic_data.size():
+		for index in game.traffic_data.size():
+			if not moved.has(index):
+				var stopped: Dictionary = game.traffic_data[index]
+				printerr("Unmoved traffic: %s at %s route=%s distance=%s" % [stopped.model.scene_file_path, stopped.actor.position, stopped.route.get_baked_length(), stopped.distance])
 		fail("Only %d of %d traffic vehicles moved during the wheel check" % [moved.size(), game.traffic_data.size()])
 		return false
 	print("All wheel pivots followed forward and negative travel on %d city traffic vehicles." % moved.size())

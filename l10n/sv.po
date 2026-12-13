@@ -3248,3 +3248,69 @@ msgstr "Stå i gången"
 #: scripts/tram_passenger.gd
 msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
 msgstr "{up}/{down} Gå i gången · {left}/{right} Sväng · C Välj sittplats"
+
+
+msgid "Screen-space reflections (SSR)"
+msgstr "Skärmreflektioner (SSR)"
+
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "Indirekt ljus i skärmutrymmet (SSIL)"
+
+msgid "8×"
+msgstr "8×"
+
+msgid "HDR output"
+msgstr "HDR-utmatning"
+
+msgid "HDR reference white"
+msgstr "HDR-referensvitt"
+
+msgid "HDR peak brightness"
+msgstr "HDR-toppljusstyrka"
+
+msgid "HDR output status"
+msgstr "Status för HDR-utmatning"
+
+msgid "HDR active"
+msgstr "HDR aktivt"
+
+msgid "SDR fallback (HDR unavailable)"
+msgstr "SDR-reservläge (HDR otillgängligt)"
+
+msgid "HDR off"
+msgstr "HDR av"
+
+#, c-format
+msgid "%d nits"
+msgstr "%d nits"
+
+msgid "Forward+ · AMD FSR 1.0"
+msgstr "Forward+ · AMD FSR 1.0"
+
+msgid "Forward+ · Apple MetalFX (spatial)"
+msgstr "Forward+ · Apple MetalFX (rumslig)"
+
+msgid "Forward+ · Apple MetalFX (temporal)"
+msgstr "Forward+ · Apple MetalFX (temporal)"
+
+msgid "Apple MetalFX (spatial)"
+msgstr "Apple MetalFX (rumslig)"
+
+msgid "Apple MetalFX (temporal)"
+msgstr "Apple MetalFX (temporal)"
+
+#, c-format
+msgid "%d%% (limited to %d%%)"
+msgstr "%d%% (begränsat till %d%%)"
+
+#: scripts/graphics_quality.gd
+msgid "Variable rate shading (VRS)"
+msgstr "Variabel skuggningsfrekvens (VRS)"
+
+#: scripts/graphics_quality.gd
+msgid "Balanced"
+msgstr "Balanserad"
+
+#: scripts/graphics_quality.gd
+msgid "Performance"
+msgstr "Prestanda"

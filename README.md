@@ -4,16 +4,16 @@
 
 Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby Sjöstad in Stockholm. Drive a bus, collect the bins or leave your vehicle at the quay and take the ferry. You can follow a job or just see where the road goes.
 
-## What's new in v0.3.1
+## What's new in v0.3.2
 
-- Explore the updated Tvärbanan tram and its passenger cabin, with platform-side door handling.
-- Try the snow-clearing vehicle and more vehicle-specific city jobs.
-- Use the refreshed menus, settings and About window, with updated translations.
-- Loading-bay trucks now have seated crews, and the construction site has an open perimeter.
-- Emergency lights and sirens now start off, including when continuing a saved drive.
-- This update also includes vehicle-access, street-layout, audio and rendering fixes.
+- Moves the game to the checksum-pinned Godot-ng engine based on Godot 4.8 stable.
+- Adds FSR, hardware-filtered MetalFX and experimental NVIDIA DLSS choices, plus optional HDR, VRS, reflections and indirect lighting on supported systems.
+- Improves adaptive graphics and new Windows defaults while preserving existing profile choices.
+- Disables the extra depth prepass and fixes the engine's index-resource ceiling for the larger city.
+- Fixes traffic clearance around avenue cars and street posts, including long vehicles turning through bends.
+- Includes matching graphics runtimes and notices in desktop packages and updates the settings translations.
 
-See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.1) for downloads, verification details and known performance limitations.
+See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.2) for downloads, verification details and known performance limitations.
 
 ## Container truck
 
@@ -25,14 +25,16 @@ Choose the download for your computer. During startup, the bar below the logo fo
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-windows-x64.exe) | Run the installer, choose your language, then open **Harbortown Rollabout** from the Start menu. |
-| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-macOS-arm64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
-| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-macOS-x86_64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
-| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-x86_64.deb) | Install the package, then open **Harbortown Rollabout** from your apps. |
-| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
-| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.1/harbortown-0.3.1-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
+| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-windows-x64.exe) | Run the installer, choose your language, then open **Harbortown Rollabout** from the Start menu. |
+| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-macOS-arm64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-macOS-x86_64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-x86_64.deb) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
 
-Both Mac packages require macOS 11 or later and use ad-hoc signing.
+Linux packages require glibc 2.35 or later.
+
+The Apple Silicon package requires macOS 13 or later; the Intel package requires macOS 11 or later. Both use ad-hoc signing.
 
 On a Mac, open **Apple menu → About This Mac** if you’re unsure which download to choose. If you see an M-series chip, choose Apple Silicon. These are preview builds. The Windows installer and both Mac downloads pass an automated start check on their respective systems.
 
@@ -42,9 +44,9 @@ The city follows your device’s current local time by default. In **Settings �
 
 ## Graphics performance
 
-New Windows graphics profiles start with MSAA and streetlamp shadows off and distant parked vehicles hidden. You can change these settings in the Graphics tab. The game keeps choices already saved in a profile.
+New Windows graphics profiles start with MSAA and streetlamp shadows off and distant parked vehicles hidden. They start with a 130 m view distance and adaptive graphics enabled where supported. Distant buildings appear later as you approach. For a longer fixed view, select 220 m and turn off adaptive graphics. You can change these settings in the Graphics tab. The game keeps choices already saved in a profile.
 
-**Settings → Graphics → Use performance settings** sets the starting 3D resolution to 75%, enables adaptive graphics where supported, turns off MSAA where available, sets the view distance to 160 metres, disables extended view distance and streetlamp shadows, and hides parked vehicles beyond 80 metres. Parked vehicles reappear as you approach. The preset also lowers the resolution of sky reflections and sets **Model detail** to **Low**, so models with detail levels switch to simpler geometry sooner. Select **High** or **Graphics default** to restore more detail. If sun shadows are enabled, the preset limits their range to 24 metres. In Forward+ and Compatibility, the preset also limits distant parked vehicle shadows. The separate shadow switch keeps nearby parked vehicles casting shadows even when distant vehicles are visible. You can adjust those options individually afterwards. Extended view distance shows distant parked vehicles again. On Windows, the default sun shadow range is 24 metres. Choose **On** under **Sun shadows** for the full range.
+**Settings → Graphics → Use performance settings** sets the starting 3D resolution to 75%, enables adaptive graphics where supported, turns off MSAA where available, sets the view distance to 130 metres, disables extended view distance and streetlamp shadows, and hides parked vehicles beyond 80 metres. Parked vehicles reappear as you approach. The preset also lowers the resolution of sky reflections and sets **Model detail** to **Low**, so models with detail levels switch to simpler geometry sooner. Select **High** or **Graphics default** to restore more detail. If sun shadows are enabled, the preset limits their range to 24 metres. In Forward+ and Compatibility, the preset also limits distant parked vehicle shadows. The separate shadow switch keeps nearby parked vehicles casting shadows even when distant vehicles are visible. You can adjust those options individually afterwards. Extended view distance shows distant parked vehicles again. On Windows, the default sun shadow range is 24 metres. Choose **On** under **Sun shadows** for the full range.
 
 For local performance testing in Godot, pass `-- --experimental-parked-batching` after the project launch arguments to try batching seven parked vehicles. The experiment covers the recovery truck, Audo Sport Kvattro, city bus, ladder truck, Porsje 917, fire engine and DAM pickup. It stays off by default. Nearby vehicles keep their original geometry; combined background geometry reuses the models’ existing detail levels.
 
@@ -56,7 +58,15 @@ A separate experiment in the source checkout uses `-- --experimental-pump-instan
 
 **Settings → Graphics → Hide objects behind buildings** skips drawing objects blocked by selected solid buildings. It is off by default. The Performance preset enables it in Forward+. You can still change it separately in the graphics menu.
 
-**Settings → Graphics → Adaptive graphics** lowers the 3D resolution in steps when the frame rate stays low. If the resolution reaches 50% and the slowdown persists, it shortens the sun shadows. Compatibility can reduce their range to 12 metres. Forward+ and Mobile can temporarily turn them off. During a severe slowdown, the game reduces sun shadows first, then shortens the view distance down to 130 m before lowering the 3D resolution. If severe slowdown continues at the minimum resolution, it can shorten the view distance to 100 m. If severe slowdown persists after those reductions, it can also lower model detail when **Model detail** is set to **Graphics default**. After a sustained recovery, it restores model detail first, followed by view distance, shadows and resolution. The selected **View distance**, **3D resolution** and **Sun shadows** settings stay saved. Select **100 m** under **View distance** to draw less of the distant city. **Show more of the city in the distance** keeps the extended camera range. The setting aims for up to 60 FPS and respects lower frame-rate caps and display refresh rates when V-Sync is on. Menus and HUD stay at their normal resolution. The option starts off until enabled manually or through **Use performance settings**. It is hidden when DLSS is active.
+**Settings → Graphics → Adaptive graphics** lowers the 3D resolution in steps when the frame rate stays low. If the resolution reaches 50% and the slowdown persists, it shortens the sun shadows. Compatibility can reduce their range to 12 metres. Forward+ and Mobile can temporarily turn them off. During a severe slowdown, the game reduces sun shadows first and shortens the view distance in steps down to 100 m. It then lowers model detail before reducing the 3D resolution if **Model detail** is set to **Graphics default**. When automatic model detail is active, a sustained recovery restores resolution first, then model detail, view distance and shadows. If performance drops again soon after a quality increase, the game reverses that increase and waits longer before retrying. The selected **View distance**, **3D resolution** and **Sun shadows** settings stay saved. Select **100 m** under **View distance** to draw less of the distant city. **Show more of the city in the distance** keeps the extended camera range. The setting aims for up to 60 FPS and respects lower frame-rate caps and display refresh rates when V-Sync is on. Menus and HUD stay at their normal resolution. The option starts off until enabled manually or through **Use performance settings**. It is hidden when DLSS is active.
+
+An NGX-enabled godot-ng build can offer **NVIDIA DLSS** on NVIDIA desktop hardware. Select it under **Settings → Graphics**, then restart: the game selects Forward+ with Vulkan and checks actual GPU/driver support before enabling Super Resolution. Unsupported or missing runtimes keep ordinary rendering, and the saved request remains available for a later restart. Exported Linux and Windows builds need the matching DLSS runtime and its NVIDIA license beside the executable; `tools/stage_dlss_runtime.py` copies them from matched export templates. The **3D resolution** setting controls the input resolution; 100% uses DLAA rather than upscaling. DLSS frame generation and ray reconstruction are not implemented. RTX quality and performance still require real hardware verification.
+
+**Variable rate shading (VRS)** appears only when the active Forward+ or Mobile device reports support. It is off by default. **Balanced** and **Performance** reduce shading detail near the edges while retaining full shading in the center; the menus keep their normal resolution. The maps are cached rather than regenerated every frame. Actual VRS hardware quality and performance validation remain pending.
+
+The graphics-mode choices include **AMD FSR 1.0** and **AMD FSR 2.2** in Forward+. **Apple MetalFX** spatial/temporal choices appear when the active Metal device reports support. From OpenGL on a supported Mac, select Forward+, restart, then choose MetalFX. Changes apply after restarting. Hardware limits can constrain MetalFX temporal resolution; the resolution caption shows the effective limit and adaptive graphics respects it. Mac hardware validation is still pending.
+
+Forward+ offers optional **Screen-space reflections (SSR)** and **Screen-space indirect lighting (SSIL)**. Both start off and may increase GPU cost. MSAA choices include **8×**, and frame limits include 144, 165, 240, 360 and 480 FPS; a higher limit does not guarantee that frame rate. On supported output backends, **HDR output** can request HDR while retaining SDR fallback. **HDR output status** shows the currently active output; it can change when moving between displays. Leave **HDR reference white** and **HDR peak brightness** at **Graphics default** to use operating-system values, or adjust the luminance in nits for your display. Actual HDR calibration and hardware validation remain pending.
 
 To measure stuttering in builds that support performance capture, start the game executable with `-- --capture-performance`. On Windows, run `.\harbortown.exe -- --capture-performance` from the installation folder in PowerShell. The capture measures the first 30 seconds of unpaused gameplay. If you quit normally sooner, it saves the frames collected so far. The game writes `performance-capture.csv` in its user data folder with the renderer, GPU, starting graphics settings, frame times, rendering times, draw calls, resolution, 3D scale, the camera range and the effective sun shadow range for each frame. A shadow range of 0 m means sun shadows were off. Current development builds also log rendered primitives, the effective mesh LOD threshold in pixels and whether occlusion culling was active. The capture also records the display refresh rate at startup and the V-Sync mode, frame-rate cap and window focus for each sample. A focus value of 0 means the window was out of focus for at least part of the interval. In current development builds the pipeline columns count render pipelines compiled since startup, including 2D UI and mesh loading. Compare adjacent rows to see whether a slow frame coincides with new compilations. In current development builds, `game_update_ms` measures wall time inside the main scene’s frame update. `frame_setup_cpu_ms` records engine-wide rendering setup time, and `physics_process_ms` records the last reported physics frame. Engine monitors may be delayed or unavailable in some builds; a zero value alone does not rule out a cost. These measurements are not separate pieces to add to interval wall time. Compare it with the rendering timers to see where slow frames spend time. The first recorded interval can include rendering work on entry. It is logged separately from the 30-second capture budget. The CSV header reports the first interval separately and calculates median, p95 and p99 using only subsequent intervals with continuous window focus. The development capture also records the player’s map coordinates, night blend, rain and snow intensity, whether the player’s warning lights were switched on, and whether the short traffic headlight range was active. It also records the camera’s world position, the 3D scaling mode, and the sky reflection resolution for each interval. Save each capture under a different name before repeating the same route with another setting.
 
@@ -73,6 +83,8 @@ In development builds with the occlusion experiment, add `--building-occluders` 
 If roads or buildings briefly turn light blue, compare the same location in **Compatibility (OpenGL)**. Select it under **Settings → Graphics**, then restart the game. If the color still changes, record the street or landmark, weather, the selected graphics mode and the game version. A screenshot taken during the change helps identify which surfaces are affected.
 
 If driving stutters, compare the same street in **Settings → Graphics** with **Show more of the city in the distance** off. For a night drive, try turning off **Streetlamp shadows**. To isolate the cost of directional shadows, compare **Sun shadows → Off** with **Short range** after applying the performance preset. To check whether pixel rendering is the bottleneck, compare **3D resolution** at **100%** and **75%**. The menus and text stay at their normal resolution. Compare one change at a time and use the same weather, camera and route.
+
+The depth prepass is disabled by default to avoid drawing the city’s geometry twice. Tested local Linux/AMD views match with it on or off; Windows/RTX performance remains unverified. To compare it on your hardware, add `driver/depth_prepass/enable=true` under `[rendering]` in `override.cfg` beside the game files, preserving any existing settings, then restart.
 
 ### Steam Deck
 
@@ -267,7 +279,14 @@ Daniel Nylander made Harbor Town Rollabout for his children. Its Swedish title i
 
 ## Play from source
 
-Open `project.godot` in Godot 4.8 RC 2 and press **F5**.
+Development uses the pinned [Godot NG fork](https://github.com/yeager/godot-ng). On Linux, install its editor and matching desktop export templates from the project directory:
+
+```sh
+python3 tools/install_godot_engine.py
+godot-ng --editor --path .
+```
+
+Open `project.godot` and press **F5**. The installer checks the source revision, binary identity and archive hashes in `tools/godot_engine.json`. Engine work stays in the yeager fork; no upstream PRs are part of this project.
 
 Both 30.8 m trams run in the town when you start the game. Board from the platform or choose the tram driving activity. Press **C** while driving to switch between the cab and outside views. Press **F** to request to get off at the next platform.
 

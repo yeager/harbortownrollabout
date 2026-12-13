@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [ ] Publicera komplett 0.3.2 för Windows/macOS/Linux efter portabel Linux-ombyggnad, alla scenarier och arkivgranskning; spegla och indexera DEB/RPM. Ursprungligt native-Linuxbygge kräver glibc 2.38 trots tidigare paketkrav; ersättningsbygge 49146772670 körs mot Ubuntu 22.04.
+
 - [x] Registrera huskärnor oberoende av Godots automatiska syskonnamn. Alla sju procedurkärnor täcks nu (22 skymningsvolymer totalt); varje volym ryms innanför modellens verkliga fasade väggytor. Inställningsprov och grafisk jämförelse genomförda. [Granskning](test-reviews/building-occlusion-20261212.md).
 - [x] Verifiera Godot-fixen för perspektivets bortre klippgräns i separat testmotor: tvåboxprov, 20 kamerafall, återställt villatak, sex funktionella scenarier och fyra körloggar. Patch och bygganvisningar finns; installerad motor och paket är oförändrade. [Granskning](test-reviews/godot-occlusion-far-plane-fixed-20261212.md).
 - [ ] Utred kvarvarande ljus-/detaljskillnader med skymning, särskilt nattbelysningen vid parkeringen. Nattfelets stora ljusskillnad försvann i den frysta testvyn när OpenGL:s globala ljusgräns höjdes från 32 till 64; 115 detaljpixlar återstår och antalet ritkommandon ökade. Fler vyer och mätningar återstår; ingen standard ändrad. Prova bredare körning och Windows/RTX innan grafikstandard eller paket ändras. Lokala 64–67 ms per bild med skymning räcker ännu inte för bra flyt.

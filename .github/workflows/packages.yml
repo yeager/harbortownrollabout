@@ -85,26 +85,20 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - name: Install Godot and matching templates
-        working-directory: ${{ runner.temp }}
+      - name: Install pinned Harbortown engine and matching templates
+        shell: bash
         run: |
-          base=https://github.com/godotengine/godot-builds/releases/download/4.8-rc2/Godot_v4.8-rc2
-          curl -fLsS --retry 3 "${base}_linux.x86_64.zip" -o editor.zip
-          curl -fLsS --retry 3 "${base}_export_templates.tpz" -o templates.zip
-          echo '1f1ec6b7e20b77a9600094bf91477e1a6010f90a1db41606543ef735d54ea08f5b87573ed150836e42b8788d34fa0425fcaf60ed5e5b3aba927be945bccc4e66  editor.zip' | sha512sum -c
-          echo '2e371b880b91f8806beda708d865b25bc2e1c941abb83be2f4fda4bc4150b9e0509bcbac3aac1918d0a6504439b275a6c940e5506d6e7e6c54849ed49a973b88  templates.zip' | sha512sum -c
-          unzip -q editor.zip
-          mv Godot*_linux.x86_64 godot
-          echo "$PWD" >> "$GITHUB_PATH"
-          unzip -q templates.zip 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' 'templates/macos.zip' 'templates/version.txt'
-          dir="$HOME/.local/share/godot/export_templates/$(tr -d '\r\n' < templates/version.txt)"
-          mkdir -p "$dir"
-          mv templates/* "$dir/"
-          echo "GODOT_EXPORT_TEMPLATES=$dir" >> "$GITHUB_ENV"
+          python3 tools/install_godot_engine.py --cache-dir "$RUNNER_TEMP/engine-cache" --engine-root "$RUNNER_TEMP/engine" --bin-dir "$RUNNER_TEMP/engine-bin" --command-name godot > "$RUNNER_TEMP/engine-install.json"
+          cat "$RUNNER_TEMP/engine-install.json"
+          echo "$RUNNER_TEMP/engine-bin" >> "$GITHUB_PATH"
+          templates=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["templates"])' "$RUNNER_TEMP/engine-install.json")
+          echo "GODOT_EXPORT_TEMPLATES=$templates" >> "$GITHUB_ENV"
       - name: Import game
         run: godot --headless --editor --import
       - name: Check scenario runner
         run: python3 -m unittest discover -s tests -p test_scenario_runner.py
+      - name: Check engine installer
+        run: python3 -m unittest tests.test_engine_installer tests.test_dlss_runtime tests.test_windows_runtime
       - name: Check gameplay scenarios before export
         timeout-minutes: 45
         shell: bash
@@ -112,7 +106,7 @@ jobs:
           scenarios=(
             emergency_defaults system_time sandcat_model sandcat_drive vehicle_occupancy parked_vehicle_batch parked_vehicle_lod static_mesh_instances menu_design construction_site_open player_gait profile_resume toy_shop suburban_villas boule_rounds
             ferry_passenger water_exit south_quay south_quay_touch boat_wakes
-            junction_queue emergency_traffic traffic_turn_indicators street_parking
+            junction_queue emergency_traffic traffic_network_contacts traffic_turn_body traffic_turn_indicators street_parking
             street_addresses street_addresses_touch street_tram tram_passenger city_perimeter mower_perimeter practice_driving tram_signals tram_platform_audit tram_full_length_start tram_full_length_start_seats tram_seat_instances tram_weather_shelter tram_meetings
             hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
             fire_engine_driver fire_engine_locker jumps
@@ -122,7 +116,7 @@ jobs:
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
             crash_tow harvest_delivery concrete_plant parcel_vehicle_missions runaway_duck idle_camera
             bucket_truck_jobs bucket_truck_resume container_mechanism checkpoint_vehicle_ids published_vehicle_resume container_jobs container_resume container_route hooklift_drive hooklift_delivery
-            building_occlusion graphics_quality settings_localization vehicle_localization
+            building_occlusion graphics_quality graphics_dlss graphics_scaling graphics_modern graphics_vrs settings_localization vehicle_localization
             warehouse_resume mobile_crane camera_height
           )
           run_scenario() {
@@ -188,6 +182,8 @@ jobs:
           godot --headless --export-release Linux export/linux/harbortown
           godot --headless --export-release Windows export/windows/harbortown.exe
           godot --headless --export-release macOS export/mac/harbortown.zip
+          python3 tools/stage_dlss_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --exports export
+          python3 tools/stage_windows_runtime.py --templates "$GODOT_EXPORT_TEMPLATES" --export-dir export/windows
           for arch in arm64 x86_64; do
             unzip -p "$GODOT_EXPORT_TEMPLATES/macos.zip" "macos_template.app/Contents/MacOS/godot_macos_release.$arch" > "export/mac/godot-$arch"
             test -s "export/mac/godot-$arch"
@@ -302,6 +298,16 @@ jobs:
           $setup = Start-Process $installer.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=sv /DIR=`"$dir`"" -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
           Get-ChildItem -LiteralPath $dir -File -Recurse | ForEach-Object { "Installed file: " + $_.FullName.Substring($dir.Length + 1) }
+          $exportRoot = (Resolve-Path 'export/windows').Path
+          Get-ChildItem -LiteralPath $exportRoot -File -Recurse | ForEach-Object {
+            $relative = [IO.Path]::GetRelativePath($exportRoot, $_.FullName)
+            $installed = Join-Path $dir $relative
+            if (!(Test-Path -PathType Leaf $installed)) { throw "Installer omitted $relative" }
+            $expected = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash
+            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $installed).Hash
+            if ($actual -ne $expected) { throw "Installed checksum mismatch: $relative" }
+            "Verified installed SHA256: $actual  $relative"
+          }
           $log = Join-Path $env:RUNNER_TEMP 'windows-game.log'
           $game = Start-Process (Join-Path $dir 'harbortown.exe') -ArgumentList "--headless --log-file `"$log`" -- --check-startup" -Wait -PassThru
           if (!(Test-Path -PathType Leaf $log) -or (Get-Item $log).Length -eq 0) { throw 'Installed game produced no startup log' }
@@ -321,6 +327,10 @@ jobs:
           test -s "$app/Contents/Resources/icon.icns"
           executable="$app/Contents/MacOS/harbortown"
           install -m 755 "export/mac/godot-$arch" "$executable"
+          plist="$app/Contents/Info.plist"
+          minimum=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersionByArchitecture:$arch" "$plist")
+          test -n "$minimum"
+          /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $minimum" "$plist"
           cp LICENSE "$app/Contents/Resources/LICENSE"
           codesign --force --deep --sign - "$app"
           ln -s /Applications "$image/Applications"
@@ -336,7 +346,14 @@ jobs:
           name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")
           test "$name" = harbortown
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$plist")" = "Harbortown Rollabout"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$plist")" = "$minimum"
+          printf 'Verified macOS minimum for %s: %s\n' "$arch" "$minimum"
           test -s "$app/Contents/Resources/$name.pck"
+          original_pack="$RUNNER_TEMP/mac-export-$arch.pck"
+          unzip -p export/mac/harbortown.zip '*/Contents/Resources/harbortown.pck' > "$original_pack"
+          test -s "$original_pack"
+          cmp "$original_pack" "$app/Contents/Resources/$name.pck"
+          shasum -a 256 "$app/Contents/Resources/$name.pck"
           test -s "$app/Contents/Resources/icon.icns"
           test "$(readlink "$mount/Applications")" = /Applications
           executable="$app/Contents/MacOS/$name"

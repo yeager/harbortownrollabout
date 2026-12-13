@@ -1,0 +1,21 @@
+{
+  "component": "Microsoft.Direct3D.D3D12",
+  "version": "1.618.5",
+  "architecture": "x86_64",
+  "source": "https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.618.5",
+  "package_sha256": "0027fc24f947c48dbded13ada7d280be221eb651644e23a8a476f0f1f0a079dd",
+  "license_file": "MICROSOFT-D3D12-LICENSE.txt",
+  "license_sha256": "3a0699cdf32363940c7d7895018cc6e6669279252b9e8049ead5e0bc56fb4e5f",
+  "original_license_sha256": "5239850894610071566f7ecee0b751fde43c862032d92b99d7d0f596b3433ebd",
+  "license_format": "UTF-8 LF; trailing whitespace normalized",
+  "files": {
+    "D3D12Core.x86_64.dll": {
+      "export": "x86_64/D3D12Core.dll",
+      "sha256": "560f9574372a52ab66ad95ee1222f1eb4c9f6161d8f6b7b025d89f684b07246c"
+    },
+    "d3d12SDKLayers.x86_64.dll": {
+      "export": "x86_64/d3d12SDKLayers.dll",
+      "sha256": "bcec9e1315fb4dbc767371926fb5eb8281de1b3ab1fb530a636b3c193a9a2bbd"
+    }
+  }
+}

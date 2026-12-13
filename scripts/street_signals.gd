@@ -497,6 +497,17 @@ func _strike_slots(nearby: AABB) -> Array:
 	return world._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
 
 
+func standing_supports_near(area: AABB) -> Array[AABB]:
+	var supports: Array[AABB] = []
+	for index: int in _strike_slots(area):
+		var fixture: Dictionary = strike_fixtures[index]
+		if fixture.get("broken", false):
+			continue
+		for support: AABB in fixture.get("supports", [fixture.bounds]):
+			if area.intersects(support):
+				supports.append(support)
+	return supports
+
 func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, front: float, rear: float) -> bool:
 	var travel := destination - pose.origin
 	travel.y = 0

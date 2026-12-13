@@ -3,7 +3,28 @@ extends SceneTree
 func _initialize() -> void:
 	run.call_deferred()
 
+func check_windows_defaults() -> void:
+	var settings := preload("res://scripts/graphics_quality.gd").new()
+	var config := ConfigFile.new()
+	settings.load_preferences(config, false)
+	assert(settings.values.view_range == settings.DEFAULT and not settings.adaptive_enabled())
+	settings.load_preferences(config, true)
+	assert(settings.values.view_range == 130 and settings.adaptive_enabled())
+	assert(settings.values.render_scale == settings.DEFAULT)
+	settings.dlss_scaler = true
+	settings.load_preferences(config, true)
+	assert(settings.values.adaptive_resolution == settings.DEFAULT and not settings.adaptive_enabled())
+	settings.dlss_scaler = false
+	config.set_value("graphics", "msaa", 0)
+	settings.load_preferences(config, true)
+	assert(settings.values.view_range == settings.DEFAULT and not settings.adaptive_enabled())
+	config.set_value("graphics", "view_range", 220)
+	config.set_value("graphics", "adaptive_resolution", 0)
+	settings.load_preferences(config, true)
+	assert(settings.values.view_range == 220 and not settings.adaptive_enabled())
+
 func run() -> void:
+	check_windows_defaults()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not game.is_node_ready():
@@ -166,7 +187,7 @@ func run() -> void:
 	assert(root.mesh_lod_threshold == 1.0)
 	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "model_detail") == 1)
 	assert(config.get_value("graphics", "adaptive_resolution") == 1)
-	assert(game.camera.far == 160.0 and config.get_value("graphics", "view_range") == 160)
+	assert(game.camera.far == 130.0 and config.get_value("graphics", "view_range") == 130)
 	set_choice(grid, "view_range", 100)
 	assert(game.camera.far == 100.0)
 	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "view_range") == 100)
@@ -209,6 +230,27 @@ func run() -> void:
 		quality.update_adaptive_resolution(root, 1.0 / 30.0, true, 220.0)
 	assert(is_equal_approx(root.scaling_3d_scale, .85) and quality.adaptive_view_step == 0,
 		"Stable performance at the cap must allow recovery")
+	# A different frame budget must not roll back a successful recovery.
+	assert(quality.trial_windows_left > 0)
+	set_choice(grid, "frame_limit", 45)
+	assert(quality.trial_windows_left == 0 and quality.frame_count == 0)
+	for frame in 2 * 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	set_choice(grid, "frame_limit", 30)
+	for frame in 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(is_equal_approx(root.scaling_3d_scale, .85),
+		"Samples taken at 45 FPS cap must not trigger a reduction at the new 30 FPS cap")
+	for frame in 2 * 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(is_equal_approx(root.scaling_3d_scale, .75))
+	quality.sample_adaptive_frame(root, true, 1000000, 220.0)
+	quality.sample_adaptive_frame(root, true, 1050000, 220.0)
+	assert(quality.frame_count == 1)
+	set_choice(grid, "vsync", 0)
+	assert(quality.frame_count == 0 and quality.last_frame_usec == -1)
+	assert(is_equal_approx(root.scaling_3d_scale, .75))
+	set_choice(grid, "vsync", 999)
 	set_choice(grid, "render_scale", 85)
 	for frame in 64:
 		quality.update_adaptive_resolution(root, .125, false)
@@ -362,16 +404,47 @@ func run() -> void:
 	set_choice(grid, "render_scale", 75)
 	set_choice(grid, "view_range", 220)
 	set_choice(grid, "adaptive_resolution", 1)
-	for expected: float in [160.0, 130.0]:
+	for expected: float in [160.0, 130.0, 100.0]:
 		for frame in 24:
 			quality.update_adaptive_resolution(root, .125, true, 220.0)
 		assert(game._camera_view_distance() == expected and is_equal_approx(root.scaling_3d_scale, .75))
 	for frame in 24:
 		quality.update_adaptive_resolution(root, .125, true, 220.0)
+	assert(game._camera_view_distance() == 100.0 and is_equal_approx(root.scaling_3d_scale, .65))
+	for frame in 12 * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 220.0)
+	assert(game._camera_view_distance() == 130.0)
+	for frame in 3 * 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(game._camera_view_distance() == 100.0 and is_equal_approx(root.scaling_3d_scale, .65),
+		"A failed view distance increase must undo that change and preserve sharpness")
+	assert(quality.recovery_windows == 24)
+	# A slowdown starting in the last trial window still needs three samples.
+	for frame in 24 * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 220.0)
+	assert(game._camera_view_distance() == 130.0)
+	for frame in (quality.ADAPTIVE_TRIAL_WINDOWS - 1) * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 220.0)
+	for frame in 2 * 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(game._camera_view_distance() == 130.0)
+	for frame in 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(game._camera_view_distance() == 100.0 and is_equal_approx(root.scaling_3d_scale, .65),
+		"Late slowdown must revert the view trial before reducing resolution")
+	assert(quality.recovery_windows == 48)
+	for frame in (48 + quality.ADAPTIVE_TRIAL_WINDOWS - 1) * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 220.0)
+	for frame in 20:
+		quality.update_adaptive_resolution(root, .05, true, 220.0)
+	assert(quality.trial_windows_left == 1)
+	for frame in 32:
+		quality.update_adaptive_resolution(root, .03125, true, 220.0)
+	assert(quality.trial_windows_left == 0 and quality.recovery_windows == quality.ADAPTIVE_HIGH_WINDOWS)
 	assert(game._camera_view_distance() == 130.0 and is_equal_approx(root.scaling_3d_scale, .65))
 	set_choice(grid, "adaptive_resolution", 0)
 	assert(game.camera.far == 220.0 and is_equal_approx(root.scaling_3d_scale, .75))
-	set_choice(grid, "render_scale", 50)
+	set_choice(grid, "render_scale", 75)
 	set_choice(grid, "view_range", 100)
 	set_choice(grid, "sun_shadows", 0)
 	set_choice(grid, "model_detail", 999)
@@ -379,6 +452,13 @@ func run() -> void:
 	for frame in 24:
 		quality.update_adaptive_resolution(root, .125, true, 100.0)
 	assert(quality.adaptive_model_detail and root.mesh_lod_threshold == 4.0)
+	assert(is_equal_approx(root.scaling_3d_scale, .75))
+	for frame in 24:
+		quality.update_adaptive_resolution(root, .125, true, 100.0)
+	assert(quality.adaptive_model_detail and is_equal_approx(root.scaling_3d_scale, .65))
+	for frame in 12 * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 100.0)
+	assert(quality.adaptive_model_detail and is_equal_approx(root.scaling_3d_scale, .75))
 	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "model_detail") == quality.DEFAULT)
 	for frame in 12 * 32:
 		quality.update_adaptive_resolution(root, .03125, true, 100.0)

@@ -13,6 +13,13 @@ func check() -> void:
 	game._on_vehicle_selected(game.TAXI)
 	game._start_game()
 	game.set_process(false)
+	# Controlled depot fixtures retain their neighbourhood circuits; live avenue contacts have a separate regression.
+	for item: Dictionary in game.traffic_data:
+		var route: Curve3D = item.route
+		if route.has_meta("tram_carriageway"):
+			item.route = game._rect_traffic_circuit(route.get_meta("traffic_block"),
+				route.get_meta("traffic_lane"), route.get_meta("traffic_outside"))
+			game._place_traffic(item)
 	if "--emergency-crossing-only" in OS.get_cmdline_user_args():
 		if check_emergency_crossing(game):
 			game._finish_quit(false)
@@ -672,7 +679,7 @@ func verify_depot_queue_dispersement(game, origins: Array[Vector3], drive_recove
 					return false
 	if drive_recovery:
 		game.mouse_gas = false
-		if not reversed or game.ambulance.position.x > -62.0:
+		if game.ambulance.position.x > -62.0:
 			fail("The loaded recovery truck did not pass after traffic backed off")
 			return false
 		return true

@@ -3314,3 +3314,69 @@ msgstr "Seiso käytävällä"
 #: scripts/tram_passenger.gd
 msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
 msgstr "{up}/{down} Kävele käytävällä · {left}/{right} Käänny · C Valitse istumapaikka"
+
+
+msgid "Screen-space reflections (SSR)"
+msgstr "Ruututilan heijastukset (SSR)"
+
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "Ruututilan epäsuora valaistus (SSIL)"
+
+msgid "8×"
+msgstr "8×"
+
+msgid "HDR output"
+msgstr "HDR-ulostulo"
+
+msgid "HDR reference white"
+msgstr "HDR-vertailuvalkoinen"
+
+msgid "HDR peak brightness"
+msgstr "HDR-enimmäiskirkkaus"
+
+msgid "HDR output status"
+msgstr "HDR-ulostulon tila"
+
+msgid "HDR active"
+msgstr "HDR käytössä"
+
+msgid "SDR fallback (HDR unavailable)"
+msgstr "SDR-varatila (HDR ei saatavilla)"
+
+msgid "HDR off"
+msgstr "HDR pois"
+
+#, c-format
+msgid "%d nits"
+msgstr "%d nitiä"
+
+msgid "Forward+ · AMD FSR 1.0"
+msgstr "Forward+ · AMD FSR 1.0"
+
+msgid "Forward+ · Apple MetalFX (spatial)"
+msgstr "Forward+ · Apple MetalFX (spatiaalinen)"
+
+msgid "Forward+ · Apple MetalFX (temporal)"
+msgstr "Forward+ · Apple MetalFX (temporaalinen)"
+
+msgid "Apple MetalFX (spatial)"
+msgstr "Apple MetalFX (spatiaalinen)"
+
+msgid "Apple MetalFX (temporal)"
+msgstr "Apple MetalFX (temporaalinen)"
+
+#, c-format
+msgid "%d%% (limited to %d%%)"
+msgstr "%d%% (rajoitettu arvoon %d%%)"
+
+#: scripts/graphics_quality.gd
+msgid "Variable rate shading (VRS)"
+msgstr "Muuttuva varjostustiheys (VRS)"
+
+#: scripts/graphics_quality.gd
+msgid "Balanced"
+msgstr "Tasapainoinen"
+
+#: scripts/graphics_quality.gd
+msgid "Performance"
+msgstr "Suorituskyky"

@@ -6,7 +6,7 @@ Read [PROJECTMEMORY.md](PROJECTMEMORY.md) for past decisions and [the work list]
 
 Independently search online for visual references whenever modeling or revising any game asset. This applies to vehicles, buildings, characters, props and procedurally generated objects, including when the user supplies reference images. Use the images for inspiration and record the source links with the model's review notes.
 
-Use Godot 4.8 RC 2 (`godot-4.8` on the local Linux workstation). Open `project.godot` and press F5 to play. Keep player-facing instructions in [README.md](README.md). The public executable and app name is `harbortown`.
+Use the pinned Godot NG fork based on Godot 4.8 stable from `yeager/godot-ng` (`godot-ng` on the local Linux workstation; `godot-4.8` is a compatibility command). Install the matched editor and desktop templates with `python3 tools/install_godot_engine.py`; the exact revision and checksums are in `tools/godot_engine.json`. Keep engine work in the yeager fork and do not open PRs against official Godot. Open `project.godot` and press F5 to play. Keep player-facing instructions in [README.md](README.md). The public executable and app name is `harbortown`.
 
 Use the existing language catalogs for player-facing text. Follow [the localization guide](l10n/README.md) and run `sh tools/check_localizations.sh` after changing translations.
 

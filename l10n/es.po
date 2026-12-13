@@ -3325,3 +3325,69 @@ msgstr "Estar de pie en el pasillo"
 #: scripts/tram_passenger.gd
 msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
 msgstr "{up}/{down} Caminar por el pasillo · {left}/{right} Girar · C Elegir asiento"
+
+
+msgid "Screen-space reflections (SSR)"
+msgstr "Reflejos en espacio de pantalla (SSR)"
+
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr "Iluminación indirecta en espacio de pantalla (SSIL)"
+
+msgid "8×"
+msgstr "8×"
+
+msgid "HDR output"
+msgstr "Salida HDR"
+
+msgid "HDR reference white"
+msgstr "Blanco de referencia HDR"
+
+msgid "HDR peak brightness"
+msgstr "Brillo máximo HDR"
+
+msgid "HDR output status"
+msgstr "Estado de salida HDR"
+
+msgid "HDR active"
+msgstr "HDR activo"
+
+msgid "SDR fallback (HDR unavailable)"
+msgstr "Alternativa SDR (HDR no disponible)"
+
+msgid "HDR off"
+msgstr "HDR desactivado"
+
+#, c-format
+msgid "%d nits"
+msgstr "%d nits"
+
+msgid "Forward+ · AMD FSR 1.0"
+msgstr "Forward+ · AMD FSR 1.0"
+
+msgid "Forward+ · Apple MetalFX (spatial)"
+msgstr "Forward+ · Apple MetalFX (espacial)"
+
+msgid "Forward+ · Apple MetalFX (temporal)"
+msgstr "Forward+ · Apple MetalFX (temporal)"
+
+msgid "Apple MetalFX (spatial)"
+msgstr "Apple MetalFX (espacial)"
+
+msgid "Apple MetalFX (temporal)"
+msgstr "Apple MetalFX (temporal)"
+
+#, c-format
+msgid "%d%% (limited to %d%%)"
+msgstr "%d%% (limitado a %d%%)"
+
+#: scripts/graphics_quality.gd
+msgid "Variable rate shading (VRS)"
+msgstr "Sombreado de tasa variable (VRS)"
+
+#: scripts/graphics_quality.gd
+msgid "Balanced"
+msgstr "Equilibrado"
+
+#: scripts/graphics_quality.gd
+msgid "Performance"
+msgstr "Rendimiento"

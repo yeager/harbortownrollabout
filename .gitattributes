@@ -1,2 +1,3 @@
 # Unified-diff context contains required leading spaces before code tabs and blank lines.
 docs/engine-patches/*.patch whitespace=-blank-at-eol,-space-before-tab
+packaging/windows/licenses/MICROSOFT-D3D12-LICENSE.txt text eol=lf

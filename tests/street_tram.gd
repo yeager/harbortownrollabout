@@ -11,6 +11,12 @@ func verify() -> void:
 	var world = load("res://main.tscn").instantiate()
 	root.add_child(world)
 	world._start_game()
+	# This timetable fixture advances trains without the city traffic controller.
+	# Controlled obstacle protection is tested below and in traffic_network_contacts.
+	for item: Dictionary in world.traffic_data:
+		item.actor.hide()
+	world.traffic_data.clear()
+	world.emergency_traffic.clear()
 	var train = world.tram
 	var length: float = train.track.get_baked_length()
 	if length < 650 or train.stops.size()!=4 or train.road_cars.size()!=4:

@@ -14,6 +14,13 @@ func verify() -> void:
 	game.sound_on = false
 	game.walker.hide()
 	game.ambulance.hide()
+	# This scenario advances the trams, not the city's independent traffic loop.
+	# Freeze-free timetable checks must not leave a stationary city car at a crossing.
+	# Explicit blocking/release is exercised below with a controlled road obstacle.
+	for item: Dictionary in game.traffic_data:
+		item.actor.hide()
+	game.traffic_data.clear()
+	game.emergency_traffic.clear()
 	var tram = game.tram
 	var signals = game.street_signals
 	var length: float = tram.return_track.get_baked_length()

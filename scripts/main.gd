@@ -1540,6 +1540,9 @@ func _ready() -> void:
 	add_child(footstep)
 	_reset_parked_controls()
 	_apply_saved_dlss_setting()
+	var saved_scaling := ConfigFile.new()
+	if saved_scaling.load("user://graphics.cfg") == OK:
+		preload("res://scripts/graphics_scaling.gd").restore_saved(get_window(), saved_scaling)
 	if RenderingServer.get_current_rendering_method()=="forward_plus" and "--fsr2" in OS.get_cmdline_user_args():
 		get_viewport().scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale=.75
@@ -1680,14 +1683,10 @@ func _apply_saved_dlss_setting() -> void:
 			push_warning("Could not migrate the saved DLSS selection.")
 	if not _saved_dlss_selected(graphics):
 		return
-	var dlss_available := RenderingServer.get_current_rendering_method() == "forward_plus" \
-		and _engine_supports_dlss_mode() and _active_renderer_reports_dlss()
-	var viewport := get_viewport()
-	viewport.set("scaling_3d_mode", ClassDB.class_get_integer_constant("Viewport", "SCALING_3D_MODE_DLSS")
-		if dlss_available else Viewport.SCALING_3D_MODE_BILINEAR)
-	viewport.scaling_3d_scale = .67 if dlss_available else 1.0
-	if dlss_available:
-		viewport.msaa_3d = Viewport.MSAA_DISABLED
+	var dlss = preload("res://scripts/graphics_dlss.gd")
+	var active: bool = dlss.apply(get_window(), dlss.runtime_available())
+	print("DLSS Super Resolution | active: ", active, " | renderer: ", RenderingServer.get_current_rendering_method(),
+		" | driver: ", RenderingServer.get_current_rendering_driver_name())
 
 func _sync_flight_audio() -> void:
 	var flight_audio_active := mode == "playing" and not paused and not AudioServer.is_bus_mute(0)
@@ -1699,6 +1698,10 @@ func _sync_flight_audio() -> void:
 			patrol_rotor_audio.stop()
 
 func _process(delta: float) -> void:
+	if graphics_quality.dlss_scaler:
+		var dlss = preload("res://scripts/graphics_dlss.gd")
+		if dlss.recover_if_unavailable(get_window(), graphics_quality, dlss.runtime_available()):
+			print("DLSS runtime became unavailable; restored ordinary graphics settings.")
 	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
 	if graphics_quality.adaptive_enabled() and DisplayServer.get_name() != "headless":
 		var window := get_window()
@@ -5114,6 +5117,7 @@ func _build_world() -> void:
 	_build_target_marker()
 	_build_camera()
 	add_child(tram)
+	_align_city_traffic_to_avenue()
 	if use_full_length_trams:
 		var full_length_model := load("res://vehicles/tram_full_length.glb") as PackedScene
 		if full_length_model == null or not preload("res://scripts/tram_full_length.gd").start_world_service(self, full_length_model):
@@ -15529,7 +15533,7 @@ func _build_lampposts() -> void:
 					verge -= 1.0
 				sites.append(Vector3(lamp_x,0,avenue_z+verge))
 		for side_street_z in [-34,-14,17]:
-			var verge := 9.8 if block_x in [tram.WEST,tram.EAST] else 5.65
+			var verge := 9.8 if block_x == tram.WEST or block_x == tram.EAST else 5.65
 			# Keep the approach lamp behind the east curve’s tram clearance envelope.
 			if block_x == tram.EAST and side_street_z == -34:
 				verge = 10.0
@@ -18533,31 +18537,26 @@ func _build_traffic() -> void:
 		var lane := absf(item.actor.position.z)
 		var curve := _traffic_circuit(block,lane,item.direction > 0)
 		item.route = curve
+		curve.set_meta("traffic_block", block)
+		curve.set_meta("traffic_lane", lane)
+		curve.set_meta("traffic_outside", item.direction > 0)
 		# Start the traffic ambulance on the far side of the block, away from the police frontage.
 		var phase := .75 if item.actor == ambulance_traffic else fmod(.28+i*.382,1.0)
 		item.distance = curve.get_baked_length()*phase
+		if curve.has_meta("tram_carriageway"):
+			var former := _rect_traffic_circuit(block, lane, item.direction > 0)
+			item.distance = curve.get_closest_offset(former.sample_baked(former.get_baked_length() * phase))
 		_place_traffic(item)
 
 func _traffic_circuit(block: Rect2,lane: float,outside: bool) -> Curve3D:
-	var sign := 1.0 if outside else -1.0
-	var quay_lane := minf(lane, EAST_QUAY_HALF_WIDTH - .70)
-	var north_lane := quay_lane if block.position.y == NORTH_QUAY_Z else lane
-	var south_lane := quay_lane if block.end.y == SOUTH_QUAY_Z else lane
-	var edges := block.grow_individual(lane * sign, north_lane * sign, lane * sign, south_lane * sign)
-	var corners := [edges.position,Vector2(edges.position.x,edges.end.y),edges.end,Vector2(edges.end.x,edges.position.y)]
-	if not outside: corners.reverse()
-	var route := Curve3D.new()
-	var radius := 5.0 if outside else 2.2
-	for i in 4:
-		var corner: Vector2 = corners[i]
-		var incoming := (corner-Vector2(corners[(i+3)%4])).normalized()
-		var outgoing := (Vector2(corners[(i+1)%4])-corner).normalized()
-		for j in 13:
-			var t := j/12.0
-			var point := corner-incoming*radius*(1-t)*(1-t)+outgoing*radius*t*t
-			route.add_point(Vector3(point.x,0,point.y))
-	route.add_point(route.get_point_position(0))
-	return route
+	if tram.street_axis.get_baked_length() <= 0.0:
+		return _rect_traffic_circuit(block, lane, outside)
+	var corners := [block.position, Vector2(block.position.x, block.end.y), block.end, Vector2(block.end.x, block.position.y)]
+	for avenue_corner in [Vector2(tram.WEST, tram.NORTH), Vector2(tram.WEST, tram.SOUTH),
+			Vector2(tram.EAST, tram.NORTH), Vector2(tram.EAST, tram.SOUTH)]:
+		if avenue_corner in corners:
+			return tram.carriageway_circuit(-1 if outside else 1)
+	return _rect_traffic_circuit(block, lane, outside)
 
 func _place_traffic(item: Dictionary) -> void:
 	var route: Curve3D = item.route
@@ -18581,6 +18580,7 @@ func _place_traffic(item: Dictionary) -> void:
 	if not has_scooter:
 		_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
 
+# Avenue cars are advanced by the tram controller but share the road with city traffic.
 func _traffic_bounds(item: Dictionary) -> AABB:
 	var half := _traffic_extent(item)
 	return AABB(item.actor.position - Vector3(half.x, 1, half.y), Vector3(half.x * 2, 3, half.y * 2))
@@ -20222,7 +20222,7 @@ func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AA
 		var tree := Vector3(trunk.x, position.y, trunk.z)
 		if bounds.grow(trunk.y).has_point(tree):
 			return false
-	for other in traffic_data:
+	for other in _road_traffic_vehicles():
 		if other.actor != actor and bounds.intersects(_traffic_bounds(other)):
 			return false
 	if ambulance.visible:
@@ -20249,6 +20249,9 @@ func _junction_vehicle_obstacles(exclude: Node3D, parked_bounds: Array[AABB],
 			if exclude == null:
 				traffic_slots[item.actor] = bounds.size()
 			bounds.append(_traffic_bounds(item))
+	for item: Dictionary in tram.road_cars:
+		if item.actor != exclude and item.actor.is_visible_in_tree():
+			bounds.append(_traffic_bounds(item))
 	bounds.append_array(parked_bounds)
 	if ambulance != exclude and ambulance.visible:
 		var half := _player_extent()
@@ -20259,6 +20262,171 @@ func _junction_vehicle_obstacles(exclude: Node3D, parked_bounds: Array[AABB],
 		var tow_position := crash_tow_truck.position
 		bounds.append(_crash_tow_footprint(tow_position, tow_position))
 	return bounds
+
+func _align_city_traffic_to_avenue() -> void:
+	# The tram builds the authoritative curved carriageways after the initial fleet.
+	for item: Dictionary in traffic_data:
+		var former: Curve3D = item.route
+		if not former.has_meta("traffic_block"):
+			continue
+		var curve := _traffic_circuit(former.get_meta("traffic_block"), former.get_meta("traffic_lane"), former.get_meta("traffic_outside"))
+		if not curve.has_meta("tram_carriageway"):
+			continue
+		for key in ["traffic_block", "traffic_lane", "traffic_outside"]:
+			curve.set_meta(key, former.get_meta(key))
+		item.route = curve
+		item.distance = curve.get_closest_offset(item.actor.position)
+		_place_traffic(item)
+	# Reprojected avenue routes must start clear of both traffic registries.
+	for item: Dictionary in traffic_data:
+		if not item.route.has_meta("tram_carriageway"):
+			continue
+		for attempt in 64:
+			var clear := true
+			for other: Dictionary in _road_traffic_vehicles():
+				if other.actor != item.actor and _traffic_footprint_depth(item.actor.transform,
+					Vector2(item.width + .3, item.length + .3), other.actor.transform, Vector2(other.width, other.length)) > 0.0:
+					clear = false
+					break
+			if clear: break
+			item.distance = fposmod(float(item.distance) - 2.0, item.route.get_baked_length())
+			_place_traffic(item)
+
+
+func _rect_traffic_circuit(block: Rect2,lane: float,outside: bool) -> Curve3D:
+	var sign := 1.0 if outside else -1.0
+	var quay_lane := minf(lane, EAST_QUAY_HALF_WIDTH - .70)
+	var north_lane := quay_lane if block.position.y == NORTH_QUAY_Z else lane
+	var south_lane := quay_lane if block.end.y == SOUTH_QUAY_Z else lane
+	var edges := block.grow_individual(lane * sign, north_lane * sign, lane * sign, south_lane * sign)
+	var corners := [edges.position,Vector2(edges.position.x,edges.end.y),edges.end,Vector2(edges.end.x,edges.position.y)]
+	if not outside: corners.reverse()
+	var route := Curve3D.new()
+	var radius := 5.0 if outside else 2.2
+	for i in 4:
+		var corner: Vector2 = corners[i]
+		var incoming := (corner-Vector2(corners[(i+3)%4])).normalized()
+		var outgoing := (Vector2(corners[(i+1)%4])-corner).normalized()
+		for j in 13:
+			var t := j/12.0
+			var point := corner-incoming*radius*(1-t)*(1-t)+outgoing*radius*t*t
+			route.add_point(Vector3(point.x,0,point.y))
+	route.add_point(route.get_point_position(0))
+	return route
+
+func _road_traffic_vehicles() -> Array[Dictionary]:
+	var vehicles: Array[Dictionary] = traffic_data.duplicate()
+	if is_instance_valid(tram):
+		for item: Dictionary in tram.road_cars:
+			if item.actor.is_visible_in_tree():
+				vehicles.append(item)
+	return vehicles
+
+# Near a bend, a straight lookahead can falsely hit a car that the actual lane clears.
+# Retain the inexpensive straight-road result and inspect only nearby curved conflicts.
+func _traffic_route_vehicle_gap(item: Dictionary, other: Transform3D, other_half: Vector2, gap: float) -> float:
+	if gap >= 3.0:
+		return gap
+	var pose: Transform3D = item.actor.transform
+	var route: Curve3D = item.route
+	var length := route.get_baked_length()
+	var distance := fposmod(float(item.distance) + 18.0, length)
+	var point := route.sample_baked(distance)
+	var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+	if (pose.basis.z + direction).length_squared() <= 1e-8:
+		return gap
+	var half := Vector2(item.width + .05, item.length + .05)
+	for step in 37:
+		var travel := step * .5
+		distance = fposmod(float(item.distance) + travel, length)
+		point = route.sample_baked(distance)
+		direction = point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+		var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
+		point += orientation.x * float(item.get("yield_offset", 0.0))
+		if _traffic_footprint_depth(Transform3D(orientation, point), half, other, other_half) > .0001:
+			return maxf(0.0, travel - .5)
+	return INF
+
+# Forward clearance alone does not cover the side swept out by a long body
+# rotating around a bend. Straight travel keeps the existing inexpensive path.
+func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> float:
+	if travel <= 0.0:
+		return travel
+	var actor: Node3D = item.actor
+	var route: Curve3D = item.route
+	var distance := float(item.distance)
+	var length := route.get_baked_length()
+	var next_distance := fposmod(distance + travel, length)
+	var next_position := route.sample_baked(next_distance)
+	var direction := next_position.direction_to(route.sample_baked(fposmod(next_distance + .12, length)))
+	if (actor.basis.z + direction).length_squared() <= 1e-12:
+		return travel
+	var low := 0.0
+	# Check short intervals so a long update cannot skip across another car.
+	var steps := maxi(1, ceili(travel / .15))
+	for step in range(1, steps + 1):
+		var high := travel * step / steps
+		if _traffic_turn_pose_clear(item, high, parked_bounds, supports):
+			low = high
+			continue
+		for iteration in 8:
+			var middle := (low + high) * .5
+			if _traffic_turn_pose_clear(item, middle, parked_bounds, supports):
+				low = middle
+			else:
+				high = middle
+		return maxf(0.0, low - .002)
+	return travel
+
+func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> bool:
+	var route: Curve3D = item.route
+	var length := route.get_baked_length()
+	var distance := fposmod(float(item.distance) + travel, length)
+	var position := route.sample_baked(distance)
+	var direction := position.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+	var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
+	position += orientation.x * float(item.get("yield_offset", 0.0))
+	var pose := Transform3D(orientation, position)
+	var half := Vector2(item.width, item.length)
+	var before: Transform3D = item.actor.transform
+	for other: Dictionary in _road_traffic_vehicles():
+		if other.actor == item.actor:
+			continue
+		var other_half := Vector2(other.width, other.length)
+		var depth := _traffic_footprint_depth(pose, half, other.actor.transform, other_half)
+		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other.actor.transform, other_half)):
+			return false
+	if ambulance.visible:
+		var depth := _traffic_footprint_depth(pose, half, ambulance.transform, player_half_size)
+		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, ambulance.transform, player_half_size)):
+			return false
+	for box: AABB in parked_bounds:
+		var other := Transform3D(Basis.IDENTITY, box.get_center())
+		var other_half := Vector2(box.size.x, box.size.z) * .5
+		var depth := _traffic_footprint_depth(pose, half, other, other_half)
+		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other, other_half)):
+			return false
+	for box: AABB in supports:
+		var other := Transform3D(Basis.IDENTITY, box.get_center())
+		var other_half := Vector2(box.size.x, box.size.z) * .5
+		var depth := _traffic_footprint_depth(pose, half, other, other_half)
+		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other, other_half)):
+			return false
+	return true
+
+func _traffic_footprint_depth(pose: Transform3D, half: Vector2, other: Transform3D, other_half: Vector2) -> float:
+	var offset := pose.origin - other.origin
+	var radius_bound := half.x + half.y + other_half.x + other_half.y
+	if absf(offset.x) > radius_bound or absf(offset.z) > radius_bound:
+		return -1.0
+	var depth := INF
+	for axis: Vector3 in [pose.basis.x, pose.basis.z, other.basis.x, other.basis.z]:
+		var radius := absf(axis.dot(pose.basis.x)) * half.x + absf(axis.dot(pose.basis.z)) * half.y \
+			+ absf(axis.dot(other.basis.x)) * other_half.x + absf(axis.dot(other.basis.z)) * other_half.y
+		depth = minf(depth, radius - absf(axis.dot(offset)))
+		if depth < 0.0:
+			return depth
+	return depth
 
 func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if vehicle_index != BUS or walker.visible or free_drive:
@@ -20322,6 +20490,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var junction_slots: Dictionary[Node3D, int] = {}
 	var junction_obstacles := _junction_vehicle_obstacles(null, parked_bounds, junction_slots)
 	var queue_blocker: Array[AABB] = []
+	var road_vehicles := _road_traffic_vehicles()
 	for item in traffic_data:
 		var actor: Node3D = item.actor
 		var junction_slot: int = junction_slots.get(actor, -1)
@@ -20374,6 +20543,16 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var pose := actor.transform
 		var reach := float(item.length)
 		var half_width := float(item.width)
+		var support_area := AABB(pose.origin, Vector3.ZERO).expand(pose.origin - pose.basis.z * (reach + 18.0)).grow(Vector2(half_width, reach).length() + .1)
+		support_area.position.y = pose.origin.y - .2
+		support_area.size.y = 4.2
+		var supports := street_signals.standing_supports_near(support_area)
+		for support: AABB in supports:
+			var support_pose := Transform3D(Basis.IDENTITY, support.get_center())
+			var support_half := Vector2(support.size.x, support.size.z) * .5
+			var support_gap := _moving_vehicle_gap(pose, Vector2(half_width, reach), support_pose, support_half)
+			clearance = minf(clearance, _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap))
+
 		if is_instance_valid(street_sweeper):
 			clearance = minf(clearance, _forward_traffic_gap(pose, reach, half_width,
 				street_sweeper.vehicle.position, street_sweeper.road_extent()))
@@ -20381,11 +20560,12 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var tractor_gap := INF
 		var blocking_actor: Node3D
 		var blocking_gap := INF
-		for other in traffic_data:
+		for other in road_vehicles:
 			if item.actor == other.actor: continue
 			var other_half := Vector2(other.width, other.length)
 			var other_actor: Node3D = other.actor
 			var gap := _moving_vehicle_gap(pose, Vector2(half_width, reach), other_actor.transform, other_half)
+			gap = _traffic_route_vehicle_gap(item, other_actor.transform, other_half, gap)
 			if emergency and other.actor.is_visible_in_tree():
 				siren_traffic_gap = minf(siren_traffic_gap, gap)
 			if other.tractor and gap < 8.0 and actor.basis.z.dot(other.actor.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
@@ -20476,6 +20656,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			acceleration = 6.5 - .7 * weather.wet - 1.92 * snow_under_wheels + 1.68 * grit_coverage
 		var next_speed := move_toward(previous_speed,target,acceleration*Mass.road_response(item.mass_kg)*delta)
 		var travel := minf(next_speed * delta, free_space)
+		travel = _traffic_turn_safe_travel(item, travel, parked_bounds, supports)
 		item.speed = travel / delta if delta > 0.0 else previous_speed
 		if item.speed < .1 and blocking_actor != null and blocking_gap <= clearance + .01:
 			blocked_by[actor] = blocking_actor
@@ -27253,6 +27434,7 @@ func _fit_snowmobile_grips(model: Node3D) -> void:
 
 func _create_reverse_feed() -> void:
 	reverse_feed = SubViewport.new()
+	preload("res://scripts/graphics_hdr.gd").prepare_subviewport(reverse_feed, get_window().hdr_output_requested)
 	reverse_feed.size = Vector2i(320,108)
 	reverse_feed.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vehicle_model.add_child(reverse_feed)
@@ -31039,7 +31221,12 @@ func _build_overlay() -> void:
 	_set_settings_accessibility(renderer_choices, "Graphics mode")
 	var methods := ["gl_compatibility","mobile","forward_plus","fsr2"]
 	var captions := ["Compatibility (OpenGL)", "Mobile", "Forward+", "Forward+ · AMD FSR 2.2"]
-	var supports_dlss := _engine_supports_dlss_mode() and _active_renderer_reports_dlss()
+	methods.append("fsr1")
+	captions.append("Forward+ · AMD FSR 1.0")
+	for metal_mode in preload("res://scripts/graphics_scaling.gd").available_metal_choices():
+		methods.append(metal_mode)
+		captions.append("Forward+ · Apple MetalFX (spatial)" if metal_mode == "metalfx_spatial" else "Forward+ · Apple MetalFX (temporal)")
+	var supports_dlss: bool = preload("res://scripts/graphics_dlss.gd").can_choose()
 	if supports_dlss:
 		methods.append("dlss")
 		captions.append("Forward+ · NVIDIA DLSS (experimental; RTX required)")
@@ -31048,7 +31235,10 @@ func _build_overlay() -> void:
 	var selected := str(graphics.get_value("rendering","renderer/rendering_method", RenderingServer.get_current_rendering_method()))
 	if selected=="forward_plus":
 		var saved_upscaler_mode := int(graphics.get_value("rendering","scaling_3d/mode",0))
-		if supports_dlss and _saved_dlss_selected(graphics):
+		var named_scaler := str(graphics.get_value("harbortown", "upscaler", ""))
+		if named_scaler in methods and preload("res://scripts/graphics_scaling.gd").MODES.has(named_scaler):
+			selected = named_scaler
+		elif supports_dlss and _saved_dlss_selected(graphics):
 			selected="dlss"
 		elif saved_upscaler_mode == Viewport.SCALING_3D_MODE_FSR2 or "--fsr2" in OS.get_cmdline_user_args():
 			selected="fsr2"
@@ -31103,17 +31293,24 @@ func _build_overlay() -> void:
 	pages[0].add_child(shadow_choice)
 	_build_graphics_quality_settings(pages[0], view_distance, shadow_choice, parking_view, parking_shadows)
 	var save_renderer := func(index: int):
-		var fsr: bool = methods[index]=="fsr2"
+		# Keep graphics preferences changed since this menu was built.
+		var pending := ConfigFile.new()
+		pending.load("user://graphics.cfg")
 		var dlss: bool = methods[index]=="dlss"
-		var uses_forward_plus: bool = fsr or dlss
-		graphics.set_value("rendering","renderer/rendering_method","forward_plus" if uses_forward_plus else methods[index])
-		graphics.set_value("harbortown", "upscaler", methods[index])
-		graphics.set_value("rendering", "scaling_3d/mode", Viewport.SCALING_3D_MODE_FSR2 if fsr else Viewport.SCALING_3D_MODE_BILINEAR)
-		graphics.set_value("rendering", "scaling_3d/scale", .75 if fsr else 1.0)
+		var named_scaler: bool = preload("res://scripts/graphics_scaling.gd").MODES.has(methods[index])
+		var uses_forward_plus: bool = named_scaler or dlss
+		pending.set_value("rendering","renderer/rendering_method","forward_plus" if uses_forward_plus else methods[index])
+		pending.set_value("harbortown", "upscaler", methods[index])
+		pending.set_value("rendering", "scaling_3d/mode", Viewport.SCALING_3D_MODE_BILINEAR)
+		pending.set_value("rendering", "scaling_3d/scale", 1.0)
 		var default_msaa := Viewport.MSAA_DISABLED if uses_forward_plus or OS.has_feature("linux") \
 			or OS.has_feature("windows") else Viewport.MSAA_4X
-		graphics.set_value("rendering", "anti_aliasing/quality/msaa_3d", default_msaa)
-		if graphics.save("user://graphics.cfg")!=OK:
+		pending.set_value("rendering", "anti_aliasing/quality/msaa_3d", default_msaa)
+		if dlss:
+			preload("res://scripts/graphics_dlss.gd").request(pending)
+		elif named_scaler:
+			preload("res://scripts/graphics_scaling.gd").request(pending, methods[index])
+		if pending.save("user://graphics.cfg")!=OK:
 			renderer_note.text = "Could not save graphics settings."
 		elif dlss:
 			renderer_note.text = "DLSS is experimental. It needs the NGX-enabled engine and a supported NVIDIA RTX GPU/driver; otherwise it continues without DLSS. Restart to apply."
@@ -31122,13 +31319,18 @@ func _build_overlay() -> void:
 	var renderer_group := ButtonGroup.new()
 	for index in methods.size():
 		var tile := _button(captions[index], 180)
+		tile.name = "Renderer_" + methods[index]
 		if methods[index] == "dlss":
 			tile.text = "NVIDIA DLSS"
 			tile.set_meta("settings_tooltip", captions[index])
 			tile.tooltip_text = tr(captions[index])
+		if methods[index].begins_with("metalfx_"):
+			tile.text = "Apple MetalFX (spatial)" if methods[index] == "metalfx_spatial" else "Apple MetalFX (temporal)"
+			tile.set_meta("settings_tooltip", captions[index])
+			tile.tooltip_text = tr(captions[index])
 		var icon := AtlasTexture.new()
 		icon.atlas = preload("res://branding/graphics-modes.svg")
-		icon.region = Rect2(index*32,0,32,32)
+		icon.region = Rect2(preload("res://scripts/graphics_scaling.gd").icon_index(methods[index])*32,0,32,32)
 		tile.icon = icon
 		tile.button_group = renderer_group
 		tile.toggle_mode = true
@@ -33458,12 +33660,15 @@ func _set_settings_accessibility(control: Control, key: String) -> void:
 	control.accessibility_name = tr(key)
 
 func _graphics_option_caption(key: String, option: int, caption: String) -> String:
+	if option > 0 and key in ["hdr_reference_white", "hdr_peak"]:
+		return tr("%d nits") % option
 	if option > 0 and key == "frame_limit":
 		return tr("%d FPS") % option
 	if option > 0 and key == "view_range":
 		return tr("%d m") % option
 	if option > 0 and key == "render_scale":
-		return tr("%d%%") % option
+		var effective := int(round(graphics_quality.constrain_render_scale(float(option) / 100.0) * 100.0))
+		return tr("%d%% (limited to %d%%)") % [option, effective] if effective != option else tr("%d%%") % option
 	return tr(caption)
 
 func _refresh_settings_language() -> void:
@@ -33555,13 +33760,31 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 			graphics_quality.apply_lighting(city_sun, city_env)
 			_save_preferences()
 		)
+	if graphics_quality.supports("hdr_output"):
+		var status_title := Label.new()
+		status_title.text = "HDR output status"
+		grid.add_child(status_title)
+		var status := Label.new()
+		status.name = "HDRStatus"
+		grid.add_child(status)
+		var refresh_hdr := func():
+			var output: int = graphics_quality.values.get("hdr_output", graphics_quality.DEFAULT)
+			var requested: bool = graphics_quality.startup.hdr.requested if output == graphics_quality.DEFAULT else output == 1
+			status.text = preload("res://scripts/graphics_hdr.gd").status_message(get_window(), requested)
+		refresh_hdr.call()
+		var status_timer := Timer.new()
+		status_timer.wait_time = 1.0
+		status_timer.autostart = true
+		status_timer.timeout.connect(func():
+			if status.is_visible_in_tree(): refresh_hdr.call())
+		status.add_child(status_timer)
 	var performance := Button.new()
 	performance.name = "GraphicsPerformance"
 	performance.text = "Use performance settings"
 	performance.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	performance.pressed.connect(func():
 		limit_parked_vehicle_view = true
-		graphics_quality.select("view_range", 160)
+		graphics_quality.select("view_range", 130)
 		_apply_long_view_distance(false)
 		_apply_streetlamp_shadows(false)
 		view_distance.set_pressed_no_signal(false)

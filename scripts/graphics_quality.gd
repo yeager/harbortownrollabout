@@ -3,10 +3,10 @@ extends RefCounted
 const SECTION := "graphics"
 const DEFAULT := -1
 const SCALE := [[50, "50%"], [67, "67%"], [75, "75%"], [85, "85%"], [100, "100%"]]
-const MSAA := [[0, "Off"], [1, "2×"], [2, "4×"]]
+const MSAA := [[0, "Off"], [1, "2×"], [2, "4×"], [3, "8×"]]
 const POST_AA := [[0, "Off"], [1, "FXAA"], [2, "SMAA"], [3, "TAA"]]
 const FILTERING := [[0, "Off"], [1, "2×"], [2, "4×"], [3, "8×"], [4, "16×"]]
-const FRAME_LIMIT := [[0, "Unlimited"], [30, "30 FPS"], [45, "45 FPS"], [60, "60 FPS"], [120, "120 FPS"]]
+const FRAME_LIMIT := [[0, "Unlimited"], [30, "30 FPS"], [45, "45 FPS"], [60, "60 FPS"], [120, "120 FPS"], [144, "144 FPS"], [165, "165 FPS"], [240, "240 FPS"], [360, "360 FPS"], [480, "480 FPS"]]
 const TOGGLE := [[0, "Off"], [1, "On"]]
 const SUN_SHADOWS_SHORT := 2
 const SUN_SHADOWS := [[0, "Off"], [1, "On"], [SUN_SHADOWS_SHORT, "Short range"]]
@@ -39,6 +39,12 @@ const OPTIONS := {
 	"sky_reflections": ["Sky reflections", [[128, "Low"], [256, "High"]]],
 	"glow": ["Light glow", TOGGLE],
 	"ssao": ["Contact shadows (SSAO)", TOGGLE],
+	"ssr": ["Screen-space reflections (SSR)", TOGGLE],
+	"ssil": ["Screen-space indirect lighting (SSIL)", TOGGLE],
+	"vrs": ["Variable rate shading (VRS)", [[0, "Off"], [1, "Balanced"], [2, "Performance"]]],
+	"hdr_output": ["HDR output", TOGGLE],
+	"hdr_reference_white": ["HDR reference white", [[100, "%d nits"], [200, "%d nits"], [300, "%d nits"]]],
+	"hdr_peak": ["HDR peak brightness", [[400, "%d nits"], [600, "%d nits"], [1000, "%d nits"], [1600, "%d nits"], [2000, "%d nits"]]],
 }
 
 var values: Dictionary[String, int] = {}
@@ -46,6 +52,7 @@ var startup := {}
 var renderer := ""
 var temporal_scaler := false
 var dlss_scaler := false
+var vrs := preload("res://scripts/graphics_vrs.gd").new()
 var log_adaptive_graphics := "--log-adaptive-graphics" in OS.get_cmdline_user_args()
 var adaptive_scale := 0.0
 var adaptive_shadow_step := 0
@@ -58,6 +65,10 @@ var low_windows := 0
 var high_windows := 0
 var recovery_windows := ADAPTIVE_HIGH_WINDOWS
 var trial_windows_left := 0
+var trial_scale := 0.0
+var trial_view_step := 0
+var trial_shadow_step := 0
+var trial_model_detail := false
 var last_frame_usec := -1
 var previous_frame_slow := false
 
@@ -65,11 +76,15 @@ func capture(window: Window, method: String) -> void:
 	renderer = method
 	temporal_scaler = window.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 \
 		or window.scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
+	dlss_scaler = false
 	if ClassDB.class_has_integer_constant("Viewport", "SCALING_3D_MODE_DLSS"):
 		dlss_scaler = window.scaling_3d_mode == ClassDB.class_get_integer_constant(
 			"Viewport", "SCALING_3D_MODE_DLSS")
 	temporal_scaler = temporal_scaler or dlss_scaler
 	startup = {
+		"vrs": vrs.capture(window),
+		"hdr": preload("res://scripts/graphics_hdr.gd").capture(window),
+		"scale_bounds": preload("res://scripts/graphics_scaling.gd").scale_bounds(window.scaling_3d_mode),
 		"render_scale": window.scaling_3d_scale,
 		"msaa": window.msaa_3d,
 		"post_aa": window.screen_space_aa,
@@ -80,9 +95,17 @@ func capture(window: Window, method: String) -> void:
 		"vsync": DisplayServer.window_get_vsync_mode(),
 	}
 
-func load_preferences(config: ConfigFile) -> void:
+func load_preferences(config: ConfigFile, windows := OS.has_feature("windows")) -> void:
+	# Seed only new profiles. Existing profiles may intentionally use Graphics default.
+	var new_windows_profile := windows and not config.has_section(SECTION)
 	for key: String in OPTIONS:
-		select(key, config.get_value(SECTION, key, DEFAULT))
+		var fallback := DEFAULT
+		if new_windows_profile:
+			if key == "view_range":
+				fallback = 130
+			elif key == "adaptive_resolution" and supports(key):
+				fallback = 1
+		select(key, config.get_value(SECTION, key, fallback))
 
 func save_preferences(config: ConfigFile) -> void:
 	for key: String in values:
@@ -93,12 +116,18 @@ func select(key: String, value: Variant) -> void:
 		adaptive_view_step = 0
 		if key != "view_range":
 			adaptive_shadow_step = 0
+	# A new FPS target invalidates samples and trials, but keep the current
+	# quality levels when changing only the cap or display synchronization.
+	if key in ["render_scale", "adaptive_resolution", "sun_shadows", "view_range", "frame_limit", "vsync"]:
 		last_frame_usec = -1
 		recovery_windows = ADAPTIVE_HIGH_WINDOWS
 		trial_windows_left = 0
 		_reset_frame_sample()
 	if key in ["render_scale", "adaptive_resolution"]:
 		adaptive_scale = 0.0
+	if key == "model_detail" and trial_windows_left > 0 and trial_model_detail != adaptive_model_detail:
+		trial_windows_left = 0
+		recovery_windows = ADAPTIVE_HIGH_WINDOWS
 	if key in ["adaptive_resolution", "model_detail"]:
 		adaptive_model_detail = false
 	values[key] = DEFAULT
@@ -109,8 +138,10 @@ func select(key: String, value: Variant) -> void:
 
 func supports(key: String) -> bool:
 	match key:
+		"vrs": return vrs.can_choose(renderer)
+		"hdr_output", "hdr_reference_white", "hdr_peak": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
 		"adaptive_resolution": return not dlss_scaler
-		"ssao": return renderer == "forward_plus"
+		"ssao", "ssr", "ssil": return renderer == "forward_plus"
 		"post_aa": return renderer != "gl_compatibility"
 		"msaa": return not temporal_scaler
 	return true
@@ -125,7 +156,11 @@ func choices(key: String) -> Array:
 
 func _base_render_scale() -> float:
 	var scale: int = values.get("render_scale", DEFAULT)
-	return startup.render_scale if scale == DEFAULT else float(scale) / 100.0
+	return constrain_render_scale(startup.render_scale if scale == DEFAULT else float(scale) / 100.0)
+
+func constrain_render_scale(scale: float) -> float:
+	var bounds: Vector2 = startup.get("scale_bounds", Vector2(.01, 2.0))
+	return clampf(scale, bounds.x, bounds.y)
 
 func short_traffic_headlights() -> bool:
 	return values.get("traffic_headlight_range", DEFAULT) == TRAFFIC_HEADLIGHTS_SHORT
@@ -183,26 +218,35 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	if low_windows >= ADAPTIVE_LOW_WINDOWS:
 		var configured_range := _configured_sun_shadow_range()
 		var maximum_shadow_step := 0 if configured_range == 0.0 else (1 if configured_range == SHORT_SUN_SHADOW_RANGE else 2)
-		var lower_scale := maxf(minf(ADAPTIVE_MIN_SCALE, base), current - ADAPTIVE_STEP)
+		var lower_scale := maxf(minf(constrain_render_scale(ADAPTIVE_MIN_SCALE), base), current - ADAPTIVE_STEP)
 		var severe := fps < target * ADAPTIVE_SEVERE_FRACTION
 		var current_range := _reduced_view_range(view_range, view_step)
 		var next_range := _reduced_view_range(view_range, view_step + 1)
 		var can_shorten_view := next_range < current_range
 		# Severe lag can come from submitting geometry. Reduce shadows and
 		# distant geometry before sacrificing image sharpness.
-		if shadow_step < maximum_shadow_step and (severe or is_equal_approx(lower_scale, current)):
+		# Undo the specific recovery attempt before reducing another setting.
+		if trial_windows_left > 0 and (view_range > 0.0 or trial_view_step == view_step):
+			next = trial_scale
+			view_step = trial_view_step
+			shadow_step = trial_shadow_step
+			lower_detail = trial_model_detail
+		elif shadow_step < maximum_shadow_step and (severe or is_equal_approx(lower_scale, current)):
 			shadow_step += 1
-		elif severe and can_shorten_view and next_range >= 130.0:
-			view_step += 1
-		elif lower_scale < current:
-			next = lower_scale
-		elif can_shorten_view and (next_range >= 130.0 or severe):
+		elif severe and can_shorten_view:
 			view_step += 1
 		elif (severe and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT
 				and _configured_model_detail() < MODEL_DETAIL_PERFORMANCE):
 			lower_detail = true
+		elif lower_scale < current:
+			next = lower_scale
+		elif can_shorten_view and next_range >= 130.0:
+			view_step += 1
 	elif high_windows >= recovery_windows:
-		if lower_detail:
+		# Restore sharpness before bringing back distant model detail.
+		if lower_detail and current < base and not is_equal_approx(current, base):
+			next = minf(base, current + ADAPTIVE_STEP)
+		elif lower_detail:
 			lower_detail = false
 		elif view_step > 0 and view_range > 0.0:
 			view_step -= 1
@@ -214,6 +258,10 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			or lower_detail != adaptive_model_detail:
 		if next > current or shadow_step < adaptive_shadow_step or view_step < adaptive_view_step \
 				or (adaptive_model_detail and not lower_detail):
+			trial_scale = current
+			trial_view_step = adaptive_view_step
+			trial_shadow_step = adaptive_shadow_step
+			trial_model_detail = adaptive_model_detail
 			trial_windows_left = ADAPTIVE_TRIAL_WINDOWS
 		elif trial_windows_left > 0:
 			# Raising quality just brought back the slowdown. Wait longer before retrying.
@@ -235,6 +283,10 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			adaptive_model_detail = lower_detail
 			window.mesh_lod_threshold = _effective_model_detail()
 	elif trial_windows_left > 0:
+		# Let a slowdown that began during the trial finish its confirmation
+		# before discarding the rollback settings. A good window ends it.
+		if trial_windows_left == 1 and 0 < low_windows and low_windows < ADAPTIVE_LOW_WINDOWS:
+			return
 		trial_windows_left -= 1
 		if trial_windows_left == 0:
 			recovery_windows = ADAPTIVE_HIGH_WINDOWS
@@ -260,7 +312,13 @@ func _effective_model_detail() -> float:
 	return float(MODEL_DETAIL_PERFORMANCE) if adaptive_enabled() and adaptive_model_detail else _configured_model_detail()
 
 func apply_viewport(window: Window) -> void:
-	window.scaling_3d_scale = adaptive_scale if adaptive_enabled() and adaptive_scale > 0.0 else _base_render_scale()
+	vrs.apply(window, values.get("vrs", DEFAULT), startup.vrs, supports("vrs"))
+	var hdr = preload("res://scripts/graphics_hdr.gd")
+	var output: int = values.get("hdr_output", DEFAULT)
+	hdr.apply(window, renderer, startup.hdr.requested if output == DEFAULT else output == 1,
+		startup.hdr.reference if values.get("hdr_reference_white", DEFAULT) == DEFAULT else float(values.hdr_reference_white),
+		startup.hdr.peak if values.get("hdr_peak", DEFAULT) == DEFAULT else float(values.hdr_peak))
+	window.scaling_3d_scale = constrain_render_scale(adaptive_scale if adaptive_enabled() and adaptive_scale > 0.0 else _base_render_scale())
 	var msaa: int = values.get("msaa", DEFAULT)
 	window.msaa_3d = startup.msaa if msaa == DEFAULT or not supports("msaa") else msaa
 	var post: int = values.get("post_aa", DEFAULT)
@@ -307,9 +365,15 @@ func apply_sun_shadows(sun: DirectionalLight3D) -> void:
 func apply_lighting(sun: DirectionalLight3D, environment: Environment) -> void:
 	apply_sun_shadows(sun)
 	if is_instance_valid(environment):
+		var output: int = values.get("hdr_output", DEFAULT)
+		var requested: bool = startup.hdr.requested if output == DEFAULT else output == 1
+		preload("res://scripts/graphics_hdr.gd").prepare_environment(environment,
+			requested and supports("hdr_output"))
 		if environment.sky:
 			var size := Sky.RADIANCE_SIZE_128 if values.get("sky_reflections", DEFAULT) == 128 else Sky.RADIANCE_SIZE_256
 			if environment.sky.radiance_size != size:
 				environment.sky.radiance_size = size
 		environment.glow_enabled = values.get("glow", DEFAULT) != 0
 		environment.ssao_enabled = supports("ssao") and values.get("ssao", DEFAULT) == 1
+		environment.ssr_enabled = supports("ssr") and values.get("ssr", DEFAULT) == 1
+		environment.ssil_enabled = supports("ssil") and values.get("ssil", DEFAULT) == 1

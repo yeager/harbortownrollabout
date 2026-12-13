@@ -3247,3 +3247,69 @@ msgstr ""
 #: scripts/tram_passenger.gd
 msgid "{up}/{down} Walk in the aisle · {left}/{right} Turn · C Choose a seat"
 msgstr ""
+
+
+msgid "Screen-space reflections (SSR)"
+msgstr ""
+
+msgid "Screen-space indirect lighting (SSIL)"
+msgstr ""
+
+msgid "8×"
+msgstr ""
+
+msgid "HDR output"
+msgstr ""
+
+msgid "HDR reference white"
+msgstr ""
+
+msgid "HDR peak brightness"
+msgstr ""
+
+msgid "HDR output status"
+msgstr ""
+
+msgid "HDR active"
+msgstr ""
+
+msgid "SDR fallback (HDR unavailable)"
+msgstr ""
+
+msgid "HDR off"
+msgstr ""
+
+#, c-format
+msgid "%d nits"
+msgstr ""
+
+msgid "Forward+ · AMD FSR 1.0"
+msgstr ""
+
+msgid "Forward+ · Apple MetalFX (spatial)"
+msgstr ""
+
+msgid "Forward+ · Apple MetalFX (temporal)"
+msgstr ""
+
+msgid "Apple MetalFX (spatial)"
+msgstr ""
+
+msgid "Apple MetalFX (temporal)"
+msgstr ""
+
+#, c-format
+msgid "%d%% (limited to %d%%)"
+msgstr ""
+
+#: scripts/graphics_quality.gd
+msgid "Variable rate shading (VRS)"
+msgstr ""
+
+#: scripts/graphics_quality.gd
+msgid "Balanced"
+msgstr ""
+
+#: scripts/graphics_quality.gd
+msgid "Performance"
+msgstr ""
