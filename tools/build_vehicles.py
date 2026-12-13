@@ -2744,6 +2744,20 @@ def make_fire_engine():
     shape_fire_cab_roof(root)
     fit_fire_cab_headliner(root)
     fit_fire_speedometer(root)
+    # These trim pieces never move independently in the game. Keep shutter
+    # seams, locker markings, lenses and ladder parts separate: fire_locker.gd
+    # addresses those by name when a compartment opens or a light changes.
+    for label in ("LED reflector", "Blue optic bezel", "Tread grip", "European plate emblem"):
+        parts = [part for part in root.children if part.type == "MESH" and
+                 (part.name == label or part.name.startswith(label + "."))]
+        if len(parts) < 2:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        parts[0].name = "Grouped " + label
     return root
 
 def profile_loft(name, rings, finish, parent, close_ends=True, *, unwrap=False):

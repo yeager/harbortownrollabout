@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Gruppera fyra familjer av fasta brandbilsdetaljer utan att påverka jalusier, lampor eller interiör. GLB-geometri och material matchar kontrollen; närbildens ritanrop gick från 836 till 712. Luck- och förarproven passerade. Vinst för stadens bildfrekvens är ännu inte påvisad. [Granskning](test-reviews/fire-engine-static-grouping-20261213.md).
+
 - [x] Publicera komplett 0.3.2 för Windows, båda Mac-arkitekturerna och Linux DEB/RPM/portabelt. 111 scenarier, native installation/start, arkivinnehåll och kontrollsummor verifierade; exakta DEB/RPM-kopior speglade och publika APT/RPM-index samt isolerad APT-installation verifierade. [Releasegranskning](test-reviews/release-0.3.2-package-audit-20261213.md).
 
 - [x] Registrera huskärnor oberoende av Godots automatiska syskonnamn. Alla sju procedurkärnor täcks nu (22 skymningsvolymer totalt); varje volym ryms innanför modellens verkliga fasade väggytor. Inställningsprov och grafisk jämförelse genomförda. [Granskning](test-reviews/building-occlusion-20261212.md).
