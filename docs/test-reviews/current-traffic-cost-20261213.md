@@ -9,3 +9,9 @@ The current fixed dry-night city drive used 180 focused frames, 960 × 600, 0.75
 Hiding player geometry in a separate diagnostic run kept the route checksum and settings, reducing median draw calls to 10,508 and primitives to 1,416,615. Its median frame time increased to 63.35 ms and game update to 10.97 ms. These independent runs are noisy; removing the player mesh is not a supported FPS solution. The prior visible-traffic isolation showed a measurable contribution from moving traffic, but broad traffic batching also increased primitives and frame time. The next candidate needs a controlled same-process comparison and preservation of culling, moving parts and materials. No graphics default or production model was changed in this check.
 
 Raw logs and CSVs: `~/.cache/harbortown-tests/goal-perf-20261213/{traffic-inventory,current-night,current-no-player}.*`. The work list's general FPS and RTX 4060 items remain open.
+
+## Versioned GLB inventory correction
+
+Direct GLB JSON inspection at `0ff155120` counted 597 primitives / 268,746 triangles in `vehicles/ambulance.glb`, 712 primitives in `vehicles/brandbil.glb`, and 530 primitives in `vehicles/a_traktor.glb`. The earlier ambulance review's 458/191,136 figures were wrong and have been corrected there. Runtime traffic counts are higher because the game adds occupants and equipment.
+
+Within the A-tractor GLB, the most repeated mesh names are 40 wheel spokes, 20 bolt recesses, 20 lug nuts, 19 scuttle vents and 15 recessed grille vanes. Wheel parts are involved in `_rig_wheels`; bed ribs receive a runtime material override in `_finish_a_tractor_bed`. Those families must not be blindly joined. The fixed vent and grille families have no current runtime name lookup, so they are candidates for an isolated visual and rendering comparison. No asset was changed in this inspection.
