@@ -30,6 +30,7 @@ extends SceneTree
 ## Use --quality-sky to compare processing each sky reflection update in one frame.
 ## Use --daylight for dry midday on the same route. The default is evening rain.
 ## Use --sunset for a dry transition from daylight to night during the measured frames.
+## Use --dry-night for fixed dry nighttime on the same route; add --warning-lights to enable the player vehicle's blue lights without turning on the siren.
 ## Use --half-rain-particles to measure lower rain density without changing road wetness.
 ## Use --hide-rain-particles to suppress rendering airborne drops while retaining the weather simulation.
 ## Use --deck-window for a 1280 × 800 window. Use --hide-traffic-models
@@ -291,13 +292,25 @@ func run() -> void:
 		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		root.scaling_3d_scale = .50 if "--scale-3d-50" in options else .75
 	var sunset := "--sunset" in options
-	var daylight := "--daylight" in options or sunset
-	var phase := .18 if sunset else 0.0 if daylight else .27
+	var dry_night := "--dry-night" in options
+	var warning_lights := "--warning-lights" in options
+	if (dry_night and (sunset or "--daylight" in options)) or (warning_lights and not dry_night):
+		printerr("Choose --dry-night alone for lighting, and use --warning-lights only with --dry-night.")
+		quit(2)
+		return
+	var daylight := "--daylight" in options or sunset or dry_night
+	var phase := .18 if sunset else .27 if dry_night else 0.0 if daylight else .27
 	game.time_mode = 2
 	game.day_phase = phase
 	game.weather.season_setting = 2
 	game.weather.weather_setting = 1 if daylight else 2
 	game.weather.tick(160)
+	if warning_lights:
+		game._toggle_lights()
+		if not game.lights_on or game.sound_on:
+			printerr("Warning lights must be on with the siren off")
+			quit(2)
+			return
 	if "--half-rain-particles" in options:
 		game.weather.rain_particles.amount /= 2
 	if "--hide-rain-particles" in options:
@@ -687,7 +700,7 @@ func run() -> void:
 		printerr("Benchmark resolution changed: requested ", requested_size, ", got ", root.size)
 		quit(1)
 		return
-	var expected_dark := sunset or not daylight
+	var expected_dark := sunset or not daylight or dry_night
 	if game.traffic_data.is_empty() or actual_rain == daylight or (game.last_night >= .5) != expected_dark:
 		printerr("Benchmark conditions were not active")
 		quit(1)
@@ -798,7 +811,7 @@ func run() -> void:
 	print("Unfocused frames: ", unfocused_count, "/", times.size())
 	var effective_sun_shadow_range: float = game.city_sun.directional_shadow_max_distance if game.city_sun.shadow_enabled else 0.0
 	print(route_name, " | ", RenderingServer.get_video_adapter_name(), " | ", root.size,
-		" | ", "dry sunset" if sunset else "dry daylight" if daylight else "evening rain", " | camera range ", game.camera.far, " m | lamp beams ", lamp_beams, " | lamp shadows ", lamp_shadows, " | sun shadows ", game.city_sun.shadow_enabled,
+		" | ", "dry sunset" if sunset else "dry night with warning lights" if dry_night and warning_lights else "dry night" if dry_night else "dry daylight" if daylight else "evening rain", " | camera range ", game.camera.far, " m | lamp beams ", lamp_beams, " | lamp shadows ", lamp_shadows, " | sun shadows ", game.city_sun.shadow_enabled,
 		" | traffic beams ", traffic_beams, " (", traffic_beam_count, " lights) | sun shadow range ", effective_sun_shadow_range, " m | 3D scale ", root.scaling_3d_scale, " | 3D MSAA mode ", root.msaa_3d,
 		" | sky reflections ", "128 px" if game.city_env.sky.radiance_size == Sky.RADIANCE_SIZE_128 else "256 px",
 		" | traffic ", game.traffic_data.size(), " | moved ", moved_vehicles,
