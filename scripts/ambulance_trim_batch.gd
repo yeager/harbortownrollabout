@@ -5,8 +5,12 @@ const FIXED_TRIM := [
 	"Fotstegets greppkant", "Fotstegets konsol", "Främre skyltens skruvspår",
 	"Luftintagets horisontella lamell", "Luftintagets vertikala stöd",
 	"Nedre luftintagets lamell", "Nedre luftintagets lodräta stöd",
-	"Spoilerns vinklade lamell",
+	"Spoilerns vinklade lamell", "Övre reflex", "Grillöppningens kant",
 ]
+const FIXED_FINISHES := {
+	"Övre reflex": "Ambulance reflective green",
+	"Grillöppningens kant": "Grafitgrå grillinsats",
+}
 const BATCH_NAME := "Ambulance fixed exterior trim"
 
 static func build(model: Node3D) -> int:
@@ -29,7 +33,7 @@ static func build(model: Node3D) -> int:
 				or part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 			continue
 		var finish := part.get_active_material(0) as StandardMaterial3D
-		if finish == null or finish.resource_name != "Graphite trim" \
+		if finish == null or finish.resource_name != FIXED_FINISHES.get(label, "Graphite trim") \
 				or finish.next_pass or finish.emission_enabled \
 				or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
 				or finish.uv1_triplanar or finish.uv2_triplanar:

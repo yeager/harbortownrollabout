@@ -1,0 +1,9 @@
+# Ambulance fixed trim grouping — 2026-12-13
+
+The shipped `vehicles/ambulance.glb` has 458 mesh primitives and 191,136 triangles. The current Blender generator produced a different 597-primitive model in a control build, so this change leaves the shipped GLB untouched. The runtime trim batch now includes two additional immutable part families: 22 upper green reflectors and 15 graphite grille-opening edges. Material identity and transform checks still gate every included part. Wheels, wipers, light lenses, body paint and moving equipment stay separate.
+
+The Godot NG 4.8 RC 2 OpenGL comparison grouped 93 original nodes into three replacement surfaces. Fixed views reported separate/batched draw calls of 17,386/17,177 (front), 4,257/4,054 (side) and 15,522/15,165 (night front). A 12-pose ABBA/BAAB held-driving comparison produced 336 focused samples and about 172–184 fewer draws at each pose; median draws were 22,529.5/22,347.0 and median frame time 36.11/35.23 ms. The frame-time change is local and small, not evidence that the city or Windows RTX 4060 frame rate is fixed. The same test verified independent wheel rotation, wiper movement, alternating warning lights, mud parts and idempotent installation.
+
+The paired fixed-view screenshots were inspected. Ambulance silhouette and trim remained visually consistent. Most of the larger side-view pixel difference was in a background tree that advanced between captures; front and night-front differences were small. Raw screenshots, logs and CSV are in `~/.cache/harbortown-tests/goal-perf-20261213/ambtrim-new/` and `ambtrim-drive/`.
+
+Visual references for the ambulance exterior and front equipment: [Ambulansproduktion Chevrolet 909 technical sheet](https://www.ambulansproduktion.se/wp-content/uploads/2025/04/Teknisk-data-909-24.01.30.pdf#page=1) and [Demers Chevrolet Type I exterior](https://www.flsheriffs.org/uploads/demersfsa04mxp150egm35004x4.pdf#page=17).
