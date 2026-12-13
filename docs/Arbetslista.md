@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Pröva köpcentrumets delade material i fyra fasta dag-/nattvyer. Alla bildpar var pixelidentiska men ritanropen oförändrade och tidsvinsten instabil; låt experimentet vara avstängt. [Granskning](test-reviews/shopping-material-profile-20261214.md).
+
 - [x] Gruppera 69 fasta jalusiskarvar på brandbilen till en rityta. Den rörliga luckans delar fortsätter döljas var för sig vid öppning. Isolerad OpenGL-vy gav 703→635 ritanrop och pixelidentiska bilder; luck- och kollisionsproven passerade. Stads-FPS är ännu inte fastställd. [Granskning](test-reviews/fire-shutter-seams-20261214.md).
 
 - [x] Gruppera fyra familjer av fasta brandbilsdetaljer utan att påverka jalusier, lampor eller interiör. GLB-geometri och material matchar kontrollen; närbildens ritanrop gick från 836 till 712. Luck- och förarproven passerade. Vinst för stadens bildfrekvens är ännu inte påvisad. [Granskning](test-reviews/fire-engine-static-grouping-20261213.md).
