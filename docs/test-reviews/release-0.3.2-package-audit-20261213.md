@@ -1,50 +1,69 @@
 # Desktop release 0.3.2 audit — 2026-12-13
 
-Status: preparation in progress; not published. All six desktop packages must pass native startup/content/checksum review before publication. Android/iPad signing remains deferred.
+[Public release](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.2), published 2026-12-13 at 20:46:11 UTC. Source/tag: `9c327a5ea7510b2896f031eec4b1ec8e4f837dd7`. Main was fast-forwarded to that verified commit before publication. Later documentation does not change the tagged runtime. Android/iPad signing remains deferred.
 
-## Candidate source
+## Source and engine provenance
 
-Clean attached checkout: `codex/release-0.3.2`, based on `3343537da37d2ca51b572d7a7621c04ca8eb74ba`. Version is 0.3.2. The selected graphics/runtime changes are isolated from unrelated unfinished asset and native optimization experiments.
+The isolated release checkout was based on 3343537da; original dirty worktrees and indexes were preserved. The selected graphics/runtime and shared traffic-contact corrections were reviewed independently from unfinished asset/native profiling experiments. Staged and outgoing history scans found no secrets. Unused mobile signing identity was removed from the candidate export preset.
 
-Godot-ng runtime source: `a1e61e9170d7ad3283da054b7c7618392f2b8b62`, `harbortown-4.8-stable-1`, based on official Godot4.8stable. [Portable engine run49146772670](https://github.com/yeager/godot-ng/actions/runs/49146772670) completed successfully. All four published engine asset digests/sizes match the locally reviewed files. Archive paths, member sets, CRCs, platform signatures, complete third-party notices and source provenance pass. Linux editor/debug/release maximumGLIBC is2.35; Mac ARM minimum13.0 /Intel11.0 confirmed in actual Mach-O load commands. Matched editor/templates are installed and the game lock matches the template receipt.
+Pinned Godot-ng source: `a1e61e9170d7ad3283da054b7c7618392f2b8b62`, tag `harbortown-4.8-stable-1`, based on official 4.8 stable. [Portable engine run 49146772670](https://github.com/yeager/godot-ng/actions/runs/49146772670) rebuilt Linux on Ubuntu 22.04 and reused validated same-source Windows/macOS outputs. All four public engine asset sizes/digests, archive member sets/CRCs, binary signatures, complete third-party notices and source provenance passed review. Editor and matched templates are installed; game lock and template receipt match.
 
-## Completed preflight
+The original Ubuntu 24-built Linux engine required GLIBC 2.38 and was rejected before publication. The actual published editor/debug/release binaries require at most GLIBC 2.35; game DEB/RPM dependencies declare 2.35. Mac binaries require Apple Silicon macOS 13.0 / Intel 11.0, confirmed in actual Mach-O load commands and final bundle metadata.
 
-- Fresh import of the exact selected source passes with installed RC2 build 4. This is a source-isolation check, not stable engine acceptance.
-- Five graphics scenarios pass (DLSS, scaling, modern options, VRS, graphics quality).
-- Full settings localization passes all seven languages; six catalogs pass 1,075 translated messages each.
-- Seventeen Python installer/runtime tests pass. Staged diff has no whitespace errors.
-- Mobile signing-team configuration removed from the candidate's export presets. No signing keys are used for this desktop release; Mac applications use ad-hoc signing.
+## Game build and installation evidence
 
-## Stable editor check
+[Original export run 49155469381](https://github.com/yeager/harbortownrollabout/actions/runs/49155469381) passed 111 unique gameplay scenarios, both tablet layouts in seven languages, all exports and graphical Linux/Steam Deck startup checks. Its Mac packaging check then failed because the new comparison assumed the wrong original PCK filename. No failed Mac package was published.
 
-The successful editor job artifact was downloaded from the exact native run. Its ELF header, source build identity `4.8.stable_harbortown1.harbortown.a1e61e917` and pinned NVIDIA runtime/provenance pass local checks. The five graphics scenarios and full settings localization pass again with that actual stable editor. A graphical clean-source city run on RADV Renoir passes native/FSR1/FSR2 at 1280×720; all three saved images were inspected without obvious new full-screen color corruption in this limited view. This is not a Windows/RTX, HDR-display or broad motion-quality acceptance claim.
+The workflow-only correction locates exactly one resource pack in the export ZIP. [Final package run 49159299701](https://github.com/yeager/harbortownrollabout/actions/runs/49159299701) passed all jobs, reusing those successful exports only after checking repository/workflow provenance, completed successful export job and identical tracked game source; only packages.yml differs between 8cc2fd9c1 and 9c327a5ea. Actual provenance acceptance and six negative controls were checked locally. Export source was not rebuilt or changed during package repair.
 
-Raw logs/images are under `~/.cache/harbortown-tests/engine-stable1-review/game-clean-stable-*`. Complete matched template archive review and default installation subsequently passed with the portable build.
+| Package | Native installation/startup | Local archive/content review |
+| --- | --- | --- |
+| Windows x64 installer | Installed and launched on Windows 2022; nine actual installed export-file hashes match | Twelve installed paths reviewed, exact installer digest; pinned NVIDIA/Microsoft runtimes and full notices match |
+| macOS arm64 DMG | Mounted, strict signature/architecture/name/PCK verified and app launched on Apple Silicon | All 18 paths, native architecture, 13.0 minimum, global/localized names, license and exact PCK |
+| macOS x86_64 DMG | Mounted, strict signature/architecture/name/PCK verified and app launched on Intel | All 18 paths, native architecture, 11.0 minimum, global/localized names, license and exact PCK |
+| Linux DEB | Installed and launched on Ubuntu 22.04 | Exact nine payload paths, executable 0755, symlink, desktop name, notices and dependency minimum |
+| Linux RPM | Installed and launched on Fedora 43 | Same exact payload/content and dependency checks with a cache-local RPM database |
+| Linux portable tar.gz | Extracted and launched on Ubuntu 22.04 | Exact seven regular files, hashes and executable permissions |
 
-## Full source scenario gate
+Mac apps use ad-hoc signing; the Applications link points to /Applications. Both public display names and Linux .desktop/Windows names are Harbortown Rollabout. Local innoextract 1.9 does not support Inno 6.7.1, so Windows review uses actual native installation, installed-file hashes and the exact reviewed installer digest.
 
-All 109 scenarios extracted from the candidate's actual package workflow pass with the source-matched stable editor. The completed exit status, unique scenario names, exact expected coverage and absence of logged script/native errors were verified. This includes the gameplay, vehicle/jobs, save/resume, weather, tram/traffic and graphics scenarios; it does not replace final packaged installation/native platform checks. Raw evidence: `~/.cache/harbortown-tests/release-0.3.2-review/source-scenario-{preflight.log,summary.json}`.
+All six downloaded artifacts pass SHA256SUMS and all seven public GitHub asset digests/sizes match the reviewed local files. The installed Linux export also passes fresh-profile local headless startup with main-menu/speedometer markers. Its instant shutdown warns about 244 ObjectDB instances; no logged script/native errors were accepted. Native startup checks are not a Windows RTX gameplay benchmark.
 
-The DEB directory-tree packaging change was also exercised using pinned nFPM 2.43.4 and a disposable synthetic payload. The extracted executable retains mode 0755, sidecar runtime/notices are retained and the launcher remains a symlink. No synthetic package is published. A separate actual PCK containing a forbidden Blender-source path was rejected by the resource-pack policy checker.
+## Resource-pack policy
 
-Mac deployment flags in the pinned native source set Apple Silicon to 13.0 and Intel to 11.0, confirmed in the earlier same-configuration Mach-O artifacts. The README/0.3.2 notes now state those distinct requirements, and packaging normalizes each thin app's global minimum from Godot's architecture-specific plist before signing. Final native checks and the archive inspector verify these metadata.
+Linux, Windows, original Mac ZIP and both final Mac DMGs contain the exact same PCK:
 
-## Linux ABI correction
+`a05b41191737bee0e2bc23de1441f848814796eb7ea60af91ef7dd591f933a88`
 
-Both the original stable editor and actual Linux release template reference nonweak GLIBC 2.38 functions despite the package minimum of 2.34. Those binaries are not publish candidates for this game release. A new [portable engine run 49146772670](https://github.com/yeager/godot-ng/actions/runs/49146772670) rebuilds the same runtime source on Ubuntu 22.04 and reuses only verified same-source Windows/macOS jobs. The workflow adds a maximum GLIBC 2.35 gate and source/job/provenance checks. Inspect the replacement archive and update declared dependencies to its actual minimum before committing the game lock. Earlier stable-editor tests remain scoped to source/API/visual behavior, not Linux portability.
+The isolated enumerator reviewed 2,587 resource paths and found zero forbidden source/private/key/config paths. Tests, tools, review documents, original family photos and Blender source are excluded. A separate actual synthetic PCK containing a forbidden Blender-source path was rejected. Only approved game artwork is shipped.
 
-## Required remaining evidence
+The portable native/FSR1/FSR2 and OpenGL city captures were inspected locally. Seventeen installer/runtime Python checks and all six translation catalogs (1,075 messages each) passed. Shared avenue contacts include 480 moving-route steps, full rounded-route/post clearance, stopped/released BMW/post fixtures and turn footprints. The wheel/timetable fixtures now advance independent trains or isolate timetable traffic; movement, signed wheel rotation, indicator/cancellation and collision assertions remain.
 
-- Reviewed and installed stable editor/templates, exact hashes/source identity and complete third-party notices.
-- Matched stable-engine scenarios and actual graphical city inspection.
-- Reviewed source diff/file list, staged and outgoing secret scans, committed source and main push.
-- Successful game package workflow: gameplay gate, tablet layouts, Windows installer startup, both mounted Mac app startups/signatures/architectures, Ubuntu 22.04 DEB/portable and Fedora RPM install/start checks.
-- Six final artifact checksums and content lists; identical cross-platform resource pack and forbidden/private/source-file audit.
-- English release notes/public release, then exact DEB/RPM copies and signed APT/RPM public indexes verified.
+## Published artifact hashes
 
-Known hardware limits remain explicit in the release notes: automated native startup is not Windows RTX gameplay, real HDR display, VRS quality/performance or Apple MetalFX validation.
+| File | SHA-256 |
+| --- | --- |
+| harbortown-0.3.2-linux-x86_64.tar.gz | `a1350021b6fe871943867afcee0a794f66f535c047468060f1368122464e5bda` |
+| harbortown-0.3.2-macOS-arm64.dmg | `9a83eaeef0da68fa62046ccdb41bfa1a07859585e8cce92bc192ac96ffe7aa3b` |
+| harbortown-0.3.2-macOS-x86_64.dmg | `6c3f8bc4932bb6e8edcb6849ceab9329a3755aa02e6c00b63c1ad1f49897bf13` |
+| harbortown-0.3.2-windows-x64.exe | `636a921bf12ff0c8b7402a2ed80e62337c62665cfc2aec8863ace3d90ad11482` |
+| harbortown-0.3.2-x86_64.deb | `07eabbd2109cf156b43a0243eedb94d9916521a5211fe938d1a6b4392313cdae` |
+| harbortown-0.3.2-x86_64.rpm | `5c59db7d57730e1542c3063a368b267670dc166915f7aebb6d58df302989e151` |
 
-## Final traffic integration gate
+## Repository mirrors
 
-The candidate additionally includes the previously verified shared avenue/standing-post/turn-footprint collision correction and unchanged-pose traffic guards. Dedicated moving-route, bumper/post stop-and-release, turn-body, emergency, queue, tram and scooter scenarios pass. Final full coverage is111scenarios on the installed portable stable engine. Its first pass identified timetable/wheel fixtures which froze independent city traffic or trains; those fixtures now isolate timetable traffic or advance trains alongside city cars. The wheel test still requires every city/boulevard vehicle to move and every pivot to follow signed travel; indicator/cancellation assertions remain. Final results and native package review pending.
+Exact official DEB/RPM copies are publicly mirrored under each repository's `harbortownrollabout-v0.3.2` release. Mirror-asset sizes and SHA-256 digests match the reviewed official files above.
+
+[Debian import 49161724957](https://github.com/yeager/debian-repo/actions/runs/49161724957) completed successfully. The canonical signed APT source exposes `harbortown 0.3.2+apt1`. An isolated APT cache verified the documented public-key fingerprint and signed metadata, found/downloaded the package, and executed its real configuration script under a temporary DPKG_ROOT. It downloaded the mirrored official DEB, verified the pinned checksum and installed all five reviewed game/runtime files byte-for-byte. Repeated configuration, fresh-profile headless startup, rooted removal and temporary-directory cleanup passed. System APT sources and the system package database were unchanged.
+
+[RPM import 49161727940](https://github.com/yeager/rpm-repo/actions/runs/49161727940) completed successfully. The actual public RPM metadata exposes harbortown 0.3.2-1 x86_64 with verified repomd/primary checksums, exact package checksum, mirrored URL and glibc 2.35 dependency. Native Fedora installation is covered above; no local DNF client was used.
+
+The automatic tag-push run 49161702005 completed successfully without replacing published assets. The six reviewed package files remain unchanged.
+
+## Remaining hardware limits
+
+Windows RTX 4060 city performance is not accepted as resolved. Real RTX DLSS quality/performance, HDR-display behavior, MetalFX and VRS-hardware acceptance remain open. No frame generation/ray reconstruction claim. Unverified native pair-cache/profiler experiments remain excluded.
+
+Raw logs, full member/path lists, SHA256SUMS, native installed-file hashes and JSON reviews are retained locally under ~/.cache/harbortown-tests/release-0.3.2-review/. All release notes are English.
+
+After public digest verification, redundant downloaded Windows/Mac/RPM/portable packages and Windows/Mac exports were removed (3638732601 bytes). The current DEB and Linux executable/PCK/runtime files remain for local installation/performance work; full review JSON, native logs, member lists and checksums remain. Exact removed artifacts remain public. Cache cleanup manifest: cache-cleanup.json. No source or original dirty worktree was deleted.
