@@ -472,14 +472,36 @@ func run() -> void:
 			var instances := 0
 			var surfaces := 0
 			var occupant_instances := 0
+			var rigid_opaque_instances := 0
+			var rigid_opaque_surfaces := 0
+			var occupants: Node3D = item.model.get_node_or_null("TrafficOccupants")
+			var moving_roots: Array[Node] = []
+			if occupants:
+				moving_roots.append(occupants)
+			for wheel: Node3D in item.wheels:
+				var steering_pivot := wheel.get_parent()
+				moving_roots.append(wheel if steering_pivot == item.model else steering_pivot)
 			for part: MeshInstance3D in item.model.find_children("*", "MeshInstance3D", true, false):
 				if part.mesh == null or not part.is_visible_in_tree():
 					continue
 				instances += 1
 				surfaces += part.mesh.get_surface_count()
-				if item.model.get_node_or_null("TrafficOccupants") and item.model.get_node("TrafficOccupants").is_ancestor_of(part):
+				if occupants and occupants.is_ancestor_of(part):
 					occupant_instances += 1
-			print("Traffic geometry | ", item.model.name, " | instances ", instances, " | surfaces ", surfaces, " | occupant instances ", occupant_instances)
+				if part.get_child_count() > 0 or part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or part.visibility_range_begin > 0.0 or part.visibility_range_end > 0.0:
+					continue
+				if moving_roots.any(func(branch: Node) -> bool: return branch == part or branch.is_ancestor_of(part)):
+					continue
+				var opaque := true
+				for index in part.mesh.get_surface_count():
+					var material := part.get_active_material(index)
+					if material is BaseMaterial3D and (material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or (material.uv1_triplanar and not material.uv1_world_triplanar) or (material.uv2_triplanar and not material.uv2_world_triplanar)) or material is ShaderMaterial:
+						opaque = false
+						break
+				if opaque:
+					rigid_opaque_instances += 1
+					rigid_opaque_surfaces += part.mesh.get_surface_count()
+			print("Traffic geometry | ", item.model.name, " | instances ", instances, " | surfaces ", surfaces, " | occupant instances ", occupant_instances, " | rigid opaque ", rigid_opaque_instances, " / ", rigid_opaque_surfaces)
 	var wheel_rotations := {}
 	var pedal_poses := {}
 	var start_positions: Array[Vector3] = []
