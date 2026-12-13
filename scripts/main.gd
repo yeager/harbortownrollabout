@@ -27384,7 +27384,7 @@ func _load_vehicle_model() -> void:
 	_find_light_meshes(vehicle_model)
 	_fit_player_blue_spills()
 	_update_emergency_lights()
-	if vehicle_index == 0 and "--experimental-ambulance-trim" in OS.get_cmdline_user_args():
+	if vehicle_index == 0:
 		preload("res://scripts/ambulance_trim_batch.gd").build(vehicle_model)
 
 func _finish_snowmobile_panels(model: Node3D) -> void:

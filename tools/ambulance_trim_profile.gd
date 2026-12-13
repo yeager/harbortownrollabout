@@ -42,10 +42,7 @@ func run() -> void:
 	await process_frame
 	var batch := game.vehicle_model.find_child("Ambulance fixed exterior trim", true, false) as MeshInstance3D
 	if not batch:
-		preload("res://scripts/ambulance_trim_batch.gd").build(game.vehicle_model)
-		batch = game.vehicle_model.find_child("Ambulance fixed exterior trim", true, false) as MeshInstance3D
-	if not batch:
-		printerr("No fixed trim batch was built")
+		printerr("Normal ambulance setup did not build the fixed trim batch")
 		quit(1)
 		return
 	var originals: Array[MeshInstance3D] = []
