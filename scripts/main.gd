@@ -19881,6 +19881,8 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	var is_bicycle := scene_path.ends_with("cyklist.glb")
 	if not is_bicycle and scene_path != VEHICLE_SCENES_ALL[PUCH_DAKOTA]:
 		_add_traffic_occupants(model, scene_path)
+	if scene_path == VEHICLE_SCENES_ALL[0]:
+		preload("res://scripts/ambulance_trim_batch.gd").build(model)
 	if not is_bicycle:
 		var beam_origins: Array[Vector3] = []
 		if is_bus:

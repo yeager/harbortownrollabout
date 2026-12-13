@@ -45,11 +45,26 @@ func run() -> void:
 		printerr("Normal ambulance setup did not build the fixed trim batch")
 		quit(1)
 		return
+	var traffic_model: Node3D = null
+	for item: Dictionary in game.traffic_data:
+		if String(item.model.scene_file_path).ends_with("/ambulance.glb"):
+			traffic_model = item.model
+			break
+	assert(traffic_model != null, "The normal route must include a traffic ambulance")
+	var traffic_batch := traffic_model.find_child("Ambulance fixed exterior trim", true, false) as MeshInstance3D
+	assert(traffic_batch != null and traffic_batch.mesh.get_surface_count() == batch.mesh.get_surface_count(),
+		"Normal traffic ambulance must use the same fixed trim grouping")
+	assert(preload("res://scripts/ambulance_trim_batch.gd").build(traffic_model) == 0)
 	var originals: Array[MeshInstance3D] = []
 	for child in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
 		if child is MeshInstance3D and child.layers == 0:
 			originals.append(child)
 	print("TRIM original nodes ",originals.size()," replacement surfaces ",batch.mesh.get_surface_count())
+	var traffic_originals: Array[MeshInstance3D] = []
+	for child in traffic_model.find_children("*", "MeshInstance3D", true, false):
+		if child is MeshInstance3D and child.layers == 0:
+			traffic_originals.append(child)
+	assert(traffic_originals.size() == originals.size())
 	if paired_drive:
 		if not await profile_drive(game, batch, originals):
 			quit(1)
@@ -70,6 +85,23 @@ func run() -> void:
 					await RenderingServer.frame_post_draw
 				print(view," ",state," draws ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 				assert(root.get_texture().get_image().save_png(output.path_join(view+"-"+state+".png")) == OK)
+		game.day_phase = .18
+		game._update_daylight(0)
+		var traffic_actor: Node3D = traffic_model.get_parent()
+		game.camera.global_position = traffic_actor.to_global(Vector3(4.5, 2.6, -6.5))
+		game.camera.look_at(traffic_actor.to_global(Vector3(0, 1.3, 0)))
+		for state in ["separate", "batched"]:
+			traffic_batch.layers = 1 if state == "batched" else 0
+			for part in traffic_originals:
+				part.layers = 0 if state == "batched" else 1
+			for frame in 20:
+				await process_frame
+				await RenderingServer.frame_post_draw
+			print("traffic-front ",state," draws ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			assert(root.get_texture().get_image().save_png(output.path_join("traffic-front-"+state+".png")) == OK)
+		traffic_batch.layers = 1
+		for part in traffic_originals:
+			part.layers = 0
 	for muddy in game.muddy_parts:
 		assert(not originals.has(muddy.part))
 	game.calm_mode = false
