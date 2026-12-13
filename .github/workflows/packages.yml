@@ -12,6 +12,10 @@ on:
         description: Build a numbered draft from this ref; must match project.godot
         type: string
         default: ""
+      export_run:
+        description: Reuse successful exports after verifying identical game source (workflow-only changes allowed)
+        type: string
+        default: ""
       review_draft:
         description: Leave the preview draft open for package review
         type: boolean
@@ -40,6 +44,9 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
   export:
+    permissions:
+      contents: read
+      actions: read
     needs: release-state
     if: needs.release-state.outputs.skip != 'true'
     runs-on: ubuntu-24.04
@@ -85,7 +92,40 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Verify and reuse previously tested exports
+        if: inputs.export_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPORT_RUN: ${{ inputs.export_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPORT_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EXPORT_RUN" > "$RUNNER_TEMP/export-source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EXPORT_RUN/jobs?filter=latest&per_page=100" > "$RUNNER_TEMP/export-source-jobs.json"
+          python3 - <<'PYREUSE'
+          import json, os, pathlib, subprocess
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          run = json.loads((root / 'export-source-run.json').read_text())
+          assert run['repository']['full_name'] == os.environ['GITHUB_REPOSITORY']
+          assert run['head_repository']['full_name'] == os.environ['GITHUB_REPOSITORY']
+          assert run['path'] == '.github/workflows/packages.yml'
+          assert run['status'] == 'completed'
+          page = json.loads((root / 'export-source-jobs.json').read_text())
+          jobs = page['jobs']
+          assert len(jobs) == page['total_count'], 'Incomplete job provenance'
+          exports = [job for job in jobs if job['name'] == 'export']
+          assert len(exports) == 1 and exports[0]['conclusion'] == 'success'
+          source = run['head_sha']
+          assert len(source) == 40 and all(c in '0123456789abcdef' for c in source)
+          subprocess.run(['git', 'fetch', '--depth=1', 'origin', source], check=True)
+          changed = subprocess.check_output(['git', 'diff', '--name-only', source, 'HEAD'], text=True).splitlines()
+          assert all(path == '.github/workflows/packages.yml' for path in changed), changed
+          print('Verified successful exports and identical game source:', source, '->', os.environ['GITHUB_SHA'])
+          PYREUSE
+          gh run download "$EXPORT_RUN" -R "$GITHUB_REPOSITORY" -n exports -D export
       - name: Install pinned Harbortown engine and matching templates
+        if: inputs.export_run == ''
         shell: bash
         run: |
           python3 tools/install_godot_engine.py --cache-dir "$RUNNER_TEMP/engine-cache" --engine-root "$RUNNER_TEMP/engine" --bin-dir "$RUNNER_TEMP/engine-bin" --command-name godot > "$RUNNER_TEMP/engine-install.json"
@@ -94,12 +134,16 @@ jobs:
           templates=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["templates"])' "$RUNNER_TEMP/engine-install.json")
           echo "GODOT_EXPORT_TEMPLATES=$templates" >> "$GITHUB_ENV"
       - name: Import game
+        if: inputs.export_run == ''
         run: godot --headless --editor --import
       - name: Check scenario runner
+        if: inputs.export_run == ''
         run: python3 -m unittest discover -s tests -p test_scenario_runner.py
       - name: Check engine installer
+        if: inputs.export_run == ''
         run: python3 -m unittest tests.test_engine_installer tests.test_dlss_runtime tests.test_windows_runtime
       - name: Check gameplay scenarios before export
+        if: inputs.export_run == ''
         timeout-minutes: 45
         shell: bash
         run: |
@@ -162,6 +206,7 @@ jobs:
           done
           exit "$result"
       - name: Check tablet layouts before export
+        if: inputs.export_run == ''
         timeout-minutes: 3
         shell: bash
         run: |
@@ -176,6 +221,7 @@ jobs:
             if grep -E '^(SCRIPT )?ERROR:' "$XDG_DATA_HOME/result.log"; then exit 1; fi
           done
       - name: Export all platforms
+        if: inputs.export_run == ''
         shell: bash
         run: |
           mkdir -p export/{linux,windows,mac}
@@ -193,6 +239,7 @@ jobs:
           grep -Fx 'Harbortown speedometer needle ready.' "$RUNNER_TEMP/game-startup.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/game-startup.log"; then exit 1; fi
       - name: Check the exported Linux game with graphics in Steam Deck mode
+        if: inputs.export_run == ''
         timeout-minutes: 3
         shell: bash
         run: |
@@ -350,7 +397,9 @@ jobs:
           printf 'Verified macOS minimum for %s: %s\n' "$arch" "$minimum"
           test -s "$app/Contents/Resources/$name.pck"
           original_pack="$RUNNER_TEMP/mac-export-$arch.pck"
-          unzip -p export/mac/harbortown.zip '*/Contents/Resources/harbortown.pck' > "$original_pack"
+          pack_member=$(zipinfo -1 export/mac/harbortown.zip | grep -E '^[^/]+[.]app/Contents/Resources/[^/]+[.]pck$')
+          test "$(printf '%s\n' "$pack_member" | wc -l | tr -d ' ')" = 1
+          unzip -p export/mac/harbortown.zip "$pack_member" > "$original_pack"
           test -s "$original_pack"
           cmp "$original_pack" "$app/Contents/Resources/$name.pck"
           shasum -a 256 "$app/Contents/Resources/$name.pck"
