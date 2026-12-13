@@ -42,6 +42,7 @@ extends SceneTree
 ## Use --near-traffic-beams or --default-traffic-beams to select the corresponding road headlight setting.
 ## Use --short-tree-detail to switch street trees to cards at 24 m.
 ## Use --short-cabin-view to limit traffic occupants to 40 m in the benchmark.
+## Use --report-traffic-geometry to list mesh instances and surfaces by traffic model.
 ## Use --short-parking-view to limit parked vehicle meshes to 80 m.
 ## Use --hide-parked-models to isolate parked vehicle rendering while retaining collision.
 ## Use --no-parked-shadows to isolate the shadows cast by parked vehicle geometry.
@@ -466,6 +467,19 @@ func run() -> void:
 	var hide_traffic_models := "--hide-traffic-models" in options
 	var traffic_lod := "--traffic-lod" in options
 	var batch_traffic := "--batch-traffic" in options
+	if "--report-traffic-geometry" in options:
+		for item in game.traffic_data:
+			var instances := 0
+			var surfaces := 0
+			var occupant_instances := 0
+			for part: MeshInstance3D in item.model.find_children("*", "MeshInstance3D", true, false):
+				if part.mesh == null or not part.is_visible_in_tree():
+					continue
+				instances += 1
+				surfaces += part.mesh.get_surface_count()
+				if item.model.get_node_or_null("TrafficOccupants") and item.model.get_node("TrafficOccupants").is_ancestor_of(part):
+					occupant_instances += 1
+			print("Traffic geometry | ", item.model.name, " | instances ", instances, " | surfaces ", surfaces, " | occupant instances ", occupant_instances)
 	var wheel_rotations := {}
 	var pedal_poses := {}
 	var start_positions: Array[Vector3] = []
