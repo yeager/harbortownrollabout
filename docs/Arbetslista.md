@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Återanvänd exakt identisk importerad hårdvarugeometri på betongbilarnas chassin och instansiera den under varje ursprunglig förälder. Två byggplatsbilar grupperar vardera 244 delar i 47 grupper; dag-/nattbilder matchar i praktiken och närbilden får 626–728 färre ritanrop samt 43 000–52 000 färre trianglar. Medianbildtiden är inte säkert förbättrad och Windows/RTX återstår. Byggplats, betonguppdrag, förare och instansprov passerade. [Granskning](test-reviews/mixer-hardware-instancing-20261214.md).
+
 - [x] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. 147 fasta delar per bil blev två ritytor; den hållna vyn fick omkring 400 färre ritanrop men 50 000 fler trianglar. Fyra parade block gav ingen stabil medianvinst, så försökskoden togs bort. [Granskning](test-reviews/construction-render-cost-20261214.md#mixer-fixed-chassis-batch-trial).
 
 - [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen finns i utvecklingskoden efter 0.3.4 och behöver en framtida release. [Granskning](test-reviews/performance-capture-settings-20261214.md).

@@ -226,6 +226,14 @@ func build(city: Node3D, with_occupants := true) -> void:
 		Color("#99958b"), false, chute)
 	falling_concrete = city._make_box("Concrete falling into formwork", Vector3(.17,1,.19),
 		Vector3.ZERO, Color("#99958b"), false, self)
+	if is_inside_tree():
+		_prepare_hardware_instances()
+	else:
+		_prepare_hardware_instances.call_deferred()
+
+func _prepare_hardware_instances() -> void:
+	if is_inside_tree():
+		set_meta("hardware_instance_counts", preload("res://scripts/mixer_hardware_instances.gd").build(self))
 
 func _build_discharge_trough(city: Node3D) -> void:
 	# A folded return along each rim stiffens the formed steel trough.

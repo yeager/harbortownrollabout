@@ -4,12 +4,15 @@ extends RefCounted
 const SOURCES_META := &"static_detail_sources"
 const PREPARED_META := &"static_details_prepared"
 
-static func build(root: Node3D) -> Vector2i:
+static func build(root: Node3D, allowed_finishes: Array = []) -> Vector2i:
 	if not root.is_inside_tree() or root.has_meta(PREPARED_META):
 		return Vector2i.ZERO
 	var groups := {}
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if not _eligible(part):
+			continue
+		if not allowed_finishes.is_empty() \
+				and not String(part.get_active_material(0).resource_name) in allowed_finishes:
 			continue
 		var parent := part.get_parent() as Node3D
 		if parent == null or not parent.global_basis.is_conformal():
