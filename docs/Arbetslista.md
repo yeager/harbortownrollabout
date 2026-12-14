@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova exakt geometriåteranvändning på rörliga trafikmodellers fasta metallbeslag utan att ändra spelet. A-traktor, ambulans och brandbil gav 128/107/68 instansbara delar, men i den vanliga översiktsvyn sparades bara 48 ritanrop eftersom de flesta var utanför vyn. A-traktorns närbild sparade 182 ritanrop men ingen säker bildtidsvinst. Försöket aktiverades inte; prioritera större stadsrötter. [Granskning](test-reviews/traffic-hardware-instancing-screen-20261214.md).
+
 - [x] Återanvänd exakt identisk importerad hårdvarugeometri på betongbilarnas chassin och instansiera den under varje ursprunglig förälder. Två byggplatsbilar grupperar vardera 244 delar i 47 grupper; dag-/nattbilder matchar i praktiken och närbilden får 626–728 färre ritanrop samt 43 000–52 000 färre trianglar. Medianbildtiden är inte säkert förbättrad och Windows/RTX återstår. Byggplats, betonguppdrag, förare och instansprov passerade. [Granskning](test-reviews/mixer-hardware-instancing-20261214.md).
 
 - [x] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. 147 fasta delar per bil blev två ritytor; den hållna vyn fick omkring 400 färre ritanrop men 50 000 fler trianglar. Fyra parade block gav ingen stabil medianvinst, så försökskoden togs bort. [Granskning](test-reviews/construction-render-cost-20261214.md#mixer-fixed-chassis-batch-trial).

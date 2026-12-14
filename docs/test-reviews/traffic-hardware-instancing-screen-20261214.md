@@ -1,0 +1,7 @@
+# Traffic hardware instancing screen — 2026-12-14
+
+Godot NG 4.8 stable1, OpenGL Compatibility, local Radeon Renoir. A cache-only probe compared exact imported mesh arrays, native LODs, surface format, material and parent for opaque graphite and brushed-metal parts of three moving traffic models. It found 128 sources / 37 instance groups in the A-tractor, 107 / 25 in the ambulance, and 68 / 20 in the fire engine. No game code or default changed.
+
+A held 1280 × 800 A-tractor view changed from 6,309 to 6,127 draw calls and 2,771,066 to 2,760,846 rendered primitives. Visual inspection found the car intact; the full-image pixel difference includes moving foliage. Four original/batched/batched/original 60-frame medians were 16.298/16.082/16.599/18.099 ms, so the timing is inconclusive.
+
+In the ordinary fuel-station overview, batching all three models changed only 15,086 to 15,038 draw calls and 1,261,142 to 1,260,676 primitives. The paired screenshots were byte-identical because most affected parts were culled in that view. This is too little evidence for a useful normal-driving frame-rate gain, so the traffic experiment was not activated. The next candidate should address larger fixed city roots or a measured hotspot. Cache-only probes, images and logs: `~/.cache/harbortown-tests/{traffic-repeat-*,traffic-hardware-*,atractor-hardware-*}` and `/tmp/{traffic-repeat-*,traffic-hardware-*,atractor-hardware-*}.log`.
