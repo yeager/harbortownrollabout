@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova samritning av villakvarterets fasta detaljer. Ett parat spelvyprov gav pixelidentiska bilder och 3 035→2 519 ritanrop men ingen säker förbättring av bildtiden; försöket togs bort ur standardkoden. [Mätning](test-reviews/villa-static-instancing-20261214.md).
+
 - [x] Samla fasta trafiksignaldetaljer per stolpe i OpenGL utan att slå ihop blinkande lampor eller nedkörbara stolpar. 1 928 delar blev 642 instansgrupper. Två körsträckor gav färre ritanrop och lägre lokal median, medan Windows/RTX fortfarande återstår. Spårvägssignaler, stolpskador och korsningsköer passerade. [Granskning](test-reviews/street-signal-instancing-20261214.md).
 
 - [x] Jämför 24 m och 12 m solskuggor under samma byggplatskörning. Båda 120-bildersprov hade samma rutt och trafik; färre ritanrop gav ingen säker förbättring av bildtidens median eller 95:e percentil. Behåll nuvarande standard. [Granskning](test-reviews/near-sun-shadow-drive-20261214.md).
