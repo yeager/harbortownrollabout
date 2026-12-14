@@ -341,6 +341,20 @@ func run() -> void:
 		assert(quality.adaptive_shadow_step == 0 and quality.adaptive_view_step == 1)
 		quality.apply_sun_shadows(game.city_sun, .75)
 		check_minimum_adaptive_shadows(game)
+		set_choice(grid, "render_scale", 85)
+		# Lose one shadow level by day, then resolution after nightfall.
+		for frame in 24:
+			quality.update_adaptive_resolution(root, .125, true)
+		assert(quality.adaptive_shadow_step == 1)
+		for frame in 24:
+			quality.update_adaptive_resolution(root, .125, true, 0.0, .75)
+		assert(is_equal_approx(root.scaling_3d_scale, .75))
+		for frame in 12 * 32:
+			quality.update_adaptive_resolution(root, .03125, true, 0.0, .75)
+		assert(is_equal_approx(root.scaling_3d_scale, .85) and quality.adaptive_shadow_step == 1)
+		for frame in 24:
+			quality.update_adaptive_resolution(root, .125, true, 0.0, .75)
+		assert(is_equal_approx(root.scaling_3d_scale, .75) and quality.adaptive_shadow_step == 1)
 		set_choice(grid, "adaptive_resolution", 0)
 	set_choice(grid, "sun_shadows", quality.SUN_SHADOWS_SHORT)
 	set_choice(grid, "render_scale", 50)

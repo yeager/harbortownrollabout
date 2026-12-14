@@ -247,8 +247,10 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		elif can_shorten_view and next_range >= 130.0:
 			view_step += 1
 	elif high_windows >= recovery_windows:
-		# Restore sharpness before bringing back distant model detail.
-		if lower_detail and current < base and not is_equal_approx(current, base):
+		# Daytime shadow reductions have no visible effect at full night.
+		# Restore sharpness before trying to relax the daytime limit.
+		var shadows_at_floor := shadow_step > 0 and _night_shadow_mix(night) >= 1.0
+		if (lower_detail or shadows_at_floor) and current < base and not is_equal_approx(current, base):
 			next = minf(base, current + ADAPTIVE_STEP)
 		elif lower_detail:
 			lower_detail = false
