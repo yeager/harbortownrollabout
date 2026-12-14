@@ -34002,7 +34002,8 @@ func _load_preferences() -> void:
 	graphics_quality.apply_viewport(get_window())
 	graphics_quality.apply_lighting(city_sun, city_env)
 	var use_lighter_graphics := OS.has_feature("windows") or OS.get_environment("SteamDeck") == "1"
-	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", not use_lighter_graphics) == true
+	var default_streetlamp_shadows := not use_lighter_graphics and graphics_quality.renderer != "gl_compatibility"
+	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", default_streetlamp_shadows) == true
 	limit_parked_vehicle_view = config.get_value("graphics", "limit_parked_vehicle_view", use_lighter_graphics) == true
 	limit_parked_vehicle_shadows = config.get_value("graphics", "limit_parked_vehicle_shadows", false) == true
 	if not loaded:

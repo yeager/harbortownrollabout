@@ -39,6 +39,10 @@ func run() -> void:
 	assert(root.use_occlusion_culling == desktop_compatibility_default)
 	if desktop_compatibility_default:
 		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 22)
+	if quality.renderer == "gl_compatibility":
+		assert(not game.streetlamp_shadows)
+		for lamp: SpotLight3D in game.shadow_streetlamps:
+			assert(not lamp.shadow_enabled)
 	var grid: GridContainer = game.find_child("GraphicsQuality", true, false)
 	assert(is_instance_valid(grid) and grid.get_node_or_null("msaa") != null)
 	set_choice(grid, "render_scale", 75)
@@ -87,6 +91,10 @@ func run() -> void:
 	assert(dipped.distance_fade_begin == 32.0 and dipped.distance_fade_length == 14.0)
 	var lamp_shadows: CheckButton = game.find_child("StreetlampShadows", true, false)
 	lamp_shadows.button_pressed = true
+	assert(game.streetlamp_shadows)
+	for lamp: SpotLight3D in game.shadow_streetlamps:
+		assert(lamp.shadow_enabled)
+	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "streetlamp_shadows") == true)
 	var parking_shadows: CheckButton = game.find_child("LimitParkedVehicleShadows", true, false)
 	assert(not parking_shadows.button_pressed)
 	var parked: Node3D = game.parked_cars[game.WHEEL_LOADER]
