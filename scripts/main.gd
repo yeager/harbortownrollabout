@@ -1239,6 +1239,7 @@ var player_roof_spills: Array[OmniLight3D] = []
 var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 var tree_count := 0
 var traffic_data: Array[Dictionary] = []
+var culled_traffic_models: Dictionary[Node3D, bool] = {}
 const SETTINGS_PATH := L10n.SETTINGS_PATH
 var language_preference := ""
 var radio_track_gain_db := -10.0
@@ -2045,6 +2046,7 @@ func _process(delta: float) -> void:
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
 	_update_camera_height_input(delta)
 	_update_camera(delta)
+	_update_traffic_render_distance()
 	parked_geometry_lod.update(camera.global_position)
 	if limit_parked_vehicle_view:
 		_update_parked_render_distance(delta)
@@ -28777,6 +28779,24 @@ func _build_target_marker() -> void:
 	label.position.y = 2.1
 	label.modulate = Color("#f4ffe9")
 	mission_marker.add_child(label)
+
+func _update_traffic_render_distance() -> void:
+	# A moving model outside the camera range still updates every render instance.
+	# Keep its actor, route and collision footprint active while skipping that work.
+	var viewpoint := camera.global_position
+	for item: Dictionary in traffic_data:
+		var model: Node3D = item.model
+		var reach := Vector2(float(item.width), float(item.length)).length()
+		var show_distance := camera.far + maxf(20.0, reach + 10.0)
+		var hidden_distance := show_distance + 10.0
+		var distance_squared := viewpoint.distance_squared_to(item.actor.global_position)
+		if culled_traffic_models.has(model):
+			if distance_squared < show_distance * show_distance:
+				model.show()
+				culled_traffic_models.erase(model)
+		elif model.visible and distance_squared > hidden_distance * hidden_distance:
+			model.hide()
+			culled_traffic_models[model] = true
 
 func _update_parked_render_distance(delta := -1.0) -> void:
 	var full_view := long_view_distance or not limit_parked_vehicle_view
