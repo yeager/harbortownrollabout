@@ -8,7 +8,8 @@ extends SceneTree
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
 ## Add --private-shopping-materials with --shopping-center to compare separate factory finishes.
-## Use --no-lamp-shadows to suppress lamp shadows, and --long-view to extend the camera range.
+## Use --lamp-shadows or --no-lamp-shadows to compare cast shadows independently of the platform default.
+## Use --long-view to extend the camera range.
 ## Use --near-lamp-shadows to cut off lamp shadows at 12 m while leaving the lights on.
 ## Use --no-streetlamp-beams to suppress streetlamp illumination while retaining the emissive lenses.
 ## Use --no-sun-shadows to isolate directional shadow cost.
@@ -100,6 +101,10 @@ func run() -> void:
 	var options := OS.get_cmdline_user_args()
 	if "--building-occluders" in options and "--no-building-occluders" in options:
 		printerr("Select only one building occlusion override.")
+		quit(2)
+		return
+	if "--lamp-shadows" in options and ("--no-lamp-shadows" in options or "--no-streetlamp-beams" in options):
+		printerr("Use --lamp-shadows only with active streetlamps and without --no-lamp-shadows.")
 		quit(2)
 		return
 	var drive := "--drive" in options
@@ -357,7 +362,7 @@ func run() -> void:
 		for lamp in game.street_lights:
 			lamp.hide()
 		game.street_lights.clear()
-	var lamp_shadows: bool = lamp_beams and game.streetlamp_shadows and "--no-lamp-shadows" not in options
+	var lamp_shadows: bool = lamp_beams and (game.streetlamp_shadows or "--lamp-shadows" in options) and "--no-lamp-shadows" not in options
 	for lamp: SpotLight3D in game.shadow_streetlamps:
 		lamp.shadow_enabled = lamp_shadows
 		if "--near-lamp-shadows" in options:
