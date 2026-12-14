@@ -49,6 +49,8 @@ Original dirty worktrees/indexes were preserved. Authoritative release checkout:
 
 ## Release builds
 
+- CI package builds must remain GitHub release drafts. Do not publish a release or mirror it into public package repositories unless the user explicitly asks for publication. The user reaffirmed this after the 0.3.5 draft was built on 2026-12-14.
+
 - Write all release notes in English, including drafts and package-only releases.
 
 - Build the full set of release packages together when the user explicitly asks for a release. Tablet support is requested for iPad and Android tablets only.

@@ -16,10 +16,6 @@ on:
         description: Reuse successful exports after verifying identical game source (workflow-only changes allowed)
         type: string
         default: ""
-      review_draft:
-        description: Leave the preview draft open for package review
-        type: boolean
-        default: false
 permissions:
   contents: read
 jobs:
@@ -429,7 +425,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.export.outputs.tag }}
-      REVIEW_DRAFT: ${{ github.ref_type == 'tag' || inputs.existing_tag != '' || inputs.release_version != '' || inputs.review_draft }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -464,6 +459,4 @@ jobs:
             gh release create "$TAG" --draft --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes-file "$RUNNER_TEMP/harbortown-release-notes.md" "${args[@]}"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*
-          if [[ "$REVIEW_DRAFT" != true ]]; then
-            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
-          fi
+          echo "Packages uploaded to a draft. Publishing requires a separate explicit request."
