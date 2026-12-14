@@ -1,12 +1,14 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Kartlägg spårvägsrotens faktiska renderkostnad i en hållen spelvy. Två aktiva fullängdståg har 1 412 nätdelar vardera och bidrar med cirka 360–380 ritanrop var i vyn. Räls och väg är redan delvis uppdelade i geografiska chunkar, och kontaktledningen är instansierad. Växlande tågvisa döljprov gav för stor bildtidsvariation för att motivera ändrad standard; nästa steg är material-/ytrevision under verklig körning. [Mätning](test-reviews/tram-root-render-screen-20261214.md).
+
 - [x] Prova exakt geometriåteranvändning på rörliga trafikmodellers fasta metallbeslag utan att ändra spelet. A-traktor, ambulans och brandbil gav 128/107/68 instansbara delar, men i den vanliga översiktsvyn sparades bara 48 ritanrop eftersom de flesta var utanför vyn. A-traktorns närbild sparade 182 ritanrop men ingen säker bildtidsvinst. Försöket aktiverades inte; prioritera större stadsrötter. [Granskning](test-reviews/traffic-hardware-instancing-screen-20261214.md).
 
 - [x] Återanvänd exakt identisk importerad hårdvarugeometri på betongbilarnas chassin och instansiera den under varje ursprunglig förälder. Två byggplatsbilar grupperar vardera 244 delar i 47 grupper; dag-/nattbilder matchar i praktiken och närbilden får 626–728 färre ritanrop samt 43 000–52 000 färre trianglar. Medianbildtiden är inte säkert förbättrad och Windows/RTX återstår. Byggplats, betonguppdrag, förare och instansprov passerade. [Granskning](test-reviews/mixer-hardware-instancing-20261214.md).
 
 - [x] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. 147 fasta delar per bil blev två ritytor; den hållna vyn fick omkring 400 färre ritanrop men 50 000 fler trianglar. Fyra parade block gav ingen stabil medianvinst, så försökskoden togs bort. [Granskning](test-reviews/construction-render-cost-20261214.md#mixer-fixed-chassis-batch-trial).
 
-- [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen ingår i 0.3.5. [Granskning](test-reviews/performance-capture-settings-20261214.md).
+- [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen ingår i det opublicerade 0.3.5-byggutkastet. [Granskning](test-reviews/performance-capture-settings-20261214.md).
 
 - [x] Jämför nuvarande Compatibility/OpenGL och Forward+/Vulkan på samma 120-bilders körsträcka efter 0.3.4. Båda fick samma rutt- och trafikchecksumma, men två OpenGL-körningar spred sig 51,84–65,10 ms i median; Vulkan gav 56,56 ms i ett prov och har andra skymnings-/ritvägsvillkor. Ingen standard ändrad. [Granskning](test-reviews/current-renderer-drive-20261214.md).
 
