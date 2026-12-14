@@ -2,7 +2,7 @@
 
 Usage: python3 tools/run_godot_scenario.py --timeout 840 -- godot --headless
        --script res://tests/example.gd
-Output is streamed unchanged; the fresh save directory is retained for diagnosis.
+The save directory is retained for diagnosis. Successful runs discard shader caches.
 The Linux gameplay job uses this launcher; native Windows package checks are separate.
 """
 import argparse
@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import selectors
+import shutil
 import signal
 import subprocess
 import sys
@@ -125,6 +126,15 @@ def run(command, timeout):
     if error_seen:
         return 1
     code = process.returncode
+    if code == 0:
+        # Each run gets a new profile, so future runs cannot reuse this cache.
+        profile = Path(data).absolute()
+        for cache_dir in profile.glob("godot/app_userdata/*/shader_cache"):
+            try:
+                if cache_dir.resolve() == cache_dir and cache_dir.is_dir():
+                    shutil.rmtree(cache_dir)
+            except OSError as exc:
+                print(f"Could not remove scenario shader cache: {exc}", file=sys.stderr)
     return code if code >= 0 else 128 - code
 
 

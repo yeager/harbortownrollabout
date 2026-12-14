@@ -35,6 +35,29 @@ class ScenarioRunnerTests(unittest.TestCase):
         self.assertNotEqual(a, b)
         self.assertEqual(Path(a).parent, Path(self.directory.name))
 
+    def test_only_successful_private_shader_cache_is_removed(self):
+        source = """
+import os
+from pathlib import Path
+data = Path(os.environ["XDG_DATA_HOME"])
+app = data / "godot/app_userdata/Game"
+cache = app / "shader_cache"
+cache.mkdir(parents=True)
+(cache / "shader.cache").touch()
+(app / "save.cfg").touch()
+(app.parent / "Linked").symlink_to(data.parent)
+print(app)
+"""
+        shared = Path(self.directory.name) / "shader_cache"
+        shared.mkdir()
+        for status in (0, 3):
+            result = self.execute(source + f"raise SystemExit({status})")
+            self.assertEqual(result.returncode, status, result.stderr)
+            app = Path(result.stdout.splitlines()[-1])
+            self.assertTrue((app / "save.cfg").exists())
+            self.assertTrue(shared.exists())
+            self.assertEqual((app / "shader_cache/shader.cache").exists(), status != 0)
+
     def test_logged_error_cannot_exit_green(self):
         result = self.execute("print('ERROR: failed to load scene')")
         self.assertEqual(result.returncode, 1, result.stdout)

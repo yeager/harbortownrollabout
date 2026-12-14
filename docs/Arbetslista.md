@@ -1,5 +1,13 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Rensa shadercache efter lyckade isolerade testkörningar. Tio tester passerade inklusive sparfiler, misslyckade körningar och länkade kataloger. Engångsrensningen av äldre testprofiler frigjorde 32 988 533 114 byte.
+
+- [x] Spåra filanrop i Godot NG a1e61e917. Två starter med tom cache gav vardera 201 skrivomgångar och 221 020 688 byte för 63 filer. Bara andra körningen hade fokus. Bild 22 tog 1 035 ms, varav cirka 965 ms i cachefilanrop enligt tidsstämplar räknade bakåt från CSV-filen. Spårningen medför extra kostnad. Orsaken till det äldre stoppet på sju sekunder är fortfarande okänd.
+
+- [x] Isolera Godots shadercache med oförändrad Mesa-inställning. I Godot NG a1e61e917 anropar _initialize_version funktionen _save_to_cache direkt efter kompilering (drivers/gles3/shader_gles3.cpp, rader 646–731). Två nya profiler skapade samma 63 sökvägar och totalt 72 011 869 byte vardera. Vid 120 fokuserade nattbilder med identisk spelar- och trafikbana gav tmpfs median/p95/max 42,94/50,05/70,06 ms och disk 46,89/60,82/75,08 ms. Båda hade längst bildtid vid bild 22. Ingen reproduktion av sjusekundersstoppet. Mät separat tid för programhämtning och filskrivning innan en motorändring väljs.
+
+- [x] Jämför tom och förifylld Godot-cache på Radeon i Compatibility. Samma rutt och trafik i 120 fokuserade nattbilder, 100 m sikt, 50 % skala och 1 px detaljtröskel. Tom cache gav max 7 155 ms på bild 96. Med tom Godot-cache och separat Mesa-cache i tmpfs blev max 105 ms. I båda fallen fick 12 shaderfiler tidsstämplar fördelade över samma 10 bildintervall, uppskattade bakåt från CSV-filens skrivtid. Med 63 återanvända Godot-filer blev medianen 42,03 ms och max 52,03 ms utan omskrivningar. Diskbelastningen varierade och en filsökning överlappade det sista provet. Sambandet behöver isoleras i Godot NG.
+
 - [x] Lägg till render_server_span_ms i spelloggen. Fönsterprov med omstart av inspelningen gav fyra kompletta rader med 37 kolumner. Fönstret saknade fokus så provet används endast för formatkontroll. Analysverktyget läste också äldre loggar och visade 607,122 ms för bild 60 i nattprovet.
 
 - [x] Jämför modelldetalj vid 50 % upplösning, 100 m sikt och 12 m skuggor på Radeon. Samma 120 fokuserade nattbilder och rutt. Vid 1 px blev median/p95 39,72/88,59 ms och vid 4 px 43,91/52,17 ms. Bild 60 vid 1 px tog 620,70 ms varav 607,12 ms mellan renderingssignalerna. Orsaken är okänd. Ingen ändrad detaljgräns.
