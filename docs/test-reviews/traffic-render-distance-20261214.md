@@ -6,4 +6,8 @@ In a same-process ABBA held-scene comparison on the local Radeon, three moving m
 
 A graphical 960×600 original/culling pair was pixel identical. The distance transition test confirmed that models keep moving while hidden, return as the camera approaches, and stay visible with a longer camera range. Normal daytime driving covered 4.86 m in 120 focused frames; up to five distant traffic models were hidden, all beyond the camera margin. The resulting screenshot was reviewed in Godot. `traffic_turn_indicators`, `junction_queue` and `traffic_network_contacts` passed with fresh user data. The editor import also passed.
 
-The broad performance target remains open: GPU time, night driving and RTX 4060/Windows still need measurement.
+The broad performance target remains open: GPU time and RTX 4060/Windows still need measurement, and night driving needs a paired performance comparison.
+
+## Night driving follow-up
+
+The same 120-frame route was repeated in the forced night setting with fresh user data. It travelled the same 4.86 m, hid at most five traffic models, and exited normally. Its local Radeon median was 54.006 ms and 95th percentile 68.143 ms. The captured frame shows the near ambulance, road and nearby lights present; no missing near traffic model was seen. This separate night run is a functional and visual check, not an A/B performance measurement, so it does not establish a night-time speedup. RTX 4060/Windows remains untested.
