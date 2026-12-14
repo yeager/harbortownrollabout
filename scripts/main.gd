@@ -1727,7 +1727,7 @@ func _process(delta: float) -> void:
 		if previous_view_step != graphics_quality.adaptive_view_step:
 			camera.far = _camera_view_distance()
 		if previous_shadow_step != graphics_quality.adaptive_shadow_step:
-			graphics_quality.apply_sun_shadows(city_sun)
+			graphics_quality.apply_sun_shadows(city_sun, last_night)
 	if mode == "playing" and not paused:
 		_advance_workshop_shutters(delta)
 	if mode == "playing" and not paused and crash_tow_left > 0.0:
@@ -5066,7 +5066,7 @@ func _build_world() -> void:
 	sun.shadow_reverse_cull_face = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
-	graphics_quality.apply_lighting(city_sun, city_env)
+	graphics_quality.apply_lighting(city_sun, city_env, last_night)
 	var fill := OmniLight3D.new()
 	city_fill = fill
 	fill.position = Vector3(0, 10, 0)
@@ -15412,6 +15412,8 @@ func _update_daylight(delta: float) -> void:
 		return
 	var previous_night := last_night
 	last_night = night
+	if graphics_quality.renderer == "gl_compatibility" and graphics_quality.values.get("sun_shadows", graphics_quality.DEFAULT) == graphics_quality.DEFAULT:
+		graphics_quality.apply_sun_shadows(city_sun, night)
 	if lights_on or police_boat_lights_on:
 		_update_emergency_lights()
 	if library_glazing:
@@ -33825,7 +33827,7 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 				_apply_traffic_headlight_range()
 			camera.far = _camera_view_distance()
 			graphics_quality.apply_viewport(get_window())
-			graphics_quality.apply_lighting(city_sun, city_env)
+			graphics_quality.apply_lighting(city_sun, city_env, last_night)
 			_save_preferences()
 		)
 	if graphics_quality.supports("hdr_output"):
@@ -33880,7 +33882,7 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		for choice in controls:
 			choice.select(maxi(0, choice.get_item_index(graphics_quality.values.get(String(choice.name), 999))))
 		graphics_quality.apply_viewport(get_window())
-		graphics_quality.apply_lighting(city_sun, city_env)
+		graphics_quality.apply_lighting(city_sun, city_env, last_night)
 		_save_preferences()
 	)
 	page.add_child(performance)
@@ -33919,7 +33921,7 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		_apply_traffic_headlight_range()
 		camera.far = _camera_view_distance()
 		graphics_quality.apply_viewport(get_window())
-		graphics_quality.apply_lighting(city_sun, city_env)
+		graphics_quality.apply_lighting(city_sun, city_env, last_night)
 		_save_preferences()
 	)
 	page.add_child(reset)
@@ -34084,7 +34086,7 @@ func _load_preferences() -> void:
 	_apply_gamepad_deadzone()
 	graphics_quality.load_preferences(config)
 	graphics_quality.apply_viewport(get_window())
-	graphics_quality.apply_lighting(city_sun, city_env)
+	graphics_quality.apply_lighting(city_sun, city_env, last_night)
 	var use_lighter_graphics := OS.has_feature("windows") or OS.get_environment("SteamDeck") == "1"
 	var default_streetlamp_shadows := not use_lighter_graphics and graphics_quality.renderer != "gl_compatibility"
 	streetlamp_shadows = config.get_value("graphics", "streetlamp_shadows", default_streetlamp_shadows) == true

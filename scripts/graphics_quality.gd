@@ -344,7 +344,7 @@ func _configured_sun_shadow_range() -> float:
 	short_range = short_range or (shadows == DEFAULT and OS.has_feature("windows"))
 	return SHORT_SUN_SHADOW_RANGE if short_range else FULL_SUN_SHADOW_RANGE
 
-func apply_sun_shadows(sun: DirectionalLight3D) -> void:
+func apply_sun_shadows(sun: DirectionalLight3D, night := 0.0) -> void:
 	if not is_instance_valid(sun):
 		return
 	var range_before_adaptation := _configured_sun_shadow_range()
@@ -361,9 +361,15 @@ func apply_sun_shadows(sun: DirectionalLight3D) -> void:
 		sun.directional_shadow_max_distance = NEAR_SUN_SHADOW_RANGE
 	else:
 		sun.directional_shadow_max_distance = SHORT_SUN_SHADOW_RANGE if short_range else FULL_SUN_SHADOW_RANGE
+	# The default Compatibility profile keeps nearby moonlit shadows without
+	# spending the full daytime shadow range on a dark scene. Explicit choices win.
+	if renderer == "gl_compatibility" and values.get("sun_shadows", DEFAULT) == DEFAULT and sun.shadow_enabled:
+		var night_mix := smoothstep(.35, .7, night)
+		sun.directional_shadow_max_distance = lerpf(sun.directional_shadow_max_distance,
+			minf(sun.directional_shadow_max_distance, NEAR_SUN_SHADOW_RANGE), night_mix)
 
-func apply_lighting(sun: DirectionalLight3D, environment: Environment) -> void:
-	apply_sun_shadows(sun)
+func apply_lighting(sun: DirectionalLight3D, environment: Environment, night := 0.0) -> void:
+	apply_sun_shadows(sun, night)
 	if is_instance_valid(environment):
 		var output: int = values.get("hdr_output", DEFAULT)
 		var requested: bool = startup.hdr.requested if output == DEFAULT else output == 1

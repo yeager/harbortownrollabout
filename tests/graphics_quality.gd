@@ -514,6 +514,21 @@ func run() -> void:
 	for choice: Node in grid.get_children():
 		if choice is OptionButton:
 			assert(choice.selected == 0)
+	if quality.renderer == "gl_compatibility":
+		game.time_mode = 1
+		game._update_daylight(0)
+		assert(game.city_sun.shadow_enabled and game.city_sun.directional_shadow_max_distance == quality.NEAR_SUN_SHADOW_RANGE)
+		game.time_mode = 2
+		game.day_phase = .27
+		game._update_daylight(0)
+		assert(game.city_sun.directional_shadow_max_distance == quality.NEAR_SUN_SHADOW_RANGE)
+		set_choice(grid, "sun_shadows", 1)
+		assert(game.city_sun.directional_shadow_max_distance == quality.FULL_SUN_SHADOW_RANGE)
+		set_choice(grid, "sun_shadows", 999)
+		assert(game.city_sun.directional_shadow_max_distance == quality.NEAR_SUN_SHADOW_RANGE)
+		game.time_mode = 0
+		game._update_daylight(0)
+		assert(game.city_sun.directional_shadow_max_distance == reset_shadow_range)
 	var temporal = preload("res://scripts/graphics_quality.gd").new()
 	if quality.renderer == "forward_plus":
 		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
@@ -521,8 +536,10 @@ func run() -> void:
 		assert(not temporal.supports("msaa") and temporal.choices("post_aa").size() == 4)
 	check_saved_upscaler(game)
 	if graphical:
-		# Draw the restored sky radiance size before freeing its textures.
-		await RenderingServer.frame_post_draw
+		# Let the restored sky and daylight finish their queued render updates.
+		for frame in 5:
+			await process_frame
+			await RenderingServer.frame_post_draw
 	print("Graphics options, renderer filtering, persistence and reset verified on ", quality.renderer)
 	game._finish_quit(false)
 
