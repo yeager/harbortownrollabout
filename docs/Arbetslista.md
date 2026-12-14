@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Jämför 24 m och 12 m solskuggor under samma byggplatskörning. Båda 120-bildersprov hade samma rutt och trafik; färre ritanrop gav ingen säker förbättring av bildtidens median eller 95:e percentil. Behåll nuvarande standard. [Granskning](test-reviews/near-sun-shadow-drive-20261214.md).
+
 - [x] Stäng av gatlyktornas kastade skuggor som standard även för nya Compatibility-profiler utanför Windows. Lamporna lyser fortfarande och ett sparat På-val respekteras. Parat nattprov i samma process gav 37,17→24,80 ms per bild och 21 112→15 170 ritanrop. Ett längre körprov med samma väg och trafik gav 76,24→67,33 ms per bild; spelbar FPS återstår. Grafikprov i fönster och headless passerade. [Granskning](test-reviews/streetlamp-shadow-default-20261214.md).
 
 - [x] Aktivera de 22 säkra husvolymerna som standard för skrivbordets Compatibility-läge och i prestandaförvalet. Ett uttryckligt Av-val fungerar. Parat prov gav pixelidentiska bilder och 16 147→14 624 ritanrop; dag- och nattkörningar gav också färre ritanrop. Grafikprov i fönster och headless passerade. [Granskning](test-reviews/building-occlusion-compatibility-20261214.md).
