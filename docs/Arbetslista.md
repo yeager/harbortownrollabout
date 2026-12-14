@@ -1797,6 +1797,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Läs och bekräfta att samtliga 14 äldre releasebeskrivningar samt nya 0.3.1 är på engelska.
 
 - [x] Spegla och indexera 0.3.1 i debian-repo och rpm-repo. Exakta originalkopior verifierade med SHA-256; publik RPM-metadata 0.3.1-1 och signerad APT-kandidat 0.3.1+apt1 verifierade. Isolerad APT-hämtning, verkligt installationsskript, upprepad konfigurering, start och borttagning passerade utan systemändringar.
+- [x] Publicera komplett desktoprelease 0.3.3 för Windows x64, Mac arm64/Intel och Linux portabel/DEB/RPM. Hela paket-CI, sex nedladdade SHA-256-värden, installerade filer, Mac-arkiv och PCK-policy passerade. Spegla i debian-repo och rpm-repo; verifiera signerad APT-kandidat 0.3.3+apt1 med isolerad installation/start och offentligt RPM-index 0.3.3-1 med exakt paketkontrollsumma. [Granskning](test-reviews/release-0.3.3-package-audit-20261214.md) · [Release](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.3).
 - [x] Skydda paketeringsflödet mot dubbla taggbyggen och automatisk ersättning av redan publicerade releasepaket. Actionlint och läsande integration mot verklig publicerad release och utkast passerade; alla muterande testkommandon blockerades av testhaken.
 - [ ] Beräkna APT-wrapperns installerade storlek och nedladdningsbeskrivning från originalpaketet i stället för äldre fasta uppskattningar.
 
