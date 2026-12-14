@@ -29,4 +29,17 @@ A cache-only diagnostic held the bakery camera and game state fixed while altern
 
 The corrected paired view saves 705 draw calls and 35,694 primitives, with 0.455–1.086 ms lower median frame time in the merged blocks than the two original blocks. The two inspected images differ in 679 pixels, confined to `(902,187)–(959,217)` where distant traffic appears; the nearby ambulance and surrounding city look unchanged. This is a material/LOD fidelity difference, not a pixel match. The held scene does not prove a normal-driving FPS gain or validate night lights, close-ups and all vehicle types.
 
-Both diagnostic runs printed their complete 320-sample summaries, but the Godot processes remained active for several minutes during shutdown. Both were terminated by their owned process groups with exit code 143. The corrected process occupied about 4 GB of resident memory while lingering; the cause is unproven. These are completed captures but not clean test passes. Do not activate the merge from this result. The cache-only diagnostic and corrected CSV/PNG evidence are under `~/.cache/harbortown-tests/traffic-paired-bakery-20261214.gd` and `~/.cache/harbortown-tests/goal-perf-20261214/traffic-paired-corrected/`.
+Both early diagnostic runs printed their complete 320-sample summaries, but the Godot processes remained active for several minutes during shutdown. Both were terminated by their owned process groups with exit code 143. The corrected process occupied about 4 GB of resident memory while lingering. These were completed captures but not clean test passes; the harness issues and clean repetition are described below. The cache-only diagnostic and early corrected CSV/PNG evidence are under `~/.cache/harbortown-tests/traffic-paired-bakery-20261214.gd` and `~/.cache/harbortown-tests/goal-perf-20261214/traffic-paired-corrected/`.
+
+## Clean final repetition
+
+The diagnostic's exit issue was in its harness: it left `Engine.time_scale` at zero before calling the game's quit routine, whose timer uses scaled time. Restoring time scale allowed shutdown. A subsequent run still logged resource leaks because the harness instantiated an extra `SceneTree` to borrow the benchmark merge method. Copying that method into the cache-only harness removed the extra tree. The final run exited with code 0, no logged errors and 320/320 focused samples. This does not identify a production engine leak.
+
+| Block | Median frame ms | Median CPU / GPU render ms | Draw calls | Primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Original 1 | 24.783 | 21.817 / 19.411 | 10,691 | 1,589,928 |
+| Merged 1 | 22.865 | 19.891 / 19.259 | 9,986 | 1,554,234 |
+| Merged 2 | 22.790 | 19.781 / 18.742 | 9,986 | 1,554,234 |
+| Original 2 | 24.227 | 21.158 / 19.709 | 10,691 | 1,589,928 |
+
+The final repeat preserves the 705-call / 35,694-primitive reduction. The two merged medians are 1.362–1.993 ms below the two original medians. The same 679-pixel distant-traffic difference remains at `(902,187)–(959,217)`. This is a credible held-view improvement with an observed fidelity difference; normal-driving benefit and a clean visual review across traffic types/night remain open. Final CSV and PNGs are in `~/.cache/harbortown-tests/goal-perf-20261214/traffic-paired-final/`.
