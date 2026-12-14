@@ -2049,7 +2049,6 @@ func _process(delta: float) -> void:
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
 	_update_camera_height_input(delta)
 	_update_camera(delta)
-	_update_traffic_render_distance()
 	_update_street_light_render_distance(delta)
 	parked_geometry_lod.update(camera.global_position)
 	if limit_parked_vehicle_view:
@@ -2058,6 +2057,7 @@ func _process(delta: float) -> void:
 		_update_parked_shadow_distance(delta)
 	weather.position = camera.position + Vector3.UP*8
 	_refresh_status()
+	_update_traffic_render_distance()
 	if capture_start > 0:
 		performance_capture.game_update_usec = Time.get_ticks_usec() - capture_start
 
@@ -28790,20 +28790,40 @@ func _build_target_marker() -> void:
 func _update_traffic_render_distance() -> void:
 	# A moving model outside the camera range still updates every render instance.
 	# Keep its actor, route and collision footprint active while skipping that work.
-	var viewpoint := camera.global_position
+	# A radial cutoff can clip the corners of a wide view. Test each plane
+	# separately and retain space for headlights and off-screen shadow casters.
+	var planes := camera.get_frustum()
+	var rear_planes: Array[Plane] = []
+	if reverse_feed and reverse_feed.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		rear_planes = reverse_camera.get_frustum()
+	var margin := 35.0
+	if city_sun.shadow_enabled:
+		# Low winter sun can project a long shadow across the road.
+		margin = maxf(margin, 7.0 / maxf(.08, absf(city_sun.global_basis.z.y)))
 	for item: Dictionary in traffic_data:
 		var model: Node3D = item.model
-		var reach := Vector2(float(item.width), float(item.length)).length()
-		var show_distance := camera.far + maxf(20.0, reach + 10.0)
-		var hidden_distance := show_distance + 10.0
-		var distance_squared := viewpoint.distance_squared_to(item.actor.global_position)
-		if culled_traffic_models.has(model):
-			if distance_squared < show_distance * show_distance:
-				model.show()
-				culled_traffic_models.erase(model)
-		elif model.visible and distance_squared > hidden_distance * hidden_distance:
+		var hidden_here := culled_traffic_models.has(model)
+		if not hidden_here and not model.visible:
+			continue
+		var radius := margin + Vector2(float(item.width), float(item.length)).length()
+		if not hidden_here:
+			radius += 10.0
+		var center: Vector3 = item.actor.global_position
+		var visible_here := _traffic_in_view(planes, center, radius)
+		if not visible_here and not rear_planes.is_empty():
+			visible_here = _traffic_in_view(rear_planes, center, radius)
+		if visible_here and hidden_here:
+			model.show()
+			culled_traffic_models.erase(model)
+		elif not visible_here and not hidden_here:
 			model.hide()
 			culled_traffic_models[model] = true
+
+static func _traffic_in_view(planes: Array[Plane], center: Vector3, radius: float) -> bool:
+	for plane in planes:
+		if plane.distance_to(center) > radius:
+			return false
+	return true
 
 func _update_street_light_render_distance(delta: float) -> void:
 	# Light cones and their distance fade end well before this conservative range.
