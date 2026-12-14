@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Publicera komplett desktoprelease 0.3.4 för Windows x64, Mac arm64/Intel och Linux portabel/DEB/RPM. Alla CI-jobb, native startprov, sex nedladdade kontrollsummor och publika APT/RPM-index passerade. [Granskning](test-reviews/release-0.3.4-package-audit-20261214.md).
+
 - [x] Prova samritning av villakvarterets fasta detaljer. Ett parat spelvyprov gav pixelidentiska bilder och 3 035→2 519 ritanrop men ingen säker förbättring av bildtiden; försöket togs bort ur standardkoden. [Mätning](test-reviews/villa-static-instancing-20261214.md).
 
 - [x] Samla fasta trafiksignaldetaljer per stolpe i OpenGL utan att slå ihop blinkande lampor eller nedkörbara stolpar. 1 928 delar blev 642 instansgrupper. Två körsträckor gav färre ritanrop och lägre lokal median, medan Windows/RTX fortfarande återstår. Spårvägssignaler, stolpskador och korsningsköer passerade. [Granskning](test-reviews/street-signal-instancing-20261214.md).

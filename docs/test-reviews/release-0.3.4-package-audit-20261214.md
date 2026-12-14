@@ -1,0 +1,7 @@
+# Release 0.3.4 package audit — 2026-12-14
+
+Source commit and tag `v0.3.4`: `5f97e503df5ec8405cbad2279009c736531b0522` on `main`. [Complete package workflow](https://github.com/yeager/harbortownrollabout/actions/runs/49206274435) passed the game scenarios, tablet layouts, all exports, and native package jobs on Windows, Ubuntu, macOS Apple Silicon and macOS Intel. The workflow installed and launched the Windows build, both Mac builds, the DEB on Ubuntu 22.04 and the RPM on Fedora 43.
+
+The six files downloaded from the [public release](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.4) all passed `sha256sum -c SHA256SUMS`. The portable Linux archive contains the game executable, PCK, icon, license and DLSS runtime notices. DEB and RPM inventories contain the executable, PCK, desktop entry and icon; the DEB reports version 0.3.4 and its runtime dependencies. Both Mac DMGs contain `Harbortown Rollabout.app`. The Windows installer content and startup were checked in its native CI job. Release notes are in English.
+
+The [APT import](https://github.com/yeager/debian-repo/actions/runs/49209852759) and [RPM import](https://github.com/yeager/rpm-repo/actions/runs/49209856481) passed. The public signed APT Packages index offers `harbortown` 0.3.4+apt1. The public RPM primary metadata offers `harbortown` 0.3.4-1 and its SHA-256 matches the reviewed release RPM (`bd11140346d82ec8cd2272d2d00abe102aa6a7f44f4ee81d6ff510471b0248b6`). Native Windows RTX 4060 frame-rate verification and further performance work remain open.
