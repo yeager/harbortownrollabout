@@ -175,15 +175,15 @@ func _reset_frame_sample() -> void:
 	high_windows = 0
 	previous_frame_slow = false
 
-func sample_adaptive_frame(window: Window, active: bool, now_usec: int, view_range := 0.0) -> void:
+func sample_adaptive_frame(window: Window, active: bool, now_usec: int, view_range := 0.0, night := 0.0) -> void:
 	var previous_usec := last_frame_usec
 	last_frame_usec = now_usec if active else -1
 	if not active or previous_usec < 0:
 		_reset_frame_sample()
 		return
-	update_adaptive_resolution(window, (now_usec - previous_usec) / 1000000.0, true, view_range)
+	update_adaptive_resolution(window, (now_usec - previous_usec) / 1000000.0, true, view_range, night)
 
-func update_adaptive_resolution(window: Window, delta: float, active: bool, view_range := 0.0) -> void:
+func update_adaptive_resolution(window: Window, delta: float, active: bool, view_range := 0.0, night := 0.0) -> void:
 	if not active or delta <= 0.0:
 		_reset_frame_sample()
 		return
@@ -218,6 +218,10 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	if low_windows >= ADAPTIVE_LOW_WINDOWS:
 		var configured_range := _configured_sun_shadow_range()
 		var maximum_shadow_step := 0 if configured_range == 0.0 else (1 if configured_range == SHORT_SUN_SHADOW_RANGE else 2)
+		# At night the default shadow range may already be at its minimum.
+		# Spend the first slow window on a setting that can still change.
+		if _night_shadow_mix(night) >= 1.0:
+			maximum_shadow_step = 0
 		var lower_scale := maxf(minf(constrain_render_scale(ADAPTIVE_MIN_SCALE), base), current - ADAPTIVE_STEP)
 		var severe := fps < target * ADAPTIVE_SEVERE_FRACTION
 		var current_range := _reduced_view_range(view_range, view_step)
@@ -344,6 +348,11 @@ func _configured_sun_shadow_range() -> float:
 	short_range = short_range or (shadows == DEFAULT and OS.has_feature("windows"))
 	return SHORT_SUN_SHADOW_RANGE if short_range else FULL_SUN_SHADOW_RANGE
 
+func _night_shadow_mix(night: float) -> float:
+	if renderer == "gl_compatibility" and values.get("sun_shadows", DEFAULT) == DEFAULT:
+		return smoothstep(.35, .7, night)
+	return 0.0
+
 func apply_sun_shadows(sun: DirectionalLight3D, night := 0.0) -> void:
 	if not is_instance_valid(sun):
 		return
@@ -363,8 +372,8 @@ func apply_sun_shadows(sun: DirectionalLight3D, night := 0.0) -> void:
 		sun.directional_shadow_max_distance = SHORT_SUN_SHADOW_RANGE if short_range else FULL_SUN_SHADOW_RANGE
 	# The default Compatibility profile keeps nearby moonlit shadows without
 	# spending the full daytime shadow range on a dark scene. Explicit choices win.
-	if renderer == "gl_compatibility" and values.get("sun_shadows", DEFAULT) == DEFAULT and sun.shadow_enabled:
-		var night_mix := smoothstep(.35, .7, night)
+	var night_mix := _night_shadow_mix(night)
+	if sun.shadow_enabled and night_mix > 0.0:
 		sun.directional_shadow_max_distance = lerpf(sun.directional_shadow_max_distance,
 			minf(sun.directional_shadow_max_distance, NEAR_SUN_SHADOW_RANGE), night_mix)
 

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Hoppa över verkningslösa skuggsteg när nattens standardskuggor redan är 12 m i Compatibility. Grafikprovet passerade. Under 120 fokuserade nattbilder på Radeon gick sikten från 130 till 100 m vid bild 17 och modelltröskeln från 1 till 4 px vid bild 79. Full upplösning och samma rutt och trafik. Delsträckorna är olika och kan inte användas för en direkt FPS-jämförelse.
+
 - [x] Kontrollera trafikens synlighet i bred kameravy och aktiv backkamera. [Kameraprovet](../tests/traffic_camera_range.gd) passerade även för fordon dolda av andra system. Sybertraks backkamera visade trafiken direkt vid backning. Slutprovet på Radeon gav samma rutt och trafik, 50,93 ms median och 56,44 ms p95. Ingen säker bildtidsvinst.
 
 - [x] Isolera trafikmodellernas kostnad under riktig nattkörning. Två synliga körningar gav 50,97/51,82 ms median och en diagnostisk körning med enbart modellerna dolda 45,21 ms; samma rutt och trafikchecksumma. Trafiken ska fortsätta synas. Nästa steg är kvalitetsbevarande minskning av modellernas renderkostnad och RTX-verifiering. [Granskning](test-reviews/traffic-night-drive-isolation-20261214.md).

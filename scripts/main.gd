@@ -1723,7 +1723,7 @@ func _process(delta: float) -> void:
 		# Measure wall time so simulation catch-up cannot overstate the actual FPS.
 		graphics_quality.sample_adaptive_frame(window,
 			mode == "playing" and not paused and window.has_focus(), Time.get_ticks_usec(),
-			0.0 if long_view_distance else _configured_view_distance())
+			0.0 if long_view_distance else _configured_view_distance(), last_night)
 		if previous_view_step != graphics_quality.adaptive_view_step:
 			camera.far = _camera_view_distance()
 		if previous_shadow_step != graphics_quality.adaptive_shadow_step:
