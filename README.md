@@ -4,16 +4,15 @@
 
 Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby Sjöstad in Stockholm. Drive a bus, collect the bins or leave your vehicle at the quay and take the ferry. You can follow a job or just see where the road goes.
 
-## What's new in v0.3.2
+## What's new in v0.3.3
 
-- Moves the game to the checksum-pinned Godot-ng engine based on Godot 4.8 stable.
-- Adds FSR, hardware-filtered MetalFX and experimental NVIDIA DLSS choices, plus optional HDR, VRS, reflections and indirect lighting on supported systems.
-- Improves adaptive graphics and new Windows defaults while preserving existing profile choices.
-- Disables the extra depth prepass and fixes the engine's index-resource ceiling for the larger city.
-- Fixes traffic clearance around avenue cars and street posts, including long vehicles turning through bends.
-- Includes matching graphics runtimes and notices in desktop packages and updates the settings translations.
+- Reduces fixed detail draw calls on the ambulance and fire engine without changing their moving equipment.
+- Fixes fire-engine contact with parked cars and street lamps.
+- Enables conservative building occlusion by default in desktop Compatibility graphics mode.
+- Starts new Compatibility profiles with streetlamp cast shadows off while keeping street lighting on. Existing saved choices remain in effect.
+- Adds more driving-route measurements and clearer capture data for continued frame-rate work. Playable performance on every computer is not yet established.
 
-See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.2) for downloads, verification details and known performance limitations.
+See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.3) for downloads, verification details and known performance limitations.
 
 ## Container truck
 
@@ -25,12 +24,12 @@ Choose the download for your computer. During startup, the bar below the logo fo
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-windows-x64.exe) | Run the installer, choose your language, then open **Harbortown Rollabout** from the Start menu. |
-| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-macOS-arm64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
-| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-macOS-x86_64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
-| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-x86_64.deb) | Install the package, then open **Harbortown Rollabout** from your apps. |
-| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
-| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.2/harbortown-0.3.2-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
+| Windows (x64) | [Windows installer](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-windows-x64.exe) | Run the installer, choose your language, then open **Harbortown Rollabout** from the Start menu. |
+| Mac with Apple Silicon (M-series) | [Apple Silicon DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-macOS-arm64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Mac with an Intel processor | [Intel Mac DMG](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-macOS-x86_64.dmg) | Open the disk image and drag **Harbortown Rollabout** into **Applications**. |
+| Ubuntu or Debian (Intel or AMD, 64-bit) | [DEB package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-x86_64.deb) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Fedora (Intel or AMD, 64-bit) | [RPM package](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-x86_64.rpm) | Install the package, then open **Harbortown Rollabout** from your apps. |
+| Linux x86-64 and Steam Deck | [Linux tar.gz](https://github.com/yeager/harbortownrollabout/releases/download/v0.3.3/harbortown-0.3.3-linux-x86_64.tar.gz) | Extract the archive, then run `./harbortown` from that folder. |
 
 Linux packages require glibc 2.35 or later.
 
