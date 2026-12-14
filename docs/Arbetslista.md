@@ -1,6 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
-- [ ] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. Nuvarande instansverktyg grupperar endast 16 av 870 ritytor per bil; det importerade chassit har 516 ritytor och är nästa kandidat. Bevara hjul, förare, glas, lampor och rörlig utrustning; jämför bilder och körbildtid innan aktivering. [Diagnos](test-reviews/construction-render-cost-20261214.md#mixer-geometry-follow-up).
+- [x] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. 147 fasta delar per bil blev två ritytor; den hållna vyn fick omkring 400 färre ritanrop men 50 000 fler trianglar. Fyra parade block gav ingen stabil medianvinst, så försökskoden togs bort. [Granskning](test-reviews/construction-render-cost-20261214.md#mixer-fixed-chassis-batch-trial).
 
 - [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen finns i utvecklingskoden efter 0.3.4 och behöver en framtida release. [Granskning](test-reviews/performance-capture-settings-20261214.md).
 
