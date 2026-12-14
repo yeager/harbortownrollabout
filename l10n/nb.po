@@ -3384,3 +3384,7 @@ msgstr "Balansert"
 #: scripts/graphics_quality.gd
 msgid "Performance"
 msgstr "Ytelse"
+
+#: scripts/main.gd
+msgid "Record 30-second performance log"
+msgstr "Ta opp en ytelseslogg på 30 sekunder"

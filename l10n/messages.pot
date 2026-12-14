@@ -3313,3 +3313,7 @@ msgstr ""
 #: scripts/graphics_quality.gd
 msgid "Performance"
 msgstr ""
+
+#: scripts/main.gd
+msgid "Record 30-second performance log"
+msgstr ""

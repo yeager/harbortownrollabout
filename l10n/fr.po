@@ -3399,3 +3399,7 @@ msgstr "Équilibré"
 #: scripts/graphics_quality.gd
 msgid "Performance"
 msgstr "Performances"
+
+#: scripts/main.gd
+msgid "Record 30-second performance log"
+msgstr "Enregistrer un journal de performances de 30 secondes"

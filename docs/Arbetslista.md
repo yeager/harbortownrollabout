@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen finns i utvecklingskoden efter 0.3.4 och behöver en framtida release. [Granskning](test-reviews/performance-capture-settings-20261214.md).
+
 - [x] Jämför nuvarande Compatibility/OpenGL och Forward+/Vulkan på samma 120-bilders körsträcka efter 0.3.4. Båda fick samma rutt- och trafikchecksumma, men två OpenGL-körningar spred sig 51,84–65,10 ms i median; Vulkan gav 56,56 ms i ett prov och har andra skymnings-/ritvägsvillkor. Ingen standard ändrad. [Granskning](test-reviews/current-renderer-drive-20261214.md).
 
 - [x] Prova separat rendertråd som möjlig bildfrekvensåtgärd i den pinnade Godot NG-motorn. Säker trådmodell avslutade 120 fokuserade körbilder; separat trådmodell kraschade före första körbilden med ett COW/indexfel. Behåll säker standard och utred motorkraschen innan ett nytt försök. [Granskning](test-reviews/separate-render-thread-20261214.md).

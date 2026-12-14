@@ -1622,11 +1622,20 @@ func _ready() -> void:
 		var lab_config: Dictionary = get_tree().get_root().get_meta("dlss_lab_autostart")
 		_set_vehicle_and_activity_for_dlss_lab(lab_config)
 	if "--capture-performance" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
-		performance_capture = PerformanceCapture.new()
-		performance_capture.tree_exited.connect(func(): performance_capture = null)
-		add_child(performance_capture)
+		_start_performance_capture()
 	if "--check-startup" in OS.get_cmdline_user_args():
 		_finish_startup_check.call_deferred()
+
+func _start_performance_capture() -> void:
+	if is_instance_valid(performance_capture):
+		return
+	var capture := PerformanceCapture.new()
+	performance_capture = capture
+	capture.tree_exited.connect(func():
+		if performance_capture == capture:
+			performance_capture = null
+	)
+	add_child(capture)
 
 func _finish_startup_check() -> void:
 	while process_mode == Node.PROCESS_MODE_DISABLED:
@@ -33695,6 +33704,9 @@ func _refresh_settings_language() -> void:
 		if control.has_meta("settings_tooltip"):
 			control.tooltip_text = tr(control.get_meta("settings_tooltip"))
 			control.accessibility_description = control.tooltip_text
+	var capture_button := settings.find_child("RecordPerformanceLog", true, false) as Button
+	if capture_button:
+		capture_button.text = tr("Record 30-second performance log")
 	var grid := settings.find_child("GraphicsQuality", true, false) as GridContainer
 	if not grid:
 		return
@@ -33822,6 +33834,27 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 	)
 	page.add_child(performance)
 	page.move_child(performance, grid.get_index())
+	var capture_button := Button.new()
+	capture_button.name = "RecordPerformanceLog"
+	capture_button.text = tr("Record 30-second performance log")
+	capture_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	capture_button.disabled = is_instance_valid(performance_capture)
+	var capture_path := Label.new()
+	capture_path.name = "PerformanceLogPath"
+	capture_path.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	capture_path.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	capture_path.text = PerformanceCapture.OUTPUT_PATH.get_file() if capture_button.disabled else ""
+	capture_path.tooltip_text = ProjectSettings.globalize_path(PerformanceCapture.OUTPUT_PATH)
+	capture_path.accessibility_description = capture_path.tooltip_text
+	capture_button.pressed.connect(func():
+		_start_performance_capture()
+		capture_button.disabled = true
+		capture_path.text = PerformanceCapture.OUTPUT_PATH.get_file()
+		var capture := performance_capture
+		capture.tree_exited.connect(func(): capture_button.disabled = false)
+	)
+	page.add_child(capture_button)
+	page.add_child(capture_path)
 	var reset := Button.new()
 	reset.name = "ResetGraphicsQuality"
 	reset.text = "Reset graphics details"

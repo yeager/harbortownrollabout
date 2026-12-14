@@ -3391,3 +3391,7 @@ msgstr "Equilibrado"
 #: scripts/graphics_quality.gd
 msgid "Performance"
 msgstr "Rendimiento"
+
+#: scripts/main.gd
+msgid "Record 30-second performance log"
+msgstr "Registrar un informe de rendimiento de 30 segundos"

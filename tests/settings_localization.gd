@@ -13,6 +13,8 @@ func run() -> void:
 	var settings: AcceptDialog = game.get_node("GameSettings")
 	var tabs: TabContainer = settings.get_node("SettingsTabs")
 	var grid: GridContainer = settings.find_child("GraphicsQuality", true, false)
+	var capture_button := settings.find_child("RecordPerformanceLog", true, false) as Button
+	assert(capture_button != null)
 	var frames: OptionButton = grid.get_node("frame_limit")
 	var adaptive: OptionButton = grid.get_node("adaptive_resolution")
 	var scale: OptionButton = grid.get_node("render_scale")
@@ -30,6 +32,7 @@ func run() -> void:
 		await process_frame
 		assert(settings.title == game.tr("Settings"))
 		assert(settings.ok_button_text == game.tr("Close settings"))
+		assert(capture_button.text == game.tr("Record 30-second performance log"))
 		assert(tabs.get_tab_count() == game.SETTINGS_TABS.size())
 		for index in tabs.get_tab_count():
 			assert(tabs.get_tab_title(index) == game.tr(game.SETTINGS_TABS[index]))
