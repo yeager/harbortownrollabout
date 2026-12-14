@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Mät rörliga trafikmodellers renderuppsättning i samma process. Elva modeller bidrog med cirka 4,3 ms i renderuppsättning när de flyttades i en hållen vy. Begränsad instansiering av fast hårdvara sparade bara 48 synliga ritanrop och cirka 0,2–0,5 ms uppsättningstid; total bildtid var osäker, så ingen spelstandard ändrades. Fortsätt med kvalitetsbevarande minskning av rörliga instanser och riktigt körprov. [Mätning](test-reviews/traffic-motion-render-cost-20261214.md).
+
 - [x] Låt CI:s alla skrivbordspaket stanna som GitHub-releaseutkast tills användaren uttryckligen begär publicering. Det automatiska publiceringssteget och dess flagga har tagits bort; v0.3.5 är fortsatt opublicerad.
 
 - [x] Kartlägg spårvägsrotens faktiska renderkostnad i en hållen spelvy. Två aktiva fullängdståg har 1 412 nätdelar vardera och bidrar med cirka 360–380 ritanrop var i vyn. Räls och väg är redan delvis uppdelade i geografiska chunkar, och kontaktledningen är instansierad. Växlande tågvisa döljprov gav för stor bildtidsvariation för att motivera ändrad standard; de stora exakt återanvändbara ytorna är sätena som redan har ett experimentellt läge. Nästa kandidat är trafikmodellernas uppdaterings-/ljuskostnad under verklig körning. [Mätning](test-reviews/tram-root-render-screen-20261214.md).
