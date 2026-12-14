@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Isolera trafikmodellernas kostnad under riktig nattkörning. Två synliga körningar gav 50,97/51,82 ms median och en diagnostisk körning med enbart modellerna dolda 45,21 ms; samma rutt och trafikchecksumma. Trafiken ska fortsätta synas. Nästa steg är kvalitetsbevarande minskning av modellernas renderkostnad och RTX-verifiering. [Granskning](test-reviews/traffic-night-drive-isolation-20261214.md).
+
 - [x] Kör ett nytt nattligt 120-bilders rendererprov på samma väg och trafik i aktuell Godot NG. Lokal Radeon gav 55,88 ms median med Compatibility och 65,85 ms med Forward+. Skillnaden isolerar inte renderern eftersom husoccluders och gatlykteskuggor hade olika standardvärden. Ingen grafikstandard ändrad; Windows RTX-logg återstår. [Granskning](test-reviews/renderer-night-followup-20261214.md).
 
 - [x] Mät rörliga trafikmodellers renderuppsättning i samma process. Elva modeller bidrog med cirka 4,3 ms i renderuppsättning när de flyttades i en hållen vy. Begränsad instansiering av fast hårdvara sparade bara 48 synliga ritanrop och cirka 0,2–0,5 ms uppsättningstid; total bildtid var osäker, så ingen spelstandard ändrades. Fortsätt med kvalitetsbevarande minskning av rörliga instanser och riktigt körprov. [Mätning](test-reviews/traffic-motion-render-cost-20261214.md).
