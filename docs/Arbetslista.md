@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Prova separat rendertråd som möjlig bildfrekvensåtgärd i den pinnade Godot NG-motorn. Säker trådmodell avslutade 120 fokuserade körbilder; separat trådmodell kraschade före första körbilden med ett COW/indexfel. Behåll säker standard och utred motorkraschen innan ett nytt försök. [Granskning](test-reviews/separate-render-thread-20261214.md).
+
 - [x] Publicera komplett desktoprelease 0.3.4 för Windows x64, Mac arm64/Intel och Linux portabel/DEB/RPM. Alla CI-jobb, native startprov, sex nedladdade kontrollsummor och publika APT/RPM-index passerade. [Granskning](test-reviews/release-0.3.4-package-audit-20261214.md).
 
 - [x] Prova samritning av villakvarterets fasta detaljer. Ett parat spelvyprov gav pixelidentiska bilder och 3 035→2 519 ritanrop men ingen säker förbättring av bildtiden; försöket togs bort ur standardkoden. [Mätning](test-reviews/villa-static-instancing-20261214.md).
