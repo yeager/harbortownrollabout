@@ -50,6 +50,7 @@ extends SceneTree
 ## Use --no-parked-shadows to isolate the shadows cast by parked vehicle geometry.
 ## Use --parked-shadow-24 to keep ordinary parked-vehicle shadows within 24 m of the camera.
 ## Use --whole-parking-view to apply the same range to each whole parked vehicle.
+## Use --game-parking-view to test the game's 80 m whole-vehicle limit without changing other graphics settings.
 ## Use --parking-view-60 with --performance-settings to test shorter in-game parked vehicle visibility.
 ## Experimental parking options replace the built-in Steam parked vehicle limit.
 ## Use --traffic-shadow-radius to test a 24 m shadow range for moving road vehicles.
@@ -382,6 +383,9 @@ func run() -> void:
 			game.city_sun.directional_shadow_max_distance = forced_sun_range
 	var short_parking_view := "--short-parking-view" in options
 	var whole_parking_view := "--whole-parking-view" in options
+	if "--game-parking-view" in options:
+		game.limit_parked_vehicle_view = true
+		game._update_parked_render_distance()
 	if short_parking_view or whole_parking_view or hide_parked_models:
 		game.limit_parked_vehicle_view = false
 		game._update_parked_render_distance()

@@ -14,3 +14,9 @@ The player vehicle contributes about 1,232 draw calls on this route, while parke
 Earlier Steam Deck work tested a whole-vehicle parked visibility limit and exposed a wheel that stayed after its body vanished before switching the limit to the whole vehicle. A future desktop candidate must retain that correction, preserve close-up materials, wheels, shadows and collisions, check visible transitions and verify normal driving on Windows RTX 4060. This local result alone does not establish a safe desktop default or a stable FPS gain.
 
 Raw CSVs are under `~/.cache/harbortown-tests/goal-perf-20261214/player-cost/`. Each run used a fresh scenario user directory; no saved game was modified.
+
+## Existing whole-vehicle 80 m limit
+
+The benchmark now accepts `--game-parking-view` to enable the real in-game parked-vehicle limit without applying the full performance preset. A fifth 120-frame drive used the identical path and traffic checksums, retained focus throughout and exited successfully. It recorded 47.40 ms median frame time, 59.01 ms p95, 9,412 median draw calls and 1,235,113 median primitives. Against the normal capture above, that is 4,459 fewer median calls but only 1.17 ms lower median frame time; p95 is 4.61 ms worse. One 177.08 ms frame occurred. The saved final image was inspected and shows the normal road, ambulance and buildings; it does not show enough parked cars to validate a distant transition.
+
+This separate-process single pair does not demonstrate a stable benefit, and no desktop default was changed. The limit remains selectable in Graphics and active in Steam Deck mode. Reproducing the comparison no longer requires switching unrelated graphics settings.
