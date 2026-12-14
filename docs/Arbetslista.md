@@ -6,7 +6,7 @@
 
 - [x] Mät säker samritning av fasta chassidetaljer på byggplatsens två betongbilar. 147 fasta delar per bil blev två ritytor; den hållna vyn fick omkring 400 färre ritanrop men 50 000 fler trianglar. Fyra parade block gav ingen stabil medianvinst, så försökskoden togs bort. [Granskning](test-reviews/construction-render-cost-20261214.md#mixer-fixed-chassis-batch-trial).
 
-- [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen finns i utvecklingskoden efter 0.3.4 och behöver en framtida release. [Granskning](test-reviews/performance-capture-settings-20261214.md).
+- [x] Lägg till en knapp i grafikinställningarna som sparar en 30 sekunders prestandalogg för Windows/RTX-prov. Lokaliserad i sju språk; sökväg via hjälptext och filnamn i dialogen. GUI, omtagning, CSV och språkprov passerade. Knappen ingår i 0.3.5. [Granskning](test-reviews/performance-capture-settings-20261214.md).
 
 - [x] Jämför nuvarande Compatibility/OpenGL och Forward+/Vulkan på samma 120-bilders körsträcka efter 0.3.4. Båda fick samma rutt- och trafikchecksumma, men två OpenGL-körningar spred sig 51,84–65,10 ms i median; Vulkan gav 56,56 ms i ett prov och har andra skymnings-/ritvägsvillkor. Ingen standard ändrad. [Granskning](test-reviews/current-renderer-drive-20261214.md).
 
