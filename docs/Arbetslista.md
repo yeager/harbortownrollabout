@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Jämför nuvarande Compatibility/OpenGL och Forward+/Vulkan på samma 120-bilders körsträcka efter 0.3.4. Båda fick samma rutt- och trafikchecksumma, men två OpenGL-körningar spred sig 51,84–65,10 ms i median; Vulkan gav 56,56 ms i ett prov och har andra skymnings-/ritvägsvillkor. Ingen standard ändrad. [Granskning](test-reviews/current-renderer-drive-20261214.md).
+
 - [x] Prova separat rendertråd som möjlig bildfrekvensåtgärd i den pinnade Godot NG-motorn. Säker trådmodell avslutade 120 fokuserade körbilder; separat trådmodell kraschade före första körbilden med ett COW/indexfel. Behåll säker standard och utred motorkraschen innan ett nytt försök. [Granskning](test-reviews/separate-render-thread-20261214.md).
 
 - [x] Publicera komplett desktoprelease 0.3.4 för Windows x64, Mac arm64/Intel och Linux portabel/DEB/RPM. Alla CI-jobb, native startprov, sex nedladdade kontrollsummor och publika APT/RPM-index passerade. [Granskning](test-reviews/release-0.3.4-package-audit-20261214.md).
