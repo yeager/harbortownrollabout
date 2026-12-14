@@ -216,6 +216,9 @@ var fire_sign_face: StandardMaterial3D
 var tower_lightbox: StandardMaterial3D
 var entrance_diffuser: StandardMaterial3D
 var street_lights: Array[SpotLight3D] = []
+var culled_street_lights: Dictionary[SpotLight3D, bool] = {}
+var street_light_scan_age := .1
+var street_light_last_scan := Vector3.INF
 var rendered_street_light_and_tree_night := -1.0
 var lamp_glass: StandardMaterial3D
 var broken_lamp_glass: StandardMaterial3D
@@ -2047,6 +2050,7 @@ func _process(delta: float) -> void:
 	_update_camera_height_input(delta)
 	_update_camera(delta)
 	_update_traffic_render_distance()
+	_update_street_light_render_distance(delta)
 	parked_geometry_lod.update(camera.global_position)
 	if limit_parked_vehicle_view:
 		_update_parked_render_distance(delta)
@@ -15399,6 +15403,7 @@ func _update_daylight(delta: float) -> void:
 		for lamp in street_lights:
 			lamp.visible = street_lights_visible and not _street_lamp_faulted(lamp)
 			lamp.light_energy = street_light_energy
+		street_light_scan_age = .1
 		lamp_glass.emission_energy_multiplier = .1 + night * 3.0
 		for path in distant_tree_meshes:
 			var tint := Color(.82,.76,.73) if path == TREE_SCENES[1] else Color(.71,.67,.69)
@@ -28797,6 +28802,32 @@ func _update_traffic_render_distance() -> void:
 		elif model.visible and distance_squared > hidden_distance * hidden_distance:
 			model.hide()
 			culled_traffic_models[model] = true
+
+func _update_street_light_render_distance(delta: float) -> void:
+	# Light cones and their distance fade end well before this conservative range.
+	# Keep lamp geometry and diffuser emission visible in the distance.
+	if last_night <= .05:
+		culled_street_lights.clear()
+		return
+	var viewpoint := camera.global_position
+	street_light_scan_age += delta
+	if street_light_scan_age < .1 and viewpoint.distance_squared_to(street_light_last_scan) < .75 * .75:
+		return
+	street_light_scan_age = 0.0
+	street_light_last_scan = viewpoint
+	for lamp: SpotLight3D in street_lights:
+		var distance_squared := viewpoint.distance_squared_to(lamp.global_position)
+		if culled_street_lights.has(lamp):
+			if distance_squared < 65.0 * 65.0:
+				if not _street_lamp_faulted(lamp):
+					lamp.show()
+				culled_street_lights.erase(lamp)
+			elif lamp.visible:
+				# A repaired lamp may have been relit by the work-job handler.
+				lamp.hide()
+		elif lamp.visible and distance_squared > 70.0 * 70.0:
+			lamp.hide()
+			culled_street_lights[lamp] = true
 
 func _update_parked_render_distance(delta := -1.0) -> void:
 	var full_view := long_view_distance or not limit_parked_vehicle_view
