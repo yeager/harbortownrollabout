@@ -43,3 +43,15 @@ The diagnostic's exit issue was in its harness: it left `Engine.time_scale` at z
 | Original 2 | 24.227 | 21.158 / 19.709 | 10,691 | 1,589,928 |
 
 The final repeat preserves the 705-call / 35,694-primitive reduction. The two merged medians are 1.362–1.993 ms below the two original medians. The same 679-pixel distant-traffic difference remains at `(902,187)–(959,217)`. This is a credible held-view improvement with an observed fidelity difference; normal-driving benefit and a clean visual review across traffic types/night remain open. Final CSV and PNGs are in `~/.cache/harbortown-tests/goal-perf-20261214/traffic-paired-final/`.
+
+## Detail-level fidelity check
+
+The same corrected, cache-only paired harness was repeated twice with only the merged replica's `lod_bias` changed from 0.25 to 1.0, then 10.0. Each run exited cleanly with 320/320 focused frames. Baseline calls/primitives stayed at 10,691 / 1,589,928 in all three runs; merged calls stayed at 9,986. Pixel differences against the same-process original block remained confined to distant traffic at the right image edge.
+
+| Merged LOD bias | Changed pixels in first image pair | Merged median primitives | Original block medians ms | Merged block medians ms |
+| --- | ---: | ---: | ---: | ---: |
+| 0.25 | 679 | 1,554,234 | 24.783 / 24.227 | 22.865 / 22.790 |
+| 1.0 | 305 | 1,563,572 | 27.215 / 28.618 | 27.217 / 26.764 |
+| 10.0 | 454 | 1,628,848 | 21.054 / 20.672 | 19.524 / 19.965 |
+
+Bias 1.0 minimizes the image difference in this view but does not eliminate it. Bias 10.0 adds more primitives than the original and also fails to match pixels. Whole-process frame medians vary substantially across these sequential trials, so the table is a fidelity/cost check rather than a reliable ranking of frame-time gains. The game's traffic models and benchmark default remain unchanged. Evidence is under `~/.cache/harbortown-tests/goal-perf-20261214/traffic-paired-{final,lod1,lod10}/`.
