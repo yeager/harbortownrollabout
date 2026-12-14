@@ -2,9 +2,10 @@ extends SceneTree
 ## Pass --render-thread safe or --render-thread separate before --script to compare submission threading.
 ## Pass --rendering-method before --script to select the renderer. The benchmark opens a 960 × 600 window.
 ## Use a fresh XDG_DATA_HOME so saved game preferences do not influence the run.
+## Add --construction-site for the avenue along the construction yard.
 ## Pass Godot --fixed-fps 60 before --script to compare the same simulated duration.
 ## The reported frame times always use the wall clock.
-## Pass options after --. Use --bakery for the bakery junction, --depot for Stationsallén past the motor pool, --warehouse for the warehouse frontage, or --shopping-center for the mall avenue.
+## Pass options after --. Use --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
 ## Add --private-shopping-materials with --shopping-center to compare separate factory finishes.
@@ -108,8 +109,8 @@ func run() -> void:
 		quit(2)
 		return
 	var drive := "--drive" in options
-	if int("--bakery" in options) + int("--depot" in options) + int("--warehouse" in options) + int("--shopping-center" in options) > 1:
-		printerr("Select one route: --bakery, --depot, --warehouse or --shopping-center.")
+	if int("--bakery" in options) + int("--depot" in options) + int("--warehouse" in options) + int("--shopping-center" in options) + int("--construction-site" in options) > 1:
+		printerr("Select one route: --bakery, --depot, --warehouse, --shopping-center or --construction-site.")
 		quit(2)
 		return
 	if "--private-warehouse-materials" in options and not "--warehouse" in options:
@@ -551,8 +552,12 @@ func run() -> void:
 	if "--shopping-center" in options:
 		route_name = "Shopping centre avenue drive"
 		midpoint = game.shopping_center.position.x
-		# The tram median occupies the ordinary 2.35 m lane offset on this avenue.
+		# The road lane lies outside the tram median on this avenue.
 		lane_z = game.tram.NORTH + game.tram.LANE_OFFSET
+	if "--construction-site" in options:
+		route_name = "Construction site avenue drive"
+		midpoint = game.construction_site.position.x
+		lane_z = game.tram.SOUTH + game.tram.LANE_OFFSET
 	game.ambulance.rotation.y = -PI/2
 	var times := PackedFloat64Array()
 	var route_positions := PackedVector2Array()
