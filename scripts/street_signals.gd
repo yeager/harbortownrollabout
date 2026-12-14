@@ -1,5 +1,7 @@
 extends Node3D
 
+const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
+
 # The main junction clears before the north/south traffic and pedestrians get green.
 var elapsed := 0.0
 var heads: Array[Dictionary] = []
@@ -63,7 +65,27 @@ func _ready() -> void:
 		heads.append_array(_street_crosswalk(Vector3(0,0,z),true,5.15))
 	_build_tram_crossings()
 	_build_junction_boxes()
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility" \
+			and "--no-signal-instancing" not in OS.get_cmdline_user_args():
+		_prepare_static_signal_details()
 	advance(0)
+
+func _prepare_static_signal_details() -> void:
+	# Repeated boxes use private, otherwise identical StandardMaterials. Share
+	# only these immutable opaque finishes; emissive signal parts stay separate.
+	var finishes := {}
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh is BoxMesh or not StaticMeshInstances._eligible(part):
+			continue
+		var finish := part.material_override as StandardMaterial3D
+		if part.name == "Crossing diffuser" or finish == null or finish.resource_path != "" \
+				or finish.emission_enabled or finish.albedo_texture != null:
+			continue
+		var key := [finish.albedo_color, finish.roughness, finish.metallic]
+		if not finishes.has(key):
+			finishes[key] = finish
+		part.material_override = finishes[key]
+	set_meta("static_signal_detail_counts", StaticMeshInstances.build(self))
 
 func _build_junction_boxes() -> void:
 	# Include stop lines so a driver waiting on green can still obey a later red.
