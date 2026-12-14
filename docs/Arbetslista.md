@@ -1,5 +1,9 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lägg till render_server_span_ms i spelloggen. Fönsterprov med omstart av inspelningen gav fyra kompletta rader med 37 kolumner. Fönstret saknade fokus så provet används endast för formatkontroll. Analysverktyget läste också äldre loggar och visade 607,122 ms för bild 60 i nattprovet.
+
+- [x] Jämför modelldetalj vid 50 % upplösning, 100 m sikt och 12 m skuggor på Radeon. Samma 120 fokuserade nattbilder och rutt. Vid 1 px blev median/p95 39,72/88,59 ms och vid 4 px 43,91/52,17 ms. Bild 60 vid 1 px tog 620,70 ms varav 607,12 ms mellan renderingssignalerna. Orsaken är okänd. Ingen ändrad detaljgräns.
+
 - [x] Återställ upplösningen före osynliga skuggändringar efter mörkrets inbrott. Grafikprovet i fönster och headless verifierade 85 → 75 → 85 → 75 procent med simulerad belastning och återgång efter ett misslyckat försök.
 
 - [x] Hoppa över verkningslösa skuggsteg när nattens standardskuggor redan är 12 m i Compatibility. Grafikprovet passerade. Under 120 fokuserade nattbilder på Radeon gick sikten från 130 till 100 m vid bild 17 och modelltröskeln från 1 till 4 px vid bild 79. Full upplösning och samma rutt och trafik. Delsträckorna är olika och kan inte användas för en direkt FPS-jämförelse.

@@ -27,7 +27,23 @@ func run() -> void:
 	assert(file != null)
 	var content := file.get_as_text()
 	assert(content.contains("# Game version:") and content.contains("frame_ms,render_cpu_ms"))
-	assert(content.split("\n").size() > 15)
+	var columns := 0
+	var samples := 0
+	var drew := false
+	for line in content.split("\n", false):
+		if line.begins_with("#"):
+			continue
+		var fields := line.split(",")
+		if fields[0] == "frame_ms":
+			assert(fields[-1] == "render_server_span_ms")
+			columns = fields.size()
+			continue
+		assert(fields.size() == columns and fields[-1].is_valid_float())
+		drew = drew or fields[-1].to_float() > 0.0
+		samples += 1
+	assert(samples > 0)
+	if DisplayServer.get_name() != "headless":
+		assert(drew)
 	button.pressed.emit()
 	assert(button.disabled and is_instance_valid(game.performance_capture))
 	game.performance_capture.queue_free()

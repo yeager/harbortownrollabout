@@ -4,6 +4,8 @@ extends Node
 const CAPTURE_USEC := 30_000_000
 const OUTPUT_PATH := "user://performance-capture.csv"
 
+var draw_start_usec := -1
+var draw_elapsed_usec := 0
 var previous_tick := 0
 var sampled_usec := 0
 var rows := PackedStringArray()
@@ -39,11 +41,26 @@ var previous_sky_radiance_size := 0
 
 func _ready() -> void:
 	get_window().focus_exited.connect(func() -> void: focus_lost_in_interval = true)
+	RenderingServer.frame_pre_draw.connect(_begin_draw)
+	RenderingServer.frame_post_draw.connect(_end_draw)
 	viewport_rid = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
 
 
+func _begin_draw() -> void:
+	draw_start_usec = Time.get_ticks_usec()
+
+
+func _end_draw() -> void:
+	if draw_start_usec >= 0:
+		draw_elapsed_usec += Time.get_ticks_usec() - draw_start_usec
+		draw_start_usec = -1
+
+
 func _process(_delta: float) -> void:
+	# Consume completed draws once, even across a pause or skipped draw.
+	var draw_span_ms := draw_elapsed_usec / 1000.0
+	draw_elapsed_usec = 0
 	var game := get_parent()
 	if game.mode != "playing" or game.paused:
 		previous_tick = 0
@@ -70,7 +87,7 @@ func _process(_delta: float) -> void:
 		var elapsed := now - previous_tick
 		var frame_ms := elapsed / 1000.0
 		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
-		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f" % [
+		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f" % [
 			frame_ms,
 			RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid),
 			RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid),
@@ -93,6 +110,7 @@ func _process(_delta: float) -> void:
 			previous_scaling_mode, previous_sky_radiance_size,
 			RenderingServer.get_frame_setup_time_cpu(),
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			draw_span_ms,
 		])
 		# Keep the initial render interval for diagnosis without letting it consume the drive.
 		if rows.size() == 1:
@@ -156,7 +174,7 @@ func _exit_tree() -> void:
 	output.store_line("# Short traffic headlights is 1 when the shorter road traffic headlight fade is selected.")
 	output.store_line("# Camera coordinates are in world metres. Scaling mode is the Godot Viewport enum value.")
 	output.store_line("# Frame setup CPU time is global across viewports. Physics time is the last reported physics frame; engine monitors may be delayed or unavailable in some builds. Do not sum these with interval wall time.")
-	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms")
+	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms,render_server_span_ms")
 	output.store_string("\n".join(rows) + "\n")
 	output.close()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))

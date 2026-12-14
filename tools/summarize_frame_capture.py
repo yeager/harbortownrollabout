@@ -64,6 +64,8 @@ def summarize(path, limit):
         for field in (
             "world_x", "world_z", "night_blend", "darkness", "scale_3d",
             "sun_shadow_range_m", "game_update_ms", "frame_setup_cpu_ms", "physics_process_ms",
+            "render_server_span_ms", "render_setup_cpu_ms", "render_cpu_ms", "render_gpu_ms",
+            "viewport_render_cpu_ms", "viewport_render_gpu_ms",
         ):
             if row.get(field):
                 context.append(f"{field}={row[field]}")
