@@ -1,6 +1,10 @@
-- [x] Uppdatera releaseproven för extra Sandcat-varningslampor, explicit dagsljus, kameradold trafik och tipperns aktiva förarben. Alla fyra scenarier passerade isolerat 2026-12-15; full plattformsrelease återstår.
-
 # Arbetslista för Full rulle i Sjöstaden
+
+- [x] Uppdatera releaseproven för extra Sandcat-varningslampor, explicit dagsljus, kameradold trafik och tipperns aktiva förarben. Alla fyra scenarier passerade isolerat 2026-12-15; full CI passerade också.
+
+- [x] Publicera v0.3.5 för Linux, Windows och Mac Intel/Apple Silicon. Samtliga sex paket verifierade, APT 0.3.5+apt1 och RPM 0.3.5-1 indexerade. [Paketgranskning](test-reviews/release-0.3.5-package-audit-20261215.md).
+
+- [ ] Rensa ObjectDB-varningen vid det headless diagnostikläget `--check-startup` (246 instanser i APT-provet); meny och hastighetsmätare laddas och processen avslutas med kod 0.
 
 - [x] Rensa shadercache efter lyckade isolerade testkörningar. Tio tester passerade inklusive sparfiler, misslyckade körningar och länkade kataloger. Engångsrensningen av äldre testprofiler frigjorde 32 988 533 114 byte.
 

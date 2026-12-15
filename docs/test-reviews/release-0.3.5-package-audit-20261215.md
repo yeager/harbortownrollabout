@@ -1,0 +1,15 @@
+# Release 0.3.5 package audit — 2026-12-15
+
+Release source and tag `v0.3.5`: `afe8e15556d776d541ac9cb88b4b79d8b6698c8e`. The verified source was fast-forwarded to `main` before publication. [Complete package workflow](https://github.com/yeager/harbortownrollabout/actions/runs/49619472366) passed all gameplay scenarios, tablet layouts, desktop exports, graphical Linux startup and native package jobs on Windows, Ubuntu, macOS Apple Silicon and macOS Intel.
+
+The initial workflow stopped on four outdated scenario assumptions. The corrected tests check the Sandcat's added warning modules and clean shutdown, explicit daylight for daytime graphics assertions, retained drivers in camera-culled traffic and the tipper's active driving legs. All four passed locally and in the complete workflow; no scenario was skipped.
+
+All six downloads from the [public release](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.5) match both `SHA256SUMS` and the GitHub asset digests. The Linux archive, DEB, RPM and both DMG inventories were inspected. The Windows native job installed the actual installer, verified nine installed runtime files against the export and checked startup. Both Mac jobs mounted their actual DMGs, checked the display name, architecture, minimum OS, ad-hoc signature, PCK and startup. Minimum macOS versions are 13 for Apple Silicon and 11 for Intel. Ubuntu 22.04 and Fedora 43 installed and started their native packages successfully.
+
+All four platform PCKs have SHA-256 `763c38e6839c536cf17aed7668977232301670d8e97c19c1af7473fe702e2a61`. The pack contains 2,598 files, with no forbidden private/source artifacts and no internal MD5 failures. Every RPM runtime file exactly matches its reviewed DEB counterpart. The release uses pinned Godot NG `a1e61e9170d7ad3283da054b7c7618392f2b8b62` and matching templates. Experimental native renderer changes remain outside this release.
+
+The [APT import](https://github.com/yeager/debian-repo/actions/runs/49627558499) and [RPM import](https://github.com/yeager/rpm-repo/actions/runs/49627566095) passed. Their mirrored original packages have the same digests as the release. A fresh isolated APT source accepted the public signature and selected `harbortown` **0.3.5+apt1**. The public RPM primary metadata offers **0.3.5-1**, references the mirrored RPM and matches SHA-256 `5849d68601dff1e8b119ffe800f8324b94e66e47aa4f1cc56d2af13cde6643a3`.
+
+The downloaded APT wrapper passed configure, repeat configure, startup, byte-for-byte runtime comparison and remove under a temporary `DPKG_ROOT`. Host APT sources and package state were unchanged. The headless `--check-startup` process exited zero with both startup markers and no script errors, but reported an ObjectDB shutdown warning (246 instances); cleanup of that diagnostic exit remains open.
+
+Release notes are in English. Mobile signing remains deferred. Native Windows RTX 4060 gameplay frame-rate verification and further performance work remain open; the package startup checks do not establish gameplay performance.
