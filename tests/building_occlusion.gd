@@ -8,14 +8,14 @@ func verify() -> void:
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
-	assert(game.building_occluder_cores.size() == 7, "All five townhouses and both tower cores must be registered")
+	assert(game.building_occluder_cores.size() == 15, "Seven original cores and eight opaque building sections")
 	var renamed := 0
 	for core: MeshInstance3D in game.building_occluder_cores:
-		if String(core.name) not in ["Townhouse", "Tower core"]: renamed += 1
-	assert(renamed == 5, "Exercise generated sibling names rather than only the first matching node")
+		if String(core.name) not in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]: renamed += 1
+	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
 	var count: int = game._add_building_occluders()
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
-	assert(count == 22 and instances.size() == count)
+	assert(count == 30 and instances.size() == count)
 	for core: MeshInstance3D in game.building_occluder_cores:
 		assert(core.find_children("*", "OccluderInstance3D", false, false).size() == 1)
 	for item: OccluderInstance3D in instances:
@@ -31,5 +31,20 @@ func verify() -> void:
 			for corner in 8:
 				var at := item.position + shape.size * Vector3(1 if corner & 1 else -1, 1 if corner & 2 else -1, 1 if corner & 4 else -1) * .5
 				assert(normal.dot(at - faces[face]) <= .0001, "Occluder protrudes through the visible shell: %s" % core.name)
-	print("Building occlusion: all seven procedural cores and 15 imported shells covered; all 22 occluders fit inside the actual convex mesh faces")
+	print("Building occlusion: 15 procedural cores and 15 imported shells covered. All 30 occluders fit inside the actual convex mesh faces")
+	var homes := 0
+	for home in game.get_children():
+		if home.get_script() == preload("res://environment/stockholm_apartment.gd"):
+			homes += 1
+	assert(homes == 11, "Actual city Stockholm coverage changed")
+	assert(game._add_stockholm_occluders() == homes)
+	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
+	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	assert(stockholm.size() == homes)
+	for item: OccluderInstance3D in stockholm:
+		var home = item.get_parent()
+		var bounds: AABB = home.opaque_core_bounds.grow(-.18)
+		assert(item.position.is_equal_approx(bounds.get_center()))
+		assert(item.occluder.size.is_equal_approx(bounds.size))
+	print("Stockholm candidate: all 11 actual city houses covered, idempotent, conservative bounds")
 	game._finish_quit(false)

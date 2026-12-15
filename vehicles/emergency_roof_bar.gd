@@ -12,12 +12,35 @@ const FRONT_MODULES := {
 	"doctor_suv": [Vector4(.30, 1.10, 2.472, .07), Vector4(.60, .95, 2.452, .17)],
 	"police_minibus": [Vector4(.30, .95, 2.648, 0), Vector4(.60, .80, 2.642, .10)],
 }
+# Positions sampled on the imported body panels in metres, before road rotation.
+# A second blue pair sits in the upper grille, separate from white scene optics.
+const UPPER_GRILLE_MODULES := {
+	"brandbil": Vector3(.52, 1.37, 3.494),
+	"ladder_truck": Vector3(.49, 1.49, 3.690),
+}
+const LOW_SIDE := {
+	"ambulance": Vector3(1.012, 1.08, 2.52),
+	"brandbil": Vector3(1.18, 1.28, 2.45),
+	"ladder_truck": Vector3(1.18, 1.64, 2.74),
+}
 const SIDE_MODULES := {
-	"ambulance": [Vector3(1.111, 2.46, -.38), Vector3(1.111, 2.46, -2.60)],
+	"polisbil": [Vector3(.945, .96, 1.83), Vector3(.886, .96, -1.99)],
+	"police_suv": [Vector3(.992, .96, 1.84), Vector3(1.014, .96, -1.98)],
+	"doctor_suv": [Vector3(.952, .97, 1.83), Vector3(.953, .97, -2.02)],
+	"police_minibus": [Vector3(1.024, 1.08, 1.78), Vector3(1.024, 1.08, -2.14)],
+	"sandcat": [Vector3(.939, 1.25, 1.35), Vector3(1.073, 1.25, -1.84)],
+	"police_motorcycle": [Vector3(.295, .91, .57), Vector3(.406, .91, -.72)],
+	"ambulance": [Vector3(1.114, 2.46, -.38), Vector3(1.114, 2.46, -2.60)],
 	"brandbil": [Vector3(1.052, 2.96, 2.55), Vector3(1.114, 2.98, -2.65)],
 	"ladder_truck": [Vector3(1.159, 2.73, 2.74), Vector3(1.185, 1.64, -2.72)],
 }
 const REAR_MODULES := {
+	"polisbil": Vector3(.67, 1.02, -2.454),
+	"police_suv": Vector3(.65, 1.02, -2.341),
+	"doctor_suv": Vector3(.63, 1.04, -2.477),
+	"police_minibus": Vector3(.72, 1.16, -2.57),
+	"sandcat": Vector3(.77, 1.53, -2.199),
+	"police_motorcycle": Vector3(.29, .71, -.864),
 	"ambulance": Vector3(.91, 2.32, -3.095),
 	"brandbil": Vector3(1.055, 2.82, -3.39),
 	"ladder_truck": Vector3(.91, 1.45, -3.873),
@@ -56,9 +79,10 @@ const FITTINGS := {
 static var white_finish: StandardMaterial3D
 
 static func install(model: Node3D, model_key: String) -> void:
-	if not FITTINGS.has(model_key):
+	if not SIDE_MODULES.has(model_key):
 		return
-	var fitting: Array = FITTINGS[model_key]
+	# The motorcycle and Sandcat already include their own front and upper optics.
+	var fitting: Array = FITTINGS.get(model_key, [[], [], 1.0])
 	for prefix: String in fitting[0]:
 		for part: Node in model.find_children(prefix + "*", "MeshInstance3D", true, false):
 			part.get_parent().remove_child(part)
@@ -66,7 +90,8 @@ static func install(model: Node3D, model_key: String) -> void:
 	for position: Vector3 in fitting[1]:
 		add_bar(model, position, fitting[2])
 	var scene := load(FRONT_MODULE_PATH) as PackedScene
-	var front: Array = FRONT_MODULES[model_key]
+	var front: Array = FRONT_MODULES.get(model_key, [])
+	var size := .52 if model_key == "police_motorcycle" else 1.0
 	for side in [-1, 1]:
 		for index in front.size():
 			var socket: Vector4 = front[index]
@@ -75,24 +100,29 @@ static func install(model: Node3D, model_key: String) -> void:
 		if BLUE_GRILLE_MODULES.has(model_key):
 			var grille: Vector3 = BLUE_GRILLE_MODULES[model_key] * Vector3(side, 1, 1)
 			_add_warning_module(model, scene, grille, 0, "Grille", side < 0)
-		if SIDE_MODULES.has(model_key):
-			var positions: Array = SIDE_MODULES[model_key]
-			for index in positions.size():
-				var position: Vector3 = positions[index] * Vector3(side, 1, 1)
-				_add_warning_module(model, scene, position, side * PI * .5, "Side",
-					(side < 0) == (index == 0))
-			var rear: Vector3 = REAR_MODULES[model_key] * Vector3(side, 1, 1)
-			_add_warning_module(model, scene, rear, PI, "Rear", side < 0)
+		if UPPER_GRILLE_MODULES.has(model_key):
+			var upper: Vector3 = UPPER_GRILLE_MODULES[model_key] * Vector3(side, 1, 1)
+			_add_warning_module(model, scene, upper, 0, "UpperGrille", side > 0, false, .86)
+		if LOW_SIDE.has(model_key):
+			var low: Vector3 = LOW_SIDE[model_key] * Vector3(side, 1, 1)
+			_add_warning_module(model, scene, low, side * PI * .5, "Corner", side > 0)
+		var positions: Array = SIDE_MODULES[model_key]
+		for index in positions.size():
+			var position: Vector3 = positions[index] * Vector3(side, 1, 1)
+			_add_warning_module(model, scene, position, side * PI * .5, "Side",
+				(side < 0) == (index == 0), false, size)
+		var rear: Vector3 = REAR_MODULES[model_key] * Vector3(side, 1, 1)
+		_add_warning_module(model, scene, rear, PI, "Rear", side < 0, false, size)
 		if model_key == "police_suv":
 			_add_warning_module(model, scene, Vector3(side * 1.15, 1.375, .872),
 				side * .27, "Mirror", side < 0, false, .49)
 
 static func _add_warning_module(model: Node3D, scene: PackedScene, position: Vector3,
-		yaw: float, mount: String, first_bank: bool, white := false, size := 1.0) -> void:
+		yaw: float, mount: String, first_bank: bool, white := false, size := 1.0) -> MeshInstance3D:
 	var module := scene.instantiate() as Node3D
 	module.position = position
 	module.rotation.y = yaw
-	module.scale = Vector3.ONE * size
+	module.scale = Vector3(size, size * 1.25, size)
 	model.add_child(module, true)
 	var lamp := module.find_child("Warning emitters", true, false) as MeshInstance3D
 	# The legacy Blue/Red names select alternating banks, regardless of LED colour.
@@ -104,7 +134,21 @@ static func _add_warning_module(model: Node3D, scene: PackedScene, position: Vec
 			white_finish.albedo_color = Color("#e8f4ff")
 			white_finish.emission = Color("#f0f7ff")
 		lamp.material_override = white_finish
+	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lamp.hide()
+	return lamp
+
+static func add_patrol_modules(boat: Node3D, side: int, lens: StandardMaterial3D) -> void:
+	var scene := load(FRONT_MODULE_PATH) as PackedScene
+	# The boat points down -Z. Pair opposite corners on the same roof bank.
+	for socket in [Vector4(side * .87, 2.27, -1.50, PI),
+			Vector4(side * 1.15, 2.27, -1.23, side * PI * .5),
+			Vector4(-side * 1.15, 2.27, 1.34, -side * PI * .5),
+			Vector4(-side * .87, 2.27, 1.60, 0)]:
+		var lamp := _add_warning_module(boat, scene, Vector3(socket.x, socket.y, socket.z),
+			socket.w, "Patrol", side < 0)
+		lamp.material_override = lens
+		lamp.show()
 
 static func add_bar(model: Node3D, position: Vector3, width_scale: float) -> Node3D:
 	var bar := (load(BAR_PATH) as PackedScene).instantiate() as Node3D

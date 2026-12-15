@@ -58,6 +58,10 @@ func check_crash_tow() -> void:
 		printerr("The tow truck must appear when the approach behind the car is free")
 		quit(1)
 		return
+	assert(game.crash_tow_truck.find_child("Blue beacon*", true, false) == null)
+	assert(game.crash_tow_truck.find_child("Blue optic*", true, false) == null)
+	assert(game.crash_tow_truck.find_children("Amber lens barrel*", "MeshInstance3D", true, false).size() == 2)
+	assert(game.tow_optics.get_shader_parameter("strength") == 1.0)
 	game._update_camera(1.0 / 60.0)
 	assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0,
 		"The towing camera must end the previous idle orbit")

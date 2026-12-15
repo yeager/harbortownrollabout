@@ -141,7 +141,12 @@ func _resolve_rig() -> void:
 	lift = actor.find_child("Heavy underlift pivot",true,false)
 	amber = null
 	for part: MeshInstance3D in actor.find_children("Heavy amber roof lightbar*","MeshInstance3D",true,false):
-		amber = part.get_active_material(0).duplicate()
+		var material := part.get_active_material(0)
+		# Shader beacons are driven by the city's shared amber controller.
+		# Preserve that binding; only the legacy solid material needs this fallback.
+		if not material is StandardMaterial3D:
+			continue
+		amber = material.duplicate() as StandardMaterial3D
 		amber.emission = Color("#ffab20")
 		amber.emission_energy_multiplier = 3.0
 		part.material_override = amber

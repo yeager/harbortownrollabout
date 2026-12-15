@@ -20,9 +20,8 @@ func check() -> void:
 		var side_modules: Array[Node] = game.vehicle_model.find_children("Flash*SideModule", "MeshInstance3D", true, false)
 		var rear_modules: Array[Node] = game.vehicle_model.find_children("Flash*RearModule", "MeshInstance3D", true, false)
 		var mirror_modules: Array[Node] = game.vehicle_model.find_children("Flash*MirrorModule", "MeshInstance3D", true, false)
-		var has_surround: bool = index in [0, 2, game.LADDER_TRUCK]
-		assert(side_modules.size() == (4 if has_surround else 0))
-		assert(rear_modules.size() == (2 if has_surround else 0))
+		assert(side_modules.size() == 4)
+		assert(rear_modules.size() == 2)
 		assert(mirror_modules.size() == (2 if index == game.XC60_POLICE else 0))
 		game.lights_on=true
 		game.last_night=1.0
@@ -45,14 +44,13 @@ func check() -> void:
 					if finish.emission.r > .8:
 						white_lit += 1
 			assert(front_lit == 2 and white_lit == 1, "Each phase needs one blue and one white front module")
-			if has_surround:
-				var live_sides := side_modules.filter(func(lamp: Node3D) -> bool: return lamp.is_visible_in_tree())
-				assert(live_sides.size() == 2)
-				var left: Vector3 = game.vehicle_model.to_local(live_sides[0].global_position)
-				var right: Vector3 = game.vehicle_model.to_local(live_sides[1].global_position)
-				assert(left.x * right.x < 0.0,
-					"Each flash phase must show on both sides")
-				assert(rear_modules.filter(func(lamp: Node3D) -> bool: return lamp.is_visible_in_tree()).size() == 1)
+			var live_sides := side_modules.filter(func(lamp: Node3D) -> bool: return lamp.is_visible_in_tree())
+			assert(live_sides.size() == 2)
+			var left: Vector3 = game.vehicle_model.to_local(live_sides[0].global_position)
+			var right: Vector3 = game.vehicle_model.to_local(live_sides[1].global_position)
+			assert(left.x * right.x < 0.0,
+				"Each flash phase must show on both sides")
+			assert(rear_modules.filter(func(lamp: Node3D) -> bool: return lamp.is_visible_in_tree()).size() == 1)
 			if not mirror_modules.is_empty():
 				assert(mirror_modules.filter(func(lamp: Node3D) -> bool: return lamp.is_visible_in_tree()).size() == 1)
 		game.calm_mode = true

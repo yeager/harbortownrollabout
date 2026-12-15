@@ -205,6 +205,7 @@ const MODEL_POWER_KW := {
 	"teslo_sybertrak":300.0,
 	"heavy_recovery":410.0,
 	"hooklift_truck":338.0,
+	"container_truck_model":338.0,
 	"traffic_suv_blue":190.0,
 	"traffic_suv_silver":190.0,
 }
@@ -304,7 +305,11 @@ static func profile(path: String, vehicle_id := -1) -> Dictionary:
 
 func loop(path: String) -> AudioStreamWAV:
 	if not streams.has(path):
+		var trace_load := "--log-audio-loads" in OS.get_cmdline_user_args()
+		var load_started := Time.get_ticks_usec() if trace_load else 0
 		var stream := load(path).duplicate() as AudioStreamWAV
+		if trace_load:
+			print("Audio first load | ", path, " | ", (Time.get_ticks_usec() - load_started) / 1000.0, " ms")
 		stream.loop_begin=0
 		stream.loop_end=roundi(stream.get_length()*stream.mix_rate)
 		stream.loop_mode=AudioStreamWAV.LOOP_FORWARD

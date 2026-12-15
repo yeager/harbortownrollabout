@@ -6,9 +6,11 @@ Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby 
 
 ## What's new in v0.3.5
 
-- Adds a button in Graphics settings to save a 30-second performance log, making Windows frame-rate reports easier to investigate. The button and help text are available in all seven game languages.
-- Instances identical fixed concrete-mixer hardware to reduce draw calls and geometry submissions in the construction area. The measured frame-time improvement remains unproven.
-- Documents additional renderer and traffic measurements without changing the default graphics settings.
+- Refines fire-appliance lower bodies, heavy-truck cabs, glazing, headlamps and driver seating.
+- Adds small blue/white warning modules around emergency vehicles and improves amber work-vehicle beacons. Recovery trucks use amber warning lights.
+- Uses the recorded tram-crossing warning sound and improves localized heavy-recovery markings.
+- Reduces repeated traffic, pedestrian and warehouse calculations, and instances fixed silo hardware without simplifying its geometry.
+- Extends performance logs with synchronized renderer samples and hardware/memory details. Sustained frame-rate improvement on Windows RTX 4060 remains unverified.
 
 See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.5) for downloads and verification details.
 

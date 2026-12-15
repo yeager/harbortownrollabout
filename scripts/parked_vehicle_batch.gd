@@ -3,7 +3,7 @@ extends RefCounted
 ## Reuse imported LOD index topology; round transitions up to retain detail.
 ## Called only by the existing opt-in parked-vehicle experiment.
 
-const CACHE_FORMAT := 4
+const CACHE_FORMAT := 5
 const LOD_STEP := 1.6
 
 static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] = [],
@@ -163,7 +163,13 @@ static func _geometry_signature(groups: Dictionary, inverse: Transform3D) -> Str
 			if not mesh_digests.has(mesh):
 				var mesh_checksum := HashingContext.new()
 				mesh_checksum.start(HashingContext.HASH_SHA256)
-				mesh_checksum.update(var_to_bytes([mesh.surface_get_arrays(0), _native_lods(mesh, 0)]))
+				# Validate encoded vertices, attributes, indices and native LOD buffers
+				# directly. Unpacking arrays/decoding every LOD made warm-cache startup
+				# nearly as expensive as rebuilding. Material RIDs are process-local;
+				# current material objects are rebound to cached surfaces in build().
+				var surface := RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
+				surface.erase("material")
+				mesh_checksum.update(var_to_bytes(surface))
 				mesh_digests[mesh] = mesh_checksum.finish()
 			checksum.update(mesh_digests[mesh])
 	return checksum.finish().hex_encode()

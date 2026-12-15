@@ -44,6 +44,36 @@ const FOOD_TRUCK := [
 	["Shutter lettering BURGARE", "Burgers", "BURGARE"],
 ]
 const MONSTER_TRUCK := [["Door lettering*", "Monster", "MONSTER"]]
+const HEAVY_RECOVERY_KEY := "Heavy recovery truck"
+const PANEL_CLIP := preload("res://vehicles/lettering_panel_clip.gdshader")
+
+static func install_heavy_recovery(model: Node3D) -> void:
+	var band := model.find_child("Recovery painted identity bands", true, false) as MeshInstance3D
+	if band != null:
+		band.visible = false
+	# Body coordinates match the four tall leaves of the generated cabinet.
+	# One text surface follows the leaves, another follows the recessed frame.
+	var leaves := [Vector2(.739, 1.501), Vector2(-.151, .611),
+		Vector2(-1.041, -.279), Vector2(-1.931, -1.169)]
+	var frame := [Vector2(.639, .711), Vector2(-.251, -.179), Vector2(-1.141, -1.069)]
+	for side: int in [-1, 1]:
+		for layer in 2:
+			var anchor := MeshInstance3D.new()
+			anchor.name = "Heavy recovery service marking %d-%d" % [side, layer]
+			var area := QuadMesh.new()
+			area.size = Vector2(3.32, .40)
+			anchor.mesh = area
+			anchor.position = Vector3(side * (1.272 if layer == 0 else 1.2405), 2.38, -.215)
+			anchor.rotation.y = side * PI * .5
+			anchor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var ranges: Array[Vector2] = []
+			for span: Vector2 in (leaves if layer == 0 else frame):
+				var a := -side * (span.x + .215)
+				var b := -side * (span.y + .215)
+				ranges.append(Vector2(minf(a,b), maxf(a,b)))
+			anchor.set_meta("panel_ranges", ranges)
+			model.add_child(anchor)
+	install(model, [["Heavy recovery service marking*", HEAVY_RECOVERY_KEY, "", Vector3.RIGHT]])
 
 var patterns: Array
 var markings: Array[Dictionary] = []
@@ -91,6 +121,15 @@ func _add_marking(original: MeshInstance3D, entry: Array) -> void:
 	overlay.name = "Translated marking"
 	overlay.mesh = text_mesh
 	overlay.material_override = original.get_active_material(0)
+	if original.has_meta("panel_ranges"):
+		# Painted glyphs need no extrusion side walls, repeated in four clip layers.
+		text_mesh.depth = 0.0
+		var ink := ShaderMaterial.new()
+		ink.shader = PANEL_CLIP
+		var ranges: Array = original.get_meta("panel_ranges")
+		for index in ranges.size():
+			ink.set_shader_parameter("panel_%d" % index, ranges[index])
+		overlay.material_override = ink
 	overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(overlay)
 	overlay.transform = global_transform.affine_inverse() * original.global_transform * Transform3D(fit, position + normal * .001)
@@ -116,6 +155,10 @@ func _refresh() -> void:
 		var bounds := text.get_aabb()
 		var uniform: float = marking.height / maxf(.001, bounds.size.y)
 		var width := minf(uniform, marking.width / maxf(.001, bounds.size.x))
+		if marking.original.has_meta("panel_ranges"):
+			var ink := marking.overlay.material_override as ShaderMaterial
+			ink.set_shader_parameter("glyph_center", bounds.get_center().x)
+			ink.set_shader_parameter("glyph_scale", width)
 		var rest: Transform3D = marking.rest
 		var scale := Vector3(width, uniform, 1)
 		marking.overlay.transform = rest * Transform3D(Basis.from_scale(scale), -bounds.get_center() * scale)

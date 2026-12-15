@@ -33,7 +33,7 @@ def build():
         return obj
 
     root = pivot("Volva Flakvax 460", (0, 0, 0))
-    paint = v.material("Deep marine blue cab enamel", (.024, .085, .228), .16, .28)
+    paint = v.material("Deep marine blue cab enamel", (.024, .085, .228), .06, .34)
     orange = v.material("Orange lower trim", (.85, .12, .018), .15, .31)
     steel = v.material("Satin chassis steel", (.042, .057, .065), .43, .44)
     zinc = v.material("Brushed mechanism steel", (.31, .37, .39), .75, .32)

@@ -6,7 +6,7 @@ func _initialize() -> void:
 func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
+	await game._start_game()
 	game.set_process(false)
 	game.ambulance.hide()
 	var original_traffic: Array = game.traffic_data.duplicate()

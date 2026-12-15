@@ -50,6 +50,12 @@ root.name="Sjöstad roadside recovery"
 bpy.context.view_layer.update()
 for part in list(root.children):
     if part.type!="MESH": continue
+    # The donor fire cab keeps its mounting tray, but no blue optics.
+    if part.name.startswith(("Blue beacon lens", "Blue optic bezel", "LED reflector",
+                             "Grouped Blue optic bezel", "Grouped LED reflector",
+                             "LED emitter", "Forward scene lamp", "Flash")):
+        bpy.data.objects.remove(part, do_unlink=True)
+        continue
     center=part.matrix_world @ (sum((Vector(c) for c in part.bound_box),Vector())/8)
     if center.y<-.71 and not any(word in part.name.lower() for word in ("letter","identity","flash","light bar","scene light","crest","badge")):
         continue
@@ -222,6 +228,18 @@ rear_hardware = ("Rear lamp", "Tail lamp", "Rear indicator", "Rear registration"
 for part in root.children:
     if part.location.y > 3.6 and part.name.startswith(rear_hardware):
         part.location.y += DECK_EXTENSION
+# Two ribbed amber rotators on the feet of the donor cab's tray.
+amber = material("Recovery amber polycarbonate", (1.0, .275, .014), .03, .22)
+for x in (-.56, .56):
+    for name, z, radius, depth, finish in [
+            ("Rotator rubber seal", 3.319, .111, .024, BLACK),
+            ("Rotator collar", 3.348, .100, .034, DARK),
+            ("Amber lens barrel", 3.416, .086, .102, amber),
+            ("Amber lens crown", 3.476, .079, .018, amber)]:
+        cylinder(name, (x, -2.73, z), radius, depth, finish, axis_x=False, vertices=24, root=root)
+    for z in (3.381, 3.410, 3.439):
+        cylinder("Lens prism band", (x, -2.73, z), .088, .009, amber,
+                 axis_x=False, vertices=24, root=root)
 export_vehicle(root,"bargare.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"Bargare.blend"))

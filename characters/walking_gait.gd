@@ -151,7 +151,8 @@ func _taper_trouser_cuff(arrays: Array, vertices: PackedVector3Array, joint_y: f
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 
-func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0) -> void:
+## Set hands_will_be_fitted only when the caller immediately fits both hands.
+func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false) -> void:
 	for part: Node3D in upright_bases:
 		part.basis = upright_bases[part]
 	upright_bases.clear()
@@ -179,6 +180,17 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	var decay := exp(-BALANCE_FREQUENCY * delta)
 	lateral_shift = target_shift + (error + slope * delta) * decay
 	lateral_speed = (lateral_speed - BALANCE_FREQUENCY * slope * delta) * decay
+	var lean_target := -running * .18 - weight * .028
+	if walking_backwards or pushing:
+		lean_target = 0.0
+	forward_lean = lerpf(forward_lean, lean_target, 1.0 - exp(-9.0 * delta))
+	# Keep all time-dependent walking state current, even outside both cameras.
+	# Running hand meshes have hysteresis, so always evaluate fast transitions.
+	if not apply_pose and running == 0.0 and not pushing and not ground_height.is_valid():
+		for i in 2:
+			var swing := cos(TAU * (phase + .5 * i - .04)) * weight * travel_direction
+			_advance_wrist(i, swing, running, delta, false)
+		return
 	var twist := cos(TAU * phase) * weight * travel_direction
 	var pelvis_rotation := pelvis.rotation
 	pelvis_rotation.y = -.07 * twist
@@ -186,10 +198,6 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	var shoulder_yaw := .11 * twist
 	if pushing:
 		shoulder_yaw *= .2
-	var lean_target := -running * .18 - weight * .028
-	if walking_backwards or pushing:
-		lean_target = 0.0
-	forward_lean = lerpf(forward_lean, lean_target, 1.0 - exp(-9.0 * delta))
 	var jacket_rotation := jacket.rotation
 	jacket_rotation.y = shoulder_yaw
 	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
@@ -308,6 +316,9 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			palm.mesh = RUNNING_HAND
 		elif palm.mesh == RUNNING_HAND and (running <= .30 or pushing):
 			palm.mesh = RELAXED_HAND
+		_advance_wrist(i, arm_swing, running, delta, pushing)
+		if hands_will_be_fitted:
+			continue
 		var flex := .15 + .78 * running + .32 * tuck + .11 * weight - arm_swing * lerpf(.11, .26, running)
 		if pushing:
 			flex = .12
@@ -319,13 +330,15 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		# The wrist sits at the cuff, above the palm mesh origin. Rotate about
 		# that point so the back of the hand stays joined to the sleeve.
 		var wrist_offset := Vector3.UP * .06
-		# Let a relaxed hand trail the forearm as its swing reverses.
-		var target_angle := -arm_swing * .14 + .09 * running
-		wrist_angles[i] = 0.0 if pushing else lerpf(wrist_angles[i], target_angle, 1.0 - exp(-12.0 * delta))
 		var wrist_rotation := Basis(Vector3.RIGHT, wrist_angles[i]) * Basis(Vector3.DOWN, signf(hip_centres[i]) * .17 * running)
 		var palm_origin := rest.origin + wrist_offset - wrist_rotation * wrist_offset
 		var palm_pose := Transform3D(elbow_rotation * wrist_rotation * rest.basis, joint + elbow_rotation * (palm_origin - joint))
 		if palms[i].transform != palm_pose: palms[i].transform = palm_pose
+
+func _advance_wrist(i: int, arm_swing: float, running: float, delta: float, pushing: bool) -> void:
+	# Let a relaxed hand trail the forearm as its swing reverses.
+	var target_angle := -arm_swing * .14 + .09 * running
+	wrist_angles[i] = 0.0 if pushing else lerpf(wrist_angles[i], target_angle, 1.0 - exp(-12.0 * delta))
 
 ## Raise the right hand to hail a vehicle, bending the elbow above the shoulder.
 func wave(time: float, raised: bool, delta: float) -> void:

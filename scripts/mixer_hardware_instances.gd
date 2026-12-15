@@ -6,6 +6,9 @@ const HARDWARE_FINISHES := ["Graphite trim", "Brushed equipment metal"]
 
 static func build(mixer: Node3D) -> Vector2i:
 	var assembly := mixer.get_node_or_null("tipper/Harbor Town tipper") as Node3D
+	return build_assembly(assembly)
+
+static func build_assembly(assembly: Node3D) -> Vector2i:
 	if assembly == null or not assembly.is_inside_tree() or assembly.has_meta(StaticMeshInstances.PREPARED_META):
 		return Vector2i.ZERO
 	var candidates := {}

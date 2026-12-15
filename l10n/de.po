@@ -3405,3 +3405,7 @@ msgstr "Leistung"
 #: scripts/main.gd
 msgid "Record 30-second performance log"
 msgstr "30 Sekunden Leistungsprotokoll aufzeichnen"
+
+#. Single-line vehicle type on the heavy recovery truck body.
+msgid "Heavy recovery truck"
+msgstr "Schwerlast-Abschleppwagen"

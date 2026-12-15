@@ -653,6 +653,14 @@ var song_title := Label.new()
 var song_card_seconds := 0.0
 var horn_button: Button
 const RECOVERY := 5
+const AMBER_VEHICLES := [RECOVERY, WHEEL_LOADER, FARM_TRACTOR, MOWER, REFUSE, TIPPER, BULLDOZER,
+	PAVER, MIXER_TRUCK, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK,
+	PUMP_TRUCK, SWEEPER, PETERBILD, HEAVY_RECOVERY, BUCKET_TRUCK, HOOKLIFT_TRUCK, CONTAINER_TRUCK]
+var amber_optics: ShaderMaterial
+var crane_optics: ShaderMaterial
+var combine_optics: ShaderMaterial
+var tow_optics: ShaderMaterial
+
 const STATION_DROP := Vector3(-121,0,12)
 const STATION_WASH := Vector3(-132,0,14.8)
 const WORKSHOP_PLOT := Vector3(34, 0, -32)
@@ -1710,7 +1718,12 @@ func _sync_flight_audio() -> void:
 		else:
 			patrol_rotor_audio.stop()
 
+## Optional development probe, assigned by a diagnostic harness only.
+var update_phase_probe: RefCounted
+
 func _process(delta: float) -> void:
+	if update_phase_probe != null:
+		update_phase_probe.begin()
 	if graphics_quality.dlss_scaler:
 		var dlss = preload("res://scripts/graphics_dlss.gd")
 		if dlss.recover_if_unavailable(get_window(), graphics_quality, dlss.runtime_available()):
@@ -1779,6 +1792,8 @@ func _process(delta: float) -> void:
 	# A paused winter slide must not carry into the first frame on bare asphalt.
 	if weather.season != 4:
 		snow_slip_angle = 0.0
+	if update_phase_probe != null:
+		update_phase_probe.mark("equipment_weather")
 	wardrobe.update(weather.season, weather.intensity)
 	# Practice rows persist across seasons. Reapply their clearance when real snow settles.
 	if rendered_ground_weather.y <= .01 and weather.snow > .01:
@@ -1863,7 +1878,11 @@ func _process(delta: float) -> void:
 		if bus_glazing: bus_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
 		if pumper_glazing: pumper_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
 		if multum_glazing: multum_glazing.set_shader_parameter("overcast", rendered_cloud_cover)
+	if update_phase_probe != null:
+		update_phase_probe.mark("ground_weather")
 	_update_daylight(delta)
+	if update_phase_probe != null:
+		update_phase_probe.mark("daylight")
 	if radio.playing:
 		var target_gain := _radio_target_gain()
 		var rate := 480.0 if radio.volume_db > target_gain else 16.0
@@ -1872,6 +1891,8 @@ func _process(delta: float) -> void:
 		var target_gain := _radio_announcement_target_gain()
 		var rate := 480.0 if radio_announcement.volume_db > target_gain else 16.0
 		radio_announcement.volume_db = move_toward(radio_announcement.volume_db, target_gain, rate * delta)
+	if update_phase_probe != null:
+		update_phase_probe.mark("radio")
 	var traffic_bus := AudioServer.get_bus_index("Traffic and radio")
 	var traffic_gain := AudioServer.get_bus_volume_db(traffic_bus)
 	var traffic_target := _traffic_target_gain()
@@ -1885,6 +1906,8 @@ func _process(delta: float) -> void:
 		var before := star_actor.global_position
 		var motion_actor := warehouse.loader if is_instance_valid(warehouse) and warehouse.forklift_job else star_actor
 		var motion_before := motion_actor.global_position
+		if update_phase_probe != null:
+			update_phase_probe.mark("pre_movement")
 		_update_patrol(delta)
 		street_signals.advance(delta)
 		shops.advance_grill_sign(delta, calm_mode)
@@ -1941,6 +1964,8 @@ func _process(delta: float) -> void:
 			_advance_vacuum(delta)
 		else:
 			_drive(delta, rail_bodies)
+		if update_phase_probe != null:
+			update_phase_probe.mark("movement")
 		_advance_loader_bucket(delta)
 		if container_jobs.moving():
 			container_jobs.advance(self, delta)
@@ -2003,11 +2028,19 @@ func _process(delta: float) -> void:
 			_update_route_arrows()
 			route_timer=.3
 		_update_doctor_response()
+		if update_phase_probe != null:
+			update_phase_probe.mark("jobs")
 		_update_traffic(delta, rail_bodies)
 		if vehicle_index == DOCTOR_CAR and mission_index == 0 and phone.current_job == DOCTOR_WAIT_FOR_AMBULANCE and _doctor_ambulance_arrived():
 			_refresh_dispatch()
+		if update_phase_probe != null:
+			update_phase_probe.mark("traffic")
 		_update_pedestrians(delta, rail_bodies)
+		if update_phase_probe != null:
+			update_phase_probe.mark("pedestrians")
 		_update_moorings(delta)
+		if update_phase_probe != null:
+			update_phase_probe.mark("moorings")
 		runaway_duck.advance(self, delta)
 		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT, MONSTER_TRUCK] and siren_player.playing:
 			var pitch_speed := 12.0 if vehicle_index in [FARM_TRACTOR, WHEEL_LOADER] else 8.33 if vehicle_index == PUCH_DAKOTA else 32.0 if vehicle_index == SNOWMOBILE else 250.0 / 3.6
@@ -2018,7 +2051,12 @@ func _process(delta: float) -> void:
 		_set_spreader_active(false)
 		_sync_ferry_engine()
 		_end_skid()
+	if update_phase_probe != null:
+		update_phase_probe.mark("post_moorings")
 	_update_traffic_signals(delta)
+	var equipment_angle := fmod(Time.get_ticks_msec() * .01, TAU)
+	_drive_beacon(crane_optics, mobile_crane.working, equipment_angle)
+	_drive_beacon(combine_optics, harvest_landmark.driving, equipment_angle)
 	if (lights_on or police_boat_lights_on) and not (calm_mode or steady_player_lights) and mode == "playing" and not paused:
 		light_phase += delta * 3.2
 		_update_emergency_lights()
@@ -2026,6 +2064,8 @@ func _process(delta: float) -> void:
 	vehicle_audio.update(self,delta)
 	_update_complaint_flashes(delta)
 	_update_player_high_beams()
+	if update_phase_probe != null:
+		update_phase_probe.mark("signals_vehicle_audio")
 	var entrance_target := -1
 	if mode == "playing" and not paused and walker.visible and tram_mode == 0 and not ferry_passenger and not boating and not phone.handset.is_visible_in_tree():
 		if free_drive and map_goal == shops.grill_counter(): entrance_target = 6
@@ -2047,6 +2087,8 @@ func _process(delta: float) -> void:
 				rain_sheltered = true
 				break
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
+	if update_phase_probe != null:
+		update_phase_probe.mark("shops_shelter")
 	_update_camera_height_input(delta)
 	_update_camera(delta)
 	_update_street_light_render_distance(delta)
@@ -2058,6 +2100,8 @@ func _process(delta: float) -> void:
 	weather.position = camera.position + Vector3.UP*8
 	_refresh_status()
 	_update_traffic_render_distance()
+	if update_phase_probe != null:
+		update_phase_probe.mark("camera_visibility_ui")
 	if capture_start > 0:
 		performance_capture.game_update_usec = Time.get_ticks_usec() - capture_start
 
@@ -2214,7 +2258,8 @@ func _finish_quit(save_checkpoint := true, exit_code := 0) -> void:
 		player.stop()
 	for player in find_children("*", "AudioStreamPlayer3D", true, false):
 		player.stop()
-	tree.create_timer(maxf(.4, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix())).timeout.connect(tree.quit.bind(exit_code))
+	# The audio device drains in real time, even when the simulation is frozen.
+	tree.create_timer(maxf(.4, AudioServer.get_output_latency() + AudioServer.get_time_to_next_mix()), true, false, true).timeout.connect(tree.quit.bind(exit_code))
 	queue_free()
 
 func _dialog_quit_key(event: InputEvent, dialog: Window) -> void:
@@ -4280,7 +4325,6 @@ func _empty_refuse_bin(bin: Node3D) -> void:
 	refuse_lift = bin.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if refuse_beacon:
 		refuse_beacon.emission_enabled = true
-		refuse_lift.finished.connect(refuse_beacon.set.bind("emission_enabled", false), CONNECT_ONE_SHOT)
 	refuse_pump.global_position = loading_pose.origin
 	refuse_lift.tween_property(bin,"global_position",behind_curb,.20)
 	refuse_lift.tween_property(bin,"global_position",centered,.25)
@@ -4296,6 +4340,7 @@ func _empty_refuse_bin(bin: Node3D) -> void:
 	refuse_lift.parallel().tween_property(bin,"rotation",rest_rotation,.20)
 	refuse_lift.finished.connect(func() -> void:
 		refuse_lift = null
+		_update_emergency_lights()
 		_release_mouse_pedals()
 		release_pedal_keys = _keyboard_pedal_pressed()
 	, CONNECT_ONE_SHOT)
@@ -5103,6 +5148,10 @@ func _build_world() -> void:
 	SpaceMuseum.new().build(self, WESTMOST_STREET_X - ROAD_HALF)
 	await _startup_step(31, "Preparing city landmarks…")
 	work_vehicle_yard.build(self)
+	work_vehicle_yard._warning_beacon(mobile_crane, Vector3(1.02, 2.15, -3.39))
+	crane_optics = _amber_lenses(mobile_crane)
+	work_vehicle_yard._warning_beacon(harvest_landmark.combine, Vector3(.94, 3.82, -1.7))
+	combine_optics = _amber_lenses(harvest_landmark.combine)
 	find_child("Western fleet parking",true,false).build_drains(self)
 	monster_course.build(self, WESTMOST_STREET_X - ROAD_HALF)
 	await _startup_step(32, "Preparing city landmarks…")
@@ -10130,6 +10179,7 @@ func _build_police_boat(metal: StandardMaterial3D) -> void:
 		beacon.material_override = lens
 		beacon.show()
 		police_boat_beacons.append(lens)
+		EmergencyRoofBar.add_patrol_modules(police_boat, side, lens)
 		var spill := OmniLight3D.new()
 		spill.name = "Blue patrol boat spill"
 		_configure_blue_spill(spill)
@@ -10557,11 +10607,13 @@ func _pose_monster_axles(model: Node3D, wheels: Array[Node3D]) -> void:
 
 func _fit_ladder_wheel_contact(wheels: Array[Node3D]) -> void:
 	for wheel in wheels:
-		wheel.position = Vector3.ZERO
-		var hub := wheel.global_position
+		var mount := wheel.get_parent_node_3d()
+		var hub := mount.global_position
 		var contact_y := _surface_height(hub.x, hub.z) + float(wheel.get_meta("radius"))
 		var travel := Vector3.UP * clampf(contact_y - hub.y, -.16, .16)
-		wheel.position = wheel.get_parent_node_3d().global_basis.inverse() * travel
+		var position := mount.global_basis.inverse() * travel
+		if wheel.position != position:
+			wheel.position = position
 
 func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, wheels: Array[Node3D]) -> void:
 	var pos := actor.position
@@ -10612,11 +10664,19 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 			model.set_meta("level_basis", model.basis)
 			model.set_meta("level_height", model.position.y)
 		var level: Basis = model.get_meta("level_basis")
-		model.basis = Basis(actor.basis.inverse() * Vector3.BACK, slope) * level
-		model.position.y = float(model.get_meta("level_height")) + lift
+		var bridge_basis := Basis(actor.basis.inverse() * Vector3.BACK, slope) * level
+		var bridge_height := float(model.get_meta("level_height")) + lift
+		if model.basis != bridge_basis:
+			model.basis = bridge_basis
+		if model.position.y != bridge_height:
+			model.position.y = bridge_height
 	elif was_tilted:
-		model.basis = model.get_meta("level_basis")
-		model.position.y = model.get_meta("level_height")
+		var level: Basis = model.get_meta("level_basis")
+		var level_height: float = model.get_meta("level_height")
+		if model.basis != level:
+			model.basis = level
+		if model.position.y != level_height:
+			model.position.y = level_height
 		model.remove_meta("level_basis")
 		model.remove_meta("level_height")
 	var on_bridge_deck := minf(absf(pos.z + 48.0), absf(pos.z)) <= 5.8 \
@@ -10635,16 +10695,21 @@ func _align_model_to_bridge(actor: Node3D, model: Node3D, wheelbase: float, whee
 		if wheel.has_meta("equipment_wheel"):
 			continue
 		var rest: Vector3 = wheel.get_meta("bridge_rest_position", wheel.position)
-		wheel.position = rest
 		if not fit_wheels:
+			if wheel.position != rest:
+				wheel.position = rest
 			wheel.remove_meta("bridge_rest_position")
 			continue
 		wheel.set_meta("bridge_rest_position", rest)
-		var center := wheel.global_position
+		var mount := wheel.get_parent_node_3d()
+		var center := mount.to_global(rest)
 		var grade := (_bridge_rise(center.x + .01, pos.z) - _bridge_rise(center.x - .01, pos.z)) / .02
 		var contact := center - Vector3(-grade, 1, 0).normalized() * float(wheel.get_meta("radius"))
 		var road := _bridge_rise(contact.x, pos.z) - .02
-		wheel.global_position += Vector3.UP * clampf(road + clearance - contact.y, -travel, travel)
+		var displacement := Vector3.UP * clampf(road + clearance - contact.y, -travel, travel)
+		var position := rest + mount.global_basis.inverse() * displacement
+		if wheel.position != position:
+			wheel.position = position
 
 func _build_station_avenue_paving() -> void:
 	const CROSSING_X := -39.0
@@ -12640,6 +12705,8 @@ func _light_school_entrance(school: Node3D) -> void:
 		entrance_lights.append(light)
 
 var building_occluder_count := -1
+var building_occlusion_requested := false
+var solid_core_camera_guard: Node
 var building_occluder_cores: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
@@ -12650,7 +12717,39 @@ func _apply_building_occlusion() -> void:
 		or choice == 1 or desktop_compatibility_default)
 	if enabled and DisplayServer.get_name() != "headless" and building_occluder_count < 0:
 		building_occluder_count = _add_building_occluders()
-	get_viewport().use_occlusion_culling = enabled and building_occluder_count > 0
+	building_occlusion_requested = enabled and building_occluder_count > 0
+	get_viewport().use_occlusion_culling = building_occlusion_requested
+	if is_instance_valid(solid_core_camera_guard):
+		solid_core_camera_guard.requested_enabled = building_occlusion_requested
+		solid_core_camera_guard.refresh()
+
+func _add_stockholm_occluders() -> int:
+	# Candidate coverage: only the verified closed box, never the gable AABB.
+	var count := 0
+	for home in get_children():
+		if home.get_script() != preload("res://environment/stockholm_apartment.gd"):
+			continue
+		if home.get_node_or_null("Stockholm core occluder") != null:
+			continue
+		var bounds: AABB = home.opaque_core_bounds.grow(-.18)
+		if not bounds.has_volume():
+			continue
+		var shape := BoxOccluder3D.new()
+		shape.size = bounds.size
+		var instance := preload("res://scripts/solid_core_occluder.gd").new()
+		instance.core_bounds = home.opaque_core_bounds
+		instance.name = "Stockholm core occluder"
+		instance.occluder = shape
+		instance.position = bounds.get_center()
+		home.add_child(instance)
+		count += 1
+	if not is_instance_valid(solid_core_camera_guard):
+		solid_core_camera_guard = preload("res://scripts/solid_core_camera_guard.gd").new()
+		solid_core_camera_guard.name = "Solid core camera guard"
+		add_child(solid_core_camera_guard)
+	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	solid_core_camera_guard.requested_enabled = building_occlusion_requested
+	return count
 
 func _add_building_occluders() -> int:
 	var count := 0
@@ -12661,7 +12760,13 @@ func _add_building_occluders() -> int:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
 	for mesh: MeshInstance3D in cores:
-		var bounds := mesh.get_aabb().grow(-.18)
+		var bounds := mesh.get_aabb()
+		# Thin, solid box walls only occlude within their middle half. Leave
+		# the usual clearance at both ends and around garage openings.
+		var margin := Vector3.ONE * .18
+		if mesh.mesh is BoxMesh:
+			margin = margin.min(bounds.size * .25)
+		bounds = AABB(bounds.position + margin, bounds.size - margin * 2.0)
 		if not bounds.has_volume():
 			continue
 		var shape := BoxOccluder3D.new()
@@ -12672,6 +12777,8 @@ func _add_building_occluders() -> int:
 		occluder.position = bounds.get_center()
 		mesh.add_child(occluder)
 		count += 1
+	if "--stockholm-occluders" in OS.get_cmdline_user_args():
+		count += _add_stockholm_occluders()
 	return count
 
 
@@ -17105,6 +17212,15 @@ func _build_depot() -> void:
 		var ankle_y := (2.092 - 2.365) / mixer_scale + .66 + .045 - sole
 		_build_driving_legs(road_driver, "Mixer Alma legs" if alma else "Mixer Axel legs",
 			Vector3(.18, .72, -.43), Vector3(.16, ankle_y, -.67))
+		var tipper_ankle_y := (2.092 - preload("res://vehicles/construction_truck_cab.gd").CHILD_SEAT_HIP_Y) / mixer_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Tipper Alma legs" if alma else "Tipper Axel legs",
+			Vector3(.18, .72, -.43), Vector3(.16, tipper_ankle_y, -.67))
+	for alma in [false, true]:
+		var peterbild_scale := .63 if alma else .65
+		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
+		var ankle_y := (1.622 - 2.022) / peterbild_scale + .66 + .045 - sole
+		_build_driving_legs(road_driver, "Peterbild Alma legs" if alma else "Peterbild Axel legs",
+			Vector3(.16, .72, -.34), Vector3(.15, ankle_y, -.44))
 	for alma in [false, true]:
 		var ladder_scale := .42 if alma else .43
 		var sole := preload("res://characters/Trainer.obj").get_aabb().position.y
@@ -17344,10 +17460,42 @@ func _walker_parked_bounds() -> Array[Rect2]:
 		bounds.append(Rect2(world.position.x, world.position.z, world.size.x, world.size.z).grow(.01))
 	return bounds
 
-func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = []) -> bool:
+var walker_parked_grid_bounds: Array[Rect2] = []
+var walker_parked_grid_cache: Dictionary = {}
+
+# The broad phase depends only on these expanded bounds. Visibility, exact local
+# footprints, query height and deployed supports remain live narrow-phase inputs.
+func _walker_parked_grid(bounds: Array[Rect2]) -> Dictionary:
+	if not walker_parked_grid_cache.is_empty() and bounds == walker_parked_grid_bounds:
+		return walker_parked_grid_cache
+	walker_parked_grid_bounds = bounds.duplicate()
+	walker_parked_grid_cache = _build_walker_parked_grid(bounds)
+	return walker_parked_grid_cache
+
+func _build_walker_parked_grid(bounds: Array[Rect2]) -> Dictionary:
+	var grid := {"unbounded": []}
+	for index in bounds.size():
+		var area := bounds[index]
+		if not area.has_area():
+			# Tilted bodies require the original local-space test at every height.
+			grid["unbounded"].append(index)
+			continue
+		var low := _walking_obstacle_cell(Vector3(area.position.x, 0, area.position.y))
+		var high := _walking_obstacle_cell(Vector3(area.end.x, 0, area.end.y))
+		for x in range(low.x, high.x + 1):
+			for z in range(low.y, high.y + 1):
+				var cell := Vector2i(x, z)
+				if not grid.has(cell):
+					grid[cell] = []
+				grid[cell].append(index)
+	return grid
+
+func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = [], grid: Dictionary = {}) -> bool:
 	var point := Vector2(p.x, p.z)
 	var use_bounds := not bounds.is_empty() and margin <= .4
-	for i in parked_cars.size():
+	var slots = grid.get(_walking_obstacle_cell(p), []) + grid.get("unbounded", []) \
+		if use_bounds and not grid.is_empty() else range(parked_cars.size())
+	for i: int in slots:
 		if use_bounds and bounds[i].has_area() and not bounds[i].has_point(point):
 			continue
 		if parked_cars[i].visible:
@@ -18770,7 +18918,7 @@ func _high_beam_lenses(model: Node3D, index: int) -> Array[Node]:
 	elif index in [20,32,34,37,43]: patterns=[{20:"Roof work light lens*",32:"Work lamp lens*",34:"Work lamp LED lens*",37:"Mill forward lamp LED*",43:"Worklight lens*"}[index]]
 	elif index in [4,5,6,7,11,16,19,23,44,45,46,47,50,51]:
 		# Match the authored optical part, never its housing, seal or support.
-		patterns=[{4:"Estate Main beam bulb*",5:"Cab projector*",6:"Headlight*",7:"Fluted rectangular headlamp*",11:"Headlight inner light guide*",16:"Headlamp ribbed glass*",19:"Sealed beam*",23:"Mower headlight lens*",44:"Convex lamp lens*",45:"Continuous headlamp Y light guide*",46:"Turbo domed headlamp glass*",47:"Convex lamp lens*",50:"Convex lamp lens*",51:"Headlamp*"}[index]]
+		patterns=[{4:"Estate Main beam bulb*",5:"Cab projector*",6:"Headlight*",7:"Fluted rectangular headlamp*",11:"Headlight inner light guide*",16:"Headlamp ribbed glass*",19:"Sealed beam*",23:"Mower headlight lens*",44:"Convex lamp lens*",45:"Continuous headlamp Y light guide*",46:"Turbo domed headlamp glass*",47:"Convex lamp lens*",50:"Convex lamp lens*",51:"Peterbild *filament*"}[index]]
 	else: patterns=["Sealed beam filament*","Headlamp filament*","Headlight bulb*","Projector headlight*","Headlight lens*","Headlamp lens*","Projector lens*","Swept headlamp lens*","Bus headlight lens*","Mixer headlamp outer lens*","Lower headlight lens*"]
 	for pattern in patterns:
 		var parts := model.find_children(pattern,"MeshInstance3D",true,false)
@@ -20347,26 +20495,34 @@ func _road_traffic_vehicles() -> Array[Dictionary]:
 
 # Near a bend, a straight lookahead can falsely hit a car that the actual lane clears.
 # Retain the inexpensive straight-road result and inspect only nearby curved conflicts.
-func _traffic_route_vehicle_gap(item: Dictionary, other: Transform3D, other_half: Vector2, gap: float) -> float:
+func _traffic_route_vehicle_gap(item: Dictionary, other: Transform3D, other_half: Vector2, gap: float, probe: Dictionary = {}) -> float:
 	if gap >= 3.0:
 		return gap
-	var pose: Transform3D = item.actor.transform
 	var route: Curve3D = item.route
-	var length := route.get_baked_length()
-	var distance := fposmod(float(item.distance) + 18.0, length)
-	var point := route.sample_baked(distance)
-	var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
-	if (pose.basis.z + direction).length_squared() <= 1e-8:
+	if not probe.has("curved"):
+		var pose: Transform3D = item.actor.transform
+		var length := route.get_baked_length()
+		var distance := fposmod(float(item.distance) + 18.0, length)
+		var point := route.sample_baked(distance)
+		var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+		probe["curved"] = (pose.basis.z + direction).length_squared() > 1e-8
+		probe["length"] = length
+		probe["poses"] = []
+	if not probe.curved:
 		return gap
 	var half := Vector2(item.width + .05, item.length + .05)
+	var poses: Array = probe.poses
 	for step in 37:
 		var travel := step * .5
-		distance = fposmod(float(item.distance) + travel, length)
-		point = route.sample_baked(distance)
-		direction = point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
-		var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
-		point += orientation.x * float(item.get("yield_offset", 0.0))
-		if _traffic_footprint_depth(Transform3D(orientation, point), half, other, other_half) > .0001:
+		if step >= poses.size():
+			var length: float = probe.length
+			var distance := fposmod(float(item.distance) + travel, length)
+			var point := route.sample_baked(distance)
+			var direction := point.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+			var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
+			point += orientation.x * float(item.get("yield_offset", 0.0))
+			poses.append(Transform3D(orientation, point))
+		if _traffic_footprint_depth(poses[step], half, other, other_half) > .0001:
 			return maxf(0.0, travel - .5)
 	return INF
 
@@ -20385,16 +20541,20 @@ func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: A
 	if (actor.basis.z + direction).length_squared() <= 1e-12:
 		return travel
 	var low := 0.0
+	# No actor moves inside this synchronous search. Reuse its immutable query
+	# inputs across interval and binary-search samples; discard before movement.
+	var before := actor.transform
+	var road_vehicles := _road_traffic_vehicles()
 	# Check short intervals so a long update cannot skip across another car.
 	var steps := maxi(1, ceili(travel / .15))
 	for step in range(1, steps + 1):
 		var high := travel * step / steps
-		if _traffic_turn_pose_clear(item, high, parked_bounds, supports):
+		if _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, road_vehicles):
 			low = high
 			continue
 		for iteration in 8:
 			var middle := (low + high) * .5
-			if _traffic_turn_pose_clear(item, middle, parked_bounds, supports):
+			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, road_vehicles):
 				low = middle
 			else:
 				high = middle
@@ -20402,8 +20562,12 @@ func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: A
 	return travel
 
 func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> bool:
+	return _traffic_turn_pose_clear_query(item, travel, parked_bounds, supports,
+		item.route.get_baked_length(), item.actor.transform, _road_traffic_vehicles())
+
+func _traffic_turn_pose_clear_query(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB],
+		length: float, before: Transform3D, road_vehicles: Array[Dictionary]) -> bool:
 	var route: Curve3D = item.route
-	var length := route.get_baked_length()
 	var distance := fposmod(float(item.distance) + travel, length)
 	var position := route.sample_baked(distance)
 	var direction := position.direction_to(route.sample_baked(fposmod(distance + .12, length)))
@@ -20411,8 +20575,7 @@ func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Ar
 	position += orientation.x * float(item.get("yield_offset", 0.0))
 	var pose := Transform3D(orientation, position)
 	var half := Vector2(item.width, item.length)
-	var before: Transform3D = item.actor.transform
-	for other: Dictionary in _road_traffic_vehicles():
+	for other: Dictionary in road_vehicles:
 		if other.actor == item.actor:
 			continue
 		var other_half := Vector2(other.width, other.length)
@@ -20570,11 +20733,14 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		support_area.position.y = pose.origin.y - .2
 		support_area.size.y = 4.2
 		var supports := street_signals.standing_supports_near(support_area)
+		# Reuse only this actor's current route samples across obstacle checks.
+		# Lateral yield has settled above; discard before the actor moves below.
+		var route_probe := {}
 		for support: AABB in supports:
 			var support_pose := Transform3D(Basis.IDENTITY, support.get_center())
 			var support_half := Vector2(support.size.x, support.size.z) * .5
 			var support_gap := _moving_vehicle_gap(pose, Vector2(half_width, reach), support_pose, support_half)
-			clearance = minf(clearance, _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap))
+			clearance = minf(clearance, _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap, route_probe))
 
 		if is_instance_valid(street_sweeper):
 			clearance = minf(clearance, _forward_traffic_gap(pose, reach, half_width,
@@ -20588,7 +20754,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			var other_half := Vector2(other.width, other.length)
 			var other_actor: Node3D = other.actor
 			var gap := _moving_vehicle_gap(pose, Vector2(half_width, reach), other_actor.transform, other_half)
-			gap = _traffic_route_vehicle_gap(item, other_actor.transform, other_half, gap)
+			gap = _traffic_route_vehicle_gap(item, other_actor.transform, other_half, gap, route_probe)
 			if emergency and other.actor.is_visible_in_tree():
 				siren_traffic_gap = minf(siren_traffic_gap, gap)
 			if other.tractor and gap < 8.0 and actor.basis.z.dot(other.actor.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
@@ -21987,7 +22153,7 @@ func _advance_crossing(delta: float) -> void:
 	crossing_pedestrian.position.y = _foot_height(crossing_pedestrian.position.x, crossing_pedestrian.position.z)
 	_animate_steps(crossing_pedestrian, absf(step), delta)
 
-func _animate_steps(person: Node3D, distance: float, delta: float, pushing := false, phase := 0.0) -> void:
+func _animate_steps(person: Node3D, distance: float, delta: float, pushing := false, phase := 0.0, apply_pose := true) -> void:
 	var gait: Gait = person.get_meta("gait") if person.has_meta("gait") else null
 	if gait == null:
 		gait = Gait.new(person, phase, _foot_height if person == walker else Callable())
@@ -22004,7 +22170,7 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 			carried_box = delivery_parcels[mission_index-1]
 	var left_stance := gait.phase < 0.5
 	var tuck := sin(PI * walk_jump_left / WALK_JUMP_TIME) if person == walker else 0.0
-	gait.advance(distance / person.scale.y if tuck <= 0 else 0.0, delta, pushing or carried_box != null, tuck)
+	gait.advance(distance / person.scale.y if tuck <= 0 else 0.0, delta, pushing or carried_box != null, tuck, 0.0, apply_pose, pushing or carried_box != null)
 	if pushing:
 		var right_grip: Vector3 = person.get_meta("aid_right_grip")
 		for i in 2:
@@ -22566,7 +22732,13 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var ladder_at_exit := vehicle_index == LADDER_TRUCK and ambulance.visible and absf(speed) < .15 \
 		and absf(ambulance.position.x - STATION_LADDER_BAY.x) < 2.0 \
 		and ambulance.position.z > 8.0 and ambulance.position.z <= STATION_LADDER_BAY.y
+	# Keep nearby pedestrians and shadow casters animated across camera motion.
+	var view_planes := camera.get_frustum()
+	var mirror_planes: Array[Plane] = []
+	if reverse_feed and reverse_feed.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		mirror_planes = reverse_camera.get_frustum()
 	var parked_bounds := _walker_parked_bounds()
+	var parked_grid := _walker_parked_grid(parked_bounds)
 	var quay_tram_bounds: Array[AABB] = []
 	var car_visible := ambulance.visible
 	var world_to_car := ambulance.global_transform.affine_inverse() if car_visible else Transform3D.IDENTITY
@@ -22614,12 +22786,12 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			var current_local := world_to_car * person.position
 			if absf(local.x) > absf(current_local.x):
 				blocked = false
-		blocked = blocked or not street_signals.pedestrian_may_enter(person.position,next) or _near_parked_vehicle(next, .4, parked_bounds)
+		blocked = blocked or not street_signals.pedestrian_may_enter(person.position,next) or _near_parked_vehicle(next, .4, parked_bounds, parked_grid)
 		if item.get("pushing",false):
 			var front := next-person.basis.z*.88
 			var relative := world_to_car * front
 			blocked = blocked or (car_visible and absf(relative.x)<player_half_size.x+.36 and relative.z > -front_reach-.4 and relative.z < rear_reach+.4)
-			blocked = blocked or _near_parked_vehicle(front, .38, parked_bounds)
+			blocked = blocked or _near_parked_vehicle(front, .38, parked_bounds, parked_grid)
 		var distance := 0.0
 		if not blocked:
 			var checked_height := next.y
@@ -22645,7 +22817,10 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if distance > 0 and item.has("wheels"):
 			for axle: Node3D in item.wheels:
 				axle.rotate_x(-distance / float(axle.get_meta("radius")))
-		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU)
+		var apply_pose := _traffic_in_view(view_planes, person.global_position, 35.0)
+		if not apply_pose and not mirror_planes.is_empty():
+			apply_pose = _traffic_in_view(mirror_planes, person.global_position, 35.0)
+		_animate_steps(person, distance, delta, item.get("pushing",false), float(item.phase)/TAU, apply_pose)
 		if item.has("pet") and item.pet.visible: item.pet.advance(distance)
 
 func _fit_stroller_to_ground(person: Node3D, stroller: Node3D, wheels: Array[Node3D]) -> void:
@@ -25008,6 +25183,9 @@ func _fit_estate_instruments() -> Node3D:
 
 
 func _localize_road_markings(model: Node3D, index: int) -> void:
+	if index == HEAVY_RECOVERY:
+		LocalizedVehicleMarkings.install_heavy_recovery(model)
+		return
 	var definitions: Array
 	match index:
 		0: definitions = LocalizedVehicleMarkings.AMBULANCE
@@ -25022,7 +25200,34 @@ func _localize_road_markings(model: Node3D, index: int) -> void:
 		_: return
 	LocalizedVehicleMarkings.install(model, definitions)
 
+func _amber_lenses(model: Node3D) -> ShaderMaterial:
+	var optics := ShaderMaterial.new()
+	optics.shader = preload("res://vehicles/amber_beacon.gdshader")
+	for pattern in ["Amber lens barrel*", "Amber lens crown*", "Lens prism band*", "Amber roof beacon*", "Amber beacon*", "Roof beacon", "Heavy amber roof lightbar*", "Amber roof lightbar*"]:
+		for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+			lens.material_override = optics
+	return optics
+
+func _drive_beacon(optics: ShaderMaterial, active: bool, angle: float) -> void:
+	if not active and not optics.get_meta(&"lit", false):
+		return
+	if active != optics.get_meta(&"lit", false):
+		optics.set_meta(&"lit", active)
+		optics.set_shader_parameter("strength", 1.0 if active else 0.0)
+	if active:
+		optics.set_shader_parameter("angle", 0.0 if calm_mode or steady_player_lights else angle)
+
 func _instantiate_road_model(index: int) -> Node3D:
+	var model := _build_road_model(index)
+	if index == PETERBILD:
+		work_vehicle_yard._warning_beacon(model, Vector3(.58, 3.235, .65))
+	elif index == MOWER:
+		# Open station, with a slim pole on the rear engine cover.
+		work_vehicle_yard._cylinder(model, "Beacon pole", .024, .79, Vector3(.31, 1.265, -.70), Color("#353944"))
+		work_vehicle_yard._warning_beacon(model, Vector3(.31, 1.66, -.70))
+	return model
+
+func _build_road_model(index: int) -> Node3D:
 	if index == CONTAINER_TRUCK:
 		var truck := Node3D.new()
 		truck.name = "Container truck"
@@ -25115,14 +25320,17 @@ func _instantiate_road_model(index: int) -> Node3D:
 			peg.position = rail.position + Vector3.UP * .018
 			peg.name = "PegLeft" if peg.position.x > 0 else "PegRight"
 			model.add_child(peg)
-	if index in [TIPPER, HOOKLIFT_TRUCK]:
+	if index in [TIPPER, HOOKLIFT_TRUCK, HEAVY_RECOVERY]:
 		var cab := Node3D.new()
 		cab.name = "Construction truck cab fittings"
 		cab.rotation.y = PI
 		if index == HOOKLIFT_TRUCK:
 			cab.position.z = .75
+		elif index == HEAVY_RECOVERY:
+			cab.position.z = .60
 		model.add_child(cab)
-		preload("res://vehicles/construction_truck_cab.gd").build(self, cab, model)
+		preload("res://vehicles/construction_truck_cab.gd").build(self, cab, model,
+			preload("res://vehicles/construction_truck_cab.gd").CHILD_SEAT_DROP)
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
 	if index in [MATREX, AIRSTRIM]:
@@ -26763,7 +26971,7 @@ func _load_vehicle_model() -> void:
 		for pattern in ["Seat cushion*", "Bolstered seat back*", "Head restraint*"]:
 			for part: MeshInstance3D in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
 				part.global_position -= ambulance.global_basis.z * .10
-	if vehicle_index in [PORSJE_917, MAYBAR, AVENTARO, TURBO_86, RECOVERY, TAXI, 0, 1, 2, 3, PORSCHE, MOWER, ICE_CREAM, REFUSE, BUS, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, MULTUM, DAM_PICKUP, FOORD_T, WILLIS_JIP, CHEVRAY_G20, SYBERTRAK, CONTINENTALE]:
+	if vehicle_index in [PORSJE_917, MAYBAR, AVENTARO, TURBO_86, RECOVERY, TAXI, 0, 1, 2, 3, PORSCHE, MOWER, ICE_CREAM, REFUSE, BUS, QUATTRO, GULLWING, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, CLASSIC_CRUISER, MINI_CABRIO, CLASSIC_ESTATE, SPORT_SEDAN, MULTUM, DAM_PICKUP, FOORD_T, WILLIS_JIP, CHEVRAY_G20, SYBERTRAK, CONTINENTALE, PETERBILD]:
 		var rim_name := "Steering wheel" if vehicle_index == MOWER else "Steering wheel rim*"
 		if vehicle_index == 0: rim_name = "Ambulance steering rim"
 		if vehicle_index in [2, RECOVERY]: rim_name = "Crew cab steering rim*"
@@ -26976,8 +27184,8 @@ func _load_vehicle_model() -> void:
 				projector_finish.emission = headlight_color
 				projector_finish.emission_energy_multiplier = 1.1 * maxf(last_night, 0.0)
 			lens.set_surface_override_material(0, projector_finish)
-	if vehicle_index in [CONTAINER_TRUCK, PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
-		var lens_pattern: String = {CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
+	if vehicle_index in [PETERBILD, CONTAINER_TRUCK, PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
+		var lens_pattern: String = {PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
@@ -26985,7 +27193,9 @@ func _load_vehicle_model() -> void:
 				beam_origins.append(center + Vector3.FORWARD * .035)
 		if vehicle_index != SNOWMOBILE:
 			var emitters := lenses
-			if vehicle_index == HEAVY_RECOVERY:
+			if vehicle_index == PETERBILD:
+				emitters = vehicle_model.find_children("Peterbild dipped filament*", "MeshInstance3D", true, false)
+			elif vehicle_index == HEAVY_RECOVERY:
 				emitters = vehicle_model.find_children("Heavy headlamp emitter*", "MeshInstance3D", true, false)
 			elif vehicle_index == 2:
 				emitters = vehicle_model.find_children("Cab projector*", "MeshInstance3D", true, false)
@@ -27350,7 +27560,7 @@ func _load_vehicle_model() -> void:
 		cabin_wheel_rest_basis = cabin_wheel.basis
 		cabin_wheel_axis = Vector3.UP
 		grip_radius = .165
-	if vehicle_index in [TIPPER, MIXER_TRUCK, LADDER_TRUCK, HOOKLIFT_TRUCK]:
+	if vehicle_index in [TIPPER, MIXER_TRUCK, LADDER_TRUCK, HOOKLIFT_TRUCK, HEAVY_RECOVERY]:
 		cabin_wheel = vehicle_model.find_child("Construction truck steering wheel", true, false)
 		dash_speed = preload("res://vehicles/construction_truck_cab.gd").add_speed_readout(self, vehicle_model)
 		cabin_wheel_rest_basis = cabin_wheel.basis
@@ -27404,6 +27614,9 @@ func _load_vehicle_model() -> void:
 				flash.scale = Vector3.ONE * 1.025
 				flash.material_override = flash_finish
 				lens.add_child(flash, true)
+	amber_optics = null
+	if vehicle_index in AMBER_VEHICLES and vehicle_index not in [FARM_TRACTOR, REFUSE]:
+		amber_optics = _amber_lenses(vehicle_model)
 	_find_light_meshes(vehicle_model)
 	_fit_player_blue_spills()
 	_update_emergency_lights()
@@ -29920,18 +30133,27 @@ func _update_emergency_lights() -> void:
 				spill.light_energy = spill_energy
 	if not police_boat_beacons.is_empty():
 		_update_police_boat_reflections()
+	if amber_optics:
+		_drive_beacon(amber_optics, lights_on, light_phase * PI)
+	if refuse_beacon:
+		refuse_beacon.emission_enabled = (refuse_lift != null and refuse_lift.is_running()) or (lights_on and (calm_mode or steady_player_lights or phase == 0))
 	if tractor_beacon:
 		var tractor_beacon_lit := lights_on and (calm_mode or steady_player_lights or phase == 0)
 		if tractor_beacon.emission_enabled != tractor_beacon_lit:
 			tractor_beacon.emission_enabled = tractor_beacon_lit
 		if tractor_beacon.emission_energy_multiplier != 3.0:
 			tractor_beacon.emission_energy_multiplier = 3.0
+	var first_bank_lit := lights_on and (calm_mode or steady_player_lights or phase == 0)
+	var second_bank_lit := lights_on and (calm_mode or steady_player_lights or phase == 1)
 	for light in blue_light_meshes:
-		light.visible = lights_on and (calm_mode or steady_player_lights or phase == 0)
+		if light.visible != first_bank_lit:
+			light.visible = first_bank_lit
 	for light in red_light_meshes:
-		light.visible = lights_on and (calm_mode or steady_player_lights or phase == 1)
+		if light.visible != second_bank_lit:
+			light.visible = second_bank_lit
 	for spill in player_roof_spills:
-		spill.visible = spill_energy > 0.0
+		if spill.visible != (spill_energy > 0.0):
+			spill.visible = spill_energy > 0.0
 		if not is_equal_approx(spill.light_energy, spill_energy):
 			spill.light_energy = spill_energy
 
@@ -31867,6 +32089,7 @@ func _show_crash_tow_truck() -> void:
 		crash_tow_lane_offset = lane_offset
 		crash_tow_stop_distance = stop_distance
 		crash_tow_truck = preload("res://vehicles/bargare.glb").instantiate()
+		tow_optics = _amber_lenses(crash_tow_truck)
 		add_child(crash_tow_truck)
 		crash_tow_truck.rotation.y = ambulance.rotation.y + (PI if side > 0 else 0.0)
 		crash_tow_wheels = _rig_wheels(crash_tow_truck)
@@ -31882,6 +32105,7 @@ func _crash_tow_footprint(from: Vector3, to: Vector3) -> AABB:
 		Transform3D(ambulance.basis, to) * truck_box)
 
 func _place_crash_tow_truck(delta := 0.0) -> void:
+	_drive_beacon(tow_optics, true, crash_tow_left * PI * 3.2)
 	var distance := crash_tow_stop_distance + 6.0 * clampf((crash_tow_left - 2.0) / 3.0, 0.0, 1.0)
 	var position := ambulance.position + crash_tow_lane_offset + crash_tow_approach * distance
 	var current := crash_tow_truck.position
@@ -33501,6 +33725,9 @@ func _toggle_pause() -> void:
 	else:
 		get_viewport().gui_release_focus()
 
+func _has_warning_lights() -> bool:
+	return vehicle_index in AMBER_VEHICLES or vehicle_index in [0, 1, 2, XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT, LADDER_TRUCK]
+
 func _toggle_lights() -> void:
 	if boating:
 		if police_boating:
@@ -33508,7 +33735,7 @@ func _toggle_lights() -> void:
 			_update_emergency_lights()
 			_refresh_ui()
 		return
-	if (vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT, FARM_TRACTOR, LADDER_TRUCK, HEAVY_RECOVERY]) or walker.visible: return
+	if not _has_warning_lights() or walker.visible: return
 	lights_on = not lights_on
 	_update_emergency_lights()
 	_refresh_ui()
@@ -34941,9 +35168,18 @@ func _refresh_ui() -> void:
 			var cushion := vehicle_model.find_child("Seat cushion", true, false) as MeshInstance3D
 			var seat_top := road_driver_mount.to_local(cushion.to_global(Vector3.UP * cushion.get_aabb().end.y))
 			road_driver.position = seat_top - Vector3.UP * (.64 * road_driver.scale.y + .012)
-		if vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK]:
+		if vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, HEAVY_RECOVERY]:
 			road_driver.scale = Vector3.ONE * (.51 if play_as_alma else .53)
 			road_driver.position = Vector3(-.56, 2.365 - .66 * road_driver.scale.y, -3.49 if vehicle_index == HOOKLIFT_TRUCK else -2.74)
+			if vehicle_index in [TIPPER, HOOKLIFT_TRUCK, HEAVY_RECOVERY]:
+				var cushion := vehicle_model.find_child("Construction truck seat cushion", true, false) as MeshInstance3D
+				var seat_top := road_driver_mount.to_local(cushion.to_global(cushion.get_aabb().get_center() + Vector3.UP * cushion.get_aabb().size.y * .5))
+				road_driver.position = seat_top - Vector3.UP * (.008 + .66 * road_driver.scale.y)
+		if vehicle_index == PETERBILD:
+			road_driver.scale = Vector3.ONE * (.63 if play_as_alma else .65)
+			var cushion := vehicle_model.find_child("Peterbild seat cushion", true, false) as MeshInstance3D
+			var seat_top := road_driver_mount.to_local(cushion.to_global(cushion.get_aabb().get_center() + Vector3.UP * cushion.get_aabb().size.y * .5))
+			road_driver.position = seat_top - Vector3.UP * (.008 + .66 * road_driver.scale.y)
 		if vehicle_index == LADDER_TRUCK:
 			road_driver.scale = Vector3.ONE * (.42 if play_as_alma else .43)
 			road_driver.position = Vector3(-.56, 2.140 - .66 * road_driver.scale.y, -2.61)
@@ -35002,10 +35238,14 @@ func _refresh_ui() -> void:
 		road_driver.get_node("917 Alma legs").visible = vehicle_index == PORSJE_917 and play_as_alma
 		road_driver.get_node("Maybar driver legs").visible = vehicle_index == MAYBAR
 		road_driver.get_node("Sybertrak driver legs").visible = vehicle_index == SYBERTRAK
+		road_driver.get_node("Peterbild Axel legs").visible = vehicle_index == PETERBILD and not play_as_alma
+		road_driver.get_node("Peterbild Alma legs").visible = vehicle_index == PETERBILD and play_as_alma
 		road_driver.get_node("Ladder Axel legs").visible = vehicle_index == LADDER_TRUCK and not play_as_alma
 		road_driver.get_node("Ladder Alma legs").visible = vehicle_index == LADDER_TRUCK and play_as_alma
-		road_driver.get_node("Mixer Axel legs").visible = vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK] and not play_as_alma
-		road_driver.get_node("Mixer Alma legs").visible = vehicle_index in [TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK] and play_as_alma
+		road_driver.get_node("Tipper Axel legs").visible = vehicle_index in [TIPPER, HOOKLIFT_TRUCK, HEAVY_RECOVERY] and not play_as_alma
+		road_driver.get_node("Tipper Alma legs").visible = vehicle_index in [TIPPER, HOOKLIFT_TRUCK, HEAVY_RECOVERY] and play_as_alma
+		road_driver.get_node("Mixer Axel legs").visible = vehicle_index == MIXER_TRUCK and not play_as_alma
+		road_driver.get_node("Mixer Alma legs").visible = vehicle_index == MIXER_TRUCK and play_as_alma
 		road_driver.get_node("Foord Axel legs").visible = vehicle_index == FOORD_T and not play_as_alma
 		road_driver.get_node("Foord Alma legs").visible = vehicle_index == FOORD_T and play_as_alma
 		road_driver.get_node("Jip driver legs").visible = vehicle_index == WILLIS_JIP
@@ -35026,9 +35266,9 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Alma work truck legs").visible = vehicle_index in SHARED_WORK_TRUCK_CAB and play_as_alma
 		road_driver.get_node("Continentale Axel legs").visible = vehicle_index == CONTINENTALE and not play_as_alma
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
-		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
+		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM, PETERBILD, HEAVY_RECOVERY] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK] and cabin_wheel:
+		if vehicle_index in [CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY] and cabin_wheel:
 			_pose_driver_arms()
 		if vehicle_index == BULLDOZER:
 			_pose_dozer_hands()
@@ -35147,7 +35387,7 @@ func _refresh_ui() -> void:
 		spreader_button.text = tr(spreader_button.text) + " · 7"
 	spreader_button.visible = not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
 	seat_button.visible = not show_overlay and not container_jobs.moving() and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
-	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else (vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, FARM_TRACTOR, LADDER_TRUCK, HEAVY_RECOVERY]))
+	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else _has_warning_lights())
 	siren_button.visible = tram_mode == 0 and not boating and not walker.visible
 	if walker.visible or tram_mode != 0 or operating_excavator or boating:
 		_update_entry_button()
@@ -36098,7 +36338,7 @@ func _make_box(label: String, size: Vector3, pos: Vector3, color: Color, collisi
 	mesh_instance.material_override = shared_finish if shared_finish != null else _material(color)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(mesh_instance)
-	if label == "Townhouse" or label == "Tower core":
+	if label in ["Townhouse", "Tower core", "Station shell", "School building", "Shop back wall", "Paint booth side wall"]:
 		building_occluder_cores.append(mesh_instance)
 	if collision:
 		var body := StaticBody3D.new()

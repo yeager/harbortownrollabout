@@ -3384,3 +3384,7 @@ msgstr "Suorituskyky"
 #: scripts/main.gd
 msgid "Record 30-second performance log"
 msgstr "Tallenna 30 sekunnin suorituskykyloki"
+
+#. Single-line vehicle type on the heavy recovery truck body.
+msgid "Heavy recovery truck"
+msgstr "Raskas hinausauto"

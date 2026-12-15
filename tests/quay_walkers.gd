@@ -6,7 +6,7 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
+	await game._start_game()
 	game._change_seat()
 	game.set_process(false)
 	var player: Node3D = game.walker
@@ -62,6 +62,7 @@ func verify() -> void:
 	if not verify_bridge_meeting(game, player):
 		quit(1)
 		return
+	_check_return_pose(game)
 	game._finish_quit(false)
 
 func verify_bridge_meeting(game: Node3D, player: Node3D) -> bool:
@@ -93,3 +94,25 @@ func verify_bridge_meeting(game: Node3D, player: Node3D) -> bool:
 		return false
 	print("Both pedestrians continued after passing beside the bridge railing, minimum gap %.2f m." % minimum_gap)
 	return true
+
+func _check_return_pose(game) -> void:
+	var pair: Array[Node3D] = []
+	for label in ["Visible resident", "Returning resident"]:
+		game._make_walker(label, 0, 0, 1, Color.BLUE, Color.BLACK)
+		pair.append(game.walker_data.pop_back().actor)
+	for frame in 181:
+		var step := 0.0 if frame in range(60, 85) else .024
+		game._animate_steps(pair[0], step, 1.0 / 60.0, false, .17)
+		game._animate_steps(pair[1], step, 1.0 / 60.0, false, .17, frame == 0 or frame == 180)
+		var reference = pair[0].get_meta("gait")
+		var returning = pair[1].get_meta("gait")
+		assert(is_equal_approx(reference.phase, returning.phase))
+		assert(reference.wrist_angles == returning.wrist_angles)
+		if frame == 49:
+			assert(not reference.legs[0].transform.is_equal_approx(returning.legs[0].transform))
+		if frame == 180:
+			for parts in ["legs", "shoes", "arms", "palms"]:
+				for side in 2:
+					assert(reference[parts][side].global_transform.is_equal_approx(returning[parts][side].global_transform))
+			assert(reference.jacket.global_transform.is_equal_approx(returning.jacket.global_transform))
+	print("Returning resident matched continuous walking after an off-camera stop and restart.")

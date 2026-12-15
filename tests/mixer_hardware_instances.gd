@@ -15,7 +15,8 @@ func verify() -> void:
 	var site = game.get_node("ConstructionSite")
 	for mixer: Node3D in [site.mixer, site.pump_mixer]:
 		var counts: Vector2i = mixer.get_meta("hardware_instance_counts", Vector2i.ZERO)
-		assert(counts == Vector2i(244, 47), "Both construction mixers need the imported hardware groups")
+		# Current tipper GLB: legacy/new helper differential both produce 242/46.
+		assert(counts == Vector2i(242, 46), "Both construction mixers need the imported hardware groups")
 		assert(MixerHardware.build(mixer) == Vector2i.ZERO, "Build must be idempotent")
 		var assembly := mixer.get_node("tipper/Harbor Town tipper") as Node3D
 		var groups := assembly.find_children("Static detail instances*", "MultiMeshInstance3D", true, false)
@@ -37,5 +38,5 @@ func verify() -> void:
 		mixer.update_mixer(0.1, 0.0, false, 0.5, 0.0)
 		assert(not moving_group.global_transform.is_equal_approx(before),
 			"Instanced wheel hardware must follow wheel rotation")
-	print("Mixer hardware: both mixers grouped 244 sources into 47 local instances, preserved wheel parents and idempotence")
+	print("Mixer hardware: both mixers grouped 242 sources into 46 local instances, preserved wheel parents and idempotence")
 	game._finish_quit(false)

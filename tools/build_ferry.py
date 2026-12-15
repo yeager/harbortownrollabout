@@ -370,6 +370,25 @@ def flag(name,y,swedish):
         face.use_smooth = True
 flag("Swedish ensign",-2.60,True)
 flag("House burgee",3.62,False)
+# Opt-in export experiment. Only immutable hardware sharing a parent and
+# material is joined. Keep optics, seating and runtime lookup targets separate.
+if "--experimental-fixed-hardware" in sys.argv:
+    for prefix in ("Promenade deck bolt", "Promenade stanchion collar",
+                   "Promenade stanchion deck plate", "Bench deck fastener",
+                   "Bench front support", "Bench back support", "Slat support rail"):
+        parts = [obj for obj in root.children if obj.type == "MESH"
+                 and (obj.name == prefix or obj.name.startswith(prefix + "."))]
+        if len(parts) < 2:
+            continue
+        assert all(obj.parent == root and len(obj.data.materials) == 1
+                   and obj.data.materials[0] == steel for obj in parts)
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in parts:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        parts[0].name = "Grouped " + prefix
+
 export_vehicle(root,"lotten.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCE_DIR,"Lotten.blend"))

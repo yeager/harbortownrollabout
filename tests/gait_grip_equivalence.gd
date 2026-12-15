@@ -1,0 +1,80 @@
+extends SceneTree
+
+const STATE := ["phase", "walking_backwards", "travel_direction", "pose_pace", "weight", "lateral_shift", "wave_weight", "lateral_speed", "forward_lean", "wrist_angles", "upright_bases"]
+
+func snapshot(person: Node3D, gait) -> Dictionary:
+	var result := {"state": {}, "poses": {}, "bones": {}, "meshes": {}}
+	for key in STATE:
+		var value = gait.get(key)
+		result.state[key] = value.duplicate() if value is Dictionary or value is PackedFloat32Array else value
+	for part: Node3D in person.find_children("*", "Node3D", true, false):
+		result.poses[part] = part.transform
+		if part is Skeleton3D:
+			var poses: Array[Transform3D] = []
+			for bone in part.get_bone_count():
+				poses.append(part.get_bone_pose(bone))
+			result.bones[part] = poses
+	for palm in gait.palms:
+		result.meshes[palm] = palm.mesh
+	return result
+
+func restore(saved: Dictionary, gait) -> void:
+	for key in STATE:
+		var value = saved.state[key]
+		gait.set(key, value.duplicate() if value is Dictionary or value is PackedFloat32Array else value)
+	for part in saved.poses:
+		part.transform = saved.poses[part]
+	for rig: Skeleton3D in saved.bones:
+		for bone in rig.get_bone_count():
+			rig.set_bone_pose(bone, saved.bones[rig][bone])
+	for palm in saved.meshes:
+		palm.mesh = saved.meshes[palm]
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	var people: Array[Node3D] = [game.walker]
+	for item in game.walker_data:
+		if item.get("pushing", false):
+			people.append(item.actor)
+	assert(people.size() == 3)
+	var checked := 0
+	for person in people:
+		game._animate_steps(person, 0, 1.0 / 60.0, person != game.walker)
+		var gait = person.get_meta("gait")
+		# Begin from a running hand transition, then fit a two-handed grip.
+		for frame in 20:
+			gait.advance(.1, 1.0 / 60.0, false)
+		for frame in 90:
+			var before := snapshot(person, gait)
+			var distance: float = [.0, .025, -.025][(frame / 15) % 3]
+			var tuck := .4 if frame >= 60 else 0.0
+			var reference: Dictionary
+			for deferred in [false, true]:
+				if deferred:
+					restore(before, gait)
+				gait.advance(distance, 1.0 / 60.0, true, tuck, 0.0, true, deferred)
+				for hand in 2:
+					var grip := Vector3(-.24 if hand == 0 else .24, 1.13, -.42)
+					gait.reach_with_hand(hand, person.to_global(grip))
+				var after := snapshot(person, gait)
+				if not deferred:
+					reference = after
+					continue
+				for part in reference.poses:
+					assert(after.poses[part].is_equal_approx(reference.poses[part]), "Changed grip/body pose: " + str(part.name))
+				for rig in reference.bones:
+					for bone in reference.bones[rig].size():
+						assert(after.bones[rig][bone].is_equal_approx(reference.bones[rig][bone]))
+				for palm in reference.meshes:
+					assert(after.meshes[palm] == reference.meshes[palm])
+				for key in STATE:
+					assert(after.state[key] == reference.state[key], "Changed walking state: " + key)
+			checked += 1
+	print("Deferred two-hand fitting matches full intermediate poses for ", checked, " player/stroller/rollator states, including running-hand transitions, stops, reversal and tuck.")
+	game._finish_quit(false)

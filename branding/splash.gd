@@ -12,7 +12,12 @@ var restore_3d_rendering := false
 @onready var progress_bar: ProgressBar = $Background/Progress
 @onready var status_label: Label = $Background/Status
 
+func _trace_time(stage: String) -> void:
+	if "--log-city-startup" in OS.get_cmdline_user_args():
+		print("Splash timing | %s | %.2f ms since engine start" % [stage, Time.get_ticks_usec() / 1000.0])
+
 func _ready() -> void:
+	_trace_time("splash ready")
 	Languages.load_catalogs()
 	var config := ConfigFile.new()
 	config.load(Languages.SETTINGS_PATH)
@@ -48,6 +53,7 @@ func _ready() -> void:
 	if scene == null:
 		_show_loading_error()
 		return
+	_trace_time("resources loaded")
 	game = scene.instantiate()
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	game.startup_progress = _show_world_progress
@@ -90,13 +96,16 @@ func _finish_loading(stage: String) -> void:
 	if renders_frames:
 		_set_progress(progress_bar.value, "Rendering the first view…")
 		await _wait_for_visible_frame()
+	_trace_time("before 3D")
 	if restore_3d_rendering:
 		get_viewport().disable_3d = false
 	if renders_frames:
 		await _wait_for_visible_frame()
+	_trace_time("first view drawn")
 	_set_progress(progress_bar.max_value, stage)
 	if renders_frames:
 		await _wait_for_visible_frame()
+	_trace_time("menu handoff")
 	game.process_mode = Node.PROCESS_MODE_INHERIT
 	get_tree().current_scene = game
 	queue_free()

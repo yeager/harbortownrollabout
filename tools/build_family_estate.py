@@ -807,13 +807,49 @@ intake_outline = [
 intake_stations = []
 for start,end in zip(intake_outline,intake_outline[1:]):
     for index in range(12):
-        intake_stations.append(tuple(a+(b-a)*index/12 for a,b in zip(start,end)))
+        # Blend the adjacent tangents instead of leaving straight segments
+        # between the bumper intake's rounded corner and central opening.
+        t = index / 12
+        i = intake_outline.index(start)
+        previous = intake_outline[max(0, i-1)]
+        following = intake_outline[min(len(intake_outline)-1, i+2)]
+        values = [start[0] + (end[0]-start[0])*t]
+        for component in (1, 2):
+            secant = (end[component]-start[component])/(end[0]-start[0])
+            def tangent(a, b, fallback):
+                if a[0] == b[0]:
+                    return fallback
+                return (b[component]-a[component])/(b[0]-a[0])
+            left = tangent(previous, end, secant)
+            right = tangent(start, following, secant)
+            # Extrema stay at the reference stations; never overshoot a lip.
+            if secant == 0:
+                left = right = 0
+            else:
+                left = max(0, min(3, left/secant))*secant
+                right = max(0, min(3, right/secant))*secant
+            h = end[0]-start[0]
+            values.append((2*t**3-3*t**2+1)*start[component]
+                          +(t**3-2*t**2+t)*h*left
+                          +(-2*t**3+3*t**2)*end[component]
+                          +(t**3-t**2)*h*right)
+        intake_stations.append(tuple(values))
 intake_stations.append(intake_outline[-1])
-v.profile_loft("Sculpted lower intake", [
+lower_intake = v.profile_loft("Sculpted lower intake", [
     [front_bumper_point(x,bottom+(top-bottom)*height,reveal)
      for height,reveal in ((0,-.008),(0,.007),(.12,-.026),(.87,-.026),(1,.007),(1,-.008))]
     for x,bottom,top in intake_stations
 ],v.BLACK,root)
+# The wrap direction of this cross-section differs from the longitudinal body.
+# Give the closed molded insert outward normals before GLB back-face culling.
+intake_mesh = bmesh.new()
+intake_mesh.from_mesh(lower_intake.data)
+bmesh.ops.recalc_face_normals(intake_mesh, faces=list(intake_mesh.faces))
+if intake_mesh.calc_volume(signed=True) < 0:
+    bmesh.ops.reverse_faces(intake_mesh, faces=list(intake_mesh.faces))
+intake_mesh.to_mesh(lower_intake.data)
+intake_mesh.free()
+lower_intake.data.update()
 intake_rim = [
     front_bumper_point(x,bottom+(top-bottom)*height,.010)
     for height,stations in ((.035,intake_stations),(.965,reversed(intake_stations)))

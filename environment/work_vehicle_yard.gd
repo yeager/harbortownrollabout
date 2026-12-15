@@ -1048,8 +1048,54 @@ func _warning_beacon(parent: Node3D, at: Vector3) -> void:
 	for side in [-1,1]:
 		_cylinder(beacon, "Mount screw", .010,.010,Vector3(side*.093,.038,0),STEEL)
 
+var formed_carrier_meshes := {}
+
+func _form_carrier_panel(part: MeshInstance3D, radius: float, crown := 0.0, taper := 0.0) -> void:
+	var size: Vector3 = (part.mesh as BoxMesh).size
+	var key := "%s/%s/%s/%s" % [size, radius, crown, taper]
+	if formed_carrier_meshes.has(key):
+		part.mesh = formed_carrier_meshes[key]
+		return
+	_round_lift_panel(part, radius)
+	var arrays := part.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var half := size * .5
+	for index in vertices.size():
+		var point := vertices[index]
+		var normal := normals[index]
+		if taper > 0:
+			var scale_x := 1.0 - taper * (.5 - point.y / size.y)
+			normal = Vector3(normal.x / scale_x,
+				normal.y - normal.x * point.x * taper / (size.y * scale_x), normal.z)
+			point.x *= scale_x
+		if crown > 0:
+			var u := point.x / half.x
+			var v := point.z / half.z
+			var along := maxf(0, 1.0 - pow(v, 8))
+			var dx := -2.0 * crown * u * along / half.x
+			var dz := -8.0 * crown * (1.0-u*u) * pow(v, 7) / half.z
+			point.y += crown * (1.0-u*u) * along
+			normal = Vector3(normal.x-dx*normal.y, normal.y, normal.z-dz*normal.y)
+		vertices[index] = point
+		normals[index] = normal.normalized()
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var formed := ArrayMesh.new()
+	formed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	formed_carrier_meshes[key] = formed
+	part.mesh = formed
+
 func _carrier(parent: Node3D, tint: Color, axles: Array[float], rear: float, has_interior := false, steering_axles := 1, lift_front := false) -> void:
 	_cab(parent, -3.5, .82, 2.32, 2.03, tint, .24, has_interior, has_interior)
+	if has_interior and not lift_front:
+		var cab := parent.get_node("Glazed cab")
+		_form_carrier_panel(cab.get_node("Roof cap"), .065, .045)
+		_form_carrier_panel(cab.get_node("Lower front cab panel"), .035, 0.0, .035)
+		_form_carrier_panel(cab.get_node("Front fascia"), .057)
+		for side in [-1, 1]:
+			_form_carrier_panel(cab.get_node("Lower door panel %s" % side), .035)
+
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.83,2.35,-3.22))
 	_box(parent, "Cab mounting cradle", Vector3(1.38,.235,1.67), Vector3(0,.958,-3.45), FRAME)

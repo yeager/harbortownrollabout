@@ -3318,3 +3318,7 @@ msgstr "Prestanda"
 #: scripts/main.gd
 msgid "Record 30-second performance log"
 msgstr "Spela in prestandalogg i 30 sekunder"
+
+#. Single-line vehicle type on the heavy recovery truck body.
+msgid "Heavy recovery truck"
+msgstr "Tungbärgare"

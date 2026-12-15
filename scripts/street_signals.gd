@@ -23,6 +23,7 @@ const SIDE_LINE := 10.5
 const ZEBRA_OFFSET := 6.3
 const TRAM_WARNING_APPROACH := 34.0
 const TRAM_WARNING_PERIOD := .7
+const TRAM_WARNING_RECORDING: AudioStreamWAV = preload("res://audio/tram_crossing_warning.wav")
 enum TramWarningDisplay { OFF, FIRST, SECOND, STEADY }
 var tram_crossings: Array[Dictionary] = []
 var warning_sign_finish: ShaderMaterial
@@ -982,22 +983,12 @@ func _tram_warning_lamp(mast: Node3D, height: float) -> MeshInstance3D:
 	return lens
 
 func _tram_warning_tone() -> AudioStreamWAV:
-	const RATE := 16000
-	var pcm := PackedByteArray()
-	const STRIKE := 3840
-	const SECOND_STRIKE := 4320
-	pcm.resize((STRIKE + SECOND_STRIKE) * 2)
-	for i in STRIKE:
-		var t := float(i) / RATE
-		var envelope := minf(1.0, t * 280.0) * exp(-t * 21.0) * (1.0 - smoothstep(.19,.24,t))
-		var sample := sin(TAU * 1120.0 * t) + .28 * sin(TAU * 1840.0 * t)
-		pcm.encode_s16(i * 2, roundi(16400.0 * envelope * sample))
-		pcm.encode_s16((i + SECOND_STRIKE) * 2, roundi(14300.0 * envelope * sample))
-	var tone := AudioStreamWAV.new()
-	tone.format = AudioStreamWAV.FORMAT_16_BITS
-	tone.mix_rate = RATE
-	tone.data = pcm
+	var tone := TRAM_WARNING_RECORDING.duplicate() as AudioStreamWAV
+	tone.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	tone.loop_begin = 0
+	tone.loop_end = roundi(tone.get_length() * tone.mix_rate)
 	return tone
+
 
 func _tram_in_warning_zone(offset: float, distance: float, length: float, tail: float, approach: float) -> bool:
 	var gap := fposmod(offset - distance, length)
@@ -1027,11 +1018,11 @@ func _update_tram_warning(crossing: Dictionary, delta: float, approach: bool) ->
 			return
 		bell.stop()
 		crossing.warning_time = 0.0
-	elif not crossing.warning_active or float(crossing.warning_time) + delta >= TRAM_WARNING_PERIOD:
-		bell.play()
-		crossing.warning_time = fposmod(float(crossing.warning_time) + delta, TRAM_WARNING_PERIOD) if crossing.warning_active else 0.0
 	else:
-		crossing.warning_time += delta
+		# The field recording carries its own cadence. Lamp phases must not restart it.
+		if not bell.playing:
+			bell.play()
+		crossing.warning_time = fposmod(float(crossing.warning_time) + delta, TRAM_WARNING_PERIOD) if crossing.warning_active else 0.0
 	crossing.warning_active = approach
 	var display := TramWarningDisplay.OFF
 	if approach:

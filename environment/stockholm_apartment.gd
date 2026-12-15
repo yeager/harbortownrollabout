@@ -4,6 +4,11 @@ extends Node3D
 var batches := {}
 var unit_box := BoxMesh.new()
 
+# Only this closed, opaque box may serve as a conservative occlusion core.
+# The final plaster mesh also contains gables, so its full AABB is unsafe.
+var opaque_core_bounds := AABB()
+var opaque_core_mesh: MeshInstance3D
+
 func _add(finish: Material, mesh: Mesh, placement: Transform3D) -> void:
 	if not batches.has(finish):
 		var surface := SurfaceTool.new()
@@ -82,7 +87,10 @@ func build(floors: int, atlas: bool, facade: Color, night_glass: Material) -> vo
 	pane.metallic = .35
 	var brick := _finish("#8e5644")
 	var cornice := floors*2.8
-	_box(plaster,Vector3(0,cornice*.5-.13,0),Vector3(14,cornice,10))
+	var core_center := Vector3(0,cornice*.5-.13,0)
+	var core_size := Vector3(14,cornice,10)
+	opaque_core_bounds = AABB(core_center-core_size*.5,core_size)
+	_box(plaster,core_center,core_size)
 	_box(plinth,Vector3(0,.29,0),Vector3(14.07,.58,10.06))
 	if atlas:
 		# Slightly proud stone-coloured render ties the ground floor around the corners.
@@ -192,5 +200,7 @@ func build(floors: int, atlas: bool, facade: Color, night_glass: Material) -> vo
 	for mat in batches:
 		var part := MeshInstance3D.new()
 		part.mesh = batches[mat].commit()
+		if mat == plaster:
+			opaque_core_mesh = part
 		add_child(part)
 	batches.clear()

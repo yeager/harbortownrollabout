@@ -20,6 +20,8 @@ Godot läser katalogerna vid spelstart. Engelska är källspråket. Lägg nya sp
 
 Lägg fordonsmärkningar och beskrivande texter i samma kataloger som övrig speltext. [Localized vehicle markings](../vehicles/localized_markings.gd) byter de separata bokstavsmesharna vid språkbyte och anpassar ersättningstexten till dekalens bredd och höjd. Exportera därför nya texter som egna objekt. Registreringsnummer, enhetsnummer, nationskoder och modellbeteckningar återger fordonets identitet.
 
+Tungbärgarens märkning använder nyckeln `Heavy recovery truck`. Översätt fordonstypen, exempelvis svenska ”Tungbärgare”, på en rad. Märkningen uppdateras vid språkbyte på både det körda fordonet och parkerade exemplar och anpassas till luckornas ytor.
+
 ## Bilder och ljud
 
 - En språkknapp kan få en bild i `branding/language-pl.svg`. Översätt speltiteln under `Harbor Town Rollabout` och lägg logotypen med samma titel i `branding/rollabout-pl.png`. Startskärmen och huvudmenyn använder samma bild. För en regional variant försöker spelet först läsa variantens logotyp, sedan grundspråkets och sist den engelska.

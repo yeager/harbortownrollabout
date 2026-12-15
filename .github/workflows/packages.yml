@@ -157,7 +157,11 @@ jobs:
             crash_tow harvest_delivery concrete_plant parcel_vehicle_missions runaway_duck idle_camera
             bucket_truck_jobs bucket_truck_resume container_mechanism checkpoint_vehicle_ids published_vehicle_resume container_jobs container_resume container_route hooklift_drive hooklift_delivery
             building_occlusion graphics_quality graphics_dlss graphics_scaling graphics_modern graphics_vrs settings_localization performance_capture_settings mixer_hardware_instances vehicle_localization
-            warehouse_resume mobile_crane camera_height
+            warehouse_resume warehouse_loading mobile_crane camera_height pancake_rescue
+            vehicle_warning_lamps blue_light_spill vehicle_audio construction_truck_seating
+            heavy_recovery_cab_glazing heavy_recovery_markings peterbild_cab peterbild_headlamp_optics
+            tipper_headlamp_optics pedestrian_parked_grid gait_grip_equivalence quit_realtime
+            traffic_turn_probe_cache traffic_route_probe_cache
           )
           run_scenario() {
             local scenario="$1" scene="$1" directory=tests deck_mode=0

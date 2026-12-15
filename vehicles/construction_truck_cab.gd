@@ -1,7 +1,11 @@
 extends RefCounted
 
 
-static func build(city: Node3D, cab: Node3D, chassis: Node3D) -> void:
+const CHILD_SEAT_DROP := .14
+const CHILD_SEAT_HIP_Y := 2.365 - CHILD_SEAT_DROP
+
+
+static func build(city: Node3D, cab: Node3D, chassis: Node3D, seat_drop := 0.0) -> void:
 	var rubber := Color("#343639")
 	var vinyl := Color("#333b41")
 	for side in [-1, 1]:
@@ -9,24 +13,18 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D) -> void:
 		var suffix := " passenger" if side > 0 else ""
 		city._make_box("Construction truck footwell mat" + suffix, Vector3(.65, .025, .48),
 			Vector3(x, 2.0775, -3.13), rubber, false, cab)
-		city._make_box("Construction truck seat pedestal" + suffix, Vector3(.32, .195, .36),
-			Vector3(x, 2.1625, -2.758), rubber, false, cab)
+		city._make_box("Construction truck seat pedestal" + suffix, Vector3(.32, .195 - seat_drop, .36),
+			Vector3(x, 2.1625 - seat_drop * .5, -2.758), rubber, false, cab)
 		city._make_box("Construction truck seat cushion" + suffix, Vector3(.49, .113, .50),
-			Vector3(x, 2.3165, -2.758), vinyl, false, cab)
+			Vector3(x, 2.3165 - seat_drop, -2.758), vinyl, false, cab)
 		city._make_box("Construction truck head restraint" + suffix, Vector3(.29, .20, .105),
-			Vector3(x, 2.755, -2.58), vinyl, false, cab)
+			Vector3(x, 2.755 - seat_drop, -2.58), vinyl, false, cab)
 
 	for backrest: MeshInstance3D in chassis.find_children("Cab seat back*", "MeshInstance3D", true, false):
 		backrest.position.z += .11
+		backrest.position.y -= seat_drop
 
-	for pattern in ["Wide windscreen", "Door window*"]:
-		for pane: MeshInstance3D in chassis.find_children(pattern, "MeshInstance3D", true, false):
-			if pane.name.begins_with("Door window pillar"):
-				continue
-			var glass := pane.get_active_material(0).duplicate() as StandardMaterial3D
-			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			glass.albedo_color = Color(.30, .41, .47, .24)
-			pane.set_surface_override_material(0, glass)
+	apply_glazing(chassis)
 
 	city._make_box("Construction truck instrument hood", Vector3(.38, .26, .21),
 		Vector3(-.56, 2.28, -3.53), rubber, false, cab)
@@ -50,6 +48,17 @@ static func build(city: Node3D, cab: Node3D, chassis: Node3D) -> void:
 	city._make_box("Construction truck horn pad", Vector3(.125, .045, .12),
 		Vector3(0, .011, .015), rubber, false, wheel)
 	city._tube_between(cab, Vector3(-.56, 2.13, -3.44), wheel.position, .033, city._material(rubber, .73))
+
+
+static func apply_glazing(chassis: Node3D) -> void:
+	for pattern in ["Wide windscreen*", "Door window*"]:
+		for pane: MeshInstance3D in chassis.find_children(pattern, "MeshInstance3D", true, false):
+			if pane.name.begins_with("Door window") and ("pillar" in pane.name or "surround" in pane.name or "seal" in pane.name):
+				continue
+			var glass := pane.get_active_material(0).duplicate() as StandardMaterial3D
+			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			glass.albedo_color = Color(.30, .41, .47, .24)
+			pane.set_surface_override_material(0, glass)
 
 
 static func add_speed_readout(city: Node3D, cab: Node3D) -> Label3D:

@@ -1,0 +1,76 @@
+extends SceneTree
+## Compare the complete turn search with the frozen pre-reuse implementation.
+func _initialize() -> void:run.call_deferred()
+
+func run() -> void:
+	seed(74)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.ambulance.hide()
+	var reference:=preload("res://tools/traffic_turn_uncached_reference.gd").new(game)
+	var actor:=Node3D.new()
+	var blocker:=Node3D.new()
+	game.add_child(actor)
+	game.add_child(blocker)
+	var item: Dictionary={"actor":actor,"width":1.15,"length":4.0,"distance":0.0,"yield_offset":0.0}
+	var other: Dictionary={"actor":blocker,"width":.95,"length":2.4}
+	game.traffic_data.clear()
+	game.traffic_data.append_array([item,other])
+	var checks:=0
+	var blocked:=0
+	var empty: Array[AABB]=[]
+	for clockwise in [true,false]:
+		var route: Curve3D=game._traffic_circuit(Rect2(0,0,48,35),2.35,clockwise)
+		item.route=route
+		for fraction in [0.0,.03,.24,.49,.76,.999]:
+			item.distance=route.get_baked_length()*fraction
+			var position:=route.sample_baked(item.distance)
+			var direction:=position.direction_to(route.sample_baked(fposmod(item.distance+.12,route.get_baked_length())))
+			actor.transform=Transform3D(Basis(Vector3.UP,atan2(-direction.x,-direction.z)),position)
+			for offset in [-1.0,0.0,1.3]:
+				item.yield_offset=offset
+				for side in [-6.0,-1.0,0.0,1.0,6.0]:
+					blocker.position=position+Vector3(side,0,3.8)
+					var box:=AABB(blocker.position-Vector3(.95,1,2.4),Vector3(1.9,3,4.8))
+					for kind in 4:
+						var parked: Array[AABB]=[]
+						var supports: Array[AABB]=[]
+						if kind==1:parked.append(box)
+						if kind==2:supports.append(box)
+						game.ambulance.visible=kind==3
+						game.ambulance.transform=blocker.transform
+						game.player_half_size=Vector2(.95,2.4)
+						game.traffic_data.assign([item,other] if kind==0 else [item])
+						for travel in [0.0,.15,.6,1.35]:
+							var expected: float=reference._traffic_turn_safe_travel(item,travel,parked,supports)
+							var actual: float=game._traffic_turn_safe_travel(item,travel,parked,supports)
+							assert(actual==expected,"Turn-search reuse changed allowed travel")
+							blocked+=int(actual<travel)
+							checks+=1
+	# Real conflict with nine successive pose probes (coarse + binary search).
+	item.route=game._traffic_circuit(Rect2(0,0,48,35),2.35,true)
+	item.distance=.6
+	item.yield_offset=0.0
+	var position: Vector3=item.route.sample_baked(.6)
+	var direction: Vector3=position.direction_to(item.route.sample_baked(.72))
+	actor.transform=Transform3D(Basis(Vector3.UP,atan2(-direction.x,-direction.z)),position)
+	blocker.position=position+Vector3(-4.9,0,3.8)
+	game.ambulance.hide()
+	game.traffic_data.assign([item,other])
+	assert(game._traffic_turn_safe_travel(item,.15,empty)<.15)
+	for conflict in [true,false]:
+		blocker.position=position+Vector3(-4.9,0,3.8) if conflict else Vector3(1000,0,1000)
+		var expected_sum: float=256*reference._traffic_turn_safe_travel(item,.15,empty)
+		for cached in [false,true,true,false]:
+			var started:=Time.get_ticks_usec()
+			var total:=0.0
+			for iteration in 256:
+				total+=game._traffic_turn_safe_travel(item,.15,empty) if cached else reference._traffic_turn_safe_travel(item,.15,empty)
+			var elapsed:=Time.get_ticks_usec()-started
+			assert(is_equal_approx(total,expected_sum))
+			print("TURN_SEARCH_COST conflict=",conflict," reused=",cached," total_us=",elapsed," searches=256 checksum=",total)
+	assert(blocked>0 and blocked<checks)
+	print("TURN_SEARCH_EQUIVALENCE cases=",checks," blocked=",blocked," clockwise/counterclockwise/wrap/yield/traffic/parked/support/player")
+	game.traffic_data.clear()
+	game._finish_quit(false)

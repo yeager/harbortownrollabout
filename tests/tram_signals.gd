@@ -689,9 +689,11 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 			fail("The crossing bell must use the shared traffic audio bus")
 			return false
 		var tone := bell.stream as AudioStreamWAV
-		if tone.data.decode_s16(220*2) == 0 or tone.data.decode_s16(4050*2) != 0 \
-				or tone.data.decode_s16((4320+220)*2) == 0:
-			fail("Expected two bell strikes separated by a silent interval")
+		var recording := load("res://audio/tram_crossing_warning.wav") as AudioStreamWAV
+		if tone == null or tone.data != recording.data or tone.mix_rate != 48000 or tone.stereo \
+				or tone.loop_mode != AudioStreamWAV.LOOP_FORWARD or tone.loop_begin != 0 \
+				or absf(float(tone.loop_end)/tone.mix_rate-tone.get_length()) > .001:
+			fail("Expected the local recorded crossing warning with a full-length mono loop")
 			return false
 		for head: Dictionary in crossing.pedestrians:
 			var heads: Array[Node] = head.mast.find_children("Tram warning round head*", "Node3D", false, false)
@@ -718,6 +720,11 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 			if crossing.warning_lamps.size() < 4 or not crossing.warning_active or not bell.playing \
 					or not crossing.warning_lamps.all(func(lamp: Node3D): return lamp.visible != bool(lamp.get_meta(&"alternate_phase", false))):
 				fail("An approaching tram must light road and pedestrian warnings and play the local bell")
+				return false
+			var playback := bell.get_stream_playback()
+			lights._update_tram_warning(crossing, lights.TRAM_WARNING_PERIOD * 2.0, true)
+			if bell.get_stream_playback() != playback:
+				fail("Lamp phase updates must not restart the recorded warning loop")
 				return false
 			lights._update_tram_warning(crossing, lights.TRAM_WARNING_PERIOD * .51, true)
 			for lamp: Node3D in crossing.warning_lamps:

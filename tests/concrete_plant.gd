@@ -31,7 +31,7 @@ func verify() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	game._on_vehicle_selected(game.MIXER_TRUCK)
-	game._start_game()
+	await game._start_game()
 	if "--drum-only" in OS.get_cmdline_user_args():
 		if check_mixer_drum(game):
 			game._finish_quit(false)
@@ -48,6 +48,23 @@ func verify() -> void:
 			game._finish_quit(false)
 		return
 	var plant = game.concrete_plant
+	var hardware_sources := 0
+	var hardware_groups := 0
+	var silo_roots := 0
+	for assembly in plant.get_children():
+		if not assembly.has_meta(&"silo_fixed_hardware"):
+			continue
+		silo_roots += 1
+		var counts: Vector2i = assembly.get_meta(&"silo_instance_counts")
+		hardware_sources += counts.x
+		hardware_groups += counts.y
+		assert(not assembly.is_ancestor_of(plant.concrete_stream))
+		for view: MultiMeshInstance3D in assembly.find_children("*", "MultiMeshInstance3D", false, false):
+			assert(view.material_override != plant.loading_signal and view.material_override != plant.complete_signal)
+			for source: MeshInstance3D in view.get_meta(&"static_detail_sources"):
+				assert(not source.visible and source.mesh == view.multimesh.mesh)
+	assert(silo_roots == 3 and hardware_sources == 618 and hardware_groups == 84,
+		"Fixed silo hardware must retain three bounded groups of assemblies")
 	plant.set_process(false)
 	var road_edge: float = game.tram.SOUTH + game.ROAD_HALF
 	var entry_x: float = plant.SPAWN.x

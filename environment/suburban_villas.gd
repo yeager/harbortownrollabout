@@ -254,8 +254,33 @@ func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: flo
 		_box(lot, "Chimney flue", Vector3(.24, .15, .25), base + Vector3(flue_x, 1.14, 0), Color("#383532"))
 
 func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
-	_box(lot, "Side window frame", Vector3(.12, size.y, size.x), at + Vector3.RIGHT * side * .023, TRIM)
-	_box(lot, "Side glazing", Vector3(.13, size.y - .22, size.x - .23), at + Vector3.RIGHT * side * .034,
+	# A real opening has four frame rails and recessed glazing. Keep the rails
+	# and folded sill in one surface so the extra shape costs no extra draws.
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	frame.set_material(world._material(TRIM, .62))
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	var bar := .105
+	for edge in [-1, 1]:
+		var jamb := Vector3(.12, size.y, bar)
+		var jamb_at := at + Vector3(side * .023, 0, edge * (size.x-bar)*.5)
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(jamb), jamb_at))
+		var rail := Vector3(.12, bar, size.x-2*bar-.008)
+		var rail_at := at + Vector3(side * .023, edge * (size.y-bar)*.5, 0)
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(rail), rail_at))
+	var sill_size := Vector3(.25, .035, size.x+.12)
+	var sill_at := at + Vector3(side * .077, -size.y*.5-.035, 0)
+	var sill_basis := Basis(Vector3.BACK, -side * deg_to_rad(12)).scaled_local(sill_size)
+	frame.append_from(unit, 0, Transform3D(sill_basis, sill_at))
+	# The downturned nose gives rainwater a drip edge beyond the cladding.
+	frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.026,.054,size.x+.112)),
+		at + Vector3(side * .199, -size.y*.5-.071, 0)))
+	var casing := MeshInstance3D.new()
+	casing.name = "Side window frame and sill"
+	casing.mesh = frame.commit()
+	lot.add_child(casing)
+	_box(lot, "Side glazing", Vector3(.026, size.y - .22, size.x - .23), at + Vector3.RIGHT * side * .034,
 		Color.WHITE).material_override = window_glass
 
 func _downspout(lot: Node3D, inlet: Vector3, wall: Vector3, color: Color) -> void:

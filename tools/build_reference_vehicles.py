@@ -1946,23 +1946,27 @@ def tractor_fuel_tanks(model):
 def tractor_trailer():
     m=Vehicle("Peterbild 379",(.25,.029,.045))
     m.box("Tractor ladder frame",(0,.54,.91),(1.3,7.44,.34),v.DARK)
-    m.box("Long hood",(0,-2.16,1.77),(1.18,2.50,.95),bevel=.097)
-    m.box("Chrome grille bezel",(0,-3.441,1.74),(1.18,.18,1.01),v.METAL,.073)
-    m.box("Inset radiator",(0,-3.545,1.74),(1.02,.049,.847),v.DARK,.032)
-    for index in range(18):
-        m.box("Grille bar",((index-8.5)*.052,-3.576,1.74),(.019,.023,.803),v.METAL)
-    m.box("Chrome front bumper",(0,-3.55,.785),(2.21,.19,.38),v.METAL)
-    m.box("Raised sleeper",(0,.91,2.40),(2.32,2.0,2.12),bevel=.17)
-    m.box("Driver cab",(0,-.52,2.27),(2.12,1.26,1.93),bevel=.11)
+    from peterbild_body import hood, fender, cab_roof, lower_sills, sleeper
+    hood(m)
+    from peterbild_front import build as build_front
+    build_front(m)
+    berth = sleeper(m)
+    from peterbild_cab import build as build_cab
+    cab = build_cab(m)
+    from peterbild_sleeper import fit as fit_sleeper
+    fit_sleeper(m, cab, berth)
+    roof = cab_roof(m)
+    lower_sills(m)
     intake_chrome = v.material("Polished intake stainless steel",(.64,.68,.71),.88,.21)
+    from peterbild_headlamps import build as build_headlamps
+    build_headlamps(m)
     for side in (-1,1):
-        m.box("Two-piece windscreen",(side*.461,-1.167,2.75),(.86,.074,.65),m.window,.035)
-        m.box("Cab window",(side*1.064,-.545,2.68),(.082,.83,.56),m.window)
-        m.box("Sleeper side window",(side*1.17,.77,2.72),(.056,.57,.45),m.window)
-        m.box("Headlamp pod",(side*.827,-3.09,1.55),(.39,.264,.17),v.METAL)
-        for offset in (-.086,.086):
-            m.box("Headlamp",(side*.827+offset,-3.239,1.55),(.148,.036,.106),v.HEADLAMP)
-        m.box("Front fender",(side*.944,-2.49,1.195),(.59,1.50,.18),bevel=.067)
+        fender(m, side)
+        # Headlamp pods sit on formed supports above the new wheel brow.
+        for y in (-3.09, -2.99):
+            base = .502 + math.sqrt(.666**2 - (y+2.54)**2) - .012
+            m.box("Headlamp support",(side*.827,y,(base+1.17)*.5),
+                  (.13,.055,1.17-base),v.METAL,.012)
         m.box("Cab step plate",(side*1.08,-.62,.92),(.42,1.05,.14),v.METAL,.037)
         intake_x, intake_y = side*1.155, -1.151
         for z in (1.66,2.13):
@@ -2003,7 +2007,10 @@ def tractor_trailer():
     tractor_fuel_tanks(m)
     peterbild_mirrors(m)
     for x in (-.8,-.4,0,.4,.8):
-        m.box("Roof clearance light",(x,-.99,3.277),(.098,.106,.064),m.orange)
+        hit, point, _, _ = roof.ray_cast((x,-.99,4),(0,0,-1))
+        if not hit:
+            raise ValueError('Clearance lamp outside crowned cab roof')
+        m.box("Roof clearance light",(x,-.99,point.z+.032),(.098,.106,.064),m.orange)
 
     hitch_y=2.93
     fifth_wheel(m,hitch_y)

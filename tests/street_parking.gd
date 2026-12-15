@@ -50,7 +50,7 @@ func check_parking() -> void:
 	var first: GeometryInstance3D = geometry.front()
 	var original_layers := first.layers
 	var warning_lamps := geometry.filter(func(part: Node) -> bool: return part.has_meta(&"warning_module"))
-	assert(warning_lamps.size() == 10)
+	assert(warning_lamps.size() == 12)
 	var warning_lamp := warning_lamps[0] as GeometryInstance3D
 	assert(not warning_lamp.visible)
 	# A mesh may belong to multiple render layers and be intentionally hidden.

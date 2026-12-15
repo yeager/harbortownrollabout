@@ -33,6 +33,9 @@ func check() -> void:
 		var horn_path: String = profile.horn
 		if index == game.AIRSTRIM:
 			assert(road_horns.get(horn_path, -1) == game.MATREX, "The same motorhome must keep its horn when towing")
+		elif index == game.SANDCAT:
+			assert(road_horns.get(horn_path, -1) == game.DAM_PICKUP,
+				"The pickup-based armored vehicle keeps the pickup-type horn")
 		else:
 			assert(not road_horns.has(horn_path), "Unexpected shared horn on " + profile.variant)
 			road_horns[horn_path] = index
@@ -45,7 +48,7 @@ func check() -> void:
 		assert(profile.power_kw>0)
 		assert(audio.MODEL_POWER_KW.has(profile.variant),"Vehicle still uses a generic power rating: " + profile.variant)
 		count+=1
-	assert(road_horns.size() == game.VEHICLE_SCENES_ALL.size() - 1)
+	assert(road_horns.size() == game.VEHICLE_SCENES_ALL.size() - 2)
 	game.mode = "menu"
 	game.siren_player.stop()
 	game.sound_on = false

@@ -7,7 +7,7 @@ func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._on_vehicle_selected(game.LADDER_TRUCK)
-	game._start_game()
+	await game._start_game()
 	game.set_process(false)
 	var job = game.pancake_rescue
 	assert(game.phone.town_activity.visible)

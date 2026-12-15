@@ -10,6 +10,150 @@ import build_vehicles as v
 from build_camping_models import unwrap_body
 ROOT=Path(__file__).resolve().parents[1]
 
+def finish_cabinet_panels(obj):
+    """Keep fabricated sheet faces planar instead of blending across sharp folds."""
+    normals = obj.data.attributes.get('custom_normal')
+    if normals is not None:
+        obj.data.attributes.remove(normals)
+    for face in obj.data.polygons:
+        face.use_smooth = False
+    if obj.get('cabinet_edge_radius_m') == .012:
+        return
+    bevel = obj.modifiers.get('Cabinet folded sheet edge radii')
+    if bevel is None:
+        bevel = obj.modifiers.new('Cabinet folded sheet edge radii', 'BEVEL')
+    bevel.width = .012
+    bevel.segments = 3
+    bevel.limit_method = 'ANGLE'
+    bevel.angle_limit = math.radians(30)
+    bevel.use_clamp_overlap = True
+    with bpy.context.temp_override(object=obj, active_object=obj,
+                                   selected_objects=[obj], selected_editable_objects=[obj]):
+        bpy.ops.object.modifier_apply(modifier=bevel.name)
+    # Bevel interpolation can collapse tiny UV triangles at the wheel cutouts.
+    # Repack the solid-colour sheet after applying the radii, before glTF export.
+    unwrap_body(obj)
+    obj['cabinet_edge_radius_m'] = .012
+    obj.data.update()
+
+def fit_locker_seals(root, finish):
+    """Seat the locker leaves into a supported rubber perimeter mounting flange."""
+    batch_name = 'Locker rubber mounting flanges'
+    if bpy.data.objects.get(batch_name) is not None:
+        return
+    leaves = [obj for obj in root.children_recursive
+              if obj.type == 'MESH' and obj.name.startswith('Locker inset door')]
+    for obj in root.children_recursive:
+        if obj.type != 'MESH':
+            continue
+        side = -1 if obj.location.x < 0 else 1
+        if obj.name.startswith(('Locker latch backing', 'Locker hinge',
+                                'Reflective service stripe', 'Recovery identity stripe')):
+            obj.location.x = side * 1.279
+        elif obj.name.startswith('Locker chrome paddle'):
+            obj.location.x = side * 1.296
+    gaskets = []
+    for leaf in leaves:
+        side = -1 if leaf.location.x < 0 else 1
+        leaf.location.x = side * 1.254
+        name = 'Locker rubber mounting flange ' + leaf.name
+        if bpy.data.objects.get(name) is not None:
+            continue
+        gasket = v.cube(name, (side*1.250, leaf.location.y, leaf.location.z),
+                        (.022, leaf.dimensions.y+.024, leaf.dimensions.z+.024),
+                        finish, .007, root, bevel_segments=3)
+        gasket.matrix_parent_inverse = Matrix.Identity(4)
+        gaskets.append(gasket)
+    # One shared material/mesh for all seals avoids twelve extra draw surfaces.
+    if gaskets:
+        bpy.ops.object.select_all(action='DESELECT')
+        for gasket in gaskets:
+            gasket.select_set(True)
+        bpy.context.view_layer.objects.active = gaskets[0]
+        bpy.ops.object.join()
+        gaskets[0].name = batch_name
+        unwrap_body(gaskets[0])
+
+def fit_identity_bands(root):
+    """Split thin painted bands at door seals and follow each supporting sheet."""
+    batch_name = 'Recovery painted identity bands'
+    if bpy.data.objects.get(batch_name) is not None:
+        return []
+    sources = [obj for obj in root.children_recursive
+               if obj.type == 'MESH' and obj.name.startswith('Recovery identity stripe')]
+    leaves = [obj for obj in root.children_recursive
+              if obj.type == 'MESH' and obj.name.startswith('Locker inset door')]
+    pieces, supports = [], []
+    for source in sources:
+        side = -1 if source.location.x < 0 else 1
+        low, high = source.location.y-source.dimensions.y/2, source.location.y+source.dimensions.y/2
+        z, height = source.location.z, source.dimensions.z
+        intervals = [(low, high)]
+        for leaf in leaves:
+            if leaf.location.x*side < 0 or abs(leaf.location.z-z)+height/2 > leaf.dimensions.z/2:
+                continue
+            edge_low, edge_high = leaf.location.y-leaf.dimensions.y/2, leaf.location.y+leaf.dimensions.y/2
+            # The leaf has a 12 mm rounded rim: stay on its flat face.
+            a, b = max(low, edge_low+.014), min(high, edge_high-.014)
+            if b > a:
+                supports.append((side,a,b,abs(leaf.location.x)+leaf.dimensions.x/2,leaf.name,z,height))
+            # Keep paint off the rubber flange, including a 2 mm margin.
+            cut_low, cut_high = edge_low-.014, edge_high+.014
+            remaining = []
+            for start,end in intervals:
+                if cut_high <= start or cut_low >= end:
+                    remaining.append((start,end))
+                else:
+                    if cut_low > start: remaining.append((start,cut_low))
+                    if cut_high < end: remaining.append((cut_high,end))
+            intervals = remaining
+        for start,end in intervals:
+            if end-start > .001:
+                supports.append((side,start,end,1.24,'cabinet',z,height))
+    if not sources:
+        return []
+    finish = sources[0].data.materials[0]
+    for side,start,end,surface,label,z,height in supports:
+        piece = v.cube('Identity paint segment', (side*(surface+.0007),(start+end)/2,z),
+                       (.0012,end-start,height),finish,0,root)
+        piece.matrix_parent_inverse = Matrix.Identity(4)
+        pieces.append(piece)
+    bpy.ops.object.select_all(action='DESELECT')
+    for piece in pieces: piece.select_set(True)
+    bpy.context.view_layer.objects.active = pieces[0]
+    bpy.ops.object.join()
+    pieces[0].name = batch_name
+    unwrap_body(pieces[0])
+    for source in sources: bpy.data.objects.remove(source,do_unlink=True)
+    return supports
+
+def batch_fixed_locker_hardware(root):
+    """Batch only fixed cabinet trim; moving rigs and lamp identities stay separate."""
+    groups = {
+        'Fixed locker metal hardware': ('Locker hinge', 'Locker chrome paddle'),
+        'Fixed locker latch backings': ('Locker latch backing',),
+        'Fixed locker reflective strips': ('Reflective service stripe',),
+    }
+    result = {}
+    for name, prefixes in groups.items():
+        objects = [obj for obj in root.children_recursive
+                   if obj.type == 'MESH' and obj.name.startswith(prefixes)]
+        if not objects:
+            continue
+        assert all(obj.parent == root and not obj.children for obj in objects)
+        finishes = {slot.material for obj in objects for slot in obj.material_slots if slot.material}
+        assert len(finishes) == 1, (name, finishes)
+        bpy.ops.object.select_all(action='DESELECT')
+        for obj in objects: obj.select_set(True)
+        bpy.context.view_layer.objects.active = objects[0]
+        count = len(objects)
+        bpy.ops.object.join()
+        batch = objects[0]
+        batch.name = name
+        unwrap_body(batch)
+        result[name] = count
+    return result
+
 def build():
     v.clear_scene()
     bpy.ops.import_scene.gltf(filepath=str(ROOT/'vehicles/tipper.glb'))
@@ -45,7 +189,7 @@ def build():
     for o in donor:
         if o.type!='MESH' or o in wheel_desc:continue
         points=[o.matrix_world@Vector(p) for p in o.bound_box]
-        if max(p.y for p in points)>=-1.4 or 'mural' in o.name.lower() or o.name.startswith(('Leaf spring axle clamp','Steering tie rod','Cab step carrier','Cab access step','Step grip','Front bumper','Lower bumper','Lower air intake','Lower intake louvre','Recessed tow cover','Projector headlight','Front amber indicator')):continue
+        if max(p.y for p in points)>=-1.4 or 'mural' in o.name.lower() or o.name.startswith(('Leaf spring axle clamp','Steering tie rod','Cab step carrier','Cab access step','Step grip','Front bumper','Lower bumper','Lower air intake','Lower intake louvre','Recessed tow cover','Projector headlight','Tipper headlamp','Front amber indicator')):continue
         world=o.matrix_world.copy();o.parent=None;o.matrix_world=world;o.location.y-=.60;v.attach(o,root)
         for slot in o.material_slots:
             if slot.material and 'Petrol blue cab enamel' in slot.material.name:slot.material=red
@@ -248,6 +392,8 @@ def build():
     for side in (-1,1):
         for y in (-.7,.7):
             part('Recovery identity stripe',(side*1.295,y,2.47),(.016,1.05,.18),red,.005)
+    fit_locker_seals(root, dark)
+    fit_identity_bands(root)
     # Imported seam vertices and collapsed donor bevel triangles must be cleaned
     # before this derived source is reviewed; preserve intentional texture UVs.
     for o in list(root.children_recursive):
@@ -255,10 +401,16 @@ def build():
         o.data=o.data.copy()
         bm=bmesh.new();bm.from_mesh(o.data)
         bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.00001)
+        if o.name.startswith('Cab pressed lower shell'):
+            # Resolve Boolean n-gons before export, so glTF cannot introduce
+            # a collapsed triangle along the curved wheel/lamp recesses.
+            bmesh.ops.triangulate(bm,faces=list(bm.faces))
         bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.00001)
         bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
         if bm.calc_volume(signed=True)<0: bmesh.ops.reverse_faces(bm,faces=list(bm.faces))
         bm.to_mesh(o.data);bm.free();o.data.update()
+        if o.name.startswith('Heavy recovery cabinet body'):
+            finish_cabinet_panels(o)
         used=sorted({face.material_index for face in o.data.polygons})
         if o.data.materials and len(used)<len(o.data.materials):
             finishes=[o.data.materials[index] for index in used]
@@ -269,6 +421,7 @@ def build():
         # Solid-colour mechanical parts need a valid unwrap too.
         textured=any(slot.material and slot.material.use_nodes and any(n.type=='TEX_IMAGE' for n in slot.material.node_tree.nodes) for slot in o.material_slots)
         if not textured: unwrap_body(o)
+    batch_fixed_locker_hardware(root)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'source_blender/heavy_recovery.blend'))
     v.export_vehicle(root,'heavy_recovery.glb')

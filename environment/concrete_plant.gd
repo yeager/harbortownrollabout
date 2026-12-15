@@ -29,6 +29,9 @@ var conveyor_return_finish: ShaderMaterial
 var conveyor_travel := 0.0
 var conveyor_loads: Array[MeshInstance3D] = []
 var loaders: Array[Dictionary] = []
+# Only fixed plain boxes are grouped; moving machinery and private lamp finishes stay separate.
+# A/B probes may disable this; the pinned renderer's background glass tie is unrelated.
+var instance_silo_hardware := true
 
 func build(town: Node3D, road_edge_z: float) -> void:
 	city = town
@@ -234,6 +237,7 @@ func _beam(label: String, a: Vector3, b: Vector3, width: float, color: Color) ->
 	part.basis = Basis.looking_at(a.direction_to(b))
 
 func _silo(x: float, z: float) -> void:
+	var first_child := get_child_count()
 	const FOUNDATION_TOP := .145
 	const FOUNDATION_THICKNESS := .27
 	const GROUT_THICKNESS := .026
@@ -341,6 +345,31 @@ func _silo(x: float, z: float) -> void:
 		_beam("Silo roof guardrail",from,to,.046,STEEL)
 		if piece % 2 == 0:
 			_box("Silo roof handrail post",Vector3(.05,.89,.05),from-Vector3.UP*.45,STEEL)
+	if instance_silo_hardware:
+		_instance_silo_boxes(first_child)
+
+func _instance_silo_boxes(first_child: int) -> void:
+	var parts: Array[MeshInstance3D] = []
+	for index in range(first_child, get_child_count()):
+		var part := get_child(index) as MeshInstance3D
+		if part != null and part.mesh is BoxMesh:
+			parts.append(part)
+	var assembly := Node3D.new()
+	assembly.name = "Silo fixed hardware"
+	assembly.set_meta(&"silo_fixed_hardware", true)
+	add_child(assembly, true)
+	var finishes := {}
+	for part in parts:
+		# These boxes are created above with the immutable factory-default finish.
+		# Keep exact mesh dimensions, transforms and registered roadside bounds.
+		part.reparent(assembly)
+		var finish := part.material_override as StandardMaterial3D
+		var color := finish.albedo_color
+		if not finishes.has(color):
+			finishes[color] = finish
+		part.material_override = finishes[color]
+	var counts := preload("res://scripts/static_mesh_instances.gd").build(assembly)
+	assembly.set_meta(&"silo_instance_counts", counts)
 
 func _silo_fill_pipe(origin: Vector3) -> void:
 	var pipe_material: StandardMaterial3D = city._material(Color("#88979b"),.42)

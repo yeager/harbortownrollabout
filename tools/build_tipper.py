@@ -47,7 +47,7 @@ def build():
     clear_scene()
     root = bpy.data.objects.new("Harbor Town tipper", None)
     bpy.context.collection.objects.link(root)
-    paint = material("Petrol blue cab enamel", (.027, .22, .28), .32, .27)
+    paint = material("Petrol blue cab enamel", (.027, .22, .28), .08, .34)
     steel = material("Dark blue formed steel", (.044, .14, .17), .48, .39)
     glazing = material("Grey blue laminated cab glazing", (.18, .32, .36), .02, .17)
     next(node for node in glazing.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .46
@@ -94,6 +94,15 @@ def build():
         for polygon, (color, _) in zip(mesh.polygons, shapes):
             polygon.material_index = color
         mesh.update()
+        # Project the thin painted layers onto the actual pressed side panel.
+        from mathutils import Vector
+        for layer, polygon in enumerate(mesh.polygons):
+            for index in polygon.vertices:
+                vertex = mesh.vertices[index]
+                hit, point, _, _ = cab_shell.ray_cast(Vector((side*3,vertex.co.y,vertex.co.z)),Vector((-side,0,0)))
+                if not hit:raise ValueError('Cab mural misses the formed side panel')
+                vertex.co.x = point.x + side*(.002+layer*.001)
+        mesh.update()
         mural = bpy.data.objects.new("Fox and hills cab mural", mesh)
         bpy.context.collection.objects.link(mural)
         mural.parent = root
@@ -126,7 +135,8 @@ def build():
 
     for side in (-1, 1):
         part("Chassis longitudinal rail", (side * .55, .16, .80), (.20, 7.50, .32), DARK)
-    part("Cab pressed lower shell", (0, -2.84, 1.55), (2.36, 2.24, 1.03), paint, .16)
+    from truck_pressed_panels import lower_cab, roof
+    cab_shell = lower_cab(paint, root)
     part("Rear cab floor flange", (0, -1.95, 1.055), (1.86, .35, .095), paint, .042)
     part("Rear cab suspension crossmember", (0, -1.98, .927),
          (1.56, .26, .12), steel, .023)
@@ -141,7 +151,7 @@ def build():
         for offset in (-.122, .122):
             round_part("Rear cab saddle fastener", (x, -1.98 + offset, .986),
                        .019, .018, METAL, root, axis_x=False, vertices=6)
-    part("Cab roof fairing", (0, -2.74, 3.15), (2.28, 2.05, .30), paint, .13)
+    roof(paint, root)
     part("Roof spotlight bar", (0, -3.45, 3.36), (1.94, .09, .09), METAL, .035)
     for side in (-1, 1):
         part("Roof bar foot", (side * .82, -3.45, 3.29), (.15, .18, .15), DARK)
@@ -170,15 +180,16 @@ def build():
     for side in (-1, 1):
         part("Cab seat back", (side * .56, -2.47, 2.35), (.48, .17, .65), DARK, .07)
     part("Cab rear steel panel", (0, -1.83, 2.51), (2.31, .20, 1.33), paint)
-    windscreen = part("Wide windscreen", (0, -3.86, 2.57), (2.10, .095, .85), glazing, .044)
-    windscreen.rotation_euler.x = -.10
+    from truck_cab_glazing import build as build_cab_glazing
+    build_cab_glazing(root, paint, glazing, RUBBER)
     part("Cab sun visor", (0, -3.86, 3.04), (2.23, .33, .10), DARK)
-    part("Front bumper", (0, -3.96, .85), (2.38, .28, .28), paint, .076)
-    part("Lower bumper apron", (0, -3.93, .65), (2.26, .33, .24), paint, .09)
+    from truck_bumper_panels import wrapped_panel
+    bumper = wrapped_panel("Front bumper", 2.38, -4.10, .71, .99, .28, .125, paint, root)
+    apron = wrapped_panel("Lower bumper apron", 2.26, -4.095, .53, .77, .33, .105, paint, root)
     part("Lower air intake", (0, -4.095, .69), (1.64, .044, .17), BLACK, .048)
     for height in (.665, .715):
         part("Lower intake louvre", (0, -4.121, height), (1.49, .022, .018), DARK, .008)
-    part("Lower bumper valance", (0, -3.93, .52), (1.98, .34, .10), DARK, .042)
+    wrapped_panel("Lower bumper valance", 1.98, -4.10, .47, .57, .34, .095, DARK, root)
     part("Front chassis crossmember", (0, -3.61, .67), (1.40, .24, .23), DARK, .04)
     part("Radiator lower shield", (0, -3.40, .54), (1.03, .70, .07), steel, .027)
     round_part("Front axle beam", (0, -2.77, .51), .075, 1.72, DARK, root)
@@ -190,23 +201,37 @@ def build():
         round_part("Cab isolator", (x, -3.47, .97), .124, .14, DARK, root, axis_x=False)
         part("Front leaf spring", (x, -2.77, .63), (.16, 1.12, .08), DARK)
         part("Leaf spring axle clamp", (x, -2.77, .65), (.21, .18, .085), METAL)
-        part("Recessed tow cover", (side * .91, -4.096, .665), (.18, .031, .10), DARK, .025)
+        hit, point, _, _ = apron.ray_cast((side*.91,-5,.665),(0,1,0))
+        if not hit:
+            raise ValueError('Tow cover is outside the formed bumper apron')
+        part("Recessed tow cover", (side * .91, point.y-.010, .665), (.18, .031, .10), DARK, .025)
     part("Recessed grille", (0, -3.97, 1.50), (1.53, .11, .78), BLACK, .084)
     for height in (1.22, 1.35, 1.48, 1.61, 1.74):
         part("Grille bar", (0, -4.03, height), (1.35, .04, .043), METAL)
+    from truck_headlamp_modules import build as build_headlamp_modules
+    build_headlamp_modules(root)
     part("Rear crossmember", (0, 3.93, .70), (2.34, .24, .25), DARK)
     for side in (-1, 1):
         cab_mural(side)
         x = side * 1.15
-        part("Door window", (x, -2.89, 2.56), (.070, 1.77, .82), glazing)
-        for y in (-3.76, -2.38, -1.92):
-            part("Door window pillar", (x, y, 2.58), (.12, .11, 1.02), paint)
         part("Silver door stripe", (x, -2.78, 1.87), (.082, 1.92, .091), METAL)
         part("Door handle", (side * 1.19, -2.10, 1.97), (.073, .25, .055), DARK)
         part("Mirror bracket", (side * 1.30, -3.68, 2.38), (.36, .09, .09), DARK)
         part("Mirror housing", (side * 1.46, -3.68, 2.43), (.18, .22, .46), DARK)
-        part("Projector headlight", (side * .97, -3.97, 1.19), (.30, .09, .34), HEADLAMP)
-        part("Front amber indicator", (side * .97, -4.021, .975), (.25, .036, .068), amber, .014)
+        # Follow the molded corner rather than leaving a straight lamp floating
+        # over a curved bumper. Keep one named lens per side for the light rig.
+        lens_sections = []
+        for column in range(17):
+            lens_x = side*.97 + (column/16-.5)*.25
+            section = []
+            for lens_z, offset in ((.896,.002),(.896,-.006),(.902,-.012),
+                                   (.958,-.012),(.964,-.006),(.964,.002)):
+                hit, point, _, _ = bumper.ray_cast((lens_x,-5,lens_z),(0,1,0))
+                if not hit:
+                    raise ValueError('Indicator lens is outside the formed bumper')
+                section.append((lens_x,point.y+offset,lens_z))
+            lens_sections.append(section)
+        profile_loft("Front amber indicator",lens_sections,amber,root,unwrap=True)
         part("Amber roof beacon", (side * .87, -3.14, 3.33), (.24, .19, .15), amber)
         part("Rear side reflector housing", (side*1.171,3.925,.734),
              (.032,.201,.081), DARK, .011)

@@ -126,11 +126,36 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
                          - .065 * exp(-((z+.105)/.022)**2)), d, c)
                  for z, w, d, c in rings]
 
+    # Shape-preserving Hermite sections remove the visible horizontal corners
+    # without overshooting the measured jaw/temple widths or moving landmarks.
+    heights = [ring[0] for ring in rings]
+    intervals = [b-a for a,b in zip(heights, heights[1:])]
+    slopes = []
+    for component in range(1, 4):
+        secants = [(b[component]-a[component])/h
+                   for a,b,h in zip(rings, rings[1:], intervals)]
+        tangent = [secants[0]]
+        for i in range(1, len(rings)-1):
+            previous, following = secants[i-1:i+1]
+            if previous * following <= 0:
+                tangent.append(0.0)
+            else:
+                w1 = 2*intervals[i] + intervals[i-1]
+                w2 = intervals[i] + 2*intervals[i-1]
+                tangent.append((w1+w2)/(w1/previous+w2/following))
+        tangent.append(secants[-1])
+        slopes.append(tangent)
+
     def section(z):
-        for lower, upper in zip(rings, rings[1:]):
+        for i, (lower, upper) in enumerate(zip(rings, rings[1:])):
             if z <= upper[0]:
-                t = max(0, (z-lower[0])/(upper[0]-lower[0]))
-                return tuple(a+(b-a)*t for a,b in zip(lower[1:],upper[1:]))
+                h = intervals[i]
+                t = max(0.0, (z-lower[0])/h)
+                return tuple((2*t**3-3*t**2+1)*lower[c+1]
+                             +(t**3-2*t**2+t)*h*slopes[c][i]
+                             +(-2*t**3+3*t**2)*upper[c+1]
+                             +(t**3-t**2)*h*slopes[c][i+1]
+                             for c in range(3))
         return rings[-1][1:]
 
     def displacement(x,z):

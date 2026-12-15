@@ -38,7 +38,7 @@ func run() -> void:
 		and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")
 	assert(root.use_occlusion_culling == desktop_compatibility_default)
 	if desktop_compatibility_default:
-		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 22)
+		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 30)
 	if quality.renderer == "gl_compatibility":
 		assert(not game.streetlamp_shadows)
 		for lamp: SpotLight3D in game.shadow_streetlamps:

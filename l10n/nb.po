@@ -3388,3 +3388,7 @@ msgstr "Ytelse"
 #: scripts/main.gd
 msgid "Record 30-second performance log"
 msgstr "Ta opp en ytelseslogg på 30 sekunder"
+
+#. Single-line vehicle type on the heavy recovery truck body.
+msgid "Heavy recovery truck"
+msgstr "Tungbergingsbil"

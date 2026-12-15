@@ -11,8 +11,9 @@ var sampled_usec := 0
 var rows := PackedStringArray()
 var startup_frame_ms := 0.0
 var focused_frame_times := PackedFloat64Array()
-var viewport_rid: RID
+var render_samples := preload("res://scripts/render_time_samples.gd").new()
 var initial_graphics := ""
+var initial_graphics_memory := PackedInt64Array()
 var display_backend := ""
 var initial_refresh_rate := -1.0
 var previous_viewport_size := Vector2i.ZERO
@@ -43,8 +44,7 @@ func _ready() -> void:
 	get_window().focus_exited.connect(func() -> void: focus_lost_in_interval = true)
 	RenderingServer.frame_pre_draw.connect(_begin_draw)
 	RenderingServer.frame_post_draw.connect(_end_draw)
-	viewport_rid = get_viewport().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+	render_samples.begin(get_viewport().get_viewport_rid())
 
 
 func _begin_draw() -> void:
@@ -68,6 +68,7 @@ func _process(_delta: float) -> void:
 
 	var sun_shadow_range: float = game.city_sun.directional_shadow_max_distance if game.city_sun.shadow_enabled else 0.0
 	if initial_graphics.is_empty():
+		initial_graphics_memory = _graphics_memory_snapshot()
 		display_backend = DisplayServer.get_name()
 		initial_refresh_rate = DisplayServer.screen_get_refresh_rate(get_window().current_screen)
 		initial_graphics = "Camera range: %.0f m | Sun shadows: %s | Sun shadow range: %.0f m | Sky radiance size: %d px | Parked vehicle limit: %s | Parked shadow limit: %s | Adaptive graphics: %s" % [
@@ -87,10 +88,9 @@ func _process(_delta: float) -> void:
 		var elapsed := now - previous_tick
 		var frame_ms := elapsed / 1000.0
 		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
-		rows.append("%.3f,%.3f,%.3f,%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f" % [
+		render_samples.sample()
+		rows.append("%.3f,{timers},%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f" % [
 			frame_ms,
-			RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid),
-			RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			previous_viewport_size.x, previous_viewport_size.y, previous_scale, previous_sun_shadow_range,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE),
@@ -147,7 +147,11 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	RenderingServer.viewport_set_measure_render_time(viewport_rid, false)
+	if not render_samples.finish(rows.size()):
+		push_error("Incomplete viewport timer samples")
+		return
+	for i in rows.size():
+		rows[i] = rows[i].replace("{timers}", "%.3f,%.3f" % [render_samples.cpu[i], render_samples.gpu[i]])
 	if rows.is_empty():
 		return
 	var output := FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
@@ -157,11 +161,26 @@ func _exit_tree() -> void:
 	output.store_line("# Game version: %s | Godot: %s" % [
 		ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info().string,
 	])
+	var cpu := OS.get_processor_name().replace("\n", " ").replace("\r", " ")
+	output.store_line("# Processor: %s | Logical processors: %d" % [cpu if not cpu.is_empty() else "Unknown", OS.get_processor_count()])
+	output.store_line("# System: %s %s | Architecture: %s | Physical memory MiB: %d" % [
+		OS.get_name(), OS.get_version(), Engine.get_architecture_name(),
+		int(OS.get_memory_info().get("physical", 0)) / (1024 * 1024),
+	])
+	output.store_line("# Engine build: %s | Editor: %s | Debug: %s" % [
+		Engine.get_version_info().get("hash", "Unknown"), OS.has_feature("editor"), OS.is_debug_build(),
+	])
 	output.store_line("# Renderer: %s | Driver: %s | GPU: %s" % [
 		RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_current_rendering_driver_name(),
 		RenderingServer.get_video_adapter_name(),
 	])
+	var shutdown_memory := _graphics_memory_snapshot()
+	output.store_line("# Graphics memory: starting bytes textures=%d buffers=%d video=%d | shutdown bytes textures=%d buffers=%d video=%d" % [
+		initial_graphics_memory[0], initial_graphics_memory[1], initial_graphics_memory[2],
+		shutdown_memory[0], shutdown_memory[1], shutdown_memory[2],
+	])
+	output.store_line("# Graphics memory values are engine accounting estimates, not driver residency, eviction or peak usage.")
 	output.store_line("# Display: %s | Starting refresh rate: %.2f Hz" % [display_backend, initial_refresh_rate])
 	output.store_line("# Starting graphics | " + initial_graphics)
 	output.store_line("# The first gameplay interval can include rendering work on entry. It does not count toward the capture duration.")
@@ -178,6 +197,14 @@ func _exit_tree() -> void:
 	output.store_string("\n".join(rows) + "\n")
 	output.close()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
+
+
+func _graphics_memory_snapshot() -> PackedInt64Array:
+	return PackedInt64Array([
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
+	])
 
 
 func _capture_summary() -> String:

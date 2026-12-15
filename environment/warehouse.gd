@@ -792,11 +792,26 @@ func _forklift_mast_chains(machine: Node3D, working: bool) -> MultiMeshInstance3
 	return chain
 
 func _set_forklift_height(height: float) -> void:
-	carriage.position.y = height
+	var carriage_position := carriage.position
+	carriage_position.y = height
+	_set_position_if_changed(carriage, carriage_position)
 	# Two link pitches repeat the offset pattern without a visible jump in the middle of the mast.
-	forklift_chains.position.y = fposmod(height, FORKLIFT_CHAIN_LINK_PITCH * 2.0)
+	var chain_position := forklift_chains.position
+	chain_position.y = fposmod(height, FORKLIFT_CHAIN_LINK_PITCH * 2.0)
+	_set_position_if_changed(forklift_chains, chain_position)
 	for sheave in forklift_chain_sheaves:
-		sheave.rotation.x = height / FORKLIFT_CHAIN_SHEAVE_RADIUS
+		_set_axis_rotation_if_changed(sheave, 0, height / FORKLIFT_CHAIN_SHEAVE_RADIUS)
+
+func _set_position_if_changed(node: Node3D, position: Vector3) -> void:
+	if node.position != position:
+		node.position = position
+
+func _set_axis_rotation_if_changed(node: Node3D, axis: int, angle: float) -> void:
+	# Compare the final Vector3 precision, just as a component assignment stores it.
+	var rotation := node.rotation
+	rotation[axis] = angle
+	if node.rotation != rotation:
+		node.rotation = rotation
 
 func _forklift_tread(axle: Node3D) -> void:
 	var block := BoxMesh.new()
@@ -1217,22 +1232,26 @@ func _obstacle_in_sweep(sweep: AABB) -> bool:
 func _pose_loading(t: float) -> void:
 	var angle := _door_angle(t)
 	for i in doors.size():
-		doors[i].rotation.y = -angle if i == 0 else angle
+		_set_axis_rotation_if_changed(doors[i], 1, -angle if i == 0 else angle)
 	_sync_cargo_lamps()
-	truck.position.z = _truck_z(t)
+	var truck_position := truck.position
+	truck_position.z = _truck_z(t)
+	_set_position_if_changed(truck, truck_position)
 	for wheel in truck_wheels:
-		wheel.rotation.x = (TRUCK_Z - truck.position.z) / .51
-	loader.position.z = _forklift_z(t)
+		_set_axis_rotation_if_changed(wheel, 0, (TRUCK_Z - truck.position.z) / .51)
+	var loader_position := loader.position
+	loader_position.z = _forklift_z(t)
+	_set_position_if_changed(loader, loader_position)
 	_sync_forklift_wheels()
 	_set_forklift_height(_lift_height(t))
 	cargo.visible = t < PALLET_HANDOFF_TIME or t >= 31.0
 	if t < 6.0 or t >= 31.0:
-		cargo.position = Vector3(BAY,0,PICKUP_Z + FORK_OFFSET)
+		_set_position_if_changed(cargo, Vector3(BAY,0,PICKUP_Z + FORK_OFFSET))
 	elif t < PALLET_HANDOFF_TIME:
 		var cargo_height := maxf(0.0, carriage.position.y - .0175)
 		if t >= 15.0:
 			cargo_height = maxf(FLOOR, cargo_height)
-		cargo.position = Vector3(BAY,cargo_height,loader.position.z + FORK_OFFSET)
+		_set_position_if_changed(cargo, Vector3(BAY,cargo_height,loader.position.z + FORK_OFFSET))
 	_pose_shipment(t)
 	city.replace_building_bound(truck_bounds_index, truck.global_transform * TRUCK_FOOTPRINT)
 	city.replace_building_bound(forklift_bounds_index, loader.global_transform * FORKLIFT_FOOTPRINT)
@@ -1259,16 +1278,18 @@ func _pose_shipment(t: float) -> void:
 	tail_lift.visible = deployed > 0.0
 	var platform_z := lerpf(3.38,LIFT_DEPLOYED_Z,deployed)
 	var platform_top := lerpf(.94, lift_y, deployed)
-	tail_lift.position = Vector3(0, platform_top-LIFT_DECK_TOP, platform_z)
+	_set_position_if_changed(tail_lift, Vector3(0, platform_top-LIFT_DECK_TOP, platform_z))
 	for i in PALLET_COUNT:
 		var pallet := shipment[i]
 		pallet.visible = i < load_round or (i == load_round and t >= PALLET_HANDOFF_TIME)
 		var stored_z := _stored_pallet_z(i)
-		pallet.position = Vector3(0,FLOOR,lerpf(PALLET_ENTRY,stored_z,1.0 if i < load_round else smoothstep(18.0,22.0,t)))
+		var stored_position := Vector3(0,FLOOR,lerpf(PALLET_ENTRY,stored_z,1.0 if i < load_round else smoothstep(18.0,22.0,t)))
 		if load_round != PALLET_COUNT - 1:
+			_set_position_if_changed(pallet, stored_position)
 			continue
 		var unload_time := t - (UNLOAD_START + (PALLET_COUNT - i - 1) * UNLOAD_SLOT)
 		if unload_time < 0.0:
+			_set_position_if_changed(pallet, stored_position)
 			continue
 		var on_platform := smoothstep(0.0,1.35,unload_time)
 		var pos := Vector3(0,lift_y,lerpf(stored_z,LIFT_DEPLOYED_Z,on_platform))
@@ -1288,7 +1309,7 @@ func _pose_shipment(t: float) -> void:
 			if not delivered_pallets[i].visible:
 				_set_ground_pallet_visible(delivered_pallets[i], delivered_bounds_start + i, true)
 			pallet.hide()
-		pallet.position = pos + Vector3(0,0,TRUCK_Z - DELIVERY_TRAVEL - truck.position.z)
+		_set_position_if_changed(pallet, pos + Vector3(0,0,TRUCK_Z - DELIVERY_TRAVEL - truck.position.z))
 
 const JOB_CONSOLE := Vector3(-2.65,0,-5.2)
 const UNLOAD_CONSOLE := Vector3(-2.65,0,-7.6)
@@ -1429,7 +1450,7 @@ func job_action() -> bool:
 
 func _sync_forklift_wheels() -> void:
 	for wheel in forklift_wheels:
-		wheel.rotation.x = (loader.position.z - FORKLIFT_HOME_Z) / FORKLIFT_WHEEL_RADIUS
+		_set_axis_rotation_if_changed(wheel, 0, (loader.position.z - FORKLIFT_HOME_Z) / FORKLIFT_WHEEL_RADIUS)
 
 func move_job_forklift(keys: Vector2, delta: float) -> void:
 	if job_pallet_count == PALLET_COUNT:

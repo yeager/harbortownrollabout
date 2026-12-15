@@ -73,7 +73,9 @@ func raise(model: Node3D, driver: Node3D) -> bool:
 	model.add_child(level_basket)
 	movable_ladder.position = PIVOT
 	level_basket.position = basket_rest
-	for part: Node3D in model.find_children("*", "MeshInstance3D", true, false):
+	for part: Node3D in model.find_children("*", "GeometryInstance3D", true, false):
+		if not (part is MeshInstance3D or part is MultiMeshInstance3D):
+			continue
 		if movable_ladder.is_ancestor_of(part) or level_basket.is_ancestor_of(part) or turntable.is_ancestor_of(part):
 			continue
 		var target := _section(String(part.name))

@@ -3,6 +3,7 @@ const Candidate = preload("res://scripts/parked_vehicle_batch.gd")
 func _initialize() -> void:
 	verify.call_deferred()
 func verify() -> void:
+	check_encoded_signature()
 	check_transformed_cache()
 	check_index_widths()
 	var car := Node3D.new()
@@ -141,3 +142,44 @@ func check_index_widths() -> void:
 		source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], expected)
 		assert(Candidate._native_lods(source, 0) == expected, "Decode both index widths, including 65,536 vertices")
 	print("Parked batch: native 16/32-bit LOD index boundaries passed")
+
+func check_encoded_signature() -> void:
+	var car := Node3D.new()
+	root.add_child(car)
+	var material := StandardMaterial3D.new()
+	var mesh := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO,Vector3.RIGHT,Vector3.UP])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE,Color.WHITE,Color.WHITE])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.UP])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = material
+	car.add_child(part)
+	var groups := {material:[part]}
+	var original := Candidate._geometry_signature(groups,Transform3D.IDENTITY)
+	for field: int in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV]:
+		var changed := arrays.duplicate(true)
+		match field:
+			Mesh.ARRAY_VERTEX: changed[field][0] = Vector3(.1,0,0)
+			Mesh.ARRAY_NORMAL: changed[field][0] = Vector3.UP
+			Mesh.ARRAY_COLOR: changed[field][0] = Color.RED
+			Mesh.ARRAY_TEX_UV: changed[field][0] = Vector2(.2,.3)
+		mesh.clear_surfaces()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,changed)
+		assert(Candidate._geometry_signature(groups,Transform3D.IDENTITY) != original,
+			"Changing only vertex/normal/color/UV data must invalidate encoded-buffer signatures")
+	mesh.clear_surfaces()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.surface_set_material(0,material)
+	assert(Candidate._geometry_signature(groups,Transform3D.IDENTITY) == original)
+	mesh.surface_set_material(0,StandardMaterial3D.new())
+	assert(Candidate._geometry_signature(groups,Transform3D.IDENTITY) == original,
+		"Process-local material RIDs must not invalidate geometry caches")
+	assert(RenderingServer.mesh_get_surface(mesh.get_rid(),0).has("material"))
+	print("Parked batch: encoded vertex/normal/color/UV invalidation and material-RID independence passed")
+	car.queue_free()
