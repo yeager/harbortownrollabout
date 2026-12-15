@@ -1,3 +1,5 @@
+- [x] Uppdatera releaseproven för extra Sandcat-varningslampor, explicit dagsljus, kameradold trafik och tipperns aktiva förarben. Alla fyra scenarier passerade isolerat 2026-12-15; full plattformsrelease återstår.
+
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] Rensa shadercache efter lyckade isolerade testkörningar. Tio tester passerade inklusive sparfiler, misslyckade körningar och länkade kataloger. Engångsrensningen av äldre testprofiler frigjorde 32 988 533 114 byte.

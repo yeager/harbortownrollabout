@@ -9,8 +9,11 @@ func check_parking() -> void:
 	var world = load("res://main.tscn").instantiate()
 	root.add_child(world)
 	world._on_vehicle_selected(world.TAXI)
-	world._start_game()
+	await world._start_game()
 	world.set_process(false)
+	# This test checks the daytime preset; current-time defaults are tested separately.
+	world.time_mode=0
+	world._update_daylight(0)
 	for first in world.parked_cars.size():
 		for second in range(first + 1, world.parked_cars.size()):
 			if world._parked_bounds(first).intersects(world._parked_bounds(second)):

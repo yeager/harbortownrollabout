@@ -290,8 +290,19 @@ func check_driving(game) -> void:
 			driver = model.find_child("Cyclist head*", true, false) as Node3D
 		elif item.has("rider"):
 			driver = item.rider
-		if driver == null or not driver.is_visible_in_tree():
+		if driver == null or not driver.visible:
 			printerr("Missing driver in automatic traffic for ", model.scene_file_path)
+			quit(1)
+			return
+		if game.culled_traffic_models.has(model):
+			assert(not model.visible and item.actor.visible)
+			# A culled car keeps its driver. Showing it again must restore the driver too.
+			model.show()
+			assert(driver.is_visible_in_tree(), "A restored traffic model must show its driver")
+			model.hide()
+			print("Verified retained driver in camera-culled traffic: ",model.scene_file_path)
+		elif not driver.is_visible_in_tree():
+			printerr("Driver hidden inside visible automatic traffic for ",model.scene_file_path)
 			quit(1)
 			return
 	var passenger_counts := {}
@@ -1335,7 +1346,7 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 				if index in [game.FOORD_T, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK]:
-					var model := "Foord" if index == game.FOORD_T else "Ladder" if index == game.LADDER_TRUCK else "Mixer"
+					var model := "Foord" if index == game.FOORD_T else "Ladder" if index == game.LADDER_TRUCK else "Tipper" if index == game.TIPPER else "Mixer"
 					var eye: Vector3 = game.ambulance.to_local(game.camera.global_position)
 					var wheel: Vector3 = game.ambulance.to_local(game.cabin_wheel.global_position)
 					if absf(eye.x - wheel.x) > .02 or eye.y <= wheel.y or eye.z <= wheel.z:
@@ -1359,11 +1370,12 @@ func check_driving(game) -> void:
 					var floor_mesh := game.vehicle_model.find_child("Floor pan" if index == game.FOORD_T else "Construction truck footwell mat", true, false) as MeshInstance3D
 					var floor_bounds := (inverse * floor_mesh.global_transform) * floor_mesh.get_aabb()
 					var legs: Node3D = game.road_driver.get_node(model + " " + character + " legs")
+					assert(legs.visible, "Check the active vehicle-specific driving legs")
 					for boot_name in ["Left boot", "Right boot"]:
 						var boot := legs.get_node(boot_name) as MeshInstance3D
 						var bounds := (inverse * boot.global_transform) * boot.get_aabb()
 						if absf(bounds.position.y - floor_bounds.end.y) > .005 or bounds.position.z < floor_bounds.position.z:
-							printerr(model, " driver boots are off the floor for ", character)
+							printerr(model, " driver boots are off the floor for ", character, " boot=", bounds, " floor=", floor_bounds)
 							quit(1)
 							return
 				game.camera_button.pressed.emit()

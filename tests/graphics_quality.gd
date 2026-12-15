@@ -30,6 +30,12 @@ func run() -> void:
 	while not game.is_node_ready():
 		await process_frame
 	game.set_process(false)
+	# Persist an explicit day choice so graphics resets do not depend on CI time.
+	# The later night/dawn assertions and system_time scenario cover those modes.
+	var daytime:=game.find_child("TimeChoices",true,false).get_child(0) as Button
+	daytime.button_pressed=true
+	daytime.pressed.emit()
+	assert(game.time_mode==0 and game.last_night==0.0)
 	if DisplayServer.get_name() != "headless":
 		# Exercise the running renderer after the city's sky has drawn.
 		await RenderingServer.frame_post_draw

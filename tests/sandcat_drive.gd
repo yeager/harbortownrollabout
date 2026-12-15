@@ -14,14 +14,19 @@ func verify() -> void:
 	game.mode = "menu"
 	game._on_vehicle_selected(game.SANDCAT)
 	game.free_drive = true
-	game._start_game()
+	await game._start_game()
 	game.set_process(false)
 	assert(game.player_wheels.size() == 4)
 	assert(game.front_knuckles.size() == 2)
 	assert(not game.lights_on and not game.sound_on)
 	assert(game._siren_path(game.SANDCAT) == game.POLICE_SIREN)
 	assert(game._vehicle_tasks() == game.PATROL_TASKS)
-	assert(game.blue_light_meshes.size() == 2 and game.red_light_meshes.size() == 2)
+	# Keep both authored front/upper lamps and the new side/rear warning modules.
+	assert(game.blue_light_meshes.size() == 5 and game.red_light_meshes.size() == 5)
+	for bank in [game.blue_light_meshes, game.red_light_meshes]:
+		assert(bank.filter(func(lamp): return lamp.name.contains("SideModule")).size()==2)
+		assert(bank.filter(func(lamp): return lamp.name.contains("RearModule")).size()==1)
+		assert(bank.filter(func(lamp): return not lamp.has_meta(&"warning_module")).size()==2)
 	assert(game._auxiliary_high_beam_lenses(game.vehicle_model).size() == 2)
 	assert(game._high_beam_lenses(game.vehicle_model, game.SANDCAT).size() == 4)
 	assert(game.headlights.size() == 2)
@@ -96,7 +101,7 @@ func verify() -> void:
 	game._change_seat()
 	assert(not game.walker.visible, "Re-enter from the normal landing point")
 	print("Sandcat selection, seated Axel/Alma, normal drive, four rolling wheels and blue-light banks passed")
-	quit()
+	game._finish_quit(false)
 
 func capture(game) -> void:
 	if DisplayServer.get_name() == "headless": return
