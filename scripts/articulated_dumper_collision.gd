@@ -120,7 +120,7 @@ static func load_compound(path: String, expected_model_sha256: String) -> Array[
 	var foot: Array = payload.alma_footrest_offset
 	assert(Vector3(seat[0],seat[1],seat[2]).is_equal_approx(Driver.ALMA_SEAT_OFFSET), "Rebake changed seat adjustment")
 	assert(Vector3(foot[0],foot[1],foot[2]).is_equal_approx(Driver.ALMA_FOOTREST_OFFSET), "Rebake changed footboard adjustment")
-	assert(payload.model_sha256 == expected_model_sha256, "Collision bake does not match model")
+	assert((not OS.has_feature("editor") and expected_model_sha256.is_empty()) or payload.model_sha256 == expected_model_sha256, "Collision bake does not match model")
 	var result: Array[Dictionary] = []
 	for entry: Dictionary in payload.proxies:
 		assert(entry.frame in ["front", "rear"])

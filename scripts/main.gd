@@ -28152,7 +28152,11 @@ func _load_vehicle_model() -> void:
 		amber_optics.set_shader_parameter("base_emission", 1.8)
 		_fit_dumper_work_lights(vehicle_model)
 		dumper_vehicle = DumperVehicle.new()
-		dumper_vehicle.bind(ambulance,vehicle_model,"res://vehicles/articulated_dumper_collision.json",FileAccess.get_sha256("res://vehicles/articulated_dumper.glb"))
+		# Exported builds use the imported scene. Only the editor has the source GLB.
+		var source_hash := ""
+		if OS.has_feature("editor"):
+			source_hash = FileAccess.get_sha256("res://vehicles/articulated_dumper.glb")
+		dumper_vehicle.bind(ambulance, vehicle_model, "res://vehicles/articulated_dumper_collision.json", source_hash)
 		# Keep the readout inside the steering rim for both seat heights.
 		var cab: Node3D = dumper_vehicle.rig.roles.front
 		dash_speed = _station_sign(tr("%d km/h") % 0, Vector3(0, 2.918, 1.992), .00074, Color("#f0ffff"), PI, cab)

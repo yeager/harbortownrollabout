@@ -224,6 +224,13 @@ jobs:
         if: inputs.export_run == ''
         shell: bash
         run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          model = pathlib.Path("vehicles/articulated_dumper.glb")
+          collision = json.loads(model.with_name("articulated_dumper_collision.json").read_text())
+          if not collision["proxies"] or collision["model_sha256"] != hashlib.sha256(model.read_bytes()).hexdigest():
+              raise SystemExit("Rebuild articulated dumper collision data before export")
+          PY
           mkdir -p export/{linux,windows,mac}
           godot --headless --export-release Linux export/linux/harbortown
           godot --headless --export-release Windows export/windows/harbortown.exe
