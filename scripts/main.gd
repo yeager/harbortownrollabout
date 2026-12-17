@@ -1205,7 +1205,7 @@ func _vehicle_tasks() -> Array:
 	if vehicle_index == HOOKLIFT_TRUCK: return HookliftJobs.TASKS
 	if vehicle_index == HEAVY_RECOVERY: return HeavyRecovery.TASKS
 	match vehicle_index:
-		TIPPER: return TIPPER_TASKS
+		TIPPER, DUMPER: return TIPPER_TASKS
 		PAVER: return PavingSite.TASKS
 		MIXER_TRUCK: return ConcretePlant.TASKS
 		PETERBILD: return PETERBILD_FREIGHT_TASKS

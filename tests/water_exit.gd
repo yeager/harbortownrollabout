@@ -545,6 +545,19 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 # Independent polygon clipping checks the actual calibrated four corners;
 # a symmetric maximum overhang is not the vehicle's forward bumper.
 func road_body_intersects_open_water(game: Node3D) -> bool:
+	if game.vehicle_index == game.DUMPER:
+		# Project both halves independently. The single vehicle envelope also
+		# includes the empty space swept by the cab when the joint turns.
+		var vehicle = game.dumper_vehicle
+		assert(not vehicle.collider.compound.is_empty())
+		for volume in vehicle.collider.compound:
+			var mount: Node3D = vehicle.rig.roles.front if volume.frame == "front" else vehicle.model
+			var box: AABB = mount.global_transform * AABB(volume.center - volume.half, volume.half * 2)
+			for span: Vector2 in game.OPEN_WATER:
+				if box.intersects(game._shore_water_bounds(span).grow(-.01)):
+					printerr("AX40 water contact ", volume.frame, " ", box, " at ", game.ambulance.position)
+					return true
+		return false
 	var body := PackedVector2Array()
 	for corner: Vector3 in [Vector3(-game.player_half_size.x,0,-game.front_reach),
 		Vector3(game.player_half_size.x,0,-game.front_reach),
@@ -562,6 +575,13 @@ func road_body_intersects_open_water(game: Node3D) -> bool:
 func check_bridge_wheel_contact(game: Node, index: int) -> bool:
 	var actor: Node3D = game.ambulance
 	var model: Node3D = game.vehicle_model
+	if index == game.DUMPER:
+		# The articulated suspension is exercised by articulated_dumper_bridge in CI.
+		var rig = game.dumper_vehicle.rig
+		assert(rig.WHEEL_ROLES.size() == 6)
+		for role in rig.WHEEL_ROLES:
+			assert(model.is_ancestor_of(rig.roles[role]))
+		return true
 	var wheels: Array[Node3D] = game.player_wheels.filter(func(wheel: Node3D): return not wheel.has_meta("equipment_wheel"))
 	if wheels.is_empty():
 		printerr("No wheel pivots to check for ", game.VEHICLE_NAMES_ALL[index])

@@ -33,7 +33,8 @@ func verify() -> void:
 			game.speed = 3.0
 			game._refresh_ui()
 			check_person(game.road_driver, "%s / %s" % [game.VEHICLE_NAMES_ALL[index], "Alma" if alma else "Axel"])
-			if game.road_driver.get_parent() != game.road_driver_mount or game.road_driver_mount.get_parent() != game.ambulance:
+			var seat_parent: Node = game.dumper_vehicle.rig.roles.front if index == game.DUMPER else game.road_driver_mount
+			if game.road_driver.get_parent() != seat_parent or not game.ambulance.is_ancestor_of(seat_parent):
 				printerr("Driver must move with the driven vehicle: ", index)
 				failed = true
 			var before: Vector3 = game.road_driver.global_position
