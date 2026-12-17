@@ -392,6 +392,7 @@ func check_driving(game) -> void:
 		game.SWEEPER: preload("res://vehicles/street_sweeper_thumbnail.png"),
 		game.PUMP_TRUCK: preload("res://vehicles/concrete_pump_thumbnail.png"),
 		game.TIMBER_TRUCK: preload("res://vehicles/timber_truck_thumbnail.png"),
+		game.DUMPER: preload("res://vehicles/articulated_dumper_thumbnail.png"),
 		game.TIPPER: preload("res://vehicles/tipper_thumbnail.png"),
 		game.BULLDOZER: preload("res://vehicles/bulldozer_thumbnail.png"),
 		game.GULLWING: preload("res://vehicles/gullwing_thumbnail.png"),
@@ -586,11 +587,18 @@ func check_driving(game) -> void:
 			game.steering = 0.0
 		var expected_wheels: int = {
 			game.PUCH_DAKOTA: 2, game.POLICE_MOTORCYCLE: 2, game.SHOPPER: 3, game.SNOWMOBILE: 8, game.MOWER: 6,
-			game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
+			game.DUMPER: 6, game.REFUSE: 6, game.TIPPER: 6, game.MIXER_TRUCK: 6, game.LADDER_TRUCK: 6,
 			game.HEAVY_RECOVERY: 8, game.HOOKLIFT_TRUCK: 6, game.CONTAINER_TRUCK: 6,
 			game.BULLDOZER: 0, game.PAVER: 0, game.ROAD_MILL: 0, game.ROAD_MARKER: 7, game.VACUUM_TRUCK: 6, game.TIMBER_TRUCK: 6, game.PUMP_TRUCK: 8, game.PETERBILD: 10,
 		}.get(index,4)
-		if game.player_wheels.size() != expected_wheels:
+		# The articulated rig owns its six independent wheel paths.
+		var rig_wheels: Array[Node3D] = []
+		if index == game.DUMPER:
+			var rig = game.dumper_vehicle.rig
+			for role in rig.WHEEL_ROLES:
+				rig_wheels.append(rig.roles[role])
+			assert(game.player_wheels.is_empty())
+		if game.player_wheels.size() + rig_wheels.size() != expected_wheels:
 			printerr("Incorrect rolling wheel count for ",tile.text,": ",game.player_wheels.size())
 			quit(1)
 			return
@@ -618,11 +626,13 @@ func check_driving(game) -> void:
 			return
 		Input.action_press("ui_up")
 		Input.action_press("ui_right", .35)
+		var rig_before := wheel_bases(rig_wheels)
 		var before_last_frame: Vector3
 		for frame in 60:
 			before_last_frame = game.ambulance.global_position
 			if frame == 59:
 				forward_roll = wheel_bases(game.player_wheels)
+				rig_before = wheel_bases(rig_wheels)
 				forward_belt = track_group.offsets if track_group else Vector2.ZERO
 			if index == game.BULLDOZER or (index in [1, game.SNOWMOBILE, game.VOVLO_434, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and frame == 59):
 				game._process(1.0 / 60.0)
@@ -630,6 +640,8 @@ func check_driving(game) -> void:
 				game._drive(1.0/60.0)
 		Input.action_release("ui_up")
 		Input.action_release("ui_right")
+		for i in rig_wheels.size():
+			assert(not rig_before[i].is_equal_approx(rig_wheels[i].basis), "Dumper wheel did not roll forward")
 		var forward_step: Vector3 = game.ambulance.global_position - before_last_frame
 		if index in [1, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and not check_driver_display(game, forward_step, "Forward"):
 			quit(1)
@@ -1246,12 +1258,15 @@ func check_driving(game) -> void:
 			before_reverse_frame = game.ambulance.global_position
 			if frame == 59:
 				reverse_roll = wheel_bases(game.player_wheels)
+				rig_before = wheel_bases(rig_wheels)
 				reverse_belt = track_group.offsets if track_group else Vector2.ZERO
 			if index in [1, game.VOVLO_434, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and frame == 59:
 				game._process(1.0/60.0)
 			else:
 				game._drive(1.0/60.0)
 		Input.action_release("ui_down")
+		for i in rig_wheels.size():
+			assert(not rig_before[i].is_equal_approx(rig_wheels[i].basis), "Dumper wheel did not roll reverse")
 		var reverse_step: Vector3 = game.ambulance.global_position - before_reverse_frame
 		if index in [1, game.ELECTRIC_SEDAN, game.CONTINENTALE, game.TIPPER, game.MIXER_TRUCK, game.LADDER_TRUCK] and not check_driver_display(game, reverse_step, "Reversing"):
 			quit(1)
