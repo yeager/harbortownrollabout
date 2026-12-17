@@ -1,6 +1,7 @@
 extends Node3D
 
 # Local X points inland; the promenade faces the negative X facade.
+const Winter := preload("res://environment/winter_facade_lights.gd")
 const STAIR_Z := -2.9
 const STAIR_WIDTH := 2.2
 var batches := {}
@@ -157,11 +158,16 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 			for hinge_y in [.37,1.99]:
 				_box(parapet,Vector3(-7.125,y+hinge_y,-1.47),Vector3(.045,.109,.041))
 			_balcony(y,-.58,2.18,slab,rail,glazing)
+			if posmod(level+variant,4)!=0:
+				Winter.string(self,PackedVector3Array([Vector3(-7.13,y+1.03,-1.715),Vector3(-8.245,y+1.03,-1.715),Vector3(-8.245,y+1.03,.555),Vector3(-7.13,y+1.03,.555)]),level+variant)
+				if posmod(level+variant,3)==0:Winter.wreath(self,Transform3D(Basis(Vector3.UP,-PI/2),Vector3(-8.25,y+.58,-.58)))
 			if level%3==1:
 				var shade_pos := Vector3(-7.60,y+2.28,-.58)
 				var shade_basis := Basis(Vector3.BACK,.16).scaled_local(Vector3(1.39,.055,2.19))
 				batches[accent].append_from(unit_box,0,Transform3D(shade_basis,shade_pos))
 				_box(accent,shade_pos+Vector3(-.65,-.15,0),Vector3(.05,.13,2.19))
+		if posmod(level+variant,3)!=1:
+			Winter.star(self,Transform3D(Basis(Vector3.UP,-PI/2),Vector3(-7.087,y+2.17,bay_z+(posmod(level+variant,3)-1)*1.22)),.21)
 		for face in [-1,1]:
 			for bay in [-4.75,-.20,4.24]:
 				var wx: float = bay
@@ -245,6 +251,7 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 			_box(rail,Vector3(post_x,height+.025,side*4.80),Vector3(.15,.055,.14))
 		_glaze(glazing,Vector3(-4.68,height+.49,side*4.80),Vector3(4.35,.94,.035))
 		_box(rail,Vector3(-4.68,height+.99,side*4.80),Vector3(4.39,.04,.055))
+	Winter.string(self,PackedVector3Array([Vector3(-4.3,height+.95,-4.85),Vector3(-6.925,height+.95,-4.85),Vector3(-6.925,height+.95,4.85),Vector3(-4.3,height+.95,4.85)]),variant)
 	for finish in batches:
 		var part := MeshInstance3D.new()
 		part.mesh = batches[finish].commit()

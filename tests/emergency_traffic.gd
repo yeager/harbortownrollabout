@@ -149,6 +149,29 @@ func check_response() -> void:
 		printerr("Unmuting did not immediately restore the traffic siren at its chosen volume")
 		quit(1)
 		return
+	# A culled body can still be heard. Removing the actor must silence
+	# the siren and release its warning lights until it rejoins traffic.
+	var rendered: bool = ambulance.model.visible
+	var saved_phase: float = response_lights.phase
+	var saved_night: float = game.last_night
+	game.last_night = 1.0
+	response_lights.phase = .05
+	ambulance.model.hide()
+	for present in [true, false, true]:
+		ambulance.actor.visible = present
+		game._update_traffic_signals(0.0)
+		if response_lights.siren.playing != present or spill.visible != present \
+				or response_lights.first_lamps[0].visible != present or response_lights.high_beams.visible != present \
+				or game._responding_road_vehicles().has(ambulance.actor) != present:
+			printerr("Incorrect emergency response with actor active=", present,
+				" siren=", response_lights.siren.playing, " spill=", spill.visible)
+			quit(1)
+			return
+	ambulance.model.visible = rendered
+	response_lights.phase = saved_phase
+	game.last_night = saved_night
+	game._update_traffic_signals(0.0)
+	print("Traffic siren and lights follow the actor independently of model culling")
 	game.traffic_volume_slider.value = 100.0
 	print("A civilian pulled over for a responding ambulance, which passed the red light without contact.")
 	game.traffic_data.clear()

@@ -48,6 +48,9 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.PICKUP and game.mission_marker.visible and is_instance_valid(job.cargo),
 			"Accepting the job must display the pickup location and create a container."):
 		return
+	var pickup_bounds: AABB = job.ground_bounds()
+	if not check_ground_obstacle(game, pickup_bounds, 1):
+		return
 	if not check_container_finishes(game.vehicle_model, job.cargo):
 		return
 	game.phone.town_activity.pressed.emit()
@@ -96,7 +99,28 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.DELIVERY and job.cargo.get_parent() == truck and job.cargo.position.is_equal_approx(job.MOUNT),
 			"The loaded container must ride on the truck and the job must point to the delivery bay."):
 		return
+	if not check_ground_obstacle(game, pickup_bounds, 0) or not check_ground_obstacle(game, job.ground_bounds(), 0):
+		return
 	if not check(is_zero_approx(lock.rotation.y), "The lock must close for transport."):
+		return
+	var parked: Node3D = game.parked_cars[game.CONTAINER_TRUCK]
+	for carrier: Node3D in [parked, truck]:
+		var other: Node3D = truck if carrier == parked else parked
+		var active_lock := carrier.find_child("Transport lock pivot 1", true, false) as Node3D
+		var free_lock := other.find_child("Transport lock pivot 1", true, false) as Node3D
+		job.mount_on(game, carrier)
+		job.mount_on(game, carrier)
+		if not check(job.locked_model == active_lock.get_parent() and job.cargo.get_parent() == carrier
+				and job.cargo.position.is_equal_approx(job.MOUNT) and is_zero_approx(active_lock.rotation.y)
+				and is_equal_approx(free_lock.rotation.y, PI / 2),
+				"Switching carriers must release only the old carrier and preserve the new lock."):
+			return
+		if "--measure-mount" in OS.get_cmdline_user_args():
+			var started := Time.get_ticks_usec()
+			for repeat in 500:
+				job.mount_on(game, carrier)
+			print("500 unchanged mounts, parked=", carrier == parked, " us=", Time.get_ticks_usec() - started)
+	if not check_carrier_visibility(game, parked):
 		return
 	var jaw := lock.get_node("Forged lock jaw") as MeshInstance3D
 	var keeper := job.cargo.get_node("Transport lock keeper 1") as MeshInstance3D
@@ -132,12 +156,32 @@ func verify() -> void:
 	if not check(job.stage == job.Stage.DONE and job.cargo.get_parent() == game and game.wallet == balance + 15,
 			"Unloading must leave the container in the delivery bay and reward the player once."):
 		return
+	var drop_bounds: AABB = job.ground_bounds()
+	if not check_ground_obstacle(game, drop_bounds, 1) or not check_ground_obstacle(game, pickup_bounds, 0):
+		return
 	game.phone.town_activity.pressed.emit()
+	if not check_ground_obstacle(game, drop_bounds, 0) or not check_ground_obstacle(game, pickup_bounds, 1):
+		return
 	if not check(job.stage == job.Stage.PICKUP and game.wallet == balance + 15,
 			"The job should be replayable without awarding a second reward."):
 		return
 	print("Container pickup, loading, delivery, unloading and replay passed.")
+	# This fast scenario can create/retire textured models before its first draw.
+	# Drain pending renderer work before teardown (also required by the baseline).
+	if DisplayServer.get_name()!='headless':
+		for frame in 3:
+			await process_frame
+			await RenderingServer.frame_post_draw
 	game._finish_quit(false)
+
+func check_ground_obstacle(game, bounds: AABB, expected: int) -> bool:
+	var local_area := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+	for area: Rect2 in [local_area, Rect2()]:
+		var obstacles: Array[AABB] = game._road_obstacles(game._visible_parked_bounds(), null, area)
+		if not check(obstacles.count(bounds) == expected,
+				"Expected %d ground container(s) in road query %s, got %d." % [expected, area, obstacles.count(bounds)]):
+			return false
+	return true
 
 func activate_bay_action(game, label: String) -> bool:
 	game._refresh_status()
@@ -420,3 +464,47 @@ func check(condition: bool, failure: String) -> bool:
 		printerr(failure)
 		quit(1)
 	return condition
+
+func check_carrier_visibility(game, parked: Node3D) -> bool:
+	var job = game.container_jobs
+	var part: GeometryInstance3D
+	for piece in job.cargo.find_children("*", "GeometryInstance3D", true, false):
+		if piece.layers and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			part = piece
+			break
+	assert(part != null)
+	var layers := part.layers
+	part.layers = 5
+	var original_camera: Vector3 = game.camera.global_position
+	var limit_view: bool = game.limit_parked_vehicle_view
+	var limit_shadow: bool = game.limit_parked_vehicle_shadows
+	game.limit_parked_vehicle_view = true
+	game.limit_parked_vehicle_shadows = true
+	parked.show()
+	game.walker.show()
+	game._refresh_ui()
+	game.camera.global_position = parked.global_position + Vector3.RIGHT * 40
+	game._update_parked_render_distance()
+	game._update_parked_shadow_distance()
+	game.camera.global_position = parked.global_position + Vector3.RIGHT * 90
+	game._update_parked_render_distance()
+	if not check(part.layers == 0 and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"Parked cargo should follow the distant truck"):
+		return false
+	for walking in [false, true, false]:
+		game.walker.visible = walking
+		parked.visible = walking
+		game._refresh_ui()
+		var expected_shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if walking else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if not check(part.layers == (0 if walking else 5) and part.cast_shadow == expected_shadow
+				and game.culled_parked_layers[parked].has(part) == walking
+				and game.suppressed_parked_shadows[parked].has(part) == walking,
+				"Cargo retained the wrong render layers or shadows after changing carrier"):
+			return false
+	game.camera.global_position = original_camera
+	game.limit_parked_vehicle_view = limit_view
+	game.limit_parked_vehicle_shadows = limit_shadow
+	game._update_parked_render_distance()
+	game._update_parked_shadow_distance()
+	part.layers = layers
+	return true

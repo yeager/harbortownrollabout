@@ -1,19 +1,24 @@
 extends RefCounted
 ## Combine compatible opaque meshes on a newly built parked vehicle.
 ## Reuse imported LOD index topology; round transitions up to retain detail.
-## Called only by the existing opt-in parked-vehicle experiment.
+## Fleet batching remains opt-in. Immutable exhibits use the explicit display entry point.
 
 const CACHE_FORMAT := 5
 const LOD_STEP := 1.6
 
 static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] = [],
-		trace_startup := false) -> Vector2i:
+		trace_startup := false, local_space := false, only_parts: Array[MeshInstance3D] = [],
+		batch_label := "Batched park geometry") -> Vector2i:
+	assert(not local_space or cache_path.is_empty(),"Local display geometry does not use the fleet disk-cache signature")
 	if not car.global_basis.is_conformal():
 		return Vector2i.ZERO
 	var started := Time.get_ticks_usec() if trace_startup else 0
+	assert(only_parts.is_empty() or cache_path.is_empty(),"Explicit selections do not use fleet caches")
+	for selected: MeshInstance3D in only_parts:assert(car.is_ancestor_of(selected),"Selected source must belong to batch root")
 	var groups := {}
 	var inverse := car.global_transform.affine_inverse()
-	for part: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+	var candidates: Array = car.find_children("*", "MeshInstance3D", true, false) if only_parts.is_empty() else only_parts
+	for part: MeshInstance3D in candidates:
 		if not part.is_visible_in_tree() or part.get_child_count() != 0 or part.layers != 1 or part.material_overlay != null:
 			continue
 		if separate_parts.any(func(node: Node3D) -> bool: return node == part or node.is_ancestor_of(part)):
@@ -27,7 +32,7 @@ static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] =
 		var material := part.get_active_material(0) as BaseMaterial3D
 		if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or material.next_pass or material.emission_enabled or material.uv1_triplanar or material.uv2_triplanar:
 			continue
-		var transform := inverse * part.global_transform
+		var transform := _part_transform(part,inverse,car if local_space else null)
 		if transform.basis.determinant() <= 0.0 or not transform.basis.is_conformal():
 			continue
 		if not groups.has(material):
@@ -60,7 +65,7 @@ static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] =
 				(read_finished - read_started) / 1000.0, (Time.get_ticks_usec() - started) / 1000.0,
 			])
 	else:
-		mesh = _merge_geometry(groups, inverse)
+		mesh = _merge_geometry(groups, inverse,car if local_space else null)
 
 	var originals := 0
 	var surface_index := 0
@@ -71,30 +76,34 @@ static func build(car: Node3D, cache_path := "", separate_parts: Array[Node3D] =
 			part.layers = 0
 			originals += 1
 	var replica := MeshInstance3D.new()
-	replica.name = "Batched park geometry"
+	replica.name = batch_label
 	replica.mesh = mesh
 	replica.lod_bias = 1.0
 	car.add_child(replica)
 	return Vector2i(originals, mesh.get_surface_count())
 
+## Explicitly immutable yard exhibits only; never used for a driven articulated rig.
+## Imported native LOD indices are retained. Fleet experiment behavior is unchanged.
+static func build_immutable_display(car:Node3D) -> Vector2i:
+	if car.has_node('Batched park geometry'):return Vector2i.ZERO
+	if car.get_script()!=null or not car.find_children('*','AnimationPlayer',true,false).is_empty() or not car.find_children('*','AnimationTree',true,false).is_empty():return Vector2i.ZERO
+	return build(car,"",[],false,true)
+
+static func _part_transform(part:Node3D,inverse:Transform3D,local_root:Node3D) -> Transform3D:
+	if local_root==null:return inverse*part.global_transform
+	var result:=Transform3D.IDENTITY;var cursor:Node3D=part
+	while cursor!=local_root:
+		result=cursor.transform*result
+		cursor=cursor.get_parent() as Node3D
+		assert(cursor!=null,"A display part must descend from its display root")
+	return result
+
 
 ## Decode native imported LODs; never generate simplified replacement topology.
 static func _native_lods(mesh: ArrayMesh, surface: int) -> Dictionary:
-	var data: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
-	var width := 2 if int(data.vertex_count) <= 65536 else 4
-	var result := {}
-	for lod: Dictionary in data.get("lods", []):
-		var bytes: PackedByteArray = lod.index_data
-		assert(bytes.size() % width == 0)
-		var indices := PackedInt32Array()
-		indices.resize(bytes.size() / width)
-		for i in indices.size():
-			indices[i] = bytes.decode_u16(i * width) if width == 2 else bytes.decode_u32(i * width)
-			assert(indices[i] >= 0 and indices[i] < int(data.vertex_count))
-		result[float(lod.edge_length)] = indices
-	return result
+	return preload("res://scripts/native_mesh_lods.gd").decode(mesh, surface)
 
-static func _merge_geometry(groups: Dictionary, inverse: Transform3D) -> ArrayMesh:
+static func _merge_geometry(groups: Dictionary, inverse: Transform3D, local_root:Node3D=null) -> ArrayMesh:
 	var merged := ArrayMesh.new()
 	for material in groups:
 		var builder := SurfaceTool.new()
@@ -103,7 +112,7 @@ static func _merge_geometry(groups: Dictionary, inverse: Transform3D) -> ArrayMe
 		var bins := {}
 		var offset := 0
 		for part: MeshInstance3D in groups[material]:
-			var transform := inverse * part.global_transform
+			var transform := _part_transform(part,inverse,local_root)
 			var arrays: Array = part.mesh.surface_get_arrays(0)
 			var base: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 			var source: ArrayMesh = part.mesh

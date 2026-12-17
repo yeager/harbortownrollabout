@@ -6,7 +6,7 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	await game._start_game()
+	game._start_game()
 	game.set_process(false)
 	var warehouse = game.get_node("Warehouse")
 	warehouse.set_process(false)

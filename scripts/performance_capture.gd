@@ -1,6 +1,7 @@
 extends Node
 ## Opt-in frame timing for a normal drive in an exported build.
 
+const CSV_HEADER := "frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms,engine_process_peak_ms,render_server_span_ms"
 const CAPTURE_USEC := 30_000_000
 const OUTPUT_PATH := "user://performance-capture.csv"
 
@@ -8,7 +9,21 @@ var draw_start_usec := -1
 var draw_elapsed_usec := 0
 var previous_tick := 0
 var sampled_usec := 0
+var focused_usec := 0
+var over_budget_usec := 0
+var over_budget_frames := 0
 var rows := PackedStringArray()
+var worst_frame_ms := 0.0
+var worst_row := -1
+var resumed_interval := false
+var worst_after_pause := false
+var slow_count := 0
+var severe_count := 0
+var slow_run_usec := 0
+var slow_run_frames := 0
+var longest_run_usec := 0
+var longest_run_frames := 0
+var longest_run_end := 0
 var startup_frame_ms := 0.0
 var focused_frame_times := PackedFloat64Array()
 var render_samples := preload("res://scripts/render_time_samples.gd").new()
@@ -27,6 +42,8 @@ var previous_camera_range := 0.0
 var previous_mesh_lod_threshold := 0.0
 var previous_occlusion_culling := false
 var previous_adaptive_changes := 0
+var logged_adaptive_changes := -1
+var adaptive_events := PackedStringArray()
 var game_update_usec := 0
 var previous_game_update_usec := 0
 var previous_actor_position := Vector3.ZERO
@@ -57,13 +74,19 @@ func _end_draw() -> void:
 		draw_start_usec = -1
 
 
+func interrupt_interval() -> void:
+	previous_tick = 0
+	draw_elapsed_usec = 0
+	resumed_interval = true
+
+
 func _process(_delta: float) -> void:
 	# Consume completed draws once, even across a pause or skipped draw.
 	var draw_span_ms := draw_elapsed_usec / 1000.0
 	draw_elapsed_usec = 0
 	var game := get_parent()
 	if game.mode != "playing" or game.paused:
-		previous_tick = 0
+		interrupt_interval()
 		return
 
 	var sun_shadow_range: float = game.city_sun.directional_shadow_max_distance if game.city_sun.shadow_enabled else 0.0
@@ -89,7 +112,7 @@ func _process(_delta: float) -> void:
 		var frame_ms := elapsed / 1000.0
 		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
 		render_samples.sample()
-		rows.append("%.3f,{timers},%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f" % [
+		rows.append("%.3f,{timers},%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f,%.3f" % [
 			frame_ms,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			previous_viewport_size.x, previous_viewport_size.y, previous_scale, previous_sun_shadow_range,
@@ -110,15 +133,11 @@ func _process(_delta: float) -> void:
 			previous_scaling_mode, previous_sky_radiance_size,
 			RenderingServer.get_frame_setup_time_cpu(),
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			draw_span_ms,
 		])
-		# Keep the initial render interval for diagnosis without letting it consume the drive.
-		if rows.size() == 1:
-			startup_frame_ms = frame_ms
-		else:
-			sampled_usec += elapsed
-			if focused:
-				focused_frame_times.append(frame_ms)
+		_record_interval(elapsed, focused)
+		resumed_interval = false
 		if sampled_usec >= CAPTURE_USEC:
 			queue_free()
 	previous_tick = now
@@ -144,6 +163,86 @@ func _process(_delta: float) -> void:
 	previous_camera_position = game.camera.global_position
 	previous_scaling_mode = viewport.scaling_3d_mode
 	previous_sky_radiance_size = 128 if game.city_env.sky.radiance_size == Sky.RADIANCE_SIZE_128 else 256
+
+
+func _record_interval(elapsed: int, focused: bool) -> void:
+	# Use the completed interval, not settings already applied to the next draw.
+	if logged_adaptive_changes >= 0 and previous_adaptive_changes > logged_adaptive_changes:
+		adaptive_events.append("Adaptive graphics at data row %d | Count %d -> %d | Scale %.2f | View %.0f m | Sun shadows %.0f m | Mesh LOD %.2f px" % [
+			rows.size(), logged_adaptive_changes, previous_adaptive_changes, previous_scale,
+			previous_camera_range, previous_sun_shadow_range, previous_mesh_lod_threshold])
+	logged_adaptive_changes = previous_adaptive_changes
+	var frame_ms := elapsed / 1000.0
+	if rows.size() == 1:
+		startup_frame_ms = frame_ms
+		return
+	sampled_usec += elapsed
+	# Keep gaps in gameplay from joining separate stretches of slow frames.
+	if resumed_interval or not focused or elapsed * 30 <= 1_000_000:
+		slow_run_usec = 0
+		slow_run_frames = 0
+	if not focused:
+		return
+	focused_usec += elapsed
+	if elapsed * 30 > 1_000_000:
+		over_budget_usec += elapsed
+		over_budget_frames += 1
+		slow_run_usec += elapsed
+		slow_run_frames += 1
+		if slow_run_usec > longest_run_usec:
+			longest_run_usec = slow_run_usec
+			longest_run_frames = slow_run_frames
+			longest_run_end = rows.size()
+	if worst_row < 0 or frame_ms > worst_frame_ms:
+		worst_row = rows.size() - 1
+		worst_after_pause = resumed_interval
+		worst_frame_ms = frame_ms
+	slow_count += int(elapsed >= 50_000)
+	severe_count += int(elapsed >= 100_000)
+	focused_frame_times.append(frame_ms)
+
+
+func _budget_summary() -> String:
+	if focused_usec == 0:
+		return "Focused frame budget: no focused gameplay intervals"
+	# Aggregate before rounding so 30 FPS retains the fractional millisecond.
+	var excess_ms := (over_budget_usec * 30 - over_budget_frames * 1_000_000) / 30000.0
+	return ("Focused frame budget: %.3f s of %.3f s | Average %.2f FPS" +
+		" | Below 30 FPS %d/%d intervals (%.2f%% of focused time) | Excess %.3f ms") % [
+		focused_usec / 1e6, sampled_usec / 1e6, focused_frame_times.size() * 1e6 / focused_usec,
+		over_budget_frames, focused_frame_times.size(), 100.0 * over_budget_usec / focused_usec, excess_ms]
+
+
+func _slow_run_summary() -> String:
+	if focused_frame_times.is_empty():
+		return "Longest run below 30 FPS: no focused gameplay intervals"
+	if longest_run_frames == 0:
+		return "Longest run below 30 FPS: none"
+	return "Longest run below 30 FPS: %.3f ms | Frames %d | Data rows %d-%d" % [
+		longest_run_usec / 1000.0, longest_run_frames,
+		longest_run_end - longest_run_frames + 1, longest_run_end]
+
+
+func _stall_summary() -> String:
+	if worst_row < 1:
+		return "Focused stalls: no focused gameplay intervals"
+	# Resolve just the peak pair after capture, once GPU samples are available.
+	var names := CSV_HEADER.split(",")
+	var peak := rows[worst_row].split(",")
+	var prior := rows[worst_row - 1].split(",")
+	var compiled := 0
+	for i in names.size():
+		if names[i].begins_with("pipelines_"):
+			var change := peak[i].to_int() - prior[i].to_int()
+			if change < 0:
+				compiled = -1
+				break
+			compiled += change
+	return ("Focused stalls: >=50 ms %d | >=100 ms %d | Worst %.3f ms at data row %d" +
+		" | Game update %s ms | Draw span %s ms | Pipeline counter increase %s") % [
+		slow_count, severe_count, worst_frame_ms, worst_row + 1,
+		peak[names.find("game_update_ms")], peak[names.find("render_server_span_ms")],
+		str(compiled) if compiled >= 0 and not worst_after_pause else "unknown"]
 
 
 func _exit_tree() -> void:
@@ -186,14 +285,20 @@ func _exit_tree() -> void:
 	output.store_line("# The first gameplay interval can include rendering work on entry. It does not count toward the capture duration.")
 	var summary := _capture_summary()
 	output.store_line("# " + summary)
+	output.store_line("# " + _stall_summary())
+	output.store_line("# " + _slow_run_summary())
+	output.store_line("# " + _budget_summary())
 	output.store_line("# Pipeline columns are cumulative engine counters. Compare adjacent rows for new compilations.")
 	output.store_line("# Adaptive changes are cumulative since startup and apply from the first row showing the new count.")
+	for event in adaptive_events:
+		output.store_line("# " + event)
 	output.store_line("# Game update time covers the main scene's frame callback, before rendering and child callbacks.")
 	output.store_line("# Scene columns show the player location, night blend, precipitation and player warning-light switch state.")
 	output.store_line("# Short traffic headlights is 1 when the shorter road traffic headlight fade is selected.")
 	output.store_line("# Camera coordinates are in world metres. Scaling mode is the Godot Viewport enum value.")
-	output.store_line("# Frame setup CPU time is global across viewports. Physics time is the last reported physics frame; engine monitors may be delayed or unavailable in some builds. Do not sum these with interval wall time.")
-	output.store_line("frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms,render_server_span_ms")
+	output.store_line("# Frame setup CPU time is global across viewports. physics_process_ms and engine_process_peak_ms are the latest engine-reported peaks from an approximately one-second window, not this interval's timings. They may be delayed or unavailable; zero alone does not rule out a cost. Do not sum overlapping timers with interval wall time.")
+	output.store_line("# Engine process peak covers main-loop process, navigation, render sync and submission; it is wall time, not CPU utilization, and overlaps game/render timings.")
+	output.store_line(CSV_HEADER)
 	output.store_string("\n".join(rows) + "\n")
 	output.close()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
@@ -215,8 +320,15 @@ func _capture_summary() -> String:
 		return summary
 	focused_frame_times.sort()
 	return summary + " | Median: %.2f ms | p95: %.2f ms | p99: %.2f ms" % [
-		_percentile(.5), _percentile(.95), _percentile(.99),
+		_median(), _percentile(.95), _percentile(.99),
 	]
+
+
+func _median() -> float:
+	# _capture_summary() sorts first. Average the two central samples so the
+	# CSV header agrees with statistics.median in the offline analysis tool.
+	var middle: int = focused_frame_times.size() / 2
+	return focused_frame_times[middle] if focused_frame_times.size() % 2 else 		(focused_frame_times[middle - 1] + focused_frame_times[middle]) * .5
 
 
 func _percentile(fraction: float) -> float:

@@ -567,7 +567,8 @@ func check_ladder_driving_clearance(game, station: Node3D) -> bool:
 		var panes: Array[Node] = model.find_children("Cab side glazing*", "MeshInstance3D", true, false)
 		panes.append_array(model.find_children("Windscreen", "MeshInstance3D", true, false))
 		if panes.size() != 3 or not panes.all(func(pane: MeshInstance3D):
-			return pane.get_active_material(0).next_pass == game.pumper_glazing):
+			var base := pane.get_active_material(0)
+			return base.next_pass == game.pumper_glazing and base.render_priority < game.pumper_glazing.render_priority):
 			printerr("The ladder truck needs reflective windscreen and side glazing")
 			return false
 		var lamps: Array[Node] = model.find_children("Rear plate lamp diffuser*", "MeshInstance3D", true, false)

@@ -19,7 +19,11 @@ func run() -> void:
 	game._process(step)
 	assert("main_street" in game.collected_stars)
 	assert(game.phone.star_album.get_node("main_street").text == "★")
+	for stamp: Label in game.phone.star_album.get_children():
+		var ink := stamp.get_theme_color("font_color") * stamp.self_modulate
+		assert(ink.is_equal_approx(Color("#87520c") if str(stamp.name) in game.collected_stars else Color("#516963")))
 	assert(game.wallet_label.text.begins_with(game._format_points(game.POINTS_PER_STAR)))
+	game._flush_star_save()
 	var progress := ConfigFile.new()
 	assert(progress.load(game.SETTINGS_PATH) == OK)
 	assert("main_street" in progress.get_value(game._profile_section(), "stars", []))

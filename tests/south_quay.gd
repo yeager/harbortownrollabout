@@ -20,6 +20,10 @@ func verify() -> void:
 	root.add_child(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
+	if "--quay-fittings-candidate" in OS.get_cmdline_user_args():
+		for berth:Dictionary in game.south_moored_vessels:
+			assert(preload("res://scripts/quay_fixed_fittings.gd").fit(berth.boat)>20)
+		print("QUAY_FIXED_CANDIDATE enabled only for this scenario")
 	if "--verify-patrol-receipt" in OS.get_cmdline_user_args():
 		var receipt := "Canal patrol complete. You earned 15 coins."
 		if game.wallet != 15 or game.delivery_points != 15 \

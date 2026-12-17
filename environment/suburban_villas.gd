@@ -1,4 +1,5 @@
 extends Node3D
+const Winter := preload("res://environment/winter_facade_lights.gd")
 
 const LOTS := [-405.0, -386.0, -367.0, -348.0]
 const FRONT_Z := -67.4
@@ -25,6 +26,7 @@ var bulb_positions: Array[PackedVector3Array] = [[], [], [], []]
 var entry_lights: Array[OmniLight3D] = []
 var rendered_snow := INF
 var rendered_dusk := INF
+var rendered_decoration := INF
 var plant_mesh := SphereMesh.new()
 var flower_parts: Array[Transform3D] = []
 var flower_colors := PackedColorArray()
@@ -73,14 +75,18 @@ func update_lights(winter: bool, night: float, snow_cover := 0.0) -> void:
 		rendered_snow = snow_cover
 		for finish in roof_finishes:
 			finish.set_shader_parameter("snow_cover", snow_cover)
+	# A season switch can happen without any change in daylight.
+	var strength := Winter.decoration_strength(winter, night)
+	if strength != rendered_decoration:
+		rendered_decoration = strength
+		for finish in bulb_finishes:
+			finish.emission_energy_multiplier = 1.93 * strength
 	var dusk := smoothstep(.05, .82, night)
 	if dusk == rendered_dusk:
 		return
 	rendered_dusk = dusk
 	window_glass.emission_energy_multiplier = dusk * .92
 	porch_glass.emission_energy_multiplier = dusk * 1.65
-	for finish in bulb_finishes:
-		finish.emission_energy_multiplier = .28 + 1.65 * dusk
 	for lamp in entry_lights:
 		lamp.visible = dusk > .015
 		lamp.light_energy = .80 * dusk
@@ -159,6 +165,7 @@ func _build_lot(index: int) -> void:
 		_box(lot, "Balcony door frame", Vector3(1.18, 1.82, .13), Vector3(-4.06, 4.47, .06), TRIM)
 		_box(lot, "Balcony door glazing", Vector3(.94, 1.53, .035), Vector3(-4.06, 4.53, .132), Color.WHITE).material_override = window_glass
 		_box(lot, "Balcony slab", Vector3(3.16, .18, 1.02), Vector3(-4.06, 3.48, .50), Color("#827463"))
+		Winter.string(lot,PackedVector3Array([Vector3(-5.62,4.40,.15),Vector3(-5.62,4.40,1.02),Vector3(-2.50,4.40,1.02),Vector3(-2.50,4.40,.15)]),index)
 		_box(lot, "Balcony handrail", Vector3(3.16, .09, .09), Vector3(-4.06, 4.41, .97), TRIM)
 		for i in 13:
 			_box(lot, "Balcony baluster", Vector3(.047, .89, .047), Vector3(-5.57 + i * .25, 3.94, .97), TRIM)

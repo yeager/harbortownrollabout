@@ -28,6 +28,11 @@ var wave_weight := 0.0
 var lateral_speed := 0.0
 var forward_lean := 0.0
 var hip_centres := PackedFloat32Array()
+# The two leg solves share a pelvis height. Reuse per-actor targets between passes.
+var standing_legs := false
+var feet: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var hip_offsets: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var shoe_angles := PackedFloat32Array([0.0, 0.0])
 var elbows: Array[Skeleton3D] = []
 var wrist_angles := PackedFloat32Array([0.0, 0.0])
 var palms: Array[Node3D] = []
@@ -117,7 +122,16 @@ func _weight_mesh(source: Mesh, joint_y: float, blend: float, support_knee := fa
 			_taper_trouser_cuff(arrays, vertices, joint_y)
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
-		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		# Skinning preserves vertex order. Keep the three finest imported
+		# reductions so distant joints still have enough geometry to bend.
+		var lods := {}
+		if source is ArrayMesh and DisplayServer.get_name() != "headless":
+			var levels := preload("res://scripts/native_mesh_lods.gd").decode(source, surface, 3)
+			var edge := 0.015
+			for level in levels:
+				lods[edge] = levels[level]
+				edge *= 2.0
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 	return result
 
 func _taper_trouser_cuff(arrays: Array, vertices: PackedVector3Array, joint_y: float) -> void:
@@ -203,11 +217,16 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
 	var stance := lerpf(STANCE, .30, sprint)
 	var reach := stride * stance * 0.5 * weight
-	var feet: Array[Vector2] = []
-	var hip_offsets: Array[Vector3] = []
-	var shoe_angles := PackedFloat32Array()
 	var hip_y := SOLE_HEIGHT + THIGH + SHIN - 0.002
-	for i in 2:
+	# Waiting NPCs can wave without solving the same flat-ground stance again.
+	# Always solve terrain contacts, residual weight shifts and transitions.
+	# Damping can outlast the precision of the Vector3 hip offsets. Keep the
+	# simulation state intact and compare at the precision used by the leg solve.
+	var standing := weight == 0.0 and Vector3(lateral_shift, 0, 0).x == 0.0 \
+		and running == 0.0 and tuck == 0.0 and crouch == 0.0 and not ground_height.is_valid()
+	var reuse_legs := standing and standing_legs
+	standing_legs = standing
+	for i in (0 if reuse_legs else 2):
 		var cycle := fposmod(phase + 0.5 * i, 1.0)
 		var foot := Vector2.ZERO # Forward distance and clearance above ground
 		var shoe_angle: float
@@ -220,9 +239,10 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		else:
 			var swing := (cycle - stance) / (1.0 - stance)
 			foot.x = lerpf(-reach, reach, smoothstep(0.0, 1.0, swing))
-			foot.y = sin(PI * swing) * (0.085 + 0.025 * pose_pace) * weight
+			var swing_height := sin(PI * swing)
+			foot.y = swing_height * (0.085 + 0.025 * pose_pace) * weight
 			# During a run the heel folds up early, before the knee drives forward.
-			var heel_recovery := sin(PI * swing) * (1.0 - swing) * running
+			var heel_recovery := swing_height * (1.0 - swing) * running
 			foot.y += .16 * heel_recovery
 			foot.x -= .10 * heel_recovery
 			shoe_angle = lerpf(-.36, .20, smoothstep(0.0, .78, swing)) * weight - .36 * heel_recovery
@@ -232,7 +252,7 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		var sole_pivot := Vector3(0, -SOLE_HEIGHT, .075 if shoe_angle >= 0.0 else -.155)
 		var ankle_offset := sole_pivot - sole_pivot.rotated(Vector3.RIGHT, shoe_angle)
 		foot += Vector2(-ankle_offset.z, ankle_offset.y)
-		shoe_angles.append(shoe_angle)
+		shoe_angles[i] = shoe_angle
 		if tuck > 0.0:
 			foot.y += .145 * tuck
 			foot.x += .065 * tuck
@@ -248,10 +268,10 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		var hip_rest := Vector3.RIGHT * hip_centres[i]
 		var offset := hip_rest.rotated(Vector3.UP, pelvis.rotation.y) - hip_rest
 		offset.x += lateral_shift
-		hip_offsets.append(offset)
+		hip_offsets[i] = offset
 		# Solve from the rotating hip to the original ground-space ankle target.
 		foot.x += offset.z
-		feet.append(foot)
+		feet[i] = foot
 		hip_y = minf(hip_y, SOLE_HEIGHT + foot.y + sqrt(maxf(0.0, (THIGH + SHIN) ** 2 - foot.x ** 2 - offset.x ** 2)) - 0.002)
 	hip_y -= .46*crouch
 	# The shoulders counter the side-to-side shift as weight transfers.
@@ -272,37 +292,38 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		if child != pelvis and leans:
 			rest = Vector3.UP * HIP_HEIGHT + lean * (rest - Vector3.UP * HIP_HEIGHT)
 			if not is_arm:
-				upright_bases[child] = child.basis
+				var upright := child.basis
+				upright_bases[child] = upright
 				# The head follows the torso while keeping the gaze nearer level.
 				if child == jacket:
-					child.rotation.x = body_pitch
-					child.rotation.z = shoulder_roll
+					child.rotation = Vector3(body_pitch, child.rotation.y, shoulder_roll)
 				else:
-					child.basis = head_lean * child.basis
+					child.basis = head_lean * upright
 		var body_position := rest + body_offset
 		if child.position != body_position: child.position = body_position
 	for i in 2:
-		var foot := feet[i]
-		var down := hip_y - SOLE_HEIGHT - foot.y
-		var lateral_angle := atan2(-hip_offsets[i].x, down)
-		down = Vector2(down, hip_offsets[i].x).length()
-		var length := Vector2(down, foot.x).length()
-		var thigh_angle := atan2(foot.x, down) + acos(clampf((THIGH ** 2 + length ** 2 - SHIN ** 2) / (2.0 * THIGH * length), -1.0, 1.0))
-		var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
-		var leg_basis := Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
-		var leg_pose := Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
-		if legs[i].transform != leg_pose: legs[i].transform = leg_pose
-		var knee_rotation := Quaternion(Vector3.RIGHT, -bend)
-		var shin_rotation := Quaternion(Vector3.RIGHT, -.5 * bend)
-		if knees[i].get_bone_pose_rotation(1) != knee_rotation: knees[i].set_bone_pose_rotation(1, knee_rotation)
-		if knees[i].get_bone_pose_rotation(2) != shin_rotation: knees[i].set_bone_pose_rotation(2, shin_rotation)
-		var shin := Vector3.DOWN * SHIN
-		var inverse_leg := leg_basis.inverse()
-		var shoe_position := Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
-		shoe_position += inverse_leg * (Vector3.FORWARD * 0.025)
-		var shoe_pose := Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
-		if shoes[i].transform != shoe_pose: shoes[i].transform = shoe_pose
-		_align_cuff(i, bend)
+		if not reuse_legs:
+			var foot := feet[i]
+			var down := hip_y - SOLE_HEIGHT - foot.y
+			var lateral_angle := atan2(-hip_offsets[i].x, down)
+			down = Vector2(down, hip_offsets[i].x).length()
+			var length := Vector2(down, foot.x).length()
+			var thigh_angle := atan2(foot.x, down) + acos(clampf((THIGH ** 2 + length ** 2 - SHIN ** 2) / (2.0 * THIGH * length), -1.0, 1.0))
+			var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
+			var leg_basis := Basis(Vector3.BACK, lateral_angle) * Basis(Vector3.RIGHT, thigh_angle)
+			var leg_pose := Transform3D(leg_basis, Vector3(hip_centres[i], hip_y, 0) + hip_offsets[i])
+			if legs[i].transform != leg_pose: legs[i].transform = leg_pose
+			var knee_rotation := Quaternion(Vector3.RIGHT, -bend)
+			var shin_rotation := Quaternion(Vector3.RIGHT, -.5 * bend)
+			if knees[i].get_bone_pose_rotation(1) != knee_rotation: knees[i].set_bone_pose_rotation(1, knee_rotation)
+			if knees[i].get_bone_pose_rotation(2) != shin_rotation: knees[i].set_bone_pose_rotation(2, shin_rotation)
+			var shin := Vector3.DOWN * SHIN
+			var inverse_leg := leg_basis.inverse()
+			var shoe_position := Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
+			shoe_position += inverse_leg * (Vector3.FORWARD * 0.025)
+			var shoe_pose := Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
+			if shoes[i].transform != shoe_pose: shoes[i].transform = shoe_pose
+			_align_cuff(i, bend)
 		# Swing through the stride independently of ankle corrections on stairs.
 		var arm_swing := cos(TAU * (phase + .5 * i - .04)) * weight * travel_direction
 		if not pushing:
@@ -384,6 +405,7 @@ func _align_cuff(index: int, knee_bend: float) -> void:
 
 
 func sit() -> void:
+	standing_legs = false
 	for i in legs.size():
 		var bend := PI / 2.0
 		if ground_height.is_valid():

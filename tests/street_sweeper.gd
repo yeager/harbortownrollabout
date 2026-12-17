@@ -172,6 +172,10 @@ func verify() -> void:
 	print("Sweeper yielded, rolled all four wheels and cleared 22 leaves per surface. Following traffic stopped and resumed.")
 	if not check_player_job(game, sweeper):
 		return
+	# Let queued light/resource changes reach the graphical renderer before teardown.
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		await RenderingServer.frame_post_draw
 	game._finish_quit(false)
 
 func check_following_traffic(game: Node3D, sweeper: Node3D) -> bool:

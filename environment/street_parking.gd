@@ -71,16 +71,8 @@ func _build_row(world: Node3D, street: String, start_x: float, street_z: float, 
 		Vector3(midpoint + kerb_opening * .5, -.005, kerb_z), Color("#aaa79e"), true, row)
 	var joint_finish: StandardMaterial3D = world._material(Color("#6e6b64"), .92)
 	var blocks := ceili(kerb_length / 1.05)
-	for joint in range(1, blocks):
-		var x := (float(joint) / blocks - .5) * kerb_length
-		var top: MeshInstance3D = world._make_box("Kerb top joint", Vector3(.009, .002, .18),
-			Vector3(x, .096, 0), Color.WHITE, false, kerb)
-		top.material_override = joint_finish
-		top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var face: MeshInstance3D = world._make_box("Kerb face joint", Vector3(.009, .126, .002),
-			Vector3(x, .032, -side * .091), Color.WHITE, false, kerb)
-		face.material_override = joint_finish
-		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_joints(kerb, "Kerb top joints", Vector3(.009, .002, .18), Vector3(0, .096, 0), joint_finish, blocks, kerb_length)
+	_add_joints(kerb, "Kerb face joints", Vector3(.009, .126, .002), Vector3(0, .032, -side * .091), joint_finish, blocks, kerb_length)
 	var path_y := .01 if connect_quay_walk else STATION_WALK_TOP - .08
 	var path: MeshInstance3D = world._make_driving_surface("Parking pavement",
 		Vector3(length + 1.6, .16, QUAY_WALK_WIDTH), Vector3(midpoint, path_y, kerb_z + side * .86), Color.WHITE, true, row)
@@ -148,3 +140,22 @@ func _add_parking_sign(world: Node3D, row: Node3D, at: Vector3) -> void:
 		var label: Label3D = world._station_sign("P", Vector3.BACK * face * .031, .0075, Color.WHITE,
 			0.0 if face > 0 else PI, plate)
 		label.double_sided = false
+
+# Each kerb retains its own culling bounds, transform and visibility.
+func _add_joints(kerb: Node3D, label: String, size: Vector3, offset: Vector3,
+		finish: Material, blocks: int, length: float) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = box
+	instances.instance_count = blocks - 1
+	for joint in range(1, blocks):
+		offset.x = (float(joint) / blocks - .5) * length
+		instances.set_instance_transform(joint - 1, Transform3D(Basis.IDENTITY, offset))
+	var batch := MultiMeshInstance3D.new()
+	batch.name = label
+	batch.multimesh = instances
+	batch.material_override = finish
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	kerb.add_child(batch)

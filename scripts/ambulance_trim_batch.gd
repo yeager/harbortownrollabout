@@ -1,6 +1,14 @@
 extends RefCounted
 ## Keep immutable exterior trim in one draw surface, without changing its geometry.
 ## Names deliberately exclude moving equipment, glazing, paint and light elements.
+# Fixed fittings inside the patient compartment. Keep the enclosing panels as casters.
+const HARDWARE := [
+	"Cabinet drawer", "Cabinet drawer seal", "Cabinet label holder", "Cabinet label insert",
+	"Cabinet latch paddle", "Cot latch hook", "Cot latch jaw", "Cot lock base",
+	"Cot lock release paddle", "Rail guide groove", "Recessed cabinet latch",
+	"Stretcher guide rail", "Stretcher rail bolt"
+]
+
 const FIXED_TRIM := [
 	"Fotstegets greppkant", "Fotstegets konsol", "Främre skyltens skruvspår",
 	"Luftintagets horisontella lamell", "Luftintagets vertikala stöd",
@@ -26,6 +34,9 @@ static func build(model: Node3D) -> int:
 		if part == null or not part.visible or part.layers != 1 or part.get_child_count() != 0:
 			continue
 		var label := String(part.name).get_slice(".", 0).get_slice("_", 0)
+		if label in HARDWARE and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
 		if not label in FIXED_TRIM or not part.mesh is ArrayMesh or part.mesh.get_surface_count() != 1:
 			continue
 		if part.mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES \

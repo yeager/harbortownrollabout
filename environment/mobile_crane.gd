@@ -300,6 +300,8 @@ func _build_luff_cylinder(base: Vector3, tip: Vector3) -> void:
 		barrel.top_radius = section[4]
 		barrel.height = start.distance_to(end)
 		barrel.radial_segments = 24
+		# Keep tapered shoulders tessellated: their normal/UV field is not affine.
+		if section[3] == section[4]:barrel.rings = 0
 		barrel.material = section[5]
 		var part := MeshInstance3D.new()
 		part.name = section[0]
@@ -884,6 +886,7 @@ func _cylinder(label: String, at: Vector3, radius: float, length: float, color: 
 	shape.bottom_radius = radius
 	shape.height = length
 	shape.radial_segments = 24
+	shape.rings = 0 # Rigid constant-radius surface; retain profile, caps and UV field.
 	var part := MeshInstance3D.new()
 	part.name = label
 	part.mesh = shape

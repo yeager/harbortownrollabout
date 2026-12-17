@@ -72,6 +72,8 @@ func _cylinder(label: String, top: float, bottom: float, height: float, at: Vect
 	mesh.bottom_radius = bottom
 	mesh.height = height
 	mesh.radial_segments = 24
+	# Keep tapered housings intact; straight walls need no length subdivisions.
+	if top == bottom:mesh.rings = 0
 	var part := MeshInstance3D.new()
 	part.name = label
 	part.mesh = mesh

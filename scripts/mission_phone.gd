@@ -479,6 +479,8 @@ func update_star_album(sites: Dictionary, collected: PackedStringArray) -> void:
 		for site in sites:
 			var stamp := Label.new()
 			stamp.name = site
+			# Keep pickup recoloring local to the stamp without a theme change.
+			stamp.add_theme_color_override("font_color", Color.WHITE)
 			stamp.add_theme_font_size_override("font_size", 21)
 			star_album.add_child(stamp)
 	for stamp: Label in star_album.get_children():
@@ -487,7 +489,7 @@ func update_star_album(sites: Dictionary, collected: PackedStringArray) -> void:
 		if stamp.text == symbol:
 			continue
 		stamp.text = symbol
-		stamp.add_theme_color_override("font_color", Color("#87520c") if found else Color("#516963"))
+		stamp.self_modulate = Color("#87520c") if found else Color("#516963")
 
 func update_mission_album(sheets: Dictionary, memories: PackedStringArray, shops, purchases: Dictionary) -> void:
 	for id in memories:

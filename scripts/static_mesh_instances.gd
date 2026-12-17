@@ -4,11 +4,13 @@ extends RefCounted
 const SOURCES_META := &"static_detail_sources"
 const PREPARED_META := &"static_details_prepared"
 
-static func build(root: Node3D, allowed_finishes: Array = []) -> Vector2i:
+static func build(root: Node3D, allowed_finishes: Array = [], only_parts: Array[MeshInstance3D] = []) -> Vector2i:
 	if not root.is_inside_tree() or root.has_meta(PREPARED_META):
 		return Vector2i.ZERO
 	var groups := {}
-	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+	for part in only_parts: assert(root.is_ancestor_of(part))
+	var candidates: Array = root.find_children("*", "MeshInstance3D", true, false) if only_parts.is_empty() else only_parts
+	for part: MeshInstance3D in candidates:
 		if not _eligible(part):
 			continue
 		if not allowed_finishes.is_empty() \

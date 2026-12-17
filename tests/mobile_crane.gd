@@ -217,6 +217,4 @@ func verify() -> void:
 		fail("The completed lift could not be restored")
 		return
 	print("Crane pickup, safe swing, phone lockout, drop and saved completion verified.")
-	game.queue_free()
-	await process_frame
-	quit()
+	game._finish_quit(false)

@@ -2,7 +2,7 @@ extends SceneTree
 
 class WeatherMenuGame extends "res://scripts/main.gd":
 	# Menu selections in this test must leave the player's preferences untouched.
-	func _save_preferences() -> void:
+	func _save_preferences(_source: String = "other") -> void:
 		pass
 
 func _initialize() -> void:

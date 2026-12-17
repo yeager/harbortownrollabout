@@ -11,6 +11,8 @@ var wide_screens: Array[MeshInstance3D] = []
 var cameras: Array[Camera3D] = []
 var feeds: Array[SubViewport] = []
 var apertures: Array[Rect2] = []
+# UPDATE_ONCE resets after drawing. Retain the last active frusta between refreshes.
+var traffic_views: Array[Array] = []
 var next_frame := 0.0
 
 func fit(model: Node3D) -> void:
@@ -74,6 +76,9 @@ func _set_feed_region(screen: MeshInstance3D, viewport: SubViewport, region: Rec
 	screen.material_override = material
 
 func hide_views() -> void:
+	if next_frame == 0.0:
+		return
+	traffic_views.clear()
 	next_frame = 0.0
 	for index in feeds.size():
 		_set_visibility(index,false,false)
@@ -84,10 +89,19 @@ func _set_visibility(index: int, primary: bool, wide: bool) -> void:
 	feeds[index].render_target_update_mode = SubViewport.UPDATE_ONCE if primary or wide else SubViewport.UPDATE_DISABLED
 
 func update_views(observer: Camera3D, delta: float) -> void:
-	next_frame -= delta
-	if next_frame > 0.0:
-		return
-	next_frame = REFRESH_INTERVAL
+	# Zero marks an inactive feed. Draw immediately when returning to the cab.
+	if next_frame == 0.0:
+		next_frame = REFRESH_INTERVAL
+	else:
+		next_frame -= delta
+		if next_frame > 0.0000001:
+			return
+		# Preserve fractional frame time, but never replay missed frames after a stall.
+		if delta >= REFRESH_INTERVAL:
+			next_frame = REFRESH_INTERVAL
+		else:
+			next_frame = REFRESH_INTERVAL + minf(next_frame, 0.0)
+	traffic_views.clear()
 	for index in screens.size():
 		var screen := screens[index]
 		var main_visible := observer.is_position_in_frustum(screen.global_position)
@@ -107,4 +121,5 @@ func update_views(observer: Camera3D, delta: float) -> void:
 		var aperture := apertures[index]
 		var offset := Vector2(center_local.x,center_local.y)+aperture.get_center()
 		eye.set_frustum(aperture.size.y*scale_on_near,offset*scale_on_near,near_plane,MIRROR_RANGE)
+		traffic_views.append(eye.get_frustum())
 		_set_visibility(index,main_visible,wide_visible)

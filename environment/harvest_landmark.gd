@@ -486,6 +486,7 @@ func _silo(town: Node3D, at: Vector3, color: Color) -> void:
 		shape.top_radius = 1.74 if segment == 0 else .30
 		shape.bottom_radius = 1.74
 		shape.height = 10.5 if segment == 0 else 1.1
+		if segment == 0:shape.rings = 0 # Preserve the cone roof tessellation.
 		var silo := MeshInstance3D.new()
 		silo.name = "Grain silo shell" if segment == 0 else "Silo cone roof"
 		silo.mesh = shape
@@ -576,6 +577,7 @@ func _silo_round_detail(part_name: String, center: Vector3, radius: float,
 	shape.bottom_radius = radius
 	shape.height = height
 	shape.radial_segments = segments
+	shape.rings = 0 # Straight flange/pipe walls retain radial profiles and caps.
 	var part := MeshInstance3D.new()
 	part.name = part_name
 	part.mesh = shape

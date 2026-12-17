@@ -5,6 +5,33 @@ const GAME := "res://main.tscn"
 const RESOURCE_PROGRESS := 20.0
 const RESOURCE_STAGE := "Loading game resources…"
 
+# Owned by the root window so a scene change cannot abandon the thread.
+class CityLoad extends Node:
+	signal finished(scene: PackedScene)
+
+	var worker := Thread.new()
+	var close_pending := false
+
+	func start() -> void:
+		var tree := get_tree()
+		var accept_quit := tree.auto_accept_quit
+		tree.auto_accept_quit = false
+		tree.root.close_requested.connect(_close_during_load)
+		while worker.is_alive():
+			await tree.process_frame
+		var scene := worker.wait_to_finish() as PackedScene
+		tree.root.close_requested.disconnect(_close_during_load)
+		tree.auto_accept_quit = accept_quit
+		queue_free()
+		if close_pending:
+			tree.quit()
+		else:
+			finished.emit(scene)
+
+	func _close_during_load() -> void:
+		close_pending = true
+
+var city_load: CityLoad
 var game: Node
 var started_at := 0
 var restore_3d_rendering := false
@@ -34,25 +61,36 @@ func _ready() -> void:
 	ThemeMusic.show_menu(TranslationServer.get_locale())
 	started_at = Time.get_ticks_msec()
 	_set_progress(0.0, RESOURCE_STAGE)
-	if ResourceLoader.load_threaded_request(GAME, "PackedScene") != OK:
-		_show_loading_error()
-		return
-	var progress: Array = []
-	var status := ResourceLoader.load_threaded_get_status(GAME, progress)
-	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		if not progress.is_empty():
-			_set_progress(float(progress[0]) * RESOURCE_PROGRESS, RESOURCE_STAGE)
-		await get_tree().process_frame
-		status = ResourceLoader.load_threaded_get_status(GAME, progress)
-	if status != ResourceLoader.THREAD_LOAD_LOADED:
+	# Loading main.gd's nested resources via the worker pool leaves zero-ref
+	# objects on the pinned engine. Keep the synchronous load off the UI thread.
+	var scene: PackedScene
+	progress_bar.indeterminate = true
+	await get_tree().process_frame
+	var window := get_tree().root
+	for child in window.get_children():
+		if child is CityLoad and not child.is_queued_for_deletion():
+			city_load = child
+			break
+	if not city_load and not OS.has_feature("web"):
+		city_load = CityLoad.new()
+		if city_load.worker.start(ResourceLoader.load.bind(GAME, "PackedScene")) == OK:
+			window.add_child(city_load)
+			city_load.start.call_deferred()
+		else:
+			city_load.free()
+	if is_instance_valid(city_load):
+		scene = await city_load.finished
+		city_load = null
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+	else:
+		scene = ResourceLoader.load(GAME, "PackedScene") as PackedScene
+	progress_bar.indeterminate = false
+	if scene == null:
 		_show_loading_error()
 		return
 	_set_progress(RESOURCE_PROGRESS, "Building streets and neighborhoods…")
 	await get_tree().process_frame
-	var scene := ResourceLoader.load_threaded_get(GAME) as PackedScene
-	if scene == null:
-		_show_loading_error()
-		return
 	_trace_time("resources loaded")
 	game = scene.instantiate()
 	game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -62,6 +100,7 @@ func _ready() -> void:
 	restore_3d_rendering = not viewport.disable_3d
 	viewport.disable_3d = true
 	get_tree().root.add_child(game)
+
 
 
 func _show_world_progress(value: float, stage: String) -> void:
@@ -95,6 +134,7 @@ func _finish_loading(stage: String) -> void:
 	var renders_frames := DisplayServer.get_name() != "headless"
 	if renders_frames:
 		_set_progress(progress_bar.value, "Rendering the first view…")
+		preload("res://scripts/equipment_warmup.gd").schedule(self, game)
 		await _wait_for_visible_frame()
 	_trace_time("before 3D")
 	if restore_3d_rendering:

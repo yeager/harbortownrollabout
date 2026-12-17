@@ -207,7 +207,18 @@ func run() -> void:
 	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "model_detail") == 1)
 	assert(config.get_value("graphics", "adaptive_resolution") == 1)
 	assert(game.camera.far == 130.0 and config.get_value("graphics", "view_range") == 130)
+	distance.button_pressed = true
+	assert(game.camera.far == 4000.0)
 	set_choice(grid, "view_range", 100)
+	if distance.button_pressed or game.long_view_distance or game.camera.far != 100.0:
+		printerr("Explicit view distance ignored while extended view was active")
+		game._finish_quit(false, 1)
+		return
+	assert(config.load(game.SETTINGS_PATH) == OK and not config.get_value("graphics", "long_view_distance", true))
+	distance.button_pressed = true
+	assert(grid.get_node("view_range").allow_reselect)
+	set_choice(grid, "view_range", 100)
+	assert(not distance.button_pressed and not game.culled_parked_layers.is_empty())
 	assert(game.camera.far == 100.0)
 	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "view_range") == 100)
 	quality.load_preferences(config)
@@ -316,6 +327,21 @@ func run() -> void:
 		now_usec += 500000
 		quality.sample_adaptive_frame(root, true, now_usec)
 	assert(is_equal_approx(root.scaling_3d_scale, .85))
+	# Tree pause suppresses _process entirely, even while the clock keeps advancing.
+	assert(quality.low_windows == 2 and quality.previous_frame_slow)
+	game._request_quit()
+	assert(paused)
+	game._cancel_quit()
+	assert(not paused)
+	now_usec += 3000000
+	quality.sample_adaptive_frame(root, true, now_usec)
+	if quality.low_windows != 0 or quality.frame_count != 0 or not is_equal_approx(root.scaling_3d_scale, .85):
+		printerr("Quit confirmation time leaked into adaptive quality")
+		quit(1)
+		return
+	for frame in 4:
+		now_usec += 500000
+		quality.sample_adaptive_frame(root, true, now_usec)
 	quality.sample_adaptive_frame(root, false, now_usec)
 	now_usec += 2000000
 	quality.sample_adaptive_frame(root, true, now_usec)
@@ -512,6 +538,25 @@ func run() -> void:
 	for frame in 24:
 		quality.update_adaptive_resolution(root, .125, true, 100.0)
 	assert(not quality.adaptive_model_detail and root.mesh_lod_threshold == 1.0)
+	# A scale trial may start while automatic model detail is still reduced.
+	# Its rollback must preserve a manual model choice made during the trial.
+	set_choice(grid, "adaptive_resolution", 1)
+	set_choice(grid, "model_detail", 999)
+	for frame in 48:
+		quality.update_adaptive_resolution(root, .125, true, 100.0)
+	for frame in 12 * 32:
+		quality.update_adaptive_resolution(root, .03125, true, 100.0)
+	assert(quality.trial_windows_left > 0 and quality.adaptive_model_detail)
+	assert(is_equal_approx(root.scaling_3d_scale, .75))
+	set_choice(grid, "model_detail", 1)
+	for frame in 24:
+		quality.update_adaptive_resolution(root, .125, true, 100.0)
+	if quality.adaptive_model_detail or root.mesh_lod_threshold != 1.0:
+		printerr("Scale rollback replaced manual model detail")
+		game._finish_quit(false, 1)
+		return
+	assert(is_equal_approx(root.scaling_3d_scale, .65))
+	assert(config.load(game.SETTINGS_PATH) == OK and config.get_value("graphics", "model_detail") == 1)
 	var graphical := DisplayServer.get_name() != "headless"
 	var preset_occlusion: bool = quality.renderer in ["forward_plus", "gl_compatibility"]
 	assert(config.load(game.SETTINGS_PATH) == OK)
@@ -528,8 +573,15 @@ func run() -> void:
 	assert(not root.use_occlusion_culling)
 	set_choice(grid, "building_occlusion", 1)
 	assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false) == occluders)
+	# Reset below checks daylight defaults independently of the local clock.
+	game.time_mode = 0
+	game._update_daylight(0)
 	var reset: Button = game.find_child("ResetGraphicsQuality", true, false)
+	distance.button_pressed = true
+	assert(game.camera.far == 4000.0)
 	reset.pressed.emit()
+	assert(not distance.button_pressed and not game.long_view_distance)
+	assert(config.load(game.SETTINGS_PATH) == OK and not config.get_value("graphics", "long_view_distance", true))
 	assert(dipped.distance_fade_begin == 32.0 and dipped.distance_fade_length == 14.0)
 	assert(root.use_occlusion_culling == (graphical and quality.renderer == "gl_compatibility" and not OS.has_feature("mobile")))
 	assert(is_equal_approx(root.scaling_3d_scale, quality.startup.render_scale))

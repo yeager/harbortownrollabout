@@ -29,6 +29,7 @@ func verify() -> void:
 	TranslationServer.set_locale(previous_locale)
 	game._update_route_arrows()
 	assert(game.route_arrows[0].visible)
+	check_sync(game, job)
 	var parking: Vector3 = game.ambulance.position
 	drive_to_bay(game, true)
 	assert(game.ambulance.position.z > parking.z + 8.0, "The truck could not reverse out of its parking bay")
@@ -56,10 +57,33 @@ func verify() -> void:
 	assert(job.stage == 1 and not job.working and game._vehicle_payload() == job.PAYLOAD)
 	assert(game.phone.current_job == job.TASKS[1] and game.mission_marker.visible)
 	assert(game.wallet == total and game.vehicle_model.is_ancestor_of(job.container))
+	check_sync(game, job)
 	game._change_seat()
 	assert(game.walker.visible and game.parked_cars[game.HOOKLIFT_TRUCK].is_ancestor_of(job.container))
+	var parked: Node3D = game.parked_cars[game.HOOKLIFT_TRUCK]
+	var eye: Vector3 = game.camera.global_position
+	var limited: bool = game.limit_parked_vehicle_view
+	var shadows: bool = game.limit_parked_vehicle_shadows
+	game.limit_parked_vehicle_view = true
+	game.limit_parked_vehicle_shadows = true
+	game.camera.global_position = parked.global_position + Vector3.RIGHT * 40
+	game._update_parked_render_distance()
+	game._update_parked_shadow_distance()
+	game.camera.global_position = parked.global_position + Vector3.RIGHT * 90
+	game._update_parked_render_distance()
+	assert(game.culled_parked_layers.has(parked) and game.suppressed_parked_shadows.has(parked))
 	game._change_seat()
 	assert(not game.walker.visible and game.vehicle_model.is_ancestor_of(job.container))
+	for part in job.container.find_children("*", "GeometryInstance3D", true, false):
+		if game.culled_parked_layers.get(parked, {}).has(part) or game.suppressed_parked_shadows.get(parked, []).has(part):
+			printerr("Active hooklift cargo still belongs to the parked render snapshot")
+			game._finish_quit(false, 1)
+			return
+	game.camera.global_position = eye
+	game.limit_parked_vehicle_view = limited
+	game.limit_parked_vehicle_shadows = shadows
+	game._update_parked_render_distance()
+	game._update_parked_shadow_distance()
 	if "--quit-loaded" in OS.get_cmdline_user_args():
 		print("Container loaded. Saving through the normal exit path.")
 		game._finish_quit()
@@ -130,6 +154,7 @@ func verify() -> void:
 	game._process(job.DURATION + .1)
 	assert(job.stage == 2 and not job.working and game._vehicle_payload() == 0.0)
 	assert(not game.mission_marker.visible and job.container.get_parent() == job)
+	check_sync(game, job)
 	assert(game.phone.delivery_receipts.count(job.TASKS[2]) == 1 and game.wallet == total + job.PAYOUT)
 	assert(game.phone.take_job.visible)
 	game.phone.toggle()
@@ -236,3 +261,21 @@ func drive_to_bay(game: Node3D, reversing: bool) -> void:
 		game._drive(1.0 / 60.0)
 		if absf(game.speed) < .12:
 			break
+
+func check_sync(game, job) -> void:
+	var pose: Transform3D = job.container.global_transform
+	var expected := AABB()
+	if job.stage != 1:
+		expected = pose * game._model_bounds(job.container, job.container)
+	assert(game.roadside_solids[job.obstacle_index] == expected)
+	# A repeated update must repair a displaced container and its obstacle.
+	job.container.position.x += .25
+	game.replace_roadside_solid(job.obstacle_index, AABB(Vector3.ZERO, Vector3.ONE))
+	job.sync()
+	assert(job.container.global_transform.is_equal_approx(pose))
+	assert(game.roadside_solids[job.obstacle_index] == expected)
+	if "--measure-sync" in OS.get_cmdline_user_args():
+		var start := Time.get_ticks_usec()
+		for i in 500:
+			job.sync()
+		print("500 syncs stage ", job.stage, " us ", Time.get_ticks_usec() - start)

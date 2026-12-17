@@ -76,6 +76,24 @@ func check_contact() -> void:
 	other.speed = 0.0
 	other.actor.position = start + Vector3.RIGHT * (clearance + 1.0)
 	game.mouse_gas = true
+	# A removed car must not brake the player or absorb an impact. An
+	# active car with only its distant visual model culled must still stop us.
+	var rendered: bool = other.model.visible
+	other.actor.hide()
+	for crashes in [true, false]:
+		game.allow_crashes = crashes
+		game.ambulance.position = start
+		game.speed = 8.0
+		for frame in 15:
+			game._drive(1.0 / 60.0)
+		if other.speed > 0.0 or game.ambulance.position.x < start.x + 1.8:
+			printerr("Inactive city car blocked the player, crashes=", crashes)
+			quit(1)
+			return
+	game.ambulance.position = start
+	game.allow_crashes = true
+	other.actor.show()
+	other.model.hide()
 	game.speed = 8.0
 	for frame in 30:
 		game._drive(1.0 / 60.0)
@@ -84,6 +102,7 @@ func check_contact() -> void:
 			if gap >= -.001 and gap <= .03:
 				transferred = other.speed > game.speed and game.speed < 8.0
 			break
+	other.model.visible = rendered
 	if not transferred:
 		printerr("Expected a bumper impact at contact distance")
 		quit(1)

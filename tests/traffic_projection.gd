@@ -1,0 +1,45 @@
+extends SceneTree
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	var baseline = preload("res://tools/traffic_turn_uncached_reference.gd").new(game)
+	seed(924)
+	var first: Array[Transform3D] = []
+	var second: Array[Transform3D] = []
+	var half := Vector2(1.15, 4)
+	var other_half := Vector2(.95, 2.4)
+	var overlaps := 0
+	for i in 8192:
+		var a := Transform3D(Basis(Vector3.UP, randf_range(-PI, PI)), Vector3.ZERO)
+		var b := Transform3D(Basis(Vector3.UP, randf_range(-PI, PI)), Vector3(randf_range(-7,7),0,randf_range(-7,7)))
+		if i % 4 == 0:
+			a.basis = a.basis.rotated(Vector3.RIGHT, .12).scaled(Vector3(.9, 1, 1.2))
+			b.basis = b.basis.rotated(Vector3.FORWARD, -.08)
+			b.origin.y = 1.2
+		if i < 3:
+			a = Transform3D.IDENTITY
+			b = Transform3D(Basis.IDENTITY, Vector3(half.x + other_half.x + (i-1)*.0001, 0, 0))
+		var expected := baseline.reference_depth(a, half, b, other_half)
+		if expected != game._traffic_footprint_depth(a, half, b, other_half):
+			printerr("Depth mismatch at ", i)
+			game._finish_quit(false, 1)
+			return
+		overlaps += int(expected > .0001)
+		first.append(a)
+		second.append(b)
+	print("Exact matches ", first.size(), " overlapping ", overlaps)
+	for optimized in [false,true,true,false,true,false,false,true]:
+		var start := Time.get_ticks_usec()
+		var total := 0.0
+		for i in first.size():
+			if optimized:
+				total += game._traffic_footprint_depth(first[i], half, second[i], other_half)
+			else:
+				total += baseline.reference_depth(first[i], half, second[i], other_half)
+		print("Reused projections ", optimized, " us ", Time.get_ticks_usec()-start, " sum ",total)
+	game._finish_quit(false)

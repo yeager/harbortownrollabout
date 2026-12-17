@@ -1,0 +1,89 @@
+extends SceneTree
+## Protect existing map/quest destinations and account for external path/tree meshes.
+func _initialize() -> void:
+	create_timer(240, true, false, true).timeout.connect(func(): quit(1))
+	run.call_deferred()
+
+func mesh_cost(mesh: MeshInstance3D) -> Dictionary:
+	var triangles := 0
+	for surface in mesh.mesh.get_surface_count():
+		var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+		var count: int = arrays[Mesh.ARRAY_INDEX].size() if arrays[Mesh.ARRAY_INDEX] != null else 0
+		if count == 0: count = arrays[Mesh.ARRAY_VERTEX].size()
+		triangles += count / 3
+	return {"surfaces": mesh.mesh.get_surface_count(), "triangles": triangles}
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	game.set_physics_process(false)
+	var infill = game.city_infill
+	var additions: Array[AABB] = []
+	for lot in infill.lots:
+		for bounds: AABB in lot.buildings + lot.props:
+			additions.append(lot.global_transform * bounds)
+	var roof_samples := 0
+	for index in infill.lots.size():
+		if infill.SITES[index].kind != "courtyard": continue
+		var lot = infill.lots[index]
+		for mesh: MeshInstance3D in lot.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh.surface_get_material(0).resource_name != "standing seam roof": continue
+			for vertex: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				for bounds: AABB in lot.buildings:
+					if Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z).has_point(Vector2(vertex.x, vertex.z)):
+						assert(vertex.y <= bounds.end.y + .001, "Courtyard roof extends above building collision envelope")
+						roof_samples += 1
+	assert(roof_samples > 0)
+	var chart = game.find_child("TownMapChart", true, false)
+	assert(chart != null and chart.stops.size() >= 29)
+	var destinations: Array[Vector3] = []
+	for point: Vector3 in chart.stops: destinations.append(point)
+	for point: Vector2 in game.STAR_SITES.values(): destinations.append(Vector3(point.x, 0, point.y))
+	for stop: Vector3 in destinations:
+		var clearance := Rect2(stop.x - 2, stop.z - 2, 4, 4)
+		for obstacle in additions:
+			assert(not clearance.intersects(Rect2(obstacle.position.x, obstacle.position.z, obstacle.size.x, obstacle.size.z)), "Existing destination obstructed by new infill: " + str(stop))
+	var mixed_surface_pairs := 0
+	var paving_parts: Array[Node] = get_nodes_in_group("infill_pedestrian_paths")
+	for index in paving_parts.size():
+		var first := paving_parts[index] as MeshInstance3D
+		var first_bounds := first.global_transform * first.get_aabb()
+		assert(absf(first_bounds.end.y - .065) < .0001, "Infill paving is not aligned with the sidewalk")
+		for second_index in range(index + 1, paving_parts.size()):
+			var second := paving_parts[second_index] as MeshInstance3D
+			if first.get_meta("infill_lot") != second.get_meta("infill_lot") or first.material_override == second.material_override: continue
+			mixed_surface_pairs += 1
+			var second_bounds := second.global_transform * second.get_aabb()
+			var shared := Rect2(first_bounds.position.x, first_bounds.position.z, first_bounds.size.x, first_bounds.size.z).intersection(Rect2(second_bounds.position.x, second_bounds.position.z, second_bounds.size.x, second_bounds.size.z))
+			assert(shared.get_area() < .0001, "Wood/stone paving overlaps and may flicker")
+	assert(mixed_surface_pairs > 0)
+	var costs := {"paths": [], "trees": [], "destinations_clear": destinations.size(), "clearance_metres": 2.0, "roof_samples": roof_samples, "mixed_surface_pairs": mixed_surface_pairs}
+	for paving: MeshInstance3D in get_nodes_in_group("infill_pedestrian_paths"):
+		costs.paths.append(mesh_cost(paving))
+	for site: Dictionary in infill.SITES:
+		if site.kind not in ["rain", "pavilion"]: continue
+		for x in [-5.7, 5.7]:
+			var expected: Vector3 = site.at + Vector3(x, 0, -5.7)
+			var found := false
+			for trunk: Vector3 in game.trunks:
+				if Vector2(trunk.x-expected.x, trunk.z-expected.z).length() < .001:
+					found = true
+			assert(found, "Missing young-tree collision registration")
+	var tree_count := 0
+	for lot in infill.lots:
+		var semantics: Dictionary = lot.get_meta("semantic_parts")
+		tree_count += int(semantics.get("young oak trunk", 0))
+		for mesh: MeshInstance3D in lot.find_children("*", "MeshInstance3D", true, false):
+			var finish: Material = mesh.mesh.surface_get_material(0)
+			if finish.resource_name.begins_with("young oak"):
+				var part := mesh_cost(mesh)
+				part["material"] = finish.resource_name
+				costs.trees.append(part)
+	assert(tree_count == 4 and costs.trees.size() == 4)
+
+	var output := OS.get_cache_dir().path_join("harbortown-city-infill-access-20261216.json")
+	FileAccess.open(output, FileAccess.WRITE).store_string(JSON.stringify(costs, "  "))
+	print("INFILL_ACCESS_OK: ", destinations.size(), " existing destinations retain 2m clearance; ", costs.paths.size(), " paths and four young trees accounted")
+	game._finish_quit(false)

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const STATE := ["phase", "walking_backwards", "travel_direction", "pose_pace", "weight", "lateral_shift", "wave_weight", "lateral_speed", "forward_lean", "wrist_angles", "upright_bases"]
+const STATE := ["standing_legs", "phase", "walking_backwards", "travel_direction", "pose_pace", "weight", "lateral_shift", "wave_weight", "lateral_speed", "forward_lean", "wrist_angles", "upright_bases"]
 
 func snapshot(person: Node3D, gait) -> Dictionary:
 	var result := {"state": {}, "poses": {}, "bones": {}, "meshes": {}}
@@ -38,6 +38,26 @@ func run() -> void:
 	root.add_child(game)
 	await game._start_game()
 	game.set_process(false)
+	var medic: Node3D = game.waiting_medic
+	game._animate_steps(medic, 0, 1.0/60)
+	var resting = medic.get_meta("gait")
+	assert(resting.standing_legs)
+	var standing := snapshot(medic, resting)
+	resting.wave(.25, true, .25)
+	assert(resting.palms[1].transform != standing.poses[resting.palms[1]])
+	resting.advance(0, 1.0/60, false)
+	assert(resting.standing_legs)
+	resting.sit()
+	assert(not resting.standing_legs)
+	resting.advance(0, 1.0/60, false)
+	for part in resting.legs + resting.shoes:
+		assert(part.transform == standing.poses[part])
+	for rig in resting.knees:
+		for bone in rig.get_bone_count():
+			assert(rig.get_bone_pose(bone) == standing.bones[rig][bone])
+	resting.advance(.025, 1.0/60, false)
+	assert(not resting.standing_legs)
+	print("Medic waves, sits, restores standing joints and starts walking")
 	var people: Array[Node3D] = [game.walker]
 	for item in game.walker_data:
 		if item.get("pushing", false):

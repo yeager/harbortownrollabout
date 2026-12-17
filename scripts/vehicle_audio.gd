@@ -7,7 +7,7 @@ const GROUPS := {
 	"small": ["classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
 	"tractor": ["farm_tractor","combine"],
 	"van": ["ambulance","sprintera_kebab","chevray_g20","food_truck_road","ice_cream_van","adrio_matrex","airstrim"],
-	"machine": ["wheel_loader","bulldozer","asphalt_paver","road_roller","tandem_roller","merloo_p256","street_sweeper","work_vehicle_yard","road_mill","snow_blower"],
+	"machine": ["articulated_dumper","wheel_loader","bulldozer","asphalt_paver","road_roller","tandem_roller","merloo_p256","street_sweeper","work_vehicle_yard","road_mill","snow_blower"],
 }
 const ENGINES := {"electric":"electric_drive","sport":"track_coupe_engine","small":"moped_engine","tractor":"tractor_diesel","van":"service_van_diesel","machine":"loader_diesel","truck":"hooklift_truck_recorded_engine","car":"suv_engine"}
 const POWER := {"electric":220.0,"sport":320.0,"small":18.0,"tractor":90.0,"van":120.0,"machine":170.0,"truck":350.0,"car":115.0}
@@ -15,6 +15,7 @@ const HORNS := {"electric":"electric_sedan","sport":"track_coupe","small":"moped
 # Measured source RMS: combustion loops target -17 dBFS, electric -24 dBFS.
 const ENGINE_GAIN_DB := {"porsje_917_recorded_engine":5.0,"suv_engine":-.9,"loader_diesel":-2.4,"tractor_diesel":-.1,"electric_drive":14.8,"track_coupe_engine":-3.2,"moped_engine":4.7,"monster_recorded_engine":-4.9}
 const MODEL_HORNS := {
+	"articulated_dumper": "articulated_dumper",
 	"sandcat": "pickup",
 	"a_traktor": "a_traktor",
 	"adrio_matrex": "adrio_matrex",
@@ -79,6 +80,7 @@ const MODEL_HORNS := {
 	"willis_jip": "classic_jeep",
 }
 const MODEL_ENGINES := {
+	"articulated_dumper": "wheel_loader_recorded_engine",
 	"sandcat": "service_van_diesel",
 	"sport_sedan": "sport_sedan_recorded_engine",
 	"food_truck_road": "sprintera_recorded_engine",
@@ -138,6 +140,7 @@ const MODEL_ENGINES := {
 const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0}
 const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
 const MODEL_POWER_KW := {
+	"articulated_dumper":350.0,
 	"sandcat": 239.0,
 	"porsje_917":433.0,
 	"merseda_maybar":450.0,

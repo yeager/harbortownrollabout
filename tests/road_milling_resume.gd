@@ -46,6 +46,7 @@ func verify() -> void:
 	var truck_position: Vector3 = yard.mill_truck.position
 	var load_scale: Vector3 = yard.mill_truck_load.scale
 	game._save_checkpoint()
+	var saved_pose := car.transform
 	game.queue_free()
 	await process_frame
 	game = preload("res://main.tscn").instantiate()
@@ -58,6 +59,23 @@ func verify() -> void:
 	game.set_process(false)
 	yard = game.work_vehicle_yard
 	car = game.ambulance
+	assert(car.transform.is_equal_approx(saved_pose), "Resume must retain the working pose beneath the raised conveyor.")
+	var support_truck: AABB = game.roadside_solids[yard.mill_truck_obstacle]
+	var extent: Vector2 = game._player_extent()
+	assert(is_zero_approx(game._checkpoint_obstacle_overlap_depth(support_truck, extent, car.basis)))
+	assert(game._vehicle_overlap_depth(support_truck, extent, car.basis) > .02,
+		"Fixture must exercise the conveyor overlap rejected by the old restore path.")
+	var other_obstacle := support_truck
+	other_obstacle.position.z += .001
+	assert(is_equal_approx(game._checkpoint_obstacle_overlap_depth(other_obstacle, extent, car.basis),
+		game._vehicle_overlap_depth(other_obstacle, extent, car.basis)))
+	var opposite := Basis(Vector3.UP, PI * .5)
+	assert(is_equal_approx(game._checkpoint_obstacle_overlap_depth(support_truck, extent, opposite),
+		game._vehicle_overlap_depth(support_truck, extent, opposite)))
+	# The conveyor clearance must not excuse a chassis inside the support truck.
+	car.position.x = support_truck.get_center().x
+	assert(game._checkpoint_obstacle_overlap_depth(support_truck, extent, car.basis) > .02)
+	car.transform = saved_pose
 	assert(is_equal_approx(yard.milled_length, progress))
 	assert(yard.mill_truck.position.is_equal_approx(truck_position))
 	assert(yard.mill_truck_load.scale.is_equal_approx(load_scale))
@@ -243,6 +261,11 @@ func check_finished_checkpoint(game: Node3D, coins: int, clearance: float) -> vo
 	assert(not yard.resurfaced_strip.visible and is_zero_approx(yard.resurfaced_length))
 	assert(not yard.painted_line.visible and is_zero_approx(yard.painted_length))
 	print("Checkpoint restored the partial cut and matching truck load, resumed to completion, and reset for a new trip.")
+	# Let pending mirror/render-target work finish before destroying the scene.
+	if DisplayServer.get_name() != "headless":
+		for frame in range(3):
+			await process_frame
+			await RenderingServer.frame_post_draw
 	game._finish_quit(false)
 
 

@@ -9,6 +9,13 @@ func verify() -> void:
 	await game._start_game()
 	game.set_process(false)
 	var tram = game.tram
+	var windows: RefCounted
+	if "--window-instances" in OS.get_cmdline_user_args():
+		windows = preload("res://tools/experiments/tram_window_instances.gd").new()
+		var count := Vector2i.ZERO
+		for car: Node3D in tram.sections + tram.return_sections: count += windows.prepare(car)
+		assert(count == Vector2i(336,36))
+		windows.select(true)
 	var checked := 0
 	for returning in [false,true]:
 		var cars: Array[Node3D] = tram.return_sections if returning else tram.sections
@@ -104,6 +111,9 @@ func verify() -> void:
 					assert(overlap<=.04,"Partial extension must not penetrate the platform deck")
 					if progress==1.0: assert(overlap>=.02 and tip.y>=slab.end.y)
 	print("Live 72-seat trains: %d stopped/offset/moving/shortened/displaced platform cases, all 24 leaves, both sides and 12 steps verified." % checked)
+	if windows != null:
+		windows.select(false)
+		print("TRAM_WINDOW_PLATFORM: 336 source parts restored after full platform audit")
 	game._finish_quit(false)
 
 func faces_deck(car: Node3D, deck: MeshInstance3D, side: float) -> bool:

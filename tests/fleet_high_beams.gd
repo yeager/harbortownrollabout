@@ -24,7 +24,14 @@ func check() -> void:
 		if index==game.ROAD_MILL:
 			assert(optics.size()==6)
 			assert(game.player_high_beams.get_child_count()==2)
-		if index in [game.SWEEPER,38,39,40,41,42]: assert(optics.size()==2)
+		if index in [game.SWEEPER,40]: assert(optics.size()==2)
+		if index in [38,39,41,42]: assert(optics.size()==4)
+		if index==game.POLICE_MOTORCYCLE:
+			assert(optics.size()==2)
+			for optic in optics:assert(String(optic.name).begins_with("Headlamp optic"))
+		if index==game.DOCTOR_CAR:
+			assert(optics.size()==6)
+			for optic in optics:assert(String(optic.name).begins_with("Headlamp LED optical centre"))
 		for beam in game.player_high_beams.get_children(): assert(not beam.is_visible_in_tree(),"Lights must start disabled")
 		game.player_high_beams.show()
 		for beam in game.player_high_beams.get_children(): assert(beam.is_visible_in_tree())

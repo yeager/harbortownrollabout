@@ -1,0 +1,541 @@
+extends Node3D
+## Deliberate, surveyed infill. Dimensions in metres; local +Z is the entrance.
+## Source references and placement evidence: docs/model-reviews/city-infill-20261216/.
+const Winter := preload("res://environment/winter_facade_lights.gd")
+const FINISH := preload("res://art/surfaces/model_finish.gd")
+const SITES := [
+	{"id": "western_courtyard_homes", "at": Vector3(-320, -.2, -76), "kind": "courtyard", "front": -59.2},
+	{"id": "western_reading_garden", "at": Vector3(-389, -.2, -24), "kind": "gap_garden", "front": -7.6, "approach_x": 2.5},
+	{"id": "western_herb_garden", "at": Vector3(-479, -.2, -24), "kind": "gap_garden", "front": -7.6, "approach_x": 2.5},
+	{"id": "north_cream", "at": Vector3(-140, -.2, -72), "kind": "home", "floors": 3, "paint": "#d8d6bd", "shop": "Bean There", "front": -55.6},
+	{"id": "north_clay", "at": Vector3(-105, -.2, -72), "kind": "home", "floors": 4, "paint": "#c78c72", "shop": "Petal Power", "front": -55.6},
+	{"id": "west_workshop", "at": Vector3(-200, -.2, -24), "kind": "home", "floors": 3, "paint": "#aebdb6", "shop": "Spoke & Joke", "front": -7.6},
+	{"id": "west_rain", "at": Vector3(-290, -.2, -24), "kind": "rain", "front": -7.6},
+	{"id": "north_pavilion", "at": Vector3(-75, -.2, -72), "kind": "pavilion", "front": -55.6},
+]
+var lots: Array[Node3D] = []
+var signs: Array[Label3D] = []
+var glass: StandardMaterial3D
+var rendered_night := -1.0
+
+class Lot extends Node3D:
+	var surfaces := {}
+	var prepared_shapes: Dictionary = {}
+	var unit_box := BoxMesh.new()
+	var buildings: Array[AABB] = []
+	var props: Array[AABB] = []
+	var paths: Array[Rect2] = []
+	var decks: Array[Rect2] = []
+	var semantic_parts := {}
+
+	func add(finish: Material, shape: Mesh, at: Transform3D, semantic: String) -> void:
+		if not surfaces.has(finish):
+			var builder := SurfaceTool.new()
+			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+			builder.set_material(finish)
+			surfaces[finish] = builder
+		surfaces[finish].append_from(_indexed_shape(shape), 0, at)
+		semantic_parts[semantic] = int(semantic_parts.get(semantic, 0)) + 1
+
+	func _indexed_shape(shape: Mesh) -> Mesh:
+		# Mixing indexed primitives with unindexed triangles omits the latter from
+		# SurfaceTool's final index array. Prepare each immutable input once per lot.
+		if prepared_shapes.has(shape): return prepared_shapes[shape]
+		var arrays: Array = shape.surface_get_arrays(0)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var prepared: Mesh = shape
+		if indices.is_empty():
+			assert(arrays[Mesh.ARRAY_VERTEX].size() % 3 == 0, "Infill inputs must contain complete triangles")
+			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range(arrays[Mesh.ARRAY_VERTEX].size()))
+			var indexed := ArrayMesh.new()
+			indexed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			indexed.surface_set_material(0, shape.surface_get_material(0))
+			prepared = indexed
+		prepared_shapes[shape] = prepared
+		return prepared
+
+	func box(finish: Material, at: Vector3, size: Vector3, semantic: String, angle := 0.0) -> void:
+		add(finish, unit_box, Transform3D(Basis(Vector3.UP, angle).scaled_local(size), at), semantic)
+
+	func obstacle(at: Vector3, size: Vector3, structure := false) -> void:
+		var bounds := AABB(at - size * .5, size)
+		bounds = bounds.expand(Vector3(bounds.position.x, -2, bounds.position.z))
+		if structure: buildings.append(bounds)
+		else: props.append(bounds)
+
+	func finish() -> void:
+		for material: Material in surfaces:
+			var visual := MeshInstance3D.new()
+			visual.name = "Infill " + material.resource_name
+			visual.mesh = surfaces[material].commit()
+			add_child(visual)
+		surfaces.clear()
+		prepared_shapes.clear()
+		set_meta("semantic_parts", semantic_parts)
+
+func material(label: String, color: String, roughness := .85, texture := "mineral") -> StandardMaterial3D:
+	var result := StandardMaterial3D.new()
+	result.resource_name = label
+	result.albedo_color = Color(color)
+	result.roughness = roughness
+	if not texture.is_empty(): FINISH.apply(result, texture)
+	return result
+
+func build(city: Node3D) -> void:
+	name = "Surveyed city infill"
+	glass = material("blue grey glazing", "#527580", .24, "")
+	glass.metallic = .25
+	glass.emission_enabled = true
+	glass.emission = Color("#e9b880")
+	glass.emission_energy_multiplier = 0
+	var young_leaves := ShaderMaterial.new()
+	young_leaves.resource_name = "young oak leaves"
+	young_leaves.shader = preload("res://environment/foliage.gdshader")
+	young_leaves.set_shader_parameter("leaf_color", Color("#658440"))
+	young_leaves.set_shader_parameter("leaf_grain", preload("res://art/surfaces/leaf.png"))
+	young_leaves.set_shader_parameter("use_leaf_silhouette", true)
+	young_leaves.set_shader_parameter("leaf_silhouette", preload("res://environment/oak_leaf_mask.svg"))
+	var young_bark := preload("res://environment/bark.tres").duplicate()
+	young_bark.resource_name = "young oak bark"
+	var palette := {
+		"stone": material("sandstone", "#c1baa7"),
+		"frame": material("window trim", "#e5e3d3", .65),
+		"steel": material("graphite steel", "#3f5054", .45, "brushed"),
+		"wood": material("warm timber", "#927452", .81, "wood"),
+		"roof": material("standing seam roof", "#455855", .68),
+		"soil": material("garden soil", "#594b3b"),
+		"leaf": material("garden leaves", "#55784b", .91, "leaf"),
+		"flower": material("warm flower heads", "#d5b261", .85, ""),
+		"gravel": material("drainage gravel", "#9b988a"),
+		"glass": glass,
+		"young_leaves": young_leaves,
+		"young_bark": young_bark,
+	}
+	for site: Dictionary in SITES:
+		var lot := Lot.new()
+		lot.name = site.id
+		lot.position = site.at
+		add_child(lot)
+		lots.append(lot)
+		if site.kind == "home":
+			var plaster := material("plaster " + site.id, site.paint)
+			_home(lot, site.floors, plaster, palette)
+			_sign(lot, site.shop, Vector3(0, 3.02, 4.65))
+			_forecourt(lot, palette)
+			_shop_display(lot, site.shop, palette)
+		elif site.kind == "courtyard":
+			_courtyard_homes(lot, palette)
+		elif site.kind == "gap_garden":
+			_gap_garden(lot, palette, site.id == "western_reading_garden")
+		elif site.kind == "rain":
+			_rain_garden(lot, palette)
+		else:
+			_pavilion_garden(lot, palette)
+		if site.kind in ["rain", "pavilion"]:
+			for x in [-5.7, 5.7]: _young_tree(lot, Vector3(x, 0, -5.7), palette, city)
+		lot.finish()
+		for bounds: AABB in lot.buildings: city.building_bounds.append(lot.global_transform * bounds)
+		for bounds: AABB in lot.props: city.roadside_solids.append(lot.global_transform * bounds)
+		# Every entrance connects to the EXISTING outer sidewalk edge, never the road.
+		var start := 5.85 if site.kind == "home" else 8.0
+		var end: float = site.front - lot.position.z
+		var approach_x: float = site.get("approach_x", 0.0)
+		var approach_width := 1.6 if site.kind == "gap_garden" else 1.8
+		lot.paths.append(Rect2(approach_x - approach_width*.5, start, approach_width, end - start))
+		var sections := []
+		for area: Rect2 in lot.paths: sections.append({"area": area, "finish": city.sidewalk_finish})
+		for area: Rect2 in lot.decks: sections.append({"area": area, "finish": palette.wood})
+		for section: Dictionary in sections:
+			var path: Rect2 = section.area
+			var at := lot.position + Vector3(path.get_center().x, .195, path.get_center().y)
+			var paving: MeshInstance3D = city._make_driving_surface("Infill pedestrian path " + site.id,
+				Vector3(path.size.x, .14, path.size.y), at, Color.WHITE)
+			paving.material_override = section.finish
+			paving.add_to_group("infill_pedestrian_paths")
+			paving.set_meta("infill_lot", site.id)
+	update_lights(0)
+
+func _window(lot: Lot, at: Vector3, angle: float, p: Dictionary, wide := false) -> void:
+	var rotation := Basis(Vector3.UP, angle)
+	var width := 2.45 if wide else 1.35
+	lot.box(p.stone, at, Vector3(width + .25, 1.94, .16), "window surround", angle)
+	lot.box(p.frame, at + rotation * Vector3(0, 0, .10), Vector3(width, 1.72, .08), "window frame", angle)
+	lot.box(p.glass, at + rotation * Vector3(0, 0, .15), Vector3(width - .15, 1.55, .035), "window glass", angle)
+	lot.box(p.frame, at + rotation * Vector3(0, 0, .18), Vector3(.055, 1.57, .04), "window mullion", angle)
+	lot.box(p.stone, at + rotation * Vector3(0, -.99, .05), Vector3(width + .35, .10, .29), "window sill", angle)
+
+func _home(lot: Lot, floors: int, plaster: Material, p: Dictionary) -> void:
+	var height := 3.4 + (floors - 1) * 3.0
+	var setback_base := height - 3.0
+	# Full closed lower floors; a recessed top floor creates a sunny terrace.
+	lot.box(p.stone, Vector3(0, .14, 0), Vector3(12.1, .28, 9.1), "foundation")
+	lot.box(plaster, Vector3(0, .25 + setback_base * .5, 0), Vector3(11.6, setback_base, 8.8), "lower shell")
+	lot.box(plaster, Vector3(0, .25 + setback_base + 1.5, -.8), Vector3(10.5, 3.0, 7.2), "recessed top shell")
+	lot.obstacle(Vector3(0, .25 + height * .5, 0), Vector3(12.1, height, 9.1), true)
+	lot.box(p.roof, Vector3(0, .27 + height, -.8), Vector3(10.8, .16, 7.5), "roof edge")
+	lot.box(p.stone, Vector3(0, .27 + setback_base, 0), Vector3(12.0, .12, 9.1), "terrace cornice")
+	for x in [-3.8, 0.0, 3.8]:
+		_window(lot, Vector3(x, 1.70, 4.42), 0, p, true)
+		_window(lot, Vector3(x, 1.70, -4.42), PI, p)
+	for level in range(1, floors):
+		var y := 1.70 + 3.4 + (level - 1) * 3.0
+		var front := 2.82 if level == floors - 1 else 4.42
+		for x in [-3.5, 0.0, 3.5]:
+			_window(lot, Vector3(x, y, front), 0, p, true)
+			_window(lot, Vector3(x, y, -4.42), PI, p)
+		if level != floors - 1:
+			for x in [-3.5, 3.5]: _balcony(lot, Vector3(x, y - .96, 4.45), p)
+	for side in [-1, 1]:
+		for level in floors:
+			var x: float = side * (5.27 if level == floors - 1 else 5.82)
+			var y := 1.70 if level == 0 else 5.10 + (level - 1) * 3.0
+			for z in [-2.5, .8]:
+				_window(lot, Vector3(x, y, z), side * PI * .5, p)
+	# Glazed shop entrance replaces the centre shop window visually.
+	lot.box(p.steel, Vector3(0, 1.45, 4.63), Vector3(1.05, 2.4, .11), "shop door")
+	lot.box(p.glass, Vector3(0, 1.57, 4.70), Vector3(.83, 1.86, .035), "door glass")
+	lot.box(p.frame, Vector3(.34, 1.32, 4.75), Vector3(.04, .35, .04), "door pull")
+	lot.box(p.roof, Vector3(0, 2.83, 5.02), Vector3(7.7, .12, 1.5), "shop canopy")
+	# Low parapet, with open metal rails around the top-floor terrace.
+	_rail(lot, Vector3(0, setback_base + .32, 4.45), 11.6, p)
+	Winter.string(lot,PackedVector3Array([Vector3(-5.65,setback_base+1.36,4.49),Vector3(5.65,setback_base+1.36,4.49)]),floors)
+	for x in [-3.5, 3.5]:
+		_planter(lot, Vector3(x, setback_base + .38, 3.7), Vector2(1.8, .7), p)
+	lot.box(p.steel, Vector3(-3.2, height + .6, -2.0), Vector3(1.1, .6, 1.1), "roof ventilation")
+	lot.box(p.glass, Vector3(2.0, height + .40, -1.5), Vector3(2.5, .15, 2.0), "rooflight")
+
+func _rail(lot: Lot, at: Vector3, width: float, p: Dictionary) -> void:
+	for y in [.18, .62, 1.04]:
+		lot.box(p.steel, at + Vector3(0, y, 0), Vector3(width, .045, .045), "balcony horizontal rail")
+	var count := ceili(width / 1.2)
+	for i in count + 1:
+		lot.box(p.steel, at + Vector3(-width * .5 + i * width / count, .53, 0), Vector3(.045, 1.08, .045), "balcony post")
+
+func _balcony(lot: Lot, at: Vector3, p: Dictionary) -> void:
+	Winter.string(lot,PackedVector3Array([at+Vector3(-1.445,1.10,.10),at+Vector3(-1.445,1.10,1.365),at+Vector3(1.445,1.10,1.365),at+Vector3(1.445,1.10,.10)]),roundi(at.x+at.y))
+	if at.x<0:Winter.wreath(lot,Transform3D(Basis.IDENTITY,at+Vector3(0,.65,1.38)))
+	lot.box(p.stone, at + Vector3(0, 0, .64), Vector3(2.8, .16, 1.45), "balcony slab")
+	_rail(lot, at + Vector3(0, .08, 1.32), 2.8, p)
+	for side in [-1, 1]:
+		for y in [.26, .70, 1.12]:
+			lot.box(p.steel, at + Vector3(side * 1.4, y, .69), Vector3(.045, .045, 1.31), "balcony end rail")
+
+func _planter(lot: Lot, at: Vector3, size: Vector2, p: Dictionary, collide := false) -> void:
+	lot.box(p.wood, at + Vector3(0, .16, 0), Vector3(size.x, .48, size.y), "timber planter")
+	lot.box(p.soil, at + Vector3(0, .414, 0), Vector3(size.x - .14, .035, size.y - .14), "recessed soil")
+	var leaves := SphereMesh.new()
+	leaves.radius = .5
+	leaves.height = 1.0
+	leaves.radial_segments = 8
+	leaves.rings = 3
+	var count := maxi(2, floori(size.x / .36))
+	for i in count:
+		var center := at + Vector3(lerpf(-size.x * .38, size.x * .38, i / float(count - 1)), .53, 0)
+		lot.add(p.leaf, leaves, Transform3D(Basis.IDENTITY.scaled(Vector3(.38, .32, size.y * .64)), center), "planter leaves")
+		lot.add(p.flower, leaves, Transform3D(Basis.IDENTITY.scaled(Vector3(.12, .09, .12)), center + Vector3.UP * .17), "flower")
+	if collide: lot.obstacle(at + Vector3.UP * .28, Vector3(size.x, .8, size.y))
+
+func _bench(lot: Lot, at: Vector3, p: Dictionary, angle := 0.0) -> void:
+	var rotation := Basis(Vector3.UP, angle)
+	for z in [-.16, 0.0, .16]:
+		lot.box(p.wood, at + rotation * Vector3(0, .64, z), Vector3(1.8, .065, .13), "bench seat slat", angle)
+	for y in [.88, 1.04]:
+		lot.box(p.wood, at + rotation * Vector3(0, y, -.21), Vector3(1.8, .12, .065), "bench back slat", angle)
+	for x in [-.65, .65]:
+		lot.box(p.steel, at + rotation * Vector3(x, .38, 0), Vector3(.08, .52, .4), "bench foot", angle)
+		lot.box(p.steel, at + rotation * Vector3(x, .80, -.22), Vector3(.06, .60, .06), "bench upright", angle)
+	lot.obstacle(at + Vector3.UP * .65, Vector3(1.85, 1.0, .65))
+
+func _forecourt(lot: Lot, p: Dictionary) -> void:
+	lot.paths.append(Rect2(-4.3, 4.65, 8.6, 1.2))
+	for side in [-1, 1]:
+		_planter(lot, Vector3(side * 6.9, 0, 2.6), Vector2(1.3, 2.6), p, true)
+		_bench(lot, Vector3(side * 3.0, 0, 7.2), p)
+	# Back gardens stay open around the sides; no enclosing fence across entries.
+	for side in [-1, 1]:
+		_planter(lot, Vector3(side * 3.0, 0, -6.6), Vector2(3.2, 1.2), p, true)
+
+func _rain_garden(lot: Lot, p: Dictionary) -> void:
+	# A planted dry rain garden, with stone rills rather than an unsafe deep pool.
+	lot.paths.append(Rect2(-.9, -7, 1.8, 15))
+	lot.paths.append(Rect2(-7.3, 5.8, 14.6, 1.8))
+	for side in [-1, 1]:
+		var at := Vector3(side * 4.4, 0, -1.0)
+		lot.box(p.stone, at + Vector3(0, .04, 0), Vector3(4.5, .32, 7.0), "rain garden stone bank")
+		lot.box(p.gravel, at + Vector3(0, .22, 0), Vector3(4.2, .07, 6.7), "drainage gravel bed")
+		lot.obstacle(at + Vector3.UP * .15, Vector3(4.5, .5, 7.0))
+		for row in 4:
+			_planter(lot, at + Vector3(0, .15, -2.25 + row * 1.5), Vector2(3.2, .65), p)
+		_bench(lot, Vector3(side * 4.4, 0, 4.6), p)
+	# Four low stepping stones flank the open accessible central path.
+	for row in 4:
+		for side in [-1, 1]:
+			lot.box(p.stone, Vector3(side * 1.4, .25, -4 + row * 2.0), Vector3(.55, .12, .65), "rill stepping stone")
+
+func _pavilion_garden(lot: Lot, p: Dictionary) -> void:
+	# An open-sided timber park shelter. Glazing is on the rear wall, not across access.
+	lot.paths.append(Rect2(-4.6, -3.4, 9.2, 6.8))
+	lot.paths.append(Rect2(-.9, 3.4, 1.8, 4.6))
+	for x in [-3.9, 3.9]:
+		for z in [-2.5, 2.5]:
+			lot.box(p.wood, Vector3(x, 1.72, z), Vector3(.16, 3.05, .16), "pavilion post")
+			lot.obstacle(Vector3(x, 1.72, z), Vector3(.18, 3.1, .18))
+	lot.box(p.roof, Vector3(0, 3.26, 0), Vector3(8.7, .22, 6.1), "pavilion roof")
+	for x in [-3.1, -1.55, 0.0, 1.55, 3.1]:
+		lot.box(p.wood, Vector3(x, 3.1, 0), Vector3(.10, .25, 5.7), "pavilion roof joist")
+	lot.box(p.glass, Vector3(0, 1.60, -2.58), Vector3(7.8, 2.5, .07), "pavilion windscreen")
+	lot.obstacle(Vector3(0, 1.60, -2.58), Vector3(7.8, 2.5, .09))
+	for x in [-3.9, -1.3, 1.3, 3.9]:
+		lot.box(p.wood, Vector3(x, 1.60, -2.63), Vector3(.08, 2.8, .12), "windscreen mullion")
+	_bench(lot, Vector3(-2.2, .26, -.8), p)
+	_bench(lot, Vector3(2.2, .26, -.8), p)
+	for side in [-1, 1]:
+		_planter(lot, Vector3(side * 5.6, 0, 4.7), Vector2(3.0, 1.3), p, true)
+
+func _sign(lot: Lot, source: String, at: Vector3) -> void:
+	var label := Label3D.new()
+	label.name = "Localized infill shop sign"
+	label.text = tr(source)
+	label.set_meta("source", source)
+	label.position = at
+	label.pixel_size = .008
+	label.font_size = 56
+	label.modulate = Color("#f4ebd0")
+	label.outline_modulate = Color("#344647")
+	label.outline_size = 6
+	label.no_depth_test = false
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lot.add_child(label)
+	signs.append(label)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		for label in signs:
+			if is_instance_valid(label): label.text = tr(str(label.get_meta("source")))
+
+func update_lights(night: float) -> void:
+	if night == rendered_night: return
+	rendered_night = night
+	if glass: glass.emission_energy_multiplier = smoothstep(.2, .85, night) * .55
+
+func _tube(lot: Lot, a: Vector3, b: Vector3, radius: float, finish: Material, semantic: String) -> void:
+	var tube := CylinderMesh.new()
+	tube.top_radius = radius
+	tube.bottom_radius = radius
+	tube.height = a.distance_to(b)
+	tube.radial_segments = 10
+	tube.rings = 0
+	lot.add(finish, tube, Transform3D(Basis(Quaternion(Vector3.UP, (b-a).normalized())), (a+b)*.5), semantic)
+
+func _shop_display(lot: Lot, shop: String, p: Dictionary) -> void:
+	lot.paths.append(Rect2(1.7, 8.5, 2.8, 3.8))
+	if shop == "Bean There":
+		var table := Vector3(3.1, 1.03, 10.3)
+		var top := CylinderMesh.new()
+		top.top_radius = .53
+		top.bottom_radius = .53
+		top.height = .07
+		top.radial_segments = 16
+		top.rings = 0
+		lot.add(p.wood, top, Transform3D(Basis.IDENTITY, table), "cafe table top")
+		_tube(lot, table - Vector3.UP*.04, table - Vector3.UP*.72, .07, p.steel, "table pedestal")
+		lot.box(p.steel, Vector3(3.1, .30, 10.3), Vector3(.65, .07, .65), "table foot")
+		lot.obstacle(Vector3(3.1, .65, 10.3), Vector3(1.06, .85, 1.06))
+		for side in [-1, 1]:
+			var chair := Vector3(3.1, 0, 10.3 + side*.94)
+			lot.box(p.wood, chair + Vector3.UP*.72, Vector3(.46, .06, .45), "cafe chair seat")
+			lot.box(p.wood, chair + Vector3(0, 1.02, side*.20), Vector3(.46, .42, .05), "cafe chair back")
+			for x in [-.17, .17]:
+				for z in [-.17, .17]:
+					lot.box(p.steel, chair + Vector3(x, .48, z), Vector3(.035, .46, .035), "cafe chair leg")
+			lot.obstacle(chair + Vector3.UP*.74, Vector3(.50, 1.0, .5))
+	elif shop == "Petal Power":
+		# Three stepped display trays make the florist legible without reading a sign.
+		for step in 3:
+			var at := Vector3(3.1, .25 + step*.22, 9.1 + step*.85)
+			_planter(lot, at, Vector2(2.0, .65), p, true)
+	else:
+		# Two simple complete bicycles, plus a frame support behind them.
+		for z in [9.5, 10.5]: _bicycle(lot, Vector3(3.1, .265, z), p)
+		for x in [2.4, 3.8]:
+			_tube(lot, Vector3(x, .265, 11.6), Vector3(x, 1.2, 11.6), .038, p.steel, "cycle stand post")
+		_tube(lot, Vector3(2.4, 1.2, 11.6), Vector3(3.8, 1.2, 11.6), .038, p.steel, "cycle stand crossbar")
+		lot.obstacle(Vector3(3.1, .9, 10.4), Vector3(2.0, 1.4, 2.7))
+
+func _bicycle(lot: Lot, at: Vector3, p: Dictionary) -> void:
+	var wheel := TorusMesh.new()
+	wheel.inner_radius = .265
+	wheel.outer_radius = .33
+	wheel.rings = 16
+	wheel.ring_segments = 6
+	var rear := at + Vector3(-.65, .33, 0)
+	var front := at + Vector3(.65, .33, 0)
+	for center in [rear, front]:
+		lot.add(p.steel, wheel, Transform3D(Basis(Vector3.RIGHT, PI*.5), center), "bicycle tyre")
+		for spoke in 4:
+			var angle := spoke * PI*.25
+			var radius := Vector3(cos(angle), sin(angle), 0)*.265
+			_tube(lot, center-radius, center+radius, .008, p.frame, "wheel spokes")
+	var crank := at + Vector3(0, .33, 0)
+	var saddle := at + Vector3(-.20, .87, 0)
+	var head := at + Vector3(.45, .90, 0)
+	for pair in [[rear, crank], [rear, saddle], [saddle, crank], [saddle, head], [head, crank], [head, front]]:
+		_tube(lot, pair[0], pair[1], .026, p.roof, "bicycle frame tube")
+	lot.box(p.steel, saddle + Vector3.UP*.07, Vector3(.30, .055, .15), "bicycle saddle")
+	_tube(lot, head, head + Vector3(.04, .14, 0), .025, p.steel, "handlebar stem")
+	_tube(lot, head + Vector3(.04, .14, -.20), head + Vector3(.04, .14, .20), .022, p.steel, "handlebar")
+	_tube(lot, crank + Vector3(0, 0, -.12), crank + Vector3(0, 0, .12), .025, p.steel, "pedal axle")
+
+func _young_tree(lot: Lot, at: Vector3, p: Dictionary, city: Node3D) -> void:
+	# Four young oaks replace the costly mature-tree exports on these new plots.
+	# One shared bark and one alpha-scissored leaf batch per park; no update node.
+	var leaf := SurfaceTool.new()
+	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for pair in [[Vector2(0, 0), Vector3(-.16, -.29, 0)], [Vector2(1, 0), Vector3(.16, -.29, 0)],
+		[Vector2(1, 1), Vector3(.16, .29, 0)], [Vector2(0, 0), Vector3(-.16, -.29, 0)],
+		[Vector2(1, 1), Vector3(.16, .29, 0)], [Vector2(0, 1), Vector3(-.16, .29, 0)]]:
+		leaf.set_normal(Vector3.BACK)
+		leaf.set_uv(pair[0])
+		leaf.set_uv2(pair[0])
+		leaf.add_vertex(pair[1])
+	var blade := leaf.commit()
+	var trunk := CylinderMesh.new()
+	trunk.bottom_radius = .14
+	trunk.top_radius = .065
+	trunk.height = 2.75
+	trunk.radial_segments = 8
+	trunk.rings = 0
+	lot.add(p.young_bark, trunk, Transform3D(Basis.IDENTITY, at + Vector3.UP*1.375), "young oak trunk")
+	for branch in 8:
+		var angle := branch * 2.399963
+		var origin := at + Vector3(0, 1.65 + branch * .09, 0)
+		var tip := at + Vector3(cos(angle)*1.12, 3.05 + .32*sin(branch*1.7), sin(angle)*1.12)
+		_tube(lot, origin, tip, .033, p.young_bark, "young oak branch")
+		for shoot in 4:
+			var azimuth := angle + (shoot - 1.5)*.64
+			var end := tip + Vector3(cos(azimuth)*.48, .54 + .14*shoot, sin(azimuth)*.48)
+			_tube(lot, tip, end, .012, p.young_bark, "young oak twig")
+			for blade_index in 12:
+				var fraction := .16 + blade_index / 11.0 * .84
+				var side := -1.0 if blade_index % 2 == 0 else 1.0
+				var leaf_at := tip.lerp(end, fraction) + Vector3(cos(azimuth + PI*.5)*side*.16, .06, sin(azimuth + PI*.5)*side*.16)
+				var orientation := Basis(Vector3.UP, azimuth + blade_index*.7) * Basis(Vector3.RIGHT, -.65 + blade_index*.13)
+				lot.add(p.young_leaves, blade, Transform3D(orientation, leaf_at), "young oak leaf blade")
+	var ground := lot.to_global(at)
+	city.trunks.append(Vector3(ground.x, .14, ground.z))
+	city.canopy_camera_bounds.append(AABB(ground + Vector3(-1.85, 2.65, -1.85), Vector3(3.7, 2.4, 3.7)))
+
+func _courtyard_homes(lot: Lot, p: Dictionary) -> void:
+	var cladding := material("courtyard timber cladding", "#75867b", .84, "wood")
+	var ochre := material("courtyard ochre timber", "#b29a6f", .84, "wood")
+	for side in [-1, 1]:
+		var center := Vector3(side*4.15, 0, -1.6)
+		var siding: Material = cladding if side < 0 else ochre
+		lot.box(p.stone, center + Vector3.UP*.14, Vector3(5.0, .28, 6.9), "courtyard house foundation")
+		lot.box(siding, center + Vector3.UP*3.1, Vector3(4.8, 5.7, 6.6), "courtyard house shell")
+		# Include the pitched attic in the building envelope.
+		lot.obstacle(center + Vector3.UP*3.825, Vector3(4.8, 7.15, 6.6), true)
+		# Vertical boarding and separate eaves make the small houses read as timber.
+		for column in 13:
+			var x := -2.35 + column*.392
+			for face in [-1, 1]:
+				lot.box(siding, center + Vector3(x, 3.1, face*3.315), Vector3(.045, 5.68, .035), "vertical boarding")
+		var gable := PrismMesh.new()
+		gable.size = Vector3(4.8, 1.3, 6.6)
+		lot.add(siding, gable, Transform3D(Basis.IDENTITY, center + Vector3.UP*6.60), "timber roof gable")
+		var pitch := atan2(1.3, 2.4)
+		for roof_side in [-1, 1]:
+			var pose := Transform3D(Basis(Vector3.BACK, -roof_side*pitch).scaled_local(Vector3(2.93, .13, 7.15)), center + Vector3(roof_side*1.25, 6.60, 0))
+			lot.add(p.roof, lot.unit_box, pose, "pitched metal roof")
+		for y in [1.70, 4.65]:
+			for z in [-2.7, -.1]:
+				for face in [-1, 1]:
+					_window(lot, center + Vector3(face*2.42, y, z), face*PI*.5, p)
+			_window(lot, center + Vector3(0, y, -3.32), PI, p, true)
+		_window(lot, center + Vector3(1.1, 1.70, 3.32), 0, p)
+		for x in [-1.10, 1.10]: _window(lot, center + Vector3(x, 4.65, 3.32), 0, p)
+		var door := center + Vector3(-.85, 1.45, 3.40)
+		lot.box(p.steel, door, Vector3(1.0, 2.4, .10), "courtyard entrance door")
+		lot.box(p.glass, door + Vector3(0, .21, .075), Vector3(.78, 1.50, .035), "courtyard door glazing")
+		lot.box(p.frame, door + Vector3(.31, -.10, .12), Vector3(.04, .30, .04), "courtyard door handle")
+		lot.box(p.roof, center + Vector3(-.85, 2.82, 3.70), Vector3(1.5, .10, 1.0), "courtyard entrance canopy")
+		# Follow the outer edge of the pitched roof and the canopy lip.
+		Winter.string(lot, PackedVector3Array([
+			center + Vector3(-2.50, 5.92, 3.60),
+			center + Vector3(0, 7.27, 3.60),
+			center + Vector3(2.50, 5.92, 3.60),
+		]), 1 if side < 0 else 0)
+		Winter.string(lot, PackedVector3Array([
+			center + Vector3(-1.59, 2.84, 4.22),
+			center + Vector3(-.11, 2.84, 4.22),
+		]), 0)
+		# Hang each star in one pane, clear of the vertical mullion.
+		Winter.star(lot, Transform3D(Basis.IDENTITY, center + Vector3(side * 1.41, 5.12, 3.51)), .22)
+		Winter.star(lot, Transform3D(Basis(Vector3.UP, PI), center + Vector3(-side * .54, 2.10, -3.51)), .28)
+		lot.decks.append(Rect2(side*4.15-2.5, 1.75, 5.0, 4.9))
+		_bench(lot, Vector3(side*4.15, .26, 5.5), p)
+		_planter(lot, Vector3(side*6.9, 0, 7.6), Vector2(2.0, 1.1), p, true)
+		_planter(lot, Vector3(side*4.15, 0, -6.5), Vector2(3.2, 1.2), p, true)
+	# Shared route branches onto both private terraces; its centre stays open.
+	lot.paths.append(Rect2(-.9, 3.8, 1.8, 4.2))
+	lot.paths.append(Rect2(-1.65, 3.8, .75, 1.4))
+	lot.paths.append(Rect2(.9, 3.8, .75, 1.4))
+	# A slatted pergola over the left terrace, without a solid roof or extra light.
+	for x in [-6.25, -2.05]:
+		for z in [2.4, 6.1]:
+			lot.box(p.wood, Vector3(x, 1.64, z), Vector3(.12, 2.75, .12), "courtyard pergola post")
+			lot.obstacle(Vector3(x, 1.64, z), Vector3(.14, 2.75, .14))
+	for z in [2.4, 6.1]:
+		lot.box(p.wood, Vector3(-4.15, 3.0, z), Vector3(4.55, .20, .12), "pergola crossbeam")
+	for index in 9:
+		lot.box(p.wood, Vector3(-6.3+index*.5375, 3.11, 4.25), Vector3(.075, .14, 4.15), "pergola roof slat")
+
+func _gap_garden(lot: Lot, p: Dictionary, reading: bool) -> void:
+	# Existing tree centre is (0,5). Route is offset beyond its trunk/low branches.
+	lot.paths.append(Rect2(1.7, -7.5, 1.6, 15.5))
+	lot.paths.append(Rect2(-3.1, -6.8, 4.8, 1.5))
+	var accent := material("reading garden blue" if reading else "herb garden clay", "#467780" if reading else "#9e7564", .8, "wood")
+	for row in 3:
+		_planter(lot, Vector3(-2.2, 0, -.5+row*3.6), Vector2(1.25, 2.0), p, true)
+	_bench(lot, Vector3(-.6, 0, -4.5), p)
+	for x in [-2.8, 1.15]:
+		for z in [-7.3, -3.2]:
+			lot.box(p.wood, Vector3(x, 1.60, z), Vector3(.10, 2.7, .10), "garden pergola post")
+			lot.obstacle(Vector3(x, 1.60, z), Vector3(.12, 2.7, .12))
+	for z in [-7.3, -3.2]:
+		lot.box(p.wood, Vector3(-.825, 2.96, z), Vector3(4.2, .16, .12), "garden pergola beam")
+	for slat in 8:
+		lot.box(p.wood, Vector3(-2.85+slat*.58, 3.06, -5.25), Vector3(.07, .13, 4.4), "garden pergola slat")
+	if reading:
+		# Weatherproof book-swap cabinet; spines are colours rather than literal text.
+		var cabinet := Vector3(-2.3, 1.22, -2.0)
+		lot.box(accent, cabinet, Vector3(1.10, 1.2, .40), "book cabinet back")
+		for side in [-1, 1]:
+			lot.box(p.frame, cabinet + Vector3(side*.54, 0, .16), Vector3(.07, 1.25, .48), "book cabinet side")
+		for shelf in [-.58, 0.0, .58]:
+			lot.box(p.wood, cabinet + Vector3(0, shelf, .16), Vector3(1.12, .06, .48), "book shelf")
+		for shelf in [-.53, .05]:
+			for book in 8:
+				lot.box(p.flower if book%3==0 else p.roof if book%3==1 else p.wood,
+					cabinet + Vector3(-.43+book*.123, shelf+.20, .38), Vector3(.085, .34+.03*(book%3), .13), "book spine")
+		lot.box(p.roof, cabinet + Vector3(0, .66, .16), Vector3(1.32, .09, .64), "book cabinet rain cap")
+		for x in [-.38, .38]:
+			lot.box(p.steel, Vector3(cabinet.x+x, .51, cabinet.z), Vector3(.06, .98, .15), "book cabinet leg")
+		lot.obstacle(Vector3(cabinet.x, 1.0, cabinet.z+.1), Vector3(1.32, 1.9, .64))
+	else:
+		# A shared potting bench with lower storage and small clay seedling pots.
+		var bench := Vector3(-.7, .99, -1.7)
+		lot.box(p.wood, bench, Vector3(2.0, .10, .7), "potting bench top")
+		lot.box(p.wood, bench + Vector3(0, -.50, 0), Vector3(1.88, .07, .64), "potting bench lower shelf")
+		for x in [-.86, .86]:
+			for z in [-.23, .23]:
+				lot.box(p.steel, bench + Vector3(x, -.36, z), Vector3(.05, .72, .05), "potting bench leg")
+		for pot in 5:
+			var shape := CylinderMesh.new()
+			shape.bottom_radius = .07
+			shape.top_radius = .10
+			shape.height = .17
+			shape.radial_segments = 10
+			shape.rings = 0
+			lot.add(accent, shape, Transform3D(Basis.IDENTITY, bench+Vector3(-.65+pot*.32,.145,0)), "seedling pot")
+		lot.obstacle(bench - Vector3.UP*.10, Vector3(2.0, 1.2, .7))

@@ -9,6 +9,7 @@ RATE = 24000
 AUDIO = Path(__file__).resolve().parents[1] / "audio"
 # Each voice has its own tuning, overtone balance, attack and sustain.
 VOICES = {
+    "articulated_dumper": ((178, 224), (.58,.27,.11,.04), .070,.62),
     "doctor_suv": ((415, 518), (.64, .25, .11), .028, .48),
     "monster": ((140,190),(.44,.29,.17,.10),.080,.72),
     "vintage_car": ((300,),(.25,.30,.25,.15,.05),.055,.62),

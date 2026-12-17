@@ -4,10 +4,15 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
+	check_surface_bounds()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
+	if "--quay-fittings-candidate" in OS.get_cmdline_user_args():
+		for berth:Dictionary in game.south_moored_vessels:
+			assert(preload("res://scripts/quay_fixed_fittings.gd").fit(berth.boat)>20)
+		print("QUAY_FIXED_CANDIDATE enabled only for this scenario")
 	game._start_game()
 	game.set_process(false)
 	game.traffic_data.clear()
@@ -381,3 +386,23 @@ func verify() -> void:
 		assert(game.launch_foam.can_process() and game.ferry_foam.can_process())
 	print("Boat wakes scale with speed, travel after the boat stops, and lift ferries, moored boats and buoys.")
 	game._finish_quit(false)
+
+func check_surface_bounds() -> void:
+	var waves := preload("res://scripts/boat_wakes.gd").new()
+	assert(not waves.surface_bounds().has_area())
+	var hits := 0
+	var skipped := 0
+	for course: Vector2 in [Vector2.ZERO, Vector2.UP, Vector2.LEFT, Vector2(.3, .4), Vector2(-.8, .6)]:
+		for age: float in [0.0, .7, 3.2, 7.99]:
+			waves.packets = PackedVector4Array([Vector4(68, 72, age, -.29)])
+			waves.courses = PackedVector2Array([course])
+			var bounds := waves.surface_bounds()
+			for x in range(-65, 66):
+				for z in range(-65, 66):
+					var point := Vector3(68 + x, 0, 72 + z)
+					var expected := waves.surface(point)
+					assert(waves.bounded_surface(point, bounds) == expected)
+					hits += int(expected != Vector3.ZERO)
+					skipped += int(not bounds.has_point(Vector2(point.x, point.z)))
+	assert(hits > 0 and skipped > 0)
+	print("Wake bounds matched 343220 surface samples, nonzero ", hits, ", skipped ", skipped)

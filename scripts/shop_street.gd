@@ -1185,8 +1185,23 @@ func _sweet_shop(x: float) -> void:
 	gumdrop.height=.60
 	gumdrop.radial_segments=8
 	gumdrop.rings=1
+	# Keep every piece and its tint, reducing only the subdivisions at distance.
+	var far_ball := bonbon.duplicate() as SphereMesh
+	far_ball.radial_segments = 5
+	far_ball.rings = 2
+	var far_ring := ring.duplicate() as TorusMesh
+	far_ring.rings = 6
+	far_ring.ring_segments = 4
+	var far_drop := gumdrop.duplicate() as CylinderMesh
+	far_drop.radial_segments = 5
+	far_drop.rings = 0
 	for i in 3:
-		_stamp_meshes(["Fruit bonbons","Sour rings","Gumdrops"][i],[bonbon,ring,gumdrop][i],shapes[i],colors[i])
+		var title: String = ["Fruit bonbons","Sour rings","Gumdrops"][i]
+		var close := _stamp_meshes(title,[bonbon,ring,gumdrop][i],shapes[i],colors[i])
+		var distant := _stamp_meshes("Distant " + title,[far_ball,far_ring,far_drop][i],shapes[i],colors[i])
+		distant.visibility_range_begin = 32.0
+		distant.visibility_range_begin_margin = 2.0
+		close.visibility_parent = close.get_path_to(distant)
 	var pick_and_mix := _lettering("PICK AND MIX",Vector3(x-.85,2.63,49.24),.0155,Color("#b44364"))
 	pick_and_mix.font = shop_sign_font
 	get_parent()._size_world_sign(pick_and_mix, 5.5)
@@ -1202,6 +1217,8 @@ func _sweet_shop(x: float) -> void:
 func _candy_bank(origin: Vector3, columns: int, tiers: int, shapes: Array[Array], colors: Array[PackedColorArray]) -> void:
 	var white := Color("#f3efe4")
 	var charcoal := Color("#43474a")
+	var dividers: Array[Transform3D] = []
+	var tickets: Array[Transform3D] = []
 	var pitch := .70
 	var width := columns*pitch
 	var depth := tiers*.39+.18
@@ -1220,7 +1237,7 @@ func _candy_bank(origin: Vector3, columns: int, tiers: int, shapes: Array[Array]
 		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part("Clear acrylic top edge",Vector3(origin.x,height+.21,z-.122),Vector3(width,.014,.021),Color("#d6e6e0"))
 		for k in columns+1:
-			part("Bin divider",Vector3(origin.x+(k-.5*columns)*pitch,height+.12,z+.095),Vector3(.026,.25,.44),white)
+			dividers.append(Transform3D(Basis.IDENTITY, Vector3(origin.x+(k-.5*columns)*pitch,height+.12,z+.095)))
 		for column in columns:
 			var cx := origin.x+(column-.5*(columns-1))*pitch
 			var flavour := posmod(column+3*tier+roundi(origin.x),8)
@@ -1245,31 +1262,44 @@ func _candy_bank(origin: Vector3, columns: int, tiers: int, shapes: Array[Array]
 				var orientation := Basis.from_euler(Vector3(.66*sin(phase),phase,.58*cos(phase)))
 				shapes[style].append(Transform3D(orientation*Basis.from_scale(size),pos))
 				colors[style].append(tint.lightened(.14 if i%4==0 else 0.0))
-			part("Flavour ticket",Vector3(cx,height-.032,z-.166),Vector3(.30,.065,.012),charcoal)
+			tickets.append(Transform3D(Basis.IDENTITY, Vector3(cx,height-.032,z-.166)))
 			var flavours := ["Raspberry","Lemon","Apple","Liquorice","Vanilla","Strawberry","Orange","Grape"]
 			var ticket := _lettering(flavours[flavour],Vector3(cx,height-.032,z-.174),.00135,Color.WHITE)
 			get_parent()._size_world_sign(ticket,.28)
 			ticket.visibility_range_end = 5.0
 			get_parent()._size_world_sign(ticket,.28)
 
-func _stamp_meshes(label_text: String, mesh: Mesh, poses: Array, colors: PackedColorArray) -> void:
+	# Keep each cabinet independently culled. Localized labels remain separate.
+	_counter_boxes("Bin dividers", Vector3(.026,.25,.44), dividers, white)
+	_counter_boxes("Flavour tickets", Vector3(.30,.065,.012), tickets, charcoal)
+
+func _counter_boxes(title: String, size: Vector3, poses: Array[Transform3D], tint: Color) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = get_parent()._material(tint)
+	_stamp_meshes(title, box, poses, PackedColorArray())
+
+func _stamp_meshes(label_text: String, mesh: Mesh, poses: Array, colors: PackedColorArray) -> MultiMeshInstance3D:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = true
+	batch.use_colors = not colors.is_empty()
 	batch.mesh = mesh
 	batch.instance_count = poses.size()
 	for i in poses.size():
 		batch.set_instance_transform(i,poses[i])
-		batch.set_instance_color(i,colors[i])
+		if batch.use_colors:
+			batch.set_instance_color(i,colors[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.name = label_text
 	instance.multimesh = batch
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.vertex_color_is_srgb = true
-	finish.roughness = .70
-	instance.material_override = finish
+	if batch.use_colors:
+		var finish := StandardMaterial3D.new()
+		finish.vertex_color_use_as_albedo = true
+		finish.vertex_color_is_srgb = true
+		finish.roughness = .70
+		instance.material_override = finish
 	add_child(instance)
+	return instance
 
 func _shop_light(pos: Vector3, hue: Color, power: float) -> OmniLight3D:
 	var light := OmniLight3D.new()

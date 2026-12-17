@@ -3388,3 +3388,22 @@ msgstr "Tallenna 30 sekunnin suorituskykyloki"
 #. Single-line vehicle type on the heavy recovery truck body.
 msgid "Heavy recovery truck"
 msgstr "Raskas hinausauto"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Bean There"
+msgstr "Papukahvila"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Petal Power"
+msgstr "Kukkavoimaa"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Spoke & Joke"
+msgstr "Pinna & Pilke"
+
+#. Fictional vehicle model designation.
+msgid "Volva AX40"
+msgstr "Volva AX40"

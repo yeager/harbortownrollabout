@@ -224,6 +224,8 @@ func _cylinder(label: String, at: Vector3, bottom: float, top: float, height: fl
 	shape.top_radius = top
 	shape.height = height
 	shape.radial_segments = 36
+	# Straight walls need no length subdivisions; preserve tapered profiles.
+	if bottom == top:shape.rings = 0
 	var part := MeshInstance3D.new()
 	part.name = label
 	part.position = at

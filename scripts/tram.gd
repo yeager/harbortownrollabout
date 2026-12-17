@@ -1528,7 +1528,10 @@ func _street_users(parked_bounds: Array[AABB]) -> Array[AABB]:
 		users.append(AABB(world.ambulance.position-Vector3(ext.x,.2,ext.y),Vector3(ext.x*2,3,ext.y*2)))
 	users.append_array(parked_bounds)
 	for person in world.walker_data:
-		var point: Vector3 = person.actor.position
+		var actor: Node3D = person.actor
+		if not actor.is_visible_in_tree():
+			continue
+		var point := actor.position
 		users.append(AABB(point-Vector3(.32,.2,.32),Vector3(.64,2,.64)))
 	return users
 
@@ -1542,12 +1545,15 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		player_bounds.append(AABB(world.ambulance.position - Vector3(reach.x, .2, reach.y),
 			Vector3(reach.x * 2, 3, reach.y * 2)))
 	var traffic_bounds: Array[AABB] = []
-	var visible_traffic_bounds: Array[AABB] = []
 	for traffic in world.traffic_data:
-		var bounds: AABB = world._traffic_bounds(traffic)
-		traffic_bounds.append(bounds)
 		if traffic.actor.is_visible_in_tree():
-			visible_traffic_bounds.append(bounds)
+			traffic_bounds.append(world._traffic_bounds(traffic))
+	# Distance culling hides only the model. An inactive actor must also
+	# leave junction queues, car-following calculations and collision tests.
+	var active_cars: Array[Dictionary] = []
+	for car in road_cars:
+		if car.actor.is_visible_in_tree():
+			active_cars.append(car)
 	var sweep_obstacles := users.duplicate()
 	if not users_include_player_and_parking:
 		sweep_obstacles.append_array(player_bounds)
@@ -1563,29 +1569,32 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 				occupied_crossings.append(platform_crossing_lanes[index])
 				break
 	var street_length := street_axis.get_baked_length()
-	for car in road_cars:
+	for car in active_cars:
 		var actor: Node3D = car.actor
 		var travel := int(car.direction)
 		var turn: float = world._traffic_turn_intent(street_axis, car.offset, travel, actor.basis.x, 11.0)
 		car.turn_signals.advance(turn, delta, world.calm_mode or world.steady_player_lights)
 		var clearance: float = world.street_signals.red_clearance(actor.position,-actor.basis.z,car.length)
-		var in_junction: bool = world.street_signals.vehicle_in_junction(world._traffic_bounds(car))
-		clearance = minf(clearance, world._emergency_yield(car, responding, in_junction))
+		if responding.is_empty():
+			car.yield_target = 0.0
+		else:
+			var in_junction: bool = world.street_signals.vehicle_in_junction(world._traffic_bounds(car))
+			clearance = minf(clearance, world._emergency_yield(car, responding, in_junction))
 		world._move_traffic_yield(car, delta, parked_bounds)
 		var yield_offset := float(car.get("yield_offset", 0.0))
 		# Do not stop halfway round a bend: a long responding vehicle still needs
 		# room to straighten before it can pass the pulled-over car.
-		var approach_pose := _carriageway_pose(float(car.offset) - travel * (float(car.length) + 9.0), travel)
-		var near_bend := actor.basis.z.dot(approach_pose.basis.z) < .995
-		if yield_offset > .001 and not near_bend:
-			clearance = minf(clearance, 0.0)
+		if yield_offset > .001:
+			var approach_pose := _carriageway_pose(float(car.offset) - travel * (float(car.length) + 9.0), travel)
+			if actor.basis.z.dot(approach_pose.basis.z) >= .995:
+				clearance = minf(clearance, 0.0)
 		if world.street_signals.has_junction_approach(actor.position):
 			if junction_vehicles.is_empty():
 				junction_vehicles.append_array(player_bounds)
 				junction_vehicles.append_array(traffic_bounds)
 				junction_vehicles.append_array(parked_bounds)
 			var exits := junction_vehicles.duplicate()
-			for other in road_cars:
+			for other in active_cars:
 				if other.actor != actor:
 					exits.append(other.actor.transform * AABB(Vector3(-.94, -.3, -float(other.length)),
 						Vector3(1.88, 2.4, 2.0 * float(other.length))))
@@ -1596,7 +1605,7 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 				continue
 			var gap := fposmod((crossing.x-float(car.offset))*travel,street_length) - float(car.length) - .8
 			clearance = minf(clearance,maxf(0,gap))
-		for other in road_cars:
+		for other in active_cars:
 			if other.actor == actor or other.direction != car.direction:
 				continue
 			var spacing := fposmod((float(other.offset)-float(car.offset))*travel,street_length)
@@ -1629,7 +1638,7 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		if actor.transform != next:
 			actor.transform = next
 		car.offset = fposmod(next_offset,street_length)
-	return visible_traffic_bounds
+	return traffic_bounds
 
 func signal_extents(return_direction := false) -> Vector2:
 	if not (long_return_bogies if return_direction else long_main_bogies).is_empty():
@@ -1784,7 +1793,7 @@ func car_bounds(exclude: Node3D = null, rail_bodies: Array[AABB] = []) -> Array[
 	var bodies := rail_bounds() if rail_bodies.is_empty() else rail_bodies.duplicate()
 	for item in road_cars:
 		var car: Node3D = item.actor
-		if car == exclude:
+		if car == exclude or not car.is_visible_in_tree():
 			continue
 		var half_length := float(item.length)
 		var half_width := float(item.width)

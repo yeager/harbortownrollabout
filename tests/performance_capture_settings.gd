@@ -25,7 +25,51 @@ func run() -> void:
 	assert(game.performance_capture.rows.is_empty())
 	game._toggle_pause()
 	assert(not game.paused)
-	for i in 24:
+	for i in 12:
+		await process_frame
+	var capture = game.performance_capture
+	# Force a real scale adjustment before the next capture callback.
+	var quality = game.graphics_quality
+	quality.select("adaptive_resolution", 1)
+	quality.select("render_scale", 85)
+	Engine.max_fps = 60
+	var initial_count: int = quality.adaptive_change_count
+	for i in 120:
+		quality.update_adaptive_resolution(root, .025, true, 130)
+	assert(quality.adaptive_change_count == initial_count + 1)
+	var expected_row: int = capture.rows.size() + 2
+	await process_frame
+	assert(capture.adaptive_events.is_empty())
+	await process_frame
+	assert(capture.adaptive_events.size() == 1)
+	var event_prefix := "# Adaptive graphics at data row %d | Count %d -> %d | Scale 0.75" % [
+		expected_row, initial_count, initial_count + 1]
+	for action in ["quit", "pause", "focus"]:
+		game.graphics_quality.sample_adaptive_frame(root, true, 1000000)
+		game.graphics_quality.sample_adaptive_frame(root, true, 1500000)
+		assert(capture.previous_tick > 0)
+		var total: int = capture.sampled_usec
+		var count: int = capture.rows.size()
+		match action:
+			"quit":
+				game._request_quit()
+				game._cancel_quit()
+			"pause":
+				game._toggle_pause()
+				game._toggle_pause()
+			"focus":
+				game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+				assert(game.paused)
+				game._toggle_pause()
+		if capture.previous_tick != 0 or game.graphics_quality.last_frame_usec != -1:
+			printerr("Frame timing spans interruption ", action)
+			game._finish_quit(false, 1)
+			return
+		await process_frame
+		assert(capture.sampled_usec == total and capture.rows.size() == count)
+		await process_frame
+		assert(capture.rows.size() == count + 1)
+	for i in 12:
 		await process_frame
 	game.performance_capture.queue_free()
 	await process_frame
@@ -34,12 +78,18 @@ func run() -> void:
 	assert(file != null)
 	var content := file.get_as_text()
 	assert(content.contains("# Game version:") and content.contains("frame_ms,render_cpu_ms"))
+	assert(content.contains("# Focused stalls:"))
+	assert(content.contains("# Focused frame budget:"))
+	assert(content.count(event_prefix) == 1)
+	var labels := preload("res://scripts/performance_capture.gd").CSV_HEADER.split(",")
 	assert(content.contains("# Processor:") and content.contains("Logical processors: %d" % OS.get_processor_count()))
 	assert(content.contains("# System:") and content.contains("Architecture: " + Engine.get_architecture_name()))
 	assert(content.contains("# Engine build:") and content.contains(Engine.get_version_info().get("hash", "Unknown")))
 	assert(content.contains("# Graphics memory: starting bytes textures="))
+	assert(content.contains("approximately one-second window") and content.contains("not CPU utilization"))
 	assert(content.contains("shutdown bytes textures=") and content.contains("not driver residency"))
 	var columns := 0
+	var engine_peak_column := -1
 	var samples := 0
 	var drew := false
 	for line in content.split("\n", false):
@@ -48,13 +98,19 @@ func run() -> void:
 		var fields := line.split(",")
 		if fields[0] == "frame_ms":
 			assert(fields[-1] == "render_server_span_ms")
+			engine_peak_column = fields.find("engine_process_peak_ms")
+			assert(engine_peak_column >= 0)
 			columns = fields.size()
 			continue
 		assert(fields.size() == columns and fields[-1].is_valid_float())
+		assert(fields[engine_peak_column].is_valid_float() and fields[engine_peak_column].to_float() >= 0.0)
 		assert(fields[1].is_valid_float() and fields[2].is_valid_float())
 		assert(fields[1].to_float() >= 0.0 and fields[2].to_float() >= 0.0)
 		drew = drew or fields[-1].to_float() > 0.0
 		samples += 1
+		if samples == expected_row:
+			assert(fields[labels.find("scale_3d")] == "0.75")
+			assert(fields[labels.find("adaptive_changes_total")].to_int() == initial_count + 1)
 	assert(samples > 0)
 	if DisplayServer.get_name() != "headless":
 		assert(drew)

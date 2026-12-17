@@ -3407,3 +3407,22 @@ msgstr "Enregistrer un journal de performances de 30 secondes"
 #. Single-line vehicle type on the heavy recovery truck body.
 msgid "Heavy recovery truck"
 msgstr "Dépanneuse poids lourds"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Bean There"
+msgstr "Le coin de la tasse"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Petal Power"
+msgstr "La force des fleurs"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Spoke & Joke"
+msgstr "Rayon de sourire"
+
+#. Fictional vehicle model designation.
+msgid "Volva AX40"
+msgstr "Volva AX40"

@@ -1,4 +1,5 @@
 extends SceneTree
+var output_dir := "res://.cache/vehicle-audio"
 func _initialize():
  if DisplayServer.get_name()=="headless":
   printerr("Blue-spill render test requires a display.")
@@ -16,7 +17,11 @@ func blue_level(image:Image,p:Vector2)->Vector2:
    value+=Vector2(c.b,c.r)
  return value/81.0
 func run():
- DirAccess.make_dir_recursive_absolute("res://.cache/vehicle-audio")
+ for arg in OS.get_cmdline_user_args():
+  if arg.begins_with("--output-dir="):
+   output_dir=arg.trim_prefix("--output-dir=")
+   assert(output_dir.is_absolute_path())
+ assert(DirAccess.make_dir_recursive_absolute(output_dir)==OK)
  var game=load("res://main.tscn").instantiate()
  root.add_child(game)
  game.set_process(false)
@@ -65,7 +70,7 @@ func run():
     await RenderingServer.frame_post_draw
    var frame=root.get_texture().get_image()
    if state==0: print("RENDER SIZE ",frame.get_size()," logical ",root.get_visible_rect().size," probe ",probes.back())
-   frame.save_png("res://.cache/vehicle-audio/blue-final-%s-%s.png" % [index,state])
+   frame.save_png(output_dir.path_join("blue-final-%s-%s.png" % [index,state]))
    var gain:=Vector2.ZERO
    for i in probes.size():
     var level=blue_level(frame,probes[i])
@@ -79,7 +84,7 @@ func run():
     assert(gain.x>gain.y*2.0,"Blue spill must increase blue more than red")
    print("BLUE PROBE ",index," state ",state," gain ",gain)
    report.append({"vehicle":index,"state":state,"blue_gain":gain.x,"red_gain":gain.y})
- FileAccess.open("res://.cache/vehicle-audio/blue-final-probes.json",FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
+ FileAccess.open(output_dir.path_join("blue-final-probes.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
  print("PASS: five emergency vehicles cast pulsing blue light on a nearby neutral wall in the city")
  game._finish_quit(false)
 
@@ -108,7 +113,7 @@ func verify_police_boat(game: Node3D) -> bool:
    await process_frame
    await RenderingServer.frame_post_draw
   var frame := root.get_texture().get_image()
-  frame.save_png("res://.cache/vehicle-audio/blue-boat-%d.png" % state)
+  frame.save_png(output_dir.path_join("blue-boat-%d.png" % state))
   var level := blue_level(frame, probe)
   if state == 0:
    baseline = level
@@ -164,7 +169,7 @@ func verify_emergency_traffic(game: Node3D) -> bool:
     await process_frame
     await RenderingServer.frame_post_draw
    var frame := root.get_texture().get_image()
-   frame.save_png("res://.cache/vehicle-audio/blue-traffic-%d-%d.png" % [index, roundi(phase * 100)])
+   frame.save_png(output_dir.path_join("blue-traffic-%d-%d.png" % [index, roundi(phase * 100)]))
    var level := blue_level(frame, probe)
    if phase == .45:
     baseline = level

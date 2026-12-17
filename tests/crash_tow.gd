@@ -115,6 +115,23 @@ func check_crash_tow() -> void:
 	car.rotation.y = -PI * .5
 	car.position = Vector3(-200, game._surface_height(-200, 2.35), 2.35)
 	var blocked_rear := car.to_global(Vector3(0, 0, 12))
+	# Use the same approach as the solid barrier trial, but with only a
+	# delivered container behind the car. It is not in the static road grid.
+	game.container_jobs.restore_checkpoint(game, "done")
+	game.container_jobs.cargo.global_position = blocked_rear
+	game._show_crash_tow_truck()
+	if not is_instance_valid(game.crash_tow_truck) or car.to_local(game.crash_tow_truck.position).z >= 0.0:
+		printerr("A delivered container must divert the tow truck to the opposite lane")
+		quit(1)
+		return
+	game._reset_crash_tow()
+	game.container_jobs.reset()
+	game._show_crash_tow_truck()
+	if not is_instance_valid(game.crash_tow_truck) or car.to_local(game.crash_tow_truck.position).z <= 0.0:
+		printerr("Removing the container must reopen the rear approach")
+		quit(1)
+		return
+	game._reset_crash_tow()
 	game.roadside_solids.append(AABB(blocked_rear - Vector3.ONE, Vector3.ONE * 2))
 	game._start_crash_tow()
 	game._advance_crash_tow(3.1)

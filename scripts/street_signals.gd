@@ -9,8 +9,10 @@ var breakable_masts: Array[Dictionary] = []
 var breakable_furniture: Array[Dictionary] = []
 var standing_support_counts: Dictionary[AABB, int] = {}
 var standing_support_sizes := Vector2i(-1, -1)
+var strike_candidates: Dictionary[Rect2i, Array] = {}
 var strike_index_sizes := Vector2i(-1, -1)
 var strike_fixtures: Array[Dictionary] = []
+var strike_supports: Array[Array] = []
 var strike_grid: Dictionary[Vector2i, Array] = {}
 var phase := -1
 # Boulevard and tram share a phase. Crossing traffic and pedestrians each have
@@ -509,15 +511,29 @@ func _strike_slots(nearby: AABB) -> Array:
 	if sizes != strike_index_sizes:
 		strike_fixtures = breakable_masts + breakable_furniture
 		var footprints: Array[AABB] = []
+		strike_supports.clear()
 		for fixture in strike_fixtures:
 			var footprint: AABB = fixture.bounds
-			for support: AABB in fixture.get("supports", [footprint]):
+			var parts: Array = fixture.get("supports", [footprint])
+			strike_supports.append(parts)
+			for support: AABB in parts:
 				footprint = footprint.merge(support)
 			footprints.append(footprint)
 		strike_grid = world._build_walking_obstacle_grid(footprints, 0.0)
+		strike_candidates.clear()
 		strike_index_sizes = sizes
+	# Only cache grid membership. Broken state and precise bounds change independently.
+	if nearby.size.x <= 0 or nearby.size.z <= 0:
+		return range(strike_fixtures.size())
+	var cells: Rect2i = world._walking_obstacle_cells(nearby, 0.0)
+	if strike_candidates.has(cells):
+		return strike_candidates[cells]
+	if strike_candidates.size() >= 512:
+		strike_candidates.clear()
 	var area := Rect2(Vector2(nearby.position.x, nearby.position.z), Vector2(nearby.size.x, nearby.size.z))
-	return world._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
+	var result: Array = world._obstacle_slots_in_area(area, strike_grid, strike_fixtures.size(), strike_fixtures.size())
+	strike_candidates[cells] = result
+	return result
 
 
 func standing_supports_near(area: AABB) -> Array[AABB]:
@@ -526,7 +542,7 @@ func standing_supports_near(area: AABB) -> Array[AABB]:
 		var fixture: Dictionary = strike_fixtures[index]
 		if fixture.get("broken", false):
 			continue
-		for support: AABB in fixture.get("supports", [fixture.bounds]):
+		for support: AABB in strike_supports[index]:
 			if area.intersects(support):
 				supports.append(support)
 	return supports
@@ -548,7 +564,7 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 		var head := strike_fixtures[index]
 		if head.get("broken", false):
 			continue
-		var supports: Array = head.get("supports", [head.bounds])
+		var supports: Array = strike_supports[index]
 		var contact := false
 		for bounds: AABB in supports:
 			if not nearby.intersects(bounds):
@@ -1171,14 +1187,26 @@ func _enters_crosswalk(from: Vector3, to: Vector3, center: Vector3, axis: Vector
 	var intersection := from.lerp(to,to_curb/inward)
 	return absf((intersection-center).dot(axis.cross(Vector3.UP))) <= 1.45
 
+# Store center and crossing direction as adjacent entries. Tram phases and
+# blocked entries stay fixed during a single pedestrian update.
+func closed_tram_crosswalks() -> PackedVector3Array:
+	var closed := PackedVector3Array()
+	for c in tram_crossings:
+		if not _walk_green(c):
+			closed.append(c.center + c.tangent * ZEBRA_OFFSET)
+			closed.append(c.across)
+	return closed
+
 func pedestrian_may_enter(from: Vector3, to: Vector3) -> bool:
+	return pedestrian_step_clear(from, to, closed_tram_crosswalks())
+
+func pedestrian_step_clear(from: Vector3, to: Vector3, closed: PackedVector3Array) -> bool:
 	for zebra in street_crosswalks:
 		if _enters_crosswalk(from,to,zebra.center,zebra.axis,zebra.curb_distance) and not _street_walk_green(zebra):
 			return false
-	for c in tram_crossings:
-		if _walk_green(c): continue
-		var center: Vector3 = c.center + c.tangent * ZEBRA_OFFSET
-		if _enters_crosswalk(from,to,center,c.across,8.7): return false
+	for i in range(0, closed.size(), 2):
+		if _enters_crosswalk(from, to, closed[i], closed[i + 1], 8.7):
+			return false
 	return true
 
 func red_clearance(pos: Vector3, heading: Vector3, half_length: float, red_only := false, signals_only := false, ignore_signal := false) -> float:

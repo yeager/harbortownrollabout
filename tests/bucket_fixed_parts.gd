@@ -1,0 +1,33 @@
+extends SceneTree
+const Fixture=preload('res://tools/carrier_cab_review.gd').Fixture
+func _initialize() -> void:verify.call_deferred()
+func verify() -> void:
+	var fixture:=Fixture.new();root.add_child(fixture)
+	var builder:=preload('res://environment/work_vehicle_yard.gd').new();builder.city=fixture;fixture.add_child(builder)
+	var model:=Node3D.new();fixture.add_child(model);builder.build_lift_truck(model)
+	for label in ['Carrier fixed cab and running gear','Carrier fixed cockpit trim']:
+		var group:=model.get_node(label) as MeshInstance3D
+		assert(group.layers==1 and group.mesh.has_meta('native_group_lods'))
+		assert(group.get_meta('source_surfaces_replaced')>20)
+		var count:=0
+		for surface in group.mesh.get_meta('native_group_lods'):count+=surface['lods'].size()
+		assert(count>0)
+	var protected_meshes:=0
+	for part:MeshInstance3D in model.find_children('*','MeshInstance3D',true,false):
+		var moving:=false;var cursor:Node=part
+		while cursor!=model:
+			var label:=String(cursor.name)
+			if cursor.has_meta('moving_instrument') or label=='Work truck steering wheel' or label=='Lift turret' or label.begins_with('Front steering knuckle') or label.begins_with('Wheel axle') or label.begins_with('Outrigger'):moving=true
+			cursor=cursor.get_parent()
+		var label:=String(part.name)
+		var optical:=label.begins_with('Mirror glass') or label.begins_with('Headlamp projector') or label.begins_with('Front amber indicator') or label.begins_with('Clear headlamp cover')
+		if moving or optical:
+			assert(part.layers==1,'A moving or illuminated part was absorbed into a fixed assembly')
+			protected_meshes+=1
+	assert(protected_meshes>80)
+	print('PASS bucket fixed LODs and ',protected_meshes,' separate moving/optical meshes')
+	model.free()
+	for property in builder.get_property_list():
+		var value=builder.get(property.name)
+		if value is Node and is_instance_valid(value) and value!=builder and value.get_parent()==null:value.free()
+	fixture.free();quit()

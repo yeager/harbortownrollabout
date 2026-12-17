@@ -34,6 +34,30 @@ func update(delta: float, launch: Vector2, launch_strength: float, ferry: Vector
 		courses.append(ferry_course)
 		ferry_cooldown = INTERVAL
 
+# Bound the whole packet set once per update. A V-shaped wake reaches at
+# most one span aft and five band widths beyond its outer crest. The two
+# projection axes are perpendicular, with the same length as the course.
+func surface_bounds() -> Rect2:
+	var bounds := Rect2()
+	for i in packets.size():
+		var packet := packets[i]
+		var age := packet.z
+		var radius := age * PROPAGATION + 3.0
+		var course := courses[i] if i < courses.size() else Vector2.ZERO
+		if not course.is_zero_approx():
+			var span := 2.0 + age * 2.7
+			var across := .355 * span + age * 1.2 + 5.0 * (.20 + age * .065)
+			radius = Vector2(span, across).length() / course.length()
+		var extent := Vector2.ONE * (radius + .01)
+		var area := Rect2(Vector2(packet.x, packet.y) - extent, extent * 2.0)
+		bounds = area if i == 0 else bounds.merge(area)
+	return bounds
+
+func bounded_surface(point: Vector3, bounds: Rect2, ignore_source := 0) -> Vector3:
+	if not bounds.has_point(Vector2(point.x, point.z)):
+		return Vector3.ZERO
+	return surface(point, ignore_source)
+
 func surface(point: Vector3, ignore_source := 0) -> Vector3:
 	var result := Vector3.ZERO
 	for index in packets.size():

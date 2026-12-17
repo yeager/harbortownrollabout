@@ -1,4 +1,5 @@
 extends Node3D
+const Winter := preload("res://environment/winter_facade_lights.gd")
 
 # All measurements are local metres. Front faces +Z; the ground footprint is 14 × 10 m.
 var batches := {}
@@ -120,6 +121,9 @@ func build(floors: int, atlas: bool, facade: Color, night_glass: Material) -> vo
 				var at := Vector3(2.74*bay,1.56+level*2.8,0)
 				var glass: Material = night_glass if posmod(level*7+bay+front,4)==0 else pane
 				_window(at,wood,stone,glass,not atlas and level==1)
+				if posmod(level*11+bay*3+front+(1 if atlas else 0),4)==0:
+					var facade_pose:=Transform3D(Basis(Vector3.UP,PI if front<0 else 0.0),offset)
+					Winter.star(self,facade_pose*Transform3D(Basis.IDENTITY,at+Vector3(-.29,.53,.174)),.19)
 		_box(stone,Vector3(0,1.23,0),Vector3(1.76,2.56,.18))
 		_box(door,Vector3(0,1.19,.11),Vector3(1.42,2.38,.10))
 		for side in [-1,1]:

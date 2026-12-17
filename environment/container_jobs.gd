@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Yard := preload("res://environment/work_vehicle_yard.gd")
+const BLOCKED := preload("res://environment/hooklift_jobs.gd").BLOCKED
 const TITLE := "Take a container job"
 const COLLECT := "Drive to the container pickup bay"
 const DELIVER := "Drive to the container delivery bay"
@@ -24,6 +25,7 @@ var stage := Stage.OFF
 var cargo: Node3D
 var locked_model: Node3D
 var elapsed := 0.0
+var waiting_for_clearance := false
 var truck_start := Transform3D.IDENTITY
 var roller_contact := INF
 
@@ -44,6 +46,8 @@ func action_label() -> String:
 	return LOAD if stage == Stage.PICKUP else UNLOAD
 
 func instruction() -> String:
+	if waiting_for_clearance:
+		return BLOCKED
 	match stage:
 		Stage.PICKUP: return COLLECT
 		Stage.LOADING: return LOAD
@@ -58,11 +62,21 @@ func on_ground() -> bool:
 func ground_bounds() -> AABB:
 	return AABB(cargo.global_position + Vector3(-1.22, -1.0, -2.96), Vector3(2.44, 2.96, 5.79))
 
-func mount_on(truck: Node3D) -> void:
+func sync_carrier(game) -> void:
+	var parked: Node3D = game.parked_cars[game.CONTAINER_TRUCK]
+	var carrier: Node3D = parked if game.walker.visible else game.ambulance
+	mount_on(game, carrier)
+
+func mount_on(game, truck: Node3D) -> void:
 	if not is_instance_valid(cargo):
 		return
-	if cargo.get_parent() != truck:
-		cargo.reparent(truck, false)
+	# UI refreshes revisit the same carrier. The player truck node can
+	# outlive its model, so validate the lock owner before reusing it.
+	if cargo.get_parent() == truck:
+		if is_instance_valid(locked_model) and truck.is_ancestor_of(locked_model):
+			return
+	else:
+		game._transfer_cargo(cargo, truck)
 		cargo.position = MOUNT
 		cargo.rotation = Vector3.ZERO
 	var lock := truck.find_child("Transport lock pivot 1", true, false)
@@ -83,6 +97,7 @@ func reset() -> void:
 		cargo.queue_free()
 	cargo = null
 	stage = Stage.OFF
+	waiting_for_clearance = false
 	elapsed = 0
 	roller_contact = INF
 
@@ -103,16 +118,49 @@ func restore_checkpoint(game, saved_stage: String) -> void:
 		_: return
 	cargo = game.work_vehicle_yard.build_rolloff_container(game, Color("#b54e35"))
 	if stage == Stage.DELIVERY:
-		mount_on(game.parked_cars[game.CONTAINER_TRUCK] if game.walker.visible else game.ambulance)
+		sync_carrier(game)
 	else:
 		cargo.position = target() + GROUND
 
+
+func _area_clear(game) -> bool:
+	# Both bays face -Z. Include the cab and the rear of the grounded box.
+	var rear := GROUND.z + 2.83 + .25
+	var bay := AABB(target() + Vector3(-1.5, -.1, -4.7), Vector3(3.0, 5.0, rear + 4.7))
+	# Exclude this job's own grounded cargo from both clearance checks.
+	if not moving() and not game._loading_site_clear(bay):
+		return false
+	if not game._loading_area_clear(bay, false):
+		return false
+	var start: Transform3D = game.ambulance.transform
+	var aligned := Transform3D(Basis.IDENTITY, target())
+	if start.is_equal_approx(aligned):
+		return true
+	# Cover the remaining automatic turn separately. Extending the entire
+	# bay sideways would block traffic alongside the rear rollers.
+	var body := AABB(Vector3(-1.5, -.1, -4.7), Vector3(3, 5, 9.4))
+	var sweep := aligned * body
+	var angle := start.basis.get_rotation_quaternion().get_angle()
+	var steps := maxi(1, ceili(angle / deg_to_rad(15)))
+	for i in steps:
+		sweep = sweep.merge(start.interpolate_with(aligned, float(i) / steps) * body)
+	# At a 5 m corner radius a 15 degree arc deviates < 4.3 cm from its chord.
+	sweep = sweep.grow(.05)
+	if not moving() and not game._loading_site_clear(sweep):
+		return false
+	return game._loading_area_clear(sweep, false)
 
 func use(game) -> void:
 	if not active():
 		restore_checkpoint(game, "pickup")
 		game._save_checkpoint()
 	elif ready(game):
+		if not _area_clear(game):
+			game.message = BLOCKED
+			game.message_timer = 3.0
+			return
+		if game.message == BLOCKED:
+			game.message_timer = 0.0
 		truck_start = game.ambulance.transform
 		elapsed = 0
 		roller_contact = INF
@@ -120,12 +168,17 @@ func use(game) -> void:
 		game._release_mouse_pedals()
 
 func advance(game, delta: float) -> void:
+	if not moving():
+		return
+	game.speed = 0.0
+	waiting_for_clearance = not _area_clear(game)
+	if waiting_for_clearance:
+		return
 	elapsed += delta
 	var loading := stage == Stage.LOADING
 	var truck: Node3D = game.ambulance
 	var aligned := Transform3D(Basis.IDENTITY, target())
 	truck.transform = truck_start.interpolate_with(aligned, smoothstep(0.0, ALIGN_TIME, elapsed))
-	game.speed = 0.0
 	if elapsed < ALIGN_TIME:
 		return
 	if cargo.get_parent() != truck:

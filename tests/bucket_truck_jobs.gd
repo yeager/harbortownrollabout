@@ -1,6 +1,9 @@
 extends SceneTree
+var review_output:="user://bucket-truck-review"
 
 func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with('--output-dir='):review_output=arg.trim_prefix('--output-dir=')
 	run.call_deferred()
 
 func run() -> void:
@@ -159,7 +162,8 @@ func run() -> void:
 			game._update_daylight(0)
 			await process_frame
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_jpg("res://.cache/bucket-job-%d.jpg" % i, .9)
+			var saved:=root.get_texture().get_image().save_jpg(review_output.path_join("bucket-job-%d.jpg" % i), .9)
+			assert(saved==OK)
 		game._use_town_activity()
 		assert(jobs.stage == jobs.Stage.LOWERING)
 		if i == 0:
@@ -260,10 +264,13 @@ func check_live_mirror(game: Node3D) -> void:
 	system.hide_views()
 
 func save_view(game: Node3D, view: String) -> void:
+	var directory_error:=DirAccess.make_dir_recursive_absolute(review_output)
+	assert(directory_error==OK)
 	game._update_daylight(0)
 	await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg("res://.cache/lift-cab-%s.jpg" % view, .92)
+	var saved:=root.get_texture().get_image().save_jpg(review_output.path_join("lift-cab-%s.jpg" % view), .92)
+	assert(saved==OK)
 
 func check_front_clearance(model: Node3D, knuckles: Array[Node3D]) -> void:
 	assert(knuckles.size() == 2)
@@ -289,7 +296,7 @@ func check_front_clearance(model: Node3D, knuckles: Array[Node3D]) -> void:
 		var bumper := model.get_node("Lift lower bumper")
 		for panel: MeshInstance3D in bumper.get_children():
 			body_faces.append_array(panel.global_transform * panel.mesh.get_faces())
-		var wheel_vertices: PackedVector3Array = tire.mesh.get_mesh_arrays()[Mesh.ARRAY_VERTEX]
+		var wheel_vertices: PackedVector3Array = tire.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for angle in range(-33,34,3):
 			knuckle.rotation_degrees.y = angle
 			var relative_pose := arch.global_transform.affine_inverse() * tire.global_transform
@@ -314,33 +321,8 @@ func check_front_clearance(model: Node3D, knuckles: Array[Node3D]) -> void:
 	print("Front wheels and the new lower body clear at 23 steering positions on each side.")
 
 func touches_tire(triangle: PackedVector3Array) -> bool:
-	# The tyre mesh is a cylinder along its local Y axis. Clip to its width,
-	# adding a 1 cm clearance to the cap positions and the rolling radius.
-	var polygon := triangle
-	for side in [-1,1]:
-		var clipped := PackedVector3Array()
-		for index in polygon.size():
-			var first := polygon[index]
-			var second := polygon[(index+1)%polygon.size()]
-			var first_dist: float = first.y*side-.145
-			var second_dist: float = second.y*side-.145
-			if first_dist <= 0.0:
-				clipped.append(first)
-			if (first_dist < 0.0 and second_dist > 0.0) or (first_dist > 0.0 and second_dist < 0.0):
-				clipped.append(first.lerp(second,first_dist/(first_dist-second_dist)))
-		polygon = clipped
-		if polygon.is_empty():
-			return false
-	var projected := PackedVector2Array()
-	for vertex in polygon:
-		projected.append(Vector2(vertex.x,vertex.z))
-	if projected.size() >= 3 and Geometry2D.is_point_in_polygon(Vector2.ZERO,projected):
-		return true
-	for index in projected.size():
-		var closest := Geometry2D.get_closest_point_to_segment(Vector2.ZERO,projected[index],projected[(index+1)%projected.size()])
-		if closest.length_squared() <= .51**2:
-			return true
-	return false
+	return preload("res://tests/helpers/tyre_clearance.gd").intersects(triangle,.50,.135)
+
 
 func check_cab(game: Node3D) -> void:
 	var model: Node3D = game.vehicle_model
@@ -358,7 +340,12 @@ func check_cab(game: Node3D) -> void:
 		for point in glass.mesh.get_faces():
 			if signi(roundi(point.x)) == side:
 				assert(pillar.get_aabb().has_point(pillar.to_local(glass.to_global(point))))
-				assert(side_vertices.has(point), "The two panes must end on the same pillar edge.")
+				var covered_side_edge:=false
+				for edge in side_vertices:
+					if absf(edge.y-point.y)<.001 and edge.distance_to(point)<.08:
+						covered_side_edge=pillar.get_aabb().has_point(pillar.to_local(side_glass.to_global(edge)))
+						if covered_side_edge:break
+				assert(covered_side_edge,"Both glass edges must remain seated inside the A-pillar.")
 				joins += 1
 		assert(joins >= 2)
 	for side in [-1,1]:

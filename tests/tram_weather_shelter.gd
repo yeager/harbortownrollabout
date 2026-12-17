@@ -110,5 +110,49 @@ func verify() -> void:
 					return
 			print("Rendered active precipitation: sheltered=", protected, " collision volumes=", shelters.size())
 
+	if "--pause-resume-check" in OS.get_cmdline_user_args():
+		assert(DisplayServer.get_name()!="headless")
+		var path:=""
+		for argument in OS.get_cmdline_user_args():
+			if argument.begins_with("--image="):path=argument.trim_prefix("--image=")
+		assert(path.is_absolute_path())
+		game._toggle_pause();assert(game.paused)
+		await drain_weather_frames(16)
+		var paused_a:=precipitation_bounds(game)
+		await drain_weather_frames(16)
+		var paused_b:=precipitation_bounds(game)
+		assert(paused_a==paused_b,"Paused GPU weather must hold its bounds after readback settling")
+		Engine.time_scale=0
+		await drain_weather_frames(16)
+		assert(precipitation_bounds(game)==paused_b)
+		game._toggle_pause();assert(not game.paused)
+		for emitter:GPUParticles3D in [game.weather.rain_particles,game.weather.snow_particles]:
+			assert(emitter.speed_scale==1)
+			emitter.request_particles_process(.5)
+		await drain_weather_frames(16)
+		var explicit_frozen:=precipitation_bounds(game)
+		assert(explicit_frozen!=paused_b,"Explicit GPU steps under zero world delta must actually advance precipitation")
+		Engine.time_scale=1
+		await drain_weather_frames(32)
+		var resumed:=precipitation_bounds(game)
+		assert(resumed!=explicit_frozen)
+		assert(root.get_texture().get_image().save_png(path.get_basename()+"-resumed.png")==OK)
+		var records:={"paused_a":str(paused_a),"paused_b":str(paused_b),"explicit_zero_delta":str(explicit_frozen),"resumed":str(resumed),"world_time_scale":Engine.time_scale,"scope":"Actual game emitters and pause setter; readback held after16frames, explicit.5s GPU processing under global zero delta, then normal resume; no FPS evidence"}
+		FileAccess.open(path.get_basename()+"-pause.json",FileAccess.WRITE).store_string(JSON.stringify(records,"  "))
+		print("PASS: actual game rain/snow hold on pause, remain finite under explicit zero-delta processing, and resume")
 	print("PASS: both full-length trains protect their saloons, articulated passages and driver's eye while retaining outdoor rain and snow.")
 	game._finish_quit(false)
+
+func drain_weather_frames(count:int) -> void:
+	for frame in count:
+		await process_frame
+		await RenderingServer.frame_post_draw
+
+func precipitation_bounds(game:Node3D) -> Array[AABB]:
+	var result:Array[AABB]=[]
+	for emitter:GPUParticles3D in [game.weather.rain_particles,game.weather.snow_particles]:
+		var bounds:=emitter.capture_aabb()
+		assert(bounds.position.is_finite() and bounds.size.is_finite(),"Reject non-finite actual weather GPU bounds")
+		assert(bounds.size.x>10 and bounds.size.z>10 and bounds.size.y>.5,"Precipitation must have actual populated spatial bounds")
+		result.append(bounds)
+	return result

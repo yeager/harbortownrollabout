@@ -1,7 +1,24 @@
 extends SceneTree
 ## Pass --render-thread safe or --render-thread separate before --script to compare submission threading.
+## Use the same --render-times choice in both runs. Timer samples are collected on the rendering thread.
 ## Pass --rendering-method before --script to select the renderer. The benchmark opens a 960 × 600 window.
+## Add --no-radio to exclude song/cover resource variation from controlled comparisons.
 ## Use a fresh XDG_DATA_HOME so saved game preferences do not influence the run.
+## Add --box-inventory with --draw-detail for local same-size and material candidates.
+## Add --full-displays to --display-route to reproduce the original police displays without distance limits.
+## Add --repeat-minibus to --display-route to freeze at the first reveal and repeat layer transitions.
+## Use --display-route with --drive --performance-settings --frames=240 for the police yard approach.
+## Add --display-times to --display-detail to time eight alternating blocks after the screenshot checks.
+## Add --display-detail to --draw-breakdown with --performance-settings to restore each distant police display.
+## Add --import-detail to --draw-breakdown to isolate imported scenery by source file.
+## Add --draw-detail to --draw-breakdown to split world and player geometry by mesh type.
+## Add --pickup-open to --pickup-cells for elevated ABBA samples and user:// images.
+## Add --pickup-cells to --parking-breakdown to test spatial batches at the last stop.
+## Add --parking-controls to compare full mesh detail and bypass occlusion in the last frozen view.
+## Use --parking-breakdown with --experimental-parked-batching for three frozen views instead of timings.
+## Use --draw-breakdown to stop at 25% of the route and isolate geometry groups instead of recording timings.
+## Add --update-phases to include instrumented game update durations in the CSV.
+## Add --canal-bridge for the eastbound bridge with eight seconds of ferry wake history.
 ## Add --construction-site for the avenue along the construction yard.
 ## Pass Godot --fixed-fps 60 before --script to compare the same simulated duration.
 ## The reported frame times always use the wall clock.
@@ -13,6 +30,8 @@ extends SceneTree
 ## Use --long-view to extend the camera range.
 ## Use --near-lamp-shadows to cut off lamp shadows at 12 m while leaving the lights on.
 ## Use --no-streetlamp-beams to suppress streetlamp illumination while retaining the emissive lenses.
+## --restore-cabinet-shadows restores the player ambulance fittings for matched drives.
+## Use --single-shadow-map with --near-sun-shadows to measure a single orthographic shadow map.
 ## Use --no-sun-shadows to isolate directional shadow cost.
 ## Use --near-sun-shadows, --short-sun-shadows or --full-sun-shadows to force a 12 m, 24 m or 45 m range.
 ## Explicit sun shadow settings suspend adaptive graphics for the measurement.
@@ -23,6 +42,8 @@ extends SceneTree
 ## Use --no-msaa to disable 3D MSAA for the benchmark.
 ## Use --scale-3d-75 or --scale-3d-50 to set the 3D resolution per axis with bilinear scaling.
 ## Use --performance-settings to apply the in-game graphics preset.
+## Use --adaptive-graphics to explicitly enable adaptation even on fresh Linux profiles.
+## Combine with --view-130 to use the starting range of a new Windows profile.
 ## Add --no-adaptive-graphics to hold the preset resolution, shadows and view distance fixed.
 ## Add --default-model-detail to let adaptive graphics manage model detail after applying the preset.
 ## Add --full-parked-shadows to keep parked shadows at full range after applying the preset.
@@ -30,6 +51,7 @@ extends SceneTree
 ## Use --sky-transition to change the sky reflection uniforms along the route.
 ## Add --full-sky-reflections to compare 256 px sky reflections with the 128 px preset.
 ## Use --quality-sky to compare processing each sky reflection update in one frame.
+## Use --vehicle=N to select a zero-based garage index before starting the game.
 ## Use --daylight for dry midday on the same route. The default is evening rain.
 ## Use --sunset for a dry transition from daylight to night during the measured frames.
 ## Use --dry-night for fixed dry nighttime on the same route; add --warning-lights to enable the player vehicle's blue lights without turning on the siren.
@@ -69,6 +91,9 @@ extends SceneTree
 ## Use --vsync to enable vertical sync for the sample. The benchmark defaults to off.
 ## Use --render-times to sample the root viewport CPU and GPU render timers.
 ## Add --engine-times for engine process/physics/navigation snapshots and pre/post draw wall time.
+## Add --warm-equipment to reproduce the Compatibility splash material pass.
+## Add --update-scheduler alongside --draw-scheduler to sample game._process separately.
+## Add --draw-scheduler with --engine-times and --csv on Linux for per-draw thread and host counters.
 ## In the pinned engine, process monitors report per-window maxima, updated about once a second.
 ## These snapshots and the render span are not disjoint additive frame phases.
 ## With --csv, these timers and the cumulative pipeline counters are appended in sampling order.
@@ -79,6 +104,7 @@ extends SceneTree
 ## In driving mode, the CSV records the actual positions reached by the player vehicle.
 ## Compare runs with the same frame count, since it also changes the simulated drive time.
 ## The window_focused CSV column is 1 only when the measurement interval retained focus.
+## Each measured interval must include one completed draw, even without --require-focus.
 ## Use --require-focus to reject a run with any unfocused samples.
 ## Use --max-frame-ms=NUMBER to reject a run above a caller-selected frame time.
 ## Both checks preserve the CSV and summary before returning a nonzero exit code.
@@ -86,6 +112,28 @@ extends SceneTree
 ## Add --warm-sunset with --warm-route and --sunset to render the lighting transition during warmup.
 
 var focus_lost_in_interval := false
+
+# Nested timers overlap the parent update phases. Keep their CSV prefix distinct.
+class RouteProbe extends "res://tools/update_phase_profile.gd".PhaseProbe:
+	var nested_times := {}
+	func begin() -> void:
+		nested_times.clear()
+		super.begin()
+	func record_pickup(part: String, start_usec: int) -> void:
+		var elapsed := Time.get_ticks_usec() - start_usec
+		var key := "pickup_%s_ms" % part
+		nested_times[key] = nested_times.get(key, 0.0) + elapsed / 1000.0
+	func record_star_dispatch(prepare_usec: int, dispatch_usec: int, encode_usec: int) -> void:
+		# Encoding is a subset of preparation.
+		nested_times["save_star_encode_ms"] = nested_times.get("save_star_encode_ms", 0.0) + encode_usec / 1000.0
+		nested_times["save_star_prepare_ms"] = nested_times.get("save_star_prepare_ms", 0.0) + prepare_usec / 1000.0
+		nested_times["save_star_dispatch_ms"] = nested_times.get("save_star_dispatch_ms", 0.0) + dispatch_usec / 1000.0
+	func record_save(source: String, prepare_usec: int, pending_usec: int, rename_usec: int) -> void:
+		var parts := {"prepare": prepare_usec, "write": pending_usec + rename_usec,
+			"pending": pending_usec, "rename": rename_usec}
+		for part in parts:
+			var key := "save_%s_%s_ms" % [source, part]
+			nested_times[key] = nested_times.get(key, 0.0) + float(parts[part]) / 1000.0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -101,6 +149,30 @@ func run() -> void:
 		quit(2)
 		return
 	var options := OS.get_cmdline_user_args()
+	var scheduler := preload("res://tools/draw_scheduler.gd").new() if "--draw-scheduler" in options else null
+	var scheduler_rows: Array[PackedStringArray] = []
+	if scheduler and ("--engine-times" not in options or not scheduler.available()):
+		printerr("Draw scheduler sampling requires --engine-times and Linux per-thread and I/O pressure counters.")
+		quit(2)
+		return
+	var update_scheduler := preload("res://tools/draw_scheduler.gd").new() if "--update-scheduler" in options else null
+	var update_rows: Array[PackedStringArray] = []
+	if update_scheduler and not scheduler:
+		printerr("Update scheduler sampling requires --draw-scheduler.")
+		quit(2)
+		return
+	var shadow_override_count := 0
+	for flag in ["--no-sun-shadows", "--near-sun-shadows", "--short-sun-shadows", "--full-sun-shadows"]:
+		shadow_override_count += int(flag in options)
+	var force_adaptive := "--adaptive-graphics" in options
+	if force_adaptive and ("--no-adaptive-graphics" in options or shadow_override_count or "--view-80" in options):
+		printerr("Adaptive graphics requires a supported view range and no fixed shadow or adaptation override.")
+		quit(2)
+		return
+	if shadow_override_count > 1:
+		printerr("Select only one directional shadow override.")
+		quit(2)
+		return
 	if "--building-occluders" in options and "--no-building-occluders" in options:
 		printerr("Select only one building occlusion override.")
 		quit(2)
@@ -110,8 +182,8 @@ func run() -> void:
 		quit(2)
 		return
 	var drive := "--drive" in options
-	if int("--bakery" in options) + int("--depot" in options) + int("--warehouse" in options) + int("--shopping-center" in options) + int("--construction-site" in options) > 1:
-		printerr("Select one route: --bakery, --depot, --warehouse, --shopping-center or --construction-site.")
+	if int("--bakery" in options) + int("--depot" in options) + int("--warehouse" in options) + int("--shopping-center" in options) + int("--construction-site" in options) + int("--canal-bridge" in options) > 1:
+		printerr("Select one route: --bakery, --depot, --warehouse, --shopping-center, --construction-site or --canal-bridge.")
 		quit(2)
 		return
 	if "--private-warehouse-materials" in options and not "--warehouse" in options:
@@ -212,12 +284,36 @@ func run() -> void:
 	print("Render callback thread | main ", OS.get_main_thread_id(), " | rendering ", render_thread_identity[0],
 		" | separate ", render_thread_identity[0] != 0 and render_thread_identity[0] != OS.get_main_thread_id())
 	seed(74)
+	_print_host_pressure("before_scene")
 	var scene_started := Time.get_ticks_usec()
 	var game = load("res://main.tscn").instantiate()
 	game.traffic_occupant_random.seed = 74
 	root.add_child(game)
 	var city_ready := Time.get_ticks_usec()
+	var requested_vehicle := -1
+	for option in options:
+		if option.begins_with("--vehicle="):
+			var value := option.trim_prefix("--vehicle=")
+			if not value.is_valid_int() or value.to_int() < 0 or value.to_int() >= game.parked_cars.size():
+				printerr("Invalid garage index ", value)
+				game._finish_quit(false, 2)
+				return
+			requested_vehicle = value.to_int()
+			game._on_vehicle_selected(requested_vehicle)
+	var exclude_radio := "--no-radio" in options
+	if exclude_radio:
+		game.restoring_radio = true
 	game._start_game()
+	if exclude_radio:
+		game.radio_enabled = false
+		game.restoring_radio = false
+		game._sync_radio()
+		assert(game.radio.stream == null, "Excluded radio must not load a song")
+	if requested_vehicle >= 0 and game.vehicle_index != requested_vehicle:
+		printerr("Vehicle selection failed")
+		game._finish_quit(false, 2)
+		return
+	print("Route vehicle | ", game.vehicle_index, " | ", game.VEHICLE_NAMES_ALL[game.vehicle_index])
 	var play_started := Time.get_ticks_usec()
 	var runtime_parked_batches := 0
 	for car: Node3D in game.parked_cars:
@@ -335,6 +431,17 @@ func run() -> void:
 		game.camera.far = 80.0 if "--view-80" in options else 100.0
 	elif "--short-view" in options:
 		game.camera.far = 160.0
+	if force_adaptive:
+		if not game.graphics_quality.supports("adaptive_resolution"):
+			printerr("This renderer configuration does not support adaptive graphics.")
+			game._finish_quit(false, 2)
+			return
+		# A camera-only override would jump back to the profile range on the first change.
+		if not game.long_view_distance:
+			game.graphics_quality.select("view_range", roundi(game.camera.far))
+		game.graphics_quality.select("adaptive_resolution", 1)
+	print("Adaptive graphics enabled ", game.graphics_quality.adaptive_enabled(),
+		" | configured range ", game._configured_view_distance())
 	var traffic_beams := "--no-traffic-beams" not in options
 	var traffic_beam_count: int = game.traffic_headlights.size()
 	var short_beams := "--near-traffic-beams" in options
@@ -378,9 +485,31 @@ func run() -> void:
 			break
 	if forced_sun_range >= 0.0:
 		game.graphics_quality.select("adaptive_resolution", 0)
+		if forced_sun_range == 0.0:
+			# Normal day/night updates must preserve this benchmark choice.
+			game.graphics_quality.select("sun_shadows", 0)
 		game.city_sun.shadow_enabled = forced_sun_range > 0.0
 		if forced_sun_range > 0.0:
 			game.city_sun.directional_shadow_max_distance = forced_sun_range
+	if "--restore-cabinet-shadows" in options:
+		var restored_fittings := 0
+		for part in game.vehicle_model.get_node("Ambulans | Pickup 9310").get_children():
+			if part is MeshInstance3D and part.layers == 1 and part.visible \
+					and String(part.name).get_slice(".", 0).get_slice("_", 0) in preload("res://scripts/ambulance_trim_batch.gd").HARDWARE \
+					and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				restored_fittings += 1
+		print("Restored player ambulance shadows ", restored_fittings)
+		if restored_fittings != 42:
+			game._finish_quit(false, 2)
+			return
+	if "--single-shadow-map" in options:
+		if "--near-sun-shadows" not in options:
+			printerr("Single shadow map comparison requires --near-sun-shadows")
+			game._finish_quit(false, 2)
+			return
+		game.city_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	print("Directional shadow mode ", game.city_sun.directional_shadow_mode)
 	var short_parking_view := "--short-parking-view" in options
 	var whole_parking_view := "--whole-parking-view" in options
 	if "--game-parking-view" in options:
@@ -543,6 +672,34 @@ func run() -> void:
 	var depot := "--depot" in options
 	var route_name := "Bakery junction drive" if bakery else "Station drive"
 	var midpoint: float = -12.0 if bakery else game.STATION_DROP.x
+	var display_route := "--display-route" in options
+	var display_masks := PackedInt32Array()
+	var repeat_minibus := "--repeat-minibus" in options
+	var minibus_layers := {}
+	if repeat_minibus and (not display_route or "--full-displays" in options):
+		printerr("--repeat-minibus needs the limited --display-route")
+		quit(2)
+		return
+	var display_models: Array = game.parked_displays.duplicate()
+	var full_displays := "--full-displays" in options
+	if full_displays:
+		if not display_route or not parked_limit:
+			printerr("--full-displays requires --display-route with a parking limit")
+			quit(2)
+			return
+		var shadow_limit: bool = game.limit_parked_vehicle_shadows
+		game.limit_parked_vehicle_view = false
+		game.limit_parked_vehicle_shadows = false
+		game._update_parked_render_distance()
+		game._update_parked_shadow_distance()
+		game.parked_displays.clear()
+		game.limit_parked_vehicle_view = true
+		game.limit_parked_vehicle_shadows = shadow_limit
+		game._update_parked_render_distance()
+		game._update_parked_shadow_distance()
+	if display_route:
+		route_name = "Police yard approach"
+		midpoint = -95.0
 	var lane_z := 2.35
 	if depot:
 		route_name = "Motor pool drive"
@@ -562,6 +719,15 @@ func run() -> void:
 		route_name = "Construction site avenue drive"
 		midpoint = game.construction_site.position.x
 		lane_z = game.tram.SOUTH + game.tram.LANE_OFFSET
+	if "--canal-bridge" in options:
+		route_name = "Canal bridge drive"
+		midpoint = 68.0
+		game.boat_wakes.clear()
+		game.wave_time = 8.0
+		game.ferry_delay = 0.0
+		for i in 480:
+			game._update_moorings(1.0 / 60.0)
+		assert(game.boat_wakes.packets.size() >= 10)
 	game.ambulance.rotation.y = -PI/2
 	var times := PackedFloat64Array()
 	var route_positions := PackedVector2Array()
@@ -577,28 +743,43 @@ func run() -> void:
 	var nearby_shadows := {}
 	var largest_disabled := 0
 	var traffic_trajectory := PackedVector3Array()
+	var phase_rows: Array[Dictionary] = []
+	var phase_names := {}
+	var nested_names := {}
+	var probe := RouteProbe.new() if "--update-phases" in options else null
+	game.update_phase_probe = probe
 	var simulation_times := PackedFloat64Array()
 	var measure_engine_times := "--engine-times" in options
 	var engine_samples := PackedVector4Array()
 	var render_setup_samples := PackedFloat64Array()
+	var prior_readback_samples := PackedFloat64Array()
+	var prior_readback_ms := 0.0
+	var preparation_samples := PackedFloat64Array()
+	var frame_wait_samples := PackedFloat64Array()
 	var latest_draw_span_ms := [0.0]
 	if measure_engine_times:
 		var draw_start_usec := [0]
-		RenderingServer.frame_pre_draw.connect(func(): draw_start_usec[0] = Time.get_ticks_usec())
+		RenderingServer.frame_pre_draw.connect(func():
+			if scheduler: scheduler.begin()
+			draw_start_usec[0] = Time.get_ticks_usec())
 		RenderingServer.frame_post_draw.connect(func():
-			latest_draw_span_ms[0] = (Time.get_ticks_usec() - draw_start_usec[0]) / 1000.0)
+			latest_draw_span_ms[0] = (Time.get_ticks_usec() - draw_start_usec[0]) / 1000.0
+			if scheduler: scheduler.finish())
 	var measure_render_times := "--render-times" in options
 	var viewport_rid := root.get_viewport_rid()
-	var render_cpu_times := PackedFloat64Array()
-	var render_gpu_times := PackedFloat64Array()
+	var render_samples := preload("res://scripts/render_time_samples.gd").new()
 	var pipeline_samples: Array[PackedStringArray] = []
 	if measure_render_times:
-		RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+		render_samples.begin(viewport_rid)
 	var warmup_frames := mini(60, ceili(sample_frames * .25))
 	var sky_transition := "--sky-transition" in options
 	var sky: Sky = game.city_env.sky
 	var quality_sky := "--quality-sky" in options
+	var trace_frames := "--trace-route-frames" in options
 	var warm_route := "--warm-route" in options
+	if "--warm-equipment" in options:
+		preload("res://scripts/equipment_warmup.gd").schedule(root, game)
+		await RenderingServer.frame_post_draw
 	if warm_route:
 		var warmup_start := Time.get_ticks_usec()
 		var slowest_warmup_ms := 0.0
@@ -638,11 +819,20 @@ func run() -> void:
 	var darkness_samples := PackedFloat32Array()
 	var drive_start := Vector2.ZERO
 	root.focus_exited.connect(func() -> void: focus_lost_in_interval = true)
+	# Compositors may suspend rendering while process_frame keeps running.
+	# In that case even nonzero geometry counters can be from the last draw.
+	var completed_draws := [0]
+	RenderingServer.frame_post_draw.connect(func(): completed_draws[0] += 1)
+	var previous_draw_count := 0
 	var focused_at_previous_sample := root.has_focus()
+	print("Route clock | begin_unix_usec ", int(Time.get_unix_time_from_system() * 1000000.0))
 	print("Starting route | display: ", DisplayServer.get_name(), " | refresh: ",
 		DisplayServer.screen_get_refresh_rate(root.current_screen), " Hz | VSync mode: ",
 		DisplayServer.window_get_vsync_mode(), " | window focused: ", focused_at_previous_sample)
 	for frame in range(-warmup_frames, sample_frames + 1):
+		var preparation_start := Time.get_ticks_usec()
+		if trace_frames:
+			print("Route frame | ", frame)
 		# A compositor focus change may pause the game while this script owns the clock.
 		if game.paused:
 			game._toggle_pause()
@@ -660,8 +850,32 @@ func run() -> void:
 				game.mouse_steering = .12
 			elif frame >= 30 and frame < 59:
 				game.mouse_steering = -.12
+		if update_scheduler and frame > 0:
+			update_scheduler.begin()
 		var simulation_start := Time.get_ticks_usec()
 		game._process(1.0 / 60.0)
+		if frame > 0:
+			simulation_times.append((Time.get_ticks_usec() - simulation_start) / 1000.0)
+			if display_route:
+				var mask := 0
+				for index in display_models.size():
+					if game.culled_parked_layers.has(display_models[index]):
+						mask |= 1 << index
+				display_masks.append(mask)
+				if repeat_minibus and mask == 4 and minibus_layers.is_empty():
+					minibus_layers = game.culled_parked_layers[display_models[2]].duplicate()
+			if update_scheduler:
+				update_scheduler.finish()
+				update_rows.append(update_scheduler.latest)
+			if probe:
+				phase_rows.append(probe.durations.duplicate())
+				phase_rows.back().merge(probe.nested_times)
+				for key in probe.nested_times:
+					nested_names[key] = true
+				for label in probe.durations:
+					phase_names[label] = true
+		if exclude_radio:
+			assert(not game.radio_enabled and game.radio.stream == null, "Radio state changed during controlled benchmark")
 		if drive and frame == 0:
 			drive_start = Vector2(game.ambulance.position.x, game.ambulance.position.z)
 		if quality_sky:
@@ -669,8 +883,6 @@ func run() -> void:
 			sky.process_mode = Sky.PROCESS_MODE_QUALITY
 		if sky_transition and frame >= 0 and frame % 6 == 0:
 			sky.sky_material.set_shader_parameter("overcast", lerpf(.55, 1.0, float(frame) / sample_frames))
-		if frame > 0:
-			simulation_times.append((Time.get_ticks_usec() - simulation_start) / 1000.0)
 		for item in game.traffic_data:
 			traffic_trajectory.append(item.actor.position)
 		game._update_camera(0,true)
@@ -700,27 +912,38 @@ func run() -> void:
 					nearby_shadows[actor] = nearby
 			largest_disabled = maxi(largest_disabled, disabled)
 
+		var preparation_end := Time.get_ticks_usec()
 		await process_frame
 		var now := Time.get_ticks_usec()
+		var draw_count: int = completed_draws[0]
+		if frame > 0 and draw_count - previous_draw_count != 1:
+			printerr("Benchmark rejected at step %d: expected one completed draw, got %d." % [
+				frame, draw_count - previous_draw_count])
+			game._finish_quit(false, 2)
+			return
+		previous_draw_count = draw_count
 		var focused_now := root.has_focus()
 		if frame > 0:
 			times.append((now-previous)/1000.0)
 			focused_samples.append(int(focused_at_previous_sample and focused_now and not focus_lost_in_interval))
 			alert_samples.append(int(game.lights_on) | (int(game.sound_on and not game._siren_path(game.vehicle_index).is_empty()) << 1))
 			if measure_engine_times:
+				preparation_samples.append((preparation_end - preparation_start) / 1000.0)
+				frame_wait_samples.append((now - preparation_end) / 1000.0)
+				prior_readback_samples.append(prior_readback_ms)
 				engine_samples.append(Vector4(
 					Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 					Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 					Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0,
 					latest_draw_span_ms[0]))
+				if scheduler: scheduler_rows.append(scheduler.latest)
 				render_setup_samples.append(RenderingServer.get_frame_setup_time_cpu())
 			if not csv_path.is_empty():
 				var sun_range: float = game.city_sun.directional_shadow_max_distance if game.city_sun.shadow_enabled else 0.0
 				graphics_samples.append(Vector4(root.scaling_3d_scale, game.camera.far, sun_range, root.mesh_lod_threshold))
 				darkness_samples.append(game.last_night)
 			if measure_render_times:
-				render_cpu_times.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid))
-				render_gpu_times.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid))
+				render_samples.sample()
 				if not csv_path.is_empty():
 					pipeline_samples.append(PackedStringArray([
 						str(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE)),
@@ -735,9 +958,43 @@ func run() -> void:
 				route_positions.append(Vector2(x, lane_z))
 			draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 			primitives.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		if "--parking-breakdown" in options and frame > 0 and frame in [roundi(sample_frames * .25), roundi(sample_frames * .6), sample_frames]:
+			var valid_parking := await _parking_breakdown(game, frame)
+			if valid_parking and frame == sample_frames and "--parking-controls" in options:
+				valid_parking = await _parking_controls(game, frame)
+			if valid_parking and frame == sample_frames and "--pickup-cells" in options:
+				valid_parking = await _pickup_cells(game)
+			if not valid_parking or frame == sample_frames:
+				game._finish_quit(false, 0 if valid_parking else 1)
+				return
+			await process_frame
+			previous_draw_count = completed_draws[0]
+		if repeat_minibus and frame > 0 and not minibus_layers.is_empty() and display_masks[-1] == 0:
+			print("FIRST_REVEAL ",frame," ",times[-1]," ms ",minibus_layers.size()," parts")
+			var passed := await _repeat_minibus(minibus_layers)
+			game._finish_quit(false, 0 if passed else 1)
+			return
+		if "--draw-breakdown" in options and frame == maxi(1, floori(sample_frames * 0.25)):
+			print("DRAW_POSITION ", frame, " ", game.ambulance.position)
+			var ok := await _draw_breakdown(game)
+			game._finish_quit(false, 0 if ok else 1)
+			return
+		prior_readback_ms = (Time.get_ticks_usec() - now) / 1000.0
 		previous = now
 		focused_at_previous_sample = focused_now
 		focus_lost_in_interval = false
+	if repeat_minibus:
+		printerr("No minibus transition on this route")
+		game._finish_quit(false, 1)
+		return
+	print("Route clock | end_unix_usec ", int(Time.get_unix_time_from_system() * 1000000.0))
+	_print_host_pressure("after_route")
+	if measure_render_times and not render_samples.finish(times.size()):
+		printerr("Incomplete viewport timer samples")
+		quit(1)
+		return
+	var render_cpu_times := render_samples.cpu
+	var render_gpu_times := render_samples.gpu
 	if drive:
 		game.mouse_gas = false
 		game.mouse_steering = 0.0
@@ -806,6 +1063,12 @@ func run() -> void:
 			longest_slow_run = maxi(longest_slow_run, consecutive_slow)
 		else:
 			consecutive_slow = 0
+	if display_route:
+		print("Display approach masks ", display_masks[0], " -> ", display_masks[-1])
+		if display_models.size() != 3 or display_masks[0] != (0 if full_displays else 7) or display_masks[-1] != 0:
+			printerr("Unexpected police display visibility at the route endpoints.")
+			game._finish_quit(false, 1)
+			return
 	if not csv_path.is_empty():
 		var csv := FileAccess.open(csv_path, FileAccess.WRITE)
 		if csv == null:
@@ -818,8 +1081,17 @@ func run() -> void:
 				"pipelines_surface_total", "pipelines_draw_total", "pipelines_specialization_total",
 				"pipelines_canvas_total", "pipelines_mesh_total"])
 		if measure_engine_times:
-			columns.append_array(["engine_process_snapshot_ms", "engine_physics_snapshot_ms", "engine_navigation_snapshot_ms", "render_server_span_ms", "render_setup_cpu_ms"])
+			columns.append_array(["engine_process_snapshot_ms", "engine_physics_snapshot_ms", "engine_navigation_snapshot_ms", "render_server_span_ms", "render_setup_cpu_ms", "prior_sample_readback_ms", "harness_preparation_ms", "process_frame_wait_ms"])
 		columns.append_array(["window_focused", "scale_3d", "view_range_m", "sun_shadow_range_m", "mesh_lod_threshold_px", "darkness", "building_occlusion_enabled", "depth_prepass_configured", "player_warning_lights", "player_siren_enabled"])
+		if scheduler: columns.append_array(scheduler.COLUMNS)
+		if update_scheduler:
+			for column in update_scheduler.COLUMNS:
+				columns.append(column.replace("draw_", "update_"))
+		for label in phase_names:
+			columns.append("phase_%s_ms" % label)
+		for key in nested_names:
+			columns.append(key)
+		if display_route: columns.append("hidden_police_display_mask")
 		csv.store_csv_line(columns)
 		for i in times.size():
 			var position := route_positions[i]
@@ -830,9 +1102,16 @@ func run() -> void:
 				row.append_array(pipeline_samples[i])
 			if measure_engine_times:
 				var engine := engine_samples[i]
-				row.append_array(["%.3f" % engine.x, "%.3f" % engine.y, "%.3f" % engine.z, "%.3f" % engine.w, "%.3f" % render_setup_samples[i]])
+				row.append_array(["%.3f" % engine.x, "%.3f" % engine.y, "%.3f" % engine.z, "%.3f" % engine.w, "%.3f" % render_setup_samples[i], "%.3f" % prior_readback_samples[i], "%.3f" % preparation_samples[i], "%.3f" % frame_wait_samples[i]])
 			var graphics := graphics_samples[i]
 			row.append_array([str(focused_samples[i]), "%.3f" % graphics.x, "%.1f" % graphics.y, "%.1f" % graphics.z, "%.2f" % graphics.w, "%.4f" % darkness_samples[i], str(int(root.use_occlusion_culling)), str(int(depth_prepass_configured)), str(alert_samples[i] & 1), str((alert_samples[i] >> 1) & 1)])
+			if scheduler: row.append_array(scheduler_rows[i])
+			if update_scheduler: row.append_array(update_rows[i])
+			for label in phase_names:
+				row.append("%.3f" % phase_rows[i][label] if phase_rows[i].has(label) else "")
+			for key in nested_names:
+				row.append("%.3f" % phase_rows[i].get(key, 0.0))
+			if display_route: row.append(str(display_masks[i]))
 			csv.store_csv_line(row)
 		csv.flush()
 		if csv.get_error() != OK:
@@ -1026,3 +1305,332 @@ func _isolate_hidden_driver_poses(game) -> int:
 		cache.add_child(pose)
 		count += 1
 	return count
+
+func _print_host_pressure(stage: String) -> void:
+	preload("res://tools/host_pressure.gd").report(stage)
+
+# Measure the visible and shadow contribution together. Removing geometry can
+# expose other objects, so the resulting deltas are not additive.
+func _repeat_minibus(layers: Dictionary) -> bool:
+	paused = true
+	var shown := await _cell_counts()
+	var hidden := Vector2i.ZERO
+	for cycle in 12:
+		for visible_now in [false, true]:
+			await RenderingServer.frame_post_draw
+			var start := Time.get_ticks_usec()
+			for part in layers:
+				part.layers = layers[part] if visible_now else 0
+			var write_us := Time.get_ticks_usec() - start
+			var intervals := PackedInt64Array()
+			for i in 6:
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				intervals.append(now - start)
+				start = now
+				if not root.has_focus():
+					return false
+			var counts := Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+			if cycle == 0 and not visible_now:
+				hidden = counts
+			print("REPLAY ",cycle," ",int(visible_now)," ",write_us," ",counts.x," ",intervals)
+			if counts != (shown if visible_now else hidden) or hidden.x >= shown.x:
+				return false
+	_print_host_pressure("after_replay")
+	return true
+
+func _display_breakdown(game: Node) -> bool:
+	var baseline := await _cell_counts()
+	if baseline.x <= 0 or game.parked_displays.size() != 3:
+		return false
+	var all_layers := {}
+	for vehicle in game.parked_displays:
+		if not game.culled_parked_layers.has(vehicle):
+			printerr("Expected distant display at frame 45: ", vehicle.name)
+			return false
+		all_layers.merge(game.culled_parked_layers[vehicle])
+	var original_counts := Vector2i.ZERO
+	for vehicle in game.parked_displays + [null]:
+		var layers: Dictionary = all_layers if vehicle == null else game.culled_parked_layers[vehicle]
+		var label: String = "all" if vehicle == null else vehicle.name
+		for part in layers:
+			part.layers = layers[part]
+		var original := await _cell_counts()
+		if vehicle == null:
+			original_counts = original
+			root.get_texture().get_image().save_png("user://display-original.png")
+		for part in layers:
+			part.layers = 0
+		var restored := await _cell_counts()
+		print("DISPLAY ",label," limited ",baseline," original ",original," restored ",restored," delta ",original-baseline)
+		if restored != baseline or original.x <= 0:
+			return false
+	root.get_texture().get_image().save_png("user://display-limited.png")
+	if "--display-times" in OS.get_cmdline_user_args():
+		return await _display_times(all_layers, baseline, original_counts)
+	return true
+
+func _display_times(layers: Dictionary, limited_counts: Vector2i, original_counts: Vector2i) -> bool:
+	# Leave readbacks and visibility transitions outside each timed interval.
+	for limited in [false, true, true, false, true, false, false, true]:
+		for part in layers:
+			part.layers = 0 if limited else layers[part]
+		var expected := limited_counts if limited else original_counts
+		if await _cell_counts() != expected:
+			return false
+		var samples := PackedInt64Array()
+		var start := Time.get_ticks_usec()
+		for i in 48:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			samples.append(now - start)
+			start = now
+			if not root.has_focus() or RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME) != expected.x:
+				return false
+		print("DISPLAY_TIMES ", int(limited), " ", samples)
+	_print_host_pressure("after_display_times")
+	return true
+
+func _draw_breakdown(game: Node) -> bool:
+	paused = true
+	for i in 4:
+		await process_frame
+	if "--display-detail" in OS.get_cmdline_user_args():
+		return await _display_breakdown(game)
+	var owners := {game.ambulance: "player", game.tram: "tram"}
+	for car in game.parked_cars:
+		owners[car] = "parked"
+	for vehicle in game.traffic_data:
+		owners[vehicle.actor] = "traffic"
+	for person in game.walker_data:
+		owners[person.actor] = "people"
+	var groups := {}
+	var layers := {}
+	var imports := "--import-detail" in OS.get_cmdline_user_args()
+	var detail := "--draw-detail" in OS.get_cmdline_user_args()
+	for part: GeometryInstance3D in game.find_children("*", "GeometryInstance3D", true, false):
+		if not part.is_visible_in_tree() or not part.layers:
+			continue
+		var owner: Node = part
+		var category := "world"
+		while owner != game and owner != null:
+			if owners.has(owner):
+				category = owners[owner]
+				break
+			if owner.scene_file_path.ends_with(".glb"):
+				category = owner.scene_file_path if imports else "imported"
+			owner = owner.get_parent()
+		if part is Label3D:
+			category = "labels"
+		elif detail and category in ["world", "player"]:
+			var kind := part.get_class()
+			if part is MeshInstance3D and part.mesh:
+				kind = part.mesh.get_class()
+			category += "/" + kind
+		if imports and not category.ends_with(".glb"):
+			continue
+		if not groups.has(category):
+			groups[category] = []
+		groups[category].append(part)
+		layers[part] = part.layers
+	if detail and "--box-inventory" in OS.get_cmdline_user_args():
+		_print_box_inventory(game, groups.get("world/BoxMesh", []))
+	var valid := not groups.is_empty()
+	for category in groups:
+		var counts: Array[Vector2i] = []
+		for removed in [false, true, false]:
+			for part: GeometryInstance3D in groups[category]:
+				part.layers = 0 if removed else layers[part]
+			# Occlusion results can still reflect the previous layer mask after four draws.
+			var previous := Vector2i(-1, -1)
+			var stable := 0
+			for i in 12:
+				await process_frame
+				await RenderingServer.frame_post_draw
+				valid = valid and root.has_focus()
+				var current := Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+				stable = stable + 1 if current == previous else 1
+				previous = current
+				if i >= 4 and stable >= 3 and (counts.size() < 2 or current == counts[0]):
+					break
+			valid = valid and stable >= 3
+			counts.append(previous)
+		print("DRAW_GROUP ", category, " before/hidden/restored ", counts, " delta ", counts[0] - counts[1])
+		valid = valid and counts[0].x > 0 and counts[0] == counts[2]
+	paused = false
+	return valid
+
+func _print_box_inventory(game: Node, parts: Array) -> void:
+	var frustum: Array[Plane] = game.camera.get_frustum()
+	var buckets := {}
+	for part: MeshInstance3D in parts:
+		var bounds := part.global_transform * part.get_aabb()
+		if not game._traffic_in_view(frustum, bounds.get_center(), bounds.size.length() * 0.5):
+			continue
+		var cell := Vector3i((part.global_position / 24.0).floor())
+		var key := [part.get_parent(), part.get_active_material(0), part.mesh.size,
+			part.layers, part.cast_shadow, part.visibility_range_begin, part.visibility_range_end, cell]
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(part)
+	var ranked := buckets.keys()
+	ranked.sort_custom(func(a, b): return buckets[a].size() > buckets[b].size())
+	for key in ranked.slice(0, 30):
+		var first: MeshInstance3D = buckets[key][0]
+		print("BOX_BUCKET ", buckets[key].size(), " ", game.get_path_to(first),
+			" size ", key[2], " position ", first.global_position, " finish ",
+			key[1].albedo_color if key[1] is StandardMaterial3D else "custom")
+
+# Only change the representation of one car while the route clock is frozen.
+func _parking_breakdown(game: Node, frame: int) -> bool:
+	var records: Array = game.parked_geometry_lod.records
+	if records.is_empty():
+		printerr("Parking breakdown requires --experimental-parked-batching")
+		return false
+	paused = true
+	var valid := true
+	# Allow occlusion history and staggered updates to settle before the control.
+	for i in 12:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		valid = valid and root.has_focus()
+	var measured := 0
+	for record: Dictionary in records:
+		if not record.far or not record.batch.is_visible_in_tree() or record.batch.layers == 0:
+			continue
+		measured += 1
+		var samples: Array[Vector2i] = []
+		for grouped in [true, false, true]:
+			record.batch.visible = grouped
+			for part: MeshInstance3D in record.originals:
+				part.visible = not grouped
+			for i in 4:
+				await process_frame
+				await RenderingServer.frame_post_draw
+				valid = valid and root.has_focus()
+			samples.append(Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))
+		var index: int = game.parked_cars.find(record.car)
+		print("PARK_GROUP ", frame, " ", index, " ", game.VEHICLE_NAMES_ALL[index], " grouped/original/restored ", samples, " delta ", samples[0] - samples[1])
+		valid = valid and samples[0].x > 0 and samples[0] == samples[2]
+	paused = false
+	return valid and measured > 0
+
+# Change only the seven candidate meshes and their sources, never the rest of the city.
+func _parking_controls(game: Node, frame: int) -> bool:
+	var original := {}
+	for record: Dictionary in game.parked_geometry_lod.records:
+		for part: MeshInstance3D in record.originals + [record.batch]:
+			original[part] = [part.ignore_occlusion_culling, part.lod_bias]
+	var valid := true
+	for mode in ["ignore_occlusion", "full_detail", "both", "restored"]:
+		print("PARK_CONTROL ", mode)
+		for part: MeshInstance3D in original:
+			part.ignore_occlusion_culling = mode in ["ignore_occlusion", "both"] or original[part][0]
+			part.lod_bias = 128.0 if mode in ["full_detail", "both"] else original[part][1]
+		var settled := await _parking_breakdown(game, frame)
+		valid = valid and settled
+	return valid
+
+func _cell_counts() -> Vector2i:
+	for i in 6:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not root.has_focus():
+			return Vector2i.ZERO
+	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+
+func _pickup_cells(game: Node) -> bool:
+	var car: Node3D = game.parked_cars[game.DAM_PICKUP]
+	for record: Dictionary in game.parked_geometry_lod.records:
+		if record.car != car or not record.batch.is_visible_in_tree() or record.batch.layers == 0:
+			continue
+		paused = true
+		var grouped := await _cell_counts()
+		record.batch.hide()
+		for part: MeshInstance3D in record.originals:
+			part.show()
+		var control := await _cell_counts()
+		var valid := grouped.x > 0 and control.x > 0
+		var inverse := car.global_transform.affine_inverse()
+		for width in [2.0, 1.0, .5]:
+			var cells := {}
+			for part: MeshInstance3D in record.originals:
+				var center: Vector3 = inverse * (part.global_transform * part.get_aabb().get_center())
+				var key := Vector3i((center / width).floor())
+				if not cells.has(key):
+					var members: Array[MeshInstance3D] = []
+					cells[key] = members
+				cells[key].append(part)
+			var replicas: Array[Node] = []
+			var count := Vector2i.ZERO
+			for members in cells.values():
+				var label := "Pickup cell %d" % replicas.size()
+				var built := preload("res://scripts/parked_vehicle_batch.gd").build(car, "", [], false, false, members, label)
+				if built.x > 0:
+					count += built
+					replicas.append(car.get_node(label))
+			var sample := await _cell_counts()
+			if width == .5 and "--pickup-open" in OS.get_cmdline_user_args():
+				var ok := await _pickup_open(game.camera, car, record.originals, replicas)
+				valid = valid and ok
+				await _cell_counts()
+			for replica in replicas:
+				replica.free()
+			for part: MeshInstance3D in record.originals:
+				part.layers = 1
+			var restored := await _cell_counts()
+			print("PICKUP_CELLS ", width, " groups ", replicas.size(), " parts/surfaces ", count,
+				" original/cells/restored ", [control, sample, restored], " delta ", sample - control)
+			valid = valid and count.x > count.y and sample.x > 0 and restored == control
+		for part: MeshInstance3D in record.originals:
+			part.hide()
+		record.batch.show()
+		var final_count := await _cell_counts()
+		paused = false
+		return valid and final_count == grouped
+	return false
+
+func _pickup_open(camera: Camera3D, car: Node3D, originals: Array, replicas: Array[Node]) -> bool:
+	var pose := camera.global_transform
+	var sources: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in originals:
+		if part.layers == 0:
+			sources.append(part)
+	var valid := not sources.is_empty()
+	var offsets := [Vector3(26, 42, -20), Vector3(-42, 63, 31)]
+	for view in offsets.size():
+		camera.global_position = car.global_position + offsets[view]
+		camera.look_at(car.global_position + Vector3.UP)
+		# Let occlusion queries settle after teleporting the camera.
+		for warmup in 16:
+			var warm_counts := await _cell_counts()
+			valid = valid and warm_counts.x > 0
+		var controls: Array[Vector2i] = []
+		for block in 4:
+			var merged := block == 1 or block == 2
+			for source in sources:
+				source.layers = 0 if merged else 1
+			for replica: Node3D in replicas:
+				replica.visible = merged
+			var counts := await _cell_counts()
+			controls.append(counts)
+			var times := PackedInt64Array()
+			var last := Time.get_ticks_usec()
+			for i in 32:
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				times.append(now - last)
+				last = now
+				valid = valid and root.has_focus()
+			times.sort()
+			var path := "user://pickup-%d-%d.png" % [view, block]
+			var saved := root.get_texture().get_image().save_png(path)
+			valid = valid and saved == OK and counts.x > 0
+			print("PICKUP_OPEN ", view, " block ", block, " counters ", counts, " median_us ", (times[15] + times[16]) * .5, " p95_us ", times[30])
+		valid = valid and controls[0] == controls[3] and controls[1] == controls[2]
+	camera.global_transform = pose
+	return valid

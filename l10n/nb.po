@@ -3392,3 +3392,22 @@ msgstr "Ta opp en ytelseslogg på 30 sekunder"
 #. Single-line vehicle type on the heavy recovery truck body.
 msgid "Heavy recovery truck"
 msgstr "Tungbergingsbil"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Bean There"
+msgstr "Bønnekroken"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Petal Power"
+msgstr "Blomsterkraft"
+
+#. Neighborhood shop name; a playful reference to its trade.
+#: environment/city_infill.gd
+msgid "Spoke & Joke"
+msgstr "Eike & Moro"
+
+#. Fictional vehicle model designation.
+msgid "Volva AX40"
+msgstr "Volva AX40"

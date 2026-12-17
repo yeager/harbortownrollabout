@@ -1,0 +1,78 @@
+extends SceneTree
+## Cold construction and cache hits must retain the same inspection datums,
+## metadata, rendering surfaces and retained fixed-part hierarchy.
+const Fixture=preload('res://tools/carrier_cab_review.gd').Fixture
+const Batcher=preload('res://scripts/fixed_vehicle_assembly.gd')
+
+func _initialize() -> void:verify.call_deferred()
+
+func describe(node:Node,relative_root:Node) -> Array:
+	var rows:Array=[]
+	if node is Node3D:
+		var row:Array=[String(relative_root.get_path_to(node)),node.get_class(),node.transform,node.get_meta_list().map(func(key):return [key,node.get_meta(key)])]
+		if node is MeshInstance3D:
+			row.append([node.visible,node.layers,node.cast_shadow])
+			if node.mesh:
+				var surfaces:Array=[]
+				for surface in node.mesh.get_surface_count():
+					var finish:=node.get_active_material(surface) as StandardMaterial3D
+					surfaces.append([node.mesh.surface_get_arrays(surface),[finish.albedo_color,finish.roughness,finish.metallic,finish.metallic_specular,finish.transparency,finish.emission_enabled]])
+				row.append(surfaces)
+		rows.append(row)
+	for child in node.get_children():rows.append_array(describe(child,relative_root))
+	return rows
+
+func assemblies(model:Node) -> Array[Node]:
+	var found:Array[Node]=[]
+	for node in model.find_children('*','Node3D',true,false):
+		var label:=String(node.name)
+		if label=='Formed commercial frame' or label=='Supported rear wheel bodywork' or label=='Supported vacuum equipment lockers' or label.begins_with('Supported body subframe ') or label.begins_with('Curved vacuum tank saddle '):found.append(node)
+	return found
+
+func verify() -> void:
+	var fixture:=Fixture.new();root.add_child(fixture)
+	var builder:=preload('res://environment/work_vehicle_yard.gd').new();builder.city=fixture;fixture.add_child(builder)
+	var report:Array=[]
+	var cold_only:bool=OS.get_cmdline_user_args().has('--cold-only')
+	if not cold_only:
+		var miss:=Node3D.new()
+		# Dynamic lookup lets --cold-only snapshot the pre-restore source too.
+		var restored:bool=Callable(Batcher,'restore_lod_cached').call(miss,'Missing assembly','test/absent')
+		assert(not restored and miss.get_child_count()==0,'A cache miss must leave its root untouched')
+		miss.free()
+	for variant in [['marking','build_marking_truck'],['vacuum','build_vacuum_truck'],['timber','build_timber_truck'],['pump','build_pump_truck'],['bucket','build_lift_truck']]:
+		Batcher.lod_meshes.clear()
+		var cold:=Node3D.new();fixture.add_child(cold);builder.call(variant[1],cold)
+		var expected:=assemblies(cold)
+		assert(expected.size()>=3)
+		assert(not Batcher.lod_meshes.is_empty())
+		var warm:=Node3D.new();fixture.add_child(warm)
+		if not cold_only:builder.call(variant[1],warm)
+		var actual:=expected if cold_only else assemblies(warm);assert(expected.size()==actual.size())
+		var hashes:={}
+		for index in expected.size():
+			assert(expected[index].name==actual[index].name)
+			for part in expected[index].find_children('*','MeshInstance3D',true,false):
+				if part.mesh.has_meta('fixed_vehicle_lods'):
+					var cached:=actual[index].get_node(expected[index].get_path_to(part)) as MeshInstance3D
+					assert(part.mesh==cached.mesh,'Warm assembly must reuse its existing LOD resource')
+			var a:=describe(expected[index],expected[index]);var b:=describe(actual[index],actual[index])
+			if a!=b:
+				print('MISMATCH ',expected[index].name,' rows ',a.size(),'/',b.size())
+				for row in mini(a.size(),b.size()):
+					if a[row]!=b[row]:
+						for field in mini(a[row].size(),b[row].size()):
+							if a[row][field]!=b[row][field]:print(' row ',row,' field ',field,' ',str(a[row][field]).left(240),' / ',str(b[row][field]).left(240))
+			assert(a==b,'Cache restore changed geometry, materials, metadata or inspection nodes')
+			var digest:=HashingContext.new();digest.start(HashingContext.HASH_SHA256);digest.update(var_to_bytes(a))
+			hashes[String(expected[index].name)]=digest.finish().hex_encode()
+		print('PASS cold snapshot ' if cold_only else 'PASS cold/warm assembly identity ',variant[0],' assemblies=',expected.size())
+		report.append({'vehicle':variant[0],'assemblies':hashes})
+		cold.free();warm.free()
+	for property in builder.get_property_list():
+		var value=builder.get(property.name)
+		if value is Node and is_instance_valid(value) and value!=builder and value.get_parent()==null:value.free()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with('--report='):
+			var file:=FileAccess.open(arg.trim_prefix('--report='),FileAccess.WRITE);assert(file!=null);file.store_string(JSON.stringify(report,'\t'));file.close()
+	fixture.free();quit()

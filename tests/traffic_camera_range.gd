@@ -37,10 +37,23 @@ func check() -> void:
 	game._refresh_status()
 	game._update_traffic_render_distance()
 	assert(game.reverse_monitor.visible and model.visible)
+	# Keep the dashboard mounted but freeze its feed outside the main view.
+	game._sync_reverse_rendering(false)
+	game._update_traffic_render_distance()
+	if model.visible or not actor.visible or not game.reverse_monitor.visible:
+		printerr("Frozen dashboard kept rear-only traffic rendering or hid the actor")
+		game._finish_quit(false, 1)
+		return
+	game._refresh_status()
+	game._update_traffic_render_distance()
+	assert(model.visible and actor.visible)
 	game.speed = 0.0
 	game._refresh_status()
 	game._update_traffic_render_distance()
 	assert(not game.reverse_monitor.visible and not model.visible)
+	game._request_quit()
+	game._cancel_quit()
+	assert(game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
 	game.camera.global_transform = Transform3D.IDENTITY
 	actor.global_position = Vector3(0, 0, -20)
 	game._update_traffic_render_distance()
@@ -49,5 +62,73 @@ func check() -> void:
 	actor.global_position = Vector3(0, 0, -20)
 	game._update_traffic_render_distance()
 	assert(not model.visible)
+	model.show()
+	actor.global_position = game.ambulance.to_global(Vector3(0, 0, 10))
+	game.speed = -1.0
+	game._refresh_status()
+	var rendered := DisplayServer.get_name() != "headless"
+	var held: Image
+	var rear_pose: Transform3D = game.reverse_camera.global_transform
+	if rendered:
+		await RenderingServer.frame_post_draw
+		held = game.reverse_feed.get_texture().get_image()
+		assert(held.get_size() == Vector2i(320,108))
+	game._request_quit()
+	if not paused or not game.reverse_monitor.visible or game.reverse_feed.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		printerr("Quit dialog must freeze the displayed reverse feed")
+		quit(1)
+		return
+	if rendered:
+		game.reverse_camera.look_at(game.reverse_camera.global_position + Vector3.UP, Vector3.FORWARD)
+		await RenderingServer.frame_post_draw
+		assert(game.reverse_feed.get_texture().get_image().get_data() == held.get_data())
+	game._cancel_quit()
+	assert(not paused and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_ALWAYS)
+	if rendered:
+		await RenderingServer.frame_post_draw
+		var resumed: Image = game.reverse_feed.get_texture().get_image()
+		assert(resumed.get_data() != held.get_data())
+		held.save_png("user://reverse-held.png")
+		resumed.save_png("user://reverse-resumed.png")
+		game.reverse_camera.global_transform = rear_pose
+	game._toggle_pause()
+	assert(not game.reverse_monitor.visible and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+	game._toggle_pause()
+	assert(game.reverse_monitor.visible and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_ALWAYS)
+	# Turn away from the dashboard, then look back while still reversing.
+	game.camera.fov = 58
+	game.cockpit_look = Vector2(1.4, .52)
+	game._update_camera(0, true)
+	game._refresh_status()
+	if game.reverse_feed.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		printerr("Dashboard camera still rendering outside the driver's view")
+		game._finish_quit(false, 1)
+		return
+	assert(game.reverse_monitor.visible)
+	var frozen: Image
+	if rendered:
+		frozen = game.reverse_feed.get_texture().get_image()
+		game.reverse_camera.global_transform = rear_pose
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		assert(game.reverse_feed.get_texture().get_image().get_data() == frozen.get_data())
+		root.get_texture().get_image().save_png("user://reverse-away.png")
+	game._request_quit()
+	game._cancel_quit()
+	assert(game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+	game.cockpit_look = Vector2.ZERO
+	game._update_camera(0, true)
+	game._refresh_status()
+	assert(game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_ALWAYS)
+	if rendered:
+		await RenderingServer.frame_post_draw
+		assert(game.reverse_camera.global_transform.is_equal_approx(rear_pose))
+		assert(game.reverse_feed.get_texture().get_image().get_data() != frozen.get_data())
+		game.reverse_feed.get_texture().get_image().save_png("user://reverse-live.png")
+		root.get_texture().get_image().save_png("user://reverse-back.png")
+		print("Reverse camera draw calls ", game.reverse_feed.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+	game.speed = 0.0
+	game._refresh_status()
+	assert(not game.reverse_monitor.visible and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
 	print("Traffic camera range passed")
 	game._finish_quit(false)

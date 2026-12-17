@@ -20,6 +20,8 @@ var container: Node3D
 var bar: Node3D
 var rig: Motion
 var obstacle_index := -1
+var ground_pose := Transform3D.IDENTITY
+var ground_bounds := AABB()
 var stage := 0
 var elapsed := 0.0
 var working := false
@@ -56,16 +58,23 @@ func sync() -> void:
 		var seat := actor.find_child("Container transport seat", true, false) as Node3D
 		if seat != null:
 			if container.get_parent() != seat:
-				container.reparent(seat, false)
+				city._transfer_cargo(container, seat)
 			container.transform = Transform3D.IDENTITY
 			city.replace_roadside_solid(obstacle_index, AABB())
 			return
 	var bay := destination()
 	var facing := Basis(Vector3.UP, PI)
 	if container.get_parent() != self:
-		container.reparent(self, false)
-	container.global_transform = Transform3D(facing, bay + facing * Motion.GROUND_OFFSET)
-	city.replace_roadside_solid(obstacle_index, container.global_transform * city._model_bounds(container, container))
+		city._transfer_cargo(container, self)
+	var target := Transform3D(facing, bay + facing * Motion.GROUND_OFFSET)
+	if container.global_transform != target:
+		container.global_transform = target
+	# The rigid container has no moving child meshes. Recompute the world
+	# bounds only when its bay or ground height changes, including on resume.
+	if ground_pose != target or not ground_bounds.has_volume():
+		ground_pose = target
+		ground_bounds = container.global_transform * city._model_bounds(container, container)
+	city.replace_roadside_solid(obstacle_index, ground_bounds)
 
 
 func restore(saved_stage: int) -> void:
@@ -115,21 +124,7 @@ func request_next() -> bool:
 func _clear_bay(stop: Vector3) -> bool:
 	# The rectangular clearance reserve includes the alignment and the container sweep.
 	var sweep := _work_envelope(stop)
-	for bounds: AABB in city.building_bounds + city._visible_parked_bounds():
-		if bounds.has_volume() and bounds.intersects(sweep):
-			return false
-	for i in city.roadside_solids.size():
-		var bounds: AABB = city.roadside_solids[i]
-		if i != obstacle_index and bounds.has_volume() and bounds.intersects(sweep):
-			return false
-	return _traffic_clear(sweep)
-
-
-func _traffic_clear(sweep: AABB) -> bool:
-	for car in city.traffic_data:
-		if car.actor.visible and city._traffic_bounds(car).intersects(sweep):
-			return false
-	return true
+	return city._loading_site_clear(sweep, obstacle_index) and city._loading_area_clear(sweep)
 
 
 func _work_envelope(stop: Vector3) -> AABB:
@@ -158,7 +153,7 @@ func action() -> void:
 	city.ambulance.global_transform = Transform3D(Basis.IDENTITY, stop)
 	city.speed = 0.0
 	rig = Motion.new(city.vehicle_model)
-	container.reparent(self, true)
+	city._transfer_cargo(container, self, true)
 	elapsed = 0.0
 	working = true
 	city._update_mission_marker()
@@ -168,7 +163,7 @@ func action() -> void:
 func advance(delta: float) -> void:
 	if not working:
 		return
-	waiting_for_clearance = not _traffic_clear(_work_envelope(destination()))
+	waiting_for_clearance = not city._loading_area_clear(_work_envelope(destination()))
 	if waiting_for_clearance:
 		return
 	elapsed = minf(elapsed + delta, DURATION)

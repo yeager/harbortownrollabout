@@ -20,6 +20,7 @@ const ADAPTIVE_MIN_SCALE := .50
 const ADAPTIVE_STEP := .10
 const ADAPTIVE_LOW_WINDOWS := 3
 const ADAPTIVE_SEVERE_FRACTION := .55
+const ADAPTIVE_CRITICAL_FRACTION := .40
 const ADAPTIVE_HIGH_WINDOWS := 12
 const ADAPTIVE_TRIAL_WINDOWS := 6
 const ADAPTIVE_MAX_RETRY_WINDOWS := 60
@@ -61,16 +62,22 @@ var adaptive_model_detail := false
 var adaptive_change_count := 0
 var frame_seconds := 0.0
 var frame_count := 0
+var longest_frame := 0.0
+var second_longest_frame := 0.0
 var low_windows := 0
+var critical_windows := 0
+var detail_windows := 0
 var high_windows := 0
 var recovery_windows := ADAPTIVE_HIGH_WINDOWS
 var trial_windows_left := 0
+var trial_bad_windows := 0
 var trial_scale := 0.0
 var trial_view_step := 0
 var trial_shadow_step := 0
 var trial_model_detail := false
 var last_frame_usec := -1
 var previous_frame_slow := false
+var recent_stall := false
 
 func capture(window: Window, method: String) -> void:
 	renderer = method
@@ -125,11 +132,17 @@ func select(key: String, value: Variant) -> void:
 		_reset_frame_sample()
 	if key in ["render_scale", "adaptive_resolution"]:
 		adaptive_scale = 0.0
-	if key == "model_detail" and trial_windows_left > 0 and trial_model_detail != adaptive_model_detail:
-		trial_windows_left = 0
-		recovery_windows = ADAPTIVE_HIGH_WINDOWS
+	if key == "model_detail" and trial_windows_left > 0:
+		if trial_model_detail != adaptive_model_detail:
+			trial_windows_left = 0
+			recovery_windows = ADAPTIVE_HIGH_WINDOWS
+		else:
+			# An unrelated trial may still roll back, but its snapshot
+			# must no longer override the newly selected model detail.
+			trial_model_detail = false
 	if key in ["adaptive_resolution", "model_detail"]:
 		adaptive_model_detail = false
+		detail_windows = 0
 	values[key] = DEFAULT
 	for entry: Array in OPTIONS[key][1]:
 		if value is int and value == entry[0]:
@@ -168,12 +181,21 @@ func short_traffic_headlights() -> bool:
 func adaptive_enabled() -> bool:
 	return supports("adaptive_resolution") and values.get("adaptive_resolution", DEFAULT) == 1
 
-func _reset_frame_sample() -> void:
+func _clear_frame_window() -> void:
 	frame_seconds = 0.0
 	frame_count = 0
+	longest_frame = 0.0
+	second_longest_frame = 0.0
+
+func _reset_frame_sample() -> void:
+	_clear_frame_window()
 	low_windows = 0
+	critical_windows = 0
+	detail_windows = 0
 	high_windows = 0
+	trial_bad_windows = 0
 	previous_frame_slow = false
+	recent_stall = false
 
 func sample_adaptive_frame(window: Window, active: bool, now_usec: int, view_range := 0.0, night := 0.0) -> void:
 	var previous_usec := last_frame_usec
@@ -187,19 +209,29 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	if not active or delta <= 0.0:
 		_reset_frame_sample()
 		return
-	if delta >= 1.0 and not previous_frame_slow:
+	if delta >= 1.0 and not previous_frame_slow and not recent_stall:
 		# Ignore an isolated interruption. Alternating slow frames and stalls are sustained load.
 		_reset_frame_sample()
 		previous_frame_slow = true
+		recent_stall = true
 		return
 	previous_frame_slow = delta >= .25
+	# Keep the two longest intervals without allocating or sorting samples.
+	if delta >= longest_frame:
+		second_longest_frame = longest_frame
+		longest_frame = delta
+	elif delta > second_longest_frame:
+		second_longest_frame = delta
 	frame_seconds += delta
 	frame_count += 1
 	if frame_seconds < 1.0:
 		return
+	# A complete measurement window without another stall ends the burst.
+	# Short stretches of smooth frames alone do not reset it.
+	recent_stall = delta >= 1.0
 	var fps := frame_count / frame_seconds
-	frame_seconds = 0.0
-	frame_count = 0
+	var second_peak := second_longest_frame
+	_clear_frame_window()
 	var target := 60.0
 	if Engine.max_fps > 0:
 		target = minf(target, Engine.max_fps)
@@ -207,44 +239,66 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		var refresh := DisplayServer.screen_get_refresh_rate(window.current_screen)
 		if refresh > 0.0:
 			target = minf(target, refresh)
+	critical_windows = mini(critical_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * ADAPTIVE_CRITICAL_FRACTION else 0
 	low_windows = mini(low_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * .90 else 0
-	high_windows = mini(high_windows + 1, ADAPTIVE_MAX_RETRY_WINDOWS) if fps >= target * .98 else 0
+	# Repeated hitches can veto an upgrade even with a fast average.
+	# Outside a trial, only sustained low FPS can reduce quality.
+	var uneven := second_peak >= 3.0 / target
+	var stable := fps >= target * .98 and not uneven
+	var can_rollback := trial_windows_left > 0 and (view_range > 0.0 or trial_view_step == adaptive_view_step)
+	if can_rollback and (uneven or low_windows > 0):
+		trial_bad_windows += 1
+	else:
+		trial_bad_windows = 0
+	high_windows = mini(high_windows + 1, ADAPTIVE_MAX_RETRY_WINDOWS) if stable else 0
 	var base := _base_render_scale()
 	var current := adaptive_scale if adaptive_scale > 0.0 else base
+	# At the scale floor a 30 FPS cap would leave 17–23 FPS unaddressed.
+	# Count qualifying windows separately so one dip cannot trigger a detail cut.
+	var severe := fps < target * ADAPTIVE_SEVERE_FRACTION
+	var lower_scale := maxf(minf(constrain_render_scale(ADAPTIVE_MIN_SCALE), base), current - ADAPTIVE_STEP)
+	var at_floor := is_equal_approx(lower_scale, current)
+	var detail_limited := severe or (at_floor and fps < 24.0)
+	detail_windows = mini(detail_windows + 1, ADAPTIVE_LOW_WINDOWS) if detail_limited else 0
 	var next := current
 	var shadow_step := adaptive_shadow_step
 	var view_step := adaptive_view_step
 	var lower_detail := adaptive_model_detail
-	if low_windows >= ADAPTIVE_LOW_WINDOWS:
+	if low_windows >= ADAPTIVE_LOW_WINDOWS or trial_bad_windows >= ADAPTIVE_LOW_WINDOWS:
 		var configured_range := _configured_sun_shadow_range()
 		var maximum_shadow_step := 0 if configured_range == 0.0 else (1 if configured_range == SHORT_SUN_SHADOW_RANGE else 2)
 		# At night the default shadow range may already be at its minimum.
 		# Spend the first slow window on a setting that can still change.
 		if _night_shadow_mix(night) >= 1.0:
 			maximum_shadow_step = 0
-		var lower_scale := maxf(minf(constrain_render_scale(ADAPTIVE_MIN_SCALE), base), current - ADAPTIVE_STEP)
-		var severe := fps < target * ADAPTIVE_SEVERE_FRACTION
 		var current_range := _reduced_view_range(view_range, view_step)
 		var next_range := _reduced_view_range(view_range, view_step + 1)
 		var can_shorten_view := next_range < current_range
 		# Severe lag can come from submitting geometry. Reduce shadows and
 		# distant geometry before sacrificing image sharpness.
 		# Undo the specific recovery attempt before reducing another setting.
-		if trial_windows_left > 0 and (view_range > 0.0 or trial_view_step == view_step):
+		if can_rollback:
 			next = trial_scale
 			view_step = trial_view_step
 			shadow_step = trial_shadow_step
 			lower_detail = trial_model_detail
-		elif shadow_step < maximum_shadow_step and (severe or is_equal_approx(lower_scale, current)):
+		elif shadow_step < maximum_shadow_step and (severe or at_floor):
+			# At sustained very low FPS avoid waiting through both shadow
+			# adjustments before reducing distant geometry. Recover separately.
+			if critical_windows == ADAPTIVE_LOW_WINDOWS and can_shorten_view and shadow_step == 0 and view_step == 0:
+				view_step += 1
 			shadow_step += 1
 		elif severe and can_shorten_view:
 			view_step += 1
-		elif (severe and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT
+		elif (detail_windows >= ADAPTIVE_LOW_WINDOWS
+				and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT
 				and _configured_model_detail() < MODEL_DETAIL_PERFORMANCE):
 			lower_detail = true
 		elif lower_scale < current:
 			next = lower_scale
-		elif can_shorten_view and next_range >= 130.0:
+		# At minimum scale a 30 FPS target can miss the severe threshold
+		# even below 24 FPS. Keep the final 100 m step for sustained load.
+		elif can_shorten_view and (next_range >= 130.0 or (at_floor and detail_windows >= ADAPTIVE_LOW_WINDOWS)):
 			view_step += 1
 	elif high_windows >= recovery_windows:
 		# Daytime shadow reductions have no visible effect at full night.
@@ -291,7 +345,7 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	elif trial_windows_left > 0:
 		# Let a slowdown that began during the trial finish its confirmation
 		# before discarding the rollback settings. A good window ends it.
-		if trial_windows_left == 1 and 0 < low_windows and low_windows < ADAPTIVE_LOW_WINDOWS:
+		if trial_windows_left == 1 and 0 < trial_bad_windows and trial_bad_windows < ADAPTIVE_LOW_WINDOWS:
 			return
 		trial_windows_left -= 1
 		if trial_windows_left == 0:

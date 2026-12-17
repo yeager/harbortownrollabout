@@ -288,6 +288,7 @@ static func add_study_vestibule(game: Node3D, car: Node3D, door: float, glass: M
 	support.bottom_radius = .023
 	support.height = 1.715 + roof_rise
 	support.radial_segments = 16
+	support.rings = 0 # Straight tube: retain radial profile without coplanar length rings.
 	support.material = rail_finish
 	var screen_mesh := vestibule_screen(glass)
 	for side in [-1, 1]:
@@ -458,6 +459,7 @@ static func fit_study_saloons(game: Node3D, train: Dictionary) -> bool:
 		grab_rail.bottom_radius = .018
 		grab_rail.height = span
 		grab_rail.radial_segments = 12
+		grab_rail.rings = 0
 		grab_rail.material = rail_finish
 		for side in [-1, 1]:
 			var rail := MeshInstance3D.new()
