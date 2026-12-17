@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Publicera [0.3.6](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.6) för Windows, Linux och Mac Intel/Apple Silicon. [Alla 132 scenariokörningar och plattformsbyggen](https://github.com/yeager/harbortownrollabout/actions/runs/50136737234) godkända. Sex paket verifierade. APT och RPM indexerade.
+
 - [x] Uppdatera releaseproven för extra Sandcat-varningslampor, explicit dagsljus, kameradold trafik och tipperns aktiva förarben. Alla fyra scenarier passerade isolerat 2026-12-15; full CI passerade också.
 
 - [x] Publicera v0.3.5 för Linux, Windows och Mac Intel/Apple Silicon. Samtliga sex paket verifierade, APT 0.3.5+apt1 och RPM 0.3.5-1 indexerade. [Paketgranskning](test-reviews/release-0.3.5-package-audit-20261215.md).
