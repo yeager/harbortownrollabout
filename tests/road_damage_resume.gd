@@ -25,6 +25,13 @@ func run() -> void:
 		var approach := Transform3D(Basis.looking_at(forward), at - forward * 3.0)
 		signals.strike_masts(approach, at, .24, .4, .45)
 		assert(entry.get("broken", false) and not game.roadside_solids.has(entry.bounds))
+		var sound: AudioStreamPlayer3D = signals.fall_sound
+		assert(sound.playing and sound.global_position.distance_to(entry.mast.global_position) < 1.0)
+		var expected := "sign" if entry == sign else "mast"
+		assert(sound.stream.resource_path == "res://audio/" + expected + "_fall.wav")
+		sound.stop()
+		signals.strike_masts(approach, at, .24, .4, .45)
+		assert(not sound.playing)
 	var saved_damage: Dictionary = signals.damaged_furniture()
 	game._save_checkpoint()
 	game.queue_free()
@@ -37,6 +44,7 @@ func run() -> void:
 	lamp = first_lamp(signals)
 	sign = first_sign(signals)
 	assert(signals.damaged_furniture() == saved_damage)
+	assert(not signals.fall_sound or not signals.fall_sound.playing)
 	for entry in [lamp, sign]:
 		assert(entry.get("broken", false) and entry.mast.basis.y.dot(Vector3.UP) < .25)
 		for support in entry.get("supports", [entry.bounds]):

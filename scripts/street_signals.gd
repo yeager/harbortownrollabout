@@ -5,6 +5,7 @@ const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 # The main junction clears before the north/south traffic and pedestrians get green.
 var elapsed := 0.0
 var heads: Array[Dictionary] = []
+var fall_sound: AudioStreamPlayer3D
 var breakable_masts: Array[Dictionary] = []
 var breakable_furniture: Array[Dictionary] = []
 var standing_support_counts: Dictionary[AABB, int] = {}
@@ -595,6 +596,20 @@ func strike_masts(pose: Transform3D, destination: Vector3, half_width: float, fr
 		struck = true
 	return struck
 
+func _play_fall(head: Dictionary) -> void:
+	# Several supports can be struck in one physics step. Limit the impact to one voice.
+	if not fall_sound:
+		fall_sound = AudioStreamPlayer3D.new()
+		fall_sound.bus = &"Traffic and radio"
+		fall_sound.unit_size = 5.0
+		fall_sound.max_distance = 30.0
+		fall_sound.max_db = -6.0
+		add_child(fall_sound)
+	fall_sound.global_position = head.mast.global_position + Vector3.UP * .5
+	fall_sound.stream = preload("res://audio/sign_fall.wav") if head.has("supports") else preload("res://audio/mast_fall.wav")
+	fall_sound.volume_db = lerpf(-15.0, -7.0, smoothstep(1.0, 13.0, absf(get_parent().speed)))
+	fall_sound.play()
+
 func _topple_mast(head: Dictionary, direction: Vector3, animate: bool) -> void:
 	head.broken = true
 	head.fall_direction = direction
@@ -622,6 +637,7 @@ func _topple_mast(head: Dictionary, direction: Vector3, animate: bool) -> void:
 	var fall_axis := Vector3.UP.cross(direction)
 	var rest := Basis(fall_axis, deg_to_rad(82.0)) * mast.basis
 	if animate:
+		_play_fall(head)
 		var fall := mast.create_tween()
 		fall.tween_property(mast, "basis", rest, .32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		head.fall = fall
@@ -666,6 +682,8 @@ func damaged_furniture() -> Dictionary:
 	return saved
 
 func restore_furniture_damage(saved: Variant) -> void:
+	if fall_sound:
+		fall_sound.stop()
 	if not saved is Dictionary or saved.is_empty():
 		return
 	for head in breakable_furniture:
