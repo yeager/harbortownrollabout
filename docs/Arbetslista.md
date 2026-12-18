@@ -1,7 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] Betongpumpens hydraulik följer bommen. assisted_work_jobs verifierade gjutljud i takt med strålen under 301 bildrutor, paus och hopfällning. vehicle_audio godkänt i Godot NG.
-- [ ] Undersök pump_trip med trafikfrö 2. Bilen stannar vid (-176.8122, -0.2, 74.91812) före gjutplatsen både på 86546611e och med gjutljuden.
+- [x] [Frigör betongpumpens backväg vid pergolan](model-reviews/service-courtyard-clearance.md). Hela uppdraget med trafikfrö 2 och två kameravinklar verifierade.
 - [x] Timmerkranens hydraulik följer rörelsen. assisted_work_jobs verifierade ett grepp och ett träslag vid assisterad lastning samt manuell svängning, stillastående och paus. vehicle_audio godkänt i Godot NG.
 - [x] Hjullastaren delar skopljud med grävmaskinen och AX40 delar grusrassel med tippbilen. wheel_loader_gravel, articulated_dumper_gravel och tipper_delivery verifierade placering, synkronisering med grusflödet och återupptagen lossning i Godot NG.
 - [x] Grävmaskinens skopa får två positionsljud när grus tas upp och töms. excavator_gravel_job verifierade ljudval, paus och tyst tomskopa. Även bin_audio och tipper_delivery godkända i Godot NG.

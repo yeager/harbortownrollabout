@@ -2,7 +2,7 @@ extends Node3D
 ## Original timber pavilion and planted rest courtyard south of the work vehicle yard.
 ## Inspired by FOJAB's Sveavägen 44 timber/glass pavilion and garden terraces.
 const Urban:=preload("res://environment/city_infill.gd")
-const PATHS:=[Rect2(-9,3.4,18,7.6),Rect2(-1,11,2,7)]
+const PATHS:=[Rect2(-9,3.4,18,3.8),Rect2(-1,7.2,2,10.8)]
 var lot:Node3D
 var obstacles:Array[AABB]=[]
 var buildings:Array[AABB]=[]
@@ -57,8 +57,8 @@ func build(city:Node3D) -> void:
 	for index in 32:
 		lot.box(p.slat,Vector3(-7.6+index*.49,3.55,5.35),Vector3(.095,.12,3.55),"pergola roof slat")
 	for side in [-1,1]:
-		city.park_greenway._picnic_table(lot,Vector3(side*4.5,.265,9),p)
-		helper._planter(lot,Vector3(side*7.7,.265,9.5),Vector2(1.0,1.6),p,true)
+		city.park_greenway._picnic_table(lot,Vector3(side*4.5,.265,5.4),p)
+		helper._planter(lot,Vector3(side*7.7,.265,5.4),Vector2(1.0,1.6),p,true)
 	lot.obstacle(Vector3(0,2.33,0),Vector3(16,4.66,6.8),true)
 	lot.finish()
 	for bounds:AABB in lot.buildings:
