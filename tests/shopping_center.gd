@@ -52,7 +52,17 @@ func verify() -> void:
 		var other = mall.entrances[1] if side < 0 else mall.entrances[0]
 		assert(not game._on_foot_clear(threshold))
 		game.walker.global_position = threshold+Vector3.BACK*side*1.9
+		mall.advance(.14)
+		assert(entrance.drive.playing and entrance.drive.get_parent() == entrance.frame)
+		assert(not other.drive or not other.drive.playing)
+		var opening_pitch: float = entrance.drive.pitch_scale
+		game.paused = true
+		assert(not entrance.drive.playing)
+		game.paused = false
+		mall.advance(.1)
+		assert(entrance.drive.playing)
 		mall.advance(.75)
+		assert(not entrance.drive.playing)
 		assert(entrance.open == 1.0 and other.open == 0.0)
 		for leaf: Node3D in entrance.leaves:
 			var hangers := leaf.find_children("Sliding leaf hanger bracket*", "MeshInstance3D", false, false)
@@ -80,6 +90,7 @@ func verify() -> void:
 		for frame in 78:
 			mall.advance(1.0 / 60)
 		assert(entrance.open > 0.0 and entrance.open < 1.0)
+		assert(entrance.drive.playing and entrance.drive.pitch_scale < opening_pitch)
 		game.walker.global_position = threshold - Vector3.BACK * side * 2.15
 		game.walker.rotation.y = PI if side > 0 else 0.0
 		game.walking_velocity = Vector3.ZERO
@@ -92,7 +103,7 @@ func verify() -> void:
 			"An approaching visitor must reopen a closing entrance and walk out.")
 		game.walker.global_position = threshold + Vector3.BACK * side * 5.0
 		mall.advance(2.0)
-		assert(entrance.open == 0.0)
+		assert(entrance.open == 0.0 and not entrance.drive.playing)
 	for x in [-11.9,11.9]:
 		for z in [-4.55,4.55]:
 			assert(game._on_foot_clear(mall.to_global(Vector3(x*.42,0,z))))

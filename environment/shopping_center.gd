@@ -19,6 +19,7 @@ const TEAL := Color("#38776e")
 const WHITE := Color("#f4ecdb")
 
 class Entrance:
+	var drive: AudioStreamPlayer3D
 	var frame: Node3D
 	var leaves: Array[Node3D] = []
 	var obstacles: Array[int] = []
@@ -313,6 +314,29 @@ func advance(delta: float) -> void:
 		var visitor := door.frame.to_local(walker_position)
 		_advance_entrance(door, delta, absf(visitor.x) < 2.06 and absf(visitor.z) < 2.8 and absf(visitor.y) < 1.5)
 
+func stop_drives() -> void:
+	for door in entrances:
+		if door.drive:
+			door.drive.stop()
+
+func _slide_sound(door: Entrance, opening: bool) -> void:
+	if door.open == 0.0 or door.open == 1.0 or city.paused or city.mode != "playing":
+		if door.drive:
+			door.drive.stop()
+		return
+	if not door.drive:
+		door.drive = AudioStreamPlayer3D.new()
+		door.drive.bus = &"Traffic and radio"
+		door.drive.stream = city.vehicle_audio.loop("res://audio/door_slide.wav")
+		door.drive.max_distance = 15.0
+		door.drive.position.y = 2.91
+		door.frame.add_child(door.drive)
+	var speed := smoothstep(0.0, .22, minf(door.open, 1.0 - door.open))
+	door.drive.pitch_scale = (.83 if opening else .73) + .25 * speed
+	door.drive.volume_db = -34.0 + 17.0 * speed
+	if not door.drive.playing:
+		door.drive.play()
+
 func _advance_entrance(door: Entrance, delta: float, visitor_near: bool) -> void:
 	if not visitor_near and door.open == 0.0 and door.hold == 0.0:
 		return
@@ -321,6 +345,7 @@ func _advance_entrance(door: Entrance, delta: float, visitor_near: bool) -> void
 	if next != door.open:
 		door.open = next
 		_pose_entrance(door)
+		_slide_sound(door, door.hold > 0.0)
 
 func _pose_entrance(door: Entrance) -> void:
 	for i in 2:

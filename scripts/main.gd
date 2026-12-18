@@ -1292,14 +1292,14 @@ var mode := "menu":
 		if leaving_play and is_instance_valid(street_signals):
 			street_signals.clear_tram_warnings()
 		if leaving_play:
-			_stop_gate_drives()
+			_stop_entrance_drives()
 		if leaving_play and is_instance_valid(tram):
 			tram.stop_rolling_sounds()
 var paused := false:
 	set(value):
 		paused = value
 		if value:
-			_stop_gate_drives()
+			_stop_entrance_drives()
 		if value and is_instance_valid(phone):
 			phone.job_ringtone.stop()
 		if value and is_instance_valid(street_signals):
@@ -14403,7 +14403,8 @@ func _add_police_gate(yard: Node3D, left: float, right: float, pedestrian: bool)
 		"beacon": beacon, "beacon_phase": 0.0,
 	})
 
-func _stop_gate_drives() -> void:
+func _stop_entrance_drives() -> void:
+	shopping_center.stop_drives()
 	for gate in police_gates:
 		var drive := gate.get("drive") as AudioStreamPlayer3D
 		if is_instance_valid(drive):
