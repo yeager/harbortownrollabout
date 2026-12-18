@@ -12,6 +12,8 @@ const DELIVERY := Vector2(-311, 70)
 const PARKING := Vector2(-311, 70)
 const YARD := Rect2(-316, 67, 20, 33)
 const DURATION := 5.0
+const ENGAGE := .20
+const RELEASE := .80
 const PAYOUT := 20
 const PAYLOAD := 1800.0
 
@@ -160,18 +162,25 @@ func action() -> void:
 	city._refresh_ui()
 
 
+func hook_engaged() -> bool:
+	return elapsed >= DURATION * ENGAGE if stage == 0 else elapsed < DURATION * RELEASE
+
+
 func advance(delta: float) -> void:
 	if not working:
 		return
 	waiting_for_clearance = not city._loading_area_clear(_work_envelope(destination()))
 	if waiting_for_clearance:
 		return
+	var was_engaged := hook_engaged()
 	elapsed = minf(elapsed + delta, DURATION)
+	if was_engaged != hook_engaged():
+		city.vehicle_audio.play_hook_contact(city, stage == 0)
 	var progress := elapsed / DURATION
-	var movement := smoothstep(.20, 1.0, progress) if stage == 0 else 1.0 - smoothstep(0.0, .80, progress)
+	var movement := smoothstep(ENGAGE, 1.0, progress) if stage == 0 else 1.0 - smoothstep(0.0, RELEASE, progress)
 	rig.pose(container, bar, movement)
 	# Deploy before lifting and stow after releasing the container.
-	var deployed := smoothstep(0.0, .20, progress) if stage == 0 else 1.0 - smoothstep(.80, 1.0, progress)
+	var deployed := smoothstep(0.0, ENGAGE, progress) if stage == 0 else 1.0 - smoothstep(RELEASE, 1.0, progress)
 	if deployed < 1.0:
 		rig.reach_arm.rotation.x *= deployed
 		rig.joint.rotation.x *= deployed

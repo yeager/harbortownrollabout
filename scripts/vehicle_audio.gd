@@ -221,6 +221,8 @@ var road_profile_id := -1
 var road_profile: Dictionary
 var tipper_lift: AudioStreamPlayer
 var tipper_gravel: AudioStreamPlayer
+var hook_arm: AudioStreamPlayer
+var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
@@ -369,6 +371,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id == city.TIPPER, delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
@@ -526,6 +529,34 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _update_hooklift(city: Node3D, enabled: bool, delta: float) -> void:
+	if not enabled or not city.hooklift_jobs.working or city.hooklift_jobs.waiting_for_clearance:
+		if is_instance_valid(hook_arm) and hook_arm.playing:
+			hook_arm.stop()
+		if not enabled and is_instance_valid(hook_contact) and hook_contact.playing:
+			hook_contact.stop()
+		return
+	var job = city.hooklift_jobs
+	if not is_instance_valid(hook_arm):
+		hook_arm = _make_road_contact_player(city, "Hook arm", "res://audio/excavator_hydraulics.wav")
+		hook_arm.bus = &"Engines"
+	var loaded: bool = job.hook_engaged()
+	var pitch_scale := .89 if job.stage == 0 else .76
+	_set_road_contact_sound(hook_arm, pitch_scale if loaded else 1.1, -12.0 if loaded else -18.0, delta)
+
+func play_hook_contact(city: Node3D, pickup: bool) -> void:
+	if not city.sound_on or city.paused or city.vehicle_index != city.HOOKLIFT_TRUCK:
+		return
+	if not is_instance_valid(hook_contact):
+		hook_contact = AudioStreamPlayer.new()
+		hook_contact.name = "Steel lifting bar"
+		hook_contact.bus = &"Engines"
+		hook_contact.stream = load("res://audio/hook_contact.wav")
+		hook_contact.volume_db = -9.0
+		city.add_child(hook_contact)
+	hook_contact.pitch_scale = 1.0 if pickup else .82
+	hook_contact.play()
 
 func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	if not enabled or city.tipper_tip_elapsed <= 0.0:

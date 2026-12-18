@@ -46,12 +46,17 @@ func verify() -> void:
 	game.roadside_solids.pop_back()
 	request_action(game)
 	assert(job.working, "Pickup bay obstructed in the ordinary town")
-	game._process(2.5)
+	game.sound_on = true
+	game._process(.5)
+	assert(game.vehicle_audio.hook_arm.playing and game.vehicle_audio.hook_contact == null)
+	game._process(2.0)
+	assert(game.vehicle_audio.hook_contact.playing and game.vehicle_audio.hook_contact.pitch_scale == 1.0)
 	assert(job.working and job.rig.hook.global_position.distance_to(job.bar.global_position) < .005)
 	var before_pause: float = job.elapsed
 	game.paused = true
 	game._process(.5)
 	assert(job.elapsed == before_pause)
+	assert(not game.vehicle_audio.hook_arm.playing and not game.vehicle_audio.hook_contact.playing)
 	game.paused = false
 	game._process(2.6)
 	assert(job.stage == 1 and not job.working and game._vehicle_payload() == job.PAYLOAD)
@@ -131,17 +136,22 @@ func verify() -> void:
 	var passing_car := Node3D.new()
 	game.add_child(passing_car)
 	passing_car.position = job.destination() + Vector3.BACK * 8.0
-	game.traffic_data.append({"actor": passing_car, "length": 2.2, "width": 1.0})
+	game.traffic_data.append({"actor": passing_car, "motor_profile": {"motorized": false}, "length": 2.2, "width": 1.0})
 	game._help_at_target()
 	assert(not job.working and job.stage == 1 and game.message == job.BLOCKED)
 	passing_car.position.x += 8.0
 	request_action(game)
 	assert(job.working, "Delivery bay obstructed in the ordinary town")
+	game.sound_on = true
 	job.advance(2.5)
+	game.vehicle_audio.update(game, .016)
+	assert(game.vehicle_audio.hook_arm.playing)
 	var time_before_block: float = job.elapsed
 	var cargo_before_block: Transform3D = job.container.global_transform
 	passing_car.position.x -= 8.0
 	job.advance(1.0)
+	game.vehicle_audio.update(game, .016)
+	assert(not game.vehicle_audio.hook_arm.playing)
 	assert(job.waiting_for_clearance and job.elapsed == time_before_block)
 	assert(job.container.global_transform.is_equal_approx(cargo_before_block))
 	passing_car.position.x += 8.0
@@ -149,9 +159,13 @@ func verify() -> void:
 	assert(not job.waiting_for_clearance and job.elapsed > time_before_block)
 	game.traffic_data.pop_back()
 	passing_car.free()
+	game._process(1.35)
+	assert(game.vehicle_audio.hook_arm.playing and game.vehicle_audio.hook_contact.playing)
+	assert(is_equal_approx(game.vehicle_audio.hook_contact.pitch_scale, .82))
 	game._process(job.DURATION + .1)
 	game._help_at_target()
 	game._process(job.DURATION + .1)
+	assert(not game.vehicle_audio.hook_arm.playing)
 	assert(job.stage == 2 and not job.working and game._vehicle_payload() == 0.0)
 	assert(not game.mission_marker.visible and job.container.get_parent() == job)
 	check_sync(game, job)
