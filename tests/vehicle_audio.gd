@@ -411,16 +411,33 @@ func check() -> void:
 	game._drive(1.0 / 60.0)
 	audio.update(game, 1.0)
 	assert(audio.road_roll.volume_db < wet_gain - 4.0 and not audio.road_spray.playing)
+	assert(audio.road_snow.playing and audio.road_snow.stream == audio.loop("res://audio/tire_snow.wav"))
+	var full_gain: float = audio.road_snow.volume_db
+	var full_pitch: float = audio.road_snow.pitch_scale
+	game.road_contact_snow = .25
+	audio.update(game, 1.0)
+	assert(audio.road_snow.volume_db < full_gain - 5 and audio.road_spray.playing)
+	game.road_contact_speed = 2.0
+	audio.update(game, 1.0)
+	assert(audio.road_snow.pitch_scale < full_pitch)
+	game.road_contact_snow = 0
+	audio.update(game, .1)
+	assert(not audio.road_snow.playing)
+	game.road_contact_snow = 1
+	audio.update(game, .1)
+	assert(audio.road_snow.playing)
 	game.speed = 0.0
 	game._drive(1.0 / 60.0)
 	audio.update(game, .1)
 	assert(not audio.road_roll.playing and not audio.road_spray.playing)
+	assert(not audio.road_snow.playing)
 	print("PASS: tyre roll follows measured road speed, with spray in rain and muffling on snow")
 	var road_vehicle: int = game.vehicle_index
 	for index: int in [game.SNOWMOBILE, game.BULLDOZER, game.ROAD_MILL, game.PAVER]:
 		game.vehicle_index = index
 		game.road_contact_speed = 1.0
 		audio.update(game, .1)
+		assert(not audio.road_snow.playing)
 		assert(audio.track_roll.playing)
 		var track_path := "snowmobile_track_roll" if index == game.SNOWMOBILE else "crawler_track_roll"
 		assert(audio.track_roll.stream == audio.loop("res://audio/" + track_path + ".wav"))

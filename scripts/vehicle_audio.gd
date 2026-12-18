@@ -231,6 +231,7 @@ var vacuum_cycle: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
+var road_snow: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
@@ -524,6 +525,8 @@ func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
 			road_roll.stop()
 		if is_instance_valid(road_spray) and road_spray.playing:
 			road_spray.stop()
+		if is_instance_valid(road_snow) and road_snow.playing:
+			road_snow.stop()
 		return
 	var snow: float = city.road_contact_snow
 	var wetness := clampf(float(city.weather.wet) * (1.0 - snow), 0.0, 1.0)
@@ -532,6 +535,12 @@ func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
 	var pitch_scale := lerpf(.76, 1.3, speed_mix) - .07 * snow - weighted * .025
 	var gain := lerpf(-37.0, -13.0, speed_mix) + weighted - 6.0 * snow
 	_set_road_contact_sound(road_roll, pitch_scale, gain, delta)
+	if snow > .02:
+		if not is_instance_valid(road_snow):
+			road_snow = _make_road_contact_player(city, "Tyre snow", "res://audio/tire_snow.wav")
+		_set_road_contact_sound(road_snow, pitch_scale, gain + 4.0 + linear_to_db(snow), delta)
+	elif is_instance_valid(road_snow) and road_snow.playing:
+		road_snow.stop()
 	if wetness > .02:
 		_set_road_contact_sound(road_spray, pitch_scale, gain + linear_to_db(wetness), delta)
 	elif road_spray.playing:
