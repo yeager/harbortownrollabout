@@ -37,6 +37,7 @@ const PARTICLE_DRIFT_THRESHOLD_SQUARED := .002 * .002
 const RAIN_SILENCE_DB := -60.0
 const RAIN_OUTDOOR_DB := -23.0
 const RAIN_SHELTER_DB := 12.0
+var roof_audio: AudioStreamPlayer
 var rain_audio := AudioStreamPlayer.new()
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
@@ -183,7 +184,9 @@ func _update_emitters() -> void:
 	emitter_intensity = intensity
 
 
-func update_rain_audio(delta: float, active: bool, sheltered: bool) -> void:
+func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := false) -> void:
+	if in_cab or is_instance_valid(roof_audio):
+		_update_roof_rain(delta, active, in_cab and not sheltered)
 	if not active:
 		if rain_audio.playing:
 			rain_audio.stop()
@@ -194,12 +197,38 @@ func update_rain_audio(delta: float, active: bool, sheltered: bool) -> void:
 	var target_db := RAIN_SILENCE_DB
 	if rain > .025:
 		target_db = maxf(RAIN_SILENCE_DB, RAIN_OUTDOOR_DB + linear_to_db(rain)
-			- (RAIN_SHELTER_DB if sheltered else 0.0))
+			- (RAIN_SHELTER_DB if sheltered or in_cab else 0.0))
 		if not rain_audio.playing:
 			rain_audio.play()
 	rain_audio.volume_db = move_toward(rain_audio.volume_db, target_db, delta * 46.0)
 	if rain_audio.playing and rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
 		rain_audio.stop()
+
+func _update_roof_rain(delta: float, active: bool, in_cab: bool) -> void:
+	var wet := active and in_cab and intensity.x > .025
+	if not is_instance_valid(roof_audio):
+		if not wet:
+			return
+		roof_audio = AudioStreamPlayer.new()
+		roof_audio.name = "Cab roof rain"
+		roof_audio.volume_db = RAIN_SILENCE_DB
+		var drops := load("res://audio/roof_rain.wav").duplicate() as AudioStreamWAV
+		drops.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		drops.loop_end = roundi(drops.get_length() * drops.mix_rate)
+		roof_audio.stream = drops
+		add_child(roof_audio)
+	if not active:
+		roof_audio.stop()
+		roof_audio.volume_db = RAIN_SILENCE_DB
+		return
+	if not wet and not roof_audio.playing:
+		return
+	var target := -19.0 + linear_to_db(intensity.x) if wet else RAIN_SILENCE_DB
+	if wet and not roof_audio.playing:
+		roof_audio.play()
+	roof_audio.volume_db = move_toward(roof_audio.volume_db, target, delta * 86.0)
+	if not wet and roof_audio.volume_db <= RAIN_SILENCE_DB:
+		roof_audio.stop()
 
 func _rain_loop() -> AudioStreamWAV:
 	const RATE := 16000

@@ -7,6 +7,7 @@ func run() -> void:
 	seed(74)
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	game._on_vehicle_selected(1) # Police car with a selectable cockpit.
 	await game._start_game()
 	game.set_process(false)
 	game.weather.season_setting = 2
@@ -33,6 +34,8 @@ func run() -> void:
 	var wheel: Node3D = game.player_wheels[0]
 	vehicle.global_position += target - wheel.global_position - Vector3.RIGHT * 12
 	vehicle.global_position.y = 0.0
+	game._toggle_camera_view()
+	assert(game.cockpit_view)
 	game.speed = 16.0
 	var before := AudioEffectCapture.new()
 	var after := AudioEffectCapture.new()
@@ -60,7 +63,7 @@ func run() -> void:
 				print("First splash at ", vehicle.position, " speed ", game.speed, " gain ", water.player.volume_db)
 			splash = true
 			motor = vehicle.get_meta("motor_player").playing
-			rain = game.weather.rain_audio.playing
+			rain = game.weather.rain_audio.playing and game.weather.roof_audio.playing
 			radio = game.radio.playing
 			traffic = false
 			for actor in game.traffic_data:
@@ -87,4 +90,23 @@ func run() -> void:
 	# Removing one effect can reset the other capture. Read both buffers first.
 	AudioServer.remove_bus_effect(0, last)
 	AudioServer.remove_bus_effect(0, 0)
+	var roof: AudioStreamPlayer = game.weather.roof_audio
+	assert(roof.playing and roof.stream.stereo)
+	var cab_level: float = game.weather.rain_audio.volume_db
+	game._toggle_camera_view()
+	for frame in 40:
+		game._process(1.0/60)
+	assert(not roof.playing and game.weather.rain_audio.volume_db > cab_level)
+	game._toggle_camera_view()
+	game._process(.05)
+	assert(roof.playing)
+	game.paused = true
+	assert(not roof.playing)
+	game.paused = false
+	game.weather.intensity = Vector2.DOWN
+	game.weather.update_rain_audio(1.0, true, false, true)
+	assert(not roof.playing)
+	game.weather.intensity = Vector2.RIGHT
+	game.weather.update_rain_audio(1.0, true, true, true)
+	assert(not roof.playing)
 	game._finish_quit(false, int(not valid))

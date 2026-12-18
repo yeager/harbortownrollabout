@@ -2261,7 +2261,10 @@ func _process(delta: float) -> void:
 			if floor.has_point(point):
 				rain_sheltered = true
 				break
-	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
+	var roof_rain := cockpit_view and not rain_sheltered and not walker.visible and ambulance.visible \
+		and not boating and not operating_excavator and vehicle_index not in [SNOWMOBILE, MINI_CABRIO,
+			PUCH_DAKOTA, MOWER, PAVER, ROAD_MILL, WILLIS_JIP, HUNTSMAN, POLICE_MOTORCYCLE, HARLY]
+	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered, roof_rain)
 	_update_quay_water(delta, indoors)
 	_update_tree_audio(delta, rain_sheltered)
 	if update_phase_probe != null:
