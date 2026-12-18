@@ -168,8 +168,17 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			var saved:=root.get_texture().get_image().save_jpg(review_output.path_join("bucket-job-%d.jpg" % i), .9)
 			assert(saved==OK)
+		var work_point: Vector3 = jobs.item_position(i)
+		assert(not jobs.contact.playing)
 		game._use_town_activity()
 		assert(jobs.stage == jobs.Stage.LOWERING)
+		assert(jobs.contact.playing and jobs.contact.global_position.is_equal_approx(work_point))
+		assert(jobs.contact.stream.resource_path == "res://audio/basket_%s.wav" % ["latch", "kite", "ball"][i])
+		game._toggle_pause()
+		assert(not jobs.contact.playing)
+		game._toggle_pause()
+		jobs.do_work(game)
+		assert(not jobs.contact.playing)
 		if i == 0:
 			assert(not lamp.has_meta("service_outage"))
 			assert(lamp.visible and diffuser.get_active_material(0) == game.lamp_glass)

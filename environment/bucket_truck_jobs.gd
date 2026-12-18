@@ -16,6 +16,12 @@ const JACK_REACH := 1.94
 const STANDOFF := [1.32, 1.10, 1.10]
 
 enum Stage { OFF, DRIVE, RAISING, WORK, LOWERING }
+const CONTACTS := [
+	preload("res://audio/basket_latch.wav"),
+	preload("res://audio/basket_kite.wav"),
+	preload("res://audio/basket_ball.wav"),
+]
+var contact := AudioStreamPlayer3D.new()
 var stage := Stage.OFF
 var job := 0
 var elapsed := 0.0
@@ -29,6 +35,13 @@ var lamp: Light3D
 var target := Vector3.ZERO
 var supports: Array[Node] = []
 var support_clearances: Array[AABB] = []
+
+func _ready() -> void:
+	contact.bus = &"Traffic and radio"
+	contact.unit_size = 5.0
+	contact.max_distance = 18.0
+	contact.volume_db = -9.0
+	add_child(contact)
 
 func ready_to_raise(city: Node3D) -> bool:
 	var point: Vector3 = city.ambulance.position
@@ -163,6 +176,11 @@ func begin(city: Node3D) -> bool:
 	return true
 
 func do_work(city: Node3D) -> void:
+	if stage != Stage.WORK:
+		return
+	contact.global_position = item_position(job)
+	contact.stream = CONTACTS[job]
+	contact.play()
 	_restore_lamp(city)
 	if is_instance_valid(prop):
 		prop.reparent(basket, false)
@@ -215,6 +233,7 @@ func _pose(amount: float) -> void:
 	preload("res://environment/work_vehicle_yard.gd").pose_lift_hydraulics(turret, boom)
 
 func reset(city: Node3D) -> void:
+	contact.stop()
 	if deployed() and is_instance_valid(basket) and is_instance_valid(helper):
 		_pose(0.0)
 	_clear_props()
