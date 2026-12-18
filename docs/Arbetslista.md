@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
 - [x] Elsparkcykeln i trafiken använder spelarens eldrift och ringklocka. scooter_traffic_route upptäckte tidigare SUV-ljud och cykelklocka och verifierade efter rättning ljudval, stopp och omstart. vehicle_audio och kick_scooter godkända i Godot NG.
 - [x] Båda cyklisterna har positionsbundet kedjeljud med ett ljudvarv per pedalvarv. vehicle_audio verifierade två hastigheter, avstånd, stopp och paus. traffic_turn_indicators och junction_queue godkända i Godot NG.

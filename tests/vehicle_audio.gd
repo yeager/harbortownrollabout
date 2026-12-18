@@ -288,6 +288,18 @@ func check() -> void:
 	game.weather.snow = .5
 	audio.update(game, .1)
 	assert(not spray.playing)
+	var crunch: AudioStreamPlayer3D = boulevard_car.tyre_snow
+	assert(crunch.playing and crunch.stream == audio.loop("res://audio/tire_snow.wav"))
+	var full_snow := crunch.volume_db
+	var tyres: Array[Node3D] = boulevard_car.wheels
+	var width := Vector3.RIGHT * .3
+	for wheel in tyres:
+		var pose := Transform3D(Basis.IDENTITY, wheel.global_position)
+		game.ground_work.sweep(pose.translated(Vector3.FORWARD*.3), pose.translated(Vector3.BACK*.3), -width, width, false)
+		audio.update(game, .1)
+		if wheel == tyres.front():
+			assert(crunch.playing and crunch.volume_db < full_snow and spray.playing)
+	assert(not crunch.playing and spray.playing)
 	game.weather.snow = 0.0
 	game.weather.wet = 0.0
 	audio.update(game, .1)
