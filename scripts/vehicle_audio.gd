@@ -227,6 +227,10 @@ var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
+var fork_lift: AudioStreamPlayer3D
+var pallet_contact: AudioStreamPlayer3D
+var fork_height := 0.0
+var fork_active := false
 var combine_header: AudioStreamPlayer3D
 var grain_delivery: AudioStreamPlayer3D
 var fire_hose: AudioStreamPlayer3D
@@ -419,7 +423,7 @@ func update(city: Node3D, delta: float) -> void:
 	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
 	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)
 	_special_motor(city.harvest_landmark.combine, combine_profile, playing and city.harvest_landmark.driving,
-		delta, true, null, float(city.harvest_landmark.reaping))
+		delta, true, float(city.harvest_landmark.reaping))
 	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
 	if is_instance_valid(city.warehouse):
@@ -427,9 +431,9 @@ func update(city: Node3D, delta: float) -> void:
 		var forklift: Node3D = city.warehouse.loader
 		var forklift_driver: bool = city.warehouse.forklift_job
 		_special_motor(truck, warehouse_truck_profile, playing and _motor_in_range(truck, listener_position), delta)
-		_special_motor(forklift, warehouse_forklift_profile,
-			playing and (forklift_driver or _motor_in_range(forklift, listener_position)), delta,
-			forklift_driver, city.warehouse.carriage)
+		var audible := playing and (forklift_driver or _motor_in_range(forklift, listener_position))
+		_special_motor(forklift, warehouse_forklift_profile, audible, delta, forklift_driver)
+		_update_forks(city.warehouse, audible, delta)
 	if is_instance_valid(city.street_sweeper):
 		var sweeper: Node3D = city.street_sweeper.vehicle
 		var nearby := playing and _motor_in_range(sweeper, listener_position)
@@ -793,6 +797,49 @@ func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
 	_prepare_gravel_flow(city)
 	_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
 
+func _update_forks(warehouse: Node3D, audible: bool, delta: float) -> void:
+	var height: float = warehouse.carriage.position.y
+	var travel := height - fork_height if fork_active else 0.0
+	fork_height = height
+	fork_active = audible
+	if not audible and is_instance_valid(pallet_contact):
+		pallet_contact.stop()
+	if not audible or absf(travel) < .00001 or delta <= 0.0:
+		if is_instance_valid(fork_lift) and fork_lift.playing:
+			fork_lift.stop()
+		return
+	if not is_instance_valid(fork_lift):
+		fork_lift = AudioStreamPlayer3D.new()
+		fork_lift.name = "Fork hydraulics"
+		fork_lift.bus = &"Engines"
+		fork_lift.unit_size = 4.0
+		fork_lift.max_db = -10.0
+		fork_lift.max_distance = MOTOR_RANGE
+		warehouse.carriage.add_child(fork_lift)
+	var sound := loop("res://audio/fork_raise.wav" if travel > 0 else "res://audio/fork_lower.wav")
+	if fork_lift.stream != sound:
+		fork_lift.stream = sound
+	var pace := smoothstep(0.0, .75, absf(travel)/delta)
+	fork_lift.pitch_scale = .81 + .22 * pace
+	fork_lift.volume_db = -24.0 + 9.0 * pace
+	if not fork_lift.playing:
+		fork_lift.play()
+
+func play_pallet_contact(warehouse: Node3D, pickup: bool) -> void:
+	if not is_instance_valid(pallet_contact):
+		pallet_contact = AudioStreamPlayer3D.new()
+		pallet_contact.name = "Fork pallet contact"
+		pallet_contact.bus = &"Traffic and radio"
+		pallet_contact.unit_size = 4.0
+		pallet_contact.max_distance = 28.0
+		pallet_contact.max_db = -5.0
+		pallet_contact.stream = load("res://audio/pallet_contact.wav")
+		warehouse.add_child(pallet_contact)
+	pallet_contact.position = warehouse.loader.position + Vector3(0, warehouse.carriage.position.y, warehouse.FORK_OFFSET)
+	pallet_contact.pitch_scale = 1.12 if pickup else .86
+	pallet_contact.volume_db = -12.0 if pickup else -8.0
+	pallet_contact.play()
+
 func _update_harvest_audio(farm: Node3D, playing: bool, delta: float) -> void:
 	if not playing and is_instance_valid(grain_delivery):
 		grain_delivery.stop()
@@ -1011,9 +1058,9 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 	if not player.playing: player.play()
 
 func _special_motor(actor: Node3D, data: Dictionary, enabled: bool, delta: float,
-		local_driver := false, moving_part: Node3D = null, engine_load := 0.0) -> void:
+		local_driver := false, engine_load := 0.0) -> void:
 	if not is_instance_valid(actor): return
-	var position := moving_part.global_position if is_instance_valid(moving_part) else actor.global_position
+	var position := actor.global_position
 	var previous: Vector3 = actor.get_meta("motor_previous_position", position)
 	var pace := position.distance_to(previous) / maxf(delta, .001)
 	actor.set_meta("motor_previous_position", position)

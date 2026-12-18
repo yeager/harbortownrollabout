@@ -1140,8 +1140,12 @@ func _process(delta: float) -> void:
 		if not loading_more and cycle_time < 31.0 and next >= 31.0:
 			for i in PALLET_COUNT:
 				_set_ground_pallet_visible(delivered_pallets[i], delivered_bounds_start + i, false)
+		var pickup := cycle_time < 6.0 and next >= 6.0
+		var placed := cycle_time < PALLET_HANDOFF_TIME and next >= PALLET_HANDOFF_TIME
 		cycle_time = next
 		_pose_loading(cycle_time)
+		if (pickup or placed) and city.listener.global_position.distance_squared_to(loader.global_position) < 30.0 * 30.0:
+			city.vehicle_audio.play_pallet_contact(self, pickup)
 
 func _pose_lift_control(direction: float, delta: float) -> void:
 	var angle := move_toward(lift_control.rotation.x,direction*.32,delta*3.2)
@@ -1437,6 +1441,7 @@ func job_action() -> bool:
 	if job_has_pallet:
 		job_pallet_count += 1
 	job_has_pallet = not job_has_pallet
+	city.vehicle_audio.play_pallet_contact(self, job_has_pallet)
 	if job_pallet_count == PALLET_COUNT:
 		city._reward_delivery(15)
 		var receipt: String = city.phone.WAREHOUSE_UNLOAD_RECEIPT if job_unloading else city.phone.WAREHOUSE_LOAD_RECEIPT

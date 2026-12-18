@@ -286,7 +286,7 @@ func run() -> void:
 	assert(game.wallet == coins_before_harvest + 15)
 	assert(game.phone.delivery_receipts.count(delivery_message) == 1)
 	print("Combine boards, rolls forward and back on four wheels, harvests barley and delivers at Kornvik.")
-	quit()
+	game._finish_quit(false)
 
 func assert_operator_pose(game: Node3D, farm: Node3D) -> void:
 	var driver: Node3D = farm.operator

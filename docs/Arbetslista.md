@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Lagertruckens körmotor följer chassit. Lyft, sänkning och pallkontakt hörs separat. warehouse_loading, warehouse_resume och vehicle_audio godkända för båda lagerjobben. work_audio_mix klarade 34 mätningar. harvest_delivery använder spelets ljudavslutning och släppte menymusiken vid omtest.
 - [x] Skördetröskans skärbord följer skördetakten och kornet hörs vid gallret i Kornvik en gång per leverans. harvest_delivery och vehicle_audio godkända i Godot NG. work_audio_mix klarade 28 mätningar inklusive skörd, tömning och tystnad efteråt.
 - [x] Slangprovet vid marinan har rumsligt ljud från munstycket under 2,5 sekunder. fire_engine_driver, vehicle_audio och mission_resume godkända i Godot NG med paus, avbrott och återupptaget uppdrag. work_audio_mix verifierade 24 mätningar inklusive slang, sopmaskin, fräs, linjemålning och tystnad efter avstängning. Testmiljön känner nu också till dumperns fordonsnummer.
 - [x] Sopmaskinens borstljud följer spelarens uppmätta fart och hörs i 3D vid den patrullerande maskinens roterande borstar. street_sweeper och vehicle_audio verifierade uppspelning, stillastående patrullborstar, ljudavstängning och alla tolv lövhögar i Godot NG.
