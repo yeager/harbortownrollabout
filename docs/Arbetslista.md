@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Mät isolerade ljudeffekter efter masterkanalens limiter med tests/work_audio_mix.gd -- --save-preview (user://work-audio.wav). Godot NG registrerade tio ljudprov och tystnad vid öppna bussdörrar, stoppad vinsch och avslutad pump. Plask vid 4 respektive 17 m/s gav −34,3 och −23,6 dBFS RMS. Full stadsmix och manuell lyssning återstår.
 - [x] Stadsbussens stoppknapp och tryckluftsdörrar har egna ljud (tools/make_bus_audio.py, NumPy). Godot NG tests/bus_route.gd kontrollerade signal utan upprepning, öppning, väntan, stängning och återupptaget spel. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Kranbilens korg och stegbilens stege har hydraulikljud under höjning och sänkning. Godot NG tests/bucket_truck_jobs.gd, tests/pancake_rescue.gd och tests/vehicle_audio.gd passerade. Kontrollerade paus, stillastående och lägre ton vid stegens sänkning. Manuell lyssning återstår.
 - [x] Flakbärgaren och tungbärgaren växlar mellan hydraulik och vinsch (tools/make_recovery_winch.py, NumPy). Godot NG tests/heavy_recovery.gd, tests/recovery_route.gd och tests/vehicle_audio.gd passerade med kontroll av ljudbyten och stopp. Manuell lyssning återstår.
