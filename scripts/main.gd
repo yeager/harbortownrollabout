@@ -1291,11 +1291,15 @@ var mode := "menu":
 			_silence_job_call()
 		if leaving_play and is_instance_valid(street_signals):
 			street_signals.clear_tram_warnings()
+		if leaving_play:
+			_stop_gate_drives()
 		if leaving_play and is_instance_valid(tram):
 			tram.stop_rolling_sounds()
 var paused := false:
 	set(value):
 		paused = value
+		if value:
+			_stop_gate_drives()
 		if value and is_instance_valid(phone):
 			phone.job_ringtone.stop()
 		if value and is_instance_valid(street_signals):
@@ -14399,6 +14403,13 @@ func _add_police_gate(yard: Node3D, left: float, right: float, pedestrian: bool)
 		"beacon": beacon, "beacon_phase": 0.0,
 	})
 
+func _stop_gate_drives() -> void:
+	for gate in police_gates:
+		var drive := gate.get("drive") as AudioStreamPlayer3D
+		if is_instance_valid(drive):
+			drive.stop()
+
+
 func _update_police_gates(delta: float) -> void:
 	var on_foot := walker.visible
 	var actor := walker if on_foot else ambulance
@@ -14440,6 +14451,22 @@ func _update_police_gates(delta: float) -> void:
 		var target := center.x-width-.12 if (eligible and approaching) or (already_open and in_passage) else center.x
 		var next_position := previous_position
 		next_position.x = move_toward(previous_position.x, target, delta * panel_speed)
+		var drive := gate.get("drive") as AudioStreamPlayer3D
+		if not is_equal_approx(next_position.x, target) and delta > 0.0 and not paused and mode == "playing":
+			if not is_instance_valid(drive):
+				drive = AudioStreamPlayer3D.new()
+				drive.name = "GateDrive"
+				drive.bus = &"Traffic and radio"
+				drive.stream = vehicle_audio.loop("res://audio/gate_drive.wav")
+				drive.pitch_scale = 1.26 if gate.pedestrian else .89
+				drive.volume_db = -22.0 if gate.pedestrian else -16.0
+				drive.max_distance = 28.0
+				panel.add_child(drive)
+				gate.drive = drive
+			if not drive.playing:
+				drive.play()
+		elif is_instance_valid(drive) and drive.playing:
+			drive.stop()
 		var beacon := gate.beacon as StandardMaterial3D
 		if beacon != null:
 			var moving := not is_equal_approx(next_position.x, target)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Polisstationens gånggrind och fordonsgrind har positionsbundet motorljud med olika tonhöjd och nivå. Rörelse, ändläge, paus och återstart kontrollerade i police_station_gates med Godot NG.
 - [x] Peterbild och Airstrim har positionsbundet knarr när släpvinkeln ändras och egna hjulslag över rälsen. Verifierat med semitrailer, street_puddles och vehicle_audio i Godot NG.
 - [x] Hjulslag över Tvärbanans räler följer hastighet och snötäcke. street_puddles registrerade åtta slag per passage med ambulansen i 6 m/s framåt och bakåt över samtliga sex korsningar. Även vehicle_audio godkänt i Godot NG.
 - [x] Fyra grussteg med separata ljud för häl och framfot. Samma grusytor för skor och däck. Godot NG verifierade sex grussteg per figur, landning och snö i grass_steps samt timber_steps, street_puddles och vehicle_audio.

@@ -233,7 +233,16 @@ func verify() -> void:
 		return
 	game.walker.show()
 	game.walker.global_position = foot_center + Vector3.BACK
+	game._update_police_gates(.1)
+	var foot_drive := pedestrian_gate.get_node("GateDrive") as AudioStreamPlayer3D
+	assert(foot_drive.playing and foot_drive.pitch_scale > 1.0)
+	game.paused = true
+	assert(not foot_drive.playing)
+	game.paused = false
+	game._update_police_gates(.1)
+	assert(foot_drive.playing and foot_drive.pitch_scale > 1.0)
 	game._update_police_gates(2.0)
+	assert(not foot_drive.playing)
 	if not game._on_foot_clear(foot_center) or vehicle_gate.global_position != vehicle_center:
 		fail("A pedestrian should open only the pedestrian gate")
 		return
@@ -388,6 +397,8 @@ func check_vehicle_gate(game, yard: Node3D, vehicle_gate: Node3D, vehicle_center
 			return
 	game.ambulance.global_position = vehicle_center + Vector3.BACK * (game.rear_reach + 1.0)
 	game._update_police_gates(.1)
+	var car_drive := vehicle_gate.get_node("GateDrive") as AudioStreamPlayer3D
+	assert(car_drive.playing and car_drive.pitch_scale < 1.0)
 	var closing_position := vehicle_gate.global_position
 	if closing_position.is_equal_approx(fully_open) or closing_position.is_equal_approx(vehicle_center):
 		fail("The port must start closing once the bus clears it")
@@ -397,6 +408,7 @@ func check_vehicle_gate(game, yard: Node3D, vehicle_gate: Node3D, vehicle_center
 	if not vehicle_gate.global_position.is_equal_approx(fully_open):
 		fail("The port must reopen if the bus returns while it closes")
 		return
+	assert(not car_drive.playing)
 	game.front_reach = saved_front_reach
 	game.rear_reach = saved_rear_reach
 	game.player_half_size = saved_half_size
