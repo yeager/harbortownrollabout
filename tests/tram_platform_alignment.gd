@@ -22,6 +22,7 @@ func verify() -> void:
 		var route: Curve3D = tram.return_track if returning else tram.track
 		var stops: Array[float] = tram.return_stops if returning else tram.stops
 		var callback: Callable = tram.long_return_door_pose if returning else tram.long_main_door_pose
+		var motor := cars[1].get_node("DoorMotor") as AudioStreamPlayer3D
 		var leaves: Array[Dictionary] = []
 		var steps: Array[Dictionary] = []
 		var seats := 0
@@ -43,7 +44,16 @@ func verify() -> void:
 				else:
 					tram.distance = at
 					tram.place_sections()
+				callback.call(station,scenario.y,0.0)
+				motor.stop()
+				callback.call(station,scenario.y,.35)
+				assert(motor.playing == (scenario == Vector2.ZERO))
+				if motor.playing:
+					assert(faces_deck(cars[1], deck, signf(motor.position.x)))
+					assert(motor.stream.resource_path == "res://audio/tram_slide_open.wav")
+					motor.stop()
 				callback.call(station,scenario.y,1.0)
+				assert(not motor.playing)
 				var open_count := 0
 				for leaf in leaves:
 					var actual: Vector3 = leaf.car.to_local(leaf.node.global_position)
@@ -64,6 +74,13 @@ func verify() -> void:
 						var slab := deck.get_aabb()
 						var overlap := (tip.x-slab.position.x) if tip.x<slab.get_center().x else (slab.end.x-tip.x)
 						assert(overlap>=.02 and overlap<=.04,"Boarding tread must overlap the actual platform lip by 2–4 cm: %s" % overlap)
+				callback.call(station,scenario.y,.8)
+				assert(motor.playing == (scenario == Vector2.ZERO))
+				if motor.playing:
+					assert(motor.stream.resource_path == "res://audio/tram_slide_close.wav")
+					motor.stop()
+				callback.call(station,scenario.y,.4)
+				assert(not motor.playing)
 				callback.call(station,scenario.y,0.0)
 				for leaf in leaves: assert(leaf.car.to_local(leaf.node.global_position).distance_to(leaf.rest)<.0001)
 				for item in steps: assert(not item.node.visible)

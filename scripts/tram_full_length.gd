@@ -522,6 +522,16 @@ static func pose_study_doors(train: Dictionary, platform: MeshInstance3D, speed:
 			extension = smoothstep(.25, .85, opening) * travel
 		step.position = closed + Vector3.RIGHT * side * extension
 		step.visible = extension > .001
+	# One emitter per train, on the side where the middle doorway actually moves.
+	if train.has("slide_sound"):
+		var sound: AudioStreamPlayer3D = train.slide_sound
+		var platform_side: float = open_sides.get(train.cars[1], 0.0)
+		var previous: float = train.last_opening
+		train.last_opening = opening if platform_side != 0.0 else 0.0
+		if platform_side != 0.0 and (previous == 0.0 or (previous == 1.0 and opening < previous)):
+			sound.position = Vector3(platform_side * 1.25, 1.65, 0)
+			sound.stream = preload("res://audio/tram_slide_open.wav") if previous == 0.0 else preload("res://audio/tram_slide_close.wav")
+			sound.play()
 	# Each side's step and both door leaves share the same doorway.
 	var slide := smoothstep(.25, 1.0, opening) * .644
 	var unplug := smoothstep(0.0, .25, opening) * .132
@@ -729,6 +739,16 @@ static func mount_full_length_service(game: Node3D, first: Dictionary, second: D
 	tram.return_rolling_sound.reparent(second.cars[1], false)
 	tram.door_chime.reparent(first.cars[1], false)
 	tram.return_door_chime.reparent(second.cars[1], false)
+	for consist: Dictionary in [first, second]:
+		var slide_sound := AudioStreamPlayer3D.new()
+		slide_sound.name = "DoorMotor"
+		slide_sound.bus = &"Traffic and radio"
+		slide_sound.unit_size = 5.0
+		slide_sound.max_distance = 23.0
+		slide_sound.volume_db = -11.0
+		consist.cars[1].add_child(slide_sound)
+		consist.slide_sound = slide_sound
+		consist.last_opening = 0.0
 
 
 static func install_full_length_service(game: Node3D, first: Dictionary, second: Dictionary) -> void:
