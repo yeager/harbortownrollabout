@@ -18785,6 +18785,7 @@ func _change_seat() -> void:
 			await _swing_shopper(vehicle_model,false)
 			(parked_cars[next].find_child("EntryHinge",true,false) as Node3D).quaternion = Quaternion.IDENTITY
 			shopper_boarding = false
+	vehicle_audio.play_cab_door(self, walker.visible)
 	_require_centered_sticks()
 	message_timer = 0
 	parked_at_target = 0

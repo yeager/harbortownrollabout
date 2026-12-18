@@ -234,6 +234,7 @@ var road_roll: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
+var cab_door: AudioStreamPlayer
 var indicator_click: AudioStreamPlayer
 var air_brake_armed := false
 const AIR_BRAKE_MODELS := [
@@ -457,6 +458,21 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 		if not motor.playing:
 			motor.set_meta("motor_previous_speed", item.speed)
 		_drive(motor, data, item.speed, 0.0, true, delta, true, 0.0, true)
+
+func play_cab_door(city: Node3D, exiting: bool) -> void:
+	if city.vehicle_index in [city.BUS, city.SNOWMOBILE, city.PUCH_DAKOTA, city.MOWER,
+			city.PAVER, city.ROAD_MILL, city.WILLIS_JIP, city.HUNTSMAN, city.POLICE_MOTORCYCLE, city.HARLY]:
+		return
+	if not is_instance_valid(cab_door):
+		cab_door = AudioStreamPlayer.new()
+		cab_door.name = "Cab door"
+		cab_door.bus = &"Traffic and radio"
+		city.add_child(cab_door)
+	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
+	cab_door.stream = preload("res://audio/door_truck.wav") if data.mass >= 3500 else preload("res://audio/door_car.wav")
+	cab_door.volume_db = -10.0 if exiting else -13.0
+	cab_door.pitch_scale = clampf(data.base_pitch, .93, 1.07)
+	cab_door.play()
 
 func play_indicator_click(city: Node3D, lit: bool) -> void:
 	if not is_instance_valid(indicator_click):

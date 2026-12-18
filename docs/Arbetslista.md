@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Dörrljud vid lyckat insteg och ursteg, 3 dB lägre i hytten. road_vehicle_exit verifierade skilda ljud för polisbil och brandbil, tyst vid blockerad utgång och inget extra bildörrsljud för motorcyklar, åkgräsklippare eller buss. Även traffic_turn_indicators godkänt i Godot NG.
 - [x] Tre syntetiska fågelläten från trädkronor inom 15 meter. tree_audio hittade 101 träd och verifierade variation, höstpauser och tystnad på avstånd, i skydd, nattetid, vintertid och vid kraftigt regn. quay_audio och weather_transition godkända i Godot NG.
 - [x] Fyra plaskljud för steg i gatans vattenpölar. street_puddles verifierade fyra steg för Axel och fem för Alma, torkning, snötäcke och däckljud. grass_steps och weather_transition godkända i Godot NG.
 - [x] Fyra gräsljud för steg på öppen gräsmark. Sex fotisättningar per figur verifierade i grass_steps. Även weather_transition, timber_steps, jumps och player_gait godkända i Godot NG.

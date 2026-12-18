@@ -36,6 +36,13 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game._change_seat()
+	var door: AudioStreamPlayer = game.vehicle_audio.cab_door
+	if not is_instance_valid(door) or not door.playing:
+		printerr("No cab door sound on exit")
+		quit(1)
+		return
+	var outside_gain := door.volume_db
+	door.stop()
 	if not check_landing(game, index):
 		quit(1)
 		return
@@ -52,6 +59,10 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game._change_seat()
+	if not door.playing or door.volume_db >= outside_gain:
+		printerr("Expected quieter door sound inside the cab")
+		quit(1)
+		return
 	if game.walker.visible:
 		printerr("Could not re-enter the vehicle from its normal landing point")
 		quit(1)
@@ -189,11 +200,29 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game.roadside_solids.append(AABB(car.position - Vector3(7, 0, 7), Vector3(14, 3, 14)))
+	door.stop()
 	game._change_seat()
-	if game.walker.visible or not car.visible or game.parked_cars[index].visible:
+	if door.playing or game.walker.visible or not car.visible or game.parked_cars[index].visible:
 		printerr("The player left the vehicle despite the lack of a safe landing point")
 		quit(1)
 		return
+	for open_vehicle in [game.HARLY, game.POLICE_MOTORCYCLE, game.MOWER, game.BUS]:
+		game.vehicle_index = open_vehicle
+		game.vehicle_audio.play_cab_door(game, true)
+		if door.playing:
+			printerr("Unexpected cab door on vehicle ", open_vehicle)
+			quit(1)
+			return
+	for vehicle in [1, 2]:
+		game.vehicle_index = vehicle
+		game.vehicle_audio.play_cab_door(game, true)
+		var expected := "door_car.wav" if vehicle == 1 else "door_truck.wav"
+		if not door.playing or not door.stream.resource_path.ends_with(expected):
+			printerr("Incorrect cab sound ", door.stream.resource_path, " on ", vehicle)
+			quit(1)
+			return
+		door.stop()
+	game.vehicle_index = index
 	print("Verified off-bay exit, visible and hidden traffic, vertical separation, thin-wall fallback, bumper fallback, re-entry and a fully blocked exit.")
 	game._finish_quit(false)
 
