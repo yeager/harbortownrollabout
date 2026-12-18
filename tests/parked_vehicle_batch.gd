@@ -177,9 +177,12 @@ func check_encoded_signature() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	mesh.surface_set_material(0,material)
 	assert(Candidate._geometry_signature(groups,Transform3D.IDENTITY) == original)
-	mesh.surface_set_material(0,StandardMaterial3D.new())
+	# GLES may omit material from the encoded surface dictionary.
+	assert(RenderingServer.mesh_surface_get_material(mesh.get_rid(), 0) == material.get_rid())
+	var replacement := StandardMaterial3D.new()
+	mesh.surface_set_material(0, replacement)
+	assert(RenderingServer.mesh_surface_get_material(mesh.get_rid(), 0) == replacement.get_rid())
 	assert(Candidate._geometry_signature(groups,Transform3D.IDENTITY) == original,
 		"Process-local material RIDs must not invalidate geometry caches")
-	assert(RenderingServer.mesh_get_surface(mesh.get_rid(),0).has("material"))
 	print("Parked batch: encoded vertex/normal/color/UV invalidation and material-RID independence passed")
 	car.queue_free()

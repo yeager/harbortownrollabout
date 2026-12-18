@@ -134,7 +134,8 @@ static func _merge_geometry(groups: Dictionary, inverse: Transform3D, local_root
 				bins[bucket] = true
 			var thresholds: Array = scaled.keys()
 			thresholds.sort()
-			descriptions.append({"offset": offset, "base": base, "lods": scaled, "thresholds": thresholds})
+			descriptions.append({"offset": offset, "base": base, "lods": scaled,
+				"thresholds": thresholds, "next_level": 0, "shifted": PackedInt32Array()})
 			offset += part.mesh.surface_get_array_len(0)
 		var combined: Array = builder.commit_to_arrays()
 		assert(combined[Mesh.ARRAY_VERTEX].size() == offset)
@@ -145,13 +146,21 @@ static func _merge_geometry(groups: Dictionary, inverse: Transform3D, local_root
 		for threshold: float in thresholds:
 			var indices := PackedInt32Array()
 			for description in descriptions:
-				var selected: PackedInt32Array = description.base
-				for error: float in description.thresholds:
-					if error > threshold: break
-					selected = description.lods[error]
-				var shifted := selected.duplicate()
-				for i in shifted.size(): shifted[i] += int(description.offset)
-				indices.append_array(shifted)
+				# Thresholds increase monotonically. A level change on one part
+				# does not require remapping every other part's indices again.
+				var levels: Array = description.thresholds
+				var next: int = description.next_level
+				while next < levels.size() and levels[next] <= threshold:
+					next += 1
+				if next != description.next_level or description.shifted.is_empty():
+					var selected: PackedInt32Array = description.base if next == 0 else description.lods[levels[next - 1]]
+					var offset_index: int = description.offset
+					if offset_index != 0:
+						for i in selected.size():
+							selected[i] += offset_index
+					description.shifted = selected
+					description.next_level = next
+				indices.append_array(description.shifted)
 			if indices.size() < combined[Mesh.ARRAY_INDEX].size() and indices != previous:
 				combined_lods[threshold] = indices
 				previous = indices
