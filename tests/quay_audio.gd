@@ -13,6 +13,13 @@ func run() -> void:
 	var water: AudioStreamPlayer = game.quay_water
 	var valid := water.playing and water.bus == &"Traffic and radio"
 	var cabin := water.volume_db
+	var original: int = game.vehicle_index
+	for index in [game.HARLY, game.POLICE_MOTORCYCLE, game.SNOWMOBILE, game.PUCH_DAKOTA,
+			game.MOWER, game.PAVER, game.ROAD_MILL, game.WILLIS_JIP, game.HUNTSMAN, game.MINI_CABRIO]:
+		game.vehicle_index = index
+		game._update_quay_water(1, false)
+		assert(is_equal_approx(water.volume_db, cabin + 11.0))
+	game.vehicle_index = original
 	game.walker.show()
 	game.radio_enabled = false
 	game._sync_radio()

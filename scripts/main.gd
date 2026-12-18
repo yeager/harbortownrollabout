@@ -2291,8 +2291,7 @@ func _process(delta: float) -> void:
 				rain_sheltered = true
 				break
 	var roof_rain := cockpit_view and not rain_sheltered and not walker.visible and ambulance.visible \
-		and not boating and not operating_excavator and vehicle_index not in [SNOWMOBILE, MINI_CABRIO,
-			PUCH_DAKOTA, MOWER, PAVER, ROAD_MILL, WILLIS_JIP, HUNTSMAN, POLICE_MOTORCYCLE, HARLY]
+		and not boating and not operating_excavator and not _open_road_vehicle()
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered, roof_rain)
 	_update_quay_water(delta, indoors)
 	_update_tree_audio(delta, rain_sheltered)
@@ -5419,6 +5418,15 @@ func _build_stars() -> void:
 		add_child(star)
 		star_markers[id] = star
 
+func _open_road_vehicle() -> bool:
+	return vehicle_index in [SNOWMOBILE, MINI_CABRIO,
+			PUCH_DAKOTA, MOWER, PAVER, ROAD_MILL, WILLIS_JIP, HUNTSMAN, POLICE_MOTORCYCLE, HARLY]
+
+func _outdoor_listener() -> bool:
+	if walker.visible or boating or ferry_passenger:
+		return true
+	return not operating_excavator and not harvest_landmark.driving and _open_road_vehicle()
+
 func _update_leaf_audio(delta: float, sheltered: bool) -> void:
 	if sheltered or paused or mode != "playing" or weather.season == 4:
 		if leaf_rustle and leaf_rustle.playing:
@@ -5450,7 +5458,7 @@ func _update_leaf_audio(delta: float, sheltered: bool) -> void:
 		leaf_rustle.volume_db = -65.0
 		leaf_rustle.play(fposmod(weather.wind_time, leaf_rustle.stream.get_length()))
 	var gain := lerpf(-42.0, -19.0, wind) - 25.0 * smoothstep(4.0, 19.0, canopy_distance)
-	if not walker.visible and not boating and not ferry_passenger:
+	if not _outdoor_listener():
 		gain -= 11.0
 	leaf_rustle.volume_db = move_toward(leaf_rustle.volume_db, gain, delta * 55.0)
 
@@ -5485,7 +5493,7 @@ func _update_tree_audio(delta: float, sheltered: bool) -> void:
 	bird_take = (bird_take + bird_rng.randi_range(1, 2)) % 3
 	songbird.stream = BIRD_CALLS[bird_take]
 	songbird.global_position = source
-	songbird.volume_db = (-21.0 if walker.visible else -31.0) - weather.intensity.x * 12.0
+	songbird.volume_db = (-21.0 if _outdoor_listener() else -31.0) - weather.intensity.x * 12.0
 	songbird.pitch_scale = bird_rng.randf_range(.91, 1.08)
 	songbird.play()
 
@@ -5511,7 +5519,7 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 	if not quay_water.playing:
 		quay_water.volume_db = -60.0
 		quay_water.play(fposmod(Time.get_ticks_msec() * .001, quay_water.stream.get_length()))
-	var outside := walker.visible or boating or ferry_passenger
+	var outside := _outdoor_listener()
 	var gain := -21.0 if outside else -32.0
 	gain -= 38.0 * smoothstep(1.0, 15.0, distance)
 	quay_water.volume_db = move_toward(quay_water.volume_db, gain, 68.0 * delta)

@@ -59,5 +59,15 @@ func run() -> void:
 		game._update_tree_audio(30, state == "shelter")
 		valid = valid and not bird.playing
 		assert(leaves.playing == (state in ["night", "rain"]))
+	game.walker.hide()
+	game.ambulance.position = game.bird_perches[0] - Vector3.UP * 3
+	game.vehicle_index = game.POLICE_MOTORCYCLE
+	game._update_tree_audio(31, false)
+	var bike_bird := bird.volume_db
+	var bike_leaves := leaves.volume_db
+	game.vehicle_index = 0
+	game._update_tree_audio(31, false)
+	assert(is_equal_approx(bike_bird - bird.volume_db, 10.0))
+	assert(is_equal_approx(bike_leaves - leaves.volume_db, 11.0))
 	print("Tree audio ", valid, " perches ", game.bird_perches.size())
 	game._finish_quit(false, int(not valid))
