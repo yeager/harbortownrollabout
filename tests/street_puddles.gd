@@ -80,6 +80,15 @@ func run() -> void:
 			root.get_texture().get_image().save_png("user://puddles.png")
 		vehicle.global_transform = pose
 		game._change_seat()
+		var damp := center + Vector3.RIGHT * 3.0
+		assert(not water.underfoot(damp))
+		game._play_footstep(false, .7, false, damp)
+		assert(game.footstep.stream in game.WET_STEPS)
+		var first: AudioStream = game.footstep.stream
+		game._play_footstep(false, 1.0, true, damp)
+		assert(game.footstep.stream in game.WET_STEPS and game.footstep.stream != first)
+		game._play_footstep(true, .7, false, damp)
+		assert(game.footstep.stream in game.SNOW_STEPS)
 		game.walker.position = center
 		for alma in [false, true]:
 			game.play_as_alma = alma

@@ -163,8 +163,8 @@ func check_transition() -> void:
 		return
 	for i in 24:
 		game._animate_steps(game.walker, .08, .033)
-	if game.footstep.stream not in game.DRY_STEPS or game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0:
-		printerr("Summer retained winter footsteps")
+	if game.footstep.stream not in game.WET_STEPS or game.sole_marks.visible_instance_count != 0 or game.sole_cursor != 0:
+		printerr("Summer rain needs wet steps without snow prints")
 		quit(1)
 		return
 	seasons.get_child(4).pressed.emit()

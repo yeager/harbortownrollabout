@@ -1,4 +1,4 @@
-"""Generate short sneaker contacts for indoor floors, pavement, puddles, grass, gravel, timber and packed snow."""
+"""Generate short sneaker contacts for indoor floors, dry and wet pavement, puddles, grass, gravel, timber and packed snow."""
 
 import math
 from pathlib import Path
@@ -46,6 +46,12 @@ def render(surface, take):
                 if 0 <= age < .06:
                     phase = math.tau * frequency * age * (1 + 6 * age)
                     texture += .049 * math.sin(phase) * contact(age, .009, .0006)
+        elif surface == "wet":
+            # Thin water film squeezed out at heel strike and toe-off.
+            squeeze = contact(time, .026, .002) + .74*contact(time-toe_delay, .041, .005)
+            texture = (.29*low + .22*(mid-low)) * (heel + .7*toe)
+            texture += (.12*(noise-mid) + .11*mid)*squeeze
+            body *= .84
         elif surface == "gravel":
             texture = (.52*mid + .11*noise) * (heel + .82*toe)
             for onset, frequency, level in stones:
@@ -91,7 +97,7 @@ def render(surface, take):
     return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
 
 
-for surface in ("pavement", "snow", "timber", "grass", "puddle", "gravel", "indoor"):
+for surface in ("pavement", "snow", "timber", "grass", "puddle", "gravel", "indoor", "wet"):
     for take in range(1, 5):
         with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
             audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))

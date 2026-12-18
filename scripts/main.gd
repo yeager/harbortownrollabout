@@ -327,6 +327,12 @@ const DRY_STEPS := [
 	preload("res://audio/shoe_pavement_3.wav"),
 	preload("res://audio/shoe_pavement_4.wav"),
 ]
+const WET_STEPS := [
+	preload("res://audio/shoe_wet_1.wav"),
+	preload("res://audio/shoe_wet_2.wav"),
+	preload("res://audio/shoe_wet_3.wav"),
+	preload("res://audio/shoe_wet_4.wav"),
+]
 const INDOOR_STEPS := [
 	preload("res://audio/shoe_indoor_1.wav"),
 	preload("res://audio/shoe_indoor_2.wav"),
@@ -22883,12 +22889,17 @@ func _gravel_at_surface(point: Vector3) -> bool:
 			return true
 	return false
 
-func _grass_underfoot(point: Vector3) -> bool:
+func _exposed_to_weather(point: Vector3) -> bool:
 	if shops.customer_is_indoors() or ferry_passenger or tram_mode != 0:
 		return false
 	for floor in sheltered_floors:
 		if floor.has_point(Vector2(point.x, point.z)):
 			return false
+	return true
+
+func _grass_underfoot(point: Vector3) -> bool:
+	if not _exposed_to_weather(point):
+		return false
 	# Roads and paths are laid over the same ground mesh.
 	for grass in grass_surfaces:
 		if absf(point.y - grass.end.y) > .18 or not grass.has_point(Vector3(point.x, grass.get_center().y, point.z)):
@@ -22914,6 +22925,8 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 			var ground := _foot_height(point.x, point.z)
 			if absf(ground - point.y) < .24 and _gravel_at_surface(Vector3(point.x, ground, point.z)):
 				samples = GRAVEL_STEPS
+			elif street_puddles.fill >= .18 and weather.snow < .12 and absf(ground - point.y) < .24 and _exposed_to_weather(point):
+				samples = WET_STEPS
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1
@@ -22928,11 +22941,8 @@ func _register_sheltered_floor(floor: MeshInstance3D) -> void:
 	sheltered_floors.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 
 func _snow_underfoot(point: Vector3) -> bool:
-	if weather.snow < .12 or walk_jump_left > 0 or shops.customer_is_indoors() or scooter.visible or ferry_passenger or tram_mode != 0:
+	if weather.snow < .12 or walk_jump_left > 0 or scooter.visible or not _exposed_to_weather(point):
 		return false
-	for floor in sheltered_floors:
-		if floor.has_point(Vector2(point.x, point.z)):
-			return false
 	return not ground_work.cleared_at(point) and is_nan(_pier_height(point.x, point.z)) and is_nan(tram.platform_height(point))
 
 func _stamp_snow_step(shoe: Node3D, left: bool) -> void:
