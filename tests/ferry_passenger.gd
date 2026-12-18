@@ -137,7 +137,17 @@ func check_crossings() -> void:
 			printerr("Boarding signal repeated its chime")
 			quit(1)
 			return
-		game._update_moorings(2.5)
+		game.ferry_departure.stop()
+		game._update_moorings(2.3)
+		assert(not game.ferry_departure.playing)
+		game._update_moorings(.2)
+		assert(game.ferry_departure.playing and game.ferry_departure.get_parent() == game.ferry)
+		game.paused = true
+		game._sync_ferry_engine()
+		assert(not game.ferry_departure.playing)
+		game.paused = false
+		game._update_moorings(.1)
+		assert(not game.ferry_departure.playing)
 		if lamp.visible:
 			printerr("Boarding beacon still lit after departure")
 			quit(1)

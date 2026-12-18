@@ -26,4 +26,4 @@ func run() -> void:
 			game._update_moorings(1.0/60)
 			assert(var_to_bytes(Replay.snapshot(game))==path[sample],"Exact replay diverged")
 	print("FERRY_MOTION_REPLAY_OK: 3 x 128 exact wake/pose/shader snapshots; dirty-history negative control differs")
-	quit()
+	game._finish_quit(false)

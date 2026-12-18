@@ -4,6 +4,7 @@
 - [x] Dax har en stigande beställningssignal, kassaljud vid betalning och butikens signal vid nekad betalning med handkontroll. dax_drive_through godkänt med handkontroll och simulerad pekstyrning samt kiosk_and_shopper i Godot NG.
 - [x] Glassbilens glasskulor får stigande tonhöjd och snögubben ett jordgubbsplask. snow_ice_cream och ice_cream_route godkända i Godot NG med omvänd smakordning, tysta felval och dubbeltryck.
 - [x] Gummiankan piper när polisbåten hittar den och tre ungar svarar hemma. runaway_duck verifierade båda ljuden, omstart och återställning i Godot NG. boat_wakes godkänt.
+- [x] Lotten ger en kort tvåtonig tyfonsignal vid avgång från båda bryggorna. ferry_passenger verifierade start, paus och utebliven upprepning. ferry_motion_replay avslutar nu via spelets ljudstädning och klarade 3 × 128 mätpunkter i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

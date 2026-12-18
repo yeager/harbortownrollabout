@@ -1568,6 +1568,7 @@ const SOUTH_BRIDGE_RISE := 3.0
 const LAUNCH_CHANNEL := Rect2(58.0, -88.0, 26.0, 188.0)
 var bridge_pier_footprints: Array[Rect2] = []
 var ferry_boarding_lamps: Array[MeshInstance3D] = []
+var ferry_departure := AudioStreamPlayer3D.new()
 var ferry_boarding_chime := AudioStreamPlayer3D.new()
 var ferry_displays: Array[Label3D] = []
 var ferry_display_second := -1
@@ -11813,6 +11814,13 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_engine.unit_size = 5
 	ferry_engine.max_distance = 48
 	ferry.add_child(ferry_engine)
+	ferry_departure.stream = preload("res://audio/ferry_departure.wav")
+	ferry_departure.bus = &"Traffic and radio"
+	ferry_departure.unit_size = 6.0
+	ferry_departure.max_distance = 55.0
+	ferry_departure.volume_db = -15.0
+	ferry_departure.position.y = 3.5
+	ferry.add_child(ferry_departure)
 	launch_wash.stream = vehicle_audio.loop("res://audio/ferry_propeller_wash.wav")
 	launch_wash.bus = &"Traffic and radio"
 	launch_wash.unit_size = 5.0
@@ -12828,6 +12836,7 @@ func _ferry_position_z(trip_time: float) -> float:
 	return lerpf(FERRY_LANDINGS[0], FERRY_LANDINGS[1], crossing if half_trip < 29.0 else 1.0 - crossing)
 
 func _update_moorings(delta: float) -> void:
+	var previous_trip := _ferry_clock()
 	wave_time += delta
 	water_finish.set_shader_parameter("water_clock", wave_time)
 	var obstructed := false
@@ -12851,6 +12860,9 @@ func _update_moorings(delta: float) -> void:
 	if signal_on and trip_delta > 0 and floori((trip_time-2.0)/29.0) > floori((trip_time-trip_delta-2.0)/29.0):
 		ferry_boarding_chime.position = ferry_boarding_lamps[stop].position
 		ferry_boarding_chime.play()
+	# The trip clock stops when a boat obstructs Lotten.
+	if trip_delta > 0.0 and floori((trip_time - 5.0) / 29.0) > floori((previous_trip - 5.0) / 29.0):
+		ferry_departure.play()
 	for swivel in windsock_swivels:
 		swivel.rotation.y = -weather.wind_angle
 	quay_windsock_finish.set_shader_parameter("wind_time", weather.wind_time)
@@ -34653,6 +34665,8 @@ func _require_centered_sticks() -> void:
 func _sync_ferry_engine() -> void:
 	if mode != "playing" or paused:
 		ferry_engine.stop()
+		ferry_departure.stop()
+		ferry_boarding_chime.stop()
 	elif not ferry_engine.playing:
 		ferry_engine.play()
 	if mode != "playing" or paused or ferry_wash_strength <= 0.0:
