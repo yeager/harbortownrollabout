@@ -127,16 +127,6 @@ func run() -> void:
 	if capture.get_discarded_frames() > 0:
 		valid = false
 	if "--save-preview" in OS.get_cmdline_user_args():
-		var wav := AudioStreamWAV.new()
-		wav.format = AudioStreamWAV.FORMAT_16_BITS
-		wav.mix_rate = roundi(AudioServer.get_mix_rate())
-		wav.stereo = true
-		var pcm := PackedByteArray()
-		pcm.resize(samples.size() * 4)
-		for i in samples.size():
-			pcm.encode_s16(i*4, roundi(samples[i].x*32767))
-			pcm.encode_s16(i*4+2, roundi(samples[i].y*32767))
-		wav.data = pcm
-		if wav.save_to_wav("user://work-audio.wav") != OK:
+		if preload("res://tests/audio_preview.gd").save(samples, "user://work-audio.wav") != OK:
 			valid = false
 	quit(0 if valid else 1)

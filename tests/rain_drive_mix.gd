@@ -1,0 +1,90 @@
+extends SceneTree
+## Drive through a wet lane with the normal traffic, motor, rain and radio mix.
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	seed(74)
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	game.weather.season_setting = 2
+	game.weather.weather_setting = 2
+	for second in 100:
+		game.weather.tick(1.0)
+	game.sound_on = true
+	game.radio_enabled = true
+	game._sync_radio()
+	game._process(.016)
+	var vehicle: Node3D = game.ambulance
+	var water = game.street_puddles
+	var target := Vector3.INF
+	for pool: AABB in water.pools:
+		var c := pool.get_center()
+		if c.z > 1.5 and c.z < 3 and c.x > -45 and c.x < -10:
+			target = c
+			break
+	if not target.is_finite():
+		printerr("No test puddle on the west approach")
+		game._finish_quit(false, 1)
+		return
+	vehicle.rotation.y = -PI/2
+	var wheel: Node3D = game.player_wheels[0]
+	vehicle.global_position += target - wheel.global_position - Vector3.RIGHT * 12
+	vehicle.global_position.y = 0.0
+	game.speed = 16.0
+	var before := AudioEffectCapture.new()
+	var after := AudioEffectCapture.new()
+	before.buffer_length = 8.0
+	after.buffer_length = 8.0
+	var last := AudioServer.get_bus_effect_count(0) + 1
+	AudioServer.add_bus_effect(0, before, 0)
+	AudioServer.add_bus_effect(0, after)
+	var splash := false
+	var motor := false
+	var traffic := false
+	var radio := false
+	var rain := false
+	var simultaneous := false
+	var started := Time.get_ticks_usec()
+	var previous := started
+	while Time.get_ticks_usec() - started < 3500000:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		var delta := minf((now - previous) / 1000000.0, .05)
+		previous = now
+		game._process(delta)
+		if water.player.playing:
+			if not splash:
+				print("First splash at ", vehicle.position, " speed ", game.speed, " gain ", water.player.volume_db)
+			splash = true
+			motor = vehicle.get_meta("motor_player").playing
+			rain = game.weather.rain_audio.playing
+			radio = game.radio.playing
+			traffic = false
+			for actor in game.traffic_data:
+				if is_instance_valid(actor.get("motor_player")) and actor.motor_player.playing:
+					traffic = true
+			simultaneous = simultaneous or (motor and rain and radio and traffic)
+	print("Captured ", before.get_frames_available(), " ", after.get_frames_available(), " discarded ", before.get_discarded_frames(), " ", after.get_discarded_frames())
+	print("Motor ", motor, " traffic ", traffic, " rain ", rain, " radio ", radio, " splash ", splash)
+	var valid := splash and simultaneous
+	for capture: AudioEffectCapture in [before, after]:
+		var frames := capture.get_buffer(capture.get_frames_available())
+		var peak := 0.0
+		var energy := 0.0
+		for frame in frames:
+			energy += frame.length_squared() * .5
+			peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+		var rms := sqrt(energy / maxi(1, frames.size()))
+		print("Before" if capture == before else "After", " limiter RMS %.2f dBFS peak %.2f dBFS" % [linear_to_db(rms), linear_to_db(peak)])
+		valid = valid and rms > .001 and capture.get_discarded_frames() == 0
+		if capture == after:
+			valid = valid and peak < 1.0
+			if "--save-preview" in OS.get_cmdline_user_args():
+				valid = preload("res://tests/audio_preview.gd").save(frames, "user://rain-drive.wav") == OK and valid
+	# Removing one effect can reset the other capture. Read both buffers first.
+	AudioServer.remove_bus_effect(0, last)
+	AudioServer.remove_bus_effect(0, 0)
+	game._finish_quit(false, int(not valid))
