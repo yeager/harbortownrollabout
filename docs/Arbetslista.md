@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Sopmaskinens borstljud följer spelarens uppmätta fart och hörs i 3D vid den patrullerande maskinens roterande borstar. street_sweeper och vehicle_audio verifierade uppspelning, stillastående patrullborstar, ljudavstängning och alla tolv lövhögar i Godot NG.
 - [x] Vägfräsen hörs när asfalt lossnar och vägmarkeringsbilen när munstycket eller sprutbalken målar. Godot NG verifierade ljud och avstängning under fräsning, övergångsställe, mittlinje och parkeringsrutor i road_milling_resume och road_marking_jobs. Även vehicle_audio godkänt.
 - [x] Betongbilens trumljud ändras med last och tömning. concrete_plant verifierade lastning, paus, avbruten tömning och fortsatt trumljud utan flöde. assisted_work_jobs och vehicle_audio godkända i Godot NG.
 - [x] Betongpumpens hydraulik följer bommen. assisted_work_jobs verifierade gjutljud i takt med strålen under 301 bildrutor, paus och hopfällning. vehicle_audio godkänt i Godot NG.

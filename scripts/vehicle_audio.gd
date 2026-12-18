@@ -228,6 +228,8 @@ var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
+var brush_audio: AudioStreamPlayer
+var patrol_brush_audio: AudioStreamPlayer3D
 var asphalt_cut: AudioStreamPlayer
 var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
@@ -425,7 +427,9 @@ func update(city: Node3D, delta: float) -> void:
 			forklift_driver, city.warehouse.carriage)
 	if is_instance_valid(city.street_sweeper):
 		var sweeper: Node3D = city.street_sweeper.vehicle
-		_special_motor(sweeper, street_sweeper_profile, playing and _motor_in_range(sweeper, listener_position), delta)
+		var nearby := playing and _motor_in_range(sweeper, listener_position)
+		_special_motor(sweeper, street_sweeper_profile, nearby, delta)
+		_update_patrol_brush(city.street_sweeper, nearby and sweeper.is_visible_in_tree())
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position)
 	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position)
 
@@ -800,8 +804,33 @@ func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 	if not vacuum_cycle.playing and city.vacuum_elapsed < vacuum_cycle.stream.get_length():
 		vacuum_cycle.play(city.vacuum_elapsed)
 
+func _update_patrol_brush(sweeper: Node3D, audible: bool) -> void:
+	var brush: Node3D = sweeper.brushes[0]
+	var angle := brush.rotation.y
+	var previous: float = brush.get_meta("last_brush_angle", angle)
+	brush.set_meta("last_brush_angle", angle)
+	if audible and not is_equal_approx(previous, angle):
+		if not is_instance_valid(patrol_brush_audio):
+			patrol_brush_audio = _make_player(sweeper.vehicle)
+			patrol_brush_audio.name = "Patrol brushes"
+			patrol_brush_audio.position = brush.position
+			patrol_brush_audio.stream = loop("res://audio/sweeper_brush.wav")
+			patrol_brush_audio.volume_db = -18.0
+			patrol_brush_audio.pitch_scale = .91
+		if not patrol_brush_audio.playing:
+			patrol_brush_audio.play()
+	elif is_instance_valid(patrol_brush_audio) and patrol_brush_audio.playing:
+		patrol_brush_audio.stop()
+
 func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	var load_factor := smoothstep(0.0, 4.0, speed)
+	if enabled and city.vehicle_index == city.SWEEPER and speed > .01 and not city.player_sweeper_brushes.is_empty():
+		if not is_instance_valid(brush_audio):
+			brush_audio = _make_road_contact_player(city, "Gutter brushes", "res://audio/sweeper_brush.wav")
+			brush_audio.bus = &"Engines"
+		_set_road_contact_sound(brush_audio, .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
+	elif is_instance_valid(brush_audio) and brush_audio.playing:
+		brush_audio.stop()
 	if enabled and city.vehicle_index == city.ROAD_MILL and is_instance_valid(city.mill_discharge) and not city.mill_discharge.is_stopped():
 		if not is_instance_valid(asphalt_cut):
 			asphalt_cut = _make_road_contact_player(city, "Asphalt cutter", "res://audio/asphalt_cut.wav")

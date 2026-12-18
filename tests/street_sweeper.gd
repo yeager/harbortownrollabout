@@ -10,6 +10,7 @@ func verify() -> void:
 		await process_frame
 	game.set_process(false)
 	var sweeper = game.street_sweeper
+	game.vehicle_audio._update_patrol_brush(sweeper, true)
 	var wheel_rest: Array[Transform3D] = []
 	var checked_car := false
 	for wheel in sweeper.wheels:
@@ -30,6 +31,10 @@ func verify() -> void:
 	walker.visible = was_visible
 
 	sweeper.advance(.1)
+	game.vehicle_audio._update_patrol_brush(sweeper, true)
+	assert(game.vehicle_audio.patrol_brush_audio.playing)
+	game.vehicle_audio._update_patrol_brush(sweeper, true)
+	assert(not game.vehicle_audio.patrol_brush_audio.playing)
 	if sweeper.brushes[0].rotation.y <= 0.0 or sweeper.brushes[1].rotation.y >= 0.0:
 		fail("Front brushes must counter-rotate when the machine moves")
 		return
@@ -252,9 +257,14 @@ func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 	Input.action_press("ui_up", .4)
 	for frame in 670:
 		if frame == 45:
+			game.sound_on = true
 			var start: Vector3 = game.ambulance.global_position
 			game._process(1.0 / 60.0)
 			var travel: Vector3 = game.ambulance.global_position - start
+			assert(game.vehicle_audio.brush_audio.playing)
+			game.sound_on = false
+			game.vehicle_audio.update(game, .016)
+			assert(not game.vehicle_audio.brush_audio.playing)
 			var speed_kmh := roundi(Vector2(travel.x,travel.z).length() * 216.0)
 			if speed_kmh <= 0 or game.dash_speed.text != tr("%d km/h") % speed_kmh:
 				Input.action_release("ui_up")
