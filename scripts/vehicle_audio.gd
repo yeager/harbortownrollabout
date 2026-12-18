@@ -223,6 +223,8 @@ var tipper_lift: AudioStreamPlayer
 var tipper_gravel: AudioStreamPlayer
 var recovery_tool: AudioStreamPlayer
 var aerial_lift: AudioStreamPlayer
+var bus_doors: AudioStreamPlayer
+var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
@@ -373,6 +375,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
@@ -533,6 +536,38 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func ring_bus_bell(city: Node3D) -> void:
+	if city.paused or city.mode != "playing" or city.vehicle_index != city.BUS:
+		return
+	if not is_instance_valid(bus_bell):
+		bus_bell = AudioStreamPlayer.new()
+		bus_bell.stream = load("res://audio/bus_stop_bell.wav")
+		bus_bell.bus = &"Traffic and radio"
+		bus_bell.volume_db = -17.0
+		city.add_child(bus_bell)
+	bus_bell.play()
+
+func _update_bus_audio(city: Node3D, driving_bus: bool) -> void:
+	if not driving_bus and is_instance_valid(bus_bell) and bus_bell.playing:
+		bus_bell.stop()
+	var remaining: float = city.bus_door_time if driving_bus else 0.0
+	var opening: float = city.BUS_DOOR_CYCLE - remaining
+	var swing: float = city.BUS_DOOR_SWING_TIME
+	if remaining <= 0.0 or (opening >= swing and remaining > swing):
+		if is_instance_valid(bus_doors) and bus_doors.playing:
+			bus_doors.stop()
+		return
+	if not is_instance_valid(bus_doors):
+		bus_doors = AudioStreamPlayer.new()
+		bus_doors.bus = &"Traffic and radio"
+		bus_doors.volume_db = -12.0
+		city.add_child(bus_doors)
+	var closing := remaining <= swing
+	var clip := preload("res://audio/bus_door_close.wav") if closing else preload("res://audio/bus_door_open.wav")
+	if bus_doors.stream != clip or not bus_doors.playing:
+		bus_doors.stream = clip
+		bus_doors.play(swing - remaining if closing else opening)
 
 func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
 	var ladder: bool = vehicle_id == city.LADDER_TRUCK

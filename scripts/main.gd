@@ -25140,6 +25140,8 @@ func _update_bus_stop_request(delta: float) -> void:
 	var requested := bus_press_time >= .4
 	if bus_stop_request.visible != requested:
 		bus_stop_request.visible = requested
+		if requested:
+			vehicle_audio.ring_bus_bell(self)
 		_update_driver_bus_stop_board()
 
 

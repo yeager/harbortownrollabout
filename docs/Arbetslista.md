@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Stadsbussens stoppknapp och tryckluftsdörrar har egna ljud (tools/make_bus_audio.py, NumPy). Godot NG tests/bus_route.gd kontrollerade signal utan upprepning, öppning, väntan, stängning och återupptaget spel. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Kranbilens korg och stegbilens stege har hydraulikljud under höjning och sänkning. Godot NG tests/bucket_truck_jobs.gd, tests/pancake_rescue.gd och tests/vehicle_audio.gd passerade. Kontrollerade paus, stillastående och lägre ton vid stegens sänkning. Manuell lyssning återstår.
 - [x] Flakbärgaren och tungbärgaren växlar mellan hydraulik och vinsch (tools/make_recovery_winch.py, NumPy). Godot NG tests/heavy_recovery.gd, tests/recovery_route.gd och tests/vehicle_audio.gd passerade med kontroll av ljudbyten och stopp. Manuell lyssning återstår.
 - [x] Lastväxlarens hydraulik följer belastningen. Stålkontakt vid koppling och lossning (tools/make_hook_contact.py, NumPy). Godot NG tests/hooklift_delivery.gd verifierade båda ljuden, paus och blockering. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
