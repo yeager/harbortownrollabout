@@ -73,6 +73,11 @@ var pictured_shop := -1
 var shop_card := PanelContainer.new()
 var panel := VBoxContainer.new()
 var first_product: Button
+const TILL := preload("res://audio/till.wav")
+const SHORTFALL := preload("res://audio/shop_shortfall.wav")
+const BITE := preload("res://audio/shop_bite.wav")
+const CRUNCH := preload("res://audio/shop_crunch.wav")
+const SCOOP := preload("res://audio/shop_scoop.wav")
 var till_sound := AudioStreamPlayer.new()
 enum ReceiptKind { NONE, PURCHASE, SHORTFALL, SNACK, ORDER_MATCH, MIXED_BAG }
 var receipt_kind := ReceiptKind.NONE
@@ -100,8 +105,6 @@ func part(label: String, pos: Vector3, size: Vector3, color: Color, solid := fal
 func _ready() -> void:
 	for index in SHOPS.size():
 		road_bounds.append(AABB(Vector3(storefront_x(index)-4.2,-1,FRONT_Z-.08),Vector3(8.4,4.7,7.14)))
-	till_sound.stream = preload("res://audio/till.wav")
-	till_sound.volume_db = -10
 	add_child(till_sound)
 	shop_sign_font.font_names = PackedStringArray(["DejaVu Sans", "Arial"])
 	shop_sign_font.font_weight = 800
@@ -456,12 +459,24 @@ func rebuild_menu() -> void:
 		if replacement and replacement.is_visible_in_tree():
 			replacement.grab_focus()
 
+func _feedback(sample: AudioStream, gain: float) -> void:
+	till_sound.stream = sample
+	till_sound.volume_db = gain
+	till_sound.play()
+
 func eat_snack(product: String) -> void:
 	var game = get_parent()
 	if inside not in SNACK_SHOPS or not shop_card.is_visible_in_tree() or not game.walker.visible or game.paused: return
 	if not product in MENUS[inside] or int(game.purchases.get(product, 0)) <= 0: return
 	var restore_focus: bool = snack_buttons[product].has_focus() and game.purchases[product] == 1
 	game.purchases[product] -= 1
+	match product:
+		"Ice cream", "Cloud cone", "Penguin pop", "Lunar sundae":
+			_feedback(SCOOP, -12.0)
+		"Crunchy onion comet", "Dill disco popcorn", "Dragon curls", "Chocolate puddles", "Popcorn Party":
+			_feedback(CRUNCH, -9.0)
+		_:
+			_feedback(BITE, -12.0)
 	game._save_preferences()
 	game.happy_seconds = 25
 	game._refresh_ui()
@@ -550,6 +565,7 @@ func purchase(shop: int, item: int) -> void:
 		return
 	var cost := _purchase_cost(shop,item)
 	if game.wallet<cost:
+		_feedback(SHORTFALL, -17.0)
 		receipt_kind = ReceiptKind.SHORTFALL
 		receipt_amount = cost-game.wallet
 		_refresh_receipt()
@@ -567,7 +583,7 @@ func purchase(shop: int, item: int) -> void:
 		bag_display.show()
 	if shop == 6:
 		_serve_grill_order(item)
-	till_sound.play()
+	_feedback(TILL, -10.0)
 	game.purchases[product]=int(game.purchases.get(product,0))+1
 	if shop == 5 and item in [0,1]:
 		game.boutique_jacket = product

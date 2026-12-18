@@ -132,6 +132,7 @@ func check() -> void:
 	game.purchases.clear()
 	for i in 4:
 		shops.purchase(6,i)
+		assert(shops.till_sound.playing and shops.till_sound.stream == shops.TILL)
 		if not shops.serving_dish.is_visible_in_tree() or shops.serving_dish.region_rect.position.x != i*64:
 			printerr("Cook is holding the wrong dish")
 			quit(1)
@@ -144,7 +145,13 @@ func check() -> void:
 		quit(1)
 		return
 	await create_timer(1.85).timeout
+	shops.till_sound.stop()
+	game.paused = true
 	shops.purchase(6,0)
+	assert(not shops.till_sound.playing)
+	game.paused = false
+	shops.purchase(6,0)
+	assert(shops.till_sound.playing and shops.till_sound.stream == shops.SHORTFALL)
 	if shops.serving_dish.visible or not is_zero_approx(shops.serving_arm.rotation.x):
 		printerr("Failed purchase triggered a handover")
 		quit(1)
@@ -195,6 +202,16 @@ func check() -> void:
 				quit(1)
 				return
 			eat.pressed.emit()
+			assert(shops.till_sound.playing)
+			if product in ["Cloud cone", "Penguin pop", "Lunar sundae"]:
+				assert(shops.till_sound.stream == shops.SCOOP)
+			elif product in ["Dill disco popcorn", "Dragon curls", "Chocolate puddles", "Popcorn Party"]:
+				assert(shops.till_sound.stream == shops.CRUNCH)
+			else:
+				assert(shops.till_sound.stream == shops.BITE)
+			shops.till_sound.stop()
+			shops.eat_snack(product)
+			assert(not shops.till_sound.playing)
 			if eat.visible or game.purchases[product] != 0 or game.wallet != 0:
 				printerr("Failed to consume purchased ", product)
 				quit(1)

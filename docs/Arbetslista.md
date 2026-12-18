@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Kassaljud vid köp, två fallande toner när mynten inte räcker och olika ljud för mjuk mat, krispiga snacks och glass. kiosk_and_shopper verifierade köp, paus, saknade mynt, förbrukade varor och samtliga pizzor och sötsaker i Godot NG.
 - [x] Fyra fotsteg med kort efterklang på köpcentrumets golv och i butikerna. shopping_center verifierade Axel, Alma, landning, utomhusgräns och undantag för korvkiosken. timber_steps, grass_steps och street_puddles godkända i Godot NG.
 - [x] Trafikmotorer och gatans pölplask dämpas gradvis upp till 12 dB i butiker och köpcentrum. Öppna entréer släpper in mer ljud nära dörren. shopping_center, vehicle_audio och street_puddles godkända i Godot NG.
 - [x] Passerande trafik och bilar vid Tvärbanan ger positionsbundet pölplask med högst två återanvända ljudkällor. street_puddles kontrollerade närhet, avstånd, samtidig spelarkanal, paus och torr väg. vehicle_audio och rain_drive_mix godkända i Godot NG.
