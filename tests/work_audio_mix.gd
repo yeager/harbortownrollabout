@@ -14,6 +14,11 @@ class Fixture extends Node3D:
 	const RECOVERY = Game.RECOVERY
 	const HEAVY_RECOVERY = Game.HEAVY_RECOVERY
 	const HOOKLIFT_TRUCK = Game.HOOKLIFT_TRUCK
+	var wiper_phase := 0.0
+	var wiper_pivots := []
+	var shopper_wiper_parts := []
+	var cockpit_view := true
+	var weather := {"intensity": Vector2.ZERO}
 	var mode := "playing"
 	var paused := false
 	var sound_on := true
@@ -205,6 +210,25 @@ func run() -> void:
 	await measure("Placing pallet", .7)
 	await drain_tail()
 	await measure("Pallet at rest", .25, true)
+	city.weather.intensity = Vector2.RIGHT
+	audio._update_wipers(city, true)
+	await measure("No wiper fitted", .25, true)
+	city.shopper_wiper_parts.append(city)
+	for rain in [.25, 1.0]:
+		city.weather.intensity.x = rain
+		var elapsed := 0.0
+		var rate := lerpf(2.0, 5.4, rain)
+		while elapsed < TAU / rate:
+			city.wiper_phase = elapsed * rate
+			audio._update_wipers(city, true)
+			await process_frame
+			elapsed += city.get_process_delta_time()
+		await measure("Wipers at %.0f%% rain" % (rain * 100), .02)
+	city.weather.intensity = Vector2.ZERO
+	city.wiper_phase = 0.0
+	audio._update_wipers(city, true)
+	await drain_tail()
+	await measure("Wipers parked", .25, true)
 	AudioServer.remove_bus_effect(0, slot)
 	if capture.get_discarded_frames() > 0:
 		valid = false

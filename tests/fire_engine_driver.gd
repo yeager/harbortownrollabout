@@ -127,7 +127,18 @@ func check_driver() -> void:
 	for blade: MeshInstance3D in blades:
 		parked.append(blade.global_transform)
 	game.weather.intensity.x = 1.0
-	game._advance_wipers(PI / 5.4)
+	game._advance_wipers(PI / 10.8)
+	game.vehicle_audio.update(game, .016)
+	var slide: AudioStreamPlayer = game.vehicle_audio.wiper_slide
+	assert(slide.playing)
+	var outside := slide.volume_db
+	game.cockpit_view = true
+	game.vehicle_audio.update(game, .016)
+	assert(slide.volume_db > outside)
+	game.cockpit_view = false
+	game._advance_wipers(PI / 10.8)
+	game.vehicle_audio.update(game, .016)
+	assert(slide.volume_db < outside and game.vehicle_audio.wiper_flex.playing)
 	for i in blades.size():
 		var blade := blades[i] as MeshInstance3D
 		var centre := blade.get_aabb().get_center()
@@ -137,6 +148,8 @@ func check_driver() -> void:
 			return
 	game.weather.intensity = Vector2.ZERO
 	game._advance_wipers(2.0)
+	game.vehicle_audio.update(game, .016)
+	assert(not slide.playing and not game.vehicle_audio.wiper_flex.playing)
 	for i in blades.size():
 		if not blades[i].global_transform.is_equal_approx(parked[i]):
 			printerr("Both blades must park after rain stops")

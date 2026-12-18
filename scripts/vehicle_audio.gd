@@ -227,6 +227,10 @@ var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
+var wiper_slide: AudioStreamPlayer
+var wiper_flex: AudioStreamPlayer
+var wiper_vehicle := -1
+var wiper_return := false
 var fork_lift: AudioStreamPlayer3D
 var pallet_contact: AudioStreamPlayer3D
 var fork_height := 0.0
@@ -397,6 +401,7 @@ func update(city: Node3D, delta: float) -> void:
 		if is_instance_valid(indicator_click) and indicator_click.playing:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
+	_update_wipers(city, driving)
 	_update_road_roll(city, contact_speed, delta)
 	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
@@ -796,6 +801,38 @@ func _prepare_gravel_flow(city: Node3D) -> void:
 func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
 	_prepare_gravel_flow(city)
 	_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
+
+func _update_wipers(city: Node3D, driving: bool) -> void:
+	var phase: float = city.wiper_phase
+	if not driving or (city.wiper_pivots.is_empty() and city.shopper_wiper_parts.is_empty()) \
+			or (is_zero_approx(phase) and maxf(city.weather.intensity.x, city.weather.intensity.y) < .06):
+		if wiper_vehicle >= 0:
+			wiper_slide.stop()
+			wiper_flex.stop()
+			wiper_vehicle = -1
+		return
+	if not is_instance_valid(wiper_slide):
+		wiper_slide = _make_road_contact_player(city, "Wiper slide", "res://audio/wiper_slide.wav")
+		wiper_flex = AudioStreamPlayer.new()
+		wiper_flex.name = "Wiper reversal"
+		wiper_flex.bus = wiper_slide.bus
+		wiper_flex.stream = load("res://audio/wiper_flex.wav")
+		city.add_child(wiper_flex)
+	# The blades follow 1 - cos(phase), so their speed peaks mid-stroke.
+	var rate := lerpf(2.0, 5.4, maxf(city.weather.intensity.x, city.weather.intensity.y))
+	var pace := absf(sin(phase)) * rate / 5.4
+	var gain := -21.0 if city.cockpit_view else -32.0
+	wiper_slide.volume_db = gain + linear_to_db(.04 + .96 * pace)
+	wiper_slide.pitch_scale = .73 + .41 * pace
+	if not wiper_slide.playing:
+		wiper_slide.play()
+	var returning := phase >= PI
+	if wiper_vehicle == city.vehicle_index and returning != wiper_return:
+		wiper_flex.volume_db = gain - 3.0
+		wiper_flex.pitch_scale = 1.04 if returning else .89
+		wiper_flex.play()
+	wiper_vehicle = city.vehicle_index
+	wiper_return = returning
 
 func _update_forks(warehouse: Node3D, audible: bool, delta: float) -> void:
 	var height: float = warehouse.carriage.position.y
