@@ -1,5 +1,9 @@
 # Modellbetyg
 
+## Harly Dundersson
+
+Förebilden är [2024 Fat Boy 114](https://h-dmediakit.com/epapi-get/pdf/bikepages/specs/2024/flfbs/specifications_flfbs_us.pdf) med 1 665 mm hjulbas. [Red Rock](https://www.mikesfamous.com/Motorcycles-Harley-Davidson-Fat-Boy-114-2024-New-London-CT-79070dd1-f90e-4234-bd09-b0ca00587270) och [bildserien från Dothan](https://motorcycledealer.com/products/18697.html) gav proportioner, färg och kromdetaljer. Eget tankmärke. Förenklad mekanik, speglar och instrument. Motorljudet bygger på befintlig motorcykelinspelning med sänkt tonhöjd. Bygg med Blender 5.3 och tools/build_harly.py.
+
 
 ## Täckning av fordonsgalleriet
 

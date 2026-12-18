@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Harly Dundersson. Provkörd från fordonsmenyn med Axel och Alma, hjälm, förarvy, båda styrutslagen, blinkers, hjulrotation och backning i tests/harly.gd.
+
 - [x] Publicera [0.3.6](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.6) för Windows, Linux och Mac Intel/Apple Silicon. [Alla 132 scenariokörningar och plattformsbyggen](https://github.com/yeager/harbortownrollabout/actions/runs/50136737234) godkända. Sex paket verifierade. APT och RPM indexerade.
 
 - [x] Uppdatera releaseproven för extra Sandcat-varningslampor, explicit dagsljus, kameradold trafik och tipperns aktiva förarben. Alla fyra scenarier passerade isolerat 2026-12-15; full CI passerade också.

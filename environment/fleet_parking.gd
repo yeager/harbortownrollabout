@@ -20,6 +20,7 @@ const BAYS := {
 	"tipper": Vector2(-86,61.5),
 	"refuse_truck": Vector2(-86,70),
 	"food_truck_road": Vector2(-63.5,70),
+	"harly": Vector2(-63.5,46.6),
 	"classic_moped": Vector2(-63.5,44.5),
 	"shopping_trike": Vector2(-63.5,53),
 }

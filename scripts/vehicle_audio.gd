@@ -4,7 +4,7 @@ const MASS := preload("res://vehicles/mass.gd")
 const GROUPS := {
 	"electric": ["electric_sedan","teslo_sybertrak","shopping_trike","scooter","warehouse_forklift"],
 	"sport": ["porsje_917","aventaro","porsje_911_turbo86","track_coupe","rally_coupe","gullwing"],
-	"small": ["classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
+	"small": ["harly","classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
 	"tractor": ["farm_tractor","combine"],
 	"van": ["ambulance","sprintera_kebab","chevray_g20","food_truck_road","ice_cream_van","adrio_matrex","airstrim"],
 	"machine": ["articulated_dumper","wheel_loader","bulldozer","asphalt_paver","road_roller","tandem_roller","merloo_p256","street_sweeper","work_vehicle_yard","road_mill","snow_blower"],
@@ -50,6 +50,7 @@ const MODEL_HORNS := {
 	"monster_truck": "monster",
 	"multum": "multum",
 	"peterbild_379": "peterbild_379",
+	"harly": "police_motorcycle",
 	"police_motorcycle": "police_motorcycle",
 	"doctor_suv": "doctor_suv",
 	"police_suv": "police_suv",
@@ -99,6 +100,7 @@ const MODEL_ENGINES := {
 	"snow_blower": "wheel_loader_recorded_engine",
 	"street_sweeper": "street_sweeper_recorded_engine",
 	"farm_tractor": "farm_tractor_recorded_engine",
+	"harly": "police_motorcycle_engine",
 	"police_motorcycle": "police_motorcycle_engine",
 	"classic_moped": "pusch_dakotta_recorded_engine",
 	"city_bus": "city_bus_engine",
@@ -173,6 +175,7 @@ const MODEL_POWER_KW := {
 	"ice_cream_van":75.0,
 	"compact_convertible":125.0,
 	"classic_moped":2.5,
+	"harly":100.0,
 	"police_motorcycle":90.0,
 	"doctor_suv":173.0,
 	"monster_truck":600.0,
@@ -303,6 +306,7 @@ static func profile(path: String, vehicle_id := -1) -> Dictionary:
 	var horn: String = MODEL_HORNS.get(name, HORNS[kind])
 	var power: float = MODEL_POWER_KW.get(name,POWER[kind])
 	var pitch := clampf(pow(1600.0/mass,.075),.70,1.30)
+	if name == "harly": pitch = .80
 	var engine_name: String = MODEL_ENGINES.get(name,ENGINES[kind])
 	return {"kind":kind,"variant":name,"mass":mass,"power_kw":power,"engine":"res://audio/"+engine_name+".wav","engine_gain_db":ENGINE_GAIN_DB.get(engine_name,0.0),"horn":"res://audio/horn_"+horn+".wav","base_pitch":pitch,"motorized":name!="cyklist"}
 

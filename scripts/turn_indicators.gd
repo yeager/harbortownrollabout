@@ -83,6 +83,7 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 		"merseda_maybar.glb": ["Maybar front indicator lens*", "Maybar rear indicator lens*"],
 		"porsje_917.glb": ["917 front indicator*", "917 rear indicator*"],
 		"heavy_recovery.glb": ["Heavy front indicator lens*", "Heavy rear indicator lens*"],
+		"harly.glb": ["Harly indicator lens*"],
 		"classic_moped.glb": ["Dakota indicator lens*"],
 		"teslo_sybertrak.glb": ["Front side amber marker*", "Rear indicator lens*"],
 		"bulldozer.glb": ["Front amber indicator*", "Rear indicator lens*"],

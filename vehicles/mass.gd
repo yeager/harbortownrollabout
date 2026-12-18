@@ -15,6 +15,7 @@ const KG := {
 	"taxi": 1740, "bargare": 7200, "sport_sedan": 1250, "classic_estate": 1380,
 	"classic_fastback": 970, "electric_sedan": 2160, "city_bus": 13200, "snowmobile": 320,
 	"police_suv": 2110, "track_coupe": 1480, "ice_cream_van": 3350,
+	"harly": 317,
 	"police_motorcycle": 345, "doctor_suv": 2280,
 	"compact_convertible": 1370, "classic_moped": 115, "monster_truck": 5400,
 	"a_traktor": 1530, "raggarbil": 1930, "wheel_loader": 19800,
