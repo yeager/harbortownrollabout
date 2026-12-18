@@ -253,6 +253,7 @@ var rail_positions := {}
 var hitch_sound: AudioStreamPlayer3D
 var hitch_id := 0
 var hitch_angle := 0.0
+var charger: AudioStreamPlayer3D
 var street_loss_db := 0.0
 var rail_cooldown := 0.0
 var last_rail := INF
@@ -418,6 +419,7 @@ func update(city: Node3D, delta: float) -> void:
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_wipers(city, driving)
 	_update_hitch(city, driving, delta)
+	_update_charger(city, driving, delta)
 	_update_road_roll(city, contact_speed, delta)
 	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
@@ -671,6 +673,22 @@ func shutter(door: Node3D, moving: bool, raising: bool) -> void:
 	if not drive.playing:
 		drive.play()
 
+
+func _update_charger(city: Node3D, driving: bool, delta: float) -> void:
+	if not driving or not city._electric_charge_active() or city.parked_at_target <= 0.0 or not city.ev_charge_cable.visible:
+		if charger and charger.playing:
+			charger.stop()
+		return
+	if not charger:
+		charger = AudioStreamPlayer3D.new()
+		charger.name = "Charging contactor"
+		charger.stream = load("res://audio/ev_charge.wav")
+		charger.volume_db = -12.0
+		charger.max_distance = 15.0
+		charger.bus = &"Traffic and radio"
+		city.ev_charge_socket.add_child(charger)
+	if not charger.playing:
+		charger.play(maxf(0.0, city.parked_at_target - delta))
 
 func _update_hitch(city: Node3D, driving: bool, delta: float) -> void:
 	var joint: Node3D = city.semitrailer.hitch if city.semitrailer else null
