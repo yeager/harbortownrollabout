@@ -273,8 +273,31 @@ func check() -> void:
 	for item in game.tram.road_cars:
 		assert(item.motor_player.stream == audio.loop("res://audio/bwm_y5_recorded_engine.wav"))
 	var boulevard_car: Dictionary = game.tram.road_cars[0]
+	var saved_wet: float = game.weather.wet
+	var saved_snow: float = game.weather.snow
+	game.weather.wet = 1.0
+	game.weather.snow = 0.0
+	audio.update(game, .1)
+	var spray: AudioStreamPlayer3D = boulevard_car.tyre_spray
+	assert(spray.playing and spray.get_parent() == boulevard_car.actor)
+	var slow_spray := spray.volume_db
+	boulevard_car.speed = 9.0
+	audio.update(game, .1)
+	assert(spray.volume_db > slow_spray + 6.0)
+	boulevard_car.speed = 4.0
+	game.weather.snow = .5
+	audio.update(game, .1)
+	assert(not spray.playing)
+	game.weather.snow = 0.0
+	game.weather.wet = 0.0
+	audio.update(game, .1)
+	assert(not spray.playing)
+	game.weather.wet = .5
+	audio.update(game, .1)
+	assert(spray.playing and absf(spray.volume_db - slow_spray + 6.02) < .1)
 	boulevard_car.actor.hide()
 	audio.update(game, .1)
+	assert(not spray.playing)
 	assert(not boulevard_car.motor_player.playing, "Hidden traffic must stop its motor")
 	boulevard_car.actor.show()
 	audio.update(game, .1)
@@ -295,6 +318,7 @@ func check() -> void:
 	for item in tested_traffic:
 		assert(not item.has("motor_player") or not item.motor_player.playing, "Traffic motors must stop on pause")
 		assert(not item.has("chain_sound") or not item.chain_sound.playing)
+		assert(not item.has("tyre_spray") or not item.tyre_spray.playing)
 	game.paused = false
 	audio.update(game, .1)
 	assert(boulevard_car.motor_player.playing, "Boulevard traffic must resume after pause")
@@ -303,6 +327,7 @@ func check() -> void:
 	audio.update(game, 1.0)
 	for item in tested_traffic:
 		assert(not item.has("chain_sound") or not item.chain_sound.playing)
+		assert(not item.has("tyre_spray") or not item.tyre_spray.playing)
 		var should_idle: bool = item.motor_profile.motorized and item.motor_profile.kind != "electric"
 		assert((item.has("motor_player") and item.motor_player.playing) == should_idle,
 			"Only combustion traffic should idle at rest")
@@ -313,6 +338,8 @@ func check() -> void:
 		assert(not item.has("motor_player") or not item.motor_player.playing,
 			"Traffic beyond the engine's audible range must stop playback")
 		item.actor.global_position = traffic_origins[index]
+	game.weather.wet = saved_wet
+	game.weather.snow = saved_snow
 	var light = audio.profile("res://vehicles/classic_fastback.glb")
 	var heavy = audio.profile("res://vehicles/heavy_recovery.glb")
 	assert(audio.pitch(heavy,5)<audio.pitch(light,5))

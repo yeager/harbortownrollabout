@@ -466,8 +466,9 @@ func update(city: Node3D, delta: float) -> void:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
 	city.street_puddles.traffic(city, listener_position, playing, delta, street_loss_db)
-	_update_traffic_motors(city.traffic_data, playing, delta, listener_position)
-	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position)
+	var wet := float(city.weather.wet) * (1.0 - smoothstep(.01, .22, city.weather.snow))
+	_update_traffic_motors(city.traffic_data, playing, delta, listener_position, wet)
+	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position, wet)
 
 const MOTOR_RANGE := 42.0
 const MOTOR_OFFSET := Vector3.UP
@@ -516,7 +517,32 @@ func _update_chain(item: Dictionary, playing: bool, listener_position: Vector3) 
 	if not chain.playing:
 		chain.play(item.pedals.angle / TAU)
 
-func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: float, listener_position: Vector3) -> void:
+func _passing_tyres(item: Dictionary, audible: bool, listener: Vector3, wet: float) -> void:
+	var actor: Node3D = item.actor
+	var spray := item.get("tyre_spray") as AudioStreamPlayer3D
+	var pace := absf(item.speed)
+	if not audible or wet <= .03 or pace < 1.0 or actor.global_position.distance_squared_to(listener) >= 196.0:
+		if spray and spray.playing:
+			spray.stop()
+		return
+	if not spray:
+		spray = AudioStreamPlayer3D.new()
+		spray.name = "Passing tyre spray"
+		spray.stream = loop("res://audio/tire_water_spray.wav")
+		spray.bus = &"Traffic and radio"
+		spray.max_distance = 14.0
+		spray.unit_size = 3.0
+		actor.add_child(spray)
+		item.tyre_spray = spray
+	var speed_mix := smoothstep(1.0, 10.0, pace)
+	var weight := clampf(log(float(item.motor_profile.mass) / 1400.0) * 2.0, -6.0, 3.0)
+	spray.volume_db = lerpf(-35.0, -16.0, speed_mix) + weight + linear_to_db(wet) - street_loss_db
+	spray.pitch_scale = .8 + .35 * speed_mix - weight * .02
+	if not spray.playing:
+		# Offset identical cars without consuming the gameplay random sequence.
+		spray.play(fposmod(actor.global_position.x + actor.global_position.z, spray.stream.get_length()))
+
+func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: float, listener_position: Vector3, wet: float) -> void:
 	for item in vehicles:
 		if item.get("pedals"):
 			_update_chain(item, playing, listener_position)
@@ -527,6 +553,8 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 		var actor: Node3D = item.actor
 		var motor: AudioStreamPlayer3D = item.get("motor_player")
 		var audible := playing and _motor_in_range(actor, listener_position) and actor.is_visible_in_tree()
+		if item.has("tyre_spray") and (not audible or wet <= .03):
+			_passing_tyres(item, false, listener_position, wet)
 		if not audible:
 			if is_instance_valid(motor) and motor.playing:
 				motor.stop()
@@ -537,6 +565,8 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 				continue
 		if not is_instance_valid(motor):
 			motor = _create_traffic_motor(item, data)
+		if wet > .03:
+			_passing_tyres(item, true, listener_position, wet)
 		if not motor.playing:
 			motor.set_meta("motor_previous_speed", item.speed)
 		_drive(motor, data, item.speed, 0.0, true, delta, true, 0.0, true)
