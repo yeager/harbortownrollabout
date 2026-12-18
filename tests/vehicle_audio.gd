@@ -31,6 +31,9 @@ func check() -> void:
 			assert(preview == audio.loop(siren) and preview != player.stream,
 				"Emergency preview must play the siren separately from the engine")
 		var horn_path: String = profile.horn
+		if index == game.HARLY:
+			assert(profile.engine == "res://audio/harly_twin.wav" and player.stream == audio.loop(profile.engine))
+			assert(horn_path == "res://audio/horn_harly.wav")
 		if index == game.AIRSTRIM:
 			assert(road_horns.get(horn_path, -1) == game.MATREX, "The same motorhome must keep its horn when towing")
 		elif index == game.SANDCAT:
