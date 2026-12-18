@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Backvarnare även på stadsbuss, Peterbild och kranbil med arbetskorg. reverse_warning testade 27 fordon i Godot NG med backning, paus, simulerad blockering, återstart och stopp samt byte till personbil.
 - [x] Snöknarr för rullande däck, anpassat till hastighet, fordonsmassa och lokalt snötäcke. vehicle_audio verifierade snö, blandat underlag, barmark, stillastående och bandfordon. weather_transition och street_puddles godkända i Godot NG.
 - [x] Dörrljud vid lyckat insteg och ursteg, 3 dB lägre i hytten. road_vehicle_exit verifierade skilda ljud för polisbil och brandbil, tyst vid blockerad utgång och inget extra bildörrsljud för motorcyklar, åkgräsklippare eller buss. Även traffic_turn_indicators godkänt i Godot NG.
 - [x] Tre syntetiska fågelläten från trädkronor inom 15 meter. tree_audio hittade 101 träd och verifierade variation, höstpauser och tystnad på avstånd, i skydd, nattetid, vintertid och vid kraftigt regn. quay_audio och weather_transition godkända i Godot NG.
