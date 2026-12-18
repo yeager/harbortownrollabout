@@ -47,6 +47,7 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.sample_approach(game, street)
 		yard.sample_crosswalk(street)
 		yard.sample_quay(street)
+		yard.sample_bakery(street)
 		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
 		for x in [-1.25, 1.25]:
@@ -125,6 +126,27 @@ func sample_approach(game: Node, street) -> void:
 	fabric.normal_enabled = true
 	sample_material(fabric, lamp)
 	street.sample_shader(preload("res://environment/bark.gdshader"), lamp)
+
+# On the 130 m bakery route the basket and checker panels enter both
+# light volumes. The railing and lit windows use instanced programs.
+func sample_bakery(street) -> void:
+	var distant := Vector3(-1.25, 0, -3)
+	var beam := Vector3(1.25, 0, -3)
+	sample_shader(preload("res://environment/basket_perforated_guard.gdshader"), beam)
+	sample_shader(preload("res://environment/fire_checker.gdshader"), beam)
+	var railing := ShaderMaterial.new()
+	railing.shader = preload("res://environment/quay_railing_steel.gdshader")
+	var bulbs := StandardMaterial3D.new()
+	bulbs.emission_enabled = true
+	for at in [distant, beam]:
+		street.sample_batch(bulbs, at, false)
+		street.sample_batch(railing, at, false)
+		street.sample_shader(railing.shader, at)
+		street.sample_shader(preload("res://environment/tree_grate.gdshader"), at)
+	var lit_glass := StandardMaterial3D.new()
+	lit_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lit_glass.emission_enabled = true
+	street.sample_batch(lit_glass, distant, false)
 
 # On the 100 m approach the stroller moves from a street lamp into a beam.
 # Reuse both existing views so no lights or samples enter the game world.

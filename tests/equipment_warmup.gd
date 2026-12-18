@@ -36,6 +36,7 @@ var windscreen_views := {}
 
 var sampled_line := false
 var sampled_equipment := false
+var bakery_batches := {}
 var dusk_batches := {}
 var sign_passes := {}
 
@@ -100,6 +101,12 @@ func _observe(node: Node) -> void:
 				sign_passes[[node.get_instance_id(), sample.double_sided, signf(sample.position.x)]] = true
 			if sample is MultiMeshInstance3D:
 				var finish := sample.material_override as StandardMaterial3D
+				if not lamp:
+					var side := signf(sample.position.x)
+					if finish and finish.emission_enabled:
+						bakery_batches[[finish.transparency, side]] = true
+					elif sample.material_override is ShaderMaterial and sample.material_override.shader == preload("res://environment/quay_railing_steel.gdshader"):
+						bakery_batches[["rail", side]] = true
 				if sample.material_override.resource_name == "Brushed equipment metal":
 					sampled_equipment = true
 				elif finish and finish.cull_mode == BaseMaterial3D.CULL_DISABLED:
@@ -155,6 +162,15 @@ func _check() -> void:
 	}
 	for file in shader_counts:
 		passed = passed and shader_counts[file] == expected.get(file, 1)
+	for file in ["basket_perforated_guard", "fire_checker"]:
+		passed = passed and quay_views.get(file + ".gdshader", 0) == 8
+	for file in ["quay_railing_steel", "tree_grate"]:
+		passed = passed and quay_views.get(file + ".gdshader", 0) == 3
+	for side in [-1.0, 1.0]:
+		passed = passed and bakery_batches.has(["rail", side])
+		passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_DISABLED, side])
+	passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_ALPHA, -1.0])
+	print("Bakery batches ", bakery_batches)
 	print("Dusk batches ", dusk_batches, " sign passes ", sign_passes)
 	passed = passed and dusk_batches.size() == 2 and sign_passes.size() == 8
 	current_scene._finish_quit(false, 0 if passed else 1)
