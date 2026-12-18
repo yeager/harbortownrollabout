@@ -198,6 +198,7 @@ var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
 var rally_coupe_glazing: ShaderMaterial
+var moored_windscreen: StandardMaterial3D
 var porsje_glazing: ShaderMaterial
 var bus_glazing: ShaderMaterial
 var pumper_glazing: ShaderMaterial
@@ -11959,12 +11960,12 @@ func _build_marina(rail_metal: Material) -> void:
 	fender_mesh.radial_segments = 12
 	fender_mesh.rings = 4
 	fender_mesh.material = _material(Color("#30373b"), .86)
-	var windscreen_glass := StandardMaterial3D.new()
-	windscreen_glass.albedo_color = Color(.43, .68, .76, .29)
-	windscreen_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	windscreen_glass.roughness = .16
-	windscreen_glass.disable_receive_shadows = true
-	windscreen_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	moored_windscreen = StandardMaterial3D.new()
+	moored_windscreen.albedo_color = Color(.43, .68, .76, .29)
+	moored_windscreen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	moored_windscreen.roughness = .16
+	moored_windscreen.disable_receive_shadows = true
+	moored_windscreen.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var canopy_tube_material := _material(Color("#9aa4a7"), .31)
 	canopy_tube_material.metallic = .7
 	var windscreen_trim := Color("#323d43")
@@ -12029,7 +12030,7 @@ func _build_marina(rail_metal: Material) -> void:
 		]
 		var glazing := SurfaceTool.new()
 		glazing.begin(Mesh.PRIMITIVE_TRIANGLES)
-		glazing.set_material(windscreen_glass)
+		glazing.set_material(moored_windscreen)
 		for panel in 3:
 			for corner in [lower_glass[panel], upper_glass[panel], upper_glass[panel + 1],
 					lower_glass[panel], upper_glass[panel + 1], lower_glass[panel + 1]]:

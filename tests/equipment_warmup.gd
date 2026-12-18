@@ -4,14 +4,40 @@ extends SceneTree
 const Warmup := preload("res://scripts/equipment_warmup.gd")
 
 var sampled_finishes := {}
+var approach := {}
+var platform := {}
+var plate_views := {}
+var projector_sides := {}
 var shader_counts := {
+	"drain_cast_iron.gdshader": 0,
+	"e33_headlamp_glass.gdshader": 0,
+	"sweeper_body_finish.gdshader": 0,
+	"quay_paving.gdshader": 0,
+	"timber_end_grain.gdshader": 0,
+	"suv_rear_reflector.gdshader": 0,
+	"suv_intake_mesh.gdshader": 0,
+	"signal_lens.gdshader": 0,
+	"motorboat_deck.gdshader": 0,
+	"kvattro_radiator.gdshader": 0,
+	"rally_coupe_glazing.gdshader": 0,
+	"bark.gdshader": 0,
 	"library_brick.gdshader": 0,
 	"library_granite.gdshader": 0,
 	"scooter_side_reflector.gdshader": 0,
 	"shepherd_coat.gdshader": 0,
+	"stroller_tyre.gdshader": 0,
+	"stroller_basket.gdshader": 0,
+	"city_bus_floor.gdshader": 0,
+	"motion_trail.gdshader": 0,
 }
+# Mask bits for distant, beam, lamp and both light sources respectively.
+var quay_views := {}
+var windscreen_views := {}
+
 var sampled_line := false
 var sampled_equipment := false
+var dusk_batches := {}
+var sign_passes := {}
 
 func _initialize() -> void:
 	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "gl_compatibility":
@@ -24,21 +50,67 @@ func _initialize() -> void:
 
 func _observe(node: Node) -> void:
 	if node is Warmup:
+		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		for sample in node.get_children():
 			if sample is MeshInstance3D and sample.material_override:
 				var material := sample.material_override as ShaderMaterial
 				if material and material.shader:
+					if sample.position.x > 0 and "uniform vec2 canal_end_span" in material.shader.code:
+						platform["quay wall"] = true
 					var file := material.shader.resource_path.get_file()
+					var view := (2 if lamp else 0) + int(sample.position.x > 0)
+					quay_views[file] = quay_views.get(file, 0) | (1 << view)
 					if shader_counts.has(file):
 						shader_counts[file] += 1
 						continue
+				var standard := sample.material_override as StandardMaterial3D
+				if standard:
+					if standard == current_scene.game.moored_windscreen and not lamp:
+						windscreen_views[signf(sample.position.x)] = true
+					if sample.position.x > 0 and standard.clearcoat_enabled and standard.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and standard.cull_mode == BaseMaterial3D.CULL_DISABLED:
+						platform["paint"] = true
+					if standard.uv1_triplanar and standard.albedo_texture:
+						platform["floor " + str(signf(sample.position.x))] = true
+					if standard.clearcoat_enabled and standard.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+						platform[signf(sample.position.x)] = true
+					if standard.vertex_color_use_as_albedo and standard.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and standard.cull_mode == BaseMaterial3D.CULL_DISABLED:
+						platform["marks"] = true
+					if standard.emission_enabled and standard.detail_enabled:
+						approach["luminous detail"] = true
+						if sample.position.x > 0:
+							plate_views[node.get_instance_id()] = true
+					if standard.clearcoat_enabled and standard.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and standard.cull_mode == BaseMaterial3D.CULL_BACK:
+						projector_sides[signf(sample.position.x)] = true
+					if standard.vertex_color_use_as_albedo and standard.vertex_color_is_srgb and standard.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+						approach["srgb alpha"] = true
+					if standard.billboard_mode == BaseMaterial3D.BILLBOARD_FIXED_Y:
+						approach["distant tree"] = true
+					if standard.normal_enabled:
+						approach["normal map"] = true
+					if standard.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
+						approach["depth prepass"] = true
+					if standard.detail_enabled and standard.cull_mode == BaseMaterial3D.CULL_BACK:
+						approach["detail"] = true
 				var van := current_scene.game.get_node("Polisstationen/PoliceVehicleYard/PoliceMinibus") as Node3D
 				for pattern in ["Headlight projector optic*", "Rear door reflective panel*"]:
 					var part := van.find_child(pattern, true, false) as MeshInstance3D
 					if part and part.get_surface_override_material(0) == sample.material_override:
 						sampled_finishes[pattern] = true
+			if sample is Label3D:
+				sign_passes[[node.get_instance_id(), sample.double_sided, signf(sample.position.x)]] = true
 			if sample is MultiMeshInstance3D:
-				sampled_equipment = true
+				var finish := sample.material_override as StandardMaterial3D
+				if sample.material_override.resource_name == "Brushed equipment metal":
+					sampled_equipment = true
+				elif finish and finish.cull_mode == BaseMaterial3D.CULL_DISABLED:
+					dusk_batches[finish.detail_enabled] = true
+				elif finish and finish.cull_mode == BaseMaterial3D.CULL_BACK:
+					if finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+						approach["alpha batch"] = true
+					elif finish.vertex_color_use_as_albedo:
+						approach["vertex batch " + str(finish.vertex_color_is_srgb)] = true
+					else:
+						approach["batch " + str(finish.detail_enabled)] = true
 			if sample is MeshInstance3D and sample.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				var line := current_scene.game.get_node("Marina lifebuoy/Life ring/Grab line") as MeshInstance3D
 				sampled_line = sample.mesh == line.mesh and line.is_inside_tree()
@@ -53,8 +125,36 @@ func _check() -> void:
 	if "--capture-menu" in OS.get_cmdline_user_args():
 		root.get_texture().get_image().save_png("user://warmup-menu.png")
 	print("Minibus finishes ", sampled_finishes.keys())
-	var passed := sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
+	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
+	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
+	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
+		var mask := 15 if file == "workboat_tread_plate" else 3
+		if quay_views.get(file + ".gdshader", 0) != mask:
+			print("Unexpected light combinations for ", file, ": ", quay_views.get(file + ".gdshader"))
+			passed = false
 	print("Street samples ", shader_counts)
+	print("Platform samples ", platform)
+	passed = passed and platform.has("paint") and platform.has("quay wall")
+	passed = passed and platform.has("marks") and platform.has(-1.0) and platform.has(1.0)
+	for side in [-1.0, 1.0]:
+		passed = passed and platform.has("floor " + str(side))
+	print("Plate views ", plate_views.size(), " projector sides ", projector_sides)
+	passed = passed and plate_views.size() == 2 and projector_sides.has(-1.0) and projector_sides.has(1.0)
+	print("Approach samples ", approach)
+	passed = passed and approach.size() == 11 and approach.has("alpha batch")
+	var expected := {
+		"drain_cast_iron.gdshader": 2,
+		"e33_headlamp_glass.gdshader": 2,
+		"stroller_basket.gdshader": 2,
+		"library_brick.gdshader": 4,
+		"library_granite.gdshader": 3,
+		"suv_rear_reflector.gdshader": 2,
+		"suv_intake_mesh.gdshader": 2,
+		"signal_lens.gdshader": 2,
+		"scooter_side_reflector.gdshader": 3,
+	}
 	for file in shader_counts:
-		passed = passed and shader_counts[file] == (1 if file == "shepherd_coat.gdshader" else 2)
+		passed = passed and shader_counts[file] == expected.get(file, 1)
+	print("Dusk batches ", dusk_batches, " sign passes ", sign_passes)
+	passed = passed and dusk_batches.size() == 2 and sign_passes.size() == 8
 	current_scene._finish_quit(false, 0 if passed else 1)

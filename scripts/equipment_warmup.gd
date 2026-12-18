@@ -23,6 +23,16 @@ static func schedule(parent: Node, game: Node) -> void:
 		view.add_child(sample)
 	# The distant police van first needs these two programs during the approach.
 	# Use its live finishes so the driver's shader cache matches the current build.
+	var street := new()
+	street.setup_view(game.city_env, game.city_sun)
+	street.add_beam()
+	street.sample_platform(game.tram)
+	if game.moored_windscreen:
+		for x in [-1.25, 1.25]:
+			street.sample_material(game.moored_windscreen, Vector3(x, 0, -3))
+	var foundation := game.get_node_or_null("Quay stair foundation") as MeshInstance3D
+	if foundation and foundation.material_override:
+		street.sample_material(foundation.material_override, Vector3(1.25, 0, -3))
 	var van := game.get_node_or_null("Polisstationen/PoliceVehicleYard/PoliceMinibus")
 	if van:
 		# Sample the illuminated yard with and without the nearby spot beam.
@@ -33,6 +43,11 @@ static func schedule(parent: Node, game: Node) -> void:
 		fill.omni_range = 5.0
 		yard.add_child(fill)
 		yard.add_beam()
+		yard.sample_dusk(street)
+		yard.sample_approach(game, street)
+		yard.sample_crosswalk(street)
+		yard.sample_quay(street)
+		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
 		for x in [-1.25, 1.25]:
 			yard.sample_finish(van, "Headlight projector optic*", Vector3(x, -0.5, -3))
@@ -40,9 +55,6 @@ static func schedule(parent: Node, game: Node) -> void:
 		parent.add_child(yard)
 		RenderingServer.frame_post_draw.connect(yard.queue_free, CONNECT_ONE_SHOT)
 	# At dusk the facade and reflector also need spot-only and unlit surroundings.
-	var street := new()
-	street.setup_view(game.city_env, game.city_sun)
-	street.add_beam()
 	for x in [-1.25, 1.25]:
 		street.sample_shader(preload("res://environment/library_brick.gdshader"), Vector3(x, -0.65, -3))
 		street.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(x, 0, -3))
@@ -51,6 +63,189 @@ static func schedule(parent: Node, game: Node) -> void:
 	RenderingServer.frame_post_draw.connect(street.queue_free, CONNECT_ONE_SHOT)
 	parent.add_child(view)
 	RenderingServer.frame_post_draw.connect(view.queue_free, CONNECT_ONE_SHOT)
+
+# At dusk a street lamp and a headlight can reach the same surface.
+# Sample both mesh modes for the two-sided finishes used in city batches.
+func sample_dusk(street) -> void:
+	for x in [-1.25, 1.25]:
+		sample_shader(preload("res://environment/library_brick.gdshader"), Vector3(x, 0, -3))
+	for side in [-1, 1]:
+		var finish := StandardMaterial3D.new()
+		finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if side > 0:
+			preload("res://art/surfaces/model_finish.gd").apply(finish, "brushed")
+		var luminous := StandardMaterial3D.new()
+		luminous.emission_enabled = true
+		if side > 0:
+			luminous.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for target in [self, street]:
+			for center in [-1.25, 1.25]:
+				var x: float = center + 0.45 * side
+				target.sample_material(finish, Vector3(x, 0, -3))
+				target.sample_batch(finish, Vector3(x, 0.4, -3), true)
+				target.sample_material(luminous, Vector3(x, -0.4, -3))
+	# Use the same engine-owned shader resources as world signs.
+	for target in [self, street]:
+		for x in [-1.25, 1.25]:
+			for both_sides in [false, true]:
+				var sign_sample := Label3D.new()
+				sign_sample.text = "A"
+				sign_sample.double_sided = both_sides
+				sign_sample.position = Vector3(x, 0.2 if both_sides else -0.2, -2.6)
+				target.add_child(sign_sample)
+
+# The police approach exposes tree cards and batches under overlapping
+# lights, then the parked coupe under an omni light alone.
+func sample_approach(game: Node, street) -> void:
+	var overlap := Vector3(1.25, 0, -3)
+	var lamp := Vector3(-1.25, 0, -3)
+	for card: QuadMesh in game.distant_tree_meshes.values():
+		if card.material:
+			sample_material(card.material, overlap)
+			break
+	sample_shader(preload("res://environment/scooter_side_reflector.gdshader"), overlap)
+	sample_batch(StandardMaterial3D.new(), overlap, false)
+	# Transparent instances also enter both light volumes on the 100 m approach.
+	var alpha := StandardMaterial3D.new()
+	alpha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sample_batch(alpha, overlap, false)
+	var brushed := StandardMaterial3D.new()
+	preload("res://art/surfaces/model_finish.gd").apply(brushed, "brushed")
+	sample_material(brushed, overlap)
+	sample_batch(brushed, overlap, false)
+	var translucent := StandardMaterial3D.new()
+	translucent.cull_mode = BaseMaterial3D.CULL_DISABLED
+	translucent.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	sample_material(translucent, overlap)
+	sample_shader(preload("res://environment/kvattro_radiator.gdshader"), lamp)
+	if game.rally_coupe_glazing:
+		sample_material(game.rally_coupe_glazing, lamp)
+	var fabric := StandardMaterial3D.new()
+	fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fabric.normal_enabled = true
+	sample_material(fabric, lamp)
+	street.sample_shader(preload("res://environment/bark.gdshader"), lamp)
+
+# On the 100 m approach the stroller moves from a street lamp into a beam.
+# Reuse both existing views so no lights or samples enter the game world.
+func sample_crosswalk(street) -> void:
+	var lamp := Vector3(-1.25, 0, -3)
+	var overlap := Vector3(1.25, 0, -3)
+	for at in [lamp, overlap]:
+		sample_shader(preload("res://environment/stroller_basket.gdshader"), at)
+	sample_shader(preload("res://environment/stroller_tyre.gdshader"), overlap)
+	sample_shader(preload("res://environment/city_bus_floor.gdshader"), lamp)
+	sample_shader(preload("res://environment/motion_trail.gdshader"), lamp)
+	var luminous := StandardMaterial3D.new()
+	luminous.cull_mode = BaseMaterial3D.CULL_DISABLED
+	luminous.emission_enabled = true
+	preload("res://art/surfaces/model_finish.gd").apply(luminous, "brushed")
+	sample_material(luminous, overlap)
+	sample_material(luminous, lamp)
+	street.sample_material(luminous, lamp)
+	# The reflective plate leaves the street lamp and enters the headlight alone.
+	street.sample_material(luminous, overlap)
+	var colors := StandardMaterial3D.new()
+	colors.vertex_color_use_as_albedo = true
+	sample_batch(colors, overlap, true)
+	var srgb := StandardMaterial3D.new()
+	srgb.vertex_color_use_as_albedo = true
+	srgb.vertex_color_is_srgb = true
+	sample_batch(srgb, lamp, true)
+	var transparent := srgb.duplicate() as StandardMaterial3D
+	transparent.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	street.sample_material(transparent, lamp)
+
+# The bakery approach reveals the quay both inside and outside the headlight beam.
+func sample_quay(street) -> void:
+	var distant := Vector3(-1.25, 0, -3)
+	var beam := Vector3(1.25, 0, -3)
+	for shader in [preload("res://environment/quay_rope.gdshader"),
+			preload("res://environment/mooring_buoy_shell.gdshader"),
+			preload("res://environment/mooring_buoy_zinc.gdshader"),
+			preload("res://environment/quay_windsock.gdshader"),
+			preload("res://environment/deck_planks.gdshader")]:
+		street.sample_shader(shader, distant)
+		street.sample_shader(shader, beam)
+	var plate := preload("res://environment/workboat_tread_plate.gdshader")
+	street.sample_shader(plate, distant)
+	street.sample_shader(plate, beam)
+	var colors := StandardMaterial3D.new()
+	colors.vertex_color_use_as_albedo = true
+	colors.vertex_color_is_srgb = true
+	colors.cull_mode = BaseMaterial3D.CULL_FRONT
+	for at in [distant, beam]:
+		sample_shader(plate, at)
+		sample_material(colors, at)
+	var lens := StandardMaterial3D.new()
+	lens.cull_mode = BaseMaterial3D.CULL_DISABLED
+	lens.emission_enabled = true
+	lens.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	street.sample_material(lens, beam)
+
+# The platform drive first sees these surfaces beyond local light volumes.
+func sample_platform(tram: Node) -> void:
+	var distant := Vector3(-1.25, 0, -3)
+	sample_shader(preload("res://environment/suv_rear_reflector.gdshader"), distant)
+	sample_shader(preload("res://environment/timber_end_grain.gdshader"), distant)
+	sample_shader(preload("res://environment/quay_paving.gdshader"), distant)
+	sample_shader(preload("res://environment/sweeper_body_finish.gdshader"), distant)
+	# Gauge markings and protective glass share programs across vehicles and pumps.
+	var scale_marks := StandardMaterial3D.new()
+	scale_marks.cull_mode = BaseMaterial3D.CULL_DISABLED
+	scale_marks.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	scale_marks.vertex_color_use_as_albedo = true
+	sample_material(scale_marks, distant)
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.clearcoat_enabled = true
+	sample_material(glass, distant)
+	var beam := Vector3(1.25, 0, -3)
+	sample_material(glass, beam)
+	var projector := StandardMaterial3D.new()
+	projector.clearcoat_enabled = true
+	sample_material(projector, distant)
+	sample_material(projector, beam)
+	var paint := StandardMaterial3D.new()
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	paint.clearcoat_enabled = true
+	sample_material(paint, beam)
+	for at in [distant, beam]:
+		sample_shader(preload("res://environment/signal_lens.gdshader"), at)
+	# The canal bridge brings the motorboat and approaching SUV into the headlight beam.
+	sample_shader(preload("res://environment/suv_intake_mesh.gdshader"), distant)
+	sample_shader(preload("res://environment/suv_intake_mesh.gdshader"), beam)
+	sample_shader(preload("res://environment/suv_rear_reflector.gdshader"), beam)
+	sample_shader(preload("res://environment/motorboat_deck.gdshader"), beam)
+	# The moving headlight alternately illuminates road fittings and parked vehicles.
+	for at in [distant, beam]:
+		sample_shader(preload("res://environment/drain_cast_iron.gdshader"), at)
+		sample_shader(preload("res://environment/e33_headlamp_glass.gdshader"), at)
+	if tram:
+		var floor_panel := tram.find_child("Section floor*", true, false) as MeshInstance3D
+		if floor_panel and floor_panel.material_override:
+			for at in [distant, beam]:
+				sample_material(floor_panel.material_override, at)
+	var colored := StandardMaterial3D.new()
+	colored.vertex_color_use_as_albedo = true
+	sample_batch(colored, distant, true)
+	var alpha := StandardMaterial3D.new()
+	alpha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sample_material(alpha, beam)
+	sample_batch(alpha, beam, false)
+
+func sample_batch(finish: Material, at: Vector3, colors: bool) -> void:
+	var sample := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = colors
+	batch.mesh = BoxMesh.new()
+	batch.instance_count = 1
+	batch.set_instance_transform(0, Transform3D.IDENTITY)
+	sample.multimesh = batch
+	sample.material_override = finish
+	sample.position = at
+	add_child(sample)
 
 func add_beam() -> void:
 	var beam := SpotLight3D.new()
@@ -88,17 +283,7 @@ func prepare(vehicle: Node, environment: Environment, source: DirectionalLight3D
 		if not finish or finish.resource_name != "Brushed equipment metal":
 			continue
 		setup_view(environment, source)
-		var sample := MultiMeshInstance3D.new()
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.use_colors = part.multimesh.use_colors
-		batch.mesh = BoxMesh.new()
-		batch.instance_count = 1
-		batch.set_instance_transform(0, Transform3D.IDENTITY)
-		sample.multimesh = batch
-		sample.material_override = finish
-		sample.position.z = -3
-		add_child(sample)
+		sample_batch(finish, Vector3(0, 0, -3), part.multimesh.use_colors)
 		return true
 	return false
 
