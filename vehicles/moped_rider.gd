@@ -4,6 +4,8 @@ extends Node3D
 const FOOTREST_RADIUS := .020
 const SOLE_CLEARANCE := .002
 
+var grips: Array[Node3D] = []
+var shoulders: Array[Node3D] = []
 var arms: Array[MeshInstance3D] = []
 var legs: Array[MeshInstance3D] = []
 var hands: Array[MeshInstance3D] = []
@@ -66,29 +68,40 @@ func _joint(start: Vector3, end: Vector3, bend: Vector3, length: float) -> Vecto
 
 func fit_to(model: Node3D) -> void:
 	var rider := get_parent() as Node3D
+	grips.clear()
+	shoulders.clear()
 	var saddle := model.find_child("RiderSeat", true, false) as Node3D
 	rider.global_position = saddle.to_global(Vector3(0, -.004, .055)) - rider.global_basis.y * .77
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		# Character left/right correspond to physical left/right relative to travel.
 		var suffix := "Left" if i == 0 else "Right"
-		var grip := model.find_child("Grip"+suffix, true, false) as Node3D
+		grips.append(model.find_child("Grip"+suffix, true, false) as Node3D)
 		var peg := model.find_child("Peg"+suffix, true, false) as Node3D
 		var shoulder: Node3D = rider.get_meta("arms")[i]
 		var hip: Node3D = rider.get_meta("legs")[i]
-		var hand := to_local(grip.global_position)
+		shoulders.append(shoulder)
 		var shoe := shoes[i]
 		var shoe_bounds := shoe.get_aabb()
 		var support := to_local(peg.to_global(Vector3.UP * (FOOTREST_RADIUS + SOLE_CLEARANCE)))
 		shoe.position = support - Vector3(0, shoe_bounds.position.y * shoe.scale.y,
 			shoe_bounds.get_center().z * shoe.scale.z)
 		var ankle := shoe.position + Vector3(0, .047, .043)
-		var elbow := _joint(shoulder.position, hand, Vector3(side*.38,-1,0), .345)
 		var knee := _joint(hip.position, ankle, Vector3(side*.25,0,-1), .39)
-		_fit(arms[i*2], shoulder.position, elbow)
-		_fit(arms[i*2+1], elbow, hand)
 		_fit(legs[i*2], hip.position, knee)
 		_fit(legs[i*2+1], knee, ankle)
-		hands[i].position = hand
 		for arm in [arms[i*2], arms[i*2+1]]:
 			arm.material_override = shoulder.get_child(0).material_override
+	follow_grips()
+
+# Only the bars move relative to the rider while steering. fit_to refreshes
+# the attachment points when the vehicle or rider changes.
+func follow_grips() -> void:
+	for i in grips.size():
+		var side := -1.0 if i == 0 else 1.0
+		var shoulder := shoulders[i].position
+		var hand := to_local(grips[i].global_position)
+		var elbow := _joint(shoulder, hand, Vector3(side*.38,-1,0), .345)
+		_fit(arms[i*2], shoulder, elbow)
+		_fit(arms[i*2+1], elbow, hand)
+		hands[i].position = hand

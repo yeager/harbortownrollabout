@@ -104,10 +104,17 @@ func check_harly() -> void:
 			print("Harly rider Alma=", choose_alma, " travel ", car.position - previous)
 			assert((car.position - previous).dot(-car.basis.z) * direction > .5)
 		game.mouse_brake = false
+		var rest: Array[Transform3D] = []
+		var supports: Array = game.moped_pose.legs + game.moped_pose.shoes
+		for part in supports:
+			rest.append(part.transform)
 		for steer in [-1,1]:
 			game.speed = 0
 			game.mouse_steering = steer
-			for frame in 64: game._process(1.0/60)
+			for frame in 64:
+				game._process(1.0/60)
+				for i in supports.size():
+					assert(supports[i].transform == rest[i], "Steering moved a leg or boot")
 			assert(is_equal_approx(game.front_knuckles[0].rotation.y, -steer * deg_to_rad(33.0)))
 			for i in 2:
 				var grip := model.find_child("GripLeft" if i == 0 else "GripRight",true,false) as Node3D
