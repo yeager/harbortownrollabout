@@ -19,6 +19,7 @@ func run() -> void:
 	var grass := false
 	var mixed := false
 	var gravel := false
+	var gravel_spot := Vector3.INF
 	for x in range(-48, 48, 2):
 		for z in range(8, 70):
 			game.ambulance.position = Vector3(x, -.2, z)
@@ -38,6 +39,11 @@ func run() -> void:
 		audio.update(game, .15)
 		if audio.terrain_share.y > 0.0:
 			gravel = audio.gravel_roll.playing
+			gravel_spot = area.get_center()
+			gravel_spot.y = game._foot_height(gravel_spot.x, gravel_spot.z)
+			if not game._gravel_at_surface(gravel_spot):
+				gravel = false
+				continue
 			break
 	print("Tyre contacts: grass ", grass, " partial ", mixed, " gravel ", gravel)
 	assert(grass and mixed and gravel)
@@ -94,7 +100,21 @@ func run() -> void:
 				contacts += 1
 				valid = valid and game.footstep.stream in game.GRASS_STEPS
 		print("Grass contacts ", contacts, " Alma ", alma)
+		game.walker.position = gravel_spot
+		var gravel_contacts := 0
+		for frame in 150:
+			var previous: AudioStream = game.footstep.stream
+			game._animate_steps(game.walker, 1.5 / 60.0, 1.0 / 60.0)
+			if game.footstep.stream != previous:
+				gravel_contacts += 1
+				valid = valid and game.footstep.stream in game.GRAVEL_STEPS
+		print("Gravel contacts ", gravel_contacts, " Alma ", alma)
+		valid = valid and gravel_contacts >= 3
 		valid = valid and contacts >= 3
+	game._play_footstep(false, 1.0, true, gravel_spot)
+	valid = valid and game.footstep.stream in game.GRAVEL_STEPS
+	game._play_footstep(true, .5, false, gravel_spot)
+	valid = valid and game.footstep.stream in game.SNOW_STEPS
 	game._play_footstep(true, .5, false, spot)
 	valid = valid and game.footstep.stream in game.SNOW_STEPS
 	game._play_footstep(false, 1.0, true, spot)

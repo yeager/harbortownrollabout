@@ -339,6 +339,12 @@ const PUDDLE_STEPS := [
 	preload("res://audio/shoe_puddle_3.wav"),
 	preload("res://audio/shoe_puddle_4.wav"),
 ]
+const GRAVEL_STEPS := [
+	preload("res://audio/shoe_gravel_1.wav"),
+	preload("res://audio/shoe_gravel_2.wav"),
+	preload("res://audio/shoe_gravel_3.wav"),
+	preload("res://audio/shoe_gravel_4.wav"),
+]
 const GRASS_STEPS := [
 	preload("res://audio/shoe_grass_1.wav"),
 	preload("res://audio/shoe_grass_2.wav"),
@@ -22814,6 +22820,12 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 			for i in 2:
 				gait.reach_with_hand(i, carried_box.to_global(Vector3((-1 if i == 0 else 1)*(.19 if carried_box == courier_parcel else .24),.09,0)))
 
+func _gravel_at_surface(point: Vector3) -> bool:
+	for surface in gravel_surfaces:
+		if absf(point.y - surface.end.y) < .01 and surface.has_point(Vector3(point.x, surface.get_center().y, point.z)):
+			return true
+	return false
+
 func _grass_underfoot(point: Vector3) -> bool:
 	if shops.customer_is_indoors() or ferry_passenger or tram_mode != 0:
 		return false
@@ -22839,6 +22851,10 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 			samples = GRASS_STEPS
 		elif samples == DRY_STEPS and street_puddles.underfoot(point):
 			samples = PUDDLE_STEPS
+		elif samples == DRY_STEPS and not shops.customer_is_indoors() and not ferry_passenger and tram_mode == 0:
+			var ground := _foot_height(point.x, point.z)
+			if absf(ground - point.y) < .24 and _gravel_at_surface(Vector3(point.x, ground, point.z)):
+				samples = GRAVEL_STEPS
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1

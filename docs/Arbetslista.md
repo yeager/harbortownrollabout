@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Fyra grussteg med separata ljud för häl och framfot. Samma grusytor för skor och däck. Godot NG verifierade sex grussteg per figur, landning och snö i grass_steps samt timber_steps, street_puddles och vehicle_audio.
 - [x] Däckljud på gräs och grus blandas efter andelen hjul på underlaget och dämpas vid snötäcke. grass_steps verifierade hel och delvis gräskontakt, grus och stillastående. Ljudprov på tre underlag vid 12 m/s utan klippning. vehicle_audio godkänt i Godot NG.
 - [x] Regn i förarvyn dämpar utomhusbruset och ger stereodroppar på stängda biltak. rain_drive_mix verifierade polisbilens kamerabyte, paus, snö och skydd samt samtidig motor, trafik, radio, regn och plask utan klippning i Godot NG.
 - [x] Torkarljudet följer bladens rörelse och vändning i regn och snö, med lägre nivå utanför hytten. fire_engine_driver, kiosk_and_shopper och vehicle_audio godkända. work_audio_mix klarade 38 mätningar med tystnad utan torkare och efter parkering samt 4,9 dB högre effektivnivå i kraftigt regn än vid 25 procent.

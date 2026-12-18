@@ -562,12 +562,7 @@ func _terrain_share(city: Node3D) -> Vector2:
 	for wheel: Node3D in city.player_wheels:
 		var at := wheel.global_position
 		at.y = city._surface_height(at.x, at.z)
-		var gravel := false
-		for surface: AABB in city.gravel_surfaces:
-			if absf(at.y - surface.end.y) < .01 and surface.has_point(Vector3(at.x, surface.get_center().y, at.z)):
-				gravel = true
-				break
-		if gravel:
+		if city._gravel_at_surface(at):
 			share.y += 1.0
 		elif city._grass_underfoot(at):
 			share.x += 1.0

@@ -1,4 +1,4 @@
-"""Generate short sneaker contacts for pavement, puddles, grass, timber and packed snow."""
+"""Generate short sneaker contacts for pavement, puddles, grass, gravel, timber and packed snow."""
 
 import math
 from pathlib import Path
@@ -26,6 +26,10 @@ def render(surface, take):
     samples = []
     if surface == "puddle":
         drops = [(rng.uniform(.016, .15), rng.uniform(530, 2650)) for _ in range(18)]
+    if surface == "gravel":
+        # Separate clusters of stones shifting under the heel and toe.
+        stones = [(strike + rng.expovariate(33), rng.uniform(530, 3600), rng.uniform(.03, .115))
+                  for strike in (0, toe_delay) for _ in range(32)]
     for frame in range(round(duration * RATE)):
         time = frame / RATE
         noise = rng.uniform(-1, 1)
@@ -42,6 +46,12 @@ def render(surface, take):
                 if 0 <= age < .06:
                     phase = math.tau * frequency * age * (1 + 6 * age)
                     texture += .049 * math.sin(phase) * contact(age, .009, .0006)
+        elif surface == "gravel":
+            texture = (.52*mid + .11*noise) * (heel + .82*toe)
+            for onset, frequency, level in stones:
+                age = time - onset
+                if 0 <= age < .035:
+                    texture += level * math.sin(math.tau*frequency*age) * contact(age, .005, .0003)
         elif surface == "grass":
             body *= .34
             rustle = (mid - low)*.38 + (noise - mid)*rng.uniform(.015, .09)
@@ -69,7 +79,7 @@ def render(surface, take):
     return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
 
 
-for surface in ("pavement", "snow", "timber", "grass", "puddle"):
+for surface in ("pavement", "snow", "timber", "grass", "puddle", "gravel"):
     for take in range(1, 5):
         with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
             audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
