@@ -18746,6 +18746,13 @@ func _change_seat() -> void:
 		var landing := Vector3(dock.x,_foot_height(dock.x,dock.y),dock.y)
 		if (not entering_police and not _launch_at_berth()) or not _on_foot_clear(landing): return
 		boating = not boating
+		if boating:
+			footstep.stream = preload("res://audio/deck_step.wav")
+			footstep.pitch_scale = .88 if entering_police else 1.0
+			footstep.volume_db = -10.0
+			footstep.play()
+		else:
+			_play_footstep(false, 1.0, true, landing)
 		boat_cab_view = false
 		var switching_police_boat := police_boating or entering_police
 		if switching_police_boat:
