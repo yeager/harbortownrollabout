@@ -87,6 +87,16 @@ func _inside(point: Vector3, pool: AABB) -> bool:
 	var uv := Vector2(d.x / pool.size.x, d.z / pool.size.z)
 	return uv.length_squared() < .18 * fill * fill
 
+func underfoot(point: Vector3) -> bool:
+	if fill < .18:
+		return false
+	var key := _cell(point)
+	if cells.has(key):
+		for pool: AABB in cells[key]:
+			if absf(point.y - pool.position.y) < .1 and _inside(point, pool):
+				return true
+	return false
+
 func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float) -> bool:
 	cooldown = maxf(0.0, cooldown - delta)
 	var travel := previous.origin.distance_to(current.origin)

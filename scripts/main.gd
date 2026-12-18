@@ -332,6 +332,12 @@ const SNOW_STEPS := [
 	preload("res://audio/shoe_snow_3.wav"),
 	preload("res://audio/shoe_snow_4.wav"),
 ]
+const PUDDLE_STEPS := [
+	preload("res://audio/shoe_puddle_1.wav"),
+	preload("res://audio/shoe_puddle_2.wav"),
+	preload("res://audio/shoe_puddle_3.wav"),
+	preload("res://audio/shoe_puddle_4.wav"),
+]
 const GRASS_STEPS := [
 	preload("res://audio/shoe_grass_1.wav"),
 	preload("res://audio/shoe_grass_2.wav"),
@@ -22753,6 +22759,8 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 				break
 		if samples == DRY_STEPS and _grass_underfoot(point):
 			samples = GRASS_STEPS
+		elif samples == DRY_STEPS and street_puddles.underfoot(point):
+			samples = PUDDLE_STEPS
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1

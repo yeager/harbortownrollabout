@@ -1,4 +1,4 @@
-"""Generate short sneaker contacts for pavement, grass, timber and packed snow."""
+"""Generate short sneaker contacts for pavement, puddles, grass, timber and packed snow."""
 
 import math
 from pathlib import Path
@@ -24,6 +24,8 @@ def render(surface, take):
     heel_frequency = rng.uniform(87, 115)
     low = mid = 0.0
     samples = []
+    if surface == "puddle":
+        drops = [(rng.uniform(.016, .15), rng.uniform(530, 2650)) for _ in range(18)]
     for frame in range(round(duration * RATE)):
         time = frame / RATE
         noise = rng.uniform(-1, 1)
@@ -32,7 +34,15 @@ def render(surface, take):
         heel = contact(time, .046 if snow else .023, .003)
         toe = contact(time - toe_delay, .047 if snow else .027, .009)
         body = math.sin(math.tau * heel_frequency * time) * heel * (.11 if snow else .21)
-        if surface == "grass":
+        if surface == "puddle":
+            spray = contact(time, .049, .004) + .64 * contact(time-toe_delay, .032, .003)
+            texture = (.52 * mid + .12 * (noise - mid)) * spray
+            for onset, frequency in drops:
+                age = time - onset
+                if 0 <= age < .06:
+                    phase = math.tau * frequency * age * (1 + 6 * age)
+                    texture += .049 * math.sin(phase) * contact(age, .009, .0006)
+        elif surface == "grass":
             body *= .34
             rustle = (mid - low)*.38 + (noise - mid)*rng.uniform(.015, .09)
             texture = (.52*low + rustle) * (heel + .83*toe)
@@ -59,7 +69,7 @@ def render(surface, take):
     return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
 
 
-for surface in ("pavement", "snow", "timber", "grass"):
+for surface in ("pavement", "snow", "timber", "grass", "puddle"):
     for take in range(1, 5):
         with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
             audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))

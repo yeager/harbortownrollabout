@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Fyra plaskljud för steg i gatans vattenpölar. street_puddles verifierade fyra steg för Axel och fem för Alma, torkning, snötäcke och däckljud. grass_steps och weather_transition godkända i Godot NG.
 - [x] Fyra gräsljud för steg på öppen gräsmark. Sex fotisättningar per figur verifierade i grass_steps. Även weather_transition, timber_steps, jumps och player_gait godkända i Godot NG.
 - [x] Fyra trästeg på 13 brygg- och terrassytor (tools/build_footstep_audio.py). Godot NG tests/timber_steps.gd registrerade sex trästeg per figur på flytbryggan och kontrollerade granit, höjd och snö. weather_transition, jumps och player_gait passerade. Manuell lyssning återstår.
 - [x] Kluckande vatten vid kanalen och södra bassängen (tools/make_quay_water.py, NumPy). Godot NG tests/quay_audio.gd kontrollerade avstånd, 11 dB dämpning i bil, inomhusläge, spårvagnsläge och paus. Manuell lyssning återstår.

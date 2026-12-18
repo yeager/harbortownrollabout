@@ -45,8 +45,25 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://puddles.png")
 		vehicle.global_transform = pose
+		game._change_seat()
+		game.walker.position = center
+		for alma in [false, true]:
+			game.play_as_alma = alma
+			game._apply_player_appearance()
+			var contacts := 0
+			for frame in 120:
+				var previous: AudioStream = game.footstep.stream
+				game._animate_steps(game.walker, 1.5 / 60.0, 1.0 / 60.0)
+				if previous != game.footstep.stream:
+					contacts += 1
+					valid = valid and game.footstep.stream in game.PUDDLE_STEPS
+			print("Puddle contacts ", contacts, " Alma ", alma)
+			valid = valid and contacts >= 3
+		valid = valid and not water.underfoot(center + Vector3.UP)
 		for state in [Vector3(1,1,0), Vector3.ZERO]:
 			water.update_weather(state.x, state.y, state.z)
+			game._play_footstep(false, .7, false, center)
+			valid = valid and game.footstep.stream in game.DRY_STEPS
 			valid = valid and not water.visible and not water.drive(start, pose, wheels, .5)
 	print("Puddle checks ", valid)
 	game._finish_quit(false, int(not valid))
