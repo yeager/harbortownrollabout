@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Kontrollera galleriet efter tillägget av Harly. vehicle_gallery_drive körde samtliga 66 vägfordon och startade tre specialaktiviteter. harly_parking verifierade påstigning från båda sidor, avstigning och nytt fordonsval bredvid mopeden med Axel och Alma.
 - [x] Harly Dundersson. Provkörd från fordonsmenyn med Axel och Alma, hjälm, förarvy, båda styrutslagen, blinkers, hjulrotation och backning i tests/harly.gd.
 
 - [x] Publicera [0.3.6](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.6) för Windows, Linux och Mac Intel/Apple Silicon. [Alla 132 scenariokörningar och plattformsbyggen](https://github.com/yeager/harbortownrollabout/actions/runs/50136737234) godkända. Sex paket verifierade. APT och RPM indexerade.

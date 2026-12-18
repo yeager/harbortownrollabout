@@ -7,7 +7,7 @@ Förebilden är [2024 Fat Boy 114](https://h-dmediakit.com/epapi-get/pdf/bikepag
 
 ## Täckning av fordonsgalleriet
 
-Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och galleriet lägger till 3 aktiviteter. Av de 61 posterna har 6 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
+Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 66 fordon och galleriet lägger till 3 aktiviteter. Av de 69 posterna har 6 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
 
 | Galleri | Modell | Samlat modellbetyg |
 | ---: | --- | --- |
@@ -66,12 +66,20 @@ Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 58 fordon och gal
 | 53 | Adrio Matrex with Airstrim Globetour | Återstår |
 | 54 | Chevray G-20 Midnight Canyon | Återstår |
 | 55 | Teslo Sybertrak | Återstår |
-| 56 | Bucket truck | [Kranbil med arbetskorg](#kranbil-med-arbetskorg) |
-| 57 | Emergency doctor car | [Akutläkarbil](#akutläkarbil-volva-ht-9) |
-| 58 | Container truck | [Containerlastbil](#containerlastbil-med-krokväxlare) |
-| 59 | Volva HT-16 tracked excavator | Återstår |
-| 60 | Tram | [Tvärbanans spårvagn](#tvärbanans-spårvagn) |
-| 61 | Motorboat | Återstår |
+| 56 | Volva Bargo 840 heavy recovery | Återstår |
+| 57 | Porsje 917 | Återstår |
+| 58 | Merseda Maybar S 680 | Återstår |
+| 59 | Bucket truck | [Kranbil med arbetskorg](#kranbil-med-arbetskorg) |
+| 60 | Volva Flakväx 460 | Återstår |
+| 61 | Police motorcycle | Återstår |
+| 62 | Emergency doctor | [Akutläkarbil](#akutläkarbil-volva-ht-9) |
+| 63 | Foord Sandcat | Återstår |
+| 64 | Volva Flakväx 6×2 | [Containerlastbil](#containerlastbil-med-krokväxlare) |
+| 65 | Volva AX40 | Återstår |
+| 66 | Harly Dundersson | Återstår |
+| 67 | Volva HT-16 tracked excavator | Återstår |
+| 68 | Tram | [Tvärbanans spårvagn](#tvärbanans-spårvagn) |
+| 69 | Motorboat | Återstår |
 
 Polisbåten och Trionn 530 byggs utanför fordonsgalleriet och behöver egna granskningsposter. Byggnader, möbler och övriga stadsobjekt behöver också en inventering för betygsättning. [Stadens placeringsgranskning](verification/city-placement-20261208.md) dokumenterar frigång och överlapp.
 
