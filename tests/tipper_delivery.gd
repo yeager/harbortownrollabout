@@ -457,7 +457,14 @@ func check_delivery() -> void:
 	var before: int = game.wallet
 	var stockpile_before: int = game.tipper_stockpile
 	help(game)
+	game.sound_on = true
 	game._process(1.5)
+	var lift: AudioStreamPlayer = game.vehicle_audio.tipper_lift
+	var stones: AudioStreamPlayer = game.vehicle_audio.tipper_gravel
+	if not lift or not stones or not lift.playing or not stones.playing:
+		printerr("Hydraulics and falling gravel should both be audible during unloading")
+		quit(1)
+		return
 	var tipped_offset: Vector3 = gravel.position
 	if not gravel.visible or not is_equal_approx(tipped_offset.y, loaded_offset.y) \
 			or tipped_offset.z >= loaded_offset.z - .15:
@@ -506,6 +513,10 @@ func check_delivery() -> void:
 		return
 	game._toggle_pause()
 	game._process(.75)
+	if lift.playing or stones.playing:
+		printerr("Tipper sounds continued during pause")
+		quit(1)
+		return
 	if not is_equal_approx(game.tipper_bed.rotation.x, raised_angle) or game.wallet != before:
 		printerr("The tipper continued unloading while paused")
 		quit(1)
@@ -554,7 +565,12 @@ func check_delivery() -> void:
 		quit(1)
 		return
 	help(game)
+	game.sound_on = true
 	game._process(1.38)
+	if not game.vehicle_audio.tipper_lift.playing or game.vehicle_audio.tipper_gravel.playing:
+		printerr("Restored tip should lift without replaying gravel already unloaded")
+		quit(1)
+		return
 	if not is_equal_approx(game.tipper_discharged, saved_discharge) or game.tipper_falling_gravel.emitting \
 			or not game.tipper_dump.scale.is_equal_approx(saved_heap):
 		printerr("Restarting a tip discharged gravel that was already on the ground")
@@ -658,6 +674,9 @@ func verify_interrupted_unload(game: Node3D) -> void:
 func finish_gravel_delivery(game: Node3D, before: int) -> bool:
 	help(game)
 	game._process(3.3)
+	if game.vehicle_audio.tipper_lift and (game.vehicle_audio.tipper_lift.playing or game.vehicle_audio.tipper_gravel.playing):
+		printerr("Tipper sounds continued after the bed returned")
+		return false
 	game._help_at_target()
 	if game.tipper_load != 0 or game.wallet != before + 15 or not game.free_drive \
 			or not game.tipper_dump.visible or not is_zero_approx(game.tipper_bed.rotation.x):
