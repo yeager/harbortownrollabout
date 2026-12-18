@@ -1115,6 +1115,7 @@ var slowing_for_amber := false
 var waiting_for_signal := false
 var waiting_for_clear_crossing := false
 var brake_held := false
+var street_puddles := preload("res://scripts/street_puddles.gd").new()
 var tire_player := AudioStreamPlayer.new()
 var skid_marks := MultiMesh.new()
 var skid_spray: Array[Node3D] = []
@@ -1685,8 +1686,12 @@ func _ready() -> void:
 	pier_surface_grid = _build_walking_obstacle_grid(pier_surfaces, 0.0)
 	indexed_pier_count = pier_surfaces.size()
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override == road_finish:
+			street_puddles.add_road(mesh)
 		if mesh.material_override == sidewalk_finish or mesh.is_in_group("public_quay_pavement") or mesh.is_in_group("pedestrian_only_pavement"):
 			scooter_walk_surfaces.append(mesh.global_transform * mesh.get_aabb())
+	add_child(street_puddles)
+	street_puddles.build()
 	scooter_walk_grid = _build_walking_obstacle_grid(scooter_walk_surfaces, 0.0)
 	walking_roadside_grid = _build_walking_obstacle_grid(roadside_solids, WALKING_ROADSIDE_MARGIN)
 	walking_roadside_count = roadside_solids.size()
@@ -1935,6 +1940,7 @@ func _process(delta: float) -> void:
 					3: tint = tint.lerp(Color("#bd742e"),.72)
 					4: tint = tint.lerp(Color("#acb2a8"),.78)
 			foliage_finishes[finish].set_shader_parameter("leaf_color", tint)
+	street_puddles.update_weather(weather.wet, weather.snow, weather.intensity.x)
 	var ground_weather := Vector2(weather.wet, weather.snow)
 	if rendered_ground_weather.x != ground_weather.x:
 		for surface in ground_finishes:
@@ -2079,7 +2085,10 @@ func _process(delta: float) -> void:
 		elif vacuum_elapsed > 0.0 and vehicle_index == VACUUM_TRUCK:
 			_advance_vacuum(delta)
 		else:
+			var puddle_pose := ambulance.global_transform
 			_drive(delta, rail_bodies)
+			if bridge_jump_left <= 0.0:
+				street_puddles.drive(puddle_pose, ambulance.global_transform, player_wheels, delta)
 		if update_phase_probe != null:
 			update_phase_probe.mark("movement")
 		_advance_loader_bucket(delta)

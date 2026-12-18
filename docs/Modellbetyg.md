@@ -468,3 +468,7 @@ Actual rim-center alignment, uncrossed grip, both avatars' floor contact, four
 high-beam lenses and independent engine playback are now verified. Exact interior
 references, complete instruments, full steering-clearance/gate-route review and
 further exterior refinement remain open.
+
+## Regnpölar på körbanan
+
+[Foto hos KQED](https://www.kqed.org/news/11350519/how-does-rain-create-more-potholes) som inspiration för vattnets kontakt med däcket. Egen shader med ojämn strandlinje och regnringar. Kontrollerad i spelet på våt asfalt. Ljudet återskapas med tools/make_puddle_splash.py och NumPy.
