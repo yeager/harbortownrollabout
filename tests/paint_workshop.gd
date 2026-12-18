@@ -177,7 +177,11 @@ func drive_into_brick_workshop(game: Node, red: Color) -> bool:
 		printerr("The raised shutter must let the car back out and then close")
 		return false
 	game.ambulance.position = Vector3(bay.x, -.02, gate.position.z)
+	game._advance_workshop_shutters(.1)
+	var drive := gate.get_node("RollerDrive") as AudioStreamPlayer3D
+	assert(drive.playing and drive.pitch_scale > 1.0)
 	game._advance_workshop_shutters(1.0)
+	assert(not drive.playing)
 	game._change_seat()
 	if not game.walker.visible:
 		printerr("The driver must be able to step out of a car at the raised shutter")
@@ -189,7 +193,19 @@ func drive_into_brick_workshop(game: Node, red: Color) -> bool:
 		return false
 	var parked: Node3D = game.parked_cars[game.vehicle_index]
 	parked.position.z = -46.0
+	game._advance_workshop_shutters(.1)
+	assert(drive.playing and drive.pitch_scale < 1.0)
+	gate.scale.y = .999999
+	game._advance_workshop_shutters(.016)
+	assert(not drive.playing)
+	gate.scale.y = .5
+	game._advance_workshop_shutters(.1)
+	assert(drive.playing)
+	game.paused = true
+	assert(not drive.playing)
+	game.paused = false
 	game._advance_workshop_shutters(1.0)
+	assert(not drive.playing)
 	if gate.scale.y < .95:
 		printerr("The shutter must close when both the parked car and driver are clear")
 		return false

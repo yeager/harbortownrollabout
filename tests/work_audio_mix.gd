@@ -4,6 +4,10 @@ extends SceneTree
 
 class Fixture extends Node3D:
 	const Game = preload("res://scripts/main.gd")
+	const PETERBILD = Game.PETERBILD
+	const AIRSTRIM = Game.AIRSTRIM
+	var semitrailer := {"hitch": Node3D.new()}
+	var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 	const DUMPER = Game.DUMPER
 	const SWEEPER = Game.SWEEPER
 	const ROAD_MILL = Game.ROAD_MILL
@@ -71,7 +75,8 @@ func run() -> void:
 	city.add_child(city.blower_discharge)
 	city.add_child(city.tipper_bed)
 	city.add_child(city.tipper_falling_gravel)
-	var audio := preload("res://scripts/vehicle_audio.gd").new()
+	var audio := city.vehicle_audio
+	city.add_child(city.semitrailer.hitch)
 	capture.buffer_length = 8.0
 	var slot := AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0, capture)
@@ -229,6 +234,44 @@ func run() -> void:
 	audio._update_wipers(city, true)
 	await drain_tail()
 	await measure("Wipers parked", .25, true)
+	for vehicle in [city.PETERBILD, city.AIRSTRIM]:
+		city.vehicle_index = vehicle
+		audio._update_hitch(city, true, .1)
+		for frame in 60:
+			city.semitrailer.hitch.rotation.y += .004
+			audio._update_hitch(city, true, 1.0/60)
+			await create_timer(1.0/60).timeout
+		await measure("Fifth wheel" if vehicle == city.PETERBILD else "Caravan hitch", .02)
+		audio._update_hitch(city, true, .1)
+		await drain_tail()
+		await measure("Steady hitch", .25, true)
+	var mall := preload("res://environment/shopping_center.gd").new()
+	city.add_child(mall)
+	mall.city = city
+	var entrance := mall.Entrance.new()
+	entrance.frame = Node3D.new()
+	mall.add_child(entrance.frame)
+	mall.entrances.append(entrance)
+	camera.position = Vector3(0, 1.5, 2)
+	for opening in [true, false]:
+		for frame in range(1, 35):
+			entrance.open = minf(1.0, frame * .03)
+			if not opening:
+				entrance.open = 1.0 - entrance.open
+			mall._slide_sound(entrance, opening)
+			await create_timer(1.0/60).timeout
+		await measure("Mall opening" if opening else "Mall closing", .15)
+		await drain_tail()
+		await measure("Mall stopped", .25, true)
+	var shutter := Node3D.new()
+	city.add_child(shutter)
+	shutter.position.y = 3.55
+	for raising in [true, false]:
+		audio.shutter(shutter, true, raising)
+		await measure("Workshop up" if raising else "Workshop down", .52)
+		audio.shutter(shutter, false, raising)
+		await drain_tail()
+		await measure("Workshop stopped", .25, true)
 	AudioServer.remove_bus_effect(0, slot)
 	if capture.get_discarded_frames() > 0:
 		valid = false

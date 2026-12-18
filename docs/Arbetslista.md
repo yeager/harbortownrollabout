@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Verkstadens rullportar har lägesstyrt motor- och lamelljud. paint_workshop verifierar rörelse, paus och tyst ändläge även vid minimalt restavstånd. work_audio_mix klarade 50 mätningar inklusive släp, köpcentrum och verkstad i Godot NG.
 - [x] Köpcentrumets båda entréer har separata skjutdörrsljud som tonas ned vid ändlägena. Öppning, stängning, paus och återstart verifierade med shopping_center och grindarna med police_station_gates i Godot NG.
 - [x] Polisstationens gånggrind och fordonsgrind har positionsbundet motorljud med olika tonhöjd och nivå. Rörelse, ändläge, paus och återstart kontrollerade i police_station_gates med Godot NG.
 - [x] Peterbild och Airstrim har positionsbundet knarr när släpvinkeln ändras och egna hjulslag över rälsen. Verifierat med semitrailer, street_puddles och vehicle_audio i Godot NG.

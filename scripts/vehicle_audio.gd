@@ -566,6 +566,25 @@ func has_road_tyres(path: String, vehicle_id: int) -> bool:
 	var variant: String = ROAD_VARIANTS.get(vehicle_id, path.get_file().get_basename())
 	return variant not in TRACKED_MODELS
 
+func shutter(door: Node3D, moving: bool, raising: bool) -> void:
+	var drive := door.get_node_or_null("RollerDrive") as AudioStreamPlayer3D
+	if not moving:
+		if drive:
+			drive.stop()
+		return
+	if not drive:
+		drive = AudioStreamPlayer3D.new()
+		drive.name = "RollerDrive"
+		drive.bus = &"Traffic and radio"
+		drive.stream = loop("res://audio/workshop_shutter.wav")
+		drive.volume_db = -17.0
+		drive.max_distance = 23.0
+		door.add_child(drive)
+	drive.pitch_scale = 1.04 if raising else .93
+	if not drive.playing:
+		drive.play()
+
+
 func _update_hitch(city: Node3D, driving: bool, delta: float) -> void:
 	var joint: Node3D = city.semitrailer.hitch if city.semitrailer else null
 	var id := joint.get_instance_id() if joint else 0

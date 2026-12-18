@@ -14405,6 +14405,8 @@ func _add_police_gate(yard: Node3D, left: float, right: float, pedestrian: bool)
 
 func _stop_entrance_drives() -> void:
 	shopping_center.stop_drives()
+	for door in workshop_shutters:
+		vehicle_audio.shutter(door, false, false)
 	for gate in police_gates:
 		var drive := gate.get("drive") as AudioStreamPlayer3D
 		if is_instance_valid(drive):
@@ -15726,8 +15728,12 @@ func _advance_workshop_shutters(delta: float) -> void:
 		var offset := player_pos - door.position
 		var in_approach := absf(offset.x) <= 3.3 and offset.z > -7.0 and offset.z < 9.9
 		var keep_open := in_approach or _workshop_gate_occupied(door)
-		var curtain := move_toward(door.scale.y, .012 if keep_open else 1.0, 1.9 * delta)
-		door.scale.y = curtain
+		var current := door.scale.y
+		var curtain := move_toward(current, .012 if keep_open else 1.0, 1.9 * delta)
+		if current != curtain:
+			door.scale.y = curtain
+			var moving := curtain > .012 and curtain < 1.0 and mode == "playing" and not paused
+			vehicle_audio.shutter(door, moving, curtain < current)
 
 func _workshop_gate_occupied(door: Node3D) -> bool:
 	var opening := _workshop_gate_bounds(door).grow(.15)
