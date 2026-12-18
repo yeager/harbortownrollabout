@@ -128,6 +128,13 @@ func check_passing_car(game, center: Vector3, car: Dictionary) -> void:
 	assert(water.cooldown == 0.0 and not water.player.playing)
 	assert(water.drive(end.translated(Vector3.LEFT * 3), end, car.wheels, .2))
 	assert(water.player.playing and sound.playing)
+	var outside_db := sound.volume_db
+	var own_db: float = water.player.volume_db
+	water.traffic(game, center, true, .1, 12.0)
+	assert(is_equal_approx(sound.volume_db, outside_db - 12.0))
+	assert(water.player.volume_db == own_db)
+	water.traffic(game, center, true, .1)
+	assert(is_equal_approx(sound.volume_db, outside_db))
 	water.player.stop()
 	water.cooldown = 0.0
 	water.traffic(game, center, false, .2)

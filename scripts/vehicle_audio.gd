@@ -252,6 +252,7 @@ var rail_positions := {}
 var hitch_sound: AudioStreamPlayer3D
 var hitch_id := 0
 var hitch_angle := 0.0
+var street_loss_db := 0.0
 var rail_cooldown := 0.0
 var last_rail := INF
 var grass_roll: AudioStreamPlayer
@@ -458,7 +459,13 @@ func update(city: Node3D, delta: float) -> void:
 		var nearby := playing and _motor_in_range(sweeper, listener_position)
 		_special_motor(sweeper, street_sweeper_profile, nearby, delta)
 		_update_patrol_brush(city.street_sweeper, nearby and sweeper.is_visible_in_tree())
-	city.street_puddles.traffic(city, listener_position, playing, delta)
+	var loss := 0.0
+	if city.shops.customer_is_indoors():
+		loss = 12.0
+	elif city.walker.visible:
+		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
+	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
+	city.street_puddles.traffic(city, listener_position, playing, delta, street_loss_db)
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position)
 	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position)
 
@@ -1233,7 +1240,7 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 		target += .12 * engine_load
 	player.pitch_scale = target if not player.playing and not racing_idle else lerpf(player.pitch_scale, target, 1.0 - exp(-delta * 7.0))
 	var burden := clampf(load_kg/data.mass,0,1)
-	var gain := (-24.0 if traffic else -17.0) + clampf(pace / 12.0, 0, 1) * 5.0 + burden * 2.0 + float(data.engine_gain_db)
+	var gain := (-24.0 - street_loss_db if traffic else -17.0) + clampf(pace / 12.0, 0, 1) * 5.0 + burden * 2.0 + float(data.engine_gain_db)
 	if racing_idle:
 		var rolling := clampf(pace / 5.0, 0.0, 1.0)
 		gain -= 5.0 * (1.0 - rolling)

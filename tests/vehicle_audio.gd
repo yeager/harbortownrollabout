@@ -262,6 +262,17 @@ func check() -> void:
 	boulevard_car.actor.show()
 	audio.update(game, .1)
 	assert(boulevard_car.motor_player.playing, "Traffic must resume when visible and nearby")
+	audio.update(game, 1.0)
+	var outside_db: float = boulevard_car.motor_player.volume_db
+	var shop_index: int = game.shops.inside
+	game.shops.inside = 0
+	audio.update(game, .1)
+	assert(boulevard_car.motor_player.volume_db < outside_db and boulevard_car.motor_player.volume_db > outside_db - 12.0)
+	audio.update(game, 1.0)
+	assert(absf(boulevard_car.motor_player.volume_db - outside_db + 12.0) < .1)
+	game.shops.inside = shop_index
+	audio.update(game, 1.0)
+	assert(absf(boulevard_car.motor_player.volume_db - outside_db) < .1)
 	game.paused = true
 	audio.update(game, .1)
 	for item in tested_traffic:

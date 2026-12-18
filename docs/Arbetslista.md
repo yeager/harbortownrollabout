@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Trafikmotorer och gatans pölplask dämpas gradvis upp till 12 dB i butiker och köpcentrum. Öppna entréer släpper in mer ljud nära dörren. shopping_center, vehicle_audio och street_puddles godkända i Godot NG.
 - [x] Passerande trafik och bilar vid Tvärbanan ger positionsbundet pölplask med högst två återanvända ljudkällor. street_puddles kontrollerade närhet, avstånd, samtidig spelarkanal, paus och torr väg. vehicle_audio och rain_drive_mix godkända i Godot NG.
 - [x] Pölplask följer varje hjuls rörelse även på Peterbilds släp och Airstrims husvagn. semitrailer verifierade vinkling, körning framåt, backning och stillastående. street_puddles och rain_drive_mix godkända i Godot NG.
 - [x] Verkstadens rullportar har lägesstyrt motor- och lamelljud. paint_workshop verifierar rörelse, paus och tyst ändläge även vid minimalt restavstånd. work_audio_mix klarade 50 mätningar inklusive släp, köpcentrum och verkstad i Godot NG.

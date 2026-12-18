@@ -14,6 +14,7 @@ var cooldown := 0.0
 var passing_sounds: Array[AudioStreamPlayer3D] = []
 var previous_traffic := {}
 var next_traffic := {}
+var street_loss_db := 0.0
 var traffic_cooldown := 0.0
 var finish := ShaderMaterial.new()
 var last_weather := Vector3.INF
@@ -115,7 +116,12 @@ func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], d
 		return _wheel_splash(previous_hitch, trailer.hitch.global_transform, trailer.wheels, delta, current.origin.y)
 	return false
 
-func traffic(city: Node3D, listener: Vector3, playing: bool, delta: float) -> void:
+func traffic(city: Node3D, listener: Vector3, playing: bool, delta: float, loss_db := 0.0) -> void:
+	if street_loss_db != loss_db:
+		for sound in passing_sounds:
+			if sound.playing:
+				sound.volume_db += street_loss_db - loss_db
+		street_loss_db = loss_db
 	if not playing or fill < .18 or delta <= 0:
 		if not previous_traffic.is_empty():
 			previous_traffic.clear()
@@ -165,7 +171,7 @@ func _passing_splash(point: Vector3, gain: float, pitch: float) -> void:
 		add_child(source)
 		passing_sounds.append(source)
 	source.global_position = point
-	source.volume_db = gain - 9.0
+	source.volume_db = gain - 9.0 - street_loss_db
 	source.pitch_scale = pitch
 	source.play()
 

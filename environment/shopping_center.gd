@@ -314,6 +314,16 @@ func advance(delta: float) -> void:
 		var visitor := door.frame.to_local(walker_position)
 		_advance_entrance(door, delta, absf(visitor.x) < 2.06 and absf(visitor.z) < 2.8 and absf(visitor.y) < 1.5)
 
+func street_attenuation_db(visitor: Vector3) -> float:
+	var local := to_local(visitor)
+	if absf(local.x) >= FLOOR_HALF_WIDTH or absf(local.z) >= WALL_Z or local.y > 4.0 or local.y < -.5:
+		return 0.0
+	var opening := 0.0
+	for door in entrances:
+		var distance := Vector2(local.x, local.z - door.frame.position.z).length()
+		opening = maxf(opening, door.open * (1.0 - smoothstep(0.0, 5.0, distance)))
+	return 12.0 * (1.0 - opening)
+
 func stop_drives() -> void:
 	for door in entrances:
 		if door.drive:

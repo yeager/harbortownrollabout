@@ -49,6 +49,9 @@ func verify() -> void:
 	for entrance in mall.entrances:
 		var side := signf(entrance.frame.position.z)
 		var threshold: Vector3 = entrance.frame.global_position
+		var just_inside := threshold - Vector3.BACK * side * .2
+		assert(mall.street_attenuation_db(just_inside) == 12.0)
+		assert(mall.street_attenuation_db(threshold + Vector3.BACK * side) == 0.0)
 		var other = mall.entrances[1] if side < 0 else mall.entrances[0]
 		assert(not game._on_foot_clear(threshold))
 		game.walker.global_position = threshold+Vector3.BACK*side*1.9
@@ -64,6 +67,8 @@ func verify() -> void:
 		mall.advance(.75)
 		assert(not entrance.drive.playing)
 		assert(entrance.open == 1.0 and other.open == 0.0)
+		assert(mall.street_attenuation_db(just_inside) < .1)
+		assert(mall.street_attenuation_db(mall.global_position) == 12.0)
 		for leaf: Node3D in entrance.leaves:
 			var hangers := leaf.find_children("Sliding leaf hanger bracket*", "MeshInstance3D", false, false)
 			assert(hangers.size() == 2)
