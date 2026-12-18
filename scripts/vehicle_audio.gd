@@ -493,8 +493,34 @@ func _traffic_motor_profile(item: Dictionary) -> Dictionary:
 		item.motor_profile = profile(item.model.scene_file_path)
 	return item.motor_profile
 
+func _update_chain(item: Dictionary, playing: bool, listener_position: Vector3) -> void:
+	var actor: Node3D = item.actor
+	var chain := item.get("chain_sound") as AudioStreamPlayer3D
+	var pace := absf(item.speed)
+	if not playing or pace < .35 or not actor.is_visible_in_tree() or actor.global_position.distance_squared_to(listener_position) >= 16.0 * 16.0:
+		if chain and chain.playing:
+			chain.stop()
+		return
+	if not chain:
+		chain = AudioStreamPlayer3D.new()
+		chain.name = "Bicycle chain"
+		chain.stream = loop("res://audio/bicycle_chain.wav")
+		chain.bus = &"Traffic and radio"
+		chain.max_distance = 16.0
+		chain.position.y = .46
+		actor.add_child(chain)
+		item.chain_sound = chain
+	# Each second of the recording represents one complete crank revolution.
+	chain.pitch_scale = pace / item.pedals.METRES_PER_TURN
+	chain.volume_db = -25.0 + 7.0 * smoothstep(.35, 2.7, pace) - street_loss_db
+	if not chain.playing:
+		chain.play(item.pedals.angle / TAU)
+
 func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: float, listener_position: Vector3) -> void:
 	for item in vehicles:
+		if item.get("pedals"):
+			_update_chain(item, playing, listener_position)
+			continue
 		var data: Variant = item.get("motor_profile")
 		if data != null and not data.motorized:
 			continue

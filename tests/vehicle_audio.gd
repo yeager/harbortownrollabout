@@ -235,6 +235,7 @@ func check() -> void:
 		if data.variant=="porsje_917": expected=-24.92
 		if data.variant=="monster_truck": expected+=2.0
 		assert(absf(level-expected)<.6,"Unbalanced motor source: "+data.engine+" at "+str(level))
+	var cyclists := 0
 	var motorized := 0
 	var traffic_origins: Array[Vector3] = []
 	assert(game.tram.road_cars.size() == 4)
@@ -252,7 +253,23 @@ func check() -> void:
 			assert(item.motor_player.attenuation_model==AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE)
 			assert(item.motor_player.doppler_tracking == AudioStreamPlayer3D.DOPPLER_TRACKING_IDLE_STEP)
 			motorized+=1
-		else: assert(not item.has("motor_player"), "Bicycle must not allocate an engine player")
+		else:
+			assert(not item.has("motor_player"), "Bicycle must not allocate an engine player")
+			if item.get("pedals"):
+				cyclists += 1
+				var chain: AudioStreamPlayer3D = item.chain_sound
+				assert(chain.playing and chain.get_parent() == item.actor)
+				assert(is_equal_approx(chain.pitch_scale, 4.0 / item.pedals.METRES_PER_TURN))
+				item.speed = 2.0
+				audio.update(game, .1)
+				assert(is_equal_approx(chain.pitch_scale, 2.0 / item.pedals.METRES_PER_TURN))
+				item.actor.global_position += Vector3.RIGHT * 18
+				audio.update(game, .1)
+				assert(not chain.playing)
+				item.actor.global_position -= Vector3.RIGHT * 18
+				audio.update(game, .1)
+				assert(chain.playing)
+	assert(cyclists == 2)
 	for item in game.tram.road_cars:
 		assert(item.motor_player.stream == audio.loop("res://audio/bwm_y5_recorded_engine.wav"))
 	var boulevard_car: Dictionary = game.tram.road_cars[0]
@@ -277,6 +294,7 @@ func check() -> void:
 	audio.update(game, .1)
 	for item in tested_traffic:
 		assert(not item.has("motor_player") or not item.motor_player.playing, "Traffic motors must stop on pause")
+		assert(not item.has("chain_sound") or not item.chain_sound.playing)
 	game.paused = false
 	audio.update(game, .1)
 	assert(boulevard_car.motor_player.playing, "Boulevard traffic must resume after pause")
@@ -284,6 +302,7 @@ func check() -> void:
 		item.speed = 0.0
 	audio.update(game, 1.0)
 	for item in tested_traffic:
+		assert(not item.has("chain_sound") or not item.chain_sound.playing)
 		var should_idle: bool = item.motor_profile.motorized and item.motor_profile.kind != "electric"
 		assert((item.has("motor_player") and item.motor_player.playing) == should_idle,
 			"Only combustion traffic should idle at rest")
