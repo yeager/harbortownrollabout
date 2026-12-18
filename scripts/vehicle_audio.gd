@@ -219,6 +219,7 @@ var streams := {}
 
 var road_profile_id := -1
 var road_profile: Dictionary
+var vacuum_cycle: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
@@ -366,6 +367,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
 	var excavating: bool = playing and city.operating_excavator
 	var tracked: bool = road_profile.variant in TRACKED_MODELS
@@ -521,6 +523,22 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
+	if not enabled or city.vacuum_elapsed <= 0.0:
+		if is_instance_valid(vacuum_cycle) and vacuum_cycle.playing:
+			vacuum_cycle.stop()
+		return
+	if not is_instance_valid(vacuum_cycle):
+		vacuum_cycle = AudioStreamPlayer.new()
+		vacuum_cycle.name = "Drain hose and pump"
+		vacuum_cycle.bus = &"Engines"
+		vacuum_cycle.volume_db = -10.0
+		vacuum_cycle.stream = load("res://audio/vacuum_cycle.wav")
+		city.add_child(vacuum_cycle)
+	# Resume at the current hose position after pausing or enabling sound.
+	if not vacuum_cycle.playing and city.vacuum_elapsed < vacuum_cycle.stream.get_length():
+		vacuum_cycle.play(city.vacuum_elapsed)
 
 func _update_snow_discharge(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	if enabled and is_instance_valid(city.blower_discharge) and city.blower_discharge.emitting:

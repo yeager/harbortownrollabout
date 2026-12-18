@@ -47,12 +47,16 @@ func verify() -> void:
 	game.phone.take_job.pressed.emit()
 	assert(not game.phone.handset.visible)
 	assert(game.vacuum_elapsed > 0.0)
+	game.sound_on = true
 	var pos := car.position
 	Input.action_press("ui_up")
 	for frame in range(145):
 		game._process(1.0/60)
 	Input.action_release("ui_up")
 	assert(car.position.distance_to(pos) < .001)
+	var pump: AudioStreamPlayer = game.vehicle_audio.vacuum_cycle
+	assert(pump.playing and pump.bus == &"Engines")
+	assert(is_equal_approx(pump.stream.get_length(), game.VACUUM_CYCLE_SECONDS))
 	assert(game.vacuum_hose.scale.y > 2.2)
 	assert(game.arrival_progress.visible and game.arrival_progress.max_value == game.VACUUM_CYCLE_SECONDS)
 	assert(is_equal_approx(game.arrival_progress.value, game.vacuum_elapsed))
@@ -61,7 +65,16 @@ func verify() -> void:
 	var elapsed: float = game.vacuum_elapsed
 	game._process(.5)
 	assert(not game.arrival_progress.visible and game.vacuum_elapsed == elapsed)
+	assert(not pump.playing)
 	game.paused = false
+	game._process(.016)
+	assert(pump.playing)
+	game.sound_on = false
+	game._process(.016)
+	assert(not pump.playing)
+	game.sound_on = true
+	game._process(.016)
+	assert(pump.playing)
 	assert(yard.vacuum_water > 0.0 and yard.vacuum_water < .95)
 	assert(game.wallet == coins)
 	game._save_checkpoint()
@@ -69,6 +82,7 @@ func verify() -> void:
 	for frame in range(225):
 		game._process(1.0/60)
 	assert(is_zero_approx(game.vacuum_elapsed))
+	assert(not pump.playing)
 	assert(is_equal_approx(game.vacuum_hose.scale.y,1.0))
 	assert(not yard.vacuum_puddle.visible and is_zero_approx(yard.vacuum_water))
 	assert(is_zero_approx(game.road_checkpoint.vacuum_water))

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Slamsugarens slang och pump har en egen 5,65 s ljudsekvens (tools/make_vacuum_cycle.py, NumPy). Godot NG tests/vacuum_drain.gd verifierade längd, uppspelning, paus, ljudreglage och stopp. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Snöslungans utkast har ett eget hastighetsstyrt ljud (tools/make_snow_discharge.py, NumPy). Godot NG tests/snow_blower_job.gd verifierade start vid snökast och tystnad vid stopp. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Harly Dundersson har egen syntetiserad V-twin och tuta. Återskapa med python3 tools/make_harly_audio.py (NumPy). Godot NG tests/vehicle_audio.gd verifierade förhandslyssning, körljud och tuta. Manuell lyssning återstår.
 - [x] Regnpölar på asfalt med hastighetsstyrt hjulplask. Godot NG, tests/street_puddles.gd, 210 pölar, visuell kontroll på West avenue, stillastående, backning, snö och torr väg.
