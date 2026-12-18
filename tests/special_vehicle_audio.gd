@@ -46,10 +46,19 @@ func check() -> void:
 	game.horn.stop()
 	game._set_launch_thrust(-.6)
 	assert(game.launch_wash.playing and game.launch_wash.global_position.is_equal_approx(game.launch_propeller.global_position))
+	var civilian_wash: AudioStream = game.launch_wash.stream
+	assert(civilian_wash == game.vehicle_audio.loop("res://audio/motorboat_wash.wav"))
+	assert(civilian_wash != game.ferry_wash.stream)
 	var civilian_wash_pitch: float = game.launch_wash.pitch_scale
+	game._set_launch_thrust(.6)
+	assert(game.launch_wash.pitch_scale < civilian_wash_pitch)
 	game._set_launch_thrust(0.0)
 	assert(not game.launch_wash.playing)
+	game._set_launch_thrust(.3)
 	game._select_police_boat(true)
+	assert(not game.launch_wash.playing and game.launch_propeller_thrust == 0.0)
+	assert(game.launch_wash.stream == game.vehicle_audio.loop("res://audio/police_boat_wash.wav"))
+	assert(game.launch_wash.stream != civilian_wash and game.launch_wash.stream != game.ferry_wash.stream)
 	game._update_siren()
 	assert(game.siren_player.playing)
 	assert(game.siren_player.stream == game.vehicle_audio.loop("res://audio/police_boat_outboards.wav"))
@@ -81,6 +90,7 @@ func check() -> void:
 	game._toggle_pause()
 	assert(not game.launch_wash.playing)
 	game._select_police_boat(false)
+	assert(game.launch_wash.stream == civilian_wash and not game.launch_wash.playing)
 	game.boating=false
 	game.operating_excavator=true
 	game._update_siren()

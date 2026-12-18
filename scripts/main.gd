@@ -3139,7 +3139,7 @@ func _set_launch_thrust(thrust: float) -> void:
 	launch_wash.global_position = launch.to_global(Vector3(0, -.4, POLICE_HULL_STERN_Z + .13)) \
 		if police_boating else launch_propeller.global_position
 	var base_pitch := .88 if police_boating else 1.08
-	launch_wash.pitch_scale = base_pitch + .22 * load_strength
+	launch_wash.pitch_scale = base_pitch + .22 * load_strength + (.06 if thrust < 0.0 else 0.0)
 	launch_wash.volume_db = lerpf(-39.0, -14.0, load_strength)
 	if not launch_wash.playing:
 		launch_wash.play()
@@ -10905,6 +10905,8 @@ func _select_police_boat(active: bool) -> void:
 	if active == police_boating:
 		return
 	police_boating = active
+	_set_launch_thrust(0.0)
+	launch_wash.stream = vehicle_audio.loop("res://audio/police_boat_wash.wav" if active else "res://audio/motorboat_wash.wav")
 	if active:
 		civilian_launch_pose = launch.transform
 		parked_launch.transform = civilian_launch_pose
@@ -11874,7 +11876,7 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_departure.volume_db = -15.0
 	ferry_departure.position.y = 3.5
 	ferry.add_child(ferry_departure)
-	launch_wash.stream = vehicle_audio.loop("res://audio/ferry_propeller_wash.wav")
+	launch_wash.stream = vehicle_audio.loop("res://audio/motorboat_wash.wav")
 	launch_wash.bus = &"Traffic and radio"
 	launch_wash.unit_size = 5.0
 	launch_wash.max_distance = 24.0
