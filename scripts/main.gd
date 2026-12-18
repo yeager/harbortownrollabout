@@ -20778,8 +20778,9 @@ func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AA
 func _visible_parked_bounds(include_ground_container := true) -> Array[AABB]:
 	var bounds: Array[AABB] = []
 	for i in parked_cars.size():
-		if parked_cars[i].visible:
-			bounds.append(_parked_bounds(i))
+		var car := parked_cars[i]
+		if car.visible:
+			bounds.append(car.transform * parked_local_bounds[i])
 	# A grounded container occupies the road like a parked vehicle. Share
 	# one snapshot across junction queues, trams and vehicle sweeps.
 	if include_ground_container and container_jobs.on_ground():

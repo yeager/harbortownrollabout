@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Förenkla insamlingen av parkerade fordons kollisionsytor. parked_snapshot_cost kontrollerade flytt, rotation och synlighet för 66 fordon samt container på två platser. Median per anrop sjönk från 22,7 till 14,2 µs (fyra serier om 2 000 per variant). container_traffic passerade med 1,10 m marginal.
 - [x] Återanvänd omräknade index mellan detaljnivåer för parkerade fordon. SandCat i OpenGL på Renoir gav identiska ytdata och 18 detaljnivåer i 26 byggen. Efter två uppvärmningsbyggen var medianen 51,98 ms före och 33,11 ms efter (12 per variant, växlande ordning). parked_vehicle_batch passerade. Mätningen avser byggtid, inte bildfrekvens.
 - [x] Stoppa Harlys styre vid stolpar även i stillastående. harly_post verifierade båda sidor, fri återgång och ny påstigning. harly_clearance, harly, harly_parking, harly_resume och classic_moped passerade.
 - [x] Anpassa Harlys symmetriska kollisionsbredd efter det yttersta handtaget. harly_clearance gick från 66 fel till noll vid 67 styrvinklar med kontaktprov och frigång 6 mm längre ut. harly, harly_parking, harly_resume och classic_moped passerade.
