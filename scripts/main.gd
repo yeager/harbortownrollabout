@@ -121,6 +121,7 @@ var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
 var canopy_camera_bounds: Array[AABB] = []
+var gravel_surfaces: Array[AABB] = []
 var grass_surfaces: Array[AABB] = []
 var timber_decks: Array[AABB] = []
 var pier_surfaces: Array[AABB] = []
@@ -37298,6 +37299,8 @@ func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Co
 			"Trottoar vid kajhusen", "Granitkant", "Strandpromenad", "Workshop driveway"]:
 		surface.add_to_group("sign_clearance_surface")
 	driving_surfaces.append(surface.global_transform * surface.get_aabb())
+	if label in ["Construction gravel", "Park gravel path", "Boule gravel", "New road gravel base"]:
+		gravel_surfaces.append(driving_surfaces.back())
 	if size.y < .2:
 		surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return surface

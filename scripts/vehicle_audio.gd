@@ -246,6 +246,10 @@ var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
+var grass_roll: AudioStreamPlayer
+var gravel_roll: AudioStreamPlayer
+var terrain_share := Vector2.ZERO
+var terrain_timer := 0.0
 var road_snow: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
@@ -392,6 +396,7 @@ func update(city: Node3D, delta: float) -> void:
 		_stop_road_brake()
 		road_profile = profile(city.VEHICLE_SCENES_ALL[vehicle_id], vehicle_id)
 		road_profile_id = vehicle_id
+		terrain_timer = 0.0
 	var driving: bool = playing and player.visible and not city.walker.visible and not city.boating \
 		and city.tram_mode == 0 and not city.operating_excavator
 	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
@@ -552,8 +557,29 @@ func has_road_tyres(path: String, vehicle_id: int) -> bool:
 	var variant: String = ROAD_VARIANTS.get(vehicle_id, path.get_file().get_basename())
 	return variant not in TRACKED_MODELS
 
+func _terrain_share(city: Node3D) -> Vector2:
+	var share := Vector2.ZERO
+	for wheel: Node3D in city.player_wheels:
+		var at := wheel.global_position
+		at.y = city._surface_height(at.x, at.z)
+		var gravel := false
+		for surface: AABB in city.gravel_surfaces:
+			if absf(at.y - surface.end.y) < .01 and surface.has_point(Vector3(at.x, surface.get_center().y, at.z)):
+				gravel = true
+				break
+		if gravel:
+			share.y += 1.0
+		elif city._grass_underfoot(at):
+			share.x += 1.0
+	return share / maxf(1, city.player_wheels.size())
+
 func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
 	if pace < .55 or road_profile.variant in TRACKED_MODELS:
+		terrain_timer = 0.0
+		if is_instance_valid(grass_roll) and grass_roll.playing:
+			grass_roll.stop()
+		if is_instance_valid(gravel_roll) and gravel_roll.playing:
+			gravel_roll.stop()
 		if is_instance_valid(road_roll) and road_roll.playing:
 			road_roll.stop()
 		if is_instance_valid(road_spray) and road_spray.playing:
@@ -567,7 +593,25 @@ func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
 	var weighted := clampf(log(float(road_profile.mass) / 1400.0) * 1.5, -4.0, 4.0)
 	var pitch_scale := lerpf(.76, 1.3, speed_mix) - .07 * snow - weighted * .025
 	var gain := lerpf(-37.0, -13.0, speed_mix) + weighted - 6.0 * snow
-	_set_road_contact_sound(road_roll, pitch_scale, gain, delta)
+	# Sample wheel positions at most ten times per second while moving.
+	terrain_timer -= delta
+	if terrain_timer <= 0.0:
+		terrain_share = _terrain_share(city)
+		terrain_timer = .1
+	var exposed := terrain_share * (1.0 - snow)
+	_set_road_contact_sound(road_roll, pitch_scale, gain - 10.0 * (exposed.x + exposed.y), delta)
+	if exposed.x > .02:
+		if not is_instance_valid(grass_roll):
+			grass_roll = _make_road_contact_player(city, "Tyres on grass", "res://audio/tire_grass.wav")
+		_set_road_contact_sound(grass_roll, pitch_scale, gain + linear_to_db(exposed.x), delta)
+	elif is_instance_valid(grass_roll) and grass_roll.playing:
+		grass_roll.stop()
+	if exposed.y > .02:
+		if not is_instance_valid(gravel_roll):
+			gravel_roll = _make_road_contact_player(city, "Tyres on gravel", "res://audio/tire_gravel.wav")
+		_set_road_contact_sound(gravel_roll, pitch_scale, gain + 3.0 + linear_to_db(exposed.y), delta)
+	elif is_instance_valid(gravel_roll) and gravel_roll.playing:
+		gravel_roll.stop()
 	if snow > .02:
 		if not is_instance_valid(road_snow):
 			road_snow = _make_road_contact_player(city, "Tyre snow", "res://audio/tire_snow.wav")
