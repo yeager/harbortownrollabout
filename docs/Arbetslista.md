@@ -17,6 +17,7 @@
 - [x] Bärgaren som hämtar spelaren efter en krock har rumsligt motorljud under färd. Stopp, paus, återstart och motorval verifierade i Godot NG med crash_tow, special_vehicle_audio och vehicle_audio.
 - [x] Paketuppdrag har två kartongdunsar vid lastning och en per avlämning. parcel_vehicle_missions godkänt för 32 fordon i Godot NG inklusive kontroll av att separat trailerfrakt saknar paketljud.
 - [x] Katten spinner i två sekunder vid återföreningen. cat_quest i Godot NG verifierar ljudkälla, åtta meters räckvidd, engångsuppspelning och grannens repliker på sju språk.
+- [x] cat_mix i Godot NG mäter svensk tackreplik och spinnande med övriga stadsljud avstängda. Efter höjning med 5 dB låg rösten 19,3 dB över spinnandet under två sekunder och mixens topp på −4 dBFS. Lyssningsprov kan sparas med -- --save-preview.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

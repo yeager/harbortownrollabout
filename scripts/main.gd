@@ -21841,7 +21841,7 @@ func _build_pedestrians() -> void:
 	lost_cat.add_child(cat_meow)
 	cat_purr.stream = preload("res://audio/cat_purr.wav")
 	cat_purr.bus = &"Traffic and radio"
-	cat_purr.volume_db = -14
+	cat_purr.volume_db = -9
 	cat_purr.unit_size = 2.5
 	cat_purr.max_distance = 8
 	lost_cat.add_child(cat_purr)
