@@ -71,15 +71,43 @@ func check() -> void:
 		return
 	var balance: int = game.wallet
 	game._help_at_target()
+	game.sound_on = true
+	var pump_audio = game.vehicle_audio
+	var poured := 0
+	var lifted := false
 	for frame in 640:
 		game._drive(1.0 / 60.0)
+		pump_audio.update(game, 1.0 / 60.0)
+		lifted = lifted or (is_instance_valid(pump_audio.boom_hydraulics) and pump_audio.boom_hydraulics.playing)
+		var flowing: bool = is_instance_valid(pump_audio.concrete_flow) and pump_audio.concrete_flow.playing
+		if flowing != game.construction_site.pump_stream.visible:
+			printerr("Concrete sound out of sync at frame ", frame)
+			quit(1)
+			return
+		if flowing:
+			poured += 1
+			if poured == 40:
+				game.paused = true
+				pump_audio.update(game, 0.0)
+				assert(not pump_audio.concrete_flow.playing)
+				game.paused = false
+	if not lifted or abs(poured - 300) > 2 or pump_audio.boom_hydraulics.playing or pump_audio.concrete_flow.playing:
+		printerr("Unexpected pump cycle, flow frames ", poured)
+		quit(1)
+		return
+	print("Concrete flow frames ", poured)
 	if game.construction_site.pump_fill < 1.0 or game.wallet != balance + 20:
 		printerr("One press at the marked pump bay must deploy and complete the pour in gentle driving mode")
 		quit(1)
 		return
 	game._help_at_target()
+	var folding := false
 	for frame in 180:
 		game._drive(1.0 / 60.0)
+		pump_audio.update(game, 1.0 / 60.0)
+		folding = folding or pump_audio.boom_hydraulics.playing
+		assert(not pump_audio.concrete_flow.playing)
+	assert(folding and not pump_audio.boom_hydraulics.playing)
 	if game.pump_boom.blocks_driving():
 		printerr("The pump must fold before the player leaves")
 		quit(1)

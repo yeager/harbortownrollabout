@@ -235,6 +235,10 @@ var road_snow: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
+var boom_hydraulics: AudioStreamPlayer
+var concrete_flow: AudioStreamPlayer
+var boom_pose := Vector2.ZERO
+var boom_trim := Vector4.ZERO
 var timber_pump: AudioStreamPlayer
 var timber_contact: AudioStreamPlayer
 var timber_pose := Vector4.ZERO
@@ -386,6 +390,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
+	_update_concrete(city, enabled and vehicle_id == city.PUMP_TRUCK, delta)
 	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
@@ -672,6 +677,30 @@ func play_hook_contact(city: Node3D, pickup: bool) -> void:
 		city.add_child(hook_contact)
 	hook_contact.pitch_scale = 1.0 if pickup else .82
 	hook_contact.play()
+
+func _update_concrete(city: Node3D, enabled: bool, delta: float) -> void:
+	var boom = city.pump_boom
+	var pose := Vector2(boom.progress, boom.slew) if boom else Vector2.ZERO
+	var trim: Vector4 = boom.trim if boom else Vector4.ZERO
+	var travel := pose.distance_to(boom_pose) + trim.distance_to(boom_trim)
+	boom_pose = pose
+	boom_trim = trim
+	var deployed: bool = enabled and boom != null and boom.blocks_driving()
+	if deployed and delta > 0 and travel > .00001:
+		if not is_instance_valid(boom_hydraulics):
+			boom_hydraulics = _make_road_contact_player(city, "Boom hydraulics", "res://audio/excavator_hydraulics.wav")
+			boom_hydraulics.bus = &"Engines"
+		var motion := clampf(travel / delta, 0.0, 1.0)
+		_set_road_contact_sound(boom_hydraulics, .79 + .4 * motion, -19 + 6 * motion, delta)
+	elif is_instance_valid(boom_hydraulics) and boom_hydraulics.playing:
+		boom_hydraulics.stop()
+	if deployed and boom.active and city.construction_site.pump_stream.visible:
+		if not is_instance_valid(concrete_flow):
+			concrete_flow = _make_road_contact_player(city, "Concrete delivery", "res://audio/concrete_flow.wav")
+			concrete_flow.bus = &"Engines"
+		_set_road_contact_sound(concrete_flow, 1.0, -13.0, delta)
+	elif is_instance_valid(concrete_flow) and concrete_flow.playing:
+		concrete_flow.stop()
 
 func _update_timber(city: Node3D, enabled: bool, delta: float) -> void:
 	var crane = city.timber_crane
