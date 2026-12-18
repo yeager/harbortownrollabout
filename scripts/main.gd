@@ -224,6 +224,7 @@ var rendered_street_light_and_tree_night := -1.0
 var lamp_glass: StandardMaterial3D
 var broken_lamp_glass: StandardMaterial3D
 var quay_lamp_positions: Dictionary[Light3D, Vector3] = {}
+var quay_water: AudioStreamPlayer
 var weather := preload("res://scripts/city_weather.gd").new()
 var previous_season := 0
 var greeting_timer := 0.0
@@ -2215,6 +2216,7 @@ func _process(delta: float) -> void:
 				rain_sheltered = true
 				break
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
+	_update_quay_water(delta, indoors)
 	if update_phase_probe != null:
 		update_phase_probe.mark("shops_shelter")
 	_update_camera_height_input(delta)
@@ -5328,6 +5330,33 @@ func _build_stars() -> void:
 		star.position = Vector3(site.x, _surface_height(site.x, site.y) + 1.35, site.y)
 		add_child(star)
 		star_markers[id] = star
+
+func _update_quay_water(delta: float, indoors: bool) -> void:
+	if mode != "playing" or paused or indoors or tram_mode != 0:
+		if is_instance_valid(quay_water) and quay_water.playing:
+			quay_water.stop()
+		return
+	var actor := _player_actor().global_position
+	var point := Vector2(actor.x, actor.z)
+	var distance := minf(point.distance_to(point.clamp(CANAL_BOUNDS.position, CANAL_BOUNDS.end)),
+		point.distance_to(point.clamp(SOUTH_BASIN.position, SOUTH_BASIN.end)))
+	if distance >= 15.0:
+		if is_instance_valid(quay_water) and quay_water.playing:
+			quay_water.stop()
+		return
+	if not is_instance_valid(quay_water):
+		quay_water = AudioStreamPlayer.new()
+		quay_water.name = "Quay water"
+		quay_water.bus = &"Traffic and radio"
+		quay_water.stream = vehicle_audio.loop("res://audio/quay_water.wav")
+		add_child(quay_water)
+	if not quay_water.playing:
+		quay_water.volume_db = -60.0
+		quay_water.play(fposmod(Time.get_ticks_msec() * .001, quay_water.stream.get_length()))
+	var outside := walker.visible or boating or ferry_passenger
+	var gain := -21.0 if outside else -32.0
+	gain -= 38.0 * smoothstep(1.0, 15.0, distance)
+	quay_water.volume_db = move_toward(quay_water.volume_db, gain, 68.0 * delta)
 
 func _player_actor() -> Node3D:
 	if harvest_landmark.driving: return harvest_landmark.combine
