@@ -221,6 +221,7 @@ var road_profile_id := -1
 var road_profile: Dictionary
 var tipper_lift: AudioStreamPlayer
 var tipper_gravel: AudioStreamPlayer
+var recovery_tool: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
@@ -371,6 +372,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id == city.TIPPER, delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
@@ -529,6 +531,32 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _update_recovery_tool(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
+	var winching := false
+	var active := false
+	var heavy: bool = vehicle_id == city.HEAVY_RECOVERY
+	if enabled and heavy and city.heavy_recovery.elapsed > 0.0:
+		var progress: float = city.heavy_recovery.elapsed / 3.6
+		var unloading: bool = city.heavy_recovery.loaded()
+		winching = not unloading and progress >= .40 and progress < .65
+		# The supports retract after the axle has been lowered.
+		active = not unloading or progress < .55 or progress >= .85
+	elif enabled and vehicle_id == city.RECOVERY and city.recovery_pull_elapsed > 0.0:
+		active = true
+		winching = city.recovery_pull_elapsed >= .38 and city.recovery_pull_elapsed < 2.65
+	if not active:
+		if is_instance_valid(recovery_tool) and recovery_tool.playing:
+			recovery_tool.stop()
+		return
+	var path := "res://audio/recovery_winch.wav" if winching else "res://audio/excavator_hydraulics.wav"
+	if not is_instance_valid(recovery_tool):
+		recovery_tool = _make_road_contact_player(city, "Recovery equipment", path)
+		recovery_tool.bus = &"Engines"
+	var sample := loop(path)
+	if recovery_tool.stream != sample:
+		recovery_tool.stream = sample
+	_set_road_contact_sound(recovery_tool, .78 if heavy else 1.04, -13.0 if winching else -16.0, delta)
 
 func _update_hooklift(city: Node3D, enabled: bool, delta: float) -> void:
 	if not enabled or not city.hooklift_jobs.working or city.hooklift_jobs.waiting_for_clearance:

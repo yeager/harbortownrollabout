@@ -79,7 +79,11 @@ func check_route() -> void:
 			var pull_start: Vector3 = game.casualty.global_position
 			var deck: Node3D = game._recovery_deck()
 			var deck_edge: Vector3 = deck.to_global(Vector3(0,0,-game.RECOVERY_DECK_EDGE))
+			game.sound_on = true
 			game._advance_recovery_pull(.2)
+			game.vehicle_audio.update(game, .016)
+			var tool: AudioStreamPlayer = game.vehicle_audio.recovery_tool
+			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/excavator_hydraulics.wav"))
 			assert(deck.to_global(Vector3(0,0,-game.RECOVERY_DECK_EDGE)).y < deck_edge.y-.15)
 			assert(game.casualty.global_position.distance_to(pull_start) < .15)
 			var waiting_pose: Transform3D = game.casualty.global_transform
@@ -89,6 +93,8 @@ func check_route() -> void:
 				"The casualty must stay still while the deck tilts.")
 			assert(casualty_wheel_angles(game) == waiting_wheels)
 			game._advance_recovery_pull(.625)
+			game.vehicle_audio.update(game, .016)
+			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav"))
 			assert(absf(deck.rotation.x) > .25)
 			var ramp := game.ambulance.get_node("LoadingRamp") as Node3D
 			var hinge := deck.to_global(Vector3(0, -.077, -game.RECOVERY_DECK_EDGE))
@@ -136,6 +142,8 @@ func check_route() -> void:
 				var tread := wheel.global_basis.x.cross(Vector3.DOWN).dot(ramp_motion)
 				assert(tread * (wheel.rotation.x - ramp_angles[index]) < 0.0)
 			game._advance_recovery_pull(game.RECOVERY_PULL_SECONDS)
+			game.vehicle_audio.update(game, .016)
+			assert(not game.vehicle_audio.recovery_tool or not game.vehicle_audio.recovery_tool.playing)
 			var destination: Vector3 = game._mission_destination()
 			assert(Vector2(destination.x, destination.z).is_equal_approx(Vector2(game.STATION_DROP.x, game.STATION_DROP.z)),
 				"Loading must switch the destination to the workshop.")

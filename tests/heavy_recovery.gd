@@ -71,8 +71,16 @@ func check_recovery() -> void:
 		else:
 			game._help_at_target()
 		assert(recovery.elapsed>0,"Alignment blocked on leg "+str(expected))
+		game.sound_on = true
 		for step in range(230):
 			recovery.advance(1.0/60)
+			if step in [12, 107, 150, 195, 229]:
+				game.vehicle_audio.update(game, .016)
+				var tool: AudioStreamPlayer = game.vehicle_audio.recovery_tool
+				assert(tool.playing == (step < 216 and (pickup or step != 150)))
+				if tool.playing:
+					var winch: bool = tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav")
+					assert(winch == (pickup and step == 107))
 			if not pickup:
 				assert(game.ambulance.global_transform.is_equal_approx(truck_pose), "Unloading must leave the truck where it stopped")
 				assert(absf(angle_difference(recovery.targets[expected / 2].rotation.y, load_yaw)) < .001,

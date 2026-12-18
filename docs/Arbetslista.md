@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Flakbärgaren och tungbärgaren växlar mellan hydraulik och vinsch (tools/make_recovery_winch.py, NumPy). Godot NG tests/heavy_recovery.gd, tests/recovery_route.gd och tests/vehicle_audio.gd passerade med kontroll av ljudbyten och stopp. Manuell lyssning återstår.
 - [x] Lastväxlarens hydraulik följer belastningen. Stålkontakt vid koppling och lossning (tools/make_hook_contact.py, NumPy). Godot NG tests/hooklift_delivery.gd verifierade båda ljuden, paus och blockering. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Tippbilens hydraulik och fallande grus använder separata ljud. Godot NG tests/tipper_delivery.gd passerade både normalt och med --interrupt-partial-tip --muted. Kontrollerade ljudstart, paus, återupptaget flaklyft utan dubbelt grusljud och stopp. Manuell lyssning återstår.
 - [x] Slamsugarens slang och pump har en egen 5,65 s ljudsekvens (tools/make_vacuum_cycle.py, NumPy). Godot NG tests/vacuum_drain.gd verifierade längd, uppspelning, paus, ljudreglage och stopp. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
