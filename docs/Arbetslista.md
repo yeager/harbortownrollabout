@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Återuppta Harly från disk i sadeln och till fots, inklusive ny påstigning. harly_resume och checkpoint_vehicle_ids verifierade position, riktning, 66 unika fordonsnycklar och bevarade framsteg när Harly och mopeden bytte index i testet.
 - [x] Kontrollera galleriet efter tillägget av Harly. vehicle_gallery_drive körde samtliga 66 vägfordon och startade tre specialaktiviteter. harly_parking verifierade påstigning från båda sidor, avstigning och nytt fordonsval bredvid mopeden med Axel och Alma.
 - [x] Harly Dundersson. Provkörd från fordonsmenyn med Axel och Alma, hjälm, förarvy, båda styrutslagen, blinkers, hjulrotation och backning i tests/harly.gd.
 
