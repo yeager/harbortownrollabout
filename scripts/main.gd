@@ -327,6 +327,12 @@ const DRY_STEPS := [
 	preload("res://audio/shoe_pavement_3.wav"),
 	preload("res://audio/shoe_pavement_4.wav"),
 ]
+const INDOOR_STEPS := [
+	preload("res://audio/shoe_indoor_1.wav"),
+	preload("res://audio/shoe_indoor_2.wav"),
+	preload("res://audio/shoe_indoor_3.wav"),
+	preload("res://audio/shoe_indoor_4.wav"),
+]
 const SNOW_STEPS := [
 	preload("res://audio/shoe_snow_1.wav"),
 	preload("res://audio/shoe_snow_2.wav"),
@@ -22878,7 +22884,9 @@ func _grass_underfoot(point: Vector3) -> bool:
 
 func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
 	var samples := SNOW_STEPS if snowy else DRY_STEPS
-	if not snowy and point.is_finite():
+	if not snowy and point.is_finite() and (shops.customer_is_indoors() or shopping_center.on_indoor_floor(point)):
+		samples = INDOOR_STEPS
+	elif not snowy and point.is_finite():
 		for deck in timber_decks:
 			if absf(point.y - deck.end.y) < .24 and deck.has_point(Vector3(point.x, deck.get_center().y, point.z)):
 				samples = TIMBER_STEPS

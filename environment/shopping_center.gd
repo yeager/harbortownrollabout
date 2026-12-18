@@ -314,9 +314,16 @@ func advance(delta: float) -> void:
 		var visitor := door.frame.to_local(walker_position)
 		_advance_entrance(door, delta, absf(visitor.x) < 2.06 and absf(visitor.z) < 2.8 and absf(visitor.y) < 1.5)
 
+func _within_walls(local: Vector3) -> bool:
+	return absf(local.x) < FLOOR_HALF_WIDTH and absf(local.z) < WALL_Z
+
+func on_indoor_floor(point: Vector3) -> bool:
+	var local := to_local(point)
+	return _within_walls(local) and absf(local.y) < .24
+
 func street_attenuation_db(visitor: Vector3) -> float:
 	var local := to_local(visitor)
-	if absf(local.x) >= FLOOR_HALF_WIDTH or absf(local.z) >= WALL_Z or local.y > 4.0 or local.y < -.5:
+	if not _within_walls(local) or local.y > 4.0 or local.y < -.5:
 		return 0.0
 	var opening := 0.0
 	for door in entrances:

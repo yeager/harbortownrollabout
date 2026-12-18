@@ -1,4 +1,4 @@
-"""Generate short sneaker contacts for pavement, puddles, grass, gravel, timber and packed snow."""
+"""Generate short sneaker contacts for indoor floors, pavement, puddles, grass, gravel, timber and packed snow."""
 
 import math
 from pathlib import Path
@@ -57,6 +57,11 @@ def render(surface, take):
             rustle = (mid - low)*.38 + (noise - mid)*rng.uniform(.015, .09)
             texture = (.52*low + rustle) * (heel + .83*toe)
             texture += .20*rustle*contact(time-toe_delay, .066, .014)
+        elif surface == "indoor":
+            # A firm sole on a smooth floor, with a second, softer toe contact.
+            tap = contact(time, .012, .0006) + .58*contact(time-toe_delay, .013, .001)
+            texture = (.31*mid + .14*noise) * tap
+            body += .11*math.sin(math.tau*heel_frequency*3.4*time)*tap
         elif surface == "timber":
             # Board resonance after the heel strike, followed by a softer toe tap.
             body = 0.0
@@ -75,11 +80,18 @@ def render(surface, take):
             texture += .055 * (noise - mid) * (heel + toe)
         tail = max(0, min(1, (duration - time) / .036))
         samples.append((body + texture) * tail)
+    if surface == "indoor":
+        # Short wall and ceiling reflections baked into the sample.
+        direct = samples.copy()
+        for delay, gain in [(.012, .22), (.021, .16), (.034, .13), (.051, .09), (.073, .05)]:
+            lag = round(delay * RATE)
+            for i in range(lag, len(samples)):
+                samples[i] += direct[i-lag] * gain
     scale = .66 / max(abs(sample) for sample in samples)
     return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
 
 
-for surface in ("pavement", "snow", "timber", "grass", "puddle", "gravel"):
+for surface in ("pavement", "snow", "timber", "grass", "puddle", "gravel", "indoor"):
     for take in range(1, 5):
         with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
             audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))

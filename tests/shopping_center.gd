@@ -127,4 +127,28 @@ func verify() -> void:
 	TranslationServer.set_locale(locale)
 	assert(mall.find_child("Wooden toy display",false,false) != null)
 	print("Twelve parking spaces, both cafés and shops with Swedish names, and both walk-through automatic entrances verified.")
+	game.weather.snow = 0.0
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game.walker.position = mall.global_position
+		var contacts := 0
+		for frame in 150:
+			var before: AudioStream = game.footstep.stream
+			game._animate_steps(game.walker, 1.5 / 60.0, 1.0 / 60.0)
+			if game.footstep.stream != before:
+				contacts += 1
+				assert(game.footstep.stream in game.INDOOR_STEPS)
+		assert(contacts >= 3)
+		print("Indoor contacts ", contacts, " Alma ", alma)
+	game._play_footstep(false, 1.0, true, mall.global_position)
+	assert(game.footstep.stream in game.INDOOR_STEPS)
+	for point in [mall.global_position + Vector3.UP, mall.global_position + Vector3.BACK * 10]:
+		game._play_footstep(false, .7, false, point)
+		assert(game.footstep.stream not in game.INDOOR_STEPS)
+	for index in game.shops.SHOPS.size():
+		game.shops.inside = index
+		game._play_footstep(false, .7, false, Vector3.ZERO)
+		assert((game.footstep.stream in game.INDOOR_STEPS) == (index != 6))
+	game.shops.inside = -1
 	game._finish_quit(false)
