@@ -29,10 +29,11 @@ func start() -> void:
 		towline.material_override = _finish(Color("#eacba0"))
 		add_child(towline)
 		quack = AudioStreamPlayer3D.new()
-		quack.stream = preload("res://audio/horn_motorboat.wav")
-		quack.pitch_scale = 1.7
+		quack.bus = &"Traffic and radio"
+		quack.max_distance = 42.0
 		quack.volume_db = -16.0
 		duck.add_child(quack)
+	quack.stop()
 	stage = Stage.SEARCHING
 	clock = 0.0
 	duck.position = START
@@ -43,6 +44,8 @@ func start() -> void:
 		little.hide()
 
 func reset() -> void:
+	if quack:
+		quack.stop()
 	stage = Stage.READY
 	hide()
 
@@ -67,6 +70,7 @@ func advance(city: Node3D, delta: float) -> void:
 		for little in ducklings:
 			little.position = duck.position
 			little.show()
+		quack.stream = preload("res://audio/duck_found.wav")
 		quack.play()
 		city.phone.receive(TOW)
 		city._refresh_dispatch()
@@ -82,6 +86,7 @@ func advance(city: Node3D, delta: float) -> void:
 		stage = Stage.HOME
 		city.police_boat_lights_on = true
 		city._update_emergency_lights()
+		quack.stream = preload("res://audio/duck_home.wav")
 		quack.play()
 		city.phone.receive(DONE)
 		city.message = tr(DONE)

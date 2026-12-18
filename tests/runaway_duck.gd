@@ -16,6 +16,7 @@ func run() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(activity.stage == activity.Stage.SEARCHING and game.phone.current_job == activity.SEARCH)
+	assert(not activity.quack.playing and activity.quack.get_parent() == activity.duck)
 	if not drive_to(game, Vector2(game.POLICE_BOAT_BERTH.x, 90), true, 1.0):
 		quit(1)
 		return
@@ -25,6 +26,7 @@ func run() -> void:
 	assert(activity.stage == activity.Stage.TOWING and activity.towline.visible)
 	assert(activity.ducklings.size() == 3 and activity.ducklings[2].visible)
 	assert(game.phone.current_job == activity.TOW)
+	assert(activity.quack.playing and activity.quack.stream.resource_path == "res://audio/duck_found.wav")
 	if not drive_to(game, Vector2(79.65, 87), false, 1.0):
 		quit(1)
 		return
@@ -36,6 +38,7 @@ func run() -> void:
 		activity.advance(game, 1.0 / 60)
 	assert(activity.stage == activity.Stage.HOME and game.police_boat_lights_on)
 	assert(not activity.towline.visible and game.phone.messages.front() == activity.DONE)
+	assert(activity.quack.playing and activity.quack.stream.resource_path == "res://audio/duck_home.wav")
 	var ducks: Array[Node3D] = [activity.duck]
 	ducks.append_array(activity.ducklings)
 	for duck in ducks:
@@ -70,6 +73,10 @@ func run() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(activity.stage == activity.Stage.SEARCHING and not activity.ducklings[0].visible)
+	assert(not activity.quack.playing)
+	activity.quack.play()
+	activity.reset()
+	assert(not activity.quack.playing)
 	print("Duck rescue: drove from the landing to the duck and back, then replayed from the phone.")
 	game._finish_quit(false)
 
