@@ -227,6 +227,10 @@ func verify() -> void:
 		fail("Loading chute does not line up with the truck hopper")
 		return
 	game._update_concrete_pickup(1.0)
+	game.sound_on = true
+	game.vehicle_audio.update(game, 1.0)
+	assert(game.vehicle_audio.mixer_drum.playing and game.vehicle_audio.concrete_flow.playing)
+	var mixing_pitch: float = game.vehicle_audio.mixer_drum.pitch_scale
 	if not stream.visible or not plant.loading_signal.emission_enabled \
 			or plant.complete_signal.emission_enabled or game.mission_index != 0:
 		fail("The chute did not load the stopped truck")
@@ -240,6 +244,8 @@ func verify() -> void:
 
 	game.ambulance.position.x += 1.0
 	game._update_concrete_pickup(1.0)
+	game.vehicle_audio.update(game, 1.0)
+	assert(game.vehicle_audio.mixer_drum.playing and not game.vehicle_audio.concrete_flow.playing)
 	if stream.visible or plant.loading_signal.emission_enabled or game.concrete_load_elapsed != 0.0:
 		fail("Filling did not stop when the mixer left the chute")
 		return
@@ -396,6 +402,15 @@ func verify() -> void:
 	var construction = game.construction_site
 	var foundation_before: Transform3D = construction.wet_slab.global_transform
 	game._update_concrete_pickup(1.5)
+	game.sound_on = true
+	game.vehicle_audio.update(game, 1.0)
+	assert(game.vehicle_audio.concrete_flow.playing and game.vehicle_audio.mixer_drum.pitch_scale > mixing_pitch)
+	game.paused = true
+	game.vehicle_audio.update(game, 0.0)
+	assert(not game.vehicle_audio.concrete_flow.playing and not game.vehicle_audio.mixer_drum.playing)
+	game.paused = false
+	game.vehicle_audio.update(game, .1)
+	assert(game.vehicle_audio.concrete_flow.playing)
 	var delivery_mixer = game.vehicle_model.get_child(0)
 	if not delivery_mixer.falling_concrete.visible:
 		fail("The unloading chute did not pour at the marked stop")
@@ -411,6 +426,8 @@ func verify() -> void:
 	game.speed = .3
 	game._update_concrete_pickup(plant.UNLOAD_SECONDS)
 	game._refresh_status()
+	game.vehicle_audio.update(game, .1)
+	assert(not game.vehicle_audio.concrete_flow.playing and game.vehicle_audio.mixer_drum.playing)
 	if game.concrete_unload_elapsed != 0.0 or game.arrival_progress.visible \
 			or not construction.wet_slab.global_transform.is_equal_approx(foundation_before) \
 			or delivery_mixer.falling_concrete.visible or game.mission_index != 1 \

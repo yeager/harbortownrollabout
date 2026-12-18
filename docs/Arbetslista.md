@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Betongbilens trumljud ändras med last och tömning. concrete_plant verifierade lastning, paus, avbruten tömning och fortsatt trumljud utan flöde. assisted_work_jobs och vehicle_audio godkända i Godot NG.
 - [x] Betongpumpens hydraulik följer bommen. assisted_work_jobs verifierade gjutljud i takt med strålen under 301 bildrutor, paus och hopfällning. vehicle_audio godkänt i Godot NG.
 - [x] [Frigör betongpumpens backväg vid pergolan](model-reviews/service-courtyard-clearance.md). Hela uppdraget med trafikfrö 2 och två kameravinklar verifierade.
 - [x] Timmerkranens hydraulik följer rörelsen. assisted_work_jobs verifierade ett grepp och ett träslag vid assisterad lastning samt manuell svängning, stillastående och paus. vehicle_audio godkänt i Godot NG.
