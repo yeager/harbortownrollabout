@@ -228,6 +228,8 @@ var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
+var asphalt_cut: AudioStreamPlayer
+var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
@@ -395,6 +397,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
+	_update_roadwork(city, enabled, contact_speed, delta)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
 	var excavating: bool = playing and city.operating_excavator
 	var tracked: bool = road_profile.variant in TRACKED_MODELS
@@ -796,6 +799,25 @@ func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 	# Resume at the current hose position after pausing or enabling sound.
 	if not vacuum_cycle.playing and city.vacuum_elapsed < vacuum_cycle.stream.get_length():
 		vacuum_cycle.play(city.vacuum_elapsed)
+
+func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
+	var load_factor := smoothstep(0.0, 4.0, speed)
+	if enabled and city.vehicle_index == city.ROAD_MILL and is_instance_valid(city.mill_discharge) and not city.mill_discharge.is_stopped():
+		if not is_instance_valid(asphalt_cut):
+			asphalt_cut = _make_road_contact_player(city, "Asphalt cutter", "res://audio/asphalt_cut.wav")
+			asphalt_cut.bus = &"Engines"
+		_set_road_contact_sound(asphalt_cut, 1.0, -17.0 + 5.0 * load_factor, delta)
+	elif is_instance_valid(asphalt_cut) and asphalt_cut.playing:
+		asphalt_cut.stop()
+	if enabled and city.vehicle_index == city.ROAD_MARKER and (
+			(is_instance_valid(city.road_marker_spray) and city.road_marker_spray.visible)
+			or (is_instance_valid(city.crosswalk_bar) and city.crosswalk_bar.visible)):
+		if not is_instance_valid(stripe_spray):
+			stripe_spray = _make_road_contact_player(city, "Stripe spray", "res://audio/stripe_spray.wav")
+			stripe_spray.bus = &"Engines"
+		_set_road_contact_sound(stripe_spray, .96 + .08 * load_factor, -19.0 + 4.0 * load_factor, delta)
+	elif is_instance_valid(stripe_spray) and stripe_spray.playing:
+		stripe_spray.stop()
 
 func _update_snow_discharge(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	if enabled and is_instance_valid(city.blower_discharge) and city.blower_discharge.emitting:

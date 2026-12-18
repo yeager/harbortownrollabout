@@ -18,6 +18,12 @@ func paint(game, start: Vector3, direction: Vector3, tool: Vector3, finished: Ca
 			break
 		var progress: float = game.work_vehicle_yard.road_painting_fraction()
 		if progress > initial + .02 and not progress_seen:
+			game.sound_on = true
+			game.vehicle_audio.update(game, .016)
+			assert(game.vehicle_audio.stripe_spray != null and game.vehicle_audio.stripe_spray.playing)
+			game.sound_on = false
+			game.vehicle_audio.update(game, .016)
+			assert(not game.vehicle_audio.stripe_spray.playing)
 			game._refresh_status()
 			progress_seen = game.status_label.text == tr("%d%% painted") % roundi(100.0 * progress)
 	Input.action_release("ui_up")

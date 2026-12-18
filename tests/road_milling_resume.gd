@@ -40,6 +40,12 @@ func verify() -> void:
 		if yard.milled_length >= 3.0:
 			break
 	Input.action_release("ui_up")
+	game.sound_on = true
+	game.vehicle_audio.update(game, .016)
+	assert(game.vehicle_audio.asphalt_cut != null and game.vehicle_audio.asphalt_cut.playing)
+	game.sound_on = false
+	game.vehicle_audio.update(game, .016)
+	assert(not game.vehicle_audio.asphalt_cut.playing)
 	var progress: float = yard.milled_length
 	assert(progress >= 3.0 and progress < 4.0)
 	assert(game.wallet == coins)
