@@ -495,12 +495,12 @@ func run() -> void:
 		var restored_fittings := 0
 		for part in game.vehicle_model.get_node("Ambulans | Pickup 9310").get_children():
 			if part is MeshInstance3D and part.layers == 1 and part.visible \
-					and String(part.name).get_slice(".", 0).get_slice("_", 0) in preload("res://scripts/ambulance_trim_batch.gd").HARDWARE \
+					and preload("res://scripts/ambulance_trim_batch.gd").is_patient_fitting(part) \
 					and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				restored_fittings += 1
 		print("Restored player ambulance shadows ", restored_fittings)
-		if restored_fittings != 42:
+		if restored_fittings != 27:
 			game._finish_quit(false, 2)
 			return
 	if "--single-shadow-map" in options:

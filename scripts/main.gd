@@ -23410,6 +23410,9 @@ func _rig_wheels(model: Node3D) -> Array[Node3D]:
 				nearest = pivot
 		var is_caliper := title.begins_with("Red brake caliper") or title.begins_with("Ambulance brake caliper") or title.begins_with("Estate brake caliper") or title.begins_with("A-tractor brake caliper")
 		part.reparent(nearest.get_parent() if is_caliper else nearest)
+	if model.scene_file_path == VEHICLE_SCENES_ALL[0]:
+		for pivot in pivots:
+			preload("res://scripts/ambulance_trim_batch.gd").group_bolts(pivot)
 	return pivots
 
 func _fit_porsje_tire_marking(wheel: Node3D, tire: MeshInstance3D, radius: float, side: float) -> void:

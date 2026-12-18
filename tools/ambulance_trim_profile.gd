@@ -1,8 +1,10 @@
 extends SceneTree
 ## Run graphically with a fresh XDG_DATA_HOME and -- --output-dir=/absolute/path.
 ## Compares fixed day/night views and checks the moving assemblies remain independent.
+## Add --interior to isolate the patient fittings instead of the exterior.
 ## Add --paired-drive to alternate trim states at the same simulated driving snapshots.
 ## Paired samples measure rendering while gameplay is held at each snapshot, not total game FPS.
+const Trim = preload("res://scripts/ambulance_trim_batch.gd")
 var output := ""
 var interval_focus_lost := false
 func _initialize() -> void:
@@ -22,11 +24,11 @@ func run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	root.size = Vector2i(1280,800)
 	var paired_drive := "--paired-drive" in OS.get_cmdline_user_args()
-	if paired_drive:
-		seed(74)
+	seed(74)
+	if not paired_drive:
+		Engine.time_scale = 0
 	var game = load("res://main.tscn").instantiate()
-	if paired_drive:
-		game.traffic_occupant_random.seed = 74
+	game.traffic_occupant_random.seed = 74
 	root.add_child(game)
 	game._start_game()
 	game.set_process(false)
@@ -40,7 +42,9 @@ func run() -> void:
 	game.weather.tick(160)
 	game._process(0)
 	await process_frame
-	var batch := game.vehicle_model.find_child("Ambulance fixed exterior trim", true, false) as MeshInstance3D
+	var interior := "--interior" in OS.get_cmdline_user_args()
+	var batch_name := Trim.INTERIOR_NAME if interior else Trim.BATCH_NAME
+	var batch := game.vehicle_model.find_child(batch_name, true, false) as MeshInstance3D
 	if not batch:
 		printerr("Normal ambulance setup did not build the fixed trim batch")
 		quit(1)
@@ -51,29 +55,39 @@ func run() -> void:
 			traffic_model = item.model
 			break
 	assert(traffic_model != null, "The normal route must include a traffic ambulance")
-	var traffic_batch := traffic_model.find_child("Ambulance fixed exterior trim", true, false) as MeshInstance3D
+	var traffic_batch := traffic_model.find_child(batch_name, true, false) as MeshInstance3D
 	assert(traffic_batch != null and traffic_batch.mesh.get_surface_count() == batch.mesh.get_surface_count(),
 		"Normal traffic ambulance must use the same fixed trim grouping")
 	assert(preload("res://scripts/ambulance_trim_batch.gd").build(traffic_model) == 0)
 	var originals: Array[MeshInstance3D] = []
 	for child in game.vehicle_model.find_children("*", "MeshInstance3D", true, false):
-		if child is MeshInstance3D and child.layers == 0:
+		if child is MeshInstance3D and child.layers == 0 and child.get_parent().name == "Ambulans | Pickup 9310" and \
+				Trim.is_patient_fitting(child) == interior:
 			originals.append(child)
 	print("TRIM original nodes ",originals.size()," replacement surfaces ",batch.mesh.get_surface_count())
 	var traffic_originals: Array[MeshInstance3D] = []
 	for child in traffic_model.find_children("*", "MeshInstance3D", true, false):
-		if child is MeshInstance3D and child.layers == 0:
+		if child is MeshInstance3D and child.layers == 0 and child.get_parent().name == "Ambulans | Pickup 9310" and \
+				Trim.is_patient_fitting(child) == interior:
 			traffic_originals.append(child)
 	assert(traffic_originals.size() == originals.size())
+	if interior:
+		assert(originals.size() == 16 and batch.mesh.get_surface_count() == 1)
+		assert(batch.cast_shadow == 0 and traffic_batch.cast_shadow == 0)
 	if paired_drive:
 		if not await profile_drive(game, batch, originals):
 			quit(1)
 			return
 	else:
-		for view in ["front","side","night-front"]:
+		for view in ["front","side","rear","night-front"]:
 			game.day_phase = .65 if view == "night-front" else .18
 			game._update_daylight(0)
-			game.camera.global_position = game.ambulance.to_global(Vector3(4.5,2.6,-6.5) if view != "side" else Vector3(4.8,2.4,1))
+			var offset := Vector3(4.5, 2.6, -6.5)
+			if view == "side":
+				offset = Vector3(4.8, 2.4, 1)
+			elif view == "rear":
+				offset = Vector3(-3.2, 2.2, 7)
+			game.camera.global_position = game.ambulance.to_global(offset)
 			game.camera.look_at(game.ambulance.to_global(Vector3(0,1.3,0)))
 			for state in ["separate","batched"]:
 				batch.layers = 1 if state == "batched" else 0
