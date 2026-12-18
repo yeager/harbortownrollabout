@@ -1,5 +1,7 @@
 extends MultiMeshInstance3D
 
+const Trailer := preload("res://vehicles/semitrailer.gd")
+
 # One instanced draw for all low spots. Collision uses the same ellipse centres
 # and axes as the planes, just inside the uneven waterline.
 const GRID := 8.0
@@ -97,25 +99,38 @@ func underfoot(point: Vector3) -> bool:
 				return true
 	return false
 
-func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float) -> bool:
+func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float,
+		trailer: Trailer = null, previous_hitch := Transform3D.IDENTITY) -> bool:
 	cooldown = maxf(0.0, cooldown - delta)
-	var travel := previous.origin.distance_to(current.origin)
-	if fill < .18 or cooldown > 0 or delta <= 0 or travel < delta * .65 or travel > 12.0:
+	if fill < .18 or cooldown > 0 or delta <= 0 or previous.origin.distance_squared_to(current.origin) > 144.0:
 		return false
-	var steps := ceili(travel / (.7 * fill))
+	if _wheel_splash(previous, current, wheels, delta, current.origin.y):
+		return true
+	if trailer and previous_hitch != Transform3D.IDENTITY:
+		# The hitch pivot is above the road and rotates independently of the tractor.
+		return _wheel_splash(previous_hitch, trailer.hitch.global_transform, trailer.wheels, delta, current.origin.y)
+	return false
+
+func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float, road_y: float) -> bool:
+	if previous == current:
+		return false
 	var inverse := current.affine_inverse()
 	for wheel in wheels:
 		if wheel.has_meta("equipment_wheel"):
 			continue
 		var end := wheel.global_position
 		var start := previous * (inverse * end)
+		var travel := start.distance_to(end)
+		if travel < delta * .65 or travel > 12.0:
+			continue
+		var steps := ceili(travel / (.7 * fill))
 		for step in range(1, steps + 1):
 			var point := start.lerp(end, float(step) / steps)
 			var key := _cell(point)
 			if not cells.has(key):
 				continue
 			for pool: AABB in cells[key]:
-				if absf(current.origin.y - pool.position.y) > .25:
+				if absf(road_y - pool.position.y) > .25:
 					continue
 				if _inside(point, pool) and not _inside(start, pool):
 					var strength := smoothstep(.65, 17.0, travel / delta)

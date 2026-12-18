@@ -190,6 +190,7 @@ func verify_vehicle(game, index: int, tractor_wheels: int, trailer_wheels: int) 
 	trailer.advance()
 	assert(not game.vehicle_audio.cross_rails(game, old_vehicle, .02))
 	assert(game.vehicle_audio.cross_rails(game, old_vehicle, .02, old_hitch))
+	check_trailer_splash(game, trailer)
 	game.ambulance.global_transform = saved_pose
 	trailer.reset()
 	var behind := trailer.last_pose * trailer.local_bounds
@@ -255,3 +256,36 @@ func verify_vehicle(game, index: int, tractor_wheels: int, trailer_wheels: int) 
 		for label in ["Jack swivel foot", "Jack ground plate"]:
 			var foot := trailer.hitch.find_child(label, true, false) as MeshInstance3D
 			assert((foot.global_transform * foot.get_aabb()).position.y > .38)
+
+func check_trailer_splash(game, trailer: Trailer) -> void:
+	var water := preload("res://scripts/street_puddles.gd").new()
+	game.add_child(water)
+	water.fill = 1.0
+	trailer.reset(.27)
+	var previous_hitch := trailer.last_pose
+	var previous: Transform3D = game.ambulance.global_transform
+	# Sweep the trailer across a wet patch while the tractor stays clear.
+	trailer.reset(-.27)
+	var center := trailer.wheels[0].global_position
+	center.y = previous.origin.y
+	var radius := Vector3(.5, 0, .5)
+	water.cells[water._cell(center)] = [AABB(center - radius, radius * 2)]
+	assert(not water.drive(previous, previous, game.player_wheels, .2))
+	assert(water.drive(previous, previous, game.player_wheels, .2, trailer, previous_hitch))
+	assert(water.player.playing)
+	assert(not water.drive(previous, previous, game.player_wheels, .1, trailer, previous_hitch))
+	assert(not water.drive(previous, previous, game.player_wheels, .3, trailer, trailer.last_pose))
+	for direction in [1.0, -1.0]:
+		previous = game.ambulance.global_transform
+		previous_hitch = trailer.last_pose
+		game.ambulance.global_position.x += direction * 1.5
+		trailer.advance()
+		var current: Transform3D = game.ambulance.global_transform
+		center = trailer.wheels[0].global_position
+		center.y = current.origin.y
+		water.cells.clear()
+		water.cells[water._cell(center)] = [AABB(center - radius, radius * 2)]
+		assert(not water.drive(previous, current, game.player_wheels, .3))
+		assert(water.drive(previous, current, game.player_wheels, .3, trailer, previous_hitch))
+		assert(not water.drive(current, current, game.player_wheels, .3, trailer, trailer.last_pose))
+	water.free()
