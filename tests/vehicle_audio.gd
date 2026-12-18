@@ -372,6 +372,28 @@ func check() -> void:
 	game._on_vehicle_selected(game.POLICE_MOTORCYCLE)
 	game.start_button.pressed.emit()
 	assert(Vector2(game.ambulance.position.x, game.ambulance.position.z).is_equal_approx(approach))
+	game.speed = 22.0
+	game.road_contact_speed = 0.0
+	audio.update(game, .1)
+	assert(not audio.rider_wind or not audio.rider_wind.playing)
+	game.road_contact_speed = 8.0
+	audio.update(game, .1)
+	var wind: AudioStreamPlayer = audio.rider_wind
+	assert(wind.playing and wind.stream.stereo and wind.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	var breeze := wind.volume_db
+	game.road_contact_speed = 22.0
+	audio.update(game, 1.0)
+	assert(wind.volume_db > breeze and wind.volume_db <= -18.0)
+	game.paused = true
+	audio.update(game, .1)
+	assert(not wind.playing)
+	game.paused = false
+	audio.update(game, .1)
+	assert(wind.playing)
+	game.road_contact_speed = 0.0
+	audio.update(game, .1)
+	assert(not wind.playing)
+	print("PASS: stereo rider wind follows measured travel, stops at rest and on pause")
 	game.speed = 5.0
 	Input.action_press("ui_down")
 	game._drive(1.0 / 60.0)
@@ -389,6 +411,9 @@ func check() -> void:
 	game.mode = "menu"
 	game._on_vehicle_selected(game.BUS)
 	game.start_button.pressed.emit()
+	game.road_contact_speed = 22.0
+	audio.update(game, .1)
+	assert(not audio.rider_wind.playing)
 	game.speed = 5.0
 	Input.action_press("ui_down")
 	game._drive(1.0 / 60.0)

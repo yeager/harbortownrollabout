@@ -246,6 +246,7 @@ var asphalt_cut: AudioStreamPlayer
 var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
+var rider_wind: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
 var rail_contact: AudioStreamPlayer
 var crossing_centers: Array[Vector3] = []
@@ -432,6 +433,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_wipers(city, driving)
 	_update_hitch(city, driving, delta)
 	_update_charger(city, driving, delta)
+	_update_rider_wind(city, contact_speed, delta)
 	_update_road_roll(city, contact_speed, delta)
 	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
@@ -802,6 +804,17 @@ func _terrain_share(city: Node3D) -> Vector2:
 		elif city._grass_underfoot(at):
 			share.x += 1.0
 	return share / maxf(1, city.player_wheels.size())
+
+func _update_rider_wind(city: Node3D, pace: float, delta: float) -> void:
+	if pace <= 2.0 or not city._open_road_vehicle() or city.harvest_landmark.driving:
+		if rider_wind and rider_wind.playing:
+			rider_wind.stop()
+		return
+	if not rider_wind:
+		rider_wind = _make_road_contact_player(city, "Rider airflow", "res://audio/rider_wind.wav")
+	var load_factor := smoothstep(2.0, 27.0, pace)
+	var gain := maxf(-62.0, -18.0 + linear_to_db(load_factor))
+	_set_road_contact_sound(rider_wind, lerpf(.78, 1.14, load_factor), gain, delta)
 
 func _update_road_roll(city: Node3D, pace: float, delta: float) -> void:
 	if pace < .55 or road_profile.variant in TRACKED_MODELS:
