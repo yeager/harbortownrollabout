@@ -468,7 +468,14 @@ func play_payment() -> void:
 func play_shortfall() -> void:
 	_feedback(SHORTFALL, -17.0)
 
-func _feedback(sample: AudioStream, gain: float) -> void:
+func play_scoop(count: int) -> void:
+	_feedback(SCOOP, -15.0, pow(2.0, (count - 1) * 3.0 / 12.0))
+
+func play_splat() -> void:
+	_feedback(preload("res://audio/shop_splat.wav"), -13.0)
+
+func _feedback(sample: AudioStream, gain: float, pitch: float = 1.0) -> void:
+	till_sound.pitch_scale = pitch
 	till_sound.stream = sample
 	till_sound.volume_db = gain
 	till_sound.play()

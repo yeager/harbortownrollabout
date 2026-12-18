@@ -5355,6 +5355,7 @@ func _help_at_target(ice_choice := -1) -> void:
 			if slot == -1:
 				return
 			selected_ice.append(ice_choice)
+			shops.play_scoop(selected_ice.size())
 			ice_request_pictures[slot].modulate = Color(.55, .55, .55)
 			if selected_ice.size() < wanted.size():
 				return
@@ -35821,6 +35822,10 @@ func _serve_snow_ice_cream(strawberry: bool) -> void:
 			or not snow_ice_cream.near_stop(self) or absf(speed) >= .12:
 		return
 	var reply := snow_ice_cream.serve(strawberry)
+	if strawberry:
+		shops.play_splat()
+	else:
+		shops.play_scoop(snow_ice_cream.scoops)
 	if not reply.is_empty():
 		phone.receive(reply)
 		message = tr(reply)

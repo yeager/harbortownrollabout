@@ -111,21 +111,28 @@ func serve_order(game: Node3D, leg: int, starting_balance: int) -> bool:
 			wanted.append(game.ice_flavours.find(picture.texture))
 	if wanted.size() != (2 if leg == 2 else 1):
 		return false
+	var cue: AudioStreamPlayer = game.shops.till_sound
+	cue.stop()
 	var wrong := (wanted[0] + 1) % 6
 	game.flavour_choices.get_child(wrong).pressed.emit()
-	if game.mission_index != leg or game.wallet != starting_balance + 10*leg or not game.ice_order.visible:
+	if cue.playing or game.mission_index != leg or game.wallet != starting_balance + 10*leg or not game.ice_order.visible:
 		printerr("Wrong flavour accepted")
 		return false
 	if "--reverse-flavours" in OS.get_cmdline_user_args():
 		wanted.reverse()
 	var first: Button = game.flavour_choices.get_child(wanted[0])
 	first.pressed.emit()
+	if not cue.playing or cue.stream != game.shops.SCOOP or cue.pitch_scale != 1.0:
+		return false
 	if wanted.size() == 2:
+		cue.stop()
 		first.pressed.emit()
-		if game.mission_index != leg or game.wallet != starting_balance + 10*leg or not game.ice_order.visible:
+		if cue.playing or game.mission_index != leg or game.wallet != starting_balance + 10*leg or not game.ice_order.visible:
 			printerr("A single or repeated flavour completed a two-flavour order")
 			return false
 		game.flavour_choices.get_child(wanted[1]).pressed.emit()
+		if not cue.playing or cue.stream != game.shops.SCOOP or cue.pitch_scale <= 1.0:
+			return false
 	if not check_serving_hatch(game.vehicle_model,false):
 		return false
 	if game.wallet != starting_balance + 10 * (leg+1) or game.horn.stream.resource_path != "res://audio/horn_icecream.wav":

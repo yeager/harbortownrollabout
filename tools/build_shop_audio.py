@@ -45,3 +45,10 @@ for start, hz in [(0, 306), (.082, 421)]:
     age = t-start
     scoop += .22*np.sin(2*np.pi*hz*age*(1+3.1*age))*pulse(start,.034)
 save("scoop", scoop)
+
+# Strawberry splat on the snowman's moustache.
+splat = soft*pulse(0, .032)
+for start, hz in [(0, 188), (.025, 285), (.069, 438), (.117, 570)]:
+    age = np.maximum(0, t-start)
+    splat += .36*np.sin(2*np.pi*hz*(age+.012*(1-np.exp(-age*125))))*pulse(start,.022)
+save("splat", splat)
