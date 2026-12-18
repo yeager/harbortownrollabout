@@ -253,6 +253,7 @@ var rail_positions := {}
 var hitch_sound: AudioStreamPlayer3D
 var hitch_id := 0
 var hitch_angle := 0.0
+var service_tool: AudioStreamPlayer
 var charger: AudioStreamPlayer3D
 var street_loss_db := 0.0
 var rail_cooldown := 0.0
@@ -398,8 +399,19 @@ func prepare_driver_audio(city: Node3D) -> void:
 	road_roll = _make_road_contact_player(city, "Tyre roll", "res://audio/tire_roll.wav")
 	road_spray = _make_road_contact_player(city, "Tyre spray", "res://audio/tire_water_spray.wav")
 
+func play_service(city: Node3D, tyres: bool) -> void:
+	if not service_tool:
+		service_tool = AudioStreamPlayer.new()
+		service_tool.bus = &"Traffic and radio"
+		city.add_child(service_tool)
+	service_tool.stream = load("res://audio/impact_wrench.wav" if tyres else "res://audio/paint_gun.wav")
+	service_tool.volume_db = -7.0 if tyres else -13.0
+	service_tool.play()
+
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
+	if not playing and service_tool and service_tool.playing:
+		service_tool.stop()
 	var player := city.ambulance as Node3D
 	var emitter: AudioStreamPlayer3D = player.get_meta("motor_player")
 	var vehicle_id: int = city.vehicle_index

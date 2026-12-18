@@ -39,6 +39,7 @@ func check() -> void:
 	game.speed = 0
 	game._refresh_status()
 	game.tyre_service_button.pressed.emit()
+	assert(not game.vehicle_audio.service_tool)
 	if game.tyre_service_button.visible or not game.winter_tyre_models.is_empty():
 		fail("Tyres could be changed away from the workshop")
 		return
@@ -56,6 +57,7 @@ func check() -> void:
 	game.phone.toggle()
 	game._refresh_status()
 	game.tyre_service_button.pressed.emit()
+	assert(not game.vehicle_audio.service_tool)
 	if game.tyre_service_button.visible or not game.winter_tyre_models.is_empty():
 		fail("The workshop changed tyres while the phone was open")
 		return
@@ -65,6 +67,8 @@ func check() -> void:
 		fail("The tyre service did not return after closing the phone")
 		return
 	game.tyre_service_button.pressed.emit()
+	assert(game.vehicle_audio.service_tool.playing)
+	assert(game.vehicle_audio.service_tool.stream.resource_path == "res://audio/impact_wrench.wav")
 	if game.tyre_service_button.text != "Fit summer tyres":
 		fail("Workshop did not install winter tyres")
 		return

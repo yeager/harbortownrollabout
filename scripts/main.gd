@@ -36644,12 +36644,15 @@ func _choose_workshop_paint(index: int) -> void:
 	if not _can_repaint_at_workshop() or index < 0 or index > WORKSHOP_PALETTE.size():
 		return
 	var model := _paint_model_name()
+	var previous: Variant = saved_vehicle_paint.get(model)
 	if index == 0:
 		saved_vehicle_paint.erase(model)
 	else:
 		saved_vehicle_paint[model] = WORKSHOP_PALETTE.values()[index-1]
 	_apply_workshop_paint()
 	_apply_parked_paint(model)
+	if saved_vehicle_paint.get(model) != previous:
+		vehicle_audio.play_service(self, false)
 	_close_workshop_paint()
 	_save_preferences()
 
@@ -36702,6 +36705,7 @@ func _swap_workshop_tyres() -> void:
 	else:
 		winter_tyre_models.append(model)
 		message = "Winter tyres fitted."
+	vehicle_audio.play_service(self, true)
 	message_timer = 3.0
 	_save_preferences()
 	_refresh_status()

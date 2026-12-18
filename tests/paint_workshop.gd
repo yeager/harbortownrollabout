@@ -33,8 +33,14 @@ func _check() -> void:
 	cancel.pressed = true
 	game._input(cancel)
 	assert(not game.paint_menu.visible and game.paint_button.has_focus())
+	assert(not game.vehicle_audio.service_tool)
 	game.paint_button.pressed.emit()
 	game.paint_choices.get_child(4).pressed.emit()
+	assert(game.vehicle_audio.service_tool.playing)
+	assert(game.vehicle_audio.service_tool.stream.resource_path == "res://audio/paint_gun.wav")
+	game.vehicle_audio.service_tool.stop()
+	game._choose_workshop_paint(4)
+	assert(not game.vehicle_audio.service_tool.playing)
 	assert(not game.paint_menu.visible)
 	var blue: Color = game.WORKSHOP_PALETTE["Blue"]
 	assert(game.paint_surfaces[0].paint.albedo_color == blue)
@@ -42,6 +48,8 @@ func _check() -> void:
 	game._show_mud(true)
 	assert(game.paint_surfaces[0].coat.albedo_color == blue)
 	game.speed = .5
+	game._choose_workshop_paint(2)
+	assert(not game.vehicle_audio.service_tool.playing)
 	game._choose_workshop_paint(2)
 	assert(game.paint_surfaces[0].paint.albedo_color == blue)
 	assert(game.parked_paint_surfaces["classic_estate"][0].paint.albedo_color == blue)
