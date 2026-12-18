@@ -7,6 +7,7 @@
 - [x] Lotten ger en kort tvåtonig tyfonsignal vid avgång från båda bryggorna. ferry_passenger verifierade start, paus och utebliven upprepning. ferry_motion_replay avslutar nu via spelets ljudstädning och klarade 3 × 128 mätpunkter i Godot NG.
 - [x] Tvärbanans båda tåg har separata ljud för öppning och stängning vid mittvagnens plattformsdörr. tram_platform_alignment verifierade ljudsida, fel position, rörelse och inga omstarter. tram_meetings och street_tram godkända i Godot NG.
 - [x] Fyra våta steg för regnvåt hård mark mellan pölarna. street_puddles, weather_transition, grass_steps och timber_steps godkända i Godot NG med sommarregn, plogad mark och snö.
+- [x] Lövprassel vid 101 trädkronor med en gemensam ljudspelare och avståndskontroll fyra gånger per sekund. tree_audio och quay_audio godkända i Godot NG för vind, avstånd, regn, natt, vinter, skydd och paus.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

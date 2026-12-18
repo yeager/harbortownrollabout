@@ -13,7 +13,29 @@ func run() -> void:
 	game.weather.season = 2
 	game.weather.intensity.x = 0
 	game.walker.position = game.bird_perches[0] - Vector3.UP * 3
+	game.weather.wind_load = .45
 	game._update_tree_audio(4, false)
+	var leaves: AudioStreamPlayer = game.leaf_rustle
+	assert(leaves.playing and leaves.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	var breeze := leaves.volume_db
+	game.weather.wind_load = .96
+	game._update_leaf_audio(1, false)
+	assert(leaves.volume_db > breeze)
+	var strong := leaves.volume_db
+	game.walker.position += Vector3.UP * 14
+	game._update_leaf_audio(1, false)
+	assert(leaves.playing and leaves.volume_db < strong)
+	game.walker.position -= Vector3.UP * 14
+	game.weather.wind_load = .06
+	game._update_leaf_audio(1, false)
+	assert(not leaves.playing)
+	game.weather.wind_load = .8
+	game._update_leaf_audio(1, false)
+	assert(leaves.playing)
+	game.paused = true
+	game._update_leaf_audio(.01, false)
+	assert(not leaves.playing)
+	game.paused = false
 	var bird: AudioStreamPlayer3D = game.songbird
 	var valid: bool = bird.playing and bird.global_position in game.bird_perches
 	var first := bird.stream
@@ -36,5 +58,6 @@ func run() -> void:
 			game.walker.position = Vector3(900, 0, 900)
 		game._update_tree_audio(30, state == "shelter")
 		valid = valid and not bird.playing
+		assert(leaves.playing == (state in ["night", "rain"]))
 	print("Tree audio ", valid, " perches ", game.bird_perches.size())
 	game._finish_quit(false, int(not valid))

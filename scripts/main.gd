@@ -1423,6 +1423,9 @@ var bird_rng := RandomNumberGenerator.new()
 var bird_delay := 3.0
 var bird_take := 0
 var songbird: AudioStreamPlayer3D
+var leaf_rustle: AudioStreamPlayer
+var canopy_check := 0.0
+var canopy_distance := INF
 const BIRD_CALLS := [
 	preload("res://audio/songbird_0.wav"),
 	preload("res://audio/songbird_1.wav"),
@@ -5416,7 +5419,43 @@ func _build_stars() -> void:
 		add_child(star)
 		star_markers[id] = star
 
+func _update_leaf_audio(delta: float, sheltered: bool) -> void:
+	if sheltered or paused or mode != "playing" or weather.season == 4:
+		if leaf_rustle and leaf_rustle.playing:
+			leaf_rustle.stop()
+		canopy_check = 0.0
+		return
+	# Sample the nearest canopy four times per second, then smooth the gain.
+	canopy_check -= delta
+	if canopy_check <= 0.0:
+		canopy_check = .25
+		var point := _player_actor().global_position
+		var nearest := INF
+		for crown in bird_perches:
+			nearest = minf(nearest, point.distance_squared_to(crown))
+		canopy_distance = sqrt(nearest)
+	var wind := smoothstep(.12, .95, weather.wind_load)
+	if canopy_distance >= 19.0 or wind <= 0.0:
+		if leaf_rustle and leaf_rustle.playing:
+			leaf_rustle.volume_db = move_toward(leaf_rustle.volume_db, -65.0, delta * 80.0)
+			if leaf_rustle.volume_db <= -65.0:
+				leaf_rustle.stop()
+		return
+	if not leaf_rustle:
+		leaf_rustle = AudioStreamPlayer.new()
+		leaf_rustle.bus = &"Traffic and radio"
+		leaf_rustle.stream = vehicle_audio.loop("res://audio/tree_leaves.wav")
+		add_child(leaf_rustle)
+	if not leaf_rustle.playing:
+		leaf_rustle.volume_db = -65.0
+		leaf_rustle.play(fposmod(weather.wind_time, leaf_rustle.stream.get_length()))
+	var gain := lerpf(-42.0, -19.0, wind) - 25.0 * smoothstep(4.0, 19.0, canopy_distance)
+	if not walker.visible and not boating and not ferry_passenger:
+		gain -= 11.0
+	leaf_rustle.volume_db = move_toward(leaf_rustle.volume_db, gain, delta * 55.0)
+
 func _update_tree_audio(delta: float, sheltered: bool) -> void:
+	_update_leaf_audio(delta, sheltered)
 	if sheltered or paused or mode != "playing" or last_night >= .45 or weather.season == 4 or weather.intensity.x > .55:
 		if is_instance_valid(songbird) and songbird.playing:
 			songbird.stop()
