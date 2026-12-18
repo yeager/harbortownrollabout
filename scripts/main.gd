@@ -1485,6 +1485,7 @@ var launch_throttle: Node3D
 var boat_cab_view := false
 var launch_helm_angle := 0.0
 var launch_propeller_thrust := 0.0
+var hull_wave := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
 const LAUNCH_BERTH := Vector3(79,-.94,46)
 const POLICE_HULL_BOW_Z := -6.60
@@ -3116,11 +3117,12 @@ func _drive_launch(delta: float) -> void:
 	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, (.64 + engine_load * .58) if police_boating else (0.8 + engine_load * .85), delta * 1.5)
 	if police_boating:
 		siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-11.0, -6.0, engine_load), delta * 16.0)
+	var hull_speed := _horizontal_speed(bounded - launch.position, delta) * signf(launch_speed)
 	launch.position=bounded
 	launch_steering_roll = lerpf(launch_steering_roll,-turn*absf(launch_speed)*.012,1-exp(-3*delta))
 	launch.rotation.z = launch_steering_roll
 	_pose_launch_helm(move_toward(launch_helm_angle, turn * .85, delta * 3.5))
-	_set_launch_thrust(-brake_strength if reverse_requested else gas_strength if gas and not brake else 0.0)
+	_set_launch_thrust(-brake_strength if reverse_requested else gas_strength if gas and not brake else 0.0, hull_speed)
 	var propeller_rate := launch_propeller_thrust * (24.0 if reverse_requested else 63.0)
 	if not police_boating:
 		launch_propeller.rotate_object_local(Vector3.BACK, propeller_rate * delta)
@@ -3128,7 +3130,24 @@ func _drive_launch(delta: float) -> void:
 	if controls_available and police_boating and police_patrol_stage > 0:
 		_advance_police_patrol()
 
-func _set_launch_thrust(thrust: float) -> void:
+func _update_hull_wave(speed_mps: float) -> void:
+	var pace := absf(speed_mps)
+	if pace < .2 or not boating or paused or mode != "playing":
+		if hull_wave.playing:
+			hull_wave.stop()
+		return
+	var edge := POLICE_HULL_BOW_Z if police_boating else -2.50
+	if speed_mps < 0:
+		edge = POLICE_HULL_STERN_Z if police_boating else 2.12
+	hull_wave.global_position = launch.to_global(Vector3(0, 0, edge * .8))
+	var strength := smoothstep(.2, 8.0, pace)
+	hull_wave.volume_db = lerpf(-43.0, -13.0, sqrt(strength))
+	hull_wave.pitch_scale = (.81 if police_boating else .94) + .28 * strength
+	if not hull_wave.playing:
+		hull_wave.play()
+
+func _set_launch_thrust(thrust: float, hull_speed := 0.0) -> void:
+	_update_hull_wave(hull_speed)
 	launch_propeller_thrust = thrust
 	if launch_throttle:
 		launch_throttle.rotation.x = 0.0 if police_boating else thrust * .72
@@ -11881,6 +11900,11 @@ func _build_marina(rail_metal: Material) -> void:
 	launch_wash.unit_size = 5.0
 	launch_wash.max_distance = 24.0
 	add_child(launch_wash)
+	hull_wave.stream = vehicle_audio.loop("res://audio/hull_wave.wav")
+	hull_wave.bus = &"Traffic and radio"
+	hull_wave.unit_size = 6.0
+	hull_wave.max_distance = 28.0
+	add_child(hull_wave)
 	ferry_wash.stream = vehicle_audio.loop("res://audio/ferry_propeller_wash.wav")
 	ferry_wash.bus = &"Traffic and radio"
 	ferry_wash.unit_size = 5.0
@@ -35677,6 +35701,7 @@ func _vehicle_sound_bus() -> StringName:
 func _update_siren() -> void:
 	if not boating or paused or mode != "playing":
 		launch_wash.stop()
+		hull_wave.stop()
 	if not _loader_bucket_available() and not (_dumper_controls() and dumper_vehicle.tipping):
 		loader_hydraulics.stop()
 	if not operating_excavator or mode != "playing" or paused:
