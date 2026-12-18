@@ -1203,7 +1203,7 @@ var practice_spray := CPUParticles3D.new()
 var hose_seconds := 0.0
 var refuse_pump := AudioStreamPlayer3D.new()
 var refuse_contents := AudioStreamPlayer3D.new()
-var pending_refuse_audio: Array[AudioStreamPlayer3D] = []
+var pending_work_audio: Array[AudioStreamPlayer3D] = []
 const BIN_SOUNDS := {
 	WasteStream.PAPER: preload("res://audio/bin_paper.wav"),
 	WasteStream.PLASTIC: preload("res://audio/bin_plastic.wav"),
@@ -1304,6 +1304,7 @@ var sound_on := false
 var parked_sound_settings: Array[bool] = []
 var siren_player: AudioStreamPlayer
 var excavator_hydraulics: AudioStreamPlayer3D
+var gravel_contact := AudioStreamPlayer3D.new()
 var loader_hydraulics: AudioStreamPlayer3D
 var menu_footer := HBoxContainer.new()
 var version_label := Label.new()
@@ -4697,6 +4698,7 @@ func _reward_delivery(amount: int) -> void:
 	delivery_points += amount
 
 func _move_excavator_bucket(curl: float) -> void:
+	var had_gravel := excavation_sand.cargo.visible
 	var directly_loaded := false
 	var spill_count := excavation_sand.spills.size()
 	if operating_excavator and vehicle_index == TIPPER and not free_drive and mission_index == 0 \
@@ -4719,6 +4721,9 @@ func _move_excavator_bucket(curl: float) -> void:
 	var before := excavation_sand.delivered
 	if not directly_loaded and spill_count == excavation_sand.spills.size():
 		excavation_sand.move_bucket(bucket_joint, curl)
+	if had_gravel != excavation_sand.cargo.visible or directly_loaded:
+		gravel_contact.stream = preload("res://audio/gravel_drop.wav") if had_gravel else preload("res://audio/gravel_scoop.wav")
+		gravel_contact.play()
 	var finished_digging := excavator_gravel_job and (directly_loaded or excavation_sand.delivered > before)
 	if finished_digging:
 		excavator_gravel_job = false
@@ -31445,6 +31450,11 @@ func _build_ui() -> void:
 	excavator_hydraulics.volume_db = -14
 	excavator_hydraulics.max_distance = 15.0
 	cab_turntable.add_child(excavator_hydraulics)
+	gravel_contact.bus = &"Engines"
+	gravel_contact.unit_size = 5.0
+	gravel_contact.volume_db = -10.0
+	gravel_contact.position = excavation_sand.TOOTH_TIP
+	bucket_joint.add_child(gravel_contact)
 	loader_hydraulics = AudioStreamPlayer3D.new()
 	loader_hydraulics.stream = excavator_hydraulics.stream
 	loader_hydraulics.bus = &"Engines"
@@ -34589,19 +34599,19 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-		for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents]:
-			# A 3D sound queued before its first physics tick cannot yet be paused.
-			if paused and source.playing:
-				source.stream_paused = true
-				if not source.stream_paused:
-					source.stop()
-					pending_refuse_audio.append(source)
-			elif not paused:
-				if source in pending_refuse_audio:
-					pending_refuse_audio.erase(source)
-					source.play()
-				else:
-					source.stream_paused = false
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact]:
+		# A 3D sound queued before its first physics tick cannot yet be paused.
+		if paused and source.playing:
+			source.stream_paused = true
+			if not source.stream_paused:
+				source.stop()
+				pending_work_audio.append(source)
+		elif not paused:
+			if source in pending_work_audio:
+				pending_work_audio.erase(source)
+				source.play()
+			else:
+				source.stream_paused = false
 	if not paused:
 		_require_centered_sticks()
 	if boule_guest_turn and boule_throw_length < 0:

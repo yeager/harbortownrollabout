@@ -55,6 +55,7 @@ func check_job() -> void:
 	assert(game.excavator.position.is_equal_approx(outside) and game.stick_joint.rotation.x > stick_angle,
 		"Work mode should move the stick without driving the excavator")
 	assert(not sand.cargo.visible and sand.remaining == sand.LOADS)
+	assert(not game.gravel_contact.playing)
 	Input.action_release("pad_accelerate")
 	game.tablet_excavator_arm = false
 	game._drive_excavator(.01)
@@ -69,6 +70,8 @@ func check_job() -> void:
 	game._drive_excavator(0.0)
 	game._move_excavator_bucket(.1)
 	assert(game.excavation_sand.cargo.visible and game.wallet == before)
+	assert(game.gravel_contact.playing and game.gravel_contact.stream.resource_path.ends_with("gravel_scoop.wav"))
+	assert(game.gravel_contact.get_parent() == game.bucket_joint)
 	var remaining: int = game.excavation_sand.remaining
 	game._refresh_status()
 	assert(game.status_label.text == game.tr(game.EXCAVATOR_GRAVEL_FULL))
@@ -99,8 +102,15 @@ func check_job() -> void:
 		var point := cargo_to_bucket * vertex
 		assert(absf(point.x) < .79 and Geometry2D.is_point_in_polygon(Vector2(point.z, point.y), cavity),
 			"Lifted gravel extends outside the shell or through the bucket mouth")
+	assert(not game.gravel_contact.playing)
 	game._move_excavator_bucket(-.1)
+	assert(game.gravel_contact.playing and game.gravel_contact.stream.resource_path.ends_with("gravel_drop.wav"))
+	game._toggle_pause()
+	game._toggle_pause()
+	assert(game.gravel_contact.playing)
+	game.gravel_contact.stop()
 	game._move_excavator_bucket(-.1)
+	assert(not game.gravel_contact.playing)
 	assert(not game.excavator_gravel_job and not game.excavation_sand.cargo.visible and game.excavation_sand.delivered == 1)
 	assert(game.wallet == before + 10 and game.delivery_points == before_points + 10 and game.tipper_load == 0)
 	assert(game.road_checkpoint.excavator_gravel_job == false and game.road_checkpoint.sand.y == 1)

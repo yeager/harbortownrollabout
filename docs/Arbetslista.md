@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Grävmaskinens skopa får två positionsljud när grus tas upp och töms. excavator_gravel_job verifierade ljudval, paus och tyst tomskopa. Även bin_audio och tipper_delivery godkända i Godot NG.
 - [x] Sopbilens kärl låter olika för papper, plast och glas när lyften tippar. bin_audio verifierade ljudval, placering och paus före och efter ljudstart. refuse_route klarade återupptaget lyft från trottoaren, hämtning och betalning i Godot NG.
 - [x] Backvarnare även på stadsbuss, Peterbild och kranbil med arbetskorg. reverse_warning testade 27 fordon i Godot NG med backning, paus, simulerad blockering, återstart och stopp samt byte till personbil.
 - [x] Snöknarr för rullande däck, anpassat till hastighet, fordonsmassa och lokalt snötäcke. vehicle_audio verifierade snö, blandat underlag, barmark, stillastående och bandfordon. weather_transition och street_puddles godkända i Godot NG.
