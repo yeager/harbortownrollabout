@@ -50,9 +50,16 @@ func verify() -> void:
 		else:
 			assert(game.dumper_vehicle.tipping)
 			assert(not game.mission_marker.visible)
+			var heard := false
+			game.sound_on = true
 			for i in 121:
 				game._process(.05)
+				var sound: AudioStreamPlayer = game.vehicle_audio.tipper_gravel
+				var running := is_instance_valid(sound) and sound.playing
+				assert(running == game.tipper_falling_gravel.emitting)
+				heard = heard or running
 				if i == 30: await capture(game,"pour")
+			assert(heard and not game.vehicle_audio.tipper_gravel.playing)
 			assert(game.dumper_load == 0 and game.tipper_load == 2 and game.tipper_stockpile == 4)
 			assert(sand.remaining == 0 and sand.hauled == 6 and game.wallet == before + 15)
 			assert(not game.dumper_gravel.visible and not game.parked_dumper_gravel.visible)

@@ -18,11 +18,14 @@ func run() -> void:
 	assert(game.phone.current_job == game.LOADER_GRAVEL_LOAD)
 	assert(not game.phone.take_job.visible and game.mission_marker.visible)
 	game.phone.town_activity_alternative.pressed.emit()
-	assert(sand.remaining == initial)
+	assert(sand.remaining == initial and not game.loader_contact.playing)
 	approach(game, game.LOADER_GRAVEL_PICKUP)
 	game.phone.town_activity_alternative.pressed.emit()
 	assert(sand.remaining == initial - 1 and sand.loader_carrying)
 	assert(game.loader_gravel.visible and not sand.cargo.visible)
+	assert(game.loader_contact.playing and game.loader_contact.stream.resource_path.ends_with("gravel_scoop.wav"))
+	game._advance_loader_bucket(.1)
+	assert(game.loader_contact.global_position.is_equal_approx(game.loader_gravel.global_position))
 	assert(game.phone.current_job == game.LOADER_GRAVEL_UNLOAD)
 	game.queue_free()
 	await process_frame
@@ -32,7 +35,7 @@ func run() -> void:
 	game.set_process(false)
 	sand = game.excavation_sand
 	assert(sand.loader_carrying and sand.remaining == initial - 1 and game.loader_gravel.visible)
-	assert(not sand.cargo.visible and game.wallet == coins)
+	assert(not sand.cargo.visible and game.wallet == coins and not game.loader_contact.playing)
 	game._advance_loader_bucket(.05)
 	assert(game.loader_hydraulics.playing)
 	var lift_pitch: float = game.loader_hydraulics.pitch_scale
@@ -51,6 +54,7 @@ func run() -> void:
 	game.phone.town_activity_alternative.pressed.emit()
 	assert(not sand.loader_carrying and not game.loader_gravel.visible)
 	assert(sand.delivered == 1 and sand.remaining + sand.delivered == initial)
+	assert(game.loader_contact.playing and game.loader_contact.stream.resource_path.ends_with("gravel_drop.wav"))
 	game._advance_loader_bucket(.05)
 	assert(game.loader_hydraulics.playing and game.loader_hydraulics.pitch_scale < lift_pitch)
 	for i in 80:

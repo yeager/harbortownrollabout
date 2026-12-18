@@ -959,6 +959,9 @@ func _transfer_loader_gravel() -> void:
 	else:
 		excavation_sand.remaining -= 1
 	loader_gravel.visible = not delivered
+	loader_contact.global_position = loader_gravel.global_position
+	loader_contact.stream = preload("res://audio/gravel_drop.wav") if delivered else preload("res://audio/gravel_scoop.wav")
+	loader_contact.play()
 	_sync_parked_loader_gravel()
 	loader_bucket_raised = not delivered
 	excavation_sand.refresh()
@@ -1064,6 +1067,8 @@ func _advance_loader_bucket(delta: float) -> void:
 	var lift := smoothstep(0.0, 1.0, loader_bucket_progress)
 	loader_lift_arm.rotation.x = loader_lift_rest - .42 * lift
 	loader_bucket.rotation.x = loader_bucket_rest + .44 * lift
+	if loader_contact.playing:
+		loader_contact.global_position = loader_gravel.global_position
 	if loader_bucket_progress == target:
 		loader_hydraulics.stop()
 
@@ -1306,6 +1311,7 @@ var siren_player: AudioStreamPlayer
 var excavator_hydraulics: AudioStreamPlayer3D
 var gravel_contact := AudioStreamPlayer3D.new()
 var loader_hydraulics: AudioStreamPlayer3D
+var loader_contact := AudioStreamPlayer3D.new()
 var menu_footer := HBoxContainer.new()
 var version_label := Label.new()
 var ui: CanvasLayer
@@ -31462,6 +31468,10 @@ func _build_ui() -> void:
 	loader_hydraulics.max_distance = 15.0
 	loader_hydraulics.position = Vector3(0, .9, 1.45)
 	ambulance.add_child(loader_hydraulics)
+	loader_contact.bus = &"Engines"
+	loader_contact.unit_size = 5.0
+	loader_contact.volume_db = -10
+	ambulance.add_child(loader_contact)
 
 	if _uses_tablet_controls():
 		tablet_controls = preload("res://scripts/tablet_controls.gd").new()
@@ -34599,7 +34609,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true

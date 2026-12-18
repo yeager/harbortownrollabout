@@ -381,7 +381,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
-	_update_tipper(city, enabled and vehicle_id == city.TIPPER, delta)
+	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
 	var excavating: bool = playing and city.operating_excavator
@@ -668,7 +668,14 @@ func play_hook_contact(city: Node3D, pickup: bool) -> void:
 	hook_contact.play()
 
 func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
-	if not enabled or city.tipper_tip_elapsed <= 0.0:
+	var dumper: bool = enabled and city.vehicle_index == city.DUMPER
+	if dumper and is_instance_valid(tipper_lift) and tipper_lift.playing:
+		tipper_lift.stop()
+	if dumper and city._dumper_controls() and city.dumper_vehicle.tipping and city.tipper_falling_gravel.emitting:
+		var opening := smoothstep(39.0, 60.0, city.dumper_vehicle.rig.tip_degrees)
+		_play_gravel_flow(city, sin(PI * opening), delta)
+		return
+	if not enabled or dumper or city.tipper_tip_elapsed <= 0.0:
 		if is_instance_valid(tipper_lift) and tipper_lift.playing:
 			tipper_lift.stop()
 		if is_instance_valid(tipper_gravel) and tipper_gravel.playing:
@@ -677,8 +684,7 @@ func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	if not is_instance_valid(tipper_lift):
 		tipper_lift = _make_road_contact_player(city, "Bed lift", "res://audio/excavator_hydraulics.wav")
 		tipper_lift.bus = &"Engines"
-		tipper_gravel = _make_road_contact_player(city, "Gravel discharge", "res://audio/grit_spreader.wav")
-		tipper_gravel.bus = &"Engines"
+		_prepare_gravel_flow(city)
 	var angle: float = absf(city.tipper_bed.rotation.x)
 	var raising: bool = city.tipper_tip_elapsed < 1.6
 	var pitch_scale := 1.06 if raising else .78
@@ -686,9 +692,18 @@ func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	# A resumed load can already be on the ground when the bed rises again.
 	if city.tipper_falling_gravel.emitting:
 		var flow: float = sin(PI * city.tipper_discharged)
-		_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
-	elif tipper_gravel.playing:
+		_play_gravel_flow(city, flow, delta)
+	elif is_instance_valid(tipper_gravel) and tipper_gravel.playing:
 		tipper_gravel.stop()
+
+func _prepare_gravel_flow(city: Node3D) -> void:
+	if not is_instance_valid(tipper_gravel):
+		tipper_gravel = _make_road_contact_player(city, "Gravel discharge", "res://audio/grit_spreader.wav")
+		tipper_gravel.bus = &"Engines"
+
+func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
+	_prepare_gravel_flow(city)
+	_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
 
 func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 	if not enabled or city.vacuum_elapsed <= 0.0:
