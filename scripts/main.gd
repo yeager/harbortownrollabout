@@ -295,6 +295,7 @@ var shoe_owner: Node3D
 var cat_quest := FootQuest.WAITING
 var cat_owner: Node3D
 var lost_cat := Node3D.new()
+var cat_purr := AudioStreamPlayer3D.new()
 var cat_meow := AudioStreamPlayer3D.new()
 var cat_hint: Button
 var shoe_hint: Button
@@ -21838,6 +21839,12 @@ func _build_pedestrians() -> void:
 	cat_meow.unit_size = 10
 	cat_meow.max_distance = 65
 	lost_cat.add_child(cat_meow)
+	cat_purr.stream = preload("res://audio/cat_purr.wav")
+	cat_purr.bus = &"Traffic and radio"
+	cat_purr.volume_db = -14
+	cat_purr.unit_size = 2.5
+	cat_purr.max_distance = 8
+	lost_cat.add_child(cat_purr)
 	lost_cat.position = Vector3(-35, _foot_height(-35,-6.8), -6.8)
 	var ginger := Color("#da8348")
 	var fur_mesh := SphereMesh.new()
@@ -23368,6 +23375,8 @@ func _update_cat_quest(delta: float) -> void:
 				cat_legs[i].rotation.x = 0.0 if reunited else move_toward(cat_legs[i].rotation.x, swing, delta * 12)
 			if reunited:
 				cat_quest = FootQuest.FINISHED
+				cat_meow.stop()
+				cat_purr.play()
 				_say(cat_owner, "There you are, Socks! Thank you for bringing her home.", "cat_returned")
 				_reward_foot_quest(3)
 
@@ -34787,7 +34796,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact, cat_purr]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true

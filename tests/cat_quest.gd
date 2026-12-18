@@ -38,6 +38,7 @@ func check_quest() -> void:
 			printerr("Missing cat caption in ", locale)
 			quit(1)
 			return
+	assert(not game.cat_purr.playing)
 	var waiting_position: Vector3 = game.lost_cat.position
 	var walk_position: Vector3 = game.walker.position
 	var car_position: Vector3 = game.ambulance.position
@@ -69,6 +70,11 @@ func check_quest() -> void:
 		printerr("Expected a reunion and one ten-coin reward.")
 		quit(1)
 		return
+	assert(game.cat_purr.playing and game.cat_purr.get_parent() == game.lost_cat)
+	assert(not game.cat_meow.playing and game.cat_purr.max_distance == 8)
+	game.cat_purr.stop()
+	game._update_cat_quest(.1)
+	assert(not game.cat_purr.playing)
 	var saved := ConfigFile.new()
 	if saved.load(game.SETTINGS_PATH) != OK or saved.get_value("player","coins",-1) != initial_wallet + 10 or saved.get_value("player","foot_quest_points",-1) != initial_points + 10 or game.foot_quest_points != initial_points + 10:
 		printerr("Expected the ten coins and ten points to be awarded once and saved.")
