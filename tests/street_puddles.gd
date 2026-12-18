@@ -13,6 +13,38 @@ func run() -> void:
 	for second in 100:
 		game.weather.tick(1.0)
 	game._process(.016)
+	var original: Transform3D = game.ambulance.global_transform
+	for crossing: Vector3 in game.tram.crossing_centers():
+		var axis := Vector3.RIGHT if is_zero_approx(crossing.z) else Vector3.BACK
+		for direction in [1, -1]:
+			var hits := 0
+			for i in 121:
+				var previous: Transform3D = game.ambulance.global_transform
+				game.ambulance.global_transform = Transform3D(Basis.looking_at(axis), crossing + axis * ((i-60)*.15*direction))
+				if i > 0 and game.vehicle_audio.cross_rails(game, previous, .025):
+					hits += 1
+			print("Rail impacts ", crossing, " direction ", direction, " count ", hits)
+			if hits != 8 or not game.vehicle_audio.rail_contact.playing:
+				game._finish_quit(false, 1)
+				return
+			assert(not game.vehicle_audio.cross_rails(game, game.ambulance.global_transform, .1))
+	if "--save-preview" in OS.get_cmdline_user_args():
+		var capture := AudioEffectCapture.new()
+		capture.buffer_length = 5.0
+		var slot := AudioServer.get_bus_effect_count(0)
+		AudioServer.add_bus_effect(0, capture)
+		var center: Vector3 = game.tram.crossing_centers()[0]
+		for i in 121:
+			var before: Transform3D = game.ambulance.global_transform
+			game.ambulance.global_transform = Transform3D(Basis.looking_at(Vector3.RIGHT), center + Vector3.RIGHT*((i-60)*.15))
+			if i > 0:
+				game.vehicle_audio.cross_rails(game, before, .025)
+			await create_timer(.025).timeout
+		var frames := capture.get_buffer(capture.get_frames_available())
+		var saved := preload("res://tests/audio_preview.gd").save(frames, "user://rail-pass.wav")
+		assert(saved == OK and capture.get_discarded_frames() == 0)
+		AudioServer.remove_bus_effect(0, slot)
+	game.ambulance.global_transform = original
 	var water = game.street_puddles
 	print("Puddles ", water.pools.size(), " fill ", water.fill, " wheels ", game.player_wheels.size())
 	var valid: bool = water.visible and not game.player_wheels.is_empty() and not water.pools.is_empty()

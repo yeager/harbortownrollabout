@@ -246,6 +246,11 @@ var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
+var rail_contact: AudioStreamPlayer
+var crossing_centers: Array[Vector3] = []
+var rail_positions := {}
+var rail_cooldown := 0.0
+var last_rail := INF
 var grass_roll: AudioStreamPlayer
 var gravel_roll: AudioStreamPlayer
 var terrain_share := Vector2.ZERO
@@ -556,6 +561,62 @@ func _update_electric_alert(city: Node3D, vehicle: Node3D, pace: float) -> void:
 func has_road_tyres(path: String, vehicle_id: int) -> bool:
 	var variant: String = ROAD_VARIANTS.get(vehicle_id, path.get_file().get_basename())
 	return variant not in TRACKED_MODELS
+
+func cross_rails(city: Node3D, previous: Transform3D, delta: float) -> bool:
+	rail_cooldown = maxf(0.0, rail_cooldown - delta)
+	if delta <= 0.0 or city.player_wheels.is_empty():
+		return false
+	var current: Transform3D = city.ambulance.global_transform
+	var distance := current.origin.distance_to(previous.origin)
+	if distance < .45 * delta or distance > 12.0 or absf(current.origin.y) > .4:
+		return false
+	if crossing_centers.is_empty():
+		crossing_centers = city.tram.crossing_centers()
+	for center in crossing_centers:
+		if current.origin.distance_squared_to(center) > 24.0 * 24.0:
+			continue
+		var axis := Vector3.RIGHT if is_zero_approx(center.z) else Vector3.BACK
+		if not rail_positions.has(center):
+			# The inner track shifts around platforms. Use the actual track curves.
+			var positions := PackedFloat32Array()
+			for track: Curve3D in [city.tram.track, city.tram.return_track]:
+				var middle := track.get_closest_point(center).dot(axis)
+				for side in [-.741, .741]:
+					positions.append(middle + side)
+			rail_positions[center] = positions
+		var inverse := current.affine_inverse()
+		var lateral := axis.cross(Vector3.UP)
+		for wheel: Node3D in city.player_wheels:
+			if wheel.has_meta("equipment_wheel"):
+				continue
+			var end := wheel.global_position
+			var start := previous * (inverse * end)
+			var a := start.dot(axis)
+			var b := end.dot(axis)
+			for rail: float in rail_positions[center]:
+				if rail_cooldown > 0.0 and last_rail == rail:
+					continue
+				if (a < rail) == (b < rail):
+					continue
+				var hit := start.lerp(end, inverse_lerp(a, b, rail))
+				if absf((hit-center).dot(lateral)) > city.tram.CROSSING_ROAD_WIDTH * .5:
+					continue
+				if not is_instance_valid(rail_contact):
+					rail_contact = AudioStreamPlayer.new()
+					rail_contact.name = "Tyres over tram rails"
+					rail_contact.bus = &"Traffic and radio"
+					rail_contact.max_polyphony = 4
+					rail_contact.stream = load("res://audio/tire_rail.wav")
+					city.add_child(rail_contact)
+				var strength := smoothstep(.45, 16.0, absf(b-a)/delta)
+				rail_contact.volume_db = -26.0 + 14.0 * strength - 5.0 * city.road_contact_snow
+				rail_contact.pitch_scale = .86 + .24 * strength
+				rail_contact.play()
+				# Treat the two tyres of a nearly square axle as one impact.
+				rail_cooldown = .028
+				last_rail = rail
+				return true
+	return false
 
 func _terrain_share(city: Node3D) -> Vector2:
 	var share := Vector2.ZERO

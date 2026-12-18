@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Hjulslag över Tvärbanans räler följer hastighet och snötäcke. street_puddles registrerade åtta slag per passage med ambulansen i 6 m/s framåt och bakåt över samtliga sex korsningar. Även vehicle_audio godkänt i Godot NG.
 - [x] Fyra grussteg med separata ljud för häl och framfot. Samma grusytor för skor och däck. Godot NG verifierade sex grussteg per figur, landning och snö i grass_steps samt timber_steps, street_puddles och vehicle_audio.
 - [x] Däckljud på gräs och grus blandas efter andelen hjul på underlaget och dämpas vid snötäcke. grass_steps verifierade hel och delvis gräskontakt, grus och stillastående. Ljudprov på tre underlag vid 12 m/s utan klippning. vehicle_audio godkänt i Godot NG.
 - [x] Regn i förarvyn dämpar utomhusbruset och ger stereodroppar på stängda biltak. rain_drive_mix verifierade polisbilens kamerabyte, paus, snö och skydd samt samtidig motor, trafik, radio, regn och plask utan klippning i Godot NG.

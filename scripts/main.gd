@@ -2143,6 +2143,7 @@ func _process(delta: float) -> void:
 			_drive(delta, rail_bodies)
 			if bridge_jump_left <= 0.0:
 				street_puddles.drive(puddle_pose, ambulance.global_transform, player_wheels, delta)
+				vehicle_audio.cross_rails(self, puddle_pose, delta)
 		if update_phase_probe != null:
 			update_phase_probe.mark("movement")
 		_advance_loader_bucket(delta)
