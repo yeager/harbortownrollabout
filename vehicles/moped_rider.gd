@@ -115,3 +115,6 @@ static func cruiser_half_width(angle: float) -> float:
 	var across := Vector2(cos(angle), absf(sin(angle)))
 	var radial := GRIP_AXIS.normalized().cross(Vector3(across.x, across.y, 0)).length()
 	return END.dot(across) + RADIUS * radial
+
+static func cruiser_tip(angle: float, side: float) -> Vector3:
+	return Vector3(0, 1.029, -.520) + Vector3(side * .475, 0, .290).rotated(Vector3.UP, -angle)

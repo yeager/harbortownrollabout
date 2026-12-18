@@ -3278,6 +3278,28 @@ func _advance_dumper_motion(delta: float, rail_bodies: Array[AABB]) -> void:
 	if result.blocked: speed = 0.0
 
 
+# The swept-back grip can reach a post even with both wheels stationary.
+# Only test the newly occupied strip on the side swinging outwards.
+func _harly_steering_clear(target: float, rail_bodies: Array[AABB]) -> bool:
+	var angle := target * deg_to_rad(33.0)
+	var width := MopedRider.cruiser_half_width(angle)
+	if width <= player_half_size.x or target == 0.0:
+		return true
+	var side := -signf(target)
+	var old_tip := MopedRider.cruiser_tip(steering * deg_to_rad(33.0), side)
+	var tip := MopedRider.cruiser_tip(angle, side)
+	var a := ambulance.to_global(old_tip)
+	var b := ambulance.to_global(tip)
+	var area := Rect2(Vector2(a.x, a.z), Vector2.ZERO).expand(Vector2(b.x, b.z)).grow(.04)
+	var obstacles := _road_obstacles(_visible_parked_bounds(), null, area, rail_bodies)
+	for item in _active_city_traffic():
+		obstacles.append(_traffic_bounds(item))
+	for obstacle in obstacles:
+		var padded := obstacle.grow(.025)
+		if not padded.has_point(a) and padded.intersects_segment(a, b) != null:
+			return false
+	return true
+
 func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	road_engine_load = 0.0
 	road_engine_grade = 0.0
@@ -3441,7 +3463,9 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if ambulance.position.distance_squared_to(bay) < 16.0 * 16.0:
 				target_speed = minf(target_speed, 2.4)
 		speed = move_toward(speed, target_speed, acceleration * response * delta)
-	steering = move_toward(steering, steer_input, (2.0 if gentle_driving else 3.4) * delta)
+	var next_steering := move_toward(steering, steer_input, (2.0 if gentle_driving else 3.4) * delta)
+	if vehicle_index != HARLY or next_steering == steering or _harly_steering_clear(next_steering, rail_bodies):
+		steering = next_steering
 	if vehicle_index == DUMPER:
 		_drive_articulated_dumper(delta,rail_bodies)
 		return

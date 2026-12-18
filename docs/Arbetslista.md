@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Stoppa Harlys styre vid stolpar även i stillastående. harly_post verifierade båda sidor, fri återgång och ny påstigning. harly_clearance, harly, harly_parking, harly_resume och classic_moped passerade.
 - [x] Anpassa Harlys symmetriska kollisionsbredd efter det yttersta handtaget. harly_clearance gick från 66 fel till noll vid 67 styrvinklar med kontaktprov och frigång 6 mm längre ut. harly, harly_parking, harly_resume och classic_moped passerade.
 - [x] Uppdatera bara förarens armar och händer vid styrning av Harly. 2 000 uppdateringar tog 7,6–8,7 ms jämfört med 109–117 ms före ändringen. 6 432 punkter för Axel och Alma vid 67 styrvinklar avvek som mest 0,00000003 m. harly, classic_moped, harly_parking och harly_resume passerade.
 - [x] Återuppta Harly från disk i sadeln och till fots, inklusive ny påstigning. harly_resume och checkpoint_vehicle_ids verifierade position, riktning, 66 unika fordonsnycklar och bevarade framsteg när Harly och mopeden bytte index i testet.
