@@ -162,6 +162,25 @@ func run() -> void:
 	await measure("Resumed jet", 1.5)
 	await drain_tail()
 	await measure("Valve closed", .25, true)
+	var farm := preload("res://environment/harvest_landmark.gd").new()
+	city.add_child(farm)
+	farm.reel_pivot = Node3D.new()
+	farm.add_child(farm.reel_pivot)
+	farm.reel_pivot.position = Vector3(0, 0, -5)
+	farm.driving = true
+	farm.reaping = true
+	farm.drive_speed = 3.4
+	audio._update_harvest_audio(farm, true, .016)
+	await measure("Cutting barley", 1.8)
+	farm.reaping = false
+	audio._update_harvest_audio(farm, true, .016)
+	await drain_tail()
+	await measure("Header stopped", .25, true)
+	camera.position = farm.DELIVERY + Vector3(0, 2, 6)
+	audio.play_grain_delivery(farm)
+	await measure("Grain grate", 2.0)
+	await drain_tail()
+	await measure("Delivery complete", .25, true)
 	AudioServer.remove_bus_effect(0, slot)
 	if capture.get_discarded_frames() > 0:
 		valid = false

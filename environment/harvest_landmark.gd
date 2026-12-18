@@ -958,6 +958,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		if reaping:
 			reel_pivot.rotate_x(delta * drive_speed / .349)
 	if loaded == LOAD_TARGET and combine.position.distance_to(DELIVERY) < 3.5:
+		city.vehicle_audio.play_grain_delivery(self)
 		city._reward_delivery(15)
 		city.phone.record_delivery("Barley delivered to Kornvik.", "")
 		city.phone.receive("Barley delivered to Kornvik.")

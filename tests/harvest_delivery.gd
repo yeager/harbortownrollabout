@@ -214,6 +214,8 @@ func run() -> void:
 			game.vehicle_audio.update(game, .05)
 			if farm.reaping and farm.combine.has_meta("special_motor_player"):
 				var motor: AudioStreamPlayer3D = farm.combine.get_meta("special_motor_player")
+				assert(game.vehicle_audio.combine_header.playing)
+				assert(game.vehicle_audio.combine_header.get_parent() == farm.reel_pivot)
 				if motor.playing:
 					assert(motor.stream == game.vehicle_audio.loop("res://audio/combine_diesel.wav"))
 					heard_reaping = heard_reaping or motor.volume_db > -13.0
@@ -230,6 +232,8 @@ func run() -> void:
 	assert(farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest and not game.phone.delivery_receipts.has(delivery_message))
 	game._change_seat()
+	game.vehicle_audio.update(game, .05)
+	assert(not game.vehicle_audio.combine_header.playing)
 	assert(not farm.driving and not farm.cab_view)
 	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
 	game._change_seat()
@@ -255,6 +259,9 @@ func run() -> void:
 			break
 	for action in ["ui_left", "ui_right", "ui_up"]:
 		Input.action_release(action)
+	assert(game.vehicle_audio.grain_delivery.playing)
+	assert(game.vehicle_audio.grain_delivery.position == farm.DELIVERY)
+	game.vehicle_audio.grain_delivery.stop()
 	assert(farm.delivered, "The combine did not reach Kornvik from the field: %s" % farm.combine.position)
 	assert(farm.loaded == 0 and not farm.grate_beacon.visible)
 	assert(farm.monitor_load.text == "0/12" and not farm.monitor_fill.visible)
@@ -263,6 +270,7 @@ func run() -> void:
 	assert(game.phone.messages.count(delivery_message) == 1)
 	for frame in 30:
 		game._walk(1.0 / 60.0)
+	assert(not game.vehicle_audio.grain_delivery.playing)
 	assert(farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest + 15 and game.phone.delivery_receipts.count(delivery_message) == 1)
 	game._change_seat()

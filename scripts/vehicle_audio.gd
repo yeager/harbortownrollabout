@@ -227,6 +227,8 @@ var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
+var combine_header: AudioStreamPlayer3D
+var grain_delivery: AudioStreamPlayer3D
 var fire_hose: AudioStreamPlayer3D
 var vacuum_cycle: AudioStreamPlayer
 var brush_audio: AudioStreamPlayer
@@ -418,6 +420,7 @@ func update(city: Node3D, delta: float) -> void:
 	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)
 	_special_motor(city.harvest_landmark.combine, combine_profile, playing and city.harvest_landmark.driving,
 		delta, true, null, float(city.harvest_landmark.reaping))
+	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
 	if is_instance_valid(city.warehouse):
 		var truck: Node3D = city.warehouse.truck
@@ -789,6 +792,42 @@ func _prepare_gravel_flow(city: Node3D) -> void:
 func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
 	_prepare_gravel_flow(city)
 	_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
+
+func _update_harvest_audio(farm: Node3D, playing: bool, delta: float) -> void:
+	if not playing and is_instance_valid(grain_delivery):
+		grain_delivery.stop()
+	if not playing or not farm.driving or not farm.reaping:
+		if is_instance_valid(combine_header) and combine_header.playing:
+			combine_header.stop()
+		return
+	if not is_instance_valid(combine_header):
+		combine_header = AudioStreamPlayer3D.new()
+		combine_header.name = "Cutter bar"
+		combine_header.bus = &"Engines"
+		combine_header.unit_size = 6.0
+		combine_header.max_db = -10.0
+		combine_header.stream = loop("res://audio/combine_header.wav")
+		farm.reel_pivot.add_child(combine_header)
+	var pace := smoothstep(.05, 3.4, farm.drive_speed)
+	var weight := 1.0 - exp(-delta * 12.0) if combine_header.playing else 1.0
+	combine_header.pitch_scale = lerpf(combine_header.pitch_scale, .78 + .32 * pace, weight)
+	combine_header.volume_db = -23.0 + 8.0 * pace
+	if not combine_header.playing:
+		combine_header.play()
+
+func play_grain_delivery(farm: Node3D) -> void:
+	if not is_instance_valid(grain_delivery):
+		grain_delivery = AudioStreamPlayer3D.new()
+		grain_delivery.name = "Barley intake"
+		grain_delivery.bus = &"Traffic and radio"
+		grain_delivery.unit_size = 7.0
+		grain_delivery.volume_db = -10.0
+		grain_delivery.max_db = -7.0
+		grain_delivery.max_distance = 36.0
+		grain_delivery.stream = load("res://audio/barley_grate.wav")
+		grain_delivery.position = farm.DELIVERY
+		farm.add_child(grain_delivery)
+	grain_delivery.play()
 
 func _update_fire_hose(city: Node3D, enabled: bool) -> void:
 	if not enabled or not city.practice_hose.visible or not city.practice_spray.emitting:
