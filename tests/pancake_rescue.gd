@@ -207,7 +207,15 @@ func verify() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.RAISING and job.movable_parts.size() > 35)
-	job.advance(game, 2.8)
+	game.sound_on = true
+	job.advance(game, 1.4)
+	game.vehicle_audio.update(game, .016)
+	var lift: AudioStreamPlayer = game.vehicle_audio.aerial_lift
+	assert(lift.playing)
+	var rising_pitch := lift.pitch_scale
+	job.advance(game, 1.4)
+	game.vehicle_audio.update(game, .016)
+	assert(not lift.playing)
 	assert(job.stage == job.Stage.READY and job.spatula.visible and job.helper.visible)
 	assert(not rung.global_transform.is_equal_approx(rung_pose))
 	assert(job.level_basket.global_basis.y.normalized().dot(Vector3.UP) > .999)
@@ -224,6 +232,8 @@ func verify() -> void:
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.FLIPPING)
 	job.advance(game, .9)
+	game.vehicle_audio.update(game, .016)
+	assert(not lift.playing)
 	assert(job.pancake.position.distance_to(job.ROOF) > .15)
 	if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		game.camera.position = job.ROOF + Vector3(7, 3.2, -8.5)
@@ -232,7 +242,12 @@ func verify() -> void:
 		root.get_texture().get_image().save_jpg(".cache/pancake-rescue.jpg")
 	job.advance(game, 1.0)
 	assert(job.stage == job.Stage.LOWERING and job.pancake.position.distance_to(job.PLATE) < .15)
-	job.advance(game, 2.35)
+	job.advance(game, 1.175)
+	game.vehicle_audio.update(game, .016)
+	assert(lift.playing and lift.pitch_scale < rising_pitch)
+	job.advance(game, 1.175)
+	game.vehicle_audio.update(game, .016)
+	assert(not lift.playing)
 	assert(job.stage == job.Stage.DONE and rung.global_transform.is_equal_approx(rung_pose))
 	for group: MultiMeshInstance3D in instance_groups:
 		assert((game.vehicle_model.global_transform.affine_inverse()*group.global_transform).is_equal_approx(instance_rest[group]) and group.is_visible_in_tree())

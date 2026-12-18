@@ -129,6 +129,7 @@ func run() -> void:
 			game._update_camera(20.1)
 			assert(game.idle_camera_active)
 		game._use_town_activity()
+		game.sound_on = true
 		assert(jobs.stage == jobs.Stage.RAISING)
 		game._update_camera(1.0 / 60.0)
 		assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0)
@@ -147,6 +148,9 @@ func run() -> void:
 			if i == 0 and step == 8:
 				check_lift_pause(game, jobs)
 			jobs.advance(game, .201)
+			if step == 6 or step == 15:
+				game.vehicle_audio.update(game, .201)
+				assert(game.vehicle_audio.aerial_lift.playing == (step == 6))
 			check_ram(jobs.turret, jobs.boom)
 			check_lamp_clearance(jobs.boom, jobs.helper, street_fixtures)
 			check_bus_clearance(jobs.boom, bus_lane)
@@ -177,6 +181,9 @@ func run() -> void:
 			if i == 0 and step == 8:
 				check_lift_pause(game, jobs)
 			jobs.advance(game, .201)
+			if step == 6 or step == 15:
+				game.vehicle_audio.update(game, .201)
+				assert(game.vehicle_audio.aerial_lift.playing == (step == 6))
 			check_ram(jobs.turret, jobs.boom)
 			check_bus_clearance(jobs.boom, bus_lane)
 		assert(jobs.turret.rotation.is_zero_approx() and jobs.boom.rotation.is_zero_approx())
@@ -458,11 +465,13 @@ func check_lift_pause(game: Node3D, jobs: Node) -> void:
 	assert(game.paused)
 	game._process(.5)
 	game._process(.5)
+	assert(not game.vehicle_audio.aerial_lift.playing)
 	assert(jobs.stage == stage and is_equal_approx(jobs.elapsed, elapsed))
 	assert(jobs.basket.global_transform.is_equal_approx(pose), "The paused basket must hold its pose")
 	game._toggle_pause()
 	assert(not game.paused and jobs.basket.global_transform.is_equal_approx(pose))
 	game._process(.05)
+	assert(game.vehicle_audio.aerial_lift.playing)
 	assert(is_equal_approx(jobs.elapsed, elapsed + .05))
 	assert(not jobs.basket.global_transform.is_equal_approx(pose), "The basket must move again after unpausing")
 

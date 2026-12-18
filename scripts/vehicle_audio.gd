@@ -222,6 +222,7 @@ var road_profile: Dictionary
 var tipper_lift: AudioStreamPlayer
 var tipper_gravel: AudioStreamPlayer
 var recovery_tool: AudioStreamPlayer
+var aerial_lift: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
 var vacuum_cycle: AudioStreamPlayer
@@ -372,6 +373,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id == city.TIPPER, delta)
@@ -531,6 +533,25 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
+	var ladder: bool = vehicle_id == city.LADDER_TRUCK
+	if enabled and (ladder or vehicle_id == city.BUCKET_TRUCK):
+		var job = city.pancake_rescue if ladder else city.bucket_jobs
+		var raising: bool = job.stage == job.Stage.RAISING
+		if raising or job.stage == job.Stage.LOWERING:
+			if not is_instance_valid(aerial_lift):
+				aerial_lift = _make_road_contact_player(city, "Aerial lift", "res://audio/excavator_hydraulics.wav")
+				aerial_lift.bus = &"Engines"
+			var progress: float = job.progress if ladder else job.elapsed / 3.2
+			var motion := sin(PI * clampf(progress, 0.0, 1.0))
+			var pitch_scale := (.86 if ladder else 1.02) + .09 * motion
+			if not raising:
+				pitch_scale *= .81
+			_set_road_contact_sound(aerial_lift, pitch_scale, -20.0 + 6.0 * motion, delta)
+			return
+	if is_instance_valid(aerial_lift) and aerial_lift.playing:
+		aerial_lift.stop()
 
 func _update_recovery_tool(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
 	var winching := false
