@@ -19,13 +19,25 @@ func check() -> void:
 		printerr("The snow clearing practice job must be available on a clear day")
 		quit(1)
 		return
+	game.sound_on = true
+	var heard_snow := false
 	Input.action_press("ui_up", .4)
 	for frame in 420:
 		game._drive(1.0 / 60.0)
+		if game.blower_discharge.emitting and not heard_snow:
+			game.vehicle_audio.update(game, .016)
+			var sound: AudioStreamPlayer = game.vehicle_audio.snow_discharge
+			heard_snow = is_instance_valid(sound) and sound.playing and sound.bus == &"Engines"
 		if game.work_vehicle_yard.blower_cleared_fraction() >= .4:
 			break
 	Input.action_release("ui_up")
 	game.speed = 0.0
+	game._drive(1.0 / 60.0)
+	game.vehicle_audio.update(game, .4)
+	if not heard_snow or game.vehicle_audio.snow_discharge.playing:
+		printerr("Snow discharge should sound during clearing and fade when stationary")
+		quit(1)
+		return
 	game._refresh_status()
 	var cleared: float = game.work_vehicle_yard.blower_cleared_fraction()
 	var cleared_rows: int = game.work_vehicle_yard.blower_snow_mask()

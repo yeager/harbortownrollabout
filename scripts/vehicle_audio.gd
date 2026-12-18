@@ -219,6 +219,7 @@ var streams := {}
 
 var road_profile_id := -1
 var road_profile: Dictionary
+var snow_discharge: AudioStreamPlayer
 var road_brake: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
@@ -365,6 +366,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_road_roll(city, contact_speed, delta)
+	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
 	var excavating: bool = playing and city.operating_excavator
 	var tracked: bool = road_profile.variant in TRACKED_MODELS
 	var track_speed: float = city.crawler_contact_speed if excavating else contact_speed if tracked else 0.0
@@ -519,6 +521,19 @@ func _update_track_roll(city: Node3D, pace: float, snow: float, snowmobile: bool
 	var speed_mix := smoothstep(.35, 18.0 if snowmobile else 4.5, pace)
 	var gain := lerpf(-34.0, -13.0, speed_mix) - (2.0 if snowmobile else 6.0) * snow
 	_set_road_contact_sound(track_roll, lerpf(.65, 1.35, speed_mix) - .08 * snow, gain, delta)
+
+func _update_snow_discharge(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
+	if enabled and is_instance_valid(city.blower_discharge) and city.blower_discharge.emitting:
+		if not is_instance_valid(snow_discharge):
+			snow_discharge = _make_road_contact_player(city, "Snow discharge", "res://audio/snow_discharge.wav")
+			snow_discharge.bus = &"Engines"
+		var load_factor := smoothstep(0.0, 6.0, speed)
+		_set_road_contact_sound(snow_discharge, .93 + .14 * load_factor, -17.0 + 6.0 * load_factor, delta)
+	elif is_instance_valid(snow_discharge) and snow_discharge.playing:
+		# Bridge brief gaps between adjacent cells in the snow mask.
+		snow_discharge.volume_db -= delta * 110.0
+		if not enabled or snow_discharge.volume_db <= -48.0:
+			snow_discharge.stop()
 
 func _make_road_contact_player(city: Node3D, label: String, path: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()

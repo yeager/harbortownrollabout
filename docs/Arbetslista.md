@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Snöslungans utkast har ett eget hastighetsstyrt ljud (tools/make_snow_discharge.py, NumPy). Godot NG tests/snow_blower_job.gd verifierade start vid snökast och tystnad vid stopp. Även tests/vehicle_audio.gd passerade. Manuell lyssning återstår.
 - [x] Harly Dundersson har egen syntetiserad V-twin och tuta. Återskapa med python3 tools/make_harly_audio.py (NumPy). Godot NG tests/vehicle_audio.gd verifierade förhandslyssning, körljud och tuta. Manuell lyssning återstår.
 - [x] Regnpölar på asfalt med hastighetsstyrt hjulplask. Godot NG, tests/street_puddles.gd, 210 pölar, visuell kontroll på West avenue, stillastående, backning, snö och torr väg.
 - [x] Förbered fler material och ljuskombinationer i OpenGL vid start. equipment_warmup verifierade start via menyn och att alla provvyer frigjordes. Bagerirutten enligt nedan med --warm-equipment --engine-times --draw-scheduler --update-scheduler, två tomma profiler. Samma positioner, ritanrop och primitivantal för alla 180 bilder. Före/efter blev medianen 46,59/46,50 ms, p95 93,25/58,44 ms och antal bilder över 100 ms 9/3. Shadercachefiler med senaste ändring under mätningen 18/13. Ett prov per variant under varierande I/O-belastning, ingen säker tidsvinst.
