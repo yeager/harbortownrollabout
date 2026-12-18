@@ -21821,7 +21821,9 @@ func _build_pedestrians() -> void:
 	neighbour.rider = neighbour.actor
 	neighbour.turn_signals = local_scooter.turn_signals
 	neighbour.horn = AudioStreamPlayer3D.new()
-	neighbour.horn.stream = load(vehicle_audio.profile("res://environment/cyklist.glb").horn)
+	# This procedural scooter has no scene path for traffic profile lookup.
+	neighbour.motor_profile = vehicle_audio.scooter_profile
+	neighbour.horn.stream = load(neighbour.motor_profile.horn)
 	neighbour.horn.bus = &"Traffic and radio"
 	neighbour.actor.add_child(neighbour.horn)
 	neighbour.horn_wait = 0.0

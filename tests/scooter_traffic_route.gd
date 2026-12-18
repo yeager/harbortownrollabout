@@ -19,6 +19,14 @@ func verify() -> void:
 	assert(not rider_data.is_empty() and rider_data.get("traffic_route",false))
 	assert(game.traffic_data.has(rider_data), "Road scooter must participate in normal traffic")
 	var rider: Node3D = rider_data.actor
+	var audio = game.vehicle_audio
+	var expected: Dictionary = audio.scooter_profile
+	var motor: AudioStreamPlayer3D = rider_data.motor_player
+	print("Scooter traffic audio ", rider_data.motor_profile.engine, " ", rider_data.horn.stream.resource_path)
+	if motor.stream != audio.loop(expected.engine) or rider_data.horn.stream != load(expected.horn):
+		printerr("Traffic scooter needs its electric drive and bell")
+		game._finish_quit(false, 1)
+		return
 	var route: Curve3D = rider_data.route
 	var length := route.get_baked_length()
 	assert(route.get_point_position(0).is_equal_approx(route.get_point_position(route.point_count-1)))
@@ -35,6 +43,17 @@ func verify() -> void:
 	rider_data.distance = route.get_closest_offset(Vector3(-24.20985,0,-3.65))
 	rider_data.speed = rider_data.cruise
 	game._place_traffic(rider_data)
+	var listener: Vector3 = game.listener.global_position
+	game.listener.global_position = rider.global_position
+	audio.update(game, .1)
+	assert(motor.playing and rider_data.motor_profile.kind == "electric")
+	rider_data.speed = 0.0
+	audio.update(game, .1)
+	assert(not motor.playing)
+	rider_data.speed = rider_data.cruise
+	audio.update(game, .1)
+	assert(motor.playing)
+	game.listener.global_position = listener
 	var passed_old_limit := false
 	for frame in 400:
 		game._process(.1)
