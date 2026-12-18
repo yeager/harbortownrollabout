@@ -458,6 +458,7 @@ func update(city: Node3D, delta: float) -> void:
 		var nearby := playing and _motor_in_range(sweeper, listener_position)
 		_special_motor(sweeper, street_sweeper_profile, nearby, delta)
 		_update_patrol_brush(city.street_sweeper, nearby and sweeper.is_visible_in_tree())
+	city.street_puddles.traffic(city, listener_position, playing, delta)
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position)
 	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position)
 

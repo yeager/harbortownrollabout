@@ -56,6 +56,8 @@ func run() -> void:
 				center = c
 				break
 		print("Testing ", center)
+		check_passing_car(game, center, game.tram.road_cars[0])
+		check_passing_car(game, center, game.traffic_data[0])
 		var wheel: Node3D = game.player_wheels[0]
 		var wheels: Array[Node3D] = [wheel]
 		var vehicle: Node3D = game.ambulance
@@ -99,3 +101,40 @@ func run() -> void:
 			valid = valid and not water.visible and not water.drive(start, pose, wheels, .5)
 	print("Puddle checks ", valid)
 	game._finish_quit(false, int(not valid))
+
+func check_passing_car(game, center: Vector3, car: Dictionary) -> void:
+	var water = game.street_puddles
+	var actor: Node3D = car.actor
+	var saved := actor.global_transform
+	var shown := actor.visible
+	actor.show()
+	actor.global_transform = Transform3D(Basis.looking_at(Vector3.RIGHT), center)
+	actor.global_position += center - car.wheels[0].global_position
+	actor.global_position.y = 0.0
+	var end := actor.global_transform
+	for distance in [100.0, 0.0]:
+		var listener: Vector3 = center + Vector3.RIGHT * distance
+		actor.global_transform = end.translated(Vector3.LEFT * 3)
+		water.traffic(game, listener, false, .2)
+		water.traffic(game, listener, true, .2)
+		actor.global_transform = end
+		water.traffic(game, listener, true, .2)
+		if distance > 0:
+			for source in water.passing_sounds:
+				assert(not source.playing)
+	assert(water.passing_sounds.size() == 1)
+	var sound: AudioStreamPlayer3D = water.passing_sounds[0]
+	assert(sound.playing and sound.global_position.distance_to(center) < 2.0)
+	assert(water.cooldown == 0.0 and not water.player.playing)
+	assert(water.drive(end.translated(Vector3.LEFT * 3), end, car.wheels, .2))
+	assert(water.player.playing and sound.playing)
+	water.player.stop()
+	water.cooldown = 0.0
+	water.traffic(game, center, false, .2)
+	assert(not sound.playing and water.previous_traffic.is_empty())
+	water.update_weather(0, 0, 0)
+	water.traffic(game, center, true, .2)
+	assert(water.previous_traffic.is_empty())
+	water.update_weather(1, 0, 1)
+	actor.global_transform = saved
+	actor.visible = shown

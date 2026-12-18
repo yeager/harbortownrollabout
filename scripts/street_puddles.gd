@@ -11,6 +11,10 @@ var cells := {}
 var fill := 0.0
 var player := AudioStreamPlayer.new()
 var cooldown := 0.0
+var passing_sounds: Array[AudioStreamPlayer3D] = []
+var previous_traffic := {}
+var next_traffic := {}
+var traffic_cooldown := 0.0
 var finish := ShaderMaterial.new()
 var last_weather := Vector3.INF
 
@@ -111,7 +115,61 @@ func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], d
 		return _wheel_splash(previous_hitch, trailer.hitch.global_transform, trailer.wheels, delta, current.origin.y)
 	return false
 
-func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float, road_y: float) -> bool:
+func traffic(city: Node3D, listener: Vector3, playing: bool, delta: float) -> void:
+	if not playing or fill < .18 or delta <= 0:
+		if not previous_traffic.is_empty():
+			previous_traffic.clear()
+		if not playing:
+			for sound in passing_sounds:
+				if sound.playing:
+					sound.stop()
+		traffic_cooldown = 0.0
+		return
+	traffic_cooldown = maxf(0.0, traffic_cooldown - delta)
+	_track_vehicles(city.traffic_data, listener, delta)
+	_track_vehicles(city.tram.road_cars, listener, delta)
+	var old := previous_traffic
+	previous_traffic = next_traffic
+	next_traffic = old
+	next_traffic.clear()
+
+func _track_vehicles(vehicles: Array[Dictionary], listener: Vector3, delta: float) -> void:
+	for item in vehicles:
+		var actor: Node3D = item.actor
+		if actor.global_position.distance_squared_to(listener) > 30.0 * 30.0 or not actor.is_visible_in_tree():
+			continue
+		var id := actor.get_instance_id()
+		var current := actor.global_transform
+		next_traffic[id] = current
+		if traffic_cooldown > 0.0 or not previous_traffic.has(id) or not item.has("wheels"):
+			continue
+		var previous: Transform3D = previous_traffic[id]
+		if previous.origin.distance_squared_to(current.origin) > 144.0:
+			continue
+		if _wheel_splash(previous, current, item.wheels, delta, current.origin.y, true):
+			traffic_cooldown = .26
+
+func _passing_splash(point: Vector3, gain: float, pitch: float) -> void:
+	var source: AudioStreamPlayer3D
+	for sound in passing_sounds:
+		if not sound.playing:
+			source = sound
+			break
+	if not source:
+		if passing_sounds.size() >= 2:
+			return
+		source = AudioStreamPlayer3D.new()
+		source.stream = SPLASH
+		source.bus = player.bus
+		source.max_distance = 24.0
+		add_child(source)
+		passing_sounds.append(source)
+	source.global_position = point
+	source.volume_db = gain - 9.0
+	source.pitch_scale = pitch
+	source.play()
+
+func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float, road_y: float, passing := false) -> bool:
 	if previous == current:
 		return false
 	var inverse := current.affine_inverse()
@@ -134,8 +192,14 @@ func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[No
 					continue
 				if _inside(point, pool) and not _inside(start, pool):
 					var strength := smoothstep(.65, 17.0, travel / delta)
-					player.volume_db = lerpf(-15.0, -2.0, strength) + linear_to_db(fill)
-					player.pitch_scale = lerpf(.84, 1.19, strength) + sin(pool.position.x + pool.position.z) * .06
+					var gain := lerpf(-15.0, -2.0, strength) + linear_to_db(fill)
+					var pitch := lerpf(.84, 1.19, strength) + sin(pool.position.x + pool.position.z) * .06
+					if passing:
+						point.y = pool.position.y
+						_passing_splash(point, gain, pitch)
+						return true
+					player.volume_db = gain
+					player.pitch_scale = pitch
 					player.play()
 					cooldown = .26
 					return true
