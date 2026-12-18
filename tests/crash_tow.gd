@@ -33,13 +33,18 @@ func check_crash_tow() -> void:
 		game.speed = impact_speed
 		game._drive(1.0 / 60.0)
 		var should_tow: bool = game.allow_crashes and impact_speed >= game.CRASH_TOW_IMPACT
+		assert(game.bumper_impact.playing == should_tow)
 		if game.crash_smoke.emitting != should_tow or game.phone.messages.has(game.CRASH_TOW_CALL) != should_tow:
 			printerr("Incorrect smoke or tow call at impact speed ", impact_speed,
 				". Post-impact speed ", game.speed, ", movement ", car.position - start)
 			quit(1)
 			return
+	assert(game.bumper_impact.stream.get_length() < game.CRASH_TOW_WAIT - 6.4)
+	assert(game.bumper_impact.volume_db > -12.0 and game.bumper_impact.volume_db <= -7.0)
+	game.bumper_impact.stop()
 	var crash_position := car.position
 	game._drive(1.0 / 60.0)
+	assert(not game.bumper_impact.playing)
 	if car.position != crash_position or game.phone.messages.count(game.CRASH_TOW_CALL) != 1:
 		printerr("A disabled car must stay stopped and get only one call")
 		quit(1)
@@ -82,6 +87,7 @@ func check_crash_tow() -> void:
 	var passing: Dictionary = game.traffic_data.front()
 	game.traffic_data.clear()
 	game._resume_road_checkpoint()
+	assert(not game.bumper_impact.playing)
 	car = game.ambulance
 	if not is_equal_approx(game.crash_tow_left, remaining) or not game.crash_smoke.emitting \
 			or not car.position.is_equal_approx(crash_position) \

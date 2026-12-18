@@ -807,6 +807,7 @@ var casualty_wheels: Array[Node3D] = []
 var lost_wheel: Node3D
 var bonnet_smoke := CPUParticles3D.new()
 var crash_smoke: CPUParticles3D
+var bumper_impact := AudioStreamPlayer.new()
 var crash_tow_left := 0.0
 var crash_tow_truck: Node3D
 var crash_tow_wheels: Array[Node3D] = []
@@ -4021,7 +4022,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if can_break_post and street_signals.strike_masts(Transform3D(ambulance.basis, previous_pose.origin), pos, player_half_size.x, front_reach, rear_reach):
 		speed *= .85
 	if allow_crashes and crash_impact >= CRASH_TOW_IMPACT and mode == "playing" and not practice_active:
-		_start_crash_tow()
+		_start_crash_tow(crash_impact)
 	var distance_travelled := (pos - previous_pose.origin).dot(forward)
 	if bulldozer_tracks:
 		var yaw := previous_pose.basis.z.signed_angle_to(ambulance.basis.z, Vector3.UP)
@@ -29739,6 +29740,9 @@ func _build_target_marker() -> void:
 	workshop_smoke.emitting = false
 	crash_smoke = bonnet_smoke.duplicate()
 	ambulance.add_child(crash_smoke)
+	bumper_impact.bus = &"Traffic and radio"
+	bumper_impact.stream = preload("res://audio/bumper_impact.wav")
+	add_child(bumper_impact)
 	crash_smoke.emitting = false
 	workshop_wheel = _rig_wheels(workshop_car)[0]
 	wheel_rest = workshop_wheel.position
@@ -33086,7 +33090,9 @@ func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area :=
 	obstacles.append_array(heavy_recovery.traffic_bounds(vehicle_index==HEAVY_RECOVERY))
 	return obstacles
 
-func _start_crash_tow() -> void:
+func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT) -> void:
+	bumper_impact.volume_db = lerpf(-12.0, -7.0, smoothstep(CRASH_TOW_IMPACT, 25.0, impact_speed))
+	bumper_impact.play()
 	crash_tow_left = CRASH_TOW_WAIT
 	speed = 0.0
 	crash_smoke.position = Vector3(0, 1.22, -maxf(.35, front_reach - .65))
@@ -33183,6 +33189,7 @@ func _place_crash_tow_truck(delta := 0.0) -> void:
 	crash_tow_truck.position = position
 
 func _reset_crash_tow() -> void:
+	bumper_impact.stop()
 	crash_tow_left = 0.0
 	crash_smoke.emitting = false
 	crash_tow_fade.color.a = 0.0
