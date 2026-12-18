@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Peterbild och Airstrim har positionsbundet knarr när släpvinkeln ändras och egna hjulslag över rälsen. Verifierat med semitrailer, street_puddles och vehicle_audio i Godot NG.
 - [x] Hjulslag över Tvärbanans räler följer hastighet och snötäcke. street_puddles registrerade åtta slag per passage med ambulansen i 6 m/s framåt och bakåt över samtliga sex korsningar. Även vehicle_audio godkänt i Godot NG.
 - [x] Fyra grussteg med separata ljud för häl och framfot. Samma grusytor för skor och däck. Godot NG verifierade sex grussteg per figur, landning och snö i grass_steps samt timber_steps, street_puddles och vehicle_audio.
 - [x] Däckljud på gräs och grus blandas efter andelen hjul på underlaget och dämpas vid snötäcke. grass_steps verifierade hel och delvis gräskontakt, grus och stillastående. Ljudprov på tre underlag vid 12 m/s utan klippning. vehicle_audio godkänt i Godot NG.

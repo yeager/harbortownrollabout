@@ -2140,10 +2140,11 @@ func _process(delta: float) -> void:
 			_advance_vacuum(delta)
 		else:
 			var puddle_pose := ambulance.global_transform
+			var previous_hitch := semitrailer.last_pose if semitrailer else Transform3D.IDENTITY
 			_drive(delta, rail_bodies)
 			if bridge_jump_left <= 0.0:
 				street_puddles.drive(puddle_pose, ambulance.global_transform, player_wheels, delta)
-				vehicle_audio.cross_rails(self, puddle_pose, delta)
+				vehicle_audio.cross_rails(self, puddle_pose, delta, previous_hitch)
 		if update_phase_probe != null:
 			update_phase_probe.mark("movement")
 		_advance_loader_bucket(delta)

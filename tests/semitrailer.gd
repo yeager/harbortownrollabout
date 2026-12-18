@@ -171,6 +171,27 @@ func verify_vehicle(game, index: int, tractor_wheels: int, trailer_wheels: int) 
 	assert(game.rear_reach <= game.player_half_size.y + .0001)
 	var trailer: Trailer = game.semitrailer
 	assert(trailer.wheels.size() == trailer_wheels)
+	var saved_pose: Transform3D = game.ambulance.global_transform
+	game.vehicle_audio.update(game, .1)
+	trailer.reset(.06)
+	game.vehicle_audio.update(game, .1)
+	assert(game.vehicle_audio.hitch_sound.playing)
+	assert(game.vehicle_audio.hitch_sound.get_parent() == trailer.hitch)
+	game.vehicle_audio.update(game, .1)
+	assert(not game.vehicle_audio.hitch_sound.playing)
+	var crossing: Vector3 = game.tram.crossing_centers()[0]
+	game.ambulance.global_transform = Transform3D(Basis.looking_at(Vector3.RIGHT), crossing)
+	trailer.reset()
+	game.ambulance.global_position.x += crossing.x - trailer.wheels[0].global_position.x - 4.05
+	trailer.reset()
+	var old_hitch := trailer.last_pose
+	var old_vehicle: Transform3D = game.ambulance.global_transform
+	game.ambulance.global_position.x += .12
+	trailer.advance()
+	assert(not game.vehicle_audio.cross_rails(game, old_vehicle, .02))
+	assert(game.vehicle_audio.cross_rails(game, old_vehicle, .02, old_hitch))
+	game.ambulance.global_transform = saved_pose
+	trailer.reset()
 	var behind := trailer.last_pose * trailer.local_bounds
 	var wall := AABB(behind.position - Vector3(.35, 0, 0), Vector3(.25, behind.size.y, behind.size.z))
 	var blockers: Array[AABB] = [wall]

@@ -249,6 +249,9 @@ var road_roll: AudioStreamPlayer
 var rail_contact: AudioStreamPlayer
 var crossing_centers: Array[Vector3] = []
 var rail_positions := {}
+var hitch_sound: AudioStreamPlayer3D
+var hitch_id := 0
+var hitch_angle := 0.0
 var rail_cooldown := 0.0
 var last_rail := INF
 var grass_roll: AudioStreamPlayer
@@ -412,6 +415,7 @@ func update(city: Node3D, delta: float) -> void:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	_update_wipers(city, driving)
+	_update_hitch(city, driving, delta)
 	_update_road_roll(city, contact_speed, delta)
 	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
@@ -562,13 +566,47 @@ func has_road_tyres(path: String, vehicle_id: int) -> bool:
 	var variant: String = ROAD_VARIANTS.get(vehicle_id, path.get_file().get_basename())
 	return variant not in TRACKED_MODELS
 
-func cross_rails(city: Node3D, previous: Transform3D, delta: float) -> bool:
+func _update_hitch(city: Node3D, driving: bool, delta: float) -> void:
+	var joint: Node3D = city.semitrailer.hitch if city.semitrailer else null
+	var id := joint.get_instance_id() if joint else 0
+	if id != hitch_id and is_instance_valid(hitch_sound):
+		hitch_sound.stop()
+		hitch_sound.queue_free()
+		hitch_sound = null
+	var angle := joint.rotation.y if joint else 0.0
+	var rate := absf(angle - hitch_angle) / delta if driving and id == hitch_id and delta > 0 else 0.0
+	hitch_id = id if driving else 0
+	hitch_angle = angle
+	if rate < .02:
+		if is_instance_valid(hitch_sound) and hitch_sound.playing:
+			hitch_sound.stop()
+		return
+	if not is_instance_valid(hitch_sound):
+		hitch_sound = AudioStreamPlayer3D.new()
+		hitch_sound.bus = &"Engines"
+		hitch_sound.stream = loop("res://audio/hitch_flex.wav")
+		joint.add_child(hitch_sound)
+	var strength := smoothstep(.02, .38, rate)
+	hitch_sound.volume_db = -23.0 + strength * 9.0
+	hitch_sound.pitch_scale = (.78 if city.vehicle_index == city.PETERBILD else 1.05) + strength * .12
+	if not hitch_sound.playing:
+		hitch_sound.play()
+
+
+func cross_rails(city: Node3D, previous: Transform3D, delta: float, previous_hitch := Transform3D.IDENTITY) -> bool:
 	rail_cooldown = maxf(0.0, rail_cooldown - delta)
-	if delta <= 0.0 or city.player_wheels.is_empty():
+	if delta <= 0.0 or city.player_wheels.is_empty() or absf(city.ambulance.global_position.y) > .4:
 		return false
-	var current: Transform3D = city.ambulance.global_transform
+	if _wheel_rail_contact(city, previous, city.ambulance.global_transform, city.player_wheels, delta):
+		return true
+	if city.semitrailer and previous_hitch != Transform3D.IDENTITY:
+		return _wheel_rail_contact(city, previous_hitch, city.semitrailer.hitch.global_transform, city.semitrailer.wheels, delta)
+	return false
+
+
+func _wheel_rail_contact(city: Node3D, previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float) -> bool:
 	var distance := current.origin.distance_to(previous.origin)
-	if distance < .45 * delta or distance > 12.0 or absf(current.origin.y) > .4:
+	if distance < .45 * delta or distance > 12.0:
 		return false
 	if crossing_centers.is_empty():
 		crossing_centers = city.tram.crossing_centers()
@@ -586,7 +624,7 @@ func cross_rails(city: Node3D, previous: Transform3D, delta: float) -> bool:
 			rail_positions[center] = positions
 		var inverse := current.affine_inverse()
 		var lateral := axis.cross(Vector3.UP)
-		for wheel: Node3D in city.player_wheels:
+		for wheel: Node3D in wheels:
 			if wheel.has_meta("equipment_wheel"):
 				continue
 			var end := wheel.global_position
