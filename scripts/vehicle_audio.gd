@@ -347,6 +347,7 @@ func _stop_road_brake() -> void:
 var street_sweeper_profile := profile("street_sweeper")
 var scooter_profile := profile("scooter")
 var combine_profile := profile("combine")
+var recovery_profile := profile("bargare")
 var warehouse_truck_profile := profile("warehouse_truck")
 var warehouse_forklift_profile := profile("warehouse_forklift")
 
@@ -463,6 +464,8 @@ func update(city: Node3D, delta: float) -> void:
 		delta, true, float(city.harvest_landmark.reaping))
 	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
+	if is_instance_valid(city.crash_tow_truck):
+		_special_motor(city.crash_tow_truck, recovery_profile, playing and delta > 0.0, delta)
 	if is_instance_valid(city.warehouse):
 		var truck: Node3D = city.warehouse.truck
 		var forklift: Node3D = city.warehouse.loader

@@ -72,7 +72,22 @@ func check_crash_tow() -> void:
 		"The towing camera must end the previous idle orbit")
 	var wheel: Node3D = game.crash_tow_wheels.front() if not game.crash_tow_wheels.is_empty() else null
 	var wheel_basis := wheel.basis if wheel else Basis.IDENTITY
+	game.vehicle_audio.update(game, .05)
+	assert(not game.crash_tow_truck.has_meta("special_motor_player"))
 	game._advance_crash_tow(.35)
+	game.vehicle_audio.update(game, .35)
+	var rescue_motor: AudioStreamPlayer3D = game.crash_tow_truck.get_meta("special_motor_player")
+	var profile: Dictionary = game.vehicle_audio.profile(game.VEHICLE_SCENES_ALL[game.RECOVERY], game.RECOVERY)
+	assert(rescue_motor.playing and rescue_motor.get_parent() == game.crash_tow_truck)
+	assert(rescue_motor.stream == game.vehicle_audio.loop(profile.engine))
+	game._toggle_pause()
+	assert(not rescue_motor.playing)
+	game._toggle_pause()
+	game._advance_crash_tow(.1)
+	game.vehicle_audio.update(game, .1)
+	assert(rescue_motor.playing)
+	game.vehicle_audio.update(game, .05)
+	assert(not rescue_motor.playing)
 	if not wheel or wheel.basis.is_equal_approx(wheel_basis):
 		printerr("The approaching tow truck must roll its wheels")
 		quit(1)
