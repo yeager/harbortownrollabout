@@ -3472,6 +3472,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if current_rotation != target_rotation:
 			knuckle.rotation = target_rotation
 			if vehicle_index == HARLY:
+				player_half_size.x = parked_sizes[HARLY].x if wheel_angle == 0.0 else MopedRider.cruiser_half_width(wheel_angle)
 				moped_pose.follow_grips()
 	_update_porsje_steering_links()
 	driving_controls.set_controls(steering, throttle > 0, brake_held, throttle < 0 and not brake_held)

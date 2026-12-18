@@ -105,3 +105,13 @@ func follow_grips() -> void:
 		_fit(arms[i*2], shoulder, elbow)
 		_fit(arms[i*2+1], elbow, hand)
 		hands[i].position = hand
+
+# Project the swept-back grip end and its rubber rim onto the lateral axis.
+# Dimensions relative to the Harly fork pivot in tools/build_harly.py.
+static func cruiser_half_width(angle: float) -> float:
+	const END := Vector2(.475, .520 - .230)
+	const GRIP_AXIS := Vector3(.475 - .340, .312 - .230, 1.029 - 1.035)
+	const RADIUS := .022
+	var across := Vector2(cos(angle), absf(sin(angle)))
+	var radial := GRIP_AXIS.normalized().cross(Vector3(across.x, across.y, 0)).length()
+	return END.dot(across) + RADIUS * radial
