@@ -121,6 +121,7 @@ var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
 var canopy_camera_bounds: Array[AABB] = []
+var grass_surfaces: Array[AABB] = []
 var timber_decks: Array[AABB] = []
 var pier_surfaces: Array[AABB] = []
 var pier_surface_grid: Dictionary[Vector2i, Array] = {}
@@ -330,6 +331,12 @@ const SNOW_STEPS := [
 	preload("res://audio/shoe_snow_2.wav"),
 	preload("res://audio/shoe_snow_3.wav"),
 	preload("res://audio/shoe_snow_4.wav"),
+]
+const GRASS_STEPS := [
+	preload("res://audio/shoe_grass_1.wav"),
+	preload("res://audio/shoe_grass_2.wav"),
+	preload("res://audio/shoe_grass_3.wav"),
+	preload("res://audio/shoe_grass_4.wav"),
 ]
 const TIMBER_STEPS := [
 	preload("res://audio/shoe_timber_1.wav"),
@@ -1696,6 +1703,8 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override == road_finish:
 			street_puddles.add_road(mesh)
+		elif mesh.material_override == soil_finish:
+			grass_surfaces.append(mesh.global_transform * mesh.get_aabb())
 		if mesh.material_override == sidewalk_finish or mesh.is_in_group("public_quay_pavement") or mesh.is_in_group("pedestrian_only_pavement"):
 			scooter_walk_surfaces.append(mesh.global_transform * mesh.get_aabb())
 	add_child(street_puddles)
@@ -22721,6 +22730,20 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 			for i in 2:
 				gait.reach_with_hand(i, carried_box.to_global(Vector3((-1 if i == 0 else 1)*(.19 if carried_box == courier_parcel else .24),.09,0)))
 
+func _grass_underfoot(point: Vector3) -> bool:
+	if shops.customer_is_indoors() or ferry_passenger or tram_mode != 0:
+		return false
+	for floor in sheltered_floors:
+		if floor.has_point(Vector2(point.x, point.z)):
+			return false
+	# Roads and paths are laid over the same ground mesh.
+	for grass in grass_surfaces:
+		if absf(point.y - grass.end.y) > .18 or not grass.has_point(Vector3(point.x, grass.get_center().y, point.z)):
+			continue
+		if absf(_foot_height(point.x, point.z) - grass.end.y) < .015:
+			return true
+	return false
+
 func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
 	var samples := SNOW_STEPS if snowy else DRY_STEPS
 	if not snowy and point.is_finite():
@@ -22728,6 +22751,8 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 			if absf(point.y - deck.end.y) < .24 and deck.has_point(Vector3(point.x, deck.get_center().y, point.z)):
 				samples = TIMBER_STEPS
 				break
+		if samples == DRY_STEPS and _grass_underfoot(point):
+			samples = GRASS_STEPS
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1
