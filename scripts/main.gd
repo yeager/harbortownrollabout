@@ -34836,6 +34836,10 @@ func _toggle_pause() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		horn.stop()
 		footstep.stop()
+		parcel_audio.stop()
+		bumper_impact.stop()
+		star_chime.stop()
+		cat_meow.stop()
 		_set_spreader_active(false)
 		_end_skid()
 		for item in traffic_data:
