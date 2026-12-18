@@ -115,8 +115,40 @@ func check() -> void:
 	game.start_button.pressed.emit()
 	balance = game.wallet
 	game._help_at_target()
+	game.sound_on = true
+	var audio = game.vehicle_audio
+	audio.update(game, 0.0)
+	var contacts: Array[String] = []
+	var moving := false
 	for frame in 620:
 		game._drive(1.0 / 60.0)
+		audio.update(game, 1.0 / 60.0)
+		moving = moving or audio.timber_pump.playing
+		if audio.timber_contact.playing:
+			contacts.append(audio.timber_contact.stream.resource_path.get_file())
+			audio.timber_contact.stop()
+	if not moving or audio.timber_pump.playing or contacts != ["log_grip.wav", "log_settle.wav"]:
+		printerr("Unexpected crane audio ", contacts)
+		quit(1)
+		return
+	game.timber_crane.advance(Vector4(1, 0, 0, 0), .1)
+	audio.update(game, .1)
+	if not audio.timber_pump.playing or audio.timber_contact.playing:
+		printerr("Manual slewing should run the pump without repeating the log impact")
+		quit(1)
+		return
+	game.paused = true
+	audio.update(game, 0.0)
+	if audio.timber_pump.playing:
+		printerr("Timber crane still audible during pause")
+		quit(1)
+		return
+	game.paused = false
+	audio.update(game, .1)
+	if audio.timber_pump.playing or audio.timber_contact.playing:
+		printerr("Stationary crane replayed a sound on resume")
+		quit(1)
+		return
 	if not game.timber_crane.loaded or not game.timber_loaded:
 		printerr("One press at the timber bay must load the log in gentle driving mode")
 		quit(1)

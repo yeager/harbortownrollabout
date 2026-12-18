@@ -235,6 +235,11 @@ var road_snow: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
+var timber_pump: AudioStreamPlayer
+var timber_contact: AudioStreamPlayer
+var timber_pose := Vector4.ZERO
+var timber_active := false
+var timber_holding := false
 var cab_door: AudioStreamPlayer
 var indicator_click: AudioStreamPlayer
 var air_brake_armed := false
@@ -381,6 +386,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
 	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
+	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
@@ -666,6 +672,35 @@ func play_hook_contact(city: Node3D, pickup: bool) -> void:
 		city.add_child(hook_contact)
 	hook_contact.pitch_scale = 1.0 if pickup else .82
 	hook_contact.play()
+
+func _update_timber(city: Node3D, enabled: bool, delta: float) -> void:
+	var crane = city.timber_crane
+	if not enabled or not crane or not crane.active:
+		if timber_active:
+			timber_pump.stop()
+			timber_contact.stop()
+			timber_active = false
+		return
+	if not is_instance_valid(timber_pump):
+		timber_pump = _make_road_contact_player(city, "Timber crane", "res://audio/excavator_hydraulics.wav")
+		timber_pump.bus = &"Engines"
+		timber_contact = AudioStreamPlayer.new()
+		timber_contact.bus = &"Engines"
+		city.add_child(timber_contact)
+	var pose := Vector4(crane.slew.rotation.y, crane.boom.rotation.x, crane.knuckle.rotation.x, crane.opening)
+	if timber_active and delta > 0.0:
+		var motion := clampf(pose.distance_to(timber_pose) / delta, 0.0, 1.0)
+		if motion > .001:
+			_set_road_contact_sound(timber_pump, .8 + .23 * motion, -20 + 6 * motion, delta)
+		elif timber_pump.playing:
+			timber_pump.stop()
+		if timber_holding != crane.holding:
+			timber_contact.stream = preload("res://audio/log_grip.wav") if crane.holding else preload("res://audio/log_settle.wav")
+			timber_contact.volume_db = -14 if crane.holding else -10
+			timber_contact.play()
+	timber_active = true
+	timber_pose = pose
+	timber_holding = crane.holding
 
 func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	var dumper: bool = enabled and city.vehicle_index == city.DUMPER

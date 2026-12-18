@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Timmerkranens hydraulik följer rörelsen. assisted_work_jobs verifierade ett grepp och ett träslag vid assisterad lastning samt manuell svängning, stillastående och paus. vehicle_audio godkänt i Godot NG.
 - [x] Hjullastaren delar skopljud med grävmaskinen och AX40 delar grusrassel med tippbilen. wheel_loader_gravel, articulated_dumper_gravel och tipper_delivery verifierade placering, synkronisering med grusflödet och återupptagen lossning i Godot NG.
 - [x] Grävmaskinens skopa får två positionsljud när grus tas upp och töms. excavator_gravel_job verifierade ljudval, paus och tyst tomskopa. Även bin_audio och tipper_delivery godkända i Godot NG.
 - [x] Sopbilens kärl låter olika för papper, plast och glas när lyften tippar. bin_audio verifierade ljudval, placering och paus före och efter ljudstart. refuse_route klarade återupptaget lyft från trottoaren, hämtning och betalning i Godot NG.
