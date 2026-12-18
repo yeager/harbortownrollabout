@@ -19,6 +19,7 @@
 - [x] Katten spinner i två sekunder vid återföreningen. cat_quest i Godot NG verifierar ljudkälla, åtta meters räckvidd, engångsuppspelning och grannens repliker på sju språk.
 - [x] cat_mix i Godot NG mäter svensk tackreplik och spinnande med övriga stadsljud avstängda. Efter höjning med 5 dB låg rösten 19,3 dB över spinnandet under två sekunder och mixens topp på −4 dBFS. Lyssningsprov kan sparas med -- --save-preview.
 - [x] Däcksteg vid ombordstigning på motorbåt och polisbåt, trästeg på båda bryggorna och tyst vid spärrad avstigning till havs. boat_steps och water_exit --harbor-only godkända i Godot NG.
+- [x] Boulebanans grusljud följer det snabbaste rullande klotet och metallklangen styrs av träffhastigheten. boule_rounds godkänt i Godot NG med tre bildfrekvenser och tre träffhastigheter.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

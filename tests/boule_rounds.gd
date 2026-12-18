@@ -240,5 +240,23 @@ func check_rounds() -> void:
 				printerr("Player ",i," did not return holding the ball")
 				quit(1)
 				return
+	assert(game.boule_impact.bus == &"Traffic and radio" and game.boule_clink.bus == game.boule_impact.bus)
+	var quiet_hit := 0.0
+	for speed in [.05, .3, 2.0]:
+		game.boule_grounded[0] = true
+		game.boule_grounded[1] = true
+		game.boules[0].position = game.BOULE_CENTRE
+		game.boules[1].position = game.BOULE_CENTRE + Vector3.RIGHT * .088
+		game.boule_velocity[0] = Vector3.RIGHT * speed
+		game.boule_velocity[1] = Vector3.ZERO
+		game.boule_clink.stop()
+		game.boule_impact.play()
+		game._roll_boules(.01)
+		assert(game.boule_clink.playing == (speed > .1))
+		assert(game.boule_impact.position.is_equal_approx(game.boules[1].position))
+		if speed == .3:
+			quiet_hit = game.boule_clink.volume_db
+		elif speed == 2.0:
+			assert(game.boule_clink.volume_db > quiet_hit + 8.0)
 	print("Three successive boule rounds started at zero and completed at different frame rates.")
 	game._finish_quit(false)

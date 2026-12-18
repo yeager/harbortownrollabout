@@ -22351,11 +22351,13 @@ func _update_lost_umbrella(delta: float) -> void:
 	_save_preferences()
 
 func _build_boule_court() -> void:
+	boule_impact.bus = &"Traffic and radio"
 	boule_impact.stream = preload("res://audio/boule_gravel.wav")
 	boule_impact.max_distance = 18
 	boule_impact.unit_size = 3
 	boule_impact.volume_db = -8
 	add_child(boule_impact)
+	boule_clink.bus = &"Traffic and radio"
 	boule_clink.stream = preload("res://audio/boule_steel.wav")
 	boule_clink.max_distance = 18
 	boule_clink.unit_size = 3
@@ -22685,7 +22687,15 @@ func _roll_boules(duration: float) -> void:
 				boule_velocity[j] += impulse
 				if approach > .10:
 					boule_clink.position = (boules[i].position+boules[j].position)*.5
+					boule_clink.volume_db = lerpf(-22.0, -8.0, smoothstep(.10, 1.8, approach))
 					boule_clink.play()
+	# The gravel sample includes the roll. Follow transferred momentum after a hit.
+	if boule_impact.playing:
+		var fastest := 0.0
+		for i in boules.size():
+			if boule_grounded[i] and boule_velocity[i].length_squared() > fastest:
+				fastest = boule_velocity[i].length_squared()
+				boule_impact.position = boules[i].position
 
 func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip: Vector3) -> void:
 	var neighbour: Dictionary = walker_data.back()
@@ -34803,7 +34813,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact, cat_purr]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact, cat_purr, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
