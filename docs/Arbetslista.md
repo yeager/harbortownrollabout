@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Sopbilens kärl låter olika för papper, plast och glas när lyften tippar. bin_audio verifierade ljudval, placering och paus före och efter ljudstart. refuse_route klarade återupptaget lyft från trottoaren, hämtning och betalning i Godot NG.
 - [x] Backvarnare även på stadsbuss, Peterbild och kranbil med arbetskorg. reverse_warning testade 27 fordon i Godot NG med backning, paus, simulerad blockering, återstart och stopp samt byte till personbil.
 - [x] Snöknarr för rullande däck, anpassat till hastighet, fordonsmassa och lokalt snötäcke. vehicle_audio verifierade snö, blandat underlag, barmark, stillastående och bandfordon. weather_transition och street_puddles godkända i Godot NG.
 - [x] Dörrljud vid lyckat insteg och ursteg, 3 dB lägre i hytten. road_vehicle_exit verifierade skilda ljud för polisbil och brandbil, tyst vid blockerad utgång och inget extra bildörrsljud för motorcyklar, åkgräsklippare eller buss. Även traffic_turn_indicators godkänt i Godot NG.

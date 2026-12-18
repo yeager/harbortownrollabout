@@ -1202,6 +1202,13 @@ var practice_hose := Node3D.new()
 var practice_spray := CPUParticles3D.new()
 var hose_seconds := 0.0
 var refuse_pump := AudioStreamPlayer3D.new()
+var refuse_contents := AudioStreamPlayer3D.new()
+var pending_refuse_audio: Array[AudioStreamPlayer3D] = []
+const BIN_SOUNDS := {
+	WasteStream.PAPER: preload("res://audio/bin_paper.wav"),
+	WasteStream.PLASTIC: preload("res://audio/bin_plastic.wav"),
+	WasteStream.GLASS: preload("res://audio/bin_glass.wav"),
+}
 var refuse_beacon: StandardMaterial3D
 var refuse_lift: Tween
 var curb_bay := Node3D.new()
@@ -4636,6 +4643,10 @@ func _empty_refuse_bin(bin: Node3D) -> void:
 	refuse_lift.tween_callback(refuse_pump.play)
 	var tip_angle := deg_to_rad(145.0)
 	refuse_lift.tween_method(move_comb,0.0,tip_angle,.55)
+	refuse_lift.tween_callback(func() -> void:
+		refuse_contents.stream = BIN_SOUNDS[bin.get_meta("waste_stream")]
+		refuse_contents.play()
+	)
 	refuse_lift.tween_interval(.18)
 	refuse_lift.tween_method(move_comb,tip_angle,0.0,.45)
 	refuse_lift.tween_property(bin,"global_position",centered,.20)
@@ -17260,6 +17271,10 @@ func _build_depot() -> void:
 	refuse_pump.volume_db = -8
 	refuse_pump.unit_size = 4
 	add_child(refuse_pump)
+	refuse_contents.bus = refuse_pump.bus
+	refuse_contents.unit_size = refuse_pump.unit_size
+	refuse_contents.volume_db = -11
+	refuse_pump.add_child(refuse_contents)
 	for i in 2 + suburban_villas.LOTS.size() * WasteStream.size():
 		var bin := Node3D.new()
 		add_child(bin)
@@ -17323,6 +17338,7 @@ func _build_depot() -> void:
 			_tube_between(bin, Vector3(hinge_x - .060, .953, .302),
 				Vector3(hinge_x + .060, .953, .302), .012, hinge_steel)
 		_add_recycling_labels(bin,stream)
+		bin.set_meta("waste_stream", stream)
 		var wheel_rubber := _material(Color("#242a29"), .92)
 		var hub_plastic := _material(Color("#4e5859"), .64)
 		var axle_steel := _material(Color("#7a8180"), .42)
@@ -34573,7 +34589,19 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-		refuse_pump.stream_paused = paused
+		for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents]:
+			# A 3D sound queued before its first physics tick cannot yet be paused.
+			if paused and source.playing:
+				source.stream_paused = true
+				if not source.stream_paused:
+					source.stop()
+					pending_refuse_audio.append(source)
+			elif not paused:
+				if source in pending_refuse_audio:
+					pending_refuse_audio.erase(source)
+					source.play()
+				else:
+					source.stream_paused = false
 	if not paused:
 		_require_centered_sticks()
 	if boule_guest_turn and boule_throw_length < 0:
