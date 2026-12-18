@@ -807,6 +807,7 @@ var casualty_wheels: Array[Node3D] = []
 var lost_wheel: Node3D
 var bonnet_smoke := CPUParticles3D.new()
 var crash_smoke: CPUParticles3D
+var parcel_audio := AudioStreamPlayer.new()
 var bumper_impact := AudioStreamPlayer.new()
 var crash_tow_left := 0.0
 var crash_tow_truck: Node3D
@@ -5389,6 +5390,9 @@ func _help_at_target(ice_choice := -1) -> void:
 			if selected_ice.size() < wanted.size():
 				return
 			ice_order.hide()
+		if _vehicle_tasks() == DELIVERY_TASKS:
+			parcel_audio.stream = preload("res://audio/parcel_load.wav") if mission_index == 0 else preload("res://audio/parcel_drop.wav")
+			parcel_audio.play()
 		if vehicle_index == REFUSE and mission_index < 2:
 			_empty_refuse_bin(refuse_bins[mission_index])
 		mission_index += 1
@@ -29743,6 +29747,9 @@ func _build_target_marker() -> void:
 	bumper_impact.bus = &"Traffic and radio"
 	bumper_impact.stream = preload("res://audio/bumper_impact.wav")
 	add_child(bumper_impact)
+	parcel_audio.bus = &"Traffic and radio"
+	parcel_audio.volume_db = -10.0
+	add_child(parcel_audio)
 	crash_smoke.emitting = false
 	workshop_wheel = _rig_wheels(workshop_car)[0]
 	wheel_rest = workshop_wheel.position

@@ -15,6 +15,7 @@
 - [x] Skyltar och stolpar har olika träffljud med nedslag efter 0,32 s. road_damage_resume verifierade ljudkälla, tyst återläsning och utebliven upprepning. fire_engine_bmw_contact godkänt i Godot NG.
 - [x] Krockar som utlöser bärgning har en kort smäll före röstsamtalet. crash_tow verifierade hastighet, tysta småstötar, avstängda krockar och återläsning. fire_engine_bmw_contact godkänt i Godot NG.
 - [x] Bärgaren som hämtar spelaren efter en krock har rumsligt motorljud under färd. Stopp, paus, återstart och motorval verifierade i Godot NG med crash_tow, special_vehicle_audio och vehicle_audio.
+- [x] Paketuppdrag har två kartongdunsar vid lastning och en per avlämning. parcel_vehicle_missions godkänt för 32 fordon i Godot NG inklusive kontroll av att separat trailerfrakt saknar paketljud.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

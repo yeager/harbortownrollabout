@@ -225,7 +225,13 @@ func check() -> void:
 				return
 			game.ambulance.position = destination
 			game.speed = 0.0
+			game.parcel_audio.stop()
 			game._update_arrival(game.HELP_DURATION + .05)
+			if game._vehicle_tasks() == game.DELIVERY_TASKS:
+				assert(game.parcel_audio.playing)
+				assert(game.parcel_audio.stream.resource_path == ("res://audio/parcel_load.wav" if leg == 0 else "res://audio/parcel_drop.wav"))
+			else:
+				assert(not game.parcel_audio.playing)
 			if game.mission_index != leg + 1 or game.wallet != before + 10 * (leg + 1):
 				printerr("Parking at the marker did not complete the leg for ", game.VEHICLE_NAMES_ALL[vehicle])
 				quit(1)
