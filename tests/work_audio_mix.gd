@@ -4,6 +4,10 @@ extends SceneTree
 
 class Fixture extends Node3D:
 	const Game = preload("res://scripts/main.gd")
+	const DUMPER = Game.DUMPER
+	const SWEEPER = Game.SWEEPER
+	const ROAD_MILL = Game.ROAD_MILL
+	const ROAD_MARKER = Game.ROAD_MARKER
 	const BUS = Game.BUS
 	const BUS_DOOR_CYCLE = Game.BUS_DOOR_CYCLE
 	const BUS_DOOR_SWING_TIME = Game.BUS_DOOR_SWING_TIME
@@ -16,6 +20,12 @@ class Fixture extends Node3D:
 	var vehicle_index := BUS
 	var bus_door_time := 0.0
 	var recovery_pull_elapsed := 0.0
+	var mill_discharge := Timer.new()
+	var road_marker_spray := MeshInstance3D.new()
+	var player_sweeper_brushes := [Node3D.new()]
+	var practice_hose := Node3D.new()
+	var practice_spray := CPUParticles3D.new()
+	var hose_seconds := 0.0
 	var vacuum_elapsed := 0.0
 	var tipper_bed := Node3D.new()
 	var tipper_falling_gravel := CPUParticles3D.new()
@@ -123,6 +133,35 @@ func run() -> void:
 			valid = false
 		await measure("Puddle at %.0f m/s" % speed, 1.15)
 		water.drive(end, end, wheels, 1.15)
+	await drain_tail()
+	city.add_child(city.mill_discharge)
+	city.add_child(city.road_marker_spray)
+	city.add_child(city.player_sweeper_brushes[0])
+	city.mill_discharge.start(3.0)
+	for id in [city.SWEEPER, city.ROAD_MILL, city.ROAD_MARKER]:
+		city.vehicle_index = id
+		audio._update_roadwork(city, true, 2.0, .016)
+		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4)
+		audio._update_roadwork(city, false, 0.0, .016)
+		await drain_tail()
+		await measure("Tool off", .2, true)
+	var camera := Camera3D.new()
+	city.add_child(camera)
+	camera.make_current()
+	city.add_child(city.practice_hose)
+	city.practice_hose.add_child(city.practice_spray)
+	city.practice_spray.position = Vector3(2, 0, -6)
+	city.practice_spray.emitting = true
+	audio._update_fire_hose(city, true)
+	await measure("Fire hose", 1.0)
+	audio._update_fire_hose(city, false)
+	await drain_tail()
+	await measure("Hose paused", .25, true)
+	city.hose_seconds = 1.0
+	audio._update_fire_hose(city, true)
+	await measure("Resumed jet", 1.5)
+	await drain_tail()
+	await measure("Valve closed", .25, true)
 	AudioServer.remove_bus_effect(0, slot)
 	if capture.get_discarded_frames() > 0:
 		valid = false

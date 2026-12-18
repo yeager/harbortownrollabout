@@ -80,7 +80,11 @@ func check_routes() -> void:
 					printerr("Returning to the marker must allow the hose test to continue")
 					quit(1)
 					return
+				game.vehicle_audio.update(game, .016)
+				assert(game.vehicle_audio.fire_hose.playing)
 				game._update_arrival(1.5)
+				game.vehicle_audio.update(game, .016)
+				assert(not game.vehicle_audio.fire_hose.playing)
 			if game.wallet != balance + 10 * (step + 1) or game.delivery_points != points + 10 * (step + 1):
 				printerr("Incorrect reward after restart for vehicle ", vehicle, " step ", step)
 				quit(1)

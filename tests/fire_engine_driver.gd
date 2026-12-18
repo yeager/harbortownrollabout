@@ -187,8 +187,20 @@ func check_driver() -> void:
 		if step == 2:
 			var before_hose: int = game.wallet
 			game._update_arrival(1.0)
+			game.vehicle_audio.update(game, .016)
+			var jet: AudioStreamPlayer3D = game.vehicle_audio.fire_hose
+			assert(jet.playing and jet.global_position.is_equal_approx(game.practice_spray.global_position))
+			assert(is_equal_approx(jet.stream.get_length(), 2.5))
+			game.paused = true
+			game.vehicle_audio.update(game, .016)
+			assert(not jet.playing)
+			game.paused = false
+			game.vehicle_audio.update(game, .016)
+			assert(jet.playing)
 			truck.position += Vector3.RIGHT * 7.0
 			game._update_arrival(.1)
+			game.vehicle_audio.update(game, .016)
+			assert(not jet.playing)
 			if game.practice_hose.visible or game.hose_seconds != 0.0 or game.mission_index != 2 \
 					or game.wallet != before_hose or not game.status_label.visible or game.status_label.text != "Stop at the marina marker and restart the hose test.":
 				printerr("Interrupted hose test did not explain how to resume")
@@ -196,7 +208,11 @@ func check_driver() -> void:
 				return
 			truck.position = game._mission_destination()
 			game._help_at_target()
+			game.vehicle_audio.update(game, .016)
+			assert(jet.playing)
 			game._update_arrival(2.5)
+			game.vehicle_audio.update(game, .016)
+			assert(not jet.playing)
 	if game.mode != "complete" or not game.fire_bay_button.is_visible_in_tree():
 		printerr("Completing the fire task did not offer a return to bay 711")
 		quit(1)

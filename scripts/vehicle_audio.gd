@@ -227,6 +227,7 @@ var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
 var hook_contact: AudioStreamPlayer
+var fire_hose: AudioStreamPlayer3D
 var vacuum_cycle: AudioStreamPlayer
 var brush_audio: AudioStreamPlayer
 var patrol_brush_audio: AudioStreamPlayer3D
@@ -398,6 +399,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_concrete(city, enabled, delta)
 	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
+	_update_fire_hose(city, playing and vehicle_id == 2)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_roadwork(city, enabled, contact_speed, delta)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
@@ -787,6 +789,24 @@ func _prepare_gravel_flow(city: Node3D) -> void:
 func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
 	_prepare_gravel_flow(city)
 	_set_road_contact_sound(tipper_gravel, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
+
+func _update_fire_hose(city: Node3D, enabled: bool) -> void:
+	if not enabled or not city.practice_hose.visible or not city.practice_spray.emitting:
+		if is_instance_valid(fire_hose) and fire_hose.playing:
+			fire_hose.stop()
+		return
+	if not is_instance_valid(fire_hose):
+		fire_hose = AudioStreamPlayer3D.new()
+		fire_hose.name = "Fire hose jet"
+		fire_hose.bus = &"Traffic and radio"
+		fire_hose.unit_size = 8.0
+		fire_hose.max_distance = 42.0
+		fire_hose.volume_db = -10.0
+		fire_hose.max_db = -6.0
+		fire_hose.stream = load("res://audio/fire_hose.wav")
+		city.practice_spray.add_child(fire_hose)
+	if not fire_hose.playing and city.hose_seconds < fire_hose.stream.get_length():
+		fire_hose.play(city.hose_seconds)
 
 func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 	if not enabled or city.vacuum_elapsed <= 0.0:
