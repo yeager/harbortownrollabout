@@ -1381,6 +1381,16 @@ var red_light_meshes: Array[MeshInstance3D] = []
 var player_roof_spills: Array[OmniLight3D] = []
 var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 var tree_count := 0
+var bird_perches := PackedVector3Array()
+var bird_rng := RandomNumberGenerator.new()
+var bird_delay := 3.0
+var bird_take := 0
+var songbird: AudioStreamPlayer3D
+const BIRD_CALLS := [
+	preload("res://audio/songbird_0.wav"),
+	preload("res://audio/songbird_1.wav"),
+	preload("res://audio/songbird_2.wav"),
+]
 var traffic_data: Array[Dictionary] = []
 var culled_traffic_models: Dictionary[Node3D, bool] = {}
 const SETTINGS_PATH := L10n.SETTINGS_PATH
@@ -2239,6 +2249,7 @@ func _process(delta: float) -> void:
 				break
 	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered)
 	_update_quay_water(delta, indoors)
+	_update_tree_audio(delta, rain_sheltered)
 	if update_phase_probe != null:
 		update_phase_probe.mark("shops_shelter")
 	_update_camera_height_input(delta)
@@ -5352,6 +5363,40 @@ func _build_stars() -> void:
 		star.position = Vector3(site.x, _surface_height(site.x, site.y) + 1.35, site.y)
 		add_child(star)
 		star_markers[id] = star
+
+func _update_tree_audio(delta: float, sheltered: bool) -> void:
+	if sheltered or paused or mode != "playing" or last_night >= .45 or weather.season == 4 or weather.intensity.x > .55:
+		if is_instance_valid(songbird) and songbird.playing:
+			songbird.stop()
+		bird_delay = 3.0
+		return
+	bird_delay -= delta
+	if bird_delay > 0.0:
+		return
+	bird_delay = 2.0
+	var listener := _player_actor().global_position
+	var source := Vector3.INF
+	var nearby := 0
+	for crown in bird_perches:
+		if listener.distance_squared_to(crown) < 225.0:
+			nearby += 1
+			if bird_rng.randi_range(1, nearby) == 1:
+				source = crown
+	if nearby == 0:
+		return
+	if not is_instance_valid(songbird):
+		songbird = AudioStreamPlayer3D.new()
+		songbird.bus = &"Traffic and radio"
+		songbird.unit_size = 5.0
+		songbird.max_distance = 30.0
+		add_child(songbird)
+	bird_delay = bird_rng.randf_range(6.0, 15.0) * (2.0 if weather.season == 3 else 1.0)
+	bird_take = (bird_take + bird_rng.randi_range(1, 2)) % 3
+	songbird.stream = BIRD_CALLS[bird_take]
+	songbird.global_position = source
+	songbird.volume_db = (-21.0 if walker.visible else -31.0) - weather.intensity.x * 12.0
+	songbird.pitch_scale = bird_rng.randf_range(.91, 1.08)
+	songbird.play()
 
 func _update_quay_water(delta: float, indoors: bool) -> void:
 	if mode != "playing" or paused or indoors or tram_mode != 0:
@@ -15367,6 +15412,7 @@ func _make_tree(pos: Vector3, scale_factor: float, species := "", planting_heigh
 	tree.position = pos
 	var ground_height := _surface_height(pos.x, pos.z) if is_nan(planting_height) else planting_height
 	tree.position.y = ground_height - 0.015
+	bird_perches.append(tree.position + Vector3.UP * 3.5 * scale_factor)
 	tree.rotation.y = fmod(tree_count * 2.4, TAU)
 	# Vary between narrow and broad spruce crowns at stable planting positions.
 	# Scale the complete tree so its branches, collision radius and distance card agree.
