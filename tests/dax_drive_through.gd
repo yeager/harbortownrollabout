@@ -46,6 +46,8 @@ func press_gamepad_accept() -> void:
 		Input.flush_buffered_events()
 
 func check_order(game) -> bool:
+	var cue: AudioStreamPlayer = game.shops.till_sound
+	cue.stop()
 	var dax = game.dax
 	root.gui_release_focus()
 	game.speed = 0.0
@@ -56,16 +58,22 @@ func check_order(game) -> bool:
 	game.ambulance.global_position = dax.to_global(dax.ORDER)
 	game.speed = 1.0
 	press_gamepad_accept()
-	if dax.order_pending:
+	if dax.order_pending or cue.playing:
 		return false
 	game.speed = 0.0
 	press_gamepad_accept()
+	if not cue.playing or cue.stream.resource_path != "res://audio/dax_order.wav":
+		return false
+	cue.stop()
 	if not dax.order_pending or game.wallet != 0:
 		return false
-	if game._serve_dax() or not dax.pickup_bag.visible or dax.order_indicator.emission != dax.ORDER_SENT:
+	if game._serve_dax() or cue.playing or not dax.pickup_bag.visible or dax.order_indicator.emission != dax.ORDER_SENT:
 		return false
 	game.ambulance.global_position = dax.to_global(dax.PICKUP)
 	press_gamepad_accept()
+	if not cue.playing or cue.stream.resource_path != "res://audio/shop_shortfall.wav":
+		return false
+	cue.stop()
 	if not dax.order_pending or not dax.pickup_bag.visible or game.wallet != 0 or game.purchases.has("Dax burger"):
 		return false
 	var price_hint := tr("Dax burger costs %d coins") % dax.PRICE
@@ -73,6 +81,9 @@ func check_order(game) -> bool:
 		return false
 	game.wallet = dax.PRICE
 	press_gamepad_accept()
+	if not cue.playing or cue.stream.resource_path != "res://audio/till.wav":
+		return false
+	cue.stop()
 	if dax.order_pending or game.wallet != 0 or game.purchases.get("Dax burger", 0) != 1:
 		return false
 	if game._serve_dax() or dax.pickup_bag.visible or dax.order_indicator.emission != dax.ORDER_READY:
@@ -89,6 +100,7 @@ func check_order(game) -> bool:
 func check_touch_order(game) -> bool:
 	var dax = game.dax
 	var button: Button = game.dax_button
+	var cue: AudioStreamPlayer = game.shops.till_sound
 	game.wallet = 0
 	game.ambulance.global_position = dax.to_global(dax.ORDER)
 	game.speed = 1.0
@@ -100,18 +112,23 @@ func check_touch_order(game) -> bool:
 	if not button.is_visible_in_tree() or button.disabled:
 		return false
 	button.pressed.emit()
+	if not cue.playing or cue.stream.resource_path != "res://audio/dax_order.wav":
+		return false
+	cue.stop()
 	if not dax.order_pending or game.wallet != 0 or button.is_visible_in_tree():
 		return false
 	game.ambulance.global_position = dax.to_global(dax.PICKUP)
 	game._refresh_status()
 	var price_hint: String = game.tr("Dax burger costs %d coins") % dax.PRICE
-	if not button.is_visible_in_tree() or not button.disabled or button.text != price_hint:
+	if cue.playing or not button.is_visible_in_tree() or not button.disabled or button.text != price_hint:
 		return false
 	game.wallet = dax.PRICE
 	game._refresh_status()
 	if button.disabled:
 		return false
 	button.pressed.emit()
+	if not cue.playing or cue.stream.resource_path != "res://audio/till.wav":
+		return false
 	return not dax.order_pending and not button.is_visible_in_tree() and game.wallet == 0 \
 		and not dax.pickup_bag.visible and game.purchases.get("Dax burger", 0) == 1
 

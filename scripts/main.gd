@@ -36721,16 +36721,19 @@ func _serve_dax() -> bool:
 		return false
 	if not dax.order_pending:
 		dax.order_pending = true
+		shops.play_order_received()
 		message = "Order received. Drive to the pickup window."
 	elif wallet >= dax.PRICE:
 		dax.order_pending = false
 		wallet -= dax.PRICE
 		purchases["Dax burger"] = int(purchases.get("Dax burger", 0)) + 1
 		message = "Dax burger picked up."
+		shops.play_payment()
 		_save_checkpoint()
 		_refresh_ui()
 	else:
 		message = tr("Dax burger costs %d coins") % dax.PRICE
+		shops.play_shortfall()
 	message_timer = 4.0
 	_refresh_status()
 	return true

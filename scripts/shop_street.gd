@@ -459,6 +459,15 @@ func rebuild_menu() -> void:
 		if replacement and replacement.is_visible_in_tree():
 			replacement.grab_focus()
 
+func play_order_received() -> void:
+	_feedback(preload("res://audio/dax_order.wav"), -17.0)
+
+func play_payment() -> void:
+	_feedback(TILL, -10.0)
+
+func play_shortfall() -> void:
+	_feedback(SHORTFALL, -17.0)
+
 func _feedback(sample: AudioStream, gain: float) -> void:
 	till_sound.stream = sample
 	till_sound.volume_db = gain
@@ -565,7 +574,7 @@ func purchase(shop: int, item: int) -> void:
 		return
 	var cost := _purchase_cost(shop,item)
 	if game.wallet<cost:
-		_feedback(SHORTFALL, -17.0)
+		play_shortfall()
 		receipt_kind = ReceiptKind.SHORTFALL
 		receipt_amount = cost-game.wallet
 		_refresh_receipt()
@@ -583,7 +592,7 @@ func purchase(shop: int, item: int) -> void:
 		bag_display.show()
 	if shop == 6:
 		_serve_grill_order(item)
-	_feedback(TILL, -10.0)
+	play_payment()
 	game.purchases[product]=int(game.purchases.get(product,0))+1
 	if shop == 5 and item in [0,1]:
 		game.boutique_jacket = product
