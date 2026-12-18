@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Fyra trästeg på 13 brygg- och terrassytor (tools/build_footstep_audio.py). Godot NG tests/timber_steps.gd registrerade sex trästeg per figur på flytbryggan och kontrollerade granit, höjd och snö. weather_transition, jumps och player_gait passerade. Manuell lyssning återstår.
 - [x] Kluckande vatten vid kanalen och södra bassängen (tools/make_quay_water.py, NumPy). Godot NG tests/quay_audio.gd kontrollerade avstånd, 11 dB dämpning i bil, inomhusläge, spårvagnsläge och paus. Manuell lyssning återstår.
 - [x] Stadsmix i regn med motor, trafik, radio och hjulplask. Godot NG tests/rain_drive_mix.gd -- --save-preview gav 155648 stereorutor utan bortfall, RMS −26,84 och topp −5,73 dBFS före och efter limiter vid en körning med plask kring 43 km/h. tests/work_audio_mix.gd passerade med gemensam WAV-export. Manuell lyssning återstår.
 - [x] Mät isolerade ljudeffekter efter masterkanalens limiter med tests/work_audio_mix.gd -- --save-preview (user://work-audio.wav). Godot NG registrerade tio ljudprov och tystnad vid öppna bussdörrar, stoppad vinsch och avslutad pump. Plask vid 4 respektive 17 m/s gav −34,3 och −23,6 dBFS RMS. Se stadsmixprovet ovan. Manuell lyssning återstår.

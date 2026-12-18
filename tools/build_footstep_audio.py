@@ -1,4 +1,4 @@
-"""Generate short sneaker contacts for pavement and packed snow."""
+"""Generate short sneaker contacts for pavement, timber and packed snow."""
 
 import math
 from pathlib import Path
@@ -32,7 +32,16 @@ def render(surface, take):
         heel = contact(time, .046 if snow else .023, .003)
         toe = contact(time - toe_delay, .047 if snow else .027, .009)
         body = math.sin(math.tau * heel_frequency * time) * heel * (.11 if snow else .21)
-        if snow:
+        if surface == "timber":
+            # Board resonance after the heel strike, followed by a softer toe tap.
+            body = 0.0
+            for age, gain in [(time, 1.0), (time-toe_delay, .47)]:
+                if age >= 0:
+                    phase = math.tau * heel_frequency * age
+                    body += gain * (.29*math.sin(1.43*phase) + .16*math.sin(3.21*phase)
+                                    + .08*math.sin(6.52*phase)) * contact(age, .041, .001)
+            texture = (.2*mid + .07*noise) * (heel + .55*toe)
+        elif snow:
             compression = .64 * low + .29 * (mid - low)
             grains = (noise - mid) * (.19 if rng.random() < .16 else .045)
             texture = (compression + grains) * (heel + .79 * toe)
@@ -45,7 +54,7 @@ def render(surface, take):
     return struct.pack(f"<{len(samples)}h", *(round(sample * scale * 32767) for sample in samples))
 
 
-for surface in ("pavement", "snow"):
+for surface in ("pavement", "snow", "timber"):
     for take in range(1, 5):
         with wave.open(str(OUTPUT / f"shoe_{surface}_{take}.wav"), "wb") as audio:
             audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))

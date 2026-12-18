@@ -121,6 +121,7 @@ var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
 var canopy_camera_bounds: Array[AABB] = []
+var timber_decks: Array[AABB] = []
 var pier_surfaces: Array[AABB] = []
 var pier_surface_grid: Dictionary[Vector2i, Array] = {}
 var indexed_pier_count := -1
@@ -329,6 +330,12 @@ const SNOW_STEPS := [
 	preload("res://audio/shoe_snow_2.wav"),
 	preload("res://audio/shoe_snow_3.wav"),
 	preload("res://audio/shoe_snow_4.wav"),
+]
+const TIMBER_STEPS := [
+	preload("res://audio/shoe_timber_1.wav"),
+	preload("res://audio/shoe_timber_2.wav"),
+	preload("res://audio/shoe_timber_3.wav"),
+	preload("res://audio/shoe_timber_4.wav"),
 ]
 var footstep_random := RandomNumberGenerator.new()
 var last_footstep := -1
@@ -11456,7 +11463,10 @@ func _deck_material(color: Color, boards_along_z := false) -> ShaderMaterial:
 
 func _pier_section(label: String, size: Vector3, center: Vector3, color: Color, finish: Material) -> void:
 	_make_box(label,size,center,color).material_override = finish
-	pier_surfaces.append(AABB(center-size*.5,size))
+	var section := AABB(center-size*.5,size)
+	pier_surfaces.append(section)
+	if finish is ShaderMaterial and finish.shader == preload("res://environment/deck_planks.gdshader"):
+		timber_decks.append(section)
 
 func _pier_height(x: float,z: float) -> float:
 	if indexed_pier_count == pier_surfaces.size():
@@ -18898,7 +18908,7 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if _snow_underfoot(shoe.global_position):
 				_stamp_snow_step(shoe, i == 0)
 				landed_in_snow = true
-		_play_footstep(landed_in_snow, 1.0, true)
+		_play_footstep(landed_in_snow, 1.0, true, walker.global_position)
 	_update_entry_button()
 
 func _build_boule_choices() -> void:
@@ -22706,13 +22716,18 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 			if snowy:
 				_stamp_snow_step(shoe, gait.phase < .5)
 			var impact := smoothstep(Gait.WALK_SPEED, Gait.RUN_SPEED, absf(distance) / maxf(delta, .00001))
-			_play_footstep(snowy, impact)
+			_play_footstep(snowy, impact, false, shoe.global_position)
 		if carried_box:
 			for i in 2:
 				gait.reach_with_hand(i, carried_box.to_global(Vector3((-1 if i == 0 else 1)*(.19 if carried_box == courier_parcel else .24),.09,0)))
 
-func _play_footstep(snowy: bool, impact: float, landing := false) -> void:
+func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
 	var samples := SNOW_STEPS if snowy else DRY_STEPS
+	if not snowy and point.is_finite():
+		for deck in timber_decks:
+			if absf(point.y - deck.end.y) < .24 and deck.has_point(Vector3(point.x, deck.get_center().y, point.z)):
+				samples = TIMBER_STEPS
+				break
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1
