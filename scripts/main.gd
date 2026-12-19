@@ -5367,6 +5367,7 @@ func _help_at_target(ice_choice := -1) -> void:
 		var receiving := absf(ambulance.position.x - mill.x) < .85 and absf(ambulance.position.z - mill.z) < 1.4
 		if timber_crane.loaded and not timber_crane.active and _forklift_controls_available() and receiving and absf(speed) < .12 and absf(ambulance.basis.z.z) > .94:
 			timber_delivered = true
+			vehicle_audio.play_timber_delivery(self, timber_crane.stock.global_position)
 			timber_crane.finish_delivery()
 			_sync_parked_timber_load()
 			_finish_road_work("Timber delivered to the sawmill.",20)

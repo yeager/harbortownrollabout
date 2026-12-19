@@ -155,7 +155,10 @@ func check() -> void:
 		game._drive(1.0 / 60.0)
 		audio.update(game, 1.0 / 60.0)
 		moving = moving or audio.timber_pump.playing
+		if audio.timber_pump.playing:
+			assert(audio.timber_pump.global_position.is_equal_approx(game.timber_crane.ram.global_position))
 		if audio.timber_contact.playing:
+			assert(audio.timber_contact.global_position.is_equal_approx(game.timber_crane.stock.global_position))
 			contacts.append(audio.timber_contact.stream.resource_path.get_file())
 			audio.timber_contact.stop()
 	if not moving or audio.timber_pump.playing or contacts != ["log_grip.wav", "log_settle.wav"]:
@@ -218,8 +221,14 @@ func check() -> void:
 			return
 		game.ambulance.position = sawmill
 		game.ambulance.rotation.y = 0.0
+	var unloading_at: Vector3 = game.timber_crane.stock.global_position
 	game._help_at_target()
+	audio.update(game, .016)
+	assert(audio.timber_contact.playing and audio.timber_contact.stream == preload("res://audio/log_unload.wav"))
+	assert(audio.timber_contact.global_position.is_equal_approx(unloading_at))
+	audio.timber_contact.stop()
 	game._help_at_target()
+	assert(not audio.timber_contact.playing)
 	if not game.timber_delivered or game._vehicle_payload() != 0.0 or game.wallet != balance + 20:
 		printerr("Timber handover must unload and pay once")
 		quit(1)

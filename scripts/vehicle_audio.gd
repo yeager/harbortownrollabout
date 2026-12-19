@@ -288,8 +288,8 @@ var boom_hydraulics: AudioStreamPlayer3D
 var concrete_flow: AudioStreamPlayer3D
 var boom_pose := Vector2.ZERO
 var boom_trim := Vector4.ZERO
-var timber_pump: AudioStreamPlayer
-var timber_contact: AudioStreamPlayer
+var timber_pump: AudioStreamPlayer3D
+var timber_contact: AudioStreamPlayer3D
 var timber_pose := Vector4.ZERO
 var timber_active := false
 var timber_holding := false
@@ -1421,28 +1421,47 @@ func _update_concrete(city: Node3D, enabled: bool, delta: float) -> void:
 	elif is_instance_valid(concrete_flow) and concrete_flow.playing:
 		concrete_flow.stop()
 
+func _prepare_timber_contact(city: Node3D) -> void:
+	if not is_instance_valid(timber_contact):
+		timber_contact = AudioStreamPlayer3D.new()
+		timber_contact.name = "Log contact"
+		timber_contact.bus = &"Engines"
+		timber_contact.unit_size = 7.0
+		timber_contact.max_distance = 36.0
+		timber_contact.max_db = -7.0
+		city.add_child(timber_contact)
+
+func play_timber_delivery(city: Node3D, at: Vector3) -> void:
+	if not city.sound_on or city.paused or city.mode != "playing":
+		return
+	_prepare_timber_contact(city)
+	timber_contact.global_position = at
+	timber_contact.stream = preload("res://audio/log_unload.wav")
+	timber_contact.volume_db = -11.0
+	timber_contact.play()
+
 func _update_timber(city: Node3D, enabled: bool, delta: float) -> void:
 	var crane = city.timber_crane
 	if not enabled or not crane or not crane.active:
 		if timber_active:
 			timber_pump.stop()
-			timber_contact.stop()
 			timber_active = false
+		# Delivery happens with the crane stowed.
+		if not enabled and timber_contact and timber_contact.playing:
+			timber_contact.stop()
 		return
 	if not is_instance_valid(timber_pump):
-		timber_pump = _make_road_contact_player(city, "Timber crane", "res://audio/excavator_hydraulics.wav")
-		timber_pump.bus = &"Engines"
-		timber_contact = AudioStreamPlayer.new()
-		timber_contact.bus = &"Engines"
-		city.add_child(timber_contact)
+		timber_pump = _equipment_source(city, "Timber crane", "res://audio/excavator_hydraulics.wav")
+		_prepare_timber_contact(city)
 	var pose := Vector4(crane.slew.rotation.y, crane.boom.rotation.x, crane.knuckle.rotation.x, crane.opening)
 	if timber_active and delta > 0.0:
 		var motion := clampf(pose.distance_to(timber_pose) / delta, 0.0, 1.0)
 		if motion > .001:
-			_set_road_contact_sound(timber_pump, .8 + .23 * motion, -20 + 6 * motion, delta)
+			_play_equipment_source(timber_pump, crane.ram.global_position, .8 + .23 * motion, -20 + 6 * motion, delta)
 		elif timber_pump.playing:
 			timber_pump.stop()
 		if timber_holding != crane.holding:
+			timber_contact.global_position = crane.stock.global_position
 			timber_contact.stream = preload("res://audio/log_grip.wav") if crane.holding else preload("res://audio/log_settle.wav")
 			timber_contact.volume_db = -14 if crane.holding else -10
 			timber_contact.play()

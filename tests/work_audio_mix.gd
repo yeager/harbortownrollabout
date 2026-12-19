@@ -18,6 +18,7 @@ class Fixture extends Node3D:
 	const PUMP_TRUCK = Game.PUMP_TRUCK
 	const MIXER_TRUCK = Game.MIXER_TRUCK
 	var pump_boom
+	var timber_crane
 	var concrete_plant := {"concrete_stream": Node3D.new()}
 	var concrete_unload_elapsed := 0.0
 	var mission_index := 0
@@ -128,6 +129,13 @@ func run() -> void:
 		await measure("Electric parked " + model, .25, true)
 	audio.ring_bus_bell(city)
 	await measure("Stop bell", 1.0)
+	audio.play_timber_delivery(city, Vector3(-4, 1, 0))
+	audio._update_timber(city, true, .016)
+	await measure("Timber unloading", 1.5, false, -1)
+	await measure("Timber unloaded", .25, true)
+	audio.play_timber_delivery(city, Vector3(4, 1, 0))
+	audio._update_timber(city, false, .016)
+	await measure("Timber muted", .25, true)
 	for z in [-4, 0, 4]:
 		for side in [-1, 1]:
 			var hinge := Node3D.new()
