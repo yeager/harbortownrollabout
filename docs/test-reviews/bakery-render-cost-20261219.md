@@ -137,3 +137,5 @@ With that test-lifecycle change, fresh native Radeon runs passed the strict laun
 Adding the same initial graphical render to tram_passenger produced clean strict-launcher exits in both safe and separate modes on Radeon.
 
 The equivalent change did not eliminate warehouse_loading's two texture errors in either mode, despite completed gameplay checks. That unsuccessful warehouse test change was removed. The warehouse shutdown reproduction remains open and requires investigation of resources created later during the scenario.
+
+A separate warehouse experiment rendered one frame after all gameplay assertions and before _finish_quit. The safe-thread graphical run still reported both 349,524-byte texture leaks. The unsuccessful final-render change was removed. Neither an initial-only nor final-only forced draw resolves this scenario; further investigation should isolate intermediate resource changes.
