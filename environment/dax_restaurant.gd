@@ -101,8 +101,9 @@ func build(world: Node3D, road_edge_z: float) -> void:
 	_box("Dax sign panel", Vector3(3.8, .77, .20), Vector3(1, 3.49, -6.63), TEAL)
 	_sign("Dax", Vector3(1, 3.50, -6.75), 3.45, PI)
 	_sign("Dax", Vector3(-1, 3.48, 6.58), 2.4)
+	var terrace_top := terrace.position.y + terrace.get_aabb().end.y
 	for x in [-5.4, -2.7, 5.0]:
-		_table(Vector3(x, .08, -9.6), true)
+		_table(Vector3(x, terrace_top, -9.6), true)
 	for x in [-5.4, -1.9, 3.65, 6.1]:
 		_table(Vector3(x, .21, -4.5), false)
 	_fit_terrace_edges()
@@ -438,19 +439,11 @@ func action_at(point: Vector3) -> String:
 	return ""
 
 func _table(at: Vector3, outside: bool) -> void:
-	_box("Tabletop", Vector3(1.48, .11, .70), at + Vector3.UP * .78, WOOD)
-	_box("Table support", Vector3(.11, .75, .11), at + Vector3.UP * .38, DARK)
-	for side in [-1, 1]:
-		_box("Bench seat", Vector3(1.45, .13, .30), at + Vector3(0, .43, side * .66), WOOD)
-		_box("Bench base", Vector3(1.15, .40, .15), at + Vector3(0, .20, side * .66), DARK)
-	if outside:
-		_box("Parasol pole", Vector3(.065, 2.25, .065), at + Vector3.UP * 1.13, DARK)
-		var canopy := CylinderMesh.new()
-		canopy.top_radius = .08
-		canopy.bottom_radius = 1.10
-		canopy.height = .38
-		canopy.radial_segments = 8
-		_mesh("Parasol", canopy, at + Vector3.UP * 2.19, Color("#cf7150"))
+	var table := preload("res://environment/dax_picnic.glb").instantiate() as Node3D
+	if not outside:
+		table.find_child("Dax striped parasol", true, false).free()
+	table.position = at
+	add_child(table)
 
 func _arrow(at: Vector3, heading: float) -> void:
 	var arrow := Node3D.new()

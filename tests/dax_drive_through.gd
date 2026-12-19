@@ -156,6 +156,23 @@ func check_sash(dax: Node3D) -> void:
 		assert(is_equal_approx(leaf.position.x, dax.sash_open_x if pending else closed))
 		assert(bag.visible == pending)
 
+func check_seating(dax: Node3D) -> void:
+	var seats := dax.find_children("Dax slatted table", "MeshInstance3D", true, false)
+	assert(seats.size() == 7)
+	var parasols := 0
+	for seat: MeshInstance3D in seats:
+		var outside := dax.to_local(seat.global_position).z < -7.0
+		var floor_mesh := dax.get_node("Dax terrace" if outside else "Dining floor") as MeshInstance3D
+		var floor_bounds := floor_mesh.global_transform * floor_mesh.get_aabb()
+		var seat_bounds := seat.global_transform * seat.get_aabb()
+		assert(absf(seat_bounds.position.y - floor_bounds.end.y) < .001, "Table feet must rest on the floor")
+		var shade := seat.get_parent().find_child("Dax striped parasol", true, false)
+		assert(is_instance_valid(shade) == outside)
+		if outside:
+			parasols += 1
+			assert(seat_bounds.size.x <= 1.6 and seat_bounds.size.z <= 1.65 and seat_bounds.end.y <= 1.0)
+	assert(parasols == 3)
+
 func check_route(game) -> bool:
 	var dax = game.dax
 	var paving: Array[AABB] = []
@@ -243,6 +260,7 @@ func run() -> void:
 	game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
+	check_seating(game.dax)
 	check_sash(game.dax)
 	var lights_ok := check_lights(game)
 	var order_ok := check_touch_order(game) if game.tablet_controls else check_order(game)
