@@ -477,6 +477,7 @@ func _refresh_start_lights() -> void:
 func cancel() -> void:
 	race_active = false
 	rival_engine.stop()
+	rival_landing.stop()
 	gate_marker.hide()
 	_refresh_start_lights()
 
@@ -709,6 +710,7 @@ const GATE_COUNT := 12
 var rival: Node3D
 var rival_wheels: Array[Node3D] = []
 var rival_engine: AudioStreamPlayer3D
+var rival_landing := AudioStreamPlayer3D.new()
 var rival_distance := 0.0
 var rival_bounds := -1
 var race_active := false
@@ -748,6 +750,15 @@ func _build_rival() -> void:
 	rival_engine.max_distance = 55.0
 	rival_engine.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_IDLE_STEP
 	rival.add_child(rival_engine)
+	rival_landing.name = "Rival suspension"
+	rival_landing.stream = preload("res://audio/suspension_landing.wav")
+	rival_landing.bus = rival_engine.bus
+	rival_landing.unit_size = rival_engine.unit_size
+	rival_landing.max_distance = rival_engine.max_distance
+	rival_landing.position.y = .6
+	rival_landing.volume_db = -13.0
+	rival_landing.pitch_scale = .83
+	rival.add_child(rival_landing)
 	var color: Material = city._material(Color("#237aa1"),.36)
 	for body: MeshInstance3D in rival.find_children("*","MeshInstance3D",true,false):
 		for index in body.mesh.get_surface_count():
@@ -794,7 +805,12 @@ func _pose_rival(distance: float) -> void:
 	rival.set_meta("monster_level",frame.basis.rotated(Vector3.UP,PI))
 	var clearance := 0.0
 	for ramp in RAMPS:
-		var flight := clampf((fposmod(progress,LAP)-float(ramp)-6.05)/5.5,0,1)
+		var launch := float(ramp) + 6.05
+		var span := 5.5
+		var flight := clampf((fposmod(progress,LAP) - launch) / span, 0, 1)
+		# Detect the crossing even if a long frame skips the last part of the arc.
+		if race_active and distance > 0.0 and fposmod(progress - launch - span, LAP) < distance:
+			rival_landing.play()
 		clearance += 3.2*flight*(1.0-flight)
 	rival.position.y += clearance
 	city._fit_monster_suspension(rival,rival_wheels,clearance)
@@ -822,6 +838,7 @@ func sync_rival_audio(suspended: bool) -> void:
 		return
 	if suspended:
 		rival_engine.stop()
+		rival_landing.stop()
 	elif not rival_engine.playing:
 		rival_engine.play()
 

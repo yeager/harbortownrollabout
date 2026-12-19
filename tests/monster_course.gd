@@ -195,6 +195,9 @@ func verify() -> void:
 		fail("The job phone interrupted an active monster truck race")
 		return
 	var rival_engine: AudioStreamPlayer3D = course.rival_engine
+	var landing: AudioStreamPlayer3D = course.rival_landing
+	assert(landing.get_parent() == course.rival and landing.bus == rival_engine.bus)
+	assert(landing.max_distance == rival_engine.max_distance and not landing.playing)
 	if not rival_engine.playing or rival_engine.stream != engine.stream \
 			or rival_engine.get_parent() != course.rival or rival_engine.bus != &"Engines":
 		fail("The rival truck needs a positional V8 loop during the countdown")
@@ -272,6 +275,12 @@ func verify() -> void:
 	if not is_equal_approx(course.rival_distance, .7):
 		fail("The rival did not advance at race speed after the start")
 		return
+	course.advance((course.RAMPS[0] + 11.6 - 7.0 - course.rival_distance) / 7.0, game.ambulance.position)
+	assert(landing.playing)
+	course.sync_rival_audio(true)
+	assert(not landing.playing)
+	course.sync_rival_audio(false)
+	assert(not landing.playing)
 	course.cancel()
 	if course.green_start_light.visible or rival_engine.playing:
 		fail("The green light or rival audio remained on after the race was stopped")
@@ -315,6 +324,7 @@ func verify() -> void:
 			fail("Each monster wheel must carry one rotating beadlock fastener mesh")
 			return
 	var driven_jumps: Array[float] = []
+	var landings := 0
 	var rival_airborne_ramps: Array[float] = []
 	var rival_wheels_differed_in_turn := false
 	Input.action_press("ui_up")
@@ -375,6 +385,11 @@ func verify() -> void:
 		if absf(previous_planar.cross(current_planar)) > .001 and wheel_travel.max() - wheel_travel.min() > .005:
 			rival_wheels_differed_in_turn = true
 		var rival_progress: float = 7.0 + course.rival_distance
+		if landing.playing:
+			var ramp: float = course.RAMPS[landings]
+			assert(absf(rival_progress - (ramp + 11.55)) < .15)
+			landings += 1
+			landing.stop()
 		var clearance: float = course.rival.position.y - course.altitude(rival_progress, 3.3) - course.pose(rival_progress).origin.y
 		for ramp: float in course.RAMPS:
 			if absf(fposmod(rival_progress, course.LAP) - ramp - 6.05) > 6.0:
@@ -421,6 +436,7 @@ func verify() -> void:
 	if not rival_wheels_differed_in_turn:
 		fail("The rival's wheels must cover different distances in turns")
 		return
+	assert(landings == course.RAMPS.size())
 	if rival_airborne_ramps.size() != course.RAMPS.size():
 		fail("The rival did not show airborne wheel clearance at both ramps")
 		return
