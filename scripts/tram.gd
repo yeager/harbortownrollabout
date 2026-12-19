@@ -106,6 +106,7 @@ var rolling_sound: AudioStreamPlayer3D
 var return_rolling_sound: AudioStreamPlayer3D
 const STOP_DURATION := 6.0
 const DOOR_TRAVEL_TIME := 0.85
+const DOOR_WARNING_TIME := DOOR_TRAVEL_TIME + .55
 const RETURN_DEPARTURE_DWELL := 2.0
 const RETURN_DOOR_CLOSED_LEAD := .3
 var dwell := STOP_DURATION
@@ -1395,6 +1396,13 @@ func automatic_motion(initial_speed: float, stopping_gap: float, delta: float) -
 	var step := minf((initial_speed + speed) * .5 * delta, stopping_gap)
 	return Vector2(0.0 if step >= stopping_gap else speed, step)
 
+func _warn_doors(chime: AudioStreamPlayer3D, station: Node3D) -> void:
+	var platform := station.get_node_or_null("Island platform") as Node3D
+	if platform:
+		var car := chime.get_parent_node_3d()
+		chime.position.x = signf(car.to_local(platform.global_position).x) * 1.1
+	chime.play()
+
 func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> void:
 	if not long_return_indicators.is_empty():
 		var world := get_parent()
@@ -1407,15 +1415,15 @@ func _advance_return_train(delta: float, users: Array[AABB], manual: bool) -> vo
 		var paired_departure := dwell > 0.0 and dwell <= RETURN_DEPARTURE_DWELL and next_stop == (meeting+1) % stops.size()
 		# A player driving the other tram may choose to wait anywhere.
 		var opening := 0.0
+		var until_closed := dwell - RETURN_DEPARTURE_DWELL - RETURN_DOOR_CLOSED_LEAD
+		if manual:
+			until_closed = minf(until_closed, STOP_DURATION * 2.0 - return_wait_seconds - RETURN_DOOR_CLOSED_LEAD)
 		if next_stop == (meeting+1) % stops.size() and dwell > RETURN_DEPARTURE_DWELL:
 			var opening_time := minf(STOP_DURATION - dwell, return_wait_seconds)
-			opening_time = minf(opening_time, dwell - RETURN_DEPARTURE_DWELL - RETURN_DOOR_CLOSED_LEAD)
-			if manual:
-				opening_time = minf(opening_time, STOP_DURATION * 2.0 - return_wait_seconds - RETURN_DOOR_CLOSED_LEAD)
-			opening = smoothstep(0, DOOR_TRAVEL_TIME, opening_time)
-		if not return_door_warned and opening < return_door_opening - .0001:
+			opening = smoothstep(0, DOOR_TRAVEL_TIME, minf(opening_time, until_closed))
+		if not return_door_warned and maxf(opening, return_door_opening) > 0.0 and until_closed <= DOOR_WARNING_TIME:
 			return_door_warned = true
-			return_door_chime.play()
+			_warn_doors(return_door_chime, stations[meeting])
 		return_door_opening = opening
 		if long_return_door_pose.is_valid():
 			long_return_door_pose.call(stations[meeting], return_velocity, opening)
@@ -1884,8 +1892,8 @@ func _advance_service(delta: float, manual: bool, gas: float, brake: float) -> v
 		dwell=maxf(0,dwell-delta)
 		if not long_main_door_pose.is_valid():
 			_exchange_riders(delta)
-		if previous_dwell > 1.4 and dwell <= 1.4:
-			door_chime.play()
+		if previous_dwell > DOOR_WARNING_TIME and dwell <= DOOR_WARNING_TIME:
+			_warn_doors(door_chime, stations[posmod(next_stop - 1, stops.size())])
 		var opening := smoothstep(0,DOOR_TRAVEL_TIME,minf(STOP_DURATION-dwell,dwell))
 		if long_main_door_pose.is_valid():
 			long_main_door_pose.call(stations[posmod(next_stop - 1, stops.size())], velocity, opening)

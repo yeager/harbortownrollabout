@@ -230,13 +230,19 @@ func verify() -> void:
 		return
 	tram.return_door_chime.stop()
 	tram.return_door_warned = false
-	tram.dwell = 2.0 + tram.DOOR_TRAVEL_TIME * .5
+	var close_at: float = tram.RETURN_DEPARTURE_DWELL + tram.RETURN_DOOR_CLOSED_LEAD
+	tram.dwell = close_at + tram.DOOR_WARNING_TIME + .1
 	tram._advance_return_train(.1, no_users, false)
+	assert(not tram.return_door_chime.playing)
+	tram.dwell = close_at + tram.DOOR_WARNING_TIME - .05
+	tram._advance_return_train(.1, no_users, false)
+	assert(tram.return_door_opening == 1.0)
+	assert(signf(tram.return_door_chime.position.x) == signf(delayed_step.position.x))
 	if not tram.return_door_chime.playing:
-		fail("The return tram did not warn when the platform doors started to close")
+		fail("The return tram did not warn before closing its platform doors")
 		return
 	tram.return_door_chime.stop()
-	tram.dwell = 2.0 + tram.DOOR_TRAVEL_TIME * .25
+	tram.dwell = close_at + tram.DOOR_TRAVEL_TIME * .5
 	tram._advance_return_train(.1, no_users, false)
 	if tram.return_door_chime.playing:
 		fail("The return tram played more than one warning for the same departure")

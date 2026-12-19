@@ -142,6 +142,7 @@
 - [x] Inkommande svall ger ett riktat 3D-plask vid skrovet. boat_wakes verifierar båda sidor på motorbåt och polisbåt, utebliven upprepning på samma vågtopp och färjans båda färdriktningar vid stillaliggande motorbåt i Godot NG.
 - [x] Lotten ger ett riktat plask när andra båtars svall lyfter skrovet. Båda sidor, avstånd, egen våg och spärr mot dubbla plask verifierade med boat_wakes och special_vehicle_audio i Godot NG.
 - [x] Tvärbanans båda tåg har separata syntetiska 3D-bromsljud vid låg fart efter inbromsning. Hyttfilter, engångsuppspelning och paus verifierade med tram_signals och fullängdsstart med tram_full_length_start i Godot NG.
+- [x] Tvärbanans dörrsignal placeras mot plattformen med 0,55 s förvarning vid normalt uppehåll i båda riktningarna. tram_meetings och tram_platform_alignment godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
