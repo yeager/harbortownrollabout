@@ -41,6 +41,14 @@ func run() -> void:
 			if effect.playing:
 				valid = false
 			effect.stop()
+	game.paused = true
+	assert(not game.field_fountain.spray_audio.playing)
+	game.paused = false
+	assert(game.field_fountain.spray_audio.playing)
+	game.mode = "menu"
+	assert(not game.field_fountain.spray_audio.playing)
+	game.mode = "playing"
+	assert(game.field_fountain.spray_audio.playing)
 	game.field_fountain.set_season(4)
 	game._toggle_pause()
 	game._toggle_pause()

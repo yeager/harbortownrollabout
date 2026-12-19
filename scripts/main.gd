@@ -1338,6 +1338,7 @@ var mode := "menu":
 	set(value):
 		var leaving_play := mode == "playing" and value != mode
 		mode = value
+		_sync_fountain_audio()
 		if leaving_play and is_instance_valid(phone):
 			_silence_job_call()
 		if leaving_play and is_instance_valid(street_signals):
@@ -1352,6 +1353,7 @@ var mode := "menu":
 var paused := false:
 	set(value):
 		paused = value
+		_sync_fountain_audio()
 		transit_voice.stream_paused = value
 		if value:
 			_stop_playing_vehicle_audio()
@@ -35489,6 +35491,15 @@ func _sync_ferry_engine() -> void:
 		else:
 			ferry_wash.stop()
 
+func _sync_fountain_audio() -> void:
+	if not is_instance_valid(field_fountain) or not field_fountain.is_node_ready():
+		return
+	var active := mode == "playing" and not paused and field_fountain.season == 2
+	if not active:
+		field_fountain.spray_audio.stop()
+	elif not field_fountain.spray_audio.playing:
+		field_fountain.spray_audio.play()
+
 func _toggle_pause() -> void:
 	if mode != "playing": return
 	paused = not paused
@@ -35500,11 +35511,6 @@ func _toggle_pause() -> void:
 		tipper_falling_gravel.speed_scale = 0.0 if paused else 1.0
 	_sync_flight_audio()
 	_sync_ferry_engine()
-	if field_fountain.season == 2:
-		if paused:
-			field_fountain.spray_audio.stop()
-		elif not field_fountain.spray_audio.playing:
-			field_fountain.spray_audio.play()
 	if repair_tween and repair_tween.is_valid():
 		if paused:
 			repair_tween.pause()
