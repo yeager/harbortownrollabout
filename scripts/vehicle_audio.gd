@@ -262,10 +262,12 @@ var asphalt_cut: AudioStreamPlayer3D
 var stripe_spray: AudioStreamPlayer3D
 var mower_cut: AudioStreamPlayer3D
 var mowing_left := 0.0
+var mowing_contact_pending := false
 const DECK_CENTER := Vector3(0, 0, -1.04)
 var plough: AudioStreamPlayer3D
 var plough_vehicle := -1
 var plough_left := 0.0
+var plough_contact_pending := false
 var snow_discharge: AudioStreamPlayer3D
 var road_brake: AudioStreamPlayer
 var rider_wind: AudioStreamPlayer
@@ -1942,10 +1944,14 @@ func mower_contact(city: Node3D) -> void:
 	var edge: Vector3 = city.ambulance.to_global(DECK_CENTER)
 	edge.y = city._surface_height(edge.x, edge.z)
 	if city._grass_underfoot(edge):
+		mowing_contact_pending = true
 		mowing_left = clampf(.34 / maxf(.1, absf(city.speed)), .13, .45)
 
 func _update_mower(city: Node3D, driving: bool, delta: float) -> void:
-	mowing_left -= delta
+	# A fresh contact occurred at the end of this simulation step.
+	if not mowing_contact_pending:
+		mowing_left -= delta
+	mowing_contact_pending = false
 	if not driving or absf(city.speed) < .05 or city.weather.snow >= .12 or mowing_left <= 0.0:
 		mowing_left = 0.0
 		if is_instance_valid(mower_cut):
@@ -1959,11 +1965,15 @@ func _update_mower(city: Node3D, driving: bool, delta: float) -> void:
 
 func plough_contact(city: Node3D) -> void:
 	# Bridge one quarter-metre snow texel, with a short tail at walking speed.
+	plough_contact_pending = true
 	plough_left = clampf(.3 / maxf(.1, city.speed), .09, .32)
 	plough_vehicle = city.vehicle_index
 
 func _update_plough(city: Node3D, driving: bool, delta: float) -> void:
-	plough_left -= delta
+	# A fresh contact occurred at the end of this simulation step.
+	if not plough_contact_pending:
+		plough_left -= delta
+	plough_contact_pending = false
 	if not driving or city.speed <= .12 or city.weather.snow < .12 or plough_left <= 0.0:
 		plough_left = 0.0
 		if is_instance_valid(plough):

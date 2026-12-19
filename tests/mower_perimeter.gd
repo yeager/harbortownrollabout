@@ -22,6 +22,15 @@ func check_perimeter() -> void:
 	var cut: AudioStreamPlayer3D = game.vehicle_audio.mower_cut
 	assert(is_instance_valid(cut) and cut.playing)
 	assert(cut.global_position.is_equal_approx(game.ambulance.to_global(Vector3(0, 0, -1.04))))
+	game.vehicle_audio._update_mower(game, false, 0)
+	game.vehicle_audio.mower_contact(game)
+	game.vehicle_audio._update_mower(game, true, .5)
+	assert(cut.playing)
+	game.vehicle_audio._update_mower(game, true, .5)
+	assert(not cut.playing)
+	game.vehicle_audio.mower_contact(game)
+	game.vehicle_audio._update_mower(game, true, .016)
+	assert(cut.playing)
 	game.paused = true
 	game.vehicle_audio.update(game, 0)
 	assert(not cut.playing)

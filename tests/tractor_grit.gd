@@ -39,7 +39,8 @@ func check() -> void:
 	game.spreader_button.button_pressed = false
 	for frame in 20:
 		game._drive(1.0/60.0)
-	game.vehicle_audio.update(game, .016)
+	# The preceding frame lasted longer than the blade sound's hold time.
+	game.vehicle_audio.update(game, .2)
 	var blade: AudioStreamPlayer3D = game.vehicle_audio.plough
 	assert(blade.playing and blade.global_position.is_equal_approx(game.vehicle_model.to_global((game.blade_left + game.blade_right) * .5)))
 	var tractor_pitch := blade.pitch_scale
