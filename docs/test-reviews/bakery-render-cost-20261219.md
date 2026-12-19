@@ -111,3 +111,11 @@ The separate-thread result is about 18 percent lower in median frame time than t
 A 60-frame fixed-setting pair captured the final view for both thread modes. Safe mode measured 46.48 ms median and 59.77 ms p95. Separate mode measured 31.53 ms median and 37.38 ms p95. These runs differ in route sample count and instrumentation from the 120-frame pair and must not be pooled with it.
 
 The final images were visually inspected. Vehicle, building, sign and HUD geometry appeared consistent, with different rain-particle positions. No missing geometry or opaque blue overlay was observed in these two frames. This limited check does not establish correctness across all scenes or platforms. The experimental thread mode remains opt-in.
+
+## Warehouse thread-mode cross-check
+
+A second scene used the warehouse frontage route with the same fixed 960 x 600 settings, 100 m view, 0.75 scale, 12 m sun shadows, evening rain, no radio and 60 sampled frames.
+
+Safe mode measured 36.04 ms median, 54.12 ms p95 and 333.36 ms maximum. Separate mode measured 26.93 ms median, 32.59 ms p95 and 37.39 ms maximum. Player-path and traffic-trajectory checksums matched. The separate-mode median was about 25 percent lower in this pair.
+
+Final images were visually inspected and showed consistent road, vehicle, warehouse and HUD geometry, with differing rain particles. Both runs completed successfully. This strengthens the local case for separate rendering but does not establish cross-platform stability or prove that the safe-mode stall is caused by thread mode. The game default remains unchanged.
