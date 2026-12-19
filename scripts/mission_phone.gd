@@ -349,6 +349,7 @@ func _repeat_instruction() -> void:
 		playlist.set_list_stream(i, load(recordings[i]))
 	spoken_locale = locale
 	spoken_jobs = jobs
+	call_voice.stop()
 	job_voice.stream = playlist
 	job_voice.play()
 	instruction_started.emit()
@@ -398,10 +399,14 @@ func receive(body: String, incoming_call := false) -> void:
 	if added_height > 0:
 		history_scroll.scroll_vertical = offset + added_height
 
+func speaking() -> bool:
+	return (job_voice.playing and not job_voice.stream_paused) or (call_voice.playing and not call_voice.stream_paused)
+
 func speak_call(body: String) -> void:
 	var recordings := _recorded_instructions(PackedStringArray([body]), TranslationServer.get_locale())
 	if recordings.is_empty():
 		return
+	job_voice.stop()
 	call_voice.stream = load(recordings[0])
 	call_voice.play()
 	instruction_started.emit()

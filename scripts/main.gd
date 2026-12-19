@@ -2980,7 +2980,7 @@ func _play_radio_track(track: String, position := 0.0) -> bool:
 
 func _radio_target_gain() -> float:
 	# Hold music down across quiet syllables as well as audible ones.
-	var speaking := phone.job_voice.playing or (greeting_voice.playing and not greeting_voice.stream_paused)
+	var speaking := phone.speaking() or (greeting_voice.playing and not greeting_voice.stream_paused)
 	var announcement_playing := radio_announcement.playing and not radio_announcement.stream_paused
 	var ducking := 12.0 if announcement_playing else 0.0
 	if speaking:
@@ -2988,7 +2988,7 @@ func _radio_target_gain() -> float:
 	return radio_track_gain_db - ducking
 
 func _radio_announcement_target_gain() -> float:
-	return radio_announcement_gain_db - (18.0 if phone.job_voice.playing else 0.0)
+	return radio_announcement_gain_db - (18.0 if phone.speaking() else 0.0)
 
 func _honk() -> void:
 	var driving_combine := harvest_landmark.driving
@@ -23356,7 +23356,7 @@ func _say(speaker: Node3D, phrase: String, clip: String) -> void:
 	greeting_voice.stream = null if clip.is_empty() else preload("res://audio/voices/santa.wav") if clip == "santa" else L10n.media("res://audio/voices/%s_" + clip + ".wav", TranslationServer.get_locale())
 	if greeting_voice.stream != null:
 		bubble_time = maxf(bubble_time, greeting_voice.stream.get_length() + (3.5 if extra_reading_time else .4))
-		if not AudioServer.is_bus_mute(0) and not phone.job_voice.playing:
+		if not AudioServer.is_bus_mute(0) and not phone.speaking():
 			greeting_voice.play()
 			greeting_voice.stream_paused = paused
 	greeting_timer = maxf(7.5, bubble_time)
@@ -35720,7 +35720,7 @@ func _apply_calm_mode(enabled: bool) -> void:
 
 func _traffic_target_gain() -> float:
 	# Keep quiet syllables clear of engine and street noise throughout a phone instruction.
-	var reading := phone.job_voice.playing and not phone.job_voice.stream_paused
+	var reading := phone.speaking()
 	return (-10.0 if calm_mode else 0.0) - (9.0 if reading else 0.0)
 
 func _set_traffic_light_mode(index: int) -> void:

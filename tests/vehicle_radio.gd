@@ -167,11 +167,15 @@ func check_controls() -> void:
 	if not game.radio_announcement.playing or game._radio_target_gain() != game.radio_track_gain_db - 12.0:
 		fail("The station announcement did not lower the music underneath")
 		return
+	game.phone.speak_call(game.CRASH_TOW_CALL)
+	assert(game.phone.call_voice.playing and game.phone.speaking())
+	assert(is_equal_approx(game.radio_announcement.volume_db, game.radio_announcement_gain_db - 18.0))
 	var previous_job: String = game.phone.current_job
 	game.phone.current_job = game.FLOUR_ROUTE
 	game.phone.handset.show()
 	game.phone.refresh()
 	game.phone._repeat_instruction()
+	assert(not game.phone.call_voice.playing)
 	if not game.phone.job_voice.playing or not game.radio_announcement.playing or not is_equal_approx(game.radio_announcement.volume_db, game.radio_announcement_gain_db - 18.0):
 		fail("The phone instruction did not take priority over the station announcement")
 		return
@@ -293,7 +297,15 @@ func check_controls() -> void:
 	if game.greeting_voice.playing or not game.greeting.visible:
 		fail("A street greeting interrupted the phone or lost its speech bubble")
 		return
+	game.phone.speak_call(game.CRASH_TOW_CALL)
+	assert(not game.phone.job_voice.playing and game.phone.call_voice.playing)
 	game.phone.handset.hide()
+	assert(is_equal_approx(game._traffic_target_gain(), -9.0))
+	assert(is_equal_approx(game._radio_target_gain(), game.radio_track_gain_db - 8.0))
+	game._say(game.walker_data[0].actor, "Which ice cream would you pick?", "chat_ice")
+	assert(not game.greeting_voice.playing)
+	game.phone.call_voice.stop()
+	assert(not game.phone.speaking())
 	game._say(game.walker_data[0].actor, "Which ice cream would you pick?", "chat_ice")
 	if not game.greeting_voice.playing:
 		fail("Street greetings did not return after closing the phone")
