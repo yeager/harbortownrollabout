@@ -913,6 +913,7 @@ var dumper_work_lens: StandardMaterial3D
 var dumper_work_beams: Array[SpotLight3D] = []
 var ambulance_work_lights: Array[Node]
 var player_reverse_warning: AudioStreamPlayer3D
+var reverse_warnings: Array[AudioStreamPlayer3D] = []
 var front_reach := 0.0
 var rear_reach := 0.0
 var player_half_size := Vector2.ZERO # Local half-width and half-length.
@@ -1338,6 +1339,7 @@ var mode := "menu":
 			street_signals.clear_tram_warnings()
 		if leaving_play:
 			_stop_entrance_drives()
+			_stop_reverse_warnings()
 		if leaving_play:
 			_stop_transit_voice()
 		if leaving_play and is_instance_valid(tram):
@@ -1348,6 +1350,7 @@ var paused := false:
 		transit_voice.stream_paused = value
 		if value:
 			_stop_entrance_drives()
+			_stop_reverse_warnings()
 		if is_instance_valid(phone):
 			phone.pause_speech(value)
 			if value:
@@ -36299,6 +36302,11 @@ func _toggle_sound() -> void:
 	_update_siren()
 	_refresh_ui()
 
+func _stop_reverse_warnings() -> void:
+	for warning in reverse_warnings:
+		if is_instance_valid(warning):
+			warning.stop()
+
 func _make_reverse_warning(actor: Node3D, at: Vector3) -> AudioStreamPlayer3D:
 	var warning := AudioStreamPlayer3D.new()
 	warning.name = "ReverseWarning"
@@ -36309,6 +36317,7 @@ func _make_reverse_warning(actor: Node3D, at: Vector3) -> AudioStreamPlayer3D:
 	warning.volume_db = vehicle_audio.REVERSE_DB
 	warning.position = at
 	actor.add_child(warning)
+	reverse_warnings.append(warning)
 	return warning
 
 func _set_reverse_warning(warning: AudioStreamPlayer3D, reversing: bool) -> void:

@@ -326,6 +326,10 @@ func verify() -> void:
 		quit(1)
 		return
 	game.paused = true
+	if site.reverse_warning.playing:
+		printerr("The mixer must go quiet immediately on pause")
+		quit(1)
+		return
 	site._process(1.0)
 	if not is_equal_approx(site.cycle_time, 5.0) or site.reverse_warning.playing:
 		printerr("Mixer moved or kept beeping while paused")

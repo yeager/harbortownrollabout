@@ -42,6 +42,9 @@ func verify() -> void:
 			fail("Expected a repeating sample at the rear of vehicle %s" % index)
 			return
 		game.paused = true
+		if warning.playing:
+			fail("Pause must silence the reverse warning before the next frame on %s" % index)
+			return
 		game._process(STEP)
 		if warning.playing:
 			fail("The warning must stop while paused on vehicle %s" % index)
