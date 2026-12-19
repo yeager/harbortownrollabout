@@ -53,8 +53,12 @@ func verify() -> void:
 		"The passenger view must retain outdoor rain and snow")
 	var leading: Node3D = train.sections.front()
 	game.tram_mode = 2
+	game.tram_cab_view = false
+	game._process(0.0)
+	assert(not is_instance_valid(game.weather.roof_audio) or not game.weather.roof_audio.playing)
 	game.tram_cab_view = true
 	game._process(0.0)
+	assert(is_instance_valid(game.weather.roof_audio) and game.weather.roof_audio.playing)
 	if not contains(leading.get_node("Driver cab precipitation shelter"), game.camera.global_position):
 		printerr("Driver eye outside shelter: eye=", leading.to_local(game.camera.global_position),
 			" shelter=", leading.get_node("Cabin precipitation shelter").position,

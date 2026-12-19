@@ -2371,7 +2371,7 @@ func _process(delta: float) -> void:
 	# Full-length trams shield their cabins locally, preserving the weather
 	# outside their windows. The legacy fallback has no fitted shelters.
 	weather.visible = not indoors and (tram_mode != 1 or not tram.long_main_bogies.is_empty())
-	var rain_sheltered := indoors or tram_mode != 0
+	var rain_sheltered := indoors or tram_mode == 1
 	if not rain_sheltered:
 		var actor_position := _player_actor().global_position
 		var point := Vector2(actor_position.x, actor_position.z)
@@ -5673,11 +5673,14 @@ func _road_driver_view() -> bool:
 func _inside_road_cab() -> bool:
 	return _road_driver_view() and not _open_road_vehicle()
 
+func _inside_tram_cab() -> bool:
+	return tram_mode == 2 and tram_cab_view and not idle_camera_active
+
 func _inside_patrol_boat() -> bool:
 	return boating and police_boating and boat_cab_view and not idle_camera_active
 
 func _outdoor_listener() -> bool:
-	if _inside_patrol_boat():
+	if _inside_patrol_boat() or _inside_tram_cab():
 		return false
 	if walker.visible or boating or ferry_passenger:
 		return true
@@ -5785,7 +5788,8 @@ func _update_weather_audio(delta: float, sheltered: bool, in_cab: bool) -> void:
 	var tram_ride := tram_mode == 1 and tram_passenger.initialized
 	if tram_ride or (sheltered and walker.visible and tram_mode == 0 and shopping_center.on_indoor_floor(walker.global_position)):
 		shelter = clampf(vehicle_audio.street_loss_db / weather.RAIN_SHELTER_DB, 0.0, 1.0)
-	weather.update_rain_audio(delta, mode == "playing" and not paused, sheltered, (in_cab and not sheltered) or _inside_patrol_boat(), shelter)
+	var roof := not sheltered and (in_cab or _inside_patrol_boat() or _inside_tram_cab())
+	weather.update_rain_audio(delta, mode == "playing" and not paused, sheltered, roof, shelter)
 
 func _update_quay_water(delta: float, indoors: bool) -> void:
 	if mode != "playing" or paused or indoors or tram_mode != 0:

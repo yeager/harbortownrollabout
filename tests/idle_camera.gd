@@ -10,8 +10,8 @@ func fail(reason: String) -> void:
 func check_cab_sound(game, inside: bool) -> void:
 	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, false, game._inside_road_cab())
-	assert(game.weather.roof_audio.playing == inside)
-	assert(is_equal_approx(game.vehicle_audio.street_loss_db, 8.0 if inside else 0.0))
+	if game.weather.roof_audio.playing != inside or not is_equal_approx(game.vehicle_audio.street_loss_db, 8.0 if inside else 0.0):
+		fail("Cab sound mismatch inside=%s, roof=%s, street loss=%s" % [inside, game.weather.roof_audio.playing, game.vehicle_audio.street_loss_db])
 
 func check() -> void:
 	var game = load("res://main.tscn").instantiate()
@@ -189,18 +189,28 @@ func check() -> void:
 		return
 
 	game._select_gallery_activity(3)
+	game.weather.intensity = Vector2.RIGHT
+	assert(game.tram_mode == 2 and not game.tram_cab_view)
+	check_cab_sound(game, false)
+	game._toggle_camera_view()
+	check_cab_sound(game, true)
 	game._update_camera(0.0, true)
 	game._update_camera(0.0)
 	game._update_camera(20.1)
 	if not game.idle_camera_active or game.idle_camera_subject != game.tram.sections[1]:
 		fail("The parked tram did not get its own orbit")
 		return
+	check_cab_sound(game, false)
 	game.tram.distance += 1.0
 	game.tram.place_sections()
 	game._update_camera(1.0 / 60.0)
 	if game.idle_camera_active:
 		fail("The tram camera did not return when the train moved")
 		return
+	check_cab_sound(game, true)
+	game._toggle_camera_view()
+	check_cab_sound(game, false)
+	game.weather.intensity = saved_weather
 	game._select_gallery_activity(0)
 	game.operating_excavator = true
 	game._update_camera(0.0, true)
