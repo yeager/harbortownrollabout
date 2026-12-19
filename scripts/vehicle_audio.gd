@@ -624,7 +624,11 @@ func update(city: Node3D, delta: float) -> void:
 		loss = 12.0
 	elif city.walker.visible:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
+	var previous_loss := street_loss_db
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
+	if previous_loss != street_loss_db:
+		_adjust_traffic_cues(city.traffic_data, previous_loss - street_loss_db)
+		_adjust_traffic_cues(city.tram.road_cars, previous_loss - street_loss_db)
 	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)
 	_special_motor(city.harvest_landmark.combine, combine_profile, playing and city.harvest_landmark.driving,
 		delta, true, float(city.harvest_landmark.reaping))
@@ -790,6 +794,21 @@ func _passing_layer(item: Dictionary, key: String, coverage: float, pace: float)
 	if not source.playing:
 		# Offset identical cars without consuming the gameplay random sequence.
 		source.play(fposmod(actor.global_position.x + actor.global_position.z, source.stream.get_length()))
+
+# Horns keep their individual outdoor levels. Brakes get an absolute gain on
+# each trigger, so only adjust a brake that is already sounding at the door.
+func _adjust_traffic_cues(vehicles: Array[Dictionary], change_db: float) -> void:
+	for item in vehicles:
+		var horn := item.get("horn") as AudioStreamPlayer3D
+		if horn:
+			if not item.has("outdoor_horn_db"):
+				item.outdoor_horn_db = horn.volume_db
+			horn.volume_db = item.outdoor_horn_db - street_loss_db
+		var brake := item.get("stop_sound") as AudioStreamPlayer3D
+		if not brake:
+			brake = item.get("bike_brake") as AudioStreamPlayer3D
+		if brake and brake.playing:
+			brake.volume_db += change_db
 
 func _traffic_stop(item: Dictionary, nearby: bool) -> void:
 	var brake := item.get("stop_sound") as AudioStreamPlayer3D

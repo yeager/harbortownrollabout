@@ -359,16 +359,25 @@ func check() -> void:
 	var bristle: Node3D = game.street_sweeper.brushes[0]
 	var bristle_pose := bristle.transform
 	patrol.global_position = game.listener.global_position + Vector3.RIGHT * 5.0
+	var horn_levels := {}
+	for item in game.traffic_data:
+		horn_levels[item.horn] = item.horn.volume_db
+		item.horn.play()
 	var shop_index: int = game.shops.inside
 	game.shops.inside = 0
 	bristle.rotate_y(.2)
 	audio.update(game, .1)
+	for horn in horn_levels:
+		assert(horn.playing and is_equal_approx(horn.volume_db, horn_levels[horn] - 4.8))
 	assert(is_equal_approx(audio.patrol_brush_audio.volume_db, -22.8))
 	assert(boulevard_car.motor_player.volume_db < outside_db and boulevard_car.motor_player.volume_db > outside_db - 12.0)
 	bristle.rotate_y(.2)
 	patrol.global_position.x += 1.0
 	audio.update(game, 1.0)
 	var patrol_motor: AudioStreamPlayer3D = patrol.get_meta("special_motor_player")
+	for horn in horn_levels:
+		assert(is_equal_approx(horn.volume_db, horn_levels[horn] - 12.0))
+		horn.stop()
 	var inside_motor_db := patrol_motor.volume_db
 	assert(audio.patrol_brush_audio.playing and is_equal_approx(audio.patrol_brush_audio.volume_db, -30.0))
 	assert(absf(boulevard_car.motor_player.volume_db - outside_db + 12.0) < .1)
@@ -381,6 +390,8 @@ func check() -> void:
 	bristle.transform = bristle_pose
 	patrol.global_position = patrol_origin
 	assert(absf(boulevard_car.motor_player.volume_db - outside_db) < .1)
+	for horn in horn_levels:
+		assert(absf(horn.volume_db - horn_levels[horn]) < .001)
 	var fire_brakes := false
 	for item in tested_traffic:
 		item.speed = 4.0
@@ -399,6 +410,25 @@ func check() -> void:
 			fire_brakes = true
 	assert(fire_brakes)
 	assert(boulevard_car.stop_sound.stream.resource_path == "res://audio/traffic_stop.wav")
+	var traffic_brake_levels := {}
+	var bicycle_brakes := 0
+	for item in tested_traffic:
+		if item.has("stop_sound"):
+			traffic_brake_levels[item.stop_sound] = item.stop_sound.volume_db
+		elif item.has("bike_brake"):
+			item.bike_brake.volume_db = -15.0
+			item.bike_brake.play()
+			traffic_brake_levels[item.bike_brake] = -15.0
+			bicycle_brakes += 1
+	assert(bicycle_brakes > 0)
+	game.shops.inside = 0
+	audio.update(game, .25)
+	for source in traffic_brake_levels:
+		assert(source.playing and is_equal_approx(source.volume_db, traffic_brake_levels[source] - 12.0))
+	game.shops.inside = shop_index
+	audio.update(game, .25)
+	for source in traffic_brake_levels:
+		assert(is_equal_approx(source.volume_db, traffic_brake_levels[source]))
 	boulevard_car.actor.global_position += Vector3.RIGHT * 15.0
 	audio.update(game, .1)
 	assert(not boulevard_car.stop_sound.playing and boulevard_car.motor_player.playing)
