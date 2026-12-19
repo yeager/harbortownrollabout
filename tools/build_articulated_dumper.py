@@ -1,6 +1,6 @@
 """Volva AX40 development model, measured from the Volvo A40J product drawing.
 
-Isolated Blender process only. See docs/model-reviews/a40-20261217/README.md.
+Isolated Blender process only. See docs/model-reviews/a40-sandcat-20261211.md.
 Blender -Y is the nose; exported glTF +Z is the nose. +X is driver's LEFT.
 No manufacturer logos.
 """
@@ -245,7 +245,7 @@ def cab(parent,p):
     n=len(outline)
     verts=[(x,y,z) for z in [ROOF-.15,ROOF] for x,y in outline]
     faces=[tuple(reversed(range(n))),tuple(range(n,n*2))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
-    mesh('Cab_roof',verts,faces,p['paint'],parent,.020)
+    mesh('Cab_roof',verts,faces,p['polymer'],parent,.020)
     for side in [-1,1]:
         cylinder('Front_cab_pillar',(side*.98,-2.54,2.34),(side*.94,-2.37,3.48),.045,p['polymer'],parent)
         cylinder('Rear_cab_pillar',(side*.98,-.44,2.27),(side*.94,-.44,3.48),.047,p['polymer'],parent)
