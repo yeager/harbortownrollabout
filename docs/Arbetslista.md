@@ -172,6 +172,7 @@
 - [x] På Lotten följer stereon kameran och sirenernas dopplereffekt färjans hastighet i båda riktningarna, även efter återladdning. ferry_passenger, idle_camera och boat_wakes godkända i Godot NG.
 - [x] Lottens avstigning verifierad med aktiv lyssnare på spelaren och gånghastighet för dopplereffekt i båda riktningarna. ferry_passenger godkänd i Godot NG.
 - [x] Regn, takregn och vintervind använder trafikkanalen för volymreglage och taldämpning. weather_transition och rain_drive_mix godkända i Godot NG med ljud utan klippning.
+- [x] Väderljudens trafikreglage verifierat i inspelad huvudmix. Regn, takregn och vintervind hörs vid 100 procent, ger noll energi vid 0 procent och återkommer efter återställning. rain_drive_mix godkänd i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

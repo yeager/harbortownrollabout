@@ -112,4 +112,35 @@ func run() -> void:
 	game.weather.intensity = Vector2.RIGHT
 	game.weather.update_rain_audio(1.0, true, true, true)
 	assert(not roof.playing)
+	await check_weather_mute(game)
 	game._finish_quit(false, int(not valid))
+
+func check_weather_mute(game) -> void:
+	for kind in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for source in game.find_children("*", kind, true, false):
+			source.stop()
+	game.weather.season = 4
+	game.weather.wind_load = .9
+	game.weather.intensity = Vector2.RIGHT
+	game.weather.update_rain_audio(2.0, true, false, true)
+	var sources := [game.weather.rain_audio, game.weather.roof_audio, game.weather.winter_wind]
+	for source in sources:
+		assert(source.playing and source.bus == &"Traffic and radio")
+	var tap := AudioEffectCapture.new()
+	tap.buffer_length = 1.0
+	var slot := AudioServer.get_bus_effect_count(0)
+	AudioServer.add_bus_effect(0, tap)
+	var energies: Array[float] = []
+	for volume in [100.0, 0.0, 100.0]:
+		game._apply_channel_volume("Traffic and radio", volume)
+		await create_timer(.15).timeout
+		tap.clear_buffer()
+		await create_timer(.25).timeout
+		var energy := 0.0
+		for sample in tap.get_buffer(tap.get_frames_available()):
+			energy += sample.length_squared()
+		energies.append(energy)
+		assert(tap.get_discarded_frames() == 0)
+	print("Weather audible/muted/restored energy ", energies)
+	assert(energies[0] > .01 and energies[1] < .000001 and energies[2] > .01)
+	AudioServer.remove_bus_effect(0, slot)
