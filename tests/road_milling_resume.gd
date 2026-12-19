@@ -199,6 +199,7 @@ func verify() -> void:
 		game._process(1.0/60)
 		if yard.mill_roller_travel == yard.MILL_ROLLER_PASS:
 			break
+	assert(not is_instance_valid(game.vehicle_audio.milling_reverse))
 	assert(yard.mill_roller.visible)
 	var roller_motor: AudioStreamPlayer3D = yard.mill_roller.get_meta("special_motor_player")
 	assert(roller_motor.playing and roller_motor.get_parent() == yard.mill_roller)
@@ -217,6 +218,22 @@ func verify() -> void:
 		game._process(1.0/60)
 		if frame == 3:
 			assert(roller_motor.playing)
+			var warning: AudioStreamPlayer3D = game.vehicle_audio.milling_reverse
+			assert(warning.playing and warning.get_parent() == yard.mill_roller)
+			assert(warning.stream == preload("res://audio/work_reverse_warning.wav"))
+			game._toggle_pause()
+			assert(not warning.playing)
+			game._toggle_pause()
+			assert(not warning.playing)
+			var parked: Vector3 = car.position
+			car.position = yard.mill_roller.global_position
+			var blocked: float = yard.mill_roller_travel
+			game._process(1.0/60)
+			assert(yard.mill_roller_travel == blocked and not warning.playing)
+			car.position = parked
+		if frame == 4:
+			assert(game.vehicle_audio.milling_reverse.playing)
+	assert(not game.vehicle_audio.milling_reverse.playing)
 	assert(not roller_motor.playing)
 	assert(is_equal_approx(yard.mill_roller_travel, yard.MILL_ROLLER_FINISH))
 	for axle: Node3D in yard.mill_roller_parts:

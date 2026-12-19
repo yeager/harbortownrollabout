@@ -26,6 +26,7 @@
 - [x] Asfaltläggarens matning hörs i takt med ny asfalt. paving_job verifierade 25 meter, tyst backning och paus. work_audio_mix uppmätte −21 dBFS topp för matningen och tyst stopp i Godot NG.
 - [x] Asfaltlagets stora vält och tandemvält har skilda dieselprofiler med rumsligt ljud från verklig förflyttning i spelet. paving_job och special_vehicle_audio godkända i Godot NG med kontroll av stopp, paus och avstånd.
 - [x] Vägfräsens tippbil och vält har rumsliga motorljud som följer körsträckan. road_milling_resume och special_vehicle_audio godkända i Godot NG med kontroll av utkörning, vältens båda riktningar, paus och stopp.
+- [x] Vägfräsens vält har backvarning baktill enbart under återfärd. road_milling_resume verifierade riktning, paus, hinder, återstart och stopp. reverse_warning godkänt för 27 körbara fordon i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

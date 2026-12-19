@@ -356,6 +356,7 @@ var tandem_profile := profile("tandem_roller")
 var rollers_moving := false
 var milling_truck_profile := profile("tipper")
 var milling_crew_moving := false
+var milling_reverse: AudioStreamPlayer3D
 var recovery_profile := profile("bargare")
 var warehouse_truck_profile := profile("warehouse_truck")
 var warehouse_forklift_profile := profile("warehouse_forklift")
@@ -481,6 +482,11 @@ func update(city: Node3D, delta: float) -> void:
 		var roller: Node3D = city.work_vehicle_yard.mill_roller
 		_machine_motor(tipper, milling_truck_profile, crew.x > 0 and _motor_in_range(tipper, listener_position), delta, crew.x)
 		_machine_motor(roller, roller_profile, crew.y > 0 and _motor_in_range(roller, listener_position), delta, crew.y)
+		# Travel increases on both passes. Only the return pass is in reverse.
+		var reversing: bool = crew.y > .02 and city.work_vehicle_yard.mill_roller_travel > city.work_vehicle_yard.MILL_ROLLER_PASS
+		if reversing and not is_instance_valid(milling_reverse):
+			milling_reverse = city._make_reverse_warning(roller, Vector3(0, 1.1, -2.1))
+		city._set_reverse_warning(milling_reverse, reversing)
 	if is_instance_valid(city.crash_tow_truck):
 		_special_motor(city.crash_tow_truck, recovery_profile, playing and delta > 0.0, delta)
 	if is_instance_valid(city.warehouse):
