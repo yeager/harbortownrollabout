@@ -3849,11 +3849,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var stopping_distance := minf(queue_gap, INF if allow_red_lights and not responding else signal_gap)
 	if is_instance_valid(street_sweeper):
 		var sweep_pose := Transform3D(Basis.looking_at(approach), ambulance.position)
-		stopping_distance = minf(stopping_distance, _forward_traffic_gap(sweep_pose, leading_reach,
-			player_half_size.x, street_sweeper.vehicle.position, street_sweeper.road_extent()))
-	var people: Array = [shoe_owner,cat_owner,crossing_pedestrian,passenger,arriving_passenger,waiting_medic,marina_recipient,square_neighbour]
-	people.append_array(bus_companions)
-	people.append_array(clinic_fire_team)
+		stopping_distance = minf(stopping_distance, _sweeper_gap(sweep_pose, leading_reach, player_half_size.x))
+	var people := _mission_pedestrians()
 	for item in walker_data:
 		if item.get("traffic_route",false): continue
 		people.append(item.actor)
@@ -18372,6 +18369,8 @@ func _build_walker_parked_grid(bounds: Array[Rect2]) -> Dictionary:
 	return grid
 
 func _near_parked_vehicle(p: Vector3, margin: float, bounds: Array[Rect2] = [], grid: Dictionary = {}) -> bool:
+	if is_instance_valid(street_sweeper) and street_sweeper.blocks_step(p, margin):
+		return true
 	# Dynamic cargo is outside the cached car grid. Use the same height
 	# and clearance check for walkers, pushchairs and player landings.
 	if container_jobs.on_ground() and container_jobs.ground_bounds().grow(margin).has_point(p + Vector3.UP):
@@ -19749,6 +19748,12 @@ func _pedestrian_traffic_clearance(pose: Transform3D, reach: float, half_width: 
 	return clearance
 
 const TRAFFIC_CLOSE_GAP := 3.0
+
+func _sweeper_gap(pose: Transform3D, reach: float, half_width: float) -> float:
+	var machine := street_sweeper.vehicle
+	if not machine.is_visible_in_tree() or absf(machine.global_position.y - pose.origin.y) > TRAFFIC_DECK_CLEARANCE:
+		return INF
+	return _moving_vehicle_gap(pose, Vector2(half_width, reach), machine.global_transform, StreetSweeper.ROAD_HALF_SIZE)
 
 func _moving_vehicle_gap(pose: Transform3D, half_size: Vector2, other: Transform3D,
 		other_half: Vector2) -> float:
@@ -21496,7 +21501,8 @@ func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Ar
 
 # Traffic records carry footprint dimensions only. Reserve five metres
 # vertically for the taller vehicle, including suspension and road offsets.
-const DUMPER_DECK_CLEARANCE := 5.0
+const TRAFFIC_DECK_CLEARANCE := 5.0
+const DUMPER_DECK_CLEARANCE := TRAFFIC_DECK_CLEARANCE
 
 
 func _dumper_decks_separate(from_y: float, to_y: float) -> bool:
@@ -21756,8 +21762,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			clearance = minf(clearance, _traffic_route_vehicle_gap(item, support_pose, support_half, support_gap, route_probe))
 
 		if is_instance_valid(street_sweeper):
-			clearance = minf(clearance, _forward_traffic_gap(pose, reach, half_width,
-				street_sweeper.vehicle.position, street_sweeper.road_extent()))
+			clearance = minf(clearance, _sweeper_gap(pose, reach, half_width))
 		var siren_traffic_gap := queue_gap
 		var tractor_gap := INF
 		var blocking_actor: Node3D
@@ -33495,8 +33500,16 @@ func _loading_area_clear(sweep: AABB, include_ground_container := true) -> bool:
 	return true
 
 
+func _mission_pedestrians() -> Array[Node3D]:
+	var pedestrians: Array[Node3D] = [passenger, arriving_passenger, waiting_medic, marina_recipient,
+		square_neighbour, crossing_pedestrian, shoe_owner, cat_owner]
+	pedestrians.append_array(bus_companions)
+	pedestrians.append_array(clinic_fire_team)
+	return pedestrians
+
+
 func _append_pedestrian_obstacles(obstacles: Array[AABB], exclude: Node3D = null) -> void:
-	for person in [crossing_pedestrian,passenger,arriving_passenger,waiting_medic,marina_recipient,square_neighbour] + bus_companions + clinic_fire_team:
+	for person in _mission_pedestrians():
 		if not person.visible: continue
 		obstacles.append(AABB(person.position-Vector3(.28,1,.28),Vector3(.56,3,.56)))
 	for neighbour in walker_data:
@@ -33504,13 +33517,24 @@ func _append_pedestrian_obstacles(obstacles: Array[AABB], exclude: Node3D = null
 		if person == exclude or neighbour.get("traffic_route",false): continue
 		if not person.is_visible_in_tree(): continue
 		obstacles.append(AABB(person.position-Vector3(.28,1,.28),Vector3(.56,3,.56)))
-		if neighbour.has("pet") and neighbour.pet.is_visible_in_tree():
-			obstacles.append(neighbour.pet.global_transform * neighbour.pet.BODY_BOUNDS)
-		if neighbour.has("chair"):
-			obstacles.append(person.global_transform * Wheelchair.BODY_BOUNDS)
-		if neighbour.get("pushing",false):
-			var cart_position := person.position-person.basis.z*.73
-			obstacles.append(AABB(cart_position-Vector3(.48,1,.32),Vector3(.96,3,.64)))
+		_append_walker_companions(obstacles, neighbour)
+
+
+func _append_walker_companions(obstacles: Array[AABB], neighbour: Dictionary) -> void:
+	if neighbour.has("pet") and neighbour.pet.is_visible_in_tree():
+		obstacles.append(neighbour.pet.global_transform * neighbour.pet.BODY_BOUNDS)
+	if neighbour.has("chair") or neighbour.get("pushing", false):
+		if neighbour.actor.is_visible_in_tree():
+			obstacles.append(_walking_aid_bounds(neighbour))
+
+
+func _walking_aid_bounds(entry: Dictionary) -> AABB:
+	var person: Node3D = entry.actor
+	if entry.has("chair"):
+		return person.global_transform * entry.chair.BODY_BOUNDS
+	var center := person.global_position - person.global_basis.z * .73
+	return AABB(center - Vector3(.48, 1, .32), Vector3(.96, 3, .64))
+
 
 func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area := Rect2(),
 		rail_bodies: Array[AABB] = []) -> Array[AABB]:

@@ -2,6 +2,8 @@ extends Node3D
 ## Municipal sweeper circuit along the curb and pavement of one block.
 
 const SPEED := 1.65
+const BRUSH_REACH := 1.48
+const ROAD_HALF_SIZE := Vector2(.8, 1.85)
 const BRUSH_RADIUS := .40
 const BRUSH_GROUND_OFFSET := .172
 const SUCTION_CASTER_RADIUS := .045
@@ -19,6 +21,17 @@ var debris: Array[MeshInstance3D] = []
 var job_leaves: Array[MeshInstance3D] = []
 var job_cleared := 0
 var distance := 0.0
+
+func blocks_step(point: Vector3, margin: float) -> bool:
+	var offset := point - vehicle.global_position
+	var width := ROAD_HALF_SIZE.x + margin
+	var front := maxf(ROAD_HALF_SIZE.y, BRUSH_REACH + BRUSH_RADIUS) + margin
+	if offset.x * offset.x + offset.z * offset.z > width * width + front * front:
+		return false
+	if absf(offset.y) > world.TRAFFIC_DECK_CLEARANCE or not vehicle.is_visible_in_tree():
+		return false
+	var local := vehicle.to_local(point)
+	return absf(local.x) < width and local.z > -front and local.z < ROAD_HALF_SIZE.y + margin
 
 func _ready() -> void:
 	world = get_parent()
@@ -182,7 +195,7 @@ func _build_vehicle() -> void:
 			wheel.reparent(roll_axis,false)
 			wheel.add_to_group("yard_wheels")
 			wheels.append(wheel)
-		var center := Vector3(.38*side,BRUSH_GROUND_OFFSET,-1.48)
+		var center := Vector3(.38*side,BRUSH_GROUND_OFFSET,-BRUSH_REACH)
 		var brush := Node3D.new()
 		brush.name = "Rotary gutter brush %s" % side
 		vehicle.add_child(brush)
@@ -866,8 +879,9 @@ func _place(step := 0.0) -> void:
 func advance(delta: float) -> void:
 	var step := delta * SPEED
 	var length := route.get_baked_length()
-	var from := Vector3(vehicle.position.x, 0, vehicle.position.z)
+	var from := vehicle.position
 	var ahead := route.sample_baked(fposmod(distance + step + 2.2, length))
+	ahead.y = world._surface_height(ahead.x, ahead.z)
 	if _approach_blocked(from, ahead):
 		return
 	var previous := distance
@@ -932,14 +946,22 @@ func _approach_blocked(from: Vector3, ahead: Vector3) -> bool:
 			return true
 	if _overlaps_approach(world.walker, Vector2(.35, .35), from, ahead):
 		return true
+	for person: Node3D in world._mission_pedestrians():
+		if _overlaps_approach(person, Vector2(.35, .35), from, ahead):
+			return true
+	var companions: Array[AABB] = []
 	for entry in world.walker_data:
 		if _overlaps_approach(entry.actor, Vector2(.35, .35), from, ahead):
+			return true
+		world._append_walker_companions(companions, entry)
+	for bounds in companions:
+		if bounds.grow(.8).intersects_segment(from, ahead) != null:
 			return true
 	return false
 
 func _overlaps_approach(actor: Node3D, half_size: Vector2, from: Vector3, ahead: Vector3) -> bool:
-	if not actor.visible:
+	if not actor.is_visible_in_tree():
 		return false
-	var center := Vector3(actor.position.x, 0, actor.position.z)
-	var half := Vector3(half_size.x + .8, 1, half_size.y + .8)
+	var center := actor.global_position
+	var half := Vector3(half_size.x + .8, world.TRAFFIC_DECK_CLEARANCE, half_size.y + .8)
 	return AABB(center - half, 2 * half).intersects_segment(from, ahead) != null
