@@ -55,6 +55,7 @@
 - [x] Tvärbanans mittgång använder fyra befintliga inomhussteg med 54 cm mellan stegen. Sittande, stillastående och gångens slut är tysta. tram_passenger, grass_steps och timber_steps godkända i Godot NG.
 - [x] Lotten har ett dovt däcksteg vid påstigning och ett steg efter kajens underlag vid avstigning. Begäran om avstigning och återupptagen resa är tysta. ferry_passenger och boat_steps godkända i Godot NG.
 - [x] Utsteg från vägfordon ger ett steg efter underlaget. Snö och torr väg gav olika ljud, återinträde och blockerat utsteg gav inget nytt steg. road_vehicle_exit, timber_steps och kiosk_and_shopper godkända i Godot NG.
+- [x] Tvärbanan ger ett steg på vagnsgolvet vid påstigning och ett på plattformen vid avstigning. Stängda dörrar och återupptagen resa ger inga nya steg. tram_passenger och tram_meetings godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

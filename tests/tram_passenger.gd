@@ -14,8 +14,10 @@ func check() -> void:
 	game.tram.advance(1, false, 0, 0)
 	var rear: Node3D = game.tram.sections[2]
 	game.walker.position = rear.to_global(Vector3(2.8, .29, game.tram.main_door_z(2)))
+	game.footstep.stop()
 	game._change_seat()
 	assert(game.tram_mode == 1 and not game.walker.visible)
+	assert(game.footstep.playing and game.footstep.stream in game.INDOOR_STEPS)
 	var ride = game.tram_passenger
 	assert(ride.car_index == 2, "Board into the carriage at the real doorway")
 	assert(game.listener.get_parent() == rear)
@@ -56,6 +58,7 @@ func check() -> void:
 	assert(game.road_checkpoint.tram.passenger == saved)
 	game.mode = "menu"
 	game._resume_road_checkpoint()
+	assert(not game.footstep.playing)
 	game.set_process(false)
 	assert(game.tram_mode == 1 and ride.snapshot() == saved, "Resume the real saved trip at the chosen seat")
 	for step in 20:
@@ -112,9 +115,14 @@ func check() -> void:
 	key.keycode = KEY_ESCAPE
 	game._unhandled_key_input(key)
 	assert(not ride.is_choosing() and not game.paused)
+	game.footstep.stop()
 	game.tram.stop_at_station(0)
+	assert(game.tram.open_station() < 0)
+	game._change_seat()
+	assert(game.tram_mode == 1 and not game.footstep.playing)
 	game.tram.advance(1, false, 0, 0)
 	game._change_seat()
 	assert(game.tram_mode == 0 and game.walker.visible and not ride.initialized)
+	assert(game.footstep.playing and game.footstep.stream in game.DRY_STEPS)
 	print("Tram passenger: rear-door boarding, 63 selectable/9 occupied seats, real seat eyes/facing, listener, 20 route poses, standing/walking, seat picking, chooser signals, Escape, checkpoint resume and alighting passed")
 	game._finish_quit(false)

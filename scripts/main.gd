@@ -18979,6 +18979,7 @@ func _change_seat() -> void:
 		_set_tram_cab_driver_visible(true)
 		tram_driver_exit_requested = false
 		walker.position = landing
+		_play_footstep(_snow_underfoot(landing), .65, false, landing)
 		_require_centered_sticks()
 		walker.show()
 		walking_velocity = Vector3.ZERO
@@ -18991,6 +18992,7 @@ func _change_seat() -> void:
 	if walker.visible and not ferry_passenger and open_stop >= 0 and tram.platform_at(walker.position)==open_stop:
 		tram_mode = 1
 		tram_passenger.board(walker.position)
+		_play_step_sample(INDOOR_STEPS, .65)
 		walker.hide()
 		walking_velocity = Vector3.ZERO
 		_update_camera(0,true)
