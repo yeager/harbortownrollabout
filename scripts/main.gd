@@ -5643,6 +5643,10 @@ func _update_leaf_audio(delta: float, sheltered: bool) -> void:
 		gain -= 11.0
 	leaf_rustle.volume_db = move_toward(leaf_rustle.volume_db, gain, delta * 55.0)
 
+func _tree_call_gain(cricket: bool) -> float:
+	var gain := -21.0 if _outdoor_listener() else -31.0
+	return gain - weather.intensity.x * 12.0 - (6.0 if cricket else 0.0)
+
 func _update_tree_audio(delta: float, sheltered: bool) -> void:
 	_update_leaf_audio(delta, sheltered)
 	var night := last_night >= .45
@@ -5652,9 +5656,15 @@ func _update_tree_audio(delta: float, sheltered: bool) -> void:
 			songbird.stop()
 		bird_delay = 3.0
 		return
-	if is_instance_valid(songbird) and songbird.playing and (songbird.stream == CRICKET_CALL) != cricket:
-		songbird.stop()
-		bird_delay = 1.0
+	if is_instance_valid(songbird) and songbird.playing:
+		if (songbird.stream == CRICKET_CALL) != cricket:
+			songbird.stop()
+			bird_delay = 1.0
+		elif _player_actor().global_position.distance_squared_to(songbird.global_position) >= songbird.max_distance ** 2:
+			songbird.stop()
+			bird_delay = minf(bird_delay, 2.0)
+		else:
+			songbird.volume_db = move_toward(songbird.volume_db, _tree_call_gain(cricket), 68.0 * delta)
 	bird_delay -= delta
 	if bird_delay > 0.0:
 		return
@@ -5684,9 +5694,7 @@ func _update_tree_audio(delta: float, sheltered: bool) -> void:
 		bird_take = (bird_take + bird_rng.randi_range(1, 2)) % 3
 		songbird.stream = BIRD_CALLS[bird_take]
 	songbird.global_position = source
-	songbird.volume_db = (-21.0 if _outdoor_listener() else -31.0) - weather.intensity.x * 12.0
-	if cricket:
-		songbird.volume_db -= 6.0
+	songbird.volume_db = _tree_call_gain(cricket)
 	songbird.pitch_scale = bird_rng.randf_range(.91, 1.08)
 	songbird.play()
 

@@ -49,8 +49,6 @@ func run() -> void:
 		game.weather.intensity.x = 0
 		game._update_tree_audio(31, false)
 		valid = valid and bird.playing and game.bird_delay >= 12
-		if state == "far":
-			bird.stop() # Simulate the end of the last phrase.
 		game.last_night = 1 if state == "night" else 0
 		game.weather.season = 4 if state == "winter" else 3 if state == "night" else 2
 		game.weather.intensity.x = 1 if state == "rain" else 0
@@ -85,10 +83,28 @@ func run() -> void:
 	game._update_tree_audio(31, false)
 	var bike_bird := bird.volume_db
 	var bike_leaves := leaves.volume_db
+	var phrase := bird.stream
+	var perch := bird.global_position
 	game.vehicle_index = 0
-	game._update_tree_audio(31, false)
+	game._update_tree_audio(.05, false)
+	assert(bird.volume_db < bike_bird and bird.volume_db > bike_bird - 10.0)
+	game._update_tree_audio(.25, false)
+	assert(bird.playing and bird.stream == phrase and bird.global_position == perch)
 	assert(is_equal_approx(bike_bird - bird.volume_db, 10.0))
 	assert(is_equal_approx(bike_leaves - leaves.volume_db, 11.0))
+	game.weather.intensity.x = .25
+	game._update_tree_audio(.1, false)
+	assert(is_equal_approx(bike_bird - bird.volume_db, 13.0))
+	game.weather.intensity.x = 0
+	game.last_night = 1
+	game._update_tree_audio(16, false)
+	assert(bird.stream == game.CRICKET_CALL)
+	var cabin_cricket := bird.volume_db
+	game.vehicle_index = game.POLICE_MOTORCYCLE
+	game._update_tree_audio(.25, false)
+	assert(bird.playing and is_equal_approx(bird.volume_db - cabin_cricket, 10.0))
+	game.vehicle_index = 0
+	game.last_night = 0
 	game.weather.season = 4
 	game.weather.wind_load = .55
 	game.weather.update_rain_audio(1, true, false)
