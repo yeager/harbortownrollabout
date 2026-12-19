@@ -54,9 +54,11 @@ func verify() -> void:
 			game.sound_on = true
 			for i in 121:
 				game._process(.05)
-				var sound: AudioStreamPlayer = game.vehicle_audio.tipper_gravel
+				var sound: AudioStreamPlayer3D = game.vehicle_audio.tipper_gravel
 				var running := is_instance_valid(sound) and sound.playing
 				assert(running == game.tipper_falling_gravel.emitting)
+				if running:
+					assert(sound.global_position.is_equal_approx(game.tipper_falling_gravel.global_position))
 				heard = heard or running
 				if i == 30: await capture(game,"pour")
 			assert(heard and not game.vehicle_audio.tipper_gravel.playing)

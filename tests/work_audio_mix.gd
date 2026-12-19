@@ -9,6 +9,7 @@ class Fixture extends Node3D:
 	var semitrailer := {"hitch": Node3D.new()}
 	var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 	const DUMPER = Game.DUMPER
+	const TIPPER_CYCLE = Game.TIPPER_CYCLE
 	const SWEEPER = Game.SWEEPER
 	const PAVER = Game.PAVER
 	var paver_feed_rate := 1.5
@@ -115,6 +116,10 @@ func run() -> void:
 	audio._update_vacuum_cycle(city, true)
 	await measure("Drain pump", 5.95)
 	await measure("Pump stopped", .25, true)
+	var camera := Camera3D.new()
+	city.add_child(camera)
+	camera.position = Vector3(0, 2, 6)
+	camera.make_current()
 	city.vehicle_index = city.Game.TIPPER
 	city.tipper_tip_elapsed = 1.6
 	city.tipper_bed.rotation.x = -.8
@@ -122,6 +127,9 @@ func run() -> void:
 	city.tipper_falling_gravel.emitting = true
 	audio._update_tipper(city, true, .016)
 	await measure("Hydraulics and gravel", .65)
+	audio.tipper_lift.stop()
+	await drain_tail()
+	await measure("Falling gravel", .4)
 	audio._update_tipper(city, false, .016)
 	await drain_tail()
 	var water := preload("res://scripts/street_puddles.gd").new()
@@ -157,9 +165,7 @@ func run() -> void:
 		audio._update_roadwork(city, false, 0.0, .016)
 		await drain_tail()
 		await measure("Tool off", .2, true)
-	var camera := Camera3D.new()
-	city.add_child(camera)
-	camera.make_current()
+	camera.position = Vector3.ZERO
 	city.add_child(city.practice_hose)
 	city.practice_hose.add_child(city.practice_spray)
 	city.practice_spray.position = Vector3(2, 0, -6)

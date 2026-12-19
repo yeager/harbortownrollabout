@@ -465,11 +465,12 @@ func check_delivery() -> void:
 	var rising_gain := lift.volume_db
 	game._process(.9)
 	assert(lift.pitch_scale < rising_pitch and lift.volume_db < rising_gain)
-	var stones: AudioStreamPlayer = game.vehicle_audio.tipper_gravel
+	var stones: AudioStreamPlayer3D = game.vehicle_audio.tipper_gravel
 	if not lift or not stones or not lift.playing or not stones.playing:
 		printerr("Hydraulics and falling gravel should both be audible during unloading")
 		quit(1)
 		return
+	assert(stones.global_position.is_equal_approx(game.tipper_falling_gravel.global_position))
 	var tipped_offset: Vector3 = gravel.position
 	if not gravel.visible or not is_equal_approx(tipped_offset.y, loaded_offset.y) \
 			or tipped_offset.z >= loaded_offset.z - .15:
