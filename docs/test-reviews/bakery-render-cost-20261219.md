@@ -25,3 +25,9 @@ Both the original run and a particle-speed-freeze experiment failed specifically
 The diagnostic now leaves CPUParticles3D emitters untouched instead of toggling their layers. This avoids destructive particle-state changes during the visibility experiment. CPU particle cost is consequently not isolated by this diagnostic.
 
 A new hardware run completed with exit status 0 and matching before/restored counts throughout. Parked vehicles reduced draw calls from 5,819 to 4,797 and restored them to 5,819. All three samples retained the corresponding primitive counts on restoration. This validates the group diagnostic, without establishing a frame-time improvement or changing game rendering.
+
+## Existing parked batching candidate
+
+A further hardware diagnostic enabled --experimental-parked-batching. The startup report confirmed seven runtime parked batches. At the same frame-30 route point the diagnostic passed, but the baseline remained 5,819 draw calls and 971,160 primitives. The parked group still accounted for 1,022 calls and 69,590 primitives, matching the unbatched run.
+
+The candidate therefore showed no draw-call improvement at this measured viewpoint. Loading seven batches alone is insufficient evidence of benefit. Keep the experiment optional and investigate the actual visible models before extending or enabling it by default.
