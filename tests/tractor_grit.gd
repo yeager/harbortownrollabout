@@ -39,10 +39,22 @@ func check() -> void:
 	game.spreader_button.button_pressed = false
 	for frame in 20:
 		game._drive(1.0/60.0)
+	game.vehicle_audio.update(game, .016)
+	var blade: AudioStreamPlayer3D = game.vehicle_audio.plough
+	assert(blade.playing and blade.global_position.is_equal_approx(game.vehicle_model.to_global((game.blade_left + game.blade_right) * .5)))
+	var tractor_pitch := blade.pitch_scale
+	game.vehicle_audio.update(game, .4)
+	assert(not blade.playing)
 	if game.spreader_particles.emitting or game.ground_work.has_gritted or not game.ground_work.has_ploughed:
 		printerr("Turning off the spreader also stopped ploughing or still laid grit")
 		quit(1)
 		return
+	game.ambulance.transform = tractor_start
+	game.speed = 5
+	for frame in 6:
+		game._drive(1.0/60.0)
+		game.vehicle_audio.update(game, 1.0/60.0)
+		assert(not blade.playing)
 	game.ambulance.transform = tractor_start
 	game.speed = 5
 	game.spreader_button.button_pressed = true
@@ -87,6 +99,8 @@ func check() -> void:
 	var reverse_start: Vector3 = game.ambulance.position
 	for frame in 20:
 		game._drive(1.0/60.0)
+	game.vehicle_audio.update(game, .016)
+	assert(not blade.playing)
 	if game.ambulance.position.distance_to(reverse_start) < .4 or game.ground_work.has_gritted or game.spreader_particles.emitting or game.spreader_audio.playing:
 		printerr("Reversing the tractor activated grit or did not move")
 		quit(1)
@@ -327,6 +341,13 @@ func check() -> void:
 	game.brake_held = false
 	game.mouse_brake = true
 	game._drive(1.0 / 60.0)
+	game.vehicle_audio.update(game, .016)
+	blade = game.vehicle_audio.plough
+	assert(blade.playing and blade.pitch_scale < tractor_pitch)
+	game.paused = true
+	game.vehicle_audio.update(game, 0)
+	game.paused = false
+	assert(not blade.playing)
 	var untreated_speed: float = game.speed
 	game.ambulance.global_transform = bulldozer_pose
 	var left_track_start := bulldozer_pose.translated_local(Vector3(-1.17, 0, -1.6))

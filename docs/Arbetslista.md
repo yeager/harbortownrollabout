@@ -130,6 +130,7 @@
 - [x] AX40 återanvänder identiska halvsteg vid låg fart. Separat strandprov 62,1 till 5,1 s med samma stoppunkter, fullständigt water_exit 65,1 till 9,6 s för AX40:s strandmoment. Kollisions-, terräng- och brotester godkända i Godot NG.
 - [x] AX40 stannar stabilt utan hjulrullning och kan köra från båda kanalstränderna efter stopp framåt och bakåt. Strandmoment 3,1 s inklusive reträtt. water_exit samt kollisions-, terräng- och brotester godkända i Godot NG.
 - [x] AX40 har hydraulikljud vid styrcylindrarna som följer midjeledens faktiska rörelse. Båda riktningarna, varierande styrhastighet, stillastående led och paus verifierade med articulated_dumper_tip i Godot NG.
+- [x] Traktor och bulldozer har hastighetsstyrt 3D-ljud från plogbladet när ny snö röjs. Position, redan röjd mark, backning och paus verifierade med tractor_grit i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

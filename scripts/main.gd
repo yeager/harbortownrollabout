@@ -4315,10 +4315,13 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if free_drive and not practice_active and not was_mown and _meadow_cut_fraction() >= MOWING_GOAL:
 				_finish_road_work("Ready for a picnic!")
 		elif vehicle_index == FARM_TRACTOR and weather.season == 4 and weather.snow >= .12 and speed > 0:
-			ground_work.sweep(previous_model_pose, vehicle_model.global_transform, blade_left, blade_right, false)
+			if ground_work.sweep(previous_model_pose, vehicle_model.global_transform, blade_left, blade_right, false):
+				vehicle_audio.plough_contact(self)
 		elif vehicle_index == BULLDOZER and weather.season == 4 and weather.snow >= .12 and speed > .12 \
 				and (pos - previous_pose.origin).dot(forward) > .0001:
 			var swept := ground_work.sweep(previous_model_pose, vehicle_model.global_transform, blade_left, blade_right, false)
+			if swept:
+				vehicle_audio.plough_contact(self)
 			if swept and _dozer_snow_job_available() and _dozer_exit_cleared():
 				dozer_snow_complete = true
 				_finish_road_work(DOZER_SNOW_RECEIPT)

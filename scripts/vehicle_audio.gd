@@ -260,6 +260,9 @@ var leaf_rustle: AudioStreamPlayer3D
 var paver_feed: AudioStreamPlayer3D
 var asphalt_cut: AudioStreamPlayer3D
 var stripe_spray: AudioStreamPlayer3D
+var plough: AudioStreamPlayer3D
+var plough_vehicle := -1
+var plough_left := 0.0
 var snow_discharge: AudioStreamPlayer3D
 var road_brake: AudioStreamPlayer
 var rider_wind: AudioStreamPlayer
@@ -612,6 +615,8 @@ func update(city: Node3D, delta: float) -> void:
 	_update_fire_hose(city, playing and vehicle_id == 2)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_roadwork(city, enabled, contact_speed, delta)
+	if plough_left > 0.0:
+		_update_plough(city, driving and vehicle_id == plough_vehicle, delta)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
 	var excavating: bool = playing and city.operating_excavator
 	var tracked: bool = road_profile.variant in TRACKED_MODELS
@@ -1926,6 +1931,25 @@ func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -
 		_play_equipment_source(stripe_spray, sprayer.global_position, .96 + .08 * load_factor, -19.0 + 4.0 * load_factor, delta)
 	elif is_instance_valid(stripe_spray) and stripe_spray.playing:
 		stripe_spray.stop()
+
+func plough_contact(city: Node3D) -> void:
+	# Bridge one quarter-metre snow texel, with a short tail at walking speed.
+	plough_left = clampf(.3 / maxf(.1, city.speed), .09, .32)
+	plough_vehicle = city.vehicle_index
+
+func _update_plough(city: Node3D, driving: bool, delta: float) -> void:
+	plough_left -= delta
+	if not driving or city.speed <= .12 or city.weather.snow < .12 or plough_left <= 0.0:
+		plough_left = 0.0
+		if is_instance_valid(plough):
+			plough.stop()
+		return
+	if not is_instance_valid(plough):
+		plough = _equipment_source(city, "Snow blade", "res://audio/plough.wav")
+	var edge: Vector3 = city.vehicle_model.to_global((city.blade_left + city.blade_right) * .5)
+	var pace := smoothstep(.12, 6.0, city.speed)
+	var pitch := .72 if plough_vehicle == city.BULLDOZER else .92
+	_play_equipment_source(plough, edge, pitch + .26 * pace, -24 + 9 * pace + 4 * city.weather.snow, delta)
 
 func _update_snow_discharge(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	if enabled and is_instance_valid(city.blower_discharge) and city.blower_discharge.emitting:
