@@ -35164,7 +35164,9 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, delivery_sound, hatch_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, delivery_sound, hatch_sound, repair_sound, boule_impact, boule_clink,
+			pancake_rescue.sweep, pancake_rescue.landing, pancake_rescue.chime]:
+		if not source: continue  # The café props are built on first use.
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true

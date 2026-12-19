@@ -27,6 +27,14 @@ var helper: Node3D
 var movable_parts: Array[Dictionary] = []
 var basket_rest := Vector3.ZERO
 var chime: AudioStreamPlayer3D
+var sweep: AudioStreamPlayer3D
+var landing: AudioStreamPlayer3D
+
+func _stop_sounds() -> void:
+	if chime:
+		chime.stop()
+		sweep.stop()
+		landing.stop()
 
 func active() -> bool:
 	return stage not in [Stage.OFF, Stage.DONE]
@@ -37,6 +45,7 @@ func deployed() -> bool:
 func start(city: Node3D) -> void:
 	if pancake == null:
 		_build_props(city)
+	_stop_sounds()
 	pancake.position = ROOF
 	pancake.rotation = Vector3.ZERO
 	plate.show()
@@ -45,6 +54,7 @@ func start(city: Node3D) -> void:
 	show()
 
 func reset() -> void:
+	_stop_sounds()
 	_restore_ladder()
 	stage = Stage.OFF
 	hide()
@@ -103,6 +113,7 @@ func advance(city: Node3D, delta: float) -> void:
 			stage = Stage.READY
 			city._refresh_dispatch()
 	elif stage == Stage.FLIPPING:
+		var previous := progress
 		progress = minf(progress + delta / 1.9, 1.0)
 		_pose_ladder(1.0)
 		var blade_progress := smoothstep(0.0, .28, progress)
@@ -112,9 +123,13 @@ func advance(city: Node3D, delta: float) -> void:
 		pancake.position.y += sin(flight * PI) * 1.35
 		pancake.rotation.x = flight * TAU
 		if progress == 1.0:
+			sweep.stop()
+			landing.play()
 			chime.play()
 			stage = Stage.LOWERING
 			progress = 0.0
+		elif previous < .28 and progress >= .28:
+			sweep.play((progress - .28) * 1.9)
 	elif stage == Stage.LOWERING:
 		progress = minf(progress + delta / 2.35, 1.0)
 		_pose_ladder(1.0 - smoothstep(0.0, 1.0, progress))
@@ -194,8 +209,21 @@ func _build_props(city: Node3D) -> void:
 	chime = AudioStreamPlayer3D.new()
 	chime.stream = preload("res://audio/star_pickup.wav")
 	chime.position = PLATE
-	chime.volume_db = -6
+	chime.volume_db = -12
 	add_child(chime)
+	sweep = AudioStreamPlayer3D.new()
+	sweep.stream = preload("res://audio/pancake_flip.wav")
+	sweep.volume_db = -10
+	pancake.add_child(sweep)
+	landing = AudioStreamPlayer3D.new()
+	landing.stream = preload("res://audio/pancake_plate.wav")
+	landing.volume_db = -9
+	plate.add_child(landing)
+	for cue in [sweep, landing, chime]:
+		cue.bus = &"Traffic and radio"
+		cue.unit_size = 6.0
+		cue.max_distance = 30.0
+		cue.max_db = -8.0
 
 func _disc(parent: Node3D, at: Vector3, radius: float, depth: float, tint: Color) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
