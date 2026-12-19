@@ -139,3 +139,9 @@ Adding the same initial graphical render to tram_passenger produced clean strict
 The equivalent change did not eliminate warehouse_loading's two texture errors in either mode, despite completed gameplay checks. That unsuccessful warehouse test change was removed. The warehouse shutdown reproduction remains open and requires investigation of resources created later during the scenario.
 
 A separate warehouse experiment rendered one frame after all gameplay assertions and before _finish_quit. The safe-thread graphical run still reported both 349,524-byte texture leaks. The unsuccessful final-render change was removed. Neither an initial-only nor final-only forced draw resolves this scenario; further investigation should isolate intermediate resource changes.
+
+## Warehouse scenario bisection
+
+Temporary graphical test copies rendered an initial frame and exited at two earlier points. The first exited before the day/night dock-light checks and completed with no texture errors. The second exited before the manual reverse-warning listener checks, after the early automatic loading-cycle checks, and reproduced both texture errors.
+
+This narrows the symptom to the intervening test section, before later manual pallet jobs. The next isolation targets are repeated day/night lighting changes and the automatic loading-cycle checks. The temporary copies remain local diagnostic fixtures; no gameplay code or production scenario behavior was changed.
