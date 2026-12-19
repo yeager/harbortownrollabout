@@ -31,6 +31,12 @@ func render() -> void:
 	camera.look_at(Vector3(0,1.30,0))
 	camera.current = true
 	for frame in 8: await process_frame
+	# Keep the vehicle unchanged while removing language-specific police text
+	# from the fixed gallery image. Hiding the Label3D nodes breaks GLES3
+	# capture of the body, while transparent modulation preserves its pixels.
+	for marking: Label3D in model.markings:
+		marking.modulate.a = 0.0
+	for frame in 32: await process_frame
 	await RenderingServer.frame_post_draw
 	var picture := viewport.get_texture().get_image()
 	assert(picture.get_used_rect().has_area())

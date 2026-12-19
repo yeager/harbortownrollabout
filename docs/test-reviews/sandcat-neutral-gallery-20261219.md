@@ -1,0 +1,11 @@
+# SandCat gallery icon without baked Swedish text · 19 December 2026
+
+The fixed [`sandcat_thumbnail.png`](../../vehicles/sandcat_thumbnail.png) showed `POLIS` after the gallery button's caption had switched to another language. The image is rendered from the game's SandCat model by [`render_sandcat_thumbnail.gd`](../../tools/render_sandcat_thumbnail.gd); the live model already creates localized `Label3D` police markings. The gallery image is now rendered with those three labels transparent. The playable model and its language switching are unchanged.
+
+The candidate was generated in an isolated archive of game revision `6101a852` with pinned Godot NG `a1e61e917`. The original and candidate are both 480 × 300 pixels. A direct RGB comparison found 68 changed pixels, confined to x = 285–305 and y = 137–149, where the side `POLIS` marking appeared. The vehicle silhouette, paint, lights, wheels, background and framing are pixel-identical. Setting the labels' `visible` property to false or clearing their text unexpectedly made most of the vehicle disappear in the GLES3 capture; zero alpha preserved the body, which is why the render script uses it. The generated candidate was inspected visually before replacing the active PNG.
+
+Headless, fresh-profile checks with the pinned engine passed in both the isolated candidate and the active working tree: `tests/vehicle_localization.gd` (seven language catalogs), `tests/vehicle_gallery_drive.gd -- --vehicle=Foord Sandcat` (gallery selection and drive), and the new `tests/sandcat_gallery_locales.gd` (same neutral icon paired with translated accessible labels and tooltips in all seven locales). The new test also checks the former lettering rectangle for bright glyph pixels. After reimporting the original icon in the isolated copy, this test failed with `Baked bright lettering returned to the SandCat icon`; the candidate passed. Active logs are in `~/.cache/sandcat-active-{vehicle_localization,gallery,sandcat_gallery_locales}.log`; the negative control is `~/.cache/sandcat-neutral-negative.log`.
+
+This changes one separate icon. The atlas and police-motorcycle thumbnail still need language-neutral treatment; the broader baked-text inventory remains open.
+
+![Neutral SandCat gallery icon](../../vehicles/sandcat_thumbnail.png)
