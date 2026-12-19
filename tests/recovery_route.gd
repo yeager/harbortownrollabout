@@ -82,8 +82,9 @@ func check_route() -> void:
 			game.sound_on = true
 			game._advance_recovery_pull(.2)
 			game.vehicle_audio.update(game, .016)
-			var tool: AudioStreamPlayer = game.vehicle_audio.recovery_tool
+			var tool: AudioStreamPlayer3D = game.vehicle_audio.recovery_tool
 			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/excavator_hydraulics.wav"))
+			assert(tool.global_position.is_equal_approx(deck.global_position))
 			assert(deck.to_global(Vector3(0,0,-game.RECOVERY_DECK_EDGE)).y < deck_edge.y-.15)
 			assert(game.casualty.global_position.distance_to(pull_start) < .15)
 			var waiting_pose: Transform3D = game.casualty.global_transform
@@ -95,6 +96,7 @@ func check_route() -> void:
 			game._advance_recovery_pull(.625)
 			game.vehicle_audio.update(game, .016)
 			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav"))
+			assert(tool.global_position.is_equal_approx(deck.to_global(Vector3(0, .097, 2.04))))
 			assert(absf(deck.rotation.x) > .25)
 			var ramp := game.ambulance.get_node("LoadingRamp") as Node3D
 			var hinge := deck.to_global(Vector3(0, -.077, -game.RECOVERY_DECK_EDGE))

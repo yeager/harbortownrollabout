@@ -31,6 +31,7 @@ class Fixture extends Node3D:
 	var sound_on := true
 	var vehicle_index := BUS
 	var bus_door_time := 0.0
+	var recovery_cable := Node3D.new()
 	var recovery_pull_elapsed := 0.0
 	var mill_discharge := Timer.new()
 	var road_marker_spray := MeshInstance3D.new()
@@ -100,6 +101,11 @@ func run() -> void:
 	city.vehicle_index = city.HOOKLIFT_TRUCK
 	audio.play_hook_contact(city, true)
 	await measure("Steel hook", .9)
+	var camera := Camera3D.new()
+	city.add_child(camera)
+	camera.position = Vector3(0, 2, 6)
+	camera.make_current()
+	city.add_child(city.recovery_cable)
 	city.vehicle_index = city.RECOVERY
 	city.recovery_pull_elapsed = .6
 	audio._update_recovery_tool(city, true, city.vehicle_index, .016)
@@ -118,10 +124,6 @@ func run() -> void:
 	audio._update_vacuum_cycle(city, true)
 	await measure("Drain pump", 5.95)
 	await measure("Pump stopped", .25, true)
-	var camera := Camera3D.new()
-	city.add_child(camera)
-	camera.position = Vector3(0, 2, 6)
-	camera.make_current()
 	city.vehicle_index = city.Game.TIPPER
 	city.tipper_tip_elapsed = .6
 	city.tipper_ram.position = Vector3(0, 1, -3)

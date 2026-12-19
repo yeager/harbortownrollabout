@@ -76,9 +76,10 @@ func check_recovery() -> void:
 			recovery.advance(1.0/60)
 			if step in [12, 107, 150, 195, 229]:
 				game.vehicle_audio.update(game, .016)
-				var tool: AudioStreamPlayer = game.vehicle_audio.recovery_tool
+				var tool: AudioStreamPlayer3D = game.vehicle_audio.recovery_tool
 				assert(tool.playing == (step < 216 and (pickup or step != 150)))
 				if tool.playing:
+					assert(tool.global_position.is_equal_approx(recovery.lift.global_position))
 					var winch: bool = tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav")
 					assert(winch == (pickup and step == 107))
 			if not pickup:
