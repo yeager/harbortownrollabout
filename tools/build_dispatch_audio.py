@@ -52,12 +52,56 @@ units = {
 }
 
 
+def write_clip(voice, line, path):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        voice.synthesize_wav(line, out)
+    data = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-i",
+            "pipe:0",
+            "-af",
+            "loudnorm=I=-17:TP=-2:LRA=7",
+            "-ar",
+            "22050",
+            "-ac",
+            "1",
+            "-c:a",
+            "libvorbis",
+            "-q:a",
+            "4",
+            "-f",
+            "ogg",
+            "pipe:1",
+        ],
+        input=buf.getvalue(),
+    )
+    with path.open("xb") as clip:
+        clip.write(data)
+    print(path, line)
+
+
 def generate():
     from piper import PiperVoice
+    import ast
 
+    stations = ast.literal_eval(
+        re.search(
+            r"^const STATION_NAMES := (.+)$", Path("scripts/tram.gd").read_text(), re.M
+        )[1]
+    )
     for l in langs:
         missing = [j for j in jobs if not target(l, j).exists()]
-        if not missing:
+        intro = Path(f"audio/voices/{l}_tram_next.ogg")
+        names = {
+            Path(f"audio/voices/sv_tram_stop_{i}.ogg"): name
+            for i, name in enumerate(stations)
+            if l == "sv"
+        }
+        if not missing and intro.exists() and all(path.exists() for path in names):
             continue
         catalog = (
             gettext.NullTranslations()
@@ -73,6 +117,12 @@ def generate():
             prefix + "_*-medium.onnx"
         )
         voice = PiperVoice.load(model)
+        if not intro.exists():
+            line = catalog.gettext("Next stop: %s").split("%s")[0].rstrip(" :")
+            write_clip(voice, line, intro)
+        for path, name in names.items():
+            if not path.exists():
+                write_clip(voice, name, path)
         for job in missing:
             line = catalog.gettext(job)
             if l != "en" and line == job:
@@ -83,35 +133,7 @@ def generate():
                 .replace("80 %", percent)
                 .replace("80%", percent)
             )
-            buf = io.BytesIO()
-            with wave.open(buf, "wb") as out:
-                voice.synthesize_wav(line, out)
-            data = subprocess.check_output(
-                [
-                    "ffmpeg",
-                    "-loglevel",
-                    "error",
-                    "-i",
-                    "pipe:0",
-                    "-af",
-                    "loudnorm=I=-17:TP=-2:LRA=7",
-                    "-ar",
-                    "22050",
-                    "-ac",
-                    "1",
-                    "-c:a",
-                    "libvorbis",
-                    "-q:a",
-                    "4",
-                    "-f",
-                    "ogg",
-                    "pipe:1",
-                ],
-                input=buf.getvalue(),
-            )
-            with target(l, job).open("xb") as clip:
-                clip.write(data)
-            print(l, line)
+            write_clip(voice, line, target(l, job))
 
 
 if __name__ == "__main__":
