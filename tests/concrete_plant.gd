@@ -83,8 +83,16 @@ func verify() -> void:
 		return
 	var gravel: MeshInstance3D = plant.conveyor_loads[0]
 	var prior_gravel_z := gravel.position.z
+	var previous_listener: Vector3 = game.listener.global_position
+	var previous_engine: bool = game.sound_on
+	game.sound_on = false
+	game.listener.global_position = plant.belt_audio.global_position
 	var prior_travel: float = plant.conveyor_travel
 	plant._process(.4)
+	if not plant.belt_audio.playing or plant.belt_audio.stream.loop_mode != AudioStreamWAV.LOOP_FORWARD \
+			or absf(plant.belt_audio.stream.get_length() * plant.BELT_SPEED - 2.4) > .0001:
+		fail("The transfer roller loop must match the joint spacing even with the vehicle motor off")
+		return
 	var conveyor_travel: float = plant.conveyor_travel
 	if not is_equal_approx(conveyor_travel,prior_travel+.34) \
 			or plant.conveyor_belt_finish.get_shader_parameter("belt_offset") != conveyor_travel \
@@ -98,10 +106,20 @@ func verify() -> void:
 	game.paused = true
 	plant._process(.4)
 	game.paused = false
-	if plant.conveyor_travel != conveyor_travel or gravel.position.z != gravel_z:
+	if plant.belt_audio.playing or plant.conveyor_travel != conveyor_travel or gravel.position.z != gravel_z:
 		fail("The conveyor did not stop when the game was paused")
 		return
 	plant._process(2.5)
+	if not plant.belt_audio.playing:
+		fail("The roller loop did not resume")
+		return
+	game.listener.global_position += Vector3.RIGHT * 30
+	plant._process(0.0)
+	if plant.belt_audio.playing:
+		fail("The distant roller loop was still running")
+		return
+	game.listener.global_position = previous_listener
+	game.sound_on = previous_engine
 	var wrapped_offset: float = plant.conveyor_belt_finish.get_shader_parameter("belt_offset")
 	if not is_equal_approx(wrapped_offset,fposmod(plant.conveyor_travel,2.4)) \
 			or absf(gravel_z-gravel.position.z-2.125) > .0001:

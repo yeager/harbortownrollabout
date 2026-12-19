@@ -24,6 +24,8 @@ var city: Node3D
 var loading_signal: StandardMaterial3D
 var complete_signal: StandardMaterial3D
 var concrete_stream: MeshInstance3D
+const BELT_SPEED := .85
+var belt_audio := AudioStreamPlayer3D.new()
 var conveyor_belt_finish: ShaderMaterial
 var conveyor_return_finish: ShaderMaterial
 var conveyor_travel := 0.0
@@ -180,6 +182,11 @@ func build(town: Node3D, road_edge_z: float) -> void:
 	_build_conveyor_transfer(transfer)
 
 func _build_conveyor_transfer(at: Vector3) -> void:
+	add_child(belt_audio)
+	belt_audio.position = at + Vector3.UP * .3
+	belt_audio.bus = &"Engines"
+	belt_audio.unit_size = 5.0
+	belt_audio.max_distance = 24.0
 	var chute_finish := Color("#769199")
 	_box("Conveyor transfer hood",Vector3(1.47,.077,1.43),
 		at+Vector3(.09,.96,0),chute_finish)
@@ -635,11 +642,20 @@ func _pose_conveyor_loads() -> void:
 
 func _process(delta: float) -> void:
 	if city.mode == "playing" and not city.paused:
-		conveyor_travel += delta*.85
+		conveyor_travel += delta * BELT_SPEED
 		var seam_offset := fposmod(conveyor_travel,2.4)
 		conveyor_belt_finish.set_shader_parameter("belt_offset",seam_offset)
 		conveyor_return_finish.set_shader_parameter("belt_offset",-seam_offset)
 		_pose_conveyor_loads()
+		if city.listener.global_position.distance_squared_to(belt_audio.global_position) < belt_audio.max_distance ** 2:
+			belt_audio.volume_db = -20.0 - city.vehicle_audio.street_loss_db
+			if not belt_audio.playing:
+				belt_audio.stream = city.vehicle_audio.loop("res://audio/conveyor.wav")
+				belt_audio.play(seam_offset / BELT_SPEED)
+		elif belt_audio.playing:
+			belt_audio.stop()
+	elif belt_audio.playing:
+		belt_audio.stop()
 	for item in loaders:
 		if city.mode != "playing" or city.paused:
 			city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, 0.0, delta)
