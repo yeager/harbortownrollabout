@@ -22535,18 +22535,7 @@ func _build_courier_delivery() -> void:
 			Color("#42494c"),false,straps)
 	add_child(courier_parcel)
 	courier_parcel.add_child(courier_sound)
-	_make_box("Courier parcel",Vector3(.38,.25,.28),Vector3.UP*.125,Color("#ca9862"),false,courier_parcel)
-	for x in [-.09,.09]:
-		_make_box("Parcel stripe",Vector3(.045,.252,.282),Vector3(x,.125,0),Color("#295870"),false,courier_parcel)
-	_make_box("Parcel flap seam", Vector3(.372, .002, .009),
-		Vector3(0, .252, .005), Color("#9b6d46"), false, courier_parcel)
-	_make_box("Parcel packing tape", Vector3(.376, .002, .054),
-		Vector3(0, .255, .005), Color("#b7854d"), false, courier_parcel)
-	_make_box("Parcel address label", Vector3(.108, .003, .069),
-		Vector3(-.036, .258, -.079), Color("#f0e9d5"), false, courier_parcel)
-	for row in 3:
-		_make_box("Parcel label print", Vector3(.072 - row * .013, .001, .004),
-			Vector3(-.047, .260, -.098 + row * .012), Color("#455256"), false, courier_parcel)
+	courier_parcel.add_child(preload("res://environment/courier_carton.glb").instantiate())
 
 func _place_courier_parcel() -> void:
 	if not courier_parcel.is_inside_tree(): return
