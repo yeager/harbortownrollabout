@@ -191,6 +191,7 @@
 - [x] Natur- och kajljud följer faktisk hyttvy och utvändig kamera. quay_audio och tree_audio godkända i Godot NG med uppdaterad kontroll efter paus.
 - [x] Lokalt verktyg för reproducerbart uttag av varningsljud ur MOV-fil tillagt. Återskapad kandidat har byteidentiskt PCM-ljud. Ingen ändring av spelljud eller publicering av källfil.
 - [x] Grafiska avstigningstestet renderar en första bild innan kontrollerna. road_vehicle_exit avslutade utan texturläckor i både safe och separate på Radeon. Övriga reproduktioner återstår.
+- [x] Spårvagnens grafiska passagerartest avslutar rent efter initial rendering i safe och separate. Lagerprovet har fortfarande två texturläckor i båda lägena och förblir öppet.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

@@ -131,3 +131,9 @@ A new native safe-thread road_vehicle_exit control reproduced the same two textu
 The existing OpenGL exit review suggested that scene resources created and freed before their first rendered frame can produce this shutdown symptom. The road_vehicle_exit scenario now waits one process frame and explicitly renders once before its scripted checks when using a graphical display. Headless checks skip this step.
 
 With that test-lifecycle change, fresh native Radeon runs passed the strict launcher in both safe and separate rendering modes without the two texture-leak errors. This resolves the road-exit reproduction, not the underlying engine cause or the other two scenarios.
+
+## Tram and warehouse lifecycle follow-up
+
+Adding the same initial graphical render to tram_passenger produced clean strict-launcher exits in both safe and separate modes on Radeon.
+
+The equivalent change did not eliminate warehouse_loading's two texture errors in either mode, despite completed gameplay checks. That unsuccessful warehouse test change was removed. The warehouse shutdown reproduction remains open and requires investigation of resources created later during the scenario.

@@ -7,6 +7,9 @@ func check() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		RenderingServer.force_draw()
 	game.set_process(false)
 	game._change_seat()
 	assert(game.walker.visible)
