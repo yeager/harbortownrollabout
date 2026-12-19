@@ -642,6 +642,17 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 	if outbound.playing:
 		fail("Rolling audio must stop outside the range of the tail")
 		return false
+	train.update_rolling_sounds(listener_position)
+	train.velocity = 1.2
+	train.update_rolling_sounds(listener_position, true)
+	assert(train.brake_sound.playing and not train.return_brake_sound.playing)
+	assert(train.brake_sound.bus == &"Tram cabin")
+	train.brake_sound.stop()
+	train.velocity = .7
+	train.return_velocity = 1.1
+	train.update_rolling_sounds(listener_position, true)
+	assert(not train.brake_sound.playing and train.return_brake_sound.playing)
+	assert(train.return_brake_sound.bus == &"Traffic and radio")
 	train.dwell = 2.0
 	train.update_rolling_sounds(listener_position)
 	if outbound.playing or not inbound.playing:
@@ -649,11 +660,11 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 		return false
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED if game.tablet_controls != null
 		else Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	if not game.paused or inbound.playing:
+	if not game.paused or inbound.playing or train.return_brake_sound.playing:
 		fail("Rolling audio must stop immediately when the application pauses")
 		return false
 	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	if not game.paused or inbound.playing:
+	if not game.paused or inbound.playing or train.return_brake_sound.playing:
 		fail("Rolling audio must wait for the player to continue")
 		return false
 	game._toggle_pause()

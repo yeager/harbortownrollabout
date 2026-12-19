@@ -99,6 +99,9 @@ var velocity := 0.0
 var door_chime := AudioStreamPlayer3D.new()
 var return_door_chime: AudioStreamPlayer3D
 var return_door_warned := false
+var brake_sound: AudioStreamPlayer3D
+var return_brake_sound: AudioStreamPlayer3D
+var brake_armed := PackedByteArray([0, 0])
 var rolling_sound: AudioStreamPlayer3D
 var return_rolling_sound: AudioStreamPlayer3D
 const STOP_DURATION := 6.0
@@ -1075,6 +1078,8 @@ func _ready() -> void:
 	sample.loop_end = sample.data.size() >> 1
 	rolling_sound = _rolling_source(sections[1], sample)
 	return_rolling_sound = _rolling_source(return_sections[1], sample)
+	brake_sound = _brake_source(rolling_sound)
+	return_brake_sound = _brake_source(return_rolling_sound)
 	onboard_rider = _new_rider(sections[0],Color("#925649"),Vector3(.36,.51,.13))
 	for i in stations.size():
 		platform_riders.append(_new_rider(stations[i],Color.from_hsv(.16+i*.16,.45,.7),Vector3(2.36,.29,-.70)))
@@ -1177,14 +1182,43 @@ func _rolling_source(car: Node3D, sample: AudioStreamWAV) -> AudioStreamPlayer3D
 	car.add_child(source)
 	return source
 
+func _brake_source(rolling: AudioStreamPlayer3D) -> AudioStreamPlayer3D:
+	var brake := AudioStreamPlayer3D.new()
+	brake.stream = preload("res://audio/tram_brake.wav")
+	brake.unit_size = rolling.unit_size
+	brake.max_distance = rolling.max_distance
+	rolling.add_child(brake)
+	return brake
+
+func _final_braking(index: int, rolling: AudioStreamPlayer3D, brake: AudioStreamPlayer3D, speed: float) -> void:
+	if not rolling.playing:
+		brake_armed[index] = 0
+		return
+	var inside := rolling.bus == &"Tram cabin"
+	if brake.bus != rolling.bus:
+		brake.bus = rolling.bus
+	if speed >= 2.0:
+		brake_armed[index] = 1
+	elif brake_armed[index] and speed <= 1.3:
+		brake_armed[index] = 0
+		brake.volume_db = -23.0 if inside else -18.0
+		brake.pitch_scale = 1.0 if index == 0 else .94
+		brake.play()
+
 func update_rolling_sounds(listener_position: Vector3, aboard := false) -> void:
 	_update_rolling_source(rolling_sound, sections, velocity if dwell <= 0.0 else 0.0, listener_position, aboard)
 	_update_rolling_source(return_rolling_sound, return_sections, return_velocity if not return_waiting else 0.0, listener_position)
+
+	_final_braking(0, rolling_sound, brake_sound, velocity)
+	_final_braking(1, return_rolling_sound, return_brake_sound, return_velocity)
 
 func stop_rolling_sounds() -> void:
 	if is_instance_valid(rolling_sound):
 		rolling_sound.stop()
 		return_rolling_sound.stop()
+		brake_sound.stop()
+		return_brake_sound.stop()
+		brake_armed.fill(0)
 
 func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], speed: float, listener_position: Vector3, inside := false) -> void:
 	if speed <= .12:
