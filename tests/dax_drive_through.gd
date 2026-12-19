@@ -156,6 +156,15 @@ func check_sash(dax: Node3D) -> void:
 		assert(is_equal_approx(leaf.position.x, dax.sash_open_x if pending else closed))
 		assert(bag.visible == pending)
 
+func check_intercom(dax: Node3D) -> void:
+	var post := dax.find_child("Dax order post", true, false) as MeshInstance3D
+	var light := dax.get_node("Order status light") as MeshInstance3D
+	var bounds: AABB = dax.global_transform.affine_inverse() * post.global_transform * post.get_aabb()
+	assert(absf(bounds.position.y - .007) < .001 and absf(bounds.end.y - 1.84) < .001)
+	assert(bounds.position.x >= -9.0, "Rain hood must stay clear of passing cars")
+	assert(light.material_override == dax.order_indicator)
+	assert(bounds.has_point(dax.to_local(light.global_position)))
+
 func check_seating(dax: Node3D) -> void:
 	var seats := dax.find_children("Dax slatted table", "MeshInstance3D", true, false)
 	assert(seats.size() == 7)
@@ -260,6 +269,7 @@ func run() -> void:
 	game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
+	check_intercom(game.dax)
 	check_seating(game.dax)
 	check_sash(game.dax)
 	var lights_ok := check_lights(game)

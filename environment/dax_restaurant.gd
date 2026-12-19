@@ -404,17 +404,13 @@ func _food_photo(index: int, at: Vector3, yaw: float, width: float, special := f
 
 func _order_station() -> void:
 	_order_menu()
-	_box("Intercom pillar", Vector3(.31, 1.36, .36), Vector3(-8.67, .69, -.40), TEAL)
-	_box("Intercom foot", Vector3(.43, .07, .49), Vector3(-8.67, .055, -.40), DARK)
-	_box("Speaker bezel", Vector3(.08, .31, .33), Vector3(-8.83, 1.13, -.40), DARK)
-	for i in 5:
-		_box("Speaker grille fin", Vector3(.02, .016, .24), Vector3(-8.873, 1.03 + .036 * i, -.40), Color("#617374"))
-	_box("Intercom rain hood", Vector3(.33, .055, .43), Vector3(-8.83, 1.33, -.40), DARK)
+	var post := preload("res://environment/dax_intercom.glb").instantiate() as Node3D
+	post.position = Vector3(-8.67, .007, -.40)
+	add_child(post)
 	var indicator := _box("Order status light", Vector3(.02, .034, .19), Vector3(-8.88, 1.249, -.40), ORDER_READY)
 	order_indicator = city._material(ORDER_READY, .5, true).duplicate() as StandardMaterial3D
 	indicator.material_override = order_indicator
 	_update_order_indicator()
-	_box("Intercom sign panel", Vector3(.14, .40, 1.18), Vector3(-8.78, 1.64, -.11), TEAL)
 	_sign("1 · Order here", Vector3(-8.88, 1.66, -.11), 1.09, -PI / 2)
 	_box("Ordering station header", Vector3(.32, .21, 2.92), Vector3(-8.18, 2.70, -3.49), TEAL)
 	_sign("Drive-through", Vector3(-8.35, 2.72, -3.49), 2.55, -PI / 2, CREAM, .005)
