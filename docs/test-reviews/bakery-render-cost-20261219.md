@@ -17,3 +17,11 @@ A separate draw-group investigation stopped at frame 30 near (-32.05, -0.02, 2.4
 These group measurements are not additive or direct frame-time savings. The diagnostic exited with status 1 because its restoration consistency check did not fully pass. Primitive counts changed during the sequence, including around animated geometry. Repeat with frozen animation and stable counters before using these results to approve a geometry change.
 
 The earlier Xvfb attempt selected llvmpipe and was deliberately stopped. The normal desktop X11 display selected the Radeon hardware successfully. Future local hardware measurements should check the reported adapter before proceeding.
+
+## Stable diagnostic follow-up
+
+Both the original run and a particle-speed-freeze experiment failed specifically when toggling player/CPUParticles3D. The baseline had 971,160 primitives, while hiding and restoring that group left 971,032. Freezing particle simulation did not prevent the change.
+
+The diagnostic now leaves CPUParticles3D emitters untouched instead of toggling their layers. This avoids destructive particle-state changes during the visibility experiment. CPU particle cost is consequently not isolated by this diagnostic.
+
+A new hardware run completed with exit status 0 and matching before/restored counts throughout. Parked vehicles reduced draw calls from 5,819 to 4,797 and restored them to 5,819. All three samples retained the corresponding primitive counts on restoration. This validates the group diagnostic, without establishing a frame-time improvement or changing game rendering.

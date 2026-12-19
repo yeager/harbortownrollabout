@@ -1419,6 +1419,10 @@ func _draw_breakdown(game: Node) -> bool:
 	var imports := "--import-detail" in OS.get_cmdline_user_args()
 	var detail := "--draw-detail" in OS.get_cmdline_user_args()
 	for part: GeometryInstance3D in game.find_children("*", "GeometryInstance3D", true, false):
+		# Changing a CPU emitter's layer can discard its existing particles.
+		# Leave these emitters untouched so restoration compares the same scene.
+		if part is CPUParticles3D:
+			continue
 		if not part.is_visible_in_tree() or not part.layers:
 			continue
 		var owner: Node = part
