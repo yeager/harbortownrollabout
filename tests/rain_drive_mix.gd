@@ -144,3 +144,10 @@ func check_weather_mute(game) -> void:
 	print("Weather audible/muted/restored energy ", energies)
 	assert(energies[0] > .01 and energies[1] < .000001 and energies[2] > .01)
 	AudioServer.remove_bus_effect(0, slot)
+	game.mode = "menu"
+	for source in sources:
+		assert(not source.playing)
+	game.mode = "playing"
+	game._update_weather_audio(2.0, false, true)
+	for source in sources:
+		assert(source.playing)

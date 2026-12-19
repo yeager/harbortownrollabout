@@ -1344,6 +1344,8 @@ var mode := "menu":
 		if leaving_play and is_instance_valid(street_signals):
 			street_signals.clear_tram_warnings()
 		if leaving_play:
+			if weather.is_node_ready():
+				weather.update_rain_audio(0.0, false, false)
 			_stop_entrance_drives()
 			_stop_reverse_warnings()
 			_stop_transit_voice()
