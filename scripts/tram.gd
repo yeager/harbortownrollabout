@@ -1191,6 +1191,9 @@ func _brake_source(rolling: AudioStreamPlayer3D) -> AudioStreamPlayer3D:
 	rolling.add_child(brake)
 	return brake
 
+func _tram_loss_db(inside: bool) -> float:
+	return 5.0 if inside else get_parent().vehicle_audio.street_loss_db
+
 func _final_braking(index: int, rolling: AudioStreamPlayer3D, brake: AudioStreamPlayer3D, speed: float) -> void:
 	if not rolling.playing:
 		brake_armed[index] = 0
@@ -1202,7 +1205,7 @@ func _final_braking(index: int, rolling: AudioStreamPlayer3D, brake: AudioStream
 		brake_armed[index] = 1
 	elif brake_armed[index] and speed <= 1.3:
 		brake_armed[index] = 0
-		brake.volume_db = -23.0 if inside else -18.0
+		brake.volume_db = -18.0 - _tram_loss_db(inside)
 		brake.pitch_scale = 1.0 if index == 0 else .94
 		brake.play()
 
@@ -1257,7 +1260,7 @@ func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], sp
 	source.global_position = closest
 	var pace := clampf(speed / 7.0, 0.0, 1.0)
 	var target_bus: StringName = &"Tram cabin" if inside else &"Traffic and radio"
-	var target_volume := lerpf(-32.0, -9.0, smoothstep(0.0, 1.0, pace)) - (5.0 if inside else 0.0)
+	var target_volume := lerpf(-32.0, -9.0, smoothstep(0.0, 1.0, pace)) - _tram_loss_db(inside)
 	var target_pitch := lerpf(.76, 1.0, pace)
 	if source.bus != target_bus:
 		source.bus = target_bus

@@ -615,6 +615,13 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 		return false
 	var outdoor_level := outbound.volume_db
 	var playback := outbound.get_stream_playback()
+	var return_level := inbound.volume_db
+	game.vehicle_audio.street_loss_db = 12.0
+	train.update_rolling_sounds(listener_position)
+	if not is_equal_approx(outbound.volume_db, outdoor_level - 12.0) or not is_equal_approx(inbound.volume_db, return_level - 12.0):
+		fail("Both tram loops must follow indoor street attenuation")
+		return false
+	game.vehicle_audio.street_loss_db = 0.0
 	train.update_rolling_sounds(listener_position, true)
 	if not is_equal_approx(outbound.volume_db, outdoor_level - 5.0) \
 			or outbound.bus != &"Tram cabin" or inbound.bus != &"Traffic and radio":
@@ -651,6 +658,19 @@ func check_recorded_rolling_sound(game: Node, train: Node) -> bool:
 	train.velocity = .7
 	train.return_velocity = 1.1
 	train.update_rolling_sounds(listener_position, true)
+	if not train.return_brake_sound.playing or not is_equal_approx(train.return_brake_sound.volume_db, -18.0):
+		fail("The other train must retain exterior braking audio while riding")
+		return false
+	train.return_brake_sound.stop()
+	train.return_velocity = 3.0
+	train.update_rolling_sounds(listener_position)
+	train.return_velocity = 1.1
+	game.vehicle_audio.street_loss_db = 12.0
+	train.update_rolling_sounds(listener_position)
+	game.vehicle_audio.street_loss_db = 0.0
+	if not is_equal_approx(train.return_brake_sound.volume_db, -30.0):
+		fail("Return tram braking should be muffled indoors")
+		return false
 	assert(not train.brake_sound.playing and train.return_brake_sound.playing)
 	assert(train.return_brake_sound.bus == &"Traffic and radio")
 	train.dwell = 2.0
