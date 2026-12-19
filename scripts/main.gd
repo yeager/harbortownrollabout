@@ -1318,8 +1318,10 @@ var paused := false:
 		paused = value
 		if value:
 			_stop_entrance_drives()
-		if value and is_instance_valid(phone):
-			phone.job_ringtone.stop()
+		if is_instance_valid(phone):
+			phone.pause_speech(value)
+			if value:
+				phone.job_ringtone.stop()
 		if value and is_instance_valid(street_signals):
 			street_signals.stop_tram_bells()
 		if value and is_instance_valid(tram):
@@ -34513,6 +34515,8 @@ func _start_game() -> void:
 	if is_instance_valid(warehouse) and warehouse.forklift_job: warehouse.leave_forklift_job()
 	job_call_driving_time = 0.0
 	job_call_offered = false
+	phone.call_voice.stop()
+	phone.job_voice.stop()
 	phone.job_ringtone.stop()
 	bus_door_time = 0.0
 	_pose_bus_doors()

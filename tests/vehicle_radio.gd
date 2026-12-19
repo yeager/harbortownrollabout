@@ -524,6 +524,34 @@ func check_controls() -> void:
 	if game.radio_track not in swedish_tracks:
 		fail("The tipper did not keep a song from the selected language")
 		return
+	game.mode = "menu"
+	game.vehicle_selector.get_child(game.RECOVERY).pressed.emit()
+	game.start_button.pressed.emit()
+	game.free_drive = true
+	game.flour_stage = game.FlourStage.ON_TRUCK
+	game._refresh_ui()
+	game.phone.handset.show()
+	game.phone._repeat_instruction()
+	for voice: AudioStreamPlayer in [game.phone.job_voice, game.phone.call_voice]:
+		if voice == game.phone.call_voice:
+			game.phone.handset.hide()
+			game.phone.speak_call(game.CRASH_TOW_CALL)
+		assert(voice.playing)
+		await create_timer(.15).timeout
+		var clip := voice.get_stream_playback()
+		game._toggle_pause()
+		assert(voice.stream_paused and not game.phone.speaking())
+		# Let the audio thread finish its current mix buffer before sampling.
+		await create_timer(.1).timeout
+		var offset := voice.get_playback_position()
+		await create_timer(.25).timeout
+		assert(is_equal_approx(voice.get_playback_position(), offset))
+		game._toggle_pause()
+		assert(voice.playing and not voice.stream_paused and game.phone.speaking())
+		assert(voice.get_stream_playback() == clip)
+	game._toggle_pause()
+	game._start_game()
+	assert(not game.phone.call_voice.playing and not game.phone.job_voice.playing)
 	print("Radio rotation, language changes, pause, vehicle audio and speech attenuation verified.")
 	phase = "done"
 	game._finish_quit()

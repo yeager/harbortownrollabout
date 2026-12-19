@@ -355,7 +355,9 @@ func _repeat_instruction() -> void:
 	instruction_started.emit()
 
 func _on_visibility_changed() -> void:
-	if not handset.is_visible_in_tree(): job_voice.stop()
+	# Pausing hides the entire phone, while closing hides the handset itself.
+	if not handset.visible or (not handset.is_visible_in_tree() and not job_voice.stream_paused):
+		job_voice.stop()
 	if handset.is_visible_in_tree():
 		unread=0
 		history_scroll.scroll_vertical = 0
@@ -398,6 +400,11 @@ func receive(body: String, incoming_call := false) -> void:
 	refresh()
 	if added_height > 0:
 		history_scroll.scroll_vertical = offset + added_height
+
+func pause_speech(suspended: bool) -> void:
+	for voice: AudioStreamPlayer in [job_voice, call_voice]:
+		if voice.playing or voice.stream_paused:
+			voice.stream_paused = suspended
 
 func speaking() -> bool:
 	return (job_voice.playing and not job_voice.stream_paused) or (call_voice.playing and not call_voice.stream_paused)
