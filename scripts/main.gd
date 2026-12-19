@@ -15170,7 +15170,7 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 		building_bounds.append(pier.global_transform * pier.get_aabb())
 		_build_fire_bay_guard_post(model, x)
 		if x > -7.54:
-			_build_fire_bay_control_panel(model, x)
+			_build_fire_bay_control_panel(pier)
 		if x == 7.54:
 			# The plate extends past the pier to keep the garage entrance clear.
 			_make_box("Address plate mounting rail", Vector3(1.17, .12, .12), Vector3(.43, -.46, .12), cladding, false, pier)
@@ -15224,33 +15224,11 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 	_build_fire_station_exhaust_extractors(model)
 	_build_fire_station_lamp_cart(model)
 
-func _build_fire_bay_control_panel(station: Node3D, x: float) -> void:
-	var panel := Node3D.new()
-	panel.name = "Bay control panel %.2f" % x
-	panel.position = Vector3(x, 1.36, 7.145)
-	station.add_child(panel)
-	var graphite := Color("#282e32")
-	var steel := _material(Color("#9ca5a5"), .46)
-	_make_box("Sealed control enclosure", Vector3(.186,.344,.081),
-		Vector3(0,0,.033), graphite, false, panel)
-	_make_box("Control faceplate", Vector3(.158,.310,.018),
-		Vector3(0,0,.079), Color.WHITE, false, panel).material_override = steel
-	_add_moored_round_fitting(panel, "Control cable conduit", Vector3(0,-1.03,.026),
-		Vector3(0,-.157,.026), .013, steel)
-	for y in [-.84,-.43]:
-		_make_box("Conduit saddle", Vector3(.060,.024,.049),
-			Vector3(0,y,.025), graphite, false, panel)
-	var button_colors := [Color("#50845b"), Color("#b43537"), Color("#5d6468")]
-	var button_symbols := ["▲", "■", "▼"]
-	for index in 3:
-		var y := .093 - index*.093
-		_make_box("Recessed button collar", Vector3(.075,.070,.016),
-			Vector3(0,y,.093), graphite, false, panel)
-		_make_box("Door push button", Vector3(.054,.051,.019),
-			Vector3(0,y,.105), button_colors[index], false, panel)
-		var symbol := _station_sign(button_symbols[index], Vector3(0,y+.004,.116), .00049,
-			Color("#fff4d7"), 0.0, panel)
-		symbol.double_sided = false
+func _build_fire_bay_control_panel(pier: MeshInstance3D) -> void:
+	var panel := preload("res://environment/fire_control.glb").instantiate() as Node3D
+	panel.name = "Bay control panel"
+	panel.position = Vector3(0, 1.36 - pier.position.y, pier.get_aabb().end.z)
+	pier.add_child(panel)
 
 func _fire_door_track_bend() -> ArrayMesh:
 	var surface := SurfaceTool.new()

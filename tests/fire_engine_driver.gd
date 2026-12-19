@@ -15,6 +15,22 @@ func check_driver() -> void:
 			quit(1)
 		return
 	var station: Node3D = game.get_node("Brandstationen")
+	var controls := station.find_children("Bay control panel", "Node3D", true, false)
+	if controls.size() != 3:
+		printerr("Each fire station bay needs a control panel")
+		quit(1)
+		return
+	for panel: Node3D in controls:
+		var pier := panel.get_parent_node_3d() as MeshInstance3D
+		var housing := panel.find_child("Bay switch housing", true, false) as MeshInstance3D
+		var to_pier := pier.global_transform.affine_inverse() * housing.global_transform
+		var enclosure := to_pier * housing.get_aabb()
+		var mount := pier.get_aabb()
+		if absf(enclosure.position.z - mount.end.z) > .001 or enclosure.position.x < mount.position.x \
+				or enclosure.end.x > mount.end.x or enclosure.position.y <= mount.position.y:
+			printerr("The door control and cable must sit on the pier, clear of the bay")
+			quit(1)
+			return
 	for sample_x in [-36.0, -23.0, -10.0]:
 		for sample_z in [7.15, 7.35]:
 			var layers := 0
