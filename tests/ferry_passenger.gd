@@ -209,6 +209,8 @@ func check_crossings() -> void:
 			game.seat_button.pressed.emit()
 		else:
 			game._unhandled_key_input(seat_key)
+		assert(game.footstep.playing and game.footstep.stream == preload("res://audio/deck_step.wav"))
+		game.footstep.stop()
 		if not check_localized_button(game, "Step ashore · F"):
 			return
 		game._update_moorings(10.0)
@@ -220,6 +222,7 @@ func check_crossings() -> void:
 			game._unhandled_key_input(seat_key)
 		if not check_localized_button(game, "Stay on board · F"):
 			return
+		assert(not game.footstep.playing)
 		if not game.ferry_passenger:
 			printerr("Passenger stepped off over open water from landing ", departure)
 			quit(1)
@@ -276,6 +279,7 @@ func check_crossings() -> void:
 			printerr("Lost passenger position or requested landing during restart")
 			quit(1)
 			return
+		assert(not game.footstep.playing)
 		var restored_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		if not restored_deck_offset.is_equal_approx(saved_deck_offset) or game._ferry_stop() >= 0:
 			printerr("The passenger must resume on the same spot of the moving deck")
@@ -283,6 +287,7 @@ func check_crossings() -> void:
 			return
 		Input.action_press("pad_right")
 		game._update_moorings(19.0)
+		assert(game.footstep.playing and game.footstep.stream != preload("res://audio/deck_step.wav"))
 		var landing_heading: float = game.walker.rotation.y
 		game._walk(.1)
 		Input.action_release("pad_right")

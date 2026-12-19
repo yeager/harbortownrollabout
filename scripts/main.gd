@@ -18893,10 +18893,7 @@ func _change_seat() -> void:
 		if (not entering_police and not _launch_at_berth()) or not _on_foot_clear(landing): return
 		boating = not boating
 		if boating:
-			footstep.stream = preload("res://audio/deck_step.wav")
-			footstep.pitch_scale = .88 if entering_police else 1.0
-			footstep.volume_db = -10.0
-			footstep.play()
+			_play_deck_step(.88 if entering_police else 1.0)
 		else:
 			_play_footstep(false, 1.0, true, landing)
 		boat_cab_view = false
@@ -19010,6 +19007,7 @@ func _change_seat() -> void:
 		if not _on_foot_clear(landing): return
 		ferry_passenger = false
 		walker.position = landing
+		_play_footstep(false, 1.0, true, landing)
 		_require_centered_sticks()
 		_update_route_arrows()
 		walk_basis = Basis(Vector3.UP, PI*.5)
@@ -19021,6 +19019,7 @@ func _change_seat() -> void:
 		return
 	if walker.visible and stop >= 0 and _near_ferry_landing() == stop:
 		ferry_passenger = true
+		_play_deck_step(.82)
 		_update_route_arrows()
 		ferry_exit_requested = false
 		walking_velocity = Vector3.ZERO
@@ -23155,6 +23154,12 @@ func _grass_underfoot(point: Vector3) -> bool:
 		if absf(_foot_height(point.x, point.z) - grass.end.y) < .015:
 			return true
 	return false
+
+func _play_deck_step(pitch: float) -> void:
+	footstep.stream = preload("res://audio/deck_step.wav")
+	footstep.pitch_scale = pitch
+	footstep.volume_db = -10.0
+	footstep.play()
 
 func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
 	var samples := SNOW_STEPS if snowy else DRY_STEPS
