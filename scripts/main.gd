@@ -1525,6 +1525,8 @@ var boat_cab_view := false
 var launch_helm_angle := 0.0
 var launch_propeller_thrust := 0.0
 var hull_wave := AudioStreamPlayer3D.new()
+var ferry_slap := AudioStreamPlayer3D.new()
+var ferry_crest_active := false
 var wake_slap := AudioStreamPlayer3D.new()
 var wake_crest_active := false
 var hull_contact := AudioStreamPlayer3D.new()
@@ -12205,6 +12207,12 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_wash.unit_size = 5.0
 	ferry_wash.max_distance = 24.0
 	ferry.add_child(ferry_wash)
+	ferry_slap.stream = preload("res://audio/wake_slap.wav")
+	ferry_slap.bus = &"Traffic and radio"
+	ferry_slap.unit_size = 7.0
+	ferry_slap.max_distance = 30.0
+	ferry_slap.pitch_scale = .72
+	ferry.add_child(ferry_slap)
 	var windows := ferry.find_child("Continuous tinted glazing*",true,false) as MeshInstance3D
 	saloon_glazing = windows.get_active_material(0).duplicate() as StandardMaterial3D
 	saloon_glazing.emission_enabled = true
@@ -13323,6 +13331,15 @@ func _update_moorings(delta: float) -> void:
 	ferry.position.y += clampf(ferry_wave.y * .32, -.10, .10)
 	ferry.rotation.x = clampf(-ferry_wave.z * .16, -.045, .045)
 	ferry.rotation.z = (288.0 / Mass.FERRY_KG)*sin(wave_time*.88) + clampf(ferry_wave.x * .16, -.045, .045)
+	if ferry_wave.y < .008:
+		ferry_crest_active = false
+	elif not ferry_crest_active and ferry_wave.y >= .025:
+		ferry_crest_active = true
+		if delta > 0.0 and not ferry_slap.playing:
+			var slope := Vector2(ferry_wave.x, ferry_wave.z).normalized()
+			var half := ferry_hull_bounds.size * .5
+			ferry_slap.position = Vector3(slope.x * half.x, .08, slope.y * half.z)
+			_play_ferry_signal(ferry_slap, lerpf(-15, -7, smoothstep(.025, .11, ferry_wave.y)))
 	water_finish.set_shader_parameter("ferry_center",ferry.position)
 	_apply_boat_waves(wake_bounds)
 	if police_boat_lights_on and (calm_mode or steady_player_lights):
@@ -35356,6 +35373,7 @@ func _sync_ferry_engine() -> void:
 		ferry_departure.stop()
 		ferry_boarding_chime.stop()
 		ferry_contact.stop()
+		ferry_slap.stop()
 	var engine := active and vehicle_audio.in_earshot(self, ferry_engine)
 	if engine != ferry_engine.playing:
 		if engine:

@@ -317,6 +317,29 @@ func verify() -> void:
 	assert(is_equal_approx(buoy.position.y, buoy_height),
 		"The buoy must return to its calm-water height after both wakes expire.")
 
+	# Keep Lotten docked while a launch wave reaches either side.
+	var saved_ear: Vector3 = game.listener.global_position
+	game.wave_time = 0.0
+	game._update_moorings(0.0)
+	var dock: Vector3 = game.ferry.position
+	for distance in [80.0, 2.0]:
+		game.listener.global_position = dock + Vector3.UP * distance
+		for side in [-1, 1]:
+			wakes.clear()
+			game._update_moorings(.01)
+			wakes.packets = PackedVector4Array([Vector4(dock.x - side * 5.55, dock.z, 1.9, -.29)])
+			game._update_moorings(.01)
+			assert(game.ferry_slap.playing == (distance == 2.0))
+			assert(game.ferry_slap.position.x * side > 0)
+			game.ferry_slap.stop()
+			game._update_moorings(.01)
+			assert(not game.ferry_slap.playing)
+	wakes.clear()
+	game._update_moorings(.01)
+	wakes.packets = PackedVector4Array([Vector4(dock.x - 5.55, dock.z, 1.9, .29)])
+	game._update_moorings(.01)
+	assert(not game.ferry_slap.playing)
+	game.listener.global_position = saved_ear
 	# Let the ferry emit its own wakes on both legs with the motorboat alongside.
 	game.boating = true
 	var ferry_probe := Vector2(79.0, -42.0)
