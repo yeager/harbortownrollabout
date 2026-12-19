@@ -46,7 +46,7 @@ var emitter_intensity := Vector2(-1.0, -1.0)
 func _ready() -> void:
 	rain_audio.name = "Rain ambience"
 	rain_audio.volume_db = RAIN_SILENCE_DB
-	rain_audio.stream = _rain_loop()
+	rain_audio.stream = preload("res://audio/street_rain.wav")
 	add_child(rain_audio)
 	rain_particles = particles(false)
 	snow_particles = particles(true)
@@ -229,27 +229,3 @@ func _update_roof_rain(delta: float, active: bool, in_cab: bool) -> void:
 	roof_audio.volume_db = move_toward(roof_audio.volume_db, target, delta * 86.0)
 	if not wet and roof_audio.volume_db <= RAIN_SILENCE_DB:
 		roof_audio.stop()
-
-func _rain_loop() -> AudioStreamWAV:
-	const RATE := 16000
-	const LENGTH := RATE * 4
-	var random := RandomNumberGenerator.new()
-	random.seed = 246019
-	var samples := PackedByteArray()
-	samples.resize(LENGTH * 2)
-	var previous := 0.0
-	var rumble := 0.0
-	for frame in LENGTH:
-		var noise := random.randf_range(-1.0, 1.0)
-		previous = lerpf(previous, noise, .35)
-		rumble = lerpf(rumble, noise, .017)
-		var drift := .87 + .09 * sin(TAU * frame / LENGTH) + .04 * cos(3.0 * TAU * frame / LENGTH)
-		var rain := (previous * .62 + noise * .17 + rumble * .8) * drift
-		samples.encode_s16(frame * 2, roundi(rain * 28000))
-	var loop := AudioStreamWAV.new()
-	loop.format = AudioStreamWAV.FORMAT_16_BITS
-	loop.mix_rate = RATE
-	loop.data = samples
-	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	loop.loop_end = LENGTH
-	return loop

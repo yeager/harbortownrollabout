@@ -10,6 +10,9 @@ func run() -> void:
 	game._on_vehicle_selected(1) # Police car with a selectable cockpit.
 	await game._start_game()
 	game.set_process(false)
+	var outside := game.weather.rain_audio.stream as AudioStreamWAV
+	assert(outside.stereo and outside.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	assert(outside.loop_begin == 0 and outside.loop_end == outside.mix_rate * 12)
 	game.weather.season_setting = 2
 	game.weather.weather_setting = 2
 	for second in 100:
@@ -101,7 +104,7 @@ func run() -> void:
 	game._process(.05)
 	assert(roof.playing)
 	game.paused = true
-	assert(not roof.playing)
+	assert(not roof.playing and not game.weather.rain_audio.playing)
 	game.paused = false
 	game.weather.intensity = Vector2.DOWN
 	game.weather.update_rain_audio(1.0, true, false, true)
