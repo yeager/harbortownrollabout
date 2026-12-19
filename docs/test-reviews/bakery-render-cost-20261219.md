@@ -67,3 +67,9 @@ Player-path and traffic-trajectory checksums matched across these runs. The medi
 The second pair ran earlier transition first and normal transition second. Earlier transition measured 41.45 ms median, 52.41 ms p95 and 333.29 ms maximum. Normal transition measured 40.88 ms median, 52.66 ms p95 and 77.90 ms maximum.
 
 Across the normal/earlier/earlier/normal sequence, the average of run medians was 40.54 ms for normal and 40.315 ms for earlier transition, a difference of about 0.6 percent. This is smaller than the variation between runs. Reduced draw calls therefore did not establish a reliable frame-time improvement in this experiment. Keep the default thresholds and optional batching policy unchanged. No visual acceptance claim is made.
+
+## Viewport timers and shadow isolation attempt
+
+With --render-times enabled, the default 120-frame route measured 40.03 ms frame median, 12.81 ms viewport CPU median and 13.45 ms viewport GPU median (GPU p95 26.64 ms).
+
+The first --no-sun-shadows comparison was confounded. The reported camera range changed from 100 to 130 m and 3D scale from 0.65 to 0.75. Its 41.31 ms frame median and 12.64 ms GPU median cannot isolate shadow cost. GPU p95 also rose to 112.41 ms. Do not interpret these numbers as a shadow speedup or slowdown. A further comparison needs explicitly matched view range, resolution scale and adaptive-graphics state.
