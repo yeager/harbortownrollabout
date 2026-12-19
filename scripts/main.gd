@@ -13889,8 +13889,12 @@ func _fit_clinic_canopy_metalwork(clinic: Node3D) -> void:
 	soffit.metallic = .35
 	var trim := _material(Color("#477170"), .51)
 	trim.metallic = .35
-	var bracket := _material(Color("#637278"), .59)
-	bracket.metallic = .42
+	var support := preload("res://environment/clinic_entry.glb").instantiate()
+	var column := support.find_child("Clinic canopy support", true, false) as MeshInstance3D
+	for post: MeshInstance3D in clinic.find_children("Canopy post*", "MeshInstance3D", true, false):
+		post.mesh = column.mesh
+		post.position.y = .15 # The new post is anchored on the landing.
+	support.free()
 	_make_box("Clinic soffit liner", Vector3(4.60, .013, 1.176),
 		Vector3(0, 2.926, 6.985), Color.WHITE, false, clinic).material_override = soffit
 	_make_box("Clinic canopy fascia flashing", Vector3(4.79, .146, .033),
@@ -13900,13 +13904,6 @@ func _fit_clinic_canopy_metalwork(clinic: Node3D) -> void:
 	for side in [-1, 1]:
 		_make_box("Clinic canopy folded end trim", Vector3(.033, .148, 1.209),
 			Vector3(side * 2.385, 3.045, 7.025), Color.WHITE, false, clinic).material_override = trim
-		_make_box("Clinic canopy column saddle", Vector3(.194, .049, .204),
-			Vector3(side * 1.99, 2.932, 7.46), Color.WHITE, false, clinic).material_override = bracket
-		for z in [7.385, 7.535]:
-			var anchor := Vector3(side * 1.99, 2.916, z)
-			var bolt := _add_moored_round_fitting(clinic, "Canopy saddle bolt head",
-				anchor, anchor + Vector3.DOWN * .012, .012, bracket)
-			bolt.mesh.radial_segments = 6
 	for index in range(-9, 10):
 		var x := index * .245
 		# The lighting housings interrupt the ribs and sit against the flat liner.
@@ -13914,6 +13911,10 @@ func _fit_clinic_canopy_metalwork(clinic: Node3D) -> void:
 			for span: Vector2 in [Vector2(6.682, .530), Vector2(7.375, .354)]:
 				_make_box("Clinic formed soffit rib", Vector3(.049, .023, span.y),
 					Vector3(x, 2.909, span.x), Color.WHITE, false, clinic).material_override = soffit
+		elif absi(index) == 8:
+			# Stop short of the column's top plate.
+			_make_box("Clinic post clearance rib %d" % index, Vector3(.049, .023, .905),
+				Vector3(x, 2.909, 6.8775), Color.WHITE, false, clinic).material_override = soffit
 		else:
 			_make_box("Clinic formed soffit rib", Vector3(.049, .023, 1.12),
 				Vector3(x, 2.909, 6.985), Color.WHITE, false, clinic).material_override = soffit
