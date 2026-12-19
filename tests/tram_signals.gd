@@ -733,6 +733,16 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 				fail("An approaching tram must light road and pedestrian warnings and play the local bell")
 				return false
 			var playback := bell.get_stream_playback()
+			var mix = lights.get_parent().vehicle_audio
+			var previous_loss: float = mix.street_loss_db
+			mix.street_loss_db = 12.0
+			lights._update_tram_warning(crossing, 0.0, true)
+			var indoor_db := bell.volume_db
+			mix.street_loss_db = previous_loss
+			lights._update_tram_warning(crossing, 0.0, true)
+			if not is_equal_approx(indoor_db, -24.0) or not is_equal_approx(bell.volume_db, -12.0 - previous_loss):
+				fail("Crossing bells must follow street attenuation indoors and recover outside")
+				return false
 			lights._update_tram_warning(crossing, lights.TRAM_WARNING_PERIOD * 2.0, true)
 			if bell.get_stream_playback() != playback:
 				fail("Lamp phase updates must not restart the recorded warning loop")

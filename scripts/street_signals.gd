@@ -1053,6 +1053,7 @@ func _update_tram_warning(crossing: Dictionary, delta: float, approach: bool) ->
 		bell.stop()
 		crossing.warning_time = 0.0
 	else:
+		bell.volume_db = -12.0 - get_parent().vehicle_audio.street_loss_db
 		# The field recording carries its own cadence. Lamp phases must not restart it.
 		if not bell.playing:
 			bell.play()
