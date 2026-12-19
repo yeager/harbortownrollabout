@@ -227,7 +227,7 @@ var tipper_lift: AudioStreamPlayer3D
 var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer3D
 var aerial_lift: AudioStreamPlayer3D
-var bus_doors: AudioStreamPlayer
+var bus_doors: Array[AudioStreamPlayer3D] = []
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer3D
 var hook_contact: AudioStreamPlayer3D
@@ -1100,20 +1100,34 @@ func _update_bus_audio(city: Node3D, driving_bus: bool) -> void:
 	var remaining: float = city.bus_door_time if driving_bus else 0.0
 	var opening: float = city.BUS_DOOR_CYCLE - remaining
 	var swing: float = city.BUS_DOOR_SWING_TIME
+	var pairs: int = city.bus_door_hinges.size() >> 1 if driving_bus else 0
 	if remaining <= 0.0 or (opening >= swing and remaining > swing):
-		if is_instance_valid(bus_doors) and bus_doors.playing:
-			bus_doors.stop()
+		pairs = 0
+	for i in range(pairs, bus_doors.size()):
+		if bus_doors[i].playing:
+			bus_doors[i].stop()
+	if pairs == 0:
 		return
-	if not is_instance_valid(bus_doors):
-		bus_doors = AudioStreamPlayer.new()
-		bus_doors.bus = &"Traffic and radio"
-		bus_doors.volume_db = -12.0
-		city.add_child(bus_doors)
 	var closing := remaining <= swing
 	var clip := preload("res://audio/bus_door_close.wav") if closing else preload("res://audio/bus_door_open.wav")
-	if bus_doors.stream != clip or not bus_doors.playing:
-		bus_doors.stream = clip
-		bus_doors.play(swing - remaining if closing else opening)
+	for i in pairs:
+		if i == bus_doors.size():
+			var source := AudioStreamPlayer3D.new()
+			source.bus = &"Traffic and radio"
+			source.volume_db = -18.0
+			source.unit_size = 5.0
+			source.max_distance = 28.0
+			source.max_db = -14.0
+			city.add_child(source)
+			bus_doors.append(source)
+		var door := bus_doors[i]
+		var first: Node3D = city.bus_door_hinges[i * 2]
+		var second: Node3D = city.bus_door_hinges[i * 2 + 1]
+		# The drive sits above the meeting point of the two leaves.
+		door.global_position = first.global_position.lerp(second.global_position, .5) + first.global_basis.y * 2.385
+		if door.stream != clip or not door.playing:
+			door.stream = clip
+			door.play(swing - remaining if closing else opening)
 
 func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
 	var ladder: bool = vehicle_id == city.LADDER_TRUCK

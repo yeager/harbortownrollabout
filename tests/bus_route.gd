@@ -515,8 +515,14 @@ func check_route_stops(game) -> void:
 	assert(is_equal_approx(game.road_checkpoint.bus_door_time, game.BUS_DOOR_CYCLE))
 	game.bus_door_time = game.road_checkpoint.bus_door_time
 	game._process(.25)
-	assert(game.vehicle_audio.bus_doors.playing)
-	assert(game.vehicle_audio.bus_doors.stream.resource_path == "res://audio/bus_door_open.wav")
+	assert(game.vehicle_audio.bus_doors.size() == 3)
+	var sills_at_stop: Array[Node] = game.vehicle_model.find_children("Passenger door sill*", "MeshInstance3D", true, false)
+	assert(sills_at_stop.size() == 3)
+	for i in sills_at_stop.size():
+		var door: AudioStreamPlayer3D = game.vehicle_audio.bus_doors[i]
+		assert(door.playing and door.stream.resource_path == "res://audio/bus_door_open.wav")
+		var offset: Vector3 = game.vehicle_model.global_basis.inverse() * (door.global_position - sills_at_stop[i].global_position)
+		assert(offset.distance_to(Vector3.UP * 2.385) < .005)
 	var opening_time: float = game.bus_door_time
 	var opening_angle: float = absf(game.bus_door_hinges[0].rotation.y)
 	if opening_angle <= .05 or opening_angle >= deg_to_rad(78.0) or not check_door_angles(game, opening_angle):
@@ -547,19 +553,19 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 		return
 	game._process(.15)
 	assert(absf(game.bus_door_hinges[0].rotation.y) > opening_angle)
-	var doors: AudioStreamPlayer = game.vehicle_audio.bus_doors
-	assert(doors.playing)
+	var doors: Array[AudioStreamPlayer3D] = game.vehicle_audio.bus_doors
+	assert(doors.size() == 3 and doors.all(func(d): return d.playing))
 	game._process(.5)
-	assert(not doors.playing)
+	assert(not doors.any(func(d): return d.playing))
 	game._process(1.4)
-	assert(doors.playing and doors.stream.resource_path == "res://audio/bus_door_close.wav")
+	assert(doors.all(func(d): return d.playing and d.stream.resource_path == "res://audio/bus_door_close.wav"))
 	var stop_pose: Transform3D = game.ambulance.transform
 	game.mouse_gas = true
 	game._drive(.02)
 	game.mouse_gas = false
 	assert(is_zero_approx(game.bus_door_time))
 	game.vehicle_audio.update(game, .016)
-	assert(not doors.playing)
+	assert(not doors.any(func(d): return d.playing))
 	for hinge: Node3D in game.bus_door_hinges:
 		assert(is_zero_approx(hinge.rotation.y))
 	game.ambulance.transform = stop_pose

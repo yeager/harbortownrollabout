@@ -32,6 +32,7 @@ class Fixture extends Node3D:
 	var paused := false
 	var sound_on := true
 	var vehicle_index := BUS
+	var bus_door_hinges: Array[Node3D] = []
 	var bus_door_time := 0.0
 	var recovery_cable := Node3D.new()
 	var recovery_pull_elapsed := 0.0
@@ -91,6 +92,16 @@ func run() -> void:
 	await measure("Background", .25, true)
 	audio.ring_bus_bell(city)
 	await measure("Stop bell", 1.0)
+	var camera := Camera3D.new()
+	city.add_child(camera)
+	camera.position = Vector3(0, 2, 6)
+	camera.make_current()
+	for z in [-4, 0, 4]:
+		for side in [-1, 1]:
+			var hinge := Node3D.new()
+			city.add_child(hinge)
+			hinge.position = Vector3(1, 0, z + side * .534)
+			city.bus_door_hinges.append(hinge)
 	city.bus_door_time = city.BUS_DOOR_CYCLE
 	audio._update_bus_audio(city, true)
 	await measure("Opening doors", .9)
@@ -100,10 +111,6 @@ func run() -> void:
 	city.bus_door_time = city.BUS_DOOR_SWING_TIME
 	audio._update_bus_audio(city, true)
 	await measure("Closing doors", .95)
-	var camera := Camera3D.new()
-	city.add_child(camera)
-	camera.position = Vector3(0, 2, 6)
-	camera.make_current()
 	city.vehicle_index = city.HOOKLIFT_TRUCK
 	audio.play_hook_contact(city, true, Vector3.ZERO)
 	await measure("Steel hook", .9)
