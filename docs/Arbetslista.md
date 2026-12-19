@@ -58,6 +58,7 @@
 - [x] Tvärbanan ger ett steg på vagnsgolvet vid påstigning och ett på plattformen vid avstigning. Stängda dörrar och återupptagen resa ger inga nya steg. tram_passenger och tram_meetings godkända i Godot NG.
 - [x] Grävmaskinens dieselmotor följer larvbandens hastighet, hyttens vridning och armens rörelse. Långsam och snabb sväng samt hyttvridning jämförda. special_vehicle_audio, excavator_gravel_job och excavator_resume godkända i Godot NG.
 - [x] Grävmaskinens hydraulljud ändrar tonhöjd och volym gradvis med rörelsen utan att starta om vid hastighetsbyte. special_vehicle_audio, excavator_gravel_job och wheel_loader_gravel godkända i Godot NG.
+- [x] Dumperns och hjullastarens hydraulik följer lyfthastigheten. Pumpen tystnar vid topplägets paus och vid hinder. articulated_dumper_tip, articulated_dumper_gravel och wheel_loader_gravel godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

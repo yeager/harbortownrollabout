@@ -39,6 +39,7 @@ func run() -> void:
 	game._advance_loader_bucket(.05)
 	assert(game.loader_hydraulics.playing)
 	var lift_pitch: float = game.loader_hydraulics.pitch_scale
+	var lift_gain: float = game.loader_hydraulics.volume_db
 	game._toggle_pause()
 	assert(not game.loader_hydraulics.playing)
 	game._toggle_pause()
@@ -47,6 +48,8 @@ func run() -> void:
 	assert(game.loader_hydraulics.playing)
 	for i in 80:
 		game._advance_loader_bucket(1.0 / 60.0)
+		if i == 29:
+			assert(game.loader_hydraulics.volume_db > lift_gain and game.loader_hydraulics.pitch_scale > lift_pitch)
 	assert(game.loader_bucket_progress == 1.0)
 	assert(not game.loader_hydraulics.playing)
 	carry_to_deck(game)

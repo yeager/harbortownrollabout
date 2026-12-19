@@ -1074,11 +1074,22 @@ func _advance_dumper_tip(delta: float) -> void:
 		if angle >= 60.0: _deliver_dumper_gravel()
 	elif is_instance_valid(tipper_falling_gravel):
 		tipper_falling_gravel.emitting = false
-	loader_hydraulics.pitch_scale = 1.0 if dumper_vehicle.tip_time < 3.0 else .8
 	if not dumper_vehicle.tipping:
 		loader_hydraulics.stop()
 		_refresh_dispatch()
-	elif not loader_hydraulics.playing:
+	else:
+		var travel := (next - current) / float(dumper_vehicle.rig.TIP_LIMIT)
+		_update_lift_audio(travel, delta, 2.8, 1.0, .8)
+
+func _update_lift_audio(travel: float, delta: float, duration: float, up: float, down: float) -> void:
+	if delta <= 0.0 or is_zero_approx(travel):
+		loader_hydraulics.stop()
+		return
+	# Both lifts follow smoothstep, whose maximum slope is 1.5.
+	var flow := minf(1.0, absf(travel) * duration / (1.5 * delta))
+	loader_hydraulics.pitch_scale = (up if travel > 0 else down) * lerpf(.88, 1.0, flow)
+	loader_hydraulics.volume_db = lerpf(-25.0, -16.0, flow)
+	if not loader_hydraulics.playing:
 		loader_hydraulics.play()
 
 func _advance_loader_bucket(delta: float) -> void:
@@ -1087,9 +1098,7 @@ func _advance_loader_bucket(delta: float) -> void:
 	if not _loader_bucket_available() or loader_bucket_progress == target or delta <= 0.0:
 		loader_hydraulics.stop()
 		return
-	loader_hydraulics.pitch_scale = 1.08 if loader_bucket_raised else .86
-	if not loader_hydraulics.playing:
-		loader_hydraulics.play()
+	var previous_lift := smoothstep(0.0, 1.0, loader_bucket_progress)
 	loader_bucket_progress = move_toward(loader_bucket_progress, target, delta / 1.2)
 	var lift := smoothstep(0.0, 1.0, loader_bucket_progress)
 	loader_lift_arm.rotation.x = loader_lift_rest - .42 * lift
@@ -1098,6 +1107,8 @@ func _advance_loader_bucket(delta: float) -> void:
 		loader_contact.global_position = loader_gravel.global_position
 	if loader_bucket_progress == target:
 		loader_hydraulics.stop()
+	else:
+		_update_lift_audio(lift - previous_lift, delta, 1.2, 1.08, .86)
 
 func _pose_loader_steering() -> void:
 	var basis_now := vehicle_model.global_basis

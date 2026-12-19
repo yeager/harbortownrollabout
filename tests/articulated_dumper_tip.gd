@@ -12,6 +12,7 @@ func verify() -> void:
 	game.set_physics_process(false)
 	game._on_vehicle_selected(game.DUMPER)
 	await game._start_game()
+	var pump: AudioStreamPlayer3D = game.loader_hydraulics
 	game.set_process(false)
 	game.set_physics_process(false)
 	game.allow_red_lights = true
@@ -32,6 +33,7 @@ func verify() -> void:
 		assert(game._dumper_bed_clear(0,0))
 		game._help_at_target()
 		assert(not adapter.tipping and adapter.rig.roles.tip.transform.is_equal_approx(rest))
+		assert(not pump.playing)
 		game.building_bounds.pop_back()
 	game.building_bounds.append(beside)
 	assert(game._dumper_bed_clear(0,69))
@@ -53,10 +55,17 @@ func verify() -> void:
 				assert(held >= .75 and held < 2.75)
 				var stopped: Transform3D = adapter.rig.roles.tip.transform
 				game._process(.05)
+				assert(not pump.playing)
 				assert(adapter.tip_time == held and stopped.is_equal_approx(adapter.rig.roles.tip.transform))
 				game.building_bounds.pop_back()
 			if cycle == 0 and (i+1)*.05 <= adapter.tip_time + .00001: continue
 			game._process(.05)
+			if i == 27:
+				assert(pump.playing and pump.pitch_scale > .95)
+			if i in [57, 59, 62]:
+				assert(not pump.playing, "Pump must stop while the bed holds at the top")
+			if i == 91:
+				assert(pump.playing and pump.pitch_scale <= .81)
 			if i == 59:
 				game.building_bounds.append(overhead)
 				game._advance_dumper_tip(3.0)
@@ -70,5 +79,6 @@ func verify() -> void:
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png(OS.get_cache_dir().path_join("ax40-tip.png"))
 		assert(not adapter.tipping and adapter.rig.roles.tip.transform.is_equal_approx(rest))
+		assert(not pump.playing)
 	print("AX40_TIP PASS")
 	game._finish_quit(false)
