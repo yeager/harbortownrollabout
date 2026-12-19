@@ -646,6 +646,9 @@ func update(city: Node3D, delta: float) -> void:
 		loss = 12.0
 	elif city.walker.visible:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
+	elif city.cockpit_view and player.visible and city.tram_mode == 0 and not city.evening_parade.playing() \
+			and not city.operating_excavator and not city._outdoor_listener():
+		loss = 8.0
 	var previous_loss := street_loss_db
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
 	if previous_loss != street_loss_db:

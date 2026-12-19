@@ -15,6 +15,16 @@ func check() -> void:
 	for index in game.VEHICLE_SCENES_ALL.size():
 		game.vehicle_index=index
 		game._load_vehicle_model()
+		if index in [0, game.HARLY, game.MINI_CABRIO]:
+			game.cockpit_view = true
+			audio.update(game, .05)
+			if index == 0:
+				assert(audio.street_loss_db > 0.0 and audio.street_loss_db < 8.0)
+			audio.update(game, .2)
+			assert(is_equal_approx(audio.street_loss_db, 8.0 if index == 0 else 0.0))
+			game.cockpit_view = false
+			audio.update(game, .2)
+			assert(is_zero_approx(audio.street_loss_db))
 		game.speed=5
 		game.sound_on=true
 		audio.update(game,.1)
