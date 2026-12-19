@@ -12778,16 +12778,9 @@ func _build_marina(rail_metal: Material) -> void:
 			lines.append(line)
 		var cleats: Array[Node3D] = []
 		for side in [-1.0, 1.0]:
-			var cleat := _make_box("Mooring cleat base", Vector3(.13,.04,.21),
-				Vector3(85.28,-.485,z+1.35*side), Color.WHITE)
-			cleat.material_override = galvanised
-			for offset in [-.07,.07]:
-				var foot := _make_box("Mooring cleat foot", Vector3(.048,.067,.048),
-					Vector3(0,.046,offset), Color.WHITE, false, cleat)
-				foot.material_override = galvanised
-			var bar := _make_box("Mooring cleat horns", Vector3(.058,.034,.28),
-				Vector3(0,.09,0), Color.WHITE, false, cleat)
-			bar.material_override = galvanised
+			var cleat := preload("res://environment/dock_cleat.glb").instantiate() as Node3D
+			cleat.position = Vector3(85.28, -.485, z + 1.35 * side)
+			add_child(cleat)
 			var anchor := Marker3D.new()
 			anchor.position.y = .062
 			cleat.add_child(anchor)
