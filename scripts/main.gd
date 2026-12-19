@@ -1661,6 +1661,7 @@ var ferry_wash_strength := 0.0
 var wave_time := 0.0
 var ferry_delay := 0.0
 var ferry_speed_factor := 1.0
+var ferry_velocity_z := 0.0
 const PET_REQUESTS := ["Find the dog’s blue ball on the pavement.", "Lay the lizard’s picnic mat by the square bench."]
 var pet_stages := PackedInt32Array([0,0])
 var shepherd: Node3D
@@ -13337,6 +13338,8 @@ func _update_moorings(delta: float) -> void:
 	water_finish.set_shader_parameter("ferry_motion",-motion if half_trip >= 29.0 else motion)
 	ferry.position = Vector3(68,-.97+.024*sin(wave_time*1.1),_ferry_position_z(trip_time))
 	var ferry_direction := -1.0 if leg == 1 else 1.0
+	# The smoothstep crossing peaks at 1.5 times the average speed over 24 seconds.
+	ferry_velocity_z = ferry_direction * motion * 1.5 * (FERRY_LANDINGS[1] - FERRY_LANDINGS[0]) / 24.0
 	ferry_wash.position = Vector3(0, .05, -ferry_direction * 6.4)
 	ferry_wash_strength = smoothstep(.02, .8, motion)
 	var wash_volume := lerpf(-47.0, -13.0, ferry_wash_strength) - vehicle_audio.street_loss_db
@@ -20080,6 +20083,8 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	return actor
 
 func _listener_velocity() -> Vector3:
+	if ferry_passenger:
+		return Vector3.BACK * ferry_velocity_z
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		return warehouse.global_basis.z * warehouse.job_speed
 	if harvest_landmark.driving:
@@ -30994,7 +30999,7 @@ func _sync_machine_listener() -> void:
 		mount = listener.get_parent_node_3d()
 		if mount == camera or tram_mode == 1 or not mount:
 			return
-		if mount == walker and not idle_camera_active:
+		if mount == walker and not idle_camera_active and not ferry_passenger:
 			listener.basis = walker.global_basis.inverse() * walk_basis
 			return
 		eye = listener.position

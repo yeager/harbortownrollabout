@@ -224,7 +224,10 @@ func check_crossings() -> void:
 		game.footstep.stop()
 		if not check_localized_button(game, "Step ashore · F"):
 			return
+		assert(game._listener_velocity().is_zero_approx())
 		game._update_moorings(10.0)
+		game._update_camera(0.0, true)
+		assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 		if not check_localized_button(game, "Get off at next landing · F"):
 			return
 		if game.tablet_controls:
@@ -244,6 +247,10 @@ func check_crossings() -> void:
 			printerr("The save fixture must be underway")
 			quit(1)
 			return
+		var clock: float = game._ferry_clock()
+		var measured_z: float = (game._ferry_position_z(clock + .01) - game._ferry_position_z(clock - .01)) / .02
+		var underway: Vector3 = game._listener_velocity()
+		assert(absf(underway.z - measured_z) < .001 and absf(measured_z) > .1)
 		var saved_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		var deck_position: Vector3 = game.walker.position
 		game.map_button.pressed.emit()
@@ -291,6 +298,7 @@ func check_crossings() -> void:
 			quit(1)
 			return
 		assert(not game.footstep.playing)
+		assert(game._listener_velocity().is_equal_approx(underway))
 		var restored_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		if not restored_deck_offset.is_equal_approx(saved_deck_offset) or game._ferry_stop() >= 0:
 			printerr("The passenger must resume on the same spot of the moving deck")

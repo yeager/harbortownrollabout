@@ -1,5 +1,9 @@
 # Harbor Town Rollabout project notes
 
+## Game asset modeling
+
+Use Astra 6.3 (`gpt-6.3-astra`) for game asset modeling at the project owner's request.
+
 ## Desktop release 0.3.2 published — 2026-12-13
 
 [Harbortown Rollabout v0.3.2](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.2) is published for Windows x64, macOS Apple Silicon/Intel and Linux DEB/RPM/portable. Verified source/tag: `9c327a5ea7510b2896f031eec4b1ec8e4f837dd7`; main was fast-forwarded before publication. Later documentation does not change its runtime. All release notes are English. Android/iPad signing remains deferred.
