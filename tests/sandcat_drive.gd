@@ -6,6 +6,11 @@ func _initialize() -> void:
 func verify() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	# Let newly created viewport textures complete one draw before the rapid
+	# scripted vehicle and lighting transitions.
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		await RenderingServer.frame_post_draw
 	while not is_instance_valid(game.start_button):
 		await process_frame
 	game.set_process(false)
