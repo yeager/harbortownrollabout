@@ -1209,7 +1209,25 @@ func _final_braking(index: int, rolling: AudioStreamPlayer3D, brake: AudioStream
 		brake.pitch_scale = 1.0 if index == 0 else .94
 		brake.play()
 
+var door_street_loss := -1.0
+var door_aboard := false
+
+func _mix_doors(chime: AudioStreamPlayer3D, inside: bool, loss: float) -> void:
+	var bus: StringName = &"Tram cabin" if inside else &"Traffic and radio"
+	chime.bus = bus
+	chime.volume_db = -10.0 - loss
+	var motor := chime.get_parent().get_node_or_null("DoorMotor") as AudioStreamPlayer3D
+	if motor:
+		motor.bus = bus
+		motor.volume_db = -11.0 - loss
+
 func update_rolling_sounds(listener_position: Vector3, aboard := false) -> void:
+	var street_loss := _tram_loss_db(false)
+	if door_aboard != aboard or door_street_loss != street_loss:
+		door_street_loss = street_loss
+		door_aboard = aboard
+		_mix_doors(door_chime, aboard, _tram_loss_db(aboard))
+		_mix_doors(return_door_chime, false, street_loss)
 	_update_rolling_source(rolling_sound, sections, velocity if dwell <= 0.0 else 0.0, listener_position, aboard)
 	_update_rolling_source(return_rolling_sound, return_sections, return_velocity if not return_waiting else 0.0, listener_position)
 

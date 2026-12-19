@@ -51,6 +51,18 @@ func verify() -> void:
 				if motor.playing:
 					assert(faces_deck(cars[1], deck, signf(motor.position.x)))
 					assert(motor.stream.resource_path == "res://audio/tram_slide_open.wav")
+					var chime: AudioStreamPlayer3D = tram.return_door_chime if returning else tram.door_chime
+					var playback := motor.get_stream_playback()
+					game.vehicle_audio.street_loss_db = 12.0
+					tram.update_rolling_sounds(deck.global_position)
+					assert(motor.volume_db == -23.0 and chime.volume_db == -22.0)
+					game.vehicle_audio.street_loss_db = 0.0
+					tram.update_rolling_sounds(deck.global_position, true)
+					assert(motor.bus == (&"Traffic and radio" if returning else &"Tram cabin"))
+					assert(chime.bus == motor.bus and motor.volume_db == (-11.0 if returning else -16.0))
+					tram.update_rolling_sounds(deck.global_position)
+					assert(motor.get_stream_playback() == playback and motor.volume_db == -11.0)
+					assert(chime.volume_db == -10.0 and chime.bus == &"Traffic and radio")
 					motor.stop()
 				callback.call(station,scenario.y,1.0)
 				assert(not motor.playing)
