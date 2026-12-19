@@ -121,6 +121,35 @@ def stroller_quilted_lining(root, lining, stitching, side):
         if min(phase,1.0-phase) < .024:
             face.material_index = 1
 
+def rollator_backrest(root, seat, binding):
+    # The band bows away from the seat and narrows at the existing tube ends.
+    rings = []
+    for step in range(-10, 11):
+        t = step / 10
+        x = .239 * t
+        y = .785 + .083 * (1 - t*t)
+        z = .744 + .024 * (1 - t*t)
+        half_height = .024 + .040 * (1 - t**4)
+        depth = .010 + .004 * (1 - t*t)
+        # Rounded binding at the top and bottom, with a lightly padded face.
+        section = [
+            (0, half_height), (.007, half_height-.002),
+            (depth, half_height-.009), (depth+.003, 0),
+            (depth, .009-half_height), (.007, .002-half_height),
+            (0, -half_height), (-.007, .002-half_height),
+            (-depth, .009-half_height), (-depth-.003, 0),
+            (-depth, half_height-.009), (-.007, half_height-.002),
+        ]
+        rings.append([(x, y+dy, z+dz) for dy, dz in section])
+    band = profile_loft("Padded backrest", rings, seat, root, unwrap=True)
+    band.data.materials.append(binding)
+    width = len(rings[0])
+    for face in band.data.polygons:
+        row, edge = divmod(face.index, width)
+        if row >= len(rings)-1 or edge in (0, 5, 6, 11):
+            face.material_index = 1
+
+
 def rollator_grip(root, side):
     start = Vector((side * .26, .41, .84))
     span = Vector((0, -.10, .08))
@@ -407,7 +436,7 @@ def build(pram):
         for tooth in range(-13,14):
             pad("Zipper tooth", (tooth*.012,.692,.527), (.006,.007,.006), METAL,.002)
         pad("Zip pull", (.13,.688,.514), (.036,.012,.022), METAL,.004)
-        pad("Padded backrest", (0,.786,.756), (.47,.065,.114), seat,.030)
+        rollator_backrest(root, seat, edge_binding)
         for side in (-1, 1):
             x = side*.26
             bar((x,.35,.86),(x,.28,.84),.015,METAL)
