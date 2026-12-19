@@ -669,6 +669,13 @@ func update(city: Node3D, delta: float) -> void:
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position, surface, city.ground_work)
 	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position, surface, city.ground_work)
 
+func wheelchair_travel(item: Dictionary, distance: float, yaw: float, delta: float) -> void:
+	# Rear wheels roll in opposite directions during a pivot.
+	var wheels: Array[Node3D] = item.chair.wheels
+	var left := absf(distance + yaw * wheels[0].position.x)
+	var right := absf(distance + yaw * wheels[2].position.x)
+	item.roll_speed = (left + right) * .5 / delta if delta > 0 else 0.0
+
 func _update_walking_aids(listener: Vector3, playing: bool) -> void:
 	for item in walking_aids:
 		# Consume measured wheel travel once. A conversation skips the movement tick.
@@ -681,20 +688,23 @@ func _update_walking_aids(listener: Vector3, playing: bool) -> void:
 				sound.stop()
 			continue
 		var stroller := item.has("stroller")
+		var chair := item.has("chair")
 		if not sound:
 			sound = AudioStreamPlayer3D.new()
-			sound.name = "Stroller wheels" if stroller else "Rollator wheels"
-			sound.stream = loop("res://audio/stroller_roll.wav" if stroller else "res://audio/rollator_roll.wav")
+			var kind := "wheelchair" if chair else "stroller" if stroller else "rollator"
+			sound.name = kind.capitalize() + " wheels"
+			sound.stream = loop("res://audio/%s_roll.wav" % kind)
 			sound.bus = &"Traffic and radio"
 			sound.unit_size = 1.8
 			sound.max_distance = 10.0
 			actor.add_child(sound)
 			item.roll_audio = sound
 		var center := Vector3.ZERO
-		for wheel: Node3D in item.wheels:
+		var wheels: Array[Node3D] = item.chair.wheels if chair else item.wheels
+		for wheel in wheels:
 			center += wheel.global_position
-		sound.global_position = center / item.wheels.size()
-		var ratio := speed / (.97 if stroller else .61)
+		sound.global_position = center / wheels.size()
+		var ratio := speed / (1.12 if chair else .97 if stroller else .61)
 		sound.pitch_scale = clampf(ratio, .55, 1.65)
 		sound.volume_db = -21.0 + linear_to_db(minf(ratio, 1.25)) - street_loss_db
 		if not sound.playing:

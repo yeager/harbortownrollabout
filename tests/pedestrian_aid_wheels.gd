@@ -15,6 +15,7 @@ func verify() -> void:
 		quit(1)
 		return
 	check_wheel_audio(game, aids)
+	check_pivot_audio(game.vehicle_audio)
 	print("The stroller and rollator each rolled on all four wheels in both directions.")
 	if not check_rollator_turn(game, aids) or not check_stroller_crossing(game, aids):
 		quit(1)
@@ -214,3 +215,30 @@ func check_wheel_audio(game, aids: Array[Dictionary]) -> void:
 		assert(not sound.playing)
 	assert(aids[0].roll_audio.stream != aids[1].roll_audio.stream)
 	print("Two distinct rolling loops follow speed, stops, distance and pause.")
+
+func check_pivot_audio(audio) -> void:
+	# Two rear wheels and two casters, alternating left and right assemblies.
+	var actor := Node3D.new()
+	root.add_child(actor)
+	var wheels: Array[Node3D] = []
+	for side in [-1, 1]:
+		for z in [0.0, -.374]:
+			var wheel := Node3D.new()
+			actor.add_child(wheel)
+			wheel.position = Vector3(.272 * side, .2, z)
+			wheels.append(wheel)
+	var item := {"actor": actor, "chair": {"wheels": wheels}}
+	audio.walking_aids.append(item)
+	for turn in [-.1, .1]:
+		audio.wheelchair_travel(item, 0.0, turn, .05)
+		assert(is_equal_approx(item.roll_speed, .544))
+		audio._update_walking_aids(Vector3.ZERO, true)
+		assert(item.roll_audio.playing and item.roll_audio.stream == audio.loop("res://audio/wheelchair_roll.wav"))
+	audio.wheelchair_travel(item, .056, 0, .05)
+	audio._update_walking_aids(Vector3.ZERO, true)
+	assert(is_equal_approx(item.roll_audio.pitch_scale, 1.0))
+	audio.wheelchair_travel(item, 0, 0, .05)
+	audio._update_walking_aids(Vector3.ZERO, true)
+	assert(not item.roll_audio.playing)
+	audio.walking_aids.erase(item)
+	actor.free()

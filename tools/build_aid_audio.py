@@ -32,3 +32,4 @@ def render(name, duration, pace, axle_spacing, cutoff, seed):
 if __name__ == "__main__":
     render("stroller_roll", 3.2, .97, .51, 275, 17)
     render("rollator_roll", 4.8, .61, .44, 620, 83)
+    render("wheelchair_roll", 3.6, 1.12, .374, 385, 29)
