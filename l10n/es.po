@@ -1776,6 +1776,9 @@ msgstr "Volver a la plaza 711"
 msgid "Show street names with turn arrows"
 msgstr "Mostrar el nombre de la calle junto a las flechas de giro"
 
+msgid "Use F1 instead of L to flash headlights"
+msgstr "Usar F1 en vez de L para dar ráfagas de luces"
+
 msgid "Also use F4 to sound the horn"
 msgstr "Tocar el claxon también con F4"
 

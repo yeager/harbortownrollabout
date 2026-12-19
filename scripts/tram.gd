@@ -10,6 +10,7 @@ const SOUTH := 35.0
 const RADIUS := 25.0
 const LANE_OFFSET := 6.0
 var stations: Array[Node3D] = []
+var station_hands := MultiMesh.new()
 var station_platform_bounds: Array[Rect2] = []
 var road_cars: Array[Dictionary] = []
 var platform_crossing_bounds: Array[AABB] = []
@@ -722,6 +723,18 @@ func _rail_section(inner: float, outer: float, bottom: float, top: float) -> Arr
 			Vector3(-inner, top, 0), Vector3(-inner, bottom, 0)]),
 	]
 
+# All four clocks share the same four moving hands. Each pair faces its own approach.
+func set_station_clocks(hour_angle: float, minute_angle: float) -> void:
+	if station_hands.instance_count == 0:
+		return
+	for face in 2:
+		var facing := Basis(Vector3.UP, face * PI)
+		for hand in 2:
+			var size := Vector3(.034, .196, .005) if hand == 0 else Vector3(.023, .294, .005)
+			var direction := facing * Basis(Vector3.BACK, hour_angle if hand == 0 else minute_angle)
+			var centre := direction * Vector3(0, size.y * .5, .084 + .009 * hand)
+			station_hands.set_instance_transform(face * 2 + hand, Transform3D(direction * Basis.from_scale(size), centre))
+
 func _platform_box_pattern(size: Vector3, finish: Material, positions: PackedVector3Array) -> MultiMesh:
 	var box := BoxMesh.new()
 	box.size = size
@@ -781,6 +794,13 @@ func _ready() -> void:
 		for slat in 3:
 			fastener_positions.append(Vector3(3.686, .962 + .098 * slat, z))
 	var fasteners := _platform_box_pattern(Vector3(.008, .018, .018), world._material(Color("#b4bcbf")), fastener_positions)
+	var hand_mesh := BoxMesh.new()
+	hand_mesh.material = world._material(Color("#131c20"))
+	station_hands.transform_format = MultiMesh.TRANSFORM_3D
+	station_hands.mesh = hand_mesh
+	station_hands.instance_count = 4
+	station_hands.custom_aabb = AABB(Vector3(-.31, -.31, -.10), Vector3(.62, .62, .20))
+	set_station_clocks(world.school_hour_hand.rotation.z, world.school_minute_hand.rotation.z)
 	var bench := preload("res://environment/tram_bench_seat.glb").instantiate()
 	var seat_mesh := (bench.find_child("Slatted seat", true, false) as MeshInstance3D).mesh
 	bench.free()
@@ -867,6 +887,16 @@ func _ready() -> void:
 		var roof := world._make_box("Shelter roof", Vector3(2.1, .12, 5.2),
 			Vector3(3, 2.7, 0), Color.WHITE, false, station) as MeshInstance3D
 		roof.material_override = roof_finish
+		# Seat the pedestal between standing seams at the ramp end of the canopy.
+		var clock := preload("res://environment/tram_clock.glb").instantiate() as Node3D
+		clock.position = Vector3(3, 2.76, -2.34)
+		station.add_child(clock)
+		var hands := MultiMeshInstance3D.new()
+		hands.name = "Station clock hands"
+		hands.multimesh = station_hands
+		hands.position.y = .675
+		hands.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		clock.add_child(hands)
 		for edge_x in [1.95, 4.05]:
 			world._make_box("Canopy folded edge", Vector3(.055, .18, 5.20), Vector3(edge_x, 2.71, 0), Color("#35464d"), false, station)
 		for z in [-2.60, 2.60]:

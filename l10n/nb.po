@@ -1769,6 +1769,9 @@ msgstr "Tilbake til plass 711"
 msgid "Show street names with turn arrows"
 msgstr "Vis gatenavn ved svingpilene"
 
+msgid "Use F1 instead of L to flash headlights"
+msgstr "Bruk F1 i stedet for L for lyshornet"
+
 msgid "Also use F4 to sound the horn"
 msgstr "Tut også med F4"
 

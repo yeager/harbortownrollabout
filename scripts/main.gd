@@ -248,6 +248,7 @@ var camera_f6 := false
 var pause_f7 := false
 var scooter_key := KEY_U
 var horn_f4 := false
+var flash_key := KEY_L
 var quit_key := KEY_F10
 var practice_active := false
 var practice_speed_distance := 0.0
@@ -2919,7 +2920,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		match event.keycode:
 			KEY_H: _honk()
-			KEY_L: _flash_headlights()
+			KEY_L, KEY_F1:
+				if event.keycode == flash_key and not event.ctrl_pressed:
+					_flash_headlights()
 			KEY_F4:
 				if horn_f4: _honk()
 			KEY_F, KEY_F3:
@@ -16358,6 +16361,7 @@ func _update_daylight(delta: float) -> void:
 		displayed_school_hour = clock_hours
 		school_hour_hand.rotation.z = -clock_hours * TAU / 12
 		school_minute_hand.rotation.z = -fmod(clock_hours, 1.0) * TAU
+		tram.set_station_clocks(school_hour_hand.rotation.z, school_minute_hand.rotation.z)
 		if is_instance_valid(estate_clock_hour):
 			estate_clock_hour.rotation.z = school_hour_hand.rotation.z
 			estate_clock_minute.rotation.z = school_minute_hand.rotation.z
@@ -33050,6 +33054,16 @@ func _build_overlay() -> void:
 		_refresh_ui()
 	)
 	pages[2].add_child(horn_binding)
+	var flash_binding := CheckButton.new()
+	flash_binding.name = "FlashF1"
+	flash_binding.text = "Use F1 instead of L to flash headlights"
+	flash_binding.button_pressed = flash_key == KEY_F1
+	flash_binding.toggled.connect(func(enabled: bool):
+		flash_key = KEY_F1 if enabled else KEY_L
+		_save_preferences()
+		_refresh_ui()
+	)
+	pages[2].add_child(flash_binding)
 	var view_binding := CheckButton.new()
 	view_binding.name = "CameraF6"
 	view_binding.text = "Also use F6 to change camera view"
@@ -33104,7 +33118,7 @@ func _build_overlay() -> void:
 	keyboard_reset.name = "KeyboardReset"
 	keyboard_reset.text = "Reset keyboard shortcuts"
 	var shortcut_toggles := [movement, recovery, jump, run, help, phone_key, map_binding,
-		vehicle_switches, scooter_binding, seat_binding, horn_binding, view_binding,
+		vehicle_switches, scooter_binding, seat_binding, horn_binding, flash_binding, view_binding,
 		pause_binding, quit_binding, look_binding, camera_keys]
 	keyboard_reset.pressed.connect(func():
 		_apply_keyboard_preferences(ConfigFile.new())
@@ -36063,6 +36077,7 @@ func _apply_keyboard_preferences(config: ConfigFile) -> void:
 	number_camera = config.get_value("keyboard","number_camera",false) == true
 	scooter_key = KEY_F9 if config.get_value("keyboard","scooter_f9",false) == true else KEY_U
 	seat_f3 = config.get_value("keyboard","seat_f3",false) == true
+	flash_key = KEY_F1 if config.get_value("keyboard", "flash_f1", false) == true else KEY_L
 	horn_f4 = config.get_value("keyboard","horn_f4",false) == true
 	pause_f7 = config.get_value("keyboard","pause_f7",false) == true
 	camera_f6 = config.get_value("keyboard","camera_f6",false) == true
@@ -36222,6 +36237,7 @@ func _save_preferences(source: String = "other") -> void:
 	config.set_value("keyboard","number_camera",number_camera)
 	config.set_value("keyboard","scooter_f9",scooter_key == KEY_F9)
 	config.set_value("keyboard","seat_f3",seat_f3)
+	config.set_value("keyboard", "flash_f1", flash_key == KEY_F1)
 	config.set_value("keyboard","horn_f4",horn_f4)
 	config.set_value("keyboard","pause_f7",pause_f7)
 	config.set_value("keyboard","camera_f6",camera_f6)
@@ -37259,7 +37275,8 @@ func _refresh_ui() -> void:
 	if operating_excavator:
 		camera_caption = tr("Outside view · C") if excavator_work_view else tr("Bucket view · C")
 	camera_button.text = camera_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(camera_caption, "Y") if _shows_controller_hints() else camera_caption + (" / F6" if camera_f6 else "")
-	flash_button.text = tr("Flash headlights · L").get_slice(" · ",0) if tablet_controls else tr("Flash headlights · L")
+	var flash_label := tr("Flash headlights · L").get_slice(" · ", 0)
+	flash_button.text = flash_label if tablet_controls else flash_label + " · " + OS.get_keycode_string(flash_key)
 	flash_button.visible = not show_overlay and not walker.visible and not boating and tram_mode==0 and not operating_excavator
 	var work_horn_available := (harvest_landmark.driving or (is_instance_valid(warehouse) and warehouse.forklift_job)) \
 		and _forklift_controls_available()

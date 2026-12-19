@@ -1,0 +1,7 @@
+# Headlight flash shortcut · 20 December 2026
+
+The keyboard settings now offer F1 in place of L for flashing headlights. The choice is saved, restored and shown in the driving control, and Reset keyboard shortcuts restores L. The setting is translated in all six non-English catalogs; the existing English text remains the source string. The key is ignored while the settings UI has focus.
+
+An isolated negative control on clean main lacked `FlashF1` and failed the new scenario. With the seven targeted main-scene hunks applied to clean `4e33e739`, default L, saved F1 after a separate-process reload, seven locale captions, UI focus and reset all passed. `sh tools/check_localizations.sh` passed with 1,082 messages per non-English catalog. Logs and the patch are in `~/.cache/flash-clean-head-4e33e739/` and `~/.cache/dax-clean-head-7d97779c/`.
+
+The exact staged Git tree combining this shortcut with the four new platform clocks was imported with pinned Godot NG `a1e61e917`. Headless `flash_shortcut`, `weather_transition` and `street_tram` passed with fresh user data; localization passed again. The same staged project passed graphical X11/OpenGL Compatibility `flash_shortcut` and `weather_transition` through the strict scenario launcher with exit 0 and no reported GLES3 or GPU errors. The graphical shortcut run checked the default L binding and all seven captions; the saved F1/reload path was checked headlessly. Logs are in `~/.cache/harbortown-clock-flash-staged/`. The isolated control verifies key dispatch and labels, not city-wide FPS or Windows behavior.

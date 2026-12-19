@@ -339,6 +339,23 @@ func check_transition() -> void:
 			printerr("School clock hands did not follow the day cycle at phase ", phase)
 			quit(1)
 			return
+		for station: Node3D in game.tram.stations:
+			var hands := station.find_child("Station clock hands", true, false) as MultiMeshInstance3D
+			if not hands or hands.multimesh != game.tram.station_hands or hands.multimesh.instance_count != 4:
+				printerr("Missing double-sided tram clock")
+				quit(1)
+				return
+			# The dummy renderer returns identity for every MultiMesh transform.
+			if DisplayServer.get_name() == "headless":
+				continue
+			for i in 4:
+				var hand := hands.multimesh.get_instance_transform(i)
+				var local := Basis(Vector3.UP, PI if i >= 2 else 0.0) * hand.origin
+				var expected := -hour_direction if i % 2 == 0 else -minute_direction
+				if local.z <= .079 or Vector2(local.x, local.y).normalized().distance_to(expected) > .001:
+					printerr("Incorrect tram clock hand ", i, " at phase ", phase)
+					quit(1)
+					return
 		sun_rays.append(-game.city_sun.global_basis.z)
 		evening_levels.append(spruce.star_finish.emission_energy_multiplier)
 		for bulb in spruce.bulbs:
