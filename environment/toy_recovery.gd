@@ -116,11 +116,13 @@ func _build() -> void:
 			_disk(wheel, Vector3(side * .092, 0, 0), .073, .021, red)
 			_oval(wheel, Vector3(side * .103, .11, 0), Vector3(.021, .051, .065), blue)
 	horn = AudioStreamPlayer3D.new()
+	horn.bus = &"Traffic and radio"
 	horn.stream = preload("res://audio/horn_classic_fastback.wav")
 	horn.pitch_scale = 1.65
 	horn.volume_db = -11.0
 	toy.add_child(horn)
 	melody = AudioStreamPlayer3D.new()
+	melody.bus = &"Traffic and radio"
 	melody.stream = preload("res://audio/star_pickup.wav")
 	melody.pitch_scale = .92
 	melody.volume_db = -7.0
