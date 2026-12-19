@@ -791,6 +791,7 @@ var flour_stage := FlourStage.AT_SQUARE
 enum CrateStage { AT_KIOSK, IN_VAN, AT_DEPOT }
 var crate_stage := CrateStage.AT_KIOSK
 var ice_crates := Node3D.new()
+var delivery_sound := AudioStreamPlayer3D.new()
 const CRATE_PICKUP := "Stop outside the ice cream kiosk to collect the empty crates."
 const CRATE_RETURN := "Drive west along Station Avenue. Park by the blue “Ice cream depot” sign."
 const CRATE_DONE := "The ice cream depot received both empty crates."
@@ -29654,6 +29655,9 @@ func _update_crate_return() -> void:
 		phone.receive(CRATE_DONE)
 	else: return
 	_sync_ice_crates()
+	delivery_sound.global_position = ice_crates.global_position
+	delivery_sound.stream = preload("res://audio/crates_load.wav") if crate_stage == CrateStage.IN_VAN else preload("res://audio/crates_drop.wav")
+	delivery_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -29670,6 +29674,9 @@ func _update_flour_delivery() -> void:
 		phone.receive(phone.FLOUR_RECEIPT)
 	else: return
 	_sync_flour_sacks()
+	delivery_sound.global_position = flour_sacks.global_position
+	delivery_sound.stream = preload("res://audio/flour_load.wav") if flour_stage == FlourStage.ON_TRUCK else preload("res://audio/flour_drop.wav")
+	delivery_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -30122,6 +30129,12 @@ func _build_target_marker() -> void:
 		_make_walker("Bus passenger",0,0,1,shirt,Color("#343c48"))
 		bus_companions.append(walker_data.pop_back().actor)
 	add_child(ice_crates)
+	delivery_sound.bus = &"Traffic and radio"
+	delivery_sound.unit_size = 6.0
+	delivery_sound.max_distance = 30.0
+	delivery_sound.max_db = -10.0
+	delivery_sound.volume_db = -12.0
+	add_child(delivery_sound)
 	for i in 2:
 		var level := Vector3.UP*i*.26
 		var plastic := Color("#367ea1")
@@ -35140,7 +35153,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, delivery_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
