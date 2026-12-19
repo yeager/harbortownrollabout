@@ -1915,6 +1915,7 @@ func _sync_flight_audio() -> void:
 var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
+	milling_crew_speed = Vector2.ZERO
 	paver_feed_rate = 0.0
 	if star_writer != null and not star_writer.is_alive():
 		_flush_star_save()
@@ -2102,6 +2103,8 @@ func _process(delta: float) -> void:
 		var star_actor := _player_actor()
 		var before := star_actor.global_position
 		var motion_actor := warehouse.loader if is_instance_valid(warehouse) and warehouse.forklift_job else star_actor
+		var mill_truck_before := work_vehicle_yard.mill_truck.position.z
+		var mill_roller_before := work_vehicle_yard.mill_roller_travel
 		var motion_before := motion_actor.global_position
 		var dumper_start := ambulance.position
 		var straight_dumper: bool = vehicle_index == DUMPER and motion_actor == ambulance and dumper_vehicle != null and dumper_vehicle.rig.steering_degrees == 0.0
@@ -2215,6 +2218,9 @@ func _process(delta: float) -> void:
 		paving.advance(delta)
 		work_vehicle_yard.advance_mill_truck(delta)
 		work_vehicle_yard.advance_mill_roller(delta)
+		if delta > 0.0:
+			milling_crew_speed = Vector2(mill_truck_before - work_vehicle_yard.mill_truck.position.z,
+				work_vehicle_yard.mill_roller_travel - mill_roller_before) / delta
 		var marking_active := road_marker_nozzle != null and not walker.visible and motion_actor == ambulance
 		var nozzle_offset := vehicle_model.to_local(road_marker_nozzle.global_position) if marking_active else Vector3.ZERO
 		work_vehicle_yard.update_painting_guide(marking_active, nozzle_offset)
@@ -25506,6 +25512,7 @@ func _reset_driver_traffic_state() -> void:
 var bulldozer_tracks: RefCounted
 var paver_augers: Array[Node] = []
 var paver_conveyor: Array[Node] = []
+var milling_crew_speed := Vector2.ZERO
 var paver_feed_rate := 0.0
 var paver_rendered_length := -1.0
 

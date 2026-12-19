@@ -153,11 +153,19 @@ func verify() -> void:
 	print("All 28 track wheels followed the ground speed in both directions.")
 	assert(game.wallet == coins + 15)
 	print("Road mill cut the full eight-metre lane from its menu spawn and earned one payment.")
+	var heard_truck := false
 	var clearance_origin: Vector3 = yard.mill_truck.position
 	for wheel_index in yard.mill_truck_wheels.size():
 		truck_angles[wheel_index] = yard.mill_truck_wheels[wheel_index].rotation.x
 	for frame in range(300):
 		game._process(1.0/60)
+		if yard.mill_truck.has_meta("special_motor_player"):
+			var truck_motor: AudioStreamPlayer3D = yard.mill_truck.get_meta("special_motor_player")
+			if truck_motor.playing:
+				assert(truck_motor.get_parent() == yard.mill_truck and game.milling_crew_speed.x > 0)
+				assert(truck_motor.stream == game.vehicle_audio.loop(game.vehicle_audio.profile("tipper").engine))
+				heard_truck = true
+	assert(heard_truck and not yard.mill_truck.get_meta("special_motor_player").playing)
 	var clearance: float = yard.MILL_TRUCK_CLEARANCE_TRAVEL
 	assert(is_equal_approx(clearance_origin.z - yard.mill_truck.position.z, clearance))
 	assert(yard.mill_truck_load.visible)
@@ -192,6 +200,13 @@ func verify() -> void:
 		if yard.mill_roller_travel == yard.MILL_ROLLER_PASS:
 			break
 	assert(yard.mill_roller.visible)
+	var roller_motor: AudioStreamPlayer3D = yard.mill_roller.get_meta("special_motor_player")
+	assert(roller_motor.playing and roller_motor.get_parent() == yard.mill_roller)
+	assert(roller_motor.stream == game.vehicle_audio.loop(game.vehicle_audio.roller_profile.engine))
+	game._toggle_pause()
+	assert(not roller_motor.playing)
+	game._toggle_pause()
+	assert(not roller_motor.playing)
 	assert(yard.compacted_strip.visible)
 	assert(is_equal_approx(yard.compacted_strip.scale.z, yard.MILL_LANE_LENGTH))
 	for axle: Node3D in yard.mill_roller_parts:
@@ -199,7 +214,10 @@ func verify() -> void:
 		assert(absf(angle_difference(yard.MILL_ROLLER_PASS / radius, axle.rotation.x)) < .015, str(axle.name, " ", axle.rotation.x))
 	print("The roller compacted the full strip and all three axle pivots followed its travel.")
 	for frame in range(500):
-		yard.advance_mill_roller(1.0/60)
+		game._process(1.0/60)
+		if frame == 3:
+			assert(roller_motor.playing)
+	assert(not roller_motor.playing)
 	assert(is_equal_approx(yard.mill_roller_travel, yard.MILL_ROLLER_FINISH))
 	for axle: Node3D in yard.mill_roller_parts:
 		var radius := .72 if axle == yard.mill_roller_parts[0] else .68

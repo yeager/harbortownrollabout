@@ -354,6 +354,8 @@ var combine_profile := profile("combine")
 var roller_profile := profile("road_roller")
 var tandem_profile := profile("tandem_roller")
 var rollers_moving := false
+var milling_truck_profile := profile("tipper")
+var milling_crew_moving := false
 var recovery_profile := profile("bargare")
 var warehouse_truck_profile := profile("warehouse_truck")
 var warehouse_forklift_profile := profile("warehouse_forklift")
@@ -472,6 +474,13 @@ func update(city: Node3D, delta: float) -> void:
 	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
 	_update_rollers(city.paving, listener_position, playing, delta)
+	var crew: Vector2 = city.milling_crew_speed if playing and delta > 0.0 else Vector2.ZERO
+	if crew != Vector2.ZERO or milling_crew_moving:
+		milling_crew_moving = crew != Vector2.ZERO
+		var tipper: Node3D = city.work_vehicle_yard.mill_truck
+		var roller: Node3D = city.work_vehicle_yard.mill_roller
+		_machine_motor(tipper, milling_truck_profile, crew.x > 0 and _motor_in_range(tipper, listener_position), delta, crew.x)
+		_machine_motor(roller, roller_profile, crew.y > 0 and _motor_in_range(roller, listener_position), delta, crew.y)
 	if is_instance_valid(city.crash_tow_truck):
 		_special_motor(city.crash_tow_truck, recovery_profile, playing and delta > 0.0, delta)
 	if is_instance_valid(city.warehouse):
