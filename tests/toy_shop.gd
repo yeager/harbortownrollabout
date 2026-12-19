@@ -12,6 +12,14 @@ func check_railway(display: Node3D, table: MeshInstance3D) -> Mesh:
 	assert(bounds.position.z > top.position.z and bounds.end.z < top.end.z)
 	return railway.mesh
 
+func check_bear(display: Node3D, table_height: float) -> Mesh:
+	var bear := display.find_child("Cinnamon bear", true, false) as MeshInstance3D
+	var bounds := bear.global_transform * bear.get_aabb()
+	assert(absf(bounds.position.y - table_height) < .001, "Bear must rest on the tabletop")
+	for block: MeshInstance3D in display.find_children("Painted wooden block*", "MeshInstance3D", false, false):
+		assert(not bounds.intersects(block.global_transform * block.get_aabb()))
+	return bear.mesh
+
 func verify_shop() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
@@ -22,6 +30,10 @@ func verify_shop() -> void:
 	var mall: Node3D = game.shopping_center
 	var mall_mesh := check_railway(mall.get_node("Wooden toy display"), mall.get_node("Toy display tabletop"))
 	assert(window_mesh == mall_mesh, "Both shops must share the train mesh")
+	var shop_train := shop.toy_store.find_child("Wooden display railway", true, false) as MeshInstance3D
+	var mall_train := mall.find_child("Wooden display railway", true, false) as MeshInstance3D
+	var bear_mesh := check_bear(shop.toy_store, shop_train.global_position.y)
+	assert(check_bear(mall.get_node("Wooden toy display"), mall_train.global_position.y) == bear_mesh)
 	var doorway: Vector3 = shop.storefront_entrance("Toy Harbour")
 	TranslationServer.set_locale("sv")
 	await process_frame
@@ -77,6 +89,19 @@ func verify_shop() -> void:
 		quit(1)
 		return
 	var teddy: Node3D = shop.toy_in_hand
+	var carried := teddy.find_child("Cinnamon bear", true, false) as MeshInstance3D
+	assert(carried.mesh == bear_mesh)
+	var hand_bounds := teddy.transform * carried.transform * carried.get_aabb()
+	assert(hand_bounds.size.y > .32 and hand_bounds.size.y < .34)
+	# A palm vertex must lie inside the padded arm, even if the player rotates.
+	var hand := teddy.get_parent() as MeshInstance3D
+	var arm_centre := teddy.transform * Vector3(.275, .331, -.045)
+	var touching := false
+	for vertex in hand.mesh.get_faces():
+		if vertex.distance_to(arm_centre) < .032:
+			touching = true
+			break
+	assert(touching, "The bear must meet the hand")
 	var grip_offset := teddy.transform
 	var previous := teddy.global_position
 	for frame in 30:

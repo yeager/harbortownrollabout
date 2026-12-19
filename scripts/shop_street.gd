@@ -1410,7 +1410,7 @@ func show_carried_toy() -> void:
 	var arm: Node3D = get_parent().walker.get_meta("arms")[0]
 	var palm := arm.get_child(1) as Node3D
 	if carried_toy == TEDDY_BEAR:
-		toy_in_hand = toy_store.make_bear(palm, Vector3(.085, -.172, -.115))
+		toy_in_hand = toy_store.make_bear(palm, Vector3(.110, -.156, -.045))
 		toy_in_hand.scale = Vector3(-.34, .34, .34)
 		return
 	toy_in_hand = _boutique_toy(Vector3.ZERO,item == 3)

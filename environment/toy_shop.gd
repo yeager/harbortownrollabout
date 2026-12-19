@@ -73,7 +73,7 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 		shop._shop_light(position + position_local + Vector3.DOWN * .083, Color("#ffe8bc"), 1.30)
 	shop._shop_light(Vector3(x, 2.63, front_z + 4.76), Color("#fff4db"), .75)
 	_train(Vector3(-2.66, .7535, .82))
-	make_bear(self, Vector3(2.74, .75, .80))
+	make_bear(self, Vector3(2.74, .7535, .80))
 	_blocks(Vector3(1.69, .74, .72))
 	return roof
 
@@ -82,7 +82,7 @@ func build_table_display(town: Node3D) -> void:
 	world = town
 	_train(Vector3(-.18, -.0015, .20))
 	_blocks(Vector3(.58,0,-.33))
-	var bear := make_bear(self,Vector3(1.20,0,-.27))
+	var bear := make_bear(self, Vector3(1.30, -.0015, -.27))
 	bear.scale = Vector3.ONE*.66
 
 func _window(side: int) -> void:
@@ -102,24 +102,10 @@ func _train(at: Vector3) -> void:
 	add_child(train)
 
 func make_bear(parent: Node3D, at: Vector3) -> Node3D:
-	var bear := Node3D.new()
+	var bear := preload("res://environment/toy_plush.glb").instantiate() as Node3D
 	bear.name = "TeddyBear"
 	bear.position = at
 	parent.add_child(bear)
-	var fur := Color("#ad744c")
-	var muzzle := Color("#f0d2ad")
-	_sphere("Teddy body", Vector3(0, .29, 0), Vector3(.33, .34, .22), fur, bear)
-	_sphere("Teddy head", Vector3(0, .68, -.025), Vector3(.285, .25, .23), fur, bear)
-	_sphere("Teddy muzzle", Vector3(0, .61, -.217), Vector3(.16, .106, .080), muzzle, bear)
-	_sphere("Teddy nose", Vector3(0, .65, -.28), Vector3(.053, .035, .027), INK, bear)
-	for side in [-1, 1]:
-		_sphere("Teddy ear", Vector3(side * .21, .86, -.02), Vector3(.123, .11, .078), fur, bear)
-		_sphere("Teddy inner ear", Vector3(side * .21, .87, -.081), Vector3(.072, .069, .031), muzzle, bear)
-		_sphere("Teddy eye", Vector3(side * .092, .72, -.228), Vector3(.022, .025, .014), INK, bear)
-		_sphere("Teddy arm", Vector3(side * .31, .32, -.026), Vector3(.112, .20, .14), fur, bear)
-		_sphere("Teddy paw", Vector3(side * .174, .12, -.135), Vector3(.14, .116, .17), muzzle, bear)
-		var ribbon: MeshInstance3D = world._make_box("Teddy bow loop", Vector3(.15, .083, .05), Vector3(side * .09, .485, -.19), PALETTE[2], false, bear)
-		ribbon.rotation.z = side * .24
 	return bear
 
 func _blocks(at: Vector3) -> void:
@@ -155,14 +141,6 @@ func _round(label: String, at: Vector3, radius: float, height: float, color: Col
 	var item := _mesh(label, mesh, at, color, self)
 	if axle:
 		item.rotation.x = PI / 2
-
-func _sphere(label: String, at: Vector3, radii: Vector3, color: Color, parent: Node3D) -> void:
-	var mesh := SphereMesh.new()
-	mesh.radius = 1.0
-	mesh.height = 2.0
-	mesh.radial_segments = 16
-	mesh.rings = 8
-	_mesh(label, mesh, at, color, parent).scale = radii
 
 func _mesh(label: String, mesh: Mesh, at: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
 	var item := MeshInstance3D.new()
