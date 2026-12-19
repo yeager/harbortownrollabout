@@ -64,6 +64,7 @@ func check_route() -> void:
 	game.quit_dialog.confirmed.emit()
 
 func serve_order(game: Node3D, leg: int, starting_balance: int) -> bool:
+	assert(not game.hatch_sound.playing)
 	var curb: Vector3 = game._stop_curb(game.ICE_STOPS[leg])
 	if not game.passenger.visible or not game._mission_destination().is_equal_approx(Vector3(curb.x, game._surface_height(curb.x,curb.z), curb.z)):
 		printerr("Missing ice cream customer or incorrect stop ", leg)
@@ -103,6 +104,13 @@ func serve_order(game: Node3D, leg: int, starting_balance: int) -> bool:
 	if not game.ice_order.is_visible_in_tree():
 		printerr("Missing picture order")
 		return false
+	var sound: AudioStreamPlayer3D = game.hatch_sound
+	var hinge: Node3D = game.vehicle_model.find_child("IceServingHatch", true, false)
+	assert(sound.playing and sound.stream == preload("res://audio/hatch_open.wav"))
+	assert(sound.global_position.is_equal_approx(hinge.global_position))
+	sound.stop()
+	game.ice_order.visibility_changed.emit()
+	assert(not sound.playing)
 	if not check_serving_hatch(game.vehicle_model,true):
 		return false
 	var wanted: Array[int] = []
@@ -133,6 +141,9 @@ func serve_order(game: Node3D, leg: int, starting_balance: int) -> bool:
 		game.flavour_choices.get_child(wanted[1]).pressed.emit()
 		if not cue.playing or cue.stream != game.shops.SCOOP or cue.pitch_scale <= 1.0:
 			return false
+	assert(sound.playing and sound.stream == preload("res://audio/hatch_close.wav"))
+	assert(sound.global_position.is_equal_approx(hinge.global_position))
+	sound.stop()
 	if not check_serving_hatch(game.vehicle_model,false):
 		return false
 	if game.wallet != starting_balance + 10 * (leg+1) or game.horn.stream.resource_path != "res://audio/horn_icecream.wav":

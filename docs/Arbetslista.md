@@ -100,6 +100,7 @@
 - [x] Den röda skon har sulskrap vid hämtning och häl- och tåljud före grannens tack. foot_item_audio och cat_quest verifierade ljud, återupptagning och engångsbelöning i Godot NG.
 - [x] Manuell helljusblinkning ger spakklick vid godkänt tryck. Blinkers och spak tystnar vid urstigning. road_vehicle_exit och headlight_flash verifierade samtidig blinkers, spärrtid och urstigning i Godot NG.
 - [x] Två returlådor och tre mjölsäckar har separata positionsljud vid lastning och avlämning. delivery_audio med crates och flour verifierade fyra ljud, förbikörning och tyst återplacering i Godot NG.
+- [x] Glassbilens serveringslucka har separata positionsljud för öppning och stängning. ice_cream_route verifierade tre stopp, återupptagning och att dubbla menysignaler inte upprepar ljudet i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

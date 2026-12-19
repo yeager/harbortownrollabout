@@ -84,13 +84,13 @@ func fit_caption(label: Label3D) -> void:
 	label.pixel_size = minf(label.get_meta("design_scale"), float(label.get_meta("width")) / maxf(length,1.0))
 
 
-func set_serving_hatch_open(open: bool) -> void:
+func set_serving_hatch_open(open: bool) -> Node3D:
 	var hatch := find_child("IceServingHatch", true, false) as Node3D
 	if serving_task_light:
 		serving_task_light.visible = open and hatch != null
 	var angle := 1.64 if open else 0.0
 	if not hatch or is_equal_approx(hatch.rotation.z,angle):
-		return
+		return null
 	hatch.rotation.z = angle
 	for index in 2:
 		var body := find_child("Hatch support body bracket %d" % index, true, false) as Node3D
@@ -105,3 +105,4 @@ func set_serving_hatch_open(open: bool) -> void:
 			var alignment := Basis(Quaternion(Vector3.UP,axis))
 			barrel.transform = Transform3D(alignment,start+axis*.215)
 			rod.transform = Transform3D(alignment,stop-axis*.225)
+	return hatch

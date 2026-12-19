@@ -830,6 +830,7 @@ var crash_tow_fade := ColorRect.new()
 var taxi_leg := 0
 var blanket_rolls: Array[Node3D] = []
 var ice_order := PanelContainer.new()
+var hatch_sound := AudioStreamPlayer3D.new()
 const ICE_ORDERS := [[0], [4], [2, 0]]
 var ice_request_pictures: Array[TextureRect] = []
 var selected_ice: Array[int] = []
@@ -19562,6 +19563,12 @@ func _build_ambulance() -> void:
 	listener.position.y = 1.3
 	listener.doppler_tracking = AudioListener3D.DOPPLER_TRACKING_IDLE_STEP
 	ambulance.add_child(listener)
+	ambulance.add_child(hatch_sound)
+	hatch_sound.bus = &"Traffic and radio"
+	hatch_sound.unit_size = 5.0
+	hatch_sound.max_distance = 24.0
+	hatch_sound.max_db = -12.0
+	hatch_sound.volume_db = -14.0
 	listener.make_current()
 	_load_vehicle_model()
 
@@ -31587,7 +31594,11 @@ func _build_ice_order() -> void:
 
 	ice_order.visibility_changed.connect(func():
 		if vehicle_index == ICE_CREAM and is_instance_valid(vehicle_model):
-			vehicle_model.set_serving_hatch_open(ice_order.visible)
+			var hatch: Node3D = vehicle_model.set_serving_hatch_open(ice_order.visible)
+			if hatch and mode == "playing" and not paused:
+				hatch_sound.global_position = hatch.global_position
+				hatch_sound.stream = preload("res://audio/hatch_open.wav") if ice_order.visible else preload("res://audio/hatch_close.wav")
+				hatch_sound.play()
 	)
 
 func _build_song_card() -> void:
@@ -35153,7 +35164,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, delivery_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, delivery_sound, hatch_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
