@@ -155,3 +155,12 @@ Rendering immediately after each explicit daylight update, without advancing a s
 ## Driver-error reporting
 
 The strict scenario launcher now rejects the observed line beginning with `amdgpu:` and reporting `context is lost.`, including output split across reads and a process that exits zero after gameplay success. Replaying the saved warehouse log through the launcher returns 1. All 13 runner unit tests pass, including successful output, Godot errors, driver information that is not an error, timeouts and owned-process cleanup. This improves verification reliability; it does not fix or attribute the GPU context loss. The experimental-rendering README now records the observed instability.
+
+
+## Taxi batching diagnostic
+
+A cache-only copy of the current route profiler applied the existing opaque-geometry merger to the parked taxi alone. It combined 249 source mesh instances into 20 material surfaces. No source model, game default or released package changed.
+
+Both native Radeon safe-rendering runs completed 120 bakery driving samples with matching player path and traffic checksums. Every CSV route position, graphics setting and darkness sample matched. Median draw calls fell from 6,003 to 5,808 while median primitives increased from 1,269,556 to 1,278,010. The median of per-frame paired draw-call differences was only 44.5 calls, distinct from the 195-call difference between each run’s overall median. The paired median primitive increase was 11,774. These statistics should not be conflated. The comparison used 960 × 600, 100 m view, 0.75 scale, 12 m sun shadows, evening rain, 11 traffic vehicles and no radio.
+
+Both runs reported all 120 samples unfocused. Their measured medians of 41.54 and 38.39 ms therefore do not support a reliable performance improvement. Both exceeded the 30 FPS budget in every measured sample. Final screenshots were inspected and showed consistent road, building, ambulance and HUD geometry with different rain particles, but do not provide a close taxi geometry review. Raw profiles remain local at `~/.cache/ax40.LkSAjc` and `~/.cache/ax40.9Ix54j`. A focused repeat and taxi-specific visual and interaction checks are required before considering any production change.
