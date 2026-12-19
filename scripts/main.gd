@@ -30991,7 +30991,13 @@ func _sync_machine_listener() -> void:
 		listener.make_current()
 		return
 	else:
-		return
+		mount = listener.get_parent_node_3d()
+		if mount == camera or tram_mode == 1 or not mount:
+			return
+		if mount == walker and not idle_camera_active:
+			listener.basis = walker.global_basis.inverse() * walk_basis
+			return
+		eye = listener.position
 	# Keep distance tied to the operator even in overview, with stereo aligned to the screen.
 	if listener.get_parent() != mount:
 		listener.reparent(mount, false)

@@ -67,11 +67,14 @@ func verify() -> void:
 			game._update_weather_audio(2.0, false, false)
 			assert(is_zero_approx(game.vehicle_audio.street_loss_db) and not game.weather.roof_audio.playing)
 			game.idle_camera_active = false
+		var ear: Vector3 = game.listener.global_position
 		var heading: Vector3 = -game.camera.global_basis.z
 		assert(heading.dot(-game.launch.global_basis.z) > .98)
 		game._look_around(Vector2(50, 0))
 		game._update_camera(0.0, true)
 		assert((-game.camera.global_basis.z).dot(heading) < .99)
+		assert(game.listener.global_position.is_equal_approx(ear))
+		assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 		game.camera_button.pressed.emit()
 		assert(not game.boat_cab_view and game.skipper.visible and game.camera.fov == 58.0)
 		game._update_weather_audio(2.0, false, false)

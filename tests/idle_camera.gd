@@ -13,6 +13,49 @@ func check_cab_sound(game, inside: bool) -> void:
 	if game.weather.roof_audio.playing != inside or not is_equal_approx(game.vehicle_audio.street_loss_db, 8.0 if inside else 0.0):
 		fail("Cab sound mismatch inside=%s, roof=%s, street loss=%s" % [inside, game.weather.roof_audio.playing, game.vehicle_audio.street_loss_db])
 
+func check_stereo(game) -> void:
+	var ear: Vector3 = game.listener.global_position
+	var right: Vector3 = game.camera.global_basis.x
+	game._look_around(Vector2(90, 0))
+	game._update_camera(0.0, true)
+	assert(right.dot(game.camera.global_basis.x) < .95)
+	assert(game.listener.global_position.is_equal_approx(ear))
+	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
+	game.cockpit_look = Vector2.ZERO
+	game._update_camera(0.0, true)
+
+func check_horn_pan(game) -> void:
+	var bus := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bus, "Cab pan")
+	var tap := AudioEffectCapture.new()
+	tap.buffer_length = 2.0
+	AudioServer.add_bus_effect(bus, tap)
+	var source := AudioStreamPlayer3D.new()
+	source.stream = preload("res://audio/horn_ambulance.wav")
+	source.bus = &"Cab pan"
+	game.add_child(source)
+	source.global_position = game.listener.global_position - game.camera.global_basis.z * 6.0
+	for yaw: float in [-1.0, 1.0]:
+		game.cockpit_look.x = yaw
+		game._update_camera(0.0, true)
+		await create_timer(.15).timeout
+		tap.clear_buffer()
+		source.play()
+		await create_timer(.4).timeout
+		source.stop()
+		var energy := Vector2.ZERO
+		for sample in tap.get_buffer(tap.get_frames_available()):
+			energy += sample * sample
+		print("Cab yaw ", yaw, " horn energy L/R ", energy)
+		var near := energy.y if yaw > 0 else energy.x
+		var far := energy.x if yaw > 0 else energy.y
+		assert(near > .01 and near > far * 2.0 and tap.get_discarded_frames() == 0)
+	source.free()
+	AudioServer.remove_bus(bus)
+	game.cockpit_look = Vector2.ZERO
+	game._update_camera(0.0, true)
+
 func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -24,6 +67,8 @@ func check() -> void:
 	game.ambulance.rotation.y = -PI * .5
 	game.cockpit_view = true
 	game._update_camera(0.0, true)
+	check_stereo(game)
+	await check_horn_pan(game)
 	game._update_camera(0.0)
 	game._update_camera(20.0)
 	if game.idle_camera_active:
@@ -39,6 +84,7 @@ func check() -> void:
 	var first: Vector3 = game.camera.global_position - game.ambulance.global_position
 	for frame in 60:
 		game._update_camera(1.0 / 60.0)
+	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 	var second: Vector3 = game.camera.global_position - game.ambulance.global_position
 	var turn := Vector2(first.x, first.z).angle_to(Vector2(second.x, second.z))
 	if not game.idle_camera_active or absf(turn) < .1:
@@ -193,6 +239,7 @@ func check() -> void:
 	assert(game.tram_mode == 2 and not game.tram_cab_view)
 	check_cab_sound(game, false)
 	game._toggle_camera_view()
+	check_stereo(game)
 	check_cab_sound(game, true)
 	game._update_camera(0.0, true)
 	game._update_camera(0.0)

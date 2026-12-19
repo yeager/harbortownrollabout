@@ -12,7 +12,6 @@ func verify() -> void:
 	game._start_game()
 	var parade = game.evening_parade
 	var ear: Node3D = game.listener.get_parent_node_3d()
-	var pose: Transform3D = game.listener.transform
 	game.sound_on = true
 	game._refresh_dispatch()
 	assert(game.phone.parade_primary.visible)
@@ -41,6 +40,7 @@ func verify() -> void:
 	game._update_camera(0.0)
 	game._update_camera(20.1)
 	assert(game.idle_camera_active)
+	var pose: Transform3D = game.listener.transform
 	game.phone.parade_primary.pressed.emit()
 	game._update_camera(1.0 / 60.0)
 	assert(not game.idle_camera_active and game.idle_camera_seconds == 0.0,
@@ -86,6 +86,7 @@ func verify() -> void:
 	assert(not game.idle_camera_active, "The parade must not accumulate idle time")
 	game._update_camera(.1)
 	assert(game.idle_camera_active)
+	pose = game.listener.transform
 	game.phone.parade_alternative.pressed.emit()
 	assert(parade.playing() and parade.cars[0].model.scene_file_path == game.VEHICLE_SCENES_ALL[game.ICE_CREAM])
 	game.phone.parade_primary.pressed.emit()
