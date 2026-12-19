@@ -5722,7 +5722,10 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 		quay_water.volume_db = -60.0
 		quay_water.play(fposmod(Time.get_ticks_msec() * .001, quay_water.stream.get_length()))
 	var outside := _outdoor_listener()
-	var gain := -21.0 if outside else -32.0
+	# Wind changes both the level and the spacing of the small waves.
+	var chop := smoothstep(.18, .95, weather.wind_load)
+	quay_water.pitch_scale = move_toward(quay_water.pitch_scale, lerpf(.92, 1.08, chop), .12 * delta)
+	var gain := (-21.0 if outside else -32.0) + lerpf(-4.0, 3.0, chop)
 	gain -= 38.0 * smoothstep(1.0, 15.0, distance)
 	quay_water.volume_db = move_toward(quay_water.volume_db, gain, 68.0 * delta)
 	if last_night >= .45 or weather.intensity.x > .55:
@@ -5730,6 +5733,9 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 			quay_gull.stop()
 		gull_delay = 9.0
 		return
+	var call_gain := -23.0 if outside else -34.0
+	if is_instance_valid(quay_gull) and quay_gull.playing:
+		quay_gull.volume_db = move_toward(quay_gull.volume_db, call_gain, 68.0 * delta)
 	gull_delay -= delta
 	if gull_delay > 0.0:
 		return
@@ -5744,7 +5750,7 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 	var source := (point + offset).clamp(water.position, water.end)
 	quay_gull.global_position = Vector3(source.x, 6.0, source.y)
 	quay_gull.stream = GULL_CALLS[1 if quay_gull.stream == GULL_CALLS[0] else 0]
-	quay_gull.volume_db = -23.0 if outside else -34.0
+	quay_gull.volume_db = call_gain
 	quay_gull.pitch_scale = bird_rng.randf_range(.9, 1.07)
 	quay_gull.play()
 	gull_delay = bird_rng.randf_range(19.0, 42.0)

@@ -13,6 +13,18 @@ func run() -> void:
 	var water: AudioStreamPlayer = game.quay_water
 	var valid := water.playing and water.bus == &"Traffic and radio"
 	var cabin := water.volume_db
+	var wind: float = game.weather.wind_load
+	game.weather.wind_load = .06
+	game._update_quay_water(2, false)
+	var calm_db := water.volume_db
+	var calm_pitch := water.pitch_scale
+	game.weather.wind_load = 1.0
+	game._update_quay_water(.05, false)
+	assert(water.pitch_scale > calm_pitch and water.pitch_scale < 1.0)
+	game._update_quay_water(2, false)
+	assert(is_equal_approx(water.volume_db - calm_db, 7.0))
+	assert(is_equal_approx(water.pitch_scale, 1.08))
+	game.weather.wind_load = wind
 	var original: int = game.vehicle_index
 	for index in [game.HARLY, game.POLICE_MOTORCYCLE, game.SNOWMOBILE, game.PUCH_DAKOTA,
 			game.MOWER, game.PAVER, game.ROAD_MILL, game.WILLIS_JIP, game.HUNTSMAN, game.MINI_CABRIO]:
@@ -34,6 +46,13 @@ func run() -> void:
 	assert(game.CANAL_BOUNDS.has_point(Vector2(gull.position.x, gull.position.z)))
 	var call := gull.stream
 	assert(game.gull_delay >= 19 and game.gull_delay <= 42)
+	var outdoor_db := gull.volume_db
+	game.walker.hide()
+	game._update_quay_water(.25, false)
+	assert(gull.playing and is_equal_approx(gull.volume_db, outdoor_db - 11.0))
+	game.walker.show()
+	game._update_quay_water(.25, false)
+	assert(gull.playing and is_equal_approx(gull.volume_db, outdoor_db))
 	game._update_quay_water(10, false)
 	assert(gull.stream == call)
 	game._update_quay_water(45, false)
