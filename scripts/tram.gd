@@ -781,6 +781,9 @@ func _ready() -> void:
 		for slat in 3:
 			fastener_positions.append(Vector3(3.686, .962 + .098 * slat, z))
 	var fasteners := _platform_box_pattern(Vector3(.008, .018, .018), world._material(Color("#b4bcbf")), fastener_positions)
+	var bench := preload("res://environment/tram_bench_seat.glb").instantiate()
+	var seat_mesh := (bench.find_child("Slatted seat", true, false) as MeshInstance3D).mesh
+	bench.free()
 	for i in STATION_CENTRES.size():
 		var point: Vector2 = STATION_CENTRES[i]
 		var offset := track.get_closest_offset(Vector3(point.x,.04,point.y)) if i>0 else 0.0
@@ -928,7 +931,11 @@ func _ready() -> void:
 			pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			for height in [1.30,1.39]:
 				world._make_box("Glass visibility band",Vector3(.033,.024,1.93),Vector3(3.8,height,z),Color("#e3e6df"),false,station)
-		world._make_roadside_solid("Bench seat",Vector3(.43,.085,2.5),Vector3(3.53,.80,0),Color("#a87547"),false,station)
+		# Keep a continuous driving obstacle across the drainage gap.
+		var seat := world._make_roadside_solid("Bench seat", Vector3(.43, .085, 2.5),
+			Vector3(3.53, .80, 0), Color.WHITE, false, station) as MeshInstance3D
+		seat.mesh = seat_mesh
+		seat.material_override = null
 		for slat in 3:
 			world._make_box("Bench back slat", Vector3(.067, .083, 2.5),
 				Vector3(3.72, .962 + .098 * slat, 0), Color("#a87547").lightened(.06 * slat), false, station)
