@@ -524,6 +524,7 @@ func check() -> void:
 	game.speed = 8.0
 	game._draw_skid(game.ambulance.transform, 0.0)
 	assert(game.tire_player.playing and game.tire_player.stream == audio.loop("res://audio/tire_narrow_scrub.wav"))
+	_check_scrub_position(game)
 	game._draw_skid(game.ambulance.transform, .6)
 	assert(game.tire_player.stream == audio.loop("res://audio/tire_slush.wav"))
 	game._end_skid()
@@ -564,6 +565,7 @@ func check() -> void:
 	game.speed = 10.0
 	game._draw_skid(game.ambulance.transform, 0.0)
 	assert(game.tire_player.stream == audio.loop("res://audio/tire_heavy_scrub.wav"))
+	_check_scrub_position(game)
 	game._draw_skid(game.ambulance.transform, .6)
 	assert(game.tire_player.stream == audio.loop("res://audio/tire_slush.wav"))
 	game._end_skid()
@@ -766,3 +768,10 @@ func check() -> void:
 	print("PASS: motorcycle exhaust and horn, disc braking, air-brake release and surface-specific scrub")
 	print("PASS: ",count," player engines/horns, ",motorized," traffic engines, siren separation, pause/mute/stationary and mass/power/load tuning")
 	game._finish_quit(false)
+
+func _check_scrub_position(game: Node3D) -> void:
+	var center := Vector3.ZERO
+	for wheel in game.rear_tire_contacts:
+		center += game.ambulance.to_global(wheel)
+	assert(game.tire_player is AudioStreamPlayer3D)
+	assert(game.tire_player.global_position.is_equal_approx(center / game.rear_tire_contacts.size()))

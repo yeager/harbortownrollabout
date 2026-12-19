@@ -134,6 +134,7 @@
 - [x] Åkgräsklipparens klippaggregat får ett eget 3D-ljud vid nytt gräs. Position, paus, tyst omkörning av klippt remsa och sju pass på picknickängen verifierade med mower_perimeter i Godot NG.
 - [x] work_audio_mix verifierar 106 mätningar i Godot NG inklusive stereoriktning, nivå vid två hastigheter och tystnad efter stopp för gräsklippare, traktor och bulldozer. --save-preview sparar även user://blades.wav.
 - [x] Långa bildrutor förbrukar inte nyregistrerat plog- eller klippljud. Testat med 200 ms för plog och 500 ms för klippning i tractor_grit och mower_perimeter samt 106 mätningar i work_audio_mix i Godot NG.
+- [x] Sladdljud i 3D följer bakdäckens kontaktpunkter och dämpas med avstånd. Källans position, underlagsbyte och stopp verifierade i vehicle_audio samt snösladd i snow_slide med Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

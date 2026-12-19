@@ -1192,7 +1192,7 @@ var waiting_for_signal := false
 var waiting_for_clear_crossing := false
 var brake_held := false
 var street_puddles := preload("res://scripts/street_puddles.gd").new()
-var tire_player := AudioStreamPlayer.new()
+var tire_player := AudioStreamPlayer3D.new()
 var skid_marks := MultiMesh.new()
 var skid_spray: Array[Node3D] = []
 var launch_foam: Node3D
@@ -4459,6 +4459,10 @@ func _build_brake_effects() -> void:
 	footprints.multimesh = sole_marks
 	footprints.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(footprints)
+	tire_player.name = "Rear tyre scrub"
+	tire_player.unit_size = 8.0
+	tire_player.max_db = -6.0
+	tire_player.max_distance = 42.0
 	tire_player.bus = &"Traffic and radio"
 	add_child(tire_player)
 
@@ -4523,6 +4527,10 @@ func _draw_skid(previous_pose: Transform3D, snow_cover: float) -> void:
 		skid_anchors[wheel] = endpoint
 	if not contacts.is_empty() and not AudioServer.is_bus_mute(0) \
 			and vehicle_audio.has_road_tyres(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index):
+		var axle := Vector3.ZERO
+		for contact in contacts:
+			axle += contact
+		tire_player.global_position = ambulance.to_global(axle / contacts.size())
 		var snow_scrub := snow_cover >= .25
 		var narrow_tyres := vehicle_index in [PUCH_DAKOTA, POLICE_MOTORCYCLE, HARLY]
 		var heavy := Mass.for_road_vehicle(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index) >= 6000.0
