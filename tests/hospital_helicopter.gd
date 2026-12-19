@@ -37,6 +37,21 @@ func check_landing() -> void:
 		printerr("Rotor sound did not start during play")
 		quit(1)
 		return
+	var medical_level := audio.volume_db
+	var police_level := patrol_audio.volume_db
+	var medical_loop := audio.get_stream_playback()
+	var patrol_loop := patrol_audio.get_stream_playback()
+	var previous_shop: int = game.shops.inside
+	game.shops.inside = 0
+	for loss in [6.0, 12.0, 12.0, 6.0, 0.0]:
+		if loss < game.vehicle_audio.street_loss_db:
+			game.shops.inside = previous_shop
+		game.vehicle_audio.update(game, .125)
+		game._update_patrol(0.0)
+		assert(is_equal_approx(audio.volume_db, medical_level - loss))
+		assert(is_equal_approx(patrol_audio.volume_db, police_level - loss))
+		assert(audio.get_stream_playback() == medical_loop and patrol_audio.get_stream_playback() == patrol_loop)
+	print("Both rotor loops followed shop entry and exit without restarting.")
 	var saved_angle: float = game.patrol_angle
 	game.patrol_angle = PI * .5
 	game._update_patrol(0.0)

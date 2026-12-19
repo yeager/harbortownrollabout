@@ -3175,7 +3175,7 @@ func _update_patrol(delta: float) -> void:
 	var pace := inverse_lerp(37.0, 74.0, horizontal_speed)
 	var climb := maxf(0.0, tangent.y / horizontal_speed) / .18
 	patrol_rotor_audio.pitch_scale = .97 + .05 * pace + .02 * climb
-	patrol_rotor_audio.volume_db = -13.0 + 1.5 * pace + 2.0 * climb
+	patrol_rotor_audio.volume_db = -13.0 + 1.5 * pace + 2.0 * climb - vehicle_audio.street_loss_db
 	# The Blender nose faces -Y, imported as local +Z.
 	helicopter.look_at(helicopter.position+tangent,Vector3.UP,true)
 	var acceleration := Vector3(-74*sin(a), 0, -37*cos(a)) * angular_speed * angular_speed
@@ -3184,7 +3184,7 @@ func _update_patrol(delta: float) -> void:
 	helicopter.rotate_object_local(Vector3.BACK, -bank)
 	main_rotor.rotate_y(delta*28)
 	tail_rotor.rotate_x(delta*52)
-	medical_helicopter.advance(delta)
+	medical_helicopter.advance(delta, vehicle_audio.street_loss_db)
 	_update_flight_displays(patrol_flight_readouts, horizontal_speed * angular_speed,
 		helicopter.position.y - HOSPITAL_HELIPAD.y)
 	_update_flight_displays(medical_flight_readouts, medical_helicopter.horizontal_speed,

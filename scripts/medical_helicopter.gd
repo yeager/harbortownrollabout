@@ -87,7 +87,7 @@ func set_audio_active(active: bool) -> void:
 		rotor_audio.stop()
 
 
-func advance(delta: float) -> void:
+func advance(delta: float, street_loss_db := 0.0) -> void:
 	flight_seconds = fposmod(flight_seconds + delta, CYCLE_SECONDS)
 	var phase := 0
 	var remaining := flight_seconds
@@ -131,4 +131,4 @@ func advance(delta: float) -> void:
 	for motion in rotor_blur:
 		motion.material_override.set_shader_parameter("power", power)
 	rotor_audio.pitch_scale = lerpf(.48, 1.0, power)
-	rotor_audio.volume_db = lerpf(-28.0, -10.0, power)
+	rotor_audio.volume_db = lerpf(-28.0, -10.0, power) - street_loss_db
