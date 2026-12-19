@@ -223,7 +223,7 @@ var streams := {}
 
 var road_profile_id := -1
 var road_profile: Dictionary
-var tipper_lift: AudioStreamPlayer
+var tipper_lift: AudioStreamPlayer3D
 var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer
 var aerial_lift: AudioStreamPlayer
@@ -1283,15 +1283,16 @@ func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 			tipper_gravel.stop()
 		return
 	if not is_instance_valid(tipper_lift):
-		tipper_lift = _make_road_contact_player(city, "Bed lift", "res://audio/excavator_hydraulics.wav")
-		tipper_lift.bus = &"Engines"
+		tipper_lift = _tipper_source(city, "Bed lift", "res://audio/excavator_hydraulics.wav")
 		_prepare_gravel_flow(city)
 	# The bed follows a sine arc. Its signed speed passes through zero at the crest.
 	var phase := clampf(city.tipper_tip_elapsed / city.TIPPER_CYCLE, 0.0, 1.0)
 	var rate := cos(PI * phase)
 	var pitch_scale := .72 + absf(rate) * (.34 if rate > 0 else .12)
 	var gain := -25.0 + absf(rate) * (11.0 if rate > 0 else 7.0)
-	_set_road_contact_sound(tipper_lift, pitch_scale, gain, delta)
+	var end_stage: Node3D = city.tipper_ram_stages.back()
+	var center: Vector3 = city.tipper_ram.global_position.lerp(end_stage.global_position, .5)
+	_play_tipper_source(tipper_lift, center, pitch_scale, gain, delta)
 	# A resumed load can already be on the ground when the bed rises again.
 	if city.tipper_falling_gravel.emitting:
 		var flow: float = sin(PI * city.tipper_discharged)
@@ -1299,25 +1300,32 @@ func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	elif is_instance_valid(tipper_gravel) and tipper_gravel.playing:
 		tipper_gravel.stop()
 
+func _tipper_source(city: Node3D, label: String, path: String) -> AudioStreamPlayer3D:
+	var source := AudioStreamPlayer3D.new()
+	source.name = label
+	source.stream = loop(path)
+	source.unit_size = 7.0
+	source.max_db = -7.0
+	source.max_distance = 36.0
+	source.bus = &"Engines"
+	city.add_child(source)
+	return source
+
 func _prepare_gravel_flow(city: Node3D) -> void:
 	if not is_instance_valid(tipper_gravel):
-		tipper_gravel = AudioStreamPlayer3D.new()
-		tipper_gravel.name = "Gravel discharge"
-		tipper_gravel.stream = loop("res://audio/grit_spreader.wav")
-		tipper_gravel.unit_size = 7.0
-		tipper_gravel.max_db = -7.0
-		tipper_gravel.max_distance = 36.0
-		city.add_child(tipper_gravel)
-		tipper_gravel.bus = &"Engines"
+		tipper_gravel = _tipper_source(city, "Gravel discharge", "res://audio/grit_spreader.wav")
 
 func _play_gravel_flow(city: Node3D, flow: float, delta: float) -> void:
 	_prepare_gravel_flow(city)
-	tipper_gravel.global_position = city.tipper_falling_gravel.global_position
-	var blend := 1.0 - exp(-delta * 10.0) if tipper_gravel.playing else 1.0
-	tipper_gravel.pitch_scale = lerpf(tipper_gravel.pitch_scale, .75 + .12 * flow, blend)
-	tipper_gravel.volume_db = lerpf(tipper_gravel.volume_db, -15.0 + 6.0 * flow, blend)
-	if not tipper_gravel.playing:
-		tipper_gravel.play()
+	_play_tipper_source(tipper_gravel, city.tipper_falling_gravel.global_position, .75 + .12 * flow, -15.0 + 6.0 * flow, delta)
+
+func _play_tipper_source(source: AudioStreamPlayer3D, at: Vector3, pitch: float, gain: float, delta: float) -> void:
+	source.global_position = at
+	var blend := 1.0 - exp(-delta * 10.0) if source.playing else 1.0
+	source.pitch_scale = lerpf(source.pitch_scale, pitch, blend)
+	source.volume_db = lerpf(source.volume_db, gain, blend)
+	if not source.playing:
+		source.play()
 
 func _update_wipers(city: Node3D, driving: bool) -> void:
 	var phase: float = city.wiper_phase

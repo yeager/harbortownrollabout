@@ -39,7 +39,8 @@ class Fixture extends Node3D:
 	var practice_spray := CPUParticles3D.new()
 	var hose_seconds := 0.0
 	var vacuum_elapsed := 0.0
-	var tipper_bed := Node3D.new()
+	var tipper_ram := Node3D.new()
+	var tipper_ram_stages := [Node3D.new()]
 	var tipper_falling_gravel := CPUParticles3D.new()
 	var tipper_tip_elapsed := 0.0
 	var tipper_discharged := 0.0
@@ -76,7 +77,8 @@ func run() -> void:
 	var city := Fixture.new()
 	root.add_child(city)
 	city.add_child(city.blower_discharge)
-	city.add_child(city.tipper_bed)
+	city.add_child(city.tipper_ram)
+	city.tipper_ram.add_child(city.tipper_ram_stages[0])
 	city.add_child(city.tipper_falling_gravel)
 	var audio := city.vehicle_audio
 	city.add_child(city.semitrailer.hitch)
@@ -121,8 +123,16 @@ func run() -> void:
 	camera.position = Vector3(0, 2, 6)
 	camera.make_current()
 	city.vehicle_index = city.Game.TIPPER
+	city.tipper_tip_elapsed = .6
+	city.tipper_ram.position = Vector3(0, 1, -3)
+	city.tipper_ram_stages[0].position.y = 2
+	audio._update_tipper(city, true, .016)
+	await measure("Raising hydraulics", .5)
+	camera.position.z = 45
+	await drain_tail()
+	await measure("Distant hydraulics", .25, true)
+	camera.position.z = 6
 	city.tipper_tip_elapsed = 1.6
-	city.tipper_bed.rotation.x = -.8
 	city.tipper_discharged = .5
 	city.tipper_falling_gravel.emitting = true
 	audio._update_tipper(city, true, .016)

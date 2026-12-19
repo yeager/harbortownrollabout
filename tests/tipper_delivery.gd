@@ -459,11 +459,14 @@ func check_delivery() -> void:
 	help(game)
 	game.sound_on = true
 	game._process(.6)
-	var lift: AudioStreamPlayer = game.vehicle_audio.tipper_lift
+	var lift: AudioStreamPlayer3D = game.vehicle_audio.tipper_lift
 	assert(lift.playing and not game.vehicle_audio.tipper_gravel.playing)
+	var rising_center := lift.global_position
 	var rising_pitch := lift.pitch_scale
 	var rising_gain := lift.volume_db
 	game._process(.9)
+	assert(not lift.global_position.is_equal_approx(rising_center))
+	assert(lift.global_position.is_equal_approx((game.tipper_ram.global_position + game.tipper_ram_stages.back().global_position) * .5))
 	assert(lift.pitch_scale < rising_pitch and lift.volume_db < rising_gain)
 	var stones: AudioStreamPlayer3D = game.vehicle_audio.tipper_gravel
 	if not lift or not stones or not lift.playing or not stones.playing:
@@ -582,7 +585,7 @@ func check_delivery() -> void:
 		printerr("Restarting a tip discharged gravel that was already on the ground")
 		quit(1)
 		return
-	var returning: AudioStreamPlayer = game.vehicle_audio.tipper_lift
+	var returning: AudioStreamPlayer3D = game.vehicle_audio.tipper_lift
 	game._process(.22)
 	var crest_pitch := returning.pitch_scale
 	var crest_gain := returning.volume_db
