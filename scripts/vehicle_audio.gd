@@ -258,6 +258,7 @@ var rail_positions := {}
 var hitch_sound: AudioStreamPlayer3D
 var hitch_id := 0
 var hitch_angle := 0.0
+var suspension: AudioStreamPlayer
 var service_tool: AudioStreamPlayer
 var charger: AudioStreamPlayer3D
 var street_loss_db := 0.0
@@ -422,10 +423,29 @@ func play_service(city: Node3D, tyres: bool) -> void:
 	service_tool.volume_db = -7.0 if tyres else -13.0
 	service_tool.play()
 
+func touchdown(city: Node3D, vertical_speed: float) -> void:
+	if vertical_speed < .5 or city.paused or city.mode != "playing":
+		return
+	if not suspension:
+		suspension = AudioStreamPlayer.new()
+		suspension.name = "Suspension landing"
+		suspension.bus = &"Engines"
+		suspension.stream = preload("res://audio/suspension_landing.wav")
+		city.add_child(suspension)
+	var id: int = city.vehicle_index
+	var mass: float = profile(city.VEHICLE_SCENES_ALL[id], id).mass
+	var weight := smoothstep(0.0, 1.0, sqrt(mass / 12000.0))
+	var force := smoothstep(.5, 4.5, vertical_speed)
+	suspension.pitch_scale = 1.28 - .54 * weight
+	suspension.volume_db = -24.0 + 10.0 * force + 4.0 * weight
+	suspension.play()
+
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
+	if not playing and suspension and suspension.playing:
+		suspension.stop()
 	if not playing and service_tool and service_tool.playing:
 		service_tool.stop()
 	var player := city.ambulance as Node3D

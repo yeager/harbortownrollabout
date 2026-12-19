@@ -106,12 +106,39 @@ func check() -> void:
 			game.ambulance.rotation.y = -direction*PI/2
 			game.speed = approach_speed
 			var peak := 0.0
+			var impacts := 0
 			for frame in 45:
 				game._drive(1.0/60)
+				var sound: AudioStreamPlayer = game.vehicle_audio.suspension
+				if sound and sound.playing:
+					assert(game.bridge_jump_left == 0 and peak > .15)
+					impacts += 1
+					sound.stop()
 				var pos: Vector3 = game.ambulance.position
 				peak = maxf(peak, pos.y-game._surface_height(pos.x,pos.z))
 			assert(game.bridge_jump_left == 0)
+			assert(impacts == (1 if approach_speed == 18 else 0))
 			assert(peak < .001 if approach_speed == 5 else peak > .15 and peak < .4)
+	var audio = game.vehicle_audio
+	audio.touchdown(game, .2)
+	assert(not audio.suspension.playing)
+	audio.touchdown(game, 1.0)
+	var soft: float = audio.suspension.volume_db
+	audio.touchdown(game, 4.0)
+	assert(audio.suspension.volume_db > soft)
+	var original: int = game.vehicle_index
+	game.vehicle_index = game.PUCH_DAKOTA
+	audio.touchdown(game, 2.0)
+	var small_gain: float = audio.suspension.volume_db
+	var small_pitch: float = audio.suspension.pitch_scale
+	game.vehicle_index = game.MONSTER_TRUCK
+	audio.touchdown(game, 2.0)
+	assert(audio.suspension.volume_db > small_gain and audio.suspension.pitch_scale < small_pitch)
+	game.vehicle_index = original
+	game.paused = true
+	audio.update(game, .01)
+	assert(not audio.suspension.playing)
+	game.paused = false
 	if not check_bridge_contact(game, 2) or not check_bridge_contact(game, game.QUATTRO) or not check_bridge_contact(game, 0):
 		quit(1)
 		return

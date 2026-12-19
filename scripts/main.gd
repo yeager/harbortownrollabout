@@ -4105,6 +4105,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			bridge_jump_left = bridge_jump_time
 	if bridge_jump_left > 0:
 		bridge_jump_left = maxf(0, bridge_jump_left-delta)
+		if bridge_jump_left == 0.0:
+			vehicle_audio.touchdown(self, 4.905 * bridge_jump_time)
 		pos.y += 4.905*bridge_jump_left*(bridge_jump_time-bridge_jump_left)
 	ambulance.global_position = pos
 	var measured_road_speed := _horizontal_speed(pos - previous_pose.origin, delta)
