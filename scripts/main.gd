@@ -622,6 +622,8 @@ const TIPPER_YARD_TURN_RADIUS := 7.5
 const TIPPER_DROP := Vector3(-109, 0, 53)
 const TIPPER_LOADING_LANE := Rect2(-122, 52, 15, 2)
 const TIPPER_TASKS := ["Collect gravel from the excavator yard", "Tip the gravel at the unloading point", "Gravel delivered."]
+const WORK_PROMPTS := ["Paint the crosswalk", "Paint the centerline", "Paint the parking bays", "Sweep the leaves", "Snow clearing lane", "Concrete pump bay", "Sawmill", "Load the timber"]
+const PATROL_PROMPTS := ["Patrol the canal and check both buoys.", "Check the next buoy.", "Return to the police landing."]
 const MARKED_WORK_JOBS := [TIMBER_TRUCK, PUMP_TRUCK, SNOW_BLOWER, ROAD_MARKER, SWEEPER]
 const AUTOMATIC_WORK_JOBS := [PAVER, MIXER_TRUCK, HOOKLIFT_TRUCK]
 const ACTIVITY_ONLY_ROAD_JOBS := [DUMPER, CONTAINER_TRUCK, LADDER_TRUCK, MONSTER_TRUCK, BUCKET_TRUCK, ROAD_MILL, MOWER, WHEEL_LOADER, BULLDOZER]
@@ -11019,12 +11021,16 @@ func _select_police_boat(active: bool) -> void:
 	if police_patrol_marker.visible:
 		police_patrol_marker.position = POLICE_PATROL_STOPS[police_patrol_stage-1] + Vector3.UP*.65
 
+func _set_work_caption(label: Label3D, source: String) -> void:
+	label.set_meta(&"work_prompt", source)
+	label.text = tr(source)
+
 func _police_patrol_instruction() -> String:
 	match police_patrol_stage:
 		0: return ""
-		1: return "Patrol the canal and check both buoys."
-		2: return "Check the next buoy."
-		_: return "Return to the police landing."
+		1: return PATROL_PROMPTS[0]
+		2: return PATROL_PROMPTS[1]
+		_: return PATROL_PROMPTS[2]
 
 func _advance_police_patrol() -> void:
 	if police_patrol_stage == 0:
@@ -31053,24 +31059,24 @@ func _update_mission_marker() -> void:
 			and (work_vehicle_yard.crosswalk_length < WorkVehicleYard.CROSSWALK_LENGTH or work_vehicle_yard.centerline_length < WorkVehicleYard.CENTERLINE_LENGTH or work_vehicle_yard.next_parking_stripe() >= 0):
 		var crossing_pending := work_vehicle_yard.crosswalk_length < WorkVehicleYard.CROSSWALK_LENGTH
 		var centerline_pending := work_vehicle_yard.centerline_length < WorkVehicleYard.CENTERLINE_LENGTH
-		var caption := tr("Paint the crosswalk")
+		var caption := WORK_PROMPTS[0]
 		if crossing_pending:
 			mission_marker.global_position = WorkVehicleYard.CROSSWALK_START + Vector3.RIGHT*6.0
 		else:
 			var nozzle := vehicle_model.to_local(road_marker_nozzle.global_position)
 			if centerline_pending:
 				mission_marker.global_position = WorkVehicleYard.CENTERLINE_START + Vector3(3.5+nozzle.z,.04,-nozzle.x)
-				caption = tr("Paint the centerline")
+				caption = WORK_PROMPTS[1]
 			else:
 				var lane_offset := work_vehicle_yard.next_parking_stripe() * WorkVehicleYard.PARKING_STRIPE_SPACING
 				mission_marker.global_position = WorkVehicleYard.PARKING_STRIPE_START + Vector3(-nozzle.z,.04,nozzle.x+lane_offset)
-				caption = tr("Paint the parking bays")
+				caption = WORK_PROMPTS[2]
 		curb_bay.hide()
 		var zone := mission_marker.get_node("ArrivalZone") as MeshInstance3D
 		zone.scale = Vector3(.65,.4,.65)
 		zone.show()
 		var label := mission_marker.get_node("MissionLabel") as Label3D
-		label.text = caption
+		_set_work_caption(label, caption)
 		label.position.y = 4.4
 		label.show()
 		mission_marker.show()
@@ -31082,7 +31088,7 @@ func _update_mission_marker() -> void:
 		zone.scale = Vector3(.65,.4,.65)
 		zone.show()
 		var label := mission_marker.get_node("MissionLabel") as Label3D
-		label.text = tr("Sweep the leaves")
+		_set_work_caption(label, WORK_PROMPTS[3])
 		label.position.y = 3.2
 		label.show()
 		mission_marker.show()
@@ -31096,7 +31102,7 @@ func _update_mission_marker() -> void:
 		zone.scale = Vector3(.65,.4,.65)
 		zone.show()
 		var label := mission_marker.get_node("MissionLabel") as Label3D
-		label.text = tr("Snow clearing lane")
+		_set_work_caption(label, WORK_PROMPTS[4])
 		label.position.y = 4.4
 		label.show()
 		mission_marker.show()
@@ -31108,7 +31114,7 @@ func _update_mission_marker() -> void:
 		zone.scale = Vector3(.75,.4,.75)
 		zone.show()
 		var label := mission_marker.get_node("MissionLabel") as Label3D
-		label.text = tr("Concrete pump bay")
+		_set_work_caption(label, WORK_PROMPTS[5])
 		label.position.y = 4.4
 		label.show()
 		mission_marker.show()
@@ -31145,7 +31151,7 @@ func _update_mission_marker() -> void:
 		stop_zone.scale = Vector3(1.0,.4,1.4)
 		stop_zone.show()
 		var stop_label := mission_marker.get_node("MissionLabel") as Label3D
-		stop_label.text = tr("Sawmill") if timber_crane.loaded else tr("Load the timber")
+		_set_work_caption(stop_label, WORK_PROMPTS[6] if timber_crane.loaded else WORK_PROMPTS[7])
 		stop_label.position.y = 4.4
 		stop_label.show()
 		mission_marker.show()
@@ -36256,7 +36262,7 @@ func _refresh_dispatch() -> void:
 		return
 	if mode == "playing" and vehicle_index in MARKED_WORK_JOBS:
 		phone.take_job.hide()
-		phone.current_job = mission_marker.get_node("MissionLabel").text if mission_marker.visible else ""
+		phone.current_job = mission_marker.get_node("MissionLabel").get_meta(&"work_prompt", "") if mission_marker.visible else ""
 		last_dispatch = ""
 		phone.refresh()
 		return
@@ -36632,7 +36638,7 @@ func _refresh_ui() -> void:
 	elif operating_excavator and excavator_gravel_job:
 		mission_label.text = EXCAVATOR_GRAVEL_TASK
 	elif not walker.visible and vehicle_index in MARKED_WORK_JOBS and not phone.current_job.is_empty():
-		mission_label.text = phone.current_job
+		mission_label.text = tr(phone.current_job)
 	elif free_drive:
 		mission_label.text = "Practice course" if practice_active else "Free exploration"
 	elif vehicle_index == HOOKLIFT_TRUCK:
