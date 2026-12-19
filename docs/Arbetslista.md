@@ -176,6 +176,7 @@
 - [x] Butikernas kassaljud följer trafikens volym och taldämpning. kiosk_and_shopper och toy_shop godkända i Godot NG.
 - [x] Leksaksbärgningens tuta och melodi följer trafikens volym och taldämpning. toy_recovery och pause_effects godkända i Godot NG.
 - [x] Återanvändbar PCM-granskning och rapport tillagda. 483 filer utan tomma, tysta eller oläsbara data. Fullskaliga toppar rapporteras separat. Stereoplatå och felaktig fil verifierade.
+- [x] Samtliga 1019 komprimerade dispatchfiler och 40 Ogg-röstfiler avkodade med FFmpeg utan fel och med icke-tyst innehåll. Resultatet dokumenterat i ljudgranskningen.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
