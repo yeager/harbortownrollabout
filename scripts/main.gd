@@ -12550,12 +12550,9 @@ func _build_marina(rail_metal: Material) -> void:
 	eye_stem.height = .036
 	eye_stem.radial_segments = 20
 	eye_stem.material = buoy_zinc
-	var fender_mesh := CapsuleMesh.new()
-	fender_mesh.radius = .14
-	fender_mesh.height = .51
-	fender_mesh.radial_segments = 12
-	fender_mesh.rings = 4
-	fender_mesh.material = _material(Color("#30373b"), .86)
+	var bumper := preload("res://environment/dock_fender.glb").instantiate()
+	var fender_mesh := (bumper.find_child("Pontoon fender", true, false) as MeshInstance3D).mesh
+	bumper.free()
 	moored_windscreen = StandardMaterial3D.new()
 	moored_windscreen.albedo_color = Color(.43, .68, .76, .29)
 	moored_windscreen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
