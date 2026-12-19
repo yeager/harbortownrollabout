@@ -15,6 +15,15 @@ func verify() -> void:
 		assert(game.sound_on, "Civilian motors should retain their normal default")
 		game._on_vehicle_selected(index)
 		assert(not game.lights_on and not game.sound_on, "Menu selection must not inherit another vehicle's sound")
+		game._start_game()
+		assert(not game.lights_on and not game.sound_on and not game.siren_player.playing)
+		game.speed = 4.0
+		game.vehicle_audio.update(game, .1)
+		var engine: AudioStreamPlayer3D = game.ambulance.get_meta("motor_player")
+		assert(engine.playing, "Emergency motor missing at index %s" % index)
+		assert(not (game.blue_light_meshes + game.red_light_meshes).any(func(lamp): return lamp.visible))
+		game.speed = 0.0
+		game.mode = "menu"
 	game._start_game()
 	assert(not game.lights_on and not game.sound_on and not game.siren_player.playing)
 	assert(not (game.blue_light_meshes + game.red_light_meshes).any(func(lamp): return lamp.visible))

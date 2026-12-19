@@ -187,6 +187,7 @@
 - [x] Hållplatsutrop startar inte utanför aktivt spel, även vid ett nytt uppdateringsanrop efter menybyte. tram_announcements och bus_announcements godkända i Godot NG.
 - [x] Fontänljudet förblir tyst vid årstidsbyte i meny och paus. pause_effects och weather_transition godkända i Godot NG med uppdaterad kontroll av aktivt sommarspel.
 - [x] Standardläge för utryckningsljud verifierat även för Sandcat och stegbil. emergency_defaults och siren_playback godkända i Godot NG.
+- [x] Alla åtta utryckningsfordon startade varsin ny tur med avstängda varningsljus och siren samt hörbar motor under körning. emergency_defaults godkänd i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
