@@ -256,6 +256,7 @@ var fire_hose: AudioStreamPlayer3D
 var vacuum_cycle: AudioStreamPlayer3D
 var brush_audio: AudioStreamPlayer3D
 var patrol_brush_audio: AudioStreamPlayer3D
+var leaf_rustle: AudioStreamPlayer3D
 var paver_feed: AudioStreamPlayer3D
 var asphalt_cut: AudioStreamPlayer3D
 var stripe_spray: AudioStreamPlayer3D
@@ -564,6 +565,8 @@ func update(city: Node3D, delta: float) -> void:
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
 	if not playing:
+		if leaf_rustle and leaf_rustle.playing:
+			leaf_rustle.stop()
 		stop_trial_signal()
 	if not playing and suspension and suspension.playing:
 		suspension.stop()
@@ -1829,6 +1832,22 @@ func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 	if not vacuum_cycle.playing and city.vacuum_elapsed < vacuum_cycle.stream.get_length():
 		vacuum_cycle.play(city.vacuum_elapsed)
 
+func sweep_leaf(city: Node3D, point: Vector3, pile: bool) -> void:
+	if city.mode != "playing" or city.paused or city.listener.global_position.distance_squared_to(point) > 225.0:
+		return
+	if not leaf_rustle:
+		leaf_rustle = AudioStreamPlayer3D.new()
+		leaf_rustle.name = "Leaves under brushes"
+		leaf_rustle.stream = preload("res://audio/leaf_sweep.wav")
+		leaf_rustle.bus = &"Traffic and radio"
+		leaf_rustle.unit_size = 3.0
+		leaf_rustle.max_distance = 15.0
+		city.add_child(leaf_rustle)
+	leaf_rustle.global_position = point
+	leaf_rustle.volume_db = (-10.0 if pile else -18.0) - street_loss_db
+	leaf_rustle.pitch_scale = (1.0 if pile else 1.32) + .08 * sin(point.x + point.z)
+	leaf_rustle.play()
+
 func _update_patrol_brush(sweeper: Node3D, audible: bool) -> void:
 	var brush: Node3D = sweeper.brushes[0]
 	var angle := brush.rotation.y
@@ -1838,9 +1857,9 @@ func _update_patrol_brush(sweeper: Node3D, audible: bool) -> void:
 		if not is_instance_valid(patrol_brush_audio):
 			patrol_brush_audio = _make_player(sweeper.vehicle)
 			patrol_brush_audio.name = "Patrol brushes"
-			patrol_brush_audio.position = brush.position
 			patrol_brush_audio.stream = loop("res://audio/sweeper_brush.wav")
 			patrol_brush_audio.pitch_scale = .91
+		patrol_brush_audio.global_position = _tool_center(sweeper.brushes)
 		patrol_brush_audio.volume_db = -18.0 - street_loss_db
 		if not patrol_brush_audio.playing:
 			patrol_brush_audio.play()

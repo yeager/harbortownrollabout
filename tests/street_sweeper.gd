@@ -33,6 +33,8 @@ func verify() -> void:
 	sweeper.advance(.1)
 	game.vehicle_audio._update_patrol_brush(sweeper, true)
 	assert(game.vehicle_audio.patrol_brush_audio.playing)
+	var middle: Vector3 = (sweeper.brushes[0].global_position + sweeper.brushes[1].global_position) * .5
+	assert(game.vehicle_audio.patrol_brush_audio.global_position.is_equal_approx(middle))
 	game.vehicle_audio._update_patrol_brush(sweeper, true)
 	assert(not game.vehicle_audio.patrol_brush_audio.playing)
 	if sweeper.brushes[0].rotation.y <= 0.0 or sweeper.brushes[1].rotation.y >= 0.0:
@@ -62,7 +64,18 @@ func verify() -> void:
 	sweeper.advance(.1)
 	game.vehicle_audio.update(game, .1)
 	assert(motor.playing)
+	var loose: Node3D = sweeper.debris[0]
+	var saved_leaf := loose.global_transform
+	loose.global_position = sweeper.brushes[0].global_position - Vector3.UP * sweeper.BRUSH_GROUND_OFFSET
+	loose.show()
+	sweeper.sweep_leaves(sweeper.brushes)
+	var rustle: AudioStreamPlayer3D = game.vehicle_audio.leaf_rustle
+	assert(rustle.playing and rustle.global_position.is_equal_approx(loose.global_position))
+	assert(not loose.visible and rustle.pitch_scale > 1.2)
 	game._toggle_pause()
+	assert(not rustle.playing)
+	loose.global_transform = saved_leaf
+	loose.show()
 	assert(not motor.playing, "Pause must silence the automatic sweeper")
 	game._toggle_pause()
 	game.listener.global_position = original_listener
@@ -274,6 +287,10 @@ func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 			game._drive(1.0 / 60.0)
 		var count: int = sweeper.cleared_job_piles()
 		if count != previous:
+			var rustle: AudioStreamPlayer3D = game.vehicle_audio.leaf_rustle
+			assert(rustle.playing and rustle.pitch_scale < 1.1)
+			assert(rustle.global_position.is_equal_approx(sweeper.job_leaves[count-1].global_position))
+			rustle.stop()
 			if count < sweeper.JOB_LEAF_COUNT:
 				var leaf: Node3D = sweeper.next_job_leaf()
 				game._refresh_status()
@@ -289,6 +306,7 @@ func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 	for frame in 60:
 		game._drive(1.0 / 60.0)
 	Input.action_release("ui_up")
+	assert(not game.vehicle_audio.leaf_rustle.playing)
 	if previous != sweeper.JOB_LEAF_COUNT or game.mission_marker.visible or game.wallet != coins + 15 \
 			or game.delivery_points != points + 15 or game.phone.delivery_receipts.count(receipt) != receipts + 1 \
 			or game.road_checkpoint.get("sweeper_job_cleared", 0) != sweeper.JOB_LEAF_MASK:

@@ -901,6 +901,7 @@ func sweep_leaves(active_brushes: Array[Node3D]) -> void:
 			for brush in active_brushes:
 				if leaf.global_position.distance_squared_to(brush.global_position - Vector3.UP * BRUSH_GROUND_OFFSET) < BRUSH_RADIUS * BRUSH_RADIUS:
 					leaf.hide()
+					world.vehicle_audio.sweep_leaf(world, leaf.global_position, false)
 					break
 
 func sweep_job(active_brushes: Array[Node3D]) -> bool:
@@ -913,6 +914,7 @@ func sweep_job(active_brushes: Array[Node3D]) -> bool:
 		for brush in active_brushes:
 			if leaf.global_position.distance_squared_to(brush.global_position - Vector3.UP*BRUSH_GROUND_OFFSET) < BRUSH_RADIUS*BRUSH_RADIUS:
 				leaf.hide()
+				world.vehicle_audio.sweep_leaf(world, leaf.global_position, true)
 				job_cleared |= 1 << index
 				break
 	return job_cleared == JOB_LEAF_MASK
