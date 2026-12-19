@@ -5772,7 +5772,9 @@ func _quiet_quay() -> void:
 
 func _update_weather_audio(delta: float, sheltered: bool, in_cab: bool) -> void:
 	var shelter := 1.0
-	if sheltered and walker.visible and tram_mode == 0 and shopping_center.on_indoor_floor(walker.global_position):
+	if tram_mode == 1 and tram_passenger.initialized:
+		shelter = tram.passenger_weather_cover(tram_passenger.car_index, listener.position)
+	elif sheltered and walker.visible and tram_mode == 0 and shopping_center.on_indoor_floor(walker.global_position):
 		shelter = clampf(vehicle_audio.street_loss_db / weather.RAIN_SHELTER_DB, 0.0, 1.0)
 	weather.update_rain_audio(delta, mode == "playing" and not paused, sheltered, in_cab, shelter)
 

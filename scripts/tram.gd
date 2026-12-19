@@ -1839,6 +1839,24 @@ func alighting_points(stop: int) -> Array[Vector3]:
 			points.append(station.to_global(at))
 	return points
 
+func passenger_weather_cover(index: int, ear: Vector3) -> float:
+	if dwell <= 0.0 or not is_zero_approx(velocity) or not long_main_door_pose.is_valid():
+		return 1.0
+	var station := stations[posmod(next_stop - 1, stops.size())]
+	var platform := station.get_node_or_null("Island platform") as MeshInstance3D
+	if not platform:
+		return 1.0
+	var car := sections[index]
+	var side := signf(car.to_local(platform.global_position).x)
+	var doorway := main_door_z(index)
+	const FullLength = preload("res://scripts/tram_full_length.gd")
+	if not FullLength.platform_allows_door(car, platform, side, doorway):
+		return 1.0
+	var opening := smoothstep(0, DOOR_TRAVEL_TIME, minf(STOP_DURATION - dwell, dwell))
+	var gap := smoothstep(.25, 1.0, opening)
+	var distance := Vector2(ear.x - side * FullLength.BODY_HALF_WIDTH, ear.z - doorway).length()
+	return 1.0 - gap * (1.0 - smoothstep(.4, 4.0, distance))
+
 func open_station() -> int:
 	if not is_zero_approx(velocity) or dwell < DOOR_TRAVEL_TIME or dwell > STOP_DURATION - DOOR_TRAVEL_TIME:
 		return -1

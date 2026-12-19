@@ -21,6 +21,23 @@ func check() -> void:
 	var ride = game.tram_passenger
 	assert(ride.car_index == 2, "Board into the carriage at the real doorway")
 	assert(game.listener.get_parent() == rear)
+	var original_weather: Vector2 = game.weather.intensity
+	game.weather.intensity = Vector2.RIGHT
+	game._update_weather_audio(2.0, true, false)
+	var door_level: float = game.weather.rain_audio.volume_db
+	var full_cover: float = game.weather.RAIN_OUTDOOR_DB - game.weather.RAIN_SHELTER_DB
+	assert(door_level > full_cover + 6.0)
+	var doorway_ear: Vector3 = game.listener.position
+	game.listener.position.z += 4.0
+	game._update_weather_audio(2.0, true, false)
+	assert(is_equal_approx(game.weather.rain_audio.volume_db, full_cover))
+	game.listener.position = doorway_ear
+	var saved_dwell: float = game.tram.dwell
+	game.tram.dwell = 0.0
+	game._update_weather_audio(2.0, true, false)
+	assert(is_equal_approx(game.weather.rain_audio.volume_db, full_cover))
+	game.tram.dwell = saved_dwell
+	game.weather.intensity = original_weather
 	assert(game.camera.global_position.is_equal_approx(rear.to_global(ride.eye)))
 	assert(game.camera_button.visible)
 	game.camera_button.pressed.emit()
