@@ -17475,9 +17475,7 @@ func _fit_spreader(model: Node3D) -> void:
 	spreader_particles.color_initial_ramp = mixture
 	spreader_particles.mesh = grit
 	spreader.add_child(spreader_particles)
-	var gravel := preload("res://audio/grit_spreader.wav").duplicate() as AudioStreamWAV
-	gravel.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	gravel.loop_end = roundi(gravel.get_length()*gravel.mix_rate)
+	var gravel := preload("res://scripts/audio_loop.gd").create(preload("res://audio/grit_spreader.wav"))
 	spreader_audio = AudioStreamPlayer3D.new()
 	spreader_audio.name = "Spreader rattle"
 	spreader_audio.stream = gravel

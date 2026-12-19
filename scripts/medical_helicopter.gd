@@ -67,9 +67,7 @@ func configure(landing_center: Vector3) -> Node3D:
 	if beacon:
 		beacon_finish = beacon.get_active_material(0).duplicate() as StandardMaterial3D
 		beacon.material_override = beacon_finish
-	var rotor_loop := preload("res://audio/medical_helicopter_rotor.wav").duplicate() as AudioStreamWAV
-	rotor_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	rotor_loop.loop_end = roundi(rotor_loop.get_length() * rotor_loop.mix_rate)
+	var rotor_loop := preload("res://scripts/audio_loop.gd").create(preload("res://audio/medical_helicopter_rotor.wav"))
 	rotor_audio.name = "Medical helicopter rotor sound"
 	rotor_audio.stream = rotor_loop
 	rotor_audio.bus = &"Traffic and radio"

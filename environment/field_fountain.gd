@@ -23,9 +23,7 @@ func place(parent: Node3D, mesh: Mesh, position_local: Vector3) -> void:
 func _ready() -> void:
 	add_child(covers)
 	add_child(nozzle_lights)
-	var water := preload("res://audio/fountain_water.wav").duplicate() as AudioStreamWAV
-	water.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	water.loop_end = roundi(water.get_length() * water.mix_rate)
+	var water := preload("res://scripts/audio_loop.gd").create(preload("res://audio/fountain_water.wav"))
 	spray_audio.stream = water
 	spray_audio.bus = &"Traffic and radio"
 	spray_audio.position = Vector3.UP * .6

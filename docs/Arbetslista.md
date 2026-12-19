@@ -149,6 +149,7 @@
 - [x] Tvärbanans körljud och bromsljud dämpas i butiker. För båda riktningarna kontrollerar tram_signals ljudnivåer, mötande tåg och kupéfilter. Även tram_full_length_start godkänt i Godot NG.
 - [x] Dörrmotor och stängningssignal följer gatuljudens dämpning och kupéfiltret på det tåg spelaren åker med. tram_platform_alignment, tram_meetings och tram_signals godkända i Godot NG.
 - [x] 42 motorljud använder PCM med ett extra prov utanför loopen för skarvfri upprepning i Godot NG. Importstorlek 6,60 MB mot 1,35 MB. engine_playback jämför två hela varv mot originalet. siren_playback och vehicle_audio godkända för tre sirener och 66 fordon.
+- [x] Gemensam loopning av regn, rotorer, fontän, sandning, utombordare och Tvärbanan. environment_playback kontrollerar nio ljud mot PCM vid skarven. rain_drive_mix utan tappade ljudprov, topp −6,43 dBFS i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

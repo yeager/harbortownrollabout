@@ -1017,10 +1017,7 @@ func _tram_warning_lamp(mast: Node3D, height: float) -> MeshInstance3D:
 	return lens
 
 func _tram_warning_tone() -> AudioStreamWAV:
-	var tone := TRAM_WARNING_RECORDING.duplicate() as AudioStreamWAV
-	tone.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	tone.loop_begin = 0
-	tone.loop_end = roundi(tone.get_length() * tone.mix_rate)
+	var tone := preload("res://scripts/audio_loop.gd").create(TRAM_WARNING_RECORDING)
 	return tone
 
 

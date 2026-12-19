@@ -1074,9 +1074,7 @@ func _ready() -> void:
 	_build_return_train()
 	refresh_destination_displays()
 	refresh_destination_displays(true)
-	var sample := ROLLING_SOUND.duplicate() as AudioStreamWAV
-	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	sample.loop_end = sample.data.size() >> 1
+	var sample := preload("res://scripts/audio_loop.gd").create(ROLLING_SOUND)
 	rolling_sound = _rolling_source(sections[1], sample)
 	return_rolling_sound = _rolling_source(return_sections[1], sample)
 	brake_sound = _brake_source(rolling_sound)

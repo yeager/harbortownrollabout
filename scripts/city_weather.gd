@@ -47,7 +47,7 @@ var emitter_intensity := Vector2(-1.0, -1.0)
 func _ready() -> void:
 	rain_audio.name = "Rain ambience"
 	rain_audio.volume_db = RAIN_SILENCE_DB
-	rain_audio.stream = preload("res://audio/street_rain.wav")
+	rain_audio.stream = preload("res://scripts/audio_loop.gd").create(preload("res://audio/street_rain.wav"))
 	add_child(rain_audio)
 	rain_particles = particles(false)
 	snow_particles = particles(true)
@@ -243,9 +243,7 @@ func _update_roof_rain(delta: float, active: bool, in_cab: bool) -> void:
 		roof_audio = AudioStreamPlayer.new()
 		roof_audio.name = "Cab roof rain"
 		roof_audio.volume_db = RAIN_SILENCE_DB
-		var drops := load("res://audio/roof_rain.wav").duplicate() as AudioStreamWAV
-		drops.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		drops.loop_end = roundi(drops.get_length() * drops.mix_rate)
+		var drops := preload("res://scripts/audio_loop.gd").create(load("res://audio/roof_rain.wav"))
 		roof_audio.stream = drops
 		add_child(roof_audio)
 	if not active:

@@ -429,18 +429,9 @@ func loop(path: String) -> AudioStreamWAV:
 	if not streams.has(path):
 		var trace_load := "--log-audio-loads" in OS.get_cmdline_user_args()
 		var load_started := Time.get_ticks_usec() if trace_load else 0
-		var stream := load(path).duplicate() as AudioStreamWAV
+		var stream := preload("res://scripts/audio_loop.gd").create(load(path))
 		if trace_load:
 			print("Audio first load | ", path, " | ", (Time.get_ticks_usec() - load_started) / 1000.0, " ms")
-		stream.loop_begin=0
-		stream.loop_end=roundi(stream.get_length()*stream.mix_rate)
-		stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
-		# Godot NG can mix the inclusive boundary before wrapping. Keep a guard
-		# frame outside the loop so that read reproduces the first sample.
-		if stream.format == AudioStreamWAV.FORMAT_16_BITS:
-			var pcm := stream.data
-			pcm.append_array(pcm.slice(0, 4 if stream.stereo else 2))
-			stream.data = pcm
 		streams[path]=stream
 	return streams[path]
 

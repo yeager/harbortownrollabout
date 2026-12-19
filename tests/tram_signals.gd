@@ -721,7 +721,7 @@ func check_approach_warning(lights: Node3D, train: Node3D) -> bool:
 			return false
 		var tone := bell.stream as AudioStreamWAV
 		var recording := load("res://audio/tram_crossing_warning.wav") as AudioStreamWAV
-		if tone == null or tone.data != recording.data or tone.mix_rate != 48000 or tone.stereo \
+		if tone == null or tone.data.slice(0, tone.loop_end * 2) != recording.data or tone.mix_rate != 48000 or tone.stereo \
 				or tone.loop_mode != AudioStreamWAV.LOOP_FORWARD or tone.loop_begin != 0 \
 				or absf(float(tone.loop_end)/tone.mix_rate-tone.get_length()) > .001:
 			fail("Expected the local recorded crossing warning with a full-length mono loop")
