@@ -61,3 +61,9 @@ Two 120-frame hardware runs enabled the same seven optional batches, comparing t
 | Median primitives | 976,959 | 988,571 |
 
 Player-path and traffic-trajectory checksums matched across these runs. The median time difference was about 2.5 percent, while primitive count increased. A single sequential pair does not establish a reliable improvement. Repeat in alternating order and compare images before adopting the threshold change. The measurement-copy thresholds were restored after the pair.
+
+## Reverse-order timing pair
+
+The second pair ran earlier transition first and normal transition second. Earlier transition measured 41.45 ms median, 52.41 ms p95 and 333.29 ms maximum. Normal transition measured 40.88 ms median, 52.66 ms p95 and 77.90 ms maximum.
+
+Across the normal/earlier/earlier/normal sequence, the average of run medians was 40.54 ms for normal and 40.315 ms for earlier transition, a difference of about 0.6 percent. This is smaller than the variation between runs. Reduced draw calls therefore did not establish a reliable frame-time improvement in this experiment. Keep the default thresholds and optional batching policy unchanged. No visual acceptance claim is made.
