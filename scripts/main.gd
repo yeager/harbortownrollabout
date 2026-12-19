@@ -1314,13 +1314,13 @@ var mode := "menu":
 		if leaving_play:
 			_stop_entrance_drives()
 		if leaving_play:
-			_stop_tram_voice()
+			_stop_transit_voice()
 		if leaving_play and is_instance_valid(tram):
 			tram.stop_rolling_sounds()
 var paused := false:
 	set(value):
 		paused = value
-		tram_voice.stream_paused = value
+		transit_voice.stream_paused = value
 		if value:
 			_stop_entrance_drives()
 		if is_instance_valid(phone):
@@ -1563,13 +1563,13 @@ var patrol_flight_readouts: Array[Label3D]
 var medical_flight_readouts: Array[Label3D]
 var passenger_look := Vector2.ZERO
 var tram_passenger := preload("res://scripts/tram_passenger.gd").new()
-var tram_voice := AudioStreamPlayer.new()
+var transit_voice := AudioStreamPlayer.new()
 var announced_stop := -1
 var tram_mode := 0:
 	set(value):
 		tram_mode = value
 		if value == 0:
-			_stop_tram_voice()
+			_stop_transit_voice()
 var tram_cab_view := false
 var tram_driver_exit_requested := false
 var water_finish := ShaderMaterial.new()
@@ -1748,9 +1748,9 @@ func _ready() -> void:
 	greeting_voice.bus = &"Speech"
 	greeting_voice.volume_db = -4
 	add_child(greeting_voice)
-	tram_voice.bus = &"Speech"
-	tram_voice.volume_db = -4
-	add_child(tram_voice)
+	transit_voice.bus = &"Speech"
+	transit_voice.volume_db = -4
+	add_child(transit_voice)
 	star_chime.stream = preload("res://audio/star_pickup.wav")
 	star_chime.volume_db = -9
 	add_child(star_chime)
@@ -2157,7 +2157,7 @@ func _process(delta: float) -> void:
 		var rail_bodies := tram.rail_bounds()
 		evening_parade.advance(self, delta)
 		tram.update_rolling_sounds(listener.global_position, tram_mode > 0)
-		_update_tram_voice()
+		_update_transit_voice()
 		if tram_mode == 2 and tram_driver_exit_requested and tram.open_station() >= 0:
 			_change_seat()
 		if tram_mode != 0: _update_entry_button()
@@ -2995,40 +2995,60 @@ func _play_radio_track(track: String, position := 0.0) -> bool:
 	radio.play(position if position < stream.get_length() else 0.0)
 	return true
 
-func _stop_tram_voice() -> void:
+func _stop_transit_voice() -> void:
 	announced_stop = -1
-	tram_voice.stop()
+	transit_voice.stop()
 
-func _update_tram_voice() -> void:
-	if tram_mode == 0 or paused:
+func _update_transit_voice() -> void:
+	if paused:
 		return
-	if tram.dwell > 0.0:
+	var on_bus := vehicle_index == BUS and not free_drive and not walker.visible and not boating and not ferry_passenger and not operating_excavator
+	if tram_mode == 0 and not on_bus:
 		if announced_stop >= 0:
-			_stop_tram_voice()
+			_stop_transit_voice()
+		return
+	var waiting := tram.dwell > 0.0 if tram_mode != 0 else bus_door_time > 0.0 or bus_departure_pending
+	if waiting:
+		if announced_stop >= 0:
+			_stop_transit_voice()
 		return
 	if phone.speaking() or greeting_voice.playing:
-		if tram_voice.playing:
-			_stop_tram_voice()
+		if transit_voice.playing:
+			_stop_transit_voice()
 		return
-	if announced_stop == tram.next_stop or tram.velocity < 0.5 or tram.distance_to_next_stop() < 12.0:
+	# Keep bus and tram stops distinct even when the player changes vehicles.
+	var bus_stop: int = BUS_STOPS[bus_leg % BUS_STOPS.size()]
+	var key: int = tram.next_stop if tram_mode != 0 else tram.STATION_NAMES.size() + bus_stop
+	if announced_stop == key:
 		return
-	announced_stop = tram.next_stop
+	if tram_mode != 0:
+		if tram.velocity < 0.5 or tram.distance_to_next_stop() < 12.0:
+			return
+	elif speed < 0.5 or bus_stop_request.visible or ambulance.position.distance_to(_mission_destination()) <= 28.0:
+		return
+	announced_stop = key
 	var lang := TranslationServer.get_locale().get_slice("_", 0)
+	if not ResourceLoader.exists("res://audio/voices/%s_tram_next.ogg" % lang):
+		lang = "en"
 	var intro := "res://audio/voices/%s_tram_next.ogg" % lang
-	if not ResourceLoader.exists(intro):
-		intro = "res://audio/voices/en_tram_next.ogg"
+	var name_clip := "res://audio/voices/sv_tram_stop_%d.ogg" % tram.next_stop
+	if tram_mode == 0:
+		match BUS_STOP_NAMES[bus_stop]:
+			"VÄSTRA TORGET": name_clip = "res://audio/voices/sv_tram_stop_0.ogg"
+			"SICKLA UDDE": name_clip = "res://audio/voices/sv_bus_stop_5.ogg"
+			_: name_clip = "res://audio/voices/%s_bus_stop_%d.ogg" % [lang, bus_stop]
 	var sequence := AudioStreamPlaylist.new()
 	sequence.loop = false
 	sequence.fade_time = 0.0
 	sequence.stream_count = 2
 	sequence.set_list_stream(0, load(intro))
-	sequence.set_list_stream(1, load("res://audio/voices/sv_tram_stop_%d.ogg" % announced_stop))
-	tram_voice.stream = sequence
-	tram_voice.play()
+	sequence.set_list_stream(1, load(name_clip))
+	transit_voice.stream = sequence
+	transit_voice.play()
 
 func _radio_target_gain() -> float:
 	# Hold music down across quiet syllables as well as audible ones.
-	var speaking := phone.speaking() or tram_voice.playing or (greeting_voice.playing and not greeting_voice.stream_paused)
+	var speaking := phone.speaking() or transit_voice.playing or (greeting_voice.playing and not greeting_voice.stream_paused)
 	var announcement_playing := radio_announcement.playing and not radio_announcement.stream_paused
 	var ducking := 12.0 if announcement_playing else 0.0
 	if speaking:
@@ -3036,7 +3056,7 @@ func _radio_target_gain() -> float:
 	return radio_track_gain_db - ducking
 
 func _radio_announcement_target_gain() -> float:
-	return radio_announcement_gain_db - (18.0 if phone.speaking() or tram_voice.playing else 0.0)
+	return radio_announcement_gain_db - (18.0 if phone.speaking() or transit_voice.playing else 0.0)
 
 func _honk() -> void:
 	var driving_combine := harvest_landmark.driving
@@ -35774,7 +35794,7 @@ func _apply_calm_mode(enabled: bool) -> void:
 
 func _traffic_target_gain() -> float:
 	# Keep quiet syllables clear of engine and street noise throughout a phone instruction.
-	var reading := phone.speaking() or tram_voice.playing
+	var reading := phone.speaking() or transit_voice.playing
 	return (-10.0 if calm_mode else 0.0) - (9.0 if reading else 0.0)
 
 func _set_traffic_light_mode(index: int) -> void:

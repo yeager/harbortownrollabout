@@ -10,24 +10,24 @@ func check() -> void:
 	await game._start_game()
 	game.set_process(false)
 	var tram = game.tram
-	var voice = game.tram_voice
+	var voice = game.transit_voice
 	tram.stop_at_station(0)
 	tram.dwell = 0
 	tram.velocity = 3
-	game._update_tram_voice()
+	game._update_transit_voice()
 	assert(not voice.playing)
 	game.tram_mode = 1
 	var index := 0
 	for locale in ["sv_SE", "de", "fr", "en", "es", "nb_NO", "fi"]:
 		TranslationServer.set_locale(locale)
 		tram.stop_at_station(index % 4)
-		game._update_tram_voice()
+		game._update_transit_voice()
 		assert(not voice.playing)
 		tram.dwell = 0
-		game._update_tram_voice()
+		game._update_transit_voice()
 		assert(not voice.playing)
 		tram.velocity = 3
-		game._update_tram_voice()
+		game._update_transit_voice()
 		assert(voice.playing and voice.bus == &"Speech")
 		var sequence = voice.stream
 		assert(sequence.get_list_stream(0).resource_path.ends_with(locale.left(2) + "_tram_next.ogg"))
@@ -36,17 +36,17 @@ func check() -> void:
 		assert(voice.stream_paused)
 		game.paused = false
 		assert(not voice.stream_paused)
-		game._update_tram_voice()
+		game._update_transit_voice()
 		assert(voice.stream == sequence)
 		if index == 0:
 			await voice.finished
-			game._update_tram_voice()
+			game._update_transit_voice()
 			assert(not voice.playing)
 		index += 1
 	game.tram_mode = 0
 	assert(not voice.playing)
 	game.tram_mode = 2
-	game._update_tram_voice()
+	game._update_transit_voice()
 	assert(voice.playing)
 	game.mode = "menu"
 	assert(not voice.playing)

@@ -93,6 +93,11 @@ def generate():
             r"^const STATION_NAMES := (.+)$", Path("scripts/tram.gd").read_text(), re.M
         )[1]
     )
+    bus_stops = ast.literal_eval(
+        re.search(
+            r"^const BUS_STOP_NAMES := (.+)$", Path("scripts/main.gd").read_text(), re.M
+        )[1]
+    )
     for l in langs:
         missing = [j for j in jobs if not target(l, j).exists()]
         intro = Path(f"audio/voices/{l}_tram_next.ogg")
@@ -101,6 +106,11 @@ def generate():
             for i, name in enumerate(stations)
             if l == "sv"
         }
+        # Västra torget shares the tram recording. Sickla udde keeps its Swedish name.
+        for i, stop in enumerate(bus_stops):
+            if stop == "VÄSTRA TORGET" or (stop == "SICKLA UDDE" and l != "sv"):
+                continue
+            names[Path(f"audio/voices/{l}_bus_stop_{i}.ogg")] = stop
         if not missing and intro.exists() and all(path.exists() for path in names):
             continue
         catalog = (
@@ -122,6 +132,12 @@ def generate():
             write_clip(voice, line, intro)
         for path, name in names.items():
             if not path.exists():
+                if name in bus_stops:
+                    name = (
+                        catalog.gettext(name)
+                        .capitalize()
+                        .replace("harbor town", "Harbor Town")
+                    )
                 write_clip(voice, name, path)
         for job in missing:
             line = catalog.gettext(job)
