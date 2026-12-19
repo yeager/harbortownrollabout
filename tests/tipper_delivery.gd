@@ -458,8 +458,13 @@ func check_delivery() -> void:
 	var stockpile_before: int = game.tipper_stockpile
 	help(game)
 	game.sound_on = true
-	game._process(1.5)
+	game._process(.6)
 	var lift: AudioStreamPlayer = game.vehicle_audio.tipper_lift
+	assert(lift.playing and not game.vehicle_audio.tipper_gravel.playing)
+	var rising_pitch := lift.pitch_scale
+	var rising_gain := lift.volume_db
+	game._process(.9)
+	assert(lift.pitch_scale < rising_pitch and lift.volume_db < rising_gain)
 	var stones: AudioStreamPlayer = game.vehicle_audio.tipper_gravel
 	if not lift or not stones or not lift.playing or not stones.playing:
 		printerr("Hydraulics and falling gravel should both be audible during unloading")
@@ -576,6 +581,14 @@ func check_delivery() -> void:
 		printerr("Restarting a tip discharged gravel that was already on the ground")
 		quit(1)
 		return
+	var returning: AudioStreamPlayer = game.vehicle_audio.tipper_lift
+	game._process(.22)
+	var crest_pitch := returning.pitch_scale
+	var crest_gain := returning.volume_db
+	game._process(1.0)
+	assert(returning.playing and not game.vehicle_audio.tipper_gravel.playing)
+	assert(returning.pitch_scale > crest_pitch and returning.pitch_scale < rising_pitch)
+	assert(returning.volume_db > crest_gain and returning.volume_db < rising_gain)
 	if not finish_gravel_delivery(game, before):
 		quit(1)
 		return

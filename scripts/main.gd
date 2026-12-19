@@ -429,6 +429,7 @@ const DUMPER_DROP := Vector3(-110, -.2, 57.5)
 var tipper_load := 0
 var excavator_gravel_job := false
 var tipper_stockpile := 0
+const TIPPER_CYCLE := 3.2
 var tipper_tip_elapsed := 0.0
 var tipper_discharged := 0.0
 var tipper_bed: Node3D
@@ -5123,7 +5124,7 @@ func _pose_tipper_hose() -> void:
 
 func _advance_tipper(delta: float) -> void:
 	tipper_tip_elapsed += delta
-	var progress := clampf(tipper_tip_elapsed / 3.2, 0.0, 1.0)
+	var progress := clampf(tipper_tip_elapsed / TIPPER_CYCLE, 0.0, 1.0)
 	tipper_bed.rotation.x = -deg_to_rad(48.0) * sin(PI * progress)
 	tipper_gate.rotation.x = -tipper_bed.rotation.x * .85
 	var attachment := tipper_bed.to_global(Vector3(0, .09, 4.40))

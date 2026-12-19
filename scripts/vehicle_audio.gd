@@ -1286,10 +1286,12 @@ func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 		tipper_lift = _make_road_contact_player(city, "Bed lift", "res://audio/excavator_hydraulics.wav")
 		tipper_lift.bus = &"Engines"
 		_prepare_gravel_flow(city)
-	var angle: float = absf(city.tipper_bed.rotation.x)
-	var raising: bool = city.tipper_tip_elapsed < 1.6
-	var pitch_scale := 1.06 if raising else .78
-	_set_road_contact_sound(tipper_lift, pitch_scale, (-14.0 if raising else -18.0) - 7.0 * angle, delta)
+	# The bed follows a sine arc. Its signed speed passes through zero at the crest.
+	var phase := clampf(city.tipper_tip_elapsed / city.TIPPER_CYCLE, 0.0, 1.0)
+	var rate := cos(PI * phase)
+	var pitch_scale := .72 + absf(rate) * (.34 if rate > 0 else .12)
+	var gain := -25.0 + absf(rate) * (11.0 if rate > 0 else 7.0)
+	_set_road_contact_sound(tipper_lift, pitch_scale, gain, delta)
 	# A resumed load can already be on the ground when the bed rises again.
 	if city.tipper_falling_gravel.emitting:
 		var flow: float = sin(PI * city.tipper_discharged)
