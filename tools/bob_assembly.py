@@ -12,7 +12,7 @@ sys.path.insert(0, str(TOOLS))
 from build_environment import OUT, SOURCE, clear, export
 
 
-def import_assembly(script, primary, count, holes, floor=0):
+def import_assembly(script, primary, count, holes, floor=0, uv_angle=None):
     clear()
     with tempfile.TemporaryDirectory() as work:
         raw = Path(work) / "assembly.glb"
@@ -46,7 +46,8 @@ def import_assembly(script, primary, count, holes, floor=0):
     bpy.ops.mesh.remove_doubles(threshold=.000001)
     if floor:
         bpy.ops.transform.translate(value=(0, 0, -floor))
-    bpy.ops.uv.smart_project(island_margin=.003)
+    options = {} if uv_angle is None else {"angle_limit": uv_angle}
+    bpy.ops.uv.smart_project(island_margin=.003, **options)
     bpy.ops.object.mode_set(mode="OBJECT")
     return assembly
 

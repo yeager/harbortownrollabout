@@ -26,6 +26,21 @@ func verify() -> void:
 	if not is_equal_approx(walk_bounds.end.z, street_bounds.position.z):
 		fail("The hospital entrance paving must end at the carriageway edge")
 		return
+	var beds := entrance_walk.get_parent().find_children("Hospital planting bed", "MeshInstance3D", true, false)
+	assert(beds.size() == 2)
+	var shared_mesh: Mesh = beds[0].mesh
+	assert(game._on_foot_clear(entrance_walk.global_position), "Entrance walk must remain open")
+	for bed: MeshInstance3D in beds:
+		var bounds := bed.global_transform * bed.get_aabb()
+		assert(bed.mesh == shared_mesh and absf(bounds.position.y) < .001)
+		assert(bounds.end.x < walk_bounds.position.x or bounds.position.x > walk_bounds.end.x)
+		assert(not game._on_foot_clear(bed.global_position), "Planter must block walking")
+		var aggregate := false
+		for surface in bed.mesh.get_surface_count():
+			var finish := bed.get_surface_override_material(surface) as ShaderMaterial
+			if finish and finish.get_shader_parameter("triplanar_grain"):
+				aggregate = game.ground_finishes.has(finish)
+		assert(aggregate, "Planter sides must keep their weather-aware stone finish")
 	var guides := apron.get_parent().find_children("Ambulance bay lane line*", "MeshInstance3D", false, false)
 	if guides.size() != 2:
 		fail("The ambulance bay must have two lane guides")

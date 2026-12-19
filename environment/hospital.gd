@@ -298,11 +298,21 @@ func _build_closed_entrance(world: Node3D) -> void:
 	shrub_finish.set_shader_parameter("roof_surface", true)
 	shrub_mesh.material = shrub_finish
 	world.ground_finishes.append(shrub_finish)
+	var aggregate: ShaderMaterial = world._noise_material(Color("#817a6a"), Color("#afa797"), 79.0, .38)
+	aggregate.set_shader_parameter("triplanar_grain", true)
+	world.ground_finishes.append(aggregate)
 	for planter_x in [-13.02, -5.58]:
-		world._make_roadside_solid("Entrance planter", Vector3(.72, .41, 1.84),
-			Vector3(planter_x, .205, 3.92), Color("#777c76"), true, self)
-		world._make_box("Planter soil", Vector3(.61, .026, 1.72),
-			Vector3(planter_x, .414, 3.92), Color("#51483b"), false, self)
+		# Walking checks use torso height. Include the shrubs above the original footprint.
+		var solid: MeshInstance3D = world._make_roadside_solid("Entrance planter", Vector3(.72, .935, 1.84),
+			Vector3(planter_x, .4675, 3.92), Color("#777c76"), true, self)
+		solid.hide()
+		var planter := preload("res://environment/hospital_planter.glb").instantiate() as Node3D
+		planter.position = Vector3(planter_x, 0, 3.92)
+		var bed := planter.find_child("Hospital planting bed", true, false) as MeshInstance3D
+		for surface in bed.mesh.get_surface_count():
+			if bed.mesh.surface_get_material(surface).resource_name == "Aggregate":
+				bed.set_surface_override_material(surface, aggregate)
+		add_child(planter)
 		for index in 3:
 			var shrub := MeshInstance3D.new()
 			shrub.name = "Entrance evergreen shrub"
