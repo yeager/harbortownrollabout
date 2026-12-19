@@ -1,0 +1,111 @@
+"""Fill missing phone prompts from the project root using Piper, msgfmt and FFmpeg."""
+
+import gettext
+import hashlib
+import io
+import re
+import subprocess
+import wave
+from pathlib import Path
+
+sources = {
+    "scripts/main.gd": "FIRE_TASKS MOTORCYCLE_PATROL_TASKS DOCTOR_RESPONSE_TASKS PETERBILD_FREIGHT_TASKS PORSJE_TRIAL_TASKS ELECTRIC_CHARGE_TASK MAYBAR_CHAUFFEUR_TASKS CITY_VACUUM_JOB VACUUM_JOB DOZER_SNOW_JOB TIPPER_TASKS LOADER_GRAVEL_LOAD LOADER_GRAVEL_UNLOAD MOWING_JOB MILLING_JOB SCHOOL_PLOUGH_JOB",
+    "environment/container_jobs.gd": "COLLECT DELIVER LOAD UNLOAD TITLE",
+    "environment/bucket_truck_jobs.gd": "DRIVE RAISE WORK TITLE",
+    "environment/hooklift_jobs.gd": "TASKS BLOCKED",
+}
+langs = "sv en de es fi fr nb".split()
+
+jobs = []
+for file, keys in sources.items():
+    s = Path(file).read_text()
+    for key in keys.split():
+        m = re.search(r"^const " + key + r' := (\[[^\]]+\]|"[^"]+")', s, re.M)
+        if not m:
+            raise ValueError(key)
+        for job in re.findall('"([^"]+)"', m[1]):
+            if job != "Gravel delivered." and job not in jobs:
+                jobs.append(job)
+
+
+def target(l, j):
+    return Path("audio/dispatch") / (
+        l + "_" + hashlib.md5(j.encode()).hexdigest() + ".ogg"
+    )
+
+
+units = {
+    "sv": ("tjugofem kilometer i timmen", "åttio procent"),
+    "en": ("twenty five kilometres per hour", "eighty percent"),
+    "de": ("fünfundzwanzig Kilometer pro Stunde", "achtzig Prozent"),
+    "fi": ("kaksikymmentäviisi kilometriä tunnissa", "kahdeksankymmentä prosenttia"),
+    "es": ("veinticinco kilómetros por hora", "ochenta por ciento"),
+    "fr": ("vingt-cinq kilomètres par heure", "quatre-vingts pour cent"),
+    "nb": ("tjuefem kilometer i timen", "åtti prosent"),
+}
+
+
+def generate():
+    from piper import PiperVoice
+
+    for l in langs:
+        missing = [j for j in jobs if not target(l, j).exists()]
+        if not missing:
+            continue
+        catalog = (
+            gettext.NullTranslations()
+            if l == "en"
+            else gettext.GNUTranslations(
+                io.BytesIO(
+                    subprocess.check_output(["msgfmt", "-o", "-", f"l10n/{l}.po"])
+                )
+            )
+        )
+        prefix = "no" if l == "nb" else l
+        (model,) = (Path.home() / ".local/share/axel-fordon/voices").glob(
+            prefix + "_*-medium.onnx"
+        )
+        voice = PiperVoice.load(model)
+        for job in missing:
+            line = catalog.gettext(job)
+            if l != "en" and line == job:
+                raise ValueError((l, job))
+            speed, percent = units[l]
+            line = (
+                re.sub("25 km/[ht]", speed, line)
+                .replace("80 %", percent)
+                .replace("80%", percent)
+            )
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as out:
+                voice.synthesize_wav(line, out)
+            data = subprocess.check_output(
+                [
+                    "ffmpeg",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    "pipe:0",
+                    "-af",
+                    "loudnorm=I=-17:TP=-2:LRA=7",
+                    "-ar",
+                    "22050",
+                    "-ac",
+                    "1",
+                    "-c:a",
+                    "libvorbis",
+                    "-q:a",
+                    "4",
+                    "-f",
+                    "ogg",
+                    "pipe:1",
+                ],
+                input=buf.getvalue(),
+            )
+            with target(l, job).open("xb") as clip:
+                clip.write(data)
+            print(l, line)
+
+
+if __name__ == "__main__":
+    generate()
