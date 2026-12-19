@@ -1689,6 +1689,8 @@ var umbrella_strap := Node3D.new()
 var thermos_stage := FootQuest.WAITING
 var boule_match_finished := false
 var thermos := Node3D.new()
+var flask_sound := AudioStreamPlayer3D.new()
+var mat_sound := AudioStreamPlayer3D.new()
 var boule_guest_turn := false
 var boule_choices := VBoxContainer.new()
 var boule_aim := HSlider.new()
@@ -22172,7 +22174,9 @@ func _build_pedestrians() -> void:
 	dog_greeting.stream = preload("res://audio/dog_greeting.wav")
 	dog_greeting.position = Vector3(0, .72, -.55)
 	shepherd.add_child(dog_greeting)
-	for cue in [ball_squeak, dog_greeting]:
+	mat_sound.stream = preload("res://audio/picnic_mat.wav")
+	lizard_mat.add_child(mat_sound)
+	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound]:
 		cue.bus = &"Traffic and radio"
 		cue.unit_size = 2.0
 		cue.max_distance = 10.0
@@ -22717,6 +22721,7 @@ func _build_boule_court() -> void:
 		boule_velocity.append(Vector3.ZERO)
 
 	add_child(thermos)
+	thermos.add_child(flask_sound)
 	var steel := _material(Color("#b8bfba"), .32, false, "brushed")
 	steel.metallic = .64
 	var enamel := _material(Color("#257559"), .37)
@@ -22764,6 +22769,9 @@ func _update_thermos() -> void:
 			thermos_stage = FootQuest.FINISHED
 			_reward_foot_quest(7)
 	_place_thermos()
+	if sound_on and thermos_stage in [FootQuest.RETURNING, FootQuest.FINISHED]:
+		flask_sound.stream = preload("res://audio/flask_pickup.wav") if thermos_stage == FootQuest.RETURNING else preload("res://audio/flask_return.wav")
+		flask_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -23748,6 +23756,8 @@ func _update_pet_jobs() -> void:
 					phone.receive("Bring the ball back to the dog.")
 				else:
 					lizard_mat.show()
+					if sound_on:
+						mat_sound.play()
 					pet_stages[i] = FootQuest.FINISHED
 					_reward_foot_quest(5)
 			FootQuest.RETURNING:
@@ -35069,7 +35079,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
