@@ -37,7 +37,8 @@ class Fixture extends Node3D:
 	var wiper_phase := 0.0
 	var wiper_pivots := []
 	var shopper_wiper_parts := []
-	var cockpit_view := true
+	func _road_driver_view() -> bool:
+		return true
 	var weather := {"intensity": Vector2.ZERO, "snow": 0.0}
 	const BULLDOZER = Game.BULLDOZER
 	var ambulance := Node3D.new()

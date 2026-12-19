@@ -7,6 +7,12 @@ func fail(reason: String) -> void:
 	printerr(reason)
 	quit(1)
 
+func check_cab_sound(game, inside: bool) -> void:
+	game.vehicle_audio.update(game, .3)
+	game._update_weather_audio(2.0, false, game._inside_road_cab())
+	assert(game.weather.roof_audio.playing == inside)
+	assert(is_equal_approx(game.vehicle_audio.street_loss_db, 8.0 if inside else 0.0))
+
 func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -23,7 +29,11 @@ func check() -> void:
 	if game.idle_camera_active:
 		fail("The camera must wait longer than 20 seconds")
 		return
+	var saved_weather: Vector2 = game.weather.intensity
+	game.weather.intensity = Vector2.RIGHT
+	check_cab_sound(game, true)
 	game._update_camera(.1)
+	check_cab_sound(game, false)
 	for frame in 60:
 		game._update_camera(1.0 / 60.0)
 	var first: Vector3 = game.camera.global_position - game.ambulance.global_position
@@ -44,6 +54,8 @@ func check() -> void:
 			or not game.cockpit_view or game.camera.global_position.distance_to(game.ambulance.global_position) > 4.0:
 		fail("The first driving frame did not restore the driver view")
 		return
+	check_cab_sound(game, true)
+	game.weather.intensity = saved_weather
 	game.speed = 0.0
 	game._update_camera(0.0, true)
 	game._update_camera(0.0)

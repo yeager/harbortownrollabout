@@ -475,7 +475,7 @@ func _update_racing_gear(city: Node3D) -> void:
 			racing_shift.stream = preload("res://audio/racing_shift.wav")
 			city.add_child(racing_shift)
 		racing_shift.pitch_scale = 1.06 if next > racing_gear else .89
-		racing_shift.volume_db = -9.0 if city.cockpit_view else -14.0
+		racing_shift.volume_db = -9.0 if city._road_driver_view() else -14.0
 		racing_shift.play()
 	racing_gear = next
 
@@ -646,10 +646,7 @@ func update(city: Node3D, delta: float) -> void:
 		loss = 12.0
 	elif city.walker.visible:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
-	elif city._inside_patrol_boat():
-		loss = 8.0
-	elif city.cockpit_view and player.visible and city.tram_mode == 0 and not city.evening_parade.playing() \
-			and not city.operating_excavator and not city._outdoor_listener():
+	elif city._inside_patrol_boat() or city._inside_road_cab():
 		loss = 8.0
 	var previous_loss := street_loss_db
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
@@ -1067,7 +1064,7 @@ func _update_reverse_gear(city: Node3D, enabled: bool, pace: float, delta: float
 	var ratio: float = REVERSE_RATIOS[road_profile.variant]
 	var tone := ratio * clampf(.43 + pace * .18, .45, 1.96)
 	var gain := lerpf(-43.0, -26.0, smoothstep(.12, 4.5, pace))
-	_set_road_contact_sound(reverse_gear, tone, gain + (3.0 if city.cockpit_view else 0.0), delta)
+	_set_road_contact_sound(reverse_gear, tone, gain + (3.0 if city._road_driver_view() else 0.0), delta)
 
 func _update_electric_alert(city: Node3D, vehicle: Node3D, pace: float) -> void:
 	var reversing: bool = city.speed < 0.0
@@ -1743,7 +1740,7 @@ func _update_wipers(city: Node3D, driving: bool) -> void:
 	# The blades follow 1 - cos(phase), so their speed peaks mid-stroke.
 	var rate := lerpf(2.0, 5.4, maxf(city.weather.intensity.x, city.weather.intensity.y))
 	var pace := absf(sin(phase)) * rate / 5.4
-	var gain := -21.0 if city.cockpit_view else -32.0
+	var gain := -21.0 if city._road_driver_view() else -32.0
 	wiper_slide.volume_db = gain + linear_to_db(.04 + .96 * pace)
 	wiper_slide.pitch_scale = .73 + .41 * pace
 	if not wiper_slide.playing:
