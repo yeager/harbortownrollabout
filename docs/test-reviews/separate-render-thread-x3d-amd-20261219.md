@@ -26,3 +26,16 @@ An initial ABBA bakery comparison overlapped an unrelated system compilation dur
 | Over 16.67 ms | 50/120 | 7/120 | 5/120 | 54/120 |
 
 All 480 frames retained focus and route/traffic/tram checksums matched. The two safe PNGs were byte-identical. One separate PNG matched those; the other matched the earlier separate-mode PNG, differing in moving rain/details, so end-capture synchronization remains to be checked. The repeated local speedup justifies finishing platform packaging and verification, but it does not change the pinned engine, game default or any Windows claim. Build and template logs: `~/.cache/harbortown-full-linux-*490*`; clean ABBA data: `~/.cache/harbortown-full-linux-editor-490-perf-clean/`.
+
+## Warm shader-cache control
+
+To remove first-use GLES shader compilation from the comparison, only the Godot shader-cache directory from a completed `490fb26fa` bakery route was copied into four otherwise fresh XDG profiles. The full local editor then ran the same 120-frame ABBA bakery drive with draw-thread I/O counters. All 480 frames retained focus, route checksums matched, and draw-thread block writes were zero in every run.
+
+| Measure | Safe 1 | Separate 1 | Separate 2 | Safe 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Median frame | 16.40 ms | 12.37 ms | 11.95 ms | 16.54 ms |
+| P95 frame | 18.34 ms | 15.35 ms | 13.64 ms | 21.10 ms |
+| Over 16.67 ms | 44/120 | 4/120 | 1/120 | 55/120 |
+| Frame 88 | 23.03 ms | 13.02 ms | 11.78 ms | 22.62 ms |
+
+The two safe final PNGs matched byte for byte. One separate PNG matched them; the other showed the previously observed dynamic-rain endpoint difference. Thus the frame-time gain remains after shader warmup, while capture timing still needs a synchronized check. This does not yet prove stable 60 FPS across the full city or any Windows result. Private data: `~/.cache/harbortown-full-linux-editor-490-perf-warm/`.
