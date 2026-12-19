@@ -1,0 +1,17 @@
+# Small moving-traffic detail inventory on X3D · 19 December 2026
+
+A cache-only copy of `tools/station_frame_times.gd` inventoried moving-traffic meshes on a clean `git archive` of game commit `1408737d86436467a701ba0a599a9e309f3b7dfa`. The active dirty worktree was untouched. The pinned Godot NG `a1e61e917` ran 120-frame bakery (evening rain) and station (dry night) drives on the local X3D 96 MiB L3 cluster, X11/OpenGL Compatibility, Performance preset, 100 m view, 75% 3D scale and fixed 60 Hz simulation. Both runs exited 0 with 120/120 focused frames, all 11 traffic actors moving and no script/runtime errors. These instrumented runs are an inventory, not an FPS comparison.
+
+At route frames 0, 30, 60, 90 and 120, the diagnostic visited visible `MeshInstance3D` children of `traffic_data` models. It excluded wheel subtrees and the `TrafficOccupants` subtree, then required a mesh center 50–100 m from the camera and inside its frustum. It projected all eight world-space mesh AABB corners and retained intersecting screen bounds at most 2 pixels wide and high. A mesh's surface count is a **possible submission count**, not an observed renderer draw count: the method does not know occlusion, native LOD, shadow passes, actual rasterized pixels or whether transparent glass hides an interior part. Bicycle rider meshes are not all under `TrafficOccupants`, so the broad station count includes rider features.
+
+| Route | Frame 0 | 30 | 60 | 90 | 120 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bakery: all ≤2 px candidate surfaces | 291 | 291 | 282 | 279 | 275 |
+| Bakery: after excluding already ranged surfaces | 197 | 197 | 188 | 185 | 181 |
+| Station: all ≤2 px candidate surfaces | 118 | 118 | 118 | 118 | 256 |
+
+The bakery view contained 94 small surfaces with an existing visibility range, mainly A-tractor trim. The unranged bakery candidates were concentrated in that one A-tractor (about 170–184 meshes) and roughly ten in a second actor. A conservative manual list of fixed, non-light, non-wheel fittings offered only 34 surfaces at frames 0–90 and 32 at frame 120: `Recessed grille vane` (15), `Rear mud flap fastener` (4), `Tailgate striker bolt` (4), `Lower inlet vertical support` (3), `Front plate screw` (2), `Door lock cylinder` (2), `Door handle gasket` (2) and `Bed rail protective cap` (2, absent at frame 120).
+
+The station view had one distant bicycle until frame 120, when a second actor entered the frustum. Much of the broad count comprises rider fingers, face and clothing, bicycle frame/brakes and lamp parts. A conservative fixed-fitting list offered ten surfaces at frames 0–90 (`Brake pad mount` 4, `Carrier dropout fastener` 2, `Front axle retaining nut` 2 and `Front mudguard stay screw` 2) and 33 at frame 120 when `Battery cover hex head` and `Battery cover screw seat` (ten each) and three `Rear light cable clip` meshes entered.
+
+The earlier whole-traffic visibility diagnostic removed about 770 bakery draw calls, but this narrower ≤2-pixel fixed-fitting inventory offers only 32–34 plausible bakery surfaces and 10–33 at the station. Even the overinclusive broad screen candidate count, after excluding already ranged bakery parts, stays below 300 surfaces at every sampled point. A 300-draw quality-preserving saving is therefore not realistic on these routes. No visibility change, ABBA or product candidate followed. The source copy and raw per-part lines are under `~/.cache/harbortown-traffic-detail-1408737d/game/` and `{bakery,station}/run.log`. Linux inventory cannot establish Windows performance.
