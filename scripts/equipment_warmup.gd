@@ -256,10 +256,12 @@ func sample_platform(tram: Node) -> void:
 	var colored := StandardMaterial3D.new()
 	colored.vertex_color_use_as_albedo = true
 	sample_batch(colored, distant, true)
+	sample_batch(colored, beam, true)
 	var alpha := StandardMaterial3D.new()
 	alpha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sample_material(alpha, beam)
 	sample_batch(alpha, beam, false)
+	sample_batch(alpha, distant, false)
 
 func sample_batch(finish: Material, at: Vector3, colors: bool) -> void:
 	var sample := MultiMeshInstance3D.new()

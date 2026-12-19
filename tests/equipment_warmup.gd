@@ -38,6 +38,7 @@ var sampled_line := false
 var sampled_equipment := false
 var bakery_batches := {}
 var apartment_samples := 0
+var street_variants := {}
 var dusk_batches := {}
 var sign_passes := {}
 
@@ -110,6 +111,10 @@ func _observe(node: Node) -> void:
 						apartment_samples += 1
 					elif finish and finish.emission_enabled:
 						bakery_batches[[finish.transparency, side]] = true
+					elif finish and finish.vertex_color_use_as_albedo and not finish.vertex_color_is_srgb and sample.multimesh.use_colors:
+						street_variants[["vertex", side]] = true
+					elif finish and finish.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and not sample.multimesh.use_colors:
+						street_variants[["alpha", side]] = true
 					elif sample.material_override is ShaderMaterial and sample.material_override.shader == preload("res://environment/quay_railing_steel.gdshader"):
 						bakery_batches[["rail", side]] = true
 				if sample.material_override.resource_name == "Brushed equipment metal":
@@ -172,6 +177,7 @@ func _check() -> void:
 	for file in ["quay_railing_steel", "tree_grate"]:
 		passed = passed and quay_views.get(file + ".gdshader", 0) == 3
 	for side in [-1.0, 1.0]:
+		passed = passed and street_variants.has(["vertex", side]) and street_variants.has(["alpha", side])
 		passed = passed and bakery_batches.has(["rail", side])
 		passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_DISABLED, side])
 	passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_ALPHA, -1.0])
