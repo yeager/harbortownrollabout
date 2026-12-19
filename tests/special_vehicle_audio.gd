@@ -139,6 +139,15 @@ func check() -> void:
 	assert(game.launch.position.distance_to(berth_position) > 1.0)
 	assert(game.siren_player.volume_db >= idle_boat_volume + 4.0)
 	assert(game.hull_wave.playing and game.launch.to_local(game.hull_wave.global_position).z < 0)
+	var fast_pitch: float = game.siren_player.pitch_scale
+	var fast_volume: float = game.siren_player.volume_db
+	game._toggle_pause()
+	assert(not game.siren_player.playing)
+	game._toggle_pause()
+	assert(game.siren_player.playing and is_equal_approx(game.siren_player.pitch_scale, fast_pitch))
+	assert(is_equal_approx(game.siren_player.volume_db, fast_volume))
+	game._drive_launch(.05)
+	assert(game.hull_wave.playing)
 	var fast_wave: float = game.hull_wave.volume_db
 	for frame in 15:
 		game._drive_launch(.05)

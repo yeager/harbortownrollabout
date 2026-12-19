@@ -1521,6 +1521,7 @@ var launch_speed_reading: Label3D
 const LAUNCH_IDLE_RPM := 750.0
 const LAUNCH_MAX_RPM := 6000.0
 var launch_engine_rpm := 0.0
+var police_outboard_load := 0.0
 var launch_rpm_pointer: Node3D
 var launch_rpm_reading: Label3D
 var launch_helm: MeshInstance3D
@@ -3185,6 +3186,10 @@ func _update_patrol(delta: float) -> void:
 		medical_helicopter.position.y - HOSPITAL_HELIPAD.y)
 
 func _sync_outboard_audio() -> void:
+	if police_boating:
+		siren_player.pitch_scale = lerpf(.64, 1.22, police_outboard_load)
+		siren_player.volume_db = lerpf(-11.0, -6.0, police_outboard_load)
+		return
 	# Use the tachometer's inertia for both pitch and loudness.
 	var revs := smoothstep(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, launch_engine_rpm)
 	siren_player.pitch_scale = lerpf(.80, 1.65, revs)
@@ -3267,11 +3272,10 @@ func _drive_launch(delta: float) -> void:
 			launch_speed = 0.0
 	var engine_load := brake_strength * .55 if reverse_requested else gas_strength if gas and not brake else 0.0
 	if police_boating:
-		siren_player.pitch_scale = move_toward(siren_player.pitch_scale, .64 + engine_load * .58, delta * 1.5)
-		siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-11.0, -6.0, engine_load), delta * 16.0)
+		police_outboard_load = move_toward(police_outboard_load, engine_load, delta * 2.6)
 	else:
 		launch_engine_rpm = move_toward(launch_engine_rpm, lerpf(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, engine_load), delta * 5200.0)
-		_sync_outboard_audio()
+	_sync_outboard_audio()
 	var hull_speed := _horizontal_speed(bounded - launch.position, delta) * signf(launch_speed)
 	launch.position=bounded
 	launch_steering_roll = lerpf(launch_steering_roll,-turn*absf(launch_speed)*.012,1-exp(-3*delta))
@@ -11203,6 +11207,7 @@ func _select_police_boat(active: bool) -> void:
 	if active == police_boating:
 		return
 	police_boating = active
+	police_outboard_load = 0.0
 	wake_crest_active = false
 	wake_slap.stop()
 	hull_contact.stop()
@@ -36388,7 +36393,7 @@ func _update_siren() -> void:
 		if not siren_player.playing:
 			siren_player.volume_db = -17.0 if operating_excavator else (-11.0 if police_boating else -8.0)
 			siren_player.pitch_scale = 0.78
-			if boating and not operating_excavator and not police_boating:
+			if boating and not operating_excavator:
 				_sync_outboard_audio()
 			siren_player.play()
 		return

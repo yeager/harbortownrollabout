@@ -2,7 +2,9 @@ extends SceneTree
 
 func _initialize() -> void:
 	for name in ["street_rain", "roof_rain", "fountain_water", "medical_helicopter_rotor",
-			"police_helicopter_rotor", "grit_spreader", "outboard", "tram_rolling", "tram_crossing_warning"]:
+			"police_helicopter_rotor", "grit_spreader", "outboard", "police_boat_outboards",
+			"police_boat_wash", "motorboat_wash", "hull_wave", "ferry_marine_diesel",
+			"ferry_propeller_wash", "tram_rolling", "tram_crossing_warning"]:
 		var source := load("res://audio/%s.wav" % name) as AudioStreamWAV
 		var pcm := source.data
 		var loop := preload("res://scripts/audio_loop.gd").create(source)
