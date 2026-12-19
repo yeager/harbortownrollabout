@@ -97,3 +97,11 @@ CSV medians were 28.687 ms for render-server span, 15.057 ms for render setup CP
 The draw interval recorded a maximum of one major fault, 16,384 read bytes and 2,322,432 write bytes in an individual sample. Medians were zero for all three. No attribution of the writes to a particular subsystem is established by this measurement.
 
 The evidence supports investigating CPU render submission and setup before assuming GPU shadow cost alone explains the frame time. It does not yet identify a specific engine defect or validate an optimization.
+
+## Separate render-thread experiment
+
+With the same fixed settings and engine/scheduler instrumentation, --render-thread separate confirmed a distinct rendering thread and completed the route. Median frame time was 33.58 ms, p95 46.60 ms and maximum 136.66 ms. Viewport GPU median was 17.38 ms and game-update median 8.71 ms.
+
+A subsequent --render-thread safe control confirmed rendering on the main thread. Its median frame time was 40.92 ms, p95 53.95 ms and maximum 70.37 ms. The earlier instrumented main-thread control had measured 43.17 ms median.
+
+The separate-thread result is about 18 percent lower in median frame time than the subsequent control. The worse maximum and GPU timings require further investigation. This is a promising local experiment, not evidence for changing all platforms or adopting it without image checks and repeated runs. No project or engine default was changed.
