@@ -1675,10 +1675,12 @@ const COURIER_RETURN := "Bring the striped parcel back to the cyclist outside th
 var courier_stage := FootQuest.WAITING
 var courier := Node3D.new()
 var courier_parcel := Node3D.new()
+var courier_sound := AudioStreamPlayer3D.new()
 var boutique_owner: Node3D
 const CAKE_ROUTE := "Bring the cake to the birthday table at the square."
 var cake_stage := FootQuest.WAITING
 var cake_box := Node3D.new()
+var cake_sound := AudioStreamPlayer3D.new()
 var cake_lid := Node3D.new()
 var birthday_host: Node3D
 
@@ -22188,7 +22190,7 @@ func _build_pedestrians() -> void:
 	shepherd.add_child(dog_greeting)
 	mat_sound.stream = preload("res://audio/picnic_mat.wav")
 	lizard_mat.add_child(mat_sound)
-	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound]:
+	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound, courier_sound, cake_sound]:
 		cue.bus = &"Traffic and radio"
 		cue.unit_size = 2.0
 		cue.max_distance = 10.0
@@ -22304,6 +22306,7 @@ func _build_courier_delivery() -> void:
 		_make_box("Cargo strap buckle",Vector3(.052,.019,.047),Vector3(.095,1.250,z),
 			Color("#42494c"),false,straps)
 	add_child(courier_parcel)
+	courier_parcel.add_child(courier_sound)
 	_make_box("Courier parcel",Vector3(.38,.25,.28),Vector3.UP*.125,Color("#ca9862"),false,courier_parcel)
 	for x in [-.09,.09]:
 		_make_box("Parcel stripe",Vector3(.045,.252,.282),Vector3(x,.125,0),Color("#295870"),false,courier_parcel)
@@ -22349,6 +22352,9 @@ func _update_courier_delivery() -> void:
 			courier_stage = FootQuest.FINISHED
 		_: return
 	_place_courier_parcel()
+	if courier_stage in [FootQuest.RETURNING, FootQuest.FINISHED]:
+		courier_sound.stream = preload("res://audio/carton_pickup.wav") if courier_stage == FootQuest.RETURNING else preload("res://audio/parcel_drop.wav")
+		courier_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -22373,6 +22379,7 @@ func _build_birthday_delivery() -> void:
 			top + Vector3(0, .041, seam), Color("#779f8c"), false)
 		joint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cake_box)
+	cake_box.add_child(cake_sound)
 	var card := Color("#e8b7be")
 	_make_box("Cake board",Vector3(.47,.018,.47),Vector3.ZERO,card,false,cake_box)
 	for side in [-1,1]:
@@ -22444,6 +22451,9 @@ func _update_birthday_delivery(delta: float) -> void:
 	else: return
 	_place_cake_box()
 	cake_lid.rotation.x = 0
+	cake_sound.stream = preload("res://audio/carton_pickup.wav") if cake_stage == FootQuest.RETURNING else preload("res://audio/cake_lid.wav")
+	cake_sound.pitch_scale = 1.12 if cake_stage == FootQuest.RETURNING else 1.0
+	cake_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -35117,7 +35127,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true

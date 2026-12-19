@@ -1,4 +1,4 @@
-"""Generate short cardboard handling cues for the two-parcel route."""
+"""Generate short cardboard handling cues for vehicle and walking deliveries."""
 import math
 from pathlib import Path
 import random
@@ -34,6 +34,30 @@ def write(name, boxes):
     for offset, seed, pitch in boxes:
         for i, value in enumerate(carton(seed, pitch)):
             samples[round(offset * RATE) + i] += value
+    save(name, samples)
+
+
+def lid():
+    # The birthday host opens the fold through 1.95 radians at 1.6 rad/s.
+    rng = random.Random(194)
+    duration = 1.95 / 1.6
+    samples = list(carton(701, 1.27))
+    samples.extend([0.] * round(RATE * duration))
+    creases = [(rng.uniform(.19, duration), rng.uniform(.002, .041),
+                rng.uniform(.035, .21)) for _ in range(32)]
+    low = 0.
+    for i in range(round(RATE * duration)):
+        t = i / RATE
+        noise = rng.uniform(-1, 1)
+        low += .32 * (noise - low)
+        envelope = sum(g * math.exp(-((t - a) / w)**2) for a, w, g in creases)
+        samples[i] += (low + .22 * noise) * envelope * math.sin(math.pi * t / duration)
+    for i, x in enumerate(carton(485, 2.3)):
+        samples[round((duration - .117) * RATE) + i] += .24 * x
+    save("cake_lid", samples)
+
+
+def save(name, samples):
     scale = 24000 / max(map(abs, samples))
     with wave.open(str(OUT / (name + ".wav")), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", ""))
@@ -43,3 +67,5 @@ def write(name, boxes):
 if __name__ == "__main__":
     write("parcel_load", [(0, 17, .94), (.28, 19, 1.14)])
     write("parcel_drop", [(0, 23, 1.03)])
+    write("carton_pickup", [(0, 340, 1.43)])
+    lid()

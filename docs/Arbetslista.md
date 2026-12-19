@@ -93,6 +93,7 @@
 - [x] Bärgaren har positionsljud för sträckt vajer och flaklås. recovery_route med --winch-only, toy_recovery och work_audio_mix verifierade återupptagen vinschning, lastning och stereoriktning i Godot NG.
 - [x] Tungbärgaren har separata positionsljud vid framaxeln när lyftgaffeln tar last och när fordonet sätts ner. Verifierat för buss och lastbil i heavy_recovery samt för vanlig bärgare i recovery_route i Godot NG.
 - [x] Axel och Alma har ett lättare avstamp före den tyngre landningen. jumps verifierar torr mark och snö, med motorljud av respektive på, samt att inget extra steg spelas i luften i Godot NG.
+- [x] Budpaket och tårtkartong har positionsljud för hämtning och överlämning. Lockets prassel följer öppningen. carton_audio verifierade båda uppdragen och paus före och under uppspelning i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
