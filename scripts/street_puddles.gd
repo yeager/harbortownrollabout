@@ -106,11 +106,11 @@ func underfoot(point: Vector3) -> bool:
 	return false
 
 func drive(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float,
-		trailer: Trailer = null, previous_hitch := Transform3D.IDENTITY) -> bool:
+		trailer: Trailer = null, previous_hitch := Transform3D.IDENTITY, narrow := false) -> bool:
 	cooldown = maxf(0.0, cooldown - delta)
 	if fill < .18 or cooldown > 0 or delta <= 0 or previous.origin.distance_squared_to(current.origin) > 144.0:
 		return false
-	if _wheel_splash(previous, current, wheels, delta, current.origin.y):
+	if _wheel_splash(previous, current, wheels, delta, current.origin.y, false, narrow):
 		return true
 	if trailer and previous_hitch != Transform3D.IDENTITY:
 		# The hitch pivot is above the road and rotates independently of the tractor.
@@ -153,7 +153,8 @@ func _track_vehicles(vehicles: Array[Dictionary], listener: Vector3, delta: floa
 		var previous: Transform3D = previous_traffic[id]
 		if previous.origin.distance_squared_to(current.origin) > 144.0:
 			continue
-		if _wheel_splash(previous, current, item.wheels, delta, current.origin.y, true):
+		var narrow := item.has("scooter") or item.get("pedals") != null
+		if _wheel_splash(previous, current, item.wheels, delta, current.origin.y, true, narrow):
 			traffic_cooldown = .26
 
 func _passing_splash(point: Vector3, gain: float, pitch: float) -> void:
@@ -176,7 +177,7 @@ func _passing_splash(point: Vector3, gain: float, pitch: float) -> void:
 	source.pitch_scale = pitch
 	source.play()
 
-func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float, road_y: float, passing := false) -> bool:
+func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[Node3D], delta: float, road_y: float, passing := false, narrow := false) -> bool:
 	if previous == current:
 		return false
 	var inverse := current.affine_inverse()
@@ -204,6 +205,9 @@ func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[No
 					var strength := smoothstep(.65, 17.0, travel / delta)
 					var gain := lerpf(-15.0, -2.0, strength) + linear_to_db(fill)
 					var pitch := lerpf(.84, 1.19, strength) + sin(pool.position.x + pool.position.z) * .06
+					if narrow:
+						gain -= 5.0
+						pitch *= 1.32
 					if passing:
 						var point := start.lerp(end, t)
 						point.y = pool.position.y

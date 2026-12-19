@@ -38,8 +38,21 @@ func check_scooters() -> void:
 		game._update_camera(0.0)
 		var walking_camera_height: float = game.camera.position.y - rider.position.y
 		game._toggle_scooter()
+		var water = game.street_puddles
+		var point: Vector3 = game.scooter.wheels[0].global_position + Vector3.BACK * .30
+		point.y = game.scooter.global_position.y
+		var cells: Dictionary = water.cells
+		water.cells = {water._cell(point): [AABB(point - Vector3(.1,0,.1), Vector3(.2,.01,.2))]}
+		water.update_weather(1,0,1)
+		water.cooldown = 0.0
+		game.scooter.ride(game, 0, 0, .1)
+		assert(not water.player.playing)
 		for frame in 30:
 			game.scooter.ride(game, 1.0, 0.0, 1.0 / 60.0)
+		assert(water.player.playing and water.player.pitch_scale > 1.0)
+		water.player.stop()
+		water.cells = cells
+		water.update_weather(0,0,0)
 		game._toggle_scooter()
 		game._update_camera(0.0)
 		if game.scooter.visible or game.scooter.helmet.visible or absf(game.camera.position.y - rider.position.y - walking_camera_height) > .01:

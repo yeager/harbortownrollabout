@@ -220,6 +220,7 @@ func can_stand(game: Node3D, ground: Vector3, yaw: float, actor_scale: float) ->
 
 func ride(game: Node3D, throttle: float, steer: float, delta: float) -> void:
 	var rider: Node3D = get_parent()
+	var before := global_transform
 	var previous := rider.position
 	var target_speed := MAX_SPEED * maxf(throttle, 0.0)
 	var force := lerpf(105.0, 375.0, maxf(-throttle, 0.0))
@@ -246,6 +247,7 @@ func ride(game: Node3D, throttle: float, steer: float, delta: float) -> void:
 	game.walk_basis = Basis(Vector3.UP,rider.rotation.y)
 	game.listener.global_basis = game.walk_basis
 	game.walking_velocity = (rider.position-previous)/maxf(delta,.00001)
+	game.street_puddles.drive(before, global_transform, wheels, delta, null, Transform3D.IDENTITY, true)
 	roll(previous.distance_to(rider.position), rider.scale.y, delta)
 
 func roll(distance: float, actor_scale: float, delta: float) -> void:

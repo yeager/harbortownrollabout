@@ -59,6 +59,13 @@ func run() -> void:
 		print("Testing ", center)
 		check_passing_car(game, center, game.tram.road_cars[0])
 		check_passing_car(game, center, game.traffic_data[0])
+		var checked := {}
+		for item in game.traffic_data:
+			var kind := "scooter" if item.has("scooter") else "bike" if item.get("pedals") != null else ""
+			if kind != "" and not checked.has(kind):
+				check_passing_car(game, center, item)
+				checked[kind] = true
+		assert(checked.size() == 2)
 		var wheel: Node3D = game.player_wheels[0]
 		var wheels: Array[Node3D] = [wheel]
 		var vehicle: Node3D = game.ambulance
@@ -138,6 +145,9 @@ func check_passing_car(game, center: Vector3, car: Dictionary) -> void:
 	assert(water.cooldown == 0.0 and not water.player.playing)
 	assert(water.drive(end.translated(Vector3.LEFT * 3), end, car.wheels, .2))
 	assert(water.player.playing and sound.playing)
+	if car.has("scooter") or car.get("pedals") != null:
+		assert(is_equal_approx(sound.pitch_scale, water.player.pitch_scale * 1.32))
+		assert(is_equal_approx(sound.volume_db, water.player.volume_db - 14.0))
 	var outside_db := sound.volume_db
 	var own_db: float = water.player.volume_db
 	water.traffic(game, center, true, .1, 12.0)
