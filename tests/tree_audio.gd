@@ -52,13 +52,33 @@ func run() -> void:
 		if state == "far":
 			bird.stop() # Simulate the end of the last phrase.
 		game.last_night = 1 if state == "night" else 0
-		game.weather.season = 4 if state == "winter" else 2
+		game.weather.season = 4 if state == "winter" else 3 if state == "night" else 2
 		game.weather.intensity.x = 1 if state == "rain" else 0
 		if state == "far":
 			game.walker.position = Vector3(900, 0, 900)
 		game._update_tree_audio(30, state == "shelter")
 		valid = valid and not bird.playing
 		assert(leaves.playing == (state in ["night", "rain"]))
+	game.walker.position = game.bird_perches[0] - Vector3.UP * 3
+	game.weather.season = 2
+	game.last_night = 1
+	for state in ["rain", "shelter", "pause", "winter", "day"]:
+		game._update_tree_audio(16, false)
+		assert(bird.playing and bird.stream == game.CRICKET_CALL)
+		var point := bird.global_position
+		assert(is_equal_approx(point.y, game._surface_height(point.x, point.z) + .18))
+		assert(game.bird_delay >= 5 and game.bird_delay <= 12)
+		game.weather.intensity.x = .2 if state == "rain" else 0
+		game.paused = state == "pause"
+		game.weather.season = 4 if state == "winter" else 2
+		game.last_night = 0 if state == "day" else 1
+		game._update_tree_audio(.1, state == "shelter")
+		assert(not bird.playing)
+		game.weather.intensity.x = 0
+		game.paused = false
+		game.weather.season = 2
+	game._update_tree_audio(16, false)
+	assert(bird.playing and bird.stream in game.BIRD_CALLS)
 	game.walker.hide()
 	game.ambulance.position = game.bird_perches[0] - Vector3.UP * 3
 	game.vehicle_index = game.POLICE_MOTORCYCLE

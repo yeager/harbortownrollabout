@@ -1429,6 +1429,7 @@ var songbird: AudioStreamPlayer3D
 var leaf_rustle: AudioStreamPlayer
 var canopy_check := 0.0
 var canopy_distance := INF
+const CRICKET_CALL := preload("res://audio/cricket.wav")
 const BIRD_CALLS := [
 	preload("res://audio/songbird_0.wav"),
 	preload("res://audio/songbird_1.wav"),
@@ -5499,11 +5500,16 @@ func _update_leaf_audio(delta: float, sheltered: bool) -> void:
 
 func _update_tree_audio(delta: float, sheltered: bool) -> void:
 	_update_leaf_audio(delta, sheltered)
-	if sheltered or paused or mode != "playing" or last_night >= .45 or weather.season == 4 or weather.intensity.x > .55:
+	var night := last_night >= .45
+	var cricket := night and weather.season == 2 and weather.intensity.x <= .05
+	if sheltered or paused or mode != "playing" or (night and not cricket) or weather.season == 4 or weather.intensity.x > .55:
 		if is_instance_valid(songbird) and songbird.playing:
 			songbird.stop()
 		bird_delay = 3.0
 		return
+	if is_instance_valid(songbird) and songbird.playing and (songbird.stream == CRICKET_CALL) != cricket:
+		songbird.stop()
+		bird_delay = 1.0
 	bird_delay -= delta
 	if bird_delay > 0.0:
 		return
@@ -5524,11 +5530,18 @@ func _update_tree_audio(delta: float, sheltered: bool) -> void:
 		songbird.unit_size = 5.0
 		songbird.max_distance = 30.0
 		add_child(songbird)
-	bird_delay = bird_rng.randf_range(6.0, 15.0) * (2.0 if weather.season == 3 else 1.0)
-	bird_take = (bird_take + bird_rng.randi_range(1, 2)) % 3
-	songbird.stream = BIRD_CALLS[bird_take]
+	if cricket:
+		source.y = _surface_height(source.x, source.z) + .18
+		bird_delay = bird_rng.randf_range(5.0, 12.0)
+		songbird.stream = CRICKET_CALL
+	else:
+		bird_delay = bird_rng.randf_range(6.0, 15.0) * (2.0 if weather.season == 3 else 1.0)
+		bird_take = (bird_take + bird_rng.randi_range(1, 2)) % 3
+		songbird.stream = BIRD_CALLS[bird_take]
 	songbird.global_position = source
 	songbird.volume_db = (-21.0 if _outdoor_listener() else -31.0) - weather.intensity.x * 12.0
+	if cricket:
+		songbird.volume_db -= 6.0
 	songbird.pitch_scale = bird_rng.randf_range(.91, 1.08)
 	songbird.play()
 

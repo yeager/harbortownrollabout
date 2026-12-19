@@ -1,4 +1,4 @@
-"""Generate three short, non-looping songbird phrases."""
+"""Generate short songbird phrases and a summer cricket call."""
 import math
 from pathlib import Path
 import struct
@@ -26,3 +26,21 @@ for index, phrase in enumerate(phrases):
     with wave.open(str(path), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+# A short summer call with uneven groups of wing strokes and a quiet tail.
+samples = []
+for group, start in enumerate((0, .39, .87, 1.27, 1.84)):
+    for stroke in range((4, 3, 4, 4, 3)[group]):
+        onset = start + stroke * (.036 + .002 * (group % 2))
+        samples.extend([0] * (round(onset * RATE) - len(samples)))
+        count = round(.026 * RATE)
+        gain = (1, .84, .92, .74, .53)[group] * (.76 + .08 * stroke)
+        for i in range(count):
+            u = i / (count - 1)
+            phase = math.tau * (4060 + 29 * group - 130 * u) * i / RATE
+            pulse = math.sin(math.pi * u) ** 2 * math.sin(phase)
+            samples.append(round(12200 * gain * pulse))
+path = Path(__file__).resolve().parents[1] / "audio" / "cricket.wav"
+with wave.open(str(path), "wb") as stream:
+    stream.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+    stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
