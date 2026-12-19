@@ -55,6 +55,18 @@ func verify() -> void:
 		assert(game.camera_button.visible and game.skipper.visible)
 		game.camera_button.pressed.emit()
 		assert(game.boat_cab_view and not game.skipper.visible and game.camera.fov == 70.0)
+		var saved_weather: Vector2 = game.weather.intensity
+		game.weather.intensity = Vector2.RIGHT
+		game.vehicle_audio.update(game, .3)
+		game._update_weather_audio(2.0, false, false)
+		assert(is_equal_approx(game.vehicle_audio.street_loss_db, 8.0 if police else 0.0))
+		assert((is_instance_valid(game.weather.roof_audio) and game.weather.roof_audio.playing) == police)
+		if police:
+			game.idle_camera_active = true
+			game.vehicle_audio.update(game, .3)
+			game._update_weather_audio(2.0, false, false)
+			assert(is_zero_approx(game.vehicle_audio.street_loss_db) and not game.weather.roof_audio.playing)
+			game.idle_camera_active = false
 		var heading: Vector3 = -game.camera.global_basis.z
 		assert(heading.dot(-game.launch.global_basis.z) > .98)
 		game._look_around(Vector2(50, 0))
@@ -62,6 +74,9 @@ func verify() -> void:
 		assert((-game.camera.global_basis.z).dot(heading) < .99)
 		game.camera_button.pressed.emit()
 		assert(not game.boat_cab_view and game.skipper.visible and game.camera.fov == 58.0)
+		game._update_weather_audio(2.0, false, false)
+		assert(is_equal_approx(game.weather.rain_audio.volume_db, game.weather.RAIN_OUTDOOR_DB))
+		game.weather.intensity = saved_weather
 		if police:
 			var model_bounds: AABB = game._model_bounds(game.police_boat, game.launch)
 			for angle in [0.0, PI * .25, PI * .5, PI]:

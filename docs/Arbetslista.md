@@ -162,6 +162,7 @@
 - [x] Tvärbanans passagerare hör mer av vädret nära öppna plattformsdörrar. Regnnivå kontrollerad vid bakdörren, fyra meter bort och vid stängd dörr. tram_passenger, tram_platform_alignment och shopping_center godkända i Godot NG.
 - [x] Tvärbanans gatuljud följer regnets dämpning vid öppna och stängda dörrar. Utropen behåller sin nivå. tram_passenger, tram_signals, vehicle_audio och shopping_center godkända i Godot NG.
 - [x] Gatuljud tonas ned 8 dB i sluten förarvy. Harly och Mini Cabrio behåller utomhusnivån. vehicle_audio, tram_passenger och road_vehicle_exit godkända i Godot NG.
+- [x] Polisbåtens styrhytt har takregn och dämpade gatuljud. Öppen motorbåt och vilokamera har utomhusljud. boat_wakes, water_exit, vehicle_audio och idle_camera godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
