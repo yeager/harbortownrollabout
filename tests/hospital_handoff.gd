@@ -67,6 +67,7 @@ func verify() -> void:
 	game.ambulance.position = intake
 	game.speed = 0.0
 	game._help_at_target()
+	assert(not game.passenger_door.playing)
 	if game.mission_index != 0 or game.wallet != wallet_before_pickup or not game.phone.delivery_receipts.is_empty():
 		fail("Stopping at the hospital before pickup must not advance or reward the mission")
 		return
@@ -81,6 +82,9 @@ func verify() -> void:
 		fail("The patient must wait on the square beside the passenger side of an eastbound ambulance")
 		return
 	game._help_at_target()
+	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/patient_pickup.wav"))
+	assert(game.passenger_door.position.z < -2.0)
+	game.passenger_door.stop()
 	if game.mission_index != 1 or game._vehicle_payload() != 75.0 or game.square_neighbour.visible:
 		fail("Picking up the patient did not put them aboard the ambulance")
 		return
@@ -125,6 +129,7 @@ func verify() -> void:
 	game.ambulance.basis = Basis.looking_at(Vector3.FORWARD)
 	var wallet_before_intake: int = game.wallet
 	game._help_at_target()
+	assert(not game.passenger_door.playing)
 	if game.mission_index != 1 or game.wallet != wallet_before_intake or game.phone.delivery_receipts != PackedStringArray([game.phone.HELP_RECEIPT]) \
 			or game.status_label.text != hospital_instruction or game.phone.current_job != hospital_instruction:
 		fail("The street stop must give the same intake instruction as the phone without dropping off the patient")
@@ -142,7 +147,10 @@ func verify() -> void:
 	var intake_position: Vector3 = game.ambulance.position
 	var coins: int = game.wallet
 	game._help_at_target()
+	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/patient_handoff.wav"))
+	game.passenger_door.stop()
 	game._help_at_target()
+	assert(not game.passenger_door.playing)
 	if game.mission_index != 2 or game._vehicle_payload() != 0.0 or game.wallet != coins + 10:
 		fail("Patient handoff did not complete exactly once")
 		return
@@ -176,6 +184,7 @@ func verify() -> void:
 		fail("Patient handoff did not save the next mission step")
 		return
 	resume.pressed.emit()
+	assert(not game.passenger_door.playing)
 	if game.vehicle_index != 0 or game.mission_index != 2 or game.wallet != coins + 10 or game._vehicle_payload() != 0.0:
 		fail("The saved ambulance did not resume with the patient handed off and reward paid")
 		return

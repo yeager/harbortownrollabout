@@ -119,7 +119,7 @@ func check_fare() -> void:
 	print("Taxi resumed at the pickup with its passenger still waiting and no fare paid.")
 	help_key.keycode = KEY_SPACE
 	game._unhandled_key_input(help_key)
-	assert(game.taxi_door.playing and game.taxi_door.stream == preload("res://audio/taxi_board.wav"))
+	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/taxi_board.wav"))
 	if game._vehicle_payload() != 75.0:
 		printerr("Incorrect passenger payload")
 		quit(1)
@@ -133,7 +133,7 @@ func check_fare() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._resume_road_checkpoint()
-	assert(not game.taxi_door.playing)
+	assert(not game.passenger_door.playing)
 	check_seated_fare(game, .42)
 	assert(not game.taxi_roof_diffuser.emission_enabled)
 	if not game.cockpit_view:
@@ -211,14 +211,14 @@ func check_fare() -> void:
 	game._unhandled_key_input(help_key)
 	assert(game.taxi_roof_diffuser.emission_enabled)
 	assert(not game.vehicle_model.get_node("TaxiFareOccupant").visible)
-	assert(game.taxi_door.playing and game.taxi_door.stream == preload("res://audio/taxi_leave.wav"))
-	game.taxi_door.stop()
+	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/taxi_leave.wav"))
+	game.passenger_door.stop()
 	if game.wallet != initial_wallet + 15:
 		printerr("Saved Insert binding did not complete the fare")
 		quit(1)
 		return
 	game._help_at_target()
-	assert(not game.taxi_door.playing)
+	assert(not game.passenger_door.playing)
 	if game.wallet != initial_wallet + 15 or game.phone.current_job != "A pupil is waiting at the square.":
 		printerr("Expected one fare payment and the next school pickup")
 		quit(1)
@@ -227,7 +227,7 @@ func check_fare() -> void:
 		game.ambulance.position = game._mission_destination()
 		game._help_at_target()
 		var cue := preload("res://audio/taxi_board.wav") if expected_load > 0.0 else preload("res://audio/taxi_leave.wav")
-		assert(game.taxi_door.playing and game.taxi_door.stream == cue)
+		assert(game.passenger_door.playing and game.passenger_door.stream == cue)
 		if expected_load > 0.0:
 			check_seated_fare(game, .36)
 			game.ambulance.rotation.y = -PI * .5
