@@ -642,6 +642,7 @@ func _process(delta: float) -> void:
 		_pose_conveyor_loads()
 	for item in loaders:
 		if city.mode != "playing" or city.paused:
+			city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, 0.0, delta)
 			city._set_reverse_warning(item.sound,false)
 			item.impact.stop()
 			continue
@@ -652,12 +653,14 @@ func _process(delta: float) -> void:
 		var now: AABB = city.building_bounds[item.bounds]
 		if _player_blocks(old_bounds.merge(now)):
 			_pose_loader(item,item.time)
+			city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, 0.0, delta)
 			city._set_reverse_warning(item.sound,false)
 			item.impact.stop()
 			continue
 		item.time = next
 		var travel: float = (item.loader.position-old).dot(item.loader.basis.z)
 		city._roll_wheels(item.wheels,travel,item.loader.global_basis.z)
+		city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, travel, delta)
 		city._set_reverse_warning(item.sound,travel < -.001)
 		var impact: AudioStreamPlayer3D = item.impact
 		var flow: MeshInstance3D = item.fall

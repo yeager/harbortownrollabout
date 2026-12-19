@@ -155,6 +155,7 @@ func update_pump(delta: float, hose_outlet: Vector3, ready: bool) -> bool:
 
 func _process(delta: float) -> void:
 	if city.mode != "playing" or city.paused:
+		city.vehicle_audio.site_motor(city, mixer, city.vehicle_audio.mixer_profile, 0.0, delta)
 		city._set_reverse_warning(reverse_warning, false)
 		return
 	var next_time := fposmod(cycle_time + delta, CYCLE)
@@ -199,6 +200,7 @@ func _update_delivery(delta: float) -> void:
 	var previous_z: float = mixer.position.z
 	mixer.position = Vector3(-18,-.02,_mixer_z(cycle_time))
 	var travel: float = mixer.position.z - previous_z if delta > 0.0 else 0.0
+	city.vehicle_audio.site_motor(city, mixer, city.vehicle_audio.mixer_profile, travel, delta)
 	city._set_reverse_warning(reverse_warning, travel > .0001)
 	var discharging := cycle_time >= 10.0 and cycle_time < POUR_END
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y

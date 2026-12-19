@@ -523,6 +523,7 @@ func verify() -> void:
 		if item.wheels.size() != 4:
 			fail("The working loader needs four wheel pivots")
 			return
+		game.listener.global_position = item.loader.global_position + Vector3.UP * 2
 		var forward_steps := 0
 		var reverse_steps := 0
 		var stopped_steps := 0
@@ -533,6 +534,12 @@ func verify() -> void:
 				wheel_bases.append(wheel.basis)
 			plant._process(.10)
 			var travel: float = (item.loader.position - before).dot(item.loader.basis.z)
+			var motor: AudioStreamPlayer3D = item.loader.get_meta("special_motor_player") if item.loader.has_meta("special_motor_player") else null
+			if absf(travel) > .025:
+				assert(motor and motor.playing and motor.get_parent() == item.loader)
+				assert(motor.stream == game.vehicle_audio.loop(game.vehicle_audio.profile("wheel_loader").engine))
+			elif is_zero_approx(travel):
+				assert(not motor or not motor.playing)
 			forward_steps += int(travel > .025)
 			reverse_steps += int(travel < -.025)
 			stopped_steps += int(is_zero_approx(travel))

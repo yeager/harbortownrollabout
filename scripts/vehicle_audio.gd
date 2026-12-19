@@ -351,6 +351,8 @@ func _stop_road_brake() -> void:
 var street_sweeper_profile := profile("street_sweeper")
 var scooter_profile := profile("scooter")
 var combine_profile := profile("combine")
+var mixer_profile := profile("concrete_mixer")
+var loader_profile := profile("wheel_loader")
 var roller_profile := profile("road_roller")
 var tandem_profile := profile("tandem_roller")
 var rollers_moving := false
@@ -1447,6 +1449,13 @@ func _update_rollers(site, listener: Vector3, playing: bool, delta: float) -> vo
 	rollers_moving = speeds != Vector2.ZERO
 	_machine_motor(site.large, roller_profile, speeds.x > 0 and _motor_in_range(site.large, listener), delta, speeds.x)
 	_machine_motor(site.small, tandem_profile, speeds.y > 0 and _motor_in_range(site.small, listener), delta, speeds.y)
+
+func site_motor(city: Node3D, actor: Node3D, data: Dictionary, travel: float, delta: float) -> void:
+	var pace := absf(travel) / delta if delta > 0 else 0.0
+	if pace < .03 and not actor.has_meta("special_motor_player"):
+		return
+	var audible := pace >= .03 and _motor_in_range(actor, city.listener.global_position)
+	_machine_motor(actor, data, audible, delta, pace)
 
 func _machine_motor(actor: Node3D, data: Dictionary, enabled: bool, delta: float, pace: float,
 		local_driver := false, engine_load := 0.0) -> void:

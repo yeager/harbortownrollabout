@@ -280,19 +280,27 @@ func verify() -> void:
 	site._update_delivery(0.0)
 	game.walker.show()
 	game.walker.global_position = approach
+	var listener_before: Vector3 = game.listener.global_position
+	game.listener.global_position = approach
 	site._process(1.0)
+	var motor: AudioStreamPlayer3D = site.mixer.get_meta("special_motor_player")
+	assert(motor.playing and motor.get_parent() == site.mixer)
+	assert(motor.stream == game.vehicle_audio.loop(game.vehicle_audio.profile("concrete_mixer").engine))
 	if not is_equal_approx(site.cycle_time, 3.0) or not site.reverse_warning.playing:
 		printerr("Mixer did not back with its warning active before the route was blocked")
 		quit(1)
 		return
 	game.walker.global_position = site.to_global(Vector3(-18,-.02,3.7))
 	site._process(1.0)
+	assert(not motor.playing)
 	if not is_equal_approx(site.cycle_time, 3.0) or site.reverse_warning.playing:
 		printerr("Mixer moved or kept beeping while the player blocked its route")
 		quit(1)
 		return
 	game.walker.global_position = approach
 	site._process(1.0)
+	assert(motor.playing)
+	game.listener.global_position = listener_before
 	if not is_equal_approx(site.cycle_time, 4.0) or not site.reverse_warning.playing:
 		printerr("Mixer did not resume backing with its warning after the player moved")
 		quit(1)
