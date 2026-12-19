@@ -589,13 +589,13 @@ func verify() -> void:
 					game.paused = false
 					game.sound_on = false
 					plant._process(0.0)
-					if item.impact.playing or not item.fall.visible:
-						fail("Muting must silence the stream while leaving the material visible")
+					if not item.impact.playing or not item.fall.visible:
+						fail("Disabling the player engine must not silence falling aggregate")
 						return
 					game.sound_on = true
 					plant._process(0.0)
 					if not item.impact.playing:
-						fail("The tipping sound must return when unmuted during the same stream")
+						fail("The tipping sound must continue when the engine is enabled")
 						return
 				seen.y = 1
 			if item.loader.position.distance_to(start) > 4.0: seen.z = 1

@@ -16,6 +16,7 @@ var rows_hit := 0
 var ground := 0.0
 var sofa: Node3D
 var poof: AudioStreamPlayer3D
+var row_hits: Array[AudioStreamPlayer3D] = []
 var launch := Vector3.ZERO
 var stacks: Array[Node3D] = []
 var scattered: Array[Dictionary] = []
@@ -29,6 +30,7 @@ func reset() -> void:
 		remove_child(child)
 		child.queue_free()
 	stacks.clear()
+	row_hits.clear()
 
 func start(city: Node3D) -> void:
 	reset()
@@ -80,7 +82,18 @@ func start(city: Node3D) -> void:
 		samples.encode_s16(index * 2, int(sample * 16000 * minf(time * 180.0, 1.0) * exp(-20.0 * time)))
 	wave.data = samples
 	poof.stream = wave
+	poof.bus = &"Traffic and radio"
+	poof.volume_db = -6.0
 	sofa.add_child(poof)
+	for index in ROWS.size():
+		var hit := AudioStreamPlayer3D.new()
+		hit.stream = wave
+		hit.bus = poof.bus
+		hit.position = Vector3(ROWS[index], ground + .8, LANE)
+		hit.pitch_scale = [1.32, 1.14, 1.24][index]
+		hit.max_distance = 32.0
+		add_child(hit)
+		row_hits.append(hit)
 
 func surface_at(x: float, z: float) -> float:
 	if is_instance_valid(sofa) and sofa.get_parent() == self and absf(z - LANE) < 3.25 and absf(x - LANDING) < 3.4:
@@ -119,8 +132,7 @@ func advance(city: Node3D, delta: float, previous: Vector3) -> void:
 		if progress >= 1.0:
 			flight = 0.0
 			active = false
-			if city.sound_on:
-				poof.play()
+			poof.play()
 			var bounce := create_tween()
 			bounce.tween_property(sofa, "scale:y", .93, .12)
 			bounce.tween_property(sofa, "scale:y", 1.0, .26).set_trans(Tween.TRANS_ELASTIC)
@@ -135,6 +147,9 @@ func advance(city: Node3D, delta: float, previous: Vector3) -> void:
 	for index in ROWS.size():
 		if not stacks[index].has_meta("hit") and minf(previous.x, position_now.x) - 1.7 <= ROWS[index] and maxf(previous.x, position_now.x) + 1.7 >= ROWS[index]:
 			stacks[index].set_meta("hit", true)
+			var hit := row_hits[index]
+			hit.volume_db = lerpf(-18.0, -8.0, clampf(absf(city.speed) / 18.0, 0.0, 1.0))
+			hit.play()
 			rows_hit += 1
 			var pieces := stacks[index].get_children()
 			for part in pieces.size():

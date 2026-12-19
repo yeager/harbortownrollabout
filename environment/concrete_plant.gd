@@ -664,7 +664,7 @@ func _process(delta: float) -> void:
 		city._set_reverse_warning(item.sound,travel < -.001)
 		var impact: AudioStreamPlayer3D = item.impact
 		var flow: MeshInstance3D = item.fall
-		if flow.visible and city.sound_on:
+		if flow.visible:
 			impact.position = Vector3(flow.position.x,SCREEN_TOP,flow.position.z)
 			impact.volume_db = linear_to_db(flow.scale.x) - (18.0 if impact.pitch_scale > 1.0 else 13.0)
 			if not impact.playing:
