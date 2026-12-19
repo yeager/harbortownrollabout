@@ -156,6 +156,23 @@ func check_sash(dax: Node3D) -> void:
 		assert(is_equal_approx(leaf.position.x, dax.sash_open_x if pending else closed))
 		assert(bag.visible == pending)
 
+func check_menu(dax: Node3D) -> void:
+	var cabinet := dax.find_child("Dax menu cabinet", true, false) as MeshInstance3D
+	var bounds: AABB = dax.global_transform.affine_inverse() * cabinet.global_transform * cabinet.get_aabb()
+	assert(absf(bounds.end.x + 8.0) < .003 and bounds.position.x >= -8.42)
+	var strip := dax.get_node("Menu canopy diffuser") as MeshInstance3D
+	var faces := cabinet.mesh.get_faces()
+	for column in 3:
+		var screen := dax.get_node("Backlit wall menu panel %d" % column) as MeshInstance3D
+		assert(screen.material_override == strip.material_override)
+		var centre := cabinet.to_local(screen.global_position)
+		# Check the centre and the four visible corners from the driver's side.
+		for offset in [Vector2.ZERO, Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
+			var point := centre + Vector3(0, offset.x * .82, offset.y * .80)
+			for i in range(0, faces.size(), 3):
+				assert(Geometry3D.segment_intersects_triangle(point + Vector3.LEFT, point,
+					faces[i], faces[i + 1], faces[i + 2]) == null, "Menu frame obscures a screen")
+
 func check_intercom(dax: Node3D) -> void:
 	var post := dax.find_child("Dax order post", true, false) as MeshInstance3D
 	var light := dax.get_node("Order status light") as MeshInstance3D
@@ -269,6 +286,7 @@ func run() -> void:
 	game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
+	check_menu(game.dax)
 	check_intercom(game.dax)
 	check_seating(game.dax)
 	check_sash(game.dax)

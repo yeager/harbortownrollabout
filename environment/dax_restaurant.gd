@@ -347,10 +347,11 @@ func _burger_ad() -> void:
 func _order_menu() -> void:
 	var screen := city._material(Color("#fff1d4"), .64, true) as StandardMaterial3D
 	screen.emission_energy_multiplier = .64
-	_box("Wall menu housing", Vector3(.22, 1.87, 5.53), Vector3(-8.08, 1.62, -3.49), DARK)
-	_box("Menu light hood", Vector3(.29, .085, 5.48), Vector3(-8.27, 2.55, -3.49), DARK)
+	var cabinet := preload("res://environment/dax_menu.glb").instantiate() as Node3D
+	cabinet.position = Vector3(-8.0, .685, -3.49)
+	add_child(cabinet)
 	var strip := _box("Menu canopy diffuser", Vector3(.055, .014, 5.30),
-		Vector3(-8.38, 2.502, -3.49), CREAM)
+		Vector3(-8.355, 2.494, -3.49), CREAM)
 	strip.material_override = screen
 	menu_light = SpotLight3D.new()
 	menu_light.name = "Menu light spill"
@@ -372,10 +373,10 @@ func _order_menu() -> void:
 	]
 	for column in 3:
 		var z := -5.25 + column * 1.76
-		var face := _box("Backlit wall menu panel", Vector3(.035, 1.71, 1.67), Vector3(-8.20, 1.62, z), CREAM)
+		var face := _box("Backlit wall menu panel %d" % column, Vector3(.035, 1.71, 1.67), Vector3(-8.20, 1.62, z), CREAM)
 		face.material_override = screen
-		_box("Menu colour band", Vector3(.045, .34, 1.67), Vector3(-8.22, 2.25, z), [TEAL, Color("#72547c"), Color("#9c482f")][column])
-		_sign(headings[column], Vector3(-8.258, 2.25, z), 1.51, -PI / 2, CREAM, .0055)
+		_box("Menu colour band", Vector3(.045, .39, 1.65), Vector3(-8.214, 2.275, z), [TEAL, Color("#72547c"), Color("#9c482f")][column])
+		_sign(headings[column], Vector3(-8.258, 2.275, z), 1.51, -PI / 2, CREAM, .0055)
 		for row in listings[column].size():
 			var y: float = 1.85 - row * .41
 			var specials_tile: int = [[-1, 0, 1], [-1, 2], [-1, 3]][column][row]
@@ -412,8 +413,8 @@ func _order_station() -> void:
 	indicator.material_override = order_indicator
 	_update_order_indicator()
 	_sign("1 · Order here", Vector3(-8.88, 1.66, -.11), 1.09, -PI / 2)
-	_box("Ordering station header", Vector3(.32, .21, 2.92), Vector3(-8.18, 2.70, -3.49), TEAL)
-	_sign("Drive-through", Vector3(-8.35, 2.72, -3.49), 2.55, -PI / 2, CREAM, .005)
+	_box("Ordering station header", Vector3(.35, .304, 2.92), Vector3(-8.165, 2.791, -3.49), TEAL)
+	_sign("Drive-through", Vector3(-8.35, 2.81, -3.49), 2.55, -PI / 2, CREAM, .005)
 	_box("Entrance sign post", Vector3(.20, 2.23, .20), Vector3(-7.65, 1.115, -14.8), DARK)
 	_box("Entrance sign panel", Vector3(1.96, .89, .12), Vector3(-7.65, 2.46, -14.91), TEAL)
 	_sign("Dax", Vector3(-7.65, 2.65, -14.99), 1.65, PI)

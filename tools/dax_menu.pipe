@@ -1,0 +1,23 @@
+# Dax menu cabinet. Local origin at the wall on the bottom edge.
+# Z up, metres. Existing menu labels and photographs face -X.
+def graphite(p) = p | mat("Graphite",color=(.018,.034,.037),metallic=.32,roughness=.42)
+def alloy(p) = p | mat("Brushed aluminium",color=(.26,.34,.34),metallic=.67,roughness=.38)
+def enamel(p) = p | mat("Dax teal",color=(.007,.125,.114),metallic=.16,roughness=.36)
+def plate(h,w,d,r) = box(h,w,d) | bevel(vertical,r,3) | rot(0,90,0)
+def window(h,w,r) = plate(h,w,.15,r) | move(0,-1.76,0) | array(3,(0,1.76,0))
+Back = graphite(plate(1.87,5.51,.19,.09) | move(-.095,0,.935))
+# One cut per backlit panel. Polished returns flank the dark gaskets.
+Surround = enamel(plate(1.86,5.49,.044,.08) | cut(window(1.737,1.701,.041)) | move(-.205,0,.935))
+Trim = alloy(plate(1.792,5.274,.019,.057) | cut(window(1.718,1.68,.033)) | move(-.231,0,.935))
+Gasket = graphite(plate(1.755,5.239,.028,.049) | cut(window(1.694,1.654,.028)) | move(-.223,0,.935))
+# A folded drip edge and a channel for the game's warm light strip.
+Header = graphite(box(.20,5.39,.08) | bevel(vertical,.03,2) | move(-.115,0,1.869))
+Canopy = graphite(box(.405,5.595,.052) | bevel(vertical,.06,3) | rot(0,-6,0) | move(-.202,0,1.891))
+Lip = alloy(box(.032,5.51,.055) | bevel(vertical,.013,2) | move(-.399,0,1.864))
+Channel = graphite(box(.102,5.35,.04) | bevel(vertical,.022,2) | move(-.355,0,1.833))
+Sill = alloy(box(.082,5.39,.025) | bevel(vertical,.025,2) | move(-.205,0,.019))
+def latch(y) = alloy(plate(.272,.053,.041,.018) | move(-.238,y,.906))
+LatchL = latch(-2.688)
+LatchR = latch(2.688)
+camera((-5.1,2.4,1.7),(-.1,0,.94),fov=62)
+render(studio=true)
