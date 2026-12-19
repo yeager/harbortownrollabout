@@ -592,7 +592,7 @@ def build():
     target=args.output_dir/'vehicles/articulated_dumper.glb';target.parent.mkdir(parents=True,exist_ok=True)
     exported=export_copy(root,target)
     summary={'source':str(source),'export':str(target),'export_mesh_objects':len(exported),'materials':len(p),'wheel_pivots':6,
-             'source_mesh_objects':len(objects),'phase':'development primary/secondary forms; not playable or final-quality approved'}
+             'source_mesh_objects':len(objects),'phase':'playable development model; final quality not approved'}
     (review/'build.json').write_text(json.dumps(summary,indent=2)+'\n')
     print('AX40_BUILD',json.dumps(summary))
 
