@@ -469,6 +469,14 @@ high-beam lenses and independent engine playback are now verified. Exact interio
 references, complete instruments, full steering-clearance/gate-route review and
 further exterior refinement remain open.
 
+## Granne i manuell rullstol
+
+[Quickie Nitrum hos Millercare](https://www.millercare.co.uk/products/quickie-nitrum-rigid-active-wheelchair) gav bildstöd för den låga ryggen, den öppna ramen, drivringarna och de små länkhjulen. Spelets turkosa stol har egna proportioner med 62 cm bakhjul, separat fotplatta och 20 ekrar per bakhjul. Mannen använder spelets ansikte, jacka och skor. Armbågarna böjs mot handen som följer drivringen under påskjutet och lyfts under återföringen. De två sidorna följer var sitt hjul när stolen vänder.
+
+Godot-provet i tests/wheelchair.gd granskar hjulvinklar efter en sekund och följer färden på trottoaren mellan x = −42 och −18 vid z = −54,025. Med --capture sparas två närbilder för granskning av sittställningen. [Quickies tillbehörskatalog, sidan 33](https://www.sofamed.com/documents/quickie/brochure-options-et-accessoires-argon-2.pdf#page=33) gav bildstöd för gaffel och axel. Varje framhjul följer sin egen styrtapp med 26 mm eftersläpning, valt för spelets modell. Provet kontrollerar att hjulens centrum ligger 78 mm över stolens markplan och att gafflarna rätar upp sig efter vändning.
+
+[Sidovy av Quickie Nitrum](https://www.aidealautonomie.net/mobilite/19912-fauteuil-roulant-actif-leger-quickie-nitrum-4050063059398.html) användes som kompletterande referens. Ekrar och drivringar har metallmaterial utan självlysning. Rulljudet följer båda drivhjulen, även när de roterar åt olika håll.
+
 ## Regnpölar på körbanan
 
 [Foto hos KQED](https://www.kqed.org/news/11350519/how-does-rain-create-more-potholes) som inspiration för vattnets kontakt med däcket. Egen shader med ojämn strandlinje och regnringar. Kontrollerad i spelet på våt asfalt. Ljudet återskapas med tools/make_puddle_splash.py och NumPy.

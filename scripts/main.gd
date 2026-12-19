@@ -1723,6 +1723,10 @@ var quay_windsock_finish: ShaderMaterial
 var windsock_swivels: Array[Node3D] = []
 var boule_release := Vector3.ZERO
 var walker_data: Array[Dictionary] = []
+var wheelchair_entry: Dictionary
+const CHAIR_ROUTE := Vector2(-42, -18)
+var wheelchair_rider: Node3D
+const Wheelchair := preload("res://characters/wheelchair.gd")
 
 func _reset_parked_controls() -> void:
 	parked_light_settings.resize(VEHICLE_SCENES_ALL.size())
@@ -2390,6 +2394,7 @@ func _save_checkpoint() -> void:
 	if mode == "playing":
 		road_checkpoint.clear()
 		road_checkpoint = {
+			"wheelchair": wheelchair_entry.chair.checkpoint(wheelchair_entry),
 			"vehicle": vehicle_index, "position": ambulance.global_position, "practice": practice_active,
 			"vehicle_sound": sound_on,
 			"crash_tow_left": crash_tow_left,
@@ -3852,6 +3857,11 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	for item in walker_data:
 		if item.get("traffic_route",false): continue
 		people.append(item.actor)
+		if item.has("chair") and item.actor.is_visible_in_tree():
+			var chair_bounds: AABB = item.actor.global_transform * Wheelchair.BODY_BOUNDS
+			var chair_motion := travel_direction * (1.0 + speed * speed / 10.0 + absf(speed) * delta)
+			var chair_contact := _road_body_contact(chair_bounds, chair_motion)
+			stopping_distance = minf(stopping_distance, maxf(0.0, chair_contact - .4))
 		if item.has("pet") and item.pet.is_visible_in_tree():
 			var bounds: AABB = (ambulance.global_transform.affine_inverse() * item.pet.global_transform) * item.pet.BODY_BOUNDS
 			if bounds.position.x < player_half_size.x+.2 and bounds.end.x > -player_half_size.x-.2:
@@ -18500,6 +18510,9 @@ func _walking_hits_building(torso: Vector3, wall: AABB) -> bool:
 
 func _on_foot_clear(p: Vector3, parked_bounds: Array[Rect2] = [], tram_bounds: Array[AABB] = [],
 		parked_already_clear := false) -> bool:
+	if is_instance_valid(wheelchair_rider) and wheelchair_rider.is_visible_in_tree() and wheelchair_rider.position.distance_squared_to(p) < 4.0:
+		if Wheelchair.BODY_BOUNDS.grow(.22).has_point(wheelchair_rider.to_local(p + Vector3.UP * .4)):
+			return false
 	if is_instance_valid(workshop_car) and workshop_car.visible and WORKSHOP_CAR_BOUNDS.grow(.2).has_point(p): return false
 	if is_instance_valid(casualty) and casualty.visible and casualty.get_parent()==self and AABB(casualty.position-Vector3(2.35,1,1.1),Vector3(4.7,3,2.2)).has_point(p): return false
 	if not _play_bounds().grow(-.25).has_point(Vector2(p.x,p.z)):
@@ -22274,6 +22287,16 @@ func _build_pedestrians() -> void:
 	lost_figurine = shops._boutique_toy(Vector3.ZERO,true)
 	lost_figurine.add_child(rabbit_sound)
 	_build_boule_court()
+	_make_walker("Wheelchair neighbour", -34, -54.025, 1, Color("#b35028"), Color("#354253"))
+	var rider: Dictionary = walker_data.back()
+	wheelchair_entry = rider
+	rider.stretch = CHAIR_ROUTE
+	rider.speed = 1.12
+	rider.actor.position.y = _foot_height(-34, -54.025)
+	wheelchair_rider = rider.actor
+	rider.chair = Wheelchair.new()
+	rider.chair.build(self, rider.actor)
+	vehicle_audio.walking_aids.append(rider)
 
 func _build_courier_delivery() -> void:
 	add_child(courier)
@@ -23798,12 +23821,12 @@ func _update_small_talk(delta: float) -> void:
 	for i in walker_data.size():
 		var first: Dictionary = walker_data[i]
 		var a: Node3D = first.actor
-		if a == santa or first.has("scooter") or first.has("quay_route") or observer.distance_to(a.position) > 16.0: continue
+		if a == santa or first.has("chair") or first.has("scooter") or first.has("quay_route") or observer.distance_to(a.position) > 16.0: continue
 		for j in range(i+1,walker_data.size()):
 			var second: Dictionary = walker_data[j]
 			var b: Node3D = second.actor
 			var gap := b.position.x-a.position.x
-			if b == santa or second.has("scooter") or second.has("quay_route") or first.direction == second.direction or gap*float(first.direction) <= .85: continue
+			if b == santa or second.has("chair") or second.has("scooter") or second.has("quay_route") or first.direction == second.direction or gap*float(first.direction) <= .85: continue
 			if a.position.distance_to(b.position) > 2.3 or absf(a.position.z-b.position.z) > 1.1: continue
 			chat_pair.assign([a,b])
 			chat_reply = false
@@ -23962,11 +23985,18 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if absf(local.x) > absf(current_local.x):
 				blocked = false
 		blocked = blocked or not street_signals.pedestrian_step_clear(person.position, next, closed_crossings) or _near_parked_vehicle(next, .4, parked_bounds, parked_grid)
-		if item.get("pushing",false):
-			var front := next-person.basis.z*.88
+		if item.get("pushing",false) or item.has("chair"):
+			var front := next - person.basis.z * (.36 if item.has("chair") else .88)
 			var relative := world_to_car * front
 			blocked = blocked or (car_visible and absf(relative.x)<player_half_size.x+.36 and relative.z > -front_reach-.4 and relative.z < rear_reach+.4)
 			blocked = blocked or _near_parked_vehicle(front, .38, parked_bounds, parked_grid)
+		if item.has("chair") and walker.visible:
+			var relative := person.to_local(walker.position + Vector3.UP * .4)
+			var finish := relative - person.basis.inverse() * (next - person.position)
+			var clearance := Wheelchair.BODY_BOUNDS.grow(.24)
+			if clearance.intersects_segment(relative, finish) != null:
+				blocked = true
+				person.rotation.y = previous_heading
 		var distance := 0.0
 		if not blocked:
 			var checked_height := next.y
@@ -23986,6 +24016,11 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			item.scooter.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 			item.scooter.roll(distance,person.scale.y,delta)
 			person.position.y = _foot_height(person.position.x,person.position.z) + Scooter.DECK_HEIGHT*person.scale.y
+			continue
+		if item.has("chair"):
+			var yaw := angle_difference(previous_heading, person.rotation.y)
+			item.chair.advance(distance, yaw)
+			vehicle_audio.wheelchair_travel(item, distance, yaw, delta)
 			continue
 		if item.has("stroller"):
 			_fit_stroller_to_ground(person, item.stroller, item.wheels)
@@ -33471,6 +33506,8 @@ func _append_pedestrian_obstacles(obstacles: Array[AABB], exclude: Node3D = null
 		obstacles.append(AABB(person.position-Vector3(.28,1,.28),Vector3(.56,3,.56)))
 		if neighbour.has("pet") and neighbour.pet.is_visible_in_tree():
 			obstacles.append(neighbour.pet.global_transform * neighbour.pet.BODY_BOUNDS)
+		if neighbour.has("chair"):
+			obstacles.append(person.global_transform * Wheelchair.BODY_BOUNDS)
 		if neighbour.get("pushing",false):
 			var cart_position := person.position-person.basis.z*.73
 			obstacles.append(AABB(cart_position-Vector3(.48,1,.32),Vector3(.96,3,.64)))
@@ -34455,6 +34492,8 @@ func _restore_parked_mixer() -> void:
 func _resume_road_checkpoint() -> void:
 	if mode != "menu" or road_checkpoint.is_empty():
 		return
+	if road_checkpoint.has("wheelchair"):
+		wheelchair_entry.chair.restore(wheelchair_entry, road_checkpoint.wheelchair)
 	_reset_crash_tow()
 	boat_wakes.clear()
 	_clear_wake_trails()
@@ -35292,6 +35331,8 @@ func _valid_checkpoint(saved: Variant) -> bool:
 	if not _checkpoint_fields(saved, {"vehicle": TYPE_INT, "position": TYPE_VECTOR3, "heading": TYPE_FLOAT,
 			"mission": TYPE_INT, "recovery": TYPE_INT, "taxi": TYPE_INT, "bus": TYPE_INT,
 			"progress": TYPE_DICTIONARY, "free_drive": TYPE_BOOL}):
+		return false
+	if saved.has("wheelchair") and not Wheelchair.valid_state(saved.wheelchair, CHAIR_ROUTE):
 		return false
 	if saved.vehicle < 0 or saved.vehicle >= VEHICLE_NAMES_ALL.size() or saved.mission < 0 or saved.mission > TARGETS.size():
 		return false
