@@ -5,6 +5,7 @@ const Trailer := preload("res://vehicles/semitrailer.gd")
 # One instanced draw for all low spots. Collision uses the same ellipse centres
 # and axes as the planes, just inside the uneven waterline.
 const GRID := 8.0
+const RADIUS_SQUARED := .18
 const SPLASH = preload("res://audio/tyre_puddle.wav")
 var pools: Array[AABB] = []
 var cells := {}
@@ -92,7 +93,7 @@ func _cell(point: Vector3) -> Vector2i:
 func _inside(point: Vector3, pool: AABB) -> bool:
 	var d := point - pool.get_center()
 	var uv := Vector2(d.x / pool.size.x, d.z / pool.size.z)
-	return uv.length_squared() < .18 * fill * fill
+	return uv.length_squared() < RADIUS_SQUARED * fill * fill
 
 func underfoot(point: Vector3) -> bool:
 	if fill < .18:
@@ -187,20 +188,24 @@ func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[No
 		var travel := start.distance_to(end)
 		if travel < delta * .65 or travel > 12.0:
 			continue
-		var steps := ceili(travel / (.7 * fill))
-		for step in range(1, steps + 1):
-			var point := start.lerp(end, float(step) / steps)
-			var key := _cell(point)
-			if not cells.has(key):
-				continue
-			for pool: AABB in cells[key]:
-				if absf(road_y - pool.position.y) > .25:
+		var first := _cell(start.min(end))
+		var last := _cell(start.max(end))
+		for x in range(first.x, last.x + 1):
+			for z in range(first.y, last.y + 1):
+				var key := Vector2i(x, z)
+				if not cells.has(key):
 					continue
-				if _inside(point, pool) and not _inside(start, pool):
+				for pool: AABB in cells[key]:
+					if absf(road_y - pool.position.y) > .25:
+						continue
+					var t := _contact_fraction(start, end, pool)
+					if t < 0:
+						continue
 					var strength := smoothstep(.65, 17.0, travel / delta)
 					var gain := lerpf(-15.0, -2.0, strength) + linear_to_db(fill)
 					var pitch := lerpf(.84, 1.19, strength) + sin(pool.position.x + pool.position.z) * .06
 					if passing:
+						var point := start.lerp(end, t)
 						point.y = pool.position.y
 						_passing_splash(point, gain, pitch)
 						return true
@@ -210,3 +215,20 @@ func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[No
 					cooldown = .26
 					return true
 	return false
+
+func _contact_fraction(start: Vector3, end: Vector3, pool: AABB) -> float:
+	# Normalize the ellipse to a circle and sweep the full wheel path.
+	var center := pool.get_center()
+	var axes := Vector2(pool.size.x, pool.size.z)
+	var from_uv := Vector2(start.x - center.x, start.z - center.z) / axes
+	var radius_sq := RADIUS_SQUARED * fill * fill
+	if from_uv.length_squared() < radius_sq:
+		return -1.0
+	var motion := Vector2(end.x - start.x, end.z - start.z) / axes
+	var length_sq := motion.length_squared()
+	if length_sq == 0.0:
+		return -1.0
+	var t := clampf(-from_uv.dot(motion) / length_sq, 0.0, 1.0)
+	if (from_uv + motion * t).length_squared() >= radius_sq:
+		return -1.0
+	return t

@@ -4,6 +4,7 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	check_wheel_sweep()
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await game._start_game()
@@ -154,3 +155,28 @@ func check_passing_car(game, center: Vector3, car: Dictionary) -> void:
 	water.update_weather(1, 0, 1)
 	actor.global_transform = saved
 	actor.visible = shown
+
+# At 24 m/s a slow frame can span the whole puddle. The shallow chord
+# lies between the old point samples, across the boundary of two grid cells.
+func check_wheel_sweep() -> void:
+	var water := preload("res://scripts/street_puddles.gd").new()
+	root.add_child(water)
+	water.update_weather(1, 0, 1)
+	var pool := AABB(Vector3(2.75, 0, 7.38), Vector3(2.5, 0, 1.24))
+	water.cells[Vector2i(0, 0)] = [pool]
+	water.cells[Vector2i(0, 1)] = [pool]
+	var wheel := Node3D.new()
+	root.add_child(wheel)
+	var wheels: Array[Node3D] = [wheel]
+	for direction: int in [-1, 1]:
+		for offset: float in [1.0, 1.1]:
+			var center := pool.get_center() + Vector3.RIGHT * offset
+			var step := Vector3.BACK * direction * 2.4
+			wheel.position = center + step
+			var start := Transform3D(Basis.IDENTITY, center - step)
+			water.cooldown = 0.0
+			water.player.stop()
+			var hit := water.drive(start, wheel.global_transform, wheels, .2)
+			assert(hit == (offset == 1.0) and water.player.playing == hit)
+	wheel.free()
+	water.free()
