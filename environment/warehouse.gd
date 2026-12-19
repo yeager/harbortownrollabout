@@ -77,6 +77,7 @@ var truck_wheels: Array[Node3D] = []
 var truck_bounds_index: int
 var forklift_bounds_index: int
 var cycle_time := 4.0
+var truck_air := AudioStreamPlayer3D.new()
 var truck_reverse: AudioStreamPlayer3D
 var fork_reverse: AudioStreamPlayer3D
 var fork_tail_finish := StandardMaterial3D.new()
@@ -309,6 +310,12 @@ func build(town: Node3D) -> void:
 	cargo_latch.max_distance = 28.0
 	cargo_latch.volume_db = -12.0
 	doors[0].get_node("Lock handle grip").add_child(cargo_latch)
+	truck_air.stream = preload("res://audio/air_brake_release.wav")
+	truck_air.bus = &"Traffic and radio"
+	truck_air.unit_size = 3.0
+	truck_air.max_distance = 18.0
+	truck_air.position = Vector3(0, .45, 2.0)
+	truck.add_child(truck_air)
 	truck_reverse = city._make_reverse_warning(truck, Vector3(0,1.15,4.08))
 	_truck(5.4, TRUCK_Z, false)
 	truck_bounds_index = city.building_bounds.size()
@@ -1107,8 +1114,11 @@ func _lift_height(t: float) -> float:
 	return height * (1.0 - smoothstep(20.0,23.0,t))
 
 func _process(delta: float) -> void:
-	if cargo_latch.playing and (city.paused or city.mode != "playing"):
-		cargo_latch.stop()
+	if city.paused or city.mode != "playing":
+		if cargo_latch.playing:
+			cargo_latch.stop()
+		if truck_air.playing:
+			truck_air.stop()
 	if forklift_job:
 		_update_fork_beacon(not city.paused and job_pallet_count < PALLET_COUNT,delta)
 		_set_truck_reversing(false)
@@ -1133,7 +1143,7 @@ func _process(delta: float) -> void:
 			and not _blocks_loading(forklift_bounds_index, fork_step, lift_moving) \
 			and not _blocks_doors(next, truck_step) \
 			and not _blocks_unloading(next)
-	_set_truck_reversing(advancing and truck_step > .0001)
+	_set_truck_reversing(advancing and not wrapped and truck_step > .0001)
 	# Smoothstep decelerates after the midpoint of each travel leg.
 	var slowing := (next > 27.5 and next < 31.0) or (next > 56.0 and next < 60.0)
 	truck_brake_material.emission_enabled = advancing and slowing and absf(truck_step) > .0001
@@ -1151,9 +1161,13 @@ func _process(delta: float) -> void:
 				_set_ground_pallet_visible(delivered_pallets[i], delivered_bounds_start + i, false)
 		var pickup := cycle_time < 6.0 and next >= 6.0
 		var placed := cycle_time < PALLET_HANDOFF_TIME and next >= PALLET_HANDOFF_TIME
+		var docked := not loading_more and (wrapped or (cycle_time < 31.0 and next >= 31.0))
 		var was_closed := is_zero_approx(doors[0].rotation.y)
 		cycle_time = next
 		_pose_loading(cycle_time)
+		if docked and city.listener.global_position.distance_squared_to(truck_air.global_position) < truck_air.max_distance ** 2:
+			truck_air.volume_db = -15.0 - city.vehicle_audio.street_loss_db
+			truck_air.play()
 		var closed := is_zero_approx(doors[0].rotation.y)
 		if closed != was_closed and city.listener.global_position.distance_squared_to(cargo_latch.global_position) < cargo_latch.max_distance ** 2:
 			cargo_latch.pitch_scale = .86 if closed else 1.12

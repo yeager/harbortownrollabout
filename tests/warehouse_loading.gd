@@ -468,6 +468,26 @@ func verify() -> void:
 	warehouse._process(.1)
 	assert(not warehouse.truck_reverse.playing)
 	game.paused = false
+	var air: AudioStreamPlayer3D = warehouse.truck_air
+	var saved_listener: Vector3 = game.listener.global_position
+	for arrival in [31.0, 60.0]:
+		warehouse.load_round = warehouse.PALLET_COUNT - 1
+		warehouse.cycle_time = arrival - .15
+		warehouse._pose_loading(warehouse.cycle_time)
+		game.listener.global_position = air.global_position
+		warehouse._process(.1)
+		assert(not air.playing)
+		game.paused = true
+		warehouse._process(.1)
+		assert(not air.playing)
+		game.paused = false
+		warehouse._process(.1)
+		assert(air.playing and not warehouse.truck_reverse.playing)
+		air.stop()
+		warehouse._process(.1)
+		assert(not air.playing)
+	game.listener.global_position = saved_listener
+	warehouse.load_round = warehouse.PALLET_COUNT - 1
 	var brake_lenses := truck.find_children("Rear brake lens*", "MeshInstance3D", true, false)
 	assert(brake_lenses.size() == 2)
 	for phase in [26.0, 29.0, 54.0, 58.0]:
@@ -734,7 +754,7 @@ func verify() -> void:
 			for frame in 130:
 				var previous_z: float = warehouse.truck.position.z
 				warehouse._process(.1)
-				var reversing: bool = warehouse.truck.position.z - previous_z > .0001
+				var reversing: bool = warehouse.truck.position.z - previous_z > .0001 and warehouse.cycle_time >= 52.0
 				assert(warehouse.truck_reverse.playing == reversing)
 				assert(warehouse.truck_reverse_material.emission_enabled == reversing)
 				return_warning_seen = return_warning_seen or reversing
