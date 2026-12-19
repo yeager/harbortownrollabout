@@ -13781,6 +13781,16 @@ func _build_city_blocks() -> void:
 		_make_box("Backrest board",Vector3(2.0,.135,.065),Vector3(30,.86+i*.17,21.927),Color("#926e4e"),true)
 
 func _finish_library_granite(model: Node3D) -> void:
+	# The replacement flight starts at the centre of the bottom step.
+	var steps := model.find_child("Side entrance granite steps", true, false) as MeshInstance3D
+	var bounds := steps.get_aabb()
+	var entry := preload("res://environment/library_steps.glb").instantiate()
+	steps.position += Vector3(bounds.position.x, bounds.position.y, bounds.get_center().z)
+	steps.mesh = (entry.find_child("Library granite flight", true, false) as MeshInstance3D).mesh
+	var rails := entry.find_child("Library iron railings", true, false) as MeshInstance3D
+	rails.owner = null
+	rails.reparent(steps, false)
+	entry.free()
 	var granite := ShaderMaterial.new()
 	granite.shader = preload("res://environment/library_granite.gdshader")
 	for pattern in ["Entry threshold", "Granite sill*", "Granite lintel*", "Side entrance granite steps"]:
