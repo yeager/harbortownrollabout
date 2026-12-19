@@ -1,0 +1,9 @@
+# Renderer pair retention count — AMD workstation, 2026-12-19
+
+A temporary diagnostic in the local Godot NG source counted previous `InstancePair` records, retained pairs and filtered BVH hits in `RendererSceneCull::PairInstances::pair`. It did not alter the pairing behavior. The editor was built locally without an NVIDIA SDK after the Linux NGX no-SDK link fix. A bakery drive sampled 120 frames on X11/OpenGL Compatibility at 960 × 600, fixed 60 Hz simulation, Performance preset, 100 m view and 75% 3D scale. All 120 frames held focus, exit was 0, and the log had no error or warning lines. The frame median was 26.37 ms, but this instrumented run is not an FPS comparison.
+
+Counter snapshots from just before route start (150,000 updates) to its end (1,400,000 updates) differ by 4,328,211 old pairs, 4,309,181 retained pairs and 4,489,645 filtered BVH hits. Thus about 99.56% of the old pairs in this bracket were retained. The bracket includes a small amount of surrounding setup and teardown; counters were reported every 10,000 updates. Repeated allocation and retirement of mostly retained records is therefore real work on this route.
+
+The migration handoff already contains a private pair-record reuse experiment. Its 80-phase lifetime check later passed with identical images, but its driving ABBA medians of 22.89 / 22.99 / 22.90 / 23.28 ms gave no reliable gain. The retention count explains an opportunity but does not overturn that measured result. The diagnostic source was removed and the local editor rebuilt from the ordinary source; no pairing change or game default was adopted. The separate Linux no-SDK link fix is documented in the engine repository. This Linux observation does not establish Windows performance.
+
+Private evidence: `~/.cache/harbortown-pair-diagnostic-profile/run.log`, `frames.csv`, `~/.cache/harbortown-pair-diagnostic-build*.log`; prior candidate: [pairing lifetime review](pairing-lifetime-amd-20261219.md).
