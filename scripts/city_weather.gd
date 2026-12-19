@@ -37,6 +37,7 @@ const PARTICLE_DRIFT_THRESHOLD_SQUARED := .002 * .002
 const RAIN_SILENCE_DB := -60.0
 const RAIN_OUTDOOR_DB := -23.0
 const RAIN_SHELTER_DB := 12.0
+var winter_wind: AudioStreamPlayer
 var roof_audio: AudioStreamPlayer
 var rain_audio := AudioStreamPlayer.new()
 var rain_particles: GPUParticles3D
@@ -185,6 +186,8 @@ func _update_emitters() -> void:
 
 
 func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := false) -> void:
+	if season == 4 or is_instance_valid(winter_wind):
+		_update_winter_wind(delta, active, sheltered or in_cab)
 	if in_cab or is_instance_valid(roof_audio):
 		_update_roof_rain(delta, active, in_cab and not sheltered)
 	if not active:
@@ -203,6 +206,34 @@ func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := fa
 	rain_audio.volume_db = move_toward(rain_audio.volume_db, target_db, delta * 46.0)
 	if rain_audio.playing and rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
 		rain_audio.stop()
+
+func _update_winter_wind(delta: float, active: bool, sheltered: bool) -> void:
+	var strength := smoothstep(.18, .95, wind_load)
+	var audible := active and season == 4 and strength > .01
+	if not winter_wind:
+		if not audible:
+			return
+		winter_wind = AudioStreamPlayer.new()
+		winter_wind.name = "Winter gusts"
+		winter_wind.stream = load("res://audio/winter_wind.ogg")
+		winter_wind.volume_db = RAIN_SILENCE_DB
+		add_child(winter_wind)
+	if not active:
+		winter_wind.stop()
+		winter_wind.volume_db = RAIN_SILENCE_DB
+		return
+	var target := RAIN_SILENCE_DB
+	if audible:
+		target = -22.0 + linear_to_db(strength) - (15.0 if sheltered else 0.0)
+		target = maxf(target, RAIN_SILENCE_DB)
+		winter_wind.pitch_scale = lerpf(.85, 1.06, strength)
+		if not winter_wind.playing:
+			winter_wind.play()
+	elif not winter_wind.playing:
+		return
+	winter_wind.volume_db = move_toward(winter_wind.volume_db, target, delta * 42.0)
+	if not audible and winter_wind.volume_db <= RAIN_SILENCE_DB:
+		winter_wind.stop()
 
 func _update_roof_rain(delta: float, active: bool, in_cab: bool) -> void:
 	var wet := active and in_cab and intensity.x > .025

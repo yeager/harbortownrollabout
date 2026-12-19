@@ -89,5 +89,34 @@ func run() -> void:
 	game._update_tree_audio(31, false)
 	assert(is_equal_approx(bike_bird - bird.volume_db, 10.0))
 	assert(is_equal_approx(bike_leaves - leaves.volume_db, 11.0))
+	game.weather.season = 4
+	game.weather.wind_load = .55
+	game.weather.update_rain_audio(1, true, false)
+	game._update_leaf_audio(1, false)
+	var gust: AudioStreamPlayer = game.weather.winter_wind
+	assert(gust.playing and gust.stream.loop and not leaves.playing)
+	var mild := gust.volume_db
+	var pitch := gust.pitch_scale
+	game.weather.wind_load = .94
+	game.weather.update_rain_audio(1, true, false)
+	assert(gust.volume_db > mild and gust.pitch_scale > pitch)
+	var outdoor := gust.volume_db
+	game.weather.update_rain_audio(1, true, true)
+	assert(is_equal_approx(gust.volume_db, outdoor - 15.0))
+	game.weather.update_rain_audio(1, true, false, true)
+	assert(is_equal_approx(gust.volume_db, outdoor - 15.0))
+	game.paused = true
+	assert(not gust.playing)
+	game.paused = false
+	game.weather.update_rain_audio(1, true, false)
+	assert(gust.playing)
+	game.weather.wind_load = .1
+	game.weather.update_rain_audio(1, true, false)
+	assert(not gust.playing)
+	game.weather.wind_load = .94
+	game.weather.update_rain_audio(1, true, false)
+	game.weather.season = 1
+	game.weather.update_rain_audio(1, true, false)
+	assert(not gust.playing)
 	print("Tree audio ", valid, " perches ", game.bird_perches.size())
 	game._finish_quit(false, int(not valid))
