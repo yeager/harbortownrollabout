@@ -11,6 +11,13 @@ func run() -> void:
 	game.set_process(false)
 	game.parcel_audio.stream = preload("res://audio/parcel_load.wav")
 	var effects := [game.parcel_audio, game.bumper_impact, game.star_chime, game.cat_meow]
+	var train = game.tram
+	effects.append_array([train.door_chime, train.return_door_chime, train.brake_sound,
+		train.return_brake_sound, train.rolling_sound, train.return_rolling_sound])
+	for cars in [train.sections, train.return_sections]:
+		var motor := cars[1].get_node("DoorMotor") as AudioStreamPlayer3D
+		motor.stream = preload("res://audio/tram_slide_close.wav")
+		effects.append(motor)
 	var valid := true
 	for immediate in [true, false]:
 		for effect in effects:

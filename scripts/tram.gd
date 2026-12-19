@@ -1220,6 +1220,14 @@ func stop_rolling_sounds() -> void:
 		brake_sound.stop()
 		return_brake_sound.stop()
 		brake_armed.fill(0)
+		# Door events are one-shots. Do not replay a queued warning on resume.
+		for chime: AudioStreamPlayer3D in [door_chime, return_door_chime]:
+			if not is_instance_valid(chime):
+				continue
+			chime.stop()
+			var motor := chime.get_parent().get_node_or_null("DoorMotor") as AudioStreamPlayer3D
+			if motor:
+				motor.stop()
 
 func _update_rolling_source(source: AudioStreamPlayer3D, cars: Array[Node3D], speed: float, listener_position: Vector3, inside := false) -> void:
 	if speed <= .12:
