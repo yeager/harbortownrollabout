@@ -16,6 +16,8 @@ const RAMP_RUN := 12.0
 var city: Node3D
 var red_start_lights: Array[MeshInstance3D] = []
 var green_start_light: MeshInstance3D
+var start_tone := AudioStreamPlayer3D.new()
+var last_signal := -1
 
 func build(town: Node3D, street_edge_x: float) -> void:
 	city = town
@@ -417,6 +419,13 @@ func _build_grandstand(side: int) -> void:
 
 func _build_start_lights() -> void:
 	var center := Vector3(-25.05,4.81,TURN_RADIUS)
+	start_tone.name = "Starting signal"
+	start_tone.bus = &"Traffic and radio"
+	start_tone.position = center
+	start_tone.unit_size = 10.0
+	start_tone.max_distance = 42.0
+	start_tone.volume_db = -12.0
+	add_child(start_tone)
 	city._make_box("Start signal mounting rail",Vector3(.34,.14,2.7),center+Vector3.UP*.26,Color("#415050"),false,self)
 	for offset in [-1.03,1.03]:
 		city._make_box("Signal rail hanger",Vector3(.099,.20,.108),
@@ -473,6 +482,15 @@ func _refresh_start_lights() -> void:
 	for i in red_start_lights.size():
 		red_start_lights[i].visible = i < reds
 	green_start_light.visible = race_active and clock >= 0.0 and clock < 2.0
+	var signal_index := reds if reds > 0 or green_start_light.visible else -1
+	if signal_index == last_signal:
+		return
+	last_signal = signal_index
+	if signal_index < 0:
+		start_tone.stop()
+		return
+	start_tone.stream = preload("res://audio/race_go.wav") if reds == 0 else preload("res://audio/race_ready.wav")
+	start_tone.play()
 
 func cancel() -> void:
 	race_active = false
@@ -837,6 +855,7 @@ func sync_rival_audio(suspended: bool) -> void:
 	if not race_active:
 		return
 	if suspended:
+		start_tone.stop()
 		rival_engine.stop()
 		rival_landing.stop()
 	elif not rival_engine.playing:

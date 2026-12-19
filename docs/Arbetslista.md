@@ -35,6 +35,7 @@
 - [x] Två syntetiska måsrop över kanalen och södra bassängen med 19–42 sekunders mellanrum dagtid. Godot NG verifierade position, variation och tystnad vid natt, regn över 55 procent, paus, spårvagn och inomhus i quay_audio samt trädläten i tree_audio.
 - [x] Däck och fjädring ger en duns vid landning efter fordonshopp. Godot NG verifierade en träff per brohopp, tyst långsam passage, paus och viktberoende ton och volym i jumps. Även monster_course och vehicle_audio godkända.
 - [x] Motståndarens monstertruck har positionsbundet fjädringsljud vid landning. Godot NG verifierade en duns per ramp under ett helt varv, långt tidssteg, paus och återgång i monster_course samt brohoppen i jumps.
+- [x] Monstertruckbanans startportal spelar tre korta toner och en högre startton i takt med lamporna. monster_course verifierade nedräkning, paus, långa tidssteg och omstart i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

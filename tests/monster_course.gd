@@ -202,8 +202,11 @@ func verify() -> void:
 			or rival_engine.get_parent() != course.rival or rival_engine.bus != &"Engines":
 		fail("The rival truck needs a positional V8 loop during the countdown")
 		return
+	var tone: AudioStreamPlayer3D = course.start_tone
+	assert(tone.playing and tone.stream == preload("res://audio/race_ready.wav"))
 	var countdown_clock: float = course.clock
 	game._toggle_pause()
+	assert(not tone.playing)
 	if rival_engine.playing:
 		fail("The rival engine kept playing while paused")
 		return
@@ -257,6 +260,10 @@ func verify() -> void:
 						return
 	game.ambulance.global_transform = saved_pose
 	for expected in [3,2,1,0]:
+		if expected < 3:
+			assert(tone.playing)
+			assert(tone.stream == (preload("res://audio/race_go.wav") if expected == 0 else preload("res://audio/race_ready.wav")))
+			tone.stop()
 		var lit := 0
 		for lens: MeshInstance3D in course.red_start_lights:
 			lit += int(lens.visible)
@@ -267,11 +274,14 @@ func verify() -> void:
 			fail("The rival moved before the countdown had elapsed")
 			return
 		if expected > 0:
-			course.advance(1.0,game.ambulance.position)
+			course.advance(.5,game.ambulance.position)
+			assert(not tone.playing)
+			course.advance(.5,game.ambulance.position)
 	if rival_engine.pitch_scale < 1.0:
 		fail("The rival engine did not rev at the start")
 		return
 	course.advance(.1, game.ambulance.position)
+	assert(not tone.playing)
 	if not is_equal_approx(course.rival_distance, .7):
 		fail("The rival did not advance at race speed after the start")
 		return
@@ -287,6 +297,7 @@ func verify() -> void:
 		return
 	course.start()
 	course.advance(course.COUNTDOWN + .1, course.STAGING)
+	assert(tone.playing and tone.stream == preload("res://audio/race_go.wav"))
 	if not is_equal_approx(course.rival_distance, .7):
 		fail("The rival included part of the countdown in its driving distance")
 		return
