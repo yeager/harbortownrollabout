@@ -38,7 +38,12 @@ class Fixture extends Node3D:
 	var wiper_pivots := []
 	var shopper_wiper_parts := []
 	var cockpit_view := true
-	var weather := {"intensity": Vector2.ZERO}
+	var weather := {"intensity": Vector2.ZERO, "snow": 0.0}
+	const BULLDOZER = Game.BULLDOZER
+	var ambulance := Node3D.new()
+	var blade_left := Vector3(-1, 0, 0)
+	var blade_right := Vector3(1, 0, 0)
+	var speed := 0.0
 	var mode := "playing"
 	var paused := false
 	var sound_on := true
@@ -74,7 +79,7 @@ var valid := true
 func _initialize() -> void:
 	run.call_deferred()
 
-func measure(label: String, seconds: float, silent := false, side := 0) -> void:
+func measure(label: String, seconds: float, silent := false, side := 0) -> float:
 	await create_timer(seconds).timeout
 	var frames := capture.get_buffer(capture.get_frames_available())
 	var channels := Vector2.ZERO
@@ -91,6 +96,7 @@ func measure(label: String, seconds: float, silent := false, side := 0) -> void:
 		printerr("Unexpected output for ", label)
 		valid = false
 	samples.append_array(frames)
+	return rms
 
 func drain_tail() -> void:
 	# Output latency varies. Keep the final buffer without requiring it to be audible.
@@ -241,6 +247,43 @@ func run() -> void:
 	await measure("Snow discharge", 1.5, false, 1)
 	audio._update_snow_discharge(city, false, 0.0, .016)
 	await drain_tail()
+	city.add_child(city.ambulance)
+	var preview_start := samples.size()
+	for model in [city.Game.MOWER, city.Game.FARM_TRACTOR, city.BULLDOZER]:
+		city.vehicle_index = model
+		var mowing: bool = model == city.Game.MOWER
+		city.weather.snow = 0.0 if mowing else .8
+		var label := "Mower" if mowing else ("Tractor blade" if model == city.Game.FARM_TRACTOR else "Dozer blade")
+		var slow := 0.0
+		for side in [-1, 1]:
+			city.speed = .8 if side < 0 else (3.2 if mowing else 6.0)
+			city.ambulance.position.x = side * 3
+			city.vehicle_model.position.x = side * 3
+			if mowing:
+				audio.mowing_left = .4
+				audio._update_mower(city, true, .016)
+			else:
+				audio.plough_contact(city)
+				audio._update_plough(city, true, .016)
+			await drain_tail()
+			var level := await measure(label + (" slow" if side < 0 else " fast"), .8, false, side)
+			if side < 0:
+				slow = level
+			elif level < slow * 1.4:
+				printerr("Insufficient speed response for ", label)
+				valid = false
+			if mowing:
+				audio._update_mower(city, true, .5)
+			else:
+				audio._update_plough(city, true, .5)
+			await drain_tail()
+			await measure(label + " stopped", .25, true)
+	if "--save-preview" in OS.get_cmdline_user_args():
+		if preload("res://tests/audio_preview.gd").save(samples.slice(preview_start), "user://blades.wav") != OK:
+			valid = false
+	city.vehicle_model.position.x = 0
+	city.weather.snow = 0.0
+	city.speed = 0.0
 	city.vehicle_index = city.Game.VACUUM_TRUCK
 	city.add_child(city.vacuum_hose)
 	city.vacuum_hose.position.x = -3
