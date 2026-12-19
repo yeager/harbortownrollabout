@@ -2,6 +2,10 @@ extends SceneTree
 ## Capture the actual Master effects chain with only the equipment under test.
 ## Pass -- --save-preview to write a listening sample to user://work-audio.wav.
 
+class Mixer extends Node3D:
+	var drum := Node3D.new()
+	var falling_concrete := Node3D.new()
+
 class Fixture extends Node3D:
 	const Game = preload("res://scripts/main.gd")
 	const PETERBILD = Game.PETERBILD
@@ -11,6 +15,12 @@ class Fixture extends Node3D:
 	const DUMPER = Game.DUMPER
 	const TIPPER_CYCLE = Game.TIPPER_CYCLE
 	const SWEEPER = Game.SWEEPER
+	const PUMP_TRUCK = Game.PUMP_TRUCK
+	const MIXER_TRUCK = Game.MIXER_TRUCK
+	var pump_boom
+	var concrete_plant := {"concrete_stream": Node3D.new()}
+	var concrete_unload_elapsed := 0.0
+	var mission_index := 0
 	const PAVER = Game.PAVER
 	var paver_feed_rate := 1.5
 	const ROAD_MILL = Game.ROAD_MILL
@@ -125,6 +135,31 @@ func run() -> void:
 			hinge.position = Vector3(1, 0, z + side * .534)
 			city.bus_door_hinges.append(hinge)
 	city.add_child(city.vehicle_model)
+	var mixer := Mixer.new()
+	city.vehicle_model.add_child(mixer)
+	mixer.add_child(mixer.drum)
+	mixer.add_child(mixer.falling_concrete)
+	city.add_child(city.concrete_plant.concrete_stream)
+	city.concrete_plant.concrete_stream.position.x = -4
+	mixer.falling_concrete.position.x = 4
+	city.vehicle_index = city.MIXER_TRUCK
+	audio._update_concrete(city, true, .1)
+	await measure("Mixer charging", 1.2, false, -1)
+	city.concrete_plant.concrete_stream.hide()
+	city.mission_index = 1
+	audio._update_concrete(city, true, .1)
+	await drain_tail()
+	await measure("Drum only", 1.2)
+	city.concrete_unload_elapsed = 1.1
+	audio._update_concrete(city, true, .1)
+	await measure("Mixer pouring", 1.2, false, 1)
+	city.concrete_unload_elapsed = 0.0
+	audio._update_concrete(city, true, .1)
+	assert(not audio.concrete_flow.playing and audio.mixer_drum.playing)
+	audio._update_concrete(city, false, .1)
+	await drain_tail()
+	await measure("Mixer stopped", .25, true)
+	city.vehicle_index = city.BUS
 	var ramp := Node3D.new()
 	ramp.name = "Bus boarding ramp"
 	ramp.position = Vector3(1, .4, 0)

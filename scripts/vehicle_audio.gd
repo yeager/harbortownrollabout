@@ -283,9 +283,9 @@ var road_snow: AudioStreamPlayer
 var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
-var mixer_drum: AudioStreamPlayer
-var boom_hydraulics: AudioStreamPlayer
-var concrete_flow: AudioStreamPlayer
+var mixer_drum: AudioStreamPlayer3D
+var boom_hydraulics: AudioStreamPlayer3D
+var concrete_flow: AudioStreamPlayer3D
 var boom_pose := Vector2.ZERO
 var boom_trim := Vector4.ZERO
 var timber_pump: AudioStreamPlayer
@@ -1391,28 +1391,33 @@ func _update_concrete(city: Node3D, enabled: bool, delta: float) -> void:
 	var deployed: bool = enabled and city.vehicle_index == city.PUMP_TRUCK and boom != null and boom.blocks_driving()
 	if deployed and delta > 0 and travel > .00001:
 		if not is_instance_valid(boom_hydraulics):
-			boom_hydraulics = _make_road_contact_player(city, "Boom hydraulics", "res://audio/excavator_hydraulics.wav")
-			boom_hydraulics.bus = &"Engines"
+			boom_hydraulics = _equipment_source(city, "Boom hydraulics", "res://audio/excavator_hydraulics.wav")
 		var motion := clampf(travel / delta, 0.0, 1.0)
-		_set_road_contact_sound(boom_hydraulics, .79 + .4 * motion, -19 + 6 * motion, delta)
+		_play_equipment_source(boom_hydraulics, boom.cylinder.global_position, .79 + .4 * motion, -19 + 6 * motion, delta)
 	elif is_instance_valid(boom_hydraulics) and boom_hydraulics.playing:
 		boom_hydraulics.stop()
 	var mixing: bool = enabled and city.vehicle_index == city.MIXER_TRUCK
+	var mixer = city.vehicle_model.get_child(0) if mixing else null
+	var stream: Node3D
 	var loading: bool = mixing and city.concrete_plant.concrete_stream.visible
-	var unloading: bool = mixing and city.concrete_unload_elapsed >= 1.0
+	var unloading: bool = mixing and city.concrete_unload_elapsed >= 1.0 and mixer.falling_concrete.visible
+	if loading:
+		stream = city.concrete_plant.concrete_stream
+	elif unloading:
+		stream = mixer.falling_concrete
+	elif deployed and boom.active and city.construction_site.pump_stream.visible:
+		stream = city.construction_site.pump_stream
 	if mixing:
 		if not is_instance_valid(mixer_drum):
-			mixer_drum = _make_road_contact_player(city, "Mixer drum", "res://audio/mixer_drum.wav")
-			mixer_drum.bus = &"Engines"
+			mixer_drum = _equipment_source(city, "Mixer drum", "res://audio/mixer_drum.wav")
 		var gain := -18.0 if loading or city.mission_index == 1 else -26.0
-		_set_road_contact_sound(mixer_drum, 1.28 if unloading else .84, gain, delta)
+		_play_equipment_source(mixer_drum, mixer.drum.global_position, 1.28 if unloading else .84, gain, delta)
 	elif is_instance_valid(mixer_drum) and mixer_drum.playing:
 		mixer_drum.stop()
-	if loading or unloading or (deployed and boom.active and city.construction_site.pump_stream.visible):
+	if stream:
 		if not is_instance_valid(concrete_flow):
-			concrete_flow = _make_road_contact_player(city, "Concrete delivery", "res://audio/concrete_flow.wav")
-			concrete_flow.bus = &"Engines"
-		_set_road_contact_sound(concrete_flow, .83 if loading else 1.0, -16.0 if mixing else -13.0, delta)
+			concrete_flow = _equipment_source(city, "Concrete delivery", "res://audio/concrete_flow.wav")
+		_play_equipment_source(concrete_flow, stream.global_position, .83 if loading else 1.0, -16.0 if mixing else -13.0, delta)
 	elif is_instance_valid(concrete_flow) and concrete_flow.playing:
 		concrete_flow.stop()
 

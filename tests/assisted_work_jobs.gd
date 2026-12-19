@@ -84,7 +84,10 @@ func check() -> void:
 			printerr("Concrete sound out of sync at frame ", frame)
 			quit(1)
 			return
+		if pump_audio.boom_hydraulics and pump_audio.boom_hydraulics.playing:
+			assert(pump_audio.boom_hydraulics.global_position.is_equal_approx(game.pump_boom.cylinder.global_position))
 		if flowing:
+			assert(pump_audio.concrete_flow.global_position.is_equal_approx(game.construction_site.pump_stream.global_position))
 			poured += 1
 			if poured == 40:
 				game.paused = true

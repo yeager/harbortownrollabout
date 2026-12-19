@@ -230,6 +230,8 @@ func verify() -> void:
 	game.sound_on = true
 	game.vehicle_audio.update(game, 1.0)
 	assert(game.vehicle_audio.mixer_drum.playing and game.vehicle_audio.concrete_flow.playing)
+	assert(game.vehicle_audio.mixer_drum.global_position.is_equal_approx(mixer.drum.global_position))
+	assert(game.vehicle_audio.concrete_flow.global_position.is_equal_approx(stream.global_position))
 	var mixing_pitch: float = game.vehicle_audio.mixer_drum.pitch_scale
 	if not stream.visible or not plant.loading_signal.emission_enabled \
 			or plant.complete_signal.emission_enabled or game.mission_index != 0:
@@ -412,6 +414,7 @@ func verify() -> void:
 	game.vehicle_audio.update(game, .1)
 	assert(game.vehicle_audio.concrete_flow.playing)
 	var delivery_mixer = game.vehicle_model.get_child(0)
+	assert(game.vehicle_audio.concrete_flow.global_position.is_equal_approx(delivery_mixer.falling_concrete.global_position))
 	if not delivery_mixer.falling_concrete.visible:
 		fail("The unloading chute did not pour at the marked stop")
 		return
