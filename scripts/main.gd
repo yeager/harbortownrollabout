@@ -1245,6 +1245,7 @@ var fire_bay_button: Button
 var practice_hose := Node3D.new()
 var practice_spray := CPUParticles3D.new()
 var hose_seconds := 0.0
+var refuse_lid := AudioStreamPlayer3D.new()
 var refuse_pump := AudioStreamPlayer3D.new()
 var refuse_contents := AudioStreamPlayer3D.new()
 var pending_work_audio: Array[AudioStreamPlayer3D] = []
@@ -4788,9 +4789,13 @@ func _empty_refuse_bin(bin: Node3D) -> void:
 	var move_comb := func(angle: float) -> void:
 		if not is_instance_valid(comb):
 			return
+		var was_open := lid.rotation.x > 0.0
 		lid.rotation.x = smoothstep(deg_to_rad(65.0), deg_to_rad(140.0), angle) * deg_to_rad(95.0)
 		comb.rotation.x = angle
 		bin.global_transform = comb.global_transform * bin_mount
+		if was_open and lid.rotation.x == 0.0:
+			refuse_lid.global_position = lid.global_position
+			refuse_lid.play()
 	bin.rotation.y = vehicle_model.global_rotation.y
 	refuse_lift = bin.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if refuse_beacon:
@@ -17594,6 +17599,11 @@ func _build_depot() -> void:
 	refuse_contents.unit_size = refuse_pump.unit_size
 	refuse_contents.volume_db = -11
 	refuse_pump.add_child(refuse_contents)
+	refuse_lid.bus = refuse_pump.bus
+	refuse_lid.unit_size = refuse_pump.unit_size
+	refuse_lid.volume_db = -13
+	refuse_lid.stream = preload("res://audio/bin_lid.wav")
+	add_child(refuse_lid)
 	for i in 2 + suburban_villas.LOTS.size() * WasteStream.size():
 		var bin := Node3D.new()
 		add_child(bin)
@@ -35001,7 +35011,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, gravel_contact, loader_contact, cat_purr, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
