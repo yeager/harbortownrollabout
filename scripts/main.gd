@@ -14099,28 +14099,10 @@ func _build_library_threshold_grille(library: Node3D) -> void:
 			Vector3(0,.006,(rail-3)*.020), Color.WHITE, false, grille).material_override = alloy
 
 func _build_library_return(library: Node3D) -> void:
-	var chute := Node3D.new()
+	var chute := preload("res://environment/library_return.glb").instantiate() as Node3D
 	chute.name = "Library book return"
-	chute.position = Vector3(-2.34, 1.20, 6.365)
+	chute.position = Vector3(-2.34, 1.20, 6.35)
 	library.add_child(chute)
-	var bronze := Color("#88755b")
-	var shadow := Color("#282a28")
-	var plate := _make_box("Book return mounting plate", Vector3(.74, .40, .037),
-		Vector3(0, 0, .026), bronze, false, chute)
-	plate.material_override = _material(bronze, .38)
-	_make_box("Book return recess", Vector3(.60, .12, .013),
-		Vector3(0, -.044, .049), shadow, false, chute)
-	_make_box("Hinged return flap", Vector3(.578, .070, .025),
-		Vector3(0, -.023, .063), bronze, false, chute).rotation.x = deg_to_rad(-9.0)
-	_make_box("Return flap lifting lip", Vector3(.574, .020, .033),
-		Vector3(0, -.057, .078), Color("#b09a77"), false, chute)
-	for side in [-1, 1]:
-		for y in [-.159, .159]:
-			_make_box("Recessed plate screw", Vector3(.019, .019, .008),
-				Vector3(side * .329, y, .047), shadow, false, chute)
-		var page := _make_box("Open book pictogram", Vector3(.074, .070, .007),
-			Vector3(side * .041, .095, .048), Color("#f0dfb8"), false, chute)
-		page.rotation.z = side * deg_to_rad(13.0)
 
 func _detail_police_entrance(station: Node3D) -> void:
 	_build_police_entrance_intercom(station)

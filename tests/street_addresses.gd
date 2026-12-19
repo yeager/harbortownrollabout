@@ -200,6 +200,14 @@ func verify() -> void:
 		return
 	var backing := library_plate.get_child(0) as MeshInstance3D
 	var plaque_bounds := backing.global_transform * backing.get_aabb()
+	var chute := library.find_child("Book return mounting plate", true, false) as MeshInstance3D
+	var brick := library.find_child("Brick library", true, false) as MeshInstance3D
+	var local := library.global_transform.affine_inverse()
+	var chute_bounds := local * chute.global_transform * chute.get_aabb()
+	var wall_bounds := local * brick.global_transform * brick.get_aabb()
+	if absf(chute_bounds.position.z - wall_bounds.end.z) > .001 or chute_bounds.intersects(local * plaque_bounds):
+		fail("The library return must meet the wall and clear the address plaque")
+		return
 	for sill: MeshInstance3D in library.find_children("Granite sill*", "MeshInstance3D", true, false):
 		var sill_bounds := sill.global_transform * sill.get_aabb()
 		var below_sill := plaque_bounds.end.y <= sill_bounds.position.y - .06
