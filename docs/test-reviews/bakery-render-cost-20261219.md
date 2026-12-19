@@ -31,3 +31,9 @@ A new hardware run completed with exit status 0 and matching before/restored cou
 A further hardware diagnostic enabled --experimental-parked-batching. The startup report confirmed seven runtime parked batches. At the same frame-30 route point the diagnostic passed, but the baseline remained 5,819 draw calls and 971,160 primitives. The parked group still accounted for 1,022 calls and 69,590 primitives, matching the unbatched run.
 
 The candidate therefore showed no draw-call improvement at this measured viewpoint. Loading seven batches alone is insufficient evidence of benefit. Keep the experiment optional and investigate the actual visible models before extending or enabling it by default.
+
+## Per-vehicle attribution
+
+The --parked-detail draw diagnostic passed at the same route point. Four parked models accounted for the measured 1,022 parked draw calls: ladder truck 536, taxi 351, fire engine 125 and Audo Sport Kvattro 10. The other inspected parked models had zero draw-call contribution at this viewpoint.
+
+This explains why batching seven different vehicles produced no reduction here. Prioritize the visible ladder truck and taxi for representation experiments, preserving their geometry and checking the resulting images and frame times.

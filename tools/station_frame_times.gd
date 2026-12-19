@@ -1408,8 +1408,9 @@ func _draw_breakdown(game: Node) -> bool:
 	if "--display-detail" in OS.get_cmdline_user_args():
 		return await _display_breakdown(game)
 	var owners := {game.ambulance: "player", game.tram: "tram"}
-	for car in game.parked_cars:
-		owners[car] = "parked"
+	for index in game.parked_cars.size():
+		var car: Node = game.parked_cars[index]
+		owners[car] = "parked/%d/%s" % [index, game.VEHICLE_NAMES_ALL[index]] if "--parked-detail" in OS.get_cmdline_user_args() else "parked"
 	for vehicle in game.traffic_data:
 		owners[vehicle.actor] = "traffic"
 	for person in game.walker_data:
