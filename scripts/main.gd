@@ -22622,6 +22622,9 @@ func _build_birthday_delivery() -> void:
 		_make_box("Cake lid folded end", Vector3(.472, .029, .008),
 			Vector3(0, -.010, -.235 + side * .240), card.lightened(.08), false, cake_lid)
 	_make_box("Ribbon",Vector3(.046,.004,.48),Vector3(0,.020,-.235),Color("#a34264"),false,cake_lid)
+	var bow := preload("res://environment/cake_bow.glb").instantiate() as Node3D
+	bow.position = Vector3(0, .022, -.235)
+	cake_lid.add_child(bow)
 	_make_box("Lid opening tab", Vector3(.11, .018, .027),
 		Vector3(0, -.008, -.481), card.lightened(.18), false, cake_lid)
 	var cake := shops._turned("Birthday cake",Vector3.ZERO,.208,.208,.13,Color("#fff2ce"))
