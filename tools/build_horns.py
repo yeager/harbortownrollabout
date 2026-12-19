@@ -82,18 +82,27 @@ VOICES = {
     "bucket_truck": ((252, 319), (0.57, 0.3, 0.1, 0.03), 0.045, 0.47),
 }
 
-def tram_bell(t, tones, weights, attack, duration):
+# Strike time and strength, body damping and extra damping per higher mode.
+BELLS = {
+    "tram": (((0., 1.), (.24, 1.)), 4.6, 1.25),
+    "bicycle": (((0., .94), (.1697, .52)), 5.2, 4.5),
+    "scooter": (((0., 1.),), 5.6, 5.4),
+}
+
+
+def bell(name, t, tones, weights, attack, duration):
     """Let the bell keep vibrating when the hammer strikes again."""
     ringing = 0.0
-    for start in (0.0, .24):
+    strikes, damping, extra = BELLS[name]
+    for start, strength in strikes:
         age = t - start
         if age <= 0:
             continue
         rise = .5 - .5 * math.cos(math.pi * min(age / attack, 1))
         for mode, hz in enumerate(tones):
             # Higher partials decay sooner than the body of the bell.
-            decay = math.exp(-(4.6 + 1.25 * mode) * age)
-            ringing += rise * decay * sum(
+            decay = math.exp(-(damping + extra * mode) * age)
+            ringing += strength * rise * decay * sum(
                 weight * math.sin(math.tau * hz * h * age)
                 for h, weight in enumerate(weights, 1))
     release = .5 - .5 * math.cos(math.pi * min((duration - t) / .073, 1))
@@ -106,15 +115,11 @@ for name in selected:
     frames = bytearray()
     for i in range(round(RATE*duration)):
         t = i/RATE
-        if name == "tram":
-            value = tram_bell(t, tones, weights, attack, duration)
+        if name in BELLS:
+            value = bell(name, t, tones, weights, attack, duration)
             envelope = 1.0
         else:
             envelope = min(1,t/attack,max(0,(duration-t)/.073))
-            if name=="scooter":
-                envelope *= math.exp(-7.0*t)
-            if name=="bicycle":
-                envelope *= math.exp(-4.8*t)
             phase = t + .12/(math.tau*11)*(1-math.cos(math.tau*11*t)) if name=="vintage_car" else t
             value = sum(weight*math.sin(math.tau*hz*(h+1)*phase)
                         for hz in tones for h,weight in enumerate(weights))

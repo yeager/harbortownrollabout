@@ -9,6 +9,29 @@ func check() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	game.start_button.pressed.emit()
+	var bells := {}
+	for item in game.traffic_data:
+		if item.has("scooter"):
+			bells.scooter = item.horn.stream
+		elif item.get("pedals") != null:
+			bells.bicycle = item.horn.stream
+	assert(bells.size() == 2)
+	for kind in bells:
+		var sound: AudioStreamWAV = bells[kind]
+		assert(sound.resource_path == "res://audio/horn_%s.wav" % kind)
+		var player := sound.instantiate_playback()
+		player.start()
+		var signal_frames := player.mix_audio(AudioServer.get_mix_rate() / float(sound.mix_rate), sound.mix_rate / 4)
+		player.stop()
+		# Compare equal windows on either side of the bicycle's second strike.
+		var before := 0.0
+		var after := 0.0
+		var ms := sound.mix_rate / 1000
+		for i in range(40 * ms):
+			before += signal_frames[120 * ms + i].length_squared()
+			after += signal_frames[180 * ms + i].length_squared()
+		assert(before > 0.0)
+		assert(after > 1.5 * before if kind == "bicycle" else after < .7 * before)
 	var voices: Array[String] = []
 	for pair in [[game.ICE_CREAM,"icecream"],[game.MONSTER_TRUCK,"monster"],[game.FOORD_T,"vintage_car"],[game.WILLIS_JIP,"classic_jeep"],[game.CONTINENTALE,"luxury_car"],[game.DAM_PICKUP,"pickup"],[game.HUNTSMAN,"atv"],[game.MOWER,"mower"],[game.HOOKLIFT_TRUCK,"hooklift_truck"],[game.HEAVY_RECOVERY,"heavy_recovery"],[game.RECOVERY,"recovery"],[game.SHOPPER,"shopping_trike"],[game.SYBERTRAK,"electric_pickup"],[game.ELECTRIC_SEDAN,"electric_sedan"]]:
 		game.vehicle_index=pair[0]
