@@ -66,6 +66,8 @@ var frame_count := 0
 var longest_frame := 0.0
 var second_longest_frame := 0.0
 var low_windows := 0
+var low_fps_floor := INF
+var scale_reference_fps := 0.0
 var critical_windows := 0
 var detail_windows := 0
 var floor_windows := 0
@@ -193,6 +195,8 @@ func _clear_frame_window() -> void:
 func _reset_frame_sample() -> void:
 	_clear_frame_window()
 	low_windows = 0
+	low_fps_floor = INF
+	scale_reference_fps = 0.0
 	critical_windows = 0
 	detail_windows = 0
 	floor_windows = 0
@@ -242,6 +246,11 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			target = minf(target, refresh)
 	critical_windows = mini(critical_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * ADAPTIVE_CRITICAL_FRACTION else 0
 	low_windows = mini(low_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * .90 else 0
+	# Compare three slow windows on either side of one resolution cut.
+	# Any clear gain, interruption or on-target window ends the comparison.
+	low_fps_floor = minf(low_fps_floor, fps) if low_windows else INF
+	if not low_windows or fps >= scale_reference_fps * 1.03:
+		scale_reference_fps = 0.0
 	# Only a full window back above the low-FPS threshold separates stalls.
 	# Otherwise repeated interruptions can erase every pending reduction.
 	recent_stall = delta >= 1.0 or (recent_stall and low_windows > 0)
@@ -300,10 +309,17 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		# A single severe dip must not bypass confirmation for the final 100 m step.
 		elif severe and can_shorten_view and (next_range >= 130.0 or detail_windows >= ADAPTIVE_LOW_WINDOWS):
 			view_step += 1
-		elif (confirmed_load
+		# At short managed ranges preserve resolution after an ineffective cut.
+		# Only automatic detail may change. Leave extended views alone.
+		elif ((confirmed_load
+				or (scale_reference_fps > 0 and current_range > 0 and current_range <= 130.0))
 				and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT
 				and _configured_model_detail() < MODEL_DETAIL_PERFORMANCE):
 			lower_detail = true
+		elif scale_reference_fps > 0 and can_shorten_view and next_range >= 130.0:
+			# Preserve sharpness when reducing pixel count did not help.
+			# Reserve the final 100 m limit for sustained severe load.
+			view_step += 1
 		elif lower_scale < current:
 			next = lower_scale
 		# At minimum scale a 30 FPS target can miss the severe threshold
@@ -347,7 +363,9 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 				fps, target, current * 100.0, next * 100.0,
 				_reduced_view_range(view_range, adaptive_view_step), _reduced_view_range(view_range, view_step),
 				adaptive_shadow_step, shadow_step, adaptive_model_detail, lower_detail])
+		var reference := low_fps_floor if next < current and not can_rollback and not severe else 0.0
 		_reset_frame_sample()
+		scale_reference_fps = reference
 		adaptive_change_count += 1
 		adaptive_scale = next
 		adaptive_shadow_step = shadow_step
