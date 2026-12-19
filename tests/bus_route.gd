@@ -37,6 +37,22 @@ func check_route() -> void:
 	if not check_driver(game):
 		quit(1)
 		return
+	var mounts: Array[Vector3] = []
+	for side in [-1, 1]:
+		for z in [-2.18, -.56, 1.32]:
+			mounts.append(Vector3(side * .50, 2.55, z))
+	for grip: MeshInstance3D in game.vehicle_model.find_children("Suspended handgrip*", "MeshInstance3D", true, false):
+		var center: Vector3 = game.vehicle_model.to_local(grip.global_position)
+		var matches := mounts.filter(func(point: Vector3): return point.distance_to(center) < .001)
+		if matches.size() != 1 or grip.mesh.get_surface_count() != 2 or absf(grip.get_aabb().position.y + .209) > .005:
+			printerr("Unexpected bus handgrip mount, finish or drop")
+			quit(1)
+			return
+		mounts.erase(matches[0])
+	if not mounts.is_empty():
+		printerr("Missing overhead bus handgrips")
+		quit(1)
+		return
 	var floor_panel := game.vehicle_model.find_child("Passenger saloon floor",true,false) as MeshInstance3D
 	if not check_door_floor(game.vehicle_model):
 		quit(1)

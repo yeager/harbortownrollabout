@@ -1,0 +1,15 @@
+# Bus 74. Rail centre at origin, 37 mm square rail along Y. Z up, metres.
+def yellow(p) = p | mat("Signal yellow",color=(.84,.49,.038),roughness=.47)
+def dark(p) = p | mat("Carbon rubber",color=(.042,.056,.064),roughness=.74)
+# Through collar, with the jaws tapering toward the hinge.
+_outer = [(-.024,.024),(-.024,-.018),(-.013,-.04),(.013,-.04),(.024,-.018),(.024,.024)]
+_bore = [(-.0186,-.0186),(-.0186,.0186),(.0186,.0186),(.0186,-.0186)]
+Collar = yellow(extrude2d(_outer,-.016,.016,holes=[_bore]) | rot(90,0,0))
+Pivot = dark(cyl(.005,.037,12,axis=y,at=(0,0,-.029)))
+# Shape the bends and thicken the lower hand rest.
+_path = [(0,0,-.045),(-.012,0,-.051),(-.022,0,-.077),(-.064,0,-.168),(-.065,0,-.182),(-.055,0,-.193),(-.039,0,-.195),(0,0,-.193),(.039,0,-.195),(.055,0,-.193),(.065,0,-.182),(.064,0,-.168),(.022,0,-.077),(.012,0,-.051)]
+_profile = [(.008*cos(i*pi/4),.011*sin(i*pi/4)) for i in range(8)]
+Loop = yellow(sweep(_profile,spline(_path,n=2,closed=true),closed=true) | smooth(65))
+Sleeve = dark(revolve([(.010,-.052),(.013,-.049),(.014,-.042),(.0128,-.025),(.013,0),(.0128,.025),(.014,.042),(.013,.049),(.010,.052)],12) | rot(0,90,0) | move(0,0,-.1946) | smooth(60))
+camera((.22,.55,.06),(0,0,-.089),fov=26)
+render(studio=true)

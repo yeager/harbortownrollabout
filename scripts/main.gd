@@ -25893,7 +25893,7 @@ func _fit_bus_exterior(model: Node3D) -> void:
 func _fit_bus_interior() -> void:
 	var handrail := Color("#eabc4e")
 	var lining := Color("#b5b7ad")
-	var rail_finish := _material(handrail,.42)
+	var handgrip := preload("res://environment/bus_handgrip.glb")
 	_make_box("Saloon ceiling liner",Vector3(1.56,.032,8.02),
 		Vector3(0,2.918,-.46),Color("#cfd0c6"),false,vehicle_model)
 	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
@@ -25907,11 +25907,9 @@ func _fit_bus_interior() -> void:
 			_make_box("Saloon overhead rail hanger",Vector3(.037,.31,.037),
 				Vector3(side*.50,2.71,z),handrail,false,vehicle_model)
 		for z in [-2.18,-.56,1.32]:
-			var attach := Vector3(side*.50,2.55,z)
-			var loop := PackedVector3Array([attach,attach+Vector3(-.065,-.20,0),
-				attach+Vector3(.065,-.20,0),attach])
-			for index in 3:
-				_tube_between(vehicle_model,loop[index],loop[index+1],.012,rail_finish)
+			var strap := handgrip.instantiate() as Node3D
+			strap.position = Vector3(side*.50,2.55,z)
+			vehicle_model.add_child(strap)
 		for z in [-2.65,-.92,.75,2.40]:
 			var vent := _make_box("Saloon ventilation panel",Vector3(.14,.016,.32),
 				Vector3(side*.87,2.853,z),Color("#41494a"),false,vehicle_model)
