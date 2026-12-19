@@ -27,6 +27,11 @@ static func schedule(parent: Node, game: Node) -> void:
 	street.setup_view(game.city_env, game.city_sun)
 	street.add_beam()
 	street.sample_platform(game.tram)
+	# A headlight reaches the textured apartment windows on the bakery approach.
+	for pane in game.apartment_lights:
+		if pane.emission_texture == preload("res://environment/apartment_evening.svg"):
+			street.sample_batch(pane, Vector3(1.25, 0, -3), false)
+			break
 	if game.moored_windscreen:
 		for x in [-1.25, 1.25]:
 			street.sample_material(game.moored_windscreen, Vector3(x, 0, -3))

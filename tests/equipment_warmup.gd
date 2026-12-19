@@ -37,6 +37,7 @@ var windscreen_views := {}
 var sampled_line := false
 var sampled_equipment := false
 var bakery_batches := {}
+var apartment_samples := 0
 var dusk_batches := {}
 var sign_passes := {}
 
@@ -103,7 +104,11 @@ func _observe(node: Node) -> void:
 				var finish := sample.material_override as StandardMaterial3D
 				if not lamp:
 					var side := signf(sample.position.x)
-					if finish and finish.emission_enabled:
+					if finish and finish.emission_texture == preload("res://environment/apartment_evening.svg"):
+						assert(finish in current_scene.game.apartment_lights)
+						assert(side > 0 and not sample.multimesh.use_colors)
+						apartment_samples += 1
+					elif finish and finish.emission_enabled:
 						bakery_batches[[finish.transparency, side]] = true
 					elif sample.material_override is ShaderMaterial and sample.material_override.shader == preload("res://environment/quay_railing_steel.gdshader"):
 						bakery_batches[["rail", side]] = true
@@ -170,6 +175,8 @@ func _check() -> void:
 		passed = passed and bakery_batches.has(["rail", side])
 		passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_DISABLED, side])
 	passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_ALPHA, -1.0])
+	passed = passed and apartment_samples == 1
+	print("Apartment samples ", apartment_samples)
 	print("Bakery batches ", bakery_batches)
 	print("Dusk batches ", dusk_batches, " sign passes ", sign_passes)
 	passed = passed and dusk_batches.size() == 2 and sign_passes.size() == 8
