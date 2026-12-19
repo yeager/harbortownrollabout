@@ -28668,9 +28668,9 @@ func _load_vehicle_model() -> void:
 	if vehicle_index == PUCH_DAKOTA:
 		beam_origins.append(Vector3(0,.793,-.58))
 	if vehicle_index == DUMPER:
-		# Middle diode of each three-lens cluster, just ahead of the glass.
+		# Projector centre, 5 mm ahead of the lens.
 		for side in [-1, 1]:
-			beam_origins.append(Vector3(side * .949, 1.531, -4.25))
+			beam_origins.append(Vector3(side * 1.065, 1.531, -4.25))
 		for lens: MeshInstance3D in vehicle_model.find_children("*", "MeshInstance3D", true, false):
 			var finish := lens.mesh.surface_get_material(0) as StandardMaterial3D
 			if finish and finish.resource_name == "M_AX40_LED":

@@ -183,6 +183,7 @@ func verify() -> void:
 	assert(game.projector_finish and game.projector_finish.emission_energy_multiplier > 0)
 	for beam: SpotLight3D in game.headlights:
 		assert(beam.visible and beam.get_parent() == front)
+		assert(Vector3(absf(beam.position.x), beam.position.y, beam.position.z).distance_to(Vector3(1.065, 1.531, 4.25)) < .001)
 		assert((-beam.global_basis.z).dot(front.global_basis.z) > .99)
 	assert(not game.dumper_work_lens.emission_enabled and not game.dumper_work_beams[0].visible)
 	await capture(game,"night-turn")

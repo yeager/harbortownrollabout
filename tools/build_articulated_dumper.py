@@ -193,17 +193,18 @@ def hood(parent,p):
     loft('Radiused_engine_hood',body,'paint',.021)
     loft('Bonnet_dark_center',cover,'polymer',.014)
 
-    # Recessed radiator between the flared upper fascia and lower air dam.
+    # Flared upper fascia above the lower air dam.
     def fascia(name,outline,y,depth,finish,bevel):
         slab(name,[(x,y,z) for x,z in outline],depth,p[finish],parent,bevel)
     half=[(.69,1.409),(.752,1.718),(1.144,1.831),(1.166,2.063),(.894,2.083),(.866,2.176)]
     fascia('Radiator_black_surround',half+[(-x,z) for x,z in reversed(half)],-4.137,.106,'polymer',.02)
-    fascia('Radiator_recess',[(-.64,1.519),(.64,1.519),(.816,2.105),(-.816,2.105)],
-           -4.191,.024,'recess',.004)
-    for i in range(10):
-        box('Radiator_blade_%02d'%i,(0,-4.204,1.55+i*.057),(1.253+i*.034,.024,.016),p['steel'],parent,.003)
+    # The upper fascia is a closed shield. Cooling air enters below it.
+    fascia('Bonnet_shield',[(-.64,1.536),(.64,1.536),(.816,2.127),(-.816,2.127)],
+           -4.191,.037,'polymer',.007)
+    fascia('Chin_intake',[(-.48,1.429),(.48,1.429),(.558,1.505),(-.558,1.505)],
+           -4.191,.056,'recess',.008)
     for i in range(3):
-        box('Original_front_badge_%d'%i,((i-1)*.075,-4.223,1.88),(.045,.028,.13),p['metal'],parent,.009)
+        box('Original_front_badge_%d'%i,((i-1)*.075,-4.219,1.88),(.045,.028,.13),p['metal'],parent,.009)
 
     # Wrap the bumper around the engine cradle. Sweep the lower edge back
     # to the approach ramp and terminate ahead of the front tyre envelope.
@@ -220,13 +221,49 @@ def hood(parent,p):
         box('Tow_recovery_lug',(side*.53,-4.213,1.006),(.126,.20,.21),p['steel'],parent,.022)
         surround=[(.668,1.417),(1.242,1.417),(1.157,1.633),(.764,1.696)]
         fascia('LED_lamp_bezel',[(side*x,z) for x,z in surround],-4.146,.132,'polymer',.018)
-        for lamp in range(3):
-            box('Front_LED_lens',(side*(.818+lamp*.131),-4.216,1.531),(.092,.022,.07),p['lamp'],parent,.009)
+        for z in [1.50,1.558]:
+            box('Front_LED_strip',(side*.865,-4.216,z),(.177,.022,.021),p['lamp'],parent,.004)
+        cylinder('Projector_rim',(side*1.065,-4.204,1.531),(side*1.065,-4.235,1.531),.072,p['recess'],parent)
+        cylinder('Projector_lens',(side*1.065,-4.231,1.531),(side*1.065,-4.245,1.531),.049,p['lamp'],parent)
         intake=[(-3.728,1.818),(-3.531,1.547),(-2.902,1.547),(-2.761,1.921),
                 (-2.857,2.268),(-3.518,2.211)]
         slab('Side_hood_air_inlet',[(side*1.337,y,z) for y,z in intake],.036,p['recess'],parent,.007)
-        for slat in range(6):
-            box('Side_cooling_louver',(side*1.36,-3.478+slat*.112,1.882),(.023,.026,.562),p['polymer'],parent,.004)
+        cooling_fan(side,parent,p)
+
+
+def cooling_fan(side,parent,p):
+    # Fixed hood insert with swept vanes and roots tucked beneath the boss.
+    def radial(x,radius,angle):
+        return (side*x,-3.137+radius*math.cos(angle),1.907+radius*math.sin(angle))
+
+    def hub(name,start,end,radius,finish):
+        cylinder(name,radial(start,0,0),radial(end,0,0),radius,p[finish],parent,16)
+
+    hub('Fan_hub',1.350,1.389,.084,'polymer')
+    hub('Fan_cap',1.385,1.396,.049,'steel')
+    verts=[];faces=[]
+    for i in range(12):
+        start=len(verts)
+        for x in [1.353,1.366]:
+            angle=i*math.tau/12
+            for radius,offset in [(.072,0),(.295,.135),(.295,.408),(.072,.245)]:
+                verts.append(radial(x,radius,angle+offset))
+        for face in [(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]:
+            faces.append(tuple(start+j for j in face))
+    mesh('Swept_cooling_vanes',verts,faces,p['polymer'],parent)
+
+    # Stepped annular guard over the vane tips.
+    verts=[];faces=[]
+    profile=[(1.351,.301),(1.376,.301),(1.376,.309),(1.368,.319),(1.351,.319)]
+    n=len(profile)
+    for i in range(32):
+        verts.extend(radial(x,r,i*math.tau/32) for x,r in profile)
+        for j in range(n):
+            a=i*n;b=((i+1)%32)*n;k=(j+1)%n
+            faces.append((a+j,b+j,b+k,a+k))
+    mesh('Cooling_guard',verts,faces,p['steel'],parent)
+    divider=[(-3.523,1.57),(-3.479,1.57),(-3.54,2.18),(-3.58,2.12)]
+    slab('Cooling_divider',[(side*1.36,y,z) for y,z in divider],.023,p['polymer'],parent,.004)
 
 
 def cab(parent,p):
