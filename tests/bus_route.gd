@@ -394,6 +394,12 @@ func check_route_stops(game) -> void:
 					quit(1)
 					return
 			for sign: Label3D in get_nodes_in_group("bus_stop_labels"):
+				for line in sign.text.split("\n"):
+					var width := ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x
+					if (width + 2 * sign.outline_size) * sign.pixel_size > 1.40:
+						printerr("Stop text overlaps the bus symbol or edge in ", locale, ": ", line)
+						quit(1)
+						return
 				if sign.text != game.BUS_DESTINATION + "\n" + game.tr(sign.get_meta("stop_name")):
 					printerr("Stale stop sign after switching to ", locale)
 					quit(1)
@@ -665,6 +671,24 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 		printerr("Changing language did not update the bus displays")
 		quit(1)
 		return
+	var posts := get_nodes_in_group("bus_stop_posts")
+	if posts.size() != 6:
+		printerr("Expected one signpost at each of six stops")
+		quit(1)
+		return
+	for post: Node3D in posts:
+		var flag := post.find_child("Bus stop flag", true, false) as MeshInstance3D
+		var ground: float = game._foot_height(post.position.x, post.position.z)
+		if not flag or absf((flag.global_transform * flag.get_aabb()).position.y - ground) > .001:
+			printerr("Bus stop post does not meet the pavement at ", post.position)
+			quit(1)
+			return
+		for side in [-1, 1]:
+			var face := post.get_node("StopNameFront" if side == 1 else "StopNameBack") as Label3D
+			if face.position.z * side <= .03 or face.position.x * side < .17 or face.basis.z.z * side < .99:
+				printerr("Bus stop lettering must face out and clear the symbol at ", post.position)
+				quit(1)
+				return
 	var labels := get_nodes_in_group("bus_stop_labels")
 	for label in labels:
 		if label.text != "74  SICKLA UDDE\n" + str(label.get_meta("stop_name")):

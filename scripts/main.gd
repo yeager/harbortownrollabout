@@ -6011,6 +6011,9 @@ func _build_world() -> void:
 	_build_target_marker()
 	_build_camera()
 	add_child(tram)
+	# Square paving and the western approaches are now in the surface grid.
+	for post: Node3D in get_tree().get_nodes_in_group("bus_stop_posts"):
+		post.position.y = _foot_height(post.position.x, post.position.z)
 	_align_city_traffic_to_avenue()
 	if use_full_length_trams:
 		var full_length_model := load("res://vehicles/tram_full_length.glb") as PackedScene
@@ -13696,7 +13699,7 @@ func _build_city_blocks() -> void:
 		flag.hide()
 		school_plough_flags.append(flag)
 	var pickup_post := _make_roadside_solid("School pickup post",Vector3(.08,1.95,.08),SCHOOL_CURB+Vector3(-3, .97,2.1),Color("#626d72"))
-	var taxi_sign := _make_box("School taxi sign",Vector3(.06,.42,1.02),Vector3.UP*.82,Color("#eac451"),false,pickup_post)
+	var taxi_sign := _make_box("School taxi sign",Vector3(.09,.42,1.02),Vector3.UP*.82,Color("#eac451"),false,pickup_post)
 	for side in [-1,1]:
 		var lettering := Label3D.new()
 		lettering.text = "Taxi"
@@ -13707,7 +13710,7 @@ func _build_city_blocks() -> void:
 		lettering.modulate = Color("#22282a")
 		lettering.double_sided = false
 		lettering.rotation.y = side*PI/2
-		lettering.position.x = side*.035
+		lettering.position.x = side*.05
 		taxi_sign.add_child(lettering)
 	var school_name := Label3D.new()
 	school_name.text = "HARBOR TOWN SCHOOL"
@@ -13720,9 +13723,12 @@ func _build_city_blocks() -> void:
 	_fit_school_entrance_soffit(school)
 	_light_school_entrance(school)
 	for stop in BUS_STOPS:
-		var gate: Vector3 = _stop_pavement(stop)
-		var post := _make_roadside_solid("Bus stop",Vector3(.08,2.65,.08),gate+Vector3(.9,1.32,0),Color("#52636c"))
-		var plate := _make_box("Bus stop flag",Vector3(1.55,.72,.06),Vector3(0,1.15,0),Color("#263c51"),false,post)
+		var plate := preload("res://environment/bus_flag.glb").instantiate() as Node3D
+		plate.position = _stop_pavement(stop) + Vector3.RIGHT * .9
+		add_child(plate)
+		plate.add_to_group("bus_stop_posts")
+		# Only the 80 mm post blocks vehicles, including sweeps below raised paving.
+		roadside_solids.append(AABB(plate.position - Vector3(.04, 2.005, .04), Vector3(.08, 4.65, .08)))
 		# Each face points along the street so the name reads correctly on approach.
 		plate.rotation.y = PI*.5 if stop in [0,SCHOOL,4,5] else 0.0
 		for side in [-1,1]:
@@ -13733,7 +13739,7 @@ func _build_city_blocks() -> void:
 			_update_stop_label(route)
 			route.double_sided = false
 			route.rotation.y = PI if side==-1 else 0.0
-			route.position.z = side*.035
+			route.position = Vector3(side * .18, 2.47, side * .039)
 			plate.add_child(route)
 	var plots := [
 		[Vector3(-34,0,-15),Vector3(13,9.4,9),Color("#835143"),"Polisstationen"],
@@ -31329,7 +31335,7 @@ func _update_stop_label(label: Label3D) -> void:
 	label.text = BUS_DESTINATION + "\n" + stop_name
 	var font := ThemeDB.fallback_font
 	var width := maxf(font.get_string_size(stop_name,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x,font.get_string_size(BUS_DESTINATION,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x)
-	label.pixel_size = minf(.004, 1.43 / maxf(width, 1.0))
+	label.pixel_size = minf(.004, 1.36 / maxf(width + 2 * label.outline_size, 1.0))
 
 func _update_bus_board() -> void:
 	if is_instance_valid(bus_board):
