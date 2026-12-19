@@ -429,12 +429,9 @@ func _build_vestibule_finish(world: Node3D) -> void:
 		Vector3(ENTRANCE_X,.49,-1.498),Color("#987759"),false,self)
 	world._make_box("Vestibule timber trim",Vector3(6.04,.047,.061),
 		Vector3(ENTRANCE_X,.964,-1.475),Color("#bea17b"),false,self)
-	var bench_x := ENTRANCE_X - 1.57
-	world._make_box("Vestibule bench seat",Vector3(1.46,.073,.36),
-		Vector3(bench_x,.49,-1.26),Color("#485f56"),false,self)
-	for x in [-.58,.58]:
-		world._make_box("Vestibule bench leg",Vector3(.060,.43,.27),
-			Vector3(bench_x+x,.239,-1.26),METAL,false,self)
+	var bench := preload("res://environment/hospital_beam.glb").instantiate() as Node3D
+	bench.position = Vector3(ENTRANCE_X - 1.57, .0195, -1.17)
+	add_child(bench)
 	var fitting := Vector3(ENTRANCE_X,2.91,-.76)
 	world._make_box("Vestibule luminaire housing",Vector3(1.62,.075,.19),
 		fitting,METAL,false,self)

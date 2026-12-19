@@ -183,6 +183,17 @@ func verify() -> void:
 		return
 	var hospital: Node3D = entrance_walk.get_parent()
 	var vestibule := hospital.get_node("Vestibule entrance mat") as Node3D
+	var bench := hospital.find_child("Vestibule waiting bench", true, false) as MeshInstance3D
+	var floor_mesh := hospital.get_node("Vestibule floor") as MeshInstance3D
+	var trim := hospital.get_node("Vestibule timber trim") as MeshInstance3D
+	var mat := vestibule as MeshInstance3D
+	var seat_bounds := bench.global_transform * bench.get_aabb()
+	var floor_bounds := floor_mesh.global_transform * floor_mesh.get_aabb()
+	var trim_bounds := trim.global_transform * trim.get_aabb()
+	var mat_bounds := mat.global_transform * mat.get_aabb()
+	assert(absf(seat_bounds.position.y - floor_bounds.end.y) < .001, "Bench must rest on the floor")
+	assert(seat_bounds.position.z > trim_bounds.end.z and seat_bounds.end.z < mat_bounds.position.z)
+	assert(seat_bounds.position.x > floor_bounds.position.x and seat_bounds.end.x < vestibule.global_position.x)
 	if game._on_foot_clear(vestibule.global_position):
 		fail("The visible vestibule must stay behind the closed entrance")
 		return
