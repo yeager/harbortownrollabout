@@ -199,8 +199,13 @@ func run() -> void:
 	await measure("Grain grate", 2.0)
 	await drain_tail()
 	await measure("Delivery complete", .25, true)
+	# The forklift-only fixture must not leave unattached truck sound players.
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var warehouse := preload("res://environment/warehouse.gd").new()
 	city.add_child(warehouse)
+	if Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) > orphans:
+		printerr("Warehouse created orphan nodes before the truck was built")
+		valid = false
 	warehouse.set_process(false)
 	warehouse.loader = Node3D.new()
 	warehouse.add_child(warehouse.loader)

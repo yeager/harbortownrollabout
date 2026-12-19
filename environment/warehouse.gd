@@ -55,7 +55,7 @@ var side_marker_material := StandardMaterial3D.new()
 var truck_reverse_material: StandardMaterial3D
 var truck_brake_material: StandardMaterial3D
 var doors: Array[Node3D] = []
-var cargo_latch := AudioStreamPlayer3D.new()
+var cargo_latch: AudioStreamPlayer3D
 var door_bounds: Array[AABB] = []
 var cargo: Node3D
 var loaded_cargo: Node3D
@@ -77,7 +77,7 @@ var truck_wheels: Array[Node3D] = []
 var truck_bounds_index: int
 var forklift_bounds_index: int
 var cycle_time := 4.0
-var truck_air := AudioStreamPlayer3D.new()
+var truck_air: AudioStreamPlayer3D
 var truck_reverse: AudioStreamPlayer3D
 var fork_reverse: AudioStreamPlayer3D
 var fork_tail_finish := StandardMaterial3D.new()
@@ -304,12 +304,14 @@ func build(town: Node3D) -> void:
 	parked_forklift.rotation.y = PI
 	city.building_bounds.append(parked_forklift.global_transform * AABB(Vector3(-.81,0,-2.64), Vector3(1.62,2.96,4.07)))
 	truck = _truck(BAY, TRUCK_Z, true)
+	cargo_latch = AudioStreamPlayer3D.new()
 	cargo_latch.stream = preload("res://audio/cargo_latch.wav")
 	cargo_latch.bus = &"Traffic and radio"
 	cargo_latch.unit_size = 4.0
 	cargo_latch.max_distance = 28.0
 	cargo_latch.volume_db = -12.0
 	doors[0].get_node("Lock handle grip").add_child(cargo_latch)
+	truck_air = AudioStreamPlayer3D.new()
 	truck_air.stream = preload("res://audio/air_brake_release.wav")
 	truck_air.bus = &"Traffic and radio"
 	truck_air.unit_size = 3.0
