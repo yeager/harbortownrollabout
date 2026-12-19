@@ -36,4 +36,13 @@ The candidate therefore showed no draw-call improvement at this measured viewpoi
 
 The --parked-detail draw diagnostic passed at the same route point. Four parked models accounted for the measured 1,022 parked draw calls: ladder truck 536, taxi 351, fire engine 125 and Audo Sport Kvattro 10. The other inspected parked models had zero draw-call contribution at this viewpoint.
 
-This explains why batching seven different vehicles produced no reduction here. Prioritize the visible ladder truck and taxi for representation experiments, preserving their geometry and checking the resulting images and frame times.
+The unchanged count needs an explanation beyond the presence of runtime batches. Prioritize the visible ladder truck and taxi for representation experiments, preserving their geometry and checking the resulting images and frame times.
+
+
+## Earlier transition experiment
+
+Inspection confirmed that the seven existing candidates include the ladder truck and fire engine. Their merged geometry normally activates at 50 m, returning to original geometry at 45 m. The original viewpoint did not benefit from that transition distance.
+
+A temporary measurement-copy change used 20 m and 18 m instead, with the same route point and optional batching enabled. The diagnostic passed. Total calls fell from 5,819 to 5,429, a reduction of 390 (6.7 percent). Ladder-truck calls fell from 536 to 181 and fire-engine calls from 125 to 90. Taxi calls stayed at 351.
+
+Total primitives increased from 971,160 to 985,266. The experiment therefore does not establish a frame-time improvement. Matched image comparison and timing runs are required before changing the game default. The temporary transition change was reverted after measurement.
