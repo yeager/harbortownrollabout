@@ -286,9 +286,23 @@ func check() -> void:
 				item.speed = 2.0
 				audio.update(game, .1)
 				assert(is_equal_approx(chain.pitch_scale, 2.0 / item.pedals.METRES_PER_TURN))
+				var brake: AudioStreamPlayer3D = item.bike_brake
+				assert(brake.playing and brake.get_parent() == item.actor)
+				brake.stop()
+				item.speed = .5
+				audio.update(game, .1)
+				assert(not brake.playing, "Only one chirp per slowdown")
+				item.speed = 4.0
+				audio.update(game, .1)
+				item.speed = 3.9
+				audio.update(game, .1)
+				assert(not brake.playing)
+				item.speed = 2.0
+				audio.update(game, .1)
+				assert(brake.playing)
 				item.actor.global_position += Vector3.RIGHT * 18
 				audio.update(game, .1)
-				assert(not chain.playing)
+				assert(not chain.playing and not brake.playing)
 				item.actor.global_position -= Vector3.RIGHT * 18
 				audio.update(game, .1)
 				assert(chain.playing)

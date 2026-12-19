@@ -50,6 +50,7 @@
 - [x] Vintervind i stereo följer vindstyrkan och dämpas 15 dB i skydd och hytt. Paus, vindstilla och årstidsbyte verifierade med tree_audio. rain_drive_mix godkänt i Godot NG.
 - [x] Porsje 917 har mekaniska växlingsljud kopplade till varvtalet. Nedväxling sker 6 km/h under uppväxlingens gräns. vehicle_audio och porsje_917 godkända i Godot NG.
 - [x] Sju klassiker och sportbilar har ett fartstyrt backväxelljud. vehicle_audio och reverse_warning verifierade motorljud, elbilstoner och separata backvarnare för 27 fordon i Godot NG.
+- [x] Cyklisternas bromsljud hörs inom 13 meter vid tydlig inbromsning. Båda cyklisterna testade för lätt och kraftig inbromsning, upprepning och avstånd i vehicle_audio i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

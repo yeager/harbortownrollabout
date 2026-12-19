@@ -618,11 +618,47 @@ func _traffic_motor_profile(item: Dictionary) -> Dictionary:
 		item.motor_profile = profile(item.model.scene_file_path)
 	return item.motor_profile
 
-func _update_chain(item: Dictionary, playing: bool, listener_position: Vector3) -> void:
+func _update_bicycle_brake(item: Dictionary, nearby: bool, pace: float, delta: float) -> void:
+	var brake := item.get("bike_brake") as AudioStreamPlayer3D
+	if not nearby:
+		item.erase("bike_peak")
+		item.erase("bike_low")
+		if brake and brake.playing:
+			brake.stop()
+		return
+	# Require fresh acceleration after a chirp, even if braking lasts several seconds.
+	if item.has("bike_low"):
+		item.bike_low = minf(item.bike_low, pace)
+		if pace < item.bike_low + 1.0:
+			return
+		item.erase("bike_low")
+	var peak: float = item.get("bike_peak", pace)
+	item.bike_peak = maxf(peak - 1.5 * delta, pace)
+	if peak < 1.8 or item.bike_peak - pace < .55:
+		return
+	item.erase("bike_peak")
+	item.bike_low = pace
+	if not brake:
+		brake = AudioStreamPlayer3D.new()
+		brake.name = "Bicycle brake"
+		brake.stream = preload("res://audio/bicycle_brake.wav")
+		brake.bus = &"Traffic and radio"
+		brake.position.y = .45
+		brake.max_distance = 13.0
+		item.actor.add_child(brake)
+		item.bike_brake = brake
+	brake.pitch_scale = lerpf(.83, 1.05, smoothstep(1.8, 5.0, peak))
+	brake.volume_db = -15.0 - street_loss_db
+	brake.play()
+
+func _update_chain(item: Dictionary, playing: bool, listener_position: Vector3, delta: float) -> void:
 	var actor: Node3D = item.actor
 	var chain := item.get("chain_sound") as AudioStreamPlayer3D
 	var pace := absf(item.speed)
-	if not playing or pace < .35 or not actor.is_visible_in_tree() or actor.global_position.distance_squared_to(listener_position) >= 16.0 * 16.0:
+	var distance_sq := actor.global_position.distance_squared_to(listener_position)
+	var audible := playing and actor.is_visible_in_tree()
+	_update_bicycle_brake(item, audible and distance_sq < 13.0 * 13.0, pace, delta)
+	if not audible or pace < .35 or distance_sq >= 16.0 * 16.0:
 		if chain and chain.playing:
 			chain.stop()
 		return
@@ -691,7 +727,7 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 	var active_surface := surface.x > .03 or surface.y > .03
 	for item in vehicles:
 		if item.get("pedals"):
-			_update_chain(item, playing, listener_position)
+			_update_chain(item, playing, listener_position, delta)
 			continue
 		var data: Variant = item.get("motor_profile")
 		if data != null and not data.motorized:
