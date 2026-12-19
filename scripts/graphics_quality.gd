@@ -19,6 +19,7 @@ const ADAPTIVE_VIEW_LIMITS := [160.0, 130.0, 100.0]
 const ADAPTIVE_MIN_SCALE := .50
 const ADAPTIVE_STEP := .10
 const ADAPTIVE_LOW_WINDOWS := 3
+const ADAPTIVE_FLOOR_WINDOWS := 12
 const ADAPTIVE_SEVERE_FRACTION := .55
 const ADAPTIVE_CRITICAL_FRACTION := .40
 const ADAPTIVE_HIGH_WINDOWS := 12
@@ -67,6 +68,7 @@ var second_longest_frame := 0.0
 var low_windows := 0
 var critical_windows := 0
 var detail_windows := 0
+var floor_windows := 0
 var high_windows := 0
 var recovery_windows := ADAPTIVE_HIGH_WINDOWS
 var trial_windows_left := 0
@@ -143,6 +145,7 @@ func select(key: String, value: Variant) -> void:
 	if key in ["adaptive_resolution", "model_detail"]:
 		adaptive_model_detail = false
 		detail_windows = 0
+		floor_windows = 0
 	values[key] = DEFAULT
 	for entry: Array in OPTIONS[key][1]:
 		if value is int and value == entry[0]:
@@ -192,6 +195,7 @@ func _reset_frame_sample() -> void:
 	low_windows = 0
 	critical_windows = 0
 	detail_windows = 0
+	floor_windows = 0
 	high_windows = 0
 	trial_bad_windows = 0
 	previous_frame_slow = false
@@ -260,6 +264,11 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	var at_floor := is_equal_approx(lower_scale, current)
 	var detail_limited := severe or (at_floor and fps < 24.0)
 	detail_windows = mini(detail_windows + 1, ADAPTIVE_LOW_WINDOWS) if detail_limited else 0
+	# At minimum scale, tolerate moderate dips longer than severe ones.
+	# Require a sustained miss of both the active target and the 30 FPS budget.
+	var slow_at_floor := at_floor and low_windows > 0 and fps < 30.0 * .90
+	floor_windows = mini(floor_windows + 1, ADAPTIVE_FLOOR_WINDOWS) if slow_at_floor else 0
+	var confirmed_load := detail_windows >= ADAPTIVE_LOW_WINDOWS or floor_windows >= ADAPTIVE_FLOOR_WINDOWS
 	var next := current
 	var shadow_step := adaptive_shadow_step
 	var view_step := adaptive_view_step
@@ -291,7 +300,7 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		# A single severe dip must not bypass confirmation for the final 100 m step.
 		elif severe and can_shorten_view and (next_range >= 130.0 or detail_windows >= ADAPTIVE_LOW_WINDOWS):
 			view_step += 1
-		elif (detail_windows >= ADAPTIVE_LOW_WINDOWS
+		elif (confirmed_load
 				and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT
 				and _configured_model_detail() < MODEL_DETAIL_PERFORMANCE):
 			lower_detail = true
@@ -299,7 +308,7 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			next = lower_scale
 		# At minimum scale a 30 FPS target can miss the severe threshold
 		# even below 24 FPS. Keep the final 100 m step for sustained load.
-		elif can_shorten_view and (next_range >= 130.0 or (at_floor and detail_windows >= ADAPTIVE_LOW_WINDOWS)):
+		elif can_shorten_view and (next_range >= 130.0 or (at_floor and confirmed_load)):
 			view_step += 1
 	elif shadow_step > 0 and _night_shadow_mix(night) >= 1.0 and not lower_detail \
 			and (view_step == 0 or view_range <= 0.0) and is_equal_approx(current, base):
