@@ -55,6 +55,7 @@ var side_marker_material := StandardMaterial3D.new()
 var truck_reverse_material: StandardMaterial3D
 var truck_brake_material: StandardMaterial3D
 var doors: Array[Node3D] = []
+var cargo_latch := AudioStreamPlayer3D.new()
 var door_bounds: Array[AABB] = []
 var cargo: Node3D
 var loaded_cargo: Node3D
@@ -302,6 +303,12 @@ func build(town: Node3D) -> void:
 	parked_forklift.rotation.y = PI
 	city.building_bounds.append(parked_forklift.global_transform * AABB(Vector3(-.81,0,-2.64), Vector3(1.62,2.96,4.07)))
 	truck = _truck(BAY, TRUCK_Z, true)
+	cargo_latch.stream = preload("res://audio/cargo_latch.wav")
+	cargo_latch.bus = &"Traffic and radio"
+	cargo_latch.unit_size = 4.0
+	cargo_latch.max_distance = 28.0
+	cargo_latch.volume_db = -12.0
+	doors[0].get_node("Lock handle grip").add_child(cargo_latch)
 	truck_reverse = city._make_reverse_warning(truck, Vector3(0,1.15,4.08))
 	_truck(5.4, TRUCK_Z, false)
 	truck_bounds_index = city.building_bounds.size()
@@ -1100,6 +1107,8 @@ func _lift_height(t: float) -> float:
 	return height * (1.0 - smoothstep(20.0,23.0,t))
 
 func _process(delta: float) -> void:
+	if cargo_latch.playing and (city.paused or city.mode != "playing"):
+		cargo_latch.stop()
 	if forklift_job:
 		_update_fork_beacon(not city.paused and job_pallet_count < PALLET_COUNT,delta)
 		_set_truck_reversing(false)
@@ -1142,8 +1151,13 @@ func _process(delta: float) -> void:
 				_set_ground_pallet_visible(delivered_pallets[i], delivered_bounds_start + i, false)
 		var pickup := cycle_time < 6.0 and next >= 6.0
 		var placed := cycle_time < PALLET_HANDOFF_TIME and next >= PALLET_HANDOFF_TIME
+		var was_closed := is_zero_approx(doors[0].rotation.y)
 		cycle_time = next
 		_pose_loading(cycle_time)
+		var closed := is_zero_approx(doors[0].rotation.y)
+		if closed != was_closed and city.listener.global_position.distance_squared_to(cargo_latch.global_position) < cargo_latch.max_distance ** 2:
+			cargo_latch.pitch_scale = .86 if closed else 1.12
+			cargo_latch.play()
 		if (pickup or placed) and city.listener.global_position.distance_squared_to(loader.global_position) < 30.0 * 30.0:
 			city.vehicle_audio.play_pallet_contact(self, pickup)
 

@@ -332,6 +332,31 @@ func verify() -> void:
 	var near_hardware := handle.global_position + closed_door.global_basis.z * .38
 	game.walker.global_position = Vector3(near_hardware.x, closed_door.global_position.y - 1.0, near_hardware.z)
 	assert(warehouse._blocks_doors(.03, 0), "Door clearance must include the protruding lock hardware")
+	var latch: AudioStreamPlayer3D = warehouse.cargo_latch
+	latch.stop()
+	warehouse.cycle_time = 0.0
+	var listener_position: Vector3 = game.listener.global_position
+	game.listener.global_position = handle.global_position
+	warehouse._process(.03)
+	assert(not latch.playing and warehouse.cycle_time == 0.0)
+	game.walker.global_position = warehouse.to_global(Vector3(0,0,-6))
+	game.listener.global_position = handle.global_position
+	warehouse._process(.1)
+	assert(latch.playing and latch.pitch_scale > 1.0)
+	latch.stop()
+	warehouse._process(.1)
+	assert(not latch.playing)
+	warehouse.load_round = warehouse.PALLET_COUNT - 1
+	warehouse.cycle_time = 23.9
+	warehouse._pose_loading(23.9)
+	game.listener.global_position = handle.global_position
+	warehouse._process(.1)
+	assert(latch.playing and latch.pitch_scale < 1.0)
+	game.paused = true
+	warehouse._process(.1)
+	assert(not latch.playing)
+	game.paused = false
+	game.listener.global_position = listener_position
 	for door_time in [1.0, 23.0]:
 		warehouse.load_round = 0 if door_time < 2.0 else warehouse.PALLET_COUNT - 1
 		warehouse.cycle_time = door_time
