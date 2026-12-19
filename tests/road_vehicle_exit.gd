@@ -8,6 +8,9 @@ func check_exits() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	if DisplayServer.get_name() != "headless":
+		await process_frame
+		RenderingServer.force_draw()
 	game.set_process(false)
 	game.traffic_data.clear()
 	var index: int = game.vehicle_index

@@ -125,3 +125,9 @@ Final images were visually inspected and showed consistent road, vehicle, wareho
 Native graphical runs of road_vehicle_exit, tram_passenger and warehouse_loading with separate rendering reached their gameplay success messages. All three nevertheless failed the strict launcher because shutdown reported two leaked OpenGL textures of 349,524 bytes each.
 
 A new native safe-thread road_vehicle_exit control reproduced the same two texture sizes and errors after its gameplay checks passed. This does not isolate the problem to separate rendering. The complete graphical scenarios remain failed until the resource cleanup issue is resolved. Do not describe the gameplay success messages alone as clean test passes.
+
+## Road-exit scenario lifecycle follow-up
+
+The existing OpenGL exit review suggested that scene resources created and freed before their first rendered frame can produce this shutdown symptom. The road_vehicle_exit scenario now waits one process frame and explicitly renders once before its scripted checks when using a graphical display. Headless checks skip this step.
+
+With that test-lifecycle change, fresh native Radeon runs passed the strict launcher in both safe and separate rendering modes without the two texture-leak errors. This resolves the road-exit reproduction, not the underlying engine cause or the other two scenarios.
