@@ -193,6 +193,29 @@ func check() -> void:
 	audio.update(game, .1)
 	assert(racing_motor.playing and racing_motor.stream == idle_stream)
 	assert(racing_motor.pitch_scale > .85 and racing_motor.volume_db > idle_gain)
+	for boundary in [80.0, 135.0, 190.0, 250.0]:
+		game.speed = (boundary - 1.0) / 3.6
+		audio.update(game, 1.0)
+		var high_pitch := racing_motor.pitch_scale
+		game.speed = (boundary + 1.0) / 3.6
+		audio.update(game, 1.0)
+		assert(audio.racing_shift.playing and racing_motor.pitch_scale < high_pitch)
+		var up_pitch: float = audio.racing_shift.pitch_scale
+		audio.racing_shift.stop()
+		game.speed = (boundary - 2.0) / 3.6
+		audio.update(game, 1.0)
+		assert(not audio.racing_shift.playing and racing_motor.pitch_scale < high_pitch)
+		game.speed = (boundary - 7.0) / 3.6
+		audio.update(game, 1.0)
+		assert(audio.racing_shift.playing and audio.racing_shift.pitch_scale < up_pitch)
+		game.speed = (boundary + 2.0) / 3.6
+		audio.update(game, .1)
+	game.paused = true
+	audio.update(game, .1)
+	assert(not audio.racing_shift.playing)
+	game.paused = false
+	audio.update(game, .1)
+	assert(not audio.racing_shift.playing and audio.racing_gear == 4)
 	game.speed = 0.0
 	audio.update(game, 1.0)
 	assert(racing_motor.playing and absf(racing_motor.volume_db - idle_gain) < .01)

@@ -396,16 +396,44 @@ func loop(path: String) -> AudioStreamWAV:
 # Fictional automatic shift points for the five-speed racing profile.
 const PORSJE_917_GEAR_LIMITS_KMH := [80.0, 135.0, 190.0, 250.0, 320.0]
 
-static func porsje_917_rev_fraction(speed: float) -> float:
-	var kmh := absf(speed) * 3.6
-	for limit in PORSJE_917_GEAR_LIMITS_KMH:
-		if kmh <= limit:
-			return kmh / limit
-	return 1.0
+var racing_gear := -1
+var racing_shift: AudioStreamPlayer
 
-static func pitch(profile_data: Dictionary, speed: float, load_kg := 0.0) -> float:
+static func _racing_gear_at(kmh: float, previous := -1) -> int:
+	# Leave a small speed band between upshift and downshift.
+	var gear := maxi(0, previous)
+	while gear < PORSJE_917_GEAR_LIMITS_KMH.size() - 1 and kmh > PORSJE_917_GEAR_LIMITS_KMH[gear]:
+		gear += 1
+	while gear > 0 and kmh < PORSJE_917_GEAR_LIMITS_KMH[gear - 1] - 6.0:
+		gear -= 1
+	return gear
+
+static func porsje_917_rev_fraction(speed: float, gear := -1) -> float:
+	var kmh := absf(speed) * 3.6
+	return minf(1.0, kmh / PORSJE_917_GEAR_LIMITS_KMH[_racing_gear_at(kmh, gear)])
+
+func _reset_racing_gear() -> void:
+	racing_gear = -1
+	if racing_shift and racing_shift.playing:
+		racing_shift.stop()
+
+func _update_racing_gear(city: Node3D) -> void:
+	var next := _racing_gear_at(city.speed * 3.6, racing_gear)
+	if racing_gear >= 0 and next != racing_gear:
+		if not racing_shift:
+			racing_shift = AudioStreamPlayer.new()
+			racing_shift.name = "Gear selector"
+			racing_shift.bus = &"Engines"
+			racing_shift.stream = preload("res://audio/racing_shift.wav")
+			city.add_child(racing_shift)
+		racing_shift.pitch_scale = 1.06 if next > racing_gear else .89
+		racing_shift.volume_db = -9.0 if city.cockpit_view else -14.0
+		racing_shift.play()
+	racing_gear = next
+
+static func pitch(profile_data: Dictionary, speed: float, load_kg := 0.0, gear := -1) -> float:
 	if profile_data.variant=="porsje_917":
-		return .85+2.7*porsje_917_rev_fraction(speed)
+		return .85+2.7*porsje_917_rev_fraction(speed, gear)
 	var work := clampf(absf(speed)/maxf(5.0,sqrt(profile_data.power_kw)*1.5),0,1)
 	var burden := clampf(load_kg/profile_data.mass,0,1)
 	return profile_data.base_pitch*(.8+work*(.7-burden*.12))
@@ -483,6 +511,10 @@ func update(city: Node3D, delta: float) -> void:
 		if is_instance_valid(indicator_click) and indicator_click.playing:
 			indicator_click.stop()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
+	if enabled and vehicle_id == city.PORSJE_917 and city.speed >= 0.0:
+		_update_racing_gear(city)
+	elif racing_gear >= 0:
+		_reset_racing_gear()
 	_update_wipers(city, driving)
 	_update_hitch(city, driving, delta)
 	_update_charger(city, driving, delta)
@@ -1413,6 +1445,7 @@ func _set_road_contact_sound(player: AudioStreamPlayer, pitch_scale: float, gain
 		player.play()
 
 func stop_driver_motor(actor: Node3D) -> void:
+	_reset_racing_gear()
 	if not actor.has_meta("motor_player"):
 		return
 	var emitter: AudioStreamPlayer3D = actor.get_meta("motor_player")
@@ -1461,7 +1494,7 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 	var acceleration := clampf((pace-absf(previous))/maxf(delta,.001),0,3.0)
 	player.set_meta("motor_previous_speed",speed)
 	var player_road := road_vehicle and not traffic
-	var target := pitch(data,speed,load_kg)+acceleration*.035
+	var target := pitch(data, speed, load_kg, racing_gear if player_road else -1)+acceleration*.035
 	if player_road and not racing_idle:
 		target *= 1.0 + .09 * (engine_load - 1.0)
 	if data.variant == "combine":
