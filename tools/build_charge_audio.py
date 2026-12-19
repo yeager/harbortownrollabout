@@ -33,3 +33,24 @@ pcm = np.round(release * (21500 / np.max(np.abs(release)))).astype("<i2")
 with wave.open(str(Path(__file__).resolve().parents[1]/"audio/ev_disconnect.wav"), "wb") as stream:
     stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
     stream.writeframes(pcm.tobytes())
+
+# Seat changes: contactors under the floor and a soft dashboard ready interval.
+for entering in (True, False):
+    t = np.arange(round((1.05 if entering else .46) * rate)) / rate
+    signal = np.zeros_like(t)
+    for start, hz in ((.23, 194), (.31, 267)) if entering else ((0, 237), (.064, 158)):
+        age = np.maximum(0, t - start)
+        snap = np.sin(2*np.pi*hz*age) + .32*rng.normal(size=len(t))
+        signal += snap * (1 - np.exp(-age*2300)) * np.exp(-age*65)
+    tones = [(.37, 554.37), (.54, 830.61)] if entering else [(.09, 415.30)]
+    for start, hz in tones:
+        age = np.maximum(0, t - start)
+        phase = 2*np.pi*hz*age
+        tone = np.sin(phase) + .12*np.sin(phase*2.003)
+        signal += .32*tone*(1-np.exp(-age*100))*np.exp(-age*(7 if entering else 12))
+    signal *= np.clip((t[-1]-t)*30, 0, 1)
+    pcm = np.round(signal * (21000 / np.max(np.abs(signal)))).astype("<i2")
+    name = "ev_ready.wav" if entering else "ev_off.wav"
+    with wave.open(str(Path(__file__).resolve().parents[1]/"audio"/name), "wb") as stream:
+        stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        stream.writeframes(pcm.tobytes())

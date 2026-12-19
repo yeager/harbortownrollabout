@@ -294,6 +294,7 @@ var timber_pose := Vector4.ZERO
 var timber_active := false
 var timber_holding := false
 var cab_door: AudioStreamPlayer
+var ev_power: AudioStreamPlayer
 var indicator_click: AudioStreamPlayer
 var air_brake_armed := false
 const AIR_BRAKE_MODELS := [
@@ -501,6 +502,8 @@ func touchdown(city: Node3D, vertical_speed: float) -> void:
 
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
+	if not playing and ev_power and ev_power.playing:
+		ev_power.stop()
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
 	if not playing:
@@ -793,7 +796,20 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 			motor.set_meta("motor_previous_speed", item.speed)
 		_drive(motor, data, item.speed, 0.0, true, delta, true, 0.0, true)
 
+func _play_ev_power(city: Node3D, variant: String, exiting: bool) -> void:
+	if not ev_power:
+		ev_power = AudioStreamPlayer.new()
+		ev_power.name = "Electric drive contactors"
+		ev_power.bus = &"Traffic and radio"
+		city.add_child(ev_power)
+	ev_power.stream = preload("res://audio/ev_off.wav") if exiting else preload("res://audio/ev_ready.wav")
+	ev_power.pitch_scale = .86 if variant == "teslo_sybertrak" else 1.0
+	ev_power.volume_db = -16.0 if exiting else -14.0
+	ev_power.play()
+
 func play_cab_door(city: Node3D, exiting: bool) -> void:
+	if ev_power and ev_power.playing:
+		ev_power.stop()
 	if city.vehicle_index in [city.BUS, city.SNOWMOBILE, city.PUCH_DAKOTA, city.MOWER,
 			city.PAVER, city.ROAD_MILL, city.WILLIS_JIP, city.HUNTSMAN, city.POLICE_MOTORCYCLE, city.HARLY]:
 		return
@@ -807,6 +823,8 @@ func play_cab_door(city: Node3D, exiting: bool) -> void:
 	cab_door.volume_db = -10.0 if exiting else -13.0
 	cab_door.pitch_scale = clampf(data.base_pitch, .93, 1.07)
 	cab_door.play()
+	if data.variant in ["electric_sedan", "teslo_sybertrak"]:
+		_play_ev_power(city, data.variant, exiting)
 
 func play_indicator_click(city: Node3D, lit: bool) -> void:
 	if not is_instance_valid(indicator_click):

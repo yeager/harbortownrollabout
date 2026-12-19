@@ -92,6 +92,12 @@ func run() -> void:
 	var slot := AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0, capture)
 	await measure("Background", .25, true)
+	for model in ["electric_sedan", "teslo_sybertrak"]:
+		audio._play_ev_power(city, model, false)
+		await measure("Electric ready " + model, 1.35)
+		audio._play_ev_power(city, model, true)
+		await measure("Electric off " + model, .7)
+		await measure("Electric parked " + model, .25, true)
 	audio.ring_bus_bell(city)
 	await measure("Stop bell", 1.0)
 	var camera := Camera3D.new()

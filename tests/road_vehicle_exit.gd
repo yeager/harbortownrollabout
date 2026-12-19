@@ -222,9 +222,19 @@ func check_exits() -> void:
 		printerr("The player left the vehicle despite the lack of a safe landing point")
 		quit(1)
 		return
+	for vehicle in [game.ELECTRIC_SEDAN, game.SYBERTRAK]:
+		game.vehicle_index = vehicle
+		game.vehicle_audio.play_cab_door(game, false)
+		var power: AudioStreamPlayer = game.vehicle_audio.ev_power
+		assert(power.playing and power.stream == preload("res://audio/ev_ready.wav"))
+		assert(is_equal_approx(power.pitch_scale, .86 if vehicle == game.SYBERTRAK else 1.0))
+		game.vehicle_audio.play_cab_door(game, true)
+		assert(power.playing and power.stream == preload("res://audio/ev_off.wav"))
+		door.stop()
 	for open_vehicle in [game.HARLY, game.POLICE_MOTORCYCLE, game.MOWER, game.BUS]:
 		game.vehicle_index = open_vehicle
 		game.vehicle_audio.play_cab_door(game, true)
+		assert(not game.vehicle_audio.ev_power.playing)
 		if door.playing:
 			printerr("Unexpected cab door on vehicle ", open_vehicle)
 			quit(1)
