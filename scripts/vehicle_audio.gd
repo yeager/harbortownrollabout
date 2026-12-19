@@ -228,6 +228,8 @@ var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer3D
 var aerial_lift: AudioStreamPlayer3D
 var bus_doors: Array[AudioStreamPlayer3D] = []
+var bus_ramp: AudioStreamPlayer3D
+var ramp_deployed := false
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer3D
 var hook_contact: AudioStreamPlayer3D
@@ -1094,7 +1096,34 @@ func ring_bus_bell(city: Node3D) -> void:
 		city.add_child(bus_bell)
 	bus_bell.play()
 
+func _update_bus_ramp(city: Node3D, driving_bus: bool) -> void:
+	if not driving_bus:
+		if not city.paused:
+			ramp_deployed = false
+		if bus_ramp and bus_ramp.playing:
+			bus_ramp.stop()
+		return
+	if city.bus_door_time <= 0.0 and not ramp_deployed:
+		return
+	var ramp := city.vehicle_model.get_node_or_null("Bus boarding ramp") as Node3D
+	if not ramp or ramp.visible == ramp_deployed:
+		return
+	ramp_deployed = ramp.visible
+	if not bus_ramp:
+		bus_ramp = AudioStreamPlayer3D.new()
+		bus_ramp.name = "Boarding ramp contact"
+		bus_ramp.bus = &"Traffic and radio"
+		bus_ramp.unit_size = 5.0
+		bus_ramp.max_distance = 22.0
+		bus_ramp.max_db = -11.0
+		bus_ramp.volume_db = -14.0
+		city.add_child(bus_ramp)
+	bus_ramp.global_position = ramp.to_global(Vector3(signf(ramp.position.x) * 1.2775, .011, 0)) if ramp_deployed else ramp.global_position
+	bus_ramp.stream = preload("res://audio/bus_ramp_land.wav") if ramp_deployed else preload("res://audio/bus_ramp_lock.wav")
+	bus_ramp.play()
+
 func _update_bus_audio(city: Node3D, driving_bus: bool) -> void:
+	_update_bus_ramp(city, driving_bus)
 	if not driving_bus and is_instance_valid(bus_bell) and bus_bell.playing:
 		bus_bell.stop()
 	var remaining: float = city.bus_door_time if driving_bus else 0.0

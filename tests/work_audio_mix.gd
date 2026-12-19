@@ -32,6 +32,7 @@ class Fixture extends Node3D:
 	var paused := false
 	var sound_on := true
 	var vehicle_index := BUS
+	var vehicle_model := Node3D.new()
 	var bus_door_hinges: Array[Node3D] = []
 	var bus_door_time := 0.0
 	var recovery_cable := Node3D.new()
@@ -102,15 +103,30 @@ func run() -> void:
 			city.add_child(hinge)
 			hinge.position = Vector3(1, 0, z + side * .534)
 			city.bus_door_hinges.append(hinge)
+	city.add_child(city.vehicle_model)
+	var ramp := Node3D.new()
+	ramp.name = "Bus boarding ramp"
+	ramp.position = Vector3(1, .4, 0)
+	ramp.hide()
+	city.vehicle_model.add_child(ramp)
 	city.bus_door_time = city.BUS_DOOR_CYCLE
 	audio._update_bus_audio(city, true)
 	await measure("Opening doors", .9)
+	ramp.show()
 	city.bus_door_time = 1.4
 	audio._update_bus_audio(city, true)
-	await measure("Doors open", .35, true)
-	city.bus_door_time = city.BUS_DOOR_SWING_TIME
+	await measure("Ramp landing", .55)
+	city.paused = true
+	audio._update_bus_audio(city, false)
+	city.paused = false
 	audio._update_bus_audio(city, true)
-	await measure("Closing doors", .95)
+	await measure("Doors open", .35, true)
+	ramp.hide()
+	city.bus_door_time = city.BUS_DOOR_SWING_TIME - .05
+	audio._update_bus_audio(city, true)
+	await measure("Closing doors and locking ramp", .95)
+	audio._update_bus_audio(city, false)
+	await measure("Ramp parked", .25, true)
 	city.vehicle_index = city.HOOKLIFT_TRUCK
 	audio.play_hook_contact(city, true, Vector3.ZERO)
 	await measure("Steel hook", .9)

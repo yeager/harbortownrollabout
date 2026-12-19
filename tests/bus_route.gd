@@ -557,7 +557,16 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 	assert(doors.size() == 3 and doors.all(func(d): return d.playing))
 	game._process(.5)
 	assert(not doors.any(func(d): return d.playing))
+	var ramp := game.vehicle_model.get_node("Bus boarding ramp") as Node3D
+	var sound: AudioStreamPlayer3D = game.vehicle_audio.bus_ramp
+	assert(ramp.visible and sound.playing and sound.stream == preload("res://audio/bus_ramp_land.wav"))
+	assert(sound.global_position.distance_to(ramp.get_node("Ramp approach lip").global_position) < .005)
+	sound.stop()
+	game.vehicle_audio.update(game, .016)
+	assert(not sound.playing)
 	game._process(1.4)
+	assert(not ramp.visible and sound.playing and sound.stream == preload("res://audio/bus_ramp_lock.wav"))
+	assert(sound.global_position.is_equal_approx(ramp.global_position))
 	assert(doors.all(func(d): return d.playing and d.stream.resource_path == "res://audio/bus_door_close.wav"))
 	var stop_pose: Transform3D = game.ambulance.transform
 	game.mouse_gas = true

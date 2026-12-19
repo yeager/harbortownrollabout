@@ -30,3 +30,18 @@ for closing in [False, True]:
         age = np.maximum(0,t-delay)
         x += gain*(np.sin(2*np.pi*87*age) + .4*np.sin(2*np.pi*238*age))*np.exp(-46*age)
     save("bus_door_close" if closing else "bus_door_open", x)
+
+# The outer lip lands on rubber, the stowing catch clicks against steel.
+t = np.arange(round(rate * .32)) / rate
+for stowing in (False, True):
+    x = np.zeros_like(t)
+    hits = [(.0, .45), (.052, 1)] if stowing else [(.0, 1), (.081, .28)]
+    for delay, gain in hits:
+        age = np.maximum(0, t - delay)
+        f = 126 if stowing else 74
+        body = np.sin(2*np.pi*f*age) * np.exp(-33*age)
+        ring = sum(np.sin(2*np.pi*hz*age) * np.exp(-decay*age)
+                   for hz, decay in [(366, 25), (873, 38), (1524, 57)])
+        tap = rng.normal(size=t.size) * np.exp(-155*age)
+        x += gain * (1 - np.exp(-1100*age)) * (body + (.32 if stowing else .12)*ring + .24*tap)
+    save("bus_ramp_lock" if stowing else "bus_ramp_land", x)
