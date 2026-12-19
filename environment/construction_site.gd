@@ -104,8 +104,6 @@ func build(town: Node3D, road_edge_z: float) -> void:
 		sound.bus = &"Engines"
 		sound.unit_size = 4.0
 		sound.max_distance = 24.0
-	drum_sound.volume_db = -19.0
-	pour_sound.volume_db = -16.0
 	mixer.drum.add_child(drum_sound)
 	mixer.add_child(pour_sound)
 	mixer_bounds_index = city.building_bounds.size()
@@ -219,9 +217,11 @@ func _update_delivery(delta: float) -> void:
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y
 	mixer.update_mixer(delta, _chute_opening(cycle_time), discharging, travel, surface_y)
 	if delta > 0.0:
+		drum_sound.volume_db = -19.0 - city.vehicle_audio.street_loss_db
 		drum_sound.pitch_scale = 1.28 if discharging else .84
 		_work_loop(drum_sound, "res://audio/mixer_drum.wav")
 		if discharging:
+			pour_sound.volume_db = -16.0 - city.vehicle_audio.street_loss_db
 			pour_sound.position = mixer.falling_concrete.position
 			_work_loop(pour_sound, "res://audio/concrete_flow.wav")
 		elif pour_sound.playing:

@@ -471,6 +471,12 @@ func update(city: Node3D, delta: float) -> void:
 	var climb_load: float = minf(city.road_engine_grade * 4.0, .45) * throttle
 	var payload: float = city._vehicle_payload() if enabled else 0.0
 	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
+	var loss := 0.0
+	if city.shops.customer_is_indoors():
+		loss = 12.0
+	elif city.walker.visible:
+		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
+	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
 	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)
 	_special_motor(city.harvest_landmark.combine, combine_profile, playing and city.harvest_landmark.driving,
 		delta, true, float(city.harvest_landmark.reaping))
@@ -504,12 +510,6 @@ func update(city: Node3D, delta: float) -> void:
 		var nearby := playing and _motor_in_range(sweeper, listener_position)
 		_special_motor(sweeper, street_sweeper_profile, nearby, delta)
 		_update_patrol_brush(city.street_sweeper, nearby and sweeper.is_visible_in_tree())
-	var loss := 0.0
-	if city.shops.customer_is_indoors():
-		loss = 12.0
-	elif city.walker.visible:
-		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
-	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
 	city.street_puddles.traffic(city, listener_position, playing, delta, street_loss_db)
 	var surface := Vector2(city.weather.wet, city.weather.snow)
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position, surface, city.ground_work)
@@ -1189,7 +1189,7 @@ func _update_forks(warehouse: Node3D, audible: bool, delta: float) -> void:
 		fork_lift.stream = sound
 	var pace := smoothstep(0.0, .75, absf(travel)/delta)
 	fork_lift.pitch_scale = .81 + .22 * pace
-	fork_lift.volume_db = -24.0 + 9.0 * pace
+	fork_lift.volume_db = -24.0 + 9.0 * pace - street_loss_db
 	if not fork_lift.playing:
 		fork_lift.play()
 
@@ -1289,8 +1289,8 @@ func _update_patrol_brush(sweeper: Node3D, audible: bool) -> void:
 			patrol_brush_audio.name = "Patrol brushes"
 			patrol_brush_audio.position = brush.position
 			patrol_brush_audio.stream = loop("res://audio/sweeper_brush.wav")
-			patrol_brush_audio.volume_db = -18.0
 			patrol_brush_audio.pitch_scale = .91
+		patrol_brush_audio.volume_db = -18.0 - street_loss_db
 		if not patrol_brush_audio.playing:
 			patrol_brush_audio.play()
 	elif is_instance_valid(patrol_brush_audio) and patrol_brush_audio.playing:

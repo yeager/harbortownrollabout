@@ -316,14 +316,32 @@ func check() -> void:
 	assert(boulevard_car.motor_player.playing, "Traffic must resume when visible and nearby")
 	audio.update(game, 1.0)
 	var outside_db: float = boulevard_car.motor_player.volume_db
+	var patrol: Node3D = game.street_sweeper.vehicle
+	var patrol_origin := patrol.global_position
+	var bristle: Node3D = game.street_sweeper.brushes[0]
+	var bristle_pose := bristle.transform
+	patrol.global_position = game.listener.global_position + Vector3.RIGHT * 5.0
 	var shop_index: int = game.shops.inside
 	game.shops.inside = 0
+	bristle.rotate_y(.2)
 	audio.update(game, .1)
+	assert(is_equal_approx(audio.patrol_brush_audio.volume_db, -22.8))
 	assert(boulevard_car.motor_player.volume_db < outside_db and boulevard_car.motor_player.volume_db > outside_db - 12.0)
+	bristle.rotate_y(.2)
+	patrol.global_position.x += 1.0
 	audio.update(game, 1.0)
+	var patrol_motor: AudioStreamPlayer3D = patrol.get_meta("special_motor_player")
+	var inside_motor_db := patrol_motor.volume_db
+	assert(audio.patrol_brush_audio.playing and is_equal_approx(audio.patrol_brush_audio.volume_db, -30.0))
 	assert(absf(boulevard_car.motor_player.volume_db - outside_db + 12.0) < .1)
 	game.shops.inside = shop_index
+	bristle.rotate_y(.2)
+	patrol.global_position.x += 1.0
 	audio.update(game, 1.0)
+	assert(absf(patrol_motor.volume_db - inside_motor_db - 12.0) < .1)
+	assert(is_equal_approx(audio.patrol_brush_audio.volume_db, -18.0))
+	bristle.transform = bristle_pose
+	patrol.global_position = patrol_origin
 	assert(absf(boulevard_car.motor_player.volume_db - outside_db) < .1)
 	game.paused = true
 	audio.update(game, .1)
