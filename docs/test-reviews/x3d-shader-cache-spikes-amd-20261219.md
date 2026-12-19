@@ -1,5 +1,7 @@
 # First-use GLES shader cache writes — AMD, 2026-12-19
 
+Scope correction: these controlled frame probes omitted `--warm-equipment`, whereas the normal splash already schedules `scripts/equipment_warmup.gd`. The frame-88 cold-cache spike is therefore a benchmark-path finding, not proof of a stutter after normal game startup. The [targeted follow-up](fire-checker-shader-first-use-amd-20261219.md#normal-game-startup-already-prewarms-this-shader) verified the existing offscreen warmup and a clean graphical startup.
+
 Pinned Godot NG `a1e61e917` ran the 120-frame bakery junction route in X11/OpenGL Compatibility, safe render thread, evening rain, Performance preset, 100 m view, 75% 3D scale, fixed 60 Hz simulation, no adaptive graphics or radio, and on the 96 MiB L3 cluster. All accepted runs had 120/120 focused frames, matching player/traffic/tram checksums and no runtime error or warning lines.
 
 The Linux draw-thread `/proc/thread-self/io` counter recorded 2,301,952 block-written bytes on frame 88 and zero on adjacent frames. Hiding traffic models kept that exact write count and the frame-88 spike (30.63 versus 29.69 ms). Turning off Mesa's shader cache with `MESA_SHADER_CACHE_DISABLE=true` also kept the exact write count, but raised median frame time from 16.26 to 18.93 ms and frame 88 to 180.16 ms in this one diagnostic run. Neither traffic geometry nor Mesa disk caching accounts for these writes.
