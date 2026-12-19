@@ -2165,3 +2165,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Testverktyget fångar Godots kraschrapport även när en omgivande process returnerar 0. Sparad Wayland-krasch underkändes och alla 16 verktygstester passerade på nya utvecklingsdatorn. Motorfelet är fortfarande öppet.
 
 - [x] Fyra fokuserade X11-körningar jämför parkerad taxibatch på nya datorn. Kontrollernas medianmedel 22,715 ms och kandidatens 22,565 ms; skillnaden är mindre än kontrollvariationen. Ingen säker prestandavinst och ingen spelstandard ändrad. Underlag i docs/test-reviews/focused-taxi-batch-20261219.md.
+
+- [x] godot-ng skyddar fokus-/uppmärksamhetsbegäran när Wayland saknar inmatningsenhet. Full Linux-debugbinär byggd; slutproben passerade tre färska säteslösa kompositörer, vanlig Wayland/X11 och warehouse_loading utan grafik. Källkod publicerad i yeager/godot-ng b94e81d9b6. Spelets motorlåsning är fortfarande a1e61e917; inget FPS-lyft är verifierat för denna ändring.
