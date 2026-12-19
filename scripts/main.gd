@@ -31476,7 +31476,9 @@ func _flash_headlights() -> void:
 	if not _world_controls_available() or walker.visible or boating or tram_mode!=0 or operating_excavator or not ambulance.visible: return
 	if pump_boom and pump_boom.blocks_driving(): return
 	if timber_crane and timber_crane.active: return
-	if headlight_flash.request(): _update_player_high_beams()
+	if headlight_flash.request():
+		vehicle_audio.play_beam_stalk(self)
+		_update_player_high_beams()
 
 func _update_complaint_flashes(delta: float) -> void:
 	var active := mode=="playing" and not paused

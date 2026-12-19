@@ -114,6 +114,22 @@ relay_click("indicator_relay_on", (480, 930, 1740), 95)
 relay_click("indicator_relay_off", (380, 750, 1430), 112)
 
 
+def beam_stalk():
+    # The lever snaps into contact, then springs back against its plastic stop.
+    samples = [0.] * round(.21 * RATE)
+    rng = random.Random(570)
+    for start, pitch, gain in [(0, 1, 1), (.014, 1.65, .25), (.122, .76, .68)]:
+        for i in range(RATE // 12):
+            t = i / RATE
+            shell = sum(math.sin(math.tau * hz * pitch * t) for hz in (320, 637, 1310))
+            tap = shell * .24 + rng.uniform(-1, 1) * .5 * math.exp(-350*t)
+            samples[round(start * RATE) + i] += gain * tap * min(1., t*3100) * math.exp(-85*t)
+    write_sound("beam_stalk", samples, -29)
+
+
+beam_stalk()
+
+
 def track_contact(name, links_per_second, metallic):
     randomizer = random.Random(19)
     duration = 2

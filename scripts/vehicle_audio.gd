@@ -303,6 +303,7 @@ var ev_power: AudioStreamPlayer
 var starter: AudioStreamPlayer
 var shutdown: AudioStreamPlayer3D
 var indicator_click: AudioStreamPlayer
+var beam_stalk: AudioStreamPlayer
 var air_brake_armed := false
 const AIR_BRAKE_MODELS := [
 	"brandbil", "city_bus", "refuse_truck", "tipper", "concrete_mixer", "ladder_truck",
@@ -569,8 +570,7 @@ func update(city: Node3D, delta: float) -> void:
 		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR, city.SANDCAT])
 	if not driving:
 		_stop_road_brake()
-		if is_instance_valid(indicator_click) and indicator_click.playing:
-			indicator_click.stop()
+		_stop_switches()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
 	if enabled and vehicle_id == city.PORSJE_917 and city.speed >= 0.0:
 		_update_racing_gear(city)
@@ -926,6 +926,22 @@ func play_cab_door(city: Node3D, exiting: bool) -> void:
 	cab_door.play()
 	if data.variant in ["electric_sedan", "teslo_sybertrak"]:
 		_play_ev_power(city, data.variant, exiting)
+
+func _stop_switches() -> void:
+	if is_instance_valid(indicator_click) and indicator_click.playing:
+		indicator_click.stop()
+	if is_instance_valid(beam_stalk) and beam_stalk.playing:
+		beam_stalk.stop()
+
+func play_beam_stalk(city: Node3D) -> void:
+	if not is_instance_valid(beam_stalk):
+		beam_stalk = AudioStreamPlayer.new()
+		beam_stalk.name = "High beam stalk"
+		beam_stalk.stream = preload("res://audio/beam_stalk.wav")
+		beam_stalk.bus = &"Traffic and radio"
+		beam_stalk.volume_db = -7.0
+		city.add_child(beam_stalk)
+	beam_stalk.play()
 
 func play_indicator_click(city: Node3D, lit: bool) -> void:
 	if not is_instance_valid(indicator_click):
@@ -1825,6 +1841,7 @@ func _set_road_contact_sound(player: AudioStreamPlayer, pitch_scale: float, gain
 		player.play()
 
 func stop_driver_motor(actor: Node3D) -> void:
+	_stop_switches()
 	if reverse_gear:
 		reverse_gear.stop()
 	_reset_racing_gear()

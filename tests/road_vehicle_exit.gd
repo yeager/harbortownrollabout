@@ -30,13 +30,27 @@ func check_exits() -> void:
 		printerr("The exit test needs an active horn")
 		quit(1)
 		return
+	game.vehicle_audio.play_indicator_click(game, true)
 	game._flash_headlights()
+	var stalk: AudioStreamPlayer = game.vehicle_audio.beam_stalk
+	assert(stalk.playing and game.vehicle_audio.indicator_click.playing)
+	stalk.stop()
+	game._flash_headlights()
+	assert(not stalk.playing)  # Rejected by the cooldown.
+	game._update_emergency_lights()
+	assert(not stalk.playing)
+	game._update_complaint_flashes(1.3)
+	game._flash_headlights()
+	assert(stalk.playing)
 	if not game.player_high_beams.is_visible_in_tree():
 		printerr("The exit test needs an active high-beam flash")
 		quit(1)
 		return
 	game.weather.snow = .8
 	game._change_seat()
+	assert(not stalk.playing and not game.vehicle_audio.indicator_click.playing)
+	game._flash_headlights()
+	assert(not stalk.playing)
 	if not game.footstep.playing or game.footstep.stream not in game.SNOW_STEPS:
 		printerr("Missing snow contact outside the cab at ", game.walker.position)
 		quit(1)
