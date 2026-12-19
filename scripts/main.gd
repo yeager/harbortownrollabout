@@ -1806,9 +1806,11 @@ func _ready() -> void:
 	transit_voice.bus = &"Speech"
 	transit_voice.volume_db = -4
 	add_child(transit_voice)
+	star_chime.bus = &"Traffic and radio"
 	star_chime.stream = preload("res://audio/star_pickup.wav")
 	star_chime.volume_db = -9
 	add_child(star_chime)
+	footstep.bus = &"Traffic and radio"
 	footstep.stream = DRY_STEPS[0]
 	footstep.volume_db = -13
 	add_child(footstep)
@@ -22275,6 +22277,7 @@ func _build_pedestrians() -> void:
 	_make_walker("Cat owner", -18, -6.8, 1, Color("#76984b"), Color("#36485b"))
 	cat_owner = walker_data.pop_back().actor
 	add_child(lost_cat)
+	cat_meow.bus = &"Traffic and radio"
 	cat_meow.stream = preload("res://audio/cat_meow.wav")
 	cat_meow.volume_db = -8
 	cat_meow.unit_size = 10
