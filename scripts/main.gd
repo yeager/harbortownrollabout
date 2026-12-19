@@ -475,7 +475,12 @@ const EXTRA_GALLERY_NAMES := ["Volva HT-16 tracked excavator", "Tram", "Motorboa
 var start_in_excavator := false
 var crawler_speed := 0.0
 var crawler_contact_speed := 0.0
-var operating_excavator := false
+var excavator_engine_load := 0.0
+var operating_excavator := false:
+	set(value):
+		if value != operating_excavator:
+			excavator_engine_load = 0.0
+		operating_excavator = value
 var excavator_wall := -1
 var run_reserve := 60.0
 var winded := false
@@ -18921,6 +18926,10 @@ func _crawler_clear() -> bool:
 			return false
 	return true
 
+func _sync_excavator_engine() -> void:
+	siren_player.pitch_scale = lerpf(.78, 1.18, excavator_engine_load)
+	siren_player.volume_db = lerpf(-17.0, -10.0, excavator_engine_load)
+
 func _drive_excavator(delta: float) -> void:
 	const TRAVEL_SPEED := 1.8
 	const ARM_RATES := Vector3(.50, .65, .85)
@@ -19016,8 +19025,8 @@ func _drive_excavator(delta: float) -> void:
 			excavator_hydraulics.play()
 	elif excavator_hydraulics.playing:
 		excavator_hydraulics.stop()
-	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, lerpf(.78, 1.18, engine_load), delta * 1.5)
-	siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-17.0, -10.0, engine_load), delta * 18.0)
+	excavator_engine_load = move_toward(excavator_engine_load, engine_load, delta * 2.6)
+	_sync_excavator_engine()
 	for lift in boom_lifts: lift.update_pose()
 	stick_cylinder.update_pose()
 	if not is_equal_approx(previous_arm.y, stick_joint.rotation.x):
@@ -36391,9 +36400,9 @@ func _update_siren() -> void:
 		if siren_player.stream != engine:
 			siren_player.stream = engine
 		if not siren_player.playing:
-			siren_player.volume_db = -17.0 if operating_excavator else (-11.0 if police_boating else -8.0)
-			siren_player.pitch_scale = 0.78
-			if boating and not operating_excavator:
+			if operating_excavator:
+				_sync_excavator_engine()
+			else:
 				_sync_outboard_audio()
 			siren_player.play()
 		return

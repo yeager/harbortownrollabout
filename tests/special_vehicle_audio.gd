@@ -227,11 +227,25 @@ func check() -> void:
 	assert(pump.pitch_scale > slow_pitch and pump.volume_db > slow_gain)
 	print("Hydraulics ", slow_pitch, " / ", slow_gain, " to ", pump.pitch_scale, " / ", pump.volume_db)
 	assert(game.excavator_hydraulics.playing, "Slewing must also sound")
+	var loaded_pitch: float = game.siren_player.pitch_scale
+	var loaded_gain: float = game.siren_player.volume_db
 	game._toggle_pause()
+	assert(not game.siren_player.playing)
 	assert(not game.excavator_hydraulics.playing, "Pause must silence the hydraulics immediately")
 	game._toggle_pause()
 	assert(not game.excavator_hydraulics.playing, "Continuing while idle must stay silent")
+	assert(game.siren_player.playing and is_equal_approx(game.siren_player.pitch_scale, loaded_pitch))
+	assert(is_equal_approx(game.siren_player.volume_db, loaded_gain))
 	game.tablet_excavator_arm = false
+	game._drive_excavator(.02)
+	assert(game.siren_player.pitch_scale < loaded_pitch and game.siren_player.pitch_scale > idle_excavator_pitch)
+	assert(not pump.playing)
+	game.operating_excavator = false
+	game.operating_excavator = true
+	game.siren_player.stop()
+	game._update_siren()
+	assert(is_equal_approx(game.siren_player.pitch_scale, idle_excavator_pitch))
+	assert(is_equal_approx(game.siren_player.volume_db, idle_volume))
 	game.horn.stop()
 	game.operating_excavator=false
 	game.walker.show()
