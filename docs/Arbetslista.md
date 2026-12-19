@@ -2159,3 +2159,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Lagerprovet renderar varje explicit ljusläge utan att avancera simuleringen. Grafiskt safe-läge och headless godkända. Separate-läge gav AMDGPU context-lost och är inte verifierat stabilt.
 
 - [x] Testverktyget underkänner observerat AMDGPU context-lost även efter lyckade spelkontroller och exit 0. Sparad lagerlogg och 13 verktygstester verifierade. Orsaken till grafikfelet är fortfarande öppen.
+
+- [x] Prova sammanslagen parkerad taxigeometri lokalt. 249 delobjekt blev 20 materialytor. Körningarnas medianer var 6003 respektive 5808 ritkommandon, medan medianen för skillnaden per bild var 44,5. Geometrin ökade. Båda 120-bildsrutterna tappade fokus, så prestandavinst är inte verifierad. Ingen spelstandard ändrad.
