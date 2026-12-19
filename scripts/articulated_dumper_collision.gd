@@ -148,12 +148,38 @@ func clip(start: Dictionary, speed: float, target: float, delta: float,
 		return {"state": Motion.predict(start.rear, start.yaw, start.articulation, speed, target, 0.0),
 			"accepted_seconds": 0.0, "blocked": true, "initial_overlap": true,
 			"obstacle": obstacle_index, "volume": volume_index, "queries": queries}
-	var result := _advance(start, speed, target, delta, volumes, obstacles, base_height)
+	var result: Dictionary
+	if road_pose.is_valid() and start.articulation == 0.0 and target == 0.0 and not volumes.is_empty():
+		# Predict from the original pose so sub-millimetre steps cannot disappear
+		# through repeated rounding of world coordinates beside a kerb.
+		var accepted := _straight_clear_time(start, speed, 0.0, delta, volumes, obstacles, base_height)
+		var blocked := accepted < delta
+		if blocked:
+			# Leave 1 mm to allow the first reverse step to clear the contact margin.
+			accepted = maxf(0.0, accepted - .001 / maxf(absf(speed), .001))
+		result = {"state": Motion.predict(start.rear, start.yaw, 0.0, speed, 0.0, accepted),
+			"accepted_seconds": accepted, "blocked": blocked}
+	else:
+		result = _advance(start, speed, target, delta, volumes, obstacles, base_height)
 	result["initial_overlap"] = false
 	result["obstacle"] = obstacle_index if result.blocked else -1
 	result["volume"] = volume_index if result.blocked else -1
 	result["queries"] = queries
 	return result
+
+
+func _straight_clear_time(start: Dictionary, speed: float, begin: float, end: float,
+		volumes: Array[Dictionary], obstacles: Array[AABB], height: float) -> float:
+	var mid := (begin + end) * .5
+	var pose := Motion.predict(start.rear, start.yaw, 0.0, speed, 0.0, mid, true)
+	if not _blocked(pose, volumes, obstacles, height, mid - begin, speed, true):
+		return end
+	if end - begin <= MIN_SECONDS:
+		return begin
+	var first := _straight_clear_time(start, speed, begin, mid, volumes, obstacles, height)
+	if first < mid:
+		return first
+	return _straight_clear_time(start, speed, mid, end, volumes, obstacles, height)
 
 
 func _advance(start: Dictionary, speed: float, target: float, duration: float,
@@ -203,7 +229,7 @@ func _advance(start: Dictionary, speed: float, target: float, duration: float,
 
 
 func _blocked(pose: Dictionary, volumes: Array[Dictionary], obstacles: Array[AABB],
-		height: float, half_duration: float, speed: float) -> bool:
+		height: float, half_duration: float, speed: float, straight := false) -> bool:
 	# Bounds every point's speed for all allowed joint angles/slew, including
 	# stationary articulation. Project this swept Euclidean ball on each SAT axis.
 	if volumes.is_empty() or obstacles.is_empty(): return false
@@ -217,7 +243,9 @@ func _blocked(pose: Dictionary, volumes: Array[Dictionary], obstacles: Array[AAB
 		var branch_rate := rear_rate + Motion.MAX_STEER_RATE if front else rear_rate
 		var radius := Vector2(volume.half.x, volume.half.z).length()
 		var reach := Vector2(volume.center.x, volume.center.z).length() + radius
-		var margin := (absf(speed) + Motion.REAR_OFFSET*rear_rate + reach*branch_rate)*half_duration
+		var margin := absf(speed) * half_duration
+		if not straight:
+			margin += (Motion.REAR_OFFSET * rear_rate + reach * branch_rate) * half_duration
 		var frame := Transform3D.IDENTITY
 		if tilted:
 			# Allow additional vertical travel and rotation on the ramps.

@@ -34,7 +34,8 @@ func check_repeated_half_steps() -> void:
 		for volume in detailed: volume["kind"] = "body"
 		var result := sweep.clip(start, speed, 0.0, 1.0 / 60.0, detailed, [wall])
 		assert(not result.blocked and result.accepted_seconds == 1.0 / 60.0)
-		assert(result.state.rear == start.rear and result.queries < 40)
+		assert(absf(result.state.rear.y - 100.0 - speed / 60.0) < .00001)
+		assert(result.queries < 40)
 		for path in result.state.wheel_paths:
 			assert(is_equal_approx(path, speed / 60.0))
 

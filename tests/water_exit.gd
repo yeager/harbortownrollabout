@@ -533,10 +533,27 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 							break
 					else:
 						stopped_frames = 0
+				if index == game.DUMPER and stopped_frames < 30:
+					printerr("AX40 did not settle at the canal bank ", bank_x, " reverse ", reverse)
+					quit(1)
+					return false
 				if (game.ambulance.position.x - start_x) * toward_water < .5 or absf(game.speed) > .05:
 					printerr(game.VEHICLE_NAMES_ALL[index], " did not approach and stop before the canal, start: ", start_x, " end: ", game.ambulance.position, " speed: ", game.speed, " reverse: ", reverse)
 					quit(1)
 					return false
+				if index == game.DUMPER:
+					var stopped_at: Vector3 = game.ambulance.position
+					var angles: PackedFloat64Array = game.dumper_vehicle.rig.wheel_angles.duplicate()
+					game._drive(1.0 / 60.0)
+					assert(game.dumper_vehicle.rig.wheel_angles == angles)
+					game.mouse_gas = reverse
+					game.mouse_brake = not reverse
+					for frame in 45:
+						game._drive(1.0 / 60.0)
+					if (stopped_at.x - game.ambulance.position.x) * toward_water < .1:
+						printerr("AX40 stuck at the canal bank ", bank_x, " reverse ", reverse)
+						quit(1)
+						return false
 			game.mouse_brake = false
 		game.mouse_gas = false
 		if timings:
