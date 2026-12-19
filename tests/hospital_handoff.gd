@@ -182,6 +182,16 @@ func verify() -> void:
 		fail("Walk access must reach the intake and stop at the hospital ward")
 		return
 	var hospital: Node3D = entrance_walk.get_parent()
+	var doors := hospital.find_child("Closed inner transfer doors", true, false) as MeshInstance3D
+	var signboard := hospital.get_node("Patient handover signboard") as MeshInstance3D
+	var stop_mark := hospital.get_node("Ambulance stop marking") as MeshInstance3D
+	var door_bounds := doors.global_transform * doors.get_aabb()
+	var sign_bounds := signboard.global_transform * signboard.get_aabb()
+	var stop_bounds := stop_mark.global_transform * stop_mark.get_aabb()
+	assert(absf(door_bounds.position.y - apron_bounds.end.y) < .001)
+	assert(absf(door_bounds.get_center().x - sign_bounds.get_center().x) < .001)
+	assert(door_bounds.end.y < sign_bounds.position.y and door_bounds.end.z < stop_bounds.position.z)
+	assert(not game._on_foot_clear(doors.global_position), "Handover doors must keep the ward closed")
 	var vestibule := hospital.get_node("Vestibule entrance mat") as Node3D
 	var bench := hospital.find_child("Vestibule waiting bench", true, false) as MeshInstance3D
 	var floor_mesh := hospital.get_node("Vestibule floor") as MeshInstance3D
