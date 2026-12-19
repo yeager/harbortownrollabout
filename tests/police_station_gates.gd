@@ -72,11 +72,27 @@ func verify() -> void:
 		if distance <= 0.0 or distance >= lamp.spot_range or target.x <= 6.7 or target.x >= 12.05 or target.z <= 8.0:
 			fail("A vehicle gate light misses the driveway")
 			return
+	var rear_lamps := station.find_children("Police rear walk downlight", "SpotLight3D", true, false)
+	if rear_lamps.size() != 3:
+		fail("The rear walk needs three wall lights")
+		return
+	for lamp: SpotLight3D in rear_lamps:
+		var fixture := lamp.get_parent_node_3d()
+		var shell := fixture.find_child("Rear light housing", true, false) as MeshInstance3D
+		var diffuser := fixture.get_node("Portbelysning") as MeshInstance3D
+		var shell_bounds := shell.global_transform * shell.get_aabb()
+		var glass := diffuser.global_transform * diffuser.get_aabb()
+		if absf(shell_bounds.end.z - wall_bounds.position.z) > .001 or not shell_bounds.encloses(glass):
+			fail("A rear downlight is detached from the wall or its diffuser")
+			return
+		if diffuser.material_override != game.entrance_diffuser or lamp.position.distance_to(Vector3(0,-.035,-.24)) > .001:
+			fail("The rear downlight must sit beneath its day/night diffuser")
+			return
 	var original_time: int = game.time_mode
 	for night in [false,true,false]:
 		game.time_mode = int(night)
 		game._update_daylight(0)
-		if not (cycle_lamps + gate_lamps).all(func(lamp: SpotLight3D) -> bool: return lamp.visible == night):
+		if not (cycle_lamps + gate_lamps + rear_lamps).all(func(lamp: SpotLight3D) -> bool: return lamp.visible == night):
 			fail("The station exterior lights must follow the day cycle")
 			return
 	game.time_mode = original_time

@@ -14316,13 +14316,12 @@ func _build_police_entrance_intercom(station: Node3D) -> void:
 		Vector3(0,-.098,.054), Color("#75a38a"), false, panel)
 
 func _detail_police_rear_walk(station: Node3D) -> void:
-	var housing := Color("#343d44")
 	_make_box("Rear pedestrian strip", Vector3(12.85,.024,1.08), Vector3(0,-.045,-5.06), Color("#81888a"), false, station)
 	for x in [-4.6,0.0,4.6]:
-		_make_box("Rear light backplate", Vector3(.38,.32,.09), Vector3(x,2.52,-4.55), housing, false, station)
-		_make_box("Rear light downward hood", Vector3(.42,.12,.32), Vector3(x,2.55,-4.72), housing, false, station)
-		_make_box("Rear light glare shield", Vector3(.42,.11,.045), Vector3(x,2.475,-4.868), housing, false, station)
-		var lamp := _add_entry_light(station.to_global(Vector3(x,2.46,-4.74)), Vector3(.32,.021,.17), 3.8)
+		var fixture := preload("res://environment/police_wall_light.glb").instantiate() as Node3D
+		fixture.position = Vector3(x, 2.46, -4.5)
+		station.add_child(fixture)
+		var lamp := _add_entry_light(Vector3(0,0,-.24), Vector3(.32,.021,.17), 3.8, fixture)
 		lamp.name = "Police rear walk downlight"
 		lamp.rotation_degrees.x = -71
 		lamp.spot_angle = 33.0

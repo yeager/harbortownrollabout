@@ -1,0 +1,28 @@
+# Rear pedestrian path, +Y faces out from wall. Z zero at the diffuser centre.
+def coat(p) = p | mat("Graphite casting",color=(.05,.068,.084),roughness=.49,metallic=.28)
+def trim(p) = p | mat("Brushed aluminium",color=(.275,.305,.318),roughness=.41,metallic=.59)
+def side(points,w) = extrude2d(points,-w/2,w/2) | rot(90,0,90)
+Back = coat(box(.412,.24,.039) | bevel(vertical,.016,3) | rot(90,0,0) | move(0,.0195,.085))
+# Light below the slope. The game places a separate emissive pane inside the rim.
+Hood = coat(side([(.031,.007),(.36,.007),(.36,.043),(.073,.193),(.031,.193)],.394))
+def ridge(y) = coat(side([(y,.227-y*.523),(y+.013,.227-(y+.013)*.523),(y+.013,.239-(y+.013)*.523),(y,.239-y*.523)],.401))
+Ridge1 = ridge(.149)
+Ridge2 = ridge(.177)
+Ridge3 = ridge(.205)
+Ridge4 = ridge(.233)
+_outer = [(-.189,.127),(.189,.127),(.189,.353),(-.189,.353)]
+_inner = [(-.164,.151),(-.164,.329),(.164,.329),(.164,.151)]
+Frame = coat(extrude2d(_outer,-.016,.011,holes=[_inner]))
+def bolt(x,y) = trim(cyl(.006,.007,8,at=(x*.176,.24+y*.1,-.016)))
+NW = bolt(-1,1)
+NE = bolt(1,1)
+SW = bolt(-1,-1)
+SE = bolt(1,-1)
+def gland(s) = trim(cyl(.025,.012,12,axis=x,at=(s*.196,.082,.084)))
+def core(s) = coat(cyl(.018,.012,8,axis=x,at=(s*.200,.082,.084)))
+LeftPort = gland(-1)
+LeftPlug = core(-1)
+RightPort = gland(1)
+RightPlug = core(1)
+camera((.67,.98,.46),(0,.17,.071),fov=36)
+render(studio=true)
