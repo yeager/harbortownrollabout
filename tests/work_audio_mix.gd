@@ -209,10 +209,15 @@ func run() -> void:
 	city.vehicle_index = city.RECOVERY
 	city.recovery_pull_elapsed = .6
 	audio._update_recovery_tool(city, true, city.vehicle_index, .016)
-	await measure("Winch", 2.2)
+	audio.play_recovery_contact(city, Vector3(-4, 1, 0), false)
+	await measure("Cable tension and winch", .7, false, -1)
+	await measure("Winch", 1.5)
 	audio._update_recovery_tool(city, false, city.vehicle_index, .016)
 	await drain_tail()
 	await measure("Winch stopped", .25, true)
+	audio.play_recovery_contact(city, Vector3(4, 1, 0), true)
+	await measure("Flatbed lock", .9, false, 1)
+	await measure("Flatbed locked", .25, true)
 	var rescue := city.pancake_rescue
 	city.add_child(rescue)
 	rescue.movable_ladder = Node3D.new()

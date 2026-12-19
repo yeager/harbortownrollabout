@@ -93,7 +93,12 @@ func check_route() -> void:
 			assert(game.casualty.global_transform.is_equal_approx(waiting_pose),
 				"The casualty must stay still while the deck tilts.")
 			assert(casualty_wheel_angles(game) == waiting_wheels)
+			assert(not game.vehicle_audio.recovery_contact or not game.vehicle_audio.recovery_contact.playing)
 			game._advance_recovery_pull(.625)
+			var contact: AudioStreamPlayer3D = game.vehicle_audio.recovery_contact
+			assert(contact.playing and contact.stream == preload("res://audio/winch_tension.wav"))
+			assert(contact.global_position.is_equal_approx(game.casualty.to_global(Vector3(0, .46, 1.85))))
+			contact.stop()
 			game.vehicle_audio.update(game, .016)
 			assert(tool.playing and tool.stream == game.vehicle_audio.loop("res://audio/recovery_winch.wav"))
 			assert(tool.global_position.is_equal_approx(deck.to_global(Vector3(0, .097, 2.04))))
@@ -133,7 +138,9 @@ func check_route() -> void:
 				assert(is_equal_approx(game.arrival_progress.value, game.recovery_pull_elapsed))
 				assert(is_equal_approx(game.arrival_progress.max_value, game.RECOVERY_PULL_SECONDS))
 				assert(game.wallet == starting_balance)
+			game.sound_on = true
 			game._advance_recovery_pull(1.05)
+			assert(not game.vehicle_audio.recovery_contact or not game.vehicle_audio.recovery_contact.playing)
 			var ramp_start: Vector3 = game.casualty.global_position
 			var ramp_angles := casualty_wheel_angles(game)
 			game._advance_recovery_pull(.08)
@@ -146,6 +153,10 @@ func check_route() -> void:
 			game._advance_recovery_pull(game.RECOVERY_PULL_SECONDS)
 			game.vehicle_audio.update(game, .016)
 			assert(not game.vehicle_audio.recovery_tool or not game.vehicle_audio.recovery_tool.playing)
+			contact = game.vehicle_audio.recovery_contact
+			assert(contact.playing and contact.stream == preload("res://audio/flatbed_lock.wav"))
+			assert(contact.global_position.is_equal_approx(game._recovery_deck().global_position))
+			contact.stop()
 			var destination: Vector3 = game._mission_destination()
 			assert(Vector2(destination.x, destination.z).is_equal_approx(Vector2(game.STATION_DROP.x, game.STATION_DROP.z)),
 				"Loading must switch the destination to the workshop.")

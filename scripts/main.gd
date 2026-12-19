@@ -29695,11 +29695,14 @@ func _advance_recovery_pull(delta: float) -> void:
 	if toy_recovery.stage == toy_recovery.Stage.PULLING:
 		_advance_toy_winch(delta)
 		return
+	var previous := recovery_pull_elapsed
 	recovery_pull_elapsed += delta
-	if recovery_pull_elapsed < RECOVERY_PULL_SECONDS:
-		_sync_recovery()
-		return
 	_sync_recovery()
+	if recovery_pull_elapsed < RECOVERY_PULL_SECONDS:
+		if previous < .38 and recovery_pull_elapsed >= .38:
+			vehicle_audio.play_recovery_contact(self, recovery_cable.to_global(Vector3.FORWARD * .5), false)
+		return
+	vehicle_audio.play_recovery_contact(self, _recovery_deck().global_position, true)
 	recovery_pull_elapsed = 0.0
 	recovery_leg += 1
 	message = "Car loaded onto the flatbed."

@@ -226,6 +226,7 @@ var road_profile: Dictionary
 var tipper_lift: AudioStreamPlayer3D
 var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer3D
+var recovery_contact: AudioStreamPlayer3D
 var aerial_lift: AudioStreamPlayer3D
 var bus_doors: Array[AudioStreamPlayer3D] = []
 var bus_ramp: AudioStreamPlayer3D
@@ -1332,7 +1333,25 @@ func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: fl
 	if is_instance_valid(aerial_lift) and aerial_lift.playing:
 		aerial_lift.stop()
 
+func play_recovery_contact(city: Node3D, at: Vector3, locked: bool) -> void:
+	if not city.sound_on or city.paused or city.mode != "playing" or city.vehicle_index != city.RECOVERY:
+		return
+	if not recovery_contact:
+		recovery_contact = AudioStreamPlayer3D.new()
+		recovery_contact.name = "Winch cable and deck lock"
+		recovery_contact.bus = &"Engines"
+		recovery_contact.unit_size = 7.0
+		recovery_contact.max_distance = 36.0
+		recovery_contact.max_db = -7.0
+		city.add_child(recovery_contact)
+	recovery_contact.global_position = at
+	recovery_contact.stream = preload("res://audio/flatbed_lock.wav") if locked else preload("res://audio/winch_tension.wav")
+	recovery_contact.volume_db = -11.0 if locked else -14.0
+	recovery_contact.play()
+
 func _update_recovery_tool(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
+	if recovery_contact and recovery_contact.playing and (not enabled or vehicle_id != city.RECOVERY):
+		recovery_contact.stop()
 	var winching := false
 	var active := false
 	var heavy: bool = vehicle_id == city.HEAVY_RECOVERY
