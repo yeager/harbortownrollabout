@@ -1,0 +1,9 @@
+# Separate render thread on the AMD workstation — 2026-12-19
+
+The older Radeon workstation showed promising frame times with Godot's experimental separate rendering thread but also an AMDGPU context loss. The new AMD workstation has different hardware, so the existing 120-frame bakery route was run locally with pinned Godot NG `a1e61e917` and `--render-thread separate`. The game and graphics defaults were unchanged.
+
+The render callback reported a distinct thread and the route reached a focused X11 start, but the first process aborted with exit code 134 before recording a measured frame. The log first reported `FATAL: Index p_index = 0 is out of bounds (size() = 0)` in `CowData::get`, then a prohibited call to `propagate_notification()` on `/root` from another thread, followed by Godot's signal 4 crash report. A second fresh run of the pinned editor completed 120/120 focused frames with a 20.77 ms median and no logged error. The crash is intermittent; the successful run does not cancel the stability failure or establish a paired FPS gain.
+
+A local symbol-bearing debug build with the same renderer source completed three focused separate-thread routes. One earlier attempt lost focus for all 120 frames and was excluded. A fifth attempt was rejected when two draws completed during one measured interval at frame 41. A direct `frame_post_draw` cleanup hypothesis in the game was tested and reverted because the separate-thread graphical scenario still crashed. The engine and game defaults remain unchanged. Do not enable separate rendering in normal gameplay on this evidence.
+
+Local logs: `~/.cache/harbortown-separate-amd` and `~/.cache/harbortown-separate-debug`. The strict scenario launcher and existing project rules require runtime errors to count as failures even if gameplay startup messages appear. These Linux results do not establish Windows behavior.
