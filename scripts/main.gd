@@ -1670,6 +1670,7 @@ const FIGURINE_RETURN := "Bring the moon rabbit to the clothing shop counter."
 const FIGURINE_THANKS := "Thank you! Our moon rabbit is back!"
 var figurine_stage := FootQuest.WAITING
 var lost_figurine: Node3D
+var rabbit_sound := AudioStreamPlayer3D.new()
 const COURIER_REQUEST := "I mixed up two parcels. Can you fetch the striped one from the grocery store?"
 const COURIER_RETURN := "Bring the striped parcel back to the cyclist outside the café."
 var courier_stage := FootQuest.WAITING
@@ -22190,7 +22191,7 @@ func _build_pedestrians() -> void:
 	shepherd.add_child(dog_greeting)
 	mat_sound.stream = preload("res://audio/picnic_mat.wav")
 	lizard_mat.add_child(mat_sound)
-	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound, courier_sound, cake_sound]:
+	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound]:
 		cue.bus = &"Traffic and radio"
 		cue.unit_size = 2.0
 		cue.max_distance = 10.0
@@ -22260,6 +22261,7 @@ func _build_pedestrians() -> void:
 	boutique_owner = walker_data.pop_back().actor
 	boutique_owner.rotation.y = 0
 	lost_figurine = shops._boutique_toy(Vector3.ZERO,true)
+	lost_figurine.add_child(rabbit_sound)
 	_build_boule_court()
 
 func _build_courier_delivery() -> void:
@@ -22480,6 +22482,9 @@ func _update_lost_figurine() -> void:
 		_say(boutique_owner,FIGURINE_THANKS,"figurine_returned")
 	else: return
 	_place_lost_figurine()
+	var pickup := figurine_stage == FootQuest.RETURNING
+	rabbit_sound.stream = preload("res://audio/rabbit_pickup.wav") if pickup else preload("res://audio/rabbit_counter.wav")
+	rabbit_sound.play()
 	_refresh_dispatch()
 	_save_preferences()
 
@@ -35125,7 +35130,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true

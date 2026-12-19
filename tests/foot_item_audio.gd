@@ -33,9 +33,21 @@ func run() -> void:
 	AudioServer.add_bus_effect(bus, tap)
 	var samples := PackedVector2Array()
 	var wallet: int = game.wallet
-	for clip in ["flask_pickup", "flask_return", "picnic_mat"]:
+	for clip in ["flask_pickup", "flask_return", "picnic_mat", "rabbit_pickup", "rabbit_counter"]:
 		var cue: AudioStreamPlayer3D = game.flask_sound
-		if clip == "picnic_mat":
+		if clip.begins_with("rabbit_"):
+			cue = game.rabbit_sound
+			var pickup: bool = clip == "rabbit_pickup"
+			if pickup:
+				game.walker.global_position = game.lost_figurine.global_position
+			else:
+				game.shops.inside = 5
+				game.walker.global_position = game.boutique_owner.global_position + Vector3.FORWARD * 1.6
+			game._update_lost_figurine()
+			assert(cue.get_parent() == game.lost_figurine)
+			assert((game.walker if pickup else game.shops).is_ancestor_of(cue))
+			assert(game.figurine_stage == (game.FootQuest.RETURNING if pickup else game.FootQuest.FINISHED))
+		elif clip == "picnic_mat":
 			cue = game.mat_sound
 			game.walker.global_position = game.lizard_mat.global_position
 			game._update_pet_jobs()
@@ -56,6 +68,9 @@ func run() -> void:
 		assert(peak > .001 and peak < 1 and not cue.playing)
 		samples.append_array(frames)
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
+	game._place_lost_figurine()
+	game._update_lost_figurine()
+	assert(not game.rabbit_sound.playing)
 	game._place_thermos()
 	game._update_thermos()
 	game._update_pet_jobs()

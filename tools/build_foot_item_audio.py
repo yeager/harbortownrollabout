@@ -1,4 +1,4 @@
-"""Generate close-range flask and woven mat sounds for walking quests."""
+"""Generate close-range flask, toy and woven mat sounds for walking quests."""
 from pathlib import Path
 import wave
 import numpy as np
@@ -44,7 +44,28 @@ def mat():
     return signal
 
 
+def rabbit(pickup):
+    rng = np.random.default_rng(111 if pickup else 112)
+    t = np.arange(8400) / RATE
+    noise = rng.normal(size=t.size)
+    rub = np.convolve(noise, np.ones(7)/7, mode="same")
+    # Fingers brush the moulded ears. The base rocks once on the wooden counter.
+    signal = rub * .27 * np.sin(np.pi*t/.35)**4
+    taps = [(.04, .56), (.097, .29)] if pickup else [(.122, 1), (.168, .35)]
+    for at, level in taps:
+        age = np.maximum(0, t-at)
+        strike = level * (1-np.exp(-4200*age))
+        signal += strike * .44 * noise * np.exp(-250*age)
+        for hz, gain in [(811, .39), (1524, .26), (2598, .14)]:
+            signal += strike * gain * np.sin(2*np.pi*hz*age) * np.exp(-(128 if pickup else 74)*age)
+        if not pickup:
+            signal += strike * .57 * np.sin(2*np.pi*213*age) * np.exp(-51*age)
+    return signal
+
+
 if __name__ == "__main__":
     save("flask_pickup", flask(True))
     save("flask_return", flask(False))
     save("picnic_mat", mat())
+    save("rabbit_pickup", rabbit(True))
+    save("rabbit_counter", rabbit(False))
