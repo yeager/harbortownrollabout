@@ -183,7 +183,7 @@
 - [x] Regn, takregn och vintervind tystnar direkt vid byte till huvudmenyn och återkommer när spelet fortsätter. rain_drive_mix och pause_effects godkända i Godot NG.
 - [x] Kajvatten, måsar, fåglar och löv stoppas direkt vid paus och menybyte. Återkomst av kajvatten verifierad efter fortsatt spel. quay_audio och pause_effects godkända i Godot NG.
 - [x] Fontänljudet följer gatuljudens hytt- och inomhusdämpning. Övergång mellan 8 dB hyttdämpning och utomhusnivå verifierad med quay_audio och vehicle_audio i Godot NG.
-- [x] Ljudgranskningen samlad med verifierade beteenden, testkommandon och kvarvarande lyssning, realism och Windows-prestanda i docs\/test-reviews\/audio-review-20261219.md.
+- [x] Ljudgranskningen samlad med verifierade beteenden, testkommandon och kvarvarande lyssning, realism och Windows-prestanda i docs/test-reviews/audio-review-20261219.md.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

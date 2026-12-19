@@ -35,3 +35,7 @@ The [asset integrity review](pcm-audio-audit-20261219.md) records 483 PCM WAV fi
 - Measure frame-time impact separately. Passing range or audio tests does not establish a frame-rate improvement.
 
 Automated signal and behavior checks do not replace listening. This report does not assign a numerical quality score or establish completion of all sound design work.
+
+## Literal resource references
+
+A scan of GDScript files under scripts, environment and tests found 242 unique literal audio resource paths. Every referenced WAV, Ogg and MP3 file existed on disk. Paths built with format substitutions were excluded from this scan and need scenario or catalog verification.
