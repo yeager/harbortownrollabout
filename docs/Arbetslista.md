@@ -156,6 +156,7 @@
 - [x] Startmotor och motoravstängning hörs med sirenen av på åtta utryckningsfordon. road_vehicle_exit, vehicle_audio och work_audio_mix godkända i Godot NG.
 - [x] Polisbåtens dubbla utombordare behåller tonhöjd och volym efter paus vid full gas. Sex ljud för båtmotorer, propellervatten och bogvåg verifierade vid skarven. environment_playback, special_vehicle_audio och ferry_passenger godkända i Godot NG.
 - [x] Grävmaskinens dieselmotor behåller belastningen vid paus och återgår till tomgång vid ny instigning. Hydrauliken tystnar vid stillastående och har verifierad PCM-loop. special_vehicle_audio, environment_playback, excavator_gravel_job och excavator_resume godkända i Godot NG.
+- [x] Trafikens sirener följer gatuljudens dämpning utan omstart och behåller den valda volymen efter butiksbesök. emergency_traffic, vehicle_audio och gamepad_controls godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

@@ -149,6 +149,22 @@ func check_response() -> void:
 		printerr("Unmuting did not immediately restore the traffic siren at its chosen volume")
 		quit(1)
 		return
+	var outdoor_siren: float = response_lights.siren.volume_db
+	var playback = response_lights.siren.get_stream_playback()
+	var original_shop: int = game.shops.inside
+	game.shops.inside = 0
+	game.vehicle_audio.update(game, .125)
+	assert(is_equal_approx(response_lights.siren.volume_db, outdoor_siren - 6.0))
+	game.vehicle_audio.update(game, .125)
+	assert(is_equal_approx(response_lights.siren.volume_db, outdoor_siren - 12.0))
+	game.traffic_volume_slider.value = 50.0
+	for unit in game.emergency_traffic:
+		assert(is_equal_approx(unit.siren.volume_db, -18.0 + linear_to_db(.5)))
+	game.traffic_volume_slider.value = 35.0
+	game.shops.inside = original_shop
+	game.vehicle_audio.update(game, .25)
+	assert(is_equal_approx(response_lights.siren.volume_db, outdoor_siren))
+	assert(response_lights.siren.get_stream_playback() == playback)
 	# A culled body can still be heard. Removing the actor must silence
 	# the siren and release its warning lights until it rejoins traffic.
 	var rendered: bool = ambulance.model.visible

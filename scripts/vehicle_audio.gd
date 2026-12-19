@@ -647,6 +647,7 @@ func update(city: Node3D, delta: float) -> void:
 	var previous_loss := street_loss_db
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss
 	if previous_loss != street_loss_db:
+		city._sync_traffic_siren_volume()
 		_adjust_traffic_cues(city.traffic_data, previous_loss - street_loss_db)
 		_adjust_traffic_cues(city.tram.road_cars, previous_loss - street_loss_db)
 	_special_motor(city.scooter,scooter_profile,playing and city.scooter.visible,delta,true)

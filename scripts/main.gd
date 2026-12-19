@@ -20043,7 +20043,7 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	siren.stream = vehicle_audio.loop(_siren_path(index))
 	siren.unit_size = 7
 	siren.max_distance = 65
-	siren.volume_db = -6 + linear_to_db(maxf(.001, traffic_siren_volume / 100.0))
+	siren.volume_db = _traffic_siren_db()
 	actor.add_child(siren)
 	var dipped := actor.get_node("Dipped beam") as SpotLight3D
 	var high_beams := _add_emergency_high_beams(actor, traffic_data.back().model, index, [dipped.position])
@@ -20058,6 +20058,14 @@ func _listener_velocity() -> Vector3:
 	if walker.visible:
 		return walking_velocity
 	return -ambulance.global_basis.z * speed
+
+func _traffic_siren_db() -> float:
+	return -6.0 + linear_to_db(maxf(.001, traffic_siren_volume / 100.0)) - vehicle_audio.street_loss_db
+
+func _sync_traffic_siren_volume() -> void:
+	var gain := _traffic_siren_db()
+	for unit in emergency_traffic:
+		unit.siren.volume_db = gain
 
 func _update_traffic_signals(delta: float) -> void:
 	var active := mode == "playing" and not paused
@@ -33390,8 +33398,7 @@ func _build_overlay() -> void:
 	traffic_volume.value = traffic_siren_volume
 	traffic_volume.value_changed.connect(func(percent: float):
 		traffic_siren_volume = percent
-		for unit in emergency_traffic:
-			unit.siren.volume_db = -6 + linear_to_db(maxf(.001, percent / 100.0))
+		_sync_traffic_siren_volume()
 		_update_traffic_signals(0)
 		_save_preferences()
 	)
