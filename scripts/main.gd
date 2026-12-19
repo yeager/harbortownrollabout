@@ -16468,6 +16468,7 @@ func _update_daylight(delta: float) -> void:
 	midsummer_pole.set_summer(weather.season == 2)
 	midsummer_pole.move_wreaths(weather.wind_time, weather.wind_angle)
 	field_fountain.set_season(weather.season)
+	_sync_fountain_audio()
 	var cloud := weather.cloud_cover*(1.0-night)
 	var solar_mode := 1 if evening_parade.playing() else (2 if time_mode == SYSTEM_TIME else time_mode)
 	var lighting_state := Vector3(solar_mode, day_phase if solar_mode == 2 else 0.0, cloud)

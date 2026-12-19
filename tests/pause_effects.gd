@@ -47,6 +47,13 @@ func run() -> void:
 	assert(game.field_fountain.spray_audio.playing)
 	game.mode = "menu"
 	assert(not game.field_fountain.spray_audio.playing)
+	var saved_season: int = game.weather.season
+	game.weather.season = 4
+	game._update_daylight(0.0)
+	game.weather.season = 2
+	game._update_daylight(0.0)
+	assert(not game.field_fountain.spray_audio.playing)
+	game.weather.season = saved_season
 	game.mode = "playing"
 	assert(game.field_fountain.spray_audio.playing)
 	game.field_fountain.set_season(4)

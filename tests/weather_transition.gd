@@ -453,7 +453,7 @@ func check_transition() -> void:
 				printerr("Fountain spray is wrong in season ", season)
 				quit(1)
 				return
-		if fountain.is_processing() != summer or fountain.spray_audio.playing != summer:
+		if fountain.is_processing() != summer or fountain.spray_audio.playing != (summer and game.mode == "playing" and not game.paused):
 			printerr("Fountain animation or positional sound did not follow the summer schedule")
 			quit(1)
 			return
