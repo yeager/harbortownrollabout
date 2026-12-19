@@ -10,7 +10,7 @@ func _initialize() -> void:
 		assert(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo)
 		assert(stream.mix_rate == 24000 and frames >= 4 * stream.mix_rate)
 		var pcm := stream.data
-		assert(pcm.size() == frames * 2 and stream.loop_begin == 0)
+		assert(pcm.size() == (frames + 1) * 2 and stream.loop_begin == 0)
 		var playback := stream.instantiate_playback()
 		# Mix at source rate to isolate import and looping from output resampling.
 		playback.start()

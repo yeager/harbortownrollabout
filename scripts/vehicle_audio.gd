@@ -435,6 +435,12 @@ func loop(path: String) -> AudioStreamWAV:
 		stream.loop_begin=0
 		stream.loop_end=roundi(stream.get_length()*stream.mix_rate)
 		stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		# Godot NG can mix the inclusive boundary before wrapping. Keep a guard
+		# frame outside the loop so that read reproduces the first sample.
+		if stream.format == AudioStreamWAV.FORMAT_16_BITS:
+			var pcm := stream.data
+			pcm.append_array(pcm.slice(0, 4 if stream.stereo else 2))
+			stream.data = pcm
 		streams[path]=stream
 	return streams[path]
 
