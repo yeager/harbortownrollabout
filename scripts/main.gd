@@ -3174,6 +3174,12 @@ func _update_patrol(delta: float) -> void:
 	_update_flight_displays(medical_flight_readouts, medical_helicopter.horizontal_speed,
 		medical_helicopter.position.y - HOSPITAL_HELIPAD.y)
 
+func _sync_outboard_audio() -> void:
+	# Use the tachometer's inertia for both pitch and loudness.
+	var revs := smoothstep(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, launch_engine_rpm)
+	siren_player.pitch_scale = lerpf(.80, 1.65, revs)
+	siren_player.volume_db = lerpf(-15.0, -8.0, revs)
+
 func _drive_launch(delta: float) -> void:
 	var controls_available := _world_controls_available()
 	var pedal_keys := controls_available and _keyboard_pedals_available()
@@ -3243,11 +3249,12 @@ func _drive_launch(delta: float) -> void:
 			bounded.z = launch.position.z
 			launch_speed = 0.0
 	var engine_load := brake_strength * .55 if reverse_requested else gas_strength if gas and not brake else 0.0
-	if not police_boating:
-		launch_engine_rpm = move_toward(launch_engine_rpm, lerpf(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, engine_load), delta * 5200.0)
-	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, (.64 + engine_load * .58) if police_boating else (0.8 + engine_load * .85), delta * 1.5)
 	if police_boating:
+		siren_player.pitch_scale = move_toward(siren_player.pitch_scale, .64 + engine_load * .58, delta * 1.5)
 		siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-11.0, -6.0, engine_load), delta * 16.0)
+	else:
+		launch_engine_rpm = move_toward(launch_engine_rpm, lerpf(LAUNCH_IDLE_RPM, LAUNCH_MAX_RPM, engine_load), delta * 5200.0)
+		_sync_outboard_audio()
 	var hull_speed := _horizontal_speed(bounded - launch.position, delta) * signf(launch_speed)
 	launch.position=bounded
 	launch_steering_roll = lerpf(launch_steering_roll,-turn*absf(launch_speed)*.012,1-exp(-3*delta))
@@ -36267,6 +36274,8 @@ func _update_siren() -> void:
 		if not siren_player.playing:
 			siren_player.volume_db = -17.0 if operating_excavator else (-11.0 if police_boating else -8.0)
 			siren_player.pitch_scale = 0.78
+			if boating and not operating_excavator and not police_boating:
+				_sync_outboard_audio()
 			siren_player.play()
 		return
 	if sound_on and not operating_excavator and not boating and tram_mode == 0 and mode == "playing" and not paused and not walker.visible:

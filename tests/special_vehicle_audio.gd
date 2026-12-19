@@ -54,6 +54,34 @@ func check() -> void:
 	game._update_siren()
 	assert(game.siren_player.playing and game.siren_player.stream == game.vehicle_audio.loop("res://audio/outboard.wav"))
 	assert(game.siren_player.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	var dock: Transform3D = game.launch.transform
+	game._drive_launch(.2)
+	var idle_db: float = game.siren_player.volume_db
+	assert(is_equal_approx(game.launch_engine_rpm, game.LAUNCH_IDLE_RPM))
+	game.mouse_gas = true
+	for frame in 24:
+		game._drive_launch(.05)
+		if frame == 11:
+			assert(game.siren_player.pitch_scale < 1.5 and game.siren_player.volume_db > idle_db)
+	game.mouse_gas = false
+	assert(is_equal_approx(game.launch_engine_rpm, game.LAUNCH_MAX_RPM))
+	assert(is_equal_approx(game.siren_player.pitch_scale, 1.65))
+	game._drive_launch(.35)
+	var coasting_pitch: float = game.siren_player.pitch_scale
+	assert(coasting_pitch > .8 and coasting_pitch < 1.65)
+	game._toggle_pause()
+	game._toggle_pause()
+	assert(is_equal_approx(game.siren_player.pitch_scale, coasting_pitch))
+	game.mouse_brake = true
+	for frame in 10:
+		game._drive_launch(.05)
+	game.mouse_brake = false
+	assert(is_equal_approx(game.siren_player.pitch_scale, lerpf(.8, 1.65, smoothstep(0, 1, .55))))
+	for frame in 20:
+		game._drive_launch(.05)
+	assert(is_equal_approx(game.siren_player.volume_db, idle_db))
+	game.launch.transform = dock
+	game.launch_speed = 0.0
 	game._honk()
 	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_motorboat.wav"))
 	game.horn.stop()
