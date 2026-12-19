@@ -79,6 +79,8 @@ func verify() -> void:
 	for light_mode in [0, 1, 0]:
 		game.time_mode = light_mode
 		game._update_daylight(0.0)
+		if DisplayServer.get_name() != "headless":
+			RenderingServer.force_draw()
 		assert(dock_lamps.all(func(lamp: SpotLight3D) -> bool: return lamp.visible == (light_mode == 1)))
 		for mesh in night_lights:
 			var finish := mesh.get_active_material(0) as StandardMaterial3D
@@ -91,6 +93,8 @@ func verify() -> void:
 		assert(cargo_lamps.all(func(lamp: SpotLight3D) -> bool: return lamp.visible == (light_mode == 1)))
 	game.time_mode = original_time_mode
 	game._update_daylight(0.0)
+	if DisplayServer.get_name() != "headless":
+		RenderingServer.force_draw()
 	assert(game._on_foot_clear(warehouse.to_global(Vector3(0,0,-8))))
 	assert(game._on_foot_clear(warehouse.to_global(Vector3(-3.3,0,-10.2))))
 	assert(not game._on_foot_clear(warehouse.to_global(Vector3(0,0,-10))))

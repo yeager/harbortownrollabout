@@ -145,3 +145,8 @@ A separate warehouse experiment rendered one frame after all gameplay assertions
 Temporary graphical test copies rendered an initial frame and exited at two earlier points. The first exited before the day/night dock-light checks and completed with no texture errors. The second exited before the manual reverse-warning listener checks, after the early automatic loading-cycle checks, and reproduced both texture errors.
 
 This narrows the symptom to the intervening test section, before later manual pallet jobs. The next isolation targets are repeated day/night lighting changes and the automatic loading-cycle checks. The temporary copies remain local diagnostic fixtures; no gameplay code or production scenario behavior was changed.
+
+
+## Intermediate warehouse lighting states
+
+Rendering immediately after each explicit daylight update, without advancing a simulation frame, eliminated the two texture leak messages in a native safe-thread run. Full loading and delivery assertions passed. The separate-thread run also reached both success messages without texture leak reports, but its log ended with an AMDGPU context-lost diagnostic. That run does not establish stable separate-thread operation. The default remains safe rendering. The guarded change also passed the full headless warehouse scenario through the strict launcher.

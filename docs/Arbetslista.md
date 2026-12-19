@@ -2155,3 +2155,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Korta standardsolskuggornas räckvidd gradvis till 12 m efter skymning i Compatibility, med uttryckliga grafikval kvar. En fryst parjämförelse och två körningar med samma rutt och trafik visade lägre GPU-kostnad; 24 m gav 62,40 ms median och 12 m gav 52,65 ms på lokal Radeon. Synliga avlägsna skuggor ändras. Den nya spelstandarden använde 12 m i körprovet, men 30 fps nåddes inte; RTX 4060/Windows återstår. [Underlag](test-reviews/night-sun-shadow-range-20261214.md).
 
 - [x] Jämför kortare räckvidd på trafikens strålkastare i nattkörning efter solskuggsändringen. Samma rutt, trafik och 18 ljus gav 55,64 ms median med normal räckvidd och 56,54 ms med kortare; GPU-tid och geometri var nästan oförändrade. Standardljuset behålls. [Underlag](test-reviews/night-sun-shadow-range-20261214.md#traffic-headlight-distance-follow-up).
+
+- [x] Lagerprovet renderar varje explicit ljusläge utan att avancera simuleringen. Grafiskt safe-läge och headless godkända. Separate-läge gav AMDGPU context-lost och är inte verifierat stabilt.
