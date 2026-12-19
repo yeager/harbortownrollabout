@@ -596,12 +596,18 @@ func _loader(x: float, index: int, stock: MeshInstance3D, receiving: MeshInstanc
 	impact.unit_size = 3.0
 	impact.max_distance = 23.0
 	add_child(impact)
+	var pump := AudioStreamPlayer3D.new()
+	arm.add_child(pump)
+	pump.name = "Loader hydraulics"
+	pump.bus = &"Engines"
+	pump.unit_size = 3.0
+	pump.max_distance = 23.0
 	var sound: AudioStreamPlayer3D = city._make_reverse_warning(loader,Vector3(0,1.2,-2.4))
 	var bounds_index: int = city.building_bounds.size()
 	city.building_bounds.append(AABB())
 	var item := {"loader":loader,"arm":arm,"bucket":bucket,"arm_rest":arm.rotation.x,"bucket_rest":bucket.rotation.x,
 		"cargo":cargo,"fall":falling,"stock":stock,"receiving":receiving,"x":x,"time":index*8.0,
-		"sound":sound,"impact":impact,"wheels":city._rig_wheels(loader),"bounds":bounds_index}
+		"pump":pump,"sound":sound,"impact":impact,"wheels":city._rig_wheels(loader),"bounds":bounds_index}
 	loaders.append(item)
 	_pose_loader(item,item.time)
 
@@ -660,8 +666,11 @@ func _process(delta: float) -> void:
 		if city.mode != "playing" or city.paused:
 			city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, 0.0, delta)
 			city._set_reverse_warning(item.sound,false)
+			item.pump.stop()
 			item.impact.stop()
 			continue
+		var old_arm: float = item.arm.rotation.x
+		var old_bucket: float = item.bucket.rotation.x
 		var old: Vector3 = item.loader.position
 		var old_bounds: AABB = city.building_bounds[item.bounds]
 		var next := fposmod(float(item.time)+delta,CYCLE)
@@ -671,6 +680,7 @@ func _process(delta: float) -> void:
 			_pose_loader(item,item.time)
 			city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, 0.0, delta)
 			city._set_reverse_warning(item.sound,false)
+			item.pump.stop()
 			item.impact.stop()
 			continue
 		item.time = next
@@ -678,15 +688,29 @@ func _process(delta: float) -> void:
 		city._roll_wheels(item.wheels,travel,item.loader.global_basis.z)
 		city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, travel, delta)
 		city._set_reverse_warning(item.sound,travel < -.001)
+		var angular_step := maxf(absf(item.arm.rotation.x - old_arm), absf(item.bucket.rotation.x - old_bucket))
+		_update_pump(item.pump, angular_step / delta if delta > 0 else 0.0)
 		var impact: AudioStreamPlayer3D = item.impact
 		var flow: MeshInstance3D = item.fall
 		if flow.visible:
 			impact.position = Vector3(flow.position.x,SCREEN_TOP,flow.position.z)
-			impact.volume_db = linear_to_db(flow.scale.x) - (18.0 if impact.pitch_scale > 1.0 else 13.0)
+			impact.volume_db = linear_to_db(flow.scale.x) - (18.0 if impact.pitch_scale > 1.0 else 13.0) - city.vehicle_audio.street_loss_db
 			if not impact.playing:
 				impact.play()
 		elif impact.playing:
 			impact.stop()
+
+func _update_pump(pump: AudioStreamPlayer3D, angular_speed: float) -> void:
+	if angular_speed < .01 or pump.global_position.distance_squared_to(city.listener.global_position) >= pump.max_distance ** 2:
+		if pump.playing:
+			pump.stop()
+		return
+	var load_factor := minf(angular_speed, 1.0)
+	pump.pitch_scale = .76 + .38 * load_factor
+	pump.volume_db = -22.0 + 7.0 * load_factor - city.vehicle_audio.street_loss_db
+	if not pump.playing:
+		pump.stream = city.vehicle_audio.loop("res://audio/excavator_hydraulics.wav")
+		pump.play()
 
 func _player_blocks(zone: AABB) -> bool:
 	if city.walker.visible:

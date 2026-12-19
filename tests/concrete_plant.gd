@@ -555,6 +555,15 @@ func verify() -> void:
 				wheel_bases.append(wheel.basis)
 			plant._process(.10)
 			var travel: float = (item.loader.position - before).dot(item.loader.basis.z)
+			var phase: float = item.time
+			if (phase > 4.3 and phase < 6.8) or (phase > 15.2 and phase < 16.4):
+				if not item.pump.playing or item.pump.get_parent() != item.arm:
+					fail("Stationary loader must sound at the lift arm during lifting and tipping")
+					return
+			elif (phase > 7.2 and phase < 15.0) or phase > 20.2:
+				if item.pump.playing:
+					fail("Driving alone must not run the loader hydraulics")
+					return
 			var motor: AudioStreamPlayer3D = item.loader.get_meta("special_motor_player") if item.loader.has_meta("special_motor_player") else null
 			if absf(travel) > .025:
 				assert(motor and motor.playing and motor.get_parent() == item.loader)
@@ -601,7 +610,7 @@ func verify() -> void:
 					var active_time: float = item.time
 					game.paused = true
 					plant._process(.1)
-					if item.impact.playing or item.time != active_time:
+					if item.pump.playing or item.impact.playing or item.time != active_time:
 						fail("Pausing must stop the sound and freeze the tipping cycle")
 						return
 					game.paused = false
