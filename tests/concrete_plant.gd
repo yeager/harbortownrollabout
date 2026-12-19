@@ -502,6 +502,19 @@ func verify() -> void:
 	print("Reopened immediately after concrete delivery and verified the saved payout and receipt.")
 	game.ambulance.hide()
 	game.sound_on = true
+	# Run an entire remote cycle. The work continues without starting inaudible voices.
+	game.listener.global_position = plant.global_position + Vector3.RIGHT * 100
+	var remote_flow := false
+	for tick in 300:
+		plant._process(.1)
+		for loader in plant.loaders:
+			remote_flow = remote_flow or loader.fall.visible
+			if loader.sound.playing or loader.impact.playing or loader.pump.playing or plant.belt_audio.playing:
+				fail("Distant concrete plant equipment started an inaudible sound")
+				return
+	if not remote_flow:
+		fail("Moving the listener away stopped aggregate delivery")
+		return
 	var material_frequencies: Array[float] = []
 	for item in plant.loaders:
 		var finish := item.stock.material_override as ShaderMaterial
@@ -571,6 +584,9 @@ func verify() -> void:
 			elif is_zero_approx(travel):
 				assert(not motor or not motor.playing)
 			forward_steps += int(travel > .025)
+			if absf(travel) > .025 and item.sound.playing != (travel < 0):
+				fail("Nearby loader warning must follow reverse travel")
+				return
 			reverse_steps += int(travel < -.025)
 			stopped_steps += int(is_zero_approx(travel))
 			for index in item.wheels.size():
@@ -632,6 +648,9 @@ func verify() -> void:
 		if seen != Vector3i.ONE:
 			fail("Aggregate loader did not complete its collection and tipping cycle")
 			return
+	if plant.loaders[0].impact.stream != plant.loaders[1].impact.stream:
+		fail("Sand and gravel should share one audio sample")
+		return
 	print("Mixer drove into both bays. Pickup, saved payload, a single delivery payout and receipt, and both aggregate cycles verified.")
 	game._finish_quit(false)
 

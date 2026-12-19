@@ -118,6 +118,7 @@
 - [x] Löv prasslar vid sopmaskinens borstar. Enstaka löv låter kortare och svagare än uppdragets tolv högar. street_sweeper och vehicle_audio godkända i Godot NG.
 - [x] Betongstationens transportband har lokalt motor-, rull- och grusljud som följer skarvarna. Paus, återstart och höravstånd verifierade med concrete_plant och construction_site i Godot NG.
 - [x] Båda hjullastarna vid betongstationen har hydraulikljud vid lyft och tippning även när hjulen står stilla. Körning utan skoprörelse och paus tystar pumpen. concrete_plant och construction_site godkända i Godot NG.
+- [x] Betongstationens lastare delar ljudfil för grus och sand. Backvarnare och materialljud startar bara inom höravstånd. Hel arbetscykel på 100 m och på nära håll samt backvarning för 27 fordon verifierade i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
