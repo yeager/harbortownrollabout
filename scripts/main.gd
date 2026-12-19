@@ -2652,7 +2652,7 @@ func _input(event: InputEvent) -> void:
 						_help_at_target()
 				JOY_BUTTON_B:
 					if _can_jump_on_foot():
-						walk_jump_left = WALK_JUMP_TIME
+						_jump_on_foot()
 					elif siren_button.is_visible_in_tree() and not siren_button.disabled:
 						siren_button.pressed.emit()
 				JOY_BUTTON_LEFT_SHOULDER:
@@ -2737,6 +2737,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			brake_pedal_held = driving_controls.over_brake_pedal(driving_controls.get_global_transform_with_canvas().affine_inverse() * event.position)
 			mouse_gas = not brake_pedal_held
 		if event.button_index == MOUSE_BUTTON_RIGHT: mouse_brake = true
+
+func _jump_on_foot() -> void:
+	# Sample the surface before the airborne state masks snow contact.
+	var point := walker.global_position
+	_play_footstep(_snow_underfoot(point), .25, false, point)
+	footstep.pitch_scale *= 1.18
+	walk_jump_left = WALK_JUMP_TIME
 
 func _can_jump_on_foot() -> bool:
 	if harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return false
@@ -2837,7 +2844,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.meta_pressed:
 		if event.keycode == jump_key or (jump_key == KEY_0 and event.keycode == KEY_KP_0):
 			if _world_controls_available() and _can_jump_on_foot():
-				walk_jump_left = WALK_JUMP_TIME
+				_jump_on_foot()
 			return
 		if event.keycode == recovery_key and mode == "playing" and not paused:
 			_recover_position()
@@ -31977,7 +31984,7 @@ func _build_ui() -> void:
 
 		tablet_controls.jump_requested.connect(func():
 			if _world_controls_available() and _can_jump_on_foot():
-				walk_jump_left = WALK_JUMP_TIME
+				_jump_on_foot()
 		)
 		tablet_scooter_button = _button("", 178)
 		tablet_scooter_button.name = "TabletScooter"

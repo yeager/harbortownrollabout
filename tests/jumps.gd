@@ -31,7 +31,12 @@ func check() -> void:
 		game.walker.position = Vector3(28, game._foot_height(28, 0), 0)
 		game.weather.snow = 1.0 if alma else 0.0
 		var initial_prints: int = game.sole_marks.visible_instance_count
+		game.footstep.stop()
+		game.sound_on = alma  # Vehicle engine toggle must not gate shoe sounds.
 		game._unhandled_key_input(key)
+		assert(game.footstep.playing and game.footstep.volume_db == -13.0)
+		assert(game.footstep.pitch_scale > 1.1)
+		assert(game.footstep.stream in (game.SNOW_STEPS if alma else game.DRY_STEPS))
 		var peak := 0.0
 		var impacts := 0
 		game.footstep.stop()
