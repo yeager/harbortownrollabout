@@ -83,6 +83,20 @@ func run() -> void:
 		printerr("Repeated stalls separated by short bursts of smooth frames went undetected")
 		quit(1)
 		return
+	# A complete but slow second between stalls is still sustained load.
+	for rate in [16, 32]:
+		q.select("render_scale", 85)
+		q.update_adaptive_resolution(root, 1.1, true)
+		for frame in rate:
+			q.update_adaptive_resolution(root, 1.0 / rate, true)
+		q.update_adaptive_resolution(root, 1.1, true)
+		assert(q.adaptive_scale == 0.0)
+		for frame in rate:
+			q.update_adaptive_resolution(root, 1.0 / rate, true)
+		if not is_equal_approx(q.adaptive_scale, .75):
+			printerr("Missed sustained low FPS between stalls at ", rate)
+			quit(1)
+			return
 	q.select("render_scale", 85)
 	for burst in 5:
 		q.update_adaptive_resolution(root, 1.1, true)

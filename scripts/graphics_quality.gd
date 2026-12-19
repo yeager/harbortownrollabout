@@ -226,9 +226,6 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 	frame_count += 1
 	if frame_seconds < 1.0:
 		return
-	# A complete measurement window without another stall ends the burst.
-	# Short stretches of smooth frames alone do not reset it.
-	recent_stall = delta >= 1.0
 	var fps := frame_count / frame_seconds
 	var second_peak := second_longest_frame
 	_clear_frame_window()
@@ -241,6 +238,9 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			target = minf(target, refresh)
 	critical_windows = mini(critical_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * ADAPTIVE_CRITICAL_FRACTION else 0
 	low_windows = mini(low_windows + 1, ADAPTIVE_LOW_WINDOWS) if fps < target * .90 else 0
+	# Only a full window back above the low-FPS threshold separates stalls.
+	# Otherwise repeated interruptions can erase every pending reduction.
+	recent_stall = delta >= 1.0 or (recent_stall and low_windows > 0)
 	# Repeated hitches can veto an upgrade even with a fast average.
 	# Outside a trial, only sustained low FPS can reduce quality.
 	var uneven := second_peak >= 3.0 / target
