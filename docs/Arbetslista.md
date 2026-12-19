@@ -2167,3 +2167,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Fyra fokuserade X11-körningar jämför parkerad taxibatch på nya datorn. Kontrollernas medianmedel 22,715 ms och kandidatens 22,565 ms; skillnaden är mindre än kontrollvariationen. Ingen säker prestandavinst och ingen spelstandard ändrad. Underlag i docs/test-reviews/focused-taxi-batch-20261219.md.
 
 - [x] godot-ng skyddar fokus-/uppmärksamhetsbegäran när Wayland saknar inmatningsenhet. Full Linux-debugbinär byggd; slutproben passerade tre färska säteslösa kompositörer, vanlig Wayland/X11 och warehouse_loading utan grafik. Källkod publicerad i yeager/godot-ng b94e81d9b6. Spelets motorlåsning är fortfarande a1e61e917; inget FPS-lyft är verifierat för denna ändring.
+
+- [x] Två fokuserade CPU-profiler på nya datorn identifierar renderingsobjektens uppdatering och parning som återkommande optimeringsspår. 1054/1041 stackprover; ingen hastighetsvinst eller motorändring hävdas. Underlag i docs/test-reviews/driving-cpu-attribution-20261219.md.
