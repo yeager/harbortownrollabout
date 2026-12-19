@@ -91,6 +91,7 @@ func check_villas() -> void:
 		assert(absf(drive.position.x - walk.position.x) < .001 and absf(drive.end.x - walk.end.x) < .001)
 		assert(absf(walk.end.z - (game.tram.NORTH - game.TRAM_AVENUE_HALF)) < .001)
 		assert(walk.end.y < .03 and game._surface_height(walk.position.x - .10, walk.get_center().z) > .06)
+	var paints: Array[Color] = []
 	for number in [12, 14, 16, 18]:
 		var lot := game.suburban_villas.get_node_or_null("Villa %d" % number) as Node3D
 		if lot == null:
@@ -98,6 +99,17 @@ func check_villas() -> void:
 			quit(1)
 			return
 		var door := lot.get_node("Front door") as MeshInstance3D
+		var glazed := false
+		for surface in door.mesh.get_surface_count():
+			var finish := door.get_active_material(surface) as StandardMaterial3D
+			if finish == villas.window_glass:
+				glazed = true
+			if door.mesh.surface_get_material(surface).resource_name == "Paint" and finish.albedo_color not in paints:
+				paints.append(finish.albedo_color)
+		if not glazed:
+			printerr("Missing shared day/night glazing at ", lot.name)
+			quit(1)
+			return
 		var steps := lot.find_children("*", "MeshInstance3D", false, false).filter(func(part: MeshInstance3D) -> bool:
 			return part.mesh is BoxMesh and is_equal_approx(part.position.x, door.position.x) \
 				and is_equal_approx(part.mesh.size.x, 2.18) and is_equal_approx(part.mesh.size.y, .12)
@@ -114,10 +126,14 @@ func check_villas() -> void:
 		var lower_top := lower.to_global(Vector3.UP * lower.get_aabb().end.y).y
 		var upper_top := upper.to_global(Vector3.UP * upper.get_aabb().end.y).y
 		var threshold := door.to_global(Vector3.UP * door.get_aabb().position.y).y
-		if absf(lower_top - grade) > .20 or absf(upper_top - threshold) > .06:
+		if absf(lower_top - grade) > .20 or absf(upper_top - threshold) > .001:
 			printerr("Villa entrance steps do not meet the approach and door: ", lot.name, " ", [grade, lower_top, upper_top, threshold])
 			quit(1)
 			return
+	if paints.size() != 4:
+		printerr("Expected four distinct villa door finishes")
+		quit(1)
+		return
 	for index in [1, 3]:
 		var driveway := driveways[index] as MeshInstance3D
 		var bounds := driveway.global_transform * driveway.get_aabb()
@@ -167,7 +183,7 @@ func check_villas() -> void:
 	game.weather.season = 4
 	game.weather.snow = .85
 	game._update_daylight(0)
-	if not villas.winter_trim.visible or villas.flower_heads.visible or villas.bulb_finishes[0].emission_energy_multiplier < 1.5:
+	if villas.window_glass.emission_energy_multiplier < .9 or not villas.winter_trim.visible or villas.flower_heads.visible or villas.bulb_finishes[0].emission_energy_multiplier < 1.5:
 		printerr("The gardens did not switch to winter evening decorations")
 		quit(1)
 		return
@@ -180,7 +196,7 @@ func check_villas() -> void:
 	game.weather.season = 2
 	game.weather.snow = 0.0
 	game._update_daylight(0)
-	if villas.winter_trim.visible or not villas.flower_heads.visible:
+	if not is_zero_approx(villas.window_glass.emission_energy_multiplier) or villas.winter_trim.visible or not villas.flower_heads.visible:
 		printerr("The gardens did not switch back to summer")
 		quit(1)
 		return

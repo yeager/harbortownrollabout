@@ -175,9 +175,17 @@ func _build_lot(index: int) -> void:
 				_box(lot, "Balcony side baluster", Vector3(.047, .89, .047), Vector3(-4.06 + end * 1.53, 3.94, .24 + i * .23), TRIM)
 	var door_x := -1.65
 	_box(lot, "Front door frame", Vector3(1.31, 2.26, .16), Vector3(door_x, 1.39, .06), TRIM)
-	_box(lot, "Front door", Vector3(1.09, 2.10, .09), Vector3(door_x, 1.34, .17), [Color("#314d58"), Color("#6c352b"), Color("#343c3e"), Color("#4d6153")][index])
-	_box(lot, "Door fanlight", Vector3(.70, .40, .035), Vector3(door_x, 2.03, .229), Color.WHITE).material_override = window_glass
-	_box(lot, "Door handle", Vector3(.14, .05, .062), Vector3(door_x + .39, 1.35, .25), Color("#b39665"))
+	var entrance := preload("res://environment/villa_door.glb").instantiate()
+	var door := entrance.find_child("Front door", true, false) as MeshInstance3D
+	door.owner = null
+	door.reparent(lot, false)
+	entrance.free()
+	door.position = Vector3(door_x, .34, .17)
+	var paint: Color = [Color("#314d58"), Color("#6c352b"), Color("#343c3e"), Color("#4d6153")][index]
+	for surface in door.mesh.get_surface_count():
+		match door.mesh.surface_get_material(surface).resource_name:
+			"Paint": door.set_surface_override_material(surface, world._material(paint, .51))
+			"Glazing": door.set_surface_override_material(surface, window_glass)
 	var plate := _box(lot, "House number plate", Vector3(.31, .22, .047), Vector3(door_x - .88, 1.91, .067), Color("#303e4b"))
 	var address: Label3D = world._station_sign(number, Vector3(0, 0, .026), .0030, Color("#fff4df"), 0, plate)
 	address.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -486,15 +494,16 @@ func _grounds(lot: Node3D, index: int) -> void:
 			_plant(lot, Vector3(-5.65 + .27 * i, .44, 4.6), Vector3(.29, .25, .38), Color("#6d7850"))
 	if index % 2 == 0:
 		_park_car(lot, PARKED_CARS[index / 2], Vector3(drive_x, .278, -1.85))
-	# A wreath with a red bow hangs on each front door.
-	var wreath_at := lot.to_global(Vector3(-1.65, 1.63, .30))
+	# Keep the wreath below the glazing and clear of the lever tip.
+	const WREATH_RADIUS := .192
+	var wreath_at := lot.to_global(Vector3(-1.65, 1.365, .297))
 	for i in 18:
 		var angle := i * TAU / 18.0
-		var point := wreath_at + Vector3(cos(angle), sin(angle), 0) * .23
+		var point := wreath_at + Vector3(cos(angle), sin(angle), 0) * WREATH_RADIUS
 		_plant(winter_trim, point, Vector3(.19, .19, .113), Color("#315738"))
 		if i % 3 == 0:
 			_bulb(point + Vector3.BACK * .072, 0)
-	_box(winter_trim, "Wreath ribbon", Vector3(.35, .13, .085), wreath_at + Vector3(0, -.24, .09), Color("#b64739")).rotation.z = .13
+	_box(winter_trim, "Wreath ribbon", Vector3(.35, .13, .085), wreath_at + Vector3(0, -WREATH_RADIUS, .085), Color("#b64739")).rotation.z = .13
 
 func _mailbox(lot: Node3D, index: int) -> void:
 	var width: float = [.39, .48, .33, .42][index]
