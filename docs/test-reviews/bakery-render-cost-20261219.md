@@ -119,3 +119,9 @@ A second scene used the warehouse frontage route with the same fixed 960 x 600 s
 Safe mode measured 36.04 ms median, 54.12 ms p95 and 333.36 ms maximum. Separate mode measured 26.93 ms median, 32.59 ms p95 and 37.39 ms maximum. Player-path and traffic-trajectory checksums matched. The separate-mode median was about 25 percent lower in this pair.
 
 Final images were visually inspected and showed consistent road, vehicle, warehouse and HUD geometry, with differing rain particles. Both runs completed successfully. This strengthens the local case for separate rendering but does not establish cross-platform stability or prove that the safe-mode stall is caused by thread mode. The game default remains unchanged.
+
+## Gameplay scenario checks and shutdown errors
+
+Native graphical runs of road_vehicle_exit, tram_passenger and warehouse_loading with separate rendering reached their gameplay success messages. All three nevertheless failed the strict launcher because shutdown reported two leaked OpenGL textures of 349,524 bytes each.
+
+A new native safe-thread road_vehicle_exit control reproduced the same two texture sizes and errors after its gameplay checks passed. This does not isolate the problem to separate rendering. The complete graphical scenarios remain failed until the resource cleanup issue is resolved. Do not describe the gameplay success messages alone as clean test passes.
