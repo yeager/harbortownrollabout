@@ -12553,6 +12553,9 @@ func _build_marina(rail_metal: Material) -> void:
 	var bumper := preload("res://environment/dock_fender.glb").instantiate()
 	var fender_mesh := (bumper.find_child("Pontoon fender", true, false) as MeshInstance3D).mesh
 	bumper.free()
+	var hatch_scene := preload("res://environment/deck_hatch.glb").instantiate()
+	var hatch_mesh := (hatch_scene.find_child("Deck hatch", true, false) as MeshInstance3D).mesh
+	hatch_scene.free()
 	moored_windscreen = StandardMaterial3D.new()
 	moored_windscreen.albedo_color = Color(.43, .68, .76, .29)
 	moored_windscreen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -12639,26 +12642,11 @@ func _build_marina(rail_metal: Material) -> void:
 		for panel in 3:
 			_add_moored_windscreen_trim(boat, lower_glass[panel], lower_glass[panel + 1], windscreen_trim)
 			_add_moored_windscreen_trim(boat, upper_glass[panel], upper_glass[panel + 1], windscreen_trim)
-		var hatch := Node3D.new()
+		var hatch := MeshInstance3D.new()
 		hatch.name = "Foredeck hatch"
+		hatch.mesh = hatch_mesh
 		hatch.position = Vector3(-1.52, .58, 0)
 		boat.add_child(hatch)
-		_make_box("Hatch coaming", Vector3(.57, .04, .46), Vector3(0, .018, 0),
-			Color("#aeb5b6"), false, hatch)
-		_make_box("Hatch gasket", Vector3(.54, .016, .43), Vector3(0, .043, 0),
-			Color("#20282b"), false, hatch)
-		_make_box("Hatch lid", Vector3(.52, .025, .41), Vector3(0, .06, 0),
-			Color("#41535b"), false, hatch)
-		for hinge_z in [-.135, .135]:
-			var hinge := _make_box("Hatch hinge leaf", Vector3(.084, .014, .066),
-				Vector3(.252, .074, hinge_z), Color.WHITE, false, hatch)
-			hinge.material_override = galvanised
-			_add_moored_round_fitting(hatch, "Hatch hinge pin", Vector3(.287, .073, hinge_z - .028),
-				Vector3(.287, .073, hinge_z + .028), .008, galvanised)
-		_make_box("Recessed hatch handle", Vector3(.068, .004, .118), Vector3(-.17, .074, 0),
-			Color("#20282b"), false, hatch)
-		_make_box("Hatch pull", Vector3(.023, .012, .087), Vector3(-.17, .08, 0),
-			Color("#aeb5b6"), false, hatch)
 		var cover := [Color("#253b51"),Color("#b7afa0"),Color("#365b64")][berth%3] as Color
 		if berth % 3 == 2:
 			_add_moored_boat_helm(boat, galvanised)
