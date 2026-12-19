@@ -300,6 +300,11 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		# even below 24 FPS. Keep the final 100 m step for sustained load.
 		elif can_shorten_view and (next_range >= 130.0 or (at_floor and detail_windows >= ADAPTIVE_LOW_WINDOWS)):
 			view_step += 1
+	elif shadow_step > 0 and _night_shadow_mix(night) >= 1.0 and not lower_detail \
+			and (view_step == 0 or view_range <= 0.0) and is_equal_approx(current, base):
+		# Only daytime shadows remain. Night samples cannot establish that
+		# the longer range is affordable or validate a recovery trial.
+		high_windows = 0
 	elif high_windows >= recovery_windows:
 		# Daytime shadow reductions have no visible effect at full night.
 		# Restore sharpness before trying to relax the daytime limit.

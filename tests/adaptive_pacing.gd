@@ -97,5 +97,25 @@ func run() -> void:
 	q.select("frame_limit", 30)
 	uneven(q)
 	assert(q.high_windows == 1)
+	# Night already clamps default shadows to 12 m. A hidden upgrade
+	# cannot be evaluated until the sun returns.
+	var evening := Quality.new()
+	evening.capture(root, "gl_compatibility")
+	evening.load_preferences(ConfigFile.new(), true)
+	for frame in 3 * 8:
+		evening.update_adaptive_resolution(root, .125, true)
+	assert(evening.adaptive_shadow_step == 1)
+	for frame in 20 * 32:
+		evening.update_adaptive_resolution(root, .03125, true, 0.0, 1.0)
+	if evening.adaptive_change_count != 1 or evening.trial_windows_left != 0:
+		printerr("Night triggered a shadow upgrade with no visible effect")
+		quit(1)
+		return
+	for frame in 11 * 32:
+		evening.update_adaptive_resolution(root, .03125, true)
+	assert(evening.adaptive_shadow_step == 1)
+	for frame in 32:
+		evening.update_adaptive_resolution(root, .03125, true)
+	assert(evening.adaptive_shadow_step == 0 and evening.trial_windows_left == 6)
 	print("Repeated hitches, isolated interruption, pause reset and lower target passed")
 	quit()
