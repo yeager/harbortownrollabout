@@ -114,6 +114,8 @@ func sample_approach(game: Node, street) -> void:
 	# Transparent instances also enter both light volumes on the 100 m approach.
 	var alpha := StandardMaterial3D.new()
 	alpha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Compile the regular mesh variant under both lights before the bakery route.
+	sample_material(alpha, overlap)
 	sample_batch(alpha, overlap, false)
 	var brushed := StandardMaterial3D.new()
 	preload("res://art/surfaces/model_finish.gd").apply(brushed, "brushed")
