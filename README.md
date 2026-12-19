@@ -43,6 +43,15 @@ The city follows your device’s current local time by default. In **Settings �
 
 ## Graphics performance
 
+For an experimental Linux performance comparison, launch the installed game with:
+
+```sh
+harbortown --render-thread separate
+```
+
+For the portable archive, run `./harbortown --render-thread separate`. Godot reports that separate rendering is experimental. Local Radeon tests on the bakery and warehouse routes showed lower median frame times, with consistent final-view geometry. This has not been verified on Windows, macOS or every game scene. If you see rendering problems or instability, close the game and start it normally. The command applies only to that launch and does not change saved graphics settings. Use `--render-thread safe` for an explicit main-thread comparison. See the [local measurement report](docs/test-reviews/bakery-render-cost-20261219.md) for results and limitations.
+
+
 New Windows graphics profiles start with MSAA and streetlamp shadows off and distant parked vehicles hidden. They start with a 130 m view distance and adaptive graphics enabled where supported. New profiles using the Compatibility renderer on other systems also start with **Streetlamp shadows** off; the streetlamps still light the road. On desktop systems using Compatibility, **Hide objects behind buildings** is on by default. Change either setting in the Graphics tab if needed. Distant buildings appear later as you approach. For a longer fixed view, select 220 m and turn off adaptive graphics. The game keeps choices already saved in a profile.
 
 **Settings → Graphics → Use performance settings** sets the starting 3D resolution to 75%, enables adaptive graphics where supported, turns off MSAA where available, sets the view distance to 130 metres, disables extended view distance and streetlamp shadows, and hides parked vehicles beyond 80 metres. Parked vehicles reappear as you approach. The preset also lowers the resolution of sky reflections and sets **Model detail** to **Low**, so models with detail levels switch to simpler geometry sooner. Select **High** or **Graphics default** to restore more detail. If sun shadows are enabled, the preset limits their range to 24 metres. In Forward+ and Compatibility, the preset also limits distant parked vehicle shadows and enables **Hide objects behind buildings**. The separate shadow switch keeps nearby parked vehicles casting shadows even when distant vehicles are visible. You can adjust those options individually afterwards. Extended view distance shows distant parked vehicles again. On Windows, the default sun shadow range is 24 metres. Choose **On** under **Sun shadows** for the full range.
