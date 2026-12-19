@@ -1,0 +1,19 @@
+# Adaptive graphics on a 600-frame X3D city route
+
+A clean `git archive` of pushed game main `7d97779cf5315b7871ca2571505798d3c3cd1de4` was imported with the game's pinned Godot NG `a1e61e917` Linux editor. No active game or engine source was changed. The 960×600 X11/OpenGL Compatibility bakery-to-bridge drive used the safe render thread, evening rain, 11 moving traffic actors, fixed 60 Hz simulation, Performance preset, 130 m view, 75% initial 3D scale, equipment warmup, no radio and the AMD 96 MiB L3 CPU set `0-7,16-23`.
+
+The first cache seed was incomplete: one of 98 `SceneShaderGLES3` files grew on the next run. That attempted series is excluded; its first adaptive run also overlapped another headless Godot task. The corrected off/on/on/off ABBA copied the same completed shader cache into four fresh user profiles. The SHA-256 manifest of file names and contents was `400f2339fe0d5ed16a6701f7b2ec54873371458ae9ab915ba75bb387c1b464d1` before and after **each** run. All four runs exited 0 with 600/600 focused images, no error or warning lines, identical player-path checksum `3378601536` and traffic-trajectory checksum `3741569840`. Every run began at world X/Z `-35.765, 2.350` and ended at `40.276, 2.880`.
+
+| Run | Off A | On B | On C | Off D |
+| --- | ---: | ---: | ---: | ---: |
+| Median frame time, ms | 19.969 | 20.928 | 19.837 | 21.291 |
+| P95 frame time, ms | 23.857 | 24.047 | 23.739 | 27.502 |
+| Frames over 33.3 ms | 0 | 0 | 0 | 2 |
+
+Adaptive graphics reduced 3D scale from 75% to 65%, 55% and 50% at frames 84/224/370 in B and 93/239/389 in C. It reduced sun-shadow range from 24 m to 12 m at frames 508/535. View range stayed 130 m and mesh LOD threshold stayed 4 px. Both off runs stayed at 75% scale and 24 m shadows. The controller targets 60 FPS, so it lowered quality even though almost every frame met the 30 FPS budget. B was slower than adjacent A by 0.959 ms median, while C was faster than adjacent D by 1.454 ms; run drift prevents a robust FPS-gain claim. This route did not reproduce a sustained sub-30-FPS floor.
+
+Read-only review of `scripts/graphics_quality.gd` explains why its 3% scale-response heuristic did not preserve 75% scale here. Sampling uses roughly one-second windows; three consecutive windows below 90% of the 60 FPS target permit another reduction. The 3% reference is cleared if a later window reaches 103% of the pre-cut low-FPS floor; that can happen from route workload changes as well as a real scale benefit. More decisively, at the configured 130 m range the next view step is the final 100 m step, which the heuristic does not spend on a merely ineffective cut. The Performance preset already has 4 px model detail, so there is no further automatic detail step. The reduction branch therefore remains available until the 50% floor; only then does the shadow step apply. The test did not log the controller's individual one-second FPS windows, so it cannot establish which reference resets occurred. The observed per-frame quality changes and thresholds are enough to explain why further scale cuts were allowed, not to prove the exact controller-window decisions.
+
+Both adaptive endpoint PNGs were pixel-identical. They differed from the A off PNG at 301,324 of 576,000 pixels, with visibly softer city detail at 50% scale. The two off PNGs differed at 3,556 pixels with dynamic rain present. The images show the same ambulance position, bridge, traffic and intact HUD; they are quality evidence, not a phase-locked rain parity test. The result supports no default or adaptive-controller change. Windows/RTX performance remains unmeasured.
+
+Private evidence: `~/.cache/harbortown-adaptive600-a1/abba2/{a_off,b_on,c_on,d_off}/{run.log,frames.csv,end.png,cache-before.sha256,cache-after.sha256}` and `abba-summary.log`. The earlier excluded attempt is retained one directory above for provenance.
