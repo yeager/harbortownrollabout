@@ -292,6 +292,7 @@ func verify() -> void:
 	course.sync_rival_audio(false)
 	assert(not landing.playing)
 	course.cancel()
+	assert(not course.applause.playing)
 	if course.green_start_light.visible or rival_engine.playing:
 		fail("The green light or rival audio remained on after the race was stopped")
 		return
@@ -448,6 +449,9 @@ func verify() -> void:
 		fail("The rival's wheels must cover different distances in turns")
 		return
 	assert(landings == course.RAMPS.size())
+	var crowd: AudioStreamPlayer = course.applause
+	assert(crowd.playing and crowd.stream == preload("res://audio/race_victory.wav"))
+	var victory_length := crowd.stream.get_length()
 	if rival_airborne_ramps.size() != course.RAMPS.size():
 		fail("The rival did not show airborne wheel clearance at both ramps")
 		return
@@ -457,7 +461,14 @@ func verify() -> void:
 	game.speed = 0.0
 	game.ambulance.position = course.STAGING
 	course.start()
+	assert(not crowd.playing)
 	course.advance(4.0+course.LAP/7.0,game.ambulance.position)
+	assert(crowd.playing and crowd.stream == preload("res://audio/race_finish.wav"))
+	assert(crowd.stream.get_length() < victory_length)
+	game._toggle_pause()
+	assert(not crowd.playing)
+	game._toggle_pause()
+	assert(not crowd.playing)
 	if course.race_active or game.wallet != before+course.PRIZE:
 		fail("Finishing behind the other truck awarded a prize")
 		return

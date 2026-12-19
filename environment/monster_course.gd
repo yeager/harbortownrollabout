@@ -18,6 +18,7 @@ var red_start_lights: Array[MeshInstance3D] = []
 var green_start_light: MeshInstance3D
 var start_tone := AudioStreamPlayer3D.new()
 var last_signal := -1
+var applause := AudioStreamPlayer.new()
 
 func build(town: Node3D, street_edge_x: float) -> void:
 	city = town
@@ -426,6 +427,9 @@ func _build_start_lights() -> void:
 	start_tone.max_distance = 42.0
 	start_tone.volume_db = -12.0
 	add_child(start_tone)
+	applause.name = "Grandstand applause"
+	applause.bus = &"Traffic and radio"
+	add_child(applause)
 	city._make_box("Start signal mounting rail",Vector3(.34,.14,2.7),center+Vector3.UP*.26,Color("#415050"),false,self)
 	for offset in [-1.03,1.03]:
 		city._make_box("Signal rail hanger",Vector3(.099,.20,.108),
@@ -493,6 +497,7 @@ func _refresh_start_lights() -> void:
 	start_tone.play()
 
 func cancel() -> void:
+	applause.stop()
 	race_active = false
 	rival_engine.stop()
 	rival_landing.stop()
@@ -796,6 +801,7 @@ func can_start() -> bool:
 func start() -> void:
 	if not can_start():
 		return
+	applause.stop()
 	race_active = true
 	result = ""
 	clock = -COUNTDOWN
@@ -852,6 +858,8 @@ func _show_gate() -> void:
 	gate_marker.visible = race_active
 
 func sync_rival_audio(suspended: bool) -> void:
+	if suspended and applause.playing:
+		applause.stop()
 	if not race_active:
 		return
 	if suspended:
@@ -902,6 +910,9 @@ func finish(won: bool) -> void:
 	if not race_active:
 		return
 	cancel()
+	applause.stream = preload("res://audio/race_victory.wav") if won else preload("res://audio/race_finish.wav")
+	applause.volume_db = -13.0 if won else -17.0
+	applause.play()
 	result = "Race won · 35 coins" if won else "The other truck won"
 	if won:
 		city._reward_delivery(PRIZE)
