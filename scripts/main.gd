@@ -18797,17 +18797,22 @@ func _drive_excavator(delta: float) -> void:
 	var hydraulics_moving := controls_available and (
 		not is_equal_approx(previous_slew, cab_turntable.rotation.y)
 		or not arm_pose.is_equal_approx(previous_arm))
-	if hydraulics_moving and not excavator_hydraulics.playing:
-		excavator_hydraulics.play()
-	elif not hydraulics_moving:
-		excavator_hydraulics.stop()
 	# Normalize measured movement by the joint rates above. A blocked axis adds no load.
 	var engine_load := clampf(crawler_contact_speed / TRAVEL_SPEED, 0.0, 1.0)
 	if hydraulics_moving and delta > 0.0:
 		var arm_rates := (arm_pose - previous_arm).abs() / ARM_RATES
 		var slew_travel := absf(angle_difference(previous_slew, cab_turntable.rotation.y))
-		var pump_load := (arm_rates.length() + slew_travel) / delta
+		var pump_load := minf(1.0, (arm_rates.length() + slew_travel) / delta)
 		engine_load = minf(1.0, engine_load + pump_load)
+		var blend := 1.0 - exp(-14.0 * delta) if excavator_hydraulics.playing else 1.0
+		var pump_pitch := lerpf(.82, 1.08, pump_load)
+		var pump_gain := lerpf(-23.0, -14.0, pump_load)
+		excavator_hydraulics.pitch_scale = lerpf(excavator_hydraulics.pitch_scale, pump_pitch, blend)
+		excavator_hydraulics.volume_db = lerpf(excavator_hydraulics.volume_db, pump_gain, blend)
+		if not excavator_hydraulics.playing:
+			excavator_hydraulics.play()
+	elif excavator_hydraulics.playing:
+		excavator_hydraulics.stop()
 	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, lerpf(.78, 1.18, engine_load), delta * 1.5)
 	siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-17.0, -10.0, engine_load), delta * 18.0)
 	for lift in boom_lifts: lift.update_pose()

@@ -151,10 +151,17 @@ func check() -> void:
 	game._drive_excavator(.12)
 	var slow_slew: float = game.siren_player.pitch_scale
 	assert(slow_slew > idle_excavator_pitch)
-	game._drive_excavator(.12)
+	var pump: AudioStreamPlayer3D = game.excavator_hydraulics
+	assert(pump.playing)
+	var slow_pitch := pump.pitch_scale
+	var slow_gain := pump.volume_db
+	var playback := pump.get_stream_playback()
 	game.tablet_arm_motion = Vector2(8, 0)
 	game._drive_excavator(.12)
 	assert(game.siren_player.pitch_scale > slow_slew)
+	assert(pump.get_stream_playback() == playback)
+	assert(pump.pitch_scale > slow_pitch and pump.volume_db > slow_gain)
+	print("Hydraulics ", slow_pitch, " / ", slow_gain, " to ", pump.pitch_scale, " / ", pump.volume_db)
 	assert(game.excavator_hydraulics.playing, "Slewing must also sound")
 	game._toggle_pause()
 	assert(not game.excavator_hydraulics.playing, "Pause must silence the hydraulics immediately")
