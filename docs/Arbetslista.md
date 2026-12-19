@@ -2161,3 +2161,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Testverktyget underkänner observerat AMDGPU context-lost även efter lyckade spelkontroller och exit 0. Sparad lagerlogg och 13 verktygstester verifierade. Orsaken till grafikfelet är fortfarande öppen.
 
 - [x] Prova sammanslagen parkerad taxigeometri lokalt. 249 delobjekt blev 20 materialytor. Körningarnas medianer var 6003 respektive 5808 ritkommandon, medan medianen för skillnaden per bild var 44,5. Geometrin ökade. Båda 120-bildsrutterna tappade fokus, så prestandavinst är inte verifierad. Ingen spelstandard ändrad.
+
+- [x] Testverktyget fångar Godots kraschrapport även när en omgivande process returnerar 0. Sparad Wayland-krasch underkändes och alla 16 verktygstester passerade på nya utvecklingsdatorn. Motorfelet är fortfarande öppet.

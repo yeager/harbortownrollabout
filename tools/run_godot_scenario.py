@@ -20,7 +20,8 @@ import time
 
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 GODOT_ERROR = re.compile(
-    r"^(?:SCRIPT )?ERROR:|^amdgpu: [^\n]*context is lost\.", re.MULTILINE
+    r"^(?:SCRIPT )?ERROR:|^amdgpu: [^\n]*context is lost\."
+    r"|^handle_crash: Program crashed with signal [0-9]+", re.MULTILINE
 )
 
 

@@ -62,6 +62,23 @@ print(app)
         result = self.execute("print('ERROR: failed to load scene')")
         self.assertEqual(result.returncode, 1, result.stdout)
 
+    def test_wrapped_crash_cannot_exit_green(self):
+        result = self.execute("print('Scenario passed.'); print('handle_crash: Program crashed with signal 11')")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Scenario stopped: logged error", result.stdout)
+
+    def test_fragmented_crash_stops_hung_wrapper_and_keeps_trace(self):
+        source = "import sys,time; sys.stdout.write('handle_crash: Program cra'); sys.stdout.flush(); time.sleep(.05); print('shed with signal 11'); print('GDScript backtrace: res://tests/focus.gd:6'); time.sleep(60)"
+        start = time.monotonic()
+        result = self.execute(source)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertLess(time.monotonic() - start, 3)
+        self.assertIn("focus.gd:6", result.stdout)
+
+    def test_quoted_crash_description_is_not_a_failure(self):
+        result = self.execute("print('Expected message: handle_crash: Program crashed with signal 11')")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_driver_context_loss_cannot_exit_green(self):
         result = self.execute("print('Scenario passed.'); print('amdgpu: The CS has cancelled because the context is lost. This context is innocent.')")
         self.assertEqual(result.returncode, 1, result.stdout)
