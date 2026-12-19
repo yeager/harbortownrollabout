@@ -89,6 +89,7 @@
 - [x] Betongbilens trumma, pumpens lyftcylinder samt flödet vid påfyllning, tömning och pumpning har positionsljud. concrete_plant, assisted_work_jobs och work_audio_mix med stereoprov godkända i Godot NG.
 - [x] Timmerkranens hydraulik och stockens grepp och nedläggning har positionsljud. Lossning vid sågverket spelar en egen serie träslag en gång. assisted_work_jobs och work_audio_mix godkända i Godot NG.
 - [x] Biltvätten har spolljud från båda munstycksraderna. Mutterdragare och färgspruta har positionsljud. car_wash_audio, workshop_tyres, paint_workshop och pump_prices godkända i Godot NG.
+- [x] Reparation efter bärgning har tre synkroniserade skruvnyckelslag eller en sekunds åtdragning vid ersättningshjulet. Paus stoppar rörelse och ljud tillsammans. repair_audio och recovery_route godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

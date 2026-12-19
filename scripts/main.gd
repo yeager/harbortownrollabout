@@ -803,6 +803,7 @@ var wheel_rest: Vector3
 var workshop_smoke: CPUParticles3D
 var workshop_tool := Node3D.new()
 var repair_tween: Tween
+var repair_sound := AudioStreamPlayer3D.new()
 var workshop_car: Node3D
 var casualty: Node3D
 var hazard_lenses: Array[MeshInstance3D] = []
@@ -29872,7 +29873,17 @@ func _make_recovery_ramp() -> Node3D:
 		hinge.rotation.z = PI / 2.0
 	return ramp
 
+func _play_repair_sound(wheel: bool, pitch: float) -> void:
+	if paused or mode != "playing":
+		return
+	repair_sound.global_position = workshop_wheel.global_position if wheel else workshop_tool.to_global(Vector3.UP * .58)
+	repair_sound.stream = preload("res://audio/impact_wrench.wav") if wheel else preload("res://audio/spanner.wav")
+	repair_sound.volume_db = -10.0 if wheel else -13.0
+	repair_sound.pitch_scale = pitch
+	repair_sound.play()
+
 func _repair_at_workshop(replace_wheel: bool) -> void:
+	repair_sound.stop()
 	if repair_tween:
 		repair_tween.kill()
 	workshop_car.position = STATION_PARKING
@@ -29885,10 +29896,13 @@ func _repair_at_workshop(replace_wheel: bool) -> void:
 		workshop_wheel.position.x += side * 1.3
 		repair_tween.tween_property(workshop_car,"position:y",STATION_PARKING.y+.35,.6)
 		repair_tween.tween_property(workshop_wheel,"position",wheel_rest,1.3)
+		repair_tween.tween_callback(_play_repair_sound.bind(true, 1.0))
+		repair_tween.tween_interval(1.0)
 		repair_tween.tween_property(workshop_car,"position:y",STATION_PARKING.y,.6)
 	else:
 		for stroke in 3:
 			repair_tween.tween_property(workshop_tool,"rotation:z",.55,.32)
+			repair_tween.tween_callback(_play_repair_sound.bind(false, [1.0, .94, 1.06][stroke]))
 			repair_tween.tween_property(workshop_tool,"rotation:z",-.28,.32)
 		repair_tween.tween_callback(workshop_smoke.set.bind("emitting",false))
 		repair_tween.tween_callback(workshop_tool.hide)
@@ -30047,6 +30061,11 @@ func _build_target_marker() -> void:
 	crash_smoke.emitting = false
 	workshop_wheel = _rig_wheels(workshop_car)[0]
 	wheel_rest = workshop_wheel.position
+	repair_sound.bus = &"Traffic and radio"
+	repair_sound.unit_size = 6.0
+	repair_sound.max_distance = 24.0
+	repair_sound.max_db = -8.0
+	workshop_car.add_child(repair_sound)
 	workshop_car.add_child(workshop_tool)
 	workshop_tool.position = Vector3(.42,1.12,1.65)
 	var chrome := Color("#bfced2")
@@ -35078,12 +35097,17 @@ func _toggle_pause() -> void:
 		tipper_falling_gravel.speed_scale = 0.0 if paused else 1.0
 	_sync_flight_audio()
 	_sync_ferry_engine()
+	if repair_tween and repair_tween.is_valid():
+		if paused:
+			repair_tween.pause()
+		else:
+			repair_tween.play()
 	if refuse_lift and refuse_lift.is_valid():
 		if paused:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
