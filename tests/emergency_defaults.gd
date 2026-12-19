@@ -8,7 +8,7 @@ func verify() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	assert(not game.lights_on and not game.sound_on)
-	var services := [0, 1, 2, game.XC60_POLICE, game.POLICE_MOTORCYCLE, game.DOCTOR_CAR]
+	var services := [0, 1, 2, game.XC60_POLICE, game.POLICE_MOTORCYCLE, game.DOCTOR_CAR, game.SANDCAT, game.LADDER_TRUCK]
 	for index in services:
 		assert(not game.parked_light_settings[index] and not game.parked_sound_settings[index])
 		game._on_vehicle_selected(3)
