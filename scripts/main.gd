@@ -1683,6 +1683,7 @@ var birthday_host: Node3D
 
 var umbrella_owner: Node3D
 var umbrella := Node3D.new()
+var umbrella_sound := AudioStreamPlayer3D.new()
 var canopy := Node3D.new()
 var umbrella_strap := Node3D.new()
 var thermos_stage := FootQuest.WAITING
@@ -22480,6 +22481,13 @@ func _build_lost_umbrella() -> void:
 	rounded_end.mesh = grip_cap
 	rounded_end.position = Vector3(-.118, -.105, 0)
 	umbrella.add_child(rounded_end)
+	umbrella_sound.bus = &"Traffic and radio"
+	umbrella_sound.position.y = .97
+	umbrella_sound.max_distance = 9.0
+	umbrella_sound.unit_size = 2.0
+	umbrella_sound.volume_db = -14.0
+	umbrella_sound.max_db = -12.0
+	umbrella.add_child(umbrella_sound)
 	umbrella.add_child(canopy)
 	canopy.position.y = 1.16
 	var fabric := _material(Color("#af2848"),.7)
@@ -22554,7 +22562,13 @@ func _set_umbrella_spread(spread: float) -> void:
 
 func _update_lost_umbrella(delta: float) -> void:
 	if umbrella_stage == FootQuest.FINISHED:
-		var spread := move_toward(canopy.scale.x,1.0 if weather.intensity.x > .15 else .10,delta*1.6)
+		var opening := weather.intensity.x > .15
+		var previous := canopy.scale.x
+		var spread := move_toward(previous, 1.0 if opening else .10, delta * 1.6)
+		# Trigger only on leaving an endpoint, never when restoring a saved pose.
+		if sound_on and not paused and spread != previous and is_equal_approx(previous, .10 if opening else 1.0):
+			umbrella_sound.stream = preload("res://audio/umbrella_open.wav") if opening else preload("res://audio/umbrella_close.wav")
+			umbrella_sound.play()
 		_set_umbrella_spread(spread)
 		umbrella.global_basis = Basis.IDENTITY
 		return
@@ -35055,7 +35069,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
