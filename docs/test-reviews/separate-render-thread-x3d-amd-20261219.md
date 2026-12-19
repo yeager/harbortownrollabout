@@ -12,3 +12,17 @@ The locally built Godot NG editor `2101d3dd7` includes the previously tested tex
 The bakery improvement repeated closely across both pairs. The station also improved in both pairs, though its absolute times varied more. These are local Linux results on one CPU/GPU and do not establish Windows performance. The station end PNG was byte-identical across all four runs. Bakery PNGs matched within each mode but differed across modes by 2,796 pixels, visually involving dynamic rain and other moving details; the separate thread reports slightly different draw and primitive counters at the endpoint. This needs a synchronized capture check before claiming pixel-equivalent rendering for that weather route. Both screenshots were visually intact.
 
 Keep the game's pinned engine and safe render-thread default. Before adoption, build a complete matched editor and export-template set from one exact fork revision, verify the atlas test and graphical gameplay on all target platforms, and resolve the experimental-warning policy. No release was made. Private logs, CSVs and PNGs: `~/.cache/harbortown-separate-x3d-amd/` and `~/.cache/harbortown-separate-x3d-station-amd/`.
+
+## Full local Linux build from engine `490fb26fa`
+
+The engine was rebuilt locally with the pinned NVIDIA SDK, Vulkan enabled, `accesskit=no`, `debug_symbols=no`, `lto=none` and path overrides enabled. The editor and both Linux templates report `4.8.stable.custom_build.490fb26fa`; the matching SDK runtime, license and provenance were staged beside the binaries. The release and debug templates each passed `weather_transition` headlessly and the graphical 300-step atlas test in separate mode (463 and 471 drawn frames). The editor passed the atlas test in safe and separate modes (300 and 465 frames). Separate mode emitted only its explicit experimental warning. These are local Linux builds, not a complete cross-platform template package.
+
+An initial ABBA bakery comparison overlapped an unrelated system compilation during its second pair and is excluded from the FPS conclusion. Repeating after that process exited, with fresh profiles and the same X3D conditions, gave:
+
+| Run | Safe 1 | Separate 1 | Separate 2 | Safe 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Median frame | 16.44 ms | 12.47 ms | 11.69 ms | 16.54 ms |
+| P95 frame | 21.22 ms | 16.91 ms | 16.45 ms | 20.79 ms |
+| Over 16.67 ms | 50/120 | 7/120 | 5/120 | 54/120 |
+
+All 480 frames retained focus and route/traffic/tram checksums matched. The two safe PNGs were byte-identical. One separate PNG matched those; the other matched the earlier separate-mode PNG, differing in moving rain/details, so end-capture synchronization remains to be checked. The repeated local speedup justifies finishing platform packaging and verification, but it does not change the pinned engine, game default or any Windows claim. Build and template logs: `~/.cache/harbortown-full-linux-*490*`; clean ABBA data: `~/.cache/harbortown-full-linux-editor-490-perf-clean/`.
