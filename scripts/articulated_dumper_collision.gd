@@ -184,6 +184,15 @@ func _advance(start: Dictionary, speed: float, target: float, duration: float,
 			"accepted_seconds": 0.0, "blocked": true}
 	var first := _advance(start, speed, target, duration*.5, volumes, obstacles, height)
 	if first.blocked: return first
+	# At low speeds a half-step can round back to exactly the same world pose.
+	# Its twin then has identical inputs, including the road and obstacle set.
+	if first.state.rear == start.rear and first.state.yaw == start.yaw and first.state.articulation == start.articulation:
+		first.accepted_seconds *= 2.0
+		var paths: PackedFloat64Array = first.state.wheel_paths
+		for wheel in paths.size():
+			paths[wheel] *= 2.0
+		first.state.wheel_paths = paths
+		return first
 	var second := _advance(first.state, speed, target, duration*.5, volumes, obstacles, height)
 	second.accepted_seconds += first.accepted_seconds
 	var distances: PackedFloat64Array = second.state.wheel_paths

@@ -22,7 +22,24 @@ func probe(start: Dictionary, speed: float, target: float, duration: float, obst
 	tests += 1
 	return result
 
+func check_repeated_half_steps() -> void:
+	var sweep := Sweep.new()
+	sweep.road_pose = func(pose: Dictionary) -> Dictionary:
+		var frame := Transform3D(Basis.IDENTITY, Vector3(pose.hinge.x, 0, pose.hinge.y))
+		return {"front": frame, "rear": frame}
+	for speed in [-.01, .01]:
+		var start := {"rear": Vector2(0, 100), "yaw": 0.0, "articulation": 0.0, "hinge": Vector2(0, 100 + Motion.REAR_OFFSET)}
+		var wall := AABB(Vector3(1.801, 0, 90), Vector3(.1, 4, 30))
+		var detailed: Array[Dictionary] = volumes.duplicate(true)
+		for volume in detailed: volume["kind"] = "body"
+		var result := sweep.clip(start, speed, 0.0, 1.0 / 60.0, detailed, [wall])
+		assert(not result.blocked and result.accepted_seconds == 1.0 / 60.0)
+		assert(result.state.rear == start.rear and result.queries < 40)
+		for path in result.state.wheel_paths:
+			assert(is_equal_approx(path, speed / 60.0))
+
 func verify() -> void:
+	check_repeated_half_steps()
 	var start := {"rear":Vector2(0,-4.321), "yaw":0.0, "articulation":0.0}
 	var clear := probe(start, 12.0, .0, .25, [])
 	assert(not clear.blocked and clear.accepted_seconds == .25)
