@@ -36,6 +36,7 @@ func run() -> void:
 	game._update_leaf_audio(.01, false)
 	assert(not leaves.playing)
 	game.paused = false
+	game._update_tree_audio(16, false)
 	var bird: AudioStreamPlayer3D = game.songbird
 	var valid: bool = bird.playing and bird.global_position in game.bird_perches
 	var first := bird.stream
@@ -78,6 +79,8 @@ func run() -> void:
 	game._update_tree_audio(16, false)
 	assert(bird.playing and bird.stream in game.BIRD_CALLS)
 	game.walker.hide()
+	game.ambulance.show()
+	game.cockpit_view = true
 	game.ambulance.position = game.bird_perches[0] - Vector3.UP * 3
 	game.vehicle_index = game.POLICE_MOTORCYCLE
 	game._update_tree_audio(31, false)

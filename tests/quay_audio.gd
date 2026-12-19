@@ -8,19 +8,23 @@ func run() -> void:
 	root.add_child(game)
 	await game._start_game()
 	game.set_process(false)
-	var saved_view: bool = game.cockpit_view
 	game.cockpit_view = true
 	game.vehicle_audio.update(game, .3)
 	assert(is_equal_approx(game.field_fountain.spray_audio.volume_db, -19.0))
 	game.cockpit_view = false
 	game.vehicle_audio.update(game, .3)
 	assert(is_equal_approx(game.field_fountain.spray_audio.volume_db, -11.0))
-	game.cockpit_view = saved_view
+	game.cockpit_view = true
 	game.ambulance.position = Vector3(54, 0, -24)
 	game._update_quay_water(1, false)
 	var water: AudioStreamPlayer = game.quay_water
 	var valid := water.playing and water.bus == &"Traffic and radio"
 	var cabin := water.volume_db
+	game.cockpit_view = false
+	game._update_quay_water(1, false)
+	assert(is_equal_approx(water.volume_db, cabin + 11.0))
+	game.cockpit_view = true
+	game._update_quay_water(1, false)
 	var wind: float = game.weather.wind_load
 	game.weather.wind_load = .06
 	game._update_quay_water(2, false)

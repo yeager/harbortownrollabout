@@ -5698,11 +5698,7 @@ func _inside_operator_cab() -> bool:
 	return mobile_crane.working and mobile_crane.cab_view
 
 func _outdoor_listener() -> bool:
-	if _inside_operator_cab():
-		return false
-	if walker.visible or boating or ferry_passenger:
-		return true
-	return not operating_excavator and not harvest_landmark.driving and _open_road_vehicle()
+	return not _inside_operator_cab() and not _inside_road_cab()
 
 func _update_leaf_audio(delta: float, sheltered: bool) -> void:
 	if sheltered or paused or mode != "playing" or weather.season == 4:
