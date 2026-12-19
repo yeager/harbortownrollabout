@@ -1599,6 +1599,7 @@ const LAUNCH_CHANNEL := Rect2(58.0, -88.0, 26.0, 188.0)
 var bridge_pier_footprints: Array[Rect2] = []
 var ferry_boarding_lamps: Array[MeshInstance3D] = []
 var ferry_departure := AudioStreamPlayer3D.new()
+var ferry_contact := AudioStreamPlayer3D.new()
 var ferry_boarding_chime := AudioStreamPlayer3D.new()
 var ferry_displays: Array[Label3D] = []
 var ferry_display_second := -1
@@ -12081,6 +12082,12 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_boarding_chime.unit_size = 5
 	ferry_boarding_chime.volume_db = -7
 	add_child(ferry_boarding_chime)
+	ferry_contact.bus = &"Traffic and radio"
+	ferry_contact.stream = preload("res://audio/ferry_contact.wav")
+	ferry_contact.max_distance = 23.0
+	ferry_contact.unit_size = 4.0
+	ferry_contact.volume_db = -8.0
+	add_child(ferry_contact)
 	var landing_boards := _deck_material(Color("#847968"))
 	var gangway_boards := _deck_material(Color("#9d8469"), true)
 	var granite := _material(Color("#b2a897"), .91, false, "mineral")
@@ -13073,6 +13080,11 @@ func _update_moorings(delta: float) -> void:
 	ferry_delay += delta - trip_delta
 	var trip_time := _ferry_clock()
 	var stop := _ferry_stop()
+	# Trigger only on crossing into a dwell, never on a stationary checkpoint restore.
+	if stop >= 0 and fmod(trip_time, 29.0) < 2.0 and floori(trip_time / 29.0) > floori(previous_trip / 29.0):
+		ferry_contact.position = Vector3(65.9, -.76, FERRY_LANDINGS[stop])
+		ferry_contact.pitch_scale = 1.0 if stop == 0 else .94
+		ferry_contact.play()
 	var signal_on := stop >= 0 and fmod(trip_time,29.0) >= 2.0
 	for i in ferry_boarding_lamps.size():
 		ferry_boarding_lamps[i].visible = signal_on and i == stop
@@ -34928,6 +34940,7 @@ func _sync_ferry_engine() -> void:
 		ferry_engine.stop()
 		ferry_departure.stop()
 		ferry_boarding_chime.stop()
+		ferry_contact.stop()
 	elif not ferry_engine.playing:
 		ferry_engine.play()
 	if mode != "playing" or paused or ferry_wash_strength <= 0.0:

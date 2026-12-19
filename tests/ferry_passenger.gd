@@ -124,6 +124,21 @@ func check_crossings() -> void:
 	print("Lotten cleared the northern bridge in both directions. All seven moorings held through 58 wave samples.")
 	var original_scale: Vector3 = game.walker.scale
 	for departure in game.FERRY_LANDINGS.size():
+		game.ferry_contact.stop()
+		game.wave_time = (departure + 2) * 29.0 - .2
+		game._update_moorings(.1)
+		assert(not game.ferry_contact.playing)
+		game._update_moorings(.15)
+		assert(game.ferry_contact.playing)
+		assert(game.ferry_contact.position == Vector3(65.9, -.76, game.FERRY_LANDINGS[departure]))
+		assert(game.ferry_contact.stream.get_length() / game.ferry_contact.pitch_scale < 2.0)
+		game.paused = true
+		game._sync_ferry_engine()
+		assert(not game.ferry_contact.playing)
+		game.paused = false
+		game._update_moorings(0.0)
+		game._update_moorings(.1)
+		assert(not game.ferry_contact.playing)
 		game.wave_time = departure*29.0 + 1.9
 		game._update_moorings(.2)
 		var lamp = game.ferry_boarding_lamps[departure]
