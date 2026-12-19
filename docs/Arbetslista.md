@@ -2157,3 +2157,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Jämför kortare räckvidd på trafikens strålkastare i nattkörning efter solskuggsändringen. Samma rutt, trafik och 18 ljus gav 55,64 ms median med normal räckvidd och 56,54 ms med kortare; GPU-tid och geometri var nästan oförändrade. Standardljuset behålls. [Underlag](test-reviews/night-sun-shadow-range-20261214.md#traffic-headlight-distance-follow-up).
 
 - [x] Lagerprovet renderar varje explicit ljusläge utan att avancera simuleringen. Grafiskt safe-läge och headless godkända. Separate-läge gav AMDGPU context-lost och är inte verifierat stabilt.
+
+- [x] Testverktyget underkänner observerat AMDGPU context-lost även efter lyckade spelkontroller och exit 0. Sparad lagerlogg och 13 verktygstester verifierade. Orsaken till grafikfelet är fortfarande öppen.

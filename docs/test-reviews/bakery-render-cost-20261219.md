@@ -150,3 +150,8 @@ This narrows the symptom to the intervening test section, before later manual pa
 ## Intermediate warehouse lighting states
 
 Rendering immediately after each explicit daylight update, without advancing a simulation frame, eliminated the two texture leak messages in a native safe-thread run. Full loading and delivery assertions passed. The separate-thread run also reached both success messages without texture leak reports, but its log ended with an AMDGPU context-lost diagnostic. That run does not establish stable separate-thread operation. The default remains safe rendering. The guarded change also passed the full headless warehouse scenario through the strict launcher.
+
+
+## Driver-error reporting
+
+The strict scenario launcher now rejects the observed line beginning with `amdgpu:` and reporting `context is lost.`, including output split across reads and a process that exits zero after gameplay success. Replaying the saved warehouse log through the launcher returns 1. All 13 runner unit tests pass, including successful output, Godot errors, driver information that is not an error, timeouts and owned-process cleanup. This improves verification reliability; it does not fix or attribute the GPU context loss. The experimental-rendering README now records the observed instability.

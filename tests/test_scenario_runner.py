@@ -62,6 +62,22 @@ print(app)
         result = self.execute("print('ERROR: failed to load scene')")
         self.assertEqual(result.returncode, 1, result.stdout)
 
+    def test_driver_context_loss_cannot_exit_green(self):
+        result = self.execute("print('Scenario passed.'); print('amdgpu: The CS has cancelled because the context is lost. This context is innocent.')")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Scenario stopped: logged error", result.stdout)
+
+    def test_partial_driver_context_loss_stops_hung_child(self):
+        source = "import sys,time; print('Scenario passed.'); sys.stdout.write('amdgpu: The CS has cancelled because the con'); sys.stdout.flush(); time.sleep(.05); print('text is lost. This context is innocent.'); time.sleep(60)"
+        start = time.monotonic()
+        result = self.execute(source)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertLess(time.monotonic() - start, 3)
+
+    def test_driver_information_is_not_an_error(self):
+        result = self.execute("print('amdgpu: ordinary driver information'); print('Expected diagnostic: amdgpu: context is lost.')")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_partial_colored_assertion_stops_hung_child_and_keeps_trace(self):
         start = time.monotonic()
         result = self.execute("import sys,time; sys.stdout.write('\\x1b[31mSCRIPT ER');sys.stdout.flush();time.sleep(.05);print('ROR: Assertion failed\\x1b[0m');print('at: res://tests/example.gd:17');time.sleep(60)")
