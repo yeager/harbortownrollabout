@@ -1340,8 +1340,8 @@ var mode := "menu":
 		if leaving_play:
 			_stop_entrance_drives()
 			_stop_reverse_warnings()
-		if leaving_play:
 			_stop_transit_voice()
+			_stop_playing_vehicle_audio()
 		if leaving_play and is_instance_valid(tram):
 			tram.stop_rolling_sounds()
 var paused := false:
@@ -1349,6 +1349,7 @@ var paused := false:
 		paused = value
 		transit_voice.stream_paused = value
 		if value:
+			_stop_playing_vehicle_audio()
 			_stop_entrance_drives()
 			_stop_reverse_warnings()
 		if is_instance_valid(phone):
@@ -36302,6 +36303,14 @@ func _toggle_sound() -> void:
 	_update_siren()
 	_refresh_ui()
 
+func _stop_playing_vehicle_audio() -> void:
+	if is_instance_valid(horn):
+		horn.stop()
+	if is_instance_valid(siren_player):
+		siren_player.stop()
+	if is_instance_valid(ambulance):
+		vehicle_audio.stop_driver_motor(ambulance)
+
 func _stop_reverse_warnings() -> void:
 	for warning in reverse_warnings:
 		if is_instance_valid(warning):
@@ -36350,7 +36359,7 @@ func _update_player_reverse_warning(displacement: Vector3, delta: float) -> void
 	_set_reverse_warning(player_reverse_warning, true)
 
 func _vehicle_sound_bus() -> StringName:
-	return &"Traffic and radio" if vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR] else &"Engines"
+	return &"Traffic and radio" if not _siren_path(vehicle_index).is_empty() else &"Engines"
 
 func _update_siren() -> void:
 	if not boating or paused or mode != "playing":
@@ -36363,7 +36372,7 @@ func _update_siren() -> void:
 		loader_hydraulics.stop()
 	if not operating_excavator or mode != "playing" or paused:
 		excavator_hydraulics.stop()
-	if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT] and not boating and not operating_excavator and mode=="playing":
+	if _siren_path(vehicle_index).is_empty() and not boating and not operating_excavator and mode=="playing":
 		siren_player.stop()
 		return
 	if (operating_excavator or boating) and mode == "playing" and not paused:
@@ -36389,8 +36398,7 @@ func _update_siren() -> void:
 		var stream := vehicle_audio.loop(_siren_path(vehicle_index))
 		if siren_player.stream != stream:
 			siren_player.stream = stream
-		if vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR]:
-			siren_player.pitch_scale = 1.0
+		siren_player.pitch_scale = 1.0
 		siren_player.volume_db = -1.0
 		if not siren_player.playing: siren_player.play()
 	else:

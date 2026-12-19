@@ -46,6 +46,16 @@ func check() -> void:
 		game._honk()
 		assert(game.horn.playing and game.horn.stream.resource_path == profile.horn,
 			"The vehicle horn command must play the assigned sound at index " + str(index))
+		if not siren.is_empty():
+			game.siren_player.pitch_scale = .78
+			game._update_siren()
+			assert(game.siren_player.playing and game.siren_player.bus == &"Traffic and radio", profile.variant)
+			assert(game.siren_player.pitch_scale == 1.0 and game.siren_player.stream == preview)
+			game.paused = true
+			assert(not game.horn.playing and not game.siren_player.playing and not player.playing)
+			game.paused = false
+			game._update_siren()
+			assert(game.siren_player.playing and not game.horn.playing)
 		game.horn.stop()
 		assert(player.stream.resource_path.is_empty() or player.stream is AudioStreamWAV)
 		assert(player.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD)
@@ -53,8 +63,12 @@ func check() -> void:
 		assert(audio.MODEL_POWER_KW.has(profile.variant),"Vehicle still uses a generic power rating: " + profile.variant)
 		count+=1
 	assert(road_horns.size() == game.VEHICLE_SCENES_ALL.size() - 2)
+	game.vehicle_index = game.SANDCAT
+	game._update_siren()
+	game._honk()
+	assert(game.siren_player.playing and game.horn.playing)
 	game.mode = "menu"
-	game.siren_player.stop()
+	assert(not game.siren_player.playing and not game.horn.playing)
 	game.sound_on = false
 	for index: int in [game.ELECTRIC_SEDAN, game.PORSJE_917, 0]:
 		game.vehicle_index = index
