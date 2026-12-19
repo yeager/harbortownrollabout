@@ -212,5 +212,31 @@ func check_crash_tow() -> void:
 		printerr("Traffic must continue when the tow truck leaves for the workshop")
 		quit(1)
 		return
+	# Back into approaching traffic, then clip each front corner against
+	# an oncoming car at 60 degrees. Its speed puts the impact over threshold.
+	game.allow_crashes = true
+	game.allow_red_lights = true
+	game.traffic_data.clear()
+	game.traffic_data.append(passing)
+	for side in [0, -1, 1]:
+		car.position = start + Vector3.RIGHT * 10
+		car.rotation.y = -PI * .5
+		var normal := Vector3.BACK if side == 0 else Vector3(side * sqrt(.75), 0, -.5)
+		var corner := Vector3(0, 0, game.player_half_size.y) if side == 0 else Vector3(side * game.player_half_size.x, 0, -game.player_half_size.y)
+		passing.actor.global_position = car.to_global(corner + normal * (passing.length + .01))
+		passing.actor.global_basis = Basis.looking_at(-(car.global_basis * normal))
+		passing.speed = 14.0
+		game.mouse_gas = side != 0
+		game.mouse_brake = side == 0
+		game.speed = -3.0 if side == 0 else 6.0
+		game._drive(1.0 / 60.0)
+		var point := car.to_local(game.bumper_impact.global_position)
+		var expected := Vector3(0, .55, game.rear_reach) if side == 0 else Vector3(side * game.player_half_size.x, .55, 0)
+		if not game.bumper_impact.playing or point.distance_to(expected) > .001:
+			printerr("Incorrect impact audio at ", point, " expected ", expected, " other speed ", passing.speed)
+			quit(1)
+			return
+		game._reset_crash_tow()
+	print("Rear and both oblique traffic impact sounds passed.")
 	print("Both tow approaches, traffic queue, spoken call, saved pickup, and workshop repair passed.")
 	game._finish_quit(false)
