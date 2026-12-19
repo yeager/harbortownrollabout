@@ -1525,6 +1525,7 @@ var boat_cab_view := false
 var launch_helm_angle := 0.0
 var launch_propeller_thrust := 0.0
 var hull_wave := AudioStreamPlayer3D.new()
+var hull_contact := AudioStreamPlayer3D.new()
 var launch_shift := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
 const LAUNCH_BERTH := Vector3(79,-.94,46)
@@ -3244,8 +3245,15 @@ func _drive_launch(delta: float) -> void:
 		var straight := launch.position + Vector3.FORWARD.rotated(Vector3.UP, previous_yaw) * launch_speed * delta
 		bounded.x = clampf(straight.x, west_limit, LAUNCH_CHANNEL.end.x)
 		bounded.z = clampf(straight.z, north_limit, LAUNCH_CHANNEL.end.y)
-		if _launch_obstacle_overlap(bounded, previous_yaw) > overlap_before + .0001 \
-				or absf(straight.x - bounded.x) + absf(straight.z - bounded.z) > .0001:
+		var hit_hull := _launch_obstacle_overlap(bounded, previous_yaw) > overlap_before + .0001
+		if hit_hull and absf(launch_speed) >= .65 and not hull_contact.playing:
+			var bow := POLICE_HULL_BOW_Z if police_boating else -2.50
+			var stern := POLICE_HULL_STERN_Z if police_boating else 2.12
+			hull_contact.global_position = launch.to_global(Vector3(0, .22, bow if launch_speed > 0 else stern))
+			hull_contact.pitch_scale = 1.12 if police_boating else 1.38
+			hull_contact.volume_db = lerpf(-19, -7, smoothstep(.65, 6.0, absf(launch_speed)))
+			hull_contact.play()
+		if hit_hull or absf(straight.x - bounded.x) + absf(straight.z - bounded.z) > .0001:
 			bounded.x = launch.position.x
 			bounded.z = launch.position.z
 			launch_speed = 0.0
@@ -11187,6 +11195,7 @@ func _select_police_boat(active: bool) -> void:
 	if active == police_boating:
 		return
 	police_boating = active
+	hull_contact.stop()
 	launch_shift.stop()
 	_set_launch_thrust(0.0)
 	launch_wash.stream = vehicle_audio.loop("res://audio/police_boat_wash.wav" if active else "res://audio/motorboat_wash.wav")
@@ -12172,6 +12181,11 @@ func _build_marina(rail_metal: Material) -> void:
 	launch_shift.unit_size = 5.0
 	launch_shift.max_distance = 24.0
 	add_child(launch_shift)
+	hull_contact.stream = preload("res://audio/ferry_contact.wav")
+	hull_contact.bus = &"Traffic and radio"
+	hull_contact.unit_size = 7.0
+	hull_contact.max_distance = 36.0
+	add_child(hull_contact)
 	hull_wave.stream = vehicle_audio.loop("res://audio/hull_wave.wav")
 	hull_wave.bus = &"Traffic and radio"
 	hull_wave.unit_size = 6.0
@@ -36291,6 +36305,7 @@ func _update_siren() -> void:
 	if not boating or paused or mode != "playing":
 		launch_wash.stop()
 		launch_shift.stop()
+		hull_contact.stop()
 		hull_wave.stop()
 	if not _loader_bucket_available() and not (_dumper_controls() and dumper_vehicle.tipping):
 		loader_hydraulics.stop()

@@ -70,6 +70,22 @@ func verify() -> void:
 				var projection := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
 				var footprint: Rect2 = game._launch_footprint(game.launch.position, angle)
 				assert(footprint.grow(.001).encloses(projection))
+		var original: Vector3 = game.launch.position
+		game.launch.position = Vector3(58.5, -.94, 88)
+		for approach in [2.0, -1.5]:
+			var half_length: float = game.POLICE_BOAT_HALF_LENGTH if police else 2.7
+			var z := 88.0 - signf(approach) * (half_length + .505)
+			game.bridge_pier_footprints.append(Rect2(58, z - .5, 1, 1))
+			game.launch_speed = approach
+			game._drive_launch(1.0 / 60)
+			assert(game.launch_speed == 0 and game.hull_contact.playing)
+			assert(game.launch.to_local(game.hull_contact.global_position).z * approach < 0)
+			game.hull_contact.stop()
+			game.launch_speed = .55 * signf(approach)
+			game._drive_launch(1.0 / 60)
+			assert(game.launch_speed == 0 and not game.hull_contact.playing)
+			game.bridge_pier_footprints.pop_back()
+		game.launch.position = original
 		var strengths: Array[float] = []
 		for speed: float in launch_speeds:
 			wakes.clear()
