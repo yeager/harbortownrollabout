@@ -26,6 +26,18 @@ func run() -> void:
 	game.walker.position = Vector3(54, 0, -24)
 	game._process(.016)
 	game._update_quay_water(1, false)
+	game.last_night = 0
+	game.weather.intensity.x = 0
+	game._update_quay_water(45, false)
+	var gull: AudioStreamPlayer3D = game.quay_gull
+	assert(gull.playing and gull.stream in game.GULL_CALLS)
+	assert(game.CANAL_BOUNDS.has_point(Vector2(gull.position.x, gull.position.z)))
+	var call := gull.stream
+	assert(game.gull_delay >= 19 and game.gull_delay <= 42)
+	game._update_quay_water(10, false)
+	assert(gull.stream == call)
+	game._update_quay_water(45, false)
+	assert(gull.stream != call)
 	var nearby := water.volume_db
 	valid = valid and nearby > cabin and water.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD
 	if "--save-preview" in OS.get_cmdline_user_args():
@@ -37,6 +49,19 @@ func run() -> void:
 		var frames := capture.get_buffer(capture.get_frames_available())
 		valid = valid and not frames.is_empty() and preload("res://tests/audio_preview.gd").save(frames, "user://quay.wav") == OK
 		AudioServer.remove_bus_effect(0, slot)
+	for state in ["night", "rain", "indoors", "tram", "pause"]:
+		game.last_night = 1 if state == "night" else 0
+		game.weather.intensity.x = .8 if state == "rain" else 0
+		game.tram_mode = 1 if state == "tram" else 0
+		game.paused = state == "pause"
+		game._update_quay_water(45, state == "indoors")
+		assert(not gull.playing)
+		game.last_night = 0
+		game.weather.intensity.x = 0
+		game.tram_mode = 0
+		game.paused = false
+		game._update_quay_water(45, false)
+		assert(gull.playing)
 	game.walker.position.x = 45
 	game._update_quay_water(1, false)
 	print("Water gain on foot ", nearby, " cabin ", cabin, " inland ", water.volume_db)
@@ -44,6 +69,10 @@ func run() -> void:
 	game.walker.position.x = 30
 	game._update_quay_water(1, false)
 	valid = valid and not water.playing
+	assert(not gull.playing)
+	game.walker.position = Vector3(47, 0, 90)
+	game._update_quay_water(45, false)
+	assert(gull.playing and game.SOUTH_BASIN.has_point(Vector2(gull.position.x, gull.position.z)))
 	for point in [Vector3(47,0,90), Vector3(88,0,-18)]:
 		game.walker.position = point
 		game._update_quay_water(1, false)

@@ -228,6 +228,9 @@ var lamp_glass: StandardMaterial3D
 var broken_lamp_glass: StandardMaterial3D
 var quay_lamp_positions: Dictionary[Light3D, Vector3] = {}
 var quay_water: AudioStreamPlayer
+var quay_gull: AudioStreamPlayer3D
+var gull_delay := 9.0
+const GULL_CALLS := [preload("res://audio/quay_gull_0.wav"), preload("res://audio/quay_gull_1.wav")]
 var weather := preload("res://scripts/city_weather.gd").new()
 var previous_season := 0
 var greeting_timer := 0.0
@@ -5545,18 +5548,27 @@ func _update_tree_audio(delta: float, sheltered: bool) -> void:
 	songbird.pitch_scale = bird_rng.randf_range(.91, 1.08)
 	songbird.play()
 
+func _quiet_quay() -> void:
+	if is_instance_valid(quay_water) and quay_water.playing:
+		quay_water.stop()
+	if is_instance_valid(quay_gull) and quay_gull.playing:
+		quay_gull.stop()
+	gull_delay = 9.0
+
 func _update_quay_water(delta: float, indoors: bool) -> void:
 	if mode != "playing" or paused or indoors or tram_mode != 0:
-		if is_instance_valid(quay_water) and quay_water.playing:
-			quay_water.stop()
+		_quiet_quay()
 		return
 	var actor := _player_actor().global_position
 	var point := Vector2(actor.x, actor.z)
-	var distance := minf(point.distance_to(point.clamp(CANAL_BOUNDS.position, CANAL_BOUNDS.end)),
-		point.distance_to(point.clamp(SOUTH_BASIN.position, SOUTH_BASIN.end)))
+	var basin := CANAL_BOUNDS
+	var distance := point.distance_to(point.clamp(basin.position, basin.end))
+	var south_distance := point.distance_to(point.clamp(SOUTH_BASIN.position, SOUTH_BASIN.end))
+	if south_distance < distance:
+		basin = SOUTH_BASIN
+		distance = south_distance
 	if distance >= 15.0:
-		if is_instance_valid(quay_water) and quay_water.playing:
-			quay_water.stop()
+		_quiet_quay()
 		return
 	if not is_instance_valid(quay_water):
 		quay_water = AudioStreamPlayer.new()
@@ -5571,6 +5583,29 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 	var gain := -21.0 if outside else -32.0
 	gain -= 38.0 * smoothstep(1.0, 15.0, distance)
 	quay_water.volume_db = move_toward(quay_water.volume_db, gain, 68.0 * delta)
+	if last_night >= .45 or weather.intensity.x > .55:
+		if is_instance_valid(quay_gull) and quay_gull.playing:
+			quay_gull.stop()
+		gull_delay = 9.0
+		return
+	gull_delay -= delta
+	if gull_delay > 0.0:
+		return
+	if not is_instance_valid(quay_gull):
+		quay_gull = AudioStreamPlayer3D.new()
+		quay_gull.bus = &"Traffic and radio"
+		quay_gull.unit_size = 8.0
+		quay_gull.max_distance = 36.0
+		add_child(quay_gull)
+	var offset := Vector2.from_angle(bird_rng.randf_range(0, TAU)) * 10.0
+	var water := basin.grow(-3.0)
+	var source := (point + offset).clamp(water.position, water.end)
+	quay_gull.global_position = Vector3(source.x, 6.0, source.y)
+	quay_gull.stream = GULL_CALLS[1 if quay_gull.stream == GULL_CALLS[0] else 0]
+	quay_gull.volume_db = -23.0 if outside else -34.0
+	quay_gull.pitch_scale = bird_rng.randf_range(.9, 1.07)
+	quay_gull.play()
+	gull_delay = bird_rng.randf_range(19.0, 42.0)
 
 func _player_actor() -> Node3D:
 	if harvest_landmark.driving: return harvest_landmark.combine
