@@ -22739,8 +22739,6 @@ func _build_lost_umbrella() -> void:
 	umbrella.add_child(umbrella_sound)
 	umbrella.add_child(canopy)
 	canopy.position.y = 1.16
-	var fabric := _material(Color("#af2848"),.7)
-	fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var rib_finish := _material(Color("#6c2637"), .62)
 	var hardware := _material(Color("#858c91"), .34)
 	_tube_between(canopy, Vector3.DOWN * .26, Vector3.DOWN * .20, .027, hardware)
@@ -22757,35 +22755,16 @@ func _build_lost_umbrella() -> void:
 	_make_box("Strap overlap", Vector3(.015, .032, .044),
 		Vector3(.061, 0, 0), Color("#922640"), false, umbrella_strap)
 	_tube_between(umbrella_strap, Vector3.RIGHT * .068, Vector3.RIGHT * .073, .008, hardware)
-	var cloth := SurfaceTool.new()
-	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
-	cloth.set_material(fabric)
 	for i in 8:
 		var a := Vector3.RIGHT.rotated(Vector3.UP,i*TAU/8)
-		var b := Vector3.RIGHT.rotated(Vector3.UP,(i+1)*TAU/8)
-		for strip in 6:
-			var start := strip / 6.0
-			var end := (strip + 1) / 6.0
-			var near_edge := a.lerp(b, start)
-			var far_edge := a.lerp(b, end)
-			var inner_start := near_edge * .45 + Vector3.UP * (-.10 + .023 * sin(PI * start))
-			var inner_end := far_edge * .45 + Vector3.UP * (-.10 + .023 * sin(PI * end))
-			var hem_start := near_edge * .64 + Vector3.UP * (-.28 + .026 * sin(PI * start))
-			var hem_end := far_edge * .64 + Vector3.UP * (-.28 + .026 * sin(PI * end))
-			for vertex in [Vector3.ZERO, inner_start, inner_end, inner_start, hem_start, hem_end, inner_start, hem_end, inner_end]:
-				cloth.add_vertex(vertex)
-		var elbow := a * .45 + Vector3.DOWN * .11
+		var elbow := a * .45 + Vector3.DOWN * .115
 		var tip := a * .64 + Vector3.DOWN * .28
 		_tube_between(canopy, Vector3.DOWN * .012, elbow, .007, rib_finish)
-		_tube_between(canopy, elbow, tip, .008, rib_finish)
+		# Seat the rib inside the ferrule below the seam.
+		_tube_between(canopy, elbow, tip - a * .016, .008, rib_finish)
 		_tube_between(canopy, Vector3.DOWN * .23, a * .31 + Vector3.DOWN * .079, .006, hardware)
 		_tube_between(canopy, tip - a * .023, tip + a * .016, .011, hardware)
-	cloth.index()
-	cloth.generate_normals()
-	var panels := MeshInstance3D.new()
-	panels.name = "Umbrella fabric panels"
-	panels.mesh = cloth.commit()
-	canopy.add_child(panels)
+	canopy.add_child(preload("res://environment/umbrella_canopy.glb").instantiate())
 
 func _place_umbrella() -> void:
 	if not umbrella.is_inside_tree(): return
