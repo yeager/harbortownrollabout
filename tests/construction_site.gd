@@ -280,8 +280,8 @@ func verify() -> void:
 	site._update_delivery(0.0)
 	game.walker.show()
 	game.walker.global_position = approach
-	var listener_before: Vector3 = game.listener.global_position
-	game.listener.global_position = approach
+	var listener_before: Vector3 = game.listener.position
+	game.listener.global_position = site.mixer.global_position + Vector3.UP * 2.0
 	site._process(1.0)
 	var motor: AudioStreamPlayer3D = site.mixer.get_meta("special_motor_player")
 	assert(motor.playing and motor.get_parent() == site.mixer)
@@ -293,6 +293,8 @@ func verify() -> void:
 	game.walker.global_position = site.to_global(Vector3(-18,-.02,3.7))
 	site._process(1.0)
 	assert(not motor.playing)
+	assert(site.drum_sound.playing and not site.pour_sound.playing)
+	var waiting_pitch: float = site.drum_sound.pitch_scale
 	if not is_equal_approx(site.cycle_time, 3.0) or site.reverse_warning.playing:
 		printerr("Mixer moved or kept beeping while the player blocked its route")
 		quit(1)
@@ -300,7 +302,6 @@ func verify() -> void:
 	game.walker.global_position = approach
 	site._process(1.0)
 	assert(motor.playing)
-	game.listener.global_position = listener_before
 	if not is_equal_approx(site.cycle_time, 4.0) or not site.reverse_warning.playing:
 		printerr("Mixer did not resume backing with its warning after the player moved")
 		quit(1)
@@ -336,6 +337,7 @@ func verify() -> void:
 	game.walker.show()
 	game.walker.global_position = site.to_global(Vector3(-18,.20,10.7))
 	site._process(2.0)
+	assert(not site.pour_sound.playing)
 	if not is_equal_approx(site.cycle_time, 8.0) or site.mixer.stream.visible:
 		printerr("Mixer opened its chute over the player")
 		quit(1)
@@ -348,7 +350,10 @@ func verify() -> void:
 		quit(1)
 		return
 	game.paused = false
+	game.listener.global_position = site.mixer.global_position + Vector3.UP * 2.0
 	site._process(2.0)
+	assert(site.pour_sound.playing and site.drum_sound.pitch_scale > waiting_pitch)
+	assert(site.pour_sound.global_position.is_equal_approx(site.mixer.falling_concrete.global_position))
 	if not is_equal_approx(site.cycle_time, 10.0) or not site.mixer.stream.visible:
 		printerr("Mixer did not start pouring once clear")
 		quit(1)
@@ -359,6 +364,7 @@ func verify() -> void:
 	game.walker.global_position = game.ambulance.global_position
 	game.paused = true
 	site._process(2.0)
+	assert(not site.drum_sound.playing and not site.pour_sound.playing)
 	if not is_equal_approx(site.cycle_time, 15.0) or not site.wet_slab.global_transform.is_equal_approx(partial_pour):
 		printerr("A paused concrete delivery changed the partially poured foundation")
 		quit(1)
@@ -366,6 +372,7 @@ func verify() -> void:
 	game.walker.global_position = approach
 	game.paused = false
 	site._process(3.0)
+	assert(site.drum_sound.playing and site.pour_sound.playing)
 	if not is_equal_approx(site.cycle_time, 18.0) or not site.mixer.stream.visible \
 			or not site.mixer.global_position.is_equal_approx(delivery_position) \
 			or site.wet_slab.global_basis.x.length() <= partial_pour.basis.x.length():
@@ -379,6 +386,7 @@ func verify() -> void:
 		quit(1)
 		return
 	site._process(.2)
+	assert(not site.pour_sound.playing and is_equal_approx(site.drum_sound.pitch_scale, waiting_pitch))
 	if not site.pour_complete.playing or site.mixer.stream.visible \
 			or site.pour_complete.get_parent() != site.mixer \
 			or site.pour_complete.global_position.distance_to(game.walker.global_position) >= site.pour_complete.max_distance:
@@ -391,6 +399,10 @@ func verify() -> void:
 		printerr("The completion signal repeated after the pour")
 		quit(1)
 		return
+	game.listener.global_position = site.mixer.global_position + Vector3.RIGHT * 40.0
+	site._process(.01)
+	assert(not site.drum_sound.playing and not site.pour_sound.playing)
+	game.listener.position = listener_before
 	game.walker.position = approach
 	var parked: Node3D = game.parked_cars[game.BULLDOZER]
 	var parked_size: Vector2 = game.parked_sizes[game.BULLDOZER]

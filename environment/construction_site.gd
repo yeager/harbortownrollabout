@@ -26,6 +26,8 @@ var reverse_warning: AudioStreamPlayer3D
 var wet_slab: MeshInstance3D
 var supplied_concrete_kg := 0.0
 var worker_reflector: ShaderMaterial
+var drum_sound := AudioStreamPlayer3D.new()
+var pour_sound := AudioStreamPlayer3D.new()
 var pour_complete := AudioStreamPlayer3D.new()
 var cycle_time := 9.0
 var mixer_bounds_index: int
@@ -98,6 +100,14 @@ func build(town: Node3D, road_edge_z: float) -> void:
 	pour_complete.max_distance = 18.0
 	pour_complete.volume_db = -12.0
 	mixer.add_child(pour_complete)
+	for sound in [drum_sound, pour_sound]:
+		sound.bus = &"Engines"
+		sound.unit_size = 4.0
+		sound.max_distance = 24.0
+	drum_sound.volume_db = -19.0
+	pour_sound.volume_db = -16.0
+	mixer.drum.add_child(drum_sound)
+	mixer.add_child(pour_sound)
 	mixer_bounds_index = city.building_bounds.size()
 	city.building_bounds.append(AABB())
 	_update_delivery(0)
@@ -155,6 +165,9 @@ func update_pump(delta: float, hose_outlet: Vector3, ready: bool) -> bool:
 
 func _process(delta: float) -> void:
 	if city.mode != "playing" or city.paused:
+		drum_sound.stop()
+		pour_sound.stop()
+		pour_complete.stop()
 		city.vehicle_audio.site_motor(city, mixer, city.vehicle_audio.mixer_profile, 0.0, delta)
 		city._set_reverse_warning(reverse_warning, false)
 		return
@@ -205,8 +218,25 @@ func _update_delivery(delta: float) -> void:
 	var discharging := cycle_time >= 10.0 and cycle_time < POUR_END
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y
 	mixer.update_mixer(delta, _chute_opening(cycle_time), discharging, travel, surface_y)
+	if delta > 0.0:
+		drum_sound.pitch_scale = 1.28 if discharging else .84
+		_work_loop(drum_sound, "res://audio/mixer_drum.wav")
+		if discharging:
+			pour_sound.position = mixer.falling_concrete.position
+			_work_loop(pour_sound, "res://audio/concrete_flow.wav")
+		elif pour_sound.playing:
+			pour_sound.stop()
 	city.replace_building_bound(mixer_bounds_index, _mixer_bounds(cycle_time))
 	_update_foundation_fill()
+
+func _work_loop(sound: AudioStreamPlayer3D, path: String) -> void:
+	if sound.global_position.distance_squared_to(city.listener.global_position) > sound.max_distance ** 2:
+		if sound.playing:
+			sound.stop()
+	elif not sound.playing:
+		if not sound.stream:
+			sound.stream = city.vehicle_audio.loop(path)
+		sound.play()
 
 func set_foundation_supply(kg: float) -> void:
 	if not is_equal_approx(supplied_concrete_kg, kg):

@@ -28,6 +28,7 @@
 - [x] Vägfräsens tippbil och vält har rumsliga motorljud som följer körsträckan. road_milling_resume och special_vehicle_audio godkända i Godot NG med kontroll av utkörning, vältens båda riktningar, paus och stopp.
 - [x] Vägfräsens vält har backvarning baktill enbart under återfärd. road_milling_resume verifierade riktning, paus, hinder, återstart och stopp. reverse_warning godkänt för 27 körbara fordon i Godot NG.
 - [x] Byggplatsens betongbil och betongstationens två hjullastare använder rumsliga motorljud under körning. construction_site och concrete_plant godkända i Godot NG med kontroll av motorval, stopp och återstart.
+- [x] Byggarbetsplatsens betongbil har trumljud även vid väntan och gjutljud från rännan. Godot NG verifierade väntan, tömning, paus, återstart och avstånd i construction_site samt leveransen i concrete_plant.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
