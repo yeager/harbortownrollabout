@@ -106,14 +106,14 @@ def slab(name,points,thickness,finish,parent,bevel=.007):
                 [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],finish,parent,min(bevel,thickness*.20))
 
 
-def cylinder(name,a,b,radius,finish,parent,segments=16):
+def cylinder(name,a,b,radius,finish,parent,segments=16,cap_start=True):
     a,b=Vector(a),Vector(b);axis=(b-a).normalized()
     u=axis.cross(Vector((0,0,1)))
     if u.length<.01:u=axis.cross(Vector((0,1,0)))
     u.normalize();v=axis.cross(u)
     verts=[tuple(center+radius*(u*math.cos(i*math.tau/segments)+v*math.sin(i*math.tau/segments)))
            for center in [a,b] for i in range(segments)]
-    faces=[tuple(reversed(range(segments))),tuple(range(segments,segments*2))]
+    faces=([tuple(reversed(range(segments)))] if cap_start else [])+[tuple(range(segments,segments*2))]
     faces += [(i,(i+1)%segments,(i+1)%segments+segments,i+segments) for i in range(segments)]
     return mesh(name,verts,faces,finish,parent)
 
@@ -371,7 +371,7 @@ def wheel(parent,p):
         for i in range(10):
             angle=i*math.tau/10
             cylinder('Hub_fastener',(side*.326,.215*math.sin(angle),.215*math.cos(angle)),
-                     (side*.360,.215*math.sin(angle),.215*math.cos(angle)),.021,p['metal'],root,8)
+                     (side*.360,.215*math.sin(angle),.215*math.cos(angle)),.021,p['metal'],root,8,cap_start=False)
     return root
 
 
