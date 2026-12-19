@@ -3069,6 +3069,10 @@ func _stop_transit_voice() -> void:
 	transit_voice.stop()
 
 func _update_transit_voice() -> void:
+	if mode != "playing":
+		if transit_voice.playing or announced_stop >= 0:
+			_stop_transit_voice()
+		return
 	if paused:
 		return
 	var on_bus := vehicle_index == BUS and not free_drive and not walker.visible and not boating and not ferry_passenger and not operating_excavator

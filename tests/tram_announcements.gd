@@ -49,6 +49,7 @@ func check() -> void:
 	game._update_transit_voice()
 	assert(voice.playing)
 	game.mode = "menu"
-	assert(not voice.playing)
+	game._update_transit_voice()
+	assert(not voice.playing and game.announced_stop == -1)
 	print("Tram announcements passed all stops, locales, pause, replay prevention and exit")
 	game._finish_quit(false)
