@@ -2163,3 +2163,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Prova sammanslagen parkerad taxigeometri lokalt. 249 delobjekt blev 20 materialytor. Körningarnas medianer var 6003 respektive 5808 ritkommandon, medan medianen för skillnaden per bild var 44,5. Geometrin ökade. Båda 120-bildsrutterna tappade fokus, så prestandavinst är inte verifierad. Ingen spelstandard ändrad.
 
 - [x] Testverktyget fångar Godots kraschrapport även när en omgivande process returnerar 0. Sparad Wayland-krasch underkändes och alla 16 verktygstester passerade på nya utvecklingsdatorn. Motorfelet är fortfarande öppet.
+
+- [x] Fyra fokuserade X11-körningar jämför parkerad taxibatch på nya datorn. Kontrollernas medianmedel 22,715 ms och kandidatens 22,565 ms; skillnaden är mindre än kontrollvariationen. Ingen säker prestandavinst och ingen spelstandard ändrad. Underlag i docs/test-reviews/focused-taxi-batch-20261219.md.
