@@ -90,8 +90,10 @@ def instrument_dial(name, x, z, radius, face, bezel, markings, parent, ticks):
     for index in range(segments):
         angle = index * math.tau / segments
         dx, dz = math.sin(angle), math.cos(angle)
-        ring_vertices.extend((Vector((x + dx * radius, -.677, z + dz * radius)),
-                              Vector((x + dx * (radius + .006), -.677, z + dz * (radius + .006)))))
+        # Keep the bezel and markings within the asset QA contact tolerance of
+        # the face, while leaving more than 1 mm between parallel surfaces.
+        ring_vertices.extend((Vector((x + dx * radius, -.6698, z + dz * radius)),
+                              Vector((x + dx * (radius + .006), -.6698, z + dz * (radius + .006)))))
         plate_vertices.append(Vector((x + dx * radius, -.668, z + dz * radius)))
     ring_faces = []
     plate_faces = []
@@ -108,8 +110,8 @@ def instrument_dial(name, x, z, radius, face, bezel, markings, parent, ticks):
         inner = radius * (.77 if ticks > 6 and index % 3 == 0 else .84)
         outer = radius * .94
         half_width = .0013 if ticks > 6 else .0007
-        start = Vector((x + math.sin(angle) * inner, -.662, z + math.cos(angle) * inner))
-        end = Vector((x + math.sin(angle) * outer, -.662, z + math.cos(angle) * outer))
+        start = Vector((x + math.sin(angle) * inner, -.6661, z + math.cos(angle) * inner))
+        end = Vector((x + math.sin(angle) * outer, -.6661, z + math.cos(angle) * outer))
         tangent = Vector((math.cos(angle), 0, -math.sin(angle))) * half_width
         first = len(vertices)
         vertices.extend((start - tangent, end - tangent, end + tangent, start + tangent))
@@ -196,7 +198,7 @@ def build():
     red = v.material("Sandcat_red_lens", (.55, .013, .018), .03, .27)
     olive = v.material("Sandcat_jerrycan", (.12, .16, .055), .12, .59)
     root = empty("Foord_Sandcat_development")
-    root["development_status"] = "Reference study; not approved as a playable vehicle"
+    root["development_status"] = "Playable development vehicle; final model quality under review"
     root["dimension_status"] = "Provisional photograph estimates, early Swedish F-450 variant"
     body = empty("Body", parent=root)
     for x in (-.48, .48):
@@ -223,7 +225,19 @@ def build():
             parts.append(v.cylinder("Hub",center+Vector((side*.17,0,0)),.15,.06,trim,root=pivot))
             for i in range(10):
                 a=i*math.tau/10
-                parts.append(v.cylinder("Wheel_bolt",center+Vector((side*.177,math.sin(a)*.23,math.cos(a)*.23)),.024,.028,metal,vertices=8,root=pivot))
+                bolt = v.cylinder("Wheel_bolt",center+Vector((side*.177,math.sin(a)*.23,math.cos(a)*.23)),.024,.028,metal,vertices=8,root=pivot)
+                # The inboard end face is covered by the rim, so discard it.
+                bm = bmesh.new()
+                bm.from_mesh(bolt.data)
+                bm.normal_update()
+                hidden_caps = [face for face in bm.faces if len(face.verts) == 8 and face.normal.z * -side > .99]
+                if len(hidden_caps) != 1:
+                    raise RuntimeError(f"Expected one inboard wheel-bolt cap, got {len(hidden_caps)}")
+                bmesh.ops.delete(bm, geom=hidden_caps, context='FACES_ONLY')
+                bm.to_mesh(bolt.data)
+                bm.free()
+                bolt.data.update()
+                parts.append(bolt)
             join_parts(parts,pivot.name+"_mesh")
     # Lower body uses open wheel wells, rather than a solid box through the tires.
     box("Cab_floor", (0,.56,.91),(1.85,3.55,.18),trim,body)
@@ -413,7 +427,7 @@ def build():
     bpy.context.preferences.filepaths.save_version=0
     source=ROOT/"source_blender/sandcat.blend";source.parent.mkdir(exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(source))
-    # Export remains a development asset until the review and runtime gates pass.
+    # Export remains a development asset until final model review passes.
     args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     if "--qa-scripts" in args:
         qa_path=Path(args[args.index("--qa-scripts")+1])
@@ -424,7 +438,7 @@ def build():
         v.export_vehicle(root,"sandcat.glb")
     else:
         print("SOURCE_ONLY: review with blender-asset-qa; pass -- --qa-scripts <skill/scripts> to gate export")
-    print("SANDCAT_REFERENCE_STUDY",len(root.children_recursive),source)
+    print("SANDCAT_PLAYABLE_DEVELOPMENT",len(root.children_recursive),source)
 
 
 if __name__=="__main__": build()
