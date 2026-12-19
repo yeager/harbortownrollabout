@@ -130,7 +130,12 @@ func verify() -> void:
 	if crane.attached:
 		fail("The hook picked up the beam from too high")
 		return
-	hold(game,&"ui_down",105)
+	assert(not crane.coupling)
+	hold(game,&"ui_down",40)
+	assert(crane.winch.playing and crane.winch.get_parent() == crane.turret)
+	var empty_pitch: float = crane.winch.pitch_scale
+	hold(game,&"ui_down",65)
+	assert(not crane.winch.playing)
 	if not hoist_lines_follow(crane):
 		fail("The two hoist lines detached from their reeving points")
 		return
@@ -138,22 +143,35 @@ func verify() -> void:
 	if not crane.attached:
 		fail("The lowered hook did not latch onto the beam")
 		return
+	assert(crane.coupling.playing and crane.coupling.get_parent() == crane.hook)
+	var latch_pitch: float = crane.coupling.pitch_scale
 	var initial_angle: float = crane.swing
 	hold(game,&"ui_right",12)
 	if not is_equal_approx(crane.swing,initial_angle):
 		fail("The crane swung an unraised load")
 		return
-	hold(game,&"ui_up",100)
+	assert(not crane.hydraulics)
+	hold(game,&"ui_up",50)
+	assert(crane.winch.playing and crane.winch.pitch_scale < empty_pitch)
+	game.paused = true
+	game.vehicle_audio.update(game, .01)
+	assert(not crane.winch.playing and not crane.coupling.playing)
+	game.paused = false
+	hold(game,&"ui_up",50)
+	assert(crane.winch.playing)
 	if not hoist_lines_follow(crane):
 		fail("The two hoist lines detached from their reeving points")
 		return
 	game.phone.toggle()
+	game.vehicle_audio.update(game, .01)
+	assert(not crane.winch.playing)
 	hold(game,&"ui_right",12)
 	game.phone.toggle()
 	if not is_equal_approx(crane.swing,initial_angle):
 		fail("The crane responded with the phone open")
 		return
 	hold(game,&"ui_right",221)
+	assert(crane.hydraulics.playing and not crane.winch.playing)
 	if not hoist_lines_follow(crane):
 		fail("The two hoist lines detached from their reeving points")
 		return
@@ -183,6 +201,7 @@ func verify() -> void:
 	hold(game,&"ui_down",160)
 	game._help_at_target()
 	game._help_at_target()
+	assert(crane.coupling.playing and crane.coupling.pitch_scale < latch_pitch)
 	if crane.attached or not crane.delivered or game.wallet != before+15 \
 			or game.phone.delivery_receipts.count(crane.HINT_DONE) != 1:
 		fail("Dropping the beam did not award once")
@@ -195,6 +214,7 @@ func verify() -> void:
 			fail("A carrier tyre moved during the lift")
 			return
 	game._change_seat()
+	assert(not crane.coupling.playing and not crane.hydraulics.playing)
 	game.queue_free()
 	await process_frame
 	game = preload("res://main.tscn").instantiate()

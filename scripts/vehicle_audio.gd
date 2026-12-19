@@ -424,6 +424,8 @@ func play_service(city: Node3D, tyres: bool) -> void:
 
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
+	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
+		city.mobile_crane.stop_sounds()
 	if not playing and service_tool and service_tool.playing:
 		service_tool.stop()
 	var player := city.ambulance as Node3D

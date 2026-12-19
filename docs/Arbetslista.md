@@ -31,6 +31,7 @@
 - [x] Byggarbetsplatsens betongbil har trumljud även vid väntan och gjutljud från rännan. Godot NG verifierade väntan, tömning, paus, återstart och avstånd i construction_site samt leveransen i concrete_plant.
 - [x] Butiker dämpar även sopborstar, truckhydraulik, betongtrumma och gjutränna. Arbetsfordonens motorer får aktuell dämpning i samma ljuduppdatering. Godot NG verifierade butikens övergång på 12 dB för sopmaskinen i vehicle_audio samt byggarbetsplats, lager och sopning.
 - [x] Syrsor hörs nära marken vid träd under torra sommarkvällar och nätter. tree_audio i Godot NG verifierade växling till fågelsång, regn, vinter, paus och skydd.
+- [x] Mobilkranens vinsch och svänghydraulik följer rörelse och last. Kroken hörs vid koppling och lossning. mobile_crane och special_vehicle_audio godkända i Godot NG med spärrad sväng, paus, telefon och sparad leverans.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

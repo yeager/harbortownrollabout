@@ -28,6 +28,9 @@ var boom_tip := Marker3D.new()
 var hoist_falls: Array[MeshInstance3D] = []
 var beam_load: Node3D
 var slings: Array[MeshInstance3D] = []
+var winch: AudioStreamPlayer3D
+var hydraulics: AudioStreamPlayer3D
+var coupling: AudioStreamPlayer3D
 var working := false
 var cab_view := false
 var attached := false
@@ -924,9 +927,11 @@ func action() -> void:
 		return
 	if not attached and absf(swing-PICKUP_ANGLE) < .053:
 		attached = true
+		_contact(1.05)
 	elif attached and absf(swing-DROP_ANGLE) < .053:
 		attached = false
 		delivered = true
+		_contact(.75)
 		city._reward_delivery(15)
 		city.phone.record_delivery(HINT_DONE,"Mobile crane")
 		city.phone.receive(HINT_DONE)
@@ -936,6 +941,8 @@ func action() -> void:
 func move(control: Vector2, delta: float) -> void:
 	if delivered:
 		return
+	var previous_height := hook_height
+	var previous_angle := swing
 	var angle := clampf(swing+clampf(control.x,-1,1)*delta*.52,-1.13,1.13)
 	if not attached or hook_height >= 2.5:
 		swing = angle
@@ -943,6 +950,49 @@ func move(control: Vector2, delta: float) -> void:
 	var lower_limit := 2.5 if attached and not over_pad else CRADLE_HEIGHT
 	hook_height = clampf(hook_height-clampf(control.y,-1,1)*delta*1.65,lower_limit,6.6)
 	_pose()
+	if not is_equal_approx(previous_height, hook_height):
+		if not winch:
+			winch = _sound(turret, "Hoist", city.vehicle_audio.loop("res://audio/recovery_winch.wav"))
+		winch.pitch_scale = (.86 if attached else 1.05) * (.9 if hook_height < previous_height else 1.0)
+		winch.volume_db = -14.0 if attached else -18.0
+		if not winch.playing:
+			winch.play()
+	elif winch and winch.playing:
+		winch.stop()
+	if not is_equal_approx(previous_angle, swing):
+		if not hydraulics:
+			hydraulics = _sound(turret, "Slew", city.vehicle_audio.loop("res://audio/excavator_hydraulics.wav"))
+		hydraulics.pitch_scale = .82 if attached else .96
+		if not hydraulics.playing:
+			hydraulics.play()
+	elif hydraulics and hydraulics.playing:
+		hydraulics.stop()
+
+func _sound(parent: Node3D, label: String, sample: AudioStream) -> AudioStreamPlayer3D:
+	var source := AudioStreamPlayer3D.new()
+	source.name = label
+	source.bus = &"Engines"
+	source.stream = sample
+	source.volume_db = -17.0
+	source.unit_size = 6.0
+	source.max_distance = 32.0
+	parent.add_child(source)
+	return source
+
+func _contact(pitch: float) -> void:
+	if not coupling:
+		coupling = _sound(hook, "Coupling", preload("res://audio/hook_contact.wav"))
+	stop_sounds()
+	coupling.pitch_scale = pitch
+	coupling.play()
+
+func stop_sounds() -> void:
+	if winch:
+		winch.stop()
+	if hydraulics:
+		hydraulics.stop()
+	if coupling:
+		coupling.stop()
 
 func _pose() -> void:
 	turret.rotation.y = swing
@@ -966,6 +1016,7 @@ func _pose() -> void:
 			_line(slings[i],hook.position-Vector3.UP*.10,beam_load.position+Vector3((-1 if i==0 else 1)*1.21,.285,0))
 
 func leave() -> void:
+	stop_sounds()
 	working = false
 	cab_view = false
 	if attached:
@@ -976,6 +1027,7 @@ func leave() -> void:
 	city._update_entry_button()
 
 func restore(complete: bool) -> void:
+	stop_sounds()
 	working = false
 	cab_view = false
 	attached = false
