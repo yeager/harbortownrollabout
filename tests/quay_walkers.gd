@@ -21,6 +21,7 @@ func verify() -> void:
 		printerr("The quay should have three residents on foot")
 		quit(1)
 		return
+	_check_steps(game, neighbours[0])
 	var initial_positions := neighbours.map(func(person: Node3D) -> Vector3: return person.position)
 	var encounters: Dictionary = {}
 	var minimum_edge := INF
@@ -116,3 +117,46 @@ func _check_return_pose(game) -> void:
 					assert(reference[parts][side].global_transform.is_equal_approx(returning[parts][side].global_transform))
 			assert(reference.jacket.global_transform.is_equal_approx(returning.jacket.global_transform))
 	print("Returning resident matched continuous walking after an off-camera stop and restart.")
+
+func _check_steps(game, person: Node3D) -> void:
+	var listener_before: Vector3 = game.listener.global_position
+	var random_before: int = game.footstep_random.state
+	for distance in [12.0, 2.0]:
+		game.listener.global_position = person.global_position + Vector3.RIGHT * distance
+		for frame in 100:
+			game._animate_steps(person, .026, 1.0 / 60.0, false, .17, false)
+		if distance > 8:
+			assert(game.neighbour_steps.is_empty())
+	assert(game.neighbour_steps.size() in [3, 4])
+	for voice in game.neighbour_steps:
+		assert(voice.playing and voice.global_position.is_equal_approx(person.global_position))
+		assert(voice.stream in game._step_surface(game._snow_underfoot(person.global_position), person.global_position))
+	assert(game.footstep_random.state == random_before)
+	game._toggle_pause()
+	for voice in game.neighbour_steps:
+		assert(not voice.playing)
+	game._toggle_pause()
+	for frame in 60:
+		game._animate_steps(person, 0, 1.0 / 60.0)
+	for voice in game.neighbour_steps:
+		assert(not voice.playing)
+	var snow_before: float = game.weather.snow
+	game.weather.snow = .5
+	game.walk_jump_left = .1
+	var gait = person.get_meta("gait")
+	var contacts := {}
+	for frame in 100:
+		game._animate_steps(person, .026, 1.0 / 60.0)
+		var voice: AudioStreamPlayer3D = game.neighbour_steps[0]
+		if voice.playing:
+			var side := 0 if gait.phase < .5 else 1
+			var shoe: Node3D = gait.shoes[side]
+			assert(voice.global_position.is_equal_approx(shoe.global_position))
+			assert(voice.stream in game.SNOW_STEPS)
+			contacts[side] = true
+			voice.stop()
+	assert(contacts.size() == 2)
+	game.walk_jump_left = 0.0
+	game.weather.snow = snow_before
+	game.listener.global_position = listener_before
+	print("Nearby off-camera steps, distance, pause and stationary silence verified.")

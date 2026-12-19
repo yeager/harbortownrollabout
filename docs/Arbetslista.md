@@ -111,6 +111,7 @@
 - [x] Elsparkcykeln plaskar när hjulen kör in i regnpölar. Cyklar och elsparkcyklar ger kortare och svagare plask. street_puddles, kick_scooter och scooter_traffic_route godkända i Godot NG.
 - [x] Hjulplask och rälsljud tystnar vid paus, avstigning och fordonsbyte. Ljudtestet laddar varje fordonsmodell. street_puddles, road_vehicle_exit, kick_scooter, vehicle_audio och concrete_plant godkända i Godot NG.
 - [x] Trafikens tutor och pågående bromsljud från cyklar, bilar och lastbilar följer gatuljudets dämpning inomhus. vehicle_audio och shopping_center godkända i Godot NG.
+- [x] Närliggande fotgängares steg följer skon och underlaget inom åtta meter. Högst fyra samtidiga 3D-ljud. quay_walkers, street_puddles och shopping_center godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

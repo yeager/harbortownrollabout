@@ -377,6 +377,7 @@ const TIMBER_STEPS := [
 var footstep_random := RandomNumberGenerator.new()
 var last_footstep := -1
 var footstep := AudioStreamPlayer.new()
+var neighbour_steps: Array[AudioStreamPlayer3D] = []
 var star_chime := AudioStreamPlayer.new()
 const WALK_CAMERA_HEIGHT_MIN := -2.7
 const WALK_CAMERA_HEIGHT_MAX := 10.0
@@ -23264,6 +23265,40 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 		if carried_box:
 			for i in 2:
 				gait.reach_with_hand(i, carried_box.to_global(Vector3((-1 if i == 0 else 1)*(.19 if carried_box == courier_parcel else .24),.09,0)))
+	elif left_stance != (gait.phase < .5) and distance != 0.0 and delta > 0.0:
+		# Off-camera residents advance their gait without posing their shoes.
+		var point := gait.shoes[0 if gait.phase < .5 else 1].global_position if apply_pose else person.global_position
+		_neighbour_step(person, point, absf(distance) / delta)
+
+func _neighbour_step(person: Node3D, point: Vector3, pace: float) -> void:
+	if mode != "playing" or paused or not walker.visible or scooter.visible or ferry_passenger or tram_mode != 0:
+		return
+	if listener.global_position.distance_squared_to(point) > 64.0 or not person.is_visible_in_tree() or shops.customer_is_indoors():
+		return
+	var source: AudioStreamPlayer3D
+	for voice in neighbour_steps:
+		if not voice.playing:
+			source = voice
+			break
+	if not source:
+		if neighbour_steps.size() >= 4:
+			return
+		source = AudioStreamPlayer3D.new()
+		source.name = "Neighbour footsteps"
+		source.bus = &"Traffic and radio"
+		source.max_distance = 8.0
+		source.unit_size = 1.8
+		add_child(source)
+		neighbour_steps.append(source)
+	var samples := _step_surface(_snow_underfoot(point, false), point)
+	var take := (int(person.get_meta("step_take", person.get_instance_id())) + 1) % samples.size()
+	person.set_meta("step_take", take)
+	var effort := smoothstep(Gait.WALK_SPEED, Gait.RUN_SPEED, pace)
+	source.global_position = point
+	source.stream = samples[take]
+	source.volume_db = lerpf(-22.0, -17.0, effort) - vehicle_audio.street_loss_db
+	source.pitch_scale = clampf(1.0 / person.scale.y, .9, 1.18) + .025 * (take - 1)
+	source.play()
 
 func _gravel_at_surface(point: Vector3) -> bool:
 	for surface in gravel_surfaces:
@@ -23297,6 +23332,9 @@ func _play_deck_step(pitch: float) -> void:
 	footstep.play()
 
 func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
+	_play_step_sample(_step_surface(snowy, point), impact, landing)
+
+func _step_surface(snowy: bool, point: Vector3) -> Array:
 	var samples := SNOW_STEPS if snowy else DRY_STEPS
 	if not snowy and point.is_finite() and (shops.customer_is_indoors() or shopping_center.on_indoor_floor(point)):
 		samples = INDOOR_STEPS
@@ -23315,7 +23353,7 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 				samples = GRAVEL_STEPS
 			elif street_puddles.fill >= .18 and weather.snow < .12 and absf(ground - point.y) < .24 and _exposed_to_weather(point):
 				samples = WET_STEPS
-	_play_step_sample(samples, impact, landing)
+	return samples
 
 func _play_step_sample(samples: Array, impact: float, landing := false) -> void:
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
@@ -23331,8 +23369,8 @@ func _register_sheltered_floor(floor: MeshInstance3D) -> void:
 	var bounds := floor.global_transform * floor.get_aabb()
 	sheltered_floors.append(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z))
 
-func _snow_underfoot(point: Vector3) -> bool:
-	if weather.snow < .12 or walk_jump_left > 0 or scooter.visible or not _exposed_to_weather(point):
+func _snow_underfoot(point: Vector3, player_step := true) -> bool:
+	if weather.snow < .12 or (player_step and (walk_jump_left > 0 or scooter.visible)) or not _exposed_to_weather(point):
 		return false
 	return not ground_work.cleared_at(point) and is_nan(_pier_height(point.x, point.z)) and is_nan(tram.platform_height(point))
 
@@ -35189,6 +35227,8 @@ func _toggle_pause() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		horn.stop()
 		footstep.stop()
+		for voice in neighbour_steps:
+			voice.stop()
 		bucket_jobs.contact.stop()
 		passenger_door.stop()
 		parcel_audio.stop()
