@@ -340,11 +340,35 @@ def cab(parent,p):
         for x in [side*1.10,side*1.34]:cylinder('Ladder_stringer',(x,.05,.60),(x,-.20,2.04),.025,p['steel'],parent)
         box('Door_access_platform',(side*1.20,-.35,2.005),(.40,.70,.065),p['steel'],parent,.012)
         cylinder('Access_handrail',(side*1.40,.08,.93),(side*1.40,-.30,3.01),.025,p['rail'],parent)
-        cylinder('Mirror_stalk',(side*1.05,-2.22,3.08),(side*1.49,-2.12,3.30),.022,p['rail'],parent)
-        box('Mirror_housing',(side*1.51,-2.12,3.31),(.16,.16,.41),p['polymer'],parent,.045)
-        box('Mirror_glass',(side*1.51,-2.035,3.31),(.12,.015,.34),p['metal'],parent,.016)
+        mirror_bracket(side,parent,p)
+        box('Mirror_housing',(side*1.51,-2.52,3.075),(.22,.16,.59),p['polymer'],parent,.040)
+        box('Mirror_glass',(side*1.51,-2.435,3.075),(.18,.015,.535),p['metal'],parent,.016)
     box('Beacon_mount',(0,-.65,3.657),(.20,.20,.06),p['polymer'],parent,.02)
     cylinder('Amber_roof_beacon',(0,-.65,3.684),(0,-.65,3.84),.085,p['amber'],parent,24)
+
+
+def mirror_bracket(side,parent,p):
+    # One bent tube per side, seated in the A-pillar below and the roof above.
+    # Each ring follows the tangent through the two 70 mm radius bends.
+    path=[(.97,2.52,0)]
+    for height,start in [(2.59,0),(3.48,90)]:
+        for i in range(4):
+            angle=math.radians(start+30*i)
+            path.append((1.34+.07*math.sin(angle),height-.07*math.cos(angle),angle))
+    path.append((1.0,3.55,math.pi))
+    verts=[];faces=[];segments=8
+    for ring,(x,z,angle) in enumerate(path):
+        for i in range(segments):
+            theta=math.tau*i/segments
+            offset=.021*math.cos(theta)
+            verts.append((side*(x-offset*math.sin(angle)),-2.52+.021*math.sin(theta),z+offset*math.cos(angle)))
+            if ring:
+                a=ring*segments+i;b=ring*segments+(i+1)%segments
+                faces.append((a-segments,b-segments,b,a))
+    for base in (0,len(verts)-segments):
+        for i in range(1,segments-1):
+            faces.append((base,base+i,base+i+1))
+    mesh('Mirror_bracket',verts,faces,p['rail'],parent)
 
 
 def wheel(parent,p):
