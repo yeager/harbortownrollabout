@@ -342,6 +342,19 @@ func run() -> void:
 	for frame in 4:
 		now_usec += 500000
 		quality.sample_adaptive_frame(root, true, now_usec)
+	# A native child window can take and return focus between two frames,
+	# without suspending the application or pausing the scene tree.
+	root.focus_exited.emit()
+	root.focus_entered.emit()
+	now_usec += 2000000
+	quality.sample_adaptive_frame(root, true, now_usec)
+	if quality.low_windows or quality.frame_count or not is_equal_approx(root.scaling_3d_scale, .85):
+		printerr("Window focus gap counted as sustained load")
+		quit(1)
+		return
+	for frame in 4:
+		now_usec += 500000
+		quality.sample_adaptive_frame(root, true, now_usec)
 	quality.sample_adaptive_frame(root, false, now_usec)
 	now_usec += 2000000
 	quality.sample_adaptive_frame(root, true, now_usec)

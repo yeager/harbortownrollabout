@@ -1784,6 +1784,7 @@ func _trace_startup_step(value: float, stage: String) -> void:
 	startup_trace_previous_usec = now_usec
 
 func _ready() -> void:
+	get_window().focus_exited.connect(_interrupt_adaptive_sampling)
 	if "--log-city-startup" in OS.get_cmdline_user_args():
 		startup_trace_started_usec = Time.get_ticks_usec()
 		startup_trace_previous_usec = startup_trace_started_usec
@@ -2807,9 +2808,13 @@ func _tablet_camera_input(event: InputEvent) -> void:
 			walk_camera_orbit = wrapf(walk_camera_orbit - event.relative.x * .007, -PI, PI)
 		_look_around(event.relative)
 
-func _interrupt_frame_sampling() -> void:
-	# A pause and resume may both arrive before the next process callback.
+func _interrupt_adaptive_sampling() -> void:
+	# A window may lose and regain focus between frames without an app pause.
+	# The recorder marks that interval as unfocused and keeps it for diagnostics.
 	graphics_quality.sample_adaptive_frame(get_window(), false, 0)
+
+func _interrupt_frame_sampling() -> void:
+	_interrupt_adaptive_sampling()
 	if is_instance_valid(performance_capture):
 		performance_capture.interrupt_interval()
 
