@@ -10,6 +10,8 @@ class Fixture extends Node3D:
 	var vehicle_audio := preload("res://scripts/vehicle_audio.gd").new()
 	const DUMPER = Game.DUMPER
 	const SWEEPER = Game.SWEEPER
+	const PAVER = Game.PAVER
+	var paver_feed_rate := 1.5
 	const ROAD_MILL = Game.ROAD_MILL
 	const ROAD_MARKER = Game.ROAD_MARKER
 	const BUS = Game.BUS
@@ -148,7 +150,7 @@ func run() -> void:
 	city.add_child(city.road_marker_spray)
 	city.add_child(city.player_sweeper_brushes[0])
 	city.mill_discharge.start(3.0)
-	for id in [city.SWEEPER, city.ROAD_MILL, city.ROAD_MARKER]:
+	for id in [city.SWEEPER, city.ROAD_MILL, city.ROAD_MARKER, city.PAVER]:
 		city.vehicle_index = id
 		audio._update_roadwork(city, true, 2.0, .016)
 		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4)

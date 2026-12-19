@@ -242,6 +242,7 @@ var fire_hose: AudioStreamPlayer3D
 var vacuum_cycle: AudioStreamPlayer
 var brush_audio: AudioStreamPlayer
 var patrol_brush_audio: AudioStreamPlayer3D
+var paver_feed: AudioStreamPlayer
 var asphalt_cut: AudioStreamPlayer
 var stripe_spray: AudioStreamPlayer
 var snow_discharge: AudioStreamPlayer
@@ -1280,6 +1281,14 @@ func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -
 		_set_road_contact_sound(brush_audio, .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
 	elif is_instance_valid(brush_audio) and brush_audio.playing:
 		brush_audio.stop()
+	if enabled and city.vehicle_index == city.PAVER and city.paver_feed_rate > .01 and delta > 0.0:
+		if not is_instance_valid(paver_feed):
+			paver_feed = _make_road_contact_player(city, "Asphalt conveyor", "res://audio/paver_feed.wav")
+			paver_feed.bus = &"Engines"
+		var feed := smoothstep(0.0, 3.0, city.paver_feed_rate)
+		_set_road_contact_sound(paver_feed, .76 + .58 * feed, -21.0 + 6.0 * feed, delta)
+	elif is_instance_valid(paver_feed) and paver_feed.playing:
+		paver_feed.stop()
 	if enabled and city.vehicle_index == city.ROAD_MILL and is_instance_valid(city.mill_discharge) and not city.mill_discharge.is_stopped():
 		if not is_instance_valid(asphalt_cut):
 			asphalt_cut = _make_road_contact_player(city, "Asphalt cutter", "res://audio/asphalt_cut.wav")

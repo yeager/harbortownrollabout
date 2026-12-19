@@ -301,6 +301,7 @@ func verify() -> void:
 		fail("The paver laid asphalt in reverse or outside the lane")
 		return
 	# Drive the machine itself to verify the bands and rollers through normal input.
+	game.sound_on = true
 	var start_pose: Transform3D = game.ambulance.transform
 	Input.action_press("ui_down")
 	for tick in 30:
@@ -309,6 +310,7 @@ func verify() -> void:
 			fail("Reversing the paver did not turn both bands and all twelve rollers with the chassis")
 			return
 	Input.action_release("ui_down")
+	assert(not game.vehicle_audio.paver_feed or not game.vehicle_audio.paver_feed.playing)
 	if game.ambulance.position.distance_to(start_pose.origin) < .05 or site.laid != 0.0:
 		fail("The paver must be able to reverse without laying asphalt")
 		return
@@ -363,6 +365,12 @@ func verify() -> void:
 		if is_equal_approx(augers[index].rotation.x,auger_before[index]):
 			fail("A material auger stayed still while laying asphalt")
 			return
+	var feed: AudioStreamPlayer = game.vehicle_audio.paver_feed
+	assert(feed.playing and feed.bus == &"Engines")
+	game._toggle_pause()
+	assert(not feed.playing)
+	game._toggle_pause()
+	assert(not feed.playing)
 	var saved_length: float = site.laid
 	game._toggle_camera_view()
 	if not game.cockpit_view or game.road_driver.visible or game.mission_marker.get_node("MissionLabel").visible:

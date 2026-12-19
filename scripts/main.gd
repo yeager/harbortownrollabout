@@ -1915,6 +1915,7 @@ func _sync_flight_audio() -> void:
 var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
+	paver_feed_rate = 0.0
 	if star_writer != null and not star_writer.is_alive():
 		_flush_star_save()
 	if update_phase_probe != null:
@@ -2183,11 +2184,14 @@ func _process(delta: float) -> void:
 		if vehicle_index == PAVER and motion_actor == ambulance \
 			and not walker.visible and not boating and tram_mode == 0 and not operating_excavator:
 			var before_stage := paving.stage()
+			var initial_length := paving.laid + work_vehicle_yard.resurfaced_length
 			if not free_drive:
 				paving.pave(motion_before,ambulance.global_position,-ambulance.global_basis.z)
 			work_vehicle_yard.resurface_lane(motion_before, ambulance.global_position,
 				-ambulance.global_basis.z, PavingSite.SCREED)
 			var laid_length := paving.laid + work_vehicle_yard.resurfaced_length
+			if delta > 0.0:
+				paver_feed_rate = (laid_length - initial_length) / delta
 			if laid_length != paver_rendered_length:
 				paver_rendered_length = laid_length
 				var auger_angle := fposmod(-laid_length * 2.7, TAU)
@@ -25502,6 +25506,7 @@ func _reset_driver_traffic_state() -> void:
 var bulldozer_tracks: RefCounted
 var paver_augers: Array[Node] = []
 var paver_conveyor: Array[Node] = []
+var paver_feed_rate := 0.0
 var paver_rendered_length := -1.0
 
 func _rig_bus_doors() -> void:
