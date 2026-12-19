@@ -69,6 +69,22 @@ func verify() -> void:
 		assert(entrance.open == 1.0 and other.open == 0.0)
 		assert(mall.street_attenuation_db(just_inside) < .1)
 		assert(mall.street_attenuation_db(mall.global_position) == 12.0)
+		var original_rain: Vector2 = game.weather.intensity
+		var original_season: int = game.weather.season
+		var original_wind: float = game.weather.wind_load
+		game.weather.season = 4
+		game.weather.wind_load = 1.0
+		game.weather.intensity = Vector2.RIGHT
+		for distance in [.2, 2.5, 5.0]:
+			game.walker.global_position = threshold - Vector3.BACK * side * distance
+			game.vehicle_audio.update(game, .3)
+			game._update_weather_audio(2.0, true, false)
+			var loss: float = mall.street_attenuation_db(game.walker.global_position)
+			assert(is_equal_approx(game.weather.rain_audio.volume_db, game.weather.RAIN_OUTDOOR_DB - loss))
+			assert(is_equal_approx(game.weather.winter_wind.volume_db, -22.0 - 15.0 * loss / 12.0))
+		game.weather.intensity = original_rain
+		game.weather.wind_load = original_wind
+		game.weather.season = original_season
 		for leaf: Node3D in entrance.leaves:
 			var hangers := leaf.find_children("Sliding leaf hanger bracket*", "MeshInstance3D", false, false)
 			assert(hangers.size() == 2)

@@ -185,9 +185,10 @@ func _update_emitters() -> void:
 	emitter_intensity = intensity
 
 
-func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := false) -> void:
+func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := false, shelter_fraction := 1.0) -> void:
+	var cover := 1.0 if in_cab else shelter_fraction if sheltered else 0.0
 	if season == 4 or is_instance_valid(winter_wind):
-		_update_winter_wind(delta, active, sheltered or in_cab)
+		_update_winter_wind(delta, active, cover)
 	if in_cab or is_instance_valid(roof_audio):
 		_update_roof_rain(delta, active, in_cab and not sheltered)
 	if not active:
@@ -200,14 +201,14 @@ func update_rain_audio(delta: float, active: bool, sheltered: bool, in_cab := fa
 	var target_db := RAIN_SILENCE_DB
 	if rain > .025:
 		target_db = maxf(RAIN_SILENCE_DB, RAIN_OUTDOOR_DB + linear_to_db(rain)
-			- (RAIN_SHELTER_DB if sheltered or in_cab else 0.0))
+			- RAIN_SHELTER_DB * cover)
 		if not rain_audio.playing:
 			rain_audio.play()
 	rain_audio.volume_db = move_toward(rain_audio.volume_db, target_db, delta * 46.0)
 	if rain_audio.playing and rain_audio.volume_db <= RAIN_SILENCE_DB and rain <= .025:
 		rain_audio.stop()
 
-func _update_winter_wind(delta: float, active: bool, sheltered: bool) -> void:
+func _update_winter_wind(delta: float, active: bool, cover: float) -> void:
 	var strength := smoothstep(.18, .95, wind_load)
 	var audible := active and season == 4 and strength > .01
 	if not winter_wind:
@@ -224,7 +225,7 @@ func _update_winter_wind(delta: float, active: bool, sheltered: bool) -> void:
 		return
 	var target := RAIN_SILENCE_DB
 	if audible:
-		target = -22.0 + linear_to_db(strength) - (15.0 if sheltered else 0.0)
+		target = -22.0 + linear_to_db(strength) - 15.0 * cover
 		target = maxf(target, RAIN_SILENCE_DB)
 		winter_wind.pitch_scale = lerpf(.85, 1.06, strength)
 		if not winter_wind.playing:

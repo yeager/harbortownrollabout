@@ -158,6 +158,7 @@
 - [x] Grävmaskinens dieselmotor behåller belastningen vid paus och återgår till tomgång vid ny instigning. Hydrauliken tystnar vid stillastående och har verifierad PCM-loop. special_vehicle_audio, environment_playback, excavator_gravel_job och excavator_resume godkända i Godot NG.
 - [x] Trafikens sirener följer gatuljudens dämpning utan omstart och behåller den valda volymen efter butiksbesök. emergency_traffic, vehicle_audio och gamepad_controls godkända i Godot NG.
 - [x] Polis- och ambulanshelikopterns rotorljud dämpas gradvis i butiker utan att starta om. Start, landning, paus och ljudskarvar verifierade med hospital_helicopter och environment_playback i Godot NG.
+- [x] Regn och vintervind följer automatdörrarnas öppning och avståndet till entrén i köpcentrumet. Båda entréerna provade vid 0,2, 2,5 och 5 meter. shopping_center, tree_audio och rain_drive_mix godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

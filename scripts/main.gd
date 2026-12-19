@@ -2381,7 +2381,7 @@ func _process(delta: float) -> void:
 				break
 	var roof_rain := cockpit_view and not rain_sheltered and not walker.visible and ambulance.visible \
 		and not boating and not operating_excavator and not _open_road_vehicle()
-	weather.update_rain_audio(delta, mode == "playing" and not paused, rain_sheltered, roof_rain)
+	_update_weather_audio(delta, rain_sheltered, roof_rain)
 	_update_quay_water(delta, indoors)
 	_update_tree_audio(delta, rain_sheltered)
 	if update_phase_probe != null:
@@ -5769,6 +5769,12 @@ func _quiet_quay() -> void:
 	if is_instance_valid(quay_gull) and quay_gull.playing:
 		quay_gull.stop()
 	gull_delay = 9.0
+
+func _update_weather_audio(delta: float, sheltered: bool, in_cab: bool) -> void:
+	var shelter := 1.0
+	if sheltered and walker.visible and tram_mode == 0 and shopping_center.on_indoor_floor(walker.global_position):
+		shelter = clampf(vehicle_audio.street_loss_db / weather.RAIN_SHELTER_DB, 0.0, 1.0)
+	weather.update_rain_audio(delta, mode == "playing" and not paused, sheltered, in_cab, shelter)
 
 func _update_quay_water(delta: float, indoors: bool) -> void:
 	if mode != "playing" or paused or indoors or tram_mode != 0:
