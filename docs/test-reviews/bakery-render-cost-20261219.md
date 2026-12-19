@@ -105,3 +105,9 @@ With the same fixed settings and engine/scheduler instrumentation, --render-thre
 A subsequent --render-thread safe control confirmed rendering on the main thread. Its median frame time was 40.92 ms, p95 53.95 ms and maximum 70.37 ms. The earlier instrumented main-thread control had measured 43.17 ms median.
 
 The separate-thread result is about 18 percent lower in median frame time than the subsequent control. The worse maximum and GPU timings require further investigation. This is a promising local experiment, not evidence for changing all platforms or adopting it without image checks and repeated runs. No project or engine default was changed.
+
+## Short-route image comparison
+
+A 60-frame fixed-setting pair captured the final view for both thread modes. Safe mode measured 46.48 ms median and 59.77 ms p95. Separate mode measured 31.53 ms median and 37.38 ms p95. These runs differ in route sample count and instrumentation from the 120-frame pair and must not be pooled with it.
+
+The final images were visually inspected. Vehicle, building, sign and HUD geometry appeared consistent, with different rain-particle positions. No missing geometry or opaque blue overlay was observed in these two frames. This limited check does not establish correctness across all scenes or platforms. The experimental thread mode remains opt-in.
