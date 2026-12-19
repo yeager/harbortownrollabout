@@ -293,7 +293,19 @@ def cab(parent,p):
         slab('Door_safety_glazing',[(side*.966,-2.48,2.39),(side*.966,-.95,2.39),(side*.932,-.95,3.42),(side*.932,-2.33,3.42)],.009,p['glass'],parent,.002)
         slab('Door_quarter_glazing',[(side*.966,-.89,2.39),(side*.966,-.50,2.39),(side*.932,-.50,3.42),(side*.932,-.89,3.42)],.009,p['glass'],parent,.002)
         cylinder('Door_rear_gasket',(side*.966,-.92,2.37),(side*.932,-.92,3.44),.027,p['rubber'],parent,12)
-        box('Door_handle',(side*1.015,-.52,2.59),(.045,.20,.040),p['polymer'],parent,.015)
+        # Moulded pillar liner and upper corner infill follow the glazing rake.
+        slab('Pillar_liner',[(side*x,-2.514+.17*(z-2.43),z) for x,z in
+             [(.89,2.38),(.985,2.38),(.947,3.49),(.835,3.49),(.856,3.25)]],
+             .079,p['polymer'],parent,.009)
+        slab('Header_gusset',[(side*x,-2.359+.17*(z-3.43),z) for x,z in
+             [(.877,3.265),(.632,3.437),(.875,3.454)]],.044,p['rubber'],parent,.006)
+        # Recessed ends tie each pull into the rear jamb.
+        grab_tube('Door_pull',[(side*.966,-.455,2.49),(side*1.038,-.515,2.51),
+                  (side*1.062,-.545,2.55),(side*1.062,-.545,2.73),
+                  (side*1.038,-.515,2.77),(side*.958,-.455,2.79)],.018,p['polymer'],parent)
+    grab_tube('Interior_grip',[(.916,-2.446,2.62),(.884,-2.375,2.65),
+              (.877,-2.351,2.69),(.865,-2.279,3.112),(.868,-2.299,3.151),
+              (.887,-2.366,3.18)],.016,p['rubber'],parent)
     slab('Panoramic_windshield',[(-.95,-2.54,2.43),(.95,-2.54,2.43),(.915,-2.37,3.43),(-.915,-2.37,3.43)],.009,p['glass'],parent,.002)
     cylinder('Windshield_bottom_seal',(-.96,-2.56,2.39),(.96,-2.56,2.39),.040,p['polymer'],parent)
     cylinder('Windshield_header',(-.96,-2.38,3.48),(.96,-2.38,3.48),.038,p['polymer'],parent)
@@ -376,12 +388,42 @@ def cab(parent,p):
             box('Access_step',(side*1.21,y,z),(.39,.30,.055),p['steel'],parent,.014)
         for x in [side*1.10,side*1.34]:cylinder('Ladder_stringer',(x,.05,.60),(x,-.20,2.04),.025,p['steel'],parent)
         box('Door_access_platform',(side*1.20,-.35,2.005),(.40,.70,.065),p['steel'],parent,.012)
-        cylinder('Access_handrail',(side*1.40,.08,.93),(side*1.40,-.30,3.01),.025,p['rail'],parent)
+        # Return the outboard handrail to the platform beside the ladder.
+        grab_tube('Access_handrail',[(side*1.352,-.01,.93),(side*1.385,-.17,2.02),
+                  (side*1.385,-.33,2.79),(side*1.385,-.37,2.845),(side*1.385,-.43,2.865),
+                  (side*1.385,-.593,2.865),(side*1.385,-.655,2.84),
+                  (side*1.385,-.68,2.78),(side*1.385,-.68,2.01)],.022,p['rail'],parent)
+        grab_tube('Landing_return',[(side*1.385,-.68,2.802),(side*1.317,-.68,2.812),
+                  (side*1.248,-.653,2.836),(side*.965,-.456,2.89)],.02,p['rail'],parent)
         mirror_bracket(side,parent,p)
-        box('Mirror_housing',(side*1.51,-2.52,3.075),(.22,.16,.59),p['polymer'],parent,.040)
-        box('Mirror_glass',(side*1.51,-2.435,3.075),(.18,.015,.535),p['metal'],parent,.016)
+        # Tall main mirror with an independent, shorter near-field mirror.
+        for z,height in [(3.166,.404),(2.856,.166)]:
+            box('Mirror_housing',(side*1.51,-2.52,z),(.22,.16,height),p['polymer'],parent,.032)
+            box('Mirror_glass',(side*1.51,-2.435,z),(.18,.015,height-.039),p['metal'],parent,.013)
     box('Beacon_mount',(0,-.65,3.657),(.20,.20,.06),p['polymer'],parent,.02)
     cylinder('Amber_roof_beacon',(0,-.65,3.684),(0,-.65,3.84),.085,p['amber'],parent,24)
+
+
+def grab_tube(name,points,radius,finish,parent):
+    # Transport an octagonal section around the bends, preserving its roll.
+    path=[Vector(point) for point in points]
+    directions=[(b-a).normalized() for a,b in zip(path,path[1:])]
+    tangents=[directions[0]]+[(a+b).normalized() for a,b in zip(directions,directions[1:])]+[directions[-1]]
+    axis=tangents[0].orthogonal().normalized()
+    verts=[];faces=[]
+    for ring,(point,tangent) in enumerate(zip(path,tangents)):
+        axis=(axis-tangent*axis.dot(tangent)).normalized()
+        cross=tangent.cross(axis)
+        for i in range(8):
+            angle=math.tau*i/8
+            verts.append(tuple(point+radius*(axis*math.cos(angle)+cross*math.sin(angle))))
+            if ring:
+                a=ring*8+i;b=ring*8+(i+1)%8
+                faces.append((a-8,b-8,b,a))
+    for base in (0,len(verts)-8):
+        for i in range(1,7):
+            faces.append((base,base+i,base+i+1))
+    mesh(name,verts,faces,finish,parent)
 
 
 def mirror_bracket(side,parent,p):
