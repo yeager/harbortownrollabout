@@ -87,3 +87,13 @@ Both runs explicitly disabled adaptive graphics, used --view-100 and --scale-3d-
 | Viewport GPU p95 | 23.71 ms | 28.38 ms |
 
 Removing sun shadows lowered viewport median timings in this pair but barely changed total median frame time and did not improve p95. This single comparison does not justify removing shadows. Investigate synchronization and remaining CPU/frame work before treating sun shadows as the main bottleneck. Game defaults remain unchanged.
+
+## Engine and scheduler instrumentation
+
+A further fixed-setting run enabled engine timers and draw/update scheduler sampling. Its median frame time was 43.17 ms; instrumentation differs from the earlier timings and may add overhead.
+
+CSV medians were 28.687 ms for render-server span, 15.057 ms for render setup CPU, 24.866 ms of draw-interval CPU running time and 0.020 ms of draw runnable wait. Update running time was 7.912 ms with 0.000 ms median runnable wait. Viewport GPU median was 14.44 ms. These intervals overlap and must not be added.
+
+The draw interval recorded a maximum of one major fault, 16,384 read bytes and 2,322,432 write bytes in an individual sample. Medians were zero for all three. No attribution of the writes to a particular subsystem is established by this measurement.
+
+The evidence supports investigating CPU render submission and setup before assuming GPU shadow cost alone explains the frame time. It does not yet identify a specific engine defect or validate an optimization.
