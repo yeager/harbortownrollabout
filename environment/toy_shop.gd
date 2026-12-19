@@ -72,7 +72,7 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 		diffuser.material_override = diffuser_finish
 		shop._shop_light(position + position_local + Vector3.DOWN * .083, Color("#ffe8bc"), 1.30)
 	shop._shop_light(Vector3(x, 2.63, front_z + 4.76), Color("#fff4db"), .75)
-	_train(Vector3(-2.66, .73, .82))
+	_train(Vector3(-2.66, .7535, .82))
 	make_bear(self, Vector3(2.74, .75, .80))
 	_blocks(Vector3(1.69, .74, .72))
 	return roof
@@ -80,7 +80,7 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 func build_table_display(town: Node3D) -> void:
 	name = "Wooden toy display"
 	world = town
-	_train(Vector3(-.18,0,.20))
+	_train(Vector3(-.18, -.0015, .20))
 	_blocks(Vector3(.58,0,-.33))
 	var bear := make_bear(self,Vector3(1.20,0,-.27))
 	bear.scale = Vector3.ONE*.66
@@ -97,25 +97,9 @@ func _window(side: int) -> void:
 	_box("Window display top", Vector3(x, .726, .90), Vector3(2.96, .055, 1.42), PAPER)
 
 func _train(at: Vector3) -> void:
-	for i in 19:
-		_box("Wooden track sleeper", at + Vector3((i - 9) * .136, .015, .0), Vector3(.073, .027, .54), Color("#a97348"))
-	for side in [-1, 1]:
-		_box("Wooden track rail", at + Vector3(0, .045, side * .163), Vector3(2.55, .030, .044), Color("#ebc48a"))
-	for i in 3:
-		var car := at + Vector3((i - 1) * .76, .16, 0)
-		var tint: Color = PALETTE[i]
-		_box("Toy train chassis", car, Vector3(.63, .10, .36), tint)
-		_box("Toy train carriage", car + Vector3(0, .15, 0), Vector3(.54, .24, .34), tint)
-		for wheel in [-1, 1]:
-			for side in [-1, 1]:
-				_round("Toy train wheel", car + Vector3(wheel * .205, -.024, side * .185), .105, .053, INK, true)
-		if i == 0:
-			_box("Locomotive cab", car + Vector3(.15, .32, 0), Vector3(.25, .30, .37), PALETTE[0])
-			_box("Locomotive window", car + Vector3(.15, .335, -.192), Vector3(.12, .12, .026), PAPER)
-			_round("Locomotive chimney", car + Vector3(-.18, .335, 0), .055, .17, INK)
-		else:
-			for window in [-1, 1]:
-				_box("Carriage window", car + Vector3(window * .13, .16, -.178), Vector3(.16, .12, .025), PAPER)
+	var train := preload("res://environment/toy_rail.glb").instantiate() as Node3D
+	train.position = at
+	add_child(train)
 
 func make_bear(parent: Node3D, at: Vector3) -> Node3D:
 	var bear := Node3D.new()

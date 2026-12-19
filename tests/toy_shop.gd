@@ -3,12 +3,25 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("verify_shop")
 
+func check_railway(display: Node3D, table: MeshInstance3D) -> Mesh:
+	var railway := display.find_child("Wooden display railway", true, false) as MeshInstance3D
+	var bounds := railway.global_transform * railway.get_aabb()
+	var top := table.global_transform * table.get_aabb()
+	assert(absf(bounds.position.y - top.end.y) < .001, "Sleepers must rest on the tabletop")
+	assert(bounds.position.x > top.position.x and bounds.end.x < top.end.x)
+	assert(bounds.position.z > top.position.z and bounds.end.z < top.end.z)
+	return railway.mesh
+
 func verify_shop() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
 	root.add_child(game)
 	game._start_game()
 	var shop: Node3D = game.shops
+	var window_mesh := check_railway(shop.toy_store, shop.toy_store.get_node("Window display top"))
+	var mall: Node3D = game.shopping_center
+	var mall_mesh := check_railway(mall.get_node("Wooden toy display"), mall.get_node("Toy display tabletop"))
+	assert(window_mesh == mall_mesh, "Both shops must share the train mesh")
 	var doorway: Vector3 = shop.storefront_entrance("Toy Harbour")
 	TranslationServer.set_locale("sv")
 	await process_frame
