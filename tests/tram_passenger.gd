@@ -23,19 +23,28 @@ func check() -> void:
 	assert(game.listener.get_parent() == rear)
 	var original_weather: Vector2 = game.weather.intensity
 	game.weather.intensity = Vector2.RIGHT
+	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, true, false)
+	var announcement_db: float = game.transit_voice.volume_db
+	assert(game.vehicle_audio.street_loss_db < 6.0)
 	var door_level: float = game.weather.rain_audio.volume_db
 	var full_cover: float = game.weather.RAIN_OUTDOOR_DB - game.weather.RAIN_SHELTER_DB
 	assert(door_level > full_cover + 6.0)
 	var doorway_ear: Vector3 = game.listener.position
 	game.listener.position.z += 4.0
+	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, true, false)
 	assert(is_equal_approx(game.weather.rain_audio.volume_db, full_cover))
+	assert(is_equal_approx(game.vehicle_audio.street_loss_db, 12.0))
+	assert(game.transit_voice.volume_db == announcement_db)
 	game.listener.position = doorway_ear
 	var saved_dwell: float = game.tram.dwell
 	game.tram.dwell = 0.0
+	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, true, false)
 	assert(is_equal_approx(game.weather.rain_audio.volume_db, full_cover))
+	assert(is_equal_approx(game.vehicle_audio.street_loss_db, 12.0))
+	assert(game.transit_voice.volume_db == announcement_db)
 	game.tram.dwell = saved_dwell
 	game.weather.intensity = original_weather
 	assert(game.camera.global_position.is_equal_approx(rear.to_global(ride.eye)))
@@ -141,5 +150,7 @@ func check() -> void:
 	game._change_seat()
 	assert(game.tram_mode == 0 and game.walker.visible and not ride.initialized)
 	assert(game.footstep.playing and game.footstep.stream in game.DRY_STEPS)
+	game.vehicle_audio.update(game, .3)
+	assert(is_zero_approx(game.vehicle_audio.street_loss_db))
 	print("Tram passenger: rear-door boarding, 63 selectable/9 occupied seats, real seat eyes/facing, listener, 20 route poses, standing/walking, seat picking, chooser signals, Escape, checkpoint resume and alighting passed")
 	game._finish_quit(false)

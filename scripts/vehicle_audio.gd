@@ -640,7 +640,9 @@ func update(city: Node3D, delta: float) -> void:
 		starter.stop()
 	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
 	var loss := 0.0
-	if city.shops.customer_is_indoors():
+	if city.tram_mode == 1 and city.tram_passenger.initialized:
+		loss = city.weather.RAIN_SHELTER_DB * city.tram.passenger_weather_cover(city.tram_passenger.car_index, city.listener.position)
+	elif city.shops.customer_is_indoors():
 		loss = 12.0
 	elif city.walker.visible:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
