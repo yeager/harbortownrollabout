@@ -722,6 +722,35 @@ func _passing_layer(item: Dictionary, key: String, coverage: float, pace: float)
 		# Offset identical cars without consuming the gameplay random sequence.
 		source.play(fposmod(actor.global_position.x + actor.global_position.z, source.stream.get_length()))
 
+func _traffic_stop(item: Dictionary, nearby: bool) -> void:
+	var brake := item.get("stop_sound") as AudioStreamPlayer3D
+	if not nearby:
+		item.erase("stop_armed")
+		if brake and brake.playing:
+			brake.stop()
+		return
+	var pace := absf(item.speed)
+	if pace >= 2.8:
+		item.stop_armed = true
+		return
+	if pace > .25 or not item.erase("stop_armed"):
+		return
+	var data := _traffic_motor_profile(item)
+	var pneumatic: bool = data.variant in AIR_BRAKE_MODELS
+	if not brake:
+		brake = AudioStreamPlayer3D.new()
+		brake.name = "Traffic brakes"
+		brake.bus = &"Traffic and radio"
+		brake.stream = preload("res://audio/air_brake_release.wav") if pneumatic else preload("res://audio/traffic_stop.wav")
+		brake.position.y = .45
+		brake.unit_size = 3.0
+		brake.max_distance = 18.0
+		brake.pitch_scale = clampf(data.base_pitch, .86, 1.14)
+		item.actor.add_child(brake)
+		item.stop_sound = brake
+	brake.volume_db = (-12.0 if pneumatic else -7.0) - street_loss_db
+	brake.play()
+
 func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: float, listener_position: Vector3,
 		surface: Vector2, ground: GroundWork) -> void:
 	var active_surface := surface.x > .03 or surface.y > .03
@@ -735,6 +764,8 @@ func _update_traffic_motors(vehicles: Array[Dictionary], playing: bool, delta: f
 		var actor: Node3D = item.actor
 		var motor: AudioStreamPlayer3D = item.get("motor_player")
 		var audible := playing and _motor_in_range(actor, listener_position) and actor.is_visible_in_tree()
+		if audible or item.has("stop_armed") or item.has("stop_sound"):
+			_traffic_stop(item, audible and actor.global_position.distance_squared_to(listener_position) < 18.0 * 18.0)
 		if (not audible or not active_surface) and (item.has("tyre_spray") or item.has("tyre_snow")):
 			_passing_tyres(item, false, listener_position, surface, ground)
 		if not audible:

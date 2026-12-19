@@ -380,10 +380,43 @@ func check() -> void:
 	bristle.transform = bristle_pose
 	patrol.global_position = patrol_origin
 	assert(absf(boulevard_car.motor_player.volume_db - outside_db) < .1)
+	var fire_brakes := false
+	for item in tested_traffic:
+		item.speed = 4.0
+	audio.update(game, .1)
+	for item in tested_traffic:
+		item.speed = 0.0
+	audio.update(game, .1)
+	for item in tested_traffic:
+		if not item.motor_profile.motorized:
+			assert(not item.has("stop_sound"))
+			continue
+		var stop_sound: AudioStreamPlayer3D = item.stop_sound
+		assert(stop_sound.playing and stop_sound.get_parent() == item.actor)
+		if item.motor_profile.variant == "brandbil":
+			assert(stop_sound.stream.resource_path == "res://audio/air_brake_release.wav")
+			fire_brakes = true
+	assert(fire_brakes)
+	assert(boulevard_car.stop_sound.stream.resource_path == "res://audio/traffic_stop.wav")
+	boulevard_car.actor.global_position += Vector3.RIGHT * 15.0
+	audio.update(game, .1)
+	assert(not boulevard_car.stop_sound.playing and boulevard_car.motor_player.playing)
+	boulevard_car.speed = 4.0
+	audio.update(game, .1)
+	boulevard_car.actor.global_position -= Vector3.RIGHT * 15.0
+	boulevard_car.speed = 0.0
+	audio.update(game, .1)
+	assert(not boulevard_car.stop_sound.playing, "A distant stop must not replay on approach")
+	boulevard_car.speed = .8
+	audio.update(game, .1)
+	boulevard_car.speed = 0.0
+	audio.update(game, .1)
+	assert(not boulevard_car.stop_sound.playing, "Creeping in a queue must not retrigger brakes")
 	game.paused = true
 	audio.update(game, .1)
 	for item in tested_traffic:
 		assert(not item.has("motor_player") or not item.motor_player.playing, "Traffic motors must stop on pause")
+		assert(not item.has("stop_sound") or not item.stop_sound.playing)
 		assert(not item.has("chain_sound") or not item.chain_sound.playing)
 		assert(not item.has("tyre_spray") or not item.tyre_spray.playing)
 	game.paused = false
@@ -393,6 +426,7 @@ func check() -> void:
 		item.speed = 0.0
 	audio.update(game, 1.0)
 	for item in tested_traffic:
+		assert(not item.has("stop_sound") or not item.stop_sound.playing)
 		assert(not item.has("chain_sound") or not item.chain_sound.playing)
 		assert(not item.has("tyre_spray") or not item.tyre_spray.playing)
 		var should_idle: bool = item.motor_profile.motorized and item.motor_profile.kind != "electric"
