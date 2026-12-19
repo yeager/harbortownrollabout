@@ -8,7 +8,7 @@ The spatial listener follows the combine operator, mobile crane turret and wareh
 
 Camera turns set vehicle stereo orientation. A fixed horn in front of the road vehicle produced approximately three times as much energy in the expected channel when looking to either side. The listener remains attached to the vehicle for distance attenuation.
 
-Rain, roof rain, winter wind, checkout sounds, toy recovery cues, footsteps, cat calls and pickup chimes use the traffic audio bus. Weather mute was measured in the captured Master mix and produced zero energy, with nonzero energy before muting and after restoration.
+Rain, roof rain, winter wind, checkout sounds, toy recovery cues, footsteps, cat calls and pickup chimes use the traffic audio bus for automatic speech ducking. The user-facing traffic slider controls traffic sirens, not the entire bus. There is currently no separate ambience slider. A programmatic weather bus mute was measured in the captured Master mix and produced zero energy, with nonzero energy before muting and after restoration.
 
 Weather and city ambience stop immediately on pause and menu transitions. Fountain summer audio resumes after pause and remains off in winter. Fountain gain also follows street attenuation.
 
