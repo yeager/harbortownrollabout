@@ -39,6 +39,12 @@ func check_crash_tow() -> void:
 				". Post-impact speed ", game.speed, ", movement ", car.position - start)
 			quit(1)
 			return
+	assert(game.bumper_impact is AudioStreamPlayer3D)
+	assert(is_equal_approx(car.to_local(game.bumper_impact.global_position).z, -game.front_reach))
+	assert(is_equal_approx((car.global_basis.inverse() * game._impact_offset(car.global_basis.z)).z, game.rear_reach))
+	for side in [-1, 1]:
+		var offset: Vector3 = game._impact_offset(car.global_basis.x * side)
+		assert(is_equal_approx((car.global_basis.inverse() * offset).x, side * game.player_half_size.x))
 	assert(game.bumper_impact.stream.get_length() < game.CRASH_TOW_WAIT - 6.4)
 	assert(game.bumper_impact.volume_db > -12.0 and game.bumper_impact.volume_db <= -7.0)
 	game.bumper_impact.stop()

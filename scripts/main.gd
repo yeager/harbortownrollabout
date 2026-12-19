@@ -820,7 +820,7 @@ var bonnet_smoke := CPUParticles3D.new()
 var crash_smoke: CPUParticles3D
 var passenger_door := AudioStreamPlayer3D.new()
 var parcel_audio := AudioStreamPlayer.new()
-var bumper_impact := AudioStreamPlayer.new()
+var bumper_impact := AudioStreamPlayer3D.new()
 var crash_tow_left := 0.0
 var crash_tow_truck: Node3D
 var crash_tow_wheels: Array[Node3D] = []
@@ -4014,6 +4014,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	# clears the bumper corners when passing diagonally beside a tree.
 	var travel_sign := signf(step.dot(forward))
 	var crash_impact := 0.0
+	var impact_direction := -forward if travel_sign < 0 else forward
 	var sliding := not is_zero_approx(snow_slip_angle)
 	var road_position := Vector2(ambulance.global_position.x, ambulance.global_position.z)
 	var world_to_vehicle := ambulance.global_transform.affine_inverse()
@@ -4111,7 +4112,10 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			message = BACK_UP_FOR_TRAFFIC
 			message_timer = 4.0
 		if allow_crashes:
-			crash_impact = maxf(crash_impact, (forward * speed - other_forward * float(struck_vehicle.speed)).dot(contact_normal))
+			var closing_speed := (forward * speed - other_forward * float(struck_vehicle.speed)).dot(contact_normal)
+			if closing_speed > crash_impact:
+				crash_impact = closing_speed
+				impact_direction = contact_normal
 			var resulting_speeds := Mass.contact_speeds(speed, struck_vehicle.speed, forward, other_forward, contact_normal, empty_mass + load_mass, struck_vehicle.mass_kg)
 			speed = resulting_speeds.x
 			struck_vehicle.speed = resulting_speeds.y
@@ -4168,7 +4172,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if can_break_post and street_signals.strike_masts(Transform3D(ambulance.basis, previous_pose.origin), pos, player_half_size.x, front_reach, rear_reach):
 		speed *= .85
 	if allow_crashes and crash_impact >= CRASH_TOW_IMPACT and mode == "playing" and not practice_active:
-		_start_crash_tow(crash_impact)
+		_start_crash_tow(crash_impact, pos + _impact_offset(impact_direction))
 	var distance_travelled := (pos - previous_pose.origin).dot(forward)
 	if bulldozer_tracks:
 		var yaw := previous_pose.basis.z.signed_angle_to(ambulance.basis.z, Vector3.UP)
@@ -30218,6 +30222,9 @@ func _build_target_marker() -> void:
 	workshop_smoke.emitting = false
 	crash_smoke = bonnet_smoke.duplicate()
 	ambulance.add_child(crash_smoke)
+	bumper_impact.unit_size = 10.0
+	bumper_impact.max_distance = 55.0
+	bumper_impact.max_db = -5.0
 	bumper_impact.bus = &"Traffic and radio"
 	bumper_impact.stream = preload("res://audio/bumper_impact.wav")
 	add_child(bumper_impact)
@@ -33612,7 +33619,17 @@ func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area :=
 	obstacles.append_array(heavy_recovery.traffic_bounds(vehicle_index==HEAVY_RECOVERY))
 	return obstacles
 
-func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT) -> void:
+func _impact_offset(direction: Vector3) -> Vector3:
+	var local := ambulance.global_basis.inverse() * direction
+	var offset := Vector3(0, .55, 0)
+	if absf(local.x) > absf(local.z):
+		offset.x = signf(local.x) * player_half_size.x
+	else:
+		offset.z = rear_reach if local.z > 0 else -front_reach
+	return ambulance.global_basis * offset
+
+func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT, point := Vector3.INF) -> void:
+	bumper_impact.global_position = point if point.is_finite() else ambulance.to_global(Vector3(0, .55, -front_reach))
 	bumper_impact.volume_db = lerpf(-12.0, -7.0, smoothstep(CRASH_TOW_IMPACT, 25.0, impact_speed))
 	bumper_impact.play()
 	crash_tow_left = CRASH_TOW_WAIT
