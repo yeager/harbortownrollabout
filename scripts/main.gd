@@ -22637,11 +22637,20 @@ func _build_birthday_delivery() -> void:
 	piping.name = "Piped icing border"
 	piping.multimesh = border
 	cake_box.add_child(piping)
-	for i in 7:
-		var angle := TAU*i/7
-		var berry := shops._turned("Raspberry",Vector3.ZERO,.017,.012,.022,Color("#ac2348"))
-		berry.reparent(cake_box,false)
-		berry.position = Vector3(.15*cos(angle),.148,.15*sin(angle))
+	var fruit := preload("res://environment/cake_raspberries.glb").instantiate()
+	var berries := MultiMesh.new()
+	berries.transform_format = MultiMesh.TRANSFORM_3D
+	berries.mesh = (fruit.find_child("Raspberry", true, false) as MeshInstance3D).mesh
+	fruit.free()
+	berries.instance_count = 7
+	for i in berries.instance_count:
+		var angle := TAU * i / berries.instance_count
+		berries.set_instance_transform(i, Transform3D(Basis(Vector3.UP, angle),
+			Vector3(.15 * cos(angle), .145, .15 * sin(angle))))
+	var garnish := MultiMeshInstance3D.new()
+	garnish.name = "Cake raspberries"
+	garnish.multimesh = berries
+	cake_box.add_child(garnish)
 
 func _place_cake_box() -> void:
 	if not cake_box.is_inside_tree(): return
