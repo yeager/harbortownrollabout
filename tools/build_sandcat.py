@@ -83,6 +83,44 @@ def rod(name, start, end, radius, finish, parent):
     return obj
 
 
+def rear_ladder(body, trim):
+    # Estimated from the Göteborg rear view. Stay inside the lightbar height
+    # and boarding step overhang before applying the vehicle calibration.
+    for x in (-.55, .55):
+        slab("Ladder_stringer", [(x, 2.96, .68), (x, 3.08, .68),
+                                 (x, 2.78, 2.42), (x, 2.66, 2.42)], .065, trim, body)
+        box("Ladder_upper_mount", (x, 2.67, 2.37), (.075, .14, .065), trim, body, .006)
+        # Sweep one tube from the top mount, over the rack edge and back
+        # into the stringer. The arc angle gives the local section normal.
+        path = [(2.69, 2.37, math.pi)]
+        for i in range(9):
+            angle = math.pi * (1 - i / 8)
+            path.append((2.88 + .19 * math.cos(angle), 2.64 + .19 * math.sin(angle), angle))
+        for i in range(5):
+            angle = -math.pi * i / 8
+            path.append((2.99 + .17 * math.cos(angle), 1.41 + .17 * math.sin(angle), angle))
+        path.append((2.91, 1.24, -math.pi / 2))
+        verts, faces = [], []
+        segments = 8
+        for ring, (y, z, angle) in enumerate(path):
+            for i in range(segments):
+                theta = math.tau * i / segments
+                offset = .024 * math.sin(theta)
+                verts.append((x + .024 * math.cos(theta), y + offset * math.cos(angle),
+                              z + offset * math.sin(angle)))
+                if ring:
+                    a = ring * segments + i
+                    b = ring * segments + (i + 1) % segments
+                    faces.append((a - segments, b - segments, b, a))
+        for base in (0, len(verts) - segments):
+            for i in range(1, segments - 1):
+                faces.append((base, base + i, base + i + 1))
+        mesh("Ladder_grab_rail", verts, faces, trim, body)
+    for z in (.82, 1.18, 1.54, 1.90, 2.26):
+        y = 3.02 - .30 * (z - .68) / 1.74
+        box("Ladder_tread", (0, y, z), (1.07, .14, .05), trim, body, .005)
+
+
 def instrument_dial(name, x, z, radius, face, bezel, markings, parent, ticks):
     segments = 24
     ring_vertices = []
@@ -340,10 +378,7 @@ def build():
         box("Lightbar_blue_end",(x,-.16,2.84),(.58,.23,.09),blue,body,.025)
     box("Rear_bumper",(0,2.73,.79),(2.16,.22,.23),trim,body)
     box("Boarding_step",(0,2.96,.65),(1.86,.52,.09),metal,body)
-    for x in (-.70,.70):
-        rod("Rear_ladder_rail",(x,2.87,.70),(x,2.87,2.72),.035,trim,body)
-    for z in (.95,1.30,1.65,2.0,2.35):
-        rod("Rear_ladder_rung",(-.70,2.87,z),(.70,2.87,z),.025,trim,body)
+    rear_ladder(body, trim)
     for side in (-1,1):
         box("Jerrycan_bracket",(side*1.09,2.16,1.65),(.16,.52,.62),trim,body)
         box("Jerrycan",(side*1.19,2.16,1.72),(.18,.42,.55),olive,body,.035)
