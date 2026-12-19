@@ -46,3 +46,18 @@ Inspection confirmed that the seven existing candidates include the ladder truck
 A temporary measurement-copy change used 20 m and 18 m instead, with the same route point and optional batching enabled. The diagnostic passed. Total calls fell from 5,819 to 5,429, a reduction of 390 (6.7 percent). Ladder-truck calls fell from 536 to 181 and fire-engine calls from 125 to 90. Taxi calls stayed at 351.
 
 Total primitives increased from 971,160 to 985,266. The experiment therefore does not establish a frame-time improvement. Matched image comparison and timing runs are required before changing the game default. The temporary transition change was reverted after measurement.
+
+## First paired timing run
+
+Two 120-frame hardware runs enabled the same seven optional batches, comparing the original 50/45 m transition with temporary 20/18 m thresholds.
+
+| Metric | Normal transition | Earlier transition |
+| --- | ---: | ---: |
+| Median frame time | 40.20 ms | 39.18 ms |
+| p95 frame time | 63.78 ms | 54.49 ms |
+| Maximum frame time | 197.62 ms | 198.74 ms |
+| Median game update | 7.90 ms | 7.79 ms |
+| Median draw calls | 6,423 | 5,689 |
+| Median primitives | 976,959 | 988,571 |
+
+Player-path and traffic-trajectory checksums matched across these runs. The median time difference was about 2.5 percent, while primitive count increased. A single sequential pair does not establish a reliable improvement. Repeat in alternating order and compare images before adopting the threshold change. The measurement-copy thresholds were restored after the pair.
