@@ -14,6 +14,7 @@ func check() -> void:
 	var road_horns: Dictionary[String, int] = {}
 	for index in game.VEHICLE_SCENES_ALL.size():
 		game.vehicle_index=index
+		game._load_vehicle_model()
 		game.speed=5
 		game.sound_on=true
 		audio.update(game,.1)
@@ -541,8 +542,12 @@ func check() -> void:
 	game._on_vehicle_selected(3)
 	game.start_button.pressed.emit()
 	game.traffic_data.clear()
+	audio.update(game, .016)
+	game.street_puddles.player.play()
+	game.street_puddles.cooldown = .26
 	game.vehicle_index = game.REFUSE
 	audio.road_brake_sound(game, true, 5.0, 6.0)
+	assert(not game.street_puddles.player.playing and game.street_puddles.cooldown == 0.0)
 	audio.road_brake_sound(game, false, 4.9, 0.0)
 	assert(audio.road_brake.playing and audio.road_brake.stream.resource_path == "res://audio/refuse_air_brake_release.wav")
 	game.vehicle_index = 3

@@ -79,6 +79,14 @@ func run() -> void:
 		var fast: float = water.player.volume_db
 		valid = valid and water.drive(pose.translated(Vector3.RIGHT * 3), pose, wheels, 1.0)
 		valid = valid and water.player.volume_db < fast
+		var rail: AudioStreamPlayer = game.vehicle_audio.rail_contact
+		rail.play()
+		assert(water.player.playing and rail.playing)
+		game._toggle_pause()
+		assert(game.paused and not water.player.playing and not rail.playing)
+		assert(water.cooldown == 0.0 and game.vehicle_audio.rail_cooldown == 0.0)
+		game._toggle_pause()
+		assert(not game.paused and not water.player.playing and not rail.playing)
 		vehicle.global_position += Vector3.LEFT * 8
 		if DisplayServer.get_name() != "headless":
 			game.camera.global_position = center + Vector3(3, 3, 5)
@@ -87,7 +95,10 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://puddles.png")
 		vehicle.global_transform = pose
+		assert(water.drive(start, pose, wheels, .2))
 		game._change_seat()
+		game.vehicle_audio.update(game, .016)
+		assert(game.walker.visible and not water.player.playing)
 		var damp := center + Vector3.RIGHT * 3.0
 		assert(not water.underfoot(damp))
 		game._play_footstep(false, .7, false, damp)

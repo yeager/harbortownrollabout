@@ -49,11 +49,13 @@ func check_scooters() -> void:
 		assert(not water.player.playing)
 		for frame in 30:
 			game.scooter.ride(game, 1.0, 0.0, 1.0 / 60.0)
+		game.vehicle_audio.update(game, .016)
 		assert(water.player.playing and water.player.pitch_scale > 1.0)
-		water.player.stop()
 		water.cells = cells
-		water.update_weather(0,0,0)
 		game._toggle_scooter()
+		game.vehicle_audio.update(game, .016)
+		assert(not water.player.playing)
+		water.update_weather(0,0,0)
 		game._update_camera(0.0)
 		if game.scooter.visible or game.scooter.helmet.visible or absf(game.camera.position.y - rider.position.y - walking_camera_height) > .01:
 			printerr("Dismount failed to restore the selected walking camera height")

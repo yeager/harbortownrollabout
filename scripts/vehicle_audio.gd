@@ -313,12 +313,26 @@ const AIR_BRAKE_MODELS := [
 const TRACKED_MODELS := ["snowmobile", "bulldozer", "road_mill", "asphalt_paver"]
 const TRUCK_SERVICE_BRAKE := "res://audio/truck_service_brake.wav"
 
+func _stop_wheel_contacts(city: Node3D) -> void:
+	if rail_contact and rail_contact.playing:
+		rail_contact.stop()
+	rail_cooldown = 0.0
+	if city.street_puddles.player.playing:
+		city.street_puddles.player.stop()
+	city.street_puddles.cooldown = 0.0
+
+func _sync_road_profile(city: Node3D, road_id: int) -> void:
+	if road_id == road_profile_id:
+		return
+	_stop_road_brake()
+	if road_profile_id != -1:
+		_stop_wheel_contacts(city)
+	road_profile = profile(city.VEHICLE_SCENES_ALL[road_id], road_id)
+	road_profile_id = road_id
+	terrain_timer = 0.0
+
 func road_brake_sound(city: Node3D, braking: bool, previous_speed: float, deceleration: float) -> void:
-	var road_id: int = city.vehicle_index
-	if road_id != road_profile_id:
-		_stop_road_brake()
-		road_profile = profile(city.VEHICLE_SCENES_ALL[road_id], road_id)
-		road_profile_id = road_id
+	_sync_road_profile(city, city.vehicle_index)
 	if road_profile.variant in TRACKED_MODELS:
 		return
 	if road_profile.variant in AIR_BRAKE_MODELS:
@@ -557,11 +571,7 @@ func update(city: Node3D, delta: float) -> void:
 	var player := city.ambulance as Node3D
 	var emitter: AudioStreamPlayer3D = player.get_meta("motor_player")
 	var vehicle_id: int = city.vehicle_index
-	if vehicle_id != road_profile_id:
-		_stop_road_brake()
-		road_profile = profile(city.VEHICLE_SCENES_ALL[vehicle_id], vehicle_id)
-		road_profile_id = vehicle_id
-		terrain_timer = 0.0
+	_sync_road_profile(city, vehicle_id)
 	var driving: bool = playing and not city.evening_parade.playing() and player.visible and not city.walker.visible and not city.boating \
 		and city.tram_mode == 0 and not city.operating_excavator
 	if washing_vehicle != -1 and (not driving or washing_vehicle != vehicle_id):
@@ -569,6 +579,8 @@ func update(city: Node3D, delta: float) -> void:
 	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
 		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR, city.SANDCAT])
 	if not driving:
+		if not playing or not city.scooter.visible:
+			_stop_wheel_contacts(city)
 		_stop_road_brake()
 		_stop_switches()
 	var contact_speed: float = city.road_contact_speed if driving else 0.0
