@@ -53,6 +53,19 @@ func check_route() -> void:
 		printerr("Missing overhead bus handgrips")
 		quit(1)
 		return
+	var outlets := game.vehicle_model.find_children("Twin air outlet", "MeshInstance3D", true, false) as Array[Node]
+	if outlets.size() != 8:
+		printerr("The saloon must have eight twin air outlets")
+		quit(1)
+		return
+	for outlet: MeshInstance3D in outlets:
+		var pose: Transform3D = game.vehicle_model.global_transform.affine_inverse() * outlet.global_transform
+		var bounds := pose * outlet.get_aabb()
+		if absf(bounds.end.y - 2.858) > .001 or absf(bounds.position.y - 2.8275) > .001 \
+				or absf(absf(bounds.get_center().x) - .87) > .001:
+			printerr("The air outlets must face down from the side liners")
+			quit(1)
+			return
 	var floor_panel := game.vehicle_model.find_child("Passenger saloon floor",true,false) as MeshInstance3D
 	if not check_door_floor(game.vehicle_model):
 		quit(1)

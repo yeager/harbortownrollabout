@@ -25899,7 +25899,7 @@ func _fit_bus_interior() -> void:
 	_make_box("Saloon non-slip aisle",Vector3(.78,.014,7.44),
 		Vector3(0,BUS_SALOON_FLOOR_Y+.006,-.31),Color("#353d41"),false,vehicle_model)
 	for side in [-1,1]:
-		_make_box("Saloon ceiling side liner",Vector3(.28,.044,7.20),
+		var liner := _make_box("Saloon ceiling side liner",Vector3(.28,.044,7.20),
 			Vector3(side*.87,2.88,-.39),lining,false,vehicle_model)
 		_make_box("Saloon overhead grab rail",Vector3(.037,.037,5.30),
 			Vector3(side*.50,2.55,-.58),handrail,false,vehicle_model)
@@ -25911,11 +25911,10 @@ func _fit_bus_interior() -> void:
 			strap.position = Vector3(side*.50,2.55,z)
 			vehicle_model.add_child(strap)
 		for z in [-2.65,-.92,.75,2.40]:
-			var vent := _make_box("Saloon ventilation panel",Vector3(.14,.016,.32),
-				Vector3(side*.87,2.853,z),Color("#41494a"),false,vehicle_model)
-			for slot in 5:
-				_make_box("Ventilation grille slat",Vector3(.11,.009,.013),
-					Vector3(0,-.012,(slot-2)*.049),lining,false,vent)
+			var vent := preload("res://environment/bus_diffuser.glb").instantiate() as Node3D
+			vent.rotation.x = PI
+			vent.position = Vector3(0, liner.get_aabb().position.y, z - liner.position.z)
+			liner.add_child(vent)
 	bus_ceiling_diffuser = _material(Color("#ded9c9"),.42,true)
 	for z in [-2.55,0.0,2.15]:
 		var fitting := _make_box("Saloon ceiling light",Vector3(.29,.045,1.12),Vector3(0,2.89,z),Color("#404b4d"),false,vehicle_model)
