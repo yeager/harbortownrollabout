@@ -555,13 +555,24 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 	assert(absf(game.bus_door_hinges[0].rotation.y) > opening_angle)
 	var doors: Array[AudioStreamPlayer3D] = game.vehicle_audio.bus_doors
 	assert(doors.size() == 3 and doors.all(func(d): return d.playing))
+	game.vehicle_audio.ring_bus_bell(game)
+	assert(game.vehicle_audio.bus_bell.playing)
+	var held_time: float = game.bus_door_time
+	game._toggle_pause()
+	assert(not doors.any(func(d): return d.playing) and not game.vehicle_audio.bus_bell.playing)
+	game._toggle_pause()
+	assert(game.bus_door_time == held_time and not game.vehicle_audio.bus_bell.playing)
+	assert(doors.all(func(d): return d.playing and d.stream == preload("res://audio/bus_door_open.wav")))
 	game._process(.5)
 	assert(not doors.any(func(d): return d.playing))
 	var ramp := game.vehicle_model.get_node("Bus boarding ramp") as Node3D
 	var sound: AudioStreamPlayer3D = game.vehicle_audio.bus_ramp
 	assert(ramp.visible and sound.playing and sound.stream == preload("res://audio/bus_ramp_land.wav"))
 	assert(sound.global_position.distance_to(ramp.get_node("Ramp approach lip").global_position) < .005)
-	sound.stop()
+	game._toggle_pause()
+	assert(not sound.playing)
+	game._toggle_pause()
+	assert(not sound.playing and ramp.visible)
 	game.vehicle_audio.update(game, .016)
 	assert(not sound.playing)
 	assert(game.bus_leg % 2 == 0)
@@ -570,13 +581,20 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 		var shoe: AudioStreamPlayer3D = game.vehicle_audio.passenger_step
 		assert(shoe.playing and shoe.stream == game.vehicle_audio.BUS_STEPS[2 - step])
 		assert(is_equal_approx(absf(ramp.to_local(shoe.global_position).x), [.12, .66, 1.39][step]))
-		shoe.stop()
+		game._toggle_pause()
+		assert(not shoe.playing)
+		game._toggle_pause()
+		assert(not shoe.playing and not sound.playing)
 		game.vehicle_audio.update(game, .016)
 		assert(not shoe.playing)
 	game._process(.5)
 	assert(not ramp.visible and sound.playing and sound.stream == preload("res://audio/bus_ramp_lock.wav"))
 	assert(sound.global_position.is_equal_approx(ramp.global_position))
 	assert(doors.all(func(d): return d.playing and d.stream.resource_path == "res://audio/bus_door_close.wav"))
+	game._toggle_pause()
+	assert(not sound.playing and not doors.any(func(d): return d.playing))
+	game._toggle_pause()
+	assert(not sound.playing and doors.all(func(d): return d.playing and d.stream == preload("res://audio/bus_door_close.wav")))
 	var stop_pose: Transform3D = game.ambulance.transform
 	game.mouse_gas = true
 	game._drive(.02)
