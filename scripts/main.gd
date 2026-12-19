@@ -5253,6 +5253,9 @@ func _clear_doctor_response() -> void:
 	if doctor_ambulance_traffic.is_empty():
 		return
 	var actor: Node3D = doctor_ambulance_traffic.actor
+	if passenger_door.get_parent() == actor:
+		passenger_door.stop()
+		passenger_door.reparent(ambulance, false)
 	traffic_data.erase(doctor_ambulance_traffic)
 	traffic_headlights.erase(actor.get_node("Dipped beam") as SpotLight3D)
 	for index in emergency_traffic.size():
@@ -5428,7 +5431,7 @@ func _help_at_target(ice_choice := -1) -> void:
 	if vehicle_index == TAXI:
 		if _at_target() and absf(speed)<.2:
 			taxi_leg += 1
-			passenger_door.position = Vector3(-.419, 1.038, -1.08)
+			passenger_door.global_position = vehicle_model.to_global(Vector3(-.419, 1.038, -1.08))
 			passenger_door.stream = preload("res://audio/taxi_board.wav") if taxi_leg % 2 else preload("res://audio/taxi_leave.wav")
 			passenger_door.play()
 			if taxi_leg%2==0:
@@ -5455,6 +5458,10 @@ func _help_at_target(ice_choice := -1) -> void:
 					_refresh_dispatch()
 					_save_checkpoint()
 				return
+			passenger_door.reparent(doctor_ambulance_traffic.actor, false)
+			passenger_door.position = Vector3(0, 1.0, doctor_ambulance_traffic.length)
+			passenger_door.stream = preload("res://audio/patient_pickup.wav")
+			passenger_door.play()
 			doctor_ambulance_traffic.erase("arrival_distance")
 			doctor_ambulance_traffic.emergency = false
 		if _refuse_bin_ahead():
@@ -5500,7 +5507,7 @@ func _help_at_target(ice_choice := -1) -> void:
 				return
 			ice_order.hide()
 		if vehicle_index == 0 and mission_index < 2 and not walker.visible:
-			passenger_door.position = Vector3(0, 1.0, -player_half_size.y)
+			passenger_door.position = Vector3(0, 1.0, player_half_size.y)
 			passenger_door.stream = preload("res://audio/patient_pickup.wav") if mission_index == 0 else preload("res://audio/patient_handoff.wav")
 			passenger_door.play()
 		if _vehicle_tasks() == DELIVERY_TASKS:

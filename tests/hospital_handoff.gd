@@ -83,7 +83,7 @@ func verify() -> void:
 		return
 	game._help_at_target()
 	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/patient_pickup.wav"))
-	assert(game.passenger_door.position.z < -2.0)
+	assert(game.vehicle_model.to_local(game.passenger_door.global_position).z < -2.0)
 	game.passenger_door.stop()
 	if game.mission_index != 1 or game._vehicle_payload() != 75.0 or game.square_neighbour.visible:
 		fail("Picking up the patient did not put them aboard the ambulance")
@@ -324,6 +324,7 @@ func verify() -> void:
 			if not game._doctor_ambulance_arrived() or game.phone.current_job != game.DOCTOR_AMBULANCE_ARRIVED:
 				fail("Ambulance arrival mismatch: step %d, job %s, traffic %s" % [game.mission_index, game.phone.current_job, [game.doctor_ambulance_traffic.get("distance"), game.doctor_ambulance_traffic.get("speed"), game.doctor_ambulance_traffic.get("arrival_distance")]])
 				return
+			assert(not game.passenger_door.playing)
 			# Checkpoint recovery may select the nearest safe spot if traffic occupies the saved lane.
 			game.ambulance.position = game._mission_destination()
 			game._refresh_status()
@@ -338,6 +339,9 @@ func verify() -> void:
 			return
 		if stop == 0:
 			var response_vehicle: Node3D = game.doctor_ambulance_traffic.actor
+			assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/patient_pickup.wav"))
+			assert(game.passenger_door.get_parent() == response_vehicle)
+			assert(game.doctor_ambulance_traffic.model.to_local(game.passenger_door.global_position).z < -2.0)
 			var response_stop := response_vehicle.position
 			for tick in 240:
 				game._process(1.0 / 60.0)
@@ -353,6 +357,7 @@ func verify() -> void:
 			var response_beam := response_vehicle.get_node("Dipped beam") as SpotLight3D
 			game.ambulance.position = Vector3(-40.0, -.02, 2.35)
 			game._update_doctor_response()
+			assert(game.passenger_door.get_parent() == game.ambulance and not game.passenger_door.playing)
 			if game.traffic_headlights.has(response_beam) or not game.doctor_ambulance_traffic.is_empty():
 				fail("Removing the response ambulance must unregister its headlight")
 				return

@@ -120,6 +120,8 @@ func check_fare() -> void:
 	help_key.keycode = KEY_SPACE
 	game._unhandled_key_input(help_key)
 	assert(game.passenger_door.playing and game.passenger_door.stream == preload("res://audio/taxi_board.wav"))
+	var rear_seat: Vector3 = game.vehicle_model.to_local(game.passenger_door.global_position)
+	assert(rear_seat.z < -.8 and rear_seat.x < -.3)
 	if game._vehicle_payload() != 75.0:
 		printerr("Incorrect passenger payload")
 		quit(1)
