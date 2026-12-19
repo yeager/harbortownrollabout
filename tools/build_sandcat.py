@@ -83,6 +83,89 @@ def rod(name, start, end, radius, finish, parent):
     return obj
 
 
+def nose(body,paint,trim,metal,white,amber,blue):
+    # The Göteborg truck has broad horizontal slots flanked by side vents.
+    box("Grille_recess",(0,-2.65,1.179),(1.30,.11,.603),trim,body,.045)
+    for z in (.954,1.107,1.26):
+        box("Grille_rib",(0,-2.717,z),(1.014,.089,.056),paint,body,.015)
+    box("Grille_brow",(0,-2.691,1.467),(1.283,.122,.089),paint,body,.031)
+    for side in (-1,1):
+        box("Outer_grille_post",(side*.628,-2.703,1.185),(.061,.098,.565),paint,body,.017)
+        box("Inner_grille_post",(side*.491,-2.704,1.175),(.05,.101,.527),paint,body,.016)
+        for z in (1.01,1.08,1.15,1.22,1.29,1.36):
+            box("Vent_vane",(side*.556,-2.718,z),(.105,.044,.018),trim,body,0)
+        box("Flash_mount",(side*.31,-2.731,1.359),(.196,.079,.102),trim,body,.017)
+        box("Grille_blue_module",(side*.31,-2.778,1.359),(.15,.024,.055),blue,body,.006)
+        # Fold the wing down behind the lamp to close the gap under the hood.
+        slab("Lamp_surround",[(side*x,-2.61,z) for x,z in
+             [(.637,.952),(.954,.952),(.954,1.428),(.906,1.478),(.637,1.478)]],
+             .124,paint,body)
+        box("Headlamp_bezel",(side*.811,-2.648,1.183),(.32,.147,.419),trim,body,.026)
+        box("Headlamp_lens",(side*.856,-2.733,1.25),(.155,.036,.159),white,body,.013)
+        box("Turn_indicator",(side*.806,-2.734,1.054),(.26,.032,.077),amber,body,.008)
+        box("Marker_return",(side*.969,-2.654,1.154),(.036,.122,.298),amber,body,.013)
+
+    # Wrap the ends back to the wings. Rounded corners retain the body width.
+    half=[(.68,-2.835),(.878,-2.812),(1.017,-2.75),(1.085,-2.653),
+          (1.109,-2.543),(1.11,-2.357)]
+    section=half+[(.93,-2.34),(-.93,-2.34)]+[(-x,y) for x,y in reversed(half)]
+    verts=[(x*scale,y,z) for z,scale in [(.626,.954),(.76,1),(.969,1)] for x,y in section]
+    n=len(section)
+    faces=[tuple(range(n)),tuple(range(2*n,3*n))]
+    for i in range(2*n):
+        j=i+1 if (i+1)%n else i+1-n
+        faces.append((i,j,j+n,i+n))
+    mesh("Wraparound_bumper",verts,faces,trim,body,.016)
+
+    def turned(name,origin,axis,profile,finish,count=12):
+        # Shared rings for the drum grooves, roller ends and lamp rims.
+        along=Vector(axis)
+        across=along.orthogonal().normalized()
+        up=along.cross(across)
+        verts=[];faces=[]
+        for index,(distance,radius) in enumerate(profile):
+            for i in range(count):
+                angle=math.tau*i/count
+                verts.append(Vector(origin)+distance*along+radius*(across*math.cos(angle)+up*math.sin(angle)))
+                if index:
+                    a=index*count+i;b=index*count+(i+1)%count
+                    faces.append((a-count,b-count,b,a))
+        for base in (0,len(verts)-count):
+            for i in range(1,count-1):
+                faces.append((base,base+i,base+i+1))
+        mesh(name,verts,faces,finish,body)
+
+    # Driving lights on individual saddles with wire stone guards.
+    for x in (-.31,.31):
+        box("Spotlight_saddle",(x,-2.84,.99),(.103,.178,.148),trim,body,.014)
+        turned("Spotlight_bucket",(x,-2.817,1.155),(0,-1,0),
+               [(0,.082),(.053,.133),(.119,.143),(.128,.134)],trim,20)
+        turned("Spotlight_rim",(x,-2.94,1.155),(0,-1,0),
+               [(0,.133),(.023,.133),(.03,.126)],metal,20)
+        rod("Auxiliary_high_beam",(x,-2.958,1.155),(x,-2.978,1.155),.116,white,body)
+        for offset in (-.043,.043):
+            turned("Stone_guard",(x,-2.984,1.155+offset),(1,0,0),[(-.122,.006),(.122,.006)],trim,8)
+        for edge in (-1,1):
+            box("Guard_clip",(x+edge*.121,-2.972,1.155),(.015,.035,.109),trim,body,.003)
+
+    # Exposed drum between the cheeks with a four-roller fairlead below.
+    box("Winch_tray",(0,-2.866,.754),(.659,.184,.056),trim,body,.013)
+    profile=[(-.196,.075)]
+    for i in range(-5,6):
+        x=i*.032
+        profile.extend([(x-.016,.077),(x,.086)])
+    profile.extend([(.176,.077),(.196,.075)])
+    turned("Wound_cable",(0,-2.89,.886),(1,0,0),profile,metal)
+    for side in (-1,1):
+        box("Winch_cheek",(side*.205,-2.886,.872),(.042,.194,.241),trim,body,.012)
+        turned("Winch_drive",(side*.221,-2.894,.879),(side,0,0),
+               [(0,.096),(.082,.096),(.103,.075)],trim)
+        box("Roller_mount",(side*.143,-2.949,.746),(.056,.067,.153),trim,body,.006)
+        turned("Fairlead_side",(side*.143,-2.989,.708),(0,0,1),[(0,.021),(.097,.021)],metal)
+    for z in (.693,.821):
+        turned("Fairlead_roller",(0,-2.974,z),(1,0,0),[(-.16,.022),(.16,.022)],metal)
+
+
 def rear_ladder(body, trim):
     # Estimated from the Göteborg rear view. Stay inside the lightbar height
     # and boarding step overhang before applying the vehicle calibration.
@@ -347,24 +430,7 @@ def build():
     slab("Hood",[(-.92,-2.62,1.48),(.92,-2.62,1.48),(1.02,-1.05,1.83),(-1.02,-1.05,1.83)],.10,paint,body)
     for side in (-1,1):
         slab("Hood_side",[(side*.92,-2.62,1.02),(side*1.02,-1.05,1.10),(side*1.02,-1.05,1.83),(side*.92,-2.62,1.48)],.08,paint,body)
-    box("Grille_recess",(0,-2.65,1.13),(1.32,.11,.67),trim,body)
-    for z in (.90,1.10,1.30):
-        box("Grille_crossbar",(0,-2.72,z),(1.20,.055,.055),trim,body,.008)
-    for x in (-.44,-.22,0,.22,.44):
-        box("Grille_vertical",(x,-2.73,1.12),(.04,.04,.57),metal,body,.004)
-    for side in (-1,1):
-        box("Headlamp_bezel",(side*.81,-2.66,1.18),(.28,.11,.40),trim,body,.025)
-        box("Headlamp_lens",(side*.81,-2.727,1.23),(.22,.025,.18),white,body,.008)
-        box("Turn_indicator",(side*.81,-2.722,1.04),(.22,.025,.08),amber,body,.005)
-        box("Grille_blue_module",(side*.44,-2.77,1.37),(.15,.06,.055),blue,body,.006)
-    box("Front_bumper",(0,-2.71,.76),(2.19,.25,.25),trim,body)
-    box("Winch",(0,-2.91,.80),(.52,.20,.21),trim,body)
-    rod("Bullbar_top",(-.72,-2.91,1.12),(.72,-2.91,1.12),.04,metal,body)
-    for x in (-.72,.72):
-        rod("Bullbar_upright",(x,-2.91,.72),(x,-2.91,1.12),.04,metal,body)
-    for x in (-.37,.37):
-        lamp=v.cylinder("Auxiliary_high_beam",(x,-2.95,1.10),.12,.08,white,axis_x=False,root=body)
-        lamp.rotation_euler.x=math.pi/2
+    nose(body,paint,trim,metal,white,amber,blue)
     # Rack, white-center lightbar and rear boarding step/ladder.
     for x in (-.82,.82):
         for y in (-.22,2.20):
