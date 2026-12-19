@@ -94,6 +94,7 @@ const MODEL_ENGINES := {
 	"track_coupe": "track_coupe_recorded_engine",
 	"bulldozer": "bulldozer_recorded_engine",
 	"asphalt_paver": "crawler_excavator_diesel",
+	"tandem_roller": "tractor_diesel",
 	"road_mill": "crawler_excavator_diesel",
 	"viarello_huntsman": "atv_recorded_engine",
 	"peterbild_379": "peterbild_recorded_engine",
@@ -140,7 +141,7 @@ const MODEL_ENGINES := {
 	"warehouse_truck": "warehouse_truck_diesel",
 	"warehouse_forklift": "warehouse_forklift_electric",
 }
-const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0}
+const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0,"road_roller":12000.0,"tandem_roller":3100.0}
 const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
 const MODEL_POWER_KW := {
 	"articulated_dumper":350.0,
@@ -151,6 +152,8 @@ const MODEL_POWER_KW := {
 	"warehouse_forklift":35.0,
 	"combine":220.0,
 	"warehouse_truck":180.0,
+	"road_roller":105.0,
+	"tandem_roller":28.0,
 	"road_mill":430.0,
 	"road_marker":180.0,
 	"vacuum_truck":250.0,
@@ -348,6 +351,9 @@ func _stop_road_brake() -> void:
 var street_sweeper_profile := profile("street_sweeper")
 var scooter_profile := profile("scooter")
 var combine_profile := profile("combine")
+var roller_profile := profile("road_roller")
+var tandem_profile := profile("tandem_roller")
+var rollers_moving := false
 var recovery_profile := profile("bargare")
 var warehouse_truck_profile := profile("warehouse_truck")
 var warehouse_forklift_profile := profile("warehouse_forklift")
@@ -465,6 +471,7 @@ func update(city: Node3D, delta: float) -> void:
 		delta, true, float(city.harvest_landmark.reaping))
 	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
+	_update_rollers(city.paving, listener_position, playing, delta)
 	if is_instance_valid(city.crash_tow_truck):
 		_special_motor(city.crash_tow_truck, recovery_profile, playing and delta > 0.0, delta)
 	if is_instance_valid(city.warehouse):
@@ -1416,6 +1423,18 @@ func _special_motor(actor: Node3D, data: Dictionary, enabled: bool, delta: float
 	var previous: Vector3 = actor.get_meta("motor_previous_position", position)
 	var pace := position.distance_to(previous) / maxf(delta, .001)
 	actor.set_meta("motor_previous_position", position)
+	_machine_motor(actor, data, enabled, delta, pace, local_driver, engine_load)
+
+func _update_rollers(site, listener: Vector3, playing: bool, delta: float) -> void:
+	var speeds: Vector2 = site.roller_speeds if playing and delta > 0.0 else Vector2.ZERO
+	if speeds == Vector2.ZERO and not rollers_moving:
+		return
+	rollers_moving = speeds != Vector2.ZERO
+	_machine_motor(site.large, roller_profile, speeds.x > 0 and _motor_in_range(site.large, listener), delta, speeds.x)
+	_machine_motor(site.small, tandem_profile, speeds.y > 0 and _motor_in_range(site.small, listener), delta, speeds.y)
+
+func _machine_motor(actor: Node3D, data: Dictionary, enabled: bool, delta: float, pace: float,
+		local_driver := false, engine_load := 0.0) -> void:
 	var audible := enabled and actor.is_visible_in_tree()
 	var motor: AudioStreamPlayer3D = actor.get_meta("special_motor_player") if actor.has_meta("special_motor_player") else null
 	if not is_instance_valid(motor):

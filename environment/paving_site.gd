@@ -15,6 +15,7 @@ var large: Node3D
 var small: Node3D
 var large_parts: Array[Node] = []
 var small_drums: Array[Node] = []
+var roller_speeds := Vector2.ZERO
 var roller_speed: Label3D
 var roller_progress_display: Label3D
 var tandem_speed: Label3D
@@ -288,6 +289,7 @@ func _build_tandem_readouts() -> void:
 	tandem_progress = _roller_readout(display, -.012, .00030, Color("#ffe39a"))
 
 func _update_roller_readouts(large_speed: float, small_speed: float) -> void:
+	roller_speeds = Vector2(large_speed, small_speed)
 	_show_roller_readouts(roller_speed, roller_progress_display, large_speed, base_pass / LENGTH)
 	_show_roller_readouts(tandem_speed, tandem_progress, small_speed, (edge_pass + other_edge_pass) / (2.0 * LENGTH))
 

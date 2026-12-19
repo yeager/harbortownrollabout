@@ -37,6 +37,16 @@ func advance_and_check_roller_wheels(site, delta: float) -> bool:
 	var large_heading: Vector3 = site.large.global_basis.z
 	var small_heading: Vector3 = site.small.global_basis.z
 	site.advance(delta)
+	var audio = site.city.vehicle_audio
+	audio._update_rollers(site, site.large.global_position.lerp(site.small.global_position, .5), true, delta)
+	for i in 2:
+		var actor: Node3D = [site.large, site.small][i]
+		var motor: AudioStreamPlayer3D = actor.get_meta("special_motor_player") if actor.has_meta("special_motor_player") else null
+		var moving: bool = site.roller_speeds[i] >= .03
+		assert((is_instance_valid(motor) and motor.playing) == moving)
+		if moving:
+			var profile: Dictionary = audio.roller_profile if i == 0 else audio.tandem_profile
+			assert(motor.stream == audio.loop(profile.engine) and motor.get_parent() == actor)
 	for roller: Node3D in [site.large,site.small]:
 		var driver := roller.get_node("Driver") as Node3D
 		var cushion := roller.find_child("Seat cushion",true,false) as MeshInstance3D
@@ -577,6 +587,19 @@ func verify() -> void:
 	if site.edge_transfer <= turn_progress:
 		fail("The tandem roller must continue the turn once clear")
 		return
+	var audio = game.vehicle_audio
+	assert(audio.roller_profile.engine != audio.tandem_profile.engine)
+	audio._update_rollers(site, site.small.global_position, true, .2)
+	var tandem_motor: AudioStreamPlayer3D = site.small.get_meta("special_motor_player")
+	assert(tandem_motor.playing)
+	audio._update_rollers(site, site.small.global_position + Vector3.RIGHT * 100, true, .2)
+	assert(not tandem_motor.playing)
+	audio._update_rollers(site, site.small.global_position, true, .2)
+	assert(tandem_motor.playing)
+	game._toggle_pause()
+	assert(not tandem_motor.playing)
+	game._toggle_pause()
+	assert(not tandem_motor.playing)
 	var pending_coins: int = game.wallet
 	var pending_points: int = game.delivery_points
 	var completion_receipt: String = site.TASKS[2]
