@@ -20,12 +20,23 @@ const ORDER_SENT := Color("#ffc067")
 var city: Node3D
 var order_pending := false:
 	set(value):
+		var changed := order_pending != value
 		order_pending = value
+		if changed and pickup_sash:
+			if sash_motion and sash_motion.is_valid():
+				sash_motion.kill()
+			sash_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			var target := sash_open_x if value else sash_closed_x
+			sash_motion.tween_property(pickup_sash, "position:x", target, .42)
 		if pickup_bag:
 			pickup_bag.visible = value
 		_update_order_indicator()
 var order_indicator: StandardMaterial3D
 var pickup_bag: Node3D
+var pickup_sash: Node3D
+var sash_closed_x: float
+var sash_open_x: float
+var sash_motion: Tween
 var pickup_light: OmniLight3D
 var menu_light: SpotLight3D
 var rendered_night := INF
@@ -76,7 +87,6 @@ func build(world: Node3D, road_edge_z: float) -> void:
 		_box("Kitchen rear wall", Vector3(6.0 if x < 0 else 7.95, 3.18, .16), Vector3(x, 1.68, 6.42), TEAL)
 	_box("Kitchen partition", Vector3(15.8, 3.12, .14), Vector3(0, 1.68, 2.2), Color("#d4b99b"))
 	_box("Pickup counter", Vector3(2.17, .91, .67), Vector3(-1, .63, 6.35), WOOD)
-	_box("Pickup sill", Vector3(2.34, .09, .70), Vector3(-1, 1.13, 6.49), CREAM)
 	_box("Pickup header", Vector3(2.2, .76, .16), Vector3(-1, 2.88, 6.42), DARK)
 	_box("Pickup canopy", Vector3(3.65, .19, 1.40), Vector3(-1, 2.56, 6.80), TEAL)
 	_sign("2 · Pick up here", Vector3(-1, 2.83, 6.53), 2.0)
@@ -165,13 +175,18 @@ func _fit_entrance() -> void:
 
 func _fit_pickup_window() -> void:
 	var metal := Color("#6b7978")
-	for x in [-2.05, .055]:
-		_box("Pickup jamb", Vector3(.09, 1.38, .123), Vector3(x, 1.86, 6.46), DARK)
-	for y in [1.20, 2.49]:
-		_box("Sliding window track", Vector3(2.15, .05, .16), Vector3(-1, y, 6.46), metal)
-	_glass(Vector3(-.48, 1.84, 6.49), Vector3(.96, 1.24, .052))
-	_box("Sliding sash stile", Vector3(.063, 1.28, .081), Vector3(-.99, 1.84, 6.50), metal)
-	_box("Sliding sash pull", Vector3(.075, .21, .07), Vector3(-.87, 1.80, 6.55), DARK)
+	var hatch := preload("res://environment/dax_window.glb").instantiate() as Node3D
+	hatch.position = Vector3(-1, 1.175, 6.45)
+	add_child(hatch)
+	pickup_sash = hatch.find_child("Sliding pane", true, false) as Node3D
+	sash_closed_x = pickup_sash.position.x
+	var fixed := hatch.find_child("Fixed pane", true, false) as Node3D
+	sash_open_x = fixed.position.x
+	for leaf: Node3D in [pickup_sash, fixed]:
+		var pane := _glass(Vector3(0, .612, 0), Vector3(.912, 1.05, .012))
+		pane.reparent(leaf, false)
+	if order_pending:
+		pickup_sash.position.x = sash_open_x
 	_box("Kitchen worktop", Vector3(2.81, .10, .78), Vector3(-1, 1.08, 5.85), metal)
 	var fixture := _box("Pickup canopy lamp", Vector3(.98, .042, .13), Vector3(-1, 2.445, 6.91), CREAM)
 	fixture.material_override = sign_glow
@@ -182,7 +197,7 @@ func _fit_pickup_window() -> void:
 	pickup_light.distance_fade_enabled = true
 	pickup_light.distance_fade_begin = 25.0
 	add_child(pickup_light)
-	pickup_bag = _box("Takeaway bag", Vector3(.30, .36, .23), Vector3(-1.46, 1.36, 6.55), Color("#dbb682"))
+	pickup_bag = _box("Takeaway bag", Vector3(.30, .36, .23), Vector3(-1.46, 1.355, 6.715), Color("#dbb682"))
 	pickup_bag.visible = order_pending
 	var handle := TorusMesh.new()
 	handle.inner_radius = .058
@@ -457,13 +472,14 @@ func _sign(caption: String, at: Vector3, width: float, yaw := 0.0, tint := CREAM
 	var label: Label3D = city._station_sign(caption, at, text_size, tint, yaw, self)
 	city._size_world_sign(label, width)
 
-func _glass(at: Vector3, size: Vector3) -> void:
+func _glass(at: Vector3, size: Vector3) -> MeshInstance3D:
 	var pane := _box("Glazing", size, at, Color.WHITE)
 	var finish := StandardMaterial3D.new()
 	finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	finish.albedo_color = Color(.33, .60, .60, .28)
 	finish.roughness = .25
 	pane.material_override = finish
+	return pane
 
 func _ball(label: String, at: Vector3, size: Vector3, tint: Color) -> void:
 	var sphere := SphereMesh.new()

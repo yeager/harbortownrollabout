@@ -132,6 +132,30 @@ func check_touch_order(game) -> bool:
 	return not dax.order_pending and not button.is_visible_in_tree() and game.wallet == 0 \
 		and not dax.pickup_bag.visible and game.purchases.get("Dax burger", 0) == 1
 
+func check_sash(dax: Node3D) -> void:
+	var leaf: Node3D = dax.pickup_sash
+	var closed := leaf.position.x
+	var pull := leaf.find_child("Sash pull", true, false) as MeshInstance3D
+	var bag := dax.pickup_bag as MeshInstance3D
+	assert(not dax.order_pending and not bag.visible)
+	dax.order_pending = true
+	var opening: Tween = dax.sash_motion
+	opening.pause()
+	opening.custom_step(.21)
+	assert(leaf.position.x > closed and leaf.position.x < dax.sash_open_x)
+	var grip_bounds := pull.global_transform * pull.get_aabb()
+	var bag_bounds := bag.global_transform * bag.get_aabb()
+	assert(grip_bounds.end.z < bag_bounds.position.z, "Pull must pass behind the bag")
+	dax.order_pending = false
+	assert(not opening.is_valid(), "A cancelled order stops the old motion")
+	dax.sash_motion.custom_step(.5)
+	assert(is_equal_approx(leaf.position.x, closed) and not bag.visible)
+	for pending in [true, false]:
+		dax.order_pending = pending
+		dax.sash_motion.custom_step(.5)
+		assert(is_equal_approx(leaf.position.x, dax.sash_open_x if pending else closed))
+		assert(bag.visible == pending)
+
 func check_route(game) -> bool:
 	var dax = game.dax
 	var paving: Array[AABB] = []
@@ -219,6 +243,7 @@ func run() -> void:
 	game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
+	check_sash(game.dax)
 	var lights_ok := check_lights(game)
 	var order_ok := check_touch_order(game) if game.tablet_controls else check_order(game)
 	if not lights_ok:
