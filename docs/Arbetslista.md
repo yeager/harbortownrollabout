@@ -171,13 +171,13 @@
 - [x] Stereoriktningen följer kameran i bil, båt och spårvagn. Fast tuta framför bilen gav cirka tre gånger högre energi i rätt kanal åt båda håll. idle_camera, boat_wakes, tram_passenger, evening_parade och vehicle_audio godkända i Godot NG.
 - [x] På Lotten följer stereon kameran och sirenernas dopplereffekt färjans hastighet i båda riktningarna, även efter återladdning. ferry_passenger, idle_camera och boat_wakes godkända i Godot NG.
 - [x] Lottens avstigning verifierad med aktiv lyssnare på spelaren och gånghastighet för dopplereffekt i båda riktningarna. ferry_passenger godkänd i Godot NG.
-- [x] Regn, takregn och vintervind använder trafikkanalen för volymreglage och taldämpning. weather_transition och rain_drive_mix godkända i Godot NG med ljud utan klippning.
-- [x] Väderljudens trafikreglage verifierat i inspelad huvudmix. Regn, takregn och vintervind hörs vid 100 procent, ger noll energi vid 0 procent och återkommer efter återställning. rain_drive_mix godkänd i Godot NG.
-- [x] Butikernas kassaljud följer trafikens volym och taldämpning. kiosk_and_shopper och toy_shop godkända i Godot NG.
-- [x] Leksaksbärgningens tuta och melodi följer trafikens volym och taldämpning. toy_recovery och pause_effects godkända i Godot NG.
+- [x] Regn, takregn och vintervind använder trafikkanalen för automatisk taldämpning. weather_transition och rain_drive_mix godkända i Godot NG med ljud utan klippning.
+- [x] Väderljudens programmatiska kanalvolym verifierad i inspelad huvudmix. Det är inte ett separat reglage i inställningarna. Regn, takregn och vintervind hörs vid 100 procent, ger noll energi vid 0 procent och återkommer efter återställning. rain_drive_mix godkänd i Godot NG.
+- [x] Butikernas kassaljud använder trafikkanalens automatiska taldämpning. kiosk_and_shopper och toy_shop godkända i Godot NG.
+- [x] Leksaksbärgningens tuta och melodi använder trafikkanalens automatiska taldämpning. toy_recovery och pause_effects godkända i Godot NG.
 - [x] Återanvändbar PCM-granskning och rapport tillagda. 483 filer utan tomma, tysta eller oläsbara data. Fullskaliga toppar rapporteras separat. Stereoplatå och felaktig fil verifierade.
 - [x] Samtliga 1019 komprimerade dispatchfiler och 40 Ogg-röstfiler avkodade med FFmpeg utan fel och med icke-tyst innehåll. Resultatet dokumenterat i ljudgranskningen.
-- [x] Fotsteg, kattjam och stjärnljud följer trafikens volym och taldämpning. cat_mix, foot_item_audio och pause_effects godkända i Godot NG.
+- [x] Fotsteg, kattjam och stjärnljud använder trafikkanalens automatiska taldämpning. cat_mix, foot_item_audio och pause_effects godkända i Godot NG.
 - [x] Fontänens sommarljud stannar direkt vid paus och återkommer efteråt. Vinterfontänen förblir tyst. pause_effects och weather_transition godkända i Godot NG.
 - [x] Fontänljudet följer även direkta paus- och menybyten och återstartar bara i aktivt sommarspel. pause_effects och weather_transition godkända i Godot NG.
 - [x] Regn, takregn och vintervind tystnar direkt vid byte till huvudmenyn och återkommer när spelet fortsätter. rain_drive_mix och pause_effects godkända i Godot NG.
