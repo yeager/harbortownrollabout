@@ -236,6 +236,12 @@ func check_route() -> void:
 		printerr("Unloading or payment failed")
 		quit(1)
 		return
+	var discharge: AudioStreamPlayer3D = game.refuse_contents
+	assert(discharge.playing and discharge.stream == preload("res://audio/refuse_unload.wav"))
+	assert(game.vehicle_model.to_local(discharge.global_position).z < -3.9)
+	discharge.stop()
+	game._help_at_target()
+	assert(not discharge.playing)
 	print("Refuse collection, unloading and payment passed.")
 	game._save_checkpoint()
 	game.queue_free()

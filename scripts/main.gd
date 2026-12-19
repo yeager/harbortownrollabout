@@ -5500,6 +5500,10 @@ func _help_at_target(ice_choice := -1) -> void:
 			parcel_audio.play()
 		if vehicle_index == REFUSE and mission_index < 2:
 			_empty_refuse_bin(refuse_bins[mission_index])
+		elif vehicle_index == REFUSE:
+			refuse_pump.global_position = vehicle_model.to_global(Vector3(0, 1.15, -4.025))
+			refuse_contents.stream = preload("res://audio/refuse_unload.wav")
+			refuse_contents.play()
 		mission_index += 1
 		if vehicle_index == ICE_CREAM:
 			_honk()
