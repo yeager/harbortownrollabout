@@ -33,9 +33,28 @@ func run() -> void:
 	AudioServer.add_bus_effect(bus, tap)
 	var samples := PackedVector2Array()
 	var wallet: int = game.wallet
-	for clip in ["flask_pickup", "flask_return", "picnic_mat", "rabbit_pickup", "rabbit_counter"]:
+	for clip in ["flask_pickup", "flask_return", "picnic_mat", "rabbit_pickup", "rabbit_counter", "trainer_pickup", "trainer_return"]:
 		var cue: AudioStreamPlayer3D = game.flask_sound
-		if clip.begins_with("rabbit_"):
+		if clip.begins_with("trainer_"):
+			cue = game.trainer_sound
+			game.shops.inside = -1
+			var pickup: bool = clip == "trainer_pickup"
+			if pickup:
+				# The walk here normally outlasts the shopkeeper’s reply.
+				while game.greeting_voice.playing:
+					await process_frame
+				await create_timer(.4).timeout
+				tap.clear_buffer()
+				game.shoe_quest = game.FootQuest.SEARCHING
+				game.lost_shoe.show()
+				game.walker.global_position = game.lost_shoe.global_position
+			else:
+				game.walker.global_position = game.shoe_owner.global_position + Vector3.RIGHT
+			await physics_frame
+			await physics_frame
+			game._update_shoe_quest(0)
+			assert(cue.global_position.is_equal_approx(game.walker.global_position if pickup else game.returned_trainer.global_position))
+		elif clip.begins_with("rabbit_"):
 			cue = game.rabbit_sound
 			var pickup: bool = clip == "rabbit_pickup"
 			if pickup:
@@ -43,6 +62,8 @@ func run() -> void:
 			else:
 				game.shops.inside = 5
 				game.walker.global_position = game.boutique_owner.global_position + Vector3.FORWARD * 1.6
+			await physics_frame
+			await physics_frame
 			game._update_lost_figurine()
 			assert(cue.get_parent() == game.lost_figurine)
 			assert((game.walker if pickup else game.shops).is_ancestor_of(cue))
@@ -50,11 +71,15 @@ func run() -> void:
 		elif clip == "picnic_mat":
 			cue = game.mat_sound
 			game.walker.global_position = game.lizard_mat.global_position
+			await physics_frame
+			await physics_frame
 			game._update_pet_jobs()
 			assert(game.lizard_mat.visible and cue.get_parent() == game.lizard_mat)
 		else:
 			var pickup: bool = clip == "flask_pickup"
 			game.walker.global_position = game.thermos.global_position if pickup else owner.global_position + Vector3.RIGHT
+			await physics_frame
+			await physics_frame
 			game._update_thermos()
 			assert(cue.get_parent() == game.thermos)
 			assert((game.walker if pickup else owner).is_ancestor_of(cue))
@@ -74,7 +99,7 @@ func run() -> void:
 	game._place_thermos()
 	game._update_thermos()
 	game._update_pet_jobs()
-	assert(game.wallet == wallet + 20 and not game.flask_sound.playing and not game.mat_sound.playing)
+	assert(game.wallet == wallet + 30 and not game.flask_sound.playing and not game.mat_sound.playing)
 	if "--save-preview" in OS.get_cmdline_user_args():
 		var result := preload("res://tests/audio_preview.gd").save(samples, "user://items.wav")
 		assert(result == OK)

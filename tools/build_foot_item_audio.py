@@ -1,4 +1,4 @@
-"""Generate close-range flask, toy and woven mat sounds for walking quests."""
+"""Generate close-range flask, toy, trainer and woven mat sounds for walking quests."""
 from pathlib import Path
 import wave
 import numpy as np
@@ -63,9 +63,33 @@ def rabbit(pickup):
     return signal
 
 
+def trainer(pickup):
+    rng = np.random.default_rng(113 if pickup else 114)
+    t = np.arange(11040) / RATE
+    noise = rng.normal(size=t.size)
+    sole = np.convolve(noise, np.ones(21)/21, mode="same")
+    cloth = np.convolve(noise, np.ones(6)/6, mode="same") - sole
+    # Rubber dragging off the pavement, then laces brushing the upper.
+    if pickup:
+        slide = np.sin(np.pi * np.minimum(t / .19, 1))**2
+        signal = slide * (sole + .32 * cloth + .07 * np.sin(2*np.pi*t*(390+710*t)))
+        for at in (.16, .21, .29):
+            signal += .32 * cloth * np.exp(-((t-at)/.026)**2)
+    else:
+        signal = .42 * cloth * np.sin(np.pi * np.minimum(t / .22, 1))**2
+        # The heel lands first and the toe follows.
+        for at, level in [(.22, 1), (.31, .45)]:
+            age = np.maximum(0, t-at)
+            thud = np.sin(2*np.pi*age*(142-190*age))
+            signal += level * (sole + .52*thud) * (1-np.exp(-950*age)) * np.exp(-41*age)
+    return signal
+
+
 if __name__ == "__main__":
     save("flask_pickup", flask(True))
     save("flask_return", flask(False))
     save("picnic_mat", mat())
     save("rabbit_pickup", rabbit(True))
     save("rabbit_counter", rabbit(False))
+    save("trainer_pickup", trainer(True))
+    save("trainer_return", trainer(False))

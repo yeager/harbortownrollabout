@@ -91,6 +91,7 @@ func check_quest() -> void:
 	assert(game.shoe_trail.is_visible_in_tree())
 	game.walker.position = game.lost_shoe.position
 	game._update_shoe_quest(0)
+	assert(game.trainer_sound.playing and game.trainer_sound.stream == preload("res://audio/trainer_pickup.wav"))
 	game._save_checkpoint()
 	game.queue_free()
 	await process_frame
@@ -108,8 +109,12 @@ func check_quest() -> void:
 		quit(1)
 		return
 	game.walker.position = game.shoe_owner.position
+	assert(not game.trainer_sound.playing)
 	game._update_shoe_quest(0)
+	assert(game.trainer_sound.playing and game.trainer_sound.stream == preload("res://audio/trainer_return.wav"))
+	game.trainer_sound.stop()
 	game._update_shoe_quest(0)
+	assert(not game.trainer_sound.playing)
 	if game.shoe_quest != game.FootQuest.FINISHED or not game.returned_trainer.visible or game.wallet != initial_wallet + 20:
 		printerr("Could not return the saved shoe for one reward")
 		quit(1)

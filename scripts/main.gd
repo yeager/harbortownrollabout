@@ -306,6 +306,7 @@ var shoe_trail := Node3D.new()
 var cat_legs: Array[Node3D] = []
 var cat_stride := 0.0
 var lost_shoe := Node3D.new()
+var trainer_sound := AudioStreamPlayer3D.new()
 var returned_trainer: Node3D
 var socked_foot: MeshInstance3D
 var speech_key := ""
@@ -22008,6 +22009,7 @@ func _build_pedestrians() -> void:
 	_make_walker("Neighbour with a missing shoe", 16, 6.8, 1, Color("#427cab"), Color("#48455a"))
 	shoe_owner = walker_data.pop_back().actor
 	add_child(lost_shoe)
+	add_child(trainer_sound)
 	lost_shoe.position = Vector3(33, _foot_height(33, 6.8), 6.8)
 	add_child(shoe_trail)
 	shoe_trail.hide()
@@ -22191,7 +22193,7 @@ func _build_pedestrians() -> void:
 	shepherd.add_child(dog_greeting)
 	mat_sound.stream = preload("res://audio/picnic_mat.wav")
 	lizard_mat.add_child(mat_sound)
-	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound]:
+	for cue in [ball_squeak, dog_greeting, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound]:
 		cue.bus = &"Traffic and radio"
 		cue.unit_size = 2.0
 		cue.max_distance = 10.0
@@ -23610,6 +23612,9 @@ func _update_shoe_quest(delta: float) -> void:
 		FootQuest.SEARCHING:
 			if walker.position.distance_to(lost_shoe.position) < 1.6:
 				shoe_quest = FootQuest.RETURNING
+				trainer_sound.global_position = lost_shoe.global_position
+				trainer_sound.stream = preload("res://audio/trainer_pickup.wav")
+				trainer_sound.play()
 				_hold_lost_shoe()
 				star_chime.play()
 				_refresh_dispatch()
@@ -23623,6 +23628,9 @@ func _update_shoe_quest(delta: float) -> void:
 				lost_shoe.hide()
 				socked_foot.hide()
 				returned_trainer.show()
+				trainer_sound.global_position = returned_trainer.global_position
+				trainer_sound.stream = preload("res://audio/trainer_return.wav")
+				trainer_sound.play()
 				_say(shoe_owner, "My shoe! Now I won’t have to hop home. Thank you!", "shoe_returned")
 				_reward_foot_quest(1)
 
@@ -35130,7 +35138,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, repair_sound, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, umbrella_sound, mat_sound, flask_sound, courier_sound, cake_sound, rabbit_sound, trainer_sound, repair_sound, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
