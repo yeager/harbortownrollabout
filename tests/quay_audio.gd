@@ -8,6 +8,14 @@ func run() -> void:
 	root.add_child(game)
 	await game._start_game()
 	game.set_process(false)
+	var saved_view: bool = game.cockpit_view
+	game.cockpit_view = true
+	game.vehicle_audio.update(game, .3)
+	assert(is_equal_approx(game.field_fountain.spray_audio.volume_db, -19.0))
+	game.cockpit_view = false
+	game.vehicle_audio.update(game, .3)
+	assert(is_equal_approx(game.field_fountain.spray_audio.volume_db, -11.0))
+	game.cockpit_view = saved_view
 	game.ambulance.position = Vector3(54, 0, -24)
 	game._update_quay_water(1, false)
 	var water: AudioStreamPlayer = game.quay_water
