@@ -51,3 +51,16 @@ Four more bakery runs used the same pinned engine, graphics settings and control
 | Control 2 | 28.109 ms | 31.863 ms | 9,019.5 | 1,252,629 |
 
 The candidate submitted 5,665 fewer median primitives without reducing draws. It was 2.98 and 1.19 ms slower in adjacent run medians, faster in only 11/120 and 41/120 paired frames. Its two end images match byte for byte; the matching-message first control/candidate pair differs by 98 pixels (64 above RGB 10), at `(435,150)–(483,165)` on distant traffic. This setting does not provide a verified FPS gain on this machine and remains a benchmark option only. The control spread reinforces the need for repeated paired runs. The separate render-thread engine work remains the larger measured FPS opportunity, subject to complete version-locked packaging and platform checks.
+
+## Second driving route: station at night
+
+The only traffic variant with a bakery speedup, `--batch-traffic --traffic-lod`, was repeated on the ordinary station route with the same pinned engine, X11 Compatibility, safe render thread, dry night, 100 m view, 0.75 3D scale and fixed graphics. The four control–candidate–candidate–control runs each retained focus for 120/120 frames. Player path and traffic/tram checksums matched; all 11 traffic actors moved. Data are under `~/.cache/harbortown-traffic-merged-station-amd/`.
+
+| Run | Median frame | p95 | Median draws | Median primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Original 1 | 22.266 ms | 24.183 ms | 7,174.5 | 610,635 |
+| Merged + LOD 1 | 23.178 ms | 26.571 ms | 7,127 | 609,473 |
+| Merged + LOD 2 | 23.639 ms | 26.317 ms | 7,124 | 609,341 |
+| Original 2 | 23.389 ms | 25.961 ms | 7,174.5 | 610,635 |
+
+Both candidates were slower in adjacent run medians by 0.912 and 0.251 ms despite 47–51 fewer draws and roughly 1,200 fewer primitives. The final candidate image was byte-identical to the matching-message final control image; the other pair included an unrelated changing on-screen message. At this route endpoint the merged geometry has no visible pixel difference. Combined with the bakery fidelity difference, these normal-driving measurements do not support enabling the candidate globally.

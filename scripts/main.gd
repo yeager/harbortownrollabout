@@ -14912,7 +14912,7 @@ func _update_police_gates(delta: float) -> void:
 		var width: float = gate.width
 		var panel_speed := 2.7 if gate.pedestrian else 4.5
 		var open_distance := 3.2 if gate.pedestrian else 8.0
-		var eligible := on_foot if gate.pedestrian else (not on_foot and vehicle_index in [1, XC60_POLICE, POLICE_MOTORCYCLE] and not boating and tram_mode == 0)
+		var eligible := on_foot if gate.pedestrian else (not on_foot and vehicle_index in [1, XC60_POLICE, POLICE_MOTORCYCLE, SANDCAT] and not boating and tram_mode == 0)
 		var approaching := absf(offset.x) < width*.5+1.4 and absf(offset.z) < open_distance
 		if eligible and not gate.pedestrian and not approaching:
 			var velocity := yard.global_basis.inverse()*(-actor.global_basis.z*speed)
