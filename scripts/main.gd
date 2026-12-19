@@ -18719,6 +18719,8 @@ func _crawler_clear() -> bool:
 	return true
 
 func _drive_excavator(delta: float) -> void:
+	const TRAVEL_SPEED := 1.8
+	const ARM_RATES := Vector3(.50, .65, .85)
 	crawler_contact_speed = 0.0
 	var old := excavator.transform
 	var controls_available := _world_controls_available()
@@ -18742,7 +18744,7 @@ func _drive_excavator(delta: float) -> void:
 		if not _crawler_clear(): excavator.basis = old.basis
 	excavator_turn_signals.advance(steer, delta, calm_mode or steady_player_lights)
 	var drive_strength := clampf(drive, -1.0, 1.0)
-	var target_speed := drive_strength * 1.8
+	var target_speed := drive_strength * TRAVEL_SPEED
 	var previous_speed := crawler_speed
 	var traction := 276000.0
 	if absf(target_speed) > absf(crawler_speed) or target_speed * crawler_speed < 0.0:
@@ -18786,9 +18788,9 @@ func _drive_excavator(delta: float) -> void:
 			boom_joint.rotation.x = clampf(boom_joint.rotation.x + tablet_arm_motion.y * .006, -.82, 0)
 		tablet_arm_motion = Vector2.ZERO
 		cab_turntable.rotate_y(clampf(slew, -1, 1) * delta)
-		boom_joint.rotation.x = clampf(boom_joint.rotation.x + clampf(boom, -1, 1) * delta * .50, -.82, 0)
-		stick_joint.rotation.x = clampf(stick_joint.rotation.x + clampf(stick, -1, 1) * delta * .65, -.62, .65)
-		bucket_joint.rotation.x = clampf(bucket_joint.rotation.x + clampf(bucket, -1, 1) * delta * .85, -.95, .95)
+		boom_joint.rotation.x = clampf(boom_joint.rotation.x + clampf(boom, -1, 1) * delta * ARM_RATES.x, -.82, 0)
+		stick_joint.rotation.x = clampf(stick_joint.rotation.x + clampf(stick, -1, 1) * delta * ARM_RATES.y, -.62, .65)
+		bucket_joint.rotation.x = clampf(bucket_joint.rotation.x + clampf(bucket, -1, 1) * delta * ARM_RATES.z, -.95, .95)
 	_support_bucket()
 	_move_excavator_bucket(bucket_joint.rotation.x - previous_arm.z)
 	var arm_pose := Vector3(boom_joint.rotation.x, stick_joint.rotation.x, bucket_joint.rotation.x)
@@ -18799,9 +18801,15 @@ func _drive_excavator(delta: float) -> void:
 		excavator_hydraulics.play()
 	elif not hydraulics_moving:
 		excavator_hydraulics.stop()
-	var working := not excavator.transform.is_equal_approx(old) or hydraulics_moving
-	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, 1.18 if working else 0.78, delta * 1.5)
-	siren_player.volume_db = move_toward(siren_player.volume_db, -10.0 if working else -17.0, delta * 18.0)
+	# Normalize measured movement by the joint rates above. A blocked axis adds no load.
+	var engine_load := clampf(crawler_contact_speed / TRAVEL_SPEED, 0.0, 1.0)
+	if hydraulics_moving and delta > 0.0:
+		var arm_rates := (arm_pose - previous_arm).abs() / ARM_RATES
+		var slew_travel := absf(angle_difference(previous_slew, cab_turntable.rotation.y))
+		var pump_load := (arm_rates.length() + slew_travel) / delta
+		engine_load = minf(1.0, engine_load + pump_load)
+	siren_player.pitch_scale = move_toward(siren_player.pitch_scale, lerpf(.78, 1.18, engine_load), delta * 1.5)
+	siren_player.volume_db = move_toward(siren_player.volume_db, lerpf(-17.0, -10.0, engine_load), delta * 18.0)
 	for lift in boom_lifts: lift.update_pose()
 	stick_cylinder.update_pose()
 	if not is_equal_approx(previous_arm.y, stick_joint.rotation.x):

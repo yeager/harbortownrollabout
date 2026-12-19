@@ -112,10 +112,21 @@ func check() -> void:
 	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_excavator.wav"))
 	var idle_volume: float = game.siren_player.volume_db
 	var idle_excavator_pitch: float = game.siren_player.pitch_scale
+	game.mouse_steering = .2
+	game._drive_excavator(.12)
+	var gentle_pitch: float = game.siren_player.pitch_scale
+	var gentle_gain: float = game.siren_player.volume_db
+	assert(gentle_pitch > idle_excavator_pitch and gentle_gain > idle_volume)
+	game.mouse_steering = -.2
+	game._drive_excavator(.12)
+	game.mouse_steering = 0.0
+	game._drive_excavator(.12)
 	Input.action_press("ui_right")
 	game._drive_excavator(.12)
 	Input.action_release("ui_right")
 	game.vehicle_audio.update(game, .12)
+	print("Pivot pitch and gain ", gentle_pitch, " / ", gentle_gain, " to ", game.siren_player.pitch_scale, " / ", game.siren_player.volume_db)
+	assert(game.siren_player.pitch_scale > gentle_pitch and game.siren_player.volume_db > gentle_gain)
 	assert(game.crawler_contact_speed > .35, "Pivoting must move the tracks")
 	assert(game.vehicle_audio.track_roll.playing)
 	game._drive_excavator(.12)
@@ -136,8 +147,14 @@ func check() -> void:
 	assert(is_equal_approx(game.siren_player.pitch_scale, idle_excavator_pitch))
 	assert(not game.excavator_hydraulics.playing, "The hydraulics must be silent at rest")
 	game.tablet_excavator_arm = true
+	game.tablet_arm_motion = Vector2(2, 0)
+	game._drive_excavator(.12)
+	var slow_slew: float = game.siren_player.pitch_scale
+	assert(slow_slew > idle_excavator_pitch)
+	game._drive_excavator(.12)
 	game.tablet_arm_motion = Vector2(8, 0)
 	game._drive_excavator(.12)
+	assert(game.siren_player.pitch_scale > slow_slew)
 	assert(game.excavator_hydraulics.playing, "Slewing must also sound")
 	game._toggle_pause()
 	assert(not game.excavator_hydraulics.playing, "Pause must silence the hydraulics immediately")
