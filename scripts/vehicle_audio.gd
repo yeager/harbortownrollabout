@@ -588,8 +588,7 @@ func update(city: Node3D, delta: float) -> void:
 		and city.tram_mode == 0 and not city.operating_excavator
 	if washing_vehicle != -1 and (not driving or washing_vehicle != vehicle_id):
 		set_wash(city, false)
-	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
-		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR, city.SANDCAT])
+	var enabled: bool = driving and (city.sound_on or not city._siren_path(vehicle_id).is_empty())
 	if not driving:
 		if not playing or not city.scooter.visible:
 			_stop_wheel_contacts(city)

@@ -2329,7 +2329,7 @@ func _process(delta: float) -> void:
 		if update_phase_probe != null:
 			update_phase_probe.mark("moorings")
 		runaway_duck.advance(self, delta)
-		if not boating and not operating_excavator and vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT, MONSTER_TRUCK] and siren_player.playing:
+		if not boating and not operating_excavator and siren_player.playing and vehicle_index != MONSTER_TRUCK and _siren_path(vehicle_index).is_empty():
 			var pitch_speed := 12.0 if vehicle_index in [FARM_TRACTOR, WHEEL_LOADER] else 8.33 if vehicle_index == PUCH_DAKOTA else 32.0 if vehicle_index == SNOWMOBILE else 250.0 / 3.6
 			if vehicle_index == QUATTRO: pitch_speed = 29.0
 			siren_player.pitch_scale = 0.88 + clampf(absf(speed) / pitch_speed, 0.0, 1.0) * 0.72
@@ -3873,7 +3873,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			front_reach + rear_reach, player_half_size.x, _junction_vehicle_obstacles(ambulance, parked_bounds), null, 0.0, responding)
 	queue_gap = minf(queue_gap, street_signals.road_rail_clearance(
 		ambulance.position, approach, leading_reach, tram.rail_bounds() if rail_bodies.is_empty() else rail_bodies))
-	if responding and vehicle_index != LADDER_TRUCK and siren_player.playing:
+	if responding and siren_player.playing:
 		var traffic_gap := queue_gap
 		for item in active_traffic:
 			traffic_gap = minf(traffic_gap, _forward_traffic_gap(ambulance.transform, front_reach, player_half_size.x, item.actor.position, _traffic_extent(item)))
@@ -21336,8 +21336,7 @@ func _player_extent() -> Vector2:
 
 func _player_emergency_response() -> bool:
 	return mode == "playing" and ambulance.visible and not walker.visible and not boating and tram_mode == 0 and not operating_excavator \
-		and (((vehicle_index < 3 or vehicle_index in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT]) and (lights_on or sound_on)) \
-			or (vehicle_index == LADDER_TRUCK and lights_on))
+		and (lights_on or sound_on) and not _siren_path(vehicle_index).is_empty()
 
 func _responding_road_vehicles() -> Array[Node3D]:
 	var responding: Array[Node3D] = []
@@ -35281,7 +35280,7 @@ func _siren_path(index: int) -> String:
 	match index:
 		0, DOCTOR_CAR: return AMBULANCE_SIREN
 		1, XC60_POLICE, POLICE_MOTORCYCLE, SANDCAT: return POLICE_SIREN
-		2: return FIRE_SIREN
+		2, LADDER_TRUCK: return FIRE_SIREN
 	return ""
 
 func _vehicle_preview_stream(index: int) -> AudioStream:
@@ -37161,7 +37160,7 @@ func _refresh_ui() -> void:
 	_refresh_star_progress()
 	phone.update_mission_album(MEMORY_SHEETS, mission_memories, shops, purchases)
 	light_button.text = "Lights ON" if (police_boat_lights_on if boating else lights_on) else "Lights OFF"
-	if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT]:
+	if _siren_path(vehicle_index).is_empty():
 		siren_button.text = "Engine sound ON" if sound_on else "Engine sound OFF"
 	else:
 		siren_button.text = "Siren ON" if sound_on else "Siren OFF"
@@ -37323,7 +37322,7 @@ func _refresh_ui() -> void:
 	if gallery_scroll.visible: _filter_gallery()
 	else: category_tabs.hide()
 	preview_sound_button.visible = not start_in_excavator and mode == "menu" and not boating and tram_mode == 0
-	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if vehicle_index >= 3 and vehicle_index not in [XC60_POLICE, POLICE_MOTORCYCLE, DOCTOR_CAR, SANDCAT] else "Preview siren")
+	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if _siren_path(vehicle_index).is_empty() else "Preview siren")
 	brand_logo.texture = L10n.logo(TranslationServer.get_locale())
 	driving_logo.texture = brand_logo.texture
 	driving_logo.accessibility_name = tr("Harbor Town Rollabout")

@@ -621,7 +621,11 @@ func check_response() -> void:
 	game.walker.hide()
 	game._load_vehicle_model()
 	game.speed = 0.0
-	game.sound_on = true
+	game.sound_on = false
+	game._update_siren()
+	game.vehicle_audio.update(game, .05)
+	assert(game.ambulance.get_meta("motor_player").playing and not game.siren_player.playing)
+	assert(game._vehicle_preview_stream(game.LADDER_TRUCK) == game.vehicle_audio.loop(game.FIRE_SIREN))
 	game.lights_on = false
 	game._spawn_traffic(game.VEHICLE_SCENES_ALL[game.QUATTRO], -36, 2.35, 1, 5.0)
 	var lead_car: Dictionary = game.traffic_data.back()
@@ -647,6 +651,14 @@ func check_response() -> void:
 		printerr("Traffic did not return to its lane after the ladder truck's blue lights went off")
 		quit(1)
 		return
+	game._toggle_sound()
+	assert(game.siren_player.playing and game.siren_player.stream == game.vehicle_audio.loop(game.FIRE_SIREN))
+	assert(game._player_emergency_response() and not game.lights_on)
+	for tick in 20:
+		game._update_traffic(.05)
+	assert(float(lead_car.get("yield_offset", 0.0)) >= 1.0)
+	game._toggle_sound()
+	assert(not game.siren_player.playing and not game._player_emergency_response())
 	print("Traffic moved over for the ladder truck's blue lights and returned when they switched off.")
 	lead_car.actor.hide()
 	game.traffic_data.clear()

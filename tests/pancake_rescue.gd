@@ -155,6 +155,7 @@ func verify() -> void:
 	root.add_child(game)
 	game._on_vehicle_selected(game.LADDER_TRUCK)
 	await game._start_game()
+	assert(not game.sound_on and not game.lights_on and not game.siren_player.playing)
 	game.set_process(false)
 	if not capture_dir.is_empty():
 		Engine.time_scale=0
@@ -208,7 +209,8 @@ func verify() -> void:
 	game.phone.open_button.pressed.emit()
 	game.phone.town_activity.pressed.emit()
 	assert(job.stage == job.Stage.RAISING and job.movable_parts.size() > 35)
-	game.sound_on = true
+	game._update_siren()
+	assert(not game.siren_player.playing)
 	job.advance(game, 1.4)
 	game.vehicle_audio.update(game, .016)
 	var lift: AudioStreamPlayer3D = game.vehicle_audio.aerial_lift
