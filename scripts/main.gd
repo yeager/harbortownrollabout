@@ -4311,7 +4311,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if moving_on_ground:
 		if vehicle_index == MOWER and weather.snow < .12:
 			var was_mown := _meadow_cut_fraction() >= MOWING_GOAL
-			ground_work.sweep(previous_pose, ambulance.global_transform, Vector3(-.65,0,-1.04), Vector3(.65,0,-1.04), true)
+			if ground_work.sweep(previous_pose, ambulance.global_transform, Vector3(-.65,0,-1.04), Vector3(.65,0,-1.04), true):
+				vehicle_audio.mower_contact(self)
 			if free_drive and not practice_active and not was_mown and _meadow_cut_fraction() >= MOWING_GOAL:
 				_finish_road_work("Ready for a picnic!")
 		elif vehicle_index == FARM_TRACTOR and weather.season == 4 and weather.snow >= .12 and speed > 0:

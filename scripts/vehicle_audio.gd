@@ -260,6 +260,9 @@ var leaf_rustle: AudioStreamPlayer3D
 var paver_feed: AudioStreamPlayer3D
 var asphalt_cut: AudioStreamPlayer3D
 var stripe_spray: AudioStreamPlayer3D
+var mower_cut: AudioStreamPlayer3D
+var mowing_left := 0.0
+const DECK_CENTER := Vector3(0, 0, -1.04)
 var plough: AudioStreamPlayer3D
 var plough_vehicle := -1
 var plough_left := 0.0
@@ -615,6 +618,8 @@ func update(city: Node3D, delta: float) -> void:
 	_update_fire_hose(city, playing and vehicle_id == 2)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
 	_update_roadwork(city, enabled, contact_speed, delta)
+	if mowing_left > 0.0:
+		_update_mower(city, driving and vehicle_id == city.MOWER, delta)
 	if plough_left > 0.0:
 		_update_plough(city, driving and vehicle_id == plough_vehicle, delta)
 	_update_snow_discharge(city, enabled and vehicle_id == city.SNOW_BLOWER, contact_speed, delta)
@@ -1931,6 +1936,26 @@ func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -
 		_play_equipment_source(stripe_spray, sprayer.global_position, .96 + .08 * load_factor, -19.0 + 4.0 * load_factor, delta)
 	elif is_instance_valid(stripe_spray) and stripe_spray.playing:
 		stripe_spray.stop()
+
+func mower_contact(city: Node3D) -> void:
+	# The mowing mask extends under roads. Check the physical surface too.
+	var edge: Vector3 = city.ambulance.to_global(DECK_CENTER)
+	edge.y = city._surface_height(edge.x, edge.z)
+	if city._grass_underfoot(edge):
+		mowing_left = clampf(.34 / maxf(.1, absf(city.speed)), .13, .45)
+
+func _update_mower(city: Node3D, driving: bool, delta: float) -> void:
+	mowing_left -= delta
+	if not driving or absf(city.speed) < .05 or city.weather.snow >= .12 or mowing_left <= 0.0:
+		mowing_left = 0.0
+		if is_instance_valid(mower_cut):
+			mower_cut.stop()
+		return
+	if not is_instance_valid(mower_cut):
+		mower_cut = _equipment_source(city, "Grass clippings", "res://audio/mower_cut.wav")
+	var load_factor := smoothstep(.05, 3.2, absf(city.speed))
+	var gain := -23 + 8 * load_factor + linear_to_db(minf(1, mowing_left / .09))
+	_play_equipment_source(mower_cut, city.ambulance.to_global(DECK_CENTER), 1.04 - .09 * load_factor, gain, delta)
 
 func plough_contact(city: Node3D) -> void:
 	# Bridge one quarter-metre snow texel, with a short tail at walking speed.

@@ -15,8 +15,23 @@ func check_perimeter() -> void:
 	game.ambulance.position = Vector3(-26, 0, 55)
 	game.ambulance.rotation.y = -PI * .5
 	game.mouse_gas = true
+	var meadow_start: Transform3D = game.ambulance.transform
 	for frame in 95:
 		game._drive(1.0 / 60.0)
+		game.vehicle_audio.update(game, 1.0 / 60.0)
+	var cut: AudioStreamPlayer3D = game.vehicle_audio.mower_cut
+	assert(is_instance_valid(cut) and cut.playing)
+	assert(cut.global_position.is_equal_approx(game.ambulance.to_global(Vector3(0, 0, -1.04))))
+	game.paused = true
+	game.vehicle_audio.update(game, 0)
+	assert(not cut.playing)
+	game.paused = false
+	game.ambulance.transform = meadow_start
+	game.speed = 0
+	for frame in 60:
+		game._drive(1.0 / 60.0)
+		game.vehicle_audio.update(game, 1.0 / 60.0)
+		assert(not cut.playing)
 	game.mouse_gas = false
 	game.ground_work.update(.1, game.weather.snow)
 	game._update_meadow_sign()
