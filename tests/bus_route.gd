@@ -397,6 +397,17 @@ func check_route_stops(game) -> void:
 			quit(1)
 			return
 		var stop_button: MeshInstance3D = game.vehicle_model.find_child("Stop button", true, false)
+		var housing := stop_button.get_parent() as MeshInstance3D
+		var pole: Node3D = game.vehicle_model.find_child("Passenger handrail", true, false)
+		var offset := housing.to_local(pole.global_position)
+		if absf(offset.x) > .001 or absf(offset.z - .05) > .001 or housing.material_override != null:
+			printerr("The request switch must wrap the passenger rail and light only its lens")
+			quit(1)
+			return
+		if absf(stop_button.get_aabb().position.z + .031) > .001:
+			printerr("The stop button moved out of reach")
+			quit(1)
+			return
 		var button_finish := stop_button.material_override as StandardMaterial3D
 		if (button_finish.emission_energy_multiplier > 0.0) != (leg == 1):
 			printerr("The stop button did not follow the saved or cleared request")
@@ -490,6 +501,16 @@ func check_route_stops(game) -> void:
 				assert(not game.vehicle_audio.bus_bell.playing)
 				if not game.bus_stop_request.is_visible_in_tree() or game.bus_request_arm.rotation.x < 1.0 or button_finish.emission_energy_multiplier <= 0.0:
 					printerr("Passengers did not signal the upcoming stop")
+					quit(1)
+					return
+				var hand := game.bus_request_arm.get_child(1) as MeshInstance3D
+				var closest := INF
+				for point: Vector3 in hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					var local := stop_button.to_local(hand.to_global(point))
+					if Vector2(local.x, local.y).length() < .022:
+						closest = minf(closest, stop_button.get_aabb().position.z - local.z)
+				if absf(closest) > .003:
+					printerr("The fingertip missed the stop button face by ", closest, " m")
 					quit(1)
 					return
 				if game.driver_bus_stop_board.text != game.tr("Stop requested") or game.driver_bus_stop_board.modulate != game.bus_stop_request.modulate:

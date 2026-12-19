@@ -25956,22 +25956,19 @@ func _fit_bus_interior() -> void:
 		_fit_bus_passenger_seat(passenger_actor, cushion, vehicle_model)
 	var rider := seated_bus_riders.get_child(0) as Node3D
 	bus_request_arm = rider.get_meta("arms")[0]
+	# Reach around the next seat. Align the lens with the fingertip.
+	bus_request_arm.rotation.y = .25
 	bus_request_arm.rotation.x = PI/2
-	var contact := rider.transform * bus_request_arm.transform * (bus_request_arm.get_child(1) as Node3D).position
+	var hand := bus_request_arm.get_child(1) as MeshInstance3D
+	var tip := Vector3(0, hand.get_aabb().position.y, 0)
+	var contact := rider.transform * bus_request_arm.transform * hand.transform * tip
+	contact.z += .031 + .004 # Lens depth and fingertip projection at this arm angle.
 	bus_request_arm.rotation.x = BUS_PASSENGER_REST_ANGLE
 	_make_box("Passenger handrail",Vector3(.045,2.11,.045),Vector3(contact.x,BUS_SALOON_FLOOR_Y+1.055,contact.z+.05),Color("#eabc4e"),false,vehicle_model)
-	var button_housing := _make_box("Stop button housing", Vector3(.085,.095,.046), contact, Color("#24282a"), false, vehicle_model)
-	var stop_button := MeshInstance3D.new()
-	stop_button.name = "Stop button"
-	var cap := CylinderMesh.new()
-	cap.top_radius = .030
-	cap.bottom_radius = .030
-	cap.height = .010
-	cap.radial_segments = 16
-	stop_button.mesh = cap
-	stop_button.rotation.x = PI * .5
-	stop_button.position.z = -.026
-	button_housing.add_child(stop_button)
+	var control := preload("res://environment/bus_request.glb").instantiate() as Node3D
+	control.position = contact
+	vehicle_model.add_child(control)
+	var stop_button := control.find_child("Stop button", true, false) as MeshInstance3D
 	var button_finish := _material(Color("#a52c32"), .43, true).duplicate() as StandardMaterial3D
 	button_finish.emission = Color("#ff4036")
 	button_finish.emission_energy_multiplier = 0.0

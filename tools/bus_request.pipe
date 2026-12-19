@@ -1,0 +1,15 @@
+# Bus 74 request control. Origin is the existing hand target. Front +Y.
+def case(p) = p | mat("Pewter",color=(.344,.391,.41),roughness=.53)
+def rim(p) = p | mat("Graphite",color=(.039,.044,.048),roughness=.54)
+# Clasp wraps the 45 mm square rail 50 mm behind the passenger's hand.
+_outer = [(-.026,-.029),(.026,-.029),(.030,-.025),(.030,.025),(.026,.029),(-.026,.029),(-.030,.025),(-.030,-.025)]
+_inner = [(-.0226,-.0226),(-.0226,.0226),(.0226,.0226),(.0226,-.0226)]
+Clasp = rim(extrude2d(_outer,-.042,.042,holes=[_inner]) | move(0,-.05,0))
+Housing = case(box(.089,.122,.046) | bevel(vertical,.029,5) | bevel(rim,.006,2) | rot(90,0,0) | smooth(55))
+Bezel = rim(revolve([(.0305,.020),(.035,.020),(.035,.024),(.033,.027),(.0305,.027),(.0305,.020)],32) | rot(-90,0,0) | smooth(55))
+Face = revolve([(.0287,.021),(.0287,.028),(.028,.030),(.022,.031)],32) | rot(-90,0,0) | smooth(55) | mat("Signal red",color=(.376,.025,.032),roughness=.43)
+def arrow(s) = extrude2d([(-.016,.005),(0,-.001),(.016,.005),(.016,0),(0,-.006),(-.016,0)],.021,.025) | rot(-90,0,0) | rot(0,90+90*s,0) | move(0,0,s*.044) | mat("Lemon",color=(1,.68,.038),roughness=.5)
+Upper = arrow(1)
+Lower = arrow(-1)
+camera((.16,.33,.088),(0,-.012,0),fov=26)
+render(studio=true)

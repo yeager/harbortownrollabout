@@ -2271,3 +2271,4 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Modellera en sittande nalle med sydd mun, trampdynor och rosett i Bob. Kontrollera båda butiksplaceringarna och att nallen följer spelarens hand efter köp och omladdning. [Underlag](model-reviews/toy-plush-20261219.md).
 - [x] Modellera sex hängande handgrepp för buss 74 i Bob med fäste, tapp och gummihylsa. Kontrollera monteringen i ruttestet och granska kupén i dagsljus och nattläge. [Underlag](model-reviews/bus-handgrip-20261219.md).
+- [x] Bygg stoppknappen i buss 74 i Bob med ett fäste runt ledstången, en rundad kåpa, två gula pilar och separat röd lins. Granska knappen med släckt och tänd stoppsignal och kontrollera den sparade begäran i ruttestet. [Underlag](model-reviews/bus-request-20261219.md).
