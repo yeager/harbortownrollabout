@@ -9,6 +9,8 @@ func check() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	game.start_button.pressed.emit()
+	var saved_listener: Vector3 = game.listener.global_position
+	game.listener.global_position = Vector3(68, 1, game.FERRY_LANDINGS[0])
 	game.wave_time=game.ferry_delay
 	game._update_moorings(0)
 	assert(game.ferry_engine.playing)
@@ -16,11 +18,21 @@ func check() -> void:
 	assert(game.ferry_engine.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
 	assert(not game.ferry_wash.playing)
 	var dock_pitch: float = game.ferry_engine.pitch_scale
+	game.listener.global_position = Vector3(68, 1, -42)
 	game.wave_time=game.ferry_delay+17
 	game._update_moorings(0)
 	assert(game.ferry_engine.pitch_scale>dock_pitch,"Ferry engine should respond to crossing speed")
 	assert(game.ferry_wash.playing and game.ferry_wash.position.z < 0.0)
 	var crossing_position: Vector3 = game.ferry.global_position
+	game.listener.global_position = crossing_position + Vector3.RIGHT * 32
+	game._sync_ferry_engine()
+	assert(game.ferry_engine.playing and not game.ferry_wash.playing)
+	game.listener.global_position = crossing_position + Vector3.RIGHT * 80
+	game._sync_ferry_engine()
+	assert(not game.ferry_engine.playing and not game.ferry_wash.playing)
+	game.listener.global_position = crossing_position + Vector3.UP
+	game._sync_ferry_engine()
+	assert(game.ferry_engine.playing and game.ferry_wash.playing)
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED if game.tablet_controls != null
 		else Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	assert(game.paused and not game.ferry_engine.playing and not game.ferry_wash.playing, "Suspension must silence the ferry without another frame")
@@ -36,6 +48,7 @@ func check() -> void:
 	game.wave_time = game.ferry_delay + 29.0
 	game._update_moorings(0)
 	assert(not game.ferry_wash.playing)
+	game.listener.global_position = saved_listener
 	game.boating=true
 	game.police_boating=false
 	game._update_siren()

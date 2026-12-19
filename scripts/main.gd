@@ -12119,7 +12119,6 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_departure.bus = &"Traffic and radio"
 	ferry_departure.unit_size = 6.0
 	ferry_departure.max_distance = 55.0
-	ferry_departure.volume_db = -15.0
 	ferry_departure.position.y = 3.5
 	ferry.add_child(ferry_departure)
 	launch_wash.stream = vehicle_audio.loop("res://audio/motorboat_wash.wav")
@@ -12166,13 +12165,11 @@ func _build_marina(rail_metal: Material) -> void:
 	ferry_boarding_chime.stream = preload("res://audio/ferry_boarding.wav")
 	ferry_boarding_chime.max_distance = 32
 	ferry_boarding_chime.unit_size = 5
-	ferry_boarding_chime.volume_db = -7
 	add_child(ferry_boarding_chime)
 	ferry_contact.bus = &"Traffic and radio"
 	ferry_contact.stream = preload("res://audio/ferry_contact.wav")
 	ferry_contact.max_distance = 23.0
 	ferry_contact.unit_size = 4.0
-	ferry_contact.volume_db = -8.0
 	add_child(ferry_contact)
 	var landing_boards := _deck_material(Color("#847968"))
 	var gangway_boards := _deck_material(Color("#9d8469"), true)
@@ -13170,16 +13167,16 @@ func _update_moorings(delta: float) -> void:
 	if stop >= 0 and fmod(trip_time, 29.0) < 2.0 and floori(trip_time / 29.0) > floori(previous_trip / 29.0):
 		ferry_contact.position = Vector3(65.9, -.76, FERRY_LANDINGS[stop])
 		ferry_contact.pitch_scale = 1.0 if stop == 0 else .94
-		ferry_contact.play()
+		_play_ferry_signal(ferry_contact, -8.0)
 	var signal_on := stop >= 0 and fmod(trip_time,29.0) >= 2.0
 	for i in ferry_boarding_lamps.size():
 		ferry_boarding_lamps[i].visible = signal_on and i == stop
 	if signal_on and trip_delta > 0 and floori((trip_time-2.0)/29.0) > floori((trip_time-trip_delta-2.0)/29.0):
 		ferry_boarding_chime.position = ferry_boarding_lamps[stop].position
-		ferry_boarding_chime.play()
+		_play_ferry_signal(ferry_boarding_chime, -7.0)
 	# The trip clock stops when a boat obstructs Lotten.
 	if trip_delta > 0.0 and floori((trip_time - 5.0) / 29.0) > floori((previous_trip - 5.0) / 29.0):
-		ferry_departure.play()
+		_play_ferry_signal(ferry_departure, -15.0)
 	for swivel in windsock_swivels:
 		swivel.rotation.y = -weather.wind_angle
 	quay_windsock_finish.set_shader_parameter("wind_time", weather.wind_time)
@@ -13215,7 +13212,7 @@ func _update_moorings(delta: float) -> void:
 	# Normalized speed of the smoothstep crossing, signed toward the current landing.
 	var motion := 4.0 * progress * (1.0 - progress) * ferry_speed_factor
 	var ferry_pitch := lerpf(.66, .87, motion)
-	var ferry_volume := lerpf(-22, -14, motion)
+	var ferry_volume := lerpf(-22, -14, motion) - vehicle_audio.street_loss_db
 	if not is_equal_approx(ferry_engine.pitch_scale, ferry_pitch):
 		ferry_engine.pitch_scale = ferry_pitch
 	if not is_equal_approx(ferry_engine.volume_db, ferry_volume):
@@ -13225,7 +13222,7 @@ func _update_moorings(delta: float) -> void:
 	var ferry_direction := -1.0 if leg == 1 else 1.0
 	ferry_wash.position = Vector3(0, .05, -ferry_direction * 6.4)
 	ferry_wash_strength = smoothstep(.02, .8, motion)
-	var wash_volume := lerpf(-47.0, -13.0, ferry_wash_strength)
+	var wash_volume := lerpf(-47.0, -13.0, ferry_wash_strength) - vehicle_audio.street_loss_db
 	if not is_equal_approx(ferry_wash.volume_db, wash_volume):
 		ferry_wash.volume_db = wash_volume
 	_sync_ferry_engine()
@@ -35248,18 +35245,29 @@ func _require_centered_sticks() -> void:
 	release_camera_stick = not _gamepad_look().is_zero_approx()
 	release_left_stick = not _gamepad_move().is_zero_approx()
 
+func _play_ferry_signal(source: AudioStreamPlayer3D, level_db: float) -> void:
+	if mode == "playing" and not paused and vehicle_audio.in_earshot(self, source):
+		source.volume_db = level_db - vehicle_audio.street_loss_db
+		source.play()
+
 func _sync_ferry_engine() -> void:
-	if mode != "playing" or paused:
-		ferry_engine.stop()
+	var active := mode == "playing" and not paused
+	if not active:
 		ferry_departure.stop()
 		ferry_boarding_chime.stop()
 		ferry_contact.stop()
-	elif not ferry_engine.playing:
-		ferry_engine.play()
-	if mode != "playing" or paused or ferry_wash_strength <= 0.0:
-		ferry_wash.stop()
-	elif not ferry_wash.playing:
-		ferry_wash.play()
+	var engine := active and vehicle_audio.in_earshot(self, ferry_engine)
+	if engine != ferry_engine.playing:
+		if engine:
+			ferry_engine.play()
+		else:
+			ferry_engine.stop()
+	var wash := active and ferry_wash_strength > 0.0 and vehicle_audio.in_earshot(self, ferry_wash)
+	if wash != ferry_wash.playing:
+		if wash:
+			ferry_wash.play()
+		else:
+			ferry_wash.stop()
 
 func _toggle_pause() -> void:
 	if mode != "playing": return

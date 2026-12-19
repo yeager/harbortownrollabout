@@ -124,6 +124,16 @@ func check_crossings() -> void:
 	print("Lotten cleared the northern bridge in both directions. All seven moorings held through 58 wave samples.")
 	var original_scale: Vector3 = game.walker.scale
 	for departure in game.FERRY_LANDINGS.size():
+		var saved_listener: Vector3 = game.listener.global_position
+		game.listener.global_position = Vector3(-80, 1, game.FERRY_LANDINGS[departure])
+		game.wave_time = (departure + 2) * 29.0 - .2
+		game._update_moorings(.25)
+		assert(game._ferry_stop() == departure and not game.ferry_contact.playing)
+		game._update_moorings(2.0)
+		assert(game.ferry_boarding_lamps[departure].visible and not game.ferry_boarding_chime.playing)
+		game._update_moorings(3.0)
+		assert(not game.ferry_departure.playing and not game.ferry_engine.playing)
+		game.listener.global_position = Vector3(64.9, 1, game.FERRY_LANDINGS[departure])
 		game.ferry_contact.stop()
 		game.wave_time = (departure + 2) * 29.0 - .2
 		game._update_moorings(.1)
@@ -167,6 +177,7 @@ func check_crossings() -> void:
 			printerr("Boarding beacon still lit after departure")
 			quit(1)
 			return
+		game.listener.global_position = saved_listener
 		var quay_z: float = game.FERRY_LANDINGS[departure]
 		game.walker.position = Vector3(64.9, game._foot_height(64.9, quay_z), quay_z)
 		game.wave_time = departure * 29.0 + 1.0
