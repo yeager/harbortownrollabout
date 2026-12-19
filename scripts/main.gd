@@ -13092,20 +13092,9 @@ func _add_moored_outboard(boat: Node3D, metal: Material) -> void:
 		Vector3(.144, -.196, 0), graphite, false, motor)
 	_add_moored_round_fitting(motor, "Gearcase", Vector3(.064, -.238, 0),
 		Vector3(.199, -.238, 0), .031, metal)
-	var cowl := MeshInstance3D.new()
-	cowl.name = "Outboard cowl"
-	var shell := CapsuleMesh.new()
-	shell.radius = .135
-	shell.height = .39
-	shell.radial_segments = 20
-	shell.rings = 6
-	shell.material = _material(graphite, .34)
-	cowl.mesh = shell
-	cowl.scale = Vector3(.80, .68, 1)
+	var cowl := preload("res://environment/moored_cowl.glb").instantiate() as Node3D
 	cowl.position = Vector3(.106, .127, 0)
 	motor.add_child(cowl)
-	_make_box("Cowl seam", Vector3(.172, .018, .238), Vector3(.106, .063, 0),
-		Color("#60717a"), false, motor)
 
 
 func _add_moored_round_fitting(parent: Node3D, part_name: String, start: Vector3, end: Vector3,
