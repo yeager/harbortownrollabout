@@ -588,6 +588,46 @@ func check() -> void:
 		game.paused = false
 	game.vehicle_index = road_vehicle
 	game.road_contact_speed = 0.0
+	var previous_sound: bool = game.sound_on
+	game.sound_on = true
+	for car in [game.CLASSIC_ESTATE, game.CLASSIC_FASTBACK, game.GULLWING, game.WILLIS_JIP,
+			game.QUATTRO, game.TURBO_86, game.PORSJE_917]:
+		game.vehicle_index = car
+		game.speed = -1.0
+		game.road_contact_speed = 1.0
+		audio.update(game, .1)
+		var gear: AudioStreamPlayer = audio.reverse_gear
+		assert(gear.playing and gear.bus == &"Engines", str(car))
+		var low := gear.pitch_scale
+		var quiet := gear.volume_db
+		game.speed = -5.0
+		game.road_contact_speed = 5.0
+		audio.update(game, .25)
+		assert(gear.pitch_scale > low and gear.volume_db > quiet)
+		game.road_contact_speed = 0.0
+		audio.update(game, .1)
+		assert(not gear.playing)
+		game.road_contact_speed = 2.0
+		game.speed = 2.0
+		audio.update(game, .1)
+		assert(not gear.playing)
+	game.speed = -2.0
+	audio.update(game, .1)
+	assert(audio.reverse_gear.playing)
+	game.paused = true
+	audio.update(game, 0)
+	assert(not audio.reverse_gear.playing)
+	game.paused = false
+	game.sound_on = false
+	audio.update(game, .1)
+	assert(not audio.reverse_gear.playing)
+	game.sound_on = true
+	for other in [game.BUS, game.RECOVERY, game.HARLY, game.ELECTRIC_SEDAN]:
+		game.vehicle_index = other
+		audio.update(game, .1)
+		assert(not audio.reverse_gear.playing)
+	game.sound_on = previous_sound
+	print("PASS: seven reverse gears follow measured motion and stay separate from warning tones")
 	var forward_tones: Array[float] = []
 	for vehicle: int in [game.ELECTRIC_SEDAN, game.SYBERTRAK]:
 		game.vehicle_index = vehicle

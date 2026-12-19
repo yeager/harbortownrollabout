@@ -396,6 +396,12 @@ func loop(path: String) -> AudioStreamWAV:
 # Fictional automatic shift points for the five-speed racing profile.
 const PORSJE_917_GEAR_LIMITS_KMH := [80.0, 135.0, 190.0, 250.0, 320.0]
 
+# Relative gear mesh pitch for older manuals and the racing gearbox.
+const REVERSE_RATIOS := {
+	"classic_estate": .90, "classic_fastback": 1.02, "gullwing": .96,
+	"willis_jip": .82, "rally_coupe": 1.08, "porsje_911_turbo86": 1.04, "porsje_917": 1.14,
+}
+var reverse_gear: AudioStreamPlayer
 var racing_gear := -1
 var racing_shift: AudioStreamPlayer
 
@@ -515,6 +521,7 @@ func update(city: Node3D, delta: float) -> void:
 		_update_racing_gear(city)
 	elif racing_gear >= 0:
 		_reset_racing_gear()
+	_update_reverse_gear(city, enabled, contact_speed, delta)
 	_update_wipers(city, driving)
 	_update_hitch(city, driving, delta)
 	_update_charger(city, driving, delta)
@@ -736,6 +743,19 @@ func play_indicator_click(city: Node3D, lit: bool) -> void:
 	indicator_click.pitch_scale = clampf(float(data.base_pitch), .8, 1.15)
 	indicator_click.volume_db = -10.0 if data.kind == "electric" else -7.0
 	indicator_click.play()
+
+func _update_reverse_gear(city: Node3D, enabled: bool, pace: float, delta: float) -> void:
+	if not enabled or city.speed >= 0.0 or pace < .12 or not REVERSE_RATIOS.has(road_profile.variant):
+		if reverse_gear and reverse_gear.playing:
+			reverse_gear.stop()
+		return
+	if not reverse_gear:
+		reverse_gear = _make_road_contact_player(city, "Reverse gear", "res://audio/reverse_gear.wav")
+		reverse_gear.bus = &"Engines"
+	var ratio: float = REVERSE_RATIOS[road_profile.variant]
+	var tone := ratio * clampf(.43 + pace * .18, .45, 1.96)
+	var gain := lerpf(-43.0, -26.0, smoothstep(.12, 4.5, pace))
+	_set_road_contact_sound(reverse_gear, tone, gain + (3.0 if city.cockpit_view else 0.0), delta)
 
 func _update_electric_alert(city: Node3D, vehicle: Node3D, pace: float) -> void:
 	var reversing: bool = city.speed < 0.0
@@ -1445,6 +1465,8 @@ func _set_road_contact_sound(player: AudioStreamPlayer, pitch_scale: float, gain
 		player.play()
 
 func stop_driver_motor(actor: Node3D) -> void:
+	if reverse_gear:
+		reverse_gear.stop()
 	_reset_racing_gear()
 	if not actor.has_meta("motor_player"):
 		return
