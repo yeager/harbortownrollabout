@@ -139,6 +139,7 @@
 - [x] crash_tow verifierar även aktivt 3D-ljud vid backning mot mötande trafik och sneda trafikträffar från båda sidor i 60 graders vinkel genom spelets körlogik i Godot NG.
 - [x] Lätt krock från 1,2 m per sekund upp till bärgningsgränsen ger en kort 3D-stöt utan rök eller samtal. Kraftig krock tar över direkt. crash_tow och pause_effects godkända i Godot NG.
 - [x] Motorbåt och polisbåt får fartberoende 3D-ljud när skrovet stoppas av hinder. För, akter och tyst krypfart testade mot bropelare i boat_wakes med Godot NG.
+- [x] Inkommande svall ger ett riktat 3D-plask vid skrovet. boat_wakes verifierar båda sidor på motorbåt och polisbåt, utebliven upprepning på samma vågtopp och färjans båda färdriktningar vid stillaliggande motorbåt i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

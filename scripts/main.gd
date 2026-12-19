@@ -1525,6 +1525,8 @@ var boat_cab_view := false
 var launch_helm_angle := 0.0
 var launch_propeller_thrust := 0.0
 var hull_wave := AudioStreamPlayer3D.new()
+var wake_slap := AudioStreamPlayer3D.new()
+var wake_crest_active := false
 var hull_contact := AudioStreamPlayer3D.new()
 var launch_shift := AudioStreamPlayer3D.new()
 var launch_wash := AudioStreamPlayer3D.new()
@@ -11195,6 +11197,8 @@ func _select_police_boat(active: bool) -> void:
 	if active == police_boating:
 		return
 	police_boating = active
+	wake_crest_active = false
+	wake_slap.stop()
 	hull_contact.stop()
 	launch_shift.stop()
 	_set_launch_thrust(0.0)
@@ -12186,6 +12190,11 @@ func _build_marina(rail_metal: Material) -> void:
 	hull_contact.unit_size = 7.0
 	hull_contact.max_distance = 36.0
 	add_child(hull_contact)
+	wake_slap.stream = preload("res://audio/wake_slap.wav")
+	wake_slap.bus = &"Traffic and radio"
+	wake_slap.unit_size = 7.0
+	wake_slap.max_distance = 30.0
+	add_child(wake_slap)
 	hull_wave.stream = vehicle_audio.loop("res://audio/hull_wave.wav")
 	hull_wave.bus = &"Traffic and radio"
 	hull_wave.unit_size = 6.0
@@ -13384,12 +13393,29 @@ func _update_moorings(delta: float) -> void:
 	water_finish.set_shader_parameter("mooring_tops", buoy_tops)
 
 
+func _sound_incoming_wake(swell: Vector3) -> void:
+	# Leave the crest before rearming. The launch's own wake is filtered upstream.
+	if not boating or swell.y < .008:
+		wake_crest_active = false
+	elif not wake_crest_active and swell.y >= .025:
+		wake_crest_active = true
+		if paused or mode != "playing" or wake_slap.playing:
+			return
+		var slope := Vector2(swell.x, swell.z).normalized()
+		var beam := 1.42 if police_boating else 1.0
+		var reach := POLICE_BOAT_HALF_LENGTH if police_boating else 2.4
+		wake_slap.global_position = launch.to_global(Vector3(slope.x * beam, .08, slope.y * reach))
+		wake_slap.pitch_scale = .81 if police_boating else 1.0
+		wake_slap.volume_db = lerpf(-15, -7, smoothstep(.025, .11, swell.y))
+		wake_slap.play()
+
 func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	# Convert the surface gradient into hull axes, then lift the uphill side of the hull.
 	var launch_wave := boat_wakes.bounded_surface(launch.position, wake_bounds, -1 if boating else 0).rotated(Vector3.UP, -launch.rotation.y)
 	launch.position.y = -.94 + .026*sin(wave_time*1.7) + clampf(launch_wave.y * .75, -.20, .20)
 	launch.rotation.x = clampf(-launch_wave.z * .22, -.12, .12)
 	launch.rotation.z = (launch_steering_roll if boating else 0.0) + clampf(launch_wave.x * .22, -.12, .12)
+	_sound_incoming_wake(launch_wave)
 	if police_boating:
 		var civilian_wave := boat_wakes.bounded_surface(civilian_launch_pose.origin, wake_bounds).rotated(Vector3.UP, -parked_launch.rotation.y)
 		parked_launch.position.y = civilian_launch_pose.origin.y + clampf(civilian_wave.y * .75, -.20, .20)
@@ -36306,6 +36332,7 @@ func _update_siren() -> void:
 		launch_wash.stop()
 		launch_shift.stop()
 		hull_contact.stop()
+		wake_slap.stop()
 		hull_wave.stop()
 	if not _loader_bucket_available() and not (_dumper_controls() and dumper_vehicle.tipping):
 		loader_hydraulics.stop()

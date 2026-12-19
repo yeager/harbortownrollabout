@@ -70,6 +70,17 @@ func verify() -> void:
 				var projection := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
 				var footprint: Rect2 = game._launch_footprint(game.launch.position, angle)
 				assert(footprint.grow(.001).encloses(projection))
+		game.wake_slap.stop()
+		game._sound_incoming_wake(Vector3.ZERO)
+		game._sound_incoming_wake(Vector3(.12, .05, 0))
+		assert(game.wake_slap.playing and game.launch.to_local(game.wake_slap.global_position).x > .9)
+		game.wake_slap.stop()
+		game._sound_incoming_wake(Vector3(.08, .04, 0))
+		assert(not game.wake_slap.playing)
+		game._sound_incoming_wake(Vector3.ZERO)
+		game._sound_incoming_wake(Vector3(-.12, .05, 0))
+		assert(game.wake_slap.playing and game.launch.to_local(game.wake_slap.global_position).x < -.9)
+		game.wake_slap.stop()
 		var original: Vector3 = game.launch.position
 		game.launch.position = Vector3(58.5, -.94, 88)
 		for approach in [2.0, -1.5]:
@@ -307,12 +318,15 @@ func verify() -> void:
 		"The buoy must return to its calm-water height after both wakes expire.")
 
 	# Let the ferry emit its own wakes on both legs with the motorboat alongside.
+	game.boating = true
 	var ferry_probe := Vector2(79.0, -42.0)
 	for departure in [0.0, 29.0]:
 		game.wave_time = departure
 		game.ferry_delay = 0.0
 		game.launch.position = Vector3(ferry_probe.x, -.94, ferry_probe.y)
 		wakes.clear()
+		game.wake_slap.stop()
+		var first_slap := -1
 		var first_emission := -1
 		var first_arrival := -1
 		var peak_heave := 0.0
@@ -327,8 +341,12 @@ func verify() -> void:
 			var heave := absf(game.launch.position.y - calm_height)
 			if first_arrival < 0 and heave > .01:
 				first_arrival = frame
+			if first_slap < 0 and game.wake_slap.playing:
+				first_slap = frame
+				assert(heave >= .018 and first_arrival >= 0)
 			peak_heave = maxf(peak_heave, heave)
 			assert(Vector2(game.launch.position.x, game.launch.position.z) == ferry_probe)
+		assert(first_slap >= 0 and first_slap >= first_arrival)
 		assert(first_emission >= 5 * 60 and first_arrival > first_emission and peak_heave > .025,
 			"Ferry leg starting at %s s emitted at frame %s, arrived at frame %s, peak heave %.4f m" % [
 				departure, first_emission, first_arrival, peak_heave])
