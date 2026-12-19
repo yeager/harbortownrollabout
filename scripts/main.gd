@@ -19114,6 +19114,7 @@ func _change_seat() -> void:
 	if mode == "playing" and not paused and harvest_landmark.is_inside_tree():
 		if harvest_landmark.driving:
 			harvest_landmark.leave()
+			_sync_machine_listener()
 			_refresh_ui()
 			return
 		if not boating and tram_mode == 0 and not ferry_passenger and harvest_landmark.can_board():
@@ -19124,6 +19125,7 @@ func _change_seat() -> void:
 	if timber_crane and timber_crane.active: return
 	if mobile_crane.working:
 		mobile_crane.leave()
+		_sync_machine_listener()
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		warehouse.leave_forklift_job(true)
@@ -20077,6 +20079,10 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	return actor
 
 func _listener_velocity() -> Vector3:
+	if harvest_landmark.driving:
+		return -harvest_landmark.combine.global_basis.z * harvest_landmark.drive_speed
+	if mobile_crane.working:
+		return Vector3.ZERO
 	if boating:
 		return Vector3.FORWARD.rotated(Vector3.UP,launch.rotation.y)*launch_speed
 	if tram_mode > 0:
@@ -30963,7 +30969,34 @@ func _update_camera_height_input(delta: float) -> void:
 		orbit_height = clampf(orbit_height + height_input * delta * 3.0,
 			CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
+func _sync_machine_listener() -> void:
+	var mount: Node3D
+	var eye: Vector3
+	if harvest_landmark.driving:
+		mount = harvest_landmark.combine
+		eye = harvest_landmark.driver_eye()
+	elif mobile_crane.working:
+		mount = mobile_crane.turret
+		eye = mobile_crane.OPERATOR_EYE
+	elif listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret:
+		listener.reparent(walker, false)
+		listener.transform = Transform3D(walker.global_basis.inverse() * walk_basis, Vector3.UP * 1.6)
+		listener.make_current()
+		return
+	else:
+		return
+	# Keep distance tied to the operator even in overview, with stereo aligned to the screen.
+	if listener.get_parent() != mount:
+		listener.reparent(mount, false)
+		listener.make_current()
+	listener.transform = Transform3D(mount.global_basis.inverse() * camera.global_basis, eye)
+
 func _update_camera(delta: float, snap_to_car := false) -> void:
+	_frame_camera(delta, snap_to_car)
+	if is_instance_valid(listener) and listener.is_inside_tree() and is_instance_valid(camera):
+		_sync_machine_listener()
+
+func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(ambulance): return
 	camera.fov = 58
 	var use_bucket_mirrors := is_instance_valid(bucket_mirrors) and cockpit_view and mode == "playing" \

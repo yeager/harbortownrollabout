@@ -114,6 +114,8 @@ func verify() -> void:
 	if not crane.cab_view or game.camera.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) > .002:
 		fail("The crane camera did not move to the operator's eye position")
 		return
+	assert(game.listener.is_current() and game.listener.get_parent() == crane.turret)
+	assert(game.listener.global_transform.is_equal_approx(game.camera.global_transform))
 	var saved_rain: Vector2 = game.weather.intensity
 	game.weather.intensity = Vector2.RIGHT
 	game.vehicle_audio.update(game, .3)
@@ -122,6 +124,8 @@ func verify() -> void:
 	game._toggle_camera_view()
 	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, false, false)
+	assert(game.listener.position.is_equal_approx(crane.OPERATOR_EYE))
+	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 	assert(not game.weather.roof_audio.playing and is_zero_approx(game.vehicle_audio.street_loss_db))
 	game.weather.intensity = saved_rain
 	game._toggle_camera_view()
@@ -182,6 +186,9 @@ func verify() -> void:
 		fail("The crane responded with the phone open")
 		return
 	hold(game,&"ui_right",221)
+	game._update_camera(.016)
+	assert(game.listener.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) < .002)
+	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 	assert(crane.hydraulics.playing and not crane.winch.playing)
 	if not hoist_lines_follow(crane):
 		fail("The two hoist lines detached from their reeving points")
@@ -225,6 +232,7 @@ func verify() -> void:
 			fail("A carrier tyre moved during the lift")
 			return
 	game._change_seat()
+	assert(game.listener.is_current() and game.listener.get_parent() == game.walker and game.listener.position.is_equal_approx(Vector3.UP * 1.6))
 	assert(not crane.coupling.playing and not crane.hydraulics.playing)
 	game.queue_free()
 	await process_frame

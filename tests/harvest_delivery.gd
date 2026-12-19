@@ -141,6 +141,8 @@ func run() -> void:
 	game.camera_button.pressed.emit()
 	assert(farm.cab_view)
 	assert(game.camera.global_position.distance_to(farm.combine.global_position) < 4.0)
+	assert(game.listener.is_current() and game.listener.get_parent() == farm.combine)
+	assert(game.listener.global_transform.is_equal_approx(game.camera.global_transform))
 	var saved_rain: Vector2 = game.weather.intensity
 	game.weather.intensity = Vector2.RIGHT
 	game.vehicle_audio.update(game, .3)
@@ -149,6 +151,8 @@ func run() -> void:
 	game._toggle_camera_view()
 	game.vehicle_audio.update(game, .3)
 	game._update_weather_audio(2.0, false, false)
+	assert(game.listener.position.is_equal_approx(farm.driver_eye()))
+	assert(game.listener.global_basis.is_equal_approx(game.camera.global_basis))
 	assert(not game.weather.roof_audio.playing and is_zero_approx(game.vehicle_audio.street_loss_db))
 	game.weather.intensity = saved_rain
 	game._toggle_camera_view()
@@ -178,6 +182,9 @@ func run() -> void:
 	for frame in 30:
 		farm.advance(Vector2.UP, 1.0/60)
 	assert(farm.drive_lever.rotation.x > .2)
+	game._update_camera(.016)
+	assert(game.listener.global_position.distance_to(farm.combine.to_global(farm.driver_eye())) < .002)
+	assert(game._listener_velocity().is_equal_approx(-farm.combine.global_basis.z * farm.drive_speed))
 	assert(is_zero_approx(farm.brake_pedals[0].rotation.x))
 	for frame in 10:
 		farm.advance(Vector2.DOWN, 1.0/60)
@@ -244,6 +251,7 @@ func run() -> void:
 	assert(game.wallet == coins_before_harvest and not game.phone.delivery_receipts.has(delivery_message))
 	game._change_seat()
 	game.vehicle_audio.update(game, .05)
+	assert(game.listener.is_current() and game.listener.get_parent() == game.walker and game.listener.position.is_equal_approx(Vector3.UP * 1.6))
 	assert(not game.vehicle_audio.combine_header.playing)
 	assert(not farm.driving and not farm.cab_view)
 	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
