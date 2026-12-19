@@ -170,6 +170,7 @@
 - [x] Lagertruckens 3D-ljud följer förarens huvud och uppmätt körhastighet även i återupptagna palluppdrag. warehouse_loading, warehouse_resume, mobile_crane och harvest_delivery godkända i Godot NG.
 - [x] Stereoriktningen följer kameran i bil, båt och spårvagn. Fast tuta framför bilen gav cirka tre gånger högre energi i rätt kanal åt båda håll. idle_camera, boat_wakes, tram_passenger, evening_parade och vehicle_audio godkända i Godot NG.
 - [x] På Lotten följer stereon kameran och sirenernas dopplereffekt färjans hastighet i båda riktningarna, även efter återladdning. ferry_passenger, idle_camera och boat_wakes godkända i Godot NG.
+- [x] Lottens avstigning verifierad med aktiv lyssnare på spelaren och gånghastighet för dopplereffekt i båda riktningarna. ferry_passenger godkänd i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

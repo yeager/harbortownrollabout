@@ -307,6 +307,8 @@ func check_crossings() -> void:
 		Input.action_press("pad_right")
 		game._update_moorings(19.0)
 		assert(game.footstep.playing and game.footstep.stream != preload("res://audio/deck_step.wav"))
+		assert(game._listener_velocity().is_equal_approx(game.walking_velocity))
+		assert(game.listener.get_parent() == game.walker and game.listener.is_current())
 		var landing_heading: float = game.walker.rotation.y
 		game._walk(.1)
 		Input.action_release("pad_right")
