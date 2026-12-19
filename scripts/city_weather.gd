@@ -46,6 +46,7 @@ var emitter_intensity := Vector2(-1.0, -1.0)
 
 func _ready() -> void:
 	rain_audio.name = "Rain ambience"
+	rain_audio.bus = &"Traffic and radio"
 	rain_audio.volume_db = RAIN_SILENCE_DB
 	rain_audio.stream = preload("res://scripts/audio_loop.gd").create(preload("res://audio/street_rain.wav"))
 	add_child(rain_audio)
@@ -216,6 +217,7 @@ func _update_winter_wind(delta: float, active: bool, cover: float) -> void:
 			return
 		winter_wind = AudioStreamPlayer.new()
 		winter_wind.name = "Winter gusts"
+		winter_wind.bus = &"Traffic and radio"
 		winter_wind.stream = load("res://audio/winter_wind.ogg")
 		winter_wind.volume_db = RAIN_SILENCE_DB
 		add_child(winter_wind)
@@ -243,6 +245,7 @@ func _update_roof_rain(delta: float, active: bool, in_cab: bool) -> void:
 			return
 		roof_audio = AudioStreamPlayer.new()
 		roof_audio.name = "Cab roof rain"
+		roof_audio.bus = &"Traffic and radio"
 		roof_audio.volume_db = RAIN_SILENCE_DB
 		var drops := preload("res://scripts/audio_loop.gd").create(load("res://audio/roof_rain.wav"))
 		roof_audio.stream = drops
