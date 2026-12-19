@@ -1,0 +1,7 @@
+# AX40 graphical test cleanup investigation — AMD, 2026-12-19
+
+`tests/articulated_dumper_playable.gd` completes its gameplay assertions under pinned Godot NG `a1e61e917` in OpenGL Compatibility, but the normal graphical no-capture run logs two 349,524-byte GLES texture leaks at shutdown. The same errors occur both with the local X3D affinity launcher and with an ordinary unpinned-CPU launch, so they cannot be attributed to the affinity change. The headless scenario and the graphical scenario with `--capture` pass cleanly, but capture changes the test's rendering schedule.
+
+Six temporary copies of the test script were tried outside the active project: rendering after initial scene creation, after starting the game, at the end, at every existing capture marker, using `RenderingServer.force_draw()`, and only after the day/night sky transitions. Initial/post-start/final/sky-only draws still produced the same two leaked textures. Rendering at every marker changed simulation timing and failed assertions; `force_draw()` at the markers led to an AMDGPU context-loss diagnostic. None is a clean or correct fix. The active test file was not changed. A future investigation should attribute the resource pair more precisely rather than repeat these lifecycle variations or suppress the errors.
+
+Private candidate scripts and logs: `~/.cache/harbortown-ax40-test-lifecycle/`; ordinary X3D and no-affinity controls: `~/.cache/harbortown-ccd-amd/launcher-articulated_dumper_playable.log` and `control-a40.log`. No Windows conclusion follows from these Linux tests.
