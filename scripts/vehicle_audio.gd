@@ -296,6 +296,7 @@ var timber_holding := false
 var cab_door: AudioStreamPlayer
 var ev_power: AudioStreamPlayer
 var starter: AudioStreamPlayer
+var shutdown: AudioStreamPlayer3D
 var indicator_click: AudioStreamPlayer
 var air_brake_armed := false
 const AIR_BRAKE_MODELS := [
@@ -503,6 +504,8 @@ func touchdown(city: Node3D, vertical_speed: float) -> void:
 
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
+	if shutdown and shutdown.playing and (not playing or not city.sound_on):
+		shutdown.stop()
 	if not playing and ev_power and ev_power.playing:
 		ev_power.stop()
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
@@ -810,6 +813,32 @@ func _play_ev_power(city: Node3D, variant: String, exiting: bool) -> void:
 	ev_power.volume_db = -16.0 if exiting else -14.0
 	ev_power.play()
 
+func _combustion_clip(kind: String, exiting: bool) -> AudioStreamWAV:
+	match kind:
+		"small":
+			return preload("res://audio/shutdown_small.wav") if exiting else preload("res://audio/starter_small.wav")
+		"truck", "machine", "van", "tractor":
+			return preload("res://audio/shutdown_diesel.wav") if exiting else preload("res://audio/starter_diesel.wav")
+		_:
+			return preload("res://audio/shutdown_car.wav") if exiting else preload("res://audio/starter_car.wav")
+
+func _stop_combustion(city: Node3D, data: Dictionary, vehicle: Node3D) -> void:
+	if not city.sound_on or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
+		return
+	if not shutdown:
+		shutdown = AudioStreamPlayer3D.new()
+		shutdown.name = "Engine shutdown"
+		shutdown.bus = &"Engines"
+		shutdown.unit_size = 3.0
+		shutdown.max_distance = 16.0
+		shutdown.max_db = -12.0
+		shutdown.volume_db = -15.0
+		city.add_child(shutdown)
+	shutdown.global_position = vehicle.to_global(MOTOR_OFFSET)
+	shutdown.stream = _combustion_clip(data.kind, true)
+	shutdown.pitch_scale = clampf(data.base_pitch, .86, 1.18)
+	shutdown.play()
+
 func _start_combustion(city: Node3D, data: Dictionary) -> void:
 	if not city.sound_on or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
 		return
@@ -818,13 +847,7 @@ func _start_combustion(city: Node3D, data: Dictionary) -> void:
 		starter.name = "Starter motor"
 		starter.bus = &"Engines"
 		city.add_child(starter)
-	match data.kind:
-		"small":
-			starter.stream = preload("res://audio/starter_small.wav")
-		"truck", "machine", "van", "tractor":
-			starter.stream = preload("res://audio/starter_diesel.wav")
-		_:
-			starter.stream = preload("res://audio/starter_car.wav")
+	starter.stream = _combustion_clip(data.kind, false)
 	starter.pitch_scale = clampf(data.base_pitch, .86, 1.18)
 	starter.volume_db = -13.0
 	starter.play()
@@ -833,7 +856,11 @@ func play_cab_door(city: Node3D, exiting: bool) -> void:
 	if starter and starter.playing:
 		starter.stop()
 	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
-	if not exiting:
+	if shutdown and shutdown.playing:
+		shutdown.stop()
+	if exiting:
+		_stop_combustion(city, data, city.ambulance)
+	else:
 		_start_combustion(city, data)
 	if ev_power and ev_power.playing:
 		ev_power.stop()

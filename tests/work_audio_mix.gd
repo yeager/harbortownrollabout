@@ -92,10 +92,17 @@ func run() -> void:
 	var slot := AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0, capture)
 	await measure("Background", .25, true)
+	var camera := Camera3D.new()
+	city.add_child(camera)
+	camera.position = Vector3(0, 2, 6)
+	camera.make_current()
 	for model in ["suv", "farm_tractor", "harly"]:
 		audio._start_combustion(city, audio.profile(model))
 		await measure("Starter " + model, 1.55)
 		await measure("Starter stopped " + model, .25, true)
+		audio._stop_combustion(city, audio.profile(model), city)
+		await measure("Shutdown " + model, 1.0)
+		await measure("Shutdown complete " + model, .25, true)
 	for model in ["electric_sedan", "teslo_sybertrak"]:
 		audio._play_ev_power(city, model, false)
 		await measure("Electric ready " + model, 1.35)
@@ -104,10 +111,6 @@ func run() -> void:
 		await measure("Electric parked " + model, .25, true)
 	audio.ring_bus_bell(city)
 	await measure("Stop bell", 1.0)
-	var camera := Camera3D.new()
-	city.add_child(camera)
-	camera.position = Vector3(0, 2, 6)
-	camera.make_current()
 	for z in [-4, 0, 4]:
 		for side in [-1, 1]:
 			var hinge := Node3D.new()

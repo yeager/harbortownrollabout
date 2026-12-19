@@ -236,7 +236,13 @@ func check_exits() -> void:
 		assert(crank.playing and crank.stream.resource_path.ends_with("starter_" + kind + ".wav"))
 		game.vehicle_audio.play_cab_door(game, true)
 		assert(not crank.playing)
+		var tail: AudioStreamPlayer3D = game.vehicle_audio.shutdown
+		assert(tail.playing and tail.stream.resource_path.ends_with("shutdown_" + kind + ".wav"))
+		assert(tail.global_position.is_equal_approx(car.to_global(game.vehicle_audio.MOTOR_OFFSET)))
+		assert(tail.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED)
 	game.sound_on = false
+	game.vehicle_audio.play_cab_door(game, true)
+	assert(not game.vehicle_audio.shutdown.playing)
 	game.vehicle_audio.play_cab_door(game, false)
 	assert(not game.vehicle_audio.starter.playing)
 	game.sound_on = true
@@ -254,6 +260,7 @@ func check_exits() -> void:
 		assert(is_equal_approx(power.pitch_scale, .86 if vehicle == game.SYBERTRAK else 1.0))
 		game.vehicle_audio.play_cab_door(game, true)
 		assert(power.playing and power.stream == preload("res://audio/ev_off.wav"))
+		assert(not game.vehicle_audio.shutdown.playing)
 		door.stop()
 	for open_vehicle in [game.HARLY, game.POLICE_MOTORCYCLE, game.MOWER, game.BUS]:
 		game.vehicle_index = open_vehicle
