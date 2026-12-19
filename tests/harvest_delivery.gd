@@ -141,6 +141,17 @@ func run() -> void:
 	game.camera_button.pressed.emit()
 	assert(farm.cab_view)
 	assert(game.camera.global_position.distance_to(farm.combine.global_position) < 4.0)
+	var saved_rain: Vector2 = game.weather.intensity
+	game.weather.intensity = Vector2.RIGHT
+	game.vehicle_audio.update(game, .3)
+	game._update_weather_audio(2.0, false, false)
+	assert(game.weather.roof_audio.playing and is_equal_approx(game.vehicle_audio.street_loss_db, 8.0))
+	game._toggle_camera_view()
+	game.vehicle_audio.update(game, .3)
+	game._update_weather_audio(2.0, false, false)
+	assert(not game.weather.roof_audio.playing and is_zero_approx(game.vehicle_audio.street_loss_db))
+	game.weather.intensity = saved_rain
+	game._toggle_camera_view()
 	assert(farm.wheel_pivots.size() == 4)
 	assert(farm.reel_pivot != null)
 	assert(farm.combine.to_local(farm.reel_pivot.global_position).z < -3.4)

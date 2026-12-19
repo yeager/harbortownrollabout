@@ -5673,14 +5673,19 @@ func _road_driver_view() -> bool:
 func _inside_road_cab() -> bool:
 	return _road_driver_view() and not _open_road_vehicle()
 
-func _inside_tram_cab() -> bool:
-	return tram_mode == 2 and tram_cab_view and not idle_camera_active
-
-func _inside_patrol_boat() -> bool:
-	return boating and police_boating and boat_cab_view and not idle_camera_active
+func _inside_operator_cab() -> bool:
+	if idle_camera_active:
+		return false
+	if boating:
+		return police_boating and boat_cab_view
+	if tram_mode != 0:
+		return tram_mode == 2 and tram_cab_view
+	if harvest_landmark.driving:
+		return harvest_landmark.cab_view
+	return mobile_crane.working and mobile_crane.cab_view
 
 func _outdoor_listener() -> bool:
-	if _inside_patrol_boat() or _inside_tram_cab():
+	if _inside_operator_cab():
 		return false
 	if walker.visible or boating or ferry_passenger:
 		return true
@@ -5788,7 +5793,7 @@ func _update_weather_audio(delta: float, sheltered: bool, in_cab: bool) -> void:
 	var tram_ride := tram_mode == 1 and tram_passenger.initialized
 	if tram_ride or (sheltered and walker.visible and tram_mode == 0 and shopping_center.on_indoor_floor(walker.global_position)):
 		shelter = clampf(vehicle_audio.street_loss_db / weather.RAIN_SHELTER_DB, 0.0, 1.0)
-	var roof := not sheltered and (in_cab or _inside_patrol_boat() or _inside_tram_cab())
+	var roof := not sheltered and (in_cab or _inside_operator_cab())
 	weather.update_rain_audio(delta, mode == "playing" and not paused, sheltered, roof, shelter)
 
 func _update_quay_water(delta: float, indoors: bool) -> void:

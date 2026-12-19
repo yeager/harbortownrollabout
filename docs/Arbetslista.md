@@ -165,6 +165,7 @@
 - [x] Polisbåtens styrhytt har takregn och dämpade gatuljud. Öppen motorbåt och vilokamera har utomhusljud. boat_wakes, water_exit, vehicle_audio och idle_camera godkända i Godot NG.
 - [x] Bilarnas ljud följer vilokameran ut ur hytten och tillbaka när körningen återupptas. idle_camera, vehicle_audio, boat_wakes, rain_drive_mix och work_audio_mix godkända i Godot NG.
 - [x] Tvärbanans förarhytt har takregn och dämpar gatuljud 8 dB. Yttre kamera och vilokamera har utomhusljud. idle_camera, tram_weather_shelter, tram_passenger och vehicle_audio godkända i Godot NG.
+- [x] Mobilkran och skördetröska får takregn och 8 dB dämpning av gatuljud i hytten. mobile_crane, harvest_delivery, idle_camera, boat_wakes, tram_weather_shelter och vehicle_audio godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

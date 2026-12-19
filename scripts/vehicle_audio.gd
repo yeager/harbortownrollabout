@@ -642,13 +642,13 @@ func update(city: Node3D, delta: float) -> void:
 	var loss := 0.0
 	if city.tram_mode == 1 and city.tram_passenger.initialized:
 		loss = city.weather.RAIN_SHELTER_DB * city.tram.passenger_weather_cover(city.tram_passenger.car_index, city.listener.position)
-	elif city.tram_mode == 2:
-		loss = 8.0 if city._inside_tram_cab() else 0.0
+	elif city.tram_mode == 2 or city.boating or city.harvest_landmark.driving or city.mobile_crane.working:
+		loss = 8.0 if city._inside_operator_cab() else 0.0
 	elif city.shops.customer_is_indoors():
 		loss = 12.0
 	elif city.walker.visible:
 		loss = city.shopping_center.street_attenuation_db(city.walker.global_position)
-	elif city._inside_patrol_boat() or city._inside_road_cab():
+	elif city._inside_road_cab():
 		loss = 8.0
 	var previous_loss := street_loss_db
 	street_loss_db = move_toward(street_loss_db, loss, 48.0 * delta) if playing else loss

@@ -114,6 +114,17 @@ func verify() -> void:
 	if not crane.cab_view or game.camera.global_position.distance_to(crane.turret.to_global(crane.OPERATOR_EYE)) > .002:
 		fail("The crane camera did not move to the operator's eye position")
 		return
+	var saved_rain: Vector2 = game.weather.intensity
+	game.weather.intensity = Vector2.RIGHT
+	game.vehicle_audio.update(game, .3)
+	game._update_weather_audio(2.0, false, false)
+	assert(game.weather.roof_audio.playing and is_equal_approx(game.vehicle_audio.street_loss_db, 8.0))
+	game._toggle_camera_view()
+	game.vehicle_audio.update(game, .3)
+	game._update_weather_audio(2.0, false, false)
+	assert(not game.weather.roof_audio.playing and is_zero_approx(game.vehicle_audio.street_loss_db))
+	game.weather.intensity = saved_rain
+	game._toggle_camera_view()
 	game._update_camera(0.0, true)
 	if not game.camera_button.visible:
 		fail("The camera button disappeared while operating the crane")
