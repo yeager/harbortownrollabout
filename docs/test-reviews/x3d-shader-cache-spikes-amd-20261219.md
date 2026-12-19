@@ -17,3 +17,16 @@ Keeping the same isolated `XDG_DATA_HOME` and its Godot shader cache for later r
 All three end PNGs were byte-identical. Cache reuse removed the shader-file writes and reduced frame 88 in both later runs, but the variable full-route times do not prove a general FPS improvement. No game default, engine pin or launcher changed. First-use shader variant attribution and a controlled startup precompilation trial are the next steps before a production change. These Linux results do not establish Windows performance.
 
 Private logs, CSVs and images: `~/.cache/harbortown-frame88-isolation/{base,hide,cacheoff,reused,strace_marked}/`.
+
+## Godot cache disabled in a separate project copy
+
+An isolated local copy of the active game used `override.cfg` with `rendering/shader_compiler/shader_cache/enabled=false`; the active project and its setting were not changed. The copied project was reimported with pinned Godot NG and run with a fresh XDG profile under the same X3D scenario. No `SceneShaderGLES3` cache files were created and the draw thread recorded zero block writes during the 120-frame route. Its checksum and final PNG matched the cold-cache control, with 120/120 focused frames and no runtime warnings or errors.
+
+| Variant | Median | P95 | Over 16.67 ms | Frame 88 | Draw-thread writes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal cold cache | 15.80 ms | 21.27 ms | 28/120 | 29.70 ms | 11,735,040 B |
+| Godot cache disabled | 16.53 ms | 20.86 ms | 56/120 | 27.22 ms | 0 B |
+
+The cache-disabled route still compiled shaders on first use and had more slow frames overall. This single comparison gives no reason to disable Godot's cache globally. A repeatable solution must address first-use compilation, not merely suppress its file writes. Private evidence: `~/.cache/harbortown-frame88-isolation/{cacheoff-project,cacheoff-run}/`.
+
+A final isolation seeded only `user://shader_cache/` from the completed cold route into a fresh XDG profile, leaving preferences and other user data absent. This 120/120-focused run had the same checksums and byte-identical final PNG as the cold control, zero draw-thread block writes, 15.81 ms median, 17.87 ms P95, 20/120 frames over 16.67 ms and 21.92 ms at frame 88. This matches the first reused-cache run closely and confirms that shader files alone explain removal of the recurring write bursts. Cache binaries are driver- and engine-specific, so this is not a distributable asset or a Windows result. Private evidence: `~/.cache/harbortown-frame88-isolation/seed-only/`.

@@ -29,15 +29,36 @@ def stroller_canopy(root, fabric, binding):
                 wall = .014 if inside else 0
                 vertices.append((fraction*(width-.012*inside),
                                  y-wall*math.cos(angle),z+crown-wall*math.sin(angle)))
+    # The second section meets the cot rim. Below it the hood remains
+    # closed at the mount. Above it the two fabric layers fan down to the
+    # rim, sharing the hood's edge vertices and following its seams.
+    rim_ring = 1
+    folds = {}
+    for side, outer, inner in ((-1, 0, ring_size-1), (1, half_ring-1, half_ring)):
+        folds[outer] = len(vertices)
+        folds[inner] = len(vertices)+1
+        vertices.extend([(side*.251, .848, .804), (side*.239, .848, .804)])
     for ring, angle in enumerate(angles[:-1]):
         first = ring*ring_size
         is_seam = any(abs((angle+angles[ring+1])/2-seam) < .014 for seam in seams)
         for across in range(ring_size):
             a = first+across
             b = first+(across+1)%ring_size
+            if ring >= rim_ring and across in (half_ring-1, ring_size-1):
+                for column in (across, (across+1)%ring_size):
+                    vertex = first+column
+                    faces.append((vertex, vertex+ring_size, folds[column]))
+                    edge_faces.append(is_seam and column < half_ring)
+                continue
             faces.append((a,b,b+ring_size,a+ring_size))
             edge_faces.append(across in (half_ring-1,ring_size-1) or
                               (is_seam and across < half_ring-1))
+    smooth_count = len(faces)
+    for ring in (rim_ring, len(angles)-1):
+        first = ring*ring_size
+        for a, b in ((0, ring_size-1), (half_ring-1, half_ring)):
+            faces.append((first+a, first+b, folds[b], folds[a]))
+            edge_faces.append(True)
     for end in (0,(len(angles)-1)*ring_size):
         for across in range(half_ring-1):
             faces.append((end+across,end+across+1,
@@ -52,7 +73,7 @@ def stroller_canopy(root, fabric, binding):
     hood.parent = root
     for poly, edge in zip(mesh.polygons, edge_faces):
         poly.material_index = int(edge)
-        poly.use_smooth = poly.index < (len(angles)-1)*ring_size
+        poly.use_smooth = poly.index < smooth_count
     bpy.ops.object.select_all(action="DESELECT")
     hood.select_set(True)
     bpy.context.view_layer.objects.active = hood
