@@ -562,7 +562,7 @@ func update(city: Node3D, delta: float) -> void:
 		road_profile = profile(city.VEHICLE_SCENES_ALL[vehicle_id], vehicle_id)
 		road_profile_id = vehicle_id
 		terrain_timer = 0.0
-	var driving: bool = playing and player.visible and not city.walker.visible and not city.boating \
+	var driving: bool = playing and not city.evening_parade.playing() and player.visible and not city.walker.visible and not city.boating \
 		and city.tram_mode == 0 and not city.operating_excavator
 	if washing_vehicle != -1 and (not driving or washing_vehicle != vehicle_id):
 		set_wash(city, false)

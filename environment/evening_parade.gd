@@ -24,6 +24,8 @@ var lamps: Array[StandardMaterial3D] = []
 var previous_offset := 0.0
 var distance := 0.0
 var phase := 0.0
+var previous_ear: Node3D
+var ear_pose: Transform3D
 
 func playing() -> bool:
 	return not cars.is_empty()
@@ -124,6 +126,15 @@ func start(city: Node3D, lead: int) -> bool:
 	distance = 0.0
 	phase = 0.0
 	previous_offset = start_offset
+	# The tracking camera is about 13 m from the lead vehicle.
+	city.vehicle_audio.prepare_traffic_motors(cars)
+	for entry in cars:
+		entry.motor_player.unit_size = 13.0
+	previous_ear = city.listener.get_parent_node_3d()
+	ear_pose = city.listener.transform
+	city.listener.reparent(city.camera, false)
+	city.listener.transform = Transform3D.IDENTITY
+	city.listener.make_current()
 	refresh_signs(city)
 	return true
 
@@ -204,6 +215,11 @@ func finish(city: Node3D) -> void:
 	city._refresh_ui()
 
 func cleanup(city: Node3D) -> void:
+	if is_instance_valid(previous_ear) and city.listener.get_parent() == city.camera:
+		city.listener.reparent(previous_ear, false)
+		city.listener.transform = ear_pose
+		city.listener.make_current()
+	previous_ear = null
 	for item in arms:
 		item.node.rotation = item.rest
 	arms.clear()

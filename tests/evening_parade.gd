@@ -11,6 +11,9 @@ func verify() -> void:
 	game._on_vehicle_selected(game.MONSTER_TRUCK)
 	game._start_game()
 	var parade = game.evening_parade
+	var ear: Node3D = game.listener.get_parent_node_3d()
+	var pose: Transform3D = game.listener.transform
+	game.sound_on = true
 	game._refresh_dispatch()
 	assert(game.phone.parade_primary.visible)
 	game.phone.parade_primary.pressed.emit()
@@ -53,6 +56,15 @@ func verify() -> void:
 	for frame in 4800:
 		game.tram.advance(1.0 / 60, false, 0.0, 0.0)
 		parade.advance(game, 1.0 / 60)
+		if frame <= 170:
+			parade.frame_camera(game.camera)
+			game.vehicle_audio.update(game, 1.0/60)
+			assert(game.listener.is_current() and game.listener.global_transform.is_equal_approx(game.camera.global_transform))
+			assert(not game.ambulance.get_meta("motor_player").playing)
+			for car in parade.cars:
+				assert(car.motor_player.playing)
+		if frame == 170:
+			await measure_motors(parade.cars)
 		if frame == 10:
 			assert(not arm.rotation.is_equal_approx(rest))
 		if frame == 170 and "--capture" in OS.get_cmdline_user_args():
@@ -63,6 +75,9 @@ func verify() -> void:
 		if not parade.playing():
 			break
 	assert(not parade.playing() and game.tram.road_cars.size() == regular_cars)
+	assert(game.listener.get_parent() == ear and game.listener.transform.is_equal_approx(pose))
+	game.vehicle_audio.update(game, 1.0/60)
+	assert(game.ambulance.get_meta("motor_player").playing)
 	assert(arm.rotation.is_equal_approx(rest) and game.time_mode == day_setting)
 	assert(is_equal_approx(game.city_sun.light_energy, daylight) and game.city_sun.rotation.is_equal_approx(day_angle),
 		"Finishing the parade must restore the fixed daylight")
@@ -75,5 +90,32 @@ func verify() -> void:
 	assert(parade.playing() and parade.cars[0].model.scene_file_path == game.VEHICLE_SCENES_ALL[game.ICE_CREAM])
 	game.phone.parade_primary.pressed.emit()
 	assert(not parade.playing() and game.tram.road_cars.size() == regular_cars)
+	assert(game.listener.get_parent() == ear and game.listener.transform.is_equal_approx(pose))
+	game.vehicle_audio.update(game, 1.0/60)
+	assert(game.ambulance.get_meta("motor_player").playing)
 	print("Three unique horn locations, both leads, night lighting, tram dance, driving, finish and cleanup verified.")
-	quit()
+	game._finish_quit(false)
+
+func measure_motors(cars: Array) -> void:
+	# Isolate the three 3D emitters without changing their distance or stereo pan.
+	var bus := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bus, "Parade test")
+	AudioServer.set_bus_send(bus, "Engines")
+	var tap := AudioEffectCapture.new()
+	tap.buffer_length = 3.0
+	AudioServer.add_bus_effect(bus, tap)
+	for car in cars:
+		car.motor_player.bus = &"Parade test"
+	await create_timer(1.5).timeout
+	var frames := tap.get_buffer(tap.get_frames_available())
+	var peak := 0.0
+	for frame in frames:
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	print("Parade engines peak dBFS ", linear_to_db(peak))
+	assert(peak > .01 and peak < 1 and tap.get_discarded_frames() == 0)
+	for car in cars:
+		car.motor_player.bus = &"Engines"
+	AudioServer.remove_bus(bus)
+	if "--save-preview" in OS.get_cmdline_user_args():
+		assert(preload("res://tests/audio_preview.gd").save(frames, "user://parade.wav") == OK)
