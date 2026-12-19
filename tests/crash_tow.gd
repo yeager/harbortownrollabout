@@ -31,9 +31,21 @@ func check_crash_tow() -> void:
 		car.position = start
 		game.mouse_gas = true
 		game.speed = impact_speed
-		game._drive(1.0 / 60.0)
+		for frame in 12:
+			game._drive(1.0 / 60.0)
+			if game.speed == 0 or game.bumper_impact.playing:
+				break
 		var should_tow: bool = game.allow_crashes and impact_speed >= game.CRASH_TOW_IMPACT
-		assert(game.bumper_impact.playing == should_tow)
+		if game.bumper_impact.playing != game.allow_crashes:
+			printerr("Incorrect impact sound ", scenario, " speed ", game.speed, " travel ", car.position - start)
+			quit(1)
+			return
+		if game.allow_crashes and not should_tow:
+			assert(game.bumper_impact.stream == preload("res://audio/bumper_tap.wav"))
+			assert(game.bumper_impact.volume_db < -12.0 and game.crash_tow_left == 0)
+			assert(car.to_local(game.bumper_impact.global_position).z < 0)
+		if should_tow:
+			assert(game.bumper_impact.stream == preload("res://audio/bumper_impact.wav"))
 		if game.crash_smoke.emitting != should_tow or game.phone.messages.has(game.CRASH_TOW_CALL) != should_tow:
 			printerr("Incorrect smoke or tow call at impact speed ", impact_speed,
 				". Post-impact speed ", game.speed, ", movement ", car.position - start)

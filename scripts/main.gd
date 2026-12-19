@@ -741,6 +741,7 @@ const WORKSHOP_ENTRY_HALF_WIDTH := 3.1
 const BRICK_PAINT_BAY := WORKSHOP_PLOT + Vector3(4, 0, -.7)
 const BRICK_PAINT_MAP_NAME := "Sjöstaden Garage"
 var workshop_shutters: Array[Node3D] = []
+const BUMPER_TAP_SPEED := 1.2
 const CRASH_TOW_IMPACT := 12.0
 const CRASH_TOW_WAIT := 8.0
 const CRASH_TOW_CALL := "Tow truck: I'm coming to pick you up and take you to the workshop."
@@ -4171,8 +4172,16 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 
 	if can_break_post and street_signals.strike_masts(Transform3D(ambulance.basis, previous_pose.origin), pos, player_half_size.x, front_reach, rear_reach):
 		speed *= .85
-	if allow_crashes and crash_impact >= CRASH_TOW_IMPACT and mode == "playing" and not practice_active:
-		_start_crash_tow(crash_impact, pos + _impact_offset(impact_direction))
+	if allow_crashes and crash_impact >= BUMPER_TAP_SPEED and mode == "playing" and not practice_active:
+		var hit_point := pos + _impact_offset(impact_direction)
+		if crash_impact >= CRASH_TOW_IMPACT:
+			_start_crash_tow(crash_impact, hit_point)
+		elif not bumper_impact.playing:
+			var strength := smoothstep(BUMPER_TAP_SPEED, CRASH_TOW_IMPACT, crash_impact)
+			bumper_impact.stream = preload("res://audio/bumper_tap.wav")
+			bumper_impact.global_position = hit_point
+			bumper_impact.volume_db = lerpf(-22.0, -12.0, strength)
+			bumper_impact.play()
 	var distance_travelled := (pos - previous_pose.origin).dot(forward)
 	if bulldozer_tracks:
 		var yaw := previous_pose.basis.z.signed_angle_to(ambulance.basis.z, Vector3.UP)
@@ -33629,6 +33638,7 @@ func _impact_offset(direction: Vector3) -> Vector3:
 	return ambulance.global_basis * offset
 
 func _start_crash_tow(impact_speed := CRASH_TOW_IMPACT, point := Vector3.INF) -> void:
+	bumper_impact.stream = preload("res://audio/bumper_impact.wav")
 	bumper_impact.global_position = point if point.is_finite() else ambulance.to_global(Vector3(0, .55, -front_reach))
 	bumper_impact.volume_db = lerpf(-12.0, -7.0, smoothstep(CRASH_TOW_IMPACT, 25.0, impact_speed))
 	bumper_impact.play()
