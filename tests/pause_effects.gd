@@ -18,6 +18,7 @@ func run() -> void:
 		var motor := cars[1].get_node("DoorMotor") as AudioStreamPlayer3D
 		motor.stream = preload("res://audio/tram_slide_close.wav")
 		effects.append(motor)
+	game.field_fountain.set_season(2)
 	var valid := true
 	for immediate in [true, false]:
 		for effect in effects:
@@ -28,15 +29,21 @@ func run() -> void:
 		for effect in effects:
 			valid = valid and effect.playing
 		game._toggle_pause()
+		assert(not game.field_fountain.spray_audio.playing)
 		for effect in effects:
 			if effect.playing:
 				print("Still playing during pause ", effect.stream.resource_path)
 				valid = false
 		game._toggle_pause()
+		assert(game.field_fountain.spray_audio.playing)
 		await physics_frame
 		for effect in effects:
 			if effect.playing:
 				valid = false
 			effect.stop()
+	game.field_fountain.set_season(4)
+	game._toggle_pause()
+	game._toggle_pause()
+	assert(not game.field_fountain.spray_audio.playing)
 	print("Short effects silent on pause and resume: ", valid)
 	game._finish_quit(false, int(not valid))

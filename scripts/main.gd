@@ -35500,6 +35500,11 @@ func _toggle_pause() -> void:
 		tipper_falling_gravel.speed_scale = 0.0 if paused else 1.0
 	_sync_flight_audio()
 	_sync_ferry_engine()
+	if field_fountain.season == 2:
+		if paused:
+			field_fountain.spray_audio.stop()
+		elif not field_fountain.spray_audio.playing:
+			field_fountain.spray_audio.play()
 	if repair_tween and repair_tween.is_valid():
 		if paused:
 			repair_tween.pause()
