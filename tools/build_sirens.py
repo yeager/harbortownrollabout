@@ -21,24 +21,34 @@ def render(path: Path, duration: float, phase_model, amplitude_model):
         output.setframerate(RATE)
         output.writeframes(frames)
 
+def two_tone(t: float, interval: float, low: int, high: int) -> float:
+    """Integrate a 12 ms smoothstep in pitch, including across the loop seam."""
+    local = t % (2 * interval)
+    phase = low * min(local, interval) + high * max(0, local - interval)
+    # Each complete pair contains an integer number of cycles. The correction
+    # to the abrupt switch vanishes at both ends of the transition.
+    half = .006
+    edge = round(local / interval)
+    distance = local - edge * interval
+    if abs(distance) < half:
+        u = (distance + half) / (2 * half)
+        integrated = 2 * half * (u**3 - .5 * u**4)
+        jump = high - low if edge == 1 else low - high
+        phase += jump * (integrated - max(0, distance))
+    return phase + (high - low) * 3 * half / 16
+
+
 def ambulance_phase(t: float) -> float:
-    cycle = math.floor(t)
-    local = t - cycle
-    if local < 0.5:
-        return cycle * 550 + local * 480
-    return cycle * 550 + 240 + (local - 0.5) * 620
+    return two_tone(t, .5, 480, 620)
+
 
 def police_phase(t: float) -> float:
     period = 0.8
     return 650 * t + 260 * period / math.tau * (1 - math.cos(math.tau * t / period))
 
 def fire_phase(t: float) -> float:
-    interval = math.floor(t / 0.8)
-    local = t - interval * 0.8
-    completed_pairs = interval // 2
-    if interval % 2 == 0:
-        return completed_pairs * 744 + local * 390
-    return completed_pairs * 744 + 312 + local * 540
+    return two_tone(t, .8, 390, 540)
+
 
 def suv_engine_phase(t: float) -> float:
     # A low, smooth V8 idle loop with enough harmonics to read as an engine.
