@@ -47,6 +47,7 @@ func verify() -> void:
 			game._advance_dumper_tip(6.0)
 			assert(adapter.tip_time == 0 and adapter.tipping)
 			game.building_bounds.pop_back()
+		var low := 0.0
 		for i in 120:
 			if cycle == 0 and i == 15:
 				game.building_bounds.append(overhead)
@@ -60,7 +61,11 @@ func verify() -> void:
 				game.building_bounds.pop_back()
 			if cycle == 0 and (i+1)*.05 <= adapter.tip_time + .00001: continue
 			game._process(.05)
+			if i == 2:
+				low = pump.global_position.y
 			if i == 27:
+				assert(pump.global_position.y > low + .2)
+				assert(absf(game.vehicle_model.to_local(pump.global_position).x) < .05)
 				assert(pump.playing and pump.pitch_scale > .95)
 			if i in [57, 59, 62]:
 				assert(not pump.playing, "Pump must stop while the bed holds at the top")

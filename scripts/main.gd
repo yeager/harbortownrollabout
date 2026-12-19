@@ -1080,6 +1080,9 @@ func _advance_dumper_tip(delta: float) -> void:
 		loader_hydraulics.stop()
 		_refresh_dispatch()
 	else:
+		var mounts: Dictionary = dumper_vehicle.rig.roles
+		loader_hydraulics.global_position = (mounts["hoist_-1"].global_position + mounts["hoist_1"].global_position
+			+ mounts["hoist_target_-1"].global_position + mounts["hoist_target_1"].global_position) * .25
 		var travel := (next - current) / float(dumper_vehicle.rig.TIP_LIMIT)
 		_update_lift_audio(travel, delta, 2.8, 1.0, .8)
 
@@ -1110,6 +1113,8 @@ func _advance_loader_bucket(delta: float) -> void:
 	if loader_bucket_progress == target:
 		loader_hydraulics.stop()
 	else:
+		# The lift pistons sit about a third of the way from the hinge to the bucket.
+		loader_hydraulics.global_position = loader_lift_arm.global_position.lerp(loader_bucket.global_position, .36)
 		_update_lift_audio(lift - previous_lift, delta, 1.2, 1.08, .86)
 
 func _pose_loader_steering() -> void:
@@ -31883,7 +31888,6 @@ func _build_ui() -> void:
 	loader_hydraulics.bus = &"Engines"
 	loader_hydraulics.volume_db = -16
 	loader_hydraulics.max_distance = 15.0
-	loader_hydraulics.position = Vector3(0, .9, 1.45)
 	ambulance.add_child(loader_hydraulics)
 	loader_contact.bus = &"Engines"
 	loader_contact.unit_size = 5.0
