@@ -479,6 +479,7 @@ func check_helm_restore(game: Node3D) -> bool:
 	return true
 
 func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
+	var timings := "--timings" in OS.get_cmdline_user_args()
 	var vehicles := range(game.VEHICLE_NAMES_ALL.size())
 	vehicles.append(game.BUS)
 	var original_snow: float = game.weather.snow
@@ -489,14 +490,17 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 		var check_contact: bool = not snow_trial and index != game.SNOWMOBILE and index not in track_only
 		if bridge_contact_only and not check_contact:
 			continue
+		var started := Time.get_ticks_msec()
 		game.mode = "menu"
 		game._on_vehicle_selected(index)
 		game._start_game()
 		game.traffic_data.clear()
 		game.weather.snow = .95 if snow_trial else 0.0
+		var ready_at := Time.get_ticks_msec()
 		if check_contact and not check_bridge_wheel_contact(game, index):
 			quit(1)
 			return false
+		var bridge_at := Time.get_ticks_msec()
 		if bridge_contact_only:
 			continue
 		for bank_x: float in [42.0, 98.0]:
@@ -535,6 +539,10 @@ func check_land_vehicles(game: Node, bridge_contact_only := false) -> bool:
 					return false
 			game.mouse_brake = false
 		game.mouse_gas = false
+		if timings:
+			print("Canal %d/%d %s | setup %d ms | bridges %d ms | banks %d ms" % [
+				pass_index + 1, vehicles.size(), game.VEHICLE_NAMES_ALL[index],
+				ready_at - started, bridge_at - ready_at, Time.get_ticks_msec() - bridge_at])
 	game.weather.snow = original_snow
 	if bridge_contact_only:
 		print("Road vehicles with tyres kept contact across both bridges and both headings.")
