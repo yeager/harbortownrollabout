@@ -105,6 +105,7 @@ func part(label: String, pos: Vector3, size: Vector3, color: Color, solid := fal
 func _ready() -> void:
 	for index in SHOPS.size():
 		road_bounds.append(AABB(Vector3(storefront_x(index)-4.2,-1,FRONT_Z-.08),Vector3(8.4,4.7,7.14)))
+	till_sound.bus = &"Traffic and radio"
 	add_child(till_sound)
 	shop_sign_font.font_names = PackedStringArray(["DejaVu Sans", "Arial"])
 	shop_sign_font.font_weight = 800
