@@ -189,6 +189,7 @@ func advance(delta: float) -> void:
 	if not is_instance_valid(lift): return
 	if elapsed > 0:
 		city.speed = 0.0
+		var previous := elapsed
 		elapsed += delta
 		var unloading := loaded()
 		var t := clampf(elapsed/3.6,0,1)
@@ -199,6 +200,9 @@ func advance(delta: float) -> void:
 		var posed := _tow_pose(_attachment(),yaw)
 		target.global_transform = posed if unloading else animation_start.interpolate_with(posed,smoothstep(.40,.65,t))
 		_support_rear_wheels(target,leg/2)
+		var contact_time := 3.6 * (.55 if unloading else .65)
+		if previous < contact_time and elapsed >= contact_time:
+			city.vehicle_audio.play_recovery_contact(city, _attachment(), not unloading, true)
 		if t>=1:
 			elapsed = 0.0
 			leg += 1

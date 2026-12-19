@@ -74,6 +74,15 @@ func check_recovery() -> void:
 		game.sound_on = true
 		for step in range(230):
 			recovery.advance(1.0/60)
+			var contact: AudioStreamPlayer3D = game.vehicle_audio.recovery_contact
+			if step == (140 if pickup else 118):
+				game.vehicle_audio.update(game, .016)
+				assert(contact and contact.playing)
+				assert(contact.global_position.is_equal_approx(recovery._attachment()))
+				assert(contact.stream == (preload("res://audio/hook_contact.wav") if pickup else preload("res://audio/cargo_latch.wav")))
+				contact.stop()
+			else:
+				assert(not contact or not contact.playing)
 			if step in [12, 107, 150, 195, 229]:
 				game.vehicle_audio.update(game, .016)
 				var tool: AudioStreamPlayer3D = game.vehicle_audio.recovery_tool

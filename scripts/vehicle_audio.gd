@@ -227,6 +227,7 @@ var tipper_lift: AudioStreamPlayer3D
 var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer3D
 var recovery_contact: AudioStreamPlayer3D
+var recovery_contact_owner := -1
 var aerial_lift: AudioStreamPlayer3D
 var bus_doors: Array[AudioStreamPlayer3D] = []
 var bus_ramp: AudioStreamPlayer3D
@@ -1333,8 +1334,9 @@ func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: fl
 	if is_instance_valid(aerial_lift) and aerial_lift.playing:
 		aerial_lift.stop()
 
-func play_recovery_contact(city: Node3D, at: Vector3, locked: bool) -> void:
-	if not city.sound_on or city.paused or city.mode != "playing" or city.vehicle_index != city.RECOVERY:
+func play_recovery_contact(city: Node3D, at: Vector3, locked: bool, heavy := false) -> void:
+	var owner_id: int = city.HEAVY_RECOVERY if heavy else city.RECOVERY
+	if not city.sound_on or city.paused or city.mode != "playing" or city.vehicle_index != owner_id:
 		return
 	if not recovery_contact:
 		recovery_contact = AudioStreamPlayer3D.new()
@@ -1344,13 +1346,18 @@ func play_recovery_contact(city: Node3D, at: Vector3, locked: bool) -> void:
 		recovery_contact.max_distance = 36.0
 		recovery_contact.max_db = -7.0
 		city.add_child(recovery_contact)
+	recovery_contact_owner = owner_id
 	recovery_contact.global_position = at
 	recovery_contact.stream = preload("res://audio/flatbed_lock.wav") if locked else preload("res://audio/winch_tension.wav")
 	recovery_contact.volume_db = -11.0 if locked else -14.0
+	recovery_contact.pitch_scale = 1.0
+	if heavy:
+		recovery_contact.stream = preload("res://audio/hook_contact.wav") if locked else preload("res://audio/cargo_latch.wav")
+		recovery_contact.pitch_scale = .81 if locked else .9
 	recovery_contact.play()
 
 func _update_recovery_tool(city: Node3D, enabled: bool, vehicle_id: int, delta: float) -> void:
-	if recovery_contact and recovery_contact.playing and (not enabled or vehicle_id != city.RECOVERY):
+	if recovery_contact and recovery_contact.playing and (not enabled or vehicle_id != recovery_contact_owner):
 		recovery_contact.stop()
 	var winching := false
 	var active := false
