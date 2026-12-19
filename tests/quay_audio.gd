@@ -106,6 +106,17 @@ func run() -> void:
 	game._update_quay_water(1, false)
 	valid = valid and water.playing
 	game.paused = true
+	assert(not water.playing and not gull.playing)
+	game.paused = false
+	game._update_quay_water(1, false)
+	assert(water.playing)
+	gull.play()
+	game.mode = "menu"
+	assert(not water.playing and not gull.playing)
+	game.mode = "playing"
+	game._update_quay_water(1, false)
+	assert(water.playing)
+	game.paused = true
 	game._process(.016)
 	valid = valid and not water.playing
 	print("Quay water checks ", valid)

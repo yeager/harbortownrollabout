@@ -1344,6 +1344,7 @@ var mode := "menu":
 		if leaving_play and is_instance_valid(street_signals):
 			street_signals.clear_tram_warnings()
 		if leaving_play:
+			_stop_city_ambience()
 			if weather.is_node_ready():
 				weather.update_rain_audio(0.0, false, false)
 			_stop_entrance_drives()
@@ -1358,6 +1359,7 @@ var paused := false:
 		_sync_fountain_audio()
 		transit_voice.stream_paused = value
 		if value:
+			_stop_city_ambience()
 			_stop_playing_vehicle_audio()
 			_stop_entrance_drives()
 			_stop_reverse_warnings()
@@ -35492,6 +35494,11 @@ func _sync_ferry_engine() -> void:
 			ferry_wash.play()
 		else:
 			ferry_wash.stop()
+
+func _stop_city_ambience() -> void:
+	for source in [quay_water, quay_gull, songbird, leaf_rustle]:
+		if is_instance_valid(source):
+			source.stop()
 
 func _sync_fountain_audio() -> void:
 	if not is_instance_valid(field_fountain) or not field_fountain.is_node_ready():
