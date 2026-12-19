@@ -39,3 +39,9 @@ Automated signal and behavior checks do not replace listening. This report does 
 ## Literal resource references
 
 A scan of GDScript files under scripts, environment and tests found 242 unique literal audio resource paths. Every referenced WAV, Ogg and MP3 file existed on disk. Paths built with format substitutions were excluded from this scan and need scenario or catalog verification.
+
+## Crossing warning source comparison
+
+A local comparison examined the first audio stream of the user-supplied IMG_4510.mov and audio/tram_crossing_warning.wav. Both were decoded to mono 16 kHz floating-point samples using FFmpeg. The decoded source contained about 5.695 seconds and the game asset 2.535 seconds.
+
+FFT cross-correlation placed the largest absolute match at 0.6796875 seconds into the source. Pearson correlation over the aligned game-length interval was approximately -0.613. This suggests related signal content with a polarity or processing difference, but does not establish an exact extraction, processing recipe or proven provenance. Listening and a reproducible extraction history remain needed before claiming an exact source match. The source video was inspected locally and was not uploaded or added to the repository.
