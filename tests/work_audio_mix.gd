@@ -92,6 +92,10 @@ func run() -> void:
 	var slot := AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0, capture)
 	await measure("Background", .25, true)
+	for model in ["suv", "farm_tractor", "harly"]:
+		audio._start_combustion(city, audio.profile(model))
+		await measure("Starter " + model, 1.55)
+		await measure("Starter stopped " + model, .25, true)
 	for model in ["electric_sedan", "teslo_sybertrak"]:
 		audio._play_ev_power(city, model, false)
 		await measure("Electric ready " + model, 1.35)

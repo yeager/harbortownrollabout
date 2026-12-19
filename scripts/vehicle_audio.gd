@@ -295,6 +295,7 @@ var timber_active := false
 var timber_holding := false
 var cab_door: AudioStreamPlayer
 var ev_power: AudioStreamPlayer
+var starter: AudioStreamPlayer
 var indicator_click: AudioStreamPlayer
 var air_brake_armed := false
 const AIR_BRAKE_MODELS := [
@@ -561,6 +562,8 @@ func update(city: Node3D, delta: float) -> void:
 	var throttle: float = city.road_engine_load
 	var climb_load: float = minf(city.road_engine_grade * 4.0, .45) * throttle
 	var payload: float = city._vehicle_payload() if enabled else 0.0
+	if starter and starter.playing and (not enabled or not city.sound_on or contact_speed > 1.0):
+		starter.stop()
 	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
 	var loss := 0.0
 	if city.shops.customer_is_indoors():
@@ -807,7 +810,31 @@ func _play_ev_power(city: Node3D, variant: String, exiting: bool) -> void:
 	ev_power.volume_db = -16.0 if exiting else -14.0
 	ev_power.play()
 
+func _start_combustion(city: Node3D, data: Dictionary) -> void:
+	if not city.sound_on or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
+		return
+	if not starter:
+		starter = AudioStreamPlayer.new()
+		starter.name = "Starter motor"
+		starter.bus = &"Engines"
+		city.add_child(starter)
+	match data.kind:
+		"small":
+			starter.stream = preload("res://audio/starter_small.wav")
+		"truck", "machine", "van", "tractor":
+			starter.stream = preload("res://audio/starter_diesel.wav")
+		_:
+			starter.stream = preload("res://audio/starter_car.wav")
+	starter.pitch_scale = clampf(data.base_pitch, .86, 1.18)
+	starter.volume_db = -13.0
+	starter.play()
+
 func play_cab_door(city: Node3D, exiting: bool) -> void:
+	if starter and starter.playing:
+		starter.stop()
+	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
+	if not exiting:
+		_start_combustion(city, data)
 	if ev_power and ev_power.playing:
 		ev_power.stop()
 	if city.vehicle_index in [city.BUS, city.SNOWMOBILE, city.PUCH_DAKOTA, city.MOWER,
@@ -818,7 +845,6 @@ func play_cab_door(city: Node3D, exiting: bool) -> void:
 		cab_door.name = "Cab door"
 		cab_door.bus = &"Traffic and radio"
 		city.add_child(cab_door)
-	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
 	cab_door.stream = preload("res://audio/door_truck.wav") if data.mass >= 3500 else preload("res://audio/door_car.wav")
 	cab_door.volume_db = -10.0 if exiting else -13.0
 	cab_door.pitch_scale = clampf(data.base_pitch, .93, 1.07)
@@ -1705,6 +1731,10 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 		player.stream = stream
 		if racing_idle:
 			player.pitch_scale = pitch(data, speed, load_kg)
+	var start_loss := 0.0
+	if road_vehicle and not traffic and starter and starter.playing:
+		var progress := starter.get_playback_position() / starter.stream.get_length()
+		start_loss = 18.0 * (1.0 - smoothstep(.45, .90, progress))
 	if monster_exhaust:
 		if not player.playing:
 			player.pitch_scale = .68
@@ -1712,7 +1742,7 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 		var road_rpm := clampf(pace / 18.0, 0.0, 1.0)
 		var revs := .68 + 1.65 * road_rpm + .48 * engine_load
 		player.pitch_scale = move_toward(player.pitch_scale, revs, delta * (2.8 if engine_load > 0.0 else 1.6))
-		player.volume_db = -17.0 + clampf(pace / 12.0, 0.0, 1.0) * 5.0 + float(data.engine_gain_db) + 2.0 * engine_load
+		player.volume_db = -17.0 - start_loss + clampf(pace / 12.0, 0.0, 1.0) * 5.0 + float(data.engine_gain_db) + 2.0 * engine_load
 		return
 	var previous: float = player.get_meta("motor_previous_speed",speed)
 	var acceleration := clampf((pace-absf(previous))/maxf(delta,.001),0,3.0)
@@ -1725,7 +1755,7 @@ func _drive(player: AudioStreamPlayer3D, data: Dictionary, speed: float, load_kg
 		target += .12 * engine_load
 	player.pitch_scale = target if not player.playing and not racing_idle else lerpf(player.pitch_scale, target, 1.0 - exp(-delta * 7.0))
 	var burden := clampf(load_kg/data.mass,0,1)
-	var gain := (-24.0 - street_loss_db if traffic else -17.0) + clampf(pace / 12.0, 0, 1) * 5.0 + burden * 2.0 + float(data.engine_gain_db)
+	var gain := (-24.0 - street_loss_db if traffic else -17.0 - start_loss) + clampf(pace / 12.0, 0, 1) * 5.0 + burden * 2.0 + float(data.engine_gain_db)
 	if racing_idle:
 		var rolling := clampf(pace / 5.0, 0.0, 1.0)
 		gain -= 5.0 * (1.0 - rolling)

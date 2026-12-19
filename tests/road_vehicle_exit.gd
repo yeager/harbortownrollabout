@@ -222,9 +222,33 @@ func check_exits() -> void:
 		printerr("The player left the vehicle despite the lack of a safe landing point")
 		quit(1)
 		return
+	game.sound_on = true
+	for vehicle in [1, 2, game.BUS, game.HARLY]:
+		game.vehicle_index = vehicle
+		game.vehicle_audio.play_cab_door(game, false)
+		var crank: AudioStreamPlayer = game.vehicle_audio.starter
+		var data: Dictionary = game.vehicle_audio.profile(game.VEHICLE_SCENES_ALL[vehicle], vehicle)
+		motor.stop()
+		for frame in 60:
+			game.vehicle_audio._drive(motor, data, 0.0, 0.0, true, .016, false, 0.0, true)
+		assert(motor.volume_db > -55.0 and motor.volume_db < -30.0)
+		var kind := "small" if vehicle == game.HARLY else "car" if vehicle == 1 else "diesel"
+		assert(crank.playing and crank.stream.resource_path.ends_with("starter_" + kind + ".wav"))
+		game.vehicle_audio.play_cab_door(game, true)
+		assert(not crank.playing)
+	game.sound_on = false
+	game.vehicle_audio.play_cab_door(game, false)
+	assert(not game.vehicle_audio.starter.playing)
+	game.sound_on = true
+	game.vehicle_audio.play_cab_door(game, false)
+	game.paused = true
+	game.vehicle_audio.update(game, .016)
+	assert(not game.vehicle_audio.starter.playing)
+	game.paused = false
 	for vehicle in [game.ELECTRIC_SEDAN, game.SYBERTRAK]:
 		game.vehicle_index = vehicle
 		game.vehicle_audio.play_cab_door(game, false)
+		assert(not game.vehicle_audio.starter.playing)
 		var power: AudioStreamPlayer = game.vehicle_audio.ev_power
 		assert(power.playing and power.stream == preload("res://audio/ev_ready.wav"))
 		assert(is_equal_approx(power.pitch_scale, .86 if vehicle == game.SYBERTRAK else 1.0))
