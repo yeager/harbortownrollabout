@@ -26,8 +26,9 @@ func check() -> void:
 		game._drive(1.0 / 60.0)
 		if game.blower_discharge.emitting and not heard_snow:
 			game.vehicle_audio.update(game, .016)
-			var sound: AudioStreamPlayer = game.vehicle_audio.snow_discharge
+			var sound: AudioStreamPlayer3D = game.vehicle_audio.snow_discharge
 			heard_snow = is_instance_valid(sound) and sound.playing and sound.bus == &"Engines"
+			assert(sound.global_position.is_equal_approx(game.blower_discharge.global_position))
 		if game.work_vehicle_yard.blower_cleared_fraction() >= .4:
 			break
 	Input.action_release("ui_up")

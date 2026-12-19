@@ -44,6 +44,7 @@ class Fixture extends Node3D:
 	var practice_hose := Node3D.new()
 	var practice_spray := CPUParticles3D.new()
 	var hose_seconds := 0.0
+	var vacuum_hose := Node3D.new()
 	var vacuum_elapsed := 0.0
 	var tipper_ram := Node3D.new()
 	var tipper_ram_stages := [Node3D.new()]
@@ -59,15 +60,18 @@ var valid := true
 func _initialize() -> void:
 	run.call_deferred()
 
-func measure(label: String, seconds: float, silent := false) -> void:
+func measure(label: String, seconds: float, silent := false, side := 0) -> void:
 	await create_timer(seconds).timeout
 	var frames := capture.get_buffer(capture.get_frames_available())
-	var energy := 0.0
+	var channels := Vector2.ZERO
 	var peak := 0.0
 	for frame in frames:
-		energy += frame.length_squared() * .5
+		channels += frame * frame
 		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
-	var rms := sqrt(energy / maxi(1, frames.size()))
+	var rms := sqrt((channels.x + channels.y) * .5 / maxi(1, frames.size()))
+	if side != 0 and (channels.y - channels.x) * side <= 0:
+		printerr("Incorrect stereo direction for ", label)
+		valid = false
 	print("%s  %d frames  RMS %.1f dBFS  peak %.1f dBFS" % [label, frames.size(), linear_to_db(rms), linear_to_db(peak)])
 	if frames.is_empty() or peak >= 1.0 or (peak > .0001 if silent else rms < .001):
 		printerr("Unexpected output for ", label)
@@ -174,28 +178,24 @@ func run() -> void:
 		rescue.movable_ladder.position = Vector3(side * 5, 2, 2)
 		audio._update_aerial_lift(city, true, city.vehicle_index, .016)
 		await drain_tail()
-		var start := samples.size()
-		await measure("Ladder left" if side < 0 else "Ladder right", .45)
-		var energy := Vector2.ZERO
-		for i in range(start, samples.size()):
-			energy += samples[i] * samples[i]
-		if (energy.x - energy.y) * side >= 0:
-			printerr("Ladder did not pan toward its pivot")
-			valid = false
+		await measure("Ladder left" if side < 0 else "Ladder right", .45, false, side)
 	rescue.stage = rescue.Stage.READY
 	audio._update_aerial_lift(city, true, city.vehicle_index, .016)
 	await drain_tail()
 	await measure("Ladder stopped", .25, true)
 	city.vehicle_index = city.Game.SNOW_BLOWER
+	city.blower_discharge.position.x = 3
 	city.blower_discharge.emitting = true
 	audio._update_snow_discharge(city, true, 4.0, .016)
-	await measure("Snow discharge", 1.5)
+	await measure("Snow discharge", 1.5, false, 1)
 	audio._update_snow_discharge(city, false, 0.0, .016)
 	await drain_tail()
 	city.vehicle_index = city.Game.VACUUM_TRUCK
+	city.add_child(city.vacuum_hose)
+	city.vacuum_hose.position.x = -3
 	city.vacuum_elapsed = .001
 	audio._update_vacuum_cycle(city, true)
-	await measure("Drain pump", 5.95)
+	await measure("Drain pump", 5.95, false, -1)
 	await measure("Pump stopped", .25, true)
 	city.vehicle_index = city.Game.TIPPER
 	city.tipper_tip_elapsed = .6
@@ -241,12 +241,18 @@ func run() -> void:
 	await drain_tail()
 	city.add_child(city.mill_discharge)
 	city.add_child(city.road_marker_spray)
-	city.add_child(city.player_sweeper_brushes[0])
+	city.player_sweeper_brushes.append(Node3D.new())
+	for brush in city.player_sweeper_brushes:
+		city.add_child(brush)
+	city.player_sweeper_brushes[0].position.x = 2
+	city.player_sweeper_brushes[1].position.x = 4
 	city.mill_discharge.start(3.0)
 	for id in [city.SWEEPER, city.ROAD_MILL, city.ROAD_MARKER, city.PAVER]:
 		city.vehicle_index = id
 		audio._update_roadwork(city, true, 2.0, .016)
-		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4)
+		if id == city.SWEEPER:
+			assert(audio.brush_audio.global_position.is_equal_approx(Vector3(3, 0, 0)))
+		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4, false, 1 if id == city.SWEEPER else 0)
 		audio._update_roadwork(city, false, 0.0, .016)
 		await drain_tail()
 		await measure("Tool off", .2, true)

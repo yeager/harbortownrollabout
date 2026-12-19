@@ -54,8 +54,9 @@ func verify() -> void:
 		game._process(1.0/60)
 	Input.action_release("ui_up")
 	assert(car.position.distance_to(pos) < .001)
-	var pump: AudioStreamPlayer = game.vehicle_audio.vacuum_cycle
+	var pump: AudioStreamPlayer3D = game.vehicle_audio.vacuum_cycle
 	assert(pump.playing and pump.bus == &"Engines")
+	assert(pump.global_position.is_equal_approx(game.vacuum_hose.global_position))
 	assert(is_equal_approx(pump.stream.get_length(), game.VACUUM_CYCLE_SECONDS))
 	assert(game.vacuum_hose.scale.y > 2.2)
 	assert(game.arrival_progress.visible and game.arrival_progress.max_value == game.VACUUM_CYCLE_SECONDS)

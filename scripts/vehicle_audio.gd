@@ -251,13 +251,13 @@ var fork_active := false
 var combine_header: AudioStreamPlayer3D
 var grain_delivery: AudioStreamPlayer3D
 var fire_hose: AudioStreamPlayer3D
-var vacuum_cycle: AudioStreamPlayer
-var brush_audio: AudioStreamPlayer
+var vacuum_cycle: AudioStreamPlayer3D
+var brush_audio: AudioStreamPlayer3D
 var patrol_brush_audio: AudioStreamPlayer3D
 var paver_feed: AudioStreamPlayer
 var asphalt_cut: AudioStreamPlayer
 var stripe_spray: AudioStreamPlayer
-var snow_discharge: AudioStreamPlayer
+var snow_discharge: AudioStreamPlayer3D
 var road_brake: AudioStreamPlayer
 var rider_wind: AudioStreamPlayer
 var road_roll: AudioStreamPlayer
@@ -1629,12 +1629,16 @@ func _update_vacuum_cycle(city: Node3D, enabled: bool) -> void:
 			vacuum_cycle.stop()
 		return
 	if not is_instance_valid(vacuum_cycle):
-		vacuum_cycle = AudioStreamPlayer.new()
+		vacuum_cycle = AudioStreamPlayer3D.new()
+		vacuum_cycle.unit_size = 7.0
+		vacuum_cycle.max_db = -7.0
+		vacuum_cycle.max_distance = 36.0
 		vacuum_cycle.name = "Drain hose and pump"
 		vacuum_cycle.bus = &"Engines"
 		vacuum_cycle.volume_db = -10.0
 		vacuum_cycle.stream = load("res://audio/vacuum_cycle.wav")
 		city.add_child(vacuum_cycle)
+	vacuum_cycle.global_position = city.vacuum_hose.global_position
 	# Resume at the current hose position after pausing or enabling sound.
 	if not vacuum_cycle.playing and city.vacuum_elapsed < vacuum_cycle.stream.get_length():
 		vacuum_cycle.play(city.vacuum_elapsed)
@@ -1661,9 +1665,12 @@ func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -
 	var load_factor := smoothstep(0.0, 4.0, speed)
 	if enabled and city.vehicle_index == city.SWEEPER and speed > .01 and not city.player_sweeper_brushes.is_empty():
 		if not is_instance_valid(brush_audio):
-			brush_audio = _make_road_contact_player(city, "Gutter brushes", "res://audio/sweeper_brush.wav")
-			brush_audio.bus = &"Engines"
-		_set_road_contact_sound(brush_audio, .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
+			brush_audio = _equipment_source(city, "Gutter brushes", "res://audio/sweeper_brush.wav")
+		var center := Vector3.ZERO
+		for brush in city.player_sweeper_brushes:
+			center += brush.global_position
+		center /= city.player_sweeper_brushes.size()
+		_play_equipment_source(brush_audio, center, .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
 	elif is_instance_valid(brush_audio) and brush_audio.playing:
 		brush_audio.stop()
 	if enabled and city.vehicle_index == city.PAVER and city.paver_feed_rate > .01 and delta > 0.0:
@@ -1694,10 +1701,9 @@ func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -
 func _update_snow_discharge(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	if enabled and is_instance_valid(city.blower_discharge) and city.blower_discharge.emitting:
 		if not is_instance_valid(snow_discharge):
-			snow_discharge = _make_road_contact_player(city, "Snow discharge", "res://audio/snow_discharge.wav")
-			snow_discharge.bus = &"Engines"
+			snow_discharge = _equipment_source(city, "Snow discharge", "res://audio/snow_discharge.wav")
 		var load_factor := smoothstep(0.0, 6.0, speed)
-		_set_road_contact_sound(snow_discharge, .93 + .14 * load_factor, -17.0 + 6.0 * load_factor, delta)
+		_play_equipment_source(snow_discharge, city.blower_discharge.global_position, .93 + .14 * load_factor, -17.0 + 6.0 * load_factor, delta)
 	elif is_instance_valid(snow_discharge) and snow_discharge.playing:
 		# Bridge brief gaps between adjacent cells in the snow mask.
 		snow_discharge.volume_db -= delta * 110.0
