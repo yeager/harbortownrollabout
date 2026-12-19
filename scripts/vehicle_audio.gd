@@ -229,8 +229,8 @@ var recovery_tool: AudioStreamPlayer3D
 var aerial_lift: AudioStreamPlayer3D
 var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
-var hook_arm: AudioStreamPlayer
-var hook_contact: AudioStreamPlayer
+var hook_arm: AudioStreamPlayer3D
+var hook_contact: AudioStreamPlayer3D
 var wiper_slide: AudioStreamPlayer
 var wiper_flex: AudioStreamPlayer
 var wiper_vehicle := -1
@@ -1193,21 +1193,29 @@ func _update_hooklift(city: Node3D, enabled: bool, delta: float) -> void:
 			hook_contact.stop()
 		return
 	if not is_instance_valid(hook_arm):
-		hook_arm = _make_road_contact_player(city, "Hook arm", "res://audio/excavator_hydraulics.wav")
-		hook_arm.bus = &"Engines"
+		hook_arm = _equipment_source(city, "Hook arm", "res://audio/excavator_hydraulics.wav")
 	var pitch_scale := .89 if lifting else .76
-	_set_road_contact_sound(hook_arm, pitch_scale if loaded else 1.1, -12.0 if loaded else -18.0, delta)
+	var joint: Node3D
+	if city.vehicle_index == city.CONTAINER_TRUCK:
+		joint = city.vehicle_model.get_node("Hooklift rear hinge/Hooklift arm hinge")
+	else:
+		joint = city.hooklift_jobs.rig.joint
+	_play_equipment_source(hook_arm, joint.global_position, pitch_scale if loaded else 1.1, -12.0 if loaded else -18.0, delta)
 
-func play_hook_contact(city: Node3D, pickup: bool) -> void:
+func play_hook_contact(city: Node3D, pickup: bool, at: Vector3, transport_lock := false) -> void:
 	if not city.sound_on or city.paused or (city.vehicle_index != city.HOOKLIFT_TRUCK and city.vehicle_index != city.CONTAINER_TRUCK):
 		return
 	if not is_instance_valid(hook_contact):
-		hook_contact = AudioStreamPlayer.new()
+		hook_contact = AudioStreamPlayer3D.new()
+		hook_contact.unit_size = 7.0
+		hook_contact.max_distance = 36.0
+		hook_contact.max_db = -6.0
 		hook_contact.name = "Steel lifting bar"
 		hook_contact.bus = &"Engines"
-		hook_contact.stream = load("res://audio/hook_contact.wav")
 		hook_contact.volume_db = -9.0
 		city.add_child(hook_contact)
+	hook_contact.global_position = at
+	hook_contact.stream = preload("res://audio/cargo_latch.wav") if transport_lock else preload("res://audio/hook_contact.wav")
 	hook_contact.pitch_scale = 1.0 if pickup else .82
 	hook_contact.play()
 

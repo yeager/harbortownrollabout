@@ -75,6 +75,8 @@ func verify() -> void:
 		if frame == 12:
 			assert(audio.hook_arm.playing and not audio.hook_contact)
 		if frame == 20:
+			assert(audio.hook_contact.stream == preload("res://audio/hook_contact.wav"))
+			assert(audio.hook_arm.global_position.is_equal_approx(game.vehicle_model.get_node("Hooklift rear hinge/Hooklift arm hinge").global_position))
 			assert(audio.hook_contact.playing and audio.hook_contact.pitch_scale == 1.0)
 			audio.hook_contact.stop()
 		if not check_hydraulics(game.vehicle_model):
@@ -98,6 +100,9 @@ func verify() -> void:
 		if frame == 27:
 			assert(not audio.hook_arm.playing and audio.hook_contact.playing)
 			assert(is_equal_approx(audio.hook_contact.pitch_scale, .82))
+			assert(audio.hook_contact.stream == preload("res://audio/cargo_latch.wav"))
+			var opposite := game.vehicle_model.get_node("Transport lock pivot -1") as Node3D
+			assert(audio.hook_contact.global_position.is_equal_approx(lock.global_position.lerp(opposite.global_position, .5)))
 			audio.hook_contact.stop()
 		if not check_hydraulics(game.vehicle_model) or not check_hook_contact(game.vehicle_model, job):
 			return

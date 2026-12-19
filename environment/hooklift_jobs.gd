@@ -174,11 +174,11 @@ func advance(delta: float) -> void:
 		return
 	var was_engaged := hook_engaged()
 	elapsed = minf(elapsed + delta, DURATION)
-	if was_engaged != hook_engaged():
-		city.vehicle_audio.play_hook_contact(city, stage == 0)
 	var progress := elapsed / DURATION
 	var movement := smoothstep(ENGAGE, 1.0, progress) if stage == 0 else 1.0 - smoothstep(0.0, RELEASE, progress)
 	rig.pose(container, bar, movement)
+	if was_engaged != hook_engaged():
+		city.vehicle_audio.play_hook_contact(city, stage == 0, bar.global_position)
 	# Deploy before lifting and stow after releasing the container.
 	var deployed := smoothstep(0.0, ENGAGE, progress) if stage == 0 else 1.0 - smoothstep(RELEASE, 1.0, progress)
 	if deployed < 1.0:

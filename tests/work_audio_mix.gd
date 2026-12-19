@@ -100,13 +100,18 @@ func run() -> void:
 	city.bus_door_time = city.BUS_DOOR_SWING_TIME
 	audio._update_bus_audio(city, true)
 	await measure("Closing doors", .95)
-	city.vehicle_index = city.HOOKLIFT_TRUCK
-	audio.play_hook_contact(city, true)
-	await measure("Steel hook", .9)
 	var camera := Camera3D.new()
 	city.add_child(camera)
 	camera.position = Vector3(0, 2, 6)
 	camera.make_current()
+	city.vehicle_index = city.HOOKLIFT_TRUCK
+	audio.play_hook_contact(city, true, Vector3.ZERO)
+	await measure("Steel hook", .9)
+	await drain_tail()
+	audio.play_hook_contact(city, false, Vector3.ZERO, true)
+	await measure("Steel transport lock", .9)
+	await drain_tail()
+	await measure("Steel lock stopped", .25, true)
 	city.add_child(city.recovery_cable)
 	city.vehicle_index = city.RECOVERY
 	city.recovery_pull_elapsed = .6

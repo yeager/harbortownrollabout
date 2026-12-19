@@ -195,10 +195,6 @@ func advance(game, delta: float) -> void:
 	# Trigger each contact only when the mechanism crosses its event time.
 	var contact_time := transfer_start if loading else transfer_end
 	var lock_time := TOTAL_TIME if loading else transfer_start
-	if previous < contact_time and elapsed >= contact_time:
-		game.vehicle_audio.play_hook_contact(game, loading)
-	if previous < lock_time and elapsed >= lock_time:
-		game.vehicle_audio.play_hook_contact(game, not loading)
 	var progress := smoothstep(transfer_start, transfer_end, elapsed)
 	if not loading:
 		progress = 1.0 - progress
@@ -215,6 +211,12 @@ func advance(game, delta: float) -> void:
 		1.0 - smoothstep(ALIGN_TIME, transfer_start, elapsed))
 	Yard.pose_container_locks(game.vehicle_model, closure)
 	Yard.pose_container_hydraulics(game.vehicle_model)
+	if previous < contact_time and elapsed >= contact_time:
+		game.vehicle_audio.play_hook_contact(game, loading, cargo.to_global(PICKUP_BAR))
+	if previous < lock_time and elapsed >= lock_time:
+		var left := game.vehicle_model.get_node("Transport lock pivot -1") as Node3D
+		var right := game.vehicle_model.get_node("Transport lock pivot 1") as Node3D
+		game.vehicle_audio.play_hook_contact(game, not loading, left.global_position.lerp(right.global_position, .5), true)
 	if elapsed < TOTAL_TIME:
 		return
 	if loading:

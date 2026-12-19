@@ -51,6 +51,8 @@ func verify() -> void:
 	assert(game.vehicle_audio.hook_arm.playing and game.vehicle_audio.hook_contact == null)
 	game._process(2.0)
 	assert(game.vehicle_audio.hook_contact.playing and game.vehicle_audio.hook_contact.pitch_scale == 1.0)
+	assert(game.vehicle_audio.hook_arm.global_position.is_equal_approx(job.rig.joint.global_position))
+	assert(game.vehicle_audio.hook_contact.global_position.is_equal_approx(job.bar.global_position))
 	assert(job.working and job.rig.hook.global_position.distance_to(job.bar.global_position) < .005)
 	var before_pause: float = job.elapsed
 	game.paused = true
