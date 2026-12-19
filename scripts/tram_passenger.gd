@@ -4,6 +4,8 @@ var world: Node3D
 var car_index := 1
 var eye := Vector3(0, 1.94, 0)
 var seated: MeshInstance3D
+const STEP_LENGTH := .54
+var step_distance := 0.0
 var initialized := false
 var chooser: Control
 var seat_buttons: Array[Button] = []
@@ -13,6 +15,7 @@ func setup(game: Node3D) -> void:
 	world = game
 
 func clear() -> void:
+	step_distance = 0.0
 	initialized = false
 	seated = null
 	if is_instance_valid(chooser): chooser.hide()
@@ -51,6 +54,7 @@ func sit(index: int, place: int) -> bool:
 	var chairs := seats(index)
 	if place < 0 or place >= chairs.size() or occupied(chairs[place]): return false
 	car_index = index
+	step_distance = 0.0
 	seated = chairs[place]
 	eye = car().to_local(seated.to_global(Vector3(0, 1.67, .045)))
 	world.passenger_look = Vector2.ZERO
@@ -100,10 +104,16 @@ func advance(delta: float) -> void:
 	if world._left_stick_available(): keys += world._gamepad_move()
 	world.passenger_look.x = wrapf(world.passenger_look.x - clampf(keys.x, -1, 1) * delta * 1.8, -PI, PI)
 	var motion := Vector3.FORWARD.rotated(Vector3.UP, world.passenger_look.x) * -clampf(keys.y, -1, 1) * delta * 1.35
+	var before := eye
 	eye.x = clampf(eye.x + motion.x, -.18, .18)
 	# Stay in the clear central aisle; seats and cab enclosures remain solid.
 	var half: float = preload("res://scripts/tram_full_length.gd").HALF_LENGTHS[car_index]
 	eye.z = clampf(eye.z + motion.z, -half + 1.6, half - 1.6)
+	# Count only motion inside the carriage, after limiting travel at the seats.
+	step_distance += eye.distance_to(before)
+	if step_distance >= STEP_LENGTH:
+		step_distance = fmod(step_distance, STEP_LENGTH)
+		world._play_step_sample(world.INDOOR_STEPS, .35)
 	_sync_listener()
 
 func frame_camera(camera: Camera3D) -> void:

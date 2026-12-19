@@ -23175,6 +23175,9 @@ func _play_footstep(snowy: bool, impact: float, landing := false, point := Vecto
 				samples = GRAVEL_STEPS
 			elif street_puddles.fill >= .18 and weather.snow < .12 and absf(ground - point.y) < .24 and _exposed_to_weather(point):
 				samples = WET_STEPS
+	_play_step_sample(samples, impact, landing)
+
+func _play_step_sample(samples: Array, impact: float, landing := false) -> void:
 	var take := footstep_random.randi_range(0, samples.size() - (1 if last_footstep < 0 else 2))
 	if take >= last_footstep and last_footstep >= 0:
 		take += 1

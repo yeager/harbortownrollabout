@@ -41,7 +41,9 @@ func check() -> void:
 			assert(game.listener.global_transform.is_equal_approx(game.camera.global_transform))
 			var at: Vector3 = game.camera.global_position
 			Input.action_press("ui_up")
-			ride.advance(.25)
+			game.footstep.stop()
+			ride.advance(.65)
+			assert(not game.footstep.playing)
 			Input.action_release("ui_up")
 			assert(game.camera.global_position == at, "Walking input must not slide a seated player")
 			count += 1
@@ -75,9 +77,24 @@ func check() -> void:
 	selected.pressed.emit()
 	assert(not ride.is_choosing() and ride.car_index == 0)
 	ride.stand()
+	ride.eye.z = 0.0
+	game.footstep.stop()
+	ride.advance(.6)
+	assert(not game.footstep.playing)
 	var before: Vector3 = ride.eye
 	Input.action_press("ui_up")
-	for frame in 100: ride.advance(.05)
+	var steps := 0
+	var last_clip: AudioStream
+	for frame in 100:
+		var old_eye: Vector3 = ride.eye
+		ride.advance(.05)
+		if game.footstep.playing:
+			assert(ride.eye != old_eye)
+			assert(game.footstep.stream in game.INDOOR_STEPS and game.footstep.stream != last_clip)
+			last_clip = game.footstep.stream
+			steps += 1
+			game.footstep.stop()
+	assert(steps > 0 and steps == floori(before.distance_to(ride.eye) / ride.STEP_LENGTH))
 	Input.action_release("ui_up")
 	assert(ride.eye.z < before.z and absf(ride.eye.x) <= .18)
 	assert(ride.eye.z >= -preload("res://scripts/tram_full_length.gd").HALF_LENGTHS[ride.car_index] + 1.6 - .00001)
