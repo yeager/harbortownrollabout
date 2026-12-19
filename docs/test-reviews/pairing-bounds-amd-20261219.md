@@ -1,0 +1,7 @@
+# Unchanged-bounds pairing probe — AMD workstation, 2026-12-19
+
+The earlier two-run CPU profile attributed 9.8–11.7% of sampled stacks to `PairInstances::pair` in the local Godot NG source build. A temporary diagnostic in `RendererSceneCull::_update_instance` counted pair queries whose transformed AABB exactly matched the previous AABB, and the subset without `update_aabb` or `update_dependencies`. The diagnostic did not skip any work or change game settings.
+
+Pinned-style local X11 bakery driving settings used a fresh profile with the existing shader cache: 960 × 600, fixed 0.75 scale, 100 m view, dry night, Performance preset, 120 frames, safe render thread. All 120 frames retained focus and the route completed. Counter snapshots immediately before and after the measured route bracketed 1,228,800 pair queries, including 9,968 equal-bounds cases (0.811%) and 1,762 equal-bounds cases without the two rebuild flags (0.143%). The snapshots are 8,192 queries apart, so the bracket includes a small amount of surrounding work.
+
+These counts make an exact unchanged-bounds fast path a weak candidate for this drive, especially given pairing correctness risk. No skip was implemented. The diagnostic source was removed and the editor rebuilt; its `.text` section matches the pre-diagnostic binary byte for byte. The engine worktree is clean. Local logs and binaries are in `~/.cache/harbortown-render-gdb/pair-count-*`. The profile and probe concern Linux on this AMD workstation and do not establish Windows behavior.
