@@ -258,6 +258,7 @@ var rail_positions := {}
 var hitch_sound: AudioStreamPlayer3D
 var hitch_id := 0
 var hitch_angle := 0.0
+var trial_signal: AudioStreamPlayer
 var suspension: AudioStreamPlayer
 var service_tool: AudioStreamPlayer
 var charger: AudioStreamPlayer3D
@@ -424,6 +425,20 @@ func play_service(city: Node3D, tyres: bool) -> void:
 	service_tool.volume_db = -7.0 if tyres else -13.0
 	service_tool.play()
 
+func signal_braking_zone(city: Node3D) -> void:
+	if not trial_signal:
+		trial_signal = AudioStreamPlayer.new()
+		trial_signal.name = "Braking zone"
+		trial_signal.bus = &"Traffic and radio"
+		trial_signal.stream = preload("res://audio/trial_gate.wav")
+		trial_signal.volume_db = -12.0
+		city.add_child(trial_signal)
+	trial_signal.play()
+
+func stop_trial_signal() -> void:
+	if trial_signal and trial_signal.playing:
+		trial_signal.stop()
+
 func touchdown(city: Node3D, vertical_speed: float) -> void:
 	if vertical_speed < .5 or city.paused or city.mode != "playing":
 		return
@@ -445,6 +460,8 @@ func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
+	if not playing:
+		stop_trial_signal()
 	if not playing and suspension and suspension.playing:
 		suspension.stop()
 	if not playing and service_tool and service_tool.playing:

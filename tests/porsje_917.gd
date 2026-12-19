@@ -244,4 +244,30 @@ func check() -> void:
 		assert(finish != null and finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED)
 		assert(finish.cull_mode == BaseMaterial3D.CULL_BACK, "Only outside faces of the closed clear shell should blend")
 	print("PASS: Porsje 917 selection, parking, four wheels/reverse, steering, 320/30 km/h limits, dedicated racing sound and four optical emitters")
+	game._start_porsje_trial()
+	game.ambulance.position = game.PORSJE_TRIAL_GATE
+	game.speed = game.PORSJE_TRIAL_MIN_SPEED - .01
+	game._update_arrival(.01)
+	assert(game.mission_index == 0 and not audio.trial_signal)
+	game.speed = game.PORSJE_TRIAL_MIN_SPEED
+	game.ambulance.rotation.y = PI * .5
+	game._update_arrival(.01)
+	assert(game.mission_index == 0 and not audio.trial_signal)
+	game.ambulance.rotation.y = -PI * .5
+	game._update_arrival(.01)
+	assert(game.mission_index == 1 and audio.trial_signal.playing)
+	game.paused = true
+	audio.update(game, .01)
+	assert(not audio.trial_signal.playing)
+	game.paused = false
+	game._update_arrival(.01)
+	assert(not audio.trial_signal.playing)
+	game._start_porsje_trial()
+	game.ambulance.position = game.PORSJE_TRIAL_GATE
+	game.speed = game.PORSJE_TRIAL_MIN_SPEED + 1
+	game._update_arrival(.01)
+	assert(audio.trial_signal.playing)
+	game._start_porsje_trial()
+	assert(not audio.trial_signal.playing)
+	print("PASS: braking cue speed threshold, direction, pause, single trigger and restart")
 	game._finish_quit(false)

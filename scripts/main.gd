@@ -4476,6 +4476,7 @@ func _porsje_trial_active() -> bool:
 	return vehicle_index == PORSJE_917 and practice_active and not free_drive
 
 func _start_porsje_trial() -> void:
+	vehicle_audio.stop_trial_signal()
 	practice_active = true
 	free_drive = false
 	mission_index = 0
@@ -4504,6 +4505,7 @@ func _update_porsje_trial(delta: float) -> void:
 		var offset := ambulance.position - PORSJE_TRIAL_GATE
 		if absf(offset.x) <= 2.0 and absf(offset.z) <= 1.6 and speed >= PORSJE_TRIAL_MIN_SPEED and -ambulance.basis.z.x > .93:
 			mission_index = 1
+			vehicle_audio.signal_braking_zone(self)
 			_update_mission_marker()
 			_refresh_ui()
 			_save_checkpoint()

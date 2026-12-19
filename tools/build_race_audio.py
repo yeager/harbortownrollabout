@@ -51,3 +51,16 @@ for name, duration in (("finish", 1.45), ("victory", 2.45)):
     with wave.open(str(path), "wb") as stream:
         stream.setparams((2, 2, rate, 0, "NONE", "not compressed"))
         stream.writeframes(struct.pack(f"<{len(mix)}h", *(round(x * scale) for x in mix)))
+
+# A descending pair marks the transition from acceleration to braking.
+samples = []
+for frequency in (988, 659.25):
+    for i in range(round(.17 * rate)):
+        t = i / rate
+        phase = math.tau * frequency * t
+        gain = min(1, t / .006) * math.exp(-22 * t) * min(1, (.17 - t) / .025)
+        samples.append(round(19500 * gain * (math.sin(phase) + .21 * math.sin(phase * 2))))
+path = Path(__file__).resolve().parents[1] / "audio" / "trial_gate.wav"
+with wave.open(str(path), "wb") as stream:
+    stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+    stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
