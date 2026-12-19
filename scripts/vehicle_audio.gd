@@ -230,6 +230,13 @@ var aerial_lift: AudioStreamPlayer3D
 var bus_doors: Array[AudioStreamPlayer3D] = []
 var bus_ramp: AudioStreamPlayer3D
 var ramp_deployed := false
+var passenger_step: AudioStreamPlayer3D
+var last_bus_step := -1
+const BUS_STEPS := [
+	preload("res://audio/shoe_pavement_2.wav"),
+	preload("res://audio/shoe_indoor_3.wav"),
+	preload("res://audio/shoe_indoor_1.wav"),
+]
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer3D
 var hook_contact: AudioStreamPlayer3D
@@ -1122,8 +1129,39 @@ func _update_bus_ramp(city: Node3D, driving_bus: bool) -> void:
 	bus_ramp.stream = preload("res://audio/bus_ramp_land.wav") if ramp_deployed else preload("res://audio/bus_ramp_lock.wav")
 	bus_ramp.play()
 
+func _update_passenger_steps(city: Node3D, driving_bus: bool) -> void:
+	if not driving_bus or not ramp_deployed or city.bus_door_time <= city.BUS_DOOR_SWING_TIME:
+		if not city.paused:
+			last_bus_step = -1
+		if passenger_step and passenger_step.playing:
+			passenger_step.stop()
+		return
+	# Three footfalls across the ramp during the fully open part of the cycle.
+	var elapsed: float = city.BUS_DOOR_CYCLE - city.bus_door_time - city.BUS_DOOR_SWING_TIME
+	var step := floori((elapsed - .26) / .4)
+	if step < 0 or step >= BUS_STEPS.size() or step == last_bus_step:
+		return
+	last_bus_step = step
+	var ramp := city.vehicle_model.get_node("Bus boarding ramp") as Node3D
+	var index := step if city.bus_leg % 2 == 1 else BUS_STEPS.size() - 1 - step
+	if not passenger_step:
+		passenger_step = AudioStreamPlayer3D.new()
+		passenger_step.name = "Bus passenger footsteps"
+		passenger_step.bus = &"Traffic and radio"
+		passenger_step.unit_size = 5.0
+		passenger_step.max_distance = 15.0
+		passenger_step.max_db = -12.0
+		passenger_step.volume_db = -15.0
+		city.add_child(passenger_step)
+	var offset: float = [1.39, .66, -.12][index]
+	passenger_step.global_position = ramp.to_global(Vector3(signf(ramp.position.x) * offset, .025, 0))
+	passenger_step.stream = BUS_STEPS[index]
+	passenger_step.play()
+
 func _update_bus_audio(city: Node3D, driving_bus: bool) -> void:
 	_update_bus_ramp(city, driving_bus)
+	if driving_bus or last_bus_step >= 0:
+		_update_passenger_steps(city, driving_bus)
 	if not driving_bus and is_instance_valid(bus_bell) and bus_bell.playing:
 		bus_bell.stop()
 	var remaining: float = city.bus_door_time if driving_bus else 0.0

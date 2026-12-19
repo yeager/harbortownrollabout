@@ -76,6 +76,7 @@
 - [x] Lastväxlarens och containerbilens hydraulik följer armleden i 3D. Krokens ljud kommer från lyftbygeln och transportlåsen har ett separat klick. hooklift_delivery, container_jobs, container_clearance och work_audio_mix godkända i Godot NG.
 - [x] Linje 74 har separata 3D-ljud ovanför de tre dörrparen. bus_route verifierade placering, öppning, återupptaget spel, stängning och avfärd. work_audio_mix verifierade öppningsljud, tyst väntan och stängningsljud i Godot NG.
 - [x] Bussens ramp får två syntetiserade 3D-ljud för kontakten mot marken och infällningen. bus_route verifierade ljudkällorna vid kanten och gångjärnet. work_audio_mix verifierade tystnad efter paus i Godot NG.
+- [x] Tre fotsteg följer påstigning och avstigning över bussrampen. bus_route verifierade avstigning efter omladdning och work_audio_mix verifierade påstigning och tystnad efter paus i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

@@ -34,6 +34,7 @@ class Fixture extends Node3D:
 	var vehicle_index := BUS
 	var vehicle_model := Node3D.new()
 	var bus_door_hinges: Array[Node3D] = []
+	var bus_leg := 1
 	var bus_door_time := 0.0
 	var recovery_cable := Node3D.new()
 	var recovery_pull_elapsed := 0.0
@@ -113,9 +114,15 @@ func run() -> void:
 	audio._update_bus_audio(city, true)
 	await measure("Opening doors", .9)
 	ramp.show()
-	city.bus_door_time = 1.4
+	city.bus_door_time = 2.05
 	audio._update_bus_audio(city, true)
-	await measure("Ramp landing", .55)
+	await measure("Ramp landing", .43)
+	for step in 3:
+		city.bus_door_time = 1.8 - step * .4
+		audio._update_bus_audio(city, true)
+		await measure("Passenger boarding %d" % step, .4)
+		assert(audio.passenger_step.stream == audio.BUS_STEPS[step])
+		assert(is_equal_approx(audio.passenger_step.position.x, 1.0 + [1.39, .66, -.12][step]))
 	city.paused = true
 	audio._update_bus_audio(city, false)
 	city.paused = false

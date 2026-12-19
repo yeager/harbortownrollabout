@@ -564,7 +564,16 @@ func check_finished_route(game, starting_balance: int, stop_count: int, opening_
 	sound.stop()
 	game.vehicle_audio.update(game, .016)
 	assert(not sound.playing)
-	game._process(1.4)
+	assert(game.bus_leg % 2 == 0)
+	for step in 3:
+		game._process(.1 if step == 0 else .4)
+		var shoe: AudioStreamPlayer3D = game.vehicle_audio.passenger_step
+		assert(shoe.playing and shoe.stream == game.vehicle_audio.BUS_STEPS[2 - step])
+		assert(is_equal_approx(absf(ramp.to_local(shoe.global_position).x), [.12, .66, 1.39][step]))
+		shoe.stop()
+		game.vehicle_audio.update(game, .016)
+		assert(not shoe.playing)
+	game._process(.5)
 	assert(not ramp.visible and sound.playing and sound.stream == preload("res://audio/bus_ramp_lock.wav"))
 	assert(sound.global_position.is_equal_approx(ramp.global_position))
 	assert(doors.all(func(d): return d.playing and d.stream.resource_path == "res://audio/bus_door_close.wav"))
