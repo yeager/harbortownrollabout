@@ -103,6 +103,12 @@ func run() -> void:
 		camera.far = preset.effective_view_range(130)
 		await capture_view("range-before")
 	sample(preset, 25, 2)
+	sample(preset, 16, 1)
+	if preset.effective_view_range(130) != 130:
+		printerr("One severe dip after 25 FPS shortened the final 130 m view")
+		quit(1)
+		return
+	sample(preset, 25, 2)
 	sample(preset, 20, 2)
 	assert(preset.effective_view_range(130) == 130)
 	sample(preset, 20, 1)

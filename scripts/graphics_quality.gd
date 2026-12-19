@@ -288,7 +288,8 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 			if critical_windows == ADAPTIVE_LOW_WINDOWS and can_shorten_view and shadow_step == 0 and view_step == 0:
 				view_step += 1
 			shadow_step += 1
-		elif severe and can_shorten_view:
+		# A single severe dip must not bypass confirmation for the final 100 m step.
+		elif severe and can_shorten_view and (next_range >= 130.0 or detail_windows >= ADAPTIVE_LOW_WINDOWS):
 			view_step += 1
 		elif (detail_windows >= ADAPTIVE_LOW_WINDOWS
 				and not lower_detail and values.get("model_detail", DEFAULT) == DEFAULT

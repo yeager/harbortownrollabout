@@ -1,0 +1,5 @@
+# Confirm the final adaptive view-distance cut
+
+Committed game main `c60dea35` was copied into an isolated project and patched with one source condition in `scripts/graphics_quality.gd` and one regression hunk in `tests/adaptive_critical.gd`. Pinned Godot NG `a1e61e917` ran the checks. The new test on old code failed at `One severe dip after 25 FPS shortened the final 130 m view` (exit 1). With the candidate patch, headless `adaptive_critical.gd`, `adaptive_pacing.gd` and `graphics_quality.gd` passed, as did a graphical AMD OpenGL Compatibility run of `adaptive_critical.gd` that captured city views (all exit 0). Logs: `~/.cache/final-view-{baseline,candidate,critical-graphical,pacing,graphics}.log`.
+
+After two 25-FPS windows, one 16-FPS dip no longer jumps the final managed view range from 130 to 100 m. That final cut requires three consecutive detail-pressure windows; earlier view cuts retain the existing severe-load response. This preserves visible distance through a transient dip. No FPS improvement or Windows performance result is claimed. Other active worktree changes were preserved.
