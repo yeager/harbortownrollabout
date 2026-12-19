@@ -68,6 +68,7 @@ func check() -> void:
 		return
 	game.tyre_service_button.pressed.emit()
 	assert(game.vehicle_audio.service_tool.playing)
+	assert(game.vehicle_audio.service_tool.global_position.is_equal_approx(game.player_wheels[0].global_position))
 	assert(game.vehicle_audio.service_tool.stream.resource_path == "res://audio/impact_wrench.wav")
 	if game.tyre_service_button.text != "Fit summer tyres":
 		fail("Workshop did not install winter tyres")

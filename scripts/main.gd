@@ -7242,13 +7242,16 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 func _update_vehicle_dirt(pos: Vector3, previous: Vector3, delta: float) -> void:
 	var before := float(vehicle_dirt.get(vehicle_index,0.0))
 	var after := before
-	if absf(pos.x-wash_center.x) < 1.75 and absf(pos.z-wash_center.z) < 3.7 and absf(speed) < .5:
+	var washing := absf(pos.x-wash_center.x) < 1.75 and absf(pos.z-wash_center.z) < 3.7 and absf(speed) < .5
+	if washing:
 		after = maxf(0,before-delta*.22)
 		if before > 0:
 			for jet in wash_jets:
 				if not jet.emitting: jet.restart()
 	elif pos.y < -.15 and weather.wet > .1 and weather.snow < .2:
 		after = minf(1,before+pos.distance_to(previous)*weather.wet*.035)
+	if before > 0 or vehicle_audio.washing_vehicle != -1:
+		vehicle_audio.set_wash(self, washing and after > 0 and not paused and mode == "playing")
 	if after > 0:
 		mud_finish.set_shader_parameter("ground_height",pos.y)
 	if before == after: return

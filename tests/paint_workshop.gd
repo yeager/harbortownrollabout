@@ -37,6 +37,7 @@ func _check() -> void:
 	game.paint_button.pressed.emit()
 	game.paint_choices.get_child(4).pressed.emit()
 	assert(game.vehicle_audio.service_tool.playing)
+	assert(game.vehicle_audio.service_tool.global_position.is_equal_approx(game.ambulance.to_global(Vector3(0, 1, 0))))
 	assert(game.vehicle_audio.service_tool.stream.resource_path == "res://audio/paint_gun.wav")
 	game.vehicle_audio.service_tool.stop()
 	game._choose_workshop_paint(4)

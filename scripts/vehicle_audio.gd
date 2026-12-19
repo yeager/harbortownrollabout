@@ -269,7 +269,9 @@ var hitch_id := 0
 var hitch_angle := 0.0
 var trial_signal: AudioStreamPlayer
 var suspension: AudioStreamPlayer
-var service_tool: AudioStreamPlayer
+var service_tool: AudioStreamPlayer3D
+var wash_sources: Array[AudioStreamPlayer3D] = []
+var washing_vehicle := -1
 var charger: AudioStreamPlayer3D
 var disconnect_click: AudioStreamPlayer3D
 var street_loss_db := 0.0
@@ -463,11 +465,43 @@ func prepare_driver_audio(city: Node3D) -> void:
 	road_roll = _make_road_contact_player(city, "Tyre roll", "res://audio/tire_roll.wav")
 	road_spray = _make_road_contact_player(city, "Tyre spray", "res://audio/tire_water_spray.wav")
 
+func set_wash(city: Node3D, active: bool) -> void:
+	if not active:
+		if washing_vehicle != -1:
+			for source in wash_sources:
+				source.stop()
+			washing_vehicle = -1
+		return
+	if washing_vehicle == city.vehicle_index:
+		return
+	if wash_sources.is_empty():
+		# Use the centre nozzle of each three-jet column.
+		for index in [1, 4]:
+			var source := AudioStreamPlayer3D.new()
+			source.bus = &"Traffic and radio"
+			source.stream = loop("res://audio/car_wash.wav")
+			source.unit_size = 4.0
+			source.max_distance = 22.0
+			source.max_db = -12.0
+			source.volume_db = -15.0
+			city.add_child(source)
+			source.global_position = city.wash_jets[index].global_position
+			wash_sources.append(source)
+	washing_vehicle = city.vehicle_index
+	wash_sources[0].play()
+	wash_sources[1].play(1.37)
+
 func play_service(city: Node3D, tyres: bool) -> void:
 	if not service_tool:
-		service_tool = AudioStreamPlayer.new()
+		service_tool = AudioStreamPlayer3D.new()
+		service_tool.unit_size = 6.0
+		service_tool.max_distance = 26.0
+		service_tool.max_db = -6.0
 		service_tool.bus = &"Traffic and radio"
 		city.add_child(service_tool)
+	service_tool.global_position = city.ambulance.to_global(Vector3(0, 1, 0))
+	if tyres and not city.player_wheels.is_empty():
+		service_tool.global_position = city.player_wheels[0].global_position
 	service_tool.stream = load("res://audio/impact_wrench.wav" if tyres else "res://audio/paint_gun.wav")
 	service_tool.volume_db = -7.0 if tyres else -13.0
 	service_tool.play()
@@ -527,6 +561,8 @@ func update(city: Node3D, delta: float) -> void:
 		terrain_timer = 0.0
 	var driving: bool = playing and player.visible and not city.walker.visible and not city.boating \
 		and city.tram_mode == 0 and not city.operating_excavator
+	if washing_vehicle != -1 and (not driving or washing_vehicle != vehicle_id):
+		set_wash(city, false)
 	var enabled: bool = driving and (city.sound_on or vehicle_id < 3 \
 		or vehicle_id in [city.XC60_POLICE, city.POLICE_MOTORCYCLE, city.DOCTOR_CAR, city.SANDCAT])
 	if not driving:
