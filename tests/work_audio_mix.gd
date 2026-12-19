@@ -38,6 +38,9 @@ class Fixture extends Node3D:
 	var bus_door_time := 0.0
 	var recovery_cable := Node3D.new()
 	var recovery_pull_elapsed := 0.0
+	var mill_drum := Node3D.new()
+	var crosswalk_bar := Node3D.new()
+	var paver_augers := [Node3D.new(), Node3D.new()]
 	var mill_discharge := Timer.new()
 	var road_marker_spray := MeshInstance3D.new()
 	var player_sweeper_brushes := [Node3D.new()]
@@ -241,6 +244,16 @@ func run() -> void:
 	await drain_tail()
 	city.add_child(city.mill_discharge)
 	city.add_child(city.road_marker_spray)
+	city.add_child(city.crosswalk_bar)
+	city.crosswalk_bar.hide()
+	city.add_child(city.mill_drum)
+	for auger in city.paver_augers:
+		city.add_child(auger)
+	city.paver_augers[0].position.x = -4
+	city.paver_augers[1].position.x = -2
+	city.mill_drum.position.x = -3
+	city.road_marker_spray.position.x = 3
+	city.crosswalk_bar.position.x = -3
 	city.player_sweeper_brushes.append(Node3D.new())
 	for brush in city.player_sweeper_brushes:
 		city.add_child(brush)
@@ -252,7 +265,13 @@ func run() -> void:
 		audio._update_roadwork(city, true, 2.0, .016)
 		if id == city.SWEEPER:
 			assert(audio.brush_audio.global_position.is_equal_approx(Vector3(3, 0, 0)))
-		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4, false, 1 if id == city.SWEEPER else 0)
+		await measure(city.Game.VEHICLE_NAMES_ALL[id], 1.4, false, 1 if id in [city.SWEEPER, city.ROAD_MARKER] else -1)
+		if id == city.ROAD_MARKER:
+			city.road_marker_spray.hide()
+			city.crosswalk_bar.show()
+			audio._update_roadwork(city, true, 2.0, .016)
+			await drain_tail()
+			await measure("Crosswalk bar", .65, false, -1)
 		audio._update_roadwork(city, false, 0.0, .016)
 		await drain_tail()
 		await measure("Tool off", .2, true)

@@ -21,6 +21,8 @@ func paint(game, start: Vector3, direction: Vector3, tool: Vector3, finished: Ca
 			game.sound_on = true
 			game.vehicle_audio.update(game, .016)
 			assert(game.vehicle_audio.stripe_spray != null and game.vehicle_audio.stripe_spray.playing)
+			var active: Node3D = game.crosswalk_bar if game.crosswalk_bar.visible else game.road_marker_spray
+			assert(game.vehicle_audio.stripe_spray.global_position.is_equal_approx(active.global_position))
 			game.sound_on = false
 			game.vehicle_audio.update(game, .016)
 			assert(not game.vehicle_audio.stripe_spray.playing)

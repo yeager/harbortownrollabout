@@ -375,8 +375,9 @@ func verify() -> void:
 		if is_equal_approx(augers[index].rotation.x,auger_before[index]):
 			fail("A material auger stayed still while laying asphalt")
 			return
-	var feed: AudioStreamPlayer = game.vehicle_audio.paver_feed
+	var feed: AudioStreamPlayer3D = game.vehicle_audio.paver_feed
 	assert(feed.playing and feed.bus == &"Engines")
+	assert(feed.global_position.is_equal_approx(augers[0].global_position.lerp(augers[1].global_position, .5)))
 	game._toggle_pause()
 	assert(not feed.playing)
 	game._toggle_pause()

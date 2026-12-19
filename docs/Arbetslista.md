@@ -81,6 +81,7 @@
 - [x] Tre syntetiska startmotorer vid instigning med motorljud på. road_vehicle_exit verifierade fordonstyper, dämpning över 60 uppdateringar, paus, urstigning och avstängt ljud. work_audio_mix verifierade start och tystnad i Godot NG.
 - [x] Tre korta syntetiska 3D-ljud för avstängning vid urstigning ur förbränningsfordon. road_vehicle_exit och work_audio_mix verifierade modellval, position, avstängt motorljud och tystnad efter avstängning i Godot NG.
 - [x] Snöslungans utkast, slamsugarens slang och sopmaskinens borstar har positionsljud. snow_blower_job, vacuum_drain, street_sweeper och work_audio_mix med stereokontroll godkända i Godot NG.
+- [x] Positionsljud för asfaltläggarens matarskruvar, frästrumman samt linjemålarens munstycke och övergångsställesramp. paving_job, road_milling_resume, road_marking_jobs och work_audio_mix verifierade i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.

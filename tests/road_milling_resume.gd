@@ -43,6 +43,7 @@ func verify() -> void:
 	game.sound_on = true
 	game.vehicle_audio.update(game, .016)
 	assert(game.vehicle_audio.asphalt_cut != null and game.vehicle_audio.asphalt_cut.playing)
+	assert(game.vehicle_audio.asphalt_cut.global_position.is_equal_approx(game.mill_drum.global_position))
 	game.sound_on = false
 	game.vehicle_audio.update(game, .016)
 	assert(not game.vehicle_audio.asphalt_cut.playing)

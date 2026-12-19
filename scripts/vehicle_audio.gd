@@ -254,9 +254,9 @@ var fire_hose: AudioStreamPlayer3D
 var vacuum_cycle: AudioStreamPlayer3D
 var brush_audio: AudioStreamPlayer3D
 var patrol_brush_audio: AudioStreamPlayer3D
-var paver_feed: AudioStreamPlayer
-var asphalt_cut: AudioStreamPlayer
-var stripe_spray: AudioStreamPlayer
+var paver_feed: AudioStreamPlayer3D
+var asphalt_cut: AudioStreamPlayer3D
+var stripe_spray: AudioStreamPlayer3D
 var snow_discharge: AudioStreamPlayer3D
 var road_brake: AudioStreamPlayer
 var rider_wind: AudioStreamPlayer
@@ -1661,40 +1661,43 @@ func _update_patrol_brush(sweeper: Node3D, audible: bool) -> void:
 	elif is_instance_valid(patrol_brush_audio) and patrol_brush_audio.playing:
 		patrol_brush_audio.stop()
 
+func _tool_center(parts: Array) -> Vector3:
+	var center := Vector3.ZERO
+	for part: Node3D in parts:
+		center += part.global_position
+	return center / parts.size()
+
 func _update_roadwork(city: Node3D, enabled: bool, speed: float, delta: float) -> void:
 	var load_factor := smoothstep(0.0, 4.0, speed)
 	if enabled and city.vehicle_index == city.SWEEPER and speed > .01 and not city.player_sweeper_brushes.is_empty():
 		if not is_instance_valid(brush_audio):
 			brush_audio = _equipment_source(city, "Gutter brushes", "res://audio/sweeper_brush.wav")
-		var center := Vector3.ZERO
-		for brush in city.player_sweeper_brushes:
-			center += brush.global_position
-		center /= city.player_sweeper_brushes.size()
-		_play_equipment_source(brush_audio, center, .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
+		_play_equipment_source(brush_audio, _tool_center(city.player_sweeper_brushes), .78 + .45 * load_factor, -21.0 + 6.0 * load_factor, delta)
 	elif is_instance_valid(brush_audio) and brush_audio.playing:
 		brush_audio.stop()
-	if enabled and city.vehicle_index == city.PAVER and city.paver_feed_rate > .01 and delta > 0.0:
+	if enabled and city.vehicle_index == city.PAVER and city.paver_feed_rate > .01 and delta > 0.0 and not city.paver_augers.is_empty():
 		if not is_instance_valid(paver_feed):
-			paver_feed = _make_road_contact_player(city, "Asphalt conveyor", "res://audio/paver_feed.wav")
-			paver_feed.bus = &"Engines"
+			paver_feed = _equipment_source(city, "Asphalt conveyor", "res://audio/paver_feed.wav")
 		var feed := smoothstep(0.0, 3.0, city.paver_feed_rate)
-		_set_road_contact_sound(paver_feed, .76 + .58 * feed, -21.0 + 6.0 * feed, delta)
+		_play_equipment_source(paver_feed, _tool_center(city.paver_augers), .76 + .58 * feed, -21.0 + 6.0 * feed, delta)
 	elif is_instance_valid(paver_feed) and paver_feed.playing:
 		paver_feed.stop()
-	if enabled and city.vehicle_index == city.ROAD_MILL and is_instance_valid(city.mill_discharge) and not city.mill_discharge.is_stopped():
+	if enabled and city.vehicle_index == city.ROAD_MILL and is_instance_valid(city.mill_drum) and is_instance_valid(city.mill_discharge) and not city.mill_discharge.is_stopped():
 		if not is_instance_valid(asphalt_cut):
-			asphalt_cut = _make_road_contact_player(city, "Asphalt cutter", "res://audio/asphalt_cut.wav")
-			asphalt_cut.bus = &"Engines"
-		_set_road_contact_sound(asphalt_cut, 1.0, -17.0 + 5.0 * load_factor, delta)
+			asphalt_cut = _equipment_source(city, "Asphalt cutter", "res://audio/asphalt_cut.wav")
+		_play_equipment_source(asphalt_cut, city.mill_drum.global_position, 1.0, -17.0 + 5.0 * load_factor, delta)
 	elif is_instance_valid(asphalt_cut) and asphalt_cut.playing:
 		asphalt_cut.stop()
-	if enabled and city.vehicle_index == city.ROAD_MARKER and (
-			(is_instance_valid(city.road_marker_spray) and city.road_marker_spray.visible)
-			or (is_instance_valid(city.crosswalk_bar) and city.crosswalk_bar.visible)):
+	var sprayer: Node3D
+	if enabled and city.vehicle_index == city.ROAD_MARKER:
+		if is_instance_valid(city.crosswalk_bar) and city.crosswalk_bar.visible:
+			sprayer = city.crosswalk_bar
+		elif is_instance_valid(city.road_marker_spray) and city.road_marker_spray.visible:
+			sprayer = city.road_marker_spray
+	if sprayer:
 		if not is_instance_valid(stripe_spray):
-			stripe_spray = _make_road_contact_player(city, "Stripe spray", "res://audio/stripe_spray.wav")
-			stripe_spray.bus = &"Engines"
-		_set_road_contact_sound(stripe_spray, .96 + .08 * load_factor, -19.0 + 4.0 * load_factor, delta)
+			stripe_spray = _equipment_source(city, "Stripe spray", "res://audio/stripe_spray.wav")
+		_play_equipment_source(stripe_spray, sprayer.global_position, .96 + .08 * load_factor, -19.0 + 4.0 * load_factor, delta)
 	elif is_instance_valid(stripe_spray) and stripe_spray.playing:
 		stripe_spray.stop()
 
