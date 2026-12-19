@@ -22592,7 +22592,7 @@ func _update_lost_umbrella(delta: float) -> void:
 		var previous := canopy.scale.x
 		var spread := move_toward(previous, 1.0 if opening else .10, delta * 1.6)
 		# Trigger only on leaving an endpoint, never when restoring a saved pose.
-		if sound_on and not paused and spread != previous and is_equal_approx(previous, .10 if opening else 1.0):
+		if not paused and spread != previous and is_equal_approx(previous, .10 if opening else 1.0):
 			umbrella_sound.stream = preload("res://audio/umbrella_open.wav") if opening else preload("res://audio/umbrella_close.wav")
 			umbrella_sound.play()
 		_set_umbrella_spread(spread)
@@ -22791,7 +22791,7 @@ func _update_thermos() -> void:
 			thermos_stage = FootQuest.FINISHED
 			_reward_foot_quest(7)
 	_place_thermos()
-	if sound_on and thermos_stage in [FootQuest.RETURNING, FootQuest.FINISHED]:
+	if thermos_stage in [FootQuest.RETURNING, FootQuest.FINISHED]:
 		flask_sound.stream = preload("res://audio/flask_pickup.wav") if thermos_stage == FootQuest.RETURNING else preload("res://audio/flask_return.wav")
 		flask_sound.play()
 	_refresh_dispatch()
@@ -23771,21 +23771,19 @@ func _update_pet_jobs() -> void:
 				var target := dog_ball.position if i == 0 else lizard_mat.position
 				if walker.position.distance_to(target) > 1.7: continue
 				if i == 0:
-					if sound_on:
-						ball_squeak.play()
+					ball_squeak.play()
 					dog_ball.hide()
 					pet_stages[i] = FootQuest.RETURNING
 					phone.receive("Bring the ball back to the dog.")
 				else:
 					lizard_mat.show()
-					if sound_on:
-						mat_sound.play()
+					mat_sound.play()
 					pet_stages[i] = FootQuest.FINISHED
 					_reward_foot_quest(5)
 			FootQuest.RETURNING:
 				if not near_owner: continue
 				pet_stages[i] = FootQuest.FINISHED
-				if i == 0 and sound_on:
+				if i == 0:
 					dog_greeting.play()
 				_reward_foot_quest(4)
 		_refresh_dispatch()

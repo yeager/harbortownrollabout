@@ -13,7 +13,7 @@ func run() -> void:
 	game.listener.position = Vector3.UP * 1.5
 	game.listener.make_current()
 	game.komodo.hide()
-	game.sound_on = true
+	game.sound_on = false  # Vehicle engine and siren controls must not mute walking jobs.
 	var owner: Node3D = game.shepherd.get_parent_node_3d()
 	game.walker.global_position = owner.global_position
 	game._update_pet_jobs()
@@ -44,11 +44,11 @@ func run() -> void:
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
 	game._update_pet_jobs()
 	assert(game.wallet == wallet + 10 and not game.dog_greeting.playing)
-	game.sound_on = false
+	game.sound_on = true
 	game.pet_stages[0] = game.FootQuest.SEARCHING
 	game.walker.global_position = game.dog_ball.global_position
 	game._update_pet_jobs()
-	assert(not game.ball_squeak.playing)
+	assert(game.ball_squeak.playing)
 	if "--save-preview" in OS.get_cmdline_user_args():
 		var result := preload("res://tests/audio_preview.gd").save(samples, "user://fetch.wav")
 		assert(result == OK)

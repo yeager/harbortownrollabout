@@ -12,7 +12,7 @@ func run() -> void:
 	game.listener.reparent(game.walker, false)
 	game.listener.position = Vector3.UP * 1.5
 	game.listener.make_current()
-	game.sound_on = true
+	game.sound_on = false  # Vehicle engine and siren controls must not mute walking jobs.
 	game.weather.intensity.x = 1.0
 	game.walker.global_position = game.umbrella.global_position
 	game._update_lost_umbrella(.016)
@@ -54,10 +54,10 @@ func run() -> void:
 	game._place_umbrella()
 	game._update_lost_umbrella(.016)
 	assert(not sound.playing and is_equal_approx(game.canopy.scale.x, 1.0))
-	game.sound_on = false
+	game.sound_on = true
 	game.weather.intensity.x = 0.0
 	game._update_lost_umbrella(.016)
-	assert(not sound.playing)
+	assert(sound.playing and sound.stream.resource_path.ends_with("umbrella_close.wav"))
 	if "--save-preview" in OS.get_cmdline_user_args():
 		var result := preload("res://tests/audio_preview.gd").save(samples, "user://umbrella.wav")
 		assert(result == OK)

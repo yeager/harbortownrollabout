@@ -12,7 +12,7 @@ func run() -> void:
 	game.listener.reparent(game.walker, false)
 	game.listener.position = Vector3.UP * 1.5
 	game.listener.make_current()
-	game.sound_on = true
+	game.sound_on = false  # Vehicle engine and siren controls must not mute walking jobs.
 	game.boule_match_finished = true
 	var owner: Node3D = game.boule_players[0]
 	game.walker.global_position = owner.global_position
