@@ -291,6 +291,8 @@ var road_spray: AudioStreamPlayer
 var track_roll: AudioStreamPlayer
 var electric_alert: AudioStreamPlayer3D
 var mixer_drum: AudioStreamPlayer3D
+var steering_pump: AudioStreamPlayer3D
+var last_joint_angle := NAN
 var boom_hydraulics: AudioStreamPlayer3D
 var concrete_flow: AudioStreamPlayer3D
 var boom_pose := Vector2.ZERO
@@ -605,6 +607,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_hooklift(city, enabled and vehicle_id in [city.HOOKLIFT_TRUCK, city.CONTAINER_TRUCK], delta)
 	_update_concrete(city, enabled, delta)
 	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
+	_update_joint_audio(city, driving and vehicle_id == city.DUMPER and city._dumper_controls(), delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
 	_update_fire_hose(city, playing and vehicle_id == 2)
 	_update_vacuum_cycle(city, enabled and vehicle_id == city.VACUUM_TRUCK)
@@ -1624,6 +1627,23 @@ func _update_timber(city: Node3D, enabled: bool, delta: float) -> void:
 	timber_active = true
 	timber_pose = pose
 	timber_holding = crane.holding
+
+func _update_joint_audio(city: Node3D, active: bool, delta: float) -> void:
+	# Measure actual articulation so a held wheel or blocked joint stays quiet.
+	var angle: float = city.dumper_vehicle.rig.steering_degrees if active else NAN
+	var travel := angle - last_joint_angle
+	last_joint_angle = angle
+	if is_nan(travel) or absf(travel) < .001 or delta <= 0.0:
+		if is_instance_valid(steering_pump) and steering_pump.playing:
+			steering_pump.stop()
+		return
+	if not is_instance_valid(steering_pump):
+		steering_pump = _equipment_source(city, "Steering pump", "res://audio/excavator_hydraulics.wav")
+	var mounts: Dictionary = city.dumper_vehicle.rig.roles
+	var center: Vector3 = (mounts["steering_-1"].global_position + mounts["steering_1"].global_position
+		+ mounts["steering_target_-1"].global_position + mounts["steering_target_1"].global_position) * .25
+	var flow := minf(1.0, deg_to_rad(absf(travel)) / (delta * city.dumper_vehicle.Motion.MAX_STEER_RATE))
+	_play_equipment_source(steering_pump, center, 1.08 + .24 * flow, -29 + 10 * flow, delta)
 
 func _update_tipper(city: Node3D, enabled: bool, delta: float) -> void:
 	var dumper: bool = enabled and city.vehicle_index == city.DUMPER

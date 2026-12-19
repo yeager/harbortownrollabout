@@ -21,6 +21,28 @@ func verify() -> void:
 	var adapter = game.dumper_vehicle
 	assert(not adapter.tipping)
 	game.speed = 0.0
+	var audio = game.vehicle_audio
+	audio.update(game, .05)
+	adapter.rig.pose(.3, 0)
+	audio.update(game, .05)
+	var steering: AudioStreamPlayer3D = audio.steering_pump
+	assert(steering.playing and not pump.playing)
+	var quiet := steering.volume_db
+	adapter.rig.pose(1.8, 0)
+	audio.update(game, .05)
+	assert(steering.volume_db > quiet)
+	audio.update(game, .05)
+	assert(not steering.playing)
+	adapter.rig.pose(.3, 0)
+	audio.update(game, .05)
+	assert(steering.playing)
+	game.paused = true
+	audio.update(game, .05)
+	assert(not steering.playing)
+	adapter.rig.pose(0, 0)
+	game.paused = false
+	audio.update(game, .05)
+	assert(not steering.playing)
 	game._refresh_dispatch()
 	assert(game.phone.town_activity.visible and not game.phone.town_activity.disabled)
 	var rest: Transform3D = adapter.rig.roles.tip.transform
