@@ -73,3 +73,17 @@ Across the normal/earlier/earlier/normal sequence, the average of run medians wa
 With --render-times enabled, the default 120-frame route measured 40.03 ms frame median, 12.81 ms viewport CPU median and 13.45 ms viewport GPU median (GPU p95 26.64 ms).
 
 The first --no-sun-shadows comparison was confounded. The reported camera range changed from 100 to 130 m and 3D scale from 0.65 to 0.75. Its 41.31 ms frame median and 12.64 ms GPU median cannot isolate shadow cost. GPU p95 also rose to 112.41 ms. Do not interpret these numbers as a shadow speedup or slowdown. A further comparison needs explicitly matched view range, resolution scale and adaptive-graphics state.
+
+## Fixed-setting shadow comparison
+
+Both runs explicitly disabled adaptive graphics, used --view-100 and --scale-3d-75, and retained the same Radeon, route, evening rain, traffic and --render-times instrumentation. Final reports confirmed 100 m camera range and 0.75 scale. Player-path and traffic-trajectory checksums matched.
+
+| Metric | 12 m sun shadows | No sun shadows |
+| --- | ---: | ---: |
+| Median frame time | 39.09 ms | 38.93 ms |
+| p95 frame time | 52.99 ms | 53.14 ms |
+| Viewport CPU median | 12.28 ms | 11.03 ms |
+| Viewport GPU median | 12.22 ms | 10.75 ms |
+| Viewport GPU p95 | 23.71 ms | 28.38 ms |
+
+Removing sun shadows lowered viewport median timings in this pair but barely changed total median frame time and did not improve p95. This single comparison does not justify removing shadows. Investigate synchronization and remaining CPU/frame work before treating sun shadows as the main bottleneck. Game defaults remain unchanged.
