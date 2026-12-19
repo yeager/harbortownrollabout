@@ -7769,11 +7769,11 @@ func _build_petrol_station(center: Vector3) -> void:
 		_make_box("Facade pier",Vector3(span.y-span.x,2.51,.2),kiosk+Vector3(span.x+span.y,2.51,-4.22)*.5,cream).material_override = stucco
 	for x in [-3.8,-1.2,3.4]:
 		_make_box("Spandrel",Vector3(2.3,.95,.20),kiosk+Vector3(x,.475,-2.11),cream).material_override = stucco
-		_make_box("Window sill",Vector3(2.5,.10,.23),kiosk+Vector3(x,.94,-2.23),graphite)
 		var pane := _make_box("Shop glazing",Vector3(2.30,1.55,.025),kiosk+Vector3(x,1.73,-2.12),cream)
 		pane.material_override = glazing
-		for offset in [-1.12,1.12]:
-			_make_box("Glazing jamb",Vector3(.052,1.59,.08),kiosk+Vector3(x+offset,1.72,-2.14),graphite)
+	var shopfront := preload("res://environment/station_front.glb").instantiate() as Node3D
+	shopfront.position = kiosk
+	add_child(shopfront)
 	var posters := [
 		[-3.8,"DISCO RINGS","Oops! One danced away!",Color("#534077"),Color("#ffcd60")],
 		[-1.2,"ROCKET ICE","3, 2, 1 ... brain freeze!",Color("#126264"),Color("#ffc193")],
@@ -7833,12 +7833,8 @@ func _build_petrol_station(center: Vector3) -> void:
 	_make_box("Checkout countertop",Vector3(2.39,.08,.86),kiosk+Vector3(3.1,1.11,-.70),cream)
 	_make_box("Till monitor",Vector3(.48,.34,.10),kiosk+Vector3(2.75,1.32,-.56),graphite)
 	_add_entry_light(kiosk+Vector3(3.1,2.87,-.70),Vector3(1.9,.04,.18),3.6)
-	_make_box("Door kick plate",Vector3(1.14,.42,.07),kiosk+Vector3(1.12,.23,-2.18),graphite)
 	var door_glass := _make_box("Door glazing",Vector3(1.08,2.08,.03),kiosk+Vector3(1.12,1.47,-2.18),cream)
 	door_glass.material_override = glazing
-	for x in [.58,1.66]:
-		_make_box("Door stile",Vector3(.06,2.5,.09),kiosk+Vector3(x,1.25,-2.20),graphite)
-	_make_box("Door pull",Vector3(.045,.36,.095),kiosk+Vector3(1.45,1.13,-2.35),cream)
 	_make_box("Entrance awning",Vector3(3,.14,1.23),kiosk+Vector3(1.12,2.66,-2.66),gold)
 	_add_entry_light(kiosk+Vector3(1.12,2.56,-2.84),Vector3(.86,.035,.16),3.3)
 	_make_box("Shop cornice",Vector3(12.25,.27,4.65),kiosk+Vector3.UP*3.18,gold)
