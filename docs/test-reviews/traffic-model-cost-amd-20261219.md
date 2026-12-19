@@ -38,3 +38,16 @@ Two further control–candidate–candidate–control series used the identical 
 | Merge retaining native imported LOD | 26.256 / 26.325 ms | 26.578 / 26.530 ms | 8,895.5–8,898.5 / 1,252,761–1,252,893 | 8 pixels in first matching pair, none above RGB 10; 2 pixels in second |
 
 The no-LOD merge removes 137 median draws but submits 81,287 additional median primitives versus its controls. It loses 1.77 and 1.90 ms in adjacent pairs; only 15/120 candidate frames were faster in the first pair and 18/120 in the second. Its source parts can be culled or use imported LOD independently, while the combined geometry is one visibility unit with no simplified index buffers. This is a plausible cause of the extra primitives, not a proven per-part attribution. The native-LOD merge removes roughly 124–127 draws and preserves primitive counts and rendered pixels closely, yet loses 0.32 and 0.21 ms in run medians. No traffic batching mode is ready to enable as the game default on the strength of these Linux runs. The generated-LOD candidate's earlier win and changed distant pixels remain a fidelity tradeoff; Windows remains unmeasured.
+
+## Follow-up: earlier imported LOD without merging
+
+Four more bakery runs used the same pinned engine, graphics settings and control–candidate–candidate–control order, with only benchmark `--traffic-lod` enabled in candidate runs. This sets `lod_bias = 0.25` on the existing traffic MeshInstance3D objects and does not combine them. All 480 frames retained focus; player, traffic and tram checksums matched; all 11 traffic actors moved. Evidence is under `~/.cache/harbortown-traffic-lodonly-amd/`.
+
+| Run | Median frame | p95 | Median draws | Median primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Control 1 | 26.237 ms | 27.912 ms | 9,019.5 | 1,252,629 |
+| Earlier LOD 1 | 29.214 ms | 32.345 ms | 9,019.5 | 1,246,964 |
+| Earlier LOD 2 | 29.299 ms | 32.024 ms | 9,019.5 | 1,246,964 |
+| Control 2 | 28.109 ms | 31.863 ms | 9,019.5 | 1,252,629 |
+
+The candidate submitted 5,665 fewer median primitives without reducing draws. It was 2.98 and 1.19 ms slower in adjacent run medians, faster in only 11/120 and 41/120 paired frames. Its two end images match byte for byte; the matching-message first control/candidate pair differs by 98 pixels (64 above RGB 10), at `(435,150)–(483,165)` on distant traffic. This setting does not provide a verified FPS gain on this machine and remains a benchmark option only. The control spread reinforces the need for repeated paired runs. The separate render-thread engine work remains the larger measured FPS opportunity, subject to complete version-locked packaging and platform checks.
