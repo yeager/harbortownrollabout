@@ -210,8 +210,9 @@ func verify() -> void:
 	game.sound_on = true
 	job.advance(game, 1.4)
 	game.vehicle_audio.update(game, .016)
-	var lift: AudioStreamPlayer = game.vehicle_audio.aerial_lift
+	var lift: AudioStreamPlayer3D = game.vehicle_audio.aerial_lift
 	assert(lift.playing)
+	assert(lift.global_position.is_equal_approx(job.movable_ladder.global_position))
 	var rising_pitch := lift.pitch_scale
 	job.advance(game, 1.4)
 	game.vehicle_audio.update(game, .016)

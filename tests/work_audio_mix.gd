@@ -18,6 +18,8 @@ class Fixture extends Node3D:
 	const BUS = Game.BUS
 	const BUS_DOOR_CYCLE = Game.BUS_DOOR_CYCLE
 	const BUS_DOOR_SWING_TIME = Game.BUS_DOOR_SWING_TIME
+	const LADDER_TRUCK = Game.LADDER_TRUCK
+	var pancake_rescue := preload("res://environment/pancake_rescue.gd").new()
 	const RECOVERY = Game.RECOVERY
 	const HEAVY_RECOVERY = Game.HEAVY_RECOVERY
 	const HOOKLIFT_TRUCK = Game.HOOKLIFT_TRUCK
@@ -113,6 +115,29 @@ func run() -> void:
 	audio._update_recovery_tool(city, false, city.vehicle_index, .016)
 	await drain_tail()
 	await measure("Winch stopped", .25, true)
+	var rescue := city.pancake_rescue
+	city.add_child(rescue)
+	rescue.movable_ladder = Node3D.new()
+	city.add_child(rescue.movable_ladder)
+	rescue.stage = rescue.Stage.RAISING
+	rescue.progress = .5
+	city.vehicle_index = city.LADDER_TRUCK
+	for side in [-1, 1]:
+		rescue.movable_ladder.position = Vector3(side * 5, 2, 2)
+		audio._update_aerial_lift(city, true, city.vehicle_index, .016)
+		await drain_tail()
+		var start := samples.size()
+		await measure("Ladder left" if side < 0 else "Ladder right", .45)
+		var energy := Vector2.ZERO
+		for i in range(start, samples.size()):
+			energy += samples[i] * samples[i]
+		if (energy.x - energy.y) * side >= 0:
+			printerr("Ladder did not pan toward its pivot")
+			valid = false
+	rescue.stage = rescue.Stage.READY
+	audio._update_aerial_lift(city, true, city.vehicle_index, .016)
+	await drain_tail()
+	await measure("Ladder stopped", .25, true)
 	city.vehicle_index = city.Game.SNOW_BLOWER
 	city.blower_discharge.emitting = true
 	audio._update_snow_discharge(city, true, 4.0, .016)

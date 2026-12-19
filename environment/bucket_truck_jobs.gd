@@ -190,6 +190,10 @@ func do_work(city: Node3D) -> void:
 	stage = Stage.LOWERING
 	city._save_checkpoint()
 
+func lift_cylinder_center() -> Vector3:
+	const Yard = preload("res://environment/work_vehicle_yard.gd")
+	return turret.to_global(Yard.LIFT_RAM_BASE).lerp(boom.to_global(Yard.LIFT_RAM_PIN), .5)
+
 func advance(city: Node3D, delta: float) -> void:
 	if stage == Stage.WORK:
 		return

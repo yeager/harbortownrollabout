@@ -226,7 +226,7 @@ var road_profile: Dictionary
 var tipper_lift: AudioStreamPlayer3D
 var tipper_gravel: AudioStreamPlayer3D
 var recovery_tool: AudioStreamPlayer3D
-var aerial_lift: AudioStreamPlayer
+var aerial_lift: AudioStreamPlayer3D
 var bus_doors: AudioStreamPlayer
 var bus_bell: AudioStreamPlayer
 var hook_arm: AudioStreamPlayer
@@ -1122,14 +1122,14 @@ func _update_aerial_lift(city: Node3D, enabled: bool, vehicle_id: int, delta: fl
 		var raising: bool = job.stage == job.Stage.RAISING
 		if raising or job.stage == job.Stage.LOWERING:
 			if not is_instance_valid(aerial_lift):
-				aerial_lift = _make_road_contact_player(city, "Aerial lift", "res://audio/excavator_hydraulics.wav")
-				aerial_lift.bus = &"Engines"
+				aerial_lift = _equipment_source(city, "Aerial lift", "res://audio/excavator_hydraulics.wav")
 			var progress: float = job.progress if ladder else job.elapsed / 3.2
 			var motion := sin(PI * clampf(progress, 0.0, 1.0))
 			var pitch_scale := (.86 if ladder else 1.02) + .09 * motion
 			if not raising:
 				pitch_scale *= .81
-			_set_road_contact_sound(aerial_lift, pitch_scale, -20.0 + 6.0 * motion, delta)
+			var origin: Vector3 = job.movable_ladder.global_position if ladder else job.lift_cylinder_center()
+			_play_equipment_source(aerial_lift, origin, pitch_scale, -20.0 + 6.0 * motion, delta)
 			return
 	if is_instance_valid(aerial_lift) and aerial_lift.playing:
 		aerial_lift.stop()

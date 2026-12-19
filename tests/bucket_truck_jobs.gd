@@ -151,6 +151,10 @@ func run() -> void:
 			if step == 6 or step == 15:
 				game.vehicle_audio.update(game, .201)
 				assert(game.vehicle_audio.aerial_lift.playing == (step == 6))
+				if step == 6:
+					var root_pin := jobs.turret.get_node("Lift ram") as Node3D
+					var end_pin := jobs.boom.get_node("Cylinder rod eye") as Node3D
+					assert(game.vehicle_audio.aerial_lift.global_position.is_equal_approx(root_pin.global_position.lerp(end_pin.global_position, .5)))
 			check_ram(jobs.turret, jobs.boom)
 			check_lamp_clearance(jobs.boom, jobs.helper, street_fixtures)
 			check_bus_clearance(jobs.boom, bus_lane)
@@ -193,6 +197,10 @@ func run() -> void:
 			if step == 6 or step == 15:
 				game.vehicle_audio.update(game, .201)
 				assert(game.vehicle_audio.aerial_lift.playing == (step == 6))
+				if step == 6:
+					var root_pin := jobs.turret.get_node("Lift ram") as Node3D
+					var end_pin := jobs.boom.get_node("Cylinder rod eye") as Node3D
+					assert(game.vehicle_audio.aerial_lift.global_position.is_equal_approx(root_pin.global_position.lerp(end_pin.global_position, .5)))
 			check_ram(jobs.turret, jobs.boom)
 			check_bus_clearance(jobs.boom, bus_lane)
 		assert(jobs.turret.rotation.is_zero_approx() and jobs.boom.rotation.is_zero_approx())
