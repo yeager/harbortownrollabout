@@ -20,3 +20,16 @@ pcm = np.round(signal*(22000/np.max(np.abs(signal)))).astype("<i2")
 with wave.open(str(Path(__file__).resolve().parents[1]/"audio/ev_charge.wav"), "wb") as stream:
     stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
     stream.writeframes(pcm.tobytes())
+
+# Early disconnect cuts power first, then releases the spring latch.
+t = np.arange(round(.31 * rate)) / rate
+release = np.zeros_like(t)
+for start, hz, gain in [(0, 330, .4), (.083, 840, .54), (.126, 570, .35)]:
+    age = np.maximum(0, t - start)
+    click = np.sin(2*np.pi*hz*age) + .28*np.sin(2*np.pi*hz*2.7*age)
+    click += .52 * rng.normal(size=len(t))
+    release += gain * click * (1 - np.exp(-age*3600)) * np.exp(-age*66)
+pcm = np.round(release * (21500 / np.max(np.abs(release)))).astype("<i2")
+with wave.open(str(Path(__file__).resolve().parents[1]/"audio/ev_disconnect.wav"), "wb") as stream:
+    stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+    stream.writeframes(pcm.tobytes())

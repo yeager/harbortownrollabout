@@ -261,6 +261,7 @@ var hitch_angle := 0.0
 var suspension: AudioStreamPlayer
 var service_tool: AudioStreamPlayer
 var charger: AudioStreamPlayer3D
+var disconnect_click: AudioStreamPlayer3D
 var street_loss_db := 0.0
 var rail_cooldown := 0.0
 var last_rail := INF
@@ -739,9 +740,23 @@ func shutter(door: Node3D, moving: bool, raising: bool) -> void:
 
 
 func _update_charger(city: Node3D, driving: bool, delta: float) -> void:
-	if not driving or not city._electric_charge_active() or city.parked_at_target <= 0.0 or not city.ev_charge_cable.visible:
+	var at_station: bool = driving and city._electric_charge_active()
+	var connected: bool = at_station and city.parked_at_target > 0.0 and city.ev_charge_cable.visible
+	if disconnect_click and disconnect_click.playing and (connected or not at_station):
+		disconnect_click.stop()
+	if not connected:
 		if charger and charger.playing:
 			charger.stop()
+			if at_station and city.parked_at_target <= 0.0:
+				if not disconnect_click:
+					disconnect_click = AudioStreamPlayer3D.new()
+					disconnect_click.name = "Charge plug release"
+					disconnect_click.stream = preload("res://audio/ev_disconnect.wav")
+					disconnect_click.volume_db = -13.0
+					disconnect_click.max_distance = charger.max_distance
+					disconnect_click.bus = charger.bus
+					city.ev_charge_socket.add_child(disconnect_click)
+				disconnect_click.play()
 		return
 	if not charger:
 		charger = AudioStreamPlayer3D.new()

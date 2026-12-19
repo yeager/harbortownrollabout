@@ -37,6 +37,7 @@
 - [x] Motståndarens monstertruck har positionsbundet fjädringsljud vid landning. Godot NG verifierade en duns per ramp under ett helt varv, långt tidssteg, paus och återgång i monster_course samt brohoppen i jumps.
 - [x] Monstertruckbanans startportal spelar tre korta toner och en högre startton i takt med lamporna. monster_course verifierade nedräkning, paus, långa tidssteg och omstart i Godot NG.
 - [x] Monstertruckpubliken applåderar vid målgång, längre vid vinst. monster_course i Godot NG verifierade båda resultat, tyst avbrott, paus, omstart och sparad belöning.
+- [x] Harbor Fuel har ett separat klick från uttaget när bilen kör iväg under laddning. charge_audio och vehicle_audio i Godot NG verifierade avbrott, återanslutning, paus och full laddning.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
