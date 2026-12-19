@@ -83,6 +83,40 @@ def rod(name, start, end, radius, finish, parent):
     return obj
 
 
+def instrument_dial(name, x, z, radius, face, bezel, markings, parent, ticks):
+    segments = 24
+    ring_vertices = []
+    plate_vertices = [Vector((x, -.668, z))]
+    for index in range(segments):
+        angle = index * math.tau / segments
+        dx, dz = math.sin(angle), math.cos(angle)
+        ring_vertices.extend((Vector((x + dx * radius, -.677, z + dz * radius)),
+                              Vector((x + dx * (radius + .006), -.677, z + dz * (radius + .006)))))
+        plate_vertices.append(Vector((x + dx * radius, -.668, z + dz * radius)))
+    ring_faces = []
+    plate_faces = []
+    for index in range(segments):
+        following = (index + 1) % segments
+        ring_faces.append((2 * index, 2 * index + 1, 2 * following + 1, 2 * following))
+        plate_faces.append((0, index + 1, following + 1))
+    mesh(name + "_bezel", ring_vertices, ring_faces, bezel, parent)
+    mesh(name + "_face", plate_vertices, plate_faces, face, parent)
+    vertices = []
+    faces = []
+    for index in range(ticks):
+        angle = math.radians(220 - index * 260 / (ticks - 1))
+        inner = radius * (.77 if ticks > 6 and index % 3 == 0 else .84)
+        outer = radius * .94
+        half_width = .0013 if ticks > 6 else .0007
+        start = Vector((x + math.sin(angle) * inner, -.662, z + math.cos(angle) * inner))
+        end = Vector((x + math.sin(angle) * outer, -.662, z + math.cos(angle) * outer))
+        tangent = Vector((math.cos(angle), 0, -math.sin(angle))) * half_width
+        first = len(vertices)
+        vertices.extend((start - tangent, end - tangent, end + tangent, start + tangent))
+        faces.append((first, first + 1, first + 2, first + 3))
+    mesh(name + "_ticks", vertices, faces, markings, parent)
+
+
 def join_parts(objects, name):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
@@ -158,6 +192,7 @@ def build():
     amber = v.material("Sandcat_amber_lens", (.95, .25, .015), .02, .25)
     white = v.material("Sandcat_white_lens", (.82, .86, .88), .08, .20)
     blue = v.material("Sandcat_blue_lens", (.012, .08, .65), .05, .21)
+    instrument_blue = v.material("Sandcat_instrument_blue", (.13, .25, .36), .04, .52)
     red = v.material("Sandcat_red_lens", (.55, .013, .018), .03, .27)
     olive = v.material("Sandcat_jerrycan", (.12, .16, .055), .12, .59)
     root = empty("Foord_Sandcat_development")
@@ -328,10 +363,12 @@ def build():
     wheel=bpy.context.object;wheel.name="Steering_rim";wheel.data.materials.append(trim);v.attach(wheel,body)
     rod("Steering_column",(.47,-.82,1.55),(.47,-.54,1.69),.035,trim,body)
     box("Steering_hub",(.47,-.54,1.69),(.28,.055,.055),trim,body,.012)
-    box("Instrument_binnacle",(.47,-.79,1.80),(.41,.19,.15),trim,body)
-    for x in (.55,.39):
-        dial=v.cylinder("Instrument_dial",(x,-.700,1.82),.055,.015,white,axis_x=False,vertices=24,root=body)
-        dial.rotation_euler.x=math.pi/2
+    box("Instrument_binnacle",(.47,-.79,1.80),(.47,.19,.22),trim,body)
+    for name, x in (("Speedometer", .385), ("Tachometer", .555)):
+        instrument_dial(name, x, 1.785, .061, instrument_blue, metal, white, body, 11)
+    for index, x in enumerate((.31, .415, .525, .63)):
+        instrument_dial("Auxiliary_gauge_%d" % index, x, 1.875, .021,
+                        instrument_blue, metal, white, body, 5)
     for y in (1.25,):
         for x in (-.58,0,.58):
             box("Crew_seat_pedestal",(x,y,1.10),(.36,.39,.30),trim,body)
