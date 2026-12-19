@@ -92,6 +92,8 @@ extends SceneTree
 ## Use --render-times to sample the root viewport CPU and GPU render timers.
 ## Add --engine-times for engine process/physics/navigation snapshots and pre/post draw wall time.
 ## Add --warm-equipment to reproduce the Compatibility splash material pass.
+## Reports setup and time to the first post-draw separately. This includes other
+## frame work and does not wait for background cache writes or GPU completion.
 ## Add --update-scheduler alongside --draw-scheduler to sample game._process separately.
 ## Add --draw-scheduler with --engine-times and --csv on Linux for per-draw thread and host counters.
 ## In the pinned engine, process monitors report per-window maxima, updated about once a second.
@@ -407,6 +409,8 @@ func run() -> void:
 	var phase := .18 if sunset else .27 if dry_night else 0.0 if daylight else .27
 	game.time_mode = 2
 	game.day_phase = phase
+	# Apply the benchmark clock before the first draw, independent of local time.
+	game._update_daylight(0)
 	game.weather.season_setting = 2
 	game.weather.weather_setting = 1 if daylight else 2
 	game.weather.tick(160)
@@ -778,8 +782,13 @@ func run() -> void:
 	var trace_frames := "--trace-route-frames" in options
 	var warm_route := "--warm-route" in options
 	if "--warm-equipment" in options:
+		var warm_start := Time.get_ticks_usec()
 		preload("res://scripts/equipment_warmup.gd").schedule(root, game)
+		var scheduled := Time.get_ticks_usec()
 		await RenderingServer.frame_post_draw
+		var drawn := Time.get_ticks_usec()
+		print("Equipment warmup | setup %.3f ms | wait for post-draw %.3f ms | total %.3f ms" % [
+			(scheduled - warm_start) / 1000.0, (drawn - scheduled) / 1000.0, (drawn - warm_start) / 1000.0])
 	if warm_route:
 		var warmup_start := Time.get_ticks_usec()
 		var slowest_warmup_ms := 0.0
