@@ -52,7 +52,7 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.sample_approach(game, street)
 		yard.sample_crosswalk(street)
 		yard.sample_quay(street)
-		yard.sample_bakery(street)
+		yard.sample_bakery(street, game.water_finish)
 		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
 		for x in [-1.25, 1.25]:
@@ -134,9 +134,29 @@ func sample_approach(game: Node, street) -> void:
 
 # On the 130 m bakery route the basket and checker panels enter both
 # light volumes. The railing and lit windows use instanced programs.
-func sample_bakery(street) -> void:
+func sample_bakery(street, water: ShaderMaterial) -> void:
 	var distant := Vector3(-1.25, 0, -3)
 	var beam := Vector3(1.25, 0, -3)
+	# In this viewport the left sample sees a street lamp and the right
+	# sees both lights. The street viewport only has the headlight.
+	var enamel := StandardMaterial3D.new()
+	enamel.cull_mode = BaseMaterial3D.CULL_DISABLED
+	enamel.clearcoat_enabled = true
+	preload("res://art/surfaces/model_finish.gd").apply(enamel, "paint")
+	sample_material(enamel, distant)
+	sample_material(enamel, beam)
+	street.sample_material(enamel, beam)
+	var colors := StandardMaterial3D.new()
+	colors.cull_mode = BaseMaterial3D.CULL_DISABLED
+	colors.vertex_color_use_as_albedo = true
+	colors.vertex_color_is_srgb = true
+	sample_material(colors, distant)
+	var marks := StandardMaterial3D.new()
+	marks.cull_mode = BaseMaterial3D.CULL_DISABLED
+	marks.vertex_color_use_as_albedo = true
+	marks.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sample_material(marks, beam)
+	street.sample_material(water, beam)
 	sample_shader(preload("res://environment/basket_perforated_guard.gdshader"), beam)
 	sample_shader(preload("res://environment/fire_checker.gdshader"), beam)
 	var railing := ShaderMaterial.new()

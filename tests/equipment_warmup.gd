@@ -39,6 +39,7 @@ var sampled_equipment := false
 var bakery_batches := {}
 var apartment_samples := 0
 var street_variants := {}
+var bakery_views := {}
 var dusk_batches := {}
 var sign_passes := {}
 
@@ -56,6 +57,9 @@ func _observe(node: Node) -> void:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		for sample in node.get_children():
 			if sample is MeshInstance3D and sample.material_override:
+				var light_pair := Vector2i(int(lamp), int(sample.position.x > 0))
+				if sample.material_override == current_scene.game.water_finish:
+					bakery_views[["water", light_pair]] = true
 				var material := sample.material_override as ShaderMaterial
 				if material and material.shader:
 					if sample.position.x > 0 and "uniform vec2 canal_end_span" in material.shader.code:
@@ -68,6 +72,13 @@ func _observe(node: Node) -> void:
 						continue
 				var standard := sample.material_override as StandardMaterial3D
 				if standard:
+					if standard.cull_mode == BaseMaterial3D.CULL_DISABLED:
+						if standard.clearcoat_enabled and standard.detail_enabled and standard.detail_albedo == preload("res://art/surfaces/paint.png"):
+							bakery_views[["enamel", light_pair]] = true
+						if standard.vertex_color_use_as_albedo and standard.vertex_color_is_srgb:
+							bakery_views[["colors", light_pair]] = true
+						if standard.vertex_color_use_as_albedo and standard.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+							bakery_views[["marks", light_pair]] = true
 					if standard == current_scene.game.moored_windscreen and not lamp:
 						windscreen_views[signf(sample.position.x)] = true
 					if sample.position.x > 0 and standard.clearcoat_enabled and standard.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and standard.cull_mode == BaseMaterial3D.CULL_DISABLED:
@@ -183,6 +194,10 @@ func _check() -> void:
 	passed = passed and bakery_batches.has([BaseMaterial3D.TRANSPARENCY_ALPHA, -1.0])
 	passed = passed and apartment_samples == 1
 	print("Apartment samples ", apartment_samples)
+	print("Bakery light coverage ", bakery_views)
+	for pair in [["water", Vector2i(0, 1)], ["enamel", Vector2i(1, 0)], ["enamel", Vector2i(0, 1)],
+			["enamel", Vector2i(1, 1)], ["colors", Vector2i(1, 0)], ["marks", Vector2i(1, 1)]]:
+		passed = passed and bakery_views.has(pair)
 	print("Bakery batches ", bakery_batches)
 	print("Dusk batches ", dusk_batches, " sign passes ", sign_passes)
 	passed = passed and dusk_batches.size() == 2 and sign_passes.size() == 8
