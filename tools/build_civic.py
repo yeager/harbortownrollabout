@@ -40,6 +40,35 @@ def police_rainwater_goods(root, part, frame):
             cylinder("Rainwater pipe clamp",(x,4.65,z),.061,.038,frame,
                      root,vertices=24,bevel_width=.004)
 
+def police_glass_markers(root, frame):
+    import bmesh
+    from mathutils import Matrix
+
+    # Two bands of 50 mm roundels. The threshold is at 0.10 m and the
+    # exterior glass face at -4.6905 m. Keep clear of the pulls and frames.
+    data = bpy.data.meshes.new("Reception glass contrast dots")
+    data.materials.append(WHITE)
+    data.materials.append(frame)
+    dots = bmesh.new()
+    dots.loops.layers.uv.new("UVMap")
+    for center, count in [(-1.11, 3), (-.46, 8), (.46, 8), (1.11, 3)]:
+        for i in range(count):
+            x = center + (i - (count - 1) / 2) * .10
+            for z in (.94, 1.60):
+                disc = bmesh.ops.create_cone(
+                    dots, cap_ends=True, cap_tris=True, segments=10,
+                    radius1=.025, radius2=.025, depth=.004, calc_uvs=True,
+                    matrix=Matrix.Translation((x, -4.691, z)) @ Matrix.Rotation(math.pi/2, 4, 'X'))
+                for vertex in disc['verts']:
+                    for face in vertex.link_faces:
+                        face.material_index = i % 2
+    dots.to_mesh(data)
+    dots.free()
+    markers = bpy.data.objects.new(data.name, data)
+    bpy.context.collection.objects.link(markers)
+    markers.parent = root
+
+
 def police_reception(part, facade, plinth, frame):
     cutter = box("Reception opening tool", (0, -4.19, 1.27),
                  (2.66, 1.50, 2.45), None, 0)
@@ -135,6 +164,7 @@ def create(hospital):
             part("Door frame",(x,-4.71,1.22),(.065,.06,2.44),METAL)
     else:
         police_reception(part, facade, plinth, frame)
+        police_glass_markers(root, frame)
     part("Entrance canopy",(0,-5.52,2.77),(5.8,2.25,.23),accent)
     for x in [-2.69,2.69]:
         part("Portico column",(x,-6.48,1.35),(.12,.12,2.70),METAL)
