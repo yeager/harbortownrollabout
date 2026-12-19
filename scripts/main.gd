@@ -1643,6 +1643,8 @@ const PET_REQUESTS := ["Find the dog’s blue ball on the pavement.", "Lay the l
 var pet_stages := PackedInt32Array([0,0])
 var shepherd: Node3D
 var dog_ball := MeshInstance3D.new()
+var ball_squeak := AudioStreamPlayer3D.new()
+var dog_greeting := AudioStreamPlayer3D.new()
 var lizard_mat := Node3D.new()
 var komodo: Node3D
 var chat_pair: Array[Node3D] = []
@@ -22164,6 +22166,17 @@ func _build_pedestrians() -> void:
 	dog_ball.mesh = ball
 	dog_ball.material_override = _material(Color("#398ee8"))
 	add_child(dog_ball)
+	ball_squeak.stream = preload("res://audio/dog_ball.wav")
+	dog_ball.add_child(ball_squeak)
+	dog_greeting.stream = preload("res://audio/dog_greeting.wav")
+	dog_greeting.position = Vector3(0, .72, -.55)
+	shepherd.add_child(dog_greeting)
+	for cue in [ball_squeak, dog_greeting]:
+		cue.bus = &"Traffic and radio"
+		cue.unit_size = 2.0
+		cue.max_distance = 10.0
+		cue.max_db = -12.0
+		cue.volume_db = -15.0
 	dog_ball.position = Vector3(40,_foot_height(40,6.75)+.17,6.75)
 	dog_ball.hide()
 	add_child(lizard_mat)
@@ -23714,6 +23727,8 @@ func _update_pet_jobs() -> void:
 				var target := dog_ball.position if i == 0 else lizard_mat.position
 				if walker.position.distance_to(target) > 1.7: continue
 				if i == 0:
+					if sound_on:
+						ball_squeak.play()
 					dog_ball.hide()
 					pet_stages[i] = FootQuest.RETURNING
 					phone.receive("Bring the ball back to the dog.")
@@ -23724,6 +23739,8 @@ func _update_pet_jobs() -> void:
 			FootQuest.RETURNING:
 				if not near_owner: continue
 				pet_stages[i] = FootQuest.FINISHED
+				if i == 0 and sound_on:
+					dog_greeting.play()
 				_reward_foot_quest(4)
 		_refresh_dispatch()
 
@@ -35038,7 +35055,7 @@ func _toggle_pause() -> void:
 			refuse_lift.pause()
 		else:
 			refuse_lift.play()
-	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, boule_impact, boule_clink]:
+	for source: AudioStreamPlayer3D in [refuse_pump, refuse_contents, refuse_lid, gravel_contact, loader_contact, cat_purr, ball_squeak, dog_greeting, boule_impact, boule_clink]:
 		# A 3D sound queued before its first physics tick cannot yet be paused.
 		if paused and source.playing:
 			source.stream_paused = true
