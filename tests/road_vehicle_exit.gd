@@ -35,7 +35,14 @@ func check_exits() -> void:
 		printerr("The exit test needs an active high-beam flash")
 		quit(1)
 		return
+	game.weather.snow = .8
 	game._change_seat()
+	if not game.footstep.playing or game.footstep.stream not in game.SNOW_STEPS:
+		printerr("Missing snow contact outside the cab at ", game.walker.position)
+		quit(1)
+		return
+	game.footstep.stop()
+	game.weather.snow = 0.0
 	var door: AudioStreamPlayer = game.vehicle_audio.cab_door
 	if not is_instance_valid(door) or not door.playing:
 		printerr("No cab door sound on exit")
@@ -59,6 +66,10 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game._change_seat()
+	if game.footstep.playing:
+		printerr("Entering the cab repeated the road step")
+		quit(1)
+		return
 	if not door.playing or door.volume_db >= outside_gain:
 		printerr("Expected quieter door sound inside the cab")
 		quit(1)
@@ -100,6 +111,10 @@ func check_exits() -> void:
 	traffic.show()
 	traffic.position.y += 4.0
 	game._change_seat()
+	if not game.footstep.playing or game.footstep.stream not in game.DRY_STEPS:
+		printerr("Expected dry road contact at ", game.walker.position)
+		quit(1)
+		return
 	if not check_landing(game, index) or not game.walker.position.is_equal_approx(usual_landing):
 		printerr("Traffic on a higher deck must not divert a normal landing")
 		quit(1)
@@ -200,9 +215,10 @@ func check_exits() -> void:
 		quit(1)
 		return
 	game.roadside_solids.append(AABB(car.position - Vector3(7, 0, 7), Vector3(14, 3, 14)))
+	game.footstep.stop()
 	door.stop()
 	game._change_seat()
-	if door.playing or game.walker.visible or not car.visible or game.parked_cars[index].visible:
+	if game.footstep.playing or door.playing or game.walker.visible or not car.visible or game.parked_cars[index].visible:
 		printerr("The player left the vehicle despite the lack of a safe landing point")
 		quit(1)
 		return

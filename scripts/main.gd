@@ -19082,6 +19082,8 @@ func _change_seat() -> void:
 			parked_hinge.quaternion = (vehicle_model.find_child("EntryHinge",true,false) as Node3D).quaternion
 			var landing := walker.position
 			await _step_through_shopper(old_car,landing,false)
+		_play_footstep(_snow_underfoot(door), .65, false, door)
+		if vehicle_index == SHOPPER:
 			await _swing_shopper(old_car,false)
 			shopper_boarding = false
 	else:
