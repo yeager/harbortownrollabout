@@ -564,11 +564,15 @@ func touchdown(city: Node3D, vertical_speed: float) -> void:
 	suspension.volume_db = -24.0 + 10.0 * force + 4.0 * weight
 	suspension.play()
 
+func _engine_enabled(city: Node3D) -> bool:
+	# The sound switch controls the siren on emergency vehicles.
+	return city.sound_on or not city._siren_path(city.vehicle_index).is_empty()
+
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
 	if cab_vehicle_id != -1 and (not playing or cab_vehicle_id != city.vehicle_index):
 		_stop_cab_sounds()
-	if shutdown and shutdown.playing and not city.sound_on:
+	if shutdown and shutdown.playing and not _engine_enabled(city):
 		shutdown.stop()
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
@@ -588,7 +592,7 @@ func update(city: Node3D, delta: float) -> void:
 		and city.tram_mode == 0 and not city.operating_excavator
 	if washing_vehicle != -1 and (not driving or washing_vehicle != vehicle_id):
 		set_wash(city, false)
-	var enabled: bool = driving and (city.sound_on or not city._siren_path(vehicle_id).is_empty())
+	var enabled: bool = driving and _engine_enabled(city)
 	if not driving:
 		if not playing or not city.scooter.visible:
 			_stop_wheel_contacts(city)
@@ -632,7 +636,7 @@ func update(city: Node3D, delta: float) -> void:
 	var throttle: float = city.road_engine_load
 	var climb_load: float = minf(city.road_engine_grade * 4.0, .45) * throttle
 	var payload: float = city._vehicle_payload() if enabled else 0.0
-	if starter and starter.playing and (not enabled or not city.sound_on or contact_speed > 1.0):
+	if starter and starter.playing and (not enabled or contact_speed > 1.0):
 		starter.stop()
 	_drive(emitter, road_profile, city.speed, payload, enabled, delta, false, throttle + climb_load, true)
 	var loss := 0.0
@@ -951,7 +955,7 @@ func _combustion_clip(kind: String, exiting: bool) -> AudioStreamWAV:
 			return preload("res://audio/shutdown_car.wav") if exiting else preload("res://audio/starter_car.wav")
 
 func _stop_combustion(city: Node3D, data: Dictionary, vehicle: Node3D) -> void:
-	if not city.sound_on or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
+	if not _engine_enabled(city) or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
 		return
 	if not shutdown:
 		shutdown = AudioStreamPlayer3D.new()
@@ -968,7 +972,7 @@ func _stop_combustion(city: Node3D, data: Dictionary, vehicle: Node3D) -> void:
 	shutdown.play()
 
 func _start_combustion(city: Node3D, data: Dictionary) -> void:
-	if not city.sound_on or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
+	if not _engine_enabled(city) or city.paused or city.mode != "playing" or data.kind == "electric" or not data.motorized:
 		return
 	if not starter:
 		starter = AudioStreamPlayer.new()

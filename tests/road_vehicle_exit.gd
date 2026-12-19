@@ -255,6 +255,18 @@ func check_exits() -> void:
 		assert(tail.global_position.is_equal_approx(car.to_global(game.vehicle_audio.MOTOR_OFFSET)))
 		assert(tail.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED)
 	game.sound_on = false
+	game.speed = 0.0
+	for emergency in [0, 1, 2, game.XC60_POLICE, game.POLICE_MOTORCYCLE, game.DOCTOR_CAR, game.SANDCAT, game.LADDER_TRUCK]:
+		game.vehicle_index = emergency
+		game._update_siren()
+		game.vehicle_audio.play_cab_door(game, false)
+		game.vehicle_audio.update(game, .016)
+		assert(game.vehicle_audio.starter.playing and not game.siren_player.playing)
+		game.vehicle_audio.play_cab_door(game, true)
+		game.vehicle_audio.update(game, .016)
+		assert(game.vehicle_audio.shutdown.playing and not game.siren_player.playing)
+	print("Starter and shutdown verified with siren disabled on eight emergency vehicles.")
+	game.vehicle_index = game.HARLY
 	game.vehicle_audio.play_cab_door(game, true)
 	assert(not game.vehicle_audio.shutdown.playing)
 	game.vehicle_audio.play_cab_door(game, false)
