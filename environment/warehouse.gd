@@ -1167,11 +1167,11 @@ func _process(delta: float) -> void:
 		var was_closed := is_zero_approx(doors[0].rotation.y)
 		cycle_time = next
 		_pose_loading(cycle_time)
-		if docked and city.listener.global_position.distance_squared_to(truck_air.global_position) < truck_air.max_distance ** 2:
+		if docked and city.vehicle_audio.in_earshot(city, truck_air):
 			truck_air.volume_db = -15.0 - city.vehicle_audio.street_loss_db
 			truck_air.play()
 		var closed := is_zero_approx(doors[0].rotation.y)
-		if closed != was_closed and city.listener.global_position.distance_squared_to(cargo_latch.global_position) < cargo_latch.max_distance ** 2:
+		if closed != was_closed and city.vehicle_audio.in_earshot(city, cargo_latch):
 			cargo_latch.pitch_scale = .86 if closed else 1.12
 			cargo_latch.play()
 		if (pickup or placed) and city.listener.global_position.distance_squared_to(loader.global_position) < 30.0 * 30.0:
@@ -1197,13 +1197,13 @@ func _update_fork_beacon(active: bool, delta: float) -> void:
 	fork_beacon_phase = fposmod(fork_beacon_phase+delta, .9)
 
 func _set_fork_reversing(reversing: bool) -> void:
-	city._set_reverse_warning(fork_reverse, reversing)
+	city._set_reverse_warning(fork_reverse, reversing and city.vehicle_audio.in_earshot(city, fork_reverse))
 	fork_reverse_finish.emission_enabled = reversing
 	for beam: SpotLight3D in rear_fork_work_lights:
 		beam.visible = reversing
 
 func _set_truck_reversing(reversing: bool) -> void:
-	city._set_reverse_warning(truck_reverse, reversing)
+	city._set_reverse_warning(truck_reverse, reversing and city.vehicle_audio.in_earshot(city, truck_reverse))
 	if truck_reverse_material != null:
 		truck_reverse_material.emission_enabled = reversing
 

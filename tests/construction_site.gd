@@ -309,6 +309,8 @@ func verify() -> void:
 	game.walker.hide()
 	game.ambulance.show()
 	game.ambulance.global_position = site.to_global(Vector3(-18,-.02,4.7))
+	# The listener is parented to the player vehicle and now rides with it.
+	game.listener.position = listener_before
 	site._process(1.0)
 	if not is_equal_approx(site.cycle_time, 4.0) or site.reverse_warning.playing:
 		printerr("Mixer moved or kept beeping while the player vehicle blocked its route")
@@ -455,6 +457,14 @@ func verify() -> void:
 	site.cycle_time = 0.0
 	site._update_delivery(0.0)
 	var warning: AudioStreamPlayer3D = site.reverse_warning
+	game.listener.global_position = warning.global_position + Vector3.RIGHT * 100
+	site._process(2.0)
+	assert(not warning.playing and is_equal_approx(site.cycle_time, 2.0))
+	site._process(site.POUR_END - 2.0 + .1)
+	assert(site.cycle_time > site.POUR_END and not site.pour_complete.playing)
+	site.cycle_time = 0.0
+	site._update_delivery(0.0)
+	game.listener.global_position = walking_samples[0]
 	var farthest_warning_sample := 0.0
 	var warning_frames := 0
 	for tick in range(ceili(site.CYCLE * 10.0)):
@@ -479,6 +489,7 @@ func verify() -> void:
 			printerr("The mixer waited unexpectedly with work vehicles in their bays")
 			quit(1)
 			return
+	game.listener.position = listener_before
 	if warning_frames == 0 or farthest_warning_sample >= warning.max_distance:
 		printerr("The walking route leaves the mixer warning's configured range during a reverse")
 		quit(1)

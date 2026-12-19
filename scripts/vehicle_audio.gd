@@ -2033,6 +2033,9 @@ func _update_rollers(site, listener: Vector3, playing: bool, delta: float) -> vo
 	_machine_motor(site.large, roller_profile, speeds.x > 0 and _motor_in_range(site.large, listener), delta, speeds.x)
 	_machine_motor(site.small, tandem_profile, speeds.y > 0 and _motor_in_range(site.small, listener), delta, speeds.y)
 
+func in_earshot(city: Node3D, source: AudioStreamPlayer3D) -> bool:
+	return source.global_position.distance_squared_to(city.listener.global_position) < source.max_distance ** 2
+
 func site_motor(city: Node3D, actor: Node3D, data: Dictionary, travel: float, delta: float) -> void:
 	var pace := absf(travel) / delta if delta > 0 else 0.0
 	if pace < .03 and not actor.has_meta("special_motor_player"):

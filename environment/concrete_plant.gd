@@ -642,9 +642,6 @@ func _pose_conveyor_loads() -> void:
 		parcel.position = Vector3(0,.064,length*.5-distance)
 		parcel.scale = Vector3(.43,.145,.64)*maxf(.001,taper)
 
-func _in_earshot(source: AudioStreamPlayer3D) -> bool:
-	return source.global_position.distance_squared_to(city.listener.global_position) < source.max_distance ** 2
-
 func _process(delta: float) -> void:
 	if city.mode == "playing" and not city.paused:
 		conveyor_travel += delta * BELT_SPEED
@@ -652,7 +649,7 @@ func _process(delta: float) -> void:
 		conveyor_belt_finish.set_shader_parameter("belt_offset",seam_offset)
 		conveyor_return_finish.set_shader_parameter("belt_offset",-seam_offset)
 		_pose_conveyor_loads()
-		if _in_earshot(belt_audio):
+		if city.vehicle_audio.in_earshot(city, belt_audio):
 			belt_audio.volume_db = -20.0 - city.vehicle_audio.street_loss_db
 			if not belt_audio.playing:
 				belt_audio.stream = city.vehicle_audio.loop("res://audio/conveyor.wav")
@@ -686,14 +683,14 @@ func _process(delta: float) -> void:
 		var travel: float = (item.loader.position-old).dot(item.loader.basis.z)
 		city._roll_wheels(item.wheels,travel,item.loader.global_basis.z)
 		city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, travel, delta)
-		city._set_reverse_warning(item.sound, travel < -.001 and _in_earshot(item.sound))
+		city._set_reverse_warning(item.sound, travel < -.001 and city.vehicle_audio.in_earshot(city, item.sound))
 		var angular_step := maxf(absf(item.arm.rotation.x - old_arm), absf(item.bucket.rotation.x - old_bucket))
 		_update_pump(item.pump, angular_step / delta if delta > 0 else 0.0)
 		var impact: AudioStreamPlayer3D = item.impact
 		var flow: MeshInstance3D = item.fall
 		if flow.visible:
 			impact.position = Vector3(flow.position.x,SCREEN_TOP,flow.position.z)
-		if flow.visible and _in_earshot(impact):
+		if flow.visible and city.vehicle_audio.in_earshot(city, impact):
 			impact.volume_db = linear_to_db(flow.scale.x) - (18.0 if impact.pitch_scale > 1.0 else 13.0) - city.vehicle_audio.street_loss_db
 			if not impact.playing:
 				impact.stream = city.vehicle_audio.loop("res://audio/grit_spreader.wav")
@@ -702,7 +699,7 @@ func _process(delta: float) -> void:
 			impact.stop()
 
 func _update_pump(pump: AudioStreamPlayer3D, angular_speed: float) -> void:
-	if angular_speed < .01 or not _in_earshot(pump):
+	if angular_speed < .01 or not city.vehicle_audio.in_earshot(city, pump):
 		if pump.playing:
 			pump.stop()
 		return

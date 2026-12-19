@@ -405,6 +405,14 @@ func verify() -> void:
 	warehouse.load_round = 0
 	warehouse.cycle_time = 19.0
 	warehouse._pose_loading(19.0)
+	var saved_listener: Vector3 = game.listener.global_position
+	game.listener.global_position = warehouse.fork_reverse.global_position + Vector3.RIGHT * 100
+	warehouse._process(.05)
+	assert(not warehouse.fork_reverse.playing and warehouse.fork_reverse_finish.emission_enabled)
+	warehouse._update_fork_beacon(false, 0.0)
+	game.listener.global_position = warehouse.fork_reverse.global_position
+	warehouse.cycle_time = 19.0
+	warehouse._pose_loading(19.0)
 	warehouse._process(.1)
 	assert(warehouse.fork_reverse.playing and not warehouse.truck_reverse.playing)
 	assert(warehouse.fork_reverse_finish.emission_enabled)
@@ -451,6 +459,12 @@ func verify() -> void:
 		assert(not (lens.get_active_material(0) as StandardMaterial3D).emission_enabled)
 	warehouse.cycle_time = 55.0
 	warehouse._pose_loading(55.0)
+	game.listener.global_position = warehouse.truck_reverse.global_position + Vector3.RIGHT * 100
+	warehouse._process(.05)
+	assert(not warehouse.truck_reverse.playing and warehouse.truck_reverse_material.emission_enabled)
+	game.listener.global_position = warehouse.truck_reverse.global_position
+	warehouse.cycle_time = 55.0
+	warehouse._pose_loading(55.0)
 	warehouse._process(.1)
 	assert(warehouse.truck_reverse.playing and not warehouse.fork_reverse.playing)
 	for lens: MeshInstance3D in reverse_lenses:
@@ -469,7 +483,6 @@ func verify() -> void:
 	assert(not warehouse.truck_reverse.playing)
 	game.paused = false
 	var air: AudioStreamPlayer3D = warehouse.truck_air
-	var saved_listener: Vector3 = game.listener.global_position
 	for arrival in [31.0, 60.0]:
 		warehouse.load_round = warehouse.PALLET_COUNT - 1
 		warehouse.cycle_time = arrival - .15
@@ -750,6 +763,7 @@ func verify() -> void:
 			for pallet: Node3D in warehouse.delivered_pallets:
 				assert(pallet.visible)
 			assert(warehouse.dispatch_in_progress)
+			game.listener.global_position = warehouse.truck_reverse.global_position
 			var return_warning_seen := false
 			for frame in 130:
 				var previous_z: float = warehouse.truck.position.z
@@ -759,6 +773,7 @@ func verify() -> void:
 				assert(warehouse.truck_reverse_material.emission_enabled == reversing)
 				return_warning_seen = return_warning_seen or reversing
 			assert(return_warning_seen)
+			game.listener.global_position = saved_listener
 			assert(not warehouse.dispatch_in_progress)
 			assert(is_equal_approx(warehouse.truck.position.z, warehouse.TRUCK_Z))
 			for i in warehouse.PALLET_COUNT:

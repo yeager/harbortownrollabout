@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 	var completed_pour := cycle_time < POUR_END and cycle_time + delta >= POUR_END
 	cycle_time = next_time
 	_update_delivery(delta)
-	if completed_pour:
+	if completed_pour and city.vehicle_audio.in_earshot(city, pour_complete):
 		pour_complete.play()
 
 func _mixer_z(time: float) -> float:
@@ -212,7 +212,7 @@ func _update_delivery(delta: float) -> void:
 	mixer.position = Vector3(-18,-.02,_mixer_z(cycle_time))
 	var travel: float = mixer.position.z - previous_z if delta > 0.0 else 0.0
 	city.vehicle_audio.site_motor(city, mixer, city.vehicle_audio.mixer_profile, travel, delta)
-	city._set_reverse_warning(reverse_warning, travel > .0001)
+	city._set_reverse_warning(reverse_warning, travel > .0001 and city.vehicle_audio.in_earshot(city, reverse_warning))
 	var discharging := cycle_time >= 10.0 and cycle_time < POUR_END
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y
 	mixer.update_mixer(delta, _chute_opening(cycle_time), discharging, travel, surface_y)
@@ -230,7 +230,7 @@ func _update_delivery(delta: float) -> void:
 	_update_foundation_fill()
 
 func _work_loop(sound: AudioStreamPlayer3D, path: String) -> void:
-	if sound.global_position.distance_squared_to(city.listener.global_position) > sound.max_distance ** 2:
+	if not city.vehicle_audio.in_earshot(city, sound):
 		if sound.playing:
 			sound.stop()
 	elif not sound.playing:
