@@ -38,6 +38,9 @@ func run() -> void:
 				game = await reopen_game(game)
 				warehouse = game.warehouse
 				assert(warehouse.forklift_job and warehouse.job_checkpoint() == grabbed)
+				game._update_camera(0.0)
+				assert(game.listener.is_current() and game.listener.get_parent() == warehouse.loader)
+				assert(game._listener_velocity().is_zero_approx())
 				assert(game.walker.visible and game.walker.get_node("Face").layers == 0)
 				assert(warehouse.cargo.visible and warehouse.cargo.position.is_equal_approx(
 					Vector3(warehouse.BAY, warehouse.carriage.position.y, warehouse.loader.position.z + warehouse.FORK_OFFSET)))

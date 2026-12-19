@@ -19129,6 +19129,7 @@ func _change_seat() -> void:
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		warehouse.leave_forklift_job(true)
+		_sync_machine_listener()
 		_save_checkpoint()
 		return
 	if container_jobs.moving() or hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0: return
@@ -20079,6 +20080,8 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	return actor
 
 func _listener_velocity() -> Vector3:
+	if is_instance_valid(warehouse) and warehouse.forklift_job:
+		return warehouse.global_basis.z * warehouse.job_speed
 	if harvest_landmark.driving:
 		return -harvest_landmark.combine.global_basis.z * harvest_landmark.drive_speed
 	if mobile_crane.working:
@@ -30978,7 +30981,11 @@ func _sync_machine_listener() -> void:
 	elif mobile_crane.working:
 		mount = mobile_crane.turret
 		eye = mobile_crane.OPERATOR_EYE
-	elif listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret:
+	elif is_instance_valid(warehouse) and warehouse.forklift_job:
+		mount = warehouse.loader
+		eye = warehouse.operator_ear
+	elif listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret \
+			or (is_instance_valid(warehouse) and listener.get_parent() == warehouse.loader):
 		listener.reparent(walker, false)
 		listener.transform = Transform3D(walker.global_basis.inverse() * walk_basis, Vector3.UP * 1.6)
 		listener.make_current()

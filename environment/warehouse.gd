@@ -44,6 +44,8 @@ const WOOD := Color("#ae8051")
 var static_box_finishes: Dictionary[Color, StandardMaterial3D] = {}
 var city: Node3D
 var loader: Node3D
+var operator_ear: Vector3
+var job_speed := 0.0
 var carriage: Node3D
 var lift_control: Node3D
 var lift_control_arm: Node3D
@@ -275,6 +277,7 @@ func build(town: Node3D) -> void:
 	var operator: Node3D = city._add_seated_occupant(operator_group, "Forklift", Vector3.ZERO, true, false)
 	operator.rotation.y = 0.0
 	operator.position = Vector3(0,1.15 - .64*operator.scale.y,.40)
+	operator_ear = operator.transform * operator.get_node("Face").position
 	var ankle_height := (.81-operator.position.y)/operator.scale.y+.098
 	city._build_driving_legs(operator, "Forklift legs", Vector3(.16,.66,-.37),
 		Vector3(.15,ankle_height,-.55))
@@ -1432,6 +1435,7 @@ func restore_job_checkpoint(saved: Variant) -> void:
 
 func _begin_job(unloading: bool) -> void:
 	forklift_job = true
+	job_speed = 0.0
 	# Keep the walking node active for checkpoints and controls while the
 	# forklift's seated operator is the only rendered figure for the player.
 	for part: VisualInstance3D in city.walker.find_children("*", "VisualInstance3D", true, false):
@@ -1488,6 +1492,7 @@ func _sync_forklift_wheels() -> void:
 		_set_axis_rotation_if_changed(wheel, 0, (loader.position.z - FORKLIFT_HOME_Z) / FORKLIFT_WHEEL_RADIUS)
 
 func move_job_forklift(keys: Vector2, delta: float) -> void:
+	job_speed = 0.0
 	if job_pallet_count == PALLET_COUNT:
 		_set_fork_reversing(false)
 		return
@@ -1499,6 +1504,8 @@ func move_job_forklift(keys: Vector2, delta: float) -> void:
 	if next_z < FORKLIFT_AT_SILL:
 		next_height = maxf(next_height, FORKS_CLEAR_FLOOR)
 	loader.position.z = next_z
+	if delta > 0.0:
+		job_speed = (next_z - old_z) / delta
 	_pose_lift_control(signf(next_height-carriage.position.y),delta)
 	_set_forklift_height(next_height)
 	_sync_forklift_wheels()
