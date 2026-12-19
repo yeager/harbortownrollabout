@@ -23057,6 +23057,7 @@ func _equip_walker(scene: PackedScene, pace: float, stretch: Vector2, right_grip
 		for hem: MeshInstance3D in aid.find_children("Basket * hem*", "MeshInstance3D", true, false):
 			hem.set_surface_override_material(0, binding)
 		_fit_stroller_parking_brake(aid)
+	vehicle_audio.walking_aids.append(neighbour)
 	for shoulder: Node3D in person.get_meta("arms"):
 		var palm := shoulder.get_child(1) as MeshInstance3D
 		palm.mesh = preload("res://characters/GrippingHand.obj")
@@ -23988,6 +23989,8 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			continue
 		if item.has("stroller"):
 			_fit_stroller_to_ground(person, item.stroller, item.wheels)
+		if item.get("pushing", false):
+			item.roll_speed = distance / maxf(delta, .00001)
 		if distance > 0 and item.has("wheels"):
 			for axle: Node3D in item.wheels:
 				axle.rotate_x(-distance / float(axle.get_meta("radius")))

@@ -277,6 +277,7 @@ var washing_vehicle := -1
 var charger: AudioStreamPlayer3D
 var disconnect_click: AudioStreamPlayer3D
 var street_loss_db := 0.0
+var walking_aids: Array[Dictionary] = []
 var rail_cooldown := 0.0
 var last_rail := INF
 var grass_roll: AudioStreamPlayer
@@ -634,6 +635,7 @@ func update(city: Node3D, delta: float) -> void:
 		delta, true, float(city.harvest_landmark.reaping))
 	_update_harvest_audio(city.harvest_landmark, playing, delta)
 	var listener_position: Vector3 = city.listener.global_position
+	_update_walking_aids(listener_position, playing)
 	_update_rollers(city.paving, listener_position, playing, delta)
 	var crew: Vector2 = city.milling_crew_speed if playing and delta > 0.0 else Vector2.ZERO
 	if crew != Vector2.ZERO or milling_crew_moving:
@@ -666,6 +668,37 @@ func update(city: Node3D, delta: float) -> void:
 	var surface := Vector2(city.weather.wet, city.weather.snow)
 	_update_traffic_motors(city.traffic_data, playing, delta, listener_position, surface, city.ground_work)
 	_update_traffic_motors(city.tram.road_cars, playing, delta, listener_position, surface, city.ground_work)
+
+func _update_walking_aids(listener: Vector3, playing: bool) -> void:
+	for item in walking_aids:
+		# Consume measured wheel travel once. A conversation skips the movement tick.
+		var speed: float = item.get("roll_speed", 0.0)
+		item.roll_speed = 0.0
+		var sound := item.get("roll_audio") as AudioStreamPlayer3D
+		var actor: Node3D = item.actor
+		if not playing or speed < .06 or not actor.is_visible_in_tree() or actor.global_position.distance_squared_to(listener) > 100.0:
+			if sound and sound.playing:
+				sound.stop()
+			continue
+		var stroller := item.has("stroller")
+		if not sound:
+			sound = AudioStreamPlayer3D.new()
+			sound.name = "Stroller wheels" if stroller else "Rollator wheels"
+			sound.stream = loop("res://audio/stroller_roll.wav" if stroller else "res://audio/rollator_roll.wav")
+			sound.bus = &"Traffic and radio"
+			sound.unit_size = 1.8
+			sound.max_distance = 10.0
+			actor.add_child(sound)
+			item.roll_audio = sound
+		var center := Vector3.ZERO
+		for wheel: Node3D in item.wheels:
+			center += wheel.global_position
+		sound.global_position = center / item.wheels.size()
+		var ratio := speed / (.97 if stroller else .61)
+		sound.pitch_scale = clampf(ratio, .55, 1.65)
+		sound.volume_db = -21.0 + linear_to_db(minf(ratio, 1.25)) - street_loss_db
+		if not sound.playing:
+			sound.play()
 
 const MOTOR_RANGE := 42.0
 const MOTOR_OFFSET := Vector3.UP

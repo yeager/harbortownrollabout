@@ -14,6 +14,7 @@ func verify() -> void:
 	if aids.size() != 2 or not check_wheels(game, aids):
 		quit(1)
 		return
+	check_wheel_audio(game, aids)
 	print("The stroller and rollator each rolled on all four wheels in both directions.")
 	if not check_rollator_turn(game, aids) or not check_stroller_crossing(game, aids):
 		quit(1)
@@ -52,6 +53,7 @@ func check_wheels(game: Node3D, aids: Array[Dictionary]) -> bool:
 		for index in aids.size():
 			var item := aids[index]
 			var travel: float = item.actor.position.x - positions[index]
+			assert(absf(item.get("roll_speed", 0.0) - absf(travel) / .1) < .001)
 			if absf(travel) > .005:
 				directions[index][signf(travel)] = true
 			for i in item.wheels.size():
@@ -181,3 +183,34 @@ func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
 		return false
 	print("Rollator completed the pavement turn across %d turning frames (grip error %.3f m)." % [turn_samples, max_grip_error])
 	return true
+
+func check_wheel_audio(game, aids: Array[Dictionary]) -> void:
+	var audio = game.vehicle_audio
+	for item in aids:
+		var point: Vector3 = item.actor.global_position
+		item.roll_speed = item.speed
+		audio._update_walking_aids(point, true)
+		var sound: AudioStreamPlayer3D = item.roll_audio
+		assert(sound.playing and sound.get_parent() == item.actor)
+		var center := Vector3.ZERO
+		for wheel: Node3D in item.wheels:
+			center += wheel.global_position
+		assert(sound.global_position.is_equal_approx(center / 4.0))
+		assert(sound.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+		assert(is_equal_approx(sound.pitch_scale, 1.0))
+		var full := sound.volume_db
+		item.roll_speed = item.speed * .7
+		audio._update_walking_aids(point, true)
+		assert(is_equal_approx(sound.pitch_scale, .7) and sound.volume_db < full)
+		audio._update_walking_aids(point, true)
+		assert(not sound.playing)
+		item.roll_speed = item.speed
+		audio._update_walking_aids(point + Vector3.RIGHT * 15, true)
+		assert(not sound.playing)
+		item.roll_speed = item.speed
+		audio._update_walking_aids(point, true)
+		assert(sound.playing)
+		audio._update_walking_aids(point, false)
+		assert(not sound.playing)
+	assert(aids[0].roll_audio.stream != aids[1].roll_audio.stream)
+	print("Two distinct rolling loops follow speed, stops, distance and pause.")
