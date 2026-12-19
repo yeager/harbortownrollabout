@@ -277,6 +277,7 @@ var wash_sources: Array[AudioStreamPlayer3D] = []
 var washing_vehicle := -1
 var charger: AudioStreamPlayer3D
 var disconnect_click: AudioStreamPlayer3D
+const REVERSE_DB := -9.0
 var street_loss_db := 0.0
 var walking_aids: Array[Dictionary] = []
 var rail_cooldown := 0.0
@@ -651,7 +652,7 @@ func update(city: Node3D, delta: float) -> void:
 		var reversing: bool = crew.y > .02 and city.work_vehicle_yard.mill_roller_travel > city.work_vehicle_yard.MILL_ROLLER_PASS
 		if reversing and not is_instance_valid(milling_reverse):
 			milling_reverse = city._make_reverse_warning(roller, Vector3(0, 1.1, -2.1))
-		city._set_reverse_warning(milling_reverse, reversing)
+		site_warning(city, milling_reverse, reversing)
 	if is_instance_valid(city.crash_tow_truck):
 		_special_motor(city.crash_tow_truck, recovery_profile, playing and delta > 0.0, delta)
 	if is_instance_valid(city.warehouse):
@@ -2035,6 +2036,14 @@ func _update_rollers(site, listener: Vector3, playing: bool, delta: float) -> vo
 
 func in_earshot(city: Node3D, source: AudioStreamPlayer3D) -> bool:
 	return source.global_position.distance_squared_to(city.listener.global_position) < source.max_distance ** 2
+
+func site_warning(city: Node3D, source: AudioStreamPlayer3D, reversing: bool) -> void:
+	if not is_instance_valid(source):
+		return
+	var audible := reversing and in_earshot(city, source)
+	if audible:
+		source.volume_db = REVERSE_DB - street_loss_db
+	city._set_reverse_warning(source, audible)
 
 func site_motor(city: Node3D, actor: Node3D, data: Dictionary, travel: float, delta: float) -> void:
 	var pace := absf(travel) / delta if delta > 0 else 0.0

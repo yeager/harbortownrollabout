@@ -317,7 +317,10 @@ func verify() -> void:
 		quit(1)
 		return
 	game.ambulance.global_position = approach
+	game.vehicle_audio.street_loss_db = 12.0
 	site._process(1.0)
+	assert(is_equal_approx(site.reverse_warning.volume_db, -21.0))
+	game.vehicle_audio.street_loss_db = 0.0
 	if not is_equal_approx(site.cycle_time, 5.0) or not site.reverse_warning.playing:
 		printerr("Mixer did not resume backing with its warning after the player vehicle moved")
 		quit(1)
@@ -334,6 +337,7 @@ func verify() -> void:
 		printerr("Mixer did not resume backing with its warning after unpausing")
 		quit(1)
 		return
+	assert(is_equal_approx(site.reverse_warning.volume_db, -9.0))
 	site.cycle_time = 8.0
 	site._update_delivery(0.0)
 	game.walker.show()
@@ -387,7 +391,10 @@ func verify() -> void:
 		printerr("The completion signal started before the pour ended")
 		quit(1)
 		return
+	game.vehicle_audio.street_loss_db = 12.0
 	site._process(.2)
+	assert(is_equal_approx(site.pour_complete.volume_db, -24.0))
+	game.vehicle_audio.street_loss_db = 0.0
 	assert(not site.pour_sound.playing and is_equal_approx(site.drum_sound.pitch_scale, waiting_pitch))
 	if not site.pour_complete.playing or site.mixer.stream.visible \
 			or site.pour_complete.get_parent() != site.mixer \

@@ -36168,7 +36168,7 @@ func _make_reverse_warning(actor: Node3D, at: Vector3) -> AudioStreamPlayer3D:
 	warning.bus = &"Engines"
 	warning.unit_size = 5.0
 	warning.max_distance = 38.0
-	warning.volume_db = -9.0
+	warning.volume_db = vehicle_audio.REVERSE_DB
 	warning.position = at
 	actor.add_child(warning)
 	return warning

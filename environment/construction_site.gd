@@ -98,7 +98,6 @@ func build(town: Node3D, road_edge_z: float) -> void:
 	pour_complete.position = Vector3(0, 1.8, 3.8)
 	pour_complete.unit_size = 4.0
 	pour_complete.max_distance = 18.0
-	pour_complete.volume_db = -12.0
 	mixer.add_child(pour_complete)
 	for sound in [drum_sound, pour_sound]:
 		sound.bus = &"Engines"
@@ -181,6 +180,7 @@ func _process(delta: float) -> void:
 	cycle_time = next_time
 	_update_delivery(delta)
 	if completed_pour and city.vehicle_audio.in_earshot(city, pour_complete):
+		pour_complete.volume_db = -12.0 - city.vehicle_audio.street_loss_db
 		pour_complete.play()
 
 func _mixer_z(time: float) -> float:
@@ -212,7 +212,7 @@ func _update_delivery(delta: float) -> void:
 	mixer.position = Vector3(-18,-.02,_mixer_z(cycle_time))
 	var travel: float = mixer.position.z - previous_z if delta > 0.0 else 0.0
 	city.vehicle_audio.site_motor(city, mixer, city.vehicle_audio.mixer_profile, travel, delta)
-	city._set_reverse_warning(reverse_warning, travel > .0001 and city.vehicle_audio.in_earshot(city, reverse_warning))
+	city.vehicle_audio.site_warning(city, reverse_warning, travel > .0001)
 	var discharging := cycle_time >= 10.0 and cycle_time < POUR_END
 	var surface_y := wet_slab.position.y + wet_slab.get_aabb().end.y - mixer.position.y
 	mixer.update_mixer(delta, _chute_opening(cycle_time), discharging, travel, surface_y)

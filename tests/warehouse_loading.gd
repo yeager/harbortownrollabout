@@ -343,15 +343,19 @@ func verify() -> void:
 	game.listener.global_position = handle.global_position
 	warehouse._process(.1)
 	assert(latch.playing and latch.pitch_scale > 1.0)
+	var open_db := latch.volume_db
 	latch.stop()
 	warehouse._process(.1)
 	assert(not latch.playing)
 	warehouse.load_round = warehouse.PALLET_COUNT - 1
 	warehouse.cycle_time = 23.9
 	warehouse._pose_loading(23.9)
+	game.vehicle_audio.street_loss_db = 12.0
 	game.listener.global_position = handle.global_position
 	warehouse._process(.1)
 	assert(latch.playing and latch.pitch_scale < 1.0)
+	assert(is_equal_approx(latch.volume_db, open_db - 12.0))
+	game.vehicle_audio.street_loss_db = 0.0
 	game.paused = true
 	warehouse._process(.1)
 	assert(not latch.playing)

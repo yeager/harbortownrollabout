@@ -683,7 +683,7 @@ func _process(delta: float) -> void:
 		var travel: float = (item.loader.position-old).dot(item.loader.basis.z)
 		city._roll_wheels(item.wheels,travel,item.loader.global_basis.z)
 		city.vehicle_audio.site_motor(city, item.loader, city.vehicle_audio.loader_profile, travel, delta)
-		city._set_reverse_warning(item.sound, travel < -.001 and city.vehicle_audio.in_earshot(city, item.sound))
+		city.vehicle_audio.site_warning(city, item.sound, travel < -.001)
 		var angular_step := maxf(absf(item.arm.rotation.x - old_arm), absf(item.bucket.rotation.x - old_bucket))
 		_update_pump(item.pump, angular_step / delta if delta > 0 else 0.0)
 		var impact: AudioStreamPlayer3D = item.impact
