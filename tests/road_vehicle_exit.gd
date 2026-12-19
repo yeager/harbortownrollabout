@@ -251,6 +251,37 @@ func check_exits() -> void:
 	game.vehicle_audio.update(game, .016)
 	assert(not game.vehicle_audio.starter.playing)
 	game.paused = false
+	# Menu swaps can bypass the usual exit and entry sequence.
+	game.vehicle_index = 1
+	game.vehicle_audio.play_cab_door(game, false)
+	game.vehicle_audio.update(game, .016)
+	assert(door.playing and game.vehicle_audio.starter.playing)
+	game._change_mission_vehicle(game.ELECTRIC_SEDAN)
+	game.vehicle_audio.update(game, .016)
+	if door.playing or game.vehicle_audio.starter.playing:
+		printerr("Motor starter or door carried over to the electric car")
+		game._finish_quit(false, 1)
+		return
+	game.vehicle_audio.play_cab_door(game, false)
+	assert(game.vehicle_audio.ev_power.playing)
+	game._change_mission_vehicle(1)
+	game.vehicle_audio.update(game, .016)
+	assert(not game.vehicle_audio.ev_power.playing and not door.playing)
+	game.vehicle_audio.play_cab_door(game, true)
+	game._change_mission_vehicle(game.HARLY)
+	game.vehicle_audio.update(game, .016)
+	assert(not game.vehicle_audio.shutdown.playing and not door.playing)
+	game.vehicle_index = 1
+	game.vehicle_audio.play_cab_door(game, false)
+	game.vehicle_index = game.HARLY
+	game.vehicle_audio.play_cab_door(game, false)
+	assert(not door.playing and game.vehicle_audio.starter.playing)
+	game.vehicle_index = 1
+	game.vehicle_audio.play_cab_door(game, false)
+	game.paused = true
+	game.vehicle_audio.update(game, .016)
+	assert(not door.playing and not game.vehicle_audio.starter.playing)
+	game.paused = false
 	for vehicle in [game.ELECTRIC_SEDAN, game.SYBERTRAK]:
 		game.vehicle_index = vehicle
 		game.vehicle_audio.play_cab_door(game, false)

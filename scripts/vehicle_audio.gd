@@ -294,6 +294,7 @@ var timber_pose := Vector4.ZERO
 var timber_active := false
 var timber_holding := false
 var cab_door: AudioStreamPlayer
+var cab_vehicle_id := -1
 var ev_power: AudioStreamPlayer
 var starter: AudioStreamPlayer
 var shutdown: AudioStreamPlayer3D
@@ -504,10 +505,10 @@ func touchdown(city: Node3D, vertical_speed: float) -> void:
 
 func update(city: Node3D, delta: float) -> void:
 	var playing: bool = city.mode=="playing" and not city.paused
-	if shutdown and shutdown.playing and (not playing or not city.sound_on):
+	if cab_vehicle_id != -1 and (not playing or cab_vehicle_id != city.vehicle_index):
+		_stop_cab_sounds()
+	if shutdown and shutdown.playing and not city.sound_on:
 		shutdown.stop()
-	if not playing and ev_power and ev_power.playing:
-		ev_power.stop()
 	if city.mobile_crane.working and (not playing or not city._forklift_controls_available()):
 		city.mobile_crane.stop_sounds()
 	if not playing:
@@ -852,18 +853,27 @@ func _start_combustion(city: Node3D, data: Dictionary) -> void:
 	starter.volume_db = -13.0
 	starter.play()
 
-func play_cab_door(city: Node3D, exiting: bool) -> void:
+func _stop_cab_sounds() -> void:
+	cab_vehicle_id = -1
+	if cab_door and cab_door.playing:
+		cab_door.stop()
 	if starter and starter.playing:
 		starter.stop()
-	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
 	if shutdown and shutdown.playing:
 		shutdown.stop()
+	if ev_power and ev_power.playing:
+		ev_power.stop()
+
+func play_cab_door(city: Node3D, exiting: bool) -> void:
+	_stop_cab_sounds()
+	if city.paused or city.mode != "playing":
+		return
+	cab_vehicle_id = city.vehicle_index
+	var data := profile(city.VEHICLE_SCENES_ALL[city.vehicle_index], city.vehicle_index)
 	if exiting:
 		_stop_combustion(city, data, city.ambulance)
 	else:
 		_start_combustion(city, data)
-	if ev_power and ev_power.playing:
-		ev_power.stop()
 	if city.vehicle_index in [city.BUS, city.SNOWMOBILE, city.PUCH_DAKOTA, city.MOWER,
 			city.PAVER, city.ROAD_MILL, city.WILLIS_JIP, city.HUNTSMAN, city.POLICE_MOTORCYCLE, city.HARLY]:
 		return
