@@ -64,9 +64,19 @@ func verify() -> void:
 	game._refresh_ui()
 	if not activate_bay_action(game, job.LOAD) or not check(job.stage == job.Stage.LOADING, "Loading did not start."):
 		return
+	game.sound_on = true
+	var audio = game.vehicle_audio
 	var pickup_origin: Vector3 = job.cargo.global_position
 	for frame in 26:
 		job.advance(game, .1)
+		audio.update(game, .1)
+		if frame == 6:
+			assert(not audio.hook_arm or not audio.hook_arm.playing)
+		if frame == 12:
+			assert(audio.hook_arm.playing and not audio.hook_contact)
+		if frame == 20:
+			assert(audio.hook_contact.playing and audio.hook_contact.pitch_scale == 1.0)
+			audio.hook_contact.stop()
 		if not check_hydraulics(game.vehicle_model):
 			return
 		if job.elapsed <= job.ALIGN_TIME + job.ENGAGE_TIME + .00001:
@@ -84,6 +94,11 @@ func verify() -> void:
 	var contact_samples := 0
 	for frame in 28:
 		job.advance(game, .10001)
+		audio.update(game, .10001)
+		if frame == 27:
+			assert(not audio.hook_arm.playing and audio.hook_contact.playing)
+			assert(is_equal_approx(audio.hook_contact.pitch_scale, .82))
+			audio.hook_contact.stop()
 		if not check_hydraulics(game.vehicle_model) or not check_hook_contact(game.vehicle_model, job):
 			return
 		if job.elapsed < job.TOTAL_TIME - job.LOCK_TIME:
@@ -143,6 +158,14 @@ func verify() -> void:
 		return
 	for frame in 54:
 		job.advance(game, .10001)
+		audio.update(game, .10001)
+		if frame == 13:
+			assert(audio.hook_arm.playing and audio.hook_contact.playing)
+			audio.hook_contact.stop()
+		if frame == 46:
+			assert(audio.hook_contact.playing and is_equal_approx(audio.hook_contact.pitch_scale, .82))
+		if frame == 53:
+			assert(not audio.hook_arm.playing)
 		if not check_hydraulics(game.vehicle_model):
 			return
 		if job.elapsed >= job.ALIGN_TIME + job.LOCK_TIME:

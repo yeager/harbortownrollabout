@@ -9,6 +9,7 @@ func run() -> void:
 	game._on_vehicle_selected(game.CONTAINER_TRUCK)
 	await game._start_game()
 	game.set_process(false)
+	game.sound_on = true
 	var job = game.container_jobs
 	job.use(game)
 	var visitor := Node3D.new()
@@ -62,11 +63,16 @@ func run() -> void:
 				return
 		job.use(game)
 		job.advance(game, 2.4)
+		game.vehicle_audio._update_hooklift(game, true, .1)
+		assert(game.vehicle_audio.hook_arm.playing)
+		game.vehicle_audio.hook_contact.stop()
 		var pose: Transform3D = job.cargo.global_transform
 		var clock: float = job.elapsed
 		car.position = job.target() + Vector3.BACK * 11.5
 		car.show()
 		job.advance(game, job.TOTAL_TIME)
+		game.vehicle_audio._update_hooklift(game, true, .1)
+		assert(not game.vehicle_audio.hook_arm.playing and not game.vehicle_audio.hook_contact.playing)
 		if not job.moving() or clock != 2.4 or job.elapsed != clock or job.cargo.global_transform != pose or game.wallet != balance or job.instruction() != game.HookliftJobs.BLOCKED:
 			printerr("Occupied rear rollers must pause the lift without paying out")
 			game._finish_quit(false, 1)

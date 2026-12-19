@@ -167,6 +167,12 @@ func use(game) -> void:
 		stage = Stage.LOADING if stage == Stage.PICKUP else Stage.UNLOADING
 		game._release_mouse_pedals()
 
+func transfer_begins() -> float:
+	return ALIGN_TIME + (ENGAGE_TIME if stage == Stage.LOADING else LOCK_TIME)
+
+func transfer_ends() -> float:
+	return transfer_begins() + TRANSFER_TIME - LOCK_TIME
+
 func advance(game, delta: float) -> void:
 	if not moving():
 		return
@@ -174,6 +180,7 @@ func advance(game, delta: float) -> void:
 	waiting_for_clearance = not _area_clear(game)
 	if waiting_for_clearance:
 		return
+	var previous := elapsed
 	elapsed += delta
 	var loading := stage == Stage.LOADING
 	var truck: Node3D = game.ambulance
@@ -183,8 +190,15 @@ func advance(game, delta: float) -> void:
 		return
 	if cargo.get_parent() != truck:
 		cargo.reparent(truck)
-	var transfer_start := ALIGN_TIME + (ENGAGE_TIME if loading else LOCK_TIME)
-	var transfer_end := transfer_start + TRANSFER_TIME - LOCK_TIME
+	var transfer_start := transfer_begins()
+	var transfer_end := transfer_ends()
+	# Trigger each contact only when the mechanism crosses its event time.
+	var contact_time := transfer_start if loading else transfer_end
+	var lock_time := TOTAL_TIME if loading else transfer_start
+	if previous < contact_time and elapsed >= contact_time:
+		game.vehicle_audio.play_hook_contact(game, loading)
+	if previous < lock_time and elapsed >= lock_time:
+		game.vehicle_audio.play_hook_contact(game, not loading)
 	var progress := smoothstep(transfer_start, transfer_end, elapsed)
 	if not loading:
 		progress = 1.0 - progress

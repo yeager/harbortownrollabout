@@ -439,7 +439,7 @@ func update(city: Node3D, delta: float) -> void:
 	_update_bus_audio(city, driving and vehicle_id == city.BUS)
 	_update_aerial_lift(city, enabled, vehicle_id, delta)
 	_update_recovery_tool(city, enabled, vehicle_id, delta)
-	_update_hooklift(city, enabled and vehicle_id == city.HOOKLIFT_TRUCK, delta)
+	_update_hooklift(city, enabled and vehicle_id in [city.HOOKLIFT_TRUCK, city.CONTAINER_TRUCK], delta)
 	_update_concrete(city, enabled, delta)
 	_update_timber(city, enabled and vehicle_id == city.TIMBER_TRUCK, delta)
 	_update_tipper(city, enabled and vehicle_id in [city.TIPPER, city.DUMPER], delta)
@@ -963,22 +963,38 @@ func _update_recovery_tool(city: Node3D, enabled: bool, vehicle_id: int, delta: 
 	_set_road_contact_sound(recovery_tool, .78 if heavy else 1.04, -13.0 if winching else -16.0, delta)
 
 func _update_hooklift(city: Node3D, enabled: bool, delta: float) -> void:
-	if not enabled or not city.hooklift_jobs.working or city.hooklift_jobs.waiting_for_clearance:
+	var moving := false
+	var loaded := false
+	var lifting := false
+	if enabled and city.vehicle_index == city.CONTAINER_TRUCK:
+		var job = city.container_jobs
+		lifting = job.stage == job.Stage.LOADING
+		var start: float = job.transfer_begins()
+		var end: float = job.transfer_ends()
+		loaded = job.elapsed >= start and job.elapsed < end
+		# The arm extends before pickup and folds back after setting the load down.
+		var arm_start: float = job.ALIGN_TIME if lifting else start
+		var arm_end: float = end if lifting else job.TOTAL_TIME
+		moving = job.moving() and not job.waiting_for_clearance and job.elapsed >= arm_start and job.elapsed < arm_end
+	elif enabled:
+		moving = city.hooklift_jobs.working and not city.hooklift_jobs.waiting_for_clearance
+		if moving:
+			loaded = city.hooklift_jobs.hook_engaged()
+			lifting = city.hooklift_jobs.stage == 0
+	if not moving:
 		if is_instance_valid(hook_arm) and hook_arm.playing:
 			hook_arm.stop()
 		if not enabled and is_instance_valid(hook_contact) and hook_contact.playing:
 			hook_contact.stop()
 		return
-	var job = city.hooklift_jobs
 	if not is_instance_valid(hook_arm):
 		hook_arm = _make_road_contact_player(city, "Hook arm", "res://audio/excavator_hydraulics.wav")
 		hook_arm.bus = &"Engines"
-	var loaded: bool = job.hook_engaged()
-	var pitch_scale := .89 if job.stage == 0 else .76
+	var pitch_scale := .89 if lifting else .76
 	_set_road_contact_sound(hook_arm, pitch_scale if loaded else 1.1, -12.0 if loaded else -18.0, delta)
 
 func play_hook_contact(city: Node3D, pickup: bool) -> void:
-	if not city.sound_on or city.paused or city.vehicle_index != city.HOOKLIFT_TRUCK:
+	if not city.sound_on or city.paused or (city.vehicle_index != city.HOOKLIFT_TRUCK and city.vehicle_index != city.CONTAINER_TRUCK):
 		return
 	if not is_instance_valid(hook_contact):
 		hook_contact = AudioStreamPlayer.new()
