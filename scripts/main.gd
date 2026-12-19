@@ -814,6 +814,7 @@ var casualty_wheels: Array[Node3D] = []
 var lost_wheel: Node3D
 var bonnet_smoke := CPUParticles3D.new()
 var crash_smoke: CPUParticles3D
+var taxi_door := AudioStreamPlayer3D.new()
 var parcel_audio := AudioStreamPlayer.new()
 var bumper_impact := AudioStreamPlayer.new()
 var crash_tow_left := 0.0
@@ -5427,6 +5428,8 @@ func _help_at_target(ice_choice := -1) -> void:
 	if vehicle_index == TAXI:
 		if _at_target() and absf(speed)<.2:
 			taxi_leg += 1
+			taxi_door.stream = preload("res://audio/taxi_board.wav") if taxi_leg % 2 else preload("res://audio/taxi_leave.wav")
+			taxi_door.play()
 			if taxi_leg%2==0:
 				phone.record_delivery(phone.TAXI_RECEIPT, VEHICLE_NAMES_ALL[vehicle_index])
 				phone.receive(phone.TAXI_RECEIPT)
@@ -29975,6 +29978,11 @@ func _build_target_marker() -> void:
 	parcel_audio.bus = &"Traffic and radio"
 	parcel_audio.volume_db = -10.0
 	add_child(parcel_audio)
+	taxi_door.bus = &"Traffic and radio"
+	taxi_door.unit_size = 4.0
+	taxi_door.volume_db = -12.0
+	taxi_door.position = Vector3(-.419, 1.038, -1.08)
+	ambulance.add_child(taxi_door)
 	crash_smoke.emitting = false
 	workshop_wheel = _rig_wheels(workshop_car)[0]
 	wheel_rest = workshop_wheel.position
@@ -35039,6 +35047,7 @@ func _toggle_pause() -> void:
 		horn.stop()
 		footstep.stop()
 		bucket_jobs.contact.stop()
+		taxi_door.stop()
 		parcel_audio.stop()
 		bumper_impact.stop()
 		star_chime.stop()

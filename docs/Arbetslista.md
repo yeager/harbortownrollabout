@@ -62,6 +62,7 @@
 - [x] Tippbilens pump följer flakets hastighet genom lyft, vändning och sänkning. Grusrasslet följer utflödet även efter omladdning. tipper_delivery och articulated_dumper_gravel godkända i Godot NG.
 - [x] Sopkärlens lock ger ett syntetiskt plastklapper vid stängning. Position, paus och tre avfallstyper kontrollerade. bin_audio och refuse_route godkända i Godot NG.
 - [x] Sopbilens sista stopp spelar bakluckans slag samt papper och glas vid bilens bakände en gång. bin_audio och refuse_route godkända i Godot NG.
+- [x] Taxins passagerardörr och bälteslås hörs i baksätet vid hämtning och avlämning. Kontrollerat fem körningar, skolskjuts och återupptagen resa. taxi_dispatch och road_vehicle_exit godkända i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
