@@ -82,23 +82,42 @@ VOICES = {
     "bucket_truck": ((252, 319), (0.57, 0.3, 0.1, 0.03), 0.045, 0.47),
 }
 
+def tram_bell(t, tones, weights, attack, duration):
+    """Let the bell keep vibrating when the hammer strikes again."""
+    ringing = 0.0
+    for start in (0.0, .24):
+        age = t - start
+        if age <= 0:
+            continue
+        rise = .5 - .5 * math.cos(math.pi * min(age / attack, 1))
+        for mode, hz in enumerate(tones):
+            # Higher partials decay sooner than the body of the bell.
+            decay = math.exp(-(4.6 + 1.25 * mode) * age)
+            ringing += rise * decay * sum(
+                weight * math.sin(math.tau * hz * h * age)
+                for h, weight in enumerate(weights, 1))
+    release = .5 - .5 * math.cos(math.pi * min((duration - t) / .073, 1))
+    return release * ringing
+
+
 selected = sys.argv[1:] or VOICES
 for name in selected:
     tones, weights, attack, duration = VOICES[name]
     frames = bytearray()
     for i in range(round(RATE*duration)):
         t = i/RATE
-        envelope = min(1,t/attack,max(0,(duration-t)/.073))
-        if name=="scooter":
-            envelope *= math.exp(-7.0*t)
-        if name=="bicycle":
-            envelope *= math.exp(-4.8*t)
-        if name=="tram":
-            strike = t if t < .24 else t-.24
-            envelope *= min(1,strike/attack)*math.exp(-5.5*strike)
-        phase = t + .12/(math.tau*11)*(1-math.cos(math.tau*11*t)) if name=="vintage_car" else t
-        value = sum(weight*math.sin(math.tau*hz*(h+1)*phase)
-                    for hz in tones for h,weight in enumerate(weights))
+        if name == "tram":
+            value = tram_bell(t, tones, weights, attack, duration)
+            envelope = 1.0
+        else:
+            envelope = min(1,t/attack,max(0,(duration-t)/.073))
+            if name=="scooter":
+                envelope *= math.exp(-7.0*t)
+            if name=="bicycle":
+                envelope *= math.exp(-4.8*t)
+            phase = t + .12/(math.tau*11)*(1-math.cos(math.tau*11*t)) if name=="vintage_car" else t
+            value = sum(weight*math.sin(math.tau*hz*(h+1)*phase)
+                        for hz in tones for h,weight in enumerate(weights))
         frames.extend(struct.pack("<h",round(19000*envelope*value/len(tones))))
     with wave.open(str(AUDIO/f"horn_{name}.wav"),"wb") as out:
         out.setparams((1,2,RATE,0,"NONE",""))
