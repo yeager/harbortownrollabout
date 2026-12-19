@@ -124,6 +124,7 @@
 - [x] Vågskvalpet vid kajerna varierar med vinden över 7 dB. Pågående måsskrik dämpas med 11 dB i stängd bil och återgår utanför. quay_audio och weather_transition godkända i Godot NG.
 - [x] Fågelsång och syrsor följer väder och kupédämpning under pågående läten. Ljud utanför 30 m stoppas. tree_audio och quay_audio godkända i Godot NG.
 - [x] Lottens motor, propeller och tre kajsignaler följer respektive höravstånd och inomhusdämpning. Båda bryggorna, 32 och 80 m samt paus och återstart testade i ferry_passenger och special_vehicle_audio i Godot NG.
+- [x] Motorbåt och polisbåt har växelljud vid aktern för framdrift och backning. Oförändrad riktning, byte av båt och paus verifierade med special_vehicle_audio och boat_wakes i Godot NG.
 - [x] Harbor Fuel har ett fyra sekunder långt ljud för laddkontakt, relä och fläkt vid uttaget. charge_audio verifierade fel riktning, anslutning, paus, återstart, avbrott och slutfört uppdrag. vehicle_audio godkänt i Godot NG.
 - [x] Snöknarr och vått däcksus från närliggande trafik följer andelen hjul på plogad väg. vehicle_audio plogade ett hjul i taget och verifierade blandningen. snow_slide och weather_transition godkända i Godot NG.
 - [x] Däck på passerande motorfordon susar på våt väg inom 14 m. vehicle_audio verifierade hastighet, väta, snö, paus och stopp. street_puddles och rain_drive_mix godkända i Godot NG med topp −7,12 dBFS före begränsning i regntestet.
