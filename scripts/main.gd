@@ -15713,36 +15713,18 @@ func _furnish_fire_station(model: Node3D, steel: Color) -> void:
 			_make_box("Hanging hand tool", Vector3(.056,.30,.045), Vector3(tool_x,1.56+slot%2*.14,-6.38), silver, false, model)
 			_make_box("Tool handle", Vector3(.10,.115,.065), Vector3(tool_x,1.43+slot%2*.14,-6.36), Color("#633232"), false, model)
 		FireLocker.make_equipment_case(model,Vector3(x+.72,1.15,-5.92))
-	var gear := preload("res://environment/fire_gear.glb").instantiate()
-	var turnout := gear.find_child("Equipment rack turnout gear", true, false) as MeshInstance3D
-	turnout.owner = null
-	turnout.reparent(model, false)
-	gear.free()
-	turnout.rotation.y = PI * .5
-	turnout.position = Vector3(7.285, -.012, -5.03)
-	building_bounds.append(turnout.global_transform * turnout.get_aabb())
+	_install_fire_rack(model, preload("res://environment/fire_gear.glb"), 1.0)
+	_install_fire_rack(model, preload("res://environment/fire_hose.glb"), -1.0)
 
-	var hose_x := -7.30
-	var rack_z := -5.03
-	var rack := _make_box("Equipment rack hoses", Vector3(.62,2.23,2.72), Vector3(hose_x,1.12,rack_z), steel, false, model)
+func _install_fire_rack(model: Node3D, scene: PackedScene, side: float) -> void:
+	var source := scene.instantiate()
+	var rack := source.find_child("Equipment rack *", true, false) as MeshInstance3D
+	rack.owner = null
+	rack.reparent(model, false)
+	source.free()
+	rack.rotation.y = side * PI * .5
+	rack.position = Vector3(side * 7.285, -.012, -5.03)
 	building_bounds.append(rack.global_transform * rack.get_aabb())
-	for y in [.21,.83,1.46,2.22]:
-		_make_box("Rack shelf", Vector3(.82,.065,2.76), Vector3(hose_x,y,rack_z), silver, false, model)
-	for slot in 3:
-		var z := rack_z + (slot - 1) * .86
-		for y in [1.12,1.78]:
-			var hose := MeshInstance3D.new()
-			var coil := TorusMesh.new()
-			coil.inner_radius = .115
-			coil.outer_radius = .26
-			coil.rings = 16
-			coil.ring_segments = 8
-			hose.name = "Rolled fire hose"
-			hose.mesh = coil
-			hose.material_override = _material(Color("#d3b084"))
-			hose.position = Vector3(hose_x+.39,y,z)
-			hose.rotation.z = PI*.5
-			model.add_child(hose)
 
 func _build_trees() -> void:
 	for x in range(-40, 45, 8):

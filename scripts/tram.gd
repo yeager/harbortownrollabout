@@ -1603,13 +1603,15 @@ func _street_users(parked_bounds: Array[AABB]) -> Array[AABB]:
 		var ext: Vector2 = world._player_extent()
 		users.append(AABB(world.ambulance.position-Vector3(ext.x,.2,ext.y),Vector3(ext.x*2,3,ext.y*2)))
 	users.append_array(parked_bounds)
+	for actor: Node3D in world._mission_pedestrians():
+		_append_pedestrian(users, actor)
 	for person in world.walker_data:
-		var actor: Node3D = person.actor
-		if not actor.is_visible_in_tree():
-			continue
-		var point := actor.position
-		users.append(AABB(point-Vector3(.32,.2,.32),Vector3(.64,2,.64)))
+		_append_pedestrian(users, person.actor)
 	return users
+
+func _append_pedestrian(users: Array[AABB], actor: Node3D) -> void:
+	if actor.is_visible_in_tree():
+		users.append(AABB(actor.global_position - Vector3(.32, .2, .32), Vector3(.64, 2, .64)))
 
 func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[AABB],
 		users_include_player_and_parking := false) -> Array[AABB]:
@@ -1697,19 +1699,42 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		next.origin += next.basis.x * yield_offset
 		var half_length := float(car.length)
 		var half_width := float(car.width)
-		var sweep := next * AABB(Vector3(-half_width - .04, -.3, -half_length - .5),
+		var body_box := AABB(Vector3(-half_width - .04, -.3, -half_length - .5),
 			Vector3(2.0 * half_width + .08, 3.1, 2.0 * half_length + .5))
 		var blocked := false
-		for body in sweep_obstacles:
-			if sweep.intersects(body):
-				blocked = true
+		# Follow the lane through a long frame. Keep the last clear sample
+		# so a slow machine can still approach an obstacle.
+		var samples := 0 if step == 0 and actor.transform == next else maxi(1, ceili(step / .5))
+		var safe_offset := float(car.offset)
+		var safe_pose: Transform3D = actor.transform
+		for i in range(1, samples + 1):
+			var at := next_offset if i == samples else float(car.offset) + travel * step * i / samples
+			var pose := next
+			if i != samples:
+				pose = _carriageway_pose(at, travel)
+				pose.origin += pose.basis.x * yield_offset
+			var sweep := pose * body_box
+			for body in sweep_obstacles:
+				if not sweep.intersects(body):
+					continue
+				# The world axes alone overestimate the corners of a turning car.
+				# Check the two car axes as well, keeping the forward margin.
+				if body_box.intersects(pose.affine_inverse() * body):
+					blocked = true
+					break
+			if blocked:
 				break
+			safe_offset = at
+			safe_pose = pose
 		if car.brake_lens:
 			var braking := blocked or permitted < .01 or float(car.speed) < previous_speed - .0001
 			world._set_rear_lights(car.brake_lens,braking)
 		if blocked:
 			car.speed = 0
-			continue
+			if safe_offset == float(car.offset):
+				continue
+			next_offset = safe_offset
+			next = safe_pose
 		world._roll_wheels(car.wheels, actor.position.distance_to(next.origin), -actor.global_basis.z)
 		if actor.transform != next:
 			actor.transform = next

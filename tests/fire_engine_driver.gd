@@ -418,15 +418,19 @@ func check_driver() -> void:
 		quit(1)
 		return
 	print("Ladder truck straight exit: ", side_clearance, " m side, ", overhead_clearance, " m overhead.")
-	var turnout := station.get_node("Equipment rack turnout gear") as MeshInstance3D
-	var gear_box: AABB = (world_to_station * turnout.global_transform) * turnout.get_aabb()
 	var bay_floor := station.get_node("Garage concrete floor") as MeshInstance3D
 	var floor_box: AABB = (world_to_station * bay_floor.global_transform) * bay_floor.get_aabb()
-	if absf(gear_box.position.y - floor_box.end.y) > .001 or gear_box.position.x < 6.989 \
-			or gear_box.end.x > 7.581 or absf(gear_box.size.z - 2.72) > .001:
-		printerr("The turnout rack must sit on the floor between the aisle and side wall")
-		quit(1)
-		return
+	for side in [-1, 1]:
+		var rack_name := "Equipment rack hoses" if side < 0 else "Equipment rack turnout gear"
+		var rack := station.get_node(rack_name) as MeshInstance3D
+		var rack_box: AABB = (world_to_station * rack.global_transform) * rack.get_aabb()
+		if absf(rack_box.position.y - floor_box.end.y) > .001 \
+				or absf(rack_box.get_center().x - side * 7.285) > .001 \
+				or absf(rack_box.get_center().z + 5.03) > .001 \
+				or rack_box.size.distance_to(Vector3(.59, 2.23, 2.72)) > .001:
+			printerr(rack_name, " must sit on the floor between the aisle and side wall")
+			quit(1)
+			return
 	var fixture_counts := {"Workshop bench": 2, "Equipment cabinet": 3, "Equipment rack": 2}
 	for fixture_name in fixture_counts:
 		var fixtures := station.find_children(fixture_name + "*", "MeshInstance3D", false, false)
