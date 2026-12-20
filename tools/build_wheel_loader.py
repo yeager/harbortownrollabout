@@ -8,8 +8,15 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+from bob_assembly import import_assembly
 
 v.clear_scene()
+# Bob 0.1.5 assembles the right ladder in vehicle coordinates before the chassis.
+ladder = import_assembly("loader_ladder.pipe", "Front", 12,
+                         {name: 6 for name in ("Low", "Mid", "High", "Landing")})
+ladder.name = "Boarding ladder right"
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+bpy.ops.object.select_all(action="DESELECT")
 bpy.context.preferences.filepaths.save_version = 0
 yellow = v.material("Volvo construction yellow", (.99, .56, .012), .22, .31)
 charcoal = v.material("Cast charcoal steel", (.067, .08, .081), .6, .36)
@@ -153,12 +160,21 @@ for side in (-1,1):
     for point, frame in ((foot,rear),(head,front)):
         pin("Steering clevis pin",point,.067,.151,steel,frame,False)
         box("Steering clevis mount",point,(.18,.172,.13),yellow,frame,.023)
-    for step in range(3):
-        box("Cab access tread",(side*(.85+.07*(2-step)),.25,.58+.27*step),
-            (.30,.59,.075),charcoal,rear,.012)
     tube("Boarding handrail",[(side*.98,.63,1.16),(side*.99,.68,2.04),
          (side*.92,.72,2.16),(side*.69,.72,2.16)],.026,yellow,rear)
 
+
+# Reuse chassis finishes and bake the reflection so both sides have positive scale.
+for slot in ladder.material_slots:
+    slot.material = yellow if slot.material.name == "Ladder enamel" else charcoal
+v.attach(ladder, rear)
+left = ladder.copy()
+left.name = "Boarding ladder left"
+left.data = ladder.data.copy()
+bpy.context.collection.objects.link(left)
+for vertex in left.data.vertices:
+    vertex.co.x *= -1
+left.data.flip_normals()
 
 # Single tire carcass with a ring of opposing chevron bars. The lugs share one mesh per wheel.
 def wheel(x,y,frame,label):

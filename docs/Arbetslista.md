@@ -1700,6 +1700,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Volva HT-16 fick Volvas V-emblem på motvikten och nytt namn i fordonsgalleriet. Emblemet granskades i Godot. Fordonsprovet, grävarens sparprov och språkkontrollen passerade.
 - [ ] [`wheel_loader.glb`](../vehicles/wheel_loader.glb)
   - Volva L91 fick V-emblem på kylargallret, upphöjda modellskyltar på sidorna och nytt namn i fordonsgalleriet. Bakemblemet och den högra modellskylten granskades i Godot. Fordonsprovet och språkkontrollen passerade.
+  - Volva L91 har fått fyra genombrutna hyttsteg med bärande sidostycken, gula framkanter och ledstångsfästen på båda sidor. Granskat i Godot NG från båda sidor och på spelavstånd. Grus-, betongstations- och byggplatsproven passerade. [Modellgranskning och referens](test-reviews/l91-boarding-20261220.md).
 - [ ] [`police_suv.glb`](../vehicles/police_suv.glb)
   - Volva HT-6 har samma V-emblem som Volva 241, egen märkning på bakluckan och nytt namn i fordonsgalleriet. Exteriördetaljerna granskades i Godot. Fordonsprovet, utryckningsprovet och språkkontrollen passerade.
 
