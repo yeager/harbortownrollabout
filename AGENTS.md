@@ -10,7 +10,7 @@ Use the pinned Godot NG fork based on Godot 4.8 stable from `yeager/godot-ng` (`
 
 Use the existing language catalogs for player-facing text. Follow [the localization guide](l10n/README.md) and run `sh tools/check_localizations.sh` after changing translations.
 
-To verify a change, run the relevant scenario from the project root, for example `godot-4.8 --headless --script res://tests/weather_transition.gd`. Give tests a fresh `XDG_DATA_HOME` under the local cache so they cannot overwrite a player's saved game. Check visual changes in the running game.
+To verify a change, run the relevant scenario from the project root, for example `godot-4.8 --headless --script res://tests/weather_transition.gd`. Set `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, and `XDG_CACHE_HOME` to fresh, absolute paths under the local cache; Godot may ignore relative paths and write to the player's normal profile. Check visual changes in the running game.
 
 ## Before publishing
 
