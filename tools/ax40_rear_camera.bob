@@ -1,0 +1,2 @@
+# Rounded rear camera housing; the lens and mount are separate Blender parts.
+housing = box(.17, .13, .12) | bevel(vertical, .014, 2)

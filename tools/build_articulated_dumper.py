@@ -542,6 +542,11 @@ def bed(parent,p):
     root=empty('Tip_body_pivot',TIP_HINGE,parent)
     root['rig_role']='tip'
     slab('Load_bed_floor',[(-1.25,1.28,1.80),(1.25,1.28,1.80),(1.40,REAR_END,2.434),(-1.40,REAR_END,2.434)],.014,p['paint'],root,.002)
+    # Optional rear-view camera stays with the tipping body below the rear rim.
+    box('Rear_camera_mount',(0,REAR_END-.055,2.540),(.18,.16,.10),p['steel'],root,.008)
+    camera_vertices,camera_faces=bob_solid('ax40_rear_camera.bob')
+    mesh('Rear_camera_housing',[v+Vector((0,REAR_END+.045,2.555)) for v in camera_vertices],camera_faces,p['polymer'],root)
+    cylinder('Rear_camera_lens',(0,REAR_END+.102,2.555),(0,REAR_END+.125,2.555),.040,p['glass'],root,12)
     for side in [-1,1]:
         ruled_body_plate(side,root,p['paint'])
         cylinder('Upper_body_rolled_edge',(side*1.62,1.039,3.458),(side*1.662,REAR_END,3.142),.055,p['paint'],root,16)

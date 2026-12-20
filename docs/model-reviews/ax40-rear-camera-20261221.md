@@ -1,0 +1,9 @@
+# AX40 rear camera · 21 December 2026
+
+[Volvo CE's A40J product page](https://www.volvoce.com/latin-america/en-us/products/articulated-haulers/a40j/) describes optional front and rear cameras. A [2025 A40J equipment listing](https://www.volvousedce.com/inventory/?%2Flisting%2Ffor-sale%2F251657749%2F2025-volvo-a40j-off-highway-trucks%3Fdgn=Volvo&settingscrmid=391276) independently lists a rear vision system. The model adds a small camera mount, dark housing and glass lens below the rear body lip. The exact mounting position and dimensions are estimates because these sources do not show a close mounting view. The camera is decorative; it does not add a live rear-view display.
+
+The three parts move with the tipping body. [Bob](https://github.com/Bndrwe/bob) 0.1.5 built the rounded housing as one watertight solid; Blender 5.3.1 assembled it with the mount and lens and rebuilt the editable source and GLB from the isolated exact-main generator. Source and reimport QA passed with no errors and 419/159 warnings, mostly existing planar faces, stacked UVs and assembly contacts. Two builds produced byte-identical GLBs. The GLB increases from 48,324 to 48,520 triangles (+196), from 72 to 74 mesh objects, and by 18.2 KB. Model-wide fidelity and frame-rate effects remain unverified.
+
+Pinned Godot NG `a1e61e917` imported the isolated GLB and rebaked 253 compound collision proxies (250 before). The 6,370-pose rig, collision model, compound collision, seating, playable and tipping scenarios passed with fresh data/config/cache profiles. A graphical X11 playable run passed and captured 12 views. The close rear view shows a seated housing and lens; a full rear view shows that the camera is small at ordinary distance. Windows and frame-rate effects remain unverified.
+
+![AX40 rear camera close view in pinned Godot NG](../verification/ax40-rear-camera-20261221.png)
