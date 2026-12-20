@@ -8,7 +8,9 @@ import argparse
 import json
 import math
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import bpy
 import bmesh
 from mathutils import Vector, Matrix
@@ -266,6 +268,17 @@ def cooling_fan(side,parent,p):
     slab('Cooling_divider',[(side*1.36,y,z) for y,z in divider],.023,p['polymer'],parent,.004)
 
 
+def access_tread():
+    """Read the single local-space solid from Bob 0.1.5 (plain OBJ indices)."""
+    with tempfile.TemporaryDirectory() as folder:
+        target = Path(folder) / 'step.obj'
+        subprocess.run(['bob', 'eval', '--out', target, ROOT / 'tools/ax40_step.bob'], check=True)
+        rows = [line.split() for line in target.read_text().splitlines() if line.strip()]
+    verts = [Vector(tuple(map(float, row[1:]))) for row in rows if row[0] == 'v']
+    faces = [tuple(int(i)-1 for i in row[1:]) for row in rows if row[0] == 'f']
+    return verts, faces
+
+
 def cab(parent,p):
     box('Cab_floor',(0,-1.48,1.99),(2.12,2.10,.10),p['polymer'],parent,.020)
     box('Rear_cab_lower_wall',(0,-.43,2.48),(2.10,.10,.88),p['paint'],parent,.025)
@@ -382,10 +395,12 @@ def cab(parent,p):
         slab('Hanging_pedal',[(x-.06,-1.99,2.24),(x+.06,-1.99,2.24),(x+.06,-2.075,2.40),(x-.06,-2.075,2.40)],.018,p['rubber'],controls,.002)
         cylinder('Pedal_arm',(x,-2.18,2.51),(x,-2.075,2.39),.018,p['steel'],controls,12)
     parent=exterior
+    tread,faces=access_tread()
     for side in [-1,1]:
         for step in range(4):
             z=.66+step*.39;y=.04-step*.055
-            box('Access_step',(side*1.21,y,z),(.39,.30,.055),p['steel'],parent,.014)
+            offset=Vector((side*1.21,y,z))
+            mesh('Access_step',[v+offset for v in tread],faces,p['paint'],parent)
         for x in [side*1.10,side*1.34]:cylinder('Ladder_stringer',(x,.05,.60),(x,-.20,2.04),.025,p['steel'],parent)
         box('Door_access_platform',(side*1.20,-.35,2.005),(.40,.70,.065),p['steel'],parent,.012)
         # Return the outboard handrail to the platform beside the ladder.

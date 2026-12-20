@@ -1,0 +1,5 @@
+# AX40 access tread, metres. Solid central web and two stringer lands.
+_inner = box(.086,.073,.080,at=(-.055,-.095,0)) | array(2,(.11,0,0)) | array(3,(0,.095,0))
+_outer = box(.038,.073,.080,at=(-.154,-.095,0)) | array(2,(.308,0,0)) | array(3,(0,.095,0))
+_teeth = box(.025,.018,.018,at=(-.150,.144,.029)) | array(7,(.050,0,0))
+step = box(.39,.30,.055) | bevel(vertical,.022,2) | cut(_inner) | cut(_outer) | cut(_teeth)
