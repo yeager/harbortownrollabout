@@ -182,6 +182,19 @@ func verify() -> void:
 		fail("Walk access must reach the intake and stop at the hospital ward")
 		return
 	var hospital: Node3D = entrance_walk.get_parent()
+	var shutter := hospital.find_child("Raised ambulance shutter", true, false) as MeshInstance3D
+	var roof := hospital.find_child("Ambulance intake roof", true, false) as MeshInstance3D
+	var shutter_box := shutter.global_transform * shutter.get_aabb()
+	var roof_box := roof.global_transform * roof.get_aabb()
+	assert(absf(shutter_box.position.y - apron_bounds.end.y) < .001)
+	assert(shutter_box.end.y >= roof_box.position.y and shutter_box.end.y < roof_box.end.y)
+	var lights := hospital.find_children("Intake luminaire housing*", "MeshInstance3D", false, false)
+	assert(lights.size() == 4)
+	for light: MeshInstance3D in lights:
+		assert((light.global_transform * light.get_aabb()).end.z < shutter_box.position.z)
+	for vertex in shutter.mesh.get_faces():
+		var local := hospital.to_local(shutter.to_global(vertex))
+		assert(absf(local.x) > 3.8 or local.y > 3.89, "Keep the ambulance opening clear")
 	var doors := hospital.find_child("Closed inner transfer doors", true, false) as MeshInstance3D
 	var signboard := hospital.get_node("Patient handover signboard") as MeshInstance3D
 	var stop_mark := hospital.get_node("Ambulance stop marking") as MeshInstance3D

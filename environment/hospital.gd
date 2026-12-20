@@ -524,8 +524,8 @@ func _build_intake(world: Node3D) -> void:
 		var line_end := drain_z - .09
 		world._make_box("Ambulance bay lane line left" if side < 0 else "Ambulance bay lane line right", Vector3(lane_line_width, .008, line_end - stop_line_z),
 			Vector3(side * lane_line_x, -.013, (stop_line_z + line_end) * .5), Color("#e8bc43"), false, self)
-		for z in [2.05, 5.55]:
-			world._make_box("Intake luminaire housing", Vector3(1.26, .08, .23),
+		for z in [.74, 1.91]:
+			world._make_box("Intake luminaire housing %s %s" % [side, z], Vector3(1.26, .08, .23),
 				Vector3(side * 2.1, 4.065, z), METAL, false, self)
 			var diffuser: MeshInstance3D = world._make_box("Intake luminaire diffuser", Vector3(1.16, .025, .15),
 				Vector3(side * 2.1, 4.017, z), Color("#f4e5bd"), false, self)
@@ -575,28 +575,7 @@ func _build_intake(world: Node3D) -> void:
 		var upright: MeshInstance3D = world._make_box("Intake cross upright", Vector3(.13, .18, .055),
 			cross_center + Vector3.UP * side * .155, Color.WHITE, false, self)
 		upright.material_override = cross_finish
-	for section in 5:
-		world._make_box("Raised door section", Vector3(7.98, .08, .206),
-			Vector3(0, 3.99, 5.82 + section * .218), Color("#a5acab"), false, self)
-	var hinges: Array[Transform3D] = []
-	for joint in 4:
-		for hinge_x in [-3.70, -1.23, 1.23, 3.70]:
-			hinges.append(Transform3D(Basis.IDENTITY, Vector3(hinge_x, 3.941, 5.929 + joint * .218)))
-	_box_batch("Raised door hinge plates", Vector3(.082, .024, .135), Vector3.ZERO,
-		world._material(Color("#5e696a"), .48), hinges)
-	world._make_box("Door bottom seal", Vector3(8, .042, .065),
-		Vector3(0, 3.938, 6.72), METAL, false, self)
-	for side in [-1.0, 1.0]:
-		world._make_box("Door vertical guide", Vector3(.074, 3.68, .10),
-			Vector3(side * 4.035, 1.89, 6.66), METAL, false, self)
-		world._make_box("Door overhead guide", Vector3(.083, .085, 1.495),
-			Vector3(side * 4.035, 3.98, 5.6625), METAL, false, self)
-		var bend_center := Vector3(side * 4.035, 3.73, 6.41)
-		for segment in 6:
-			var angle := (segment + .5) * PI / 12.0
-			var bend: MeshInstance3D = world._make_box("Door guide bend", Vector3(.078, .078, .072),
-				bend_center + Vector3(0, sin(angle), cos(angle)) * .25, METAL, false, self)
-			bend.rotation.x = PI * .5 - angle
+	add_child(preload("res://environment/hospital_shutter.glb").instantiate())
 	world._make_box("Ambulance stop marking", Vector3(2.0 * lane_line_x - lane_line_width, .008, .27),
 		Vector3(0, -.013, stop_line_z), Color("#e8bc43"), false, self)
 	var doors := preload("res://environment/hospital_transfer.glb").instantiate() as Node3D
@@ -607,7 +586,7 @@ func _build_intake(world: Node3D) -> void:
 	var transfer_label: Label3D = world._station_sign("Patient handover", Vector3(0, 0, .091),
 		.0045, Color("#fff6e5"), 0, transfer_sign)
 	world._size_world_sign(transfer_label, 2.02)
-	for z in [2.05, 5.55]:
+	for z in [.74, 1.91]:
 		var light := OmniLight3D.new()
 		light.position = Vector3(0, 3.76, z)
 		light.light_color = Color("#ffe7bf")
