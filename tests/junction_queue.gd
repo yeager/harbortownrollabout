@@ -57,6 +57,8 @@ func check() -> void:
 	var queue: Dictionary = game.traffic_data[0]
 	var start := Vector3(-27, -.02, 2.35)
 	for changes_to_red in [false, true]:
+		# Exercise the optional strict-stop setting when the outlet clears on red.
+		game.allow_red_lights = not changes_to_red
 		game.street_signals.phase = 0
 		blocker.position.x = 18.5
 		game.ambulance.position = start
@@ -89,6 +91,7 @@ func check() -> void:
 		if game.ambulance.position.x <= line:
 			fail("Player did not proceed when the exit opened: %s, speed %s" % [game.ambulance.position, game.speed])
 			return
+	game.allow_red_lights = true
 
 	game.ambulance.hide()
 	blocker.position.x = 18.5

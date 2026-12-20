@@ -1,0 +1,5 @@
+# Junction queue red-light setting — 2026-12-20
+
+After the fresh-profile default changed to warning-only red-light driving with collisions enabled, `tests/junction_queue.gd` still expected the player to stop on red when a blocked junction outlet cleared. An exact committed-main archive with pinned Godot NG `a1e61e917` reproduced that failure: `Player entered on red when the outlet cleared`. The behavior was the requested default, not a junction collision regression.
+
+The test now selects the optional strict-stop setting only for its red-outlet branch, then restores the warning-only default. The unblocked-green and remaining queue cases are unchanged. The full scenario passed on the isolated archive and again on the active game with pinned Godot NG: blocked outlet, ambient traffic, responding vehicles, trams, tow-truck backing, depot queue and unsignalized approaches all completed. The runtime default and collision behavior were not changed. Isolated baseline/patched logs are under `~/.cache/junction-red-test-20261220/`.
