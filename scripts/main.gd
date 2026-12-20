@@ -22607,7 +22607,7 @@ func _update_birthday_delivery(delta: float) -> void:
 		if cake_lid.rotation.x < 1.95:
 			cake_lid.rotation.x = move_toward(cake_lid.rotation.x,1.95,delta*1.6)
 			var gait: Gait = birthday_host.get_meta("gait")
-			gait.reach_with_hand(1,cake_lid.to_global(Vector3(.17,0,-.45)))
+			gait.reach_with_hand(1,cake_lid.to_global(Vector3(.17,.08,-.45)))
 			if cake_lid.rotation.x >= 1.95: _animate_steps(birthday_host,0,0)
 		return
 	if not walker.visible or ferry_passenger or tram_mode != 0: return
