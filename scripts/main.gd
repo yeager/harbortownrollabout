@@ -37346,7 +37346,7 @@ func _refresh_ui() -> void:
 	keyboard_hint_grid.visible = show_key_grid
 	if show_key_grid:
 		var viewport_width: float = get_viewport().get_visible_rect().size.x
-		var column_count := 2 if viewport_width < 720.0 else 3 if large_text or viewport_width < 1200.0 else 4
+		var column_count := 2 if viewport_width < 720.0 else 3
 		var cell_width := 214 if large_text else 190
 		var panel_width := column_count * cell_width + (column_count - 1) * 6 + 20
 		keyboard_hint_grid.set_hints(_driving_key_entries(), large_text, column_count)
