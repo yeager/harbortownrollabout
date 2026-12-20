@@ -3344,3 +3344,30 @@ msgstr "Eker & Lek"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Gasa"
+
+msgid "Steer"
+msgstr "Styr"
+
+msgid "Brake / reverse"
+msgstr "Bromsa / backa"
+
+msgid "Get out"
+msgstr "Kliv ur"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Help"
+msgstr "Hjälp"
+
+msgid "Recover"
+msgstr "Återställ"
+
+msgid "Look around"
+msgstr "Se dig om"
+
+msgid "Mouse steer"
+msgstr "Musstyrning"

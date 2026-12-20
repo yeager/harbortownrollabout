@@ -3414,3 +3414,30 @@ msgstr "Eike & Moro"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Gass"
+
+msgid "Steer"
+msgstr "Styr"
+
+msgid "Brake / reverse"
+msgstr "Brems / rygg"
+
+msgid "Get out"
+msgstr "Gå ut"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Help"
+msgstr "Hjelp"
+
+msgid "Recover"
+msgstr "Tilbakestill"
+
+msgid "Look around"
+msgstr "Se deg rundt"
+
+msgid "Mouse steer"
+msgstr "Musestyring"

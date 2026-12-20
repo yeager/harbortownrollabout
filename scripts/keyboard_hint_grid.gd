@@ -1,0 +1,52 @@
+extends GridContainer
+## Compact keyboard shortcuts shown at the bottom of the driving view.
+
+var _signature := ""
+
+
+func set_hints(entries: Array, large_text: bool, column_count: int) -> void:
+	var signature := JSON.stringify(entries) + str(large_text) + str(column_count)
+	if signature == _signature:
+		return
+	_signature = signature
+	columns = column_count
+	add_theme_constant_override("h_separation", 6)
+	add_theme_constant_override("v_separation", 4)
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	for entry: Dictionary in entries:
+		var cell := HBoxContainer.new()
+		cell.custom_minimum_size = Vector2(214 if large_text else 190, 36 if large_text else 29)
+		cell.add_theme_constant_override("separation", 3)
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(cell)
+		for key: String in entry["keys"]:
+			var cap := PanelContainer.new()
+			cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color("#293c47")
+			style.border_color = Color("#8ab8c5")
+			style.set_border_width_all(1)
+			style.set_corner_radius_all(4)
+			style.content_margin_left = 3
+			style.content_margin_right = 3
+			style.content_margin_top = 1
+			style.content_margin_bottom = 1
+			cap.add_theme_stylebox_override("panel", style)
+			cap.custom_minimum_size.x = 18
+			var glyph := Label.new()
+			glyph.text = key
+			glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			glyph.add_theme_font_size_override("font_size", 15 if large_text else 12)
+			glyph.add_theme_color_override("font_color", Color("#ecf9fa"))
+			cap.add_child(glyph)
+			cell.add_child(cap)
+		var action := Label.new()
+		action.text = entry["action"]
+		action.add_theme_font_size_override("font_size", 17 if large_text else 13)
+		action.add_theme_color_override("font_color", Color("#f5f1df"))
+		action.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		action.clip_text = true
+		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(action)

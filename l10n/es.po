@@ -3421,3 +3421,30 @@ msgstr "Pedal y risas"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Acelerar"
+
+msgid "Steer"
+msgstr "Girar"
+
+msgid "Brake / reverse"
+msgstr "Frenar / atrás"
+
+msgid "Get out"
+msgstr "Salir"
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Recover"
+msgstr "Recuperar"
+
+msgid "Look around"
+msgstr "Mirar alrededor"
+
+msgid "Mouse steer"
+msgstr "Girar con ratón"

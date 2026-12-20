@@ -3343,3 +3343,30 @@ msgstr ""
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr ""
+
+msgid "Accelerate"
+msgstr ""
+
+msgid "Steer"
+msgstr ""
+
+msgid "Brake / reverse"
+msgstr ""
+
+msgid "Get out"
+msgstr ""
+
+msgid "Camera"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Recover"
+msgstr ""
+
+msgid "Look around"
+msgstr ""
+
+msgid "Mouse steer"
+msgstr ""

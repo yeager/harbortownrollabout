@@ -3429,3 +3429,30 @@ msgstr "Rayon de sourire"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Accélérer"
+
+msgid "Steer"
+msgstr "Tourner"
+
+msgid "Brake / reverse"
+msgstr "Freiner / reculer"
+
+msgid "Get out"
+msgstr "Sortir"
+
+msgid "Camera"
+msgstr "Caméra"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Recover"
+msgstr "Rétablir"
+
+msgid "Look around"
+msgstr "Regarder autour"
+
+msgid "Mouse steer"
+msgstr "Diriger à la souris"

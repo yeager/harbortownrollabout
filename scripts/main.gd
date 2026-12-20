@@ -288,6 +288,7 @@ var active_gamepad := -1
 
 var radio_keys: Array[int] = [KEY_J, KEY_N]
 var driving_hints := Label.new()
+var keyboard_hint_grid := preload("res://scripts/keyboard_hint_grid.gd").new()
 var driving_footer_margin := MarginContainer.new()
 var large_text := false
 var extra_reading_time := false
@@ -19363,6 +19364,26 @@ func _movement_hint(text: String) -> String:
 		keys["help"] = "✓"
 	return text.format(keys)
 
+func _driving_key_entries() -> Array:
+	var up := "8" if number_movement else "W"
+	var left := "4" if number_movement else "A"
+	var down := "5" if number_movement else "S"
+	var right := "6" if number_movement else "D"
+	return [
+		{"keys": [up, "↑"], "action": tr("Accelerate")},
+		{"keys": [left, right, "←", "→"], "action": tr("Steer")},
+		{"keys": [down, "↓"], "action": tr("Brake / reverse")},
+		{"keys": ["F", "F3"] if seat_f3 else ["F"], "action": tr("Get out")},
+		{"keys": ["P", "F7"] if pause_f7 else ["P"], "action": tr("Pause")},
+		{"keys": ["9", "3"] if number_camera else ["PgUp", "PgDn"], "action": tr("Camera")},
+		{"keys": [tr("Space"), tr("Insert")] if insert_help else [tr("Space")], "action": tr("Help")},
+		{"keys": [OS.get_keycode_string(recovery_key)], "action": tr("Recover")},
+		{"keys": [OS.get_keycode_string(look_key), "↔"], "action": tr("Look around")},
+		{"keys": ["LMB"], "action": tr("Gas")},
+		{"keys": ["RMB"], "action": tr("Brake")},
+		{"keys": ["LMB", "↔"], "action": tr("Mouse steer")},
+	]
+
 func _boat_steering_hint() -> String:
 	if _shows_controller_hints():
 		return _gamepad_control_hint()
@@ -32126,6 +32147,11 @@ func _build_ui() -> void:
 	help.add_theme_color_override("font_color", Color("#f5f1df"))
 	help.add_theme_color_override("font_shadow_color", Color(0,0,0,0.8))
 	footer.add_child(help)
+	keyboard_hint_grid.name = "KeyboardHintGrid"
+	keyboard_hint_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	keyboard_hint_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keyboard_hint_grid.hide()
+	footer.add_child(keyboard_hint_grid)
 	ui.add_child(driving_controls)
 	driving_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shops.build_menu(ui)
@@ -37314,6 +37340,28 @@ func _refresh_ui() -> void:
 	elif tram_mode == 0 and not ferry_passenger and operating_excavator:
 		hints.text += "\n" + tr("Hold the left or right mouse button and move the mouse sideways to steer.")
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
+	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
+		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \
+		and not harvest_landmark.driving and not ferry_passenger
+	keyboard_hint_grid.visible = show_key_grid
+	if show_key_grid:
+		var viewport_width: float = get_viewport().get_visible_rect().size.x
+		var column_count := 2 if viewport_width < 720.0 else 3 if large_text or viewport_width < 1200.0 else 4
+		var cell_width := 214 if large_text else 190
+		var panel_width := column_count * cell_width + (column_count - 1) * 6 + 20
+		keyboard_hint_grid.set_hints(_driving_key_entries(), large_text, column_count)
+		hints.hide()
+		driving_footer_margin.add_theme_constant_override("margin_left", 0)
+		driving_footer_margin.add_theme_constant_override("margin_right", 0)
+		driving_footer_margin.anchor_left = 0.0
+		driving_footer_margin.anchor_right = 0.0
+		driving_footer_margin.offset_left = roundf((viewport_width - panel_width) * 0.5)
+		driving_footer_margin.offset_right = driving_footer_margin.offset_left + panel_width
+	else:
+		driving_footer_margin.anchor_left = 0.0
+		driving_footer_margin.anchor_right = 1.0
+		driving_footer_margin.offset_left = 0
+		driving_footer_margin.offset_right = 0
 	if show_overlay:
 		_release_mouse_pedals()
 	if show_overlay: turn_preview.hide()
@@ -38124,7 +38172,7 @@ func _refresh_status() -> void:
 	if status_label.text != status_text:
 		status_label.text = status_text
 	status_label.visible = mode == "playing" and not status_text.is_empty()
-	driving_footer_margin.visible = status_label.visible or arrival_progress.visible or (driving_hints.visible and (_shows_controller_hints() or opening_driving_hint_seconds > 0 or warehouse_help))
+	driving_footer_margin.visible = status_label.visible or arrival_progress.visible or keyboard_hint_grid.visible or (driving_hints.visible and (_shows_controller_hints() or opening_driving_hint_seconds > 0 or warehouse_help))
 
 func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node3D = self) -> MeshInstance3D:
 	var surface := _make_box(label, size, pos, color, collision, parent)

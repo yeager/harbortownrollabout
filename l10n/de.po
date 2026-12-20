@@ -3431,3 +3431,30 @@ msgstr "Speiche & Spaß"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Beschleunigen"
+
+msgid "Steer"
+msgstr "Lenken"
+
+msgid "Brake / reverse"
+msgstr "Bremsen / zurück"
+
+msgid "Get out"
+msgstr "Aussteigen"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Help"
+msgstr "Hilfe"
+
+msgid "Recover"
+msgstr "Zurücksetzen"
+
+msgid "Look around"
+msgstr "Umsehen"
+
+msgid "Mouse steer"
+msgstr "Mauslenkung"

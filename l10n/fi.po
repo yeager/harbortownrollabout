@@ -3410,3 +3410,30 @@ msgstr "Pinna & Pilke"
 #. Fictional vehicle model designation.
 msgid "Volva AX40"
 msgstr "Volva AX40"
+
+msgid "Accelerate"
+msgstr "Kiihdytä"
+
+msgid "Steer"
+msgstr "Ohjaa"
+
+msgid "Brake / reverse"
+msgstr "Jarruta / peruuta"
+
+msgid "Get out"
+msgstr "Nouse ulos"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Help"
+msgstr "Ohje"
+
+msgid "Recover"
+msgstr "Palauta"
+
+msgid "Look around"
+msgstr "Katso ympärillesi"
+
+msgid "Mouse steer"
+msgstr "Ohjaa hiirellä"
