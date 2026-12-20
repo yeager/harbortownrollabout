@@ -48,6 +48,17 @@ func check_prices() -> void:
 			quit(1)
 			return
 	var wash: Vector3 = game.wash_center
+	assert(game.wash_jets.size() == 6)
+	for i in 6:
+		var jet: CPUParticles3D = game.wash_jets[i]
+		var column := jet.get_parent().get_parent() as MeshInstance3D
+		var shell := column.global_transform * column.get_aabb()
+		var inward := Vector3.RIGHT if i < 3 else Vector3.LEFT
+		var outlet := shell.end.x if i < 3 else shell.position.x
+		assert(absf(shell.position.y - game._surface_height(column.global_position.x, column.global_position.z)) < .001)
+		assert(absf(jet.global_position.x - outlet) < .001 and absf(jet.global_position.z - wash.z) < .001)
+		assert(absf(jet.global_position.y - [.42, 1.05, 1.75][i % 3]) < .001)
+		assert((jet.global_basis * jet.direction).dot(inward) > .99, "Water must spray into the lane")
 	for distance in [-3.6, 0.0, 3.6]:
 		for side in [-1.2, 0.0, 1.2]:
 			var at := wash + Vector3(side, 0, distance)

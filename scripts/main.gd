@@ -7511,23 +7511,28 @@ func _build_petrol_station(center: Vector3) -> void:
 	drop.material = _material(Color("#b0e2f1"),.16)
 	for side in [-1,1]:
 		var edge := wash_center + Vector3(side*1.95,0,0)
-		_make_box("Wash lane stripe",Vector3(.12,.025,7.4),edge,Color("#69cee1"))
-		_make_roadside_solid("Wash spray column",Vector3(.24,2.15,.36),edge+Vector3.UP*1.075,Color("#256678"))
-		for height: float in [.42,1.05,1.75]:
-			_make_box("Wash jet nozzle",Vector3(.12,.09,.12),edge+Vector3(-side*.15,height,0),Color("#b7d8db"))
+		var foot := edge + Vector3.DOWN * .02
+		_make_box("Wash lane stripe", Vector3(.12,.004,7.4), foot, Color("#69cee1"))
+		var washer := preload("res://environment/wash_tower.glb").instantiate() as Node3D
+		washer.position = foot
+		washer.rotation.y = PI if side > 0 else 0.0
+		add_child(washer)
+		# Keep the original cabinet footprint for vehicle sweeps, excluding the outlets.
+		roadside_solids.append(AABB(edge - Vector3(.12, 2, .18), Vector3(.24, 4.15, .36)))
+		var column := washer.find_child("Wash spray column", true, false) as MeshInstance3D
+		for index in 3:
 			var jet := CPUParticles3D.new()
 			jet.emitting = false
 			jet.one_shot = true
 			jet.amount = 32
 			jet.lifetime = .38
 			jet.mesh = drop
-			jet.direction = Vector3(-side,.04,0)
+			jet.direction = Vector3(1,.04,0)
 			jet.spread = 13
 			jet.gravity = Vector3.DOWN*4
 			jet.initial_velocity_min = 3.5
 			jet.initial_velocity_max = 4.8
-			add_child(jet)
-			jet.position = edge + Vector3(-side*.23,height,0)
+			column.get_node("Jet%d" % index).add_child(jet)
 			wash_jets.append(jet)
 	var gold := Color("#f6b82c")
 	var cream := Color("#fffae6")

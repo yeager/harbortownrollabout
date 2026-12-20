@@ -756,7 +756,7 @@ func check_wash_column_clearance(game) -> bool:
 	game.mouse_gas = false
 	var travel: float = game.ambulance.position.distance_to(start)
 	if travel < .20:
-		printerr("The wash column blocked the tow truck before contact, moved ", travel)
+		printerr("Tow truck blocked on the recovery approach, moved ", travel)
 		return false
 	game.free_drive = false
 	game.recovery_leg = 3
@@ -770,22 +770,38 @@ func check_wash_column_clearance(game) -> bool:
 	var visible_arrows: Array = game.route_arrows.filter(func(arrow: Node3D): return arrow.visible)
 	if visible_arrows.size() < 3 or not visible_arrows.slice(0, 3).all(
 			func(arrow: Node3D): return absf(arrow.position.x + 146.07) < .08):
-		printerr("Loaded tow truck guidance did not keep clear of the wash column")
+		printerr("Loaded tow truck guidance deviated from the recovery approach")
 		return false
-	game.speed = 0.0
-	game.steering = 0.0
+	# Keep the original route regression and also cross the relocated wash itself.
 	game.allow_crashes = false
-	game.mouse_gas = true
-	for frame in 360:
-		game._drive(1.0 / 60.0)
-		if game.ambulance.position.z < 5.0:
-			break
-	game.mouse_gas = false
-	if game.ambulance.position.z >= 5.0:
-		printerr("The loaded tow truck could not clear the wash lane: ", game.ambulance.position)
-		return false
-	print("The loaded tow truck cleared the wash column and both posts in assisted driving mode.")
-	print("Tow truck cleared the empty corner of its bounding box beside the wash column.")
+	var bay: Vector3 = game.wash_center
+	for entry: Vector3 in [game.ambulance.position, bay + Vector3(0, -.02, 4)]:
+		game.ambulance.position = entry
+		game.ambulance.rotation.y = 0.0
+		game.speed = 0.0
+		game.steering = 0.0
+		game.mouse_gas = true
+		for frame in 360:
+			game._drive(1.0 / 60.0)
+			if game.ambulance.position.z < 5.0:
+				break
+		game.mouse_gas = false
+		if game.ambulance.position.z >= 5.0 or absf(game.ambulance.position.x - entry.x) > .10:
+			printerr("Loaded tow truck blocked or steered off line from ", entry, " at ", game.ambulance.position)
+			return false
+	# A missing cabinet collision would also let a straight run pass.
+	for side in [-1, 1]:
+		var foot := bay + Vector3(side * 1.95, -.02, 0)
+		var posts: Array = game.roadside_solids.filter(func(box: AABB): return box.has_point(foot))
+		if posts.size() != 1:
+			printerr("Expected one wash cabinet at ", foot)
+			return false
+		game.ambulance.position = foot + Vector3.BACK * (game.front_reach + 1.18)
+		var distance: float = game._road_body_contact(posts[0], Vector3.FORWARD * 2.0)
+		if absf(distance - 1.0) > .001:
+			printerr("Unexpected wash cabinet contact distance ", distance, " at ", foot)
+			return false
+	print("The loaded tow truck cleared both the recovery route and the current wash lane.")
 	return true
 
 

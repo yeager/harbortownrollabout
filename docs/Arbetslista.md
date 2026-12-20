@@ -1749,6 +1749,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
 - [ ] Sjömackens stationsbyggnad, skärmtak och pumpanläggning
+  - Biltvättens båda spolstolpar står på asfalten. Sex munstycken med slangar byggdes i Bob, och vattenstrålarna börjar i öppningarna. Kontrollerat med ljud, tvätt och lastad bärgare i Godot. [Underlag](model-reviews/wash-tower-20261220.md).
 - [ ] Depåns byggnader, garage och parkeringsytor
 - [ ] Sopkärlen längs sophämtningsrutten
   - Kärlens lock fick förstärkningsribbor och draghandtag med öppet grepp. Granskat med locket uppfällt i Godot och sophämtningsprovet passerade.
@@ -2302,3 +2303,4 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Exportera senaste pushade main `478ea906` lokalt som Linuxspel med låst Godot NG. Isolerad import, export och grafisk huvudmenystart passerade; Windows-prestanda återstår. [Underlag](test-reviews/local-main-linux-export-amd-20261219.md#villa-entrance-doors-main-export).
 - [x] Modellera Lekhamnens randiga markis och entré i Bob. En vågig kant, fyra konsoler och en sammanhängande undersida sitter över butiksfönstret; draghandtaget och adressplaketten möter glaset. Entré, köp och omladdning kontrollerades i Godot. [Underlag](model-reviews/toy-canopy-20261220.md).
 - [x] Exportera senaste pushade main `31c00cfd` lokalt som Linuxspel med låst Godot NG. Isolerad import, export och grafisk huvudmenystart passerade; Windows-prestanda återstår. [Underlag](test-reviews/local-main-linux-export-amd-20261219.md#toy-harbour-storefront-canopy-main-export).
+- [x] Prova en bitbaserad snabbväg för småflyttade instansers BVH-kvantiseringssteg i isolerad låst Godot NG på ren main `31c00cfd`. Cirka 8 236 grenar per cull-omgång; 5 185 224 original-/kandidat-AABB matchade exakt i 664 omgångar. Varm 600×4 X3D-ABBA hade identiska spelspår, bild och shadercache men motsägande par: +0,155 respektive −6,142 ms parad mediantid för snabbvägen. Ingen FPS-vinst verifierad; ingen motorpin eller produktändring. [Underlag](test-reviews/x3d-bvh-quantize-fastpath-amd-20261220.md).
