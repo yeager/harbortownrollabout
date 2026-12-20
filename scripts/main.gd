@@ -6552,18 +6552,9 @@ func _build_shopping_arcade() -> void:
 		var bench := Vector3(x,0,6.41)
 		_make_roadside_solid("Arcade bench collider", Vector3(1.86,.94,.61),
 			bench+Vector3.UP*.47, frame, true, arcade).hide()
-		for side in [-1, 1]:
-			var support_x := float(side)*.76
-			_make_box("Arcade bench foot", Vector3(.10,.43,.48),
-				bench+Vector3(support_x,.215,0), frame, false, arcade)
-			_make_box("Arcade bench back support", Vector3(.065,.54,.065),
-				bench+Vector3(support_x,.66,-.24), frame, false, arcade)
-		for slat in 5:
-			_make_box("Arcade bench seat slat", Vector3(1.86,.048,.085),
-				bench+Vector3(0,.448,(slat-2)*.101), Color("#aa7951"), false, arcade)
-		for slat in 3:
-			_make_box("Arcade bench back slat", Vector3(1.86,.088,.048),
-				bench+Vector3(0,.60+slat*.112,-.205), Color("#aa7951"), false, arcade)
+		var seat := preload("res://environment/arcade_bench.glb").instantiate() as Node3D
+		seat.position = bench
+		arcade.add_child(seat)
 	_make_box("Main entrance header", Vector3(4.85,.21,.23), Vector3(0,3.05,5.65), frame, false, arcade)
 	for x in [-2.30,-1.18,1.18,2.30]:
 		_make_box("Entrance jamb", Vector3(.085,2.95,.15), Vector3(x,1.48,5.65), frame, false, arcade)

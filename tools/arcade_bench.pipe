@@ -1,0 +1,13 @@
+# Glasgarden bench in metres. Profile coordinates are depth (+towards shop) and height.
+def rail(profile,start,end) = extrude2d(profile,start,end) | rot(90,0,0) | rot(0,0,90)
+def frame(x0) = rail([(-.254,.377),(-.052,.355),(-.079,0),(.049,0),(.037,.355),(.209,.424),(.271,.82),(.225,.82),(.166,.424),(-.254,.424)],x0,x0+.065) | mat("Petrol",color=(.028,.065,.076),metallic=.47,roughness=.38)
+def timber(p) = p | mat("Oak",color=(.46,.209,.081),roughness=.55)
+def seat(y0) = timber(rail([(-.071,.42),(.071,.42),(.071,.47),(-.061,.47),(-.071,.46)],-.93,.93) | move(0,y0,0))
+def back(y0,z0) = timber(rail([(0,0),(.046,0),(.067,.148),(.021,.148)],-.93,.93) | move(0,y0,z0))
+Left = frame(-.793)
+Right = frame(.728)
+Front = seat(-.222)
+Middle = timber(box(1.86,.142,.05,at=(0,-.064,.445)))
+Rear = timber(box(1.86,.142,.05,at=(0,.094,.445)))
+Lower = back(.139,.52)
+Upper = back(.164,.688)
