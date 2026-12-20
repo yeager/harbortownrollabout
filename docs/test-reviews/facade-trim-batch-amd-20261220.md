@@ -32,3 +32,5 @@ Four fresh absolute XDG profiles seeded with the same existing Mesa shader-cache
 Paired per-frame median savings (A minus B) were +1.635 ms for A1/B1 (candidate faster 100/120) but -0.377 ms for A2/B2 (candidate faster 38/120). This strong drift defeats a reliable steady-FPS claim despite consistent structural saving and graphical parity. No product change, engine pin change or Windows claim follows. A future repetition needs a stable warm-cache/clock environment and should explain the A1→A2 drift before promotion.
 
 Cache validation after the runs found one new Mesa shader-cache file and a changed index in each profile relative to the seed. The seed was not fully warm; this further weakens the timing comparison. The four runs still establish matched route geometry and image parity, but not a reproducible FPS improvement.
+
+A [fully warm repeat](facade-trim-batch-warm-repeat-amd-20261220.md) kept all four shader caches byte-identical and found the grouped candidate slower in both matched pairs. The helper is rejected as an FPS change on this route.
