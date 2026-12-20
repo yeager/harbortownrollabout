@@ -12196,6 +12196,7 @@ func _build_marina(rail_metal: Material) -> void:
 		launch_mooring_lines.append(line)
 	ferry = (load("res://vehicles/lotten.glb") as PackedScene).instantiate()
 	add_child(ferry)
+	_batch_lotten_static()
 	ferry_radar = ferry.find_child("Radar swivel", true, false)
 	var mast_lens := ferry.find_child("Mast lantern lens", true, false) as MeshInstance3D
 	if mast_lens:
@@ -38315,3 +38316,23 @@ func _noise_material(dark_color: Color, light_color: Color, frequency: float, st
 	material.set_shader_parameter("frequency", frequency)
 	material.set_shader_parameter("strength", strength)
 	return material
+
+
+func _batch_lotten_static() -> void:
+	# Keep the GLB hierarchy: radar, lights and ferry interactions look up its named nodes.
+	# Hide only the 296 fixed galvanised meshes represented by the prebuilt surface.
+	var batch := MeshInstance3D.new()
+	batch.name = "Lotten static batch Galvanised fittings"
+	batch.mesh = preload("res://vehicles/lotten_galvanised_batch.res")
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	ferry.add_child(batch)
+	var hidden := 0
+	for node in ferry.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node == batch or mesh_node.mesh == null:
+			continue
+		var mat := mesh_node.get_active_material(0)
+		if mat != null and mat.resource_name == "Galvanised fittings":
+			mesh_node.visible = false
+			hidden += 1
+	assert(hidden == 296)
