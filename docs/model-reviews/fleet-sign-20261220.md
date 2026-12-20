@@ -1,0 +1,9 @@
+# Western fleet parking entrance · 20 December 2026
+
+The [HSB parking illustration](https://www.hsb.se/contentassets/8e781fd9fef9461db14d89919a78bdcf/traffic-sign-6711_1920.png) informed the blue field and rounded white keyline. The [Skyltar rear view](https://skyltar.se/cdn/shop/products/Overgangsstalle-baksida-2_0edd3737-149c-418e-949d-e9b90c0a5b76.png?v=1630323245) shows two clamps. The game uses folded steel straps around its square breakaway mast. The letter and its blue centre are integral to the mesh.
+
+Run `blender -b --factory-startup --python-exit-code 1 -P tools/build_fleet_sign.py` with [Bob 0.1.5](https://github.com/Bndrwe/bob/releases/tag/v0.1.5) on PATH. The builder checks 13 closed, positive-volume solids from [fleet_sign.pipe](../../tools/fleet_sign.pipe). Blender 5.3.1 game QA passed for FleetSignPlate, 556 triangles, four materials and zero measured UV overlap. The source had no warnings. GLB reimport warned about 460 duplicate vertices from split seams. They preserve hard edges and UV boundaries, with zero loose vertices. Random-colour and wireframe sheets were inspected from four angles.
+
+The first X11 rear view exposed a gap above the mast because the footing is 185 mm below the sign origin. Both bands now follow the actual mast height. Godot NG a1e61e917 on local AMD showed the [avenue face](../verification/fleet-sign-20261220.png), the [two clamps](../verification/fleet-mount-20261220.png) and the street approach. The mast and its collision bounds are unchanged.
+
+Isolated profiles passed `tests/fleet_sign.gd` (four inside strap corners within 1 mm of the post, plate facing the avenue) and `tests/road_damage_resume.gd`. The unmodified `tests/fleet_parking.gd` failed at line 50 on both this tree and a freshly imported clean archive of 0e67f1fcb192cdd03a7fafbc80977c890ae34ea0. A separate diagnostic at the moped's driver position selected Harly (65) instead of the Puch (16). Vehicle selection remains open.

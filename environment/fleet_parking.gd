@@ -74,9 +74,13 @@ func build(world: Node3D) -> void:
 		stripe(world,Vector3(.12,.012,2.4),Vector3(AISLE.get_center().x,TOP+.009,z))
 	stripe(world,Vector3(SITE.size.x,.012,.12),Vector3(SITE.get_center().x,TOP+.009,SITE.end.y-.5))
 	var sign: Node3D = world._signpost(PARKING_SIGN,PI,0.0,2.45)
-	world._make_box("Fleet parking sign rim",Vector3(.65,.75,.05),Vector3(0,2.1,0),Color.WHITE,false,sign)
-	world._make_box("Fleet parking sign blue",Vector3(.59,.69,.018),Vector3(0,2.1,.035),Color("#175499"),false,sign)
-	world._station_sign("P",Vector3(0,2.1,.049),.012,Color.WHITE,0,sign)
+	sign.name = "Fleet entrance post"
+	# The plate faces local -Z. Keep both bands on the breakaway mast.
+	var plate := preload("res://environment/fleet_sign.glb").instantiate() as Node3D
+	var mast: MeshInstance3D = sign.get_node("Signpost")
+	plate.position.y = mast.position.y + mast.get_aabb().end.y - .725
+	plate.rotation.y = PI
+	sign.add_child(plate)
 
 func stripe(world: Node3D, size: Vector3, at: Vector3) -> void:
 	var paint: MeshInstance3D = world._make_box("Fleet parking line",size,at,Color.WHITE,false,self)
