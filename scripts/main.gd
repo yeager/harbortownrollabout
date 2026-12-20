@@ -19384,6 +19384,21 @@ func _driving_key_entries() -> Array:
 		{"keys": ["LMB", "↔"], "action": tr("Mouse steer")},
 	]
 
+func _layout_keyboard_hint_grid() -> void:
+	if not keyboard_hint_grid.visible:
+		return
+	var viewport_width: float = get_viewport().get_visible_rect().size.x
+	var column_count := 2 if viewport_width < (1200.0 if large_text else 1024.0) else 3
+	var cell_width := 214 if large_text else 190
+	var panel_width := column_count * cell_width + (column_count - 1) * 6 + 20
+	keyboard_hint_grid.set_hints(_driving_key_entries(), large_text, column_count)
+	driving_footer_margin.add_theme_constant_override("margin_left", 0)
+	driving_footer_margin.add_theme_constant_override("margin_right", 0)
+	driving_footer_margin.anchor_left = 0.0
+	driving_footer_margin.anchor_right = 0.0
+	driving_footer_margin.offset_left = roundf((viewport_width - panel_width) * 0.5)
+	driving_footer_margin.offset_right = driving_footer_margin.offset_left + panel_width
+
 func _boat_steering_hint() -> String:
 	if _shows_controller_hints():
 		return _gamepad_control_hint()
@@ -32152,6 +32167,7 @@ func _build_ui() -> void:
 	keyboard_hint_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keyboard_hint_grid.hide()
 	footer.add_child(keyboard_hint_grid)
+	get_viewport().size_changed.connect(_layout_keyboard_hint_grid)
 	ui.add_child(driving_controls)
 	driving_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shops.build_menu(ui)
@@ -37345,18 +37361,8 @@ func _refresh_ui() -> void:
 		and not harvest_landmark.driving and not ferry_passenger
 	keyboard_hint_grid.visible = show_key_grid
 	if show_key_grid:
-		var viewport_width: float = get_viewport().get_visible_rect().size.x
-		var column_count := 2 if viewport_width < 720.0 else 3
-		var cell_width := 214 if large_text else 190
-		var panel_width := column_count * cell_width + (column_count - 1) * 6 + 20
-		keyboard_hint_grid.set_hints(_driving_key_entries(), large_text, column_count)
 		hints.hide()
-		driving_footer_margin.add_theme_constant_override("margin_left", 0)
-		driving_footer_margin.add_theme_constant_override("margin_right", 0)
-		driving_footer_margin.anchor_left = 0.0
-		driving_footer_margin.anchor_right = 0.0
-		driving_footer_margin.offset_left = roundf((viewport_width - panel_width) * 0.5)
-		driving_footer_margin.offset_right = driving_footer_margin.offset_left + panel_width
+		_layout_keyboard_hint_grid()
 	else:
 		driving_footer_margin.anchor_left = 0.0
 		driving_footer_margin.anchor_right = 1.0
