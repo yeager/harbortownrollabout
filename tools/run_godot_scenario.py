@@ -60,6 +60,8 @@ def run(command, timeout):
     data = tempfile.mkdtemp(prefix="scenario-", dir=base)
     environment = os.environ.copy()
     environment["XDG_DATA_HOME"] = data
+    environment["XDG_CONFIG_HOME"] = str(Path(data) / "config")
+    environment["XDG_CACHE_HOME"] = str(Path(data) / "cache")
     print("Scenario user data: " + data, flush=True)
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE,
