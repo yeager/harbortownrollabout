@@ -451,6 +451,11 @@ def build():
     for x in (-.47,.47):
         box("Rear_door_window",(x,2.646,2.03),(.67,.03,.43),glass,body,.006)
         box("Rear_tail_lamp",(x*1.8,2.66,1.20),(.13,.055,.20),red,body,.016)
+        # Exposed rear-door hinge barrels and recessed pull latches.
+        for z in (1.39, 2.26):
+            box("Rear_door_hinge",(x*1.96,2.665,z),(.095,.105,.115),metal,body,.012)
+        box("Rear_door_latch_recess",(x*.22,2.645,1.16),(.14,.035,.075),trim,body,.009)
+        box("Rear_door_pull",(x*.22,2.665,1.16),(.095,.042,.024),metal,body,.006)
     # Sloped hood, recognizable tall grille and separate headlamp pockets.
     slab("Hood",[(-.92,-2.62,1.48),(.92,-2.62,1.48),(1.02,-1.05,1.83),(-1.02,-1.05,1.83)],.10,paint,body)
     for side in (-1,1):

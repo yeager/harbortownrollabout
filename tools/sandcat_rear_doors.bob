@@ -1,0 +1,6 @@
+# Rear-door hardware layout in SandCat Blender coordinates, metres.
+_hinge = box(.095,.105,.115) | bevel(all,.012,2) | move(.921,2.665,1.39)
+_hinges = _hinge | add(_hinge | move(0,0,.87))
+_recess = box(.14,.035,.075) | bevel(all,.009,2) | move(.1034,2.645,1.16)
+_pull = box(.095,.042,.024) | bevel(all,.006,2) | move(.1034,2.665,1.16)
+rear_hardware = _hinges | add(_hinges | mirror(x)) | add(_recess) | add(_recess | mirror(x)) | add(_pull) | add(_pull | mirror(x))
