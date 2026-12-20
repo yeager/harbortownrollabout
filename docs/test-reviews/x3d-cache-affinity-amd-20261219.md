@@ -20,3 +20,16 @@ For the adjacent bakery pairs, the median of per-frame control minus candidate t
 `tools/run_local_x3d.sh` selects the largest L3 domain from Linux sysfs, rejects a `godot-4.8` command whose version does not contain the manifest's pinned revision, then runs the game on that domain with Compatibility rendering and Godot's safe render thread. A 120-frame bakery drive through this exact launcher measured 15.39 ms median with 120/120 focus and the matching final image. Graphical SandCat drive, SandCat yard exit and the 300-frame atlas scenario passed using it, with exit 0 and no error or warning lines. The graphical AX40 playable scenario reached its gameplay end but logged two 349,524-byte texture leaks at shutdown; a fresh ordinary no-affinity control logged the same two errors, so neither is counted as a clean AX40 pass.
 
 The affinity gain is local to this CPU/driver/session and does not prove a stable 60 FPS floor: bakery P95 still exceeded 16.67 ms. The precise cause may involve cache locality, scheduling and frequency; the data do not isolate one mechanism. Windows, macOS and RTX 4060 performance are unmeasured. The launcher is for this local Linux development checkout and changes no export package or default player setting. Private logs, CSVs, images and the sysfs inventory are under `~/.cache/harbortown-ccd-amd/` and the machine's `/sys/devices/system/cpu/`.
+
+## Current-main dry-night recheck — 2026-12-20
+
+The exact archived game source at `1750c8b8` (same runtime as main at this review) and pinned Godot NG `a1e61e917` completed a new A/B/B/A Station drive. Each run used a fresh XDG profile seeded from the same shader caches, X11/OpenGL Compatibility, 960 × 600, fixed 60 Hz simulation, Performance preset, 130 m view, 75% 3D scale, dry night, adaptive graphics off, safe render thread and 180 measured frames. All 720 frames stayed focused. The player route and traffic trajectory checksum `2612399225` matched, as did 9,034 median draw calls, 789,080 median primitives and byte-identical final PNGs.
+
+| Run | Allowed CPUs | Median frame | P95 frame | Median game update |
+| --- | --- | ---: | ---: | ---: |
+| A1 | 0–31 | 26.10 ms | 28.74 ms | 5.15 ms |
+| B1 | 0–7,16–23 | 14.83 ms | 16.34 ms | 2.93 ms |
+| B2 | 0–7,16–23 | 15.72 ms | 20.36 ms | 3.06 ms |
+| A2 | 0–31 | 26.35 ms | 28.26 ms | 5.13 ms |
+
+The paired frame-time savings were 11.25 ms (180/180 faster) and 10.66 ms (178/180 faster). This revalidates the local launcher choice on current game runtime; it does not establish a sustained 60 FPS floor, Windows performance or a package setting. The isolated CSVs, logs and final PNGs are under `~/.cache/x3d-current-1750/`. An initial launcher attempt stopped at its window-search helper despite the completed game capture; the accepted four-run series relied on the benchmark's own focused-frame gate.
