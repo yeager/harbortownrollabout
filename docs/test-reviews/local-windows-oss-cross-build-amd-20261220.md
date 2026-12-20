@@ -78,3 +78,34 @@ The first MSVCRT MinGW build compiled but failed at final link on ANGLE's `__imp
 This is **not feature complete**: NVIDIA NGX/DLSS is deliberately disabled because this engine's NGX build is restricted to MSVC; D3D12 Agility redistributable and Microsoft SDK/Build Tools were not used. No license entitlement was presumed. No Wine executable was available, so verification consists of successful C++ compile/link, PE format and import inspection, not a Windows native run. Linux builds or Wine diagnostics cannot establish Windows RTX performance. No game pin or normal profile was changed.
 
 All six output SHA256 values above were independently rechecked after the builds completed and matched.
+
+## Game-pinned engine build and local export
+
+The engine revision pinned by the game's `tools/godot_engine.json` is `a1e61e9170d7ad3283da054b7c7618392f2b8b62`. A separate `git archive` of that revision was extracted to `pinned-engine/`; the same `ucrt-detect.patch` was applied there. The AccessKit, ANGLE and Mesa dependency directories under `pinned-engine/bin/build_deps/` are symlinks to the isolated dependency extracts in `engine/bin/build_deps/`. Neither active checkout changed.
+
+Both pinned Windows templates built with exit 0 using the same SCons arguments above, changing only `target=template_release` (00:03:26.24) and `target=template_debug` (00:03:28.62):
+
+| Target | SHA256 |
+| --- | --- |
+| `pinned-engine/bin/godot.windows.template_release.x86_64.ucrt.exe` | `01d81b5abdbd758dcd620abc4c47ce75a89ed01a05442b7d2d4fe7c554d7e2dc` |
+| `pinned-engine/bin/godot.windows.template_release.x86_64.ucrt.console.exe` | `20237a6817045d2d923503e5fc0a716e819413f624ee3b6ed5b267fb1e706afb` |
+| `pinned-engine/bin/godot.windows.template_debug.x86_64.ucrt.exe` | `67a6dfbb67ce0b8d9a310ca70ec6f23557a69133a1b0d26193621fb5d135a363` |
+| `pinned-engine/bin/godot.windows.template_debug.x86_64.ucrt.console.exe` | `9df7e06598f8333fc999f6471d4c51a41108d4577de94b211252d3343c15e5f9` |
+
+The game's committed `main` revision `6a68f6cf4ffed35d8419e173d2f044fb1f554f7b` was copied by `git archive` to `committed-game/`; uncommitted active work was excluded and preserved. Only that copy's `export_presets.cfg` was changed: `custom_template/debug` and `custom_template/release` point to the pinned UCRT GUI executables above, and `application/d3d12_agility_sdk_multiarch=false`. The locked Linux editor `/home/yeager/.local/opt/godot-harbortown/a1e61e9170d7ad3283da054b7c7618392f2b8b62/godot-harbortown-linux.x86_64` reports `4.8.stable_harbortown1.harbortown.a1e61e917`.
+
+Import and export were run with `XDG_CONFIG_HOME=/home/yeager/.cache/harbortown-windows-open-build-1220/xdg-config`, `XDG_DATA_HOME=/home/yeager/.cache/harbortown-windows-open-build-1220/xdg-data`, and `XDG_CACHE_HOME=/home/yeager/.cache/harbortown-windows-open-build-1220/xdg-cache`, avoiding the user's normal Godot settings. Commands following those environment variables:
+
+```sh
+/home/yeager/.local/opt/godot-harbortown/a1e61e9170d7ad3283da054b7c7618392f2b8b62/godot-harbortown-linux.x86_64 --headless --path /home/yeager/.cache/harbortown-windows-open-build-1220/committed-game --editor --import
+/home/yeager/.local/opt/godot-harbortown/a1e61e9170d7ad3283da054b7c7618392f2b8b62/godot-harbortown-linux.x86_64 --headless --path /home/yeager/.cache/harbortown-windows-open-build-1220/committed-game --export-release Windows /home/yeager/.cache/harbortown-windows-open-build-1220/exported-game/Harbortown-Rollabout.exe
+```
+
+Import and export both exited 0; logs are `game-import.log` and `game-export.log`. Outputs:
+
+- `exported-game/Harbortown-Rollabout.exe`: PE32+ Windows x86-64 GUI, SHA256 `b79b521258614042d949fb47e3a752e8213270570fe3a3565afdd380f53e6a3a` (100 MB).
+- `exported-game/Harbortown-Rollabout.pck`: Godot pack data, SHA256 `d42e302f9772c53c5612d726757627afc66b3e236bff69918d17b7c41ad1fabb` (463 MB).
+
+The import log includes OBJ material warnings that ambient-light fields (for example `SleeveFabric`) are ignored by the PBR importer; these did not stop export. No build or export errors were observed.
+
+This verifies a local cross-build and export of committed sources. NGX/DLSS and Agility are absent, and no Windows native run, graphics QA, or Windows RTX frame-rate test was performed. These files are local diagnostics, not a release or a replacement for the game's pinned distribution assets.
