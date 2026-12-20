@@ -1,0 +1,10 @@
+# Rear combination lamps. Distances in metres, +Y faces traffic.
+def pair(s) = s | add(s | mirror(x))
+def face(w,h,d) = box(w,h,d) | bevel(vertical,.014,2) | bevel(top_rim,.004,1) | rot(-90,0,0)
+_back = face(.370,.190,.148) | move(.990,4.120,.660)
+_bracket = box(.086,.090,.105,at=(.99,4.096,.533)) | bevel(vertical,.009,1)
+housings = pair(_back | add(_bracket))
+def lens(w,x,n) = (face(w,.138,.025) | add(box(.005,.007,.107,at=(.012-w/2,.012,0)) | array(n,((w-.024)/(n-1),0,0)))) | move(x,4.201,.660)
+clear = pair(lens(.072,.865,4))
+stop = pair(lens(.144,.985,8))
+turn = pair(lens(.082,1.110,4))

@@ -117,9 +117,6 @@ def build():
             box("Mudflap hanger", (side * 1.055, y + .55, .974), (.43, .079, .228), rubber)
             box("Rear mudflap", (side * 1.055, y + .575, .63), (.45, .063, .50), rubber)
         box("Underrun beam mounting leg", (side * .42, 4.08, .594), (.16, .14, .27))
-        box("Rear lamp housing", (side * .99, 4.12, .66), (.37, .15, .19), rubber)
-        box("Tail lens", (side * 1.032, 4.204, .667), (.203, .027, .11), red)
-        box("Indicator lens", (side * .89, 4.204, .667), (.067, .027, .11), amber)
         box("Work lamp bezel", (side * .855, 3.77, 1.137), (.144, .086, .10), rubber)
         box("Work lamp diffuser", (side * .855, 3.819, 1.137), (.106, .016, .068), zinc, .007)
     for y in (-2.96, -.95, .53, 2.21, 3.78):
@@ -127,6 +124,28 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
+    # The rear combination lamps stand on the underrun beam.
+    with tempfile.TemporaryDirectory() as work:
+        tail = Path(work) / "tail.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", tail, ROOT / "tools/hooklift_tail.bob"
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        bpy.ops.import_scene.gltf(filepath=str(tail))
+    clear = v.material("Clear reverse lens", (.77, .84, .87), .03, .24)
+    for key, name, finish in (("housings", "Rear lamp housings", rubber),
+                              ("stop", "Tail lenses", red),
+                              ("clear", "Reverse lenses", clear),
+                              ("turn", "Indicator lenses", amber)):
+        part = parts[key]
+        assert part["watertight"] and part["volume"] > 0, name
+        assert part["components"] == 2 and part["genus"] == 0, name
+        obj = bpy.data.objects[key]
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
+
     # Two door assemblies share one dark finish and one glass surface.
     with tempfile.TemporaryDirectory() as work:
         mirrors = Path(work) / "mirrors.glb"
