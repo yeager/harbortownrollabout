@@ -340,11 +340,13 @@ func _build_closed_entrance(world: Node3D) -> void:
 			Vector3(facade_x + (column - 1.5) * 1.42, 1.28, .27), GLASS, false, self)
 		pane.material_override = glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		world._make_box("Entrance midrail", Vector3(1.35, .065, .035),
-			pane.position + Vector3(0, -.18, .038), METAL, false, self)
+		if column == 0 or column == 3:
+			world._make_box("Entrance midrail", Vector3(1.35, .065, .035),
+				pane.position + Vector3(0, -.18, .038), METAL, false, self)
+	var entry := preload("res://environment/hospital_entry.glb").instantiate() as Node3D
+	entry.position = Vector3(facade_x, .049, .27)
+	add_child(entry)
 	for side in [-1.0, 1.0]:
-		world._make_box("Door pull", Vector3(.08, .42, .08),
-			Vector3(facade_x + side * .27, 1.21, .36), TRIM, false, self)
 		world._make_roadside_solid("Entrance canopy pier", Vector3(.18, 2.99, .18),
 			Vector3(facade_x + side * 2.86, 1.48, 1.75), METAL, true, self)
 	var canopy: MeshInstance3D = world._make_box("Public entrance canopy", Vector3(6.5, .50, 2.19),

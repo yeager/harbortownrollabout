@@ -192,6 +192,16 @@ func verify() -> void:
 	assert(absf(door_bounds.get_center().x - sign_bounds.get_center().x) < .001)
 	assert(door_bounds.end.y < sign_bounds.position.y and door_bounds.end.z < stop_bounds.position.z)
 	assert(not game._on_foot_clear(doors.global_position), "Handover doors must keep the ward closed")
+	var entry := hospital.find_child("Public entrance doors", true, false) as MeshInstance3D
+	var sill := hospital.get_node("Entrance threshold") as MeshInstance3D
+	var transom := hospital.get_node("Entrance transom") as MeshInstance3D
+	var entry_bounds := entry.global_transform * entry.get_aabb()
+	assert(absf(entry_bounds.position.y - (sill.global_transform * sill.get_aabb()).end.y) < .001)
+	assert(entry_bounds.end.y <= (transom.global_transform * transom.get_aabb()).position.y)
+	for column in [1, 2]:
+		var glass := hospital.get_node("Locked entrance glazing %d" % column) as MeshInstance3D
+		assert(entry_bounds.has_point(glass.global_position))
+		assert(absf(entry.global_position.z - glass.global_position.z) < .001)
 	var vestibule := hospital.get_node("Vestibule entrance mat") as Node3D
 	var bench := hospital.find_child("Vestibule waiting bench", true, false) as MeshInstance3D
 	var floor_mesh := hospital.get_node("Vestibule floor") as MeshInstance3D

@@ -1746,6 +1746,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Villorna 12, 14, 16 och 18, var och en med tomt och trädgårdsdetaljer
 - [ ] Sjöstads- och Stockholmsfasadernas byggnadsvarianter
 - [ ] Sjukhusets vårdbyggnad, huvudentré och planteringar
+  - De glasade pardörrarna fick egna ramar, gummilister, sparkplåtar, gångjärn och fyra glasfästen för draghandtagen i Bob. Tröskel, överstycke och glasplacering kontrollerades i Godot. Vårdbyggnaden förblir stängd. [Underlag](model-reviews/hospital-entry-20261220.md).
 - [ ] Sjukhusets ambulansintag och takplatta
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
