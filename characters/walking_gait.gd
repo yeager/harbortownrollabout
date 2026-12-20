@@ -1,7 +1,7 @@
 extends RefCounted
 ## Distance-driven foot placement in a character's local space. Forward is -Z.
 
-const WALK_SPEED := 1.5
+const WALK_SPEED := 2.25
 const RUN_SPEED := 6.4
 const THIGH := 0.37
 const SHIN := 0.325

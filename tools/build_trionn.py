@@ -187,11 +187,11 @@ box("Cab ladder platform chassis bracket",(-1.19,-1.868,1.99),(.246,.15,.13),
 header=bpy.data.objects.new("Header",None)
 bpy.context.collection.objects.link(header)
 header.parent=root
-box("Header backboard",(0,-2.94,.97),(5.70,.22,.84),green,.082,header)
-box("Header cutting deck",(0,-3.39,.51),(5.69,1.15,.12),green,.038,header)
+box("Header backboard",(0,-2.94,.97),(5.70,.22,.84),red,.082,header)
+box("Header cutting deck",(0,-3.39,.51),(5.69,1.15,.12),red,.038,header)
 axle("Crop feed auger",(0,-3.32,.725),.149,5.46,v.METAL,header)
 for side in (-1,1):
-    panel=box("Outer crop divider",(side*2.88,-3.62,.55),(.19,1.69,.34),green,.071,header)
+    panel=box("Outer crop divider",(side*2.88,-3.62,.55),(.19,1.69,.34),red,.071,header)
     panel.rotation_euler.x=.12
 reel=bpy.data.objects.new("Reel rotation pivot",None)
 bpy.context.collection.objects.link(reel)
@@ -212,7 +212,7 @@ for angle_index in range(6):
 reel.location=(0,-3.63,1.04)
 for side in (-1,1):
     support=box("Reel bearing support",(side*2.835,-3.214,1.106),
-                (.089,.915,.137),green,.023,header)
+                (.089,.915,.137),red,.023,header)
     support.rotation_euler.x=.153
     axle("Reel bearing carrier",(side*2.852,-3.63,1.04),.114,.112,v.DARK,header)
     axle("Reel bearing cap",(side*2.914,-3.63,1.04),.083,.034,v.METAL,header)

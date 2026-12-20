@@ -1189,7 +1189,7 @@ var brake_pedal_held := false
 var gentle_driving := true
 var allow_crashes := true
 var show_turn_street := false
-var allow_red_lights := false
+var allow_red_lights := true
 var police_stop_left := 0.0
 var police_stop_reversing := false
 var waited_at_red := false
@@ -2538,7 +2538,7 @@ func _save_checkpoint() -> void:
 			road_checkpoint["police_boating"] = police_boating
 			if boat_cab_view:
 				road_checkpoint["boat_cab_view"] = true
-		elif walker.visible:
+		elif walker.visible or harvest_landmark.driving:
 			road_checkpoint["carried_parcel_leg"] = carried_parcel_leg
 			road_checkpoint["walk_position"] = walker.position
 			road_checkpoint["walk_heading"] = walker.rotation.y
@@ -36143,7 +36143,7 @@ func _load_preferences() -> void:
 	_apply_calm_mode(config.get_value("accessibility","calm_mode",false) == true)
 	steady_player_lights = config.get_value("driving","steady_lights",false) == true
 	show_turn_street = config.get_value("driving","turn_street_names",false) == true
-	allow_red_lights = config.get_value("driving","allow_red_lights",false) == true
+	allow_red_lights = config.get_value("driving","allow_red_lights",true) == true
 	allow_crashes = config.get_value("driving","allow_crashes",true) == true
 	spreader_enabled = config.get_value("driving","spreader_enabled",true) != false
 	var tyres: Variant = config.get_value("driving","winter_tyre_models",PackedStringArray())

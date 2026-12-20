@@ -11,6 +11,9 @@ func check() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	if not game.allow_red_lights or not game.allow_crashes:
+		fail("Fresh driving defaults must permit red-light warnings and collisions")
+		return
 	game.sound_on = false
 	game.lights_on = false
 	var lights = game.street_signals

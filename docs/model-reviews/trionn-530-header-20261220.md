@@ -1,0 +1,5 @@
+# Trionn 530 header color review — 2026-12-20
+
+The game's combine model is Claas-inspired. An independent [CLAAS TRION 530 field photograph](https://claascdn.co.uk/testimonials/369064/20211013154804_cls2607-scott-hamilton-article.pdf#page=2) shows the harvesting header in red against a pale and green body. The previous game model used green for its header backboard, cutting deck, crop dividers, and reel supports. `tools/build_trionn.py` now reuses the existing vermilion wheel enamel on those header parts, leaving the reel tines, sickle, wheels, and cabin geometry unchanged.
+
+Blender 5.3.1 regenerated `source_blender/trionn_530.blend` and `vehicles/trionn_530.glb` without export errors. Pinned Godot NG imported the GLB and rendered isolated front and rear three-quarter views (`~/.cache/trionn-review/front.png` and `after.png`); the red header is visible against the green/ivory body. `tests/harvest_delivery.gd` passed boarding, four-wheel motion, harvesting, and grain delivery headlessly. This is a focused material correction, not a complete model-quality or occupant-animation review. The pending user-reported entry bug is being investigated separately.

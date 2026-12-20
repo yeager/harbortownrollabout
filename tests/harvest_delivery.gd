@@ -8,6 +8,7 @@ func check_harvest_resume(game: Node3D) -> void:
 	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
 	game._change_seat()
 	assert(farm.driving)
+	assert(not game.walker.visible and farm.operator.visible)
 	for frame in 1120:
 		farm.advance(Vector2.UP, 1.0 / 60.0)
 		if farm.loaded >= 3:
@@ -25,7 +26,7 @@ func check_harvest_resume(game: Node3D) -> void:
 	game.set_process(false)
 	game._resume_road_checkpoint()
 	farm = game.harvest_landmark
-	assert(farm.driving and farm.operator.visible and farm.combine.transform.is_equal_approx(saved_pose))
+	assert(farm.driving and farm.operator.visible and not game.walker.visible and farm.combine.transform.is_equal_approx(saved_pose))
 	assert(farm.harvested == saved_cut and farm.loaded == saved_cut.size())
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
@@ -57,7 +58,7 @@ func check_harvest_resume(game: Node3D) -> void:
 	assert(game.wallet == balance + 15 and game.phone.delivery_receipts.count("Barley delivered to Kornvik.") == receipt_count)
 	game._change_seat()
 	game._change_seat()
-	assert(farm.driving and not farm.delivered and farm.harvested.is_empty())
+	assert(farm.driving and not game.walker.visible and not farm.delivered and farm.harvested.is_empty())
 	assert(game.wallet == balance + 15)
 	print("Partial harvest resumed, delivered once, and could start a fresh crop after reopening.")
 	game._finish_quit(false)
@@ -69,6 +70,7 @@ func check_harvest_profiles(game: Node3D) -> void:
 	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
 	game._change_seat()
 	assert(farm.driving)
+	assert(not game.walker.visible and farm.operator.visible)
 	farm._cut_barley(Vector2(-28.0, 0.0))
 	assert(farm.loaded == 1)
 	var axel_cut: Dictionary = farm.harvested.duplicate()
@@ -117,9 +119,10 @@ func run() -> void:
 	game.walker.global_position = farm.combine.global_position + Vector3(3.0,0,1.0)
 	game._change_seat()
 	assert(farm.driving)
+	assert(not game.walker.visible and farm.operator.visible)
 	assert_operator_pose(game, farm)
 	game._change_seat()
-	assert(not farm.operator.visible)
+	assert(not farm.operator.visible and game.walker.visible)
 	game.play_as_alma = true
 	game._apply_player_appearance()
 	game._change_seat()
@@ -134,7 +137,7 @@ func run() -> void:
 	assert(farm.monitor_load.text == "0/12" and not farm.monitor_fill.visible)
 	game._refresh_ui()
 	assert(game.camera_button.visible)
-	assert(game.horn_button.visible and game.walker.visible)
+	assert(game.horn_button.visible and not game.walker.visible)
 	game.horn_button.pressed.emit()
 	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_combine.wav"))
 	game.horn.stop()

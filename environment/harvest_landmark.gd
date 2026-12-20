@@ -889,6 +889,7 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 		driving = true
 		cab_view = saved.get("cab_view", false) == true
 		_seat_operator()
+		city.walker.hide()
 	_update_cab_monitor(0.0)
 
 func can_board() -> bool:
@@ -904,6 +905,7 @@ func board() -> void:
 		delivered = false
 	driving = true
 	_seat_operator()
+	city.walker.hide()
 	drive_speed = 0.0
 	city.phone.receive("Drive over the grain grate at Kornvik." if loaded == LOAD_TARGET else "Harvest barley with the combine.")
 
@@ -911,6 +913,7 @@ func leave() -> void:
 	reaping = false
 	driving = false
 	operator.hide()
+	city.walker.show()
 	cab_view = false
 	_set_steering_wheel_angle(0.0)
 	_update_cab_controls(0.0, false, 1.0)
