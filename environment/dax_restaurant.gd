@@ -106,11 +106,31 @@ func build(world: Node3D, road_edge_z: float) -> void:
 	for x in [-5.4, -1.9, 3.65, 6.1]:
 		_table(Vector3(x, .21, -4.5), false)
 	_fit_terrace_edges()
+	_fit_tray_return()
 	_burger_ad()
 	_order_station()
 	_obstacle(Vector3(16, 4.1, 13), Vector3(0, 2.0, 0))
 	for x in [-5.4, -2.7, 5.0]:
 		_obstacle(Vector3(1.6, 1.0, 1.65), Vector3(x, .5, -9.6))
+
+func _fit_tray_return() -> void:
+	# A compact sorting cabinet sits beside the terrace wall, clear of the door.
+	var at := Vector3(6.72, .21, -7.43)
+	_box("Terrace tray return cabinet", Vector3(1.12, 1.08, .55),
+		at + Vector3(0, .54, 0), DARK)
+	for index in 3:
+		var x := at.x + (index - 1) * .35
+		_box("Tray return opening", Vector3(.29, .20, .018),
+			Vector3(x, at.y + .72, at.z - .285), Color("#172626"))
+		_box("Tray return sorting marker", Vector3(.20, .035, .022),
+			Vector3(x, at.y + .89, at.z - .296),
+			[Color("#e8c85b"), Color("#64b3a5"), Color("#df9472")][index])
+	_box("Tray return ledge", Vector3(1.18, .056, .66),
+		at + Vector3(0, 1.10, 0), WOOD)
+	for index in 3:
+		_box("Returned tray", Vector3(.42, .018, .29),
+			at + Vector3(.31, 1.14 + index * .018, .06), TEAL)
+	_obstacle(Vector3(1.14, 1.12, .58), at + Vector3(0, .55, 0))
 
 func _fit_terrace_edges() -> void:
 	for x in [-6.1, 5.7]:

@@ -1,0 +1,4 @@
+# Dax terrace tray return cabinet; layout source in metres, origin at cabinet floor.
+cabinet = box(1.12,1.08,.55) | move(0,.54,0)
+ledge = box(1.18,.056,.66) | move(0,1.10,0)
+trays = box(.42,.018,.29) | move(.31,1.14,.06)
