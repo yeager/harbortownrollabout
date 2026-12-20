@@ -8,8 +8,13 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_vehicles as v
+from bob_assembly import import_assembly
 
 v.clear_scene()
+grille = import_assembly("ht16_grille.pipe", "Frame", 13, {"Frame": 2})
+grille.name = "Cooling grille"
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+bpy.ops.object.select_all(action="DESELECT")
 root = bpy.data.objects.new("Volva HT-16", None)
 bpy.context.collection.objects.link(root)
 gold = v.material("Construction yellow", (.95, .49, .025), .23, .32)
@@ -163,8 +168,10 @@ for side in [-1,1]:
         line("Rear reflector",[(side*x,y,z+dz) for x,y,dz in
               [(1.26,2.458,0),(1.18,2.492,.04),(.94,2.573,.05)]],.031,reflector)
 box("Engine access enclosure",(-.97,-.52,2.41),(1.6,1.84,1.32),graphite,.12)
-for y in [-1.12,-.88,-.64,-.40,-.16]:
-    box("Cooling grille",(-1.786,y,2.46),(.036,.095,.66),v.BLACK,.018)
+finishes = {"Core": v.BLACK, "Intake trim": gold, "Fin": shoe}
+for slot in grille.material_slots:
+    slot.material = finishes[slot.material.name]
+v.attach(grille, root)
 for side in [-1,1]:
     for center_y in [.53,1.18]:
         box("Service door seal",(side*1.838,center_y,2.40),(.016,.626,1.12),v.RUBBER,.008)
