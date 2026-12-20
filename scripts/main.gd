@@ -22887,6 +22887,8 @@ func _build_boule_court() -> void:
 		var player: Node3D = walker_data.pop_back().actor
 		player.position = _boule_waiting_spot(i)
 		player.rotation.y = 0
+		if i == 0:
+			player.get_node("Hair").mesh = preload("res://characters/BouleHair.obj")
 		player.get_node("Hair").material_override = _material([Color("#bcbab0"),Color("#817970"),Color("#d3c8ae")][i])
 		boule_players.append(player)
 		_animate_steps(player,0,0)

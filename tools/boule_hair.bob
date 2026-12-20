@@ -1,0 +1,10 @@
+# Face-local metres. +Y looks out over the nose and Z points up.
+_n = 32
+def ring(rx,ry,cy,z) = [(rx*cos(a),cy+ry*sin(a),z) for a in [2*pi*i/_n for i in range(_n)]]
+def hem(a) = .021+.065*sin(a)-.004*cos(4*a)+.006*cos(a)+.002*cos(9*a)
+def edge(r,h) = [(.109*r*cos(a),-.007+(.127+.011*sin(a))*r*sin(a),hem(a)+h) for a in [2*pi*i/_n for i in range(_n)]]
+Crop = loft([[(0,0,.033)], edge(.78,.005), edge(.975,0), edge(1,.008), ring(.109,.139,-.006,.104), ring(.100,.133,-.006,.124), ring(.086,.119,-.006,.141), ring(.065,.092,-.008,.158), ring(.035,.051,-.01,.168), [(0,-.01,.171)]])
+# Chevron with a slight central parting. Tuples give x, depth, height, radii in mm.
+_rows = [(0,126,-52,10,7),(6,126,-51,10,9),(14,122,-52,11,10),(24,114,-54,11,11),(34,106,-59,10,10),(42,99,-65,8,7),(48,93,-70,5,4)]
+def section(i) = [((1 if i>=0 else -1)*_rows[abs(i)][0]*.001,(_rows[abs(i)][1]+_rows[abs(i)][3]*cos(a))*.001,(_rows[abs(i)][2]+_rows[abs(i)][4]*sin(a))*.001) for a in [2*pi*j/10 for j in range(10)]]
+Chevron = loft([[(-.051,.088,-.073)]]+[section(i) for i in range(-6,7)]+[[(.051,.088,-.073)]])

@@ -1920,6 +1920,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Boulebanans grus fick finare korn och mjukare kontrast. Granskat i närbild i Godot. Bouleprovet passerade.
   - Kajens låga lyktor fick sockel, kant under huven och tre smala stag runt ljusspridaren. Granskat vid färjebryggan i Godot. Väderprovet passerade.
 - [ ] Boulebana, spelfigurer och klot
+  - [x] Give the thermos owner short silver hair and a chevron moustache in one surface. Front, profile, winter-hat and throwing views, plus boule and thermos audio scenarios, passed. [Model review](model-reviews/boule-hair.md).
 
 ## Tippbil och grusuppdrag
 
