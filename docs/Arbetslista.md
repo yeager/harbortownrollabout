@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Publish [desktop release 0.3.7](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.7) for Windows x64, macOS Apple Silicon/Intel and Linux portable/DEB/RPM. The [package audit](test-reviews/release-0.3.7-package-audit-20261220.md) records the six verified downloads, native startup checks, shared resource-pack integrity and remaining Windows FPS limit.
 - [x] Verkstaden spelar mutterdragare vid däckbyte och två sprutsvep vid ny lack. paint_workshop, workshop_tyres och vehicle_audio godkända i Godot NG, inklusive tysta avbrott och oförändrad färg.
 - [x] Dax har en stigande beställningssignal, kassaljud vid betalning och butikens signal vid nekad betalning med handkontroll. dax_drive_through godkänt med handkontroll och simulerad pekstyrning samt kiosk_and_shopper i Godot NG.
 - [x] Glassbilens glasskulor får stigande tonhöjd och snögubben ett jordgubbsplask. snow_ice_cream och ice_cream_route godkända i Godot NG med omvänd smakordning, tysta felval och dubbeltryck.
