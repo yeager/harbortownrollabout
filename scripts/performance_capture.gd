@@ -1,9 +1,14 @@
 extends Node
 ## Opt-in frame timing for a normal drive in an exported build.
 
-const CSV_HEADER := "frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms,engine_process_peak_ms,render_server_span_ms"
+const CSV_HEADER := "frame_ms,render_cpu_ms,render_gpu_ms,draw_calls,width,height,scale_3d,sun_shadow_range_m,pipelines_surface_total,pipelines_draw_total,pipelines_specialization_total,pipelines_canvas_total,pipelines_mesh_total,window_focused,vsync_mode,frame_limit_fps,camera_range_m,primitives,mesh_lod_threshold_px,occlusion_culling,adaptive_changes_total,game_update_ms,world_x,world_z,night_blend,rain_intensity,snow_intensity,player_warning_lights,short_traffic_headlights,camera_x,camera_y,camera_z,scale_3d_mode,sky_radiance_px,frame_setup_cpu_ms,physics_process_ms,engine_process_peak_ms,gameplay_segment,render_server_span_ms"
 const CAPTURE_USEC := 30_000_000
 const OUTPUT_PATH := "user://performance-capture.csv"
+
+const IMAGE_LIMIT := 48
+var capture_images := "--capture-images" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
+var pending_image: Image
+var images: Dictionary[int, Image] = {}
 
 var draw_start_usec := -1
 var draw_elapsed_usec := 0
@@ -15,6 +20,7 @@ var over_budget_frames := 0
 var rows := PackedStringArray()
 var worst_frame_ms := 0.0
 var worst_row := -1
+var gameplay_segment := 1
 var resumed_interval := false
 var worst_after_pause := false
 var slow_count := 0
@@ -44,6 +50,7 @@ var previous_occlusion_culling := false
 var previous_adaptive_changes := 0
 var logged_adaptive_changes := -1
 var adaptive_events := PackedStringArray()
+var update_start_usec := 0
 var game_update_usec := 0
 var previous_game_update_usec := 0
 var previous_actor_position := Vector3.ZERO
@@ -86,10 +93,18 @@ func _end_draw() -> void:
 	if draw_start_usec >= 0:
 		draw_elapsed_usec += Time.get_ticks_usec() - draw_start_usec
 		draw_start_usec = -1
+	if capture_images and previous_tick != 0 and not is_queued_for_deletion() and get_window().has_focus():
+		var frame := get_viewport().get_texture().get_image()
+		if frame != null and not frame.is_empty():
+			frame.convert(Image.FORMAT_RGB8)
+			frame.resize(480, 300, Image.INTERPOLATE_BILINEAR)
+			pending_image = frame
 
 
 func interrupt_interval() -> void:
+	pending_image = null
 	previous_tick = 0
+	update_start_usec = 0
 	draw_elapsed_usec = 0
 	resumed_interval = true
 
@@ -117,7 +132,13 @@ func _process(_delta: float) -> void:
 			game.limit_parked_vehicle_shadows,
 			game.graphics_quality.adaptive_enabled(),
 		]
-	var now := Time.get_ticks_usec()
+	# This child runs after the main update. A child-to-child interval would
+	# include the NEXT update while the CSV describes the previous draw.
+	var now := update_start_usec
+	update_start_usec = 0
+	if not now:
+		interrupt_interval()
+		return
 	var viewport := get_viewport()
 	var window := get_window()
 	var window_focused := window.has_focus()
@@ -126,7 +147,9 @@ func _process(_delta: float) -> void:
 		var frame_ms := elapsed / 1000.0
 		var focused := previous_window_focused and window_focused and not focus_lost_in_interval
 		render_samples.sample()
-		rows.append("%.3f,{timers},%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f,%.3f" % [
+		if resumed_interval and not rows.is_empty():
+			gameplay_segment += 1
+		rows.append("%.3f,{timers},%d,%d,%d,%.2f,%.0f,%d,%d,%d,%d,%d,%d,%d,%d,%.0f,%d,%.2f,%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f,%.2f,%d,%d,%.3f,%.3f,%.3f,%d,%.3f" % [
 			frame_ms,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			previous_viewport_size.x, previous_viewport_size.y, previous_scale, previous_sun_shadow_range,
@@ -148,8 +171,14 @@ func _process(_delta: float) -> void:
 			RenderingServer.get_frame_setup_time_cpu(),
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
-			draw_span_ms,
+			gameplay_segment, draw_span_ms,
 		])
+		if pending_image != null:
+			if focused:
+				if images.size() == IMAGE_LIMIT:
+					images.erase(images.keys()[0])
+				images[rows.size()] = pending_image
+			pending_image = null
 		_record_interval(elapsed, focused)
 		resumed_interval = false
 		if sampled_usec >= CAPTURE_USEC:
@@ -284,6 +313,10 @@ func _exit_tree() -> void:
 	output.store_line("# Game version: %s | Godot: %s" % [
 		ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info().string,
 	])
+	# CLI capture is created before the splash hands control to the game.
+	var launch: String = get_parent().launch_timing
+	if not launch.is_empty():
+		output.store_line("# Launch timing: " + launch)
 	var cpu := OS.get_processor_name().replace("\n", " ").replace("\r", " ")
 	output.store_line("# Processor: %s | Logical processors: %d" % [cpu if not cpu.is_empty() else "Unknown", OS.get_processor_count()])
 	output.store_line("# System: %s %s | Architecture: %s | Physical memory MiB: %d" % [
@@ -312,16 +345,19 @@ func _exit_tree() -> void:
 	output.store_line("# " + _stall_summary())
 	output.store_line("# " + _slow_run_summary())
 	output.store_line("# " + _budget_summary())
-	output.store_line("# Pipeline columns are cumulative engine counters. Compare adjacent rows for new compilations.")
+	output.store_line("# Pipeline columns are cumulative engine counters. Compare adjacent rows within one gameplay_segment for new compilations. A new segment follows a gameplay interruption.")
 	output.store_line("# Adaptive changes are cumulative since startup and apply from the first row showing the new count.")
 	for event in adaptive_events:
 		output.store_line("# " + event)
+	output.store_line("# frame_ms spans consecutive main update starts. Each row describes the update and draw following the first start.")
 	output.store_line("# Game update time covers the main scene's frame callback, before rendering and child callbacks.")
 	output.store_line("# Scene columns show the player location, night blend, precipitation and player warning-light switch state.")
 	output.store_line("# Short traffic headlights is 1 when the shorter road traffic headlight fade is selected.")
 	output.store_line("# Camera coordinates are in world metres. Scaling mode is the Godot Viewport enum value.")
 	output.store_line("# Frame setup CPU time is global across viewports. physics_process_ms and engine_process_peak_ms are the latest engine-reported peaks from an approximately one-second window, not this interval's timings. They may be delayed or unavailable; zero alone does not rule out a cost. Do not sum overlapping timers with interval wall time.")
 	output.store_line("# Engine process peak covers main-loop process, navigation, render sync and submission; it is wall time, not CPU utilization, and overlaps game/render timings.")
+	if capture_images:
+		output.store_line("# Image capture active. GPU readback affects frame times.")
 	output.store_line(CSV_HEADER)
 	output.store_string("\n".join(rows) + "\n")
 	output.flush()
@@ -333,6 +369,8 @@ func _exit_tree() -> void:
 		return
 	saved_ok = true
 	saved_rows = rows.size()
+	if not images.is_empty():
+		_save_images()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
 
 
@@ -345,7 +383,7 @@ func _graphics_memory_snapshot() -> PackedInt64Array:
 
 
 func _capture_summary() -> String:
-	var summary := "Performance capture: %d intervals | Startup: %.2f ms | Focused gameplay: %d/%d intervals" % [
+	var summary := "Performance capture: %d intervals | First gameplay interval: %.2f ms | Focused gameplay: %d/%d intervals" % [
 		rows.size(), startup_frame_ms, focused_frame_times.size(), rows.size() - 1,
 	]
 	if focused_frame_times.is_empty():
@@ -366,3 +404,15 @@ func _median() -> float:
 func _percentile(fraction: float) -> float:
 	var index := clampi(ceili(focused_frame_times.size() * fraction) - 1, 0, focused_frame_times.size() - 1)
 	return focused_frame_times[index]
+
+func _save_images() -> void:
+	var folder := "user://drive-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
+	var directory := DirAccess.open("user://")
+	if directory.make_dir(folder) != OK or directory.copy(OUTPUT_PATH, folder.path_join("performance-capture.csv")) != OK:
+		push_warning("Cannot save image capture in " + folder)
+		return
+	for row in images:
+		if images[row].save_png(folder.path_join("row-%06d.png" % row)) != OK:
+			push_warning("Cannot save image for data row %d" % row)
+			return
+	print("Gameplay images saved in ", ProjectSettings.globalize_path(folder))

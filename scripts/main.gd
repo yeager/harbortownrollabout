@@ -1763,6 +1763,7 @@ func _reset_parked_controls() -> void:
 
 # Set by the splash only. Direct scene launches and scenario tests initialize synchronously.
 var startup_progress := Callable()
+var launch_timing := ""
 var startup_trace_started_usec := -1
 var startup_trace_previous_usec := -1
 
@@ -2027,6 +2028,7 @@ func _sync_flight_audio() -> void:
 var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
+	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
 	milling_crew_speed = Vector2.ZERO
 	paver_feed_rate = 0.0
 	if star_writer != null and not star_writer.is_alive():
@@ -2037,7 +2039,6 @@ func _process(delta: float) -> void:
 		var dlss = preload("res://scripts/graphics_dlss.gd")
 		if dlss.recover_if_unavailable(get_window(), graphics_quality, dlss.runtime_available()):
 			print("DLSS runtime became unavailable; restored ordinary graphics settings.")
-	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
 	if graphics_quality.adaptive_enabled() and DisplayServer.get_name() != "headless":
 		var window := get_window()
 		var previous_shadow_step := graphics_quality.adaptive_shadow_step
@@ -2436,6 +2437,7 @@ func _process(delta: float) -> void:
 	if update_phase_probe != null:
 		update_phase_probe.mark("camera_visibility_ui")
 	if capture_start > 0:
+		performance_capture.update_start_usec = capture_start
 		performance_capture.game_update_usec = Time.get_ticks_usec() - capture_start
 
 

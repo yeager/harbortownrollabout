@@ -31,11 +31,26 @@ func run() -> void:
 	for i in 12:
 		await process_frame
 	var capture = game.performance_capture
+	if "--capture-images" in OS.get_cmdline_user_args():
+		assert(capture.capture_images)
+		for i in 55:
+			await process_frame
+		assert(capture.images.size() == 48)
+		assert(capture.images.keys()[0] == capture.rows.size() - 47)
+		assert(capture.images[capture.rows.size()].get_size() == Vector2i(480, 300))
+	else:
+		assert(capture.images.is_empty())
 	# Force a real scale adjustment before the next capture callback.
 	var quality = game.graphics_quality
 	quality.select("adaptive_resolution", 1)
 	quality.select("render_scale", 85)
 	Engine.max_fps = 60
+	var transition := "--transition" in OS.get_cmdline_user_args()
+	if transition:
+		quality.apply_viewport(root)
+		var baseline: int = capture.sampled_usec
+		while capture.sampled_usec - baseline < 1200000:
+			await process_frame
 	var initial_count: int = quality.adaptive_change_count
 	for i in 120:
 		quality.update_adaptive_resolution(root, .025, true, 130)
@@ -47,6 +62,11 @@ func run() -> void:
 	assert(capture.adaptive_events.size() == 1)
 	var event_prefix := "# Adaptive graphics at data row %d | Count %d -> %d | Scale 0.75" % [
 		expected_row, initial_count, initial_count + 1]
+	if transition:
+		var adjusted: int = capture.sampled_usec
+		while capture.sampled_usec - adjusted < 1200000:
+			await process_frame
+	var segment := 1
 	for action in ["quit", "pause", "focus"]:
 		game.graphics_quality.sample_adaptive_frame(root, true, 1000000)
 		game.graphics_quality.sample_adaptive_frame(root, true, 1500000)
@@ -72,6 +92,8 @@ func run() -> void:
 		assert(capture.sampled_usec == total and capture.rows.size() == count)
 		await process_frame
 		assert(capture.rows.size() == count + 1)
+		segment += 1
+		assert(capture.rows[-1].split(",")[-2].to_int() == segment)
 	for i in 12:
 		await process_frame
 	game.performance_capture.queue_free()
@@ -83,8 +105,14 @@ func run() -> void:
 	var file := FileAccess.open("user://performance-capture.csv", FileAccess.READ)
 	assert(file != null)
 	var content := file.get_as_text()
+	if transition:
+		var snapshot := FileAccess.open("user://transition.csv", FileAccess.WRITE)
+		snapshot.store_string(content)
+		snapshot.close()
 	assert(content.contains("# Game version:") and content.contains("frame_ms,render_cpu_ms"))
+	assert(not content.contains("# Launch timing:")) # Direct scene loads bypass the splash.
 	assert(content.contains("# Focused stalls:"))
+	assert(content.contains("First gameplay interval:"))
 	assert(content.contains("# Focused frame budget:"))
 	assert(content.count(event_prefix) == 1)
 	var labels := preload("res://scripts/performance_capture.gd").CSV_HEADER.split(",")
@@ -109,6 +137,7 @@ func run() -> void:
 			columns = fields.size()
 			continue
 		assert(fields.size() == columns and fields[-1].is_valid_float())
+		assert(fields[labels.find("game_update_ms")].to_float() <= fields[0].to_float())
 		assert(fields[engine_peak_column].is_valid_float() and fields[engine_peak_column].to_float() >= 0.0)
 		assert(fields[1].is_valid_float() and fields[2].is_valid_float())
 		assert(fields[1].to_float() >= 0.0 and fields[2].to_float() >= 0.0)
@@ -118,13 +147,19 @@ func run() -> void:
 			assert(fields[labels.find("scale_3d")] == "0.75")
 			assert(fields[labels.find("adaptive_changes_total")].to_int() == initial_count + 1)
 	assert(samples > 0)
+	assert(content.contains("gameplay_segment,render_server_span_ms"))
 	if DisplayServer.get_name() != "headless":
 		assert(drew)
+	game.launch_timing = "Menu 250.00 ms"
 	button.pressed.emit()
 	assert(button.disabled and is_instance_valid(game.performance_capture))
+	for i in 4:
+		await process_frame
 	game.performance_capture.queue_free()
 	await process_frame
 	assert(not button.disabled and game.performance_capture == null)
+	var repeated := FileAccess.get_file_as_string("user://performance-capture.csv")
+	assert(repeated.count("# Launch timing: Menu 250.00 ms") == 1)
 	game._toggle_pause()
 	button.pressed.emit()
 	assert(game.performance_capture.rows.is_empty())

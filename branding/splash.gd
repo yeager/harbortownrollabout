@@ -34,14 +34,17 @@ class CityLoad extends Node:
 var city_load: CityLoad
 var game: Node
 var started_at := 0
+var resources_usec := 0
 var restore_3d_rendering := false
 
 @onready var progress_bar: ProgressBar = $Background/Progress
 @onready var status_label: Label = $Background/Status
 
-func _trace_time(stage: String) -> void:
+func _trace_time(stage: String) -> int:
+	var now := Time.get_ticks_usec()
 	if "--log-city-startup" in OS.get_cmdline_user_args():
-		print("Splash timing | %s | %.2f ms since engine start" % [stage, Time.get_ticks_usec() / 1000.0])
+		print("Splash timing | %s | %.2f ms since engine start" % [stage, now / 1000.0])
+	return now
 
 func _ready() -> void:
 	_trace_time("splash ready")
@@ -91,7 +94,7 @@ func _ready() -> void:
 		return
 	_set_progress(RESOURCE_PROGRESS, "Building streets and neighborhoods…")
 	await get_tree().process_frame
-	_trace_time("resources loaded")
+	resources_usec = _trace_time("resources loaded")
 	game = scene.instantiate()
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	game.startup_progress = _show_world_progress
@@ -131,21 +134,28 @@ func _show_loading_error() -> void:
 
 
 func _finish_loading(stage: String) -> void:
+	var before_warmup := 0
 	var renders_frames := DisplayServer.get_name() != "headless"
 	if renders_frames:
 		_set_progress(progress_bar.value, "Rendering the first view…")
+		before_warmup = _trace_time("before equipment warmup")
 		preload("res://scripts/equipment_warmup.gd").schedule(self, game)
 		await _wait_for_visible_frame()
-	_trace_time("before 3D")
+	var before_view := _trace_time("before 3D")
 	if restore_3d_rendering:
 		get_viewport().disable_3d = false
 	if renders_frames:
 		await _wait_for_visible_frame()
-	_trace_time("first view drawn")
+	var after_view := _trace_time("first view drawn")
 	_set_progress(progress_bar.max_value, stage)
 	if renders_frames:
 		await _wait_for_visible_frame()
-	_trace_time("menu handoff")
+	var handoff := _trace_time("menu handoff")
+	if renders_frames:
+		game.launch_timing = "Menu %.2f ms | Through resource load %.2f ms | City setup %.2f ms | Preparation frame %.2f ms | First view %.2f ms | Handoff %.2f ms" % [
+			handoff / 1000.0, resources_usec / 1000.0, (before_warmup - resources_usec) / 1000.0,
+			(before_view - before_warmup) / 1000.0, (after_view - before_view) / 1000.0, (handoff - after_view) / 1000.0,
+		]
 	game.process_mode = Node.PROCESS_MODE_INHERIT
 	get_tree().current_scene = game
 	queue_free()
