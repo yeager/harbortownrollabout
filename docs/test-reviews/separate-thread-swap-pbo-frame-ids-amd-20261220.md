@@ -1,0 +1,9 @@
+# X11 swap-boundary frame IDs with asynchronous PBO, AMD, 2026-12-20
+
+A cache-only Godot NG `bb1eea463c` build sampled one GL_BACK pixel at X11 `glXSwapBuffers` using a pixel-buffer object and a nonblocking fence check on later swaps. A cloned archived Station fixture encoded the submitted scene frame in a 12×12 red marker at the top-left corner. Its per-callback viewport readback and screenshot on a zero callback were removed. The active engine and game trees were not edited.
+
+One safe and two separate-thread runs used X11/OpenGL Compatibility, 960×600, dry-night Station driving, fixed 60 Hz simulation, Performance preset, 100 m view, 0.75 scale, no adaptive graphics or radio, CPU 0–15, 120 sampled frames and fresh absolute XDG profiles. All three exited zero with 120/120 focus, no rejected frames and traffic trajectory checksum `1298381367`. Each swap stream contained exactly the consecutive marker bytes **34 through 184** after five startup pixels. Shutdown swaps repeated 184; two final PBO tickets remained pending at exit. At final drain each run recorded 184 draw begins/ends, 184 callbacks and 185 swaps (the extra swap occurred at startup).
+
+This confirms the order and continuity of **Godot back-buffer content at X11 swap calls in these three runs**. It does not reproduce the earlier rejected frame-1/frame-66 callbacks, establish physical monitor presentation through the compositor, verify live-rain parity, or prove Windows behavior. Run medians were 26.3705 ms safe and 19.7215/21.074 ms separate, but shader caches were not matched, so these are **not** an FPS A/B. The product default and pinned engine remain unchanged.
+
+Isolated source and logs: `/home/yeager/.cache/harbortown-swap-probe/engine` and `pbo-{safe,separate,separate2}/run.log`, `frames.csv`. The accepted marker sequence was checked directly from each `HT_PIXEL_FINAL` line. The readback itself may alter scheduling, even with one pixel and asynchronous polling.
