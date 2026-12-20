@@ -257,6 +257,28 @@ def build():
 
     tilt = pivot("Hooklift tilt axle", TILT_AXLE, root)
     pin("Tilt pivot pin", (0, 0, 0), .104, 1.36, parent=tilt)
+    hose = v.material("Hydraulic hose rubber", (.018, .021, .023), .01, .88)
+    hose_parts = []
+    port_parts = []
+    def hose_run(name, points, radius=.019):
+        path = bpy.data.curves.new(name, "CURVE")
+        path.dimensions = "3D"
+        path.resolution_u = 1
+        path.bevel_depth = radius
+        path.bevel_resolution = 2
+        spline = path.splines.new("POLY")
+        spline.points.add(len(points) - 1)
+        for point, position in zip(spline.points, points):
+            point.co = (*position, 1)
+        obj = bpy.data.objects.new(name, path)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = tilt
+        obj.data.materials.append(hose)
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.convert(target="MESH")
+        obj.select_set(False)
+        hose_parts.append(obj)
     for side in (-1, 1):
         box("Roller bed guide", (side * .52, -2.767, DECK - TILT_AXLE[2] - .07), (.17, 5.84, .14), steel, parent=tilt)
         pin("Rear deck roller", (side * .52, -.11, .038), .102, .26, parent=tilt)
@@ -265,6 +287,26 @@ def build():
                          (side * .28, -1.39, -.13), .086, steel, tilt)
         cylinder_between("Lift piston rod", (side * .28, -1.41, -.133),
                          (side * .28, -.66, .01), .050, zinc, tilt)
+        # Flexible lines stay with the tilting subframe and clear the piston sweep.
+        for offset in (-.032, .032):
+            x = side * (.69 + offset)
+            hose_run("Lift hydraulic hose", [
+                (x, -2.61, -.14), (x, -2.52, -.23), (x, -2.30, -.27),
+                (x, -2.04, -.25), (x, -1.79, -.18), (x, -1.64, -.06),
+                (x, -1.56, -.01),
+            ])
+        port_parts.append(box("Hydraulic hose rear port", (side * .62, -2.61, -.06),
+                              (.22, .11, .16), steel, .008, tilt))
+        port_parts.append(box("Hydraulic hose front port", (side * .62, -1.56, .08),
+                              (.22, .11, .18), steel, .008, tilt))
+    for parts, name in ((hose_parts, "Four hydraulic hose runs"),
+                        (port_parts, "Hydraulic hose ports")):
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in parts:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        parts[0].name = name
     reach = pivot("Hooklift reach arm", (0, 0, 0), tilt)
     box("Lower reach beam", (0, -1.395, .015), (.48, 2.79, .19), steel, parent=reach)
     joint = pivot("Hooklift jib joint", (0, -2.85, 0), reach)
