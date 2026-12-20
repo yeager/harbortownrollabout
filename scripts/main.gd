@@ -17797,15 +17797,12 @@ func _build_depot() -> void:
 		lid.name = "LidHinge"
 		bin.add_child(lid)
 		lid.position = Vector3(0,.953,.302)
-		_make_box("Hinged lid", Vector3(.72,.057,.64), Vector3(0,.014,-.302), lid_color, false, lid)
-		var lid_trim := lid_color.darkened(.18)
-		for handle_x in [-.083, .083]:
-			_make_box("Lid handle foot", Vector3(.038, .043, .039),
-				Vector3(handle_x, .060, -.567), lid_trim, false, lid)
-		_make_box("Lid pull", Vector3(.204, .024, .037), Vector3(0, .087, -.567), lid_trim, false, lid)
-		for rib_x in [-.23, -.115, 0.0, .115, .23]:
-			_make_box("Molded lid rib", Vector3(.022, .014, .37),
-				Vector3(rib_x, .047, -.298), lid_color.lightened(.07), false, lid)
+		var cover := MeshInstance3D.new()
+		cover.name = "Hinged lid"
+		# The molded shell, grip and ribs share a mesh with its origin on the hinge.
+		cover.mesh = preload("res://environment/refuse_lid.obj")
+		cover.material_override = _material(lid_color)
+		lid.add_child(cover)
 		for rib_z in [-.45, -.16]:
 			_make_box("Lid underside cross brace", Vector3(.60, .022, .026),
 				Vector3(0, -.019, rib_z), lid_color.darkened(.11), false, lid)
