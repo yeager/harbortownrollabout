@@ -213,3 +213,7 @@ Committed game main `a1878aed` was archived into a new isolated local project, e
 ## Flakväx rear mudguards main export
 
 Committed `05a6714b` was archived into an isolated project and imported with pinned Godot NG `a1e61e917` using fresh XDG paths. Local Linux release export completed, with PCK SHA-256 `b8c22f527223a76961a937e54728f4827113e071180a1f50328d37b319a51507`; executable SHA-256 remained `ec55948e254bec1f41a0644c8d070c8fda3521af67b67439a0abd69244cb0010`. The exported Linux executable started under X11/OpenGL on the AMD host and reached the main menu and speedometer checks. Import, export and startup logs had no error markers. These checks do not establish Windows performance or a frame-rate gain.
+
+## Midsummer frame main export
+
+Committed `8cc31679` was archived into an isolated project and imported with pinned Godot NG `a1e61e917` using fresh XDG paths. Local Linux release export completed, with PCK SHA-256 `6daf52cd28f48e6958ee88876d7823c265106f7e16a3c5e8fd0dbb721c10aaa0`; executable SHA-256 remained `ec55948e254bec1f41a0644c8d070c8fda3521af67b67439a0abd69244cb0010`. The exported Linux executable started under X11/OpenGL on the AMD host and reached the main menu and speedometer checks. The model's separate in-town summer day/night and weather tests passed before integration. No Windows behavior or FPS change was measured.
