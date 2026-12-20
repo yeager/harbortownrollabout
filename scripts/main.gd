@@ -7556,9 +7556,13 @@ func _build_petrol_station(center: Vector3) -> void:
 	_make_driving_surface("Station forecourt", Vector3(forecourt.size.x,.12,forecourt.size.y),
 		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
 	_build_ev_charge_bay()
-	_make_box("Canopy underside",Vector3(16,.22,9),center+Vector3(-2,4.45,-3),cream).material_override = enamel
-	_make_box("Golden fascia",Vector3(16.15,.46,9.15),center+Vector3(-2,4.73,-3),gold).material_override = gold_enamel
-	_make_box("Roof flashing",Vector3(16.24,.09,9.24),center+Vector3(-2,5,-3),cream).material_override = enamel
+	var canopy := preload("res://environment/station_canopy.glb").instantiate() as Node3D
+	canopy.position = center + Vector3(-2, 4.34, -3)
+	add_child(canopy)
+	var soffit := canopy.get_node("StationCanopy/Soffit") as MeshInstance3D
+	for surface in soffit.mesh.get_surface_count():
+		if soffit.mesh.surface_get_material(surface).resource_name == "Opal ribbon":
+			soffit.set_surface_override_material(surface, _entry_light_diffuser())
 	for yaw: float in [PI,0.0,PI*.5,-PI*.5]:
 		var outward := Vector3.BACK.rotated(Vector3.UP,yaw)
 		var sign_center := center+Vector3(-2,5.70,-3)+outward*(7.55 if absf(outward.x)>.5 else 4.06)
@@ -7754,12 +7758,6 @@ func _build_petrol_station(center: Vector3) -> void:
 			canopy_light.spot_angle = 65
 			canopy_light.spot_attenuation = .55
 			canopy_light.light_color = Color("#fff2dc")
-	# Four flush strips follow the fascia and dim with the canopy lamps.
-	for sign_side: float in [-1.0, 1.0]:
-		var long_strip := _make_box("Canopy light strip", Vector3(16.16,.07,.025), center+Vector3(-2,4.56,-3+sign_side*4.58), cream)
-		var end_strip := _make_box("Canopy end light strip", Vector3(.025,.07,9.16), center+Vector3(-2+sign_side*8.08,4.56,-3), cream)
-		long_strip.material_override = entrance_diffuser
-		end_strip.material_override = entrance_diffuser
 	var kiosk := center+Vector3(-3,0,6)
 	var shell := Vector3(12,3.2,4.4)
 	building_bounds.append(AABB(kiosk+Vector3(-6,-1,-2.2),shell+Vector3.UP))

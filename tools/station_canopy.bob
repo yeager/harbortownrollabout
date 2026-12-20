@@ -1,0 +1,8 @@
+# Station canopy in metres. Origin at soffit, with 10 mm overlap at stepped seams.
+def course(w,r,z,h) = box(w,w-7,h) | bevel(vertical,r,5) | move(0,0,z+h/2)
+def ivory(s) = s | mat("Ivory enamel", color=(1,.956,.792), roughness=.35)
+Soffit = ivory(course(16,.56,0,.135))
+Reveal = course(16.09,.605,.125,.068) | mat("Burgundy reveal", color=(.24,.025,.033), roughness=.42)
+Diffuser = course(16.17,.645,.183,.074) | mat("Opal ribbon", color=(1,.77,.49), roughness=.45)
+Fascia = course(16.15,.635,.247,.388) | mat("Sunflower enamel", color=(.921,.48,.025), roughness=.34)
+Coping = ivory(course(16.24,.68,.625,.080) | bevel(top_rim,.025,1))

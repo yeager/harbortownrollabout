@@ -1773,6 +1773,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - [x] Add recessed steel outlets to all 16 Fält fountain domes with editable Bob and Blender sources. Pinned Godot NG alignment, weather-transition and AMD OpenGL graphical checks passed; the winter cover and spray style still need a full art review. [Evidence](model-reviews/field-nozzle.md).
   - [x] Fit shared white winter hoods to the 16 Fält outlets. Blender QA, pinned Godot NG alignment and seasonal tests, and AMD day and night views passed. [Evidence](model-reviews/field-hood.md).
 - [ ] Sjömackens stationsbyggnad, skärmtak och pumpanläggning
+  - [x] Rebuild the Harbor Fuel canopy with a rounded fascia and continuous dimmable light strip. AMD day, night and corner views, both pillar contacts, and fuel/charging/car-wash scenarios passed. [Model review](model-reviews/station-canopy.md).
   - Biltvättens båda spolstolpar står på asfalten. Sex munstycken med slangar byggdes i Bob, och vattenstrålarna börjar i öppningarna. Kontrollerat med ljud, tvätt och lastad bärgare i Godot. [Underlag](model-reviews/wash-tower-20261220.md).
 - [ ] Depåns byggnader, garage och parkeringsytor
   - Västra parkeringens P-skylt fick rundade hörn och två skruvade byglar i Bob. Båda byglarna möter stolpen inom en millimeter. Skylt- och skadeproven passerade. Parkeringsprovet väljer fortfarande Harly vid mopeden. [Underlag](model-reviews/fleet-sign-20261220.md).
