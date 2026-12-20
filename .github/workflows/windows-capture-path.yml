@@ -48,7 +48,14 @@ jobs:
           New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
           $godot = Join-Path $env:RUNNER_TEMP 'pinned-godot/godot.console.exe'
           $log = Join-Path $env:RUNNER_TEMP 'windows-capture-path.log'
-          & $godot --headless --path (Get-Location).Path --log-file $log --script res://tests/windows_capture_path.gd
+          $project = Join-Path $env:RUNNER_TEMP 'capture-project'
+          New-Item -ItemType Directory -Force (Join-Path $project 'scripts'), (Join-Path $project 'tests') | Out-Null
+          Copy-Item scripts/performance_capture.gd, scripts/render_time_samples.gd (Join-Path $project 'scripts')
+          Copy-Item tests/windows_capture_path.gd (Join-Path $project 'tests')
+          $settings = @(Get-Content project.godot | Where-Object { $_ -match '^(config/name|config/use_custom_user_dir|config/custom_user_dir_name)=' })
+          if ($settings.Count -ne 3) { throw 'The source project user-data settings changed' }
+          @('[application]') + $settings | Set-Content -Encoding utf8 (Join-Path $project 'project.godot')
+          & $godot --headless --path $project --log-file $log --script res://tests/windows_capture_path.gd
           if ($LASTEXITCODE -ne 0) { throw "Godot exited with $LASTEXITCODE" }
           if (!(Select-String -LiteralPath $log -SimpleMatch 'Performance capture file created:')) {
             throw 'The Windows capture test did not create its waiting CSV'
