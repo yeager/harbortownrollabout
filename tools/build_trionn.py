@@ -137,6 +137,9 @@ operator_cab()
 box("Cab roof",(0,-1.70,3.71),(2.42,1.68,.22),ivory,.081)
 for side in (-1,1):
     box("Glazing pillar",(side*1.04,-2.505,2.88),(.102,.075,1.45),v.DARK)
+    box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
+    box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
+    box("Cab mirror glass",(side*1.36,-2.486,3.31),(.105,.012,.27),v.METAL,.006)
     box("Upper side cover",(side*1.55,1.10,2.94),(.13,3.45,.62),ivory)
     if side < 0:
         for index in range(8):
