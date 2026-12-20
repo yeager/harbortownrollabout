@@ -11,6 +11,26 @@ func verify() -> void:
 	game.set_process(false)
 	game.traffic_data.clear()
 	var site = game.construction_site
+	var compact := site.get_node("ParkedSkidSteer/SiteLoader/SkidSteer") as MeshInstance3D
+	var bounds := compact.global_transform * compact.get_aabb()
+	var yard := site.get_node("Construction gravel") as MeshInstance3D
+	var surface := yard.global_transform * yard.get_aabb()
+	for marking: MeshInstance3D in game.mobile_crane.find_children("Lift zone marking*", "MeshInstance3D", true, false):
+		if bounds.grow(.5).intersects(marking.global_transform * marking.get_aabb()):
+			printerr("Skid steer obstructs the crane lift zone")
+			game._finish_quit(false, 1)
+			return
+	if absf(bounds.position.y - surface.end.y) > .002 or bounds.size.distance_to(Vector3(1.575, 1.976, 3.173)) > .01:
+		printerr("Skid steer off gravel or wrong scale ", bounds, " yard ", surface)
+		game._finish_quit(false, 1)
+		return
+	for offset in [Vector3.ZERO, Vector3.FORWARD * 1.43, Vector3.LEFT * 1.7, Vector3.RIGHT * 1.7]:
+		var probe: Vector3 = bounds.get_center() + offset
+		probe.y = game._foot_height(probe.x, probe.z)
+		if game._on_foot_clear(probe) == (offset.x == 0):
+			printerr("Unexpected skid steer collision at ", probe)
+			game._finish_quit(false, 1)
+			return
 	if not site.find_children("Temporary site fence*", "MultiMeshInstance3D", true, false).is_empty():
 		printerr("Construction perimeter fence remains visible")
 		game._finish_quit(false, 1)

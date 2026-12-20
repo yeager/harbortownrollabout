@@ -67,6 +67,12 @@ func build(town: Node3D, road_edge_z: float) -> void:
 		for board in range(5):
 			_box("Stacked sawn timber", Vector3(.19,.115,3.8),
 				Vector3(9+board*.21,.08+layer*.117,8.2), TIMBER)
+	var compact := preload("res://environment/skid_steer.glb").instantiate() as Node3D
+	compact.name = "ParkedSkidSteer"
+	compact.position = Vector3(17.8, -.02, 4.7)
+	add_child(compact)
+	var shell := compact.get_node("SiteLoader/SkidSteer") as MeshInstance3D
+	city.building_bounds.append(shell.global_transform * shell.get_aabb())
 	var loader := preload("res://vehicles/wheel_loader.glb").instantiate() as Node3D
 	loader.name = "ParkedWheelLoader"
 	loader.position = Vector3(25,-.02,0)
