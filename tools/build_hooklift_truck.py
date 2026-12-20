@@ -114,9 +114,8 @@ def build():
         box("Satin equipment locker", (side * .79, -.58, .74), (.49, 1.21, .35), zinc, .042)
         box("Locker latch", (side * 1.045, -.45, .78), (.042, .15, .088), rubber)
         for y in (1.52, 2.89):
-            box("Rear mudguard top", (side * 1.055, y, 1.105), (.49, 1.17, .080), rubber, .033)
             box("Mudguard mounting bracket", (side * .66, y - .20, .985), (.46, .10, .22))
-            box("Mudflap hanger", (side * 1.055, y + .55, .974), (.43, .079, .228), rubber)
+            box("Mudflap hanger", (side * 1.055, y + .535, .905), (.43, .079, .104), rubber)
             box("Rear mudflap", (side * 1.055, y + .575, .63), (.45, .063, .50), rubber)
         box("Underrun beam mounting leg", (side * .42, 4.08, .594), (.16, .14, .27))
         box("Work lamp bezel", (side * .855, 3.77, 1.137), (.144, .086, .10), rubber)
@@ -126,6 +125,22 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
+    # All four rear wings share one rubber surface, fixed to the chassis.
+    with tempfile.TemporaryDirectory() as work:
+        wings = Path(work) / "wings.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", wings, ROOT / "tools/hooklift_mudguards.bob"
+        ], text=True)
+        part = json.loads(result)["parts"]["wings"]
+        assert part["watertight"] and part["volume"] > 0
+        assert part["components"] == 4 and part["genus"] == 0
+        bpy.ops.import_scene.gltf(filepath=str(wings))
+    guards = bpy.data.objects["wings"]
+    guards.name = "Flakvax rear mudguards"
+    guards.data.materials.clear()
+    guards.data.materials.append(rubber)
+    guards.parent = root
+
     # The four swept louvres share a single finish and sit on the cooling fins.
     with tempfile.TemporaryDirectory() as work:
         grille = Path(work) / "grille.glb"
