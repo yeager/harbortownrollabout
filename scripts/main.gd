@@ -22549,10 +22549,10 @@ func _build_birthday_delivery() -> void:
 	var card := Color("#e8b7be")
 	_make_box("Cake board",Vector3(.47,.018,.47),Vector3.ZERO,card,false,cake_box)
 	for side in [-1,1]:
-		_make_box("Carton side",Vector3(.012,.16,.47),Vector3(.23*side,.08,0),card,false,cake_box)
-		_make_box("Carton end",Vector3(.47,.16,.012),Vector3(0,.08,.23*side),card,false,cake_box)
+		_make_box("Carton side",Vector3(.012,.22,.47),Vector3(.23*side,.11,0),card,false,cake_box)
+		_make_box("Carton end",Vector3(.47,.22,.012),Vector3(0,.11,.23*side),card,false,cake_box)
 	cake_box.add_child(cake_lid)
-	cake_lid.position = Vector3(0,.16,.235)
+	cake_lid.position = Vector3(0,.22,.235)
 	_make_box("Bakery lid",Vector3(.48,.018,.48),Vector3(0,.009,-.235),card.lightened(.18),false,cake_lid)
 	for side in [-1, 1]:
 		_make_box("Cake lid folded side", Vector3(.008, .029, .48),
@@ -22582,6 +22582,9 @@ func _build_birthday_delivery() -> void:
 		var angle := TAU * dollop / border.instance_count
 		border.set_instance_transform(dollop, Transform3D(Basis.IDENTITY,
 			Vector3(.194 * cos(angle), .148, .194 * sin(angle))))
+	var candles := preload("res://environment/cake_candles.glb").instantiate() as Node3D
+	candles.rotation.x = PI / 2
+	cake_box.add_child(candles)
 	var piping := MultiMeshInstance3D.new()
 	piping.name = "Piped icing border"
 	piping.multimesh = border
