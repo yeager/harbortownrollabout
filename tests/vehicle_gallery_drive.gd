@@ -381,66 +381,30 @@ func check_driving(game) -> void:
 				quit(1)
 				return
 			road_indices = [index]
-	var thumbnails := {}
-	var atlas_image := preload("res://vehicles/menu_thumbnails.png").get_image()
-	var standalone_pictures := {
-		game.SANDCAT: preload("res://vehicles/sandcat_thumbnail.png"),
-		game.CONTAINER_TRUCK: preload("res://vehicles/container_truck_thumbnail.png"),
-		game.BUCKET_TRUCK: preload("res://vehicles/bucket_truck_thumbnail.png"),
-		game.HARLY: preload("res://vehicles/harly_thumbnail.png"),
-		game.POLICE_MOTORCYCLE: preload("res://vehicles/police_motorcycle_thumbnail.png"),
-		game.HOOKLIFT_TRUCK: preload("res://vehicles/hooklift_truck_thumbnail.png"),
-		game.SWEEPER: preload("res://vehicles/street_sweeper_thumbnail.png"),
-		game.PUMP_TRUCK: preload("res://vehicles/concrete_pump_thumbnail.png"),
-		game.TIMBER_TRUCK: preload("res://vehicles/timber_truck_thumbnail.png"),
-		game.DUMPER: preload("res://vehicles/articulated_dumper_thumbnail.png"),
-		game.TIPPER: preload("res://vehicles/tipper_thumbnail.png"),
-		game.BULLDOZER: preload("res://vehicles/bulldozer_thumbnail.png"),
-		game.GULLWING: preload("res://vehicles/gullwing_thumbnail.png"),
-		game.FOORD_T: preload("res://vehicles/foord_t_thumbnail.png"),
-		game.AVENTARO: preload("res://vehicles/aventaro_thumbnail.png"),
-		game.TURBO_86: preload("res://vehicles/porsje_911_turbo86_thumbnail.png"),
-		game.WILLIS_JIP: preload("res://vehicles/willis_jip_thumbnail.png"),
-		game.CONTINENTALE: preload("res://vehicles/bentli_continentale_thumbnail.png"),
-		game.MATREX: preload("res://vehicles/adrio_matrex_thumbnail.png"),
-		game.HUNTSMAN: preload("res://vehicles/viarello_huntsman_thumbnail.png"),
-		game.PETERBILD: preload("res://vehicles/peterbild_379_thumbnail.png"),
-		game.AIRSTRIM: preload("res://vehicles/airstrim_globetour_thumbnail.png"),
-		game.CHEVRAY_G20: preload("res://vehicles/chevray_g20_thumbnail.png"),
-		game.HEAVY_RECOVERY: preload("res://vehicles/heavy_recovery_thumbnail.png"),
-		game.PORSJE_917: preload("res://vehicles/porsje_917_thumbnail.png"),
-		game.MAYBAR: preload("res://vehicles/merseda_maybar_thumbnail.png"),
-		game.SYBERTRAK: preload("res://vehicles/teslo_sybertrak_thumbnail.png"),
-		game.PAVER: preload("res://vehicles/asphalt_paver_thumbnail.png"),
-		game.MIXER_TRUCK: preload("res://vehicles/concrete_mixer_thumbnail.png"),
-		game.LADDER_TRUCK: preload("res://vehicles/ladder_truck_thumbnail.png"),
-		game.SNOW_BLOWER: preload("res://vehicles/snow_blower_thumbnail.png"),
-		game.VACUUM_TRUCK: preload("res://vehicles/vacuum_truck_thumbnail.png"),
-		game.ROAD_MARKER: preload("res://vehicles/road_marker_thumbnail.png"),
-		game.ROAD_MILL: preload("res://vehicles/road_mill_thumbnail.png"),
-		game.DOCTOR_CAR: preload("res://vehicles/doctor_suv_thumbnail.png"),
-	}
+	var atlas := preload("res://vehicles/menu_gallery_atlas.png")
+	var atlas_image := atlas.get_image()
+	if atlas_image.get_size() != Vector2i(1536, 1536):
+		printerr("Vehicle gallery atlas must be six columns and twelve rows")
+		quit(1)
+		return
+	var regions := {}
 	for tile: Button in game.vehicle_selector.get_children():
-		if road_indices.size() == 1 and tile.get_index() != road_indices[0]:
-			continue
-		var standalone := standalone_pictures.get(tile.get_index()) as Texture2D
-		if standalone:
-			if tile.icon != standalone or not standalone.get_image().get_used_rect().has_area():
-				printerr("Missing standalone picture on ", tile.text)
-				quit(1)
-				return
-			continue
+		var index := tile.get_index()
 		var picture := tile.icon as AtlasTexture
-		if not picture or picture.atlas != preload("res://vehicles/menu_thumbnails.png") or thumbnails.has(picture.region):
-			printerr("Missing or reused picture on ", tile.text)
+		var expected_region := Rect2(index % 6 * 256, floori(index / 6.0) * 128, 256, 128)
+		if not picture or picture.atlas != atlas or picture.region != expected_region or regions.has(picture.region):
+			printerr("Missing or reused gallery picture on ", tile.text)
 			quit(1)
 			return
-		var image := atlas_image.get_region(Rect2i(picture.region))
-		if image.get_used_rect().has_area() == false:
-			printerr("Empty vehicle picture on ", tile.text)
+		if not atlas_image.get_region(Rect2i(picture.region)).get_used_rect().has_area():
+			printerr("Empty gallery picture on ", tile.text)
 			quit(1)
 			return
-		thumbnails[picture.region] = true
+		regions[picture.region] = true
+	if regions.size() != expected_tiles:
+		printerr("Gallery picture coverage mismatch")
+		quit(1)
+		return
 	for index in road_indices:
 		game.mode = "menu"
 		var tile: Button = game.vehicle_selector.get_child(index)

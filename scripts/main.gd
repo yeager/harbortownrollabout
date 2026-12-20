@@ -32707,81 +32707,10 @@ func _build_overlay() -> void:
 		tile.add_theme_color_override("font_pressed_color", Color("#eef5f3"))
 		tile.add_theme_color_override("font_hover_pressed_color", Color("#eef5f3"))
 		var thumbnail := AtlasTexture.new()
-		thumbnail.atlas = preload("res://vehicles/menu_thumbnails.png")
-		var picture_index := index + 3 if index in [DAM_PICKUP, QUATTRO, MULTUM, VOVLO_434, FAMILY_ESTATE] else 26 + index - VEHICLE_NAMES_ALL.size() if index >= VEHICLE_NAMES_ALL.size() else index
-		thumbnail.region = Rect2(picture_index % 6 * 256, floori(picture_index / 6.0) * 128,256,128)
+		thumbnail.atlas = preload("res://vehicles/menu_gallery_atlas.png")
+		thumbnail.region = Rect2(index % 6 * 256, floori(index / 6.0) * 128, 256, 128)
 		thumbnail.filter_clip = true
 		tile.icon = thumbnail
-		if index == DUMPER:
-			tile.icon = preload("res://vehicles/articulated_dumper_thumbnail.png")
-		elif index == HARLY:
-			tile.icon = preload("res://vehicles/harly_thumbnail.png")
-		elif index == POLICE_MOTORCYCLE:
-			tile.icon = preload("res://vehicles/police_motorcycle_thumbnail.png")
-		elif index == SANDCAT:
-			tile.icon = preload("res://vehicles/sandcat_thumbnail.png")
-		elif index == DOCTOR_CAR:
-			tile.icon = preload("res://vehicles/doctor_suv_thumbnail.png")
-		elif index == TIPPER:
-			tile.icon = preload("res://vehicles/tipper_thumbnail.png")
-		elif index == BULLDOZER:
-			tile.icon = preload("res://vehicles/bulldozer_thumbnail.png")
-		elif index == GULLWING:
-			tile.icon = preload("res://vehicles/gullwing_thumbnail.png")
-		elif index == PAVER:
-			tile.icon = preload("res://vehicles/asphalt_paver_thumbnail.png")
-		elif index == LADDER_TRUCK:
-			tile.icon = preload("res://vehicles/ladder_truck_thumbnail.png")
-		elif index == AIRSTRIM:
-			tile.icon = preload("res://vehicles/airstrim_globetour_thumbnail.png")
-		elif index == PETERBILD:
-			tile.icon = preload("res://vehicles/peterbild_379_thumbnail.png")
-		elif index == HUNTSMAN:
-			tile.icon = preload("res://vehicles/viarello_huntsman_thumbnail.png")
-		elif index == MATREX:
-			tile.icon = preload("res://vehicles/adrio_matrex_thumbnail.png")
-		elif index == HEAVY_RECOVERY:
-			tile.icon = preload("res://vehicles/heavy_recovery_thumbnail.png")
-		elif index == PORSJE_917:
-			tile.icon = preload("res://vehicles/porsje_917_thumbnail.png")
-		elif index == MAYBAR:
-			tile.icon = preload("res://vehicles/merseda_maybar_thumbnail.png")
-		elif index == SYBERTRAK:
-			tile.icon = preload("res://vehicles/teslo_sybertrak_thumbnail.png")
-		elif index == CHEVRAY_G20:
-			tile.icon = preload("res://vehicles/chevray_g20_thumbnail.png")
-		elif index == CONTINENTALE:
-			tile.icon = preload("res://vehicles/bentli_continentale_thumbnail.png")
-		elif index == WILLIS_JIP:
-			tile.icon = preload("res://vehicles/willis_jip_thumbnail.png")
-		elif index == TURBO_86:
-			tile.icon = preload("res://vehicles/porsje_911_turbo86_thumbnail.png")
-		elif index == AVENTARO:
-			tile.icon = preload("res://vehicles/aventaro_thumbnail.png")
-		elif index == FOORD_T:
-			tile.icon = preload("res://vehicles/foord_t_thumbnail.png")
-		elif index == SWEEPER:
-			tile.icon = preload("res://vehicles/street_sweeper_thumbnail.png")
-		elif index == BUCKET_TRUCK:
-			tile.icon = preload("res://vehicles/bucket_truck_thumbnail.png")
-		elif index == CONTAINER_TRUCK:
-			tile.icon = preload("res://vehicles/container_truck_thumbnail.png")
-		elif index == HOOKLIFT_TRUCK:
-			tile.icon = preload("res://vehicles/hooklift_truck_thumbnail.png")
-		elif index == PUMP_TRUCK:
-			tile.icon = preload("res://vehicles/concrete_pump_thumbnail.png")
-		elif index == TIMBER_TRUCK:
-			tile.icon = preload("res://vehicles/timber_truck_thumbnail.png")
-		elif index == SNOW_BLOWER:
-			tile.icon = preload("res://vehicles/snow_blower_thumbnail.png")
-		elif index == VACUUM_TRUCK:
-			tile.icon = preload("res://vehicles/vacuum_truck_thumbnail.png")
-		elif index == ROAD_MARKER:
-			tile.icon = preload("res://vehicles/road_marker_thumbnail.png")
-		elif index == ROAD_MILL:
-			tile.icon = preload("res://vehicles/road_mill_thumbnail.png")
-		elif index == MIXER_TRUCK:
-			tile.icon = preload("res://vehicles/concrete_mixer_thumbnail.png")
 		tile.expand_icon = true
 		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
