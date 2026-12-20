@@ -1,0 +1,9 @@
+# Low profile adaptation for the hospital deck. Dimensions in metres.
+def amber(p) = mat(p,"Safety yellow",color=(.83,.38,.018),roughness=.39)
+Base = amber(revolve([(.141,0),(.145,.004),(.145,.011),(.141,.015),(.103,.015),(.086,.024),(.059,.026),(.059,.035),(.064,.037),(.064,.051),(.071,.053),(.071,.058),(.067,.062),(.050,.062),(.050,.048)],24) | smooth(30))
+Lens = revolve([(.052,.055),(.057,.063),(.053,.074),(.038,.095),(.034,.097),(.017,.097)],24) | smooth(30) | mat("Green diffuser",color=(.025,.42,.18),roughness=.31)
+def bolt(a) = revolve([(.011,.011),(.011,.022),(.009,.024)],6) | move(.122,0,0) | rot(0,0,a) | mat("Stainless",color=(.48,.5,.5),metallic=.61,roughness=.33)
+A = bolt(0)
+B = bolt(90)
+C = bolt(180)
+D = bolt(270)

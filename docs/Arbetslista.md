@@ -1753,6 +1753,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Sjukhusets vårdbyggnad, huvudentré och planteringar
   - De glasade pardörrarna fick egna ramar, gummilister, sparkplåtar, gångjärn och fyra glasfästen för draghandtagen i Bob. Tröskel, överstycke och glasplacering kontrollerades i Godot. Vårdbyggnaden förblir stängd. [Underlag](model-reviews/hospital-entry-20261220.md).
 - [ ] Sjukhusets ambulansintag och takplatta
+  - [x] Fit 12 shared low-profile helipad deck lights using Bob and Blender source. Pinned Godot NG helicopter flight and AMD day/night graphical checks passed; the new shared mesh keeps one green emissive surface. Windows rendering and frame cost remain unmeasured. [Evidence](model-reviews/helipad-light.md).
   - Den uppfällda porten fick åtta sektioner, böjda skenor och sex takfästen i Bob. Alla fyra armaturer sitter nu bakom portbladet. Fri höjd, golvkontakt, takfästen och patientöverlämning kontrollerades i Godot. [Underlag](model-reviews/hospital-shutter-20261220.md).
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
