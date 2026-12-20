@@ -108,7 +108,6 @@ def build():
     for side in (-1, 1):
         box("Pressed chassis beam", (side * .42, .20, .79), (.14, 8.20, .30))
         box("Cab tread and lower sill", (side * 1.05, -2.78, .94), (.39, 1.30, .11), orange)
-        box("Side underrun rail", (side * 1.105, -.58, .54), (.11, 2.10, .145), zinc)
         for y in (-1.49, .31):
             box("Side guard carrier", (side * .79, y, .56), (.60, .12, .115))
         box("Satin equipment locker", (side * .79, -.58, .74), (.49, 1.21, .35), zinc, .042)
@@ -124,21 +123,25 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
-    # All four rear wings share one rubber surface, fixed to the chassis.
-    with tempfile.TemporaryDirectory() as work:
-        wings = Path(work) / "wings.glb"
-        result = subprocess.check_output([
-            "bob", "eval", "--json", "--scene", "--out", wings, ROOT / "tools/hooklift_mudguards.bob"
-        ], text=True)
-        part = json.loads(result)["parts"]["wings"]
-        assert part["watertight"] and part["volume"] > 0
-        assert part["components"] == 4 and part["genus"] == 0
-        bpy.ops.import_scene.gltf(filepath=str(wings))
-    guards = bpy.data.objects["wings"]
-    guards.name = "Flakvax rear mudguards"
-    guards.data.materials.clear()
-    guards.data.materials.append(rubber)
-    guards.parent = root
+    # The two rails and four wings each share a surface, fixed to the chassis.
+    for key, source, name, finish, count in (
+        ("wings", "hooklift_mudguards.bob", "Flakvax rear mudguards", rubber, 4),
+        ("rails", "hooklift_rails.bob", "Flakvax side underrun rails", zinc, 2),
+    ):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / f"{key}.glb"
+            result = subprocess.check_output([
+                "bob", "eval", "--json", "--scene", "--out", output, ROOT / "tools" / source
+            ], text=True)
+            part = json.loads(result)["parts"][key]
+            assert part["watertight"] and part["volume"] > 0, name
+            assert part["components"] == count and part["genus"] == 0, name
+            bpy.ops.import_scene.gltf(filepath=str(output))
+        obj = bpy.data.objects[key]
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
 
     # Both toolbox latches share one mesh per finish.
     with tempfile.TemporaryDirectory() as work:

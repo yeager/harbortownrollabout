@@ -1,0 +1,4 @@
+# Side guard in X/Z, metres. Twin pressed channels face away from the chassis.
+_section = extrude2d([(1.05,.475),(1.058,.4675),(1.15,.4675),(1.16,.4775),(1.16,.500),(1.151,.508),(1.151,.518),(1.16,.526),(1.16,.554),(1.151,.562),(1.151,.572),(1.16,.580),(1.16,.6025),(1.15,.6125),(1.058,.6125),(1.05,.605)],-.47,1.63)
+_right = _section | rot(90,0,0)
+rails = _right | add(_right | mirror(x))
