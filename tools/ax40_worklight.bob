@@ -1,0 +1,4 @@
+# Twin cab work light. Local XY is the front face, +Z points forward.
+_seat = box(.111,.081,.034,at=(-.068,0,.043)) | bevel(vertical,.011,2) | array(2,(.136,0,0))
+_fins = box(.012,.090,.021,at=(-.110,0,-.041)) | array(11,(.022,0,0))
+housing = box(.27,.105,.085) | bevel(vertical,.016,3) | cut(_seat) | cut(_fins)

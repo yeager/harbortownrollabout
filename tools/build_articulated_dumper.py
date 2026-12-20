@@ -268,11 +268,11 @@ def cooling_fan(side,parent,p):
     slab('Cooling_divider',[(side*1.36,y,z) for y,z in divider],.023,p['polymer'],parent,.004)
 
 
-def access_tread():
+def bob_solid(script):
     """Read the single local-space solid from Bob 0.1.5 (plain OBJ indices)."""
     with tempfile.TemporaryDirectory() as folder:
-        target = Path(folder) / 'step.obj'
-        subprocess.run(['bob', 'eval', '--out', target, ROOT / 'tools/ax40_step.bob'], check=True)
+        target = Path(folder) / 'part.obj'
+        subprocess.run(['bob', 'eval', '--out', target, ROOT / 'tools' / script], check=True)
         rows = [line.split() for line in target.read_text().splitlines() if line.strip()]
     verts = [Vector(tuple(map(float, row[1:]))) for row in rows if row[0] == 'v']
     faces = [tuple(int(i)-1 for i in row[1:]) for row in rows if row[0] == 'f']
@@ -395,7 +395,8 @@ def cab(parent,p):
         slab('Hanging_pedal',[(x-.06,-1.99,2.24),(x+.06,-1.99,2.24),(x+.06,-2.075,2.40),(x-.06,-2.075,2.40)],.018,p['rubber'],controls,.002)
         cylinder('Pedal_arm',(x,-2.18,2.51),(x,-2.075,2.39),.018,p['steel'],controls,12)
     parent=exterior
-    tread,faces=access_tread()
+    tread,faces=bob_solid('ax40_step.bob')
+    housing,panels=bob_solid('ax40_worklight.bob')
     for side in [-1,1]:
         for step in range(4):
             z=.66+step*.39;y=.04-step*.055
@@ -411,6 +412,12 @@ def cab(parent,p):
         grab_tube('Landing_return',[(side*1.385,-.68,2.802),(side*1.317,-.68,2.812),
                   (side*1.248,-.653,2.836),(side*.965,-.456,2.89)],.02,p['rail'],parent)
         mirror_bracket(side,parent,p)
+        # Aim the paired lenses forward, above the bend in the mirror tube.
+        x=side*1.345
+        box('Worklight_saddle',(side*1.304,-2.52,3.575),(.090,.058,.068),p['steel'],parent,.009)
+        mesh('Worklight_case',[(x+v.x,-2.52-v.z,3.65+v.y) for v in housing],panels,p['polymer'],parent)
+        for dx in [-.068,.068]:
+            box('Worklight_lens',(x+dx,-2.550,3.65),(.104,.012,.074),p['lamp'],parent,.002)
         # Tall main mirror with an independent, shorter near-field mirror.
         for z,height in [(3.166,.404),(2.856,.166)]:
             box('Mirror_housing',(side*1.51,-2.52,z),(.22,.16,height),p['polymer'],parent,.032)
