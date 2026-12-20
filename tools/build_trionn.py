@@ -130,6 +130,12 @@ def operator_cab():
 box("Chassis",(0,.14,1.08),(2.66,5.84,.72),v.DARK,.09)
 box("Threshing housing",(0,.67,2.24),(3.10,4.76,1.84),green,.16)
 box("Rear hood",(0,2.72,2.74),(2.98,.83,1.16),ivory,.13)
+box("Hood crown",(0,2.72,3.347),(2.56,.72,.095),ivory,0)
+for side in (-1,1):
+    box("Hood crown shoulder",(side*1.37,2.72,3.28),(.18,.72,.12),ivory,0)
+box("Rear service door seam",(0,3.143,2.73),(2.32,.014,.72),v.DARK,0)
+box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
+box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
 box("Grain tank rim",(0,.42,3.47),(2.99,2.95,.49),green,.085)
 box("Grain tank opening",(0,.42,3.719),(2.72,2.58,.11),v.DARK,.06)
 box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
@@ -141,6 +147,14 @@ for side in (-1,1):
     box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
     box("Cab mirror glass",(side*1.36,-2.486,3.31),(.105,.012,.27),v.METAL,.006)
     box("Upper side cover",(side*1.55,1.10,2.94),(.13,3.45,.62),ivory)
+    # Recessed service-door border and short vent banks on both side covers.
+    box("Side service door upper seam",(side*1.623,.28,3.124),(.012,1.52,.012),v.DARK,0)
+    box("Side service door lower seam",(side*1.623,.28,2.786),(.012,1.52,.012),v.DARK,0)
+    for door_y in (-.48,1.04):
+        box("Side service door jamb",(side*1.623,door_y,2.955),(.012,.012,.34),v.DARK,0)
+    box("Service latch",(side*1.636,.88,2.97),(.022,.095,.044),v.METAL,0)
+    for index in range(5):
+        box("Side cooling slot",(side*1.624,1.48+index*.13,3.12),(.018,.075,.035),v.DARK,0)
     if side < 0:
         for index in range(8):
             box("Rear cooling inlet",(side*1.624,1.83+index*.128,2.96),(.029,.069,.29),v.DARK)
@@ -305,6 +319,16 @@ bpy.ops.uv.smart_project(island_margin=.02)
 bpy.ops.object.mode_set(mode="OBJECT")
 for side in (-1,1):
     axle("Discharge chute hinge pin",(auger_x+side*.151,2.65,3.077),.031,.034,v.METAL)
+# Keep new details in a few shared mesh objects to limit draw overhead.
+for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly")):
+    objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
+    if len(objects) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in objects:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = objects[0]
+        bpy.ops.object.join()
+        objects[0].name = group_name
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/trionn_530.blend"))
 v.export_vehicle(root,"trionn_530.glb")
