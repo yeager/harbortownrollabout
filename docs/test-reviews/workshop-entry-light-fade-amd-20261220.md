@@ -1,13 +1,10 @@
-# Workshop entry spotlight distance fade diagnostic (AMD Linux, 2026-12-20)
+# Workshop entry spotlight fade diagnostic (AMD Linux, 2026-12-20)
 
 ## Decision
-Reject the three-line candidate for default/main at present. It removes the additional frame-60/61 safe/separate lighting transient in this fixture, but safe/separate image divergence persists, and the pinned dry-night A/B/B/A workload changes between runs. There is no reliable FPS improvement. No active game/engine files, Git index, branch, remote or release were changed by this experiment.
+Reject the three-line distance-fade candidate for default/main despite a repeatable local Linux speed gain in one locked benchmark. It changes night illumination across large city areas under the GLES3 32-light cap, and that visual policy has not been approved. The active game/engine files and Git index were not touched. Linux results do not establish Windows performance.
 
-## Provenance
-The safe-only remote spot at (38, 3.825, -37.57), camera distance ~86.34 m at frame 60, is the workshop roller-shutter entrance spotlight built by `_add_entry_light` in committed `scripts/main.gd` around line 11354. It is a direct child under `/root/AxelsUtryckning`, in `entrance_lights`, with `spot_range=6`; it is not in `street_lights`. Thus `_update_street_light_render_distance` and its 70 m cutoff do not control it. Clean main runtime trace at frames 59–61 showed `visible=true`, `distance_fade_enabled=false`, default begin 40/length 10. The active dirty worktree already contains the three candidate fade lines, but committed d9671408 does not. The experiment used `git archive HEAD` of d9671408 in this cache and did not edit the active file.
-
-## Candidate
-Only these lines were inserted after `light.spot_angle = 55` and before `parent.add_child(light)` in isolated `candidate/scripts/main.gd`:
+## Light provenance and candidate
+The safe-only remote spot at (38, 3.825, -37.57), camera distance ~86.34 m at bakery-route frame 60, is the workshop roller-shutter entrance spotlight built by `_add_entry_light` in committed d9671408 `scripts/main.gd` around line 11354. It is a direct child in `entrance_lights`, `spot_range=6`, and is not in `street_lights`; the 70 m street-light cull does not control it. Clean main runtime trace at frames 59–61 showed `visible=true`, `distance_fade_enabled=false`, default begin 40/length 10. Only these lines were added after `light.spot_angle = 55` in the isolated candidate:
 
 ```gdscript
 light.distance_fade_enabled = true
@@ -15,31 +12,47 @@ light.distance_fade_begin = 64.0
 light.distance_fade_length = 16.0
 ```
 
-Candidate runtime trace confirmed fade enabled with begin 64/length 16 at the same ~86.34 m distance. The renderer should exclude it beyond 80 m. This is a narrow alternative to the rejected global 32→64 cap and full-sort proposals.
+Runtime trace confirmed fade enabled, begin 64/length 16 at ~86.34 m. The active dirty worktree already contains these three lines, but committed d9671408 does not. This experiment used `git archive HEAD` to make isolated control/candidate snapshots; no active source was edited.
 
-## Graphical route
-Current local engine build e3d2808d90, GLES3 cap32, both safe and separate render threads, 120-frame rainy bakery route with airborne rain hidden and ten stills at frames 15, 30, 45, 59, 60, 61, 75, 90, 105, 120. Four runs exited 0. Left crop x10:312/y231:386 differing RGB pixels:
+## Bakery render-thread diagnostic
+Current local engine e3d2808d90, GLES3 cap32, safe/separate 120-frame rainy bakery route with airborne rain hidden and ten stills (15, 30, 45, 59, 60, 61, 75, 90, 105, 120). Four runs exited 0. Left crop x10:312/y231:386 differing RGB pixels:
 
-| Frame | Control safe/separate | Candidate safe/separate |
+| Frame | Control safe/separate | Fade safe/separate |
 | --- | ---: | ---: |
 | 59 | 31,841 | 31,819 |
 | 60 | 35,679 | 31,804 |
 | 61 | 35,712 | 31,757 |
 
-The ~3,900-pixel frame-60/61 excess is removed, but a ~31,800-pixel background divergence remains even at frame 59. This fixture is not equivalent to the prior frozen-phase fixture in `gles3-light-order-amd-20261220.md`, where hidden-rain 3D parity was exact. It therefore does not prove complete render-thread parity. Full still pixel differences for frame 60: 104,394 control, 100,446 candidate. Other control/candidate crop counts: frames 15 5705/6339, 30 5452/4612, 45 5346/4176, 75 29868/29846, 90 3/0, 105 1/5, 120 11/25.
+The ~3,900-pixel frame-60/61 excess is removed. About 31,800 background pixels still differ at frame 59; this fixture was not the prior frozen-phase fixture in `gles3-light-order-amd-20261220.md`, so full parity is not established.
 
-## Pinned 4.8 dry-night route
-Same route options, safe thread, fixed 120 frames, CPU affinity 0–15, fresh absolute XDG profiles. All five runs exited 0 and remained focused 120/120. The initial A/B/B draws matched exactly per frame; later A/A controls dropped draw calls around frame 55 although camera coordinates and occlusion-enabled flag stayed identical. The end image of A1 versus A2 differs in ~271,710 RGB pixels, confirming materially different workload. The cause of the draw drop is not established by logs; changing occlusion/visibility state is a plausible hypothesis, not a finding.
+## Benchmark confound and corrected A/B/B/A
+Initial pinned 4.8 dry-night A/B/B/A was invalid because adaptive graphics remained enabled under `--performance-settings`. A1/B1/B2 switched 3D scale 0.75→0.65 at frame 59 and kept 24 m sun shadows. A2/A3 instead switched sun shadows 24→12 m at frame 60 and kept scale 0.75, cutting ~3,800 draws and ~290,000 primitives per frame. The mandatory frame-59–61 readback stalls are a plausible timing trigger. This is a benchmark configuration confound, not a game improvement. Earlier `abba-*` and `fixed-*` directories document the failed runs; one `fixed-*` control also lost window focus.
 
-| Run | Median frame ms | 120-frame sum ms | Median draws | Median primitives |
-| --- | ---: | ---: | ---: | ---: |
-| A1 control | 28.461 | 3711.424 | 9488.5 | 1,292,595.5 |
-| B1 fade | 27.8835 | 3620.144 | 9488.5 | 1,292,595.5 |
-| B2 fade | 28.307 | 3697.596 | 9488.5 | 1,292,595.5 |
-| A2 control | 28.059 | 3698.698 | 6804 | 1,004,465 |
-| A3 control | 27.5735 | 3591.202 | 6804 | 1,004,465 |
+The final pinned Godot NG a1e61e917 A/B/B/A used `--no-adaptive-graphics --scale-3d-75 --short-sun-shadows`, 100 m view, dry-night bakery drive, 120 frames, CPU affinity 0–15, fresh absolute XDG profiles. All four exited 0, remained focused 120/120, and held 0.75 scale, 24 m sun shadows, 100 m view. Median draws 9,491.5 and median primitives 1,292,735.5 in all four. A1/B1/B2 per-frame draw/primitives series matched exactly; A2 differed in only two frames by 1 draw / 64 primitives.
 
-No valid paired ABBA result follows from mismatched draws. A1 versus B1 end still differs by 4,117 RGB pixels; visual policy for that difference was not established. Night/day/fault/task checks were intentionally not run after the performance gate failed. Linux measurements do not establish Windows performance.
+| Run | Median frame ms | 120-frame sum ms | P95 ms |
+| --- | ---: | ---: | ---: |
+| A1 control | 29.813 | 3893.546 | 33.622 |
+| B1 fade | 28.428 | 3676.850 | 30.485 |
+| B2 fade | 28.8015 | 3774.433 | 33.765 |
+| A2 control | 29.102 | 3807.902 | 31.290 |
 
-## Evidence
-All paths below are cache-only under `/home/yeager/.cache/harbortown-entrance-light-1220/`: `project` and `candidate` snapshots; `control-{safe,separate}` and `candidate-{safe,separate}` route logs, CSV and ten stills; `abba-{1-control,2-candidate,3-candidate,4-control,5-control}` logs, CSV and end images. The active worktree contained pre-existing changes and was preserved.
+Paired fade−control median differences: −1.385 ms and −0.3005 ms. This supports a Linux performance gain on this route, with variable magnitude. Evidence: `recheck-{1-control,2-candidate,3-candidate,4-control}`.
+
+## Frozen graphical policy check
+Pinned 4.8 `night_occlusion.gd` fixture (copied only into isolated snapshots) froze shader time, seeded scene/traffic, and captured off/on/restored building-occlusion stages after 16 draw frames. Four control/candidate night/day runs exited 0. Added workshop views looking at the entry lamp from ~64, 72, 80 and 86 m. RGB differing pixels between control and candidate, off/on respectively:
+
+| View | Night off/on | Day off/on |
+| --- | ---: | ---: |
+| Townhouses | 20,605 / 18,328 | 0 / 0 |
+| Square | 170,505 / 170,505 | 0 / 0 |
+| Waterfront | 80 / 80 | 0 / 0 |
+| Depot | 172,791 / 172,540 | 0 / 0 |
+| Workshop 64 m | 0 / 0 | 0 / 0 |
+| Workshop 72 m | 0 / 0 | 0 / 0 |
+| Workshop 80 m | 0 / 0 | 0 / 0 |
+| Workshop 86 m | 92,412 / 92,412 | 0 / 0 |
+
+No pop/difference appeared at the sampled 64–80 m positions. At 86 m the candidate materially changes the workshop road lighting, as expected from the fade cutoff. The square and depot changes illuminate broad ground/sidewalk areas because a different set of night lights survives the GLES3 cap; this is a visual-policy blocker. Day images match exactly. Frozen evidence: `frozen-{project,candidate}-{night,day}`. The candidate is rejected; further task/fault checks and source publication were intentionally stopped at this gate.
+
+All evidence is cache-only under `/home/yeager/.cache/harbortown-entrance-light-1220/`. The active dirty game worktree, engine, Git index, branch, remote and release were unchanged by this experiment. No worklist line was added for a rejected product change; the parent can document this result under `docs/Arbetslista.md` if desired.
