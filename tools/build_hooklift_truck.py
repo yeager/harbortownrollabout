@@ -112,7 +112,6 @@ def build():
         for y in (-1.49, .31):
             box("Side guard carrier", (side * .79, y, .56), (.60, .12, .115))
         box("Satin equipment locker", (side * .79, -.58, .74), (.49, 1.21, .35), zinc, .042)
-        box("Locker latch", (side * 1.045, -.45, .78), (.042, .15, .088), rubber)
         for y in (1.52, 2.89):
             box("Mudguard mounting bracket", (side * .66, y - .20, .985), (.46, .10, .22))
             box("Mudflap hanger", (side * 1.055, y + .535, .905), (.43, .079, .104), rubber)
@@ -140,6 +139,27 @@ def build():
     guards.data.materials.clear()
     guards.data.materials.append(rubber)
     guards.parent = root
+
+    # Both toolbox latches share one mesh per finish.
+    with tempfile.TemporaryDirectory() as work:
+        latches = Path(work) / "latches.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", latches, ROOT / "tools/hooklift_latches.bob"
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        bpy.ops.import_scene.gltf(filepath=str(latches))
+    for key, name, finish, count, holes in (
+        ("pans", "Flakvax recessed latch pans", rubber, 2, 0),
+        ("handles", "Flakvax folding handles", zinc, 2, 0),
+    ):
+        part = parts[key]
+        assert part["watertight"] and part["volume"] > 0, name
+        assert part["components"] == count and part["genus"] == holes, name
+        obj = bpy.data.objects[key]
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
 
     # The four swept louvres share a single finish and sit on the cooling fins.
     with tempfile.TemporaryDirectory() as work:

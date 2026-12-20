@@ -1,0 +1,9 @@
+# Folding T handles. Build in the face plane, local Z points out of the locker.
+def pair(s) = s | rot(90,0,90) | move(1.035,-.58,.789) | add(s | rot(90,0,-90) | move(-1.035,-.58,.789))
+def plate(w,h,d) = box(w,h,d) | bevel(vertical,.014,1)
+_pan = plate(.158,.126,.024) | cut(plate(.136,.104,.028) | move(0,0,.020))
+pans = pair(_pan)
+_grip = box(.106,.022,.021) | bevel(vertical,.008,1) | bevel(top_rim,.004,1) | move(0,-.027,.023)
+_stem = box(.021,.060,.016,at=(0,.004,.022))
+_pin = box(.046,.025,.026) | bevel(vertical,.006,1) | move(0,.028,.017)
+handles = pair(_grip | add(_stem) | add(_pin))
