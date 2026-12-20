@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Export committed main `a1878aed` locally with pinned Godot NG after the boule-player hair change. Isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#boule-hair-main-export--2026-12-20) records hashes and the Windows FPS limit.
 - [x] Export committed main `2babfcc2` locally with pinned Godot NG after the Harbor Fuel canopy change. Isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#harbor-fuel-canopy-main-export--2026-12-20) records hashes and the Windows FPS limit.
 - [x] Export committed main `34ff9d64` locally with pinned Godot NG after the Flakväx grille change. Isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#flakväx-grille-main-export--2026-12-20) records hashes and the Windows FPS limit.
 - [x] Export committed main `aaec1751` locally with pinned Godot NG after the refuse-lid change. The isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#refuse-lid-main-export--2026-12-20) records hashes and the Windows FPS limit.
