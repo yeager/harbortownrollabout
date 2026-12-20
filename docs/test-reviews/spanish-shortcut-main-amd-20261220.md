@@ -1,0 +1,12 @@
+# Spanish shortcut layout on committed main dfa3b771
+
+The historical release-candidate issue is not reproducible on exact committed main `dfa3b771fc6eccb168b4a66e94d1c843ddbffce1`. The fix is already in committed code: `scripts/main.gd` sets `NumberVehicleSwitches.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART`. The 2026-12-11 reconciliation review documents the prior 733 px Spanish label versus 626 px content and the word-wrap correction.
+
+## Isolated verification
+
+- Archived `git archive dfa3b771` into `/home/yeager/.cache/spanish-layout-main-dfa/game`; archived `tests/tractor_grit.gd` SHA-256 matches `git show dfa3b771:tests/tractor_grit.gd` (`4dd8c496...b2237`). All XDG data/config/cache paths are fresh and absolute under this cache directory. Imported 1,985 assets with the installed pinned Godot `4.8.stable_harbortown1.harbortown.a1e61e917` (exit 0; `import.log`).
+- `--headless --path <archive>/game --script res://tests/tractor_grit.gd` exited 0. It verified tractor/grit behavior, both keyboard shortcuts, and the large-text shortcut setting at 800 × 600 in all seven locales, including Spanish (`tractor-grit-headless.log`).
+- The full fixture under X11 Compatibility, 800 × 600, stopped before layout verification with `Winter tractor has no active spreader control` (`tractor-grit-graphical.log`). This does not establish a layout failure; it indicates a graphical setup difference for this combined scenario.
+- A cache-only direct layout probe (`tests/spanish_layout_probe.gd` in the archive) instantiated the committed game, selected large text and the Driving settings page, and ran under X11 Compatibility at 800 × 600. It exited 0 across seven locales (`spanish-layout-graphical.log`). Spanish control bounds were 625 × 68 px in a 620 px available scroll area; the minimum width of 60 px reflects word wrapping and must not be interpreted as text width. The [captured Spanish view](images/spanish-shortcut-main-20261220.png) shows the complete phrase on two lines beside the toggle, with no clipping. No source or test was changed in the active checkout.
+
+This is Linux AMD Radeon graphical and headless verification, not Windows performance evidence. No FPS claim, release claim, or new code fix follows from it. The original active checkout retained 331 status entries. The old worklist line describes a past release candidate and should not be read as a current committed-main regression.
