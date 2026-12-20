@@ -109,3 +109,7 @@ Import and export both exited 0; logs are `game-import.log` and `game-export.log
 The import log includes OBJ material warnings that ambient-light fields (for example `SleeveFabric`) are ignored by the PBR importer; these did not stop export. No build or export errors were observed.
 
 This verifies a local cross-build and export of committed sources. NGX/DLSS and Agility are absent, and no Windows native run, graphics QA, or Windows RTX frame-rate test was performed. These files are local diagnostics, not a release or a replacement for the game's pinned distribution assets.
+
+## Boule score counter main export
+
+The latest pushed game `main` at `9f76e745` was archived into a fresh isolated copy and imported with pinned Godot NG `a1e61e917` under absolute `xdg-9f76e745` profile paths. Only that archive copy's Windows export preset pointed to the previously built pinned UCRT templates and set Agility false. Import and `--export-release Windows` both exited 0. The output PE32+ GUI EXE SHA-256 is `b79b521258614042d949fb47e3a752e8213270570fe3a3565afdd380f53e6a3a`; PCK SHA-256 is `0698a35c99a26065afde4d493da89c27b5856ca7587081eebbd32e24bfdd4abe`. Logs and outputs are under `/home/yeager/.cache/harbortown-windows-open-build-1220/` as `import-9f76e745.log`, `export-9f76e745.log` and `exported-game-9f76e745/`. This is a local cross-export, not a native Windows run, FPS measurement or release.
