@@ -1,5 +1,8 @@
 """Build the fictional Volva Flakväx 460, with a rigged hooklift subframe."""
+import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import bmesh
@@ -124,8 +127,31 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
-    box("Cab roof beacon base", (0, -3.50, 3.51), (1.16, .23, .046))
-    box("Amber roof lightbar", (0, -3.50, 3.567), (1.13, .21, .069), amber, .024)
+    # Keep the eight lenses in a single mesh for the game's beacon shader.
+    with tempfile.TemporaryDirectory() as work:
+        bar = Path(work) / "bar.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", bar, ROOT / "tools/hooklift_lightbar.bob"
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        for name, count, holes in (("tray", 1, 2), ("cap", 1, 0), ("lenses", 8, 0)):
+            part = parts[name]
+            assert part["watertight"] and part["volume"] > 0, name
+            assert part["components"] == count and part["genus"] == holes, name
+        bpy.ops.import_scene.gltf(filepath=str(bar))
+    tray, cap, lenses = (bpy.data.objects[key] for key in ("tray", "cap", "lenses"))
+    bpy.ops.object.select_all(action="DESELECT")
+    tray.select_set(True)
+    cap.select_set(True)
+    bpy.context.view_layer.objects.active = tray
+    bpy.ops.object.join()
+    for obj, name, finish in ((tray, "Cab roof beacon base", steel),
+                              (lenses, "Amber roof lightbar", amber)):
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
+        obj.location = (0, -3.50, 3.315)
 
     tilt = pivot("Hooklift tilt axle", TILT_AXLE, root)
     pin("Tilt pivot pin", (0, 0, 0), .104, 1.36, parent=tilt)

@@ -1,0 +1,9 @@
+# Origin on the cab centreline, Z at roof crown. Metres.
+_pad = box(.175,.204,.023,at=(0,0,.005)) | bevel(vertical,.022,3)
+_web = extrude2d([(-.082,.012),(.082,.012),(.054,.095),(-.054,.095)],-.072,.072,holes=[[(-.048,.030),(-.032,.073),(.032,.073),(.048,.030)]]) | rot(90,0,0)
+_feet = _pad | add(_web) | move(-.414,0,0) | array(2,(.828,0,0))
+tray = box(1.16,.23,.031,at=(0,0,.107)) | bevel(vertical,.070,5) | add(_feet)
+cap = box(1.16,.23,.019,at=(0,0,.199)) | bevel(vertical,.070,5)
+_ends = box(.147,.219,.075,at=(-.500,0,.156)) | bevel(vertical,.060,5) | array(2,(1,0,0))
+_modules = box(.131,.219,.075,at=(-.350,0,.156)) | bevel(vertical,.013,2) | array(6,(.14,0,0))
+lenses = _modules | add(_ends)
