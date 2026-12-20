@@ -18329,6 +18329,7 @@ func _nearest_car() -> int:
 	var walker_position := walker.position
 	var shoulder := walker_position + Vector3.UP
 	var best_distance_squared := 2.1 * 2.1
+	var best_center_distance_squared := INF
 	var best := -1
 	for i in parked_cars.size():
 		var car := parked_cars[i]
@@ -18337,11 +18338,19 @@ func _nearest_car() -> int:
 		var local := car.to_local(walker_position)
 		var door := _road_entry_offset(i, local)
 		var distance_squared := local.distance_squared_to(door)
-		if distance_squared >= best_distance_squared:
+		var center_distance_squared := local.length_squared()
+		# Within 3 cm of equal door distance, choose the vehicle the walker faces.
+		# Adjacent mopeds can put their two entry points almost equally far away.
+		var close_door_tie := best >= 0 and absf(sqrt(distance_squared) - sqrt(best_distance_squared)) < .03
+		if close_door_tie:
+			if center_distance_squared >= best_center_distance_squared:
+				continue
+		elif distance_squared >= best_distance_squared:
 			continue
 		var handle := car.to_global(door) + Vector3.UP
 		if _road_door_path_clear(shoulder, handle):
 			best_distance_squared = distance_squared
+			best_center_distance_squared = center_distance_squared
 			best = i
 	return best
 

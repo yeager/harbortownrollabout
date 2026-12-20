@@ -57,6 +57,13 @@ func check_parking() -> void:
 		for point in route:
 			if point.y > 42 and point.y < 76:
 				assert(Fleet.AISLE.has_point(point),"Route leaves the clear aisle")
+	var harly: Node3D = game.parked_cars[game.HARLY]
+	var harly_size: Vector2 = game.parked_sizes[game.HARLY]
+	var harly_door := harly.to_global(Vector3(-harly_size.x-.65,0,game._parked_driver_door_z(game.HARLY)))
+	harly_door.y = game._foot_height(harly_door.x,harly_door.z)
+	assert(game._on_foot_clear(harly_door), "Blocked Harly driver access")
+	game.walker.position = harly_door
+	assert(game._nearest_car()==game.HARLY, "Wrong vehicle at Harly driver door")
 	var static_models: Array[Node3D] = [game.find_child("KebabVan",true,false),game.find_child("Parked food kiosk",true,false)]
 	for model in static_models:
 		assert(model != null)
