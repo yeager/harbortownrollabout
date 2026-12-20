@@ -3803,7 +3803,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		drive_lever.rotation.z = -steering * .18
 		_pose_dozer_hands()
 	if cabin_wheel:
-		var angle := deg_to_rad(33.0) if vehicle_index in [DOCTOR_CAR, SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
+		var angle := deg_to_rad(33.0) if vehicle_index in [0, DOCTOR_CAR, SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
 		cabin_wheel.basis = cabin_wheel_rest_basis * Basis(cabin_wheel_axis,-steering*angle)
 		_pose_driver_arms()
 	if is_instance_valid(loader_articulation):
@@ -17208,6 +17208,10 @@ const DOCTOR_FLOOR := .878
 func _doctor_stature(alma: bool) -> float:
 	return .55 if alma else .57
 
+# Leave headroom under the pickup roof while keeping the pelvis on the seat.
+func _ambulance_stature(alma: bool) -> float:
+	return .6864 if alma else .745
+
 func _pose_driver_arms() -> void:
 	if not road_driver.visible:
 		return
@@ -17218,9 +17222,9 @@ func _pose_driver_arms() -> void:
 		var hand: Node3D = shoulder.get_node("Hand")
 		var wrist := Vector3.ZERO
 		var radial := Vector3.RIGHT * side
-		if vehicle_index in [DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]:
+		if vehicle_index in [0, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]:
 			# Put the palms slightly above the centre and rotate them with the rim.
-			var grip_angle := 18.0 if vehicle_index == PORSJE_917 else -18.0
+			var grip_angle := 18.0 if vehicle_index in [0, PORSJE_917] else -18.0
 			radial = radial.rotated(cabin_wheel_axis, side * deg_to_rad(grip_angle))
 			if vehicle_index == DOCTOR_CAR:
 				radial = driver_control_grip_points[index].normalized()
@@ -18133,12 +18137,12 @@ func _build_depot() -> void:
 			Vector3(.19, .78, -.37), Vector3(.18, ankle, -.56))
 	_build_driving_legs(road_driver, "Mino driver legs", Vector3(.16,.76,-.35), Vector3(.15,.469,-.52))
 	for alma in [false, true]:
-		var scale_y := .78 * (.88 if alma else 1.0)
+		var scale_y := _ambulance_stature(alma)
 		var pelvis_origin := 1.216 - .64 * scale_y
 		var shoe_bottom := preload("res://characters/Trainer.obj").get_aabb().position.y
 		var ankle_y := (.8525 - pelvis_origin) / scale_y + .045 - shoe_bottom
 		_build_driving_legs(road_driver, "Alma ambulance legs" if alma else "Axel ambulance legs",
-			Vector3(.16,.76,-.34), Vector3(.15,ankle_y,-.48))
+			Vector3(.16,.76,-.40), Vector3(.15,ankle_y,-.48))
 	for alma in [false, true]:
 		var scale_y := .72 * (.88 if alma else 1.0)
 		var pelvis_origin := POLICE_SUV_FRONT_SEAT_TOP - .012 - .64 * scale_y
@@ -26248,6 +26252,9 @@ func _fit_imported_steering_rake(model: Node3D, index: int) -> void:
 	var patterns: Array[String]
 	var target_degrees: float
 	match index:
+		0:
+			patterns = ["Ambulance steering rim"]
+			target_degrees = 25.0
 		2, RECOVERY:
 			patterns = ["Crew cab steering rim*", "Crew steering crossbar*"]
 			target_degrees = 28.0
@@ -37126,6 +37133,7 @@ func _refresh_ui() -> void:
 		if vehicle_index == SWEEPER:
 			road_driver.scale = Vector3.ONE * .69
 		if vehicle_index == 0:
+			road_driver.scale = Vector3.ONE * _ambulance_stature(play_as_alma)
 			road_driver.position = Vector3(-.50, 1.216 - .64 * road_driver.scale.y, -.93)
 		if vehicle_index in SHARED_WORK_TRUCK_CAB:
 			road_driver.scale = Vector3.ONE * (.6864 if play_as_alma else .72)
@@ -37239,7 +37247,7 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [DOCTOR_CAR, SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM, PETERBILD, HEAVY_RECOVERY] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY] and cabin_wheel:
+		if vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY] and cabin_wheel:
 			_pose_driver_arms()
 		if vehicle_index == BULLDOZER:
 			_pose_dozer_hands()
