@@ -1,7 +1,8 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var baseline: Array = JSON.parse_string(FileAccess.get_file_as_string("res://docs/test-reviews/stockholm-occlusion-20261215/geometry-before.json"))
+	var baseline: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/stockholm_geometry.json"))
+	assert(baseline.size() == 4)
 	for entry in baseline:
 		var home = preload("res://environment/stockholm_apartment.gd").new()
 		var pane := StandardMaterial3D.new()
@@ -36,5 +37,5 @@ func _initialize() -> void:
 					var side := signf(plane.distance_to(placement*bounds.get_center()))
 					assert(plane.distance_to(world_corner)*side > .179,"Occluder leaves solid geometry")
 		home.free()
-	print("PASS: four unchanged house variants; actual opaque core triangles; 0.18m containment at three rotations")
+	print("PASS: four reference house variants; actual opaque core triangles; 0.18m containment at three rotations")
 	quit()

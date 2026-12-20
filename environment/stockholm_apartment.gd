@@ -47,6 +47,19 @@ func _window(at: Vector3, frame: Material, stone: Material, glass: Material, ela
 		_box(stone,at+Vector3(0,.97,.032),Vector3(1.65,.11,.28))
 		_gable(stone,at+Vector3(0,1.12,.055),1.58,.23,.24)
 
+func _atlas_balcony(at: Vector3, stone: Material, iron: Material, wood: Material, glass: Material) -> void:
+	# Leave the belt course and portal clear. The slab top is the door threshold.
+	var base := at + Vector3(0,-1.47,0)
+	_add(stone,preload("res://environment/atlas_slab.obj"),Transform3D(Basis.IDENTITY,base))
+	_add(iron,preload("res://environment/atlas_rail.obj"),Transform3D(Basis.IDENTITY,base))
+	_box(stone,at+Vector3(0,-.17,0),Vector3(1.78,2.26,.16))
+	_box(wood,at+Vector3(0,-.22,.095),Vector3(1.55,2.16,.075))
+	for side in [-1,1]:
+		var leaf := at + Vector3(side*.357,0,.14)
+		_box(glass,leaf,Vector3(.63,1.53,.047))
+		_box(wood,leaf+Vector3(0,.29,.037),Vector3(.64,.049,.043))
+		_box(wood,leaf+Vector3(0,-1.02,0),Vector3(.56,.30,.043))
+
 func _oriel(floors: int, stone: Material, plaster: Material, wood: Material, glass: Material, roof: Material) -> void:
 	# A three-sided bay starts above the portal, leaving the pavement clear.
 	var bottom := 2.98
@@ -120,7 +133,10 @@ func build(floors: int, atlas: bool, facade: Color, night_glass: Material) -> vo
 					continue
 				var at := Vector3(2.74*bay,1.56+level*2.8,0)
 				var glass: Material = night_glass if posmod(level*7+bay+front,4)==0 else pane
-				_window(at,wood,stone,glass,not atlas and level==1)
+				if atlas and front == 1 and bay == 0:
+					_atlas_balcony(at,stone,slate,wood,glass)
+				else:
+					_window(at,wood,stone,glass,not atlas and level==1)
 				if posmod(level*11+bay*3+front+(1 if atlas else 0),4)==0:
 					var facade_pose:=Transform3D(Basis(Vector3.UP,PI if front<0 else 0.0),offset)
 					Winter.star(self,facade_pose*Transform3D(Basis.IDENTITY,at+Vector3(-.29,.53,.174)),.19)

@@ -1745,6 +1745,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Ren publicerad main (`7d97779c`) klarade Dax-körslinga, semitrailer och Airstrim huvudlöst med låst Godot NG. Grafiskt Dax-prov klarade spelkontrollerna men teststartaren avslutade med två GLES3-texturläckor vid stängning. Det tidigare hindret i aktiv arbetskopia reproducerades inte; ingen isolerad positionsfix mot main är motiverad. [Ren baslinje](test-reviews/dax-clean-main-baseline-20261219.md).
 - [ ] Villorna 12, 14, 16 och 18, var och en med tomt och trädgårdsdetaljer
 - [ ] Sjöstads- och Stockholmsfasadernas byggnadsvarianter
+  - Atlasgården fick avfasade balkonger, genombrutna räcken och glasade pardörrar över gatuporten. Två hus granskades i dagsljus, mörker och regn. [Underlag](model-reviews/atlas-balcony.md).
   - Sjöstadshusens landsida fick fasetterade burspråk och ett ribbat mittparti i gatuplanet. Fönstrens anslutning kontrollerades på tre till sex våningar och Strandgatan 3 granskades i dagsljus, mörker och regn. [Underlag](model-reviews/sjostad-bay.md).
 - [ ] Sjukhusets vårdbyggnad, huvudentré och planteringar
   - De glasade pardörrarna fick egna ramar, gummilister, sparkplåtar, gångjärn och fyra glasfästen för draghandtagen i Bob. Tröskel, överstycke och glasplacering kontrollerades i Godot. Vårdbyggnaden förblir stängd. [Underlag](model-reviews/hospital-entry-20261220.md).
