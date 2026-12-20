@@ -225,7 +225,7 @@ func _build_street_crossing(center: Vector3) -> void:
 	for direction in [-1, 1]:
 		var mast := Node3D.new()
 		add_child(mast)
-		mast.position = center + Vector3(-3 * direction, 0, 4.1 * direction)
+		mast.position = center + Vector3(-3 * direction, 0, 5.5 * direction)
 		mast.position.y = world._surface_height(mast.position.x, mast.position.z)
 		mast.rotation.y = -direction * PI / 2
 		heads.append(_vehicle_head(mast, true))
