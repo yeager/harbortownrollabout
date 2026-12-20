@@ -22776,6 +22776,13 @@ func _update_lost_umbrella(delta: float) -> void:
 	_save_preferences()
 
 func _build_boule_court() -> void:
+	var score_board = load("res://environment/boule_scoreboard.glb").instantiate()
+	score_board.name = "Boule score board"
+	var score_at := BOULE_CENTRE + Vector3(3.0, 0, -2.5)
+	score_at.y = _foot_height(score_at.x, score_at.z)
+	score_board.position = score_at
+	score_board.rotation.y = -PI * .5
+	add_child(score_board)
 	boule_impact.bus = &"Traffic and radio"
 	boule_impact.stream = preload("res://audio/boule_gravel.wav")
 	boule_impact.max_distance = 18

@@ -1,0 +1,7 @@
+Frame = box(.65,.29,.035) | bevel(vertical,.018,3) | move(0,1.35,0) | mat("Anthracite frame",color=(.12,.14,.15))
+LeftRail = box(.028,.22,.012) | move(-.19,1.35,.025) | mat("Score rail",color=(.55,.59,.59))
+RightRail = box(.028,.22,.012) | move(.19,1.35,.025) | mat("Score rail",color=(.55,.59,.59))
+LeftSlider = box(.12,.035,.02) | move(-.19,1.40,.035) | mat("Yellow slider",color=(.96,.79,.05))
+RightSlider = box(.12,.035,.02) | move(.19,1.32,.035) | mat("Yellow slider",color=(.96,.79,.05))
+Post = box(.058,1.28,.058) | move(0,.64,-.025) | mat("Steel stand",color=(.22,.25,.25))
+Foot = box(.49,.055,.31) | bevel(vertical,.025,3) | move(0,.028,-.025) | mat("Steel base",color=(.22,.25,.25))
