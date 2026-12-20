@@ -68,7 +68,7 @@ def build():
         limits = [obj.matrix_world @ Vector(point) for point in obj.bound_box]
         if max(point.y for point in limits) >= -1.4 or "mural" in obj.name.lower():
             continue
-        if obj.name.startswith(("Leaf spring axle clamp", "Steering tie rod")):
+        if obj.name.startswith(("Leaf spring axle clamp", "Steering tie rod", "Mirror bracket", "Mirror housing")):
             continue
         world = obj.matrix_world.copy()
         obj.parent = None
@@ -127,6 +127,27 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
+    # Two door assemblies share one dark finish and one glass surface.
+    with tempfile.TemporaryDirectory() as work:
+        mirrors = Path(work) / "mirrors.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", mirrors, ROOT / "tools/hooklift_mirrors.bob"
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        for name, count in (("housings", 2), ("panes", 4)):
+            part = parts[name]
+            assert part["watertight"] and part["volume"] > 0, name
+            assert part["components"] == count and part["genus"] == 0, name
+        bpy.ops.import_scene.gltf(filepath=str(mirrors))
+    glass = v.material("Silvered mirror glass", (.53, .68, .75), .62, .18)
+    for key, name, finish in (("housings", "Split mirror housings", steel),
+                              ("panes", "Split mirror glass", glass)):
+        obj = bpy.data.objects[key]
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
+
     # Keep the eight lenses in a single mesh for the game's beacon shader.
     with tempfile.TemporaryDirectory() as work:
         bar = Path(work) / "bar.glb"

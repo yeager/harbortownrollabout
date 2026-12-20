@@ -1,0 +1,11 @@
+# Positive X door. Model space in metres, rearward is +Y.
+# Local XY is the face of the glass, then rotate onto the truck.
+def pod(h,z) = box(.211,h,.126) | bevel(vertical,.042,3) | bevel(top_rim,.032,1) | rot(90,0,12) | move(1.425,-4.43,z)
+def pane(h,z) = box(.186,h-.025,.014,at=(0,0,-.061)) | bevel(vertical,.032,3) | rot(90,0,12) | move(1.425,-4.43,z)
+_arm = tube([(1.17,-4.42,2.079),(1.344,-4.461,2.105),(1.381,-4.466,2.117),(1.401,-4.469,2.141),(1.408,-4.47,2.175),(1.408,-4.47,2.889),(1.398,-4.465,2.915),(1.376,-4.455,2.934),(1.165,-4.353,3.036)],.021,8)
+_low = box(.093,.154,.094,at=(1.16,-4.42,2.079)) | bevel(all,.018,1)
+_high = box(.093,.137,.085,at=(1.16,-4.353,3.036)) | bevel(all,.018,1)
+_case = _arm | add(_low) | add(_high) | add(pod(.411,2.645)) | add(pod(.181,2.33))
+_glass = pane(.411,2.645) | add(pane(.181,2.33))
+housings = _case | add(_case | mirror(x))
+panes = _glass | add(_glass | mirror(x))
