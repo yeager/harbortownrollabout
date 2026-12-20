@@ -1,0 +1,7 @@
+# Graphical bus-route GLES3 shutdown leak
+
+The strict `bus_route` graphical scenario on an isolated archive of game main `9878e0aa` and pinned Godot NG `a1e61e917` passed all gameplay assertions under X11/OpenGL Compatibility, then exited 1 because two 349,524-byte GL textures remained at shutdown. The same sizes are already tracked for `warehouse_loading`; a shared ownership cause is not yet proven.
+
+Cache-only early exits confined the bus reproduction to the initial lighting checks in `tests/bus_route.gd` around lines 193–325. Exiting after scene creation, after bus start, or just before the lighting block exited 0; exiting at the start of `check_route_stops`, before the first scene replacement, reproduced both leaks. Waiting for `frame_post_draw` after daylight transitions changed simulation state and failed the active brake-light assertion, so it was not a valid test fix. Calling `RenderingServer.force_draw()` instead ended in `amdgpu` context loss before completion. No active project file or engine pin was changed, and the worklist item remains open.
+
+The pinned X11/GLES startup check subsequently exited 0 with main-menu and speedometer readiness and no warning, error or `amdgpu` lines. This confirms recovery of the graphics context for subsequent testing, not resolution of the texture leak. Evidence: `~/.cache/bus-route-clean-9878e0aa/review.md`, corresponding logs in that directory, and `~/.cache/harbortown-quant-4ec/startup.log`.
