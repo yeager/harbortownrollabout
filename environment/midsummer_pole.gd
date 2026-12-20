@@ -16,11 +16,11 @@ func _ready() -> void:
 	rng.seed = 624
 	foliage.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := Vector3.UP * 7.4
-	beam(Vector3.ZERO, top, .09)
-	beam(Vector3(-2.35,5.6,0), Vector3(2.35,5.6,0), .07)
+	dress_beam(Vector3.ZERO, top, .09)
+	dress_beam(Vector3(-2.35,5.6,0), Vector3(2.35,5.6,0), .07)
 	for side: float in [-1,1]:
 		var end := Vector3(side*2.15,5.6,0)
-		beam(top,end,.036)
+		dress_beam(top,end,.036)
 	# Narrow blue and yellow bindings wind through the birch leaves.
 	for strand in 2:
 		var tint := Color("#267bb6") if strand == 0 else Color("#f5c638")
@@ -35,11 +35,10 @@ func _ready() -> void:
 	finish.vertex_color_is_srgb = true
 	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	add_foliage(finish)
-	var town := get_parent()
-	town._make_box("Flag staff", Vector3(.025, .43, .025), top + Vector3.UP * .215, Color("#7a654c"), false, self)
+	add_child(preload("res://environment/midsummer_frame.glb").instantiate())
 	var flag := preload("res://environment/midsummer_flag.glb").instantiate() as Node3D
 	flag.name = "Swedish flag"
-	flag.position = top + Vector3(.012, .10, 0)
+	flag.position = top + Vector3(.0118, .10, 0)
 	add_child(flag)
 	for side: float in [-1, 1]:
 		foliage.clear()
@@ -74,19 +73,7 @@ func move_wreaths(time: float, wind_angle: float) -> void:
 		var wreath := wreaths[index]
 		wreath.rotation = Vector3(sway * side, wreath.rotation.y, sway * forward)
 
-func beam(a: Vector3,b: Vector3,radius: float) -> void:
-	var core := CylinderMesh.new()
-	core.height = a.distance_to(b)
-	core.bottom_radius = radius
-	core.top_radius = radius*.85
-	var timber := MeshInstance3D.new()
-	timber.mesh = core
-	var finish := StandardMaterial3D.new()
-	finish.albedo_color = Color("#77644a")
-	timber.material_override = finish
-	timber.position = (a+b)*.5
-	timber.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
-	add_child(timber)
+func dress_beam(a: Vector3,b: Vector3,radius: float) -> void:
 	sprigs(a,b,radius)
 	if not is_equal_approx(a.x,b.x):
 		var bundles := ceili(a.distance_to(b)*6.5)

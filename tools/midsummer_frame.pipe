@@ -1,0 +1,9 @@
+# Metres, Z up. Extend the mast into a 25 mm round staff.
+def oak(body) = body | smooth(48) | mat("Oak",color=(.1845,.1274,.0685),roughness=.85)
+Mast = oak(revolve([(0,0),(.09,0),(.0765,7.395),(.071,7.4),(.0125,7.4),(.0125,7.83),(0,7.83)],segs=12))
+Crossbar = oak(revolve([(0,0),(.07,0),(.0595,4.7),(0,4.7)],segs=10) | rot(0,90,0) | move(-2.35,0,5.6))
+# Both braces end at the wreath pivots (+/-2.15, 0, 5.6).
+def brace(a) = oak(revolve([(0,.046),(.036,.046),(.0306,2.804015),(0,2.804015)],segs=8) | rot(0,a,0) | move(0,0,7.4))
+Left = brace(-129.936383)
+Right = brace(129.936383)
+Finial = revolve([(0,7.815),(.019,7.815),(.019,7.826),(.015,7.83),(.034,7.848),(.041,7.864),(.038,7.883),(.026,7.9),(0,7.928)],segs=10) | smooth(48) | mat("Brass",color=(1,.72,.24),metallic=.55,roughness=.31)
