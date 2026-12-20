@@ -1,0 +1,7 @@
+# Native Windows performance-log path — 2026-12-20
+
+The game now creates `user://performance-capture.csv` when recording starts and shows its absolute path in Settings. This addresses a report that a Windows test produced no discoverable file. The pinned Godot NG `a1e61e917` passed the 30-second capture and seven-language settings scenarios locally on Linux, using a staged snapshot with fresh profiles.
+
+[Windows workflow 50666010504](https://github.com/yeager/harbortownrollabout/actions/runs/50666010504) passed on `windows-2022` at game revision `2f736396`. It downloaded the checksum-locked Windows debug template from `tools/godot_engine.json`, then ran the exact capture and render-timer scripts in a minimal project carrying the game's current user-data settings. The test confirmed the waiting CSV exists both before and after a zero-frame capture exits, and logged its native path as `D:/a/_temp/harbortown-user/godot/app_userdata/Axels Utryckning/performance-capture.csv`. No Godot error was logged.
+
+Two earlier workflow attempts created the same waiting CSV but failed their error gate because a raw source launch lacked imported menu images, then because the minimal project lacked Godot's global script class cache. The final workflow isolates the script and initializes that cache; it does not hide runtime errors. This verifies file creation and path resolution on a native Windows runner. The full packaged Windows menu, a driven 30-second recording, and Windows RTX frame times remain untested.
