@@ -20,12 +20,29 @@ func check_bear(display: Node3D, table_height: float) -> Mesh:
 		assert(not bounds.intersects(block.global_transform * block.get_aabb()))
 	return bear.mesh
 
+func check_entrance(store: Node3D) -> void:
+	var awning := store.find_child("Striped shop awning", true, false) as MeshInstance3D
+	var canopy := awning.global_transform * awning.get_aabb()
+	var roof := store.get_node("Toy shop roof") as MeshInstance3D
+	var door := store.get_node("Open door glazing") as MeshInstance3D
+	var glass := door.global_transform * door.get_aabb()
+	assert(canopy.intersects(roof.global_transform * roof.get_aabb()))
+	assert(canopy.position.y > 2.4 and canopy.position.z < glass.position.z - 1.2)
+	var pull := store.get_node("Door handle") as MeshInstance3D
+	var handle := pull.global_transform * pull.get_aabb()
+	assert(glass.position.x - handle.end.x > .04, "Leave room to grip the handle")
+	for side in [-1, 1]:
+		var pin := store.get_node("Door handle mount %d" % side) as MeshInstance3D
+		var mount := pin.global_transform * pin.get_aabb()
+		assert(mount.intersects(glass) and mount.intersects(handle), "Attach both ends of the pull to the door")
+
 func verify_shop() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
 	root.add_child(game)
 	game._start_game()
 	var shop: Node3D = game.shops
+	check_entrance(shop.toy_store)
 	var window_mesh := check_railway(shop.toy_store, shop.toy_store.get_node("Window display top"))
 	var mall: Node3D = game.shopping_center
 	var mall_mesh := check_railway(mall.get_node("Wooden toy display"), mall.get_node("Toy display tabletop"))

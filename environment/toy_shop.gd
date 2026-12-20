@@ -15,16 +15,13 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 		_window(side)
 	_box("Back wall", Vector3(0, 1.72, 6.86), Vector3(8.28, 3.44, .18), Color("#e6cdaa"), true)
 	var roof := _box("Toy shop roof", Vector3(0, 3.53, 3.38), Vector3(8.48, .24, 7.13), INK)
-	_box("Canopy shadow", Vector3(0, 2.78, -.36), Vector3(8.48, .15, .88), INK)
-	for i in 16:
-		_box("Coloured canopy tile", Vector3((i - 7.5) * .525, 2.88, -.39), Vector3(.52, .09, .84), PALETTE[i % 4])
-	_box("Lettering fascia", Vector3(0, 3.18, -.25), Vector3(8.35, .50, .48), INK)
+	# The awning stays on the jambs when the overhead view hides the shop roof.
+	var canopy := preload("res://environment/toy_canopy.glb").instantiate() as Node3D
+	canopy.position.y = 2.414
+	add_child(canopy)
 	var sign: Label3D = world._station_sign("Toy Harbour", Vector3(.32, 3.19, -.501), .0079, PAPER, PI, self)
 	sign.double_sided = false
 	world._size_world_sign(sign, 6.34)
-	for i in 3:
-		var badge := _box("Building block emblem", Vector3(-3.61 + i * .20, 3.15 + (i % 2) * .10, -.518), Vector3(.17, .17, .06), PALETTE[i])
-		badge.rotation.z = (i - 1) * .22
 
 	_box("Entrance threshold", Vector3(0, -.028, .12), Vector3(1.58, .049, .59), Color("#c17250"))
 	_box("Welcome mat", Vector3(0, -.014, .64), Vector3(1.50, .020, .62), Color("#637e86"))
@@ -32,7 +29,14 @@ func build(shop: Node3D, x: float, front_z: float) -> Node3D:
 	for edge in [-1, 1]:
 		_box("Door stile", door.position + Vector3(0, 0, edge * .55), Vector3(.075, 2.44, .07), INK)
 		_box("Door rail", door.position + Vector3(0, edge * 1.18, 0), Vector3(.075, .075, 1.17), INK)
-	_box("Door handle", door.position + Vector3(-.07, -.14, .43), Vector3(.055, .30, .05), Color("#e8ba66"))
+	var brass: StandardMaterial3D = world._material(Color("#e8ba66"), .39)
+	var grip := door.position + Vector3(-.085, -.14, .43)
+	var pull: MeshInstance3D = world._tube_between(self, grip + Vector3.DOWN * .15, grip + Vector3.UP * .15, .018, brass)
+	pull.name = "Door handle"
+	for side in [-1, 1]:
+		var pin: Vector3 = grip + Vector3.UP * side * .118
+		var mount: MeshInstance3D = world._tube_between(self, pin, pin + Vector3.RIGHT * .07, .014, brass)
+		mount.name = "Door handle mount %d" % side
 
 	_box("Checkout counter", Vector3(1.88, .50, 4.97), Vector3(2.53, 1.02, .68), Color("#58bea8"), true)
 	_box("Checkout worktop", Vector3(1.88, 1.03, 4.97), Vector3(2.66, .10, .77), PAPER)

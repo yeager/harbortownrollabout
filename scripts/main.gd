@@ -6237,7 +6237,11 @@ func _build_site_addresses() -> void:
 		address_signs.register(Vector3(x-3.5,1.36,suburban_villas.CURB_Z-1.0), Vector2(x,-48), true, true, 12+2*index)
 	for index in shops.SHOPS.size():
 		var x: float = shops.storefront_x(index)
-		address_signs.register(Vector3(x+1.48,1.36 if index == 6 else 1.86,shops.FRONT_Z-.14), Vector2(x,35), true, index == 6)
+		var plaque := Vector3(x+1.48, 1.36 if index == 6 else 1.86, shops.FRONT_Z-.14)
+		if index == shops.TOY_SHOP:
+			# Mount the plaque on the upper glass, above the bear and stacking blocks.
+			plaque = Vector3(x + 2.47, 2.19, shops.FRONT_Z - .048)
+		address_signs.register(plaque, Vector2(x,35), true, index == 6)
 
 
 func _granite_wall_finish() -> ShaderMaterial:
