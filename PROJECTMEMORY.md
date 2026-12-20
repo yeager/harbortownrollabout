@@ -4,6 +4,12 @@
 
 Use Astra 6.3 (`gpt-6.3-astra`) for game asset modeling at the project owner's request.
 
+## Desktop release 0.3.7 and current AMD performance — 2026-12-20
+
+[Harbortown Rollabout v0.3.7](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.7) is public from tag `f26ab14803deab30d416d34c0aecbfba371f8fcd`, with six verified Windows, macOS Apple Silicon/Intel and Linux packages. The [package audit](docs/test-reviews/release-0.3.7-package-audit-20261220.md) records checksums, native installations/startups, matching resource packs and the final secret scan. Later main commits document QA and experiments without changing the release tag. Windows RTX gameplay frame rate is still unverified.
+
+The exact current-main AMD dry-route [render-thread comparison](docs/test-reviews/render-thread-cap64-current-main-amd-20261220.md) found 5.46–6.42 ms paired median savings with cap 64 and separate rendering, but two runs failed the benchmark's completed-draw gate. Live-rain parity and native platform checks are still open. Keep the product pin at `a1e61e917` and the safe render-thread default. The [Toy Harbour PBR canopy trial](docs/test-reviews/pbr-toy-canopy-trial-20261220.md) was rejected after in-city views showed mottled fabric and a focused ABBA found no reliable frame-time gain; keep the committed GLB.
+
 ## Desktop release 0.3.2 published — 2026-12-13
 
 [Harbortown Rollabout v0.3.2](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.2) is published for Windows x64, macOS Apple Silicon/Intel and Linux DEB/RPM/portable. Verified source/tag: `9c327a5ea7510b2896f031eec4b1ec8e4f837dd7`; main was fast-forwarded before publication. Later documentation does not change its runtime. All release notes are English. Android/iPad signing remains deferred.
