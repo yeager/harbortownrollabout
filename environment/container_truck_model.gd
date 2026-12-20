@@ -380,6 +380,7 @@ func build_container_truck(parent: Node3D) -> void:
 	var guard_finish: StandardMaterial3D = city._material(Color("#b2bac0"), .48, false, "brushed")
 	guard_finish.metallic = .61
 	_build_container_side_equipment(parent, chassis_coat, guard_finish)
+	_fit_container_chassis_oil_lines(parent)
 	_build_container_rear(parent, chassis_coat, guard_finish)
 	for rail: MeshInstance3D in parent.find_children("Chassis rail*", "MeshInstance3D", false, false):
 		rail.material_override = chassis_coat
@@ -457,6 +458,22 @@ func _batch_container_cockpit(parent:Node3D) -> void:
 				cursor=cursor.get_parent()
 			if not moving:candidates.append(part)
 	preload('res://scripts/fixed_vehicle_assembly.gd').build(parent,candidates,'Carrier fixed cockpit trim',2,true)
+
+func _fit_container_chassis_oil_lines(truck: Node3D) -> void:
+	# Short, fixed feed and return connections descend from the oil tank behind
+	# the side guard. They do not cross the moving container's swept volume.
+	for index in 2:
+		var z: float = .12 + index * .11
+		var port := Vector3(1.055, .65, z)
+		var lower := Vector3(1.072, .49, z)
+		var inward := Vector3(.963, .49, z + .18)
+		_cylinder(truck, "Tank oil outlet ferrule %s" % index, .029, .040,
+			port, STEEL, Vector3.RIGHT)
+		_shaft(truck, "Tank oil connection %s" % index, port, lower, .020, TIRE)
+		_shaft(truck, "Tank oil rail feed %s" % index, lower, inward, .020, TIRE)
+		var clip := _box(truck, "Tank oil connection clip %s" % index,
+			Vector3(.080, .055, .047), inward, FRAME)
+		_round_lift_panel(clip, .008)
 
 func _build_container_side_equipment(truck: Node3D, chassis: StandardMaterial3D,
 		aluminium: StandardMaterial3D) -> void:

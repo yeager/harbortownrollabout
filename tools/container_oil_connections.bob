@@ -1,0 +1,4 @@
+# Tank-side pressure/return connection study for Volva Flakvax 6x2.
+# Metres in truck-local coordinates; production uses the matching GDScript positions.
+feed = tube([(1.055,.65,.12),(1.072,.49,.12),(.963,.49,.30)],r=.020,segs=10)
+return = tube([(1.055,.65,.23),(1.072,.49,.23),(.963,.49,.41)],r=.020,segs=10)
