@@ -1,0 +1,13 @@
+# Practice hydrant. +X is the hose side, Z up.
+def enamel(p) = p | mat("Vermilion",color=(.477,.00657,.00350),roughness=.34,metallic=.42)
+def iron(p) = p | mat("Iron",color=(.03968,.04667,.05088),roughness=.48,metallic=.76)
+Foot = iron(cyl(.20,.068,16,at=(0,0,.034)))
+Casting = enamel(revolve([(0,.055),(.16,.055),(.16,.10),(.134,.131),(.134,.664),(.166,.675),(.166,.711),(.145,.714),(.132,.773),(.096,.816),(.06,.832),(0,.832),(0,.055)],16) | smooth(48))
+Nut = iron(cyl(.047,.088,5,at=(0,0,.864)))
+def socket(s) = enamel(cyl(.086,.082,12,axis=x,at=(.135*s,0,.56)))
+def coupling(s) = iron(cyl(.075,.036,10,axis=x,at=(.187*s,0,.56)))
+Left = socket(-1)
+Right = socket(1)
+Cap = coupling(-1)
+Ring = coupling(1)
+Spindle = iron(cyl(.032,.024,5,axis=x,at=(-.208,0,.56)))

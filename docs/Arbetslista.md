@@ -956,6 +956,7 @@ De interna namnen på svart lack och framskärmarnas dekor är neutrala i byggsk
 
 Fordonsgranskningen börjar med exteriörerna. Bilarnas tillverkarnamn, modellnamn och emblem ska få egna varianter som påminner om förebilderna.
 
+- [x] Align the town-square hydrant outlets with the fire hose. Bob and Blender 5.3.1 produced one mesh with two material surfaces and 572 triangles, down from six surfaces and 708 triangles. [Model review](model-reviews/square-hydrant.md) includes in-game views, driving checks, and resumed fire-engine mission checks.
 - [ ] Gå igenom samtliga modeller i spelet, också byggnader, fordon, figurer, rekvisita och procedurgenererade objekt. Målet är minst 99/100 per modell. Inventeringen nedan innehåller 69 importerade resurser, inklusive delmodeller. Komplettera de kodbyggda modellerna och kontrollera vilka importer som används i den spelbara världen.
 - [ ] För varje modell, dokumentera referens och spelvy, bedöm silhuett, proportioner, material, detaljer och funktion där de är tillämpliga. Kontrollera närbilder och normala spelavstånd. Kör relevanta prov för animation, kollision eller användning. Markera modellen godkänd först när den är granskad och når målbetyget.
 
