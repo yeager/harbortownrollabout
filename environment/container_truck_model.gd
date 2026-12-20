@@ -578,6 +578,7 @@ func _fit_container_front(parent: Node3D, cab: Node3D, tint: Color) -> void:
 func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 	_fit_lift_glazing(cab, tint)
 	_fit_lift_door_equipment(cab)
+	_fit_container_sunblind(cab)
 	var roof := cab.get_node("Roof cap") as MeshInstance3D
 	roof.position = Vector3.ZERO
 	roof.mesh = _container_cab_crown()
@@ -605,6 +606,26 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 		_round_lift_panel(bracket, .037)
 	for beacon: Node3D in parent.find_children("Amber warning beacon*", "Node3D", false, false):
 		beacon.position.y = cab.position.y + roof.get_aabb().end.y
+
+func _fit_container_sunblind(cab: Node3D) -> void:
+	# A short integrated blind follows the upper inside edge of the windshield.
+	# It stays above the driver sight line and below the pressed roof liner.
+	var fabric: StandardMaterial3D = city._material(Color("#444a4a"), .92, false, "weave")
+	var housing := _box(cab, "Interior sunblind cassette", Vector3(1.86, .073, .082),
+		Vector3(0, 1.328, -.730), FRAME)
+	_round_lift_panel(housing, .027)
+	var panel := _box(cab, "Interior sunblind fabric", Vector3(1.78, .106, .012),
+		Vector3(0, 1.245, -.764), FRAME)
+	_round_lift_panel(panel, .006)
+	panel.material_override = fabric
+	var hem := _box(cab, "Interior sunblind lower hem", Vector3(1.78, .013, .021),
+		Vector3(0, 1.190, -.766), TIRE)
+	_round_lift_panel(hem, .005)
+	for side in [-1, 1]:
+		var end_cap := _box(cab, "Sunblind cassette end %s" % side,
+			Vector3(.026, .089, .096), Vector3(side * .936, 1.328, -.730), FRAME)
+		_round_lift_panel(end_cap, .011)
+
 
 func _container_cab_crown() -> ArrayMesh:
 	return preload("res://vehicles/carrier_roof.gd").build()

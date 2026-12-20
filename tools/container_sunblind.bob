@@ -1,0 +1,7 @@
+# Interior integrated sunblind for Volva Flakvax 6x2.
+# Metres in cab-local coordinates; front is negative Z.
+cassette = box(1.86,.073,.082) | bevel(all,.027,2) | move(0,1.328,-.730)
+fabric = box(1.78,.106,.012) | bevel(all,.006,1) | move(0,1.245,-.764)
+hem = box(1.78,.013,.021) | bevel(all,.005,1) | move(0,1.190,-.766)
+_end_cap = box(.026,.089,.096) | bevel(all,.011,1) | move(.936,1.328,-.730)
+ends = _end_cap | add(_end_cap | mirror(x))
