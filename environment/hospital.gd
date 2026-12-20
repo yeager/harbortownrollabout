@@ -482,6 +482,13 @@ func _build_intake(world: Node3D) -> void:
 	_box_batch("Intake drain grate", Vector3(.042, .010, .141), Vector3.ZERO,
 		world._material(Color("#828a8e"), .53), grate_poses)
 	var diffuser_finish: StandardMaterial3D = world._material(Color("#f4e5bd"), .38, true)
+	var fixture_source := preload("res://environment/intake_light.glb").instantiate()
+	var housing := fixture_source.find_child("Housing", true, false) as MeshInstance3D
+	var intake_mesh := housing.mesh.duplicate() as Mesh
+	fixture_source.free()
+	for surface in intake_mesh.get_surface_count():
+		if intake_mesh.surface_get_material(surface).resource_name == "Opal":
+			intake_mesh.surface_set_material(surface, diffuser_finish)
 	const PORTAL_DEPTH := .30
 	const PORTAL_CENTER := 6.75
 	var wall_depth := PORTAL_CENTER - PORTAL_DEPTH * .5
@@ -525,11 +532,11 @@ func _build_intake(world: Node3D) -> void:
 		world._make_box("Ambulance bay lane line left" if side < 0 else "Ambulance bay lane line right", Vector3(lane_line_width, .008, line_end - stop_line_z),
 			Vector3(side * lane_line_x, -.013, (stop_line_z + line_end) * .5), Color("#e8bc43"), false, self)
 		for z in [.74, 1.91]:
-			world._make_box("Intake luminaire housing %s %s" % [side, z], Vector3(1.26, .08, .23),
-				Vector3(side * 2.1, 4.065, z), METAL, false, self)
-			var diffuser: MeshInstance3D = world._make_box("Intake luminaire diffuser", Vector3(1.16, .025, .15),
-				Vector3(side * 2.1, 4.017, z), Color("#f4e5bd"), false, self)
-			diffuser.material_override = diffuser_finish
+			var lamp := MeshInstance3D.new()
+			lamp.name = "Intake luminaire housing %s %s" % [side, z]
+			lamp.mesh = intake_mesh
+			lamp.position = Vector3(side * 2.1, 4.004, z)
+			add_child(lamp)
 	var arrow_mesh := SurfaceTool.new()
 	arrow_mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var head := Vector3(0, -.011, apron_depth - 1.92)
