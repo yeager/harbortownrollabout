@@ -64,6 +64,4 @@ func verify() -> void:
 				await RenderingServer.frame_post_draw
 			assert(root.get_texture().get_image().save_png(argument.trim_prefix("--image=")) == OK)
 	print("Emergency alerts default off across menu selection, new drives and resume; manual toggles, vehicle choices and engine audio verified.")
-	game.queue_free()
-	for frame in 10: await process_frame
-	quit()
+	game._finish_quit(false)
