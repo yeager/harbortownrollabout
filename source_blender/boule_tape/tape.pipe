@@ -1,0 +1,3 @@
+Handle = box(.022,.11,.022) | bevel(vertical,.006,3) | move(.048,.075,.0) | mat("Reel handle",color=(.16,.19,.20))
+Grip = box(.052,.026,.026) | bevel(vertical,.008,3) | move(.048,.134,.0) | mat("Reel grip",color=(.11,.12,.12))
+Foot = box(.16,.018,.10) | bevel(vertical,.008,3) | move(0,.009,0) | mat("Reel rest",color=(.20,.23,.24))

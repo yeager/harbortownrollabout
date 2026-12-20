@@ -22783,6 +22783,10 @@ func _build_boule_court() -> void:
 	score_board.position = score_at
 	score_board.rotation.y = -PI * .5
 	add_child(score_board)
+	var tape_reel = load("res://environment/boule_tape.glb").instantiate()
+	tape_reel.name = "Boule measuring reel"
+	tape_reel.position = Vector3(98.2, 0.265, 68.5)
+	add_child(tape_reel)
 	boule_impact.bus = &"Traffic and radio"
 	boule_impact.stream = preload("res://audio/boule_gravel.wav")
 	boule_impact.max_distance = 18
