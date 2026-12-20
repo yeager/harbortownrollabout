@@ -1,0 +1,7 @@
+# Current-main 132-scenario gate — AMD Linux, 2026-12-20
+
+A clean `git archive` of game main `1750c8b8` was imported by the locked Godot NG `a1e61e917` editor. The game workflow's 132 scenario names were run with `tools/run_godot_scenario.py`, four local workers and a fresh absolute XDG data/config/cache profile for each scenario. All 132 logs are present. The first pass had **131 passes and one failure**: `emergency_defaults` passed its assertions but its direct exit left the menu MP3 playing and the wrapper rejected the engine leak. Both `tipper_delivery` and `tipper_delivery_touch` passed with the corrected atlas assertion; `vehicle_gallery_drive` and `recovery_route` also passed.
+
+The emergency test was then replaced in the same archive with the corrected test from game main `487a9bb7` and rerun with a fresh profile. It passed without warnings or errors. `git diff 1750c8b8..487a9bb7 -- scripts tests project.godot` lists only `tests/emergency_defaults.gd`: the game runtime and the other 131 scenario scripts are identical between those commits. Thus the current source has a **132/132 scenario pass across the full run and the one corrected rerun**. This is not a single uninterrupted 132/132 invocation, nor a graphical or Windows performance result. The separate-render candidate remains subject to its own gate and visual checks.
+
+Evidence: `/home/yeager/.cache/full-main-gate-1750/{import.log,full-gate.log,scenarios/,emergency-corrected/run.log}` and the exact archive under `game/` (with only the corrected emergency test copied after the first pass).
