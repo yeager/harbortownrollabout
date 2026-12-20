@@ -3,7 +3,10 @@
 Run with Blender in an isolated background process. Reference links and limitations:
 docs/model-reviews/a40-sandcat-20261211.md.
 """
+import json
 import math
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 import bpy
@@ -164,6 +167,28 @@ def nose(body,paint,trim,metal,white,amber,blue):
         turned("Fairlead_side",(side*.143,-2.989,.708),(0,0,1),[(0,.021),(.097,.021)],metal)
     for z in (.693,.821):
         turned("Fairlead_roller",(0,-2.974,z),(1,0,0),[(-.16,.022),(.16,.022)],metal)
+
+
+def door_mirrors(body, trim, metal):
+    """Build both sides with Bob before applying the vehicle calibration."""
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work) / "mirrors.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", path,
+            ROOT / "tools/sandcat_mirrors.bob",
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        for name in ("mirror_caps", "mirror_panes"):
+            part = parts[name]
+            assert part["watertight"] and part["volume"] > 0, name
+            assert part["components"] == 2 and part["genus"] == 0, name
+            assert max(-part["bbox_min"][0], part["bbox_max"][0]) <= 1.38, name
+        bpy.ops.import_scene.gltf(filepath=str(path))
+    for name, finish in (("mirror_caps", trim), ("mirror_panes", metal)):
+        obj = bpy.data.objects[name]
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        v.attach(obj, body)
 
 
 def rear_ladder(body, trim):
@@ -461,8 +486,7 @@ def build():
         slab("Original_crest_blue_field",small,.012,blue,body)
         for yy in (-.11,-.03,.05):
             box("Original_crest_gold_mark",(side*1.075,yy,1.57),(.012,.036,.065),gold,body,.002)
-        rod("Mirror_stalk",(side*1.02,-.88,1.81),(side*1.29,-1.05,1.98),.025,trim,body)
-        box("Mirror",(side*1.30,-1.05,2.04),(.16,.29,.22),trim,body,.03)
+    door_mirrors(body, trim, metal)
     # Seats and floor retained for fit checks. Driver rig/runtime integration follow.
     for x in (-.47,.47):
         box("Front_seat_base",(x,-.12,1.16),(.47,.52,.29),trim,body)

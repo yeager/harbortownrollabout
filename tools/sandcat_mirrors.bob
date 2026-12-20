@@ -1,0 +1,10 @@
+# Pre-calibration Blender coordinates. Local +Y is the rear of the truck.
+# Angle the reflective plane inward. Both pods end inside the old 1.38 m envelope.
+def mount(p) = p | rot(90,0,18) | move(1.25,-.973,2.035)
+_cap = mount(box(.217,.336,.124) | bevel(vertical,.042,3) | bevel(top_rim,.032,1))
+_glass = mount(box(.192,.309,.014,at=(0,0,-.061)) | bevel(vertical,.032,3))
+_foot = box(.088,.131,.102,at=(1.03,-.769,1.744)) | bevel(all,.014,1)
+_arm = tube([(1.043,-.769,1.744),(1.198,-.938,1.777),(1.225,-.95,1.791),(1.244,-.962,1.813),(1.25,-.973,1.846),(1.25,-.973,1.913)],.023,10)
+_side = _foot | add(_arm) | add(_cap)
+mirror_caps = _side | add(_side | mirror(x))
+mirror_panes = _glass | add(_glass | mirror(x))
