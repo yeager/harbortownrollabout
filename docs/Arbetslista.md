@@ -1758,6 +1758,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Den uppfällda porten fick åtta sektioner, böjda skenor och sex takfästen i Bob. Alla fyra armaturer sitter nu bakom portbladet. Fri höjd, golvkontakt, takfästen och patientöverlämning kontrollerades i Godot. [Underlag](model-reviews/hospital-shutter-20261220.md).
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
+  - [x] Replace three intersecting midsummer-flag boxes with one folded, source-backed cloth mesh whose hoist closes the staff gap. Astra 6.3, Bob and Blender source, pinned Godot NG weather tests and AMD summer day/night views passed; the palette preserves the original blue/yellow. [Evidence](model-reviews/midsummer-flag.md).
   - [x] Seat the Christmas spruce star on its shoot with a shared tapered gold sleeve. Astra 6.3, Bob and Blender source, pinned Godot NG weather test and AMD winter day/night views passed; the 164-triangle topper adds no light or persistent node. [Evidence](model-reviews/spruce-star.md).
   - [x] Add recessed steel outlets to all 16 Fält fountain domes with editable Bob and Blender sources. Pinned Godot NG alignment, weather-transition and AMD OpenGL graphical checks passed; the winter cover and spray style still need a full art review. [Evidence](model-reviews/field-nozzle.md).
   - [x] Fit shared white winter hoods to the 16 Fält outlets. Blender QA, pinned Godot NG alignment and seasonal tests, and AMD day and night views passed. [Evidence](model-reviews/field-hood.md).
