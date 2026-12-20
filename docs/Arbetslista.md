@@ -1741,6 +1741,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 ### Kodbyggda modeller som identifierats
 
 - [ ] Dax med uteservering, meny- och beställningsstation samt utlämningslucka
+  - Entrétaket byggdes i Bob med träpanel, två konsoler och en ljuslist. Skylten syns från terrassen och alla fyra handtagsfästen möter glaset. Körslinga, beställning och betalning kontrollerades med handkontroll och pekknappar. [Underlag](model-reviews/dax-entrance-20261220.md).
   - Ren publicerad main (`7d97779c`) klarade Dax-körslinga, semitrailer och Airstrim huvudlöst med låst Godot NG. Grafiskt Dax-prov klarade spelkontrollerna men teststartaren avslutade med två GLES3-texturläckor vid stängning. Det tidigare hindret i aktiv arbetskopia reproducerades inte; ingen isolerad positionsfix mot main är motiverad. [Ren baslinje](test-reviews/dax-clean-main-baseline-20261219.md).
 - [ ] Villorna 12, 14, 16 och 18, var och en med tomt och trädgårdsdetaljer
 - [ ] Sjöstads- och Stockholmsfasadernas byggnadsvarianter

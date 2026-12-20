@@ -97,9 +97,8 @@ func build(world: Node3D, road_edge_z: float) -> void:
 		_glass(Vector3(x, 1.78, -6.48), Vector3(1.90, 2.56, .055))
 		_box("Timber window base", Vector3(1.9, .37, .13), Vector3(x, .32, -6.48), WOOD)
 	_fit_entrance()
-	_box("Entrance canopy", Vector3(4.4, .22, 1.7), Vector3(1.0, 3.03, -6.94), TEAL)
-	_box("Dax sign panel", Vector3(3.8, .77, .20), Vector3(1, 3.49, -6.63), TEAL)
-	_sign("Dax", Vector3(1, 3.50, -6.75), 3.45, PI)
+	_box("Dax sign panel", Vector3(3.8, .77, .20), Vector3(1, 3.49, -7.71), TEAL)
+	_sign("Dax", Vector3(1, 3.50, -7.83), 3.45, PI)
 	_sign("Dax", Vector3(-1, 3.48, 6.58), 2.4)
 	var terrace_top := terrace.position.y + terrace.get_aabb().end.y
 	for x in [-5.4, -2.7, 5.0]:
@@ -157,6 +156,11 @@ func _fit_timber_fascia() -> void:
 	add_child(cladding)
 
 func _fit_entrance() -> void:
+	var canopy := preload("res://environment/dax_entrance.glb").instantiate() as Node3D
+	canopy.position = Vector3(1, 2.453, -6.5)
+	add_child(canopy)
+	var strip := _box("Entrance strip", Vector3(1.62, .016, .052), Vector3(1, 2.87, -7.574), CREAM)
+	strip.material_override = sign_glow
 	_glass(Vector3(1.0, 2.77, -6.48), Vector3(1.89, .44, .055))
 	_box("Entrance transom", Vector3(1.9, .11, .14), Vector3(1, 2.49, -6.49), DARK)
 	_box("Entrance threshold", Vector3(1.91, .08, .32), Vector3(1, .20, -6.56), Color("#747b7a"))
@@ -166,12 +170,13 @@ func _fit_entrance() -> void:
 		_box("Door frame rail", Vector3(.91, .09, .12), Vector3(leaf_x, 2.40, -6.51), DARK)
 		for edge in [-1, 1]:
 			_box("Door frame stile", Vector3(.052, 2.10, .12), Vector3(leaf_x + edge * .428, 1.38, -6.51), DARK)
-		_glass(Vector3(leaf_x, 1.40, -6.50), Vector3(.82, 1.98, .045))
+		var pane := _glass(Vector3(leaf_x, 1.40, -6.50), Vector3(.82, 1.98, .045))
+		pane.name = "Door glass %d" % side
 		var handle_x: float = 1.0 + side * .12
 		var steel := Color("#b9c0ba")
-		for y in [1.03, 1.45]:
-			_box("Door pull mount", Vector3(.042, .046, .10), Vector3(handle_x, y, -6.61), steel)
-		_box("Door pull", Vector3(.047, .46, .055), Vector3(handle_x, 1.24, -6.68), steel)
+		for y in [103, 145]:
+			_box("Door mount %d %d" % [side, y], Vector3(.042, .046, .15), Vector3(handle_x, y * .01, -6.585), steel)
+		_box("Door pull %d" % side, Vector3(.047, .46, .055), Vector3(handle_x, 1.24, -6.68), steel)
 	_box("Entrance mat", Vector3(1.56, .02, .86), Vector3(1, .062, -7.12), DARK)
 
 func _fit_pickup_window() -> void:

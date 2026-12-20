@@ -132,6 +132,21 @@ func check_touch_order(game) -> bool:
 	return not dax.order_pending and not button.is_visible_in_tree() and game.wallet == 0 \
 		and not dax.pickup_bag.visible and game.purchases.get("Dax burger", 0) == 1
 
+func check_entrance(dax: Node3D) -> void:
+	var canopy := dax.find_child("Dax entrance canopy", true, false) as MeshInstance3D
+	var bounds := dax.global_transform.affine_inverse() * canopy.global_transform * canopy.get_aabb()
+	assert(bounds.position.y > 2.45 and bounds.end.y < 3.15)
+	assert(bounds.position.z < -7.8 and bounds.position.z > -8.0)
+	for side in [-1, 1]:
+		var pane := dax.get_node("Door glass %d" % side) as MeshInstance3D
+		var pull := dax.get_node("Door pull %d" % side) as MeshInstance3D
+		var mounts := dax.find_children("Door mount %d *" % side, "MeshInstance3D", false, false)
+		assert(mounts.size() == 2)
+		for mount in mounts:
+			var box: AABB = mount.transform * mount.get_aabb()
+			assert(box.intersects(pane.transform * pane.get_aabb()))
+			assert(box.intersects(pull.transform * pull.get_aabb()))
+
 func check_sash(dax: Node3D) -> void:
 	var leaf: Node3D = dax.pickup_sash
 	var closed := leaf.position.x
@@ -289,6 +304,7 @@ func run() -> void:
 	check_menu(game.dax)
 	check_intercom(game.dax)
 	check_seating(game.dax)
+	check_entrance(game.dax)
 	check_sash(game.dax)
 	var lights_ok := check_lights(game)
 	var order_ok := check_touch_order(game) if game.tablet_controls else check_order(game)

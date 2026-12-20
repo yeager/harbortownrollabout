@@ -1,0 +1,9 @@
+# Dax terrace entrance · 20 December 2026
+
+The [Global Metal Works entry canopy photograph](https://globalmwe.com/data/images2/canopies009.jpg) informed the shallow metal edge and parallel slats. The [angled canopy brackets](https://s.alicdn.com/%40sc04/kf/Haf083dc207544202807c3e9c441e70ac9/Aluminum-Cantilever-Canopy-for-Commercial-Building-Entry.jpg) suggested supports at the door jambs. The [glass door hardware photograph](https://i.ebayimg.com/images/g/tosAAOSwHShmAx7q/s-l400.jpg) informed the grip standoffs. The game uses its own geometry and colours.
+
+The [Bob 0.1.5 source](../../tools/dax_entrance.pipe) builds 20 closed solids, including nine soffit boards, twin braces and a channel for a strip sharing the restaurant's sign material. Run `blender -b --factory-startup --python-exit-code 1 -P tools/build_dax_entrance.py` with [Bob](https://github.com/Bndrwe/bob) on PATH. Blender 5.3.1 game QA passed for the source and GLB. The canopy has 544 triangles and four finishes. The source had no warnings. The reimport reported 468 coincident vertices at export seams, retained to preserve separate UVs and hard edges. Neither file had loose vertices or measured UV overlap. Four random-colour and wireframe angles and the Bob render were inspected.
+
+Godot NG a1e61e917 passed `tests/dax_drive_through.gd` in isolated profiles with gamepad and simulated tablet controls. The new checks cover canopy clearance and both ends of all four mounts. The old mounts stopped 37.5 mm short of the glass. The longer ones meet the panes and leave 130 mm behind the grips. The first X11 terrace view showed the bottom of the Dax lettering hidden behind the fascia. The sign now sits at the front of the canopy. Day, night and close side views were checked on AMD OpenGL. From the front terrace the high rooftop sign remains partly behind the entrance sign.
+
+![Dax canopy and strip after dark](../verification/dax-entrance-20261220.png)
