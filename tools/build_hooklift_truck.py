@@ -70,6 +70,8 @@ def build():
             continue
         if obj.name.startswith(("Leaf spring axle clamp", "Steering tie rod", "Mirror bracket", "Mirror housing")):
             continue
+        if obj.name.startswith(("Grille bar", "Recessed grille")):
+            continue
         world = obj.matrix_world.copy()
         obj.parent = None
         obj.matrix_world = world
@@ -124,6 +126,28 @@ def build():
     for y in (-3.52, 1.52, 2.89):
         pin("Axle tube", (0, y, .53), .092, 1.84, steel)
     box("Rear underrun beam", (0, 4.08, .43), (2.27, .14, .15), zinc)
+    # The four swept louvres share a single finish and sit on the cooling fins.
+    with tempfile.TemporaryDirectory() as work:
+        grille = Path(work) / "grille.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", grille, ROOT / "tools/hooklift_grille.bob"
+        ], text=True)
+        parts = json.loads(result)["parts"]
+        bpy.ops.import_scene.gltf(filepath=str(grille))
+    for key, name, finish, count, holes in (
+        ("radiator", "Flakvax cooling fins", rubber, 1, 0),
+        ("surround", "Flakvax grille surround", zinc, 1, 1),
+        ("louvres", "Flakvax grille louvres", steel, 4, 0),
+    ):
+        part = parts[key]
+        assert part["watertight"] and part["volume"] > 0, name
+        assert part["components"] == count and part["genus"] == holes, name
+        obj = bpy.data.objects[key]
+        obj.name = name
+        obj.data.materials.clear()
+        obj.data.materials.append(finish)
+        obj.parent = root
+
     # The rear combination lamps stand on the underrun beam.
     with tempfile.TemporaryDirectory() as work:
         tail = Path(work) / "tail.glb"

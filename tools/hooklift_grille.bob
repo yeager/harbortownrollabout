@@ -1,0 +1,10 @@
+# FM-style cooling pack. Local XY is the front elevation in metres.
+def panel(w,h,d) = box(w,h,d) | bevel(vertical,.069,2)
+def cab(s) = s | rot(90,0,0) | move(0,-4.72,1.50)
+_core = panel(1.53,.78,.110) | bevel(top_rim,.018,1)
+_fins = box(.016,.65,.025,at=(-.60,0,.062)) | array(13,(.10,0,0))
+radiator = cab(_core | add(_fins))
+_rim = panel(1.502,.752,.054) | cut(panel(1.42,.670,.09)) | move(0,0,.068)
+surround = cab(_rim)
+def blade(w,y) = extrude2d([(-w,.036),(-w+.048,-.036),(w-.048,-.036),(w,.036)],-.024,.024) | bevel(top_rim,.012,1) | rot(-12,0,0) | move(0,y,.094)
+louvres = cab(blade(.617,-.225) | add(blade(.636,-.075)) | add(blade(.655,.075)) | add(blade(.674,.225)))
