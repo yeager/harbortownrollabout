@@ -897,6 +897,10 @@ func _ready() -> void:
 		hands.position.y = .675
 		hands.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		clock.add_child(hands)
+		# Mount the platform information case below the clock at the ramp end.
+		var platform_information := preload("res://environment/tram_platform_information.glb").instantiate() as Node3D
+		platform_information.position = Vector3(3, 2.25, -2.35)
+		station.add_child(platform_information)
 		for edge_x in [1.95, 4.05]:
 			world._make_box("Canopy folded edge", Vector3(.055, .18, 5.20), Vector3(edge_x, 2.71, 0), Color("#35464d"), false, station)
 		for z in [-2.60, 2.60]:

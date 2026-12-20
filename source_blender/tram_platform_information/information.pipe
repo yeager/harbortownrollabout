@@ -1,0 +1,8 @@
+# Platform information housing, front toward negative Y. Dimensions in metres.
+Housing = box(.96,.105,.30,at=(0,0,0)) | bevel(vertical,.018,2)
+Screen = box(.884,.009,.222,at=(0,-.057,0))
+LeftRoute = box(.16,.003,.035,at=(-.305,-.064,.057))
+RightRoute = box(.16,.003,.035,at=(-.305,-.064,-.057))
+UpperLine = box(.43,.003,.020,at=(.045,-.064,.057))
+LowerLine = box(.29,.003,.020,at=(-.025,-.064,-.057))
+Mount = box(.13,.075,.22,at=(0,.002,.25))
