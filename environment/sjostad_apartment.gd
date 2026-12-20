@@ -2,6 +2,7 @@ extends Node3D
 
 # Local X points inland; the promenade faces the negative X facade.
 const Winter := preload("res://environment/winter_facade_lights.gd")
+const BAY := preload("res://environment/sjostad_bay.obj")
 const STAIR_Z := -2.9
 const STAIR_WIDTH := 2.2
 var batches := {}
@@ -188,19 +189,31 @@ func build(floors: int, variant: int, window_batches: Array, glazing: BaseMateri
 				_box(slab,Vector3(.02,y,face*5.27),Vector3(3,.14,.62))
 		for bay in [-3.3,0,3.3]:
 			var center_z: float = bay
+			# Keep the street floor flush below the projecting upper windows.
+			if level == 0 and bay == 0:
+				# Slatted service screen with a solid mounting band for the address plate.
+				_box(rail,Vector3(7.025,1.35,0),Vector3(.07,2.50,2.54))
+				for slat in range(-9,10):
+					_box(surround,Vector3(7.09,1.35,slat*.13),Vector3(.08,2.42,.09))
+				_box(accent,Vector3(7.098,1.85,0),Vector3(.068,.55,2.54))
+				continue
+			var wall := 7.0
+			if level > 0:
+				var cladding := accent if bay == 0 else ivory
+				batches[cladding].append_from(BAY,0,Transform3D(Basis.IDENTITY,Vector3(wall,y,center_z)))
+				wall += .35
 			var glass_batch: Array = window_batches[posmod(level+int(bay)+variant,4)]
-			for pane in [Vector2(-.37,1.02),Vector2(.54,.65)]:
+			for pane in [Vector2(-.37,1.03),Vector2(.54,.70)]:
 				glass_batch.append(Transform3D(Basis.from_scale(Vector3(.065,1.69,pane.y)),
-					position+Vector3(7.389,y+1.39,center_z+pane.x)))
+					position+Vector3(wall+.032,y+1.39,center_z+pane.x)))
 			for jamb in [-.91,.16,.91]:
-				_box(rail,Vector3(7.411,y+1.39,center_z+jamb),Vector3(.09,1.80,.065))
+				_box(rail,Vector3(wall+.044,y+1.39,center_z+jamb),Vector3(.09,1.80,.065))
 			for frame_y in [.52,2.26]:
-				_box(rail,Vector3(7.411,y+frame_y,center_z),Vector3(.09,.066,1.88))
-			_box(parapet,Vector3(7.562,y+.425,center_z),Vector3(.031,.057,1.97))
-			var sill := Transform3D(Basis(Vector3.BACK,-deg_to_rad(20)).scaled_local(Vector3(.22,.035,1.97)),
-				Vector3(7.46,y+.477,center_z))
+				_box(rail,Vector3(wall+.044,y+frame_y,center_z),Vector3(.09,.066,1.88))
+			var sill := Transform3D(Basis(Vector3.BACK,-deg_to_rad(20)).scaled_local(Vector3(.22,.035,1.93)),
+				Vector3(wall+.11,y+.477,center_z))
 			batches[parapet].append_from(unit_box,0,sill)
-			_box(parapet,Vector3(7.562,y+.425,center_z),Vector3(.031,.057,1.97))
+			_box(parapet,Vector3(wall+.212,y+.425,center_z),Vector3(.031,.057,1.93))
 
 	_box(surround,Vector3(-7.11,height-.1,bay_z),Vector3(.32,.24,bay_width+.24))
 	_box(parapet,Vector3(0,height-.08,0),Vector3(14.35,.17,10.32))
