@@ -1,0 +1,58 @@
+name: Windows performance capture path
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-path:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the checksum-pinned Windows Godot NG template
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path
+          from urllib.request import urlopen
+          from zipfile import ZipFile
+
+          lock = json.loads(Path('tools/godot_engine.json').read_text())
+          name = 'godot-harbortown-export-templates.tpz'
+          asset = lock['assets'][name]
+          url = f'https://github.com/{lock["repository"]}/releases/download/{lock["tag"]}/{name}'
+          with urlopen(url, timeout=120) as response:
+              package = response.read()
+          assert len(package) == asset['size']
+          assert hashlib.sha256(package).hexdigest() == asset['sha256']
+          target = Path(os.environ['RUNNER_TEMP']) / 'pinned-godot'
+          target.mkdir()
+          with ZipFile(io.BytesIO(package)) as archive:
+              for member, output in (
+                  ('templates/windows_debug_x86_64.exe', 'godot.exe'),
+                  ('templates/windows_debug_x86_64.console.exe', 'godot.console.exe'),
+              ):
+                  (target / output).write_bytes(archive.read(member))
+          print('Pinned Godot NG Windows template ready')
+          PY
+      - name: Verify native Windows user-data file creation
+        shell: pwsh
+        run: |
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'harbortown-user'
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          $godot = Join-Path $env:RUNNER_TEMP 'pinned-godot/godot.console.exe'
+          $log = Join-Path $env:RUNNER_TEMP 'windows-capture-path.log'
+          & $godot --headless --path (Get-Location).Path --log-file $log --script res://tests/windows_capture_path.gd
+          if ($LASTEXITCODE -ne 0) { throw "Godot exited with $LASTEXITCODE" }
+          if (!(Select-String -LiteralPath $log -SimpleMatch 'Performance capture file created:')) {
+            throw 'The Windows capture test did not create its waiting CSV'
+          }
+          if (Select-String -LiteralPath $log -Pattern '^(SCRIPT )?ERROR:') {
+            throw 'The Windows capture test logged a Godot error'
+          }
