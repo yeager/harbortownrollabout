@@ -15,8 +15,10 @@ func check_delivery() -> void:
 	if muted:
 		game.game_volume_slider.value = 0.0
 	var tile := game.vehicle_selector.get_child(game.TIPPER) as Button
-	if not tile.icon or tile.icon.get_size() != Vector2(256, 128) or tile.icon.resource_path != "res://vehicles/tipper_thumbnail.png":
-		printerr("The tipper does not have its own vehicle selector image")
+	var selector_picture := tile.icon as AtlasTexture
+	var expected_region := Rect2(game.TIPPER % 6 * 256, floori(game.TIPPER / 6.0) * 128, 256, 128)
+	if not selector_picture or selector_picture.atlas.resource_path != "res://vehicles/menu_gallery_atlas.png" or selector_picture.region != expected_region:
+		printerr("The tipper does not have its own gallery atlas tile")
 		quit(1)
 		return
 	tile.pressed.emit()
