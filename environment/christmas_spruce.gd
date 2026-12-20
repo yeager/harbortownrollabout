@@ -75,19 +75,11 @@ func _build_topper() -> void:
 	twig.material_override = needles
 	add_child(twig)
 
-	var mesh := SurfaceTool.new()
-	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 10:
-		var angle := PI*.5 + i*TAU/10
-		var next := angle + TAU/10
-		var a := Vector3(cos(angle), sin(angle), 0) * (.58 if i%2 == 0 else .25)
-		var b := Vector3(cos(next), sin(next), 0) * (.25 if i%2 == 0 else .58)
-		for vertex in [Vector3(0,0,.19), b, a, Vector3(0,0,-.19), a, b]:
-			mesh.add_vertex(vertex)
-	mesh.generate_normals()
-	var star := MeshInstance3D.new()
-	star.name = "Star"
-	star.mesh = mesh.commit()
+	# The sleeve overlaps the shoot by 17 cm and shares the star's glow.
+	var topper := preload("res://environment/spruce_star.glb").instantiate()
+	var star := topper.find_child("Star", true, false) as MeshInstance3D
+	star.get_parent().remove_child(star)
+	topper.free()
 	star.position.y = HEIGHT + .75
 	star_finish.albedo_color = Color("#ffcf65")
 	star_finish.emission_enabled = true
