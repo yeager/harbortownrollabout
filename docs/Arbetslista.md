@@ -1792,7 +1792,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Insidan fick bottenribbor, hjulhus och tvärstag under locket. Granskat ovanifrån med öppet lock. Sophämtningsprovet passerade.
   - Lockens gångjärn fick runda hylsor som följer locket och fasta stålaxlar. Granskat med uppfällt lock i Godot. Sophämtningsprovet passerade.
   - Kärlen fick två främre stödfötter med mörka slitytor vid marken. Granskade i Godot och sophämtningsprovet passerade.
-- [ ] Stadens granitmur med sockel, hörn och avtäckning
+- [x] Review the existing city granite wall with its base, corners and separate coping slabs. The pinned-engine perimeter test and day/night graphical checks passed; Swedish masonry and coping references are documented. [Review](model-reviews/granite-city-wall-20261220.md).
   - Muren fick förskjutna granitblock med ljusvariation och mörkare sockel. Granskat från vägen i Godot. Stadsgränsprovet kontrollerade fyra väggar och hörnkollisioner. Kanalprovet passerade också.
   - Murkrönets täckplattor möts kant i kant i hörnen utan överlappande ovansidor. Granskat vid nordöstra hörnet. Stadsgränsprovet passerade.
   - Stadsgränsprovet kontrollerar även att underlagen till täckstenarna saknar överlapp i hörnen. Godkänt i Godot 4.7 dev5.
