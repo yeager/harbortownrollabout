@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Export committed main `34ff9d64` locally with pinned Godot NG after the Flakväx grille change. Isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#flakväx-grille-main-export--2026-12-20) records hashes and the Windows FPS limit.
 - [x] Export committed main `aaec1751` locally with pinned Godot NG after the refuse-lid change. The isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#refuse-lid-main-export--2026-12-20) records hashes and the Windows FPS limit.
 - [x] Isolate the two GL texture warnings after the second direct day/night transition. Explicitly restoring the pending sky mode before shutdown left both warnings, so that callback alone is not the cause. [AMD diagnostic](test-reviews/sky-mode-leak-diagnostic-amd-20261220.md); the root cause remains open.
 - [x] Index release 0.3.7 in the public APT and RPM repositories. Signed APT metadata, the wrapper digest and its upstream DEB check, plus public RPM metadata all match the published packages. [Audit](test-reviews/release-0.3.7-package-audit-20261220.md#linux-package-repository-follow-up).
