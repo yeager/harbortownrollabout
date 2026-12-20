@@ -1381,13 +1381,18 @@ def build():
             cube("Seat head restraint", (side * .433, y + .239, 1.482), (.242, .153, .182), upholstery, .057, root)
     build_door_trim(root,bezel,upholstery,alloy)
     wheel_center = Vector((.45, -.464, 1.204))
+    pivot = bpy.data.objects.new("DoctorSteeringPivot", None)
+    bpy.context.collection.objects.link(pivot)
+    attach(pivot, root)
+    pivot.location = wheel_center
+    bpy.context.view_layer.update()
     wheel_points = [wheel_center + Vector((.169 * cos(tau * i / 44),
                     -.042 * sin(tau * i / 44), .167 * sin(tau * i / 44))) for i in range(44)]
-    rod("Three-spoke steering rim", wheel_points, .018, upholstery, root, closed=True)
+    rod("Three-spoke steering rim", wheel_points, .018, upholstery, pivot, closed=True)
     for angle in (0, pi, pi * 1.5):
         endpoint = wheel_center + Vector((.151 * cos(angle), -.037 * sin(angle), .148 * sin(angle)))
-        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, root)
-    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, root)
+        rod("Steering wheel spoke", [wheel_center.lerp(endpoint, blend) for blend in (0, .34, .57, 1)], .026, bezel, pivot)
+    cube("Padded steering hub", wheel_center, (.164, .062, .119), upholstery, .040, pivot)
     build_tunnel_console(root,alloy)
     cube("Medical drawer cabinet", (0, 1.814, 1.015), (1.30, .62, .365), DARK, .052, root)
     for side in (-1, 1):
@@ -1438,10 +1443,15 @@ def finish_meshes(vehicle):
 
 
 if __name__ == "__main__":
-    clear_scene()
-    vehicle = build()
-    finish_meshes(vehicle)
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
+    if "--from-source" in sys.argv:
+        # Keep the hand-finished spokes and dashboard in the editable master.
+        bpy.ops.wm.open_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"))
+        vehicle = bpy.data.objects["DoctorSteeringPivot"].parent
+    else:
+        clear_scene()
+        vehicle = build()
+        finish_meshes(vehicle)
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR) / "doctor_suv.blend"), compress=True)
     export_vehicle(vehicle, "doctor_suv.glb")
     batch_static_glb(Path(OUT_DIR) / "doctor_suv.glb", ("Doctor side marking", "Bonnet doctor marking", "Headlamp LED optical centre"))
