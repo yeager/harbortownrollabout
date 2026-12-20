@@ -17843,11 +17843,12 @@ func _build_depot() -> void:
 			_tube_between(bin, Vector3(side*.258,.105,.21), Vector3(side*.342,.105,.21), .102, wheel_rubber)
 			_tube_between(bin, Vector3(side*.341,.105,.21), Vector3(side*.352,.105,.21), .069, hub_plastic)
 			_tube_between(bin, Vector3(side*.351,.105,.21), Vector3(side*.362,.105,.21), .025, axle_steel)
-		_make_box("Bin lifting lip", Vector3(.56,.047,.082), Vector3(0,.879,.313), plastic.darkened(.10), false, bin)
-		for x in [-.223,0,.223]:
-			_make_box("Bin lifting lip gusset", Vector3(.025,.055,.041), Vector3(x,.847,.306), plastic, false, bin)
-		_make_box("Rolled bin lifting lip edge", Vector3(.554, .023, .021),
-			Vector3(0, .869, .353), plastic.darkened(.18), false, bin)
+		var lip := MeshInstance3D.new()
+		lip.name = "Bin lifting lip"
+		lip.mesh = preload("res://environment/refuse_lip.obj")
+		lip.material_override = _material(plastic.darkened(.10))
+		lip.position = Vector3(0, .820, .2865)
+		bin.add_child(lip)
 		if i < 2:
 			refuse_bins.append(bin)
 			bin.hide()

@@ -1,0 +1,4 @@
+# Bin lifting lip. Cross section in metres, measured out from the rear wall.
+_rail = extrude2d([(-.004,.036),(.064,.036),(.077,.024),(.077,0),(.055,0),(.048,.019),(-.004,.019)],-.28,.28)
+def rib(x) = extrude2d([(-.004,-.046),(.044,.019),(-.004,.019)],x-.008,x+.008)
+lip = _rail | add(rib(-.223)) | add(rib(0)) | add(rib(.223)) | rot(90,0,-90) | move(0,0,.046)
