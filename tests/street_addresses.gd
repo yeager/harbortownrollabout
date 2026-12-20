@@ -208,6 +208,15 @@ func verify() -> void:
 	if absf(chute_bounds.position.z - wall_bounds.end.z) > .001 or chute_bounds.intersects(local * plaque_bounds):
 		fail("The library return must meet the wall and clear the address plaque")
 		return
+	var book := library.find_child("Library blade sign", true, false) as MeshInstance3D
+	if not book:
+		fail("The main library is missing its projecting book sign")
+		return
+	var book_bounds := local * book.global_transform * book.get_aabb()
+	if absf(book_bounds.position.z - wall_bounds.end.z) > .001 or book_bounds.position.y < 3.0 \
+			or book_bounds.end.z < wall_bounds.end.z + 1.0 or book_bounds.intersects(local * plaque_bounds):
+		fail("The book sign must meet the wall and project above the sidewalk clear of the address")
+		return
 	for sill: MeshInstance3D in library.find_children("Granite sill*", "MeshInstance3D", true, false):
 		var sill_bounds := sill.global_transform * sill.get_aabb()
 		var below_sill := plaque_bounds.end.y <= sill_bounds.position.y - .06

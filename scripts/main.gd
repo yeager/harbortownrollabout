@@ -13859,7 +13859,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		_finish_library_granite(model)
 		_detail_library_portal(model)
 		_build_library_threshold_grille(model)
-		_build_library_return(model)
+		_build_library_frontage(model)
 	elif sign_text == "Vårdcentralen":
 		_fit_clinic_canopy_metalwork(model)
 		_build_clinic_canopy_lights(model)
@@ -14107,11 +14107,17 @@ func _build_library_threshold_grille(library: Node3D) -> void:
 		_make_box("Raised scraper rail %d" % rail, Vector3(1.613,.010,.008),
 			Vector3(0,.006,(rail-3)*.020), Color.WHITE, false, grille).material_override = alloy
 
-func _build_library_return(library: Node3D) -> void:
+func _build_library_frontage(library: Node3D) -> void:
 	var chute := preload("res://environment/library_return.glb").instantiate() as Node3D
 	chute.name = "Library book return"
 	chute.position = Vector3(-2.34, 1.20, 6.35)
 	library.add_child(chute)
+	var sign := preload("res://environment/library_book_sign.glb").instantiate() as Node3D
+	sign.position = Vector3(3.15, 3.64, 6.35)
+	library.add_child(sign)
+	for part: MeshInstance3D in sign.find_children("*", "MeshInstance3D", true, false):
+		part.visibility_range_end = 48.0
+		part.visibility_range_end_margin = 4.0
 
 func _detail_police_entrance(station: Node3D) -> void:
 	_build_police_entrance_intercom(station)
