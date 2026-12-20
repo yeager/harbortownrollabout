@@ -34,11 +34,9 @@ func _ready() -> void:
 	var slab := BoxMesh.new()
 	slab.size = Vector3(2.47,.06,2.47)
 	slab.material = finish(Color("#8baf95"),.82)
-	var dome := SphereMesh.new()
-	dome.is_hemisphere = true
-	dome.radius = .46
-	dome.height = .46
-	dome.material = finish(Color("#272c2a"),.19)
+	var model := preload("res://environment/field_nozzle.glb").instantiate()
+	var dome := (model.find_child("Basalt", true, false) as MeshInstance3D).mesh
+	model.free()
 	var lid := SphereMesh.new()
 	lid.is_hemisphere = true
 	lid.radius = .50

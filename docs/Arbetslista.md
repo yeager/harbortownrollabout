@@ -1756,6 +1756,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Den uppfällda porten fick åtta sektioner, böjda skenor och sex takfästen i Bob. Alla fyra armaturer sitter nu bakom portbladet. Fri höjd, golvkontakt, takfästen och patientöverlämning kontrollerades i Godot. [Underlag](model-reviews/hospital-shutter-20261220.md).
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
+  - [x] Add recessed steel outlets to all 16 Fält fountain domes with editable Bob and Blender sources. Pinned Godot NG alignment, weather-transition and AMD OpenGL graphical checks passed; the winter cover and spray style still need a full art review. [Evidence](model-reviews/field-nozzle.md).
 - [ ] Sjömackens stationsbyggnad, skärmtak och pumpanläggning
   - Biltvättens båda spolstolpar står på asfalten. Sex munstycken med slangar byggdes i Bob, och vattenstrålarna börjar i öppningarna. Kontrollerat med ljud, tvätt och lastad bärgare i Godot. [Underlag](model-reviews/wash-tower-20261220.md).
 - [ ] Depåns byggnader, garage och parkeringsytor
