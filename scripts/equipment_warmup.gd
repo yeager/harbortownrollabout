@@ -50,6 +50,31 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		# The seated driver first enters both light volumes during dusk driving.
+		# Compile those exact finishes while the splash is still visible.
+		var driver := game.road_driver as Node3D
+		if driver:
+			var reflector := driver.find_child("BackReflector", true, false) as MeshInstance3D
+			var source_legs: Array = driver.get_meta("legs", [])
+			var source_boot: MeshInstance3D
+			if not source_legs.is_empty() and source_legs[0] is Node3D and source_legs[0].get_child_count() > 1:
+				source_boot = source_legs[0].get_child(1) as MeshInstance3D
+			if reflector and source_boot:
+				var finishes: Array[Material] = [
+					reflector.get_active_material(0),
+					source_boot.get_active_material(0),
+					source_boot.get_active_material(1),
+				]
+				var positions := [Vector3(2.0, -0.85, -3), Vector3(1.5, 0.35, -3), Vector3(1.75, 0.35, -3)]
+				for index in finishes.size():
+					if not finishes[index]:
+						continue
+					var sample := MeshInstance3D.new()
+					sample.mesh = BoxMesh.new()
+					sample.scale = Vector3.ONE * 0.17
+					sample.material_override = finishes[index]
+					sample.position = positions[index]
+					yard.add_child(sample)
 		yard.sample_crosswalk(street)
 		yard.sample_quay(street)
 		yard.sample_bakery(street, game.water_finish)
