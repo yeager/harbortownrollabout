@@ -1,0 +1,12 @@
+# Bob 0.1.5. Rounded stations, +Y aft, Z above water, metres.
+def corner(i) = pi/2*(i//6 + (i%6)/5)
+def ring(z,w,f,a,r) = [((w-r)*(1 if i<6 or i>=18 else -1)+r*cos(corner(i)),(a-r if i<12 else f+r)+r*sin(corner(i)),z) for i in range(24)]
+cover = loft([ring(.285,.115,2.139,2.454,.082),ring(.335,.161,2.088,2.511,.110),ring(.450,.233,2.021,2.559,.136),ring(.513,.245,2.002,2.570,.124),ring(.718,.245,2.012,2.570,.124),ring(.787,.237,2.046,2.565,.128),ring(.856,.212,2.125,2.541,.135),ring(.887,.176,2.178,2.495,.129),ring(.895,.110,2.234,2.445,.090)])
+seal = loft([ring(.475,.236,2.016,2.561,.132),ring(.480,.243,2.008,2.567,.132),ring(.495,.246,2.003,2.571,.128),ring(.500,.241,2.008,2.566,.128)])
+def panel(w,h,d) = box(w,h,d) | bevel(vertical,.022,3) | bevel(top_rim,.005,1) | rot(-90,0,0)
+intake = panel(.240,.142,.030) | move(0,2.572,.662)
+latch = panel(.088,.077,.037) | move(0,2.563,.487)
+fins = box(.193,.024,.009) | bevel(vertical,.008,2) | rot(-16,0,0) | move(0,2.591,.628) | array(3,(0,0,.033))
+def pair(s) = s | add(s | mirror(x))
+flash = pair(extrude2d([(2.139,.550),(2.432,.611),(2.432,.696),(2.202,.610)],.242,.248) | rot(90,0,90))
+pinstripe = pair(extrude2d([(2.175,.542),(2.421,.579),(2.432,.596)],.242,.248) | rot(90,0,90))

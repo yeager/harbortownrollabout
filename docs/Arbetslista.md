@@ -1575,6 +1575,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Flaket fick fyra lastöglor med separata monteringsplattor och bultar. Granskade ovanifrån i Godot. Körprovet för 30 vägfordon passerade.
   - Båda axlarna fick formade differentialhus, separata lock med bultar och kardanaxlar. Granskat underifrån i Godot. Körprovet för 30 vägfordon passerade.
 - [ ] [`motorboat.glb`](../vehicles/motorboat.glb)
+  - Utombordaren fick välvd kåpa, tätning, luftintag med vinklade lameller och blå sidofält. Granskat i Godot vid kaj och åt båda styrhållen. Fyra prov passerade. [Underlag](test-reviews/motorboat-cowling-20261220.md).
   - Utombordarens propeller följer avtryckarens utslag och vald färdriktning. Gaspådrag, backning och friläge medan båten rullar vidare verifierades i handkontrollprovet i Godot 4.7 dev5.
   - Propellern ger ett kort skumstråk vid gaspådrag även från stillastående. I friläge försvinner skummet från propellern medan skrovets svall finns kvar så länge båten glider. Granskat i spelvyn och verifierat i handkontrollprovet i Godot 4.7 dev5. Skumstråkets riktning följer utombordarens styrutslag. Handkontrollprovet verifierade även omvänd riktning vid backning. Kanalprovet verifierade att både propellerskummet och skrovets svall nollställs vid återställning till kajen.
   - Motorljudets tonhöjd stiger vid gaspådrag och sjunker mot tomgång när avtryckaren släpps medan båten fortfarande glider. Verifierat i handkontrollprovet i Godot 4.7 dev5.

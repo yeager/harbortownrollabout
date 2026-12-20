@@ -1,5 +1,8 @@
 """Create the open centre-console launch and its editable Blender source."""
+import json
 import math
+import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -257,11 +260,43 @@ box("Transom mounting plate",(0,2.082,.49),(.34,.095,.28),mount_finish,.026)
 for side in [-1,1]:
     box("Outboard mounting bracket",(side*.132,2.174,.435),(.078,.225,.14),mount_finish,.025)
 parts = []
-parts.append(box("Outboard cowling",(0,2.28,.59),(.49,.58,.61),white,.14))
-parts.append(box("Cowling release latch", (0,2.578,.485),(.092,.028,.055),rubber,.013))
-parts.append(box("Cowling rear air intake",(0,2.569,.656),(.245,.022,.123),mount_finish,.010))
-for row in range(3):
-    parts.append(box("Outboard intake louvre",(0,2.582,.622+row*.033),(.204,.014,.009),steel,.004))
+with tempfile.TemporaryDirectory() as work:
+    path = Path(work) / "cowling.glb"
+    report = subprocess.check_output([
+        "bob", "eval", "--json", "--scene", "--out", path,
+        Path(__file__).with_name("motorboat_cowling.bob"),
+    ], text=True)
+    stats = json.loads(report)["parts"]
+    bpy.ops.import_scene.gltf(filepath=str(path))
+
+for key, name, finish, count in (
+    ("cover", "Outboard cowling", white, 1),
+    ("seal", "Cowling seal", rubber, 1),
+    ("intake", "Cowling rear air intake", mount_finish, 1),
+    ("latch", "Cowling release latch", rubber, 1),
+    ("fins", "Outboard intake louvres", steel, 3),
+    ("flash", "Cowling side flash", bootstripe, 2),
+    ("pinstripe", "Cowling accent", steel, 2),
+):
+    info = stats[key]
+    assert info["watertight"] and info["volume"] > 0, name
+    assert info["components"] == count and info["genus"] == 0, name
+    obj = bpy.data.objects[key]
+    obj.name = name
+    obj.data.materials.clear()
+    obj.data.materials.append(finish)
+    parts.append(obj)
+# Weld triangle seams from Bob before generating the game UVs.
+bpy.ops.object.select_all(action="DESELECT")
+for obj in parts:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = parts[0]
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.remove_doubles(threshold=.000001)
+bpy.ops.uv.smart_project(island_margin=.006)
+bpy.ops.object.mode_set(mode="OBJECT")
+
 parts.append(box("Gearcase",(0,2.31,.02),(.14,.23,.68),steel))
 for part in parts:
     part.parent = pivot
@@ -328,6 +363,12 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(island_margin=.017)
 bpy.ops.object.mode_set(mode="OBJECT")
+
+# Blender bevel interpolation can differ by a few UV ulps between runs.
+for mesh in bpy.data.meshes:
+    for layer in mesh.uv_layers:
+        for loop in layer.uv:
+            loop.vector = tuple(round(v, 5) for v in loop.vector)
 
 export_vehicle(root,"motorboat.glb")
 bpy.context.preferences.filepaths.save_version=0
