@@ -3441,3 +3441,23 @@ msgstr "Se deg rundt"
 
 msgid "Mouse steer"
 msgstr "Musestyring"
+
+#: scripts/main.gd
+msgid "Log will be saved here: %s"
+msgstr "Loggen lagres her: %s"
+
+#: scripts/main.gd
+msgid "Recording starts when you drive. Log file: %s"
+msgstr "Opptaket starter når du kjører. Loggfil: %s"
+
+#: scripts/main.gd
+msgid "Saved %d gameplay frames: %s"
+msgstr "Lagret %d spillbilder: %s"
+
+#: scripts/main.gd
+msgid "No gameplay frames recorded. Start driving and try again. File: %s"
+msgstr "Ingen spillbilder ble tatt opp. Begynn å kjøre og prøv igjen. Fil: %s"
+
+#: scripts/main.gd
+msgid "Could not save performance log: %s"
+msgstr "Kunne ikke lagre ytelsesloggen: %s"

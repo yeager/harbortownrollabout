@@ -3448,3 +3448,23 @@ msgstr "Mirar alrededor"
 
 msgid "Mouse steer"
 msgstr "Girar con ratón"
+
+#: scripts/main.gd
+msgid "Log will be saved here: %s"
+msgstr "El registro se guardará aquí: %s"
+
+#: scripts/main.gd
+msgid "Recording starts when you drive. Log file: %s"
+msgstr "La grabación comienza al conducir. Archivo de registro: %s"
+
+#: scripts/main.gd
+msgid "Saved %d gameplay frames: %s"
+msgstr "Se guardaron %d fotogramas de juego: %s"
+
+#: scripts/main.gd
+msgid "No gameplay frames recorded. Start driving and try again. File: %s"
+msgstr "No se grabaron fotogramas de juego. Conduce e inténtalo de nuevo. Archivo: %s"
+
+#: scripts/main.gd
+msgid "Could not save performance log: %s"
+msgstr "No se pudo guardar el registro de rendimiento: %s"

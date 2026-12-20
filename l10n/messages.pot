@@ -3370,3 +3370,23 @@ msgstr ""
 
 msgid "Mouse steer"
 msgstr ""
+
+#: scripts/main.gd
+msgid "Log will be saved here: %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Recording starts when you drive. Log file: %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Saved %d gameplay frames: %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "No gameplay frames recorded. Start driving and try again. File: %s"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Could not save performance log: %s"
+msgstr ""

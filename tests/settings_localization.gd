@@ -33,6 +33,8 @@ func run() -> void:
 		assert(settings.title == game.tr("Settings"))
 		assert(settings.ok_button_text == game.tr("Close settings"))
 		assert(capture_button.text == game.tr("Record 30-second performance log"))
+		var capture_path := settings.find_child("PerformanceLogPath", true, false) as Label
+		assert(capture_path.text == game.tr("Log will be saved here: %s") % ProjectSettings.globalize_path("user://performance-capture.csv"))
 		assert(tabs.get_tab_count() == game.SETTINGS_TABS.size())
 		for index in tabs.get_tab_count():
 			assert(tabs.get_tab_title(index) == game.tr(game.SETTINGS_TABS[index]))

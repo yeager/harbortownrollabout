@@ -18,8 +18,11 @@ func run() -> void:
 	assert(button.text == game.tr("Record 30-second performance log"))
 	button.pressed.emit()
 	assert(button.disabled and is_instance_valid(game.performance_capture))
-	assert(path.text == "performance-capture.csv")
-	assert(path.tooltip_text == ProjectSettings.globalize_path(game.performance_capture.OUTPUT_PATH))
+	var output_path := ProjectSettings.globalize_path(game.performance_capture.OUTPUT_PATH)
+	assert(path.text == game.tr("Recording starts when you drive. Log file: %s") % output_path)
+	assert(path.tooltip_text == output_path)
+	assert(FileAccess.file_exists(game.performance_capture.OUTPUT_PATH))
+	assert(FileAccess.get_file_as_string(game.performance_capture.OUTPUT_PATH).begins_with("# Waiting for unpaused gameplay."))
 	for i in 3:
 		await process_frame
 	assert(game.performance_capture.rows.is_empty())
@@ -74,6 +77,9 @@ func run() -> void:
 	game.performance_capture.queue_free()
 	await process_frame
 	assert(not button.disabled and game.performance_capture == null)
+	var saved_rows: int = path.get_meta("capture_frames")
+	assert(saved_rows > 0)
+	assert(path.text == game.tr("Saved %d gameplay frames: %s") % [saved_rows, output_path])
 	var file := FileAccess.open("user://performance-capture.csv", FileAccess.READ)
 	assert(file != null)
 	var content := file.get_as_text()
@@ -119,5 +125,12 @@ func run() -> void:
 	game.performance_capture.queue_free()
 	await process_frame
 	assert(not button.disabled and game.performance_capture == null)
+	game._toggle_pause()
+	button.pressed.emit()
+	assert(game.performance_capture.rows.is_empty())
+	game.performance_capture.queue_free()
+	await process_frame
+	assert(path.text == game.tr("No gameplay frames recorded. Start driving and try again. File: %s") % output_path)
+	assert(FileAccess.get_file_as_string("user://performance-capture.csv").begins_with("# Waiting for unpaused gameplay."))
 	print("Settings performance capture: button, path, focused gameplay rows, saved CSV and repeat recording passed")
 	game._finish_quit(false)

@@ -1925,8 +1925,34 @@ func _start_performance_capture() -> void:
 	capture.tree_exited.connect(func():
 		if performance_capture == capture:
 			performance_capture = null
+		var button := find_child("RecordPerformanceLog", true, false) as Button
+		if button:
+			button.disabled = false
+		var status := find_child("PerformanceLogPath", true, false) as Label
+		if status:
+			_set_performance_log_status(status, "saved" if capture.saved_rows > 0 else "empty" if capture.saved_ok else "failed", capture.saved_rows, capture.save_error)
 	)
 	add_child(capture)
+	var button := find_child("RecordPerformanceLog", true, false) as Button
+	if button:
+		button.disabled = true
+	var status := find_child("PerformanceLogPath", true, false) as Label
+	if status:
+		_set_performance_log_status(status, "recording" if capture.output_ready else "failed", 0, capture.save_error)
+
+func _set_performance_log_status(label: Label, state: String, frame_count := 0, detail := "") -> void:
+	label.set_meta("capture_state", state)
+	label.set_meta("capture_frames", frame_count)
+	label.set_meta("capture_error", detail)
+	var path := ProjectSettings.globalize_path(PerformanceCapture.OUTPUT_PATH)
+	match state:
+		"recording": label.text = tr("Recording starts when you drive. Log file: %s") % path
+		"saved": label.text = tr("Saved %d gameplay frames: %s") % [frame_count, path]
+		"empty": label.text = tr("No gameplay frames recorded. Start driving and try again. File: %s") % path
+		"failed": label.text = tr("Could not save performance log: %s") % detail
+		_: label.text = tr("Log will be saved here: %s") % path
+	label.tooltip_text = path
+	label.accessibility_description = label.text
 
 func _finish_startup_check() -> void:
 	while process_mode == Node.PROCESS_MODE_DISABLED:
@@ -35792,6 +35818,10 @@ func _refresh_settings_language() -> void:
 	var capture_button := settings.find_child("RecordPerformanceLog", true, false) as Button
 	if capture_button:
 		capture_button.text = tr("Record 30-second performance log")
+	var capture_path := settings.find_child("PerformanceLogPath", true, false) as Label
+	if capture_path:
+		_set_performance_log_status(capture_path, str(capture_path.get_meta("capture_state", "ready")),
+			int(capture_path.get_meta("capture_frames", 0)), str(capture_path.get_meta("capture_error", "")))
 	var grid := settings.find_child("GraphicsQuality", true, false) as GridContainer
 	if not grid:
 		return
@@ -35932,19 +35962,14 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 	var capture_path := Label.new()
 	capture_path.name = "PerformanceLogPath"
 	capture_path.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	capture_path.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	capture_path.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	capture_path.text = PerformanceCapture.OUTPUT_PATH.get_file() if capture_button.disabled else ""
-	capture_path.tooltip_text = ProjectSettings.globalize_path(PerformanceCapture.OUTPUT_PATH)
-	capture_path.accessibility_description = capture_path.tooltip_text
 	capture_button.pressed.connect(func():
 		_start_performance_capture()
-		capture_button.disabled = true
-		capture_path.text = PerformanceCapture.OUTPUT_PATH.get_file()
-		var capture := performance_capture
-		capture.tree_exited.connect(func(): capture_button.disabled = false)
 	)
 	page.add_child(capture_button)
 	page.add_child(capture_path)
+	_set_performance_log_status(capture_path, "recording" if capture_button.disabled else "ready")
 	var reset := Button.new()
 	reset.name = "ResetGraphicsQuality"
 	reset.text = "Reset graphics details"

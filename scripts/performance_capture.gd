@@ -55,9 +55,23 @@ var previous_short_traffic_headlights := false
 var previous_camera_position := Vector3.ZERO
 var previous_scaling_mode := 0
 var previous_sky_radiance_size := 0
+var output_ready := false
+var saved_ok := false
+var saved_rows := 0
+var save_error := ""
 
 
 func _ready() -> void:
+	var output := FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
+	if output == null:
+		save_error = error_string(FileAccess.get_open_error())
+		push_warning("Could not create performance capture: " + save_error)
+		queue_free()
+		return
+	output.store_line("# Waiting for unpaused gameplay. The completed capture replaces this file.")
+	output.store_line(CSV_HEADER)
+	output.close()
+	output_ready = true
 	get_window().focus_exited.connect(func() -> void: focus_lost_in_interval = true)
 	RenderingServer.frame_pre_draw.connect(_begin_draw)
 	RenderingServer.frame_post_draw.connect(_end_draw)
@@ -246,17 +260,27 @@ func _stall_summary() -> String:
 
 
 func _exit_tree() -> void:
-	if not render_samples.finish(rows.size()):
-		push_error("Incomplete viewport timer samples")
+	if not output_ready:
 		return
+	var timers_complete := render_samples.finish(rows.size())
+	if not timers_complete:
+		push_warning("Incomplete viewport timer samples; missing values will be zero in the saved capture")
+		while render_samples.cpu.size() < rows.size():
+			render_samples.cpu.append(0.0)
+		while render_samples.gpu.size() < rows.size():
+			render_samples.gpu.append(0.0)
 	for i in rows.size():
 		rows[i] = rows[i].replace("{timers}", "%.3f,%.3f" % [render_samples.cpu[i], render_samples.gpu[i]])
 	if rows.is_empty():
+		saved_ok = true
 		return
 	var output := FileAccess.open(OUTPUT_PATH, FileAccess.WRITE)
 	if output == null:
-		push_warning("Could not write performance capture: %s" % error_string(FileAccess.get_open_error()))
+		save_error = error_string(FileAccess.get_open_error())
+		push_warning("Could not write performance capture: " + save_error)
 		return
+	if not timers_complete:
+		output.store_line("# Some viewport timer samples were unavailable and are recorded as zero.")
 	output.store_line("# Game version: %s | Godot: %s" % [
 		ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info().string,
 	])
@@ -300,7 +324,15 @@ func _exit_tree() -> void:
 	output.store_line("# Engine process peak covers main-loop process, navigation, render sync and submission; it is wall time, not CPU utilization, and overlaps game/render timings.")
 	output.store_line(CSV_HEADER)
 	output.store_string("\n".join(rows) + "\n")
+	output.flush()
+	var write_error := output.get_error()
 	output.close()
+	if write_error != OK:
+		save_error = error_string(write_error)
+		push_warning("Could not finish performance capture: " + save_error)
+		return
+	saved_ok = true
+	saved_rows = rows.size()
 	print(summary + " " + ProjectSettings.globalize_path(OUTPUT_PATH))
 
 

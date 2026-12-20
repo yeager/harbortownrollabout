@@ -3437,3 +3437,23 @@ msgstr "Katso ympärillesi"
 
 msgid "Mouse steer"
 msgstr "Ohjaa hiirellä"
+
+#: scripts/main.gd
+msgid "Log will be saved here: %s"
+msgstr "Loki tallennetaan tänne: %s"
+
+#: scripts/main.gd
+msgid "Recording starts when you drive. Log file: %s"
+msgstr "Tallennus alkaa, kun ajat. Lokitiedosto: %s"
+
+#: scripts/main.gd
+msgid "Saved %d gameplay frames: %s"
+msgstr "Tallennettu %d pelikuvaa: %s"
+
+#: scripts/main.gd
+msgid "No gameplay frames recorded. Start driving and try again. File: %s"
+msgstr "Pelikuvia ei tallennettu. Aloita ajaminen ja yritä uudelleen. Tiedosto: %s"
+
+#: scripts/main.gd
+msgid "Could not save performance log: %s"
+msgstr "Suorituskykylokia ei voitu tallentaa: %s"
