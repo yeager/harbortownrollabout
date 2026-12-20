@@ -1757,6 +1757,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Lekhamnen och varorna i butikens fönster
 - [ ] Fontänen, midsommarstången och julgranen
   - [x] Add recessed steel outlets to all 16 Fält fountain domes with editable Bob and Blender sources. Pinned Godot NG alignment, weather-transition and AMD OpenGL graphical checks passed; the winter cover and spray style still need a full art review. [Evidence](model-reviews/field-nozzle.md).
+  - [x] Fit shared white winter hoods to the 16 Fält outlets. Blender QA, pinned Godot NG alignment and seasonal tests, and AMD day and night views passed. [Evidence](model-reviews/field-hood.md).
 - [ ] Sjömackens stationsbyggnad, skärmtak och pumpanläggning
   - Biltvättens båda spolstolpar står på asfalten. Sex munstycken med slangar byggdes i Bob, och vattenstrålarna börjar i öppningarna. Kontrollerat med ljud, tvätt och lastad bärgare i Godot. [Underlag](model-reviews/wash-tower-20261220.md).
 - [ ] Depåns byggnader, garage och parkeringsytor

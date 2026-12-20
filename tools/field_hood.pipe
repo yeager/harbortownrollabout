@@ -1,0 +1,2 @@
+# Metres above the stone's 230 mm radius shoulder. Inside clears the steel lip.
+Hood = revolve([(.028,.157),(.079,.15),(.132,.129),(.174,.096),(.205,.053),(.222,.008),(.230,0),(.235,.005),(.230,.031),(.213,.074),(.187,.111),(.152,.14),(.112,.161),(.068,.175),(.028,.181)],segs=40) | smooth(35) | mat("White polycarbonate",color=(.68,.67,.65),roughness=.43)

@@ -37,13 +37,9 @@ func _ready() -> void:
 	var model := preload("res://environment/field_nozzle.glb").instantiate()
 	var dome := (model.find_child("Basalt", true, false) as MeshInstance3D).mesh
 	model.free()
-	var lid := SphereMesh.new()
-	lid.is_hemisphere = true
-	lid.radius = .50
-	lid.height = .54
-	var glass := finish(Color(.68,.9,.96,.36),.15)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	lid.material = glass
+	model = preload("res://environment/field_hood.glb").instantiate()
+	var lid := (model.find_child("Hood", true, false) as MeshInstance3D).mesh
+	model.free()
 	var ring := TorusMesh.new()
 	ring.inner_radius = .45
 	ring.outer_radius = .48
@@ -66,7 +62,8 @@ func _ready() -> void:
 			place(self,slab,base)
 			place(self,dome,base+Vector3.UP*.03)
 			place(nozzle_lights, ring, base + Vector3.UP * .041)
-			place(covers,lid,base+Vector3.UP*.03)
+			# The hood seats on the stone shoulder 398 mm above the slab.
+			place(covers, lid, base + Vector3.UP * (.03 + .398))
 			var jet := CPUParticles3D.new()
 			jet.emitting = false
 			jet.mesh = drop

@@ -12,13 +12,15 @@ func run() -> void:
 	game.set_process(false)
 	game.set_physics_process(false)
 	game.ui.hide()
-	game.time_mode = 0
-	game._update_daylight(0)
 	var fountain: Node3D = game.field_fountain
 	var outlet: Vector3 = fountain.jets[-1].global_position
-	for label in ["detail", "spray", "square", "winter"]:
-		var wide: bool = label == "square"
-		fountain.set_season(4 if label == "winter" else 1 if label == "detail" else 2)
+	for label in ["detail", "spray", "square", "winter", "winter-night", "winter-square"]:
+		var wide: bool = label.ends_with("square")
+		game.time_mode = 1 if label in ["winter-night", "winter-square"] else 0
+		var season := 4 if label.begins_with("winter") else 1 if label == "detail" else 2
+		game.weather.season_setting = season
+		game._update_daylight(0)
+		assert(fountain.season == season)
 		game.camera.global_position = fountain.global_position + Vector3(5, 3.1, 7) if wide else outlet + Vector3(.42,.78,.7)
 		game.camera.look_at(fountain.global_position if wide else outlet - Vector3.UP * .12)
 		for frame in 24:
