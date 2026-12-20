@@ -1,0 +1,59 @@
+extends SceneTree
+## Protect the salon's display, pavement and both solid footprints.
+func _initialize() -> void:
+	create_timer(180, true, false, true).timeout.connect(func(): quit(1))
+	run.call_deferred()
+
+func surface(item: MeshInstance3D, label: String) -> int:
+	for i in item.mesh.get_surface_count():
+		if item.mesh.surface_get_material(i).resource_name == label:
+			return i
+	assert(false, "Missing Venue material " + label)
+	return -1
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await game._start_game()
+	game.set_process(false)
+	game.set_physics_process(false)
+	var lot = game.city_infill.get_node("Venue")
+	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
+	var sign := lot.find_child("VENUE vertical sign", true, false) as MeshInstance3D
+	assert(sign.get_aabb().size.y > 4 * sign.get_aabb().size.x and sign.get_aabb().position.z > 2.5)
+	var glass := surface(shell, "Clear facade")
+	var pane := shell.mesh.surface_get_material(glass) as StandardMaterial3D
+	assert(pane.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and pane.albedo_color.a < .25)
+	var front := false
+	var side := false
+	for point: Vector3 in shell.mesh.surface_get_arrays(glass)[Mesh.ARRAY_VERTEX]:
+		if point.x > 3.8 and point.z > 2.4: front = true
+		if point.x < -3.8 and point.z < .8: side = true
+	assert(front and side)
+	var artist := lot.find_child("Blonde stylist", true, false) as MeshInstance3D
+	var hair := artist.mesh.surface_get_material(surface(artist, "Wheat blonde")) as StandardMaterial3D
+	assert(hair.albedo_color.r > .9 and hair.albedo_color.g > .8 and hair.albedo_color.b < .7)
+	assert(absf(artist.position.y + artist.get_aabb().position.y - .36) < .005)
+	var stations := lot.find_child("Arched mirrors and reception", true, false) as MeshInstance3D
+	var mirrors := surface(stations, "Silvered mirror")
+	var chairs: Array = lot.find_children("Hydraulic styling chair*", "MeshInstance3D", true, false)
+	assert(chairs.size() == 2)
+	for chair: MeshInstance3D in chairs:
+		assert(absf(chair.position.y + chair.get_aabb().position.y - .36) < .005)
+		var aligned := false
+		for point: Vector3 in stations.mesh.surface_get_arrays(mirrors)[Mesh.ARRAY_VERTEX]:
+			if absf(point.x - chair.position.x) < .2 and point.z < chair.position.z and point.y > 1.4:
+				aligned = true
+		assert(aligned)
+	assert(lot.buildings.size() == 2)
+	for obstacle: AABB in lot.buildings:
+		assert(game.building_bounds.has(lot.global_transform * obstacle))
+		assert(not game._on_foot_clear(lot.to_global(Vector3(obstacle.get_center().x, .265, 2.31))))
+	for i in range(32):
+		var door := Vector3(3.24, .265, lerpf(9.2, 2.92, i / 31.0))
+		var apron := Vector3(lerpf(3.24, -4.87, i / 31.0), .265, 3.39)
+		assert(game._on_foot_clear(lot.to_global(door)), str(door))
+		assert(game._on_foot_clear(lot.to_global(apron)), str(apron))
+	assert(not game._on_foot_clear(lot.to_global(Vector3(3.24, .265, 2.45))))
+	print("VENUE_OK: sign, corner glazing, stylist, two stations, two solids and 64 approach points")
+	game._finish_quit(false)

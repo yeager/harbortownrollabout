@@ -12,6 +12,7 @@ const SITES := [
 	{"id": "west_workshop", "at": Vector3(-200, -.2, -24), "kind": "home", "floors": 3, "paint": "#aebdb6", "shop": "Spoke & Joke", "front": -7.6},
 	{"id": "west_rain", "at": Vector3(-290, -.2, -24), "kind": "rain", "front": -7.6},
 	{"id": "north_pavilion", "at": Vector3(-75, -.2, -72), "kind": "pavilion", "front": -55.6},
+	{"id": "Venue", "at": Vector3(-117.5, -.2, -64.8), "kind": "salon", "front": -55.6, "approach_x": 3.24},
 ]
 var lots: Array[Node3D] = []
 var signs: Array[Label3D] = []
@@ -123,6 +124,11 @@ func build(city: Node3D) -> void:
 			_sign(lot, site.shop, Vector3(0, 3.02, 4.65))
 			_forecourt(lot, palette)
 			_shop_display(lot, site.shop, palette)
+		elif site.kind == "salon":
+			lot.add_child(preload("res://environment/venue.glb").instantiate())
+			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
+			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
+			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 1.8))
 		elif site.kind == "courtyard":
 			_courtyard_homes(lot, palette)
 		elif site.kind == "gap_garden":
@@ -138,6 +144,7 @@ func build(city: Node3D) -> void:
 		for bounds: AABB in lot.props: city.roadside_solids.append(lot.global_transform * bounds)
 		# Every entrance connects to the EXISTING outer sidewalk edge, never the road.
 		var start := 5.85 if site.kind == "home" else 8.0
+		if site.kind == "salon": start = 4.3
 		var end: float = site.front - lot.position.z
 		var approach_x: float = site.get("approach_x", 0.0)
 		var approach_width := 1.6 if site.kind == "gap_garden" else 1.8

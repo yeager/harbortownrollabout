@@ -1,0 +1,249 @@
+"""blender -b --factory-startup -P tools/build_venue.py. Requires Bob 0.1.5."""
+from math import cos, sin, pi
+from pathlib import Path
+import sys
+import bpy
+import bmesh
+from mathutils import Vector
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from bob_assembly import import_assembly, save_assembly
+from build_vehicles import material
+
+chair = import_assembly("venue_chair.bob","Seat",5,{})
+chair.name = "Hydraulic styling chair"
+chair.data.materials.clear()
+ink = material("Ink", (.024,.022,.025), .18,.43)
+steel = material("Nickel", (.42,.49,.5), .7,.23)
+wood = material("Smoked oak", (.112,.054,.03), 0,.72)
+linen = material("Linen", (.79,.69,.55), 0,.7,.21)
+gold = material("Brass", (.77,.42,.13), .38,.36,.19)
+lamp = material("Opal", (1,.83,.57), 0,.33,1.65)
+sage = material("Eucalyptus", (.045,.15,.11), 0,.58,.1)
+mirror = material("Silvered mirror", (.34,.55,.63), .48,.19,.3)
+skin = material("Peach", (.90,.49,.33), 0,.65,.27)
+hair = material("Wheat blonde", (.99,.73,.26), 0,.56,.34)
+glass = material("Clear facade", (.55,.78,.85), .13,.16)
+glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .115
+glass.surface_render_method = 'BLENDED'
+chair.data.materials.append(ink)
+chair.data.materials.append(steel)
+for f in chair.data.polygons:
+    f.material_index = int(f.center.z < .299 or abs(f.center.x) > .285)
+
+
+def begin():
+    global bm, finishes
+    bm = bmesh.new()
+    finishes = []
+
+
+def part(verts,loc,scale,mat,direction=None):
+    if mat not in finishes:
+        finishes.append(mat)
+    rot = Vector(direction).to_track_quat('Z','Y') if direction else None
+    for v in verts:
+        p = Vector([a*b for a,b in zip(v.co,scale)])
+        v.co = Vector(loc)+(rot @ p if rot else p)
+        for f in v.link_faces:
+            f.material_index = finishes.index(mat)
+
+
+def box(x,y,z,w,d,h,mat):
+    part(bmesh.ops.create_cube(bm,size=1)['verts'],(x,y,z),(w,d,h),mat)
+
+
+def ball(x,y,z,rx,ry,rz,mat):
+    verts = bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=1)['verts']
+    part(verts,(x,y,z),(rx,ry,rz),mat)
+    for v in verts:
+        for f in v.link_faces:
+            f.smooth = True
+
+
+def bar(a,b,r,mat,end=None,n=10):
+    delta = Vector(b)-Vector(a)
+    verts = bmesh.ops.create_cone(bm,cap_ends=True,cap_tris=True,segments=n,
+                                  radius1=r,radius2=end or r,depth=delta.length)['verts']
+    part(verts,(Vector(a)+Vector(b))*.5,(1,1,1),mat,delta)
+
+
+def finish(name):
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    for mat in finishes:
+        mesh.materials.append(mat)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=.002)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return obj
+
+
+# Architectural datum: eight by five metres. Negative Y faces the street.
+begin()
+box(0,0,.18,8,5,.36,linen)
+box(0,2.4,2.95,7.951,.2,5.25,wood)
+box(0,2.297,1.66,7.74,.026,2.63,linen)
+# Upper gallery oak storage and balustrade.
+box(0,-.644,4.031,7.76,.055,.048,ink)
+for x in [-3.76,-2.62,-1.30,0,1.30,2.60,3.76]:
+    box(x,-.64,3.56,.035,.038,.941,ink)
+for x in [-2.57,-1.54,-.51,.52,1.55,2.58]:
+    box(x,2.014,3.89,.996,.61,1.62,wood)
+    box(x,1.705,3.89,.94,.043,1.55,ink)
+    box(x+.33,1.684,3.87,.033,.052,.281,gold)
+for x in [-2.72,0,2.72]:
+    box(x,.581,5.348,1.064,.087,.055,lamp)
+box(3.88,-.02,2.93,.2,4.76,5.19,wood)
+box(-3.88,.84,2.96,.21,3.14,5.24,wood)
+for i in range(28):
+    box(-3.995,.842,.46+.18*i,.037,3.12,.155,wood)
+box(0,0,5.56,8.25,5.29,.43,wood)
+box(0,0,5.8,8.33,5.35,.085,ink)
+box(0,.84,3.01,7.78,3.04,.18,wood)
+box(0,-.69,3.01,7.80,.08,.23,ink)
+for x in [-3.88,-2.62,-1.30,0,1.30,2.6,3.88]:
+    box(x,-2.444,2.89,.09,.13,5.14,ink)
+for y in [-.73,-1.58]:
+    box(-3.9,y,2.87,.11,.08,5.12,ink)
+for z in [.377,2.978,5.327]:
+    box(0,-2.431,z,7.89,.11,.105,ink)
+    box(-3.899,-1.567,z,.096,1.768,.096,ink)
+box(-3.97,-2.45,2.92,.17,.22,5.18,wood)
+box(3.922,-2.437,2.95,.166,.178,5.27,wood)
+box(3.24,-2.465,2.58,1.23,.107,.079,ink)
+box(2.799,-2.55,1.39,.04,.055,.65,steel)
+for z in [1.12,1.66]:
+    box(2.799,-2.497,z,.034,.14,.028,steel)
+box(0,-2.422,2.87,7.81,.015,5.06,glass)
+box(-3.886,-1.57,2.87,.015,1.79,5.06,glass)
+# External stairs to the upper landing.
+for i in range(15):
+    h = .46+i*.188
+    box(-4.875,-2.348+i*.245,h/2,1.773,.245,h,steel)
+box(-4.87,1.816,1.55,1.769,1.05,3.10,steel)
+box(-3.997,1.816,4.194,.058,.909,2.20,ink)
+box(-4.033,1.816,4.414,.027,.75,1.46,mirror)
+for i in [0,5,10,14]:
+    h = .46+i*.188
+    box(-5.71,-2.35+i*.245,h+.426,.042,.042,.887,ink)
+    box(-4.014,-2.35+i*.245,h+.148,.072,.149,.346,ink)
+    box(-4.052,-2.35+i*.245,h+.31,.084,.184,.128,lamp)
+bar((-5.71,-2.36,1.31),(-5.71,1.12,3.98),.035,ink)
+box(-5.71,2.28,3.52,.05,.05,.902,ink)
+bar((-5.71,1.095,3.962),(-5.71,2.29,3.962),.035,ink)
+shell = finish("Venue facade")
+
+begin()
+box(-3.74,-2.572,3.831,.65,.108,2.96,linen)
+for i,letter in enumerate("VENUE"):
+    z = 4.93 - i*.551
+    if letter == 'V':
+        bar((-3.89,-2.634,z+.206),(-3.73,-2.634,z-.21),.029,ink)
+        bar((-3.728,-2.629,z-.204),(-3.59,-2.629,z+.21),.014,ink)
+    elif letter == 'N':
+        bar((-3.872,-2.634,z+.21),(-3.61,-2.634,z-.21),.025,ink)
+    if letter in "ENU":
+        box(-3.873,-2.638,z+(.041 if letter=='U' else 0),.043,.031,.34 if letter=='U' else .42,ink)
+    if letter in "NU":
+        box(-3.61,-2.634,z+(.041 if letter=='U' else 0),.022,.028,.34 if letter=='U' else .42,ink)
+    if letter == "E":
+        for dz in [-.2,0,.2]:
+            box(-3.76,-2.634,z+dz,.26 if dz else .204,.029,.026,ink)
+    if letter == 'U':
+        for j in range(8):
+            def arc(k):
+                return (-3.74-.132*cos(k*pi/8),-2.629,z-.122-.083*sin(k*pi/8))
+            bar(arc(j),arc(j+1),.016,ink)
+sign = finish("VENUE vertical sign")
+
+# Styling stations, arched glass, product shelf and pendant lights.
+begin()
+for x in [-2.2,.46]:
+    box(x,.49,1.48,1.32,.154,2.25,linen)
+    for y,r,mat in [(.401,.494,gold),(.37,.45,mirror)]:
+        bar((x,y+.016,2.02),(x,y-.016,2.02),r,mat,n=24)
+        box(x,y-.004,1.53,2*r,.035,1.05,mat)
+    box(x,.18,1.096,1.42,.51,.077,wood)
+    for side in [-1,1]:
+        box(x+side*.54,.19,.72,.07,.29,.74,gold)
+    for j in range(3):
+        q = x-.56+j*.092
+        bar((q,.083,1.13),(q,.083,1.32),.036,[sage,gold,linen][j])
+        bar((q,.083,1.31),(q,.083,1.355),.021,ink)
+for x in [-2.49,-.23,1.99]:
+    bar((x,-1.15,5.36),(x,-1.15,3.54),.013,ink)
+    ball(x,-1.15,3.52,.146,.146,.146,lamp)
+    bar((x,-.26,2.935),(x,-.26,2.871),.194,lamp,n=16)
+box(2.44,-.91,.854,1.73,.655,1.025,wood)
+box(2.44,-.91,1.38,1.8,.72,.061,linen)
+for i in range(15):
+    box(1.69+i*.107,-1.245,.861,.041,.039,.962,gold)
+box(2.6,-.91,1.55,.47,.074,.29,ink)
+for x in [-3.23,1.91]:
+    bar((x,-1.69,.351),(x,-1.69,.753),.142,linen,.22)
+    for i in range(7):
+        a = i*2*pi/7
+        bar((x,-1.69,.74),(x+.311*cos(a),-1.69+.311*sin(a),1.25+.16*cos(3*a)),.057,sage,.011)
+station = finish("Arched mirrors and reception")
+
+# Stylist in sage blouse and charcoal apron with scissors.
+begin()
+for s in [-1,1]:
+    x = s*.121
+    ball(x,-.044,.063,.071,.139,.066,ink)
+    bar((x,0,.07),(s*.097,0,.87),.064,ink,.092)
+bar((0,0,.72),(0,0,1.18),.215,ink,.142,n=16)
+bar((0,0,1.07),(0,0,1.388),.142,sage,.194,n=16)
+bar((0,0,1.338),(0,0,1.49),.071,skin)
+box(0,-.157,1.21,.244,.065,.266,ink)
+box(0,-.192,1.193,.117,.012,.034,gold)
+for s in [-1,1]:
+    bar((s*.099,-.164,1.293),(s*.103,-.088,1.397),.016,ink)
+    a = (s*.17,0,1.314)
+    b = (s*.266,-.068,1.082)
+    c = (s*.172,-.324,1.21+s*.097)
+    ball(*a,.078,.079,.081,sage)
+    bar(a,b,.078,sage,.06)
+    bar(b,c,.053,skin,.038)
+    ball(*c,.055,.05,.072,skin)
+    # Shear finger loops, hinged blades and pivot.
+    for j in range(8):
+        def loop(k):
+            return (.17+s*.034+.029*cos(k*pi/4),-.378,1.296+.039*sin(k*pi/4))
+        bar(loop(j),loop(j+1),.006,steel,n=6)
+    bar((.17+s*.03,-.378,1.326),(.17,-.373,1.38),.009,steel)
+    bar((.17,-.373,1.374),(.17+s*.071,-.368,1.556),.012,steel,.004)
+ball(.17,-.384,1.384,.012,.009,.012,gold)
+box(-.17,-.354,1.17,.022,.03,.24,ink)
+for j in range(7):
+    box(-.197,-.354,1.193+j*.014,.041,.013,.008,ink)
+ball(0,-.016,1.578,.14,.143,.171,skin)
+ball(0,.044,1.633,.176,.162,.178,hair)
+ball(-.067,-.104,1.708,.137,.076,.067,hair)
+ball(.101,-.071,1.717,.091,.085,.064,hair)
+for s in [-1,1]:
+    ball(s*.145,.013,1.536,.062,.121,.189,hair)
+    ball(s*.06,-.148,1.588,.015,.013,.022,ink)
+    ball(s*.142,-.081,1.49,.018,.02,.026,gold)
+ball(0,-.155,1.547,.02,.022,.021,skin)
+bar((-.032,-.143,1.514),(0,-.147,1.503),.007,wood)
+bar((0,-.147,1.503),(.032,-.143,1.514),.007,wood)
+stylist = finish("Blonde stylist")
+stylist.location = (.858,-1.289,.36)
+
+chair.rotation_euler.z = pi
+chair.location = (.31,-1.315,.36)
+other = chair.copy()
+bpy.context.collection.objects.link(other)
+other.location = (-2.2,-1.315,.36)
+for item in [sign,station,stylist,chair,other]:
+    item.parent = shell
+save_assembly(shell,"Venue","venue.glb")
