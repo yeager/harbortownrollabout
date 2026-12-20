@@ -32916,6 +32916,7 @@ func _build_overlay() -> void:
 		page.add_theme_constant_override("separation",12)
 		var scroll := ScrollContainer.new()
 		scroll.follow_focus = true
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		tabs.add_child(scroll)
 		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -33191,7 +33192,10 @@ func _build_overlay() -> void:
 		elif saved_upscaler_mode == Viewport.SCALING_3D_MODE_FSR2 or "--fsr2" in OS.get_cmdline_user_args():
 			selected="fsr2"
 	var renderer_note := Label.new()
+	renderer_note.name = "RendererNote"
 	renderer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	renderer_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	renderer_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	renderer_note.text = "Renderer changes apply next time you start the game."
 	renderer_choices.visible = not _uses_tablet_controls()
 	renderer_note.visible = renderer_choices.visible

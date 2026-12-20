@@ -36,6 +36,7 @@ func run() -> void:
 		assert(tabs.get_tab_count() == game.SETTINGS_TABS.size())
 		for index in tabs.get_tab_count():
 			assert(tabs.get_tab_title(index) == game.tr(game.SETTINGS_TABS[index]))
+			assert((tabs.get_tab_control(index) as ScrollContainer).horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED)
 		assert(frames.get_selected_id() == selected)
 		assert(frames.get_item_text(frames.selected) == game.tr("%d FPS") % selected)
 		assert(adaptive.get_selected_id() == 1 and adaptive.get_item_text(adaptive.selected) == game.tr("On"))
