@@ -1,0 +1,7 @@
+# Pre-visible rain activation boundary — AMD Linux, 2026-12-20
+
+This isolated test followed the [rain phase architecture review](rain-frame-identity-architecture-amd-20261220.md). A cache-only exact-main game benchmark under `~/.cache/rain-first-frame-boundary/game/` held its already-raining emitter off after `weather.tick(160)`, then activated it at route frame zero after 30 submitted warmup frames. The active game and Godot NG engine were unchanged. The e3 instrumented engine supplied safe and separate render modes with fixed still markers.
+
+Both modes retained 120/120 focused frames and identical player and traffic checksums (`2959828472` and `3535524723`). At route frames 15, 30, 45, 60, 75, 90, 105 and 120, deferred-activation safe/separate images differed by 0, 19, 1,140, 19,653, 2,859, 3,406, 3,111 and 3,181 pixels. The corresponding counts with a per-channel difference above 10 were 0, 0, 750, 8,901, 2,309, 2,662, 2,722 and 2,712. Without deferral, the same route's counts were 1,946, 3,100, 3,900, 20,314, 4,546, 2,875, 3,000 and 2,336 pixels. Deferral aligned only the early frames; later live rain still diverged materially. It also withheld rain for the 30-frame warmup.
+
+The activation boundary is rejected as a product change. It does not repair the already-visible emitter's transform-feedback history or establish quality parity, so no separate-render default or FPS claim follows. Raw images, logs and benchmark edits remain in `~/.cache/rain-first-frame-boundary/`. Linux behavior cannot establish Windows performance.
