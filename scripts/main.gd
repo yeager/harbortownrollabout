@@ -17784,11 +17784,15 @@ func _build_depot() -> void:
 			_make_box("Bin interior wheel housing", Vector3(.055, .069, .177),
 				Vector3(side * .278, .183, .190), plastic, false, bin)
 			_make_box("Bin end wall", Vector3(.604,.784,.032), Vector3(0,.538,side*.274), plastic, false, bin)
-			_make_box("Bin rim side", Vector3(.043,.043,.604), Vector3(side*.321,.919,0), plastic.lightened(.12), false, bin)
-			_make_box("Bin rim end", Vector3(.60,.043,.042), Vector3(0,.919,side*.281), plastic.lightened(.12), false, bin)
 			_make_box("Lid hinge bracket", Vector3(.11,.078,.052), Vector3(side*.224,.921,.287), plastic, false, bin)
 			_make_box("Bin rear reinforcing rib", Vector3(.029, .63, .035),
 				Vector3(side * .257, .529, .297), plastic.lightened(.09), false, bin)
+		var rim := MeshInstance3D.new()
+		rim.name = "Bin rim"
+		rim.mesh = preload("res://environment/refuse_rim.obj")
+		rim.material_override = _material(plastic.lightened(.12))
+		rim.position.y = .8975
+		bin.add_child(rim)
 		_make_box("Bin rear scuff rail", Vector3(.56, .039, .038),
 			Vector3(0, .263, .296), plastic.darkened(.10), false, bin)
 		var lid := Node3D.new()

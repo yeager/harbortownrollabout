@@ -1,0 +1,5 @@
+# One molded collar around the four bin walls. Dimensions in metres.
+def ring(w,d,r)=[(-w+r,-d),(w-r,-d),(w,-d+r),(w,d-r),(w-r,d),(-w+r,d),(-w,d-r),(-w,-d+r)]
+_outer = loft([(0,ring(.338,.295,.007)),(.007,ring(.3425,.302,.017)),(.036,ring(.3425,.302,.017)),(.043,ring(.336,.2955,.013))])
+_opening = loft([(-.002,ring(.301,.257,.013)),(.037,ring(.301,.257,.013)),(.045,ring(.307,.263,.015))])
+rim = _outer | cut(_opening)
