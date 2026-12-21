@@ -77,14 +77,26 @@ func capture() -> void:
 		if index == 63: site = Vector2(-380.0, 2.35)
 		if index == 64: site = Vector2(-350.0, 2.35)
 		if index == 65: site = Vector2(-320.0, 2.35)
+		if index == 27: site = Vector2(-100.0, 37.35)
+		if index == 31: site = Vector2(-505.0, -45.65)
+		if index == 32: site = Vector2(-110.0, 37.35)
+		if index == 34: site = Vector2(-450.0, -48.00)
+		if index == 43: site = Vector2(-475.0, 32.65)
+		if index == 44: site = Vector2(-135.0, -45.65)
+		if index == 51: site = Vector2(-100.0, -45.65)
+		if index == 52: site = Vector2(-80.0, -45.65)
+		if index == 53: site = Vector2(-215.0, -53.50)
+		if index == 54: site = Vector2(-80.0, 37.35)
+		if index == 21: site = Vector2(-470.0, -45.65)
+		if index == 19: site = Vector2(-135.0, 37.35)
 		car.global_position = Vector3(site.x, game._surface_height(site.x, site.y), site.y)
 		for other in game.parked_cars:
 			other.visible = false
 		car.visible = true
 		var pos := car.global_position
 		var d: float = 3.5 + game.VEHICLE_WHEELBASES[index] * 0.9
-		if index in [5, 49]: d *= 1.3
-		if index == 52: d *= 2.0
+		if index in [5, 34, 49]: d *= 1.3
+		if index == 52: d *= 3.0
 		if index == 51: d *= 2.6
 		if index == 64: d *= 1.6
 		var offsets := [Vector3(-1, .40, -1), Vector3(1, .42, -1), Vector3(-1, .38, 1), Vector3(1, .45, 1)]
@@ -92,9 +104,11 @@ func capture() -> void:
 		game.camera.fov = 52.0
 		var aim := pos + Vector3.UP * 1.4
 		if index == 51: aim += Vector3(0, 0, 5.0)
-		if index == 52: aim += Vector3(0, 0, 7.0)
+		if index == 52: aim += Vector3(0, 0, 8.5)
 		game.camera.look_at(aim)
 		game.camera.current = true
+		game.city_sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
+		if index == 21: game.city_sun.rotation_degrees = Vector3(-78.0, -28.0, 0.0)
 		for frame in 12:
 			await process_frame
 		await RenderingServer.frame_post_draw

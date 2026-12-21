@@ -18,22 +18,22 @@ index,name,kind,site_x_m,site_y_m,site_z_m,capture_script
 16,Pusch Dakotta,vehicle,-5.0,-0.02,2.35,tools/capture_menu_locations.gd
 17,Monster truck,vehicle,25.0,-0.02,2.35,tools/capture_menu_locations.gd
 18,A-tractor,vehicle,-20.0,-0.02,2.35,tools/capture_menu_locations.gd
-19,Classic cruiser,vehicle,-10.0,-0.02,2.35,tools/capture_menu_locations.gd
+19,Classic cruiser,vehicle,-135.0,-0.02,37.35,tools/capture_menu_locations.gd
 20,Volva L91 wheel loader,vehicle,-485.0,-0.02,-45.65,tools/capture_menu_locations.gd
-21,Farm tractor,vehicle,-465.0,-0.02,-45.65,tools/capture_menu_locations.gd
+21,Farm tractor,vehicle,-470.0,-0.02,-45.65,tools/capture_menu_locations.gd
 22,Food truck,vehicle,-445.0,-0.02,-45.65,tools/capture_menu_locations.gd
 23,Ride-on mower,vehicle,-415.0,-0.018,-45.65,tools/capture_menu_locations.gd
 24,Garbage truck,vehicle,-395.0,-0.018,-53.5,tools/capture_menu_locations.gd
 25,Norrsjö Shoppa,vehicle,-375.0,-0.018,-53.5,tools/capture_menu_locations.gd
 26,DAM pickup,vehicle,-355.0,-0.018,-53.5,tools/capture_menu_locations.gd
-27,Audo Sport Kvattro,vehicle,-275.0,-0.02,2.35,tools/capture_menu_locations.gd
+27,Audo Sport Kvattro,vehicle,-100.0,-0.02,37.35,tools/capture_menu_locations.gd
 28,Fait Multum,vehicle,-305.0,-0.018,-53.5,tools/capture_menu_locations.gd
 29,Vovlo 434,vehicle,-285.0,-0.018,-53.5,tools/capture_menu_locations.gd
 30,Voksmark Passaro,vehicle,-265.0,-0.018,-53.5,tools/capture_menu_locations.gd
-31,Tipper truck,vehicle,-155.0,0.028,2.35,tools/capture_menu_locations.gd
-32,Bulldozer,vehicle,-125.0,-0.02,2.35,tools/capture_menu_locations.gd
+31,Tipper truck,vehicle,-505.0,-0.02,-45.65,tools/capture_menu_locations.gd
+32,Bulldozer,vehicle,-110.0,-0.02,37.35,tools/capture_menu_locations.gd
 33,Merseda SLS,vehicle,-195.0,-0.018,-53.5,tools/capture_menu_locations.gd
-34,Asphalt paver,vehicle,-65.0,-0.02,2.35,tools/capture_menu_locations.gd
+34,Asphalt paver,vehicle,-450.0,-0.02,-48.0,tools/capture_menu_locations.gd
 35,Concrete mixer,vehicle,-145.0,-0.02,-45.65,tools/capture_menu_locations.gd
 36,Ladder truck,vehicle,-125.0,-0.02,-45.65,tools/capture_menu_locations.gd
 37,Road milling machine,vehicle,-105.0,-0.02,-45.65,tools/capture_menu_locations.gd
@@ -42,18 +42,18 @@ index,name,kind,site_x_m,site_y_m,site_z_m,capture_script
 40,Snow blower,vehicle,-485.0,-0.02,32.65,tools/capture_menu_locations.gd
 41,Timber truck,vehicle,-465.0,-0.02,32.65,tools/capture_menu_locations.gd
 42,Concrete pump truck,vehicle,-445.0,-0.02,32.65,tools/capture_menu_locations.gd
-43,Street sweeper,vehicle,-395.0,-0.02,2.35,tools/capture_menu_locations.gd
-44,Foord Modell T,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
+43,Street sweeper,vehicle,-475.0,-0.02,32.65,tools/capture_menu_locations.gd
+44,Foord Modell T,vehicle,-135.0,-0.02,-45.65,tools/capture_menu_locations.gd
 45,Lamborgini Aventaro,vehicle,-375.0,-0.018,29.5,tools/capture_menu_locations.gd
 46,Porsje 911 Turbå ’86,vehicle,-355.0,-0.018,29.5,tools/capture_menu_locations.gd
 47,Willis Jip,vehicle,-325.0,-0.018,29.5,tools/capture_menu_locations.gd
 48,Bentli Continentale GT,vehicle,-305.0,-0.018,29.5,tools/capture_menu_locations.gd
 49,Adrio Matrex 670 SL,vehicle,-285.0,-0.018,29.5,tools/capture_menu_locations.gd
 50,Viarello Huntsman 350 Pro 4×4,vehicle,-265.0,-0.018,29.5,tools/capture_menu_locations.gd
-51,Peterbild 379,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
-52,Adrio Matrex with Airstrim Globetour,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
-53,Chevray G-20 Midnight Canyon,vehicle,-95.0,-0.02,2.35,tools/capture_menu_locations.gd
-54,Teslo Sybertrak,vehicle,-65.0,-0.02,2.35,tools/capture_menu_locations.gd
+51,Peterbild 379,vehicle,-100.0,-0.02,-45.65,tools/capture_menu_locations.gd
+52,Adrio Matrex with Airstrim Globetour,vehicle,-80.0,-0.02,-45.65,tools/capture_menu_locations.gd
+53,Chevray G-20 Midnight Canyon,vehicle,-215.0,-0.018,-53.5,tools/capture_menu_locations.gd
+54,Teslo Sybertrak,vehicle,-80.0,-0.02,37.35,tools/capture_menu_locations.gd
 55,Volva Bargo 840 heavy recovery,vehicle,-145.0,-0.02,37.35,tools/capture_menu_locations.gd
 56,Porsje 917,vehicle,-125.0,-0.02,37.35,tools/capture_menu_locations.gd
 57,Merseda Maybar S 680,vehicle,-105.0,-0.02,37.35,tools/capture_menu_locations.gd
