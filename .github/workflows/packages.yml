@@ -368,6 +368,38 @@ jobs:
           if (!(Select-String -Path $log -SimpleMatch 'Harbortown main menu ready.')) { throw 'The Windows game did not reach its main menu' }
           if (!(Select-String -Path $log -SimpleMatch 'Harbortown speedometer needle ready.')) { throw 'The Windows game did not load the speedometer needle' }
           if ($game.ExitCode -ne 0 -or (Select-String -Path $log -Pattern '^(SCRIPT )?ERROR:')) { throw 'Installed game failed to start cleanly' }
+      - name: Check packaged Windows performance-log path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'installed-game'
+          $userRoot = Join-Path $env:RUNNER_TEMP ('harbortown-capture-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $userRoot | Out-Null
+          $env:APPDATA = $userRoot
+          $env:LOCALAPPDATA = $userRoot
+          $log = Join-Path $userRoot 'packaged-capture.log'
+          $game = Start-Process (Join-Path $dir 'harbortown.exe') -ArgumentList "--rendering-driver opengl3 --log-file `"$log`" -- --capture-performance" -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(120)
+            $csv = $null
+            do {
+              Start-Sleep -Seconds 2
+              $game.Refresh()
+              if ($game.HasExited) { throw "Packaged game exited before creating the performance log: $($game.ExitCode)" }
+              $csv = Get-ChildItem -LiteralPath $userRoot -Filter 'performance-capture.csv' -File -Recurse | Select-Object -First 1
+            } until ($csv -or (Get-Date) -ge $deadline)
+            if (!$csv) { throw 'Packaged game did not create its performance log within 120 seconds' }
+            $rows = Get-Content -LiteralPath $csv.FullName -TotalCount 2
+            if ($rows[0] -ne '# Waiting for unpaused gameplay. The completed capture replaces this file.' -or
+                !$rows[1].StartsWith('frame_ms,render_cpu_ms,')) { throw 'Packaged performance log has an unexpected header' }
+            "Packaged performance log: $($csv.FullName)"
+            if (!(Test-Path -PathType Leaf $log) -or
+                !(Select-String -LiteralPath $log -SimpleMatch 'Harbortown main menu ready.') -or
+                (Select-String -LiteralPath $log -Pattern '^(SCRIPT )?ERROR:')) { throw 'Packaged capture did not reach a clean main menu' }
+          } finally {
+            if (!$game.HasExited) { Stop-Process -Id $game.Id -Force }
+          }
       - if: runner.os == 'macOS'
         shell: bash
         run: |
@@ -430,6 +462,7 @@ jobs:
           if-no-files-found: error
   release:
     needs: [export, package]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
