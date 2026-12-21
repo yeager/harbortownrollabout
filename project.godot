@@ -31,6 +31,9 @@ window/vsync/vsync_mode=0
 window/handheld/orientation=0
 
 [rendering]
+; Run the measured separate render thread on Linux only. Other platforms use Safe.
+driver/threads/thread_model=1
+driver/threads/thread_model.linux=2
 ; Avoid a second geometry pass: reviewed city views are identical without it.
 driver/depth_prepass/enable=false
 textures/vram_compression/import_etc2_astc=true
