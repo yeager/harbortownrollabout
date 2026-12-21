@@ -1,0 +1,22 @@
+# Construction pump-mixer shadow proxy trial — AMD Linux, 2026-12-20
+
+A clean archive of exact game main `0801da8e4a` at `~/.cache/construction-static-inventory-current/game` and an isolated candidate copy at `~/.cache/construction-static-inventory-current/candidate` used pinned Godot NG `a1e61e917`. The active game and engine were untouched. X11/OpenGL Compatibility, safe render thread, CPUs 0-7 and 16-23. The only candidate product files are `environment/construction_site.gd` and new `scripts/mixer_shadow_proxy.gd`; a cache-only diagnostic was added to `tools/station_frame_times.gd` in both archives. No candidate file was promoted.
+
+## Owner inventory and candidate
+
+At construction avenue frame 150, disabling and restoring shadow casting per direct ConstructionSite owner gave 11 shadow draws/732 shadow primitives from 103 fixed site structures, 581/38,254 from the parked pump-supply mixer (558 eligible geometry nodes), and 309/27,122 from the cycling delivery mixer (560 nodes). Parked loader, skid steer, telehandler and workers gave zero shadow delta in that view. All counters restored. Within the pump mixer, the imported chassis contributed 229 shadow draws, fixed direct procedural pieces 284, drum axle 52, moving chute 13 and latch 3. Material-only steel `#7b8588` and dark `#293337` groups span fixed and moving branches; they are not safe merge groups.
+
+The candidate joins 282 fixed direct opaque procedural MeshInstance3D shadows into one shadow-only ArrayMesh with 16,552 triangles. Original meshes remain visible and keep collision; only their shadow casting is disabled. Imported chassis, drum axle, chute, latch, hydraulic piston/barrel, and flowing concrete stay separate. Construction-site scenario passed headless. A blanket pump-shadow-off control changed 6,073 pixels in a near daylight worksite view, so simply removing these shadows fails. A same-process exact-geometry proxy toggle instead changed **zero pixels** in three fixed 960×600 daylight views. The runtime candidate versus exact baseline changed 0/188/707 pixels in near/side/far views, mainly thin edges around the cycling mixer/foreground and not a broad pump ground shadow. Captures and diffs are under `views-whole-off/`, `views/`, and `candidate-views/` at the cache root. Runtime ordering/culling is not proven identical for every camera or animated mission state.
+
+## Route comparison
+
+The construction avenue route used fixed 60 Hz simulation, Performance preset, 130 m view, 75% 3D scale, 24 m sun shadow, no adaptive graphics/radio, 180 frames, separate fresh absolute XDG profiles and A/B/B/A order for dry daylight and evening rain. All eight final warm runs retained 180/180 window focus, matched per-frame player positions and weather-specific traffic trajectory checksums. Dry endpoint PNGs were byte-identical. Rain B2 had a 1,390-pixel thin rain-streak difference versus the other three; same-mode B1/B2 differs, with no changed static shadow region. Warm Mesa profiles received identical 2,930-file union seeds and added zero new files. CPU, memory and I/O PSI `avg10` was 0 throughout. The fixture has render-server span and render-setup CPU wall times, but no GPU timer column.
+
+| Weather | A1 median | B1 median | B2 median | A2 median | Paired savings A1−B1 / A2−B2 | Median draw delta | Median primitive delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dry | 13.5165 ms | 14.6135 ms | 13.251 ms | 13.834 ms | −1.067 / +0.3565 ms | −98.5 | +10,532 |
+| Rain | 17.7765 ms | 17.0725 ms | 17.185 ms | 19.2285 ms | +0.576 / +1.8465 ms | −281 | 0 |
+
+Dry timing reverses between pairs; rain A2 drifts 1.452 ms slower than A1. Render-server and game-update medians also drift between same-mode runs. The candidate removes shadow submissions but does not establish a repeatable frame-time gain across weather. The first cold-cache runs wrote 135–168 new Mesa files and are excluded from the FPS decision. **Reject promotion of this proxy.** There is no Windows performance claim.
+
+Artifacts: `~/.cache/construction-static-inventory-current/{game,candidate,run.log,run2.log,run3.log,run5.log,views.log,proxy.log,candidate-views.log,run_proxy_abba.sh,run_proxy_warm_abba.sh,warm-proxy-*.csv,warm-proxy-*.log,warm-proxy-*.png,benchmark-*,warm-benchmark-*}`. Use `run_proxy_warm_abba.sh` for the complete warm comparison; it invokes the pinned editor with `--rendering-method gl_compatibility --render-thread safe --fixed-fps 60 --script res://tools/station_frame_times.gd` and the route options above.
