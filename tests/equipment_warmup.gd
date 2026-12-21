@@ -6,6 +6,7 @@ const Warmup := preload("res://scripts/equipment_warmup.gd")
 var sampled_finishes := {}
 var boule_views := {}
 var body_enamel_views := {}
+var boat_lifebuoy_views := 0
 var siding_views := {}
 var approach := {}
 var platform := {}
@@ -65,6 +66,9 @@ func _observe(node: Node) -> void:
 					body_enamel_views[[lamp, sample.position.x > 0]] = true
 				var ring := current_scene.game.get_node("Marina lifebuoy/Life ring") as MeshInstance3D
 				var line := current_scene.game.get_node("Marina lifebuoy/Life ring/Grab line") as MeshInstance3D
+				var boat_ring := current_scene.game.get_node("Kajens passagerarbåt/Lifebuoy -1") as MeshInstance3D
+				if sample.material_override == boat_ring.get_active_material(0):
+					boat_lifebuoy_views |= 1 << int(lamp)
 				if sample.material_override == ring.get_active_material(0):
 					lifebuoy_views["ring"] = lifebuoy_views.get("ring", 0) | (1 << int(lamp))
 				if sample.material_override == line.get_active_material(0):
@@ -176,7 +180,8 @@ func _check() -> void:
 	passed = passed and body_enamel_views.has([true, false]) and body_enamel_views.has([false, true])
 	passed = passed and siding_views.has([true, false]) and siding_views.has([false, true])
 	print("Material warmup coverage ", body_enamel_views, " ", siding_views)
-	print("Lifebuoy light coverage ", lifebuoy_views)
+	print("Lifebuoy light coverage ", lifebuoy_views, " boat=", boat_lifebuoy_views)
+	passed = passed and boat_lifebuoy_views == 3
 	passed = passed and lifebuoy_views.get("ring", 0) == 3 and lifebuoy_views.get("line", 0) == 3
 	for file in ["motorboat_windscreen", "quay_hull_paint", "workboat_deck"]:
 		if quay_views.get(file + ".gdshader", 0) != 3:

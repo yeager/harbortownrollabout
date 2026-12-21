@@ -100,6 +100,12 @@ static func schedule(parent: Node, game: Node) -> void:
 			yard.sample_material(buoy.material_override, Vector3(-0.45, 0, -2.35))
 			yard.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
 			street.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
+		var boat_ring := game.get_node_or_null("Kajens passagerarbåt/Lifebuoy -1") as MeshInstance3D
+		if boat_ring and boat_ring.mesh:
+			var boat_ring_finish := boat_ring.get_active_material(0)
+			if boat_ring_finish:
+				yard.sample_material(boat_ring_finish, Vector3(-0.15, 0.1, -2.35))
+				street.sample_material(boat_ring_finish, Vector3(0.75, 0.1, -2.65))
 		var drain_finish: ShaderMaterial
 		if game.work_vehicle_yard:
 			drain_finish = game.work_vehicle_yard.drain_iron_finish
