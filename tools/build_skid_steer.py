@@ -57,9 +57,9 @@ def build():
                 for half in (-1, 1):
                     block("Rubber", (sign*.625+half*.067, y-.354*sin(a), .375+.354*cos(a)),
                           (.107, .053, .042), a, half*.42)
-            for i in range(6):
-                a = tau*i/6
-                block("Zinc", (sign*.729, y+.119*sin(a), .375+.119*cos(a)), (.024, .029, .029), -a)
+            for i in range(8):
+                a = tau*i/8
+                block("Zinc", (sign*.681, y+.113*sin(a), .375+.113*cos(a)), (.032, .027, .027), -a)
     mesh.to_mesh(body.data)
     mesh.free()
     body.name = "SkidSteer"

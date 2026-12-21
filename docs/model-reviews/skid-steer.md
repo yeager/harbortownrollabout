@@ -12,7 +12,7 @@ Run from the game root with [Bob 0.1.5](https://github.com/Bndrwe/bob/releases/t
 blender -b --factory-startup --python-exit-code 1 -P tools/build_skid_steer.py
 ~~~
 
-The builder evaluates [41 Bob solids](../../tools/skid_steer.pipe), mirrors the right fittings and adds the screen bars, cooling louvres, wheel studs and angled tread blocks. It writes [the Blender source](../../source_blender/SiteLoader.blend) and [the Godot model](../../environment/skid_steer.glb). Blender 5.3.1 found no loose vertices or overlapping UV faces in the source or reimported GLB. The mesh had no non-manifold edges or inconsistent winding in either check after merging 6,019 GLB seam vertices in memory for inspection.
+The builder evaluates [43 Bob solids](../../tools/skid_steer.pipe), mirrors the right fittings and adds the screen bars, cooling louvres, wheel studs and angled tread blocks. It writes [the Blender source](../../source_blender/SiteLoader.blend) and [the Godot model](../../environment/skid_steer.glb). For the original model, Blender 5.3.1 found no loose vertices or overlapping UV faces in the source or reimported GLB. The mesh had no non-manifold edges or inconsistent winding in either check after merging 6,019 GLB seam vertices in memory for inspection.
 
 ## Cab work lights
 
@@ -35,3 +35,15 @@ The [Boss Machinery front photograph](https://www.bossmachinery.nl/data/images/v
 Bob and Blender 5.3.1 built two raked grab rails and a sloped threshold. The assembly checks passed on 43 closed solids before mirroring. The GLB retains one mesh and five materials. Triangles increased from 5,728 to 5,940 and file size from 341,684 to 350,896 bytes. No change to cab height, lights, collision code or textures.
 
 Archived 5d7c57de, Godot NG 26443087b, fresh XDG paths. Import and construction_site_open passed. In [matched X11 OpenGL views](images/skid-steer-entry-rails-20261221.jpg) the right column shows the new sill and handles. The dark rails stand out most clearly at an angle and blend into the posts from directly ahead. Frame rate was not measured.
+
+## Recessed wheel rims
+
+The [Prowler S450 replacement wheel photograph and specification](https://rubbertrack.com/skid-steer-wheels/8-25x16-5-wheels/8-lug/bobcat/s450/bobcat-s450-skid-steer-wheel-8-25x16-5-8-lug-0-41-i-offset/) show an eight-lug pattern and a six-inch center. Each orange rim now has a raised lip, a sloping inner wall and a recessed face with eight studs around a 152 mm hub. The dish depth is an artistic approximation. The original tread, wheel centers and ground clearance are unchanged.
+
+Bob 0.1.5 checked 43 solids before mirroring. Blender 5.3.1 found no loose vertices, degenerate faces, non-manifold edges, inconsistent winding or UV overlaps in the source or reimported GLB. The topology check merged 6,475 GLB seam vertices in memory. The single mesh retains five material surfaces. Triangle count rose from 5,940 to 6,372 and the GLB grew from 350,896 to 371,152 bytes. Frame rate was not measured.
+
+The left column shows archived main at `260500d0`. The right shows the rebuilt wheels in matching AMD X11 OpenGL views with Godot NG `26443087b`. The lip catches sunlight in the side crop and both oblique views. At night the new profile is subtle. Both versions have the same in-game bounding box.
+
+![Original and revised front wheel, front and rear three-quarter views, and night scene](images/skid-steer-rims.jpg)
+
+A second build produced a byte-identical GLB. The isolated import and six scenarios passed with fresh profiles. These covered `construction_site_open`, `construction_site`, `mobile_crane`, `concrete_plant`, `work_vehicle_yard_access` and `asymmetric_vehicle_clearance`.
