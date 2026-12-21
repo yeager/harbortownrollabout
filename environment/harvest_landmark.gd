@@ -8,6 +8,8 @@ const DELIVERY := Vector3(30, 0, -6)
 
 const COMBINE_HOME := Vector3(2, .005, -6.8)
 const COMBINE_HOME_HEADING := PI * .57
+const CAB_LADDER_FOOT := Vector3(-4.0, 0.0, -2.25)
+const CAB_BOARD_RADIUS := 1.8
 const LOAD_TARGET := 12
 const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
@@ -894,7 +896,7 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 
 func can_board() -> bool:
 	return is_instance_valid(combine) and city.walker.visible and not city.scooter.visible \
-		and city.walker.global_position.distance_to(combine.global_position) < 7.0
+		and city.walker.global_position.distance_to(combine.to_global(CAB_LADDER_FOOT)) < CAB_BOARD_RADIUS
 
 func board() -> void:
 	if delivered:
@@ -909,7 +911,24 @@ func board() -> void:
 	drive_speed = 0.0
 	city.phone.receive("Drive over the grain grate at Kornvik." if loaded == LOAD_TARGET else "Harvest barley with the combine.")
 
-func leave() -> void:
+func leave(recovery := false) -> bool:
+	var landing := Vector3.ZERO
+	var clear := false
+	for offset in [CAB_LADDER_FOOT, Vector3(-4.4, 0, -2.25),
+			Vector3(-4.4, 0, -3.0), Vector3(-4.4, 0, -1.5), Vector3(-5.0, 0, -2.25)]:
+		landing = combine.to_global(offset)
+		landing.y = city._foot_height(landing.x, landing.z)
+		if city._on_foot_clear(landing):
+			clear = true
+			break
+	if recovery and not clear:
+		for site in [Vector2(20, 6.8), Vector2(-23, -6.8), Vector2(90, -24)]:
+			landing = Vector3(site.x, city._foot_height(site.x, site.y), site.y)
+			if city._on_foot_clear(landing):
+				clear = true
+				break
+	if not clear:
+		return false
 	reaping = false
 	driving = false
 	operator.hide()
@@ -919,7 +938,8 @@ func leave() -> void:
 	_update_cab_controls(0.0, false, 1.0)
 	drive_speed = 0.0
 	_update_cab_monitor(0.0)
-	city.walker.global_position = combine.to_global(Vector3(3.1,0,1.3))
+	city.walker.global_position = landing
+	return true
 
 func hint() -> String:
 	if delivered:

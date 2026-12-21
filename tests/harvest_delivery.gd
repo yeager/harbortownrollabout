@@ -5,7 +5,7 @@ func _initialize() -> void:
 
 func check_harvest_resume(game: Node3D) -> void:
 	var farm = game.harvest_landmark
-	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
+	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	game._change_seat()
 	assert(farm.driving)
 	assert(not game.walker.visible and farm.operator.visible)
@@ -67,7 +67,7 @@ func check_harvest_resume(game: Node3D) -> void:
 func check_harvest_profiles(game: Node3D) -> void:
 	game._select_player_profile(false, true)
 	var farm = game.harvest_landmark
-	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0.0, 1.0)
+	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	game._change_seat()
 	assert(farm.driving)
 	assert(not game.walker.visible and farm.operator.visible)
@@ -116,13 +116,26 @@ func run() -> void:
 	if not check_dock_lights(game, farm):
 		quit(1)
 		return
-	game.walker.global_position = farm.combine.global_position + Vector3(3.0,0,1.0)
+	game.walker.global_position = farm.combine.to_global(Vector3(0, 0, 5.5))
+	assert(not farm.can_board(), "The rear of the combine is too far from the cab ladder to board.")
+	var parked_pose: Transform3D = farm.combine.transform
+	game._change_seat()
+	assert(not farm.driving and game.walker.visible and farm.combine.transform.is_equal_approx(parked_pose))
+	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
+	assert(farm.can_board())
 	game._change_seat()
 	assert(farm.driving)
 	assert(not game.walker.visible and farm.operator.visible)
 	assert_operator_pose(game, farm)
+	var doorway: Vector3 = farm.combine.to_global(farm.CAB_LADDER_FOOT)
+	var block_index: int = game.building_bounds.size()
+	game.building_bounds.append(AABB(doorway - Vector3(.5, 0, .5), Vector3(1, 2, 1)))
 	game._change_seat()
 	assert(not farm.operator.visible and game.walker.visible)
+	assert(farm.combine.to_local(game.walker.global_position).distance_to(farm.CAB_LADDER_FOOT) > .1)
+	assert(farm.combine.to_local(game.walker.global_position).distance_to(farm.CAB_LADDER_FOOT) < 1.1)
+	assert(game._on_foot_clear(game.walker.global_position))
+	game.building_bounds.remove_at(block_index)
 	game.play_as_alma = true
 	game._apply_player_appearance()
 	game._change_seat()
@@ -133,6 +146,15 @@ func run() -> void:
 	game._apply_player_appearance()
 	game._change_seat()
 	assert(farm.operator.get_node("AxelPortrait").visible)
+	block_index = game.building_bounds.size()
+	game.building_bounds.append(AABB(farm.combine.global_position - Vector3(12, 1, 12), Vector3(24, 5, 24)))
+	game._recover_position()
+	assert(not farm.driving and game.walker.visible and game._on_foot_clear(game.walker.global_position))
+	assert(game.walker.global_position.distance_to(farm.combine.global_position) > 12.0)
+	game.building_bounds.remove_at(block_index)
+	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
+	game._change_seat()
+	assert(farm.driving and not game.walker.visible)
 	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
 	assert(farm.monitor_load.text == "0/12" and not farm.monitor_fill.visible)
 	game._refresh_ui()

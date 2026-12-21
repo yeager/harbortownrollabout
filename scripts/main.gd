@@ -33960,7 +33960,17 @@ func _recover_position() -> void:
 	if crash_tow_left > 0.0:
 		return
 	if harvest_landmark.driving:
-		harvest_landmark.leave()
+		var combine_exit := harvest_landmark.leave(true)
+		_sync_machine_listener()
+		if combine_exit:
+			walking_velocity = Vector3.ZERO
+			_update_camera(0, true)
+			_update_route_arrows()
+			_update_entry_button()
+		message = "Back in a safe place." if combine_exit else "No clear spot yet. Try again in a moment."
+		message_timer = 4
+		_refresh_status()
+		_refresh_ui()
 		return
 	if is_instance_valid(warehouse) and warehouse.forklift_job: warehouse.leave_forklift_job()
 	if tipper_tip_elapsed > 0.0 or (vehicle_index == REFUSE and refuse_lift and refuse_lift.is_valid()):
@@ -35106,7 +35116,7 @@ func _start_game() -> void:
 	toy_recovery.reset()
 	bucket_jobs.reset(self)
 	pancake_rescue.reset()
-	if harvest_landmark.driving: harvest_landmark.leave()
+	if harvest_landmark.driving: harvest_landmark.leave(true)
 	boat_wakes.clear()
 	_clear_wake_trails()
 	launch_steering_roll = 0.0
