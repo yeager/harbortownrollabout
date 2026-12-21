@@ -472,6 +472,13 @@ def build():
     box("Lightbar_white_center",(0,-.16,2.84),(.38,.23,.09),white,body,.014)
     for x in (-.49,.49):
         box("Lightbar_blue_end",(x,-.16,2.84),(.58,.23,.09),blue,body,.025)
+    # Two compact forward-facing lamps mount directly to the rack's front corners.
+    for x in (-.82,.82):
+        box("Roof_spot_plinth",(x,-.30,2.55),(.19,.18,.31),trim,body,.009)
+        housing=v.cylinder("Roof_spot_housing",(x,-.30,2.70),.108,.155,trim,axis_x=False,vertices=20,root=body)
+        housing.rotation_euler.x=math.pi/2
+        lens=v.cylinder("Roof_spot_lens",(x,-.389,2.70),.082,.012,white,axis_x=False,vertices=20,root=body)
+        lens.rotation_euler.x=math.pi/2
     box("Rear_bumper",(0,2.73,.79),(2.16,.22,.23),trim,body)
     box("Boarding_step",(0,2.96,.65),(1.86,.52,.09),metal,body)
     rear_ladder(body, trim)
