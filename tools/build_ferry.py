@@ -1,7 +1,10 @@
 """Build the twin-ended Lotten passenger ferry for the Sjöstad canal."""
+import json
 import math
 import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import bpy
@@ -166,6 +169,36 @@ for end in [-1,1]:
         tube("Door grab handle",(handle_x,end*4.398,1.098),
              (handle_x,end*4.398,1.272),.017,steel)
 box("White wheelhouse roof",(0,-.46,3.49),(2.34,2.58,.12),white,.06)
+# The two pitches share a polished bracket and one static render surface.
+with tempfile.TemporaryDirectory() as work:
+    path = Path(work) / "horn.glb"
+    report = subprocess.check_output([
+        "bob", "eval", "--json", "--scene", "--out", path,
+        Path(__file__).with_name("lotten_horn.bob"),
+    ], text=True)
+    stats = json.loads(report)["parts"]
+    bpy.ops.import_scene.gltf(filepath=str(path))
+
+bpy.ops.object.select_all(action="DESELECT")
+for name, count in (("Low", 1), ("High", 1), ("Foot", 1), ("Cradles", 2)):
+    info = stats[name]
+    assert info["watertight"] and info["volume"] > 0, name
+    assert info["components"] == count and info["genus"] == 0, name
+    part = bpy.data.objects[name]
+    part.data.materials.clear()
+    part.select_set(True)
+horn = bpy.data.objects["Low"]
+bpy.context.view_layer.objects.active = horn
+bpy.ops.object.join()
+horn.name = "Lotten twin departure horn"
+horn.parent = root
+horn.data.materials.append(material("Polished horn steel", (.68,.72,.74), .75,.24))
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.remove_doubles(threshold=.000001)
+bpy.ops.uv.smart_project(island_margin=.005)
+bpy.ops.object.mode_set(mode="OBJECT")
+
 for side in [-1,1]:
     for y in [1.32,2.57]:
         for tier in range(3):

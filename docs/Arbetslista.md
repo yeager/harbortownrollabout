@@ -1298,6 +1298,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Stålfälgarna fick separata navskålar, centrumkåpor och fem sexkantiga hjulmuttrar per hjul. Granskade i Godot. Fordonsprovet passerade.
   - Glassbilens däck fick rundade skuldror och tre längsgående spår i slitbanan. Granskade i Godot. Fordonsprovet passerade.
 - [ ] [`lotten.glb`](../vehicles/lotten.glb)
+  - [x] Give Lotten a visible twin horn for its two-tone departure signal. Check the wheelhouse roof, radar, both crossings and departure timing. [Review](model-reviews/lotten-horn.md).
   - Lotten fick fyra dubbla förtöjningspollare med bultade fotplattor på landgångsdäcken. Granskat i Godot. Färjeprovet passerade båda överfarterna och kontrollerade småbåtarnas linor mot den modellerade fästpunkten i fören.
   - Båda landgångarna fick tre halkskyddslister och två metallkanter. Granskat i Godot. Färjeprovet passerade båda överfarterna och kontrollerade fotfästet vid kajen.
   - Landgångsgrindarna fick bultade fotplattor, gångjärnshylsor och separata låsbeslag. Halkskyddet lämnade plats åt fotplattorna. Granskat i Godot. Färjeprovet passerade.
