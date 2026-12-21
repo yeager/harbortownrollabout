@@ -10,6 +10,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from bob_assembly import import_assembly, save_assembly
 from build_vehicles import material
 
+window = import_assembly("venue_window.bob","Wall",2,{"Frame":1})
+window_points = [v.co.copy() for v in window.data.vertices]
+window_faces = [(tuple(f.vertices), f.material_index) for f in window.data.polygons]
+assert {index for _,index in window_faces} == {0,1}
+
 topknot = import_assembly("venue_topknot.bob","Bun",2,{})
 knot_points = [v.co.copy() for v in topknot.data.vertices]
 knot_faces = [(tuple(f.vertices), f.material_index) for f in topknot.data.polygons]
@@ -153,9 +158,14 @@ for x in [-2.57,-1.54,-.51,.52,1.55,2.58]:
 for x in [-2.72,0,2.72]:
     box(x,.581,5.348,1.064,.087,.055,lamp)
 box(3.88,-.02,2.93,.2,4.76,5.19,wood)
-box(-3.88,.84,2.96,.21,3.14,5.24,wood)
+# Keep the siding below the stair window and shorten the upper courses.
+verts = [bm.verts.new(p) for p in window_points]
+for indices, metal in window_faces:
+    face = bm.faces.new([verts[i] for i in indices])
+    face.material_index = finishes.index(ink if metal else wood)
 for i in range(28):
-    box(-3.995,.842,.46+.18*i,.037,3.12,.155,wood)
+    start = -.718 if i < 15 else .68
+    box(-3.995,(start+2.402)/2,.46+.18*i,.037,2.402-start,.155,wood)
 box(0,0,5.56,8.25,5.29,.43,wood)
 box(0,0,5.8,8.33,5.35,.085,ink)
 box(0,.84,3.01,7.78,3.04,.18,wood)
@@ -175,6 +185,7 @@ for z in [1.12,1.66]:
     box(2.799,-2.497,z,.034,.14,.028,steel)
 box(0,-2.422,2.87,7.81,.015,5.06,glass)
 box(-3.886,-1.57,2.87,.015,1.79,5.06,glass)
+box(-3.886,-.03,4.235,.015,1.33,2.18,glass)
 # External stairs to the upper landing.
 for i in range(15):
     h = .46+i*.188

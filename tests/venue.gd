@@ -28,10 +28,12 @@ func run() -> void:
 	assert(pane.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and pane.albedo_color.a < .25)
 	var front := false
 	var side := false
+	var stair_window := false
 	for point: Vector3 in shell.mesh.surface_get_arrays(glass)[Mesh.ARRAY_VERTEX]:
 		if point.x > 3.8 and point.z > 2.4: front = true
-		if point.x < -3.8 and point.z < .8: side = true
-	assert(front and side)
+		if point.x < -3.8 and point.z > 1.0 and point.y < 1.0: side = true
+		if point.x < -3.8 and point.z < -.5 and point.y > 5.0: stair_window = true
+	assert(front and side and stair_window)
 	var artist := lot.find_child("Blonde stylist", true, false) as MeshInstance3D
 	var hair := artist.mesh.surface_get_material(surface(artist, "Wheat blonde")) as StandardMaterial3D
 	assert(hair.albedo_color.r > .9 and hair.albedo_color.g > .8 and hair.albedo_color.b < .7)
