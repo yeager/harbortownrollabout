@@ -21,3 +21,5 @@ Evidence:
 - Scenario logs: `/home/yeager/.cache/separate-linux-default-gate/results/`
 
 This gate establishes Linux behavior and scenario compatibility. It does not measure Windows or macOS frame rate, verify their native rendering behavior, or replace graphical review and comparable Linux frame-time runs. The separate render thread remains marked experimental by the engine.
+
+A separate 600-frame graphical rainy Station drive on the active AMD Linux host used this same pinned editor and the candidate project without a render-thread CLI flag. It exited zero, reported `separate true`, kept the window focused for 600/600 recorded frames, and logged no `ERROR:` or `SCRIPT ERROR:`. The final [bridge-approach view](../verification/linux-separate-long-rain-20261221.png) shows the ambulance, road and rain rendered normally. Its fresh-profile median/p95 were 22.660/40.726 ms over a longer route ending at (40.276, 2.880); this is a stability/graphics check, not an A/B performance claim. The log and CSV are in `/home/yeager/.cache/harbortown-separate-long-600/`.
