@@ -387,7 +387,7 @@ func check_combine_motion(game: Node) -> bool:
 	var farm = game.harvest_landmark
 	if not game.walker.visible:
 		game._change_seat()
-	game.walker.global_position = farm.combine.global_position + Vector3(3.0, 0, 1.0)
+	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	game._change_seat()
 	if not farm.driving:
 		fail("The player could not board the combine for the camera check")

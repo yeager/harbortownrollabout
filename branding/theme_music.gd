@@ -7,6 +7,11 @@ var application_suspended := false
 var pending_theme := false
 var fade_out: Tween
 
+func _exit_tree() -> void:
+	if fade_out and fade_out.is_valid():
+		fade_out.kill()
+	_clear_theme()
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		application_suspended = what == NOTIFICATION_APPLICATION_PAUSED

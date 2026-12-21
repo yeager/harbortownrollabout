@@ -1,15 +1,15 @@
 {
   "repository": "yeager/godot-ng",
-  "source_revision": "a1e61e9170d7ad3283da054b7c7618392f2b8b62",
-  "template_version": "4.8.stable_harbortown1",
+  "source_revision": "26443087bfe952f18f84f3a1973f9c3bd2ad66eb",
+  "template_version": "4.8.stable_harbortown2",
   "assets": {
     "godot-harbortown-export-templates.tpz": {
-      "sha256": "7f29f8da4d046411c67964013e71d7517bb28ee8345f85248a38a02e89b4fcb9",
-      "size": 295008769
+      "sha256": "fa0a36eaa92e49038410fc1bfc16ec26b9b4ab94f350d60775b5b58e1ab691b6",
+      "size": 295040468
     },
     "godot-harbortown-linux-x86_64.zip": {
-      "sha256": "57d9b47259deacbd4df89a06f737f7106a9709ef267e357164741b4d0c66b08a",
-      "size": 108901551
+      "sha256": "55379c98a713adb1f28bd3662ac4297451414f84bdbc2bac601cfbc5f05d21da",
+      "size": 108901921
     }
   },
   "upstream": {
@@ -63,10 +63,10 @@
   },
   "build_environment": {
     "linux": "ubuntu-22.04",
-    "linux_build_run": "49146772670",
-    "reused_desktop_run": "49141801171",
-    "workflow_revision": "121164c99f6565630751cecc6dc597c88dcdd26d"
+    "linux_build_run": "50699231126",
+    "reused_desktop_run": null,
+    "workflow_revision": "26443087bfe952f18f84f3a1973f9c3bd2ad66eb"
   },
-  "tag": "harbortown-4.8-stable-1",
-  "build_manifest_sha256": "3e077ed8c015e720d1150a554dc77315fc513e573240ed3aa8060439b3f6c9db"
+  "tag": "harbortown-4.8-stable-2",
+  "build_manifest_sha256": "1034337542d40aa83c5f87e0bdbdc5306cb32e05ec8ec7e885be82893d37d30a"
 }

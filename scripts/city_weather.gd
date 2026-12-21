@@ -43,8 +43,9 @@ var rain_audio := AudioStreamPlayer.new()
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
 var emitter_intensity := Vector2(-1.0, -1.0)
-
+var particle_simulation_time := 0.0
 func _ready() -> void:
+	RenderingServer.global_shader_parameter_set(&"harbor_scene_time", particle_simulation_time)
 	rain_audio.name = "Rain ambience"
 	rain_audio.bus = &"Traffic and radio"
 	rain_audio.volume_db = RAIN_SILENCE_DB
@@ -52,12 +53,19 @@ func _ready() -> void:
 	add_child(rain_audio)
 	rain_particles = particles(false)
 	snow_particles = particles(true)
+	rain_particles.simulation_time = particle_simulation_time
+	snow_particles.simulation_time = particle_simulation_time
 	# Start a new session in the chosen conditions. Later changes still ease in.
 	intensity = PRECIPITATION[_seasonal_condition(weather_setting if weather_setting else forecast)]
 	cloud_cover = maxf(intensity.x,intensity.y)
 	wet = intensity.x
 	snow = intensity.y
 	_update_emitters()
+
+func _exit_tree() -> void:
+	if is_instance_valid(winter_wind):
+		winter_wind.stop()
+		winter_wind.stream = null
 
 func _apply_season(value: int) -> void:
 	season = value
@@ -94,6 +102,8 @@ static func add_cabin_shelter(parent: Node3D, bounds: AABB) -> GPUParticlesColli
 
 func particles(flakes: bool) -> GPUParticles3D:
 	var emitter := GPUParticles3D.new()
+	emitter.use_fixed_seed = true
+	emitter.seed = 1234567
 	var motion := ParticleProcessMaterial.new()
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	motion.emission_box_extents = Vector3(15,1,15)
@@ -137,6 +147,10 @@ func particles(flakes: bool) -> GPUParticles3D:
 	return emitter
 
 func tick(delta: float) -> void:
+	particle_simulation_time += delta
+	RenderingServer.global_shader_parameter_set(&"harbor_scene_time", particle_simulation_time)
+	rain_particles.simulation_time = particle_simulation_time
+	snow_particles.simulation_time = particle_simulation_time
 	wind_time += delta
 	wind_angle = atan2(.06,.12) + .95*sin(wind_time*.029) + .24*sin(wind_time*.083)
 	wind_load = clampf(.49 + .34*sin(wind_time*.081) + .08*sin(wind_time*.29) + .14*intensity.x, .06, 1.0)

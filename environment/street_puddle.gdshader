@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float harbor_scene_time;
 render_mode blend_mix, depth_draw_never, cull_back;
 uniform float fill = 0.0;
 uniform float rain = 0.0;
@@ -13,7 +14,7 @@ void fragment() {
 	float water = 1.0 - smoothstep(fill * 0.90 - 0.06, fill * 0.90 + 0.01, bank);
 	vec2 cell = world_xz * 2.4;
 	float seed = fract(dot(floor(cell), vec2(0.315, 0.737)));
-	float age = fract(TIME * 1.7 + seed);
+	float age = fract(harbor_scene_time * 1.7 + seed);
 	float ring = length(fract(cell) - 0.5) - 0.42 * age;
 	float ripple = (1.0 - smoothstep(0.0, 0.04, abs(ring))) * (1.0 - age) * rain;
 	float sky = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 3.0);
