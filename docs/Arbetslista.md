@@ -2528,3 +2528,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Measure the isolated clinic-window grouping with a warm-cache AMD Linux A/B/B/A after its visual rejection. It saved 96 median draws but added 17,064 primitives, changed 1,446 window pixels, and ran slower in both matched pairs (control-minus-candidate -0.5745/-0.3510 ms). Reject the runtime grouping; no product FPS gain. [Evidence](test-reviews/clinic-imported-draw-audit-20261221.md#warm-cache-paired-timing-of-the-rejected-runtime-grouping).
 
 - [x] Complete the Trionn 530 unloading auger and grain delivery sequence: pivot the existing tube and chute, align the outlet above Kornvik’s grate at low speed, animate the transfer, and save/resume or recover safely. The pinned-engine driven route, visual poses, localization gate and 132/132 scenario gate passed on Linux. [Evidence](test-reviews/trionn-auger-unloading-20261221.md).
+
+- [x] Replace LMB and RMB text keycaps in the driving footer with mouse icons that highlight the left or right button; confirm the mouse-steer hint and in-game layout on pinned Godot NG. [Evidence](test-reviews/mouse-button-hint-icons-20261221.md).

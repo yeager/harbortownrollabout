@@ -3,6 +3,28 @@ extends GridContainer
 
 var _signature := ""
 
+class MouseButtonIcon extends Control:
+	var button := "LMB"
+
+	func _init(which: String) -> void:
+		button = which
+		custom_minimum_size = Vector2(22, 23)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var outline := StyleBoxFlat.new()
+		outline.bg_color = Color("#293c47")
+		outline.border_color = Color("#8ab8c5")
+		outline.set_border_width_all(1)
+		outline.set_corner_radius_all(7)
+		draw_style_box(outline, Rect2(1, 1, 20, 21))
+		var active := Color("#8fd4e3")
+		var inactive := Color("#465e69")
+		draw_rect(Rect2(3, 5, 7, 7), active if button == "LMB" else inactive)
+		draw_rect(Rect2(12, 5, 7, 7), active if button == "RMB" else inactive)
+		draw_line(Vector2(11, 3), Vector2(11, 13), Color("#8ab8c5"), 1)
+		draw_line(Vector2(4, 13), Vector2(18, 13), Color("#8ab8c5"), 1)
+
 
 func set_hints(entries: Array, large_text: bool, column_count: int) -> void:
 	var signature := JSON.stringify(entries) + str(large_text) + str(column_count)
@@ -22,6 +44,11 @@ func set_hints(entries: Array, large_text: bool, column_count: int) -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(cell)
 		for key: String in entry["keys"]:
+			if key == "LMB" or key == "RMB":
+				var mouse_icon := MouseButtonIcon.new(key)
+				mouse_icon.tooltip_text = key
+				cell.add_child(mouse_icon)
+				continue
 			var cap := PanelContainer.new()
 			cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var style := StyleBoxFlat.new()
