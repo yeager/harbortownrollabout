@@ -1783,7 +1783,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Biltvättens båda spolstolpar står på asfalten. Sex munstycken med slangar byggdes i Bob, och vattenstrålarna börjar i öppningarna. Kontrollerat med ljud, tvätt och lastad bärgare i Godot. [Underlag](model-reviews/wash-tower-20261220.md).
 - [ ] Depåns byggnader, garage och parkeringsytor
   - Västra parkeringens P-skylt fick rundade hörn och två skruvade byglar i Bob. Båda byglarna möter stolpen inom en millimeter. Skylt- och skadeproven passerade. Parkeringsprovet väljer fortfarande Harly vid mopeden. [Underlag](model-reviews/fleet-sign-20261220.md).
-- [ ] Sopkärlen längs sophämtningsrutten
+- [x] Sopkärlen längs sophämtningsrutten
   - The molded [refuse-bin lid](test-reviews/refuse-lid-20261220.md) replaces nine boxes with one 174-triangle mesh. Close, street and open-lid views, the collection route and bin audio passed on the pinned engine; draw counts fell in those views, with no measured FPS claim.
   - Kärlens lock fick förstärkningsribbor och draghandtag med öppet grepp. Granskat med locket uppfällt i Godot och sophämtningsprovet passerade.
   - Sopkärlens hjul fick gjutna slitbanor med tvärgående ribbor. Granskade från marknivå i Godot. Sophämtningsprovet passerade.
