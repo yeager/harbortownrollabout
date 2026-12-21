@@ -51,6 +51,17 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		var sybertrak := game.find_child("teslo_sybertrak", true, false) as Node3D
+		var body := sybertrak.find_child("Cab rear bulkhead", true, false) as MeshInstance3D if sybertrak else null
+		if body and body.get_active_material(0):
+			yard.sample_material(body.get_active_material(0), Vector3(-1.25, 0, -3))
+			street.sample_material(body.get_active_material(0), Vector3(1.25, 0, -3))
+		var siding := game.get_node_or_null("Kajrestaurangen/Lapped timber cladding") as MultiMeshInstance3D
+		if siding and siding.multimesh and siding.multimesh.mesh:
+			var wood := siding.multimesh.mesh.surface_get_material(0)
+			if wood:
+				yard.sample_batch(wood, Vector3(-1.25, 0, -3), siding.multimesh.use_colors)
+				street.sample_batch(wood, Vector3(1.25, 0, -3), siding.multimesh.use_colors)
 		# The boule balls use a procedural groove shader first seen on this route.
 		if not game.boules.is_empty():
 			var boule_finish := game.boules[0].material_override as ShaderMaterial

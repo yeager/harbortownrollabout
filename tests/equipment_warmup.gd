@@ -5,6 +5,8 @@ const Warmup := preload("res://scripts/equipment_warmup.gd")
 
 var sampled_finishes := {}
 var boule_views := {}
+var body_enamel_views := {}
+var siding_views := {}
 var approach := {}
 var platform := {}
 var plate_views := {}
@@ -59,6 +61,8 @@ func _observe(node: Node) -> void:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		for sample in node.get_children():
 			if sample is MeshInstance3D and sample.material_override:
+				if sample.material_override.resource_name == "Body enamel" and "teslo_sybertrak.glb" in sample.material_override.resource_path:
+					body_enamel_views[[lamp, sample.position.x > 0]] = true
 				var ring := current_scene.game.get_node("Marina lifebuoy/Life ring") as MeshInstance3D
 				var line := current_scene.game.get_node("Marina lifebuoy/Life ring/Grab line") as MeshInstance3D
 				if sample.material_override == ring.get_active_material(0):
@@ -123,6 +127,9 @@ func _observe(node: Node) -> void:
 			if sample is Label3D:
 				sign_passes[[node.get_instance_id(), sample.double_sided, signf(sample.position.x)]] = true
 			if sample is MultiMeshInstance3D:
+				var restaurant_siding := current_scene.game.get_node("Kajrestaurangen/Lapped timber cladding") as MultiMeshInstance3D
+				if sample.material_override == restaurant_siding.multimesh.mesh.surface_get_material(0) and sample.multimesh.use_colors:
+					siding_views[[lamp, sample.position.x > 0]] = true
 				var finish := sample.material_override as StandardMaterial3D
 				if not lamp:
 					var side := signf(sample.position.x)
@@ -166,6 +173,9 @@ func _check() -> void:
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
 	passed = passed and boule_views.has([true, false]) and boule_views.has([false, true])
+	passed = passed and body_enamel_views.has([true, false]) and body_enamel_views.has([false, true])
+	passed = passed and siding_views.has([true, false]) and siding_views.has([false, true])
+	print("Material warmup coverage ", body_enamel_views, " ", siding_views)
 	print("Lifebuoy light coverage ", lifebuoy_views)
 	passed = passed and lifebuoy_views.get("ring", 0) == 3 and lifebuoy_views.get("line", 0) == 3
 	for file in ["motorboat_windscreen", "quay_hull_paint", "workboat_deck"]:
