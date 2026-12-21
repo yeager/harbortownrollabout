@@ -136,6 +136,15 @@ for side in (-1,1):
 box("Rear service door seam",(0,3.143,2.73),(2.32,.014,.72),v.DARK,0)
 box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
 box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
+# The straw chopper hangs below the rear service door. Keep its silhouette
+# readable from ground level without adding moving parts or collision.
+box("Rear straw chopper casing",(0,3.066,1.805),(2.30,.42,.49),green,0)
+box("Rear straw chopper intake shadow",(0,3.288,1.865),(2.10,.018,.31),v.DARK,0)
+box("Rear straw chopper lower lip",(0,3.368,1.510),(2.38,.26,.055),v.METAL,0)
+for side in (-1, 1):
+    box("Rear straw spreader vane",(side*.57,3.389,1.638),(.055,.218,.232),v.METAL,0)
+    box("Rear straw outlet side cheek",(side*1.17,3.307,1.674),(.073,.37,.31),green,0)
+    box("Rear chopper warning reflector",(side*1.36,3.160,2.253),(.152,.028,.105),red,0)
 # The model designation identifies the broad green side cover from either side.
 def side_marking(name, word, side, start_y, z, size, material):
     curve = bpy.data.curves.new(name, "FONT")
@@ -353,7 +362,7 @@ bpy.ops.object.mode_set(mode="OBJECT")
 for side in (-1,1):
     axle("Discharge chute hinge pin",(auger_x+side*.151,2.65,3.077),.031,.034,v.METAL)
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly"), ("Grain tank guard", "Grain tank guard assembly")):
+for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")
