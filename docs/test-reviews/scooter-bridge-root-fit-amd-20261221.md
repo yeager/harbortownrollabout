@@ -1,0 +1,11 @@
+# Scooter and rider contact on bridge ramps — AMD, 21 December 2026
+
+The earlier [bridge contact audit](bridge-traffic-contact-audit-amd-20261221.md) measured up to 0.334 m scooter wheel penetration. It rejected pitching only the model because the rider's hands and feet detached. This candidate starts from committed game main `26615b09`, uses the locked Godot NG build2 `26443087b`, and was developed in an isolated archive. The active checkout was preserved.
+
+`_place_traffic` now starts scooter pitch at zero and, within either high bridge span, pitches the shared scooter-and-rider root using the height difference at its two wheels. It then fits the root vertically to the average two-wheel contact. The rider remains a descendant of the pitched root, preserving the existing hand-to-grip and foot-to-deck transforms. Cars and trucks continue through the existing bridge alignment path. Outside the bridge span the scooter remains level.
+
+The pinned [forced contact probe](../../tests/scooter_bridge_fit_probe.gd) sampled 968 wheel contacts across north and south ramps in both headings. Maximum absolute wheel gap was 0.001617 m, versus 0.311786 m with the old pose in the same probe. Maximum hand-to-grip gap was 0.000016 m; the feet retain their deck-relative pose. The off-bridge flat-pitch assertion passed. Pinned Godot import and the scooter traffic route, scooter emergency yield and traffic turn regression scenarios passed with fresh absolute XDG profiles. The ordinary 800-position scooter route happened to contain zero bridge samples, so the forced probe is the evidence for the ramp behavior.
+
+AMD X11 Compatibility captures show the [north before](../verification/scooter-root-north-before.png), [north after](../verification/scooter-root-north-after.png), [south before](../verification/scooter-root-south-before.png) and [south after](../verification/scooter-root-south-after.png) steep poses. The rider remains attached to the deck and grips in both after views. The captures use a forced traffic pose and do not establish that the ambient scooter naturally takes this route. Linux visual and contact checks do not establish Windows performance or FPS gain.
+
+Private logs and candidate source: `/home/yeager/.cache/scooter-pitch-coherent/`, including `probe-final.log`, import and regression logs. No engine change was made.

@@ -19853,19 +19853,43 @@ func _place_traffic(item: Dictionary) -> void:
 	var forward := pos.direction_to(next)
 	var rotation := actor.rotation
 	var previous_rotation := rotation
+	var has_scooter := item.has("scooter")
+	if has_scooter:
+		rotation.x = 0.0
 	rotation.y = atan2(-forward.x,-forward.z)
 	if rotation != previous_rotation:
 		actor.rotation = rotation
 	pos += actor.basis.x * float(item.get("yield_offset", 0.0))
 	var position := Vector3(pos.x, _surface_height(pos.x, pos.z), pos.z)
-	var has_scooter := item.has("scooter")
 	# Compare the final deck height, without first lowering a waiting rider.
 	if has_scooter:
 		position.y += Scooter.DECK_HEIGHT * actor.scale.y
 	if actor.position != position:
 		actor.position = position
-	if not has_scooter:
+	if has_scooter:
+		_fit_scooter_to_bridge(actor, item.wheels, pos)
+	else:
 		_align_model_to_bridge(actor, item.model, item.length * 1.25, item.wheels)
+
+func _fit_scooter_to_bridge(actor: Node3D, wheels: Array, pos: Vector3) -> void:
+	# Pitch the shared rider and scooter root so feet and grips follow the deck.
+	if wheels.size() != 2 or minf(absf(pos.z + 48.0), absf(pos.z)) > 5.8 \
+			or pos.x < HIGH_BRIDGE_X[0] or pos.x > HIGH_BRIDGE_X[3]:
+		return
+	var first: Node3D = wheels[0]
+	var second: Node3D = wheels[1]
+	var front: Node3D = first if actor.to_local(first.global_position).z < actor.to_local(second.global_position).z else second
+	var rear: Node3D = second if front == first else first
+	var rise := _surface_height(front.global_position.x, front.global_position.z) - _surface_height(rear.global_position.x, rear.global_position.z)
+	var span := Vector2(front.global_position.x, front.global_position.z).distance_to(Vector2(rear.global_position.x, rear.global_position.z))
+	if span < .3:
+		return
+	actor.rotation.x = atan2(rise, span)
+	var correction := 0.0
+	for wheel: Node3D in wheels:
+		var radius := float(wheel.get_meta("radius", .118 * actor.scale.y))
+		correction += _surface_height(wheel.global_position.x, wheel.global_position.z) + radius - wheel.global_position.y
+	actor.position.y += correction / 2.0
 
 # Avenue cars are advanced by the tram controller but share the road with city traffic.
 func _traffic_bounds(item: Dictionary) -> AABB:
