@@ -33,7 +33,7 @@ Choose the download for your computer. During startup, the bar below the logo fo
 
 Linux packages require glibc 2.35 or later.
 
-For local development on the Ryzen 9 9950X3D workstation, run `tools/run_local_x3d.sh` from this source checkout. It starts the pinned Godot NG build on the processor's larger L3-cache cluster. Local 120-frame drives measured lower frame times on the bakery and station routes; this command does not change installed releases or Windows performance. [Measurement details](docs/test-reviews/x3d-cache-affinity-amd-20261219.md).
+On the Ryzen 9 9950X3D Linux workstation, run `tools/run_local_x3d.sh` from the source checkout. It starts pinned Godot NG on the processor's [larger L3 cache cluster](docs/test-reviews/x3d-cache-affinity-amd-20261219.md) and uses the project's Linux render thread setting. Godot marks this mode as experimental. If graphics become unstable, run `tools/run_local_x3d.sh --render-thread safe`. The [Bakery comparison](docs/test-reviews/x3d-launcher-build2-amd-20261222.md) covers this local launcher only.
 
 The Apple Silicon package requires macOS 13 or later; the Intel package requires macOS 11 or later. Both use ad-hoc signing.
 

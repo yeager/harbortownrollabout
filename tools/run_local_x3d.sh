@@ -27,4 +27,4 @@ PY
 )"
 
 printf 'Running pinned Godot NG on L3 CPU set %s\n' "$cpu_set" >&2
-exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --rendering-method gl_compatibility --render-thread safe "$@"
+exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --rendering-method gl_compatibility "$@"
