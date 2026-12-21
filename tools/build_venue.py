@@ -10,6 +10,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from bob_assembly import import_assembly, save_assembly
 from build_vehicles import material
 
+# Keep the pendant topology before the next Bob import clears the scene.
+pendant = import_assembly("venue_pendant.bob","Shade",2,{})
+points = [v.co.copy() for v in pendant.data.vertices]
+faces = [(tuple(f.vertices), f.material_index) for f in pendant.data.polygons]
+assert {index for _,index in faces} == {0,1}
+
 chair = import_assembly("venue_chair.bob","Seat",5,{})
 chair.name = "Hydraulic styling chair"
 chair.data.materials.clear()
@@ -178,9 +184,16 @@ for x in [-2.2,.46]:
         q = x-.56+j*.092
         bar((q,.083,1.13),(q,.083,1.32),.036,[sage,gold,linen][j])
         bar((q,.083,1.31),(q,.083,1.355),.021,ink)
-for x in [-2.49,-.23,1.99]:
-    bar((x,-1.15,5.36),(x,-1.15,3.54),.013,ink)
-    ball(x,-1.15,3.52,.146,.146,.146,lamp)
+for x in [-2.10,-.62,2.25]:
+    bar((x,-1.15,5.36),(x,-1.15,3.72),.013,ink)
+    # Reuse the station finishes so the fittings add no new surfaces.
+    verts = [bm.verts.new(p + Vector((x,-1.15,3.52))) for p in points]
+    for indices, metal in faces:
+        face = bm.faces.new([verts[i] for i in indices])
+        mat = gold if metal else lamp
+        if mat not in finishes:
+            finishes.append(mat)
+        face.material_index = finishes.index(mat)
     bar((x,-.26,2.935),(x,-.26,2.871),.194,lamp,n=16)
 box(2.44,-.91,.854,1.73,.655,1.025,wood)
 box(2.44,-.91,1.38,1.8,.72,.061,linen)
