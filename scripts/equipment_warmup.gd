@@ -1,7 +1,8 @@
 extends SubViewport
 
-# Render once under the splash. The instanced shader depends on the sun's
-# cascade mode, even for this small offscreen sample.
+# Render offscreen under the splash. Some views need a second draw callback
+# after initialization to compile their sampled shaders. The instanced shader
+# depends on the sun's cascade mode, even for this small sample.
 static func schedule(parent: Node, game: Node) -> void:
 	if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		return
@@ -77,21 +78,39 @@ static func schedule(parent: Node, game: Node) -> void:
 					yard.add_child(sample)
 		yard.sample_crosswalk(street)
 		yard.sample_quay(street)
+		var buoy := game.find_child("Mooring buoy", true, false) as MeshInstance3D
+		if buoy and buoy.material_override:
+			yard.sample_material(buoy.material_override, Vector3(-0.45, 0, -2.35))
+			yard.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
+			street.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
+		var drain_finish: ShaderMaterial
+		if game.work_vehicle_yard:
+			drain_finish = game.work_vehicle_yard.drain_iron_finish
+		if drain_finish:
+			yard.sample_material(drain_finish, Vector3(0.45, 0, -2.35))
+			yard.sample_material(drain_finish, Vector3(1.25, 0.24, -2.65))
+			street.sample_material(drain_finish, Vector3(1.25, 0.24, -2.65))
 		yard.sample_bakery(street, game.water_finish)
 		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
 		for x in [-1.25, 1.25]:
 			yard.sample_finish(van, "Headlight projector optic*", Vector3(x, -0.5, -3))
 			yard.sample_finish(van, "Rear door reflective panel*", Vector3(x, 0.5, -3))
+		yard.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		parent.add_child(yard)
-		RenderingServer.frame_post_draw.connect(yard.queue_free, CONNECT_ONE_SHOT)
+		var defer_release := func() -> void:
+			RenderingServer.frame_post_draw.connect(yard.queue_free, CONNECT_ONE_SHOT)
+		RenderingServer.frame_post_draw.connect(defer_release, CONNECT_ONE_SHOT)
 	# At dusk the facade and reflector also need spot-only and unlit surroundings.
 	for x in [-1.25, 1.25]:
 		street.sample_shader(preload("res://environment/library_brick.gdshader"), Vector3(x, -0.65, -3))
 		street.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(x, 0, -3))
 		street.sample_shader(preload("res://environment/scooter_side_reflector.gdshader"), Vector3(x, 0.65, -3))
+	street.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	parent.add_child(street)
-	RenderingServer.frame_post_draw.connect(street.queue_free, CONNECT_ONE_SHOT)
+	var defer_street_release := func() -> void:
+		RenderingServer.frame_post_draw.connect(street.queue_free, CONNECT_ONE_SHOT)
+	RenderingServer.frame_post_draw.connect(defer_street_release, CONNECT_ONE_SHOT)
 	parent.add_child(view)
 	RenderingServer.frame_post_draw.connect(view.queue_free, CONNECT_ONE_SHOT)
 

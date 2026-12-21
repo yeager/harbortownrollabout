@@ -156,7 +156,7 @@ func _check() -> void:
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
 	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
-		var mask := 15 if file == "workboat_tread_plate" else 3
+		var mask := 15 if file in ["workboat_tread_plate", "mooring_buoy_shell"] else 3
 		if quay_views.get(file + ".gdshader", 0) != mask:
 			print("Unexpected light combinations for ", file, ": ", quay_views.get(file + ".gdshader"))
 			passed = false
@@ -171,7 +171,7 @@ func _check() -> void:
 	print("Approach samples ", approach)
 	passed = passed and approach.size() == 11 and approach.has("alpha batch")
 	var expected := {
-		"drain_cast_iron.gdshader": 2,
+		"drain_cast_iron.gdshader": 5,
 		"e33_headlamp_glass.gdshader": 2,
 		"stroller_basket.gdshader": 2,
 		"library_brick.gdshader": 4,
