@@ -1,0 +1,18 @@
+# GLES3 material texture-bind cost gate — AMD Linux, 2026-12-20
+
+A clean `git archive` of exact game main `02b4e95be9b4404b2abfbc83b72e99da6b6da06b` at `~/.cache/godot-material-bind-cost-current-game` was run with an isolated clone of pinned Godot NG source `a1e61e917` at `~/.cache/godot-material-bind-cost-a1`. The clone's previously inherited diagnostics were restored to pinned source; the only tracked engine diff is timer/counter instrumentation in `drivers/gles3/storage/material_storage.cpp`. The resulting local editor SHA-256 is `52299bc98600ca6c750705672f3340bcb8ca3f6bd9b688224cc0320687e3e817`. Neither active game nor active engine was edited.
+
+The diagnostic times `bind_uniforms_generic` wall duration and each `glBindTexture` call using `std::chrono::steady_clock`, counting calls by its five owners: canvas, sky, scene, particle and texture blit. It prints one aggregate on each drawn-frame change. It does not skip or alter a GL bind. These high-frequency clocks and per-frame logging add overhead, so measured times are diagnostic bounds, not a clean FPS comparison or an exact cost of a possible state cache.
+
+The exact-main 180-frame Station drive used X11/OpenGL Compatibility, safe render thread, fixed 60 Hz simulation, dry night, Performance preset, 130 m view, 75% 3D scale, 24 m sun shadows, no adaptive graphics/radio, CPU affinity `0-7,16-23`, and fresh absolute XDG data/config/cache paths. The isolated profile was seeded with existing Mesa shader files. The route exited 0, retained focus 180/180, and had 8,598.5 median draws. Route markers bracket drawn frames 49–230; 180 timed bind aggregates were recovered. Median frame time was 15.7325 ms, game update 2.954 ms, render setup CPU 5.9345 ms, render-server span 10.9835 ms, root viewport CPU/GPU timers 4.9905/6.264 ms. These timers overlap and cannot be summed. Host CPU PSI avg10 remained 0.00.
+
+| Owner | Median calls/frame | Median texture binds/frame | Median generic wall time | Median timed bind calls |
+| --- | ---: | ---: | ---: | ---: |
+| Scene | 1,771.5 | 6,164.5 | 0.4073 ms | 0.1540 ms |
+| Sky | 2 | 4 | 0.0003 ms | 0.0001 ms |
+| Canvas, particle, blit | 0 | 0 | 0 | 0 |
+| All owners | 1,773.5 | 6,168.5 | 0.4076 ms | 0.1541 ms |
+
+The all-owner timed bind p95 was about 0.214 ms/frame. Startup's 47 logged frames accumulated 26.20 ms of generic wall time, median 0.524 ms/frame and maximum 1.126 ms; the steady route is not primarily startup work. A prior older-game diagnostic found 91.16% of material binds already equal, but its per-bind `glGetIntegerv` shortcut was slower. A tracked-state cache was not previously prototyped; this exact-main cost gate shows that even eliminating every generic texture bind cannot credibly save 1 ms/frame on this route. **Stop this lead; do not build a cache or change the engine pin.** This Linux result does not establish Windows performance.
+
+Artifacts: `~/.cache/godot-material-bind-cost-a1/{drivers/gles3/storage/material_storage.cpp,bind-build.log,bin/godot.linuxbsd.editor.x86_64}` and `~/.cache/godot-material-bind-cost-run/{import.log,run.log,frames.csv,route/}`. The cache-only route fixture adds two drawn-frame marker prints. Build command: `scons platform=linuxbsd target=editor optimize=speed_trace lto=none accesskit=no -j16`. The graphical route used that binary with `--rendering-method gl_compatibility --render-thread safe --fixed-fps 60 --script res://tools/station_frame_times.gd -- --dry-night --frames=180 --performance-settings --view-130 --scale-3d-75 --short-sun-shadows --no-adaptive-graphics --no-radio --render-times --engine-times --csv=<absolute path>`.
