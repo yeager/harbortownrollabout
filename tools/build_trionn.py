@@ -61,7 +61,10 @@ def combine_body():
     """Import the Bob pressings at chassis coordinates and mirror the side parts."""
     from build_camping_models import unwrap_body
 
+    dividers = {"Outer_crop_divider": red, "Crop_divider_green_crown": green,
+                "Crop_divider_pale_nose": ivory}
     finishes = {
+        **dividers, "Feeder_housing": green,
         "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": ivory,
         "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
         "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
@@ -83,11 +86,18 @@ def combine_body():
         obj.parent = root
         obj.data.materials.append(finishes[name])
         obj.name = name.replace("_", " ")
-        if name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
+        if name in dividers or name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
             bpy.context.view_layer.objects.active = obj
             mirror = obj.modifiers.new("Paired sides", "MIRROR")
             bpy.ops.object.modifier_apply(modifier=mirror.name)
+        if name in {"Outer_crop_divider", "Crop_divider_green_crown"}:
+            rim = obj.modifiers.new("Pressed divider edges", "BEVEL")
+            rim.width = .012 if name == "Outer_crop_divider" else .006
+            rim.segments = 2
+            rim.angle_limit = math.radians(35)
+            bpy.ops.object.modifier_apply(modifier=rim.name)
         unwrap_body(obj)
+    return [parts[key] for key in dividers]
 
 
 def cooling_screen():
@@ -179,7 +189,7 @@ def operator_cab():
         pedal.rotation_euler.x = -.25
 
 
-combine_body()
+divider_parts = combine_body()
 wheels = wheel_pressings()
 # Tie the reduced-width frame to both hub centres, behind the tire sidewalls.
 for y, height in ((-1.11, .885), (1.99, .615)):
@@ -232,7 +242,6 @@ for y in (-.70, 1.54):
     for x in (-1.25, 0, 1.25):
         box("Grain tank guard cross post",(x,y,3.94),(.044,.044,.46),guard,0)
     box("Grain tank guard cross rail",(0,y,4.16),(2.84,.049,.047),guard,0)
-box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
 operator_cab()
 for side in (-1,1):
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
@@ -313,12 +322,8 @@ header.parent=root
 box("Header backboard",(0,-2.94,.97),(5.70,.22,.84),red,.082,header)
 box("Header cutting deck",(0,-3.39,.51),(5.69,1.15,.12),red,.038,header)
 axle("Crop feed auger",(0,-3.32,.725),.149,5.46,v.METAL,header)
-for side in (-1,1):
-    panel=box("Outer crop divider",(side*2.88,-3.62,.55),(.19,1.69,.34),red,.071,header)
-    panel.rotation_euler.x=.12
-    # Pale leading cap and green upper strip give the cutterbar a readable end profile.
-    box("Crop divider pale nose",(side*2.88,-4.28,.75),(.205,.43,.13),ivory,.026,header)
-    box("Crop divider green crown",(side*2.88,-3.81,.765),(.217,.91,.058),green,.018,header)
+for part in divider_parts:
+    part.parent = header
 reel=bpy.data.objects.new("Reel rotation pivot",None)
 bpy.context.collection.objects.link(reel)
 reel.parent=header

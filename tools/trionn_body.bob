@@ -33,3 +33,10 @@ Cab_floor = loft([(2.055,footwell(1.085,-2.37)),(2.16,footwell(1.095,-2.529)),(2
 Cab_front_lower_sill = loft([(2.19,glassband(1.093,-2.52,.055)),(2.214,glassband(1.093,-2.52,.055)),(2.25,glassband(1.082,-2.493,.046))],segs=26,align=false)
 Cab_upper_windscreen_header = loft([(3.485,surround(1.105,-2.622)),(3.534,surround(1.122,-2.636)),(3.61,surround(1.117,-2.541))],segs=13,align=false)
 Glazing_pillar = loft([(2.195,[(x+1.032,y) for (x,y) in deck(.047,-2.349,-2.242,.015)]),(3.54,[(x+1.055,y) for (x,y) in deck(.047,-2.486,-2.379,.015)])],segs=8,align=false)
+# The inclined intake widens where it meets the header backboard.
+Feeder_housing = loft([(.626,deck(.795,-2.945,-2.71,.072)),(.966,deck(.777,-2.969,-1.69,.105)),(1.206,deck(.755,-2.951,-1.44,.115)),(1.592,deck(.633,-2.271,-1.395,.108)),(1.64,deck(.546,-2.118,-1.415,.093))],segs=8,align=false)
+# Taper the crop shoes down to the sickle. Retain the former end envelope.
+def shoe(p,a,b) = extrude2d(p,a,b) | rot(90,0,90)
+Outer_crop_divider = shoe([(-4.326,.371),(-4.16,.311),(-3.39,.328),(-2.87,.454),(-2.79,.596),(-2.79,1.187),(-2.928,1.245),(-3.204,.986),(-3.485,.788),(-3.95,.591),(-4.306,.452)],2.781,2.973)
+Crop_divider_green_crown = shoe([(-4.234,.458),(-3.939,.54),(-3.468,.733),(-3.173,.931),(-2.897,1.194),(-2.997,1.202),(-3.262,.998),(-3.519,.825),(-3.961,.657),(-4.267,.522)],2.774,2.982)
+Crop_divider_pale_nose = skin([(-4.49,.332),(-4.43,.31),(-4.223,.342),(-4.073,.416),(-3.931,.627),(-3.991,.654),(-4.283,.523),(-4.475,.393)],2.766,2.99,.016)
