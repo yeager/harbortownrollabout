@@ -21,6 +21,8 @@ func run() -> void:
 	var shell := lot.find_child("Venue facade", true, false) as MeshInstance3D
 	var sign := lot.find_child("VENUE vertical sign", true, false) as MeshInstance3D
 	assert(sign.get_aabb().size.y > 4 * sign.get_aabb().size.x and sign.get_aabb().position.z > 2.5)
+	var timber := shell.mesh.surface_get_material(surface(shell, "Venue timber")) as StandardMaterial3D
+	assert(timber.albedo_texture != null and timber.albedo_texture.get_width() > 0)
 	var glass := surface(shell, "Clear facade")
 	var pane := shell.mesh.surface_get_material(glass) as StandardMaterial3D
 	assert(pane.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and pane.albedo_color.a < .25)

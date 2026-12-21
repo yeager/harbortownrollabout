@@ -97,6 +97,46 @@ def finish(name):
     return obj
 
 
+def clad_facade(mesh):
+    # Reuse the oak surface. The last eight rows preserve plain oak on furniture,
+    # decking and soffits. The other 248 rows span 31 courses at 180 mm.
+    image = bpy.data.images.new("Venue timber", width=256, height=256, alpha=False)
+    pixels = []
+    for y in range(256):
+        board, row = divmod(y, 8)
+        shade = (0, 5, -4, 3, -2, 8, 1)[board % 7]
+        for x in range(256):
+            wave = 2*pi*x/256
+            grain = 3*sin(7*y + 2*sin(2*wave + board)) + 2*sin(17*y + 5*wave)
+            value = (60 + shade + grain) * (.39, 1.21, 1, 1, 1, 1, .95, .83)[row]
+            rgb = (94, 66, 48) if y >= 248 else (value, .82*value, .70*value)
+            pixels.extend([*(v/255 for v in rgb), 1])
+    image.pixels[:] = pixels
+    image.pack()
+    timber = wood.copy()
+    timber.name = "Venue timber"
+    tree = timber.node_tree
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.location = (-550, 250)
+    tex.image = image
+    tree.links.new(tex.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+    slot = mesh.materials.find(wood.name)
+    mesh.materials[slot] = timber
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        if face.material_index != slot:
+            continue
+        x, y, z = face.center
+        if abs(face.normal.z) > .5 or (abs(x) < 3.7 and abs(y) < 2.25):
+            for i in face.loop_indices:
+                uv[i].uv.y = (250 + 4*uv[i].uv.y)/256
+            continue
+        for i in face.loop_indices:
+            p = mesh.vertices[mesh.loops[i].vertex_index].co
+            along = p.y if abs(face.normal.x) > .5 else p.x
+            uv[i].uv = (.5 + along/8.4, (p.z - .29)/(.18*32))
+
+
 # Architectural datum: eight by five metres. Negative Y faces the street.
 begin()
 box(0,0,.18,8,5,.36,linen)
@@ -151,6 +191,7 @@ bar((-5.71,-2.36,1.31),(-5.71,1.12,3.98),.035,ink)
 box(-5.71,2.28,3.52,.05,.05,.902,ink)
 bar((-5.71,1.095,3.962),(-5.71,2.29,3.962),.035,ink)
 shell = finish("Venue facade")
+clad_facade(shell.data)
 
 begin()
 box(-3.74,-2.572,3.831,.65,.108,2.96,linen)
