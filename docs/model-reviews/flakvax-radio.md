@@ -1,0 +1,9 @@
+# Volva Flakväx 6×2 center-console radio
+
+The driver view previously showed one blank blue rectangle beside the instruments. The radio now has a dark fascia, a smaller display, two dials, and five decorative preset buttons. Compare the [previous view](../verification/flakvax-radio-before.png) with the [updated view](../verification/flakvax-radio-after.png).
+
+A [Kleyn Trucks Scania P420 cab photograph](https://d2e5b8shawuel2.cloudfront.net/vehicle/267030/hda/original.jpg) informed the console position. A [Scania radio listing](https://allegrolokalnie.pl/oferta/radio-orginal-scania-r) informed the dark fascia, dials, and preset layout. This is an original game design; no exact variant match is claimed.
+
+Astra 6.3 was selected as the modeling agent. The [Bob 0.1.5 prototype](../../tools/container_radio.bob) uses metres and local positive Z toward the driver. Its five part groups were closed without open or non-manifold edges. Vehicle 63 is generated directly in Godot, so the final model uses the same dimensions through existing mesh helpers and needs no Blender or GLB file. The display adds 12 triangles, the two dials add 96 each, and the five buttons add 12 each: 264 triangles before LOD. The existing fascia retains 156 triangles. The new parts overlap the fascia by 1.5–2 mm; the Godot check found no degenerate triangles.
+
+In an isolated archive of `7ace6fc7`, pinned Godot NG `26443087b` passed `container_fixed_parts`, `container_jobs`, `container_walking`, `container_clearance`, and `container_route`. AMD X11/OpenGL review used the driver camera in `tests/container_review.gd` at 1664 × 800 for the comparison and also reviewed the full 1280 × 800 capture set. Axel retained 108 mm of head clearance and Alma 147 mm. Driving, exit, loading, and delivery worked. No FPS change was measured; the overall vehicle quality rating remains provisional at 60/100.

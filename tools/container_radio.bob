@@ -1,0 +1,8 @@
+# Flakvax 6x2 radio prototype in metres, origin at fascia centre, +Z toward driver.
+face = box(.27,.075,.017) | bevel(vertical,.007,1)
+screen = box(.135,.030,.006,at=(0,.011,.010))
+def dial(x) = cyl(.021,.017,segs=24) | move(x,0,.015)
+left = dial(-.101)
+right = dial(.101)
+def key(x) = box(.023,.011,.008,at=(x,-.018,.011))
+presets = key(-.054) + key(-.027) + key(0) + key(.027) + key(.054)

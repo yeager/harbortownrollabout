@@ -367,8 +367,15 @@ func build_container_truck(parent: Node3D) -> void:
 		Vector3(.05, 1.45, -3.94), FRAME)
 	_round_lift_panel(console, .037)
 	console.rotation.x = -.20
-	var fascia := _box(console, "Radio face", Vector3(.27, .075, .017), Vector3(0, .051, .082), GLASS)
+	var fascia := _box(console, "Radio face", Vector3(.27, .075, .017), Vector3(0, .051, .082), Color("#1b2328"))
 	_round_lift_panel(fascia, .007)
+	_box(fascia, "Radio display", Vector3(.135, .030, .006), Vector3(0, .011, .010), GLASS)
+	for side in [-1, 1]:
+		_cylinder(fascia, "Radio dial %s" % side, .021, .017,
+			Vector3(side * .101, 0, .015), Color("#6a7479"), Vector3.BACK)
+	for index in 5:
+		_box(fascia, "Radio preset %s" % index, Vector3(.023, .011, .008),
+			Vector3((index - 2) * .027, -.018, .011), Color("#42484d"))
 	for i in 4:
 		_box(console, "Switch rocker", Vector3(.034, .032, .022),
 			Vector3(-.087 + i * .058, -.054, .083), TIRE)
