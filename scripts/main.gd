@@ -1951,6 +1951,7 @@ func _set_performance_log_status(label: Label, state: String, frame_count := 0, 
 		"saved": label.text = tr("Saved %d gameplay frames: %s") % [frame_count, path]
 		"empty": label.text = tr("No gameplay frames recorded. Start driving and try again. File: %s") % path
 		"failed": label.text = tr("Could not save performance log: %s") % detail
+		"folder_failed": label.text = tr("Could not open log folder. Path: %s") % path
 		_: label.text = tr("Log will be saved here: %s") % path
 	label.tooltip_text = path
 	label.accessibility_description = label.text
@@ -35862,6 +35863,10 @@ func _refresh_settings_language() -> void:
 	var capture_button := settings.find_child("RecordPerformanceLog", true, false) as Button
 	if capture_button:
 		capture_button.text = tr("Record 30-second performance log")
+	var log_folder_button := settings.find_child("OpenPerformanceLogFolder", true, false) as Button
+	if log_folder_button:
+		log_folder_button.text = tr("Open log folder")
+		log_folder_button.accessibility_description = log_folder_button.text
 	var capture_path := settings.find_child("PerformanceLogPath", true, false) as Label
 	if capture_path:
 		_set_performance_log_status(capture_path, str(capture_path.get_meta("capture_state", "ready")),
@@ -36012,6 +36017,18 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		_start_performance_capture()
 	)
 	page.add_child(capture_button)
+	var open_log_folder := Button.new()
+	open_log_folder.name = "OpenPerformanceLogFolder"
+	open_log_folder.text = "Open log folder"
+	open_log_folder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	open_log_folder.tooltip_text = ProjectSettings.globalize_path("user://")
+	open_log_folder.accessibility_description = tr("Open log folder")
+	open_log_folder.pressed.connect(func():
+		var folder := ProjectSettings.globalize_path("user://")
+		if OS.shell_show_in_file_manager(folder, true) != OK:
+			_set_performance_log_status(capture_path, "folder_failed")
+	)
+	page.add_child(open_log_folder)
 	page.add_child(capture_path)
 	_set_performance_log_status(capture_path, "recording" if capture_button.disabled else "ready")
 	var reset := Button.new()

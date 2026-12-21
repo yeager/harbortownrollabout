@@ -3476,3 +3476,11 @@ msgstr "Aucune image de jeu enregistrée. Conduisez et réessayez. Fichier : %s"
 #: scripts/main.gd
 msgid "Could not save performance log: %s"
 msgstr "Impossible d’enregistrer le journal de performance : %s"
+
+#: scripts/main.gd
+msgid "Open log folder"
+msgstr "Ouvrir le dossier du journal"
+
+#: scripts/main.gd
+msgid "Could not open log folder. Path: %s"
+msgstr "Impossible d'ouvrir le dossier du journal. Chemin : %s"

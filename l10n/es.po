@@ -3468,3 +3468,11 @@ msgstr "No se grabaron fotogramas de juego. Conduce e inténtalo de nuevo. Archi
 #: scripts/main.gd
 msgid "Could not save performance log: %s"
 msgstr "No se pudo guardar el registro de rendimiento: %s"
+
+#: scripts/main.gd
+msgid "Open log folder"
+msgstr "Abrir carpeta del registro"
+
+#: scripts/main.gd
+msgid "Could not open log folder. Path: %s"
+msgstr "No se pudo abrir la carpeta del registro. Ruta: %s"

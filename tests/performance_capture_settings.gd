@@ -16,6 +16,9 @@ func run() -> void:
 	var path := game.find_child("PerformanceLogPath", true, false) as Label
 	assert(button != null and path != null and not button.disabled)
 	assert(button.text == game.tr("Record 30-second performance log"))
+	var folder_button := game.find_child("OpenPerformanceLogFolder", true, false) as Button
+	assert(folder_button != null and not folder_button.disabled)
+	assert(folder_button.tooltip_text == ProjectSettings.globalize_path("user://"))
 	button.pressed.emit()
 	assert(button.disabled and is_instance_valid(game.performance_capture))
 	var output_path := ProjectSettings.globalize_path(game.performance_capture.OUTPUT_PATH)
