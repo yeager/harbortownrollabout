@@ -215,6 +215,21 @@ func verify() -> void:
 		var glass := hospital.get_node("Locked entrance glazing %d" % column) as MeshInstance3D
 		assert(entry_bounds.has_point(glass.global_position))
 		assert(absf(entry.global_position.z - glass.global_position.z) < .001)
+	var film := hospital.get_node("Hospital glass markings") as MultiMeshInstance3D
+	assert(film.multimesh.instance_count == 4 and film.multimesh.mesh.get_surface_count() == 1)
+	assert(film.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var film_bounds := film.multimesh.mesh.get_aabb()
+	assert(film_bounds.size.x < 1.12 and film_bounds.size.x > 1.07, "Keep dots inside the door seals")
+	# The dummy rendering server returns identity for every instance transform.
+	if DisplayServer.get_name() != "headless":
+		for column in 4:
+			var pane := hospital.get_node("Locked entrance glazing %d" % column) as MeshInstance3D
+			var face := pane.global_transform * pane.get_aabb()
+			var pose := film.global_transform * film.multimesh.get_instance_transform(column)
+			var pattern := pose * film_bounds
+			assert(absf(pattern.get_center().x - face.get_center().x) < .001)
+			assert(absf(pattern.position.z - face.end.z - .001) < .0002, "Seat film on street side")
+			assert(pattern.position.y > .84 and pattern.end.y < 1.71, "Clear the lower handle mounts")
 	var vestibule := hospital.get_node("Vestibule entrance mat") as Node3D
 	var bench := hospital.find_child("Vestibule waiting bench", true, false) as MeshInstance3D
 	var floor_mesh := hospital.get_node("Vestibule floor") as MeshInstance3D

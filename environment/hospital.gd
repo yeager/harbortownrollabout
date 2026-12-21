@@ -255,7 +255,7 @@ func _box_batch(label: String, size: Vector3, offset: Vector3, finish: Material,
 	geometry.material = finish
 	_mesh_batch(label, geometry, offset, poses)
 
-func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Transform3D]) -> void:
+func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Transform3D]) -> MultiMeshInstance3D:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = geometry
@@ -266,6 +266,7 @@ func _mesh_batch(label: String, geometry: Mesh, offset: Vector3, poses: Array[Tr
 	instances.name = label
 	instances.multimesh = batch
 	add_child(instances)
+	return instances
 
 func _build_closed_entrance(world: Node3D) -> void:
 	var facade_x := ENTRANCE_X
@@ -335,14 +336,22 @@ func _build_closed_entrance(world: Node3D) -> void:
 			Vector3(facade_x+(upright-2)*1.42,1.317,.198),METAL,false,self)
 	var glass: StandardMaterial3D = world._material(Color(.31,.53,.58,.28),.19)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var markings: Array[Transform3D] = []
 	for column in 4:
 		var pane: MeshInstance3D = world._make_box("Locked entrance glazing %d" % column, Vector3(1.326, 2.47, .018),
 			Vector3(facade_x + (column - 1.5) * 1.42, 1.28, .27), GLASS, false, self)
+		markings.append(Transform3D(Basis.IDENTITY, Vector3(pane.position.x, 1.59, pane.get_aabb().end.z + pane.position.z)))
 		pane.material_override = glass
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if column == 0 or column == 3:
 			world._make_box("Entrance midrail", Vector3(1.35, .065, .035),
 				pane.position + Vector3(0, -.18, .038), METAL, false, self)
+	var film := preload("res://environment/hospital_film.glb").instantiate()
+	var pattern := film.find_child("Entrance glass markings", true, false) as MeshInstance3D
+	var dots := _mesh_batch("Hospital glass markings", pattern.mesh, Vector3.ZERO, markings)
+	film.free()
+	dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dots.visibility_range_end = 28.0
 	var entry := preload("res://environment/hospital_entry.glb").instantiate() as Node3D
 	entry.position = Vector3(facade_x, .049, .27)
 	add_child(entry)

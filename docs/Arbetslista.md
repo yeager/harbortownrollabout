@@ -1767,6 +1767,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
   - Atlasgården fick avfasade balkonger, genombrutna räcken och glasade pardörrar över gatuporten. Två hus granskades i dagsljus, mörker och regn. [Underlag](model-reviews/atlas-balcony.md).
   - Sjöstadshusens landsida fick fasetterade burspråk och ett ribbat mittparti i gatuplanet. Fönstrens anslutning kontrollerades på tre till sex våningar och Strandgatan 3 granskades i dagsljus, mörker och regn. [Underlag](model-reviews/sjostad-bay.md).
 - [ ] Sjukhusets vårdbyggnad, huvudentré och planteringar
+  - [x] Huvudentréns fyra glasrutor fick två rader kontrastmarkeringar med utskurna kors i Bob och Blender. Samma modell används på alla fyra rutorna. Dagsljus, mörker och patientöverlämning kontrollerades i Godot NG. [Underlag](model-reviews/hospital-film.md).
   - De glasade pardörrarna fick egna ramar, gummilister, sparkplåtar, gångjärn och fyra glasfästen för draghandtagen i Bob. Tröskel, överstycke och glasplacering kontrollerades i Godot. Vårdbyggnaden förblir stängd. [Underlag](model-reviews/hospital-entry-20261220.md).
 - [ ] Sjukhusets ambulansintag och takplatta
   - [x] Model four shared clipped intake ceiling fixtures with Bob and Blender source, guided by Halco LVPT. Pinned Godot NG hospital handoff and AMD day/night graphical checks passed, including shutter clearance and ceiling contact. Frame cost and Windows rendering remain unmeasured. [Evidence](model-reviews/intake-light.md).
