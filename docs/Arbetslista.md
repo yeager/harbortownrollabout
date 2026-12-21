@@ -2568,3 +2568,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 
 - [x] Reshape the Trionn 530 body, grain hopper, grille and wheel guards in Bob and Blender. The [side, rear, harvest and unloading comparisons](model-reviews/trionn-body-profile-20261221.md) show the sloped panels and exposed rear axle. Pinned Godot NG verified unchanged bounds at five auger angles and passed boarding, harvest, delivery, resume and profile checks.
+
+- [x] Capture a pinned Godot NG OpenGL construction frame with portable RenderDoc 1.47 on AMD Linux. The 136 MB capture has a valid thumbnail, but bounded replay did not yield GPU actions or counters; instrumented frame times are invalid. No GPU-pass optimization follows from it. [Evidence](test-reviews/renderdoc-open-gl-capture-limitation-20261221.md).
