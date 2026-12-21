@@ -22,3 +22,14 @@ Rear_arch = extrude2d(arch(1.99,.615,.674),1.028,1.508) | rot(90,0,90)
 # the mirror arms. The crown rolls back into the hopper below its rim.
 Cab_visor = loft([(3.600,deck(1.116,-2.548,-.92,.095)),(3.616,deck(1.166,-2.566,-.92,.118)),(3.724,deck(1.198,-2.572,-.92,.133))],segs=8,align=false)
 Cab_roof = loft([(3.712,deck(1.21,-2.615,-.91,.158)),(3.749,deck(1.232,-2.649,-.91,.188)),(3.792,deck(1.164,-2.565,-.91,.215)),(3.853,deck(.966,-2.315,-.93,.243)),(3.868,deck(.776,-2.132,-.96,.233))],segs=8,align=false)
+# The screen bows forward between raked A-pillars. The same stations
+# carry the green lower apron, glazing rebate and dark lintel.
+def bow(w,y) = [(-w,y+.245),(-w+.035,y+.161),(-w+.14,y+.085),(-w+.35,y+.035),(-w+.65,y+.009),(0,y),(w-.65,y+.009),(w-.35,y+.035),(w-.14,y+.085),(w-.035,y+.161),(w,y+.245)]
+def surround(w,y) = bow(w,y) + [(w,-1.717),(-w,-1.717)]
+def glassband(w,y,t) = [(-w,-1.73)] + bow(w,y) + [(w,-1.73),(w-t,-1.73)] + [(-x,b) for (x,b) in bow(w-t,y+t)] + [(-w+t,-1.73)]
+Cab_panoramic_front_pane = loft([(2.218,glassband(1.067,-2.478,.018)),(3.52,glassband(1.09,-2.612,.018))],segs=26,align=false)
+def footwell(w,y) = bow(w,y) + [(w,-.98),(-w,-.98)]
+Cab_floor = loft([(2.055,footwell(1.085,-2.37)),(2.16,footwell(1.095,-2.529)),(2.199,footwell(1.105,-2.544))],segs=13,align=false)
+Cab_front_lower_sill = loft([(2.19,glassband(1.093,-2.52,.055)),(2.214,glassband(1.093,-2.52,.055)),(2.25,glassband(1.082,-2.493,.046))],segs=26,align=false)
+Cab_upper_windscreen_header = loft([(3.485,surround(1.105,-2.622)),(3.534,surround(1.122,-2.636)),(3.61,surround(1.117,-2.541))],segs=13,align=false)
+Glazing_pillar = loft([(2.195,[(x+1.032,y) for (x,y) in deck(.047,-2.349,-2.242,.015)]),(3.54,[(x+1.055,y) for (x,y) in deck(.047,-2.486,-2.379,.015)])],segs=8,align=false)

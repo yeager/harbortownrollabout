@@ -66,6 +66,9 @@ def combine_body():
         "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
         "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
         "Front_arch": v.DARK, "Rear_arch": v.DARK,
+        "Cab_floor": green, "Cab_front_lower_sill": v.DARK,
+        "Cab_upper_windscreen_header": v.DARK, "Glazing_pillar": v.DARK,
+        "Cab_panoramic_front_pane": glass,
         "Cab_roof": ivory, "Cab_visor": v.DARK,
     }
     with TemporaryDirectory() as work:
@@ -80,7 +83,7 @@ def combine_body():
         obj.parent = root
         obj.data.materials.append(finishes[name])
         obj.name = name.replace("_", " ")
-        if name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch"}:
+        if name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
             bpy.context.view_layer.objects.active = obj
             mirror = obj.modifiers.new("Paired sides", "MIRROR")
             bpy.ops.object.modifier_apply(modifier=mirror.name)
@@ -126,19 +129,10 @@ def operator_cab():
 
     upholstery = v.material("Cab graphite woven upholstery",(.115,.128,.126),0,.88)
     display = v.material("Cab display soft blue",(.162,.330,.388),.04,.36)
-    box("Cab floor", (0,-1.755,2.127),(2.28,1.550,.144),v.DARK,.054)
     box("Cab rear interior bulkhead",(0,-1.704,2.882),(2.208,.055,1.462),v.DARK,.018)
-    box("Cab front lower sill",(0,-2.490,2.272),(2.153,.103,.155),v.DARK,.023)
-    box("Cab upper windscreen header",(0,-2.492,3.535),(2.151,.089,.092),v.DARK,.018)
-    box("Cab panoramic front pane",(0,-2.490,2.910),(2.058,.022,1.216),glass,.007)
     for side in (-1,1):
-        box("Cab side pane",(side*1.042,-2.100,2.893),(.022,.751,1.204),glass,.007)
-        box("Cab side window lower rail",(side*1.060,-2.100,2.253),
-            (.067,.792,.115),v.DARK,.014)
-        box("Cab side window upper rail",(side*1.060,-2.100,3.546),
-            (.067,.792,.109),v.DARK,.014)
         box("Cab rear window jamb",(side*1.055,-1.729,2.884),
-            (.074,.078,1.261),v.DARK,.018)
+            (.104,.078,1.330),v.DARK,.018)
     for x,width in ((0,.565),(-.705,.412)):
         box("Cab seat pedestal",(x,-1.951,2.317),(width*.81,.360,.255),v.DARK,.042)
         box("Cab seat cushion",(x,-1.974,2.477),(width,.398,.125),upholstery,.042)
@@ -241,7 +235,6 @@ for y in (-.70, 1.54):
 box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
 operator_cab()
 for side in (-1,1):
-    box("Glazing pillar",(side*1.04,-2.505,2.88),(.102,.075,1.45),v.DARK)
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
     box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
     box("Cab mirror glass",(side*1.36,-2.486,3.31),(.105,.012,.27),v.METAL,.006)

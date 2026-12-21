@@ -2605,3 +2605,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Split build-2 pairing CPU work in an isolated 120-frame AMD diagnostic: BVH queries 51.5% and pair-list processing 48.5% of instrumented substage time over 1.2 million pair calls. Timing overhead prevents an FPS claim; no engine change follows. [Evidence](test-reviews/build2-pair-substage-20261221.md).
 - [x] Establish a focused AMD Bakery route in headless Weston Xwayland with pinned build2: 120/120 frames at 960 × 600, matching route checksums, 21.908 ms median and 24.183 ms p95. This is a single control baseline, not an FPS improvement. [Evidence](test-reviews/headless-weston-bakery-baseline-amd-20261221.md).
+
+- [x] Bow the Trionn 530 windscreen around raked cab pillars and lower the sill. [Kornvik comparison and both driver views](model-reviews/trionn-wraparound-cab-20261221.md). Pinned Godot NG passed boarding, harvest, delivery, resume and independent profile checks on AMD.
