@@ -138,6 +138,16 @@ box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
 box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
 box("Grain tank rim",(0,.42,3.47),(2.99,2.95,.49),green,.085)
 box("Grain tank opening",(0,.42,3.719),(2.72,2.58,.11),v.DARK,.06)
+# A low guard around the open grain tank reads clearly from the cab and rear.
+guard = v.material("Grain tank guard steel",(.19,.22,.20),.38,.50)
+for side in (-1, 1):
+    for y in (-.70, .42, 1.54):
+        box("Grain tank guard post",(side*1.41,y,3.94),(.044,.044,.46),guard,0)
+    box("Grain tank guard side rail",(side*1.41,.42,4.16),(.049,2.33,.047),guard,0)
+for y in (-.70, 1.54):
+    for x in (-1.25, 0, 1.25):
+        box("Grain tank guard cross post",(x,y,3.94),(.044,.044,.46),guard,0)
+    box("Grain tank guard cross rail",(0,y,4.16),(2.84,.049,.047),guard,0)
 box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
 operator_cab()
 box("Cab roof",(0,-1.70,3.71),(2.42,1.68,.22),ivory,.081)
@@ -320,7 +330,7 @@ bpy.ops.object.mode_set(mode="OBJECT")
 for side in (-1,1):
     axle("Discharge chute hinge pin",(auger_x+side*.151,2.65,3.077),.031,.034,v.METAL)
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly")):
+for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly"), ("Grain tank guard", "Grain tank guard assembly")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")

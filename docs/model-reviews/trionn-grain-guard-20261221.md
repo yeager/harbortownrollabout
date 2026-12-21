@@ -1,0 +1,7 @@
+# Trionn 530 grain-tank guard — 2026-12-21
+
+The Claas-inspired combine's open grain tank lacked a visible perimeter guard. A [CLAAS TRION 530 field reference](https://claascdn.co.uk/testimonials/369064/20211013154804_cls2607-scott-hamilton-article.pdf#page=3) and an [independent TRION 530 listing photograph](https://de.tec24.com/c-20100/m-claas/t-trion-530-mit-sw-v-680/mid-3674446.html) informed the overall upper-body silhouette. The new low steel guard is a game-scale interpretation, not a claim of exact manufacturer construction.
+
+`tools/build_trionn.py` adds side and cross rails and posts around the tank opening, grouped into one mesh to limit draw overhead. Blender 5.3.1 regenerated the editable `source_blender/trionn_530.blend` and `vehicles/trionn_530.glb`. The GLB changes from 447 meshes, 89,612 triangles and 15 materials to 448 meshes, 89,804 triangles and 16 materials. Astra 6.3 was not present as a modeling executable.
+
+An isolated exact-main archive under `~/.cache/trionn-rear-detail-next/game` imported cleanly with pinned Godot NG `a1e61e917`. A fresh-profile `tests/harvest_delivery.gd` passed boarding, forward and reverse four-wheel motion, barley harvest and Kornvik delivery. The [Godot GLES3 review image](../verification/trionn-grain-guard-20261221.png) shows the guard clear of the cab roof and header in a front three-quarter view. The rails are decorative and add no collision; full combine quality and Windows performance remain open.
