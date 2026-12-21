@@ -316,6 +316,7 @@ var speech_clip := ""
 var speech_locale := ""
 var bubble_time := 0.0
 var greeting_voice := AudioStreamPlayer.new()
+var shutting_down := false
 var paver_seat_top := Vector3.ZERO
 var wiper_pivots: Array[Node3D] = []
 var wiper_sweeps: Array[Vector4] = []
@@ -2588,6 +2589,7 @@ func _save_checkpoint() -> void:
 		_save_preferences("checkpoint")
 
 func _finish_quit(save_checkpoint := true, exit_code := 0) -> void:
+	shutting_down = true
 	if save_checkpoint:
 		_save_checkpoint()
 	var tree := get_tree()
@@ -23882,6 +23884,8 @@ func _show_speech_bubble(speaker: Node3D, phrase: String) -> void:
 	greeting.show()
 
 func _say(speaker: Node3D, phrase: String, clip: String) -> void:
+	if shutting_down:
+		return
 	speech_key = phrase
 	speech_clip = clip
 	speech_locale = TranslationServer.get_locale()
