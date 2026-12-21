@@ -488,6 +488,8 @@ func _grounds(lot: Node3D, index: int) -> void:
 				_plant(flower_heads, lot.to_global(Vector3(-5.55 + plant * .32, .23, 5.20 + row * .42)), Vector3(.24, .23, .26), Color("#57823e").lightened(.08 * row))
 	elif index == 1:
 		_garden_bench(lot, Vector3(1.68, .03, 3.1))
+	elif index == 2:
+		_garden_birdbath(lot, Vector3(-4.75, .02, 3.38))
 	elif index == 3:
 		_box(lot, "Raised herb bed", Vector3(2.1, .36, .85), Vector3(-4.8, .18, 4.6), TIMBER)
 		for i in 7:
@@ -544,6 +546,48 @@ func _garden_bench(lot: Node3D, at: Vector3) -> void:
 	for row in 3:
 		_box(lot, "Garden bench back slat", Vector3(1.60, .083, .038),
 			at + Vector3(0, .60 + .101 * row, -.218 - .012 * row), TIMBER.lightened(.04 * (row % 2)))
+
+func _garden_birdbath(lot: Node3D, at: Vector3) -> void:
+	var stone: StandardMaterial3D = world._material(Color("#a8a69e"), .92)
+	_box(lot, "Birdbath base", Vector3(.38, .11, .38), at + Vector3.UP * .055, Color("#97958d"))
+	for part in [
+		["Birdbath pedestal", .12, .17, .57, .395],
+		["Birdbath bowl", .46, .38, .11, .73],
+	]:
+		var shape := CylinderMesh.new()
+		shape.top_radius = part[1]
+		shape.bottom_radius = part[2]
+		shape.height = part[3]
+		shape.radial_segments = 12
+		var piece := MeshInstance3D.new()
+		piece.name = part[0]
+		piece.mesh = shape
+		piece.material_override = stone
+		piece.position = at + Vector3.UP * part[4]
+		lot.add_child(piece)
+	var rim := TorusMesh.new()
+	rim.inner_radius = .38
+	rim.outer_radius = .47
+	rim.ring_segments = 12
+	rim.rings = 6
+	var rim_piece := MeshInstance3D.new()
+	rim_piece.name = "Birdbath rim"
+	rim_piece.mesh = rim
+	rim_piece.material_override = stone
+	rim_piece.position = at + Vector3.UP * .80
+	lot.add_child(rim_piece)
+	var water := CylinderMesh.new()
+	water.top_radius = .38
+	water.bottom_radius = .38
+	water.height = .008
+	water.radial_segments = 12
+	var surface := MeshInstance3D.new()
+	surface.name = "Birdbath water"
+	surface.mesh = water
+	surface.material_override = world._material(Color("#596f70"), .24)
+	surface.position = at + Vector3.UP * .79
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lot.add_child(surface)
 
 func _yard_spruce(at: Vector3, index: int) -> void:
 	var tree := Node3D.new()

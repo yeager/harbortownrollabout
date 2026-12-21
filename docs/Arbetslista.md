@@ -2552,3 +2552,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Prewarm the live passenger-boat lifebuoy finish in existing splash views. A matched fresh-cache pinned AMD Linux Depot A/B/B/A moved the frame-108 first-use stall from 113–126 ms to 35–38 ms with identical route, counters, settings and final image; graphical material coverage and the 132-scenario gate passed. No steady or Windows FPS gain is claimed. [Evidence](test-reviews/depot-passenger-boat-ring-warmup-20261221.md).
 
 - [x] Attribute the remaining Depot frame-10 first-use stall to three shader keys, including live fire-engine rear lamps and food props. Material-only and exact-mesh fire-engine warmup probes did not move that key before gameplay; reject them and leave the separate near-start stall open. [Evidence](test-reviews/depot-passenger-boat-ring-warmup-20261221.md#remaining-near-start-frame-10).
+
+- [x] Add an original stone pedestal birdbath to Villa 16 using an independent garden-photo reference. Pinned Godot NG villa route and graphical placement checks passed; the bath clears the flower bed and entrance path. FPS remains unmeasured. [Review](model-reviews/villa-16-birdbath-20261221.md).
+
+- [x] Reject a Depot food-prop material prewarm: exact owner mapped, but matched pinned 30-frame A/B/B/A improved frame 10 by only about 2 ms and neither mode had a >100 ms frame. No product shader change. [Evidence](test-reviews/depot-food-prop-warmup-rejected-20261221.md).
