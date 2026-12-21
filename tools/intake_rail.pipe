@@ -1,0 +1,6 @@
+# A double-lobed wall bumper. Flat back at X=0, longitudinal axis Y, Z up.
+_profile = [(0,0),(.025,0),(.04,.004),(.051,.014),(.055,.027),(.052,.04),(.042,.05),(.038,.053),(.038,.097),(.042,.100),(.052,.110),(.055,.123),(.051,.136),(.04,.146),(.025,.15),(0,.15)]
+Bumper = extrude2d(_profile,-.55,.55) | rot(90,0,0) | mat("Rubber",color=(.026,.038,.045),roughness=.74)
+def bolt(ypos) = cyl(.014,.009,6,axis=x,at=(.041,ypos,.075)) | mat("Zinc",color=(.41,.48,.5))
+Left = bolt(-.43)
+Right = bolt(.43)

@@ -501,8 +501,9 @@ func _build_intake(world: Node3D) -> void:
 	const PORTAL_DEPTH := .30
 	const PORTAL_CENTER := 6.75
 	var wall_depth := PORTAL_CENTER - PORTAL_DEPTH * .5
+	var rail_poses: Array[Transform3D] = []
 	for side in [-1.0, 1.0]:
-		world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
+		var wall: MeshInstance3D = world._make_roadside_solid("Ambulance bay side wall", Vector3(.43, 4.15, wall_depth),
 			Vector3(side * 4.24, 2.075, wall_depth * .5), BRICK, true, self)
 		world._make_roadside_solid("Portal column", Vector3(.49, 4.13, PORTAL_DEPTH),
 			Vector3(side * 4.21, 2.065, PORTAL_CENTER), METAL, true, self)
@@ -535,8 +536,11 @@ func _build_intake(world: Node3D) -> void:
 				bolt.material_override = world._material(Color("#9ba7a7"), .34)
 				bolt.position = Vector3(guard.x + dx, .024, guard.z + dz)
 				add_child(bolt)
-		world._make_box("Wall bumper rail", Vector3(.14, .18, 6.45),
-			Vector3(side * 3.99, .77, 3.36), METAL, false, self)
+		# Five 1.10 m pads with 10 mm joints stop short of the bollard and door track.
+		var wall_face: float = wall.position.x - side * wall.get_aabb().size.x * .5
+		var inward := Basis.IDENTITY if side < 0 else Basis(Vector3.UP, PI)
+		for index in 5:
+			rail_poses.append(Transform3D(inward, Vector3(wall_face, .695, .70 + index * 1.11)))
 		var line_end := drain_z - .09
 		world._make_box("Ambulance bay lane line left" if side < 0 else "Ambulance bay lane line right", Vector3(lane_line_width, .008, line_end - stop_line_z),
 			Vector3(side * lane_line_x, -.013, (stop_line_z + line_end) * .5), Color("#e8bc43"), false, self)
@@ -546,6 +550,11 @@ func _build_intake(world: Node3D) -> void:
 			lamp.mesh = intake_mesh
 			lamp.position = Vector3(side * 2.1, 4.004, z)
 			add_child(lamp)
+	var rail_source := preload("res://environment/intake_rail.glb").instantiate()
+	var pad := rail_source.find_child("Bumper", true, false) as MeshInstance3D
+	var rails := _mesh_batch("Wall bumper rails", pad.mesh, Vector3.ZERO, rail_poses)
+	rails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rail_source.free()
 	var arrow_mesh := SurfaceTool.new()
 	arrow_mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var head := Vector3(0, -.011, apron_depth - 1.92)

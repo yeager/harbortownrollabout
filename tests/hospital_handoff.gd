@@ -188,6 +188,27 @@ func verify() -> void:
 	var roof_box := roof.global_transform * roof.get_aabb()
 	assert(absf(shutter_box.position.y - apron_bounds.end.y) < .001)
 	assert(shutter_box.end.y >= roof_box.position.y and shutter_box.end.y < roof_box.end.y)
+	var rails := hospital.get_node("Wall bumper rails") as MultiMeshInstance3D
+	var pads := rails.multimesh
+	assert(pads.instance_count == 10 and pads.mesh.get_surface_count() == 1)
+	assert(pads.mesh.get_aabb().size.is_equal_approx(Vector3(.055, .15, 1.10)))
+	for side in [-1.0, 1.0]:
+		assert(game._on_foot_clear(hospital.to_global(Vector3(side * 3.50, 0, 2.92))))
+		assert(not game._on_foot_clear(hospital.to_global(Vector3(side * 3.97, 0, 2.92))))
+	# Only a graphical renderer reports MultiMesh transforms.
+	if DisplayServer.get_name() != "headless":
+		var wall := hospital.get_node("Ambulance bay side wall") as MeshInstance3D
+		var guard := hospital.get_node("Intake column guard") as MeshInstance3D
+		var wall_face := absf((wall.transform * wall.get_aabb()).end.x)
+		var guard_start := (guard.transform * guard.get_aabb()).position.z
+		for i in pads.instance_count:
+			var pad := rails.transform * pads.get_instance_transform(i) * pads.mesh.get_aabb()
+			var back := -pad.position.x if i < 5 else pad.end.x
+			assert(absf(back - wall_face) < .001, "Seat both rows on the bay walls")
+			assert(pad.position.z > 0 and pad.end.z < guard_start - .15, "Clear the column guards")
+			if i % 5 != 0:
+				var previous := rails.transform * pads.get_instance_transform(i - 1) * pads.mesh.get_aabb()
+				assert(absf(pad.position.z - previous.end.z - .01) < .001)
 	var lights := hospital.find_children("Intake luminaire housing*", "MeshInstance3D", false, false)
 	assert(lights.size() == 4)
 	for light: MeshInstance3D in lights:
