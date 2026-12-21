@@ -1,0 +1,7 @@
+# Parked pair in truck coordinates (metres). Blade ends stay on the flat
+# section of the curved windscreen. +Y points back into the cab.
+_blade = box(.712,.019,.022,at=(0,-4.605,2.218)) | bevel(all,.005,1)
+_clip = box(.074,.029,.036,at=(0,-4.623,2.218)) | bevel(all,.006,1)
+_arm = extrude2d([(-.397,2.094),(-.302,2.097),(-.060,2.193),(.008,2.208),(.006,2.227),(-.064,2.218),(-.312,2.134),(-.397,2.136)],4.629,4.647) | rot(90,0,0)
+_pivot = cylinder(.031,.070,16) | rot(90,0,0) | move(-.389,-4.623,2.115)
+wipers = _blade | add(_clip) | add(_arm) | add(_pivot) | move(-.445,0,0) | array(2,(.89,0,0))

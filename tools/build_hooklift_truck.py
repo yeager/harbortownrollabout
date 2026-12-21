@@ -208,6 +208,33 @@ def build():
         obj.data.materials.append(finish)
         obj.parent = root
 
+    # Widen the tipper opening by 24 mm per side, keeping the outer
+    # silhouette and mirror feet fixed. The inner loop ends at x=1.055,
+    # the outer loop starts at 1.075. Match the seal and pane to that loop.
+    for name in ("Cab windscreen surround", "Windscreen bonded seal", "Wide windscreen"):
+        obj = bpy.data.objects[name]
+        obj.data = obj.data.copy()
+        inverse = obj.matrix_world.inverted()
+        for vertex in obj.data.vertices:
+            point = obj.matrix_world @ vertex.co
+            if abs(point.x) < 1.065:
+                point.x *= 1 + .024 / 1.055
+                vertex.co = inverse @ point
+
+    with tempfile.TemporaryDirectory() as work:
+        wipers = Path(work) / "wipers.glb"
+        result = subprocess.check_output([
+            "bob", "eval", "--json", "--scene", "--out", wipers, ROOT / "tools/hooklift_wipers.bob"
+        ], text=True)
+        pair = json.loads(result)["parts"]["wipers"]
+        assert pair["watertight"] and pair["components"] == 2 and pair["genus"] == 0
+        bpy.ops.import_scene.gltf(filepath=str(wipers))
+    obj = bpy.data.objects["wipers"]
+    obj.name = "Parked windscreen wipers"
+    obj.data.materials.clear()
+    obj.data.materials.append(rubber)
+    obj.parent = root
+
     # Two door assemblies share one dark finish and one glass surface.
     with tempfile.TemporaryDirectory() as work:
         mirrors = Path(work) / "mirrors.glb"

@@ -2124,6 +2124,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Återställ containerlastbilens publicerade lastmekanik och uppdrag utan att förlora den nyare GLB-lastbilen. Godot 4.8 RC 2 verifierade mekanik, förarpassning, hela körvägen efter pilar, avbruten lastning/lossning, engångsbelöning och migrering av publicerade fordonsnummer. Den nyare GLB-lastbilen klarade körning och två leveranser på den separata västra gården. Fyra spelbilder granskade. Modellens fortsatta formarbete och prestanda är separata öppna punkter.
 
+- [x] Bredda Flakväx 460:s vindruta och modellera två vilande torkare i Bob. [Bilder och siktprov](model-reviews/hooklift-windscreen.md) för Axel och Alma.
 - [ ] Förfina Volva Flakväx 6×2:s generiska hytt, grova rutstolpar, kupé, slangdragning och material mot samma verkliga fordonsvariant. Ombedömd till preliminära 60/100 efter nya spelbilder; 100/100 är inte uppnått.
   - [x] Förankra Flakväx 460:s svävande varningsramp med två genombrutna takfästen i Bob och dela upp ljuset i åtta linser. Kontrollera takkontakt, ljusstyrning, körning, frigång och leverans. [Underlag](model-reviews/hooklift-lightbar-20261220.md).
   - [x] Byt Flakväx 460:s enkla spegelhus mot tvådelade backspeglar med övre och nedre fästen i Bob. Kontrollera infästning, glas, körning, frigång och leverans. [Underlag](model-reviews/hooklift-mirrors-20261220.md).
