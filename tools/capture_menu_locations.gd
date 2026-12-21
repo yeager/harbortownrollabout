@@ -10,6 +10,8 @@ func capture() -> void:
 	for frame in 20:
 		await process_frame
 	game._start_game()
+	game.time_mode = 0
+	game._update_daylight(0.0)
 	for frame in 10:
 		await process_frame
 	game.set_process(false)
