@@ -2594,6 +2594,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Measure the proposed build-2 pairing type-mask reorder on a focused 120-frame Bakery route. Only 28,241 of 6.7 million callbacks (0.422%) had a rejecting mask; checking every callback first would avoid very few AABB tests. Reject the reorder without an engine or FPS change. [Evidence](test-reviews/build2-pair-mask-frequency-20261221.md).
 
 - [x] Shape the Trionn 530 cab roof and visor in Bob and group the six work lamps. Pinned Godot NG passed the boarded graphical review, harvesting, unloading, resume and profile checks on AMD. [Before and after](model-reviews/trionn-cab-roof-20261221.md).
+- [x] Model dished Trionn 530 rims and bolted hubs in Bob and Blender. Pinned Godot NG passed four-wheel travel, harvesting and delivery. [AMD before and after views](model-reviews/trionn-wheels-20261221.md).
 
 - [x] Reject releasing the 296 already-hidden Lotten fitting meshes after the published batch. A pinned AMD 600-frame Bakery A/B/B/A kept route, draws, primitives and endpoint pixels identical, but clearing mesh resources was slower in both adjacent pairs (−0.289/−0.146 ms paired A−B). Keep current ferry runtime; no Windows FPS claim. [Evidence](test-reviews/lotten-hidden-mesh-release-rejected-20261221.md).
 

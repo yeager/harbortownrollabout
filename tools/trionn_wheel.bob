@@ -1,0 +1,4 @@
+# Axial section in tire-radius units. Zero depth is the outer tire face.
+Rim = revolve([(0,-.035),(.565,-.035),(.59,.045),(.579,.064),(.55,.064),(.528,.024),(.44,.017),(.315,.045),(0,.045)],segs=32)
+def cap() = revolve([(0,.035),(.218,.035),(.218,.057),(.201,.067),(.123,.067),(.105,.09),(0,.09)],segs=24)
+Hub = cap() + (cyl(.024,.03,segs=6) | move(0,0,.076) | radial(8,r=.166,axis=z))

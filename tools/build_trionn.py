@@ -31,6 +31,32 @@ def axle(name, at, radius, length, material, parent=root):
     return v.cylinder(name,at,radius,length,material,vertices=40,root=parent)
 
 
+def wheel_pressings():
+    """Bake two wheel sizes and reuse each mesh across the axle."""
+    from build_camping_models import unwrap_body
+
+    with TemporaryDirectory() as work:
+        source = Path(work) / "wheel.obj"
+        subprocess.run(["bob", "eval", "--scene", "--out", source,
+                        ROOT / "tools/trionn_wheel.bob"], check=True)
+        bpy.ops.wm.obj_import(filepath=str(source), forward_axis="Y", up_axis="Z")
+    parts = {obj.name: obj for obj in bpy.context.selected_objects}
+    assert parts.keys() == {"Rim", "Hub"}
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    wheels = {}
+    for key, name, material in (("Rim", "Pressed red rim", red), ("Hub", "Steel hub", v.METAL)):
+        part = parts[key]
+        part.data.materials.append(material)
+        unwrap_body(part)
+        for radius in (.85, .58):
+            mesh = part.data.copy()
+            mesh.name = f"{name} {radius}"
+            mesh.transform(Matrix.Scale(radius, 4))
+            wheels.setdefault(radius, []).append((name, mesh))
+        bpy.data.objects.remove(part, do_unlink=True)
+    return wheels
+
+
 def combine_body():
     """Import the Bob pressings at chassis coordinates and mirror the side parts."""
     from build_camping_models import unwrap_body
@@ -160,6 +186,7 @@ def operator_cab():
 
 
 combine_body()
+wheels = wheel_pressings()
 # Tie the reduced-width frame to both hub centres, behind the tire sidewalls.
 for y, height in ((-1.11, .885), (1.99, .615)):
     v.cylinder("Chassis axle", (0, y, height), .146, 2.40, v.DARK,
@@ -242,8 +269,12 @@ for side in (-1,1):
             lug=box("Tractor tire lug",(0,(radius-.011)*math.sin(angle),(radius-.011)*math.cos(angle)),
                     (width*.96,.14,.12),v.RUBBER,.021,pivot)
             lug.rotation_euler.x=-angle
-        axle("Pressed red rim",(side*width*.49,0,0),radius*.59,.095,red,pivot)
-        axle("Steel hub",(side*(width*.49+.055),0,0),radius*.21,.071,v.METAL,pivot)
+        for name, mesh in wheels[radius]:
+            part = bpy.data.objects.new(name, mesh)
+            bpy.context.collection.objects.link(part)
+            part.parent = pivot
+            part.location.x = side * width / 2
+            part.rotation_euler.y = side * math.pi / 2
         pivot.location=(side*x,y,radius+.035)
 
 cooling_screen()
