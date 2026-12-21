@@ -53,7 +53,7 @@ func capture() -> void:
 		if index == 51: d *= 2.6
 		if index == 64: d *= 1.6
 		var offsets := [Vector3(-1, .40, -1), Vector3(1, .42, -1), Vector3(-1, .38, 1), Vector3(1, .45, 1)]
-		game.camera.global_position = pos + offsets[0].normalized() * d
+		game.camera.global_position = pos + offsets[1].normalized() * d if index == 59 else pos + offsets[0].normalized() * d
 		game.camera.fov = 52.0
 		var aim := pos + Vector3.UP * 1.4
 		if index == 51: aim += Vector3(0, 0, 5.0)
