@@ -1,0 +1,7 @@
+# Ground noise footprint culling — rejected prototype
+
+Isolated game main `20b74e07` / later `9fed0cd9` docs-only difference, pinned Godot NG build 2. The active dirty worktree was untouched. The prototype changes only `environment/ground_finish.gdshader`: it skips `noise()` calls where the existing footprint `smoothstep` already sets their final value to exactly 0.5. This targets a broad ground material without changing the intended pixel value.
+
+A first 90-frame dry-night Bakery A/B was confounded by adaptive graphics changing effective scene detail; it is excluded. The corrected A2/B2 pair used `--no-adaptive-graphics`, Performance preset, 100 m view, 960×600 X11 OpenGL Compatibility, separate render thread, fixed 60 Hz simulation and fresh XDG paths. Both ran 90/90 focused, matched world positions, draw and primitive counters, and had byte-identical endpoint PNGs. Control/candidate frame medians were 22.138/21.443 ms, but viewport GPU medians were 11.385/11.367 ms: no meaningful GPU improvement. Framewise control-minus-candidate medians were 0.851 ms for frame time and 0.080 ms for GPU time.
+
+A reverse B3/A3 pair did not meet visual/counter parity: A3 had five more endpoint draws and 1,365 more primitives, and a different endpoint PNG. It cannot confirm timing. B3 GPU median was 11.895 ms, higher than the matched controls. This shader micro-optimization has no reproducible render benefit on the tested route; no product patch is justified. Raw logs and CSVs remain in `a2`, `b2`, `b3`, `a3`.
