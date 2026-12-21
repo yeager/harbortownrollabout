@@ -1,0 +1,7 @@
+# Current mission regression spot-check — AMD Linux, 2026-12-21
+
+The 0.3.1 reconciliation review records historical failures from an older integration candidate. Its later sections document passing local checks for container jobs, tram, recovery, refuse, and Spanish layout, but those checks used earlier revisions and do not by themselves validate current `main`. This spot-check tested two of those gates on an isolated `git archive` of current game `main` commit `956cfaf1`, with locked Godot NG source `a1e61e917` (`4.8.stable.custom_build`). The active worktree was untouched.
+
+The archive was imported with `godot --headless --editor --path <archive> --import`. Each test used fresh absolute `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, and `XDG_CACHE_HOME` directories. `godot --headless --path <archive> --script res://tests/container_jobs.gd` passed pickup, loading, delivery, unloading and replay (log: `/home/yeager/.cache/mission-reconcile-current/container.log`). `tests/tram_platform_alignment.gd` passed 36 stopped/offset/moving/shortened/displaced platform cases, all 24 leaves, both sides and 12 steps (log: `/home/yeager/.cache/mission-reconcile-current/tram.log`).
+
+No container or platform regression was reproduced, so no gameplay code changed. This is a two-scenario spot-check, not the complete 132-scenario package gate, a graphical review, or native Windows/macOS validation. Other historical gates were not rerun here. The old 0.3.1 release candidate remains unapproved.
