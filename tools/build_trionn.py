@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 import sys
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import interpolate_bezier
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -136,6 +136,29 @@ for side in (-1,1):
 box("Rear service door seam",(0,3.143,2.73),(2.32,.014,.72),v.DARK,0)
 box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
 box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
+# The model designation identifies the broad green side cover from either side.
+def side_marking(name, word, side, start_y, z, size, material):
+    curve = bpy.data.curves.new(name, "FONT")
+    curve.body = word
+    curve.size = size
+    curve.extrude = 0
+    curve.resolution_u = 1
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = root
+    obj.location = (side*1.615, start_y, z)
+    obj.rotation_euler = Matrix(((0, 0, side), (side, 0, 0), (0, 1, 0))).to_euler()
+    obj.data.materials.append(material)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.convert(target="MESH")
+
+for side in (-1, 1):
+    side_marking("Combine side maker", "CLAARS", side,
+                 1.10 if side < 0 else .10, 3.08, .23, red)
+    side_marking("Combine side designation", "TRIONN 530", side,
+                 1.40 if side < 0 else -.10, 2.35, .25, ivory)
 box("Grain tank rim",(0,.42,3.47),(2.99,2.95,.49),green,.085)
 box("Grain tank opening",(0,.42,3.719),(2.72,2.58,.11),v.DARK,.06)
 # A low guard around the open grain tank reads clearly from the cab and rear.
