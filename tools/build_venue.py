@@ -10,6 +10,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from bob_assembly import import_assembly, save_assembly
 from build_vehicles import material
 
+topknot = import_assembly("venue_topknot.bob","Bun",2,{})
+knot_points = [v.co.copy() for v in topknot.data.vertices]
+knot_faces = [(tuple(f.vertices), f.material_index) for f in topknot.data.polygons]
+assert {index for _,index in knot_faces} == {0,1}
+
 # Keep the pendant topology before the next Bob import clears the scene.
 pendant = import_assembly("venue_pendant.bob","Shade",2,{})
 points = [v.co.copy() for v in pendant.data.vertices]
@@ -59,8 +64,8 @@ def box(x,y,z,w,d,h,mat):
     part(bmesh.ops.create_cube(bm,size=1)['verts'],(x,y,z),(w,d,h),mat)
 
 
-def ball(x,y,z,rx,ry,rz,mat):
-    verts = bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=1)['verts']
+def ball(x,y,z,rx,ry,rz,mat,segments=12):
+    verts = bmesh.ops.create_uvsphere(bm,u_segments=segments,v_segments=segments*2//3,radius=1)['verts']
     part(verts,(x,y,z),(rx,ry,rz),mat)
     for v in verts:
         for f in v.link_faces:
@@ -240,13 +245,24 @@ for j in range(7):
     box(-.197,-.354,1.193+j*.014,.041,.013,.008,ink)
 ball(0,-.016,1.578,.14,.143,.171,skin)
 ball(0,.044,1.633,.176,.162,.178,hair)
-ball(-.067,-.104,1.708,.137,.076,.067,hair)
-ball(.101,-.071,1.717,.091,.085,.064,hair)
+# Sweep the fringe across the forehead and taper the side curls toward the ears.
+fringe = bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=1)['verts']
+part(fringe,(-.058,-.095,1.703),(.066,.082,.14),hair,(1,-.15,.42))
+for v in fringe:
+    for f in v.link_faces:
+        f.smooth = True
+ball(.102,-.065,1.715,.082,.085,.064,hair)
+verts = [bm.verts.new(Vector((p.x*1.14-.025,p.y+.043,p.z+1.787))) for p in knot_points]
+for indices, tie in knot_faces:
+    face = bm.faces.new([verts[i] for i in indices])
+    face.material_index = finishes.index(sage if tie else hair)
+    face.smooth = True
 for s in [-1,1]:
-    ball(s*.145,.013,1.536,.062,.121,.189,hair)
-    ball(s*.06,-.148,1.588,.015,.013,.022,ink)
-    ball(s*.142,-.081,1.49,.018,.02,.026,gold)
-ball(0,-.155,1.547,.02,.022,.021,skin)
+    ball(s*.145,-.028,1.589,.043,.09,.121,hair)
+    ball(s*.06,-.148,1.588,.015,.013,.022,ink,9)
+    bar((s*.036,-.151,1.632),(s*.079,-.126,1.626),.007,wood,.005,n=7)
+    ball(s*.146,-.088,1.484,.018,.02,.028,gold,9)
+ball(0,-.155,1.547,.02,.022,.021,skin,9)
 bar((-.032,-.143,1.514),(0,-.147,1.503),.007,wood)
 bar((0,-.147,1.503),(.032,-.143,1.514),.007,wood)
 stylist = finish("Blonde stylist")
