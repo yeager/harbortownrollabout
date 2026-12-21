@@ -2558,3 +2558,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Reject a Depot food-prop material prewarm: exact owner mapped, but matched pinned 30-frame A/B/B/A improved frame 10 by only about 2 ms and neither mode had a >100 ms frame. No product shader change. [Evidence](test-reviews/depot-food-prop-warmup-rejected-20261221.md).
 
 - [x] Attribute seven of eight remaining Depot frame-10 shader RIDs to shop-street MultiMesh batches. Targeted live-material warmup probes left the frame-10 variant at about 9-10 ms, so reject the patch; one RID remains unidentified. [Evidence](test-reviews/depot-frame10-multimesh-review-20261221.md).
+
+- [x] Audit the 69 current vehicle-menu atlas tiles at source resolution. All 66 road entries appear on roads, and the excavator, tram and boat appear at their natural sites; no specific floating vehicle or roof-penetrating driver was evident. The older standalone thumbnails are not the current gallery source. [Evidence](test-reviews/menu-gallery-current-atlas-audit-20261221.md).
