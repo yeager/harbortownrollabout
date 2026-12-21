@@ -2595,3 +2595,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Shape the Trionn 530 cab roof and visor in Bob and group the six work lamps. Pinned Godot NG passed the boarded graphical review, harvesting, unloading, resume and profile checks on AMD. [Before and after](model-reviews/trionn-cab-roof-20261221.md).
 
 - [x] Reject releasing the 296 already-hidden Lotten fitting meshes after the published batch. A pinned AMD 600-frame Bakery A/B/B/A kept route, draws, primitives and endpoint pixels identical, but clearing mesh resources was slower in both adjacent pairs (−0.289/−0.146 ms paired A−B). Keep current ferry runtime; no Windows FPS claim. [Evidence](test-reviews/lotten-hidden-mesh-release-rejected-20261221.md).
+
+- [x] Publish v0.3.8 for Windows x64, macOS Apple Silicon/Intel and Linux from exact game source `029efb7d`: 132 gameplay scenarios, native package installation/startup, graphical Linux export, six downloaded package checksums, resource-pack path audit and English notes passed. APT `0.3.8+apt1` and RPM `0.3.8-1` indexes are public with matching upstream digests. Native Windows/macOS FPS and extended stability remain unmeasured. [Release audit](test-reviews/release-0.3.8-package-audit-20261221.md).
+
+- [x] Split build-2 pairing CPU work in an isolated 120-frame AMD diagnostic: BVH queries 51.5% and pair-list processing 48.5% of instrumented substage time over 1.2 million pair calls. Timing overhead prevents an FPS claim; no engine change follows. [Evidence](test-reviews/build2-pair-substage-20261221.md).
