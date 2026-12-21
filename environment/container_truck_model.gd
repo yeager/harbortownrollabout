@@ -295,10 +295,10 @@ func _fit_lift_glazing(cab: Node3D, body_color := WHITE) -> void:
 		var bottom := foot if side > 0 else foot_left
 		var top := crown if side > 0 else crown_left
 		var direction := bottom.direction_to(top)
-		var outer := _beam(cab,"Formed windscreen pillar"+suffix,bottom-direction*.045,top+direction*.039,.109,.114,body_color)
+		var outer := _beam(cab,"Formed windscreen pillar"+suffix,bottom-direction*.045,top+direction*.039,.083,.090,body_color)
 		_round_lift_panel(outer,.038)
 		var liner := Vector3(-side*.029,0,.066)
-		var inner := _beam(cab,"Cab pillar trim"+suffix,bottom+liner,top+liner,.073,.043,FRAME)
+		var inner := _beam(cab,"Cab pillar trim"+suffix,bottom+liner,top+liner,.055,.035,FRAME)
 		_round_lift_panel(inner,.019)
 		var behind_bottom := Vector3(side*1.104,.614,.880)
 		var behind_top := Vector3(side*1.101,1.353,.880)
@@ -309,7 +309,7 @@ func _fit_lift_glazing(cab: Node3D, body_color := WHITE) -> void:
 		var belt := _beam(cab,"Inner window sill"+suffix,bottom,behind_bottom,.074,.059,FRAME)
 		_round_lift_panel(belt,.023)
 		var corner := _box(cab,"Pillar lower transition"+suffix,
-			Vector3(.136,.102,.164),bottom+Vector3(side*.010,-.045,.049),body_color)
+			Vector3(.112,.102,.145),bottom+Vector3(side*.010,-.045,.049),body_color)
 		_round_lift_panel(corner,.040)
 
 	for wiper in cab.find_children("Wiper*", "MeshInstance3D", false, false):

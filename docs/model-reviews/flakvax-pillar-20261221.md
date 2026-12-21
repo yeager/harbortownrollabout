@@ -1,0 +1,17 @@
+# Flakväx 6×2 A-pillar review
+
+Source snapshot: game HEAD f5765b12 (isolated `git archive`), pinned Godot NG 26443087b. Measurements and renders were made in isolated game copies.
+
+Visual references: [Scania P420 6×2 hooklift listing](https://www.truck1.eu/trucks/hook-lifts/scania-p420-6x2-4-a10299459.html), already cited in `docs/model-reviews/containerlastbil.md` for window frames and mirrors; [official Volvo FMX day cab profile](https://www.volvotrucks.co.za/en-za/trucks/models/volvo-fmx/specifications.html) as an independent cab silhouette comparison. References are qualitative; no exact dimensions were inferred.
+
+Candidate: narrow each outer windscreen A-pillar from 109×114 mm to 83×90 mm, interior trim from 73×43 mm to 55×35 mm, and lower transition from 136×102×164 mm to 112×102×145 mm. Endpoints, glass panes, wipers, seals, roof and seat geometry remain at their original coordinates. This addresses the worklist's documented thick-pillar issue while preserving the existing silhouette and windshield bounds.
+
+Paired [before](../verification/flakvax-pillar-cockpit-before-20261221.png) and [after](../verification/flakvax-pillar-cockpit-after-20261221.png) cockpit images, plus [before](../verification/flakvax-pillar-front-before-20261221.png) and [after](../verification/flakvax-pillar-front-after-20261221.png) exterior front images, came from `tests/container_review.gd`. Captures used the pinned `godot-4.8` command at the same camera transforms, 65° FOV, Compatibility renderer, isolated game profiles, and separate source copies. `base-shots` and `candidate-shots` contain front, rear, cockpit and loading PNGs. The cockpit view shows a modest reduction of the left pillar's obstruction; the exterior front view shows no obvious gap. No FPS claim follows from these still images.
+
+The model remains preliminarily 60/100 because the generic cab shape, simplified interior, other materials and full performance check remain outstanding.
+
+Pinned-engine checks: `/home/yeager/.local/bin/godot-4.8 --version` returned `4.8.stable_harbortown2.harbortown.26443087b`. `tests/container_review.gd` passed for both source copies and captured four PNGs each. Candidate `tests/container_clearance.gd`, `tests/container_walking.gd` and `tests/container_fixed_parts.gd` all returned exit 0 without script errors. The walking check explicitly changes the seat and tests safe exit. The driver fit and mission check passed.
+
+Tool availability: Bob CLI is installed at `/home/yeager/.local/bin/bob`; this 6×2 cab is generated directly as Godot meshes in `environment/container_truck_model.gd`, so Bob is not in this model's source workflow. Astra 6.3 was not found as a runnable executable in PATH or the usual local install directories; prior `astra63-*` cache folders are evidence of earlier work, not an available modeling tool. The test binary above is the versioned `/home/yeager/.local/bin/godot-4.8`, which matches `tools/godot_engine.json` source revision 26443087b. The generic cab, interior, materials, other mechanism detail and FPS remain open, so the preliminary score stays 60/100.
+
+Final interaction check: candidate `tests/container_jobs.gd` returned exit 0 with no script errors. It measured Axel headroom 108 mm and Alma headroom 147 mm, and reported pickup, loading, delivery, unloading and replay passed. This checks that the changed pillar dimensions did not disrupt the cab's driver fit or the hooklift mission.
