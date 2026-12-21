@@ -4,6 +4,7 @@ extends SceneTree
 const Warmup := preload("res://scripts/equipment_warmup.gd")
 
 var sampled_finishes := {}
+var boule_views := {}
 var approach := {}
 var platform := {}
 var plate_views := {}
@@ -69,6 +70,8 @@ func _observe(node: Node) -> void:
 					bakery_views[["water", light_pair]] = true
 				var material := sample.material_override as ShaderMaterial
 				if material and material.shader:
+					if "varying float latitude" in material.shader.code:
+						boule_views[[lamp, sample.position.x > 0]] = true
 					if sample.position.x > 0 and "uniform vec2 canal_end_span" in material.shader.code:
 						platform["quay wall"] = true
 					var file := material.shader.resource_path.get_file()
@@ -159,9 +162,10 @@ func _check() -> void:
 	print("Warmup equipment=", sampled_equipment, " line=", sampled_line, " remaining=", remaining.size())
 	if "--capture-menu" in OS.get_cmdline_user_args():
 		root.get_texture().get_image().save_png("user://warmup-menu.png")
-	print("Minibus finishes ", sampled_finishes.keys())
+	print("Minibus finishes ", sampled_finishes.keys(), " boule views ", boule_views.keys())
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
+	passed = passed and boule_views.has([true, false]) and boule_views.has([false, true])
 	print("Lifebuoy light coverage ", lifebuoy_views)
 	passed = passed and lifebuoy_views.get("ring", 0) == 3 and lifebuoy_views.get("line", 0) == 3
 	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:

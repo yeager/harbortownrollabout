@@ -51,6 +51,12 @@ static func schedule(parent: Node, game: Node) -> void:
 		yard.add_beam()
 		yard.sample_dusk(street)
 		yard.sample_approach(game, street)
+		# The boule balls use a procedural groove shader first seen on this route.
+		if not game.boules.is_empty():
+			var boule_finish := game.boules[0].material_override as ShaderMaterial
+			if boule_finish:
+				yard.sample_material(boule_finish, Vector3(-1.25, 0, -3))
+				street.sample_material(boule_finish, Vector3(1.25, 0, -3))
 		# The seated driver first enters both light volumes during dusk driving.
 		# Compile those exact finishes while the splash is still visible.
 		var driver := game.road_driver as Node3D
