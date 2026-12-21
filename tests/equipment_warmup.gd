@@ -33,6 +33,7 @@ var shader_counts := {
 # Mask bits for distant, beam, lamp and both light sources respectively.
 var quay_views := {}
 var windscreen_views := {}
+var lifebuoy_views := {}
 
 var sampled_line := false
 var sampled_equipment := false
@@ -57,6 +58,12 @@ func _observe(node: Node) -> void:
 		var lamp := not node.find_children("*", "OmniLight3D", false, false).is_empty()
 		for sample in node.get_children():
 			if sample is MeshInstance3D and sample.material_override:
+				var ring := current_scene.game.get_node("Marina lifebuoy/Life ring") as MeshInstance3D
+				var line := current_scene.game.get_node("Marina lifebuoy/Life ring/Grab line") as MeshInstance3D
+				if sample.material_override == ring.get_active_material(0):
+					lifebuoy_views["ring"] = lifebuoy_views.get("ring", 0) | (1 << int(lamp))
+				if sample.material_override == line.get_active_material(0):
+					lifebuoy_views["line"] = lifebuoy_views.get("line", 0) | (1 << int(lamp))
 				var light_pair := Vector2i(int(lamp), int(sample.position.x > 0))
 				if sample.material_override == current_scene.game.water_finish:
 					bakery_views[["water", light_pair]] = true
@@ -155,6 +162,8 @@ func _check() -> void:
 	print("Minibus finishes ", sampled_finishes.keys())
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
+	print("Lifebuoy light coverage ", lifebuoy_views)
+	passed = passed and lifebuoy_views.get("ring", 0) == 3 and lifebuoy_views.get("line", 0) == 3
 	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
 		var mask := 15 if file in ["workboat_tread_plate", "mooring_buoy_shell"] else 3
 		if quay_views.get(file + ".gdshader", 0) != mask:

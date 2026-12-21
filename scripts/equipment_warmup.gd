@@ -90,6 +90,16 @@ static func schedule(parent: Node, game: Node) -> void:
 			yard.sample_material(drain_finish, Vector3(0.45, 0, -2.35))
 			yard.sample_material(drain_finish, Vector3(1.25, 0.24, -2.65))
 			street.sample_material(drain_finish, Vector3(1.25, 0.24, -2.65))
+		var life_ring := game.get_node_or_null("Marina lifebuoy/Life ring") as MeshInstance3D
+		var grab_line := game.get_node_or_null("Marina lifebuoy/Life ring/Grab line") as MeshInstance3D
+		if life_ring and grab_line:
+			var ring_finish := life_ring.get_active_material(0)
+			var line_finish := grab_line.get_active_material(0)
+			if ring_finish and line_finish:
+				yard.sample_material(ring_finish, Vector3(-0.45, 0.7, -2.15))
+				yard.sample_material(line_finish, Vector3(0.45, 0.7, -2.15))
+				street.sample_material(ring_finish, Vector3(-0.45, 0.7, -2.15))
+				street.sample_material(line_finish, Vector3(0.45, 0.7, -2.15))
 		yard.sample_bakery(street, game.water_finish)
 		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
