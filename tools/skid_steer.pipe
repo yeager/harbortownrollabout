@@ -53,3 +53,7 @@ R_WheelA=wheel(-.477)
 R_WheelB=wheel(.422)
 R_HubA=hub(-.477)
 R_HubB=hub(.422)
+# The entry rails follow the windshield rake. Both ends sink into the front posts.
+R_Grab=iron(tube([(.438,.515,1.255),(.438,.593,1.255),(.438,.621,1.280),(.438,.558,1.709),(.438,.526,1.735),(.438,.440,1.735)],.017,8) | smooth(50))
+# A shallow sill with rising cheeks around the footwell.
+Threshold=iron(extrude2d([(-.467,1.002),(.467,1.002),(.467,1.221),(.393,1.221),(.184,1.085),(-.184,1.085),(-.393,1.221),(-.467,1.221)],-.558,-.478) | rot(90,0,0))

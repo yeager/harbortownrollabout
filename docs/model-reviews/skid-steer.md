@@ -27,3 +27,11 @@ Godot NG 4.8 build 2 (`26443087b`, X11, AMD OpenGL) showed the two lamp groups f
 ![Daytime front, side, rear and street views and a night view at the construction site](images/skid-steer-work-lights.jpg)
 
 The isolated import and all six headless scenarios passed. `construction_site_open` checked gravel contact, scale, blocked cab and bucket positions, pedestrian clearance and crane lift zones. `construction_site`, `mobile_crane` and `concrete_plant` covered the bulldozer bay, hoist and deliveries. `work_vehicle_yard_access` and `asymmetric_vehicle_clearance` covered vehicle access and contact.
+
+## Cab entry rails and sill
+
+The [Boss Machinery front photograph](https://www.bossmachinery.nl/data/images/vehicles/09_Bobcat_S450_BM3524DSC00059_1_2.JPG) shows narrow rails on the cab pillars and a lowered center in the entrance. The [Al Marwan three-quarter photograph](https://assets.almarwan.com/media/catalog/product/cache/0942b4acbd90da5d18670a76696928f9/2/0/2015_bobcat_s450_skid_steer_loader_front_left_view_1_1.jpg) shows how the rails project from the windshield. The parked loader retains an open cab.
+
+Bob and Blender 5.3.1 built two raked grab rails and a sloped threshold. The assembly checks passed on 43 closed solids before mirroring. The GLB retains one mesh and five materials. Triangles increased from 5,728 to 5,940 and file size from 341,684 to 350,896 bytes. No change to cab height, lights, collision code or textures.
+
+Archived 5d7c57de, Godot NG 26443087b, fresh XDG paths. Import and construction_site_open passed. In [matched X11 OpenGL views](images/skid-steer-entry-rails-20261221.jpg) the right column shows the new sill and handles. The dark rails stand out most clearly at an angle and blend into the posts from directly ahead. Frame rate was not measured.

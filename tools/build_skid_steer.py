@@ -12,7 +12,7 @@ from bob_assembly import import_assembly, save_assembly
 
 
 def build():
-    body = import_assembly("skid_steer.pipe", "Frame", 41, {"R_TyreA": 1, "R_TyreB": 1})
+    body = import_assembly("skid_steer.pipe", "Frame", 43, {"R_TyreA": 1, "R_TyreB": 1})
     mesh = bmesh.new()
     mesh.from_mesh(body.data)
     # Right fittings are the only islands wholly on the positive side.
