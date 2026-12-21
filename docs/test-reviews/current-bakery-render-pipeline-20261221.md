@@ -1,0 +1,9 @@
+# Current Bakery render-pipeline attribution
+
+Exact game main `79123a0c` was archived into an isolated project and imported with pinned Godot NG build 2. A fresh absolute XDG profile ran the graphical 600-frame Bakery evening-rain drive at 960×600, OpenGL Compatibility, separate render thread, fixed 60 Hz simulation, Performance preset, 100 m view, radio/adaptive graphics off and equipment warmup. `--render-times --engine-times --draw-scheduler` recorded CSV counters. The active dirty repository was untouched.
+
+All 600 frames retained focus; there were no script errors. Player checksum `3378601536` and traffic trajectory checksum `1327399636` matched the recent cold-route checkpoint. Frame median/p95/max were 22.64/25.24/82.18 ms. Medians: viewport render CPU 9.35 ms, GPU 12.37 ms, game update 5.26 ms, render setup CPU 12.32 ms, process-frame wait 17.37 ms, 9,975 draws and 2,066,485 primitives. The renderer and update timers overlap across threads or samples and must not be added as independent frame costs. `render_server_span_ms` was only 0.08 ms median and draw scheduler running/wait counters were zero in this run; those counters do not resolve render-thread CPU occupancy here.
+
+Across successive 100-frame bins, median draws fell from about 9,523 to 8,384 while primitives rose from 1.31 million to 2.83 million and viewport GPU medians stayed 11.48–13.46 ms. Game update stayed about 5.0–5.7 ms. The route's frame median stayed about 21.7–23.3 ms. This argues against treating draw count alone as a steady-FPS target. It does not isolate a particular shader, mesh or safe >1 ms optimization. No product patch is justified by these overlapping counters. Linux data do not establish Windows performance.
+
+Raw evidence: `run.log`, `frames.csv`, `end.png` and `import.log` in this cache directory.
