@@ -1,7 +1,9 @@
 """Model the Claas-inspired Claars Trionn 530 combine."""
 import math
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 from mathutils import Matrix, Vector
 from mathutils.geometry import interpolate_bezier
@@ -29,11 +31,40 @@ def axle(name, at, radius, length, material, parent=root):
     return v.cylinder(name,at,radius,length,material,vertices=40,root=parent)
 
 
+def combine_body():
+    """Import the Bob pressings at chassis coordinates and mirror the side parts."""
+    from build_camping_models import unwrap_body
+
+    finishes = {
+        "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": ivory,
+        "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
+        "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
+        "Front_arch": v.DARK, "Rear_arch": v.DARK,
+    }
+    with TemporaryDirectory() as work:
+        source = Path(work) / "trionn.obj"
+        subprocess.run(["bob", "eval", "--scene", "--out", source,
+                        ROOT / "tools/trionn_body.bob"], check=True)
+        bpy.ops.wm.obj_import(filepath=str(source), forward_axis="Y", up_axis="Z")
+    parts = {obj.name: obj for obj in bpy.context.selected_objects}
+    assert parts.keys() == finishes.keys()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for name, obj in parts.items():
+        obj.parent = root
+        obj.data.materials.append(finishes[name])
+        obj.name = name.replace("_", " ")
+        if name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch"}:
+            bpy.context.view_layer.objects.active = obj
+            mirror = obj.modifiers.new("Paired sides", "MIRROR")
+            bpy.ops.object.modifier_apply(modifier=mirror.name)
+        unwrap_body(obj)
+
+
 def cooling_screen():
     steel = v.material("Cooling screen graphite rim", (.065,.074,.068),.46,.42)
     mesh = v.material("Cooling screen perforated steel", (.223,.246,.226),.40,.53)
     y,z = 2.236,2.945
-    box("Cooling service panel seal",(1.620,y,z),(.040,1.023,.565),v.DARK,.062)
+    box("Cooling service panel seal",(1.616,y,z),(.040,1.023,.565),v.DARK,.062)
     box("Cooling service panel",(1.646,y,z),(.039,.993,.534),ivory,.054)
     axle("Cooling screen recessed backing",(1.677,y+.157,z),.233,.041,v.DARK)
     bpy.ops.mesh.primitive_torus_add(major_segments=48,minor_segments=10,
@@ -127,12 +158,11 @@ def operator_cab():
         pedal.rotation_euler.x = -.25
 
 
-box("Chassis",(0,.14,1.08),(2.66,5.84,.72),v.DARK,.09)
-box("Threshing housing",(0,.67,2.24),(3.10,4.76,1.84),green,.16)
-box("Rear hood",(0,2.72,2.74),(2.98,.83,1.16),ivory,.13)
-box("Hood crown",(0,2.72,3.347),(2.56,.72,.095),ivory,0)
-for side in (-1,1):
-    box("Hood crown shoulder",(side*1.37,2.72,3.28),(.18,.72,.12),ivory,0)
+combine_body()
+# Tie the reduced-width frame to both hub centres, behind the tire sidewalls.
+for y, height in ((-1.11, .885), (1.99, .615)):
+    v.cylinder("Chassis axle", (0, y, height), .146, 2.40, v.DARK,
+               vertices=12, bevel_segments=1, root=root)
 box("Rear service door seam",(0,3.143,2.73),(2.32,.014,.72),v.DARK,0)
 box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
 box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
@@ -146,16 +176,18 @@ for side in (-1, 1):
     box("Rear straw outlet side cheek",(side*1.17,3.307,1.674),(.073,.37,.31),green,0)
     box("Rear chopper warning reflector",(side*1.36,3.160,2.253),(.152,.028,.105),red,0)
 # The model designation identifies the broad green side cover from either side.
-def side_marking(name, word, side, start_y, z, size, material):
+def side_marking(name, word, side, x, start_y, z, size, material):
     curve = bpy.data.curves.new(name, "FONT")
     curve.body = word
     curve.size = size
+    curve.offset = .004
+    curve.shear = .14
     curve.extrude = 0
-    curve.resolution_u = 1
+    curve.resolution_u = 3
     obj = bpy.data.objects.new(name, curve)
     bpy.context.collection.objects.link(obj)
     obj.parent = root
-    obj.location = (side*1.615, start_y, z)
+    obj.location = (side*x, start_y, z)
     obj.rotation_euler = Matrix(((0, 0, side), (side, 0, 0), (0, 1, 0))).to_euler()
     obj.data.materials.append(material)
     bpy.ops.object.select_all(action="DESELECT")
@@ -164,12 +196,10 @@ def side_marking(name, word, side, start_y, z, size, material):
     bpy.ops.object.convert(target="MESH")
 
 for side in (-1, 1):
-    side_marking("Combine side maker", "CLAARS", side,
-                 1.10 if side < 0 else .10, 3.08, .23, red)
-    side_marking("Combine side designation", "TRIONN 530", side,
-                 1.40 if side < 0 else -.10, 2.35, .25, ivory)
-box("Grain tank rim",(0,.42,3.47),(2.99,2.95,.49),green,.085)
-box("Grain tank opening",(0,.42,3.719),(2.72,2.58,.11),v.DARK,.06)
+    side_marking("Combine side maker", "CLAARS", side, 1.618,
+                 .17 if side < 0 else -1.02, 2.71, .31, red)
+    side_marking("Combine side designation", "TRIONN 530", side, 1.573,
+                 2.63 if side < 0 else 1.03, 2.23, .265, v.DARK)
 # A low guard around the open grain tank reads clearly from the cab and rear.
 guard = v.material("Grain tank guard steel",(.19,.22,.20),.38,.50)
 for side in (-1, 1):
@@ -188,18 +218,18 @@ for side in (-1,1):
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
     box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
     box("Cab mirror glass",(side*1.36,-2.486,3.31),(.105,.012,.27),v.METAL,.006)
-    box("Upper side cover",(side*1.55,1.10,2.94),(.13,3.45,.62),ivory)
-    # Recessed service-door border and short vent banks on both side covers.
-    box("Side service door upper seam",(side*1.623,.28,3.124),(.012,1.52,.012),v.DARK,0)
-    box("Side service door lower seam",(side*1.623,.28,2.786),(.012,1.52,.012),v.DARK,0)
-    for door_y in (-.48,1.04):
-        box("Side service door jamb",(side*1.623,door_y,2.955),(.012,.012,.34),v.DARK,0)
-    box("Service latch",(side*1.636,.88,2.97),(.022,.095,.044),v.METAL,0)
+    # Service hardware sits below the stowed auger and follows the pale pressing.
+    for height in (2.59, 2.14):
+        box("Side service door seam",(side*1.618,-.47,height),(.012,1.52,.012),v.DARK,0)
+    for door_y in (-1.23,.29):
+        box("Side service door jamb",(side*1.618,door_y,2.365),(.012,.012,.45),v.DARK,0)
+    box("Service latch",(side*1.636,.12,2.40),(.04,.115,.056),v.METAL,0)
+    # Inclined inlet with horizontal slats. Leave the right-hand screen exposed.
     for index in range(5):
-        box("Side cooling slot",(side*1.624,1.48+index*.13,3.12),(.018,.075,.035),v.DARK,0)
-    if side < 0:
-        for index in range(8):
-            box("Rear cooling inlet",(side*1.624,1.83+index*.128,2.96),(.029,.069,.29),v.DARK)
+        start = 1.31 - index*.078
+        end = 2.73 if side < 0 else 1.69
+        box("Side cooling slot",(side*1.611,(start+end)/2,2.72+index*.112),
+            (.017,end-start,.026),v.METAL,0)
     for index in range(3):
         box("Cab LED work lamp",(side*(.35+.30*index),-2.55,3.63),(.182,.08,.105),v.HEADLAMP)
     for y,radius,width,x in ((-1.11,.85,.66,1.40),(1.99,.58,.40,1.26)):
@@ -215,7 +245,7 @@ for side in (-1,1):
         axle("Pressed red rim",(side*width*.49,0,0),radius*.59,.095,red,pivot)
         axle("Steel hub",(side*(width*.49+.055),0,0),radius*.21,.071,v.METAL,pivot)
         pivot.location=(side*x,y,radius+.035)
-        box("Wheel arch crown",(side*x,y,radius*2+.069),(width*1.15,radius*1.65,.135),green)
+
 cooling_screen()
 
 # Cab access sits forward of the leading edge of the front tire.
@@ -242,6 +272,16 @@ box("Cab ladder platform top handrail",(-1.507,ladder_y,2.782),(.058,.452,.057),
     ladder_steel,.015)
 box("Cab ladder platform chassis bracket",(-1.19,-1.868,1.99),(.246,.15,.13),
     ladder_steel,.016)
+# A compact emergency extinguisher is carried beside the right cab door.
+box("Cab extinguisher cradle",(1.335,-1.87,2.025),(.10,.37,.38),v.DARK,.012)
+bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=.084, depth=.31,
+    location=(1.41,-1.87,2.04))
+extinguisher = bpy.context.object
+extinguisher.name = "Cab fire extinguisher"
+extinguisher.parent = root
+extinguisher.data.materials.append(red)
+box("Cab extinguisher valve",(1.41,-1.87,2.218),(.10,.078,.045),v.DARK,.008)
+box("Cab extinguisher handle",(1.41,-1.87,2.255),(.13,.027,.023),v.DARK,.005)
 
 header=bpy.data.objects.new("Header",None)
 bpy.context.collection.objects.link(header)
@@ -379,7 +419,7 @@ for part in tuple(bpy.data.objects):
         part.matrix_parent_inverse = Matrix.Identity(4)
         part.location = world_position - auger_pivot.location
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
+for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")

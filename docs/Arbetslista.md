@@ -2564,3 +2564,6 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Profile exact-main construction-site driving on pinned AMD Linux: 120 focused frames, 20.64 ms median, 10.04/9.24 ms render CPU/GPU and 10,092 draws. A held view attributed 356 draws to the road roller. An isolated same-material Blender join saved 247 route draws, but changed 607 endpoint pixels and did not improve the one-pair frame median, so reject it. Windows FPS remains unmeasured. [Baseline](test-reviews/construction-route-baseline-20261221.md) · [Rejection](test-reviews/road-roller-grouping-rejected-20261221.md).
 
 - [x] Profile exact-main shopping-centre driving on pinned AMD Linux: 120 focused frames, 18.48 ms median, 6.59/6.18 ms render CPU/GPU, 4,626 median draws. Held-view attribution found the silver traffic SUV and crawler excavator largest; no visual-safe optimization was identified. Windows FPS remains unmeasured. [Evidence](test-reviews/shopping-route-baseline-20261221.md).
+
+
+- [x] Reshape the Trionn 530 body, grain hopper, grille and wheel guards in Bob and Blender. The [side, rear, harvest and unloading comparisons](model-reviews/trionn-body-profile-20261221.md) show the sloped panels and exposed rear axle. Pinned Godot NG verified unchanged bounds at five auger angles and passed boarding, harvest, delivery, resume and profile checks.
