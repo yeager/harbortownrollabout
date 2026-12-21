@@ -1018,6 +1018,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 #### Fordon, trafikvarianter och fordonsdelar
 
 - [ ] [`a_traktor.glb`](../vehicles/a_traktor.glb)
+  - [x] Restore the missing plate texture for clean Blender builds. Six exports retained both optical assemblies. [Source rebuild and remaining QA findings](model-reviews/a-tractor-source.md).
   - Fordonsmenyns A-traktorbild renderades om i Godot 4.7 dev5. Bilden visar nu den omarbetade bakluckan, flaksidorna, antennen och dragkroken. Pixelkontrollen fann ändringar inom A-traktorns bildruta och galleriprovet passerade för alla 31 vägfordon och tre specialaktiviteter.
   - A-traktorns fyra hjulhus fick profilerade skärmkanter i karossens lack. Sidovyn granskades i Godot 4.7 dev5 och galleriprovet passerade för alla 31 vägfordon. En separat meshkontroll med samma styrcentrum som spelet hittade inga skärningar mellan framdäcken och kaross, skärmkanter eller innerskärmar vid varje hel grad från −33° till +33°. [Bildreferens för skärmkanterna](https://psauction.com/item/view/826097/volvo-740-glt-1989-reg-gnm762-repair-object)
   - Plåten under vindrutan fick en rad mörka ventilationsspår och gummifästen kring torkarnas spindlar. Detaljerna granskades i närbild i Godot 4.7 dev5. Galleriprovet passerade för alla 31 vägfordon, inklusive torkarsvepet. [Bildreferens för vindruteplåten](https://playgroundpar.com/products/42645)
