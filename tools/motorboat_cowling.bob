@@ -10,3 +10,11 @@ fins = box(.193,.024,.009) | bevel(vertical,.008,2) | rot(-16,0,0) | move(0,2.59
 def pair(s) = s | add(s | mirror(x))
 flash = pair(extrude2d([(2.139,.550),(2.432,.611),(2.432,.696),(2.202,.610)],.242,.248) | rot(90,0,90))
 pinstripe = pair(extrude2d([(2.175,.542),(2.421,.579),(2.432,.596)],.242,.248) | rot(90,0,90))
+
+# Lower unit. Blade tips sweep up to Z=-.059 and down to -.421.
+def foil(z,f,a,w) = [(w*sin(t)*(1+.30*cos(t)),(a+f)/2-(a-f)*cos(t)/2,z) for t in [i*pi/8 for i in range(16)]]
+leg = loft([foil(-.225,2.161,2.320,.036),foil(-.108,2.161,2.345,.043),foil(-.022,2.155,2.383,.053),foil(.055,2.159,2.391,.059),foil(.245,2.166,2.423,.081),foil(.348,2.149,2.451,.099)])
+plate = loft([ring(-.034,.112,2.167,2.523,.084),ring(-.020,.112,2.167,2.523,.084)])
+def shaft(y,r) = [(r*cos(i*pi/8),y,-.24-r*sin(i*pi/8)) for i in range(16)]
+bullet = loft([shaft(2.153,.009),shaft(2.174,.036),shaft(2.201,.055),shaft(2.230,.071),shaft(2.316,.074)])
+skeg = loft([foil(-.445,2.252,2.328,.008),foil(-.421,2.224,2.328,.010),foil(-.296,2.178,2.313,.017),foil(-.259,2.166,2.308,.019)])

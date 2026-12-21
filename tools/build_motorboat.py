@@ -277,6 +277,10 @@ for key, name, finish, count in (
     ("fins", "Outboard intake louvres", steel, 3),
     ("flash", "Cowling side flash", bootstripe, 2),
     ("pinstripe", "Cowling accent", steel, 2),
+    ("leg", "Gearcase", white, 1),
+    ("plate", "Anti-ventilation plate", white, 1),
+    ("bullet", "Propeller shaft housing", white, 1),
+    ("skeg", "Outboard skeg", white, 1),
 ):
     info = stats[key]
     assert info["watertight"] and info["volume"] > 0, name
@@ -297,7 +301,6 @@ bpy.ops.mesh.remove_doubles(threshold=.000001)
 bpy.ops.uv.smart_project(island_margin=.006)
 bpy.ops.object.mode_set(mode="OBJECT")
 
-parts.append(box("Gearcase",(0,2.31,.02),(.14,.23,.68),steel))
 for part in parts:
     part.parent = pivot
     part.location -= pivot.location
