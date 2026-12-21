@@ -5,6 +5,7 @@ func _initialize() -> void:
 
 func capture() -> void:
 	assert(DisplayServer.get_name() != "headless")
+	root.size = Vector2i(1280, 720)
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	for frame in 20:
@@ -42,6 +43,40 @@ func capture() -> void:
 		if index == 52: site = Vector2(-365, 2.35)
 		if index == 51: site = Vector2(-365, 2.35)
 		if index == 58: site = Vector2(-185, 2.35)
+		if index == 20: site = Vector2(-485.0, -45.65)
+		if index == 22: site = Vector2(-445.0, -45.65)
+		if index == 23: site = Vector2(-415.0, -45.65)
+		if index == 24: site = Vector2(-395.0, -53.50)
+		if index == 25: site = Vector2(-375.0, -53.50)
+		if index == 26: site = Vector2(-355.0, -53.50)
+		if index == 28: site = Vector2(-305.0, -53.50)
+		if index == 29: site = Vector2(-285.0, -53.50)
+		if index == 30: site = Vector2(-265.0, -53.50)
+		if index == 33: site = Vector2(-195.0, -53.50)
+		if index == 35: site = Vector2(-145.0, -45.65)
+		if index == 36: site = Vector2(-125.0, -45.65)
+		if index == 37: site = Vector2(-105.0, -45.65)
+		if index == 38: site = Vector2(-85.0, -45.65)
+		if index == 39: site = Vector2(-65.0, -45.65)
+		if index == 40: site = Vector2(-485.0, 32.65)
+		if index == 41: site = Vector2(-465.0, 32.65)
+		if index == 42: site = Vector2(-445.0, 32.65)
+		if index == 45: site = Vector2(-375.0, 29.50)
+		if index == 46: site = Vector2(-355.0, 29.50)
+		if index == 47: site = Vector2(-325.0, 29.50)
+		if index == 48: site = Vector2(-305.0, 29.50)
+		if index == 49: site = Vector2(-285.0, 29.50)
+		if index == 50: site = Vector2(-265.0, 29.50)
+		if index == 55: site = Vector2(-145.0, 37.35)
+		if index == 56: site = Vector2(-125.0, 37.35)
+		if index == 57: site = Vector2(-105.0, 37.35)
+		if index == 58: site = Vector2(-85.0, 37.35)
+		if index == 60: site = Vector2(-470.0, 2.35)
+		if index == 61: site = Vector2(-440.0, 2.35)
+		if index == 62: site = Vector2(-410.0, 2.35)
+		if index == 63: site = Vector2(-380.0, 2.35)
+		if index == 64: site = Vector2(-350.0, 2.35)
+		if index == 65: site = Vector2(-320.0, 2.35)
 		car.global_position = Vector3(site.x, game._surface_height(site.x, site.y), site.y)
 		for other in game.parked_cars:
 			other.visible = false
@@ -53,7 +88,7 @@ func capture() -> void:
 		if index == 51: d *= 2.6
 		if index == 64: d *= 1.6
 		var offsets := [Vector3(-1, .40, -1), Vector3(1, .42, -1), Vector3(-1, .38, 1), Vector3(1, .45, 1)]
-		game.camera.global_position = pos + offsets[1].normalized() * d if index == 59 else pos + offsets[0].normalized() * d
+		game.camera.global_position = pos + offsets[0].normalized() * d
 		game.camera.fov = 52.0
 		var aim := pos + Vector3.UP * 1.4
 		if index == 51: aim += Vector3(0, 0, 5.0)

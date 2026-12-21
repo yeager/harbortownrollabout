@@ -19,52 +19,52 @@ index,name,kind,site_x_m,site_y_m,site_z_m,capture_script
 17,Monster truck,vehicle,25.0,-0.02,2.35,tools/capture_menu_locations.gd
 18,A-tractor,vehicle,-20.0,-0.02,2.35,tools/capture_menu_locations.gd
 19,Classic cruiser,vehicle,-10.0,-0.02,2.35,tools/capture_menu_locations.gd
-20,Volva L91 wheel loader,vehicle,-485.0,-0.02,2.35,tools/capture_menu_locations.gd
-21,Farm tractor,vehicle,-455.0,-0.02,2.35,tools/capture_menu_locations.gd
-22,Food truck,vehicle,-425.0,0.028,2.35,tools/capture_menu_locations.gd
-23,Ride-on mower,vehicle,-395.0,-0.02,2.35,tools/capture_menu_locations.gd
-24,Garbage truck,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
-25,Norrsjö Shoppa,vehicle,-335.0,-0.02,2.35,tools/capture_menu_locations.gd
-26,DAM pickup,vehicle,-305.0,-0.02,2.35,tools/capture_menu_locations.gd
+20,Volva L91 wheel loader,vehicle,-485.0,-0.02,-45.65,tools/capture_menu_locations.gd
+21,Farm tractor,vehicle,-465.0,-0.02,-45.65,tools/capture_menu_locations.gd
+22,Food truck,vehicle,-445.0,-0.02,-45.65,tools/capture_menu_locations.gd
+23,Ride-on mower,vehicle,-415.0,-0.018,-45.65,tools/capture_menu_locations.gd
+24,Garbage truck,vehicle,-395.0,-0.018,-53.5,tools/capture_menu_locations.gd
+25,Norrsjö Shoppa,vehicle,-375.0,-0.018,-53.5,tools/capture_menu_locations.gd
+26,DAM pickup,vehicle,-355.0,-0.018,-53.5,tools/capture_menu_locations.gd
 27,Audo Sport Kvattro,vehicle,-275.0,-0.02,2.35,tools/capture_menu_locations.gd
-28,Fait Multum,vehicle,-245.0,-0.02,2.35,tools/capture_menu_locations.gd
-29,Vovlo 434,vehicle,-215.0,-0.02,2.35,tools/capture_menu_locations.gd
-30,Voksmark Passaro,vehicle,-185.0,-0.02,2.35,tools/capture_menu_locations.gd
+28,Fait Multum,vehicle,-305.0,-0.018,-53.5,tools/capture_menu_locations.gd
+29,Vovlo 434,vehicle,-285.0,-0.018,-53.5,tools/capture_menu_locations.gd
+30,Voksmark Passaro,vehicle,-265.0,-0.018,-53.5,tools/capture_menu_locations.gd
 31,Tipper truck,vehicle,-155.0,0.028,2.35,tools/capture_menu_locations.gd
 32,Bulldozer,vehicle,-125.0,-0.02,2.35,tools/capture_menu_locations.gd
-33,Merseda SLS,vehicle,-95.0,-0.02,2.35,tools/capture_menu_locations.gd
+33,Merseda SLS,vehicle,-195.0,-0.018,-53.5,tools/capture_menu_locations.gd
 34,Asphalt paver,vehicle,-65.0,-0.02,2.35,tools/capture_menu_locations.gd
-35,Concrete mixer,vehicle,-35.0,-0.02,2.35,tools/capture_menu_locations.gd
-36,Ladder truck,vehicle,-5.0,-0.02,2.35,tools/capture_menu_locations.gd
-37,Road milling machine,vehicle,25.0,-0.02,2.35,tools/capture_menu_locations.gd
-38,Road marking truck,vehicle,-20.0,-0.02,2.35,tools/capture_menu_locations.gd
-39,Vacuum truck,vehicle,-155.0,0.028,2.35,tools/capture_menu_locations.gd
-40,Snow blower,vehicle,-485.0,-0.02,2.35,tools/capture_menu_locations.gd
-41,Timber truck,vehicle,-455.0,-0.02,2.35,tools/capture_menu_locations.gd
-42,Concrete pump truck,vehicle,-425.0,0.028,2.35,tools/capture_menu_locations.gd
+35,Concrete mixer,vehicle,-145.0,-0.02,-45.65,tools/capture_menu_locations.gd
+36,Ladder truck,vehicle,-125.0,-0.02,-45.65,tools/capture_menu_locations.gd
+37,Road milling machine,vehicle,-105.0,-0.02,-45.65,tools/capture_menu_locations.gd
+38,Road marking truck,vehicle,-85.0,-0.02,-45.65,tools/capture_menu_locations.gd
+39,Vacuum truck,vehicle,-65.0,-0.02,-45.65,tools/capture_menu_locations.gd
+40,Snow blower,vehicle,-485.0,-0.02,32.65,tools/capture_menu_locations.gd
+41,Timber truck,vehicle,-465.0,-0.02,32.65,tools/capture_menu_locations.gd
+42,Concrete pump truck,vehicle,-445.0,-0.02,32.65,tools/capture_menu_locations.gd
 43,Street sweeper,vehicle,-395.0,-0.02,2.35,tools/capture_menu_locations.gd
 44,Foord Modell T,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
-45,Lamborgini Aventaro,vehicle,-335.0,-0.02,2.35,tools/capture_menu_locations.gd
-46,Porsje 911 Turbå ’86,vehicle,-305.0,-0.02,2.35,tools/capture_menu_locations.gd
-47,Willis Jip,vehicle,-275.0,-0.02,2.35,tools/capture_menu_locations.gd
-48,Bentli Continentale GT,vehicle,-245.0,-0.02,2.35,tools/capture_menu_locations.gd
-49,Adrio Matrex 670 SL,vehicle,-215.0,-0.02,2.35,tools/capture_menu_locations.gd
-50,Viarello Huntsman 350 Pro 4×4,vehicle,-185.0,-0.02,2.35,tools/capture_menu_locations.gd
+45,Lamborgini Aventaro,vehicle,-375.0,-0.018,29.5,tools/capture_menu_locations.gd
+46,Porsje 911 Turbå ’86,vehicle,-355.0,-0.018,29.5,tools/capture_menu_locations.gd
+47,Willis Jip,vehicle,-325.0,-0.018,29.5,tools/capture_menu_locations.gd
+48,Bentli Continentale GT,vehicle,-305.0,-0.018,29.5,tools/capture_menu_locations.gd
+49,Adrio Matrex 670 SL,vehicle,-285.0,-0.018,29.5,tools/capture_menu_locations.gd
+50,Viarello Huntsman 350 Pro 4×4,vehicle,-265.0,-0.018,29.5,tools/capture_menu_locations.gd
 51,Peterbild 379,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
 52,Adrio Matrex with Airstrim Globetour,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
 53,Chevray G-20 Midnight Canyon,vehicle,-95.0,-0.02,2.35,tools/capture_menu_locations.gd
 54,Teslo Sybertrak,vehicle,-65.0,-0.02,2.35,tools/capture_menu_locations.gd
-55,Volva Bargo 840 heavy recovery,vehicle,-95.0,-0.02,2.35,tools/capture_menu_locations.gd
-56,Porsje 917,vehicle,-5.0,-0.02,2.35,tools/capture_menu_locations.gd
-57,Merseda Maybar S 680,vehicle,25.0,-0.02,2.35,tools/capture_menu_locations.gd
-58,Bucket truck,vehicle,-185.0,-0.02,2.35,tools/capture_menu_locations.gd
+55,Volva Bargo 840 heavy recovery,vehicle,-145.0,-0.02,37.35,tools/capture_menu_locations.gd
+56,Porsje 917,vehicle,-125.0,-0.02,37.35,tools/capture_menu_locations.gd
+57,Merseda Maybar S 680,vehicle,-105.0,-0.02,37.35,tools/capture_menu_locations.gd
+58,Bucket truck,vehicle,-85.0,-0.02,37.35,tools/capture_menu_locations.gd
 59,Volva Flakväx 460,vehicle,-10.0,-0.02,2.35,tools/capture_menu_locations.gd
-60,Police motorcycle,vehicle,-485.0,-0.02,2.35,tools/capture_menu_locations.gd
-61,Emergency doctor,vehicle,-455.0,-0.02,2.35,tools/capture_menu_locations.gd
-62,Foord Sandcat,vehicle,-425.0,0.028,2.35,tools/capture_menu_locations.gd
-63,Volva Flakväx 6×2,vehicle,-395.0,-0.02,2.35,tools/capture_menu_locations.gd
-64,Volva AX40,vehicle,-365.0,-0.02,2.35,tools/capture_menu_locations.gd
-65,Harly Dundersson,vehicle,-335.0,-0.02,2.35,tools/capture_menu_locations.gd
+60,Police motorcycle,vehicle,-470.0,-0.02,2.35,tools/capture_menu_locations.gd
+61,Emergency doctor,vehicle,-440.0,-0.02,2.35,tools/capture_menu_locations.gd
+62,Foord Sandcat,vehicle,-410.0,-0.02,2.35,tools/capture_menu_locations.gd
+63,Volva Flakväx 6×2,vehicle,-380.0,-0.02,2.35,tools/capture_menu_locations.gd
+64,Volva AX40,vehicle,-350.0,-0.02,2.35,tools/capture_menu_locations.gd
+65,Harly Dundersson,vehicle,-320.0,-0.02,2.35,tools/capture_menu_locations.gd
 66,Volva HT-16 tracked excavator,activity,-115.0,-0.1,43.0,tools/capture_menu_extras.gd
 67,Tram,activity,-203.0,0.04,38.25,tools/capture_menu_extras.gd
 68,Motorboat,activity,79.0,-0.918651,46.0,tools/capture_menu_extras.gd
