@@ -83,7 +83,7 @@ static func schedule(parent: Node, game: Node) -> void:
 					sample.position = positions[index]
 					yard.add_child(sample)
 		yard.sample_crosswalk(street)
-		yard.sample_quay(street)
+		yard.sample_quay(game, street)
 		var buoy := game.find_child("Mooring buoy", true, false) as MeshInstance3D
 		if buoy and buoy.material_override:
 			yard.sample_material(buoy.material_override, Vector3(-0.45, 0, -2.35))
@@ -266,7 +266,7 @@ func sample_crosswalk(street) -> void:
 	street.sample_material(transparent, lamp)
 
 # The bakery approach reveals the quay both inside and outside the headlight beam.
-func sample_quay(street) -> void:
+func sample_quay(game: Node, street) -> void:
 	var distant := Vector3(-1.25, 0, -3)
 	var beam := Vector3(1.25, 0, -3)
 	for shader in [preload("res://environment/quay_rope.gdshader"),
@@ -279,6 +279,15 @@ func sample_quay(street) -> void:
 	var plate := preload("res://environment/workboat_tread_plate.gdshader")
 	street.sample_shader(plate, distant)
 	street.sample_shader(plate, beam)
+	# Sample the live launch and quay-boat finishes before they enter the drive view.
+	var launch_screen := game.launch.find_child("Spray screen", true, false) as MeshInstance3D if game.launch else null
+	var workboat := game.get_node_or_null("Kajens arbetsbåt") as Node3D
+	var hull := workboat.get_node_or_null("Rounded workboat hull") as MeshInstance3D if workboat else null
+	var deck := workboat.get_node_or_null("Foredeck nonslip panels") as MeshInstance3D if workboat else null
+	for part in [launch_screen, hull, deck]:
+		if part and part.material_override is ShaderMaterial:
+			street.sample_material(part.material_override, distant)
+			street.sample_material(part.material_override, beam)
 	var colors := StandardMaterial3D.new()
 	colors.vertex_color_use_as_albedo = true
 	colors.vertex_color_is_srgb = true

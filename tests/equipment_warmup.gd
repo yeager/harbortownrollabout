@@ -168,6 +168,10 @@ func _check() -> void:
 	passed = passed and boule_views.has([true, false]) and boule_views.has([false, true])
 	print("Lifebuoy light coverage ", lifebuoy_views)
 	passed = passed and lifebuoy_views.get("ring", 0) == 3 and lifebuoy_views.get("line", 0) == 3
+	for file in ["motorboat_windscreen", "quay_hull_paint", "workboat_deck"]:
+		if quay_views.get(file + ".gdshader", 0) != 3:
+			print("Unexpected launch/quay light combinations for ", file, ": ", quay_views.get(file + ".gdshader"))
+			passed = false
 	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
 		var mask := 15 if file in ["workboat_tread_plate", "mooring_buoy_shell"] else 3
 		if quay_views.get(file + ".gdshader", 0) != mask:
