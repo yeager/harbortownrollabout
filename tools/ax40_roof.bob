@@ -1,0 +1,2 @@
+# AX40 pressed roof skin, metres. Rounded corners clear the rear canopy.
+skin = box(2.24,2.44,.047) | bevel(vertical,.24,8)

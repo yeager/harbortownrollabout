@@ -10,8 +10,8 @@
 		0.0299999993294477
 	],
 	"bed_tip_degrees": 0,
-	"before_containment_pruning": 304,
-	"model_sha256": "867696c4630b83f9cfb55fa09185c1485d1a75b4501bc6e68bedc94f3eb6cfde",
+	"before_containment_pruning": 308,
+	"model_sha256": "a0a9be570f5d5f3cd072955a9d3e2df0f49149b594610e9f0697f8d9027b3157",
 	"profile_envelopes": [
 		"Axel",
 		"Alma"
@@ -229,6 +229,20 @@
 		},
 		{
 			"center": [
+				0.0,
+				3.5884997844696,
+				1.54999995231628
+			],
+			"frame": "front",
+			"half": [
+				1.12199997901917,
+				0.0255000852048397,
+				1.22200000286102
+			],
+			"kind": "component"
+		},
+		{
+			"center": [
 				0.000000238418579101562,
 				1.13849997520447,
 				3.40170001983643
@@ -266,6 +280,48 @@
 				1.05199992656708,
 				0.441999942064285,
 				0.0520500056445599
+			],
+			"kind": "component"
+		},
+		{
+			"center": [
+				-0.579999983310699,
+				3.6159999370575,
+				1.63995003700256
+			],
+			"frame": "front",
+			"half": [
+				0.0545000098645687,
+				0.0119999907910824,
+				0.832049965858459
+			],
+			"kind": "component"
+		},
+		{
+			"center": [
+				0.0,
+				3.6159999370575,
+				1.63995003700256
+			],
+			"frame": "front",
+			"half": [
+				0.0544999986886978,
+				0.0119999907910824,
+				0.832049965858459
+			],
+			"kind": "component"
+		},
+		{
+			"center": [
+				0.579999983310699,
+				3.6159999370575,
+				1.63995003700256
+			],
+			"frame": "front",
+			"half": [
+				0.0545000098645687,
+				0.0119999907910824,
+				0.832049965858459
 			],
 			"kind": "component"
 		},
@@ -734,13 +790,13 @@
 		{
 			"center": [
 				0.0,
-				3.65699982643127,
+				3.64499974250793,
 				0.650000035762787
 			],
 			"frame": "front",
 			"half": [
 				0.101999990642071,
-				0.0319999717175961,
+				0.0439999364316463,
 				0.101999990642071
 			],
 			"kind": "component"
@@ -818,14 +874,14 @@
 		{
 			"center": [
 				0.0,
-				3.55099987983704,
+				3.52349972724915,
 				1.47994995117188
 			],
 			"frame": "front",
 			"half": [
 				1.10199999809265,
-				0.0770000442862511,
-				1.15205001831055
+				0.0495000146329403,
+				1.15204989910126
 			],
 			"kind": "component"
 		},
@@ -3646,7 +3702,7 @@
 	],
 	"schema": 2,
 	"scope": "closed-bed compound boxes; 10-micrometre position weld, 2mm margin, full wheel roll and front-pin steering arc envelopes; validate against actual imported poses before use",
-	"source_components": 296,
+	"source_components": 300,
 	"steering_ram_capsule_radius_m": {
 		"steering_-1": 0.130222525119781,
 		"steering_1": 0.130222525119781

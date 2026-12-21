@@ -293,9 +293,15 @@ def cab(parent,p):
             angle=math.radians(start+90*i/8)
             outline.append((x+.20*math.cos(angle),y+.20*math.sin(angle)))
     n=len(outline)
-    verts=[(x,y,z) for z in [ROOF-.15,ROOF] for x,y in outline]
+    verts=[(x,y,z) for z in [ROOF-.15,ROOF-.055] for x,y in outline]
     faces=[tuple(reversed(range(n))),tuple(range(n,n*2))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
-    mesh('Cab_roof',verts,faces,p['polymer'],parent,.020)
+    mesh('Cab_roof',verts,faces,p['polymer'],parent,.014)
+    # The skin projects forward over the screen. Keep the rear edge at -.33
+    # and the stamped ribs within the drawing's 3.626 m roof envelope.
+    skin,panels=bob_solid('ax40_roof.bob')
+    mesh('Cab_roof_skin',[(v.x,-1.55+v.y,ROOF-.0375+v.z) for v in skin],panels,p['paint'],parent)
+    for x in [-.58,0,.58]:
+        box('Roof_pressing',(x,-1.64,ROOF-.010),(.105,1.66,.020),p['paint'],parent,.009)
     for side in [-1,1]:
         cylinder('Front_cab_pillar',(side*.98,-2.54,2.34),(side*.94,-2.37,3.48),.045,p['polymer'],parent)
         cylinder('Rear_cab_pillar',(side*.98,-.44,2.27),(side*.94,-.44,3.48),.047,p['polymer'],parent)
@@ -422,7 +428,7 @@ def cab(parent,p):
         for z,height in [(3.166,.404),(2.856,.166)]:
             box('Mirror_housing',(side*1.51,-2.52,z),(.22,.16,height),p['polymer'],parent,.032)
             box('Mirror_glass',(side*1.51,-2.435,z),(.18,.015,height-.039),p['metal'],parent,.013)
-    box('Beacon_mount',(0,-.65,3.657),(.20,.20,.06),p['polymer'],parent,.02)
+    box('Beacon_mount',(0,-.65,3.645),(.20,.20,.084),p['polymer'],parent,.02)
     cylinder('Amber_roof_beacon',(0,-.65,3.684),(0,-.65,3.84),.085,p['amber'],parent,24)
 
 
