@@ -1,0 +1,5 @@
+# Trionn 530 header crop-divider caps
+
+An independent [CLAAS TRION cutterbar brochure photograph](https://cdn.claas.com/app/2021/trion/download/trion-700_en-gb.pdf#page=9) informed the pale front tips and green upper strips on the outer header dividers. These are game-scale styling details on the existing fictional CLAARS TRIONN 530, not exact manufacturer parts. Both sides use the existing body materials, adding four meshes without new materials or collision.
+
+The isolated Blender 5.3.1 generator `tools/build_trionn.py` regenerated editable `source_blender/trionn_530.blend` and `vehicles/trionn_530.glb`. Mesh count rose from 454 to 458, material count stayed 16. Astra 6.3 was not available. The pinned Godot NG build 2 imported the candidate in a fresh XDG profile; `tests/harvest_delivery.gd` exited zero, covering boarding, wheel motion, barley harvest and grain delivery. A [front graphical capture](../verification/trionn-header-divider-20261221.png) shows both pale tips clear of the reel, teeth, ground, cab and planted barley. This asset change has no measured FPS or Windows claim.

@@ -252,6 +252,9 @@ axle("Crop feed auger",(0,-3.32,.725),.149,5.46,v.METAL,header)
 for side in (-1,1):
     panel=box("Outer crop divider",(side*2.88,-3.62,.55),(.19,1.69,.34),red,.071,header)
     panel.rotation_euler.x=.12
+    # Pale leading cap and green upper strip give the cutterbar a readable end profile.
+    box("Crop divider pale nose",(side*2.88,-4.28,.75),(.205,.43,.13),ivory,.026,header)
+    box("Crop divider green crown",(side*2.88,-3.81,.765),(.217,.91,.058),green,.018,header)
 reel=bpy.data.objects.new("Reel rotation pivot",None)
 bpy.context.collection.objects.link(reel)
 reel.parent=header

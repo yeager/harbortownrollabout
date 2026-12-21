@@ -2538,3 +2538,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Reject an isolated fire-station vent-wire source join after pinned AMD Linux comparison. It saved 39 median draws, but changed 126 endpoint pixels and the valid warm paired timing was 2.184 ms slower; the second candidate timing lost window focus. No model or FPS change was shipped. [Evidence](test-reviews/firehouse-vent-wire-join-rejected-20261221.md).
 
 - [x] Reject a footprint-based shortcut in the broad ground shader on pinned AMD Linux. The corrected 90-frame A/B matched route and endpoint pixels, but viewport GPU medians were 11.385/11.367 ms; the reverse pair failed scene parity. No shader or FPS change was shipped. [Evidence](test-reviews/ground-noise-footprint-rejected-20261221.md).
+
+- [x] Add pale leading tips and green crown strips to both Trionn 530 header crop dividers using an independent CLAAS cutterbar reference. Editable Blender source, pinned-engine import, graphical front clearance and harvest-to-delivery test passed. The four meshes add no material; FPS and full model quality remain open. [Review](model-reviews/trionn-header-divider-20261221.md).
