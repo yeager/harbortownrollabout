@@ -14,3 +14,9 @@ Four fresh absolute XDG profiles ran a matched, uninstrumented 120-frame A/B/B/A
 | A2 | 113.02 ms | 1 | 98.62 ms | 22.37 ms |
 
 Frame 10 stayed near 97–105 ms across all runs and is a separate first-use/startup issue. The A1–A2 median drift is too large to claim a steady-FPS gain; the supported gain is removal of the identified frame-108 stutter. A graphical warmup test confirmed the live boat-ring material identity appears in both light views and that warmup views are released; the [menu capture](../verification/depot-boat-ring-warmup-menu-20261221.png) was inspected. Linux evidence does not establish Windows performance.
+
+## Remaining near-start frame 10
+
+An isolated exact-main `c01da664` follow-up kept the existing equipment warmup and traced the separate frame-10 stall on pinned Godot NG build 2. Three first-use GLES link-status query groups took about 19.8, 10.0 and 9.2 ms. Engine material/mesh RID mapping and live scene-tree enumeration associated the largest shader key `21c5ed5eed9ce911f0578cf4bc50c41e5236f1a3` with six fire-engine rear indicator, reversing and tail-lamp meshes. Key `35d0e8fda4d8ab34e500fb219fa5e8bbf2d47770` mapped to five food/ice-cream prop meshes. The third key `dfd41136975de07f913983863f24c47398e72d06` had eight material/mesh RIDs without an identified live scene-tree owner in this trace.
+
+Two isolated prototypes sampled the fire-engine tail-lamp finish in existing splash light views. A material-only sample left about 20.1 ms of the `21c5…` link-status work at route frame 10; sampling the exact live tail-lamp mesh and material left 19.9 ms. Neither moved the key before measured frames. These probes are rejected without product timing or code changes. Frame 10 also includes other shader and non-shader work, so it remains unresolved. Raw diagnostic evidence is under `/home/yeager/.cache/depot-start-20261221/{trace,candidate-trace,mesh-trace}`. Linux evidence does not establish Windows performance.
