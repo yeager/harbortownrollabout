@@ -2658,8 +2658,8 @@ msgstr "Hormigón entregado."
 msgid "Harvest barley with the combine."
 msgstr "Cosecha cebada con la cosechadora."
 
-msgid "Drive over the grain grate at Kornvik."
-msgstr "Pasa por la rejilla de descarga de Kornvik."
+msgid "Stop beside the grain grate to unload."
+msgstr "Detente junto a la rejilla de grano para descargar."
 
 msgid "Barley delivered to Kornvik."
 msgstr "Cebada entregada a Kornvik."

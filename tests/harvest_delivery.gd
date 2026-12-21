@@ -36,10 +36,46 @@ func check_harvest_resume(game: Node3D) -> void:
 			break
 	assert(farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
 	var balance: int = game.wallet
-	var delivery_position := Vector3(farm.DELIVERY.x, farm.combine.position.y, farm.DELIVERY.z)
+	farm.combine.position = Vector3(farm.DELIVERY.x, farm.combine.position.y, farm.DELIVERY.z)
+	farm.combine.rotation.y = -PI * .5
+	farm.drive_speed = 0.0
+	assert(not farm._ready_to_unload(), "Driving over the grate must not start unloading.")
+	var delivery_position := Vector3(farm.UNLOAD_PARK.x, farm.combine.position.y, farm.UNLOAD_PARK.z)
 	farm.combine.position = delivery_position
-	farm.advance(Vector2.ZERO, 0.0)
-	assert(farm.delivered and farm.loaded == 0 and game.wallet == balance + 15)
+	farm.combine.rotation.y = -PI * .5
+	farm.drive_speed = 1.0
+	assert(not farm._ready_to_unload(), "The combine must stop before unloading.")
+	farm.drive_speed = 0.0
+	assert(farm._ready_to_unload())
+	farm.advance(Vector2.ZERO, 1.0 / 60.0)
+	assert(farm.unload_phase == 1 and not farm.delivered and game.wallet == balance)
+	assert(not farm._ready_to_unload() or farm.drive_speed == 0.0)
+	for frame in 36:
+		farm.advance(Vector2.ZERO, 1.0 / 60.0)
+	assert(farm.auger_progress > 0.4 and farm.auger_progress < 1.0)
+	assert(farm.vehicle_bounds.encloses(game._model_bounds(farm.combine, farm.combine)))
+	var partial_unload: Dictionary = farm.checkpoint()
+	game._save_checkpoint()
+	assert(farm.leave(true))
+	assert(farm.unload_phase == 0 and is_zero_approx(farm.auger_progress))
+	assert(game.walker.visible and not farm.operator.visible and game.wallet == balance)
+	game.queue_free()
+	await process_frame
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	game.set_process(false)
+	game._resume_road_checkpoint()
+	farm = game.harvest_landmark
+	assert(farm.driving and farm.unload_phase == 1 and not game.walker.visible)
+	assert(absf(farm.auger_progress - partial_unload.auger_progress) < .001)
+	assert(game.wallet == balance)
+	for frame in 250:
+		farm.advance(Vector2.ZERO, 1.0 / 60.0)
+		if farm.unload_phase == 0 and farm.delivered:
+			break
+	assert(farm.delivered and farm.loaded == 0 and farm.unload_phase == 0 and game.wallet == balance + 15)
 	assert(game.road_checkpoint.kornvik_harvest.delivered)
 	var receipt_count: int = game.phone.delivery_receipts.count("Barley delivered to Kornvik.")
 	assert(receipt_count == 1)
@@ -93,6 +129,12 @@ func run() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var farm = game.harvest_landmark
+	var legacy_checkpoint: Dictionary = farm.checkpoint()
+	legacy_checkpoint.erase("auger_progress")
+	legacy_checkpoint.erase("unload_phase")
+	legacy_checkpoint.erase("unload_timer")
+	farm.restore(legacy_checkpoint, false)
+	assert(farm.unload_phase == 0 and is_zero_approx(farm.auger_progress))
 	if "--harvest-profiles" in OS.get_cmdline_user_args():
 		check_harvest_profiles(game)
 		return
@@ -282,10 +324,10 @@ func run() -> void:
 	assert(farm.monitor_speed.text == game.tr("%d km/h") % 0)
 	game._change_seat()
 	assert(farm.driving and farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
-	assert(game.phone.messages.front() == "Drive over the grain grate at Kornvik.",
+	assert(game.phone.messages.front() == "Stop beside the grain grate to unload.",
 		"Reboarding a full combine must remind the driver to deliver the barley.")
 	# Leave the field along the access lane before turning toward the intake.
-	var waypoints := [Vector2(12, -8), Vector2(farm.DELIVERY.x, farm.DELIVERY.z)]
+	var waypoints := [Vector2(12, -8), Vector2(farm.UNLOAD_PARK.x, farm.UNLOAD_PARK.z)]
 	var waypoint := 0
 	for frame in 3600:
 		var position := Vector2(farm.combine.position.x, farm.combine.position.z)
@@ -294,7 +336,10 @@ func run() -> void:
 		var forward: Vector3 = -farm.combine.basis.z
 		var heading := Vector2(forward.x, forward.z)
 		var turn := heading.angle_to(position.direction_to(waypoints[waypoint]))
+		var distance := position.distance_to(waypoints[waypoint])
 		var throttle := lerpf(1.0, .35, minf(absf(turn), 1.0))
+		if waypoint == 1 and distance < 3.0:
+			throttle = -1.0 if farm.drive_speed > .12 else 0.0
 		Input.action_press("ui_right", clampf(turn * 2.4, 0.0, 1.0))
 		Input.action_press("ui_left", clampf(-turn * 2.4, 0.0, 1.0))
 		Input.action_press("ui_up", throttle)
@@ -317,6 +362,11 @@ func run() -> void:
 	assert(not game.vehicle_audio.grain_delivery.playing)
 	assert(farm.delivered and farm.loaded == 0 and not farm.grate_beacon.visible)
 	assert(game.wallet == coins_before_harvest + 15 and game.phone.delivery_receipts.count(delivery_message) == 1)
+	for frame in 80:
+		farm.advance(Vector2.ZERO, 1.0 / 60.0)
+		if farm.unload_phase == 0:
+			break
+	assert(farm.unload_phase == 0 and is_zero_approx(farm.auger_progress))
 	game._change_seat()
 	assert(not farm.driving)
 	game._change_seat()

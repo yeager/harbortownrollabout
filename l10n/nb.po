@@ -2651,8 +2651,8 @@ msgstr "Betongen er levert."
 msgid "Harvest barley with the combine."
 msgstr "Høst bygg med skurtreskeren."
 
-msgid "Drive over the grain grate at Kornvik."
-msgstr "Kjør over kornristen ved Kornvik."
+msgid "Stop beside the grain grate to unload."
+msgstr "Stans ved siden av kornristen for å tømme."
 
 msgid "Barley delivered to Kornvik."
 msgstr "Bygg levert til Kornvik."

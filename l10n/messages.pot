@@ -2580,7 +2580,7 @@ msgstr ""
 msgid "Harvest barley with the combine."
 msgstr ""
 
-msgid "Drive over the grain grate at Kornvik."
+msgid "Stop beside the grain grate to unload."
 msgstr ""
 
 msgid "Barley delivered to Kornvik."

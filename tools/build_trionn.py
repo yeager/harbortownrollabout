@@ -361,6 +361,20 @@ bpy.ops.uv.smart_project(island_margin=.02)
 bpy.ops.object.mode_set(mode="OBJECT")
 for side in (-1,1):
     axle("Discharge chute hinge pin",(auger_x+side*.151,2.65,3.077),.031,.034,v.METAL)
+# The auger folds along the body and swings out over the left side to unload.
+# Keep its hinge at the front collar so all moving pieces share one transform.
+auger_pivot = bpy.data.objects.new("Discharge auger pivot", None)
+bpy.context.collection.objects.link(auger_pivot)
+auger_pivot.parent = root
+auger_pivot.location = (auger_x, -1.23, auger_z)
+for part in tuple(bpy.data.objects):
+    if part.name.startswith(("Discharge tube", "Discharge front collar",
+                             "Discharge mid collar", "Discharge outlet collar",
+                             "Discharge rubber chute", "Discharge chute hinge pin")):
+        world_position = part.matrix_world.translation.copy()
+        part.parent = auger_pivot
+        part.matrix_parent_inverse = Matrix.Identity(4)
+        part.location = world_position - auger_pivot.location
 # Keep new details in a few shared mesh objects to limit draw overhead.
 for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Hood crown", "Hood crown assembly"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]

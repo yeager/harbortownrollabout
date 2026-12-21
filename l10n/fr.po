@@ -2666,8 +2666,8 @@ msgstr "Béton livré."
 msgid "Harvest barley with the combine."
 msgstr "Récolte de l’orge avec la moissonneuse."
 
-msgid "Drive over the grain grate at Kornvik."
-msgstr "Passe sur la grille à céréales de Kornvik."
+msgid "Stop beside the grain grate to unload."
+msgstr "Arrêtez-vous à côté de la grille à céréales pour décharger."
 
 msgid "Barley delivered to Kornvik."
 msgstr "Orge livrée à Kornvik."

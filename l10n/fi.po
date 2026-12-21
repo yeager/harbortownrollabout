@@ -2647,8 +2647,8 @@ msgstr "Betoni toimitettu."
 msgid "Harvest barley with the combine."
 msgstr "Korjaa ohraa leikkuupuimurilla."
 
-msgid "Drive over the grain grate at Kornvik."
-msgstr "Aja Kornvikin viljaritilän yli."
+msgid "Stop beside the grain grate to unload."
+msgstr "Pysähdy viljaritilän viereen tyhjentääksesi säiliön."
 
 msgid "Barley delivered to Kornvik."
 msgstr "Ohra toimitettu Kornvikiin."

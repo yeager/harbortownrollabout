@@ -5,12 +5,18 @@ const SITE := Vector3(-600, 0, 75)
 const MAP_STOP := Vector3(-544,0,64)
 const GRAIN_APRON := Rect2(18,-9,28,22)
 const DELIVERY := Vector3(30, 0, -6)
+const UNLOAD_PARK := Vector3(28.8, 0, -11.65)
+const AUGER_OUTLET := Vector3(0, 0, -3.88)
+const UNLOAD_TOLERANCE := Vector2(1.5, .65)
 
 const COMBINE_HOME := Vector3(2, .005, -6.8)
 const COMBINE_HOME_HEADING := PI * .57
 const CAB_LADDER_FOOT := Vector3(-4.0, 0.0, -2.25)
 const CAB_BOARD_RADIUS := 1.8
 const LOAD_TARGET := 12
+const AUGER_OPEN_TIME := 1.2
+const GRAIN_TRANSFER_TIME := 1.0
+const AUGER_SWING_ANGLE := PI * .5
 const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
 const HARVEST_AREA := Rect2(-52,-6,68,31)
@@ -29,6 +35,8 @@ var harvested: Dictionary = {}
 var loaded := 0
 var bounds_index := -1
 var vehicle_bounds: AABB
+var folded_vehicle_bounds: AABB
+var auger_sweep_bounds: AABB
 var drive_speed := 0.0
 var reaping := false
 var cab_view := false
@@ -43,6 +51,12 @@ var monitor_load: Label3D
 var monitor_fill: MeshInstance3D
 var delivered := false
 var grate_beacon: MeshInstance3D
+var parking_marker: Node3D
+var grain_stream: MeshInstance3D
+var auger_pivot: Node3D
+var auger_progress := 0.0
+var unload_phase := 0 # 0 idle, 1 extending, 2 transferring, 3 folding.
+var unload_timer := 0.0
 
 func build(town: Node3D, plant_edge_x: float) -> void:
 	city = town
@@ -114,6 +128,7 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 		DELIVERY+Vector3(1.95,1.34,.0),Color("#ffce52"),false,self)
 	grate_beacon.material_override = city._material(Color("#ffce52"),.6,true)
 	grate_beacon.hide()
+	_add_unloading_guide()
 	city._make_box("Grain delivery beacon post",Vector3(.085,1.22,.085),
 		DELIVERY+Vector3(1.95,.61,.0),blue,false,self)
 	combine = Node3D.new()
@@ -125,7 +140,18 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 	model.rotation.y = PI
 	combine.add_child(model)
 	_arrange_cab(model)
-	vehicle_bounds = city._model_bounds(combine,combine)
+	auger_pivot = model.find_child("Discharge auger pivot", true, false) as Node3D
+	assert(is_instance_valid(auger_pivot), "Trionn discharge pivot missing")
+	folded_vehicle_bounds = city._model_bounds(combine, combine)
+	auger_sweep_bounds = folded_vehicle_bounds
+	if auger_pivot:
+		for fraction in [0.25, 0.5, 0.75, 1.0]:
+			auger_pivot.rotation.y = AUGER_SWING_ANGLE * fraction
+			auger_sweep_bounds = auger_sweep_bounds.merge(city._model_bounds(combine, combine))
+		auger_pivot.rotation.y = 0.0
+		# Five samples plus margin cover the arc between the sampled poses.
+		auger_sweep_bounds = auger_sweep_bounds.grow(.12)
+	vehicle_bounds = folded_vehicle_bounds
 	_add_cab_monitor(model)
 	_mount_steering_wheel(model)
 	_mount_cab_controls(model)
@@ -134,6 +160,7 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 	reel_pivot = combine.find_child("Reel rotation pivot", true, false) as Node3D
 	bounds_index = city.building_bounds.size()
 	city.building_bounds.append(combine.global_transform * vehicle_bounds)
+	_add_grain_stream()
 
 func _arrange_cab(model: Node3D) -> void:
 	# The imported model faces +Z. Negative X puts the console on the driver's right.
@@ -852,6 +879,8 @@ func checkpoint() -> Dictionary:
 		"position": combine.position, "heading": combine.rotation.y,
 		"cut": harvested.keys(), "delivered": delivered,
 		"driving": driving, "cab_view": cab_view,
+		"auger_progress": auger_progress, "unload_phase": unload_phase,
+		"unload_timer": unload_timer,
 	}
 
 func restore(saved: Dictionary, resume_driver := true) -> void:
@@ -886,7 +915,23 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
 	delivered = saved.get("delivered", false) == true and harvested.size() == LOAD_TARGET
 	loaded = 0 if delivered else harvested.size()
+	var saved_phase: Variant = saved.get("unload_phase", 0)
+	var saved_progress: Variant = saved.get("auger_progress", 0.0)
+	var saved_timer: Variant = saved.get("unload_timer", 0.0)
+	unload_phase = clampi(saved_phase, 0, 3) if saved_phase is int else 0
+	auger_progress = clampf(saved_progress, 0.0, 1.0) if saved_progress is float and is_finite(saved_progress) else 0.0
+	unload_timer = clampf(saved_timer, 0.0, GRAIN_TRANSFER_TIME) if saved_timer is float and is_finite(saved_timer) else 0.0
+	if (unload_phase in [1, 2] and (delivered or loaded != LOAD_TARGET)) or (unload_phase == 3 and not delivered) \
+			or not (resume_driver and saved.get("driving", false) == true):
+		unload_phase = 0
+		auger_progress = 0.0
+		unload_timer = 0.0
+	if unload_phase == 0:
+		auger_progress = 0.0
+	_pose_auger()
 	grate_beacon.visible = loaded == LOAD_TARGET
+	parking_marker.visible = loaded == LOAD_TARGET
+	_pose_grain_stream()
 	if resume_driver and saved.get("driving", false) == true and city.walker.visible and not city.scooter.visible:
 		driving = true
 		cab_view = saved.get("cab_view", false) == true
@@ -909,7 +954,7 @@ func board() -> void:
 	_seat_operator()
 	city.walker.hide()
 	drive_speed = 0.0
-	city.phone.receive("Drive over the grain grate at Kornvik." if loaded == LOAD_TARGET else "Harvest barley with the combine.")
+	city.phone.receive("Stop beside the grain grate to unload." if loaded == LOAD_TARGET else "Harvest barley with the combine.")
 
 func leave(recovery := false) -> bool:
 	var landing := Vector3.ZERO
@@ -927,8 +972,14 @@ func leave(recovery := false) -> bool:
 			if city._on_foot_clear(landing):
 				clear = true
 				break
-	if not clear:
+	if not clear or (unload_phase != 0 and not recovery):
 		return false
+	if recovery:
+		unload_phase = 0
+		auger_progress = 0.0
+		unload_timer = 0.0
+		_pose_grain_stream()
+		_pose_auger()
 	reaping = false
 	driving = false
 	operator.hide()
@@ -946,10 +997,71 @@ func hint() -> String:
 		return tr("Barley delivered to Kornvik.")
 	if loaded < LOAD_TARGET:
 		return tr("Harvest barley with the combine.") + "  %d/%d" % [loaded,LOAD_TARGET]
-	return tr("Drive over the grain grate at Kornvik.")
+	return tr("Stop beside the grain grate to unload.")
+
+func _add_unloading_guide() -> void:
+	parking_marker = Node3D.new()
+	parking_marker.name = "Combine unloading stop guide"
+	add_child(parking_marker)
+	var yellow := Color("#ffce52")
+	for x in [-1.4, 1.4]:
+		city._make_box("Stop guide side", Vector3(.10,.012,3.8),
+			UNLOAD_PARK + Vector3(x,-.008,0), yellow, false, parking_marker)
+	for z in [-1.9, 1.9]:
+		city._make_box("Stop guide end", Vector3(2.9,.012,.10),
+			UNLOAD_PARK + Vector3(0,-.008,z), yellow, false, parking_marker)
+	parking_marker.hide()
+
+func _add_grain_stream() -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = .038
+	mesh.bottom_radius = .11
+	mesh.height = 1.0
+	mesh.radial_segments = 8
+	grain_stream = MeshInstance3D.new()
+	grain_stream.name = "Unloading barley stream"
+	grain_stream.mesh = mesh
+	grain_stream.material_override = city._material(Color("#e9c565"), .88)
+	grain_stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grain_stream)
+	grain_stream.hide()
+
+func _extended_outlet() -> Vector3:
+	var hinge := auger_pivot.global_position
+	var extended_basis := auger_pivot.global_basis * Basis(Vector3.UP, AUGER_SWING_ANGLE - auger_pivot.rotation.y)
+	return to_local(hinge + extended_basis * AUGER_OUTLET)
+
+func _ready_to_unload() -> bool:
+	if loaded != LOAD_TARGET or delivered or absf(drive_speed) > .20:
+		return false
+	var outlet := _extended_outlet()
+	return absf(outlet.x - DELIVERY.x) <= UNLOAD_TOLERANCE.x \
+		and absf(outlet.z - DELIVERY.z) <= UNLOAD_TOLERANCE.y
+
+func _pose_grain_stream() -> void:
+	if unload_phase != 2:
+		grain_stream.hide()
+		return
+	var top := to_local(auger_pivot.to_global(AUGER_OUTLET))
+	var bottom := DELIVERY + Vector3(0, .04, 0)
+	var direction := bottom - top
+	grain_stream.position = (top + bottom) * .5
+	grain_stream.quaternion = Quaternion(Vector3.UP, direction.normalized())
+	grain_stream.scale = Vector3(1, direction.length(), 1)
+	grain_stream.show()
 
 func advance(keys: Vector2, delta: float) -> void:
 	reaping = false
+	if unload_phase != 0:
+		_advance_unload(delta)
+		return
+	if _ready_to_unload():
+		drive_speed = 0.0
+		unload_phase = 1
+		unload_timer = 0.0
+		_advance_unload(delta)
+		city._save_checkpoint()
+		return
 	# A shorter visual lock than the real hydraulic steering suits digital controls.
 	var steering := clampf(keys.x, -1.0, 1.0)
 	_set_steering_wheel_angle(move_toward(steering_wheel_angle, steering * PI * .85, delta * 8.0))
@@ -980,16 +1092,50 @@ func advance(keys: Vector2, delta: float) -> void:
 				_cut_barley(crop)
 		if reaping:
 			reel_pivot.rotate_x(delta * drive_speed / .349)
-	if loaded == LOAD_TARGET and combine.position.distance_to(DELIVERY) < 3.5:
-		city.vehicle_audio.play_grain_delivery(self)
-		city._reward_delivery(15)
-		city.phone.record_delivery("Barley delivered to Kornvik.", "")
-		city.phone.receive("Barley delivered to Kornvik.")
-		loaded = 0
-		delivered = true
-		grate_beacon.hide()
+	if _ready_to_unload():
+		drive_speed = 0.0
+		unload_phase = 1
+		unload_timer = 0.0
+		_advance_unload(delta)
 		city._save_checkpoint()
+		return
 	_update_cab_monitor(drive_speed)
+
+func _pose_auger() -> void:
+	if not is_instance_valid(auger_pivot):
+		return
+	auger_pivot.rotation.y = AUGER_SWING_ANGLE * auger_progress
+	vehicle_bounds = auger_sweep_bounds if unload_phase != 0 else folded_vehicle_bounds
+	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
+
+func _advance_unload(delta: float) -> void:
+	if unload_phase == 1:
+		auger_progress = move_toward(auger_progress, 1.0, maxf(delta, 0.0) / AUGER_OPEN_TIME)
+		if auger_progress >= 1.0:
+			unload_phase = 2
+			unload_timer = 0.0
+	elif unload_phase == 2:
+		unload_timer += maxf(delta, 0.0)
+		if unload_timer >= GRAIN_TRANSFER_TIME and not delivered:
+			city.vehicle_audio.play_grain_delivery(self)
+			city._reward_delivery(15)
+			city.phone.record_delivery("Barley delivered to Kornvik.", "")
+			city.phone.receive("Barley delivered to Kornvik.")
+			loaded = 0
+			delivered = true
+			grate_beacon.hide()
+			parking_marker.hide()
+			unload_phase = 3
+			unload_timer = 0.0
+			city._save_checkpoint()
+	elif unload_phase == 3:
+		auger_progress = move_toward(auger_progress, 0.0, maxf(delta, 0.0) / AUGER_OPEN_TIME)
+		if auger_progress <= 0.0:
+			unload_phase = 0
+			city._save_checkpoint()
+	_pose_auger()
+	_pose_grain_stream()
+	_update_cab_monitor(0.0)
 
 func _cut_barley(point: Vector2) -> void:
 	if not HARVEST_AREA.has_point(point):
@@ -1005,4 +1151,5 @@ func _cut_barley(point: Vector2) -> void:
 		_pose_barley(row,section*10+column,false)
 	if loaded == LOAD_TARGET:
 		grate_beacon.show()
-		city.phone.receive("Drive over the grain grate at Kornvik.")
+		parking_marker.show()
+		city.phone.receive("Stop beside the grain grate to unload.")
