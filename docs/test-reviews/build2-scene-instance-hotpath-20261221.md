@@ -1,0 +1,13 @@
+# Godot NG build 2 scene-instance hotpath attribution
+
+Engine source: `26443087bfe952f18f84f3a1973f9c3bd2ad66eb`; local editor reports `4.8.stable_harbortown2.harbortown.26443087b`. Game main inspected at `f91cc4f8`. Active worktrees were not modified.
+
+The current full-midnight Station fixture used the pinned build 2 on AMD Linux/X11/OpenGL Compatibility. Its two 180-frame build-2 runs had 28.642 and 29.742 ms median frame times, with the same 8,145 median draws, 1,422,865 median primitives, and traffic trajectory checksum 2653508291. These are existing matched-fixture runs, not a new A/B or a new FPS claim. See `docs/test-reviews/full-night-build1-build2-abba-amd-20261221.md` in the game repository and `/home/yeager/.cache/build2-dark-abba/{b1,b2}/`.
+
+The relevant source path is `RendererSceneCull::instance_set_transform` and `_update_dirty_instance` in `servers/rendering/renderer_scene_cull.cpp`, then `_update_instance` and `RendererSceneCull::PairInstances::pair` in the same file/header. A moving geometry instance updates its transformed bounds, calls the scenario `DynamicBVH::update`, and rebuilds pairing candidates. Earlier instrumented route attribution ranked pairing above BVH update, but its clock overhead means the reported substage milliseconds are not additive frame-time savings; see `docs/test-reviews/dirty-instance-substages-amd-20261220.md`.
+
+Two apparent fast paths already exist in build 2. `RendererSceneCull::instance_set_transform` returns when the new transform equals the stored one. `DynamicBVH::update` in `core/math/dynamic_bvh.cpp` returns without removing/reinserting a leaf when both volume endpoints are approximately equal. Adding the same comparisons at these sites would duplicate current behavior. A skip based only on equal transformed bounds is not safe without accounting for material, dependency, shadow, motion-vector, and pairing state. The earlier exact-bounds probe found only 0.811% equal-bound pair queries and 0.143% without AABB/dependency rebuild flags (`pairing-bounds-amd-20261219.md`).
+
+Earlier pair-record reuse retained 99.56% of records, but its controlled drive had no reliable frame-time improvement (`pair-retention-amd-20261219.md`). Reducing optional BVH incremental optimization passes also had control drift larger than the apparent gain (`bvh-incremental-iterations-amd-20261220.md`). A corrected RID map attributes the high dirty counts to moving fire-engine and ambulance traffic geometry rather than static parked cars (`rid-root-identity-correction-amd-20261220.md`). Those rejected experiments were not repeated.
+
+No new engine candidate, graphical comparison, or FPS improvement is claimed. These observations concern AMD Linux and do not establish Windows performance.
