@@ -169,6 +169,14 @@ func run() -> void:
 	assert(farm.driving)
 	assert(not game.walker.visible and farm.operator.visible)
 	assert_operator_pose(game, farm)
+	# The pause menu can change portraits without leaving a shared-profile cab.
+	game._toggle_pause()
+	for alma in [true, false]:
+		game._select_player_profile(alma, false)
+		assert(farm.driving and not game.walker.visible and farm.operator.is_visible_in_tree())
+		assert(farm.operator.get_node("AlmaPortrait" if alma else "AxelPortrait").is_visible_in_tree())
+		assert_operator_pose(game, farm)
+	game._toggle_pause()
 	var doorway: Vector3 = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	var block_index: int = game.building_bounds.size()
 	game.building_bounds.append(AABB(doorway - Vector3(.5, 0, .5), Vector3(1, 2, 1)))

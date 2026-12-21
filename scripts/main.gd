@@ -17002,6 +17002,8 @@ func _apply_player_appearance() -> void:
 	_update_walker_cuffs(jacket)
 
 	_update_skipper_seat()
+	if harvest_landmark.driving:
+		harvest_landmark._seat_operator()
 	road_driver.scale *= .78
 	road_driver.position = Vector3(-.32, .88 - .87 * road_driver.scale.y, -.04)
 
