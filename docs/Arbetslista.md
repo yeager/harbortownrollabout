@@ -2591,3 +2591,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Add raked cab entry grab rails and a shaped threshold to the parked S450 loader using Bob 0.1.5 and Blender. The single-mesh/five-material model adds 212 triangles; pinned Godot NG import, construction-site scenario and matched graphical views passed. FPS was not measured. [Review](model-reviews/skid-steer.md#cab-entry-rails-and-sill).
 
 - [x] Measure the proposed build-2 pairing type-mask reorder on a focused 120-frame Bakery route. Only 28,241 of 6.7 million callbacks (0.422%) had a rejecting mask; checking every callback first would avoid very few AABB tests. Reject the reorder without an engine or FPS change. [Evidence](test-reviews/build2-pair-mask-frequency-20261221.md).
+
+- [x] Shape the Trionn 530 cab roof and visor in Bob and group the six work lamps. Pinned Godot NG passed the boarded graphical review, harvesting, unloading, resume and profile checks on AMD. [Before and after](model-reviews/trionn-cab-roof-20261221.md).

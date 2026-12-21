@@ -40,6 +40,7 @@ def combine_body():
         "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
         "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
         "Front_arch": v.DARK, "Rear_arch": v.DARK,
+        "Cab_roof": ivory, "Cab_visor": v.DARK,
     }
     with TemporaryDirectory() as work:
         source = Path(work) / "trionn.obj"
@@ -212,7 +213,6 @@ for y in (-.70, 1.54):
     box("Grain tank guard cross rail",(0,y,4.16),(2.84,.049,.047),guard,0)
 box("Feeder housing",(0,-2.14,1.15),(1.34,1.64,.81),green)
 operator_cab()
-box("Cab roof",(0,-1.70,3.71),(2.42,1.68,.22),ivory,.081)
 for side in (-1,1):
     box("Glazing pillar",(side*1.04,-2.505,2.88),(.102,.075,1.45),v.DARK)
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
@@ -231,7 +231,7 @@ for side in (-1,1):
         box("Side cooling slot",(side*1.611,(start+end)/2,2.72+index*.112),
             (.017,end-start,.026),v.METAL,0)
     for index in range(3):
-        box("Cab LED work lamp",(side*(.35+.30*index),-2.55,3.63),(.182,.08,.105),v.HEADLAMP)
+        box("Cab LED work lamp",(side*(.35+.30*index),-2.572,3.654),(.182,.08,.105),v.HEADLAMP)
     for y,radius,width,x in ((-1.11,.85,.66,1.40),(1.99,.58,.40,1.26)):
         pivot=bpy.data.objects.new("Rolling wheel",None)
         bpy.context.collection.objects.link(pivot)
@@ -419,7 +419,7 @@ for part in tuple(bpy.data.objects):
         part.matrix_parent_inverse = Matrix.Identity(4)
         part.location = world_position - auger_pivot.location
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
+for prefix, group_name in (("Cab LED work lamp", "Cab LED work lamps"), ("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")

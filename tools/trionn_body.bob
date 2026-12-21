@@ -18,3 +18,7 @@ Grain_tank_opening = loft([(3.96,deck(1.70,-.90,2.03,.22)),(3.979,deck(1.74,-.91
 def arch(y,z,r) = [(y+r*sin(rad(t)),z+r*cos(rad(t))) for t in range(-48,49,12)] + [(y+(r+.067)*sin(rad(t)),z+(r+.067)*cos(rad(t))) for t in range(48,-49,-12)]
 Front_arch = extrude2d(arch(-1.11,.885,.951),1.038,1.775) | rot(90,0,90)
 Rear_arch = extrude2d(arch(1.99,.615,.674),1.028,1.508) | rot(90,0,90)
+# The dark visor wraps around the six work lamps. Its swept corners clear
+# the mirror arms. The crown rolls back into the hopper below its rim.
+Cab_visor = loft([(3.600,deck(1.116,-2.548,-.92,.095)),(3.616,deck(1.166,-2.566,-.92,.118)),(3.724,deck(1.198,-2.572,-.92,.133))],segs=8,align=false)
+Cab_roof = loft([(3.712,deck(1.21,-2.615,-.91,.158)),(3.749,deck(1.232,-2.649,-.91,.188)),(3.792,deck(1.164,-2.565,-.91,.215)),(3.853,deck(.966,-2.315,-.93,.243)),(3.868,deck(.776,-2.132,-.96,.233))],segs=8,align=false)

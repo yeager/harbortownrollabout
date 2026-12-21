@@ -14,6 +14,8 @@ func capture() -> void:
 		await process_frame
 	game._start_game()
 	game.set_process(false)
+	if game.paused:
+		game._toggle_pause()
 	game._change_seat()
 	var farm = game.harvest_landmark
 	var camera: Camera3D = game.camera
@@ -28,6 +30,8 @@ func capture() -> void:
 	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	game._change_seat()
 	assert(farm.driving)
+	await view(game, farm, camera, output, "boarded", Vector3(-1.3, 3.65, -5.8), Vector3(0, 3.05, -2.12))
+	await view(game, farm, camera, output, "profile", Vector3(-3.8, 3.95, -2.65), Vector3(0, 3.05, -1.96))
 	for frame in 1120:
 		farm.advance(Vector2.UP, 1.0 / 60.0)
 		if farm.loaded >= 3:
@@ -69,6 +73,9 @@ func view(game: Node3D, farm: Node3D, camera: Camera3D, output: String, label: S
 	camera.global_position = farm.combine.to_global(eye)
 	camera.look_at(farm.combine.to_global(target))
 	for frame in 8:
+		# A desktop focus change may bring up the pause menu during capture.
+		if game.paused:
+			game._toggle_pause()
 		await process_frame
 	await RenderingServer.frame_post_draw
 	assert(root.get_texture().get_image().save_png(output.path_join(label + ".png")) == OK)
