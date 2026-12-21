@@ -38,6 +38,25 @@ class EngineInstallerTests(unittest.TestCase):
                     engine.download_asset(lock, "editor.zip", cache)
             self.assertEqual(list(cache.iterdir()), [])
 
+    def test_local_asset_requires_exact_size_and_checksum_without_network(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            asset_dir = root / "artifacts"
+            asset_dir.mkdir()
+            name = "editor.zip"
+            artifact = asset_dir / name
+            artifact.write_bytes(b"matched")
+            lock = {"assets": {name: {"sha256": engine.digest(artifact), "size": artifact.stat().st_size}}}
+            with patch.object(engine, "urlopen") as network:
+                self.assertEqual(engine.local_asset(lock, name, asset_dir), artifact)
+                artifact.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "checksum/size mismatch"):
+                    engine.local_asset(lock, name, asset_dir)
+                artifact.unlink()
+                with self.assertRaisesRegex(ValueError, "checksum/size mismatch"):
+                    engine.local_asset(lock, name, asset_dir)
+                network.assert_not_called()
+
     def test_matched_install_preserves_official_engine_and_is_idempotent(self):
         self._check_matched_install("4.8.rc2_harbortown1", "harbortown-4.8-rc2-1")
 
@@ -82,8 +101,12 @@ class EngineInstallerTests(unittest.TestCase):
                                        template_root, "godot-ng")
                 second = engine.install(lock_path, root / "cache", root / "engine", bin_dir,
                                         template_root, "godot-ng")
+                local = engine.install(lock_path, root / "unused-cache", root / "engine", bin_dir,
+                                       template_root, "godot-ng", cache)
                 network.assert_not_called()
             self.assertEqual(first, second)
+            self.assertEqual(first, local)
+            self.assertFalse((root / "unused-cache").exists())
             self.assertEqual(old.read_text(), "keep official editor")
             backups = list(bin_dir.glob("godot-4.8.before-harbortown-*"))
             self.assertEqual(len(backups), 1)

@@ -45,6 +45,17 @@ def download_asset(lock, name, cache):
     return path
 
 
+def local_asset(lock, name, asset_dir):
+    data = lock["assets"][name]
+    expected = data["sha256"]
+    if not re.fullmatch(r"[0-9a-f]{64}", expected):
+        raise ValueError("An exact asset checksum is required")
+    path = asset_dir / name
+    if not path.is_file() or path.stat().st_size != data["size"] or digest(path) != expected:
+        raise ValueError(f"Engine artifact checksum/size mismatch: {name}")
+    return path
+
+
 def check_archive(archive, prefix=""):
     if sum(info.file_size for info in archive.infolist()) > 3 * 1024 ** 3:
         raise ValueError("Engine archive exceeds the expected size")
@@ -71,7 +82,7 @@ def template_version_for_tag(tag):
     return f"{match[1]}.{match[2]}_harbortown{match[3]}"
 
 
-def install(lock_path, cache_root, engine_root, bin_dir, template_root, command_name):
+def install(lock_path, cache_root, engine_root, bin_dir, template_root, command_name, asset_dir=None):
     lock_path = lock_path.expanduser().resolve()
     cache_root, engine_root, bin_dir, template_root = (
         path.expanduser().resolve() for path in (cache_root, engine_root, bin_dir, template_root))
@@ -83,10 +94,15 @@ def install(lock_path, cache_root, engine_root, bin_dir, template_root, command_
         raise ValueError("An exact source revision is required")
     if lock["template_version"] != expected_version:
         raise ValueError("The pinned engine tag and separate template version must match")
-    cache = cache_root / lock["source_revision"]
-    cache.mkdir(parents=True, exist_ok=True)
-    editor_zip = download_asset(lock, "godot-harbortown-linux-x86_64.zip", cache)
-    templates_zip = download_asset(lock, "godot-harbortown-export-templates.tpz", cache)
+    if asset_dir is None:
+        cache = cache_root / lock["source_revision"]
+        cache.mkdir(parents=True, exist_ok=True)
+        asset = lambda name: download_asset(lock, name, cache)
+    else:
+        source = asset_dir.expanduser().resolve(strict=True)
+        asset = lambda name: local_asset(lock, name, source)
+    editor_zip = asset("godot-harbortown-linux-x86_64.zip")
+    templates_zip = asset("godot-harbortown-export-templates.tpz")
     destination = engine_root / lock["source_revision"]
     destination.mkdir(parents=True, exist_ok=True)
     binary = destination / "godot-harbortown-linux.x86_64"
@@ -167,6 +183,7 @@ def install(lock_path, cache_root, engine_root, bin_dir, template_root, command_
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", type=Path, default=Path(__file__).with_name("godot_engine.json"))
+    parser.add_argument("--asset-dir", type=Path, help="Use checksum-pinned local artifacts without downloading")
     parser.add_argument("--cache-dir", type=Path, default=Path.home() / ".cache/harbortown-engine")
     parser.add_argument("--engine-root", type=Path, default=Path.home() / ".local/opt/godot-harbortown")
     parser.add_argument("--bin-dir", type=Path, default=Path.home() / ".local/bin")
@@ -174,7 +191,7 @@ def main():
     parser.add_argument("--command-name", choices=("godot", "godot-ng", "godot-4.8"), default="godot-ng")
     args = parser.parse_args()
     print(json.dumps(install(args.lock, args.cache_dir, args.engine_root, args.bin_dir,
-                             args.template_root, args.command_name)))
+                             args.template_root, args.command_name, args.asset_dir)))
 
 
 if __name__ == "__main__":
