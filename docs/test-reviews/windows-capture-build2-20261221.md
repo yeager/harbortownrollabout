@@ -1,0 +1,5 @@
+# Native Windows performance-capture path, build 2 — 2026-12-21
+
+[Windows runner 50723747843](https://github.com/yeager/harbortownrollabout/actions/runs/50723747843) passed on exact game main `52c8e2c2` using the checksum-pinned Godot NG build 2 Windows debug template. The workflow extracted the template from the locked engine package after checking its size and SHA-256. With a fresh Windows user-data root, `tests/windows_capture_path.gd` created `user://performance-capture.csv` immediately, confirmed that it exists and begins with the waiting-for-gameplay message, and still found it after the capture node was freed. No Godot script error appeared.
+
+The native log printed the resolved path as `D:/a/_temp/harbortown-user/godot/app_userdata/Axels Utryckning/performance-capture.csv`. That is the runner's temporary directory, not a player's fixed path. The game Settings now includes an **Open log folder** action and a full-path fallback if opening fails. This runner check proves Windows file creation and path resolution; it does not automate an Explorer click, a complete 30-second gameplay capture, or Windows FPS.
