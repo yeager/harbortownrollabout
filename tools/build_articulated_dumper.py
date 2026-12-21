@@ -521,6 +521,10 @@ def frame(parent,p,front):
             cylinder('Equalizer_pin',(side*.76,4.321,1.16),(side*.99,4.321,1.16),.15,p['metal'],parent,24)
             box('Rear_mudflap',(side*1.318,6.37,.82),(.70,.05,.84),p['rubber'],parent,.015)
             cylinder('Mudflap_support',(side*.57,6.37,1.27),(side*1.65,6.37,1.27),.035,p['steel'],parent)
+            # Fixed chassis lamps remain below the body throughout tipping.
+            box('Rear_lamp_outrigger',(side*.98,6.53,1.42),(.90,.13,.12),p['steel'],parent,.008)
+            box('Rear_lamp_case',(side*1.40,6.53,1.53),(.34,.10,.18),p['polymer'],parent,.018)
+            box('Rear_stop_lens',(side*1.40,6.58,1.53),(.22,.015,.11),p['rear_red'],parent,.007)
     else:
         for side in [-1,1]:
             verts=[];steps=28
@@ -682,6 +686,7 @@ def build():
         'display':material('M_AX40_display',(.030,.070,.078),.29),
         'rail':material('M_AX40_handrail',(.78,.15,.025),.46,.12),
         'lamp':material('M_AX40_LED',(.80,.86,.84),.22,.05,1,.25),
+        'rear_red':material('M_AX40_rear_stop_lens',(.75,.025,.018),.25,.04,1,.12),
         'amber':material('M_AX40_amber_beacon',(.98,.30,.015),.22,.05,1,.6)}
     root=empty('Volva_AX40');root['reference_variant']='Volvo A40J 2025 product guide';root['development_asset']=True
     root['drawing_length_m']=11.261;root['drawing_width_m']=3.400;root['cab_roof_height_m']=ROOF
