@@ -65,8 +65,9 @@ def combine_body():
                 "Crop_divider_pale_nose": ivory}
     finishes = {
         **dividers, "Feeder_housing": green,
-        "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": ivory,
+        "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": green,
         "Rear_service_door_seam": v.DARK, "Rear_service_door_inset": ivory,
+        "Rear_service_door_lamp_pocket": v.DARK, "Rear_service_door_lenses": ivory,
         "Rear_straw_casing": green, "Rear_straw_throat": v.DARK,
         "Rear_straw_tray": v.METAL, "Rear_straw_cheek": green,
         "Rear_straw_inner_vane": v.METAL, "Rear_straw_middle_vane": v.METAL,
@@ -91,7 +92,7 @@ def combine_body():
         obj.parent = root
         obj.data.materials.append(finishes[name])
         obj.name = name.replace("_", " ")
-        if name in dividers or name.endswith(("_vane", "_cheek")) or name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
+        if name in dividers or name.endswith(("_vane", "_cheek", "_lamp_pocket", "_lenses")) or name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
             bpy.context.view_layer.objects.active = obj
             mirror = obj.modifiers.new("Paired sides", "MIRROR")
             bpy.ops.object.modifier_apply(modifier=mirror.name)

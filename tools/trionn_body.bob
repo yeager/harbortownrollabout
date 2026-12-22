@@ -12,8 +12,13 @@ def tail(w,y,c) = [(-w,2.18),(w,2.18),(w,y-c),(w-.15*c,y-.48*c),(w-.48*c,y-.15*c
 Rear_hood = loft([(2.145,tail(1.425,3.126,.21)),(2.27,tail(1.474,3.178,.24)),(2.91,tail(1.474,3.178,.24)),(3.12,tail(1.446,3.139,.23)),(3.27,tail(1.38,2.976,.21)),(3.38,tail(1.22,2.63,.18))],segs=10,align=false)
 # The outer seal follows the pressed, undercut lower corners. Local -Y is height.
 def hatch(w,lo,hi) = [(-w+.10,-hi),(w-.10,-hi),(w,-hi+.10),(w-.055,-lo-.18),(w-.29,-lo),(-w+.29,-lo),(-w+.055,-lo-.18),(-w,-hi+.10)]
-Rear_service_door_seam = loft([(3.12,hatch(1.212,2.278,3.093)),(3.194,hatch(1.212,2.278,3.093))],segs=8,align=false) | rot(-90,0,0)
-Rear_service_door_inset = loft([(3.185,hatch(1.172,2.316,3.054)),(3.215,hatch(1.172,2.316,3.054)),(3.294,hatch(1.016,2.451,2.990)),(3.317,hatch(.865,2.529,2.919))],segs=8,align=false) | rot(-90,0,0)
+Rear_service_door_seam = loft([(3.12,hatch(.883,2.278,3.105)),(3.194,hatch(.883,2.278,3.105))],segs=8,align=false) | rot(-90,0,0)
+Rear_service_door_inset = loft([(3.185,hatch(.852,2.311,3.074)),(3.215,hatch(.852,2.311,3.074)),(3.294,hatch(.765,2.451,2.990)),(3.317,hatch(.690,2.529,2.919))],segs=8,align=false) | rot(-90,0,0)
+# The rear work lamps sit in tapered pockets just beneath the pale crown.
+def pocket(d) = [(.764+d,-3.119+d),(.812+d,-3.148+d),(1.333-d,-3.122+d),(1.403-d,-3.054),(1.398-d,-2.974-d),(1.352-d,-2.926-d),(.927+d,-2.926-d),(.846+d,-2.97-d)]
+Rear_service_door_lamp_pocket = loft([(3.027,pocket(0)),(3.212,pocket(0)),(3.239,pocket(.018))],segs=8,align=false) | rot(-90,0,0)
+def lens(x) = revolve([(0,3.229),(.069,3.229),(.069,3.248),(.054,3.262),(0,3.262)],segs=10) | rot(-90,0,0) | move(x,0,3.033)
+Rear_service_door_lenses = lens(.967) + lens(1.235)
 # A shallow, hipped cap rolls into the shoulders of the rear service door.
 def deck(w,y0,y1,c) = [(-w+c,y0),(w-c,y0),(w,y0+c),(w,y1-c),(w-c,y1),(-w+c,y1),(-w,y1-c),(-w,y0+c)]
 Hood_crown = loft([(3.18,deck(1.47,1.41,3.096,.11)),(3.284,deck(1.442,1.44,2.97,.13)),(3.369,deck(1.364,1.47,2.846,.145)),(3.427,deck(1.247,1.53,2.718,.157)),(3.45,deck(1.11,1.61,2.59,.18))],segs=8,align=false)
