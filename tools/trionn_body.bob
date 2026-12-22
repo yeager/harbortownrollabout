@@ -1,7 +1,12 @@
 # Trionn 530. Z up, metres. Profiles are (distance aft, height).
 # The broad panels bridge an inset frame, with real daylight aft of the rear axle.
 def skin(profile, inside, outside, edge) = extrude2d(profile, inside, outside) | bevel(all,edge,2) | rot(90,0,90)
-Chassis = skin([(-2.55,.91),(-1.35,.72),(2.07,.72),(2.61,1.31),(2.96,1.60),(2.96,2.14),(-1.65,2.14),(-2.23,1.39),(-2.55,1.35)],-1.04,1.04,.05)
+# Drop the frame at the axle seats, then tuck the belly up between them.
+def keel(d) = [(-2.41+d,1.14),(-1.48,.807),(-1.19,.686),(-.95,.705),(-.54,.92),(.12,1.059),(.456,1.104),(1.371,1.298),(1.769,.716),(1.88,.521),(2.09,.51),(2.244,.725),(2.382,1.309),(2.905,1.67),(2.91,2.088),(-1.59,2.088),(-2.41+d,1.37)]
+Chassis = loft([(-1.022,keel(.18)),(-.79,keel(0)),(.79,keel(0)),(1.022,keel(.18))],segs=17,align=false) | rot(90,0,90)
+# A swept header trough with a rolled upper rail, dipping down at both ends.
+def trough(h) = [(-3.17,.493),(-3.006,.488),(-2.882,.568),(-2.817,.758),(-2.773,h-.119),(-2.779,h-.043),(-2.832,h),(-2.918,h),(-2.957,h-.057),(-2.93,h-.119),(-2.969,.816),(-3.026,.682),(-3.17,.574)]
+Header_backboard = loft([(-2.849,trough(1.086)),(-2.42,trough(1.159)),(-1.02,trough(1.238)),(-.73,trough(1.386)),(.73,trough(1.386)),(1.02,trough(1.238)),(2.42,trough(1.159)),(2.849,trough(1.086))],segs=13,align=false) | rot(90,0,90)
 # The lower rail kicks up ahead of the rear wheel. Keep the inner shell
 # behind the rolled edge rather than filling the cutaway with a flat wall.
 Threshing_housing = skin([(-1.71,1.97),(-.64,1.95),(.10,1.43),(.28,1.43),(.88,1.73),(1.43,1.87),(2.64,1.90),(3.05,2.13),(3.05,2.68),(2.60,3.22),(1.54,3.37),(-.94,3.37),(-1.47,3.18),(-1.71,2.86)],-1.46,1.46,.065)
@@ -9,7 +14,9 @@ Threshing_housing = skin([(-1.71,1.97),(-.64,1.95),(.10,1.43),(.28,1.43),(.88,1.
 def leaf(d) = [(-1.68+d,1.98+d),(-.63,1.97+d),(.09,1.41+d),(.28,1.41+d),(.88,1.71+d),(1.43,1.85+d),(2.58-d,1.89+d),(2.82-d,2.015+d),(2.93-d,2.23+d),(2.93-d,2.72),(2.79-d,3.24-d),(-1.32,3.32-d),(-1.68+d,2.92)]
 Leaf_panel = loft([(1.39,leaf(0)),(1.481,leaf(0)),(1.548,leaf(.067)),(1.57,leaf(.142))],segs=13,align=false) | rot(90,0,90)
 # Step the pale cover up over the front fender, exposing the green waist.
-Upper_side_cover = skin([(-1.685,1.98),(-.72,1.98),(-.52,1.94),(-.105,1.63),(.039,1.595),(.17,1.81),(.734,2.18),(.818,2.31),(.49,3.285),(-1.285,3.35),(-1.685,3.0)],1.425,1.615,.035)
+# Pull the lower corners in behind the door, with a folded belt above the badge.
+def fairing(d) = [(-1.685+d,2.069+d),(-1.278,1.96+d),(-.79,1.939+d),(-.569,1.901+d),(-.167,1.582+d),(-.052,1.56+d),(.065,1.676+d),(.297,1.91+d),(.682-d,2.162),(.753-d,2.267),(.712-d,2.446),(.449-d,3.126),(.336-d,3.294-d),(-1.221,3.35-d),(-1.499+d,3.26-d),(-1.685+d,2.996)]
+Upper_side_cover = loft([(1.397,fairing(0)),(1.505,fairing(0)),(1.582,fairing(.077)),(1.615,fairing(.149))],segs=16,align=false) | rot(90,0,90)
 Grille = skin([(.89,3.248),(1.31,2.64),(2.78,2.64),(2.78,3.246)],1.55,1.606,.014)
 # Round the tail into the service hatch while retaining the side grille.
 def tail(w,y,c) = [(-w,2.18),(w,2.18),(w,y-c),(w-.15*c,y-.48*c),(w-.48*c,y-.15*c),(w-c,y),(-w+c,y),(-w+.48*c,y-.15*c),(-w+.15*c,y-.48*c),(-w,y-c)]
@@ -42,8 +49,8 @@ Grain_tank_rim = loft([(3.24,deck(1.26,-.99,1.76,.14)),(3.47,deck(1.37,-.98,1.83
 Grain_tank_opening = loft([(3.56,deck(1.34,-.88,1.77,.16)),(3.581,deck(1.36,-.9,1.79,.16))],segs=8,align=false)
 # Wrap around the tips of the moving tread blocks, using a constant radial gap.
 def arch(y,z,r) = [(y+r*sin(rad(t)),z+r*cos(rad(t))) for t in range(-48,49,12)] + [(y+(r+.067)*sin(rad(t)),z+(r+.067)*cos(rad(t))) for t in range(48,-49,-12)]
-Front_arch = extrude2d(arch(-1.11,.885,.951),1.038,1.775) | rot(90,0,90)
-Rear_arch = extrude2d(arch(1.99,.615,.674),1.028,1.508) | rot(90,0,90)
+Front_arch = extrude2d(arch(-1.11,.885,.951),.997,1.775) | rot(90,0,90)
+Rear_arch = extrude2d(arch(1.99,.615,.674),.997,1.508) | rot(90,0,90)
 # The dark visor wraps around the six work lamps. Its swept corners clear
 # the mirror arms. The crown rolls back into the hopper below its rim.
 Cab_visor = loft([(3.600,deck(1.116,-2.548,-.92,.095)),(3.616,deck(1.166,-2.566,-.92,.118)),(3.724,deck(1.198,-2.572,-.92,.133))],segs=8,align=false)
@@ -52,11 +59,11 @@ Cab_roof = loft([(3.712,deck(1.21,-2.615,-.91,.158)),(3.749,deck(1.232,-2.649,-.
 # carry the green lower apron, glazing rebate and dark lintel.
 def bow(w,y) = [(-w,y+.245),(-w+.035,y+.161),(-w+.14,y+.085),(-w+.35,y+.035),(-w+.65,y+.009),(0,y),(w-.65,y+.009),(w-.35,y+.035),(w-.14,y+.085),(w-.035,y+.161),(w,y+.245)]
 def surround(w,y) = bow(w,y) + [(w,-1.717),(-w,-1.717)]
-def glassband(w,y,t) = [(-w,-1.73)] + bow(w,y) + [(w,-1.73),(w-t,-1.73)] + [(-x,b) for (x,b) in bow(w-t,y+t)] + [(-w+t,-1.73)]
-Cab_panoramic_front_pane = loft([(2.218,glassband(1.067,-2.478,.018)),(3.52,glassband(1.09,-2.612,.018))],segs=26,align=false)
+def glassband(w,y,t,end) = [(-w,end)] + bow(w,y) + [(w,end),(w-t,end)] + [(-x,b) for (x,b) in bow(w-t,y+t)] + [(-w+t,end)]
+Cab_panoramic_front_pane = loft([(2.218,glassband(1.067,-2.478,.018,-1.73)),(3.52,glassband(1.09,-2.612,.018,-1.73))],segs=26,align=false)
 def footwell(w,y) = bow(w,y) + [(w,-.98),(-w,-.98)]
 Cab_floor = loft([(2.055,footwell(1.085,-2.37)),(2.16,footwell(1.095,-2.529)),(2.199,footwell(1.105,-2.544))],segs=13,align=false)
-Cab_front_lower_sill = loft([(2.19,glassband(1.093,-2.52,.055)),(2.214,glassband(1.093,-2.52,.055)),(2.25,glassband(1.082,-2.493,.046))],segs=26,align=false)
+Cab_front_lower_sill = loft([(2.19,glassband(1.093,-2.52,.055,-1.718)),(2.214,glassband(1.093,-2.52,.055,-1.718)),(2.25,glassband(1.082,-2.493,.046,-1.718))],segs=26,align=false)
 Cab_upper_windscreen_header = loft([(3.485,surround(1.105,-2.622)),(3.534,surround(1.122,-2.636)),(3.61,surround(1.117,-2.541))],segs=13,align=false)
 Glazing_pillar = loft([(2.195,[(x+1.032,y) for (x,y) in deck(.047,-2.349,-2.242,.015)]),(3.54,[(x+1.055,y) for (x,y) in deck(.047,-2.486,-2.379,.015)])],segs=8,align=false)
 # The inclined intake widens where it meets the header backboard.
@@ -66,3 +73,10 @@ def shoe(p,a,b) = extrude2d(p,a,b) | rot(90,0,90)
 Outer_crop_divider = shoe([(-4.326,.371),(-4.16,.311),(-3.39,.328),(-2.87,.454),(-2.79,.596),(-2.79,1.187),(-2.928,1.245),(-3.204,.986),(-3.485,.788),(-3.95,.591),(-4.306,.452)],2.781,2.973)
 Crop_divider_green_crown = shoe([(-4.234,.458),(-3.939,.54),(-3.468,.733),(-3.173,.931),(-2.897,1.194),(-2.997,1.202),(-3.262,.998),(-3.519,.825),(-3.961,.657),(-4.267,.522)],2.774,2.982)
 Crop_divider_pale_nose = skin([(-4.49,.332),(-4.43,.31),(-4.223,.342),(-4.073,.416),(-3.931,.627),(-3.991,.654),(-4.283,.523),(-4.475,.393)],2.766,2.99,.016)
+# The two opposed helices feed inward towards the throat. The shaft seats in
+# the divider walls; its flights stop short of the swept circle of the reel.
+def blade(t) = [(r*cos(t)-w*sin(t),r*sin(t)+w*cos(t)) for (r,w) in [(.084,-.014),(.137,-.009),(.137,.009),(.084,.014)]]
+Feed_flight = loft([(.481+i*.035,blade(rad(i*22.5))) for i in range(65)],segs=4,align=false) | rot(0,90,0) | move(0,-3.195,.727)
+# Six raked arms with a web at the root and a bearing pad at each tip.
+def spider() = [(r*cos(rad(i*60+30+t)),r*sin(rad(i*60+30+t))) for i in range(6) for (r,t) in [(.13,-24),(.222,-9),(.33,-6),(.369,-4),(.376,2),(.35,6),(.213,7),(.136,21)]]
+Reel_spider = extrude2d(spider(),2.679,2.723) | rot(90,0,90)

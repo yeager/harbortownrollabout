@@ -57,6 +57,69 @@ def wheel_pressings():
     return wheels
 
 
+def field_tire(radius, width, pivot):
+    """Reuse a crowned casing and paired swept cleats on each axle."""
+    from build_camping_models import unwrap_body
+
+    name = f"Field tire {radius}"
+    mesh = bpy.data.meshes.get(name)
+    if mesh:
+        tire = bpy.data.objects.new("Agricultural tire",mesh)
+        bpy.context.collection.objects.link(tire)
+        tire.parent = pivot
+        return
+
+    mesh = bpy.data.meshes.new(name)
+    # Construct the tire in local axle coordinates. The outside edge of each
+    # cleat wraps down around the shoulder rather than overhanging the wall.
+    vertices, faces = [], []
+
+    def point(x, angle, r):
+        vertices.append((x*width, r*math.sin(angle), r*math.cos(angle)))
+
+    def bridge(a,b,n):
+        for i in range(n):
+            j = (i+1)%n
+            faces.append((a+i,a+j,b+j,b+i))
+
+    profile = [(-.5,.57),(-.502,.73),(-.463,.863),(-.39,.939),
+               (-.29,.98),(-.16,.997),(0,1)]
+    profile += [(-x,r) for x,r in reversed(profile[:-1])]
+    for k,(x,r) in enumerate(profile):
+        for i in range(44):
+            point(x,math.tau*i/44,r*radius)
+        if k:
+            bridge((k-1)*44,k*44,44)
+    faces.append(tuple(reversed(range(44))))
+    faces.append(tuple(range(len(vertices)-44,len(vertices))))
+    casing = len(faces)
+    for i in range(22):
+        for side in (-1,1):
+            start = len(vertices)
+            for x, sweep, height, base in ((.018,0,.049,-.018),(.22,.103,.043,-.043),
+                                           (.369,.168,.012,-.086),(.461,.188,-.047,-.136)):
+                for offset, rise in ((-.043,base),(.043,base),(.031,height),(-.031,height)):
+                    point(side*x, math.tau*i/22+sweep+offset+.031, radius+rise)
+            for k in range(start,start+12,4):
+                bridge(k,k+4,4)
+            faces.append(tuple(reversed(range(start,start+4))))
+            faces.append(tuple(range(start+12,start+16)))
+
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    mesh.materials.append(v.RUBBER)
+    tire = bpy.data.objects.new("Agricultural tire",mesh)
+    bpy.context.collection.objects.link(tire)
+    tire.parent = pivot
+    for polygon in list(mesh.polygons)[:casing-2]:
+        polygon.use_smooth = True
+    unwrap_body(tire)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def combine_body():
     """Import the Bob pressings at chassis coordinates and mirror the side parts."""
     from build_camping_models import unwrap_body
@@ -64,7 +127,8 @@ def combine_body():
     dividers = {"Outer_crop_divider": red, "Crop_divider_green_crown": green,
                 "Crop_divider_pale_nose": ivory}
     finishes = {
-        **dividers, "Feeder_housing": green,
+        **dividers, "Header_backboard": green, "Feeder_housing": green,
+        "Feed_flight": v.METAL, "Reel_spider": red,
         "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": green,
         "Rear_service_door_seam": v.DARK, "Rear_service_door_inset": ivory,
         "Rear_service_door_lamp_pocket": v.DARK, "Rear_service_door_lenses": ivory,
@@ -92,7 +156,7 @@ def combine_body():
         obj.parent = root
         obj.data.materials.append(finishes[name])
         obj.name = name.replace("_", " ")
-        if name in dividers or name.endswith(("_vane", "_cheek", "_lamp_pocket", "_lenses")) or name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
+        if name in dividers or name in {"Feed_flight", "Reel_spider"} or name.endswith(("_vane", "_cheek", "_lamp_pocket", "_lenses")) or name in {"Leaf_panel", "Upper_side_cover", "Grille", "Front_arch", "Rear_arch", "Glazing_pillar"}:
             bpy.context.view_layer.objects.active = obj
             mirror = obj.modifiers.new("Paired sides", "MIRROR")
             bpy.ops.object.modifier_apply(modifier=mirror.name)
@@ -103,7 +167,7 @@ def combine_body():
             rim.angle_limit = math.radians(35)
             bpy.ops.object.modifier_apply(modifier=rim.name)
         unwrap_body(obj)
-    return [parts[key] for key in dividers]
+    return [parts[key] for key in (*dividers, "Header_backboard", "Feed_flight")], parts["Reel_spider"]
 
 
 def cooling_screen():
@@ -195,7 +259,7 @@ def operator_cab():
         pedal.rotation_euler.x = -.25
 
 
-divider_parts = combine_body()
+header_parts, reel_spider = combine_body()
 wheels = wheel_pressings()
 # Tie the reduced-width frame to both hub centres, behind the tire sidewalls.
 for y, height in ((-1.11, .885), (1.99, .615)):
@@ -223,11 +287,13 @@ def side_marking(name, word, side, x, start_y, z, size, material):
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.convert(target="MESH")
+    from build_camping_models import unwrap_body
+    unwrap_body(obj)
 
 for side in (-1, 1):
-    side_marking("Combine side maker", "CLAARS", side, 1.618,
+    side_marking("Combine side maker", "CLAARS", side, 1.6167,
                  .17 if side < 0 else -1.02, 2.71, .31, red)
-    side_marking("Combine side designation", "TRIONN 530", side, 1.573,
+    side_marking("Combine side designation", "TRIONN 530", side, 1.5717,
                  2.63 if side < 0 else 1.03, 2.23, .265, v.DARK)
 def hopper_wings():
     """Fold the side extensions up above the lower end sheets and corner gussets."""
@@ -335,7 +401,7 @@ operator_cab()
 for side in (-1,1):
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
     box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
-    box("Cab mirror glass",(side*1.36,-2.486,3.31),(.105,.012,.27),v.METAL,.006)
+    box("Cab mirror glass",(side*1.36,-2.477,3.31),(.105,.012,.27),v.METAL,.006)
     # Service hardware sits below the stowed auger and follows the pale pressing.
     for height in (2.59, 2.14):
         box("Side service door seam",(side*1.618,-.47,height),(.012,1.52,.012),v.DARK,0)
@@ -345,7 +411,7 @@ for side in (-1,1):
     # Inclined inlet with horizontal slats. Leave the right-hand screen exposed.
     for index in range(5):
         start = 1.31 - index*.078
-        end = 2.73 if side < 0 else 1.69
+        end = 2.59 if side < 0 else 1.69
         box("Side cooling slot",(side*1.611,(start+end)/2,2.72+index*.112),
             (.017,end-start,.026),v.METAL,0)
     for index in range(3):
@@ -354,12 +420,7 @@ for side in (-1,1):
         pivot=bpy.data.objects.new("Rolling wheel",None)
         bpy.context.collection.objects.link(pivot)
         pivot.parent=root
-        axle("Agricultural tire",(0,0,0),radius,width,v.RUBBER,pivot)
-        for index in range(22):
-            angle=index*math.tau/22
-            lug=box("Tractor tire lug",(0,(radius-.011)*math.sin(angle),(radius-.011)*math.cos(angle)),
-                    (width*.96,.14,.12),v.RUBBER,.021,pivot)
-            lug.rotation_euler.x=-angle
+        field_tire(radius, width, pivot)
         for name, mesh in wheels[radius]:
             part = bpy.data.objects.new(name, mesh)
             bpy.context.collection.objects.link(part)
@@ -403,19 +464,19 @@ extinguisher.name = "Cab fire extinguisher"
 extinguisher.parent = root
 extinguisher.data.materials.append(red)
 box("Cab extinguisher valve",(1.41,-1.87,2.218),(.10,.078,.045),v.DARK,.008)
-box("Cab extinguisher handle",(1.41,-1.87,2.255),(.13,.027,.023),v.DARK,.005)
+box("Cab extinguisher handle",(1.41,-1.87,2.242),(.13,.027,.023),v.DARK,.005)
 
 header=bpy.data.objects.new("Header",None)
 bpy.context.collection.objects.link(header)
 header.parent=root
-box("Header backboard",(0,-2.94,.97),(5.70,.22,.84),red,.082,header)
-box("Header cutting deck",(0,-3.39,.51),(5.69,1.15,.12),red,.038,header)
-axle("Crop feed auger",(0,-3.32,.725),.149,5.46,v.METAL,header)
-for part in divider_parts:
+box("Header cutting deck",(0,-3.49,.51),(5.69,.95,.12),green,.038,header)
+axle("Crop feed auger",(0,-3.195,.727),.093,5.607,v.METAL,header)
+for part in header_parts:
     part.parent = header
 reel=bpy.data.objects.new("Reel rotation pivot",None)
 bpy.context.collection.objects.link(reel)
 reel.parent=header
+reel_spider.parent = reel
 axle("Reel spindle",(0,0,0),.049,5.79,v.DARK,reel)
 for angle_index in range(6):
     angle=angle_index*math.tau/6
@@ -426,9 +487,6 @@ for angle_index in range(6):
         tine=box("Reel tine",(-2.61+index*.373,y-.069*math.sin(angle),z-.069*math.cos(angle)),
                  (.024,.022,.149),v.DARK,.005,reel)
         tine.rotation_euler.x=-angle
-    for side in (-1,1):
-        arm=box("Reel radial arm",(side*2.70,y*.5,z*.5),(.051,.055,.36),v.DARK,.009,reel)
-        arm.rotation_euler.x=-angle
 reel.location=(0,-3.63,1.04)
 for side in (-1,1):
     support=box("Reel bearing support",(side*2.835,-3.214,1.106),
