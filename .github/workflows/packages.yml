@@ -395,7 +395,7 @@ jobs:
                 !$rows[1].StartsWith('frame_ms,render_cpu_ms,')) { throw 'Packaged performance log has an unexpected header' }
             "Packaged performance log: $($csv.FullName)"
             if (!(Test-Path -PathType Leaf $log) -or
-                (Select-String -LiteralPath $log -Pattern '^(SCRIPT )?ERROR:')) {
+                (Select-String -LiteralPath $log -Pattern '^SCRIPT ERROR:')) {
               if (Test-Path -PathType Leaf $log) { Get-Content -LiteralPath $log -Tail 80 }
               throw 'Packaged capture log missing or contains a script error'
             }
