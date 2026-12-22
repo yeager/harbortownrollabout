@@ -196,6 +196,7 @@ var traffic_headlights: Array[SpotLight3D] = []
 var quay_finish := ShaderMaterial.new()
 var soil_finish: ShaderMaterial
 var sidewalk_finish: ShaderMaterial
+const NorthParking := preload("res://environment/north_parking.gd")
 const FleetParking := preload("res://environment/fleet_parking.gd")
 const HeavyRecovery := preload("res://environment/heavy_recovery.gd")
 const HookliftJobs := preload("res://environment/hooklift_jobs.gd")
@@ -17358,9 +17359,10 @@ func _fit_driver_sleeve(sleeve: MeshInstance3D, start: Vector3, end: Vector3) ->
 	sleeve.quaternion = Quaternion(Vector3.DOWN, segment.normalized())
 	sleeve.scale.y = (segment.length() + .045) / .65
 
-# Each row opens directly onto the adjacent avenue. Slots are spaced for door access.
+# The north row reaches the avenue through the shared yard driveway.
+const NORTH_PARKED_CARS := [VOVLO_434, FAMILY_ESTATE, SCHOOL_CAR, SPORT_SEDAN, MINI_CABRIO]
 const DISTRICT_PARKING := [
-	[Vector2(-207,52), [VOVLO_434, FAMILY_ESTATE, 3, 6, 15]],
+	[NorthParking.CENTER, NORTH_PARKED_CARS],
 	[Vector2(-292,-65), [7, 8, 9]],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
@@ -17710,7 +17712,17 @@ func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
 		if index not in FLEET_RIGID_ROAD_CARS or index == vehicle_index \
 				or seen.has(index) or not value.pose.is_finite():
 			return false
-		seen[index] = value.pose
+		var parked_pose: Transform3D = value.pose
+		if NorthParking.on_old_slab(parked_pose.origin):
+			# Do not turn a formerly invalid straddling pose into a valid
+			# parking record just because the new surfaces are flush.
+			var old_body: AABB = parked_pose * parked_local_bounds[index]
+			for corner_x in [old_body.position.x, old_body.end.x]:
+				for corner_z in [old_body.position.z, old_body.end.z]:
+					if not NorthParking.on_old_slab(Vector3(corner_x, parked_pose.origin.y, corner_z)):
+						return false
+			parked_pose.origin.y = _surface_height(parked_pose.origin.x, parked_pose.origin.z)
+		seen[index] = parked_pose
 	# Validate every proposed footprint against the full final arrangement.
 	var world := _play_bounds()
 	for index in seen:
@@ -18221,6 +18233,9 @@ func _build_depot() -> void:
 	_build_road_signs()
 	for lot in DISTRICT_PARKING:
 		var center: Vector2 = lot[0]
+		if center == NorthParking.CENTER:
+			NorthParking.build(self)
+			continue
 		var street_z := 35.0 if center.y > 0 else -48.0
 		var inner_edge := street_z + signf(center.y - street_z) * 4.8
 		var outer_edge := center.y + signf(center.y - street_z) * 6.0
@@ -18368,6 +18383,9 @@ func _build_depot() -> void:
 		elif i == RECOVERY:
 			for side in [-1,1]:
 				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.1,.025,9.3)), body.position + Vector3(side*2.5,.014,.45)))
+		elif i in NORTH_PARKED_CARS:
+			for side in [-1, 1]:
+				parking_paint.append(NorthParking.stripe(body.position + Vector3(side * 2.35, 0, 0)))
 		elif i not in [DUMPER, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING, CHEVRAY_G20, SYBERTRAK, POLICE_MOTORCYCLE, DOCTOR_CAR] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
 			for side in [-1,1]:
 				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.10,.025,7.8)), body.position + Vector3(side*2.35,.014,0)))
@@ -35350,7 +35368,8 @@ func _resume_road_checkpoint() -> void:
 			_recover_road_vehicle()
 		else:
 			var surface := _surface_height(saved_position.x, saved_position.z)
-			if absf(saved_position.y - surface) > .45 or (not practice_active and _on_south_bridge(saved_position)):
+			if absf(saved_position.y - surface) > .45 or (not practice_active and (
+					_on_south_bridge(saved_position) or NorthParking.on_old_slab(saved_position))):
 				saved_position.y = surface
 			ambulance.global_position = saved_position
 			if semitrailer:
@@ -35472,7 +35491,7 @@ func _resume_road_checkpoint() -> void:
 		parked_cars[vehicle_index].show()
 		ambulance.hide()
 		walker.position = road_checkpoint.walk_position
-		if not practice_active and _on_south_bridge(walker.position):
+		if not practice_active and (_on_south_bridge(walker.position) or NorthParking.on_old_slab(walker.position)):
 			walker.position.y = _foot_height(walker.position.x, walker.position.z, walker.position.y)
 		walker.rotation.y = road_checkpoint.walk_heading
 		walk_basis = walker.basis
@@ -38831,6 +38850,8 @@ func _surface_height(x: float, z: float) -> float:
 		if distance >= 5.8 and distance <= QUAY_BRIDGE_LINK_OUTER:
 			return _quay_bridge_link_top(x, bridge_z, distance)
 	var height := -0.2
+	if absf(x - NorthParking.CHANNEL_X) <= NorthParking.HALF_WIDTH and z >= NorthParking.FRONT and z <= NorthParking.BACK:
+		height = NorthParking.height(x)
 	# Before the city is built, or with a temporary surface, use the full list.
 	var surfaces: Array = driving_surfaces
 	if indexed_surface_count == driving_surfaces.size():
