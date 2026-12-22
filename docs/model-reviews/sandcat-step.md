@@ -1,0 +1,11 @@
+# Early Swedish SandCat boarding step
+
+[Autostrada's May 2008 photos](https://autostrada.wordpress.com/2008/05/21/polisens-nya-sakerhetsjeep/) were accessible on this pass. The [rear view](https://autostrada.wordpress.com/wp-content/uploads/2008/05/polisbil4.jpg) shows a clipped corner and red reflector below the ladder. The [independent Feber photo](https://feber.se/bil/polisens-sandcat/153852/) shows the early vehicle's side equipment and rear overhang. The opposite reflector is inferred by symmetry. Dimensions are estimates. Neither photograph is bundled.
+
+![Godot close-up, original above and revision below](../verification/sandcat-step.png)
+
+Bob 0.1.5 checked the watertight layout in `tools/sandcat_step.bob` (20 step triangles and 24 for both reflectors). Blender 5.3.1 builds the corresponding parts directly. Keeping the two finishes in their existing groups avoids two extra surfaces seen with a trial multi-material slab. Both reflectors fit the old step bounds. They are passive red lens geometry. The steel tread still lacks the textured grip pattern.
+
+Against `36fe4d99`, GLB triangles fell from 77,758 to 77,694. Both models have 12 materials and 35 primitives. Two QA-gated rebuilds produced SHA-256 `4309e297a39240de67dd027db76ed16cb046d6d10ca1a113a66861629e4bc89a`. Editable source and reimported GLB passed game QA with zero errors. Both source versions have 44 warnings. Two more planar hexagonal caps are triangulated on export and steel UV overlap fell from about 100% to 96.83%. Shared flat finishes require no texture bake. Existing duplicate vertices, hidden faces and the separate steering rim remain outside this edit.
+
+Godot NG 4.8 build 2 (`26443087b`) passed import, `sandcat_model`, `sandcat_drive` and `sandcat_yard_exit` in an isolated profile, including steering pivot, seated drivers, flashing banks, normal collision and gate operation. Graphical model comparisons used the same rear camera at (-1.32, 1.15, -4.25) aimed at (0, 0.66, -2.52). The extra `sandcat_gallery_locales` check failed on both the unchanged and revised assets. It expects a standalone icon while `vehicle_gallery_drive` expects atlas regions. No gallery change, FPS result or Windows test is included.

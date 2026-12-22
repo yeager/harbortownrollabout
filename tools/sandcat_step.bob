@@ -1,0 +1,4 @@
+# Rear boarding step, metres. The two diagonal edges carry red reflectors.
+boarding_step = extrude2d([(-.93,2.70),(.93,2.70),(.93,3.10),(.81,3.22),(-.81,3.22),(-.93,3.10)],.605,.695)
+_marker = box(.15,.016,.07) | rot(0,0,-45) | move(.87,3.16,.65)
+reflectors = _marker | add(_marker | mirror(x))

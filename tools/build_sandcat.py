@@ -480,7 +480,15 @@ def build():
         lens=v.cylinder("Roof_spot_lens",(x,-.389,2.70),.082,.012,white,axis_x=False,vertices=20,root=body)
         lens.rotation_euler.x=math.pi/2
     box("Rear_bumper",(0,2.73,.79),(2.16,.22,.23),trim,body)
-    box("Boarding_step",(0,2.96,.65),(1.86,.52,.09),metal,body)
+    # Match tools/sandcat_step.bob. Keep the two finishes in their existing
+    # draw groups and embed each reflector halfway into its 45-degree facet.
+    slab("Boarding_step", [
+        (-.93, 2.70, .65), (.93, 2.70, .65), (.93, 3.10, .65),
+        (.81, 3.22, .65), (-.81, 3.22, .65), (-.93, 3.10, .65),
+    ], .09, metal, body)
+    for side in (-1, 1):
+        reflector = box("Step_reflector", (side*.87, 3.16, .65), (.15, .016, .07), red, body, 0)
+        reflector.rotation_euler.z = -side * math.pi / 4
     rear_ladder(body, trim)
     for side in (-1,1):
         box("Jerrycan_bracket",(side*1.09,2.16,1.65),(.16,.52,.62),trim,body)
