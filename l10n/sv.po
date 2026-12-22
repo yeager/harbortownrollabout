@@ -3399,3 +3399,15 @@ msgstr "Öppna loggmapp"
 #: scripts/main.gd
 msgid "Could not open log folder. Path: %s"
 msgstr "Kunde inte öppna loggmappen. Sökväg: %s"
+
+#: scripts/main.gd
+msgid "{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore"
+msgstr "{up}/{down} Gå · {left}/{right} Vänd · {seat} Gå i land"
+
+#: scripts/main.gd
+msgid "Walk around Lotten. Use the open gate to board or step ashore."
+msgstr "Gå runt på Lotten. Använd den öppna grinden för att gå ombord eller i land."
+
+#: scripts/main.gd
+msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
+msgstr "Vänster spak Gå · Höger spak Se dig omkring · X Gå i land · Menu Paus"

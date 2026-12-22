@@ -124,6 +124,10 @@ func check_crossings() -> void:
 	print("Lotten cleared the northern bridge in both directions. All seven moorings held through 58 wave samples.")
 	var original_scale: Vector3 = game.walker.scale
 	for departure in game.FERRY_LANDINGS.size():
+		# The audio fixture moves the listener independently of the passenger.
+		# Keep the walker clear of the new physical transfer/departure hold.
+		game.walker.position = Vector3(54, game._foot_height(54, game.FERRY_LANDINGS[departure]), game.FERRY_LANDINGS[departure])
+		game.ferry_delay = 0.0
 		var saved_listener: Vector3 = game.listener.global_position
 		game.listener.global_position = Vector3(-80, 1, game.FERRY_LANDINGS[departure])
 		game.wave_time = (departure + 2) * 29.0 - .2
@@ -201,6 +205,9 @@ func check_crossings() -> void:
 			game._update_entry_button()
 			assert(game._ferry_stop() == departure and not game.seat_button.disabled)
 			print("Resumed on the quay with Lotten at the opposite landing; boarding became available on arrival.")
+		# Let the modeled entrance finish opening before the boarding action enables.
+		game._update_moorings(.5)
+		assert(game.ferry_access.opening[departure] >= .98)
 		if not check_localized_button(game, "Board Lotten · F"):
 			return
 		var seat_binding := game.find_child("SeatF3", true, false) as CheckButton
@@ -242,6 +249,8 @@ func check_crossings() -> void:
 			quit(1)
 			return
 		var previous_ferry_position: Vector3 = game.ferry.global_position
+		var previous_ferry_pose: Transform3D = game.ferry.global_transform
+		var carried_point: Vector3 = game.ferry_walk.local_position
 		game._update_moorings(.25)
 		if game.ferry.global_position.distance_to(previous_ferry_position) < .05:
 			printerr("The save fixture must be underway")
@@ -250,7 +259,9 @@ func check_crossings() -> void:
 		var clock: float = game._ferry_clock()
 		var measured_z: float = (game._ferry_position_z(clock + .01) - game._ferry_position_z(clock - .01)) / .02
 		var underway: Vector3 = game._listener_velocity()
-		assert(absf(underway.z - measured_z) < .001 and absf(measured_z) > .1)
+		# A walking passenger follows an offset point, including pitch and roll.
+		var point_velocity: Vector3 = (game.ferry.to_global(carried_point) - previous_ferry_pose * carried_point) / .25
+		assert(underway.distance_to(point_velocity) < .001 and absf(measured_z) > .1)
 		var saved_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		var deck_position: Vector3 = game.walker.position
 		game.map_button.pressed.emit()
@@ -298,7 +309,8 @@ func check_crossings() -> void:
 			quit(1)
 			return
 		assert(not game.footstep.playing)
-		assert(game._listener_velocity().is_equal_approx(underway))
+		# Resume starts with the known route speed until the first new pose sample.
+		assert(absf(game._listener_velocity().z - game.ferry_velocity_z) < .001 and absf(game.ferry_velocity_z) > .1)
 		var restored_deck_offset: Vector3 = game.ferry.to_local(game.walker.global_position)
 		if not restored_deck_offset.is_equal_approx(saved_deck_offset) or game._ferry_stop() >= 0:
 			printerr("The passenger must resume on the same spot of the moving deck")

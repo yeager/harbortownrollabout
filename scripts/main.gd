@@ -135,6 +135,7 @@ var walking_building_count := -1
 var building_bounds: Array[AABB] = []
 var walking_obstacle_outlines := {}
 var canopy_camera_bounds: Array[AABB] = []
+var bridge_camera_solids: Array[Dictionary] = []
 var gravel_surfaces: Array[AABB] = []
 var grass_surfaces: Array[AABB] = []
 var timber_decks: Array[AABB] = []
@@ -1674,6 +1675,8 @@ var ferry_displays: Array[Label3D] = []
 var ferry_display_second := -1
 var ferry_display_locale := ""
 var ferry_passenger := false
+var ferry_access := preload("res://scripts/ferry_landing_access.gd").new()
+var ferry_walk := preload("res://scripts/ferry_walk.gd").new()
 var ferry_exit_requested := false
 var ferry: Node3D
 var ferry_helm := Node3D.new()
@@ -2294,6 +2297,24 @@ func _process(delta: float) -> void:
 		elif tram_mode > 0 or ferry_passenger:
 			_end_skid()
 			if tram_mode == 1: tram_passenger.advance(delta)
+			elif ferry_passenger:
+				var before_local: Vector3 = ferry_walk.local_position
+				ferry_walk.advance(self, delta)
+				if ferry_walk.active:
+					var relative_step: Vector3 = ferry_walk.local_position - before_local
+					var forward_basis := Basis(Vector3.UP, ferry_walk.local_heading)
+					_animate_steps(walker, -relative_step.dot(forward_basis.z), delta)
+					walking_velocity = ferry_walk.world_velocity(self)
+					walk_basis = walker.global_basis.orthonormalized()
+					listener.global_basis = walk_basis
+				if not ferry_walk.active:
+					ferry_passenger = false
+					ferry_exit_requested = false
+					walk_basis = Basis(Vector3.UP, walker.rotation.y)
+					listener.global_basis = walk_basis
+					_require_centered_sticks()
+					_update_route_arrows()
+					_refresh_ui()
 		elif walker.visible:
 			_walk(delta, rail_bodies)
 		elif _dumper_controls() and dumper_vehicle.tipping:
@@ -2600,6 +2621,7 @@ func _save_checkpoint() -> void:
 			if ferry_passenger:
 				road_checkpoint["ferry_time"] = _ferry_clock()
 				road_checkpoint["exit_at_landing"] = ferry_exit_requested
+				road_checkpoint["ferry_walk_v1"] = ferry_walk.checkpoint(self)
 		if harvest_landmark.driving or not harvest_landmark.harvested.is_empty():
 			road_checkpoint["kornvik_harvest"] = harvest_landmark.checkpoint()
 		road_checkpoint["quests"] = {
@@ -4803,7 +4825,7 @@ func _mission_destination() -> Vector3:
 	if vehicle_index == HOOKLIFT_TRUCK: return hooklift_jobs.destination()
 	if _needs_mission_vehicle():
 		var door := parked_cars[vehicle_index].to_global(parked_door_offset)
-		door.y = _foot_height(door.x, door.z)
+		door.y = _foot_height(door.x, door.z, parked_cars[vehicle_index].global_position.y)
 		return door
 	if vehicle_index == HEAVY_RECOVERY: return heavy_recovery.destination()
 	if vehicle_index == AIRSTRIM:
@@ -11732,6 +11754,7 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 				Vector3(grade.length(),.56,11.6),deck_center-deck_normal*.28,asphalt)
 			deck.add_to_group("north_bridge_deck" if north else "south_bridge_deck")
 			deck.rotation.z = grade.angle()
+			_cache_bridge_camera_solid(deck)
 			deck.material_override = road_finish
 		for side in [-1,1]:
 			var edge: Vector3 = mid + Vector3.BACK*side*5.5
@@ -11745,6 +11768,7 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 			var beam := _make_box("Bridge edge beam", Vector3(length + .016, .53, .32),
 				fascia - normal * .236, Color.WHITE)
 			beam.rotation.z = angle
+			_cache_bridge_camera_solid(beam)
 			beam.material_override = beam_finish
 			var drip := _make_box("Bridge edge drip strip", Vector3(length + .012, .039, .074),
 				fascia - normal * .489 + Vector3.BACK * side * .118, Color.WHITE)
@@ -12058,6 +12082,9 @@ func _pier_section(label: String, size: Vector3, center: Vector3, color: Color, 
 		timber_decks.append(section)
 
 func _pier_height(x: float,z: float) -> float:
+	if ferry_access.built and is_instance_valid(ferry):
+		var moving_ramp: float = ferry_access.height(self, x, z)
+		if is_finite(moving_ramp): return moving_ramp
 	if indexed_pier_count == pier_surfaces.size():
 		var cell := _walking_obstacle_cell(Vector3(x, 0.0, z))
 		for index: int in pier_surface_grid.get(cell, []):
@@ -12070,11 +12097,18 @@ func _pier_height(x: float,z: float) -> float:
 			return section.end.y
 	return NAN
 
-func _foot_height(x: float,z: float) -> float:
+func _foot_height(x: float,z: float, reference_height := NAN) -> float:
 	var platform := tram.platform_height(Vector3(x,0,z))
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
-	return _surface_height(x,z) if is_nan(deck) else deck
+	var road := _surface_height(x,z)
+	if is_nan(deck): return road
+	# The end-on jetty passes below the bridge. Preserve the supported level
+	# of walkers and vehicles instead of dropping a bridge exit onto the pier.
+	if is_finite(reference_height) and x >= HIGH_BRIDGE_X.front() and x <= HIGH_BRIDGE_X.back() \
+			and minf(absf(z), absf(z + 48.0)) <= 5.8 and road > deck + .3:
+		if absf(road - reference_height) < absf(deck - reference_height): return road
+	return deck
 
 func _build_launch_gauge(model: Node3D, gauge_name: String, x: float, labels: Array[int]) -> Node3D:
 	var gauge := Node3D.new()
@@ -12289,9 +12323,11 @@ func _build_marina(rail_metal: Material) -> void:
 		ferry_deck_lights.append(light)
 	ferry_hull_bounds = _model_bounds(ferry, ferry)
 	_fit_occupant_glazing(ferry, "Pilot glass", "Wheelhouse glazing")
+	_fit_occupant_glazing(ferry, "Companionway*", "Wheelhouse glazing")
 	_fit_occupant_glazing(ferry, "Continuous tinted glazing", "Light sea-green saloon glass")
 	_fit_ferry_helm()
 	_fit_ferry_saloon()
+	ferry_access.build(self)
 	_limit_boat_interior_detail(ferry, ["FerryPassengers", "FerryHelm", "Headrest", "Window seat back", "Window seat cushion"])
 	ferry_engine.stream = vehicle_audio.loop("res://audio/ferry_marine_diesel.wav")
 	ferry_engine.bus = &"Engines"
@@ -12978,21 +13014,30 @@ func _fit_ferry_helm() -> void:
 	var coaming := ferry.find_child("Wheelhouse coaming", true, false) as MeshInstance3D
 	var finish := coaming.get_active_material(0)
 	coaming.hide()
+	var interior := Node3D.new()
+	interior.name = "FerryHelmInterior"
+	interior.position.y = .4
+	ferry.add_child(interior)
 	var floor_top := 2.40
 	var seat_top := 2.705
 	var cushion_depth := .065
 	var pedestal_height := seat_top - cushion_depth - floor_top
 	_make_box("Lotten wheelhouse floor", Vector3(1.98,.08,2.25),
-		Vector3(0,floor_top-.04,.46),Color("#454f52"),false,ferry)
+		Vector3(0,floor_top-.04,.46),Color("#454f52"),false,interior)
 	for side in [-1, 1]:
-		_make_box("Lotten wheelhouse side", Vector3(.075,.42,2.36),
-			Vector3(side*.9975,2.58,.46),Color.WHITE,false,ferry).material_override = finish
+		if side < 0:
+			for end in [-1, 1]:
+				_make_box("Lotten wheelhouse doorway side", Vector3(.075,.42,.73),
+					Vector3(-.9975,2.58,.46 + end * .815),Color.WHITE,false,interior).material_override = finish
+		else:
+			_make_box("Lotten wheelhouse side", Vector3(.075,.42,2.36),
+				Vector3(side*.9975,2.58,.46),Color.WHITE,false,interior).material_override = finish
 		_make_box("Lotten wheelhouse end", Vector3(1.92,.42,.075),
-			Vector3(0,2.58,.46+side*1.1425),Color.WHITE,false,ferry).material_override = finish
+			Vector3(0,2.58,.46+side*1.1425),Color.WHITE,false,interior).material_override = finish
 
 	ferry_helm.name = "FerryHelm"
 	ferry.add_child(ferry_helm)
-	ferry_helm.position.z = .46
+	ferry_helm.position = Vector3(0, .4, .46)
 	var navy := Color("#253842")
 	var seat := Vector3(.34,seat_top,-.25)
 	_make_box("Lotten helm seat pedestal", Vector3(.22,pedestal_height,.24),
@@ -13003,7 +13048,7 @@ func _fit_ferry_helm() -> void:
 		seat+Vector3(0,.17,-.16),navy,false,ferry_helm)
 	_make_box("Lotten helm console pedestal", Vector3(.10,.53,.14),
 		Vector3(seat.x+.204,2.665,.125),navy,false,ferry_helm)
-	_make_box("Lotten helm controls", Vector3(.59,.080,.20),
+	_make_box("Lotten helm controls", Vector3(.45,.080,.20),
 		Vector3(seat.x,2.963,.11),Color("#313c41"),false,ferry_helm)
 	_make_box("Lotten helm display", Vector3(.18,.013,.072),
 		Vector3(seat.x,3.008,.145),Color("#618591"),false,ferry_helm)
@@ -13029,8 +13074,7 @@ func _fit_ferry_saloon() -> void:
 	for side in [-1, 1]:
 		_make_box("Lotten lower saloon side", Vector3(.085,1.03,8.55),
 			Vector3(side*1.841,1.05,0), Color.WHITE,false,ferry).material_override = finish
-		_make_box("Lotten lower saloon end", Vector3(3.60,1.03,.085),
-			Vector3(0,1.05,side*4.232), Color.WHITE,false,ferry).material_override = finish
+		# Keep the modeled end-door opening clear for walking passengers.
 	var floor_top := .68
 	_make_box("Lotten saloon floor", Vector3(3.62,.12,8.42),
 		Vector3(0,floor_top-.06,0),Color("#535d5f"),false,ferry)
@@ -13331,6 +13375,8 @@ func _update_moorings(delta: float) -> void:
 	# Resume the trip from rest, keeping the wake and motor sound in step with the ferry.
 	ferry_speed_factor = 0.0 if obstructed else move_toward(ferry_speed_factor, 1.0, delta * 1.25)
 	var trip_delta := delta * ferry_speed_factor
+	if ferry_access.built and ferry_access.should_hold_departure(self, previous_trip, previous_trip + trip_delta):
+		trip_delta = 0.0
 	ferry_delay += delta - trip_delta
 	var trip_time := _ferry_clock()
 	var stop := _ferry_stop()
@@ -13374,6 +13420,8 @@ func _update_moorings(delta: float) -> void:
 	if leg != ferry_lit_leg:
 		ferry_lit_leg = leg
 		ferry_helm.rotation.y = 0.0 if leg == 0 else PI
+		# Keep the reversible helm on starboard so the port doorway remains broad.
+		ferry_helm.position.x = 0.0 if leg == 0 else .68
 		# Facing +Z swaps port and starboard compared with facing -Z.
 		for side in ferry_sidelights.size():
 			var tint := Color("#dc3936") if side == 1 - leg else Color("#359e64")
@@ -13450,8 +13498,9 @@ func _update_moorings(delta: float) -> void:
 	ferry_radar.rotation.y = fposmod(wave_time, 2.5) * TAU / 2.5
 	if police_radar:
 		police_radar.rotation.y = ferry_radar.rotation.y if police_boating else 0.0
+	ferry_access.advance(self, delta)
 	if ferry_passenger:
-		walker.position = ferry.to_global(Vector3(-.55,.66,5.1))
+		ferry_walk.sync(self, delta)
 		if ferry_exit_requested and _ferry_stop() >= 0:
 			_change_seat()
 		_update_entry_button()
@@ -18348,6 +18397,9 @@ func _build_depot() -> void:
 	_batch_world_boxes("Depot parking paint", parking_paint, marking_finish)
 	_make_walker("Player on foot",0,0,1,Color("#648faa"),Color("#30414d"))
 	walker = walker_data.pop_back().actor
+	# Prepare boat collision under the loading screen, rather than at first boarding.
+	var ferry_navigation_ready: bool = ferry_walk.build(self)
+	assert(ferry_navigation_ready, "Lotten walking collision could not be prepared")
 	# Restore quest props once both the recipients and the player's hands exist.
 	_place_courier_parcel()
 	_place_cake_box()
@@ -18692,7 +18744,7 @@ func _road_exit_position(car: Node3D, index: int) -> Vector3:
 	]
 	for point: Vector2 in points:
 		var candidate := car.to_global(Vector3(point.x, 0, point.y))
-		candidate.y = _foot_height(candidate.x, candidate.z)
+		candidate.y = _foot_height(candidate.x, candidate.z, car.global_position.y)
 		if not _on_foot_clear(candidate):
 			continue
 		var edge := point.clamp(body.position, body.end)
@@ -18990,6 +19042,9 @@ func _ferry_stop() -> int:
 	return 0 if cycle < 29 else 1
 
 func _near_ferry_landing() -> int:
+	if ferry_access.built:
+		var approach: int = ferry_access.landing_at(walker.global_position)
+		if approach >= 0: return approach
 	for i in FERRY_LANDINGS.size():
 		if absf(walker.position.x-64.9) <= 1.0 and absf(walker.position.z-FERRY_LANDINGS[i]) <= 3.5:
 			return i
@@ -19457,7 +19512,7 @@ func _change_seat() -> void:
 			for angle in [0, PI/4, -PI/4, PI/2, -PI/2, 3*PI/4, -3*PI/4, PI]:
 				var doorway := Vector3(3.8,0,1.0).rotated(Vector3.UP,angle)
 				var door := cab_turntable.to_global(doorway)
-				door.y = _foot_height(door.x,door.z)
+				door.y = _foot_height(door.x,door.z, excavator.global_position.y)
 				if _on_foot_clear(door):
 					walker.position = door
 					landed = true
@@ -19529,10 +19584,12 @@ func _change_seat() -> void:
 			ferry_exit_requested = not ferry_exit_requested
 			_update_entry_button()
 			return
-		var z: float = FERRY_LANDINGS[stop]
-		var landing := Vector3(64.9,_foot_height(64.9,z),z)
+		if ferry_access.opening[stop] < .98: return
+		var z: float = FERRY_LANDINGS[stop] + ferry_access.SIGNS[stop] * 7.6
+		var landing := Vector3(68.0,_foot_height(68.0,z),z)
 		if not _on_foot_clear(landing): return
 		ferry_passenger = false
+		ferry_walk.reset(self)
 		walker.position = landing
 		_play_footstep(false, 1.0, true, landing)
 		_require_centered_sticks()
@@ -19545,6 +19602,9 @@ func _change_seat() -> void:
 		get_viewport().gui_release_focus()
 		return
 	if walker.visible and stop >= 0 and _near_ferry_landing() == stop:
+		if ferry_access.opening[stop] < .98: return
+		if not ferry_walk.begin(self, Vector3(0, .68, ferry_access.SIGNS[stop] * 5.2)): return
+		ferry_walk.local_heading = PI if stop == 0 else 0.0
 		ferry_passenger = true
 		_play_deck_step(.82)
 		_update_route_arrows()
@@ -19739,8 +19799,10 @@ func _gamepad_control_hint() -> String:
 	return hint
 
 func _standard_gamepad_control_hint() -> String:
-	if tram_mode == 1 or ferry_passenger:
+	if tram_mode == 1:
 		return tr("Menu · Pause")
+	if ferry_passenger:
+		return tr("Left stick Walk · Right stick Look · X Step ashore · Menu Pause")
 	if tram_mode == 2:
 		return tr("RT Gas · LT Brake · Menu Pause")
 	if operating_excavator:
@@ -19815,6 +19877,14 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var pieces := maxi(1, ceili(step.length()/.16))
 		var stride: Vector3 = step / pieces
 		for piece in pieces:
+			if ferry_walk.try_board_step(self, next, next + stride):
+				ferry_passenger = true
+				ferry_exit_requested = false
+				walking_velocity = Vector3.ZERO
+				_play_deck_step(.82)
+				_update_route_arrows()
+				_refresh_ui()
+				return
 			if tram.crosses_boarding_edge(next, next + stride):
 				_change_seat()
 				if tram_mode == 1: return
@@ -19823,7 +19893,7 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	var landed := walk_jump_left > 0 and walk_jump_left <= delta
 	walk_jump_left = maxf(0, walk_jump_left - delta)
 	var jump_phase := walk_jump_left / WALK_JUMP_TIME
-	next.y = _foot_height(next.x,next.z) + 2.0 * jump_phase * (1.0 - jump_phase)
+	next.y = _foot_height(next.x,next.z, walker.position.y) + 2.0 * jump_phase * (1.0 - jump_phase)
 	var travel := next-walker.position
 	var ground_distance := Vector2(travel.x, travel.z).length()
 	var previous_rest := _rest_seconds()
@@ -19931,7 +20001,7 @@ func _set_boule_seated(seated: bool) -> void:
 		gait.sit()
 	else:
 		walker.position = BOULE_BENCH_APPROACH
-		walker.position.y = _foot_height(walker.position.x,walker.position.z)
+		walker.position.y = _foot_height(walker.position.x,walker.position.z, walker.position.y)
 		_animate_steps(walker, 0.0, 1.0)
 	_update_entry_button()
 
@@ -20007,7 +20077,8 @@ func _set_entry_action() -> void:
 	if ferry_passenger or landing >= 0:
 		var stop := _ferry_stop()
 		entry_marker.visible = false
-		seat_button.disabled = not ferry_passenger and stop != landing
+		var gate_ready := stop >= 0 and ferry_access.opening[stop] >= .98
+		seat_button.disabled = (not ferry_passenger and (stop != landing or not gate_ready)) or (ferry_passenger and stop >= 0 and not gate_ready)
 		if ferry_passenger:
 			if stop >= 0:
 				seat_button.text = "Step ashore · F"
@@ -20015,7 +20086,7 @@ func _set_entry_action() -> void:
 				seat_button.text = "Stay on board · F" if ferry_exit_requested else "Get off at next landing · F"
 		else:
 			if stop == landing:
-				seat_button.text = "Board Lotten · F"
+				seat_button.text = "Board Lotten · F" if gate_ready else "Boarding"
 			else:
 				var wait_seconds := _ferry_wait_seconds(landing)
 				seat_button.text = tr("Lotten in %d s") % wait_seconds
@@ -20411,7 +20482,7 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 
 func _listener_velocity() -> Vector3:
 	if ferry_passenger:
-		return Vector3.BACK * ferry_velocity_z
+		return ferry_walk.world_velocity(self)
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
 		return warehouse.global_basis.z * warehouse.job_speed
 	if harvest_landmark.driving:
@@ -23909,6 +23980,9 @@ func _play_deck_step(pitch: float) -> void:
 	footstep.play()
 
 func _play_footstep(snowy: bool, impact: float, landing := false, point := Vector3.INF) -> void:
+	if ferry_passenger:
+		_play_deck_step(footstep_random.randf_range(.96, 1.04))
+		return
 	_play_step_sample(_step_surface(snowy, point), impact, landing)
 
 func _step_surface(snowy: bool, point: Vector3) -> Array:
@@ -24555,7 +24629,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var distance := 0.0
 		if not blocked:
 			var checked_height := next.y
-			next.y = _foot_height(next.x, next.z)
+			next.y = _foot_height(next.x, next.z, person.position.y)
 			if quay_route and quay_tram_bounds.is_empty():
 				quay_tram_bounds = tram.car_bounds(null, rail_bodies)
 			var scooter_blocked: bool = item.has("scooter") \
@@ -24570,7 +24644,7 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			var turn := -angle_difference(previous_heading, person.rotation.y) / maxf(delta, .00001)
 			item.scooter.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 			item.scooter.roll(distance,person.scale.y,delta)
-			person.position.y = _foot_height(person.position.x,person.position.z) + Scooter.DECK_HEIGHT*person.scale.y
+			person.position.y = _foot_height(person.position.x,person.position.z, person.position.y) + Scooter.DECK_HEIGHT*person.scale.y
 			continue
 		if item.has("chair"):
 			var yaw := angle_difference(previous_heading, person.rotation.y)
@@ -24603,8 +24677,8 @@ func _fit_stroller_to_ground(person: Node3D, stroller: Node3D, wheels: Array[Nod
 		return
 	var front_point := person.to_global(Vector3(0, 0, front))
 	var rear_point := person.to_global(Vector3(0, 0, rear))
-	var front_height := _foot_height(front_point.x, front_point.z)
-	var rear_height := _foot_height(rear_point.x, rear_point.z)
+	var front_height := _foot_height(front_point.x, front_point.z, person.position.y)
+	var rear_height := _foot_height(rear_point.x, rear_point.z, person.position.y)
 	stroller.rotation.x = atan2(clampf(front_height - rear_height, -.13, .13),
 		front_point.distance_to(rear_point))
 	stroller.position.y = 0.0
@@ -24612,7 +24686,7 @@ func _fit_stroller_to_ground(person: Node3D, stroller: Node3D, wheels: Array[Nod
 	for wheel in wheels:
 		var center := wheel.global_position
 		var radius := float(wheel.get_meta("radius")) * wheel.global_basis.y.length()
-		lift = maxf(lift, _foot_height(center.x, center.z) + radius - center.y)
+		lift = maxf(lift, _foot_height(center.x, center.z, person.position.y) + radius - center.y)
 	stroller.position.y = clampf(lift / person.global_basis.y.length(), -.13, .13)
 
 
@@ -31453,10 +31527,28 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		elif vehicle_index in [QUATTRO, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER]:
 			camera.fov = 74
 	if ferry_passenger:
-		var focus := walker.position + Vector3.UP*.95
-		camera.position = focus + Vector3(5,maxf(.65, 3.3 + orbit_height),7).rotated(Vector3.UP,orbit_angle)
+		var boat_point := ferry.to_local(walker.global_position)
+		var saloon_inside := boat_point.y < 2.4 and absf(boat_point.z) < 4.35
+		var pilot_inside := boat_point.y >= 2.4 and absf(boat_point.x) < 1.05 and boat_point.z > -.77 and boat_point.z < 1.69
+		if saloon_inside or pilot_inside:
+			var face := walker.get_node("Face") as Node3D
+			var forward := -walker.global_basis.z.normalized()
+			var gaze := forward.rotated(ferry.global_basis.y.normalized(), orbit_angle)
+			gaze = gaze.rotated(walker.global_basis.x.normalized(), clampf(orbit_height * .15, -.6, .6))
+			camera.near = .04
+			camera.fov = 74
+			camera.global_position = face.global_position + forward * .15 + ferry.global_basis.y.normalized() * .025
+			camera.look_at(camera.global_position + gaze, ferry.global_basis.y.normalized())
+			return
+		camera.near = .05
+		var focus := walker.global_position + Vector3.UP * .95
+		var outboard := -1.0 if boat_point.x < -.1 else 1.0
+		var endward := -1.0 if boat_point.z < 0 else 1.0
+		var desired := focus + Vector3(outboard * 5, maxf(.65, 3.3 + orbit_height), endward * 7).rotated(Vector3.UP,orbit_angle)
+		camera.position = _clear_camera_view(focus, desired, true)
 		camera.look_at(focus)
 		return
+
 	if boating and is_instance_valid(launch):
 		if boat_cab_view:
 			var face := skipper.get_node("Face") as Node3D
@@ -31547,8 +31639,15 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 			chase.y += maxf(0.0, exit_camera_roof - chase.y) * clearance
 			if clearance <= 0.0:
 				exit_camera_origin = Vector3.INF
-		var eye := _clear_camera_view(target,chase)
-		eye.y = maxf(eye.y, _foot_height(eye.x, eye.z) + camera.near + .15)
+		var lower_landing := ferry_access.built and ferry_access.landing_at(walker.global_position) >= 0
+		var eye := _clear_camera_view(target, chase, lower_landing)
+		var floor := _foot_height(eye.x, eye.z, walker.position.y)
+		if lower_landing:
+			# Outside the jetty footprint, the overhead road is not the camera floor.
+			var pier := _pier_height(eye.x, eye.z)
+			floor = pier if is_finite(pier) and absf(pier - walker.position.y) < .8 else -.98
+		eye.y = maxf(eye.y, floor + camera.near + .15)
+		if lower_landing: eye = _clear_camera_view(target, eye, true)
 		camera.position = eye
 		camera.look_at(target)
 		return
@@ -31776,7 +31875,10 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	camera.global_position = eye
 	camera.look_at(look, Vector3.UP)
 
-func _clear_camera_view(anchor: Vector3, desired: Vector3) -> Vector3:
+func _cache_bridge_camera_solid(part: MeshInstance3D) -> void:
+	bridge_camera_solids.append({"transform": part.transform, "inverse": part.transform.affine_inverse(), "bounds": part.get_aabb()})
+
+func _clear_camera_view(anchor: Vector3, desired: Vector3, clip_bridges := false) -> Vector3:
 	var direction := anchor.direction_to(desired)
 	for crown in canopy_camera_bounds:
 		var entry = crown.intersects_segment(anchor, desired)
@@ -31786,6 +31888,14 @@ func _clear_camera_view(anchor: Vector3, desired: Vector3) -> Vector3:
 		var contact = building.grow(0.18).intersects_segment(anchor, desired)
 		if contact != null:
 			desired = anchor + direction * maxf(0.04, anchor.distance_to(contact) - 0.08)
+	if clip_bridges:
+		for solid: Dictionary in bridge_camera_solids:
+			var local_anchor: Vector3 = solid.inverse * anchor
+			var bounds: AABB = solid.bounds.grow(camera.near + .10)
+			var entry = bounds.intersects_segment(local_anchor, solid.inverse * desired)
+			if entry != null and not bounds.has_point(local_anchor):
+				var contact: Vector3 = solid.transform * entry
+				desired = anchor + direction * maxf(.04, anchor.distance_to(contact) - .08)
 	return desired
 
 func _place_taxi_passenger(person: Node3D, stop: int) -> void:
@@ -34373,6 +34483,7 @@ func _recover_position() -> void:
 				scooter.speed = 0
 				scooter.yaw_input = 0
 				ferry_passenger = false
+				ferry_walk.reset(self)
 				ferry_exit_requested = false
 				walker.position = landing
 				if scooter.visible:
@@ -34931,7 +35042,7 @@ func _leave_practice() -> void:
 	if walker.visible:
 		_set_parked_pose(vehicle_index, ambulance.transform)
 		walker.position = ambulance.to_global(parked_door_offset)
-		walker.position.y = _foot_height(walker.position.x, walker.position.z)
+		walker.position.y = _foot_height(walker.position.x, walker.position.z, walker.position.y)
 		walking_velocity = Vector3.ZERO
 		if scooter.visible and scooter.can_stand(self, walker.position, walker.rotation.y, walker.scale.y):
 			walker.position.y += Scooter.DECK_HEIGHT * walker.scale.y
@@ -35346,7 +35457,7 @@ func _resume_road_checkpoint() -> void:
 		ambulance.hide()
 		walker.position = road_checkpoint.walk_position
 		if not practice_active and _on_south_bridge(walker.position):
-			walker.position.y = _foot_height(walker.position.x, walker.position.z)
+			walker.position.y = _foot_height(walker.position.x, walker.position.z, walker.position.y)
 		walker.rotation.y = road_checkpoint.walk_heading
 		walk_basis = walker.basis
 		carried_parcel_leg = road_checkpoint.get("carried_parcel_leg",mission_index)
@@ -35355,12 +35466,29 @@ func _resume_road_checkpoint() -> void:
 		listener.reparent(walker, false)
 		listener.transform = Transform3D(Basis.IDENTITY, Vector3.UP * 1.6)
 		if road_checkpoint.has("ferry_time"):
-			ferry_passenger = true
-			ferry_exit_requested = road_checkpoint.get("exit_at_landing", false)
+			# Reconstruct the vessel and local pose before honoring an exit request.
+			ferry_passenger = false
+			ferry_exit_requested = false
+			ferry_walk.reset(self)
 			wave_time = road_checkpoint.ferry_time
 			ferry_delay = 0.0
 			ferry_speed_factor = 1.0
 			_update_moorings(0)
+			var restored_ferry: bool = ferry_walk.restore(self, road_checkpoint.get("ferry_walk_v1", {}))
+			if not restored_ferry:
+				for safe_point in [Vector3(0, .68, 5.1), Vector3(0, .68, -5.1), Vector3(0, .68, 0)]:
+					if ferry_walk.begin(self, safe_point):
+						restored_ferry = true
+						break
+			ferry_passenger = restored_ferry
+			ferry_exit_requested = restored_ferry and road_checkpoint.get("exit_at_landing", false)
+			if restored_ferry:
+				ferry_walk.sync(self)
+			else:
+				ferry_walk.reset(self)
+				var safe_z: float = FERRY_LANDINGS[0 if ferry.position.z < -42.0 else 1]
+				walker.position = Vector3(64.9, _foot_height(64.9, safe_z), safe_z)
+			_update_entry_button()
 		elif (not bounds.grow(-.25).has_point(Vector2(walker.position.x, walker.position.z))
 				or restored_supports.any(func(support: AABB) -> bool:
 					return support.grow(.22).has_point(walker.position + Vector3.UP))):
@@ -35370,7 +35498,7 @@ func _resume_road_checkpoint() -> void:
 			if road_checkpoint.get("scooter", false):
 				_toggle_scooter()
 		elif road_checkpoint.get("scooter", false):
-			walker.position.y = _foot_height(walker.position.x, walker.position.z)
+			walker.position.y = _foot_height(walker.position.x, walker.position.z, walker.position.y)
 			_toggle_scooter()
 		elif road_checkpoint.get("boule_bench",false) or (walker.position.y < BOULE_CENTRE.y and Vector2(walker.position.x,walker.position.z).is_equal_approx(Vector2(BOULE_BENCH.x,BOULE_BENCH.z))):
 			# Earlier saves on this bench stored only the lowered seated position.
@@ -35546,6 +35674,7 @@ func _start_game() -> void:
 	winded = false
 	scooter.dismount(self, walker)
 	ferry_passenger = false
+	ferry_walk.reset(self)
 	if boating:
 		launch.transform = Transform3D(Basis.IDENTITY, LAUNCH_BERTH)
 		launch_speed = 0.0
@@ -35979,7 +36108,7 @@ func _valid_checkpoint(saved: Variant) -> bool:
 		return false
 	if saved.has("parked_mixer") and not _checkpoint_fields(saved, {"parked_mixer": TYPE_TRANSFORM3D}):
 		return false
-	var optional := {"practice": TYPE_BOOL, "maybar_chauffeur": TYPE_BOOL, "porsje_trial": TYPE_BOOL, "electric_charge_job": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "boat_cab_view": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
+	var optional := {"practice": TYPE_BOOL, "maybar_chauffeur": TYPE_BOOL, "porsje_trial": TYPE_BOOL, "electric_charge_job": TYPE_BOOL, "boule_bench": TYPE_BOOL, "scooter": TYPE_BOOL, "exit_at_landing": TYPE_BOOL, "ferry_time": TYPE_FLOAT, "ferry_walk_v1": TYPE_DICTIONARY, "launch_transform": TYPE_TRANSFORM3D, "civilian_launch_transform": TYPE_TRANSFORM3D, "police_boating": TYPE_BOOL, "boat_cab_view": TYPE_BOOL, "police_patrol_stage": TYPE_INT, "bus_stop_requested": TYPE_BOOL, "bus_departure_pending": TYPE_BOOL, "bus_door_time": TYPE_FLOAT, "recovery_pull_elapsed": TYPE_FLOAT}
 	for key in optional:
 		if saved.has(key) and not _checkpoint_fields(saved, {key: optional[key]}):
 			return false
@@ -37805,6 +37934,8 @@ func _refresh_ui() -> void:
 		hints.text += "\n" + _boat_steering_hint()
 	elif tram_mode == 0 and not ferry_passenger and operating_excavator:
 		hints.text += "\n" + tr("Hold the left or right mouse button and move the mouse sideways to steer.")
+	if ferry_passenger:
+		hints.text = tr("{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore") + "\n" + tr("Walk around Lotten. Use the open gate to board or step ashore.")
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
 	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
 		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \
@@ -38319,7 +38450,7 @@ func _refresh_status() -> void:
 		if not operating_excavator:
 			tablet_excavator_arm = false
 		var driving := tram_mode == 2 or (tram_mode == 0 and (boating or operating_excavator or not walker.visible))
-		var on_foot := tram_mode == 0 and not ferry_passenger and not driving
+		var on_foot := tram_mode == 0 and not driving
 		var stopped := walking_velocity.length() < .12 if on_foot else absf(speed) < .12
 		var lifting_bin := vehicle_index == REFUSE and refuse_lift and refuse_lift.is_running()
 		var waiting_for_gravel := vehicle_index == TIPPER and tipper_load == 0 and excavation_sand.delivered == 0
@@ -38338,7 +38469,7 @@ func _refresh_status() -> void:
 			can_help = false
 			walking_active = false
 		tablet_controls.configure(walking_active, active and driving, tram_mode != 2, can_help or (active and monster_course.can_start()) or (active and crane_help and _forklift_controls_available()) or (active and warehouse_help and (forklift_controls or warehouse.truck_available_for_job())), active and _can_jump_on_foot(), tablet_excavator_arm)
-		tablet_scooter_button.visible = active and on_foot and not forklift_controls and not mobile_crane.working and not boule_seated and shops.inside < 0
+		tablet_scooter_button.visible = active and on_foot and not ferry_passenger and not forklift_controls and not mobile_crane.working and not boule_seated and shops.inside < 0
 		tablet_scooter_button.disabled = walk_jump_left > 0
 		tablet_excavator_button.visible = active and operating_excavator
 		tablet_excavator_button.text = "Drive controls" if tablet_excavator_arm else "Arm controls"

@@ -3398,3 +3398,15 @@ msgstr ""
 #: scripts/main.gd
 msgid "Could not open log folder. Path: %s"
 msgstr ""
+
+#: scripts/main.gd
+msgid "{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Walk around Lotten. Use the open gate to board or step ashore."
+msgstr ""
+
+#: scripts/main.gd
+msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
+msgstr ""

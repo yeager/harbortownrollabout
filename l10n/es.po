@@ -3476,3 +3476,15 @@ msgstr "Abrir carpeta del registro"
 #: scripts/main.gd
 msgid "Could not open log folder. Path: %s"
 msgstr "No se pudo abrir la carpeta del registro. Ruta: %s"
+
+#: scripts/main.gd
+msgid "{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore"
+msgstr "{up}/{down} Caminar · {left}/{right} Girar · {seat} Desembarcar"
+
+#: scripts/main.gd
+msgid "Walk around Lotten. Use the open gate to board or step ashore."
+msgstr "Camina por Lotten. Usa la puerta abierta para subir o bajar del barco."
+
+#: scripts/main.gd
+msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
+msgstr "Palanca izquierda Caminar · Palanca derecha Mirar · X Desembarcar · Menu Pausa"

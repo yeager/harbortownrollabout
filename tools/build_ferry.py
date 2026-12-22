@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_vehicles import (clear_scene, cube, cylinder, mesh_from_rings, material,
                             text_obj, export_vehicle, pipe, profile_loft, SOURCE_DIR)
 
+from build_camping_models import unwrap_body
+
 clear_scene()
 root = bpy.data.objects.new("Lotten", None)
 bpy.context.collection.objects.link(root)
@@ -40,6 +42,73 @@ def tube(name, a, b, radius, finish):
     rod.rotation_euler = (b-a).to_track_quat("Z","Y").to_euler()
     return rod
 
+def merge_parts(parts, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in parts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    parts[0].name = name
+    return parts[0]
+
+
+def passenger_decks():
+    finishes = {"Door_threshold": deck, "Treads": deck, "Nosings": gold, "Port_stringer": white,
+                "Starboard_stringer": white, "Shelter_roof": rubber,
+                "Saloon_window_header": white, "Forward_pane": glass, "Aft_pane": glass,
+                "Port_forward": glass, "Port_aft": glass, "Starboard_pane": glass}
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work) / "access.obj"
+        subprocess.run(["bob", "eval", "--scene", "--out", source,
+                        Path(__file__).with_name("lotten_access.bob")], check=True)
+        bpy.ops.wm.obj_import(filepath=str(source), forward_axis="Y", up_axis="Z")
+    parts = {obj.name: obj for obj in bpy.context.selected_objects}
+    assert parts.keys() == finishes.keys()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for name, part in parts.items():
+        part.parent = root
+        part.data.materials.append(finishes[name])
+        part.name = "Companionway " + name.replace("_", " ")
+        if name in ("Shelter_roof","Saloon_window_header"):
+            part.name = name.replace("_"," ")
+        if name == "Forward_pane":
+            part.name = "Pilot glass"
+        unwrap_body(part)
+
+    # Keep a clear side entry on the lower landing, then return both rails
+    # onto the upper promenade. The inner rail does not cross the foot.
+    handrails = []
+    for x, end_x in ((.774,.68),(1.496,1.59)):
+        box("Stair upper bracket",(x,-3.749,2.689),(.092,.123,.082),steel,.009)
+        for y,z in ((-5.447,1.01),(-4.61,1.94),(-3.83,2.64)):
+            fraction = min(1,(y+5.447)/1.307)
+            height = 1.67 + 1.68*fraction
+            post_x = x + (end_x-x)*fraction if y < -4.14 else x
+            handrails.append(tube("Stair post",(x,y,z-.025),(post_x,y,height),.024,white))
+        for dz in (0,-.29):
+            points = [(x,-5.447,1.67+dz),(end_x,-4.14,3.35+dz),
+                      (x,-3.79,3.358+dz)]
+            for a,b in zip(points,points[1:]):
+                handrails.append(tube("Stair rail",a,b,.027,white))
+    merge_parts(handrails,"Companionway rails")
+
+
+def landing_gate(end):
+    pivot = bpy.data.objects.new("Bow gate pivot" if end == 1 else "Stern gate pivot",None)
+    bpy.context.collection.objects.link(pivot)
+    pivot.parent = root
+    pivot.location = (-.84,end*6.06,0)
+    # All moving pieces use the gate finish. Galvanised fittings are baked
+    # into the game's fixed hardware batch and must stay on the posts.
+    leaf = [tube("Landing gate",(-.84,end*6.06,h),(.772,end*6.06,h),.026,gold)
+            for h in (.91,1.27)]
+    for x in (-.54,-.27,0,.27,.54,.758):
+        leaf.append(pole("Gate spindle",(x,end*6.06,1.09),.014,.36,gold))
+    part = merge_parts(leaf,"Landing gate " + ("bow" if end == 1 else "stern"))
+    part.parent = pivot
+    part.location -= pivot.location
+
+
 # The shuttle has two broad landing ends, a shallow keel, and a raised sheer.
 stations = [(-6.4,1.18,.12,.65),(-6.05,1.52,-.13,.67),(-5.5,1.78,-.35,.69),
             (-4.65,1.94,-.46,.66),(-2.7,2,-.50,.65),(0,2,-.50,.65),
@@ -50,17 +119,20 @@ def section(y,w,b,s,c):
             (w,y,c),(w,y,s),(w*.89,y,b+(c-b)*.22),(w*.60,y,b)]
 mesh_from_rings("Chined displacement hull", [(y,w,b,.39,c) for y,w,b,c in stations],
                 white,root,.035,section)
-box("Main saloon", (0,0,1.05),(3.77,8.55,1.03),white,.075)
-box("Continuous tinted glazing",(0,0,1.87),(3.72,8.39,.78),saloon_glass,.045)
+# The game replaces the lower shell with its passenger floor and side walls.
+# Leave both ends open even when viewing the exported model by itself.
+merge_parts([box("Main saloon",(side*1.841,0,1.05),(.085,8.55,1.03),white,.018)
+             for side in (-1,1)],"Main saloon")
+merge_parts([box("Continuous tinted glazing",(side*1.835,0,2.07),
+                 (.05,8.39,1.18),saloon_glass,.009) for side in (-1,1)],
+            "Continuous tinted glazing")
 for row in range(7):
     for side in [-1,1]:
-        box("Window seat back",(side*1.26,-3.14+row*.99,1.67),(.80,.13,.49),seat,.05)
-        box("Headrest",(side*1.26,-3.14+row*.99,1.90),(.66,.16,.13),seat,.045)
-box("Saloon window header",(0,0,2.25),(3.81,8.61,.09),white)
-box("Shelter roof",(0,0,2.33),(3.97,8.82,.11),rubber,.04)
+        box("Window seat back",(side*1.26,-2.92+row*.99,1.67),(.80,.13,.49),seat,.05)
+        box("Headrest",(side*1.26,-2.92+row*.99,1.90),(.66,.16,.13),seat,.045)
 for side in [-1,1]:
     for i in range(11):
-        box("Saloon mullion",(side*1.865,-4.10+.82*i,1.86),(.065,.073,.81),white,.01)
+        box("Saloon mullion",(side*1.865,-4.10+.82*i,2.06),(.065,.073,1.21),white,.01)
     text_obj("Vessel name","LOTTEN",(side*1.895,-side*1.13,.88),.63,navy,-side,root)
     text_obj("Home port","Stockholm",(side*1.895,side*3.08,1.04),.13,navy,-side,root)
     for end in [-1,1]:
@@ -99,38 +171,40 @@ for side in (-1,1):
                for j in range(25)]
         pipe("Moulded fender eye",eye,.013,rubber,root)
         hull_x = side*1.80
-        box("Fender tie plate",(hull_x,y,.751),(.110,.091,.028),steel,.008)
+        box("Fender tie plate",(hull_x,y,.721),(.110,.091,.084),steel,.008)
         pipe("Fender line and eye splice",
              [(hull_x,y-.027,.760),(x-side*.042,y-.021,.722),(x,y-.009,.678),
               (x+side*.022,y,.666),(x+side*.005,y+.019,.681),
               (x-side*.029,y+.024,.724),(hull_x,y+.021,.762)],.010,fender_line,root)
 # Pilot windows angle outward above an inset white console.
-box("Wheelhouse coaming",(0,-.46,2.58),(2.07,2.36,.42),white,.055)
-def pilot_section(y,w,b,s,c):
-    return [(-w*.88,y*.89-.46,b),(-w,y-.46,c),(w,y-.46,c),(w*.88,y*.89-.46,b)]
-mesh_from_rings("Pilot glass", [(-1.22,1.09,2.76,0,3.44),(1.22,1.09,2.76,0,3.44)],
-                glass,root,.02,pilot_section)
+# Retain a port opening through the lower coaming as well as the glazing.
+coaming = [box("Wheelhouse coaming",(.9975,-.46,2.98),(.075,2.36,.42),white,.018)]
+for end in (-1,1):
+    coaming.append(box("Wheelhouse end",(0,end*1.1425-.46,2.98),(1.92,.075,.42),white,.016))
+    coaming.append(box("Wheelhouse jamb",(-.9975,end*.815-.46,2.98),(.075,.73,.42),white,.016))
+merge_parts(coaming,"Wheelhouse coaming")
 for end in [-1,1]:
     lower_y = end*(1.22*.89+.016)-.46
     upper_y = end*(1.22+.016)-.46
-    seal = [(-.914,lower_y,2.790),(.914,lower_y,2.790),
-            (1.045,upper_y,3.415),(-1.045,upper_y,3.415)]
+    seal = [(-.914,lower_y,3.190),(.914,lower_y,3.190),
+            (1.045,upper_y,4.685),(-1.045,upper_y,4.685)]
     for start,end_point in zip(seal,seal[1:]+seal[:1]):
         tube("Wheelhouse window seal",start,end_point,.014,rubber)
     # Park one wiper across each pane, just above the lower seal.
     for pane_x in (-.684,0,.684):
-        pivot = (pane_x-.14,end*1.103-.46,2.797)
-        blade_start = Vector((pane_x-.14,end*1.127-.46,2.883))
-        blade_end = Vector((pane_x+.20,end*1.152-.46,3.029))
+        pivot = (pane_x-.14,end*1.103-.46,3.197)
+        blade_start = Vector((pane_x-.14,end*1.124-.46,3.458))
+        blade_end = Vector((pane_x+.20,end*1.148-.46,3.771))
         pole("Pilot wiper spindle",pivot,.018,.027,steel)
         tube("Pilot wiper arm",pivot,(blade_start+blade_end)/2,.010,steel)
         tube("Pilot wiper blade",blade_start,blade_end,.014,rubber)
     for x in [-1.09,-.36,.36,1.09]:
-        tube("Raked pilot frame",(x*.88,end*1.22*.89-.46,2.76),
-             (x,end*1.22-.46,3.44),.03,white)
+        tube("Raked pilot frame",(x*.88,end*1.22*.89-.46,3.16),
+             (x,end*1.22-.46,4.71),.03,white)
     for side in [-1,1]:
-        tube("Wheelhouse side mullion",(side*.96,end*.36-.46,2.76),
-             (side*1.09,end*.40-.46,3.44),.025,white)
+        tube("Wheelhouse side mullion",(side*.977,end*.45-.46,3.16),
+             (side*1.09,end*.45-.46,4.71),.025,white)
+    pole("Wheelhouse door jamb",(-.9975,end*.45-.46,2.990),.028,.418,white)
     box("Lower landing ramp",(0,end*6.23,.70),(1.95,.46,.11),deck)
     box("Ramp nosing",(0,end*6.40,.74),(1.95,.10,.07),rubber)
     for row_y in (6.13,6.21,6.29):
@@ -139,6 +213,8 @@ for end in [-1,1]:
         box("Ramp edge strip",(side*.927,end*6.20,.761),(.048,.32,.017),steel,.004)
     for side in [-1,1]:
         bitt_x, bitt_y = side*1.39, end*5.43
+        if end == -1 and side == 1:
+            bitt_x, bitt_y = 1.665, -4.85
         box("Mooring bitt base",(bitt_x,bitt_y,.684),(.22,.47,.034),steel,.010)
         for offset in (-.124,.124):
             pole("Mooring bitt post",(bitt_x,bitt_y+offset,.811),.049,.238,steel)
@@ -147,28 +223,33 @@ for end in [-1,1]:
             pole("Mooring base fastener",(bitt_x,bitt_y+offset,.706),.018,.014,steel)
         box("Landing fender backing plate",(side*1.11,end*6.377,.466),
             (.467,.062,.354),steel,.018)
-        box("Fender upper retaining flange",(side*1.11,end*6.384,.627),
+        box("Fender upper retaining flange",(side*1.11,end*6.384,.633),
             (.29,.075,.031),steel,.008)
         for offset in (-.085,.085):
             pole("Fender retaining bolt",(side*1.11+offset,end*6.408,.645),
                  .017,.017,steel)
         box("Landing fender",(side*1.11,end*6.33,.46),(.43,.25,.32),rubber,.095)
-        box("Boarding door",(side*.98,end*4.29,1.41),(.84,.075,1.47),white,.04)
-        box("Boarding window gasket",(side*.98,end*4.333,1.68),(.674,.026,.744),rubber,.041)
-        box("Boarding door window",(side*.98,end*4.336,1.68),(.63,.027,.70),glass,.035)
-        box("Boarding deck lamp housing",(side*.98,end*4.386,2.173),
+        # Both sliding door leaves are parked beside the through passage.
+        door_x = side*1.239
+        # The stern starboard panel is set inboard behind the companionway.
+        station = 3.616 if end == -1 and side == 1 else 4.235
+        box("Saloon door jamb",(side*1.742,end*station,1.635),(.174,.101,1.97),white,.018)
+        box("Boarding door",(door_x,end*station,1.635),(.881,.075,1.954),white,.026)
+        box("Boarding window gasket",(door_x,end*(station+.041),1.91),(.674,.026,.944),rubber,.009)
+        box("Boarding door window",(door_x,end*(station+.049),1.91),(.63,.027,.90),glass,.010)
+        box("Boarding deck lamp housing",(side*.98,end*(station+.084),2.573),
             (.30,.135,.063),steel,.016)
-        box("Boarding deck lamp lens",(side*.98,end*4.411,2.140),
+        box("Boarding deck lamp lens",(side*.98,end*(station+.109),2.540),
             (.241,.083,.012),white,.005)
-        handle_x = side*.67
+        handle_x = side*.898
         for z in (1.098,1.272):
-            box("Door handle mounting pad",(handle_x,end*4.340,z),
+            box("Door handle mounting pad",(handle_x,end*(station+.043),z),
                 (.078,.028,.049),steel,.008)
-            tube("Door handle return",(handle_x,end*4.349,z),
-                 (handle_x,end*4.398,z),.017,steel)
-        tube("Door grab handle",(handle_x,end*4.398,1.098),
-             (handle_x,end*4.398,1.272),.017,steel)
-box("White wheelhouse roof",(0,-.46,3.49),(2.34,2.58,.12),white,.06)
+            tube("Door handle return",(handle_x,end*(station+.052),z),
+                 (handle_x,end*(station+.101),z),.017,steel)
+        tube("Door grab handle",(handle_x,end*(station+.101),1.098),
+             (handle_x,end*(station+.101),1.272),.017,steel)
+box("White wheelhouse roof",(0,-.46,4.76),(2.34,2.58,.12),white,.042)
 # The two pitches share a polished bracket and one static render surface.
 with tempfile.TemporaryDirectory() as work:
     path = Path(work) / "horn.glb"
@@ -192,6 +273,7 @@ bpy.context.view_layer.objects.active = horn
 bpy.ops.object.join()
 horn.name = "Lotten twin departure horn"
 horn.parent = root
+horn.location.z += 1.27
 horn.data.materials.append(material("Polished horn steel", (.68,.72,.74), .75,.24))
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
@@ -200,65 +282,68 @@ bpy.ops.uv.smart_project(island_margin=.005)
 bpy.ops.object.mode_set(mode="OBJECT")
 
 for side in [-1,1]:
-    for y in [1.32,2.57]:
+    for lift in (.4,.732):
+        y = 1.59
         for tier in range(3):
-            box("Stacked flotation platform",(side*1.12,y,2.45+tier*.09),(.76,1.19,.078),orange,.036)
+            box("Stacked flotation platform",(side*.439,y,lift+2.45+tier*.09),(.76,1.19,.078),orange,.036)
         for offset in [-.34,.34]:
             strap_y = y+offset
-            box("Raft cradle rail",(side*1.12,strap_y,2.399),(.84,.079,.031),steel,.006)
-            box("Raft strap",(side*1.12,strap_y,2.55),(.78,.040,.277),rubber,.009)
-            box("Raft buckle frame",(side*1.30,strap_y,2.697),(.103,.073,.022),steel,.006)
-            box("Raft buckle webbing",(side*1.30,strap_y,2.710),(.075,.039,.010),rubber,.003)
-            box("Raft buckle crossbar",(side*1.30,strap_y,2.718),(.018,.066,.012),steel,.003)
-box("Mast roof backing plate",(0,-.8,3.56),(.36,.30,.027),steel,.010)
-pole("Mast foot collar",(0,-.8,3.609),.085,.085,steel)
+            box("Raft cradle rail",(side*.439,strap_y,lift+2.399),(.84,.079,.031),steel,.006)
+            box("Raft strap",(side*.439,strap_y,lift+2.55),(.78,.040,.268),rubber,.009)
+            box("Raft buckle frame",(side*.619,strap_y,lift+2.697),(.103,.073,.022),steel,.006)
+            box("Raft buckle webbing",(side*.619,strap_y,lift+2.710),(.075,.039,.010),rubber,.003)
+            box("Raft buckle crossbar",(side*.619,strap_y,lift+2.718),(.018,.066,.012),steel,.003)
+box("Mast roof backing plate",(0,-.8,4.83),(.36,.30,.027),steel,.010)
+pole("Mast foot collar",(0,-.8,4.879),.085,.085,steel)
 for x in (-.122,.122):
     for y in (-.887,-.713):
-        cylinder("Mast foot bolt",(x,y,3.582),.018,.019,steel,False,6,root)
+        cylinder("Mast foot bolt",(x,y,4.852),.018,.019,steel,False,6,root)
 for x in (-.12,.12):
-    tube("Mast foot brace",(x,-.8,3.580),(x*.29,-.8,3.743),.019,steel)
-pole("Signal mast",(0,-.8,3.94),.046,1.0,steel)
-for height, width in [(4.02,.74),(4.25,.45)]:
+    tube("Mast foot brace",(x,-.8,4.850),(x*.29,-.8,5.013),.019,steel)
+pole("Signal mast",(0,-.8,5.018),.046,.461,steel)
+for height, width in [(5.02,.74),(5.104,.45)]:
     tube("Signal yardarm",(-width,-.8,height),(width,-.8,height),.018,steel)
 for side, label in [(-1,"Left"),(1,"Right")]:
-    box(label+" ferry sidelight bracket",(side*1.107,-.46,3.387),
+    box(label+" ferry sidelight bracket",(side*1.107,-.46,4.697),
         (.141,.24,.047),steel,.009)
-    box(label+" ferry sidelight housing",(side*1.158,-.46,3.436),
+    box(label+" ferry sidelight housing",(side*1.158,-.46,4.746),
         (.119,.202,.101),rubber,.017)
-    box(label+" ferry sidelight lens",(side*1.222,-.46,3.436),
+    box(label+" ferry sidelight lens",(side*1.222,-.46,4.746),
         (.021,.156,.067),glass,.010)
-box("Mast lantern saddle",(.56,-.8,4.027),(.156,.109,.029),steel,.008)
+box("Mast lantern saddle",(.56,-.8,5.027),(.156,.109,.029),steel,.008)
 for x in (.501,.619):
-    cylinder("Mast lantern saddle bolt",(x,-.80,4.047),.012,.013,steel,False,6,root)
+    cylinder("Mast lantern saddle bolt",(x,-.80,5.047),.012,.013,steel,False,6,root)
 for y in (-.834,-.766):
-    tube("Yardarm saddle clamp",(.56,y,4.033),(.56,y,3.988),.011,steel)
-box("Mast lantern underside strap",(.56,-.8,3.987),(.092,.086,.016),steel,.004)
-pole("Mast lantern lower housing",(.56,-.8,4.062),.055,.031,rubber)
-lens_bands = [(4.074,.042)]
+    tube("Yardarm saddle clamp",(.56,y,5.033),(.56,y,4.988),.011,steel)
+box("Mast lantern underside strap",(.56,-.8,4.987),(.092,.086,.016),steel,.004)
+pole("Mast lantern lower housing",(.56,-.8,5.062),.055,.031,rubber)
+lens_bands = [(5.074,.042)]
 for band in range(5):
-    z = 4.079 + band*.014
+    z = 5.079 + band*.014
     lens_bands.extend(((z,.044),(z+.004,.050),(z+.010,.049)))
-lens_bands.append((4.151,.044))
+lens_bands.append((5.151,.044))
 rings = [[(.56+r*math.cos(j*math.tau/32),-.8+r*math.sin(j*math.tau/32),z)
           for j in range(32)] for z,r in lens_bands]
 profile_loft("Mast lantern lens",rings,white,root)
-pole("Mast lantern rain cap",(.56,-.8,4.160),.057,.025,rubber)
-pole("Mast lantern cap fastener",(.56,-.8,4.176),.013,.009,steel)
+pole("Mast lantern rain cap",(.56,-.8,5.160),.057,.025,rubber)
+pole("Mast lantern cap fastener",(.56,-.8,5.176),.013,.009,steel)
 for x,y in [(-.8,-1.25),(.72,.16)]:
-    pole("Whip antenna roof gasket",(x,y,3.558),.056,.018,rubber)
-    cylinder("Whip antenna locknut",(x,y,3.579),.041,.032,steel,False,6,root)
-    pole("Whip antenna insulator",(x,y,3.622),.031,.064,rubber)
-    pole("Whip antenna ferrule",(x,y,3.657),.022,.028,steel)
-    tube("Whip antenna",(x,y,3.658),(x,y,4.62),.012,steel)
-pole("Radar mounting collar",(0,-.8,4.345),.069,.076,steel)
-box("Radar drive housing",(0,-.8,4.391),(.218,.160,.087),white,.020)
+    pole("Whip antenna roof gasket",(x,y,4.828),.056,.018,rubber)
+    cylinder("Whip antenna locknut",(x,y,4.849),.041,.032,steel,False,6,root)
+    pole("Whip antenna insulator",(x,y,4.892),.031,.064,rubber)
+    pole("Whip antenna ferrule",(x,y,4.927),.022,.028,steel)
+    tube("Whip antenna",(x,y,4.928),(x,y,5.385),.012,steel)
+pole("Radar mounting collar",(0,-.8,5.175),.069,.076,steel)
+box("Radar drive housing",(0,-.8,5.221),(.218,.160,.087),white,.020)
 radar_pivot = bpy.data.objects.new("Radar swivel", None)
 bpy.context.collection.objects.link(radar_pivot)
 radar_pivot.parent = root
-radar_pivot.location = (0,-.8,4.445)
-scanner_parts = [box("Radar scanner",(0,0,0),(.8,.121,.070),white,.017)]
+radar_pivot.location = (0,-.8,5.275)
+scanner_parts = [box("Radar scanner",(0,0,0),(.728,.121,.070),white,.017)]
+# Keep rotating end caps out of the fixed galvanised batch.
+scanner_steel = material("Rotating radar caps",(.49,.54,.56),.8,.27)
 for x in (-.372,.372):
-    scanner_parts.append(box("Radar scanner end cap",(x,0,0),(.054,.125,.073),steel,.012))
+    scanner_parts.append(box("Radar scanner end cap",(x,0,0),(.054,.125,.073),scanner_steel,.012))
 scanner_parts.append(box("Radar antenna face",(0,-.062,0),(.673,.013,.042),glass,.005))
 for part in scanner_parts:
     part.parent = radar_pivot
@@ -270,15 +355,15 @@ brass = material("Funnel bronze", (.34,.13,.068), .45,.43)
 # Follow the chines down to their intersection with the waterline.
 for side in [-1,1]:
     vertices = []
-    for y,w,b,c in stations:
+    # Stop at the last submerged station before the keel rises above the stripe.
+    for y,w,b,c in stations[1:-1]:
         shoulder = b+(c-b)*.22
         for z in [.016,.090]:
-            z = max(z,b+.002)
             if z < shoulder:
                 fraction = .60+.29*(z-b)/(shoulder-b)
             else:
                 fraction = .89+.11*(z-shoulder)/(.39-shoulder)
-            vertices.append((side*w*fraction+side*.006,y,z))
+            vertices.append((side*w*fraction+side*.011,y,z))
     mesh = bpy.data.meshes.new("Waterline ribbon")
     mesh.from_pydata(vertices,[],[(i,i+1,i+3,i+2) for i in range(0,len(vertices)-2,2)])
     band = bpy.data.objects.new("Antifouling stripe",mesh)
@@ -287,20 +372,21 @@ for side in [-1,1]:
     mesh.materials.append(oxide)
 
 # The upper promenade wraps the wheelhouse and life-saving equipment.
-corners = [(-1.74,-2.18),(1.74,-2.18),(1.74,4.14),(-1.74,4.14)]
-for a,b in zip(corners,corners[1:]+corners[:1]):
-    length = math.dist(a,b)
-    count = math.ceil(length/1.1)
-    for i in range(count):
+passenger_decks()
+# Run the rail around the deck up to the two upper stair returns.
+corners = [(.68,-4.14),(-1.74,-4.14),(-1.74,4.14),(1.74,4.14),
+           (1.74,-4.14),(1.59,-4.14)]
+for segment,(a,b,count) in enumerate(zip(corners,corners[1:],(2,6,4,6,1))):
+    for i in range(count + int(segment == 4)):
         x,y = [a[k]+(b[k]-a[k])*i/count for k in (0,1)]
-        pole("Promenade baluster",(x,y,2.66),.018,.58,white)
-        box("Promenade stanchion deck plate",(x,y,2.390),
+        pole("Promenade baluster",(x,y,3.060),.018,.58,white)
+        box("Promenade stanchion deck plate",(x,y,2.790),
             (.082,.062,.015),steel,.005)
-        pole("Promenade stanchion collar",(x,y,2.414),.027,.046,steel)
+        pole("Promenade stanchion collar",(x,y,2.814),.027,.046,steel)
         for offset in (-.028,.028):
-            cylinder("Promenade deck bolt",(x+offset,y,2.401),
+            cylinder("Promenade deck bolt",(x+offset,y,2.801),
                      .007,.010,steel,False,6,root)
-    for z in (2.64,2.95):
+    for z in (3.040,3.350):
         tube("Promenade rail",(*a,z),(*b,z),.022,white)
 
 bench_slats = material("Powder-coated bench slats",(.19,.35,.40),.28,.45)
@@ -308,17 +394,17 @@ for side in (-1,1):
     center = side*.83
     for offset in (-.48,.48):
         x = center + offset
-        box("Bench bolted deck foot",(x,3.780,2.400),(.15,.43,.032),steel,.009)
+        box("Bench bolted deck foot",(x,3.780,2.800),(.15,.43,.032),steel,.009)
         for y in (3.620,3.940):
-            pole("Bench deck fastener",(x,y,2.423),.015,.013,steel)
-        tube("Bench front support",(x,3.620,2.421),(x,3.630,2.772),.025,steel)
-        tube("Bench back support",(x,3.940,2.421),(x,4.004,3.108),.025,steel)
-        tube("Slat support rail",(x,3.590,2.773),(x,3.970,2.756),.019,steel)
+            pole("Bench deck fastener",(x,y,2.823),.015,.013,steel)
+        tube("Bench front support",(x,3.620,2.821),(x,3.630,3.172),.025,steel)
+        tube("Bench back support",(x,3.940,2.821),(x,4.004,3.508),.025,steel)
+        tube("Slat support rail",(x,3.590,3.173),(x,3.970,3.156),.019,steel)
     for row in range(5):
-        box("Drainage-spaced seat slat",(center,3.596+.084*row,2.804-.004*row),
+        box("Drainage-spaced seat slat",(center,3.596+.084*row,3.204-.004*row),
             (1.28,.065,.037),bench_slats,.009).rotation_euler.x = -.048
     for row in range(4):
-        box("Ventilated bench back slat",(center,3.958+.013*row,2.893+.072*row),
+        box("Ventilated bench back slat",(center,3.958+.013*row,3.293+.072*row),
             (1.28,.036,.054),bench_slats,.009)
 for side in [-1,1]:
     x = side*1.976
@@ -353,20 +439,17 @@ for end in [-1,1]:
         pole("Gate hinge collar",(-.84,end*6.06,z),.039,.061,steel)
         pole("Gate hinge pin head",(-.84,end*6.06,z+.035),.022,.013,steel)
     box("Gate latch housing",(.84,end*6.06,1.195),(.085,.082,.067),steel,.010)
-    tube("Gate latch pull",(.802,end*6.031,1.198),(.735,end*6.031,1.198),.014,steel)
-    for height in (.91,1.27):
-        tube("Landing gate",(-.84,end*6.06,height),(.84,end*6.06,height),.026,gold)
-    for x in [-.54,-.27,0,.27,.54]:
-        pole("Gate spindle",(x,end*6.06,1.08),.014,.36,gold)
+    tube("Gate latch pull",(.815,end*6.093,1.198),(.747,end*6.093,1.198),.014,steel)
+    landing_gate(end)
 
-pole("Funnel deck flange",(1.36,.51,2.40),.151,.033,steel)
+pole("Funnel deck flange",(1.36,.51,2.800),.151,.033,steel)
 for index in range(4):
     angle = (index+.5)*math.tau/4
-    pole("Funnel flange bolt",(1.36+.119*math.cos(angle),.51+.119*math.sin(angle),2.421),
+    pole("Funnel flange bolt",(1.36+.119*math.cos(angle),.51+.119*math.sin(angle),2.821),
          .016,.015,steel)
-pole("Funnel",(1.36,.51,3.101),.091,1.463,brass)
-rim_profile = [(3.805,.089),(3.819,.109),(3.917,.109),(3.950,.105),
-               (3.953,.078),(3.938,.070),(3.844,.070),(3.826,.065)]
+pole("Funnel",(1.36,.51,3.501),.091,1.463,brass)
+rim_profile = [(4.205,.089),(4.219,.109),(4.317,.109),(4.350,.105),
+               (4.353,.078),(4.338,.070),(4.244,.070),(4.226,.065)]
 angles = [index*math.tau/32 for index in range(32)]
 profile_loft("Recessed exhaust outlet",[
     [(1.36+radius*math.cos(angle),.51+radius*math.sin(angle),z) for angle in angles]
@@ -374,7 +457,7 @@ profile_loft("Recessed exhaust outlet",[
 ],rubber,root)
 blue = material("Ensign blue", (.012,.15,.43))
 def flag(name,y,swedish):
-    pole(name+" staff",(0,y,3.91),.032,3.08,steel)
+    pole(name+" staff",(0,y,4.11),.032,2.68,steel)
     # Shared vertices give the fly and hem a gentle twist in the same wind.
     width,height = .88,.51
     us = sorted(set([i/12 for i in range(13)]+[.32,.46]))
@@ -403,6 +486,20 @@ def flag(name,y,swedish):
         face.use_smooth = True
 flag("Swedish ensign",-2.60,True)
 flag("House burgee",3.62,False)
+# Stable deck datums for Godot. Blender +Y becomes Godot -Z.
+for name, point in (
+    ("Lower deck reference",(0,0,.68)),
+    ("Promenade deck reference",(0,0,2.785)),
+    ("Wheelhouse deck reference",(0,-.46,2.80)),
+    ("Stair bottom reference",(1.135,-5.72,.68)),
+    ("Stair top reference",(1.135,-3.79,2.785)),
+    ("Wheelhouse door reference",(-1,-.46,2.80)),
+):
+    marker = bpy.data.objects.new(name,None)
+    bpy.context.collection.objects.link(marker)
+    marker.parent = root
+    marker.location = point
+
 # Opt-in export experiment. Only immutable hardware sharing a parent and
 # material is joined. Keep optics, seating and runtime lookup targets separate.
 if "--experimental-fixed-hardware" in sys.argv:
@@ -421,6 +518,11 @@ if "--experimental-fixed-hardware" in sys.argv:
         bpy.context.view_layer.objects.active = parts[0]
         bpy.ops.object.join()
         parts[0].name = "Grouped " + prefix
+
+# The lofted and lettered surfaces have no useful primitive UVs.
+for obj in list(root.children_recursive):
+    if obj.type == "MESH" and (not obj.data.uv_layers or obj.name.startswith(("Home port","Vessel name"))):
+        unwrap_body(obj)
 
 export_vehicle(root,"lotten.glb")
 bpy.context.preferences.filepaths.save_version=0

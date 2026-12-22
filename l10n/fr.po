@@ -3484,3 +3484,15 @@ msgstr "Ouvrir le dossier du journal"
 #: scripts/main.gd
 msgid "Could not open log folder. Path: %s"
 msgstr "Impossible d'ouvrir le dossier du journal. Chemin : %s"
+
+#: scripts/main.gd
+msgid "{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore"
+msgstr "{up}/{down} Marcher · {left}/{right} Tourner · {seat} Débarquer"
+
+#: scripts/main.gd
+msgid "Walk around Lotten. Use the open gate to board or step ashore."
+msgstr "Promène-toi sur Lotten. Passe par la barrière ouverte pour embarquer ou débarquer."
+
+#: scripts/main.gd
+msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
+msgstr "Stick gauche Marcher · Stick droit Regarder · X Débarquer · Menu Pause"

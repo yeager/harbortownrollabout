@@ -1,0 +1,25 @@
+# Lotten. Metres, Z up. Nine intermediate treads between ten rises.
+# A half going at each deck keeps the animated sole close to each nosing.
+def tread() = box(.752,.213,.041) | bevel(vertical,.007,2)
+def edge() = box(.706,.031,.009) | bevel(vertical,.004,1)
+Treads = tread() | move(1.135,-5.527,.870) | array(9,(0,.193,.2105))
+Nosings = edge() | move(1.135,-5.606,.894) | array(9,(0,.193,.2105))
+def stringer(x) = extrude2d([(-5.56,.667),(-5.56,.86),(-3.80,2.751),(-3.735,2.751),(-3.735,2.678),(-5.39,.667)],x-.024,x+.024) | rot(90,0,90)
+Port_stringer = stringer(.774)
+Starboard_stringer = stringer(1.496)
+# Extend the lip past the uppermost tread edge at 3.8765, leaving solid
+# footing at the top marker. Keep the tread edges square underfoot.
+def cutout(x,y) = [(-x,-y),(.73,-y),(.73,-3.89),(1.54,-3.89),(1.54,-y),(x,-y),(x,y),(-x,y)]
+Shelter_roof = extrude2d(cutout(1.985,4.41),2.675,2.785) | bevel(vertical,.027,2)
+Saloon_window_header = extrude2d(cutout(1.905,4.305),2.605,2.695) | bevel(all,.015,2)
+# Raked pilot glazing. Separate vertical panes leave the cabin open inside.
+def ends(w,y) = [(-w,y-.027),(w,y-.027),(w,y),(-w,y)]
+Forward_pane = loft([(3.16,ends(.964,1.10)),(4.71,ends(1.09,1.22))],segs=4,align=false) | move(0,-.46,0)
+Aft_pane = loft([(3.16,ends(.964,-1.073)),(4.71,ends(1.09,-1.193))],segs=4,align=false) | move(0,-.46,0)
+def side(x,y0,y1) = [(x-.026,y0),(x,y0),(x,y1),(x-.026,y1)]
+Starboard_pane = loft([(3.16,side(.968,-1.085,1.085)),(4.71,side(1.095,-1.207,1.207))],segs=4,align=false) | move(0,-.46,0)
+Port_forward = loft([(3.16,side(-.948,.45,1.085)),(4.71,side(-1.069,.45,1.207))],segs=4,align=false) | move(0,-.46,0)
+Port_aft = loft([(3.16,side(-.948,-1.085,-.45)),(4.71,side(-1.069,-1.207,-.45))],segs=4,align=false) | move(0,-.46,0)
+
+# The wheelhouse floor stands 15 mm proud of the promenade at the door.
+Door_threshold = box(.166,.864,.024) | bevel(vertical,.011,2) | move(-1.07,-.46,2.788)
