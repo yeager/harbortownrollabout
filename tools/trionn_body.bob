@@ -2,10 +2,14 @@
 # The broad panels bridge an inset frame, with real daylight aft of the rear axle.
 def skin(profile, inside, outside, edge) = extrude2d(profile, inside, outside) | bevel(all,edge,2) | rot(90,0,90)
 Chassis = skin([(-2.55,.91),(-1.35,.72),(2.07,.72),(2.61,1.31),(2.96,1.60),(2.96,2.14),(-1.65,2.14),(-2.23,1.39),(-2.55,1.35)],-1.04,1.04,.05)
-Threshing_housing = skin([(-1.71,1.97),(-.64,1.95),(.14,1.43),(2.64,1.82),(3.05,2.13),(3.05,2.68),(2.60,3.22),(1.54,3.37),(-.94,3.37),(-1.47,3.18),(-1.71,2.86)],-1.46,1.46,.065)
-# The deep V of the removable pale panel sits just ahead of the grille.
-Leaf_panel = skin([(-1.68,1.98),(-.63,1.97),(.14,1.47),(2.68,1.91),(2.93,2.15),(2.93,2.72),(2.76,3.24),(-1.32,3.32),(-1.68,2.92)],1.39,1.57,.028)
-Upper_side_cover = skin([(-1.685,1.98),(-.67,1.98),(.015,1.565),(.925,2.32),(.48,3.285),(-1.285,3.35),(-1.685,3.0)],1.425,1.615,.025)
+# The lower rail kicks up ahead of the rear wheel. Keep the inner shell
+# behind the rolled edge rather than filling the cutaway with a flat wall.
+Threshing_housing = skin([(-1.71,1.97),(-.64,1.95),(.10,1.43),(.28,1.43),(.88,1.73),(1.43,1.87),(2.64,1.90),(3.05,2.13),(3.05,2.68),(2.60,3.22),(1.54,3.37),(-.94,3.37),(-1.47,3.18),(-1.71,2.86)],-1.46,1.46,.065)
+# Roll the sill and rear corner inward while retaining a flat lettering bed.
+def leaf(d) = [(-1.68+d,1.98+d),(-.63,1.97+d),(.09,1.41+d),(.28,1.41+d),(.88,1.71+d),(1.43,1.85+d),(2.58-d,1.89+d),(2.82-d,2.015+d),(2.93-d,2.23+d),(2.93-d,2.72),(2.79-d,3.24-d),(-1.32,3.32-d),(-1.68+d,2.92)]
+Leaf_panel = loft([(1.39,leaf(0)),(1.481,leaf(0)),(1.548,leaf(.067)),(1.57,leaf(.142))],segs=13,align=false) | rot(90,0,90)
+# Step the pale cover up over the front fender, exposing the green waist.
+Upper_side_cover = skin([(-1.685,1.98),(-.72,1.98),(-.52,1.94),(-.105,1.63),(.039,1.595),(.17,1.81),(.734,2.18),(.818,2.31),(.49,3.285),(-1.285,3.35),(-1.685,3.0)],1.425,1.615,.035)
 Grille = skin([(.89,3.248),(1.31,2.64),(2.78,2.64),(2.78,3.246)],1.55,1.606,.014)
 # Round the tail into the service hatch while retaining the side grille.
 def tail(w,y,c) = [(-w,2.18),(w,2.18),(w,y-c),(w-.15*c,y-.48*c),(w-.48*c,y-.15*c),(w-c,y),(-w+c,y),(-w+.48*c,y-.15*c),(-w+.15*c,y-.48*c),(-w,y-c)]
