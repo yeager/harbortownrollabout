@@ -27,4 +27,9 @@ PY
 )"
 
 printf 'Running pinned Godot NG on L3 CPU set %s\n' "$cpu_set" >&2
-exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --rendering-method gl_compatibility "$@"
+render_thread="${HARBORTOWN_RENDER_THREAD:-separate}"
+case "$render_thread" in
+  safe|separate) ;;
+  *) printf 'HARBORTOWN_RENDER_THREAD must be safe or separate\n' >&2; exit 2 ;;
+esac
+exec taskset -c "$cpu_set" godot-4.8 --path "$project_root" --rendering-method gl_compatibility --render-thread "$render_thread" "$@"
