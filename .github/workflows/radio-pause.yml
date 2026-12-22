@@ -1,0 +1,57 @@
+name: Radio pause diagnostic
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  radio-pause:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot NG
+        shell: bash
+        run: |
+          python3 tools/install_godot_engine.py --cache-dir "$RUNNER_TEMP/engine-cache" --engine-root "$RUNNER_TEMP/engine" --bin-dir "$RUNNER_TEMP/engine-bin" --template-root "$RUNNER_TEMP/templates" --command-name godot
+          echo "$RUNNER_TEMP/engine-bin" >> "$GITHUB_PATH"
+      - name: Import game
+        shell: bash
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/radio-import/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/radio-import/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/radio-import/cache"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          godot --headless --editor --import
+      - name: Repeat radio scenario under parallel load
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -uo pipefail
+          pids=()
+          for index in 1 2 3; do
+            (
+              base="$RUNNER_TEMP/radio-$index"
+              mkdir -p "$base/data" "$base/config" "$base/cache"
+              export XDG_DATA_HOME="$base/data"
+              export XDG_CONFIG_HOME="$base/config"
+              export XDG_CACHE_HOME="$base/cache"
+              python3 tools/run_godot_scenario.py --timeout 300 -- godot --headless --script res://tests/vehicle_radio.gd > "$base/run.log" 2>&1
+            ) &
+            pids+=("$!")
+          done
+          result=0
+          for pid in "${pids[@]}"; do wait "$pid" || result=1; done
+          for index in 1 2 3; do
+            log="$RUNNER_TEMP/radio-$index/run.log"
+            printf '\n--- radio %s ---\n' "$index"
+            tail -35 "$log"
+            if grep -Eq '^(SCRIPT )?ERROR:' "$log"; then result=1; fi
+          done
+          exit "$result"
+      - name: Keep diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radio-pause-logs
+          path: ${{ runner.temp }}/radio-*/run.log
+          if-no-files-found: warn
