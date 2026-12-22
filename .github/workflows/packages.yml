@@ -154,7 +154,7 @@ jobs:
             theme_music vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter scooter_traffic_route scooter_emergency_yield
             snow_slide bumper_contact low_speed_steering_release contact_yield_probe fleet_home_registry fleet_rollback_home_probe fire_engine_bmw_contact asymmetric_vehicle_clearance asymmetric_shore_clearance road_damage_resume workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
-            crash_tow harvest_delivery concrete_plant parcel_vehicle_missions runaway_duck idle_camera
+            crash_tow harvest_delivery harvest_delivery_touch harvest_resume harvest_profiles trionn_restore_lifecycle concrete_plant parcel_vehicle_missions runaway_duck idle_camera
             bucket_truck_jobs bucket_truck_resume container_mechanism checkpoint_vehicle_ids published_vehicle_resume container_jobs container_resume container_route hooklift_drive hooklift_delivery
             building_occlusion graphics_quality graphics_dlss graphics_scaling graphics_modern graphics_vrs settings_localization performance_capture_settings mixer_hardware_instances vehicle_localization
             warehouse_resume warehouse_loading mobile_crane camera_height pancake_rescue
@@ -168,6 +168,13 @@ jobs:
             local -a args=()
             export XDG_DATA_HOME="$RUNNER_TEMP/game-tests/$scenario"
             mkdir -p "$XDG_DATA_HOME"
+            if [[ "$scenario" == harvest_resume ]]; then
+              scene=harvest_delivery
+              args=(-- --resume-harvest)
+            elif [[ "$scenario" == harvest_profiles ]]; then
+              scene=harvest_delivery
+              args=(-- --harvest-profiles)
+            fi
             if [[ "$scenario" == pump_prices_instanced ]]; then
               scene=pump_prices
               args=(-- --experimental-pump-instancing)

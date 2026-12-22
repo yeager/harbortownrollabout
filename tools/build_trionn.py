@@ -20,7 +20,7 @@ green = v.material("Leaf green enamel",(.39,.58,.073),.22,.33)
 ivory = v.material("Pale body panels",(.70,.73,.68),.22,.37)
 red = v.material("Vermilion wheel enamel",(.66,.050,.025),.30,.36)
 glass = v.material("Lightly tinted cab glazing",(.29,.50,.53),.0,.22)
-next(node for node in glass.node_tree.nodes if node.type=="BSDF_PRINCIPLED").inputs["Alpha"].default_value=.22
+next(node for node in glass.node_tree.nodes if node.type=="BSDF_PRINCIPLED").inputs["Alpha"].default_value=.14
 
 
 def box(name, at, size, material, bevel=.052, parent=root):
@@ -136,12 +136,15 @@ def combine_body():
         "Rear_straw_tray": v.METAL, "Rear_straw_cheek": green,
         "Rear_straw_inner_vane": v.METAL, "Rear_straw_middle_vane": v.METAL,
         "Rear_straw_outer_vane": v.METAL,
-        "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
+        "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.RUBBER,
+        "Grain_elevator": v.METAL,
+        "Barley_load": v.material("Ripe barley",(.462,.225,.046),0,.87),
         "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
         "Front_arch": v.DARK, "Rear_arch": v.DARK,
         "Cab_floor": green, "Cab_front_lower_sill": v.DARK,
         "Cab_upper_windscreen_header": v.DARK, "Glazing_pillar": v.DARK,
-        "Cab_panoramic_front_pane": glass,
+        "Cab_panoramic_front_pane": glass, "Cab_fixed_side_pane": glass,
+        "Cab_door_glass": glass, "Cab_door_frame": v.DARK,
         "Cab_roof": ivory, "Cab_visor": v.DARK,
     }
     with TemporaryDirectory() as work:
@@ -167,6 +170,21 @@ def combine_body():
             rim.angle_limit = math.radians(35)
             bpy.ops.object.modifier_apply(modifier=rim.name)
         unwrap_body(obj)
+    # Scale the crop about the tank floor as its contents change.
+    parts["Barley_load"].location = (0,.416,3.396)
+    # The GLB is mounted facing back along the vehicle axis in Godot.
+    # Blender +X is the player's left side when driving.
+    hinge = bpy.data.objects.new("Cab access hinge",None)
+    bpy.context.collection.objects.link(hinge)
+    hinge.parent = root
+    hinge.location = (1.114,-1.779,0)
+    pull = box("Cab door latch",(1.121,-2.208,2.822),(.051,.049,.204),v.DARK,.014)
+    for height in (2.401,3.319):
+        v.cylinder("Cab door hinge",(1.114,-1.779,height),.038,.106,v.DARK,
+                   axis_x=False,vertices=12,root=root)
+    for part in (parts["Cab_door_frame"],parts["Cab_door_glass"],pull):
+        part.parent = hinge
+        part.location -= hinge.location
     return [parts[key] for key in (*dividers, "Header_backboard", "Feed_flight")], parts["Reel_spider"]
 
 
@@ -303,8 +321,8 @@ def hopper_wings():
     # Follow the octagonal lip counterclockwise, with a higher crest aft.
     foot = [(1.19,-.963,3.55),(1.423,-.766,3.55),
             (1.423,1.67,3.55),(1.19,1.857,3.55)]
-    crest = [(1.25,-.967,3.806),(1.7122,-.608,4.032),
-             (1.8031,1.534,4.1835),(1.276,2.035,3.814)]
+    crest = [(1.109,-.948,3.745),(1.678,-.486,3.953),
+             (1.8031,1.421,4.1835),(1.134,2.118,3.731)]
     def perimeter(points):
         return [Vector(p) for p in points + [(-x,y,z) for x,y,z in reversed(points)]]
 
@@ -356,7 +374,13 @@ def hopper_wings():
         middle = len(vertices)
         for ring in range(6):
             k = 8*ring+i
-            vertices.append(vertices[k].lerp(vertices[k+1],.5))
+            # A raised centre fold takes the sharp ramp out of the side
+            # profile. Use the same break on the back of the sheet.
+            point = vertices[k].lerp(vertices[k+1],.5)
+            if ring not in (0,5):
+                point.z += .074
+                point.x += side*.031
+            vertices.append(point)
         for ring in range(6):
             index = 8*ring+i
             a,b,c,d = faces[index]
@@ -399,9 +423,10 @@ def hopper_wings():
 hopper_wings()
 operator_cab()
 for side in (-1,1):
-    box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
-    box("Cab mirror housing",(side*1.36,-2.37,3.31),(.13,.21,.34),v.DARK,.045)
-    box("Cab mirror glass",(side*1.36,-2.477,3.31),(.105,.012,.27),v.METAL,.006)
+    arm = box("Cab mirror arm",(side*1.235,-2.548,3.354),(.388,.045,.045),v.DARK,.012)
+    arm.rotation_euler.z = -side*.592
+    box("Cab mirror housing",(side*1.426,-2.671,3.31),(.13,.21,.34),v.DARK,.045)
+    box("Cab mirror glass",(side*1.426,-2.778,3.31),(.105,.012,.27),v.METAL,.006)
     # Service hardware sits below the stowed auger and follows the pale pressing.
     for height in (2.59, 2.14):
         box("Side service door seam",(side*1.618,-.47,height),(.012,1.52,.012),v.DARK,0)
@@ -415,7 +440,9 @@ for side in (-1,1):
         box("Side cooling slot",(side*1.611,(start+end)/2,2.72+index*.112),
             (.017,end-start,.026),v.METAL,0)
     for index in range(3):
-        box("Cab LED work lamp",(side*(.35+.30*index),-2.572,3.654),(.182,.08,.105),v.HEADLAMP)
+        y = (-2.790,-2.761,-2.704)[index]
+        lamp = box("Cab LED work lamp",(side*(.35+.30*index),y,3.654),(.182,.08,.105),v.HEADLAMP)
+        lamp.rotation_euler.z = side*(.075,.141,.286)[index]
     for y,radius,width,x in ((-1.11,.85,.66,1.40),(1.99,.58,.40,1.26)):
         pivot=bpy.data.objects.new("Rolling wheel",None)
         bpy.context.collection.objects.link(pivot)
@@ -437,34 +464,37 @@ tread_steel = v.material("Pressed ladder tread steel",(.25,.275,.25),.42,.49)
 ladder_y = -2.265
 for index in range(6):
     rise = index / 5
-    x = -1.60 + .25*rise
+    x = 1.60 - .25*rise
     z = .48 + 1.33*rise
     box("Cab ladder pressed tread",(x,ladder_y,z),(.23,.365,.060),tread_steel,.008)
     for offset in (-.11,0,.11):
-        box("Cab ladder traction ridge",(x,ladder_y+offset,z+.036),
-            (.178,.019,.016),ladder_steel,.004)
-box("Cab ladder landing platform",(-1.32,-2.14,2.035),(.48,.65,.078),
+        v.cube("Cab ladder traction ridge",(x,ladder_y+offset,z+.036),
+            (.178,.019,.016),ladder_steel,.004,root,bevel_segments=1)
+box("Cab ladder landing platform",(1.335,-2.118,2.035),(.574,.836,.078),
     tread_steel,.015)
 for y in (-2.464,-2.066):
-    rail = box("Cab ladder side stringer",(-1.475,y,1.235),(.068,.063,1.58),
+    rail = box("Cab ladder side stringer",(1.475,y,1.235),(.068,.063,1.58),
                ladder_steel,.012)
-    rail.rotation_euler.y = math.atan2(.28,1.55)
-    box("Cab ladder platform handrail post",(-1.507,y,2.40),(.052,.052,.77),
-        ladder_steel,.013)
-box("Cab ladder platform top handrail",(-1.507,ladder_y,2.782),(.058,.452,.057),
-    ladder_steel,.015)
-box("Cab ladder platform chassis bracket",(-1.19,-1.868,1.99),(.246,.15,.13),
+    rail.rotation_euler.y = -math.atan2(.28,1.55)
+# Return the two handholds down the sides, leaving the top step open.
+for y in (-2.495,-1.749):
+    box("Cab ladder platform handrail post",(1.564,y,2.425),(.056,.056,.782),
+        ladder_steel,.014)
+    box("Cab ladder platform top handrail",(1.422,y,2.8),(.328,.057,.058),
+        ladder_steel,.015)
+    box("Cab ladder inner return",(1.284,y,2.416),(.047,.048,.781),ladder_steel,.012)
+box("Cab ladder platform chassis bracket",(1.19,-1.868,1.99),(.246,.15,.13),
     ladder_steel,.016)
 # A compact emergency extinguisher is carried beside the right cab door.
-box("Cab extinguisher cradle",(1.335,-1.87,2.025),(.10,.37,.38),v.DARK,.012)
+box("Cab extinguisher cradle",(-1.335,-1.87,2.025),(.10,.37,.38),v.DARK,.012)
 bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=.084, depth=.31,
-    location=(1.41,-1.87,2.04))
+    location=(-1.41,-1.87,2.04))
 extinguisher = bpy.context.object
 extinguisher.name = "Cab fire extinguisher"
 extinguisher.parent = root
 extinguisher.data.materials.append(red)
-box("Cab extinguisher valve",(1.41,-1.87,2.218),(.10,.078,.045),v.DARK,.008)
-box("Cab extinguisher handle",(1.41,-1.87,2.242),(.13,.027,.023),v.DARK,.005)
+box("Cab extinguisher valve",(-1.41,-1.87,2.218),(.10,.078,.045),v.DARK,.008)
+box("Cab extinguisher handle",(-1.41,-1.87,2.242),(.13,.027,.023),v.DARK,.005)
 
 header=bpy.data.objects.new("Header",None)
 bpy.context.collection.objects.link(header)
@@ -595,7 +625,7 @@ for part in tuple(bpy.data.objects):
         part.matrix_parent_inverse = Matrix.Identity(4)
         part.location = world_position - auger_pivot.location
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Cab LED work lamp", "Cab LED work lamps"), ("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors")):
+for prefix, group_name in (("Cab ladder traction ridge", "Cab ladder traction ridges"), ("Cab LED work lamp", "Cab LED work lamps"), ("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")
@@ -604,6 +634,9 @@ for prefix, group_name in (("Cab LED work lamp", "Cab LED work lamps"), ("Side s
         bpy.context.view_layer.objects.active = objects[0]
         bpy.ops.object.join()
         objects[0].name = group_name
+        if group_name == "Cab ladder traction ridges":
+            from build_camping_models import unwrap_body
+            unwrap_body(objects[0])
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/trionn_530.blend"))
 v.export_vehicle(root,"trionn_530.glb")

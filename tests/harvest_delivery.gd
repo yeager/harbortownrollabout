@@ -14,6 +14,8 @@ func check_harvest_resume(game: Node3D) -> void:
 		if farm.loaded >= 3:
 			break
 	assert(farm.loaded >= 3 and farm.loaded < farm.LOAD_TARGET)
+	assert(farm.barley_load.visible and farm.barley_load.scale.y < 1.0)
+	var saved_scale: Vector3 = farm.barley_load.scale
 	var saved_pose: Transform3D = farm.combine.transform
 	var saved_cut: Dictionary = farm.harvested.duplicate()
 	game._save_checkpoint()
@@ -27,6 +29,8 @@ func check_harvest_resume(game: Node3D) -> void:
 	game._resume_road_checkpoint()
 	farm = game.harvest_landmark
 	assert(farm.driving and farm.operator.visible and not game.walker.visible and farm.combine.transform.is_equal_approx(saved_pose))
+	assert(is_zero_approx(farm.cab_hinge.rotation.y))
+	assert(farm.barley_load.visible and farm.barley_load.scale.is_equal_approx(saved_scale))
 	assert(farm.harvested == saved_cut and farm.loaded == saved_cut.size())
 	if DisplayServer.get_name() != "headless":
 		_assert_crop_visibility(farm)
@@ -35,6 +39,7 @@ func check_harvest_resume(game: Node3D) -> void:
 		if farm.loaded == farm.LOAD_TARGET:
 			break
 	assert(farm.loaded == farm.LOAD_TARGET and farm.grate_beacon.visible)
+	assert(farm.barley_load.visible and farm.barley_load.scale.is_equal_approx(Vector3.ONE))
 	var balance: int = game.wallet
 	farm.combine.position = Vector3(farm.DELIVERY.x, farm.combine.position.y, farm.DELIVERY.z)
 	farm.combine.rotation.y = -PI * .5
@@ -71,10 +76,18 @@ func check_harvest_resume(game: Node3D) -> void:
 	assert(farm.driving and farm.unload_phase == 1 and not game.walker.visible)
 	assert(absf(farm.auger_progress - partial_unload.auger_progress) < .001)
 	assert(game.wallet == balance)
+	var saw_discharge := false
+	var last_scale := 1.0
 	for frame in 250:
 		farm.advance(Vector2.ZERO, 1.0 / 60.0)
+		if farm.unload_phase == 2 and farm.unload_timer > 0:
+			assert(farm.loaded == farm.LOAD_TARGET and farm.barley_load.visible)
+			assert(farm.barley_load.scale.y < last_scale)
+			last_scale = farm.barley_load.scale.y
+			saw_discharge = true
 		if farm.unload_phase == 0 and farm.delivered:
 			break
+	assert(saw_discharge and not farm.barley_load.visible)
 	assert(farm.delivered and farm.loaded == 0 and farm.unload_phase == 0 and game.wallet == balance + 15)
 	assert(game.road_checkpoint.kornvik_harvest.delivered)
 	var receipt_count: int = game.phone.delivery_receipts.count("Barley delivered to Kornvik.")
@@ -112,6 +125,7 @@ func check_harvest_profiles(game: Node3D) -> void:
 	var axel_cut: Dictionary = farm.harvested.duplicate()
 	game._save_checkpoint()
 	game._select_player_profile(true, true)
+	assert(not farm.barley_load.visible)
 	assert(farm.harvested.is_empty() and farm.loaded == 0 and not farm.driving)
 	assert(farm.combine.position.is_equal_approx(farm.COMBINE_HOME))
 	game._select_player_profile(false, true)
@@ -165,8 +179,41 @@ func run() -> void:
 	assert(not farm.driving and game.walker.visible and farm.combine.transform.is_equal_approx(parked_pose))
 	game.walker.global_position = farm.combine.to_global(farm.CAB_LADDER_FOOT)
 	assert(farm.can_board())
-	game._change_seat()
+	var first_step := farm.combine.find_child("Cab ladder pressed tread", true, false) as Node3D
+	var ladder: Vector3 = farm.combine.to_local(first_step.global_position)
+	assert(ladder.x < 0 and absf(ladder.z - farm.CAB_LADDER_FOOT.z) < .1)
+	farm._process(.1)
+	assert(farm.cab_hinge.rotation.y > 0 and farm.cab_hinge.rotation.y < farm.CAB_OPEN_ANGLE)
+	var paused_angle: float = farm.cab_hinge.rotation.y
+	game._toggle_pause()
+	farm._process(.5)
+	assert(is_equal_approx(farm.cab_hinge.rotation.y, paused_angle))
+	game._toggle_pause()
+	game.walker.hide()
+	farm._process(.5)
+	assert(is_zero_approx(farm.cab_hinge.rotation.y) and not farm.can_board())
+	game.walker.show()
+	farm._process(.5)
+	assert(is_equal_approx(farm.cab_hinge.rotation.y, farm.CAB_OPEN_ANGLE))
+	for frame in 2: await process_frame
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280,800)
+	await process_frame
+	var original_locale := TranslationServer.get_locale()
+	for locale in ["en","sv","de","es","fr","fi","nb"]:
+		TranslationServer.set_locale(locale)
+		game._update_entry_button()
+		assert(not game.seat_button.disabled, "Ready combine must be boardable from the primary button")
+		assert(game.seat_button.text.begins_with(game.tr("Enter %s") % "Claars Trionn 530"))
+		if game.tablet_controls: assert(not game.seat_button.text.contains(" · F"))
+		await process_frame
+		assert(root.get_visible_rect().encloses(game.seat_button.get_global_rect()), "Localized combine action extends beyond the window")
+	TranslationServer.set_locale(original_locale)
+	game._update_entry_button()
+	game.seat_button.pressed.emit()
 	assert(farm.driving)
+	farm._process(.5)
+	assert(is_zero_approx(farm.cab_hinge.rotation.y) and not farm.can_board())
 	assert(not game.walker.visible and farm.operator.visible)
 	assert_operator_pose(game, farm)
 	# The pause menu can change portraits without leaving a shared-profile cab.

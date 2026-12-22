@@ -20036,6 +20036,12 @@ func _launch_at_berth() -> bool:
 	return absf(launch_speed) <= BOAT_BERTH_SPEED and Vector2(launch.position.x,launch.position.z).distance_to(Vector2(berth.x,berth.z)) <= BOAT_BERTH_RADIUS
 
 func _set_entry_action() -> void:
+	if mode == "playing" and not paused and not boating and tram_mode == 0 and not ferry_passenger \
+			and harvest_landmark.can_board():
+		entry_marker.hide()
+		seat_button.disabled = false
+		seat_button.text = (tr("Enter %s") % "Claars Trionn 530") + " · F"
+		return
 	if boating or _at_launch_landing() or _at_police_boat_landing():
 		entry_marker.hide()
 		seat_button.disabled = not _at_police_boat_landing() and not _launch_at_berth()
@@ -32665,6 +32671,7 @@ func _build_ui() -> void:
 	seat_button = _button("Get out · F", 135)
 	ui.add_child(seat_button)
 	seat_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	seat_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	seat_button.offset_left=-220
 	seat_button.offset_right=-22
 	seat_button.pressed.connect(_change_seat)

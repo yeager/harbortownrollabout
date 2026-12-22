@@ -13,6 +13,8 @@ const COMBINE_HOME := Vector3(2, .005, -6.8)
 const COMBINE_HOME_HEADING := PI * .57
 const CAB_LADDER_FOOT := Vector3(-4.0, 0.0, -2.25)
 const CAB_BOARD_RADIUS := 1.8
+const CAB_OPEN_ANGLE := 82.0 * PI / 180.0
+const CAB_SWING_SECONDS := .38
 const LOAD_TARGET := 12
 const AUGER_OPEN_TIME := 1.2
 const GRAIN_TRANSFER_TIME := 1.0
@@ -40,6 +42,9 @@ var auger_sweep_bounds: AABB
 var drive_speed := 0.0
 var reaping := false
 var cab_view := false
+var cab_hinge: Node3D
+var barley_load: MeshInstance3D
+var shown_fill := -1.0
 var steering_wheel: Node3D
 var steering_wheel_angle := 0.0
 var operator: Node3D
@@ -140,6 +145,10 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 	model.rotation.y = PI
 	combine.add_child(model)
 	_arrange_cab(model)
+	cab_hinge = model.find_child("Cab access hinge", true, false) as Node3D
+	assert(cab_hinge != null, "Trionn cab door hinge missing")
+	barley_load = model.find_child("Barley load", true, false) as MeshInstance3D
+	assert(barley_load != null, "Trionn grain tank contents missing")
 	auger_pivot = model.find_child("Discharge auger pivot", true, false) as Node3D
 	assert(is_instance_valid(auger_pivot), "Trionn discharge pivot missing")
 	folded_vehicle_bounds = city._model_bounds(combine, combine)
@@ -272,6 +281,17 @@ func _add_cab_monitor(model: Node3D) -> void:
 	_update_cab_monitor(0.0)
 
 func _update_cab_monitor(speed: float) -> void:
+	# Cargo stays committed until transfer completes. Only its appearance
+	# drains during discharge, including a transfer resumed from a checkpoint.
+	var fill := float(loaded) / LOAD_TARGET
+	if unload_phase == 2:
+		fill *= clampf(1.0 - unload_timer / GRAIN_TRANSFER_TIME, 0.0, 1.0)
+	if fill != shown_fill:
+		shown_fill = fill
+		barley_load.visible = fill > 0.0
+		if barley_load.visible:
+			# Keep the base nested in the flared wall at every fill level.
+			barley_load.scale.y = maxf(.001, fill)
 	var speed_text := tr("%d km/h") % roundi(absf(speed) * 3.6)
 	var load_text := "%d/%d" % [loaded, LOAD_TARGET]
 	if monitor_speed.text != speed_text:
@@ -884,8 +904,6 @@ func checkpoint() -> Dictionary:
 	}
 
 func restore(saved: Dictionary, resume_driver := true) -> void:
-	if driving:
-		leave()
 	var position: Variant = saved.get("position", COMBINE_HOME)
 	var heading: Variant = saved.get("heading", COMBINE_HOME_HEADING)
 	var cut: Variant = saved.get("cut", [])
@@ -902,6 +920,27 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 		restored[key] = true
 	if restored.size() != cut.size():
 		return
+	var saved_phase: Variant = saved.get("unload_phase", 0)
+	var saved_progress: Variant = saved.get("auger_progress", 0.0)
+	var saved_timer: Variant = saved.get("unload_timer", 0.0)
+	if not saved_phase is int or saved_phase < 0 or saved_phase > 3 \
+			or not saved_progress is float or not is_finite(saved_progress) or saved_progress < 0.0 or saved_progress > 1.0 \
+			or not saved_timer is float or not is_finite(saved_timer) or saved_timer < 0.0 or saved_timer > GRAIN_TRANSFER_TIME:
+		return
+	for flag in ["driving", "delivered", "cab_view"]:
+		if not saved.get(flag, false) is bool:
+			return
+	var was_delivered: bool = saved.get("delivered", false)
+	if (was_delivered or saved_phase != 0) and restored.size() != LOAD_TARGET:
+		return
+	if (saved_phase in [1, 2] and was_delivered) or (saved_phase == 3 and not was_delivered):
+		return
+
+	# A profile change can interrupt unloading. Validate first, then use the
+	# recovery exit so a failed landing leaves the current session intact.
+	if driving and not leave(true):
+		return
+	var resume_cab: bool = resume_driver and saved.get("driving", false) and city.walker.visible and not city.scooter.visible
 	for key: Vector2i in harvested:
 		if not restored.has(key):
 			for column in 10:
@@ -913,34 +952,35 @@ func restore(saved: Dictionary, resume_driver := true) -> void:
 	combine.position = Vector3(position.x, combine.position.y, position.z)
 	combine.rotation.y = heading
 	city.replace_building_bound(bounds_index, combine.global_transform * vehicle_bounds)
-	delivered = saved.get("delivered", false) == true and harvested.size() == LOAD_TARGET
+	delivered = was_delivered
 	loaded = 0 if delivered else harvested.size()
-	var saved_phase: Variant = saved.get("unload_phase", 0)
-	var saved_progress: Variant = saved.get("auger_progress", 0.0)
-	var saved_timer: Variant = saved.get("unload_timer", 0.0)
-	unload_phase = clampi(saved_phase, 0, 3) if saved_phase is int else 0
-	auger_progress = clampf(saved_progress, 0.0, 1.0) if saved_progress is float and is_finite(saved_progress) else 0.0
-	unload_timer = clampf(saved_timer, 0.0, GRAIN_TRANSFER_TIME) if saved_timer is float and is_finite(saved_timer) else 0.0
-	if (unload_phase in [1, 2] and (delivered or loaded != LOAD_TARGET)) or (unload_phase == 3 and not delivered) \
-			or not (resume_driver and saved.get("driving", false) == true):
-		unload_phase = 0
-		auger_progress = 0.0
-		unload_timer = 0.0
-	if unload_phase == 0:
-		auger_progress = 0.0
+	unload_phase = saved_phase if resume_cab else 0
+	auger_progress = saved_progress if unload_phase != 0 else 0.0
+	unload_timer = saved_timer if unload_phase == 2 else 0.0
 	_pose_auger()
+	cab_hinge.rotation.y = 0.0
 	grate_beacon.visible = loaded == LOAD_TARGET
 	parking_marker.visible = loaded == LOAD_TARGET
 	_pose_grain_stream()
-	if resume_driver and saved.get("driving", false) == true and city.walker.visible and not city.scooter.visible:
+	if resume_cab:
 		driving = true
 		cab_view = saved.get("cab_view", false) == true
 		_seat_operator()
 		city.walker.hide()
 	_update_cab_monitor(0.0)
 
+func _process(delta: float) -> void:
+	if not is_instance_valid(cab_hinge) or city.paused:
+		return
+	# Derive the target from current occupancy. No delayed callback can open
+	# the door after a profile change, and boarding never waits on the hinge.
+	var target := CAB_OPEN_ANGLE if city.mode == "playing" and can_board() else 0.0
+	if not is_equal_approx(cab_hinge.rotation.y, target):
+		cab_hinge.rotation.y = move_toward(cab_hinge.rotation.y, target, delta * CAB_OPEN_ANGLE / CAB_SWING_SECONDS)
+
 func can_board() -> bool:
-	return is_instance_valid(combine) and city.walker.visible and not city.scooter.visible \
+	return not driving and is_instance_valid(combine) and combine.is_visible_in_tree() \
+		and is_instance_valid(city.walker) and city.walker.is_visible_in_tree() and not city.scooter.visible \
 		and city.walker.global_position.distance_to(combine.to_global(CAB_LADDER_FOOT)) < CAB_BOARD_RADIUS
 
 func board() -> void:

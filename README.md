@@ -171,7 +171,7 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 
 ## Things to try
 
-- **Harvest barley at Kornvik.** Follow the farm lane southwest of the monster truck track. Walk up to the Claars Trionn 530 and use the usual enter-vehicle control. Use the camera button or C for the cab view. Look to the right to see speed and grain load on the cab monitor. Drive the cutter through 12 sections of barley, then cross the grain grate beside the brewery loading bay to earn 15 coins. Leave the cab with the same control.
+- **Harvest barley at Kornvik.** Follow the farm lane southwest of the monster truck track. Approach the Claars Trionn 530 at its cab ladder. The door opens as you approach; use the enter-vehicle button or F to take the seat. Use the camera button or C for the cab view. Look to the right to see speed and grain load on the cab monitor. Drive the cutter through 12 sections of barley, then cross the grain grate beside the brewery loading bay to earn 15 coins. Leave the cab with the same control.
 
 - **Stop at Dax.** Select Dax on the town map and follow the drive-through arrows. Stop at the speaker to order, then drive around to the pickup window. Use the on-screen order and pickup buttons or press the bottom face button on your controller. A burger costs eight coins, paid at pickup.
 
