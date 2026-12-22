@@ -18,7 +18,7 @@ Godot läser katalogerna vid spelstart. Engelska är källspråket. Lägg nya sp
 
 ## Text på fordon
 
-Lägg fordonsmärkningar och beskrivande texter i samma kataloger som övrig speltext. [Localized vehicle markings](../vehicles/localized_markings.gd) byter de separata bokstavsmesharna vid språkbyte och anpassar ersättningstexten till dekalens bredd och höjd. Exportera därför nya texter som egna objekt. Registreringsnummer, enhetsnummer, nationskoder och modellbeteckningar återger fordonets identitet.
+Lägg fordonsmärkningar och beskrivande texter i samma kataloger som övrig speltext. [Localized vehicle markings](../vehicles/localized_markings.gd) byter de separata bokstavsmesharna vid språkbyte och anpassar ersättningstexten till dekalens bredd och höjd. Exportera därför nya texter som egna objekt. Preserve registration numbers, unit numbers and country codes; public vehicle descriptions and badges must use generic names.
 
 Tungbärgarens märkning använder nyckeln `Heavy recovery truck`. Översätt fordonstypen, exempelvis svenska ”Tungbärgare”, på en rad. Märkningen uppdateras vid språkbyte på både det körda fordonet och parkerade exemplar och anpassas till luckornas ytor.
 
@@ -48,3 +48,7 @@ De syntetiserade rösterna använder Piper-modellerna Thorsten (tyska), DaveFX (
 ## Inställningar
 
 Lägg fliktitlar, reglageetiketter, val, hjälptexter och tillgänglighetsnamn i katalogerna. För kontroller som behöver uppdateras uttryckligen vid språkbyte använder inställningsdialogen `_refresh_settings_language()`. Provet `tests/settings_localization.gd` byter språk i samma spelinstans och kontrollerar att grafikvalet behålls.
+
+## Generic vehicle descriptions
+
+Player-facing vehicle names use generic type descriptions in every language. Manufacturer and model names belong only to internal compatibility aliases and documented source references. Preserve registration/unit numbers and service markings such as Police, Ambulance and Fire and rescue. Display-name changes must preserve saved vehicle IDs, favourites and mission receipts. Visible manufacturer wordmarks require a separate asset review; do not hide an entire body mesh to remove a badge.

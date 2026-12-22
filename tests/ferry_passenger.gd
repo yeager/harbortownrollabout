@@ -208,7 +208,7 @@ func check_crossings() -> void:
 		# Let the modeled entrance finish opening before the boarding action enables.
 		game._update_moorings(.5)
 		assert(game.ferry_access.opening[departure] >= .98)
-		if not check_localized_button(game, "Board Lotten · F"):
+		if not check_localized_button(game, "Board ferry · F"):
 			return
 		var seat_binding := game.find_child("SeatF3", true, false) as CheckButton
 		seat_binding.button_pressed = false

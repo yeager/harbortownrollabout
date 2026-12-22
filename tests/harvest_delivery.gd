@@ -204,7 +204,7 @@ func run() -> void:
 		TranslationServer.set_locale(locale)
 		game._update_entry_button()
 		assert(not game.seat_button.disabled, "Ready combine must be boardable from the primary button")
-		assert(game.seat_button.text.begins_with(game.tr("Enter %s") % "Claars Trionn 530"))
+		assert(game.seat_button.text.begins_with(game.tr("Enter %s") % game.tr("Combine harvester")))
 		if game.tablet_controls: assert(not game.seat_button.text.contains(" · F"))
 		await process_frame
 		assert(root.get_visible_rect().encloses(game.seat_button.get_global_rect()), "Localized combine action extends beyond the window")

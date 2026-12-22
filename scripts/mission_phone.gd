@@ -1,5 +1,7 @@
 extends VBoxContainer
 
+const VehicleLabels := preload("res://scripts/vehicle_labels.gd")
+
 signal instruction_started
 
 var toggle_key := KEY_T
@@ -325,7 +327,7 @@ func restore_receipt_key(receipt: String) -> String:
 
 func record_delivery(receipt: String, vehicle: String) -> void:
 	if not vehicle.is_empty():
-		delivery_receipt_vehicles[delivery_receipts.size()] = vehicle
+		delivery_receipt_vehicles[delivery_receipts.size()] = VehicleLabels.canonical_name(vehicle)
 	delivery_receipts.append(receipt)
 
 func _recorded_instructions(jobs: PackedStringArray, locale: String) -> PackedStringArray:

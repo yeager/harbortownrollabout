@@ -3632,3 +3632,204 @@ msgstr "Rendimiento ultra"
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr "DLAA"
+
+msgid "All-terrain vehicle"
+msgstr "Vehículo todoterreno"
+
+msgid "Armoured police vehicle"
+msgstr "Vehículo policial blindado"
+
+msgid "Articulated dumper"
+msgstr "Dúmper articulado"
+
+msgid "Bucket loader"
+msgstr "Cargadora con cuchara"
+
+msgid "Camper van"
+msgstr "Furgoneta cámper"
+
+msgid "Canard jet fighter"
+msgstr "Caza con planos canard"
+
+msgid "City hatchback"
+msgstr "Utilitario urbano"
+
+msgid "Classic estate"
+msgstr "Familiar clásico"
+
+msgid "Classic fastback"
+msgstr "Clásico de portón trasero"
+
+msgid "Classic propeller fighter"
+msgstr "Caza clásico de hélice"
+
+msgid "Classic saloon"
+msgstr "Sedán clásico"
+
+msgid "Classic sports car"
+msgstr "Deportivo clásico"
+
+msgid "Compact MPV"
+msgstr "Monovolumen compacto"
+
+msgid "Compact SUV"
+msgstr "SUV compacto"
+
+msgid "Compact crossover"
+msgstr "Crossover compacto"
+
+msgid "Compact estate"
+msgstr "Familiar compacto"
+
+msgid "Compact snowplough"
+msgstr "Quitanieves compacto"
+
+msgid "Compact sweeper"
+msgstr "Barredora compacta"
+
+msgid "Cruiser motorcycle"
+msgstr "Motocicleta custom"
+
+msgid "Delta-wing jet fighter"
+msgstr "Caza de ala delta"
+
+msgid "Electric pickup"
+msgstr "Pickup eléctrico"
+
+msgid "Electric sedan"
+msgstr "Sedán eléctrico"
+
+msgid "Elliptical-wing fighter"
+msgstr "Caza de alas elípticas"
+
+msgid "Emergency doctor SUV"
+msgstr "SUV médico de urgencias"
+
+msgid "Family estate"
+msgstr "Familiar"
+
+msgid "Family hatchback"
+msgstr "Compacto familiar"
+
+msgid "Family sedan"
+msgstr "Sedán familiar"
+
+msgid "Grand tourer"
+msgstr "Gran turismo"
+
+msgid "Gullwing coupe"
+msgstr "Cupé de alas de gaviota"
+
+msgid "Hooklift truck"
+msgstr "Camión portacontenedores"
+
+msgid "Hybrid hatchback"
+msgstr "Utilitario híbrido"
+
+msgid "Jet trainer"
+msgstr "Avión de entrenamiento a reacción"
+
+msgid "Large estate"
+msgstr "Familiar grande"
+
+msgid "Long-nose truck"
+msgstr "Camión de morro largo"
+
+msgid "Long-range propeller fighter"
+msgstr "Caza de hélice de largo alcance"
+
+msgid "Low-wing propeller fighter"
+msgstr "Caza de hélice de ala baja"
+
+msgid "Luxury SUV"
+msgstr "SUV de lujo"
+
+msgid "Luxury saloon"
+msgstr "Sedán de lujo"
+
+msgid "Mini hatchback"
+msgstr "Utilitario pequeño"
+
+msgid "Moped"
+msgstr "Ciclomotor"
+
+msgid "Motorhome"
+msgstr "Autocaravana"
+
+msgid "Motorhome with caravan"
+msgstr "Autocaravana con caravana"
+
+msgid "Off-road vehicle"
+msgstr "Todoterreno"
+
+msgid "Passenger van"
+msgstr "Furgoneta de pasajeros"
+
+msgid "Pickup truck"
+msgstr "Camioneta pickup"
+
+msgid "Police SUV"
+msgstr "SUV policial"
+
+msgid "Racing sports car"
+msgstr "Deportivo de competición"
+
+msgid "Radial-engine fighter"
+msgstr "Caza con motor radial"
+
+msgid "Rally coupe"
+msgstr "Cupé de rally"
+
+msgid "Reach mower"
+msgstr "Segadora de brazo"
+
+msgid "Road washer"
+msgstr "Lavadora de calles"
+
+msgid "Shopping trike"
+msgstr "Triciclo de carga"
+
+msgid "Small convertible"
+msgstr "Descapotable pequeño"
+
+msgid "Sports sedan"
+msgstr "Sedán deportivo"
+
+msgid "Supercar"
+msgstr "Superdeportivo"
+
+msgid "Three-axle hooklift truck"
+msgstr "Portacontenedores de tres ejes"
+
+msgid "Track coupe"
+msgstr "Cupé de circuito"
+
+msgid "Tracked excavator"
+msgstr "Excavadora de cadenas"
+
+msgid "Twin-engine propeller plane"
+msgstr "Avión bimotor de hélice"
+
+msgid "Vintage car"
+msgstr "Coche antiguo"
+
+msgid "Vintage passenger plane"
+msgstr "Avión de pasajeros clásico"
+
+msgid "Wheel loader"
+msgstr "Cargadora de ruedas"
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr "Subir al ferry · F"
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr "Ferry en %d s"
+
+msgid "On board the ferry"
+msgstr "A bordo del ferry"
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr "Camina por el ferry. Usa la puerta abierta para subir o bajar."

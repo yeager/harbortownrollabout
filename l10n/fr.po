@@ -3640,3 +3640,204 @@ msgstr "Ultra performance"
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr "DLAA"
+
+msgid "All-terrain vehicle"
+msgstr "Quad tout-terrain"
+
+msgid "Armoured police vehicle"
+msgstr "Véhicule de police blindé"
+
+msgid "Articulated dumper"
+msgstr "Tombereau articulé"
+
+msgid "Bucket loader"
+msgstr "Chargeuse à godet"
+
+msgid "Camper van"
+msgstr "Fourgon aménagé"
+
+msgid "Canard jet fighter"
+msgstr "Chasseur à plans canards"
+
+msgid "City hatchback"
+msgstr "Citadine urbaine"
+
+msgid "Classic estate"
+msgstr "Break classique"
+
+msgid "Classic fastback"
+msgstr "Berline classique à hayon"
+
+msgid "Classic propeller fighter"
+msgstr "Chasseur classique à hélice"
+
+msgid "Classic saloon"
+msgstr "Berline classique"
+
+msgid "Classic sports car"
+msgstr "Voiture de sport classique"
+
+msgid "Compact MPV"
+msgstr "Monospace compact"
+
+msgid "Compact SUV"
+msgstr "SUV compact"
+
+msgid "Compact crossover"
+msgstr "Crossover compact"
+
+msgid "Compact estate"
+msgstr "Break compact"
+
+msgid "Compact snowplough"
+msgstr "Chasse-neige compact"
+
+msgid "Compact sweeper"
+msgstr "Balayeuse compacte"
+
+msgid "Cruiser motorcycle"
+msgstr "Moto de type cruiser"
+
+msgid "Delta-wing jet fighter"
+msgstr "Chasseur à aile delta"
+
+msgid "Electric pickup"
+msgstr "Pick-up électrique"
+
+msgid "Electric sedan"
+msgstr "Berline électrique"
+
+msgid "Elliptical-wing fighter"
+msgstr "Chasseur à ailes elliptiques"
+
+msgid "Emergency doctor SUV"
+msgstr "SUV du médecin urgentiste"
+
+msgid "Family estate"
+msgstr "Break familial"
+
+msgid "Family hatchback"
+msgstr "Compacte familiale"
+
+msgid "Family sedan"
+msgstr "Berline familiale"
+
+msgid "Grand tourer"
+msgstr "Grand coupé de tourisme"
+
+msgid "Gullwing coupe"
+msgstr "Coupé à portes papillon"
+
+msgid "Hooklift truck"
+msgstr "Camion à bras de levage"
+
+msgid "Hybrid hatchback"
+msgstr "Citadine hybride"
+
+msgid "Jet trainer"
+msgstr "Avion-école à réaction"
+
+msgid "Large estate"
+msgstr "Grand break"
+
+msgid "Long-nose truck"
+msgstr "Camion à long capot"
+
+msgid "Long-range propeller fighter"
+msgstr "Chasseur à hélice à long rayon d'action"
+
+msgid "Low-wing propeller fighter"
+msgstr "Chasseur à hélice à aile basse"
+
+msgid "Luxury SUV"
+msgstr "SUV de luxe"
+
+msgid "Luxury saloon"
+msgstr "Berline de luxe"
+
+msgid "Mini hatchback"
+msgstr "Petite citadine"
+
+msgid "Moped"
+msgstr "Cyclomoteur"
+
+msgid "Motorhome"
+msgstr "Camping-car"
+
+msgid "Motorhome with caravan"
+msgstr "Camping-car avec caravane"
+
+msgid "Off-road vehicle"
+msgstr "Véhicule tout-terrain"
+
+msgid "Passenger van"
+msgstr "Fourgon de transport de personnes"
+
+msgid "Pickup truck"
+msgstr "Pick-up"
+
+msgid "Police SUV"
+msgstr "SUV de police"
+
+msgid "Racing sports car"
+msgstr "Voiture de course"
+
+msgid "Radial-engine fighter"
+msgstr "Chasseur à moteur en étoile"
+
+msgid "Rally coupe"
+msgstr "Coupé de rallye"
+
+msgid "Reach mower"
+msgstr "Faucheuse à bras"
+
+msgid "Road washer"
+msgstr "Laveuse de voirie"
+
+msgid "Shopping trike"
+msgstr "Tricycle de transport"
+
+msgid "Small convertible"
+msgstr "Petit cabriolet"
+
+msgid "Sports sedan"
+msgstr "Berline sportive"
+
+msgid "Supercar"
+msgstr "Supercar"
+
+msgid "Three-axle hooklift truck"
+msgstr "Camion à bras à trois essieux"
+
+msgid "Track coupe"
+msgstr "Coupé de piste"
+
+msgid "Tracked excavator"
+msgstr "Pelle sur chenilles"
+
+msgid "Twin-engine propeller plane"
+msgstr "Avion bimoteur à hélices"
+
+msgid "Vintage car"
+msgstr "Voiture ancienne"
+
+msgid "Vintage passenger plane"
+msgstr "Avion de ligne ancien"
+
+msgid "Wheel loader"
+msgstr "Chargeuse sur pneus"
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr "Monter sur le ferry · F"
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr "Ferry dans %d s"
+
+msgid "On board the ferry"
+msgstr "À bord du ferry"
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr "Promène-toi sur le ferry. Utilise le portail ouvert pour monter ou débarquer."

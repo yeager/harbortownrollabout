@@ -7,7 +7,7 @@ func check_harly() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var index: int = game.HARLY
-	if game.vehicle_selector.get_child(index).text != "Harly Dundersson":
+	if game.vehicle_selector.get_child(index).text != "Cruiser motorcycle":
 		printerr("Missing Harly Dundersson from the vehicle selector")
 		quit(1)
 		return

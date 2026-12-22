@@ -8,7 +8,7 @@ func run() -> void:
 	root.add_child(game)
 	var index: int = game.HOOKLIFT_TRUCK
 	var tile := game.vehicle_selector.get_child(index) as Button
-	assert(tile.text == "Volva Flakväx 460" and tile.icon != null)
+	assert(tile.text == "Hooklift truck" and tile.icon != null)
 	tile.pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)

@@ -3625,3 +3625,204 @@ msgstr "Ultraytelse"
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr "DLAA"
+
+msgid "All-terrain vehicle"
+msgstr "Terrengkjøretøy"
+
+msgid "Armoured police vehicle"
+msgstr "Pansret politibil"
+
+msgid "Articulated dumper"
+msgstr "Rammestyrt dumper"
+
+msgid "Bucket loader"
+msgstr "Skuffelaster"
+
+msgid "Camper van"
+msgstr "Campingbil"
+
+msgid "Canard jet fighter"
+msgstr "Jagerfly med canardvinger"
+
+msgid "City hatchback"
+msgstr "Bybil"
+
+msgid "Classic estate"
+msgstr "Klassisk stasjonsvogn"
+
+msgid "Classic fastback"
+msgstr "Klassisk kombikupé"
+
+msgid "Classic propeller fighter"
+msgstr "Klassisk propelljager"
+
+msgid "Classic saloon"
+msgstr "Klassisk sedan"
+
+msgid "Classic sports car"
+msgstr "Klassisk sportsbil"
+
+msgid "Compact MPV"
+msgstr "Kompakt flerbruksbil"
+
+msgid "Compact SUV"
+msgstr "Kompakt SUV"
+
+msgid "Compact crossover"
+msgstr "Kompakt crossover"
+
+msgid "Compact estate"
+msgstr "Kompakt stasjonsvogn"
+
+msgid "Compact snowplough"
+msgstr "Kompakt snøplog"
+
+msgid "Compact sweeper"
+msgstr "Kompakt feiemaskin"
+
+msgid "Cruiser motorcycle"
+msgstr "Cruisermotorsykkel"
+
+msgid "Delta-wing jet fighter"
+msgstr "Jagerfly med deltavinge"
+
+msgid "Electric pickup"
+msgstr "Elektrisk pickup"
+
+msgid "Electric sedan"
+msgstr "Elektrisk sedan"
+
+msgid "Elliptical-wing fighter"
+msgstr "Jagerfly med elliptiske vinger"
+
+msgid "Emergency doctor SUV"
+msgstr "Lege-SUV"
+
+msgid "Family estate"
+msgstr "Familiestasjonsvogn"
+
+msgid "Family hatchback"
+msgstr "Familiekombi"
+
+msgid "Family sedan"
+msgstr "Familiesedan"
+
+msgid "Grand tourer"
+msgstr "Stor sportskupé"
+
+msgid "Gullwing coupe"
+msgstr "Måkevingekupé"
+
+msgid "Hooklift truck"
+msgstr "Krokløftbil"
+
+msgid "Hybrid hatchback"
+msgstr "Hybrid kombikupé"
+
+msgid "Jet trainer"
+msgstr "Jettreningsfly"
+
+msgid "Large estate"
+msgstr "Stor stasjonsvogn"
+
+msgid "Long-nose truck"
+msgstr "Lastebil med langt panser"
+
+msgid "Long-range propeller fighter"
+msgstr "Langtrekkende propelljager"
+
+msgid "Low-wing propeller fighter"
+msgstr "Lavvinget propelljager"
+
+msgid "Luxury SUV"
+msgstr "Luksus-SUV"
+
+msgid "Luxury saloon"
+msgstr "Luksussedan"
+
+msgid "Mini hatchback"
+msgstr "Liten kombikupé"
+
+msgid "Moped"
+msgstr "Moped"
+
+msgid "Motorhome"
+msgstr "Bobil"
+
+msgid "Motorhome with caravan"
+msgstr "Bobil med campingvogn"
+
+msgid "Off-road vehicle"
+msgstr "Terrengbil"
+
+msgid "Passenger van"
+msgstr "Persontransportbil"
+
+msgid "Pickup truck"
+msgstr "Pickup"
+
+msgid "Police SUV"
+msgstr "Politi-SUV"
+
+msgid "Racing sports car"
+msgstr "Sportsracer"
+
+msgid "Radial-engine fighter"
+msgstr "Jagerfly med stjernemotor"
+
+msgid "Rally coupe"
+msgstr "Rallykupé"
+
+msgid "Reach mower"
+msgstr "Kantklipper med arm"
+
+msgid "Road washer"
+msgstr "Gatevasker"
+
+msgid "Shopping trike"
+msgstr "Lastetrehjuling"
+
+msgid "Small convertible"
+msgstr "Liten kabriolet"
+
+msgid "Sports sedan"
+msgstr "Sportssedan"
+
+msgid "Supercar"
+msgstr "Supersportsbil"
+
+msgid "Three-axle hooklift truck"
+msgstr "Treakslet krokløftbil"
+
+msgid "Track coupe"
+msgstr "Banekupé"
+
+msgid "Tracked excavator"
+msgstr "Beltegraver"
+
+msgid "Twin-engine propeller plane"
+msgstr "Tomotors propellfly"
+
+msgid "Vintage car"
+msgstr "Veteranbil"
+
+msgid "Vintage passenger plane"
+msgstr "Veteranpassasjerfly"
+
+msgid "Wheel loader"
+msgstr "Hjullaster"
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr "Gå om bord på fergen · F"
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr "Fergen kommer om %d s"
+
+msgid "On board the ferry"
+msgstr "Om bord på fergen"
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr "Gå rundt på fergen. Bruk den åpne grinden for å gå om bord eller i land."

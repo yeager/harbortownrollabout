@@ -14,7 +14,7 @@ func verify() -> void:
 	while not is_instance_valid(game.start_button):
 		await process_frame
 	game.set_process(false)
-	assert(game.VEHICLE_NAMES_ALL[game.SANDCAT] == "Foord Sandcat")
+	assert(game.VEHICLE_NAMES_ALL[game.SANDCAT] == "Armoured police vehicle")
 	assert(game.SANDCAT == 62, "Append the new identity; do not shift existing save indices")
 	game.mode = "menu"
 	game._on_vehicle_selected(game.SANDCAT)

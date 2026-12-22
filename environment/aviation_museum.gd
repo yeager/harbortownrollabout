@@ -1,5 +1,7 @@
 extends Node3D
 
+const VehicleLabels := preload("res://scripts/vehicle_labels.gd")
+
 const SITE := Vector3(-376, 0, 61)
 const PARKING_X := Vector2(5.4, 15.6)
 const PARKING_FRONT := -14.8
@@ -434,7 +436,7 @@ func _disc(title: String, at: Vector3, radius: float, depth: float, finish: Mate
 	return disc
 
 func _sign(title: String, at: Vector3, pixel_size: float, max_width: float) -> Label3D:
-	var label: Label3D = city._road_sign_text(self, title, at, pixel_size, Color("#fff4db"))
+	var label: Label3D = city._road_sign_text(self, VehicleLabels.canonical_name(title), at, pixel_size, Color("#fff4db"))
 	label.rotation.y = PI
 	city._size_world_sign(label, max_width)
 	return label

@@ -8,6 +8,10 @@ Independently search online for visual references whenever modeling or revising 
 
 Use the pinned Godot NG fork based on Godot 4.8 stable from `yeager/godot-ng` (`godot-ng` on the local Linux workstation; `godot-4.8` is a compatibility command). Install the matched editor and desktop templates with `python3 tools/install_godot_engine.py`; the exact revision and checksums are in `tools/godot_engine.json`. Keep engine work in the yeager fork and do not open PRs against official Godot. Open `project.godot` and press F5 to play. Keep player-facing instructions in [README.md](README.md). The public executable and app name is `harbortown`.
 
+Mesh QA must cover delivered runtime geometry. When editable sources and exported geometry differ, import and check the actual exported asset as well as the source.
+
+Use generic vehicle type descriptions for all public vehicle names, such as Police SUV or Light truck. Do not add manufacturer or model names to menus, vehicle badges or mission subjects. Preserve stable resource/save IDs, registration numbers and service markings. Keep original names only in compatibility aliases, internal resource identifiers and reference/credit documentation.
+
 Use the existing language catalogs for player-facing text. Follow [the localization guide](l10n/README.md) and run `sh tools/check_localizations.sh` after changing translations.
 
 To verify a change, run the relevant scenario from the project root, for example `godot-4.8 --headless --script res://tests/weather_transition.gd`. Set `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, and `XDG_CACHE_HOME` to fresh, absolute paths under the local cache; Godot may ignore relative paths and write to the player's normal profile. Check visual changes in the running game.

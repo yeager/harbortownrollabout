@@ -52,7 +52,7 @@ func verify() -> void:
 		TranslationServer.set_locale(locale)
 		await process_frame
 		for label: Label3D in signs:
-			var expected: String = TranslationServer.translate(label.text) if label.text == "Aviation museum" else label.text
+			var expected: String = TranslationServer.translate(label.text)
 			var caption := label.atr(label.text)
 			var font := label.font if label.font else ThemeDB.fallback_font
 			var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
@@ -65,12 +65,13 @@ func verify() -> void:
 	var minimum_suspended_clearance := INF
 	for index in names.size():
 		var title: String = names[index]
+		var public_title: String = game.VehicleLabels.canonical_name(title)
 		var plane := museum.get_node_or_null(title) as Node3D
-		if not plane or labels.count(title) != 1:
+		if not plane or labels.count(public_title) != 1:
 			printerr("Exhibit missing or label missing or repeated: ", title)
 			quit(1)
 			return
-		var plaque: Label3D = signs[labels.find(title)]
+		var plaque: Label3D = signs[labels.find(public_title)]
 		if not plaque.is_visible_in_tree() or absf(plaque.position.x - plane.position.x) > .65 \
 				or (index < 7 and plaque.position.z >= plane.position.z) \
 				or (index >= 7 and plaque.position.z <= plane.position.z):
@@ -259,7 +260,8 @@ func verify() -> void:
 				quit(1)
 				return
 	for title in ["Douglas DC-3", "Viggen", "Draken"]:
-		var plaque: Label3D = signs[labels.find(title)]
+		var public_title: String = preload("res://scripts/vehicle_labels.gd").canonical_name(title)
+		var plaque: Label3D = signs[labels.find(public_title)]
 		var route_x := -30.0 if title == "Douglas DC-3" else 34.3 if title == "Draken" else 30.0
 		var point := museum.to_global(Vector3(route_x, 0, plaque.position.z - 2.8))
 		point.y = game._foot_height(point.x, point.z)

@@ -366,16 +366,16 @@ func check_driving(game) -> void:
 		printerr("Missing vehicle picture buttons")
 		quit(1)
 		return
-	var fictional_names := {
-		3: "BWM Y5 N70i",
-		game.MULTUM: "Fait Multum",
-		game.VOVLO_434: "Vovlo 434",
-		game.FAMILY_ESTATE: "Voksmark Passaro",
+	var generic_names := {
+		3: "Luxury SUV",
+		game.MULTUM: "Compact MPV",
+		game.VOVLO_434: "Classic saloon",
+		game.FAMILY_ESTATE: "Family estate",
 	}
-	for index in fictional_names:
+	for index in generic_names:
 		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
-		if tile.text != fictional_names[index]:
-			printerr("Unexpected model name in the vehicle menu: ", tile.text)
+		if tile.text != generic_names[index]:
+			printerr("Unexpected generic description in the vehicle menu: ", tile.text)
 			quit(1)
 			return
 	var road_indices := range(game.VEHICLE_NAMES_ALL.size())
@@ -777,7 +777,7 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.FAMILY_ESTATE:
-			if tile.get_meta("vehicle_name") != "Voksmark Passaro" or not check_family_estate_identity(game.vehicle_model) or not check_family_estate_identity(game.parked_cars[index]):
+			if tile.get_meta("vehicle_name") != "Family estate" or not check_family_estate_identity(game.vehicle_model) or not check_family_estate_identity(game.parked_cars[index]):
 				printerr("Passaro must retain its white enamel and centered ARASH plates in both game models")
 				quit(1)
 				return
@@ -813,7 +813,7 @@ func check_driving(game) -> void:
 			printerr("Left indicator failed to flash or cancel on ", tile.text)
 			quit(1)
 			return
-		if tile.text in ["Saav 97", "BWM M3 E33"] or index in [0, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.SHOPPER, game.A_TRACTOR, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.XC60_POLICE, game.LADDER_TRUCK, game.SNOWMOBILE]:
+		if index in [game.CLASSIC_FASTBACK, game.SPORT_SEDAN] or index in [0, game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.SHOPPER, game.A_TRACTOR, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.XC60_POLICE, game.LADDER_TRUCK, game.SNOWMOBILE]:
 			var prefixes := ["Front amber indicator", "Rear indicator lens"]
 			if index == game.LADDER_TRUCK:
 				prefixes[0] = "Headlamp indicator lens"
@@ -939,7 +939,7 @@ func check_driving(game) -> void:
 						printerr("Sport Kvattro wheel did not carry its ", pattern)
 						quit(1)
 						return
-			if tile.text != "Audo Sport Kvattro" or not game.vehicle_model.find_child("Kvattro badge", true, false):
+			if tile.text != "Rally coupe" or not game.vehicle_model.find_child("Kvattro badge", true, false):
 				printerr("The Sport Kvattro needs its fictional name in the gallery and on the car")
 				quit(1)
 				return
@@ -1076,7 +1076,7 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.SHOPPER:
-			if tile.text != "Norrsjö Shoppa" or not game.vehicle_model.find_child("Norrsjö Shoppa rear badge", true, false):
+			if tile.text != "Shopping trike" or not game.vehicle_model.find_child("Norrsjö Shoppa rear badge", true, false):
 				printerr("The shopping trike needs its fictional name in the gallery and on the body")
 				quit(1)
 				return
@@ -1232,7 +1232,7 @@ func check_driving(game) -> void:
 				printerr("The spoiler strip must use the active centre brake material")
 				quit(1)
 				return
-		var has_paired_reverse_lenses: bool = index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.REFUSE, game.MOWER, game.A_TRACTOR, game.FOOD_TRUCK, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.GULLWING, game.LADDER_TRUCK, game.TAXI] or tile.text == "Saav 97"
+		var has_paired_reverse_lenses: bool = index in [game.ELECTRIC_SEDAN, game.MINI_CABRIO, game.MONSTER_TRUCK, game.REFUSE, game.MOWER, game.A_TRACTOR, game.FOOD_TRUCK, game.ICE_CREAM, game.MULTUM, game.VOVLO_434, game.FAMILY_ESTATE, game.GULLWING, game.LADDER_TRUCK, game.TAXI] or index == game.CLASSIC_FASTBACK
 		if has_paired_reverse_lenses:
 			var pattern: String = {game.LADDER_TRUCK: "Rear reversing lens*", game.TAXI: "Taxi lower reversing lens*"}.get(index, "Reversing lens*")
 			var lenses: Array = game.vehicle_model.find_children(pattern, "MeshInstance3D", true, false).filter(func(lens: Node): return not "flute" in lens.name)

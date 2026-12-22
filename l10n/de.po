@@ -2584,7 +2584,7 @@ msgid "Road milling machine"
 msgstr "Straßenfräse"
 
 msgid "Road marking truck"
-msgstr "Straßenmarkierungsfahrzeug"
+msgstr "Fahrbahnmarkierer"
 
 msgid "Vacuum truck"
 msgstr "Saugwagen"
@@ -3642,3 +3642,204 @@ msgstr "Ultra-Leistung"
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr "DLAA"
+
+msgid "All-terrain vehicle"
+msgstr "Geländefahrzeug"
+
+msgid "Armoured police vehicle"
+msgstr "Gepanzertes Polizeifahrzeug"
+
+msgid "Articulated dumper"
+msgstr "Knickgelenkter Muldenkipper"
+
+msgid "Bucket loader"
+msgstr "Schaufellader"
+
+msgid "Camper van"
+msgstr "Campingbus"
+
+msgid "Canard jet fighter"
+msgstr "Entenflügel-Jagdflugzeug"
+
+msgid "City hatchback"
+msgstr "Stadtflitzer"
+
+msgid "Classic estate"
+msgstr "Klassischer Kombi"
+
+msgid "Classic fastback"
+msgstr "Klassisches Schrägheck"
+
+msgid "Classic propeller fighter"
+msgstr "Klassischer Propellerjäger"
+
+msgid "Classic saloon"
+msgstr "Klassische Limousine"
+
+msgid "Classic sports car"
+msgstr "Klassischer Sportwagen"
+
+msgid "Compact MPV"
+msgstr "Kompaktvan"
+
+msgid "Compact SUV"
+msgstr "Kompakt-SUV"
+
+msgid "Compact crossover"
+msgstr "Kompakter Crossover"
+
+msgid "Compact estate"
+msgstr "Kompakter Kombi"
+
+msgid "Compact snowplough"
+msgstr "Kompakter Schneepflug"
+
+msgid "Compact sweeper"
+msgstr "Kompakte Kehrmaschine"
+
+msgid "Cruiser motorcycle"
+msgstr "Cruiser-Motorrad"
+
+msgid "Delta-wing jet fighter"
+msgstr "Deltaflügel-Jagdflugzeug"
+
+msgid "Electric pickup"
+msgstr "Elektro-Pickup"
+
+msgid "Electric sedan"
+msgstr "Elektrolimousine"
+
+msgid "Elliptical-wing fighter"
+msgstr "Jäger mit elliptischen Flügeln"
+
+msgid "Emergency doctor SUV"
+msgstr "Notarzt-SUV"
+
+msgid "Family estate"
+msgstr "Familienkombi"
+
+msgid "Family hatchback"
+msgstr "Familien-Schrägheck"
+
+msgid "Family sedan"
+msgstr "Familienlimousine"
+
+msgid "Grand tourer"
+msgstr "Reisecoupé"
+
+msgid "Gullwing coupe"
+msgstr "Flügeltürer-Coupé"
+
+msgid "Hooklift truck"
+msgstr "Abrollkipper"
+
+msgid "Hybrid hatchback"
+msgstr "Hybrid-Schrägheck"
+
+msgid "Jet trainer"
+msgstr "Düsen-Schulflugzeug"
+
+msgid "Large estate"
+msgstr "Großer Kombi"
+
+msgid "Long-nose truck"
+msgstr "Langhauber-Lkw"
+
+msgid "Long-range propeller fighter"
+msgstr "Langstrecken-Propellerjäger"
+
+msgid "Low-wing propeller fighter"
+msgstr "Tiefdecker-Propellerjäger"
+
+msgid "Luxury SUV"
+msgstr "Luxus-SUV"
+
+msgid "Luxury saloon"
+msgstr "Luxuslimousine"
+
+msgid "Mini hatchback"
+msgstr "Kleines Schrägheckauto"
+
+msgid "Moped"
+msgstr "Moped"
+
+msgid "Motorhome"
+msgstr "Wohnmobil"
+
+msgid "Motorhome with caravan"
+msgstr "Wohnmobil mit Wohnwagen"
+
+msgid "Off-road vehicle"
+msgstr "Geländewagen"
+
+msgid "Passenger van"
+msgstr "Personentransporter"
+
+msgid "Pickup truck"
+msgstr "Pickup"
+
+msgid "Police SUV"
+msgstr "Polizei-SUV"
+
+msgid "Racing sports car"
+msgstr "Rennsportwagen"
+
+msgid "Radial-engine fighter"
+msgstr "Sternmotor-Jagdflugzeug"
+
+msgid "Rally coupe"
+msgstr "Rallye-Coupé"
+
+msgid "Reach mower"
+msgstr "Auslegermäher"
+
+msgid "Road washer"
+msgstr "Straßenwaschfahrzeug"
+
+msgid "Shopping trike"
+msgstr "Lastendreirad"
+
+msgid "Small convertible"
+msgstr "Kleines Cabriolet"
+
+msgid "Sports sedan"
+msgstr "Sportlimousine"
+
+msgid "Supercar"
+msgstr "Supersportwagen"
+
+msgid "Three-axle hooklift truck"
+msgstr "Dreiachsiger Abrollkipper"
+
+msgid "Track coupe"
+msgstr "Rennstrecken-Coupé"
+
+msgid "Tracked excavator"
+msgstr "Kettenbagger"
+
+msgid "Twin-engine propeller plane"
+msgstr "Zweimotoriges Propellerflugzeug"
+
+msgid "Vintage car"
+msgstr "Oldtimer"
+
+msgid "Vintage passenger plane"
+msgstr "Historisches Passagierflugzeug"
+
+msgid "Wheel loader"
+msgstr "Radlader"
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr "Fähre betreten · F"
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr "Fähre in %d s"
+
+msgid "On board the ferry"
+msgstr "An Bord der Fähre"
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr "Gehe auf der Fähre umher. Nutze das offene Tor zum Ein- oder Aussteigen."

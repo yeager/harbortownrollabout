@@ -7,7 +7,7 @@ func check_dakota() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var index: int = game.PUCH_DAKOTA
-	if game.vehicle_selector.get_child(index).text != "Pusch Dakotta":
+	if game.vehicle_selector.get_child(index).text != "Moped":
 		printerr("Missing Pusch Dakotta from the vehicle selector")
 		quit(1)
 		return

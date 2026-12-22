@@ -3621,3 +3621,204 @@ msgstr "Ultrasuorituskyky"
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr "DLAA"
+
+msgid "All-terrain vehicle"
+msgstr "Mönkijä"
+
+msgid "Armoured police vehicle"
+msgstr "Panssaroitu poliisiauto"
+
+msgid "Articulated dumper"
+msgstr "Nivelohjattu dumpperi"
+
+msgid "Bucket loader"
+msgstr "Kauhakuormaaja"
+
+msgid "Camper van"
+msgstr "Retkeilyauto"
+
+msgid "Canard jet fighter"
+msgstr "Etusiivellinen suihkuhävittäjä"
+
+msgid "City hatchback"
+msgstr "Kaupunkiauto"
+
+msgid "Classic estate"
+msgstr "Klassinen farmari"
+
+msgid "Classic fastback"
+msgstr "Klassinen viistoperä"
+
+msgid "Classic propeller fighter"
+msgstr "Klassinen potkurihävittäjä"
+
+msgid "Classic saloon"
+msgstr "Klassinen sedan"
+
+msgid "Classic sports car"
+msgstr "Klassinen urheiluauto"
+
+msgid "Compact MPV"
+msgstr "Kompakti tila-auto"
+
+msgid "Compact SUV"
+msgstr "Kompakti maasturi"
+
+msgid "Compact crossover"
+msgstr "Kompakti crossover"
+
+msgid "Compact estate"
+msgstr "Kompakti farmari"
+
+msgid "Compact snowplough"
+msgstr "Pieni lumiaura"
+
+msgid "Compact sweeper"
+msgstr "Pieni lakaisukone"
+
+msgid "Cruiser motorcycle"
+msgstr "Cruiser-moottoripyörä"
+
+msgid "Delta-wing jet fighter"
+msgstr "Deltasiipinen suihkuhävittäjä"
+
+msgid "Electric pickup"
+msgstr "Sähkölava-auto"
+
+msgid "Electric sedan"
+msgstr "Sähkösedan"
+
+msgid "Elliptical-wing fighter"
+msgstr "Ellipsisiipinen hävittäjä"
+
+msgid "Emergency doctor SUV"
+msgstr "Ensihoitolääkärin maasturi"
+
+msgid "Family estate"
+msgstr "Perhefarmari"
+
+msgid "Family hatchback"
+msgstr "Perheen viistoperä"
+
+msgid "Family sedan"
+msgstr "Perhesedan"
+
+msgid "Grand tourer"
+msgstr "Matkailucoupé"
+
+msgid "Gullwing coupe"
+msgstr "Lokinsiipiovinen coupé"
+
+msgid "Hooklift truck"
+msgstr "Vaihtolava-auto"
+
+msgid "Hybrid hatchback"
+msgstr "Hybridiviistoperä"
+
+msgid "Jet trainer"
+msgstr "Suihkuharjoituskone"
+
+msgid "Large estate"
+msgstr "Iso farmari"
+
+msgid "Long-nose truck"
+msgstr "Pitkänokkainen kuorma-auto"
+
+msgid "Long-range propeller fighter"
+msgstr "Pitkän matkan potkurihävittäjä"
+
+msgid "Low-wing propeller fighter"
+msgstr "Alatasoinen potkurihävittäjä"
+
+msgid "Luxury SUV"
+msgstr "Luksusmaasturi"
+
+msgid "Luxury saloon"
+msgstr "Luksussedan"
+
+msgid "Mini hatchback"
+msgstr "Pieni viistoperä"
+
+msgid "Moped"
+msgstr "Mopo"
+
+msgid "Motorhome"
+msgstr "Matkailuauto"
+
+msgid "Motorhome with caravan"
+msgstr "Matkailuauto ja asuntovaunu"
+
+msgid "Off-road vehicle"
+msgstr "Maastoauto"
+
+msgid "Passenger van"
+msgstr "Henkilöpakettiauto"
+
+msgid "Pickup truck"
+msgstr "Lava-auto"
+
+msgid "Police SUV"
+msgstr "Poliisimaasturi"
+
+msgid "Racing sports car"
+msgstr "Kilpaurheiluauto"
+
+msgid "Radial-engine fighter"
+msgstr "Tähtimoottorihävittäjä"
+
+msgid "Rally coupe"
+msgstr "Rallicoupé"
+
+msgid "Reach mower"
+msgstr "Puomimurskain"
+
+msgid "Road washer"
+msgstr "Kadunpesukone"
+
+msgid "Shopping trike"
+msgstr "Tavarankuljetuskolmipyörä"
+
+msgid "Small convertible"
+msgstr "Pieni avoauto"
+
+msgid "Sports sedan"
+msgstr "Urheilusedan"
+
+msgid "Supercar"
+msgstr "Superauto"
+
+msgid "Three-axle hooklift truck"
+msgstr "Kolmiakselinen vaihtolava-auto"
+
+msgid "Track coupe"
+msgstr "Ratacoupé"
+
+msgid "Tracked excavator"
+msgstr "Tela-alustainen kaivinkone"
+
+msgid "Twin-engine propeller plane"
+msgstr "Kaksimoottorinen potkurikone"
+
+msgid "Vintage car"
+msgstr "Veteraaniauto"
+
+msgid "Vintage passenger plane"
+msgstr "Vanha matkustajalentokone"
+
+msgid "Wheel loader"
+msgstr "Pyöräkuormaaja"
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr "Nouse lauttaan · F"
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr "Lautta saapuu %d s kuluttua"
+
+msgid "On board the ferry"
+msgstr "Lautalla"
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr "Kävele lautalla. Kulje avoimesta portista lauttaan tai maihin."

@@ -602,3 +602,9 @@ Release checkout /home/yeager/.codex/worktrees/release-0-3-5/harbortownrollabout
 Published v0.3.6 from 36226bb5d6c73f789f1bae40ee0b9c318b9d683c after workflow 50136737234. AX40 is under Work vehicles, uses gravel tasks and ships its collision JSON. The gallery checks its own six wheel pivots. Shore checks use both articulated sections. Dedicated bridge and gravel scenarios run in CI.
 
 All six assets match SHA256SUMS and GitHub digests. Windows installed files, both mounted Mac images and three Linux packages share PCK ce85009a1f64523b35465de04140f0a7243fd6473c81fa874f94241880005659. All 2694 internal hashes passed. Original DEB and RPM mirror hashes match. Signed APT selected 0.3.6+apt1 after run 50145089706. RPM primary metadata verified 0.3.6-1 after run 50145094891. Windows RTX 4060 gameplay speed remains unverified.
+
+## Generic vehicle descriptions — 2026-12-22
+
+- Public vehicle names must describe the vehicle type without manufacturer or model names. Internal resource paths, fleet indices and checkpoint keys remain stable. Generic names are translated through the existing catalogs.
+- `scripts/vehicle_labels.gd` centralizes road/extra names, gallery categories and explicit compatibility aliases. Old favourites and receipt subjects migrate before validation; new receipt subjects use the same conversion. Unknown future favourite names remain intact.
+- Reference credits and compatibility aliases retain accurate source names. Baked-in manufacturer lettering requires a targeted asset edit, preserving body geometry and service/registration markings. See [verification](docs/test-reviews/generic-vehicle-names-20261222.md) for acceptance status.

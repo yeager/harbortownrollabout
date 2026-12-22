@@ -97,7 +97,8 @@ const CITY_INTERIOR := Rect2(-678, -92, 848, 196)
 const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
 const EmergencyRoofBar := preload("res://vehicles/emergency_roof_bar.gd")
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
-const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat", "Volva Flakväx 6×2", "Volva AX40", "Harly Dundersson", "Fait Pinna", "Renaud Tindra", "Toya Ylva", "Voksmark Glimt", "Pejo 38 Tour", "Skova Otta", "Volva Säl", "Nissla Juni", "Dassa Dunge", "Citron Brygga", "Golf cart"]
+const VehicleLabels := preload("res://scripts/vehicle_labels.gd")
+const VEHICLE_NAMES_ALL := VehicleLabels.ROAD_NAMES
 # Stable fleet IDs not otherwise named in gameplay code.
 const FLEET_AMBULANCE := 0
 const FLEET_POLICE_CAR := 1
@@ -502,7 +503,7 @@ const LEGACY_ROAD_COUNT := 66
 const EVERYDAY := [66,67,68,69,70,71,72,73,74,75]
 const GOLF_CART := 76
 const BENCH_AND_CAR_DRIVERS := EVERYDAY + [GOLF_CART]
-const EXTRA_GALLERY_NAMES := ["Volva HT-16 tracked excavator", "Tram", "Motorboat"]
+const EXTRA_GALLERY_NAMES := VehicleLabels.EXTRA_NAMES
 var start_in_excavator := false
 var crawler_speed := 0.0
 var crawler_contact_speed := 0.0
@@ -908,13 +909,7 @@ var renderer_choices := GridContainer.new()
 var graphics_quality := preload("res://scripts/graphics_quality.gd").new()
 var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
-const GALLERY_GROUPS := {
-	"Emergency vehicles": ["Foord Sandcat", "Ambulance", "Police car", "Volva HT-6 police SUV", "Police motorcycle", "Fire engine", "Ladder truck", "Emergency doctor"],
-	"Work vehicles": ["Volva Bargo 840 heavy recovery", "Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Volva AX40", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Volva Flakväx 460", "Volva Flakväx 6×2"],
-	"Cars": ["Porsje 917", "Merseda Maybar S 680", "BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak", "Fait Pinna", "Renaud Tindra", "Toya Ylva", "Voksmark Glimt", "Pejo 38 Tour", "Skova Otta", "Volva Säl", "Nissla Juni", "Dassa Dunge", "Citron Brygga"],
-	"Passenger transport": ["City bus", "Tram", "Taxi"],
-	"Leisure vehicles": ["Harly Dundersson", "Golf cart", "Monster truck", "Pusch Dakotta", "Snowmobile", "Norrsjö Shoppa", "Motorboat", "Chevray G-20 Midnight Canyon", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Adrio Matrex with Airstrim Globetour"]
-}
+const GALLERY_GROUPS := VehicleLabels.CATEGORIES
 var category_tabs := HBoxContainer.new()
 var favorites := PackedStringArray()
 var gallery_category := "Emergency vehicles"
@@ -19140,7 +19135,7 @@ func _update_ferry_displays() -> void:
 	for i in ferry_displays.size():
 		var landing := floori(i / 2.0)
 		var boarding := _ferry_stop() == landing
-		ferry_displays[i].text = tr("Boarding") if boarding else tr("Lotten in %d s") % _ferry_wait_seconds(landing)
+		ferry_displays[i].text = tr("Boarding") if boarding else tr("Ferry in %d s") % _ferry_wait_seconds(landing)
 		ferry_displays[i].modulate = Color("#acffc1") if boarding else Color("#ffe49d")
 
 func _ferry_stop() -> int:
@@ -20151,7 +20146,7 @@ func _set_entry_action() -> void:
 			and harvest_landmark.can_board():
 		entry_marker.hide()
 		seat_button.disabled = false
-		seat_button.text = (tr("Enter %s") % "Claars Trionn 530") + " · F"
+		seat_button.text = (tr("Enter %s") % tr("Combine harvester")) + " · F"
 		return
 	if boating or _at_launch_landing() or _at_police_boat_landing():
 		entry_marker.hide()
@@ -20203,10 +20198,10 @@ func _set_entry_action() -> void:
 				seat_button.text = "Stay on board · F" if ferry_exit_requested else "Get off at next landing · F"
 		else:
 			if stop == landing:
-				seat_button.text = "Board Lotten · F" if gate_ready else "Boarding"
+				seat_button.text = "Board ferry · F" if gate_ready else "Boarding"
 			else:
 				var wait_seconds := _ferry_wait_seconds(landing)
-				seat_button.text = tr("Lotten in %d s") % wait_seconds
+				seat_button.text = tr("Ferry in %d s") % wait_seconds
 		return
 	var nearest := _nearest_car()
 	entry_marker.visible = nearest >= 0 and mode == "playing" and not paused
@@ -26047,9 +26042,9 @@ func _fit_bus_exterior(model: Node3D) -> void:
 			_tube_between(bumper,screw,screw+Vector3.BACK*.003,.006,reflector_fastener)
 			_make_box("Front reflector screw slot",Vector3(.007,.0015,.0015),
 				screw+Vector3.BACK*.0035,Color("#283136"),false,bumper)
-	var badge := _station_sign("SKANIA", Vector3(0,1.04,5.287), .002, Color("#dce0df"), 0, model)
+	var badge := _station_sign("City bus", Vector3(0,1.04,5.287), .002, Color("#dce0df"), 0, model)
 	badge.name = "Bus front badge"
-	badge.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	badge.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 	badge.rotation.x = -atan(.057 / .25)
 	_size_world_sign(badge, .42)
 	var valve_stem := CylinderMesh.new()
@@ -26229,10 +26224,10 @@ func _fit_bus_exterior(model: Node3D) -> void:
 		busbar.rotation.x = atan(rear_glass_slope)
 		_make_box("Rear window heater terminal", Vector3(.024,.029,.008),
 			Vector3(side*.958,1.645,bottom_wire_z-.015*rear_glass_slope), window_seal.albedo_color, false, model)
-	var rear_badge := _station_sign("S K A N I A", Vector3(-.69,1.365,-5.265),
+	var rear_badge := _station_sign("City bus", Vector3(-.69,1.365,-5.265),
 		.0016, Color("#dce0df"), PI, model)
 	rear_badge.name = "Bus rear badge"
-	rear_badge.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	rear_badge.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 	_size_world_sign(rear_badge, .48)
 	var hinge_finish := _material(Color("#41494d"), .42)
 	hinge_finish.metallic = .58
@@ -33484,7 +33479,8 @@ func _build_overlay() -> void:
 		tile.text = "City bus 74" if index == BUS else vehicle_name
 		tile.accessibility_name = tr(tile.text)
 		tile.tooltip_text = tile.accessibility_name
-		tile.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		tile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tile.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		tile.add_theme_font_size_override("font_size",14)
 		tile.add_theme_stylebox_override("normal",normal_style)
 		tile.add_theme_stylebox_override("hover",hover_style)
@@ -36485,7 +36481,7 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 		_apply_parked_paint(model)
 	var shared_favorites = config.get_value("gallery", "favorites", PackedStringArray())
 	var saved_favorites = config.get_value(section, "favorites", shared_favorites) if separate_profiles else shared_favorites
-	favorites = saved_favorites if saved_favorites is PackedStringArray else PackedStringArray()
+	favorites = VehicleLabels.favorites(saved_favorites)
 	var saved := CheckpointVehicles.normalize(config.get_value(section, "road_checkpoint", {}), VEHICLE_SCENES_ALL)
 	road_checkpoint = saved if _valid_checkpoint(saved) else {}
 	purchases=config.get_value(section,"purchases",{})
@@ -36530,7 +36526,7 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 				if kg is int and kg > 0:
 					phone.gravel_receipt_kg[phone.delivery_receipts.size()] = kg
 			if phone.RECEIPT_DESTINATIONS.has(receipt) or receipt in phone.FOOT_RECEIPTS.values():
-				var vehicle = saved_vehicles.get(index, "") if saved_vehicles is Dictionary else ""
+				var vehicle := VehicleLabels.canonical_name(saved_vehicles.get(index, "") if saved_vehicles is Dictionary else "")
 				if receipt == "Race won · 35 coins" and vehicle == "Monster Truck":
 					vehicle = VEHICLE_NAMES_ALL[MONSTER_TRUCK]
 				var known_vehicle: bool = vehicle in VEHICLE_NAMES_ALL or vehicle in EXTRA_GALLERY_NAMES or WorkplaceActivities.ENTRIES.any(func(item: Dictionary) -> bool: return item.name == vehicle) \
@@ -38077,7 +38073,7 @@ func _refresh_ui() -> void:
 	elif harvest_landmark.driving:
 		mission_label.text = harvest_landmark.hint()
 	elif ferry_passenger:
-		mission_label.text = "On board Lotten"
+		mission_label.text = "On board the ferry"
 	elif tram_mode > 0:
 		mission_label.text = "Ride the tram" if tram_mode == 1 else "Drive the tram"
 	elif boating:
@@ -38216,7 +38212,7 @@ func _refresh_ui() -> void:
 	elif tram_mode == 0 and not ferry_passenger and operating_excavator:
 		hints.text += "\n" + tr("Hold the left or right mouse button and move the mouse sideways to steer.")
 	if ferry_passenger:
-		hints.text = tr("{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore") + "\n" + tr("Walk around Lotten. Use the open gate to board or step ashore.")
+		hints.text = tr("{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore") + "\n" + tr("Walk around the ferry. Use the open gate to board or step ashore.")
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
 	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
 		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \

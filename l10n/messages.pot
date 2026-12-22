@@ -3554,3 +3554,204 @@ msgstr ""
 #: scripts/graphics_dlss.gd
 msgid "DLAA"
 msgstr ""
+
+msgid "All-terrain vehicle"
+msgstr ""
+
+msgid "Armoured police vehicle"
+msgstr ""
+
+msgid "Articulated dumper"
+msgstr ""
+
+msgid "Bucket loader"
+msgstr ""
+
+msgid "Camper van"
+msgstr ""
+
+msgid "Canard jet fighter"
+msgstr ""
+
+msgid "City hatchback"
+msgstr ""
+
+msgid "Classic estate"
+msgstr ""
+
+msgid "Classic fastback"
+msgstr ""
+
+msgid "Classic propeller fighter"
+msgstr ""
+
+msgid "Classic saloon"
+msgstr ""
+
+msgid "Classic sports car"
+msgstr ""
+
+msgid "Compact MPV"
+msgstr ""
+
+msgid "Compact SUV"
+msgstr ""
+
+msgid "Compact crossover"
+msgstr ""
+
+msgid "Compact estate"
+msgstr ""
+
+msgid "Compact snowplough"
+msgstr ""
+
+msgid "Compact sweeper"
+msgstr ""
+
+msgid "Cruiser motorcycle"
+msgstr ""
+
+msgid "Delta-wing jet fighter"
+msgstr ""
+
+msgid "Electric pickup"
+msgstr ""
+
+msgid "Electric sedan"
+msgstr ""
+
+msgid "Elliptical-wing fighter"
+msgstr ""
+
+msgid "Emergency doctor SUV"
+msgstr ""
+
+msgid "Family estate"
+msgstr ""
+
+msgid "Family hatchback"
+msgstr ""
+
+msgid "Family sedan"
+msgstr ""
+
+msgid "Grand tourer"
+msgstr ""
+
+msgid "Gullwing coupe"
+msgstr ""
+
+msgid "Hooklift truck"
+msgstr ""
+
+msgid "Hybrid hatchback"
+msgstr ""
+
+msgid "Jet trainer"
+msgstr ""
+
+msgid "Large estate"
+msgstr ""
+
+msgid "Long-nose truck"
+msgstr ""
+
+msgid "Long-range propeller fighter"
+msgstr ""
+
+msgid "Low-wing propeller fighter"
+msgstr ""
+
+msgid "Luxury SUV"
+msgstr ""
+
+msgid "Luxury saloon"
+msgstr ""
+
+msgid "Mini hatchback"
+msgstr ""
+
+msgid "Moped"
+msgstr ""
+
+msgid "Motorhome"
+msgstr ""
+
+msgid "Motorhome with caravan"
+msgstr ""
+
+msgid "Off-road vehicle"
+msgstr ""
+
+msgid "Passenger van"
+msgstr ""
+
+msgid "Pickup truck"
+msgstr ""
+
+msgid "Police SUV"
+msgstr ""
+
+msgid "Racing sports car"
+msgstr ""
+
+msgid "Radial-engine fighter"
+msgstr ""
+
+msgid "Rally coupe"
+msgstr ""
+
+msgid "Reach mower"
+msgstr ""
+
+msgid "Road washer"
+msgstr ""
+
+msgid "Shopping trike"
+msgstr ""
+
+msgid "Small convertible"
+msgstr ""
+
+msgid "Sports sedan"
+msgstr ""
+
+msgid "Supercar"
+msgstr ""
+
+msgid "Three-axle hooklift truck"
+msgstr ""
+
+msgid "Track coupe"
+msgstr ""
+
+msgid "Tracked excavator"
+msgstr ""
+
+msgid "Twin-engine propeller plane"
+msgstr ""
+
+msgid "Vintage car"
+msgstr ""
+
+msgid "Vintage passenger plane"
+msgstr ""
+
+msgid "Wheel loader"
+msgstr ""
+
+
+# Generic passenger-ferry presentation; legacy quest/story keys remain unchanged.
+msgid "Board ferry · F"
+msgstr ""
+
+#, c-format
+msgid "Ferry in %d s"
+msgstr ""
+
+msgid "On board the ferry"
+msgstr ""
+
+msgid "Walk around the ferry. Use the open gate to board or step ashore."
+msgstr ""

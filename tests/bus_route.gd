@@ -974,8 +974,10 @@ func check_traffic_lights(game: Node) -> bool:
 			printerr("A bus variant did not use the shared rear position lights")
 			return false
 		var plate := body.find_child("Bus rear number plate", true, false) as MeshInstance3D
+		var rear_badge := body.find_child("Bus rear badge", true, false) as Label3D
+		assert(rear_badge != null and rear_badge.text == "City bus", "Rear badge must use the generic description")
 		var badge := body.find_child("Bus front badge", true, false) as Label3D
-		if badge == null or badge.text != "SKANIA" or badge.position.z <= 5.25:
+		if badge == null or badge.text != "City bus" or badge.position.z <= 5.25:
 			printerr("A bus variant is missing its front badge")
 			return false
 		if body.find_children("Bus mirror housing*", "MeshInstance3D", true, false).size() != 2 or body.find_children("Bus mirror glass*", "MeshInstance3D", true, false).size() != 4:
