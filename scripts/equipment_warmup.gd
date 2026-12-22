@@ -123,6 +123,7 @@ static func schedule(parent: Node, game: Node) -> void:
 				yard.sample_material(line_finish, Vector3(0.45, 0.7, -2.15))
 				street.sample_material(ring_finish, Vector3(-0.45, 0.7, -2.15))
 				street.sample_material(line_finish, Vector3(0.45, 0.7, -2.15))
+		yard.sample_tower_offices(game)
 		yard.sample_bakery(street, game.water_finish)
 		yard.sample_shader(preload("res://environment/library_granite.gdshader"), Vector3(-1.25, 0, -3))
 		yard.sample_shader(preload("res://characters/shepherd_coat.gdshader"), Vector3(-1.25, 0, -3))
@@ -370,6 +371,33 @@ func sample_platform(tram: Node) -> void:
 	sample_material(alpha, beam)
 	sample_batch(alpha, beam, false)
 	sample_batch(alpha, distant, false)
+
+# Keep the live meshes and instancing mode: ordinary mesh samples compile a
+# different GLES3 program. This position receives the yard omni but no spot.
+func sample_tower_offices(game: Node) -> void:
+	var index := 0
+	for title in ["Tower office back walls", "Tower office glazing"]:
+		var source := game.get_node_or_null("Sjöstadstornet/" + title) as MultiMeshInstance3D
+		if not source or not source.multimesh or not source.multimesh.mesh:
+			continue
+		var batch := MultiMesh.new()
+		batch.transform_format = source.multimesh.transform_format
+		batch.use_colors = source.multimesh.use_colors
+		batch.use_custom_data = source.multimesh.use_custom_data
+		batch.mesh = source.multimesh.mesh
+		batch.instance_count = 1
+		batch.set_instance_transform(0, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.4), Vector3.ZERO))
+		if batch.use_colors:
+			batch.set_instance_color(0, source.multimesh.get_instance_color(0))
+		if batch.use_custom_data:
+			batch.set_instance_custom_data(0, source.multimesh.get_instance_custom_data(0))
+		var sample := MultiMeshInstance3D.new()
+		sample.multimesh = batch
+		sample.material_override = source.material_override
+		sample.cast_shadow = source.cast_shadow
+		sample.position = Vector3(-1.25, -0.5 + float(index), -3)
+		add_child(sample)
+		index += 1
 
 func sample_batch(finish: Material, at: Vector3, colors: bool) -> void:
 	var sample := MultiMeshInstance3D.new()

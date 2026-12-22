@@ -4,6 +4,7 @@ extends SceneTree
 const Warmup := preload("res://scripts/equipment_warmup.gd")
 
 var sampled_finishes := {}
+var tower_mesh_samples := {}
 var boule_views := {}
 var body_enamel_views := {}
 var boat_lifebuoy_views := 0
@@ -131,6 +132,14 @@ func _observe(node: Node) -> void:
 			if sample is Label3D:
 				sign_passes[[node.get_instance_id(), sample.double_sided, signf(sample.position.x)]] = true
 			if sample is MultiMeshInstance3D:
+				for title in ["Tower office back walls", "Tower office glazing"]:
+					var source := current_scene.game.get_node("Sjöstadstornet/" + title) as MultiMeshInstance3D
+					if sample.multimesh.mesh == source.multimesh.mesh:
+						assert(lamp and sample.position.x < 0 and sample.multimesh.instance_count == 1)
+						assert(sample.multimesh.use_colors == source.multimesh.use_colors)
+						assert(sample.multimesh.use_custom_data == source.multimesh.use_custom_data)
+						assert(sample.material_override == source.material_override and sample.cast_shadow == source.cast_shadow)
+						tower_mesh_samples[title] = true
 				var restaurant_siding := current_scene.game.get_node("Kajrestaurangen/Lapped timber cladding") as MultiMeshInstance3D
 				if sample.material_override == restaurant_siding.multimesh.mesh.surface_get_material(0) and sample.multimesh.use_colors:
 					siding_views[[lamp, sample.position.x > 0]] = true
@@ -149,7 +158,7 @@ func _observe(node: Node) -> void:
 						street_variants[["alpha", side]] = true
 					elif sample.material_override is ShaderMaterial and sample.material_override.shader == preload("res://environment/quay_railing_steel.gdshader"):
 						bakery_batches[["rail", side]] = true
-				if sample.material_override.resource_name == "Brushed equipment metal":
+				if sample.material_override and sample.material_override.resource_name == "Brushed equipment metal":
 					sampled_equipment = true
 				elif finish and finish.cull_mode == BaseMaterial3D.CULL_DISABLED:
 					dusk_batches[finish.detail_enabled] = true
@@ -165,6 +174,8 @@ func _observe(node: Node) -> void:
 				sampled_line = sample.mesh == line.mesh and line.is_inside_tree()
 
 func _check() -> void:
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280, 720) if "--capture-menu" in OS.get_cmdline_user_args() else Vector2i(960, 600)
 	while not current_scene or current_scene.scene_file_path != "res://main.tscn":
 		await process_frame
 	node_added.disconnect(_observe)
@@ -175,6 +186,8 @@ func _check() -> void:
 		root.get_texture().get_image().save_png("user://warmup-menu.png")
 	print("Minibus finishes ", sampled_finishes.keys(), " boule views ", boule_views.keys())
 	var passed := windscreen_views.has(-1.0) and windscreen_views.has(1.0)
+	passed = passed and tower_mesh_samples.size() == 2
+	print("Tower live instanced samples ", tower_mesh_samples)
 	passed = passed and sampled_finishes.size() == 2 and sampled_line and sampled_equipment and remaining.is_empty()
 	passed = passed and boule_views.has([true, false]) and boule_views.has([false, true])
 	passed = passed and body_enamel_views.has([true, false]) and body_enamel_views.has([false, true])
