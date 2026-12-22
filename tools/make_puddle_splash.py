@@ -1,30 +1,67 @@
-"""Generate original mono tyre splash, with a low slap and a trailing fan of spray."""
+"""Synthesize an original tyre entry splash; no recordings or external samples.
+
+A short water-pressure pulse opens into turbulent spray and irregular droplets.
+The separate tire_water_spray asset already supplies continuous wet-road roll.
+Reproducible seed 4519; mono PCM16 at 44.1 kHz; peak limited to -6 dBFS.
+"""
 from pathlib import Path
 import wave
+
 import numpy as np
 
-rate = 44100
-rng = np.random.default_rng(4519)
-t = np.arange(int(rate * .76)) / rate
+RATE = 44100
+DURATION = .58
+SEED = 4519
+PEAK_DBFS = -6.0
 
-def band(low, high):
-    freqs = np.fft.rfftfreq(len(t), 1 / rate)
-    spectrum = np.fft.rfft(rng.normal(size=len(t)))
-    noise = np.fft.irfft(spectrum * (1 - np.exp(-(freqs / low)**4)) * np.exp(-(freqs / high)**2))
-    return noise / noise.std()
 
-signal = np.zeros_like(t)
-for delay, gain, decay in [(0, 1, .085), (.074, .57, .12), (.148, .28, .10)]:
-    age = np.maximum(0, t - delay)
-    slap = band(65, 390) + .62 * band(390, 1800)
-    signal += gain * slap * (1 - np.exp(-age * 260)) * np.exp(-age / decay)
-signal += band(1300, 8800) * (1 - np.exp(-t * 15)) * np.exp(-t * 5) * .78
-for onset in rng.exponential(.116, 340):
-    age = np.maximum(0, t - onset)
-    phase = rng.uniform(360, 3900) * age * (1 + 6 * age)
-    signal += .26 * np.sin(2*np.pi*phase) * np.exp(-age * rng.uniform(105, 400))
-signal *= np.clip((t[-1] - t) * 15, 0, 1)
-pcm = (signal * (29300 / np.max(np.abs(signal)))).astype("<i2")
-with wave.open(str(Path(__file__).resolve().parents[1] / "audio/tyre_puddle.wav"), "wb") as stream:
-    stream.setparams((1, 2, rate, 0, "NONE", "not compressed"))
-    stream.writeframes(pcm.tobytes())
+def synthesize():
+    rng = np.random.default_rng(SEED)
+    time = np.arange(round(RATE * DURATION)) / RATE
+    frequencies = np.fft.rfftfreq(len(time), 1 / RATE)
+
+    def band(low, high):
+        spectrum = np.fft.rfft(rng.normal(size=len(time)))
+        curve = (1 - np.exp(-(frequencies / low) ** 4))
+        curve *= np.exp(-(frequencies / high) ** 2)
+        noise = np.fft.irfft(spectrum * curve, n=len(time))
+        return noise / noise.std()
+
+    # One contact, rather than three prerecorded axle impacts. Actual front,
+    # rear and trailer contacts are already detected by the wheel sweep.
+    pressure = (1 - np.exp(-time / .004)) * np.exp(-time / .055)
+    signal = .72 * band(90, 720) * pressure
+    turbulence = band(3, 24)
+    modulation = np.clip(1 + .17 * turbulence, .5, 1.5)
+    spray = (1 - np.exp(-time / .012)) * np.exp(-time / .14)
+    signal += .70 * band(430, 6800) * spray * modulation
+    signal += .24 * band(2600, 10500) * (1 - np.exp(-time / .022)) * np.exp(-time / .17)
+
+    # Aperiodic broadband droplet bursts avoid fixed-pitch chirps and bubbling
+    # tones. All noise and envelopes are generated here from the fixed seed.
+    droplets = band(850, 8200)
+    for onset in rng.uniform(.025, .39, 24):
+        age = np.maximum(0, time - onset)
+        decay = rng.uniform(.007, .023)
+        envelope = (1 - np.exp(-age / .0015)) * np.exp(-age / decay)
+        signal += droplets * envelope * rng.uniform(.06, .16) * np.exp(-onset / .26)
+
+    # Gentle compression retains a clear wash without an isolated near-full-
+    # scale transient. Remove DC after shaping, retaining silent endpoints.
+    signal = np.tanh(signal)
+    fade = np.minimum(time / .003, 1) * np.minimum((time[-1] - time) / .025, 1)
+    signal *= fade
+    signal -= fade * signal.sum() / fade.sum()
+    signal *= 10 ** (PEAK_DBFS / 20) / np.max(np.abs(signal))
+    return np.rint(signal * 32767).astype("<i2")
+
+
+def main():
+    destination = Path(__file__).resolve().parents[1] / "audio/tyre_puddle.wav"
+    with wave.open(str(destination), "wb") as stream:
+        stream.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        stream.writeframes(synthesize().tobytes())
+
+
+if __name__ == "__main__":
+    main()
