@@ -24,3 +24,11 @@ Evidence and the six package checksums are retained at `/home/yeager/.cache/ht-n
 ## Limits and current source
 
 These gates verify packaging, installation, resources and startup. They do not establish Windows/macOS FPS or all gameplay on those platforms. The later access/circulation prototypes and player-position performance candidate are outside both workflow revisions. No branch, PR, issue, tag or public release was created for these checks.
+
+## Workplace and input follow-up
+
+[Run 51100802635](https://github.com/yeager/harbortownrollabout/actions/runs/51100802635) completed successfully on exact `8e4b1a38`: export/gameplay, Linux, Windows, Intel macOS and Apple Silicon macOS jobs passed. The release job skipped. This adds native packaging/startup evidence for the published position guard, puddle asset and workplace selections; it does not cover later wheel/DLSS changes or downloaded archive-byte inspection.
+
+The local exact-8e Linux export was independently checked against all 7,230 tracked Git blobs, then passed actual graphical release startup and workplace selection through the pinned editor against its PCK. Its 4,400 resource paths have no development-source, original-photo or private-key filename matches. Official pinned DLSS runtime, license and provenance were staged beside the executable and all payload digests were recorded. `latest-verified-linux` now points to that local export; its BUILD-INFO names the exact revision.
+
+[Run 51112037396](https://github.com/yeager/harbortownrollabout/actions/runs/51112037396) is separately dispatched for exact `cd991620` wheel and DLSS quality changes, with empty release inputs. It was confirmed in progress; no result is claimed here yet.

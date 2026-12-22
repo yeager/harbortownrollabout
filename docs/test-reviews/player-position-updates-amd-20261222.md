@@ -42,3 +42,9 @@ The Safe moving pair preserves focus, graphics, full traces and endpoint RGB, bu
 Runtime candidate SHA-256: `5e63e4ca86bee904e9dc2f7de65942788ff93e7fe61835b5283e72f2d3d79fb6` for `scripts/main.gd`. Pinned engine binary SHA-256: `634b19fa0e10c9b5b45c70616bc1f9ac7cb19741391d2479644ec9637dfba252`.
 
 Local CPU observers, positive/negative controls and logs: `/home/yeager/.cache/ht-player-position-038/`. Graphical fixtures, immutable source/engine manifests, actual commands, per-run CSV/PNG/cache manifests and comparisons: `/home/yeager/.cache/ht-player-position-hardware-038/`. Accepted held series: `series/safe-held-ph46mqkh` and `series/separate-held-87pl2eg_`; excluded moving series: `series/safe-moving-vvxn5rh3`; rejected confirmation log: `runs/separate-held-A-6xg9esdy/run.log`.
+
+## Latest-main strict cache follow-up
+
+A new isolated snapshot verifies all 7,242 tracked blobs against `cd991620`; A removes only the position guard, B is exact current main. The repaired cache harness preserves primary errors and checks actual shader-file contents rather than counts. CPU negative controls pass. With all three model/gameplay agents confirmed quiet, Separate held learning A/B completes; the third learning B rejects at step 157 because two draws completed instead of one. Its shader bytes were stable, but it is not a timing sample. The sequence stops immediately, preserving the rejection and accepting no ABBA/FPS conclusion. Do not repeat this series without first resolving the draw-boundary cause.
+
+Evidence: `/home/yeager/.cache/ht-owned-shader-validation-cd991620/`, rejected `runs/separate-held-B-9bwg9icq/result.json`. This follow-up does not strengthen the previous marginal timing claim.
