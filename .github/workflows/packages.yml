@@ -423,7 +423,18 @@ jobs:
           codesign --force --deep --sign - "$app"
           ln -s /Applications "$image/Applications"
           dmg="dist/harbortown-$VERSION-macOS-$arch.dmg"
-          hdiutil create -volname "Harbortown Rollabout" -srcfolder "$image" -format UDZO "$dmg"
+          for attempt in 1 2 3; do
+            if hdiutil create -volname "Harbortown Rollabout" -srcfolder "$image" -format UDZO "$dmg" > "$RUNNER_TEMP/hdiutil-create-$arch.log" 2>&1; then
+              cat "$RUNNER_TEMP/hdiutil-create-$arch.log"
+              break
+            fi
+            cat "$RUNNER_TEMP/hdiutil-create-$arch.log"
+            if ! grep -Fq 'Resource busy' "$RUNNER_TEMP/hdiutil-create-$arch.log" || (( attempt == 3 )); then
+              exit 1
+            fi
+            rm -f "$dmg"
+            sleep 5
+          done
           mount="$RUNNER_TEMP/harbortown-$arch"
           mkdir "$mount"
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$dmg"
