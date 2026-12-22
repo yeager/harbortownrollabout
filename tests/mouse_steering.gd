@@ -102,7 +102,7 @@ func check() -> void:
 	pedal(MOUSE_BUTTON_RIGHT, false)
 	game.boating = false
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT).pressed.emit()
 	game.start_button.pressed.emit()
 	var crawler_start: Transform3D = game.excavator.transform
 	pedal(MOUSE_BUTTON_RIGHT, true)

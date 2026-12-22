@@ -29,7 +29,18 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
         shader.inputs['Roughness'].default_value = .65
         return mat
 
-    def obj_export(obj, export_materials=False):
+    def unwrap(obj):
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(island_margin=.004)
+        bpy.ops.object.mode_set(mode='OBJECT')
+
+    def obj_export(obj, export_materials=True):
+        if not obj.data.uv_layers:
+            unwrap(obj)
         bpy.ops.object.select_all(action='DESELECT')
         obj.select_set(True)
         bpy.ops.wm.obj_export(filepath=str(root/'characters'/(obj.name+'.obj')),
@@ -113,17 +124,17 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
         return
 
     # Horizontal sections through chin, mandible, cheeks, temples and crown.
-    rings = [(-.143,.016,.045,.056),(-.136,.045,.068,.036),(-.120,.065,.088,.018),
-             (-.096,.082,.102,.001),(-.072,.087,.106,.000),(-.050,.095,.113,.002),
-             (-.022,.101,.117,-.002),(.018,.105,.122,-.004),(.057,.104,.125,-.010),
-             (.094,.100,.121,-.011),(.120,.089,.111,-.013),(.141,.064,.084,-.015),
-             (.155,.031,.042,-.016),(.159,.002,.003,-.016)]
+    rings = [(-.127,.011,.021,.065),(-.123,.032,.044,.045),(-.114,.050,.064,.027),
+             (-.099,.070,.084,.013),(-.080,.082,.096,.006),(-.058,.092,.107,.002),
+             (-.032,.100,.115,-.001),(-.007,.104,.119,-.003),(.018,.105,.122,-.004),
+             (.057,.104,.125,-.010),(.094,.100,.121,-.011),(.120,.089,.111,-.013),
+             (.141,.064,.084,-.015),(.155,.031,.042,-.016),(.159,.002,.003,-.016)]
 
     if alma:
-        # Fuller cheeks and a shorter, softer jaw within the shared neck and hair fit.
-        rings = [(z + .007 * max(0, -z/.143)**2,
-                  w * (1 + .052 * exp(-((z+.045)/.035)**2)
-                         - .065 * exp(-((z+.105)/.022)**2)), d, c)
+        # Rounded cheek and chin over the same cap, spectacles and neck anchors.
+        rings = [(z + .005 * max(0, -z/.127)**2,
+                  w * (1 + .040 * exp(-((z+.045)/.035)**2)
+                         - .055 * exp(-((z+.101)/.027)**2)), d, c)
                  for z, w, d, c in rings]
 
     # Shape-preserving Hermite sections remove the visible horizontal corners
@@ -161,15 +172,16 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
     def displacement(x,z):
         def bump(cx, cz, wx, wz):
             return exp(-((abs(x)-cx)/wx)**2 - ((z-cz)/wz)**2)
-        # Recess the sockets and lower cheek plane while keeping the brow,
-        # cheekbone and chin as separate volumes under grazing light.
-        return (.014*bump(.061,-.018,.024,.024) - .014*bump(.043,.014,.025,.014)
-                -.004*bump(.067,-.062,.019,.018) + .008*bump(.043,.035,.030,.011)
-                +.022*bump(0,.006,.012,.043)
-                +(.023 if alma else .028)*bump(0,-.027,.017,.014) + .015*bump(.015,-.032,.009,.008)
-                +.003*bump(.006,-.049,.0038,.009) - .002*bump(0,-.051,.003,.008)
-                -.004*bump(0,-.085,.024,.005) + .008*bump(0,-.065,.036,.019)
-                +.009*bump(0,-.111,.031,.014))
+        # Soft cheek pads taper into the muzzle. Blend the tip into two
+        # alar wings, with a depression behind each wing and below the lip.
+        return (.012*bump(.056,-.023,.033,.031) - .007*bump(.042,.013,.024,.016)
+                + .005*bump(.044,.036,.032,.015) + .002*bump(.047,-.001,.023,.009)
+                + .013*bump(0,.002,.014,.042)
+                + (.017 if alma else .020)*bump(0,-.021,.016,.014)
+                + .010*bump(.015,-.026,.009,.009) - .0025*bump(.022,-.032,.007,.008)
+                + .002*bump(.006,-.043,.005,.009) - .0015*bump(0,-.043,.004,.008)
+                + .007*bump(0,-.056,.045,.025) - .002*bump(0,-.074,.022,.008)
+                + .005*bump(0,-.096,.037,.021) - .002*bump(.031,-.052,.008,.009))
 
     def surface(x,z):
         w,d,c = section(z)
@@ -184,7 +196,18 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
                 a=j*cols+i
                 b=j*cols+(i+1)%cols
                 faces.append((a,b,b+cols,a+cols))
-        faces += [tuple(reversed(range(cols))),tuple(range(rows*cols,(rows+1)*cols))]
+        # A nonplanar hair hem needs an inward fan. An n-gon triangulates
+        # across the face and folds through the outer hair at the temples.
+        for ring in (0,rows):
+            center = len(verts)
+            edge = verts[ring*cols:(ring+1)*cols]
+            mid = tuple(sum(p[j] for p in edge)/cols for j in range(3))
+            if name == 'Bob' and ring == 0:
+                mid = (0,-.012,.041)
+            verts.append(mid)
+            for i in range(cols):
+                a, b = ring*cols+i, ring*cols+(i+1)%cols
+                faces.append((center,a,b) if ring else (center,b,a))
         return mesh(name,verts,faces)
 
     def face_point(t,a):
@@ -196,6 +219,7 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
     head = None
     if not hair_only:
         head = shell('AlmaFace' if alma else 'Face', 80, 96, face_point)
+        head.data.materials.append(material('Portrait skin',(.55,.32,.20)))
         obj_export(head)
 
     def hair_point(t,a, long_cut=False):
@@ -209,8 +233,14 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
             hairline += (.019 * ear_arch - .010 * nape**2
                          + .005 * sin(7*a+.7) * front + .002 * sin(17*a)
                          + .003 * nape * sin(11*a))
+        # Cut around the ears and leave clearance for Alma's temples.
+        if long_cut:
+            hairline += .027*front**1.8 + .016*exp(-((front-.69)/.20)**2)
+        else:
+            hairline += (.009*sin(3*a+.9) + .004*sin(13*a))*front
+            hairline += .039*exp(-((sin(a)+.045)/.30)**2)
         z=hairline+(.159-hairline)*t
-        fall=(1-t)**2*(1-front**1.5) if long_cut else 0
+        fall=(1-t)**2*(1-front**.72) if long_cut else 0
         w,d,c=section(z)
         # Sweep locks around the side part and vary their width towards the crown.
         flow = a + .21*sin(pi*t) + .08*t*cos(a) + .022*sin(4*a)
@@ -221,6 +251,7 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
         strand += (.010*exp(-((cos(sweep)+.46)/.34)**2)
                    + .004*exp(-((cos(sweep)-.42)/.26)**2))*front*sin(pi*t)**2
         strand += .007*(1-t)*max(0, -part)
+        strand += (.0035*cos(17*sweep+t) + .002*cos(9*flow))*front*(1-t)**2
         if not long_cut:
             # Close-set at the scalp along the temples and nape, wider swept
             # locks near the part. Keep the existing maximum crown height.
@@ -229,7 +260,11 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
             strand += .0028 * sin(19*(a + .36*t + .08*sin(a)) + 3*t) * sin(pi*t)**2
             strand += .0035 * exp(-((cos(a)+.32)/.37)**2) * front * sin(pi*t)**2
             strand = max(strand, .0055 + .002 * (1-front) * sin(pi*t)**2)
-        return ((w+strand+.009*fall)*cos(a)-.003*t,c+(d+strand+.008*fall)*sin(a),z+.010*t-.094*fall)
+        depth = c+(d+strand+.008*fall)*sin(a)
+        height = z+.010*t-.094*fall
+        # Gather longer locks behind the helix, clearing the spectacle temples.
+        tuck = .018*exp(-((depth+.010)/.026)**4 - ((height+.006)/.044)**4) if long_cut else 0
+        return ((w+strand+.009*fall-tuck)*cos(a)-.003*t,depth,height)
     hair = bob = None
     if not alma:
         rows, columns = 23, 96
@@ -270,11 +305,42 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
         if hair_only:
             return
         bob=shell('Bob',23,120,lambda t,a: hair_point(t,a,True))
+        bob.data.materials.append(material('Chestnut',(.075,.043,.027)))
         obj_export(bob)
 
-    sclera=material('Warm ivory',(.47,.43,.38))
-    iris=material('Hazel',(.105,.085,.046))
-    pupil=material('Pupil',(.015,.012,.011))
+    # One curved surface and one painted iris replace the stacked patches.
+    sclera = material('Hazel eyes', (1,1,1))
+    canvas = bpy.data.images.new('HazelIris', width=256, height=128)
+    pixels = []
+    for row in range(128):
+        for col in range(256):
+            x = ((col+.5)/256-.5)*.043
+            y = ((row+.5)/128-.5)*.0215
+            r = sqrt(x*x+y*y)
+            iris = (.104,.081,.039)
+            if r < .00435:
+                tone = (.009,.006,.005)
+            elif r < .0077:
+                ray = sin(61*x/max(r,.0001)+3*y/.0077)*.10+.9
+                ring = .35 if r>.00715 else ray*(1+.27*cos(2500*r))
+                tone = tuple(v*ring for v in iris)
+            else:
+                tone = (.53,.50,.455)
+            if (x+.0024)**2 + (y-.0029)**2 < .00158**2:
+                tone = (.97,.91,.79)
+            # Blender packs byte textures in sRGB for Godot's albedo sampler.
+            encoded = tuple(1.055*v**(1/2.4)-.055 for v in tone)
+            pixels.extend((*encoded,1))
+    canvas.pixels.foreach_set(pixels)
+    canvas.pack()
+    tree = sclera.node_tree
+    pigment = tree.nodes.new('ShaderNodeTexImage')
+    pigment.image = canvas
+    tree.links.new(pigment.outputs['Color'],tree.nodes.get('Principled BSDF').inputs['Base Color'])
+    pupil = bpy.data.materials.get('Pupil')
+    if not pupil:
+        pupil = sclera.copy()
+        pupil.name = 'Pupil'
     brow=material('Brows',(.074,.043,.030))
     lip=material('Lips',(.40,.155,.116))
     crease=material('Lip seam',(.155,.056,.046))
@@ -292,7 +358,9 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
                 verts.append((x,surface(x,z)+lift+.0018*arch*sin(pi*v),z))
         faces=[(i*5+j,(i+1)*5+j,(i+1)*5+j+1,i*5+j+1) for i in range(n) for j in range(4)]
         if side==1: faces=[f[::-1] for f in faces]
-        return mesh(name,verts,faces,mat)
+        piece = mesh(name,verts,faces,mat)
+        unwrap(piece)
+        return piece
 
     lash = material("Lid rim", (.13, .075, .051))
     lower_lid = material("Alma lower lid" if alma else "Lower eyelid skin", (.32, .159, .122))
@@ -306,15 +374,15 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
             u = -1 + 2*ring/rings
             arch = max(.004, 1-u*u)**.72
             # The lower rim ends inside the corners so its caps clear the upper rim.
-            span = .016 if not upper else .018
+            span = .019 if not upper else .020
             x = side*(.042+span*u)
-            lower_edge = .00135 if not upper else 0
-            z = .013 + .0012*u + (.0059 if upper else -.00425)*arch - lower_edge
-            center_y = surface(x, z) + .0026*arch
+            lower_edge = .00065 if not upper else 0
+            z = .013 + .0012*u + (.0080 if upper else -.0059)*arch - lower_edge
+            center_y = surface(x, z) + .0013 + .0016*arch
             for edge in range(sides):
                 angle = tau*edge/sides
-                vertices.append((x, center_y + (.00032 + .00125*arch)*cos(angle),
-                                 z + (.00021 + (.00122 if upper else .00093)*arch)*sin(angle)))
+                vertices.append((x, center_y + (.00048 + .00140*arch)*cos(angle),
+                                 z + (.00021 + (.00150 if upper else .00096)*arch)*sin(angle)))
         for ring in range(rings):
             for edge in range(sides):
                 a = ring*sides + edge
@@ -340,36 +408,58 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
                 uv.data[loop].uv = (column*.5 + u, band*.5 + v)
         lids.append(rim)
 
+    def eye(side):
+        points, coords = [], []
+        for i in range(33):
+            u = i/16-1
+            arch = max(.004,1-u*u)**.72
+            for j in range(11):
+                x = side*(.042+.020*u)
+                z = .013+.0012*u+arch*(-.0055+.0133*j/10)
+                height = (z-.0145-.0012*u)/.009
+                depth = .00125+.004*max(0,1-u*u-height*height)
+                points.append((x,surface(x,z)+depth,z))
+                coords.append((.5+.020*u/.043,.5+(z-.014)/.0215))
+        faces = [(i*11+j,i*11+j+1,i*11+j+12,i*11+j+11) for i in range(32) for j in range(10)]
+        lens = mesh('Eye',points,faces if side==1 else [f[::-1] for f in faces],sclera)
+        # Keep the actual pupil patch addressable for vehicle sightline
+        # measurement without a second layer over the eye.
+        lens.data.materials.append(pupil)
+        for face in lens.data.polygons:
+            x, _, z = face.center
+            if (abs(x)-.042)**2 + (z-.014)**2 < .00435**2:
+                face.material_index = 1
+        uv = lens.data.uv_layers.new(name='UVMap')
+        for index, loop in enumerate(lens.data.loops):
+            uv.data[index].uv = coords[loop.vertex_index]
+
     for s in (-1, 1):
         eyelid(s, True)
         eyelid(s, False)
 
-        patch('Eye',s,(.042,.013),.018,.0056,.0040,.0018,sclera,.0012)
-        patch('Iris',s,(.042,.0136),.0071,.0044,.0039,.0042,iris)
-        patch('Pupil',s,(.042,.0138),.0025,.0031,.0029,.0064,pupil)
-        patch('Catchlight',s,(.0405,.016),.0010,.001,.001,.0083,sclera)
+        eye(s)
         if alma:
-            patch('Eyebrow',s,(.045,.038),.023,.0038,.0026,.0027,brow,-.003)
+            patch('Eyebrow',s,(.045,.037),.024,.0036,.0025,.0017,brow,-.002,curve=.0025,taper=.24)
         else:
-            patch('Eyebrow',s,(.045,.036),.023,.0035,.0022,.0027,brow,
+            patch('Eyebrow',s,(.045,.034),.024,.0036,.0025,.0017,brow,
                   tilt=-.001,curve=.004,taper=.42)
-        patch('Nostril',s,(.011,-.035),.0035,.0013,.0014,.0014,crease,.0008)
+        patch('Nostril',s,(.011,-.030),.0042,.0014,.0017,.00145,crease,.0011)
     # Two peaks of the cupid's bow above a softly curved mouth opening.
     for upper in (False, True):
         verts = []
         for i in range(33):
             u = (i-16)/16
-            x = .026*u
+            x = .030*u
             arch = max(.004, 1-u*u)**.7
-            seam = -.0655 + .0017*u*u
-            height = (.0033 + .0029*exp(-((abs(u)-.25)/.18)**2)) if upper else -.0058
+            seam = -.0575 + .0052*u*u
+            height = (.0031 + .0024*exp(-((abs(u)-.25)/.18)**2)) if upper else -.0063
             for j in range(5):
                 t = j/4
                 z = seam + (.0007 if upper else -.0007) * arch + height*arch*t
                 verts.append((x, surface(x,z) + arch*(.0024+.0026*sin(pi*t)), z))
         quads = [(i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j) for i in range(32) for j in range(4)]
-        mesh('Upper lip' if upper else 'Lower lip', verts, quads if upper else [q[::-1] for q in quads], lip)
-    patch('Mouth',1,(0,-.0655),.025,.0006,.00065,.0026,crease)
+        unwrap(mesh('Upper lip' if upper else 'Lower lip', verts, quads if upper else [q[::-1] for q in quads], lip))
+    patch('Mouth',1,(0,-.0523),.030,.00064,.00072,.0026,crease,curve=-.0052)
     if alma:
         from mathutils import Vector
         acetate = material("Dark plum acetate", (.064,.029,.035))
@@ -392,7 +482,9 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
                 for k in range(8):
                     j = (i+1)%len(path)
                     faces.append((i*8+k,i*8+(k+1)%8,j*8+(k+1)%8,j*8+k))
-            return mesh(name,verts,faces,acetate)
+            tube = mesh(name,verts,faces,acetate)
+            unwrap(tube)
+            return tube
 
         front_y = surface(0,.025)+.012
         for side in (-1,1):
@@ -654,6 +746,7 @@ def build_portrait(root, alma=False, *, hair_only=False, trim_only=False, trim_o
     bpy.context.view_layer.objects.active = next(obj for obj in portrait.objects if obj.select_get())
     bpy.ops.object.join()
     bpy.context.object.name = 'Facial features'
+
     if alma:
         crown.select_set(True)
         braids.select_set(True)

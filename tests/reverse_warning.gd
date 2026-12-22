@@ -11,13 +11,13 @@ func verify() -> void:
 	game.set_process(false)
 	var vehicles: Array[int] = []
 	vehicles.assign(game.REVERSE_WARNING_VEHICLES)
-	vehicles.append(game.VEHICLE_NAMES_ALL.size()) # Tracked excavator.
+	vehicles.append(game.LEGACY_ROAD_COUNT) # Tracked excavator.
 	for index: int in vehicles:
 		print("Testing reverse ", index)
 		game.mode = "menu"
 		game.vehicle_selector.get_child(index).pressed.emit()
 		await game._start_game()
-		if index == game.VEHICLE_NAMES_ALL.size():
+		if index == game.LEGACY_ROAD_COUNT:
 			if not game.operating_excavator:
 				fail("Excavator was not selected")
 				return

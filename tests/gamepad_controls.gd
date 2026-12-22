@@ -71,7 +71,7 @@ func check_bulldozer(game) -> bool:
 
 func check_excavator(game) -> bool:
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT).pressed.emit()
 	set_button(JOY_BUTTON_LEFT_SHOULDER, true)
 	axis(JOY_AXIS_LEFT_X, .8)
 	axis(JOY_AXIS_RIGHT_X, .8)
@@ -177,7 +177,7 @@ func check_excavator(game) -> bool:
 func check_watercraft_and_tram(game) -> bool:
 	var half_trigger := lerpf(game.gamepad_trigger_deadzone, 1.0, .5)
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + 2).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + 2).pressed.emit()
 	game.start_button.pressed.emit()
 	if not game.boating:
 		return false
@@ -295,7 +295,7 @@ func check_watercraft_and_tram(game) -> bool:
 	if not is_zero_approx(game.launch_helm_angle) or not is_zero_approx(game.outboard.rotation.y):
 		return false
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + 1).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + 1).pressed.emit()
 	game.start_button.pressed.emit()
 	if game.tram_mode != 2:
 		return false

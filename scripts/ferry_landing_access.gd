@@ -140,7 +140,9 @@ func advance(game, delta: float) -> void:
 		if occupied: forced_closing[landing] = 0
 		var boarding_phase := fposmod(game._ferry_clock(), 29.0) < 4.4
 		var keep_open := docked == landing and (occupied or (boarding_phase and forced_closing[landing] == 0))
-		opening[landing] = move_toward(opening[landing], 1.0 if keep_open else 0.0, maxf(delta, 0.0) * GATE_RATE)
+		var next := move_toward(opening[landing], 1.0 if keep_open else 0.0, maxf(delta, 0.0) * GATE_RATE)
+		if docked != landing or not _gate_sweep_occupied(game, landing, next):
+			opening[landing] = next
 		if is_instance_valid(gates[landing]): gates[landing].rotation.y = SIGNS[landing] * PI * .5 * opening[landing]
 		# Support exists only once the opening is wide enough for a child capsule.
 		if docked == landing and opening[landing] >= .98:
@@ -148,6 +150,21 @@ func advance(game, delta: float) -> void:
 		else:
 			ramps[landing].hide()
 			ramp_planes[landing] = {}
+
+# The gate sweeps inward past the transfer zone. Pause it before the leaf
+# can push a passenger sideways into the saloon as the ferry arrives.
+func _gate_sweep_occupied(game, landing: int, next: float) -> bool:
+	var current := float(opening[landing])
+	if current == next or not is_instance_valid(game.walker) or not game.walker.visible:
+		return false
+	var local: Vector3 = game.ferry.to_local(game.walker.global_position)
+	if absf(local.y-.68) > .85: return false
+	var point := Vector2(local.x+.84, 6.06-local.z*SIGNS[landing])
+	var angle := clampf(point.angle(), minf(current,next)*PI*.5, maxf(current,next)*PI*.5)
+	var tip := Vector2.from_angle(angle)*1.612
+	var closest := Geometry2D.get_closest_point_to_segment(point, Vector2.ZERO, tip)
+	# Body radius .18, gate tube .026 and capsule collision margin .005.
+	return point.distance_squared_to(closest) < .216*.216
 
 func _update_ramp(game, landing: int) -> void:
 	var ship: Vector3 = game.ferry.to_global(Vector3(0, SHIP_RAMP_Y, SIGNS[landing] * SHIP_RAMP_Z))
@@ -206,7 +223,7 @@ func should_hold_departure(game, previous_trip: float, next_trip: float) -> bool
 	if absf(game.ferry.position.x - BOAT_X) > .10 or absf(game.ferry.position.z - LANDINGS[stop]) > .10: return false
 	var departure := floorf(previous_trip / 29.0) * 29.0 + 5.0
 	if previous_trip > departure or next_trip < departure: return false
-	if _occupies_transfer_zone(game, stop): return true
+	if _occupies_transfer_zone(game, stop) or _gate_sweep_occupied(game, stop, 0.0): return true
 	# A large simulation step can include closing before departure. Do not
 	# freeze an early dwell just because its gate is currently open.
 	var time_to_close := float(opening[stop]) / GATE_RATE

@@ -16,6 +16,7 @@ const RUNNING_HAND = preload("res://characters/RunningHand.obj")
 static var trousers: ArrayMesh
 static var sleeve_mesh: ArrayMesh
 
+var tread_run := 0.0
 var actor: Node3D
 var ground_height: Callable
 var phase := 0.0
@@ -33,6 +34,9 @@ var standing_legs := false
 var feet: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var hip_offsets: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var shoe_angles := PackedFloat32Array([0.0, 0.0])
+const Contact := preload("res://characters/stance_contact.gd")
+var contact: Contact
+var stance_width := PackedFloat32Array([0.0, 0.0])
 var elbows: Array[Skeleton3D] = []
 var wrist_angles := PackedFloat32Array([0.0, 0.0])
 var palms: Array[Node3D] = []
@@ -166,7 +170,7 @@ func _taper_trouser_cuff(arrays: Array, vertices: PackedVector3Array, joint_y: f
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 
 ## Set hands_will_be_fitted only when the caller immediately fits both hands.
-func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false) -> void:
+func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false, motion := Vector3.INF) -> void:
 	for part: Node3D in upright_bases:
 		part.basis = upright_bases[part]
 	upright_bases.clear()
@@ -185,8 +189,23 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	# Running covers more ground between contacts while each planted foot
 	# remains within leg reach. Stride is measured between same-foot landings.
 	var stride := clampf(0.64 + pose_pace * 0.41, 0.78, 1.57) + 1.55 * sprint
-	phase = fposmod(phase + absf(distance) / stride, 1.0)
-	weight = move_toward(weight, minf(1.0, pace / 0.55), delta * 7.0)
+	if tread_run > 0.0:
+		stride = 2.0 * tread_run
+		running = 0.0
+		sprint = 0.0
+	var track := motion.is_finite() and tuck <= 0 and crouch <= 0 and delta < .15
+	var turning := minf(1.0, absf(motion.y)/(2.5*delta)) if track else 0.0
+	var forward := minf(1.0, pace / .55)
+	var phase_step := maxf(absf(distance)/stride, turning * delta * 1.62)
+	phase = fposmod(phase + phase_step, 1.0)
+	weight = move_toward(weight, maxf(forward, .45 * turning), delta * 7.0)
+	if track and (weight > 0.0 or turning > 0.0):
+		if not contact:
+			contact = Contact.new()
+	else:
+		track = false
+		if contact:
+			contact.reset()
 	# Critical damping gives the centre of mass inertia when a new foot takes the load.
 	var target_shift := -sin(TAU * phase) * .037 * weight
 	var error := lateral_shift - target_shift
@@ -217,6 +236,14 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
 	var stance := lerpf(STANCE, .30, sprint)
 	var reach := stride * stance * 0.5 * weight
+	var lead := 0.0
+	var settle := 0.0
+	if track:
+		lead = clampf(motion.y * stance * .5 / maxf(.00001, phase_step), -.38, .38)
+		if turning > 0:
+			reach *= lerpf(1.0, forward, turning)
+		if forward == 0.0 and turning == 0.0:
+			settle = 1.0 - smoothstep(0.0, .50, weight)
 	var hip_y := SOLE_HEIGHT + THIGH + SHIN - 0.002
 	# Waiting NPCs can wave without solving the same flat-ground stance again.
 	# Always solve terrain contacts, residual weight shifts and transitions.
@@ -248,9 +275,20 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			shoe_angle = lerpf(-.36, .20, smoothstep(0.0, .78, swing)) * weight - .36 * heel_recovery
 		foot.x *= travel_direction
 		shoe_angle *= travel_direction
+		var axis := Basis.IDENTITY
+		var lateral := 0.0
+		if track:
+			var nominal := Vector3(hip_centres[i], 0, -foot.x-.025)
+			var planted := contact.solve(i, nominal, motion, cycle, stance, lead, settle)
+			axis = Basis(Vector3.UP, contact.yaw[i])
+			lateral = planted.x - hip_centres[i]
+			foot.x = -planted.z-.025
+			foot.y += contact.lift[i]
 		# Raise the ankle about the heel or forefoot while that end of the sole bears weight.
 		var sole_pivot := Vector3(0, -SOLE_HEIGHT, .075 if shoe_angle >= 0.0 else -.155)
-		var ankle_offset := sole_pivot - sole_pivot.rotated(Vector3.RIGHT, shoe_angle)
+		var ankle_offset := axis * (sole_pivot - sole_pivot.rotated(Vector3.RIGHT, shoe_angle))
+		lateral += ankle_offset.x
+		stance_width[i] = lateral
 		foot += Vector2(-ankle_offset.z, ankle_offset.y)
 		shoe_angles[i] = shoe_angle
 		if tuck > 0.0:
@@ -260,11 +298,12 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			# A shoe can straddle two treads. Check both ends of the pitched sole.
 			var elevation := -INF
 			for sole_z: float in [.075, -.155]:
-				var sole := Vector3(0, -SOLE_HEIGHT, sole_z).rotated(Vector3.RIGHT, shoe_angle)
-				var point := actor.to_global(Vector3(hip_centres[i], 0, -foot.x - .025 + sole.z))
+				var sole := axis * Vector3(0, -SOLE_HEIGHT, sole_z).rotated(Vector3.RIGHT, shoe_angle)
+				var point := actor.to_global(Vector3(hip_centres[i] + lateral + sole.x, 0, -foot.x - .025 + sole.z))
 				var ground := (float(ground_height.call(point.x, point.z)) - actor.global_position.y) / actor.scale.y
 				elevation = maxf(elevation, ground - (SOLE_HEIGHT + ankle_offset.y + sole.y))
-			foot.y += clampf(elevation, -0.22, 0.22)
+			var step_limit := .46/actor.scale.y if tread_run > 0 else .22
+			foot.y += clampf(elevation, -step_limit, step_limit)
 		var hip_rest := Vector3.RIGHT * hip_centres[i]
 		var offset := hip_rest.rotated(Vector3.UP, pelvis.rotation.y) - hip_rest
 		offset.x += lateral_shift
@@ -272,7 +311,7 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		# Solve from the rotating hip to the original ground-space ankle target.
 		foot.x += offset.z
 		feet[i] = foot
-		hip_y = minf(hip_y, SOLE_HEIGHT + foot.y + sqrt(maxf(0.0, (THIGH + SHIN) ** 2 - foot.x ** 2 - offset.x ** 2)) - 0.002)
+		hip_y = minf(hip_y, SOLE_HEIGHT + foot.y + sqrt(maxf(0.0, (THIGH + SHIN) ** 2 - foot.x ** 2 - (offset.x-lateral) ** 2)) - 0.002)
 	hip_y -= .46*crouch
 	# The shoulders counter the side-to-side shift as weight transfers.
 	var shoulder_roll := lateral_shift * lerpf(.85, 1.30, running)
@@ -305,8 +344,9 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		if not reuse_legs:
 			var foot := feet[i]
 			var down := hip_y - SOLE_HEIGHT - foot.y
-			var lateral_angle := atan2(-hip_offsets[i].x, down)
-			down = Vector2(down, hip_offsets[i].x).length()
+			var cross_step := stance_width[i]-hip_offsets[i].x
+			var lateral_angle := atan2(cross_step, down)
+			down = Vector2(down, cross_step).length()
 			var length := Vector2(down, foot.x).length()
 			var thigh_angle := atan2(foot.x, down) + acos(clampf((THIGH ** 2 + length ** 2 - SHIN ** 2) / (2.0 * THIGH * length), -1.0, 1.0))
 			var bend := acos(clampf((length ** 2 - THIGH ** 2 - SHIN ** 2) / (2.0 * THIGH * SHIN), -1.0, 1.0))
@@ -321,7 +361,10 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 			var inverse_leg := leg_basis.inverse()
 			var shoe_position := Vector3.DOWN * THIGH + shin.rotated(Vector3.RIGHT, -bend)
 			shoe_position += inverse_leg * (Vector3.FORWARD * 0.025)
-			var shoe_pose := Transform3D(inverse_leg * Basis(Vector3.RIGHT, shoe_angles[i]), shoe_position)
+			var sole_turn := Basis(Vector3.RIGHT, shoe_angles[i])
+			if track:
+				sole_turn = Basis(Vector3.UP, contact.yaw[i]) * sole_turn
+			var shoe_pose := Transform3D(inverse_leg * sole_turn, shoe_position)
 			if shoes[i].transform != shoe_pose: shoes[i].transform = shoe_pose
 			_align_cuff(i, bend)
 		# Swing through the stride independently of ankle corrections on stairs.
@@ -404,7 +447,65 @@ func _align_cuff(index: int, knee_bend: float) -> void:
 		knees[index].set_bone_pose_rotation(CUFF_BONE, cuff_rotation)
 
 
+## Bend the trunk about the hip and let the gaze remain closer to level.
+## A boarding tween can evaluate this from either end without accumulating roll.
+func hip_hinge(angle: float, side_roll := 0.0, seated := 0.0) -> void:
+	var hinge := Basis(Vector3.BACK, side_roll) * Basis(Vector3.RIGHT, angle)
+	var pivot := Vector3.UP * HIP_HEIGHT
+	for part: Node3D in upper_body:
+		var rest: Vector3 = upper_body[part]
+		part.position = pivot + hinge * (rest - pivot)
+		if part in arms:
+			part.position.x = lerpf(rest.x, signf(rest.x)*.22, seated)
+		elif part != pelvis:
+			if not upright_bases.has(part):
+				upright_bases[part] = part.basis
+			var turn := hinge if part == jacket else Basis.IDENTITY.slerp(hinge, .35)
+			part.basis = turn * upright_bases[part]
+
+## Use the same footwell targets for the moving leg and the parked driver.
+static func trike_foot(scale_y: float) -> Vector3:
+	var forward := .345 if scale_y > .72 else .294
+	return Vector3(.137/scale_y, HIP_HEIGHT - (.64-.251)/scale_y + SOLE_HEIGHT, -forward/scale_y)
+
+static func trike_angles(leg_x: float, foot: Vector3) -> Vector3:
+	var down := HIP_HEIGHT - foot.y
+	var side := foot.x - leg_x
+	var reach := foot.distance_to(Vector3(leg_x, HIP_HEIGHT, 0))
+	var thigh := atan2(-foot.z, Vector2(down, side).length()) + acos(clampf(
+		(THIGH*THIGH + reach*reach - SHIN*SHIN)/(2*THIGH*reach), -1, 1))
+	var knee := acos(clampf((reach*reach - THIGH*THIGH - SHIN*SHIN)/(2*THIGH*SHIN), -1, 1))
+	return Vector3(thigh, knee, atan2(side, down))
+
+func trike_step(i: int, step: float, riding_scale: float) -> void:
+	var hip := hip_centres[i]
+	var target := trike_foot(riding_scale)
+	target.x *= signf(hip)
+	var foot := Vector3(hip, HIP_HEIGHT-THIGH-SHIN+.002, -.025).lerp(target, step)
+	foot.y += .14*sin(PI*step)
+	var pose := trike_angles(hip, foot)
+	legs[i].position = Vector3(hip, HIP_HEIGHT, 0)
+	legs[i].basis = Basis(Vector3.BACK, pose.z) * Basis(Vector3.RIGHT, pose.x)
+	knees[i].set_bone_pose_rotation(1, Quaternion(Vector3.RIGHT, -pose.y))
+	knees[i].set_bone_pose_rotation(2, Quaternion(Vector3.RIGHT, -pose.y*.5))
+	shoes[i].position = Vector3.DOWN*THIGH + (Vector3.DOWN*SHIN).rotated(Vector3.RIGHT, -pose.y)
+	shoes[i].basis = legs[i].basis.inverse()
+	_align_cuff(i, pose.y)
+
+func trike_reach(i: int, target: Vector3, amount: float, grip_offset: Vector3) -> void:
+	var shoulder := arms[i] as Node3D
+	var palm := palms[i] as MeshInstance3D
+	palm.mesh = preload("res://characters/GrippingHand.obj") if amount > .75 else RELAXED_HAND
+	var start := shoulder.position + Vector3(signf(hip_centres[i])*.075, -.66, -.09)
+	var point := actor.to_global(start).lerp(target, amount)
+	reach_with_hand(i, point)
+	if amount > 0.0:
+		# Reach with the palm's actual bar contact instead of its origin.
+		for pass_index in 3:
+			reach_with_hand(i, point - palm.global_basis*grip_offset*amount)
+
 func sit() -> void:
+	hip_hinge(-.105)
 	standing_legs = false
 	for i in legs.size():
 		var bend := PI / 2.0

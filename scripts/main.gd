@@ -97,7 +97,7 @@ const CITY_INTERIOR := Rect2(-678, -92, 848, 196)
 const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
 const EmergencyRoofBar := preload("res://vehicles/emergency_roof_bar.gd")
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
-const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat", "Volva Flakväx 6×2", "Volva AX40", "Harly Dundersson"]
+const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat", "Volva Flakväx 6×2", "Volva AX40", "Harly Dundersson", "Fait Pinna", "Renaud Tindra", "Toya Ylva", "Voksmark Glimt", "Pejo 38 Tour", "Skova Otta", "Volva Säl", "Nissla Juni", "Dassa Dunge", "Citron Brygga", "Golf cart"]
 # Stable fleet IDs not otherwise named in gameplay code.
 const FLEET_AMBULANCE := 0
 const FLEET_POLICE_CAR := 1
@@ -109,14 +109,14 @@ const FLEET_RIGID_ROAD_CARS := [SCHOOL_CAR, TAXI, SPORT_SEDAN, CLASSIC_ESTATE,
 	A_TRACTOR, CLASSIC_CRUISER, DAM_PICKUP, QUATTRO, MULTUM, VOVLO_434,
 	FAMILY_ESTATE, GULLWING, FOORD_T, AVENTARO, TURBO_86, WILLIS_JIP,
 	CONTINENTALE, MATREX, HUNTSMAN, CHEVRAY_G20, SYBERTRAK,
-	PORSJE_917, MAYBAR, DOCTOR_CAR, SANDCAT]
+	PORSJE_917, MAYBAR, DOCTOR_CAR, SANDCAT] + BENCH_AND_CAR_DRIVERS
 const FLEET_RESERVED_PURPOSE := [FLEET_AMBULANCE, FLEET_POLICE_CAR,
 	FLEET_FIRE_ENGINE, TAXI, XC60_POLICE, DOCTOR_CAR]
-const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62, 5.598, 1.665]
+const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62, 5.598, 1.665, 2.52, 2.58, 2.674, 2.78, 2.976, 2.916, 3.128, 2.824, 2.874, 3.048, 1.77]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
 const CLASSIC_FASTBACK := 8
-const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://vehicles/heavy_recovery.glb", "res://vehicles/porsje_917.glb", "res://vehicles/merseda_maybar.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/hooklift_truck.glb", "res://vehicles/police_motorcycle.glb", "res://vehicles/doctor_suv.glb", "res://vehicles/sandcat.tscn", "res://environment/container_truck_model.gd", "res://vehicles/articulated_dumper.glb", "res://vehicles/harly.glb"]
+const VEHICLE_SCENES_ALL := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb", "res://vehicles/luxury_suv.glb", "res://vehicles/taxi.glb", "res://vehicles/bargare.glb", "res://vehicles/sport_sedan.glb", "res://vehicles/classic_estate.glb", "res://vehicles/classic_fastback.glb", "res://vehicles/electric_sedan.glb", "res://vehicles/city_bus.glb", "res://vehicles/snowmobile.glb", "res://vehicles/police_suv.glb", "res://vehicles/track_coupe.glb", "res://vehicles/ice_cream_van.tscn", "res://vehicles/compact_convertible.glb", "res://vehicles/classic_moped.glb", "res://vehicles/monster_truck.glb", "res://vehicles/a_traktor.glb", "res://vehicles/raggarbil.glb", "res://vehicles/wheel_loader.glb", "res://vehicles/farm_tractor.glb", "res://vehicles/food_truck_road.glb", "res://vehicles/ride_on_mower.glb", "res://vehicles/refuse_truck.glb", "res://vehicles/shopping_trike.glb", "res://vehicles/dam_pickup.glb", "res://vehicles/rally_coupe.glb", "res://vehicles/multum.glb", "res://vehicles/vovlo_434.glb", "res://vehicles/family_estate.glb", "res://vehicles/tipper.glb", "res://vehicles/bulldozer.glb", "res://vehicles/gullwing.glb", "res://vehicles/asphalt_paver.glb", "res://vehicles/concrete_mixer.gd", "res://vehicles/ladder_truck.glb", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://environment/work_vehicle_yard.gd", "res://scripts/street_sweeper.gd", "res://vehicles/foord_t.glb", "res://vehicles/aventaro.glb", "res://vehicles/porsje_911_turbo86.glb", "res://vehicles/willis_jip.glb", "res://vehicles/bentli_continentale.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/viarello_huntsman.glb", "res://vehicles/peterbild_379.glb", "res://vehicles/adrio_matrex.glb", "res://vehicles/chevray_g20.glb", "res://vehicles/teslo_sybertrak.glb", "res://vehicles/heavy_recovery.glb", "res://vehicles/porsje_917.glb", "res://vehicles/merseda_maybar.glb", "res://environment/work_vehicle_yard.gd", "res://vehicles/hooklift_truck.glb", "res://vehicles/police_motorcycle.glb", "res://vehicles/doctor_suv.glb", "res://vehicles/sandcat.tscn", "res://environment/container_truck_model.gd", "res://vehicles/articulated_dumper.glb", "res://vehicles/harly.glb", "res://vehicles/fait_pinna.glb", "res://vehicles/renaud_tindra.glb", "res://vehicles/toya_ylva.glb", "res://vehicles/voksmark_glimt.glb", "res://vehicles/pejo_tour.glb", "res://vehicles/skova_otta.glb", "res://vehicles/volva_sal.glb", "res://vehicles/nissla_juni.glb", "res://vehicles/dassa_dunge.glb", "res://vehicles/citron_brygga.glb", "res://vehicles/golf_cart.glb"]
 const AMBULANCE_SIREN := "res://audio/siren_ambulance.wav"
 const POLICE_SIREN := "res://audio/siren_police.wav"
 const FIRE_SIREN := "res://audio/siren_fire.wav"
@@ -496,6 +496,12 @@ var bucket_profile := PackedVector2Array()
 const WorkplaceActivities := preload("res://scripts/workplace_activities.gd")
 var workplace_activities := WorkplaceActivities.new()
 var selected_activity := ""
+# Keep legacy activity slots stable as more road cars and workplaces are appended.
+var everyday_seat := Vector3.ZERO
+const LEGACY_ROAD_COUNT := 66
+const EVERYDAY := [66,67,68,69,70,71,72,73,74,75]
+const GOLF_CART := 76
+const BENCH_AND_CAR_DRIVERS := EVERYDAY + [GOLF_CART]
 const EXTRA_GALLERY_NAMES := ["Volva HT-16 tracked excavator", "Tram", "Motorboat"]
 var start_in_excavator := false
 var crawler_speed := 0.0
@@ -800,6 +806,17 @@ const REPAINTABLE := {
 	"multum": ["Lagoon teal enamel"],
 	"vovlo_434": ["Burnt orange enamel"],
 	"family_estate": ["Glacier white enamel"],
+	"fait_pinna": ["Everyday enamel"],
+	"renaud_tindra": ["Everyday enamel"],
+	"toya_ylva": ["Everyday enamel"],
+	"voksmark_glimt": ["Everyday enamel"],
+	"pejo_tour": ["Everyday enamel"],
+	"skova_otta": ["Everyday enamel"],
+	"volva_sal": ["Everyday enamel"],
+	"nissla_juni": ["Everyday enamel"],
+	"dassa_dunge": ["Everyday enamel"],
+	"citron_brygga": ["Everyday enamel"],
+	"golf_cart": ["Cart enamel"],
 	"gullwing": ["Liquid silver enamel"],
 	"aventaro": ["Copper orange clear-coated paint"],
 	"porsje_911_turbo86": ["Body enamel"],
@@ -894,9 +911,9 @@ var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := {
 	"Emergency vehicles": ["Foord Sandcat", "Ambulance", "Police car", "Volva HT-6 police SUV", "Police motorcycle", "Fire engine", "Ladder truck", "Emergency doctor"],
 	"Work vehicles": ["Volva Bargo 840 heavy recovery", "Farm tractor", "Garbage truck", "Recovery truck", "Volva L91 wheel loader", "Volva HT-16 tracked excavator", "Ride-on mower", "Ice cream van", "Food truck", "DAM pickup", "Tipper truck", "Volva AX40", "Bulldozer", "Asphalt paver", "Concrete mixer", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Peterbild 379", "Bucket truck", "Volva Flakväx 460", "Volva Flakväx 6×2"],
-	"Cars": ["Porsje 917", "Merseda Maybar S 680", "BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak"],
+	"Cars": ["Porsje 917", "Merseda Maybar S 680", "BWM Y5 N70i", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "Porsje GT5RS", "Mino Kuper S", "Classic cruiser", "A-tractor", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Merseda SLS", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Teslo Sybertrak", "Fait Pinna", "Renaud Tindra", "Toya Ylva", "Voksmark Glimt", "Pejo 38 Tour", "Skova Otta", "Volva Säl", "Nissla Juni", "Dassa Dunge", "Citron Brygga"],
 	"Passenger transport": ["City bus", "Tram", "Taxi"],
-	"Leisure vehicles": ["Harly Dundersson", "Monster truck", "Pusch Dakotta", "Snowmobile", "Norrsjö Shoppa", "Motorboat", "Chevray G-20 Midnight Canyon", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Adrio Matrex with Airstrim Globetour"]
+	"Leisure vehicles": ["Harly Dundersson", "Golf cart", "Monster truck", "Pusch Dakotta", "Snowmobile", "Norrsjö Shoppa", "Motorboat", "Chevray G-20 Midnight Canyon", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Adrio Matrex with Airstrim Globetour"]
 }
 var category_tabs := HBoxContainer.new()
 var favorites := PackedStringArray()
@@ -2012,7 +2029,7 @@ func _set_vehicle_and_activity_for_dlss_lab(lab_config: Dictionary) -> void:
 	if selected_vehicle != vehicle_index:
 		vehicle_index = selected_vehicle
 		_load_vehicle_model()
-	_mark_selected_vehicle(vehicle_index)
+	_mark_selected_vehicle(_road_card(vehicle_index))
 	free_drive = true
 	_start_game()
 
@@ -2313,11 +2330,14 @@ func _process(delta: float) -> void:
 			if tram_mode == 1: tram_passenger.advance(delta)
 			elif ferry_passenger:
 				var before_local: Vector3 = ferry_walk.local_position
+				var previous_heading: float = ferry_walk.local_heading
 				ferry_walk.advance(self, delta)
 				if ferry_walk.active:
 					var relative_step: Vector3 = ferry_walk.local_position - before_local
 					var forward_basis := Basis(Vector3.UP, ferry_walk.local_heading)
-					_animate_steps(walker, -relative_step.dot(forward_basis.z), delta)
+					var motion := forward_basis.inverse() * relative_step / walker.scale.y
+					motion.y = angle_difference(previous_heading, ferry_walk.local_heading)
+					_animate_steps(walker, -relative_step.dot(forward_basis.z), delta, false, 0, true, motion)
 					walking_velocity = ferry_walk.world_velocity(self)
 					walk_basis = walker.global_basis.orthonormalized()
 					listener.global_basis = walk_basis
@@ -3586,6 +3606,8 @@ func _road_top_speed() -> float:
 		return 4.5
 	if vehicle_index == BULLDOZER:
 		return 2.5 if gentle_driving else 3.6
+	if vehicle_index == GOLF_CART:
+		return 3.6 if gentle_driving else 5.5
 	if vehicle_index == MOWER:
 		return 2.7 if gentle_driving else 4.0
 	if vehicle_index == A_TRACTOR:
@@ -3828,6 +3850,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		acceleration = minf(engine_pull,maxf(2.0,traction))
 	if gentle_driving:
 		acceleration = 6.0 if is_zero_approx(throttle) else minf(acceleration, 2.8)
+	if vehicle_index == GOLF_CART:
+		acceleration = 1.75 if gentle_driving else 2.15
 	if vehicle_index == MOWER:
 		acceleration = 2.0
 	if vehicle_index in [PUCH_DAKOTA, SHOPPER]:
@@ -4159,6 +4183,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		_set_rear_lights(player_brake_lens, brake_held or assisted_braking or waiting_for_signal)
 	if vehicle_index == A_TRACTOR:
 		speed = minf(speed, A_TRACTOR_LIMIT)
+	elif vehicle_index == GOLF_CART:
+		speed = clampf(speed, -1.65, max_speed)
 	var step := travel_direction * absf(speed) * delta
 	# In vehicle space the sweep is straight along Z. A round trunk also
 	# clears the bumper corners when passing diagonally beside a tree.
@@ -4315,6 +4341,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		speed = clampf(speed, -3.0, terrain_limit)
 	if vehicle_index == A_TRACTOR:
 		speed = minf(speed, A_TRACTOR_LIMIT)
+	elif vehicle_index == GOLF_CART:
+		speed = clampf(speed, -1.65, max_speed)
 	if allow_red_lights and not responding and signal_gap < INF:
 		var red_gap := street_signals.red_clearance(previous_pose.origin,travel_direction,leading_reach,true)
 		if red_gap >= 0 and (pos-previous_pose.origin).dot(travel_direction) > red_gap:
@@ -17311,8 +17339,13 @@ func _bent_trouser_leg(hip: Vector3, knee: Vector3, ankle: Vector3) -> ArrayMesh
 
 func _add_gripping_hands(figure: Node3D) -> void:
 	for arm in figure.get_meta("arms"):
+		# A former walking hand must not remain beside the fitted palm.
+		if arm.get_child_count() > 1:
+			arm.get_child(1).hide()
+		arm.get_child(0).mesh = preload("res://characters/UpperSleeve.obj")
 		var forearm := arm.get_child(0).duplicate() as MeshInstance3D
 		forearm.name = "Forearm"
+		forearm.mesh = preload("res://characters/CuffSleeve.obj")
 		forearm.scale = Vector3(.82,1,.82)
 		arm.add_child(forearm)
 		var hand := MeshInstance3D.new()
@@ -17416,6 +17449,7 @@ const DISTRICT_PARKING := [
 	[Vector2(-292,-65), [7, 8, 9]],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
+	[Vector2(-372,-65), BENCH_AND_CAR_DRIVERS],
 ]
 
 func _depot_bay(i: int) -> Vector2:
@@ -17888,7 +17922,7 @@ func _finalize_fleet_restore(saved: Array) -> bool:
 				break
 		if not placed:
 			pending_fleet_restore.append(entry.duplicate(true))
-			(vehicle_selector.get_child(entry.id) as Button).disabled = true
+			(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = true
 	return false
 
 func _retry_pending_fleet_restore(delta: float) -> void:
@@ -17909,7 +17943,7 @@ func _retry_pending_fleet_restore(delta: float) -> void:
 	var position: Vector3 = candidate.pose.origin
 	if player_position.distance_squared_to(position) >= 80.0 * 80.0 and _fleet_candidate_outside_camera(candidate) and _restore_fleet_parked([candidate]):
 		parked_cars[entry.id].show()
-		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 		return
 	pending_fleet_restore.append(entry)
 
@@ -18495,7 +18529,7 @@ func _build_depot() -> void:
 			corner.mesh = lip.mesh
 			corner.material_override = lip.material_override
 			corner.scale = Vector3(.050,.011,.020)
-			corner.position = Vector3(side*.024,.003,.003)
+			corner.position = Vector3(side*.029,.005,.006)
 			corner.rotation.z = side*.43
 			corner.rotation.y = -side*.24
 			smile.add_child(corner)
@@ -18621,6 +18655,8 @@ func _build_depot() -> void:
 		_build_driving_legs(road_driver, "Ladder Alma legs" if alma else "Ladder Axel legs",
 			Vector3(.18, .72, -.48), Vector3(.16, ankle_y, -.83))
 	_build_driving_legs(road_driver, "CarLegs",Vector3(.16,.77,-.35),Vector3(.15,.40,-.55))
+	_build_driving_legs(road_driver, "Golf cart legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.626))
+	_build_driving_legs(road_driver, "Everyday driver legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.56))
 	_build_driving_legs(road_driver, "Passaro driver legs", Vector3(.16,.77,-.35), Vector3(.15,.26,-.55))
 	_build_driving_legs(road_driver, "Taxi driver legs", Vector3(.16,.76,-.62), Vector3(.15,.31,-.77))
 	var boot_sole_offset := .045 - preload("res://characters/Trainer.obj").get_aabb().position.y
@@ -18663,9 +18699,11 @@ func _build_depot() -> void:
 		var refuse_ankle_y := (1.56 - refuse_origin) / scale_y + .045 - refuse_sole
 		_build_driving_legs(road_driver, "Alma refuse legs" if alma else "Axel refuse legs",
 			Vector3(.18,.69,-.36), Vector3(.16,refuse_ankle_y,-.47))
-		var shopper_origin_y := .64 - .77 * scale_y
-		var shopper_ankle := Vector3(.17, .243-shopper_origin_y, -.49) / scale_y + Vector3(0,.098,.05)
-		_build_driving_legs(road_driver, "AlmaShopperLegs" if alma else "AxelShopperLegs",Vector3(.22,.68,-.40),shopper_ankle)
+		var trike_foot := Gait.trike_foot(scale_y)
+		var hip_x := absf((road_driver.get_meta("legs")[0] as Node3D).position.x)
+		var angles := Gait.trike_angles(hip_x, trike_foot)
+		var knee := Vector3(hip_x, Gait.HIP_HEIGHT, 0) + Basis(Vector3.BACK, angles.z) * (Vector3.DOWN*Gait.THIGH).rotated(Vector3.RIGHT, angles.x)
+		_build_driving_legs(road_driver, "AlmaShopperLegs" if alma else "AxelShopperLegs", knee, trike_foot+Vector3(0,.045,.05))
 		var atv_origin_y := .96 - .77 * scale_y
 		var atv_ankle := Vector3(.38, .44-atv_origin_y, -.18) / scale_y + Vector3(0,.098,.05)
 		_build_driving_legs(road_driver, "AlmaAtvLegs" if alma else "AxelAtvLegs", Vector3(.37,.69,-.32), atv_ankle)
@@ -18749,6 +18787,8 @@ func _parked_bounds(i: int) -> AABB:
 	return parked_cars[i].transform * parked_local_bounds[i]
 
 func _parked_driver_door_z(index: int) -> float:
+	if index == GOLF_CART: return -.27
+	if index in EVERYDAY: return -.16
 	if index == DUMPER: return -1.5
 	if index == HEAVY_RECOVERY: return -3.3
 	if index == AIRSTRIM:
@@ -19469,7 +19509,11 @@ func _step_through_shopper(car: Node3D, landing: Vector3, entering: bool) -> voi
 	var side := signf(car.to_local(landing).x)
 	var standing_scale := .88 if play_as_alma else 1.0
 	var riding_scale := standing_scale*.78
-	var seat := car.to_global(Vector3(0,.64-.77*riding_scale,-.04))
+	var seat := car.to_global(Vector3(0,.64-Gait.HIP_HEIGHT*riding_scale,.18))
+	var grips: Array[Vector3] = []
+	for grip: MeshInstance3D in car.find_children("Handle grip*", "MeshInstance3D", true, false):
+		grips.append(grip.to_global(grip.get_aabb().get_center()))
+	grips.sort_custom(func(a: Vector3,b: Vector3): return car.to_local(a).x < car.to_local(b).x)
 	var start_yaw := walker.rotation.y if entering else car.rotation.y
 	_animate_steps(walker,0.0,.1)
 	var gait: Gait = walker.get_meta("gait")
@@ -19478,25 +19522,20 @@ func _step_through_shopper(car: Node3D, landing: Vector3, entering: bool) -> voi
 		walker.position = landing.lerp(seat,t) + Vector3.UP*.085*sin(PI*t)
 		walker.scale = Vector3.ONE*lerpf(standing_scale,riding_scale,settle)
 		walker.rotation.y = lerp_angle(start_yaw,car.rotation.y,t) + side*.85*sin(PI*t)
+		gait.hip_hinge(-.33*sin(PI*t), side*.12*sin(PI*t), settle)
 		for i in 2:
 			var leading := signf(gait.hip_centres[i]) == -side
 			var step := smoothstep(.03 if leading else .28,.78 if leading else .98,t)
-			var ankle_down := lerpf(Gait.THIGH+Gait.SHIN-.002,(.64-.243)/riding_scale-Gait.SOLE_HEIGHT,step)
-			var forward := step*(.49-.04)/riding_scale
-			ankle_down -= .10*sin(PI*step)
-			var reach := Vector2(forward,ankle_down).length()
-			var thigh := atan2(forward,ankle_down)+acos(clampf((Gait.THIGH**2+reach**2-Gait.SHIN**2)/(2*Gait.THIGH*reach),-1,1))
-			var bend := acos(clampf((reach**2-Gait.THIGH**2-Gait.SHIN**2)/(2*Gait.THIGH*Gait.SHIN),-1,1))
-			gait.legs[i].rotation = Vector3(thigh,0,0)
-			gait.knees[i].set_bone_pose_rotation(1,Quaternion(Vector3.RIGHT,-bend))
-			gait.knees[i].set_bone_pose_rotation(2,Quaternion(Vector3.RIGHT,-bend*.5))
-			gait.shoes[i].position = Vector3.DOWN*Gait.THIGH + (Vector3.DOWN*Gait.SHIN).rotated(Vector3.RIGHT,-bend)
-			gait.shoes[i].basis = gait.legs[i].basis.inverse()
+			gait.trike_step(i, step, riding_scale)
+			if grips.size() == 2:
+				gait.trike_reach(i, grips[i], smoothstep(.24 if leading else .4, .94, t), PALM_GRIP)
 	pose.call(0.0 if entering else 1.0)
 	var motion := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	motion.tween_method(pose,0.0 if entering else 1.0,1.0 if entering else 0.0,.85)
 	await motion.finished
 	walker.scale = Vector3.ONE*standing_scale
+	for palm: MeshInstance3D in gait.palms:
+		palm.mesh = Gait.RELAXED_HAND
 	if not entering: _animate_steps(walker,0.0,.1)
 
 func _change_seat() -> void:
@@ -19672,7 +19711,8 @@ func _change_seat() -> void:
 		return
 	if walker.visible and stop >= 0 and _near_ferry_landing() == stop:
 		if ferry_access.opening[stop] < .98: return
-		if not ferry_walk.begin(self, Vector3(0, .68, ferry_access.SIGNS[stop] * 5.2)): return
+		# Leave a button-boarded rider beyond the moving gate's inward arc.
+		if not ferry_walk.begin(self, Vector3(0, .68, ferry_access.SIGNS[stop] * 4.12)): return
 		ferry_walk.local_heading = PI if stop == 0 else 0.0
 		ferry_passenger = true
 		_play_deck_step(.82)
@@ -19754,7 +19794,7 @@ func _change_seat() -> void:
 		_change_mission_vehicle(next)
 		sound_on = parked_sound_settings[next]
 		lights_on = parked_light_settings[next]
-		_mark_selected_vehicle(next)
+		_mark_selected_vehicle(_road_card(next))
 		ambulance.transform = parked_cars[next].transform
 		parked_cars[next].visible = false
 		ambulance.visible = true
@@ -19927,7 +19967,8 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if scooter.visible:
 		scooter.ride(self,-clampf(keys.y,-1,1),clampf(keys.x,-1,1),delta)
 		return
-	walker.rotate_y(-clampf(keys.x,-1,1)*2.5*delta)
+	var turn := -clampf(keys.x,-1,1)*2.5*delta
+	walker.rotate_y(turn)
 	walk_basis = Basis(Vector3.UP,walker.rotation.y)
 	var running := (Input.is_key_pressed(KEY_CTRL if ctrl_run else KEY_SHIFT) or Input.is_action_pressed("pad_left_shoulder")) and not winded and keys.y < 0
 	var desired := walk_basis.z * clampf(keys.y,-1,1) * (Gait.RUN_SPEED if running else Gait.WALK_SPEED)
@@ -19993,7 +20034,8 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	listener.global_basis = walk_basis
 	# Turning or sliding along a wall can spend part of the travel sideways.
 	var signed_distance := -travel.dot(walk_basis.z)
-	_animate_steps(walker, 0.0 if landed else signed_distance, delta)
+	var foot_motion := Vector3(travel.dot(walk_basis.x)/walker.scale.y, turn, -signed_distance/walker.scale.y)
+	_animate_steps(walker, 0.0 if landed else signed_distance, delta, false, 0, true, foot_motion)
 	if landed:
 		var gait = walker.get_meta("gait")
 		var landed_in_snow := false
@@ -20199,7 +20241,7 @@ func _build_ambulance() -> void:
 func _build_traffic() -> void:
 	_spawn_traffic("res://vehicles/a_traktor.glb", 51, 2.35, 1, 3.2, 1)
 	# Two-way, steady traffic on both sides of the main street.
-	_spawn_traffic("res://vehicles/traffic_suv_blue.glb", -40.0, 2.35, 1.0, 6.4)
+	_spawn_traffic(VEHICLE_SCENES_ALL[EVERYDAY[0]], -40.0, 2.35, 1.0, 6.4, 1.0)
 	_spawn_traffic("res://environment/cyklist.glb", -24.0, 4.18, 1.0, 2.7, 0.72)
 	_spawn_traffic("res://environment/cyklist.glb", 26.0, -4.18, -1.0, 2.45, 0.72)
 	_spawn_traffic("res://vehicles/raggarbil.glb",68,2.35,1,4.75,.89)
@@ -20220,12 +20262,18 @@ func _build_traffic() -> void:
 	pose.fit_to(moped.get_child(0))
 	wardrobe.set_helmet(rider.get_node("Jacket/WeatherClothing"), true)
 	traffic_data.back().rider = rider
+	# Reuse paved loops in the opposite direction rather than stacking actors in one lane.
+	for i in 5:
+		var direction := 1.0 if i in [3,4] else -1.0
+		_spawn_traffic(VEHICLE_SCENES_ALL[EVERYDAY[1+i]], 0, 2.35*direction, direction, 5.2+.22*i, 1.0)
 	# Separate neighbourhood circuits share intersections and stay entirely on paved streets.
 	var blocks := [
-		Rect2(0,-48,102,48), Rect2(102,-48,60,48), Rect2(-55,0,55,35),
+		Rect2(0,-48,102,48), Rect2(-55,0,55,35), Rect2(-55,0,55,35),
 		Rect2(102,0,60,60), Rect2(-150,0,95,35), Rect2(-55,-48,55,48),
 		Rect2(-510,0,90,35), Rect2(-150,-48,95,48), Rect2(102,-82,60,34),
 		Rect2(0,0,48,35),
+		Rect2(0,-48,102,48), Rect2(-55,-48,55,48), Rect2(-55,0,55,35),
+		Rect2(102,0,60,60), Rect2(0,0,48,35),
 	]
 	for i in traffic_data.size():
 		var item: Dictionary = traffic_data[i]
@@ -20238,6 +20286,8 @@ func _build_traffic() -> void:
 		curve.set_meta("traffic_outside", item.direction > 0)
 		# Start the traffic ambulance on the far side of the block, away from the police frontage.
 		var phase := .75 if item.actor == ambulance_traffic else fmod(.28+i*.382,1.0)
+		# Stagger the tractor and patrol SUV approaching the north bridge junction.
+		if item.tractor: phase = .16
 		item.distance = curve.get_baked_length()*phase
 		if curve.has_meta("tram_carriageway"):
 			var former := _rect_traffic_circuit(block, lane, item.direction > 0)
@@ -20649,7 +20699,47 @@ const TRAFFIC_DRIVER_HEADS := {
 }
 var traffic_occupant_random := RandomNumberGenerator.new()
 
+const TRAFFIC_PALETTE := ["#ebe9dc", "#9aa9bd", "#af3035", "#307483", "#273346",
+	"#e3ab46", "#234a7c", "#809971", "#df663e", "#736371"]
+
+func _fit_everyday_traffic(model: Node3D, id: int) -> void:
+	var panel := model.find_child("Everyday enamel",true,false) as MeshInstance3D
+	var enamel := panel.get_active_material(0).duplicate() as StandardMaterial3D
+	enamel.albedo_color = Color(TRAFFIC_PALETTE[(EVERYDAY.find(id)+traffic_colour_offset)%TRAFFIC_PALETTE.size()])
+	panel.material_override = enamel
+	var lens := model.find_child("Headlight lens",true,false) as MeshInstance3D
+	var light := lens.get_active_material(0).duplicate() as StandardMaterial3D
+	light.emission_enabled = true
+	light.emission = Color("#fff1dc")
+	light.emission_energy_multiplier = 3.0*maxf(last_night,0)
+	lens.material_override = light
+	traffic_running_lenses.append(light)
+	var occupants := Node3D.new()
+	occupants.name = "TrafficOccupants"
+	model.add_child(occupants)
+	var person := _add_seated_occupant(occupants, VEHICLE_NAMES_ALL[id], Vector3.ZERO, true, false)
+	person.scale = Vector3.ONE
+	var seat := model.find_child("Operator seat",true,false) as Node3D
+	person.position = model.to_local(seat.global_position) - Vector3.UP*.66
+	_build_driving_legs(person, "Seated legs", Vector3(.149,.789,-.367), Vector3(.154,.352,-.56))
+	person.get_node("Seated legs").show()
+	_add_gripping_hands(person)
+	var arms: Array = person.get_meta("arms")
+	for i in 2:
+		var grip := model.find_child("Left grip" if i == 0 else "Right grip",true,false) as Node3D
+		arms[i].rotation = Vector3.ZERO
+		_fit_driver_arm(arms[i],grip.global_position)
+	for part: MeshInstance3D in occupants.find_children("*","MeshInstance3D",true,false):
+		part.visibility_range_end = 65.0
+		part.visibility_range_end_margin = 4.0
+
+var traffic_colour_offset := RandomNumberGenerator.new().randi_range(0, TRAFFIC_PALETTE.size()-1)
+
 func _add_traffic_occupants(model: Node3D, scene_path: String) -> void:
+	var road_id := VEHICLE_SCENES_ALL.find(scene_path)
+	if road_id in EVERYDAY:
+		_fit_everyday_traffic(model,road_id)
+		return
 	var vehicle := scene_path.get_file().get_basename()
 	var driver_head: Vector3 = TRAFFIC_DRIVER_HEADS.get(vehicle, Vector3(.44, 1.55, .12))
 	var head_anchors: Array[Vector3] = [driver_head]
@@ -21679,12 +21769,27 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	traffic_data.append({"pedals":pedals,"mass_kg": Mass.for_model(scene_path), "tractor":is_a_tractor, "horn":traffic_horn, "horn_wait":0.0, "queue_honk":false, "actor": actor, "model": model, "direction": direction, "cruise": speed_value, "wheels": _rig_wheels(model), "brake_lens": _brake_lens(model),
 		"speed": speed_value, "length": half_size.y,
 		"width": half_size.x, "turn_signals": turn_signals})
+	var road_id := VEHICLE_SCENES_ALL.find(scene_path)
+	if road_id in EVERYDAY:
+		var car := traffic_data.back() as Dictionary
+		car.front_axle = []
+		for wheel: Node3D in car.wheels:
+			if actor.to_local(wheel.global_position).z < 0:
+				car.front_axle.append(wheel.get_parent())
+		car.wheelbase = VEHICLE_WHEELBASES[road_id]
 	if not is_bicycle:
 		var origins: Array[Vector3] = [Vector3(-half_size.x*.65,.8,-half_size.y-.03),Vector3(half_size.x*.65,.8,-half_size.y-.03)]
 		var index := VEHICLE_SCENES_ALL.find(scene_path)
 		traffic_data.back()["complaint_beams"] = _add_emergency_high_beams(actor,model,index,origins)
 		traffic_data.back()["complaint_flash"] = HeadlightFlash.new()
 	return actor
+
+func _steer_traffic_car(item: Dictionary, old_heading: float, travel: float) -> void:
+	if not item.has("front_axle") or absf(travel) < .00001: return
+	var yaw := angle_difference(old_heading,item.actor.rotation.y)
+	var angle := clampf(atan(float(item.wheelbase)*yaw/travel),-.48,.48)
+	for joint: Node3D in item.front_axle:
+		joint.rotation.y = angle
 
 func _traffic_turn_intent(route: Curve3D, distance: float, direction: float, right: Vector3, preview: float) -> float:
 	var length := route.get_baked_length()
@@ -22587,7 +22692,9 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			_roll_wheels(item.wheels, travel, -actor.global_basis.z)
 		if item.get("pedals"): item.pedals.advance(travel)
 		item.distance = fposmod(float(item.distance)+travel,item.route.get_baked_length())
+		var old_heading := actor.rotation.y
 		_place_traffic(item)
+		_steer_traffic_car(item,old_heading,travel)
 		# Later drivers must see the vehicle's latest position in this update.
 		if junction_slot >= 0:
 			junction_obstacles[junction_slot] = _traffic_bounds(item)
@@ -23952,10 +24059,27 @@ func _advance_crossing(delta: float) -> void:
 	crossing_pedestrian.position.y = _foot_height(crossing_pedestrian.position.x, crossing_pedestrian.position.z)
 	_animate_steps(crossing_pedestrian, absf(step), delta)
 
-func _animate_steps(person: Node3D, distance: float, delta: float, pushing := false, phase := 0.0, apply_pose := true) -> void:
+func _walking_sole_height(x: float, z: float) -> float:
+	if not ferry_passenger or not ferry_walk.active:
+		return _foot_height(x, z)
+	# Shoe probes must use the same moving support as the body. Prefer the
+	# already validated deck height on level stretches and while at rest.
+	var local: Vector3 = ferry_walk.local_position
+	var floor := local.y
+	if ferry_walk.on_companionway() or absf(local.z) > 5.85 or ferry_walk.deck == "wheelhouse":
+		var target := ferry.to_local(Vector3(x, walker.global_position.y, z))
+		target.y = floor
+		# A lifted toe may be two risers ahead of the body. Probe
+		# the actual nosing even when it is outside one body step.
+		var tread: float = ferry_walk.surface(self, target, .46 if ferry_walk.on_companionway() else ferry_walk.STEP_HEIGHT)
+		if is_finite(tread):
+			floor = tread
+	return walker.global_position.y + ferry_walk.foot_offset + floor - local.y
+
+func _animate_steps(person: Node3D, distance: float, delta: float, pushing := false, phase := 0.0, apply_pose := true, foot_motion := Vector3.INF) -> void:
 	var gait: Gait = person.get_meta("gait") if person.has_meta("gait") else null
 	if gait == null:
-		gait = Gait.new(person, phase, _foot_height if person == walker else Callable())
+		gait = Gait.new(person, phase, _walking_sole_height if person == walker else Callable())
 		person.set_meta("gait", gait)
 		if person == walker:
 			_update_walker_cuffs(walker.get_node("Jacket").material_override)
@@ -23967,9 +24091,10 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 			carried_box = cake_box
 		elif mission_index in [1,2] and delivery_parcels.size() >= mission_index and walker.is_ancestor_of(delivery_parcels[mission_index-1]):
 			carried_box = delivery_parcels[mission_index-1]
+		gait.tread_run = ferry_walk.TREAD_RUN / person.scale.y if ferry_passenger and ferry_walk.active and ferry_walk.on_companionway() else 0.0
 	var left_stance := gait.phase < 0.5
 	var tuck := sin(PI * walk_jump_left / WALK_JUMP_TIME) if person == walker else 0.0
-	gait.advance(distance / person.scale.y if tuck <= 0 else 0.0, delta, pushing or carried_box != null, tuck, 0.0, apply_pose, pushing or carried_box != null)
+	gait.advance(distance / person.scale.y if tuck <= 0 else 0.0, delta, pushing or carried_box != null, tuck, 0.0, apply_pose, pushing or carried_box != null, foot_motion)
 	if pushing:
 		var right_grip: Vector3 = person.get_meta("aid_right_grip")
 		for i in 2:
@@ -24115,28 +24240,7 @@ func _stamp_snow_step(shoe: Node3D, left: bool) -> void:
 
 const AvatarDetails = preload("res://characters/avatar_details.gd")
 
-var walker_ear_mesh: ArrayMesh
-var walker_neck_mesh: ArrayMesh
-var walker_hip_mesh: ArrayMesh
-
-func _build_walker_primitive_meshes() -> void:
-	var ear := SphereMesh.new()
-	ear.radius = .17
-	ear.height = .34
-	walker_ear_mesh = _walker_primitive_with_lods(ear)
-	var neck := CylinderMesh.new()
-	neck.top_radius = .049
-	neck.bottom_radius = .065
-	neck.height = .113
-	walker_neck_mesh = _walker_primitive_with_lods(neck)
-	var hips := SphereMesh.new()
-	walker_hip_mesh = _walker_primitive_with_lods(hips)
-
-func _walker_primitive_with_lods(source: PrimitiveMesh) -> ArrayMesh:
-	var imported := ImporterMesh.new()
-	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, source.get_mesh_arrays())
-	imported.generate_lods(60.0, 0.0, [])
-	return imported.get_mesh()
+var smile_corner_mesh: SphereMesh
 
 func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color) -> void:
 	var person := Node3D.new()
@@ -24210,39 +24314,40 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	hair.scale = face_scale
 	hair.material_override = _material(hair_colours[variant], .85)
 	person.add_child(hair)
-	if walker_ear_mesh == null:
-		_build_walker_primitive_meshes()
+	if smile_corner_mesh == null:
+		smile_corner_mesh = SphereMesh.new()
+		smile_corner_mesh.radius = .17
+		smile_corner_mesh.height = .34
+		smile_corner_mesh.radial_segments = 12
+		smile_corner_mesh.rings = 6
 	var detail_bias := 1.0 if is_avatar else .5
 	for side in [-1, 1]:
 		var ear := MeshInstance3D.new()
-		ear.mesh = walker_ear_mesh
+		ear.mesh = preload("res://characters/Pinna.obj")
 		ear.lod_bias = detail_bias
-		ear.scale = Vector3(.076, .165, .099) * face_scale
-		ear.rotation.x = -.15
+		ear.scale = Vector3(side, 1, 1) * face_scale
+		ear.rotation.x = -.05
 		ear.position = head_origin + Vector3(side * .103, -.007, .010) * face_scale
 		ear.material_override = skin
 		person.add_child(ear)
-		if is_avatar:
-			AvatarDetails.add_ear_details(ear, side, complexion[variant])
 	var neck := MeshInstance3D.new()
-	neck.mesh = walker_neck_mesh
+	neck.mesh = preload("res://characters/Neck.obj")
 	neck.lod_bias = detail_bias
 	neck.position = head_origin + Vector3(0, -.146, .014) * face_scale
 	neck.material_override = skin
 	person.add_child(neck)
 	# The portrait includes neutral lips. This anchor locates the animated smile.
 	var lip := MeshInstance3D.new()
-	lip.mesh = walker_ear_mesh
-	lip.position = head_origin + Vector3(0, -.065, -.115) * face_scale
+	lip.mesh = smile_corner_mesh
+	lip.position = head_origin + Vector3(0, -.0575, -.118) * face_scale
 	lip.material_override = _material(Color("#995f51"))
 	lip.hide()
 	person.add_child(lip)
 	person.set_meta("lip", lip)
 	var hips := MeshInstance3D.new()
 	hips.name = "TrouserSeat"
-	hips.mesh = walker_hip_mesh
+	hips.mesh = preload("res://characters/Pelvis.obj")
 	hips.lod_bias = detail_bias
-	hips.scale = Vector3(.355,.244,.232)
 	hips.position = Vector3(0,.762,.009)
 	hips.material_override = _material(trousers,.94, false, "denim_fabric_04")
 	person.add_child(hips)
@@ -24273,10 +24378,7 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		arm_pivot.position = Vector3(side * (.22 if label == "SUV driver" else .188), 1.38, 0)
 		person.add_child(arm_pivot)
 		var arm := MeshInstance3D.new()
-		var arm_mesh := CapsuleMesh.new()
-		arm_mesh.radius = 0.075
-		arm_mesh.height = 0.65
-		arm.mesh = arm_mesh if gripping_driver else preload("res://characters/Sleeve.obj")
+		arm.mesh = preload("res://characters/UpperSleeve.obj") if gripping_driver else preload("res://characters/Sleeve.obj")
 		arm.position.y = -.29 if label == "SUV driver" else -.296
 		arm.material_override = shirt_fabric
 		arm_pivot.add_child(arm)
@@ -29160,8 +29262,8 @@ func _load_vehicle_model() -> void:
 				projector_finish.emission = headlight_color
 				projector_finish.emission_energy_multiplier = 1.1 * maxf(last_night, 0.0)
 			lens.set_surface_override_material(0, projector_finish)
-	if vehicle_index in [DOCTOR_CAR, PETERBILD, CONTAINER_TRUCK, PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
-		var lens_pattern: String = {DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
+	if vehicle_index in BENCH_AND_CAR_DRIVERS or vehicle_index in [DOCTOR_CAR, PETERBILD, CONTAINER_TRUCK, PORSJE_917, MAYBAR, HEAVY_RECOVERY, 2, TAXI, ELECTRIC_SEDAN, SNOWMOBILE, PORSCHE, FARM_TRACTOR, SHOPPER, REFUSE, BUS, DAM_PICKUP, QUATTRO, A_TRACTOR, MINI_CABRIO, MONSTER_TRUCK, MULTUM, VOVLO_434, FAMILY_ESTATE, TIPPER, HOOKLIFT_TRUCK, GULLWING, MIXER_TRUCK, LADDER_TRUCK, CONTINENTALE, MATREX, HUNTSMAN, AIRSTRIM, CHEVRAY_G20, SYBERTRAK]:
+		var lens_pattern: String = "Headlight lens*" if vehicle_index in BENCH_AND_CAR_DRIVERS else {DOCTOR_CAR:"Clear curved headlamp lens*", PETERBILD:"Peterbild dipped beam lens*", CONTAINER_TRUCK:"Clear headlamp cover*", PORSJE_917:"Headlamp optical lens*", MAYBAR:"Maybar dipped beam lens*", 2:"Swept transparent headlamp cover*", TAXI:"Estate Dipped beam bulb*", ELECTRIC_SEDAN:"Headlight lens*", PORSCHE:"Headlight lens*", SNOWMOBILE:"Headlight strip*", FARM_TRACTOR:"Projector lens*", SHOPPER:"Headlight lens*", REFUSE:"Headlight lens*", BUS:"Bus headlight lens*", DAM_PICKUP:"Projector lens*", QUATTRO:"Headlight lens*", A_TRACTOR:"Headlight lens*", MINI_CABRIO:"Projector lens*", MONSTER_TRUCK:"Headlight lens*", MULTUM:"Lower headlight lens*", VOVLO_434:"Headlight lens*", FAMILY_ESTATE:"Headlight lens*", TIPPER:"Projector headlight*", HOOKLIFT_TRUCK:"Projector headlight*", GULLWING:"Headlight lens*", MIXER_TRUCK:"Mixer headlamp outer lens*", LADDER_TRUCK:"Headlamp projector lens*", CONTINENTALE:"Headlamp lens*", MATREX:"Swept headlamp lens*", AIRSTRIM:"Swept headlamp lens*", HUNTSMAN:"Convex lamp lens*", CHEVRAY_G20:"Headlamp lens*", SYBERTRAK:"Headlamp lens*", HEAVY_RECOVERY:"Heavy headlamp clear cover*"}[vehicle_index]
 		var lenses := vehicle_model.find_children(lens_pattern, "MeshInstance3D", true, false)
 		for lens: MeshInstance3D in lenses:
 			var center := ambulance.to_local(lens.to_global(lens.get_aabb().get_center()))
@@ -29413,6 +29515,15 @@ func _load_vehicle_model() -> void:
 			for part in vehicle_model.find_children(pattern, "MeshInstance3D", true, false):
 				part.reparent(cabin_wheel)
 
+	if vehicle_index in BENCH_AND_CAR_DRIVERS:
+		var seat := vehicle_model.find_child("Operator seat", true, false) as Node3D
+		everyday_seat = ambulance.to_local(seat.global_position)
+		cabin_wheel = vehicle_model.find_child("Steering wheel", true, false)
+		cabin_wheel_rest_basis = cabin_wheel.basis
+		cabin_wheel_axis = Vector3(0,.698,.716).normalized()
+		grip_radius = .18
+		for point in ["Left grip", "Right grip"]:
+			driver_control_grip_points.append(cabin_wheel.get_node(point).position)
 	if vehicle_index == VOVLO_434:
 		vovlo_speed_needle = vehicle_model.find_child("Vovlo speed needle pivot", true, false) as Node3D
 		cabin_wheel = vehicle_model.find_child("SteeringPivot", true, false)
@@ -33356,8 +33467,19 @@ func _build_overlay() -> void:
 		tile.custom_minimum_size = Vector2(166,94)
 		tile.toggle_mode = true
 		tile.button_group = vehicle_group
-		var site_index := index-VEHICLE_NAMES_ALL.size()-EXTRA_GALLERY_NAMES.size()
-		var vehicle_name: String = WorkplaceActivities.ENTRIES[site_index].name if site_index >= 0 else VEHICLE_NAMES_ALL[index] if index < VEHICLE_NAMES_ALL.size() else EXTRA_GALLERY_NAMES[index-VEHICLE_NAMES_ALL.size()]
+		var road_id := index if index < LEGACY_ROAD_COUNT else -1
+		var site_index := index-LEGACY_ROAD_COUNT-EXTRA_GALLERY_NAMES.size()
+		if site_index >= WorkplaceActivities.ENTRIES.size():
+			road_id = LEGACY_ROAD_COUNT + site_index - WorkplaceActivities.ENTRIES.size()
+			site_index = -1
+		var vehicle_name: String
+		if road_id >= 0:
+			tile.set_meta("road_id", road_id)
+			vehicle_name = VEHICLE_NAMES_ALL[road_id]
+		elif site_index >= 0:
+			vehicle_name = WorkplaceActivities.ENTRIES[site_index].name
+		else:
+			vehicle_name = EXTRA_GALLERY_NAMES[index-LEGACY_ROAD_COUNT]
 		tile.set_meta("vehicle_name",vehicle_name)
 		tile.text = "City bus 74" if index == BUS else vehicle_name
 		tile.accessibility_name = tr(tile.text)
@@ -33374,6 +33496,9 @@ func _build_overlay() -> void:
 		if site_index >= 0:
 			var image_path: String = WorkplaceActivities.ENTRIES[site_index].thumbnail
 			if ResourceLoader.exists(image_path): tile.icon = load(image_path)
+		elif road_id >= LEGACY_ROAD_COUNT:
+			var thumbnail_path := String(VEHICLE_SCENES_ALL[road_id]).get_basename()+"_thumbnail.png"
+			if ResourceLoader.exists(thumbnail_path): tile.icon = load(thumbnail_path)
 		else:
 			var thumbnail := AtlasTexture.new()
 			thumbnail.atlas = preload("res://vehicles/menu_gallery_atlas.png")
@@ -33385,12 +33510,12 @@ func _build_overlay() -> void:
 		tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		if site_index >= 0:
 			tile.pressed.connect(workplace_activities.select.bind(self,WorkplaceActivities.ENTRIES[site_index].id))
-		elif index == VEHICLE_NAMES_ALL.size():
+		elif road_id >= 0:
+			tile.pressed.connect(_on_vehicle_selected.bind(road_id))
+		elif index == LEGACY_ROAD_COUNT:
 			tile.pressed.connect(workplace_activities.select_excavator.bind(self))
-		elif index > VEHICLE_NAMES_ALL.size():
-			tile.pressed.connect(_select_gallery_activity.bind(3 if index == VEHICLE_NAMES_ALL.size()+1 else 4))
 		else:
-			tile.pressed.connect(_on_vehicle_selected.bind(index))
+			tile.pressed.connect(_select_gallery_activity.bind(3 if index == LEGACY_ROAD_COUNT+1 else 4))
 		vehicle_selector.add_child(tile)
 		var star := Button.new()
 		star.name = "Favorite"
@@ -33413,7 +33538,7 @@ func _build_overlay() -> void:
 			if had_focus and not tile.visible and category_tabs.visible:
 				category_tabs.get_child(-1).grab_focus()
 		)
-	_mark_selected_vehicle(vehicle_index)
+	_mark_selected_vehicle(_road_card(vehicle_index))
 	category_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	var category_group := ButtonGroup.new()
 	for category: String in GALLERY_GROUPS.keys() + ["Favorite vehicles"]:
@@ -33429,7 +33554,7 @@ func _build_overlay() -> void:
 			tab.accessibility_name = tr(category)
 		else:
 			var sample := VEHICLE_NAMES_ALL.find(members[0])
-			tab.icon = vehicle_selector.get_child(sample).icon
+			tab.icon = vehicle_selector.get_child(_road_card(sample)).icon
 		tab.add_theme_constant_override("icon_max_width",46)
 		tab.custom_minimum_size.y = 44
 		tab.pressed.connect(func():
@@ -35312,7 +35437,7 @@ func _resume_road_checkpoint() -> void:
 	if mode != "menu" or road_checkpoint.is_empty():
 		return
 	for entry in pending_fleet_restore:
-		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()
 	if road_checkpoint.has("wheelchair"):
 		wheelchair_entry.chair.restore(wheelchair_entry, road_checkpoint.wheelchair)
@@ -35703,7 +35828,7 @@ func _resume_road_checkpoint() -> void:
 
 func _start_game() -> void:
 	for entry in pending_fleet_restore:
-		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()
 	low_speed_release_distance = 0.0
 	low_speed_clearance_travel = 0.0
@@ -35898,7 +36023,7 @@ func _select_gallery_activity(index: int) -> void:
 	_select_police_boat(false)
 	start_in_excavator = false
 	if mode == "menu":
-		var gallery_index := VEHICLE_NAMES_ALL.size() + (2 if index == 4 else 1) if index >= 2 else vehicle_index
+		var gallery_index := LEGACY_ROAD_COUNT + (2 if index == 4 else 1) if index >= 2 else _road_card(vehicle_index)
 		_mark_selected_vehicle(gallery_index)
 	boating = index==4
 	boat_cab_view = false
@@ -35936,13 +36061,16 @@ func _filter_gallery() -> void:
 			star.text = "★" if star.button_pressed else "☆"
 			tile.visible = vehicle_name in favorites if gallery_category == "Favorite vehicles" else vehicle_name in members
 		else:
-			tile.visible = tile.get_index() < VEHICLE_NAMES_ALL.size()
+			tile.visible = tile.has_meta("road_id")
 		if tile.visible and first_visible == null:
 			first_visible = tile
 	if category_tabs.visible:
 		var target := first_visible if first_visible else start_button
 		for tab: Button in category_tabs.get_children():
 			tab.focus_neighbor_bottom = tab.get_path_to(target)
+
+func _road_card(id: int) -> int:
+	return id if id < LEGACY_ROAD_COUNT else id + EXTRA_GALLERY_NAMES.size() + WorkplaceActivities.ENTRIES.size()
 
 func _mark_selected_vehicle(index: int) -> void:
 	var tile := vehicle_selector.get_child(index) as Button
@@ -35951,15 +36079,15 @@ func _mark_selected_vehicle(index: int) -> void:
 func _on_vehicle_selected(index: int) -> void:
 	var workplace := workplace_activities.active(self)
 	if mode == "playing" and not workplace.is_empty():
-		_mark_selected_vehicle(VEHICLE_NAMES_ALL.size()+EXTRA_GALLERY_NAMES.size()+workplace_activities.index(workplace))
+		_mark_selected_vehicle(LEGACY_ROAD_COUNT+EXTRA_GALLERY_NAMES.size()+workplace_activities.index(workplace))
 		return
 	if pending_fleet_restore.any(func(entry: Dictionary) -> bool: return entry.id == index):
-		_mark_selected_vehicle(vehicle_index)
+		_mark_selected_vehicle(_road_card(vehicle_index))
 		return
 	if container_jobs.moving(): return
 	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0 or pancake_rescue.deployed() or bucket_jobs.deployed(): return
 	if tipper_tip_elapsed > 0.0 or (mode == "playing" and not paused):
-		_mark_selected_vehicle(vehicle_index)
+		_mark_selected_vehicle(_road_card(vehicle_index))
 		return
 	selected_activity = ""
 	workplace_activities.fresh_excavator_start = false
@@ -35987,7 +36115,7 @@ func _on_vehicle_selected(index: int) -> void:
 			_set_parked_pose(vehicle_index, parked_cars[index].transform)
 		parked_cars[vehicle_index].visible = true
 		parked_cars[index].visible = false
-	_mark_selected_vehicle(index)
+	_mark_selected_vehicle(_road_card(index))
 	_change_mission_vehicle(clampi(index, 0, VEHICLE_NAMES_ALL.size() - 1))
 	low_speed_release_distance = 0.0
 	low_speed_clearance_travel = 0.0
@@ -37849,6 +37977,11 @@ func _refresh_ui() -> void:
 		road_driver.get_node("AxelMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and not play_as_alma
 		road_driver.get_node("AlmaMonsterLegs").visible = vehicle_index == MONSTER_TRUCK and play_as_alma
 		road_driver.get_node("Taxi driver legs").visible = vehicle_index == TAXI
+		road_driver.get_node("Golf cart legs").visible = vehicle_index == GOLF_CART
+		road_driver.get_node("Everyday driver legs").visible = vehicle_index in EVERYDAY
+		if vehicle_index in BENCH_AND_CAR_DRIVERS:
+			road_driver.scale = Vector3.ONE * (.88 if play_as_alma else 1.0)
+			road_driver.position = everyday_seat - Vector3.UP * .66 * road_driver.scale.y
 		road_driver.get_node("Passaro driver legs").visible = vehicle_index == FAMILY_ESTATE
 		road_driver.get_node("Mino driver legs").visible = vehicle_index == MINI_CABRIO
 		road_driver.get_node("Cruiser driver legs").visible = vehicle_index == CLASSIC_CRUISER
@@ -37905,7 +38038,7 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [DOCTOR_CAR, SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM, PETERBILD, HEAVY_RECOVERY] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY] and cabin_wheel:
+		if (vehicle_index in BENCH_AND_CAR_DRIVERS or vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY]) and cabin_wheel:
 			_pose_driver_arms()
 		if vehicle_index == BULLDOZER:
 			_pose_dozer_hands()

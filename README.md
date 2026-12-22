@@ -14,6 +14,10 @@ Choose Axel or Alma and explore a waterfront neighbourhood inspired by Hammarby 
 
 See the [release notes](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.6) for downloads and verification details.
 
+## More vehicles
+
+The **Cars** category now includes ten everyday hatchbacks, estates, saloons, SUVs and a passenger van. They also appear in city traffic in different colours. Choose **Golf cart** under **Leisure vehicles** for a small electric vehicle with a gentler speed limit.
+
 ## Car wash
 
 Choose **Car wash** on the map to find its separate drive-through building. Drive in and stop between the yellow lines to clean a dirty vehicle. A red signal and a message warn you when your vehicle is too large; reverse out and choose a smaller car.

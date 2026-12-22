@@ -1,10 +1,48 @@
 """Build smooth garment and face profiles in metres with Blender."""
 import bpy
 import math
+import sys
+import subprocess
+import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "tools"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
+
+def joints():
+    """Import Bob's closed, face-local ear, neck and seated hip bridge."""
+    with TemporaryDirectory() as work:
+        raw = Path(work)/'joints.glb'
+        report = json.loads(subprocess.check_output([
+            'bob','eval','--json','--scene','--out',raw,root/'tools'/'character_joints.bob'
+        ],text=True))
+        assert set(report['parts']) == {'Pinna','Neck','Pelvis','UpperSleeve','CuffSleeve'}
+        bpy.ops.import_scene.gltf(filepath=str(raw))
+    for name, stats in report['parts'].items():
+        assert stats['watertight'] and stats['components']==1 and stats['volume']>0
+        part = bpy.data.objects[name]
+        bpy.ops.object.select_all(action='DESELECT')
+        part.select_set(True)
+        bpy.context.view_layer.objects.active = part
+        bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+        for actual, lo, hi in zip(part.dimensions,stats['bbox_min'],stats['bbox_max']):
+            assert abs(actual-(hi-lo))<.00001, (name,actual,lo,hi)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.remove_doubles(threshold=.000001)
+        bpy.ops.uv.smart_project(island_margin=.012)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.object.shade_smooth()
+        finish = bpy.data.materials.new(name+'Finish')
+        finish.diffuse_color = (.55,.32,.20,1) if name in ('Pinna','Neck') else (.16,.19,.23,1)
+        part.data.materials.clear()
+        part.data.materials.append(finish)
+        bpy.ops.wm.obj_export(filepath=str(root / 'characters' / (name+'.obj')),
+                              export_selected_objects=True,export_materials=True)
+
+joints()
 
 def sculpt(name, sections, folds=()):
     vertices, faces = [], []
@@ -72,7 +110,7 @@ def sculpt(name, sections, folds=()):
             elif face.center.z > -.043:
                 face.material_index = 1
     smooth = obj.modifiers.new("Tailored contours", 'SUBSURF')
-    smooth.levels = 2
+    smooth.levels = 1
     bpy.ops.wm.obj_export(filepath=str(root / 'characters' / (name + '.obj')),
                           export_selected_objects=True, export_materials=bool(mesh.materials))
 
@@ -83,8 +121,8 @@ sculpt("Jacket", [(-.36,.166,.117,-.004),(-.35,.181,.126,-.005),
                   (-.29,.185,.133,-.012),(-.21,.171,.124,-.006),
                   (-.13,.159,.112,.006),(-.04,.169,.117,.012),
                   (.07,.187,.135,.006),(.115,.197,.142,.001),(.16,.204,.140,-.007),
-                  (.217,.220,.128,-.012),(.252,.218,.115,-.009),
-                  (.275,.202,.108,-.004),(.302,.143,.098,.002),
+                  (.217,.222,.131,-.012),(.252,.221,.118,-.009),
+                  (.275,.209,.111,-.004),(.302,.151,.101,.002),
                   (.329,.090,.085,.003)], folds=[
                       (-.221,.056,.050,.009,-1), (-.122,.051,-.041,-.005,-1),
                   ])
@@ -96,20 +134,20 @@ sculpt("Trouser", [(-.38,.059,.062,0),(-.354,.065,.069,.002),
                    (-.158,.085,.098,-.026),(-.095,.079,.086,-.016),
                    (-.054,.067,.071,-.001),(-.018,.072,.077,.014),
                    (.014,.075,.087,.021),(.036,.073,.081,.017),(.060,.078,.084,.013),
-                   (.16,.093,.106,.007),(.264,.105,.116,.002),
-                   (.334,.105,.114,-.006),(.37,.090,.099,-.006)], folds=[
+                   (.16,.091,.105,.007),(.264,.100,.111,.002),
+                   (.322,.101,.114,-.005),(.361,.095,.102,-.007),(.395,.074,.080,-.008)], folds=[
                        (-.052,.037,.021,.010,1), (-.005,.028,-.018,-.006,1),
                        (.052,.035,.023,.007,-1),
                    ])
 # A tapered wrist, forearm and elbow separate the biceps from the deltoid.
-sculpt("Sleeve", [(-.3546875,.042,.044,.025),(-.3263125,.047,.049,.024),
+sculpt("Sleeve", [(-.358,.040,.042,.025),(-.3263125,.047,.049,.024),
                   (-.311,.046,.048,.024),(-.297,.051,.056,.021),
                   (-.2695625,.050,.054,.021),(-.198,.055,.063,.017),
-                  (-.1135,.061,.068,.011),(-.044,.053,.058,-.004),
+                  (-.1135,.061,.068,.011),(-.066,.055,.061,.001),(-.044,.056,.064,-.006),(-.019,.058,.068,-.011),
                   (.0070938,.060,.072,-.015),(.075,.063,.068,-.006),
                   (.153,.070,.078,.005),(.230,.073,.080,.002),
-                  (.280,.074,.082,0),(.315,.065,.076,0),
-                  (.339,.044,.060,0),(.350,.022,.038,0)], folds=[
+                  (.280,.076,.085,0),(.315,.071,.080,0),
+                  (.340,.056,.065,0),(.357,.029,.041,0)], folds=[
                       (-.071,.035,.025,.007,1), (-.028,.028,-.023,-.005,1),
                       (.034,.040,.021,.008,-1),
                   ])

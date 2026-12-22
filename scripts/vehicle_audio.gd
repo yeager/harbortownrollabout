@@ -3,7 +3,7 @@ extends RefCounted
 const MASS := preload("res://vehicles/mass.gd")
 const GroundWork := preload("res://environment/ground_work.gd")
 const GROUPS := {
-	"electric": ["electric_sedan","teslo_sybertrak","shopping_trike","scooter","warehouse_forklift"],
+	"electric": ["golf_cart","electric_sedan","teslo_sybertrak","shopping_trike","scooter","warehouse_forklift"],
 	"sport": ["porsje_917","aventaro","porsje_911_turbo86","track_coupe","rally_coupe","gullwing"],
 	"small": ["harly","classic_moped","police_motorcycle","viarello_huntsman","ride_on_mower","snowmobile"],
 	"tractor": ["farm_tractor","combine"],
@@ -16,6 +16,17 @@ const HORNS := {"electric":"electric_sedan","sport":"track_coupe","small":"moped
 # Measured source RMS: combustion loops target -17 dBFS, electric -24 dBFS.
 const ENGINE_GAIN_DB := {"porsje_917_recorded_engine":5.0,"suv_engine":-.9,"loader_diesel":-2.4,"tractor_diesel":-.1,"electric_drive":14.8,"track_coupe_engine":-3.2,"moped_engine":4.7,"monster_recorded_engine":-4.9}
 const MODEL_HORNS := {
+	"golf_cart": "golf_cart",
+	"fait_pinna": "fait_pinna",
+	"renaud_tindra": "renaud_tindra",
+	"toya_ylva": "toya_ylva",
+	"voksmark_glimt": "voksmark_glimt",
+	"pejo_tour": "pejo_tour",
+	"skova_otta": "skova_otta",
+	"volva_sal": "volva_sal",
+	"nissla_juni": "nissla_juni",
+	"dassa_dunge": "dassa_dunge",
+	"citron_brygga": "citron_brygga",
 	"articulated_dumper": "articulated_dumper",
 	"sandcat": "pickup",
 	"a_traktor": "a_traktor",
@@ -82,6 +93,17 @@ const MODEL_HORNS := {
 	"willis_jip": "classic_jeep",
 }
 const MODEL_ENGINES := {
+	"golf_cart": "golf_cart_drive",
+	"fait_pinna": "mini_recorded_engine",
+	"renaud_tindra": "mini_recorded_engine",
+	"toya_ylva": "mini_recorded_engine",
+	"voksmark_glimt": "sport_sedan_recorded_engine",
+	"pejo_tour": "taxi_recorded_engine",
+	"skova_otta": "taxi_recorded_engine",
+	"volva_sal": "volvo_police_recorded_engine",
+	"nissla_juni": "mini_recorded_engine",
+	"dassa_dunge": "bwm_y5_recorded_engine",
+	"citron_brygga": "sprintera_recorded_engine",
 	"articulated_dumper": "wheel_loader_recorded_engine",
 	"sandcat": "service_van_diesel",
 	"sport_sedan": "sport_sedan_recorded_engine",
@@ -144,6 +166,7 @@ const MODEL_ENGINES := {
 const EXTRA_MASS := {"scooter":75.0,"warehouse_forklift":3900.0,"combine":19500.0,"warehouse_truck":7600.0,"road_roller":12000.0,"tandem_roller":3100.0}
 const ROAD_VARIANTS := {37:"road_mill",38:"road_marker",39:"vacuum_truck",40:"snow_blower",41:"timber_truck",42:"concrete_pump",52:"airstrim",58:"bucket_truck"}
 const MODEL_POWER_KW := {
+	"golf_cart": 4.8,
 	"articulated_dumper":350.0,
 	"sandcat": 239.0,
 	"porsje_917":433.0,
@@ -196,6 +219,16 @@ const MODEL_POWER_KW := {
 	"multum":75.0,
 	"vovlo_434":50.0,
 	"family_estate":110.0,
+	"fait_pinna": 57.0,
+	"renaud_tindra": 61.0,
+	"toya_ylva": 83.0,
+	"voksmark_glimt": 98.0,
+	"pejo_tour": 110.0,
+	"skova_otta": 107.0,
+	"volva_sal": 141.0,
+	"nissla_juni": 93.0,
+	"dassa_dunge": 105.0,
+	"citron_brygga": 96.0,
 	"tipper":310.0,
 	"bulldozer":190.0,
 	"gullwing":420.0,
@@ -1072,7 +1105,7 @@ func _update_reverse_gear(city: Node3D, enabled: bool, pace: float, delta: float
 func _update_electric_alert(city: Node3D, vehicle: Node3D, pace: float) -> void:
 	var reversing: bool = city.speed < 0.0
 	var gain := 0.0
-	if road_profile.variant in ["electric_sedan", "teslo_sybertrak"]:
+	if road_profile.variant in ["electric_sedan", "teslo_sybertrak", "golf_cart"]:
 		gain = smoothstep(.08, .55, pace)
 		if not reversing:
 			gain *= 1.0 - smoothstep(5.5, 8.3, pace)

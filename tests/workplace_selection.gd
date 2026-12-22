@@ -88,7 +88,7 @@ func probe() -> void:
 	assert(game.selected_activity.is_empty())
 	game._start_game()
 	assert(game.ambulance.visible and not game.walker.visible and game.vehicle_index==8)
-	assert(game.vehicle_selector.get_child_count()==66+3+game.WorkplaceActivities.ENTRIES.size() and game.VEHICLE_NAMES_ALL.size()==66 and game.EXTRA_GALLERY_NAMES.size()==3)
+	assert(game.vehicle_selector.get_child_count()==game.VEHICLE_NAMES_ALL.size()+3+game.WorkplaceActivities.ENTRIES.size() and game.LEGACY_ROAD_COUNT==66 and game.EXTRA_GALLERY_NAMES.size()==3)
 	for number in game.WorkplaceActivities.ENTRIES.size():
 		var tile:Button=game.vehicle_selector.get_child(69+number)
 		assert(tile.icon is Texture2D and not tile.icon is AtlasTexture,"Site card reused an unrelated atlas cell")
@@ -105,5 +105,5 @@ func probe() -> void:
 	assert(game.walker.visible and not game.ambulance.visible and not game.warehouse.forklift_job)
 	assert(game.warehouse.truck.transform.is_equal_approx(delivery_pose),"Site selection stole an active delivery reservation")
 	assert(game.walker.global_position.distance_to(game.warehouse.to_global(game.warehouse.JOB_CONSOLE))<.01)
-	print("WORKPLACE_SELECTION_PASS road_ids66 extras66_67_68_preserved process resume profile pause phone exit road_selection")
+	print("WORKPLACE_SELECTION_PASS legacy_road_ids66 extras66_67_68_preserved process resume profile pause phone exit road_selection")
 	game._finish_quit(false)

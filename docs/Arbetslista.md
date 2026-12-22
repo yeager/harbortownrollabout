@@ -1,5 +1,9 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Add ten distinct everyday road cars with varied-colour city traffic and a drivable electric golf cart. All 77 road identities, both drivers in the eleven new vehicles, wheel controls, wash access and workplace selection passed focused checks. [Car review](model-reviews/everyday-cars.md), [golf cart review](model-reviews/golf-cart.md).
+- [x] Improve Axel, Alma and ambient character anatomy, faces and gait while retaining identity and rig contracts. Sampled cabin clearance, ground contact, trike sitting and Lotten stair/gate/save behaviour passed. [Character review](model-reviews/character-anatomy-20261222.md).
+- [ ] Finish an accepted current-main hardware frame-time comparison for the revised characters. The first ABBA was rejected for focus loss and its images exposed uncontrolled traffic paint colours. The revised isolated fixture controls those colours and retains the strict draw/focus gates. No FPS gain is claimed.
+
 - [x] Move the car wash out of the petrol forecourt into its own glazed drive-through premises, with two road entrances, map guidance, animated rollers, saved dirt and oversized-vehicle protection. Pinned-engine driving, cleaning, collision and localization checks plus AMD graphical review are recorded in [the wash review](model-reviews/wash-hall.md).
 
 - [x] Export committed main `a1878aed` locally with pinned Godot NG after the boule-player hair change. Isolated Linux export and graphical menu/speedometer startup passed; [build evidence](test-reviews/local-main-linux-export-amd-20261219.md#boule-hair-main-export--2026-12-20) records hashes and the Windows FPS limit.

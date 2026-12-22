@@ -1,0 +1,15 @@
+# Face-local metres. Right ear, +X outward, +Y toward the cheek, +Z upward.
+# Main helix folds back into the scapha and antihelix, descending to a
+# soft lobule. The concha turns forward to meet the tragus.
+_n = 32
+def bowl(x,r,y,z) = [(.001*(x-1.6*r*cos(a)+1.2*sin(2*a)*r),.001*(y+r*(16*cos(a)*(1+.17*sin(a))-3.2*sin(a))),.001*(z+r*28*sin(a))) for a in [2*pi*i/_n for i in range(_n)]]
+Pinna = loft([[(-.014,0,0)],bowl(-10,.65,0,0),bowl(-4,.92,0,0),bowl(4,1,0,0),bowl(9,.97,0,0),bowl(12.6,.88,0,0),bowl(12.8,.78,0,0),bowl(8.7,.70,0,0),bowl(8,.63,0,0),bowl(10.2,.56,-.1,-.2),bowl(11.8,.49,0,-.8),bowl(10.3,.42,.3,-1.6),bowl(6,.34,.8,-2.1),bowl(4,.22,1,-2.5),[(.003,.002,-.003)]])
+def section(rx,ry,y,z) = [(.001*rx*cos(a),.001*(y+ry*sin(a)),.001*z) for a in [2*pi*i/_n for i in range(_n)]]
+# Flare toward the trapezius, tuck beneath the jaw and meet the occiput.
+Neck = loft([[(0,0,-.094)],section(96,72,-5,-92),section(84,67,-5,-76),section(66,62,-4,-57),section(56,58,-4,-36),section(51,54,-3,-9),section(49,54,-3,13),section(51,57,-4,28),section(57,61,-6,44),section(64,65,-10,62),[(0,-.01,.082)]])
+# Trouser bridge overlaps the thigh roots at rest and in the sitting pose.
+Pelvis = loft([[(0,-.029,-.122)],section(59,64,-25,-114),section(109,89,-18,-98),section(144,105,-11,-72),section(166,112,-4,-43),section(178,116,0,-11),section(179,116,0,12),section(171,109,0,49),section(158,105,0,82),section(143,102,0,99),[(0,0,.112)]])
+# The seated arm solver rescales a 650 mm neutral length. Rings give a
+# continuous elbow and a fitted wrist, even when the grip rotates.
+UpperSleeve = loft([[(0,0,-.325)],section(35,38,0,-313),section(50,53,0,-289),section(56,58,0,-250),section(59,61,0,-204),section(57,60,0,-162),section(63,64,0,-110),section(69,72,0,-20),section(73,75,0,85),section(75,75,0,164),section(71,73,0,226),section(61,62,0,267),section(44,46,0,304),[(0,0,.325)]])
+CuffSleeve = loft([[(0,0,-.325)],section(43,45,0,-324),section(51,52,0,-317),section(53,53,0,-289),section(51,52,0,-266),section(55,56,0,-262),section(56,57,0,-244),section(55,56,0,-228),section(60,61,0,-178),section(69,71,0,-32),section(74,76,0,77),section(71,72,0,148),section(66,69,0,203),section(67,69,0,237),section(63,66,0,268),section(53,55,0,297),section(35,38,0,317),[(0,0,.325)]])

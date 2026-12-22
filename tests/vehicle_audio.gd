@@ -333,7 +333,7 @@ func check() -> void:
 				assert(chain.playing)
 	assert(cyclists == 2)
 	for item in game.tram.road_cars:
-		assert(item.motor_player.stream == audio.loop("res://audio/bwm_y5_recorded_engine.wav"))
+		assert(item.motor_player.stream == audio.loop(audio.profile(item.model.scene_file_path).engine))
 	var boulevard_car: Dictionary = game.tram.road_cars[0]
 	var saved_wet: float = game.weather.wet
 	var saved_snow: float = game.weather.snow

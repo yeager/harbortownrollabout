@@ -1,0 +1,27 @@
+# Electric golf cart
+
+Road ID 76 has stable key `golf_cart`. Its Leisure vehicles picture follows the ten everyday cars, using the same dynamic road-to-card mapping after the workplaces. The cart has a parking bay but does not join through traffic. Existing road IDs 0–75 and their keys are unchanged.
+
+## Shape and source
+
+The [Club Car two-seat gallery](https://www.clubcar.com/en-us/personal/golf-carts/onward-2-passenger) informed the open sides, nose, windscreen and four roof posts. Its [specifications](https://www.clubcar.com/en-us/personal/golf-carts/onward-2-passenger/specifications) informed the short wheelbase. A [green and white cart photograph](https://commons.wikimedia.org/wiki/File%3AClub_Car.png) informed the colour split. The game uses an original body with a 1.77 m wheelbase, a raised cream canopy and two bags with clubs. The image on the card comes from the game.
+
+Run from the project root with Bob on PATH and the shared specialist geometry helpers available.
+
+```sh
+blender -b -t 3 -P tools/build_golf_cart.py
+python3 tools/build_golf_drive.py
+python3 tools/build_horns.py golf_cart
+godot-4.8 --import
+godot-4.8 --resolution 832x468 --script res://tools/capture_golf_cart.gd
+```
+
+Bob lofts the canopy, battery tub, rear wing and cowl. Blender 5.3.1 assembles the controls, open footwell, fittings and four wheels sharing a mesh. Only Cart enamel is paintable. The exported model has 12,228 full-detail triangles across 11 single-material mesh instances, counting every wheel. These are geometry counts, not frame timings.
+
+## Checks
+
+* Blender game-profile QA passed with no errors or warnings. Random-colour and wireframe sheets were inspected from four directions. The new foot deck ends 279.5 mm behind the front axle and the bumper starts 292.5 mm forward. The maximum longitudinal reach of the tyre profile is under 261 mm, including steering to 33 degrees.
+* Pinned Godot NG build 2 ran the normal road loop. The 415 kg cart has a 4.8 kW electric profile with an original motor loop, horn and shared pedestrian alert. The golf_cart test measured 3.6 m/s gentle, 5.5 m/s normal and 1.65 m/s reverse after brake release. The alert played in both modes.
+* The everyday_cars test checks both avatars at their walking scales, hips within 1 mm of the seat and palms within 2 mm at three steering positions. Seated crown heights of 1.914 m and 1.796 m leave 108 mm and 226 mm below the conservative 2.022 m roof line. The same test checks paint isolation, driving, checkpoint restore by key, exit and reboarding.
+* vehicle_gallery_drive, checkpoint_vehicle_ids, vehicle_audio and fleet_home_registry cover the expanded 77-road-vehicle registry. everyday_traffic retains the ten ordinary models. The six translated catalogues passed localization checks.
+* Software OpenGL captures show both seated players from front quarter, side and rear quarter. Set EVERYDAY_REVIEW to a writable directory to retain these six views when capturing the card.

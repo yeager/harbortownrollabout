@@ -64,7 +64,8 @@ func probe() -> void:
 			if landing == 0:
 				var route: Array[Vector3] = [Vector3(0,.68,-5.2),Vector3(0,.68,5.79),Vector3(1.135,.68,5.79),Vector3(1.135,2.785,3.28),Vector3(-1.414,2.785,3.28),Vector3(-1.414,2.785,.46),Vector3(-.5,2.8,.46),Vector3(-.5,2.8,1.30),Vector3(.68,2.8,1.30),Vector3(-.5,2.8,1.30),Vector3(-.5,2.8,.46),Vector3(-1.414,2.785,.46),Vector3(-1.414,2.785,-2.95),Vector3(0,2.785,-2.95),Vector3(-1.414,2.785,-2.95),Vector3(-1.414,2.785,3.28),Vector3(1.135,2.785,3.28),Vector3(1.135,.68,5.79),Vector3(0,.68,5.79)]
 				for point in route: walk_to(game,point,true)
-			walk_to(game,Vector3(0,.68,sign_z*5.2),true)
+			# Wait inside the saloon so the inward gate has room to open.
+			walk_to(game,Vector3(0,.68,sign_z*4.12),true)
 			await_open_gate(game,landing)
 			Input.action_press(forward_action)
 			game.ferry_walk.local_heading = PI if sign_z > 0 else 0

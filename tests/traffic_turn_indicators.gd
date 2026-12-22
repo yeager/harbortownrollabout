@@ -272,7 +272,8 @@ func verify_boulevard_wheels(tram: Node3D, users: Array[AABB], parked: Array[AAB
 				moved[index] = true
 			for i in car.wheels.size():
 				var wheel: Node3D = car.wheels[i]
-				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, travel / float(wheel.get_meta("radius")))
+				var edge_motion := wheel.global_basis.x.normalized().cross(Vector3.DOWN).dot(-car.actor.global_basis.z.normalized())
+				var expected_basis: Basis = poses[index][i] * Basis(Vector3.RIGHT, -signf(edge_motion) * travel / float(wheel.get_meta("radius")))
 				if not wheel.basis.is_equal_approx(expected_basis):
 					fail("Boulevard car %d wheel %d did not follow its movement" % [index, i])
 					return false

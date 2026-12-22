@@ -1,7 +1,18 @@
 extends RefCounted
 ## Approximate operating masses in kg, including the rider on two-wheelers.
 const KG := {
+	"golf_cart": 415.0,
 	"articulated_dumper":31400.0,
+	"fait_pinna": 970.0,
+	"renaud_tindra": 995.0,
+	"toya_ylva": 1110.0,
+	"voksmark_glimt": 1290.0,
+	"pejo_tour": 1440.0,
+	"skova_otta": 1410.0,
+	"volva_sal": 1640.0,
+	"nissla_juni": 1360.0,
+	"dassa_dunge": 1530.0,
+	"citron_brygga": 1620.0,
 	"sandcat": 6510,
 	"container_truck_model": 12500.0,
 	"hooklift_truck":11500.0,

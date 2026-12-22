@@ -1,6 +1,7 @@
 extends RefCounted
 ## Small features that attach to the existing portrait and articulated shoe.
 
+static var trainer_trim := {}
 static var trainer_sidewall: ShaderMaterial
 static var trainer_outsole: ShaderMaterial
 
@@ -16,6 +17,17 @@ static func add_trainer_details(shoe: MeshInstance3D, accent: Color) -> void:
 			shoe.set_surface_override_material(surface, trainer_sidewall)
 		elif shoe.mesh.surface_get_name(surface) == "Outsole":
 			shoe.set_surface_override_material(surface, trainer_outsole)
+	if not trainer_trim.has(accent):
+		trainer_trim[accent] = _make_trainer_trim(accent)
+	var details := MeshInstance3D.new()
+	details.name = "Trainer tied laces"
+	details.mesh = trainer_trim[accent]
+	shoe.add_child(details)
+
+static func _make_trainer_trim(accent: Color) -> ArrayMesh:
+	# All laces and patches move rigidly with the shoe. Bake once for each
+	# colour, preserving transformed normals and native distance reductions.
+	var shoe := Node3D.new()
 	var liner := _finish(Color("#302c2b"))
 	var lace := _finish(Color("#cfc4ae"))
 	var rubber := _finish(Color("#999188"))
@@ -59,18 +71,37 @@ static func add_trainer_details(shoe: MeshInstance3D, accent: Color) -> void:
 	_oval(shoe, "Heel patch", Vector3(0, .014, .074), Vector3(.043, .018, .005), panel)
 	_oval(shoe, "Toe bumper", Vector3(0, -.031, -.128), Vector3(.064, .007, .019), rubber)
 
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .87
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part: MeshInstance3D in shoe.find_children("*", "MeshInstance3D", true, false):
+		var pose := part.transform
+		if part.get_parent() == bow:
+			pose = bow.transform * pose
+		var normal_basis := pose.basis.inverse().transposed()
+		var color: Color = part.material_override.albedo_color
+		var arrays := part.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for index in arrays[Mesh.ARRAY_INDEX]:
+			surface.set_normal((normal_basis * normals[index]).normalized())
+			surface.set_color(color)
+			surface.add_vertex(pose * points[index])
+	shoe.free()
+	surface.index()
+	var shared := ImporterMesh.new()
+	shared.add_surface(Mesh.PRIMITIVE_TRIANGLES, surface.commit_to_arrays(), [], {}, finish)
+	shared.generate_lods(60.0, 0.0, [])
+	return shared.get_mesh()
+
 static func add_jacket_details(torso: MeshInstance3D) -> void:
 	var pockets := preload("res://characters/JacketPockets.glb").instantiate()
 	pockets.name = "Jacket pockets"
 	torso.add_child(pockets)
 
-
-static func add_ear_details(ear: MeshInstance3D, side: int, skin: Color) -> void:
-	# Local dimensions are expressed relative to the scaled outer ear.
-	_oval(ear, "Concha", Vector3(side * .150, -.012, -.032), Vector3(.026, .091, .102), _finish(skin.darkened(.22)))
-	var fold := _oval(ear, "Ear fold", Vector3(side * .158, .014, -.017), Vector3(.022, .069, .053), _finish(skin.darkened(.055)))
-	fold.rotation.x = -.30
-	_oval(ear, "Tragus", Vector3(side * .091, -.036, -.103), Vector3(.027, .038, .034), _finish(skin))
 
 static func _finish(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

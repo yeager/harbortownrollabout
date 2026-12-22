@@ -732,7 +732,7 @@ func check() -> void:
 		quit(1)
 		return
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + 2).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + 2).pressed.emit()
 	game.start_button.pressed.emit()
 	game._refresh_status()
 	if not game.boating or not game.seat_button.is_visible_in_tree():
@@ -793,7 +793,7 @@ func check() -> void:
 		quit(1)
 		return
 	game.mode = "menu"
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + 1).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + 1).pressed.emit()
 	game.start_button.pressed.emit()
 	game._refresh_status()
 	if game.tram_mode != 2 or not gas.is_visible_in_tree() or left.is_visible_in_tree():

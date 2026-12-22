@@ -32,6 +32,12 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 	frame.name = "Turn indicators"
 	model.add_child(frame)
 	frame.global_transform = actor.global_transform
+	if model.find_child("Front flasher -1",true,false):
+		for side in [-1,1]:
+			for prefix in ["Front flasher ", "Rear flasher "]:
+				var marker := model.find_child(prefix+str(side),true,false) as Node3D
+				_add_lamp(frame,actor.to_local(marker.global_position),Vector3(.124,.044,.022),side)
+		return
 	if model.scene_file_path.ends_with("/city_bus.glb"):
 		var rear_lens := model.find_child("Amber lens", true, false) as MeshInstance3D
 		var front_size := Vector3(.155, .041, .016)

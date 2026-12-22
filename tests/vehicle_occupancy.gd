@@ -45,7 +45,7 @@ func verify() -> void:
 			await process_frame
 		for extra in game.EXTRA_GALLERY_NAMES.size():
 			game.mode = "menu"
-			game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + extra).pressed.emit()
+			game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + extra).pressed.emit()
 			game.start_button.pressed.emit()
 			game.set_process(false)
 			game._refresh_ui()

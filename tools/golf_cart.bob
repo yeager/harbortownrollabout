@@ -1,0 +1,11 @@
+# The axis of the loft points towards the front before rotation into game space.
+# A low nose rises to the windshield. Keep the two wheel wells open from below.
+def nose(w,b,t,c) = [(-w+.064,b),(w-.064,b),(w-.018,b+.022),(w,b+.069),(w,t-.073),(w-.027,t-.036),(w-.081,t-.014),(w*.38,t+c),(0,t+c+.004),(-w*.38,t+c),(-w+.081,t-.014),(-w+.027,t-.036),(-w,t-.073),(-w,b+.069),(-w+.018,b+.022)]
+Cowl = loft([(.632,nose(.656,.698,1.036,.016)),(.805,nose(.711,.616,.991,.016)),(1.039,nose(.731,.606,.921,.022)),(1.196,nose(.694,.604,.866,.02)),(1.264,nose(.62,.589,.809,.01)),(1.278,nose(.522,.609,.77,.002))],segs=15,align=false) | rot(90,0,0)
+# Curved lip of the canopy. Use thin walls at the sides, with a crowned centre.
+def lid(w,h) = [(-w+.031,h-.067),(w-.031,h-.067),(w,h-.055),(w,h-.027),(w-.044,h-.009),(w*.55,h+.024),(0,h+.033),(-w*.55,h+.024),(-w+.044,h-.009),(-w,h-.027),(-w,h-.055)]
+Canopy = loft([(-1.04,lid(.61,2.073)),(-1.002,lid(.71,2.08)),(-.93,lid(.766,2.088)),(-.72,lid(.772,2.104)),(.057,lid(.776,2.119)),(.756,lid(.762,2.102)),(.914,lid(.731,2.087)),(.966,lid(.67,2.075)),(.979,lid(.59,2.057))],segs=11,align=false) | rot(90,0,0)
+# Rear tub wraps around the seat base and rolls down to the bag rack.
+def tub(w,y,c) = [(-w+c,-.12),(w-c,-.12),(w-.026,-.086),(w,-.018),(w,y-.079),(w-.022,y-.025),(w-.078,y),(-w+.078,y),(-w+.022,y-.025),(-w,y-.079),(-w,-.018),(-w+.026,-.086)]
+Battery = loft([(.271,tub(.568,.516,.096)),(.355,tub(.651,.526,.086)),(.55,tub(.69,.544,.09)),(.649,tub(.695,.55,.09)),(.677,tub(.644,.533,.104))],segs=12,align=false)
+Wing = loft([(-1.23,nose(.56,.59,.794,.009)),(-1.167,nose(.688,.583,.844,.017)),(-.92,nose(.721,.581,.835,.017)),(-.701,nose(.72,.584,.79,.014)),(-.495,nose(.659,.579,.732,.009))],segs=15,align=false) | rot(90,0,0)

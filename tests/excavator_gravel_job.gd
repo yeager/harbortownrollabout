@@ -7,7 +7,7 @@ func check_job() -> void:
 	var scene := preload("res://main.tscn")
 	var game = scene.instantiate()
 	root.add_child(game)
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT).pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
 	if "--reach-only" in OS.get_cmdline_user_args():

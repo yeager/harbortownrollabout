@@ -1127,8 +1127,8 @@ func _ready() -> void:
 		var travel := 1 if i%2==0 else -1
 		var offset := (i+.35)*length/4
 		var pose := _carriageway_pose(offset,travel)
-		var scene := "res://vehicles/traffic_suv_blue.glb" if travel>0 else "res://vehicles/traffic_suv_silver.glb"
-		var actor: Node3D = world._spawn_traffic(scene,pose.origin.x,pose.origin.z,travel,4.8)
+		var scene: String = world.VEHICLE_SCENES_ALL[world.EVERYDAY[6+i]]
+		var actor: Node3D = world._spawn_traffic(scene,pose.origin.x,pose.origin.z,travel,4.8,1.0)
 		var road_car: Dictionary = world.traffic_data.pop_back()
 		road_car.offset = offset
 		road_cars.append(road_car)
@@ -1696,7 +1696,9 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 		var yield_offset := float(car.get("yield_offset", 0.0))
 		# Do not stop halfway round a bend: a long responding vehicle still needs
 		# room to straighten before it can pass the pulled-over car.
-		if yield_offset > .001:
+		# A kerb or post can prevent the full pull-over. Keep following the
+		# swept lane until there is room for the emergency vehicle to pass.
+		if yield_offset > .001 and yield_offset >= float(car.yield_target) - .03:
 			var approach_pose := _carriageway_pose(float(car.offset) - travel * (float(car.length) + 9.0), travel)
 			if actor.basis.z.dot(approach_pose.basis.z) >= .995:
 				clearance = minf(clearance, 0.0)
@@ -1708,10 +1710,10 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 			var exits := junction_vehicles.duplicate()
 			for other in active_cars:
 				if other.actor != actor:
-					exits.append(other.actor.transform * AABB(Vector3(-.94, -.3, -float(other.length)),
-						Vector3(1.88, 2.4, 2.0 * float(other.length))))
+					exits.append(other.actor.transform * AABB(Vector3(-float(other.width), -.3, -float(other.length)),
+						Vector3(2.0 * float(other.width), 2.4, 2.0 * float(other.length))))
 			clearance = minf(clearance, world.street_signals.junction_queue_gap(
-				actor.position, -actor.basis.z, car.length, 2.0 * float(car.length), .94, exits))
+				actor.position, -actor.basis.z, car.length, 2.0 * float(car.length), float(car.width), exits))
 		for crossing in occupied_crossings:
 			if int(crossing.y) != travel:
 				continue
@@ -1769,9 +1771,12 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 				continue
 			next_offset = safe_offset
 			next = safe_pose
-		world._roll_wheels(car.wheels, actor.position.distance_to(next.origin), -actor.global_basis.z)
+		var roll_distance := actor.position.distance_to(next.origin)
+		var old_heading := actor.rotation.y
+		world._roll_wheels(car.wheels, roll_distance, -actor.global_basis.z)
 		if actor.transform != next:
 			actor.transform = next
+		world._steer_traffic_car(car,old_heading,roll_distance)
 		car.offset = fposmod(next_offset,street_length)
 	return traffic_bounds
 

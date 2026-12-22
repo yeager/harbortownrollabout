@@ -7,6 +7,12 @@ const TOE_CLEARANCE := .24
 const MAX_SUBSTEP := .08
 const DYNAMIC_ROOTS := ["Bow gate pivot", "Stern gate pivot", "FerryHelm"]
 const DECKS := {"lower":"Lower deck reference", "promenade":"Promenade deck reference", "wheelhouse":"Wheelhouse deck reference"}
+# Ten 193 mm treads on Lotten. Limit the cadence to about 3.4 steps/s
+# while keeping the open-deck walk and run speeds.
+const TREAD_RUN := .193
+const STAIR_SPEED := .66
+var stair_bottom := Vector3.INF
+var stair_top := Vector3.INF
 var active := false
 var local_position := Vector3.ZERO
 var local_heading := 0.0
@@ -87,6 +93,10 @@ func build(game) -> bool:
 		var body := _add_body(dynamic[group],transform)
 		moving.append({"node":group,"body":body,"transform":transform})
 	deck_heights.clear()
+	var lower := owner_ferry.find_child("Stair bottom reference",true,false) as Node3D
+	var upper := owner_ferry.find_child("Stair top reference",true,false) as Node3D
+	stair_bottom = _boat_transform(lower).origin if lower else Vector3.INF
+	stair_top = _boat_transform(upper).origin if upper else Vector3.INF
 	for key in DECKS:
 		var marker := owner_ferry.find_child(DECKS[key],true,false) as Node3D
 		if marker != null: deck_heights[key]=snappedf(owner_ferry.to_local(marker.global_position).y,.001)
@@ -249,6 +259,12 @@ func clear(game, point: Vector3) -> bool:
 	query_count += 1
 	return PhysicsServer3D.space_get_direct_state(space).intersect_shape(query,1).is_empty()
 
+func on_companionway() -> bool:
+	# Include the landings but keep the lower saloon beneath the stairs clear.
+	var pos := local_position
+	return absf(pos.x-stair_bottom.x)<.505 and pos.z>=stair_top.z-.31 and pos.z<=stair_bottom.z+.23 \
+		and (pos.y>stair_bottom.y+.16 or pos.z>stair_bottom.z-.30)
+
 func advance(game, delta: float, input: Variant = null) -> float:
 	if not active or not is_finite(delta) or delta<=0: return 0.0
 	step_delta=delta
@@ -259,7 +275,13 @@ func advance(game, delta: float, input: Variant = null) -> float:
 	local_heading=wrapf(local_heading-clampf(keys.x,-1,1)*2.5*delta,-PI,PI)
 	var run_key := KEY_CTRL if game.get("ctrl_run")==true else KEY_SHIFT
 	var running: bool = (Input.is_key_pressed(run_key) or Input.is_action_pressed("pad_left_shoulder")) and game.get("winded")!=true and keys.y<0
+	var stairs := on_companionway()
+	if stairs:
+		running = false
 	var desired := Basis(Vector3.UP,local_heading).z*clampf(keys.y,-1,1)*(Gait.RUN_SPEED if running else Gait.WALK_SPEED)
+	if stairs:
+		desired = desired.limit_length(STAIR_SPEED)
+		velocity = velocity.limit_length(STAIR_SPEED)
 	velocity=velocity.move_toward(desired,(14.0 if keys.is_zero_approx() else 9.0)*delta)
 	var motion := velocity*minf(delta,.25)
 	var before := local_position

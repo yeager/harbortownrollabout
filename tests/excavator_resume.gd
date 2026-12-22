@@ -6,7 +6,7 @@ func _initialize() -> void:
 func check_resume() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size()).pressed.emit()
+	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT).pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
 	game.traffic_data.clear()

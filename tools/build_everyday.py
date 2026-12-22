@@ -1,0 +1,343 @@
+"""Generate ten compact road bodies. Run in Blender after installing Bob."""
+import re
+import sys
+from pathlib import Path
+from math import pi, cos, sin
+import bpy
+sys.path.insert(0,str(Path(__file__).parent))
+from specialist_parts import attach, Vehicle, bob_parts, Batch, pivot, finish, save, ROOT, DARK, LIGHT, TYRE, TRIM, STEEL
+
+# Nose glass, roof start/end, backlight, roof crest, tumblehome, default enamel.
+profiles = {
+    'Pinna': (-.987,-.55,1.602,1.782,2.035,.112,'95b947'),
+    'Tindra': (-1.30,-.31,1.015,1.684,1.974,.206,'e36c40'),
+    'Ylva': (-1.151,-.265,.895,1.657,1.916,.235,'bc243c'),
+    'Glimt': (-1.078,-.312,1.385,1.965,1.877,.164,'3053a2'),
+    'Tour': (-1.165,-.188,1.816,2.209,1.904,.202,'16695f'),
+    'Otta': (-1.176,-.229,.868,2.19,1.89,.199,'bfc6ce'),
+    'Sal': (-.932,-.093,1.062,1.81,1.902,.185,'6b92aa'),
+    'Juni': (-1.227,-.316,.828,1.829,2.034,.254,'dfad25'),
+    'Dunge': (-1.167,-.555,1.673,2.068,2.117,.148,'616949'),
+    'Brygga': (-1.48,-.83,2.046,2.237,2.294,.096,'f0ebdd')
+}
+keys = ['fait_pinna','renaud_tindra','toya_ylva','voksmark_glimt','pejo_tour',
+        'skova_otta','volva_sal','nissla_juni','dassa_dunge','citron_brygga']
+parts = bob_parts("everyday")
+white = 'ffffff'
+def build(i,label,l,b,w,r,h,n,t):
+    a,f,g,d,H,inset,colour = profiles[label]
+    key = keys[i]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    car = Vehicle.__new__(Vehicle)
+    car.parts,car.wheels = parts,{}
+    car.root = pivot(label)
+    car.root.rotation_euler.z = pi
+    car.paint = finish('Interior and running gear',.11,.46)
+    car.static = trim = Batch()
+    paint, glass, stop, reverse, head = [Batch() for j in range(5)]
+    u = w-inset
+    bow = [.042,.156,.121,.043,.061,.084,.064,.148,.037,.052][i]
+    rise = [.022,.101,.164,.043,.083,.061,.054,.212,.028,.02][i]
+    flare = [.023,.039,.073,.026,.046,.039,.032,.091,.069,.021][i]
+    sweep = [.122,.259,.289,.173,.224,.205,.168,.285,.113,.154][i]
+    y = H-.075-bow*.49
+    def bulge(z):
+        return flare*max(0,1-((abs(z)-b)/.787)**2)
+    def belt(z):
+        return h+rise*min(1,max(0,(z-.23)/(d-.23)))**2
+    def corner(x):
+        return sweep*(abs(x)/w)**3
+    roof = trim if i in (1,2,7) else paint
+    roof_colour = ['ffffff','fff3d4','201e2b','ffffff','ffffff','ffffff','ffffff','152338','ffffff','ffffff'][i]
+    lift = .09 if i in (7,8,9) else 0
+    seat = .507+lift
+    deck = seat-.377
+    trim.box((0,deck-.024,0),(1.185,.048,1.63),DARK,.078)
+    trim.box((0,deck+.084,.24),(1.386,.137,1.164),TRIM,.036)
+    for s in (-1,1):
+        # Both Bob pressings retain the negative space swept by the tyres.
+        points,faces=parts[label]
+        paint.add([(s*(x-(sweep+.043)*max(0,(abs(z)-l+.418)/.302)**1.64),Y,z)
+                   for x,Y,z in points],faces,white)
+        stations = [a+(d-a)*k/12 for k in range(13)]
+        def waist(z):
+            width = w+bulge(z)
+            Y = belt(z)
+            return [(s*x,v,z) for x,v in [(w-.112,h-.21),(w-.007,h-.19),
+                (width,h-.145),(width+.008,Y-.108),(width-.013,Y-.051),
+                (w-.046,Y+.007),(w-.103,Y+.019),(w-.14,Y-.012)]]
+        paint.loft([waist(z) for z in stations],white)
+        # Rolled metal above the wheel opening joins the sides to the hood and boot.
+        for sign,top,end in [(-1,n,a),(1,t,d)]:
+            haunch = []
+            for j in range(8):
+                v=j/7
+                z=(end-sign*.026)*(1-v)+sign*(max(abs(end)+.071,l-.257))*v
+                Y=belt(end)*(1-v)+top*v+.035*sin(pi*v)
+                width=w+bulge(z)-(.066+sweep*.206)*v**3
+                low=max(2*r-.017,Y-.247)
+                haunch.append([(s*x,hi,z) for x,hi in
+                               [(w-.178,low-.021),(width-.009,low),(width+.003,Y-.129),
+                                (width-.012,Y-.078),(width-.071,Y-.036),(w-.187,Y-.042)]])
+            paint.loft(haunch,white)
+        trim.loft([[(s*(w+dx),belt(z)+dy,z) for dx,dy in
+                    [(-.1,.014),(-.057,.002),(-.05,.024),(-.088,.045)]]
+                   for z in [a+.011]+stations[1:-1]+[d-.012]],DARK)
+        trim.box((s*(w-.028),.267,0),(.079,.097,b*2-r*2-.034),TYRE,.019)
+        for z in [-b,b]:
+            radius = r-.062
+            spin = pivot('Rolling wheel '+str(s)+' '+str(z),car.root,(s*(w-.104),radius,z))
+            if not car.wheels:
+                wheel = Batch()
+                section = [(-.09,.49),(-.106,.78),(-.074,.96),(-.049,1),
+                           (.049,1),(.074,.96),(.106,.78),(.09,.49)]
+                wheel.loft([[(x,radius*m*sin(j*pi/12),radius*m*cos(j*pi/12)) for x,m in section]
+                            for j in range(24)],TYRE,True)
+                wheel.rod((-.087,0,0),(.085,0,0),radius*.565,DARK,24)
+                wheel.ring((.091,0,0),(1,0,0),radius*.532,.016,LIGHT,24,5)
+                for k in range(5+i%4):
+                    angle = 2*pi*k/(5+i%4)
+                    wheel.rod((.088,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
+                              .029,STEEL if i in (2,7,8) else LIGHT,6)
+                wheel.rod((.076,0,0),(.116,0,0),.068,STEEL,12)
+                obj=wheel.build('Tire and alloy',spin,car.paint,smooth=True)
+                car.wheels[0]=obj.data
+            else:
+                obj=attach(bpy.data.objects.new('Tire and alloy',car.wheels[0]),spin,(0,0,0))
+            if s<0: obj.rotation_euler.z=pi
+            trim.rod((s*.012,radius,z),(s*(w-.078),radius,z),.075,TRIM)
+            # Form a continuous wheel lip instead of a chain of straight rods.
+            band = [.046,.031,.061,.025,.039,.024,.021,.093,.083,.04][i]
+            surround = trim if i in (0,7,8,9) else paint
+            def lip(angle):
+                return [(s*(w+x),radius+R*sin(angle),z+R*cos(angle)) for R,x in
+                    [(r,-.048),(r,.014),(r+band*.35,.026+flare*.56),
+                     (r+band,.012+flare*.28),(r+band+.01,-.065)]]
+            # Recessed mudguard closes the view into the opposite wheel well.
+            trim.loft([[(s*(w-dx),radius+R*sin(angle),z+R*cos(angle))
+                        for dx,R in [(.047,r-.011),(.392,r-.012),(.404,r+.018),(.049,r+.021)]]
+                       for angle in [pi*k/12 for k in range(13)]],TYRE)
+            trim.rod((s*(w-.427),radius,z),(s*(w-.409),radius,z),radius-.086,TYRE,16)
+            surround.loft([lip(pi*k/14) for k in range(15)],TYRE if surround is trim else white)
+        # Curved glass follows the rake of each cabin. Pillars widen below the roof.
+        pp = [.44,.56,.47,.413,.373,.395,.427,.515,.39,.357][i]
+        rear = [.103,.149,.174,.21,.091,.116,.14,.214,.18,.114][i]
+        def frame(v):
+            curve = 4*v*(1-v)
+            x = w-.074+(u-w+.074)*v+.033*curve
+            return (x,h+(y-h)*v,a+(f-a)*v-bow*.88*curve,d+(g-d)*v+bow*curve)
+        levels = [0,.24,.53,.78,.935,1]
+        for post in range(3):
+            rings = []
+            for v in levels:
+                x,Y,z0,z1 = frame(v)
+                z = [z0,pp-.068*v,z1][post]
+                wide = [.056+.025*v,.048,rear*(.83-.23*v)][post]
+                lo = Y+(1-v)*(belt(z)-h)-.017+.024*v
+                rings.append([(s*(x+dx),lo,z+wide*k) for dx,k in
+                              [(-.054,-.95),(.016,-1),(.038,-.74),(.038,.74),(.009,1),(-.054,.94)]])
+            dark = post==1 or (i in (1,7) and post==2)
+            (trim if dark else paint).loft(rings,DARK if dark else white)
+        panes=[]
+        for v in levels:
+            x,Y,z0,z1 = frame(v)
+            panes.append([(s*(x+dx),Y+(1-v)*(belt(z)-h),z)
+                          for dx,z in [(-.007,z0+.033),(.007,z0+.033),(.007,z1-.054),(-.007,z1-.054)]])
+        glass.loft(panes,'87b7c8')
+        if i in (0,4,8,9):
+            trim.rod((s*(w-.074),belt(1.245),1.245),(s*u,y,1.144),.036,DARK)
+            for z in (f+.174,g-.17):
+                trim.rod((s*(u-.109),H-.082,z),(s*(u-.109),H+.049,z),.029,DARK)
+            trim.rod((s*(u-.109),H+.046,f+.142),(s*(u-.109),H+.046,g-.134),.03,STEEL)
+        for z,lo in [(-.729,.30),(.417,.293)]:
+            trim.rod((s*(w+.004),lo,z),(s*(w+.004),h-.203,z),.007,TRIM,5)
+            trim.rod((s*(w+.004),h-.204,z),(s*(w+bulge(z)+.014),h-.106,z),.007,TRIM,5)
+            trim.rod((s*(w+bulge(z)+.014),h-.107,z),(s*(w-.038),h+.009,z),.007,TRIM,5)
+        trim.rod((s*w,.348,-.732),(s*w,.348,.417),.006,TRIM,5)
+        trim.rod((s*w,.349,.415),(s*w,.348,b-r-.038),.006,TRIM,5)
+        trim.rod((s*(w+.004),2*r-.054,b),(s*(w+bulge(b)+.01),belt(b)-.083,b-.077),.007,TRIM,5)
+        if i in (0,7,8,9):
+            trim.box((s*w,.404,.011),(.033,.095,2*(b-r)-.043),TRIM,.014)
+        for z in [.236,1.086]:
+            trim.box((s*(w+bulge(z)+.014),belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)
+        trim.rod((s*(w-.067),h,a+.225),(s*(w+.085),h+.099,a+.29),.032,TRIM)
+        trim.loft([[(s*(w+.112+dx*cos(k*pi/6)),h+.123+dy*sin(k*pi/6),a+z)
+                    for k in range(12)] for dx,dy,z in [(.041,.032,.176),(.109,.065,.231),(.113,.066,.328),(.101,.057,.345)]],DARK)
+        trim.loft([[(s*(w+.112+.092*cos(k*pi/6)),h+.123+.048*sin(k*pi/6),a+z)
+                   for k in range(12)] for z in (.34,.351)],LIGHT)
+        first=len(trim.vertices)
+        car.operator((s*.405,seat,.097),wheel=s<0,lever=False)
+        for j in range(first,len(trim.vertices)):
+            x,Y,z=trim.vertices[j]
+            trim.vertices[j]=(x,max(Y,deck-.007),z)
+        # Recessed front and rear amber lens mounts.
+        pivot("Front flasher "+str(s),car.root,(s*(w-.262),n-.362,-l+corner(w-.262)-.021))
+        pivot("Rear flasher "+str(s),car.root,(s*(w-.342),t-.148,l-corner(w-.342)+.019))
+        trim.rod((s*(w-.673),h+.009,a-.008),(s*.358,h+.092,a+.034),.012,TYRE,6)
+        trim.rod((s*.358-.218,h+.068,a+.022),(s*.358+.212,h+.11,a+.046),.012,TYRE,6)
+    crown = []
+    for k in range(11):
+        v = k/10
+        z = f-.087+(g-f+.185)*v
+        end = abs(2*v-1)
+        high = H+.008-bow*.63*end**2-.036*end**6
+        W = u+.056-.04*end**4
+        crown.append([(x*W,high-dy,z) for x,dy in [(-1,.103),(-.986,.067),(-.923,.034),
+                  (-.733,.013),(-.41,.003),(0,0),(.41,.003),(.733,.013),(.923,.034),
+                  (.986,.067),(1,.103),(.965,.134),(.843,.097),(0,.077),(-.843,.097),(-.965,.134)]])
+    roof.loft(crown,roof_colour)
+    for sign in (-1,1):
+        rings=[]
+        for v in levels:
+            x,Y,z0,z1=frame(v)
+            z=z0 if sign<0 else z1
+            high=Y+(1-v)*(belt(z)-h)-.024+.041*v
+            rings.append([(x*X,high,z+sign*(dz+.056*(1-X**2))) for dz,path in
+                         [(-.009,range(-4,5)),(.009,range(4,-5,-1))] for j in path for X in [j*.246]])
+        glass.loft(rings,'9cc5db')
+    trim.box((0,seat+.25,-.873),(1.012,.367,.336),DARK,.075)
+    trim.box((0,seat+.445,-.831),(1.352,.089,.37),TRIM,.081)
+    trim.box((0,seat+.373,-.697),(.315,.199,.063),DARK,.031)
+    trim.box((0,seat+.383,-.658),(.276,.153,.021),'428494')
+    for x in [-.48,-.338]:
+        trim.rod((x,seat+.38,-.716),(x,seat+.38,-.681),.061,STEEL,16)
+        trim.rod((x,seat+.38,-.686),(x,seat+.38,-.67),.052,DARK,16)
+        trim.rod((x,seat+.38,-.668),(x-.027,seat+.409,-.668),.005,'ed6951',5)
+    trim.box((0,seat-.104,1.05),(1.34,.24,.546),TRIM,.073)
+    trim.box((0,seat+.24,1.31),(1.341,.697,.19),DARK,.08)
+    for s in (-1,1):
+        trim.box((s*.459,seat+.61,1.312),(.304,.152,.135),TRIM,.058)
+    for sign,top,end in [(-1,n,a),(1,t,d)]:
+        # Rounded plan corners and rolled edges of the hood and tailgate.
+        rings=[]
+        lower=[]
+        for k in range(-10,11):
+            p=k/10
+            X=(w-.031)*p
+            edge=abs(p)**8
+            nose=max(b+r+.112,l-corner(X)-.061*edge)
+            high=top-.057*p*p-.035*edge
+            back=belt(end)+.019-.041*p*p-.031*edge
+            Z=min(abs(end)-.032,nose-.227)
+            gap=nose-Z
+            rings.append([(X,V,sign*z) for V,z in [
+                (.311,nose-.081),(.354,nose-.008),(.468,nose+.008),
+                (high-.137,nose),(high-.077,nose-.038),(high-.028,nose-.091),
+                (high+.003,nose-gap*.38),(high+(back-high)*.64+.025,nose-gap*.7),
+                (back,Z),(back-.09,Z-.004),(high-.092,nose-.088),(.338,nose-.105)]])
+            lower.append([(X*.984,V,sign*(nose+z)) for V,z in
+                         [(.238,-.067),(.26,-.021),(.312,.014),(.377,.008),(.412,-.044),(.37,-.085)]])
+        paint.loft(rings,white)
+        trim.loft(lower,TYRE)
+        plate = l+.07 if sign<0 else l
+        if sign<0:
+            trim.box((0,.553,-l-.03),(.479,.086,.093),TRIM)
+        trim.box((0,.557,sign*plate),(.505,.111,.025),'f4f3e7',.011)
+        trim.box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
+        trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
+        for k in range(6):
+            X=(k-2.5)*.064+.017
+            for j,(dx,dy) in enumerate([(0,.027),(.019,.013),(.019,-.013),(0,-.027),(-.019,-.013),(-.019,.013),(0,0)]):
+                if not (0x77,0x76,0x78,0x3f,(0x3f,6,91,79,102,109,125,7,127,111)[i],0x6d)[k] & 1<<j: continue
+                trim.box((X+dx,.557+dy,sign*(plate+.013)),(.028 if dx==0 else .008,.006 if dx==0 else .016,.005),DARK)
+    # Bands follow the actual rounded fascias on both ends. Coordinates give
+    # lateral station, centre height and lens thickness at each station.
+    def strip(batch,side,sign,stations,colour,depth=.027):
+        batch.loft([[(side*x,Y+dy*width,sign*(l-corner(x)-.074*(x/w)**8+depth+dz))
+                     for dy,dz in [(-.5,-.048),(-.49,-.007),(-.36,0),(.36,0),(.49,-.008),(.5,-.042)]]
+                    for x,Y,width in stations],colour)
+    def intake(low,high,base,cap,finish,depth=.022):
+        trim.loft([[(x,Y,-l+corner(x)+dz-depth) for Y,W in [(low,base),(high,cap)]
+                   for x,dz in ([(p*W,.082),(p*W,0)] if Y==low else [(p*W,0),(p*W,.082)])]
+                   for p in [-1,-.923,-.71,-.39,0,.39,.71,.923,1]],finish)
+    # Different air dams, lattice orientation and radiator openings.
+    lo,hi,base,cap = [
+        (.386,.626,.547,.587),(.36,.612,.527,.414),(.328,.766,.669,.365),
+        (.357,.604,.869,.792),(.389,.826,.277,.529),(.614,.856,.369,.482),
+        (.575,.902,.369,.384),(.395,.949,.233,.519),(.696,.99,.645,.677),
+        (.369,.731,.664,.602)][i]
+    intake(lo-.02,hi+.022,base+.024,cap+.025,STEEL if i in (5,6,7) else TRIM)
+    intake(lo,hi,base,cap,DARK,.036)
+    if i in (4,5,6,8):
+        for j in range(-6,7):
+            x=j*min(base,cap)/7
+            trim.rod((x,lo+.005,-l+corner(x)-.041),(x,hi-.005,-l+corner(x)-.041),.009,STEEL,5)
+    else:
+        for j in range(1,4):
+            width=(base+(cap-base)*j/4)-.042
+            Y=lo+(hi-lo)*j/4
+            strip(trim,1,-1,[(k*width/4,Y,.018) for k in range(-4,5)],TRIM,.059)
+    if i in (0,1,3,9):
+        intake(n-.271,n-.159,.47,.49,DARK)
+    if i in (5,6,8):
+        intake(.365,.484,.761,.683,TYRE)
+    trim.rod((0,n-.222,-l+.059),(0,n-.222,-l-.064),.054,LIGHT,10)
+    # Lamp graphics are part of the working light meshes, including upper DRLs.
+    beams = [
+        [(.46,.79,.124),(.507,.799,.194),(.736,.825,.19),(.807,.819,.119)],
+        [],
+        [(.352,.724,.025),(.54,.739,.088),(.709,.792,.141),(.859,.837,.038)],
+        [(.34,.761,.063),(.485,.737,.127),(.771,.777,.108),(.907,.796,.058)],
+        [(.472,.77,.067),(.666,.782,.098),(.936,.824,.022)],
+        [(.482,.795,.057),(.69,.764,.137),(.898,.809,.107)],
+        [(.39,.807,.052),(.608,.827,.066),(.911,.862,.042)],
+        [(.381,.952,.029),(.656,.955,.064),(.877,.991,.031)],
+        [(.575,.819,.07),(.755,.856,.083),(.95,.86,.158)],
+        [(.417,.878,.045),(.77,.87,.062),(.931,.894,.04)]][i]
+    tails = [
+        [(.669,.898,.364),(.782,.913,.396),(.839,.936,.29)],
+        [(.426,.842,.151),(.5,.837,.221),(.74,.837,.223),(.796,.849,.107)],
+        [(.239,.879,.052),(.521,.885,.107),(.747,.951,.166),(.916,.928,.035)],
+        [(.274,.882,.067),(.588,.891,.138),(.861,.922,.126)],
+        [(.36,.918,.047),(.589,.927,.079),(.914,.92,.113)],
+        [(.304,.878,.034),(.687,.863,.076),(.901,.937,.166)],
+        [(.289,.913,.044),(.716,.944,.068),(.905,.947,.201)],
+        [(.294,.971,.052),(.556,1.008,.147),(.861,1.092,.086),(.921,1.109,.021)],
+        [(.552,.931,.082),(.733,.917,.175),(.949,.972,.091)],
+        [(.737,.914,.416),(.864,.918,.433),(.933,.905,.338)]][i]
+    if i in (1,2,4,7):
+        strip(trim,1,1,[(k*.109,t-.224,.214) for k in range(-8,9)],DARK,.011)
+    for s in (-1,1):
+        if beams:
+            strip(trim,s,-1,[(x+(.009 if x!=beams[0][0] else -.009),v,width+.058) for x,v,width in beams],TYRE,.033)
+            strip(head,s,-1,beams,white,.049)
+        if i in (1,7,9):
+            X=s*[0,.606,0,0,0,0,0,.684,0,.769][i]
+            Y=.721 if i!=7 else .666
+            Z=-l+corner(X)+.036
+            R=.139 if i!=9 else .096
+            trim.rod((X,Y,Z+.09),(X,Y,Z-.056),R+.034,TYRE,20)
+            head.rod((X,Y,Z-.043),(X,Y,Z-.07),R,white,20)
+            trim.ring((X,Y,Z-.068),(0,0,1),R,.012,STEEL,20,5)
+        if i==4:
+            strip(head,s,-1,[(.735,.56,.303),(.763,.571,.354)],white)
+        if i==6:
+            strip(head,s,-1,[(.674,.836,.142),(.718,.843,.167)],white,.041)
+        if i==8:
+            strip(head,s,-1,[(.58,.961,.065),(.757,.873,.067)],white,.043)
+        strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
+        strip(stop,s,1,tails,white,.051)
+        if i in (4,6,8):
+            for j in range(3 if i==4 else 1):
+                X=.55+.108*j if i==4 else .674
+                strip(stop,s,1,[(X,.823,.146),(X+.051,.85,.138)],white,.058)
+        strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
+    if i in (1,2,3,4,7,8):
+        trim.box((0,y+.031,g+.102),(2*u,.069,.209),DARK,.079)
+    if i==9:
+        trim.rod((0,.63,l+.012),(0,t-.123,l+.012),.007,DARK)
+    for batch,name,tint in [(paint,'Everyday enamel',colour),(stop,'Tail lamp','de1f2c'),
+                            (reverse,'Reverse lamp','e3e3da'),(head,'Headlight lens','fff2da')]:
+        mat=finish(name,.19,.348)
+        mat.node_tree.nodes.remove(next(x for x in mat.node_tree.nodes if x.type=='VERTEX_COLOR'))
+        c=tuple((int(tint[j:j+2],16)/255)**2.2 for j in (0,2,4))+(1,)
+        mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=c
+        mat.diffuse_color=c
+        batch.build(name,car.root,mat,smooth=True)
+    trim.build('Fittings',car.root,car.paint,smooth=True)
+    glass.build('Safety glazing',car.root,finish('Safety glazing',.06,.128,.26))
+    save(key,'vehicles',car.root)
+
+for i,(label,params) in enumerate(re.findall(r'^(\w+) = cheek\((.+)\)',(ROOT/'tools/everyday.bob').read_text(),re.M)):
+    if '--' not in sys.argv or label in sys.argv:
+        build(i,label,*map(float,params.split(',')))

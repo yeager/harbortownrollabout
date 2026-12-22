@@ -2153,6 +2153,39 @@ msgstr "Återställ handkontrollens inställningar"
 msgid "Trigger dead zone"
 msgstr "Dödzon för avtryckare"
 
+msgid "Golf cart"
+msgstr "Golfbil"
+
+msgid "Fait Pinna"
+msgstr "Fait Pinna"
+
+msgid "Renaud Tindra"
+msgstr "Renaud Tindra"
+
+msgid "Toya Ylva"
+msgstr "Toya Ylva"
+
+msgid "Voksmark Glimt"
+msgstr "Voksmark Glimt"
+
+msgid "Pejo 38 Tour"
+msgstr "Pejo 38 Tour"
+
+msgid "Skova Otta"
+msgstr "Skova Otta"
+
+msgid "Volva Säl"
+msgstr "Volva Säl"
+
+msgid "Nissla Juni"
+msgstr "Nissla Juni"
+
+msgid "Dassa Dunge"
+msgstr "Dassa Dunge"
+
+msgid "Citron Brygga"
+msgstr "Citron Brygga"
+
 msgid "Voksmark Passaro"
 msgstr "Voksmark Passaro"
 

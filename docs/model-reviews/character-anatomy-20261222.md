@@ -1,0 +1,49 @@
+# Character anatomy, gait and access review
+
+The comparison uses the isolated 8e4b1a38 game and a second copy with this revision. The source is original procedural geometry. Identity, clothes, stature, profile colours and the existing rig follow the game's portraits and player walk artwork. No private photograph is included.
+
+## Construction and references
+
+Astra 6.3 authored the Bob lofts in `tools/character_joints.bob`. With Bob 0.1.5 on PATH, run the following under Blender 5.3.1 from the game root.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python tools/build_character.py
+blender -b --factory-startup --python-exit-code 1 --python tools/build_hands.py
+```
+
+The character builder checks Bob volumes and dimensions, welds and unwraps the parts and exports them alongside the tailored garments. It runs the portrait generator for both players and saves Characters.blend. Hand meshes are a separate build. Import with the project's pinned Godot build. The importer extracts small matching iris images per portrait and material. Keep the Pupil material addressable for cab sightline tests.
+
+- [Blender Studio stylized character workflow](https://studio.blender.org/training/stylized-character-workflow/5da058f0e2e7bac4cc81bd56/) and [eye anatomy](https://www.proko.com/course-lesson/how-to-draw-eyes-anatomy-and-structure) informed the curved eye surface and shaped lid rims. The pupil and iris share the cornea's curvature. Upper and lower lid boundaries follow it.
+- [Nasal planes](https://www.proko.com/course-lesson/how-to-draw-a-nose-anatomy-and-structure) and [ear folds](https://www.proko.com/course-lesson/how-to-draw-ears-anatomy-and-structure) informed the brow, cheek, tip, chin, helix and concha. The ear fits below the spectacles. The neck flares under the collar.
+- [Hand anatomy](https://www.proko.com/course-lesson/how-to-draw-hand-bones-anatomy-for-artists/) informed the fused palm, knuckles and curved finger groups. Preserve Hand, Forearm and the local grip target. The trouser bridge keeps the vehicle seat datum. Sleeves and trouser cuffs keep the existing elbow, knee and ankle pivots.
+- [Monmouth walk phases](https://animation.monmouth.edu/instruct/animation/walk-cycle/) and [Animation Mentor sitting](https://www.animationmentor.com/blog/tutorial-animate-characters-sitting-down/) informed weight transfer, stance release, toe-off and torso tilt. Support anchors use the moving deck frame on Lotten. Ambient actors keep the existing pose update policy and share the new geometry.
+
+## Measured scope
+
+Full-detail visible meshes in the isolated headless scene, before distance LOD and batching, gave these counts. Surfaces are potential submissions. Renderer draw counts and hardware FPS require their own measurement.
+
+| Figure | Triangles before → after | Surfaces before → after | Locally moving transforms | Bones |
+|---|---:|---:|---:|---:|
+| Axel | 165348 → 77636 | 94 → 45 | 20 | 12 |
+| Alma | 191484 → 103776 | 107 → 58 | 20 | 12 |
+| Waiting medic | 151492 → 64788 | 32 → 31 | 17 | 12 |
+
+Indexed trainer detail replaces individual eyelet and lace objects. One subdivision level keeps the rounded garments and reduces skinning work. In one 1000-update headless sample player pose updates took about 31–32 microseconds without anchor tracking and 36 with it. The original took about 30–31 microseconds. The added contact work is limited to the player. These are isolated samples.
+
+- Blender game-profile audits passed all 18 imported component files. Random-colour and wire reviews cover the two heads, ear/neck, garments, sleeves and hands. Pivot-local components intentionally straddle zero. Remaining warnings include split edge vertices and stacked facial UVs, plus 35 back-to-back pairs on Alma's layered summer cap. The iris is deliberately mirrored. Do not use the stacked UVs for a unique light bake. Software Godot views cover front, three-quarter, profile, standing and side stride for both players and the medic.
+- `tests/character_ground_contact.gd` measures flat heel and toe samples through turns at 90 Hz. Maximum frame slip dropped from 7.53 mm to 0.116 mm. Both avatars lift their feet during stationary turns. The existing player gait, grip equivalence, jump, quay walkers, wheelchair and boule tests passed.
+- `tools/fleet_cabin_audit.gd` recorded 132 driver combinations. Seat measurements, visible driver state, recorded wheel offsets and shoulder reaches match the base. The 144 shell candidate ray checks had minimum sampled head clearance 19.58 mm. This samples face and hair bounds against cabin triangles and excludes a full accessory and limb collision proof. The AX40 seating test separately measured 106 and 200 mm headroom and 14 clear glazing rays for each player.
+- `tests/character_shopper_pose.gd` compares the physical trike handlebar and boots at the rig handoff. The previous animation ended 220 mm ahead of the actual hip. Both seated boot targets now coincide within 0.001 mm and palms reach the bar within 0.019 mm. The shoe rests on the raised traction ribs 8 mm above the foot mat. The kiosk and shopper test also passed.
+- `tests/character_lotten_contact.gd` follows both avatars up and down the ten treads. A lead toe can reach two risers ahead. Foot probes use the private deck triangles and the body still uses the original step tolerance. Only the marked companionway caps speed at 0.66 m/s. The changed timing exposed an inward gate striking a waiting passenger at 5.2 m from centre and pushing the walker into a bench. The gate now checks the swept leaf against the passenger, and button boarding uses a clear 4.12 m waiting point. The landing access test includes deliberate opening and closing obstructions. The ordinary boarding walk still traverses both gates, the saloon, stairs, promenade and wheelhouse. Both profiles passed passenger transfer and save/resume checks.
+
+The measurements cover a bounded anatomy and contact pass. Hardware performance, full motion footage and exhaustive swept body clearance across every vehicle remain separate review work.
+
+## Current-main integration review
+
+Root composed the revised silhouettes, golf cart and character changes onto main 93ad46f5, preserving the separate wash. All 154 driver contracts (77 road vehicles × both avatars) matched the revised-car baseline for seat, visibility, steering offset and shoulder reach. The eleven added vehicles also passed sampled interior head rays, palms, painting, boarding and stable-key resume for both avatars. Actual AMD X11/OpenGL views covered both avatars in each added vehicle. The existing Alma jacket windowpane artwork is identical in both character variants. This does not establish exhaustive swept limb clearance.
+
+The full prior 19-scenario composition check passed. On current main, eight additional checks passed: everyday_cars, golf_cart, wash_hall, workplace_selection, checkpoint_vehicle_ids, ferry_passenger, vehicle_audio and traffic_turn_indicators. All translated catalogs have 1,146 messages.
+
+The current-main hardware ABBA was rejected when the third warm run lost focus throughout all 600 intervals. Its complete serial learning cycle had byte-stable shader caches; the first two warm runs passed their individual gates. Root graphical inspection also found differing traffic colours: the new traffic_colour_offset has its own randomized generator, independent of the existing fixture seeds. No frame-rate gain is claimed from those runs. A separate revised fixture now controls that input before city construction, verifies ten realized paint colours, and requires stable initial focus while retaining all existing per-interval focus and completed-draw gates. Actual headless colour traces match across A and B. A complete accepted hardware comparison remains open. Linux results cannot establish Windows performance.
+
+The final canonical import and nine scenarios passed: everyday_cars, golf_cart, character_ground_contact, character_shopper_pose, character_lotten_contact, traffic_network_contacts, checkpoint_vehicle_ids, workplace_selection and wash_hall. All twelve Blender sources were checked for image datablocks: only the two procedurally generated HazelIris images were packed in Characters.blend; the eleven vehicle sources contain no images.

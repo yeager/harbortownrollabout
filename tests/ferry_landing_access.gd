@@ -42,6 +42,11 @@ func probe():
 		assert(access.landing_at(game.walker.position)==landing)
 		assert(access.near_boarding(game.walker.position)==landing)
 		assert(is_nan(access.height(game,68,z+sign_z*6.70)),"Closed gate must not provide ramp support")
+		var approach: Vector3 = game.walker.position
+		game.walker.position = game.ferry.to_global(Vector3(0,.68,sign_z*5.2))
+		access.advance(game,.5)
+		assert(access.opening[landing]<.01, "Inward gate struck a waiting passenger")
+		game.walker.position = approach
 		access.advance(game,.5)
 		assert(access.opening[landing]>.98)
 		var near:Vector3=Vector3(68,0,z+sign_z*6.68)
@@ -64,6 +69,10 @@ func probe():
 		assert(access.should_hold_departure(game,landing*29.0+4.9,landing*29.0+5.1))
 		access.advance(game,.5)
 		assert(access.opening[landing]>.98,"Gate closes on transferring child")
+		game.walker.position = game.ferry.to_global(Vector3(0,.68,sign_z*5.2))
+		assert(access.should_hold_departure(game,landing*29.0+4.9,landing*29.0+5.1))
+		access.advance(game,.5)
+		assert(access.opening[landing]>.98, "Closing gate struck a waiting passenger")
 		game.walker.position=Vector3(54,0,z)
 		access.advance(game,.5)
 		assert(access.opening[landing]<.01)

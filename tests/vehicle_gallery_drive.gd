@@ -360,8 +360,8 @@ func check_driving(game) -> void:
 		quit(1)
 		return
 	game.steady_player_lights = true
-	var legacy_tiles: int = game.VEHICLE_NAMES_ALL.size() + game.EXTRA_GALLERY_NAMES.size()
-	var expected_tiles: int = legacy_tiles + game.WorkplaceActivities.ENTRIES.size()
+	var legacy_tiles: int = game.LEGACY_ROAD_COUNT + game.EXTRA_GALLERY_NAMES.size()
+	var expected_tiles: int = legacy_tiles + game.WorkplaceActivities.ENTRIES.size() + game.VEHICLE_NAMES_ALL.size() - game.LEGACY_ROAD_COUNT
 	if game.vehicle_selector.get_child_count() != expected_tiles:
 		printerr("Missing vehicle picture buttons")
 		quit(1)
@@ -373,7 +373,7 @@ func check_driving(game) -> void:
 		game.FAMILY_ESTATE: "Voksmark Passaro",
 	}
 	for index in fictional_names:
-		var tile: Button = game.vehicle_selector.get_child(index)
+		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
 		if tile.text != fictional_names[index]:
 			printerr("Unexpected model name in the vehicle menu: ", tile.text)
 			quit(1)
@@ -398,16 +398,21 @@ func check_driving(game) -> void:
 	for tile: Button in game.vehicle_selector.get_children():
 		var index := tile.get_index()
 		if index >= legacy_tiles:
-			var workplace: Dictionary = game.WorkplaceActivities.ENTRIES[index - legacy_tiles]
+			var workplace: Dictionary
+			if tile.has_meta("road_id"):
+				var id: int = tile.get_meta("road_id")
+				workplace = {"name":game.VEHICLE_NAMES_ALL[id], "thumbnail":String(game.VEHICLE_SCENES_ALL[id]).get_basename()+"_thumbnail.png"}
+			else:
+				workplace = game.WorkplaceActivities.ENTRIES[index - legacy_tiles]
 			var picture: Texture2D = tile.icon
 			if picture == null or picture is AtlasTexture or picture.resource_path != workplace.thumbnail \
 					or site_pictures.has(picture.resource_path) or tile.get_meta("vehicle_name") != workplace.name:
-				printerr("Missing, reused or mismatched workplace picture on ", tile.text)
+				printerr("Missing, reused or mismatched gallery picture on ", tile.text)
 				quit(1)
 				return
 			var site_image := picture.get_image()
 			if site_image == null or not site_image.get_used_rect().has_area() or site_image.get_width() < 256 or site_image.get_height() < 128:
-				printerr("Empty or undersized workplace picture on ", tile.text)
+				printerr("Empty or undersized gallery picture on ", tile.text)
 				quit(1)
 				return
 			site_pictures[picture.resource_path] = true
@@ -429,7 +434,7 @@ func check_driving(game) -> void:
 		return
 	for index in road_indices:
 		game.mode = "menu"
-		var tile: Button = game.vehicle_selector.get_child(index)
+		var tile: Button = game.vehicle_selector.get_child(game._road_card(index))
 		tile.pressed.emit()
 		game.start_button.pressed.emit()
 		if index == game.ELECTRIC_SEDAN and not (check_teslo_roof(game) and check_driver_clearance(game, tile.text)):
@@ -1430,7 +1435,7 @@ func check_driving(game) -> void:
 		return
 	for extra in game.EXTRA_GALLERY_NAMES.size():
 		game.mode = "menu"
-		var tile: Button = game.vehicle_selector.get_child(game.VEHICLE_NAMES_ALL.size() + extra)
+		var tile: Button = game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT + extra)
 		Input.action_press("ui_up")
 		tile.pressed.emit()
 		game.start_button.pressed.emit()

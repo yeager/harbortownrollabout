@@ -1,0 +1,135 @@
+extends SceneTree
+
+var failures := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, message: Variant) -> void:
+	if not ok:
+		printerr("Failure ", message)
+		failures += 1
+
+# Measure the actual interior surface over a seated head. Roof rails and spoilers
+# can make a vehicle's overall height misleading.
+func ceiling(body: Node3D, model: Node3D, head: Vector3) -> float:
+	var result := INF
+	var covered := {}
+	for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		if not part.mesh: continue
+		var transform := body.global_transform.affine_inverse() * part.global_transform
+		if (transform * part.get_aabb()).end.y < 1.53: continue
+		var faces := transform * part.mesh.get_faces()
+		for i in range(0,faces.size(),3):
+			if maxf(faces[i].y,maxf(faces[i+1].y,faces[i+2].y)) < 1.53: continue
+			for dx in [-.12,0.0,.12]:
+				for dz in [-.12,0.0,.12]:
+					var ray := Vector3(head.x+dx,1.53,head.z+dz)
+					var hit = Geometry3D.ray_intersects_triangle(ray,Vector3.UP,faces[i],faces[i+1],faces[i+2])
+					if hit != null:
+						covered[Vector2(dx,dz)] = true
+						result = minf(result,hit.y)
+	return result if covered.size()==9 else INF
+
+func run() -> void:
+	seed(634)
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	var paths: Array = game.VEHICLE_SCENES_ALL
+	var keys := preload("res://scripts/checkpoint_vehicles.gd").keys(paths)
+	var traffic := {}
+	for item in game.traffic_data + game.tram.road_cars:
+		var id := paths.find(item.model.scene_file_path)
+		if id not in game.EVERYDAY: continue
+		traffic[id] = item
+		check(item.front_axle.size() == 2 and item.wheels.size() == 4, ["traffic wheels",id])
+		print("Traffic ", id," ",item.width," x ",item.length)
+	check(traffic.size()==10, "missing traffic models")
+	for id in game.BENCH_AND_CAR_DRIVERS:
+		var tile: Button = game.vehicle_selector.get_child(game._road_card(id))
+		check(tile.get_meta("road_id")==id, ["card",id])
+		for alma in [false,true]:
+			game.mode = "menu"
+			game.play_as_alma = alma
+			game._apply_player_appearance()
+			tile.pressed.emit()
+			game._start_game()
+			game._process(1.0/60)
+			check(game.vehicle_index == id and tile.button_pressed, ["menu",id])
+			check(game.player_wheels.size()==4 and game.front_knuckles.size()==2, ["wheels",id])
+			var driver: Node3D = game.road_driver
+			var stature := .88 if alma else 1.0
+			check(driver.visible and is_equal_approx(driver.scale.y, stature), ["stature", id, alma])
+			var body: Node3D = game.ambulance
+			var seat: Node3D = game.vehicle_model.find_child("Operator seat",true,false)
+			var hip := driver.to_global(Vector3.UP*.66)
+			check(hip.distance_to(seat.global_position)<.001, ["seat",id])
+			var crown := 0.0
+			var head := Vector3.ZERO
+			for mesh: MeshInstance3D in driver.find_children("*","MeshInstance3D",true,false):
+				if not mesh.is_visible_in_tree() or not mesh.mesh: continue
+				var bounds := body.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+				if bounds.end.y > crown:
+					crown = bounds.end.y
+					head = bounds.get_center()
+			var roof := ceiling(body,game.vehicle_model,head)
+			print("Fit ", id," ",alma," seat ",body.to_local(seat.global_position)," crown ",crown," roof ",roof)
+			check(is_finite(roof) and crown<roof, ["clearance",id])
+			for steer in [-.7,0.0,.7]:
+				game.mouse_steering = steer
+				game.steering = steer
+				game._process(1.0/60)
+				for i in 2:
+					var arm: Node3D = driver.get_meta("arms")[i]
+					var grip: Node3D = game.cabin_wheel.get_node("Left grip" if i==0 else "Right grip")
+					check(arm.get_node("Hand").to_global(game.PALM_GRIP).distance_to(grip.global_position)<.002, ["grip",id,i])
+			var colour := Color("#6a4896")
+			var masks := {}
+			for part: MeshInstance3D in game.vehicle_model.find_children("*","MeshInstance3D",true,false):
+				var mat := part.get_active_material(0) as StandardMaterial3D
+				if mat: masks[part] = mat.albedo_color
+			game.saved_vehicle_paint[keys[id]] = colour
+			game._apply_workshop_paint()
+			game._apply_parked_paint(keys[id])
+			check(game.paint_surfaces.size()==1,["mask",id])
+			for part: MeshInstance3D in masks:
+				var tint: Color = part.get_active_material(0).albedo_color
+				check(tint.is_equal_approx(colour if part.name in ["Everyday enamel","Cart enamel"] else masks[part]),["paint",id,part.name])
+			game.saved_vehicle_paint.erase(keys[id])
+			game._apply_workshop_paint()
+			game._apply_parked_paint(keys[id])
+			game.mouse_steering = 0.0
+			game.steering = 0.0
+			game.mouse_gas = true
+			var start := body.position
+			for frame in 36: game._process(1.0/60)
+			game.mouse_gas = false
+			check(body.position.distance_to(start)>.12, ["movement",id])
+			game.speed = 0
+			game._save_checkpoint()
+			check(game._valid_checkpoint(game.road_checkpoint) and game.road_checkpoint.vehicle_key==keys[id], ["checkpoint",id])
+			var expected := body.position
+			var copy: Dictionary = game.road_checkpoint.duplicate(true)
+			copy.vehicle = 0
+			var restored: Dictionary = game.CheckpointVehicles.normalize(copy,paths)
+			check(restored.vehicle==id, ["identity",id])
+			game.mode = "menu"
+			game._on_vehicle_selected(0)
+			game.road_checkpoint = restored
+			game._resume_road_checkpoint()
+			check(game.vehicle_index==id and body.position.distance_to(expected)<.002, ["resume",id])
+			game._change_seat()
+			check(game.walker.visible,["exit",id])
+			var parked: Node3D = game.parked_cars[id]
+			var home: Transform3D = game.fleet_home_registry[id].pose
+			game._park_at_home(parked,id)
+			check(parked.global_transform.is_equal_approx(home),["home",id])
+			var approach := parked.to_global(Vector3(-1.72,0,-.16))
+			approach.y = game._foot_height(approach.x,approach.z)
+			check(game._on_foot_clear(approach),["approach",id,approach])
+			game.walker.position = approach
+			game._change_seat()
+			check(game.vehicle_index==id and not game.walker.visible,["board",id])
+	print("Everyday failures ",failures)
+	game._finish_quit(false,int(failures>0))

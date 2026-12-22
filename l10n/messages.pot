@@ -2152,6 +2152,39 @@ msgstr ""
 msgid "Trigger dead zone"
 msgstr ""
 
+msgid "Golf cart"
+msgstr ""
+
+msgid "Fait Pinna"
+msgstr ""
+
+msgid "Renaud Tindra"
+msgstr ""
+
+msgid "Toya Ylva"
+msgstr ""
+
+msgid "Voksmark Glimt"
+msgstr ""
+
+msgid "Pejo 38 Tour"
+msgstr ""
+
+msgid "Skova Otta"
+msgstr ""
+
+msgid "Volva Säl"
+msgstr ""
+
+msgid "Nissla Juni"
+msgstr ""
+
+msgid "Dassa Dunge"
+msgstr ""
+
+msgid "Citron Brygga"
+msgstr ""
+
 msgid "Voksmark Passaro"
 msgstr ""
 

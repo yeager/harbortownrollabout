@@ -51,17 +51,18 @@ def build_hand(gripping, running=False, directory=CHARACTERS):
             faces.append(tuple((vertex_start+step,uv_start+step) for step in order))
 
     # Palm faces the thigh. Separate knuckles place the index toward the front.
-    loft([(0,.069,0,.015,.022),(0,.046,0,.023,.031),
+    loft([(0,.073,0,.019,.024),(0,.054,0,.021,.027),(0,.043,0,.024,.031),
           (.004,.025,-.002,.024,.037),(.005,.010,.001,.025,.040),
           (.002,-.002,.003,.023,.040),(0,-.009,.002,.020,.039),
           (0,-.019,.004,.014,.034)])
     for z, length, radius, knuckle_y in FINGERS:
         if gripping:
-            curl = .038
+            curl = .036 + (z+.026)*.09
             loft([(0,knuckle_y,z,radius,radius),(.002,-.023,z,radius,radius),
-                  (-curl*.32,-.017-length*.62,z,radius*.89,radius*.91),
-                  (-curl,-.016-length,z-.002,radius*.68,radius*.72),
-                  (-curl-.002,-.018-length,z-.002,.002,.003)])
+                  (-curl*.28,-.015-length*.60,z,radius*.98,radius),
+                  (-curl*.63,-.014-length*.82,z,radius*.83,radius*.92),
+                  (-curl*.91,-.012-length*.89,z-.001,radius*.79,radius*.80),
+                  (-curl,-.011-length*.85,z-.002,.004,.005)])
             continue
         spread = z * (.03 if running else .10)
         curl = .032 + (z+.026)*.23 if running else .010 + (z+.026)*.16
@@ -149,15 +150,16 @@ def refine_nail_contours(mesh):
     mesh.update()
 
 
-def finish_relaxed_hand():
+def finish_hand(gripping=False, running=False):
     import bpy
 
     with TemporaryDirectory() as temporary:
         source = Path(temporary)
         copyfile(CHARACTERS / "HandSkin.mtl", source / "HandSkin.mtl")
-        build_hand(False, directory=source)
+        build_hand(gripping, running, directory=source)
+        name = "GrippingHand" if gripping else ("RunningHand" if running else "RelaxedHand")
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        bpy.ops.wm.obj_import(filepath=str(source / "RelaxedHand.obj"))
+        bpy.ops.wm.obj_import(filepath=str(source / (name+".obj")))
         hand = bpy.context.selected_objects[0]
         bpy.context.view_layer.objects.active = hand
         # Fuse palm, knuckles and thumb into a continuous skin surface.
@@ -167,19 +169,23 @@ def finish_relaxed_hand():
         soften.factor = .55
         soften.iterations = 5
         bpy.ops.object.modifier_apply(modifier=soften.name)
-        shape_hand_back(hand.data)
+        relaxed = not gripping and not running
+        if relaxed:
+            shape_hand_back(hand.data)
         reduce = hand.modifiers.new("Walking mesh", "DECIMATE")
-        reduce.ratio = min(1.0, 2700 / (2 * len(hand.data.polygons)))
+        reduce.ratio = min(1.0, (2700 if relaxed else 1600) / (2 * len(hand.data.polygons)))
         bpy.ops.object.modifier_apply(modifier=reduce.name)
-        refine_nail_contours(hand.data)
+        if relaxed:
+            refine_nail_contours(hand.data)
         bpy.ops.object.shade_smooth()
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=radians(55), island_margin=.025)
         bpy.ops.object.mode_set(mode="OBJECT")
-        assign_nail_surfaces(hand.data, bpy.data.materials.new("NailPlate"))
+        if relaxed:
+            assign_nail_surfaces(hand.data, bpy.data.materials.new("NailPlate"))
         # Export both surface groups with Godot's Y-up orientation.
-        target = source / "RelaxedHand.obj"
+        target = source / (name+".obj")
         bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True,
                               export_materials=True)
         geometry = target.read_text().splitlines()
@@ -189,8 +195,8 @@ def finish_relaxed_hand():
 
 
 if __name__ == '__main__':
-    finish_relaxed_hand()
+    finish_hand()
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if "--relaxed-only" not in arguments:
-        build_hand(True)
-        build_hand(False, running=True)
+        finish_hand(True)
+        finish_hand(False, running=True)

@@ -12,7 +12,7 @@ const ENTRIES := [
 func select_excavator(game) -> void:
 	if game.mode != "menu": return
 	game._select_gallery_activity(0)
-	game._mark_selected_vehicle(game.VEHICLE_NAMES_ALL.size())
+	game._mark_selected_vehicle(game.LEGACY_ROAD_COUNT)
 	game.start_in_excavator = true
 	fresh_excavator_start = true
 	game._refresh_ui()
@@ -48,7 +48,7 @@ func select(game, key: String) -> void:
 	game._select_gallery_activity(0)
 	game.selected_activity = key
 	game.start_in_excavator = false
-	game._mark_selected_vehicle(game.VEHICLE_NAMES_ALL.size()+game.EXTRA_GALLERY_NAMES.size()+index(key))
+	game._mark_selected_vehicle(game.LEGACY_ROAD_COUNT+game.EXTRA_GALLERY_NAMES.size()+index(key))
 	game._refresh_ui()
 
 func index(key: String) -> int:
@@ -135,5 +135,5 @@ func restore(game, saved: Variant) -> void:
 		game.mobile_crane._pose()
 	if active(game) == key:
 		game.selected_activity = key
-		game._mark_selected_vehicle(game.VEHICLE_NAMES_ALL.size()+game.EXTRA_GALLERY_NAMES.size()+index(key))
+		game._mark_selected_vehicle(game.LEGACY_ROAD_COUNT+game.EXTRA_GALLERY_NAMES.size()+index(key))
 		game._sync_machine_listener()
