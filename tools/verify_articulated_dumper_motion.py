@@ -59,7 +59,9 @@ def run():
         return (low,high,BVHTree.FromPolygons(vertices,faces,all_triangles=True,epsilon=0))
     def overlap(a,b):return all(a[0][i]<=b[1][i] and b[0][i]<=a[1][i] for i in range(3))
     findings={};ram_findings={};poses=0;min_z=math.inf;max_z=-math.inf
-    fixed_wheels={o:geometry(o) for o in rear_wheels}
+    reflectors=[o for o in static if o.name.startswith(('Rear_road_reflector','Rear_reflector_mount'))]
+    if len(reflectors)!=4:raise RuntimeError('Expected two fixed rear reflectors with mounts')
+    rear_obstacles={o:geometry(o) for o in rear_wheels+reflectors}
     fixed={o:geometry(o) for o in static}
     body_cache={};ram_cache={}
     def cached_geometry(cache,key,objects):
@@ -70,7 +72,7 @@ def run():
         return {o:entry[0] for o,entry in cache[key].items()}
     for steering in range(-45,46,args.steering_step):
         pose(steering,0)
-        obstacles={o:geometry(o) for o in frontal};obstacles.update(fixed_wheels)
+        obstacles={o:geometry(o) for o in frontal};obstacles.update(rear_obstacles)
         for tipping in range(0,70,args.tip_step):
             pose(steering,tipping);poses+=1
             body_shapes=cached_geometry(body_cache,tipping,body)
@@ -100,7 +102,7 @@ def run():
         if steering%15==0:print('AX40_CLEARANCE_PROGRESS',steering,poses,flush=True)
     pose(0,0)
     result={'pass':not findings and not ram_findings,'sampled_poses':poses,'steering_step_degrees':args.steering_step,'tip_step_degrees':args.tip_step,
-            'scope':'evaluated surface intersections: tipping body vs front assembly and rear wheels; barrels/glands/rods vs other cylinders and all non-ram parts. Excludes eyes/necks and intended same-cylinder contacts. No containment or full physical collision proof.',
+            'scope':'evaluated surface intersections: tipping body vs front assembly, rear wheels, reflectors and mounts; barrels/glands/rods vs other cylinders and all non-ram parts. Excludes eyes/necks and intended same-cylinder contacts. No containment or full physical collision proof.',
             'body_min_z_m':min_z,'body_max_z_m':max_z,'findings':list(findings.values()),'ram_findings':list(ram_findings.values())}
     args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n')
     print('AX40_CLEARANCE',json.dumps(result))

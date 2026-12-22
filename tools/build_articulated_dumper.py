@@ -536,6 +536,10 @@ def frame(parent,p,front):
             box('Rear_lamp_outrigger',(side*.98,6.53,1.42),(.90,.13,.12),p['steel'],parent,.008)
             box('Rear_lamp_case',(side*1.40,6.53,1.53),(.34,.10,.18),p['polymer'],parent,.018)
             box('Rear_stop_lens',(side*1.40,6.58,1.53),(.22,.015,.11),p['rear_red'],parent,.007)
+            # Keep the reflector outboard of the tipping body's swept path.
+            box('Rear_reflector_mount',(side*1.622,6.53,1.51),(.14,.060,.16),p['polymer'],parent,.014)
+            cylinder('Rear_road_reflector',(side*1.63,6.556,1.51),
+                     (side*1.63,6.578,1.51),.057,p['rear_red'],parent,12)
     else:
         for side in [-1,1]:
             verts=[];steps=28
