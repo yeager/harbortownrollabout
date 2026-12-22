@@ -545,7 +545,15 @@ func check_controls() -> void:
 		await create_timer(.1).timeout
 		var offset := voice.get_playback_position()
 		await create_timer(.25).timeout
-		assert(is_equal_approx(voice.get_playback_position(), offset))
+		var offset_after := voice.get_playback_position()
+		if not is_equal_approx(offset_after, offset):
+			print("RADIO_PAUSE_DIAGNOSTIC voice=", voice.name,
+				" before=", offset, " after=", offset_after,
+				" delta=", offset_after - offset,
+				" paused=", voice.stream_paused,
+				" same_playback=", voice.get_stream_playback() == clip,
+				" playing=", voice.playing)
+		assert(is_equal_approx(offset_after, offset))
 		game._toggle_pause()
 		assert(voice.playing and not voice.stream_paused and game.phone.speaking())
 		assert(voice.get_stream_playback() == clip)
