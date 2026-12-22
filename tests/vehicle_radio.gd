@@ -541,8 +541,18 @@ func check_controls() -> void:
 		var clip := voice.get_stream_playback()
 		game._toggle_pause()
 		assert(voice.stream_paused and not game.phone.speaking())
-		# Let the audio thread finish its current mix buffer before sampling.
-		await create_timer(.1).timeout
+		# Wait for two real mixer cycles so the pause fade reaches PAUSED.
+		var previous_mix_age := AudioServer.get_time_since_last_mix()
+		var mixer_cycles := 0
+		for sample in range(120):
+			await create_timer(.02).timeout
+			var mix_age := AudioServer.get_time_since_last_mix()
+			if mix_age < previous_mix_age:
+				mixer_cycles += 1
+				if mixer_cycles == 2:
+					break
+			previous_mix_age = mix_age
+		assert(mixer_cycles == 2)
 		var offset := voice.get_playback_position()
 		await create_timer(.25).timeout
 		var offset_after := voice.get_playback_position()
