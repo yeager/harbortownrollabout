@@ -1,0 +1,9 @@
+# Fire-engine spatial grouping probe — AMD Linux, 2026-12-22
+
+Exact clean game main `7c665462` was archived under `/home/yeager/.cache/fire-spatial/` and imported with pinned Godot NG build2 `26443087b`. The established 30-frame fire-engine follow camera route ran on X11/OpenGL Compatibility, Safe render thread, fixed 60 Hz simulation, 960×600, dry night, Performance settings, 130 m view, 75% scale, no adaptive graphics or radio, CPU 0–15, with fresh absolute XDG profiles. The active dirty checkout was untouched.
+
+A diagnostic version of the previous material-key merge split eligible fire-engine surfaces into separate MeshInstance3D objects by their transformed AABB-center position along the vehicle's longitudinal axis, at 2.5 m intervals. Moving wheels, occupants, transparency, local triplanar textures and flash meshes remained outside the merge. The control and spatial candidate both exited zero, retained the same player checksum `3814407417`, fire actor checksum `1497497261`, and traffic checksum `2032451610`.
+
+Control medians were 10,782 draws and 873,318 primitives. The spatial candidate measured 9,820 draws and 990,550 primitives: 962 fewer draws but 117,232 more primitives. The endpoint still changed 9,866/576,000 pixels, bbox x78–653/y221–495, exactly the prior material-only grouping discrepancy. A first diagnostic partition accidentally stored all bins as surfaces in one instance; it reproduced 9,824 draws and the same pixel difference and was corrected before this measurement.
+
+Decision: reject this 2.5 m longitudinal partition. It does not repair the primitive or visual culling regression, so warm ABBA frame timing was not warranted. No product change, FPS gain or Windows claim follows. Logs and images are in `/home/yeager/.cache/fire-spatial/{control,candidate}/`, especially `run.log`, `run3.log`, `end.png` and `end3.png`.
