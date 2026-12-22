@@ -55,7 +55,7 @@ def build_wheels(front_y, rear_y, front_track, rear_track, front_radius=.345,
                         h = (i + 1) % count
                         faces.append((i*n+j, h*n+j, h*n+k, i*n+k))
                 if count > steps:
-                    faces.extend([tuple(range(n-1, -1, -1)), tuple(range(steps*n, count*n))])
+                    faces.extend([tuple(range(n)), tuple(range(count*n-1, steps*n-1, -1))])
                 return mesh(name, vertices, faces, mat, True)
 
             half = width / 2
@@ -107,7 +107,7 @@ def build_wheels(front_y, rear_y, front_track, rear_track, front_radius=.345,
                     start = len(marks)
                     for j in range(7):
                         phi = math.tau*j/7
-                        marks.append((face+.0006, bore_y+.0032*math.cos(phi),
+                        marks.append((face+.0015, bore_y+.0032*math.cos(phi),
                                       bore_z+.0032*math.sin(phi)))
                     holes.append(tuple(range(start,start+7)))
             mesh("Brake disc GT drilled ports", marks, holes, shadow)

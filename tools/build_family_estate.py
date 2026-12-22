@@ -152,7 +152,10 @@ def side_panel(name, side, corners, finish, relief, gasket=False):
         return
     edge=points[:17]+[points[row*17+16] for row in range(1,13)]
     edge+=points[-2:-18:-1]+[points[row*17] for row in range(11,-1,-1)]
-    v.pipe(name+" gasket",edge,.008,v.RUBBER,root)
+    v.pipe(name+" gasket",edge,.006 if name.startswith("Cargo") else .008,v.RUBBER,root)
+    if name.startswith("Cargo"):
+        frame = surface.modifiers.new("Glass return", "SOLIDIFY")
+        frame.thickness = .004
 
 def end_glass(name, side, bottom, top, heater_finish=None):
     points, faces = [], []
@@ -230,7 +233,7 @@ for y,width,height in antenna:
                              (0,1),(.21,.94),(.55,.66),(1,.13),(.94,0))
     ])
     antenna_gasket.append([
-        (width*lateral,y,base+offset)
+        (width*lateral,y+.002,base+offset)
         for lateral,offset in ((-.95,-.005),(-1.09,.001),(-.97,.005),
                                (.97,.005),(1.09,.001),(.95,-.005))
     ])
@@ -291,14 +294,14 @@ for side in (-1, 1):
         ("Cargo quarter glass", [(.787,1.229,.990),(.760,1.976,1.001),(.709,1.771,1.365),(.698,1.194,1.407)]),
     ):
         finish = front_glass if name == "Front side glass" else privacy_glass
-        side_panel(name, side, outline, finish, .009, gasket=True)
+        side_panel(name, side, outline, finish, .0105 if name.startswith("Cargo") else .009, gasket=True)
     for name, outline in (
         ("Satin B-pillar cover",[(.815,.133,.972),(.808,.216,.973),
                                 (.720,.224,1.423),(.723,.142,1.414)]),
         ("Satin C-pillar cover",[(.793,1.162,.988),(.787,1.238,.989),
                                 (.699,1.201,1.410),(.700,1.115,1.417)]),
     ):
-        side_panel(name, side, outline, v.DARK, .005)
+        side_panel(name, side, outline, v.DARK, .0055 if name.startswith("Satin C") else .003)
     v.pipe("Chrome window sill", fit_window_trim(side, (
         (.867,-.945,.949),(.817,.20,.963),(.801,1.22,.977),(.758,1.968,.990),
     )), .006,window_trim,root)
@@ -329,7 +332,7 @@ for side in (-1, 1):
             hit,point,_,_ = cabin.ray_cast((rail_x,y,3),(0,0,-1))
             if not hit:
                 raise ValueError(f"Roof rail base misses roof at {rail_x:.3f}, {y:.3f}")
-            section.append((rail_x,y,max(point.z+.003,z-height+.003) if upper else point.z-.003))
+            section.append((rail_x,y*.996,max(point.z+.003,z-height+.003) if upper else point.z-.003))
         rail_base.append(section)
     v.profile_loft("Integrated roof rail gasket",rail_base,v.RUBBER,root)
     for y in (-1.43, 1.40):
@@ -373,7 +376,7 @@ for side in (-1, 1):
         arch_sections = []
         for step in range(49):
             angle = .12+(math.pi-.24)*step/48
-            taper = min(1,step/6,(48-step)/6)
+            taper = max(.23,min(1,step/6,(48-step)/6))
             section = []
             for radius,offset in ((.412,-.004),(.405,.001),(.392,.007),
                                   (.385,.005),(.383,-.004)):
@@ -446,12 +449,6 @@ for side in (-1, 1):
         v.cylinder("Wheel hub",(side*.899,y,.325),.053,.027,wheel_finish,True,32,root)
         v.cylinder("Wheel hub centre cap",(side*.915,y,.325),.028,.008,
                    rim_shadow,True,32,root)
-        hub_badge = v.text_obj("Wheel hub monogram","P",(side*.920,y,.325),
-                               .037,wheel_finish,side=-side,root=root,flat=True)
-        glyph_x = [vertex.co.x for vertex in hub_badge.data.vertices]
-        glyph_y = [vertex.co.y for vertex in hub_badge.data.vertices]
-        hub_badge.location.y -= side*(min(glyph_x)+max(glyph_x))*.5
-        hub_badge.location.z -= (min(glyph_y)+max(glyph_y))*.5
         for n in range(5):
             a=n*math.tau/5
             for branch in (-1,1):
@@ -461,9 +458,10 @@ for side in (-1, 1):
                     (.153,.173,.012,.911),(.188,.198,.016,.906),
                     (.218,.208,.017,.898),
                 ):
+                    radius += branch*.0018
                     angle = a + branch*spread
                     spoke.append([
-                        (side*x,y+radius*math.cos(angle)-tangent*math.sin(angle),
+                        (side*(x+branch*.0015),y+radius*math.cos(angle)-tangent*math.sin(angle),
                          .325+radius*math.sin(angle)+tangent*math.cos(angle))
                         for x,tangent in ((face_x-.022,-width),(face_x-.005,-width),
                                           (face_x,-width*.66),(face_x,width*.66),
@@ -555,9 +553,9 @@ for side in (-1, 1):
     ):
         v.profile_loft(name,[
             [(side*x,y+depth,1.079+z) for depth,z in (
-                (-.019,-lower*.65),(reveal-.002,trim-lower),
+                (-.019+trim,-lower*.65),(reveal-.002,trim-lower),
                 (reveal,trim-lower+.002),(reveal,upper-trim-.002),
-                (reveal-.002,upper-trim),(-.019,upper*.65))]
+                (reveal-.002,upper-trim),(-.019+trim,upper*.65))]
             for x,y,lower,upper in mirror_glass_sections
             if not trim or .941 < x < 1.109
         ],finish,root)
@@ -683,7 +681,7 @@ for side in (-1, 1):
 
     def split_tail_lamp(name, stations, relief, finish):
         # Leave the liftgate shut line visible between the inner and outer lamps.
-        gap_start,gap_end = .755,.767
+        gap_start,gap_end = (.755-relief*.24,.767+relief*.24) if name.startswith("Tail lamp") else (.755,.767)
         if stations[-1][0] <= gap_start or stations[0][0] >= gap_end:
             tail_lamp(name,stations,relief,finish)
             return
@@ -708,9 +706,9 @@ for side in (-1, 1):
         ("Tail lamp position lens",[(.423,.890),(.47,.898),(.67,.902),
                                     (.785,.909),(.807,.911),(.826,.902),(.846,.883)],.013,.008,v.TAIL_LAMP),
         ("Tail lamp brake lens",[(.444,.849),(.50,.858),(.68,.862),
-                                 (.780,.862),(.807,.867),(.826,.871),(.843,.877)],.011,.010,v.TAIL_LAMP),
+                                 (.780,.862),(.807,.867),(.826,.871),(.840,.867)],.011,.010,v.TAIL_LAMP),
         ("Rear indicator lens",[(.769,.825),(.782,.828),
-                                (.824,.841),(.837,.852)],.007,.010,v.PAINT_YELLOW),
+                                (.824,.839),(.837,.843)],.007,.010,v.PAINT_YELLOW),
         ("Reversing lens",[(.455,.820),(.490,.816),(.573,.816),
                            (.614,.818)],.007,.010,reverse),
     ):
@@ -752,7 +750,7 @@ for name,side,center_y,center_z,half_width,half_height,corner in (
             hit,point,_,_ = fender.ray_cast((side*2,y,z),(-side,0,0))
             if not hit:
                 raise ValueError(f"{name} panel misses fender at {y:.3f}, {z:.3f}")
-            section.append((point.x+side*.0015,y,z))
+            section.append((point.x+side*.003,y,z))
         panel_sections.append(section)
     v.profile_loft(f"{name} painted lid",panel_sections,white,root,close_ends=False)
 
@@ -851,7 +849,7 @@ intake_mesh.to_mesh(lower_intake.data)
 intake_mesh.free()
 lower_intake.data.update()
 intake_rim = [
-    front_bumper_point(x,bottom+(top-bottom)*height,.010)
+    front_bumper_point(x,bottom+(top-bottom)*height,.013)
     for height,stations in ((.035,intake_stations),(.965,reversed(intake_stations)))
     for x,bottom,top in stations
 ]
@@ -868,7 +866,7 @@ for height in (.26,.50,.73):
         for x,bottom,top in intake_stations[3:-3]
     ], .004,v.DARK,root)
 v.pipe("Lower intake bright edge", [
-    front_bumper_point(x,bottom+.010,.013) for x,bottom,_ in intake_stations
+    front_bumper_point(x,bottom+.004,.023) for x,bottom,_ in intake_stations
 ], .004,alloy,root)
 for side in (-1,1):
     v.pipe("Side intake chrome return", [
@@ -922,12 +920,12 @@ for side in (-1,1):
                  (.842,.555,.582),(.865,.566,.582)]
     for name, margin, reveal, finish in (
         ("Rear reflector gasket",.004,.006,v.DARK),
-        ("Rear bumper reflector",0,.010,v.PAINT_RED),
+        ("Rear bumper reflector",0,.011,v.PAINT_RED),
     ):
         v.profile_loft(name,[
-            [(side*x,rear_bumper_y(side*x,z)+depth,z) for z,depth in
-             ((bottom-margin,-.008),(bottom-margin,reveal),
-              (top+margin,reveal),(top+margin,-.008))]
+            [(side*(x+(x-.8)*margin*16),rear_bumper_y(side*(x+(x-.8)*margin*16),z)+depth,z) for z,depth in
+             ((bottom-margin,-.008-margin),(bottom-margin,reveal),
+              (top+margin,reveal),(top+margin,-.008-margin))]
             for x,bottom,top in reflector
         ],finish,root)
     stations = [(side*x,bottom,top) for x,bottom,top in (
@@ -1009,7 +1007,7 @@ x,z = rear_wiper_axis
 pivot = cabin.ray_cast((x,4,z),(0,-1,0))[1]
 seal = box("Tailgate wiper seal",(x,pivot.y+.014,z),(.046,.015,.040),v.RUBBER,.007)
 seal.rotation_euler.x = -.64
-box("Rear wiper spindle",(x,pivot.y+.027,z),(.036,.026,.030),v.DARK,.009)
+box("Rear wiper spindle",(x,pivot.y+.025,z),(.036,.026,.030),v.DARK,.009)
 
 # Sample both shells where the liftgate wraps around the glass and rear lamps.
 hatch_outline = [
@@ -1047,25 +1045,15 @@ for rear,y,z in ((False,-2.424,.544),(True,2.383,.597)):
     band_x = .199 * direction
     band_y = y + direction * .028
     box("Blue plate band",(band_x,band_y,z),(.033,.004,.084),blue,.002)
-    country = v.text_obj("Swedish country code","S",(band_x,band_y+direction*.003,z-.028),
+    country = v.text_obj("Swedish country code","S",(band_x,band_y+direction*.0037,z-.028),
                          .026,v.PAINT_WHITE,root=root,flat=True)
     country.rotation_euler = (math.pi/2,0,math.pi if rear else 0)
     glyph_x = [vertex.co.x for vertex in country.data.vertices]
     country.location.x += direction * (min(glyph_x)+max(glyph_x))*.5
-    label=v.text_obj("ARASH lettering","ARASH",(0,y+direction*.031,z-.025),.067,v.BLACK,root=root,flat=True)
+    label=v.text_obj("ARASH lettering","ARASH",(0,y+direction*.0275,z-.025),.067,v.BLACK,root=root,flat=True)
     label.rotation_euler=(math.pi/2,0,math.pi if rear else 0)
     extents=[vertex.co.x for vertex in label.data.vertices]
     label.location.x=direction*((min(extents)+max(extents))*.5-.013)
-
-# Give the rear its own model lettering while keeping the small grille monogram.
-front_badge = v.text_obj("Passaro grille monogram","P",(-.025,-2.465,.754),
-                         .082,alloy,root=root,flat=True)
-front_badge.rotation_euler = (math.pi/2,0,0)
-rear_badge = v.text_obj("Passaro tailgate lettering","PASSARO",(0,2.381,.757),
-                        .054,v.DARK,root=root,flat=True)
-rear_badge.rotation_euler = (math.pi/2,0,math.pi)
-badge_extents = [vertex.co.x for vertex in rear_badge.data.vertices]
-rear_badge.location.x = (min(badge_extents)+max(badge_extents))*.5
 
 # Cut the aperture after all fittings have sampled the original roof shell.
 windscreen_cut = v.profile_loft("Windscreen aperture cutter", [
@@ -1134,11 +1122,16 @@ load_cut.material_mode = "TRANSFER"
 load_cut.object = load_opening
 bpy.ops.object.modifier_apply(modifier=load_cut.name)
 bpy.context.view_layer.objects.active = cabin
+# Offset the overlapping inner reveal from the lower load bay.
+for vertex in load_opening.data.vertices:
+    vertex.co.x *= 1.006
+    vertex.co.y = 1.8 + (vertex.co.y-1.8)*1.013
+load_opening.data.update()
 cut_glass_aperture(load_opening)
 
 dash_top = v.material("Low-glare dashboard top",(.017,.021,.025),0,.83)
 dash_sections = []
-for y,width in ((-.955,.733),(-.830,.756),(-.560,.766),(-.400,.768),(-.32,.770)):
+for y,width in ((-.955,.733),(-.830,.756),(-.560,.766),(-.400,.768),(-.323,.770)):
     section = []
     for step in range(17):
         x = width*(step/8-1)
@@ -1236,7 +1229,7 @@ for dial_x in (.357, .503):
 for speed in (0, 60, 120, 180, 260):
     angle = math.radians(-30 + speed * 240 / 260)
     label = v.text_obj(f"Speedometer marking {speed}", str(speed),
-                       (.357 + .027 * math.cos(angle), -.278, 1.071 + .027 * math.sin(angle)),
+                       (.357 + .027 * math.cos(angle), -.280, 1.071 + .027 * math.sin(angle)),
                        .011, v.PAINT_WHITE, root=root, flat=True)
     label.rotation_euler = (math.pi / 2, 0, math.pi)
     glyphs = label.data.vertices
@@ -1263,7 +1256,7 @@ v.profile_loft("Selector leather gaiter", [
 ], v.DARK, root)
 v.pipe("Selector stem", [(0, -.062, .805), (0, -.048, .885)], .012, wheel_finish, root)
 box("Selector grip", (0, -.047, .913), (.071, .091, .060), v.DARK, .024)
-box("Selector grip inlay", (0, -.066, .940), (.046, .042, .008), wheel_finish, .004)
+box("Selector grip inlay", (0, -.066, .942), (.046, .042, .008), wheel_finish, .004)
 box("Parking brake switch", (-.081, .105, .772), (.049, .074, .028), v.BLACK, .008)
 box("Centre armrest", (0, .575, .803), (.242, .282, .126), v.DARK, .035)
 
@@ -1276,7 +1269,7 @@ box("Rear ventilation fascia", (0, .812, .771),
 box("Rear ventilation recess", (0, .825, .806),
     (.184, .007, .063), v.BLACK, .003)
 box("Rear ventilation centre divider", (0, .835, .807),
-    (.010, .025, .060), vent_trim, .003)
+    (.010, .025, .055), vent_trim, .003)
 for side in (-1, 1):
     for height in (.787, .801, .815, .829):
         slat = box("Rear ventilation louvre", (side*.048, .834, height),
@@ -1387,7 +1380,7 @@ v.profile_loft("Luggage compartment carpeted floor", [
 box("Load floor pull recess", (0, 2.058, .649), (.130, .068, .005), v.BLACK, .009)
 box("Load floor pull handle", (0, 2.067, .653), (.090, .017, .008), wheel_finish, .004)
 box("Luggage threshold scuff plate", (0, 2.147, .670), (1.052, .052, .054), v.DARK, .012)
-box("Inner tailgate lower trim", (0, 2.138, .875), (1.074, .032, .339), load_carpet, .012)
+box("Inner tailgate lower trim", (0, 2.138, .860), (1.074, .032, .339), load_carpet, .012)
 for groove_x in (-.40, -.20, 0, .20, .40):
     box("Load threshold rib", (groove_x, 2.145, .700), (.142, .012, .005), wheel_finish, .002)
 for side in (-1, 1):
@@ -1413,6 +1406,8 @@ body_mesh.to_mesh(body.data)
 body_mesh.free()
 unwrap_body(body)
 
+from estate_finish import prepare
+prepare()
 v.export_vehicle(root,"family_estate.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR)/"FamilyEstate.blend"))

@@ -8,6 +8,9 @@ from mathutils import Matrix
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_vehicles import clear_scene, export_vehicle, make_police_suv, SOURCE_DIR
 
+from vehicle_export_faces import map_solid_parts
+from patrol_fitting import fit_panels
+
 clear_scene()
 vehicle=make_police_suv()
 # Preserve the wheel openings and lower the shoulder and roof together.
@@ -31,12 +34,27 @@ for obj in vehicle.children:
         modifier=obj.modifiers.new("Lowered body profile","LATTICE")
         modifier.object=cage
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"police_suv.blend"),compress=True)
+
 bpy.ops.object.select_all(action="DESELECT")
 for obj in vehicle.children:
     obj.select_set(True)
 bpy.context.view_layer.objects.active=vehicle.children[0]
 bpy.ops.object.convert(target="MESH")
+bpy.data.objects.remove(cage, do_unlink=True)
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+fit_panels(vehicle)
+# The transferred decals and lens covers need UVs in their new panel positions.
+reproject = ("Patrol door lettering", "Bonnet police legend", "Tailgate police lettering",
+             "Tailgate fleet marking", "Unit fleet identifier", "Rear registration",
+             "Front registration", "Front plate country", "Rear plate country",
+             "Patrol headlamp molded cover")
+map_solid_parts([o for o in vehicle.children if o.type == "MESH"
+                 and (not o.data.uv_layers or o.name.startswith(reproject))])
+# Joining by optical finish should retain one UV channel across all decals.
+for obj in vehicle.children:
+    if obj.type=="MESH" and obj.data.uv_layers:
+        obj.data.uv_layers.active.name = "UVMap"
+bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"police_suv.blend"),compress=True)
 groups={}
 for obj in vehicle.children:
     if obj.type!="MESH":

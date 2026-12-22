@@ -95,11 +95,11 @@ def track_frame(t):
 worn_edge = v.material("Polished grouser edge", (.42,.43,.40), .74,.45)
 for side in [-1,1]:
     x = side*1.48
-    box("Track frame", (x,0,.69), (.66,4.28,.72), graphite,.12)
+    box("Track frame", (x,0,.69), (.638,4.28,.72), graphite,.12)
     for y in [-2.13,-1.52,-.92,-.31,.31,.92,1.52,2.13]:
         outer = abs(y)>2
         z, r = (.68,.49) if outer else (.46,.26)
-        disc("Final drive" if outer else "Lower roller", (x,y,z), r,.66,graphite)
+        disc("Final drive" if outer else "Lower roller", (x,y,z), r,.671 if outer else .658,graphite)
         disc("Bearing cover", (x+side*.34,y,z),r*.52,.055,shoe)
         if y == 2.13:
             disc("Final drive flange",(x+side*.37,y,z),.355,.045,shoe)
@@ -116,8 +116,9 @@ for side in [-1,1]:
     parts = []
     for i in range(52):
         y,z,ang = track_frame(i*length/52)
-        for name,depth,height,lift,mat in [("Track shoe",.224,.116,0,shoe),("Grouser",.052,.05,.07,v.METAL),("Wear edge",.036,.009,.096,worn_edge)]:
-            obj=box(name,(x,y-lift*sin(ang),z+lift*cos(ang)),(.88,depth,height),mat,0)
+        for name,depth,height,lift,mat in [("Track shoe",.207,.116,0,shoe),("Grouser",.052,.05,.07,v.METAL),("Wear edge",.036,.009,.096,worn_edge)]:
+            width = {"Track shoe": .88, "Grouser": .866, "Wear edge": .856}[name]
+            obj=box(name,(x,y-lift*sin(ang),z+lift*cos(ang)),(width,depth,height),mat,0)
             obj.rotation_euler.x=ang
             parts.append(obj)
         pin_y, pin_z, _ = track_frame((i+.5)*length/52)
@@ -159,9 +160,6 @@ for z, scale in [(1.71,.94),(1.76,.985),(1.85,1),(2.78,1),(2.99,.986),(3.08,.95)
     rings.append([(x*scale,1.52+(y-1.52)*scale,z) for x,y in outline])
 v.profile_loft("Rounded cast counterweight",rings,graphite,root)
 box("Volva counterweight badge",(0,2.678,2.45),(.39,.058,.27),v.BLACK,.024)
-for side in [-1,1]:
-    tube("Volva counterweight chevron",(side*.120,2.718,2.524),
-         (0,2.718,2.379),.016,chrome)
 reflector = v.material("Ruby reflector", (.66,.022,.012), .18,.28)
 for side in [-1,1]:
     for z in [2.14,2.70]:
@@ -183,7 +181,6 @@ for side in [-1,1]:
         z = 2.59 + row*.052
         box("Louvre opening",(side*1.862,1.18,z),(.012,.40,.029),v.BLACK,.005)
         box("Louvre lip",(side*1.87,1.18,z+.015),(.022,.40,.012),gold,.005)
-    v.text_obj("Machine designation","HT-16",(side*1.865,.55-side*.22,2.22),.16,graphite,side=-side,root=root)
 # A low sill and individual pillars leave a clear view through the cab.
 next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .24
 glass.diffuse_color = (.12,.29,.32,.24)
@@ -203,7 +200,7 @@ box("Latch recess",(door_x,-1.28,2.58),(.05,.17,.08),v.RUBBER,.02)
 tube("Door pull lever",(1.832,-1.35,2.59),(1.832,-1.22,2.59),.017,chrome)
 for z in [2.38,3.30]:
     tube("Door hinge",(door_x,-2.06+(z-2.38)*.10,z),(door_x,-2.05+(z-2.38)*.10,z+.10),.024,graphite)
-box("Rear window",(1.08,-.34,3.22),(1.23,.025,1.43),glass,.02)
+box("Rear window",(1.08,-.34,3.22),(1.23,.025,1.460),glass,.02)
 fabric = v.material("Woven slate upholstery", (.17,.21,.23), 0,.93)
 box("Suspension pedestal",(1.08,-1.04,2.58),(.40,.40,.20),graphite)
 box("Seat cushion",(1.08,-1.11,2.73),(.53,.54,.15),fabric,.065)
@@ -243,7 +240,7 @@ box("Mirror casing",(1.98,-2.53,2.70),(.17,.066,.30),v.RUBBER,.030)
 mirror = v.material("Cool mirror glass", (.57,.66,.68), .88,.12)
 box("Mirror face",(1.98,-2.493,2.70),(.14,.014,.26),mirror,.006)
 for y in [.16,.98]:
-    tube("Handrail upright",(1.77,y,2.92),(1.77,y,3.78),.033,graphite)
+    tube("Handrail upright",(1.77,y+.005,2.92),(1.77,y+.005,3.78),.033,graphite)
 tube("Handrail",(1.77,.16,3.78),(1.77,.98,3.78),.034,graphite)
 
 bx=-.12
@@ -304,23 +301,25 @@ def bucket_scuffs():
     from random import Random
     rng = Random(48)
     vertices, faces = [], []
-    for _ in range(52):
-        x = bx + rng.uniform(-.76,.76)
+    for row in range(52):
+        x = bx - .753 + row*.0295 + rng.uniform(-.002,.002)
         start = rng.uniform(.13,2.65)
         end = min(start + rng.uniform(.22,1.65),4.6)
         stops = [start] + [k for k in range(1,5) if start < k < end] + [end]
         stops.insert(1,(stops[0]+stops[1])*.5)
-        width = rng.uniform(.002,.012)
+        width = rng.uniform(.002,.009)
         first = len(vertices)
         for index,t in enumerate(stops):
             segment = int(t)
             y,z = inner[segment]
             dy,dz = inner[segment+1]
             fraction = t-segment
-            y += (dy-y)*fraction + .004
-            z += (dz-z)*fraction + .004
+            edge = Vector((dy-y, dz-z))
+            offset = Vector((edge.y, -edge.x)).normalized() * .0016
+            y += edge.x*fraction + offset.x
+            z += edge.y*fraction + offset.y
             spread = width*(.12 if index in [0,len(stops)-1] else 1)
-            drift = .009*sin(t*2+x*13)
+            drift = .002*sin(t*2+x*13)
             vertices.extend([(x+drift-spread,y,z),(x+drift+spread,y,z)])
             if index:
                 k = first+2*index
@@ -349,7 +348,7 @@ profile("Digging edge bevel",[(-6.38,.22),(-6.17,.20),(-6.10,.22),
         (-6.20,.30),(-6.38,.32)],bx,1.68,polished,.009)
 for i in range(5):
     x = bx+(i-2)*.34
-    profile("Replaceable tooth socket",[(-6.44,.23),(-6.20,.19),(-6.08,.23),
+    profile("Replaceable tooth socket",[(-6.44,.23),(-6.20,.184),(-6.08,.23),
             (-6.19,.34),(-6.42,.36)],x,.22,wear_steel,.018)
     disc("Replaceable tooth adapter pin", (x,-6.21,.278), .033,.232,graphite)
     for side in (-1,1):
@@ -375,9 +374,9 @@ for i in range(5):
     bevel = tooth.modifiers.new("Rounded cutting corners", "BEVEL")
     bevel.width, bevel.segments = .004, 2
     tooth.modifiers.new("Tooth face normals", "WEIGHTED_NORMAL")
-for side in [-1,1]:
-    v.text_obj("Boom lettering","HT-16",(bx+side*.327,-4.46-side*.59,5.34),.32,v.PAINT_WHITE,side=-side,root=root)
 
 bpy.context.preferences.filepaths.save_version=0
+from passenger_trim_finish import prepare
+prepare()
 v.export_vehicle(root, "crawler_excavator.glb")
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR)/"crawler_excavator.blend"))

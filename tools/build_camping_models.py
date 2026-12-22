@@ -778,24 +778,6 @@ def build(trailer):
                 x = (column-1.5)*.198
                 y = 2.17+(row-2.5)*.146
                 box("Solar glazed cell",(x,y,roof+.070),(.190,.138,.011),cell_glass,.002)
-    bpy.ops.object.text_add(location=(0,rear_badge_y,2.25),rotation=(math.pi/2,0,math.pi))
-    badge = bpy.context.object
-    badge.name = "Fictional model badge"
-    badge.data.body = name
-    badge.data.align_x = "CENTER"
-    badge.data.size = .115
-    badge.data.materials.append(trim)
-    badge.parent = root
-
-    bpy.ops.object.convert(target="MESH")
-    badge = bpy.context.object
-    for layer in list(badge.data.uv_layers):
-        badge.data.uv_layers.remove(layer)
-    uv = badge.data.uv_layers.new(name="Badge UV")
-    for loop in badge.data.loops:
-        point = badge.data.vertices[loop.vertex_index].co
-        uv.data[loop.index].uv = (.50 + point.x/1.5, .15 + point.y/.20)
-
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "source_blender" / f"{asset}.blend"))
     v.export_vehicle(root, f"{asset}.glb")

@@ -856,8 +856,8 @@ func check_driving(game) -> void:
 			for wheel: Node3D in game.player_wheels:
 				var cap := wheel.find_child("Wheel hub centre cap*", false, false) as MeshInstance3D
 				var badge := wheel.find_child("Wheel hub monogram*", false, false) as MeshInstance3D
-				if not cap or not badge or is_zero_approx(wheel.rotation.x):
-					printerr("Each Passaro hub cap and monogram must turn with its wheel")
+				if not cap or badge != null or is_zero_approx(wheel.rotation.x):
+					printerr("Each plain hub cap must turn with its estate wheel")
 					quit(1)
 					return
 				if wheel.find_children("Tire valve*", "MeshInstance3D", false, false).size() != 3 or not wheel.find_child("Brake disc*", false, false) or not wheel.get_parent().find_child("Estate brake caliper*", false, false):
@@ -939,13 +939,13 @@ func check_driving(game) -> void:
 						printerr("Sport Kvattro wheel did not carry its ", pattern)
 						quit(1)
 						return
-			if tile.text != "Rally coupe" or not game.vehicle_model.find_child("Kvattro badge", true, false):
-				printerr("The Sport Kvattro needs its fictional name in the gallery and on the car")
+			if tile.text != "Rally coupe" or not game.vehicle_model.find_children("Kvattro badge*", "MeshInstance3D", true, false).is_empty():
+				printerr("The rally coupe needs a generic gallery label and a clean tailgate")
 				quit(1)
 				return
 			var rings: Array = game.vehicle_model.find_children("Polished grille ring*","MeshInstance3D",true,false)
-			if rings.size() != 5 or game.cabin_wheel == null or not game.road_driver.visible:
-				printerr("Quattro grille or driver layout is incomplete")
+			if not rings.is_empty() or game.vehicle_model.find_children("Horizontal grille slat*", "MeshInstance3D", true, false).size() != 8 or game.cabin_wheel == null or not game.road_driver.visible:
+				printerr("The plain rally grille or driver layout is incomplete")
 				quit(1)
 				return
 			if game.ambulance.to_local(game.cabin_wheel.global_position).x >= 0.0 or game.road_driver.position.x >= 0.0:
@@ -1076,8 +1076,8 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 		if index == game.SHOPPER:
-			if tile.text != "Shopping trike" or not game.vehicle_model.find_child("Norrsjö Shoppa rear badge", true, false):
-				printerr("The shopping trike needs its fictional name in the gallery and on the body")
+			if tile.text != "Shopping trike" or not game.vehicle_model.find_children("Norrsjö Shoppa rear badge*", "MeshInstance3D", true, false).is_empty():
+				printerr("The shopping trike needs a generic gallery label and a clean rear panel")
 				quit(1)
 				return
 			var mat := game.vehicle_model.find_child("Rubber foot mat*",true,false) as MeshInstance3D

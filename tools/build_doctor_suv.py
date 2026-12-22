@@ -148,7 +148,7 @@ def side_decals(body, root, green, orange):
 
     def project(side, y, z):
         hit, point, normal, _ = shell.ray_cast(Vector((side * 2, y, z)), Vector((-side, 0, 0)))
-        return tuple(point + normal * .0045) if hit and abs(point.x) > .84 else None
+        return tuple(point + normal * .00155) if hit and abs(point.x) > .84 else None
 
     for side in (-1, 1):
         for row, (lower, upper) in enumerate(((.63, .825), (.829, 1.029))):
@@ -417,9 +417,6 @@ def build_rear(body, root, yellow, orange, red, white, bezel, alloy):
     cube("Tailgate inset handle", (0, 2.491, .916), (.235, .025, .049), bezel, .010, root)
     cube("Tailgate rear camera window", (-.107, 2.505, .905), (.038, .014, .031),
          DARK, .005, root)
-    title = center_word(text_obj("Volva tailgate badge", "V O L V A", (0, 2.480, 1.004),
-                                 .058, alloy, root=root, flat=True))
-    title.rotation_euler = (pi / 2, 0, pi)
     cube("Moulded dark rear valance", (0, 2.43, .438), (1.63, .155, .201), bezel, .052, root)
     rod("Rear bumper satin load edge", [(-.685, 2.473, .606), (-.53, 2.504, .583),
         (.53, 2.504, .583), (.685, 2.473, .606)], .006, alloy, root)
@@ -1287,7 +1284,7 @@ def build():
     side_decals(body, root, green, orange)
     cube("Number plate backing", (0, -2.506, .693), (.47, .026, .111), bezel, .010, root)
     cube("Number plate", (0, -2.523, .693), (.44, .012, .091), white, .008, root)
-    reg = text_obj("Front fleet plate", "MED 90A", (0, -2.5325, .663), .061, bezel, root=root, flat=True)
+    reg = text_obj("Front fleet plate", "MED 90A", (0, -2.53055, .663), .061, bezel, root=root, flat=True)
     center_word(reg)
     reg.rotation_euler = (pi / 2, 0, 0)
     for side in (-1, 1):
@@ -1304,7 +1301,7 @@ def build():
         location = hood_label.location + vertex.co
         hit, surface, _, _ = shell.ray_cast(Vector((location.x, location.y, 2.0)), Vector((0, 0, -1)))
         if hit:
-            vertex.co.z = surface.z + .0021 - hood_label.location.z
+            vertex.co.z = surface.z + .00155 - hood_label.location.z
     cube("Bonnet medical badge", (0, -1.637, 1.237), (.307, .307, .020), green, .034, root)
     for width, length in ((.172, .047), (.047, .172)):
         cube("Bonnet medical cross", (0, -1.637, 1.249), (width, length, .009), white, .008, root)
@@ -1346,7 +1343,7 @@ def build():
     build_rear(body, root, yellow, orange, red, white, bezel, alloy)
     cube("Tailgate plate trim", (0, 2.462, .828), (.61, .060, .153), bezel, .026, root)
     cube("Tailgate registration face", (0, 2.499, .829), (.421, .015, .087), white, .008, root)
-    label = text_obj("Rear fleet plate", "MED 90A", (0, 2.510, .799), .058, bezel, root=root, flat=True)
+    label = text_obj("Rear fleet plate", "MED 90A", (0, 2.50805, .799), .058, bezel, root=root, flat=True)
     center_word(label)
     label.rotation_euler = (pi / 2, 0, pi)
     cube("Blue lightbar mounting feet", (0, -.16, 1.771), (.78, .135, .051), bezel, .015, root)

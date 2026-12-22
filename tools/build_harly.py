@@ -143,18 +143,6 @@ for s in [-1,1]:
     tube(gold,[(s*x,y,z) for x,y,z in [(.138,-.45,.80),(.174,-.389,.798),(.192,-.31,.788),(.187,-.19,.774),(.166,-.08,.751),(.106,.054,.712)]],.004)
     line(chrome,(s*.181,-.251,.813),(s*.201,-.251,.813),.057,40)
     line(black,(s*.201,-.251,.813),(s*.205,-.251,.813),.049,40)
-    text=bpy.data.curves.new('Tank script','FONT')
-    text.body='HARLY\nDUNDERSSON'
-    text.align_x=text.align_y='CENTER'
-    text.size=.014
-    text.extrude=.0006
-    text.materials.append(gold)
-    ob=bpy.data.objects.new('Tank badge',text)
-    bpy.context.collection.objects.link(ob)
-    ob.location=(s*.206,-.251,.813)
-    ob.rotation_euler=(pi/2,0,s*pi/2)
-    bpy.context.view_layer.objects.active=ob
-    bpy.ops.object.convert(target='MESH')
 line(chrome,(0,-.26,.905),(0,-.26,.932),.059,40)
 line(black,(0,-.26,.930),(0,-.26,.935),.051,40)
 line(gold,(0,-.26,.937),(.031,-.28,.937),.002)
@@ -213,5 +201,9 @@ for (parent,label,m),(vs,fs) in groups.items():
     bpy.context.collection.objects.link(ob)
     ob.parent=parent
     if parent == fork: ob.location = -fork.location
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vehicle_export_faces import map_solid_parts
+map_solid_parts([part for part in bpy.context.scene.objects if part.type == "MESH"])
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'source_blender/harly.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(out/'vehicles/harly.glb'),export_format='GLB',export_yup=True)

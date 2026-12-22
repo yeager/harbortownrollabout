@@ -120,8 +120,6 @@ for i in range(8):
     box("Radiator transverse bar",(0,3.078,1.36+i*.061),
         (1.41,.026,.018),v.DARK,rear,.006)
 box("Volva radiator badge",(0,3.111,1.565),(.255,.035,.185),charcoal,rear,.014)
-for side in (-1,1):
-    rod("Volva radiator chevron",(side*.083,3.140,1.614),(0,3.140,1.516),.011,chrome,rear)
 box("Rear bumper rub rail",(0,3.01,.90),(1.87,.13,.16),charcoal,rear)
 box("Rear tow bracket mount", (0,3.03,1.14), (.36,.12,.27), charcoal,rear,.022)
 for height in (1.025,1.245):
@@ -141,10 +139,6 @@ for side in (-1,1):
             (x+side*.041,y+.049,2.01-.095*i/9),.014,v.DARK,rear)
     box("Rear combination lamp",(side*.72,2.956,1.79),(.22,.051,.10),v.TAIL_LAMP,rear)
     box("Model plate",(side*.910,2.40,1.89),(.028,.36,.16),charcoal,rear,.012)
-    lettering = v.text_obj("Model sign","L91",(side*.928,2.40,1.845),
-                           .115,chrome,side=-side,root=rear)
-    letters = [vertex.co.x for vertex in lettering.data.vertices]
-    lettering.location.y -= side * (min(letters)+max(letters))*.5
 
 box("Cab platform", (0,.46,1.53),(1.71,1.50,.23),charcoal,rear,.08)
 profile("Central oscillating frame",[(-2.43,.75),(-1.94,.55),(-.41,.78),
@@ -310,13 +304,6 @@ for side in (-1,1):
         clip = pin("Lift hose sleeve clamp", (x,y,z),.056,.031,steel,lift,False)
         clip.rotation_euler.x = math.pi/2
 
-# Model designation follows the shoulder of the boom on both sides.
-from mathutils import Matrix
-for side in (-1,1):
-    label=v.text_obj("Boom model lettering","HT-90",
-        (side*.64, -2.03 if side>0 else -1.62, 1.54 if side>0 else 1.78),
-        .126,v.PAINT_WHITE,side=-side,root=lift)
-    label.rotation_euler=(Matrix.Rotation(.48,3,'X') @ label.rotation_euler.to_matrix()).to_euler()
 rod("Boom torque tube",(-.55,-2.15,1.53),(.55,-2.15,1.53),.12,charcoal,lift)
 profile("Z-bar bell crank",[(-2.30,1.18),(-2.29,1.77),(-2.12,2.01),(-1.98,1.94),(-2.09,1.55),(-2.07,1.17)],
         -.094,.094,steel,lift)

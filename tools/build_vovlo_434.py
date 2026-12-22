@@ -16,6 +16,19 @@ def finish_wheel_rim(rim):
     bevel.width = .0013
     bevel.segments = 2
     bpy.ops.object.modifier_apply(modifier=bevel.name)
+    # Rebuild the two flat caps around the ten through-vents. The previous
+    # Boolean triangulation drew long triangles across some of the holes.
+    mesh = bmesh.new()
+    mesh.from_mesh(rim.data)
+    for side in (-1, 1):
+        cap = [f for f in mesh.faces if all(abs(v.co.z-side*.020)<.00001 for v in f.verts)]
+        bmesh.ops.delete(mesh, geom=cap, context="FACES")
+        border = [e for e in mesh.edges if e.is_boundary and
+                  all(abs(v.co.z-side*.020)<.00001 for v in e.verts)]
+        bmesh.ops.triangle_fill(mesh, edges=border, normal=(0,0,side), use_beauty=True)
+    bmesh.ops.recalc_face_normals(mesh, faces=list(mesh.faces))
+    mesh.to_mesh(rim.data)
+    mesh.free()
     clean_cut_mesh(rim)
     rim.modifiers.new("Rim face normals", "WEIGHTED_NORMAL")
 
@@ -51,10 +64,30 @@ def text(name, value, position, size, facing_rear=False, material=v.METAL):
     label.rotation_euler = (math.pi / 2, 0, math.pi if facing_rear else 0)
 
 def pane(name, outline, seating_offset):
-    v.profile_loft(name, [outline, [(x * .997, y * .997, z - .006) for x, y, z in outline]], glass, root)
-    v.pipe(name + " rubber seal", outline + outline[:1], .015, v.RUBBER, root)
+    # Triangulate both skins across the same diagonals on non-planar side glazing.
+    if seating_offset[0]:
+        inner = [Vector(point) + Vector(seating_offset).normalized() * .005 for point in outline]
+        pane_mesh = v.profile_loft(name, [outline, inner], glass, root, close_ends=False)
+        bm = bmesh.new()
+        bm.from_mesh(pane_mesh.data)
+        bm.verts.ensure_lookup_table()
+        n = len(outline)
+        for i in range(1, n-1):
+            bm.faces.new([bm.verts[j] for j in (0, i, i+1)])
+            bm.faces.new([bm.verts[j+n] for j in (0, i+1, i)])
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(pane_mesh.data)
+        bm.free()
+    else:
+        v.profile_loft(name, [outline, [(x * .997, y * .997, z - .006) for x, y, z in outline]], glass, root)
+    seal = outline
+    if name == "Rear quarter window":
+        seal = [(x, y+.0035, z+.0015) for x,y,z in outline]
+    v.pipe(name + " rubber seal", seal + seal[:1], .015, v.RUBBER, root)
     # Return the gasket to the painted frame behind the glass.
     outer = [Vector(point) for point in outline]
+    if seating_offset[0]:
+        outer = [point + Vector(seating_offset)*.115 for point in outer]
     v.profile_loft(name + " gasket return", [outer, [
         point + Vector(seating_offset) for point in outer
     ]], v.RUBBER, root, close_ends=False)
@@ -176,7 +209,7 @@ for x in (-.337, .337):
     for name, offset, dimensions, finish, bevel in [
         ("Washer mounting gasket", (0, 0, .001), (.031, .035, .004), v.RUBBER, .0015),
         ("Washer nozzle housing", (0, 0, .008), (.023, .027, .014), v.DARK, .005),
-        ("Washer nozzle outlet", (0, .0135, .009), (.010, .002, .004), v.RUBBER, .0007),
+        ("Washer nozzle outlet", (0, .0155, .009), (.010, .002, .004), v.RUBBER, .0007),
     ]:
         part = box(name, point + orientation @ Vector(offset), dimensions, finish, bevel)
         part.rotation_euler = orientation.to_euler()
@@ -355,8 +388,8 @@ for side in (-1, 1):
         along = normal.cross(Vector((0,0,1))).normalized()
         orientation = Matrix((along, normal.cross(along), normal)).transposed()
         for name, lift, size, finish in (
-            ("Quarter pillar vent lip", .001, (.046,.014,.004), v.DARK),
-            ("Quarter pillar vent opening", .003, (.037,.008,.002), v.BLACK),
+            ("Quarter pillar vent lip", .0028, (.046,.014,.009), v.DARK),
+            ("Quarter pillar vent opening", .009, (.037,.008,.002), v.BLACK),
         ):
             vent = box(name,seat+normal*lift,size,finish,.0015)
             vent.rotation_euler = orientation.to_euler()
@@ -372,7 +405,7 @@ for side in (-1, 1):
                               (-2.077, .044), (-2.073, .042)]
     ], headlamp_optic, root, close_ends=False)
     for flute in range(-9, 10):
-        box("Vertical headlamp flute", (side * (.545 + flute * .0114), -2.075, .708),
+        box("Vertical headlamp flute", (side * (.545 + flute * .0114), -2.0734, .708),
             (.0018, .004, .135), headlamp_flute, .0008)
     # The amber lens starts alongside the headlamp and tapers into the fender.
     indicator_stations = [(.674, -2.060, .061)]
@@ -410,10 +443,10 @@ for side in (-1, 1):
     seal_outline = [
         (.344,.565),(.357,.557),(.650,.557),(.720,.557),(.748,.565),
         (.752,.580),(.752,.675),(.742,.690),(.720,.697),(.650,.697),
-        (.357,.697),(.344,.689),(.340,.675),(.340,.580),(.344,.565),
+        (.357,.697),(.344,.689),(.343,.675),(.343,.580),(.344,.565),
     ]
     v.pipe("Rear lamp perimeter seal",[
-        (side*x,2.043-tail_corner_recess(x),z) for x,z in seal_outline
+        (side*x,2.046-tail_corner_recess(x),z) for x,z in seal_outline
     ],.003,v.BLACK,root)
     for name, x, width, ribs, finish in [
         ("Tail lamp position lens", .491, .102, 7, v.TAIL_LAMP),
@@ -484,7 +517,7 @@ for side in (-1, 1):
         ]]
         for z, y, inner, outer in [
             (.112, 1.598, .614, .772), (.125, 1.593, .597, .789),
-            (.235, 1.571, .588, .795), (.364, 1.552, .582, .785),
+            (.235, 1.575, .588, .795), (.361, 1.556, .582, .785),
         ]
     ], v.RUBBER, root)
     box("Rear mud flap bracket", (side * .682, 1.564, .347),
@@ -520,7 +553,6 @@ for z in (.650, .674, .698, .722, .746, .770):
     slat.rotation_euler.x = .13
 box("Vovlo grille medallion", (0, -2.096, .709), (.101, .017, .081), v.METAL)
 box("Vovlo grille enamel", (0, -2.107, .709), (.081, .010, .064), v.POLICE_BLUE)
-text("Vovlo emblem", "V", (-.021, -2.115, .687), .052, material=ivory)
 plate_face = v.material("Reflective registration enamel", (.93, .92, .88), .06, .42)
 plate_ink = v.material("Pressed black registration", (.016, .018, .019), 0, .65)
 for y, sign, z in [(-2.058, -1, .430), (2.053, 1, .405)]:
@@ -588,7 +620,7 @@ for x in (-.145, .145):
                                   (offset+.004,.005,.004)])
     diffuser_stations.append((.037,.004,.003))
     v.profile_loft("Rear plate lamp diffuser", [
-        [(x+offset,2.193+depth,.471+height) for depth,height in (
+        [(x+offset,2.193+depth,.469+height) for depth,height in (
             (-.005,-.003),(reach-.002,-drop),(reach,-drop+.002),
             (reach,.003),(-.005,.003))]
         for offset,reach,drop in diffuser_stations
@@ -625,27 +657,12 @@ v.profile_loft("Dark exhaust bore", [
      for angle in (math.tau * step / 32 for step in range(32))]
     for y, radius in [(2.213, .021), (2.201, .020), (2.102, .020)]
 ], v.RUBBER, root, close_ends=False)
-v.cylinder("Exhaust bore shadow", (-.48, 2.103, .248), .020, .005,
+v.cylinder("Exhaust bore shadow", (-.48, 2.103, .248), .0185, .005,
            v.RUBBER, axis_x=False, vertices=32, root=root).rotation_euler.x = math.pi / 2
 badge_finish = v.material("Satin hatch lettering", (.64, .66, .65), .35, .38)
 badge_backing = v.material("Textured charcoal badge backing", (.036, .040, .038), .1, .53)
-for words, x in (("VOVLO", .575), ("434", -.421)):
-    label = v.text_obj(f"{words.title()} hatch badge", words, (x, 2.0335, .805), .051,
-                       badge_finish, root=root, flat=True)
-    label.rotation_euler = (math.pi / 2, 0, math.pi)
-    vertices = label.data.vertices
-    left = min(vertex.co.x for vertex in vertices)
-    right = max(vertex.co.x for vertex in vertices)
-    bottom = min(vertex.co.y for vertex in vertices)
-    top = max(vertex.co.y for vertex in vertices)
-    width, height = right - left, top - bottom
-    uv = label.data.uv_layers.active or label.data.uv_layers.new()
-    for loop in label.data.loops:
-        point = vertices[loop.vertex_index].co
-        uv.uv[loop.index].vector = ((point.x - left) / width, (point.y - bottom) / height)
-    centre = (x - (left + right) * .5, 2.025, .805 + (bottom + top) * .5)
-    box(f"{words.title()} hatch badge backing", centre, (width + .016, .014, height + .014),
-        badge_backing, .004)
+for name, x, width in (("Vovlo", .49087548, .18424901), ("434", -.45879099, .09045999)):
+    box(f"{name} hatch badge backing", (x, 2.025, .822391), (width, .014, .0497), badge_backing, .004)
 box("Hatch latch gasket", (0, 2.018, .782), (.072, .015, .078), v.RUBBER, .006)
 box("Hatch latch surround", (0, 2.029, .782), (.058, .013, .067), badge_finish, .004)
 box("Hatch latch insert", (0, 2.036, .782), (.045, .009, .055), v.DARK, .003)
@@ -656,7 +673,7 @@ box("Hatch lock key slot", (0, 2.047, .793), (.011, .003, .003), v.RUBBER, .001)
 box("Hatch release paddle", (0, 2.043, .766), (.031, .010, .014), v.RUBBER, .002)
 for x in (-.49, .17):
     mount = Vector((x, -.913, .932))
-    v.cylinder("Wiper pivot", mount, .023, .020, v.RUBBER,
+    v.cylinder("Wiper pivot", mount - Vector((0, 0, .004)), .023, .029, v.RUBBER,
                axis_x=False, vertices=20, root=root)
     # Use the windscreen rake for the rubber edge and its supporting frame.
     blade_points = []
@@ -665,8 +682,8 @@ for x in (-.49, .17):
         blade_points.append(Vector((x + offset, glass_y - .008, height)))
     v.pipe("Parked wiper blade", blade_points, .005, v.RUBBER, root)
     frame_points = [
-        blade_points[0], blade_points[1] + Vector((0, -.011, 0)),
-        blade_points[2] + Vector((0, -.011, 0)), blade_points[3],
+        blade_points[0].lerp(blade_points[1], .045) + Vector((0,-.006,.002)), blade_points[1] + Vector((0, -.011, 0)),
+        blade_points[2] + Vector((0, -.011, 0)), blade_points[3].lerp(blade_points[2], .035) + Vector((0,-.006,.002)),
     ]
     v.pipe("Wiper blade frame", frame_points, .0045, v.DARK, root)
     v.pipe("Parked wiper arm", [mount, mount + Vector((.037, .022, .035)),
@@ -683,7 +700,7 @@ washer_basis = Matrix((across, washer_normal.cross(across), washer_normal)).tran
 for name, offset, size, finish, bevel in [
     ("Rear washer seal", (0, 0, .001), (.025, .031, .004), v.RUBBER, .0015),
     ("Rear washer housing", (0, 0, .007), (.020, .023, .012), v.DARK, .004),
-    ("Rear washer outlet", (0, .0115, .007), (.008, .002, .004), v.RUBBER, .0006),
+    ("Rear washer outlet", (0, .0135, .007), (.008, .002, .004), v.RUBBER, .0006),
 ]:
     part = box(name, washer_seat + washer_basis @ Vector(offset), size, finish, bevel)
     part.rotation_euler = washer_basis.to_euler()
@@ -698,8 +715,8 @@ rear_blade = [
     for x, z in [(-.379, 1.101), (-.265, 1.102), (-.105, 1.107), (.005, 1.112)]
 ]
 v.pipe("Rear wiper rubber edge", rear_blade, .004, v.RUBBER, root)
-rear_frame = [rear_blade[0], rear_blade[1] + rear_wiper_axis * .008,
-              rear_blade[2] + rear_wiper_axis * .008, rear_blade[3]]
+rear_frame = [rear_blade[0].lerp(rear_blade[1], .035) + rear_wiper_axis * .005, rear_blade[1] + rear_wiper_axis * .008,
+              rear_blade[2] + rear_wiper_axis * .008, rear_blade[3].lerp(rear_blade[2], .035) + rear_wiper_axis * .005]
 v.pipe("Rear wiper blade frame", rear_frame, .004, v.DARK, root)
 v.pipe("Rear wiper arm", [rear_wiper_base + rear_wiper_axis * .009,
                          (.057, 1.495, 1.085), rear_frame[1].lerp(rear_frame[2], .5)],
@@ -950,7 +967,8 @@ steering_pivot.rotation_euler.x = math.radians(18)
 wheel_outline = [(.155 * math.cos(angle), 0, .155 * math.sin(angle))
                  for angle in (math.tau * segment / 48 for segment in range(49))]
 v.pipe("Cabin steering wheel rim", wheel_outline, .015, v.RUBBER, steering_pivot)
-v.cube("Cabin steering wheel hub", (0, 0, 0), (.152, .043, .049), dashboard, .015, steering_pivot)
+hub = v.cube("Cabin steering wheel hub", (0, 0, 0), (.152, .043, .049), dashboard, .015, steering_pivot)
+hub.matrix_parent_inverse.identity()
 for side in (-1, 1):
     v.pipe("Cabin steering wheel spoke", [(0, 0, 0), (side * .147, 0, -.045)],
            .010, dashboard, steering_pivot)
@@ -991,6 +1009,8 @@ if capped_curves:
 unwrap_parts([part for part in root.children_recursive
               if part.type == "MESH" and part.name.startswith("Pressed steel wheel rim")])
 
+from passenger_trim_finish import prepare
+prepare()
 v.export_vehicle(root, "vovlo_434.glb")
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR) / "Vovlo_434.blend"))

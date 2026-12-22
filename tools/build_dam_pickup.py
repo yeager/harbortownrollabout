@@ -64,11 +64,19 @@ def build_pickup():
     bpy.context.view_layer.update()
     body_surface = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
     panel("Frame rails", (0, .02, .63), (1.50, 5.45, .21), trim)
+    def cab_outline(y, width, sill, shoulder, crown):
+        # Shallow end sections cannot accommodate the full door section.
+        rise = min(1.0, (shoulder-sill)/.30)
+        half = [(-width*.88, y, sill), (-width, y, sill+.12*rise),
+                (-width, y, shoulder-.16*rise), (-width*.93, y, shoulder),
+                (-width*.72, y, crown)]
+        return half + [(0, y, crown+.035)] + [(-x, y, z) for x, y, z in reversed(half)]
+
     glazing = mesh_from_rings("Cab glazing", [
         (-1.44, .97, 1.30, 1.44, 1.44), (-1.00, .91, 1.34, 1.98, 2.00),
         (-.77, .92, 1.34, 2.03, 2.05), (.83, .92, 1.34, 2.03, 2.05),
-        (1.08, .95, 1.34, 1.91, 1.96), (1.23, .96, 1.34, 1.39, 1.42),
-    ], glass, root, bevel=.018)
+        (1.08, .95, 1.34, 1.91, 1.96), (1.226, .96, 1.34, 1.39, 1.42),
+    ], glass, root, bevel=.018, section=cab_outline)
     # Seats and dashboard read through the cab glazing from road height.
     cloth = material("Pickup charcoal woven cloth",(.075,.085,.089),0,.87)
     bolster = material("Pickup seat side fabric",(.040,.047,.049),0,.79)
@@ -121,7 +129,7 @@ def build_pickup():
         for label, stations in [
             ("Front", [(-1.391, 1.475), (-1.306, 1.57), (-1.195, 1.71),
                        (-1.097, 1.84), (-.990, 1.963)]),
-            ("Rear", [(1.194, 1.475), (1.164, 1.60), (1.127, 1.73),
+            ("Rear", [(1.186, 1.475), (1.156, 1.60), (1.127, 1.73),
                       (1.080, 1.85), (1.008, 1.943)]),
         ]:
             pillar = []
@@ -131,7 +139,7 @@ def build_pickup():
                     hit, surface, _, _ = glazing.ray_cast((side*1.4, y+dy, z), (-side, 0, 0))
                     if not hit:
                         raise ValueError(f"{label} cab pillar outside glazing")
-                    section.append((surface.x+side*relief, y+dy, z))
+                    section.append((surface.x+side*(relief+.001), y+dy+(-.0085 if label=="Front" else .0065), z))
                 pillar.append(section)
             profile_loft(f"{label} cab window pillar seal", pillar, trim, root)
 
@@ -170,7 +178,7 @@ def build_pickup():
         panel("Wiper blade", (x+.272, -1.396, 1.529), (.34, .026, .028), rubber, .010, pivot)
 
     panel("Centre brake lamp", (0, 1.048, 1.984), (.31, .048, .047), red, .011)
-    panel("Cargo bed floor", (0, 2.02, .91), (1.91, 1.69, .12), liner)
+    panel("Cargo bed floor", (0, 2.02, .918), (1.91, 1.69, .104), liner)
     panel("Bed front bulkhead", (0, 1.26, 1.09), (1.86, .13, .40), liner)
     panel("Tailgate", (0, 2.84, 1.10), (1.93, .14, .49), paint)
     panel("Tailgate inner liner", (0,2.763,1.159), (1.62,.028,.331), liner,.009)
@@ -350,7 +358,7 @@ def build_pickup():
             panel("Door pull finger pocket", (x+side*.013, y, z-.006),
                   (.011, .175, .042), liner, .005)
             for end in [-1, 1]:
-                panel("Door pull end mount", (x+side*.022, y+end*.079, z+.009),
+                panel("Door pull end mount", (x+side*.024, y+end*.079, z+.009),
                       (.029, .036, .034), trim, .009)
             panel("Door pull bridge", (x+side*.039, y, z+.011),
                   (.028, .179, .025), alloy, .008)
@@ -389,13 +397,13 @@ def build_pickup():
                     hit, surface, _, _ = body_surface.ray_cast((side*1.4, yy, zz), (-side, 0, 0))
                     if not hit:
                         raise ValueError(f"{label} outside pickup body")
-                    section.append((surface.x+side*relief, yy, zz))
+                    section.append((surface.x+side*relief*2.35, yy, zz))
                 sections.append(section)
             profile_loft(f"{label} shut line", sections, trim, root)
         panel("Mirror door mount", (side*.925, -.991, 1.516), (.102, .174, .115), trim, .024)
         stem = panel("Mirror stem", (side*1.033, -1.004, 1.519), (.239, .086, .063), trim, .021)
         stem.rotation_euler.z = -side*.12
-        cylinder("Mirror folding pivot", (side*1.124, -1.016, 1.544),
+        cylinder("Mirror folding pivot", (side*1.124, -1.020, 1.544),
                  .042, .067, trim, False, 20, root)
         outline = [(-.96, -.55), (-.74, -.91), (.55, -.98), (.92, -.69),
                    (1, .48), (.76, .89), (-.58, 1), (-.90, .74)]
@@ -461,7 +469,7 @@ def build_pickup():
             for index in range(6):
                 angle = index*math.tau/6
                 cylinder("Wheel lug fastener",
-                         (side*1.233, y+.071*math.cos(angle), .433+.071*math.sin(angle)),
+                         (side*1.235, y+.071*math.cos(angle), .433+.071*math.sin(angle)),
                          .010, .012, chrome, vertices=6, root=wheel)
             for index in range(8):
                 angle = index * math.tau/8
@@ -531,7 +539,7 @@ def build_pickup():
               (.455, .014, .094), plate_white, .004)
         panel(f"{end} plate blue band", (direction*.201, y+direction*.030, z),
               (.043, .004, .083), plate_blue, .002)
-        number = text_obj(f"{end} registration", "HBR 264", (0, y+direction*.032, z),
+        number = text_obj(f"{end} registration", "HBR 264", (0, y+direction*.0306, z),
                           .067, liner, root=root, flat=True)
         number.rotation_euler = (math.pi/2, 0, math.pi if direction > 0 else 0)
         xs = [vertex.co.x for vertex in number.data.vertices]
@@ -542,24 +550,6 @@ def build_pickup():
     for x in [-.154, .154]:
         panel("Rear plate lamp housing", (x, 3.074, .785), (.078, .046, .027), trim, .008)
         panel("Rear plate lamp diffuser", (x, 3.085, .773), (.060, .026, .009), white, .003)
-
-    curve = bpy.data.curves.new("DAM grille lettering", 'FONT')
-    curve.body = "DAM"
-    curve.align_x = 'CENTER'
-    curve.align_y = 'CENTER'
-    curve.size = .275
-    curve.extrude = .009
-    curve.bevel_depth = .002
-    lettering = bpy.data.objects.new("DAM grille badge", curve)
-    bpy.context.collection.objects.link(lettering)
-    lettering.location = (0, -3.052, 1.172)
-    lettering.rotation_euler.x = math.pi/2
-    curve.materials.append(chrome)
-    attach(lettering, root)
-    bpy.ops.object.select_all(action="DESELECT")
-    lettering.select_set(True)
-    bpy.context.view_layer.objects.active = lettering
-    bpy.ops.object.convert(target='MESH')
 
     # Cut the cabin after the exterior fittings have sampled the body surface.
     cabin_cutter = panel("Cabin volume tool", (0, -.07, 1.48),
@@ -598,6 +588,8 @@ def build_pickup():
               (.331, .338, .137), trim, .026)
     panel("Pickup rear bench base", (0, .715, .958), (1.38, .44, .116), trim, .035)
     panel("Pickup rear bench cushion", (0, .706, 1.052), (1.413, .462, .124), bolster, .045)
+    from passenger_trim_finish import prepare
+    prepare()
     export_vehicle(root, "dam_pickup.glb")
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT / "source_blender" / "dam_pickup.blend"), compress=True)

@@ -1,0 +1,13 @@
+# Convex selection volumes for lettering fused into historical GLB builds.
+# Metres, Blender Z up, origin at each asset's root. Intersect the specified
+# material only. Do not cut through nearby trim or registration plates.
+PatrolHatch = box(.286,.002,.037) | move(0,2.438,1.222)
+DoctorHatch = box(.252,.002,.043) | move(0,2.480,1.024)
+TankLeft = box(.004,.176,.028) | move(-.1395,-.152,.7785)
+TankRight = box(.004,.176,.028) | move(.1395,-.150,.7785)
+MedallionLeft = box(.002,.018,.028) | move(-.138,-.298,.7895)
+MedallionRight = box(.002,.018,.028) | move(.138,-.296,.7895)
+TractorGrille = box(.154,.026,.102) | move(0,-2.302,1.352)
+PatrolRim = box(.166,.018,.137) | move(0,-2.509,.963)
+PatrolRoundel = box(.149,.003,.121) | move(0,-2.497,.964)
+PatrolBrace = box(.794,.079,.249) | move(.022,-2.455,.958)

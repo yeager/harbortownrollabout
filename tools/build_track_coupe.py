@@ -13,6 +13,7 @@ PROJECT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from build_vehicles import cube, cylinder, material, profile_loft
 from track_coupe_wheels import build_wheels
+from vehicle_export_faces import map_solid_parts
 
 
 def mesh(name, vertices, faces, finish, smooth=True):
@@ -142,16 +143,23 @@ def body_shell():
     for y in samples:
         width = profile(BODY,y,1)
         edge = arch_edge(y)
-        top = upper(y,1)[2]
+        # Leave a continuous shoulder above the rear wheel at the crown.
+        lift = max(0, edge + .023 - upper(y,1)[2]) if y > 1 else 0
+        top = upper(y,1)[2] + lift
         # The cut arches curl in around the tyre. The underside retreats
         # behind the wheel wells, leaving a true opening in the side profile.
         row = []
         for i in range(-40,41):
             x,_,z = upper(y,i/40)
             recess = .050*max(0,1-lamp_radius(x,y)**4)
-            row.append((x,y,z-recess))
+            row.append((x,y,z-recess + lift*max(0,(abs(i)-30)/10)**2))
         for s in [1,-1]:
-            side=[side_surface(y,top+(edge+.012-top)*k/9,s) for k in range(1,10)]
+            side = []
+            for k in range(1,10):
+                fraction = k / 9
+                z = top + (edge + .012 - top)*fraction
+                x,_,_ = side_surface(y,z-lift*(1-fraction),s)
+                side.append((x,y,z))
             side.extend([(s*(width-.037),y,edge-.006),(s*.63,y,edge-.022),(s*.59,y,.20)])
             row.extend(side if s==1 else reversed(side))
         # The nose sweeps rearward around the fenders. Keep its end open:
@@ -327,13 +335,13 @@ def rear_aero():
                       (.019-pocket,-.276),(.012,-.298),(-.14,-.34)]])
         # A closed cross-section gives the fascia its rolled lower edge.
         z = top-.082
-        sockets.append([(x,aft+dy,z+dz) for dy,dz in
+        sockets.append([(x*1.00175,aft+dy,z+dz) for dy,dz in
                         [(-.022,.027),(.019,.025),(.027,.012),(.024,-.032),(-.025,-.036)]])
         lenses.append([(x*.997,aft+dy,z+dz) for dy,dz in
                        [(.022,.009),(.031,.009),(.032,-.004),(.023,-.007)]])
         bottom = .158 + .067*v**3 + .069*exp(-(v/.29)**4)
         lip = top-.298
-        valance.append([(x,aft+dy,h) for dy,h in
+        valance.append([(x*.9981,aft+dy-.002,h) for dy,h in
                        [(-.09,lip+.045),(.010,lip+.003),(.022,lip-.015),(.018,lip-.044),
                         (-.008,bottom+.046),(-.03,bottom+.016),(-.08,bottom),(-.31,bottom+.026)]])
         ducktail.append([(x*.93,aft+dy,top+dz) for dy,dz in
@@ -382,8 +390,7 @@ def rear_aero():
                  [[(s*(profile(BODY,y,1)+dx),y,z) for y,z in perimeter]
                   for dx in [-.007,.014]],carbon,True)
     cube("Registration plate",(0,2.353,.463),(.415,.018,.106),plate,.008)
-    badge("S GT 525",(0,2.364,.464),(pi/2,0,pi),.068,rubber)
-    badge("P O R S J E",(0,2.398,.565),(pi/2,0,pi),.045,alloy)
+    badge("S GT 525",(0,2.36355,.464),(pi/2,0,pi),.068,rubber)
 
 
 def badge(value,location,rotation,size,mat):
@@ -540,10 +547,10 @@ def details(front_boundary):
             optical_glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value=.21
             optical_glass.surface_render_method="DITHERED"
         grid("Flush lens glazing",[lens_ring(0,0,r,r,h) for r,h in
-             [(.987,.003),(.82,.007),(.49,.012),(.001,.014)]],optical_glass)
+             [(.987,.003),(.82,.007),(.49,.012),(.001,.014)]],optical_glass).location.z = .0024
         for j in range(4):
             y=-1.20+j*.074
-            hood_patch("Front wing louvre",[(s*.783,y),(s*.918,y+.018),(s*.917,y+.051),(s*.788,y+.042)],carbon,.012)
+            hood_patch("Front wing louvre",[(s*.783,y),(s*.918,y+.018),(s*.917,y+.051),(s*.788,y+.042)],carbon,.0016)
         cube("Carbon rocker sill",(s*.92,.04,.218),(.052,1.56,.08),carbon,.017)
         stripe = []
         for i in range(41):
@@ -590,19 +597,8 @@ def details(front_boundary):
             for i in range(49):
                 a=pi*i/48
                 y=axle+r*cos(a)
-                arc.append((s*(profile(BODY,y,1)*.996),y,h+r*sin(a)+.008))
+                arc.append((s*(profile(BODY,y,1)*(.9976 if axle>0 else .996)),y,h+r*sin(a)+.008))
             tube("Wheel arch edge",arc,.012,paint)
-        # Conform the italic lettering to the door pressing on each side.
-        lettering = badge("GT5RS",(0,0,0),(0,0,0),.19,paint)
-        lettering.data.shear = .32
-        bpy.context.view_layer.objects.active = lettering
-        bpy.ops.object.select_all(action="DESELECT")
-        lettering.select_set(True)
-        bpy.ops.object.convert(target="MESH")
-        for vertex in lettering.data.vertices:
-            u,v,_ = vertex.co
-            y,z = s*u*1.68+.012,.379+v*.83
-            vertex.co = (side_surface(y,z,s)[0]+s*.010,y,z)
     # Cambered carbon shelf with a rolled leading edge. At the corners it
     # sweeps aft and curls upwards into the return ahead of the wheel arch.
     splitter = []
@@ -618,11 +614,6 @@ def details(front_boundary):
                           (.85,.209),(1,.222),(1,.183),(.50,.167),(.07,.163),(.012,.165)]])
     grid("Swept carbon splitter with rolled leading edge",splitter,carbon,True)
     front_intakes(front_boundary)
-    hood_patch("Porsje bonnet diamond",
-               [(0,-2.085),(.032,-2.052),(0,-2.019),(-.032,-2.052)],gold,.008)
-    hood_patch("Porsje bonnet chevron",
-               [(0,-2.073),(.021,-2.052),(.014,-2.045),(0,-2.059),
-                (-.014,-2.045),(-.021,-2.052)],carbon,.009)
     from build_camping_models import unwrap_body
 
     for side in (-1,1):
@@ -696,6 +687,25 @@ def run():
     bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
     # Convert lettering, pipework and bevels to portable GLB geometry.
     bpy.ops.object.convert(target="MESH")
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    # Fit the hidden tails of the vertical fins to the curved exchanger.
+    cores = [o for o in bpy.data.objects if o.name.startswith("Recessed heat exchanger")]
+    mapping = []
+    for obj in bpy.context.scene.objects:
+        if obj.name.startswith("Radiator vertical fin"):
+            distances = []
+            for core in cores:
+                origin = core.matrix_world.inverted() @ obj.matrix_world.translation
+                hit, point, _, _ = core.ray_cast(origin, Vector((0,1,0)))
+                if hit:
+                    distances.append((point-origin).y)
+            if distances:
+                extra = max(0, min(distances)-.005)
+                for vertex in obj.data.vertices:
+                    vertex.co.y += extra*(vertex.co.y+.0045)/.009
+        if not obj.data.uv_layers or obj.name == "S GT 525":
+            mapping.append(obj)
+    map_solid_parts(mapping)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT/"source_blender/track_coupe.blend"),compress=True)
     bpy.ops.export_scene.gltf(filepath=str(PROJECT/"vehicles/track_coupe.glb"),

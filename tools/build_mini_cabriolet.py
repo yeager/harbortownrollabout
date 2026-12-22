@@ -165,7 +165,7 @@ for side in (-1,1):
         cube("Driver door key slot",(lock.location.x + side*.004,.540,.851),
              (.002,.008,.002),shadow,.0006)
     # The painted shell rolls around its rubber seal into the inset glass.
-    oval("Mirror mounting gasket",(side*.785,-.647,.989),(.028,.060,.032),rubber)
+    oval("Mirror mounting gasket",(side*.785,-.647,.985),(.028,.060,.032),rubber)
     oval("Mirror base",(side*.805,-.647,.992),(.028,.049,.023),trim)
     tube("Mirror stalk",[(side*.807,-.647,.996),(side*.849,-.637,1.014),
                         (side*.890,-.630,1.053)],.017,trim)
@@ -217,7 +217,7 @@ for x in (-.280,.280):
     u = x / (width(-.786) - .040)
     z = belt(-.786) + .047*(1-u**4)
     oval("Bonnet washer gasket",(x,-.786,z),(.015,.017,.0035),rubber)
-    oval("Bonnet washer nozzle",(x,-.786,z+.005),(.010,.012,.008),trim)
+    oval("Bonnet washer nozzle",(x,-.786,z+.007),(.010,.012,.008),trim)
 deck(1.40,1.85,"Boot lid",.027)
 for y,deck_rise in [(-1.89,.047),(1.85,.027)]:
     rows=[]
@@ -252,8 +252,9 @@ def upholstery(x,y,rear):
     for offset in [-.23,.23]:
         oval("Raised side bolster",(x+offset,y+.126,.76),(.063,.075,.206),seat,-.12)
     for z in [.64,.70,.76,.82,.88]:
-        tube("Stitched seat rib",[(x-.16,y+.099,z),(x,y+.089,z-.012),
-                                 (x+.16,y+.099,z)],.003,stitch)
+        seam = y + .107 + (z - .764)*.12
+        tube("Stitched seat rib",[(x-.16,seam,z),(x,seam-.004,z-.012),
+                                 (x+.16,seam,z)],.003,stitch)
     for offset in [-.06,.06]:
         tube("Headrest post",[(x+offset,y+.19,.965),(x+offset,y+.20,1.032)],.010,chrome)
     cube("Padded headrest",(x,y+.204,1.087),(.264,.128,.168),seat,.058)
@@ -328,11 +329,11 @@ for row in range(4):
     z=1.025+.042*sin(pi*row/3)+.052
     for sign in [-1,1]:
         cx=sign*(row-1.5)*.385
-        grid("Woven saltire", [[(max(-.63,min(.63,cx+sign*t*.385+dx)),y+t*.082,z+.001)
+        grid("Woven saltire", [[(max(-.63,min(.63,cx+sign*t*.385+dx)),y+t*.082,z+.001+sign*.0008)
             for dx in [-.055,.055]] for t in [-.48,0,.48]],weave)
     cube("Woven vertical cross",(0,y,z+.002),(.10,.087,.004),weave,.001)
     if row==2:
-        cube("Woven transverse cross",(0,y-.035,z+.002),(1.31,.035,.004),weave,.001)
+        cube("Woven transverse cross",(0,y-.035,z+.0036),(1.31,.035,.004),weave,.001)
 
 
 def grille_depth(x):
@@ -499,11 +500,13 @@ for side in [-1,1]:
         cylinder("Recessed wheel barrel",(side*.874,y,.306),.182,.010,shadow,vertices=40)
         for i in range(8):
             angle=tau*i/8
-            for d in [-.025,.025]:
-                a=angle+d
-                tube("Forked spoke",[(side*.886,y+.063*cos(a),.306+.063*sin(a)),
-                     (side*.878,y+.120*cos(a+.09),.306+.120*sin(a+.09)),
-                     (side*.883,y+.188*cos(a+d*3),.306+.188*sin(a+d*3))],.011,alloy)
+            # The two outer fingers share a single stem at the hub.
+            fork = (side*.878,y+.120*cos(angle+.09),.306+.120*sin(angle+.09))
+            tube("Spoke stem",[(side*.886,y+.058*cos(angle),.306+.058*sin(angle)),
+                                fork],.013,alloy)
+            for d in (-.10,.10):
+                tube("Forked spoke",[fork,
+                    (side*.883,y+.188*cos(angle+d),.306+.188*sin(angle+d))],.011,alloy)
         tube("Machined rim lip", [
             (side*.878, y+.202*cos(tau*i/64), .306+.202*sin(tau*i/64))
             for i in range(65)
@@ -521,7 +524,7 @@ for side in [-1,1]:
         valve_base = Vector((side*.881,y+.156,.239))
         valve_tip = valve_base + Vector((side*.019,.008,-.004))
         tube("Tyre valve stem",[valve_base,valve_tip],.0045,chrome)
-        oval("Valve cap",valve_tip,(.0055,.005,.005),rubber)
+        oval("Valve cap",valve_tip+Vector((side*.0025,0,0)),(.0055,.005,.005),rubber)
         axle_name = "front" if y < 0 else "rear"
         side_name = "left" if side < 0 else "right"
         for part in set(bpy.context.scene.objects) - existing:
@@ -555,10 +558,7 @@ for start, handle_out, handle_in, end in [
 rear_opening = [(-x, 1.8508, z) for x,z in reversed(rear_seam_half[1:])]
 rear_opening.extend((x, 1.8508, z) for x,z in rear_seam_half)
 tube("Continuous boot lid shut line", rear_opening, .0035, shadow)
-sport_red=material("Kuper S red lettering",(.72,.018,.012),.17,.29)
-sport=text_obj("Kuper S lettering","S",(.34,1.855,.79),.062,sport_red)
-sport.rotation_euler=(pi/2,0,pi)
-cube("Boot handle",(0,1.879,.73),(.259,.034,.03),chrome,.014)
+cube("Boot handle",(0,1.8675,.73),(.259,.034,.03),chrome,.014)
 # A graphite lower valance wraps forward at the bumper corners.
 valance_rows = []
 for step in range(49):
@@ -594,17 +594,14 @@ for x in (-.495,-.395):
     plug = cylinder("Recessed exhaust bore", (x,1.829,.184), .026,.004,shadow,
                     axis_x=False,vertices=32)
     plug.rotation_euler.x = pi/2
-# The Mino badge has a copper monogram inset into a dark oval.
-badge_copper = material("Mino copper enamel", (.65, .25, .08), .42, .29)
 for y,z,sign in [(-1.897,.743,-1),(1.858,.815,1)]:
     oval("Mino badge rim", (0,y,z), (.052,.011,.028), chrome)
     oval("Mino badge enamel", (0,y+sign*.009,z), (.046,.005,.022), trim)
-    tube("Mino monogram", [(x,y+sign*.014,z+dz) for x,dz in
-         [(-.026,-.012),(-.026,.012),(0,-.004),(.026,.012),(.026,-.012)]],
-         .0026,badge_copper)
 bpy.ops.object.select_all(action="SELECT")
 bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 bpy.ops.object.convert(target="MESH")
+from passenger_trim_finish import prepare
+prepare()
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT/"source_blender/compact_convertible.blend"),compress=True)
 # Ship a small set of material batches while keeping the editable source parts.

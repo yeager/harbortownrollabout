@@ -62,7 +62,7 @@ def face_patch(name,y,outline,depth,finish,*,crown=0.0):
     # Cross-sections follow the curvature across the full width; a large flat
     # polygon here would disappear into the centre of the rolled bumper.
     direction=-1 if y<0 else 1
-    levels=sorted(set(z for x,z in outline))
+    levels=sorted(set(round(z, 8) for x,z in outline))
     rows=[]
     inset = .0015 if crown else .0001
     for index,z0 in enumerate(levels):
@@ -189,7 +189,7 @@ def build():
              (.164,.066,.059), trim, .014)
         # Long scalloped side sill below the actual door cut lines.
         rocker = grid("Sculpted rocker cladding",[[side_point(side,y,z,dx) for z,dx in [
-            (.339,.004),(.364,.020),(.417,.032),(.453,.019),(.469,.003)]]
+            (.339,.004),(.364,.020),(.417,.032),(.453,.019),(.469,.0034)]]
             for y in [-.907,-.84,-.64,-.4,-.14,.12,.38,.65,.84,.905]],trim)
         if side > 0:
             rocker.data.flip_normals()
@@ -199,7 +199,7 @@ def build():
                       (-.81,.468),(-.15,.45),(.145,.466),(.168,.62),(.158,1.065),(.15,1.335)],
                      [(.168,.466),(.63,.473),(.795,.518),(.905,.68),(1.019,.939),
                       (1.115,1.09),(1.137,1.26),(1.164,1.353)]]:
-            tube("Door reveal",[side_point(side,y,z,.012) for y,z in path],.0035,trim)
+            tube("Door reveal",[side_point(side,y,max(z,.481),.003 if z<.5 else .012) for y,z in path],.0035,trim)
         for y in [.011,.971]:
             at=side_point(side,y,1.240,.009)
             oval("Door handle recess",at,(.010,.111,.034),trim)
@@ -225,13 +225,13 @@ def build():
                 top=profile(BODY,y,2)-.026
                 edge_taper=.055*abs(2*t-1)**8
                 low=min(top-.038,max(floor,arch(y)+.095)+edge_taper)
-                points.append([side_point(side,y,low+(top-low)*row/4,.008)
-                               for row in range(5)])
+                points.append([side_point(side,y,low+(top-low)*row/16,.008)
+                               for row in range(17)])
             transfer=grid(name,points,blue)
             uv=transfer.data.uv_layers.new(name="Reflector UV")
             for loop in transfer.data.loops:
-                column,row=divmod(loop.vertex_index,5)
-                uv.data[loop.index].uv=(column/24,row/4)
+                column,row=divmod(loop.vertex_index,17)
+                uv.data[loop.index].uv=(column/24,row/16)
             if side>0:
                 transfer.data.flip_normals()
         at=side_point(side,-.41,1.154,.022)
@@ -539,14 +539,6 @@ def build():
         mesh.materials.append(vane_finish)
         vane=bpy.data.objects.new("Patrol grille vane",mesh)
         bpy.context.collection.objects.link(vane)
-    face_line("Diagonal grille brace",front,[(-.37,.845),(-.19,.905),
-              (.19,1.036),(.414,1.119)],.052,.011,chrome)
-    face_patch("Circular grille badge backing",front,
-               [(cos(tau*i/32)*.073,.978+sin(tau*i/32)*.073) for i in range(32)],.068,black)
-    face_line("Circular badge rim",front,
-              [(cos(tau*i/32)*.075,.978+sin(tau*i/32)*.075) for i in range(33)],.079,.007,chrome)
-    face_line("Volva grille chevron",front,[(-.039,1.002),(0,.953),(.039,1.002)],
-              .081,.006,chrome)
     face_patch("Lower bumper intake",front,[(-.706,.532),(-.641,.694),(-.549,.723),
               (.549,.723),(.641,.694),(.706,.532),(.657,.498),(-.657,.498)],.023,trim)
     for z in [.553,.604,.654]:
@@ -574,7 +566,7 @@ def build():
         face_line("Intake return lip",front,pocket[1:6],.036,.009,white)
         for z in (.716,.766,.816):
             face_line("Corner intake vane",front,mirror([(.717,z),(.757,z+.007),(.789,z+.016)]),
-                      .038,.006,black)
+                      .031,.006,black)
         face_patch("Fluorescent front bumper transfer",front,mirror([
             (.487,.887),(.666,.875),(.786,.914),(.792,.878),(.723,.806),(.492,.791)]),
             .014,yellow)
@@ -624,7 +616,7 @@ def build():
     cube("Front registration plate holder",(0,front-.220,.719),(.489,.023,.115),black,.009)
     cube("Front registration plate",(0,front-.235,.719),(.469,.018,.098),white,.005)
     panel_word("Front registration","AXL 060",(0,front-.246,.719),.062,0,black)
-    cube("Front plate country field",(-.212,front-.245,.719),(.028,.003,.081),blue,.002)
+    cube("Front plate country field",(-.212,front-.245,.719),(.028,.003,.081),blue,.0009)
     panel_word("Front plate country code","S",(-.212,front-.248,.700),.024,0,white)
     for x in [-.172,.172]:
         oval("Front plate screw head",(x,front-.246,.750),(.007,.004,.007),chrome)
@@ -655,12 +647,12 @@ def build():
             (.012,.023,.029),(-.025,.010,.032)]] for x,y,z in spine]
         profile_loft("Tail lamp shoulder and pillar",sections,ruby,None)
         face_patch("Tailgate combination lens",rear,[(side*x,z) for x,z in [
-            (.51,1.315),(.81,1.326),(.858,1.295),(.811,1.229),(.660,1.244),(.52,1.265)]],.020,trim)
+            (.51,1.315),(.81,1.326),(.858,1.295),(.811,1.229),(.660,1.244),(.52,1.265)]],.0225,trim)
         face_line("Tail lamp lower light guide",rear,[(side*.53,1.288),(side*.70,1.282),
-                  (side*.807,1.269)],.034,.010,ruby)
-        face_line("Reversing light",rear,[(side*.70,1.257),(side*.785,1.251)],.037,.009,reverse)
+                  (side*.807,1.269)],.032,.010,ruby)
+        face_line("Reversing light",rear,[(side*.70,1.257),(side*.785,1.251)],.031,.009,reverse)
         face_line("Rear indicator lens",rear,[(side*.56,1.268),(side*.618,1.263),
-                  (side*.674,1.258)],.041,.007,amber)
+                  (side*.674,1.258)],.031,.007,amber)
         face_line("Liftgate shut line",rear,[(side*.573,1.405),(side*.585,1.366),(side*.504,1.312),
                   (side*.505,1.25),(side*.708,1.194),(side*.716,.882),(side*.64,.785),
                   (side*.48,.763)],.008,.005,trim)
@@ -678,7 +670,6 @@ def build():
                                  (-.421,2.080,1.518)],.005,black)
     cube("High brake lamp seal",(0,1.940,1.906),(.563,.020,.034),black,.008)
     cube("Centre brake lamp",(0,1.952,1.906),(.54,.017,.024),ruby,.006)
-    panel_word("Volva tailgate lettering","V O L V A",(0,rear+.173,1.316),.066,pi,chrome)
     for side, legend in [(1,"POLIS"),(-1,"31-5130")]:
         face_patch("Tailgate blue identity panel",rear,[(side*x,z) for x,z in [
             (.284,1.317),(.484,1.317),(.535,1.269),(.48,1.231),(.287,1.242)]],.023,blue)
@@ -695,17 +686,17 @@ def build():
     oval("Reversing camera housing",(0,rear+.187,1.086),(.044,.018,.019),trim)
     oval("Reversing camera lens",(0,rear+.205,1.086),(.012,.006,.010),glass)
     face_patch("Plate recess",rear,[(-.315,1.059),(.315,1.059),(.29,.889),(-.29,.889)],.013,trim)
-    cube("Rear registration plate holder",(0,rear+.175,.977),(.532,.021,.124),black,.011)
+    cube("Rear registration plate holder",(0,rear+.175,.977),(.532,.021,.124),black,.009)
     cube("Rear registration plate",(0,rear+.189,.977),(.510,.020,.107),white,.009)
     panel_word("Rear registration","AXL 060",(0,rear+.201,.977),.069,pi,black)
-    cube("Rear plate country field",(.230,rear+.200,.977),(.030,.003,.086),blue,.002)
+    cube("Rear plate country field",(.230,rear+.200,.977),(.030,.003,.086),blue,.0009)
     panel_word("Rear plate country code","S",(.230,rear+.203,.957),.027,pi,white)
     for x in [-.189,.189]:
         oval("Rear plate screw head",(x,rear+.201,1.012),(.007,.004,.007),chrome)
         cube("Rear plate screw slot",(x,rear+.205,1.012),(.009,.001,.0015),trim,.0004)
     for x in [-.143,.143]:
         cube("Rear plate lamp housing",(x,rear+.181,1.052),(.064,.046,.023),trim,.006)
-        cube("Rear plate lamp diffuser",(x,rear+.194,1.043),(.048,.020,.006),plate_diffuser,.002)
+        cube("Rear plate lamp diffuser",(x,rear+.194,1.040),(.048,.020,.006),plate_diffuser,.002)
     face_patch("Rear diffuser",rear,[(-.85,.49),(-.75,.586),(-.43,.57),(.43,.57),(.75,.586),
               (.85,.49),(.75,.374),(-.75,.374)],.026,trim)
     face_line("Rear satin sill protector",rear,[(-.73,.557),(-.46,.526),(.46,.526),(.73,.557)],.039,.008,chrome)
@@ -717,6 +708,8 @@ def build():
         face_line("Exhaust satin bezel",rear,outlet,.050,.007,chrome)
         for x in (.31,.59):
             parking_sensor("Rear",rear,side*x,.686,.015)
+    for axle in AXLES:
+        cylinder("Axle tube",(0,axle,AXLE_Z),.052,2.0,trim,vertices=12)
     for side in [-1,1]:
         for y in AXLES:
             before=set(bpy.context.scene.objects)
@@ -724,21 +717,22 @@ def build():
                 rings=[[(side*x,y+r*cos(tau*i/56),AXLE_Z+r*sin(tau*i/56))
                        for i in range(56)] for x,r in profile_points]
                 profile_loft(label,rings+[rings[0]],finish,None,close_ends=False)
-            tread_profile = [(.851,.29),(.84,.346),(.854,.392),(.879,.418),(.908,TYRE)]
+            tread_profile = [(.851,.28),(.84,.346),(.854,.392),(.879,.418),(.908,TYRE)]
             for center in (.927,.951,.975):
                 tread_profile.extend([(center-.006,TYRE),(center-.004,TYRE-.008),
                                       (center+.004,TYRE-.008),(center+.006,TYRE)])
-            tread_profile.extend([(.993,TYRE),(1.024,.413),(1.049,.378),(1.051,.337),(1.035,.287)])
+            tread_profile.extend([(.993,TYRE),(1.024,.413),(1.049,.378),(1.051,.337),(1.035,.273)])
             ring(tread_profile,RUBBER,"Touring tire with three rain grooves")
             ring([(1.035,.276),(1.050,.285),(1.058,.290),(1.060,.272),(1.039,.255)],alloy,"Rolled rim")
+            cylinder("Brake rotor hub",(side*1.022,y,AXLE_Z),.096,.055,alloy,vertices=24)
             cylinder("Brake rotor",(side*1.001,y,AXLE_Z),.238,.022,chrome,vertices=36)
             for k in range(5):
                 a=tau*k/5
                 for branch in [-1,1]:
-                    outline2=[(.059,.011),(.091,.012+branch*.002),(.244,.041+branch*.044),
-                              (.279,.042+branch*.050),(.273,.019+branch*.053),(.106,-.013)]
+                    outline2=[(.059,.011+branch*.003),(.091,.012+branch*.002),(.244,.041+branch*.044),
+                              (.279,.042+branch*.050),(.273,.019+branch*.053),(.106,-.013+branch*.003)]
                     points=[]
-                    for x in [1.045,1.065]:
+                    for x in [1.045+branch*.001,1.065+branch*.001]:
                         points.append([(side*x,y+r*cos(a)-d*sin(a),AXLE_Z+r*sin(a)+d*cos(a))
                                        for r,d in outline2])
                     profile_loft("Bifurcated wheel spoke",points,alloy,None)
@@ -758,9 +752,9 @@ def build():
     for x in [-.39,.39]:
         cube("Lightbar mounting foot",(x,-.23,2.010),(.121,.188,.071),black,.022)
     cube("Roof lightbar mounting rail",(0,-.23,2.059),(1.20,.24,.040),chrome,.018)
-    cube("Permanent blue lightbar casing",(0,-.23,2.102),(1.177,.202,.052),unlit_blue,.023)
+    cube("Permanent blue lightbar casing",(0,-.23,2.102),(1.177,.202,.052),unlit_blue,.009)
     for side in [-1,1]:
-        cube("Aluminium lightbar end cap",(side*.613,-.23,2.106),(.031,.209,.06),chrome,.012)
+        cube("Aluminium lightbar end cap",(side*.605,-.23,2.106),(.031,.209,.06),chrome,.012)
     for i in range(12):
         x=(i-5.5)*.099
         if abs(x) < .10:
@@ -770,7 +764,7 @@ def build():
                     cube("Lightbar central optic",(x+(optic-1)*.025,rail_y,2.114),
                          (.016,.012,.026),chrome,.004)
         else:
-            cube("FlashBlue_Left" if x<0 else "FlashRed_Right",(x,-.23,2.109),
+            cube("FlashBlue_Left" if x<0 else "FlashRed_Right",(x,-.23,2.117),
                  (.094,.216,.068),BLUE_LAMP,.022)
     for side in [-1,1]:
         cube("FlashBlue_Grille" if side<0 else "FlashRed_Grille",

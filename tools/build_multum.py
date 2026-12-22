@@ -290,7 +290,7 @@ for side in (-1, 1):
                     fraction = 1 - .025 * (z - base) / (shoulder - base)
                 else:
                     fraction = .975 - .065 * (z - shoulder) / (crown - .027 - shoulder)
-                edge_points.append((side * (width * fraction + .008), y, z))
+                edge_points.append((side * (width * fraction + .0105), y, z))
             pillar_edges.append(edge_points)
         vertices = pillar_edges[0] + pillar_edges[1]
         faces = [(i, i + 1, i + 18, i + 17) for i in range(16)]
@@ -508,7 +508,7 @@ for side in (-1, 1):
     fog_cut.object = fog_opening
     bpy.ops.object.modifier_apply(modifier=fog_cut.name)
     bpy.data.objects.remove(fog_opening, do_unlink=True)
-    backing = v.cylinder("Fog lamp recess backing", (fog_x, -2.043, .366),
+    backing = v.cylinder("Fog lamp recess backing", (fog_x, -2.041, .366),
                          .077, .014, v.RUBBER, False, 48, root)
     backing.rotation_euler.x = math.pi / 2
     headlight("Bumper fog lamp", fog_x, -2.051, .366, .041)
@@ -578,7 +578,7 @@ v.profile_loft("Bonnet intake lower lip", [
                   (.225,-2.033,.590),(.350,-2.018,.592),(.380,-2.000,.595))
 ],v.RUBBER,root)
 for x in (-.31, -.207, -.103, 0, .103, .207, .31):
-    box("Bonnet intake vane", (x, -2.003, .635),
+    box("Bonnet intake vane", (x, -2.0015, .635),
         (.011, .032, .058), v.DARK, .003)
 for y, sign in [(-2.116, -1), (2.049, 1)]:
     rotation = (math.pi / 2, 0, 0 if sign < 0 else math.pi)
@@ -591,7 +591,7 @@ for y, sign in [(-2.116, -1), (2.049, 1)]:
         ("Registration", "FA 608", .147, .497, .077, v.DARK),
         ("Country code", "S", .229, .492, .028, cream),
     ]:
-        text = v.text_obj(label, lettering, (sign * x, y + sign * .016, z),
+        text = v.text_obj(label, lettering, (sign * x, y + sign * (.0136 if label == "Registration" else .016), z),
                           size, finish, root=root, flat=True)
         text.rotation_euler = rotation
     for x in (-.178, .198):
@@ -602,11 +602,8 @@ for y, sign in [(-2.116, -1), (2.049, 1)]:
 for x in (-.154, .154):
     box("Rear plate lamp housing", (x, 2.047, .597),
         (.084, .036, .025), v.DARK, .005)
-    box("Rear plate lamp diffuser", (x, 2.060, .589),
+    box("Rear plate lamp diffuser", (x, 2.060, .587),
         (.069, .019, .010), cream, .002)
-badge = v.text_obj("Multum hatch badge","MULTUM",(.208,2.008,.842),.086,
-                   v.METAL,root=root,flat=True)
-badge.rotation_euler = (math.pi/2,0,math.pi)
 badge_outline = [(-1, -.60), (-.77, -1), (.77, -1), (1, -.60),
                  (1, .60), (.77, 1), (-.77, 1), (-1, .60)]
 v.profile_loft("Fait badge bezel", [
@@ -618,9 +615,6 @@ v.profile_loft("Fait enamel badge", [
     [(x * .052, y, 1.044 + z * .032) for x, z in badge_outline]
     for y in (-1.433, -1.439)
 ], badge_enamel, root)
-logo = v.text_obj("Fait badge lettering", "FAIT", (-.040, -1.442, 1.030), .034,
-                  cream, root=root, compact=True)
-logo.rotation_euler = (math.pi / 2, 0, 0)
 v.profile_loft("Radio antenna rubber foot", [
     [(width*math.cos(angle), -.235+depth*math.sin(angle), z)
      for angle in (step*math.tau/24 for step in range(24))]
@@ -642,8 +636,8 @@ for x, length in [(-.625, .535), (.055, .540)]:
         .009, v.DARK)
     rod("Windscreen wiper blade rail", blade_start, blade_end, .010, v.DARK)
     rod("Windscreen wiper rubber edge",
-        Vector(blade_start) + Vector((0, .010, -.007)),
-        Vector(blade_end) + Vector((0, .010, -.007)), .007, v.RUBBER)
+        Vector(blade_start).lerp(Vector(blade_end),.006) + Vector((0, .010, -.007)),
+        Vector(blade_end).lerp(Vector(blade_start),.006) + Vector((0, .010, -.007)), .007, v.RUBBER)
 # Carry both sides of the hatch gap across the shoulder below the rear glass.
 hatch_right = [
     (0, .620), (.540, .620), (.567, .623), (.593, .640),
@@ -703,7 +697,7 @@ pivot = v.cylinder("Rear wiper spindle", (.253, 1.881, 1.140),
 pivot.rotation_euler.x = math.pi / 2
 rod("Rear wiper arm", (.253, 1.903, 1.140), (-.041, 1.905, 1.235), .013, v.DARK)
 rod("Rear wiper blade rail", (-.322, 1.899, 1.255), (.176, 1.899, 1.220), .012, v.DARK)
-rod("Rear wiper rubber edge", (-.322, 1.885, 1.249), (.176, 1.885, 1.214), .009, v.RUBBER)
+rod("Rear wiper rubber edge", (-.319, 1.885, 1.249), (.173, 1.885, 1.214), .009, v.RUBBER)
 
 # The panoramic cabin exposes the central instrument pod and individual seats.
 dash_finish = v.material("Multum blue-grey dashboard plastic", (.067, .099, .115), .04, .63)
@@ -864,6 +858,8 @@ if uv_parts:
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(island_margin=.015)
     bpy.ops.object.mode_set(mode="OBJECT")
+from passenger_trim_finish import prepare
+prepare()
 v.export_vehicle(root,"multum.glb")
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR)/"Multum.blend"))

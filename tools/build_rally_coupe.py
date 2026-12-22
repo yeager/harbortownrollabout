@@ -171,7 +171,7 @@ def build():
     ]
     cuts = {row[0] for row in stations} | {-.66, -.52, 1.13, 1.30}
     for axle in AXLES:
-        cuts.update(axle + ARCH_HALF_LENGTH*math.cos(math.pi*i/28) for i in range(29))
+        cuts.update(axle + ARCH_HALF_LENGTH*math.cos(math.pi*i/28) for i in range(29) if i not in (1, 27))
 
     def sample(y):
         for a, b in zip(stations, stations[1:]):
@@ -204,13 +204,13 @@ def build():
         left.append((-width*.68,y,cabin_floor))
         return left+[(0,y,cabin_floor)]+[(-x,y,z) for x,y,z in reversed(left)]
 
-    body = mesh_from_rings("Sculpted body and open wheel arches", [sample(y) for y in sorted(cuts)], red, root, bevel=.012, section=lower_section)
+    body = mesh_from_rings("Sculpted body and open wheel arches", [sample(y) for y in sorted(cuts)], red, root, bevel=.003, section=lower_section)
     body_surface = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 
     def door_seam(name, side, top, bottom):
         vertices = []
         samples = 160
-        clearance = Vector((side * .0012, 0, 0))
+        clearance = Vector((side * .00195, 0, 0))
         for step in range(samples + 1):
             y, z = Vector(top).lerp(Vector(bottom), step / samples)
             for offset in [-.0018, .0018]:
@@ -244,7 +244,7 @@ def build():
     glazed_opening("Hatch", [bottom_rear,mirrored(bottom_rear),mirrored(top_rear),top_rear], (0,.442,.84), .024)
     for i in range(1,9):
         point = Vector(bottom_rear).lerp(Vector(top_rear),i/10)
-        bar("Rear window heating trace",(-point.x+.035,point.y-.004,point.z-.008),(point.x-.035,point.y-.004,point.z-.008),.0015,.0018,trim)
+        bar("Rear window heating trace",(-point.x+.035,point.y-.002,point.z-.004),(point.x-.035,point.y-.002,point.z-.004),.0015,.0018,trim)
     hatch_normal = Vector((0, .442, .84)).normalized()
     lower_glass = Vector((0, bottom_rear[1], bottom_rear[2]))
     upper_glass = Vector((0, top_rear[1], top_rear[2]))
@@ -279,8 +279,8 @@ def build():
         glazed_opening("Door window",[a,b,divider_top,divider_bottom],outward,.016)
         glazed_opening("Fixed quarter window",[divider_bottom,divider_top,quarter_top,quarter_tail],outward,.017)
         polygon("Painted C pillar", [quarter_tail,quarter_top,c,d], red,.027)
-        bar("Painted A pillar",a,b,.046,.025,red)
-        bar("Roof drip rail",b,c,.019,.022,trim)
+        bar("Painted A pillar",Vector(a)+Vector((side*.004,0,0)),Vector(b)+Vector((side*.004,0,0)),.038,.027,red)
+        bar("Roof drip rail",Vector(b)+Vector((0,0,.005)),Vector(c)+Vector((0,0,.005)),.019,.020,trim)
         bar("Beltline weatherstrip",a,quarter_tail,.015,.021,trim)
         bar("B pillar",divider_top,divider_bottom,.022,.023,trim)
         door_seam("Door front shut line", side, (-.656,.796), (-.525,.253))
@@ -327,7 +327,9 @@ def build():
                       (.015,.009,.151),trim,.002)
             fin.rotation_euler.z = side * math.radians(24)
         for i in range(3):
-            box("Rear pillar vent", (side*.851,1.571,.826+i*.019), (.014,.24,.008),trim,.002)
+            if i == 0:
+                box("Vent mounting strip", (side*.826,1.571,.842), (.023,.226,.06),recess,.004)
+            box("Rear pillar vent", (side*.841,1.571,.826+i*.019), (.020,.24,.008),trim,.002)
         for i, axle in enumerate(AXLES):
             x = side*(.758 if i == 0 else .746)
             shoulder = [(0, .293), (.023, .293), (.026, .287), (.031, .287),
@@ -364,7 +366,7 @@ def build():
                              .0045, (valve_tip - valve_base).length, rubber,
                              axis_x=False, vertices=12, root=wheel)
             valve.rotation_euler = valve_axis.to_track_quat('Z', 'Y').to_euler()
-            valve_cap = cylinder("Tyre valve cap", valve_tip, .0055,.008, trim,
+            valve_cap = cylinder("Tyre valve cap", valve_tip+valve_axis*.002, .0065,.008, trim,
                                  axis_x=False, vertices=12, root=wheel)
             valve_cap.rotation_euler = valve.rotation_euler
             for j in range(5):
@@ -402,7 +404,7 @@ def build():
             (.025,.105,.042),recess,.010)
         box("Interior door release", (side*.526,-.243,.737),
             (.015,.062,.017),chrome,.004)
-        cylinder("Window crank base", (side*.543,-.347,.659), .021,.031,
+        cylinder("Window crank base", (side*.541,-.347,.659), .021,.031,
                  trim, vertices=24, root=root)
         crank_pivot = (side*.520,-.347,.659)
         crank_end = (side*.514,-.301,.618)
@@ -411,7 +413,7 @@ def build():
                  vertices=20, root=root)
         box("Door pocket bottom", (side*.544,.062,.558),
             (.068,.436,.026),trim,.007)
-        box("Door pocket lip", (side*.510,.062,.580),
+        box("Door pocket lip", (side*.508,.062,.583),
             (.017,.436,.052),leather,.009)
         for pocket_y in [-.15, .274]:
             box("Door pocket end", (side*.543,pocket_y,.578),
@@ -486,7 +488,7 @@ def build():
     hub.rotation_euler.x = wheel_tilt
     for offset in [-.100, .100]:
         spoke = box("Steering wheel spoke", wheel_center + Vector((offset, 0, 0)),
-                    (.109,.024,.027),trim,.004)
+                    (.100,.022,.023),trim,.004)
         spoke.rotation_euler.x = wheel_tilt
     box("Instrument binnacle",(.346,-.478,.856),(.312,.122,.079),trim,.022)
     def dial(name, x, y, z, radius, speedometer=False):
@@ -531,11 +533,11 @@ def build():
     box("Cassette radio",(.003,-.206,.683),(.227,.017,.038),recess,.004)
     box("Cassette slot",(-.010,-.194,.688),(.109,.006,.010),trim,.002)
     box("Cassette slot opening",(-.010,-.190,.688),(.096,.003,.004),recess,.001)
-    volume = cylinder("Radio volume knob",(-.085,-.188,.683),.011,.015,trim,
+    volume = cylinder("Radio volume knob",(-.085,-.190,.683),.011,.015,trim,
                       axis_x=False,vertices=24,root=root)
     volume.rotation_euler.x = math.pi / 2
     for preset in range(5):
-        box("Radio preset key",(-.048 + preset*.019,-.192,.672),(.014,.006,.005),trim,.001)
+        box("Radio preset key",(-.048 + preset*.019,-.193,.672),(.014,.006,.005),trim,.001)
     box("Radio tuning display",(.076,-.194,.686),(.039,.005,.015),glass,.002)
     for x in [-.073,0,.073]:
         dial("Auxiliary gauge",x,-.205,.617,.026)
@@ -570,7 +572,7 @@ def build():
     brake_axis = (brake_tip - brake_pivot).normalized()
     box("Handbrake mounting surround", (.081,.265,.504), (.052,.096,.016),recess,.007)
     bar("Handbrake lever", brake_pivot, brake_tip, .021,.024,trim)
-    bar("Handbrake molded grip", brake_tip - brake_axis*.077, brake_tip,
+    bar("Handbrake molded grip", brake_tip - brake_axis*.077, brake_tip+brake_axis*.0025,
         .034,.032,rubber)
     release = cylinder("Handbrake release button", brake_tip + brake_axis*.004,
                        .009,.013,alloy,axis_x=False,vertices=24,root=root)
@@ -586,7 +588,7 @@ def build():
         for height in [.668, .722, .776, .830]:
             box("Rear backrest stitched seam", (x,.901+(height-.751)*.21,height),
                 (.392,.003,.002),trim,.001)
-        box("Rear seat buckle stalk", (side*.080,.881,.629), (.018,.025,.069),rubber,.004)
+        box("Rear seat buckle stalk", (side*.083,.881,.629), (.018,.025,.069),rubber,.004)
         box("Rear seat buckle casing", (side*.080,.881,.665), (.028,.032,.027),trim,.005)
         box("Rear seat buckle release", (side*.080,.881,.679), (.018,.021,.005),red,.002)
     box("Front black grille frame",(0,-2.006,.650),(1.675,.103,.246),trim,.036)
@@ -594,13 +596,7 @@ def build():
     for i in range(8):
         box("Horizontal grille slat",(0,-2.074,.574+i*.023),(1.084,.016,.009),trim,.002)
     for i in range(5):
-        box("Grille upright",(i*.181-.362,-2.070,.657),(.008,.014,.187),trim,.002)
-    for i in range(5):
-        bpy.ops.mesh.primitive_torus_add(major_segments=28,minor_segments=8,major_radius=.033,minor_radius=.0035,location=((i-2)*.049,-2.086,.656),rotation=(math.pi/2,0,0))
-        ring = bpy.context.object
-        ring.name = "Polished grille ring"
-        ring.data.materials.append(chrome)
-        attach(ring,root)
+        box("Grille upright",(i*.181-.362,-2.070,.657),(.008,.014,.181),trim,.002)
     box("Front painted bumper", (0,-2.001,.431), (1.702,.154,.197), red,.034)
     box("Deep front valance", (0,-1.968,.282), (1.626,.172,.132), red,.028)
     for side in [-1,1]:
@@ -674,7 +670,7 @@ def build():
                 (center+width,y,lower[1]+.012),(center+width*.84,y,lower[1]),
             ])
         profile_loft("Molded rear spoiler pedestal",sections,trim,root,unwrap=True)
-        box("Rear bumper corner",(side*.786,2.010,.389),(.097,.150,.167),red,.026)
+        box("Rear bumper corner",(side*.786,2.004,.389),(.097,.150,.167),red,.026)
 
     mesh_from_rings("Trailing edge spoiler", [
         (1.615,.742,.944,.963,.972),(1.736,.787,.944,.988,.996),
@@ -691,7 +687,7 @@ def build():
                     (x + offset, y, 1.5), (0, 0, -1))
                 if not hit:
                     raise ValueError("Rear hatch seam missed the deck")
-                hatch_edge.append(point + Vector((0, 0, .0014)))
+                hatch_edge.append(point + Vector((0, 0, .0017 if step==0 else .0035)))
         faces = [(i, i + 1, i + 3, i + 2) for i in range(0, len(hatch_edge) - 2, 2)]
         seam_mesh = bpy.data.meshes.new("Rear hatch side shut line")
         seam_mesh.from_pydata(hatch_edge, [], faces)
@@ -768,7 +764,7 @@ def build():
         for vane in range(2):
             box("Lower vent vane", (vane_x,-2.063,.279+vane*.022),
                 (vane_span,.006,.004),trim,.001)
-    box("Front tow eye mounting lug", (-.541,-2.055,.290),
+    box("Front tow eye mounting lug", (-.541,-2.057,.290),
         (.029,.038,.019),trim,.004)
     bpy.ops.mesh.primitive_torus_add(
         major_segments=28, minor_segments=10, major_radius=.019, minor_radius=.0045,
@@ -811,18 +807,18 @@ def build():
         box("Number plate frame",(0,y,z),(.308,.015,.099),trim,.008)
         box("Number plate insert",(0,y+outward*.010,z),(.280,.007,.077),plate_white,.006)
         box("Number plate country field",(outward*.121,y+outward*.014,z),(.028,.002,.069),plate_blue,.002)
-        plate = text_obj("Number plate characters","SQ  084",(outward*.088,y+outward*.016,z-.017),.062,recess,root=root,flat=True)
+        plate = text_obj("Number plate characters","SQ  084",(outward*.088,y+outward*.015,z-.017),.062,recess,root=root,flat=True)
         plate.rotation_euler.z = math.pi if outward == 1 else 0
-        country = text_obj("Number plate country letter","S",(outward*.127,y+outward*.016,z-.020),.021,plate_white,root=root,flat=True)
+        country = text_obj("Number plate country letter","S",(outward*.127,y+outward*.0168,z-.020),.021,plate_white,root=root,flat=True)
         country.rotation_euler.z = plate.rotation_euler.z
         for x in [-.132, .132]:
-            screw = cylinder("Number plate screw head", (x, y + outward * .015, z + .026),
+            screw = cylinder("Number plate screw head", (x, y + outward * .0165, z + .026),
                              .006, .004, chrome, axis_x=False, vertices=16, root=root)
             screw.rotation_euler.x = math.pi / 2
-            box("Number plate screw slot", (x, y + outward * .0172, z + .026),
+            box("Number plate screw slot", (x, y + outward * .020, z + .026),
                 (.007, .001, .0014), recess, 0)
-    badge = text_obj("Kvattro badge","Kvattro",(-.335,2.029,.774),.055,trim,root=root)
-    badge.rotation_euler.z = math.pi
+    from passenger_trim_finish import prepare
+    prepare()
     export_vehicle(root,"rally_coupe.glb")
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(PROJECT/"source_blender"/"rally_coupe.blend"),compress=True)

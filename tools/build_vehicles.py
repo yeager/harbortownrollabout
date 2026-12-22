@@ -1888,7 +1888,9 @@ def make_police():
                         if not hit or normal.x*side<.30:
                             continue
                         column[h]=len(points)
-                        points.append(tuple(pt+normal*.004))
+                        # Settle foil corners tightly against the panel.
+                        relief = .0018 if j in (0, 12) and h == 0 else .0045
+                        points.append(tuple(pt + normal * relief))
                         if h-1 in column and h in previous and h-1 in previous:
                             face=(previous[h-1],column[h-1],column[h],previous[h])
                             faces.append(face if side>0 else face[::-1])
@@ -1910,7 +1912,7 @@ def make_police():
         y=-1.91+v.co.y
         hit,point,_,_=surface.ray_cast((x,y,3),(0,0,-1))
         if not hit: raise ValueError("Patrol lettering outside bonnet")
-        v.co=(x,y,point.z+.008)
+        v.co=(x,y,point.z+.0017)
     for side in (-1,1):
         label=text_obj("Door police lettering","POLIS",(0,0,0),.235,foil_blue,root=root,flat=True)
         xs=[v.co.x for v in label.data.vertices]
@@ -1921,14 +1923,14 @@ def make_police():
             z=.653+v.co.y
             hit,point,_,_=surface.ray_cast((side*2,y,z),(-side,0,0))
             if not hit: raise ValueError(f"Patrol lettering outside door {y} {z}")
-            v.co=(point.x+.009*side,y,z)
+            v.co=(point.x+.0018*side,y,z)
     roof=next(obj for obj in root.children if obj.name.startswith("Roof and cabin"))
     def roof_z(x,y):
         hit,point,_,_=roof.ray_cast((x,y,3),(0,0,-1))
         if not hit: raise ValueError("Patrol equipment outside roof")
         return point.z
     antenna_z=roof_z(0,1.50)
-    cylinder("Dispatch antenna foot",(0,1.50,antenna_z+.016),.040,.035,DARK,False,24,root)
+    cylinder("Dispatch antenna foot",(0,1.50,antenna_z+.020),.040,.035,DARK,False,24,root)
     cylinder("Dispatch antenna seal",(0,1.50,antenna_z+.007),.044,.015,RUBBER,False,24,root)
     cylinder("Dispatch antenna collar",(0,1.50,antenna_z+.035),.018,.018,METAL,False,12,root)
     cylinder("Radio whip",(0,1.50,antenna_z+.221),.006,.38,DARK,False,12,root)
@@ -2503,9 +2505,6 @@ def make_fire_engine():
                 sections.append([(side*u,depth+dy,z+height*dz) for dy,dz in
                                  ((0,-.45),(-.004,.29),(.004,.5),(.027,.45),(.027,-.5))])
             profile_loft(name, sections, finish, root)
-    badge = text_obj("Raised Skania grille lettering","SKANIA",(0,-3.082,1.585),.19,METAL,root=root,compact=True)
-    badge.location.x = -(min(v.co.x for v in badge.data.vertices) + max(v.co.x for v in badge.data.vertices)) * .5
-    badge.rotation_euler = (math.pi/2,0,0)
     for x in [-.56,.56]:
         cube("Beacon mounting foot",(x,-2.32,2.634),(.119,.191,.077),RUBBER,.018,root)
     layers=[]
@@ -3108,7 +3107,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
             add_traffic_instrument_graphics(root)
         vent_offset = .030 if traffic_cabin else 0
         for side in (-1,1):
-            cube("Dashboard vent",(side*.697,-.532 + vent_offset,1.641),(.195,.018,.041),BLACK,.008,root)
+            cube("Dashboard vent",(side*.697,-.532 + vent_offset,1.636),(.195,.018,.041),BLACK,.008,root)
             for z in (1.635,1.646):
                 cube("Vent blade",(side*.697,-.517 + vent_offset,z),(.165,.017,.004),DARK,.001,root)
         for y in (.05,1.15):
@@ -3174,7 +3173,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                           for i in range(24)] for y,r in ((2.142,.092),(1.76,.020),(1.741,.016))]
                 profile_loft("Stowed traffic cone",rings,cone_orange,root)
                 band = [[(x+r*math.cos(i*math.tau/24),y,1.29+r*math.sin(i*math.tau/24))
-                         for i in range(24)] for y,r in ((2.016,.071),(1.949,.058))]
+                         for i in range(24)] for y,r in ((2.016,.06845),(1.949,.0559))]
                 profile_loft("Cone reflective collar",band,PAINT_WHITE,root,close_ends=False)
             vest = material("Folded high visibility fabric",(.83,.94,.036),0,.85)
             for z in (1.20,1.245):
@@ -3249,7 +3248,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                     )])
             profile_loft(label, rings, finish, root, unwrap=traffic_cabin)
     else:
-        cube("Centre brake lamp",(0,2.04,2.25),(.62,.015,.022),TAIL_LAMP,.007,root)
+        cube("Centre brake lamp",(0,2.043,2.25),(.62,.015,.022),TAIL_LAMP,.007,root)
     rear_screen = shell.evaluated_get(bpy.context.evaluated_depsgraph_get())
     def rear_screen_depth(x, z):
         hit, point, _, _ = rear_screen.ray_cast((x,3,z),(0,-1,0))
@@ -3337,17 +3336,6 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
     cube("Plate frame",(0,2.509,1.204),(.59,.012,.154),BLACK,.005,root)
     cube("Registration plate",(0,2.517,1.204),(.56,.007,.132),PAINT_WHITE,.003,root)
     if root.name.startswith("BWM Y5 N70i"):
-        badge = text_obj("Y5 N70i tailgate lettering", "Y5 N70i", (0,0,0), .085, METAL, root=root, compact=True)
-        badge.rotation_euler = (0,0,0)
-        glyph_x = [vertex.co.x for vertex in badge.data.vertices]
-        midpoint = (min(glyph_x) + max(glyph_x)) * .5
-        for vertex in badge.data.vertices:
-            x = .52 - (vertex.co.x - midpoint)
-            z = .958 + vertex.co.y
-            hit, point, _, _ = hatch_skin.ray_cast((x,3,z),(0,-1,0))
-            if not hit:
-                raise ValueError("Model lettering outside tailgate")
-            vertex.co = (x, point.y + .005 + vertex.co.z, z)
         seam_vertices = []
         seam_faces = []
         for station in range(29):
@@ -3489,7 +3477,11 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                 path = samples + path[-1:]
             start = len(vertices)
             for y,z in path:
-                vertices.extend(skin_point(side,y+offset,z) for offset in (-.006,.006))
+                for offset in (-.006,.006):
+                    x, along, height = skin_point(side, y + offset, z)
+                    if patrol and .8 < z < 1.25:
+                        x += side * .007
+                    vertices.append((x, along, height))
             for i in range(start,len(vertices)-2,2):
                 quad = (i,i+1,i+3,i+2)
                 faces.append(quad if side<0 else quad[::-1])
@@ -3528,7 +3520,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                         (side * 1.6, center_y + along, z + .013 + height), (-side, 0, 0))
                     if not hit:
                         raise ValueError("Keyless sensor outside door pull")
-                    sensor_vertices.append(point + normal * .0025)
+                    sensor_vertices.append(point + normal * .0016)
                 sensor_mesh = bpy.data.meshes.new("Keyless door sensor")
                 center = len(sensor_outline)
                 sensor_faces = [(center, i, (i + 1) % center)[::side] for i in range(center)]
@@ -3625,7 +3617,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                 (-half_width-.003,-.003), (half_width+.003,-.003),
                 (half_width+.002,.004), (-half_width-.002,.004),
             )])
-            antenna_shell.append([(x,y,z+offset) for x, offset in (
+            antenna_shell.append([(x,y+.002,z+offset) for x, offset in (
                 (-half_width,.002), (half_width,.002), (half_width*.82,height*.49),
                 (half_width*.31,height*.94), (0,height), (-half_width*.31,height*.94),
                 (-half_width*.82,height*.49),
@@ -3882,17 +3874,17 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
         else:
             for start,end in ((.10,.33),(.34,.60),(.61,.84)):
                 lamp_patch("Upper optical trim",[(start,.915),(end,.915),(end,.948),(start,.948)],
-                           .019,METAL)
+                           .020,METAL,thickness=.011)
             for u in (.14,.52):
                 lamp_patch("Daytime LED chevron",[(u,.11),(u+.045,.11),(u+.12,.49),
-                           (u+.055,.91),(u+.01,.91),(u+.067,.49)],.027,HEADLAMP)
+                           (u+.055,.91),(u+.01,.91),(u+.067,.49)],.027,HEADLAMP,thickness=.020)
                 lamp_patch("Projector bezel",[(u+.13,.29),(u+.24,.29),(u+.26,.54),
-                           (u+.23,.68),(u+.14,.68),(u+.12,.52)],.020,METAL)
+                           (u+.23,.68),(u+.14,.68),(u+.12,.52)],.020,METAL,thickness=.011)
                 lamp_patch("Projector lens",[(u+.15,.34),(u+.225,.34),(u+.238,.53),
-                           (u+.22,.62),(u+.15,.62),(u+.138,.52)],.026,GLASS,dome=.026)
+                           (u+.22,.62),(u+.15,.62),(u+.138,.52)],.0208,GLASS,dome=.026)
             if patrol or root.name.startswith("BWM Y5 N70i"):
                 lamp_patch("Front amber indicator", [(.73,.75),(.90,.73),(.94,.78),
-                           (.91,.86),(.73,.87)], .024, indicator_finish)
+                           (.91,.86),(.73,.87)], .024, indicator_finish,thickness=.017)
         duct = [(.015,1.005),(.49,1.014),(.68,1.09),(.80,1.145),(.85,1.115),
                 (.845,.755),(.75,.695),(.045,.695)]
         # Blend each corner over a fixed distance so the long lower edge
@@ -4039,7 +4031,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
         rear_lamp_layers = [
                 ("Smoked rear lamp carrier",BLACK,0,1,0),
                 ("Upper ruby light guide",TAIL_LAMP,.25,.27,.006),
-                ("Lower ruby light guide",TAIL_LAMP,-.24,.23,.006),
+                ("Lower ruby light guide",TAIL_LAMP,-.24,.23,.004),
         ]
         if patrol or root.name.startswith("BWM Y5 N70i"):
             rear_lamp_layers.append(("Rear indicator lens", indicator_finish, 0, .16, .008))
@@ -4054,7 +4046,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                     height = z+h*edge*thickness
                     hit, point, _, _ = hatch_skin.ray_cast((side*x,3,height),(0,-1,0))
                     depth = max(y,point.y+.009) if hit else y
-                    vertices.append((side*(x+outset*x),depth+outset,height))
+                    vertices.append((side*(x+(outset+.002)*x),depth+outset+.002,height))
             for i in range(0,len(vertices)-2,2):
                 face = (i,i+1,i+3,i+2)
                 faces.append(face if side>0 else face[::-1])
@@ -4077,7 +4069,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                 j=(i+1)%8
                 face=(row*8+i,row*8+j,row*8+j+8,row*8+i+8)
                 faces.append(face if side<0 else face[::-1])
-        faces.append(tuple(range(24,32)))
+        faces.append(tuple(range(24,32))[::-side])
         mesh=bpy.data.meshes.new("Recessed exhaust bezel")
         mesh.from_pydata(vertices,[],faces)
         mesh.materials.append(DARK)
@@ -4101,7 +4093,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                                 axis_x=False, vertices=24, root=root)
                 bore.rotation_euler.x = math.pi / 2
                 continue
-            exhaust_tip = cylinder("Rolled exhaust tip",(side*.735+offset,2.538,.61),.053,.012,DARK,
+            exhaust_tip = cylinder("Rolled exhaust tip",(side*.735+offset,2.537,.61),.053,.019,DARK,
                             axis_x=False,vertices=32,root=root)
             exhaust_tip.rotation_euler.x=math.pi/2
             bore = cylinder("Exhaust bore",(side*.735+offset,2.546,.61),.046,.003,soot,
@@ -4192,8 +4184,8 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
         tread_finish = material("Textured cargo sill", (.029,.033,.036), .13,.58)
         for label, half_span, depth, length, lift, finish in (
             ("Rear loading sill guard", .735, 2.527, .044, .002, tread_finish),
-            ("Rear loading sill inner rib", .709, 2.517, .004, .005, DARK),
-            ("Rear loading sill outer rib", .715, 2.534, .004, .005, DARK),
+            ("Rear loading sill inner rib", .709, 2.517, .004, .003, DARK),
+            ("Rear loading sill outer rib", .715, 2.534, .004, .002, DARK),
         ):
             rings = []
             for step in range(41):
@@ -4273,50 +4265,6 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
             for y, z in ((-2.32,.580),(-1.76,.569)):
                 cylinder("Protection plate fixing bolt", (side*.49,y,z), .014,.018,
                          DARK, False, 6, root)
-    badge_teal = material("BWM turquoise enamel", (.015, .37, .32), .20, .26)
-
-    def roundel(name, center, vertical, outward, radius):
-        vertices, faces, finishes = [], [], []
-        segments = 48
-        # Profile of the chrome lip, black border and domed enamel face.
-        for fraction, relief in [(1,0),(1,.002),(.95,.004),(.89,.004),
-                                 (.87,.003),(.67,.003),(.65,.004),(0,.006)]:
-            for i in range(segments):
-                angle = math.tau*i/segments
-                radial = Vector((math.cos(angle),0,0)) + vertical*math.sin(angle)
-                vertices.append(center + radius*fraction*radial + outward*relief)
-        for band, finish in enumerate([0,0,0,1,1,0,2]):
-            for i in range(segments):
-                j = (i+1)%segments
-                lo = band*segments
-                face = (lo+i,lo+j,lo+j+segments,lo+i+segments)
-                faces.append(face[:3] if band==6 else face)
-                # A diagonal split makes the two-tone enamel a single motif.
-                finishes.append(3 if finish == 2 and (i - 6) % segments < segments // 2 else finish)
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(vertices,[],faces)
-        for mat in (METAL, BLACK, badge_teal, PAINT_WHITE):
-            mesh.materials.append(mat)
-        for polygon, finish in zip(mesh.polygons,finishes):
-            polygon.material_index = finish
-        obj = bpy.data.objects.new(name,mesh)
-        bpy.context.collection.objects.link(obj)
-        obj.parent=root
-
-    hit, center, normal, _ = body.ray_cast((0,-2.20,2.50),(0,0,-1))
-    if not hit:
-        raise ValueError("Bonnet badge outside body")
-    if normal.z < 0:
-        normal.negate()
-    roundel("Bonnet enamel badge",center+normal*.002,
-            normal.cross(Vector((1,0,0))).normalized(),normal,.055)
-    hit, center, normal, _ = hatch.ray_cast((0,3,1.454),(0,-1,0))
-    if hit:
-        if normal.y < 0:
-            normal.negate()
-        vertical = normal.cross(Vector((1,0,0))).normalized()
-        roundel("Tailgate enamel badge",center+normal*.003,vertical,normal,.053)
-
     wheel_housing_finish = None
     if root.name.startswith("BWM Y5 N70i"):
         wheel_housing_finish = material("Textured charcoal wheel housing", (.018, .019, .020), 0, .92)
@@ -4412,6 +4360,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
                                (.27,.004),(.83,.005),(1,.001),(1,-.020))
                     count = len(contour)
                     for radius,spread,width,offset in sections:
+                        radius += branch * .0018
                         for edge, depth in contour:
                             tangent = branch*(spread + edge*width)
                             vertices.append((side*(offset+depth),
@@ -4473,7 +4422,7 @@ def make_bwm(color, name="BWM Y5 N70i", *, patrol=False, estate_lamps=False):
     if root.name.startswith("BWM Y5 N70i"):
         cube("Front plate holder", (0, -2.531, 1.035), (.754, .108, .208), DARK, .022, root)
     cube("Front plate", (0, -2.596, 1.035), (0.72, 0.035, 0.18), PAINT_WHITE, 0.025, root)
-    for rear, depth, height, width in [(True,2.523,1.204,.56),(False,-2.615,1.035,.72)]:
+    for rear, depth, height, width in [(True,2.52175,1.204,.56),(False,-2.615,1.035,.72)]:
         facing = -1 if rear else 1
         cube("Blue registration band",(-facing*width*.445,depth,height),
              (width*.09,.002,.12),POLICE_BLUE,.001,root)
@@ -4644,6 +4593,27 @@ def export_vehicle(root, filename):
     bpy.context.view_layer.objects.active = root
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT_DIR, filename), export_format="GLB", use_selection=True, export_apply=True, export_yup=True, export_texcoords=True, export_normals=True, export_materials="EXPORT")
 
+def build_suv_asset(filename):
+    """Build one vehicle in isolation so service nodes keep their original names."""
+    import sys
+    if os.path.dirname(__file__) not in sys.path:
+        sys.path.insert(0, os.path.dirname(__file__))
+    from suv_finish import prepare
+    clear_scene()
+    makers = {
+        "polisbil": make_police,
+        "luxury_suv": lambda: make_bwm(PAINT_BLACK),
+        "traffic_suv_blue": lambda: make_bwm(PAINT_BLUE_CAR, "BWM Y5 N70i / Deep blue"),
+        "traffic_suv_silver": lambda: make_bwm(PAINT_SILVER, "BWM Y5 N70i / Arctic silver"),
+    }
+    root = makers[filename]()
+    prepare(root)
+    bpy.context.preferences.filepaths.save_version = 0
+    if filename in ("polisbil", "luxury_suv"):
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCE_DIR, filename + ".blend"))
+    export_vehicle(root, filename + ".glb")
+
+
 def main():
     clear_scene()
     ambulance = make_ambulance()
@@ -4664,4 +4634,8 @@ def main():
     print("Built Blender source, three emergency vehicles, and a BWM Y5 N70i with traffic variants in", OUT_DIR)
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--suv" in sys.argv:
+        build_suv_asset(sys.argv[sys.argv.index("--suv") + 1])
+    else:
+        main()

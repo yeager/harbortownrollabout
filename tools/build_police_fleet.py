@@ -48,7 +48,7 @@ def minibus():
             panel_word(name + " country mark", "S",
                        (band_x, face_y + facing * .004, z - .012), .021, rotation, white),
             panel_word(name + " number", "AXL 148",
-                       (x - facing * .017, face_y + facing * .0025, z), .055, rotation, black),
+                       (x - facing * .017, face_y + facing * .0015, z), .055, rotation, black),
         ]
         bpy.ops.object.select_all(action="DESELECT")
         for label in labels:
@@ -228,7 +228,7 @@ def minibus():
     box("Cab radio display",(0,-1.270,1.414),(.211,.024,.072),black,.013)
     box("Cab radio display glass",(0,-1.254,1.420),(.172,.015,.039),cab_glass,.005)
     for x in (-.090,0,.090):
-        dial = cylinder("Cab climate dial",(x,-1.262,1.329),.024,.020,black,
+        dial = cylinder("Cab climate dial",(x,-1.269,1.329),.024,.020,black,
                         axis_x=False,vertices=18)
         dial.rotation_euler.x = pi/2
     box("Cab instrument cowl",(.466,-1.453,1.592),(.401,.229,.122),black,.033)
@@ -348,7 +348,7 @@ def minibus():
         window_seal("Rear door window rubber seal",.858,.512,.076,.025,-.012,
                     lambda u,v,d: (side*.457+u,2.567+d,1.85+v))
         box("Split tailgate window", (side*.457,2.566,1.85), (.829,.033,.480), glass, .071)
-        box("Rear bumper reflector", (side*.784,2.574,.55), (.22,.035,.035), red, .010)
+        box("Rear bumper reflector", (side*.784,2.632,.53), (.22,.035,.035), red, .010)
     # Passenger-side access step beneath the sliding door.
     step_finish = material("Brushed sliding step alloy", (.33,.36,.38),.62,.46)
     for y in (-.105,.710):
@@ -373,10 +373,9 @@ def minibus():
     ):
         badge = cylinder(name,(0,y,.972),radius,depth,finish,axis_x=False,vertices=32)
         badge.rotation_euler.x = pi/2
-    panel_word("Grille badge monogram","H",(0,-2.717,.972),.066,0,steel)
     box("Front plate mount", (0,-2.649,.572), (.48,.038,.109), black, .013)
     registration_plate("Front fleet plate", 0, -2.677, .572, .018, -1)
-    bonnet_word = panel_word("Bonnet police lettering", "POLIS", (0,-2.125,1.558), .23, 0, blue)
+    bonnet_word = panel_word("Bonnet police lettering", "POLIS", (0,-2.1218,1.5435), .23, 0, blue)
     bonnet_word.rotation_euler.x = .27
     box("Rear door centre seam", (0,2.565,1.336), (.020,.034,1.431), black, .006)
     for side in (-1,1):
@@ -408,7 +407,7 @@ def minibus():
     for x in (.073,.165):
         box("Rear door pull mount", (x,2.611,1.195), (.021,.025,.025), black, .005)
     box("Rear door latch pull", (.119,2.627,1.195), (.109,.017,.024), steel, .006)
-    panel_word("Rear door police lettering", "POLIS", (.462,2.583,1.36), .177, pi, blue)
+    panel_word("Rear door police lettering", "POLIS", (.462,2.5716,1.36), .177, pi, blue)
     for x, finish in ((-.541,blue),(-.193,lime),(.193,blue),(.541,lime)):
         box("Rear door reflective panel", (x,2.582,.926),
              (.337,.017,.155),finish,.004)

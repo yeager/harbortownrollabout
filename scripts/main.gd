@@ -804,7 +804,7 @@ const REPAINTABLE := {
 	"classic_fastback": ["classic_fastback enamel"],
 	"electric_sedan": ["electric_sedan enamel"],
 	"track_coupe": ["GT white gloss"],
-	"compact_convertible": ["Mino copper enamel"],
+	"compact_convertible": ["Melting silver metallic"],
 	"a_traktor": ["White satin bodywork"],
 	"raggarbil": ["Seafoam enamel"],
 	"dam_pickup": ["Silver metallic body"],

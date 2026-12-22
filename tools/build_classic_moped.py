@@ -166,14 +166,10 @@ for r,z in [(.028,.878),(.034,.8795),(.036,.882),(.036,.888),
     cap_rings.append([(r*cos(tau*i/48),-.237+r*sin(tau*i/48),z)
                       for i in range(48)])
 profile_loft("Rolled chrome fuel cap",cap_rings,chrome,None,unwrap=True)
-tank_transfers = []
 for side in [-1,1]:
-    panel = oval("Polished tank lettering panel",(side*.134,-.151,.777),(.005,.120,.033),chrome)
-    lettering = decal("Dakotta tank transfer","DAKOTTA",(side*.140,-.151,.777),.037,side,dark)
-    tank_transfers.append((lettering.name, panel, side))
+    oval("Polished tank lettering panel",(side*.134,-.151,.777),(.005,.120,.033),chrome)
     oval("Pusch medallion rim",(side*.128,-.297,.786),(.006,.029,.031),chrome)
     oval("Pusch medallion enamel",(side*.134,-.297,.786),(.003,.025,.027),badge_blue)
-    decal("Pusch monogram","P",(side*.138,-.297,.788),.037,side,cream)
     apron_outline=[(-.346,.692),(-.253,.697),(-.085,.683),(.037,.699),
                    (.118,.739),(.334,.741),(.401,.695),(.362,.626),
                    (.271,.559),(.106,.459),(.031,.446),(-.039,.467),(-.192,.564)]
@@ -247,7 +243,7 @@ for side in [-1,1]:
     cylinder("Oil inspection plug",(side*.134,.040,.389),.013,.009,aluminium,vertices=6)
     cylinder("Inspection plug face",(side*.140,.040,.389),.008,.003,chrome,vertices=24)
     for y,z in [(-.104,.392),(.059,.405),(.069,.349),(-.075,.341)]:
-        cylinder("Cover screw",(side*.132,y,z),.0048,.006,chrome,vertices=12)
+        cylinder("Cover screw",(side*(.13455 if y == -.075 else .132),y,z),.0048,.006,chrome,vertices=12)
     cylinder("Machined clutch boss",(side*.132,-.049,.378),.044,.008,chrome,vertices=40)
     cylinder("Clutch boss recess",(side*.137,-.049,.378),.035,.004,aluminium,vertices=40)
 # Finned angled cylinder and plug lead remain visible through the open frame triangle.
@@ -441,7 +437,7 @@ for side in [-1,1]:
     perch.rotation_euler.z = side*.37
     cylinder(f"{control} pivot screw",(side*.223,-.396,.990),
              .006,.004,chrome,axis_x=False,vertices=12)
-    cube(f"{control} screw slot",(side*.223,-.396,.992),
+    cube(f"{control} screw slot",(side*.223,-.396,.9931),
          (.008,.0015,.001),dark,.0004)
     tube(f"{control} lever",[(side*.223,-.396,.977),(side*.249,-.415,.970),
                              (side*.310,-.369,.968)],.0056,chrome)
@@ -534,19 +530,6 @@ adjuster.data.use_fill_caps = True
 bpy.ops.object.select_all(action="SELECT")
 bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 bpy.ops.object.convert(target="MESH")
-# Conform the transfers to the actual faceted panel on each side.
-for name, panel, side in tank_transfers:
-    lettering = bpy.data.objects[name]
-    pane_to_letters = lettering.matrix_world.inverted() @ panel.matrix_world
-    letters_to_pane = pane_to_letters.inverted()
-    for vertex in lettering.data.vertices:
-        start = letters_to_pane @ vertex.co
-        start.x = side * 2
-        hit, contact, _, _ = panel.ray_cast(start, Vector((-side, 0, 0)))
-        if not hit:
-            raise ValueError(f"{name} extends past {panel.name}")
-        contact.x += side * .00165 / panel.scale.x
-        vertex.co = pane_to_letters @ contact
 # Apply shape scales before joining meshes so the runtime batches stay at unit scale.
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 # Unwrap all solid-color parts together. This gives converted curves and profile

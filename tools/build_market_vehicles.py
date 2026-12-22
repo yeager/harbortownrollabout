@@ -59,6 +59,9 @@ def save(stem, filename, body_name, separate_glass, separate_parts=()):
         for loop in part.data.loops:
             vertex = part.data.vertices[loop.vertex_index].co
             uv_map.data[loop.index].uv = (vertex.x / width, vertex.y / width + 0.1)
+    if stem == "FarmTractor":
+        from tractor_finish import prepare
+        prepare(root)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(v.SOURCE_DIR) / (stem + '.blend')))
     bpy.ops.object.select_all(action="DESELECT")
@@ -683,7 +686,6 @@ for side in [-1,1]:
             blade = box("Bonnet cooling louvre", (side*(width+.010), y, (low+high)*.5),
                         (.016,.024,(high-low)*.68), v.DARK,.005)
             blade.rotation_euler.x = -.27
-    rod("Bright V badge",(0,-2.302,1.31),(side*.066,-2.302,1.394),.012,v.METAL)
     # The blade climbs across the nose, then turns back along the bonnet shoulder.
     lamp_path = [(.115,-2.296,1.239,1.263),(.19,-2.296,1.245,1.280),
                  (.29,-2.294,1.264,1.425),(.34,-2.291,1.287,1.464),
@@ -694,8 +696,10 @@ for side in [-1,1]:
     for x,y,low,high in lamp_path:
         low -= .023
         y -= .027
-        lower_trim.append([(side*x,y-.004,low),(side*x,y-.004,low+.009),
-                           (side*x,y+.008,low+.009),(side*x,y+.008,low)])
+        low -= .003
+        lower_trim.append([(side*(x+.002),y-.004,low),(side*(x+.002),y-.004,low+.009),
+                           (side*(x+.002),y+.008,low+.009),(side*(x+.002),y+.008,low)])
+        low += .003
         reflector.append([(side*x,y,low),(side*x,y,high),
                           (side*x,y+.026,high),(side*x,y+.026,low)])
         light_guide.append([(side*(x+.004),y-.006,high-.026),
@@ -723,15 +727,15 @@ for side in [-1,1]:
     rod("Front hook tip",tip,(side*.32,-2.55,.65),.044,v.DARK)
     disc("Linkage pivot pin",(side*.244,-2.15,.85),.069,.075,v.METAL)
     cylinder_top = Vector((side*.303, -2.058, 1.012))
-    cylinder_foot = Vector((side*.303, -2.365, .623))
+    cylinder_foot = Vector((side*.303, -2.368, .623))
     gland = cylinder_top.lerp(cylinder_foot, .62)
     rod("Front lift cylinder barrel", cylinder_top, gland, .047, v.DARK, 24)
-    rod("Front lift cylinder gland", gland.lerp(cylinder_top, .10), gland,
+    rod("Front lift cylinder gland", gland.lerp(cylinder_top, .10), gland.lerp(cylinder_foot,.012),
         .051, v.BLACK, 24)
     rod("Front lift piston rod", gland, cylinder_foot, .026, v.METAL, 24)
     box("Front lift cylinder upper clevis", cylinder_top, (.086,.095,.094),v.DARK,.018)
     disc("Front lift cylinder upper pin", cylinder_top, .026, .105, v.METAL)
-    disc("Front lift piston foot pin", cylinder_foot, .025, .092, v.METAL)
+    disc("Front lift piston foot pin", cylinder_foot, .025, .097, v.METAL)
     hose_port = cylinder_top.lerp(gland, .24)
     port_end = hose_port + Vector((side*.066, 0, 0))
     rod("Front lift hydraulic port", hose_port, port_end, .018, v.METAL, 12)
@@ -787,6 +791,7 @@ for section in range(25):
     sill_top = 1.74 + .25*fraction**2
     rear_sill.append([(x,1.45,1.63),(x,1.52,1.63),(x,1.52,sill_top-.016),
                       (x,1.50,sill_top),(x,1.45,sill_top)])
+    x *= .997
     rear_seal.append([(x,1.478,sill_top-.014),(x,1.515,sill_top-.014),
                       (x,1.521,sill_top+.012),(x,1.494,sill_top+.031),
                       (x,1.478,sill_top+.023)])
@@ -808,7 +813,7 @@ for i,(x,z) in enumerate(seal_path):
                         z-.028*tangent.x*cos(tau*j/12)) for j in range(12)])
 v.profile_loft("Rounded rear window surround",seal_rings,v.RUBBER,root)
 # The round speed plate faces following drivers through the rear window.
-plate_center = Vector((.46,1.493,2.79))
+plate_center = Vector((.46,1.4815,2.79))
 rod("Speed plate border",plate_center,plate_center+Vector((0,.009,0)),.121,v.BLACK)
 rod("Speed plate face",plate_center+Vector((0,.010,0)),plate_center+Vector((0,.014,0)),.106,v.PAINT_WHITE)
 speed_text = bpy.data.curves.new("Speed plate numerals", "FONT")
@@ -893,7 +898,7 @@ for lever_y, grip_z, legend, grip_finish in (
     rod("Transmission shift lever",(-.47,lever_y,2.08),(-.49,lever_y-.024,grip_z-.023),.013,v.METAL)
     box("Shift pattern knob",(-.49,lever_y-.024,grip_z),(.11,.105,.047),grip_finish,.016)
     bpy.ops.object.select_all(action="DESELECT")
-    label = v.text_obj("Gear position markings",legend,(-.49,lever_y-.024,grip_z+.024),
+    label = v.text_obj("Gear position markings",legend,(-.49,lever_y-.024,grip_z+.025),
                        .027,v.PAINT_WHITE if grip_finish == v.BLACK else v.BLACK,root=root,flat=True)
     label.rotation_euler = (0,0,pi)
     bounds = label.bound_box
@@ -1223,7 +1228,7 @@ for part in root.children:
 box("Drawbar carrier",(0,1.90,.69),(.46,.29,.16),v.DARK,.03)
 box("Drawbar tongue",(0,2.11,.65),(.16,.52,.064),v.DARK,.025)
 for y in (1.99,2.31):
-    rod("Drawbar locking pin",(0,y,.548),(0,y,.745),.022,v.METAL,20)
+    rod("Drawbar locking pin",(0,y,.548),(0,y,.742),.022,v.METAL,20)
     rod("Drawbar pin shoulder",(0,y,.709),(0,y,.745),.036,v.METAL,24)
     v.pipe("Drawbar pull ring",[(.039*cos(tau*i/24),y,.775+.039*sin(tau*i/24))
                                for i in range(25)],.006,v.METAL,root)
@@ -1299,7 +1304,7 @@ bpy.context.collection.objects.link(shield)
 shield.parent = root
 thickness = shield.modifiers.new("Rolled steel thickness", "SOLIDIFY")
 thickness.thickness = .003
-for height in (1.587, 2.612):
+for height in (1.587, 2.615):
     v.cylinder("Heat shield end collar",(.69,-.51,height),.099,.016,v.DARK,False,32,root)
 mouth = [[(.69+radius*cos(tau*i/24),center_y+radius*sin(tau*i/24),height)
           for i in range(24)] for height,center_y,radius in

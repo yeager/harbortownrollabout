@@ -286,33 +286,6 @@ for y, height in ((-1.11, .885), (1.99, .615)):
 box("Rear service door latch",(0,3.326,2.72),(.13,.027,.05),v.METAL,0)
 for side in (-1, 1):
     box("Rear chopper warning reflector",(side*1.36,3.160,2.253),(.152,.028,.105),red,0)
-# The model designation identifies the broad green side cover from either side.
-def side_marking(name, word, side, x, start_y, z, size, material):
-    curve = bpy.data.curves.new(name, "FONT")
-    curve.body = word
-    curve.size = size
-    curve.offset = .004
-    curve.shear = .14
-    curve.extrude = 0
-    curve.resolution_u = 3
-    obj = bpy.data.objects.new(name, curve)
-    bpy.context.collection.objects.link(obj)
-    obj.parent = root
-    obj.location = (side*x, start_y, z)
-    obj.rotation_euler = Matrix(((0, 0, side), (side, 0, 0), (0, 1, 0))).to_euler()
-    obj.data.materials.append(material)
-    bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.convert(target="MESH")
-    from build_camping_models import unwrap_body
-    unwrap_body(obj)
-
-for side in (-1, 1):
-    side_marking("Combine side maker", "CLAARS", side, 1.6167,
-                 .17 if side < 0 else -1.02, 2.71, .31, red)
-    side_marking("Combine side designation", "TRIONN 530", side, 1.5717,
-                 2.63 if side < 0 else 1.03, 2.23, .265, v.DARK)
 def hopper_wings():
     """Fold the side extensions up above the lower end sheets and corner gussets."""
     from build_camping_models import unwrap_body
@@ -637,6 +610,8 @@ for prefix, group_name in (("Cab ladder traction ridge", "Cab ladder traction ri
         if group_name == "Cab ladder traction ridges":
             from build_camping_models import unwrap_body
             unwrap_body(objects[0])
+from vehicle_export_faces import triangulate_panel
+triangulate_panel(bpy.data.objects["Threshing housing"])
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"source_blender/trionn_530.blend"))
 v.export_vehicle(root,"trionn_530.glb")

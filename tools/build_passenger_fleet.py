@@ -10,11 +10,6 @@ from build_track_coupe import tube
 from build_vehicles import (clear_scene, cube, cylinder, material, mesh_from_rings,
     export_vehicle, profile_loft, text_obj, SOURCE_DIR, DARK, RUBBER, METAL, HEADLAMP, RED_LAMP, BLACK, PAINT_RED)
 
-CLASSIC_BADGES = {
-    "sport_sedan": ("BWM M3 E33", .802),
-    "classic_estate": ("VOLVA 241", .844),
-}
-
 def flat_lettering_uv(glyph):
     """Project flat font geometry in its own letter plane."""
     bounds = [(min(v.co[axis] for v in glyph.data.vertices),
@@ -252,7 +247,7 @@ def build(key, length, width, axles, color, belt, cabin):
                     angle = math.tau*bolt/5
                     cylinder("Wheel bolt",(side*(rim_x+.023),y+.043*math.cos(angle),
                               wheel+.043*math.sin(angle)),.0055,.008,METAL,True,6,root)
-                cylinder("Tire valve",(side*(rim_x+.012),y+.202,wheel),
+                cylinder("Tire valve",(side*(rim_x+.012),y+.2116,wheel),
                          .005,.024,RUBBER,True,16,root)
                 continue
             for name,x,r,d,mat in [("Alloy wheel",width-.012,wheel*.74,.04,DARK if key=="classic_fastback" else METAL),("Wheel hub",width+.012,wheel*.43,.036,DARK)]:
@@ -498,7 +493,7 @@ def build(key, length, width, axles, color, belt, cabin):
         for side,j in [(-1,0),(1,3)]:
             k=1 if j==0 else 2
             if key != "classic_estate" or i == 0:
-                bar("Roof rail",a[k],b[k],.036 if key=="sport_sedan" else .058,paint)
+                bar("Roof rail",a[k],b[k],.032 if key=="sport_sedan" else .058,paint)
             if i>0 and (key != "classic_estate" or i != len(sections)-2):
                 bar("Window pillar",a[j],a[k],.043 if key=="sport_sedan" else .065,paint if i==1 else DARK)
             if key=="sport_sedan":
@@ -1312,7 +1307,7 @@ def build(key, length, width, axles, color, belt, cabin):
             profile_loft("BWM wraparound rear rub strip", rub_strip, RUBBER, root, unwrap=True)
             box("Rear plate surround",0,y+.019,.694,.591,.041,.164,DARK,.014)
             box("Rear number plate",0,y+.047,.694,.504,.013,.113,white,.006)
-            plate=text_obj("Coupe registration","SJO 030",(.151,y+.056,.665),.082,DARK,root=root,flat=True)
+            plate=text_obj("Coupe registration","SJO 030",(.151,y+.055,.665),.082,DARK,root=root,flat=True)
             plate.rotation_euler=(math.pi/2,0,math.pi)
             for x in [.515,.604]:
                 pipe=cylinder("Tailpipe rolled rim",(x,y+.043,.238),.042,.134,METAL,False,24,root)
@@ -1590,12 +1585,9 @@ def build(key, length, width, axles, color, belt, cabin):
         if key=="classic_estate":
             grille_y = -end - .083
             box("Volva grille badge",0,grille_y,.735,.19,.025,.14,DARK,.009)
-            for side in [-1,1]:
-                bar("Volva grille chevron",(side*.062,grille_y-.018,.775),
-                    (0,grille_y-.018,.698),.017,METAL)
         elif key=="sport_sedan":
             for centre_x in (-.09,.09):
-                box("Twin grille surround",centre_x,-end-.074,belt*.74,.15,.035,.20,METAL,.016)
+                box("Twin grille surround",centre_x,-end-.071,belt*.74,.15,.035,.20,METAL,.016)
                 box("Twin grille recessed insert",centre_x,-end-.090,belt*.74,
                     .119,.009,.164,RUBBER,.010)
                 for offset in (-.041,-.021,0,.021,.041):
@@ -1608,25 +1600,13 @@ def build(key, length, width, axles, color, belt, cabin):
             for i in range(5):
                 box("Grille slat",0,-end-.107,.574+i*.037,.621,.019,.012,METAL,.003)
             box("Saav grille emblem backing",0,-end-.123,.677,.14,.025,.063,DARK,.006)
-            emblem = text_obj("Saav grille emblem","SAAV",(-.049,-end-.137,.662),
-                              .040,METAL,root=root,flat=True)
-            emblem.rotation_euler = (math.pi/2,0,0)
-            flat_lettering_uv(emblem)
         else:
             for i in range(4):
                 box("Grille slat",0,-end-.065,belt*.65+i*.043,width*.83,.018,.011,METAL,.002)
     else:
-        # A silver lightning stroke on a graphite mounting plate.
         for y in [-end-.003, end+.003]:
             z = .649 if y < 0 else .723
             box("Teslo emblem backing",0,y,z,.102,.016,.062,DARK,.011)
-            face_y = y + math.copysign(.011,y)
-            points = [(-.026,face_y,z+.017),(.011,face_y,z+.017),
-                      (-.011,face_y,z-.016),(.026,face_y,z-.016)]
-            if y > 0:
-                points = [(-x,y,z) for x,y,z in points]
-            for start, finish in zip(points, points[1:]):
-                bar("Teslo Z emblem",start,finish,.007,METAL)
     if key == "electric_sedan":
         for side_name,x in [("left",-.297),("right",.461)]:
             hit, surface, normal, _ = body.ray_cast((x,-1.335,1.25),(0,0,-1))
@@ -1727,19 +1707,6 @@ def build(key, length, width, axles, color, belt, cabin):
             .221, .023, .048, METAL, .005)
         box("Saav rear badge enamel", 0, end+.019, badge_height,
             .208, .006, .037, DARK, .002)
-        emblem = text_obj("SAAV 97 rear badge", "SAAV 97", (0,end+.0235,badge_height),
-                          .040, METAL, root=root, flat=True)
-        emblem.rotation_euler = (math.pi/2, 0, math.pi)
-        bounds = [vertex.co for vertex in emblem.data.vertices]
-        emblem.location.x = (min(point.x for point in bounds) + max(point.x for point in bounds)) * .5
-        emblem.location.z -= (min(point.y for point in bounds) + max(point.y for point in bounds)) * .5
-        flat_lettering_uv(emblem)
-    if key in CLASSIC_BADGES:
-        name, height = CLASSIC_BADGES[key]
-        emblem = text_obj(name+" rear badge",name,(0,end+.012,height),.047,METAL,root=root)
-        emblem.rotation_euler = (math.pi/2,0,math.pi)
-        bounds = [vertex.co.x for vertex in emblem.data.vertices]
-        emblem.location.x = (min(bounds)+max(bounds))*.5
     if key=="sport_sedan":
         # Project the thin flap joint onto the finished quarter panel.
         outline = [(1.545,.839),(1.702,.839),(1.715,.847),(1.715,.893),
@@ -1769,7 +1736,7 @@ def build(key, length, width, axles, color, belt, cabin):
         for side in [-1,1]:
             feet=[]
             for z,y,d,w in [(belt-.063,end-.16,.168,.069),(belt-.042,end-.16,.139,.047),
-                             (belt+.097,end-.13,.096,.035),(belt+.126,end-.13,.129,.050)]:
+                             (belt+.097,end-.13,.096,.035),(belt+.132,end-.13,.129,.050)]:
                 feet.append([(side*.61+x*w,y+v*d,z) for x,v in [(-1,-.5),(1,-.5),(1,.5),(-1,.5)]])
             profile_loft("Swept spoiler pedestal",feet,paint,root)
         wing=[]
@@ -1879,17 +1846,15 @@ def build(key, length, width, axles, color, belt, cabin):
             box("Estate front seat cushion",x,-.12,.46,.443,.416,.132,DARK,.047)
         box("Estate rear bench base",0,.61,.364,1.27,.421,.133,DARK,.024)
         box("Estate rear bench cushion",0,.598,.461,1.351,.439,.132,DARK,.043)
-        # Clean tiny triangles left by the conversion of the two text meshes.
-        for label in ("Registration lettering", "VOLVA 241 rear badge"):
-            lettering = bmesh.new()
-            label_mesh = bpy.data.objects[label].data
-            lettering.from_mesh(label_mesh)
-            bmesh.ops.triangulate(lettering, faces=list(lettering.faces))
-            bmesh.ops.dissolve_degenerate(lettering, dist=.0001, edges=list(lettering.edges))
-            lettering.to_mesh(label_mesh)
-            lettering.free()
+        lettering = bmesh.new()
+        label_mesh = bpy.data.objects["Registration lettering"].data
+        lettering.from_mesh(label_mesh)
+        bmesh.ops.triangulate(lettering, faces=list(lettering.faces))
+        bmesh.ops.dissolve_degenerate(lettering, dist=.0001, edges=list(lettering.edges))
+        lettering.to_mesh(label_mesh)
+        lettering.free()
     if key in ("sport_sedan", "classic_estate", "classic_fastback", "electric_sedan"):
-        repair_uv = ("Painted bodyshell", "Registration lettering", "VOLVA 241 rear badge")
+        repair_uv = ("Painted bodyshell", "Registration lettering")
         parts = [part for part in root.children_recursive
                  if part.type == "MESH" and (not part.data.uv_layers or
                                              (key != "electric_sedan" and part.name in repair_uv))]
@@ -1902,6 +1867,9 @@ def build(key, length, width, axles, color, belt, cabin):
             bpy.ops.mesh.select_all(action="SELECT")
             bpy.ops.uv.smart_project(island_margin=.015)
             bpy.ops.object.mode_set(mode="OBJECT")
+    if key == "sport_sedan":
+        from passenger_trim_finish import prepare
+        prepare()
     export_vehicle(root,key+".glb")
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/(key+".blend")))

@@ -802,9 +802,6 @@ for x in (-.106,.106):
     screw = v.cylinder("Registration mounting screw",(x,1.177,.364),
                        .003,.003,v.METAL,False,12,root)
     screw.rotation_euler.x = math.pi/2
-badge = box("Norrsjö Shoppa rear badge",(0,1.163,.483),(.246,.010,.030),v.DARK,.004)
-printed_enamel(badge,.246,.030,(.14,.156,.160),
-               [("NORRSJÖ SHOPPA",.50,.50,.89,(.84,.85,.82))])
 # Unwrap the final bevel geometry so glTF does not inherit collapsed UV corners.
 body_panels = [bpy.data.objects[name] for name in ("Tilting wedge front", "Pressed chassis")]
 bpy.ops.object.select_all(action="DESELECT")
