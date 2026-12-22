@@ -2728,3 +2728,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Preserve Lotten/Lisen proper vessel names in localized boarding, arrival, aboard and walking labels, keeping road-vehicle manufacturer/model labels generic and existing quest/audio/save identities intact. [Review](test-reviews/ferry-vessel-labels-20261222.md).
 - [ ] Integrate and independently verify the shared-resource Lotten/Lisen models against the supplied and independent references, preserving physical boarding/walking and measuring actual startup/draw/memory/frame costs before adding another sailing.
+
+- [ ] Upgrade existing and future models and the shared rendering pipeline to the [rendering and material standard](rendering-standard.md): reference-based PBR with appropriate normal/roughness maps, HDR environment lighting, contact shadows, atmospheric depth, consistent reflections, cinematic tone mapping, subtle bloom, capability-correct temporal AA and real velocity-based motion blur. Preserve gameplay and validate matched graphics, frame times and memory before default changes.
+
+- [x] Raise the untouched default road camera by 0.75 m, preserving continuous manual adjustment, custom heights and protected cockpit/workplace/garage views. Pinned-engine scenarios and actual city comparisons pass. [Review](test-reviews/default-exterior-camera-20261222.md).

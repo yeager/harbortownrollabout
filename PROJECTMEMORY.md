@@ -612,3 +612,11 @@ All six assets match SHA256SUMS and GitHub digests. Windows installed files, bot
 ### Named sister ferries — 2026-12-22
 
 - Lotten and Lisen are proper vessel names, retained as an explicit exception to generic manufacturer/model descriptions. UI templates read `vessel_name` metadata, defaulting to Lotten for old assets. Preserve the named-landing quest/audio/save identities. [Verification](docs/test-reviews/ferry-vessel-labels-20261222.md).
+
+## Scene-wide rendering standard — 2026-12-22
+
+The requested rendering/material upgrade applies to previously made models as well as future work. Follow [the standard](docs/rendering-standard.md), audit existing capabilities and material semantics, and validate renderer-specific visual quality and real-time cost. Adding every effect unconditionally does not establish acceptance.
+
+## Higher default road camera — 2026-12-22
+
+Untouched road views are 0.75 m higher, with continuous first manual adjustment and protected custom, cockpit, workplace and garage views. Pinned-engine scenarios and actual city comparisons pass. [Review](docs/test-reviews/default-exterior-camera-20261222.md).

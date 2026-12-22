@@ -411,7 +411,12 @@ var walk_camera_orbit := 0.0
 var tablet_camera_finger := -1
 const CHASE_CAMERA_HEIGHT_MIN := -5.2
 const CHASE_CAMERA_HEIGHT_MAX := 10.0
-var orbit_height := 0.0
+const DEFAULT_ROAD_CAMERA_LIFT := .75
+var road_camera_height_untouched := true
+var orbit_height := 0.0:
+	set(value):
+		orbit_height = value
+		road_camera_height_untouched = false
 const DAY_CYCLE_SECONDS := 360.0
 const SYSTEM_TIME := 3
 var time_mode := SYSTEM_TIME
@@ -2724,8 +2729,10 @@ func _look_around(motion: Vector2) -> void:
 	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger or operating_excavator):
 		walk_camera_height = clampf(walk_camera_height + motion.y*.022, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 		return
+	if not motion.is_zero_approx(): _prepare_road_camera_height_input()
 	orbit_angle -= motion.x*.007
-	orbit_height = clampf(orbit_height + motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
+	if motion.y != 0.0:
+		orbit_height = clampf(orbit_height + motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
 func _on_wheel_controls_changed() -> void:
 	if wheel_controls.owns(active_gamepad): active_gamepad = -1
@@ -31616,6 +31623,16 @@ func _update_idle_camera(delta: float) -> bool:
 		camera.look_at(focus)
 	return true
 
+func _prepare_road_camera_height_input() -> void:
+	if not road_camera_height_untouched or mode != "playing" or walker.visible or cockpit_view or boating or ferry_passenger \
+			or tram_mode != 0 or operating_excavator or harvest_landmark.driving or mobile_crane.working \
+			or warehouse.forklift_job or bucket_jobs.deployed() or hooklift_jobs.working \
+			or is_instance_valid(crash_tow_truck) or evening_parade.playing():
+		return
+	# Absorb the displayed default once, so the first manual adjustment does
+	# not jump back down. Explicit orbit_height assignments retain their view.
+	orbit_height = DEFAULT_ROAD_CAMERA_LIFT
+
 func _update_camera_height_input(delta: float) -> void:
 	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
 		return
@@ -31635,6 +31652,7 @@ func _update_camera_height_input(delta: float) -> void:
 		walk_camera_height = clampf(walk_camera_height + height_input * delta * 2.0,
 			WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 	elif not (cockpit_view and not boating and not ferry_passenger and tram_mode == 0 and vehicle_index in DRIVER_VIEW_VEHICLES):
+		_prepare_road_camera_height_input()
 		orbit_height = clampf(orbit_height + height_input * delta * 3.0,
 			CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
@@ -32064,7 +32082,8 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		var backing_view := near_intake * smoothstep(.1, 1.2, -speed)
 		chase_height += 1.6 * backing_view
 		look_ahead -= 6.0 * backing_view
-	var desired := ambulance.global_position - forward.rotated(Vector3.UP,orbit_angle) * chase_distance + Vector3(0, chase_height+orbit_height*(1.0-garage_view), 0)
+	var height_offset := orbit_height + (DEFAULT_ROAD_CAMERA_LIFT if road_camera_height_untouched and mode == "playing" else 0.0)
+	var desired := ambulance.global_position - forward.rotated(Vector3.UP,orbit_angle) * chase_distance + Vector3(0, chase_height+height_offset*(1.0-garage_view), 0)
 	var preview := steering * clampf(1.0 - absf(speed) / 45.0, 0.35, 1.0)
 	if speed < -0.1:
 		preview = 0.0
@@ -32079,7 +32098,7 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 	followed += forward * (lag - clampf(lag, -2.0, 2.0))
 	if garage_view > 0.0:
 		# Keep the near plane below the lowest garage fixtures, even after camera lag.
-		var ceiling := lerpf(6.0 + maxf(0.0, orbit_height), 4.12, garage_view)
+		var ceiling := lerpf(6.0 + maxf(0.0, height_offset), 4.12, garage_view)
 		followed.y = minf(followed.y, ambulance.global_position.y + ceiling)
 	var anchor := ambulance.global_position + Vector3.UP * anchor_height
 	var eye := _clear_camera_view(anchor, followed)
