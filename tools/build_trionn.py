@@ -66,6 +66,7 @@ def combine_body():
     finishes = {
         **dividers, "Feeder_housing": green,
         "Chassis": v.DARK, "Threshing_housing": green, "Rear_hood": ivory,
+        "Rear_service_door_seam": v.DARK, "Rear_service_door_inset": ivory,
         "Hood_crown": ivory, "Grain_tank_rim": ivory, "Grain_tank_opening": v.DARK,
         "Leaf_panel": green, "Upper_side_cover": ivory, "Grille": v.DARK,
         "Front_arch": v.DARK, "Rear_arch": v.DARK,
@@ -195,9 +196,7 @@ wheels = wheel_pressings()
 for y, height in ((-1.11, .885), (1.99, .615)):
     v.cylinder("Chassis axle", (0, y, height), .146, 2.40, v.DARK,
                vertices=12, bevel_segments=1, root=root)
-box("Rear service door seam",(0,3.143,2.73),(2.32,.014,.72),v.DARK,0)
-box("Rear service door inset",(0,3.157,2.73),(2.28,.013,.68),ivory,0)
-box("Rear service door latch",(0,3.176,2.72),(.13,.027,.05),v.METAL,0)
+box("Rear service door latch",(0,3.326,2.72),(.13,.027,.05),v.METAL,0)
 # The straw chopper hangs below the rear service door. Keep its silhouette
 # readable from ground level without adding moving parts or collision.
 box("Rear straw chopper casing",(0,3.066,1.805),(2.30,.42,.49),green,0)

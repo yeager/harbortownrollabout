@@ -7,7 +7,13 @@ Threshing_housing = skin([(-1.71,1.97),(-.64,1.95),(.14,1.43),(2.64,1.82),(3.05,
 Leaf_panel = skin([(-1.68,1.98),(-.63,1.97),(.14,1.47),(2.68,1.91),(2.93,2.15),(2.93,2.72),(2.76,3.24),(-1.32,3.32),(-1.68,2.92)],1.39,1.57,.028)
 Upper_side_cover = skin([(-1.685,1.98),(-.67,1.98),(.015,1.565),(.925,2.32),(.48,3.285),(-1.285,3.35),(-1.685,3.0)],1.425,1.615,.025)
 Grille = skin([(.89,3.248),(1.31,2.64),(2.78,2.64),(2.78,3.246)],1.55,1.606,.014)
-Rear_hood = skin([(2.17,2.19),(3.135,2.145),(3.135,3.139),(2.94,3.32),(2.30,3.38),(1.87,3.29)],-1.474,1.474,.052)
+# Round the tail into the service hatch while retaining the side grille.
+def tail(w,y,c) = [(-w,2.18),(w,2.18),(w,y-c),(w-.15*c,y-.48*c),(w-.48*c,y-.15*c),(w-c,y),(-w+c,y),(-w+.48*c,y-.15*c),(-w+.15*c,y-.48*c),(-w,y-c)]
+Rear_hood = loft([(2.145,tail(1.425,3.126,.21)),(2.27,tail(1.474,3.178,.24)),(2.91,tail(1.474,3.178,.24)),(3.12,tail(1.446,3.139,.23)),(3.27,tail(1.38,2.976,.21)),(3.38,tail(1.22,2.63,.18))],segs=10,align=false)
+# The outer seal follows the pressed, undercut lower corners. Local -Y is height.
+def hatch(w,lo,hi) = [(-w+.10,-hi),(w-.10,-hi),(w,-hi+.10),(w-.055,-lo-.18),(w-.29,-lo),(-w+.29,-lo),(-w+.055,-lo-.18),(-w,-hi+.10)]
+Rear_service_door_seam = loft([(3.12,hatch(1.212,2.278,3.093)),(3.194,hatch(1.212,2.278,3.093))],segs=8,align=false) | rot(-90,0,0)
+Rear_service_door_inset = loft([(3.185,hatch(1.172,2.316,3.054)),(3.215,hatch(1.172,2.316,3.054)),(3.294,hatch(1.016,2.451,2.990)),(3.317,hatch(.865,2.529,2.919))],segs=8,align=false) | rot(-90,0,0)
 # A shallow, hipped cap rolls into the shoulders of the rear service door.
 def deck(w,y0,y1,c) = [(-w+c,y0),(w-c,y0),(w,y0+c),(w,y1-c),(w-c,y1),(-w+c,y1),(-w,y1-c),(-w,y0+c)]
 Hood_crown = loft([(3.18,deck(1.47,1.41,3.096,.11)),(3.284,deck(1.442,1.44,2.97,.13)),(3.369,deck(1.364,1.47,2.846,.145)),(3.427,deck(1.247,1.53,2.718,.157)),(3.45,deck(1.11,1.61,2.59,.18))],segs=8,align=false)
