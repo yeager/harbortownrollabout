@@ -17,6 +17,17 @@ Rear_service_door_inset = loft([(3.185,hatch(1.172,2.316,3.054)),(3.215,hatch(1.
 # A shallow, hipped cap rolls into the shoulders of the rear service door.
 def deck(w,y0,y1,c) = [(-w+c,y0),(w-c,y0),(w,y0+c),(w,y1-c),(w-c,y1),(-w+c,y1),(-w,y1-c),(-w,y0+c)]
 Hood_crown = loft([(3.18,deck(1.47,1.41,3.096,.11)),(3.284,deck(1.442,1.44,2.97,.13)),(3.369,deck(1.364,1.47,2.846,.145)),(3.427,deck(1.247,1.53,2.718,.157)),(3.45,deck(1.11,1.61,2.59,.18))],segs=8,align=false)
+# Rolled chopper housing and recessed dark throat above a flared discharge tray.
+Rear_straw_casing = loft([(1.56,deck(1.05,2.77,3.126,.065)),(1.944,deck(1.157,2.78,3.264,.099)),(2.044,deck(1.12,2.79,3.223,.092)),(2.113,deck(.98,2.8,3.108,.068))],segs=8,align=false)
+Rear_straw_throat = loft([(1.565,deck(1.026,3.084,3.154,.019)),(1.94,deck(1.042,3.22,3.293,.022))],segs=8,align=false)
+# Rearward stations use (width, height) pairs in the XZ plane.
+def strip(x,w,lo,hi) = [(x-w,-hi),(x+w,-hi),(x+w,-lo),(x-w,-lo)]
+Rear_straw_tray = loft([(3.032,strip(0,1.039,1.55,1.608)),(3.43,strip(0,1.216,1.419,1.477)),(3.498,strip(0,1.141,1.397,1.455))],segs=4,align=false) | rot(-90,0,0)
+Rear_straw_cheek = loft([(2.95,strip(1.047,.042,1.595,1.93)),(3.17,strip(1.11,.048,1.514,1.992)),(3.31,strip(1.167,.044,1.477,1.861)),(3.451,strip(1.211,.04,1.436,1.567)),(3.489,strip(1.20,.033,1.45,1.498))],segs=4,align=false) | rot(-90,0,0)
+def fin(x) = loft([(3.16,strip(.76*x,.023,1.552,1.835)),(3.322,strip(.85*x,.023,1.501,1.759)),(3.474,strip(x,.023,1.449,1.524))],segs=4,align=false) | rot(-90,0,0)
+Rear_straw_inner_vane = fin(.196)
+Rear_straw_middle_vane = fin(.589)
+Rear_straw_outer_vane = fin(.982)
 # Folding hopper wings flare out above the stowed auger and cab roof.
 Grain_tank_rim = loft([(3.24,deck(1.26,-.99,1.76,.14)),(3.50,deck(1.39,-.98,1.83,.16)),(3.92,deck(1.82,-.99,2.12,.24)),(3.968,deck(1.82,-.99,2.12,.24))],segs=8,align=false)
 Grain_tank_opening = loft([(3.96,deck(1.70,-.90,2.03,.22)),(3.979,deck(1.74,-.91,2.05,.22))],segs=8,align=false)
