@@ -1,5 +1,7 @@
 # Rainy Bakery frame 513 renderer attribution — AMD Linux
 
+Follow-up: [exact tower-owner attribution](frame512-tower-bind-amd-20261222.md) identifies two expensive shader binds and corrects the hitch label to CSV frame 512. The measurements below retain their original historical labels.
+
 The 600-frame rainy Bakery drive on pinned Godot NG build 2 repeatedly stalls near frame 513. A fresh exact-game `f905d2f1` archive reproduced 46.873 ms at the same route position and 8,396 draw calls as the earlier `33c2431e` run (48.233 ms). Game update remained about 3 ms. This is a recurring frame, not evidence of an FPS improvement.
 
 An isolated editor built from the **exact pinned engine source** (`26443087bfe952f18f84f3a1973f9c3bd2ad66eb`) added bounded renderer timers. It did not alter the active engine or game. Each diagnostic run used a fresh absolute XDG profile, X11 OpenGL Compatibility, fixed 60 FPS, 960×600, 100 m view, 75% 3D scale, 24 m shadows, no adaptive graphics or radio, and CPU affinity 0–7,16–23. The 600/600 focused frames, player and traffic trajectory checksums, and endpoint PNG matched the pinned product run. Renderer draw 577 maps to route frame 513 after a 64-draw startup offset. An earlier diagnostic engine with mismatched route parity was excluded.
