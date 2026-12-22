@@ -1,0 +1,11 @@
+# Bakery frame-208 shader-cache diagnostic — AMD Linux
+
+Exact clean game commit `7c665462716586935568ec034b01f06f2da4e86e` was archived under `/home/yeager/.cache/hb-hitch-diagnostic/game` and imported with pinned Godot NG build2. The active dirty checkout was untouched. A fresh absolute XDG profile and empty Mesa shader cache ran the 600-frame Bakery drive on X11/OpenGL Compatibility with Separate rendering, fixed 60 Hz simulation, Performance settings and equipment warmup. The isolated fixture printed wall-clock markers at frames 182, 208, 216, 221 and 513; `strace -f -tt -e openat` recorded Mesa cache file opens. This is diagnostic instrumentation and its frame times are not product FPS evidence.
+
+The run exited zero. At frame 208 the player was at x −7.338, z 2.714; frame time was 163.211 ms while the game update was 4.720 ms. Draws rose 7,366→7,590 from frame 207 and to 7,837 at frame 209. Within ±150 ms of the frame-208 marker, the Mesa cache made 87 file opens, 55 returning ENOENT. The other four marked frames had zero cache opens in the same window. This supports a first-use shader-cache event at frame 208 but does not identify a game material or asset; Mesa cache filenames are hashes. No prewarm candidate is justified yet.
+
+Evidence: `/home/yeager/.cache/hb-hitch-diagnostic/frames3.csv`, `run3.log`, `strace3.log`. The earlier fresh run is `frames.csv`/`strace.log`. Next step is to associate shader creation with a Godot material/scene identity in isolated engine instrumentation, then compare a targeted prewarm using fresh profiles and matching images.
+
+A second isolated diagnostic run sampled frustum-center mesh counts by direct game root at frames 206–210. The count fell from 13,242 at frame 207 to 13,227 at frame 208 despite the draw increase. Changes included an anonymous root +8 and hospital +4, but restaurant and `lotten` decreased. This does not isolate a first-use asset, because frustum centers omit actual occlusion, shadow passes, light pairing and LOD. Evidence: `run4.log` and `frames4.csv` in the same cache. No prewarm patch was made.
+
+Provenance check: 7,081 archived tracked paths were enumerated from that commit; all 7,080 paths other than the diagnostic fixture `tools/station_frame_times.gd` matched byte for byte. The fixture alone was modified in the isolated archive to add frame markers/root counts.
