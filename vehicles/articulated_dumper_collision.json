@@ -10,8 +10,8 @@
 		0.0299999993294477
 	],
 	"bed_tip_degrees": 0,
-	"before_containment_pruning": 308,
-	"model_sha256": "a0a9be570f5d5f3cd072955a9d3e2df0f49149b594610e9f0697f8d9027b3157",
+	"before_containment_pruning": 311,
+	"model_sha256": "99367497506f080d6746c698d92c6082a2ed5b096a534684d5a65a0fd92e4e11",
 	"profile_envelopes": [
 		"Axel",
 		"Alma"
@@ -2232,6 +2232,20 @@
 		{
 			"center": [
 				0.0,
+				3.43899989128113,
+				2.19999980926514
+			],
+			"frame": "front",
+			"half": [
+				0.796999931335449,
+				0.0529999993741512,
+				0.11200001090765
+			],
+			"kind": "component"
+		},
+		{
+			"center": [
+				0.0,
 				2.84999990463257,
 				1.99899995326996
 			],
@@ -3702,7 +3716,7 @@
 	],
 	"schema": 2,
 	"scope": "closed-bed compound boxes; 10-micrometre position weld, 2mm margin, full wheel roll and front-pin steering arc envelopes; validate against actual imported poses before use",
-	"source_components": 300,
+	"source_components": 303,
 	"steering_ram_capsule_radius_m": {
 		"steering_-1": 0.130222525119781,
 		"steering_1": 0.130222525119781

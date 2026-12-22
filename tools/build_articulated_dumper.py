@@ -337,6 +337,11 @@ def cab(parent,p):
         cylinder('Wiper_arm',(x,-2.56,2.39),(x,-2.546,2.51),.016,p['polymer'],parent,12)
     exterior=parent
     parent=empty('Cab_interior',parent=exterior);parent['rig_role']='cab_interior'
+    # Recessed overhead inserts face the driver, just below the roof liner.
+    trim,faces=bob_solid('ax40_header.bob')
+    mesh('Overhead_trim',[(v.x,-2.20+v.z,3.439+v.y) for v in trim],faces,p['seat'],parent)
+    for x in [-.482,.482]:
+        box('Header_insert',(x,-2.104,3.433),(.267,.012,.056),p['metal'],parent,.005)
     # Current J-generation reference: central driver, landscape instruments,
     # portrait Co-Pilot and a separate right-hand operating console.
     box('Footwell_front_wall',(0,-2.51,2.285),(1.85,.07,.49),p['polymer'],parent,.014)
