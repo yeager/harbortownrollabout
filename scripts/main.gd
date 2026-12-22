@@ -4390,7 +4390,8 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if bridge_jump_left == 0.0:
 			vehicle_audio.touchdown(self, 4.905 * bridge_jump_time)
 		pos.y += 4.905*bridge_jump_left*(bridge_jump_time-bridge_jump_left)
-	ambulance.global_position = pos
+	if ambulance.global_position != pos:
+		ambulance.global_position = pos
 	var measured_road_speed := _horizontal_speed(pos - previous_pose.origin, delta)
 	if bridge_jump_left <= 0.0 and (not rear_tire_contacts.is_empty()
 			or not vehicle_audio.has_road_tyres(VEHICLE_SCENES_ALL[vehicle_index], vehicle_index)):
