@@ -1175,6 +1175,8 @@ var porsje_cooling_fan: Node3D
 var road_engine_load := 0.0
 var road_engine_grade := 0.0
 var road_contact_speed := 0.0
+var low_speed_release_distance := 0.0
+var low_speed_clearance_travel := 0.0
 var road_contact_snow := 0.0
 var tractor_speed_pointer: Node3D
 var tractor_rev_pointer: Node3D
@@ -4183,6 +4185,9 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if contact_distance < INF:
 		step = step.limit_length(maxf(0.0, contact_distance - .02))
 		var other: Node3D = struck_vehicle.actor
+		if gas_pressed and contact_distance <= .05 and not struck_vehicle.has("rider"):
+			# Keep a low-speed impact responsive after assisted braking stops the player.
+			struck_vehicle.contact_yield_time = 3.0
 		var other_forward := -other.global_basis.z.normalized()
 		if gas_pressed and absf(speed) < 2.0 and contact_distance < .05 \
 				and absf(float(struck_vehicle.speed)) < .1 and absf(forward.dot(other_forward)) < .98:
@@ -4201,6 +4206,22 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 				speed = 0.0
 		else:
 			speed = 0.0
+	# A small steering assist releases a bumper pinned against static scenery.
+	# It only runs after a low-speed stop; every sideways step is swept again.
+	if crash_impact > .01:
+		low_speed_clearance_travel = 0.0
+	elif low_speed_release_distance > 0.0:
+		low_speed_clearance_travel += step.length()
+		if low_speed_clearance_travel >= .5:
+			low_speed_release_distance = 0.0
+			low_speed_clearance_travel = 0.0
+	if step.length_squared() < .000004 and contact_distance == INF \
+			and crash_impact > .01 and crash_impact < 2.5 and absf(throttle) > .1 \
+			and absf(steer_input) > .25 and not sliding and not brake_held \
+			and semitrailer == null and delta > 0.0 and low_speed_release_distance < .7:
+		step = _low_speed_steering_release(ambulance.basis.x * signf(steer_input)
+			* minf(minf(.65 * delta, .025), .7 - low_speed_release_distance), road_obstacles, active_traffic, people)
+		low_speed_release_distance += step.length()
 	var destination := ambulance.position + step
 	var pos := destination
 	var bounds := _play_bounds()
@@ -21415,6 +21436,45 @@ func _road_body_contact(obstacle: AABB, motion: Vector3) -> float:
 		return 0.0 if moving_inward else INF
 	return enter*distance
 
+func _low_speed_steering_release(motion: Vector3, obstacles: Array[AABB],
+		traffic: Array[Dictionary], people: Array) -> Vector3:
+	var goal := ambulance.position + motion
+	var limits := _play_bounds()
+	var extent := _player_extent()
+	if goal.x < limits.position.x + extent.x or goal.x > limits.end.x - extent.x \
+			or goal.z < limits.position.y + extent.y or goal.z > limits.end.y - extent.y:
+		return Vector3.ZERO
+	for span in OPEN_WATER:
+		if _road_body_contact(_shore_water_bounds(span), motion) < INF:
+			return Vector3.ZERO
+	for obstacle in obstacles:
+		if _road_body_contact(obstacle, motion) < INF:
+			return Vector3.ZERO
+	var radius := Vector2(player_half_size.x, maxf(front_reach, rear_reach)).length() + .3
+	var area := Rect2(Vector2(ambulance.position.x, ambulance.position.z), Vector2.ZERO).grow(radius)
+	var local_goal := ambulance.global_basis.inverse() * (goal - ambulance.position)
+	for index: int in _trunk_slots_in_area(area):
+		var trunk := trunks[index]
+		var center := Vector3(trunk.x, ambulance.position.y, trunk.z)
+		var local_center := ambulance.to_local(center)
+		if _trunk_gap(local_center - local_goal) < trunk.y + .02 \
+				and _trunk_gap(local_center - local_goal) < _trunk_gap(local_center) + .00001:
+			return Vector3.ZERO
+	for item in traffic:
+		var actor: Node3D = item.actor
+		if absf(actor.position.y - ambulance.position.y) > 2.0:
+			continue
+		var contact := _traffic_body_contact(ambulance.position - actor.position, motion,
+			ambulance.basis, player_half_size, actor.basis, Vector2(item.width, item.length))
+		if contact.is_finite():
+			return Vector3.ZERO
+	# Do not nudge sideways into people. The wide guard also avoids a new
+	# per-person collision sweep during an already blocked frame.
+	for person: Node3D in people:
+		if person.visible and person.position.distance_squared_to(goal) < (radius + 1.0) ** 2:
+			return Vector3.ZERO
+	return motion
+
 func _trunk_gap(local_center: Vector3) -> float:
 	var side := maxf(absf(local_center.x) - player_half_size.x, 0)
 	var end := maxf(maxf(-front_reach - local_center.z, local_center.z - rear_reach), 0)
@@ -21502,22 +21562,26 @@ func _emergency_yield(item: Dictionary, responding: Array[Node3D], in_junction: 
 	return clearance
 
 func _player_avoidance_offset(item: Dictionary, player_size: Vector2, side_sign: float) -> float:
-	if item.has("rider") or absf(speed) < 2.0:
+	var contact_yield := float(item.get("contact_yield_time", 0.0)) > 0.0
+	if item.has("rider") or (absf(speed) < 2.0 and not contact_yield):
 		return 0.0
 	var actor: Node3D = item.actor
 	if vehicle_index == DUMPER and _dumper_decks_separate(actor.position.y, actor.position.y):
 		return 0.0
-	var direction := -ambulance.basis.z * signf(speed)
+	var direction := -ambulance.basis.z * (1.0 if speed >= 0.0 else -1.0)
 	var heading := -actor.basis.z
 	var closing_speed := absf(speed) - heading.dot(direction) * float(item.speed)
-	if closing_speed < 2.5:
+	var contact_recovery := contact_yield and (absf(speed) < 2.0 or closing_speed < 2.5)
+	if closing_speed < 2.5 and not contact_recovery:
+		return 0.0
+	if contact_recovery and actor.position.distance_squared_to(ambulance.position) > 100.0:
 		return 0.0
 	var intercept_pose := Transform3D(Basis(ambulance.basis.x, Vector3.UP, -direction), ambulance.position)
-	var reach := front_reach if speed > 0 else rear_reach
+	var reach := front_reach if speed >= 0.0 else rear_reach
 	var current_offset := float(item.get("yield_offset", 0.0))
 	var lane_position := actor.position - actor.basis.x * current_offset
 	var gap := _forward_traffic_gap(intercept_pose, reach, player_half_size.x + .25, lane_position, _traffic_extent(item))
-	if gap > clampf(closing_speed * 1.7, 7.0, 23.0):
+	if gap > (6.0 if contact_recovery else clampf(closing_speed * 1.7, 7.0, 23.0)):
 		return 0.0
 	var side := actor.basis.x.dot(lane_position - ambulance.position)
 	var clearance := float(item.width) + absf(actor.basis.x.x) * player_size.x + absf(actor.basis.x.z) * player_size.y + .35
@@ -21943,6 +22007,10 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var actor: Node3D = item.actor
 		if not actor.is_visible_in_tree():
 			continue
+		if item.has("contact_yield_time"):
+			item.contact_yield_time = maxf(0.0, float(item.contact_yield_time) - delta)
+			if item.contact_yield_time == 0.0:
+				item.erase("contact_yield_time")
 		var junction_slot: int = junction_slots.get(actor, -1)
 		if item.get("junction_reverse", 0.0) > 0.0:
 			_back_traffic_out(item, delta, parked_bounds, rail_bodies)
@@ -35134,6 +35202,8 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
+	low_speed_release_distance = 0.0
+	low_speed_clearance_travel = 0.0
 	tram_passenger.clear()
 	_clear_doctor_response()
 	if mode == "menu" and siren_player.playing:
@@ -35399,6 +35469,8 @@ func _on_vehicle_selected(index: int) -> void:
 		parked_cars[index].visible = false
 	_mark_selected_vehicle(index)
 	_change_mission_vehicle(clampi(index, 0, VEHICLE_NAMES_ALL.size() - 1))
+	low_speed_release_distance = 0.0
+	low_speed_clearance_travel = 0.0
 	speed = 0
 	steering = 0
 	brake_held = false
