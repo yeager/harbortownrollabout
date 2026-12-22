@@ -31322,6 +31322,7 @@ func _update_idle_camera(delta: float) -> bool:
 		subject = tram.sections[1]
 	elif ferry_passenger:
 		subject = ferry
+		tool = walker
 	elif scooter.visible and walker.visible:
 		subject = scooter
 	elif walker.visible:
@@ -31338,7 +31339,13 @@ func _update_idle_camera(delta: float) -> bool:
 	var position := subject.global_position
 	var displacement := position - idle_camera_origin
 	var heading := Vector2(subject.global_basis.z.x, subject.global_basis.z.z).normalized()
-	var tool_pose := subject.global_transform.affine_inverse() * tool.global_transform if is_instance_valid(tool) else Transform3D.IDENTITY
+	var tool_pose := Transform3D.IDENTITY
+	if subject == ferry and ferry_walk.active:
+		# The attachment is authoritative. Recovering it from world transforms
+		# introduces cancellation jitter while the boat heaves and rolls.
+		tool_pose = Transform3D(Basis(Vector3.UP, ferry_walk.local_heading).scaled_local(ferry_walk.avatar_scale), ferry_walk.local_position)
+	elif is_instance_valid(tool):
+		tool_pose = subject.global_transform.affine_inverse() * tool.global_transform
 	# Ignore accumulated drift while waiting, but return the camera on the first real movement.
 	var horizontal_motion := Vector2(displacement.x, displacement.z)
 	var moved_horizontally := not horizontal_motion.is_zero_approx() if idle_camera_active \
@@ -31399,7 +31406,9 @@ func _update_idle_camera(delta: float) -> bool:
 		# A high, tighter orbit can look down the gap between nearby buildings.
 		desired = focus + Vector3(0, radius * 1.15, radius * .17).rotated(Vector3.UP, idle_camera_angle)
 	var eye := camera.global_position.lerp(desired, 1.0 - exp(-3.0 * delta))
-	var clear_eye := _clear_camera_view(focus, eye)
+	var ferry_context := subject == ferry or (subject == walker and ferry_access.built \
+		and ferry_access.landing_at(walker.global_position) >= 0)
+	var clear_eye := _clear_camera_view(focus, eye, ferry_context)
 	if towing and clear_eye.distance_to(focus) < radius * .75:
 		var clear_target := _clear_camera_view(focus, desired)
 		if clear_target.distance_to(focus) > clear_eye.distance_to(focus):

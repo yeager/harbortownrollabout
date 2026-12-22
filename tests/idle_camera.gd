@@ -321,8 +321,10 @@ func check_ferry_orbit(game: Node) -> bool:
 	game.walker.position = Vector3(64.9, game._foot_height(64.9, z), z)
 	game.wave_time = 1.0
 	game.ferry_delay = 0.0
-	game._update_moorings(0.0)
+	# Physical gate opening must finish before the boarding shortcut is enabled.
+	game._update_moorings(.5)
 	game._change_seat()
+	assert(game.ferry_passenger and game.ferry_walk.active, "Gate-ready fixture did not board Lotten")
 	game._update_moorings(0.0)
 	game._update_camera(0.0, true)
 	game._update_camera(0.0)
