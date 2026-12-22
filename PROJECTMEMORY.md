@@ -628,3 +628,7 @@ Untouched road views are 0.75 m higher, with continuous first manual adjustment 
 ## Side-only driving HUD — 2026-12-22
 
 Keep the top HUD center clear. `scripts/driving_header.gd` owns two content-sized side panels; mission/status stays with the logo on the left and wallet/pause/actions on the right. Layout updates are event-driven and coalesced. The phone scroll viewport and right utility offset adjustment keep controls reachable around wrapped text/radio cards. [Verification](docs/test-reviews/side-hud-20261222.md).
+
+## Existing rendering/material audit and local build — 2026-12-22
+
+The [pipeline/fleet audit](docs/test-reviews/rendering-pipeline-audit-20261222.md) identifies uneven material coverage and supported renderer boundaries. Two-car tyre/alloy PBR and opt-in GL SSAO remain private trials; no scene-wide quality or FPS approval. The [exact local 80f14f5f export](docs/test-reviews/local-hud-radio-export-20261222.md) passes PCK/source/content and graphical startup checks and is the current verified launcher target. Native package run 51164665545 is separately pending; no release was created.
