@@ -208,7 +208,7 @@ func check_crossings() -> void:
 		# Let the modeled entrance finish opening before the boarding action enables.
 		game._update_moorings(.5)
 		assert(game.ferry_access.opening[departure] >= .98)
-		if not check_localized_button(game, "Board ferry · F"):
+		if not check_localized_button(game, "Board %s · F", [game._ferry_vessel_name()]):
 			return
 		var seat_binding := game.find_child("SeatF3", true, false) as CheckButton
 		seat_binding.button_pressed = false
@@ -374,7 +374,7 @@ func check_crossings() -> void:
 	print("Both Lotten crossings preserved passenger scale and pier footing.")
 	game._finish_quit(false)
 
-func check_localized_button(game: Node, key: String) -> bool:
+func check_localized_button(game: Node, key: String, arguments: Array = []) -> bool:
 	var original := TranslationServer.get_locale()
 	var original_seat_f3: bool = game.seat_f3
 	for locale in ["de", "es", "fi", "fr", "nb", "sv", "en"]:
@@ -383,11 +383,12 @@ func check_localized_button(game: Node, key: String) -> bool:
 			game.seat_f3 = alternate
 			game._update_entry_button()
 			game._refresh_status()
-			var translated := String(TranslationServer.translate(key))
+			var template := String(TranslationServer.translate(key))
+			var translated := (template % arguments) if not arguments.is_empty() else template
 			var expected := translated.get_slice(" · ", 0) if game.tablet_controls else translated + (" / F3" if alternate else "")
 			var action: String = game.seat_button.atr(game.seat_button.text)
 			var status_matches: bool = key != "Step ashore · F" or game.status_label.text == expected
-			if game.seat_button.disabled or action != expected or not status_matches or (locale != "en" and translated == key):
+			if game.seat_button.disabled or action != expected or not status_matches or (locale != "en" and template == key):
 				printerr("Incorrect ferry action in ", locale, " for ", key, ", F3 enabled: ", alternate)
 				quit(1)
 				return false

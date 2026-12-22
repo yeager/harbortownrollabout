@@ -10,7 +10,7 @@ Use the pinned Godot NG fork based on Godot 4.8 stable from `yeager/godot-ng` (`
 
 Mesh QA must cover delivered runtime geometry. When editable sources and exported geometry differ, import and check the actual exported asset as well as the source.
 
-Use generic vehicle type descriptions for all public vehicle names, such as Police SUV or Light truck. Do not add manufacturer or model names to menus, vehicle badges or mission subjects. Preserve stable resource/save IDs, registration numbers and service markings. Keep original names only in compatibility aliases, internal resource identifiers and reference/credit documentation.
+Use generic vehicle type descriptions for all public vehicle names, such as Police SUV or Light truck. Do not add manufacturer or model names to menus, vehicle badges or mission subjects. Preserve stable resource/save IDs, registration numbers and service markings. Individual vessel names, including Lotten and Lisen, remain proper names; they are not manufacturer names. Keep original names only in compatibility aliases, internal resource identifiers and reference/credit documentation.
 
 Use the existing language catalogs for player-facing text. Follow [the localization guide](l10n/README.md) and run `sh tools/check_localizations.sh` after changing translations.
 

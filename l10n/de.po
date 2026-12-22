@@ -3843,3 +3843,20 @@ msgstr "An Bord der Fähre"
 
 msgid "Walk around the ferry. Use the open gate to board or step ashore."
 msgstr "Gehe auf der Fähre umher. Nutze das offene Tor zum Ein- oder Aussteigen."
+
+# Proper sister-ferry names; preserve old quest/audio keys.
+#, c-format
+msgid "Board %s · F"
+msgstr "Auf die %s steigen · F"
+
+#, c-format
+msgid "%s in %d s"
+msgstr "%s kommt in %d s"
+
+#, c-format
+msgid "On board %s"
+msgstr "An Bord von %s"
+
+#, c-format
+msgid "Walk around %s. Use the open gate to board or step ashore."
+msgstr "Erkunde %s zu Fuß. Gehe durch das offene Tor an oder von Bord."

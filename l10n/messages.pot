@@ -3755,3 +3755,20 @@ msgstr ""
 
 msgid "Walk around the ferry. Use the open gate to board or step ashore."
 msgstr ""
+
+# Proper sister-ferry names; preserve old quest/audio keys.
+#, c-format
+msgid "Board %s · F"
+msgstr ""
+
+#, c-format
+msgid "%s in %d s"
+msgstr ""
+
+#, c-format
+msgid "On board %s"
+msgstr ""
+
+#, c-format
+msgid "Walk around %s. Use the open gate to board or step ashore."
+msgstr ""

@@ -1695,6 +1695,7 @@ var ferry_boarding_chime := AudioStreamPlayer3D.new()
 var ferry_displays: Array[Label3D] = []
 var ferry_display_second := -1
 var ferry_display_locale := ""
+var ferry_display_name := ""
 var ferry_passenger := false
 var ferry_access := preload("res://scripts/ferry_landing_access.gd").new()
 var ferry_walk := preload("res://scripts/ferry_walk.gd").new()
@@ -13425,6 +13426,10 @@ func _add_windsock_mouth_fasteners(swivel: Node3D) -> void:
 		_add_moored_round_fitting(fasteners, "Lashing tail %d" % index,
 			crown, eyelet.position + outward*.001, .0028, cord)
 
+func _ferry_vessel_name() -> String:
+	# Individual vessel names are distinct from manufacturer/model labels.
+	return "Lisen" if is_instance_valid(ferry) and ferry.get_meta("vessel_name", "Lotten") == "Lisen" else "Lotten"
+
 func _ferry_clock() -> float:
 	return wave_time - ferry_delay
 
@@ -19128,14 +19133,16 @@ func _ferry_wait_seconds(landing: int) -> int:
 func _update_ferry_displays() -> void:
 	var second := floori(_ferry_clock())
 	var locale := TranslationServer.get_locale()
-	if second == ferry_display_second and locale == ferry_display_locale:
+	var vessel := _ferry_vessel_name()
+	if second == ferry_display_second and locale == ferry_display_locale and vessel == ferry_display_name:
 		return
 	ferry_display_second = second
 	ferry_display_locale = locale
+	ferry_display_name = vessel
 	for i in ferry_displays.size():
 		var landing := floori(i / 2.0)
 		var boarding := _ferry_stop() == landing
-		ferry_displays[i].text = tr("Boarding") if boarding else tr("Ferry in %d s") % _ferry_wait_seconds(landing)
+		ferry_displays[i].text = tr("Boarding") if boarding else tr("%s in %d s") % [vessel, _ferry_wait_seconds(landing)]
 		ferry_displays[i].modulate = Color("#acffc1") if boarding else Color("#ffe49d")
 
 func _ferry_stop() -> int:
@@ -20198,10 +20205,10 @@ func _set_entry_action() -> void:
 				seat_button.text = "Stay on board · F" if ferry_exit_requested else "Get off at next landing · F"
 		else:
 			if stop == landing:
-				seat_button.text = "Board ferry · F" if gate_ready else "Boarding"
+				seat_button.text = (tr("Board %s · F") % _ferry_vessel_name()) if gate_ready else "Boarding"
 			else:
 				var wait_seconds := _ferry_wait_seconds(landing)
-				seat_button.text = tr("Ferry in %d s") % wait_seconds
+				seat_button.text = tr("%s in %d s") % [_ferry_vessel_name(), wait_seconds]
 		return
 	var nearest := _nearest_car()
 	entry_marker.visible = nearest >= 0 and mode == "playing" and not paused
@@ -38073,7 +38080,7 @@ func _refresh_ui() -> void:
 	elif harvest_landmark.driving:
 		mission_label.text = harvest_landmark.hint()
 	elif ferry_passenger:
-		mission_label.text = "On board the ferry"
+		mission_label.text = tr("On board %s") % _ferry_vessel_name()
 	elif tram_mode > 0:
 		mission_label.text = "Ride the tram" if tram_mode == 1 else "Drive the tram"
 	elif boating:
@@ -38212,7 +38219,7 @@ func _refresh_ui() -> void:
 	elif tram_mode == 0 and not ferry_passenger and operating_excavator:
 		hints.text += "\n" + tr("Hold the left or right mouse button and move the mouse sideways to steer.")
 	if ferry_passenger:
-		hints.text = tr("{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore") + "\n" + tr("Walk around the ferry. Use the open gate to board or step ashore.")
+		hints.text = tr("{up}/{down} Walk · {left}/{right} Turn · {seat} Step ashore") + "\n" + (tr("Walk around %s. Use the open gate to board or step ashore.") % _ferry_vessel_name())
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
 	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
 		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \

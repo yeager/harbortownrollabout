@@ -3826,3 +3826,20 @@ msgstr "Om bord på fergen"
 
 msgid "Walk around the ferry. Use the open gate to board or step ashore."
 msgstr "Gå rundt på fergen. Bruk den åpne grinden for å gå om bord eller i land."
+
+# Proper sister-ferry names; preserve old quest/audio keys.
+#, c-format
+msgid "Board %s · F"
+msgstr "Gå om bord på %s · F"
+
+#, c-format
+msgid "%s in %d s"
+msgstr "%s kommer om %d s"
+
+#, c-format
+msgid "On board %s"
+msgstr "Om bord på %s"
+
+#, c-format
+msgid "Walk around %s. Use the open gate to board or step ashore."
+msgstr "Gå rundt på %s. Bruk den åpne grinden for å gå om bord eller i land."

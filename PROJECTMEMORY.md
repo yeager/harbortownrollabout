@@ -608,3 +608,7 @@ All six assets match SHA256SUMS and GitHub digests. Windows installed files, bot
 - Public vehicle names must describe the vehicle type without manufacturer or model names. Internal resource paths, fleet indices and checkpoint keys remain stable. Generic names are translated through the existing catalogs.
 - `scripts/vehicle_labels.gd` centralizes road/extra names, gallery categories and explicit compatibility aliases. Old favourites and receipt subjects migrate before validation; new receipt subjects use the same conversion. Unknown future favourite names remain intact.
 - Reference credits and compatibility aliases retain accurate source names. Baked-in manufacturer lettering requires a targeted asset edit, preserving body geometry and service/registration markings. See [verification](docs/test-reviews/generic-vehicle-names-20261222.md) for acceptance status.
+
+### Named sister ferries — 2026-12-22
+
+- Lotten and Lisen are proper vessel names, retained as an explicit exception to generic manufacturer/model descriptions. UI templates read `vessel_name` metadata, defaulting to Lotten for old assets. Preserve the named-landing quest/audio/save identities. [Verification](docs/test-reviews/ferry-vessel-labels-20261222.md).

@@ -2725,3 +2725,6 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Use generic vehicle descriptions throughout public menus, entry actions and receipt subjects. Preserve saved vehicle identities and migrate existing favourites/receipts. The 77 road vehicles, three extra selections, workplace entries, seven-language wrapped gallery and real profile/receipt round trips are verified locally. [Review](test-reviews/generic-vehicle-names-20261222.md).
 - [ ] Remove remaining manufacturer/model lettering from vehicle meshes and regenerate affected preview images. Validate the delivered GLBs as well as edited sources; historical mesh errors must be corrected before publication. This remains separate from the verified public text rename.
+
+- [x] Preserve Lotten/Lisen proper vessel names in localized boarding, arrival, aboard and walking labels, keeping road-vehicle manufacturer/model labels generic and existing quest/audio/save identities intact. [Review](test-reviews/ferry-vessel-labels-20261222.md).
+- [ ] Integrate and independently verify the shared-resource Lotten/Lisen models against the supplied and independent references, preserving physical boarding/walking and measuring actual startup/draw/memory/frame costs before adding another sailing.
