@@ -616,10 +616,7 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 		Vector3(0, .686, .841), FRAME)
 	_round_lift_panel(liner, .020)
 	liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
-	var visor := _box(cab, "Rounded windscreen visor", Vector3(2.12, .105, .229),
-		Vector3(0, 1.411, -.919), FRAME)
-	_round_lift_panel(visor, .044)
-	visor.rotation.x = .18
+	_fit_container_visor(cab)
 	for side in [-1, 1]:
 		var suffix := " %s" % side
 		var b_pillar := cab.get_node("B pillar" + suffix) as MeshInstance3D
@@ -630,6 +627,27 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 		_round_lift_panel(bracket, .037)
 	for beacon: Node3D in parent.find_children("Amber warning beacon*", "Node3D", false, false):
 		beacon.position.y = cab.position.y + roof.get_aabb().end.y
+
+func _fit_container_visor(cab: Node3D) -> void:
+	var visor := MeshInstance3D.new()
+	visor.name = "Rounded windscreen visor"
+	visor.material_override = city._material(Color("#243640"), .32)
+	cab.add_child(visor)
+	# Sweep a folded lip back to the mounts, keeping the rear flange at the roof.
+	# The section builder extrudes along local Z, so local X points forward.
+	var sections: Array[PackedVector3Array] = []
+	for x: float in [-1.078, -1.035, -.92, -.66, 0, .66, .92, 1.035, 1.078]:
+		var shoulder := smoothstep(.83, 1.10, absf(x))
+		var reach := 1.106 - .045 * x * x - .115 * shoulder
+		var lip := 1.343 + .043 * shoulder
+		sections.append(PackedVector3Array([
+			Vector3(.812, 1.416, x), Vector3(reach - .049, lip + .009, x),
+			Vector3(reach - .012, lip, x), Vector3(reach, lip + .016, x),
+			Vector3(reach - .031, 1.453, x), Vector3(reach - .062, 1.474, x),
+			Vector3(.812, 1.489, x),
+		]))
+	_fit_lift_section_mesh(visor, sections)
+	visor.rotation.y = PI / 2
 
 func _fit_container_sunblind(cab: Node3D) -> void:
 	# A short integrated blind follows the upper inside edge of the windshield.

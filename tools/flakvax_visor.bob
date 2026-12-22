@@ -1,0 +1,7 @@
+# Flakväx 6x2 exterior visor. Metres in section-builder space:
+# X forward, Y up, Z across the cab. Godot rotates by +90 degrees about Y.
+def ease(t) = t*t*(3-2*t)
+def shoulder(x) = ease(min(1,max(0,(abs(x)-.83)/.27)))
+def profile(reach,lip) = [(.812,1.416),(reach-.049,lip+.009),(reach-.012,lip),(reach,lip+.016),(reach-.031,1.453),(reach-.062,1.474),(.812,1.489)]
+def station(x) = (x,profile(1.106-.045*x*x-.115*shoulder(x),1.343+.043*shoulder(x)))
+visor = loft([station(x) for x in [-1.078,-1.035,-.92,-.66,0,.66,.92,1.035,1.078]],segs=7,align=false)
