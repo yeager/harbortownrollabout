@@ -31,13 +31,13 @@ Tungbärgarens märkning använder nyckeln `Heavy recovery truck`. Översätt fo
 
 Kör `tools/check_localizations.sh` från projektroten för att kontrollera alla språk. Kontrollen hittar saknade översättningar i förhållande till mallen, fel i markerade formatsträngar och saknade spellogotyper.
 
-### Ljud som ingår i spelet
+### Included audio
 
-| Språk | Inspelade repliker per språk | Fullängdslåtar per språk | Stationsrop med musik per språk |
+| Language | Recorded speech per language | Full radio songs | Musical station announcements |
 | --- | ---: | ---: | ---: |
-| Svenska | 18 | 20 | 0 |
-| Engelska | 18 | 20 | 0 |
-| Spanska, tyska, franska, norskt bokmål och finska | 18 | 4 | 1 |
+| Swedish | 18 | 21 | 0 |
+| English | 18 | 21 | 0 |
+| Spanish, German, French, Norwegian Bokmål and Finnish | 18 | 6 | 1 |
 
 De 18 replikerna omfattar hälsningar, småprat och uppdragen med den borttappade skon, katten, månkaninen och cykelbudets paket. Tomtens ”Ho ho ho” är en gemensam inspelning utöver de språkvisa replikerna.
 

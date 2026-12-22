@@ -1474,6 +1474,7 @@ var purchases := {}
 var latest_shop_receipt: Dictionary = {}
 var happy_seconds := 0.0
 var phone := preload("res://scripts/mission_phone.gd").new()
+var phone_viewport := ScrollContainer.new()
 const JOB_CALL_DELAY := 180.0
 const JOB_CALL_MESSAGE := "Incoming call: Open your phone to take a job."
 var job_call_driving_time := 0.0
@@ -24406,6 +24407,8 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 	walker_data.append({"actor": person, "direction": direction, "speed": 1.15 + randf() * 0.45, "phase": randf() * TAU})
 
 func _apply_reading_size() -> void:
+	if is_instance_valid(ui) and ui.has_node("DrivingHeader"):
+		ui.get_node("DrivingHeader").set_large_text(large_text)
 	for tab: Button in category_tabs.get_children():
 		if large_text:
 			tab.add_theme_font_size_override("font_size", 20)
@@ -32690,49 +32693,30 @@ func _build_ui() -> void:
 	ladder_reverse_display.hide()
 	_build_song_card()
 	_build_ice_order()
-	var top := PanelContainer.new()
+	var top := preload("res://scripts/driving_header.gd").new()
 	top.name = "DrivingHeader"
-	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = 22
-	top.offset_top = 18
-	top.offset_right = -22
-	top.offset_bottom = 92
-	top.add_theme_stylebox_override("panel", _style(Color(0.055, 0.09, 0.11, 0.94), 18))
 	ui.add_child(top)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	top.add_child(row)
 	driving_logo.name = "DrivingLogo"
 	driving_logo.custom_minimum_size = Vector2(150, 50)
 	driving_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	driving_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	driving_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(driving_logo)
-	var heading := VBoxContainer.new()
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(heading)
 	mission_label = Label.new()
 	mission_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mission_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mission_label.add_theme_font_size_override("font_size", 20)
 	mission_label.add_theme_color_override("font_color", Color("#c5efce"))
-	heading.add_child(mission_label)
-	wallet_label=Label.new()
-	row.add_child(wallet_label)
+	wallet_label = Label.new()
 	light_button = _button("Lights OFF", 140)
 	light_button.pressed.connect(_toggle_lights)
-	row.add_child(light_button)
 	camera_button = _button("Driver view · C",140)
 	camera_button.pressed.connect(_toggle_camera_view)
-	row.add_child(camera_button)
 	siren_button = _button("Siren OFF", 130)
 	siren_button.pressed.connect(_toggle_sound)
-	row.add_child(siren_button)
 	pause_button = _button("Pause", 95)
 	pause_button.pressed.connect(_toggle_pause)
-	row.add_child(pause_button)
+	top.setup(driving_logo, mission_label, wallet_label, pause_button,
+		[light_button, camera_button, siren_button])
 	ui.add_child(driving_footer_margin)
 	driving_footer_margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	driving_footer_margin.offset_bottom = -8
@@ -32912,7 +32896,11 @@ func _build_ui() -> void:
 	ui.add_child(driving_controls)
 	driving_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shops.build_menu(ui)
-	ui.add_child(phone)
+	phone_viewport.name = "PhoneViewport"
+	phone_viewport.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	phone_viewport.follow_focus = true
+	ui.add_child(phone_viewport)
+	phone_viewport.add_child(phone)
 	phone.recovery_button.pressed.connect(func():
 		if mode == "playing" and not paused:
 			phone.toggle_with_focus()
@@ -32927,12 +32915,38 @@ func _build_ui() -> void:
 		var traffic_bus := AudioServer.get_bus_index("Traffic and radio")
 		AudioServer.set_bus_volume_db(traffic_bus, minf(AudioServer.get_bus_volume_db(traffic_bus), _traffic_target_gain()))
 	)
+	var utility_offsets := {}
+	for control in [flash_button, tyre_service_button, paint_button, spreader_button, dax_button, horn_button, seat_button, paint_menu]:
+		utility_offsets[control] = Vector2(control.offset_top, control.offset_bottom)
 	var align_below_header := func():
-		var below := top.position.y + top.size.y + 12
-		phone.position.y = below
-		song_card.position = Vector2(top.position.x + top.size.x - song_card.size.x, below)
+		var view := get_viewport().get_visible_rect().size
+		var left_below: float = top.position.y + top.left_panel.size.y + 12
+		var right_below: float = top.position.y + top.right_panel.size.y + 12
+		phone_viewport.position = Vector2(top.position.x, left_below)
+		var phone_size := phone.get_combined_minimum_size()
+		var scroll_width := phone_viewport.get_v_scroll_bar().get_combined_minimum_size().x
+		phone_viewport.size = Vector2(phone_size.x + scroll_width, minf(phone_size.y, maxf(44, view.y - left_below - 12)))
+		song_card.position = Vector2(top.position.x + top.size.x - song_card.size.x, right_below)
+		var occupied_bottom: float = right_below + (song_card.size.y + 12 if song_card.visible else 0)
+		var first_action := view.y
+		for control: Control in utility_offsets:
+			if control.visible and control != paint_menu:
+				first_action = minf(first_action, view.y * .5 + utility_offsets[control].x)
+		var shift := maxf(0, occupied_bottom - first_action)
+		for control: Control in utility_offsets:
+			control.offset_top = utility_offsets[control].x + shift
+			control.offset_bottom = utility_offsets[control].y + shift
+	var ui_viewport := get_viewport()
+	ui_viewport.size_changed.connect(align_below_header)
+	top.tree_exiting.connect(func(): ui_viewport.size_changed.disconnect(align_below_header), CONNECT_ONE_SHOT)
 	top.resized.connect(align_below_header)
+	top.left_panel.resized.connect(align_below_header)
+	top.right_panel.resized.connect(align_below_header)
+	phone.minimum_size_changed.connect(align_below_header)
 	song_card.resized.connect(align_below_header)
+	song_card.visibility_changed.connect(align_below_header)
+	for control: Control in utility_offsets:
+		control.visibility_changed.connect(align_below_header)
 	align_below_header.call()
 	_build_town_map()
 	radio_button = _button(tr("Turn radio on · %s") % OS.get_keycode_string(radio_keys[0]), 180)
@@ -37625,6 +37639,7 @@ func _refresh_dispatch() -> void:
 		phone.take_job.text = "Restart the track test" if _porsje_trial_active() else "Start the track test"
 		phone.take_job.visible = mode == "playing" and (free_drive or _porsje_trial_active())
 	phone.visible = mode=="playing" and not paused
+	phone_viewport.visible = phone.visible
 	if boating and police_boating:
 		var returning := police_patrol_stage == POLICE_PATROL_STOPS.size()
 		phone.current_job = _police_patrol_instruction() if runaway_duck.instruction().is_empty() else runaway_duck.instruction()

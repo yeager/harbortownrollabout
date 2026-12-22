@@ -613,6 +613,10 @@ All six assets match SHA256SUMS and GitHub digests. Windows installed files, bot
 
 - Lotten and Lisen are proper vessel names, retained as an explicit exception to generic manufacturer/model descriptions. UI templates read `vessel_name` metadata, defaulting to Lotten for old assets. Preserve the named-landing quest/audio/save identities. [Verification](docs/test-reviews/ferry-vessel-labels-20261222.md).
 
+## Radio additions — 2026-12-22
+
+- Seven new original Suno recordings, one per game language, use existing language-aware MP3 discovery and metadata conventions. The remaining new compositions stay in Suno. Preserve the existing -16 LUFS target and avoid loading all songs at once. [Sources](docs/radio-additions-20261222.md), [verification](docs/test-reviews/radio-additions-20261222.md).
+
 ## Scene-wide rendering standard — 2026-12-22
 
 The requested rendering/material upgrade applies to previously made models as well as future work. Follow [the standard](docs/rendering-standard.md), audit existing capabilities and material semantics, and validate renderer-specific visual quality and real-time cost. Adding every effect unconditionally does not establish acceptance.
@@ -620,3 +624,7 @@ The requested rendering/material upgrade applies to previously made models as we
 ## Higher default road camera — 2026-12-22
 
 Untouched road views are 0.75 m higher, with continuous first manual adjustment and protected custom, cockpit, workplace and garage views. Pinned-engine scenarios and actual city comparisons pass. [Review](docs/test-reviews/default-exterior-camera-20261222.md).
+
+## Side-only driving HUD — 2026-12-22
+
+Keep the top HUD center clear. `scripts/driving_header.gd` owns two content-sized side panels; mission/status stays with the logo on the left and wallet/pause/actions on the right. Layout updates are event-driven and coalesced. The phone scroll viewport and right utility offset adjustment keep controls reachable around wrapped text/radio cards. [Verification](docs/test-reviews/side-hud-20261222.md).

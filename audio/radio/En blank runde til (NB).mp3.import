@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bbfpweg0ufas3"
+path="res://.godot/imported/En blank runde til (NB).mp3-86673a46b3dc66d3d2eeec6a9faeb26d.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/En blank runde til (NB).mp3"
+dest_files=["res://.godot/imported/En blank runde til (NB).mp3-86673a46b3dc66d3d2eeec6a9faeb26d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

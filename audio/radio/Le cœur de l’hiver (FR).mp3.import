@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dnk6dgpg5xlj8"
+path="res://.godot/imported/Le cœur de l’hiver (FR).mp3-2ee172e32d5dd3dc05a1cf1c63007acb.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Le cœur de l’hiver (FR).mp3"
+dest_files=["res://.godot/imported/Le cœur de l’hiver (FR).mp3-2ee172e32d5dd3dc05a1cf1c63007acb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

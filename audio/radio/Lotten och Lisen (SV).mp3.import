@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://di5jexrwgn710"
+path="res://.godot/imported/Lotten och Lisen (SV).mp3-fe83077d0d7bb8a51d1224e3fbb5e657.mp3str"
+
+[deps]
+
+source_file="res://audio/radio/Lotten och Lisen (SV).mp3"
+dest_files=["res://.godot/imported/Lotten och Lisen (SV).mp3-fe83077d0d7bb8a51d1224e3fbb5e657.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
