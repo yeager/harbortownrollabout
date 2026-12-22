@@ -1623,6 +1623,12 @@ msgstr ""
 msgid "School"
 msgstr ""
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr ""
+
+msgid "Car wash"
+msgstr ""
+
 msgid "Petrol station"
 msgstr ""
 

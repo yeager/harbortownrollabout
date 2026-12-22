@@ -64,7 +64,7 @@ func check_prices() -> void:
 			var at := wash + Vector3(side, 0, distance)
 			at.y = game._surface_height(at.x, at.z)
 			if absf(at.y) > .04 or not game._on_foot_clear(at):
-				printerr("The wash lane is blocked or off the station apron at ", at)
+				printerr("The wash lane is blocked or off the wash apron at ", at)
 				quit(1)
 				return
 	game.vehicle_dirt[game.vehicle_index] = .4

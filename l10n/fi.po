@@ -1690,6 +1690,12 @@ msgstr "Venesatama"
 msgid "School"
 msgstr "Koulu"
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr "Liian iso autopesulaan. Kokeile pienempää autoa!"
+
+msgid "Car wash"
+msgstr "Autopesula"
+
 msgid "Petrol station"
 msgstr "Huoltoasema"
 

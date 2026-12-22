@@ -1694,6 +1694,12 @@ msgstr "Småbåthavna"
 msgid "School"
 msgstr "Skolen"
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr "For stor for bilvasken. Prøv en mindre bil!"
+
+msgid "Car wash"
+msgstr "Bilvask"
+
 msgid "Petrol station"
 msgstr "Bensinstasjonen"
 

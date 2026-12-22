@@ -783,15 +783,15 @@ func check_wash_column_clearance(game) -> bool:
 		game.mouse_gas = true
 		for frame in 360:
 			game._drive(1.0 / 60.0)
-			if game.ambulance.position.z < 5.0:
+			if game.ambulance.position.z < (bay.z - 10.0 if entry.z < 0 else 5.0):
 				break
 		game.mouse_gas = false
-		if game.ambulance.position.z >= 5.0 or absf(game.ambulance.position.x - entry.x) > .10:
+		if game.ambulance.position.z >= (bay.z - 10.0 if entry.z < 0 else 5.0) or absf(game.ambulance.position.x - entry.x) > .10:
 			printerr("Loaded tow truck blocked or steered off line from ", entry, " at ", game.ambulance.position)
 			return false
 	# A missing cabinet collision would also let a straight run pass.
 	for side in [-1, 1]:
-		var foot := bay + Vector3(side * 1.95, -.02, 0)
+		var foot := bay + Vector3(side * game.WashHall.POST_X, -.02, 0)
 		var posts: Array = game.roadside_solids.filter(func(box: AABB): return box.has_point(foot))
 		if posts.size() != 1:
 			printerr("Expected one wash cabinet at ", foot)

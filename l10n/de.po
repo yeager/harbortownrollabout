@@ -1711,6 +1711,12 @@ msgstr "Yachthafen"
 msgid "School"
 msgstr "Schule"
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr "Zu groß für die Waschanlage. Probier ein kleineres Auto!"
+
+msgid "Car wash"
+msgstr "Waschanlage"
+
 msgid "Petrol station"
 msgstr "Tankstelle"
 

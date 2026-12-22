@@ -1701,6 +1701,12 @@ msgstr "Puerto deportivo"
 msgid "School"
 msgstr "Escuela"
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr "Es demasiado grande para el lavado. ¡Prueba con un coche más pequeño!"
+
+msgid "Car wash"
+msgstr "Lavado de coches"
+
 msgid "Petrol station"
 msgstr "Gasolinera"
 

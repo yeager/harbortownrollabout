@@ -767,7 +767,9 @@ var combine_optics: ShaderMaterial
 var tow_optics: ShaderMaterial
 
 const STATION_DROP := Vector3(-121,0,12)
-const STATION_WASH := Vector3(-132,0,14.8)
+const STATION_PUMP_ENTRY := -132.0
+const WashHall := preload("res://scripts/wash_hall.gd")
+var wash_hall := WashHall.new()
 const WORKSHOP_PLOT := Vector3(34, 0, -32)
 const WORKSHOP_SHUTTER_X := [-4.0, 4.0]
 const WORKSHOP_ENTRY_HALF_WIDTH := 3.1
@@ -1280,7 +1282,7 @@ const Warehouse := preload("res://environment/warehouse.gd")
 var warehouse: Warehouse
 const GLASGARDEN_ORIGIN := Vector3(-289,0,14.4)
 const GLASGARDEN_MAP_STOP := GLASGARDEN_ORIGIN + Vector3(0,0,10.8)
-const MAP_NAMES := ["Town square","Clinic","Marina","School","Fuel and tyre service","Hot dog stand","Bakery","Boule court","Pizzeria","Sweet shop","Momo & Bori","Fountain","Motorboat","Toy Harbour","Villa district","Dax","Aviation museum","Equipment yard","Construction site","Warehouse","Roadworks","Concrete plant","Monster truck track","Glasgården","Police boat","Kornvik","Rymdhamnen","Paint workshop","Shopping centre",BRICK_PAINT_MAP_NAME]
+const MAP_NAMES := ["Town square","Clinic","Marina","School","Fuel and tyre service","Hot dog stand","Bakery","Boule court","Pizzeria","Sweet shop","Momo & Bori","Fountain","Motorboat","Toy Harbour","Villa district","Dax","Aviation museum","Equipment yard","Construction site","Warehouse","Roadworks","Concrete plant","Monster truck track","Glasgården","Police boat","Kornvik","Rymdhamnen","Paint workshop","Shopping centre",BRICK_PAINT_MAP_NAME,"Car wash"]
 var free_drive := true
 var mission_index := 0
 const FireLocker := preload("res://scripts/fire_locker.gd")
@@ -2088,6 +2090,8 @@ func _process(delta: float) -> void:
 			graphics_quality.apply_sun_shadows(city_sun, last_night)
 	if mode == "playing" and not paused:
 		_advance_workshop_shutters(delta)
+	elif wash_hall.mist.visible:
+		_stop_wash()
 	if mode == "playing" and not paused and crash_tow_left > 0.0:
 		_advance_crash_tow(delta)
 	monster_course.sync_rival_audio(mode != "playing" or paused)
@@ -2504,7 +2508,7 @@ func _save_checkpoint() -> void:
 		road_checkpoint = {
 			"wheelchair": wheelchair_entry.chair.checkpoint(wheelchair_entry),
 			"vehicle": vehicle_index, "position": ambulance.global_position, "practice": practice_active,
-			"vehicle_sound": sound_on,
+			"vehicle_sound": sound_on, "vehicle_dirt_v1": float(vehicle_dirt.get(vehicle_index,0.0)),
 			"crash_tow_left": crash_tow_left,
 			"heading": ambulance.rotation.y, "mission": mission_index, "maybar_chauffeur": true,
 			"porsje_trial": _porsje_trial_active(), "electric_charge_job": true,
@@ -6939,10 +6943,16 @@ func _build_west_district() -> Array[Transform3D]:
 					for span: Vector2 in [Vector2(shared_walk_start, west-half_lane), Vector2(west+half_lane, east-half_lane), Vector2(east+half_lane, walk_end)]:
 						_make_driving_surface("Dax pavement", Vector3(span.y-span.x,.12,2.8), Vector3((span.x+span.y)*.5,.005,z+paving_offset), Color.WHITE).material_override = sidewalk_finish
 					continue
+				if ((z == 0 and side == -1) or (z == -48 and side == 1)) and WashHall.SITE.x > west_junction and WashHall.SITE.x < east_junction:
+					var lane := WashHall.SITE.x
+					for span in [Vector2(walk_start,lane-3.5),Vector2(lane+3.5,walk_end)]:
+						_make_driving_surface("West sidewalk",Vector3(span.y-span.x,.12,2.8),Vector3((span.x+span.y)*.5,.005,z+side*paving_offset),Color.WHITE).material_override = sidewalk_finish
+					_make_driving_surface("Wash crossing",Vector3(7,.12,2.8),Vector3(lane,-.08,z+side*paving_offset),Color.WHITE).material_override = road_finish
+					continue
 				if ((z == 0 and side == 1) or (z == STATION_AVENUE_Z and side == -1)) \
 						and STATION_DROP.x > junction_x[i-1] and STATION_DROP.x < junction_x[i]:
 					var gates := [Vector2(STATION_DROP.x,3.0)]
-					if z == 0: gates.append(Vector2(STATION_WASH.x,2.25))
+					if z == 0: gates.append(Vector2(STATION_PUMP_ENTRY,2.25))
 					gates.sort_custom(func(a: Vector2,b: Vector2): return a.x < b.x)
 					var cursor := walk_start
 					for gate: Vector2 in gates:
@@ -7120,6 +7130,7 @@ func _build_west_district() -> Array[Transform3D]:
 				address_signs.register(Vector3(center.x+2.0,1.85,front), Vector2(center.x,0), true)
 				var tree_offset := Vector3(11,0,1 if x == -240 and offset == 62 and z == 17 else 5)
 				_make_tree(center + tree_offset, 1.0)
+	_build_wash_hall()
 	return edge_paint
 
 
@@ -7506,14 +7517,17 @@ func _add_pump_nozzle(face: Node3D, hose_mesh: Mesh, grip: StandardMaterial3D, r
 func _update_vehicle_dirt(pos: Vector3, previous: Vector3, delta: float) -> void:
 	var before := float(vehicle_dirt.get(vehicle_index,0.0))
 	var after := before
-	var washing := absf(pos.x-wash_center.x) < 1.75 and absf(pos.z-wash_center.z) < 3.7 and absf(speed) < .5
+	var washing := before > 0 and not paused and not wash_hall.too_large and absf(pos.x-wash_center.x) < 1.75 and absf(pos.z-wash_center.z) < 3.7 and absf(speed) < .5
 	if washing:
 		after = maxf(0,before-delta*.22)
-		if before > 0:
+		if after > 0:
+			wash_hall.run(self,delta)
 			for jet in wash_jets:
 				if not jet.emitting: jet.restart()
 	elif pos.y < -.15 and weather.wet > .1 and weather.snow < .2:
 		after = minf(1,before+pos.distance_to(previous)*weather.wet*.035)
+	if (not washing or after == 0) and (wash_hall.mist.visible or vehicle_audio.washing_vehicle != -1):
+		_stop_wash()
 	if before > 0 or vehicle_audio.washing_vehicle != -1:
 		vehicle_audio.set_wash(self, washing and after > 0 and not paused and mode == "playing")
 	if after > 0:
@@ -7523,6 +7537,12 @@ func _update_vehicle_dirt(pos: Vector3, previous: Vector3, delta: float) -> void
 	mud_finish.set_shader_parameter("dirt",after)
 	if before == 0 or after == 0:
 		_show_mud(after > 0)
+
+func _stop_wash() -> void:
+	wash_hall.reset()
+	for jet in wash_jets:
+		jet.emitting = false
+	vehicle_audio.set_wash(self,false)
 
 func _show_mud(visible_mud: bool) -> void:
 	for entry in muddy_parts:
@@ -7613,9 +7633,9 @@ func _build_ev_charge_bay() -> void:
 	_make_box("Charging bay end stripe", Vector3(3.24, .01, .08),
 		ELECTRIC_CHARGE_STOP + Vector3(0, -.01, 2.90), stripe)
 
-func _build_petrol_station(center: Vector3) -> void:
-	wash_center = STATION_WASH
-	var pumps: Array[Node3D] = []
+func _build_wash_hall() -> void:
+	wash_center = WashHall.SITE
+	wash_hall.build(self)
 	var drop := SphereMesh.new()
 	drop.radius = .014
 	drop.height = .028
@@ -7623,9 +7643,8 @@ func _build_petrol_station(center: Vector3) -> void:
 	drop.rings = 2
 	drop.material = _material(Color("#b0e2f1"),.16)
 	for side in [-1,1]:
-		var edge := wash_center + Vector3(side*1.95,0,0)
-		var foot := edge + Vector3.DOWN * .02
-		_make_box("Wash lane stripe", Vector3(.12,.004,7.4), foot, Color("#69cee1"))
+		var edge := wash_center + Vector3(side*WashHall.POST_X,0,0)
+		var foot := edge + Vector3.UP * WashHall.FLOOR
 		var washer := preload("res://environment/wash_tower.glb").instantiate() as Node3D
 		washer.position = foot
 		washer.rotation.y = PI if side > 0 else 0.0
@@ -7643,10 +7662,14 @@ func _build_petrol_station(center: Vector3) -> void:
 			jet.direction = Vector3(1,.04,0)
 			jet.spread = 13
 			jet.gravity = Vector3.DOWN*4
-			jet.initial_velocity_min = 3.5
-			jet.initial_velocity_max = 4.8
+			jet.initial_velocity_min = 4.5
+			jet.initial_velocity_max = 5.8
 			column.get_node("Jet%d" % index).add_child(jet)
 			wash_jets.append(jet)
+	wash_hall.install_spray(wash_jets)
+
+func _build_petrol_station(center: Vector3) -> void:
+	var pumps: Array[Node3D] = []
 	var gold := Color("#f6b82c")
 	var cream := Color("#fffae6")
 	var graphite := Color("#354246")
@@ -7672,8 +7695,8 @@ func _build_petrol_station(center: Vector3) -> void:
 		"98": _material(Color("#b53b29"), .42)
 	}
 	# Keep the apron behind the public paving, with access through its cut in the kerb.
-	# Meet both driveway crossings and cover the whole relocated wash lane.
-	var forecourt_left := minf(center.x-8.8,STATION_WASH.x-2.25)
+	# Meet both driveway crossings and retain the direct entrance to the pumps.
+	var forecourt_left := minf(center.x-8.8,STATION_PUMP_ENTRY-2.25)
 	var forecourt := Rect2(Vector2(forecourt_left,7.6),Vector2(center.x+13.5-forecourt_left,STATION_AVENUE_Z-ROAD_HALF-2.8-7.6))
 	_make_driving_surface("Station forecourt", Vector3(forecourt.size.x,.12,forecourt.size.y),
 		Vector3(forecourt.get_center().x,-.08,forecourt.get_center().y), Color("#616567")).material_override = road_finish
@@ -19477,6 +19500,7 @@ func _step_through_shopper(car: Node3D, landing: Vector3, entering: bool) -> voi
 	if not entering: _animate_steps(walker,0.0,.1)
 
 func _change_seat() -> void:
+	if wash_hall.mist.visible: _stop_wash()
 	if crash_tow_left > 0.0:
 		return
 	if evening_parade.playing():
@@ -24654,10 +24678,10 @@ func _update_pedestrians(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		var local := world_to_car * next
 		var blocked := car_visible and absf(local.x) < player_half_size.x+.4 and local.z > -front_reach-.4 and local.z < rear_reach+.4
 		# Clear the driveway if a vehicle and the resident are waiting on each other.
-		var at_workshop := bool(item.get("workshop_driveway", false)) and minf(absf(person.position.x-STATION_DROP.x),absf(person.position.x-STATION_WASH.x)) < 3.5
+		var at_workshop := bool(item.get("workshop_driveway", false)) and minf(absf(person.position.x-STATION_DROP.x),absf(person.position.x-STATION_PUMP_ENTRY)) < 3.5
 		var at_ladder_exit := ladder_at_exit and absf(person.position.x - STATION_LADDER_BAY.x) < 3.5 \
 			and absf(person.position.z - 6.4) < .35
-		if blocked and (at_workshop or at_ladder_exit):
+		if blocked and (at_workshop or at_ladder_exit or (absf(person.position.x-WashHall.SITE.x)<3.5 and absf(absf(person.position.z-WashHall.SITE.z)-17.8)<1.0)):
 			item.direction = signf(person.position.x - ambulance.position.x)
 			if is_zero_approx(item.direction):
 				item.direction = -direction
@@ -28507,6 +28531,7 @@ func _fit_ambulance_work_lights(model: Node3D) -> void:
 		housing.add_child(beam)
 
 func _load_vehicle_model() -> void:
+	if wash_hall.mist.visible: _stop_wash()
 	if dumper_vehicle != null:
 		dumper_vehicle.detach_driver()
 		dumper_vehicle = null
@@ -29078,7 +29103,9 @@ func _load_vehicle_model() -> void:
 		preload("res://scripts/pumper_body_length.gd").fit(vehicle_model)
 	player_half_size = _vehicle_half_size(ambulance, vehicle_model)
 	driven_turn_signals = TurnIndicators.new()
-	driven_turn_signals.fit(ambulance, vehicle_model, _model_bounds(ambulance, vehicle_model))
+	var assembled_bounds := _model_bounds(ambulance,vehicle_model)
+	wash_hall.fit_vehicle(assembled_bounds)
+	driven_turn_signals.fit(ambulance,vehicle_model,assembled_bounds)
 	if vehicle_index == BUS:
 		bus_departure_lamps = driven_turn_signals.left
 		var display := dash_speed.get_parent() as Node3D
@@ -30003,6 +30030,10 @@ func _update_route_arrows() -> void:
 	var police_destination := free_drive and target == POLICE_BOAT_MAP_STOP
 	var launch_destination := free_drive and target == LAUNCH_MAP_STOP
 	var villa_destination := free_drive and target == suburban_villas.MAP_STOP
+	var wash_destination := free_drive and target == WashHall.SITE
+	if wash_destination:
+		var wash_stop := 0.0 if walker.visible or not wash_hall.too_large else minf(16.0,8.0+front_reach)
+		arrived = absf(origin.x-target.x)<1.75 and absf(absf(origin.z-target.z)-wash_stop)<(3.7 if wash_stop==0 else 1.5)
 	var brick_paint_destination := free_drive and target == BRICK_PAINT_BAY
 	if brick_paint_destination:
 		arrived = absf(origin.x - target.x) < 1.65 and absf(origin.z - target.z) < 2.0
@@ -30131,6 +30162,9 @@ func _update_route_arrows() -> void:
 			points = PackedVector2Array([start, goal])
 			var heading := Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z)
 			reverse_guide = heading.dot(start.direction_to(goal)) < -.15
+	elif wash_destination:
+		var heading := Vector2.ZERO if walker.visible else Vector2(-ambulance.basis.z.x,-ambulance.basis.z.z).normalized()
+		points = wash_hall.route(self,start,heading,true)
 	elif brick_paint_destination:
 		var heading := Vector2.ZERO if walker.visible else Vector2(-ambulance.basis.z.x, -ambulance.basis.z.z).normalized()
 		points = _brick_paint_route(start, heading, true)
@@ -30311,7 +30345,7 @@ func _update_route_arrows() -> void:
 		points = _remaining_route(start,departure)
 	elif vehicle_index == RECOVERY and not free_drive and not walker.visible and recovery_leg % 2 == 1 \
 			and Rect2(-149.4, 6.0, 6.0, 22.0).has_point(start) and ambulance.basis.z.z > .65:
-		# Keep the loaded flatbed between the wash column and the roadside posts.
+		# Keep the loaded flatbed clear of the pump apron and roadside posts.
 		navigator.remaining_lane.clear()
 		points = PackedVector2Array([start, Vector2(-146.07, maxf(5.3, start.y - 6.0)),
 			Vector2(-146.07, 5.3), Vector2(-144.4, 3.2), Vector2(-141.6, 2.35),
@@ -30370,7 +30404,7 @@ func _update_route_arrows() -> void:
 			turn_preview.text = next_turn
 			turn_preview.show()
 	var limousine_arrival := vehicle_index == MAYBAR and not free_drive and not walker.visible
-	var close_guide := container_bay_approach or _electric_charge_active() or _porsje_trial_active() or limousine_arrival or hooklift_yard_route or mixer_loading_lane or mixer_delivery_lane or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
+	var close_guide := container_bay_approach or _electric_charge_active() or _porsje_trial_active() or limousine_arrival or hooklift_yard_route or mixer_loading_lane or mixer_delivery_lane or timber_delivery or close_to_tipper_pickup or pump_leaving_bay or pump_reversing_into_pad or villa_destination or wash_destination or brick_paint_destination or (walker.visible and (grill_destination or bench_destination or is_shop_destination or fountain_destination or launch_destination or police_destination))
 	var gap := minf(3.5, start.distance_to(goal) * .5) if close_guide else 3.5
 	if (pump_leaving_bay or pump_eastbound) and points.size() > 1:
 		gap = minf(gap, start.distance_to(points[-1]) * .5)
@@ -31903,6 +31937,13 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		anchor_height = roof_height + 1.0
 		look_ahead = 2.0
 
+	var wash_offset := ambulance.global_position-WashHall.SITE
+	if absf(wash_offset.x)<4.0 and absf(wash_offset.z)<18.0:
+		var inside := (1.0-smoothstep(2.0,4.0,absf(wash_offset.x)))*(1.0-smoothstep(12.0,18.0,absf(wash_offset.z)))
+		garage_view = maxf(garage_view,inside)
+		chase_height = lerpf(chase_height,3.54,inside)
+		chase_distance = lerpf(chase_distance,rear_reach+3.15,inside)
+		look_ahead = lerpf(look_ahead,1.42,inside)
 	# Keep the apron in view as the ambulance backs toward the street.
 	if vehicle_index == 0:
 		var intake_offset := ambulance.global_position - HOSPITAL_INTAKE_STOP
@@ -32994,7 +33035,7 @@ func _build_town_map() -> void:
 	var counter := shops.grill_counter()
 	chart.water_bounds = CANAL_BOUNDS
 	chart.water_extension = SOUTH_BASIN
-	chart.configure(navigator,PackedVector3Array([TARGETS[0],TARGETS[1],TARGETS[2],SCHOOL_CURB,STATION_DROP,counter,FLOUR_CURB,BOULE_BENCH_APPROACH,shops.pizzeria_entrance(),shops.storefront_entrance("Sweet shop"),shops.storefront_entrance("Momo & Bori"),FOUNTAIN_APPROACH,LAUNCH_MAP_STOP,shops.storefront_entrance("Toy Harbour"),suburban_villas.MAP_STOP,dax.MAP_STOP,AviationMuseum.MAP_STOP,TIPPER_PICKUP,ConstructionSite.MAP_STOP,Warehouse.MAP_STOP,PavingSite.SPAWN,ConcretePlant.SPAWN,MonsterCourse.MAP_STOP,GLASGARDEN_MAP_STOP,POLICE_BOAT_MAP_STOP,HarvestLandmark.MAP_STOP,SpaceMuseum.MAP_STOP,PAINT_MAP_STOP,ShoppingCenter.MAP_STOP,BRICK_PAINT_BAY]),MAP_NAMES)
+	chart.configure(navigator,PackedVector3Array([TARGETS[0],TARGETS[1],TARGETS[2],SCHOOL_CURB,STATION_DROP,counter,FLOUR_CURB,BOULE_BENCH_APPROACH,shops.pizzeria_entrance(),shops.storefront_entrance("Sweet shop"),shops.storefront_entrance("Momo & Bori"),FOUNTAIN_APPROACH,LAUNCH_MAP_STOP,shops.storefront_entrance("Toy Harbour"),suburban_villas.MAP_STOP,dax.MAP_STOP,AviationMuseum.MAP_STOP,TIPPER_PICKUP,ConstructionSite.MAP_STOP,Warehouse.MAP_STOP,PavingSite.SPAWN,ConcretePlant.SPAWN,MonsterCourse.MAP_STOP,GLASGARDEN_MAP_STOP,POLICE_BOAT_MAP_STOP,HarvestLandmark.MAP_STOP,SpaceMuseum.MAP_STOP,PAINT_MAP_STOP,ShoppingCenter.MAP_STOP,BRICK_PAINT_BAY,WashHall.SITE]),MAP_NAMES)
 	for step in range(65):
 		var point := monster_course.to_global(monster_course.pose(MonsterCourse.LAP*step/64.0).origin)
 		chart.race_course.append(Vector2(point.x,point.z))
@@ -33101,6 +33142,8 @@ func _build_town_map() -> void:
 				origin = chart.route_preview[-1]
 			if vehicle_index == TIPPER and not walker.visible and target.is_equal_approx(Vector2(TIPPER_PICKUP.x, TIPPER_PICKUP.z)):
 				chart.route_preview = _tipper_pickup_path(origin, heading)
+			elif map_goal == WashHall.SITE:
+				chart.route_preview = wash_hall.route(self,origin,heading)
 			elif map_goal == BRICK_PAINT_BAY:
 				chart.route_preview = _brick_paint_route(origin, heading)
 			elif _is_villa_driveway_approach(origin, target):
@@ -34267,6 +34310,7 @@ func _walking_aid_bounds(entry: Dictionary) -> AABB:
 func _road_obstacles(parked_bounds: Array[AABB], exclude: Node3D = null, area := Rect2(),
 		rail_bodies: Array[AABB] = []) -> Array[AABB]:
 	var obstacles: Array[AABB] = []
+	if wash_hall.too_large: obstacles.append(WashHall.ENVELOPE)
 	if area.has_area():
 		for index: int in _obstacle_slots_in_area(area, walking_building_grid,
 				building_bounds.size(), walking_building_count):
@@ -35292,6 +35336,11 @@ func _resume_road_checkpoint() -> void:
 	# A resumed drive starts without emergency alerts; civilian engine preferences persist.
 	lights_on = false
 	parked_light_settings[vehicle_index] = false
+	if road_checkpoint.has("vehicle_dirt_v1"):
+		var soil: float = road_checkpoint.vehicle_dirt_v1
+		vehicle_dirt[vehicle_index] = soil
+		mud_finish.set_shader_parameter("dirt",soil)
+		_show_mud(soil > 0)
 	var saved_sound: Variant = road_checkpoint.get("vehicle_sound")
 	if _siren_path(vehicle_index).is_empty():
 		if saved_sound is bool:
@@ -35420,6 +35469,7 @@ func _resume_road_checkpoint() -> void:
 			if not practice_active and not boating and tram_mode == 0 and not operating_excavator:
 				var parked_bounds := _visible_parked_bounds()
 				var obstacles: Array[AABB] = building_bounds + roadside_solids + restored_supports + parked_bounds
+				if wash_hall.too_large: obstacles.append(WashHall.ENVELOPE)
 				var blocked := obstacles.any(func(obstacle: AABB) -> bool:
 					return obstacle.has_volume() and _checkpoint_obstacle_overlap_depth(obstacle, extent, ambulance.basis) > .02)
 				if not blocked and not road_checkpoint.has("walk_position"):
@@ -36186,6 +36236,9 @@ func _valid_checkpoint(saved: Variant) -> bool:
 			"mission": TYPE_INT, "recovery": TYPE_INT, "taxi": TYPE_INT, "bus": TYPE_INT,
 			"progress": TYPE_DICTIONARY, "free_drive": TYPE_BOOL}):
 		return false
+	if saved.has("vehicle_dirt_v1"):
+		var dirt: Variant = saved.vehicle_dirt_v1
+		if not dirt is float or not is_finite(dirt) or dirt < 0 or dirt > 1: return false
 	if saved.has("wheelchair") and not Wheelchair.valid_state(saved.wheelchair, CHAIR_ROUTE):
 		return false
 	if saved.vehicle < 0 or saved.vehicle >= VEHICLE_NAMES_ALL.size() or saved.mission < 0 or saved.mission > TARGETS.size():
@@ -38859,6 +38912,9 @@ func _refresh_status() -> void:
 		status_text = tr(CRASH_TOW_CALL)
 	elif message == BACK_UP_FOR_TRAFFIC and message_timer > 0.0 and not paused and not walker.visible:
 		status_text = tr(BACK_UP_FOR_TRAFFIC)
+	elif wash_hall.too_large and mode == "playing" and not paused and not walker.visible \
+			and ambulance.visible and (map_goal == WashHall.SITE or wash_hall.near_gate(ambulance.position)):
+		status_text = tr(WashHall.TOO_LARGE)
 	if status_label.text != status_text:
 		status_label.text = status_text
 	status_label.visible = mode == "playing" and not status_text.is_empty()
@@ -38867,6 +38923,7 @@ func _refresh_status() -> void:
 func _make_driving_surface(label: String, size: Vector3, pos: Vector3, color: Color, collision := false, parent: Node3D = self) -> MeshInstance3D:
 	var surface := _make_box(label, size, pos, color, collision, parent)
 	if label == "Station driveway": surface.add_to_group("station_driveways")
+	if label == "Wash crossing": surface.add_to_group("wash_crossings")
 	if label in ["Trottoar vid kajhusen", "Granitkant", "Strandpromenad"]:
 		surface.add_to_group("public_quay_pavement")
 	if label in ["West sidewalk", "West side street pavement", "West avenue", "Tram avenue", "Tram cross street",

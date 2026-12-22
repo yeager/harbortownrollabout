@@ -1709,6 +1709,12 @@ msgstr "Port de plaisance"
 msgid "School"
 msgstr "École"
 
+msgid "Too big for the car wash. Try a smaller car!"
+msgstr "Trop grand pour le lavage. Essaie une plus petite voiture !"
+
+msgid "Car wash"
+msgstr "Lavage auto"
+
 msgid "Petrol station"
 msgstr "Station-service"
 

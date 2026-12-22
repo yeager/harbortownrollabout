@@ -120,7 +120,7 @@ func check_geometry(game) -> void:
 		station_driveways.append(rect)
 		asphalt.erase(rect)
 	if station_driveways.size() != 3:
-		fail("Expected wash, unloading and north-exit station crossings")
+		fail("Expected pump, unloading and north-exit station crossings")
 		return
 	for driveway in station_driveways:
 		var low := Vector2(driveway.get_center().x,driveway.position.y)
@@ -135,6 +135,26 @@ func check_geometry(game) -> void:
 				if absf(game._surface_height(point.x,point.y+offset))>.04:
 					fail("Raised paving or a height gap at station crossing " + str(point))
 					return
+	# The private wash lane crosses one sidewalk at each end. It is not a public shortcut.
+	var deck := game.get_node("Wash apron") as MeshInstance3D
+	var deck_bounds := deck.global_transform * deck.get_aabb()
+	var wash_lot := Rect2(deck_bounds.position.x,deck_bounds.position.z,deck_bounds.size.x,deck_bounds.size.z)
+	asphalt.erase(wash_lot)
+	var ends := {}
+	for crossing: MeshInstance3D in get_nodes_in_group("wash_crossings"):
+		var bounds := crossing.global_transform * crossing.get_aabb()
+		var rect := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+		asphalt.erase(rect)
+		var side := signf(rect.get_center().y-wash_lot.get_center().y)
+		var outer := rect.get_center()+Vector2.DOWN*side*1.4
+		var inner := rect.get_center()-Vector2.DOWN*side*1.4
+		if not wash_lot.grow(.001).has_point(inner) or not asphalt.any(func(section: Rect2): return section.grow(.001).has_point(outer)):
+			fail("Disconnected wash crossing at "+str(outer))
+			return
+		ends[side] = true
+	if not ends.has(-1.0) or not ends.has(1.0):
+		fail("The wash needs two independent street connections")
+		return
 	# Parking bays leave the street graph but must still join the carriageway.
 	var bay_mesh := game.get_node("Motorboat parking bay") as MeshInstance3D
 	var bay_bounds := bay_mesh.transform * bay_mesh.get_aabb()
