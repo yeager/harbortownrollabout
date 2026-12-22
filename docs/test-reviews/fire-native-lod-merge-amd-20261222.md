@@ -40,3 +40,13 @@ The complete endpoint pair differs in 9,216 pixels. Some differences are in the 
 Reject before warm A/B/B/A timing because graphical parity failed. No product change, verified FPS benefit or Windows performance result follows.
 
 Local evidence: `/tmp/ht-lod-inventory.gd`, `/tmp/ht-lod-groups.gd`, `/tmp/ht-lod-merge.gd`, `/tmp/fire-native-lod.log`, `/tmp/fire-native-lod-control.log`, `/tmp/fire-native-lod.png`, `/tmp/fire-native-lod-control.png`, `/tmp/fire-native-lod-diff.png`. Candidate fixture: `/home/yeager/.cache/fire-spatial/candidate/tools/station_frame_times.gd`.
+
+## Base-LOD isolation follow-up
+
+Diagnostic on the same isolated `7c665462` game and pinned Godot NG build2 described in `/tmp/fire-native-lod-review-20261222.md`. Restored the pre-shadow/material-modification fixtures, then assigned `lod_bias = 1000000.0` to all fire-model MeshInstance3D descendants in both control and candidate during the follow-camera loop. This forces the highest-detail geometry. Source material and shadow settings were retained. No active repository files changed.
+
+Both 30-frame graphical runs used explicit `--render-thread safe`, X11/OpenGL Compatibility, 960×600, dry night, Performance settings, `--fire-follow --no-radio`. Candidate additionally used `--batch-traffic`. Fresh profiles: `/tmp/ht-lod-base-{control,candidate}/{data,config,cache}`. Images/logs: `/tmp/fire-lod-base-{control,candidate}.{png,log}`; amplified difference: `/tmp/fire-lod-base-diff.png`.
+
+Both exited0 without logged errors and had 0/30 unfocused frames. Player, fire and traffic trajectory checksums matched the earlier diagnostic. Control median draws10,782; candidate10,478. Both had exactly1,668,005 median primitives. Despite identical primitive totals, the images differ in6,497 pixels, bounding box x363–652/y228–398, max channel delta203.
+
+This excludes differing ordinary LOD selection as a complete explanation of the visual mismatch. Equal primitive totals do not prove equal vertex data, normals, UVs, per-instance material coordinates, lighting or culling. The candidate remains rejected for graphical parity; no timing or FPS claim follows.
