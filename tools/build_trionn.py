@@ -228,16 +228,47 @@ for side in (-1, 1):
                  .17 if side < 0 else -1.02, 2.71, .31, red)
     side_marking("Combine side designation", "TRIONN 530", side, 1.573,
                  2.63 if side < 0 else 1.03, 2.23, .265, v.DARK)
-# A low guard around the open grain tank reads clearly from the cab and rear.
-guard = v.material("Grain tank guard steel",(.19,.22,.20),.38,.50)
-for side in (-1, 1):
-    for y in (-.70, .42, 1.54):
-        box("Grain tank guard post",(side*1.41,y,3.94),(.044,.044,.46),guard,0)
-    box("Grain tank guard side rail",(side*1.41,.42,4.16),(.049,2.33,.047),guard,0)
-for y in (-.70, 1.54):
-    for x in (-1.25, 0, 1.25):
-        box("Grain tank guard cross post",(x,y,3.94),(.044,.044,.46),guard,0)
-    box("Grain tank guard cross rail",(0,y,4.16),(2.84,.049,.047),guard,0)
+def hopper_wings():
+    """Fold the side extensions up above the lower end sheets and corner gussets."""
+    from build_camping_models import unwrap_body
+
+    steel = v.material("Grain tank guard steel",(.19,.22,.20),.38,.50)
+    # Follow the octagonal lip counterclockwise, with a higher crest aft.
+    foot = [(1.19,-.963,3.55),(1.423,-.766,3.55),
+            (1.423,1.67,3.55),(1.19,1.857,3.55)]
+    crest = [(1.25,-.967,3.806),(1.7122,-.608,4.032),
+             (1.8031,1.534,4.1835),(1.276,2.035,3.814)]
+    def perimeter(points):
+        return [Vector(p) for p in points + [(-x,y,z) for x,y,z in reversed(points)]]
+
+    bottom, top = perimeter(foot), perimeter(crest)
+    vertices = []
+    for fraction, inset in ((0,0),(.93,0),(.95,-.014),(1,-.014),(1,.042),(0,.042)):
+        for start, end in zip(bottom, top):
+            point = start.lerp(end, fraction)
+            point.x -= math.copysign(1,point.x)*inset
+            point.y -= math.copysign(1,point.y)*inset
+            vertices.append(point)
+    faces = []
+    for ring in range(6):
+        for i in range(8):
+            j = (i+1)%8
+            a, b = 8*ring, 8*((ring+1)%6)
+            faces.append((a+i,a+j,b+j,b+i))
+    mesh = bpy.data.meshes.new("Open grain tank sheets")
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    mesh.materials.append(ivory)
+    mesh.materials.append(steel)
+    for face in mesh.polygons:
+        face.material_index = int(face.index%2 == 0 or face.index//8 == 4)
+    wings = bpy.data.objects.new("Grain tank guard assembly",mesh)
+    bpy.context.collection.objects.link(wings)
+    wings.parent = root
+    unwrap_body(wings)
+
+
+hopper_wings()
 operator_cab()
 for side in (-1,1):
     box("Cab mirror arm",(side*1.19,-2.37,3.33),(.31,.045,.045),v.DARK,.012)
@@ -444,7 +475,7 @@ for part in tuple(bpy.data.objects):
         part.matrix_parent_inverse = Matrix.Identity(4)
         part.location = world_position - auger_pivot.location
 # Keep new details in a few shared mesh objects to limit draw overhead.
-for prefix, group_name in (("Cab LED work lamp", "Cab LED work lamps"), ("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors"), ("Grain tank guard", "Grain tank guard assembly")):
+for prefix, group_name in (("Cab LED work lamp", "Cab LED work lamps"), ("Side service door", "Service door seams"), ("Service latch", "Service latches"), ("Side cooling slot", "Service vent bank"), ("Chassis", "Chassis"), ("Cab extinguisher", "Cab extinguisher fittings"), ("Rear service door", "Rear service door assembly"), ("Rear straw", "Rear straw chopper assembly"), ("Rear chopper", "Rear chopper reflectors")):
     objects = [obj for obj in bpy.data.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
     if len(objects) > 1:
         bpy.ops.object.select_all(action="DESELECT")
