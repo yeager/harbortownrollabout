@@ -249,19 +249,80 @@ def hopper_wings():
             point.x -= math.copysign(1,point.x)*inset
             point.y -= math.copysign(1,point.y)*inset
             vertices.append(point)
-    faces = []
+    faces, finishes = [], []
+
+    def face(indices, dark=False):
+        faces.append(indices)
+        finishes.append(int(dark))
+
+    def band(start, end, count, dark=False):
+        for k in range(count):
+            n = (k+1)%count
+            face((start+k,start+n,end+n,end+k),dark)
+
+    def pressed_panel(corners, side):
+        # Recess the frame around each stamping, retaining the shared perimeter.
+        a,b,c,d = [vertices[k] for k in corners]
+        previous = corners
+        for margin, depth in ((.018,0),(.052,.031)):
+            current = []
+            for u,h in ((margin,margin*1.6),(1-margin,margin*1.6),
+                        (1-margin,1-margin*1.6),(margin,1-margin*1.6)):
+                point = a.lerp(b,u).lerp(d.lerp(c,u),h)
+                point.x += side*depth
+                current.append(len(vertices))
+                vertices.append(point)
+            for k in range(4):
+                n = (k+1)%4
+                face((previous[k],previous[n],current[n],current[k]))
+            previous = current
+        face(current)
+
     for ring in range(6):
         for i in range(8):
             j = (i+1)%8
             a, b = 8*ring, 8*((ring+1)%6)
-            faces.append((a+i,a+j,b+j,b+i))
+            face((a+i,a+j,b+j,b+i),i%2 == 0 or ring == 4)
+
+    # Divide each side sheet across its full thickness for continuous edges.
+    for i,side in ((1,1),(5,-1)):
+        middle = len(vertices)
+        for ring in range(6):
+            k = 8*ring+i
+            vertices.append(vertices[k].lerp(vertices[k+1],.5))
+        for ring in range(6):
+            index = 8*ring+i
+            a,b,c,d = faces[index]
+            m,n = middle+ring,middle+(ring+1)%6
+            if ring == 0:
+                # Replace the original quad with two framed pressings.
+                faces[index] = None
+                pressed_panel((a,m,n,d),side)
+                pressed_panel((m,b,c,n),side)
+            else:
+                faces[index] = (a,m,n,d)
+                face((m,b,c,n),ring == 4)
+        # Horizontal steel hinge knuckles along the foot of the open wing.
+        for center in (-.43,1.33):
+            start = len(vertices)
+            for y in (center-.135,center+.135):
+                for k in range(8):
+                    angle = math.tau*k/8
+                    vertices.append((side*1.449+.046*math.cos(angle),y,
+                                     3.594-.046*math.sin(angle)))
+            band(start,start+8,8,True)
+            face(tuple(reversed(range(start,start+8))),True)
+            face(tuple(range(start+8,start+16)),True)
+
+    for index in (5,1):
+        del faces[index], finishes[index]
     mesh = bpy.data.meshes.new("Open grain tank sheets")
     mesh.from_pydata(vertices,[],faces)
     mesh.update()
     mesh.materials.append(ivory)
     mesh.materials.append(steel)
     for face in mesh.polygons:
-        face.material_index = int(face.index%2 == 0 or face.index//8 == 4)
+        face.material_index = finishes[face.index]
     wings = bpy.data.objects.new("Grain tank guard assembly",mesh)
     bpy.context.collection.objects.link(wings)
     wings.parent = root
