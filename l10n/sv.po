@@ -3423,3 +3423,96 @@ msgstr "Lagertruck"
 #: scripts/main.gd
 msgid "Start work"
 msgstr "Börja arbeta"
+
+msgid "Steering wheel and pedals"
+msgstr "Ratt och pedaler"
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr "Endast vägfordon. Andra aktiviteter använder sina vanliga kontroller."
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr "Använd mus eller tangentbord vid inställning. Välj enhet och axel och registrera sedan lägena."
+
+msgid "Use steering wheel and pedals"
+msgstr "Använd ratt och pedaler"
+
+msgid "Combined pedals (one shared axis)"
+msgstr "Kombinerade pedaler (en gemensam axel)"
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr "För kombinerade pedaler väljer du samma enhet och axel för båda. Släpp båda och registrera sedan varje pedal helt nedtryckt."
+
+msgid "Steering wheel"
+msgstr "Ratt"
+
+msgid "Accelerator pedal"
+msgstr "Gaspedal"
+
+msgid "Brake pedal"
+msgstr "Bromspedal"
+
+msgid "Capture centre"
+msgstr "Registrera mittläge"
+
+msgid "Capture full left"
+msgstr "Registrera fullt vänster"
+
+msgid "Capture full right"
+msgstr "Registrera fullt höger"
+
+msgid "Capture released"
+msgstr "Registrera uppsläppt"
+
+msgid "Capture fully pressed"
+msgstr "Registrera helt nedtryckt"
+
+msgid "Axis dead zone"
+msgstr "Axelns dödzon"
+
+msgid "Select a device"
+msgstr "Välj en enhet"
+
+#, c-format
+msgid "Axis %d"
+msgstr "Axel %d"
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr "Råvärde %.2f · vila %.2f · ändläge %.2f · dödzon %d%%"
+
+msgid "Wheel controls are off."
+msgstr "Rattstyrningen är avstängd."
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr "Slutför kalibreringen. Ratten behöver mittläge och båda ändlägena; pedalerna behöver uppsläppt och nedtryckt läge."
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr "Den kalibrerade enheten saknas eller kan inte identifieras entydigt. Anslut den igen eller välj en annan."
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr "Centrera ratten och släpp båda pedalerna för att börja."
+
+msgid "Wheel controls ready."
+msgstr "Rattstyrningen är redo."
+
+msgid "Could not save wheel calibration."
+msgstr "Kunde inte spara rattkalibreringen."
+
+msgid "Forget wheel and pedal setup"
+msgstr "Glöm inställningar för ratt och pedaler"
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr "DLSS-kvalitet"
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr "Kvalitet"
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr "Ultraprestanda"
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr "DLAA"

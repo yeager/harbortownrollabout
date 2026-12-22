@@ -3510,3 +3510,96 @@ msgstr "Lagergabelstapler"
 #: scripts/main.gd
 msgid "Start work"
 msgstr "Arbeit beginnen"
+
+msgid "Steering wheel and pedals"
+msgstr "Lenkrad und Pedale"
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr "Nur Straßenfahrzeuge. Andere Aktivitäten verwenden ihre gewohnte Steuerung."
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr "Zur Einrichtung Maus oder Tastatur verwenden. Gerät und Achse wählen und dann die Positionen erfassen."
+
+msgid "Use steering wheel and pedals"
+msgstr "Lenkrad und Pedale verwenden"
+
+msgid "Combined pedals (one shared axis)"
+msgstr "Kombinierte Pedale (eine gemeinsame Achse)"
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr "Für kombinierte Pedale dasselbe Gerät und dieselbe Achse wählen. Beide loslassen, dann jedes Pedal ganz durchdrücken und erfassen."
+
+msgid "Steering wheel"
+msgstr "Lenkrad"
+
+msgid "Accelerator pedal"
+msgstr "Gaspedal"
+
+msgid "Brake pedal"
+msgstr "Bremspedal"
+
+msgid "Capture centre"
+msgstr "Mittelstellung erfassen"
+
+msgid "Capture full left"
+msgstr "Ganz links erfassen"
+
+msgid "Capture full right"
+msgstr "Ganz rechts erfassen"
+
+msgid "Capture released"
+msgstr "Losgelassen erfassen"
+
+msgid "Capture fully pressed"
+msgstr "Ganz durchgedrückt erfassen"
+
+msgid "Axis dead zone"
+msgstr "Totzone der Achse"
+
+msgid "Select a device"
+msgstr "Gerät wählen"
+
+#, c-format
+msgid "Axis %d"
+msgstr "Achse %d"
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr "Rohwert %.2f · Ruhe %.2f · Ende %.2f · Totzone %d%%"
+
+msgid "Wheel controls are off."
+msgstr "Lenkradsteuerung ist aus."
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr "Kalibrierung abschließen. Lenkradmitte und beide Enden sowie losgelassene und gedrückte Pedalpositionen erfassen."
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr "Kalibriertes Gerät fehlt oder ist nicht eindeutig. Erneut verbinden oder ein anderes Gerät wählen."
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr "Lenkrad zentrieren und beide Pedale loslassen, um zu starten."
+
+msgid "Wheel controls ready."
+msgstr "Lenkradsteuerung ist bereit."
+
+msgid "Could not save wheel calibration."
+msgstr "Lenkradkalibrierung konnte nicht gespeichert werden."
+
+msgid "Forget wheel and pedal setup"
+msgstr "Lenkrad- und Pedaleinrichtung vergessen"
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr "DLSS-Qualität"
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr "Qualität"
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr "Ultra-Leistung"
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr "DLAA"

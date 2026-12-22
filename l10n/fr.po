@@ -3508,3 +3508,96 @@ msgstr "Chariot élévateur d’entrepôt"
 #: scripts/main.gd
 msgid "Start work"
 msgstr "Commencer le travail"
+
+msgid "Steering wheel and pedals"
+msgstr "Volant et pédales"
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr "Véhicules routiers uniquement. Les autres activités gardent leurs commandes habituelles."
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr "Utilisez la souris ou le clavier pour configurer. Choisissez chaque périphérique et axe, puis enregistrez ses positions."
+
+msgid "Use steering wheel and pedals"
+msgstr "Utiliser le volant et les pédales"
+
+msgid "Combined pedals (one shared axis)"
+msgstr "Pédales combinées (un axe commun)"
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr "Pour les pédales combinées, choisissez le même périphérique et axe pour les deux. Relâchez-les, puis enregistrez chaque pédale enfoncée à fond."
+
+msgid "Steering wheel"
+msgstr "Volant"
+
+msgid "Accelerator pedal"
+msgstr "Pédale d’accélérateur"
+
+msgid "Brake pedal"
+msgstr "Pédale de frein"
+
+msgid "Capture centre"
+msgstr "Enregistrer le centre"
+
+msgid "Capture full left"
+msgstr "Enregistrer à fond à gauche"
+
+msgid "Capture full right"
+msgstr "Enregistrer à fond à droite"
+
+msgid "Capture released"
+msgstr "Enregistrer relâchée"
+
+msgid "Capture fully pressed"
+msgstr "Enregistrer enfoncée à fond"
+
+msgid "Axis dead zone"
+msgstr "Zone morte de l’axe"
+
+msgid "Select a device"
+msgstr "Choisir un périphérique"
+
+#, c-format
+msgid "Axis %d"
+msgstr "Axe %d"
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr "Valeur %.2f · repos %.2f · fin %.2f · zone morte %d%%"
+
+msgid "Wheel controls are off."
+msgstr "Les commandes au volant sont désactivées."
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr "Terminez l’étalonnage : centre et extrémités du volant, positions relâchée et enfoncée des pédales."
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr "Le périphérique étalonné manque ou n’est pas identifiable. Rebranchez-le ou choisissez-en un autre."
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr "Centrez le volant et relâchez les deux pédales pour commencer."
+
+msgid "Wheel controls ready."
+msgstr "Les commandes au volant sont prêtes."
+
+msgid "Could not save wheel calibration."
+msgstr "Impossible d’enregistrer l’étalonnage du volant."
+
+msgid "Forget wheel and pedal setup"
+msgstr "Oublier la configuration du volant et des pédales"
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr "Qualité DLSS"
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr "Qualité"
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr "Ultra performance"
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr "DLAA"

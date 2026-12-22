@@ -158,7 +158,7 @@ func supports(key: String) -> bool:
 	match key:
 		"vrs": return vrs.can_choose(renderer)
 		"hdr_output", "hdr_reference_white", "hdr_peak": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
-		"adaptive_resolution": return not dlss_scaler
+		"adaptive_resolution", "render_scale": return not dlss_scaler
 		"ssao", "ssr", "ssil": return renderer == "forward_plus"
 		"post_aa": return renderer != "gl_compatibility"
 		"msaa": return not temporal_scaler
@@ -173,6 +173,7 @@ func choices(key: String) -> Array:
 	return choices
 
 func _base_render_scale() -> float:
+	if dlss_scaler: return constrain_render_scale(startup.render_scale)
 	var scale: int = values.get("render_scale", DEFAULT)
 	return constrain_render_scale(startup.render_scale if scale == DEFAULT else float(scale) / 100.0)
 

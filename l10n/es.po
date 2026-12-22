@@ -3500,3 +3500,96 @@ msgstr "Carretilla elevadora de almacén"
 #: scripts/main.gd
 msgid "Start work"
 msgstr "Empezar a trabajar"
+
+msgid "Steering wheel and pedals"
+msgstr "Volante y pedales"
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr "Solo vehículos de carretera. Las demás actividades mantienen sus controles habituales."
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr "Usa el ratón o el teclado para configurar. Elige cada dispositivo y eje y registra sus posiciones."
+
+msgid "Use steering wheel and pedals"
+msgstr "Usar volante y pedales"
+
+msgid "Combined pedals (one shared axis)"
+msgstr "Pedales combinados (un eje compartido)"
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr "Para pedales combinados, elige el mismo dispositivo y eje para ambos. Suéltalos y registra cada pedal pisado a fondo."
+
+msgid "Steering wheel"
+msgstr "Volante"
+
+msgid "Accelerator pedal"
+msgstr "Pedal del acelerador"
+
+msgid "Brake pedal"
+msgstr "Pedal del freno"
+
+msgid "Capture centre"
+msgstr "Registrar centro"
+
+msgid "Capture full left"
+msgstr "Registrar giro máximo a la izquierda"
+
+msgid "Capture full right"
+msgstr "Registrar giro máximo a la derecha"
+
+msgid "Capture released"
+msgstr "Registrar sin pisar"
+
+msgid "Capture fully pressed"
+msgstr "Registrar pisado a fondo"
+
+msgid "Axis dead zone"
+msgstr "Zona muerta del eje"
+
+msgid "Select a device"
+msgstr "Seleccionar dispositivo"
+
+#, c-format
+msgid "Axis %d"
+msgstr "Eje %d"
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr "Valor %.2f · reposo %.2f · extremo %.2f · zona muerta %d%%"
+
+msgid "Wheel controls are off."
+msgstr "El volante está desactivado."
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr "Completa la calibración. Registra el centro y ambos extremos del volante y las posiciones suelta y pisada de los pedales."
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr "El dispositivo calibrado falta o no es único. Conéctalo de nuevo o elige otro."
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr "Centra el volante y suelta ambos pedales para empezar."
+
+msgid "Wheel controls ready."
+msgstr "El volante está listo."
+
+msgid "Could not save wheel calibration."
+msgstr "No se pudo guardar la calibración del volante."
+
+msgid "Forget wheel and pedal setup"
+msgstr "Olvidar configuración de volante y pedales"
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr "Calidad de DLSS"
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr "Calidad"
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr "Rendimiento ultra"
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr "DLAA"

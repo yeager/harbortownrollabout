@@ -151,7 +151,7 @@ jobs:
             hospital_handoff hospital_helicopter world_name_signs aviation_museum construction_site freight_delivery mission_resume
             fire_engine_driver fire_engine_locker jumps player_position_callback
             vehicle_gallery_drive kiosk_and_shopper dax_drive_through pump_prices pump_prices_instanced bus_route taxi_dispatch recovery_route refuse_route ice_cream_route
-            theme_music vehicle_radio weather_transition mouse_steering gamepad_controls tablet_controls kick_scooter scooter_traffic_route scooter_emergency_yield
+            theme_music vehicle_radio weather_transition mouse_steering gamepad_controls wheel_controls wheel_driving wheel_settings tablet_controls kick_scooter scooter_traffic_route scooter_emergency_yield
             snow_slide bumper_contact low_speed_steering_release contact_yield_probe fleet_home_registry north_parking north_parking_restore fleet_rollback_home_probe fire_engine_bmw_contact asymmetric_vehicle_clearance asymmetric_shore_clearance road_damage_resume workshop_tyres tractor_grit
             cat_quest classic_moped delivery_receipt_layout excavator_resume excavator_gravel_job track_coupe_driving tipper_delivery tipper_delivery_touch
             crash_tow harvest_delivery harvest_delivery_touch harvest_resume harvest_profiles trionn_restore_lifecycle concrete_plant parcel_vehicle_missions runaway_duck idle_camera

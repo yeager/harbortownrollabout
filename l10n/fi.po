@@ -3489,3 +3489,96 @@ msgstr "Varastotrukki"
 #: scripts/main.gd
 msgid "Start work"
 msgstr "Aloita työ"
+
+msgid "Steering wheel and pedals"
+msgstr "Ratti ja polkimet"
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr "Vain tieajoneuvoille. Muissa toiminnoissa käytetään tavallisia ohjaimia."
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr "Käytä hiirtä tai näppäimistöä asetuksiin. Valitse laite ja akseli ja tallenna sitten asennot."
+
+msgid "Use steering wheel and pedals"
+msgstr "Käytä rattia ja polkimia"
+
+msgid "Combined pedals (one shared axis)"
+msgstr "Yhdistetyt polkimet (yhteinen akseli)"
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr "Valitse yhdistetyille polkimille sama laite ja akseli. Vapauta molemmat ja tallenna sitten kumpikin poljin pohjaan painettuna."
+
+msgid "Steering wheel"
+msgstr "Ratti"
+
+msgid "Accelerator pedal"
+msgstr "Kaasupoljin"
+
+msgid "Brake pedal"
+msgstr "Jarrupoljin"
+
+msgid "Capture centre"
+msgstr "Tallenna keskiasento"
+
+msgid "Capture full left"
+msgstr "Tallenna ääriasento vasemmalle"
+
+msgid "Capture full right"
+msgstr "Tallenna ääriasento oikealle"
+
+msgid "Capture released"
+msgstr "Tallenna vapautettuna"
+
+msgid "Capture fully pressed"
+msgstr "Tallenna pohjaan painettuna"
+
+msgid "Axis dead zone"
+msgstr "Akselin kuollut alue"
+
+msgid "Select a device"
+msgstr "Valitse laite"
+
+#, c-format
+msgid "Axis %d"
+msgstr "Akseli %d"
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr "Arvo %.2f · lepo %.2f · ääriasento %.2f · kuollut alue %d%%"
+
+msgid "Wheel controls are off."
+msgstr "Rattiohjaus on pois käytöstä."
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr "Viimeistele kalibrointi. Ratti tarvitsee keskiasennon ja ääriasennot, polkimet vapautetun ja painetun asennon."
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr "Kalibroitu laite puuttuu tai sitä ei voi yksilöidä. Liitä se uudelleen tai valitse toinen."
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr "Keskitä ratti ja vapauta molemmat polkimet aloittaaksesi."
+
+msgid "Wheel controls ready."
+msgstr "Rattiohjaus on valmis."
+
+msgid "Could not save wheel calibration."
+msgstr "Ratin kalibrointia ei voitu tallentaa."
+
+msgid "Forget wheel and pedal setup"
+msgstr "Unohda ratin ja polkimien asetukset"
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr "DLSS-laatu"
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr "Laatu"
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr "Ultrasuorituskyky"
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr "DLAA"

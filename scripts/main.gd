@@ -6,6 +6,9 @@ const RotorMotion := preload("res://scripts/rotor_motion.gd")
 const PerformanceCapture := preload("res://scripts/performance_capture.gd")
 const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 var performance_capture: PerformanceCapture
+const WheelControls := preload("res://scripts/wheel_controls.gd")
+var wheel_controls := WheelControls.new()
+var wheel_settings: VBoxContainer
 
 const TARGETS: Array[Vector3] = [Vector3(30, 0, 3), Vector3(0, 0, -25), Vector3(99.65, 0, -24)]
 const HOSPITAL_INTAKE_INSTRUCTION := "Drive into the hospital ambulance bay and stop to drop off the patient."
@@ -1836,6 +1839,9 @@ func _ready() -> void:
 		if not InputMap.action_has_event(action, binding):
 			InputMap.action_add_event(action, binding)
 	Input.joy_connection_changed.connect(_on_gamepad_connection_changed)
+	wheel_controls.load_settings()
+	wheel_controls.refresh_devices()
+	wheel_controls.changed.connect(_on_wheel_controls_changed)
 	L10n.load_catalogs()
 	greeting_voice.bus = &"Speech"
 	greeting_voice.volume_db = -4
@@ -2039,7 +2045,7 @@ func _apply_saved_dlss_setting() -> void:
 	if not _saved_dlss_selected(graphics):
 		return
 	var dlss = preload("res://scripts/graphics_dlss.gd")
-	var active: bool = dlss.apply(get_window(), dlss.runtime_available())
+	var active: bool = dlss.apply(get_window(), dlss.runtime_available(), dlss.quality_mode(graphics))
 	print("DLSS Super Resolution | active: ", active, " | renderer: ", RenderingServer.get_current_rendering_method(),
 		" | driver: ", RenderingServer.get_current_rendering_driver_name())
 
@@ -2701,7 +2707,12 @@ func _look_around(motion: Vector2) -> void:
 	orbit_angle -= motion.x*.007
 	orbit_height = clampf(orbit_height + motion.y * .022, CHASE_CAMERA_HEIGHT_MIN, CHASE_CAMERA_HEIGHT_MAX)
 
+func _on_wheel_controls_changed() -> void:
+	if wheel_controls.owns(active_gamepad): active_gamepad = -1
+
 func _on_gamepad_connection_changed(device: int, connected: bool) -> void:
+	if wheel_controls.refresh_devices() and mode == "playing" and not paused and not get_tree().paused:
+		_toggle_pause()
 	if connected or device != active_gamepad:
 		return
 	active_gamepad = -1
@@ -2711,6 +2722,10 @@ func _on_gamepad_connection_changed(device: int, connected: bool) -> void:
 		_toggle_pause()
 
 func _input(event: InputEvent) -> void:
+	if wheel_controls.feed(event):
+		if brake_held and not _brake_input_pressed(): brake_held = false
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch and event.pressed and not event.is_canceled() \
 			and tablet_controls and _world_controls_available() and tablet_controls.has_held_pedal() \
 			and pause_button.is_visible_in_tree() and pause_button.get_global_rect().has_point(event.position):
@@ -2820,7 +2835,7 @@ func _input(event: InputEvent) -> void:
 		if not (mouse_gas or mouse_brake or brake_pedal_held): mouse_steering = 0.0
 
 func _brake_input_pressed() -> bool:
-	return mouse_brake or brake_pedal_held or _gamepad_trigger(JOY_AXIS_TRIGGER_LEFT) > 0.0 or Input.is_action_pressed("ui_down") or _movement_pressed(KEY_S)
+	return wheel_controls.values.z > 0.0 or mouse_brake or brake_pedal_held or _gamepad_trigger(JOY_AXIS_TRIGGER_LEFT) > 0.0 or Input.is_action_pressed("ui_down") or _movement_pressed(KEY_S)
 
 func _release_mouse_pedals() -> void:
 	var released_brake := mouse_brake or brake_pedal_held
@@ -2953,6 +2968,7 @@ func _notification(what: int) -> void:
 		driving_controls.queue_redraw()
 	var tablet_suspended := what == NOTIFICATION_APPLICATION_PAUSED and tablet_controls != null
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or tablet_suspended:
+		wheel_controls.disarm()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_release_mouse_pedals()
 		if mode == "playing" and not paused and (tablet_suspended or not get_tree().paused):
@@ -3733,14 +3749,17 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if player_brake_lens: _set_rear_lights(player_brake_lens, true)
 			return
 		police_stop_left = 0.0
+	var wheel_input := wheel_controls.sample(_world_controls_available() and not wheel_controls.configuring and not walker.visible and ambulance.visible and not paint_menu.visible) if wheel_controls.enabled else Vector3.ZERO
 	var throttle := clampf(Input.get_axis("ui_down", "ui_up") + (_gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) - _gamepad_trigger(JOY_AXIS_TRIGGER_LEFT)), -1, 1)
 	var steer_input := clampf(Input.get_axis("ui_left", "ui_right") + _gamepad_steering(), -1, 1)
+	if absf(wheel_input.x) > absf(steer_input): steer_input = wheel_input.x
 	if is_zero_approx(steer_input): steer_input = mouse_steering
 	if _movement_pressed(KEY_W): throttle = 1.0
 	if _movement_pressed(KEY_S): throttle = -1.0
 	var pedals_available := _keyboard_pedals_available()
 	if not pedals_available:
 		throttle = 0.0
+	if throttle >= 0.0 and not _brake_input_pressed(): throttle = maxf(throttle, wheel_input.y)
 	if mouse_gas: throttle = 1.0
 	if mouse_brake or brake_pedal_held: throttle = -1.0
 	elif pedals_available and _brake_input_pressed():
@@ -3748,6 +3767,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		if _movement_pressed(KEY_S):
 			braking = 1.0
 		throttle = -braking
+	if wheel_input.z > 0.0: throttle = -maxf(wheel_input.z, maxf(0.0, -throttle))
 	if (vehicle_index == REFUSE and refuse_lift and refuse_lift.is_running()) or recovery_pull_elapsed > 0.0:
 		throttle = 0.0
 	if _movement_pressed(KEY_A): steer_input = -1.0
@@ -3816,7 +3836,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if throttle > 0.0 and (vehicle_index != QUATTRO or gentle_driving):
 		# Apply traction after the assist cap so gentle driving retains a tyre difference.
 		acceleration *= tyre_traction
-	var gas_pressed := mouse_gas or (pedals_available and (
+	var gas_pressed := wheel_input.y > 0.0 or mouse_gas or (pedals_available and (
 		_movement_pressed(KEY_W) or Input.is_action_pressed("ui_up") or _gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) > 0.0))
 	if throttle < 0.0 and (speed > .001 or (speed >= 0.0 and gas_pressed)):
 		brake_held = true
@@ -33477,7 +33497,14 @@ func _build_overlay() -> void:
 		pages.append(page)
 	var gamepad_tab := pages.size() - 1
 	var gamepad_first_control := _build_gamepad_settings(pages[gamepad_tab])
+	wheel_settings = preload("res://scripts/wheel_settings.gd").new()
+	pages[gamepad_tab].add_child(wheel_settings)
+	wheel_settings.setup(wheel_controls)
+	dialog.visibility_changed.connect(func(): wheel_controls.set_configuring(dialog.visible))
 	dialog.window_input.connect(func(event: InputEvent):
+		if wheel_controls.feed(event):
+			dialog.set_input_as_handled()
+			return
 		if not event is InputEventJoypadButton or not event.pressed:
 			return
 		match event.button_index:
@@ -33751,6 +33778,9 @@ func _build_overlay() -> void:
 	renderer_note.visible = renderer_choices.visible
 	pages[0].add_child(renderer_choices)
 	pages[0].add_child(renderer_note)
+	var dlss_quality_row := preload("res://scripts/graphics_dlss.gd").build_quality_settings(graphics, renderer_note)
+	dlss_quality_row.visible = supports_dlss and renderer_choices.visible
+	pages[0].add_child(dlss_quality_row)
 	var view_distance := CheckButton.new()
 	view_distance.name = "LongViewDistance"
 	view_distance.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -36003,6 +36033,7 @@ func _gamepad_trigger(axis: JoyAxis) -> float:
 	return inverse_lerp(gamepad_trigger_deadzone, 1.0, maxf(value, gamepad_trigger_deadzone))
 
 func _require_centered_sticks() -> void:
+	wheel_controls.disarm()
 	release_camera_stick = not _gamepad_look().is_zero_approx()
 	release_left_stick = not _gamepad_move().is_zero_approx()
 
@@ -36047,6 +36078,7 @@ func _sync_fountain_audio() -> void:
 
 func _toggle_pause() -> void:
 	if mode != "playing": return
+	wheel_controls.disarm()
 	paused = not paused
 	if paused:
 		_interrupt_frame_sampling()
@@ -36385,6 +36417,7 @@ func _graphics_option_caption(key: String, option: int, caption: String) -> Stri
 	return tr(caption)
 
 func _refresh_settings_language() -> void:
+	if is_instance_valid(wheel_settings): wheel_settings.refresh()
 	var settings := get_node_or_null("GameSettings") as AcceptDialog
 	if not settings:
 		return
@@ -36403,6 +36436,7 @@ func _refresh_settings_language() -> void:
 		if control.has_meta("settings_tooltip"):
 			control.tooltip_text = tr(control.get_meta("settings_tooltip"))
 			control.accessibility_description = control.tooltip_text
+	preload("res://scripts/graphics_dlss.gd").refresh_quality_settings(settings.find_child("DLSSQuality", true, false) as OptionButton)
 	var capture_button := settings.find_child("RecordPerformanceLog", true, false) as Button
 	if capture_button:
 		capture_button.text = tr("Record 30-second performance log")
@@ -36826,6 +36860,7 @@ func _flush_star_save() -> void:
 		push_warning("Kunde inte spara spelinställningarna: " + error_string(result))
 
 func _exit_tree() -> void:
+	wheel_controls.restore_actions()
 	_flush_star_save()
 
 func _save_preferences(source: String = "other") -> void:

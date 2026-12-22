@@ -10,6 +10,20 @@ func check() -> void:
 	assert(not DLSS.offer_choice(true, false, "NVIDIA"))
 	assert(not DLSS.offer_choice(true, true, "AMD"))
 	assert(DLSS.offer_choice(true, true, "NVIDIA Corporation"))
+	var defaults := ConfigFile.new()
+	assert(DLSS.quality_mode(defaults) == "quality")
+	for malformed in ["unknown", "", 42, null, ["performance"]]:
+		defaults.set_value("harbortown", "dlss_quality", malformed)
+		assert(DLSS.quality_mode(defaults) == "quality")
+	var expected_scales := [2.0 / 3.0, .58, .5, 1.0 / 3.0, 1.0]
+	for index in DLSS.QUALITY_MODES.size():
+		defaults.set_value("harbortown", "dlss_quality", DLSS.QUALITY_MODES[index])
+		assert(DLSS.quality_mode(defaults) == DLSS.QUALITY_MODES[index])
+		assert(is_equal_approx(DLSS.quality_scale(DLSS.quality_mode(defaults)), expected_scales[index]))
+		DLSS.request(defaults)
+		assert(DLSS.quality_mode(defaults) == DLSS.QUALITY_MODES[index])
+		assert(not DLSS.apply(root, false, DLSS.quality_mode(defaults)))
+		assert(is_equal_approx(root.scaling_3d_scale, 1.0))
 	var config := ConfigFile.new()
 	config.set_value("graphics", "view_range", 220)
 	config.set_value("other", "keep", "untouched")
@@ -33,12 +47,18 @@ func check() -> void:
 	assert(is_equal_approx(root.scaling_3d_scale, 1.0))
 	var quality := preload("res://scripts/graphics_quality.gd").new()
 	quality.capture(root, RenderingServer.get_current_rendering_method())
+	quality.values["render_scale"] = 75
+	quality.startup.render_scale = 1.0 / 3.0
 	quality.dlss_scaler = true
+	assert(not quality.supports("render_scale"))
+	assert(is_equal_approx(quality._base_render_scale(), 1.0 / 3.0))
 	quality.temporal_scaler = true
 	assert(not DLSS.recover_if_unavailable(root, quality, true))
 	assert(quality.dlss_scaler)
 	assert(DLSS.recover_if_unavailable(root, quality, false))
 	assert(not quality.dlss_scaler and not quality.temporal_scaler)
+	assert(quality.supports("render_scale"))
+	assert(is_equal_approx(root.scaling_3d_scale, .75))
 	assert(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR)
 	assert(loaded.get_value("harbortown", "upscaler") == "dlss")
 	if "--expect-ngx" in OS.get_cmdline_user_args():

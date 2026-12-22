@@ -131,6 +131,14 @@ In the excavator, hold the **left shoulder button** to control the arm. Move the
 
 On the motorboat, squeeze the triggers lightly to manoeuvre at low speed. On the tram, use the right trigger for gradual acceleration and the left trigger for gradual braking.
 
+## Steering wheels and pedals
+
+Open **Settings → Gamepad**, then scroll to **Steering wheel and pedals**. Assign each device and axis, capture the steering centre and both ends, and capture each pedal released and fully pressed. Adjust each dead zone as needed. Separate and inverted pedals are supported. Select **Combined pedals** only when accelerator and brake share one axis; that mode cannot represent both pedals pressed together.
+
+Enable the setup, centre the wheel and release both pedals before driving. Repeat this after pausing, returning focus or reconnecting. Brake to a stop, release, then press again to reverse. Keyboard and a separate gamepad remain available. Calibrated wheel devices stay excluded from ordinary gamepad actions even when wheel driving is switched off; **Forget wheel and pedal setup** restores their ordinary gamepad handling.
+
+This setup controls road vehicles. Use the existing keyboard, gamepad or touch controls for boats, trams and work-site machines. Calibration is saved per device identity; identical devices that cannot be distinguished must be disconnected or configured separately. Available axes depend on the operating system and device driver. Force feedback is not implemented.
+
 ## Tablet controls
 
 Tap **Pause**, then **Settings** to open the game's options. Close Settings and tap **Resume** to continue. On Android tablets, the system **Back** control closes an open map, settings dialog or in-game phone. It closes an open receipt or the receipt list before closing the phone. During play, it can also pause or resume the game. If you switch away from the app during a trip, the game saves your progress and stays paused when you return.
@@ -445,3 +453,7 @@ Porsje 917 finns bland bilarna. Den har ett eget kraftigt racingmotorljud och ka
 Development vehicle: choose **Foord Sandcat** under **Emergency vehicles** to drive the armored police vehicle. Its siren and blue lights start off; use the normal light, siren, camera and enter/leave controls.
 
 The work-vehicle gallery includes **Volva Flakväx 6×2**. Use its phone activity to take a container job, follow the arrows to a bay, stop and load or unload. **Volva Flakväx 460** keeps its own container jobs in the separate western yard. Interrupted work resumes from a settled pickup or loaded state.
+
+### NVIDIA DLSS
+
+On a supported NVIDIA RTX desktop, choose **Settings → Graphics → NVIDIA DLSS** and a **DLSS quality** mode, then restart. Quality, Balanced, Performance, Ultra Performance and DLAA are available. Hardware support is checked at runtime with automatic fallback. The SDK includes DLSS 4.5 models; actual activation and RTX performance still need hardware verification. Frame generation and DLSS 5 are not implemented.

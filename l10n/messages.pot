@@ -3422,3 +3422,96 @@ msgstr ""
 #: scripts/main.gd
 msgid "Start work"
 msgstr ""
+
+msgid "Steering wheel and pedals"
+msgstr ""
+
+msgid "Road vehicles only. Other activities still use their usual controls."
+msgstr ""
+
+msgid "Use the mouse or keyboard for setup. Choose each device and axis, then capture its positions."
+msgstr ""
+
+msgid "Use steering wheel and pedals"
+msgstr ""
+
+msgid "Combined pedals (one shared axis)"
+msgstr ""
+
+msgid "For combined pedals, choose the same device and axis for both pedals. Release both, then capture each pedal fully pressed."
+msgstr ""
+
+msgid "Steering wheel"
+msgstr ""
+
+msgid "Accelerator pedal"
+msgstr ""
+
+msgid "Brake pedal"
+msgstr ""
+
+msgid "Capture centre"
+msgstr ""
+
+msgid "Capture full left"
+msgstr ""
+
+msgid "Capture full right"
+msgstr ""
+
+msgid "Capture released"
+msgstr ""
+
+msgid "Capture fully pressed"
+msgstr ""
+
+msgid "Axis dead zone"
+msgstr ""
+
+msgid "Select a device"
+msgstr ""
+
+#, c-format
+msgid "Axis %d"
+msgstr ""
+
+#, c-format
+msgid "Raw %.2f · rest %.2f · end %.2f · dead zone %d%%"
+msgstr ""
+
+msgid "Wheel controls are off."
+msgstr ""
+
+msgid "Complete calibration. Steering needs centre and both ends; pedals need released and pressed positions."
+msgstr ""
+
+msgid "Calibrated device missing or ambiguous. Reconnect it or choose another device."
+msgstr ""
+
+msgid "Centre the wheel and release both pedals to start."
+msgstr ""
+
+msgid "Wheel controls ready."
+msgstr ""
+
+msgid "Could not save wheel calibration."
+msgstr ""
+
+msgid "Forget wheel and pedal setup"
+msgstr ""
+
+#: scripts/graphics_dlss.gd
+msgid "DLSS quality"
+msgstr ""
+
+#: scripts/graphics_dlss.gd
+msgid "Quality"
+msgstr ""
+
+#: scripts/graphics_dlss.gd
+msgid "Ultra Performance"
+msgstr ""
+
+#: scripts/graphics_dlss.gd
+msgid "DLAA"
+msgstr ""

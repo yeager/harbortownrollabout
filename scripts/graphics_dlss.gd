@@ -1,6 +1,56 @@
 extends RefCounted
 ## DLSS selection survives restarts; the NGX capability query decides activation.
 
+# These ratios map to the pinned NGX backend's quality thresholds.
+const QUALITY_MODES := ["quality", "balanced", "performance", "ultra_performance", "dlaa"]
+const QUALITY_CAPTIONS := ["Quality", "Balanced", "Performance", "Ultra Performance", "DLAA"]
+const QUALITY_SCALES := [2.0 / 3.0, .58, .5, 1.0 / 3.0, 1.0]
+
+static func quality_mode(config: ConfigFile) -> String:
+	var mode := str(config.get_value("harbortown", "dlss_quality", "quality"))
+	return mode if mode in QUALITY_MODES else "quality"
+
+static func quality_scale(mode: String) -> float:
+	var index := QUALITY_MODES.find(mode)
+	return QUALITY_SCALES[maxi(index, 0)]
+
+static func build_quality_settings(config: ConfigFile, note: Label) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "DLSSQualityRow"
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var label := Label.new()
+	label.text = "DLSS quality"
+	row.add_child(label)
+	var choice := OptionButton.new()
+	choice.name = "DLSSQuality"
+	choice.custom_minimum_size.x = 260
+	choice.set_meta("settings_accessibility_key", "DLSS quality")
+	choice.accessibility_name = choice.tr("DLSS quality")
+	row.add_child(choice)
+	for caption in QUALITY_CAPTIONS:
+		choice.add_item(choice.tr(caption))
+	choice.select(QUALITY_MODES.find(quality_mode(config)))
+	choice.item_selected.connect(func(index: int):
+		# Reload to retain changes made by other controls since the menu opened.
+		var pending := ConfigFile.new()
+		pending.load("user://graphics.cfg")
+		pending.set_value("harbortown", "dlss_quality", QUALITY_MODES[index])
+		note.text = "Renderer changes apply next time you start the game." \
+			if pending.save("user://graphics.cfg") == OK else "Could not save graphics settings."
+	)
+	return row
+
+static func refresh_quality_settings(choice: OptionButton) -> void:
+	if choice == null: return
+	var width := 0.0
+	var font := choice.get_theme_font("font")
+	var font_size := choice.get_theme_font_size("font_size")
+	for index in QUALITY_CAPTIONS.size():
+		var caption := choice.tr(QUALITY_CAPTIONS[index])
+		choice.set_item_text(index, caption)
+		width = maxf(width, font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	choice.custom_minimum_size.x = maxf(260.0, width + 76.0)
+
 static func engine_has_backend() -> bool:
 	if not ClassDB.class_has_integer_constant("Viewport", "SCALING_3D_MODE_DLSS"):
 		return false
@@ -33,11 +83,11 @@ static func request(config: ConfigFile) -> void:
 	config.set_value("rendering", "anti_aliasing/quality/msaa_3d", Viewport.MSAA_DISABLED)
 	config.set_value("rendering", "anti_aliasing/quality/use_taa", false)
 
-static func apply(window: Window, available: bool) -> bool:
+static func apply(window: Window, available: bool, mode := "quality") -> bool:
 	var active := available and ClassDB.class_has_integer_constant("Viewport", "SCALING_3D_MODE_DLSS")
 	window.set("scaling_3d_mode", ClassDB.class_get_integer_constant("Viewport", "SCALING_3D_MODE_DLSS")
 		if active else Viewport.SCALING_3D_MODE_BILINEAR)
-	window.scaling_3d_scale = 2.0 / 3.0 if active else 1.0
+	window.scaling_3d_scale = quality_scale(mode) if active else 1.0
 	if active:
 		window.msaa_3d = Viewport.MSAA_DISABLED
 		window.use_taa = false
