@@ -83,7 +83,7 @@ func build(game) -> bool:
 		return false
 	_add_body(fixed,Transform3D.IDENTITY)
 	for group: Node3D in dynamic:
-		var transform := owner_ferry.global_transform.affine_inverse()*group.global_transform
+		var transform := _boat_transform(group)
 		var body := _add_body(dynamic[group],transform)
 		moving.append({"node":group,"body":body,"transform":transform})
 	deck_heights.clear()
@@ -138,11 +138,23 @@ func _measure_avatar(walker: Node3D) -> void:
 	capsule.radius = RADIUS
 	capsule.height = maxf(RADIUS*2,body_height-TOE_CLEARANCE)
 
+func _boat_transform(node: Node3D) -> Transform3D:
+	# Compose local poses so wave motion cannot jitter stationary deck colliders.
+	var transform := node.transform
+	var parent := node.get_parent_node_3d()
+	while parent != null and parent != owner_ferry:
+		transform = parent.transform * transform
+		parent = parent.get_parent_node_3d()
+	if parent == owner_ferry:
+		return transform
+	# Preserve the previous behavior if a future attachment breaks inheritance.
+	return owner_ferry.global_transform.affine_inverse() * node.global_transform
+
 func _sync_geometry() -> bool:
 	var changed := false
 	for item in moving:
 		if not is_instance_valid(item.node): continue
-		var transform: Transform3D = owner_ferry.global_transform.affine_inverse()*item.node.global_transform
+		var transform: Transform3D = _boat_transform(item.node)
 		if not transform.is_equal_approx(item.transform):
 			PhysicsServer3D.body_set_state(item.body,PhysicsServer3D.BODY_STATE_TRANSFORM,transform)
 			item.transform = transform
