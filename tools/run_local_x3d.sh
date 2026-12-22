@@ -27,7 +27,29 @@ PY
 )"
 
 printf 'Running pinned Godot NG on L3 CPU set %s\n' "$cpu_set" >&2
-render_thread="${HARBORTOWN_RENDER_THREAD:-safe}"
+# Use the measured mode only for the GL/X11 launch path. Explicit renderer
+# overrides retain the Safe project default unless a thread mode is requested.
+renderer=gl_compatibility
+rendering_driver=opengl3
+display=x11
+arguments=("$@")
+for ((index=0; index<${#arguments[@]}; index++)); do
+  case "${arguments[index]}" in
+    --) break ;;
+    --rendering-method) renderer="${arguments[index+1]:-}" ;;
+    --rendering-driver) rendering_driver="${arguments[index+1]:-}" ;;
+    --display-driver) display="${arguments[index+1]:-}" ;;
+    --headless) display=headless ;;
+    --rendering-method=*) renderer="${arguments[index]#*=}" ;;
+    --rendering-driver=*) rendering_driver="${arguments[index]#*=}" ;;
+    --display-driver=*) display="${arguments[index]#*=}" ;;
+  esac
+done
+default_thread=safe
+if [[ "$renderer" == gl_compatibility && "$rendering_driver" == opengl3 && "$display" == x11 ]]; then
+  default_thread=separate
+fi
+render_thread="${HARBORTOWN_RENDER_THREAD:-$default_thread}"
 case "$render_thread" in
   safe|separate) ;;
   *) printf 'HARBORTOWN_RENDER_THREAD must be safe or separate\n' >&2; exit 2 ;;
