@@ -512,13 +512,13 @@ def wheel(parent,p):
 
 
 def frame(parent,p,front):
-    start,end=(-3.95,-.27) if front else (.35,6.60)
+    start,end=(-3.95,-.27) if front else (.35,6.38)
     for side in [-1,1]:
         x=side*.57
         # Open fabricated channel: web and two flanges, not a solid beam.
         box('Chassis_channel_web',(x,(start+end)/2,1.25),(.065,end-start,.37),p['steel'],parent,.01)
         for z in [1.08,1.42]:box('Chassis_channel_flange',(x,(start+end)/2,z),(.25,end-start,.045),p['steel'],parent,.006)
-    for y in ([ -3.2,-2.0,-.7,-.36] if front else [ .5,1.6,2.7,4.35,5.9,6.5]):
+    for y in ([ -3.2,-2.0,-.7,-.36] if front else [ .5,1.6,2.7,4.35,5.9,6.25]):
         box('Frame_crossmember',(0,y,1.25),(1.12,.14,.23),p['steel'],parent,.012)
     for y in ([AXLES[0]] if front else AXLES[1:]):
         cylinder('Axle_housing',(-1.12,y,RADIUS),(1.12,y,RADIUS),.13,p['steel'],parent,24)
@@ -532,14 +532,15 @@ def frame(parent,p,front):
             cylinder('Equalizer_pin',(side*.76,4.321,1.16),(side*.99,4.321,1.16),.15,p['metal'],parent,24)
             box('Rear_mudflap',(side*1.318,6.37,.82),(.70,.05,.84),p['rubber'],parent,.015)
             cylinder('Mudflap_support',(side*.57,6.37,1.27),(side*1.65,6.37,1.27),.035,p['steel'],parent)
-            # Fixed chassis lamps remain below the body throughout tipping.
-            box('Rear_lamp_outrigger',(side*.98,6.53,1.42),(.90,.13,.12),p['steel'],parent,.008)
-            box('Rear_lamp_case',(side*1.40,6.53,1.53),(.34,.10,.18),p['polymer'],parent,.018)
-            box('Rear_stop_lens',(side*1.40,6.58,1.53),(.22,.015,.11),p['rear_red'],parent,.007)
+            # Stay between the rear tire envelope and the bed at full tip.
+            lamp_y=6.25
+            box('Rear_lamp_outrigger',(side*.98,lamp_y,1.405),(.90,.13,.12),p['steel'],parent,.008)
+            box('Rear_lamp_case',(side*1.40,lamp_y,1.53),(.34,.10,.18),p['polymer'],parent,.018)
+            box('Rear_stop_lens',(side*1.40,lamp_y+.05,1.53),(.22,.015,.11),p['rear_red'],parent,.007)
             # Keep the reflector outboard of the tipping body's swept path.
-            box('Rear_reflector_mount',(side*1.622,6.53,1.51),(.14,.060,.16),p['polymer'],parent,.014)
-            cylinder('Rear_road_reflector',(side*1.63,6.556,1.51),
-                     (side*1.63,6.578,1.51),.057,p['rear_red'],parent,12)
+            box('Rear_reflector_mount',(side*1.622,lamp_y,1.51),(.14,.060,.16),p['polymer'],parent,.014)
+            cylinder('Rear_road_reflector',(side*1.63,lamp_y+.026,1.51),
+                     (side*1.63,lamp_y+.048,1.51),.057,p['rear_red'],parent,12)
     else:
         for side in [-1,1]:
             verts=[];steps=28

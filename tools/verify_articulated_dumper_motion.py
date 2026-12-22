@@ -61,7 +61,10 @@ def run():
     findings={};ram_findings={};poses=0;min_z=math.inf;max_z=-math.inf
     reflectors=[o for o in static if o.name.startswith(('Rear_road_reflector','Rear_reflector_mount'))]
     if len(reflectors)!=4:raise RuntimeError('Expected two fixed rear reflectors with mounts')
-    rear_obstacles={o:geometry(o) for o in rear_wheels+reflectors}
+    lamps=[o for o in static if o.name.startswith(('Rear_lamp_outrigger','Rear_lamp_case','Rear_stop_lens'))]
+    if len(lamps)!=6:raise RuntimeError('Expected two rear stop lamps with cases and outriggers')
+    frame=[o for o in static if o.name.startswith(('Chassis_channel_', 'Frame_crossmember'))]
+    rear_obstacles={o:geometry(o) for o in rear_wheels+reflectors+lamps+frame}
     fixed={o:geometry(o) for o in static}
     body_cache={};ram_cache={}
     def cached_geometry(cache,key,objects):
@@ -102,7 +105,7 @@ def run():
         if steering%15==0:print('AX40_CLEARANCE_PROGRESS',steering,poses,flush=True)
     pose(0,0)
     result={'pass':not findings and not ram_findings,'sampled_poses':poses,'steering_step_degrees':args.steering_step,'tip_step_degrees':args.tip_step,
-            'scope':'evaluated surface intersections: tipping body vs front assembly, rear wheels, reflectors and mounts; barrels/glands/rods vs other cylinders and all non-ram parts. Excludes eyes/necks and intended same-cylinder contacts. No containment or full physical collision proof.',
+            'scope':'evaluated surface intersections: tipping body vs front assembly, rear chassis rails and crossmembers, rear wheels, lamp assemblies and reflectors with mounts; barrels/glands/rods vs other cylinders and all non-ram parts. Excludes eyes/necks and intended same-cylinder contacts. No containment or full physical collision proof.',
             'body_min_z_m':min_z,'body_max_z_m':max_z,'findings':list(findings.values()),'ram_findings':list(ram_findings.values())}
     args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n')
     print('AX40_CLEARANCE',json.dumps(result))
