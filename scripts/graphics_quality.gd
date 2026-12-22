@@ -232,9 +232,10 @@ func update_adaptive_resolution(window: Window, delta: float, active: bool, view
 		second_longest_frame = delta
 	frame_seconds += delta
 	frame_count += 1
-	if frame_seconds < 1.0:
+	var elapsed_usec := roundi(frame_seconds * 1e6)
+	if elapsed_usec < 1000000:
 		return
-	var fps := frame_count / frame_seconds
+	var fps := frame_count * 1e6 / elapsed_usec
 	var second_peak := second_longest_frame
 	_clear_frame_window()
 	var target := 60.0
