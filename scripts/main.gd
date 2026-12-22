@@ -95,6 +95,20 @@ const VEHICLE_NAMES := ["Ambulance", "Police car", "Fire engine"]
 const EmergencyRoofBar := preload("res://vehicles/emergency_roof_bar.gd")
 const VEHICLE_SCENES := ["res://vehicles/ambulance.glb", "res://vehicles/polisbil.glb", "res://vehicles/brandbil.glb"]
 const VEHICLE_NAMES_ALL := ["Ambulance", "Police car", "Fire engine", "BWM Y5 N70i", "Taxi", "Recovery truck", "BWM M3 E33", "Volva 241", "Saav 97", "Teslo Model Z", "City bus", "Snowmobile", "Volva HT-6 police SUV", "Porsje GT5RS", "Ice cream van", "Mino Kuper S", "Pusch Dakotta", "Monster truck", "A-tractor", "Classic cruiser", "Volva L91 wheel loader", "Farm tractor", "Food truck", "Ride-on mower", "Garbage truck", "Norrsjö Shoppa", "DAM pickup", "Audo Sport Kvattro", "Fait Multum", "Vovlo 434", "Voksmark Passaro", "Tipper truck", "Bulldozer", "Merseda SLS", "Asphalt paver", "Concrete mixer", "Ladder truck", "Road milling machine", "Road marking truck", "Vacuum truck", "Snow blower", "Timber truck", "Concrete pump truck", "Street sweeper", "Foord Modell T", "Lamborgini Aventaro", "Porsje 911 Turbå ’86", "Willis Jip", "Bentli Continentale GT", "Adrio Matrex 670 SL", "Viarello Huntsman 350 Pro 4×4", "Peterbild 379", "Adrio Matrex with Airstrim Globetour", "Chevray G-20 Midnight Canyon", "Teslo Sybertrak", "Volva Bargo 840 heavy recovery", "Porsje 917", "Merseda Maybar S 680", "Bucket truck", "Volva Flakväx 460", "Police motorcycle", "Emergency doctor", "Foord Sandcat", "Volva Flakväx 6×2", "Volva AX40", "Harly Dundersson"]
+# Stable fleet IDs not otherwise named in gameplay code.
+const FLEET_AMBULANCE := 0
+const FLEET_POLICE_CAR := 1
+const FLEET_FIRE_ENGINE := 2
+# Fixed-footprint road cars may use a validated vacant bay; purpose reservations
+# remain separate from this geometric capability.
+const FLEET_RIGID_ROAD_CARS := [SCHOOL_CAR, TAXI, SPORT_SEDAN, CLASSIC_ESTATE,
+	CLASSIC_FASTBACK, ELECTRIC_SEDAN, XC60_POLICE, PORSCHE, MINI_CABRIO,
+	A_TRACTOR, CLASSIC_CRUISER, DAM_PICKUP, QUATTRO, MULTUM, VOVLO_434,
+	FAMILY_ESTATE, GULLWING, FOORD_T, AVENTARO, TURBO_86, WILLIS_JIP,
+	CONTINENTALE, MATREX, HUNTSMAN, CHEVRAY_G20, SYBERTRAK,
+	PORSJE_917, MAYBAR, DOCTOR_CAR, SANDCAT]
+const FLEET_RESERVED_PURPOSE := [FLEET_AMBULANCE, FLEET_POLICE_CAR,
+	FLEET_FIRE_ENGINE, TAXI, XC60_POLICE, DOCTOR_CAR]
 const VEHICLE_WHEELBASES := [3.7, 2.75, 4.1, 2.975, 2.85, 4.0, 2.56, 2.64, 2.46, 2.96, 6.06, 1.65, 2.865, 2.457, 3.81, 2.495, 1.14, 3.37, 2.84, 3.1, 3.2, 2.61, 3.8, 1.01, 4.52, 1.61, 3.74, 2.224, 2.58, 2.43, 2.83, 4.51, 2.9, 2.68, 2.6, 4.51, 4.735, 3.45, 5.16, 4.98, 2.50, 5.22, 4.16, 1.75, 2.54, 2.70, 2.27, 2.032, 2.85, 4.035, 1.34, 5.40, 4.035, 3.175, 3.635, 6.17, 2.30, 3.396, 5.2, 5.725, 1.56, 2.984, 3.36 * (5.20 / 6.23), 4.62, 5.598, 1.665]
 const SPORT_SEDAN := 6
 const CLASSIC_ESTATE := 7
@@ -491,6 +505,9 @@ var run_ready_hint_time := 0.0
 var police_gates: Array[Dictionary] = []
 var walker: Node3D
 var parked_cars: Array[Node3D] = []
+var fleet_home_registry: Array[Dictionary] = []
+var pending_fleet_restore: Array[Dictionary] = []
+var fleet_restore_retry := 0.0
 # Station displays are scenery. Share rendering limits without assigning playable vehicle IDs.
 var parked_displays: Array[Node3D] = []
 var parked_footprints: Array[Rect2] = []
@@ -2033,6 +2050,7 @@ var update_phase_probe: RefCounted
 
 func _process(delta: float) -> void:
 	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
+	_retry_pending_fleet_restore(delta)
 	milling_crew_speed = Vector2.ZERO
 	paver_feed_rate = 0.0
 	if star_writer != null and not star_writer.is_alive():
@@ -2487,6 +2505,7 @@ func _save_checkpoint() -> void:
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
 		CheckpointVehicles.stamp(road_checkpoint, VEHICLE_SCENES_ALL)
+		road_checkpoint["fleet_parked_v1"] = _fleet_parked_snapshot()
 		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
 			var bucket_job := bucket_jobs.checkpoint_job()
 			if bucket_job >= 0:
@@ -17585,6 +17604,224 @@ func _park_at_home(body: Node3D, index: int) -> void:
 		var chock: Node3D = body.get_meta("bay_wheel_chock")
 		chock.show()
 
+func _snapshot_fleet_homes() -> void:
+	fleet_home_registry.clear()
+	assert(parked_cars.size() == VEHICLE_SCENES_ALL.size())
+	var rigid_ids := {}
+	for index: int in FLEET_RIGID_ROAD_CARS:
+		assert(index >= 0 and index < VEHICLE_SCENES_ALL.size() and not rigid_ids.has(index))
+		rigid_ids[index] = true
+	for index in parked_cars.size():
+		var pose := parked_cars[index].transform
+		var bounds := parked_local_bounds[index]
+		assert(pose.origin.is_finite() and bounds.has_volume())
+		fleet_home_registry.append({"id": index, "pose": pose, "bounds": bounds,
+			"rigid_road_car": index in FLEET_RIGID_ROAD_CARS,
+			"reserved_purpose": index in FLEET_RESERVED_PURPOSE})
+
+func _valid_fleet_home_registry() -> bool:
+	if fleet_home_registry.size() != VEHICLE_SCENES_ALL.size():
+		return false
+	for index in fleet_home_registry.size():
+		var item: Dictionary = fleet_home_registry[index]
+		if item.get("id", -1) != index or item.get("rigid_road_car", null) != (index in FLEET_RIGID_ROAD_CARS) \
+				or item.get("reserved_purpose", null) != (index in FLEET_RESERVED_PURPOSE) \
+				or not item.get("pose", Transform3D()).origin.is_finite():
+			return false
+	return true
+
+func _fleet_parked_snapshot() -> Array[Dictionary]:
+	var snapshot: Array[Dictionary] = []
+	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	for index in parked_cars.size():
+		if index not in FLEET_RIGID_ROAD_CARS or index == vehicle_index:
+			continue
+		var pending_slot := pending_fleet_restore.find_custom(func(entry: Dictionary) -> bool: return entry.id == index)
+		if pending_slot >= 0:
+			snapshot.append(pending_fleet_restore[pending_slot].duplicate(true))
+			continue
+		var pose := parked_cars[index].transform
+		if pose != fleet_home_registry[index].pose:
+			snapshot.append({"id": index, "key": keys[index], "pose": pose})
+	return snapshot
+
+func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
+	if not saved is Array or saved.size() > FLEET_RIGID_ROAD_CARS.size() \
+			or not _valid_fleet_home_registry():
+		return false
+	var seen := {}
+	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	for value in saved:
+		if not value is Dictionary or not value.has("id") or not value.has("key") or not value.has("pose") \
+				or not value.id is int or not value.key is String or not value.pose is Transform3D:
+			return false
+		var index: int = keys.find(value.key)
+		if index < 0 or value.id != index:
+			return false
+		if index not in FLEET_RIGID_ROAD_CARS or index == vehicle_index \
+				or seen.has(index) or not value.pose.is_finite():
+			return false
+		seen[index] = value.pose
+	# Validate every proposed footprint against the full final arrangement.
+	var world := _play_bounds()
+	for index in seen:
+		var pose: Transform3D = seen[index]
+		var body: AABB = pose * parked_local_bounds[index]
+		if pose.basis.y.dot(Vector3.UP) < .99 \
+				or absf(pose.basis.determinant() - 1.0) > .001 \
+				or absf(pose.basis.x.length_squared() - 1.0) > .001 \
+				or absf(pose.basis.y.length_squared() - 1.0) > .001 \
+				or absf(pose.basis.z.length_squared() - 1.0) > .001 \
+				or absf(pose.basis.x.dot(pose.basis.y)) > .001 \
+				or absf(pose.basis.x.dot(pose.basis.z)) > .001 \
+				or absf(pose.basis.y.dot(pose.basis.z)) > .001:
+			return false
+		if absf(pose.origin.y - _surface_height(pose.origin.x, pose.origin.z)) > .25:
+			return false
+		# This first restore policy supports level bays only; sloping specialty
+		# parking needs its own wheel/contact fit before it can be restored.
+		if pose.basis.y.distance_to(Vector3.UP) > .001:
+			return false
+		for corner_x in [body.position.x, body.end.x]:
+			for corner_z in [body.position.z, body.end.z]:
+				if absf(_surface_height(corner_x, corner_z) - pose.origin.y) > .04:
+					return false
+		for span in OPEN_WATER:
+			if body.intersects(_shore_water_bounds(span)):
+				return false
+		for item in ([] if stage else traffic_data + tram.road_cars):
+			if item.actor.visible and body.intersects(_traffic_bounds(item)):
+				return false
+		for rail in ([] if stage else tram.rail_bounds()):
+			if body.intersects(rail):
+				return false
+		if not stage:
+			for obstacle in _junction_vehicle_obstacles(ambulance, []):
+				if body.intersects(obstacle):
+					return false
+			if container_jobs.on_ground() and body.intersects(container_jobs.ground_bounds()):
+				return false
+		if ambulance.visible and not stage:
+			var player_half := _player_extent()
+			var player_box := AABB(ambulance.position - Vector3(player_half.x, 1.0, player_half.y),
+				Vector3(player_half.x * 2.0, 3.0, player_half.y * 2.0))
+			if body.intersects(player_box):
+				return false
+		if not stage and walker.visible and body.grow(.5).has_point(walker.position):
+			return false
+		for person in ([] if stage else _mission_pedestrians()):
+			if person.visible and body.grow(.6).has_point(person.position):
+				return false
+		if not body.has_volume() or body.position.x < world.position.x or body.end.x > world.end.x \
+				or body.position.z < world.position.y or body.end.z > world.end.y:
+			return false
+		for other in parked_cars.size():
+			if other == index or other == vehicle_index or not parked_cars[other].visible:
+				continue
+			var other_pose: Transform3D = seen.get(other, parked_cars[other].transform)
+			if body.intersects(other_pose * parked_local_bounds[other]):
+				return false
+		for trunk in trunks:
+			var nearest_x := clampf(trunk.x, body.position.x, body.end.x)
+			var nearest_z := clampf(trunk.z, body.position.z, body.end.z)
+			if Vector2(nearest_x - trunk.x, nearest_z - trunk.z).length_squared() < trunk.y * trunk.y:
+				return false
+		for person in ([] if stage else walker_data):
+			if person.actor.visible and body.grow(.6).has_point(person.actor.position):
+				return false
+			if person.actor.visible and (person.has("chair") or person.get("pushing", false)):
+				if body.intersects(_walking_aid_bounds(person)):
+					return false
+			if person.has("pet") and person.pet.is_visible_in_tree():
+				if body.intersects(person.pet.global_transform * person.pet.BODY_BOUNDS):
+					return false
+		for solid in building_bounds:
+			if body.intersects(solid):
+				return false
+		for solid in roadside_solids:
+			if body.intersects(solid):
+				return false
+	for index in seen:
+		_set_parked_pose(index, seen[index])
+
+	return true
+
+func _fleet_restore_candidates(entry: Dictionary) -> Array[Dictionary]:
+	var candidates: Array[Dictionary] = [entry.duplicate(true)]
+	var home: Dictionary = entry.duplicate(true)
+	home.pose = fleet_home_registry[entry.id].pose
+	candidates.append(home)
+	# Surveyed level spare locations for the western estate row. Every
+	# candidate is revalidated against live occupants before assignment.
+	if entry.id == CLASSIC_ESTATE:
+		for x in [-280.0, -274.0]:
+			var spare: Dictionary = home.duplicate(true)
+			spare.pose.origin = Vector3(x, _surface_height(x, -65.0), -65.0)
+			candidates.append(spare)
+	return candidates
+
+func _finalize_fleet_restore(saved: Array) -> bool:
+	if _restore_fleet_parked(saved):
+		return true
+	pending_fleet_restore.clear()
+	# Remove the invalid staged bodies before assigning safe alternatives.
+	# Successful assignments become collision reservations for later entries.
+	for entry in saved:
+		parked_cars[entry.id].hide()
+	for entry in saved:
+		var placed := false
+		for candidate in _fleet_restore_candidates(entry):
+			if _restore_fleet_parked([candidate]):
+				parked_cars[entry.id].show()
+				placed = true
+				break
+		if not placed:
+			pending_fleet_restore.append(entry.duplicate(true))
+			(vehicle_selector.get_child(entry.id) as Button).disabled = true
+	return false
+
+func _retry_pending_fleet_restore(delta: float) -> void:
+	if mode != "playing" or paused or pending_fleet_restore.is_empty():
+		return
+	fleet_restore_retry -= delta
+	if fleet_restore_retry > 0.0:
+		return
+	fleet_restore_retry = 1.0
+	# One candidate for one vehicle per second, round-robin.
+	var entry: Dictionary = pending_fleet_restore.pop_front()
+	var candidates := _fleet_restore_candidates(entry)
+	var raw_slot: Variant = entry.get("retry_slot", 0)
+	var slot: int = posmod(raw_slot, candidates.size()) if raw_slot is int else 0
+	var candidate: Dictionary = candidates[slot]
+	entry.retry_slot = (slot + 1) % candidates.size()
+	var player_position: Vector3 = walker.position if walker.visible else ambulance.position
+	var position: Vector3 = candidate.pose.origin
+	if player_position.distance_squared_to(position) >= 80.0 * 80.0 and _fleet_candidate_outside_camera(candidate) and _restore_fleet_parked([candidate]):
+		parked_cars[entry.id].show()
+		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+		return
+	pending_fleet_restore.append(entry)
+
+func _fleet_candidate_outside_camera(candidate: Dictionary) -> bool:
+	var box: AABB = (candidate.pose * parked_local_bounds[candidate.id]).grow(2.0)
+	var views: Array[Camera3D] = [camera]
+	if reverse_feed and reverse_camera and (reverse_feed.render_target_update_mode != SubViewport.UPDATE_DISABLED or (reverse_monitor and reverse_monitor.visible)):
+		views.append(reverse_camera)
+	for view in views:
+		var outside := false
+		for plane in view.get_frustum():
+			var all_outside := true
+			for corner in 8:
+				if plane.distance_to(box.get_endpoint(corner)) <= 0.0:
+					all_outside = false
+					break
+			if all_outside:
+				outside = true
+				break
+		if not outside:
+			return false
+	return true
+
 func _restore_timber_load() -> void:
 	_sync_parked_timber_load()
 	if not timber_crane:
@@ -18099,6 +18336,7 @@ func _build_depot() -> void:
 				i, model.name, (vehicle_ready_usec - vehicle_started_usec) / 1000.0,
 				(model_ready_usec - vehicle_started_usec) / 1000.0,
 				(vehicle_ready_usec - model_ready_usec) / 1000.0])
+	_snapshot_fleet_homes()
 	# Build before gameplay can attach cargo or change any parked parts.
 	if "--experimental-parked-batching" in OS.get_cmdline_user_args():
 		var batch_indices := [QUATTRO, RECOVERY, BUS, LADDER_TRUCK, PORSJE_917, 2, DAM_PICKUP]
@@ -34844,6 +35082,9 @@ func _restore_parked_mixer() -> void:
 func _resume_road_checkpoint() -> void:
 	if mode != "menu" or road_checkpoint.is_empty():
 		return
+	for entry in pending_fleet_restore:
+		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+	pending_fleet_restore.clear()
 	if road_checkpoint.has("wheelchair"):
 		wheelchair_entry.chair.restore(wheelchair_entry, road_checkpoint.wheelchair)
 	_reset_crash_tow()
@@ -34960,6 +35201,8 @@ func _resume_road_checkpoint() -> void:
 		launch.transform = road_checkpoint.civilian_launch_transform
 	# Restore the cargo before checking the saved pose against roadside solids.
 	hooklift_jobs.restore(int(road_checkpoint.get("hooklift_stage", 0)))
+	var staged_fleet: Variant = road_checkpoint.get("fleet_parked_v1", [])
+	var fleet_staged := _restore_fleet_parked(staged_fleet, true)
 	var saved_position: Vector3 = road_checkpoint.position
 	var saved_point := Vector2(saved_position.x, saved_position.z)
 	practice_active = road_checkpoint.get("practice", PRACTICE_YARD.has_point(saved_point))
@@ -35135,6 +35378,7 @@ func _resume_road_checkpoint() -> void:
 	var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
 	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
 	_restore_parked_mixer()
+
 	_refresh_address_route_target(true)
 	if vehicle_index == CONTAINER_TRUCK:
 		container_jobs.restore_checkpoint(self, road_checkpoint.get("container_job", ""))
@@ -35182,6 +35426,8 @@ func _resume_road_checkpoint() -> void:
 			_show_crash_tow_truck()
 		message = CRASH_TOW_CALL
 		message_timer = saved_tow
+	if fleet_staged:
+		_finalize_fleet_restore(staged_fleet)
 	_update_camera(0.0, true)
 	_refresh_ui()
 	if road_checkpoint.has("radio") and radio_button.visible:
@@ -35202,6 +35448,9 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
+	for entry in pending_fleet_restore:
+		(vehicle_selector.get_child(entry.id) as Button).disabled = false
+	pending_fleet_restore.clear()
 	low_speed_release_distance = 0.0
 	low_speed_clearance_travel = 0.0
 	tram_passenger.clear()
@@ -35438,6 +35687,9 @@ func _mark_selected_vehicle(index: int) -> void:
 	tile.button_pressed = true
 
 func _on_vehicle_selected(index: int) -> void:
+	if pending_fleet_restore.any(func(entry: Dictionary) -> bool: return entry.id == index):
+		_mark_selected_vehicle(vehicle_index)
+		return
 	if container_jobs.moving(): return
 	if hooklift_jobs.working or recovery_pull_elapsed > 0.0 or heavy_recovery.elapsed > 0.0 or pancake_rescue.deployed() or bucket_jobs.deployed(): return
 	if tipper_tip_elapsed > 0.0 or (mode == "playing" and not paused):

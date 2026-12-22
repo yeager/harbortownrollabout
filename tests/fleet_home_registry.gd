@@ -1,0 +1,153 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("check_registry")
+
+func check_registry() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	if not game._valid_fleet_home_registry():
+		printerr("Fleet registry invalid after setup")
+		quit(1)
+		return
+	for index in game.VEHICLE_SCENES_ALL.size():
+		var entry: Dictionary = game.fleet_home_registry[index]
+		if entry.id != index or entry.pose != game.parked_cars[index].transform:
+			printerr("Fleet home pose mismatch: ", index)
+			quit(1)
+			return
+	var original: Transform3D = game.parked_cars[7].transform
+	var moved := original
+	moved.origin.x = -280.0
+	moved.origin.z = -65.0
+	moved.origin.y = game._surface_height(-280.0, -65.0)
+	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved}])
+	if game.parked_cars[7].transform != moved:
+		printerr("Valid vacant bay restore rejected")
+		quit(1)
+		return
+	game._set_parked_pose(7, original)
+	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": game.parked_cars[8].transform}])
+	if game.parked_cars[7].transform != original:
+		printerr("Overlapping restore accepted")
+		quit(1)
+		return
+	var malformed := moved
+	malformed.basis = malformed.basis.scaled(Vector3(2.0, 1.0, 1.0))
+	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": malformed}])
+	if game.parked_cars[7].transform != original:
+		printerr("Scaled parked pose accepted")
+		quit(1)
+		return
+	malformed = moved
+	malformed.origin.y += 10.0
+	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": malformed}])
+	if game.parked_cars[7].transform != original:
+		printerr("Flying parked pose accepted")
+		quit(1)
+		return
+	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved}, {"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved}])
+	if game.parked_cars[7].transform != original:
+		printerr("Duplicate saved fleet ID accepted")
+		quit(1)
+		return
+	if game._restore_fleet_parked([{"id": 7, "key": "wrong_vehicle", "pose": moved}]):
+		printerr("Mismatched fleet identity accepted")
+		quit(1)
+		return
+	malformed = moved
+	malformed.basis = Basis(Vector3.RIGHT, PI)
+	if game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": malformed}]):
+		printerr("Upside-down fleet pose accepted")
+		quit(1)
+		return
+	game._start_game()
+	game._set_parked_pose(7, moved)
+	game._save_checkpoint()
+	var checkpoint: Dictionary = game.road_checkpoint.duplicate(true)
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if game.parked_cars[7].transform != moved:
+		printerr("Checkpoint did not restore relocated parked car")
+		quit(1)
+		return
+	game._on_vehicle_selected(game.SPORT_SEDAN)
+	game.ambulance.transform = original
+	game._set_parked_pose(7, moved)
+	game._save_checkpoint()
+	var saved_player: Vector3 = game.ambulance.position
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if game.ambulance.position.distance_to(saved_player) > .05 or game.parked_cars[7].transform != moved:
+		printerr("Vacated bay transaction failed: ", game.ambulance.position, " expected ", saved_player)
+		quit(1)
+		return
+	var owner_position: Vector3 = game.shoe_owner.position
+	game.shoe_owner.show()
+	game.shoe_owner.position = moved.origin + Vector3.UP * .5
+	var fleet_snapshot = game._fleet_parked_snapshot()
+	if game._finalize_fleet_restore(fleet_snapshot) or (game.parked_cars[7].transform * game.parked_local_bounds[7]).grow(.6).has_point(game.shoe_owner.position):
+		printerr("Final mission overlap did not roll fleet back")
+		quit(1)
+		return
+	var home_box: AABB = game.parked_cars[7].transform * game.parked_local_bounds[7]
+	if game._checkpoint_obstacle_overlap_depth(home_box, game._player_extent(), game.ambulance.basis) > .02:
+		printerr("Vehicle rollback left player overlapping home car")
+		quit(1)
+		return
+	game._set_parked_pose(7, moved)
+	game.walker.show()
+	game.ambulance.hide()
+	game.walker.position = original.origin
+	if game._finalize_fleet_restore(fleet_snapshot) or (game.parked_cars[7].transform * game.parked_local_bounds[7]).grow(.5).has_point(game.walker.position):
+		printerr("On-foot rollback left player inside home car")
+		quit(1)
+		return
+	game.shoe_owner.position = owner_position
+	game.walker.hide()
+	game.ambulance.show()
+	game.ambulance.position = Vector3(-200, 0, 0)
+	game._set_parked_pose(7, moved)
+	game._show_crash_tow_truck()
+	game.crash_tow_truck.position = moved.origin
+	if game._restore_fleet_parked(fleet_snapshot):
+		printerr("Fleet restore accepted crash tow overlap")
+		quit(1)
+		return
+	game._reset_crash_tow()
+	game.container_jobs.restore_checkpoint(game, "done")
+	game.container_jobs.cargo.position = moved.origin
+	if game._restore_fleet_parked(fleet_snapshot):
+		printerr("Fleet restore accepted ground container overlap")
+		quit(1)
+		return
+	game.container_jobs.reset()
+	game.road_checkpoint = checkpoint
+	game.road_checkpoint.erase("fleet_parked_v1")
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if game.parked_cars[7].transform != original:
+		printerr("Legacy checkpoint did not leave parked car at home")
+		quit(1)
+		return
+	game.paused = true
+	game._on_vehicle_selected(7)
+	game._save_checkpoint()
+	var selected_checkpoint: Dictionary = game.road_checkpoint.duplicate(true)
+	game._on_vehicle_selected(game.SPORT_SEDAN)
+	game.pending_fleet_restore.append({"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved})
+	(game.vehicle_selector.get_child(7) as Button).disabled = true
+	game.road_checkpoint = selected_checkpoint
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	if game.vehicle_index != 7 or not game.pending_fleet_restore.is_empty() or (game.vehicle_selector.get_child(7) as Button).disabled:
+		printerr("Profile restore rejected previously pending selected vehicle")
+		quit(1)
+		return
+	game.fleet_home_registry[1].id = 0
+	if game._valid_fleet_home_registry():
+		printerr("Duplicate fleet ID accepted")
+		quit(1)
+		return
+	print("All fleet home poses matched; duplicate ID rejected")
+	game._finish_quit(false)
