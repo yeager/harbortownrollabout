@@ -18,9 +18,9 @@ func check_registry() -> void:
 			return
 	var original: Transform3D = game.parked_cars[7].transform
 	var moved := original
-	moved.origin.x = -280.0
+	moved.origin.x = -304.0
 	moved.origin.z = -65.0
-	moved.origin.y = game._surface_height(-280.0, -65.0)
+	moved.origin.y = game._surface_height(-304.0, -65.0)
 	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved}])
 	if game.parked_cars[7].transform != moved:
 		printerr("Valid vacant bay restore rejected")
@@ -93,12 +93,12 @@ func check_registry() -> void:
 		printerr("ROLLBACK_HOME_NPC_OVERLAP reproduced")
 		game._finish_quit(false, 1)
 		return
-	if game.parked_cars[7].position.x != -274.0 or not game.parked_cars[7].visible:
+	if game.parked_cars[7].position.x != -268.0 or not game.parked_cars[7].visible:
 		printerr("Expected second spare bay: ", game.parked_cars[7].position)
 		game._finish_quit(false, 1)
 		return
 	var npc_position: Vector3 = game.shoe_owner.position
-	var blocked := AABB(Vector3(-276.0, -1.0, -69.0), Vector3(4.0, 4.0, 8.0))
+	var blocked := AABB(Vector3(-270.0, -1.0, -69.0), Vector3(4.0, 4.0, 8.0))
 	game.roadside_solids.append(blocked)
 	game._finalize_fleet_restore(fleet_snapshot)
 	if game.parked_cars[7].visible or game.pending_fleet_restore.size() != 1:
@@ -161,7 +161,7 @@ func check_registry() -> void:
 	game.roadside_solids.pop_back()
 	for retry in 4:
 		game._retry_pending_fleet_restore(2.0)
-	if not game.parked_cars[7].visible or not game.pending_fleet_restore.is_empty() or game.parked_cars[7].position.x != -274.0:
+	if not game.parked_cars[7].visible or not game.pending_fleet_restore.is_empty() or game.parked_cars[7].position.x != -268.0:
 		printerr("Pending fleet did not recover into freed spare")
 		game._finish_quit(false, 1)
 		return

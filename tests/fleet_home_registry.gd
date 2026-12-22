@@ -16,11 +16,43 @@ func check_registry() -> void:
 			printerr("Fleet home pose mismatch: ", index)
 			quit(1)
 			return
+	for fleet_id in game.BENCH_AND_CAR_DRIVERS:
+		var footprint: AABB = game._parked_bounds(fleet_id)
+		for other_id in game.parked_cars.size():
+			if other_id == fleet_id or not game.parked_cars[other_id].visible:
+				continue
+			var other: AABB = game._parked_bounds(other_id)
+			if footprint.intersects(other):
+				printerr("Everyday bay overlaps vehicle ", fleet_id, " and ", other_id)
+				quit(1)
+				return
+			if absf(footprint.get_center().z - other.get_center().z) < 3.0:
+				var gap := maxf(other.position.x - footprint.end.x, footprint.position.x - other.end.x)
+				if gap >= 0.0 and gap < 1.0:
+					printerr("Everyday bay leaves less than a metre beside vehicle ", fleet_id, " and ", other_id)
+					quit(1)
+					return
+	var legacy_everyday_entries: Array = []
+	for slot in game.BENCH_AND_CAR_DRIVERS.size():
+		var fleet_id: int = game.BENCH_AND_CAR_DRIVERS[slot]
+		var new_home: Transform3D = game.fleet_home_registry[fleet_id].pose
+		var old_home := new_home
+		var old_x: float = -372.0 + (slot - 5) * 6.0
+		old_home.origin = Vector3(old_x, game._surface_height(old_x, -65.0), -65.0)
+		legacy_everyday_entries.append({"id": fleet_id, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[fleet_id], "pose": old_home})
+		if not game._restore_fleet_parked([{"id": fleet_id, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[fleet_id], "pose": old_home}]) or game.parked_cars[fleet_id].transform != new_home:
+			printerr("Legacy everyday-car home did not migrate out of villa driveway: ", fleet_id)
+			quit(1)
+			return
+	if not game._restore_fleet_parked(legacy_everyday_entries):
+		printerr("Whole legacy everyday row did not migrate together")
+		quit(1)
+		return
 	var original: Transform3D = game.parked_cars[7].transform
 	var moved := original
-	moved.origin.x = -280.0
+	moved.origin.x = -304.0
 	moved.origin.z = -65.0
-	moved.origin.y = game._surface_height(-280.0, -65.0)
+	moved.origin.y = game._surface_height(-304.0, -65.0)
 	game._restore_fleet_parked([{"id": 7, "key": game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL)[7], "pose": moved}])
 	if game.parked_cars[7].transform != moved:
 		printerr("Valid vacant bay restore rejected")

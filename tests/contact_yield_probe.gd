@@ -16,6 +16,7 @@ func check() -> void:
 	# Keep this live traffic actor in its authored lane and approach from behind.
 	game.ambulance.show()
 	game.walker.hide()
+	item.actor.position.z = -25.0 # Probe the same lane clear of the junction.
 	game.ambulance.transform = Transform3D(item.actor.basis, item.actor.position + item.actor.basis.z * (float(item.length) + game.front_reach + .12))
 	game.speed = 0.15
 	var rails: Array[AABB] = []
@@ -48,4 +49,18 @@ func check() -> void:
 	assert(absf(float(item.get("yield_target", 0.0))) < .001)
 	assert(absf(float(item.get("yield_offset", 0.0))) < .01)
 	print("Low-speed contact moved traffic aside without overlap; yield expired and car returned to its lane")
+	# A junction is a protected crossing. After contact, the traffic actor must
+	# continue in its lane rather than pull sideways into crossing movement.
+	item.actor.position = Vector3(-2.35, item.actor.position.y, -3.66)
+	game.ambulance.position = item.actor.position + item.actor.basis.z * (float(item.length) + game.front_reach + .12)
+	game.speed = 0.0
+	item.contact_yield_time = 3.0
+	assert(game.street_signals.vehicle_in_junction(game._traffic_bounds(item)))
+	var before_junction: Vector3 = item.actor.position
+	game._update_traffic(.1)
+	assert(is_zero_approx(float(item.get("yield_target", 0.0))))
+	assert(is_zero_approx(float(item.get("yield_offset", 0.0))))
+	assert(item.actor.position.distance_to(before_junction) > .05)
+	assert(game._traffic_footprint_depth(item.actor.transform, Vector2(item.width, item.length), game.ambulance.transform, Vector2(game.player_half_size.x, game.front_reach)) <= 0.01)
+	print("Junction contact advanced in lane without lateral yield or overlap")
 	game._finish_quit(false)

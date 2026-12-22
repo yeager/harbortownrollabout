@@ -17454,10 +17454,10 @@ func _fit_driver_sleeve(sleeve: MeshInstance3D, start: Vector3, end: Vector3) ->
 const NORTH_PARKED_CARS := [VOVLO_434, FAMILY_ESTATE, SCHOOL_CAR, SPORT_SEDAN, MINI_CABRIO]
 const DISTRICT_PARKING := [
 	[NorthParking.CENTER, NORTH_PARKED_CARS],
-	[Vector2(-292,-65), [7, 8, 9]],
+	[Vector2(-286,-65), [-1, 7, 8, 9, 75, GOLF_CART, -1]],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
-	[Vector2(-372,-65), BENCH_AND_CAR_DRIVERS],
+	[Vector2(-474,-76), [66, 67, 68, 69, 70, 71, 72, 73, 74]],
 ]
 
 func _depot_bay(i: int) -> Vector2:
@@ -17805,6 +17805,15 @@ func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
 				or seen.has(index) or not value.pose.is_finite():
 			return false
 		var parked_pose: Transform3D = value.pose
+		# The old everyday-car row crossed the villa driveways. Migrate only
+		# untouched home poses; retain user-chosen parking elsewhere.
+		var district_slot := BENCH_AND_CAR_DRIVERS.find(index)
+		if district_slot >= 0:
+			var old_x := -372.0 + (district_slot - 5) * 6.0
+			if absf(parked_pose.origin.x - old_x) < .05 and absf(parked_pose.origin.z + 65.0) < .05 \
+					and parked_pose.basis.z.dot(Vector3.FORWARD) > .999:
+				parked_pose = fleet_home_registry[index].pose
+
 		if NorthParking.on_old_slab(parked_pose.origin):
 			# Do not turn a formerly invalid straddling pose into a valid
 			# parking record just because the new surfaces are flush.
@@ -17907,7 +17916,7 @@ func _fleet_restore_candidates(entry: Dictionary) -> Array[Dictionary]:
 	# Surveyed level spare locations for the western estate row. Every
 	# candidate is revalidated against live occupants before assignment.
 	if entry.id == CLASSIC_ESTATE:
-		for x in [-280.0, -274.0]:
+		for x in [-304.0, -268.0]:
 			var spare: Dictionary = home.duplicate(true)
 			spare.pose.origin = Vector3(x, _surface_height(x, -65.0), -65.0)
 			candidates.append(spare)
@@ -18133,6 +18142,8 @@ func _build_road_signs() -> void:
 	for zone in [[-101,30],[-210,50],[-443,30]]:
 		for direction in [-1,1]:
 			var x: float = zone[0] + direction * 6
+			if zone[0] == -101 and direction == -1:
+				x += 1.0 # Keep the speed-sign footing clear of the west parking pavement.
 			var z := 8.03 * float(direction)
 			_speed_sign(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, zone[1])
 	var post_position := FleetParking.ICE_SIGN
