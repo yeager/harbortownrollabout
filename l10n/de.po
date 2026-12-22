@@ -3498,3 +3498,15 @@ msgstr "Erkunde Lotten zu Fuß. Gehe durch das offene Tor an oder von Bord."
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr "Linker Stick Gehen · Rechter Stick Umsehen · X An Land gehen · Menu Pause"
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr "Mähdrescher"
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr "Lagergabelstapler"
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr "Arbeit beginnen"

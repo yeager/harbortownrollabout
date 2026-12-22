@@ -3488,3 +3488,15 @@ msgstr "Camina por Lotten. Usa la puerta abierta para subir o bajar del barco."
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr "Palanca izquierda Caminar · Palanca derecha Mirar · X Desembarcar · Menu Pausa"
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr "Cosechadora"
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr "Carretilla elevadora de almacén"
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr "Empezar a trabajar"

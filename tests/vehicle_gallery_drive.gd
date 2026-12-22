@@ -204,6 +204,8 @@ func gallery_groups_cover_tiles(game, categories: Array) -> bool:
 		if category != "Favorite vehicles":
 			for vehicle_name: String in game.GALLERY_GROUPS[category]:
 				seen[vehicle_name] = true
+	for workplace: Dictionary in game.WorkplaceActivities.ENTRIES:
+		seen[workplace.name] = true
 	for tile: Button in game.vehicle_selector.get_children():
 		if not seen.has(tile.get_meta("vehicle_name")):
 			printerr("Vehicle is missing from the gallery categories: ", tile.text)
@@ -211,7 +213,10 @@ func gallery_groups_cover_tiles(game, categories: Array) -> bool:
 	return true
 
 func gallery_tab_matches(game, category: String) -> bool:
-	var expected: Array = Array(game.favorites) if category == "Favorite vehicles" else game.GALLERY_GROUPS[category]
+	var expected: Array = Array(game.favorites) if category == "Favorite vehicles" else game.GALLERY_GROUPS[category].duplicate()
+	if category == "Work vehicles":
+		for workplace: Dictionary in game.WorkplaceActivities.ENTRIES:
+			expected.append(workplace.name)
 	for tile: Button in game.vehicle_selector.get_children():
 		var vehicle_name: String = tile.get_meta("vehicle_name")
 		if tile.visible != (vehicle_name in expected):
@@ -355,7 +360,8 @@ func check_driving(game) -> void:
 		quit(1)
 		return
 	game.steady_player_lights = true
-	var expected_tiles: int = game.VEHICLE_NAMES_ALL.size() + game.EXTRA_GALLERY_NAMES.size()
+	var legacy_tiles: int = game.VEHICLE_NAMES_ALL.size() + game.EXTRA_GALLERY_NAMES.size()
+	var expected_tiles: int = legacy_tiles + game.WorkplaceActivities.ENTRIES.size()
 	if game.vehicle_selector.get_child_count() != expected_tiles:
 		printerr("Missing vehicle picture buttons")
 		quit(1)
@@ -388,8 +394,24 @@ func check_driving(game) -> void:
 		quit(1)
 		return
 	var regions := {}
+	var site_pictures := {}
 	for tile: Button in game.vehicle_selector.get_children():
 		var index := tile.get_index()
+		if index >= legacy_tiles:
+			var workplace: Dictionary = game.WorkplaceActivities.ENTRIES[index - legacy_tiles]
+			var picture: Texture2D = tile.icon
+			if picture == null or picture is AtlasTexture or picture.resource_path != workplace.thumbnail \
+					or site_pictures.has(picture.resource_path) or tile.get_meta("vehicle_name") != workplace.name:
+				printerr("Missing, reused or mismatched workplace picture on ", tile.text)
+				quit(1)
+				return
+			var site_image := picture.get_image()
+			if site_image == null or not site_image.get_used_rect().has_area() or site_image.get_width() < 256 or site_image.get_height() < 128:
+				printerr("Empty or undersized workplace picture on ", tile.text)
+				quit(1)
+				return
+			site_pictures[picture.resource_path] = true
+			continue
 		var picture := tile.icon as AtlasTexture
 		var expected_region := Rect2(index % 6 * 256, floori(index / 6.0) * 128, 256, 128)
 		if not picture or picture.atlas != atlas or picture.region != expected_region or regions.has(picture.region):
@@ -401,7 +423,7 @@ func check_driving(game) -> void:
 			quit(1)
 			return
 		regions[picture.region] = true
-	if regions.size() != expected_tiles:
+	if regions.size() != legacy_tiles or regions.size() + site_pictures.size() != expected_tiles:
 		printerr("Gallery picture coverage mismatch")
 		quit(1)
 		return

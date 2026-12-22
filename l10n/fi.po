@@ -3477,3 +3477,15 @@ msgstr "Kävele Lottenilla. Kulje avoimesta portista laivaan tai maihin."
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr "Vasen sauva Kävele · Oikea sauva Katsele · X Astu maihin · Menu Tauko"
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr "Leikkuupuimuri"
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr "Varastotrukki"
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr "Aloita työ"

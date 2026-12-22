@@ -1,0 +1,109 @@
+extends SceneTree
+
+func _initialize() -> void:
+	probe.call_deferred()
+
+func state(game, key: String) -> Vector3:
+	match key:
+		"combine": return game.harvest_landmark.combine.position
+		"mobile_crane": return Vector3(game.mobile_crane.swing,game.mobile_crane.hook_height,0)
+		"warehouse_forklift": return Vector3(0,0,game.warehouse.loader.position.z)
+	return Vector3.ZERO
+
+func probe() -> void:
+	seed(74)
+	var negative := "--legacy-dispatch" in OS.get_cmdline_user_args()
+	var game=Node3D.new() if negative else load("res://main.tscn").instantiate()
+	game.name="AxelsUtryckning"
+	if negative:
+		var legacy:=GDScript.new()
+		legacy.source_code=FileAccess.get_file_as_string("res://scripts/main.gd").replace("elif walker.visible or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job:","elif walker.visible:")
+		assert(legacy.reload()==OK)
+		game.set_script(legacy)
+	root.add_child(game)
+	game.set_process(false)
+	for key in ["combine","mobile_crane","warehouse_forklift"]:
+		game.mode="menu"
+		game._on_vehicle_selected(0)
+		game.workplace_activities.select(game,key)
+		assert(game.selected_activity==key)
+		game._start_game()
+		assert(game.workplace_activities.active(game)==key,"Did not start at selected workplace")
+		assert(not game.ambulance.visible and game.parked_cars[0].visible)
+		assert(game.ambulance.position.is_equal_approx(game.parked_cars[0].position),"Inactive road vehicle started on a road")
+		var before:=state(game,key)
+		Input.action_press("ui_left" if key=="mobile_crane" else "ui_up")
+		for frame in 30: game._process(.02)
+		Input.action_release("ui_up")
+		Input.action_release("ui_left")
+		var moved:=state(game,key).distance_to(before)>.01
+		if negative:
+			assert(key=="combine" and not moved,"Negative control did not reproduce hidden-walker defect")
+			print("WORKPLACE_NEGATIVE_CONTROL hidden_walker_combine_does_not_move")
+			game._finish_quit(false)
+			return
+		assert(moved,"Normal game._process did not control selected machine")
+		for frame in 40: game._process(.02)
+		before=state(game,key)
+		game.paused=true
+		game._on_vehicle_selected(8)
+		assert(game.vehicle_index==0 and game.workplace_activities.active(game)==key,"Paused gallery stole site operator")
+		Input.action_press("ui_left" if key=="mobile_crane" else "ui_up")
+		for frame in 10: game._process(.02)
+		assert(state(game,key).is_equal_approx(before),"Paused machine moved")
+		game.paused=false
+		game.phone.handset.show()
+		for frame in 10: game._process(.02)
+		assert(state(game,key).is_equal_approx(before),"Phone operated machine")
+		game.phone.handset.hide()
+		var town_map:Window=game.get_node("TownMap")
+		town_map.show()
+		for frame in 10: game._process(.02)
+		assert(state(game,key).is_equal_approx(before),"Map operated machine")
+		town_map.hide()
+		Input.action_release("ui_up")
+		Input.action_release("ui_left")
+		game._save_checkpoint()
+		var saved:Dictionary=game.road_checkpoint.duplicate(true)
+		game.mode="menu"
+		game._resume_road_checkpoint()
+		assert(game.workplace_activities.active(game)==key,"Workplace checkpoint lost operator")
+		assert(state(game,key).distance_to(before)<.002,"Workplace checkpoint changed pose")
+		game._change_seat()
+		assert(game.workplace_activities.active(game).is_empty() and game.walker.visible)
+		game.mode="menu"
+		game.workplace_activities.select(game,key)
+		game._start_game()
+		assert(game.workplace_activities.active(game)==key)
+		game._select_player_profile(not game.play_as_alma,true)
+		assert(game.workplace_activities.active(game).is_empty(),"Profile switch retained previous operator")
+		print("WORKPLACE_PROCESS_PASS ",key," saved_keys=",saved.workplace_activity_v1.keys())
+	game.mode="menu"
+	game.excavator.position=Vector3(20,game._surface_height(20,0),0)
+	game.vehicle_selector.get_child(66).pressed.emit()
+	game._start_game()
+	assert(game.operating_excavator and game.excavator.transform.is_equal_approx(game.excavator.get_meta("workplace_home").pose),"Excavator selection retained previous road position")
+	game.mode="menu"
+	game._on_vehicle_selected(8)
+	assert(game.selected_activity.is_empty())
+	game._start_game()
+	assert(game.ambulance.visible and not game.walker.visible and game.vehicle_index==8)
+	assert(game.vehicle_selector.get_child_count()==66+3+game.WorkplaceActivities.ENTRIES.size() and game.VEHICLE_NAMES_ALL.size()==66 and game.EXTRA_GALLERY_NAMES.size()==3)
+	for number in game.WorkplaceActivities.ENTRIES.size():
+		var tile:Button=game.vehicle_selector.get_child(69+number)
+		assert(tile.icon is Texture2D and not tile.icon is AtlasTexture,"Site card reused an unrelated atlas cell")
+		assert(tile.icon.resource_path==game.WorkplaceActivities.ENTRIES[number].thumbnail)
+	for malformed in [null, [], {}, {"version":true,"id":"mobile_crane"}, {"version":1,"id":"unknown"}, {"version":1,"id":"mobile_crane","swing":NAN,"height":3.8,"attached":false,"cab_view":false}]:
+		game.workplace_activities.restore(game,malformed)
+		assert(game.workplace_activities.active(game).is_empty() and game.ambulance.visible)
+	game.mode="menu"
+	game.warehouse.dispatch_in_progress=true
+	game.warehouse.truck.position.z=game.warehouse.TRUCK_Z+5
+	var delivery_pose:Transform3D=game.warehouse.truck.transform
+	game.workplace_activities.select(game,"warehouse_forklift")
+	game._start_game()
+	assert(game.walker.visible and not game.ambulance.visible and not game.warehouse.forklift_job)
+	assert(game.warehouse.truck.transform.is_equal_approx(delivery_pose),"Site selection stole an active delivery reservation")
+	assert(game.walker.global_position.distance_to(game.warehouse.to_global(game.warehouse.JOB_CONSOLE))<.01)
+	print("WORKPLACE_SELECTION_PASS road_ids66 extras66_67_68_preserved process resume profile pause phone exit road_selection")
+	game._finish_quit(false)

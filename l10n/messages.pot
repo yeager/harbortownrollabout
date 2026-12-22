@@ -3410,3 +3410,15 @@ msgstr ""
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr ""
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr ""
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr ""

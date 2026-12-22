@@ -490,6 +490,9 @@ var boom_lifts: Array[LiftCylinder] = [LiftCylinder.new(), LiftCylinder.new()]
 var stick_cylinder := LiftCylinder.new()
 var bucket_cylinder := LiftCylinder.new()
 var bucket_profile := PackedVector2Array()
+const WorkplaceActivities := preload("res://scripts/workplace_activities.gd")
+var workplace_activities := WorkplaceActivities.new()
+var selected_activity := ""
 const EXTRA_GALLERY_NAMES := ["Volva HT-16 tracked excavator", "Tram", "Motorboat"]
 var start_in_excavator := false
 var crawler_speed := 0.0
@@ -2316,7 +2319,7 @@ func _process(delta: float) -> void:
 					_require_centered_sticks()
 					_update_route_arrows()
 					_refresh_ui()
-		elif walker.visible:
+		elif walker.visible or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job:
 			_walk(delta, rail_bodies)
 		elif _dumper_controls() and dumper_vehicle.tipping:
 			_advance_dumper_tip(delta)
@@ -2526,6 +2529,8 @@ func _save_checkpoint() -> void:
 			"recovery": recovery_leg, "taxi": taxi_leg, "bus": bus_leg,
 			"free_drive": free_drive, "progress": vehicle_progress.duplicate()
 		}
+		var workplace := workplace_activities.checkpoint(self)
+		if not workplace.is_empty(): road_checkpoint["workplace_activity_v1"] = workplace
 		CheckpointVehicles.stamp(road_checkpoint, VEHICLE_SCENES_ALL)
 		road_checkpoint["fleet_parked_v1"] = _fleet_parked_snapshot()
 		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
@@ -6791,6 +6796,7 @@ func _build_west_district() -> Array[Transform3D]:
 	stick_cylinder.update_pose()
 	bucket_cylinder.update_pose()
 	_fit_excavator_operator()
+	excavator.set_meta("workplace_home", {"pose":excavator.transform,"slew":cab_turntable.rotation.y,"arm":Vector3(boom_joint.rotation.x,stick_joint.rotation.x,bucket_joint.rotation.x)})
 	excavator_turn_signals.fit(excavator, excavator, AABB(Vector3(-1.93, 0, -2.75), Vector3(3.86, 3.8, 5.5)))
 	add_child(excavation_sand)
 	excavation_sand.setup(self,bucket_joint,yard)
@@ -33282,12 +33288,13 @@ func _build_overlay() -> void:
 	gallery_focus.set_border_width_all(3)
 	gallery_focus.border_color = Color("#ffdb8d")
 	gallery_focus.set_expand_margin_all(2)
-	for index in VEHICLE_NAMES_ALL.size()+EXTRA_GALLERY_NAMES.size():
+	for index in VEHICLE_NAMES_ALL.size()+EXTRA_GALLERY_NAMES.size()+WorkplaceActivities.ENTRIES.size():
 		var tile := Button.new()
 		tile.custom_minimum_size = Vector2(166,94)
 		tile.toggle_mode = true
 		tile.button_group = vehicle_group
-		var vehicle_name: String = VEHICLE_NAMES_ALL[index] if index < VEHICLE_NAMES_ALL.size() else EXTRA_GALLERY_NAMES[index-VEHICLE_NAMES_ALL.size()]
+		var site_index := index-VEHICLE_NAMES_ALL.size()-EXTRA_GALLERY_NAMES.size()
+		var vehicle_name: String = WorkplaceActivities.ENTRIES[site_index].name if site_index >= 0 else VEHICLE_NAMES_ALL[index] if index < VEHICLE_NAMES_ALL.size() else EXTRA_GALLERY_NAMES[index-VEHICLE_NAMES_ALL.size()]
 		tile.set_meta("vehicle_name",vehicle_name)
 		tile.text = "City bus 74" if index == BUS else vehicle_name
 		tile.accessibility_name = tr(tile.text)
@@ -33301,21 +33308,22 @@ func _build_overlay() -> void:
 		tile.add_theme_stylebox_override("focus", gallery_focus)
 		tile.add_theme_color_override("font_pressed_color", Color("#eef5f3"))
 		tile.add_theme_color_override("font_hover_pressed_color", Color("#eef5f3"))
-		var thumbnail := AtlasTexture.new()
-		thumbnail.atlas = preload("res://vehicles/menu_gallery_atlas.png")
-		thumbnail.region = Rect2(index % 6 * 256, floori(index / 6.0) * 128, 256, 128)
-		thumbnail.filter_clip = true
-		tile.icon = thumbnail
+		if site_index >= 0:
+			var image_path: String = WorkplaceActivities.ENTRIES[site_index].thumbnail
+			if ResourceLoader.exists(image_path): tile.icon = load(image_path)
+		else:
+			var thumbnail := AtlasTexture.new()
+			thumbnail.atlas = preload("res://vehicles/menu_gallery_atlas.png")
+			thumbnail.region = Rect2(index % 6 * 256, floori(index / 6.0) * 128, 256, 128)
+			thumbnail.filter_clip = true
+			tile.icon = thumbnail
 		tile.expand_icon = true
 		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		if index == VEHICLE_NAMES_ALL.size():
-			tile.pressed.connect(func():
-				if boating or tram_mode != 0: _select_gallery_activity(1)
-				_mark_selected_vehicle(index)
-				start_in_excavator = true
-				_refresh_ui()
-			)
+		if site_index >= 0:
+			tile.pressed.connect(workplace_activities.select.bind(self,WorkplaceActivities.ENTRIES[site_index].id))
+		elif index == VEHICLE_NAMES_ALL.size():
+			tile.pressed.connect(workplace_activities.select_excavator.bind(self))
 		elif index > VEHICLE_NAMES_ALL.size():
 			tile.pressed.connect(_select_gallery_activity.bind(3 if index == VEHICLE_NAMES_ALL.size()+1 else 4))
 		else:
@@ -35058,7 +35066,7 @@ func _track_practice_signal(before: Vector3, after: Vector3, front_reach: float,
 
 func _start_practice() -> void:
 	if mode not in ["menu", "complete"]: return
-	if boating or tram_mode != 0 or start_in_excavator:
+	if boating or tram_mode != 0 or start_in_excavator or not selected_activity.is_empty():
 		_on_vehicle_selected(3)
 	_start_game()
 	practice_active = true
@@ -35097,6 +35105,7 @@ func _leave_practice() -> void:
 	_save_checkpoint()
 
 func _starting_position() -> Vector3:
+	if not selected_activity.is_empty(): return parked_cars[vehicle_index].position
 	if vehicle_index in [DUMPER, HARLY]: return parked_cars[vehicle_index].position
 	if vehicle_index == SANDCAT: return parked_cars[SANDCAT].position
 	if vehicle_index == DOCTOR_CAR: return parked_cars[DOCTOR_CAR].position
@@ -35549,6 +35558,7 @@ func _resume_road_checkpoint() -> void:
 	if vehicle_index == BUCKET_TRUCK:
 		bucket_jobs.restore_checkpoint(self, road_checkpoint.get("bucket_job", -1))
 	warehouse.restore_job_checkpoint(road_checkpoint.get("warehouse_job"))
+	workplace_activities.restore(self,road_checkpoint.get("workplace_activity_v1"))
 	cockpit_view = road_checkpoint.get("cockpit_view", false) and vehicle_index in DRIVER_VIEW_VEHICLES and not walker.visible and not boating and tram_mode == 0 and not operating_excavator
 	if road_checkpoint.has("quests"):
 		var quests: Dictionary = road_checkpoint.quests
@@ -35779,6 +35789,7 @@ func _start_game() -> void:
 		var exit_heading := BULLDOZER_BAY.direction_to(BULLDOZER_YARD_EXIT)
 		ambulance.rotation.y = atan2(-exit_heading.x, -exit_heading.y)
 	if start_in_excavator:
+		workplace_activities.prepare_excavator(self)
 		free_drive = true
 		parked_cars[vehicle_index].show()
 		ambulance.hide()
@@ -35787,6 +35798,7 @@ func _start_game() -> void:
 		listener.position = Vector3.UP*2.5
 		operating_excavator = true
 		start_in_excavator = false
+	if not selected_activity.is_empty(): workplace_activities.start(self,selected_activity)
 	release_pedal_keys = _keyboard_pedal_pressed()
 	_update_camera(0.0, true)
 	speed = 0
@@ -35799,6 +35811,9 @@ func _start_game() -> void:
 	get_viewport().gui_release_focus()
 
 func _select_gallery_activity(index: int) -> void:
+	workplace_activities.fresh_excavator_start = false
+	if mode == "playing" and not workplace_activities.active(self).is_empty(): return
+	selected_activity = ""
 	tram_passenger.clear()
 	_select_police_boat(false)
 	start_in_excavator = false
@@ -35829,7 +35844,9 @@ func _filter_gallery() -> void:
 	category_tabs.visible = mode == "menu"
 	if mode == "menu":
 		subtitle_label.text = "Tap a star on a vehicle to add it here." if gallery_category == "Favorite vehicles" and favorites.is_empty() else "Click the pictures to choose your vehicle and driver."
-	var members: Array = GALLERY_GROUPS.get(gallery_category, [])
+	var members: Array = GALLERY_GROUPS.get(gallery_category, []).duplicate()
+	if gallery_category == "Work vehicles":
+		for item in WorkplaceActivities.ENTRIES: members.append(item.name)
 	var first_visible: Button = null
 	for tile: Button in vehicle_selector.get_children():
 		if mode == "menu":
@@ -35852,6 +35869,10 @@ func _mark_selected_vehicle(index: int) -> void:
 	tile.button_pressed = true
 
 func _on_vehicle_selected(index: int) -> void:
+	var workplace := workplace_activities.active(self)
+	if mode == "playing" and not workplace.is_empty():
+		_mark_selected_vehicle(VEHICLE_NAMES_ALL.size()+EXTRA_GALLERY_NAMES.size()+workplace_activities.index(workplace))
+		return
 	if pending_fleet_restore.any(func(entry: Dictionary) -> bool: return entry.id == index):
 		_mark_selected_vehicle(vehicle_index)
 		return
@@ -35860,6 +35881,8 @@ func _on_vehicle_selected(index: int) -> void:
 	if tipper_tip_elapsed > 0.0 or (mode == "playing" and not paused):
 		_mark_selected_vehicle(vehicle_index)
 		return
+	selected_activity = ""
+	workplace_activities.fresh_excavator_start = false
 	start_in_excavator = false
 	if mode == "menu" and (boating or tram_mode != 0): _select_gallery_activity(0)
 	if siren_player.playing:
@@ -36219,6 +36242,7 @@ func _select_player_profile(alma: bool, separate: bool) -> void:
 	play_as_alma = alma
 	separate_profiles = separate
 	if previous != _profile_section():
+		workplace_activities.leave(self)
 		var config := ConfigFile.new()
 		config.load(SETTINGS_PATH)
 		_load_player_progress(config, _profile_section())
@@ -36296,7 +36320,7 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 				var vehicle = saved_vehicles.get(index, "") if saved_vehicles is Dictionary else ""
 				if receipt == "Race won · 35 coins" and vehicle == "Monster Truck":
 					vehicle = VEHICLE_NAMES_ALL[MONSTER_TRUCK]
-				var known_vehicle: bool = vehicle in VEHICLE_NAMES_ALL or vehicle in EXTRA_GALLERY_NAMES \
+				var known_vehicle: bool = vehicle in VEHICLE_NAMES_ALL or vehicle in EXTRA_GALLERY_NAMES or WorkplaceActivities.ENTRIES.any(func(item: Dictionary) -> bool: return item.name == vehicle) \
 					or (receipt == MobileCrane.HINT_DONE and vehicle == "Mobile crane") \
 					or (receipt == phone.POLICE_PATROL_RECEIPT and vehicle == "Police boat")
 				phone.record_delivery(receipt, vehicle if known_vehicle else "")
@@ -37962,7 +37986,7 @@ func _refresh_ui() -> void:
 		hints.text = tr("{up} / ↑ Drive   ·   {left} {right} / ← → Steer   ·   {down} / ↓ Brake or reverse   ·   {seat} Get out   ·   {pause} Pause") + "\n" + camera_hint
 	elif walker.visible and not scooter.visible and not ferry_passenger and not boating and tram_mode == 0:
 		hints.text = _walking_hint()
-	if tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger):
+	if tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger) and workplace_activities.active(self).is_empty():
 		hints.text += "\n" + tr("Mouse left Gas · Right Brake · Drag to steer")
 	if tram_mode == 2:
 		hints.text += "\n" + tr("Hold left mouse to accelerate or right mouse to brake.")
@@ -37990,10 +38014,10 @@ func _refresh_ui() -> void:
 	if show_overlay: turn_preview.hide()
 	overlay.visible = show_overlay
 	overlay_panel.visible = show_overlay
-	gallery_scroll.visible = mode == "menu" or (show_overlay and not walker.visible and not operating_excavator and not boating and tram_mode == 0)
+	gallery_scroll.visible = mode == "menu" or (show_overlay and not walker.visible and not operating_excavator and not boating and tram_mode == 0 and workplace_activities.active(self).is_empty())
 	if gallery_scroll.visible: _filter_gallery()
 	else: category_tabs.hide()
-	preview_sound_button.visible = not start_in_excavator and mode == "menu" and not boating and tram_mode == 0
+	preview_sound_button.visible = selected_activity.is_empty() and not start_in_excavator and mode == "menu" and not boating and tram_mode == 0
 	preview_sound_button.text = "Stop preview" if siren_player.playing and mode == "menu" else ("Preview engine" if _siren_path(vehicle_index).is_empty() else "Preview siren")
 	brand_logo.texture = L10n.logo(TranslationServer.get_locale())
 	driving_logo.texture = brand_logo.texture
@@ -38004,12 +38028,16 @@ func _refresh_ui() -> void:
 	get_window().title = tr("Harbor Town Rollabout")
 	if mode == "menu":
 		title_label.text = "Harbor Town Rollabout"
-		start_button.text = "Start driving"
+		start_button.text = "Start work" if not selected_activity.is_empty() else "Start driving"
 		var resume := start_button.get_parent().get_node_or_null("ResumeCheckpoint") as Button
 		if resume:
 			resume.text = tr("Resume")
-			if road_checkpoint.has("walk_position"):
+			var checkpoint_activity := workplace_activities.checkpoint_entry(road_checkpoint.get("workplace_activity_v1"))
+			if not checkpoint_activity.is_empty():
+				resume.text += " · " + tr(checkpoint_activity.name)
+			elif road_checkpoint.has("walk_position"):
 				resume.text = tr("Continue walking") + " · " + tr(VEHICLE_NAMES_ALL[road_checkpoint.vehicle])
+		if not selected_activity.is_empty(): subtitle_label.text = tr(workplace_activities.entry(selected_activity).name)
 	elif mode == "complete":
 		title_label.text = "All missions complete!"
 		subtitle_label.text = tr("Well done, %s!") % ("Alma" if play_as_alma else "Axel") + "\n" + tr(_delivery_receipt())
@@ -38038,6 +38066,10 @@ func _refresh_ui() -> void:
 			if paused: start_button.text = "Resume"
 	if paused:
 		reward_badge.hide()
+		var active_workplace := workplace_activities.entry(workplace_activities.active(self))
+		if not active_workplace.is_empty():
+			start_button.text = "Resume"
+			subtitle_label.text = tr(active_workplace.name)
 	elif mode == "playing" and reward_seconds > 0:
 		reward_badge.show()
 	pause_action_picture.visible = paused and mode == "playing" and not phone.pictured_jobs.is_empty()

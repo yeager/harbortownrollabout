@@ -3411,3 +3411,15 @@ msgstr "Gå runt på Lotten. Använd den öppna grinden för att gå ombord elle
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr "Vänster spak Gå · Höger spak Se dig omkring · X Gå i land · Menu Paus"
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr "Skördetröska"
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr "Lagertruck"
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr "Börja arbeta"

@@ -3496,3 +3496,15 @@ msgstr "Promène-toi sur Lotten. Passe par la barrière ouverte pour embarquer o
 #: scripts/main.gd
 msgid "Left stick Walk · Right stick Look · X Step ashore · Menu Pause"
 msgstr "Stick gauche Marcher · Stick droit Regarder · X Débarquer · Menu Pause"
+
+#: scripts/workplace_activities.gd
+msgid "Combine harvester"
+msgstr "Moissonneuse-batteuse"
+
+#: scripts/workplace_activities.gd
+msgid "Warehouse forklift"
+msgstr "Chariot élévateur d’entrepôt"
+
+#: scripts/main.gd
+msgid "Start work"
+msgstr "Commencer le travail"
