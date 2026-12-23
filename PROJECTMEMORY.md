@@ -4,6 +4,14 @@
 
 Use Astra 6.3 (`gpt-6.3-astra`) for game asset modeling at the project owner's request.
 
+## Current release, engine and AMD evidence — 2026-12-23
+
+[Harbortown Rollabout v0.3.9](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.9) is public with verified Windows x64, macOS Apple Silicon/Intel and Linux portable/DEB/RPM packages. Exact native packaging, cross-platform PCK, macOS ad hoc signatures, checksums and public APT/RPM mirror checks are in the [release audit](docs/test-reviews/release-0.3.9-package-audit-20261223.md). macOS notarization and native Windows/macOS gameplay FPS remain open. Later main documentation does not change the v0.3.9 runtime. The current game engine pin is Godot NG build2 `26443087bfe952f18f84f3a1973f9c3bd2ad66eb` in `tools/godot_engine.json`; older build1 pin notes below are historical.
+
+The canonical clean development checkout is `/home/yeager/Dokument/ChatGPT/Harbortown Rollabout/source`. Preserve the original dirty `Axel spel` checkout and generated untracked `.uid`/`.import` files. The locally extracted v0.3.9 portable game passed headless startup and menu handoff, but physical visible desktop acceptance is open while Xwayland reports a 0 × 0 output. [Local audit](docs/test-reviews/release-0.3.9-package-audit-20261223.md#local-release-startup).
+
+Current AMD renderer and model trials remain private unless their own gates pass. Build3 dense-depot medians and the exact-failed-box cache trial do not establish a reliable FPS gain; the latter reversed in a pressure-gated held-out pair. A type-before-AABB pairing candidate passes graphical correctness and could avoid 3.62 million tests per 600-frame Bakery route, but four timing series were rejected by unrelated CPU contention on the benchmark cores. [Build3](docs/test-reviews/build3-dense-depot-amd-20261223.md), [cache](docs/test-reviews/dense-volume-exact-box-amd-20261223.md), [type gate](docs/test-reviews/pair-type-gate-amd-20261223.md). Existing library gable-vent variants have [documented geometry and visual QA](docs/model-reviews/library-gable-vent-trial-20261223.md), but mixed frame times; no active asset changed. The [imported material inventory](docs/test-reviews/imported-material-coverage-20261223.md) covers all 173 delivered older/current GLBs and does not imply scene-wide PBR completion.
+
 ## Desktop release 0.3.7 and current AMD performance — 2026-12-20
 
 [Harbortown Rollabout v0.3.7](https://github.com/yeager/harbortownrollabout/releases/tag/v0.3.7) is public from tag `f26ab14803deab30d416d34c0aecbfba371f8fcd`, with six verified Windows, macOS Apple Silicon/Intel and Linux packages. The [package audit](docs/test-reviews/release-0.3.7-package-audit-20261220.md) records checksums, native installations/startups, matching resource packs and the final secret scan. Later main commits document QA and experiments without changing the release tag. Windows RTX gameplay frame rate is still unverified.
