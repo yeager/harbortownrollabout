@@ -3859,3 +3859,13 @@ msgstr "A bordo de %s"
 #, c-format
 msgid "Walk around %s. Use the open gate to board or step ashore."
 msgstr "Camina por %s. Usa la puerta abierta para subir o bajar del barco."
+
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+#, c-format
+msgid "Screenshot saved: %s"
+msgstr "Captura guardada: %s"
+
+msgid "Could not save screenshot."
+msgstr "No se pudo guardar la captura de pantalla."

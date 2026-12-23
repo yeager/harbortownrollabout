@@ -4,8 +4,10 @@ const L10n := preload("res://l10n/localization.gd")
 const Hospital := preload("res://environment/hospital.gd")
 const RotorMotion := preload("res://scripts/rotor_motion.gd")
 const PerformanceCapture := preload("res://scripts/performance_capture.gd")
+const PhotoCapture := preload("res://scripts/photo_capture.gd")
 const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 var performance_capture: PerformanceCapture
+var photo_capture := PhotoCapture.new()
 const WheelControls := preload("res://scripts/wheel_controls.gd")
 var wheel_controls := WheelControls.new()
 var wheel_settings: VBoxContainer
@@ -1997,6 +1999,18 @@ func _start_performance_capture() -> void:
 	if status:
 		_set_performance_log_status(status, "recording" if capture.output_ready else "failed", 0, capture.save_error)
 
+func _capture_vehicle_photo() -> void:
+	if not _world_controls_available() or photo_capture.busy:
+		return
+	var subject := walker if walker.visible else ambulance
+	var was_processing := is_processing()
+	set_process(false)
+	var result: Dictionary = await photo_capture.capture(get_viewport(), camera, subject)
+	set_process(was_processing)
+	message = tr("Screenshot saved: %s") % result.path if result.ok else tr("Could not save screenshot.")
+	message_timer = 6.0
+	_refresh_ui()
+
 func _set_performance_log_status(label: Label, state: String, frame_count := 0, detail := "") -> void:
 	label.set_meta("capture_state", state)
 	label.set_meta("capture_frames", frame_count)
@@ -3012,6 +3026,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_C]: tram_passenger.close()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.meta_pressed:
+		if event.keycode == KEY_F12 and event.shift_pressed:
+			if _world_controls_available():
+				_capture_vehicle_photo.call_deferred()
+			return
 		if event.keycode == jump_key or (jump_key == KEY_0 and event.keycode == KEY_KP_0):
 			if _world_controls_available() and _can_jump_on_foot():
 				_jump_on_foot()
@@ -19904,6 +19922,7 @@ func _driving_key_entries() -> Array:
 		{"keys": ["F", "F3"] if seat_f3 else ["F"], "action": tr("Get out")},
 		{"keys": ["P", "F7"] if pause_f7 else ["P"], "action": tr("Pause")},
 		{"keys": ["9", "3"] if number_camera else ["PgUp", "PgDn"], "action": tr("Camera")},
+		{"keys": ["Shift", "F12"], "action": tr("Screenshot")},
 		{"keys": [tr("Space"), tr("Insert")] if insert_help else [tr("Space")], "action": tr("Help")},
 		{"keys": [OS.get_keycode_string(recovery_key)], "action": tr("Recover")},
 		{"keys": [OS.get_keycode_string(look_key), "↔"], "action": tr("Look around")},
@@ -32816,6 +32835,7 @@ func _build_ui() -> void:
 	status_label = Label.new()
 	footer.add_child(status_label)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	status_label.add_theme_font_size_override("font_size", 21)
 	status_label.add_theme_color_override("font_color", Color.WHITE)
 	status_label.add_theme_color_override("font_shadow_color", Color(0,0,0,0.8))

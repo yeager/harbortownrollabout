@@ -288,6 +288,7 @@ A hard crash can stop your vehicle and make smoke rise from the engine. Wait for
 | Help at a mission stop | Space |
 | Jump on foot | E |
 | Raise or lower the camera on foot or in an external vehicle view | Hold **Page Up** or **Page Down** |
+| Save an elevated front three-quarter screenshot | **Shift+F12** |
 | Open the phone | T |
 | Turn the radio on or off | J |
 | Skip to the next song, when available | N |
@@ -295,6 +296,8 @@ A hard crash can stop your vehicle and make smoke rise from the engine. Wait for
 | Quit | F10 (or F8 in Driving settings), then confirm |
 
 After more than 20 seconds standing still, the camera slowly circles your vehicle or Axel or Alma on foot. Move or adjust the camera to return to your usual view.
+
+Screenshots are saved in **Pictures/Harbortown Rollabout**. The game shows the complete saved path or a save failure in the driving footer. The normal camera returns after the image is captured.
 
 Under **Settings → Driving**, you can choose Backspace for recovery, 0 for jumping, 9 and 3 for camera height, or F2 for the phone.
 

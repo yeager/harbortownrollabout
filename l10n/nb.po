@@ -3852,3 +3852,13 @@ msgstr "Om bord på %s"
 #, c-format
 msgid "Walk around %s. Use the open gate to board or step ashore."
 msgstr "Gå rundt på %s. Bruk den åpne grinden for å gå om bord eller i land."
+
+msgid "Screenshot"
+msgstr "Skjermbilde"
+
+#, c-format
+msgid "Screenshot saved: %s"
+msgstr "Skjermbilde lagret: %s"
+
+msgid "Could not save screenshot."
+msgstr "Kunne ikke lagre skjermbildet."

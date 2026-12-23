@@ -3781,3 +3781,13 @@ msgstr ""
 #, c-format
 msgid "Walk around %s. Use the open gate to board or step ashore."
 msgstr ""
+
+msgid "Screenshot"
+msgstr ""
+
+#, c-format
+msgid "Screenshot saved: %s"
+msgstr ""
+
+msgid "Could not save screenshot."
+msgstr ""

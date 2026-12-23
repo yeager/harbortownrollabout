@@ -3848,3 +3848,13 @@ msgstr "Laivalla: %s"
 #, c-format
 msgid "Walk around %s. Use the open gate to board or step ashore."
 msgstr "Kävele %s-laivalla. Kulje avoimesta portista laivaan tai maihin."
+
+msgid "Screenshot"
+msgstr "Kuvakaappaus"
+
+#, c-format
+msgid "Screenshot saved: %s"
+msgstr "Kuvakaappaus tallennettu: %s"
+
+msgid "Could not save screenshot."
+msgstr "Kuvakaappausta ei voitu tallentaa."
