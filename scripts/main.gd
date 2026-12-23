@@ -1293,6 +1293,8 @@ var mobile_crane := MobileCrane.new()
 const SpaceMuseum := preload("res://environment/space_museum.gd")
 const HarvestLandmark := preload("res://environment/harvest_landmark.gd")
 var harvest_landmark := HarvestLandmark.new()
+const HockeyRink := preload("res://environment/hockey_rink.gd")
+var hockey_rink := HockeyRink.new()
 const ConstructionSite := preload("res://environment/construction_site.gd")
 var construction_site := ConstructionSite.new()
 const Warehouse := preload("res://environment/warehouse.gd")
@@ -2351,7 +2353,7 @@ func _process(delta: float) -> void:
 					_require_centered_sticks()
 					_update_route_arrows()
 					_refresh_ui()
-		elif walker.visible or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job:
+		elif walker.visible or harvest_landmark.driving or hockey_rink.driving or mobile_crane.working or warehouse.forklift_job:
 			_walk(delta, rail_bodies)
 		elif _dumper_controls() and dumper_vehicle.tipping:
 			_advance_dumper_tip(delta)
@@ -2648,7 +2650,7 @@ func _save_checkpoint() -> void:
 			road_checkpoint["police_boating"] = police_boating
 			if boat_cab_view:
 				road_checkpoint["boat_cab_view"] = true
-		elif walker.visible or harvest_landmark.driving:
+		elif walker.visible or harvest_landmark.driving or hockey_rink.driving:
 			road_checkpoint["carried_parcel_leg"] = carried_parcel_leg
 			road_checkpoint["walk_position"] = walker.position
 			road_checkpoint["walk_heading"] = walker.rotation.y
@@ -2662,6 +2664,7 @@ func _save_checkpoint() -> void:
 				road_checkpoint["ferry_walk_v1"] = ferry_walk.checkpoint(self)
 		if harvest_landmark.driving or not harvest_landmark.harvested.is_empty():
 			road_checkpoint["kornvik_harvest"] = harvest_landmark.checkpoint()
+		road_checkpoint["rink_ice"] = hockey_rink.checkpoint()
 		road_checkpoint["quests"] = {
 			"shoe": shoe_quest, "cat": cat_quest, "shoe_owner": shoe_owner.position,
 			"cat_owner": cat_owner.position, "lost_cat": lost_cat.position,
@@ -2721,7 +2724,7 @@ func _look_around(motion: Vector2) -> void:
 		passenger_look.x = wrapf(passenger_look.x - motion.x * .007, -PI, PI)
 		passenger_look.y = clampf(passenger_look.y - motion.y * .006, -1.1, 1.1)
 		return
-	if (tram_mode == 2 and tram_cab_view) or (harvest_landmark.driving and harvest_landmark.cab_view) \
+	if (tram_mode == 2 and tram_cab_view) or (harvest_landmark.driving and harvest_landmark.cab_view) or (hockey_rink.driving and hockey_rink.cab_view) \
 			or (boating and boat_cab_view) \
 			or (cockpit_view and not walker.visible and not boating and tram_mode == 0):
 		cockpit_look.x = clampf(cockpit_look.x-motion.x*.007,-1.4,1.4)
@@ -2908,7 +2911,7 @@ func _jump_on_foot() -> void:
 	walk_jump_left = WALK_JUMP_TIME
 
 func _can_jump_on_foot() -> bool:
-	if harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return false
+	if hockey_rink.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return false
 	return walker.visible and not boule_seated and not scooter.visible and not ferry_passenger and tram_mode == 0 and not operating_excavator and not boating and walk_jump_left <= 0.0
 
 func _tablet_camera_input(event: InputEvent) -> void:
@@ -3265,6 +3268,11 @@ func _radio_announcement_target_gain() -> float:
 	return radio_announcement_gain_db - (18.0 if phone.speaking() or transit_voice.playing else 0.0)
 
 func _honk() -> void:
+	if hockey_rink.driving:
+		if _forklift_controls_available() and not horn.playing:
+			horn.stream = load(vehicle_audio.profile("warehouse_forklift").horn)
+			horn.play()
+		return
 	var driving_combine := harvest_landmark.driving
 	var driving_forklift := is_instance_valid(warehouse) and warehouse.forklift_job
 	if not _world_controls_available() or ((driving_forklift or driving_combine) and not _forklift_controls_available()) or tram_mode == 1 or horn.playing:
@@ -6029,6 +6037,7 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 	gull_delay = bird_rng.randf_range(19.0, 42.0)
 
 func _player_actor() -> Node3D:
+	if hockey_rink.driving: return hockey_rink.machine
 	if harvest_landmark.driving: return harvest_landmark.combine
 	if operating_excavator: return excavator
 	if boating: return launch
@@ -6125,6 +6134,7 @@ func _build_world() -> void:
 	await _startup_step(30, "Preparing city landmarks…")
 	harvest_landmark.build(self, ConcretePlant.SITE.x - ConcretePlant.YARD_HALF_WIDTH)
 	SpaceMuseum.new().build(self, WESTMOST_STREET_X - ROAD_HALF)
+	hockey_rink.build(self)
 	await _startup_step(31, "Preparing city landmarks…")
 	work_vehicle_yard.build(self)
 	work_vehicle_yard._warning_beacon(mobile_crane, Vector3(1.02, 2.15, -3.39))
@@ -17095,7 +17105,7 @@ func _apply_player_appearance() -> void:
 	var jacket := _material(colour, .83, false, jacket_tile)
 	var alma_hair := ShaderMaterial.new()
 	alma_hair.shader = preload("res://characters/bob_hair.gdshader")
-	for figure: Node3D in [walker, skipper, road_driver, harvest_landmark.operator]:
+	for figure: Node3D in [walker, skipper, road_driver, harvest_landmark.operator, hockey_rink.operator]:
 		figure.scale = Vector3.ONE*(.88 if play_as_alma else 1.0)
 		figure.get_node("Face").mesh = preload("res://characters/AlmaFace.obj") if play_as_alma else preload("res://characters/Face.obj")
 		figure.get_node("AxelPortrait").visible = not play_as_alma
@@ -17182,6 +17192,8 @@ func _apply_player_appearance() -> void:
 	_update_skipper_seat()
 	if harvest_landmark.driving:
 		harvest_landmark._seat_operator()
+	if hockey_rink.driving:
+		hockey_rink.seat_operator()
 	road_driver.scale *= .78
 	road_driver.position = Vector3(-.32, .88 - .87 * road_driver.scale.y, -.04)
 
@@ -19561,6 +19573,20 @@ func _step_through_shopper(car: Node3D, landing: Vector3, entering: bool) -> voi
 
 func _change_seat() -> void:
 	if wash_hall.mist.visible: _stop_wash()
+	if mode == "playing" and not paused and hockey_rink.is_inside_tree():
+		if hockey_rink.driving:
+			if hockey_rink.leave():
+				_sync_machine_listener()
+				_update_camera(0, true)
+				_refresh_ui()
+				_save_checkpoint()
+			return
+		if not boating and tram_mode == 0 and not ferry_passenger and hockey_rink.can_board():
+			if hockey_rink.board():
+				_sync_machine_listener()
+				_update_camera(0, true)
+				_refresh_ui()
+			return
 	if crash_tow_left > 0.0:
 		return
 	if evening_parade.playing():
@@ -19973,6 +19999,18 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if phone.handset.is_visible_in_tree():
 		keys = Vector2.ZERO
 		walking_velocity = Vector3.ZERO
+	if hockey_rink.driving:
+		var available := _forklift_controls_available() and _keyboard_pedals_available()
+		if available:
+			var gas := _gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT)
+			var brake := _gamepad_trigger(JOY_AXIS_TRIGGER_LEFT)
+			if mouse_gas: gas = 1.0
+			if mouse_brake or brake_pedal_held: brake = 1.0
+			if gas > 0.0: keys.y = -gas
+			if brake > 0.0: keys.y = brake if gas <= 0.0 else 0.0
+		hockey_rink.advance(keys if available else Vector2.ZERO, delta)
+		driving_hints.text = hockey_rink.hint()
+		return
 	if harvest_landmark.driving:
 		harvest_landmark.advance(keys if _forklift_controls_available() else Vector2.ZERO,delta)
 		driving_hints.text = harvest_landmark.hint()
@@ -20144,7 +20182,7 @@ func _controller_button_caption(caption: String, button: String) -> String:
 	return caption.get_slice(" · ", 0) + " · " + button
 
 func _update_entry_button() -> void:
-	if harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
+	if hockey_rink.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
 		entry_marker.hide()
 		seat_button.disabled = false
 		seat_button.text = _seat_action_caption("Get out · F")
@@ -20168,6 +20206,11 @@ func _launch_at_berth() -> bool:
 	return absf(launch_speed) <= BOAT_BERTH_SPEED and Vector2(launch.position.x,launch.position.z).distance_to(Vector2(berth.x,berth.z)) <= BOAT_BERTH_RADIUS
 
 func _set_entry_action() -> void:
+	if mode == "playing" and not paused and not boating and tram_mode == 0 and not ferry_passenger and hockey_rink.can_board():
+		entry_marker.hide()
+		seat_button.disabled = false
+		seat_button.text = (tr("Enter %s") % tr(HockeyRink.VEHICLE_NAME)) + " · F"
+		return
 	if mode == "playing" and not paused and not boating and tram_mode == 0 and not ferry_passenger \
 			and harvest_landmark.can_board():
 		entry_marker.hide()
@@ -20627,6 +20670,8 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	return actor
 
 func _listener_velocity() -> Vector3:
+	if hockey_rink.driving:
+		return -hockey_rink.machine.global_basis.z * hockey_rink.drive_speed
 	if ferry_passenger:
 		return ferry_walk.world_velocity(self)
 	if is_instance_valid(warehouse) and warehouse.forklift_job:
@@ -31477,6 +31522,9 @@ func _toggle_camera_view() -> void:
 		tram_cab_view = not tram_cab_view
 		cockpit_look = Vector2.ZERO
 		_set_tram_cab_driver_visible(not tram_cab_view)
+	elif hockey_rink.driving:
+		hockey_rink.cab_view = not hockey_rink.cab_view
+		cockpit_look = Vector2.ZERO
 	elif mobile_crane.working:
 		mobile_crane.cab_view = not mobile_crane.cab_view
 	elif walker.visible and not harvest_landmark.driving:
@@ -31527,6 +31575,8 @@ func _update_idle_camera(delta: float) -> bool:
 	if operating_excavator:
 		subject = cab_turntable
 		tool = bucket_joint
+	elif hockey_rink.driving:
+		subject = hockey_rink.machine
 	elif harvest_landmark.driving:
 		subject = harvest_landmark.combine
 	elif mobile_crane.working:
@@ -31650,7 +31700,7 @@ func _prepare_road_camera_height_input() -> void:
 func _update_camera_height_input(delta: float) -> void:
 	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
 		return
-	if operating_excavator or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
+	if operating_excavator or hockey_rink.driving or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
 			or bucket_jobs.deployed() or crash_tow_left > 0.0 or tram_mode == 1 or (boating and boat_cab_view):
 		return
 	var raise_camera := Input.is_action_pressed("camera_raise")
@@ -31673,7 +31723,10 @@ func _update_camera_height_input(delta: float) -> void:
 func _sync_machine_listener() -> void:
 	var mount: Node3D
 	var eye: Vector3
-	if harvest_landmark.driving:
+	if hockey_rink.driving:
+		mount = hockey_rink.machine
+		eye = hockey_rink.driver_eye()
+	elif harvest_landmark.driving:
 		mount = harvest_landmark.combine
 		eye = harvest_landmark.driver_eye()
 	elif mobile_crane.working:
@@ -31682,7 +31735,7 @@ func _sync_machine_listener() -> void:
 	elif is_instance_valid(warehouse) and warehouse.forklift_job:
 		mount = warehouse.loader
 		eye = warehouse.operator_ear
-	elif listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret \
+	elif listener.get_parent() == hockey_rink.machine or listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret \
 			or (is_instance_valid(warehouse) and listener.get_parent() == warehouse.loader):
 		listener.reparent(walker, false)
 		listener.transform = Transform3D(walker.global_basis.inverse() * walk_basis, Vector3.UP * 1.6)
@@ -31838,6 +31891,19 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		var focus := excavator.position + Vector3.UP*2.2
 		camera.position = focus + cab_turntable.global_basis * Vector3(8,4,-9).rotated(Vector3.UP,orbit_angle)
 		camera.look_at(focus + cab_turntable.global_basis.z*1.8)
+		return
+	if hockey_rink.driving:
+		var machine := hockey_rink.machine
+		camera.fov = 58
+		if hockey_rink.cab_view:
+			var eye := hockey_rink.driver_eye()
+			var direction := Vector3(0, -.12, -1).rotated(Vector3.RIGHT, cockpit_look.y).rotated(Vector3.UP, cockpit_look.x)
+			camera.fov = 76
+			camera.global_position = machine.to_global(eye)
+			camera.look_at(machine.to_global(eye + direction))
+		else:
+			camera.global_position = machine.to_global(Vector3(0, 4.5, 7.7).rotated(Vector3.UP, orbit_angle))
+			camera.look_at(machine.to_global(Vector3(0, 1.0, .2)))
 		return
 	if harvest_landmark.driving:
 		camera.fov = 58
@@ -34693,6 +34759,14 @@ func _restored_street_supports() -> Array[AABB]:
 	return supports
 
 func _recover_position() -> void:
+	if hockey_rink.driving:
+		var exited := hockey_rink.leave(true)
+		_sync_machine_listener()
+		_update_camera(0, true)
+		_refresh_ui()
+		message = "Back in a safe place." if exited else "No clear spot yet. Try again in a moment."
+		message_timer = 4
+		return
 	if crash_tow_left > 0.0:
 		return
 	if harvest_landmark.driving:
@@ -35802,6 +35876,7 @@ func _resume_road_checkpoint() -> void:
 			_set_boule_seated(true)
 	var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
 	harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {})
+	hockey_rink.restore(road_checkpoint.get("rink_ice"))
 	_restore_parked_mixer()
 
 	_refresh_address_route_target(true)
@@ -35893,6 +35968,7 @@ func _start_game() -> void:
 	bucket_jobs.reset(self)
 	pancake_rescue.reset()
 	if harvest_landmark.driving: harvest_landmark.leave(true)
+	if hockey_rink.driving: hockey_rink.leave(true)
 	boat_wakes.clear()
 	_clear_wake_trails()
 	launch_steering_roll = 0.0
@@ -36509,6 +36585,7 @@ func _select_player_profile(alma: bool, separate: bool) -> void:
 		_restore_gravel_progress()
 		var saved_harvest: Variant = road_checkpoint.get("kornvik_harvest")
 		harvest_landmark.restore(saved_harvest if saved_harvest is Dictionary else {}, false)
+		hockey_rink.restore(road_checkpoint.get("rink_ice"), false)
 		for marker: Node3D in star_markers.values():
 			marker.hide()
 			marker.queue_free()
@@ -36576,11 +36653,12 @@ func _load_player_progress(config: ConfigFile, section: String) -> void:
 				var kg = saved_gravel.get(index, 0)
 				if kg is int and kg > 0:
 					phone.gravel_receipt_kg[phone.delivery_receipts.size()] = kg
-			if phone.RECEIPT_DESTINATIONS.has(receipt) or receipt in phone.FOOT_RECEIPTS.values():
+			if phone.RECEIPT_DESTINATIONS.has(receipt) or receipt in phone.FOOT_RECEIPTS.values() or receipt == HockeyRink.RECEIPT:
 				var vehicle := VehicleLabels.canonical_name(saved_vehicles.get(index, "") if saved_vehicles is Dictionary else "")
 				if receipt == "Race won · 35 coins" and vehicle == "Monster Truck":
 					vehicle = VEHICLE_NAMES_ALL[MONSTER_TRUCK]
 				var known_vehicle: bool = vehicle in VEHICLE_NAMES_ALL or vehicle in EXTRA_GALLERY_NAMES or WorkplaceActivities.ENTRIES.any(func(item: Dictionary) -> bool: return item.name == vehicle) \
+					or (receipt == HockeyRink.RECEIPT and vehicle == HockeyRink.VEHICLE_NAME) \
 					or (receipt == MobileCrane.HINT_DONE and vehicle == "Mobile crane") \
 					or (receipt == phone.POLICE_PATROL_RECEIPT and vehicle == "Police boat")
 				phone.record_delivery(receipt, vehicle if known_vehicle else "")
@@ -38122,6 +38200,8 @@ func _refresh_ui() -> void:
 		pause_button.text += " · ☰" if _shows_controller_hints() else _movement_hint(" · {pause}")
 	if evening_parade.playing():
 		mission_label.text = tr(evening_parade.TITLE)
+	elif hockey_rink.driving:
+		mission_label.text = hockey_rink.hint()
 	elif harvest_landmark.driving:
 		mission_label.text = harvest_landmark.hint()
 	elif ferry_passenger:
@@ -38175,14 +38255,16 @@ func _refresh_ui() -> void:
 	for control in [light_button, siren_button, pause_button]:
 		control.focus_mode = Control.FOCUS_NONE if show_overlay else Control.FOCUS_ALL
 	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
-	if harvest_landmark.driving or mobile_crane.working:
+	if hockey_rink.driving or harvest_landmark.driving or mobile_crane.working:
 		camera_button.visible = not show_overlay
 	if tram_mode == 1:
 		camera_button.visible = not show_overlay
 	if tram_mode == 2:
 		camera_button.visible = not show_overlay and not tram.main_cab_controls.is_empty()
 	var driver_view_active := tram_cab_view if tram_mode == 2 else (boat_cab_view if boating else cockpit_view)
-	if harvest_landmark.driving:
+	if hockey_rink.driving:
+		driver_view_active = hockey_rink.cab_view
+	elif harvest_landmark.driving:
 		driver_view_active = harvest_landmark.cab_view
 	elif mobile_crane.working:
 		driver_view_active = mobile_crane.cab_view
@@ -38251,8 +38333,11 @@ func _refresh_ui() -> void:
 		hints.text += "\n" + tr("Hold left mouse to drive forward or right mouse to reverse.") + "   ·   " + camera_hint
 		for control in [horn_button, light_button, siren_button]:
 			control.hide()
-	elif harvest_landmark.driving:
+	elif harvest_landmark.driving or hockey_rink.driving:
 		hints.text = tr("{up} / ↑ Drive   ·   {left} {right} / ← → Steer   ·   {down} / ↓ Brake or reverse   ·   {seat} Get out   ·   {pause} Pause") + "\n" + camera_hint
+		if hockey_rink.driving:
+			for control in [light_button, siren_button, flash_button]:
+				control.hide()
 	elif walker.visible and not scooter.visible and not ferry_passenger and not boating and tram_mode == 0:
 		hints.text = _walking_hint()
 	if tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger) and workplace_activities.active(self).is_empty():
@@ -38268,7 +38353,7 @@ func _refresh_ui() -> void:
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
 	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
 		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \
-		and not harvest_landmark.driving and not ferry_passenger
+		and not harvest_landmark.driving and not hockey_rink.driving and not ferry_passenger
 	keyboard_hint_grid.visible = show_key_grid
 	if show_key_grid:
 		hints.hide()
@@ -38701,7 +38786,7 @@ func _refresh_speedometer() -> void:
 		vovlo_speed_needle.rotation.z = 4.482 * fraction
 	var driving_forklift := is_instance_valid(warehouse) and warehouse.forklift_job
 	speedometer_face.visible = mode == "playing" and not paused and not ferry_passenger and (
-		driving_forklift or harvest_landmark.driving or scooter.visible or tram_mode == 2 or (tram_mode == 0 and (boating or operating_excavator or not walker.visible)))
+		driving_forklift or hockey_rink.driving or harvest_landmark.driving or scooter.visible or tram_mode == 2 or (tram_mode == 0 and (boating or operating_excavator or not walker.visible)))
 	if not speedometer_face.visible:
 		return
 	if tablet_controls:
@@ -38719,7 +38804,7 @@ func _refresh_speedometer() -> void:
 		speedometer_kmh = kmh
 		speedometer.text = tr("%d km/h") % kmh
 	var scale_limit := 30.0
-	if operating_excavator or driving_forklift:
+	if operating_excavator or driving_forklift or hockey_rink.driving:
 		scale_limit = 10.0
 	elif boating:
 		scale_limit = 40.0
@@ -39148,6 +39233,9 @@ func replace_driving_surface(index: int, bounds: AABB) -> void:
 
 
 func _surface_height(x: float, z: float) -> float:
+	if x >= HockeyRink.SITE.x - 30.0 and x <= HockeyRink.SITE.x + 30.0:
+		var rink_height := hockey_rink.surface_at(x, z)
+		if is_finite(rink_height): return rink_height
 	if x >= HIGH_BRIDGE_X[0] and x <= HIGH_BRIDGE_X[3] and minf(absf(z+48.0), absf(z)) <= 5.8:
 		return _bridge_rise(x, z) - .02 + (.16 if minf(absf(z+48.0), absf(z)) >= 4.95 else 0.0)
 	if x >= QUAY_BRIDGE_LINK_START and x <= QUAY_BRIDGE_LINK_END:

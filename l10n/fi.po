@@ -5,6 +5,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Lay ice across the whole rink."
+msgstr "Kunnosta koko kaukalon jää."
+
+msgid "The whole hockey rink is ready!"
+msgstr "Koko jääkiekkokaukalo on valmis!"
+
+msgid "Ice resurfacer"
+msgstr "Jäänhoitokone"
+
 msgid "Harbor Town Rollabout"
 msgstr "Vauhtia satamakaupungissa"
 

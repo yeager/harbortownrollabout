@@ -27,7 +27,7 @@ def pivot(name, parent=None, at=(0, 0, 0)):
     return item
 
 
-def finish(name, metal=0, rough=.42, alpha=1):
+def finish(name, metal=0, rough=.42, alpha=1, palette=None):
     material = bpy.data.materials.new(name)
     material.use_nodes = True
     nodes = material.node_tree.nodes
@@ -40,6 +40,29 @@ def finish(name, metal=0, rough=.42, alpha=1):
     colour = nodes.new("ShaderNodeVertexColor")
     colour.layer_name = "Finish"
     material.node_tree.links.new(colour.outputs["Color"], surface.inputs["Base Color"])
+    if palette:
+        # Eight padded tiles keep one surface per joint. G = roughness,
+        # B = metallic. R is neutral ambient occlusion.
+        image = bpy.data.images.new(name+" ORM", width=64, height=32, alpha=False)
+        image.colorspace_settings.name = 'Non-Color'
+        pixels = []
+        for y in range(32):
+            for x in range(64):
+                roughness, metallic = palette[y//16*4+x//16][:2]
+                pixels.extend((1,roughness,metallic,1))
+        image.pixels[:] = pixels
+        image.pack()
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = image
+        texture.location = (-690, -310)
+        separate = nodes.new("ShaderNodeSeparateColor")
+        separate.location = (-330, -310)
+        links = material.node_tree.links
+        links.new(texture.outputs["Color"], separate.inputs[0])
+        links.new(separate.outputs[1], surface.inputs["Roughness"])
+        links.new(separate.outputs[2], surface.inputs["Metallic"])
+        colour.location = (-360, 230)
+        material["tiles"] = {c:i for i,(_,_,codes) in enumerate(palette) for c in codes}
     return material
 
 
@@ -127,6 +150,14 @@ class Batch:
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(island_margin=.002)
         bpy.ops.object.mode_set(mode="OBJECT")
+        if "tiles" in material:
+            # Keep smart-projected islands within the central half of each tile.
+            uv = mesh.uv_layers.active.data
+            for index, loop in enumerate(mesh.color_attributes["Finish"].data):
+                code = "".join(f"{round(c*255):02x}" for c in loop.color_srgb[:3])
+                tile = material["tiles"].get(code,0)
+                u,v = uv[index].uv
+                uv[index].uv = ((tile%4+.25+.5*u)/4,(tile//4+.25+.5*v)/2)
         return obj
 
 

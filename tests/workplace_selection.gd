@@ -8,6 +8,7 @@ func state(game, key: String) -> Vector3:
 		"combine": return game.harvest_landmark.combine.position
 		"mobile_crane": return Vector3(game.mobile_crane.swing,game.mobile_crane.hook_height,0)
 		"warehouse_forklift": return Vector3(0,0,game.warehouse.loader.position.z)
+		"ice_resurfacer": return game.hockey_rink.machine.position
 	return Vector3.ZERO
 
 func probe() -> void:
@@ -22,7 +23,7 @@ func probe() -> void:
 		game.set_script(legacy)
 	root.add_child(game)
 	game.set_process(false)
-	for key in ["combine","mobile_crane","warehouse_forklift"]:
+	for key in ["combine","mobile_crane","warehouse_forklift","ice_resurfacer"]:
 		game.mode="menu"
 		game._on_vehicle_selected(0)
 		game.workplace_activities.select(game,key)

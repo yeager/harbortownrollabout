@@ -7,6 +7,7 @@ const ENTRIES := [
 	{"id":"combine", "name":"Combine harvester", "thumbnail":"res://vehicles/menu_sites/combine.png", "start":"_start_combine"},
 	{"id":"mobile_crane", "name":"Mobile crane", "thumbnail":"res://vehicles/menu_sites/mobile_crane.png", "start":"_start_crane"},
 	{"id":"warehouse_forklift", "name":"Warehouse forklift", "thumbnail":"res://vehicles/menu_sites/warehouse_forklift.png", "start":"_start_forklift"},
+	{"id":"ice_resurfacer", "name":"Ice resurfacer", "thumbnail":"res://vehicles/menu_sites/ice_resurfacer.png", "start":"_start_rink"},
 ]
 
 func select_excavator(game) -> void:
@@ -38,6 +39,7 @@ func entry(key: String) -> Dictionary:
 	return {}
 
 func active(game) -> String:
+	if game.hockey_rink.driving: return "ice_resurfacer"
 	if game.harvest_landmark.driving: return "combine"
 	if game.mobile_crane.working: return "mobile_crane"
 	if game.warehouse.forklift_job: return "warehouse_forklift"
@@ -93,7 +95,13 @@ func _start_forklift(game) -> bool:
 	warehouse.job_action()
 	return warehouse.forklift_job
 
+func _start_rink(game) -> bool:
+	var rink = game.hockey_rink
+	game.walker.global_position = rink.machine.find_child("Boarding point", true, false).global_position
+	return rink.board()
+
 func leave(game) -> void:
+	if game.hockey_rink.driving: game.hockey_rink.leave(true)
 	if game.harvest_landmark.driving: game.harvest_landmark.leave(true)
 	if game.mobile_crane.working: game.mobile_crane.leave()
 	if game.warehouse.forklift_job: game.warehouse.leave_forklift_job()

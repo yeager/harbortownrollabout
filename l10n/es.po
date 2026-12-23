@@ -5,6 +5,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Lay ice across the whole rink."
+msgstr "Prepara el hielo de toda la pista."
+
+msgid "The whole hockey rink is ready!"
+msgstr "¡Toda la pista de hockey está lista!"
+
+msgid "Ice resurfacer"
+msgstr "Máquina de mantenimiento del hielo"
+
 msgid "Harbor Town Rollabout"
 msgstr "A toda marcha por el puerto"
 

@@ -3,6 +3,15 @@ msgstr ""
 "Language: \n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Lay ice across the whole rink."
+msgstr ""
+
+msgid "The whole hockey rink is ready!"
+msgstr ""
+
+msgid "Ice resurfacer"
+msgstr ""
+
 msgid "Harbor Town Rollabout"
 msgstr ""
 
