@@ -16660,6 +16660,7 @@ func _update_daylight(delta: float) -> void:
 		return
 	var previous_night := last_night
 	last_night = night
+	hockey_rink.visuals.update_lights(night)
 	if graphics_quality.renderer == "gl_compatibility" and graphics_quality.values.get("sun_shadows", graphics_quality.DEFAULT) == graphics_quality.DEFAULT:
 		graphics_quality.apply_sun_shadows(city_sun, night)
 	if lights_on or police_boat_lights_on:

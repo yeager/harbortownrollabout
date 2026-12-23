@@ -177,4 +177,47 @@ for end in [-1,1]:
 pivot("Resurfacer home",root,(36,0,4))
 pivot("Service entrance",root,(30+CLEARANCE,0,4))
 pivot("Public entrance",root,(30+CLEARANCE,0,-1.75))
+def floodlights():
+    towers, optics = Batch(), Batch()
+    for side in (-1, 1):
+        for x in (-14, 14):
+            z = side*15.59
+            towers.box((x,.114,z),(.52,.26,.52),"a7b3b7")
+            towers.box((x,.26,z),(.39,.036,.39),trim)
+            for dx in (-.15,.15):
+                for dz in (-.15,.15):
+                    towers.rod((x+dx,.278,z+dz),(x+dx,.32,z+dz),.028,steel,6)
+            towers.loft([[(x+r*cos(t*tau/10),h,z+r*sin(t*tau/10)) for t in range(10)]
+                         for r,h in ((.126,.278),(.074,10.03))],steel)
+            towers.box((x,1.3,z+side*.126),(.22,.41,.13),trim)
+            towers.box((x,1.3,z+side*.195),(.19,.37,.018),blue)
+            towers.box((x,10,z),(1.98,.125,.19),trim)
+            pivot("Floodlight aim",root,(x,10.5,z))
+            for wing in (-1,1):
+                cx = x+wing*.54
+                towers.rod((x,9.37,z),(cx,9.967,z),.033,steel)
+                for edge in (-1,1):
+                    a = cx+edge*.352
+                    towers.box((a,10.298,z+side*wing*edge*.10),(.041,.49,.088),trim)
+                towers.rod((cx-.39,10.5,z-side*wing*.114),(cx+.39,10.5,z+side*wing*.114),.037,steel)
+                # Pan each half of a pair away from the pole centreline.
+                def point(u,v,w):
+                    forward = .6*v+.8*w
+                    return (cx+.96*u+wing*.28*forward,10.5+.8*v-.6*w,
+                            z-side*(.96*forward-wing*.28*u))
+                def arc(r,d,i):
+                    return point(r*cos(i*tau/16),r*sin(i*tau/16),d)
+                towers.loft([[arc(r,d,i) for i in range(16)] for r,d in
+                             ((.20,-.17),(.32,-.07),(.32,.08))],trim)
+                towers.loft([[arc(r,d,i) for r,d in ((.32,-.015),(.337,-.015),
+                             (.337,.21),(.32,.21))] for i in range(9)],steel)
+                optics.rod(point(0,0,.079),point(0,0,.095),.29,"ebf7ff",16)
+                for i in (0,4):
+                    towers.rod(arc(.30,.1,i),arc(.30,.1,i+8),.014,trim,6)
+                towers.rod(point(0,0,.094),point(0,0,.126),.047,trim,8)
+    towers.build("Floodlight towers",root,paint,smooth=True)
+    optics.build("Floodlight lenses",root,finish("Floodlight glass",0,.18))
+
+
+floodlights()
 save("hockey_rink","environment",root)

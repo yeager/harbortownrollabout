@@ -10,6 +10,28 @@ var obstacle_bounds: Array[int] = []
 var texture: ImageTexture
 var uploaded_revision := -1
 var upload_elapsed := 0.0
+var ice_finishes: Array[ShaderMaterial] = []
+var lenses: StandardMaterial3D
+
+func _build_lights() -> void:
+	var glass := model.find_child("Floodlight lenses", true, false) as MeshInstance3D
+	lenses = glass.get_active_material(0).duplicate()
+	lenses.emission_enabled = true
+	lenses.emission = Color("#e8f4ff")
+	glass.material_override = lenses
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for mount: Node3D in model.find_children("Floodlight aim*", "Node3D", true, false):
+		add_bound(AABB(Vector3(mount.position.x - .26, 0, mount.position.z - .26),
+			Vector3(.52, mount.position.y, .52)))
+	update_lights(city.last_night)
+
+func update_lights(night: float) -> void:
+	if not lenses:
+		return
+	var level := smoothstep(.18, .86, night)
+	lenses.emission_energy_multiplier = level * 4.0
+	for surface in ice_finishes:
+		surface.set_shader_parameter("floodlight", level)
 
 func build(rink: Node3D) -> void:
 	owner = rink
@@ -38,6 +60,7 @@ func build(rink: Node3D) -> void:
 	finish.shader = preload("res://environment/rink_ice.gdshader")
 	finish.set_shader_parameter("coverage", texture)
 	finish.set_shader_parameter("rink_origin", owner.global_position)
+	ice_finishes.append(finish)
 	ice.material_override = finish
 	ice.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var markings := model.find_child("Hockey markings", true, false) as MeshInstance3D
@@ -48,8 +71,10 @@ func build(rink: Node3D) -> void:
 		ink.set_shader_parameter("coverage", texture)
 		ink.set_shader_parameter("rink_origin", owner.global_position)
 		ink.set_shader_parameter("line_color", original.albedo_color)
+		ice_finishes.append(ink)
 		markings.set_surface_override_material(index, ink)
 	markings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_lights()
 	upload(true)
 
 func add_bound(local: AABB) -> int:
