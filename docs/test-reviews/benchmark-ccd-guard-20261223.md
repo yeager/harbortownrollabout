@@ -1,0 +1,7 @@
+# AMD benchmark CPU-cluster gate
+
+`tools/benchmark_ccd_guard.py` samples actual Linux `/proc/stat` busy ticks on the measured CPU set, instead of treating every process whose affinity includes those CPUs as active there. The default set is the local X3D benchmark cluster `0-7,16-23`. Every live thread of an optional measured Godot PID must have affinity confined to that set before its CPU ticks are subtracted. Memory full-pressure limits match `benchmark_memory_guard.py` (2% avg60 preflight and three 5% avg10 samples). The tool reports one JSON row per second and rejects the first CPU sample over 0.25 unrelated cores.
+
+Use a 30-second preflight before a paired frame-time series and run a second gate with `--pid` beside each measured Godot process. A passing gate is necessary, not sufficient: focus, route, draw, graphics, shader-cache and endpoint-image checks still apply. The 1-second `/proc/stat` sampling has jiffy resolution, and a process can migrate between CPUs during a sample. The tool does not alter system affinity or stop unrelated jobs. It is local measurement infrastructure, not a game FPS change.
+
+The private prototype was checked with synthetic load pinned to CPU25 (accepted), CPU0 (rejected), owned CPU0 time (subtracted), and a measured PID whose affinity left the cluster (rejected). The tracked version's deterministic parser/counter/pressure tests are in `tests/test_benchmark_ccd_guard.py`. No product engine pin or graphics default changes.
