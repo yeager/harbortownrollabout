@@ -110,6 +110,7 @@ extends SceneTree
 ## Each measured interval must include one completed draw, even without --require-focus.
 ## Use --require-focus to reject a run with any unfocused samples.
 ## Use --max-frame-ms=NUMBER to reject a run above a caller-selected frame time.
+## Use --min-drive-progress=METRES with --drive to reject a route that stops before its target.
 ## Both checks preserve the CSV and summary before returning a nonzero exit code.
 ## Use --warm-route to render the full route once before advancing the traffic simulation.
 ## Add --warm-sunset with --warm-route and --sunset to render the lighting transition during warmup.
@@ -228,6 +229,7 @@ func run() -> void:
 	var expected_trajectory := ""
 	var sample_frames := 240
 	var max_frame_ms := INF
+	var min_drive_progress := 0.0
 	for option in options:
 		if option.begins_with("--expect-traffic="):
 			expected_traffic = option.trim_prefix("--expect-traffic=")
@@ -255,6 +257,13 @@ func run() -> void:
 				quit(2)
 				return
 			max_frame_ms = limit.to_float()
+		elif option.begins_with("--min-drive-progress="):
+			var distance := option.trim_prefix("--min-drive-progress=")
+			if not drive or not distance.is_valid_float() or not is_finite(distance.to_float()) or distance.to_float() <= 0.0:
+				printerr("--min-drive-progress requires --drive and a positive finite distance in metres.")
+				quit(2)
+				return
+			min_drive_progress = distance.to_float()
 		elif option.begins_with("--image="):
 			image_path = option.trim_prefix("--image=")
 			if not image_path.is_absolute_path():
@@ -1012,6 +1021,12 @@ func run() -> void:
 		game.mouse_steering = 0.0
 		if route_positions[-1].is_equal_approx(drive_start):
 			printerr("The player vehicle did not travel during the driving benchmark.")
+			quit(1)
+			return
+		var drive_progress := route_positions[-1].distance_to(drive_start)
+		print("Player displacement: %.3f m" % drive_progress)
+		if drive_progress < min_drive_progress:
+			printerr("Benchmark rejected: player displacement %.3f m is below %.3f m." % [drive_progress, min_drive_progress])
 			quit(1)
 			return
 		print("Player path checksum: ", hash(route_positions), " | finish: ", route_positions[-1])
