@@ -207,6 +207,15 @@ def build(i,label,l,b,w,r,h,n,t):
     trim.box((0,seat+.24,1.31),(1.341,.697,.19),DARK,.08)
     for s in (-1,1):
         trim.box((s*.459,seat+.61,1.312),(.304,.152,.135),TRIM,.058)
+    # Record the front plate strokes before unwrapping so the fittings UVs stay stable.
+    plate_offsets = {}
+    def plate_box(center, size, colour):
+        first = len(trim.vertices)
+        trim.box(center, size, colour)
+        if label == "Pinna" and center[2] < 0:
+            for index in range(first, len(trim.vertices)):
+                plate_offsets[index] = -2 * center[0]
+
     for sign,top,end in [(-1,n,a),(1,t,d)]:
         # Rounded plan corners and rolled edges of the hood and tailgate.
         rings=[]
@@ -233,13 +242,13 @@ def build(i,label,l,b,w,r,h,n,t):
         if sign<0:
             trim.box((0,.553,-l-.03),(.479,.086,.093),TRIM)
         trim.box((0,.557,sign*plate),(.505,.111,.025),'f4f3e7',.011)
-        trim.box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
+        plate_box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
         trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
         for k in range(6):
             X=(k-2.5)*.064+.017
             for j,(dx,dy) in enumerate([(0,.027),(.019,.013),(.019,-.013),(0,-.027),(-.019,-.013),(-.019,.013),(0,0)]):
                 if not (0x77,0x76,0x78,0x3f,(0x3f,6,91,79,102,109,125,7,127,111)[i],0x6d)[k] & 1<<j: continue
-                trim.box((X+dx,.557+dy,sign*(plate+.013)),(.028 if dx==0 else .008,.006 if dx==0 else .016,.005),DARK)
+                plate_box((X+dx,.557+dy,sign*(plate+.013)),(.028 if dx==0 else .008,.006 if dx==0 else .016,.005),DARK)
     # Bands follow the actual rounded fascias on both ends. Coordinates give
     # lateral station, centre height and lens thickness at each station.
     def strip(batch,side,sign,stations,colour,depth=.027):
@@ -334,7 +343,12 @@ def build(i,label,l,b,w,r,h,n,t):
         mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=c
         mat.diffuse_color=c
         batch.build(name,car.root,mat,smooth=True)
-    trim.build('Fittings',car.root,car.paint,smooth=True)
+    fittings = trim.build('Fittings',car.root,car.paint,smooth=True)
+    # Translate each stroke and the blue strip without flipping normals or winding.
+    if plate_offsets:
+        for index, dx in plate_offsets.items():
+            fittings.data.vertices[index].co.x += dx
+        fittings.data.update()
     glass.build('Safety glazing',car.root,finish('Safety glazing',.06,.128,.26))
     save(key,'vehicles',car.root)
 
