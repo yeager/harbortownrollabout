@@ -1,0 +1,29 @@
+# Current-main Bakery stall, AMD Linux
+
+Pinned Godot NG build2 `26443087b` ran the current `main` game at commit `dd5b87b9` on this AMD desktop. Two focused 240-frame Bakery drives used the existing no-warning-lights route, OpenGL Compatibility, Separate rendering, Performance settings, 100 m view, 24 m sun-shadow range, 75% 3D scale and fixed 60 Hz simulation. The runs used fresh absolute XDG profiles and `tools/benchmark_memory_guard.py`. Memory pressure stayed at zero; CPU pressure was zero before the first run and 0.23% after the second. X11 focus was confirmed and all 240 frames in each run recorded `window_focused=1`.
+
+The exact command, substituting `2` or `3` for `N`, was:
+
+```sh
+mkdir -p /home/yeager/.cache/ht-current-baseline-20261224/{dataN,configN,cacheN}
+python3 tools/benchmark_memory_guard.py -- env \
+  XDG_DATA_HOME=/home/yeager/.cache/ht-current-baseline-20261224/dataN \
+  XDG_CONFIG_HOME=/home/yeager/.cache/ht-current-baseline-20261224/configN \
+  XDG_CACHE_HOME=/home/yeager/.cache/ht-current-baseline-20261224/cacheN \
+  godot-4.8 --rendering-method gl_compatibility --render-thread separate \
+  --fixed-fps 60 --path . --script res://tools/station_frame_times.gd -- \
+  --bakery --drive --dry-night --performance-settings --no-adaptive-graphics \
+  --view-100 --short-sun-shadows --scale-3d-75 --frames=240 \
+  --min-drive-progress=20 --require-focus --no-radio \
+  --csv=/home/yeager/.cache/ht-current-baseline-20261224/baselineN.csv
+```
+
+For the first accepted run, `xwininfo -root -tree` identified the Godot X11 window; `XSetInputFocus` selected it before sampling and `xprop -root _NET_ACTIVE_WINDOW` confirmed that selection. The second run inherited focus. The `--require-focus` gate rejected the earlier unfocused run.
+
+Both CSVs have byte-equal non-timing rows, including player route, traffic, draw calls, primitives, graphics settings and focus. Both reached 29.000 m displacement and ended at world x/z `-6.884 / 2.716`, with median 6,956 draws. The medians were 20.094 and 20.0065 ms, and the 95th order statistics were 55.228 and 54.746 ms. Frame 152 took **326.814 and 343.505 ms** despite game-update time near 6 ms. These are repeatable stalls, not a measured improvement. The first attempted baseline had no focused frames and is excluded.
+
+## Boat visibility control
+
+A private copy of the same benchmark under `/home/yeager/.cache/ht-bakery-current-drive-20261223/` hid the imported `motorboat` root before warmup, keeping the original process-frame clock. Guarded A1/B/A2 runs each completed 240 focused frames with the same route, graphics fields and traffic checksums. The B view changed frame-152 draws from 6,546 to 6,662 and primitives from 958,898 to 994,866; hiding the root therefore affected the rendered scene, with other geometry likely exposed by occlusion. Frame-152 times were **334.682 / 334.238 / 333.282 ms**, within control drift. The motorboat root is not the sole cause of the stall. This is diagnostic evidence only: the B image differs and there is no FPS benefit.
+
+An initial private attempt hid `game.launch`, but it produced no draw or primitive change, so it was rejected as an isolation. `game.parked_launch` was empty on this route. No canonical game or engine runtime source changed. The private control scripts, CSVs and logs remain in the local cache; the current engine pin and graphics defaults remain unchanged. Next attribution needs a per-frame render-thread/driver trace that preserves this timing pattern, followed by a targeted change and matched route/image comparisons. Linux measurements do not establish Windows performance.
