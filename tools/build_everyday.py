@@ -343,12 +343,47 @@ def build(i,label,l,b,w,r,h,n,t):
         [(.294,.971,.052),(.556,1.008,.147),(.861,1.092,.086),(.921,1.109,.021)],
         [(.552,.931,.082),(.733,.917,.175),(.949,.972,.091)],
         [(.737,.914,.416),(.864,.918,.433),(.933,.905,.338)]][i]
+    def pinna_optic(side):
+        # The reflector follows the same chords as the working lens. Keep the
+        # latter intact because its bounds anchor the in-game headlight beam.
+        def point(x, y, depth):
+            for (a,_,_), (b,_,_) in zip(beams, beams[1:]):
+                if x <= b or b == beams[-1][0]:
+                    def front(u):
+                        return l-corner(u)-.074*(u/w)**8+.049
+                    z=front(a)+(front(b)-front(a))*(x-a)/(b-a)
+                    return (side*x,y,-z-depth)
+        rim = [(.811,.819),(.809,.885),(.738,.926),(.666,.919),
+               (.582,.909),(.505,.902),(.456,.858),(.455,.823),
+               (.455,.789),(.456,.724),(.506,.696),(.555,.703),
+               (.612,.710),(.677,.717),(.737,.723),(.810,.754)]
+        stations = []
+        # Transition from the outer gasket to a continuous opening. A second
+        # row of shallow cut facets follows the lower edge of the reflector.
+        for k,(x,y) in enumerate(rim):
+            angle = k*pi/8
+            def soft(t):
+                return (1 if t >= 0 else -1)*abs(t)**.58
+            dx,dy = soft(cos(angle)),soft(sin(angle))
+            def bevel(rx,ry,depth):
+                return point(.628+rx*dx,.811+ry*dy+.013*cos(angle),depth)
+            stations.append([point(x,y,-.015),point(x,y,.005),
+                             bevel(.160,.086,.013),bevel(.151,.080,.009),
+                             bevel(.142,.073,.003),bevel(.141,.072,-.010)])
+        start=len(trim.faces)
+        trim.loft(stations,STEEL,closed=True)
+        for k in range(len(rim)):
+            shoulder = STEEL if k in (0,1,6,7,8,15) else LIGHT
+            facet = ('b2c2ca','e3ebec','c6d6de','9faeb9')[k%4]
+            trim.colours[start+k*6:start+k*6+6] = [TYRE,shoulder,facet,LIGHT,STEEL,DARK]
     if i in (1,2,4,7):
         strip(trim,1,1,[(k*.109,t-.224,.214) for k in range(-8,9)],DARK,.011)
     for s in (-1,1):
         if beams:
             strip(trim,s,-1,[(x+(.009 if x!=beams[0][0] else -.009),v,width+.058) for x,v,width in beams],TYRE,.033)
             strip(head,s,-1,beams,white,.049)
+            if label == "Pinna":
+                pinna_optic(s)
         if i in (1,7,9):
             X=s*[0,.606,0,0,0,0,0,.684,0,.769][i]
             Y=.721 if i!=7 else .666

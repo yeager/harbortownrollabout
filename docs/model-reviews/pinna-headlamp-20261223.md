@@ -1,0 +1,19 @@
+# Small hatchback 66 — private reflector study
+
+The current AHT 005 model uses one opaque, emissive insert per headlight, batched into one mesh. A prior test that only changed roughness and metallic factors did not resolve the flat silhouette. The [replacement lamp catalogue, sheet 114](https://images.carid.com/tyc/info/pdf/lighting-2016-catalog.pdf#page=114) shows a silver reflector inside an asymmetric shell, and the [manufacturer brochure, sheet 4](https://autocatalogarchive.com/wp-content/uploads/2016/12/Fiat-Panda-2015-UK.pdf#page=4) illustrates the rounded perimeter and reflective details. The [handbook, sheet 170](https://aftersales.fiat.com/eLumData/EN/00/319_PANDA/00_319_PANDA_603.99.528_EN_01_06.14_L_LG/00_319_PANDA_603.99.528_EN_01_06.14_L_LG.pdf#page=170) lists an H4 bulb. The original, stylized interpretation uses a wide uninterrupted luminous opening with two rows of silver facets inside each shaped frame.
+
+The private generator adds a dark perimeter, sloped silver surround and faceted inner bowl to Fittings. The working Headlight lens mesh is unchanged, as the game derives its light position from the bounds. Other cars use the original generator path. Bob's everyday.bob is unchanged. No new texture, shader, material, node or script for the game.
+
+qa.py checks the editable Blender 5.3.1 file and re-imported GLB with the old Fittings vertices removed. After welding export splits, the two added shells contain 192 vertices and 384 triangles. Both tests verify manifold contiguous edges, positive face area and no non-adjacent self intersections within the new geometry. They deliberately overlap the old lamp to seat the trim. mesh.py finds every existing triangle in the candidate with the same ordered vertex positions, normals and colors. Automatic UV packing can change unused Fittings UVs. Base triangles rise from 14,980 to 15,364. GLB size rises from 726,724 to 750,852 bytes.
+
+## Runtime QA
+
+The first, circular aperture concealed most of the visible glow. A second version with a wider opening had a shield that resembled a keyhole. The final candidate omits the shield and integrates shading along two narrow reflector bands, leaving the center unobstructed. All three are private trials. A stale intermediate import was excluded and the capture script now requires Godot's recorded source checksum to agree with the GLB before rendering.
+
+The test uses pinned Godot NG build2 26443087b on AMD Radeon integrated graphics in compatibility GL, 832×468. The main.tscn player in city used a process-only scene override. compare.png pairs main left with the trial right, day and night, close, front at 6.3 m and three-quarter. motion.png samples a scripted 13-step, 1.26 m approach, moving the vehicle transform with the camera fixed. This is a silhouette check only. No driver input or measured FPS.
+
+The final source and imported scene match the Godot cache MD5s 2c447bd463ab973ceec3e3cdc224aa02 and 0ba92a9e77c0459c9850d663fd023c6a. The projected light keeps the same transform, 28 m range, visibility and energy (0 day, 4.5 night). The active lens emission multiplier stays at 0 day and 3 night. Brake 2.4 and powered reverse 2.0 also match. See final.log.
+
+The unobstructed center remains a single opaque surface. The graded edges provide depth at normal distance, with no central symbol in motion. At night the center still saturates white. Counts of pixels with all three channels above 245 in the 6.3 m front lamp region are 3,394 on main, 608 narrow, 1,666 with the shield and 1,982 on the final version. Screen coverage and projected light energy measure different effects. See counts.log.
+
+In an isolated 640×360 viewport at 5 m baseline and final measured 11 visible draws, with visible primitives rising from 14,500 to 14,884. No model score or frame-time claim.
