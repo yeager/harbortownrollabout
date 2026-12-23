@@ -640,3 +640,7 @@ Keep the top HUD center clear. `scripts/driving_header.gd` owns two content-size
 ## Existing rendering/material audit and local build — 2026-12-22
 
 The [pipeline/fleet audit](docs/test-reviews/rendering-pipeline-audit-20261222.md) identifies uneven material coverage and supported renderer boundaries. Two-car tyre/alloy PBR and opt-in GL SSAO remain private trials; no scene-wide quality or FPS approval. The [exact local 80f14f5f export](docs/test-reviews/local-hud-radio-export-20261222.md) passes PCK/source/content and graphical startup checks and is the current verified launcher target. Native package run 51164665545 is separately pending; no release was created.
+
+## Current Bakery FPS route — 2026-12-23
+
+The ambulance's warning lights alter traffic yielding and stall the old Bakery benchmark drive. Two current-main, no-lights 240-frame controls now traverse about 29 m with matching positions, draw counts and graphics settings. They reproduce slow frames at 152 and 220; no FPS gain is established. The first draw-thread attribution attempt was invalidated by host memory pressure. See the [route evidence](docs/test-reviews/bakery-gles3-stage-probe-amd-20261223.md#current-main-no-lights-driving-baseline).
