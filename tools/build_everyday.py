@@ -24,6 +24,42 @@ keys = ['fait_pinna','renaud_tindra','toya_ylva','voksmark_glimt','pejo_tour',
         'skova_otta','volva_sal','nissla_juni','dassa_dunge','citron_brygga']
 parts = bob_parts("everyday")
 white = 'ffffff'
+def pinna_plate(trim, sign, plate):
+    """Continuous sans strokes for the original AHT 005 segment masks, in mm."""
+    def point(x, y, depth):
+        return (sign*(centre+x)*.001, .557+y*.001, sign*(plate+depth))
+
+    def solid(path):
+        trim.loft([[point(x, y, z) for x,y in path] for z in depths], DARK)
+
+    depths = (.0105, .0155)
+    for letter,centre in zip("AHT005", (-160,-94,-28,68,134,200)):
+        if letter == "A":
+            outline = [(-28,-37),(-8,37),(8,37),(28,-37),(14,-37),(10,-20),
+                       (-10,-20),(-14,-37),(-7,-8),(0,19),(7,-8)]
+            caps = [(0,1,9,8),(1,2,9),(2,3,10,9),(3,4,5,10),
+                    (5,6,8,10),(6,7,0,8)]
+            walls = [(i,j,j+11,i+11) for ring in [list(range(8)),[8,9,10]]
+                     for i,j in zip(ring,ring[1:]+ring[:1])]
+            trim.add([point(x,y,z) for z in depths for x,y in outline],
+                     caps+[tuple(i+11 for i in face) for face in caps]+walls, DARK)
+        elif letter == "H":
+            solid([(-25,-37),(-25,37),(-12,37),(-12,7),(12,7),(12,37),
+                   (25,37),(25,-37),(12,-37),(12,-6),(-12,-6),(-12,-37)])
+        elif letter == "T":
+            solid([(-26,37),(26,37),(26,24),(7,24),(7,-37),(-7,-37),(-7,24),(-26,24)])
+        elif letter == "0":
+            outer = [(13,37),(25,25),(25,-25),(13,-37)]
+            inner = [(6,24),(12,18),(12,-18),(6,-24)]
+            trim.loft([[point(s*x,s*y,depths[k]) for (x,y),k in
+                        [(a,0),(a,1),(b,1),(b,0)]]
+                       for s in (1,-1) for a,b in zip(outer,inner)], DARK, closed=True)
+        else:
+            solid([(23,37),(-21,37),(-23,-4),(5,-4),(12,-10),(12,-19),
+                   (6,-25),(-7,-25),(-13,-18),(-26,-18),(-22,-29),(-11,-37),
+                   (10,-37),(21,-31),(25,-21),(25,-7),(18,4),(7,9),(-10,9),
+                   (-9,24),(23,24)])
+
 def build(i,label,l,b,w,r,h,n,t):
     a,f,g,d,H,inset,colour = profiles[label]
     key = keys[i]
@@ -244,6 +280,9 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.box((0,.557,sign*plate),(.505,.111,.025),'f4f3e7',.011)
         plate_box((-.225,.558,sign*(plate+.017)),(.042,.104,.012),'24518d')
         trim.box((0,.334,sign*(l+.014)),(.963,.032,.022),LIGHT)
+        if label == "Pinna":
+            pinna_plate(trim, sign, plate)
+            continue
         for k in range(6):
             X=(k-2.5)*.064+.017
             for j,(dx,dy) in enumerate([(0,.027),(.019,.013),(.019,-.013),(0,-.027),(-.019,-.013),(-.019,.013),(0,0)]):

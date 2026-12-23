@@ -1,0 +1,15 @@
+# Small hatchback 66 — AHT 005 readability
+
+The everyday generator's seven-segment masks 77, 76, 78, 3f, 3f, 6d (hexadecimal) read A, H, t, 0, 0, 5. The seven-segment lowercase t is the typical workaround for unavailable uppercase T. This prototype normalizes it to T. No independent case requirement or conflicting mission/decal string was found in the project scripts, localizations or vehicle artwork. The plate is modeled in Fittings and has no separate texture. Unrelated AXL registrations remain untouched.
+
+Reference photographs of [a Swedish plate issued in 2019](https://commons.wikimedia.org/wiki/File%3ASwedish_license_plate_2019.jpg) and [the Motala museum's plate collection](https://commons.wikimedia.org/wiki/File%3ASvenskaRegistreringsskyltar.jpg) informed the condensed strokes and space between the groups. No artwork or font was copied. The 505 × 111 mm panel, blue strip and three original colors stay in place. Custom generic lettering is 74 mm tall. Both faces are part of the existing Fittings batch. No lamp finish changes, added texture or collision/save logic. Other models retain their original masks. Bob's everyday.bob is unchanged.
+
+## Verification
+
+Blender 5.3.1 built only Pinna. qa.py opens both editable sources and imports both actual GLBs. After welding coincident export splits each variant glyph is a closed consistently wound component with positive face areas. Front and rear footprints agree. Each plate now has six components instead of 32. mesh.py compares every exported non-lettering triangle including its ordered vertex positions, normals and colors. All match. Automatic UV unwrapping repacks unused coordinates in Fittings, so the comparison excludes TEXCOORD_0. Node and material definitions match. GLB size fell from 754,728 to 726,724 bytes, base triangles from 15,100 to 14,980.
+
+Pinned Godot NG build2 26443087b privately imported the new GLB and substituted the scene in the running game. final.gd, final.log and compare.png cover rear and front at noon then midnight, close and 6.3 m horizontal distance, 832×468 on AMD integrated Radeon in OpenGL compatibility mode. The comparison shows current main on the left and the trial on the right, with unscaled crops. AHT 005 is legible in all four distant samples, where the panel measures approximately 86×18 pixels. The front background is darker at night. Outside the plate crop, each view differed by at most two channel levels except for one pixel in each distant rear view reaching four levels. Private local evidence is under `/home/yeager/.cache/ht-pinna-sans-20261223/` (`compare.png`, `final.log`, `outside.log`).
+
+At 5 m in a 640×360 isolated viewport both imports used 11 visible draws. Visible primitives fell from 14,620 to 14,500. Moving-camera legibility, FPS and an overall 99/100 model score remain open.
+
+After the final source and GLB were copied to the clean main checkout, pinned Godot NG reimport exited zero. `tests/vehicle_gallery_drive.gd` exited zero from a fresh absolute profile: all 77 road selections drove and all three special vehicle pictures launched.
