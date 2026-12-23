@@ -52,3 +52,19 @@ On this run, the clinic (`Vårdcentralen`) remained at 315 center-visible meshes
 The next workboat isolation attempt was stopped during its first control run after Linux memory `full avg60` reached about 56%. The log is `/home/yeager/.cache/ht-bakery-owner-20261223/workboat-a-invalid-memory.log`; no B/A controls ran and its frame times are invalid. The host was concurrently running unrelated large compilation jobs. No workboat-causality conclusion follows.
 
 `tools/benchmark_memory_guard.py` now rejects a benchmark before launch when Linux memory `full avg60` exceeds 2%, and aborts its own child process group after three consecutive one-second samples with `full avg10` above 5%. The thresholds are operational validity gates, not game quality settings. It does not stop unrelated host tasks. Local tests covered preflight rejection, successful child exit and pressure-triggered child-group termination; a live preflight rejected the currently pressured host at `full avg60=7.29%`. Use it around future local timing commands only after the host has quieted. A run that trips the gate supplies no performance comparison.
+
+## Historical workboat visibility control
+
+After the bounded owner probe found nine newly center-visible harbor-workboat meshes, a private `--hide-quay-workboat` switch was added to the historical route copy only. Three sequential pinned-product runs used the original 600-frame Bakery route, fresh absolute XDG profiles, Compatibility/separate rendering, fixed 60 Hz simulation, dry night/warning lights, 100 m view and the performance preset. `tools/benchmark_memory_guard.py` accepted all three runs. Each exited 0 with 600 rows, all `window_focused=1`, identical sampled world positions and traffic position/trajectory checksums (`1522419590 / 3560380790`, `2938435987`). The B run hid the whole harbor-workboat subtree; its changed image is a causality control, not a visual acceptance candidate.
+
+| Run | Frames 207–211 (ms) | Five-frame median (ms) | Whole-route median (ms) |
+| --- | --- | ---: | ---: |
+| A1 | 112.689, 116.037, 120.798, 113.255, 112.738 | 113.255 | 19.662 |
+| B, harbor workboat hidden | 123.460, 117.706, 117.996, 116.040, 115.581 | 117.706 | 20.364 |
+| A2 | 123.816, 118.595, 117.567, 112.805, 112.997 | 117.567 | 19.941 |
+
+The five-frame plateau persists in B and closely matches A2. The workboat is not the sole cause in this historical scene. The private game copy predates substantial current-main changes, so this test **does not establish the current-main stall or an FPS change**. CSVs and logs are under `/home/yeager/.cache/ht-workboat-ab-20261223/`. A current-main route check must precede further attribution.
+
+## Current-main route validity check
+
+A pinned-product 600-frame Bakery drive using **current** `60a7494e` source and a byte-identical external copy of `tools/station_frame_times.gd` exited 0 under the memory guard. Its frame CSV and log are under `/home/yeager/.cache/ht-current-bakery-20261223/`. All 600 samples retained window focus; 16 traffic actors moved. However, the player's ambulance reached only x≈−31.56 by frame 66 and remained there through frame 600. Historical route frame 208 was around x≈−7.34. The current frame-207–211 times (18.6–22.0 ms) therefore **do not test the historical hitch location**. The baseline's whole-route median was 20.27 ms and p95 24.56 ms, but it is a mostly stationary route and cannot be used to claim a city-driving FPS gain. A fresh-profile repeat was stopped by the memory guard before it produced timing rows. Private contact diagnostics are investigating the blockage near x≈−31.7, z≈2.5; repair or revalidate the driven route before any further Bakery attribution.
