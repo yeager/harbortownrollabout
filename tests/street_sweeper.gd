@@ -10,6 +10,18 @@ func verify() -> void:
 		await process_frame
 	game.set_process(false)
 	var sweeper = game.street_sweeper
+	var patrol_driver := sweeper.vehicle.find_child("Driver", true, false) as Node3D
+	var patrol_forward: Vector3 = (sweeper.vehicle.global_basis.inverse() * (-patrol_driver.global_basis.z)).normalized()
+	if patrol_forward.dot(Vector3.FORWARD) < .99:
+		fail("The patrol sweeper driver faces away from the brushes")
+		return
+	var patrol_wheel: Node3D = sweeper.vehicle.get_node("Steering wheel")
+	for shoulder: Node3D in patrol_driver.get_meta("arms"):
+		var palm: Node3D = shoulder.get_node("Hand")
+		var rim_grip: Vector3 = patrol_wheel.to_global(Vector3(signf(shoulder.position.x) * .147, 0, 0))
+		if palm.to_global(game.PALM_GRIP).distance_to(rim_grip) > .02:
+			fail("The patrol sweeper driver must hold both sides of the steering rim")
+			return
 	game.vehicle_audio._update_patrol_brush(sweeper, true)
 	var wheel_rest: Array[Transform3D] = []
 	var checked_car := false
@@ -236,6 +248,18 @@ func fail(message: String) -> void:
 func check_player_job(game: Node3D, sweeper: Node3D) -> bool:
 	game._on_vehicle_selected(game.SWEEPER)
 	game._start_game()
+	var player_forward: Vector3 = (game.vehicle_model.global_basis.inverse() * (-game.road_driver.global_basis.z)).normalized()
+	if player_forward.dot(Vector3.FORWARD) < .99:
+		fail("The playable sweeper driver faces away from the brushes")
+		return false
+	game.road_driver.show()
+	game._pose_driver_arms()
+	for shoulder: Node3D in game.road_driver.get_meta("arms"):
+		var palm: Node3D = shoulder.get_node("Hand")
+		var rim_grip: Vector3 = game.cabin_wheel.to_global(Vector3(signf(shoulder.position.x) * .147, 0, 0))
+		if palm.to_global(game.PALM_GRIP).distance_to(rim_grip) > .02:
+			fail("The playable sweeper driver must hold both sides of the steering rim")
+			return false
 	for lamps: Array in [game.driven_turn_signals.left, game.driven_turn_signals.right]:
 		if lamps.size() != 2 or not lamps.all(func(lamp: Node3D) -> bool:
 			var lens := String(lamp.get_parent().name)

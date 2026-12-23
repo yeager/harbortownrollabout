@@ -917,7 +917,7 @@ var graphics_quality := preload("res://scripts/graphics_quality.gd").new()
 var game_volume_slider := HSlider.new()
 var traffic_volume_slider := HSlider.new()
 const GALLERY_GROUPS := VehicleLabels.CATEGORIES
-var category_tabs := HBoxContainer.new()
+var category_tabs := GridContainer.new()
 var favorites := PackedStringArray()
 var gallery_category := "Emergency vehicles"
 var gallery_scroll := ScrollContainer.new()
@@ -2998,9 +2998,10 @@ func _notification(what: int) -> void:
 			tile.accessibility_name = tr(tile.text)
 			tile.tooltip_text = tile.accessibility_name
 			tile.get_node("Favorite").accessibility_name = tr("Favorite vehicles") + " · " + tr(tile.text)
-		if category_tabs.get_child_count() > 0:
-			category_tabs.get_child(-1).tooltip_text = tr("Favorite vehicles")
-			category_tabs.get_child(-1).accessibility_name = tr("Favorite vehicles")
+		for tab: Button in category_tabs.get_children():
+			var label: String = tr(tab.get_meta("category"))
+			tab.accessibility_name = label
+			if tab == category_tabs.get_child(-1): tab.tooltip_text = label
 		for label in station_readouts:
 			label.text = _station_readout_text(station_readouts[label])
 		for poster: Label3D in get_tree().get_nodes_in_group("fitted_world_signs"):
@@ -33673,24 +33674,26 @@ func _build_overlay() -> void:
 				category_tabs.get_child(-1).grab_focus()
 		)
 	_mark_selected_vehicle(_road_card(vehicle_index))
-	category_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	category_tabs.columns = 6
+	category_tabs.add_theme_constant_override("h_separation", 6)
+	category_tabs.add_theme_constant_override("v_separation", 4)
 	var category_group := ButtonGroup.new()
 	for category: String in GALLERY_GROUPS.keys() + ["Favorite vehicles"]:
 		var tab := Button.new()
+		tab.set_meta("category", category)
 		tab.text = category
+		tab.accessibility_name = tr(category)
+		tab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tab.custom_minimum_size = Vector2(192, 40)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.toggle_mode = true
 		tab.button_group = category_group
 		tab.button_pressed = category == gallery_category
-		var members: Array = GALLERY_GROUPS.get(category, [])
 		if category == "Favorite vehicles":
 			tab.text = "★"
 			tab.tooltip_text = tr(category)
 			tab.accessibility_name = tr(category)
-		else:
-			var sample := VEHICLE_NAMES_ALL.find(members[0])
-			tab.icon = vehicle_selector.get_child(_road_card(sample)).icon
-		tab.add_theme_constant_override("icon_max_width",46)
-		tab.custom_minimum_size.y = 44
+		tab.add_theme_font_size_override("font_size", 15)
 		tab.pressed.connect(func():
 			if gallery_category != category:
 				gallery_category = category
@@ -33699,8 +33702,8 @@ func _build_overlay() -> void:
 		)
 		category_tabs.add_child(tab)
 	box.add_child(category_tabs)
-	# Reserve space for three rows and the scrollbar across all categories.
-	gallery_scroll.custom_minimum_size = Vector2(1208, 290)
+	# Every category fits two rows, so the gallery keeps one compact size.
+	gallery_scroll.custom_minimum_size = Vector2(1208, 205)
 	gallery_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	gallery_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	gallery_scroll.follow_focus = true

@@ -38,7 +38,15 @@ func _ready() -> void:
 	vehicle.name = "Compact street sweeper"
 	add_child(vehicle)
 	_build_vehicle()
-	world._add_seated_occupant(vehicle, "Street sweeper", Vector3(0, 1.65, -.33), true)
+	var driver: Node3D = world._add_seated_occupant(vehicle, "Street sweeper", Vector3(0, 1.65, -.33), true)
+	# The sweeper's brushes and windshield face local -Z; generic traffic seats face +Z.
+	driver.rotation.y = 0.0
+	world._add_gripping_hands(driver)
+	var steering: Node3D = vehicle.get_node("Steering wheel")
+	for shoulder: Node3D in driver.get_meta("arms"):
+		var hand: Node3D = shoulder.get_node("Hand")
+		hand.basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
+		world._fit_driver_arm(shoulder, steering.to_global(Vector3(signf(shoulder.position.x) * .147, 0, 0)))
 	# Two semicircles keep the machine on the curb side of this block.
 	var middle := (ROAD_Z + WALK_Z) * .5
 	var radius := (ROAD_Z - WALK_Z) * .5

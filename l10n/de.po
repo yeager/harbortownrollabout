@@ -1699,6 +1699,24 @@ msgstr "Personenverkehr"
 msgid "Leisure vehicles"
 msgstr "Freizeit"
 
+msgid "Construction"
+msgstr "Baufahrzeuge"
+
+msgid "Work trucks"
+msgstr "Arbeitslastwagen"
+
+msgid "Classic cars"
+msgstr "Oldtimer"
+
+msgid "Everyday cars"
+msgstr "Alltagsautos"
+
+msgid "Sports and luxury"
+msgstr "Sport und Luxus"
+
+msgid "SUVs and vans"
+msgstr "SUVs und Transporter"
+
 msgid "Favorite vehicles"
 msgstr "Lieblingsfahrzeuge"
 

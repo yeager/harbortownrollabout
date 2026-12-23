@@ -1678,6 +1678,24 @@ msgstr "Henkilöliikenne"
 msgid "Leisure vehicles"
 msgstr "Vapaa-aika"
 
+msgid "Construction"
+msgstr "Rakennuskoneet"
+
+msgid "Work trucks"
+msgstr "Työkuorma-autot"
+
+msgid "Classic cars"
+msgstr "Klassikkoautot"
+
+msgid "Everyday cars"
+msgstr "Arkiautot"
+
+msgid "Sports and luxury"
+msgstr "Urheilu ja luksus"
+
+msgid "SUVs and vans"
+msgstr "Maasturit ja pakettiautot"
+
 msgid "Favorite vehicles"
 msgstr "Suosikkiajoneuvot"
 

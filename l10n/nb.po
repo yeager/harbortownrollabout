@@ -1682,6 +1682,24 @@ msgstr "Persontransport"
 msgid "Leisure vehicles"
 msgstr "Fritid"
 
+msgid "Construction"
+msgstr "Anleggsmaskiner"
+
+msgid "Work trucks"
+msgstr "Arbeidslastebiler"
+
+msgid "Classic cars"
+msgstr "Klassiske biler"
+
+msgid "Everyday cars"
+msgstr "Hverdagsbiler"
+
+msgid "Sports and luxury"
+msgstr "Sport og luksus"
+
+msgid "SUVs and vans"
+msgstr "SUV-er og varebiler"
+
 msgid "Favorite vehicles"
 msgstr "Favorittkjøretøy"
 

@@ -1689,6 +1689,24 @@ msgstr "Pasajeros"
 msgid "Leisure vehicles"
 msgstr "Ocio"
 
+msgid "Construction"
+msgstr "Vehículos de obra"
+
+msgid "Work trucks"
+msgstr "Camiones de trabajo"
+
+msgid "Classic cars"
+msgstr "Coches clásicos"
+
+msgid "Everyday cars"
+msgstr "Coches cotidianos"
+
+msgid "Sports and luxury"
+msgstr "Deportivos y lujo"
+
+msgid "SUVs and vans"
+msgstr "SUV y furgonetas"
+
 msgid "Favorite vehicles"
 msgstr "Vehículos favoritos"
 

@@ -1697,6 +1697,24 @@ msgstr "Transport public"
 msgid "Leisure vehicles"
 msgstr "Loisirs"
 
+msgid "Construction"
+msgstr "Engins de chantier"
+
+msgid "Work trucks"
+msgstr "Camions de travail"
+
+msgid "Classic cars"
+msgstr "Voitures anciennes"
+
+msgid "Everyday cars"
+msgstr "Voitures du quotidien"
+
+msgid "Sports and luxury"
+msgstr "Sport et luxe"
+
+msgid "SUVs and vans"
+msgstr "SUV et utilitaires"
+
 msgid "Favorite vehicles"
 msgstr "Véhicules favoris"
 

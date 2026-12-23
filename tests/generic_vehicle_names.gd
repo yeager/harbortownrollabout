@@ -9,9 +9,14 @@ func _initialize() -> void:
 		assert(not seen.has(name), "Public vehicle descriptions must be unique")
 		seen[name] = true
 		assert(Labels.canonical_name(name) == name)
+	var categorized := {}
 	for category in Labels.CATEGORIES:
+		assert(Labels.CATEGORIES[category].size() <= 14, "Gallery category must fit in two rows")
 		for name in Labels.CATEGORIES[category]:
 			assert(seen.has(name), "Category must reference an existing generic vehicle description")
+			assert(not categorized.has(name), "Vehicle must appear in only one category")
+			categorized[name] = true
+	assert(categorized.size() == seen.size(), "Every vehicle must have a gallery category")
 	for old_name in Labels.LEGACY_TO_GENERIC:
 		var generic: String = Labels.LEGACY_TO_GENERIC[old_name]
 		assert(Labels.canonical_name(old_name) == generic)

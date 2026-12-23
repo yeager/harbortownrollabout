@@ -230,6 +230,16 @@ func check_gallery_tabs(game) -> bool:
 	var panel_rect: Rect2 = game.overlay_panel.get_global_rect()
 	var window_size := root.size
 	var categories: Array = game.GALLERY_GROUPS.keys() + ["Favorite vehicles"]
+	if game.category_tabs.columns != 6 or game.category_tabs.get_child_count() > 12:
+		printerr("Category tabs must fit in two rows")
+		return false
+	for category: String in game.GALLERY_GROUPS:
+		var count: int = game.GALLERY_GROUPS[category].size()
+		if category == "Work vehicles":
+			count += game.WorkplaceActivities.ENTRIES.size()
+		if count > game.vehicle_selector.columns * 2:
+			printerr("Gallery category still requires vehicle scrolling: ", category)
+			return false
 	if game.gallery_category != "Emergency vehicles" or game.category_tabs.get_child_count() != categories.size():
 		printerr("The gallery must open on Emergency vehicles and show all category tabs")
 		return false
@@ -247,6 +257,19 @@ func check_gallery_tabs(game) -> bool:
 			return false
 		if not gallery_tab_matches(game, category):
 			return false
+		if category != "Favorite vehicles":
+			var scroll_bar: VScrollBar = game.gallery_scroll.get_v_scroll_bar()
+			if scroll_bar.max_value > scroll_bar.page + 1.0:
+				printerr("Vehicle gallery still scrolls in ", category)
+				return false
+	TranslationServer.set_locale("fi")
+	await process_frame
+	var construction_tab: Button = game.category_tabs.get_child(categories.find("Construction"))
+	if construction_tab.accessibility_name != "Rakennuskoneet":
+		printerr("Category accessibility name did not follow the language change")
+		return false
+	TranslationServer.set_locale("en")
+	await process_frame
 	var first_tab: Button = game.category_tabs.get_child(0)
 	first_tab.button_pressed = true
 	first_tab.pressed.emit()

@@ -1611,6 +1611,24 @@ msgstr ""
 msgid "Leisure vehicles"
 msgstr ""
 
+msgid "Construction"
+msgstr ""
+
+msgid "Work trucks"
+msgstr ""
+
+msgid "Classic cars"
+msgstr ""
+
+msgid "Everyday cars"
+msgstr ""
+
+msgid "Sports and luxury"
+msgstr ""
+
+msgid "SUVs and vans"
+msgstr ""
+
 msgid "Favorite vehicles"
 msgstr ""
 

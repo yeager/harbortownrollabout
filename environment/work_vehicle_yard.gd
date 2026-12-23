@@ -2036,21 +2036,27 @@ func build_pump_truck(parent: Node3D) -> void:
 
 func build_snow_blower(parent: Node3D) -> void:
 	var orange := Color("#df761e")
-	_box(parent,"Blower chassis",Vector3(1.77,.35,3.56),Vector3(0,.64,.26),FRAME)
+	var chassis := _box(parent,"Blower chassis",Vector3(1.77,.35,3.56),Vector3(0,.64,.26),FRAME)
+	_round_lift_panel(chassis,.095)
 	var cab := _cab(parent,-.71,.96,1.86,1.70,orange,0.0,true,true)
+	_soften_blower_cab(cab)
 	_build_blower_controls(cab)
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.69,2.49,-.50))
-	_box(parent,"Power pack",Vector3(1.79,1.14,1.88),Vector3(0,1.32,1.02),orange)
+	var power_pack := _box(parent,"Power pack",Vector3(1.79,1.14,1.88),Vector3(0,1.32,1.02),orange)
+	_shape_blower_power_pack(power_pack)
+	_blower_service_details(parent)
 	_box(parent,"Radiator grille",Vector3(1.32,.65,.06),Vector3(0,1.35,1.98),FRAME)
 	for side in [-1,1]:
 		var knuckle := _pivot(parent, "Front steering knuckle %s" % side, Vector3(side*.80,.55,-1.16))
 		_wheel(knuckle, Vector3.ZERO, .55, side)
 		_wheel(parent, Vector3(side*.80,.55,1.34), .55, side)
 	var head := _pivot(parent,"Blower head",Vector3(0,0,-2.07))
-	_box(head,"Rotor backplate",Vector3(2.34,1.09,.16),Vector3(0,.59,.22),orange)
+	var backplate := _box(head,"Rotor backplate",Vector3(2.34,1.09,.16),Vector3(0,.59,.22),orange)
+	_round_lift_panel(backplate,.065)
 	for side in [-1,1]:
-		_box(head,"Intake cheek",Vector3(.12,1.11,.75),Vector3(side*1.12,.60,-.03),orange)
+		var cheek := _box(head,"Intake cheek",Vector3(.12,1.11,.75),Vector3(side*1.12,.60,-.03),orange)
+		_round_lift_panel(cheek,.045)
 	_box(head,"Intake cutting edge",Vector3(2.34,.097,.40),Vector3(0,.077,-.13),STEEL)
 	var auger := _pivot(head,"Cutter auger pivot",Vector3(0,.47,-.15))
 	_cylinder(auger,"Auger shaft",.13,2.07,Vector3.ZERO,STEEL,Vector3.RIGHT)
@@ -2061,8 +2067,102 @@ func build_snow_blower(parent: Node3D) -> void:
 	chute.rotation.y = -PI*.4
 	_cylinder(chute,"Chute turntable",.31,.16,Vector3.ZERO,FRAME)
 	_shaft(chute,"Discharge column",Vector3.ZERO,Vector3(0,1.37,0),.19,orange)
-	_beam(chute,"Deflector hood",Vector3(0,1.21,0),Vector3(0,1.64,-.59),.42,.34,orange)
+	var hood := _beam(chute,"Deflector hood",Vector3(0,1.21,0),Vector3(0,1.64,-.59),.42,.34,orange)
+	_round_lift_panel(hood,.072)
 	_box(chute,"Discharge opening",Vector3(.31,.22,.036),Vector3(0,1.63,-.61),FRAME)
+	var outlet_lip := _box(chute,"Rolled chute outlet lip",Vector3(.43,.055,.075),Vector3(0,1.76,-.665),STEEL)
+	_round_lift_panel(outlet_lip,.025)
+
+func _shape_blower_power_pack(part: MeshInstance3D) -> void:
+	# A crowned, tapered service cover with a cutout around the retained rear tyre.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var previous := PackedVector3Array()
+	for step in 24:
+		var z := lerpf(-.94,.94,float(step)/23.0)
+		var rear := (z+.94)/1.88
+		var top := .57 - .13*rear + .034*sin(PI*rear)
+		var wheel_z := z + 1.02 - 1.34
+		var arch := .55 + sqrt(maxf(0.0,.585*.585-wheel_z*wheel_z)) - 1.32
+		var bottom := maxf(-.57,arch if absf(wheel_z)<.585 else -.57)
+		var end_taper := .095*pow(absf(z/.94),4)
+		var wide := .895-end_taper
+		var ring := PackedVector3Array([
+			Vector3(-wide*.91,bottom,z), Vector3(-wide,bottom+.12,z),
+			Vector3(-wide,top-.31,z), Vector3(-wide*.97,top-.13,z),
+			Vector3(-wide*.84,top-.035,z), Vector3(0,top+.028,z),
+			Vector3(wide*.84,top-.035,z), Vector3(wide*.97,top-.13,z),
+			Vector3(wide,top-.31,z), Vector3(wide,bottom+.12,z),
+			Vector3(wide*.91,bottom,z),
+		])
+		if step == 0:
+			surface.add_triangle_fan(ring)
+		else:
+			for edge in range(ring.size()-1):
+				surface.add_triangle_fan(PackedVector3Array([previous[edge],previous[edge+1],ring[edge+1],ring[edge]]))
+		if step == 23:
+			var end := ring.duplicate()
+			end.reverse()
+			surface.add_triangle_fan(end)
+		previous = ring
+	surface.generate_normals()
+	surface.index()
+	part.mesh = surface.commit()
+
+func _blower_service_details(parent: Node3D) -> void:
+	# Group the shallow louvres on both sides in one draw call.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var slat := BoxMesh.new()
+	slat.size = Vector3(.016,.038,.18)
+	var frame_bar := BoxMesh.new()
+	for side in [-1,1]:
+		for row in 5:
+			surface.append_from(slat,0,Transform3D(Basis.IDENTITY,Vector3(side*.902,1.35+row*.075,1.48)))
+		frame_bar.size = Vector3(.017,.018,.67)
+		for y in [1.32,1.77]:
+			surface.append_from(frame_bar,0,Transform3D(Basis.IDENTITY,Vector3(side*.902,y,1.20)))
+		frame_bar.size = Vector3(.017,.45,.018)
+		for z in [.865,1.535]:
+			surface.append_from(frame_bar,0,Transform3D(Basis.IDENTITY,Vector3(side*.902,1.545,z)))
+	var vent := MeshInstance3D.new()
+	vent.name = "Engine access panel and cooling louvres"
+	vent.mesh = surface.commit()
+	vent.material_override = city._material(FRAME,.82)
+	parent.add_child(vent)
+	for side in [-1,1]:
+		var hinge := _box(parent,"Engine cover hinge",Vector3(.078,.045,.30),Vector3(side*.55,1.89,.34),STEEL)
+		_round_lift_panel(hinge,.018)
+
+func _soften_blower_cab(cab: Node3D) -> void:
+	for name in ["Cab floor", "Lower front cab panel", "Rear cab shell", "Roof cap", "Front fascia"]:
+		var panel := cab.get_node(name) as MeshInstance3D
+		var radius := .095 if name in ["Roof cap", "Front fascia"] else .044
+		_round_lift_panel(panel,radius)
+	for side in [-1,1]:
+		var panel := cab.get_node("Lower door panel %s" % side) as MeshInstance3D
+		_round_lift_panel(panel,.042)
+		for label in ["Headlamp bezel", "Mirror housing"]:
+			var fitting := cab.get_node("%s %s" % [label,side]) as MeshInstance3D
+			_round_lift_panel(fitting,.039)
+	var windshield := cab.get_node("Raked windshield") as MeshInstance3D
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for step in 12:
+		var left := lerpf(-.85,.85,float(step)/12.0)
+		var right := lerpf(-.85,.85,float(step+1)/12.0)
+		var left_bulge := -.055 * (1.0 - pow(left/.85,2))
+		var right_bulge := -.055 * (1.0 - pow(right/.85,2))
+		surface.add_triangle_fan(PackedVector3Array([
+			Vector3(left,-.385,left_bulge), Vector3(right,-.385,right_bulge),
+			Vector3(right,.385,right_bulge), Vector3(left,.385,left_bulge),
+		]))
+	surface.generate_normals()
+	surface.index()
+	windshield.mesh = surface.commit()
+	var glazing := windshield.material_override.duplicate() as StandardMaterial3D
+	glazing.cull_mode = BaseMaterial3D.CULL_DISABLED
+	windshield.material_override = glazing
 
 func fit_blower_discharge(chute: Node3D) -> CPUParticles3D:
 	var flakes := SphereMesh.new()
