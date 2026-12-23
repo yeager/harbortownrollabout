@@ -3897,3 +3897,27 @@ msgstr "Bildschirmfoto gespeichert: %s"
 
 msgid "Could not save screenshot."
 msgstr "Bildschirmfoto konnte nicht gespeichert werden."
+
+msgid "Road grader"
+msgstr "Straßenhobel"
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr "Ebne Erde und Sand mit abgesenktem Schild."
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr "Räume die Graderspur mit abgesenktem Schild von Schnee."
+
+msgid "The soil and sand are graded!"
+msgstr "Erde und Sand sind eingeebnet!"
+
+msgid "The grader lane is clear of snow!"
+msgstr "Die Graderspur ist schneefrei!"
+
+msgid "Blade lowered · Q"
+msgstr "Schild gesenkt · Q"
+
+msgid "Blade raised · Q"
+msgstr "Schild angehoben · Q"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr "Linker Stick lenken · RT Gas · LT Bremse · LB Schild · X Aussteigen"

@@ -3895,3 +3895,27 @@ msgstr "Capture enregistrée : %s"
 
 msgid "Could not save screenshot."
 msgstr "Impossible d’enregistrer la capture d’écran."
+
+msgid "Road grader"
+msgstr "Niveleuse"
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr "Nivelez la terre et le sable avec la lame abaissée."
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr "Déneigez la voie avec la lame abaissée."
+
+msgid "The soil and sand are graded!"
+msgstr "La terre et le sable sont nivelés !"
+
+msgid "The grader lane is clear of snow!"
+msgstr "La voie est déneigée !"
+
+msgid "Blade lowered · Q"
+msgstr "Lame abaissée · Q"
+
+msgid "Blade raised · Q"
+msgstr "Lame relevée · Q"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr "Stick gauche diriger · RT accélérer · LT freiner · LB lame · X sortir"

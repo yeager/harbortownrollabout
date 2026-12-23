@@ -3876,3 +3876,27 @@ msgstr "Kuvakaappaus tallennettu: %s"
 
 msgid "Could not save screenshot."
 msgstr "Kuvakaappausta ei voitu tallentaa."
+
+msgid "Road grader"
+msgstr "Tiehöylä"
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr "Tasaa maa ja hiekka terä laskettuna."
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr "Puhdista tiehöylän ajoura lumesta terä laskettuna."
+
+msgid "The soil and sand are graded!"
+msgstr "Maa ja hiekka on tasattu!"
+
+msgid "The grader lane is clear of snow!"
+msgstr "Tiehöylän ajoura on lumeton!"
+
+msgid "Blade lowered · Q"
+msgstr "Terä laskettu · Q"
+
+msgid "Blade raised · Q"
+msgstr "Terä nostettu · Q"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr "Vasen sauva ohjaa · RT kaasu · LT jarru · LB terä · X poistu"

@@ -3809,3 +3809,27 @@ msgstr ""
 
 msgid "Could not save screenshot."
 msgstr ""
+
+msgid "Road grader"
+msgstr ""
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr ""
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr ""
+
+msgid "The soil and sand are graded!"
+msgstr ""
+
+msgid "The grader lane is clear of snow!"
+msgstr ""
+
+msgid "Blade lowered · Q"
+msgstr ""
+
+msgid "Blade raised · Q"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr ""

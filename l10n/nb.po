@@ -3880,3 +3880,27 @@ msgstr "Skjermbilde lagret: %s"
 
 msgid "Could not save screenshot."
 msgstr "Kunne ikke lagre skjermbildet."
+
+msgid "Road grader"
+msgstr "Veihøvel"
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr "Jevn ut jord og sand med skjæret senket."
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr "Rydd snø fra veihøvelens løype med skjæret senket."
+
+msgid "The soil and sand are graded!"
+msgstr "Jorden og sanden er jevnet ut!"
+
+msgid "The grader lane is clear of snow!"
+msgstr "Veihøvelens løype er snøfri!"
+
+msgid "Blade lowered · Q"
+msgstr "Skjæret senket · Q"
+
+msgid "Blade raised · Q"
+msgstr "Skjæret hevet · Q"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr "Venstre spak styr · RT gass · LT brems · LB skjær · X gå ut"

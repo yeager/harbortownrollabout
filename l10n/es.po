@@ -3887,3 +3887,27 @@ msgstr "Captura guardada: %s"
 
 msgid "Could not save screenshot."
 msgstr "No se pudo guardar la captura de pantalla."
+
+msgid "Road grader"
+msgstr "Motoniveladora"
+
+msgid "Grade the soil and sand with the blade lowered."
+msgstr "Nivela la tierra y la arena con la hoja bajada."
+
+msgid "Clear the grader lane of snow with the blade lowered."
+msgstr "Retira la nieve del carril con la hoja bajada."
+
+msgid "The soil and sand are graded!"
+msgstr "¡La tierra y la arena están niveladas!"
+
+msgid "The grader lane is clear of snow!"
+msgstr "¡El carril está despejado de nieve!"
+
+msgid "Blade lowered · Q"
+msgstr "Hoja bajada · Q"
+
+msgid "Blade raised · Q"
+msgstr "Hoja levantada · Q"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
+msgstr "Stick izquierdo girar · RT acelerar · LT frenar · LB hoja · X salir"
