@@ -160,7 +160,7 @@ jobs:
             warehouse_resume warehouse_loading mobile_crane workplace_selection camera_height default_exterior_camera pancake_rescue
             vehicle_warning_lamps blue_light_spill vehicle_audio construction_truck_seating
             heavy_recovery_cab_glazing heavy_recovery_markings peterbild_cab peterbild_headlamp_optics
-            tipper_headlamp_optics pedestrian_parked_grid gait_grip_equivalence quit_realtime
+            tipper_headlamp_optics pedestrian_parked_grid gait_grip_equivalence quit_realtime photo_capture_service
             traffic_turn_probe_cache traffic_route_probe_cache
           )
           run_scenario() {
@@ -227,6 +227,18 @@ jobs:
             grep -F 'Truck and scooter speedometers fit beside the touch controls' "$XDG_DATA_HOME/result.log"
             if grep -E '^(SCRIPT )?ERROR:' "$XDG_DATA_HOME/result.log"; then exit 1; fi
           done
+      - name: Check elevated screenshot in the running Linux game
+        if: inputs.export_run == ''
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/photo-user"
+          mkdir -p "$XDG_DATA_HOME" "$RUNNER_TEMP/photo-output"
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-method gl_compatibility \
+            --audio-driver Dummy --script res://tests/photo_capture_in_game.gd -- \
+            "--output-dir=$RUNNER_TEMP/photo-output" 2>&1 | tee "$RUNNER_TEMP/photo-test.log"
+          grep -F 'PASS in-game elevated screenshot and camera restoration:' "$RUNNER_TEMP/photo-test.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/photo-test.log"; then exit 1; fi
       - name: Export all platforms
         if: inputs.export_run == ''
         shell: bash
