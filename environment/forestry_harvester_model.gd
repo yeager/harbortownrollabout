@@ -23,13 +23,14 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			yard._box(front, "Cab access tread", Vector3(.31,.065,.63), Vector3(side*.91,.72+step*.23,-.76), STEEL)
 	var bogies: Array[Node3D] = []
 	var wheels: Array[Node3D] = []
+	var guard_scene := preload("res://vehicles/forestry_harvester_tandem_guard.glb").instantiate()
+	var guard_mesh := (guard_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	guard_scene.free()
 	for frame in [front, rear]:
 		var z: float = -2.08 if frame == front else 1.94
 		for side in [-1, 1]:
-			yard._box(frame, "Tandem wheel guard", Vector3(.50,.10,2.50), Vector3(side*1.14,1.34,z), PAINT)
-			for end in [-1, 1]:
-				var lip: MeshInstance3D = yard._box(frame, "Guard end", Vector3(.50,.10,.39), Vector3(side*1.14,1.23,z+end*1.27), PAINT)
-				lip.rotation.x = end * .50
+			var guard: MeshInstance3D = yard._box(frame, "Tandem wheel guard", Vector3(.50,.10,2.50), Vector3(side*1.14,1.34,z), PAINT)
+			guard.mesh = guard_mesh
 			var bogie: Node3D = yard._pivot(frame, "Bogie", Vector3(side*1.14,.63,z))
 			bogies.append(bogie)
 			yard._box(bogie, "Bogie beam", Vector3(.26,.26,1.48), Vector3.ZERO, FRAME)
