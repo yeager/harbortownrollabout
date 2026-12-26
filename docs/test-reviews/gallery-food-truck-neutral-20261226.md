@@ -1,0 +1,7 @@
+# Food-truck gallery text trial · 2026-12-26
+
+An isolated exact `483330aa` fixture imported under pinned Godot NG `26443087b`. The current menu uses the 69-tile `vehicles/menu_gallery_atlas.png` with 256 × 128 cells; food truck is tile 22. The older 36-tile `menu_thumbnails.png` audit does not describe this current menu path.
+
+The delivered food-truck GLB has no embedded images. Its visible `QUAYSIDE BURGERS` lettering is live geometry managed by `LocalizedVehicleMarkings`. The private capture hid both `original` and `overlay` for all five marking records, then waited one process frame. At a matched camera, the control and text-neutral candidate differed by 661 pixels above 8/255, primarily in the lettering; the truck, road and background remained visible.
+
+The neutral cell is **not ready to replace** tile 22. Even after forcing a 1280 × 683 window and adjusting camera distance to align the truck's horizontal bounds, the captured truck top was y11 versus y15 in the committed atlas. The text-bearing baseline differed from the atlas in 9,924 of 32,768 pixels above 8/255, spread across the frame. A one-cell replacement would create a visible framing and lighting jump. Reconstruct the original capture conditions or regenerate all 69 slots consistently, then run all locale and gallery checks. No active asset was changed. Private images and logs: `/home/yeager/.cache/ht-gallery-neutral-483330aa/`.
