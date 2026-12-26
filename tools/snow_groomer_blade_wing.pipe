@@ -1,0 +1,3 @@
+# Shared tapered end plate for the pivoted snow blade. Bob uses Z up.
+def section(lo,hi) = [(-.06,lo),(.06,lo),(.06,hi),(-.06,hi)]
+Wing = loft([(-.31,section(-.58,.12)),(-.24,section(-.58,.35)),(-.15,section(-.58,.54)),(.02,section(-.58,.65)),(.20,section(-.40,.66)),(.37,section(-.14,.65)),(.40,section(-.10,.52))],segs=4,align=false) | rot(90,0,0) | smooth(angle=45) | mat("blade edge enamel",color=(.19,.23,.23),roughness=.60)

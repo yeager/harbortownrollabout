@@ -114,11 +114,15 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# Front blade and rear tiller use their own lift pivots.
 	var blade: Node3D = yard._pivot(machine,"Front blade hinge",Vector3(0,.85,-2.30))
 	_blade_panel(blade, yard)
+	var wing_scene := preload("res://vehicles/snow_groomer_blade_wing.glb").instantiate()
+	var wing_mesh := (wing_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	wing_scene.free()
 	for side in [-1,1]:
 		yard._beam(blade,"Blade push arm",Vector3(side*.72,0,.10),Vector3(side*1.12,-.15,-1.03),.17,.18,DARK)
 		yard._shaft(blade,"Blade lift cylinder",Vector3(side*.76,.30,.03),Vector3(side*.95,.18,-.75),.09,PAINT)
 		yard._shaft(blade,"Blade piston",Vector3(side*.95,.18,-.75),Vector3(side*1.12,-.03,-1.03),.048,STEEL)
-		yard._box(blade,"Blade end wing",Vector3(.12,1.15,.62),Vector3(side*2.18,-.06,-.99),DARK)
+		var wing: MeshInstance3D = yard._box(blade,"Blade end wing",Vector3(.12,1.15,.62),Vector3(side*2.18,-.06,-.99),DARK)
+		wing.mesh = wing_mesh
 	yard._box(blade,"Cutting edge",Vector3(4.44,.14,.14),Vector3(0,-.69,-1.28),STEEL)
 	var tiller: Node3D = yard._pivot(machine,"Rear tiller hinge",Vector3(0,.80,2.40))
 	for side in [-1,1]:
