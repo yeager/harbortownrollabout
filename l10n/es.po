@@ -3941,3 +3941,18 @@ msgstr "E Cosechar · F Salir"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
 msgstr "Palanca izquierda dirige · RT acelerar · LT frenar · A cosechar · X salir"
+
+msgid "Tractor with round baler"
+msgstr "Tractor con empacadora redonda"
+
+msgid "Collect the hay and eject the round bales."
+msgstr "Recoge el heno y expulsa las pacas redondas."
+
+msgid "Hay baling completed!"
+msgstr "¡Empacado terminado!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Pickup · A Eject · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Recogedor · A Expulsar · X Salir"
+
+msgid "Q Pickup · E Eject"
+msgstr "Q Recogedor · E Expulsar"

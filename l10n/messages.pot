@@ -3863,3 +3863,18 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
 msgstr ""
+
+msgid "Tractor with round baler"
+msgstr ""
+
+msgid "Collect the hay and eject the round bales."
+msgstr ""
+
+msgid "Hay baling completed!"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Pickup · A Eject · X Exit"
+msgstr ""
+
+msgid "Q Pickup · E Eject"
+msgstr ""

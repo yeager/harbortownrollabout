@@ -2803,3 +2803,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Correct the legacy tram search experiment. The previous benchmark targeted an unused model, so the change was removed. [Review](test-reviews/full-tram-search-20261226.md).
 
 - [x] Cache unchanged fully open door poses on the live full-length tram. The isolated 500-call test fell from 9.1–9.5 ms to 0.7–1.3 ms. Invalidation and platform tests passed. City FPS and Windows remain unmeasured. [Evidence](test-reviews/tram-door-pose-cache-20261226.md).
+
+- [x] Add the generic tractor and round baler with Bob enclosures, a dedicated hay plot, playable collection and ejection, synchronized steering and operator grips, localized controls and save restoration. [Model review](model-reviews/round-baler-20261226.md) and [verification](test-reviews/round-baler-workplace-20261226.md). Comparative frame cost remains unmeasured.

@@ -1,0 +1,170 @@
+extends RefCounted
+## Generic tractor and round baler. The vehicle faces local -Z.
+## All positions are in metres. Steering and working parts have separate pivots.
+
+const GREEN := Color("#57853b")
+const ORANGE := Color("#c65b25")
+const FRAME := Color("#343c36")
+const STEEL := Color("#919c9a")
+const RUBBER := Color("#25292a")
+const GLASS := Color(.32, .51, .55, .38)
+
+func build(root: Node3D, yard: Node3D) -> Dictionary:
+	root.name = "Tractor and round baler"
+	var tractor: Node3D = yard._pivot(root, "Tractor", Vector3.ZERO)
+	var baler: Node3D = yard._pivot(root, "Round baler", Vector3.ZERO)
+	var chassis: MeshInstance3D = yard._box(tractor, "Cast chassis", Vector3(1.02,.36,3.8), Vector3(0,.70,-.06), FRAME)
+	yard._round_lift_panel(chassis, .10)
+	_add_cover(tractor, yard, preload("res://vehicles/baler_tractor_hood.glb"), Vector3(0,1.35,-1.30), Vector3.ONE, GREEN)
+	for side in [-1, 1]:
+		for i in 6:
+			yard._box(tractor, "Bonnet cooling vent", Vector3(.012,.035,.15), Vector3(side*.512,1.32,-1.93+i*.20), FRAME)
+		yard._box(tractor, "Headlamp", Vector3(.22,.15,.07), Vector3(side*.30,1.31,-2.24), Color("#e8e4c9"))
+		yard._box(tractor, "Rear mudguard", Vector3(.49,.12,1.48), Vector3(side*.91,1.63,.88), GREEN)
+		yard._box(tractor, "Rear lamp", Vector3(.18,.13,.07), Vector3(side*.91,1.55,1.60), Color("#b83b27"))
+	yard._cylinder(tractor, "Exhaust", .055, .95, Vector3(.40,2.01,-1.09), FRAME, Vector3.UP)
+	yard._cylinder(tractor, "Exhaust silencer", .085, .35, Vector3(.40,1.84,-1.09), FRAME, Vector3.UP)
+	yard._box(tractor, "Cab floor", Vector3(1.48,.13,1.66), Vector3(0,1.06,.47), FRAME)
+	var roof: MeshInstance3D = yard._box(tractor, "Cab roof", Vector3(1.66,.15,1.83), Vector3(0,2.83,.47), GREEN)
+	yard._round_lift_panel(roof, .07)
+	var glass: StandardMaterial3D = yard.city._material(GLASS, .16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for side in [-1, 1]:
+		for z in [-.32, 1.25]:
+			yard._shaft(tractor, "Cab pillar", Vector3(side*.70,1.13,z), Vector3(side*.73,2.76,z), .045, GREEN)
+		var side_glass: MeshInstance3D = yard._box(tractor, "Door glazing", Vector3(.016,1.50,1.49), Vector3(side*.716,1.95,.47), GLASS)
+		side_glass.material_override = glass
+		yard._box(tractor, "Door handle", Vector3(.07,.045,.18), Vector3(side*.75,1.60,.91), FRAME)
+		yard._box(tractor, "Entry step", Vector3(.33,.06,.65), Vector3(side*.77,.70,.38), FRAME)
+		yard._shaft(tractor, "Mirror arm", Vector3(side*.71,2.46,-.30), Vector3(side*.98,2.46,-.48), .025, FRAME)
+		yard._box(tractor, "Mirror", Vector3(.08,.23,.15), Vector3(side*.98,2.46,-.48), FRAME)
+	for z in [-.32, 1.25]:
+		var pane: MeshInstance3D = yard._box(tractor, "Cab glazing", Vector3(1.38,1.52,.016), Vector3(0,1.95,z), GLASS)
+		pane.material_override = glass
+	yard._box(tractor, "Seat cushion", Vector3(.53,.14,.49), Vector3(0,1.45,.69), RUBBER)
+	yard._box(tractor, "Seat back", Vector3(.53,.54,.12), Vector3(0,1.72,.92), RUBBER)
+	yard._box(tractor, "Dashboard", Vector3(.82,.22,.24), Vector3(0,1.58,-.18), FRAME)
+	var seat := Marker3D.new()
+	seat.name = "Seat position"
+	seat.position = Vector3(0,1.52,.68)
+	tractor.add_child(seat)
+	var boarding := Marker3D.new()
+	boarding.name = "Boarding position"
+	boarding.position = Vector3(-1.48,0,.40)
+	tractor.add_child(boarding)
+	var wheel: Node3D = yard._pivot(tractor, "Steering wheel", Vector3(0,1.84,-.02))
+	wheel.rotation.x = .85
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = .14
+	torus.outer_radius = .18
+	rim.mesh = torus
+	rim.rotation.x = PI / 2
+	rim.material_override = yard.city._material(RUBBER)
+	wheel.add_child(rim)
+	for i in 3:
+		var angle := TAU * i / 3.0
+		yard._shaft(wheel, "Steering spoke", Vector3.ZERO, Vector3(cos(angle)*.15,sin(angle)*.15,0), .015, FRAME)
+	yard._shaft(tractor, "Steering column", Vector3(0,1.48,-.22), wheel.position, .035, FRAME)
+	var knuckles: Array[Node3D] = []
+	var wheels: Array[Node3D] = []
+	for side in [-1, 1]:
+		var knuckle: Node3D = yard._pivot(tractor, "Steering knuckle", Vector3(side*.77,.49,-1.65))
+		knuckles.append(knuckle)
+		wheels.append(_wheel(knuckle, yard, Vector3.ZERO, .49, .24))
+		wheels.append(_wheel(tractor, yard, Vector3(side*.91,.88,.88), .88, .43))
+	# A-frame drawbar and guarded power take-off connect the implement to the tractor.
+	for side in [-1, 1]:
+		yard._beam(baler, "Drawbar rail", Vector3(side*.15,.54,1.93), Vector3(side*.76,.78,3.98), .14,.16, FRAME)
+	yard._shaft(baler, "PTO guard", Vector3(0,.79,2.05), Vector3(0,.91,4.14), .085, Color("#cf9d32"))
+	yard._cylinder(baler, "Hitch pin", .10, .23, Vector3(0,.56,1.98), STEEL, Vector3.UP)
+	yard._box(baler, "Chamber frame", Vector3(2.12,.19,2.13), Vector3(0,.78,5.08), FRAME)
+	_add_cover(baler, yard, preload("res://vehicles/round_baler_cover.glb"), Vector3(0,1.52,4.72), Vector3(1,1,.80), ORANGE)
+	for side in [-1, 1]:
+		yard._cylinder(baler, "Baler axle", .17, .38, Vector3(side*.97,.64,5.14), STEEL, Vector3.RIGHT)
+		wheels.append(_wheel(baler, yard, Vector3(side*1.17,.64,5.14), .64, .32, ORANGE))
+		for i in 5:
+			yard._box(baler, "Vent louvre", Vector3(.025,.055,.55), Vector3(side*1.062,1.38+i*.12,4.75), FRAME)
+		yard._cylinder(baler, "Drive cover boss", .19, .07, Vector3(side*1.08,1.18,4.55), STEEL, Vector3.RIGHT)
+		yard._shaft(baler, "Hydraulic line", Vector3(side*.28,.83,2.08), Vector3(side*.43,1.02,4.14), .028, RUBBER)
+	# Pickup reel rotates independently beneath the front of the chamber.
+	var pickup: Node3D = yard._pivot(baler, "Pickup reel", Vector3(0,.48,3.88))
+	yard._cylinder(pickup, "Pickup drum", .21, 1.86, Vector3.ZERO, STEEL, Vector3.RIGHT)
+	for i in 10:
+		var angle := TAU * i / 10.0
+		var radial := Vector3(0, cos(angle), sin(angle))
+		yard._shaft(pickup, "Reel tine bar", radial*.26 + Vector3.LEFT*.94, radial*.26 + Vector3.RIGHT*.94, .025, FRAME)
+		for j in 9:
+			var at := radial*.27 + Vector3(-.84+j*.21,0,0)
+			yard._shaft(pickup, "Spring tine", at, at+radial*.14, .014, STEEL)
+	for side in [-1, 1]:
+		yard._box(baler, "Pickup end plate", Vector3(.10,.51,.65), Vector3(side*1.00,.49,3.88), ORANGE)
+	# The rear door pivots at the top of the bale chamber.
+	var gate: Node3D = yard._pivot(baler, "Rear gate hinge", Vector3(0,2.18,5.45))
+	_add_cover(gate, yard, preload("res://vehicles/round_baler_cover.glb"), Vector3(0,-.63,.20), Vector3(.98,.77,.14), ORANGE)
+	for i in 4:
+		yard._box(gate, "Rear reinforcing rib", Vector3(1.42,.035,.035), Vector3(0,-.96+i*.24,.34), FRAME)
+	for side in [-1, 1]:
+		yard._box(gate, "Rear reflector", Vector3(.21,.14,.04), Vector3(side*.82,-.91,.33), Color("#bb3822"))
+		yard._cylinder(baler, "Gate hinge pin", .095, .14, Vector3(side*1.05,2.18,5.45), STEEL, Vector3.RIGHT)
+	for part in [tractor, baler, pickup, gate]:
+		_batch_fixed(part)
+	return {"tractor":tractor, "baler":baler, "boarding":boarding, "seat":seat, "wheel":wheel,
+		"knuckles":knuckles, "wheels":wheels, "pickup":pickup, "gate":gate}
+
+func _add_cover(parent: Node3D, yard: Node3D, scene: PackedScene, at: Vector3, scale_value: Vector3, tint: Color) -> void:
+	var source := scene.instantiate()
+	var original := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var cover := MeshInstance3D.new()
+	cover.name = "Bob rounded enclosure"
+	cover.mesh = original.mesh
+	cover.material_override = yard.city._material(tint, .43)
+	cover.position = at
+	cover.scale = scale_value
+	parent.add_child(cover)
+	source.free()
+
+func _wheel(parent: Node3D, yard: Node3D, at: Vector3, radius: float, width: float, rim_tint := GREEN) -> Node3D:
+	var pivot: Node3D = yard._pivot(parent, "Rolling wheel", at)
+	pivot.set_meta("radius", radius)
+	yard._cylinder(pivot, "Tyre", radius*.94, width, Vector3.ZERO, RUBBER, Vector3.RIGHT)
+	yard._cylinder(pivot, "Wheel rim", radius*.57, width+.025, Vector3.ZERO, rim_tint, Vector3.RIGHT)
+	yard._cylinder(pivot, "Hub", radius*.22, width+.065, Vector3.ZERO, STEEL, Vector3.RIGHT)
+	var count := 18
+	for i in count:
+		var angle := TAU * i / count
+		var tread: MeshInstance3D = yard._box(pivot, "Tyre lug", Vector3(width*.88, radius*.10, radius*.23), Vector3(0,cos(angle)*radius*.95,sin(angle)*radius*.95), RUBBER)
+		tread.rotation.x = angle
+	_batch_fixed(pivot)
+	return pivot
+
+func _batch_fixed(parent: Node3D) -> void:
+	# Merge opaque, stationary parts by finish within each moving assembly.
+	var groups := {}
+	for child in parent.get_children():
+		if not child is MeshInstance3D or child.get_child_count() != 0:
+			continue
+		var part := child as MeshInstance3D
+		var finish := part.material_override as StandardMaterial3D
+		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		if not groups.has(finish):
+			groups[finish] = []
+		groups[finish].append(part)
+	for finish in groups:
+		var parts: Array = groups[finish]
+		if parts.size() < 2:
+			continue
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: MeshInstance3D in parts:
+			for index in part.mesh.get_surface_count():
+				surface.append_from(part.mesh, index, part.transform)
+		var batch := MeshInstance3D.new()
+		batch.name = "Fixed finish batch"
+		batch.mesh = surface.commit()
+		batch.material_override = finish
+		parent.add_child(batch)
+		for part: MeshInstance3D in parts:
+			part.free()

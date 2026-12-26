@@ -3930,3 +3930,18 @@ msgstr "E Korjaa · F Poistu"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
 msgstr "Vasen sauva ohjaa · RT kaasu · LT jarru · A korjaa · X poistu"
+
+msgid "Tractor with round baler"
+msgstr "Traktori ja pyöröpaalain"
+
+msgid "Collect the hay and eject the round bales."
+msgstr "Kerää heinä ja poista pyöröpaalit."
+
+msgid "Hay baling completed!"
+msgstr "Paalauksen työ valmis!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Pickup · A Eject · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Noukin · A Poista · X Poistu"
+
+msgid "Q Pickup · E Eject"
+msgstr "Q Noukin · E Poista"

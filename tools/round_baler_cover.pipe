@@ -1,0 +1,2 @@
+# Rounded enclosure for a generic round baler. Bob uses Z up, metres.
+cover = box(2.12, 1.65, 1.46) | bevel(vertical, .22, segs=7) | bevel(top_rim, .28, segs=7) | smooth(angle=35) | mat("enamel", color=(.78,.24,.055), roughness=.42)

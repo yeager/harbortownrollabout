@@ -3934,3 +3934,18 @@ msgstr "E Høst · F Gå ut"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
 msgstr "Venstre spak styrer · RT gass · LT brems · A høst · X gå ut"
+
+msgid "Tractor with round baler"
+msgstr "Traktor med rundballepresse"
+
+msgid "Collect the hay and eject the round bales."
+msgstr "Samle høyet og slipp ut rundballene."
+
+msgid "Hay baling completed!"
+msgstr "Høyballingen er fullført!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Pickup · A Eject · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Opptak · A Slipp ut · X Gå ut"
+
+msgid "Q Pickup · E Eject"
+msgstr "Q Opptak · E Slipp ut"

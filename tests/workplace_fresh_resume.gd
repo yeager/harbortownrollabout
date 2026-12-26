@@ -10,6 +10,7 @@ func state(game, key: String) -> Vector3:
 		"warehouse_forklift": return Vector3(0,0,game.warehouse.loader.position.z)
 		"road_grader": return game.road_grader_job.machine.position
 		"forestry_harvester": return game.forestry_harvester_job.machine.position
+		"round_baler": return game.baler_job.machine.position
 		"telescopic_handler": return game.telehandler_job.machine.position
 	return Vector3.ZERO
 

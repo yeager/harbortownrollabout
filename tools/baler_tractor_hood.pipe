@@ -1,0 +1,2 @@
+# Rounded engine bonnet for the baler tractor. Bob uses Z up, metres.
+hood = box(1.02, 1.85, .76) | bevel(vertical, .14, segs=6) | bevel(top_rim, .17, segs=6) | smooth(angle=35) | mat("enamel", color=(.22,.42,.13), roughness=.43)
