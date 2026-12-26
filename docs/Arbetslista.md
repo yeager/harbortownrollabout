@@ -2819,3 +2819,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Investigate bridge trim rendering only with new frame-cost evidence. A spatial batching candidate reduced draw calls but failed to show consistent frame-time gains in AMD held views, so it was removed. [Experiment](test-reviews/bridge-trim-batch-rejected-20261226.md).
 
 - [x] Cache traffic wheel spin signs and radii. The isolated wheel operation improved in alternating AMD Linux measurements, and route, transform and graphical checks passed. Rendered route timings did not establish an FPS gain. [Evidence](test-reviews/traffic-wheel-roll-20261226.md).
+
+- [x] Recheck separate rendering on the pinned build. Atlas and equipment checks and the 154-transition graphical stress test passed. The CPU affinity guard rejected the timing attempt, so the safe default remains unchanged. [Evidence](test-reviews/separate-render-thread-build2-20261226.md).
