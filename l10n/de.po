@@ -4068,3 +4068,27 @@ msgstr "A Markierung · X Aussteigen"
 
 msgid "E Marker · F Exit"
 msgstr "E Markierung · F Aussteigen"
+
+msgid "Road-rail maintenance truck"
+msgstr "Zweiwege-Instandhaltungslastwagen"
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr "Senke die Schienenräder und prüfe das Gleis."
+
+msgid "The rail inspection is complete!"
+msgstr "Die Gleisprüfung ist abgeschlossen!"
+
+msgid "LB Rail wheels"
+msgstr "LB Schienenräder"
+
+msgid "Q Rail wheels"
+msgstr "Q Schienenräder"
+
+msgid "Retract the rail wheels."
+msgstr "Hebe die Schienenräder an."
+
+msgid "Track end reached. Return to the apron."
+msgstr "Gleisende erreicht. Kehre zum Vorplatz zurück."
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Schienenräder · X Aussteigen"

@@ -4047,3 +4047,27 @@ msgstr "A Merkki · X Poistu"
 
 msgid "E Marker · F Exit"
 msgstr "E Merkki · F Poistu"
+
+msgid "Road-rail maintenance truck"
+msgstr "Kiskoilla kulkeva huoltoauto"
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr "Laske kiskopyörät ja tarkasta rata."
+
+msgid "The rail inspection is complete!"
+msgstr "Radantarkastus on valmis!"
+
+msgid "LB Rail wheels"
+msgstr "LB Kiskopyörät"
+
+msgid "Q Rail wheels"
+msgstr "Q Kiskopyörät"
+
+msgid "Retract the rail wheels."
+msgstr "Nosta kiskopyörät."
+
+msgid "Track end reached. Return to the apron."
+msgstr "Radan pää saavutettu. Palaa lähtöpaikalle."
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Kiskopyörät · X Poistu"

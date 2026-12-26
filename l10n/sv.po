@@ -3981,3 +3981,27 @@ msgstr "A Markör · X Stig av"
 
 msgid "E Marker · F Exit"
 msgstr "E Markör · F Stig av"
+
+msgid "Road-rail maintenance truck"
+msgstr "Väg- och rälsunderhållsfordon"
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr "Sänk rälsens styrhjul och inspektera spåret."
+
+msgid "The rail inspection is complete!"
+msgstr "Spårinspektionen är klar!"
+
+msgid "LB Rail wheels"
+msgstr "LB Rälsens styrhjul"
+
+msgid "Q Rail wheels"
+msgstr "Q Rälsens styrhjul"
+
+msgid "Retract the rail wheels."
+msgstr "Fäll upp rälsens styrhjul."
+
+msgid "Track end reached. Return to the apron."
+msgstr "Spårslutet nått. Återvänd till rampen."
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Rälsens styrhjul · X Stig av"

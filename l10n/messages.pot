@@ -3980,3 +3980,27 @@ msgstr ""
 
 msgid "E Marker · F Exit"
 msgstr ""
+
+msgid "Road-rail maintenance truck"
+msgstr ""
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr ""
+
+msgid "The rail inspection is complete!"
+msgstr ""
+
+msgid "LB Rail wheels"
+msgstr ""
+
+msgid "Q Rail wheels"
+msgstr ""
+
+msgid "Retract the rail wheels."
+msgstr ""
+
+msgid "Track end reached. Return to the apron."
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr ""

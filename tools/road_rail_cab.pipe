@@ -1,0 +1,2 @@
+# Rounded lower cab shell for a generic road-rail maintenance truck. Bob uses Z up.
+cab = box(2.17, 1.62, .72) | bevel(vertical,.13,segs=7) | bevel(top_rim,.10,segs=6) | bevel(bottom_rim,.09,segs=6) | smooth(angle=35) | mat("cab enamel",color=(.68,.74,.72),roughness=.42)

@@ -4051,3 +4051,27 @@ msgstr "A Merke · X Gå av"
 
 msgid "E Marker · F Exit"
 msgstr "E Merke · F Gå av"
+
+msgid "Road-rail maintenance truck"
+msgstr "Veigående sporvedlikeholdsbil"
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr "Senk skinnehjulene og inspiser sporet."
+
+msgid "The rail inspection is complete!"
+msgstr "Sporinspeksjonen er ferdig!"
+
+msgid "LB Rail wheels"
+msgstr "LB Skinnehjul"
+
+msgid "Q Rail wheels"
+msgstr "Q Skinnehjul"
+
+msgid "Retract the rail wheels."
+msgstr "Løft skinnehjulene."
+
+msgid "Track end reached. Return to the apron."
+msgstr "Enden av sporet er nådd. Returner til rampen."
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Skinnehjul · X Gå av"

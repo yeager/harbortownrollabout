@@ -4058,3 +4058,27 @@ msgstr "A Señal · X Salir"
 
 msgid "E Marker · F Exit"
 msgstr "E Señal · F Salir"
+
+msgid "Road-rail maintenance truck"
+msgstr "Camión de mantenimiento bivial"
+
+msgid "Deploy the rail wheels and inspect the track."
+msgstr "Baja las ruedas ferroviarias e inspecciona la vía."
+
+msgid "The rail inspection is complete!"
+msgstr "¡Inspección de vía completada!"
+
+msgid "LB Rail wheels"
+msgstr "LB Ruedas ferroviarias"
+
+msgid "Q Rail wheels"
+msgstr "Q Ruedas ferroviarias"
+
+msgid "Retract the rail wheels."
+msgstr "Retrae las ruedas ferroviarias."
+
+msgid "Track end reached. Return to the apron."
+msgstr "Fin de vía. Vuelve a la rampa."
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Ruedas ferroviarias · X Salir"
