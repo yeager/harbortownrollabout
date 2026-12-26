@@ -47,6 +47,12 @@ Between route markers 151 and 152, the control logged both `quay_rope` and the d
 
 The next candidate needs a new dynamic-shell design; the previously rejected shorter shell shader incurred a similar cold bind. The rope bake still requires quiet-host, per-run guarded current-main A/B/B/A timing, startup and native-platform checks before integration or FPS claims.
 
+## Rejected built-in shell material trial, 27 December 2026
+
+A clean `e0612f9a` main archive supplied an isolated control and a new shell candidate. The candidate replaced the shell's custom shader with `StandardMaterial3D`: local baked albedo/roughness maps retained the static plastic, tape, scuff and collar detail; a world-triplanar UV2 detail tint followed the moving wet/submerged colour waterline; the small collar-rib displacement moved into mesh generation. This differs from the earlier shorter-custom-shader bake because it removes the custom shell shader entirely. The active source and engine were not edited.
+
+Both scratch copies imported with pinned Godot NG and passed paired 960×600 close captures for daylight macro, wet rolled daylight and rolled night. The candidate retained the overall form and moving colour waterline, but differed from control at 8,337 / 12,028 / 964 pixels above 8/255 respectively; maxima were 70 / 46 / 34 per channel. Daylight plastic, night tape and wet highlights were visibly different. Godot's built-in detail layer cannot apply the original **world-height wet roughness** while simultaneously using the local tape/scuff roughness map in one pass. A second overlay would add draws and another shader variant. The new generated detail/triplanar variant also has unproven cold-bind behavior. Reject before route timing. No CPU/PSI gate, FPS result or Windows claim follows. [Scratch evidence](/home/yeager/.cache/ht-shell-standard-detail-20261227/RESULT.md).
+
 ## Reproduction and next gate
 
 Temporary private scratch evidence, including the candidate source, capture scripts and raw logs, is under `/home/yeager/.cache/ht-rope-full-family-plan-20261226/`. It is not part of this repository. From either temporary archived project directory, with distinct fresh absolute `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` values, run:
