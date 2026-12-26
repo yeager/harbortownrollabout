@@ -8217,7 +8217,11 @@ func _build_petrol_station(center: Vector3) -> void:
 	_add_entry_light(kiosk+Vector3(3.1,2.87,-.70),Vector3(1.9,.04,.18),3.6)
 	var door_glass := _make_box("Door glazing",Vector3(1.08,2.08,.03),kiosk+Vector3(1.12,1.47,-2.18),cream)
 	door_glass.material_override = glazing
-	_make_box("Entrance awning",Vector3(3,.14,1.23),kiosk+Vector3(1.12,2.66,-2.66),gold)
+	var awning_scene := preload("res://environment/station_entrance_awning.glb").instantiate()
+	var awning_mesh := (awning_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	awning_scene.free()
+	var shop_awning := _make_box("Entrance awning",Vector3(3,.14,1.23),kiosk+Vector3(1.12,2.66,-2.66),gold)
+	shop_awning.mesh = awning_mesh
 	_add_entry_light(kiosk+Vector3(1.12,2.56,-2.84),Vector3(.86,.035,.16),3.3)
 	_make_box("Shop cornice",Vector3(12.25,.27,4.65),kiosk+Vector3.UP*3.18,gold)
 	_make_box("Recovery bay stripe",Vector3(5,.012,.09),STATION_PARKING+Vector3(0,.002,1.10),cream)

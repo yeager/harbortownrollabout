@@ -1,0 +1,2 @@
+# A shallow folded metal awning over the station shop entrance. Bob uses Z up.
+Awning = box(3.0,1.23,.14) | bevel(vertical,.055,segs=4) | bevel(top_rim,.045,segs=4) | smooth(angle=35) | mat("enamel",color=(.56,.40,.06),roughness=.38)
