@@ -2821,3 +2821,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Cache traffic wheel spin signs and radii. The isolated wheel operation improved in alternating AMD Linux measurements, and route, transform and graphical checks passed. Rendered route timings did not establish an FPS gain. [Evidence](test-reviews/traffic-wheel-roll-20261226.md).
 
 - [x] Recheck separate rendering on the pinned build. Atlas and equipment checks and the 154-transition graphical stress test passed. The CPU affinity guard rejected the timing attempt, so the safe default remains unchanged. [Evidence](test-reviews/separate-render-thread-build2-20261226.md).
+
+- [x] Reuse the current traffic tick’s visible-actor list during turn searches. Collision equivalence, live blocker transforms, traffic scenarios and an AMD graphical drive passed. The isolated search improved; whole-game FPS remains unverified. [Evidence](test-reviews/traffic-turn-shared-list-20261226.md).

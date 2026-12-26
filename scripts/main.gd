@@ -22918,7 +22918,7 @@ func _traffic_route_vehicle_gap(item: Dictionary, other: Transform3D, other_half
 
 # Forward clearance alone does not cover the side swept out by a long body
 # rotating around a bend. Straight travel keeps the existing inexpensive path.
-func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> float:
+func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = [], road_vehicles: Variant = null) -> float:
 	if travel <= 0.0:
 		return travel
 	var actor: Node3D = item.actor
@@ -22934,17 +22934,19 @@ func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: A
 	# No actor moves inside this synchronous search. Reuse its immutable query
 	# inputs across interval and binary-search samples; discard before movement.
 	var before := actor.transform
-	var road_vehicles := _road_traffic_vehicles()
+	# The traffic tick can share its list of visible actors. Their transforms
+	# remain live, including vehicles already moved during this tick.
+	var vehicles: Array[Dictionary] = _road_traffic_vehicles() if road_vehicles == null else road_vehicles
 	# Check short intervals so a long update cannot skip across another car.
 	var steps := maxi(1, ceili(travel / .15))
 	for step in range(1, steps + 1):
 		var high := travel * step / steps
-		if _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, road_vehicles):
+		if _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, vehicles):
 			low = high
 			continue
 		for iteration in 8:
 			var middle := (low + high) * .5
-			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, road_vehicles):
+			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, vehicles):
 				low = middle
 			else:
 				high = middle
@@ -23332,7 +23334,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			acceleration = 6.5 - .7 * weather.wet - 1.92 * snow_under_wheels + 1.68 * grit_coverage
 		var next_speed := move_toward(previous_speed,target,acceleration*Mass.road_response(item.mass_kg)*delta)
 		var travel := minf(next_speed * delta, free_space)
-		travel = _traffic_turn_safe_travel(item, travel, parked_bounds, supports)
+		travel = _traffic_turn_safe_travel(item, travel, parked_bounds, supports, road_vehicles)
 		if travel > 0 and dumper_step != Vector3.ZERO and player_driving and vehicle_index == DUMPER:
 			var radius := 10.0 + reach + half_width + travel + dumper_step.length()
 			if actor.position.distance_squared_to(ambulance.position) <= radius * radius:
