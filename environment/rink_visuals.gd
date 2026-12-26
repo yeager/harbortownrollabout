@@ -1,6 +1,7 @@
 extends RefCounted
 ## Imported rink, bounded texture uploads and moving gate collision bounds.
 const Navigation := preload("res://environment/rink_navigation.gd")
+const ICE_DETAIL := preload("res://environment/rink_ice_detail.png")
 var owner: Node3D
 var city: Node3D
 var model: Node3D
@@ -59,6 +60,7 @@ func build(rink: Node3D) -> void:
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://environment/rink_ice.gdshader")
 	finish.set_shader_parameter("coverage", texture)
+	finish.set_shader_parameter("ice_detail", ICE_DETAIL)
 	finish.set_shader_parameter("rink_origin", owner.global_position)
 	ice_finishes.append(finish)
 	ice.material_override = finish
@@ -69,6 +71,7 @@ func build(rink: Node3D) -> void:
 		var ink := ShaderMaterial.new()
 		ink.shader = preload("res://environment/rink_markings.gdshader")
 		ink.set_shader_parameter("coverage", texture)
+		ink.set_shader_parameter("ice_detail", ICE_DETAIL)
 		ink.set_shader_parameter("rink_origin", owner.global_position)
 		ink.set_shader_parameter("line_color", original.albedo_color)
 		ice_finishes.append(ink)

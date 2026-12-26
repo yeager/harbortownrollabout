@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back;
 
 uniform sampler2D coverage : filter_linear, repeat_disable;
+uniform sampler2D ice_detail : filter_linear_mipmap, repeat_enable;
 uniform vec3 rink_origin = vec3(-602.0, -0.0096, -69.0);
 varying vec2 rink_point;
 uniform float floodlight = 0.0;
@@ -17,10 +18,17 @@ void fragment() {
 	float phase_b = rink_point.y * 79.0 - rink_point.x * 11.0;
 	float detail_fade = 1.0 - smoothstep(0.5, 1.5, max(fwidth(phase_a), fwidth(phase_b)));
 	float grain = sin(phase_a) * sin(phase_b) * detail_fade;
+	// RG stores the tangent slope and B stores the scuffed ice roughness.
+	// Mipmaps filter the fine scratches before they become subpixel.
+	vec3 detail = texture(ice_detail, rink_point / 6.0).rgb;
 	vec3 concrete = vec3(0.35, 0.39, 0.40) + grain * 0.009;
-	vec3 ice = vec3(0.78, 0.89, 0.94) + grain * 0.006;
+	vec3 ice = (vec3(0.54, 0.67, 0.73) + grain * 0.006)
+		* (1.0 - max(0.0, detail.b - 0.19) * 0.55);
 	ALBEDO = mix(concrete, ice, prepared);
-	ROUGHNESS = mix(0.88, 0.19, prepared);
+	ROUGHNESS = mix(0.88, detail.b, prepared);
+	vec2 slope = (detail.rg * 2.0 - 1.0) * (0.18 * prepared);
+	vec3 view_slope = (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz;
+	NORMAL = normalize(NORMAL + view_slope - NORMAL * dot(NORMAL, view_slope));
 	METALLIC = 0.0;
 	SPECULAR = mix(0.25, 0.65, prepared);
 	// Approximate the four overlapping pools without lighting the entire street.

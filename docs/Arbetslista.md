@@ -2825,3 +2825,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Reuse the current traffic tick’s visible-actor list during turn searches. Collision equivalence, live blocker transforms, traffic scenarios and an AMD graphical drive passed. The isolated search improved; whole-game FPS remains unverified. [Evidence](test-reviews/traffic-turn-shared-list-20261226.md).
 
 - [x] Add a conservative broad phase to pedestrian street crossings. All 36,720 equivalence cases and crossing scenarios passed, with an isolated cost reduction and a reviewed AMD drive. Overall FPS remains unverified. [Evidence](test-reviews/pedestrian-crosswalk-broadphase-20261226.md).
+
+- [x] Add shared mipmapped skate-scuff normal and roughness detail to rink ice and markings. AMD close views and rink activity tests passed. Whole-game frame cost and native platform checks remain open. [Review](model-reviews/ice-rink-20261223.md#skate-scuff-surface-refinement).
