@@ -4100,3 +4100,18 @@ msgstr "Q Grupo de bateo"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
 msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Grupo de bateo · X Salir"
+
+msgid "Record or stop a clip"
+msgstr "Grabar o detener un clip"
+
+msgid "Clip recording started. Press Ctrl+F12 to stop."
+msgstr "Grabación iniciada. Pulsa Ctrl+F12 para detenerla."
+
+msgid "Finishing clip..."
+msgstr "Finalizando clip..."
+
+msgid "Clip saved: %s"
+msgstr "Clip guardado: %s"
+
+msgid "Could not save the clip."
+msgstr "No se pudo guardar el clip."

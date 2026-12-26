@@ -5,9 +5,11 @@ const Hospital := preload("res://environment/hospital.gd")
 const RotorMotion := preload("res://scripts/rotor_motion.gd")
 const PerformanceCapture := preload("res://scripts/performance_capture.gd")
 const PhotoCapture := preload("res://scripts/photo_capture.gd")
+const GameplayClip := preload("res://scripts/gameplay_clip.gd")
 const StaticMeshInstances := preload("res://scripts/static_mesh_instances.gd")
 var performance_capture: PerformanceCapture
 var photo_capture := PhotoCapture.new()
+var clip_recorder: GameplayClip
 const WheelControls := preload("res://scripts/wheel_controls.gd")
 var wheel_controls := WheelControls.new()
 var wheel_settings: VBoxContainer
@@ -2035,6 +2037,39 @@ func _capture_vehicle_photo() -> void:
 	message_timer = 6.0
 	_refresh_ui()
 
+func _toggle_gameplay_clip() -> void:
+	if is_instance_valid(clip_recorder):
+		if clip_recorder.recording:
+			clip_recorder.stop()
+			message = tr("Finishing clip...")
+			message_timer = 6.0
+		return
+	if not _world_controls_available(): return
+	clip_recorder = GameplayClip.new()
+	add_child(clip_recorder)
+	var result := clip_recorder.start(get_viewport())
+	if not result.ok:
+		push_warning(str(result.get("error", "")))
+		clip_recorder.queue_free()
+		clip_recorder = null
+		message = tr("Could not save the clip.")
+	else:
+		clip_recorder.finished.connect(_on_gameplay_clip_finished)
+		message = tr("Clip recording started. Press Ctrl+F12 to stop.")
+	message_timer = 6.0
+	_refresh_ui()
+
+func _on_gameplay_clip_finished(result: Dictionary) -> void:
+	if result.ok:
+		message = tr("Clip saved: %s") % result.path
+	else:
+		push_warning(str(result.get("error", "")))
+		message = tr("Could not save the clip.")
+	message_timer = 8.0
+	if is_instance_valid(clip_recorder): clip_recorder.queue_free()
+	clip_recorder = null
+	_refresh_ui()
+
 func _set_performance_log_status(label: Label, state: String, frame_count := 0, detail := "") -> void:
 	label.set_meta("capture_state", state)
 	label.set_meta("capture_frames", frame_count)
@@ -3097,6 +3132,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_C]: tram_passenger.close()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.meta_pressed:
+		if event.keycode == KEY_F12 and event.ctrl_pressed:
+			_toggle_gameplay_clip()
+			return
 		if event.keycode == KEY_F12 and event.shift_pressed:
 			if _world_controls_available():
 				_capture_vehicle_photo.call_deferred()
@@ -20226,6 +20264,7 @@ func _driving_key_entries() -> Array:
 		{"keys": ["P", "F7"] if pause_f7 else ["P"], "action": tr("Pause")},
 		{"keys": ["9", "3"] if number_camera else ["PgUp", "PgDn"], "action": tr("Camera")},
 		{"keys": ["Shift", "F12"], "action": tr("Screenshot")},
+		{"keys": ["Ctrl", "F12"], "action": tr("Record or stop a clip")},
 		{"keys": [tr("Space"), tr("Insert")] if insert_help else [tr("Space")], "action": tr("Help")},
 		{"keys": [OS.get_keycode_string(recovery_key)], "action": tr("Recover")},
 		{"keys": [OS.get_keycode_string(look_key), "↔"], "action": tr("Look around")},

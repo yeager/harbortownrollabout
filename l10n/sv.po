@@ -4023,3 +4023,18 @@ msgstr "Q Stoppaggregat"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
 msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Stoppaggregat · X Stig av"
+
+msgid "Record or stop a clip"
+msgstr "Spela in eller stoppa ett klipp"
+
+msgid "Clip recording started. Press Ctrl+F12 to stop."
+msgstr "Inspelningen har startat. Tryck Ctrl+F12 för att stoppa."
+
+msgid "Finishing clip..."
+msgstr "Färdigställer klippet..."
+
+msgid "Clip saved: %s"
+msgstr "Klippet sparades: %s"
+
+msgid "Could not save the clip."
+msgstr "Det gick inte att spara klippet."

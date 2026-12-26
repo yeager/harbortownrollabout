@@ -4110,3 +4110,18 @@ msgstr "Q Stopfaggregat"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
 msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Stopfaggregat · X Aussteigen"
+
+msgid "Record or stop a clip"
+msgstr "Clip aufnehmen oder stoppen"
+
+msgid "Clip recording started. Press Ctrl+F12 to stop."
+msgstr "Aufnahme gestartet. Mit Strg+F12 stoppen."
+
+msgid "Finishing clip..."
+msgstr "Clip wird fertiggestellt..."
+
+msgid "Clip saved: %s"
+msgstr "Clip gespeichert: %s"
+
+msgid "Could not save the clip."
+msgstr "Der Clip konnte nicht gespeichert werden."

@@ -4108,3 +4108,18 @@ msgstr "Q Bloc de bourrage"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
 msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · LB Bloc de bourrage · X Quitter"
+
+msgid "Record or stop a clip"
+msgstr "Enregistrer ou arrêter un clip"
+
+msgid "Clip recording started. Press Ctrl+F12 to stop."
+msgstr "Enregistrement lancé. Appuyez sur Ctrl+F12 pour arrêter."
+
+msgid "Finishing clip..."
+msgstr "Finalisation du clip..."
+
+msgid "Clip saved: %s"
+msgstr "Clip enregistré : %s"
+
+msgid "Could not save the clip."
+msgstr "Impossible d’enregistrer le clip."

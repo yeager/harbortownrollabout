@@ -4089,3 +4089,18 @@ msgstr "Q Tuentayksikkö"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
 msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Tuentayksikkö · X Poistu"
+
+msgid "Record or stop a clip"
+msgstr "Tallenna tai lopeta leike"
+
+msgid "Clip recording started. Press Ctrl+F12 to stop."
+msgstr "Tallennus alkoi. Lopeta painamalla Ctrl+F12."
+
+msgid "Finishing clip..."
+msgstr "Viimeistellään leikettä..."
+
+msgid "Clip saved: %s"
+msgstr "Leike tallennettu: %s"
+
+msgid "Could not save the clip."
+msgstr "Leikettä ei voitu tallentaa."
