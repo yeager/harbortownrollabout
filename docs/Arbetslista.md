@@ -2832,3 +2832,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Add a conservative broad phase to pedestrian street crossings. All 36,720 equivalence cases and crossing scenarios passed, with an isolated cost reduction and a reviewed AMD drive. Overall FPS remains unverified. [Evidence](test-reviews/pedestrian-crosswalk-broadphase-20261226.md).
 
 - [x] Add shared mipmapped skate-scuff normal and roughness detail to rink ice and markings. AMD close views and rink activity tests passed. Whole-game frame cost and native platform checks remain open. [Review](model-reviews/ice-rink-20261223.md#skate-scuff-surface-refinement).
+
+- [x] Replace the snow blower's flat lower cab panels with a closed, curved Blender-authored shell while retaining wheel-area coverage and visible door handles. Matched AMD day, reduced-light and steering views, pinned job and steering tests passed; the local view saves two draw calls but adds 518 primitives. Whole-game FPS and Windows performance remain unmeasured. [Review](model-reviews/snow-blower-lower-cab-20261226.md).

@@ -2040,6 +2040,15 @@ func build_snow_blower(parent: Node3D) -> void:
 	_round_lift_panel(chassis,.095)
 	var cab := _cab(parent,-.71,.96,1.86,1.70,orange,0.0,true,true)
 	_soften_blower_cab(cab)
+	for name in ["Lower front cab panel", "Lower door panel -1", "Lower door panel 1"]:
+		cab.get_node(name).hide()
+	var lower_shell := preload("res://environment/snow_blower_lower_cab.glb").instantiate()
+	lower_shell.name = "Curved lower cab shell"
+	cab.add_child(lower_shell)
+	for shell_part in lower_shell.find_children("*", "MeshInstance3D", true, false):
+		(shell_part as MeshInstance3D).material_override = city._material(orange,.54)
+	for side in [-1,1]:
+		(cab.get_node("Door handle %s" % side) as MeshInstance3D).position.x = side * 1.0
 	_build_blower_controls(cab)
 	for side in [-1,1]:
 		_warning_beacon(parent, Vector3(side*.69,2.49,-.50))
