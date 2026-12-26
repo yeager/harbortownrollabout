@@ -4012,3 +4012,24 @@ msgstr "Q Skjær · E Fres"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Skjær · A Fres · X Gå av"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Amfibisk redningskjøretøy"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Hent den flytende markøren og returner til land."
+
+msgid "The rescue marker is safe!"
+msgstr "Redningsmarkøren er trygg!"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Markøren er om bord. Returner til rampen."
+
+msgid "A Rescue · X Exit"
+msgstr "A Redd · X Gå av"
+
+msgid "E Rescue · F Exit"
+msgstr "E Redd · F Gå av"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · A Redd · X Gå av"

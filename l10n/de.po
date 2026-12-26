@@ -4029,3 +4029,24 @@ msgstr "Q Schild · E Fräse"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Schild · A Fräse · X Aussteigen"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Amphibisches Rettungsfahrzeug"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Berge die schwimmende Markierung und kehre an Land zurück."
+
+msgid "The rescue marker is safe!"
+msgstr "Die Rettungsmarkierung ist in Sicherheit!"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Markierung an Bord. Kehre zur Rampe zurück."
+
+msgid "A Rescue · X Exit"
+msgstr "A Bergen · X Aussteigen"
+
+msgid "E Rescue · F Exit"
+msgstr "E Bergen · F Aussteigen"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Bergen · X Aussteigen"

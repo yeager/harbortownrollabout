@@ -3941,3 +3941,24 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr ""
+
+msgid "Amphibious rescue vehicle"
+msgstr ""
+
+msgid "Recover the floating marker and return to land."
+msgstr ""
+
+msgid "The rescue marker is safe!"
+msgstr ""
+
+msgid "Marker on board. Return to the apron."
+msgstr ""
+
+msgid "A Rescue · X Exit"
+msgstr ""
+
+msgid "E Rescue · F Exit"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr ""

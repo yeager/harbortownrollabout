@@ -3942,3 +3942,24 @@ msgstr "Q Blad · E Fräs"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Blad · A Fräs · X Stig av"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Amfibiskt räddningsfordon"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Hämta den flytande markören och återvänd till land."
+
+msgid "The rescue marker is safe!"
+msgstr "Räddningsmarkören är i säkerhet!"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Markören är ombord. Återvänd till rampen."
+
+msgid "A Rescue · X Exit"
+msgstr "A Rädda · X Stig av"
+
+msgid "E Rescue · F Exit"
+msgstr "E Rädda · F Stig av"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · A Rädda · X Stig av"

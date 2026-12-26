@@ -4027,3 +4027,24 @@ msgstr "Q Lame · E Fraise"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · LB Lame · A Fraise · X Quitter"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Véhicule de secours amphibie"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Récupère le repère flottant et retourne à terre."
+
+msgid "The rescue marker is safe!"
+msgstr "Le repère de secours est en sécurité !"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Repère à bord. Retourne à la rampe."
+
+msgid "A Rescue · X Exit"
+msgstr "A Secourir · X Quitter"
+
+msgid "E Rescue · F Exit"
+msgstr "E Secourir · F Quitter"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · A Secourir · X Quitter"

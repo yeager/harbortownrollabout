@@ -16,6 +16,7 @@ func state(game, key: String) -> Vector3:
 		"watering_tanker": return game.tanker_job.machine.position
 		"wood_chipper": return game.wood_chipper_job.machine.position
 		"snow_groomer": return game.snow_groomer_job.machine.position
+		"amphibious_rescue": return game.amphibious_rescue_job.machine.position
 		"telescopic_handler": return game.telehandler_job.machine.position
 	return Vector3.ZERO
 
@@ -31,7 +32,7 @@ func probe() -> void:
 		game.set_script(legacy)
 	root.add_child(game)
 	game.set_process(false)
-	for key in ["combine","mobile_crane","warehouse_forklift","ice_resurfacer","road_grader","telescopic_handler","forestry_harvester","round_baler","tree_spade","watering_tanker","wood_chipper","snow_groomer"]:
+	for key in ["combine","mobile_crane","warehouse_forklift","ice_resurfacer","road_grader","telescopic_handler","forestry_harvester","round_baler","tree_spade","watering_tanker","wood_chipper","snow_groomer","amphibious_rescue"]:
 		game.mode="menu"
 		game._on_vehicle_selected(0)
 		game.workplace_activities.select(game,key)

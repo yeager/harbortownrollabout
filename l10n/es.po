@@ -4019,3 +4019,24 @@ msgstr "Q Pala · E Fresadora"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Pala · A Fresadora · X Salir"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Vehículo de rescate anfibio"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Recoge la señal flotante y vuelve a tierra."
+
+msgid "The rescue marker is safe!"
+msgstr "¡La señal de rescate está a salvo!"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Señal a bordo. Vuelve a la rampa."
+
+msgid "A Rescue · X Exit"
+msgstr "A Rescatar · X Salir"
+
+msgid "E Rescue · F Exit"
+msgstr "E Rescatar · F Salir"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Rescatar · X Salir"

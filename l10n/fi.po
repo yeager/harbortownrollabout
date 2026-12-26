@@ -4008,3 +4008,24 @@ msgstr "Q Terä · E Jyrsin"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
 msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Terä · A Jyrsin · X Poistu"
+
+msgid "Amphibious rescue vehicle"
+msgstr "Amfibinen pelastusajoneuvo"
+
+msgid "Recover the floating marker and return to land."
+msgstr "Nouda kelluva merkki ja palaa maalle."
+
+msgid "The rescue marker is safe!"
+msgstr "Pelastusmerkki on turvassa!"
+
+msgid "Marker on board. Return to the apron."
+msgstr "Merkki on kyydissä. Palaa rampille."
+
+msgid "A Rescue · X Exit"
+msgstr "A Pelasta · X Poistu"
+
+msgid "E Rescue · F Exit"
+msgstr "E Pelasta · F Poistu"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Pelasta · X Poistu"
