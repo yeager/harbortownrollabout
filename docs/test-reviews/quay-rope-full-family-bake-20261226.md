@@ -39,6 +39,14 @@ An isolated diagnostic copy of pinned Godot NG instrumented the actual GLES3 `Ma
 
 This establishes a small **steady CPU submission cost** for the material-update pattern on AMD Linux, while `glBufferData` may defer GPU work. It is not a whole-frame FPS or Windows result. The earlier frame-152 cold A/B/B/A used Separate render mode; the fixture above used the game's configured safe mode. A guarded current-main cold-start and moving-route A/B/B/A with per-run host-load, startup and image checks is still required before integrating the bake or claiming a stutter/FPS gain.
 
+## Current-main safe-render cold-bind identity, 27 December 2026
+
+A fresh, clean archive of authoritative `main` `5222f6f2` and an isolated copy with the full-family rope delta were imported under pinned Godot NG `26443087b`. A separate diagnostic engine copy logged opaque shader binds longer than 20 ms, classifying the rope, buoy shell and zinc shaders by unique source tokens. Both 240-frame Bakery drives used the game's Linux safe render mode (`thread_model=1`), fresh profiles, fixed traffic paint and the same night/performance settings. All 240 non-timing CSV rows matched, including world position, draw calls, primitives, settings and focus. Both drives covered 29.000 m with path checksum `1005984094`; their full endpoint PNGs were byte-identical (SHA-256 `777a2cad7a32120282169843c2dca9929825762b0a1f031f3852ef93129f915f`). Neither had a script error.
+
+Between route markers 151 and 152, the control logged both `quay_rope` and the dynamic `buoy_shell` at the east quay, each with opaque variant 0 and specialization `26477175`. The rope-bake candidate logged only `buoy_shell` there. Neither logged zinc. This identifies the remaining shell bind on the game-equivalent render mode and confirms removal of the targeted rope bind in this scratch route. The logger and its material-update counter perturb execution, and no quiet-host CPU/PSI gate ran, so these runs support shader identity and route/image parity **only**. Their duration and frame-time columns cannot establish an FPS improvement. The active game and pinned engine were unchanged. Private reproduction details and raw route files are in `/home/yeager/.cache/ht-safe-rope-bind-current-20261227/RESULT.md`.
+
+The next candidate needs a new dynamic-shell design; the previously rejected shorter shell shader incurred a similar cold bind. The rope bake still requires quiet-host, per-run guarded current-main A/B/B/A timing, startup and native-platform checks before integration or FPS claims.
+
 ## Reproduction and next gate
 
 Temporary private scratch evidence, including the candidate source, capture scripts and raw logs, is under `/home/yeager/.cache/ht-rope-full-family-plan-20261226/`. It is not part of this repository. From either temporary archived project directory, with distinct fresh absolute `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` values, run:
