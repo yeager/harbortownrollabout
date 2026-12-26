@@ -102,11 +102,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._beam(machine,"Duct support",Vector3(side*.70,.96,1.19),Vector3(side*.80,1.29,1.59),.13,.13,DARK)
 	var fan: Node3D = yard._pivot(machine,"Thrust fan",Vector3(0,1.73,1.58))
 	yard._cylinder(fan,"Fan hub",.17,.29,Vector3.ZERO,STEEL,Vector3.BACK)
-	for i in 7:
-		var a := TAU*i/7
-		var blade: MeshInstance3D = yard._box(fan,"Fan blade",Vector3(.17,.67,.06),
-			Vector3(-sin(a)*.49,cos(a)*.49,0),DARK)
-		blade.basis = Basis(Vector3.BACK,a)*Basis(Vector3.UP,.27)
+	var fan_scene := preload("res://vehicles/rescue_hovercraft_fan.glb").instantiate()
+	var fan_mesh := (fan_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	fan_scene.free()
+	var blades: MeshInstance3D = yard._box(fan,"Swept fan blades",Vector3(1.64,1.64,.18),Vector3.ZERO,DARK)
+	blades.mesh = fan_mesh
 	# Fixed wire guard on the aft side of the rotor.
 	for i in 12:
 		var a := TAU*i/12

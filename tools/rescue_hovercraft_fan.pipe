@@ -1,0 +1,3 @@
+# Seven compact swept blades in the hovercraft thrust-fan plane. Bob uses Z up.
+_Blade = sheet(rows=[[(-.085,.025,.17),(.085,-.010,.17)],[(-.135,.018,.39),(.115,-.025,.39)],[(-.12,-.008,.62),(.085,-.052,.62)],[(-.045,-.025,.82),(.025,-.065,.82)]],t=.045) | smooth(angle=45)
+Fan = join(_Blade,_Blade | rot(0,51.428571,0),_Blade | rot(0,102.857143,0),_Blade | rot(0,154.285714,0),_Blade | rot(0,205.714286,0),_Blade | rot(0,257.142857,0),_Blade | rot(0,308.571429,0)) | mat("fan composite",color=(.19,.22,.21),roughness=.66)
