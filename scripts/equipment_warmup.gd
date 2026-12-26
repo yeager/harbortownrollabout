@@ -100,6 +100,12 @@ static func schedule(parent: Node, game: Node) -> void:
 			yard.sample_material(buoy.material_override, Vector3(-0.45, 0, -2.35))
 			yard.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
 			street.sample_material(buoy.material_override, Vector3(1.25, -0.24, -2.65))
+		if buoy:
+			var zinc_eye := buoy.get_node_or_null("Mooring eye") as MeshInstance3D
+			if zinc_eye and zinc_eye.get_active_material(0) is StandardMaterial3D:
+				var zinc_finish := zinc_eye.get_active_material(0)
+				yard.sample_material(zinc_finish, Vector3(-0.45, 0, -2.35))
+				street.sample_material(zinc_finish, Vector3(1.25, -0.24, -2.65))
 		var boat_ring := game.get_node_or_null("Kajens passagerarbåt/Lifebuoy -1") as MeshInstance3D
 		if boat_ring and boat_ring.mesh:
 			var boat_ring_finish := boat_ring.get_active_material(0)
@@ -289,7 +295,6 @@ func sample_quay(game: Node, street) -> void:
 	var beam := Vector3(1.25, 0, -3)
 	for shader in [preload("res://environment/quay_rope.gdshader"),
 			preload("res://environment/mooring_buoy_shell.gdshader"),
-			preload("res://environment/mooring_buoy_zinc.gdshader"),
 			preload("res://environment/quay_windsock.gdshader"),
 			preload("res://environment/deck_planks.gdshader")]:
 		street.sample_shader(shader, distant)

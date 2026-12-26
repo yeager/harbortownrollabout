@@ -12927,27 +12927,35 @@ func _build_marina(rail_metal: Material) -> void:
 	eye_gasket.height = .016
 	eye_gasket.radial_segments = 32
 	eye_gasket.material = _material(Color("#252a2b"), .86)
-	var buoy_zinc := ShaderMaterial.new()
-	buoy_zinc.shader = preload("res://environment/mooring_buoy_zinc.gdshader")
+	var buoy_zinc := StandardMaterial3D.new()
+	buoy_zinc.albedo_texture = preload("res://art/surfaces/mooring_zinc_albedo.png")
+	buoy_zinc.roughness_texture = preload("res://art/surfaces/mooring_zinc_roughness.png")
+	buoy_zinc.metallic = .67
+	buoy_zinc.roughness = 1.0
+	buoy_zinc.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var eye_mesh := _mooring_rod_eye(buoy_zinc)
+	var zinc_hardware := StandardMaterial3D.new()
+	zinc_hardware.albedo_color = Color(.446, .465, .48)
+	zinc_hardware.metallic = .67
+	zinc_hardware.roughness = .43
 	var eye_washer := CylinderMesh.new()
 	eye_washer.bottom_radius = .067
 	eye_washer.top_radius = .061
 	eye_washer.height = .012
 	eye_washer.radial_segments = 32
-	eye_washer.material = buoy_zinc
+	eye_washer.material = zinc_hardware
 	var eye_nut := CylinderMesh.new()
 	eye_nut.bottom_radius = .042
 	eye_nut.top_radius = .039
 	eye_nut.height = .018
 	eye_nut.radial_segments = 6
-	eye_nut.material = buoy_zinc
+	eye_nut.material = zinc_hardware
 	var eye_stem := CylinderMesh.new()
 	eye_stem.bottom_radius = .024
 	eye_stem.top_radius = .019
 	eye_stem.height = .036
 	eye_stem.radial_segments = 20
-	eye_stem.material = buoy_zinc
+	eye_stem.material = zinc_hardware
 	var bumper := preload("res://environment/dock_fender.glb").instantiate()
 	var fender_mesh := (bumper.find_child("Pontoon fender", true, false) as MeshInstance3D).mesh
 	bumper.free()
@@ -13219,6 +13227,13 @@ func _marina_rope_eye(finish: Material) -> ArrayMesh:
 	return surface.commit()
 
 
+func _mooring_zinc_uv(vertex: Vector3, normal: Vector3) -> Vector2:
+	var axis := normal.abs()
+	var point := Vector2(vertex.x, vertex.z)
+	if axis.y < maxf(axis.x, axis.z):
+		point = Vector2(vertex.z, vertex.y) if axis.x > axis.z else Vector2(vertex.x, vertex.y)
+	return (point * 285.0 + Vector2(64.0, 64.0)) / 128.0
+
 func _mooring_rod_eye(finish: Material) -> ArrayMesh:
 	const STATIONS := 36
 	const SIDES := 12
@@ -13239,8 +13254,11 @@ func _mooring_rod_eye(finish: Material) -> ArrayMesh:
 			var depth := sin(section)
 			var width := lerpf(.0105, .017, root_blend)
 			var thickness := lerpf(.010, .015, root_blend)
-			surface.set_normal((radial * (across / width) + Vector3.BACK * (depth / thickness)).normalized())
-			surface.add_vertex(center + radial * (across * width) + Vector3.BACK * (depth * thickness))
+			var normal := (radial * (across / width) + Vector3.BACK * (depth / thickness)).normalized()
+			var vertex := center + radial * (across * width) + Vector3.BACK * (depth * thickness)
+			surface.set_normal(normal)
+			surface.set_uv(_mooring_zinc_uv(vertex, normal))
+			surface.add_vertex(vertex)
 	for station in STATIONS:
 		for side in SIDES:
 			var next_station := (station + 1) % STATIONS

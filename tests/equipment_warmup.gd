@@ -200,11 +200,15 @@ func _check() -> void:
 		if quay_views.get(file + ".gdshader", 0) != 3:
 			print("Unexpected launch/quay light combinations for ", file, ": ", quay_views.get(file + ".gdshader"))
 			passed = false
-	for file in ["quay_rope", "mooring_buoy_shell", "mooring_buoy_zinc", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
+	for file in ["quay_rope", "mooring_buoy_shell", "quay_windsock", "deck_planks", "workboat_tread_plate"]:
 		var mask := 15 if file in ["workboat_tread_plate", "mooring_buoy_shell"] else 3
 		if quay_views.get(file + ".gdshader", 0) != mask:
 			print("Unexpected light combinations for ", file, ": ", quay_views.get(file + ".gdshader"))
 			passed = false
+	var first_buoy := current_scene.find_child("Mooring buoy", true, false) as MeshInstance3D
+	var zinc_eye := first_buoy.get_node_or_null("Mooring eye") as MeshInstance3D if first_buoy else null
+	var zinc_finish := zinc_eye.get_active_material(0) as StandardMaterial3D if zinc_eye else null
+	passed = passed and zinc_finish != null and zinc_finish.albedo_texture != null and zinc_finish.roughness_texture != null
 	print("Street samples ", shader_counts)
 	print("Platform samples ", platform)
 	passed = passed and platform.has("paint") and platform.has("quay wall")
