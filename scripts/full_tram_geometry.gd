@@ -62,32 +62,57 @@ static func sample_track(route: Curve3D, offset: float, span: float) -> Vector3:
 
 # Arc distance is longer than the fixed bogie spacing on a bend.
 static func inner_bogie_half_arc(route: Curve3D, offset: float, span: float) -> float:
-	var lower := INNER_BOGIE_SPACING*.5
-	var upper := HINGE_OFFSET
-	for iteration in 16:
-		var step := (lower+upper)*.5
-		var forward := sample_track(route,offset+step,span)
-		var backward := sample_track(route,offset-step,span)
-		if forward.distance_to(backward) < INNER_BOGIE_SPACING:
-			lower = step
+	# Keep the original 16-bit bisection cells while narrowing the interval
+	# with the measured chord length on each side.
+	const CELLS := 65536
+	const LOWER := INNER_BOGIE_SPACING * .5
+	const WIDTH := HINGE_OFFSET - LOWER
+	var low := 0
+	var high := CELLS
+	var low_distance := sample_track(route, offset + LOWER, span).distance_to(sample_track(route, offset - LOWER, span))
+	var high_distance := sample_track(route, offset + HINGE_OFFSET, span).distance_to(sample_track(route, offset - HINGE_OFFSET, span))
+	for iteration in 24:
+		if high - low <= 1: break
+		var cell := (low + high) >> 1
+		if iteration < 6 and high_distance > low_distance:
+			var fraction := clampf((INNER_BOGIE_SPACING - low_distance) / (high_distance - low_distance), 0.0, 1.0)
+			cell = clampi(low + roundi((high - low) * fraction), low + 1, high - 1)
+		var step := LOWER + WIDTH * cell / CELLS
+		var distance := sample_track(route, offset + step, span).distance_to(sample_track(route, offset - step, span))
+		if distance < INNER_BOGIE_SPACING:
+			low = cell
+			low_distance = distance
 		else:
-			upper = step
-	return (lower+upper)*.5
+			high = cell
+			high_distance = distance
+	return LOWER + WIDTH * (low + high) * .5 / CELLS
 
 # The end body shares the hinge with the middle body. Place its bogie
 # on the rail at the model's fixed hinge-to-bogie distance.
 static func outer_bogie_point(route: Curve3D, offset: float, span: float,
 		hinge: Vector3, direction: float) -> Vector3:
-	var lower := HINGE_OFFSET
-	var upper := 15.0
-	for iteration in 16:
-		var step := (lower+upper)*.5
-		var point := sample_track(route,offset+direction*step,span)
-		if point.distance_to(hinge) < HINGE_TO_OUTER_BOGIE:
-			lower = step
+	const CELLS := 65536
+	const WIDTH := 15.0 - HINGE_OFFSET
+	var low := 0
+	var high := CELLS
+	var low_distance := sample_track(route, offset + direction * HINGE_OFFSET, span).distance_to(hinge)
+	var high_distance := sample_track(route, offset + direction * 15.0, span).distance_to(hinge)
+	for iteration in 24:
+		if high - low <= 1: break
+		var cell := (low + high) >> 1
+		if iteration < 6 and high_distance > low_distance:
+			var fraction := clampf((HINGE_TO_OUTER_BOGIE - low_distance) / (high_distance - low_distance), 0.0, 1.0)
+			cell = clampi(low + roundi((high - low) * fraction), low + 1, high - 1)
+		var step := HINGE_OFFSET + WIDTH * cell / CELLS
+		var distance := sample_track(route, offset + direction * step, span).distance_to(hinge)
+		if distance < HINGE_TO_OUTER_BOGIE:
+			low = cell
+			low_distance = distance
 		else:
-			upper = step
-	return sample_track(route,offset+direction*(lower+upper)*.5,span)
+			high = cell
+			high_distance = distance
+	return sample_track(route, offset + direction * (HINGE_OFFSET + WIDTH * (low + high) * .5 / CELLS), span)
+
 
 static func exported_shell_pose(footprint: Transform3D, body: int) -> Transform3D:
 	if body > 0:

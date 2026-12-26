@@ -2799,3 +2799,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Measure the forestry workplace frame cost with an accepted guarded comparison on AMD Linux and separately on Windows.
 
 - [x] Reuse repeated tram gangway fold endpoints. Exact packed geometry, AMD OpenGL pixels and five tram scenarios match. Isolated A/B/B/A generation improved by roughly 5–7%; city FPS and Windows remain unmeasured. [Evidence](test-reviews/tram-gangway-endpoints-20261226.md).
+
+- [x] Accelerate the full-length tram chord and hinge searches while retaining the original bisection cells. Both routes passed 3,607 offset comparisons and five tram scenarios. Isolated pose generation improved from 57–59 ms to 34–35 ms per 4,000 poses. City FPS and Windows remain unmeasured. [Evidence](test-reviews/full-tram-search-20261226.md).
