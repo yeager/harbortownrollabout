@@ -73,9 +73,15 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	hood.material_override = yard.city._material(PAINT,.42)
 	machine.add_child(hood)
 	scene.free()
+	var vent_scene := preload("res://vehicles/snow_groomer_louvre.glb").instantiate()
+	var vent_mesh := (vent_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	vent_scene.free()
 	for side in [-1,1]:
 		for i in 6:
-			yard._box(machine,"Engine ventilation louvre",Vector3(.025,.055,.65),Vector3(side*1.023,1.42+i*.105,1.06),DARK)
+			var lip: MeshInstance3D = yard._box(machine,"Engine ventilation louvre",Vector3(.058,.062,.65),Vector3(side*1.02,1.42+i*.105,1.06),DARK)
+			lip.mesh = vent_mesh
+			if side < 0:
+				lip.rotation.y = PI
 		yard._box(machine,"Rear lamp",Vector3(.31,.15,.06),Vector3(side*.74,1.53,2.16),Color("#b63b29"))
 	yard._cylinder(machine,"Exhaust stack",.07,.75,Vector3(.78,2.22,1.59),DARK,Vector3.UP)
 	# Two independent steel track belts and five road wheels per side.

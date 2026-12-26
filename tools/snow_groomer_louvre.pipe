@@ -1,0 +1,4 @@
+# A pressed ventilation lip. After rotation Bob +Z is Godot +Y.
+# The buried edge overlaps even the hood's rounded upper shoulder.
+def profile(d) = [(-.013,-.024),(d*.92,-.034),(d,-.017),(d*.82,-.002),(d*.32,.019),(-.013,.028)]
+Lip = loft([(-.325,profile(.006)),(-.298,profile(.032)),(-.26,profile(.045)),(.26,profile(.045)),(.298,profile(.032)),(.325,profile(.006))],segs=8,align=false) | rot(90,0,0) | smooth(angle=45) | mat("vent",color=(.035,.047,.051),roughness=.5)
