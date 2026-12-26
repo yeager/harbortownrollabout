@@ -214,8 +214,8 @@ func gallery_groups_cover_tiles(game, categories: Array) -> bool:
 
 func gallery_tab_matches(game, category: String) -> bool:
 	var expected: Array = Array(game.favorites) if category == "Favorite vehicles" else game.GALLERY_GROUPS[category].duplicate()
-	if category == "Work vehicles":
-		for workplace: Dictionary in game.WorkplaceActivities.ENTRIES:
+	for workplace: Dictionary in game.WorkplaceActivities.ENTRIES:
+		if game.WorkplaceActivities.gallery_category(workplace.id) == category:
 			expected.append(workplace.name)
 	for tile: Button in game.vehicle_selector.get_children():
 		var vehicle_name: String = tile.get_meta("vehicle_name")
@@ -235,8 +235,9 @@ func check_gallery_tabs(game) -> bool:
 		return false
 	for category: String in game.GALLERY_GROUPS:
 		var count: int = game.GALLERY_GROUPS[category].size()
-		if category == "Work vehicles":
-			count += game.WorkplaceActivities.ENTRIES.size()
+		for workplace: Dictionary in game.WorkplaceActivities.ENTRIES:
+			if game.WorkplaceActivities.gallery_category(workplace.id) == category:
+				count += 1
 		if count > game.vehicle_selector.columns * 2:
 			printerr("Gallery category still requires vehicle scrolling: ", category)
 			return false
@@ -267,6 +268,10 @@ func check_gallery_tabs(game) -> bool:
 	var construction_tab: Button = game.category_tabs.get_child(categories.find("Construction"))
 	if construction_tab.accessibility_name != "Rakennuskoneet":
 		printerr("Category accessibility name did not follow the language change")
+		return false
+	var specialist_tab: Button = game.category_tabs.get_child(categories.find("Specialist machines"))
+	if specialist_tab.accessibility_name != "Erikoiskoneet":
+		printerr("Specialist category accessibility name did not follow the language change")
 		return false
 	TranslationServer.set_locale("en")
 	await process_frame

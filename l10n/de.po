@@ -1690,6 +1690,9 @@ msgstr "Einsatzfahrzeuge"
 msgid "Work vehicles"
 msgstr "Arbeitsfahrzeuge"
 
+msgid "Specialist machines"
+msgstr "Spezialmaschinen"
+
 msgid "Cars"
 msgstr "Autos"
 

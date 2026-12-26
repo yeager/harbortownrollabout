@@ -1602,6 +1602,9 @@ msgstr ""
 msgid "Work vehicles"
 msgstr ""
 
+msgid "Specialist machines"
+msgstr ""
+
 msgid "Cars"
 msgstr ""
 

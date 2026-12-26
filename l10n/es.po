@@ -1680,6 +1680,9 @@ msgstr "Emergencias"
 msgid "Work vehicles"
 msgstr "Trabajo"
 
+msgid "Specialist machines"
+msgstr "Máquinas especializadas"
+
 msgid "Cars"
 msgstr "Coches"
 

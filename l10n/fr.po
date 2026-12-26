@@ -1688,6 +1688,9 @@ msgstr "Secours"
 msgid "Work vehicles"
 msgstr "Travail"
 
+msgid "Specialist machines"
+msgstr "Engins spécialisés"
+
 msgid "Cars"
 msgstr "Voitures"
 

@@ -1669,6 +1669,9 @@ msgstr "Hälytysajoneuvot"
 msgid "Work vehicles"
 msgstr "Työajoneuvot"
 
+msgid "Specialist machines"
+msgstr "Erikoiskoneet"
+
 msgid "Cars"
 msgstr "Autot"
 

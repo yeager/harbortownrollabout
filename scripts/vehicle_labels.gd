@@ -24,6 +24,7 @@ const CATEGORIES := {
 		"Street sweeper",
 		"Bucket truck"
 	],
+	"Specialist machines": [],
 	"Construction": [
 		"Farm tractor",
 		"Wheel loader",

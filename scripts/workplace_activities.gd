@@ -22,6 +22,11 @@ const ENTRIES := [
 	{"id":"rescue_hovercraft", "name":"Rescue hovercraft", "thumbnail":"res://vehicles/menu_sites/rescue_hovercraft.png", "start":"_start_rescue_hovercraft"},
 ]
 
+const WORK_VEHICLE_SITE_IDS := ["tree_spade", "watering_tanker", "wood_chipper", "road_rail"]
+
+static func gallery_category(key: String) -> String:
+	return "Work vehicles" if key in WORK_VEHICLE_SITE_IDS else "Specialist machines"
+
 func select_excavator(game) -> void:
 	if game.mode != "menu": return
 	game._select_gallery_activity(0)

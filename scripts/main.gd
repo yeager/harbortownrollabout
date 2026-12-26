@@ -34472,6 +34472,8 @@ func _build_overlay() -> void:
 		if site_index >= 0:
 			var image_path: String = WorkplaceActivities.ENTRIES[site_index].thumbnail
 			if ResourceLoader.exists(image_path): tile.icon = load(image_path)
+			tile.add_theme_constant_override("icon_max_width", 112)
+			tile.add_theme_font_size_override("font_size", 12)
 		elif road_id >= LEGACY_ROAD_COUNT:
 			var thumbnail_path := String(VEHICLE_SCENES_ALL[road_id]).get_basename()+"_thumbnail.png"
 			if ResourceLoader.exists(thumbnail_path): tile.icon = load(thumbnail_path)
@@ -37158,8 +37160,9 @@ func _filter_gallery() -> void:
 	if mode == "menu":
 		subtitle_label.text = "Tap a star on a vehicle to add it here." if gallery_category == "Favorite vehicles" and favorites.is_empty() else "Click the pictures to choose your vehicle and driver."
 	var members: Array = GALLERY_GROUPS.get(gallery_category, []).duplicate()
-	if gallery_category == "Work vehicles":
-		for item in WorkplaceActivities.ENTRIES: members.append(item.name)
+	for item in WorkplaceActivities.ENTRIES:
+		if WorkplaceActivities.gallery_category(item.id) == gallery_category:
+			members.append(item.name)
 	var first_visible: Button = null
 	for tile: Button in vehicle_selector.get_children():
 		if mode == "menu":

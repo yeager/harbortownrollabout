@@ -1603,6 +1603,9 @@ msgstr "Utryckning"
 msgid "Work vehicles"
 msgstr "Arbetsfordon"
 
+msgid "Specialist machines"
+msgstr "Specialmaskiner"
+
 msgid "Cars"
 msgstr "Bilar"
 
