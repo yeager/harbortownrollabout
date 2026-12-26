@@ -22,6 +22,12 @@ The scratch source and complete log are at `/home/yeager/.cache/ht-lisen-boardin
 
 ## Integration blockers
 
+### Eastern-quay landing survey
+
+A scratch-only AABB survey found one candidate berth without disturbing Lotten's current docks or route. A stationary full-size Lisen centred at world X=80.5, Z=25 occupies X=77.06–83.94 and Z=15.51–34.49. A separate end-on platform at X=79–88, Z=36–39 leaves a 1.51 m hull/platform gap for a movable boarding ramp and meets the existing eastern promenade at X=87–93. Source-grounded plan clearances are 3.06 m to the east water edge, 9.71 m to the southern bridge, 21.01 m to a conservative Lotten route box, and 5.75 m from platform to the motorboat launch pier. The survey's repeatable assertions and full measurements are in `/home/yeager/.cache/ht-lisen-landing-survey-20261226/RESULT.md`.
+
+The existing solid quay wall at X=86.75–87.25, rail at X=87.45–87.55 and coping stones cross Z=36–39. They need a deliberate pedestrian opening and re-batching; simply placing a platform there would block boarding. Scripted police patrol stops, marina berths and the motorboat berth lie outside the static footprint, but player-controlled boats can enter it. This geometry survey does not verify dynamic traffic, water-height/ramp slope, real Axel/Alma walking, or live-city startup and frame cost.
+
 The active Lotten landing has a 6.32 m ship ramp end and 7.08 m jetty end, while Lisen's half-length is 9.49 m. At the current boat position and either landing, the full-size hull would overlap the existing end jetty by **about 2.5 m** longitudinally and intrude across its shore-side width. The landings, bridge and water clearance need a new spatial design. `scripts/ferry_walk.gd::restore` limits saved local positions to ±3 m across and ±7.1 m along, smaller than Lisen's usable full-size deck; vessel-specific bounds and legacy save handling are required.
 
 The active game has one ferry actor and schedule. Real Axel/Alma walking at both ends, moving-gate sweep holds, deck and gangway collision in the city, boat/traffic yield, save/resume, startup/draw/memory/frame cost and graphics on each native platform must pass before Lisen can join the game. The vessel's silhouette and interior also remain below the requested 99/100 likeness goal.

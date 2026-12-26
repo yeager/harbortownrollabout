@@ -1,0 +1,2 @@
+# A shallow shouldered cover above the moving tamping tines. Bob uses Z up.
+Bank = box(2.15,1.40,.28) | bevel(vertical,.07,segs=4) | bevel(top_rim,.105,segs=5) | smooth(angle=35) | mat("enamel",color=(.82,.58,.11),roughness=.46)

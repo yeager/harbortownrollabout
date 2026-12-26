@@ -116,7 +116,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		for z in [-.82,.82]:
 			yard._shaft(machine,"Tamp guide",Vector3(side*.94,1.13,z),Vector3(side*.94,1.84,z),.075,DARK)
 	var tamp_unit: Node3D = yard._pivot(machine,"Tamping unit slide",Vector3(0,1.12,0))
-	yard._box(tamp_unit,"Tamping bank",Vector3(2.15,.28,1.40),Vector3(0,.27,0),YELLOW)
+	var bank_scene := preload("res://vehicles/track_tamper_bank.glb").instantiate()
+	var bank_mesh := (bank_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	bank_scene.free()
+	var tamp_bank: MeshInstance3D = yard._box(tamp_unit,"Tamping bank",Vector3(2.15,.28,1.40),Vector3(0,.27,0),YELLOW)
+	tamp_bank.mesh = bank_mesh
 	for x in [-.7175,.7175]:
 		yard._cylinder(tamp_unit,"Vibration drive",.17,.45,Vector3(x,.26,0),DARK,Vector3.RIGHT)
 		for z in [-.66,.66]:
