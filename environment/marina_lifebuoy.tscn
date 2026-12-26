@@ -1,21 +1,14 @@
 [gd_scene format=3]
 
-[sub_resource type="Shader" id="RingFinish"]
-code = "shader_type spatial;
-varying vec2 ring_plane;
-void vertex() {
-	ring_plane = VERTEX.xz;
-}
-void fragment() {
-	float angle = atan(ring_plane.y, ring_plane.x);
-	float offset = abs(fract(angle * 0.63661977) - .5);
-	float band = 1.0 - smoothstep(.082, .098, offset);
-	ALBEDO = mix(vec3(.94, .18, .025), vec3(.88, .86, .71), band);
-	ROUGHNESS = mix(.61, .34, band);
-}"
+[ext_resource type="Texture2D" path="res://environment/marina_lifebuoy_ring_albedo.png" id="RingAlbedo"]
+[ext_resource type="Texture2D" path="res://environment/marina_lifebuoy_ring_roughness.png" id="RingRoughness"]
+[ext_resource type="Texture2D" path="res://environment/marina_lifebuoy_rope_albedo.png" id="RopeAlbedo"]
+[ext_resource type="ArrayMesh" path="res://environment/marina_lifebuoy_grab_line.res" id="GrabLine"]
 
-[sub_resource type="ShaderMaterial" id="RingMaterial"]
-shader = SubResource("RingFinish")
+[sub_resource type="StandardMaterial3D" id="RingMaterial"]
+albedo_texture = ExtResource("RingAlbedo")
+roughness = 1.0
+roughness_texture = ExtResource("RingRoughness")
 
 [sub_resource type="StandardMaterial3D" id="Metal"]
 albedo_color = Color(0.38, 0.43, 0.46, 1)
@@ -29,31 +22,9 @@ outer_radius = 0.38
 rings = 32
 ring_segments = 12
 
-[sub_resource type="Shader" id="GrabLineFinish"]
-code = "shader_type spatial;
-varying vec3 rope_point;
-void vertex() {
-	rope_point = VERTEX;
-	float angle = atan(VERTEX.z, VERTEX.x);
-	float span = .5 + .5 * cos(4.0 * angle);
-	VERTEX.xz += normalize(VERTEX.xz) * mix(-.027, .037, span);
-	VERTEX.y -= .008 + .015 * span;
-}
-void fragment() {
-	float strands = .5 + .5 * sin(atan(rope_point.z, rope_point.x) * 144.0 + rope_point.y * 400.0);
-	ALBEDO = mix(vec3(.43, .37, .25), vec3(.76, .69, .52), strands);
-	ROUGHNESS = .94;
-}"
-
-[sub_resource type="ShaderMaterial" id="GrabLineMaterial"]
-shader = SubResource("GrabLineFinish")
-
-[sub_resource type="TorusMesh" id="GrabLine"]
-material = SubResource("GrabLineMaterial")
-inner_radius = 0.361
-outer_radius = 0.379
-rings = 80
-ring_segments = 8
+[sub_resource type="StandardMaterial3D" id="GrabLineMaterial"]
+albedo_texture = ExtResource("RopeAlbedo")
+roughness = 0.94
 
 [sub_resource type="CylinderMesh" id="Pole"]
 material = SubResource("Metal")
@@ -88,7 +59,8 @@ mesh = SubResource("Ring")
 
 [node name="Grab line" type="MeshInstance3D" parent="Life ring"]
 extra_cull_margin = 0.05
-mesh = SubResource("GrabLine")
+mesh = ExtResource("GrabLine")
+material_override = SubResource("GrabLineMaterial")
 
 [node name="Foot plate" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.0175, 0)
