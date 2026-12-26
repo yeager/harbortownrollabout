@@ -112,6 +112,18 @@ func _cylinder(label: String, top: float, bottom: float, height: float, at: Vect
 	parent.add_child(part)
 	return part
 
+func _build_beacon() -> void:
+	# Bob exports the domed lens as a single mesh. Keep one draw per beacon.
+	var source := preload("res://vehicles/sweeper_beacon.glb").instantiate()
+	var lens := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var beacon := MeshInstance3D.new()
+	beacon.name = "Amber beacon"
+	beacon.mesh = lens.mesh
+	beacon.material_override = world._material(Color("#ff9d22"))
+	beacon.position = Vector3(.44,2.17,-.1)
+	vehicle.add_child(beacon)
+	source.free()
+
 func build_player_model(target: Node3D) -> void:
 	var patrol_model := vehicle
 	var patrol_wheels := wheels
@@ -159,7 +171,7 @@ func _build_vehicle() -> void:
 	], dark)
 	bumper.material_override = _body_finish(dark,.62,.325,.477,.27)
 	_build_suction_head(dark, metal, rubber)
-	_cylinder("Amber beacon",.075,.09,.13,Vector3(.44,2.17,-.1),Color("#ff9d22"),vehicle)
+	_build_beacon()
 	for side in [-1, 1]:
 		var x: float = .62 * side
 		_build_door_glass(x, window_finish, rubber)

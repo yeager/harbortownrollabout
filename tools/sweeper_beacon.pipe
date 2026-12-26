@@ -1,0 +1,7 @@
+# Amber warning beacon for the compact street sweeper.
+# Dimensions are in metres, with Z up in Bob.
+beacon = revolve([(0,-.065),(.086,-.065),(.090,-.057),(.090,-.044),
+    (.079,-.039),(.077,-.029),(.075,-.026),(.077,-.023),
+    (.074,-.005),(.072,-.002),(.074,.001),(.069,.023),
+    (.067,.026),(.068,.029),(.060,.044),(.045,.056),
+    (.024,.063),(0,.065)],segs=24) | smooth(angle=35) | mat("plastic",color=(1,.34,.015),roughness=.32)

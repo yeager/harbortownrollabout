@@ -10,6 +10,10 @@ func verify() -> void:
 		await process_frame
 	game.set_process(false)
 	var sweeper = game.street_sweeper
+	var beacon := sweeper.vehicle.get_node("Amber beacon") as MeshInstance3D
+	if beacon == null or not beacon.mesh.get_aabb().size.is_equal_approx(Vector3(.18,.13,.18)):
+		fail("The imported sweeper beacon must retain its modeled dimensions")
+		return
 	var patrol_driver := sweeper.vehicle.find_child("Driver", true, false) as Node3D
 	var patrol_forward: Vector3 = (sweeper.vehicle.global_basis.inverse() * (-patrol_driver.global_basis.z)).normalized()
 	if patrol_forward.dot(Vector3.FORWARD) < .99:
