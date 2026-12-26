@@ -4,6 +4,8 @@
 
 This is a **private, one-landing feasibility fixture**, not an active game vessel or a second sailing. It rebuilds the [full-size static Lisen study](lisen-fullsize-pilot-20261226.md) so its four Bob 1.3.1 gate leaves remain separate delivered GLB meshes. The hull keeps the published 18.98 × 6.88 m dimensions from [Ressel's Lisen vessel page](https://ressel.se/ms-lisen/) and the independent [Skärgårdsredarna listing](https://skargardsredarna.se/fartyg/m-s-lisen/). The three sister-ferry photographs supplied by the user informed the white saloon, turquoise hull and open end decks; no photo pixels were copied. [Lotten's active walking system](../test-reviews/lotten-walkable-decks-20261222.md) remains unchanged.
 
+**Source provenance correction, 27 December:** The east-city Lisen scratch source below originated from historical game commit `49f3e2035d6df9196ab680f182151837ceb5b09c`, identified by its tracked worklist blob. It is not an archive of authoritative current `main`. All no-driver, upper-deck, localized-gate and graphics results below describe that historical-source pilot only. They must be repeated after porting into a fresh current-main copy before any integration or performance claim. The active game was not changed by the pilot.
+
 The scratch source and complete log are at `/home/yeager/.cache/ht-lisen-boarding-slice-20261226/RESULT.md`. The fixture adds two pivoting fore gate leaves, a short docked ramp, a jetty pad and a lower-deck reference. It copies the production `ferry_walk.gd` collision and walking code, with only private extra dynamic-root names for the independently hinged leaves. A provisional deck lamp supports the night inspection view.
 
 ![Closed fore gate](../verification/lisen-fullsize-gate-closed-20261226.png)
