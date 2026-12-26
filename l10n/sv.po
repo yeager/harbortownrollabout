@@ -3849,3 +3849,18 @@ msgstr "Q Lyft · R Förläng · E Hämta eller släpp"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Lyft · Höger styrkors Förläng · A Last · X Gå ur"
+
+msgid "Forestry harvester"
+msgstr "Skogsskördare"
+
+msgid "Harvest the three marked trees."
+msgstr "Skörda de tre markerade träden."
+
+msgid "Forestry plot completed!"
+msgstr "Skogsytan är färdig!"
+
+msgid "E Harvest · F Exit"
+msgstr "E Skörda · F Kliv ur"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Vänster spak styr · RT gas · LT broms · A skörda · X kliv ur"

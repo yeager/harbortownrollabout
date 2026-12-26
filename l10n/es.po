@@ -3926,3 +3926,18 @@ msgstr "Q Elevar · R Extender · E Recoger o soltar"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Elevar · Cruceta derecha Extender · A Cargar · X Salir"
+
+msgid "Forestry harvester"
+msgstr "Cosechadora forestal"
+
+msgid "Harvest the three marked trees."
+msgstr "Cosecha los tres árboles marcados."
+
+msgid "Forestry plot completed!"
+msgstr "¡Parcela forestal completada!"
+
+msgid "E Harvest · F Exit"
+msgstr "E Cosechar · F Salir"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Palanca izquierda dirige · RT acelerar · LT frenar · A cosechar · X salir"

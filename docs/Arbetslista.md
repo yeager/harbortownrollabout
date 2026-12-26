@@ -2793,5 +2793,7 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Integrate the telescopic handler as a playable workplace activity with steering, operator grips, lift, extension and pallet delivery. The driven route, workplace selection, fresh-process resume, localization and AMD graphical checks pass. [Model review](model-reviews/telehandler-20261224.md).
 - [x] Reject the telehandler distance-batching trial. Isolated draws fell from 86 to 31, but paired medians did not improve and the CPU guard rejected the loaded host. No city FPS gain is established. [Evidence](test-reviews/telehandler-distance-batch-20261226.md).
 - [x] Build and visually review the generic eight-wheel forestry harvester model with a Bob engine enclosure, articulated crane and harvesting head. [Model review](model-reviews/forestry-harvester-20261226.md).
-- [ ] Integrate the forestry harvester at a suitable site with playable tree harvesting, localized controls, operator seating, save restoration and measured frame cost.
+- [x] Integrate the forestry harvester at a dedicated plot with playable tree harvesting, localized controls, operator seating and save restoration. [Verification](test-reviews/forestry-harvester-workplace-20261226.md). Comparative frame cost remains unmeasured.
 - [x] Synchronize the road grader's front wheels, steering rim and operator grips in both turn directions. The pinned steering scenario verifies wheel angles and palm contact. This is a functional fix with no FPS claim.
+
+- [ ] Measure the forestry workplace frame cost with an accepted guarded comparison on AMD Linux and separately on Windows.

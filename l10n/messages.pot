@@ -3848,3 +3848,18 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr ""
+
+msgid "Forestry harvester"
+msgstr ""
+
+msgid "Harvest the three marked trees."
+msgstr ""
+
+msgid "Forestry plot completed!"
+msgstr ""
+
+msgid "E Harvest · F Exit"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr ""

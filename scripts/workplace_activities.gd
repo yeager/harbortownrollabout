@@ -10,6 +10,7 @@ const ENTRIES := [
 	{"id":"ice_resurfacer", "name":"Ice resurfacer", "thumbnail":"res://vehicles/menu_sites/ice_resurfacer.png", "start":"_start_rink"},
 	{"id":"road_grader", "name":"Road grader", "thumbnail":"res://vehicles/menu_sites/road_grader.png", "start":"_start_grader"},
 	{"id":"telescopic_handler", "name":"Telescopic handler", "thumbnail":"res://vehicles/menu_sites/telescopic_handler.png", "start":"_start_handler"},
+	{"id":"forestry_harvester", "name":"Forestry harvester", "thumbnail":"res://vehicles/menu_sites/forestry_harvester.png", "start":"_start_forestry"},
 ]
 
 func select_excavator(game) -> void:
@@ -41,6 +42,7 @@ func entry(key: String) -> Dictionary:
 	return {}
 
 func active(game) -> String:
+	if game.forestry_harvester_job.driving: return "forestry_harvester"
 	if game.telehandler_job.driving: return "telescopic_handler"
 	if game.road_grader_job.driving: return "road_grader"
 	if game.hockey_rink.driving: return "ice_resurfacer"
@@ -109,12 +111,18 @@ func _start_grader(game) -> bool:
 	game.walker.global_position = grader.boarding.global_position
 	return grader.board()
 
+func _start_forestry(game) -> bool:
+	var job = game.forestry_harvester_job
+	game.walker.global_position = job.boarding.global_position
+	return job.board()
+
 func _start_handler(game) -> bool:
 	var handler = game.telehandler_job
 	game.walker.global_position = handler.boarding.global_position
 	return handler.board()
 
 func leave(game) -> void:
+	if game.forestry_harvester_job.driving: game.forestry_harvester_job.leave(true)
 	if game.telehandler_job.driving: game.telehandler_job.leave(true)
 	if game.road_grader_job.driving: game.road_grader_job.leave(true)
 	if game.hockey_rink.driving: game.hockey_rink.leave(true)

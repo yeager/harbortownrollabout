@@ -3915,3 +3915,18 @@ msgstr "Q Nosta · R Jatka · E Poimi tai laske"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Nosta · Suunta oikealle Jatka · A Kuorma · X Poistu"
+
+msgid "Forestry harvester"
+msgstr "Metsäharvesteri"
+
+msgid "Harvest the three marked trees."
+msgstr "Korjaa kolme merkittyä puuta."
+
+msgid "Forestry plot completed!"
+msgstr "Metsäkuvio valmis!"
+
+msgid "E Harvest · F Exit"
+msgstr "E Korjaa · F Poistu"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Vasen sauva ohjaa · RT kaasu · LT jarru · A korjaa · X poistu"

@@ -3934,3 +3934,18 @@ msgstr "Q Lever · R Étendre · E Prendre ou déposer"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Stick gauche Direction · RT Accélérer · LT Freiner · LB Lever · Croix droite Étendre · A Charger · X Sortir"
+
+msgid "Forestry harvester"
+msgstr "Abatteuse forestière"
+
+msgid "Harvest the three marked trees."
+msgstr "Récoltez les trois arbres marqués."
+
+msgid "Forestry plot completed!"
+msgstr "Parcelle forestière terminée !"
+
+msgid "E Harvest · F Exit"
+msgstr "E Récolter · F Sortir"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Stick gauche direction · RT accélérer · LT freiner · A récolter · X sortir"

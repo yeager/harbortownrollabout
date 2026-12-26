@@ -3936,3 +3936,18 @@ msgstr "Q Heben · R Ausfahren · E Aufnehmen oder absetzen"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Heben · Steuerkreuz rechts Ausfahren · A Laden · X Aussteigen"
+
+msgid "Forestry harvester"
+msgstr "Forstharvester"
+
+msgid "Harvest the three marked trees."
+msgstr "Ernte die drei markierten Bäume."
+
+msgid "Forestry plot completed!"
+msgstr "Waldfläche fertig!"
+
+msgid "E Harvest · F Exit"
+msgstr "E Ernten · F Aussteigen"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Linker Stick lenkt · RT Gas · LT Bremse · A Ernten · X Aussteigen"

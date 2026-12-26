@@ -3919,3 +3919,18 @@ msgstr "Q Løft · R Forleng · E Hent eller slipp"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
 msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Løft · Styrekors høyre Forleng · A Last · X Gå ut"
+
+msgid "Forestry harvester"
+msgstr "Hogstmaskin"
+
+msgid "Harvest the three marked trees."
+msgstr "Høst de tre merkede trærne."
+
+msgid "Forestry plot completed!"
+msgstr "Skogfeltet er ferdig!"
+
+msgid "E Harvest · F Exit"
+msgstr "E Høst · F Gå ut"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Harvest · X Exit"
+msgstr "Venstre spak styrer · RT gass · LT brems · A høst · X gå ut"
