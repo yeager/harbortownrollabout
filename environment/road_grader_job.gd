@@ -17,6 +17,7 @@ var snowplow: Node3D
 var front_knuckles: Array[Node3D] = []
 var steering_wheel: Node3D
 var steering_rest := Basis.IDENTITY
+const WHEEL_AXIS := Vector3(0, .30901699, .95105652)
 var boarding: Node3D
 var finish: ShaderMaterial
 var mask: ImageTexture
@@ -25,6 +26,7 @@ var driving := false
 var cab_view := false
 var drive_speed := 0.0
 var steering := 0.0
+var posed_steering := INF
 var blade_lowered := false
 var blade_key_was_down := false
 var completed_earth := false
@@ -73,8 +75,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	operator = city._add_seated_occupant(machine, VEHICLE_NAME, seat_point + Vector3.UP * .68, true)
 	operator.rotation.y = 0.0
 	city._add_gripping_hands(operator)
-	for arm: Node3D in operator.get_meta("arms"):
-		city._fit_driver_arm(arm, steering_wheel.to_global(Vector3(signf(arm.position.x) * .17, 0, 0)))
+	_pose_steering()
 	operator.hide()
 	machine_bound = city.building_bounds.size()
 	city.building_bounds.append(machine.global_transform * HULL)
@@ -194,7 +195,7 @@ func advance(keys: Vector2, delta: float) -> void:
 	for part in pieces:
 		var step := distance / pieces
 		var pose := machine.transform
-		pose.basis = Basis(Vector3.UP, machine.rotation.y + step * tan(steering) / 4.3)
+		pose.basis = Basis(Vector3.UP, machine.rotation.y - step * tan(steering) / 4.3)
 		pose.origin += -pose.basis.z * step
 		if not pose_allowed(pose):
 			drive_speed = 0.0
@@ -206,12 +207,28 @@ func advance(keys: Vector2, delta: float) -> void:
 		if blade_lowered and step > 0.0:
 			coverage.stamp(before_left, before_right, _blade_point(-1.35), _blade_point(1.35), _winter())
 	city.replace_building_bound(machine_bound, machine.global_transform * HULL)
-	for pivot in front_knuckles: pivot.rotation.y = steering
-	steering_wheel.basis = steering_rest * Basis(Vector3.UP, -steering)
+	_pose_steering()
 	if blade_lowered and travelled > .01 and not blade_audio.playing: blade_audio.play()
 	if not blade_lowered or travelled <= .01: blade_audio.stop()
 	_upload()
 	_check_completion()
+
+func _pose_steering() -> void:
+	if posed_steering == steering: return
+	posed_steering = steering
+	for pivot in front_knuckles:
+		pivot.rotation.y = -steering
+	steering_wheel.basis = steering_rest * Basis(WHEEL_AXIS, -steering * 2.4)
+	for arm: Node3D in operator.get_meta("arms"):
+		var side := signf(arm.position.x)
+		var radial := Vector3.RIGHT * side
+		var shoulder_basis := arm.global_basis.orthonormalized()
+		var wheel_basis := steering_wheel.global_basis.orthonormalized()
+		var across := shoulder_basis.inverse() * (wheel_basis * radial)
+		var toward_driver := shoulder_basis.inverse() * (wheel_basis * WHEEL_AXIS)
+		var hand := arm.get_node("Hand") as Node3D
+		hand.basis = Basis(across, toward_driver, across.cross(toward_driver) * side)
+		city._fit_driver_arm(arm, steering_wheel.to_global(radial * .19), Vector3.UP * .060)
 
 func _blade_point(side: float) -> Vector2:
 	if _winter():
