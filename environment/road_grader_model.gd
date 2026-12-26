@@ -78,6 +78,10 @@ func build(parent: Node3D, yard: Node3D, batch_fixed := true) -> Dictionary:
 		"steering_wheel":wheel,"seat":seat,"boarding":boarding}
 
 func _build_cab(cab: Node3D, yard: Node3D) -> void:
+	var mirror_scene := preload("res://environment/road_grader_mirrors.glb").instantiate()
+	var upper_mesh := (mirror_scene.find_child("Upper", true, false) as MeshInstance3D).mesh
+	var lower_mesh := (mirror_scene.find_child("Lower", true, false) as MeshInstance3D).mesh
+	mirror_scene.free()
 	var glazing: StandardMaterial3D = yard.city._material(Color(.31,.53,.60,.45),.18)
 	glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glazing.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -96,7 +100,13 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 		_shape_side_window(glass,side)
 		yard._box(cab,"Door handle %s" % side,Vector3(.075,.035,.18),Vector3(side*.95,2.06,-.28),DARK)
 		yard._shaft(cab,"Mirror arm %s" % side,Vector3(side*.91,2.62,-.52),Vector3(side*1.16,2.62,-.67),.038,DARK)
-		yard._box(cab,"Mirror %s" % side,Vector3(.09,.26,.23),Vector3(side*1.16,2.63,-.68),DARK)
+		yard._box(cab,"Mirror lower stay %s" % side,Vector3(.023,.27,.023),Vector3(side*1.16,2.485,-.67),DARK)
+		var upper_mirror: MeshInstance3D = yard._box(cab,"Upper mirror housing %s" % side,Vector3(.12,.27,.23),Vector3(side*1.16,2.65,-.68),DARK)
+		upper_mirror.mesh = upper_mesh
+		var lower_mirror: MeshInstance3D = yard._box(cab,"Lower mirror housing %s" % side,Vector3(.105,.16,.17),Vector3(side*1.16,2.36,-.68),DARK)
+		lower_mirror.mesh = lower_mesh
+		yard._box(cab,"Upper mirror glass %s" % side,Vector3(.095,.22,.012),Vector3(side*1.16,2.65,-.555),STEEL)
+		yard._box(cab,"Lower mirror glass %s" % side,Vector3(.08,.12,.012),Vector3(side*1.16,2.36,-.585),STEEL)
 		yard._box(cab,"Cab work lamp %s" % side,Vector3(.23,.13,.08),Vector3(side*.72,2.95,-.84),Color("#f5efdf"))
 	var windshield: MeshInstance3D = yard._box(cab,"Panoramic windshield",Vector3(1.75,1.04,.024),Vector3(0,2.50,-.72),GLASS)
 	windshield.material_override = glazing

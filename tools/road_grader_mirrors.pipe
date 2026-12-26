@@ -1,0 +1,4 @@
+# Beveled, low-poly grader exterior mirror housings.
+def outline(w,h,b) = [(-w/2+b,-h/2),(w/2-b,-h/2),(w/2,-h/2+b),(w/2,h/2-b),(w/2-b,h/2),(-w/2+b,h/2),(-w/2,h/2-b),(-w/2,-h/2+b)]
+Upper = loft([(-.115,outline(.12,.27,.035)),(.115,outline(.12,.27,.035))],segs=8,align=false) | mat("mirror housing",color=(.029,.039,.043),roughness=.74)
+Lower = loft([(-.085,outline(.105,.16,.025)),(.085,outline(.105,.16,.025))],segs=8,align=false) | mat("mirror housing",color=(.029,.039,.043),roughness=.74)

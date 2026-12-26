@@ -2844,6 +2844,8 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 
 - [x] Replace the generic road grader's angular engine hood with a Bob 1.3.1 closed loft and rounded rear rim. Matched AMD front, side and rear views and focused grader job, steering, blade coverage and completion checks passed. The isolated view kept 96 draws and added 474 primitives; whole-game FPS and Windows performance remain unmeasured. [Review](model-reviews/road-grader-engine-hood-20261226.md).
 
+- [x] Replace the generic road grader's single box mirrors with Bob-authored paired upper/lower housings and faces. Four pinned grader scenarios pass; matched AMD cab previews show the improvement. The isolated side view adds one draw and 160 primitives, without a timed FPS result. [Review](model-reviews/road-grader-dual-mirrors-20261226.md).
+
 - [x] Add an opt-in fixed ordinary-traffic palette to the frame benchmark. Two fresh-profile pinned-engine Bakery routes kept 240/240 focus, identical non-timing rows and byte-identical endpoint images; this improves visual comparison reliability, with no FPS claim. [Verification](test-reviews/fixed-traffic-paint-benchmark-20261226.md).
 
 - [x] Restore an independent traffic-footprint projection reference used by the differential test. The pinned active test now checks 8,192 exact pose-depth matches, including 3,116 overlaps, instead of failing at parse time. The host-loaded microsecond printout is not an FPS result. [Verification](test-reviews/traffic-projection-reference-20261226.md).
