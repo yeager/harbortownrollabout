@@ -2159,18 +2159,28 @@ func _shape_gangway(mesh: ArrayMesh, leading: Transform3D, trailing: Transform3D
 			gangway_indices[j+3] = v+2
 			gangway_indices[j+4] = v+1
 			gangway_indices[j+5] = v+3
+	# The fold profile repeats every four rings. Transform each profile's
+	# endpoints once, then interpolate them for every ring.
+	var starts := PackedVector3Array()
+	var ends := PackedVector3Array()
+	starts.resize(profile.size() * count)
+	ends.resize(profile.size() * count)
+	for band in profile.size():
+		var inset := profile[band]
+		for k in count:
+			var point := gangway_contour[k]
+			var x := point.x * inset
+			var y := 1.5 + (point.y - 1.5) * inset
+			var index := band * count + k
+			starts[index] = leading * Vector3(x, y, 2.19)
+			ends[index] = trailing * Vector3(x, y, -2.19)
 	var points := PackedVector3Array()
 	points.resize((rings+1)*count)
 	for ridge in rings+1:
-		var inset := profile[ridge % profile.size()]
-		var t := float(ridge)/rings
+		var t := float(ridge) / rings
+		var band_start := (ridge % profile.size()) * count
 		for k in count:
-			var point := gangway_contour[k]
-			var x := point.x*inset
-			var y := 1.5+(point.y-1.5)*inset
-			var start := leading * Vector3(x,y,2.19)
-			var end := trailing * Vector3(x,y,-2.19)
-			points[ridge*count+k] = start.lerp(end,t)
+			points[ridge*count+k] = starts[band_start+k].lerp(ends[band_start+k], t)
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	vertices.resize(rings*count*4)

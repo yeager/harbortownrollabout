@@ -2797,3 +2797,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Synchronize the road grader's front wheels, steering rim and operator grips in both turn directions. The pinned steering scenario verifies wheel angles and palm contact. This is a functional fix with no FPS claim.
 
 - [ ] Measure the forestry workplace frame cost with an accepted guarded comparison on AMD Linux and separately on Windows.
+
+- [x] Reuse repeated tram gangway fold endpoints. Exact packed geometry, AMD OpenGL pixels and five tram scenarios match. Isolated A/B/B/A generation improved by roughly 5–7%; city FPS and Windows remain unmeasured. [Evidence](test-reviews/tram-gangway-endpoints-20261226.md).
