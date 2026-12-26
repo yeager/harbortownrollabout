@@ -502,6 +502,19 @@ static func platform_allows_door(car: Node3D, platform: MeshInstance3D, side: fl
 
 static func pose_study_doors(train: Dictionary, platform: MeshInstance3D, speed: float, opening: float) -> void:
 	var can_open := platform != null and is_zero_approx(speed) and opening > 0.0
+	# At the open plateau the same stopped consist is posed every frame.
+	# Reuse it only while the platform and all car transforms are unchanged.
+	if can_open and opening == 1.0:
+		var held: Dictionary = train.get("held_door_pose", {})
+		if not held.is_empty() and held.platform == platform and held.platform_pose == platform.global_transform:
+			var unchanged := true
+			for i in train.cars.size():
+				if train.cars[i].global_transform != held.cars[i]:
+					unchanged = false
+					break
+			if unchanged: return
+	else:
+		train.erase("held_door_pose")
 	var open_sides: Dictionary[Node3D, float] = {}
 	for part: Dictionary in train.steps:
 		var car: Node3D = part.car
@@ -544,6 +557,11 @@ static func pose_study_doors(train: Dictionary, platform: MeshInstance3D, speed:
 		if open_sides.get(car, 0.0) == side:
 			local_position += Vector3(side * unplug, 0, signf(closed.z - part.doorway) * slide)
 		node.global_position = car.to_global(local_position)
+	if can_open and opening == 1.0:
+		var poses: Array[Transform3D] = []
+		for car: Node3D in train.cars:
+			poses.append(car.global_transform)
+		train.held_door_pose = {"platform": platform, "platform_pose": platform.global_transform, "cars": poses}
 
 
 static func passenger_path(part: Dictionary, platform: MeshInstance3D) -> PackedVector3Array:

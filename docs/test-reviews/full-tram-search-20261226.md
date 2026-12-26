@@ -1,3 +1,5 @@
+> Superseded. This benchmark targeted the legacy model, which does not drive the live tram. The optimization and its benchmark were removed.
+
 # Full-length tram search
 
 The full-length tram now uses interpolated search within the original 16-step bisection cells for its inner chord and outer hinge distances. The search falls back to bisection after six interpolation attempts. The original cell midpoint is retained.
