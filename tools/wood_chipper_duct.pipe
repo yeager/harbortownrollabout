@@ -1,0 +1,4 @@
+# Local X is width, Y is vertical, and Z follows the discharge bend.
+def section(y,z,uy,uz) = [(-.19,y-.19*uy,z-.19*uz),(.19,y-.19*uy,z-.19*uz),(.25,y-.13*uy,z-.13*uz),(.25,y+.13*uy,z+.13*uz),(.19,y+.19*uy,z+.19*uz),(-.19,y+.19*uy,z+.19*uz),(-.25,y+.13*uy,z+.13*uz),(-.25,y-.13*uy,z-.13*uz)]
+MouthCut = box(.38,.28,.32) | rot(-28.6,0,0) | move(0,1.46,.92)
+Duct = loft([section(0,0,0,-1),section(.23,0,0,-1),section(.46,0,.1213,-.9926),section(.68,.055,.3487,-.9372),section(.89,.16,.5423,-.8402),section(1.075,.31,.7071,-.7071),section(1.23,.50,.8192,-.5735),section(1.355,.71,.8771,-.4803),section(1.46,.92,.8779,-.4808)],closed=false) | shell(.035,open_top=true) | cut(MouthCut) | smooth(angle=70) | rot(90,0,0) | mat("discharge enamel",color=(.784,.384,.153),roughness=.42)

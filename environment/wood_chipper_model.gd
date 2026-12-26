@@ -136,13 +136,16 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# Swivelling chip outlet rises from the rotor and bends toward the receiving bin.
 	yard._cylinder(truck, "Chute base", .30,.20,Vector3(0,2.51,1.65),FRAME,Vector3.UP)
 	var chute: Node3D = yard._pivot(truck, "Discharge swivel",Vector3(0,2.38,1.65))
+	var duct_scene := preload("res://vehicles/wood_chipper_duct.glb").instantiate()
+	var duct_source := duct_scene.find_child("Duct",true,false) as MeshInstance3D
 	var duct := MeshInstance3D.new()
 	duct.name = "Bent discharge duct"
-	duct.mesh = _duct_mesh()
+	duct.mesh = duct_source.mesh
 	var duct_finish: StandardMaterial3D = yard.city._material(Color("#c86227"),.42).duplicate()
 	duct_finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	duct.material_override = duct_finish
 	chute.add_child(duct)
+	duct_scene.free()
 	var deflector: Node3D = yard._pivot(chute, "Outlet deflector",Vector3(0,1.46,.92))
 	yard._box(deflector, "Deflector plate",Vector3(.58,.065,.47),Vector3(0,.04,.22),YELLOW)
 	for side in [-1,1]:
@@ -179,29 +182,6 @@ func _hopper_panels(hopper: Node3D, yard: Node3D) -> void:
 	_panel(hopper,[a,c,Vector3(-1.03,.53,1.60),Vector3(-.53,.55,0)],finish)
 	_panel(hopper,[b,Vector3(.53,.55,0),Vector3(1.03,.53,1.60),d],finish)
 
-func _duct_mesh() -> ArrayMesh:
-	var path := [Vector3(0,0,0),Vector3(0,.46,0),Vector3(0,.89,.16),
-		Vector3(0,1.23,.50),Vector3(0,1.46,.92)]
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings: Array[PackedVector3Array] = []
-	for i in path.size():
-		var tangent: Vector3 = (path[mini(i+1,path.size()-1)] - path[maxi(i-1,0)]).normalized()
-		var up := tangent.cross(Vector3.RIGHT).normalized()
-		var c: Vector3 = path[i]
-		rings.append(PackedVector3Array([c-Vector3.RIGHT*.25-up*.19,c+Vector3.RIGHT*.25-up*.19,
-			c+Vector3.RIGHT*.25+up*.19,c-Vector3.RIGHT*.25+up*.19]))
-	for row in rings.size()-1:
-		for col in 4:
-			var next := (col+1)%4
-			var p := rings[row][col]
-			var q := rings[row][next]
-			var r := rings[row+1][col]
-			var s := rings[row+1][next]
-			for v in [p,q,r,q,s,r]:
-				surface.add_vertex(v)
-	surface.generate_normals()
-	return surface.commit()
 func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
 	var wheel: Node3D = yard._pivot(parent, "Rolling wheel", at)
 	wheel.set_meta("radius", .54)
