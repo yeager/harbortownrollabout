@@ -33,6 +33,12 @@ A held-out run added one-second CCD and PSI logging during every process. Its se
 
 Temporary private evidence: `/home/yeager/.cache/ht-rope-full-family-plan-20261226/cold-abba/`, `cold-abba-preflight.log`, `cold-abba-held/A1/`, and `cold-abba-held-preflight.log`.
 
+## Render-path material-update probe, 27 December 2026
+
+An isolated diagnostic copy of pinned Godot NG instrumented the actual GLES3 `MaterialData::update_parameters` path and `glBufferData` UBO branch. A textured 25-material fixture used the baked-rope candidate's albedo/roughness maps and the same 21 scale+offset plus four scale-only setter pattern, with the game's Linux `thread_model=1`. Across 240 steady update batches, each batch performed 25 coalesced material updates and 25 GL UBO uploads totaling 3,200 bytes. Render-side CPU update-call median/p95/max were 3.144/5.352/23.475 µs; the first initialization batch took 26.960 µs. A separate textured run without the upload counter had a similar 3.123 µs median. The isolated engine and game worktrees were untouched; full fixture and logs are in `/home/yeager/.cache/ht-rope-render-material-26443/RESULT.md`.
+
+This establishes a small **steady CPU submission cost** for the material-update pattern on AMD Linux, while `glBufferData` may defer GPU work. It is not a whole-frame FPS or Windows result. The earlier frame-152 cold A/B/B/A used Separate render mode; the fixture above used the game's configured safe mode. A guarded current-main cold-start and moving-route A/B/B/A with per-run host-load, startup and image checks is still required before integrating the bake or claiming a stutter/FPS gain.
+
 ## Reproduction and next gate
 
 Temporary private scratch evidence, including the candidate source, capture scripts and raw logs, is under `/home/yeager/.cache/ht-rope-full-family-plan-20261226/`. It is not part of this repository. From either temporary archived project directory, with distinct fresh absolute `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` values, run:
