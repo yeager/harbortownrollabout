@@ -3979,3 +3979,18 @@ msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Modus · A Spray · X Gå
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr "Q Spraymodus · E Spray · F Gå ut"
+
+msgid "Mobile wood chipper"
+msgstr "Mobil flishogger"
+
+msgid "Chip the three log bundles."
+msgstr "Hogg de tre vedbuntene."
+
+msgid "All timber chipped!"
+msgstr "Alt trevirket er fliset!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · A Mat · X Gå av"
+
+msgid "E Feed · F Exit"
+msgstr "E Mat · F Gå av"

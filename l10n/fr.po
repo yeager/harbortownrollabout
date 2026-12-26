@@ -3994,3 +3994,18 @@ msgstr "Manche gauche Direction · RT Accélérer · LT Freiner · LB Mode · A 
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr "Q Mode · E Pulvériser · F Sortir"
+
+msgid "Mobile wood chipper"
+msgstr "Déchiqueteuse mobile"
+
+msgid "Chip the three log bundles."
+msgstr "Déchiquete les trois lots de bois."
+
+msgid "All timber chipped!"
+msgstr "Tout le bois est déchiqueté !"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · A Alimenter · X Quitter"
+
+msgid "E Feed · F Exit"
+msgstr "E Alimenter · F Quitter"

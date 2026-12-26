@@ -1,0 +1,2 @@
+# Rounded rotor housing for a generic truck-mounted wood chipper. Bob uses Z up.
+housing = box(1.86, 1.58, 1.23) | bevel(vertical, .18, segs=6) | bevel(top_rim, .19, segs=6) | smooth(angle=35) | mat("enamel", color=(.78,.30,.055), roughness=.42)

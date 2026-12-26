@@ -3908,3 +3908,18 @@ msgstr ""
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr ""
+
+msgid "Mobile wood chipper"
+msgstr ""
+
+msgid "Chip the three log bundles."
+msgstr ""
+
+msgid "All timber chipped!"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr ""
+
+msgid "E Feed · F Exit"
+msgstr ""

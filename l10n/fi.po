@@ -3975,3 +3975,18 @@ msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Tila · A Suihkuta · X 
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr "Q Suihkutustila · E Suihkuta · F Poistu"
+
+msgid "Mobile wood chipper"
+msgstr "Liikkuva puuhakkuri"
+
+msgid "Chip the three log bundles."
+msgstr "Hakita kolme puunippua."
+
+msgid "All timber chipped!"
+msgstr "Kaikki puu haketettu!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Syötä · X Poistu"
+
+msgid "E Feed · F Exit"
+msgstr "E Syötä · F Poistu"

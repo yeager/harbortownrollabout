@@ -3996,3 +3996,18 @@ msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Modus · A Sprühen · 
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr "Q Sprühmodus · E Sprühen · F Aussteigen"
+
+msgid "Mobile wood chipper"
+msgstr "Mobiler Holzhäcksler"
+
+msgid "Chip the three log bundles."
+msgstr "Häcksle die drei Holzstapel."
+
+msgid "All timber chipped!"
+msgstr "Alles Holz gehäckselt!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Zuführen · X Aussteigen"
+
+msgid "E Feed · F Exit"
+msgstr "E Zuführen · F Aussteigen"

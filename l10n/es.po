@@ -3986,3 +3986,18 @@ msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Modo · A Roci
 
 msgid "Q Spray mode · E Spray · F Exit"
 msgstr "Q Modo · E Rociar · F Salir"
+
+msgid "Mobile wood chipper"
+msgstr "Trituradora móvil de madera"
+
+msgid "Chip the three log bundles."
+msgstr "Tritura los tres grupos de troncos."
+
+msgid "All timber chipped!"
+msgstr "¡Toda la madera triturada!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Feed · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Alimentar · X Salir"
+
+msgid "E Feed · F Exit"
+msgstr "E Alimentar · F Salir"
