@@ -24919,6 +24919,7 @@ func _stamp_snow_step(shoe: Node3D, left: bool) -> void:
 const AvatarDetails = preload("res://characters/avatar_details.gd")
 
 var smile_corner_mesh: SphereMesh
+var resident_mouth_finishes := {}
 
 func _make_walker(label: String, start_x: float, lane_z: float, direction: float, shirt: Color, trousers: Color) -> void:
 	var person := Node3D.new()
@@ -24976,6 +24977,19 @@ func _make_walker(label: String, start_x: float, lane_z: float, direction: float
 		var is_lower := eyelids.mesh.surface_get_material(surface).resource_name == "Lower eyelid skin"
 		eyelids.set_surface_override_material(surface,
 			_material(complexion[variant].darkened(.12 if is_lower else .23), .86))
+	if not is_avatar and variant in [1, 3]:
+		if not resident_mouth_finishes.has(variant):
+			var tone: Color = complexion[variant]
+			resident_mouth_finishes[variant] = {
+				"Lips": _material(Color(tone.r * .88, tone.g * .66, tone.b * .78), .82),
+				"Lip seam": _material(Color(tone.r * .52, tone.g * .42, tone.b * .48), .82),
+			}
+		var facial := features.get_node("Facial features") as MeshInstance3D
+		var mouth_finishes: Dictionary = resident_mouth_finishes[variant]
+		for surface in facial.mesh.get_surface_count():
+			var imported := facial.mesh.surface_get_material(surface)
+			if imported and mouth_finishes.has(imported.resource_name):
+				facial.set_surface_override_material(surface, mouth_finishes[imported.resource_name])
 	person.add_child(features)
 	if is_avatar:
 		features.name = "AxelPortrait"
