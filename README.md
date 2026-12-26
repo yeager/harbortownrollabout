@@ -419,51 +419,51 @@ The heavy recovery truck uses a Mack diesel recording by itinerantmonk108. The h
 
 The street sweeper uses an edited recording of a sweeper in Le Mans by SamuelGremaud, trimmed, filtered and looped under CC0 1.0. [Recording](https://freesound.org/people/SamuelGremaud/sounds/536957/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-### Den förrymda badankan
+### The runaway rubber duck
 
-Kliv ombord på polisbåten och välj **Den förrymda badankan** i telefonen. Kör nära ankan så fästs bogserlinan automatiskt. Kör tillbaka till polisbryggan och sakta ner när du lägger till. Uppdraget har ingen tidsgräns och går att spela igen från telefonen.
+Board the police boat and choose **The runaway rubber duck** on the phone. Drive close to the duck to attach the towline automatically. Return to the police pier and slow down as you dock. There is no time limit, and you can replay the mission from the phone.
 
-### Glass till en snögubbe
+### Ice cream for a snowman
 
-Välj **Glass till en snögubbe** i telefonen när du kör glassbilen i fri körning. Följ pilarna till torget. Stanna vid snögubben och öppna telefonen för att lägga på tre kulor snö, en i taget. Du kan också prova jordgubb och se vad som händer.
+Choose **Ice cream for a snowman** on the phone while driving the ice cream van in free exploration. Follow the arrows to the square. Stop by the snowman and open the phone to add three scoops of snow, one at a time. You can also try strawberry and see what happens.
 
-### Tungbärgning
+### Heavy recovery
 
-Välj **Volva Bärgo 840 tungbärgare** bland arbetsfordonen. Öppna telefonen och välj **Ta ett uppdrag**. Följ målmarkeringen och stanna nära bussen eller lastbilen. Spelet hjälper till med inpassningen och fäller ut lyftarmen. Vänta tills fordonet är kopplat och kör sedan till markeringen på bärgningsgården. Stanna där för att lämna av. Uppdragen tar först hand om en buss och sedan en lastbil. Knappen för ljus slår på det orange varningsljuset.
+Choose **Heavy recovery truck** under **Work vehicles**. Open the phone and select **Take a job**. Follow the destination marker and stop near the bus or truck. The game helps line up the recovery truck and extends the lift arm. Wait for the vehicle to attach, then drive to the marker at the recovery yard. Stop there to drop it off. The jobs recover a bus first and a truck second. The light control switches on the orange warning beacon.
 
-### Den envisa leksaksbilen
+### The stubborn toy car
 
-Välj **Den envisa leksaksbilen** i telefonen när du kör bärgaren i fri körning. Följ pilarna till torget. Stanna nära leksaksbilen och välj **Vinscha upp leksaksbilen**. Flaket tippar och vinschen drar upp bilen. Du kan köra vidare med leksaksbilen på flaket eller spela om uppdraget.
+Choose **The stubborn toy car** on the phone while driving the tow truck in free exploration. Follow the arrows to the square. Stop near the toy car and choose **Winch up the toy car**. The bed tilts and the winch pulls the car aboard. You can keep driving with the toy car on the bed or replay the mission.
 
-### Kranbil med arbetskorg
+### Bucket truck
 
-Välj **Kranbil med arbetskorg** bland arbetsfordonen. Öppna telefonen (T) och välj **Kranbilens uppdrag**. Följ pilarna, stanna vid varje mål och välj **Höj arbetskorgen** i telefonen. Kranbilen rättar in sig längs gatan när arbetsplatsen är fri. När korgen är framme kan du byta glödlampan, hämta draken ur trädet eller hämta bollen från kafétaket. Stödbenen och korgen fälls ihop automatiskt efter varje jobb. Uppdragen har ingen tidsgräns.
+Choose **Bucket truck** under **Work vehicles**. Open the phone with **T** and select **Crane truck jobs**. Follow the arrows, stop at each destination and choose **Raise the work basket** on the phone. The truck lines up along the street when the work area is clear. Once the basket is in position, you can change the bulb, retrieve the kite from the tree or fetch the ball from the café roof. The stabilizers and basket fold away automatically after each job. There is no time limit.
 
-### Pannkaksutryckning
+### Pancake emergency
 
-Välj **Pannkaksutryckning** i telefonen när du kör stegbilen i fri körning. Följ pilarna till kaféet och stanna. Välj **Höj stegen** och sedan **Vänd pannkakan** när korgen är framme vid taket. Stegen fälls ihop efter landningen.
+Choose **Pancake emergency** on the phone while driving the ladder truck in free exploration. Follow the arrows to the café and stop. Choose **Raise the ladder**, then **Flip the pancake** when the basket reaches the roof. The ladder folds away after landing.
 
-### Kuddkalas med monstertrucken
+### Cushion party with the monster truck
 
-Välj **Kuddkalas** i monstertruckens telefon. Trucken flyttas till starten på tävlingsområdet. Kör genom de tre kuddstaplarna och fortsätt rakt uppför rampen för att landa i jättesoffan. Du kan backa och ta om en stapel när du vill. Välj **Kuddkalas** igen för en ny runda.
+Choose **Cushion party** on the monster truck's phone. The truck moves to the start of the race area. Drive through the three cushion piles and continue straight up the ramp to land on the giant sofa. You can reverse and try a pile again whenever you want. Choose **Cushion party** again for another run.
 
-### Kvällsparaden
+### Evening parade
 
-Kör ett vägfordon i fri körning och välj **Kvällsparad** i telefonen. Kör till Västra torget, Lindparken och Verkstadstorget och tuta en gång vid varje markerad hållplats. Du kan ta dem i vilken ordning du vill. Öppna telefonen igen och välj brandbilen eller glassbilen som ledarfordon. Kameran följer kortegen medan spårvagnspassagerarna dansar i sätena. Vill du köra vidare direkt kan du välja **Avsluta paraden** i telefonen.
+Drive a road vehicle in free exploration and choose **Evening parade** on the phone. Drive to Västra torget, Lindparken and Verkstadstorget, and honk once at each marked stop. You can visit them in any order. Open the phone again to choose the fire engine or ice cream van as the lead vehicle. The camera follows the convoy while tram passengers dance in their seats. Choose **End the parade** on the phone to resume driving immediately.
 
-### Ljustuta och fordonsljud
+### Headlight flash and vehicle sounds
 
-Tryck **L** eller knappen **Ljustuta** för att blinka med helljuset. Fordonens extraljus på taket och i fronten följer helljuset.
+Press **L** or the **Flash headlights** control to flash the high beams. Auxiliary roof and front lights follow the high beams.
 
-Motorljuden för vägfordon och trafik varierar med fordonstyp, massa, fart, acceleration och last. Utryckningsfordonens motor hörs även med sirenen avstängd. Motorljuden följer ljudinställningen för motorer; tutorna skiljer sig mellan fordonsklasserna.
+Road vehicle and traffic engine sounds vary with vehicle type, mass, speed, acceleration and load. Emergency vehicle engines remain audible with the siren off. Engine volume follows the game's engine audio setting, and horns differ by vehicle class.
 
-Blåljusen kastar blått ljus på mark, fordon och andra föremål i närheten när det är mörkt. Ljuset följer blinkningen; i lugnt läge lyser det stadigt.
+Blue lights illuminate nearby ground, vehicles and other objects in the dark. Their spill follows the flash pattern and stays steady in calm mode.
 
-The racing sports car has a distinctive engine sound and can reach a configured top speed of 320 km/h. Gentle driving limits it to 30 km/h. Its engine sound follows the game audio settings. Press C to switch between the driver seat and the exterior camera.
+The racing sports car has a distinctive engine sound and can reach a configured top speed of 320 km/h. Gentle driving limits it to 30 km/h. Its engine sound follows the game audio settings. Press **C** to switch between the driver seat and the exterior camera.
 
-Development vehicle: choose **Armoured police vehicle** under **Emergency vehicles** to drive the armored police vehicle. Its siren and blue lights start off; use the normal light, siren, camera and enter/leave controls.
+Development vehicle: choose **Armoured police vehicle** under **Emergency vehicles** to drive the armoured police vehicle. Its siren and blue lights start off. Use the usual light, siren, camera and enter/leave controls.
 
-The work-vehicle gallery includes **Three-axle hooklift truck**. Use its phone activity to take a container job, follow the arrows to a bay, stop and load or unload. **Hooklift truck** keeps its own container jobs in the separate western yard. Interrupted work resumes from a settled pickup or loaded state.
+The work vehicle gallery includes **Three-axle hooklift truck**. Use its phone activity to take a container job, follow the arrows to a bay, then stop to load or unload. **Hooklift truck** keeps its own container jobs in the separate western yard. Interrupted work resumes from a settled pickup or loaded state.
 
 ### NVIDIA DLSS
 
