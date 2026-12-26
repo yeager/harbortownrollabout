@@ -3894,3 +3894,18 @@ msgstr "Vänster spak Styr · RT Gas · LT Broms · A Gräv eller plantera · X 
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Gräv eller plantera · F Gå ur"
+
+msgid "Watering tanker truck"
+msgstr "Bevattningsbil"
+
+msgid "Water all three nursery lawns."
+msgstr "Vattna alla tre gräsmattorna i plantskolan."
+
+msgid "The nursery lawns are watered!"
+msgstr "Alla gräsmattor är vattnade!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Läge · A Spruta · X Gå ur"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Sprutläge · E Spruta · F Gå ur"

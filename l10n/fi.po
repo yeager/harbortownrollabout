@@ -3960,3 +3960,18 @@ msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Kaiva tai istuta · X Poi
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Kaiva tai istuta · F Poistu"
+
+msgid "Watering tanker truck"
+msgstr "Kastelusäiliöauto"
+
+msgid "Water all three nursery lawns."
+msgstr "Kastele taimitarhan kaikki kolme nurmikkoa."
+
+msgid "The nursery lawns are watered!"
+msgstr "Kaikki nurmikot on kasteltu!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Tila · A Suihkuta · X Poistu"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Suihkutustila · E Suihkuta · F Poistu"

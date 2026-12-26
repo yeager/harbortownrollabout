@@ -3979,3 +3979,18 @@ msgstr "Manche gauche Direction · RT Accélérer · LT Freiner · A Creuser ou 
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Creuser ou planter · F Sortir"
+
+msgid "Watering tanker truck"
+msgstr "Camion-citerne d’arrosage"
+
+msgid "Water all three nursery lawns."
+msgstr "Arrosez les trois pelouses de la pépinière."
+
+msgid "The nursery lawns are watered!"
+msgstr "Les trois pelouses sont arrosées !"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Manche gauche Direction · RT Accélérer · LT Freiner · LB Mode · A Pulvériser · X Sortir"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Mode · E Pulvériser · F Sortir"

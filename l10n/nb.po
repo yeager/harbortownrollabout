@@ -3964,3 +3964,18 @@ msgstr "Venstre spak Styr · RT Gass · LT Brems · A Grav eller plant · X Gå 
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Grav eller plant · F Gå ut"
+
+msgid "Watering tanker truck"
+msgstr "Vanningsbil"
+
+msgid "Water all three nursery lawns."
+msgstr "Vann alle tre plenene i planteskolen."
+
+msgid "The nursery lawns are watered!"
+msgstr "Alle plenene er vannet!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Modus · A Spray · X Gå ut"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Spraymodus · E Spray · F Gå ut"

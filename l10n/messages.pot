@@ -3893,3 +3893,18 @@ msgstr ""
 
 msgid "E Dig or plant · F Exit"
 msgstr ""
+
+msgid "Watering tanker truck"
+msgstr ""
+
+msgid "Water all three nursery lawns."
+msgstr ""
+
+msgid "The nursery lawns are watered!"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr ""
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr ""

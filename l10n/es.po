@@ -3971,3 +3971,18 @@ msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Excavar o plant
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Excavar o plantar · F Salir"
+
+msgid "Watering tanker truck"
+msgstr "Camión cisterna de riego"
+
+msgid "Water all three nursery lawns."
+msgstr "Riega los tres céspedes del vivero."
+
+msgid "The nursery lawns are watered!"
+msgstr "¡Todos los céspedes están regados!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Modo · A Rociar · X Salir"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Modo · E Rociar · F Salir"

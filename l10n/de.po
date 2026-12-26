@@ -3981,3 +3981,18 @@ msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Graben oder pflanzen · 
 
 msgid "E Dig or plant · F Exit"
 msgstr "E Graben oder pflanzen · F Aussteigen"
+
+msgid "Watering tanker truck"
+msgstr "Bewässerungstankwagen"
+
+msgid "Water all three nursery lawns."
+msgstr "Bewässere alle drei Rasenflächen der Baumschule."
+
+msgid "The nursery lawns are watered!"
+msgstr "Alle Rasenflächen sind bewässert!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Mode · A Spray · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Modus · A Sprühen · X Aussteigen"
+
+msgid "Q Spray mode · E Spray · F Exit"
+msgstr "Q Sprühmodus · E Sprühen · F Aussteigen"
