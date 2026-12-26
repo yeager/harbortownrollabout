@@ -20,7 +20,7 @@ AMBER, RED, WHITE, LENS = "ffac14", "e53424", "ebece1", "d3f0ff"
 def bob_parts(name):
     with tempfile.TemporaryDirectory() as work:
         source=Path(work)/"shells.obj"
-        result=subprocess.check_output(["bob","eval","--scene","--json","--out",source,
+        result=subprocess.check_output(["bob","eval","--scene","--full","--json","--out",source,
                                         ROOT/"tools"/(name+".bob")],text=True)
         for label,info in json.loads(result)["parts"].items():
             assert info["watertight"] and info["volume"]>0 and not info["non_manifold_edges"], label
