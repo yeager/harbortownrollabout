@@ -1,0 +1,4 @@
+# Bob 1.3.1, Z up. Rotate the loft for the Godot grader's local X/Y/Z axes.
+# Rounded shoulder profile and gently tapered rear power compartment.
+def section(w,t) = [(-w*.86,-.52),(-w,-.42),(-w,-.02),(-w*.99,.27),(-w*.92,t-.12),(-w*.72,t-.025),(0,t+.035),(w*.72,t-.025),(w*.92,t-.12),(w*.99,.27),(w,-.02),(w,-.42),(w*.86,-.52)]
+Hood = loft([(-1.325,section(.76,.52)),(-1.10,section(.86,.54)),(-.54,section(.93,.54)),(0,section(.94,.51)),(.62,section(.93,.47)),(.82,section(.91,.44)),(1.12,section(.82,.39)),(1.325,section(.70,.34))],segs=32,align=false) | bevel(rim,.09,segs=4) | rot(90,0,0) | smooth(angle=70) | mat("grader enamel",color=(.72,.42,.045),roughness=.48)

@@ -22,7 +22,10 @@ func build(parent: Node3D, yard: Node3D, batch_fixed := true) -> Dictionary:
 			yard._wheel(tandem,Vector3.ZERO,.60,side)
 		yard._beam(parent,"Tandem walking beam %s" % side,Vector3(side*.87,.69,1.46),Vector3(side*.87,.69,2.98),.16,.19,DARK)
 	var cover: MeshInstance3D = yard._box(parent,"Rounded engine cover",Vector3(1.85,1.04,2.65),Vector3(0,1.74,2.10),PAINT)
-	_shape_engine_cover(cover)
+	var hood_scene := preload("res://environment/road_grader_engine_hood.glb").instantiate()
+	var hood_src := hood_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	cover.mesh = hood_src.mesh
+	hood_scene.free()
 	for side in [-1,1]:
 		yard._box(parent,"Service panel %s" % side,Vector3(.025,.54,1.36),Vector3(side*.935,1.75,2.24),PAINT.lightened(.12))
 		for row in 5:
@@ -132,41 +135,6 @@ func _build_moldboard(circle: Node3D, yard: Node3D) -> void:
 
 func _blade_point(x: float, t: float) -> Vector3:
 	return Vector3(x,-.06+t*.71,-.24+.27*sin(t*PI*.72))
-
-func _shape_engine_cover(part: MeshInstance3D) -> void:
-	# Tapered cross sections replace the flat-sided cuboid while retaining its footprint.
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_smooth_group(0)
-	var previous := PackedVector3Array()
-	for step in 17:
-		var f := float(step)/16.0
-		var z := lerpf(-1.325,1.325,f)
-		var width := .79 + .14*sin(PI*f)
-		var top := .51 - .13*f + .05*sin(PI*f)
-		var ring := PackedVector3Array([
-			Vector3(-width*.88,-.52,z),Vector3(-width,-.42,z),
-			Vector3(-width,.16,z),Vector3(-width*.93,top-.14,z),
-			Vector3(-width*.73,top-.035,z),Vector3(0,top+.035,z),
-			Vector3(width*.73,top-.035,z),Vector3(width*.93,top-.14,z),
-			Vector3(width,.16,z),Vector3(width,-.42,z),
-			Vector3(width*.88,-.52,z)])
-		if step == 0:
-			surface.set_smooth_group(-1)
-			var cap := ring.duplicate()
-			cap.reverse()
-			surface.add_triangle_fan(cap)
-			surface.set_smooth_group(0)
-		else:
-			for edge in range(ring.size()-1):
-				surface.add_triangle_fan(PackedVector3Array([ring[edge],previous[edge],previous[edge+1],ring[edge+1]]))
-		if step == 16:
-			surface.set_smooth_group(-1)
-			surface.add_triangle_fan(ring)
-		previous = ring
-	surface.generate_normals()
-	surface.index()
-	part.mesh = surface.commit()
 
 func _shape_frame(part: MeshInstance3D) -> void:
 	var surface := SurfaceTool.new()
