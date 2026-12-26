@@ -16,6 +16,22 @@ func verify() -> void:
 		fail("The patrol sweeper driver faces away from the brushes")
 		return
 	var patrol_wheel: Node3D = sweeper.vehicle.get_node("Steering wheel")
+	if sweeper.patrol_knuckles.size() != 2:
+		fail("The patrol sweeper must have two steerable front wheels")
+		return
+	for turn in [.4, -.4]:
+		sweeper._pose_patrol_steering(turn, 1.0)
+		for joint: Node3D in sweeper.patrol_knuckles:
+			if not is_equal_approx(joint.rotation.y, -turn):
+				fail("The patrol sweeper front wheels must follow steering")
+				return
+		for shoulder: Node3D in patrol_driver.get_meta("arms"):
+			var palm: Node3D = shoulder.get_node("Hand")
+			var grip: Vector3 = patrol_wheel.to_global(Vector3(signf(shoulder.position.x) * .147, 0, 0))
+			if palm.to_global(game.PALM_GRIP).distance_to(grip) >= .02:
+				fail("The patrol sweeper hands must follow the rotating wheel")
+				return
+	sweeper._pose_patrol_steering(0.0, 1.0)
 	for shoulder: Node3D in patrol_driver.get_meta("arms"):
 		var palm: Node3D = shoulder.get_node("Hand")
 		var rim_grip: Vector3 = patrol_wheel.to_global(Vector3(signf(shoulder.position.x) * .147, 0, 0))

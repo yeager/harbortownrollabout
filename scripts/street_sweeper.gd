@@ -21,6 +21,11 @@ var debris: Array[MeshInstance3D] = []
 var job_leaves: Array[MeshInstance3D] = []
 var job_cleared := 0
 var distance := 0.0
+var patrol_driver: Node3D
+var patrol_wheel: Node3D
+var patrol_wheel_basis := Basis.IDENTITY
+var patrol_steering := 0.0
+var patrol_knuckles: Array[Node] = []
 
 func blocks_step(point: Vector3, margin: float) -> bool:
 	var offset := point - vehicle.global_position
@@ -43,6 +48,10 @@ func _ready() -> void:
 	driver.rotation.y = 0.0
 	world._add_gripping_hands(driver)
 	var steering: Node3D = vehicle.get_node("Steering wheel")
+	patrol_driver = driver
+	patrol_wheel = steering
+	patrol_wheel_basis = steering.basis
+	patrol_knuckles = vehicle.find_children("Sweeper front knuckle*", "Node3D", false, false)
 	for shoulder: Node3D in driver.get_meta("arms"):
 		var hand: Node3D = shoulder.get_node("Hand")
 		hand.basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
@@ -891,7 +900,12 @@ func advance(delta: float) -> void:
 	var ahead := route.sample_baked(fposmod(distance + step + 2.2, length))
 	ahead.y = world._surface_height(ahead.x, ahead.z)
 	if _approach_blocked(from, ahead):
+		_pose_patrol_steering(0.0, delta)
 		return
+	var tangent_now := route.sample_baked(fposmod(distance + .22, length)) - route.sample_baked(distance)
+	var tangent_ahead := route.sample_baked(fposmod(distance + .82, length)) - route.sample_baked(fposmod(distance + .60, length))
+	var turn := clampf(-tangent_now.signed_angle_to(tangent_ahead, Vector3.UP) * 2.0, -0.55, 0.55)
+	_pose_patrol_steering(turn, delta)
 	var previous := distance
 	distance = fposmod(distance + step, length)
 	_place(step)
@@ -902,6 +916,21 @@ func advance(delta: float) -> void:
 		for leaf in debris:
 			leaf.show()
 	sweep_leaves(brushes)
+
+func _pose_patrol_steering(target: float, delta: float) -> void:
+	var next := move_toward(patrol_steering, target, delta * 2.5)
+	if is_equal_approx(next, patrol_steering):
+		return
+	patrol_steering = next
+	for knuckle: Node3D in patrol_knuckles:
+		knuckle.rotation.y = -next
+	patrol_wheel.basis = patrol_wheel_basis * Basis(Vector3.UP, -next * 3.0)
+	for shoulder: Node3D in patrol_driver.get_meta("arms"):
+		var hand: Node3D = shoulder.get_node("Hand")
+		var side := signf(shoulder.position.x)
+		var radial := Vector3.RIGHT * side * .147
+		hand.basis = Basis.from_scale(Vector3(side, 1, 1))
+		world._fit_driver_arm(shoulder, patrol_wheel.to_global(radial))
 
 func sweep_leaves(active_brushes: Array[Node3D]) -> void:
 	for leaf in debris:
