@@ -3,6 +3,22 @@ extends RefCounted
 var game: Node3D
 func _init(city: Node3D) -> void:game=city
 
+func reference_depth(pose: Transform3D, half: Vector2, other: Transform3D, other_half: Vector2) -> float:
+	var offset := pose.origin - other.origin
+	var radius_bound := half.x + half.y + other_half.x + other_half.y
+	if absf(offset.x) > radius_bound or absf(offset.z) > radius_bound:
+		return -1.0
+	var depth := INF
+	for axis in [pose.basis.x, pose.basis.z, other.basis.x, other.basis.z]:
+		var radius := absf(axis.dot(pose.basis.x)) * half.x
+		radius += absf(axis.dot(pose.basis.z)) * half.y
+		radius += absf(axis.dot(other.basis.x)) * other_half.x
+		radius += absf(axis.dot(other.basis.z)) * other_half.y
+		depth = minf(depth, radius - absf(axis.dot(offset)))
+		if depth < 0.0:
+			return depth
+	return depth
+
 func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> float:
 	if travel <= 0.0:
 		return travel

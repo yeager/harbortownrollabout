@@ -24,7 +24,7 @@ func run() -> void:
 		if i < 3:
 			a = Transform3D.IDENTITY
 			b = Transform3D(Basis.IDENTITY, Vector3(half.x + other_half.x + (i-1)*.0001, 0, 0))
-		var expected := baseline.reference_depth(a, half, b, other_half)
+		var expected: float = baseline.reference_depth(a, half, b, other_half)
 		if expected != game._traffic_footprint_depth(a, half, b, other_half):
 			printerr("Depth mismatch at ", i)
 			game._finish_quit(false, 1)
