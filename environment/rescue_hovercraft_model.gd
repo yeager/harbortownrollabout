@@ -120,10 +120,14 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	guard_ring.position = Vector3(0,1.73,1.80)
 	guard_ring.material_override = yard.city._material(STEEL)
 	machine.add_child(guard_ring)
+	var rudder_scene := preload("res://vehicles/rescue_hovercraft_rudder.glb").instantiate()
+	var rudder_mesh := (rudder_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	rudder_scene.free()
 	var rudders: Array[Node3D] = []
 	for x in [-.42,.42]:
 		var rudder: Node3D = yard._pivot(machine,"Steering rudder",Vector3(x,1.73,1.85))
-		yard._box(rudder,"Rudder vane",Vector3(.055,1.10,.37),Vector3(0,0,.19),DARK)
+		var vane: MeshInstance3D = yard._box(rudder,"Rudder vane",Vector3(.055,1.10,.37),Vector3(0,0,.19),DARK)
+		vane.mesh = rudder_mesh
 		yard._cylinder(rudder,"Rudder spindle",.028,1.16,Vector3.ZERO,STEEL,Vector3.UP)
 		rudders.append(rudder)
 	for part in [machine,fan,steering]:

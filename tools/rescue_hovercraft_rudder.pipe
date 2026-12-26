@@ -1,0 +1,3 @@
+# Shared lightly cambered air rudder behind the ducted fan. Bob is Z-up.
+def section(c,t,s) = [(0,-c*.5+s),(-t*.5,-c*.36+s),(-t*.55,c*.18+s),(0,c*.5+s),(t*.55,c*.18+s),(t*.5,-c*.36+s)]
+Rudder = loft([(-.55,section(.25,.035,-.03)),(-.42,section(.34,.05,-.015)),(0,section(.37,.065,0)),(.42,section(.33,.05,.025)),(.55,section(.22,.035,.035))],segs=6,align=false) | smooth(angle=45) | mat("rudder composite",color=(.19,.22,.21),roughness=.66)
