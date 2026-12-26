@@ -1,0 +1,5 @@
+# Police motorcycle gallery test alignment · 2026-12-26
+
+On current `main`, the pinned fresh-profile `tests/police_motorcycle_gallery_locales.gd` failed before any atlas change: it expected the standalone `police_motorcycle_thumbnail.png`. The menu actually binds road ID 60 to a clipped region of `menu_gallery_atlas.png`, like the other first 66 road cards. The separate thumbnail is not the displayed icon.
+
+The focused test now checks the displayed atlas resource, tile region and clip flag, validates image dimensions and representative motorcycle/road pixels, then checks the paired accessible label across all seven locales. It no longer asserts pixels in an unused standalone image. The isolated one-file change passed the targeted test plus menu, SandCat gallery and generic-name checks. The active tree's pinned Godot NG `26443087b` targeted test also passed with fresh absolute XDG data/config/cache. No gallery artwork or player-visible binding changed. Private baseline and isolated logs: `/home/yeager/.cache/ht-police-gallery-20769013/`; active test: `/home/yeager/.cache/ht-police-active-20769013/test.log`.
