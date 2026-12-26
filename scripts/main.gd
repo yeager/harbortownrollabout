@@ -23308,7 +23308,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		if item.has("scooter"):
 			item.scooter.roll(travel,actor.scale.y,delta)
 		elif travel != 0.0:
-			_roll_wheels(item.wheels, travel, -actor.global_basis.z)
+			_roll_traffic_wheels(item, travel, -actor.global_basis.z)
 		if item.get("pedals"): item.pedals.advance(travel)
 		item.distance = fposmod(float(item.distance)+travel,item.route.get_baked_length())
 		var old_heading := actor.rotation.y
@@ -23367,7 +23367,7 @@ func _back_traffic_out(item: Dictionary, delta: float, parked_bounds: Array[AABB
 	if item.has("scooter"):
 		item.scooter.roll(-travel,item.actor.scale.y,delta)
 	else:
-		_roll_wheels(item.wheels, -travel, -item.actor.basis.z)
+		_roll_traffic_wheels(item, -travel, -item.actor.basis.z)
 	_place_traffic(item)
 
 func _traffic_can_reverse(item: Dictionary, travel: float, parked_bounds: Array[AABB], rail_bodies: Array[AABB]) -> bool:
@@ -25595,6 +25595,22 @@ func _roll_wheels(pivots: Array[Node3D], distance: float, forward := Vector3.ZER
 		return
 	for pivot in pivots:
 		pivot.rotate_x(_wheel_spin_sign(pivot,forward) * distance / float(pivot.get_meta("radius")))
+
+# Traffic wheel axles retain their orientation relative to the chassis.
+# Steering stays within the forward-facing range, so the spin sign is stable.
+func _roll_traffic_wheels(item: Dictionary, distance: float, forward: Vector3) -> void:
+	if distance == 0.0:
+		return
+	var wheels: Array[Node3D] = item.wheels
+	if not item.has("wheel_roll_parameters"):
+		var parameters := PackedFloat64Array()
+		for pivot in wheels:
+			parameters.append(_wheel_spin_sign(pivot, forward))
+			parameters.append(float(pivot.get_meta("radius")))
+		item["wheel_roll_parameters"] = parameters
+	var parameters: PackedFloat64Array = item.wheel_roll_parameters
+	for index in wheels.size():
+		wheels[index].rotate_x(parameters[index * 2] * distance / parameters[index * 2 + 1])
 
 func _brake_lens(model: Node3D, reversing := false) -> StandardMaterial3D:
 	var lens: StandardMaterial3D

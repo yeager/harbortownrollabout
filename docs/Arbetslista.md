@@ -2816,3 +2816,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Add the generic track tamping machine with Bob 1.3.1 cab and engine enclosure, an animated tamping bank and a playable ballast-compaction track. Workplace selection, save restoration, localization and AMD graphics checks pass. Comparative frame cost remains unmeasured. [Model review](model-reviews/track-tamper-20261226.md) and [verification](test-reviews/track-tamper-workplace-20261226.md).
 
 - [ ] Investigate bridge trim rendering only with new frame-cost evidence. A spatial batching candidate reduced draw calls but failed to show consistent frame-time gains in AMD held views, so it was removed. [Experiment](test-reviews/bridge-trim-batch-rejected-20261226.md).
+
+- [x] Cache traffic wheel spin signs and radii. The isolated wheel operation improved in alternating AMD Linux measurements, and route, transform and graphical checks passed. Rendered route timings did not establish an FPS gain. [Evidence](test-reviews/traffic-wheel-roll-20261226.md).
