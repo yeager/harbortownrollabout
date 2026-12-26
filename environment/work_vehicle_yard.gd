@@ -2061,11 +2061,11 @@ func build_snow_blower(parent: Node3D) -> void:
 		_wheel(knuckle, Vector3.ZERO, .55, side)
 		_wheel(parent, Vector3(side*.80,.55,1.34), .55, side)
 	var head := _pivot(parent,"Blower head",Vector3(0,0,-2.07))
-	var backplate := _box(head,"Rotor backplate",Vector3(2.34,1.09,.16),Vector3(0,.59,.22),orange)
-	_round_lift_panel(backplate,.065)
-	for side in [-1,1]:
-		var cheek := _box(head,"Intake cheek",Vector3(.12,1.11,.75),Vector3(side*1.12,.60,-.03),orange)
-		_round_lift_panel(cheek,.045)
+	var formed_intake := preload("res://environment/snow_blower_intake.glb").instantiate()
+	formed_intake.name = "Curved intake casing"
+	head.add_child(formed_intake)
+	for part in formed_intake.find_children("*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).material_override = city._material(orange)
 	_box(head,"Intake cutting edge",Vector3(2.34,.097,.40),Vector3(0,.077,-.13),STEEL)
 	var auger := _pivot(head,"Cutter auger pivot",Vector3(0,.47,-.15))
 	_cylinder(auger,"Auger shaft",.13,2.07,Vector3.ZERO,STEEL,Vector3.RIGHT)

@@ -2834,3 +2834,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Add shared mipmapped skate-scuff normal and roughness detail to rink ice and markings. AMD close views and rink activity tests passed. Whole-game frame cost and native platform checks remain open. [Review](model-reviews/ice-rink-20261223.md#skate-scuff-surface-refinement).
 
 - [x] Replace the snow blower's flat lower cab panels with a closed, curved Blender-authored shell while retaining wheel-area coverage and visible door handles. Matched AMD day, reduced-light and steering views, pinned job and steering tests passed; the local view saves two draw calls but adds 518 primitives. Whole-game FPS and Windows performance remain unmeasured. [Review](model-reviews/snow-blower-lower-cab-20261226.md).
+
+- [x] Shape the playable snow blower's intake cheeks with Bob 1.3.1 and merge the housing into one closed mesh. Matched AMD views and pinned snow job and steering tests passed. The local view saves one draw call and adds 344 primitives; whole-game FPS and Windows performance remain unmeasured. [Review](model-reviews/snow-blower-intake-20261226.md).

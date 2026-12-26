@@ -1,0 +1,8 @@
+# Bob 1.3.1, Z up. Godot +Z maps to Bob -Y after glTF import.
+# Rounded one-piece blower intake casing: back and two cheeks.
+def enamel(p) = p | mat("blower enamel", color=(.737,.124,.013), metallic=.14, roughness=.51)
+Back = box(2.34,.16,1.09,at=(0,-.22,.59)) | bevel(vertical,.19,segs=5) | bevel(top_rim,.065,segs=3) | smooth(angle=38)
+def cheek(x) = extrude2d([(-.05,-.35),(-1.14,-.35),(-1.14,-.22),(-1.03,-.05),(-.91,.16),(-.86,.405),(-.05,.405)],-.06,.06) | rot(0,90,0) | move(x,0,0) | bevel(all,.035,segs=3) | smooth(angle=38)
+Left = cheek(-1.12)
+Right = cheek(1.12)
+Intake = enamel(join(Back,Left,Right))
