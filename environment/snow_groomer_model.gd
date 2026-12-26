@@ -124,7 +124,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for side in [-1,1]:
 		yard._beam(tiller,"Tiller tow arm",Vector3(side*.65,0,0),Vector3(side*1.12,-.06,.94),.14,.16,DARK)
 		yard._shaft(tiller,"Tiller cylinder",Vector3(side*.68,.18,0),Vector3(side*.96,.07,.72),.075,PAINT)
-	yard._box(tiller,"Tiller hood",Vector3(4.02,.16,.94),Vector3(0,.16,1.08),PAINT)
+	var tiller_scene := preload("res://vehicles/snow_groomer_tiller_hood.glb").instantiate()
+	var tiller_mesh := (tiller_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	tiller_scene.free()
+	var tiller_hood: MeshInstance3D = yard._box(tiller,"Tiller hood",Vector3(4.02,.24,.94),Vector3(0,.20,1.08),PAINT)
+	tiller_hood.mesh = tiller_mesh
 	for side in [-1,1]:
 		yard._box(tiller,"Tiller end plate",Vector3(.13,.60,.89),Vector3(side*2.0,-.10,1.08),DARK)
 	yard._box(tiller,"Grooming mat",Vector3(4.06,.045,.58),Vector3(0,-.22,1.64),RUBBER)

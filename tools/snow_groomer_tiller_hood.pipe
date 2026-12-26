@@ -1,0 +1,2 @@
+# A low, rounded protective cover for the rear grooming rotor. Bob uses Z up.
+Hood = box(4.02,.94,.24) | bevel(vertical,.06,segs=4) | bevel(top_rim,.10,segs=5) | smooth(angle=35) | mat("enamel",color=(.68,.15,.045),roughness=.42)
