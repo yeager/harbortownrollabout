@@ -1,0 +1,2 @@
+# A formed front bumper for the compact road-rail service truck. Bob uses Z up.
+Bumper = box(2.27,.22,.23) | bevel(vertical,.055,segs=4) | bevel(top_rim,.045,segs=4) | smooth(angle=38) | mat("steel",color=(.16,.22,.21),roughness=.54)
