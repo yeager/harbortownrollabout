@@ -1,0 +1,3 @@
+# Rounded rear engine enclosure for the generic forestry harvester.
+# Bob uses Z up. Dimensions are in metres.
+hood = box(1.82, 2.55, .91) | bevel(vertical, .22, segs=6) | bevel(top_rim, .16, segs=5) | smooth(angle=35) | mat("paint", color=(.42,.53,.19), roughness=.43)
