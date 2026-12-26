@@ -16,6 +16,23 @@ The scratch candidate replaces the rope shader on 43 nodes: four south-basin lin
 
 The graphical route was **not** pressure-gated, so its frame-time columns are not a performance comparison. No source was integrated into the active game or engine; no FPS or Windows claim follows.
 
+## Cold-cache frame-152 check and rejected held-out series
+
+A later scratch A/B/B/A used the same exact-main archives, pinned AMD OpenGL engine, 240-frame Bakery route, fresh per-run XDG and Mesa shader caches, Separate render thread, fixed traffic paint and `--render-times --engine-times`. The 30-second CCD preflight passed with a maximum 0.21 unrelated cores against the 0.25-core limit. All four runs exited 0 with 240/240 focus, identical non-timing CSV rows including draw calls and primitives, and byte-identical full endpoint PNGs. The same `Parameter "monitors" is null` diagnostic appeared in each log.
+
+| Run order | Control A1 | Candidate B1 | Candidate B2 | Control A2 |
+| --- | ---: | ---: | ---: | ---: |
+| Frame 152 wall time (ms) | 215.888 | 113.238 | 114.037 | 214.951 |
+| Frame 152 process-frame wait (ms) | 212.073 | 109.397 | 110.316 | 211.165 |
+| Median frame time (ms) | 12.021 | 11.242 | 11.277 | 11.080 |
+| City-ready setup wall time (s) | 10.636 | 9.988 | 9.486 | 9.430 |
+
+The roughly 101–103 ms alternating frame-152 difference is consistent with removing the previously attributed rope shader specialization. The high process-frame wait localizes that difference to render-side completion rather than the game-update loop; this product-binary run did not capture a per-shader bind identity. The frame medians drift by run order and the adjacent pairs disagree on a steady FPS benefit. City-ready startup times also fall through the sequence, so no startup-cost conclusion follows. The preflight did not measure unrelated CCD load during each run; A1's before-scene CPU pressure average was elevated.
+
+A held-out run added one-second CCD and PSI logging during every process. Its separate 30-second preflight passed (maximum 0.20 unrelated cores), but control A1 had eight of 27 seconds over the 0.25-core limit, reaching 1.59 unrelated cores. That run is invalid for timing, and B1/B2/A2 were not launched. The earlier diagnostic engine's bind logger was no longer present in the available scratch binary, so no new shader-identity trace was collected. Stop further timing until other local jobs finish and a genuinely quiet window passes both preflight and per-run gates. The active source remains unchanged; no steady FPS or Windows result is established.
+
+Temporary private evidence: `/home/yeager/.cache/ht-rope-full-family-plan-20261226/cold-abba/`, `cold-abba-preflight.log`, `cold-abba-held/A1/`, and `cold-abba-held-preflight.log`.
+
 ## Reproduction and next gate
 
 Temporary private scratch evidence, including the candidate source, capture scripts and raw logs, is under `/home/yeager/.cache/ht-rope-full-family-plan-20261226/`. It is not part of this repository. From either temporary archived project directory, with distinct fresh absolute `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` values, run:
@@ -28,4 +45,4 @@ godot-4.8 --headless --path . --script res://tools/rope_geometry_inventory.gd
 
 The scratch-only `run_views.py` captures matched close views. The scratch-only `run_route_focus.py control full-family` followed by `run_route_focus.py candidate full-family` captures the fixed-paint route. On the temporary candidate, `res://tools/rope_family_probe.gd` checks 90 wave poses and `res://tools/rope_uv_update_cost.gd` measures isolated material setters. Those scripts are absent from the committed game. The two route commands require an active X11 display; their runner supplies fresh per-run XDG and Mesa cache directories and keeps that process's window focused.
 
-Before integration, pass a quiet 30-second `python3 tools/benchmark_ccd_guard.py --seconds 30 --cores 0-7,16-23 --threshold 0.25` preflight, then a cold-cache current-main A/B/B/A with matched route/image/draw checks, startup cost and rendered material-update attribution. Measure native Windows performance separately. If the host gate rejects load, stop rather than treating the diagnostic frame times as FPS evidence.
+Before integration, pass a quiet 30-second `python3 tools/benchmark_ccd_guard.py --seconds 30 --cores 0-7,16-23 --threshold 0.25` preflight, then a cold-cache current-main A/B/B/A with **per-run** unrelated-load logging, matched route/image/draw checks, startup cost and rendered material-update attribution. Measure native Windows performance separately. If the host gate rejects load, stop rather than treating the diagnostic frame times as FPS evidence.
