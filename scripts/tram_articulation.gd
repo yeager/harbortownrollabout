@@ -30,17 +30,29 @@ static func _middle_pose(front: Vector3, rear: Vector3) -> Transform3D:
 
 
 static func _outer_bogie_offset(route: Curve3D, at: float, length: float, hinge: Vector3, side: int) -> float:
-	# Find the point on the track at the fixed hinge-to-bogie distance.
-	var low := 7.0
-	var high := 16.0
-	for _iteration in 15:
-		var along := (low + high) * .5
-		var trial := _bogie_center(route, at - side * along, length)
-		if trial.distance_to(hinge) < OUTER_HINGE_TO_BOGIE:
-			low = along
+	# Search the same 15-bit interval as the original bisection. Interpolation
+	# usually locates its final cell in a few track samples on straight sections.
+	const CELLS := 32768
+	var low := 0
+	var high := CELLS
+	var low_distance := _bogie_center(route, at - side * 7.0, length).distance_to(hinge)
+	var high_distance := _bogie_center(route, at - side * 16.0, length).distance_to(hinge)
+	for iteration in 24:
+		if high - low <= 1:
+			break
+		var cell := (low + high) >> 1
+		if iteration < 6 and high_distance > low_distance:
+			var fraction := clampf((OUTER_HINGE_TO_BOGIE - low_distance) / (high_distance - low_distance), 0.0, 1.0)
+			cell = clampi(low + roundi((high - low) * fraction), low + 1, high - 1)
+		var along := 7.0 + 9.0 * cell / CELLS
+		var distance := _bogie_center(route, at - side * along, length).distance_to(hinge)
+		if distance < OUTER_HINGE_TO_BOGIE:
+			low = cell
+			low_distance = distance
 		else:
-			high = along
-	return at - side * (low + high) * .5
+			high = cell
+			high_distance = distance
+	return at - side * (7.0 + 9.0 * (low + high) * .5 / CELLS)
 
 
 static func _outer_pose(hinge: Vector3, bogie: Vector3, side: int) -> Transform3D:
