@@ -123,7 +123,14 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		_batch_fixed(roller)
 		rollers.append(roller)
 	var hopper: Node3D = yard._pivot(truck, "Folding feed hopper",Vector3(0,1.32,3.15))
-	_hopper_panels(hopper, yard)
+	var hopper_scene := preload("res://vehicles/wood_chipper_hopper.glb").instantiate()
+	var hopper_source := hopper_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var tray := MeshInstance3D.new()
+	tray.name = "Formed feed hopper"
+	tray.mesh = hopper_source.mesh
+	tray.material_override = yard.city._material(Color("#c86227"),.42)
+	hopper.add_child(tray)
+	hopper_scene.free()
 	for side in [-1,1]:
 		yard._shaft(hopper, "Hopper rim",Vector3(side*.53,.55,0),Vector3(side*1.03,.53,1.60),.04,YELLOW)
 		yard._shaft(hopper, "Hopper rear rim",Vector3(side*1.03,-.25,1.60),Vector3(side*1.03,.53,1.60),.04,YELLOW)
@@ -159,28 +166,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	return {"truck":truck,"boarding":boarding,"seat":seat,"wheel":wheel,"knuckles":knuckles,
 		"wheels":wheels,"hopper":hopper,"rollers":rollers,"chute":chute,"deflector":deflector,
 		"feed":feed,"discharge":discharge}
-
-func _panel(parent: Node3D, points: Array[Vector3], finish: Material) -> void:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for p in [points[0],points[1],points[2],points[0],points[2],points[3]]:
-		surface.add_vertex(p)
-	surface.generate_normals()
-	var panel := MeshInstance3D.new()
-	panel.mesh = surface.commit()
-	panel.material_override = finish
-	parent.add_child(panel)
-
-func _hopper_panels(hopper: Node3D, yard: Node3D) -> void:
-	var finish: StandardMaterial3D = yard.city._material(Color("#c86227"),.42).duplicate()
-	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var a := Vector3(-.53,0,0)
-	var b := Vector3(.53,0,0)
-	var c := Vector3(-1.03,-.25,1.60)
-	var d := Vector3(1.03,-.25,1.60)
-	_panel(hopper,[a,b,d,c],finish)
-	_panel(hopper,[a,c,Vector3(-1.03,.53,1.60),Vector3(-.53,.55,0)],finish)
-	_panel(hopper,[b,Vector3(.53,.55,0),Vector3(1.03,.53,1.60),d],finish)
 
 func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
 	var wheel: Node3D = yard._pivot(parent, "Rolling wheel", at)
