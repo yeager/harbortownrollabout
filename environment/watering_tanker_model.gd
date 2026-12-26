@@ -13,13 +13,17 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Watering tanker truck"
 	var truck: Node3D = yard._pivot(root, "Tanker chassis", Vector3.ZERO)
 	yard._box(truck, "Ladder frame", Vector3(1.05,.30,6.65), Vector3(0,.82,-.18), FRAME)
+	var guard_scene := preload("res://vehicles/watering_tanker_tandem_guard.glb").instantiate()
+	var guard_mesh := (guard_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	guard_scene.free()
 	for side in [-1,1]:
 		yard._box(truck, "Frame rail", Vector3(.16,.28,6.8), Vector3(side*.48,.86,-.18), FRAME)
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
 		yard._box(truck, "Cab step", Vector3(.43,.11,.80), Vector3(side*1.03,.72,-2.16), STEEL)
-		yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
+		var guard: MeshInstance3D = yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
+		guard.mesh = guard_mesh
 		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.60,3.24), RUBBER)
 		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,.96,3.31), Color("#b93b2e"))
 	# Cab-over cab with a glazed passenger compartment.
