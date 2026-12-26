@@ -1,0 +1,9 @@
+# Junction route reachability cache pilot — AMD Linux, 26 December 2026
+
+This is a scratch-only optimization study based on local `main` commit `14d8635f`. It does not change the active game. The candidate patch and full logs are in `/home/yeager/.cache/ht-traffic-turn-broadphase-20261226/`.
+
+`street_signals.gd::junction_queue_gap` repeatedly samples up to 55 one-metre steps for a route/junction pair. A conservative cached test walks the route's baked line segments once for each junction box and skips the queue scan only if none can cross that box. The pinned Godot NG source confirms default `Curve3D::sample_baked` linearly interpolates those baked points. The scratch implementation invalidates cached flags on `route.changed`; this property was tested by editing a route.
+
+On an instrumented 130-frame drive, queue route steps fell from 336,315 to 192,160, a 42.9% reduction; 2,621 globally unreachable route/junction checks were skipped. These are operation counts, not frame-time results. Existing `junction_queue`, turn-pose and 480-step traffic-network checks passed. A 2,048-case differential comparison across 16 real routes and five obstacle boxes produced identical finite results and blocker digests. A pinned AMD OpenGL Compatibility drive retained 120/120 identical non-timing CSV rows and a byte-identical endpoint PNG. Its candidate frame was visually inspected.
+
+The host was saturated by unrelated CPU work during both graphical runs. Timed medians are invalid for an FPS conclusion. The patch remains out of `main` pending quiet-host guarded A/B/B/A timing, broader traffic routes, startup and memory checks, and native Windows verification. The cache currently retains route keys and `changed` connections for its lifetime; lifecycle cost needs review before integration. A separate turn-pose AABB prefilter rejected only 288 additional pairs on the real route and was abandoned.
