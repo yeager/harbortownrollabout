@@ -4050,3 +4050,21 @@ msgstr "E Bergen · F Aussteigen"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Bergen · X Aussteigen"
+
+msgid "Visit both water markers and return to the apron."
+msgstr "Erreiche beide Wassermarkierungen und kehre zum Vorplatz zurück."
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr "Der Luftkissenboot-Parcours ist geschafft!"
+
+msgid "First marker reached."
+msgstr "Erste Markierung erreicht."
+
+msgid "Return to the apron."
+msgstr "Kehre zum Vorplatz zurück."
+
+msgid "A Marker · X Exit"
+msgstr "A Markierung · X Aussteigen"
+
+msgid "E Marker · F Exit"
+msgstr "E Markierung · F Aussteigen"

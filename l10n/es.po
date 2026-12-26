@@ -4040,3 +4040,21 @@ msgstr "E Rescatar · F Salir"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Rescatar · X Salir"
+
+msgid "Visit both water markers and return to the apron."
+msgstr "Visita ambas señales del agua y vuelve a la rampa."
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr "¡Circuito de rescate del aerodeslizador completado!"
+
+msgid "First marker reached."
+msgstr "Primera señal alcanzada."
+
+msgid "Return to the apron."
+msgstr "Vuelve a la rampa."
+
+msgid "A Marker · X Exit"
+msgstr "A Señal · X Salir"
+
+msgid "E Marker · F Exit"
+msgstr "E Señal · F Salir"

@@ -1,0 +1,223 @@
+extends RefCounted
+## Compact generic rescue hovercraft. Bow is local -Z; thrust exits +Z.
+
+const ORANGE := Color("#d85e26")
+const DARK := Color("#303737")
+const SKIRT := Color("#292d2d")
+const STEEL := Color("#859093")
+const YELLOW := Color("#e6bc42")
+const GLASS := Color(.30,.48,.52,.34)
+
+func build(root: Node3D, yard: Node3D) -> Dictionary:
+	root.name = "Rescue hovercraft"
+	var machine: Node3D = yard._pivot(root,"Hovercraft chassis",Vector3.ZERO)
+	var source := preload("res://vehicles/rescue_hovercraft_hull.glb").instantiate()
+	var original := source.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var hull := MeshInstance3D.new()
+	hull.name = "Composite hull"
+	hull.mesh = original.mesh
+	hull.position = Vector3(0,.70,0)
+	hull.material_override = yard.city._material(ORANGE,.44)
+	machine.add_child(hull)
+	source.free()
+	# Inflated skirt around the full perimeter with replaceable fingers.
+	var path := _skirt_path()
+	var skirt := MeshInstance3D.new()
+	skirt.name = "Inflatable skirt"
+	skirt.mesh = _skirt_mesh(path)
+	var rubber: StandardMaterial3D = yard.city._material(SKIRT,.94).duplicate()
+	rubber.cull_mode = BaseMaterial3D.CULL_DISABLED
+	skirt.material_override = rubber
+	machine.add_child(skirt)
+	for i in path.size():
+		var p := path[i]
+		var tangent: Vector3 = (path[(i+1)%path.size()]-path[posmod(i-1,path.size())]).normalized()
+		var finger: MeshInstance3D = yard._box(machine,"Skirt finger",Vector3(.17,.24,.13),
+			Vector3(p.x,.17,p.z),SKIRT.darkened(.10))
+		finger.rotation.y = atan2(-tangent.z,tangent.x)
+	# Deck rails and bow fittings.
+	yard._box(machine,"Cockpit floor",Vector3(1.86,.05,2.38),Vector3(0,.91,-.44),DARK)
+	for i in 12:
+		yard._box(machine,"Deck grip",Vector3(1.72,.016,.024),Vector3(0,.943,-1.54+i*.19),SKIRT)
+	for side in [-1,1]:
+		yard._box(machine,"Reflective hull stripe",Vector3(.025,.075,2.90),Vector3(side*1.12,.78,.10),YELLOW)
+		yard._cylinder(machine,"Bow cleat base",.075,.09,Vector3(side*.63,.95,-1.94),STEEL,Vector3.UP)
+		yard._shaft(machine,"Bow cleat",Vector3(side*.63-.12,1.01,-1.94),Vector3(side*.63+.12,1.01,-1.94),.035,DARK)
+		yard._box(machine,"Bow lamp housing",Vector3(.32,.17,.13),Vector3(side*.56,.82,-2.14),DARK)
+		yard._box(machine,"Bow lamp lens",Vector3(.26,.12,.028),Vector3(side*.56,.82,-2.22),Color("#eee5c6"))
+		yard._shaft(machine,"Side grab rail",Vector3(side*1.02,1.13,-1.22),Vector3(side*1.02,1.13,.53),.035,STEEL)
+		for z in [-1.22,.53]:
+			yard._shaft(machine,"Grab rail support",Vector3(side*1.02,.92,z),Vector3(side*1.02,1.13,z),.028,STEEL)
+	# Open cockpit with paired seats.
+	for x in [-.45,.45]:
+		yard._box(machine,"Seat pedestal",Vector3(.39,.14,.40),Vector3(x,.99,-.92),DARK)
+		yard._box(machine,"Seat cushion",Vector3(.54,.13,.51),Vector3(x,1.10,-.92),SKIRT)
+		yard._box(machine,"Seat back",Vector3(.54,.46,.12),Vector3(x,1.32,-.69),SKIRT)
+	var seat := Marker3D.new()
+	seat.position = Vector3(-.45,1.17,-.92)
+	machine.add_child(seat)
+	var boarding := Marker3D.new()
+	boarding.position = Vector3(-1.68,0,-.92)
+	machine.add_child(boarding)
+	yard._box(machine,"Instrument console",Vector3(.85,.28,.31),Vector3(-.45,1.18,-1.52),DARK)
+	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var screen: MeshInstance3D = yard._box(machine,"Low windscreen",Vector3(1.80,.43,.018),Vector3(0,1.25,-1.77),GLASS)
+	screen.rotation.x = .27
+	screen.material_override = glass
+	for side in [-1,1]:
+		yard._shaft(machine,"Windscreen frame",Vector3(side*.91,1.02,-1.83),Vector3(side*.91,1.46,-1.71),.029,DARK)
+	var steering: Node3D = yard._pivot(machine,"Steering wheel",Vector3(-.45,1.40,-1.37))
+	steering.rotation.x = .85
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = .14
+	torus.outer_radius = .18
+	rim.mesh = torus
+	rim.rotation.x = PI/2
+	rim.material_override = yard.city._material(SKIRT)
+	steering.add_child(rim)
+	var grip_left := Marker3D.new()
+	var grip_right := Marker3D.new()
+	grip_left.position = Vector3(-.16,0,0)
+	grip_right.position = Vector3(.16,0,0)
+	steering.add_child(grip_left)
+	steering.add_child(grip_right)
+	for i in 3:
+		var a := TAU*i/3
+		yard._shaft(steering,"Steering spoke",Vector3.ZERO,Vector3(cos(a)*.15,sin(a)*.15,0),.018,DARK)
+	yard._shaft(machine,"Steering column",Vector3(-.45,1.12,-1.55),steering.position,.037,STEEL)
+	# Ducted thrust fan and protected intake.
+	yard._box(machine,"Fan engine bed",Vector3(1.28,.17,.88),Vector3(0,.98,1.34),DARK)
+	var duct := MeshInstance3D.new()
+	duct.name = "Fan shroud"
+	duct.mesh = _duct_mesh(.98,.85,.39)
+	var duct_finish: StandardMaterial3D = yard.city._material(ORANGE,.44).duplicate()
+	duct_finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	duct.material_override = duct_finish
+	duct.position = Vector3(0,1.73,1.58)
+	machine.add_child(duct)
+	for side in [-1,1]:
+		yard._beam(machine,"Duct support",Vector3(side*.70,.96,1.19),Vector3(side*.80,1.29,1.59),.13,.13,DARK)
+	var fan: Node3D = yard._pivot(machine,"Thrust fan",Vector3(0,1.73,1.58))
+	yard._cylinder(fan,"Fan hub",.17,.29,Vector3.ZERO,STEEL,Vector3.BACK)
+	for i in 7:
+		var a := TAU*i/7
+		var blade: MeshInstance3D = yard._box(fan,"Fan blade",Vector3(.17,.67,.06),
+			Vector3(-sin(a)*.49,cos(a)*.49,0),DARK)
+		blade.basis = Basis(Vector3.BACK,a)*Basis(Vector3.UP,.27)
+	# Fixed wire guard on the aft side of the rotor.
+	for i in 12:
+		var a := TAU*i/12
+		yard._shaft(machine,"Fan guard spoke",Vector3(0,1.73,1.80),Vector3(cos(a)*.88,1.73+sin(a)*.88,1.80),.012,STEEL)
+	var guard_ring := MeshInstance3D.new()
+	var torus_guard := TorusMesh.new()
+	torus_guard.inner_radius = .86
+	torus_guard.outer_radius = .88
+	guard_ring.mesh = torus_guard
+	guard_ring.rotation.x = PI/2
+	guard_ring.position = Vector3(0,1.73,1.80)
+	guard_ring.material_override = yard.city._material(STEEL)
+	machine.add_child(guard_ring)
+	var rudders: Array[Node3D] = []
+	for x in [-.42,.42]:
+		var rudder: Node3D = yard._pivot(machine,"Steering rudder",Vector3(x,1.73,1.85))
+		yard._box(rudder,"Rudder vane",Vector3(.055,1.10,.37),Vector3(0,0,.19),DARK)
+		yard._cylinder(rudder,"Rudder spindle",.028,1.16,Vector3.ZERO,STEEL,Vector3.UP)
+		rudders.append(rudder)
+	for part in [machine,fan,steering]:
+		_batch_fixed(part)
+	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
+		"fan":fan,"rudders":rudders,"grip_left":grip_left,"grip_right":grip_right}
+
+func _skirt_path() -> PackedVector3Array:
+	var controls := PackedVector3Array([Vector3(-.29,0,-2.35),Vector3(.29,0,-2.35),
+		Vector3(.80,0,-2.13),Vector3(1.20,0,-1.57),Vector3(1.24,0,1.85),
+		Vector3(1.00,0,2.20),Vector3(-1.00,0,2.20),Vector3(-1.24,0,1.85),
+		Vector3(-1.20,0,-1.57),Vector3(-.80,0,-2.13)])
+	var dense := PackedVector3Array()
+	for i in controls.size():
+		var a := controls[posmod(i-1,controls.size())]
+		var b := controls[i]
+		var c := controls[(i+1)%controls.size()]
+		var d := controls[(i+2)%controls.size()]
+		for step in 16: dense.append(b.cubic_interpolate(c,a,d,float(step)/16))
+	dense.append(dense[0])
+	var lengths := PackedFloat32Array([0])
+	for i in dense.size()-1:
+		lengths.append(lengths[i]+dense[i].distance_to(dense[i+1]))
+	var result := PackedVector3Array()
+	var segment := 0
+	for i in 76:
+		var distance := lengths[-1]*i/76
+		while segment < dense.size()-2 and lengths[segment+1] < distance: segment += 1
+		var t := (distance-lengths[segment])/(lengths[segment+1]-lengths[segment])
+		result.append(dense[segment].lerp(dense[segment+1],t))
+	return result
+
+func _skirt_mesh(path: PackedVector3Array) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(0)
+	var rings: Array[PackedVector3Array] = []
+	for i in path.size():
+		var tangent := (path[(i+1)%path.size()]-path[posmod(i-1,path.size())]).normalized()
+		var outward := Vector3.UP.cross(tangent)
+		var ring := PackedVector3Array()
+		for j in 10:
+			var a := TAU*j/10
+			ring.append(path[i]+outward*(cos(a)*.17)+Vector3.UP*(.26+sin(a)*.24))
+		rings.append(ring)
+	for i in rings.size():
+		var next := (i+1)%rings.size()
+		for j in 10:
+			var k := (j+1)%10
+			for p in [rings[i][j],rings[next][j],rings[i][k],rings[i][k],rings[next][j],rings[next][k]]:
+				surface.add_vertex(p)
+	surface.generate_normals()
+	return surface.commit()
+
+func _duct_mesh(outer: float, inner: float, depth: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(0)
+	var profile := [Vector2(inner,-depth*.5),Vector2(outer,-depth*.5),
+		Vector2(outer,depth*.5),Vector2(inner,depth*.5)]
+	for i in 48:
+		var a := TAU*i/48
+		var b := TAU*(i+1)/48
+		for j in 4:
+			var k := (j+1)%4
+			var p := Vector3(cos(a)*profile[j].x,sin(a)*profile[j].x,profile[j].y)
+			var q := Vector3(cos(b)*profile[j].x,sin(b)*profile[j].x,profile[j].y)
+			var r := Vector3(cos(a)*profile[k].x,sin(a)*profile[k].x,profile[k].y)
+			var s := Vector3(cos(b)*profile[k].x,sin(b)*profile[k].x,profile[k].y)
+			for v in [p,q,r,q,s,r]: surface.add_vertex(v)
+	surface.generate_normals()
+	return surface.commit()
+
+func _batch_fixed(parent: Node3D) -> void:
+	# Batch fixed opaque surfaces while preserving moving children and glazing.
+	var groups := {}
+	for child in parent.get_children():
+		if not child is MeshInstance3D or child.get_child_count() != 0: continue
+		var part := child as MeshInstance3D
+		var finish := part.material_override as StandardMaterial3D
+		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+		if not groups.has(finish): groups[finish] = []
+		groups[finish].append(part)
+	for finish in groups:
+		var parts: Array = groups[finish]
+		if parts.size() < 2: continue
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: MeshInstance3D in parts:
+			for i in part.mesh.get_surface_count():
+				surface.append_from(part.mesh, i, part.transform)
+		var batch := MeshInstance3D.new()
+		batch.name = "Fixed finish batch"
+		batch.mesh = surface.commit()
+		batch.material_override = finish
+		parent.add_child(batch)
+		for part: MeshInstance3D in parts: part.free()

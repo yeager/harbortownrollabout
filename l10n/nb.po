@@ -4033,3 +4033,21 @@ msgstr "E Redd · F Gå av"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr "Venstre spak Styr · RT Gass · LT Brems · A Redd · X Gå av"
+
+msgid "Visit both water markers and return to the apron."
+msgstr "Besøk begge vannmerkene og returner til rampen."
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr "Redningsbanen med luftputebåt er fullført!"
+
+msgid "First marker reached."
+msgstr "Første merke nådd."
+
+msgid "Return to the apron."
+msgstr "Returner til rampen."
+
+msgid "A Marker · X Exit"
+msgstr "A Merke · X Gå av"
+
+msgid "E Marker · F Exit"
+msgstr "E Merke · F Gå av"

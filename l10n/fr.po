@@ -4048,3 +4048,21 @@ msgstr "E Secourir · F Quitter"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · A Secourir · X Quitter"
+
+msgid "Visit both water markers and return to the apron."
+msgstr "Visite les deux balises sur l’eau et retourne à la rampe."
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr "Le parcours de secours en aéroglisseur est terminé !"
+
+msgid "First marker reached."
+msgstr "Première balise atteinte."
+
+msgid "Return to the apron."
+msgstr "Retourne à la rampe."
+
+msgid "A Marker · X Exit"
+msgstr "A Balise · X Quitter"
+
+msgid "E Marker · F Exit"
+msgstr "E Balise · F Quitter"

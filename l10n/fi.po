@@ -4029,3 +4029,21 @@ msgstr "E Pelasta · F Poistu"
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Pelasta · X Poistu"
+
+msgid "Visit both water markers and return to the apron."
+msgstr "Käy molemmilla vesimerkeillä ja palaa rampille."
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr "Ilmatyynyaluksen pelastusreitti on suoritettu!"
+
+msgid "First marker reached."
+msgstr "Ensimmäinen merkki saavutettu."
+
+msgid "Return to the apron."
+msgstr "Palaa rampille."
+
+msgid "A Marker · X Exit"
+msgstr "A Merkki · X Poistu"
+
+msgid "E Marker · F Exit"
+msgstr "E Merkki · F Poistu"

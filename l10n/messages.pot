@@ -3962,3 +3962,21 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit"
 msgstr ""
+
+msgid "Visit both water markers and return to the apron."
+msgstr ""
+
+msgid "The hovercraft rescue circuit is complete!"
+msgstr ""
+
+msgid "First marker reached."
+msgstr ""
+
+msgid "Return to the apron."
+msgstr ""
+
+msgid "A Marker · X Exit"
+msgstr ""
+
+msgid "E Marker · F Exit"
+msgstr ""
