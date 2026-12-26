@@ -95,7 +95,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			wheels.append(_wheel(truck, yard, Vector3(side*.98,.54,z), side))
 	# Bed and hydraulic pump sit ahead of the rear-mounted spade.
 	yard._box(truck, "Equipment deck", Vector3(2.28,.19,4.70), Vector3(0,1.16,.65), YELLOW)
-	yard._box(truck, "Hydraulic reservoir", Vector3(1.72,.65,.78), Vector3(0,1.57,-1.18), YELLOW)
+	var reservoir_scene := preload("res://vehicles/tree_spade_reservoir.glb").instantiate()
+	var reservoir_mesh := (reservoir_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	reservoir_scene.free()
+	var reservoir: MeshInstance3D = yard._box(truck, "Hydraulic reservoir", Vector3(1.72,.65,.78), Vector3(0,1.57,-1.18), YELLOW)
+	reservoir.mesh = reservoir_mesh
 	for side in [-1,1]:
 		yard._beam(truck, "Carrier support", Vector3(side*.78,1.25,2.15), Vector3(side*.87,1.45,3.45), .18,.20, FRAME)
 		yard._shaft(truck, "Lift ram barrel", Vector3(side*.74,1.40,2.45), Vector3(side*.88,1.75,3.42), .11, YELLOW)
