@@ -78,6 +78,7 @@ var section_axles: Array[Node3D] = []
 var cab_indicators: Array[RefCounted] = []
 var gangways: Array[MeshInstance3D] = []
 var gangway_contour := _gangway_profile()
+var gangway_indices := PackedInt32Array()
 var gangway_floor_finish := StandardMaterial3D.new()
 var bellows_finish := StandardMaterial3D.new()
 const CAR_SPACING := 4.83
@@ -1107,7 +1108,7 @@ func _ready() -> void:
 	bellows_finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for joint in sections.size()-1:
 		var gangway := MeshInstance3D.new()
-		gangway.mesh = ImmediateMesh.new()
+		gangway.mesh = ArrayMesh.new()
 		add_child(gangway)
 		gangways.append(gangway)
 	place_sections()
@@ -1354,7 +1355,7 @@ func _build_return_train() -> void:
 			world.traffic_headlights.append(light)
 	for joint in return_sections.size()-1:
 		var gangway := MeshInstance3D.new()
-		gangway.mesh = ImmediateMesh.new()
+		gangway.mesh = ArrayMesh.new()
 		add_child(gangway)
 		return_gangways.append(gangway)
 	return_distance = return_stops[0]
@@ -2141,42 +2142,73 @@ func _gangway_profile() -> PackedVector2Array:
 			contour.append(Vector2(corner.x+radius*cos(angle),corner.y+radius*sin(angle)))
 	return contour
 
-func _shape_gangway(mesh: ImmediateMesh, leading: Transform3D, trailing: Transform3D) -> void:
-	# Each fold spans matching points on the two moving saloon end frames.
-	mesh.clear_surfaces()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, bellows_finish)
-	var previous := PackedVector3Array()
-	# Four pleats with broad crests and recessed valleys, each sampled
-	# between the same points on the two saloon frames.
-	var pleat_profile := PackedFloat32Array([1.0, .989, .932, .989])
-	var ring_count := 4 * pleat_profile.size()
-	for ridge in range(ring_count + 1):
-		var ring := PackedVector3Array()
-		var inset := pleat_profile[ridge % pleat_profile.size()]
-		for point in gangway_contour:
+func _shape_gangway(mesh: ArrayMesh, leading: Transform3D, trailing: Transform3D) -> void:
+	# The bellows use flat normals per fold panel. Submit packed geometry in
+	# two surfaces instead of issuing a rendering-server call per vertex.
+	var count := gangway_contour.size()
+	var profile := PackedFloat32Array([1.0, .989, .932, .989])
+	var rings := 4 * profile.size()
+	if gangway_indices.is_empty():
+		gangway_indices.resize(rings * count * 6)
+		for i in rings * count:
+			var v := i * 4
+			var j := i * 6
+			gangway_indices[j] = v
+			gangway_indices[j+1] = v+1
+			gangway_indices[j+2] = v+2
+			gangway_indices[j+3] = v+2
+			gangway_indices[j+4] = v+1
+			gangway_indices[j+5] = v+3
+	var points := PackedVector3Array()
+	points.resize((rings+1)*count)
+	for ridge in rings+1:
+		var inset := profile[ridge % profile.size()]
+		var t := float(ridge)/rings
+		for k in count:
+			var point := gangway_contour[k]
 			var x := point.x*inset
 			var y := 1.5+(point.y-1.5)*inset
 			var start := leading * Vector3(x,y,2.19)
 			var end := trailing * Vector3(x,y,-2.19)
-			ring.append(start.lerp(end,float(ridge)/ring_count))
-		if ridge > 0:
-			for k in gangway_contour.size():
-				var j := (k+1)%gangway_contour.size()
-				var normal := (previous[j]-previous[k]).cross(ring[k]-previous[k]).normalized()
-				for vertex in [previous[k],ring[k],previous[j],previous[j],ring[k],ring[j]]:
-					mesh.surface_set_normal(normal)
-					mesh.surface_add_vertex(vertex)
-		previous = ring
-	mesh.surface_end()
-	# Span the whole joint at the sill height. Each end follows its own car,
-	# so the floor covers the opening even when the thresholds swing apart.
-	var lead_left := leading * Vector3(-.83, .505, 2.19)
-	var lead_right := leading * Vector3(.83, .505, 2.19)
-	var trail_left := trailing * Vector3(-.83, .505, -2.19)
-	var trail_right := trailing * Vector3(.83, .505, -2.19)
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, gangway_floor_finish)
-	var up := (leading.basis.y + trailing.basis.y).normalized()
-	for vertex in [lead_left, lead_right, trail_left, lead_right, trail_right, trail_left]:
-		mesh.surface_set_normal(up)
-		mesh.surface_add_vertex(vertex)
-	mesh.surface_end()
+			points[ridge*count+k] = start.lerp(end,t)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	vertices.resize(rings*count*4)
+	normals.resize(rings*count*4)
+	for ridge in rings:
+		for k in count:
+			var j := (k+1)%count
+			var a := points[ridge*count+k]
+			var b := points[ridge*count+j]
+			var c := points[(ridge+1)*count+k]
+			var d := points[(ridge+1)*count+j]
+			var normal := (b-a).cross(c-a).normalized()
+			var v := (ridge*count+k)*4
+			vertices[v] = a
+			vertices[v+1] = c
+			vertices[v+2] = b
+			vertices[v+3] = d
+			normals[v] = normal
+			normals[v+1] = normal
+			normals[v+2] = normal
+			normals[v+3] = normal
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = gangway_indices
+	mesh.clear_surfaces()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0,bellows_finish)
+	# The floor follows both thresholds as the cars swing apart.
+	var ll := leading * Vector3(-.83,.505,2.19)
+	var lr := leading * Vector3(.83,.505,2.19)
+	var tl := trailing * Vector3(-.83,.505,-2.19)
+	var tr := trailing * Vector3(.83,.505,-2.19)
+	var up := (leading.basis.y+trailing.basis.y).normalized()
+	var floor_arrays := []
+	floor_arrays.resize(Mesh.ARRAY_MAX)
+	floor_arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([ll,lr,tl,lr,tr,tl])
+	floor_arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([up,up,up,up,up,up])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, floor_arrays)
+	mesh.surface_set_material(1,gangway_floor_finish)
