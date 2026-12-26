@@ -66,7 +66,7 @@ New Windows graphics profiles start with MSAA and streetlamp shadows off and dis
 
 **Settings → Graphics → Use performance settings** sets the starting 3D resolution to 75%, enables adaptive graphics where supported, turns off MSAA where available, sets the view distance to 130 metres, disables extended view distance and streetlamp shadows, and hides parked vehicles beyond 80 metres. Parked vehicles reappear as you approach. The preset also lowers the resolution of sky reflections and sets **Model detail** to **Low**, so models with detail levels switch to simpler geometry sooner. Select **High** or **Graphics default** to restore more detail. If sun shadows are enabled, the preset limits their range to 24 metres. In Forward+ and Compatibility, the preset also limits distant parked vehicle shadows and enables **Hide objects behind buildings**. The separate shadow switch keeps nearby parked vehicles casting shadows even when distant vehicles are visible. You can adjust those options individually afterwards. Extended view distance shows distant parked vehicles again. On Windows, the default sun shadow range is 24 metres. Choose **On** under **Sun shadows** for the full range.
 
-For local performance testing in Godot, pass `-- --experimental-parked-batching` after the project launch arguments to try batching seven parked vehicles. The experiment covers the recovery truck, Audo Sport Kvattro, city bus, ladder truck, Porsje 917, fire engine and DAM pickup. It stays off by default. Nearby vehicles keep their original geometry; combined background geometry reuses the models’ existing detail levels.
+For local performance testing in Godot, pass `-- --experimental-parked-batching` after the project launch arguments to try batching seven parked vehicles. The experiment covers the recovery truck, rally coupe, city bus, ladder truck, racing sports car, fire engine and pickup truck. It stays off by default. Nearby vehicles keep their original geometry; combined background geometry reuses the models’ existing detail levels.
 
 The source checkout also offers `-- --experimental-tram-seats` to try native instancing of fixed seat geometry in both full-length trams. It stays off by default while wider visual and performance checks continue.
 
@@ -183,7 +183,7 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 
 ![Choosing a vehicle on the main menu](docs/screenshots/vehicle-selection.png)
 
-**Gentle driving** keeps most vehicles at or below 30 km/h. The Porsje GT5RS and Merseda SLS also use the 30 km/h limit during parcel jobs. With it on, you can complete a pickup or delivery by stopping at the marker. Open the phone with **T** to read where to go next.
+**Gentle driving** keeps most vehicles at or below 30 km/h. The track coupe and gullwing coupe also use the 30 km/h limit during parcel jobs. With it on, you can complete a pickup or delivery by stopping at the marker. Open the phone with **T** to read where to go next.
 
 ## Things to try
 
@@ -222,18 +222,18 @@ Wait before a junction if there’s a queue on the other side. When you drive an
 - **Return the ice cream crates.** In **Free exploration**, stop the ice cream van outside the kiosk on Station Avenue to collect two empty crates. Drive west along the same street and park in the bay marked **Ice cream depot**.
 - **Change tyres at the garage.** Select **Fuel and tyre service** on the town map, stop beside the **Tyre service** sign and choose which tyres to fit. Summer tyres slide more and take longer to stop on snow. The game remembers the tyres fitted to each vehicle.
 - **Repaint your car.** On the town map, choose **Sjöstaden Garage** for the automatic door nearest Parkgatan on Verkstadsgatan, or **Paint workshop** for the open booth beside the tyre rack. Follow the yellow lines and select **Choose paint colour** once stopped. Both workshops share the same saved colour for each supported car. Pick **Original paint** to restore its factory finish. The tow bay beside the tyre rack repairs cars delivered in the recovery jobs. After unloading, follow the arrows through the north driveway onto Station Avenue.
-- **Drive the Merseda SLS.** Choose it under **Cars**. The silver coupe shows its gullwing doors raised when parked and closes them when you get in. Press **C** to switch between the driver’s seat and the outside camera.
-- **Drive the Foord Modell T.** Choose it under **Cars** or get in at the depot visitor parking.
-- **Drive the Lamborgini Aventaro.** Choose it under **Cars** or get in at the depot visitor parking.
-- **Drive the Porsje 911 Turbå ’86.** Choose it under **Cars** or get in at the depot visitor parking.
-- **Drive the Willis Jip.** Choose it under **Cars** or get in at the depot visitor parking.
-- **Drive the Bentli Continentale GT.** Choose it under **Cars** or get in at the depot visitor parking.
+- **Drive the gullwing coupe.** Choose it under **Cars**. The silver coupe shows its gullwing doors raised when parked and closes them when you get in. Press **C** to switch between the driver’s seat and the outside camera.
+- **Drive the vintage car.** Choose it under **Cars** or get in at the depot visitor parking.
+- **Drive the supercar.** Choose it under **Cars** or get in at the depot visitor parking.
+- **Drive the classic sports car.** Choose it under **Cars** or get in at the depot visitor parking.
+- **Drive the off-road vehicle.** Choose it under **Cars** or get in at the depot visitor parking.
+- **Drive the grand tourer.** Choose it under **Cars** or get in at the depot visitor parking.
 - **Drive the Adrio Matrex 670 SL.** Choose it under **Leisure vehicles** or get in next to the recovery truck at the depot.
 - **Tow the Airstrim Globetour.** In **Leisure vehicles**, choose **Adrio Matrex with Airstrim Globetour**. The caravan starts coupled to the motorhome in the eastbound lane of Station Avenue. Accept the camping job on the phone and follow the arrows to the pitch beside the aviation museum. Pull forward until both the motorhome and caravan are inside the pitch, then stop with the trailer nearly straight.
 - **Drive the Viarello Huntsman 350 Pro 4×4.** Choose it under **Leisure vehicles** or get on at the depot visitor parking.
 - **Drive the Peterbild 379 with its semitrailer.** Choose it under **Work vehicles** to start in the eastbound lane of Station Avenue, or board it beside the warehouse. Take wider turns so the trailer has room to follow. Accept the freight job on the phone to load two pallets, then deliver medical supplies to the clinic and marine equipment to the marina. The trailer gets lighter after each delivery.
 - **Drive the Passaro from inside.** Press **C** to switch between the driver’s seat and the outside camera. **Continue** restores the saved view.
-- **Drive the Sport Kvattro from inside.** Choose **Audo Sport Kvattro** under **Cars** and press **C** to switch between the left-hand driver’s seat and the outside camera.
+- **Drive the rally coupe from inside.** Choose **Rally coupe** under **Cars** and press **C** to switch between the left-hand driver’s seat and the outside camera.
 - **Deliver parcels in the DAM pickup.** Choose the pickup under **Work vehicles**, open the phone with **T** and select **Take a job**. Pick up two parcels at the square and watch them ride in the bed. Deliver them to the health centre and marina. Open **Delivery receipts** on the phone to read either receipt again.
 - **Make the morning flour run.** Choose the tow truck in **Free exploration** and set the clock to **Day and night**. Stop beside the square between 5 a.m. and noon to load three flour sacks. Stop outside the bakery opposite the fire station to unload them. Your delivery receipt is in the phone.
 - **Bring a cake to a birthday party.** Walk up to the pink box at the bakery door and carry it to the party table in the square. The host opens the lid when you arrive.
@@ -459,7 +459,7 @@ Motorljuden för vägfordon och trafik varierar med fordonstyp, massa, fart, acc
 
 Blåljusen kastar blått ljus på mark, fordon och andra föremål i närheten när det är mörkt. Ljuset följer blinkningen; i lugnt läge lyser det stadigt.
 
-Porsje 917 finns bland bilarna. Den har ett eget kraftigt racingmotorljud och kan nå en inställd maxfart på 320 km/h. Försiktig körning begränsar den till 30 km/h. Motorljudet följer spelets ljudreglage. Tryck C för att växla mellan förarplatsen och kameran utanför bilen.
+The racing sports car has a distinctive engine sound and can reach a configured top speed of 320 km/h. Gentle driving limits it to 30 km/h. Its engine sound follows the game audio settings. Press C to switch between the driver seat and the exterior camera.
 
 Development vehicle: choose **Foord Sandcat** under **Emergency vehicles** to drive the armored police vehicle. Its siren and blue lights start off; use the normal light, siren, camera and enter/leave controls.
 
