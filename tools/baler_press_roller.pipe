@@ -1,0 +1,2 @@
+# Fixed crop press roller ahead of the baler pickup. Bob coordinates are Z-up.
+Roller = cyl(.135,1.66,axis=x,segs=18) | smooth(angle=35) | mat("roller steel",color=(.57,.62,.60),roughness=.54)

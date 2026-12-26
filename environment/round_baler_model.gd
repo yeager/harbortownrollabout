@@ -91,6 +91,12 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# Pickup reel rotates independently beneath the front of the chamber.
 	var pickup: Node3D = yard._pivot(baler, "Pickup reel", Vector3(0,.48,3.88))
 	yard._cylinder(pickup, "Pickup drum", .21, 1.86, Vector3.ZERO, STEEL, Vector3.RIGHT)
+	var press_scene := preload("res://vehicles/baler_press_roller.glb").instantiate()
+	var press_mesh := (press_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	press_scene.free()
+	var press: MeshInstance3D = yard._box(baler, "Crop press roller", Vector3(1.66,.27,.27), Vector3(0,1.05,3.62), STEEL)
+	press.mesh = press_mesh
+	press.material_override = (baler.find_child("Baler axle", false, false) as MeshInstance3D).material_override
 	for i in 10:
 		var angle := TAU * i / 10.0
 		var radial := Vector3(0, cos(angle), sin(angle))
