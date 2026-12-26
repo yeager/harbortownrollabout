@@ -299,6 +299,7 @@ func sample_quay(game: Node, street) -> void:
 			preload("res://environment/deck_planks.gdshader")]:
 		street.sample_shader(shader, distant)
 		street.sample_shader(shader, beam)
+	street.sample_shader(preload("res://environment/patrol_boat_chart.gdshader"), distant)
 	var plate := preload("res://environment/workboat_tread_plate.gdshader")
 	street.sample_shader(plate, distant)
 	street.sample_shader(plate, beam)

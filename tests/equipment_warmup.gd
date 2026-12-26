@@ -236,6 +236,7 @@ func _check() -> void:
 		passed = passed and quay_views.get(file + ".gdshader", 0) == 8
 	for file in ["quay_railing_steel", "tree_grate"]:
 		passed = passed and quay_views.get(file + ".gdshader", 0) == 3
+	passed = passed and quay_views.get("patrol_boat_chart.gdshader", 0) == 1
 	for side in [-1.0, 1.0]:
 		passed = passed and street_variants.has(["vertex", side]) and street_variants.has(["alpha", side])
 		passed = passed and bakery_batches.has(["rail", side])
