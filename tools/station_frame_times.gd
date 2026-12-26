@@ -88,6 +88,7 @@ extends SceneTree
 ## Use --batch-traffic to measure merged motor-vehicle bodywork with separate wheels and occupants.
 ## Add --traffic-lod to generate and enable LODs for the merged meshes.
 ## Use --expect-traffic=NUMBER to match the finish value on the "Traffic positions checksum" line.
+## Use --fixed-traffic-paint to keep ordinary-car colours identical across fresh benchmark profiles.
 ## Use --expect-trajectory=NUMBER to match the "Traffic trajectory checksum" across every sampled position.
 ## Use --vsync to enable vertical sync for the sample. The benchmark defaults to off.
 ## Use --render-times to sample the root viewport CPU and GPU render timers.
@@ -300,6 +301,8 @@ func run() -> void:
 	var scene_started := Time.get_ticks_usec()
 	var game = load("res://main.tscn").instantiate()
 	game.traffic_occupant_random.seed = 74
+	if "--fixed-traffic-paint" in options:
+		game.traffic_colour_offset = 0
 	root.add_child(game)
 	var city_ready := Time.get_ticks_usec()
 	var requested_vehicle := -1
