@@ -1217,7 +1217,18 @@ func pedestrian_may_enter(from: Vector3, to: Vector3) -> bool:
 	return pedestrian_step_clear(from, to, closed_tram_crosswalks())
 
 func pedestrian_step_clear(from: Vector3, to: Vector3, closed: PackedVector3Array) -> bool:
+	# Street crossing zones include both curb boundaries and the full width
+	# accepted by _enters_crosswalk. Ignore height, as that test does.
+	var low_x := minf(from.x, to.x)
+	var high_x := maxf(from.x, to.x)
+	var low_z := minf(from.z, to.z)
+	var high_z := maxf(from.z, to.z)
 	for zebra in street_crosswalks:
+		var zone: AABB = zebra.occupancy_zone
+		var end := zone.end
+		if high_x < zone.position.x - .001 or low_x > end.x + .001 \
+				or high_z < zone.position.z - .001 or low_z > end.z + .001:
+			continue
 		if _enters_crosswalk(from,to,zebra.center,zebra.axis,zebra.curb_distance) and not _street_walk_green(zebra):
 			return false
 	for i in range(0, closed.size(), 2):
