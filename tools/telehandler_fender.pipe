@@ -1,0 +1,3 @@
+# Shared pressed wheel arch for the generic telehandler. Dimensions are local to guard centre.
+def section(lo,hi) = [(-.22,lo+.045),(.22,lo+.045),(.22,hi+.045),(-.22,hi+.045)]
+Fender = loft([(-.675,section(-.46,-.34)),(-.55,section(-.27,-.15)),(-.40,section(-.13,-.01)),(-.20,section(-.05,.07)),(0,section(-.02,.10)),(.20,section(-.05,.07)),(.40,section(-.13,-.01)),(.55,section(-.27,-.15)),(.675,section(-.46,-.34))],segs=4,align=false) | rot(90,0,0) | smooth(angle=45) | mat("fender enamel",color=(.86,.65,.18),roughness=.46)

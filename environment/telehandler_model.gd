@@ -11,6 +11,9 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Telescopic handler"
 	var frame: MeshInstance3D = yard._box(root, "Box-section chassis", Vector3(1.48,.46,4.68), Vector3(0,.70,.05), FRAME)
 	yard._round_lift_panel(frame, .12)
+	var fender_scene := preload("res://vehicles/telehandler_fender.glb").instantiate()
+	var fender_mesh := (fender_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	fender_scene.free()
 	var knuckles: Array[Node3D] = []
 	for side in [-1, 1]:
 		for z in [-1.45, 1.45]:
@@ -19,7 +22,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			_build_wheel(axle, yard, side)
 			yard._cylinder(root, "Axle end", .16, .40, Vector3(side*.74,.58,z), STEEL, Vector3.RIGHT)
 			var guard: MeshInstance3D = yard._box(root, "Wheel guard", Vector3(.44,.12,1.35), Vector3(side*.96,1.20,z), PAINT)
-			yard._round_lift_panel(guard, .055)
+			guard.mesh = fender_mesh
 		yard._box(root, "Chassis side rail", Vector3(.13,.25,3.8), Vector3(side*.72,.87,.10), PAINT)
 	# The engine cover is a single Bob-generated mesh.
 	var hood_source := preload("res://vehicles/telehandler_hood.glb").instantiate()
