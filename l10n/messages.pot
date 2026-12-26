@@ -3923,3 +3923,21 @@ msgstr ""
 
 msgid "E Feed · F Exit"
 msgstr ""
+
+msgid "Snow groomer"
+msgstr ""
+
+msgid "Groom the snow training field."
+msgstr ""
+
+msgid "The snow field is groomed!"
+msgstr ""
+
+msgid "LB Blade · A Tiller"
+msgstr ""
+
+msgid "Q Blade · E Tiller"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr ""

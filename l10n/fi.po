@@ -3990,3 +3990,21 @@ msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Syötä · X Poistu"
 
 msgid "E Feed · F Exit"
 msgstr "E Syötä · F Poistu"
+
+msgid "Snow groomer"
+msgstr "Lumikissa"
+
+msgid "Groom the snow training field."
+msgstr "Tasaa harjoituskentän lumi."
+
+msgid "The snow field is groomed!"
+msgstr "Lumikenttä on tasattu!"
+
+msgid "LB Blade · A Tiller"
+msgstr "LB Terä · A Jyrsin"
+
+msgid "Q Blade · E Tiller"
+msgstr "Q Terä · E Jyrsin"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Terä · A Jyrsin · X Poistu"

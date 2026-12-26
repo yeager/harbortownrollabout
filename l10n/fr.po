@@ -4009,3 +4009,21 @@ msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · A Alimenter · 
 
 msgid "E Feed · F Exit"
 msgstr "E Alimenter · F Quitter"
+
+msgid "Snow groomer"
+msgstr "Dameuse"
+
+msgid "Groom the snow training field."
+msgstr "Prépare la neige du terrain d’entraînement."
+
+msgid "The snow field is groomed!"
+msgstr "Le terrain enneigé est préparé !"
+
+msgid "LB Blade · A Tiller"
+msgstr "LB Lame · A Fraise"
+
+msgid "Q Blade · E Tiller"
+msgstr "Q Lame · E Fraise"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · LB Lame · A Fraise · X Quitter"

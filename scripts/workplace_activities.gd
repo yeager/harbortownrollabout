@@ -15,6 +15,7 @@ const ENTRIES := [
 	{"id":"tree_spade", "name":"Tree spade truck", "thumbnail":"res://vehicles/menu_sites/tree_spade.png", "start":"_start_tree_spade"},
 	{"id":"watering_tanker", "name":"Watering tanker truck", "thumbnail":"res://vehicles/menu_sites/watering_tanker.png", "start":"_start_tanker"},
 	{"id":"wood_chipper", "name":"Mobile wood chipper", "thumbnail":"res://vehicles/menu_sites/wood_chipper.png", "start":"_start_wood_chipper"},
+	{"id":"snow_groomer", "name":"Snow groomer", "thumbnail":"res://vehicles/menu_sites/snow_groomer.png", "start":"_start_snow_groomer"},
 ]
 
 func select_excavator(game) -> void:
@@ -46,6 +47,7 @@ func entry(key: String) -> Dictionary:
 	return {}
 
 func active(game) -> String:
+	if game.snow_groomer_job.driving: return "snow_groomer"
 	if game.wood_chipper_job.driving: return "wood_chipper"
 	if game.tanker_job.driving: return "watering_tanker"
 	if game.tree_spade_job.driving: return "tree_spade"
@@ -119,6 +121,11 @@ func _start_grader(game) -> bool:
 	game.walker.global_position = grader.boarding.global_position
 	return grader.board()
 
+func _start_snow_groomer(game) -> bool:
+	var job = game.snow_groomer_job
+	game.walker.global_position = job.boarding.global_position
+	return job.board()
+
 func _start_wood_chipper(game) -> bool:
 	var job = game.wood_chipper_job
 	game.walker.global_position = job.boarding.global_position
@@ -150,6 +157,7 @@ func _start_handler(game) -> bool:
 	return handler.board()
 
 func leave(game) -> void:
+	if game.snow_groomer_job.driving: game.snow_groomer_job.leave(true)
 	if game.wood_chipper_job.driving: game.wood_chipper_job.leave(true)
 	if game.tanker_job.driving: game.tanker_job.leave(true)
 	if game.tree_spade_job.driving: game.tree_spade_job.leave(true)

@@ -4011,3 +4011,21 @@ msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Zuführen · X Aussteige
 
 msgid "E Feed · F Exit"
 msgstr "E Zuführen · F Aussteigen"
+
+msgid "Snow groomer"
+msgstr "Pistenraupe"
+
+msgid "Groom the snow training field."
+msgstr "Präpariere das Schneetrainingsfeld."
+
+msgid "The snow field is groomed!"
+msgstr "Das Schneefeld ist präpariert!"
+
+msgid "LB Blade · A Tiller"
+msgstr "LB Schild · A Fräse"
+
+msgid "Q Blade · E Tiller"
+msgstr "Q Schild · E Fräse"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Schild · A Fräse · X Aussteigen"

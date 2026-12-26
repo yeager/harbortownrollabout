@@ -4001,3 +4001,21 @@ msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Alimentar · X 
 
 msgid "E Feed · F Exit"
 msgstr "E Alimentar · F Salir"
+
+msgid "Snow groomer"
+msgstr "Máquina pisapistas"
+
+msgid "Groom the snow training field."
+msgstr "Prepara la nieve del campo de prácticas."
+
+msgid "The snow field is groomed!"
+msgstr "¡El campo de nieve está preparado!"
+
+msgid "LB Blade · A Tiller"
+msgstr "LB Pala · A Fresadora"
+
+msgid "Q Blade · E Tiller"
+msgstr "Q Pala · E Fresadora"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Pala · A Fresadora · X Salir"

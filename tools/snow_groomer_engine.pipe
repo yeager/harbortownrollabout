@@ -1,0 +1,2 @@
+# Rounded engine enclosure for a generic tracked snow groomer. Bob uses Z up.
+hood = box(2.04, 2.18, .92) | bevel(vertical, .22, segs=8) | bevel(top_rim, .28, segs=8) | smooth(angle=35) | mat("enamel", color=(.68,.15,.045), roughness=.42)

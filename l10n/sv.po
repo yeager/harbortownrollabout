@@ -3924,3 +3924,21 @@ msgstr "Vänster spak Styr · RT Gas · LT Broms · A Mata · X Stig av"
 
 msgid "E Feed · F Exit"
 msgstr "E Mata · F Stig av"
+
+msgid "Snow groomer"
+msgstr "Pistmaskin"
+
+msgid "Groom the snow training field."
+msgstr "Bearbeta snön på träningsfältet."
+
+msgid "The snow field is groomed!"
+msgstr "Snöfältet är preparerat!"
+
+msgid "LB Blade · A Tiller"
+msgstr "LB Blad · A Fräs"
+
+msgid "Q Blade · E Tiller"
+msgstr "Q Blad · E Fräs"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · A Tiller · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Blad · A Fräs · X Stig av"
