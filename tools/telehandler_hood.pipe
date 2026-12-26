@@ -1,0 +1,3 @@
+# Rounded engine cover for the generic telescopic handler.
+# Bob uses Z up. Dimensions are in metres.
+hood = box(.76, 2.18, .72) | bevel(vertical, .12, segs=6) | bevel(top_rim, .10, segs=5) | smooth(angle=35) | mat("plastic", color=(.88,.55,.12), roughness=.43)
