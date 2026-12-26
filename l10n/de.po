@@ -4092,3 +4092,21 @@ msgstr "Gleisende erreicht. Kehre zum Vorplatz zurück."
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Schienenräder · X Aussteigen"
+
+msgid "Track tamping machine"
+msgstr "Gleisstopfmaschine"
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr "Senke das Stopfaggregat und verdichte jede Schwelle."
+
+msgid "The track is fully tamped!"
+msgstr "Das Gleis ist vollständig gestopft!"
+
+msgid "LB Tamping bank"
+msgstr "LB Stopfaggregat"
+
+msgid "Q Tamping bank"
+msgstr "Q Stopfaggregat"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Stopfaggregat · X Aussteigen"

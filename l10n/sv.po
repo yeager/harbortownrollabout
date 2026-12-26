@@ -4005,3 +4005,21 @@ msgstr "Spårslutet nått. Återvänd till rampen."
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Rälsens styrhjul · X Stig av"
+
+msgid "Track tamping machine"
+msgstr "Spårriktare"
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr "Sänk stoppaggregatet och packa ballasten vid varje sliper."
+
+msgid "The track is fully tamped!"
+msgstr "Hela spåret är stoppat!"
+
+msgid "LB Tamping bank"
+msgstr "LB Stoppaggregat"
+
+msgid "Q Tamping bank"
+msgstr "Q Stoppaggregat"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Stoppaggregat · X Stig av"

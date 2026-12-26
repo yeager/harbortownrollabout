@@ -17,6 +17,7 @@ const ENTRIES := [
 	{"id":"wood_chipper", "name":"Mobile wood chipper", "thumbnail":"res://vehicles/menu_sites/wood_chipper.png", "start":"_start_wood_chipper"},
 	{"id":"snow_groomer", "name":"Snow groomer", "thumbnail":"res://vehicles/menu_sites/snow_groomer.png", "start":"_start_snow_groomer"},
 	{"id":"road_rail", "name":"Road-rail maintenance truck", "thumbnail":"res://vehicles/menu_sites/road_rail.png", "start":"_start_road_rail"},
+	{"id":"track_tamper", "name":"Track tamping machine", "thumbnail":"res://vehicles/menu_sites/track_tamper.png", "start":"_start_track_tamper"},
 	{"id":"amphibious_rescue", "name":"Amphibious rescue vehicle", "thumbnail":"res://vehicles/menu_sites/amphibious_rescue.png", "start":"_start_amphibious_rescue"},
 	{"id":"rescue_hovercraft", "name":"Rescue hovercraft", "thumbnail":"res://vehicles/menu_sites/rescue_hovercraft.png", "start":"_start_rescue_hovercraft"},
 ]
@@ -52,6 +53,7 @@ func entry(key: String) -> Dictionary:
 func active(game) -> String:
 	if game.rescue_hovercraft_job.driving: return "rescue_hovercraft"
 	if game.amphibious_rescue_job.driving: return "amphibious_rescue"
+	if game.track_tamper_job.driving: return "track_tamper"
 	if game.road_rail_job.driving: return "road_rail"
 	if game.snow_groomer_job.driving: return "snow_groomer"
 	if game.wood_chipper_job.driving: return "wood_chipper"
@@ -137,6 +139,11 @@ func _start_amphibious_rescue(game) -> bool:
 	game.walker.global_position = job.boarding.global_position
 	return job.board()
 
+func _start_track_tamper(game) -> bool:
+	var job = game.track_tamper_job
+	game.walker.global_position = job.boarding.global_position
+	return job.board()
+
 func _start_road_rail(game) -> bool:
 	var job = game.road_rail_job
 	game.walker.global_position = job.boarding.global_position
@@ -180,6 +187,7 @@ func _start_handler(game) -> bool:
 func leave(game) -> void:
 	if game.rescue_hovercraft_job.driving: game.rescue_hovercraft_job.leave(true)
 	if game.amphibious_rescue_job.driving: game.amphibious_rescue_job.leave(true)
+	if game.track_tamper_job.driving: game.track_tamper_job.leave(true)
 	if game.road_rail_job.driving: game.road_rail_job.leave(true)
 	if game.snow_groomer_job.driving: game.snow_groomer_job.leave(true)
 	if game.wood_chipper_job.driving: game.wood_chipper_job.leave(true)

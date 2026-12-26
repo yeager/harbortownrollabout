@@ -4071,3 +4071,21 @@ msgstr "Radan pää saavutettu. Palaa lähtöpaikalle."
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Kiskopyörät · X Poistu"
+
+msgid "Track tamping machine"
+msgstr "Raiteentukemiskone"
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr "Laske tuentayksikkö ja tue jokainen ratapölkky."
+
+msgid "The track is fully tamped!"
+msgstr "Koko raide on tuettu!"
+
+msgid "LB Tamping bank"
+msgstr "LB Tuentayksikkö"
+
+msgid "Q Tamping bank"
+msgstr "Q Tuentayksikkö"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Tuentayksikkö · X Poistu"

@@ -1315,6 +1315,8 @@ const SnowGroomerJob := preload("res://environment/snow_groomer_job.gd")
 var snow_groomer_job := SnowGroomerJob.new()
 const RoadRailJob := preload("res://environment/road_rail_job.gd")
 var road_rail_job := RoadRailJob.new()
+const TrackTamperJob := preload("res://environment/track_tamper_job.gd")
+var track_tamper_job := TrackTamperJob.new()
 const AmphibiousRescueJob := preload("res://environment/amphibious_rescue_job.gd")
 var amphibious_rescue_job := AmphibiousRescueJob.new()
 const RescueHovercraftJob := preload("res://environment/rescue_hovercraft_job.gd")
@@ -2389,7 +2391,7 @@ func _process(delta: float) -> void:
 					_require_centered_sticks()
 					_update_route_arrows()
 					_refresh_ui()
-		elif walker.visible or harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or mobile_crane.working or warehouse.forklift_job:
+		elif walker.visible or harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or mobile_crane.working or warehouse.forklift_job:
 			_walk(delta, rail_bodies)
 		elif _dumper_controls() and dumper_vehicle.tipping:
 			_advance_dumper_tip(delta)
@@ -2686,7 +2688,7 @@ func _save_checkpoint() -> void:
 			road_checkpoint["police_boating"] = police_boating
 			if boat_cab_view:
 				road_checkpoint["boat_cab_view"] = true
-		elif walker.visible or harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
+		elif walker.visible or harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
 			road_checkpoint["carried_parcel_leg"] = carried_parcel_leg
 			road_checkpoint["walk_position"] = walker.position
 			road_checkpoint["walk_heading"] = walker.rotation.y
@@ -2709,6 +2711,7 @@ func _save_checkpoint() -> void:
 		road_checkpoint["wood_chipper"] = wood_chipper_job.checkpoint()
 		road_checkpoint["snow_groomer"] = snow_groomer_job.checkpoint()
 		road_checkpoint["road_rail"] = road_rail_job.checkpoint()
+		road_checkpoint["track_tamper"] = track_tamper_job.checkpoint()
 		road_checkpoint["amphibious_rescue"] = amphibious_rescue_job.checkpoint()
 		road_checkpoint["rescue_hovercraft"] = rescue_hovercraft_job.checkpoint()
 		road_checkpoint["watering_tanker"] = tanker_job.checkpoint()
@@ -2886,7 +2889,9 @@ func _input(event: InputEvent) -> void:
 					elif siren_button.is_visible_in_tree() and not siren_button.disabled:
 						siren_button.pressed.emit()
 				JOY_BUTTON_LEFT_SHOULDER:
-					if road_rail_job.driving:
+					if track_tamper_job.driving:
+						track_tamper_job.toggle_tamp()
+					elif road_rail_job.driving:
 						road_rail_job.toggle_rail()
 					elif snow_groomer_job.driving:
 						snow_groomer_job.toggle_blade()
@@ -2990,7 +2995,7 @@ func _jump_on_foot() -> void:
 	walk_jump_left = WALK_JUMP_TIME
 
 func _can_jump_on_foot() -> bool:
-	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return false
+	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job): return false
 	return walker.visible and not boule_seated and not scooter.visible and not ferry_passenger and tram_mode == 0 and not operating_excavator and not boating and walk_jump_left <= 0.0
 
 func _tablet_camera_input(event: InputEvent) -> void:
@@ -3103,6 +3108,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if rescue_hovercraft_job.driving and event.keycode == KEY_E:
 			return
 		if amphibious_rescue_job.driving and event.keycode == KEY_E:
+			return
+		if track_tamper_job.driving and event.keycode == KEY_Q:
 			return
 		if road_rail_job.driving and event.keycode == KEY_Q:
 			return
@@ -3372,7 +3379,7 @@ func _radio_announcement_target_gain() -> float:
 	return radio_announcement_gain_db - (18.0 if phone.speaking() or transit_voice.playing else 0.0)
 
 func _honk() -> void:
-	if road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
+	if road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
 		if _forklift_controls_available() and not horn.playing:
 			horn.stream = load(vehicle_audio.profile("combine").horn)
 			horn.play()
@@ -5971,6 +5978,7 @@ func _inside_road_cab() -> bool:
 func _inside_operator_cab() -> bool:
 	if rescue_hovercraft_job.driving: return rescue_hovercraft_job.cab_view and not idle_camera_active
 	if amphibious_rescue_job.driving: return amphibious_rescue_job.cab_view and not idle_camera_active
+	if track_tamper_job.driving: return track_tamper_job.cab_view and not idle_camera_active
 	if road_rail_job.driving: return road_rail_job.cab_view and not idle_camera_active
 	if snow_groomer_job.driving: return snow_groomer_job.cab_view and not idle_camera_active
 	if wood_chipper_job.driving: return wood_chipper_job.cab_view and not idle_camera_active
@@ -6160,6 +6168,7 @@ func _update_quay_water(delta: float, indoors: bool) -> void:
 func _player_actor() -> Node3D:
 	if rescue_hovercraft_job.driving: return rescue_hovercraft_job.machine
 	if amphibious_rescue_job.driving: return amphibious_rescue_job.machine
+	if track_tamper_job.driving: return track_tamper_job.machine
 	if road_rail_job.driving: return road_rail_job.machine
 	if snow_groomer_job.driving: return snow_groomer_job.machine
 	if wood_chipper_job.driving: return wood_chipper_job.machine
@@ -6277,6 +6286,7 @@ func _build_world() -> void:
 	wood_chipper_job.build(self)
 	snow_groomer_job.build(self)
 	road_rail_job.build(self)
+	track_tamper_job.build(self)
 	amphibious_rescue_job.build(self)
 	rescue_hovercraft_job.build(self)
 	tanker_job.build(self)
@@ -19744,6 +19754,20 @@ func _change_seat() -> void:
 				_update_camera(0, true)
 				_refresh_ui()
 			return
+	if mode == "playing" and not paused and track_tamper_job.is_inside_tree():
+		if track_tamper_job.driving:
+			if track_tamper_job.leave():
+				_sync_machine_listener()
+				_update_camera(0, true)
+				_refresh_ui()
+				_save_checkpoint()
+			return
+		if not boating and tram_mode == 0 and not ferry_passenger and track_tamper_job.can_board():
+			if track_tamper_job.board():
+				_sync_machine_listener()
+				_update_camera(0, true)
+				_refresh_ui()
+			return
 	if mode == "playing" and not paused and road_rail_job.is_inside_tree():
 		if road_rail_job.driving:
 			if road_rail_job.leave():
@@ -20266,6 +20290,8 @@ func _standard_gamepad_control_hint() -> String:
 		return tr("Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit")
 	if amphibious_rescue_job.driving:
 		return tr("Left stick Steer · RT Gas · LT Brake · A Rescue · X Exit")
+	if track_tamper_job.driving:
+		return tr("Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit")
 	if road_rail_job.driving:
 		return tr("Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit")
 	if snow_groomer_job.driving:
@@ -20343,6 +20369,18 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if brake > 0.0: keys.y = brake if gas <= 0.0 else 0.0
 		amphibious_rescue_job.advance(keys if available else Vector2.ZERO, delta)
 		driving_hints.text = amphibious_rescue_job.hint()
+		return
+	if track_tamper_job.driving:
+		var available := _forklift_controls_available() and _keyboard_pedals_available()
+		if available:
+			var gas := _gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT)
+			var brake := _gamepad_trigger(JOY_AXIS_TRIGGER_LEFT)
+			if mouse_gas: gas = 1.0
+			if mouse_brake or brake_pedal_held: brake = 1.0
+			if gas > 0.0: keys.y = -gas
+			if brake > 0.0: keys.y = brake if gas <= 0.0 else 0.0
+		track_tamper_job.advance(keys if available else Vector2.ZERO, delta)
+		driving_hints.text = track_tamper_job.hint()
 		return
 	if road_rail_job.driving:
 		var available := _forklift_controls_available() and _keyboard_pedals_available()
@@ -20635,7 +20673,7 @@ func _controller_button_caption(caption: String, button: String) -> String:
 	return caption.get_slice(" · ", 0) + " · " + button
 
 func _update_entry_button() -> void:
-	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
+	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or (is_instance_valid(warehouse) and warehouse.forklift_job):
 		entry_marker.hide()
 		seat_button.disabled = false
 		seat_button.text = _seat_action_caption("Get out · F")
@@ -20668,6 +20706,11 @@ func _set_entry_action() -> void:
 		entry_marker.hide()
 		seat_button.disabled = false
 		seat_button.text = (tr("Enter %s") % tr("Amphibious rescue vehicle")) + " · F"
+		return
+	if mode == "playing" and not paused and not boating and tram_mode == 0 and not ferry_passenger and track_tamper_job.can_board():
+		entry_marker.hide()
+		seat_button.disabled = false
+		seat_button.text = (tr("Enter %s") % tr("Track tamping machine")) + " · F"
 		return
 	if mode == "playing" and not paused and not boating and tram_mode == 0 and not ferry_passenger and road_rail_job.can_board():
 		entry_marker.hide()
@@ -32038,6 +32081,9 @@ func _toggle_camera_view() -> void:
 	elif amphibious_rescue_job.driving:
 		amphibious_rescue_job.cab_view = not amphibious_rescue_job.cab_view
 		cockpit_look = Vector2.ZERO
+	elif track_tamper_job.driving:
+		track_tamper_job.cab_view = not track_tamper_job.cab_view
+		cockpit_look = Vector2.ZERO
 	elif road_rail_job.driving:
 		road_rail_job.cab_view = not road_rail_job.cab_view
 		cockpit_look = Vector2.ZERO
@@ -32070,7 +32116,7 @@ func _toggle_camera_view() -> void:
 		cockpit_look = Vector2.ZERO
 	elif mobile_crane.working:
 		mobile_crane.cab_view = not mobile_crane.cab_view
-	elif walker.visible and not harvest_landmark.driving and not road_grader_job.driving and not wood_chipper_job.driving and not snow_groomer_job.driving and not road_rail_job.driving and not amphibious_rescue_job.driving and not rescue_hovercraft_job.driving and not tanker_job.driving and not tree_spade_job.driving and not baler_job.driving and not forestry_harvester_job.driving and not telehandler_job.driving:
+	elif walker.visible and not harvest_landmark.driving and not road_grader_job.driving and not wood_chipper_job.driving and not snow_groomer_job.driving and not road_rail_job.driving and not track_tamper_job.driving and not amphibious_rescue_job.driving and not rescue_hovercraft_job.driving and not tanker_job.driving and not tree_spade_job.driving and not baler_job.driving and not forestry_harvester_job.driving and not telehandler_job.driving:
 		return
 	elif harvest_landmark.driving:
 		harvest_landmark.cab_view = not harvest_landmark.cab_view
@@ -32122,6 +32168,8 @@ func _update_idle_camera(delta: float) -> bool:
 		subject = rescue_hovercraft_job.machine
 	elif amphibious_rescue_job.driving:
 		subject = amphibious_rescue_job.machine
+	elif track_tamper_job.driving:
+		subject = track_tamper_job.machine
 	elif road_rail_job.driving:
 		subject = road_rail_job.machine
 	elif snow_groomer_job.driving:
@@ -32254,7 +32302,7 @@ func _update_idle_camera(delta: float) -> bool:
 
 func _prepare_road_camera_height_input() -> void:
 	if not road_camera_height_untouched or mode != "playing" or walker.visible or cockpit_view or boating or ferry_passenger \
-			or tram_mode != 0 or operating_excavator or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working \
+			or tram_mode != 0 or operating_excavator or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working \
 			or warehouse.forklift_job or bucket_jobs.deployed() or hooklift_jobs.working \
 			or is_instance_valid(crash_tow_truck) or evening_parade.playing():
 		return
@@ -32265,7 +32313,7 @@ func _prepare_road_camera_height_input() -> void:
 func _update_camera_height_input(delta: float) -> void:
 	if not _forklift_controls_available() or (is_instance_valid(paint_menu) and paint_menu.visible):
 		return
-	if operating_excavator or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
+	if operating_excavator or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working or warehouse.forklift_job \
 			or bucket_jobs.deployed() or crash_tow_left > 0.0 or tram_mode == 1 or (boating and boat_cab_view):
 		return
 	var raise_camera := Input.is_action_pressed("camera_raise")
@@ -32294,6 +32342,9 @@ func _sync_machine_listener() -> void:
 	elif amphibious_rescue_job.driving:
 		mount = amphibious_rescue_job.machine
 		eye = amphibious_rescue_job.driver_eye()
+	elif track_tamper_job.driving:
+		mount = track_tamper_job.machine
+		eye = track_tamper_job.driver_eye()
 	elif road_rail_job.driving:
 		mount = road_rail_job.machine
 		eye = road_rail_job.driver_eye()
@@ -32333,7 +32384,7 @@ func _sync_machine_listener() -> void:
 	elif is_instance_valid(warehouse) and warehouse.forklift_job:
 		mount = warehouse.loader
 		eye = warehouse.operator_ear
-	elif listener.get_parent() == rescue_hovercraft_job.machine or listener.get_parent() == amphibious_rescue_job.machine or listener.get_parent() == road_rail_job.machine or listener.get_parent() == snow_groomer_job.machine or listener.get_parent() == wood_chipper_job.machine or listener.get_parent() == tanker_job.machine or listener.get_parent() == tree_spade_job.machine or listener.get_parent() == baler_job.machine or listener.get_parent() == forestry_harvester_job.machine or listener.get_parent() == telehandler_job.machine or listener.get_parent() == road_grader_job.machine or listener.get_parent() == hockey_rink.machine or listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret \
+	elif listener.get_parent() == rescue_hovercraft_job.machine or listener.get_parent() == amphibious_rescue_job.machine or listener.get_parent() == track_tamper_job.machine or listener.get_parent() == road_rail_job.machine or listener.get_parent() == snow_groomer_job.machine or listener.get_parent() == wood_chipper_job.machine or listener.get_parent() == tanker_job.machine or listener.get_parent() == tree_spade_job.machine or listener.get_parent() == baler_job.machine or listener.get_parent() == forestry_harvester_job.machine or listener.get_parent() == telehandler_job.machine or listener.get_parent() == road_grader_job.machine or listener.get_parent() == hockey_rink.machine or listener.get_parent() == harvest_landmark.combine or listener.get_parent() == mobile_crane.turret \
 			or (is_instance_valid(warehouse) and listener.get_parent() == warehouse.loader):
 		listener.reparent(walker, false)
 		listener.transform = Transform3D(walker.global_basis.inverse() * walk_basis, Vector3.UP * 1.6)
@@ -32508,6 +32559,19 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		camera.fov = 58
 		if amphibious_rescue_job.cab_view:
 			var eye := amphibious_rescue_job.driver_eye()
+			var direction := Vector3(0, -.14, -1).rotated(Vector3.RIGHT, cockpit_look.y).rotated(Vector3.UP, cockpit_look.x)
+			camera.fov = 76
+			camera.global_position = handler.to_global(eye)
+			camera.look_at(handler.to_global(eye + direction))
+		else:
+			camera.global_position = handler.to_global(Vector3(0, 4.2, 8).rotated(Vector3.UP, orbit_angle))
+			camera.look_at(handler.to_global(Vector3(0, 1.3, -1.0)))
+		return
+	if track_tamper_job.driving:
+		var handler := track_tamper_job.machine
+		camera.fov = 58
+		if track_tamper_job.cab_view:
+			var eye := track_tamper_job.driver_eye()
 			var direction := Vector3(0, -.14, -1).rotated(Vector3.RIGHT, cockpit_look.y).rotated(Vector3.UP, cockpit_look.x)
 			camera.fov = 76
 			camera.global_position = handler.to_global(eye)
@@ -35519,6 +35583,14 @@ func _recover_position() -> void:
 		message = "Back in a safe place." if amphibious_rescue_exited else "No clear spot yet. Try again in a moment."
 		message_timer = 4
 		return
+	if track_tamper_job.driving:
+		var track_tamper_exited := track_tamper_job.leave(true)
+		_sync_machine_listener()
+		_update_camera(0, true)
+		_refresh_ui()
+		message = "Back in a safe place." if track_tamper_exited else "No clear spot yet. Try again in a moment."
+		message_timer = 4
+		return
 	if road_rail_job.driving:
 		var road_rail_exited := road_rail_job.leave(true)
 		_sync_machine_listener()
@@ -36717,6 +36789,7 @@ func _resume_road_checkpoint() -> void:
 	wood_chipper_job.restore(road_checkpoint.get("wood_chipper"))
 	snow_groomer_job.restore(road_checkpoint.get("snow_groomer"))
 	road_rail_job.restore(road_checkpoint.get("road_rail"))
+	track_tamper_job.restore(road_checkpoint.get("track_tamper"))
 	amphibious_rescue_job.restore(road_checkpoint.get("amphibious_rescue"))
 	rescue_hovercraft_job.restore(road_checkpoint.get("rescue_hovercraft"))
 	tanker_job.restore(road_checkpoint.get("watering_tanker"))
@@ -36816,6 +36889,7 @@ func _start_game() -> void:
 	if wood_chipper_job.driving: wood_chipper_job.leave(true)
 	if snow_groomer_job.driving: snow_groomer_job.leave(true)
 	if road_rail_job.driving: road_rail_job.leave(true)
+	if track_tamper_job.driving: track_tamper_job.leave(true)
 	if amphibious_rescue_job.driving: amphibious_rescue_job.leave(true)
 	if rescue_hovercraft_job.driving: rescue_hovercraft_job.leave(true)
 	if tanker_job.driving: tanker_job.leave(true)
@@ -37448,6 +37522,7 @@ func _select_player_profile(alma: bool, separate: bool) -> void:
 		wood_chipper_job.restore(road_checkpoint.get("wood_chipper"), false)
 		snow_groomer_job.restore(road_checkpoint.get("snow_groomer"), false)
 		road_rail_job.restore(road_checkpoint.get("road_rail"), false)
+		track_tamper_job.restore(road_checkpoint.get("track_tamper"), false)
 		amphibious_rescue_job.restore(road_checkpoint.get("amphibious_rescue"), false)
 		rescue_hovercraft_job.restore(road_checkpoint.get("rescue_hovercraft"), false)
 		tanker_job.restore(road_checkpoint.get("watering_tanker"), false)
@@ -39069,6 +39144,8 @@ func _refresh_ui() -> void:
 		mission_label.text = rescue_hovercraft_job.hint()
 	elif amphibious_rescue_job.driving:
 		mission_label.text = amphibious_rescue_job.hint()
+	elif track_tamper_job.driving:
+		mission_label.text = track_tamper_job.hint()
 	elif road_rail_job.driving:
 		mission_label.text = road_rail_job.hint()
 	elif snow_groomer_job.driving:
@@ -39142,7 +39219,7 @@ func _refresh_ui() -> void:
 	for control in [light_button, siren_button, pause_button]:
 		control.focus_mode = Control.FOCUS_NONE if show_overlay else Control.FOCUS_ALL
 	camera_button.visible = tram_mode == 0 and (boating or operating_excavator or vehicle_index in DRIVER_VIEW_VEHICLES) and not walker.visible and not show_overlay
-	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working:
+	if hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or harvest_landmark.driving or mobile_crane.working:
 		camera_button.visible = not show_overlay
 	if tram_mode == 1:
 		camera_button.visible = not show_overlay
@@ -39155,6 +39232,8 @@ func _refresh_ui() -> void:
 		driver_view_active = rescue_hovercraft_job.cab_view
 	elif amphibious_rescue_job.driving:
 		driver_view_active = amphibious_rescue_job.cab_view
+	elif track_tamper_job.driving:
+		driver_view_active = track_tamper_job.cab_view
 	elif road_rail_job.driving:
 		driver_view_active = road_rail_job.cab_view
 	elif snow_groomer_job.driving:
@@ -39242,7 +39321,7 @@ func _refresh_ui() -> void:
 		hints.text += "\n" + tr("Hold left mouse to drive forward or right mouse to reverse.") + "   ·   " + camera_hint
 		for control in [horn_button, light_button, siren_button]:
 			control.hide()
-	elif harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
+	elif harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
 		hints.text = tr("{up} / ↑ Drive   ·   {left} {right} / ← → Steer   ·   {down} / ↓ Brake or reverse   ·   {seat} Get out   ·   {pause} Pause") + "\n" + camera_hint
 		if hockey_rink.driving:
 			for control in [light_button, siren_button, flash_button]:
@@ -39253,6 +39332,10 @@ func _refresh_ui() -> void:
 				control.hide()
 		if amphibious_rescue_job.driving:
 			hints.text += "\n" + amphibious_rescue_job.hint()
+			for control in [light_button, siren_button, flash_button]:
+				control.hide()
+		if track_tamper_job.driving:
+			hints.text += "\n" + track_tamper_job.hint()
 			for control in [light_button, siren_button, flash_button]:
 				control.hide()
 		if road_rail_job.driving:
@@ -39306,7 +39389,7 @@ func _refresh_ui() -> void:
 	hints.text = _gamepad_control_hint() if _shows_controller_hints() else _with_recovery_hint(hints.text)
 	var show_key_grid: bool = hints.visible and not _shows_controller_hints() and opening_driving_hint_seconds > 0.0 \
 		and tram_mode == 0 and not walker.visible and not boating and not operating_excavator \
-		and not harvest_landmark.driving and not hockey_rink.driving and not road_grader_job.driving and not wood_chipper_job.driving and not snow_groomer_job.driving and not road_rail_job.driving and not amphibious_rescue_job.driving and not rescue_hovercraft_job.driving and not tanker_job.driving and not tree_spade_job.driving and not baler_job.driving and not forestry_harvester_job.driving and not telehandler_job.driving and not ferry_passenger
+		and not harvest_landmark.driving and not hockey_rink.driving and not road_grader_job.driving and not wood_chipper_job.driving and not snow_groomer_job.driving and not road_rail_job.driving and not track_tamper_job.driving and not amphibious_rescue_job.driving and not rescue_hovercraft_job.driving and not tanker_job.driving and not tree_spade_job.driving and not baler_job.driving and not forestry_harvester_job.driving and not telehandler_job.driving and not ferry_passenger
 	keyboard_hint_grid.visible = show_key_grid
 	if show_key_grid:
 		hints.hide()
@@ -39739,7 +39822,7 @@ func _refresh_speedometer() -> void:
 		vovlo_speed_needle.rotation.z = 4.482 * fraction
 	var driving_forklift := is_instance_valid(warehouse) and warehouse.forklift_job
 	speedometer_face.visible = mode == "playing" and not paused and not ferry_passenger and (
-		driving_forklift or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or hockey_rink.driving or harvest_landmark.driving or scooter.visible or tram_mode == 2 or (tram_mode == 0 and (boating or operating_excavator or not walker.visible)))
+		driving_forklift or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving or hockey_rink.driving or harvest_landmark.driving or scooter.visible or tram_mode == 2 or (tram_mode == 0 and (boating or operating_excavator or not walker.visible)))
 	if not speedometer_face.visible:
 		return
 	if tablet_controls:
@@ -39757,7 +39840,7 @@ func _refresh_speedometer() -> void:
 		speedometer_kmh = kmh
 		speedometer.text = tr("%d km/h") % kmh
 	var scale_limit := 30.0
-	if operating_excavator or driving_forklift or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
+	if operating_excavator or driving_forklift or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
 		scale_limit = 10.0
 	elif boating:
 		scale_limit = 40.0

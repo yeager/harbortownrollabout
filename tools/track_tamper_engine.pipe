@@ -1,0 +1,2 @@
+# Rounded engine enclosure for a generic track tamper. Bob uses Z up.
+hood = box(1.95, 2.20, 1.22) | bevel(vertical,.19,segs=7) | bevel(top_rim,.22,segs=7) | smooth(angle=35) | mat("enamel",color=(.76,.49,.055),roughness=.43)

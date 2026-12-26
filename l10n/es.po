@@ -4082,3 +4082,21 @@ msgstr "Fin de vía. Vuelve a la rampa."
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Ruedas ferroviarias · X Salir"
+
+msgid "Track tamping machine"
+msgstr "Bateadora de vías"
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr "Baja el grupo de bateo y compacta cada traviesa."
+
+msgid "The track is fully tamped!"
+msgstr "¡La vía está completamente bateada!"
+
+msgid "LB Tamping bank"
+msgstr "LB Grupo de bateo"
+
+msgid "Q Tamping bank"
+msgstr "Q Grupo de bateo"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Grupo de bateo · X Salir"

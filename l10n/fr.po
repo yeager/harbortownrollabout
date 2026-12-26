@@ -4090,3 +4090,21 @@ msgstr "Bout de voie atteint. Retourne à la rampe."
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · LB Roues ferroviaires · X Quitter"
+
+msgid "Track tamping machine"
+msgstr "Bourreuse de voie"
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr "Abaisse le bloc de bourrage et compacte chaque traverse."
+
+msgid "The track is fully tamped!"
+msgstr "La voie est entièrement bourrée !"
+
+msgid "LB Tamping bank"
+msgstr "LB Bloc de bourrage"
+
+msgid "Q Tamping bank"
+msgstr "Q Bloc de bourrage"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr "Manche gauche Diriger · RT Accélérer · LT Freiner · LB Bloc de bourrage · X Quitter"

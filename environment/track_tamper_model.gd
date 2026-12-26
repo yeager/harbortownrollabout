@@ -1,0 +1,163 @@
+extends RefCounted
+## Compact generic track tamper. Forward is local -Z.
+## Tamping unit translates along Y; each tine squeezes around local X.
+
+const YELLOW := Color("#d6aa32")
+const DARK := Color("#394345")
+const STEEL := Color("#849193")
+const RUBBER := Color("#292d2d")
+const GLASS := Color(.30,.48,.52,.35)
+
+func build(root: Node3D, yard: Node3D) -> Dictionary:
+	root.name = "Track tamping machine"
+	var machine: Node3D = yard._pivot(root,"Rail chassis",Vector3.ZERO)
+	# Side girders leave the central tamping unit open to the ballast.
+	for side in [-1,1]:
+		yard._box(machine,"Longitudinal frame",Vector3(.24,.38,8.35),Vector3(side*1.05,1.10,0),YELLOW)
+		yard._box(machine,"Frame stripe",Vector3(.025,.11,7.88),Vector3(side*1.18,1.17,0),DARK)
+	for z in [-3.88,-1.34,1.34,3.88]:
+		yard._box(machine,"Frame cross member",Vector3(2.18,.24,.25),Vector3(0,1.08,z),DARK)
+	for z in [-4.18,4.18]:
+		yard._box(machine,"Buffer beam",Vector3(2.36,.34,.18),Vector3(0,1.06,z),YELLOW)
+		for side in [-1,1]:
+			yard._cylinder(machine,"Buffer",.17,.23,Vector3(side*.72,1.05,z+signf(z)*.13),DARK,Vector3.BACK)
+		yard._box(machine,"Coupling",Vector3(.25,.20,.35),Vector3(0,1.01,z+signf(z)*.20),STEEL)
+	var wheels: Array[Node3D] = []
+	for z in [-3.25,3.25]:
+		yard._cylinder(machine,"Axle",.11,1.72,Vector3(0,.43,z),DARK,Vector3.RIGHT)
+		for side in [-1,1]:
+			var wheel: Node3D = yard._pivot(machine,"Flanged wheel",Vector3(side*.7175,.43,z))
+			wheel.set_meta("radius",.43)
+			yard._cylinder(wheel,"Steel tread",.43,.17,Vector3.ZERO,STEEL,Vector3.RIGHT)
+			yard._cylinder(wheel,"Wheel flange",.48,.04,Vector3(-side*.087,0,0),DARK,Vector3.RIGHT)
+			yard._cylinder(wheel,"Axle hub",.18,.21,Vector3.ZERO,YELLOW,Vector3.RIGHT)
+			_batch_fixed(wheel)
+			wheels.append(wheel)
+	# Front work cab with a Bob-generated rounded lower shell.
+	var source := preload("res://vehicles/track_tamper_cab.glb").instantiate()
+	var original := source.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var cab := MeshInstance3D.new()
+	cab.name = "Rounded cab shell"
+	cab.mesh = original.mesh
+	cab.position = Vector3(0,1.58,-3.11)
+	cab.material_override = yard.city._material(YELLOW,.43)
+	machine.add_child(cab)
+	source.free()
+	var roof: MeshInstance3D = yard._box(machine,"Cab roof",Vector3(2.52,.17,1.98),Vector3(0,3.23,-3.11),YELLOW)
+	yard._round_lift_panel(roof,.075)
+	var glass: StandardMaterial3D = yard.city._material(GLASS,.16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for side in [-1,1]:
+		for z in [-3.97,-2.25]:
+			yard._shaft(machine,"Cab pillar",Vector3(side*1.13,1.87,z),Vector3(side*1.16,3.15,z),.052,DARK)
+		var pane: MeshInstance3D = yard._box(machine,"Door glazing",Vector3(.018,1.21,1.62),Vector3(side*1.15,2.52,-3.11),GLASS)
+		pane.material_override = glass
+		yard._box(machine,"Door handle",Vector3(.07,.06,.22),Vector3(side*1.20,2.01,-2.47),STEEL)
+		yard._box(machine,"Cab step",Vector3(.40,.08,.71),Vector3(side*1.23,1.18,-3.04),STEEL)
+		yard._shaft(machine,"Grab rail",Vector3(side*1.24,1.92,-2.31),Vector3(side*1.24,2.78,-2.31),.029,STEEL)
+	for z in [-3.98,-2.24]:
+		var pane: MeshInstance3D = yard._box(machine,"Windscreen",Vector3(2.23,1.22,.018),Vector3(0,2.52,z),GLASS)
+		pane.material_override = glass
+	yard._shaft(machine,"Wiper arm",Vector3(-.43,1.93,-4.00),Vector3(.08,2.53,-4.00),.018,DARK)
+	yard._shaft(machine,"Wiper blade",Vector3(-.23,2.53,-4.02),Vector3(.39,2.53,-4.02),.023,RUBBER)
+	for x in [-.82,.82]:
+		yard._box(machine,"Headlight housing",Vector3(.30,.19,.12),Vector3(x,1.65,-4.05),DARK)
+		yard._box(machine,"Headlight lens",Vector3(.24,.14,.026),Vector3(x,1.65,-4.12),Color("#e9e3c5"))
+	yard._box(machine,"Seat cushion",Vector3(.53,.14,.54),Vector3(-.42,1.99,-2.92),RUBBER)
+	yard._box(machine,"Seat back",Vector3(.53,.52,.13),Vector3(-.42,2.25,-2.65),RUBBER)
+	var seat := Marker3D.new()
+	seat.position = Vector3(-.42,2.06,-2.92)
+	machine.add_child(seat)
+	var boarding := Marker3D.new()
+	boarding.position = Vector3(-1.64,0,-3.04)
+	machine.add_child(boarding)
+	yard._box(machine,"Control console",Vector3(.85,.23,.27),Vector3(-.42,2.07,-3.75),DARK)
+	var steering: Node3D = yard._pivot(machine,"Control wheel",Vector3(-.42,2.30,-3.58))
+	steering.rotation.x = .85
+	var rim := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = .14
+	torus.outer_radius = .18
+	rim.mesh = torus
+	rim.rotation.x = PI/2
+	rim.material_override = yard.city._material(RUBBER)
+	steering.add_child(rim)
+	for i in 3:
+		var a := TAU*i/3
+		yard._shaft(steering,"Wheel spoke",Vector3.ZERO,Vector3(cos(a)*.15,sin(a)*.15,0),.018,DARK)
+	var grip_left := Marker3D.new()
+	var grip_right := Marker3D.new()
+	grip_left.position = Vector3(-.16,0,0)
+	grip_right.position = Vector3(.16,0,0)
+	steering.add_child(grip_left)
+	steering.add_child(grip_right)
+	# Power pack and service platform at the rear.
+	var engine_scene := preload("res://vehicles/track_tamper_engine.glb").instantiate()
+	var engine_src := engine_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	var engine := MeshInstance3D.new()
+	engine.name = "Rounded engine enclosure"
+	engine.mesh = engine_src.mesh
+	engine.position = Vector3(0,1.98,2.63)
+	engine.material_override = yard.city._material(YELLOW,.43)
+	machine.add_child(engine)
+	engine_scene.free()
+	for side in [-1,1]:
+		for i in 7:
+			yard._box(machine,"Engine vent",Vector3(.026,.064,.75),Vector3(side*.98,1.60+i*.115,2.66),DARK)
+		yard._shaft(machine,"Service handrail",Vector3(side*1.14,1.30,1.55),Vector3(side*1.14,2.22,1.55),.035,STEEL)
+		yard._shaft(machine,"Service handrail",Vector3(side*1.14,2.22,1.55),Vector3(side*1.14,2.22,3.85),.035,STEEL)
+		yard._shaft(machine,"Service handrail",Vector3(side*1.14,2.22,3.85),Vector3(side*1.14,1.30,3.85),.035,STEEL)
+	yard._cylinder(machine,"Exhaust",.075,.85,Vector3(.72,2.66,3.20),DARK,Vector3.UP)
+	yard._cylinder(machine,"Beacon base",.12,.07,Vector3(.88,3.34,-2.36),DARK,Vector3.UP)
+	yard._cylinder(machine,"Beacon",.09,.17,Vector3(.88,3.45,-2.36),Color("#e99522"),Vector3.UP)
+	# Vertical slide guides and independently lowering tamping bank.
+	for side in [-1,1]:
+		for z in [-.82,.82]:
+			yard._shaft(machine,"Tamp guide",Vector3(side*.94,1.13,z),Vector3(side*.94,1.84,z),.075,DARK)
+	var tamp_unit: Node3D = yard._pivot(machine,"Tamping unit slide",Vector3(0,1.12,0))
+	yard._box(tamp_unit,"Tamping bank",Vector3(2.15,.28,1.40),Vector3(0,.27,0),YELLOW)
+	for x in [-.7175,.7175]:
+		yard._cylinder(tamp_unit,"Vibration drive",.17,.45,Vector3(x,.26,0),DARK,Vector3.RIGHT)
+		for z in [-.66,.66]:
+			yard._shaft(tamp_unit,"Lift cylinder",Vector3(x,.37,z),Vector3(x,.70,z),.065,STEEL)
+	var tines: Array[Node3D] = []
+	for rail_x in [-.7175,.7175]:
+		for side_x in [-1,1]:
+			for side_z in [-1,1]:
+				var tine: Node3D = yard._pivot(tamp_unit,"Tamping tine",Vector3(rail_x+side_x*.18,.12,side_z*.36))
+				tine.set_meta("squeeze_sign",side_z)
+				yard._cylinder(tine,"Tine hinge",.09,.17,Vector3.ZERO,STEEL,Vector3.RIGHT)
+				yard._beam(tine,"Tine shank",Vector3.ZERO,Vector3(0,-.80,0),.075,.09,DARK)
+				yard._box(tine,"Ballast paddle",Vector3(.14,.20,.10),Vector3(0,-.88,0),STEEL)
+				_batch_fixed(tine)
+				tines.append(tine)
+	for part in [machine,tamp_unit,steering]:
+		_batch_fixed(part)
+	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,
+		"wheels":wheels,"tamp_unit":tamp_unit,"tines":tines,"grip_left":grip_left,"grip_right":grip_right}
+
+func _batch_fixed(parent: Node3D) -> void:
+	# Batch fixed opaque surfaces while preserving moving children and glazing.
+	var groups := {}
+	for child in parent.get_children():
+		if not child is MeshInstance3D or child.get_child_count() != 0: continue
+		var part := child as MeshInstance3D
+		var finish := part.material_override as StandardMaterial3D
+		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+		if not groups.has(finish): groups[finish] = []
+		groups[finish].append(part)
+	for finish in groups:
+		var parts: Array = groups[finish]
+		if parts.size() < 2: continue
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: MeshInstance3D in parts:
+			for i in part.mesh.get_surface_count():
+				surface.append_from(part.mesh, i, part.transform)
+		var batch := MeshInstance3D.new()
+		batch.name = "Fixed finish batch"
+		batch.mesh = surface.commit()
+		batch.material_override = finish
+		parent.add_child(batch)
+		for part: MeshInstance3D in parts: part.free()

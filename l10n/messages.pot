@@ -4004,3 +4004,21 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Rail wheels · X Exit"
 msgstr ""
+
+msgid "Track tamping machine"
+msgstr ""
+
+msgid "Lower the tamping bank and compact every sleeper."
+msgstr ""
+
+msgid "The track is fully tamped!"
+msgstr ""
+
+msgid "LB Tamping bank"
+msgstr ""
+
+msgid "Q Tamping bank"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Tamping bank · X Exit"
+msgstr ""

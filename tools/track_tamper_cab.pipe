@@ -1,0 +1,2 @@
+# Rounded cab base for a generic track tamping machine. Bob uses Z up.
+cab = box(2.42, 1.82, .64) | bevel(vertical,.13,segs=7) | bevel(top_rim,.10,segs=6) | bevel(bottom_rim,.08,segs=6) | smooth(angle=35) | mat("cab enamel",color=(.76,.49,.055),roughness=.43)
