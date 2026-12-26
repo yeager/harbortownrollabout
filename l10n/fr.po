@@ -3964,3 +3964,18 @@ msgstr "Manche gauche Direction · RT Accélérer · LT Freiner · LB Ramassage 
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Ramassage · E Éjecter"
+
+msgid "Tree spade truck"
+msgstr "Camion transplanteur d’arbres"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Déplacez les arbres vers les emplacements marqués."
+
+msgid "All trees planted!"
+msgstr "Tous les arbres sont plantés !"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Manche gauche Direction · RT Accélérer · LT Freiner · A Creuser ou planter · X Sortir"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Creuser ou planter · F Sortir"

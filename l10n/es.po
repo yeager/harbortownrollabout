@@ -3956,3 +3956,18 @@ msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Recogedor · A
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Recogedor · E Expulsar"
+
+msgid "Tree spade truck"
+msgstr "Camión trasplantador de árboles"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Lleva los árboles a los lugares de plantación marcados."
+
+msgid "All trees planted!"
+msgstr "¡Todos los árboles plantados!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · A Excavar o plantar · X Salir"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Excavar o plantar · F Salir"

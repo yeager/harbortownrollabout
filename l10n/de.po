@@ -3966,3 +3966,18 @@ msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Aufnahme · A Auswerfen
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Aufnahme · E Auswerfen"
+
+msgid "Tree spade truck"
+msgstr "Baumverpflanz-Lkw"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Bringe die Bäume zu den markierten Pflanzstellen."
+
+msgid "All trees planted!"
+msgstr "Alle Bäume sind gepflanzt!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · A Graben oder pflanzen · X Aussteigen"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Graben oder pflanzen · F Aussteigen"

@@ -3879,3 +3879,18 @@ msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Pickup · A Mata ut · X 
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Pickup · E Mata ut"
+
+msgid "Tree spade truck"
+msgstr "Trädtransporter med spade"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Flytta träden till de markerade planteringsplatserna."
+
+msgid "All trees planted!"
+msgstr "Alla träd är planterade!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · A Gräv eller plantera · X Gå ur"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Gräv eller plantera · F Gå ur"

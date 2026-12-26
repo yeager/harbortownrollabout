@@ -1,0 +1,2 @@
+# Rounded cab roof for the generic tree-spade truck. Bob uses Z up.
+roof = box(2.28, 1.72, .24) | bevel(vertical, .15, segs=6) | bevel(top_rim, .10, segs=5) | smooth(angle=35) | mat("cab enamel", color=(.68,.74,.72), roughness=.42)

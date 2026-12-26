@@ -3945,3 +3945,18 @@ msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Noukin · A Poista · X 
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Noukin · E Poista"
+
+msgid "Tree spade truck"
+msgstr "Puidensiirtoauto"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Siirrä puut merkittyihin istutuspaikkoihin."
+
+msgid "All trees planted!"
+msgstr "Kaikki puut on istutettu!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · A Kaiva tai istuta · X Poistu"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Kaiva tai istuta · F Poistu"

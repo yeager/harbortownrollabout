@@ -3949,3 +3949,18 @@ msgstr "Venstre spak Styr · RT Gass · LT Brems · LB Opptak · A Slipp ut · X
 
 msgid "Q Pickup · E Eject"
 msgstr "Q Opptak · E Slipp ut"
+
+msgid "Tree spade truck"
+msgstr "Tretransportør med spade"
+
+msgid "Move the trees to the marked planting sites."
+msgstr "Flytt trærne til de merkede planteplassene."
+
+msgid "All trees planted!"
+msgstr "Alle trærne er plantet!"
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr "Venstre spak Styr · RT Gass · LT Brems · A Grav eller plant · X Gå ut"
+
+msgid "E Dig or plant · F Exit"
+msgstr "E Grav eller plant · F Gå ut"

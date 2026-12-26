@@ -2,6 +2,7 @@ extends Node3D
 ## Collect hay windrows and eject round bales at a dedicated farm plot.
 
 const Model := preload("res://environment/round_baler_model.gd")
+const Windrows := preload("res://environment/hay_windrows.gd")
 const SITE := Vector3(-620, .12, 38)
 const HOME := Vector3(0, 0, 9)
 const HULL := AABB(Vector3(-1.35, 0, -3.1), Vector3(2.7, 3.5, 9.0))
@@ -20,7 +21,7 @@ var knuckles: Array[Node3D] = []
 var wheels: Array[Node3D] = []
 var pickup: Node3D
 var gate: Node3D
-var windrows: Array[MeshInstance3D] = []
+var windrows := Windrows.new()
 var bales: Array[Node3D] = []
 var collected := PackedByteArray()
 var driving := false
@@ -49,22 +50,9 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	city.ground_finishes.append(ground.material_override)
 	collected.resize(ROW_X.size() * SEGMENTS)
 	var yard: Node3D = city.work_vehicle_yard
-	var hay_mesh := SphereMesh.new()
-	hay_mesh.radius = .5
-	hay_mesh.height = 1.0
-	hay_mesh.radial_segments = 8
-	hay_mesh.rings = 4
-	var hay_finish: Material = city._material(Color("#b39a51"), .96)
-	for row in ROW_X.size():
-		for segment in SEGMENTS:
-			var patch := MeshInstance3D.new()
-			patch.mesh = hay_mesh
-			patch.material_override = hay_finish
-			patch.position = Vector3(ROW_X[row], .11, -9.0 + segment)
-			patch.scale = Vector3(.72, .29, 1.08)
-			patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(patch)
-			windrows.append(patch)
+	windrows.name = "Hay windrows"
+	windrows.build(ROW_X, SEGMENTS, city._material(Color("#b39a51"), .96))
+	add_child(windrows)
 	for index in 3:
 		var bale := Node3D.new()
 		add_child(bale)
@@ -205,7 +193,7 @@ func _collect() -> void:
 		var index := row * SEGMENTS + segment
 		if collected[index] == 0:
 			collected[index] = 1
-			windrows[index].hide()
+			windrows.set_collected(index, true)
 			changed = true
 	if changed:
 		var count := 0
@@ -260,7 +248,7 @@ func reset() -> void:
 	if driving and not leave(true): return
 	machine.transform = Transform3D(Basis.IDENTITY, HOME)
 	collected.fill(0)
-	for patch in windrows: patch.show()
+	windrows.reset()
 	for bale in bales: bale.hide()
 	made = 0
 	ejected = 0
@@ -295,7 +283,7 @@ func restore(saved: Variant, resume_driver := true) -> bool:
 	reset()
 	machine.transform = pose
 	collected = saved.collected.duplicate()
-	for index in windrows.size(): windrows[index].visible = collected[index] == 0
+	for index in collected.size(): windrows.set_collected(index, collected[index] != 0)
 	made = mini(3, count / 16)
 	ejected = saved.ejected
 	completed = ejected == 3

@@ -3878,3 +3878,18 @@ msgstr ""
 
 msgid "Q Pickup · E Eject"
 msgstr ""
+
+msgid "Tree spade truck"
+msgstr ""
+
+msgid "Move the trees to the marked planting sites."
+msgstr ""
+
+msgid "All trees planted!"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · A Dig or plant · X Exit"
+msgstr ""
+
+msgid "E Dig or plant · F Exit"
+msgstr ""
