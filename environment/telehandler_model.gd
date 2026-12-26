@@ -76,14 +76,19 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var extension: Node3D = yard._pivot(boom, "Telescopic section", Vector3(0,-.42,-2.86))
 	yard._beam(extension, "Inner boom", Vector3.ZERO, Vector3(0,-.21,-1.40), .32,.33, FRAME)
 	var forks: Node3D = yard._pivot(extension, "Fork carriage pivot", Vector3(0,-.21,-1.40))
+	var rams: Array[Dictionary] = []
 	yard._box(forks, "Carriage top rail", Vector3(1.65,.13,.15), Vector3(0,.23,0), FRAME)
 	yard._box(forks, "Carriage bottom rail", Vector3(1.65,.13,.15), Vector3(0,-.39,0), FRAME)
 	for side in [-1, 1]:
 		yard._box(forks, "Carriage upright", Vector3(.12,.79,.14), Vector3(side*.72,-.06,0), STEEL)
-		yard._box(forks, "Fork heel", Vector3(.15,.66,.13), Vector3(side*.48,-.10,-.10), STEEL)
-		yard._box(forks, "Fork tine", Vector3(.15,.09,1.16), Vector3(side*.48,-.40,-.63), STEEL)
-		yard._shaft(root, "Lift cylinder", Vector3(side*.25,.89,.53), Vector3(side*.25,1.17,-.55), .095, FRAME)
-		yard._shaft(root, "Lift piston", Vector3(side*.25,1.17,-.55), Vector3(side*.25,1.34,-1.00), .055, STEEL)
+		yard._box(forks, "Fork heel", Vector3(.13,.66,.13), Vector3(side*.29,-.10,-.10), STEEL)
+		yard._box(forks, "Fork tine", Vector3(.13,.09,1.16), Vector3(side*.29,-.40,-.63), STEEL)
+		var barrel: Node3D = yard._pivot(root, "Lift cylinder", Vector3.ZERO)
+		var piston: Node3D = yard._pivot(root, "Lift piston", Vector3.ZERO)
+		yard._cylinder(barrel, "Cylinder barrel", .095, 1.0, Vector3(0,0,-.5), FRAME, Vector3.BACK)
+		yard._cylinder(piston, "Piston rod", .055, 1.0, Vector3(0,0,-.5), STEEL, Vector3.BACK)
+		rams.append({"barrel":barrel, "piston":piston, "base":Vector3(side*.25,.89,.53),
+			"pin":Vector3(side*.25,-.19,-2.20)})
 		yard._cylinder(boom, "Boom pivot boss", .16, .08, Vector3(side*.27,0,0), PAINT, Vector3.RIGHT)
 		yard._box(cab, "Entry step", Vector3(.27,.055,.61), Vector3(side*.55,.67,.15), FRAME)
 		for tread in 4:
@@ -94,9 +99,24 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	_batch_fixed(cab)
 	_batch_fixed(boom)
 	_batch_fixed(forks)
-	return {"boom":boom, "extension":extension, "forks":forks, "steering_knuckles":knuckles,
+	pose_rams(boom, rams)
+	return {"boom":boom, "extension":extension, "forks":forks, "steering_knuckles":knuckles, "rams":rams,
 		"steering_wheel":wheel, "seat":cab.get_node("Seat cushion"),
 		"boarding":yard._pivot(root, "Boarding point", Vector3(-1.65,.2,-.12))}
+
+static func pose_rams(boom: Node3D, rams: Array) -> void:
+	for ram: Dictionary in rams:
+		var base: Vector3 = ram.base
+		var local_pin: Vector3 = ram.pin
+		var pin: Vector3 = boom.transform * local_pin
+		var joint := base.lerp(pin, .66)
+		_place_ram_segment(ram.barrel, base, joint)
+		_place_ram_segment(ram.piston, joint, pin)
+
+static func _place_ram_segment(segment: Node3D, start: Vector3, end: Vector3) -> void:
+	var span := end - start
+	var basis := Basis.looking_at(span.normalized(), Vector3.UP)
+	segment.transform = Transform3D(basis.scaled_local(Vector3(1, 1, span.length())), start)
 
 func _build_wheel(axle: Node3D, yard: Node3D, side: int) -> void:
 	var wheel: Node3D = yard._pivot(axle, "Wheel", Vector3.ZERO)

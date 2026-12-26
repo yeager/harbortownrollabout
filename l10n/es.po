@@ -3911,3 +3911,18 @@ msgstr "Hoja levantada · Q"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr "Stick izquierdo girar · RT acelerar · LT frenar · LB hoja · X salir"
+
+msgid "Telescopic handler"
+msgstr "Manipulador telescópico"
+
+msgid "Move the pallet to the marked bay."
+msgstr "Mueve el palé a la zona marcada."
+
+msgid "Pallet delivered!"
+msgstr "¡Palé entregado!"
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr "Q Elevar · R Extender · E Recoger o soltar"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr "Palanca izquierda Girar · RT Acelerar · LT Frenar · LB Elevar · Cruceta derecha Extender · A Cargar · X Salir"

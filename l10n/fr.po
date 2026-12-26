@@ -3919,3 +3919,18 @@ msgstr "Lame relevée · Q"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr "Stick gauche diriger · RT accélérer · LT freiner · LB lame · X sortir"
+
+msgid "Telescopic handler"
+msgstr "Chariot télescopique"
+
+msgid "Move the pallet to the marked bay."
+msgstr "Déplace la palette vers la zone marquée."
+
+msgid "Pallet delivered!"
+msgstr "Palette livrée !"
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr "Q Lever · R Étendre · E Prendre ou déposer"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr "Stick gauche Direction · RT Accélérer · LT Freiner · LB Lever · Croix droite Étendre · A Charger · X Sortir"

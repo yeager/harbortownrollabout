@@ -3921,3 +3921,18 @@ msgstr "Schild angehoben · Q"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr "Linker Stick lenken · RT Gas · LT Bremse · LB Schild · X Aussteigen"
+
+msgid "Telescopic handler"
+msgstr "Teleskoplader"
+
+msgid "Move the pallet to the marked bay."
+msgstr "Bring die Palette zur markierten Fläche."
+
+msgid "Pallet delivered!"
+msgstr "Palette geliefert!"
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr "Q Heben · R Ausfahren · E Aufnehmen oder absetzen"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr "Linker Stick Lenken · RT Gas · LT Bremse · LB Heben · Steuerkreuz rechts Ausfahren · A Laden · X Aussteigen"

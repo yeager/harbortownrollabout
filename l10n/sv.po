@@ -3834,3 +3834,18 @@ msgstr "Bladet höjt · Q"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr "Vänster spak styr · RT gas · LT broms · LB blad · X kliv ur"
+
+msgid "Telescopic handler"
+msgstr "Teleskoplastare"
+
+msgid "Move the pallet to the marked bay."
+msgstr "Flytta pallen till den markerade platsen."
+
+msgid "Pallet delivered!"
+msgstr "Pallen är levererad!"
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr "Q Lyft · R Förläng · E Hämta eller släpp"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr "Vänster spak Styr · RT Gas · LT Broms · LB Lyft · Höger styrkors Förläng · A Last · X Gå ur"

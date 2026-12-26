@@ -3900,3 +3900,18 @@ msgstr "Terä nostettu · Q"
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr "Vasen sauva ohjaa · RT kaasu · LT jarru · LB terä · X poistu"
+
+msgid "Telescopic handler"
+msgstr "Kurottaja"
+
+msgid "Move the pallet to the marked bay."
+msgstr "Siirrä lava merkitylle paikalle."
+
+msgid "Pallet delivered!"
+msgstr "Lava toimitettu!"
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr "Q Nosta · R Jatka · E Poimi tai laske"
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr "Vasen sauva Ohjaa · RT Kaasu · LT Jarru · LB Nosta · Suunta oikealle Jatka · A Kuorma · X Poistu"

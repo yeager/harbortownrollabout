@@ -9,6 +9,7 @@ func state(game, key: String) -> Vector3:
 		"mobile_crane": return Vector3(game.mobile_crane.swing,game.mobile_crane.hook_height,0)
 		"warehouse_forklift": return Vector3(0,0,game.warehouse.loader.position.z)
 		"road_grader": return game.road_grader_job.machine.position
+		"telescopic_handler": return game.telehandler_job.machine.position
 	return Vector3.ZERO
 
 func probe() -> void:

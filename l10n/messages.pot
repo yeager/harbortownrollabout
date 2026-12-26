@@ -3833,3 +3833,18 @@ msgstr ""
 
 msgid "Left stick Steer · RT Gas · LT Brake · LB Blade · X Exit"
 msgstr ""
+
+msgid "Telescopic handler"
+msgstr ""
+
+msgid "Move the pallet to the marked bay."
+msgstr ""
+
+msgid "Pallet delivered!"
+msgstr ""
+
+msgid "Q Lift · R Extend · E Pick up or drop"
+msgstr ""
+
+msgid "Left stick Steer · RT Gas · LT Brake · LB Lift · D-pad right Extend · A Load · X Exit"
+msgstr ""
