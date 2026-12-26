@@ -199,6 +199,41 @@ def sealed_beam(model, side, chrome):
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def headlamp_adjusters(model, chrome):
+    """Share the eight retaining screws and their dark slots across two meshes."""
+    screw_vertices, screw_faces = [], []
+    slot_vertices, slot_faces = [], []
+    for side in (-1, 1):
+        for dx in (-.140, .140):
+            for dz in (-.100, .100):
+                x, z = side * .743 + dx, 1.040 + dz
+                first = len(screw_vertices)
+                for y, radius in ((-2.593, .0065), (-2.600, .006)):
+                    screw_vertices.extend((x + radius * cos(tau * i / 12), y,
+                                           z + radius * sin(tau * i / 12)) for i in range(12))
+                screw_faces.append(tuple(first + i for i in reversed(range(12))))
+                for i in range(12):
+                    j = (i + 1) % 12
+                    screw_faces.append((first + i, first + j, first + 12 + j, first + 12 + i))
+                screw_faces.append(tuple(first + 12 + i for i in range(12)))
+                first = len(slot_vertices)
+                slot_vertices.extend(((x - .0045, -2.601, z - .001),
+                                      (x + .0045, -2.601, z - .001),
+                                      (x + .0045, -2.601, z + .001),
+                                      (x - .0045, -2.601, z + .001)))
+                slot_faces.append((first, first + 1, first + 2, first + 3))
+    for name, vertices, faces, finish in (
+            ("Headlamp retaining screw heads", screw_vertices, screw_faces, chrome),
+            ("Headlamp screw slots", slot_vertices, slot_faces, v.BLACK)):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices, [], faces)
+        mesh.update()
+        part = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(part)
+        part.parent = model.root
+        mesh.materials.append(finish)
+
+
 def recessed_grille(model, shell, chrome):
     """Open slatted insert with a duct, recessed core and bolted top tabs."""
     from build_doctor_suv import cut
@@ -376,6 +411,7 @@ def build():
         seat = m.box("Cab seat back",(side*.48,-.88,1.49),(.47,.13,.54),v.DARK)
         seat.rotation_euler.x = -.14
         m.box("Cab headrest",(side*.48,-.84,1.79),(.28,.11,.15),v.DARK)
+    headlamp_adjusters(m, chrome)
     wind = [(-.964,-1.98,1.354),(.964,-1.98,1.354),(.900,-1.25,2.043),(-.900,-1.25,2.043)]
     panel(m,"Windscreen",wind,(0,.014,0),glass)
     for a,b in zip(wind,wind[1:]+wind[:1]):
