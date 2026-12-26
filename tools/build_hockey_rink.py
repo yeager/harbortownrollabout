@@ -1,7 +1,7 @@
 """Outdoor rink with hinged gates and removable goals. Rebuild in Blender."""
 import sys
 from pathlib import Path
-from math import cos, sin, pi, tau
+from math import atan2, cos, sin, sqrt, pi, tau
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
@@ -106,6 +106,24 @@ for i in range(42):
 for z in [2.50,5.50]:
     boards.box((34.96,-.001,z),(9.40,.009,.088),blue)
 boards.box((39.64,-.002,4),(.091,.008,2.98),blue)
+# Carry the center and zone lines up both long dasher faces. The 2 mm
+# surface paint stays inside the existing board clearance and draw batch.
+for side in (-1, 1):
+    for x, colour in ((-7.5,blue),(0,red),(7.5,blue)):
+        z = side*(15+CLEARANCE-.005)
+        for low, high in ((0,.197),(.197,1.035)):
+            boards.box((x,(low+high)*.5,z),(.30,high-low,.002),colour)
+# The 5 cm goal lines meet the curved corners. Lay the paint against the
+# inset faceted face rather than adding a second material or draw surface.
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        cx, cz = sx*21.5, sz*6.5
+        theta = atan2(sz*sqrt(8.5**2-4.5**2),sx*4.5)
+        half = .05/(2*8.5)
+        path = [(cx+8.5*cos(t),cz+8.5*sin(t),cos(t),sin(t))
+                for t in (theta-half,theta,theta+half)]
+        for low, high in ((0,.197),(.197,1.035)):
+            band(boards,path,low,high,CLEARANCE-.005,CLEARANCE-.003,red)
 boards.build("Dasher boards",root,paint)
 shields.build("Clear shields",root,glass)
 
