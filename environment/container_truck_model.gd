@@ -285,7 +285,7 @@ func _fit_lift_glazing(cab: Node3D, body_color := WHITE) -> void:
 	roof.position.z -= .05
 	var headliner := _box(cab,"Cab fabric headliner",Vector3(2.18,.048,1.72),Vector3(0,1.381,.033),FRAME)
 	_round_lift_panel(headliner,.020)
-	headliner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
+	headliner.material_override = city._material(Color("#9fa4a2"), .96, false, "weave")
 	var cowl := _box(cab,"Cab windshield cowl",Vector3(2.14,.074,.208),Vector3(0,.595,-.935),FRAME)
 	_round_lift_panel(cowl,.033)
 	for side in [-1,1]:
@@ -615,7 +615,7 @@ func _fit_container_cab_shell(parent: Node3D, cab: Node3D, tint: Color) -> void:
 	var liner := _box(cab, "Rear cab fabric trim", Vector3(2.13, 1.14, .046),
 		Vector3(0, .686, .841), FRAME)
 	_round_lift_panel(liner, .020)
-	liner.material_override = city._material(Color("#686c6c"), .94, false, "weave")
+	liner.material_override = city._material(Color("#9fa4a2"), .96, false, "weave")
 	_fit_container_visor(cab)
 	for side in [-1, 1]:
 		var suffix := " %s" % side
