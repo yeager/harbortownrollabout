@@ -31,3 +31,17 @@ The existing solid quay wall at X=86.75–87.25, rail at X=87.45–87.55 and cop
 The active Lotten landing has a 6.32 m ship ramp end and 7.08 m jetty end, while Lisen's half-length is 9.49 m. At the current boat position and either landing, the full-size hull would overlap the existing end jetty by **about 2.5 m** longitudinally and intrude across its shore-side width. The landings, bridge and water clearance need a new spatial design. `scripts/ferry_walk.gd::restore` limits saved local positions to ±3 m across and ±7.1 m along, smaller than Lisen's usable full-size deck; vessel-specific bounds and legacy save handling are required.
 
 The active game has one ferry actor and schedule. Real Axel/Alma walking at both ends, moving-gate sweep holds, deck and gangway collision in the city, boat/traffic yield, save/resume, startup/draw/memory/frame cost and graphics on each native platform must pass before Lisen can join the game. The vessel's silhouette and interior also remain below the requested 99/100 likeness goal.
+
+### Eastern-quay city integration pilot, 26 December 2026
+
+A later **scratch-only copy** of tracked `HEAD` opened the east quay wall, rail and coping at Z=36–39, added a separate guarded platform and a ferry-attached rising ramp, and placed the full-size Lisen at (80.5, −0.97, 25). It did not edit the active source or Lotten route. The copied game reused production ferry collision/motion methods with Lisen-specific gate pivots and saved-local bounds. The private source, logs and test driver are at `/home/yeager/.cache/ht-lisen-east-integration-20261226/RESULT.md`.
+
+Normal on-foot input walks from the promenade across the ramp to five supported lower-deck targets with the actual Axel and Alma meshes. Closed fore gates block boarding; open gates clear it. The existing seat button in the copied game displays “Board Lisen” / “Step ashore” and its pressed signal performs the transition. A second process restored `lisen_walk_v1` through the game's `road_checkpoint` save path. A fore gate held open while an avatar occupied the transfer zone, then closed when clear. The aft gate independently blocks and clears, but this berth has no aft landing. One driven motorboat approach stopped short of the platform; comprehensive roaming-boat behavior remains untested. Pinned Godot NG headless and AMD OpenGL Compatibility runs used fresh absolute XDG paths and logged no script errors.
+
+![Open gate at eastern quay](../verification/lisen-east-gate-open-20261226.png)
+
+![Closed gate at eastern quay](../verification/lisen-east-gate-closed-20261226.png)
+
+![Night platform inspection](../verification/lisen-east-night-20261226.png)
+
+The fixed-view visible Lisen costs 28 additional draw calls and 22,424 submitted primitives relative to the copied city with it hidden. One-shot load and collision-build observations were 2.337 and 12.479 ms, with no matched startup baseline. The 30-second quiet-host CCD preflight rejected at second 2 (0.29 unrelated cores above the 0.25-core limit), so exploratory frame times are invalid for FPS claims. The upper deck remains inaccessible: the delivered model has illustrative treads but no continuous walkable companionway/floor. A second dock, full schedule and traffic integration, platform safety review, quiet matched FPS/startup checks and native-platform verification still block active integration. No second ferry or release was published.
