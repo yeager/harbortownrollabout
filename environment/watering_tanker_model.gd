@@ -25,7 +25,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	# Cab-over cab with a glazed passenger compartment.
 	yard._box(truck, "Cab floor", Vector3(2.14,.20,1.66), Vector3(0,1.18,-2.56), PAINT)
 	yard._box(truck, "Front apron", Vector3(2.17,.72,.24), Vector3(0,1.58,-3.34), PAINT)
-	yard._box(truck, "Front bumper", Vector3(2.27,.23,.22), Vector3(0,.96,-3.48), FRAME)
+	var bumper_scene := preload("res://vehicles/road_rail_bumper.glb").instantiate()
+	var bumper_mesh := (bumper_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	bumper_scene.free()
+	var front_bumper: MeshInstance3D = yard._box(truck, "Front bumper", Vector3(2.27,.23,.22), Vector3(0,.96,-3.48), FRAME)
+	front_bumper.mesh = bumper_mesh
 	yard._box(truck, "Radiator grille", Vector3(1.23,.43,.045), Vector3(0,1.58,-3.48), FRAME)
 	for i in 4:
 		yard._box(truck, "Grille slat", Vector3(1.14,.026,.055), Vector3(0,1.42+i*.10,-3.51), STEEL)

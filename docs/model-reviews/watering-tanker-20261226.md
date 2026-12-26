@@ -17,3 +17,9 @@ The truck faces local -Z. The model returns the truck, boarding and seat markers
 ## Verification
 
 The pinned Godot NG headless probe instantiated the actual imported roof and checked the pivots and runtime bounds. The tank's generated side normals point outward. Gameplay and in-game visual acceptance are tracked by the workplace integration.
+
+## Shared formed front bumper, 26 December 2026
+
+The [CLW sprinkler truck reference](https://clwgroup.co/clw/sprinkler-truck-water-bowser/) informed the compact cab-over front. The previous rectangular bumper shared the road–rail truck's exact 2.27 × 0.23 × 0.22 m bounds. The tanker now reuses the already verified Bob 1.3.1 `vehicles/road_rail_bumper.glb` mesh at the same transform and FRAME finish. Its 236 triangles replace a 12-triangle box; the truck's hull, steering, spray equipment and boarding positions are unchanged. No new asset or material was added for this tanker.
+
+Pinned Godot NG import, `tests/watering_tanker_job.gd` and `tests/workplace_selection.gd` passed with fresh XDG paths. Paired actual-city AMD OpenGL front and three-quarter views in day and night show softer bumper edges while preserving the headlights, grille and wheel clearance. [Control day](../verification/watering-tanker-bumper-control-day-20261226.png), [candidate day](../verification/watering-tanker-bumper-candidate-day-20261226.png), [control night](../verification/watering-tanker-bumper-control-night-20261226.png), and [candidate night](../verification/watering-tanker-bumper-candidate-night-20261226.png) used fixed cameras. Draw calls matched at 124 front day, 229 three-quarter day, 107 front night and 196 three-quarter night. The extra 224 mesh triangles appeared as +672 submitted primitives by day and +448 by night across renderer passes. These checks do not establish whole-game FPS or Windows/macOS graphics.
