@@ -26,3 +26,22 @@ That joining route has already faced relevant negative gates. The [clinic import
 An immutable-geometry UV bake could be investigated for **visual quality** with model-only and current-city day/night architectural checks, without a draw or FPS claim. A new performance candidate needs a reproducible geometry/normal baseline, no-op image stability, matched gameplay and graphics, and guarded fully warm A/B/B/A timing before promotion. Linux draw counters do not establish Windows performance.
 
 **Result:** the clinic is a persistent draw owner in these views, but this audit establishes no safe FPS improvement, PBR upgrade or product change.
+
+## Recessed clinic occlusion experiment
+
+Following the rejected facade grouping, keep the original geometry and test occlusion behind the seven clinics. Run with building occlusion enabled and `-- --clinic-occluders`. The experiment stays off by default. Run `godot-4.8 --headless --script res://tests/building_occlusion.gd` with and without the same option in fresh profiles.
+
+The imported wall is concave. A full box would cross the recessed entrance. The candidate stops at local Z 3.29, 18 cm behind the vestibule back at 3.47. The headless check requires each shell to be visible and opaque. It checks every triangle against a box inflated by 5 cm and verifies a single ray exit. All seven passed. The shared camera guard bypasses viewport occlusion near or inside a blocker.
+
+Linux Godot NG 26443087b, Compatibility, Mesa llvmpipe, Xvfb 960 × 600, far plane 130 m. With simulation held, four fixed views matched byte for byte. Draws fell from 3,799 to 3,076 at the central clinic, 7,313 to 4,843 at the western repeat, 2,613 to 1,202 at the entrance and 6,612 to 6,053 along the street.
+
+A moving camera followed X = −507 + 1.3 × frame, Y = 5.98, Z = 2, looking along (10, −5, 0). The first 34-frame blocks showed small discrepancies. The pinned engine cycles nine jitter offsets in modules/raycast/raycast_occlusion_cull.cpp. Repeated ABBA with 12 settling frames and 24 captured frames per block to align the cycle. Both controls and both enabled passes reproduced their own PNGs exactly.
+
+| Lighting | Control draws | Enabled draws | Frames with differences | Total changed pixels |
+| --- | ---: | ---: | ---: | ---: |
+| Day | 142016 | 124232 | 15/24 | 21 |
+| Night | 115065 | 97281 | 11/24 | 17 |
+
+Isolating the western repeats at X −490 and −448 changed six and fourteen daytime frames respectively. This rules out a simple jitter-phase mismatch. Investigate the distant feature around pixel (540, 60) in the first frame before considering default use. No gameplay FPS or hardware claim.
+
+Graphics settings passed with the option enabled. The separate ambulance shadow isolation tool reported an image mismatch at phase 0.18, offset (3, 2, 7), with the clinic experiment disabled. The same failure occurred when the experiment was registered and the camera guard was explicitly disabled for isolation. Both runs reported 1,029 versus 1,002 draws. No ambulance shadow settings or test tolerances changed.

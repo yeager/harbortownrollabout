@@ -14177,13 +14177,17 @@ func _add_stockholm_occluders() -> int:
 		instance.position = bounds.get_center()
 		home.add_child(instance)
 		count += 1
+	_refresh_core_guard()
+	return count
+
+func _refresh_core_guard() -> void:
 	if not is_instance_valid(solid_core_camera_guard):
 		solid_core_camera_guard = preload("res://scripts/solid_core_camera_guard.gd").new()
 		solid_core_camera_guard.name = "Solid core camera guard"
 		add_child(solid_core_camera_guard)
 	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
+	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
-	return count
 
 func _add_building_occluders() -> int:
 	var count := 0
@@ -14215,8 +14219,22 @@ func _add_building_occluders() -> int:
 		occluder.position = bounds.get_center()
 		mesh.add_child(occluder)
 		count += 1
+	if "--clinic-occluders" in OS.get_cmdline_user_args():
+		# The front vestibule reaches local Z 3.47. Stay behind it and inside the bevels.
+		for clinic: MeshInstance3D in find_children("Clinic facade", "MeshInstance3D", true, false):
+			var shape := BoxOccluder3D.new()
+			shape.size = Vector3(13.14, 8.54, 9.46)
+			var core := preload("res://scripts/solid_core_occluder.gd").new()
+			core.name = "Clinic occluder"
+			core.occluder = shape
+			core.position.z = -1.44
+			core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
+			clinic.add_child(core)
+			count += 1
 	if "--stockholm-occluders" in OS.get_cmdline_user_args():
 		count += _add_stockholm_occluders()
+	elif "--clinic-occluders" in OS.get_cmdline_user_args():
+		_refresh_core_guard()
 	return count
 
 

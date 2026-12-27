@@ -17,7 +17,31 @@ func verify() -> void:
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
 	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
 	assert(game.station_sign_cores.size() == signs)
-	assert(count == 30 + signs and instances.size() == count)
+	assert(instances.size() == 30 + signs)
+	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
+	var clinic_count := 7 if "--clinic-occluders" in OS.get_cmdline_user_args() else 0
+	assert(clinics.size() == clinic_count and count == instances.size() + clinics.size())
+	for item: OccluderInstance3D in clinics:
+		var facade := item.get_parent() as MeshInstance3D
+		assert(item in game.solid_core_camera_guard.cores)
+		assert(item.core_bounds.get_center().is_equal_approx(item.position))
+		assert(facade.is_visible_in_tree() and facade.mesh.get_surface_count() == 1)
+		assert(facade.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var size := (item.occluder as BoxOccluder3D).size
+		var bounds := AABB(item.position - size * .5, size).grow(.05)
+		assert(facade.get_aabb().encloses(bounds))
+		var faces := facade.mesh.get_faces()
+		var crossings := 0
+		# The recessed doorway makes this shell concave. Test every triangle
+		# against the inflated box and require a single exit from its centre.
+		for i in range(0, faces.size(), 3):
+			var a := faces[i]
+			var b := faces[i + 1]
+			var c := faces[i + 2]
+			assert(not bounds.intersects(AABB(a, Vector3.ZERO).expand(b).expand(c)))
+			if Geometry3D.ray_intersects_triangle(item.position, Vector3(.13, .07, -1), a, b, c) != null:
+				crossings += 1
+		assert(crossings == 1)
 	for sign_mesh: MeshInstance3D in game.station_sign_cores:
 		var shape := sign_mesh.get_node("Building occluder").occluder as BoxOccluder3D
 		assert(shape.size.is_equal_approx(Vector3(5.15, .83, .07)))
@@ -37,7 +61,7 @@ func verify() -> void:
 			for corner in 8:
 				var at := item.position + shape.size * Vector3(1 if corner & 1 else -1, 1 if corner & 2 else -1, 1 if corner & 4 else -1) * .5
 				assert(normal.dot(at - faces[face]) <= .0001, "Occluder protrudes through the visible shell: %s" % core.name)
-	print("Building occlusion: ", count, " occluders fit inside the actual convex mesh faces")
+	print("Building occlusion: ", count, " occluders fit inside their visible shells")
 	var homes := 0
 	for home in game.get_children():
 		if home.get_script() == preload("res://environment/stockholm_apartment.gd"):
@@ -45,6 +69,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes)
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
+	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size())
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:
