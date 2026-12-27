@@ -31,4 +31,17 @@ godot-4.8 --rendering-method gl_compatibility --resolution 960x600 --windowed --
 
 The test holds canal animation constant, samples ten cart views six simulated seconds apart, then the entrance and overview. Each view produces PNGs named VIEW-PHASE in XDG_DATA_HOME. Compare phase 0 against 1 for the candidate. Phase 2 must match phase 0 byte for byte after restoring the caster. VIEW log rows give view, phase, draw calls and primitives.
 
-All 12 restorations passed on AMD Linux. The first 11 views matched the candidate exactly. In the overview 67 pixels differed by more than ten levels in any channel, maximum 21. Draw counts matched. Cart views saved 17,048 to 25,572 primitives. The entrance saved 25,572 and the overview 8,524. These are geometry counts. The earlier timing pilot lacks a guarded reverse series and predates the steering change. Repeat both orders on a quiet host before accepting any FPS claim. The active asset remains unchanged.
+All 12 restorations passed on AMD Linux. The first 11 views matched the candidate exactly. In the overview 67 pixels differed by more than ten levels in any channel, maximum 21. Draw counts matched. Cart views saved 17,048 to 25,572 primitives. The entrance saved 25,572 and the overview 8,524. These are geometry counts. The earlier timing pilot lacks a guarded reverse series and predates the steering change. That pilot was excluded from the full-game comparison below.
+
+## Full-game shadow comparison at 7f651a4f
+
+Repeat the [full-game rendering replay](sickla-menu-overdraw.md) with the menu hidden throughout. Swap only the Block silhouettes mesh between A (original) and B (coarser shadow arcs) before each pass. The 30-second preflight and 40-second live guard passed in both orders. All passes retained 480 focused frames, camera position hash 2984047541 and 58 endpoint draws. Endpoint primitives fell from 247,986 to 230,938. All eight endpoint PNGs matched byte for byte.
+
+| Order | FPS by pass | Elapsed inside live guard | FPS change | Local directory under ~/.cache/ht-udde |
+| --- | --- | --- | --- | --- |
+| A B B A | 81.60, 82.43, 83.02, 82.85 | 25.06 s | +0.61% | drive.5lpa |
+| B A A B | 89.74, 89.52, 89.00, 89.64 | 23.12 s | +0.49% | drive.HekQ |
+
+Across 1,920 frames per mode, pooled throughput rose from 85.59 to 86.07 FPS (+0.55%). Median frame time fell from 11.179 to 11.114 ms, p95 from 14.189 to 14.124 ms and p99 from 18.012 to 17.318 ms. Per-series p99 changed from 19.03 to 18.95 ms and from 15.65 to 16.66 ms respectively. The small mean gain appeared in both orders, with mixed tail behaviour. This Linux rendering replay excludes driving logic and does not establish a Windows or main-city gain.
+
+The revised generator reproduced the candidate byte for byte and reduced the GLB by 170,480 bytes. Road and walking collision files matched the originals. After importing the lighter asset, the twelve-view check with the old scene as the alternate reproduced the same pixel differences. Both full-game menu round trips, cart, walking, bridge and localization checks passed.

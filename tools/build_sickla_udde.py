@@ -21,8 +21,8 @@ crown = trimesh.creation.icosphere(subdivisions=1)
 stone, zinc, glass, ivory = "696661", "384653", "456079", "f7efe0"
 
 
-def add(mesh, colour, origin=(0, 0, 0), scale=(1, 1, 1), axes=np.eye(3)):
-    chunks.append(((mesh.vertices * scale) @ axes + origin, mesh.faces, colour))
+def add(mesh, colour, origin=(0, 0, 0), scale=(1, 1, 1), axes=np.eye(3), *, target=chunks):
+    target.append(((mesh.vertices * scale) @ axes + origin, mesh.faces, colour))
 
 
 def flush(name, rough=.78, metal=0):
@@ -45,15 +45,15 @@ def flush(name, rough=.78, metal=0):
     chunks.clear()
 
 
-def slab(shape, bottom, top, colour):
+def slab(shape, bottom, top, colour, *, target=chunks):
     if shape.is_empty:
         return
     if shape.geom_type != "Polygon":
         for p in getattr(shape, "geoms", []):
-            slab(p, bottom, top, colour)
+            slab(p, bottom, top, colour, target=target)
     elif shape.area > .002:
         mesh = trimesh.creation.extrude_polygon(shape, top-bottom, engine="earcut")
-        add(mesh, colour, (0, 0, bottom))
+        add(mesh, colour, (0, 0, bottom), target=target)
 
 
 def wall(a, b):
@@ -146,6 +146,10 @@ def block(b):
     else:
         slab(shape, 0, height-.28, paint)
         slab(shape.buffer(.16, join_style="mitre"), height-.28, height, zinc)
+        # Only the shadow caster uses coarse arcs on the roof lip and plinth.
+        shells.extend(chunks)
+        slab(shape.buffer(-.45, quad_segs=4), height, height+.06, "737979", target=shells)
+        slab(shape.buffer(.04, quad_segs=2), -.12, .84, stone, target=shells)
         slab(shape.buffer(-.45), height, height+.06, "737979")
     slab(shape.buffer(.04), -.12, .84, stone)
     if custom:
@@ -155,8 +159,6 @@ def block(b):
                 front(sign*(2.5+i*1.18), .055, .42, .022, .025, .84, zinc)
         front(0, .04, 16, 21.6, .28, .15, zinc)
     floors = b["levels"] or round(height/3.65)
-    if not custom:
-        shells.extend(chunks)
     for ring in [shape.exterior, *shape.interiors]:
         for a, end in zip(ring.coords, list(ring.coords)[1:]):
             length = np.linalg.norm(np.subtract(a, end))
