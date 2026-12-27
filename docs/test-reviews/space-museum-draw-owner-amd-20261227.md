@@ -16,3 +16,16 @@ A read-only Blender 5.3.1 import inventory of the current GLB counted 908 mesh o
 ## Isolated whole-wall grouping trial
 
 A scratch Blender 5.3.1 import joined the 109 identical-material opaque `Hangar walls` objects into one mesh without changing their aggregate 29,939 vertices or 20,148 triangles. The pinned engine imported the candidate. At the same four held views, control → candidate draws were 1,852 → 1,684 (front day), 1,516 → 1,367 (interior day), 1,167 → 1,060 (front night) and 777 → 700 (interior night). Primitives **rose** 337,872 → 346,756, 189,998 → 238,608, 246,888 → 250,132 and 93,908 → 147,576 respectively. Whole-wall bounds reduced culling, especially indoors. Pixel differences above 12 RGB occurred at 416, 36, 252 and 35 pixels in the four paired original/candidate PNGs. Candidate hide/restore itself remained stable. This broad grouping is rejected because visual parity failed and the reduced draws came with much more submitted geometry indoors; net frame-time impact was not measured under host load. The candidate GLB and scripts remain only under `~/.cache/ht-space-draw-7069/`; tracked GLB and runtime code were not changed.
+
+## Isolated 10 m-cell wall grouping trial
+
+A narrower scratch Blender candidate joined 30 small opaque `Hangar walls` pieces in eight local spatial cells of about 10 m, reducing mesh count by 22. Large pieces and translucent glazing stayed separate. Pinned Godot NG imported the GLB and rendered the same held front/interior day/night views:
+
+| View | Control → candidate draws | Control → candidate primitives | Pixels with RGB delta >12 |
+| --- | ---: | ---: | ---: |
+| Front day | 1,852 → 1,820 | 337,872 → 339,648 | 71 |
+| Interior day | 1,516 → 1,492 | 189,998 → 190,672 | 19 |
+| Front night | 1,167 → 1,146 | 246,888 → 247,746 | 55 |
+| Interior night | 777 → 763 | 93,908 → 94,420 | 22 |
+
+Primitives rose in all four views, and nonzero image drift persisted (maximum channel deltas 144, 112, 74 and 119). Even this spatially limited join failed the culling and strict image-parity gates, so it remains rejected. No FPS timing was run under host load, and the tracked model and runtime were unchanged. Scratch candidate, Blender script and captures are under `~/.cache/ht-space-draw-7069/`.
