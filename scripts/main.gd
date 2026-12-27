@@ -35064,7 +35064,8 @@ func _sync_menu_city() -> void:
 	if $GameSettings.visible:
 		var tab: int = $GameSettings/SettingsTabs.current_tab
 		preview = tab < 0 or SETTINGS_TABS[tab] in ["Graphics", "World"]
-	var use_still: bool = mode == "menu" and ui.visible and overlay.visible and not preview
+	var paused_settings: bool = mode == "playing" and paused and $GameSettings.visible
+	var use_still: bool = (mode == "menu" or paused_settings) and ui.visible and overlay.visible and not preview
 	if menu_city.visible == use_still:
 		return
 	if use_still:
