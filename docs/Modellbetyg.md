@@ -51,7 +51,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Family estate | 75 | 65 | 65 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 30](model-reviews/civic-fleet.md) |
 | Tipper truck | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | 50 | [Road ID 31](model-reviews/civic-fleet.md) |
 | Bulldozer | 65 | 70 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 32](model-reviews/civic-fleet.md) |
-| Gullwing coupe | 60 | 60 | 65 | 45 | 55 | 70 | **45/100** | 55 | [Road ID 33](model-reviews/civic-fleet.md) |
+| Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 55 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 34](model-reviews/civic-fleet.md) |
 | Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
@@ -139,7 +139,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 31 | Family estate | Road ID 30 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 32 | Tipper truck | Road ID 31 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 33 | Bulldozer | Road ID 32 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 34 | Gullwing coupe | Road ID 33 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 36 | Concrete mixer | Road ID 35 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 37 | Ladder truck | Road ID 36 | Not scored | — |

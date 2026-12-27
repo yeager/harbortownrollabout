@@ -16,3 +16,11 @@ The [first sheet](../verification/civic-fleet-0.jpg) and [second sheet](../verif
 ## Asphalt paver signals
 
 [Corrected right signal in the city](../verification/paver-indicators.jpg). The previous generic front indicators missed the angled wings. The new front flashes use the imported amber hopper marker meshes. The rear signals sit on the screed face, leaving the red end reflectors intact. The pinned Linux paving test checked each direction, laid 25 metres, completed the roller passes and restored the finished road, reward and receipt.
+
+## Gullwing roof
+
+Road ID 33 rose provisionally from 45 to 55/100 against the two side photographs above. The [paired views](../verification/gullwing-roof.jpg) show the original on the left and revision on the right under identical directional light. The hinged panels now follow the central crown at ten stations. Sharper normals at the return edges remove dark wedges from the roof and the side view. The [daylight drive](../verification/gullwing-city.jpg) shows a more neutral silver with stronger reflections. The lower door recess, angular pillars and plain rear fascia still limit likeness.
+
+Blender 5.3.1 reimport counted 188 meshes in both versions, with 173 carrying UV maps versus 158 previously. Triangle count increased from 43,246 to 43,906. The game QA profile still reports 44 errors including zero-area body UVs. The two rear glass and pillar overlap reports cleared. Both exports contain 48 faces below 1e-12 square metres. These checks do not establish a frame rate change.
+
+The pinned Linux gallery test passed all 77 road vehicles and three special launches, including parked and driving hinge angles, steering and wheel rotation for this coupe.

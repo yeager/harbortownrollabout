@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 v.clear_scene()
 root = bpy.data.objects.new("Merseda SLS", None)
 bpy.context.collection.objects.link(root)
-silver = v.material("Liquid silver enamel", (.34, .39, .45), .44, .31)
+silver = v.material("Liquid silver enamel", (.36, .385, .42), .61, .235)
 chrome = v.material("Polished aluminum", (.74, .78, .81), .65, .22)
 glass = v.material("Smoked coupe glazing", (.048, .092, .115), .19, .15)
 next(node for node in glass.node_tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Alpha"].default_value = .42
@@ -30,7 +30,7 @@ def box(name, pos, size, mat, bevel=.012, parent=root):
 def panel(name, outline, thickness, finish, parent=root):
     offset = Vector(thickness)
     outer = [Vector(point) for point in outline]
-    return v.profile_loft(name, [outer, [p + offset for p in outer]], finish, parent)
+    return v.profile_loft(name, [outer, [p + offset for p in outer]], finish, parent, unwrap=True)
 
 
 body = v.mesh_from_rings("Sculpted aluminum body", [
@@ -123,15 +123,25 @@ for center_x in (.298,.442):
 
 for name, points in [
     ("Raked windscreen", [(-.748,-.382,.892),(.748,-.382,.892),(.552,.168,1.213),(-.552,.168,1.213)]),
-    ("Curved backlight", [(.662,1.436,.929),(-.662,1.436,.929),(-.517,.922,1.231),(.517,.922,1.231)]),
+    ("Curved backlight", [(.649,1.436,.929),(-.649,1.436,.929),(-.506,.922,1.231),(.506,.922,1.231)]),
 ]:
     panel(name, points, (0,0,-.009), glass)
     v.pipe(name+" frame", points+points[:1], .028, silver, root)
 
+# Shared longitudinal stations keep the closed wings flush with the crown.
+# Each row gives the fore-aft position, hinge height, gutter width and height.
+roof = [
+    (.168, 1.218, .553, 1.214), (.225, 1.239, .574, 1.222),
+    (.300, 1.254, .590, 1.231), (.402, 1.266, .601, 1.238),
+    (.528, 1.271, .605, 1.241), (.654, 1.268, .604, 1.240),
+    (.765, 1.259, .599, 1.236), (.842, 1.249, .584, 1.233),
+    (.896, 1.238, .556, 1.231), (.927, 1.232, .527, 1.229),
+]
 v.profile_loft("Fixed central roof spine", [
-    [(-.287,y,z-.036),(-.287,y,z),(0,y,z+.013),(.287,y,z),(.287,y,z-.036),(0,y,z-.040)]
-    for y,z in ((.157,1.213),(.275,1.259),(.58,1.279),(.83,1.263),(.95,1.220))
-], silver, root)
+    [(-.287,y,z-.030),(-.287,y,z),(-.15,y,z+.006),(0,y,z+.008),
+     (.15,y,z+.006),(.287,y,z),(.287,y,z-.030),(0,y,z-.022)]
+    for y,z,_,_ in roof
+], silver, root, unwrap=True)
 for side, label in ((-1,"Left"),(1,"Right")):
     # All door fittings and the glazing share the roof hinge and move as one assembly.
     pivot = bpy.data.objects.new(label+"GullwingHinge", None)
@@ -145,30 +155,42 @@ for side, label in ((-1,"Left"),(1,"Right")):
     def door_panel(name, points, thickness, finish):
         return panel(label+" "+name, local(points), thickness, finish, pivot)
 
-    door_panel("roof skin", [(.287,.170,1.216),(.287,.940,1.229),(.527,.927,1.229),
-                              (.603,.786,1.237),(.610,.390,1.222),(.553,.174,1.214)],
-               (0,0,-.022), silver)
-    door_panel("door window", [(.866,-.220,.816),(.865,.988,.834),(.527,.927,1.229),
-                                (.603,.786,1.237),(.610,.390,1.222),(.553,.174,1.214)],
-               (-side*.012,0,0), glass)
-    edges = local([(.866,-.220,.816),(.865,.988,.834),(.527,.927,1.229),
-                   (.603,.786,1.237),(.610,.390,1.222),(.553,.174,1.214),(.866,-.220,.816)])
+    def shoulder(y, z, width, gutter):
+        # Roll the outer edge down to the glazing and return under the skin.
+        span = width - .290
+        drop = z - gutter
+        return local([(.290,y,z-.026), (.290,y,z), (.290+.45*span,y,z-.22*drop),
+                      (.290+.78*span,y,z-.49*drop), (width-.012,y,gutter+.005),
+                      (width,y,gutter), (width-.004,y,gutter-.019),
+                      (width-.032,y,gutter-.023)])
+
+    v.profile_loft(label+" roof skin", [shoulder(*row) for row in roof], silver, pivot, unwrap=True)
+    window = [(.866,-.220,.816), (.865,.988,.834)]
+    window.extend((width,y,gutter) for y,_,width,gutter in reversed(roof))
+    door_panel("door window", window, (-side*.012,0,0), glass)
+    edges = local(window + window[:1])
     v.pipe(label+" window gasket", edges, .018, v.DARK, pivot)
     v.profile_loft(label+" sculpted door skin", [
         local([(x-.052,y,.389),(x-.015,y,.382),(x,y,.429),(x+.014,y,.580),
                (x+.008,y,.741),(x-.050,y,top),(x-.088,y,top-.015),(x-.082,y,.418)])
         for y,x,top in ((-.242,.865,.807),(-.182,.897,.820),(.220,.904,.821),
                         (.649,.924,.831),(.980,.947,.837),(1.030,.915,.827))
-    ], silver, pivot)
+    ], silver, pivot, unwrap=True)
     box(label+" flush door handle", local([(.926,.720,.665)])[0], (.019,.157,.030), chrome, .010, pivot)
     box(label+" mirror stem", local([(.862,-.112,.847)])[0], (.18,.066,.049), v.DARK, .014, pivot)
     box(label+" mirror", local([(.991,-.131,.882)])[0], (.199,.173,.081), silver, .037, pivot)
     box(label+" mirror glass", local([(.992,-.047,.882)])[0], (.146,.008,.054), v.GLASS_HI, .014, pivot)
     panel("Rear roof pillar", [(side*.527,.927,1.229),(side*.663,1.438,.929),
                               (side*.879,1.279,.866),(side*.864,1.013,.833)],
-          (-side*.040,0,0), silver)
+          (-side*.016,0,0), silver)
 
 # Recessed-looking fascia contours follow the rounded nose and broad rear.
+# Separate the return faces from the painted surfaces at tight folds.
+for part in root.children_recursive:
+    if part.name.endswith(("roof spine", "roof skin", "sculpted door skin")):
+        part.data.set_sharp_from_angle(angle=math.radians(42))
+
+
 def fascia(name, stations, direction, finish, depth=.022, fit=None):
     def face_y(x, y, z):
         return fit(x, y, z) if fit else y
