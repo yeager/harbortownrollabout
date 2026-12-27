@@ -23,7 +23,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Telescopic handler | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Forestry harvester | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Tractor with round baler | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
-| Tree spade truck | 55 | 45 | 60 | 40 | 45 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
+| Tree spade truck | 65 | 60 | 65 | 50 | 55 | 75 | **50/100** | 50 | [Blade and carry revision](model-reviews/tree-spade-20261226.md) |
 | Watering tanker truck | 70 | 60 | 60 | 45 | 65 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
 | Mobile wood chipper | 65 | 55 | 65 | 45 | 60 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
 | Snow groomer | 75 | 65 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
@@ -133,7 +133,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 75 | Telescopic handler | Site `telescopic_handler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 76 | Forestry harvester | Site `forestry_harvester` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 77 | Tractor with round baler | Site `round_baler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 78 | Tree spade truck | Site `tree_spade` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 78 | Tree spade truck | Site `tree_spade` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 81 | Snow groomer | Site `snow_groomer` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |

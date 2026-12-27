@@ -36,6 +36,7 @@ var operation := 0
 var operation_index := -1
 var progress := 0.0
 var mechanism := 0.0
+var posed_closure := -1.0
 var posed_mechanism := -1.0
 var e_was_down := false
 var machine_bound := -1
@@ -72,7 +73,9 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 		add_child(tree)
 		tree.position = SOURCES[index]
 		trees.append(tree)
-		yard._cylinder(tree,"Root ball",.65,.38,Vector3(0,.19,0),Color("#67503a"),Vector3.UP)
+		var ball: MeshInstance3D = yard._cylinder(tree,"Root ball",.65,.38,Vector3(0,.19,0),Color("#67503a"),Vector3.UP)
+		ball.mesh = ball.mesh.duplicate()
+		(ball.mesh as CylinderMesh).bottom_radius = .39
 		var lot := Urban.Lot.new()
 		tree.add_child(lot)
 		var bark: Material = preload("res://environment/bark.tres")
@@ -247,11 +250,16 @@ func operate() -> void:
 	progress = 0
 
 func _pose_mechanism() -> void:
-	if mechanism == posed_mechanism: return
+	var holding := carry_index >= 0
+	if operation != 0:
+		holding = (operation == 1 and progress >= .5) or (operation == 2 and progress < .5)
+	var closure := 1.0 if holding else smoothstep(.5,1.0,mechanism)
+	if mechanism == posed_mechanism and closure == posed_closure: return
+	posed_closure = closure
 	posed_mechanism = mechanism
 	carrier.position.y = lerpf(1.05,.35,mechanism)
 	for blade in blades:
-		blade.position = Vector3(blade.get_meta("rest_position")) + Vector3(blade.get_meta("down_offset"))*mechanism
+		blade.position = Vector3(blade.get_meta("rest_position")) + Vector3(blade.get_meta("down_offset"))*closure
 	for jack in stabilizers:
 		jack.position = Vector3(jack.get_meta("rest_position")) + Vector3(jack.get_meta("down_offset"))*mechanism
 
@@ -268,7 +276,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		mechanism = sin(progress*PI)
 		_pose_mechanism()
 		if operation == 2:
-			trees[carry_index].position = to_local(carrier.global_position) + Vector3.DOWN * .35
+			trees[carry_index].position = to_local(carrier.global_position) + Vector3.DOWN * .35 if progress < .5 else TARGETS[operation_index]
 		if operation == 1 and progress >= .5:
 			var tree := trees[operation_index]
 			tree.position = to_local(carrier.global_position) + Vector3.DOWN * .35
@@ -359,6 +367,7 @@ func restore(saved: Variant, resume_driver := true) -> bool:
 	machine.transform = pose
 	planted.assign(saved.planted)
 	carry_index = saved.carry
+	_pose_mechanism()
 	completed = planted.count(true) == 3
 	for index in 3:
 		if planted[index]: trees[index].position = TARGETS[index]

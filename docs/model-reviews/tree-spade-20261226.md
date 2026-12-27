@@ -31,3 +31,16 @@ The [Big John 90D product photograph](https://big-john.com/wp-content/uploads/20
 Bob strict evaluation passed: one watertight genus-zero surface, 116 triangles versus 12 for the box (+104). Pinned Godot NG `4.8.stable_harbortown2.harbortown.26443087b` imported the GLB and passed `tests/tree_spade_job.gd` and `tests/workplace_selection.gd`. In matched AMD OpenGL Compatibility city views the fixed-part batch kept draw counts equal: side day 141/141, close day 86/86, side night 136/136 and close night 113/113 (control/candidate). Submitted primitives rose by 208–312 according to view and render passes. These are counts, not a frame-time or Windows FPS measurement.
 
 The side and close views show the softened shoulders and top while retaining cab and deck clearance: [day control](../verification/tree-spade-reservoir-control-side-day.png) · [day candidate](../verification/tree-spade-reservoir-candidate-side-day.png) · [night control](../verification/tree-spade-reservoir-control-side-night.png) · [night candidate](../verification/tree-spade-reservoir-candidate-side-night.png) · [close control](../verification/tree-spade-reservoir-control-close-day.png) · [close candidate](../verification/tree-spade-reservoir-candidate-close-day.png). The enclosure remains simple and the full truck is not yet a 99/100 model.
+
+## Blade and carry revision
+
+![Original, revised, open and closed spade](../verification/tree-spade-lift.jpg)
+
+Page one of the [Big John 90D sheet](https://big-john.com/wp-content/uploads/2023/02/90D-single-sheet-8-1-19_web.pdf)
+shows a broad, tapered spade folded over a tandem chassis. This generic model retains an upright rear carrier for the game. Four 70 degree sectors cradle a tapered root ball. The guides and piston rods follow the same inclined axis. Added lift masts, bracing, oil lines, clamps, pump vents and stabilizer sleeves. Corrected the steps, mudguards and ground pad travel. Provisional 40 to 50. The bright cab, sheet edges, missing flexible lines and simplified transport configuration still limit fidelity.
+
+The job test checks three pickups, closed blades before and after restoring a load, stationary trees after release, open blades after planting, rewards and reset. The last two images isolate blade closure at the same carrier height. Loaded gameplay still needs a visual pass.
+
+Linux Godot NG 26443087b compared with 8718bb31. Six-sided lug nuts and a box-section hoop helped reduce triangles from 18,316 to 13,756. Shared finishes reduced assembled surfaces from 60 to 54. Reusing the wheel meshes on each side helped reduce median build and free time from 3.46 to 3.11 ms on CPU 4 (headless, warm yard, ABBA BAAB, 30 builds per pass).
+
+Two uncapped 900 × 720 Compatibility llvmpipe studio comparisons each used ABBA BAAB, six settling frames then 30 rotating frames per pass. Final frame draws fell from 150 to 128. Median pass means rose from 8.65 to 8.85 ms. No verified FPS gain or Windows result.

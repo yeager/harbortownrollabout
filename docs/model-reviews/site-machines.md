@@ -26,7 +26,7 @@ To reproduce the views, set SITE_VIEW_OUT to an absolute directory and run the p
 
 ![Tree spade, watering tanker and mobile chipper](../verification/site-machines-3.jpg)
 
-- [Tree spade](tree-spade-20261226.md). The ring and vertical cylinders suggest the Big John installation. Thin blades, bare supports and missing visible hose runs make the attachment look too light.
+- [Tree spade](tree-spade-20261226.md). Baseline before the linked blade revision. The ring and vertical cylinders suggest the Big John installation. Thin blades, bare supports and missing visible hose runs make the attachment look too light.
 - [Watering tanker](watering-tanker-20261226.md). The top gun, bands, rear ladder and spray bar establish the Yutong class layout. The bright cyan tank lacks weld seams and the white cab shares the road-rail truck's flat highlights.
 - [Wood chipper](wood-chipper-20261226.md). The curved discharge pipe and intake follow the Ufkes equipment arrangement. The feeder panels, cab front and frame still need fasteners, hinges and differentiated coatings.
 

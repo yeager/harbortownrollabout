@@ -21,15 +21,21 @@ func run() -> void:
 		assert(job.operation == 1)
 		for frame in 45: job.advance(Vector2.ZERO,.05)
 		assert(job.carry_index == index)
+		_check_blades(job,1)
 		var carried: Dictionary = job.checkpoint()
 		assert(job.restore(carried) and job.carry_index == index)
+		_check_blades(job,1)
 		for frame in 300:
 			if job.nearest_target() == index: break
 			job.advance(Vector2(0,1),.05)
 		for frame in 30: job.advance(Vector2.ZERO,.05)
 		assert(job.nearest_target() == index, "Reverse driving must reach the planting hole")
 		job.operate()
-		for frame in 45: job.advance(Vector2.ZERO,.05)
+		for frame in 45:
+			job.advance(Vector2.ZERO,.05)
+			if frame >= 21:
+				assert(job.trees[index].position.is_equal_approx(job.TARGETS[index]))
+		_check_blades(job,0)
 		assert(job.planted[index])
 	assert(job.completed and game.delivery_points == points + 30)
 	job.operate()
@@ -41,3 +47,12 @@ func run() -> void:
 	assert(job.carry_index == -1 and job.planted.count(true) == 0)
 	print("TREE_SPADE_JOB_PASS driving digging planting reward restore reset")
 	game._finish_quit(false)
+
+func _check_blades(job: Node3D, closure: float) -> void:
+	assert(job.blades.size() == 4)
+	for blade: Node3D in job.blades:
+		var rest: Vector3 = blade.get_meta("rest_position")
+		var travel: Vector3 = blade.get_meta("down_offset")
+		assert(blade.position.is_equal_approx(rest + travel * closure))
+		var tip := blade.transform * Vector3(0,-.98,-.87)
+		assert(is_equal_approx(Vector2(tip.x,tip.z).length(), .32 - closure*.24))

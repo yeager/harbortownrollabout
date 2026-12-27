@@ -2,15 +2,17 @@ extends RefCounted
 ## Generic truck-mounted tree spade. The truck faces -Z and the spade is at +Z.
 ## The carrier, blades, wheel hubs and stabilizers are independently movable.
 
-const PAINT := Color("#b5c2bd")
+const PAINT := Color("#a3b2b1")
 const FRAME := Color("#3d4948")
-const YELLOW := Color("#d4a333")
+const YELLOW := Color("#bb8524")
 const STEEL := Color("#83918e")
 const RUBBER := Color("#272c2a")
 const GLASS := Color(.32,.49,.53,.36)
 const CARRIER_REST := Vector3(0,1.05,4.2)
 
 func build(root: Node3D, yard: Node3D) -> Dictionary:
+	wheel_templates.clear()
+	finishes.clear()
 	root.name = "Tree spade truck"
 	var truck: Node3D = yard._pivot(root, "Truck chassis", Vector3.ZERO)
 	yard._box(truck, "Ladder frame", Vector3(1.05,.30,6.65), Vector3(0,.82,-.18), FRAME)
@@ -19,10 +21,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
-		yard._box(truck, "Cab step", Vector3(.43,.11,.80), Vector3(side*1.03,.72,-2.16), STEEL)
-		yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
-		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.60,3.24), RUBBER)
-		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,.96,3.31), Color("#b93b2e"))
+		yard._box(truck, "Cab step", Vector3(.43,.11,.46), Vector3(side*1.03,.72,-2.89), STEEL)
+		yard._box(truck, "Rear mudguard", Vector3(.55,.12,2.65), Vector3(side*.94,1.25,1.42), FRAME)
+		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.88,2.73), RUBBER)
+		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,1.17,2.77), Color("#b93b2e"))
 	# Cab-over cab with a glazed passenger compartment.
 	yard._box(truck, "Cab floor", Vector3(2.14,.20,1.66), Vector3(0,1.18,-2.56), PAINT)
 	yard._box(truck, "Front apron", Vector3(2.17,.72,.24), Vector3(0,1.58,-3.34), PAINT)
@@ -94,46 +96,75 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		for z in [.72,2.15]:
 			wheels.append(_wheel(truck, yard, Vector3(side*.98,.54,z), side))
 	# Bed and hydraulic pump sit ahead of the rear-mounted spade.
-	yard._box(truck, "Equipment deck", Vector3(2.28,.19,4.70), Vector3(0,1.16,.65), YELLOW)
+	yard._box(truck, "Equipment deck", Vector3(2.28,.19,4.70), Vector3(0,1.20,.65), YELLOW)
 	var reservoir_scene := preload("res://vehicles/tree_spade_reservoir.glb").instantiate()
 	var reservoir_mesh := (reservoir_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 	reservoir_scene.free()
-	var reservoir: MeshInstance3D = yard._box(truck, "Hydraulic reservoir", Vector3(1.72,.65,.78), Vector3(0,1.57,-1.18), YELLOW)
+	var reservoir: MeshInstance3D = yard._box(truck, "Hydraulic reservoir", Vector3(1.72,.65,.78), Vector3(0,1.61,-1.18), YELLOW)
 	reservoir.mesh = reservoir_mesh
+	yard._cylinder(truck,"Filler neck",.105,.10,Vector3(.53,1.96,-1.18),FRAME)
+	yard._box(truck,"Hydraulic pump housing",Vector3(1.38,.50,.84),Vector3(0,1.54,-.27),YELLOW)
+	for vent in 5:
+		yard._box(truck,"Cooling slot",Vector3(1.39,.033,.59),Vector3(0,1.41+vent*.063,-.27),FRAME)
 	for side in [-1,1]:
-		yard._beam(truck, "Carrier support", Vector3(side*.78,1.25,2.15), Vector3(side*.87,1.45,3.45), .18,.20, FRAME)
-		yard._shaft(truck, "Lift ram barrel", Vector3(side*.74,1.40,2.45), Vector3(side*.88,1.75,3.42), .11, YELLOW)
-		yard._shaft(truck, "Lift ram rod", Vector3(side*.88,1.75,3.42), Vector3(side*.91,1.55,3.83), .058, STEEL)
+		var x: float = side*.48
+		yard._box(truck,"Mast runner",Vector3(.20,.15,2.88),Vector3(x,1.36,1.56),FRAME)
+		yard._beam(truck,"Mast brace",Vector3(x,1.42,1.68),Vector3(x,1.84,3.03),.14,.14,YELLOW)
+		for lane in 2:
+			var line_x: float = x + side*(.15+.075*lane)
+			yard._shaft(truck,"Oil line",Vector3(line_x,1.33,.12),Vector3(line_x,1.33,2.73),.032,RUBBER)
+		for z in [.26,1.55,2.70]:
+			yard._box(truck,"Line clamp",Vector3(.22,.085,.065),Vector3(x+side*.18,1.33,z),STEEL)
+	for side in [-1,1]:
+		yard._box(truck,"Step support",Vector3(.09,.4,.32),Vector3(side*.98,.92,-2.89),FRAME)
+		yard._box(truck,"Fender mount",Vector3(.4,.36,.15),Vector3(side*.68,1.03,1.44),FRAME)
+		yard._box(truck,"Lift mast",Vector3(.17,1.18,.18),Vector3(side*.48,1.34,3.03),FRAME)
 	var carrier: Node3D = yard._pivot(truck, "Spade carrier", CARRIER_REST)
 	# Open hoop leaves an entrance at the rear for the standing tree.
-	for i in 24:
-		var a := deg_to_rad(48 + 264.0*i/24)
-		var b := deg_to_rad(48 + 264.0*(i+1)/24)
+	for side in [-1,1]:
+		yard._box(carrier,"Lift shoe",Vector3(.23,.29,.24),Vector3(side*.48,.62,-1.17),YELLOW)
+		yard._box(carrier,"Lift bracket",Vector3(.17,.14,.21),Vector3(side*.48,.62,-1.05),FRAME)
+	for i in 32:
+		var a := deg_to_rad(48 + 264.0*i/32)
+		var b := deg_to_rad(48 + 264.0*(i+1)/32)
 		var p := Vector3(sin(a)*1.12,.62,cos(a)*1.12)
 		var q := Vector3(sin(b)*1.12,.62,cos(b)*1.12)
-		yard._shaft(carrier, "Spade frame hoop", p, q, .085, YELLOW)
+		var overlap := (q-p).normalized()*.007
+		yard._beam(carrier, "Spade frame hoop", p-overlap, q+overlap, .15,.19, YELLOW)
+	var chrome: StandardMaterial3D = yard.city._material(STEEL,.26).duplicate()
+	chrome.metallic = .72
 	var blades: Array[Node3D] = []
 	for degrees in [55,130,230,305]:
 		var angle := deg_to_rad(degrees)
 		var radial := Vector3(sin(angle),0,cos(angle))
-		var at := radial*1.12 + Vector3.UP*.38
-		var rail := radial*1.17
-		yard._beam(carrier, "Blade guide rail", rail + Vector3.UP*.10, rail + Vector3.UP*1.53, .14,.14, YELLOW)
-		yard._shaft(carrier, "Blade hydraulic barrel", rail + Vector3.UP*.73, rail + Vector3.UP*1.48, .09, FRAME)
+		var at := radial*1.19 + Vector3.UP*.43
+		var axis := radial*.24 + Vector3.UP*.27
+		var shoe := at + radial*.08
+		var tangent := Vector3(radial.z,0,-radial.x)
+		for side in [-1,1]:
+			var rail: Vector3 = shoe + tangent*side*.155
+			yard._beam(carrier,"Blade slide",rail-axis,rail+axis*1.65,.075,.09,YELLOW)
+			yard._beam(carrier,"Slide gusset",rail+axis*1.4,radial*1.12+Vector3.UP*.62+tangent*side*.155,.07,.07,FRAME)
+		yard._beam(carrier,"Cylinder head",shoe+axis*1.6-tangent*.19,shoe+axis*1.6+tangent*.19,.095,.105,YELLOW)
+		yard._shaft(carrier,"Blade hydraulic barrel",shoe+axis*.22,shoe+axis*1.6,.083,FRAME)
 		var blade: Node3D = yard._pivot(carrier, "Sliding spade blade", at)
 		blade.rotation.y = angle
 		blade.set_meta("rest_position", at)
-		blade.set_meta("down_offset", -radial*.52 + Vector3.DOWN*.65)
+		blade.set_meta("down_offset", -axis)
 		_blade_mesh(blade, yard)
-		yard._shaft(blade, "Chrome piston", Vector3(0,0,.03), Vector3(0,.72,.03), .045, STEEL)
+		yard._box(blade,"Blade shoe",Vector3(.31,.10,.15),Vector3(0,0,.055),YELLOW)
+		var piston: MeshInstance3D = yard._cylinder(blade,"Chrome piston",.043,axis.length()*1.44,
+			Vector3(0,.27*.72,.08+.24*.72),STEEL,Vector3(0,.27,.24))
+		piston.material_override = chrome
 		blades.append(blade)
 	var stabilizers: Array[Node3D] = []
 	for side in [-1,1]:
 		yard._box(truck, "Outrigger beam", Vector3(.74,.19,.25), Vector3(side*1.15,.84,2.72), YELLOW)
+		yard._cylinder(truck,"Jack sleeve",.105,.98,Vector3(side*1.59,1.13,2.72),YELLOW)
 		var jack: Node3D = yard._pivot(truck, "Stabilizer jack", Vector3(side*1.59,.78,2.72))
 		jack.set_meta("rest_position", jack.position)
-		jack.set_meta("down_offset", Vector3(0,-.58,0))
-		yard._cylinder(jack, "Jack piston", .068, .56, Vector3(0,.20,0), STEEL, Vector3.UP)
+		jack.set_meta("down_offset", Vector3(0,-.7125,0))
+		yard._cylinder(jack, "Jack piston", .068, .81, Vector3(0,.405,0), STEEL, Vector3.UP)
 		yard._box(jack, "Ground pad", Vector3(.48,.095,.48), Vector3(0,-.02,0), FRAME)
 		stabilizers.append(jack)
 	for part in [truck,carrier]:
@@ -141,7 +172,22 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	return {"truck":truck,"boarding":boarding,"seat":seat,"wheel":wheel,"knuckles":knuckles,
 		"wheels":wheels,"carrier":carrier,"blades":blades,"stabilizers":stabilizers}
 
+var finishes := {}
+var wheel_templates := {}
+var lug_nut := CylinderMesh.new()
+
 func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
+	if wheel_templates.has(side):
+		var copy: Node3D = wheel_templates[side].duplicate()
+		copy.position = at
+		parent.add_child(copy)
+		return copy
+	if wheel_templates.is_empty():
+		lug_nut.radial_segments = 6
+		lug_nut.rings = 0
+		lug_nut.top_radius = .026
+		lug_nut.bottom_radius = .026
+		lug_nut.height = .035
 	var wheel: Node3D = yard._pivot(parent, "Rolling wheel", at)
 	wheel.set_meta("radius", .54)
 	yard._cylinder(wheel, "Tyre", .52, .35, Vector3.ZERO, RUBBER, Vector3.RIGHT)
@@ -149,13 +195,14 @@ func _wheel(parent: Node3D, yard: Node3D, at: Vector3, side: int) -> Node3D:
 	yard._cylinder(wheel, "Hub", .15, .10, Vector3(side*.20,0,0), FRAME, Vector3.RIGHT)
 	for i in 8:
 		var a := TAU*i/8
-		yard._cylinder(wheel, "Wheel nut", .026,.035,Vector3(side*.21,cos(a)*.23,sin(a)*.23),FRAME,Vector3.RIGHT)
+		yard._cylinder(wheel, "Wheel nut", .026,.035,Vector3(side*.21,cos(a)*.23,sin(a)*.23),FRAME,Vector3.RIGHT).mesh = lug_nut
 	# Merge the tyre lugs into the wheel's fixed finish batch.
 	for i in 22:
 		var a := TAU*i/22
 		var lug: MeshInstance3D = yard._box(wheel, "Tyre tread", Vector3(.32,.055,.11), Vector3(0,cos(a)*.515,sin(a)*.515), RUBBER)
 		lug.rotation.x = a
 	_batch_fixed(wheel)
+	wheel_templates[side] = wheel
 	return wheel
 
 func _blade_mesh(blade: Node3D, yard: Node3D) -> void:
@@ -175,13 +222,17 @@ func _blade_mesh(blade: Node3D, yard: Node3D) -> void:
 	mesh.name = "Curved cutting blade"
 	mesh.mesh = surface.commit()
 	var finish: StandardMaterial3D = yard.city._material(STEEL,.48).duplicate()
+	finish.metallic = .43
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(finish,"brushed")
 	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.material_override = finish
 	blade.add_child(mesh)
 
 func _blade_point(u: float, v: float) -> Vector3:
-	var x := (u-.5)*.82*(1-v*.97)
-	return Vector3(x,-v*1.04,-v*.42 + x*x*.42)
+	# Each sector fits inside half the narrowest 75 degree gap.
+	var angle := deg_to_rad((u-.5)*70)
+	var radius := .95 - v*.87
+	return Vector3(sin(angle)*radius,-v*.98,cos(angle)*radius-.95)
 
 func _batch_fixed(parent: Node3D) -> void:
 	# Batch fixed opaque surfaces while preserving moving children and glazing.
@@ -191,6 +242,16 @@ func _batch_fixed(parent: Node3D) -> void:
 		var part := child as MeshInstance3D
 		var finish := part.material_override as StandardMaterial3D
 		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+		# The yard supplies separate default finishes for boxes and cylinders.
+		var tint := finish.albedo_color
+		if part.mesh is PrimitiveMesh and tint in [YELLOW, FRAME, RUBBER, STEEL]:
+			if not finishes.has(tint):
+				var local: StandardMaterial3D = finish.duplicate()
+				local.roughness = .40 if tint == STEEL else (.84 if tint == RUBBER else .52)
+				local.metallic = .35 if tint == STEEL else 0.0
+				finishes[tint] = local
+			finish = finishes[tint]
+			part.material_override = finish
 		if not groups.has(finish): groups[finish] = []
 		groups[finish].append(part)
 	for finish in groups:

@@ -3075,3 +3075,5 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [ ] Review the tree spade and road-rail truck at 40/100. Check tamper finish in city lighting and profile the additional geometry.
 - [x] [Road-rail truck](model-reviews/road-rail-20261226.md) revised guide gear, supports and finishes. Deployment and mission tests passed. Provisional 50/100.
 - [ ] Tree spade remains at 40/100. Check blade convergence and hydraulic mounts against the reference.
+- [x] [Tree spade](model-reviews/tree-spade-20261226.md) revised blades, guides, hydraulic equipment and loaded save restoration. Verified three planting cycles. Provisional 50/100.
+- [ ] Visually inspect loaded tree transport and placement in the city, including off-centre approaches. Compare costs with active traffic.
