@@ -2,12 +2,35 @@ extends RefCounted
 ## Generic road–rail maintenance truck. The truck faces local -Z.
 ## Rail gear and road wheel hubs move independently.
 
-const PAINT := Color("#b5c2bd")
+const PAINT := Color("#97aba8")
 const FRAME := Color("#3d4948")
 const YELLOW := Color("#d4a333")
 const STEEL := Color("#83918e")
 const RUBBER := Color("#272c2a")
 const GLASS := Color(.32,.49,.53,.36)
+
+var finishes := {}
+
+const ARM := .85
+const PIVOT_HEIGHT := .54
+const RAIL_TOP := .1175
+const TREAD := .25
+
+static func lift(deployment: float) -> float:
+	return maxf(0, RAIL_TOP + TREAD - PIVOT_HEIGHT + ARM * sin(angle() * deployment))
+
+static func angle() -> float:
+	return asin((PIVOT_HEIGHT - TREAD) / ARM)
+
+static func pose(gear: Node3D, deployment: float) -> void:
+	gear.rotation.x = float(gear.get_meta("deploy_angle")) * deployment
+	var barrel: Node3D = gear.get_meta("barrel")
+	var rod: Node3D = gear.get_meta("rod")
+	var end := gear.transform * Vector3(0,0,signf(float(gear.get_meta("deploy_angle"))) * .62)
+	var axis := (end - barrel.position).normalized()
+	barrel.basis = Basis(Quaternion(Vector3.UP, axis))
+	rod.basis = barrel.basis
+	rod.position = end - axis * .21
 
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Road–rail maintenance truck"
@@ -18,10 +41,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck, "Side tank", Vector3(.46,.51,1.30), Vector3(side*.86,.78,-.56), STEEL)
 		for z in [-1.0,-.12]:
 			yard._box(truck, "Tank strap", Vector3(.48,.53,.055), Vector3(side*.86,.78,z), FRAME)
-		yard._box(truck, "Cab step", Vector3(.43,.11,.80), Vector3(side*1.03,.72,-2.16), STEEL)
-		yard._box(truck, "Rear mudguard", Vector3(.55,.14,3.35), Vector3(side*.94,1.52,1.58), FRAME)
-		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.60,3.24), RUBBER)
-		yard._box(truck, "Tail light", Vector3(.35,.18,.07), Vector3(side*.94,.96,3.31), Color("#b93b2e"))
+		yard._box(truck, "Cab step", Vector3(.43,.11,.52), Vector3(side*1.03,.72,-2.85), STEEL)
+		for mount_z in [-3.05,-2.65]:
+			yard._box(truck,"Step hanger",Vector3(.08,.38,.07),Vector3(side*.98,.92,mount_z),FRAME)
+		yard._box(truck, "Rear mudguard", Vector3(.55,.10,1.21), Vector3(side*.94,1.055,1.32), FRAME)
+		yard._box(truck, "Rear mudflap", Vector3(.49,.53,.055), Vector3(side*.94,.74,1.91), RUBBER)
 	# Cab-over cab with a glazed passenger compartment.
 	yard._box(truck, "Cab floor", Vector3(2.14,.20,1.66), Vector3(0,1.18,-2.56), PAINT)
 	var cab_scene := preload("res://vehicles/road_rail_cab.glb").instantiate()
@@ -137,18 +161,33 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		"rail_wheels":rail_wheels,"grip_left":grip_left,"grip_right":grip_right}
 
 func _rail_gear(truck: Node3D, yard: Node3D, z: float, side: int, wheels: Array[Node3D]) -> Node3D:
-	var gear: Node3D = yard._pivot(truck,"Deployable rail gear",Vector3(0,1.0,z))
-	gear.set_meta("deploy_angle",side*.85)
-	for x in [-.59,.59]:
-		yard._beam(gear,"Guide gear arm",Vector3(x,0,0),Vector3(x,0,side),.15,.17,YELLOW)
-		yard._shaft(gear,"Hydraulic ram",Vector3(x,.08,side*.1),Vector3(x,.02,side*.76),.07,STEEL)
-	yard._cylinder(gear,"Rail axle",.095,1.64,Vector3(0,0,side),FRAME,Vector3.RIGHT)
+	var gear: Node3D = yard._pivot(truck,"Deployable rail gear",Vector3(0,PIVOT_HEIGHT,z))
+	gear.set_meta("deploy_angle",side * angle())
+	for x in [-.48,.48]:
+		yard._box(truck,"Pivot bracket",Vector3(.14,.28,.19),Vector3(x,.64,z),FRAME)
+		yard._cylinder(truck,"Pivot pin",.08,.24,Vector3(x,PIVOT_HEIGHT,z),STEEL,Vector3.RIGHT)
+		yard._beam(gear,"Guide gear arm",Vector3(x,0,0),Vector3(x,0,side*ARM),.14,.14,YELLOW)
+		yard._cylinder(gear,"Bearing",.118,.19,Vector3(x,0,side*ARM),YELLOW,Vector3.RIGHT)
+	yard._cylinder(gear,"Rail axle",.095,1.56,Vector3(0,0,side*ARM),FRAME,Vector3.RIGHT)
+	yard._cylinder(gear,"Clevis pin",.055,1.02,Vector3(0,0,side*.62),STEEL,Vector3.RIGHT)
+	var anchor := Vector3(0,.42,z-side*.26)
+	yard._box(truck,"Cylinder mount",Vector3(.19,.35,.15),anchor+Vector3.UP*.13,FRAME)
+	var barrel: Node3D = yard._pivot(truck,"Lift cylinder",anchor)
+	yard._cylinder(barrel,"Sleeve",.075,.51,Vector3.UP*.255,YELLOW)
+	var slider: Node3D = yard._pivot(truck,"Slider",Vector3.ZERO)
+	var rod: MeshInstance3D = yard._cylinder(slider,"Piston",.045,.42,Vector3.ZERO,STEEL)
+	var chrome: StandardMaterial3D = yard.city._material(STEEL,.22).duplicate()
+	chrome.metallic = .8
+	rod.material_override = chrome
+	gear.set_meta("barrel",barrel)
+	gear.set_meta("rod",slider)
+	pose(gear,0)
 	for x in [-.7175,.7175]:
-		var wheel: Node3D = yard._pivot(gear,"Flanged rail wheel",Vector3(x,0,side))
+		var wheel: Node3D = yard._pivot(gear,"Flanged rail wheel",Vector3(x,0,side*ARM))
 		wheel.set_meta("radius",.25)
-		yard._cylinder(wheel,"Rail wheel tread",.25,.15,Vector3.ZERO,STEEL,Vector3.RIGHT)
+		yard._cylinder(wheel,"Rail wheel tread",TREAD,.15,Vector3.ZERO,STEEL,Vector3.RIGHT)
 		yard._cylinder(wheel,"Rail flange",.30,.035,Vector3(-signf(x)*.071,0,0),FRAME,Vector3.RIGHT)
-		yard._cylinder(wheel,"Axle cap",.10,.19,Vector3.ZERO,YELLOW,Vector3.RIGHT)
+		yard._cylinder(wheel,"Axle cap",.10,.045,Vector3(signf(x)*.09,0,0),YELLOW,Vector3.RIGHT)
 		_batch_fixed(wheel)
 		wheels.append(wheel)
 	return gear
@@ -178,6 +217,18 @@ func _batch_fixed(parent: Node3D) -> void:
 		var part := child as MeshInstance3D
 		var finish := part.material_override as StandardMaterial3D
 		if finish == null or finish.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
+		# Keep yard materials immutable. Share each truck finish across primitives.
+		var tint := finish.albedo_color
+		if tint in [STEEL, FRAME, RUBBER, PAINT, YELLOW] and part.mesh is PrimitiveMesh:
+			if not finishes.has(tint):
+				var surface_finish: StandardMaterial3D = finish.duplicate()
+				surface_finish.roughness = .36 if tint == STEEL else (.84 if tint == RUBBER else .49)
+				surface_finish.metallic = .36 if tint == STEEL else 0.0
+				var grain := "brushed" if tint == STEEL else ("rubber" if tint == RUBBER else "paint")
+				preload("res://art/surfaces/model_finish.gd").apply_microfinish(surface_finish, grain)
+				finishes[tint] = surface_finish
+			finish = finishes[tint]
+			part.material_override = finish
 		if not groups.has(finish): groups[finish] = []
 		groups[finish].append(part)
 	for finish in groups:

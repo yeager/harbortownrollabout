@@ -12,7 +12,23 @@ func run() -> void:
 	var job = game.road_rail_job
 	assert(job.driving and job.pose_allowed(job.machine.transform))
 	job.toggle_rail()
-	for frame in 40: job.advance(Vector2.ZERO,.05)
+	for frame in 40:
+		job.advance(Vector2.ZERO,.05)
+		assert(job.rail_wheels.size() == 4)
+		for wheel: Node3D in job.rail_wheels:
+			var center: Vector3 = job.to_local(wheel.global_position)
+			assert(is_equal_approx(absf(center.z), .7175))
+			var gap := center.y - .25 - .1175
+			assert(gap >= -.0001)
+			if job.machine.position.y > 0 or job.deployment == 1:
+				assert(absf(gap) < .0001)
+		for gear: Node3D in [job.front_gear, job.rear_gear]:
+			var barrel: Node3D = gear.get_meta("barrel")
+			var rod: Node3D = gear.get_meta("rod")
+			var pin := gear.to_global(Vector3(0,0,signf(gear.rotation.x)*.62))
+			assert(rod.to_global(Vector3.UP*.21).distance_to(pin) < .0001)
+			var overlap := barrel.to_local(rod.to_global(Vector3.DOWN*.21))
+			assert(absf(overlap.x)+absf(overlap.z) < .0001 and overlap.y > 0 and overlap.y < .51)
 	assert(is_equal_approx(job.deployment,1))
 	assert(job.front_gear.rotation.x < 0 and job.rear_gear.rotation.x > 0)
 	for frame in 200:

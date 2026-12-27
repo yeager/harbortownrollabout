@@ -165,9 +165,9 @@ func toggle_rail() -> void:
 	gear_audio.play()
 
 func _pose_gear() -> void:
-	front_gear.rotation.x = float(front_gear.get_meta("deploy_angle"))*deployment
-	rear_gear.rotation.x = float(rear_gear.get_meta("deploy_angle"))*deployment
-	machine.position.y = .12*deployment
+	Model.pose(front_gear, deployment)
+	Model.pose(rear_gear, deployment)
+	machine.position.y = Model.lift(deployment)
 
 func _pose_controls() -> void:
 	if steering_angle == posed_steering: return
@@ -214,7 +214,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		var pose := machine.transform
 		pose.basis = Basis(Vector3.UP,next_yaw)
 		pose.origin += -pose.basis.z*travel
-		pose.origin.y = .12*deployment
+		pose.origin.y = Model.lift(deployment)
 		if not pose_allowed(pose): speed = 0; break
 		yaw = next_yaw
 		machine.transform = pose
