@@ -18,6 +18,8 @@ func check() -> void:
 	game.lights_on = false
 	var lights = game.street_signals
 	var train = game.tram
+	if not check_platform_lanes(train):
+		return
 	if not check_recorded_rolling_sound(game, train):
 		return
 	if not check_approach_warning(lights, train):
@@ -1144,3 +1146,29 @@ func check_police_approach(game, police: Dictionary, crossing: Dictionary, direc
 			return true
 	fail("The responding police vehicle failed to continue at %s, direction %s" % [center, direction])
 	return false
+
+func check_platform_lanes(train) -> bool:
+	var bounds: Array[AABB] = train.platform_crossing_bounds
+	if bounds.size() != train.stations.size() * 2 or bounds.is_empty():
+		fail("Expected one crossing for each lane at each platform")
+		return false
+	# Reverse body order to check that the result still follows lane order.
+	for mask in 1 << bounds.size():
+		var users: Array[AABB] = []
+		var expected: Array[Vector2] = []
+		for i in bounds.size():
+			if mask & (1 << i):
+				users.push_front(bounds[i])
+				expected.append(train.platform_crossing_lanes[i])
+		if train._occupied_platform_crossings(users) != expected:
+			fail("Wrong platform crossing lanes for mask %d" % mask)
+			return false
+	# One long obstacle can block both directions.
+	for station in train.stations.size():
+		var index: int = station * 2
+		var users: Array[AABB] = [bounds[index].merge(bounds[index + 1])]
+		if train._occupied_platform_crossings(users) != train.platform_crossing_lanes.slice(index, index + 2):
+			fail("Spanning obstacle missed a crossing at station %d" % station)
+			return false
+	print("Verified all platform crossing lane combinations and spanning obstacles")
+	return true

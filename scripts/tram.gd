@@ -13,6 +13,7 @@ var stations: Array[Node3D] = []
 var station_hands := MultiMesh.new()
 var station_platform_bounds: Array[Rect2] = []
 var road_cars: Array[Dictionary] = []
+var platform_crossing_pairs: Array[AABB] = []
 var platform_crossing_bounds: Array[AABB] = []
 var platform_crossing_lanes: Array[Vector2] = []
 
@@ -1144,6 +1145,8 @@ func _ready() -> void:
 		for side in [-1, 1]:
 			platform_crossing_lanes.append(Vector2(offset, side))
 			platform_crossing_bounds.append(_carriageway_pose(offset, side) * crossing_box)
+		# Pad the merged box against rounding at its far edges.
+		platform_crossing_pairs.append(platform_crossing_bounds[-2].merge(platform_crossing_bounds[-1]).grow(.001))
 
 func _fit_pantograph(world: Node3D, car: Node3D, full_length := false) -> void:
 	# CAF's side elevation places the raised shoe above the inner bogie.
@@ -1648,6 +1651,27 @@ func _append_pedestrian(users: Array[AABB], actor: Node3D) -> void:
 	if actor.is_visible_in_tree():
 		users.append(AABB(actor.global_position - Vector3(.32, .2, .32), Vector3(.64, 2, .64)))
 
+func _occupied_platform_crossings(users: Array[AABB]) -> Array[Vector2]:
+	var occupied: Array[Vector2] = []
+	for station in platform_crossing_pairs.size():
+		var pair := platform_crossing_pairs[station]
+		var first := station * 2
+		var left := false
+		var right := false
+		for body in users:
+			if not pair.intersects(body):
+				continue
+			left = left or platform_crossing_bounds[first].intersects(body)
+			right = right or platform_crossing_bounds[first + 1].intersects(body)
+			if left and right:
+				break
+		# Keep the original lane order even when the second lane was occupied first.
+		if left:
+			occupied.append(platform_crossing_lanes[first])
+		if right:
+			occupied.append(platform_crossing_lanes[first + 1])
+	return occupied
+
 func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[AABB],
 		users_include_player_and_parking := false) -> Array[AABB]:
 	var world := get_parent()
@@ -1674,13 +1698,7 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 	if not users_include_player_and_parking:
 		sweep_obstacles.append_array(parked_bounds)
 	var junction_vehicles: Array[AABB] = []
-	var occupied_crossings: Array[Vector2] = []
-	for index in platform_crossing_bounds.size():
-		var crossing := platform_crossing_bounds[index]
-		for body in users:
-			if crossing.intersects(body):
-				occupied_crossings.append(platform_crossing_lanes[index])
-				break
+	var occupied_crossings := _occupied_platform_crossings(users)
 	var street_length := street_axis.get_baked_length()
 	for car in active_cars:
 		var actor: Node3D = car.actor
