@@ -22868,7 +22868,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		speed_value = minf(speed_value, A_TRACTOR_LIMIT)
 	traffic_data.append({"pedals":pedals,"mass_kg": Mass.for_model(scene_path), "tractor":is_a_tractor, "horn":traffic_horn, "horn_wait":0.0, "queue_honk":false, "actor": actor, "model": model, "direction": direction, "cruise": speed_value, "wheels": _rig_wheels(model), "brake_lens": _brake_lens(model),
 		"speed": speed_value, "length": half_size.y,
-		"width": half_size.x, "turn_signals": turn_signals})
+		"width": half_size.x, "render_radius": half_size.length(), "turn_signals": turn_signals})
 	var road_id := VEHICLE_SCENES_ALL.find(scene_path)
 	if road_id in EVERYDAY:
 		var car := traffic_data.back() as Dictionary
@@ -24145,6 +24145,7 @@ func _build_pedestrians() -> void:
 	neighbour.cruise = 2.9
 	neighbour.length = .72
 	neighbour.width = .32
+	neighbour.render_radius = Vector2(neighbour.width, neighbour.length).length()
 	neighbour.mass_kg = 90.0
 	neighbour.tractor = false
 	neighbour.model = local_scooter
@@ -32444,7 +32445,7 @@ func _update_traffic_render_distance() -> void:
 		var hidden_here := culled_traffic_models.has(model)
 		if not hidden_here and not model.visible:
 			continue
-		var radius := margin + Vector2(float(item.width), float(item.length)).length()
+		var radius := margin + float(item.render_radius)
 		if not hidden_here:
 			radius += 10.0
 		var center: Vector3 = item.actor.global_position

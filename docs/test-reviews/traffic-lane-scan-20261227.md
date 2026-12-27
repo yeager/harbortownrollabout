@@ -74,3 +74,13 @@ With Godot NG 26443087b on AMD Linux, CPUs 0–7 and 16–23, a temporary headle
 The 600-step daytime drive matched the ca163e40 traffic, player and signal trace and final llvmpipe PNG byte for byte. The independent query benchmark measures CPU cost only. Neither frame rate nor Windows performance was measured.
 
 tram_signals passed with rotated and hidden blockers in slots 0 and 76. pedestrian_crosswalk_broadphase passed 36,720 cases and bumper_contact passed signal restoration and assisted stops.
+
+## Traffic visibility radius
+
+At bc82f07d the visibility check rebuilt the diagonal of each traffic footprint every frame. Store it when spawning traffic, including the road scooter. Keep shadow allowance, hysteresis, mirror tests and camera planes dynamic.
+
+On AMD Linux with Godot NG 26443087b, seed 74 and freeze processing after starting play. In a temporary harness, run copies of both visibility functions against the same 16 live models at the starting camera pose with viewport rendering disabled. Time 6,000 calls per block in ABBA BAAB order. Mean microseconds per call in each block were 8.540, 8.621, 9.166, 9.153 before and 8.048, 8.219, 8.471, 8.329 after. The median fell from 8.89 to 8.27 µs. This small CPU difference does not establish a driving FPS gain.
+
+All cached radii equaled the previous calculation. Across 720 half-degree yaw steps the updated function preserved the hidden set immediately after the baseline. Enable rendering and compare four headings 90 degrees apart after three frames each. All four 960 × 760 RGB pairs matched exactly on Xvfb with llvmpipe Compatibility.
+
+Fresh headless bucket_mirror_traffic and scooter_traffic_route scenarios passed.

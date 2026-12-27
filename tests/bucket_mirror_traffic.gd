@@ -17,6 +17,8 @@ func run() -> void:
 		game.bucket_mirrors.fit(game.vehicle_model)
 	game._toggle_camera_view()
 	var mirrors = game.bucket_mirrors
+	for vehicle in game.traffic_data:
+		assert(vehicle.render_radius == Vector2(vehicle.width, vehicle.length).length())
 	var item: Dictionary = game.traffic_data[0]
 	var actor: Node3D = item.actor
 	var model: Node3D = item.model
