@@ -89,6 +89,7 @@ func verify() -> void:
 	assert(game.VEHICLE_SCENES_ALL.size()==game.VEHICLE_NAMES_ALL.size())
 	assert(game.ambulance.position.distance_to(Vector3(game.DUMPER_BAY.x,game._surface_height(game.DUMPER_BAY.x,game.DUMPER_BAY.y),game.DUMPER_BAY.y))<.1)
 	assert(game.road_driver.get_parent()==game.dumper_vehicle.rig.roles.front and game.road_driver.visible)
+	check_indicators(game)
 	var legs_id:int=game.dumper_vehicle.driver.legs.get_instance_id()
 	for refresh in 3:game._refresh_ui()
 	assert(game.dumper_vehicle.driver.legs.get_instance_id()==legs_id,"UI refresh must not rebuild driver geometry")
@@ -227,3 +228,41 @@ func verify() -> void:
 	FileAccess.open(output.path_join("playable.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"\t")+"\n")
 	print("AX40_PLAYABLE ",JSON.stringify(report))
 	game._finish_quit(false)
+
+func check_indicators(game: Node3D) -> void:
+	var rig = game.dumper_vehicle.rig
+	var signals = game.driven_turn_signals
+	var cab: Node3D = rig.roles.front
+	var chassis := game.vehicle_model.find_child("Rear_frame_export", true, false) as Node3D
+	for side in [-1, 1]:
+		var lamps: Array = signals.left if side < 0 else signals.right
+		signals.advance(side, 0, true)
+		assert(lamps.size() == 2)
+		for index in 2:
+			var frame: Node3D = cab if index == 0 else chassis
+			var lens := lamps[index].get_parent() as MeshInstance3D
+			assert(lamps[index].visible and lens.get_parent() == frame)
+			assert(game.ambulance.to_local(lens.global_position).x * side > 0)
+			var start := lens.global_position
+			rig.pose(side * rig.STEERING_LIMIT, rig.TIP_LIMIT)
+			assert(start.is_equal_approx(lens.global_position) == (index == 1))
+			var half: Vector3 = lens.mesh.size * .5
+			var depth := Vector3.BACK * half.z
+			var contacts := {}
+			for part in frame.get_children():
+				if not part is MeshInstance3D or part == lens:
+					continue
+				var relative: Transform3D = lens.global_transform.affine_inverse() * part.global_transform
+				if not (relative * part.get_aabb()).intersects(lens.get_aabb()):
+					continue
+				var faces: PackedVector3Array = relative * part.mesh.get_faces()
+				for x in [-1, 0, 1]:
+					for y in [-1, 0, 1]:
+						var p := Vector3(x * half.x, y * half.y, 0)
+						for i in range(0, faces.size(), 3):
+							if Geometry3D.segment_intersects_triangle(p-depth, p+depth, faces[i], faces[i+1], faces[i+2]) != null:
+								contacts[p] = true
+								break
+			assert(contacts.size() == 9, "Dumper indicator must meet the lamp housing")
+			rig.pose(0, 0)
+	signals.advance(0, 0, false)

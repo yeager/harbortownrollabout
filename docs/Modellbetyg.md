@@ -70,6 +70,15 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Long-nose truck | 75 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 51](model-reviews/east-fleet.md) |
 | Motorhome with caravan | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 52](model-reviews/east-fleet.md) |
 | Camper van | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 53](model-reviews/east-fleet.md) |
+| Electric pickup | 75 | 65 | 65 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 54](model-reviews/south-fleet.md) |
+| Heavy recovery truck | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 55](model-reviews/south-fleet.md) |
+| Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
+| Luxury saloon | 65 | 65 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 57](model-reviews/south-fleet.md) |
+| Bucket truck | 60 | 45 | 65 | 40 | 50 | 65 | **40/100** | 60 | [Road ID 58](model-reviews/south-fleet.md) |
+| Hooklift truck | 65 | 60 | 70 | 50 | 60 | 55 | **50/100** | 50 | [Road ID 59](model-reviews/south-fleet.md) |
+| Three-axle hooklift truck | 70 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 63](model-reviews/south-fleet.md) |
+| Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
+| Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -176,18 +185,18 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 52 | Long-nose truck | Road ID 51 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 53 | Motorhome with caravan | Road ID 52 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 54 | Camper van | Road ID 53 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 55 | Electric pickup | Road ID 54 | Not scored | — |
-| 56 | Heavy recovery truck | Road ID 55 | Not scored | — |
-| 57 | Racing sports car | Road ID 56 | Not scored | — |
-| 58 | Luxury saloon | Road ID 57 | Not scored | — |
-| 59 | Bucket truck | Road ID 58 | Not scored | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
-| 60 | Hooklift truck | Road ID 59 | Not scored | — |
+| 55 | Electric pickup | Road ID 54 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 56 | Heavy recovery truck | Road ID 55 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 57 | Racing sports car | Road ID 56 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 58 | Luxury saloon | Road ID 57 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 59 | Bucket truck | Road ID 58 | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
+| 60 | Hooklift truck | Road ID 59 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 61 | Police motorcycle | Road ID 60 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
 | 63 | Armoured police vehicle | Road ID 62 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 64 | Three-axle hooklift truck | Road ID 63 | Not scored | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
-| 65 | Articulated dumper | Road ID 64 | Not scored | — |
-| 66 | Cruiser motorcycle | Road ID 65 | Not scored | — |
+| 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
+| 65 | Articulated dumper | Road ID 64 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 66 | Cruiser motorcycle | Road ID 65 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 67 | Tracked excavator | Extra 1 | Not scored | — |
 | 68 | Tram | Extra 2 | Not scored | [Historical tram score](#tvärbanans-spårvagn) |
 | 69 | Motorboat | Extra 3 | Not scored | — |

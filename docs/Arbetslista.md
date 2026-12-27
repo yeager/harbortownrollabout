@@ -20,7 +20,9 @@
 - [x] [Review gallery slots 47–54 and fit quad signals to the rack and rear lenses](model-reviews/east-fleet.md).
 - [x] [Fit motorhome and caravan signals and shade the six living-area panes](model-reviews/east-fleet.md#motorhome-revision).
 - [ ] Refine the motorhome cab transition, headlamp shape and night glazing.
-- [ ] Review the remaining 16 gallery entries and revisit emergency vehicle materials at night.
+- [x] [Review the last nine road vehicles and attach dumper lights to the two frames](model-reviews/south-fleet.md).
+- [ ] Improve the bucket truck boom fittings, service lockers and basket supports.
+- [ ] Review the remaining seven gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).

@@ -44,6 +44,16 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/articulated_dumper.glb"):
+		# The cab turns independently. Rear lamp cases stay on the chassis during tipping.
+		var cab := model.find_child("Front_articulation_export", true, false) as Node3D
+		var chassis := model.find_child("Rear_frame_export", true, false) as Node3D
+		for sx in [-1, 1]:
+			var front := Vector3(sx * .865, 1.614, 4.212)
+			var side := -1 if actor.to_local(cab.to_global(front)).x < 0 else 1
+			_add_lamp(cab, front, Vector3(.14, .038, .016), side)
+			_add_lamp(chassis, Vector3(sx * 1.263, 1.53, -6.30), Vector3(.032, .122, .016), side)
+		return
 	if model.scene_file_path.ends_with("/adrio_matrex.glb"):
 		# Use the lower rim of each housing, below the white and red optics.
 		# The caravan pair must rotate with the hitch, independent of the cab.
