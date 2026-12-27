@@ -130,7 +130,7 @@ A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed r
 
 | Imported building or facility scene | Placed roots | Placement and review status |
 | --- | ---: | --- |
-| [`bageri.glb`](../environment/bageri.glb) | 8 | One core bakery plus seven western repetitions in [`main.gd`](../scripts/main.gd); whole-building rating missing. |
+| [`bageri.glb`](../environment/bageri.glb) | 8 | [Core bakery provisional whole-building rating: S70, D50, C70, M40, L55, I60; overall **40/100**](model-reviews/bakery-whole-building-20261227.md). Its flat material response is the lowest axis. Seven western repeats share the GLB but lack core entrance details; all remain **Not scored**. The 99/100 goal remains open. |
 | [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | One core library plus six western repetitions. [Steps](model-reviews/library-steps-20261219.md) are reviewed as a component; whole-building rating missing. |
 | [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | [Core clinic provisional whole-building rating: S65, D55, C60, M40, L50, I70; overall **40/100**](model-reviews/clinic-whole-building-20261227.md). Its flat material response is the lowest axis. Six western repeats share the GLB but lack core-only entrance detail; all six remain **Not scored**. The 99/100 goal remains open. |
 | [`polisstation.glb`](../environment/polisstation.glb) | 1 | Core police station with code-built yard and entrance detail; whole-building rating missing. |
