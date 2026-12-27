@@ -136,6 +136,29 @@ func check() -> void:
 			if not lights.pedestrian_may_enter(curb,curb-axis*.2):
 				fail("Pedestrian green must allow entry")
 				return
+	# Move a parked vehicle onto and off each crossing without advancing time.
+	var crossing_car: Node3D = game.parked_cars[game.BUS]
+	var saved_pose := crossing_car.transform
+	var saved_visible := crossing_car.visible
+	for zebra in lights.street_crosswalks:
+		lights.elapsed = 1.0 if zebra.walk_phase == 0 else 9.0
+		crossing_car.show()
+		crossing_car.position = zebra.center
+		lights.advance(0)
+		if zebra.displayed_walk or lights._street_walk_green(zebra):
+			fail("Parked vehicle on the crossing did not block the walk signal")
+			return
+		crossing_car.hide()
+		lights.advance(0)
+		if not zebra.displayed_walk:
+			fail("Hidden parked vehicle kept the walk signal red")
+			return
+		crossing_car.transform = saved_pose
+		crossing_car.visible = saved_visible
+		lights.advance(0)
+		if not zebra.displayed_walk or not lights._street_walk_green(zebra):
+			fail("Parking bounds persisted after the vehicle returned home")
+			return
 	var street_zebra: Dictionary = lights.street_crosswalks[0]
 	var across: Vector3 = street_zebra.axis
 	var waiting_point: Vector3 = street_zebra.center + across * (street_zebra.curb_distance + .1)

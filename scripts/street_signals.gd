@@ -736,8 +736,13 @@ func advance(delta: float) -> void:
 			var green := 0 if head.east_west else 3
 			for j in 3:
 				head.lamps[j].visible = j==(2 if phase==green else 1 if phase==green+1 else 0)
+	# Only the two walking phases query occupancy. Parked cars cannot move
+	# between lights in this update. Leave independent crossing checks live.
+	var parked: Array[AABB] = []
+	if phase == 0 or phase == 3:
+		parked = get_parent()._visible_parked_bounds(false)
 	for zebra in street_crosswalks:
-		var walk := _street_walk_green(zebra)
+		var walk := _street_walk_green(zebra, parked)
 		if zebra.get("displayed_walk") == walk:
 			continue
 		zebra.displayed_walk = walk
@@ -1102,7 +1107,7 @@ func _junction_occupied(crossing: Dictionary, tram_bounds: Array[AABB] = []) -> 
 		if item.actor.is_visible_in_tree() and zone.has_point(item.actor.position): return true
 	return false
 
-func _road_vehicle_in(zone: AABB) -> bool:
+func _road_vehicle_in(zone: AABB, parked: Array[AABB] = []) -> bool:
 	var world := get_parent()
 	if is_instance_valid(world.ambulance) and world.ambulance.visible:
 		var half_width: float = world.player_half_size.x
@@ -1117,13 +1122,18 @@ func _road_vehicle_in(zone: AABB) -> bool:
 		var half_size := Vector3(item.width, 1.2, item.length)
 		var footprint := actor.transform * AABB(Vector3(-half_size.x, -.2, -half_size.z), half_size * 2)
 		if zone.intersects(footprint): return true
+	if not parked.is_empty():
+		for bounds: AABB in parked:
+			if zone.intersects(bounds):
+				return true
+		return false
 	for i in world.parked_cars.size():
 		if world.parked_cars[i].visible and zone.intersects(world._parked_bounds(i)):
 			return true
 	return false
 
-func _street_walk_green(zebra: Dictionary) -> bool:
-	return phase == zebra.walk_phase and not _road_vehicle_in(zebra.occupancy_zone)
+func _street_walk_green(zebra: Dictionary, parked: Array[AABB] = []) -> bool:
+	return phase == zebra.walk_phase and not _road_vehicle_in(zebra.occupancy_zone, parked)
 
 
 func _pedestrian_near_crosswalk(crossing: Dictionary) -> bool:

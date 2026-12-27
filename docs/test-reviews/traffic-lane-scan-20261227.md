@@ -32,3 +32,18 @@ In tests/strike_candidates.gd on CPUs 0–7 and 16–23, the two indexed passes 
 With seed 74 and daytime ambulance acceleration for 300 steps at 60 Hz, the player transform and traffic transforms, distances and speeds matched byte for byte. The final HUD-free 960×600 OpenGL llvmpipe PNG also matched. These measurements establish query savings only. Overall FPS and Windows performance remain unmeasured.
 
 A separate packed vehicle position list was discarded. Alternating the two traffic loops over 1,200 steps gave median times of 1,251 versus 1,241 µs and 1,234 versus 1,234 µs with reversed order. The position list added synchronization work without a consistent benefit.
+
+## Street crossing signals
+
+Base a20757ba, pinned Godot NG 26443087b on AMD Linux. Two or six street crossings can show green together. Collect visible parked bounds once within advance during those phases. Exclude grounded containers to preserve the original vehicle-only check. Independent pedestrian and tram checks still read current positions. An empty snapshot falls back to live lookup.
+
+A temporary timer alternated the original advance body and snapshot version with the same optional-argument helpers in tools/update_phase_profile.gd, seed 74, CPUs 0–7 and 16–23, fresh XDG paths. The final 1,200 driving updates per run gave 600 samples per path. Reversing the order checked odd/even step effects.
+
+| Order | Live median µs | Shared median µs | Live p95 µs | Shared p95 µs |
+| --- | ---: | ---: | ---: | ---: |
+| First | 75 | 41 | 197 | 69 |
+| Reversed | 74 | 42 | 198 | 75 |
+
+Both runs covered 128.81 m with matching traffic traces. Separate uninstrumented before and after runs with daytime acceleration at 60 Hz matched every walk signal, ambulance transform and traffic transform, route distance and speed for 600 steps. The final 960×600 HUD-free llvmpipe PNG matched byte for byte. These CPU savings do not establish overall FPS or Windows performance.
+
+Tests passed for tram_signals including a bus placed on, hidden at and removed from each crossing without ticking the clock, pedestrian_crosswalk_broadphase with 36,720 cases, and bumper_contact including restored signals.
