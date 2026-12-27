@@ -63,6 +63,21 @@ func run() -> void:
 	assert(is_equal_approx(optics.reflected.global_position.y, 2 * optics.LEVEL - cam.global_position.y))
 	assert(not optics.reflected.get_cull_mask_value(optics.WATER_LAYER))
 	assert(game.water_finish.get_shader_parameter("use_planar"))
+	# Simulate a completed draw. The next frame is inside the 20 Hz interval.
+	optics.mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	optics.update(game, .001)
+	assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+	var eye := Vector3(45, 6, 0)
+	cam.look_at_from_position(eye, eye + Vector3(1, -.5, 0).rotated(Vector3.UP, deg_to_rad(155)))
+	optics.update(game, .001)
+	assert(not optics.reflecting and not game.water_finish.get_shader_parameter("use_planar"))
+	assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+	# Re-entry must refresh the reflection immediately, even at high frame rates.
+	cam.look_at_from_position(Vector3(63, 3.2, 65), Vector3(88, 1, 87))
+	optics.update(game, .001)
+	assert(optics.reflecting and game.water_finish.get_shader_parameter("use_planar"))
+	assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_ONCE)
+	assert(optics.reflected.global_position.is_equal_approx(Vector3(63, 2 * optics.LEVEL - 3.2, 65)))
 	cam.look_at_from_position(Vector3(40, 4, 66), Vector3(20, 2, 66))
 	optics.update(game, .1)
 	assert(not optics.reflecting and not game.water_finish.get_shader_parameter("use_planar"))

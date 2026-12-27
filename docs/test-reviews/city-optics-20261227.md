@@ -49,3 +49,22 @@ Timed the first inland view at the normal 20 Hz reflection cadence using 1/60 s 
 | B interval | 2493346, 2524451, 2388865, 2504774 | 183750 | 166.60 ms |
 
 Frame time fell 19.3% in this held software-rendered view. The feature defaults off. No result for live driving, physical GPU or Windows.
+
+## Westbound ambulance with a moving camera
+
+Baseline 9649e52e and candidate 40787484. Same Linux software setup as the oblique views above. Fresh XDG directories per run. Separate capture passes warmed the Mesa cache for both variants. Each timed run received an independent copy of their combined Mesa cache. The test switched only the water visibility function. Normal chase camera smoothing, full traffic updates and vehicle simulation, daylight, radio off, UI hidden, 130 m range, planar reflections on.
+
+Start the ambulance at x = 45 m and z = −2.35 m at road height, yaw π/2 and speed 7 m/s. Hold throttle, snap the chase camera at orbit −1.65 radians and settle 18 draws. Advance 108 steps of 1/60 s. Before each step i, set the camera orbit to `-1.65 + 1.15 * sin(PI * i / 107.0) - 0.95 * smoothstep(75.0, 107.0, i)`. Time from the start of the game update until post-draw with no screenshot readbacks. Count a requested reflection when the optics update ends with active reflection and its elapsed timer reset to zero.
+
+Both capture drives ended at x = 30.35796 m. All 108 recorded positions matched. Every sixth frame and frames 100 through 107 gave 25 byte-identical PNG pairs. The new check suppressed the extra pass during steps 25–87. Both checks enabled reflections again at step 93. The additional city optics regression checks that turning back to a visible canal after 1 ms immediately requests a fresh image at the new camera position.
+
+| Run | Mean ms | Median ms | p95 ms | Reflection requests | Total draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original 1 | 265.97 | 229.52 | 535.11 | 32 | 1320248 |
+| Revised 1 | 191.76 | 181.78 | 297.28 | 11 | 997846 |
+| Revised 2 | 192.13 | 179.47 | 301.46 | 11 | 997846 |
+| Original 2 | 224.18 | 185.32 | 401.75 | 32 | 1320248 |
+
+Positions matched in all four runs. Exactly 21 frames in each pair submitted fewer draws and none submitted more. Mean time fell 27.9% and 14.3% in the adjacent pairs. Pooled throughput rose from 4.08 to 5.21 FPS, with substantial variability between controls. These measurements cover a short camera orbit with optional planar water enabled in software on Linux. No hardware GPU or Windows estimates follow.
+
+The extended city optics test passed both headless and in Xvfb at 640 × 400, retaining 3,075 and 4,439 visible point samples respectively.
