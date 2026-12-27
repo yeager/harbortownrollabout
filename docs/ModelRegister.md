@@ -219,7 +219,7 @@
 | [round_baler_cover.glb](<../vehicles/round_baler_cover.glb>) | 500 | 1 | 0 |
 | [sandcat.glb](<../vehicles/sandcat.glb>) | 77,694 | 12 | 0 |
 | [shopping_trike.glb](<../vehicles/shopping_trike.glb>) | 153,726 | 24 | 1 |
-| [skova_otta.glb](<../vehicles/skova_otta.glb>) | 11,988 | 6 | 0 |
+| [skova_otta.glb](<../vehicles/skova_otta.glb>) | 12,368 | 6 | 0 |
 | [snow_groomer_blade_wing.glb](<../vehicles/snow_groomer_blade_wing.glb>) | 52 | 1 | 0 |
 | [snow_groomer_engine.glb](<../vehicles/snow_groomer_engine.glb>) | 492 | 1 | 0 |
 | [snow_groomer_louvre.glb](<../vehicles/snow_groomer_louvre.glb>) | 68 | 1 | 0 |

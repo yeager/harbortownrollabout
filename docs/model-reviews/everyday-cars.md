@@ -1,5 +1,7 @@
 # Everyday cars and local traffic
 
+The table and geometry counts below describe the original build. See the [large estate revision](road-fleet.md#large-estate-revision) for the current road ID 71 body and the current [mesh register](../ModelRegister.md) for counts.
+
 ## Source and form
 
 The ten road models use original meshes, paint and instruments. The design references below are Wikimedia Commons photographs and galleries. No third-party photos or badges ship in the cars or menu. Dimensions include game-specific clearance for the full walking avatars. They are not manufacturer specifications.

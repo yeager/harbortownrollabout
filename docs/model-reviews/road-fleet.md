@@ -1,0 +1,36 @@
+# Road IDs 66–76
+
+The [six-axis register](../Modellbetyg.md) uses the weakest axis. These are daylight estimates from pinned Godot NG on Linux Compatibility with software rendering, a seated driver, a fixed intersection and two 43° camera views. The road markings are framing aids. The cars were positioned for inspection. This does not verify parking, moving traffic appearance, rain or night lighting.
+
+The [everyday car reference table](everyday-cars.md) links the original photographs. Comparisons below use the table for IDs 66–69 and the additional references in that file for IDs 70–75. Source images stay outside the project.
+
+![City, mini, hybrid and family hatchbacks from both sides](../verification/road-fleet-0.jpg)
+
+- 66. The high square tail and rails match the tall Panda silhouette. The nose is too vertical, with an abrupt transition from the arches to the bumper.
+- 67. The warm two-tone dome and circular lamps read well. The original Twingo photo shows a shorter nose and smaller lenses. Thick rear pillars interrupt the glass.
+- 68. The swept lights and dark roof give good contrast. The shoulder and pillar junctions need smoothing and the lower intake lacks depth compared with the Yaris.
+- 69. The Golf photograph has a lower belt and narrower window surrounds. The broad hatch works, but the rear glass and lamp corners look disconnected.
+
+![Compact estate, original liftback, family sedan and compact crossover](../verification/road-fleet-1.jpg)
+
+- 70. Strong colour separation and long rear quarter glass. Rear lens bars project too far from the tail compared with the 308 SW.
+- 71. See the estate revision below. The original liftback matched its old photo but contradicted the menu class.
+- 72. The S60 has a much clearer boot break and wraparound tail lights. The game car shares the liftback roofline and its pale finish loses the crease above the front wheel. Provisional 45.
+- 73. Split lamps, bright paint and a rising waist distinguish the Juke-inspired crossover. The lamp pods are too cylindrical and the roof tapers too little.
+
+![Compact SUV, passenger van and golf cart](../verification/road-fleet-2.jpg)
+
+- 74. Upright glass and protective trim fit the Duster comparison. The grille dominates the face and the arch ends stop abruptly.
+- 75. Correct tall roof and short nose for the Berlingo class. The white panels wash out in direct light and lack the reference's sliding-door tracks and side protection. Provisional 45.
+- 76. The [cart photograph and specifications](golf-cart.md) support the cream canopy, green nose and open sides. The game bags add detail. The bumper and thin canopy posts lack the curved transitions of the reference.
+
+## Large estate revision
+
+![Liftback above and revised estate below](../verification/large-estate.jpg)
+
+The [estate photograph](https://commons.wikimedia.org/wiki/File:Skoda_Octavia_IV_Combi_IMG_4248.jpg) shows long roof rails, a separate cargo window, slender spokes and an upright tail. The previous roof fell away immediately after the centre pillar. The replacement extends the roof, adds rails, a rear quarter divider and spoiler and uses ten thinner spokes. Provisional likeness rises from 40 to 65. Pale paint and simple glass still limit the overall estimate to 50. The 2.916 m wheelbase, road ID and checkpoint key are unchanged.
+
+Rebuild with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-startup --python-exit-code 1 -P tools/build_everyday.py -- Otta`. The unmodified generator first reproduced the original GLB byte for byte. Blender game-profile QA passed with the existing warning for 11 hidden back-to-back fitting pairs. Random-colour and wire views were inspected. The steering clearance sweep found zero tyre intersections. The revised mesh has 12,368 triangles, up from 11,988, with six materials. No FPS gain is claimed.
+
+The reviewed thumbnail for road ID 71 was recaptured at a wider field of view to keep both bumpers inside the menu crop. The everyday car test reported zero fit failures and the golf cart passed both driving modes. The revised 2,400-sample traffic test recorded ten paint colours and all ten cars steering and travelling more than 490 m each, with zero measured moving or parked overlap. Worst bridge contact error was below 0.000014 m over 16,000 samples.
+The gallery test launched and drove all 77 road entries, and all three extras launched their activities.

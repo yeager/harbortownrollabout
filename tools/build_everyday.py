@@ -14,7 +14,7 @@ profiles = {
     'Ylva': (-1.151,-.265,.895,1.657,1.916,.235,'bc243c'),
     'Glimt': (-1.078,-.312,1.385,1.965,1.877,.164,'3053a2'),
     'Tour': (-1.165,-.188,1.816,2.209,1.904,.202,'16695f'),
-    'Otta': (-1.176,-.229,.868,2.19,1.89,.199,'bfc6ce'),
+    'Otta': (-1.176,-.229,1.798,2.226,1.921,.171,'bfc6ce'),
     'Sal': (-.932,-.093,1.062,1.81,1.902,.185,'6b92aa'),
     'Juni': (-1.227,-.316,.828,1.829,2.034,.254,'dfad25'),
     'Dunge': (-1.167,-.555,1.673,2.068,2.117,.148,'616949'),
@@ -131,10 +131,11 @@ def build(i,label,l,b,w,r,h,n,t):
                             for j in range(24)],TYRE,True)
                 wheel.rod((-.087,0,0),(.085,0,0),radius*.565,DARK,24)
                 wheel.ring((.091,0,0),(1,0,0),radius*.532,.016,LIGHT,24,5)
-                for k in range(5+i%4):
-                    angle = 2*pi*k/(5+i%4)
+                spokes = 10 if i == 5 else 5+i%4
+                for k in range(spokes):
+                    angle = 2*pi*k/spokes
                     wheel.rod((.088,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
-                              .029,STEEL if i in (2,7,8) else LIGHT,6)
+                              .018 if i == 5 else .029,STEEL if i in (2,7,8) else LIGHT,6)
                 wheel.rod((.076,0,0),(.116,0,0),.068,STEEL,12)
                 obj=wheel.build('Tire and alloy',spin,car.paint,smooth=True)
                 car.wheels[0]=obj.data
@@ -180,7 +181,7 @@ def build(i,label,l,b,w,r,h,n,t):
             panes.append([(s*(x+dx),Y+(1-v)*(belt(z)-h),z)
                           for dx,z in [(-.007,z0+.033),(.007,z0+.033),(.007,z1-.054),(-.007,z1-.054)]])
         glass.loft(panes,'87b7c8')
-        if i in (0,4,8,9):
+        if i in (0,4,5,8,9):
             trim.rod((s*(w-.074),belt(1.245),1.245),(s*u,y,1.144),.036,DARK)
             for z in (f+.174,g-.17):
                 trim.rod((s*(u-.109),H-.082,z),(s*(u-.109),H+.049,z),.029,DARK)
@@ -405,7 +406,7 @@ def build(i,label,l,b,w,r,h,n,t):
                 X=.55+.108*j if i==4 else .674
                 strip(stop,s,1,[(X,.823,.146),(X+.051,.85,.138)],white,.058)
         strip(reverse,s,1,[(.428,t-.403,.047),(.593,t-.396,.042)],white,.048)
-    if i in (1,2,3,4,7,8):
+    if i in (1,2,3,4,5,7,8):
         trim.box((0,y+.031,g+.102),(2*u,.069,.209),DARK,.079)
     if i==9:
         trim.rod((0,.63,l+.012),(0,t-.123,l+.012),.007,DARK)
