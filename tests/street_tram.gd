@@ -45,6 +45,14 @@ func verify() -> void:
 		return
 	for i in train.stations.size():
 		var station: Node3D = train.stations[i]
+		# Check the walking query just inside every platform corner, including tilted stops.
+		for x in [train.PLATFORM_INNER_X + .002, train.PLATFORM_OUTER_X - .002]:
+			for z in [train.RAMP_START + .002, train.PLATFORM_END - .002]:
+				var ground := station.to_global(Vector3(x, 0, z))
+				var up := station.global_basis.y
+				ground -= up * (ground.y / up.y)
+				ground.y = 0.0
+				assert(is_finite(train.platform_height(ground)))
 		var walkway := station.get_node_or_null("Platform median walkway") as MeshInstance3D
 		if walkway == null:
 			fail("Missing paved pedestrian approach at stop " + str(i))

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Project tram platform limits at walking height](test-reviews/pier-support-20261227.md#ground-level-tram-platform-checks). Preserve full checks for other heights.
 - [x] [Skip distant pier and ferry ramp checks](test-reviews/pier-support-20261227.md) during pedestrian updates. Verify the driving traces and both landing approaches.
 - [x] [Cache fixed traffic visibility radii](test-reviews/traffic-lane-scan-20261227.md#traffic-visibility-radius). Check road scooter and mirror visibility while keeping shadow margins dynamic.
 - [x] [Reuse the menu backdrop on four paused settings tabs](test-reviews/menu-city-20261227.md#paused-settings). Keep Graphics and World live and restore the camera on close.

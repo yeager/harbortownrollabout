@@ -11,6 +11,7 @@ const RADIUS := 25.0
 const LANE_OFFSET := 6.0
 var stations: Array[Node3D] = []
 var station_hands := MultiMesh.new()
+var ground_platform_east := -INF
 var station_platform_bounds: Array[Rect2] = []
 var road_cars: Array[Dictionary] = []
 var platform_crossing_pairs: Array[AABB] = []
@@ -824,6 +825,17 @@ func _ready() -> void:
 			bounds = Rect2(Vector2(world_bounds.position.x, world_bounds.position.z),
 				Vector2(world_bounds.size.x, world_bounds.size.z)).grow(.001)
 		station_platform_bounds.append(bounds)
+		# Walkers query at world Y = 0. Project the four footprint corners
+		# along local up, including on platforms tilted with the track.
+		var up := station.global_basis.y
+		if absf(up.y) < .5:
+			ground_platform_east = INF
+		else:
+			for x in [PLATFORM_INNER_X, PLATFORM_OUTER_X]:
+				for z in [RAMP_START, PLATFORM_END]:
+					var corner := station.to_global(Vector3(x, 0, z))
+					var ground_x := corner.x - corner.y * up.x / up.y
+					ground_platform_east = maxf(ground_platform_east, ground_x + .01)
 		# Stops lie on the straight portions with space for all three cars.
 		var platform_mid := (PLATFORM_START + PLATFORM_END) * .5
 		var platform := world._make_box("Island platform", Vector3(2.55, .34, PLATFORM_LENGTH),
@@ -1845,6 +1857,7 @@ func _safe_tram_step(step: float, users: Array[AABB], route: Curve3D, offset: fl
 	return step
 
 func platform_height(p: Vector3) -> float:
+	if p.y == 0.0 and p.x > ground_platform_east: return NAN
 	var point := Vector2(p.x, p.z)
 	for i in stations.size():
 		var bounds := station_platform_bounds[i]
