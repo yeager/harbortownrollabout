@@ -35,7 +35,7 @@
 
 | Source | Triangles | Materials | Images |
 | --- | ---: | ---: | ---: |
-| [arcade_bench.glb](<../environment/arcade_bench.glb>) | 136 | 2 | 0 |
+| [arcade_bench.glb](<../environment/arcade_bench.glb>) | 348 | 2 | 0 |
 | [atlas_rail.obj](<../environment/atlas_rail.obj>) | 664 | — | — |
 | [atlas_slab.obj](<../environment/atlas_slab.obj>) | 20 | — | — |
 | [bageri.glb](<../environment/bageri.glb>) | 38,080 | 28 | 0 |

@@ -114,7 +114,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Passenger van | 70 | 65 | 65 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 75](model-reviews/road-fleet.md) |
 | Golf cart | 75 | 65 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 76](model-reviews/road-fleet.md) |
 
-### Buildings and people by weakest axis
+### Buildings, people and street furniture by weakest axis
 
 [Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Recent revisions cover the [museum and road mill](model-reviews/mill-and-hangar.md) as well as the fire station, school, bakery and clinic.
 
@@ -131,6 +131,8 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Villa12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
+| [Arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 75 | 65 | 70 | 55 | 65 | 70 | **55/100** |
+| [Tram shelter bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 70 | 65 | 55 | 45 | 65 | 60 | **45/100** |
 
 ### Gallery entries in actual menu order
 

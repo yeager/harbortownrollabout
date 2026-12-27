@@ -1,4 +1,4 @@
-"""Convert the Bob 0.1.5 assembly into a single UV-mapped game mesh."""
+"""Convert a Bob 1.3.1 assembly into a single UV-mapped game mesh."""
 import json
 from pathlib import Path
 import subprocess
@@ -17,7 +17,7 @@ def import_assembly(script, primary, count, holes, floor=0, uv_angle=None):
     with tempfile.TemporaryDirectory() as work:
         raw = Path(work) / "assembly.glb"
         result = subprocess.check_output([
-            "bob", "eval", "--json", "--scene", "--out", raw, TOOLS / script
+            "bob", "eval", "--full", "--scene", "--out", raw, TOOLS / script
         ], text=True)
         parts = json.loads(result)["parts"]
         assert len(parts) == count
