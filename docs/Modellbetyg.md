@@ -1,87 +1,128 @@
-# Modellbetyg
+# Model quality scorecard
 
 ## Harly Dundersson
 
 Förebilden är [2024 Fat Boy 114](https://h-dmediakit.com/epapi-get/pdf/bikepages/specs/2024/flfbs/specifications_flfbs_us.pdf) med 1 665 mm hjulbas. [Red Rock](https://www.mikesfamous.com/Motorcycles-Harley-Davidson-Fat-Boy-114-2024-New-London-CT-79070dd1-f90e-4234-bd09-b0ca00587270) och [bildserien från Dothan](https://motorcycledealer.com/products/18697.html) gav proportioner, färg och kromdetaljer. Eget tankmärke. Förenklad mekanik, speglar och instrument. Motorljudet bygger på befintlig motorcykelinspelning med sänkt tonhöjd. Bygg med Blender 5.3 och tools/build_harly.py.
 
 
-## Täckning av fordonsgalleriet
+## Current selectable inventory and rating status · 27 December 2026
 
-Fordonsregistret i [spelkoden](../scripts/main.gd) innehåller 66 fordon och galleriet lägger till 3 aktiviteter. Av de 69 posterna har 6 ett samlat modellbetyg här. Övriga kan ha detaljgranskningar i [arbetslistan](Arbetslista.md) och [modellrapporterna](model-reviews/). Namnen nedan följer de engelska nycklarna i fordonsregistret så att varje rad går att spåra till rätt modell.
+The active gallery in [`scripts/main.gd`](../scripts/main.gd) presents **96 selectable entries** in this order: 66 original road IDs, 3 extras, 16 site-bound machines and 11 newer road IDs. The source of public labels is [`scripts/vehicle_labels.gd`](../scripts/vehicle_labels.gd) for all 77 road vehicles and the 3 extras, and [`scripts/workplace_activities.gd`](../scripts/workplace_activities.gd) for the 16 site-bound machines. The bus tile adds its route number, **City bus 74**. Internal stable IDs and asset paths are not public names. This inventory is a registry check, not a 3D quality inspection.
 
-| Galleri | Modell | Samlat modellbetyg |
-| ---: | --- | --- |
-| 1 | Ambulance | Återstår |
-| 2 | Police car | Återstår |
-| 3 | Fire engine | [Släckbil 711](#släckbil-711) |
-| 4 | BWM Y5 N70i | Återstår |
-| 5 | Taxi | Återstår |
-| 6 | Recovery truck | Återstår |
-| 7 | BWM M3 E33 | Återstår |
-| 8 | Volva 241 | Återstår |
-| 9 | Saav 97 | Återstår |
-| 10 | Teslo Model Z | Återstår |
-| 11 | City bus | [Stadsbuss 74](#stadsbuss-74) |
-| 12 | Snowmobile | Återstår |
-| 13 | Volva HT-6 police SUV | Återstår |
-| 14 | Porsje GT5RS | Återstår |
-| 15 | Ice cream van | Återstår |
-| 16 | Mino Kuper S | Återstår |
-| 17 | Pusch Dakotta | Återstår |
-| 18 | Monster truck | Återstår |
-| 19 | A-tractor | Återstår |
-| 20 | Classic cruiser | Återstår |
-| 21 | Volva L91 wheel loader | Återstår |
-| 22 | Farm tractor | Återstår |
-| 23 | Food truck | Återstår |
-| 24 | Ride-on mower | Återstår |
-| 25 | Garbage truck | Återstår |
-| 26 | Norrsjö Shoppa | Återstår |
-| 27 | DAM pickup | Återstår |
-| 28 | Audo Sport Kvattro | Återstår |
-| 29 | Fait Multum | Återstår |
-| 30 | Vovlo 434 | Återstår |
-| 31 | Voksmark Passaro | Återstår |
-| 32 | Tipper truck | Återstår |
-| 33 | Bulldozer | Återstår |
-| 34 | Merseda SLS | Återstår |
-| 35 | Asphalt paver | Återstår |
-| 36 | Concrete mixer | Återstår |
-| 37 | Ladder truck | Återstår |
-| 38 | Road milling machine | Återstår |
-| 39 | Road marking truck | Återstår |
-| 40 | Vacuum truck | Återstår |
-| 41 | Snow blower | Återstår |
-| 42 | Timber truck | Återstår |
-| 43 | Concrete pump truck | Återstår |
-| 44 | Street sweeper | Återstår |
-| 45 | Foord Modell T | Återstår |
-| 46 | Lamborgini Aventaro | Återstår |
-| 47 | Porsje 911 Turbå ’86 | Återstår |
-| 48 | Willis Jip | Återstår |
-| 49 | Bentli Continentale GT | Återstår |
-| 50 | Adrio Matrex 670 SL | Återstår |
-| 51 | Viarello Huntsman 350 Pro 4×4 | Återstår |
-| 52 | Peterbild 379 | Återstår |
-| 53 | Adrio Matrex with Airstrim Globetour | Återstår |
-| 54 | Chevray G-20 Midnight Canyon | Återstår |
-| 55 | Teslo Sybertrak | Återstår |
-| 56 | Volva Bargo 840 heavy recovery | Återstår |
-| 57 | Porsje 917 | Återstår |
-| 58 | Merseda Maybar S 680 | Återstår |
-| 59 | Bucket truck | [Kranbil med arbetskorg](#kranbil-med-arbetskorg) |
-| 60 | Volva Flakväx 460 | Återstår |
-| 61 | Police motorcycle | Återstår |
-| 62 | Emergency doctor | [Akutläkarbil](#akutläkarbil-volva-ht-9) |
-| 63 | Foord Sandcat | Återstår |
-| 64 | Volva Flakväx 6×2 | [Containerlastbil](#containerlastbil-med-krokväxlare) |
-| 65 | Volva AX40 | Återstår |
-| 66 | Harly Dundersson | Återstår |
-| 67 | Volva HT-16 tracked excavator | Återstår |
-| 68 | Tram | [Tvärbanans spårvagn](#tvärbanans-spårvagn) |
-| 69 | Motorboat | Återstår |
+The six selectable-vehicle scores farther down this file are historical reviews with different rubrics, dates and narrower evidence. Some say 100/100; none is adopted here as a current, independently rechecked 99/100 model rating. Buildings, furniture, people, traffic props and other nonselectable objects still need a separate complete inventory. Existing object notes below are historical records, not an exhaustive audit.
 
-Polisbåten och Trionn 530 byggs utanför fordonsgalleriet och behöver egna granskningsposter. Byggnader, möbler och övriga stadsobjekt behöver också en inventering för betygsättning. [Stadens placeringsgranskning](verification/city-placement-20261208.md) dokumenterar frigång och överlapp.
+### Provisional reference-backed vehicle ratings
+
+These are conservative **visual review estimates**, not measured geometric similarity or certified scores. Each axis is judged on a 0–100 scale: silhouette/proportions (S), modeled detail (D), color (C), material response (M), likeness to the cited vehicle class reference (L), and in-game integration (I). The provisional overall score is the **lowest** axis. This strict rule keeps a well-tested mission from masking weak material or anatomy. The user’s 99/100 target requires every axis to reach at least 99 with current evidence. A five-point change is a broad review band, not meaningful precision.
+
+| Selectable model | S | D | C | M | L | I | Provisional overall | Gap to 99 | Main evidence and missing checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Road milling machine | 70 | 65 | 75 | 55 | 65 | 85 | **55/100** | 44 | [Wirtgen W 100 Fi–W 130 Fi official brochure](https://www.wirtgen-group.com/binary/full/o191933v77_W_brochuredatasheet_W100FiW130Fi_1121_V3_EN.pdf#page=1); [matched side/rear day/night game views and pinned job](model-reviews/road-mill-enclosure-20261227.md). Formed housing improves one box, while flat white surfaces, simplified crawler/conveyor forms and no full material-map review limit the score. Native Windows and measured frame cost are open. |
+| Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 39 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
+| Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 39 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
+
+### Gallery entries in actual menu order
+
+`Not scored` means no current six-axis review. Links in the final column point only to older, noncomparable scores; they do not fill the current rating.
+
+| Gallery slot | Public menu label | Stable selection identity | Current six-axis rating | Older score record |
+| ---: | --- | --- | --- | --- |
+| 1 | Ambulance | Road ID 0 | Not scored | — |
+| 2 | Police car | Road ID 1 | Not scored | — |
+| 3 | Fire engine | Road ID 2 | Not scored | [Historical fire-engine score](#släckbil-711) |
+| 4 | Luxury SUV | Road ID 3 | Not scored | — |
+| 5 | Taxi | Road ID 4 | Not scored | — |
+| 6 | Recovery truck | Road ID 5 | Not scored | — |
+| 7 | Sports sedan | Road ID 6 | Not scored | — |
+| 8 | Classic estate | Road ID 7 | Not scored | — |
+| 9 | Classic fastback | Road ID 8 | Not scored | — |
+| 10 | Electric sedan | Road ID 9 | Not scored | — |
+| 11 | City bus 74 | Road ID 10 | Not scored | [Historical bus score](#stadsbuss-74) |
+| 12 | Snowmobile | Road ID 11 | Not scored | — |
+| 13 | Police SUV | Road ID 12 | Not scored | — |
+| 14 | Track coupe | Road ID 13 | Not scored | — |
+| 15 | Ice cream van | Road ID 14 | Not scored | — |
+| 16 | Small convertible | Road ID 15 | Not scored | — |
+| 17 | Moped | Road ID 16 | Not scored | — |
+| 18 | Monster truck | Road ID 17 | Not scored | — |
+| 19 | A-tractor | Road ID 18 | Not scored | — |
+| 20 | Classic cruiser | Road ID 19 | Not scored | — |
+| 21 | Wheel loader | Road ID 20 | Not scored | — |
+| 22 | Farm tractor | Road ID 21 | Not scored | — |
+| 23 | Food truck | Road ID 22 | Not scored | — |
+| 24 | Ride-on mower | Road ID 23 | Not scored | — |
+| 25 | Garbage truck | Road ID 24 | Not scored | — |
+| 26 | Shopping trike | Road ID 25 | Not scored | — |
+| 27 | Pickup truck | Road ID 26 | Not scored | — |
+| 28 | Rally coupe | Road ID 27 | Not scored | — |
+| 29 | Compact MPV | Road ID 28 | Not scored | — |
+| 30 | Classic saloon | Road ID 29 | Not scored | — |
+| 31 | Family estate | Road ID 30 | Not scored | — |
+| 32 | Tipper truck | Road ID 31 | Not scored | — |
+| 33 | Bulldozer | Road ID 32 | Not scored | — |
+| 34 | Gullwing coupe | Road ID 33 | Not scored | — |
+| 35 | Asphalt paver | Road ID 34 | Not scored | — |
+| 36 | Concrete mixer | Road ID 35 | Not scored | — |
+| 37 | Ladder truck | Road ID 36 | Not scored | — |
+| 38 | Road milling machine | Road ID 37 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 39 | Road marking truck | Road ID 38 | Not scored | — |
+| 40 | Vacuum truck | Road ID 39 | Not scored | — |
+| 41 | Snow blower | Road ID 40 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 42 | Timber truck | Road ID 41 | Not scored | — |
+| 43 | Concrete pump truck | Road ID 42 | Not scored | — |
+| 44 | Street sweeper | Road ID 43 | Not scored | — |
+| 45 | Vintage car | Road ID 44 | Not scored | — |
+| 46 | Supercar | Road ID 45 | Not scored | — |
+| 47 | Classic sports car | Road ID 46 | Not scored | — |
+| 48 | Off-road vehicle | Road ID 47 | Not scored | — |
+| 49 | Grand tourer | Road ID 48 | Not scored | — |
+| 50 | Motorhome | Road ID 49 | Not scored | — |
+| 51 | All-terrain vehicle | Road ID 50 | Not scored | — |
+| 52 | Long-nose truck | Road ID 51 | Not scored | — |
+| 53 | Motorhome with caravan | Road ID 52 | Not scored | — |
+| 54 | Camper van | Road ID 53 | Not scored | — |
+| 55 | Electric pickup | Road ID 54 | Not scored | — |
+| 56 | Heavy recovery truck | Road ID 55 | Not scored | — |
+| 57 | Racing sports car | Road ID 56 | Not scored | — |
+| 58 | Luxury saloon | Road ID 57 | Not scored | — |
+| 59 | Bucket truck | Road ID 58 | Not scored | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
+| 60 | Hooklift truck | Road ID 59 | Not scored | — |
+| 61 | Police motorcycle | Road ID 60 | Not scored | — |
+| 62 | Emergency doctor SUV | Road ID 61 | Not scored | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |
+| 63 | Armoured police vehicle | Road ID 62 | Not scored | — |
+| 64 | Three-axle hooklift truck | Road ID 63 | Not scored | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
+| 65 | Articulated dumper | Road ID 64 | Not scored | — |
+| 66 | Cruiser motorcycle | Road ID 65 | Not scored | — |
+| 67 | Tracked excavator | Extra 1 | Not scored | — |
+| 68 | Tram | Extra 2 | Not scored | [Historical tram score](#tvärbanans-spårvagn) |
+| 69 | Motorboat | Extra 3 | Not scored | — |
+| 70 | Combine harvester | Site `combine` | Not scored | — |
+| 71 | Mobile crane | Site `mobile_crane` | Not scored | — |
+| 72 | Warehouse forklift | Site `warehouse_forklift` | Not scored | — |
+| 73 | Ice resurfacer | Site `ice_resurfacer` | Not scored | — |
+| 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 75 | Telescopic handler | Site `telescopic_handler` | Not scored | — |
+| 76 | Forestry harvester | Site `forestry_harvester` | Not scored | — |
+| 77 | Tractor with round baler | Site `round_baler` | Not scored | — |
+| 78 | Tree spade truck | Site `tree_spade` | Not scored | — |
+| 79 | Watering tanker truck | Site `watering_tanker` | Not scored | — |
+| 80 | Mobile wood chipper | Site `wood_chipper` | Not scored | — |
+| 81 | Snow groomer | Site `snow_groomer` | Not scored | — |
+| 82 | Road-rail maintenance truck | Site `road_rail` | Not scored | — |
+| 83 | Track tamping machine | Site `track_tamper` | Not scored | — |
+| 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | Not scored | — |
+| 85 | Rescue hovercraft | Site `rescue_hovercraft` | Not scored | — |
+| 86 | City hatchback | Road ID 66 | Not scored | — |
+| 87 | Mini hatchback | Road ID 67 | Not scored | — |
+| 88 | Hybrid hatchback | Road ID 68 | Not scored | — |
+| 89 | Family hatchback | Road ID 69 | Not scored | — |
+| 90 | Compact estate | Road ID 70 | Not scored | — |
+| 91 | Large estate | Road ID 71 | Not scored | — |
+| 92 | Family sedan | Road ID 72 | Not scored | — |
+| 93 | Compact crossover | Road ID 73 | Not scored | — |
+| 94 | Compact SUV | Road ID 74 | Not scored | — |
+| 95 | Passenger van | Road ID 75 | Not scored | — |
+| 96 | Golf cart | Road ID 76 | Not scored | — |
 
 ## Tvärbanans spårvagn
 
