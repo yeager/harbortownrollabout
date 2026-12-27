@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] [Fix paving visibility at seven libraries](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) and verify all six western walks.
-- [ ] Check the revised approaches after dark and in winter.
+- [x] [Check all library approaches after dark and with snow cover](model-reviews/library-whole-building-20261227.md#western-library-exteriors-28-december-2026), share lighting and batch copperwork.
+- [ ] Review the six western library rear elevations and improve public entrance details.
 - [x] [Group police office panes by wall and vary lighting](model-reviews/police-station-whole-building-20261227.md#office-glazing).
 - [ ] Verify police side-window brightness at oblique angles in rain.
 - [x] [Match seat and backrest timber at four tram stops](model-reviews/tram-bench-seat-20261219.md#timber-revision) and batch the backrest boards.

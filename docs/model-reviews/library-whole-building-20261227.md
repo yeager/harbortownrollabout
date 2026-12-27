@@ -64,3 +64,22 @@ The core and the western pilot now share a clockwise paving mesh builder with fi
 The public entrance is more legible against the lawn, consistent with the emphasis on the portal in the Stockholm reference above. Core integration rises provisionally from 45 to 55. The plain rear and lack of service access still limit it. Material response now sets the minimum at 50. The six western entrances share the fix but still lack several core details and are not scored as equivalent buildings.
 
 The new library_approaches scenario checks top winding at all seven sites, nine physics rays and foot heights per western path, both flanking walls and the closed interior, and normal walking input to each western threshold and back. The walker stopped about 7 cm short of each threshold centre. The final verbose run exited cleanly after allowing startup callbacks to run. street_addresses passed with 76 addresses and world_name_signs passed in all seven locales. Night and winter checks of these revised paths remain open.
+
+## Western library exteriors, 28 December 2026
+
+[All seven entrances at night and with snow cover](../verification/library-winter-20261228.jpg). The two left columns pair the core and six western entrances. The right column compares original and revised fittings and lighting at the first western site by night, then in snow, followed by a path crop.
+
+The existing Stockholm and Kalmar references above guide the emphasis on a legible public entrance. The six copies have a clear book display and distinctive copper silhouette, but their small flat canopy lacks the core's projecting sign, return and detailed portal. Their blank rear is visible in the earlier western survey. All six fronts now have warmer reading-room light and more legible staggered paving. Provisional western scores are 65 shape, 45 detail, 65 colour, 50 material, 50 design fidelity and 55 integration. Detail limits this group to 45. Rear evidence still comes from one representative site. The overlay models reduced snow retention on maintained paths. The screenshots use forced snow cover on ground materials and do not assess a live storm.
+
+One shared glass finish serves 28 upper panes and one granite finish serves the seven buildings. Each address draws 75 matching seams, collars, anchors and brackets in seven batches. One unmatched anchor stays independent. The original source meshes remain available for walking bounds.
+
+Godot NG 26443087b on Linux llvmpipe Compatibility, 900 × 720, paused, 30 m far plane. The camera looked at the western library at (-400, -24). The same process alternated original and revised rendering in ABBA BAAB order. Each sample settled for two frames and measured five. The comparison toggled the fittings, western glazing and entrance paving together.
+
+| Condition | Draws before → after | Mean ms/frame | Median five-frame sample in ms/frame |
+| --- | ---: | ---: | ---: |
+| Night | 322 → 247 | 46.65 → 45.69 | 46.37 → 45.47 |
+| Winter ground | 548 → 421 | 42.84 → 43.46 | 43.10 → 42.77 |
+
+Night improved in this short run. Winter results were mixed. These are local software-rendered samples, with no hardware GPU, driving or Windows inference.
+
+The extended library_approaches scenario passed shared mesh, material, lighting, paving and walking checks. street_addresses and world_name_signs passed in fresh profiles.

@@ -15,10 +15,38 @@ func verify() -> void:
 	await physics_frame
 	var checked := 0
 	var valid := true
+	var exterior = game.library_exterior
+	var library_count := 0
+	for model in game.get_children():
+		if model.scene_file_path != "res://environment/bibliotek.glb":
+			continue
+		library_count += 1
+		var panes := model.find_children("Upper glazing*", "MeshInstance3D", true, false)
+		assert(panes.size() == 4)
+		for pane: MeshInstance3D in panes:
+			assert(pane.material_override == exterior.glass)
+		var groups := model.find_children("Library copperwork*", "MultiMeshInstance3D", false, false)
+		assert(groups.size() == 7)
+		var instances := 0
+		for group: MultiMeshInstance3D in groups:
+			assert(group.multimesh in exterior.batches)
+			instances += group.multimesh.instance_count
+		assert(instances == 75 and exterior.members.size() == instances)
+		for path in exterior.members:
+			assert(model.get_node(path).layers == 0)
+	assert(library_count == 7)
+	for mode in [1, 0]:
+		game.time_mode = mode
+		game._update_daylight(0)
+		var night: float = exterior.glass.get_shader_parameter("night")
+		assert(night > .8 if mode == 1 else night < .2)
 	var ramps := 0
 	for path in get_nodes_in_group("pedestrian_only_pavement"):
 		if not path is MeshInstance3D or not ("library sidewalk approach" in path.name.to_lower()):
 			continue
+		assert(path.material_override == game.library_paving)
+		assert(game.library_paving in game.ground_finishes)
+		assert(game.library_paving != game.sidewalk_finish)
 		var faces: PackedVector3Array = path.mesh.get_faces()
 		var a := faces[1] - faces[0]
 		var b := faces[2] - faces[0]

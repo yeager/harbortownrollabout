@@ -195,7 +195,8 @@ var projector_finish: StandardMaterial3D
 var estate_instrument_lights: Array[StandardMaterial3D] = []
 var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
-var library_glazing: ShaderMaterial
+var library_exterior := preload("res://scripts/library_exterior.gd").new()
+var library_paving: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
 var clinic_windows := preload("res://scripts/clinic_windows.gd").new()
 var bus_plate_finish: StandardMaterial3D
@@ -7413,7 +7414,7 @@ func _build_west_district() -> Array[Transform3D]:
 				add_child(home)
 				_localize_building_sign(home)
 				if home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
-					_finish_library_granite(home)
+					_finish_library_exterior(home)
 				elif home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					_finish_bakery_awning(home)
 				elif home.scene_file_path == BUILDING_SCENES["Vårdcentralen"]:
@@ -14390,7 +14391,7 @@ func _build_city_blocks() -> void:
 	for i in 3:
 		_make_box("Backrest board",Vector3(2.0,.135,.065),Vector3(30,.86+i*.17,21.927),Color("#926e4e"),true)
 
-func _finish_library_granite(model: Node3D) -> void:
+func _finish_library_exterior(model: Node3D) -> void:
 	# The replacement flight starts at the centre of the bottom step.
 	var steps := model.find_child("Side entrance granite steps", true, false) as MeshInstance3D
 	var bounds := steps.get_aabb()
@@ -14401,8 +14402,8 @@ func _finish_library_granite(model: Node3D) -> void:
 	rails.owner = null
 	rails.reparent(steps, false)
 	entry.free()
-	var granite := ShaderMaterial.new()
-	granite.shader = preload("res://environment/library_granite.gdshader")
+	library_exterior.install(model)
+	var granite: ShaderMaterial = library_exterior.granite
 	for pattern in ["Entry threshold", "Granite sill*", "Granite lintel*", "Side entrance granite steps"]:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			part.set_surface_override_material(0, granite)
@@ -14497,13 +14498,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		for mesh_name in ["Brick library", "Brick gable"]:
 			var wall := model.find_child(mesh_name, true, false) as MeshInstance3D
 			wall.material_override = masonry
-		library_glazing = ShaderMaterial.new()
-		library_glazing.shader = preload("res://environment/library_glazing.gdshader")
-		for pane: MeshInstance3D in model.find_children("Upper glazing*", "MeshInstance3D", true, false):
-			var glass := pane.get_active_material(0) as StandardMaterial3D
-			library_glazing.set_shader_parameter("glass_color", glass.albedo_color)
-			pane.material_override = library_glazing
-		_finish_library_granite(model)
+		_finish_library_exterior(model)
 		_detail_library_portal(model)
 		_build_library_threshold_grille(model)
 		_build_library_frontage(model)
@@ -14800,7 +14795,13 @@ func _add_library_paving(label: String, x: float, street: float, door: float, st
 	path.mesh = surface.commit()
 	path.position = Vector3(x, 0.0, (street + door) * .5)
 	path.rotation.y = PI if door < street else 0.0
-	path.material_override = sidewalk_finish
+	if not library_paving:
+		library_paving = sidewalk_finish.duplicate() as ShaderMaterial
+		library_paving.set_shader_parameter("snow_retention", .38)
+		library_paving.set_shader_parameter("paving_size", Vector2(.5, .33))
+		library_paving.set_shader_parameter("paving_stagger", .5)
+		ground_finishes.append(library_paving)
+	path.material_override = library_paving
 	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	path.add_to_group("pedestrian_only_pavement")
 	add_child(path, true)
@@ -17175,8 +17176,7 @@ func _update_daylight(delta: float) -> void:
 	if lights_on or police_boat_lights_on:
 		_update_emergency_lights()
 	graphics_quality.optics.apply_air(city_env, city_sun, graphics_quality, night)
-	if library_glazing:
-		library_glazing.set_shader_parameter("night", night)
+	library_exterior.glass.set_shader_parameter("night", night)
 	bakery_display.set_night(night)
 	clinic_windows.glass.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)
