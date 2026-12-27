@@ -30,7 +30,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic fastback | 60 | 60 | 65 | 50 | 55 | 65 | **50/100** | 50 | [Rear wing and lamp revision](model-reviews/early-fleet.md#fastback-revision) |
 | Electric sedan | 65 | 60 | 65 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
-| Snowmobile | 60 | 55 | 60 | 45 | 55 | 45 | **45/100** | 55 | [Road ID 11](model-reviews/mixed-fleet.md) |
+| Snowmobile | 60 | 55 | 60 | 45 | 55 | 60 | **45/100** | 55 | [Rider and visor](model-reviews/mixed-fleet.md#snowmobile-rider-revision) |
 | Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
 | Ice cream van | 60 | 65 | 75 | 50 | 55 | 70 | **50/100** | 50 | [Road ID 14](model-reviews/mixed-fleet.md) |
 | Small convertible | 70 | 65 | 70 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 15](model-reviews/mixed-fleet.md) |

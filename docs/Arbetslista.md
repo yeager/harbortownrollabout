@@ -8,7 +8,8 @@
 - [x] [Compare gallery slots 4–11 with reference photographs](model-reviews/early-fleet.md).
 - [x] [Reshape the fastback rear and verify both lamp supports](model-reviews/early-fleet.md#fastback-revision). The revised provisional score is 50/100.
 - [x] [Review eight more vehicles and seat the four track coupe indicators](model-reviews/mixed-fleet.md).
-- [ ] Check the snowmobile rider helmet and foot placement and reshape the classic cruiser rear.
+- [x] [Fit snowmobile helmets and revise both rider poses](model-reviews/mixed-fleet.md#snowmobile-rider-revision).
+- [ ] Reshape the classic cruiser rear.
 - [ ] Review the remaining 48 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.

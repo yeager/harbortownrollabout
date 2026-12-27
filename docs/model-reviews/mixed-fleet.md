@@ -18,3 +18,11 @@ The [snowmobile through convertible](../verification/mixed-fleet-0.jpg) and [mop
 The general bounds included the wing and put the signals outside the nose and tail. The model now uses the local slopes of the moulded apron and smoked rear housing. The gallery test selects each side and tests nine points per housing against the corresponding imported triangles. The Linux gallery run passed all 77 road selections and three special launches.
 
 [Corrected daylight views](../verification/coupe-indicators.jpg) show the right signal active. The bright patch inside the near front duct needs a separate inspection.
+
+## Snowmobile rider revision
+
+The [visor reference](<https://commons.wikimedia.org/wiki/File%3AFixing_the_helmet.jpg>) informed the dark shell and curved screen. The [rider reference](<https://commons.wikimedia.org/wiki/File%3ASnowmobileSkippingCloseupAugust2009WatercrossAtUnion.jpg>) shows the helmet in use. These are visual references only. The game reuses the moped shell with a blue finish and adds a 48-triangle visor on first selection. The wardrobe suppresses ordinary headwear while riding.
+
+[Axel and Alma in the city](../verification/snowmobile-riders.jpg) use the same knee and boot targets in vehicle coordinates. An earlier low knee position let the side panel cut through the trousers despite valid boot and hand positions. The final boot centres are 50 mm farther forward and 31 mm farther out than in the original pose.
+
+The Linux gallery test checks crown clearance and visor visibility after returning from the cockpit. Both boots must overlap a traction bar and reach its height within 5 mm. Both palms must be within 5 mm of the grip targets. The integration estimate rises to 60. The overall estimate stays at 45 because the large blue cowl still has little surface variation. Snow, night and optional private avatars need separate checks.

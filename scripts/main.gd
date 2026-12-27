@@ -19304,10 +19304,10 @@ func _build_depot() -> void:
 		_build_driving_legs(road_driver,"AlmaMonsterLegs" if alma else "AxelMonsterLegs",
 			Vector3(.16,.71,-.32), Vector3(.15,monster_ankle_y,-.32))
 		var sled_origin_y := .878 - .64 * scale_y
-		var sled_ankle := Vector3(.37, .352 - sled_origin_y, .14 - SLED_SEAT_Z) / scale_y
+		var sled_ankle := Vector3(.401, .352 - sled_origin_y, .09 - SLED_SEAT_Z) / scale_y
 		sled_ankle += Vector3(0, boot_sole_offset, .05)
 		_build_driving_legs(road_driver,"AlmaSledLegs" if alma else "AxelSledLegs",
-			Vector3(.43, .73, -.29), sled_ankle)
+			Vector3(.445, .86 - sled_origin_y, -.055 - SLED_SEAT_Z) / scale_y, sled_ankle)
 		var tractor_origin := PLAYER_DRIVER_HEADS[FARM_TRACTOR] - Vector3(0, 1.635, -.003) * scale_y
 		var tractor_ankle := (Vector3(.17, 1.545 + .039, .035) - Vector3(0, tractor_origin.y, tractor_origin.z)) / scale_y
 		tractor_ankle += Vector3(0, boot_sole_offset, .05)
@@ -31003,6 +31003,45 @@ func _finish_snowmobile_panels(model: Node3D) -> void:
 	bonnet.set_surface_override_material(0, graphite)
 
 
+func _fit_sled_helmet(wearing: bool) -> void:
+	var helmet := road_driver.get_node_or_null("Snowmobile helmet") as MeshInstance3D
+	if helmet:
+		helmet.visible = wearing
+		return
+	if not wearing:
+		return
+	helmet = MeshInstance3D.new()
+	helmet.name = "Snowmobile helmet"
+	helmet.mesh = MopedRider._helmet_shell()
+	helmet.position = road_driver.get_node("Face").position
+	helmet.material_override = _material(Color("#193052"), .25)
+	road_driver.add_child(helmet)
+
+	# Sweep the screen under the brow and back to the temple on each side.
+	var screen := SurfaceTool.new()
+	screen.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 25:
+		var angle := (i - 12) * .115
+		for row in 2:
+			var height := .073 if row == 0 else -.088 + .053 * absf(sin(angle))
+			screen.set_normal(Vector3(sin(angle), 0, -cos(angle)))
+			screen.add_vertex(Vector3(.151*sin(angle), height, -.182*cos(angle)))
+		if i > 0:
+			var k := 2 * i
+			for vertex in [k-2, k, k-1, k-1, k, k+1]:
+				screen.add_index(vertex)
+	var tint := StandardMaterial3D.new()
+	tint.albedo_color = Color(.28, .52, .69, .36)
+	tint.roughness = .14
+	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	screen.set_material(tint)
+	var visor := MeshInstance3D.new()
+	visor.name = "Curved visor"
+	visor.mesh = screen.commit()
+	visor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	helmet.add_child(visor)
+
 func _fit_snowmobile_grips(model: Node3D) -> void:
 	var bars := model.find_child("HandlebarPivot", true, false) as Node3D
 	var trim := Node3D.new()
@@ -39811,7 +39850,8 @@ func _refresh_ui() -> void:
 			var legs: Node3D = road_driver.get_node("Alma Sandcat legs" if play_as_alma else "Axel Sandcat legs")
 			legs.show()
 		moped_pose.visible = on_moped
-		wardrobe.set_helmet(road_driver.get_node("Jacket/WeatherClothing"), on_moped)
+		_fit_sled_helmet(vehicle_index == SNOWMOBILE)
+		wardrobe.set_helmet(road_driver.get_node("Jacket/WeatherClothing"), on_moped or vehicle_index == SNOWMOBILE)
 		if on_moped and vehicle_model.is_inside_tree():
 			moped_pose.fit_to(vehicle_model)
 		for arm in road_driver.get_meta("arms"):

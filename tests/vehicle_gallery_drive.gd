@@ -1463,13 +1463,36 @@ func check_driving(game) -> void:
 				if index == game.SNOWMOBILE:
 					var car: Node3D = game.ambulance
 					var inverse := car.global_transform.affine_inverse()
-					var bar := game.vehicle_model.find_child("Running board traction bar", true, false) as MeshInstance3D
-					var tread := (inverse * bar.global_transform) * bar.get_aabb()
+					var helmet := game.road_driver.get_node("Snowmobile helmet") as MeshInstance3D
+					var hair := game.road_driver.get_node("Hair") as MeshInstance3D
+					var hair_box := (helmet.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
+					var clearance := helmet.get_aabb().end.y - hair_box.end.y
+					var layers := game.road_driver.get_node("Jacket/WeatherClothing") as Node3D
+					if not helmet.get_node("Curved visor").is_visible_in_tree() or clearance < .005 or clearance > .06 \
+							or layers.get_node("Knit cap").visible or layers.get_node("Rain hat").visible:
+						printerr("Snowmobile helmet fit failed for ", character)
+						quit(1)
+						return
 					var legs := game.road_driver.get_node("AlmaSledLegs" if alma else "AxelSledLegs") as Node3D
-					for boot: MeshInstance3D in legs.find_children("* boot", "MeshInstance3D", true, false):
+					var boots := legs.find_children("* boot", "MeshInstance3D", true, false)
+					var bars: Array = game.vehicle_model.find_children("Running board traction bar*", "MeshInstance3D", true, false)
+					if boots.size() != 2 or not legs.is_visible_in_tree():
+						printerr("Missing snowmobile boots for ", character)
+						quit(1)
+						return
+					for boot: MeshInstance3D in boots:
 						var sole := (inverse * boot.global_transform) * boot.get_aabb()
-						if absf(sole.position.y - tread.end.y) > .005:
-							printerr("Snowmobile boots must reach the running board for ", character)
+						var supported := false
+						for bar: MeshInstance3D in bars:
+							var tread := (inverse * bar.global_transform) * bar.get_aabb()
+							var center := sole.get_center()
+							if absf(sole.position.y - tread.end.y) <= .005 \
+									and absf(center.x - tread.get_center().x) < tread.size.x * .5 \
+									and absf(center.z - tread.get_center().z) < sole.size.z * .5:
+								supported = true
+								break
+						if not supported:
+							printerr("Snowmobile boot misses tread for ", character, sole)
 							quit(1)
 							return
 					var arms: Array = game.road_driver.get_meta("arms")
