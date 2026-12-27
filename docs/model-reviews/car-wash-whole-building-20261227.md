@@ -30,3 +30,11 @@ The delivered [`wash_hall.glb`](../../environment/wash_hall.glb) has four meshes
 ## Pinned verification and limits
 
 `tests/wash_hall.gd` passed on pinned Godot NG with **zero failures**. It checks the hall is more than 30 m from the former petrol wash, old-site non-trigger, clean driving through both directions, the lane height/foot clearance, map routes, stopping and cleaning, oversized-vehicle protection, and steering through both road approaches. The earlier [wash-hall construction review](wash-hall.md) records broader audio and graphical QA. The new captures verify current placement and sampled appearance, not a timed frame-rate improvement, detailed moving-brush animation or Windows rendering. No active source was changed.
+
+## Wider apron follow-up, 2026-12-27
+
+The paved apron is now 12.8 m wide rather than 10 m; its 32.8 m length, level, material, hall position and wash mechanics are unchanged. This follows the broad paved approach in the [Beckmann facility reference](https://www.beckmann-gmbh.de/fileadmin/user_upload/pdfs/broschueren/Brochure_Cleaning.pdf#page=1). Paired actual-city north and south portal, side and overview views by day and night show that the extra paving grounds the separate building without covering the street or adjacent building fronts. The user's reference images remain private.
+
+![Wider car-wash apron in actual-city north, south and side day and night views](../verification/car-wash-apron-20261227.jpg)
+
+The new apron bounds are x `-118` to `-105.2` and z `-40.4` to `-7.6`. Scratch probes found no tree trunks inside, no new building overlap beyond the wash's own side beams, and walking clearance at both new outer edges. The pinned wash test again passed with zero failures on the integrated source. This remains one existing BoxMesh with the same 12 triangles, material and nominal draw owner; near fixed-view and city-overview counters were unchanged. Some far-view counters varied from unrelated visibility changes between runs, so these captures do not establish an FPS improvement. The conservative whole-site score remains **45/100**; material response and detail still need work toward 99.
