@@ -250,6 +250,11 @@ var street_lights: Array[SpotLight3D] = []
 var culled_street_lights: Dictionary[SpotLight3D, bool] = {}
 var street_light_scan_age := .1
 var street_light_last_scan := Vector3.INF
+const STREET_LIGHT_SCAN_RADIUS := 16.0
+const STREET_LIGHT_RETURN_DISTANCE := 65.0
+var street_light_scan_center := Vector3.INF
+var street_light_scan_count := 0
+var street_light_candidates: Array[SpotLight3D] = []
 var rendered_street_light_and_tree_night := -1.0
 var lamp_glass: StandardMaterial3D
 var broken_lamp_glass: StandardMaterial3D
@@ -17165,6 +17170,7 @@ func _update_daylight(delta: float) -> void:
 			lamp.light_energy = street_light_energy
 		if not street_lights_visible:
 			culled_street_lights.clear()
+			street_light_scan_center = Vector3.INF
 		elif last_night <= .05:
 			street_light_scan_age = .1
 		lamp_glass.emission_energy_multiplier = .1 + night * 3.0
@@ -17596,6 +17602,8 @@ func _street_lamp_faulted(light: Light3D) -> bool:
 	return light.has_meta("service_outage") or light.get_parent().has_meta("broken_signal")
 
 func _refresh_street_lamp_fault(light: Light3D) -> void:
+	# Crossing lamps can move when a mast falls or is restored.
+	street_light_scan_center = Vector3.INF
 	var faulted := _street_lamp_faulted(light)
 	var diffuser: MeshInstance3D = light.get_meta("street_diffuser")
 	diffuser.material_override = broken_lamp_glass if faulted else lamp_glass
@@ -32462,10 +32470,23 @@ func _update_street_light_render_distance(delta: float) -> void:
 		return
 	street_light_scan_age = 0.0
 	street_light_last_scan = viewpoint
-	for lamp: SpotLight3D in street_lights:
+	# A culled lamp beyond the return distance plus the travel allowance
+	# cannot enter range until the next full scan.
+	var rebuild := (street_light_scan_count != street_lights.size()
+		or viewpoint.distance_squared_to(street_light_scan_center) >= STREET_LIGHT_SCAN_RADIUS * STREET_LIGHT_SCAN_RADIUS)
+	if rebuild:
+		street_light_scan_center = viewpoint
+		street_light_scan_count = street_lights.size()
+		street_light_candidates.clear()
+	# Allow a crossing lamp to swing through its entire fall tween.
+	# Its offset from the pivot is less than 4 m.
+	const LIMIT := STREET_LIGHT_RETURN_DISTANCE + STREET_LIGHT_SCAN_RADIUS + 8.0
+	for lamp: SpotLight3D in (street_lights if rebuild else street_light_candidates):
 		var distance_squared := viewpoint.distance_squared_to(lamp.global_position)
+		if rebuild and distance_squared <= LIMIT * LIMIT:
+			street_light_candidates.append(lamp)
 		if culled_street_lights.has(lamp):
-			if distance_squared < 65.0 * 65.0:
+			if distance_squared < STREET_LIGHT_RETURN_DISTANCE * STREET_LIGHT_RETURN_DISTANCE:
 				lamp.light_energy = last_night * 3.2
 				if not _street_lamp_faulted(lamp):
 					lamp.show()

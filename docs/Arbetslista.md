@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reduce repeated night streetlight scans](test-reviews/street-light-candidates-20261227.md) from 17.67 to 2.99 µs on the Linux test route. All 285,600 lamp states matched.
 - [x] Fit a [Tripo resident to the commuter bicycle](model-reviews/commuter-rider-20261227.md), with a standing pose for the café courier. Replace the round rider and tubular saddle.
 - [ ] Review the remaining rider shoulder fold, torso motion and repeated clothing in day, night and rain. Aim for 100/100 across all six axes.
 - [x] [Connect all eight bakery entrances](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) to the sidewalks, seat the address plates against the cladding and verify both orientations.

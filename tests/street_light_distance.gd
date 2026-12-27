@@ -70,5 +70,25 @@ func check() -> void:
 	game._update_daylight(0)
 	game._update_street_light_render_distance(.2)
 	assert(not target.visible and game.culled_street_lights.is_empty())
+	# Compare the accelerated scans with independent per-lamp hysteresis.
+	var outside := {}
+	var checked := 0
+	game.time_mode = 1
+	game._update_daylight(0)
+	for z in [-500, -88, 0, 110]:
+		for i in 420:
+			var view := Vector3(-410 + i * 1.1, 4, z)
+			game.camera.global_position = view
+			game._update_street_light_render_distance(.11)
+			for lamp: SpotLight3D in game.street_lights:
+				var distance := view.distance_squared_to(lamp.global_position)
+				if distance > 70 * 70:
+					outside[lamp] = true
+				elif distance < 65 * 65:
+					outside.erase(lamp)
+				assert(game.culled_street_lights.has(lamp) == outside.has(lamp))
+				assert(lamp.visible == (not outside.has(lamp) and not game._street_lamp_faulted(lamp)))
+				checked += 1
+	print("Street light state comparisons: ", checked)
 	print("Street light distance passed")
 	game._finish_quit(false)
