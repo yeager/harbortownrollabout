@@ -296,20 +296,26 @@ func run() -> void:
 	var delivery_message := "Barley delivered to Kornvik."
 	assert(not game.phone.delivery_receipts.has(delivery_message))
 	var starting_pose: Transform3D = farm.combine.transform
+	var hubs: Array[Vector3] = []
+	for wheel: Node3D in farm.wheel_pivots:
+		hubs.append(farm.combine.to_local(wheel.global_position))
 	var steering_hub: Vector3 = farm.steering_wheel.position
 	assert(farm.steering_wheel.get_child_count() == 5)
 	for frame in 30:
 		farm.advance(Vector2.RIGHT, 1.0/60)
 	assert(farm.steering_wheel_angle > 2.0 and farm.steering_wheel.position == steering_hub)
+	check_rear_steering(farm, hubs, 1)
 	assert(not farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
 	var rim_normal := Vector3(0, -.441, .897).normalized()
 	assert((farm.steering_wheel.basis * rim_normal).is_equal_approx(rim_normal))
 	for frame in 60:
 		farm.advance(Vector2.LEFT, 1.0/60)
 	assert(farm.steering_wheel_angle < -2.0 and farm.steering_wheel.position == steering_hub)
+	check_rear_steering(farm, hubs, -1)
 	for frame in 30:
 		farm.advance(Vector2.ZERO, 1.0/60)
 	assert(farm.steering_wheel.basis.is_equal_approx(Basis.IDENTITY))
+	check_rear_steering(farm, hubs, 0)
 	assert(farm.combine.transform.is_equal_approx(starting_pose))
 	assert(farm.brake_pedals.size() == 2 and farm.drive_lever.get_child_count() == 3)
 	game.mouse_gas = true
@@ -401,6 +407,7 @@ func run() -> void:
 	# Leave the field along the access lane before turning toward the intake.
 	var waypoints := [Vector2(12, -8), Vector2(farm.UNLOAD_PARK.x, farm.UNLOAD_PARK.z)]
 	var waypoint := 0
+	var checked_moving_turn := false
 	for frame in 3600:
 		var position := Vector2(farm.combine.position.x, farm.combine.position.z)
 		if waypoint == 0 and position.distance_to(waypoints[0]) < 1.0:
@@ -416,11 +423,15 @@ func run() -> void:
 		Input.action_press("ui_left", clampf(-turn * 2.4, 0.0, 1.0))
 		Input.action_press("ui_up", throttle)
 		game._walk(1.0 / 60.0)
+		if not checked_moving_turn and absf(farm.steering_wheel_angle) > 2.0 and farm.drive_speed > .5:
+			check_rear_steering(farm, hubs, 1 if farm.steering_wheel_angle > 0 else -1)
+			checked_moving_turn = true
 		if farm.delivered:
 			break
 	for action in ["ui_left", "ui_right", "ui_up"]:
 		Input.action_release(action)
 	assert(game.vehicle_audio.grain_delivery.playing)
+	assert(checked_moving_turn)
 	assert(game.vehicle_audio.grain_delivery.position == farm.DELIVERY)
 	game.vehicle_audio.grain_delivery.stop()
 	assert(farm.delivered, "The combine did not reach Kornvik from the field: %s" % farm.combine.position)
@@ -489,6 +500,21 @@ func _assert_crop_visibility(farm: Node3D) -> void:
 				assert((farm.ears.get_instance_transform(first + stem).origin.y < 0) == cut)
 				assert((farm.stubble.get_instance_transform(first + stem).origin.y >= 0) == cut)
 				assert((farm.straw.get_instance_transform(first + stem).origin.y >= 0) == cut)
+
+
+func check_rear_steering(farm: Node, hubs: Array[Vector3], direction: int) -> void:
+	var rear_count := 0
+	for index in hubs.size():
+		var wheel: Node3D = farm.wheel_pivots[index]
+		assert(farm.combine.to_local(wheel.global_position).distance_to(hubs[index]) < .001)
+		var axle: Vector3 = farm.combine.global_basis.inverse() * wheel.global_basis.x
+		if hubs[index].z > 0.0:
+			rear_count += 1
+			if direction != 0:
+				assert(axle.z * direction > .2, "Rear wheels must steer opposite the turn")
+				continue
+		assert(axle.is_equal_approx(Vector3.LEFT))
+	assert(rear_count == 2)
 
 
 func check_wheel_step(farm: Node, input: Vector2) -> bool:

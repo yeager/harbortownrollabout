@@ -23,9 +23,12 @@ const BARLEY_STEMS_PER_SLOT := 3
 const BARLEY_SLOTS_PER_ROW := 160
 const HARVEST_AREA := Rect2(-52,-6,68,31)
 const DRIVING_AREA := Rect2(-55,-15,105,42)
+const CAB_LOCK := PI * .85
+const REAR_LOCK := deg_to_rad(24.0)
 var city: Node3D
 var combine: Node3D
 var wheel_pivots: Array[Node]
+var rear_knuckles: Array[Node3D] = []
 var reel_pivot: Node3D
 var barley_wind_materials: Array[ShaderMaterial] = []
 var barley: MultiMesh
@@ -166,6 +169,16 @@ func build(town: Node3D, plant_edge_x: float) -> void:
 	_mount_cab_controls(model)
 	_build_operator()
 	wheel_pivots = combine.find_children("Rolling wheel*", "Node3D", true, false)
+	# Imported front is +Z. Keep tyre height on the rolling pivot for the roll radius.
+	for wheel: Node3D in wheel_pivots:
+		if wheel.position.z >= 0.0:
+			continue
+		var knuckle := Node3D.new()
+		wheel.get_parent().add_child(knuckle)
+		knuckle.position = Vector3(wheel.position.x, 0, wheel.position.z)
+		wheel.reparent(knuckle, false)
+		wheel.position = Vector3.UP * wheel.position.y
+		rear_knuckles.append(knuckle)
 	reel_pivot = combine.find_child("Reel rotation pivot", true, false) as Node3D
 	bounds_index = city.building_bounds.size()
 	city.building_bounds.append(combine.global_transform * vehicle_bounds)
@@ -191,7 +204,12 @@ func _mount_steering_wheel(model: Node3D) -> void:
 		part.reparent(steering_wheel)
 
 func _set_steering_wheel_angle(angle: float) -> void:
+	if angle == steering_wheel_angle:
+		return
 	steering_wheel_angle = angle
+	# Positive cab input turns right, so the rear tyres point left.
+	for knuckle in rear_knuckles:
+		knuckle.rotation.y = angle / CAB_LOCK * REAR_LOCK
 	# Rotate around the inclined shaft, keeping the rim in its original plane.
 	steering_wheel.basis = Basis(Vector3(0,-.441,.897).normalized(), angle)
 
@@ -1104,7 +1122,7 @@ func advance(keys: Vector2, delta: float) -> void:
 		return
 	# A shorter visual lock than the real hydraulic steering suits digital controls.
 	var steering := clampf(keys.x, -1.0, 1.0)
-	_set_steering_wheel_angle(move_toward(steering_wheel_angle, steering * PI * .85, delta * 8.0))
+	_set_steering_wheel_angle(move_toward(steering_wheel_angle, steering * CAB_LOCK, delta * 8.0))
 	var throttle := clampf(-keys.y, -1.0, 1.0)
 	var braking := absf(drive_speed) > .05 and throttle * drive_speed < 0.0
 	_update_cab_controls(0.0 if braking else throttle, braking, delta * 2.1)
