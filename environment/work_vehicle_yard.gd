@@ -2075,9 +2075,11 @@ func build_snow_blower(parent: Node3D) -> void:
 	var chute := _pivot(head,"Swivel chute",Vector3(.26,1.14,.16))
 	chute.rotation.y = -PI*.4
 	_cylinder(chute,"Chute turntable",.31,.16,Vector3.ZERO,FRAME)
-	_shaft(chute,"Discharge column",Vector3.ZERO,Vector3(0,1.37,0),.19,orange)
-	var hood := _beam(chute,"Deflector hood",Vector3(0,1.21,0),Vector3(0,1.64,-.59),.42,.34,orange)
-	_round_lift_panel(hood,.072)
+	var formed_duct := preload("res://environment/snow_blower_discharge.glb").instantiate()
+	formed_duct.name = "Swept discharge duct"
+	chute.add_child(formed_duct)
+	for part in formed_duct.find_children("*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).material_override = city._material(orange)
 	_box(chute,"Discharge opening",Vector3(.31,.22,.036),Vector3(0,1.63,-.61),FRAME)
 	var outlet_lip := _box(chute,"Rolled chute outlet lip",Vector3(.43,.055,.075),Vector3(0,1.76,-.665),STEEL)
 	_round_lift_panel(outlet_lip,.025)
