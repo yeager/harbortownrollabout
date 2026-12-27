@@ -17517,6 +17517,8 @@ const STANDING_MESH_HEIGHT := 1.794 - .021098
 func _standing_scale() -> float:
 	return (1.65 if play_as_alma else 1.75) / STANDING_MESH_HEIGHT
 
+var local_portraits := preload("res://characters/local_portraits.gd").new()
+
 func _apply_player_appearance() -> void:
 	var colour := Color("#a85641") if play_as_alma else Color("#648faa")
 	if jacket_palette >= 0: colour = BENCH_COLOURS[jacket_palette]
@@ -17607,10 +17609,12 @@ func _apply_player_appearance() -> void:
 			trim.get_child(1).rotation.z = angle
 			trim.get_child(2).visible = jacket_style == 1
 		wardrobe.set_colours(figure.get_node("Jacket/WeatherClothing"), fabric.albedo_color)
+		local_portraits.fit(figure, play_as_alma)
 		for arm in figure.get_meta("arms"):
 			arm.get_child(0).material_override = fabric
 			if figure != walker:
 				arm.get_node("Forearm").material_override = fabric
+	local_portraits.dress(walker, play_as_alma)
 	_update_walker_cuffs(jacket)
 
 	_update_skipper_seat()
@@ -17657,7 +17661,7 @@ func _update_walker_cuffs(fabric: StandardMaterial3D) -> void:
 			_add_moored_round_fitting(snap, "Snap cap", center + normal * .002,
 				center + normal * .004, .0075, cap)
 		if attachment:
-			attachment.visible = play_as_alma
+			attachment.visible = play_as_alma and not is_instance_valid(local_portraits.rig)
 			if attachment.visible:
 				var tab := attachment.find_child("CuffAdjustmentTab", true, false) as MeshInstance3D
 				tab.material_override = _material(fabric.albedo_color.darkened(.29), .88, false, "avatar_jacket_twill")
@@ -32813,6 +32817,7 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	cabin_first_person = false
 	_frame_camera(delta, snap_to_car)
 	if is_instance_valid(camera) and is_instance_valid(walker):
+		local_portraits.pose(walker)
 		graphics_quality.optics.update(self, delta)
 	if previous_cabin != cabin_first_person:
 		if cabin_first_person:
@@ -34991,6 +34996,13 @@ func _build_overlay() -> void:
 			driver.icon = portrait
 		else:
 			driver.icon = preload("res://branding/driver-alma.png")
+		var local_icon := "user://portraits/%s-portrait.png" % ("Alma" if index == 1 else "Axel")
+		if FileAccess.file_exists(local_icon):
+			var image := Image.load_from_file(local_icon)
+			if image and not image.is_empty():
+				image.generate_mipmaps()
+				driver.icon = ImageTexture.create_from_image(image)
+				driver.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		driver.add_theme_constant_override("icon_max_width", 32)
 		for state in ["pressed", "hover_pressed"]:
 			driver.add_theme_stylebox_override(state, selected_style)
@@ -39379,7 +39391,7 @@ func _refresh_ui() -> void:
 	phone.recovery_button.visible = tablet_controls != null or _shows_controller_hints()
 	if road_driver:
 		for avatar in [walker, road_driver]:
-			avatar.get_node("Smile").visible = happy_seconds > 0
+			avatar.get_node("Smile").visible = happy_seconds > 0 and avatar.get_node("Face").visible
 		road_driver.get_node("Alma Sandcat legs").hide()
 		road_driver.get_node("Axel Sandcat legs").hide()
 		road_driver.rotation.x = PORSJE_917_DRIVER_RECLINE if vehicle_index == PORSJE_917 else 0.0

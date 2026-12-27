@@ -1,0 +1,11 @@
+# Local player models and clothing cache review
+
+Godot NG 26443087b on Linux. Each player can have a fitted static head (Name-lod.glb), a skinned walking body (Name-outfit.glb) and a transparent menu icon (Name-portrait.png) in user://portraits. Replace Name with Axel or Alma. Keep personal files outside the repository. Restart after changing files. Move the directory aside to restore stock models.
+
+The body meshes came from separate Tripo generations. The fitting pass removed a duplicate figure, repaired the adjoining hand, trimmed the old collars and bound the clothes and limbs to an eleven-bone skeleton. Reference for [standing proportions](https://commons.wikimedia.org/wiki/File:Jookpub_pose_reference_-_Standing_136.jpg) and [weight painting](https://docs.blender.org/manual/en/3.5/sculpt_paint/weight_paint/usage.html).
+
+Run tests/local_portraits.gd headless with isolated user data both with and without the assets. Both configurations passed repeated profile changes. With fitted assets, player_gait, ferry_walk_avatar_change and weather_transition passed. Software OpenGL checks covered menu icons, faces, walking poses and isolated seated heads. Vehicle operators keep their seated bodies and grip logic. The baked outfits do not reproduce the stock jacket colour options.
+
+## Weather clothing
+
+The pinned engine's meshoptimizer reorders generated garment indices once. Comparing the same meshes with a simulated 16-entry cache gave 410 to 246 vertex transformations for the scarf, 1552 to 967 for the knit cap, 492 to 324 for the rain hat and 246 to 164 for the storm collar. Non-index attributes, oriented triangle multisets and paired winter and rain images matched. These are simulated cache results, with no measured FPS gain or Windows claim. The dirt course was excluded because the original and reordered versions both failed initial wheel contact at -0.120 m.

@@ -154,4 +154,5 @@ func _sew(profile: Array, ribbed := false, slope := 0.0) -> ArrayMesh:
 	var tangents := SurfaceTool.new()
 	tangents.create_from_arrays(arrays)
 	tangents.generate_tangents()
+	tangents.optimize_indices_for_cache()
 	return tangents.commit()

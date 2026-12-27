@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Verify [local Tripo players and weather clothing index ordering](test-reviews/local-avatars-20261227.md) on Linux.
+- [ ] Check fitted outfits with boutique colours and vehicle grips. Investigate the existing monster course wheel contact failure.
 - [x] Check [pedestrian lane width before forward clearance](test-reviews/parked-lane-clearance-20261227.md#whole-traffic-phase-and-pedestrian-projections). All 9,760 paired live queries agreed. Whole traffic phase timings remain inconclusive.
 - [x] Reuse [parked obstacle candidates for moving traffic](test-reviews/parked-lane-clearance-20261227.md). Saved 31.2 µs per 16-actor calculation with identical 300-step drive traces.
 - [x] Skip [unseen west bank reflections](test-reviews/city-optics-20261227.md#west-bank-reflection-visibility-2026-12-27). Five paired views matched. The affected inland view saved 3,934 draws with planar water enabled.
