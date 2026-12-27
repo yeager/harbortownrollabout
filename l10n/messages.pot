@@ -4040,3 +4040,6 @@ msgstr ""
 
 msgid "Could not save the clip."
 msgstr ""
+
+msgid "On foot"
+msgstr ""

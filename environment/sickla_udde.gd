@@ -3,6 +3,7 @@ extends Node3D
 
 signal close_requested
 
+const Gait := preload("res://characters/walking_gait.gd")
 const CENTRE := Vector3(56, 5, -46)
 const ENTRANCE := Vector3(10.12, 7.6, 5.78)
 const CREDIT := "© OpenStreetMap contributors · ODbL 1.0 · openstreetmap.org/copyright"
@@ -11,6 +12,7 @@ const MAX_DISTANCE := 540.0
 const MAX_PITCH := deg_to_rad(87.0)
 
 @onready var camera: Camera3D = $Camera3D
+var walker: CharacterBody2D
 var distance := 0.0
 
 func _ready() -> void:
@@ -26,13 +28,52 @@ func _ready() -> void:
 	show_overview()
 
 func show_overview() -> void:
+	set_physics_process(false)
 	camera.fov = 58
 	_frame(CENTRE, Vector3(-97, 225, 129))
 
 func show_entrance() -> void:
+	set_physics_process(false)
 	camera.fov = 70
 	# The outward normal of the long street wall points north-east.
 	_frame(ENTRANCE, Vector3(7.85, -4.4, -12.0))
+
+func show_on_foot() -> void:
+	if not walker:
+		# The district uses a level walking plane. Map world X/Z to physics X/Y.
+		var edges := StaticBody2D.new()
+		var boundary := CollisionShape2D.new()
+		boundary.shape = load("res://environment/sickla_walk.tres")
+		edges.add_child(boundary)
+		add_child(edges)
+		walker = CharacterBody2D.new()
+		walker.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+		walker.safe_margin = .015
+		var body := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = .34
+		body.shape = circle
+		walker.add_child(body)
+		add_child(walker)
+	walker.position = Vector2(13.4, .76)
+	camera.fov = 73
+	_frame(Vector3(ENTRANCE.x, 3.2, ENTRANCE.z), Vector3(3.28, -1.6, -5.02))
+	set_physics_process(true)
+
+func _physics_process(delta: float) -> void:
+	var turn := int(Input.is_key_pressed(KEY_LEFT)) - int(Input.is_key_pressed(KEY_RIGHT))
+	camera.rotation.y += turn * delta * 1.8
+	var forward := int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) \
+		- int(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
+	var side := int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A))
+	var speed := Gait.RUN_SPEED if Input.is_key_pressed(KEY_SHIFT) else Gait.WALK_SPEED
+	var right := Vector2(camera.basis.x.x, camera.basis.x.z).normalized()
+	_walk((right * side + right.orthogonal() * -forward).normalized() * speed)
+
+func _walk(velocity: Vector2) -> void:
+	walker.velocity = velocity
+	walker.move_and_slide()
+	camera.position = Vector3(walker.position.x, MIN_HEIGHT, walker.position.y)
 
 func _frame(centre: Vector3, offset: Vector3) -> void:
 	camera.position = centre + offset
@@ -54,6 +95,9 @@ func _rotate_camera(motion: Vector2, orbit: bool) -> void:
 		_move_camera(pivot + camera.basis.z * distance - camera.position)
 
 func _zoom(factor: float) -> void:
+	if is_physics_processing():
+		camera.fov = clampf(camera.fov * factor, 42, 84)
+		return
 	var next := clampf(distance * factor, 1.0, MAX_DISTANCE)
 	_move_camera(camera.basis.z * (next - distance))
 	distance = next
@@ -61,7 +105,7 @@ func _zoom(factor: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_rotate_camera(event.relative, true)
+			_rotate_camera(event.relative, not is_physics_processing())
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			_rotate_camera(event.relative, false)
 	elif event is InputEventMouseButton and event.pressed:
@@ -73,6 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_HOME, KEY_1: show_overview()
 			KEY_2: show_entrance()
+			KEY_3: show_on_foot()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: _zoom(.84)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1.0 / .84)
 			KEY_ESCAPE: _request_close()
@@ -85,6 +130,8 @@ func _request_close() -> void:
 		close_requested.emit()
 
 func _process(delta: float) -> void:
+	if is_physics_processing():
+		return
 	var right := int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) \
 		- int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	var forward := int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) \
@@ -112,10 +159,15 @@ func _build_overlay() -> void:
 	background.content_margin_right = 16
 	var hover := background.duplicate() as StyleBoxFlat
 	hover.bg_color = Color("#155966")
-	var destinations := {"1   Sickla Udde": show_overview, "2   Sickla Kanalgata 28": show_entrance}
+	var destinations := {
+		"1   Sickla Udde": show_overview,
+		"2   Sickla Kanalgata 28": show_entrance,
+		"3   " + tr("On foot"): show_on_foot,
+	}
 	for title: String in destinations:
 		var button := Button.new()
 		button.text = title
+		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size.y = 40
 		button.add_theme_stylebox_override("normal", background)
 		button.add_theme_stylebox_override("hover", hover)

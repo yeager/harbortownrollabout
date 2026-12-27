@@ -4126,3 +4126,6 @@ msgstr "Clip enregistré : %s"
 
 msgid "Could not save the clip."
 msgstr "Impossible d’enregistrer le clip."
+
+msgid "On foot"
+msgstr "À pied"

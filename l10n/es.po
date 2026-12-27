@@ -4118,3 +4118,6 @@ msgstr "Clip guardado: %s"
 
 msgid "Could not save the clip."
 msgstr "No se pudo guardar el clip."
+
+msgid "On foot"
+msgstr "A pie"

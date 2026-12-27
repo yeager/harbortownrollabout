@@ -4107,3 +4107,6 @@ msgstr "Leike tallennettu: %s"
 
 msgid "Could not save the clip."
 msgstr "Leikettä ei voitu tallentaa."
+
+msgid "On foot"
+msgstr "Kävellen"

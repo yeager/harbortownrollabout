@@ -32,6 +32,15 @@ Run `python3 tools/build_sickla_udde.py` from the project root with Bob 1.3.1 on
 
 The main menu opens the district in a separate 3D world. 1 or Home frames the district, 2 frames the entrance, left drag orbits, right drag looks around and the wheel zooms. WASD or arrows move, Q/E change elevation and Shift increases speed. Escape or × returns to the menu.
 
-The model is an exterior study. The entrance has paired bays, offset glazing, timber cladding, a numbered stone pier and a shallow canopy. Other façades use procedural windows and balconies. Planting, materials, road widths, paths through steps, bridge decks and the distant skyline are approximate. There are no building interiors, traffic routes or player collisions in this viewer.
+The model is an exterior study. The entrance has paired bays, offset glazing, timber cladding, a numbered stone pier and a shallow canopy. Other façades use procedural windows and balconies. Planting, materials, road widths, paths through steps, bridge decks and the distant skyline are approximate. There are no building interiors or simulated traffic routes in this viewer.
 
 The 960 × 600 AMD Linux Compatibility review used pinned NG 26443087b. The first entrance view intersected a balcony across the street. The revised view clears it and shows the full doorway and roof. The district overview includes both shorelines, Vassparken, the viewing platform and the tram corridor. These are visual checks only. They do not measure frame rate or establish Windows performance.
+
+
+## On foot
+
+Select 3 to start at street level. WASD moves relative to the camera. The up and down arrows move along the street and left and right turn. Hold Shift to run. Drag to look and scroll to adjust the field of view. Select 1 or 2 to resume free flight.
+
+The generator also writes `environment/sickla_walk.tres`. The collision outline merges land, bridge decks and piers before removing buildings and tree trunks. The platform approach extends to the centre of the round deck so its end overlaps the platform across the whole path width. At eye level the walkable surface is treated as flat. This is a separate first-person exploration mode with no profile changes or vehicle entry.
+
+Pinned Linux test `tests/sickla_walk.gd` covers the door stop, the side of the footbridge, both paths on Allébron, Sicklauddsbron and the round platform approach in both directions. The original tangent contact stopped movement 9.35 m from the platform centre. After the deck adjustment, all eight crossings reached their endpoints within 0.15 m. The 960 × 600 graphical review checked the entry and both views along the pier. Run `tests/sickla_udde.gd` to check menu and camera transitions.

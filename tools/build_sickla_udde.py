@@ -186,6 +186,29 @@ def block(b):
     return shape
 
 
+def walking_edges(shore, bridge, paved, blocks, trees):
+    """Emit planar collision segments without adding any render geometry."""
+    decks = [bridge, *paved["pier"]]
+    for route in DATA["routes"]:
+        if route["bridge"] and route["kind"] in ("cycleway", "footway"):
+            width = 1.5 if route["kind"] == "cycleway" else 1.15
+            decks.append(LineString(route["path"]).buffer(width, cap_style="flat"))
+    walls = [p.buffer(.2, join_style="mitre") for p in blocks]
+    walls.extend(Polygon(n["path"]) for n in DATA["neighbours"])
+    walls.extend(p.buffer(.21, quad_segs=2) for p in trees)
+    # Merge landings before tracing edges so the shoreline cannot block a bridge.
+    area = union_all([shore, *decks]).difference(union_all(walls)).simplify(.025)
+    values = []
+    for edge in area.boundary.geoms:
+        points = list(edge.coords)
+        for start, end in zip(points, points[1:]):
+            if np.linalg.norm(np.subtract(start, end)) > .001:
+                values.extend(f"{v:.3f}" for v in (*start, *end))
+    output = HERE.parent/"environment/sickla_walk.tres"
+    output.write_text('[gd_resource type="ConcavePolygonShape2D" format=3]\n\n'
+                      '[resource]\nsegments = PackedVector2Array(' + ', '.join(values) + ')\n')
+
+
 def landscape():
     land = Polygon(DATA["outline"])
     slab(land, -2, -.09, "82955c")
@@ -205,9 +228,14 @@ def landscape():
     paved = {}
     bridge = Polygon([(77,76),(102,92),(58,160),(31,143)])
     slab(bridge, -.85, -.082, "9a968d")
+    lookout = next(Polygon(r["path"]).centroid for r in DATA["routes"] if r["id"] == 43024379)
     for route in DATA["routes"]:
         path = LineString(route["path"])
         k = route["kind"]
+        if route["id"] == 484310249:
+            # The mapped centreline ends at a tangent to the circular platform.
+            # Continue the deck into the platform for a full-width landing.
+            path = LineString([*path.coords, lookout.coords[0]])
         strip = path.buffer(widths[k], cap_style="flat")
         if k == "pier" and path.is_ring:
             strip = Polygon(path)
@@ -289,6 +317,7 @@ def landscape():
         add(crown, rng.choice(["42673b","75934a","577d47","91a654"]),
             (p.x, p.y, h*.73), (h*.28, h*.29, h*.4))
     flush("Park and courtyard trees")
+    walking_edges(shore, bridge, paved, blocks, trees)
     print(len(blocks), "blocks,", len(trees), "trees")
 
 

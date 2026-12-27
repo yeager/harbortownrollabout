@@ -4041,3 +4041,6 @@ msgstr "Klippet sparades: %s"
 
 msgid "Could not save the clip."
 msgstr "Det gick inte att spara klippet."
+
+msgid "On foot"
+msgstr "Till fots"

@@ -67,6 +67,17 @@ func run() -> void:
 		await capture("entrance")
 		assert(model.camera.position.y < 5)
 		event = InputEventKey.new()
+		event.keycode = KEY_3
+		event.pressed = true
+		root.push_input(event)
+		await capture("foot")
+		assert(model.is_physics_processing() and is_equal_approx(model.camera.position.y, 1.6))
+		var start: Vector3 = model.camera.position
+		model._rotate_camera(Vector2(50, -20), false)
+		model._zoom(.85)
+		await physics_frame
+		assert(model.camera.position.is_equal_approx(start))
+		event = InputEventKey.new()
 		event.keycode = KEY_ESCAPE
 		event.pressed = true
 		if cycle == 0:
