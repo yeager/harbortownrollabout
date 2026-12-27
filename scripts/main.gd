@@ -13944,6 +13944,27 @@ func _apply_boat_waves(wake_bounds: Rect2) -> void:
 	else:
 		police_patrol_marker.rotation = Vector3.ZERO
 
+func _build_school_waiting_benches(school: Node3D) -> void:
+	# Reuse the two-material timber-and-steel seat beside the pickup forecourt.
+	var source := preload("res://environment/arcade_bench.glb").instantiate() as Node3D
+	var sample := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var seats := MultiMesh.new()
+	seats.transform_format = MultiMesh.TRANSFORM_3D
+	seats.mesh = sample.mesh
+	seats.instance_count = 2
+	source.free()
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "School courtyard waiting benches"
+	batch.multimesh = seats
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	school.add_child(batch)
+	for index in 2:
+		var x := -8.0 if index == 0 else 8.0
+		var at := Vector3(x, .09, -5.45)
+		seats.set_instance_transform(index, Transform3D(Basis(Vector3.UP, PI), at))
+		_make_roadside_solid("School bench collider", Vector3(1.86, .94, .61),
+			at + Vector3.UP * .47, Color("#35434a"), true, school).hide()
+
 func _build_school_clock(school: Node3D) -> void:
 	var face := Node3D.new()
 	face.name = "SchoolClock"
@@ -14172,6 +14193,7 @@ func _build_city_blocks() -> void:
 	_build_school_clock(school)
 	_fit_school_entrance_soffit(school)
 	_light_school_entrance(school)
+	_build_school_waiting_benches(school)
 	for stop in BUS_STOPS:
 		var plate := preload("res://environment/bus_flag.glb").instantiate() as Node3D
 		plate.position = _stop_pavement(stop) + Vector3.RIGHT * .9
