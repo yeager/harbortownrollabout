@@ -33,3 +33,22 @@ static func apply(mat: StandardMaterial3D, finish: String) -> void:
 	if FABRIC_NORMALS.has(finish):
 		mat.detail_normal = FABRIC_NORMALS[finish]
 	mat.detail_enabled = true
+	apply_microfinish(mat, finish)
+
+static func apply_microfinish(mat: StandardMaterial3D, finish: String) -> void:
+	if finish not in ["brushed", "paint", "rubber", "mineral", "wood"]:
+		return
+	if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+		return
+	# Detail coordinates are independent of authored colour, decal and emission UVs.
+	var steel := finish == "brushed"
+	if not mat.normal_texture and not mat.detail_normal:
+		mat.detail_normal = preload("res://art/surfaces/machined_normal.png") if steel else preload("res://art/surfaces/fine_grain_normal.png")
+	var grain := preload("res://art/surfaces/machined_rm.png") if steel else preload("res://art/surfaces/fine_grain_rm.png")
+	if not mat.roughness_texture:
+		mat.roughness_texture = grain
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	# Preserve dielectric paint and rubber. Only exposed metal loses reflectivity in pits.
+	if steel and mat.metallic > 0.0 and not mat.metallic_texture:
+		mat.metallic_texture = grain
+		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE

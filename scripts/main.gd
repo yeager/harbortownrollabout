@@ -2195,6 +2195,7 @@ func _process(delta: float) -> void:
 			camera.far = _camera_view_distance()
 		if previous_shadow_step != graphics_quality.adaptive_shadow_step:
 			graphics_quality.apply_sun_shadows(city_sun, last_night)
+			graphics_quality.optics.apply_air(city_env, city_sun, graphics_quality, last_night)
 	if mode == "playing" and not paused:
 		_advance_workshop_shutters(delta)
 	elif wash_hall.mist.visible:
@@ -2820,7 +2821,7 @@ func _request_quit(parent_window: Window = null) -> void:
 	quit_dialog.popup_centered()
 	quit_dialog.get_cancel_button().grab_focus()
 
-func _look_around(motion: Vector2) -> void:
+func _look_around(motion: Vector2, touch := false) -> void:
 	if tram_passenger.is_choosing(): return
 	_reset_idle_camera()
 	if tram_mode == 1:
@@ -2834,6 +2835,8 @@ func _look_around(motion: Vector2) -> void:
 		cockpit_look.y = clampf(cockpit_look.y-motion.y*.006,-.45,.52)
 		return
 	if walker.visible and tram_mode == 0 and not (boating or ferry_passenger or operating_excavator):
+		if touch or graphics_quality.optics.portrait_enabled(graphics_quality):
+			walk_camera_orbit = wrapf(walk_camera_orbit - motion.x * .007, -PI, PI)
 		walk_camera_height = clampf(walk_camera_height + motion.y*.022, WALK_CAMERA_HEIGHT_MIN, WALK_CAMERA_HEIGHT_MAX)
 		return
 	if not motion.is_zero_approx(): _prepare_road_camera_height_input()
@@ -3069,9 +3072,7 @@ func _tablet_camera_input(event: InputEvent) -> void:
 		if operating_excavator and tablet_excavator_arm:
 			tablet_arm_motion += event.relative
 			return
-		if walker.visible and tram_mode == 0 and not (boating or ferry_passenger or operating_excavator):
-			walk_camera_orbit = wrapf(walk_camera_orbit - event.relative.x * .007, -PI, PI)
-		_look_around(event.relative)
+		_look_around(event.relative, true)
 
 func _interrupt_adaptive_sampling() -> void:
 	# A window may lose and regain focus between frames without an app pause.
@@ -8343,6 +8344,9 @@ func _build_waterfront() -> void:
 	var water := Shader.new()
 	water.code = """
 	shader_type spatial;
+	uniform bool use_planar = false;
+	uniform sampler2D planar_color : source_color, filter_linear, repeat_disable;
+	uniform mat4 water_projection;
 	uniform float water_clock = 0.0;
 	uniform float rain = 0.0;
 	uniform vec4 bridge_limits;
@@ -8533,6 +8537,16 @@ func _build_waterfront() -> void:
 			abs(mod(restaurant_water.y + 1.01 + .34*swell, 2.02) - 1.01));
 		float shimmer = smoothstep(-.32, .82, chop + .38*fine);
 		EMISSION += vec3(.82,.36,.10) * dusk * restaurant_range * window_band * shimmer * (.22 + .45*grazing);
+		if (use_planar) {
+			vec4 clip = water_projection * vec4(p.x, -.99, p.y, 1.);
+			vec2 uv = clip.xy / max(.001, clip.w) * vec2(.5, -.5) + .5;
+			uv += slope * vec2(.085,.19);
+			vec2 border = min(uv, 1. - uv);
+			float weight = smoothstep(.0, .04, min(border.x, border.y))
+				* (.13 + .57 * grazing) * (1. - clamp(foam, 0., 1.)) * (1. - .45 * rain);
+			ALBEDO *= 1. - weight;
+			EMISSION = mix(EMISSION, texture(planar_color, uv).rgb, weight);
+		}
 		// Clear wave faces catch sharp highlights. Rain and aerated wake scatter them.
 		ROUGHNESS = mix(.19+.16*rain,.65,clamp(foam,0.,1.));
 		METALLIC = 0.;
@@ -8545,8 +8559,10 @@ func _build_waterfront() -> void:
 		MOORING_START_Z+MOORING_BUOY_Z_OFFSET, MOORING_SPACING, MOORING_COUNT))
 	water_finish.set_shader_parameter("bridge_rises", Vector2(HIGH_BRIDGE_RISE, SOUTH_BRIDGE_RISE))
 	water_finish.set_shader_parameter("restaurant_reflection_origin", Vector2(87,92))
-	canal.material_override = water_finish
-	_make_box("Södra bassängen", Vector3(7,.12,24), Vector3(51.5,-1.05,93), Color.WHITE).material_override = water_finish
+	var basin := _make_box("Södra bassängen", Vector3(7,.12,24), Vector3(51.5,-1.05,93), Color.WHITE)
+	for surface: MeshInstance3D in [canal, basin]:
+		surface.material_override = water_finish
+		surface.layers = 1 << (graphics_quality.optics.WATER_LAYER - 1)
 	_make_driving_surface("Södra strandens mark", Vector3(108,.3,24), Vector3(-6,-.35,93), Color.WHITE).material_override = soil_finish
 	var wall_finish := _granite_wall_finish()
 	var quay_wall_color := Color("#807b70")
@@ -17065,6 +17081,7 @@ func _update_daylight(delta: float) -> void:
 		graphics_quality.apply_sun_shadows(city_sun, night)
 	if lights_on or police_boat_lights_on:
 		_update_emergency_lights()
+	graphics_quality.optics.apply_air(city_env, city_sun, graphics_quality, night)
 	if library_glazing:
 		library_glazing.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)
@@ -32794,6 +32811,8 @@ func _update_camera(delta: float, snap_to_car := false) -> void:
 	var previous_cabin := cabin_first_person
 	cabin_first_person = false
 	_frame_camera(delta, snap_to_car)
+	if is_instance_valid(camera) and is_instance_valid(walker):
+		graphics_quality.optics.update(self, delta)
 	if previous_cabin != cabin_first_person:
 		if cabin_first_person:
 			cabin_layer_visible = camera.get_cull_mask_value(CABIN_PASSENGER_LAYER)
@@ -33146,7 +33165,15 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		return
 	if walker.visible:
 		var target := walker.position + Vector3.UP*1.2
-		var chase := target + walker.basis.z.normalized().rotated(Vector3.UP, walk_camera_orbit)*4.5 + Vector3.UP*(2.0+walk_camera_height)
+		var portrait := 0.0
+		if graphics_quality.optics.portrait_enabled(graphics_quality):
+			portrait = smoothstep(.62, .99, -cos(walk_camera_orbit)) * (1.0 - smoothstep(.02, .75, walking_velocity.length()))
+			if portrait > 0.0:
+				var face := walker.get_node("Face") as Node3D
+				target = target.lerp(face.to_global(graphics_quality.optics.PUPILS) - Vector3.UP*.1, portrait)
+				camera.fov = lerpf(58, 38, portrait)
+		var orbit := walker.basis.z.normalized().rotated(Vector3.UP, walk_camera_orbit)
+		var chase := target + orbit * lerpf(4.5, 1.15, portrait) + Vector3.UP * lerpf(2.0+walk_camera_height, .14, portrait)
 		if exit_camera_origin.is_finite():
 			var distance := walker.position.distance_to(exit_camera_origin)
 			var clearance := 1.0 - smoothstep(1.0, 5.0, distance)
@@ -38268,6 +38295,8 @@ func _build_graphics_quality_settings(page: VBoxContainer, view_distance: CheckB
 		if graphics_quality.renderer == "gl_compatibility":
 			graphics_quality.select("traffic_headlight_range", graphics_quality.TRAFFIC_HEADLIGHTS_SHORT)
 			_apply_traffic_headlight_range()
+		for effect in ["haze", "sun_shafts", "planar_water", "portrait_focus"]:
+			graphics_quality.select(effect, 0)
 		graphics_quality.select("sky_reflections", 128)
 		graphics_quality.select("model_detail", graphics_quality.MODEL_DETAIL_PERFORMANCE)
 		if graphics_quality.renderer in ["forward_plus", "gl_compatibility"]:

@@ -39,6 +39,10 @@ const OPTIONS := {
 	"building_occlusion": ["Hide objects behind buildings", TOGGLE],
 	"model_detail": ["Model detail", [[MODEL_DETAIL_PERFORMANCE, "Low"], [1, "High"]]],
 	"sky_reflections": ["Sky reflections", [[128, "Low"], [256, "High"]]],
+	"haze": ["Atmospheric haze", TOGGLE],
+	"sun_shafts": ["Volumetric sunlight", TOGGLE],
+	"planar_water": ["Planar water reflections", TOGGLE],
+	"portrait_focus": ["Portrait focus", TOGGLE],
 	"glow": ["Light glow", TOGGLE],
 	"ssao": ["Contact shadows (SSAO)", TOGGLE],
 	"ssr": ["Screen-space reflections (SSR)", TOGGLE],
@@ -50,6 +54,7 @@ const OPTIONS := {
 }
 
 var values: Dictionary[String, int] = {}
+var optics := preload("res://scripts/city_optics.gd").new()
 var startup := {}
 var renderer := ""
 var temporal_scaler := false
@@ -159,7 +164,7 @@ func supports(key: String) -> bool:
 		"vrs": return vrs.can_choose(renderer)
 		"hdr_output", "hdr_reference_white", "hdr_peak": return preload("res://scripts/graphics_hdr.gd").can_choose(renderer)
 		"adaptive_resolution", "render_scale": return not dlss_scaler
-		"ssao", "ssr", "ssil": return renderer == "forward_plus"
+		"ssao", "ssr", "ssil", "sun_shafts", "portrait_focus": return renderer == "forward_plus"
 		"post_aa": return renderer != "gl_compatibility"
 		"msaa": return not temporal_scaler
 	return true
@@ -479,6 +484,7 @@ func apply_lighting(sun: DirectionalLight3D, environment: Environment, night := 
 			var size := Sky.RADIANCE_SIZE_128 if values.get("sky_reflections", DEFAULT) == 128 else Sky.RADIANCE_SIZE_256
 			if environment.sky.radiance_size != size:
 				environment.sky.radiance_size = size
+		optics.apply_air(environment, sun, self, clampf(night, 0.0, 1.0))
 		environment.glow_enabled = values.get("glow", DEFAULT) != 0
 		environment.ssao_enabled = supports("ssao") and values.get("ssao", DEFAULT) == 1
 		environment.ssr_enabled = supports("ssr") and values.get("ssr", DEFAULT) == 1

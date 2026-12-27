@@ -4114,3 +4114,15 @@ msgstr "Kunne ikke lagre klippet."
 
 msgid "On foot"
 msgstr "Til fots"
+
+msgid "Atmospheric haze"
+msgstr "Atmosfærisk dis"
+
+msgid "Volumetric sunlight"
+msgstr "Volumetrisk sollys"
+
+msgid "Planar water reflections"
+msgstr "Plane vannrefleksjoner"
+
+msgid "Portrait focus"
+msgstr "Portrettfokus"

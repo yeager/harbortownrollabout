@@ -4121,3 +4121,15 @@ msgstr "No se pudo guardar el clip."
 
 msgid "On foot"
 msgstr "A pie"
+
+msgid "Atmospheric haze"
+msgstr "Bruma atmosférica"
+
+msgid "Volumetric sunlight"
+msgstr "Luz solar volumétrica"
+
+msgid "Planar water reflections"
+msgstr "Reflejos planos en el agua"
+
+msgid "Portrait focus"
+msgstr "Enfoque de retrato"

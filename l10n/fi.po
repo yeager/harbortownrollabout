@@ -4110,3 +4110,15 @@ msgstr "Leikettä ei voitu tallentaa."
 
 msgid "On foot"
 msgstr "Kävellen"
+
+msgid "Atmospheric haze"
+msgstr "Ilmakehän utu"
+
+msgid "Volumetric sunlight"
+msgstr "Volumetrinen auringonvalo"
+
+msgid "Planar water reflections"
+msgstr "Veden tasoheijastukset"
+
+msgid "Portrait focus"
+msgstr "Muotokuvan tarkennus"

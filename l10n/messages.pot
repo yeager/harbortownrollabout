@@ -4043,3 +4043,15 @@ msgstr ""
 
 msgid "On foot"
 msgstr ""
+
+msgid "Atmospheric haze"
+msgstr ""
+
+msgid "Volumetric sunlight"
+msgstr ""
+
+msgid "Planar water reflections"
+msgstr ""
+
+msgid "Portrait focus"
+msgstr ""

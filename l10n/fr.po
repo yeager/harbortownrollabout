@@ -4129,3 +4129,15 @@ msgstr "Impossible d’enregistrer le clip."
 
 msgid "On foot"
 msgstr "À pied"
+
+msgid "Atmospheric haze"
+msgstr "Brume atmosphérique"
+
+msgid "Volumetric sunlight"
+msgstr "Lumière solaire volumétrique"
+
+msgid "Planar water reflections"
+msgstr "Reflets plans sur l’eau"
+
+msgid "Portrait focus"
+msgstr "Mise au point sur le visage"

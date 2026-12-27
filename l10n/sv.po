@@ -4044,3 +4044,15 @@ msgstr "Det gick inte att spara klippet."
 
 msgid "On foot"
 msgstr "Till fots"
+
+msgid "Atmospheric haze"
+msgstr "Atmosfäriskt dis"
+
+msgid "Volumetric sunlight"
+msgstr "Volymetriskt solljus"
+
+msgid "Planar water reflections"
+msgstr "Plana vattenreflektioner"
+
+msgid "Portrait focus"
+msgstr "Porträttfokus"
