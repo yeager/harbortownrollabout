@@ -1,7 +1,8 @@
 extends Node3D
 
 const Model := preload("res://environment/telehandler_model.gd")
-const SITE := Vector3(-533, .02, 64)
+const SITE := Vector3(-275, .02, 91)
+const PRE_RELOCATION_SITE := Vector3(-533, .02, 64)
 const HOME := Vector3(-9, 0, 3)
 const PICKUP := Vector3(-9, 0, -4.5)
 const BAY := Vector3(8, 0, -3.5)
@@ -50,6 +51,8 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	var ground: MeshInstance3D = city._make_driving_surface("Pallet yard", Vector3(34, .25, 22), Vector3(0, -.125, 0), Color("#888276"), true, self)
 	ground.material_override = city._noise_material(Color("#736e63"), Color("#a49b88"), 4.0, .20)
 	city.ground_finishes.append(ground.material_override)
+	var approach: MeshInstance3D = city._make_driving_surface("Pallet yard walking approach", Vector3(4, .25, 4), Vector3(0, -.125, -13), Color("#888276"), true, self)
+	approach.material_override = ground.material_override
 	var marking := StandardMaterial3D.new()
 	marking.albedo_color = Color("#e6bc42")
 	marking.roughness = .88
@@ -268,7 +271,7 @@ func hint() -> String:
 	return tr(TITLE) + "\n" + controls
 
 func checkpoint() -> Dictionary:
-	return {"version":1, "position":machine.position, "heading":machine.rotation.y,
+	return {"version":2, "position":machine.position, "heading":machine.rotation.y,
 		"pallet":pallet.global_transform, "attached":attached, "delivered":delivered,
 		"lift":lift, "reach":reach, "lift_up":lift_up, "extended":extended, "driving":driving, "cab_view":cab_view}
 
@@ -297,7 +300,7 @@ func restore(saved: Variant, resume_driver := true) -> bool:
 	if saved == null:
 		reset()
 		return false
-	if not saved is Dictionary or saved.get("version") != 1: return false
+	if not saved is Dictionary or saved.get("version") not in [1, 2]: return false
 	if not saved.get("position") is Vector3 or not saved.position.is_finite(): return false
 	if not saved.get("pallet") is Transform3D or not saved.pallet.is_finite(): return false
 	for key in ["heading", "lift", "reach"]:
@@ -320,7 +323,10 @@ func restore(saved: Variant, resume_driver := true) -> bool:
 		pallet.transform = Transform3D(Basis.IDENTITY, PALLET_SOCKET)
 	else:
 		pallet.reparent(self, true)
-		pallet.global_transform = saved.pallet
+		var pallet_pose: Transform3D = saved.pallet
+		if saved.version == 1:
+			pallet_pose.origin += SITE - PRE_RELOCATION_SITE
+		pallet.global_transform = pallet_pose
 	attached = saved.attached
 	delivered = saved.delivered
 	city.replace_building_bound(machine_bound, machine.global_transform * HULL)
