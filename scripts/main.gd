@@ -7994,6 +7994,8 @@ func _build_petrol_station(center: Vector3) -> void:
 		var sign_center := center+Vector3(-2,5.70,-3)+outward*(7.55 if absf(outward.x)>.5 else 4.06)
 		var plaque := _make_box("Roof nameboard",Vector3(5.25,.93,.14),sign_center,Color("#802930"))
 		plaque.rotation.y=yaw
+		if "--station-sign-occluders" in OS.get_cmdline_user_args():
+			station_sign_cores.append(plaque)
 		for x: float in [-1.85,1.85]:
 			_make_box("Sign bracket",Vector3(.11,.28,.11),sign_center+Vector3(x,-.59,0).rotated(Vector3.UP,yaw),graphite)
 		_size_world_sign(_station_sign("HARBOR FUEL",sign_center+outward*.082,.010,cream,yaw), 4.98)
@@ -14114,6 +14116,7 @@ func _light_school_entrance(school: Node3D) -> void:
 var building_occluder_count := -1
 var building_occlusion_requested := false
 var solid_core_camera_guard: Node
+var station_sign_cores: Array[MeshInstance3D] = []
 var building_occluder_cores: Array[MeshInstance3D] = []
 
 func _apply_building_occlusion() -> void:
@@ -14163,6 +14166,7 @@ func _add_building_occluders() -> int:
 	# These are solid core meshes. Keep the boxes inside the visible bevels.
 	# Procedural siblings may receive generated names, so keep their references.
 	var cores: Array[MeshInstance3D] = building_occluder_cores.duplicate()
+	cores.append_array(station_sign_cores)
 	for label in ["Timber house shell", "Brick library"]:
 		for mesh: MeshInstance3D in find_children(label, "MeshInstance3D", true, false):
 			cores.append(mesh)
@@ -14173,6 +14177,9 @@ func _add_building_occluders() -> int:
 		var margin := Vector3.ONE * .18
 		if mesh.mesh is BoxMesh:
 			margin = margin.min(bounds.size * .25)
+			if mesh in station_sign_cores:
+				# Flat opaque box without bevels. Keep 5 cm inside the face perimeter.
+				margin = Vector3(.05, .05, bounds.size.z * .25)
 		bounds = AABB(bounds.position + margin, bounds.size - margin * 2.0)
 		if not bounds.has_volume():
 			continue

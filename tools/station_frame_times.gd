@@ -80,7 +80,8 @@ extends SceneTree
 ## Use --traffic-shadow-radius to test a 24 m shadow range for moving road vehicles.
 ## Use --traffic-lod to try earlier switching to imported mesh LODs.
 ## Use --mesh-lod-4 or --mesh-lod-1 to force the viewport mesh LOD threshold.
-## Desktop Compatibility enables the 22 opaque building-core occluders by default.
+## Desktop Compatibility enables 30 solid building occluders by default.
+## Add --station-sign-occluders to test the four opaque roof signs when occlusion is enabled.
 ## Use --building-occluders to enable them explicitly in other renderers.
 ## Use --no-building-occluders to compare without them, including after applying the performance preset.
 ## Add --experimental-parked-batching to measure the game's seven batched parked vehicles.

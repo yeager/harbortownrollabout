@@ -15,7 +15,13 @@ func verify() -> void:
 	assert(renamed == 9, "Exercise generated sibling names rather than only the first matching node")
 	var count: int = game._add_building_occluders()
 	var instances: Array[Node] = game.find_children("Building occluder*", "OccluderInstance3D", true, false)
-	assert(count == 30 and instances.size() == count)
+	var signs := 4 if "--station-sign-occluders" in OS.get_cmdline_user_args() else 0
+	assert(game.station_sign_cores.size() == signs)
+	assert(count == 30 + signs and instances.size() == count)
+	for sign_mesh: MeshInstance3D in game.station_sign_cores:
+		var shape := sign_mesh.get_node("Building occluder").occluder as BoxOccluder3D
+		assert(shape.size.is_equal_approx(Vector3(5.15, .83, .07)))
+		assert(sign_mesh.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 	for core: MeshInstance3D in game.building_occluder_cores:
 		assert(core.find_children("*", "OccluderInstance3D", false, false).size() == 1)
 	for item: OccluderInstance3D in instances:
@@ -31,7 +37,7 @@ func verify() -> void:
 			for corner in 8:
 				var at := item.position + shape.size * Vector3(1 if corner & 1 else -1, 1 if corner & 2 else -1, 1 if corner & 4 else -1) * .5
 				assert(normal.dot(at - faces[face]) <= .0001, "Occluder protrudes through the visible shell: %s" % core.name)
-	print("Building occlusion: 15 procedural cores and 15 imported shells covered. All 30 occluders fit inside the actual convex mesh faces")
+	print("Building occlusion: ", count, " occluders fit inside the actual convex mesh faces")
 	var homes := 0
 	for home in game.get_children():
 		if home.get_script() == preload("res://environment/stockholm_apartment.gd"):

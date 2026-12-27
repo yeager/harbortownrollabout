@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Add an opt-in [Station roof sign occlusion check](test-reviews/station-sign-occlusion-20261227.md). Draws fell in 154 of 180 frames. Held frame timing was inconsistent and the option stays off by default.
 - [x] Cache immutable vehicle keys and parking eligibility. [Paired checks](test-reviews/fleet-apron-route-20261227.md#parking-validation-cost) matched 1,354 decisions and reduced mean validation time by 23.1% on Linux.
 - [x] Enable [automatic western parking](test-reviews/fleet-apron-route-20261227.md#automatic-western-row) for three cars with a 45-second interval, live stops, takeover and checkpoint recovery. Other rows still need surveyed routes.
 - [x] Add [parking route checkpoints](test-reviews/fleet-apron-route-20261227.md) and verify recovery within a curve, at a leg boundary and during player takeover.
