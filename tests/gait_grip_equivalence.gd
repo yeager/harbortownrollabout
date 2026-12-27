@@ -58,6 +58,15 @@ func run() -> void:
 	resting.advance(.025, 1.0/60, false)
 	assert(not resting.standing_legs)
 	print("Medic waves, sits, restores standing joints and starts walking")
+	# A second lean must still restore the original head orientation.
+	var head: Node3D = medic.get_node("Face")
+	var upright: Basis = standing.poses[head].basis
+	for pause in [false, true]:
+		for step in 12:
+			resting.advance(.025, 1.0/60, false)
+		assert(not head.basis.is_equal_approx(upright))
+		resting.advance(.025, 0.0 if pause else 1.0/60, false, 0.0, 0.0, false)
+		assert(head.basis == upright and resting.upright_bases.is_empty())
 	var people: Array[Node3D] = [game.walker]
 	for item in game.walker_data:
 		if item.get("pushing", false):

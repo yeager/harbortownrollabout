@@ -170,11 +170,14 @@ func _taper_trouser_cuff(arrays: Array, vertices: PackedVector3Array, joint_y: f
 	arrays[Mesh.ARRAY_TANGENT] = tangents
 
 ## Set hands_will_be_fitted only when the caller immediately fits both hands.
-func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false, motion := Vector3.INF) -> void:
+func _restore_upright() -> void:
 	for part: Node3D in upright_bases:
 		part.basis = upright_bases[part]
 	upright_bases.clear()
+
+func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch := 0.0, apply_pose := true, hands_will_be_fitted := false, motion := Vector3.INF) -> void:
 	if delta <= 0.0:
+		_restore_upright()
 		return
 	var pace := absf(distance) / delta
 	# Keep the last running pose from collapsing on the first frame of a stop.
@@ -220,6 +223,7 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	# Keep all time-dependent walking state current, even outside both cameras.
 	# Running hand meshes have hysteresis, so always evaluate fast transitions.
 	if not apply_pose and running == 0.0 and not pushing and not ground_height.is_valid():
+		_restore_upright()
 		for i in 2:
 			var swing := cos(TAU * (phase + .5 * i - .04)) * weight * travel_direction
 			_advance_wrist(i, swing, running, delta, false)
@@ -231,6 +235,11 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	var shoulder_yaw := .11 * twist
 	if pushing:
 		shoulder_yaw *= .2
+	# Only the jacket needs its original orientation to calculate yaw.
+	# Head pieces can move directly from the previous tilt to the new one.
+	if upright_bases.has(jacket):
+		jacket.basis = upright_bases[jacket]
+		upright_bases.erase(jacket)
 	var jacket_rotation := jacket.rotation
 	jacket_rotation.y = shoulder_yaw
 	if jacket.rotation != jacket_rotation: jacket.rotation = jacket_rotation
@@ -318,6 +327,8 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 	if pushing:
 		shoulder_roll = 0.0
 	var leans := crouch > 0 or not is_zero_approx(forward_lean) or not is_zero_approx(shoulder_roll)
+	if not leans and not upright_bases.is_empty():
+		_restore_upright()
 	var body_pitch := forward_lean - .95 * crouch
 	var lean := Basis(Vector3.BACK, shoulder_roll) * Basis(Vector3.RIGHT, body_pitch)
 	var head_lean := Basis(Vector3.BACK, shoulder_roll * .28) * Basis(Vector3.RIGHT, body_pitch * .36)
@@ -331,13 +342,13 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 		if child != pelvis and leans:
 			rest = Vector3.UP * HIP_HEIGHT + lean * (rest - Vector3.UP * HIP_HEIGHT)
 			if not is_arm:
-				var upright := child.basis
-				upright_bases[child] = upright
+				if not upright_bases.has(child):
+					upright_bases[child] = child.basis
 				# The head follows the torso while keeping the gaze nearer level.
 				if child == jacket:
 					child.rotation = Vector3(body_pitch, child.rotation.y, shoulder_roll)
 				else:
-					child.basis = head_lean * upright
+					child.basis = head_lean * upright_bases[child]
 		var body_position := rest + body_offset
 		if child.position != body_position: child.position = body_position
 	for i in 2:

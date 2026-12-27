@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Apply [pedestrian head tilt directly](test-reviews/pedestrian-update-attribution-20261227.md#direct-head-tilt). Paired updates saved 9–10 µs median. Five views matched.
 - [x] Reuse [walking joint references](test-reviews/local-avatars-20261227.md#walking-joint-references) for fitted players. All bones matched across 360 poses.
 - [x] Reuse [fitted walking bodies](test-reviews/local-avatars-20261227.md#repeat-character-switches) when changing profiles. Repeat selection took 0.32 ms median on Linux.
 - [x] Verify [moving canal visibility and immediate reflection refresh](test-reviews/city-optics-20261227.md#westbound-ambulance-with-a-moving-camera). Four matched drives, 25 identical image pairs and 21 fewer reflection requests per drive.
