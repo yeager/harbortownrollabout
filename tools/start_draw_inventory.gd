@@ -7,10 +7,22 @@ func counts() -> Vector2i:
 	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
+# Compatibility counts shadow draws with visible draws. Only the primitive
+# counters distinguish the two passes on the pinned renderer.
+func root_primitives() -> Vector2i:
+	return Vector2i(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
+		root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+
 func run() -> void:
+	var drive_steps := 0
+	for option in OS.get_cmdline_user_args():
+		if option.begins_with("--drive-steps="):
+			drive_steps = option.trim_prefix("--drive-steps=").to_int()
+	assert(drive_steps >= 0)
 	seed(74)
 	game = load("res://main.tscn").instantiate()
 	game.traffic_occupant_random.seed = 74
+	game.traffic_colour_offset = 0
 	root.add_child(game)
 	await game._start_game()
 	game.set_process(false)
@@ -18,11 +30,19 @@ func run() -> void:
 	game.time_mode = 0 if "--day" in OS.get_cmdline_user_args() else 1
 	for tick in 60:
 		game._process(1.0/60)
+	if drive_steps > 0:
+		game.mouse_gas = true
+		for step in drive_steps:
+			game._process(1.0/60)
+		game.mouse_gas = false
 	if DisplayServer.get_name() == "headless":
 		people_inventory()
 		game._finish_quit(false)
 		return
 	paused = true
+	# Let visibility ranges and cached shadows settle before the first removal.
+	for frame in 20:
+		await RenderingServer.frame_post_draw
 	await counts()
 	await counts()
 	var owners := {game.ambulance:"player",game.tram:"tram",game.street_signals:"signals"}
@@ -47,14 +67,26 @@ func run() -> void:
 	var labels := candidates.keys()
 	labels.sort_custom(func(a,b):return candidates[a] > candidates[b])
 	var base := await counts()
+	var passes := root_primitives()
+	print("DRIVE ", drive_steps, " position ", game.ambulance.global_position, " root visible/shadow primitives ", passes)
 	print("BASE ",base," camera ",game.camera.global_transform," size ",root.size)
 	root.get_texture().get_image().save_png(OS.get_cache_dir().path_join("ax-start.png"))
-	for label in labels.slice(0,10):
+	var targets := labels.slice(0, 10)
+	if groups.has("player") and not targets.has("player"):
+		targets.append("player")
+	for label in targets:
 		select_group(label,true)
 		var removed := await counts()
+		var hidden_passes := root_primitives()
 		select_group(label,false)
 		var restored := await counts()
 		print("GROUP ",label," candidates ",candidates[label]," reduction ",base - removed," drift ",restored - base)
+		var restored_passes := root_primitives()
+		if restored == base and restored_passes == passes:
+			print("VERIFIED ", label, " draws ", base.x - removed.x, " visible/shadow primitives ", passes - hidden_passes)
+		else:
+			print("UNSTABLE ", label, " visible/shadow primitive drift ", restored_passes - passes)
+		passes = restored_passes
 		base = restored
 	for part in original_layers: assert(part.layers == original_layers[part])
 	paused = false

@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Measure [day and night draw contributions](test-reviews/station-drive-draws-20261227.md) after 360 driving steps. All 22 removal checks restored exactly.
+- [ ] Inspect repeated opaque parts on the parked rally coupe and bus. Check both lighting modes and moving views before adoption.
 - [x] Share [wheel calculations](test-reviews/driver-grips-20261227.md#sharing-wheel-calculations) across both hands. Continuous steering arm time fell 7.6% and all 12 daylight pairs matched.
 - [x] Verify [reflection refresh at moving bridge edges](test-reviews/city-optics-20261227.md#moving-across-bridge-edges). All four exits refreshed immediately and 36 matched-pass captures agreed.
 - [x] Test [building occlusion for planar reflections](test-reviews/city-optics-20261227.md#reflection-camera-building-occlusion). Rejected after slower full frames under the northern bridge.
