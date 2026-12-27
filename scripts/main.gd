@@ -4096,8 +4096,10 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		_pose_dozer_hands()
 	if cabin_wheel:
 		var angle := deg_to_rad(33.0) if vehicle_index in [0, DOCTOR_CAR, SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
-		cabin_wheel.basis = cabin_wheel_rest_basis * Basis(cabin_wheel_axis,-steering*angle)
-		_pose_driver_arms()
+		var next_basis := cabin_wheel_rest_basis * Basis(cabin_wheel_axis,-steering*angle)
+		if cabin_wheel.basis != next_basis:
+			cabin_wheel.basis = next_basis
+		_pose_driver_arms(true)
 	if is_instance_valid(loader_articulation):
 		_pose_loader_steering()
 	for knuckle in front_knuckles:
@@ -17876,7 +17878,7 @@ func _doctor_stature(alma: bool) -> float:
 func _ambulance_stature(alma: bool) -> float:
 	return .6864 if alma else .745
 
-func _pose_driver_arms() -> void:
+func _pose_driver_arms(driving := false) -> void:
 	if not road_driver.visible:
 		return
 	var arms: Array = road_driver.get_meta("arms")
@@ -17884,6 +17886,7 @@ func _pose_driver_arms() -> void:
 		var shoulder: Node3D = arms[index]
 		var side := -1.0 if index == 0 else 1.0
 		var hand: Node3D = shoulder.get_node("Hand")
+		var hand_basis: Basis
 		var wrist := Vector3.ZERO
 		var radial := Vector3.RIGHT * side
 		if vehicle_index in [0, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]:
@@ -17896,13 +17899,18 @@ func _pose_driver_arms() -> void:
 			var wheel_basis := cabin_wheel.global_basis.orthonormalized()
 			var across := shoulder_basis.inverse() * (wheel_basis * radial)
 			var toward_driver := shoulder_basis.inverse() * (wheel_basis * cabin_wheel_axis)
-			hand.basis = Basis(across, toward_driver, across.cross(toward_driver) * signf(shoulder.position.x))
+			hand_basis = Basis(across, toward_driver, across.cross(toward_driver) * signf(shoulder.position.x))
 			wrist = Vector3.UP * .060
 		else:
-			hand.basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
+			hand_basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
 		var grip := cabin_wheel.to_global(radial * grip_radius)
 		if not driver_control_grip_points.is_empty():
 			grip = cabin_wheel.to_global(driver_control_grip_points[index])
+		# Seat and vehicle changes force a full fit. During driving the two
+		# sleeve transforms depend only on this local hand target.
+		if driving and hand.basis == hand_basis and hand.position == shoulder.to_local(grip) - hand_basis * PALM_GRIP:
+			continue
+		hand.basis = hand_basis
 		_fit_driver_arm(shoulder, grip, wrist, .15 if vehicle_index == SWEEPER else 0.0)
 
 func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.ZERO, min_bend: float = 0.0) -> void:

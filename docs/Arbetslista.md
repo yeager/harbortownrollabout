@@ -26,7 +26,8 @@
 - [x] Cache [walking rig rest transforms](test-reviews/local-avatars-20261227.md#walking-rig-cache) per profile. All 360 sampled poses matched.
 - [x] Verify [local Tripo players and weather clothing index ordering](test-reviews/local-avatars-20261227.md) on Linux.
 - [x] Apply [boutique and bench colours](test-reviews/local-avatars-20261227.md#fitted-jacket-colours) to both local walking outfits.
-- [ ] Check fitted player vehicle grips and refine Axel’s neck seam at close range.
+- [x] Check [fitted driver grip tracking](test-reviews/driver-grips-20261227.md) in ten vehicles and skip stationary arm updates.
+- [ ] Refine Axel’s neck seam at close range.
 - [x] Check [pedestrian lane width before forward clearance](test-reviews/parked-lane-clearance-20261227.md#whole-traffic-phase-and-pedestrian-projections). All 9,760 paired live queries agreed. Whole traffic phase timings remain inconclusive.
 - [x] Reuse [parked obstacle candidates for moving traffic](test-reviews/parked-lane-clearance-20261227.md). Saved 31.2 µs per 16-actor calculation with identical 300-step drive traces.
 - [x] Skip [unseen west bank reflections](test-reviews/city-optics-20261227.md#west-bank-reflection-visibility-2026-12-27). Five paired views matched. The affected inland view saved 3,934 draws with planar water enabled.
