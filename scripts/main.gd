@@ -22894,7 +22894,10 @@ func _player_avoidance_offset(item: Dictionary, player_size: Vector2, side_sign:
 		return 0.0
 	var side := actor.basis.x.dot(lane_position - ambulance.position)
 	var clearance := float(item.width) + absf(actor.basis.x.x) * player_size.x + absf(actor.basis.x.z) * player_size.y + .35
-	return side_sign * clampf(clearance - side * side_sign, 0.0, 2.8)
+	# A slightly angled ambulance can still catch a wide car at the usual limit.
+	# Only extend after contact. Each step still goes through _move_traffic_yield.
+	var limit := 3.2 if contact_recovery else 2.8
+	return side_sign * clampf(clearance - side * side_sign, 0.0, limit)
 
 func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AABB]) -> bool:
 	var offset := float(item.get("yield_offset", 0.0))

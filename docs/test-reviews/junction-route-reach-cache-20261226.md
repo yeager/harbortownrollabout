@@ -55,3 +55,20 @@ godot-4.8 --headless --script res://tools/compare_junction_routes.gd -- /absolut
 With seed 74 the probe sampled 4,734 positions on 16 live curves at one-metre intervals offset by 0.375 m. Each approach tested the initial obstacle snapshot and six synthetic vehicles placed ahead as a group, with emergency clearance both off and on. Tram-side cars use straight approaches and contribute to the snapshot only. All 18,676 queries matched exact gaps and blocker arrays, including 5,894 finite gaps. A negative control enlarged the returned blocker by 0.1 m and exited 1 at 16.375 m despite equal gaps. This checks sampled initial routes, not every possible moving obstacle.
 
 Both rendered launches used private Weston GL/Xwayland at 960 × 600 on AMD Linux with Compatibility and `-- --check-startup`. Both exited 0 after reporting the main menu and speedometer needle ready. Logs matched after removal of the temporary profile paths, including an XIM warning. Startup duration and FPS were not measured. Guarded frame cost and native Windows behavior remain open.
+
+## Guarded Bakery approach on d443a3b1
+
+Before changing contact recovery, compare the same archives in ABBA order. Use AMD Linux Compatibility, private Weston GL/Xwayland, 960 × 600, VSync off, fixed noon checked each update, seed 74 and identical shader cache seeds in separate profiles. CPUs 6–7 and 22–23 passed a fresh 30 s preflight, 8 s settling checks and 15 s PID guards. Warm up 120 rendered frames without advancing the main game update. Use the first 180 steps of the bakery_contact_release input sequence at 60 Hz with PhaseProbe enabled.
+
+| Build | FPS | Mean traffic update ms | Frame p99 ms |
+| --- | ---: | ---: | ---: |
+| Original 1 | 43.30 | 1.751 | 42.056 |
+| Cache 2 | 45.26 | 1.715 | 35.252 |
+| Cache 3 | 44.35 | 1.726 | 36.943 |
+| Original 4 | 47.03 | 1.641 | 38.335 |
+
+All runs retained focus, matched hashes for traffic (2962478155), player positions (342077125) and camera transforms (293822554), and produced pixel-identical endpoints with 15,996 draws. Opening frames remain included. The original averaged 45.09 FPS and 1.696 ms of traffic work versus 44.80 FPS and 1.720 ms with caching. Keep the original algorithm. This route reaches the approach and stalls behind a yielding car. These measurements do not cover a full crossing or Windows.
+
+## Bakery contact recovery
+
+The apparent parked car was a live vehicle at the 2.8 m lateral limit. A separate headless trace recorded first contact at frame 93 and repeated bumper contacts even with infinite signal and queue clearances. Allow up to 3.2 m during contact recovery only, retaining the existing obstacle and pedestrian checks. The eight-second bakery_contact_release regression failed at x = −22.53 m before the change and passed at x = 2.93 m with a maximum offset of 3.1515 m. The AMD graphical run reached x = 4.88 m. Frames 180, 300 and 479 showed the car partly on the pavement, the ambulance passing and the ambulance crossing the junction. The approach slowdown still occurs. Contact yield, low-speed steering release, junction queue, traffic network contacts and tram road yield passed. No FPS claim for this gameplay change.
