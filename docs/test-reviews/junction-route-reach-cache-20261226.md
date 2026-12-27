@@ -43,3 +43,15 @@ Fresh `2b1d7855` control/candidate archives ran `traffic_network_contacts` in A/
 The earlier direct `--quit-after 120` probe interrupted the splash scene's background `CityLoad` worker before main-menu handoff. Its thread-destruction and preload errors occurred on both control and candidate, so neither its exit status nor its RSS is startup evidence. The game's documented `-- --check-startup` path waits for the menu, checks the speedometer needle and then self-quits.
 
 Fresh control/candidate archives of authoritative `993c6a53` main were imported with pinned Godot NG build `26443087b`. Four subsequent headless `-- --check-startup` runs in A/B/B/A order used separate fresh absolute XDG profiles. **All four exited 0**, each printed exactly one `Harbortown main menu ready.` and `Harbortown speedometer needle ready.`, and none logged `ERROR:` or `SCRIPT ERROR:`. The complete logs were byte-identical (SHA-256 `b969cd757fe49d89a5a2469718d866d4e69ea7a26217ab4e3a0096f34640c194`). Peak resident memory in KiB was control **2,156,612 / 2,158,284** and candidate **2,155,676 / 2,156,024**, with zero major page faults. These values are within observed run scatter, not a memory benefit. Headless menu startup is verified for this exact source/engine pair; rendered startup, guarded FPS, broader route safety and native Windows behavior remain open. CPU contention excludes startup-time comparison. [Private commands and logs](/home/yeager/.cache/ht-junction-startup-993c6a53/RESULT.md). Active game source and engine pin remained unchanged.
+
+## Live route differential and rendered startup on d443a3b1
+
+The control used an archive of d443a3b1. The candidate replaced only scripts/street_signals.gd with the corrected isolated cache (SHA-256 `53f6aa16807f3987ee80fa1ad182c7dca3f0963e23d65600683d1400a734b933`). Both imported without errors on NG 26443087b. Use fresh absolute XDG data, config and cache paths for each run. Supply a trusted local candidate since Godot executes the script.
+
+```sh
+godot-4.8 --headless --script res://tools/compare_junction_routes.gd -- /absolute/path/to/candidate/scripts/street_signals.gd
+```
+
+With seed 74 the probe sampled 4,734 positions on 16 live curves at one-metre intervals offset by 0.375 m. Each approach tested the initial obstacle snapshot and six synthetic vehicles placed ahead as a group, with emergency clearance both off and on. Tram-side cars use straight approaches and contribute to the snapshot only. All 18,676 queries matched exact gaps and blocker arrays, including 5,894 finite gaps. A negative control enlarged the returned blocker by 0.1 m and exited 1 at 16.375 m despite equal gaps. This checks sampled initial routes, not every possible moving obstacle.
+
+Both rendered launches used private Weston GL/Xwayland at 960 × 600 on AMD Linux with Compatibility and `-- --check-startup`. Both exited 0 after reporting the main menu and speedometer needle ready. Logs matched after removal of the temporary profile paths, including an XIM warning. Startup duration and FPS were not measured. Guarded frame cost and native Windows behavior remain open.
