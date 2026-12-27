@@ -88,6 +88,18 @@ func _set_visibility(index: int, primary: bool, wide: bool) -> void:
 	wide_screens[index].visible = wide
 	feeds[index].render_target_update_mode = SubViewport.UPDATE_ONCE if primary or wide else SubViewport.UPDATE_DISABLED
 
+# Keep a partial reflection until an entire pane clears a frustum plane.
+static func _pane_in_view(screen: MeshInstance3D, planes: Array[Plane]) -> bool:
+	var pose := screen.global_transform
+	var half_size := (screen.mesh as QuadMesh).size * .5
+	var horizontal := pose.basis.x * half_size.x
+	var vertical := pose.basis.y * half_size.y
+	for plane in planes:
+		var distance := plane.distance_to(pose.origin)
+		if distance > 0 and distance > absf(plane.normal.dot(horizontal)) + absf(plane.normal.dot(vertical)):
+			return false
+	return true
+
 func update_views(observer: Camera3D, delta: float) -> void:
 	# Zero marks an inactive feed. Draw immediately when returning to the cab.
 	if next_frame == 0.0:
@@ -102,14 +114,15 @@ func update_views(observer: Camera3D, delta: float) -> void:
 		else:
 			next_frame = REFRESH_INTERVAL + minf(next_frame, 0.0)
 	traffic_views.clear()
+	var planes := observer.get_frustum()
 	for index in screens.size():
 		var screen := screens[index]
-		var main_visible := observer.is_position_in_frustum(screen.global_position)
-		var wide_visible := observer.is_position_in_frustum(wide_screens[index].global_position)
 		var normal := screen.global_basis.z.normalized()
 		var center := screen.global_position
 		var distance := (observer.global_position-center).dot(normal)
-		if not (main_visible or wide_visible) or distance <= .02:
+		var main_visible := distance > .02 and _pane_in_view(screen, planes)
+		var wide_visible := distance > .02 and _pane_in_view(wide_screens[index], planes)
+		if not (main_visible or wide_visible):
 			_set_visibility(index,false,false)
 			continue
 		var eye := cameras[index]

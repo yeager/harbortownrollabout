@@ -29,6 +29,28 @@ func run() -> void:
 	for index in 2:
 		var glass: MeshInstance3D = mirrors.screens[index]
 		var eye: Camera3D = mirrors.cameras[index]
+		# Pan until only a strip of the glass remains, then past both panes.
+		for pane: MeshInstance3D in [glass, mirrors.wide_screens[index]]:
+			camera.look_at(pane.global_position)
+			var direction := 1.0 if index == 0 else -1.0
+			for step in 160:
+				camera.rotate_object_local(Vector3.UP, direction * deg_to_rad(.5))
+				if not camera.is_position_in_frustum(pane.global_position):
+					break
+			assert(not camera.is_position_in_frustum(pane.global_position))
+			var corner_visible := false
+			for vertex in pane.mesh.get_faces():
+				if camera.is_position_in_frustum(pane.to_global(vertex)):
+					corner_visible = true
+			assert(corner_visible)
+			mirrors.hide_views()
+			mirrors.update_views(camera, 0)
+			print("Edge ", index, " ", pane.get_parent().name, " visible ", pane.visible)
+			assert(pane.visible and mirrors.feeds[index].render_target_update_mode == SubViewport.UPDATE_ONCE)
+			camera.rotate_object_local(Vector3.UP, direction * deg_to_rad(30))
+			mirrors.update_views(camera, .1)
+			assert(not glass.visible and not mirrors.wide_screens[index].visible)
+			assert(mirrors.feeds[index].render_target_update_mode == SubViewport.UPDATE_DISABLED)
 		camera.look_at(glass.global_position)
 		mirrors.hide_views()
 		mirrors.update_views(camera, 0)
