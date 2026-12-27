@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Compare reduced Tripo portraits against full geometry. [Geometry and isolated rendering checks](model-reviews/portrait-reduction-20261227.md) passed for fitting studies. New body fitting, animation and in-game validation remain open.
 - [x] Widen the commuter bicycle wheelbase and refit the frame and running gear. [Export and traffic checks](model-reviews/cycle-wheelbase-20261227.md) verify 35 cm of clearance between tyres.
 - [x] Instance six quay restaurant table sets. [Daylight camera checks](test-reviews/quay-terrace-20261227.md) saved 346 endpoint draws with identical images and improved pooled Linux FPS by 2.48%.
 - [x] Group fixed traffic scooter parts. [Held Station checks](test-reviews/scooter-frame-20261227.md) saved 61 draws and improved pooled Linux FPS by 3.67% in this view.
