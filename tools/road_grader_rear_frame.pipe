@@ -1,0 +1,3 @@
+# Local X is width, Y is depth, and Z is up before glTF import.
+Opening = box(1.45,.22,1.08) | bevel(vertical,.055,4) | move(0,0,.15)
+Frame = box(1.78,.08,1.67) | bevel(vertical,.05,3) | cut(Opening) | mat("grader enamel",color=(.863,.651,.173),roughness=.50)

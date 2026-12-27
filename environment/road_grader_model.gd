@@ -88,7 +88,13 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 	yard._box(cab,"Cab floor",Vector3(1.85,.13,1.47),Vector3(0,1.37,0),DARK)
 	var roof: MeshInstance3D = yard._box(cab,"Rounded cab roof",Vector3(2.07,.19,1.66),Vector3(0,3.06,-.03),PAINT)
 	yard._round_lift_panel(roof,.13)
-	yard._box(cab,"Rear bulkhead",Vector3(1.78,1.67,.08),Vector3(0,2.25,.72),PAINT)
+	var rear: MeshInstance3D = yard._box(cab,"Rear bulkhead",Vector3(1.78,1.67,.08),Vector3(0,2.25,.72),PAINT)
+	var frame_scene := preload("res://environment/road_grader_rear_frame.glb").instantiate()
+	var frame_src := frame_scene.find_child("Frame", true, false) as MeshInstance3D
+	rear.mesh = frame_src.mesh
+	frame_scene.free()
+	var rear_glass: MeshInstance3D = yard._box(cab,"Rear cab window",Vector3(1.45,1.08,.012),Vector3(0,2.40,.769),GLASS)
+	rear_glass.material_override = glazing
 	yard._box(cab,"Front fascia",Vector3(1.78,.34,.09),Vector3(0,1.56,-.72),PAINT)
 	for side in [-1,1]:
 		yard._shaft(cab,"Raked front pillar %s" % side,Vector3(side*.87,1.69,-.81),Vector3(side*.90,2.97,-.38),.061,DARK)
