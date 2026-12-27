@@ -17651,9 +17651,9 @@ func _pose_driver_arms() -> void:
 		var grip := cabin_wheel.to_global(radial * grip_radius)
 		if not driver_control_grip_points.is_empty():
 			grip = cabin_wheel.to_global(driver_control_grip_points[index])
-		_fit_driver_arm(shoulder, grip, wrist)
+		_fit_driver_arm(shoulder, grip, wrist, .15 if vehicle_index == SWEEPER else 0.0)
 
-func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.ZERO) -> void:
+func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.ZERO, min_bend: float = 0.0) -> void:
 	var hand: Node3D = shoulder.get_node("Hand")
 	var hand_origin := shoulder.to_local(grip) - hand.basis * PALM_GRIP
 	var reach := hand_origin + hand.basis * wrist
@@ -17662,7 +17662,7 @@ func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.Z
 	var outward := Vector3(signf(shoulder.position.x)*.25,-1,0)
 	var bend := outward.slide(axis).normalized()
 	var half_reach := reach.length() * .5
-	var offset := sqrt(maxf(0.0, .37 * .37 - half_reach * half_reach))
+	var offset := maxf(min_bend, sqrt(maxf(0.0, .37 * .37 - half_reach * half_reach)))
 	var elbow := reach * .5 + bend * offset
 	var upper := shoulder.get_child(0) as MeshInstance3D
 	var lower := shoulder.get_node("Forearm") as MeshInstance3D
