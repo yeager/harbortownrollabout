@@ -5739,7 +5739,7 @@ func _clear_doctor_response() -> void:
 		passenger_door.stop()
 		passenger_door.reparent(ambulance, false)
 	traffic_data.erase(doctor_ambulance_traffic)
-	traffic_headlights.erase(actor.get_node("Dipped beam") as SpotLight3D)
+	traffic_headlights.erase(doctor_ambulance_traffic.model.get_node("Traffic headlights/Dipped beam") as SpotLight3D)
 	for index in emergency_traffic.size():
 		if emergency_traffic[index].traffic.actor == actor:
 			emergency_traffic.remove_at(index)
@@ -21683,7 +21683,7 @@ func _spawn_emergency_traffic(index: int, x: float, lane: float, direction: floa
 	siren.max_distance = 65
 	siren.volume_db = _traffic_siren_db()
 	actor.add_child(siren)
-	var dipped := actor.get_node("Dipped beam") as SpotLight3D
+	var dipped := traffic_data.back().model.get_node("Traffic headlights/Dipped beam") as SpotLight3D
 	var high_beams := _add_emergency_high_beams(actor, traffic_data.back().model, index, [dipped.position])
 	emergency_traffic.append({"high_beams": high_beams, "traffic": traffic_data.back(), "first_lamps": first_lamps, "second_lamps": second_lamps, "spill": spill, "siren": siren, "phase": index * 0.21})
 	return actor
@@ -22798,6 +22798,13 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		else:
 			# A shared beam represents the overlapping light pools on ordinary traffic.
 			beam_origins.append(Vector3(0,.7,-half_size.y))
+		# Keep the original actor-space beam positions on level ground.
+		# The model supplies bridge pitch and camera visibility. The 21 m
+		# dipped beams end within the 35 m traffic visibility margin.
+		var mount := Node3D.new()
+		mount.name = "Traffic headlights"
+		model.add_child(mount)
+		mount.transform = model.transform.affine_inverse()
 		for origin in beam_origins:
 			var beam := SpotLight3D.new()
 			beam.name = "Dipped beam"
@@ -22811,7 +22818,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 			_fit_traffic_headlight_range(beam)
 			beam.visible = last_night>.05
 			beam.light_energy = 2.8*maxf(last_night,0.0)
-			actor.add_child(beam)
+			mount.add_child(beam)
 			traffic_headlights.append(beam)
 	else:
 		_fit_cycle_dynamo_lead(model)

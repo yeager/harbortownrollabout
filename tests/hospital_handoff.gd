@@ -449,7 +449,7 @@ func verify() -> void:
 					or response_unit.traffic.actor != response_vehicle or visible_warning or response_unit.siren.playing:
 				fail("The ambulance must switch off its warning lights and clear the square after handover")
 				return
-			var response_beam := response_vehicle.get_node("Dipped beam") as SpotLight3D
+			var response_beam := game.doctor_ambulance_traffic.model.get_node("Traffic headlights/Dipped beam") as SpotLight3D
 			game.ambulance.position = Vector3(-40.0, -.02, 2.35)
 			game._update_doctor_response()
 			assert(game.passenger_door.get_parent() == game.ambulance and not game.passenger_door.playing)

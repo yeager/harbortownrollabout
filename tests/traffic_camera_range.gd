@@ -12,6 +12,20 @@ func check() -> void:
 	var item: Dictionary = game.traffic_data[0]
 	var model: Node3D = item.model
 	var actor: Node3D = item.actor
+	game.time_mode = 1
+	game._update_daylight(0)
+	var dipped := model.get_node("Traffic headlights/Dipped beam") as SpotLight3D
+	var relative := model.global_transform.affine_inverse() * dipped.global_transform
+	var original_pose := actor.transform
+	actor.rotation.y = -PI * .5
+	actor.position = Vector3(58, game._surface_height(58,2.35), 2.35)
+	game._align_model_to_bridge(actor, model, item.length * 1.25, item.wheels)
+	assert(model.has_meta("level_basis"))
+	assert((model.global_transform.affine_inverse() * dipped.global_transform).is_equal_approx(relative))
+	actor.position = Vector3.ZERO
+	game._align_model_to_bridge(actor, model, item.length * 1.25, item.wheels)
+	assert(not model.has_meta("level_basis"))
+	actor.transform = original_pose
 	game.city_sun.shadow_enabled = false
 	game.camera.global_transform = Transform3D.IDENTITY
 	game.camera.far = 130
@@ -19,6 +33,7 @@ func check() -> void:
 	actor.global_position = Vector3(0, 0, 110)
 	game._update_traffic_render_distance()
 	assert(not model.visible and actor.visible)
+	assert(dipped.visible and not dipped.is_visible_in_tree())
 	var corner := Vector3(114, 110, -125)
 	assert(game.camera.is_position_in_frustum(corner))
 	actor.global_position = corner
@@ -37,9 +52,11 @@ func check() -> void:
 	game._refresh_status()
 	game._update_traffic_render_distance()
 	assert(game.reverse_monitor.visible and model.visible)
+	assert(dipped.is_visible_in_tree())
 	# Keep the dashboard mounted but freeze its feed outside the main view.
 	game._sync_reverse_rendering(false)
 	game._update_traffic_render_distance()
+	assert(not dipped.is_visible_in_tree())
 	if model.visible or not actor.visible or not game.reverse_monitor.visible:
 		printerr("Frozen dashboard kept rear-only traffic rendering or hid the actor")
 		game._finish_quit(false, 1)
