@@ -1,8 +1,9 @@
 extends SceneTree
 ## Geometry probe. Pass -- --live for normal city updates and pedestrian holds.
-## Run --save-turn followed by --resume-turn with the same isolated profile.
+## Run --save-turn followed by --resume-turn or --takeover with the same isolated profile.
 var save_turn := "--save-turn" in OS.get_cmdline_user_args()
-var resume_turn := "--resume-turn" in OS.get_cmdline_user_args()
+var takeover := "--takeover" in OS.get_cmdline_user_args()
+var resume_turn := takeover or "--resume-turn" in OS.get_cmdline_user_args()
 var live := "--live" in OS.get_cmdline_user_args()
 
 const STEER := .46
@@ -126,6 +127,10 @@ func run() -> void:
 						if leg_index == 1 and step == count - 1:
 							assert(car.position.distance_to(pose.origin) < .001 and car.basis.is_equal_approx(pose.basis), str("Reloaded ", car.transform, " expected ", pose))
 							print("Recovered angled sedan and both displaced neighbours")
+							if takeover:
+								await check_takeover(game, id, car)
+								game._finish_quit(false)
+								return
 							replay = false
 						continue
 					record.pose = pose
@@ -214,3 +219,48 @@ func capture(game, id: int, returning: bool) -> void:
 		await RenderingServer.frame_post_draw
 	var file := "user://apron-%d-%d.png" % [id, int(returning)]
 	assert(root.get_texture().get_image().save_png(file) == OK)
+
+func check_takeover(game, id: int, car: Node3D) -> void:
+	var pose := car.transform
+	game._change_seat()
+	assert(game.walker.visible)
+	var door := car.to_global(Vector3(-game.parked_sizes[id].x - .65, 0, game._parked_driver_door_z(id)))
+	door.y = game._foot_height(door.x, door.z)
+	assert(game._on_foot_clear(door), str("Door blocked ", door))
+	game.walker.position = door
+	assert(game._nearest_car() == id)
+	game._change_seat()
+	assert(game.vehicle_index == id and not game.walker.visible)
+	assert(game.ambulance.visible and not car.visible and game.ambulance.transform.is_equal_approx(pose))
+	assert(game.speed == 0 and game.steering == 0)
+	assert(game.player_wheels.size() == 4)
+	for wheel: Node3D in game.player_wheels:
+		assert(absf(wheel.get_parent().rotation.y) < .001, str(wheel.get_path()))
+	game._save_checkpoint()
+	assert(game.road_checkpoint.vehicle == id)
+	for entry in game.road_checkpoint.fleet_parked_v1:
+		assert(entry.id != id)
+	game.mode = "menu"
+	game._resume_road_checkpoint()
+	assert(game.vehicle_index == id and not car.visible and game.ambulance.visible)
+	assert(game.ambulance.transform.is_equal_approx(pose), str(game.ambulance.transform, " vs ", pose))
+	game._change_seat()
+	assert(car.visible and game.walker.visible and not game.ambulance.visible)
+	assert(game._on_foot_clear(game.walker.position) and game._nearest_car() == id)
+	game._change_seat()
+	assert(game.vehicle_index == id and not car.visible)
+	Input.action_press("ui_up")
+	for frame in 20:
+		game._drive(1.0 / 60)
+	Input.action_release("ui_up")
+	var displacement: Vector3 = game.ambulance.position - pose.origin
+	assert(displacement.dot(-pose.basis.z) > .1, str("Failed to drive away ", displacement))
+	if DisplayServer.get_name() != "headless":
+		var target: Vector3 = game.ambulance.position + Vector3.UP
+		game.camera.look_at_from_position(target + pose.basis * Vector3(-3.5, 1.6, -4.5), target)
+		game._update_parked_render_distance()
+		for frame in 6:
+			await process_frame
+			await RenderingServer.frame_post_draw
+		assert(root.get_texture().get_image().save_png("user://takeover.png") == OK)
+	print("Angled sedan takeover, steering, save, resume, exit and drive passed ", displacement)
