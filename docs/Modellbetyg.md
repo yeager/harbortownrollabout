@@ -20,6 +20,17 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
 | Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 40 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
 | Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 40 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
+| Telescopic handler | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
+| Forestry harvester | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
+| Tractor with round baler | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
+| Tree spade truck | 55 | 45 | 60 | 40 | 45 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
+| Watering tanker truck | 70 | 60 | 60 | 45 | 65 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
+| Mobile wood chipper | 65 | 55 | 65 | 45 | 60 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
+| Snow groomer | 75 | 65 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
+| Road-rail maintenance truck | 60 | 45 | 60 | 40 | 50 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
+| Track tamping machine | 55 | 45 | 55 | 40 | 45 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
+| Amphibious rescue vehicle | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
+| Rescue hovercraft | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
 
 ### Buildings and people by weakest axis
 
@@ -119,17 +130,17 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 72 | Warehouse forklift | Site `warehouse_forklift` | Not scored | — |
 | 73 | Ice resurfacer | Site `ice_resurfacer` | Not scored | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 75 | Telescopic handler | Site `telescopic_handler` | Not scored | — |
-| 76 | Forestry harvester | Site `forestry_harvester` | Not scored | — |
-| 77 | Tractor with round baler | Site `round_baler` | Not scored | — |
-| 78 | Tree spade truck | Site `tree_spade` | Not scored | — |
-| 79 | Watering tanker truck | Site `watering_tanker` | Not scored | — |
-| 80 | Mobile wood chipper | Site `wood_chipper` | Not scored | — |
-| 81 | Snow groomer | Site `snow_groomer` | Not scored | — |
-| 82 | Road-rail maintenance truck | Site `road_rail` | Not scored | — |
-| 83 | Track tamping machine | Site `track_tamper` | Not scored | — |
-| 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | Not scored | — |
-| 85 | Rescue hovercraft | Site `rescue_hovercraft` | Not scored | — |
+| 75 | Telescopic handler | Site `telescopic_handler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 76 | Forestry harvester | Site `forestry_harvester` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 77 | Tractor with round baler | Site `round_baler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 78 | Tree spade truck | Site `tree_spade` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 79 | Watering tanker truck | Site `watering_tanker` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 81 | Snow groomer | Site `snow_groomer` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 83 | Track tamping machine | Site `track_tamper` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 86 | City hatchback | Road ID 66 | Not scored | — |
 | 87 | Mini hatchback | Road ID 67 | Not scored | — |
 | 88 | Hybrid hatchback | Road ID 68 | Not scored | — |

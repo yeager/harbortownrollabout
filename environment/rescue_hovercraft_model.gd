@@ -29,12 +29,6 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	rubber.cull_mode = BaseMaterial3D.CULL_DISABLED
 	skirt.material_override = rubber
 	machine.add_child(skirt)
-	for i in path.size():
-		var p := path[i]
-		var tangent: Vector3 = (path[(i+1)%path.size()]-path[posmod(i-1,path.size())]).normalized()
-		var finger: MeshInstance3D = yard._box(machine,"Skirt finger",Vector3(.17,.24,.13),
-			Vector3(p.x,.17,p.z),SKIRT.darkened(.10))
-		finger.rotation.y = atan2(-tangent.z,tangent.x)
 	# Deck rails and bow fittings.
 	yard._box(machine,"Cockpit floor",Vector3(1.86,.05,2.38),Vector3(0,.91,-.44),DARK)
 	for i in 12:
@@ -165,21 +159,37 @@ func _skirt_mesh(path: PackedVector3Array) -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(0)
 	var rings: Array[PackedVector3Array] = []
+	# Each finger runs from a rounded crown to the crease between neighbours.
+	# Tuck the upper seam into the hull rather than stopping below its keel.
 	for i in path.size():
-		var tangent := (path[(i+1)%path.size()]-path[posmod(i-1,path.size())]).normalized()
-		var outward := Vector3.UP.cross(tangent)
-		var ring := PackedVector3Array()
-		for j in 10:
-			var a := TAU*j/10
-			ring.append(path[i]+outward*(cos(a)*.17)+Vector3.UP*(.26+sin(a)*.24))
-		rings.append(ring)
+		var p := path[i]
+		var following := path[(i+1)%path.size()]
+		var tangent := (following-path[posmod(i-1,path.size())]).normalized()
+		for crease in [false, true]:
+			var center := (p+following)*.5 if crease else p
+			var outward := Vector3.UP.cross((following-p).normalized() if crease else tangent)
+			var inset := .038 if crease else 0.0
+			var lip := Vector3(center.x*.75, .635, center.z*.81)
+			rings.append(PackedVector3Array([
+				center + outward*(.17-inset) + Vector3.UP*.27,
+				center + outward*(.145-inset) + Vector3.UP*.43,
+				center + outward*(.065-inset) + Vector3.UP*.555,
+				center.lerp(lip,.55) + Vector3.UP*.26,
+				lip,
+				center - outward*.15 + Vector3.UP*.21,
+				center + Vector3.UP*(.02 + inset*.32),
+				center + outward*(.11-inset) + Vector3.UP*.075,
+			]))
 	for i in rings.size():
 		var next := (i+1)%rings.size()
-		for j in 10:
-			var k := (j+1)%10
+		# Retain a sharp fold at each joint, smoothing over each inflated finger.
+		surface.set_smooth_group(((i+1) >> 1) % 2)
+		for j in rings[i].size():
+			var k := (j+1)%rings[i].size()
 			for p in [rings[i][j],rings[next][j],rings[i][k],rings[i][k],rings[next][j],rings[next][k]]:
 				surface.add_vertex(p)
 	surface.generate_normals()
+	surface.index()
 	return surface.commit()
 
 func _duct_mesh(outer: float, inner: float, depth: float) -> ArrayMesh:
