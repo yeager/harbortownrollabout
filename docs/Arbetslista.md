@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Narrow [road height cells](test-reviews/road-height-grid-20261227.md) to 8 m. The sampled lookup replay took 11.4% less CPU wall time with identical heights.
 - [x] Add a [live west clinic drive](test-reviews/clinic-draw-owner-audit-amd-20261227.md#west-clinic-live-drive). Four matching routes showed 22% fewer draws with higher p95 frame times on llvmpipe.
 - [x] Trace [west clinic long frames](test-reviews/clinic-draw-owner-audit-amd-20261227.md#first-visits-and-mesa-cache-reuse). Mesa cache reuse removed eight repeatable spikes on llvmpipe.
 - [ ] Check first and repeat clinic visits on hardware before expanding occlusion or preloading shaders.

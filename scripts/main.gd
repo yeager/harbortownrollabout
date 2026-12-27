@@ -155,6 +155,7 @@ var scooter_walk_surfaces: Array[AABB] = []
 var scooter_walk_grid: Dictionary[Vector2i, Array] = {}
 var driving_surfaces: Array[AABB] = []
 const SURFACE_GRID_SIZE := 16.0
+const ROAD_HEIGHT_CELL_SIZE := 8.0
 const SURFACE_SEAM_TOLERANCE := .0001
 var surface_grid: Dictionary[Vector2i, Array] = {}
 var indexed_surface_count := -1
@@ -40782,10 +40783,10 @@ func _on_south_bridge(point: Vector3) -> bool:
 func _rebuild_surface_grid() -> void:
 	surface_grid.clear()
 	for surface in driving_surfaces:
-		var low := Vector2i(floori((surface.position.x - SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE),
-			floori((surface.position.z - SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE))
-		var high := Vector2i(floori((surface.end.x + SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE),
-			floori((surface.end.z + SURFACE_SEAM_TOLERANCE) / SURFACE_GRID_SIZE))
+		var low := Vector2i(floori((surface.position.x - SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE),
+			floori((surface.position.z - SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE))
+		var high := Vector2i(floori((surface.end.x + SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE),
+			floori((surface.end.z + SURFACE_SEAM_TOLERANCE) / ROAD_HEIGHT_CELL_SIZE))
 		for cell_x in range(low.x, high.x + 1):
 			for cell_z in range(low.y, high.y + 1):
 				var cell := Vector2i(cell_x, cell_z)
@@ -40820,7 +40821,7 @@ func _surface_height(x: float, z: float) -> float:
 	# Before the city is built, or with a temporary surface, use the full list.
 	var surfaces: Array = driving_surfaces
 	if indexed_surface_count == driving_surfaces.size():
-		var cell := Vector2i(floori(x / SURFACE_GRID_SIZE), floori(z / SURFACE_GRID_SIZE))
+		var cell := Vector2i(floori(x / ROAD_HEIGHT_CELL_SIZE), floori(z / ROAD_HEIGHT_CELL_SIZE))
 		surfaces = surface_grid.get(cell, [])
 	# Adjacent pieces can round their shared edge in opposite directions.
 	for surface: AABB in surfaces:
