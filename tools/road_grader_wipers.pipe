@@ -1,0 +1,5 @@
+# Paired low-profile windshield wipers. Bob Z is height; glTF maps it to Godot Y.
+def blade(x) = box(.59,.014,.012,at=(x,0,.065)) | bevel(vertical,.004,2)
+def arm(x) = box(.018,.014,.17,at=(x,0,-.01))
+def mount(x) = box(.055,.025,.035,at=(x,0,-.105))
+Wipers = (blade(-.38) + blade(.38) + arm(-.68) + arm(.68) + mount(-.68) + mount(.68)) | mat("wiper rubber",color=(.035,.045,.049),roughness=.78)

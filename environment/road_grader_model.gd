@@ -120,6 +120,12 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 	windshield.rotation.x = .37
 	var divider: MeshInstance3D = yard._box(cab,"Windshield divider",Vector3(.036,1.05,.045),Vector3(0,2.50,-.61),DARK)
 	divider.rotation.x = .37
+	var wiper_scene := preload("res://environment/road_grader_wipers.glb").instantiate()
+	var wiper_source := wiper_scene.find_child("Wipers", true, false) as MeshInstance3D
+	var wipers: MeshInstance3D = yard._box(cab,"Windshield wipers",Vector3(1.46,.21,.045),Vector3(0,1.99,-.79),DARK)
+	wipers.mesh = wiper_source.mesh
+	wipers.rotation.x = .37
+	wiper_scene.free()
 	yard._cylinder(cab,"Amber beacon",.12,.15,Vector3(0,3.25,.19),Color("#ef912b"))
 
 func _build_moldboard(circle: Node3D, yard: Node3D) -> void:
