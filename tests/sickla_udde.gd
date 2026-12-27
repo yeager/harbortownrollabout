@@ -34,7 +34,18 @@ func run() -> void:
 	game.show_menu_city()
 	assert(game.menu_city.visible and game.camera.cull_mask == 0)
 	var settings: Window = game.get_node("GameSettings")
-	settings.popup_centered()
+	game.find_child("SettingsButton", true, false).pressed.emit()
+	assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
+	var tabs: TabContainer = settings.get_node("SettingsTabs")
+	for tab in tabs.get_tab_count():
+		tabs.current_tab = tab
+		var preview: bool = game.SETTINGS_TABS[tab] in ["Graphics", "World"]
+		assert(game.menu_city.visible == (not preview))
+		assert(game.camera.cull_mask == (live_mask if preview else 0))
+	settings.hide()
+	game.find_child("SettingsButton", true, false).pressed.emit()
+	assert(game.menu_city.visible and game.camera.cull_mask == 0)
+	tabs.current_tab = 0
 	assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
 	settings.hide()
 	await capture("menu")
@@ -117,5 +128,10 @@ func run() -> void:
 		assert(game.menu_city.visible and game.camera.cull_mask == 0)
 	game._start_game()
 	assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
+	game.find_child("SettingsButton", true, false).pressed.emit()
+	for tab in tabs.get_tab_count():
+		tabs.current_tab = tab
+		assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
+	settings.hide()
 	print("Sickla Udde menu round trip passed twice.")
 	game._finish_quit(false)

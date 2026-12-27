@@ -34926,10 +34926,16 @@ func show_menu_city() -> void:
 	overlay.visibility_changed.connect(_sync_menu_city)
 	ui.visibility_changed.connect(_sync_menu_city)
 	$GameSettings.visibility_changed.connect(_sync_menu_city)
+	$GameSettings/SettingsTabs.tab_changed.connect(_sync_menu_city.unbind(1))
 	_sync_menu_city()
 
 func _sync_menu_city() -> void:
-	var use_still: bool = mode == "menu" and ui.visible and overlay.visible and not $GameSettings.visible
+	# Keep live lighting and weather previews on the two visual settings pages.
+	var preview := false
+	if $GameSettings.visible:
+		var tab: int = $GameSettings/SettingsTabs.current_tab
+		preview = tab < 0 or SETTINGS_TABS[tab] in ["Graphics", "World"]
+	var use_still: bool = mode == "menu" and ui.visible and overlay.visible and not preview
 	if menu_city.visible == use_still:
 		return
 	if use_still:
