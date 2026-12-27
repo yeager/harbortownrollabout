@@ -49,3 +49,17 @@ These are **integrated playable-city** rear-near captures on pinned Godot NG `26
 ![Villa 12 rear gable with timber battens and snow-covered roof](../verification/villa12-rear-battens-winter-20261227.png)
 
 On the active source, `tests/suburban_villas.gd` and `tests/winter_facade_lights.gd` passed, including driveway, parked-car, entrance and seasonal checks. The fixed front-near daytime view submitted **74 fewer draws and 576 more primitives**. The side-near daytime view matched that difference; the rear-near active capture differed by 72 draws and 668 primitives because surrounding visibility varied between runs. Night views varied with visibility as well. These are render-counter observations, not guarded frame-time or Windows results. The rear wall reads less blank, but the broad roof, flat materials and wider site remain limiting, so the conservative whole-building rating stays **45/100** and the 99/100 goal remains open.
+
+## Roof course relief, 27 December 2026
+
+The two existing Villa 12 gable roof panel meshes now include shallow, upward-facing course ridges. They keep the same roof material, shader, mesh instances, collision and snow parameter; no new texture or pixel-shader operation was added. This is a restrained roof-row cue informed by [Benders' official Palema roof-tile product sheet](https://www.benders.se/globalassets/c4-assets/document/PB-SE-2026-TAK-Palema-2kupig-0200-HU.pdf), not a claim that the fictional villa has a measured Palema tile pattern. The source [Vaxholm building inventory](https://www.vaxholm.se/download/18.69a0eaa216d6ce0ef0e285d7/1569999218881/Kulturhistorisk_byggnadsinventering_-_Stegesund_2010.pdf#page=108) remains the independent red-house context. Neither external image was copied into the game or repository.
+
+The following captures are from the **integrated playable city**, pinned Godot NG `26443087b`, AMD OpenGL Compatibility at 1280 × 800. The scratch baseline and candidate used matching front, rear and side near/far cameras in day, night and snowy winter. An initial rectangular-rib pilot was rejected because its side faces made dark marks through winter snow; the integrated shallow profile keeps the snow-covered roof light.
+
+![Villa 12 with shallow roof courses by day](../verification/villa12-roof-courses-day-20261227.png)
+
+![Villa 12 with shallow roof courses at night](../verification/villa12-roof-courses-night-20261227.png)
+
+![Villa 12 roof courses under winter snow](../verification/villa12-roof-courses-winter-20261227.png)
+
+The two panel meshes gained 120 triangles in total. In the fixed front-near view, day draws/primitives stayed at **2724** draws and changed **612608 → 612848** primitives; the matched night view stayed at **950** draws and changed **382742 → 382922** primitives. The active `tests/suburban_villas.gd` and `tests/winter_facade_lights.gd` passed. These are local render counters, not a guarded FPS result or Windows performance result. The roof remains a stylized single-color material without individual tile geometry or PBR maps. The provisional Villa 12 rating remains **45/100** and the 99/100 goal stays open.

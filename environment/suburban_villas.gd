@@ -378,7 +378,10 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 		for side in [-1, 1]:
 			var run := width * .50 + .40
 			var roof_at := Vector3(-1.65 + side * run * .50, eave + peak - tan(pitch) * run * .50, -depth * .50)
-			var panel := _box(lot, "Roof tiles", Vector3(run / cos(pitch), .17, depth + .90), roof_at, roof)
+			var panel_size := Vector3(run / cos(pitch), .17, depth + .90)
+			var panel := _box(lot, "Roof tiles", panel_size, roof_at, roof)
+			if index == 0:
+				panel.mesh = _villa12_roof_courses(panel_size)
 			panel.material_override = finish
 			panel.rotation.z = -side * pitch
 			var fascia := _box(lot, "Painted verge", Vector3(run / cos(pitch), .15, .11), roof_at + Vector3.BACK * (depth * .50 + .42), TRIM)
@@ -397,6 +400,30 @@ func _roof(lot: Node3D, index: int, width: float, depth: float, eave: float, pit
 			y = eave + tan(pitch) * (right - x)
 		_bulb(lot.to_global(Vector3(x, y - .10, .53)), _house_light(index, i))
 	return finish
+
+func _villa12_roof_courses(panel_size: Vector3) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	surface.append_from(unit, 0, Transform3D(Basis.from_scale(panel_size), Vector3.ZERO))
+	surface.deindex()
+	for course in range(1, 16):
+		var x := -panel_size.x * .50 + panel_size.x * course / 16.0
+		var y := panel_size.y * .50 + .002
+		var left_front := Vector3(x - .034, y, -panel_size.z * .50 + .05)
+		var left_back := Vector3(x - .034, y, panel_size.z * .50 - .05)
+		var crest_front := Vector3(x, y + .015, left_front.z)
+		var crest_back := Vector3(x, y + .015, left_back.z)
+		var right_front := Vector3(x + .034, y, left_front.z)
+		var right_back := Vector3(x + .034, y, left_back.z)
+		surface.set_normal(Vector3(-.015, .034, 0).normalized())
+		for vertex: Vector3 in [left_front, crest_front, left_back, crest_front, crest_back, left_back]:
+			surface.add_vertex(vertex)
+		surface.set_normal(Vector3(.015, .034, 0).normalized())
+		for vertex: Vector3 in [crest_front, right_front, crest_back, right_front, right_back, crest_back]:
+			surface.add_vertex(vertex)
+	return surface.commit()
 
 func _triangles(lot: Node3D, label: String, vertices: Array[Vector3], color: Color) -> MeshInstance3D:
 	var faces := SurfaceTool.new()

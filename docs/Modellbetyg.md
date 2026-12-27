@@ -144,7 +144,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 
 | Code-built villa | S | D | C | M | L | I | Provisional overall | Review status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [Villa 12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** | Front red-house identity is clear; sparse rear and flat roof/wall material response limit the whole-building result. Gap to 99: 54. |
+| [Villa 12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** | Front red-house identity is clear; rear battens and roof courses help, but plain material response and limited rear openings still constrain the whole-building result. Gap to 99: 54. |
 | Villa 14 | — | — | — | — | — | — | Not scored | Distinct yellow two-storey/hipped-roof variant; whole-building audit pending. |
 | Villa 16 | — | — | — | — | — | — | Not scored | Distinct green mono-pitch variant; whole-building audit pending. |
 | Villa 18 | — | — | — | — | — | — | Not scored | Distinct pale two-storey/gabled variant; whole-building audit pending. |
