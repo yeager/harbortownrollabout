@@ -6,6 +6,7 @@ var takeover := "--takeover" in OS.get_cmdline_user_args()
 var resume_turn := takeover or "--resume-turn" in OS.get_cmdline_user_args()
 var live := "--live" in OS.get_cmdline_user_args()
 
+const WheelMotion = preload("res://scripts/fleet_wheel_motion.gd")
 const STEER := .46
 const STEP := .05
 
@@ -31,15 +32,7 @@ func run() -> void:
 		var car: Node3D = game.parked_cars[id]
 		var wheels: Array = game._rig_wheels(car)
 		assert(wheels.size() == 4)
-		var points: Array[Vector3] = []
-		var front: Array[Node3D] = []
-		for wheel: Node3D in wheels:
-			var point := car.to_local(wheel.global_position)
-			points.append(point)
-			if point.z < 0:
-				front.append(wheel.get_parent())
-		assert(front.size() == 2)
-		rigs[id] = {"points": points, "front_axle": front, "actor": car}
+		rigs[id] = WheelMotion.new(car, wheels)
 	var graphical := DisplayServer.get_name() != "headless"
 	if graphical:
 		game.time_mode = 0
@@ -77,8 +70,8 @@ func run() -> void:
 			game.time_mode = int(returning)
 			game._update_daylight(0)
 		for id in ids:
-			var rig: Dictionary = rigs[id]
-			var car: Node3D = rig.actor
+			var rig: WheelMotion = rigs[id]
+			var car: Node3D = game.parked_cars[id]
 			var home: Transform3D = game.fleet_home_registry[id].pose
 			var destination := home
 			if not returning:
@@ -90,12 +83,7 @@ func run() -> void:
 			var start := home.origin if replay else car.position
 			var offset := destination.origin.x - start.x
 			assert(is_equal_approx(absf(offset), game.WESTERN_PITCH))
-			var rear := 0.0
-			var front := 0.0
-			for point: Vector3 in rig.points:
-				rear = maxf(rear, point.z)
-				front = minf(front, point.z)
-			rig.wheelbase = rear - front
+			var rear := rig.rear
 			var radius: float = rig.wheelbase / tan(STEER)
 			var passes := 4 if id == game.ELECTRIC_SEDAN else 3
 			var axle := start - Vector3.BACK * rear
@@ -106,13 +94,7 @@ func run() -> void:
 			for leg in legs(offset, radius, passes):
 				var count := ceili(absf(leg.x) / STEP)
 				var travel := leg.x / count
-				if live and not replay:
-					# Stop at each change of steering before setting off again.
-					var lock := atan(rig.wheelbase * leg.y)
-					while not is_equal_approx(rig.front_axle[0].rotation.y, lock):
-						for joint: Node3D in rig.front_axle:
-							joint.rotation.y = move_toward(joint.rotation.y, lock, STEP * 1.6)
-						game._process(STEP)
+				rig.plan_arc(leg.y)
 				for step in count:
 					var next := angle + travel * leg.y
 					if leg.y == 0:
@@ -134,6 +116,10 @@ func run() -> void:
 								return
 							replay = false
 						continue
+					if step == 0 or (resume_turn and samples == 0):
+						while not rig.steer(STEP * 1.6 if live else PI):
+							game._process(STEP)
+					var previous := car.transform
 					record.pose = pose
 					if live:
 						if leg_index == 0 and step == 10:
@@ -150,9 +136,18 @@ func run() -> void:
 					var placed: bool = game._restore_fleet_parked([record])
 					validation.append(Time.get_ticks_usec() - started)
 					assert(placed, str(id, " blocked at ", pose.origin))
-					game._steer_traffic_car(rig, PI + angle, travel)
-					for joint: Node3D in rig.front_axle:
-						assert(absf(joint.rotation.y - atan(rig.wheelbase * leg.y)) < .001)
+					var old_wheels: Array[Basis] = []
+					for pivot in rig.wheels:
+						old_wheels.append(pivot.basis)
+					rig.roll(travel)
+					for i in rig.wheels.size():
+						var pivot := rig.wheels[i]
+						var chord := pose * rig.points[i] - previous * rig.points[i]
+						var spin := old_wheels[i].x.dot(old_wheels[i].y.cross(pivot.basis.y))
+						var tread := asin(spin) * float(pivot.get_meta("radius"))
+						var bottom := pivot.global_basis.x.cross(Vector3.DOWN).normalized()
+						var mid := bottom.rotated(Vector3.UP, (angle - next) * .5)
+						assert((chord + mid * tread).length() < .00015, str(id, " tyre ", i, " slip ", chord + mid * tread))
 					for point: Vector3 in rig.points:
 						var wheel := pose * point
 						assert(absf(game._surface_height(wheel.x, wheel.z) - axle.y) < .001)
