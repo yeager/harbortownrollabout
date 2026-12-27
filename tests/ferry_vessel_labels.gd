@@ -12,6 +12,13 @@ func verify() -> void:
 	await game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
+	assert(game.ferry.find_children("Antifouling stripe*", "MeshInstance3D", true, false).is_empty())
+	for pattern in ["Chined displacement hull", "Shelter roof", "Lotten lower saloon side", "Wheelhouse coaming", "Boarding door"]:
+		var panel := game.ferry.find_child(pattern, true, false) as MeshInstance3D
+		assert(panel != null, pattern)
+		var paint := panel.get_active_material(0) as StandardMaterial3D
+		assert(paint and paint.albedo_color.is_equal_approx(Color.WHITE), pattern)
+		assert(not paint.detail_enabled and not paint.albedo_texture, pattern)
 	assert(game._ferry_vessel_name() == "Lotten", "Legacy assets retain the Lotten identity")
 	game.ferry.set_meta("vessel_name", "Unknown")
 	assert(game._ferry_vessel_name() == "Lotten", "Unknown identities use the legacy fallback")

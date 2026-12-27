@@ -32688,8 +32688,31 @@ func _sync_machine_listener() -> void:
 		listener.make_current()
 	listener.transform = Transform3D(mount.global_basis.inverse() * camera.global_basis, eye)
 
+# Reserve layer 19 for the passenger in first-person ferry views. Keep the
+# actor visible to navigation, shadows and other cameras.
+const CABIN_PASSENGER_LAYER := 19
+var cabin_first_person := false
+var cabin_layers := {}
+var cabin_layer_visible := true
+
 func _update_camera(delta: float, snap_to_car := false) -> void:
+	var previous_cabin := cabin_first_person
+	cabin_first_person = false
 	_frame_camera(delta, snap_to_car)
+	if previous_cabin != cabin_first_person:
+		if cabin_first_person:
+			cabin_layer_visible = camera.get_cull_mask_value(CABIN_PASSENGER_LAYER)
+			for part: VisualInstance3D in walker.find_children("*", "VisualInstance3D", true, false):
+				if part.layers != 0:
+					cabin_layers[part] = part.layers
+					part.layers = 1 << (CABIN_PASSENGER_LAYER - 1)
+			camera.set_cull_mask_value(CABIN_PASSENGER_LAYER, false)
+		else:
+			for part in cabin_layers:
+				if is_instance_valid(part):
+					part.layers = cabin_layers[part]
+			cabin_layers.clear()
+			camera.set_cull_mask_value(CABIN_PASSENGER_LAYER, cabin_layer_visible)
 	if is_instance_valid(listener) and listener.is_inside_tree() and is_instance_valid(camera):
 		_sync_machine_listener()
 
@@ -32756,10 +32779,12 @@ func _frame_camera(delta: float, snap_to_car: bool) -> void:
 		var saloon_inside := boat_point.y < 2.4 and absf(boat_point.z) < 4.35
 		var pilot_inside := boat_point.y >= 2.4 and absf(boat_point.x) < 1.05 and boat_point.z > -.77 and boat_point.z < 1.69
 		if saloon_inside or pilot_inside:
+			cabin_first_person = true
 			var face := walker.get_node("Face") as Node3D
 			var forward := -walker.global_basis.z.normalized()
-			var gaze := forward.rotated(ferry.global_basis.y.normalized(), orbit_angle)
-			gaze = gaze.rotated(walker.global_basis.x.normalized(), clampf(orbit_height * .15, -.6, .6))
+			# Pitch around the passenger's right axis before turning toward a window.
+			var gaze := forward.rotated(walker.global_basis.x.normalized(), clampf(orbit_height * .15, -.6, .6))
+			gaze = gaze.rotated(ferry.global_basis.y.normalized(), orbit_angle)
 			camera.near = .04
 			camera.fov = 74
 			camera.global_position = face.global_position + forward * .15 + ferry.global_basis.y.normalized() * .025

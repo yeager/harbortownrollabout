@@ -19,7 +19,8 @@ from build_camping_models import unwrap_body
 clear_scene()
 root = bpy.data.objects.new("Lotten", None)
 bpy.context.collection.objects.link(root)
-white = material("Painted aluminium", (.94,.924,.845), .24,.32)
+# Use a dedicated finish so the importer does not add directional brushed metal.
+white = material("Marine white", (1.0, 1.0, 1.0), 0.0, .34)
 navy = material("Ship lettering", (.012,.045,.13))
 deck = material("Non-slip deck", (.19,.22,.21))
 glass = material("Wheelhouse glazing", (.13,.29,.33), .45,.16)
@@ -54,7 +55,7 @@ def merge_parts(parts, name):
 
 def passenger_decks():
     finishes = {"Door_threshold": deck, "Treads": deck, "Nosings": gold, "Port_stringer": white,
-                "Starboard_stringer": white, "Shelter_roof": rubber,
+                "Starboard_stringer": white, "Shelter_roof": white,
                 "Saloon_window_header": white, "Forward_pane": glass, "Aft_pane": glass,
                 "Port_forward": glass, "Port_aft": glass, "Starboard_pane": glass}
     with tempfile.TemporaryDirectory() as work:
@@ -254,7 +255,7 @@ box("White wheelhouse roof",(0,-.46,4.76),(2.34,2.58,.12),white,.042)
 with tempfile.TemporaryDirectory() as work:
     path = Path(work) / "horn.glb"
     report = subprocess.check_output([
-        "bob", "eval", "--json", "--scene", "--out", path,
+        "bob", "eval", "--full", "--scene", "--out", path,
         Path(__file__).with_name("lotten_horn.bob"),
     ], text=True)
     stats = json.loads(report)["parts"]
@@ -349,27 +350,7 @@ for part in scanner_parts:
     part.parent = radar_pivot
 gold = material("Signal yellow", (.99,.66,.035))
 red = material("Lifebuoy vermilion", (.82,.045,.022), .04,.46)
-oxide = material("Waterline oxide red", (.39,.065,.043), .13,.50)
 brass = material("Funnel bronze", (.34,.13,.068), .45,.43)
-
-# Follow the chines down to their intersection with the waterline.
-for side in [-1,1]:
-    vertices = []
-    # Stop at the last submerged station before the keel rises above the stripe.
-    for y,w,b,c in stations[1:-1]:
-        shoulder = b+(c-b)*.22
-        for z in [.016,.090]:
-            if z < shoulder:
-                fraction = .60+.29*(z-b)/(shoulder-b)
-            else:
-                fraction = .89+.11*(z-shoulder)/(.39-shoulder)
-            vertices.append((side*w*fraction+side*.011,y,z))
-    mesh = bpy.data.meshes.new("Waterline ribbon")
-    mesh.from_pydata(vertices,[],[(i,i+1,i+3,i+2) for i in range(0,len(vertices)-2,2)])
-    band = bpy.data.objects.new("Antifouling stripe",mesh)
-    bpy.context.collection.objects.link(band)
-    band.parent = root
-    mesh.materials.append(oxide)
 
 # The upper promenade wraps the wheelhouse and life-saving equipment.
 passenger_decks()
