@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
 - [x] Add a [live west clinic drive](test-reviews/clinic-draw-owner-audit-amd-20261227.md#west-clinic-live-drive). Four matching routes showed 22% fewer draws with higher p95 frame times on llvmpipe.
-- [ ] Investigate the west clinic long frames before expanding building occlusion.
+- [x] Trace [west clinic long frames](test-reviews/clinic-draw-owner-audit-amd-20261227.md#first-visits-and-mesa-cache-reuse). Mesa cache reuse removed eight repeatable spikes on llvmpipe.
+- [ ] Check first and repeat clinic visits on hardware before expanding occlusion or preloading shaders.
 - [x] Restore [one ambulance drawer shadow](test-reviews/ambulance-drawer-shadow-20261227.md). Matched all 16 isolated reference views while skipping 26 other fitting casters.
 - [x] Measure [seven optional clinic occluders](test-reviews/clinic-draw-owner-audit-amd-20261227.md#recessed-clinic-occlusion-experiment). Initially disabled after 38 changed pixels across 48 route frames.
 - [x] Separate [patrol car glazing and enable clinic coverage](test-reviews/clinic-draw-owner-audit-amd-20261227.md#west-avenue-glazing-and-clinic-coverage). All 48 moving-camera images matched. Median block times fell on Linux llvmpipe.

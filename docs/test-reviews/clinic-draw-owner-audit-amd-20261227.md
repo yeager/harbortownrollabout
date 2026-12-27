@@ -88,3 +88,31 @@ The benchmark resizes to 960 × 600. It advances the ambulance and traffic in fi
 | Off | 110.98 | 109.13 | 120.67 | 265.15 | 1086321 |
 
 All 150 recorded positions matched across runs and every traffic trajectory checksum was 2178687816. Coverage saved 22% of draws. The second control nearly matched the enabled mean times and both enabled p95 values exceeded both controls. Control game update medians also drifted from 7.67 to 5.57 ms. This leaves the live FPS benefit uncertain. Investigate long frames before expanding coverage. Hardware GPU and Windows performance remain untested.
+
+## First visits and Mesa cache reuse
+
+With clinic coverage enabled, frames 10, 19, 20, 33, 37, 76, 85 and 91 exceeded 230 ms in both original drives. A third drive with `--render-times --engine-times --draw-scheduler` reproduced those exact eight spikes. Each had 5.2–6.4 ms of gameplay updates, under 0.6 ms runnable wait and at least 226 ms of render thread CPU time. Frame 33 took 413 ms including 404 ms between render callbacks. Traffic and scheduler delays do not explain this pattern.
+
+To separate first visits from repeat visits, start with the same menu-warmed cache used above. Save the two final off/on XDG cache directories from the original four drives as A2 and B2. With the game stopped, populate a scratch directory once and give each further run an independent copy.
+
+```sh
+mkdir -p "$seed"
+cp -a "$A2/mesa_shader_cache" "$seed/"
+cp -a "$B2/mesa_shader_cache" "$seed/"
+# Inside each fresh test profile, before starting the same command
+mkdir -p "$XDG_CACHE_HOME"
+cp -r "$seed/mesa_shader_cache" "$XDG_CACHE_HOME/"
+```
+
+Leave Godot user data and configuration fresh each time. The copies contain only local Mesa cache data. Run in reverse order to the original comparison.
+
+| Clinic coverage | Mean | Median | p95 | Max | Total draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| On | 100.14 | 101.87 | 116.77 | 159.10 | 847058 |
+| Off | 159.94 | 160.84 | 185.19 | 212.66 | 1086547 |
+| Off | 179.34 | 179.67 | 205.73 | 227.82 | 1086565 |
+| On | 146.64 | 152.14 | 184.00 | 193.44 | 847475 |
+
+Every replay matched the original positions and traffic checksum. In each of the three original enabled runs, 56 Mesa cache files had modification times after route start. In both enabled replays that count fell to zero and the eight previously slow frames took 88–193 ms. This implicates first-use Mesa shader work. It does not identify a specific shader. Both controls still touched four cache files including the index.
+
+The repeat visits retained the 22% draw reduction. Median game update times varied from 5.76 to 9.06 ms across these runs. Avoid projecting a stable FPS gain from these timings. First visits still stall on llvmpipe. Keep first visits and repeat visits separate in future comparisons and check hardware before adding startup work.
