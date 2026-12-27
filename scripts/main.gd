@@ -1252,6 +1252,7 @@ var slowing_for_amber := false
 var waiting_for_signal := false
 var waiting_for_clear_crossing := false
 var brake_held := false
+var junction_rebound := false
 var street_puddles := preload("res://scripts/street_puddles.gd").new()
 var tire_player := AudioStreamPlayer3D.new()
 var skid_marks := MultiMesh.new()
@@ -4033,7 +4034,9 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		acceleration *= tyre_traction
 	var gas_pressed := wheel_input.y > 0.0 or mouse_gas or (pedals_available and (
 		_movement_pressed(KEY_W) or Input.is_action_pressed("ui_up") or _gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT) > 0.0))
-	if throttle < 0.0 and (speed > .001 or (speed >= 0.0 and gas_pressed)):
+	if speed >= 0.0:
+		junction_rebound = false
+	if throttle < 0.0 and (junction_rebound or speed > .001 or (speed >= 0.0 and gas_pressed)):
 		brake_held = true
 	elif throttle >= 0.0:
 		brake_held = false
@@ -4449,6 +4452,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 	if contact_distance < INF:
 		step = step.limit_length(maxf(0.0, contact_distance - .02))
 		var other: Node3D = struck_vehicle.actor
+		var repeated_contact := struck_vehicle.has("contact_yield_time")
 		if gas_pressed and contact_distance <= .05 and not struck_vehicle.has("rider"):
 			# Keep a low-speed impact responsive after assisted braking stops the player.
 			struck_vehicle.contact_yield_time = 3.0
@@ -4470,6 +4474,18 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 				speed = 0.0
 		else:
 			speed = 0.0
+		# A turning vehicle cannot pull sideways inside a junction. After another
+		# bumper tap, let the normal reverse sweep check every centimetre behind us.
+		if repeated_contact and allow_crashes and gas_pressed and throttle > 0.0 and not sliding \
+				and travel_sign > 0.0 and contact_normal.dot(forward) > 0.0 \
+				and semitrailer == null and vehicle_index not in [RECOVERY, HEAVY_RECOVERY] \
+				and contact_distance < .05 and absf(speed) < .1 and crash_impact < 2.0 \
+				and absf(float(struck_vehicle.speed)) < .1 and absf(forward.dot(other_forward)) < .98 \
+				and forward.dot(other.position - ambulance.position) > 0.0 \
+				and street_signals.vehicle_in_junction(_traffic_bounds(struck_vehicle)):
+			# Limit coasting to about 30 cm per tap even with reduced traction.
+			speed = -minf(1.2, sqrt(.6 * acceleration * response))
+			junction_rebound = true
 	# A small steering assist releases a bumper pinned against static scenery.
 	# It only runs after a low-speed stop; every sideways step is swept again.
 	if crash_impact > .01:
