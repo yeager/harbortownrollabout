@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Revise powder coating and glass on the separate car wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) and check both drive-through directions.
+- [ ] Review brush texture and night lighting from the driver position.
 - [x] [Review gallery slots 75–85 and join the hovercraft skirt to the hull](model-reviews/site-machines.md).
 - [x] Revised the tree spade, road-rail truck and track tamper. Reviewed [gallery slots 86–96](model-reviews/road-fleet.md) and rebuilt the large estate.
 - [x] [Revise the family sedan and passenger van](model-reviews/road-fleet.md#sedan-and-passenger-van-revision) using the rear and side references. Both remain limited by their material response.

@@ -38,3 +38,26 @@ The paved apron is now 12.8 m wide rather than 10 m; its 32.8 m length, level, m
 ![Wider car-wash apron in actual-city north, south and side day and night views](../verification/car-wash-apron-20261227.jpg)
 
 The new apron bounds are x `-118` to `-105.2` and z `-40.4` to `-7.6`. Scratch probes found no tree trunks inside, no new building overlap beyond the wash's own side beams, and walking clearance at both new outer edges. The pinned wash test again passed with zero failures on the integrated source. This remains one existing BoxMesh with the same 12 triangles, material and nominal draw owner; near fixed-view and city-overview counters were unchanged. Some far-view counters varied from unrelated visibility changes between runs, so these captures do not establish an FPS improvement. The conservative whole-site score remains **45/100**; material response and detail still need work toward 99.
+
+## Panel and glass revision
+
+The facade now uses the existing UVs and vertex colours with fine-grain normal and roughness maps. Both long walls are closed glass boxes. Drawing one interface per wall avoids stacking two layers of tint. Opacity varies with viewing angle. The blue brush equipment remains visible from the side as in the supplied glazed wash reference. The textile is still smooth at close range. Provisional S70, D65, C75, M55, L70, I80 give **55/100**.
+
+The pinned Linux wash test passed both directions, the size guard, washing, vehicle routing and the new material and pane checks. The two shell meshes had no unpaired directed edges after merging identical positions for inspection. No GLB, collision or wash timing changed.
+
+### Rendering checks
+
+Linux Compatibility on llvmpipe at 900 × 720, paused city, camera far plane 64 m. Each view alternated original, revised, revised, original. Each block used five warm-up frames followed by nine timed frames. An earlier triplanar coating increased portal times from 37.16 to 46.22 ms and 38.64 to 50.40 ms by day and was discarded. Distant side angles behind other buildings were excluded. One close-run baseline at the negative-Z portal took 8.642 s for nine frames. That run cannot support a speedup claim there.
+
+Repeat with seed 74, camera offsets relative to the site plus 3.1 m vertically. Both portals use 52 degrees and the west windows use 70 degrees. Times are mean milliseconds per frame over 18 frames per material at each camera.
+
+| Offset | Day original | Day revised | Night original | Night revised |
+| --- | ---: | ---: | ---: | ---: |
+| (3,1,18) | 37.17 | 37.56 | 34.78 | 34.83 |
+| (-4,1,-17) | 38.03 | 37.05 | 31.24 | 29.78 |
+| (-9,0,3), partly behind leaves | 51.13 | 46.94 | 49.82 | 46.32 |
+| (-9,0,-1), clear glass view | 49.25 | 42.90 | 44.98 | 39.12 |
+
+![Original on left and revised on right, both portals and unobstructed west glazing in daylight and at night](../verification/wash-coating.jpg)
+
+The close side views improved while portal results varied. These short software-rendered Linux observations cannot predict city driving, GPU or Windows performance.

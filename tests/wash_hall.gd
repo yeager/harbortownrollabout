@@ -19,6 +19,27 @@ func run():
 	game.free_drive = true
 	var bay: Vector3 = game.wash_center
 	var wash = game.wash_hall
+	var shell := wash.hall.find_child("Hall and guide rails", true, false) as MeshInstance3D
+	var coating := shell.get_active_material(0) as StandardMaterial3D
+	verify(coating != shell.mesh.surface_get_material(0) and coating.vertex_color_use_as_albedo,
+			"The coating must preserve the authored colours without modifying the imported resource")
+	verify(coating.normal_enabled and coating.normal_texture != null and coating.roughness_texture != null,
+			"Missing panel grain or roughness")
+	var windows := wash.hall.find_child("Insulated windows", true, false) as MeshInstance3D
+	var glass := windows.get_active_material(0) as ShaderMaterial
+	verify(glass != null and glass.shader == preload("res://environment/wash_glass.gdshader"),
+			"Missing angle-dependent wash glazing")
+	# Both walls need inward and outward faces for single-sided rendering.
+	var faces := windows.mesh.get_faces()
+	var walls := {}
+	for i in range(0, faces.size(), 3):
+		var a := windows.to_global(faces[i])
+		var b := windows.to_global(faces[i+1])
+		var c := windows.to_global(faces[i+2])
+		var normal := (c-a).cross(b-a)
+		if absf(normal.x) > 1.0:
+			walls[Vector2(signf(a.x-bay.x),signf(normal.x))] = true
+	verify(walls.size() == 4, "Both glazed walls must be visible from inside and outside")
 	var car: Node3D = game.ambulance
 	var old := Vector3(-132,-.02,14.8)
 	var chart = game.find_child("TownMapChart",true,false)

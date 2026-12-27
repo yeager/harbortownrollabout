@@ -27,6 +27,22 @@ func build(city) -> void:
 	hall = preload("res://environment/wash_hall.glb").instantiate()
 	hall.position = SITE + Vector3.UP*FLOOR
 	city.add_child(hall)
+	var shell := hall.find_child("Hall and guide rails", true, false) as MeshInstance3D
+	var coating := shell.get_active_material(0).duplicate() as StandardMaterial3D
+	# Use the authored UV islands so the shell needs only one sample per map.
+	coating.uv1_scale = Vector3(12, 12, 1)
+	coating.normal_enabled = true
+	coating.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	coating.normal_scale = .36
+	coating.roughness_texture = preload("res://art/surfaces/fine_grain_rm.png")
+	coating.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	coating.roughness = .49
+	coating.cull_mode = BaseMaterial3D.CULL_BACK
+	shell.material_override = coating
+	var windows := hall.find_child("Insulated windows", true, false) as MeshInstance3D
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://environment/wash_glass.gdshader")
+	windows.material_override = glass
 	west = hall.find_child("West roller",true,false)
 	east = hall.find_child("East roller",true,false)
 	crown = hall.find_child("Crown roller",true,false)
