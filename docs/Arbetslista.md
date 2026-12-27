@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Reuse camera clearance within each building scan](test-reviews/solid-core-camera.md) and check independent rear lens clearance and removed buildings.
 - [x] [Review the museum cladding and road mill intakes](model-reviews/mill-and-hangar.md) and index [runtime mesh sources](ModelRegister.md).
 - [x] [Revise fire station siding and compare matched day and night views](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision).
 - [ ] Review the museum perimeter horizon and remaining unscored subjects against references.
