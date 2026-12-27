@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Check bicycle and commuter topology in Blender 5.3.1](model-reviews/commuter-rider-20261227.md#blender-source-audit-and-visual-review) with temporary seam merging. Remaining open boundaries are on the rider.
 - [x] [Keep traffic dipped beams on the body across bridge ramps](test-reviews/traffic-dipped-beams-20261227.md) and hide them with the model. The timing advantage did not repeat.
 - [x] [Attach bicycle indicators to the tilting frame](model-reviews/commuter-rider-20261227.md#bridge-indicator-attachment) and move the front bar clear of the fingers.
 - [x] [Compare instanced bicycle spokes in motion](test-reviews/commuter-spokes-20261227.md). Retain separate spokes because the loaded city showed no frame-time gain.

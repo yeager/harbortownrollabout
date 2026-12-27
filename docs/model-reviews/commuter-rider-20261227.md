@@ -64,3 +64,18 @@ The old front bar also overlapped the gripping fingers. Moving the bar and front
 ![Original actor attachment on the left and corrected mounting on the right, front and rear on each ramp](../verification/bicycle-bridge-indicators-20261227.jpg)
 
 On Linux with Godot NG 26443087b and llvmpipe, position the eastbound bicycle at z = 4.18 m and x = 58, 88 and 32 m. Apply the game bridge alignment to its real wheels. Hold the right signal steady. Compare the original parent and offset with the updated mount. Front and rear centres stayed within 0.02 mm of the new model-space targets on both slopes and level ground. The [traffic indicator test](../../tests/traffic_turn_indicators.gd) checks both bicycles with positive and negative pitch, attachment of the four flashes and hidden-model visibility.
+
+## Blender source audit and visual review
+
+The [scene audit helper](https://github.com/digitalkeed/blender-agent-skills/blob/98ce7f7d4d5b9eea79782736cf08e671e0a7e87c/shared/blender-scripts/scene_audit.py) ran with Blender 5.3.1 in a fresh background process with factory settings and automatic script execution disabled. Import environment/cyklist.glb and characters/commuter.glb into an empty scene. The helper reported 127 mesh objects including the auxiliary 80-face sphere, three image entries, no missing external images and no loose vertices. An asset-only scene has no active camera.
+
+Raw imported boundaries count split vertices. To distinguish coincident seams from remaining open edges, copy each mesh into a separate temporary BMesh and run remove_doubles at 0.000001 and 0.00001 local units. Both tolerances gave the same results. Discard these copies without writing back to the source assets.
+
+| Mesh set | Raw boundary edges | Boundary edges after merge | Edges with more than two faces after merge |
+| --- | ---: | ---: | ---: |
+| 125 bicycle parts | 39,296 | 0 | 0 |
+| Commuter skin | 4,346 | 284 | 25 |
+
+The last column counts face incidence only and is narrower than a general non-manifold test. The totals do not identify the cause of the elbow artifact. Inspect the deformed sleeve from behind before attempting mesh repair. Keep UVs, hard edges and skin weights intact.
+
+The [Dream Loop workflow](https://github.com/achimala/dream-loop) suggests independent comparison of target and live captures. For the commuter, use the existing posture references and actual Godot views for that comparison. Require the grip and pedal checks alongside visual review. A successful source audit alone does not establish a visual score.
