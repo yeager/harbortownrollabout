@@ -9248,6 +9248,11 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 	var sash_trim := Node3D.new()
 	sash_trim.name = "Upper sash trim"
 	restaurant.add_child(sash_trim)
+	var furniture: Array[MeshInstance3D] = []
+	var frame_finish := _material(trim)
+	var boards: Array[StandardMaterial3D] = []
+	for tint in ["#8e6043", "#9a694a", "#85563e", "#986648"]:
+		boards.append(_material(Color(tint)))
 	for bay in 7:
 		var z := (bay-3)*2.02
 		_make_box("Window surround", Vector3(.12, 2.52, 1.76), Vector3(-5.15, 4.84, z), trim, false, restaurant)
@@ -9268,7 +9273,9 @@ func _build_quay_restaurant(metal: StandardMaterial3D) -> void:
 			Vector3(-5.447,3.588,z), Color.WHITE, false, sash_trim).material_override = sill_metal
 		if bay == 3:
 			continue
-		_build_quay_terrace_set(restaurant, bay, z + .08, trim)
+		_build_quay_terrace_set(restaurant, bay, z + .08, frame_finish, boards, furniture)
+	if not furniture.is_empty():
+		StaticMeshInstances.build(restaurant, [], furniture)
 	for z in [-6.0,-2.0,2.0,6.0]:
 		var light := OmniLight3D.new()
 		light.position = Vector3(-5.55,2.74,z)
@@ -9423,33 +9430,33 @@ func _build_restaurant_festoon(restaurant: Node3D, metal: Material) -> void:
 		globe.add_to_group("restaurant_string_lights")
 		last = point
 
-func _build_quay_terrace_set(restaurant: Node3D, bay: int, z: float, frame: Color) -> void:
+func _build_quay_terrace_set(restaurant: Node3D, bay: int, z: float,
+		frame: StandardMaterial3D, boards: Array[StandardMaterial3D], furniture: Array[MeshInstance3D]) -> void:
 	var center := Vector3(-7.3,0,z)
-	var boards := [Color("#8e6043"),Color("#9a694a"),Color("#85563e"),Color("#986648")]
-	_make_box("Terrace tabletop %d" % bay,Vector3(.58,.038,.91),
-		center+Vector3.UP*.708,frame,false,restaurant)
+	furniture.append(_make_box("Terrace tabletop %d" % bay,Vector3(.58,.038,.91),
+		center+Vector3.UP*.708,Color.WHITE,false,restaurant,frame))
 	for plank in 4:
-		_make_box("Terrace table board",Vector3(.149,.041,1.02),
-			center+Vector3((plank-1.5)*.161,.745,0),boards[plank],false,restaurant)
+		furniture.append(_make_box("Terrace table board",Vector3(.149,.041,1.02),
+			center+Vector3((plank-1.5)*.161,.745,0),Color.WHITE,false,restaurant,boards[plank]))
 	for z_offset in [-.34,.34]:
-		_make_box("Terrace table cross foot",Vector3(.49,.046,.09),
-			center+Vector3(0,.026,z_offset),frame,false,restaurant)
+		furniture.append(_make_box("Terrace table cross foot",Vector3(.49,.046,.09),
+			center+Vector3(0,.026,z_offset),Color.WHITE,false,restaurant,frame))
 		for x_offset in [-.18,.18]:
-			_make_box("Terrace table steel leg",Vector3(.046,.658,.046),
-				center+Vector3(x_offset,.364,z_offset),frame,false,restaurant)
+			furniture.append(_make_box("Terrace table steel leg",Vector3(.046,.658,.046),
+				center+Vector3(x_offset,.364,z_offset),Color.WHITE,false,restaurant,frame))
 	for side in [-1,1]:
 		var seat := center + Vector3(side*.52,0,0)
 		for plank in 3:
-			_make_box("Terrace seat board",Vector3(.096,.048,.83),
-				seat+Vector3((plank-1)*.106,.439,0),boards[plank],false,restaurant)
+			furniture.append(_make_box("Terrace seat board",Vector3(.096,.048,.83),
+				seat+Vector3((plank-1)*.106,.439,0),Color.WHITE,false,restaurant,boards[plank]))
 		for z_offset in [-.28,.28]:
-			_make_box("Terrace bench seat bearer",Vector3(.274,.045,.053),
-				seat+Vector3(0,.395,z_offset),frame,false,restaurant)
+			furniture.append(_make_box("Terrace bench seat bearer",Vector3(.274,.045,.053),
+				seat+Vector3(0,.395,z_offset),Color.WHITE,false,restaurant,frame))
 			for x_offset in [-.104,.104]:
-				_make_box("Terrace bench foot",Vector3(.042,.386,.044),
-					seat+Vector3(x_offset,.196,z_offset),frame,false,restaurant)
-		_make_box("Terrace bench stretcher",Vector3(.042,.038,.58),
-			seat+Vector3(side*.104,.143,0),frame,false,restaurant)
+				furniture.append(_make_box("Terrace bench foot",Vector3(.042,.386,.044),
+					seat+Vector3(x_offset,.196,z_offset),Color.WHITE,false,restaurant,frame))
+		furniture.append(_make_box("Terrace bench stretcher",Vector3(.042,.038,.58),
+			seat+Vector3(side*.104,.143,0),Color.WHITE,false,restaurant,frame))
 
 func _build_quay_roof_lantern(restaurant: Node3D, trim: Color) -> void:
 	var lantern := Node3D.new()

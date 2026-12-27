@@ -104,6 +104,37 @@ func verify() -> void:
 	assert(entrance.find_children("Door glazing*", "MeshInstance3D", true, false).size() == 2)
 	assert(entrance.find_children("Pull handle grip*", "MeshInstance3D", true, false).size() == 2)
 	assert(restaurant.find_children("Terrace tabletop*", "MeshInstance3D", false, false).size() == 6)
+	var terrace_sources := {}
+	var terrace_groups := 0
+	var terrace_finishes := {}
+	var terrace_boards := Vector2i.ZERO
+	for group: MultiMeshInstance3D in restaurant.find_children("*", "MultiMeshInstance3D", false, false):
+		if not group.has_meta(&"static_detail_sources"):
+			continue # The timber siding already has its own MultiMesh.
+		terrace_groups += 1
+		var sources: Array = group.get_meta(&"static_detail_sources")
+		assert(group.visible and group.multimesh.instance_count == sources.size())
+		assert(group.material_override != game.restaurant_glow)
+		terrace_finishes[group.material_override] = true
+		for i in sources.size():
+			var source: MeshInstance3D = sources[i]
+			assert(not source.visible and source.get_parent() == restaurant)
+			assert(source.mesh == group.multimesh.mesh and source.mesh is BoxMesh)
+			assert(source.get_active_material(0) == group.material_override)
+			assert(not terrace_sources.has(source))
+			terrace_sources[source] = true
+			assert(group.multimesh.custom_aabb.grow(.00001).encloses(source.transform * source.get_aabb()))
+			if DisplayServer.get_name() != "headless":
+				assert((group.transform * group.multimesh.get_instance_transform(i)).is_equal_approx(source.transform))
+			var size := (source.mesh as BoxMesh).size
+			if size == Vector3(.149,.041,1.02):
+				terrace_boards.x += 1
+			elif size == Vector3(.096,.048,.83):
+				terrace_boards.y += 1
+	assert(terrace_groups == 13 and terrace_sources.size() == 186 and terrace_finishes.size() == 5)
+	assert(terrace_boards == Vector2i(24,36))
+	for tabletop in restaurant.find_children("Terrace tabletop*", "MeshInstance3D", false, false):
+		assert(terrace_sources.has(tabletop))
 	assert(game.restaurant_lights.size() == 7)
 	var tower: Node3D = game.get_node("Sjöstadstornet")
 	assert(tower.find_children("*", "MultiMeshInstance3D", false, false).size() == 6)
