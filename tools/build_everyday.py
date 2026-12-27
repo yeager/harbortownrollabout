@@ -15,10 +15,10 @@ profiles = {
     'Glimt': (-1.078,-.312,1.385,1.965,1.877,.164,'3053a2'),
     'Tour': (-1.165,-.188,1.816,2.209,1.904,.202,'16695f'),
     'Otta': (-1.176,-.229,1.798,2.226,1.921,.171,'bfc6ce'),
-    'Sal': (-.932,-.093,1.062,1.81,1.902,.185,'6b92aa'),
+    'Sal': (-.932,-.093,.915,1.687,1.882,.208,'526679'),
     'Juni': (-1.227,-.316,.828,1.829,2.034,.254,'dfad25'),
     'Dunge': (-1.167,-.555,1.673,2.068,2.117,.148,'616949'),
-    'Brygga': (-1.48,-.83,2.046,2.237,2.294,.096,'f0ebdd')
+    'Brygga': (-1.48,-.83,2.046,2.237,2.294,.096,'c7c4b8')
 }
 keys = ['fait_pinna','renaud_tindra','toya_ylva','voksmark_glimt','pejo_tour',
         'skova_otta','volva_sal','nissla_juni','dassa_dunge','citron_brygga']
@@ -131,11 +131,11 @@ def build(i,label,l,b,w,r,h,n,t):
                             for j in range(24)],TYRE,True)
                 wheel.rod((-.087,0,0),(.085,0,0),radius*.565,DARK,24)
                 wheel.ring((.091,0,0),(1,0,0),radius*.532,.016,LIGHT,24,5)
-                spokes = 10 if i == 5 else 5+i%4
+                spokes = 10 if i in (5,6) else 5+i%4
                 for k in range(spokes):
-                    angle = 2*pi*k/spokes
+                    angle = 2*pi*k/spokes + (.128*(-1)**k if i == 6 else 0)
                     wheel.rod((.088,0,0),(.094,radius*.533*cos(angle),radius*.533*sin(angle)),
-                              .018 if i == 5 else .029,STEEL if i in (2,7,8) else LIGHT,6)
+                              .018 if i in (5,6) else .029,STEEL if i in (2,7,8) else LIGHT,6)
                 wheel.rod((.076,0,0),(.116,0,0),.068,STEEL,12)
                 obj=wheel.build('Tire and alloy',spin,car.paint,smooth=True)
                 car.wheels[0]=obj.data
@@ -193,7 +193,20 @@ def build(i,label,l,b,w,r,h,n,t):
         trim.rod((s*w,.348,-.732),(s*w,.348,.417),.006,TRIM,5)
         trim.rod((s*w,.349,.415),(s*w,.348,b-r-.038),.006,TRIM,5)
         trim.rod((s*(w+.004),2*r-.054,b),(s*(w+bulge(b)+.01),belt(b)-.083,b-.077),.007,TRIM,5)
-        if i in (0,7,8,9):
+        if i == 9:
+            # Segmented impact mouldings, sill insert and sliding-door track.
+            for lo,hi in [(-.98,-.736),(-.713,.399),(.433,.972)]:
+                trim.loft([[(s*(w+dx),Y,z) for dx,Y in
+                            [(-.012,.338),(.024,.348),(.038,.39),(.038,.54),(.019,.573),(-.012,.584)]]
+                           for z in (lo,hi)],TYRE)
+            for z in [-.54,-.185,.17,.59]:
+                trim.box((s*(w+.04),.46,z),(.014,.117,.25),STEEL if z==-.54 else TRIM)
+                trim.box((s*(w+.052),.46,z),(.016,.075,.207),DARK)
+            trim.loft([[(s*(w+bulge(z)+dx),belt(z)+dy,z) for dx,dy in
+                        [(-.015,-.17),(.016,-.17),(.023,-.15),(.022,-.122),(-.015,-.121)]]
+                       for z in (1.22,1.52,1.75,1.98,2.14)],TRIM)
+            trim.rod((s*(w+.015),.60,.412),(s*(w+.014),h-.177,.412),.012,DARK,6)
+        elif i in (0,7,8):
             trim.box((s*w,.404,.011),(.033,.095,2*(b-r)-.043),TRIM,.014)
         for z in [.236,1.086]:
             trim.box((s*(w+bulge(z)+.014),belt(z)-.115,z),(.047,.039,.159),LIGHT,.018)
@@ -340,7 +353,7 @@ def build(i,label,l,b,w,r,h,n,t):
         [(.274,.882,.067),(.588,.891,.138),(.861,.922,.126)],
         [(.36,.918,.047),(.589,.927,.079),(.914,.92,.113)],
         [(.304,.878,.034),(.687,.863,.076),(.901,.937,.166)],
-        [(.289,.913,.044),(.716,.944,.068),(.905,.947,.201)],
+        [(.278,.976,.034),(.687,.992,.055),(.786,.955,.141),(.914,.924,.17),(.971,.931,.08)],
         [(.294,.971,.052),(.556,1.008,.147),(.861,1.092,.086),(.921,1.109,.021)],
         [(.552,.931,.082),(.733,.917,.175),(.949,.972,.091)],
         [(.737,.914,.416),(.864,.918,.433),(.933,.905,.338)]][i]
@@ -401,7 +414,12 @@ def build(i,label,l,b,w,r,h,n,t):
             strip(head,s,-1,[(.58,.961,.065),(.757,.873,.067)],white,.043)
         strip(trim,s,1,[(x+(.01 if x!=tails[0][0] else -.01),v,width+.065) for x,v,width in tails],DARK,.034)
         strip(stop,s,1,tails,white,.051)
-        if i in (4,6,8):
+        if i == 6:
+            # Lower return of the rear light and the two recessed exhaust finishes.
+            strip(stop,s,1,[(.57,.82,.039),(.773,.832,.059),(.884,.864,.098)],white,.054)
+            trim.box((s*.639,.331,l-.014),(.325,.113,.063),STEEL,.023)
+            trim.box((s*.639,.331,l+.017),(.265,.074,.028),DARK,.012)
+        if i in (4,8):
             for j in range(3 if i==4 else 1):
                 X=.55+.108*j if i==4 else .674
                 strip(stop,s,1,[(X,.823,.146),(X+.051,.85,.138)],white,.058)

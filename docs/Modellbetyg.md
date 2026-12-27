@@ -37,10 +37,10 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Family hatchback | 65 | 55 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 69](model-reviews/road-fleet.md) |
 | Compact estate | 70 | 60 | 75 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 70](model-reviews/road-fleet.md) |
 | Large estate | 70 | 60 | 60 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 71](model-reviews/road-fleet.md) |
-| Family sedan | 55 | 50 | 60 | 45 | 50 | 75 | **45/100** | 55 | [Road ID 72](model-reviews/road-fleet.md) |
+| Family sedan | 65 | 60 | 70 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 72](model-reviews/road-fleet.md) |
 | Compact crossover | 65 | 60 | 75 | 50 | 60 | 75 | **50/100** | 50 | [Road ID 73](model-reviews/road-fleet.md) |
 | Compact SUV | 60 | 55 | 70 | 50 | 55 | 75 | **50/100** | 50 | [Road ID 74](model-reviews/road-fleet.md) |
-| Passenger van | 70 | 55 | 60 | 45 | 60 | 75 | **45/100** | 55 | [Road ID 75](model-reviews/road-fleet.md) |
+| Passenger van | 70 | 65 | 65 | 50 | 65 | 75 | **50/100** | 50 | [Road ID 75](model-reviews/road-fleet.md) |
 | Golf cart | 75 | 65 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 76](model-reviews/road-fleet.md) |
 
 ### Buildings and people by weakest axis
@@ -158,10 +158,10 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 89 | Family hatchback | Road ID 69 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 90 | Compact estate | Road ID 70 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 91 | Large estate | Road ID 71 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 92 | Family sedan | Road ID 72 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 92 | Family sedan | Road ID 72 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 93 | Compact crossover | Road ID 73 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 94 | Compact SUV | Road ID 74 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 95 | Passenger van | Road ID 75 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 95 | Passenger van | Road ID 75 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 96 | Golf cart | Road ID 76 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 
 ## Playable-city building inventory seed · 27 December 2026

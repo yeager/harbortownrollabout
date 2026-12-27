@@ -15,13 +15,13 @@ The [everyday car reference table](everyday-cars.md) links the original photogra
 
 - 70. Strong colour separation and long rear quarter glass. Rear lens bars project too far from the tail compared with the 308 SW.
 - 71. See the estate revision below. The original liftback matched its old photo but contradicted the menu class.
-- 72. The S60 has a much clearer boot break and wraparound tail lights. The game car shares the liftback roofline and its pale finish loses the crease above the front wheel. Provisional 45.
+- 72. Before revision, the S60 has a much clearer boot break and wraparound tail lights. The game car shares the liftback roofline and its pale finish loses the crease above the front wheel. Initial estimate 45. See the revision below.
 - 73. Split lamps, bright paint and a rising waist distinguish the Juke-inspired crossover. The lamp pods are too cylindrical and the roof tapers too little.
 
 ![Compact SUV, passenger van and golf cart](../verification/road-fleet-2.jpg)
 
 - 74. Upright glass and protective trim fit the Duster comparison. The grille dominates the face and the arch ends stop abruptly.
-- 75. Correct tall roof and short nose for the Berlingo class. The white panels wash out in direct light and lack the reference's sliding-door tracks and side protection. Provisional 45.
+- 75. Before revision, correct tall roof and short nose for the Berlingo class. The white panels wash out in direct light and lack the reference's sliding-door tracks and side protection. Initial estimate 45. See the revision below.
 - 76. The [cart photograph and specifications](golf-cart.md) support the cream canopy, green nose and open sides. The game bags add detail. The bumper and thin canopy posts lack the curved transitions of the reference.
 
 ## Large estate revision
@@ -34,3 +34,19 @@ Rebuild with Bob 1.3.1 on PATH and Blender 5.3.1 using `blender -b --factory-sta
 
 The reviewed thumbnail for road ID 71 was recaptured at a wider field of view to keep both bumpers inside the menu crop. The everyday car test reported zero fit failures and the golf cart passed both driving modes. The revised 2,400-sample traffic test recorded ten paint colours and all ten cars steering and travelling more than 490 m each, with zero measured moving or parked overlap. Worst bridge contact error was below 0.000014 m over 16,000 samples.
 The gallery test launched and drove all 77 road entries, and all three extras launched their activities.
+
+## Sedan and passenger van revision
+
+![Original and revised family sedan followed by original and revised passenger van](../verification/sedan-van.jpg)
+
+The [sedan rear photograph](https://commons.wikimedia.org/wiki/File:2019_Volvo_S60_R-Design_Edition_T5_Automatic_2.0_Rear.jpg)
+shows the boot break, two-part rear light profile, lower bumper outlets and paired alloy spokes. The revision moves the base of the rear glass forward 123 mm and darkens the blue-grey enamel. The two-part light now follows the edge of the boot. The rear quarter still lacks the reference's fine crease and the outer lamp stops short of the side panel.
+
+The [passenger van photograph](https://commons.wikimedia.org/wiki/File:2019_Citro%C3%ABn_Berlingo_XL_%28front%29.jpg)
+informed the segmented sill protection, sliding door track and inset trim. Warmer, darker paint retains more of the hood shape in daylight. Glare still flattens the roof and the side windows lack the reference's rounded corners.
+
+Both estimates rise from 45 to 50. Paint and dark trim are easier to distinguish at these angles. Both still use the same simplified material setup with six materials per car. Neither has a verified night or wet-road comparison.
+
+Bob 1.3.1 and Blender 5.3.1 reproduced both original GLBs byte for byte before revision. Rebuild with `blender -b --factory-startup --python-exit-code 1 -P tools/build_everyday.py -- Sal Brygga`. The first sedan candidate failed a coplanar overlap check. The revised roof passed. Both final models passed game-profile geometry QA and tyre clearance sweeps. Random-colour and wireframe checks covered four views each. The baseline warnings for 11 and 20 hidden back-to-back fitting pairs respectively remain. Source triangle counts rose from 12,112 to 12,596 and from 13,224 to 13,516. No FPS gain is claimed.
+
+Both revised cars passed the seated-driver tests. The smallest measured crown clearance was 119 mm in the sedan and 465 mm in the van. In the 2,400-frame traffic test all ten cars steered with zero measured parked or moving overlap. The worst of 16,000 bridge contact errors remained below 0.000014 m. After updating the two thumbnails, all 77 road entries passed the gallery driving test and all three extras launched.

@@ -2,7 +2,8 @@
 
 - [x] [Review gallery slots 75–85 and join the hovercraft skirt to the hull](model-reviews/site-machines.md).
 - [x] Revised the tree spade, road-rail truck and track tamper. Reviewed [gallery slots 86–96](model-reviews/road-fleet.md) and rebuilt the large estate.
-- [ ] Review the remaining 71 gallery entries and revisit the family sedan and passenger van at 45/100.
+- [x] [Revise the family sedan and passenger van](model-reviews/road-fleet.md#sedan-and-passenger-van-revision) using the rear and side references. Both remain limited by their material response.
+- [ ] Review the remaining 71 gallery entries.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).

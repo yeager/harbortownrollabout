@@ -157,7 +157,7 @@
 | [brandbil.glb](<../vehicles/brandbil.glb>) | 164,978 | 28 | 0 |
 | [bulldozer.glb](<../vehicles/bulldozer.glb>) | 188,192 | 15 | 0 |
 | [chevray_g20.glb](<../vehicles/chevray_g20.glb>) | 54,066 | 17 | 1 |
-| [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,224 | 6 | 0 |
+| [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,516 | 6 | 0 |
 | [city_bus.glb](<../vehicles/city_bus.glb>) | 82,806 | 52 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
 | [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 79,936 | 23 | 0 |
@@ -251,7 +251,7 @@
 | [trionn_530.glb](<../vehicles/trionn_530.glb>) | 71,012 | 17 | 0 |
 | [viarello_huntsman.glb](<../vehicles/viarello_huntsman.glb>) | 68,624 | 23 | 0 |
 | [voksmark_glimt.glb](<../vehicles/voksmark_glimt.glb>) | 12,256 | 6 | 0 |
-| [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,112 | 6 | 0 |
+| [volva_sal.glb](<../vehicles/volva_sal.glb>) | 12,596 | 6 | 0 |
 | [vovlo_434.glb](<../vehicles/vovlo_434.glb>) | 144,939 | 28 | 0 |
 | [watering_tanker_tandem_guard.glb](<../vehicles/watering_tanker_tandem_guard.glb>) | 84 | 1 | 0 |
 | [wheel_loader.glb](<../vehicles/wheel_loader.glb>) | 60,052 | 14 | 0 |
