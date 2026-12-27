@@ -37,7 +37,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
 | Monster truck | 75 | 75 | 80 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 17](model-reviews/mixed-fleet.md) |
 | A-tractor | 70 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 18](model-reviews/mixed-fleet.md) |
-| Classic cruiser | 55 | 50 | 65 | 45 | 45 | 65 | **45/100** | 55 | [Road ID 19](model-reviews/mixed-fleet.md) |
+| Classic cruiser | 65 | 65 | 65 | 45 | 60 | 65 | **45/100** | 55 | [Revised fins and bumper](model-reviews/mixed-fleet.md#classic-cruiser-revision) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |

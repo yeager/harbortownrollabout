@@ -250,41 +250,72 @@ for side in [-1,1]:
     profile_loft("Shaped hardtop rear pillar",pillar_sections,paint,root,unwrap=True)
     glazing_trim("Rear window pillar stainless edge",seal_path,.009)
     box("Stainless beltline",(side*1.013,0,.776),(.029,5.22,.047),METAL)
-    box("Door handle",(side*1.014,.24,.827),(.035,.166,.035),METAL)
-    fin_sections = ((1.38,.965,.049,.950),(1.72,.967,.071,1.005),
-                    (2.18,.950,.090,1.099),(2.57,.925,.089,1.196),
-                    (2.72,.910,.078,1.204),(2.775,.898,.057,1.157))
-    profile_loft("Swept rear fender fin", [
-        [(side*(x-width),y,.83),(side*(x+width),y,.83),
-         (side*(x+.78*width),y,crown-.049),(side*(x+.34*width),y,crown-.012),
-         (side*(x-.21*width),y,crown-.012),(side*(x-.64*width),y,crown-.062)]
-        for y,x,width,crown in fin_sections
-    ],paint,root)
-    # Set the end caps into the fin so the two surfaces do not share a plane.
+    box("Door handle",(side*.982,.24,.827),(.088,.166,.035),METAL)
+    # Stack horizontal sections to sweep the trailing edge back above the lamps.
+    def blade(z, start, end, radius, inset):
+        return [(side*(.896+radius*factor),start+(end-start)*t,z+inset)
+                for t,factor in ((0,0),(.07,.48),(.34,.91),(.72,1),(.96,.75),
+                                 (1,.48),(1,-.48),(.96,-.75),(.72,-1),(.34,-.91),(.07,-.48))]
+    fin = [(.824,1.31,2.749,.116),(.927,1.46,2.778,.106),
+           (.990,1.92,2.796,.086),(1.095,2.36,2.843,.059),
+           (1.214,2.705,2.916,.034),(1.287,2.886,2.961,.018),
+           (1.303,2.939,2.966,.010)]
+    profile_loft("Swept rear fender fin", [blade(*row,0) for row in fin],paint,root)
     profile_loft("Chrome fin crown", [
-        [(side*(x+width*offset),y+cap_inset,crown+height)
-         for offset,height in ((-.18,-.017),(.31,-.016),(.31,-.008),
-                               (.20,0),(-.10,0),(-.18,-.006))]
-        for (y,x,width,crown),cap_inset in zip(fin_sections,(.010,0,0,0,0,-.010))
+        [(side*(.896+dx*r),start+dy,z+dz) for dx,dy,dz in
+         ((-.25,.017,-.008),(.25,.017,-.008),(.29,.006,.003),
+          (.14,-.005,.009),(-.14,-.005,.009),(-.29,.006,.003))]
+        for z,start,_,r in fin[1:]
     ],METAL,root)
+    # Recessed round bumper outlets with a rolled bright rim.
+    def outlet(name, rings, finish):
+        profile_loft(name, [
+            [(side*.837+radius*math.cos(t),y,.567+radius*math.sin(t))
+             for t in (math.tau*i/32 for i in range(32))]
+            for y,radius in rings
+        ],finish,root)
+    outlet("Bumper nacelle",[(2.673,.166),(2.780,.180),(2.894,.165),
+                             (2.916,.147),(2.913,.127),(2.855,.115)],METAL)
+    outlet("Nacelle shadow",[(2.856,.116),(2.871,.118)],DARK)
+    outlet("Recessed reflector",[(2.866,.075),(2.889,.071),(2.894,.060)],METAL)
     for x in [.66,.87]:
         round_lamp("Lamp bezel",side*x,-2.755,.707,.104,METAL)
         round_lamp("Sealed beam",side*x,-2.787,.707,.091,HEADLAMP)
-    for x in (.752, .907):
+    for x in (.819, .962):
         # The lens is seated in a rolled chrome lip, with its tapered end aft.
         for name, stations, finish in (
-            ("Bullet tail bezel", ((2.739, .065), (2.776, .070), (2.811, .064),
+            ("Bullet tail bezel", ((2.516, .017), (2.763, .069), (2.811, .064),
                                   (2.830, .057), (2.830, .049), (2.810, .047)), METAL),
             ("Ruby tail lens", ((2.827, .051), (2.847, .051), (2.879, .046),
                                 (2.910, .033), (2.929, .017), (2.935, .006)), RED_LAMP),
         ):
             profile_loft(name, [
-                [(side * x + radius * math.cos(angle), y, .891 + radius * math.sin(angle))
+                [(side * x + radius * math.cos(angle), y, .954 + radius * math.sin(angle))
                  for angle in (math.tau * step / 32 for step in range(32))]
                 for y, radius in stations
             ], finish, root, unwrap=True)
-for y in [-2.79,2.82]:
-    box("Chrome bumper",(0,y,.42),(2.04,.14,.115),METAL,.05)
+box("Chrome bumper",(0,-2.79,.42),(2.04,.14,.115),METAL,.05)
+# Bow the centre panel around the boot, tying the two bumper pods together.
+for name, finish, profile in [
+    ("Rolled bumper sill", METAL, [(-.035,.371),(.061,.381),(.086,.415),(.083,.454),
+                                  (.058,.476),(-.032,.476)]),
+    ("Boot lip", METAL, [(-.023,.703),(.048,.706),(.057,.723),(.035,.743),(-.024,.747)])]:
+    profile_loft(name, [[(x,2.802+.063*(1-abs(x)/.726)**2+dy,z)
+                         for dy,z in profile] for x in (-.726,-.51,-.26,0,.26,.51,.726)],finish,root)
+# A continuous folded panel keeps the vertical flutes in one mesh.
+folds = []
+for i in range(-19,20):
+    for offset, depth in ((-.017,.018),(-.006,.020),(-.003,.034),(.003,.034),(.006,.020)):
+        x = i*.036 + offset
+        y = 2.802 + .063*(1-abs(x)/.726)**2
+        folds.append([(x,y-.025,.459),(x,y+depth,.459),
+                      (x,y+depth,.714),(x,y-.025,.714)])
+grille = profile_loft("Inset tail grille", folds, DARK, root, unwrap=True)
+grille.data.materials.append(METAL)
+for face in grille.data.polygons:
+    face.use_smooth = False
+    if len(face.vertices) == 4 and face.index % 20 == 9:
+        face.material_index = 1
 box("Grille recess",(0,-2.77,.69),(1.06,.08,.26),DARK)
 for i in range(5):
     box("Grille blade",(0,-2.82,.588+i*.046),(1.07,.025,.014),METAL,.004)
@@ -305,6 +336,23 @@ if uv_parts:
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(island_margin=.015)
     bpy.ops.object.mode_set(mode="OBJECT")
-export_vehicle(root,"raggarbil.glb")
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(SOURCE_DIR)/"Raggarbil.blend"))
+
+# Keep editable trim separate in the source. Batch only fixed metalwork for export.
+# Brake lenses and bumper pods retain their individual bounds for lighting.
+for prefixes in [
+    ("Chrome fin crown", "Bullet tail bezel", "Recessed reflector", "Boot lip",
+     "Rolled bumper sill", "Rear window pillar stainless edge"),
+    ("Windshield pillar", "Windshield lower stainless surround",
+     "Windshield upper stainless surround", "Rear window lower stainless surround",
+     "Rear window upper stainless surround"),
+]:
+    parts = [obj for obj in root.children if obj.name.startswith(prefixes)]
+    assert all(not obj.modifiers and obj.data.materials[0] == METAL for obj in parts)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in parts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+export_vehicle(root,"raggarbil.glb")

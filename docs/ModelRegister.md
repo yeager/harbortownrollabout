@@ -205,7 +205,7 @@
 | [polishelikopter.glb](<../vehicles/polishelikopter.glb>) | 49,580 | 10 | 0 |
 | [porsje_911_turbo86.glb](<../vehicles/porsje_911_turbo86.glb>) | 55,148 | 22 | 0 |
 | [porsje_917.glb](<../vehicles/porsje_917.glb>) | 205,860 | 54 | 5 |
-| [raggarbil.glb](<../vehicles/raggarbil.glb>) | 41,262 | 11 | 0 |
+| [raggarbil.glb](<../vehicles/raggarbil.glb>) | 44,324 | 11 | 0 |
 | [rally_coupe.glb](<../vehicles/rally_coupe.glb>) | 180,020 | 21 | 2 |
 | [refuse_truck.glb](<../vehicles/refuse_truck.glb>) | 137,528 | 24 | 1 |
 | [renaud_tindra.glb](<../vehicles/renaud_tindra.glb>) | 12,920 | 6 | 0 |

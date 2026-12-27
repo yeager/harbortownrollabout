@@ -26,3 +26,11 @@ The [visor reference](<https://commons.wikimedia.org/wiki/File%3AFixing_the_helm
 [Axel and Alma in the city](../verification/snowmobile-riders.jpg) use the same knee and boot targets in vehicle coordinates. An earlier low knee position let the side panel cut through the trousers despite valid boot and hand positions. The final boot centres are 50 mm farther forward and 31 mm farther out than in the original pose.
 
 The Linux gallery test checks crown clearance and visor visibility after returning from the cockpit. Both boots must overlap a traction bar and reach its height within 5 mm. Both palms must be within 5 mm of the grip targets. The integration estimate rises to 60. The overall estimate stays at 45 because the large blue cowl still has little surface variation. Snow, night and optional private avatars need separate checks.
+
+## Classic cruiser revision
+
+The existing paired bullet lamps are closer to the [1959 rear assembly](<https://commons.wikimedia.org/wiki/File%3A1959_Cadillac_Series_63_Coupe_deVille_%2830783335997%29.jpg>) than the earlier 1960 comparison. The [fin close-up](<https://commons.wikimedia.org/wiki/File%3ACadillac1001.jpg>) shows the tapered surrounds and the way the tip projects behind the lights. The game car remains a generic hardtop. [Matched Godot views](../verification/cruiser-rear.jpg) show the original on the left and the revised geometry before export batching on the right.
+
+The rear now has swept tips, longer lamp surrounds, a folded metal centre panel, and recessed round bumper ends. The handle mounts reach the doors. The Blender game profile passed with warnings including unused slots and wheel n-gons. Both trial and final exports were reimported. Combining fixed trim reduced mesh objects from 163 in the trial to 147 in the final export, compared with 155 originally. All 147 have UVs and no triangle measured below 1e-12 square metres. Geometry grew from 41,262 to 44,324 triangles. Four matched Compatibility views differed by less than 0.004 mean absolute levels per RGB channel on a 0–255 scale after batching. Frame rate impact remains unmeasured.
+
+Provisional likeness rises to 60, shape and detail to 65. The roof remains thin and the flat enamel keeps the overall score at 45. The gallery test checks all four brake lenses against the active brake material.
