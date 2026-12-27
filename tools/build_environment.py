@@ -3,6 +3,8 @@ import bpy
 import math
 import os
 import random
+import subprocess
+import tempfile
 from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1456,11 +1458,11 @@ def cycle_mudguard_shell(root, name, hub, start_angle, sweep):
         face.use_smooth = len(face.vertices) == 4
 
 def build_cycle_mudguard(root, rear):
-    cycle_mudguard_shell(root, "Folded rear mudguard", rear, 16, 109)
+    cycle_mudguard_shell(root, "Folded rear mudguard", rear, 16, 120)
     for side in (-1,1):
-        tube_between(root,"Rear mudguard stay",(side*.064,.58,.48),
-                     (side*.040,1.055,.705),.007,METAL)
-    tube_between(root,"Mudguard seat-stay clip",(0,.302,.903),(0,.289,.924),.018,METAL)
+        tube_between(root,"Rear mudguard stay",(side*.062,rear[1],rear[2]),
+                     (side*.040,rear[1]+.475,.705),.007,METAL)
+    tube_between(root,"Mudguard seat-stay clip",(-.08,.342,.878),(.08,.342,.878),.018,METAL)
 
 def build_cycle_front_mudguard(root, front):
     cycle_mudguard_shell(root, "Folded front mudguard", front, 44, 93)
@@ -1472,12 +1474,12 @@ def build_cycle_front_mudguard(root, front):
         bolt = cylinder("Front mudguard stay screw",(side*.044,tip[1],tip[2]),
                         .009,.016,DARK,root,12,bevel_width=.002)
         bolt.rotation_euler.y = math.pi*.5
-    box("Front mudguard crown clip",(0,-.441,.998),(.054,.028,.034),
+    box("Front mudguard crown clip",(0,-.631,.998),(.054,.028,.034),
         METAL,.005,root)
 
 
 
-def build_cycle_carrier(root):
+def build_cycle_carrier(root, rear):
     carrier = mat("Pannier carrier satin aluminum", (.093,.112,.118), .49,.42)
     for side in (-1,1):
         x = side*.105
@@ -1485,11 +1487,11 @@ def build_cycle_carrier(root):
                      (x,1.001,1.049),.011,carrier)
         tube_between(root,"Carrier seat-post stay",(side*.034,.253,1.048),
                      (x,.504,1.049),.009,carrier)
-        tube_between(root,"Carrier dropout support",(side*.089,.587,.492),
+        tube_between(root,"Carrier dropout support",(side*.089,rear[1]+.007,.492),
                      (x,.813,1.044),.010,carrier)
-        box("Carrier dropout mounting eye",(side*.086,.587,.494),
+        box("Carrier dropout mounting eye",(side*.086,rear[1]+.007,.494),
             (.020,.037,.048),carrier,.005,root)
-        bolt = cylinder("Carrier dropout fastener",(side*.100,.587,.494),
+        bolt = cylinder("Carrier dropout fastener",(side*.100,rear[1]+.007,.494),
                         .010,.010,METAL,root,12,bevel_width=.001)
         bolt.rotation_euler.y = math.pi/2
         tube_between(root,"Carrier lower pannier rail",(x,.745,.890),
@@ -1507,13 +1509,13 @@ def build_cycle_lamps(root):
     neutral_glass = mat("Cycle front optic", (.71, .76, .74), .09, .25)
     red_glass = mat("Cycle rear optic", (.53, .032, .021), .08, .27)
     tube_between(root, "Headlamp stem bracket", (0, -.585, 1.051),
-                 (0, -.661, 1.012), .014, METAL)
+                 (0, -.661, 1.036), .014, METAL)
     for name, y, radius, depth, finish, bevel in (
         ("Cycle headlamp housing", -.665, .043, .081, DARK, .008),
         ("Cycle headlamp bezel", -.706, .046, .020, METAL, .003),
         ("Cycle front lens", -.719, .038, .014, neutral_glass, .003),
     ):
-        optic = cylinder(name, (0, y, 1.042), radius, depth, finish, root, 24,
+        optic = cylinder(name, (0, y, 1.067), radius, depth, finish, root, 24,
                          bevel_width=bevel)
         optic.rotation_euler.x = math.pi / 2
 
@@ -1579,18 +1581,40 @@ def cyclist_trouser_segment(root, name, start, end, profile):
     segment.rotation_quaternion = axis.to_track_quat('Z','Y')
 
 
+def build_cycle_stays(root):
+    # Both sides of the rear triangle curve around the tyre and meet at the axle.
+    with tempfile.TemporaryDirectory() as work:
+        path = os.path.join(work, "stays.obj")
+        subprocess.run(["bob", "eval", "--scene", "--out", path,
+                        os.path.join(ROOT, "tools", "cycle_stays.bob")], check=True)
+        bpy.ops.wm.obj_import(filepath=path, forward_axis="Y", up_axis="Z")
+    stays = list(bpy.context.selected_objects)
+    for part in stays:
+        part.name = {"Upper": "Seat stay", "Lower": "Lower bicycle frame"}[part.name]
+        part.data.materials.append(BIKE_FRAME)
+        parent(part, root)
+    bpy.context.view_layer.objects.active = stays[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=.018)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
 def build_cyclist():
     root = bpy.data.objects.new("Cyclist | city commuter", None)
     bpy.context.collection.objects.link(root)
-    rear = (0, 0.58, 0.48)
-    front = (0, -0.58, 0.48)
+    rear = (0, 0.71, 0.48)
+    front = (0, -0.77, 0.48)
     crank = (0, 0.02, 0.46)
     seat = (0, 0.25, 0.98)
-    stem = (0, -0.34, 1.06)
-    for y in (0.58, -0.58):
+    stem = (0, -0.49, 1.06)
+    for y in (rear[1], front[1]):
         bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=8, major_radius=0.45, minor_radius=0.045, location=(0, y, 0.48))
         wheel = bpy.context.object
         wheel.name = "Bicycle wheel"
+        # Keep the rolling radius while fitting a commuter tyre between the stays.
+        for vertex in wheel.data.vertices:
+            vertex.co.z *= .68
         wheel.rotation_euler[1] = math.pi * 0.5
         wheel.data.materials.append(BIKE_TIRE)
         parent(wheel, root)
@@ -1604,32 +1628,32 @@ def build_cyclist():
         for face in rim.data.polygons:
             face.use_smooth = True
         parent(rim, root)
-        cylinder("Wheel hub", (0, y, 0.48), 0.075, 0.12, METAL, root, 16)
+        hub = cylinder("Wheel hub", (0, y, 0.48), .058, .162, METAL, root, 16, bevel_width=.008)
+        hub.rotation_euler.y = math.pi*.5
         for angle in range(12):
             a = angle * math.tau / 12
             y_dir, z_dir = math.cos(a), math.sin(a)
             start = ((-.023 if angle % 2 else .023), y + y_dir * .055, .48 + z_dir * .055)
-            end = (0, y + y_dir * .409, .48 + z_dir * .409)
+            end = (0, y + y_dir * .398, .48 + z_dir * .398)
             tube_between(root, "Bicycle spoke", start, end, .008, METAL)
-    tube_between(root, "Lower bicycle frame", rear, crank, 0.035, BIKE_FRAME)
-    tube_between(root, "Seat stay", rear, seat, 0.03, BIKE_FRAME)
+    build_cycle_stays(root)
     tube_between(root, "Seat tube", seat, crank, 0.035, BIKE_FRAME)
     tube_between(root, "Top tube", seat, stem, 0.035, BIKE_FRAME)
     tube_between(root, "Down tube", crank, stem, 0.038, BIKE_FRAME)
     # The fork straddles the tire and carries the front axle between its dropouts.
-    box("Fork crown",(0,-.441,.992),(.196,.079,.047),BIKE_FRAME,.016,root)
-    tube_between(root, "Fork steerer", (0,-.439,1.005), stem, .029, METAL)
+    box("Fork crown",(0,-.631,.992),(.196,.079,.047),BIKE_FRAME,.016,root)
+    tube_between(root, "Fork steerer", (0,-.629,1.005), stem, .029, METAL)
     for side in (-1, 1):
         rings = (
-            (.49,.077,-.576,.013,.024), (.55,.079,-.567,.014,.028),
-            (.68,.082,-.528,.015,.029), (.82,.083,-.485,.017,.030),
-            (.93,.081,-.457,.019,.032), (.994,.079,-.441,.019,.030),
+            (.49,.077,.004,.013,.024), (.55,.079,.013,.014,.028),
+            (.68,.082,.052,.015,.029), (.82,.083,.095,.017,.030),
+            (.93,.081,.123,.019,.032), (.994,.079,.139,.019,.030),
         )
         segments = 16
         points = [
             (side*x + rx*math.cos(step*math.tau/segments),
-             y + ry*math.sin(step*math.tau/segments), z)
-            for z,x,y,rx,ry in rings for step in range(segments)
+             front[1] + offset + ry*math.sin(step*math.tau/segments), z)
+            for z,x,offset,rx,ry in rings for step in range(segments)
         ]
         faces = [tuple(reversed(range(segments)))]
         for row in range(len(rings)-1):
@@ -1663,23 +1687,32 @@ def build_cyclist():
     build_cycle_front_mudguard(root, front)
     tube_between(root, "Handlebar stem", (0,-.38,1.08),(0,-.600,1.065),.028,DARK)
     tube_between(root, "Handlebar", (-.164,-.600,1.065),(.164,-.600,1.065),.018,METAL)
-    for y, z in ((-.435, .852), (.37, .82)):
+    for y, z in ((front[1]+.145, .852), (rear[1]-.271, .776)):
         # The brake straddles the rim while its brace stays on the frame.
-        tube_between(root, "Brake frame brace", (-.06,y,z-.048), (.06,y,z-.048), .021, METAL)
+        pivot_y = y + (-.054 if y < 0 else .041)
+        cable_y, cable_z = (-.539, .995) if y < 0 else (.420, .948)
+        braces = []
         for side in (-1, 1):
-            tube_between(root, "Rim brake arm", (side*.055,y,z-.045),
-                         (side*.072,y-.019,z+.067), .017, METAL)
-            box("Brake pad", (side*.037,y,z), (.034,.052,.025), DARK, .004, root)
+            tube_between(root, "Rim brake arm", (side*.078,pivot_y,z-.045),
+                         (side*.067,y,z), .017, METAL)
+            box("Brake pad", (side*.037,y,z), (.032,.030,.015), DARK, .004, root)
             tube_between(root, "Brake pad mount", (side*.028,y,z),
                          (side*.061,y,z), .010, METAL)
-        tube_between(root, "Brake crossover cable", (-.07,y-.018,z+.066),
-                     (.07,y-.018,z+.066), .008, DARK)
+            braces.append(tube_between(root, "Brake frame brace", (side*.067,y,z),
+                                       (side*.072,cable_y,cable_z), .014, METAL))
+        bpy.ops.object.select_all(action="DESELECT")
+        for brace in braces:
+            brace.select_set(True)
+        bpy.context.view_layer.objects.active = braces[0]
+        bpy.ops.object.join()
+        tube_between(root, "Brake crossover cable", (-.072,cable_y,cable_z),
+                     (.072,cable_y,cable_z), .008, DARK)
 
     for name, points in (
-        ("Front brake housing", [(0,-.565,1.083), (.046,-.481,1.026),
-                                  (.058,-.430,.981), (.070,-.453,.919)]),
+        ("Front brake housing", [(0,-.565,1.083), (.046,-.562,1.070),
+                                  (.064,-.579,1.048), (.072,-.539,.995)]),
         ("Rear brake housing", [(0,-.390,1.060), (-.049,-.274,1.065),
-                                 (-.049,.083,1.024), (-.046,.247,.956), (-.070,.352,.886)]),
+                                 (-.049,.083,1.024), (-.046,.282,.976), (-.072,.420,.948)]),
     ):
         for start, end in zip(points, points[1:]):
             tube_between(root, name, start, end, .009, DARK)
@@ -1765,7 +1798,7 @@ def build_cyclist():
                      (side * .098, -.419, 1.645), .010, DARK)
         sphere(f"Eye {side:+d}", (side * .059, -.474, 1.804), (.021, .010, .013), DARK, root)
     build_cycle_mudguard(root,rear)
-    build_cycle_carrier(root)
+    build_cycle_carrier(root,rear)
     build_cycle_lamps(root)
     reflective = mat("Cyclist sleeve reflective tape", (.57,.62,.62), .19,.43)
     for side in (-1, 1):

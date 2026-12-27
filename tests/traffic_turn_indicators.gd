@@ -172,6 +172,7 @@ func verify_successive_turns(game: Node, item: Dictionary) -> bool:
 
 func verify_city_wheels(game: Node3D) -> bool:
 	var moved := {}
+	var cyclists := 0
 	for item: Dictionary in game.traffic_data:
 		var packed_path: String = item.model.scene_file_path
 		var expected := 2 if item.has("scooter") or packed_path.ends_with("cyklist.glb") or packed_path.ends_with("classic_moped.glb") else 4
@@ -181,6 +182,14 @@ func verify_city_wheels(game: Node3D) -> bool:
 		if not verify_reverse_roll(game, item.actor, item.wheels, packed_path):
 			return false
 		if packed_path.ends_with("cyklist.glb"):
+			cyclists += 1
+			var first: Node3D = item.wheels[0]
+			var second: Node3D = item.wheels[1]
+			var spacing := first.global_position.distance_to(second.global_position)
+			var gap := spacing - float(first.get_meta("radius")) - float(second.get_meta("radius"))
+			if absf(spacing - 1.0656) > .005 or gap < .34:
+				fail("Traffic bicycle has %.3f m wheelbase and %.3f m tyre clearance" % [spacing, gap])
+				return false
 			var front_lens := item.model.find_child("Cycle front lens", true, false) as MeshInstance3D
 			var rear_lens := item.model.find_child("Cycle rear lens", true, false) as MeshInstance3D
 			if not front_lens or not rear_lens:
@@ -204,6 +213,9 @@ func verify_city_wheels(game: Node3D) -> bool:
 				if not pivot.find_children("Brake pad*", "MeshInstance3D", true, false).is_empty():
 					fail("The brake pads must remain on the bicycle frame")
 					return false
+	if cyclists < 2:
+		fail("Expected both city cyclists during the wheel check")
+		return false
 	for step in 90:
 		var offsets: Array[float] = []
 		var poses: Array = []

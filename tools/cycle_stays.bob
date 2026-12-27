@@ -1,0 +1,6 @@
+# Rear triangle in metres. Bow each tube outboard of the tyre, then return
+# inboard near the drive sprocket and leave space for the chain on the right.
+def lower(s) = tube([(s*.022,.020,.460),(s*.043,.105,.463),(s*.083,.168,.465),(s*.083,.263,.468),(s*.049,.650,.478),(s*.049,.715,.480)],.016,10)
+def upper(s) = tube([(s*.018,.250,.980),(s*.059,.295,.931),(s*.080,.330,.893),(s*.080,.409,.807),(s*.049,.652,.543),(s*.049,.715,.475)],.015,10)
+Lower = lower(-1) + lower(1)
+Upper = upper(-1) + upper(1)

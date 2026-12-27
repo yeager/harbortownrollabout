@@ -22529,16 +22529,16 @@ func _fit_cycle_dynamo_lead(model: Node3D) -> void:
 	model.add_child(lead)
 	var rubber := _material(Color("#242a2c"), .86)
 	var path := PackedVector3Array([
-		Vector3(.022, 1.037, .620), Vector3(.052, 1.015, .603),
-		Vector3(.084, .977, .565), Vector3(.108, .946, .481),
-		Vector3(.113, .930, .435), Vector3(.113, .820, .465),
-		Vector3(.109, .680, .509), Vector3(.103, .550, .550),
-		Vector3(.098, .508, .572), Vector3(.081, .487, .571),
+		Vector3(.022, 1.058, .626), Vector3(.052, 1.015, .630),
+		Vector3(.084, .977, .637), Vector3(.108, .946, .643),
+		Vector3(.113, .930, .647), Vector3(.113, .820, .675),
+		Vector3(.109, .680, .718), Vector3(.103, .550, .757),
+		Vector3(.098, .508, .766), Vector3(.081, .487, .770),
 	])
 	for index in path.size() - 1:
 		_tube_between(lead, path[index], path[index + 1], .005, rubber)
 	var strap := _material(Color("#41474b"), .78)
-	for ring in [Vector3(.086, .82, .465), Vector3(.083, .68, .509)]:
+	for ring in [Vector3(.086, .82, .675), Vector3(.083, .68, .718)]:
 		var axis := Vector3(0, .95, -.30) * .006
 		_tube_between(lead, ring - axis, ring + axis, .030, strap)
 	_make_box("Dynamo plug", Vector3(.024, .022, .025), path[-1],
