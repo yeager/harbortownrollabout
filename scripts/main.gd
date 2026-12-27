@@ -17882,6 +17882,13 @@ func _pose_driver_arms(driving := false) -> void:
 	if not road_driver.visible:
 		return
 	var arms: Array = road_driver.get_meta("arms")
+	var wheel := cabin_wheel.global_transform
+	var follow_rim := vehicle_index in [0, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]
+	var wheel_basis: Basis
+	var wheel_axis: Vector3
+	if follow_rim:
+		wheel_basis = wheel.basis.orthonormalized()
+		wheel_axis = wheel_basis * cabin_wheel_axis
 	for index in arms.size():
 		var shoulder: Node3D = arms[index]
 		var side := -1.0 if index == 0 else 1.0
@@ -17889,33 +17896,34 @@ func _pose_driver_arms(driving := false) -> void:
 		var hand_basis: Basis
 		var wrist := Vector3.ZERO
 		var radial := Vector3.RIGHT * side
-		if vehicle_index in [0, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]:
+		if follow_rim:
 			# Put the palms slightly above the centre and rotate them with the rim.
 			var grip_angle := 18.0 if vehicle_index in [0, PORSJE_917] else -18.0
 			radial = radial.rotated(cabin_wheel_axis, side * deg_to_rad(grip_angle))
 			if vehicle_index == DOCTOR_CAR:
 				radial = driver_control_grip_points[index].normalized()
-			var shoulder_basis := shoulder.global_basis.orthonormalized()
-			var wheel_basis := cabin_wheel.global_basis.orthonormalized()
-			var across := shoulder_basis.inverse() * (wheel_basis * radial)
-			var toward_driver := shoulder_basis.inverse() * (wheel_basis * cabin_wheel_axis)
+			var to_shoulder := shoulder.global_basis.orthonormalized().inverse()
+			var across := to_shoulder * (wheel_basis * radial)
+			var toward_driver := to_shoulder * wheel_axis
 			hand_basis = Basis(across, toward_driver, across.cross(toward_driver) * signf(shoulder.position.x))
 			wrist = Vector3.UP * .060
 		else:
 			hand_basis = Basis.from_scale(Vector3(signf(shoulder.position.x), 1.0, 1.0))
-		var grip := cabin_wheel.to_global(radial * grip_radius)
-		if not driver_control_grip_points.is_empty():
-			grip = cabin_wheel.to_global(driver_control_grip_points[index])
+		var point := radial * grip_radius if driver_control_grip_points.is_empty() else driver_control_grip_points[index]
+		var hand_origin := shoulder.to_local(wheel * point) - hand_basis * PALM_GRIP
 		# Seat and vehicle changes force a full fit. During driving the two
 		# sleeve transforms depend only on this local hand target.
-		if driving and hand.basis == hand_basis and hand.position == shoulder.to_local(grip) - hand_basis * PALM_GRIP:
+		if driving and hand.basis == hand_basis and hand.position == hand_origin:
 			continue
 		hand.basis = hand_basis
-		_fit_driver_arm(shoulder, grip, wrist, .15 if vehicle_index == SWEEPER else 0.0)
+		_fit_local_arm(shoulder, hand, hand_origin, wrist, .15 if vehicle_index == SWEEPER else 0.0)
 
 func _fit_driver_arm(shoulder: Node3D, grip: Vector3, wrist: Vector3 = Vector3.ZERO, min_bend: float = 0.0) -> void:
 	var hand: Node3D = shoulder.get_node("Hand")
 	var hand_origin := shoulder.to_local(grip) - hand.basis * PALM_GRIP
+	_fit_local_arm(shoulder, hand, hand_origin, wrist, min_bend)
+
+func _fit_local_arm(shoulder: Node3D, hand: Node3D, hand_origin: Vector3, wrist: Vector3, min_bend: float) -> void:
 	var reach := hand_origin + hand.basis * wrist
 	# Bend the elbow down and slightly out, keeping the wrist on the rim.
 	var axis := reach.normalized()
