@@ -26,6 +26,8 @@ func run() -> void:
 				assert(portrait.visible and portrait.mesh == game.local_portraits.meshes[who])
 		assert(is_instance_valid(game.local_portraits.rig) == outfit)
 		assert((actor.get_node("Jacket").layers == 0) == outfit)
+		var fill: MeshInstance3D = game.local_portraits.collar_fill
+		assert((fill != null and fill.visible) == (outfit and not alma))
 		if outfit:
 			var rig: Skeleton3D = game.local_portraits.rig
 			if bodies.has(who):
@@ -38,6 +40,27 @@ func run() -> void:
 				game.local_portraits.pose(actor)
 				assert(rig.get_bone_global_pose(knee).is_finite())
 			assert(not start.is_equal_approx(rig.get_bone_global_pose(knee)))
+		var item: String = game.shops.MENUS[5][0]
+		game.purchases[item] = 1
+		game.boutique_jacket = item
+		game._apply_player_appearance()
+		assert(actor.get_node("Jacket/BoutiqueLapels").visible != outfit)
+		var masked := FileAccess.file_exists("user://portraits/%s-jacket.png" % who)
+		var surface: MeshInstance3D
+		if outfit:
+			surface = bodies[who].find_children("*", "MeshInstance3D", true, false)[0]
+			assert((surface.material_override is ShaderMaterial) == masked)
+		game.boutique_jacket = ""
+		game.jacket_palette = 1
+		game._apply_player_appearance()
+		if outfit and masked:
+			var dye: Vector3 = surface.material_override.get_shader_parameter("dye")
+			var chosen: Color = game.BENCH_COLOURS[1]
+			assert(dye.is_equal_approx(Vector3(chosen.r, chosen.g, chosen.b)))
+		game.jacket_palette = -1
+		game._apply_player_appearance()
+		if outfit:
+			assert(surface.material_override == null)
 		for name in bodies:
 			var body: Node3D = bodies[name]
 			assert(body.visible == (name == who))

@@ -57,6 +57,7 @@ var rig: Skeleton3D
 var clothing: Node3D
 var active_name := ""
 var originals := {}
+var collar_fill: MeshInstance3D
 var outfits: Dictionary[String, Node3D] = {}
 
 func _outfit(who: String) -> Node3D:
@@ -83,6 +84,8 @@ func dress(actor: Node3D, alma: bool) -> void:
 		clothing.hide()
 		clothing.process_mode = Node.PROCESS_MODE_DISABLED
 	rig = null
+	if collar_fill:
+		collar_fill.hide()
 	for part in originals:
 		if is_instance_valid(part):
 			part.layers = originals[part]
@@ -120,13 +123,24 @@ func dress(actor: Node3D, alma: bool) -> void:
 	for part in actor.get_children():
 		if part is MeshInstance3D and part.mesh and part.mesh.resource_path.ends_with("Neck.obj"):
 			parts.append(part)
+			if not alma and not collar_fill:
+				# Follow the stock neck pivot without changing the gait's rest transform.
+				collar_fill = MeshInstance3D.new()
+				collar_fill.mesh = part.mesh
+				collar_fill.material_override = part.material_override
+				collar_fill.scale = Vector3(.74, 1.35, .67)
+				part.add_child(collar_fill)
 	for node: Node3D in parts:
 		var pieces := node.find_children("*","MeshInstance3D",true,false)
 		if node is MeshInstance3D:
 			pieces.append(node)
 		for piece in pieces:
+			if piece == collar_fill:
+				continue
 			originals[piece] = piece.layers
 			piece.layers = 0
+	if collar_fill:
+		collar_fill.visible = not alma
 	# Keep at most two fitted bodies. The walker owns both until teardown.
 	if not outfits.has(who):
 		actor.add_child(clothing)
@@ -134,6 +148,46 @@ func dress(actor: Node3D, alma: bool) -> void:
 	clothing.process_mode = Node.PROCESS_MODE_INHERIT
 	clothing.show()
 	pose(actor)
+
+# The local mask shares the outfit's UV layout. Never tint an unmasked body.
+func set_jacket_colour(colour: Color) -> void:
+	if not clothing:
+		return
+	var parts := clothing.find_children("*", "MeshInstance3D", true, false)
+	if parts.size() != 1:
+		return
+	var body: MeshInstance3D = parts[0]
+	if not body.mesh or body.mesh.get_surface_count() != 1:
+		return
+	if colour.a == 0:
+		body.material_override = null
+		return
+	var material: ShaderMaterial = clothing.get_meta(&"jacket_dye") if clothing.has_meta(&"jacket_dye") else null
+	var light := .66 if active_name == "Alma" else .45
+	if not material:
+		var path := "user://portraits/%s-jacket.png" % active_name
+		if not FileAccess.file_exists(path):
+			return
+		var base := body.mesh.surface_get_material(0) as StandardMaterial3D
+		if not base or not base.albedo_texture or not base.normal_texture or not base.roughness_texture or base.metallic_texture != base.roughness_texture:
+			return
+		var mask := Image.load_from_file(path)
+		if not mask or Vector2(mask.get_size()) != base.albedo_texture.get_size():
+			return
+		mask.convert(Image.FORMAT_R8)
+		mask.generate_mipmaps()
+		material = ShaderMaterial.new()
+		material.shader = preload("res://characters/fitted_jacket.gdshader")
+		material.set_shader_parameter("garment", ImageTexture.create_from_image(mask))
+		material.set_shader_parameter("fabric", base.albedo_texture)
+		material.set_shader_parameter("normal_map", base.normal_texture)
+		material.set_shader_parameter("surface", base.roughness_texture)
+		material.set_shader_parameter("base_luminance", light)
+		clothing.set_meta(&"jacket_dye", material)
+	material.set_shader_parameter("dye", Vector3(colour.r, colour.g, colour.b))
+	var linear := colour.srgb_to_linear()
+	material.set_shader_parameter("dye_linear", Vector3(linear.r, linear.g, linear.b) / Color(light, light, light).srgb_to_linear().r)
+	body.material_override = material
 
 func _joint(slot: int, origin: Vector3, turn: Basis) -> void:
 	rig.set_bone_global_pose(joints[slot], Transform3D(turn * rest[slot].basis, origin))

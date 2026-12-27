@@ -17650,6 +17650,9 @@ func _apply_player_appearance() -> void:
 			if figure != walker:
 				arm.get_node("Forearm").material_override = fabric
 	local_portraits.dress(walker, play_as_alma)
+	if local_portraits.clothing and walker.has_node("Jacket/BoutiqueLapels"):
+		walker.get_node("Jacket/BoutiqueLapels").hide()
+	local_portraits.set_jacket_colour(colour if jacket_style >= 0 or jacket_palette >= 0 else Color.TRANSPARENT)
 	_update_walker_cuffs(jacket)
 
 	_update_skipper_seat()

@@ -4,7 +4,7 @@ Godot NG 26443087b on Linux. Each player can have a fitted static head (Name-lod
 
 The body meshes came from separate Tripo generations. The fitting pass removed a duplicate figure, repaired the adjoining hand, trimmed the old collars and bound the clothes and limbs to an eleven-bone skeleton. Reference for [standing proportions](https://commons.wikimedia.org/wiki/File:Jookpub_pose_reference_-_Standing_136.jpg) and [weight painting](https://docs.blender.org/manual/en/3.5/sculpt_paint/weight_paint/usage.html).
 
-Run tests/local_portraits.gd headless with isolated user data both with and without the assets. Both configurations passed repeated profile changes. With fitted assets, player_gait, ferry_walk_avatar_change and weather_transition passed. Software OpenGL checks covered menu icons, faces, walking poses and isolated seated heads. Vehicle operators keep their seated bodies and grip logic. The baked outfits do not reproduce the stock jacket colour options.
+Run tests/local_portraits.gd headless with isolated user data both with and without the assets. Both configurations passed repeated profile changes. With fitted assets, player_gait, ferry_walk_avatar_change and weather_transition passed. Software OpenGL checks covered menu icons, faces, walking poses and isolated seated heads. Vehicle operators keep their seated bodies and grip logic. The initial baked outfits lacked jacket colour options. See the fitted jacket review below.
 
 ## Weather clothing
 
@@ -31,3 +31,13 @@ Reuse the gait's torso, pelvis, limb and shoe references once the gait exists. B
 Compared with 9b1648c6 on the same actor in one Linux headless process, all bones matched exactly over 120 steps each for Axel, Alma and Axel again (0.042 m per step at 60 Hz). For each selection, alternate the order of eight pairs of 3,000 pose calls. The new path was faster in 24 of 24 pairs. Median time per call fell from 5.09 to 4.69 microseconds. The small CPU saving applies to fitted players on foot. It does not establish a frame rate change.
 
 The local portrait, gait and ferry avatar change tests passed with fitted profiles. All six walking and two seated software OpenGL images matched byte for byte at 900 × 760.
+
+## Fitted jacket colours
+
+An optional Name-jacket.png under user://portraits identifies dyeable cloth. It must match the outfit's albedo UV layout and dimensions. White selects the outer garment, black protects skin, undershirts, denim and shoes. Replace or remove the mask when changing bodies. The two local masks were generated from rest-pose UV regions and fabric colour separation, then checked against the actual game models. Personal files stay outside Git. The shader supports a single surface with a normal map and packed roughness and metallic channels. No selection restores the imported material. The seated models retain their existing wardrobe logic.
+
+The first yellow sweater test exposed trouser bleed. Tightening cyan selection and applying a smooth threshold to the filtered mask reduced it. Stock lapels are hidden on fitted walking bodies. The rear view exposed an opening under Axel's jaw. A scaled copy of the stock neck follows the walking pivot to fill the gap. The [ribbed collar reference](https://www2.hm.com/es_es/productpage.1238951003.html) informed the inspection of the neckline. The join still shows a skin-tone seam at close range.
+
+Godot NG 26443087b on Linux software OpenGL, 900 × 760. Tested both boutique colours and all three bench colours for both players. Viewed yellow from the side and rear. Resetting returned byte-identical front images. Each front colour kept the same total draws as its default (Alma 1037, Axel 1064). The neck insert added two front draws compared with 1062 before the fix. Dye adds a filtered mask sample and retains one cached mask per dyed body. No FPS gain is claimed.
+
+The local portrait test passed with stock models, fitted bodies without masks and fitted bodies with masks. Player gait and shopping centre checks also passed.
