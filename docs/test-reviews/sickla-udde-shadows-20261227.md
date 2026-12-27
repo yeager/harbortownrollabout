@@ -18,3 +18,17 @@ Across 1,920 frames per mode, total frames divided by elapsed time rose from 188
 ## Visual checks
 
 With canal animation frozen, nine of ten 960 × 600 viewpoints matched pixel for pixel, including both entrance angles. In the overview 51 pixels changed by more than ten channel levels, maximum difference 32. The northern balcony view rose from 154,348 to 158,636 reported primitives because the combined caster has a larger bounding box. The overview fell from 554,980 to 291,986. The live menu test checks all 18 shadow flags, the detailed building, the shared caster, both camera presets and return via keyboard and mouse. Results concern this district viewer only. Driving, Windows and macOS performance remain unmeasured.
+
+## Follow-up at e2c9fffc
+
+Keep the visible geometry unchanged. In a separate build, use quad_segs=4 for the inset roof buffer and 2 for the plinth buffer only when constructing the 18 shadow shells. Of 26 GLB meshes only Block silhouettes had different index or attribute buffers. Do not apply this to visible geometry. The broader pilot changed 6,166 overview pixels by more than ten channel levels and increased overview primitives by 33,712.
+
+Run the locked engine with fresh absolute XDG directories, an empty XDG_DATA_HOME and the separately imported candidate scene.
+
+```sh
+godot-4.8 --rendering-method gl_compatibility --resolution 960x600 --windowed --fixed-fps 60 --script res://tests/sickla_shadow_views.gd -- "$candidate_scn"
+```
+
+The test holds canal animation constant, samples ten cart views six simulated seconds apart, then the entrance and overview. Each view produces PNGs named VIEW-PHASE in XDG_DATA_HOME. Compare phase 0 against 1 for the candidate. Phase 2 must match phase 0 byte for byte after restoring the caster. VIEW log rows give view, phase, draw calls and primitives.
+
+All 12 restorations passed on AMD Linux. The first 11 views matched the candidate exactly. In the overview 67 pixels differed by more than ten levels in any channel, maximum 21. Draw counts matched. Cart views saved 17,048 to 25,572 primitives. The entrance saved 25,572 and the overview 8,524. These are geometry counts. The earlier timing pilot lacks a guarded reverse series and predates the steering change. Repeat both orders on a quiet host before accepting any FPS claim. The active asset remains unchanged.
