@@ -533,6 +533,7 @@ var parked_cars: Array[Node3D] = []
 var fleet_home_registry: Array[Dictionary] = []
 const FleetApronRoute = preload("res://scripts/fleet_apron_route.gd")
 var fleet_apron_route: FleetApronRoute
+var fleet_apron := preload("res://scripts/fleet_apron.gd").new()
 var pending_fleet_restore: Array[Dictionary] = []
 var fleet_restore_retry := 0.0
 # Station displays are scenery. Share rendering limits without assigning playable vehicle IDs.
@@ -1364,6 +1365,8 @@ var emptied_villa_bins := PackedStringArray()
 var vehicle_progress := {}
 
 func _change_mission_vehicle(next: int) -> void:
+	if next == fleet_apron.active:
+		fleet_apron.stop(self)
 	if next != vehicle_index:
 		parked_at_target = 0.0
 		message_timer = 0.0
@@ -2164,6 +2167,7 @@ var update_phase_probe: RefCounted
 func _process(delta: float) -> void:
 	var capture_start := Time.get_ticks_usec() if performance_capture != null else 0
 	_retry_pending_fleet_restore(delta)
+	fleet_apron.tick(self, delta)
 	milling_crew_speed = Vector2.ZERO
 	paver_feed_rate = 0.0
 	if star_writer != null and not star_writer.is_alive():
@@ -18214,7 +18218,7 @@ func _fleet_parked_snapshot() -> Array[Dictionary]:
 			snapshot.append({"id": index, "key": keys[index], "pose": pose})
 	return snapshot
 
-func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
+func _restore_fleet_parked(saved: Variant, stage := false, validate_only := false) -> bool:
 	if not saved is Array or saved.size() > FLEET_RIGID_ROAD_CARS.size() \
 			or not _valid_fleet_home_registry():
 		return false
@@ -18320,6 +18324,8 @@ func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
 			if person.has("pet") and person.pet.is_visible_in_tree():
 				if body.intersects(person.pet.global_transform * person.pet.BODY_BOUNDS):
 					return false
+	if validate_only:
+		return true
 	for index in seen:
 		_set_parked_pose(index, seen[index])
 
@@ -36890,7 +36896,8 @@ func _resume_road_checkpoint() -> void:
 	for entry in pending_fleet_restore:
 		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()
-	fleet_apron_route = null
+	fleet_apron.stop(self)
+	fleet_apron.returning = false
 	if road_checkpoint.has("wheelchair"):
 		wheelchair_entry.chair.restore(wheelchair_entry, road_checkpoint.wheelchair)
 	_reset_crash_tow()
@@ -37272,6 +37279,7 @@ func _resume_road_checkpoint() -> void:
 		message_timer = saved_tow
 	if fleet_staged:
 		_finalize_fleet_restore(staged_fleet)
+		fleet_apron.restore(self)
 	_update_camera(0.0, true)
 	_refresh_ui()
 	if road_checkpoint.has("radio") and radio_button.visible:
@@ -37292,7 +37300,8 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
-	fleet_apron_route = null
+	fleet_apron.stop(self)
+	fleet_apron.returning = false
 	for entry in pending_fleet_restore:
 		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()

@@ -23,6 +23,22 @@ func run() -> void:
 		game._resume_road_checkpoint()
 		assert(game.mode == "playing" and game.pending_fleet_restore.is_empty())
 		assert(game._fleet_parked_snapshot().size() == 3)
+		assert(game.fleet_apron.active == game.ELECTRIC_SEDAN)
+		if "--automatic" in OS.get_cmdline_user_args():
+			game.set_process(false)
+			game.set_physics_process(false)
+			var resumed = game.fleet_apron_route
+			for frame in 800:
+				game._process(.05)
+				if game.fleet_apron.active < 0:
+					break
+			assert(resumed.cursor == resumed.count and game.fleet_apron.active < 0)
+			assert(game.parked_cars[game.ELECTRIC_SEDAN].position.distance_to(resumed.sample(resumed.count).origin) < .001)
+			print("Automatic checkpoint arrival passed")
+			game._finish_quit(false)
+			return
+		if not takeover:
+			game.fleet_apron.stop(game)
 	else:
 		game._start_game()
 	game.set_process(false)
@@ -33,7 +49,7 @@ func run() -> void:
 	var rigs := {}
 	for id in ids:
 		var car: Node3D = game.parked_cars[id]
-		var wheels: Array = game._rig_wheels(car)
+		var wheels: Array = game.fleet_apron.wheels(game, id).wheels
 		assert(wheels.size() == 4)
 		rigs[id] = WheelMotion.new(car, wheels)
 	var graphical := DisplayServer.get_name() != "headless"
