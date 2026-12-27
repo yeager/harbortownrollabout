@@ -22,6 +22,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Fire engine | 80 | 80 | 80 | 65 | 75 | 75 | **65/100** | 35 | [Road ID 2](model-reviews/emergency-fleet.md) |
 | Police SUV | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 12](model-reviews/emergency-fleet.md) |
 | Police motorcycle | 70 | 65 | 65 | 55 | 60 | 75 | **55/100** | 45 | [Road ID 60](model-reviews/emergency-fleet.md) |
+| Luxury SUV | 80 | 75 | 75 | 60 | 75 | 75 | **60/100** | 40 | [Road ID 3](model-reviews/early-fleet.md) |
+| Taxi | 75 | 70 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 4](model-reviews/early-fleet.md) |
+| Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
+| Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
+| Classic estate | 65 | 55 | 70 | 45 | 60 | 70 | **45/100** | 55 | [Road ID 7](model-reviews/early-fleet.md) |
+| Classic fastback | 50 | 60 | 65 | 50 | 40 | 65 | **40/100** | 60 | [Road ID 8](model-reviews/early-fleet.md) |
+| Electric sedan | 65 | 60 | 65 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
+| City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -77,14 +85,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 1 | Ambulance | Road ID 0 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 2 | Police car | Road ID 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 3 | Fire engine | Road ID 2 | [Provisional 65/100](#provisional-reference-backed-vehicle-ratings) | [Historical fire-engine score](#släckbil-711) |
-| 4 | Luxury SUV | Road ID 3 | Not scored | — |
-| 5 | Taxi | Road ID 4 | Not scored | — |
-| 6 | Recovery truck | Road ID 5 | Not scored | — |
-| 7 | Sports sedan | Road ID 6 | Not scored | — |
-| 8 | Classic estate | Road ID 7 | Not scored | — |
-| 9 | Classic fastback | Road ID 8 | Not scored | — |
-| 10 | Electric sedan | Road ID 9 | Not scored | — |
-| 11 | City bus 74 | Road ID 10 | Not scored | [Historical bus score](#stadsbuss-74) |
+| 4 | Luxury SUV | Road ID 3 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 5 | Taxi | Road ID 4 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 6 | Recovery truck | Road ID 5 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 7 | Sports sedan | Road ID 6 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 8 | Classic estate | Road ID 7 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 9 | Classic fastback | Road ID 8 | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 10 | Electric sedan | Road ID 9 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 11 | City bus 74 | Road ID 10 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
 | 12 | Snowmobile | Road ID 11 | Not scored | — |
 | 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 14 | Track coupe | Road ID 13 | Not scored | — |
