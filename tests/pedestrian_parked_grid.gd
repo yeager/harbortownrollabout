@@ -41,6 +41,11 @@ func run() -> void:
 	var cache_bounds: Array[Rect2] = [Rect2(-7,-7,2,2)]
 	var first_grid: Dictionary = game._walker_parked_grid(cache_bounds)
 	assert(is_same(first_grid,game._walker_parked_grid(cache_bounds.duplicate())))
+	cache_bounds[0] = Rect2(-6,-6,3,3)
+	assert(is_same(first_grid, game._walker_parked_grid(cache_bounds)))
+	cache_bounds[0] = Rect2(-6,-6,6,3)
+	assert(not is_same(first_grid, game._walker_parked_grid(cache_bounds)))
+	assert(game._walker_parked_grid(cache_bounds) == game._build_walker_parked_grid(cache_bounds))
 	cache_bounds[0]=Rect2(35,35,3,3)
 	var moved_grid: Dictionary=game._walker_parked_grid(cache_bounds)
 	assert(not is_same(first_grid,moved_grid))
@@ -84,6 +89,21 @@ func run() -> void:
 			var grid: Dictionary=game._walker_parked_grid(fixed_bounds) if reuse else game._build_walker_parked_grid(fixed_bounds)
 			if iteration==0:assert(grid==game._build_walker_parked_grid(fixed_bounds))
 		print("PARKED_GRID_REUSE cached=",reuse," total_us=",Time.get_ticks_usec()-begin," iterations=1000")
+	# Move one car in 5 cm increments across cell boundaries in both directions.
+	var poses: Array[Array] = []
+	for step in 1000:
+		var pose := fixed_bounds.duplicate()
+		pose[7] = Rect2(-20 + absf(step - 500) * .05, -2, 4, 5)
+		assert(game._walker_parked_grid(pose) == game._build_walker_parked_grid(pose))
+		poses.append(pose)
+	for reuse in [false, true, true, false]:
+		var begin := Time.get_ticks_usec()
+		for pose in poses:
+			if reuse:
+				game._walker_parked_grid(pose)
+			else:
+				game._build_walker_parked_grid(pose)
+		print("PARKED_GRID_MOVING cached=", reuse, " total_us=", Time.get_ticks_usec()-begin, " iterations=1000")
 	var points: Array[Vector3] = []
 	for item in game.walker_data:
 		if not item.get("traffic_route", false):

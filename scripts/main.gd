@@ -19325,9 +19325,30 @@ var walker_parked_grid_cache: Dictionary = {}
 
 # The broad phase depends only on these expanded bounds. Visibility, exact local
 # footprints, query height and deployed supports remain live narrow-phase inputs.
+func _parked_cell(point: Vector2) -> Vector2i:
+	return _walking_obstacle_cell(Vector3(point.x, 0, point.y))
+
+func _same_parked_cells(bounds: Array[Rect2]) -> bool:
+	if bounds.size() != walker_parked_grid_bounds.size():
+		return false
+	for i in bounds.size():
+		var old := walker_parked_grid_bounds[i]
+		var area := bounds[i]
+		if old == area:
+			continue
+		if not old.has_area() or not area.has_area():
+			return false
+		if _parked_cell(old.position) != _parked_cell(area.position) or _parked_cell(old.end) != _parked_cell(area.end):
+			return false
+	return true
+
 func _walker_parked_grid(bounds: Array[Rect2]) -> Dictionary:
-	if not walker_parked_grid_cache.is_empty() and bounds == walker_parked_grid_bounds:
-		return walker_parked_grid_cache
+	if not walker_parked_grid_cache.is_empty():
+		if bounds == walker_parked_grid_bounds:
+			return walker_parked_grid_cache
+		if _same_parked_cells(bounds):
+			walker_parked_grid_bounds = bounds.duplicate()
+			return walker_parked_grid_cache
 	walker_parked_grid_bounds = bounds.duplicate()
 	walker_parked_grid_cache = _build_walker_parked_grid(bounds)
 	return walker_parked_grid_cache
@@ -19340,8 +19361,8 @@ func _build_walker_parked_grid(bounds: Array[Rect2]) -> Dictionary:
 			# Tilted bodies require the original local-space test at every height.
 			grid["unbounded"].append(index)
 			continue
-		var low := _walking_obstacle_cell(Vector3(area.position.x, 0, area.position.y))
-		var high := _walking_obstacle_cell(Vector3(area.end.x, 0, area.end.y))
+		var low := _parked_cell(area.position)
+		var high := _parked_cell(area.end)
 		for x in range(low.x, high.x + 1):
 			for z in range(low.y, high.y + 1):
 				var cell := Vector2i(x, z)

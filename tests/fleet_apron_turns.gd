@@ -1,5 +1,6 @@
 extends SceneTree
-## Geometry probe only. Use the real fleet validator with the rest of the city held still.
+## Geometry probe. Pass -- --live for normal city updates and pedestrian holds.
+var live := "--live" in OS.get_cmdline_user_args()
 
 const STEER := .46
 const STEP := .05
@@ -51,7 +52,10 @@ func run() -> void:
 		game.walker.position = door
 		assert(game._nearest_car() == id, str("Wrong door ", id))
 	game.walker.position = initial
+	var traffic_start: Vector3 = game.traffic_data[0].actor.position
+	var walker_start: Vector3 = game.walker_data[0].actor.position
 	var total := 0
+	var rebuilds := 0
 	for returning in [false, true]:
 		if returning:
 			ids.reverse()
@@ -83,6 +87,13 @@ func run() -> void:
 			for leg in legs(offset, radius, passes):
 				var count := ceili(absf(leg.x) / STEP)
 				var travel := leg.x / count
+				if live:
+					# Stop at each change of steering before setting off again.
+					var lock := atan(rig.wheelbase * leg.y)
+					while not is_equal_approx(rig.front_axle[0].rotation.y, lock):
+						for joint: Node3D in rig.front_axle:
+							joint.rotation.y = move_toward(joint.rotation.y, lock, STEP * 1.6)
+						game._process(STEP)
 				for step in count:
 					var next := angle + travel * leg.y
 					if leg.y == 0:
@@ -94,6 +105,13 @@ func run() -> void:
 					var basis := Basis(Vector3.UP, yaw)
 					var pose := Transform3D(basis, axle - basis.z * rear)
 					record.pose = pose
+					if live:
+						if leg_index == 0 and step == 10:
+							check_blocker(game, record, car)
+						var grid: Dictionary = game.walker_parked_grid_cache
+						game._process(STEP)
+						if not is_same(grid, game.walker_parked_grid_cache):
+							rebuilds += 1
 					assert(game._restore_fleet_parked([record]), str(id, " blocked at ", pose.origin))
 					game._steer_traffic_car(rig, PI + angle, travel)
 					for joint: Node3D in rig.front_axle:
@@ -115,8 +133,30 @@ func run() -> void:
 		var snapshot: Array = game._fleet_parked_snapshot()
 		assert(snapshot.size() == (0 if returning else ids.size()))
 		assert(game._restore_fleet_parked(snapshot))
+	if live:
+		assert(traffic_start.distance_to(game.traffic_data[0].actor.position) > .1)
+		assert(walker_start.distance_to(game.walker_data[0].actor.position) > .1)
+		print("Live grid rebuilds ", rebuilds, " during ", total, " travel steps")
 	print("Apron geometry passed at ", total, " poses")
 	game._finish_quit(false)
+
+func check_blocker(game, record: Dictionary, car: Node3D) -> void:
+	var person: Node3D = game.shoe_owner
+	var saved := person.transform
+	var was_visible := person.visible
+	var stopped := car.transform
+	var box: AABB = record.pose * game.parked_local_bounds[record.id]
+	var clear: AABB = stopped * game.parked_local_bounds[record.id]
+	person.show()
+	person.position = Vector3(box.get_center().x, car.position.y, box.position.z - .59)
+	assert(not clear.grow(.6).has_point(person.position))
+	assert(box.grow(.6).has_point(person.position))
+	for tick in 20:
+		game._process(STEP)
+		assert(person.visible and not game._restore_fleet_parked([record]))
+		assert(car.transform == stopped)
+	person.transform = saved
+	person.visible = was_visible
 
 func legs(offset: float, radius: float, passes: int) -> Array[Vector2]:
 	# Opposite arcs cancel yaw and shift the rear axle by 2R(1-cos(angle)).

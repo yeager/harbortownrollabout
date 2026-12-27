@@ -79,3 +79,11 @@ The revised lot has five selectable vehicles on four-metre centres from x=-300 t
 Run tests/fleet_apron_turns.gd to check all five doors, then move cars 7, 8 and 9 sequentially one space west and back in reverse order. Each sweep pairs opposing arcs about the rear axle, alternating forward and reverse between sweeps. The 0.46 rad steering demand stays within the 0.48 rad traffic limit. The earlier wider layout allowed a wheel-only check to miss a footprint corner leaving the apron, so validate the full parking pose every 5 cm or less as well as all four wheel heights. Both headless and graphical runs passed 2,708 poses, including snapshot reapplication and exact home restoration. Inspected the initial overview and six daylight and night turn images.
 
 These are isolated geometry checks with the city held still. The game does not yet execute these manoeuvres. Live scheduling, steering transitions at stops, driver and tyre animation, pedestrian and traffic clearance, interruption and fresh resume during motion, and frame cost remain open. No FPS or Windows conclusion follows.
+
+## Moving city and pedestrian grid reuse
+
+Run tests/fleet_apron_turns.gd with -- --live to step the city at 50 ms intervals. Traffic and walkers moved. Each of six reversing legs held its position for 20 ticks with a pedestrian inside the proposed clearance, then resumed after removal. Steering changed at rest between legs. All 2,708 travel poses passed headless and graphically on AMD Linux. Reviewed six day and night views at 960×600. This exercises the parking validator under scripted movement. Automatic turnover remains disabled.
+
+During travel, grid replacements fell from 2,656 to 30. The cache now compares the inclusive cell ranges of changed rectangles. Exact collision queries still use current bounds. Changes in slot count or transitions to unbounded checks force a rebuild.
+
+On NG 26443087b tests/pedestrian_parked_grid.gd matched 29,524 full-scan queries and compared 1,000 moving poses against freshly built grids. Alternating full build, cache, cache and full build took 49.871, 3.362, 3.211 and 49.484 ms per thousand respectively. These are local CPU timings for moving bounds. No gameplay FPS or Windows gain was measured.
