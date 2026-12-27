@@ -3,7 +3,7 @@ func _initialize():call_deferred("probe")
 func select(game, alma: bool) -> void:
 	game._select_player_profile(alma,false)
 	game.ferry_walk.sync(game)
-	var expected:=Vector3.ONE*(.88 if alma else 1.0)
+	var expected: Vector3 = Vector3.ONE * game._standing_scale()
 	assert(game.walker.global_basis.get_scale().is_equal_approx(expected),"Attached boat pose overwrote selected avatar scale")
 	assert(game.ferry_walk.avatar_scale.is_equal_approx(expected),"Collision measurements retained previous avatar scale")
 func probe():
@@ -21,7 +21,7 @@ func probe():
 	var open_position:Vector3=nav.local_position
 	var axel_height:float=nav.body_height
 	select(game,true)
-	assert(nav.body_height<axel_height-.1,"Selected smaller avatar retained larger collision height")
+	assert(nav.body_height<axel_height-.07,"Selected smaller avatar retained larger collision height")
 	assert(nav.local_position.is_equal_approx(open_position))
 	select(game,false)
 	assert(absf(nav.body_height-axel_height)<.001)
@@ -47,7 +47,7 @@ func probe():
 	var smaller_height:float=nav.body_height
 	var recovery_before:int=nav.recovery_count
 	select(game,false)
-	assert(nav.body_height>smaller_height+.1)
+	assert(nav.body_height>smaller_height+.07)
 	assert(nav.active and nav.clear(game,nav.local_position),"Larger avatar remained inside stair overhead")
 	assert(nav.recovery_count==recovery_before+1)
 	assert(nav.local_position.distance_to(tight)>.01 and nav.local_position.distance_to(tight)<1.1)

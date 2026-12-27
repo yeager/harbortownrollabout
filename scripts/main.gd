@@ -17448,6 +17448,12 @@ func _update_quay_lamp_reflections() -> void:
 	water_finish.set_shader_parameter("quay_lamps",reflected_lamps)
 	water_finish.set_shader_parameter("quay_lamp_count",reflected_lamps.size())
 
+# Neutral standing mesh, sole to crown. Hair and hats extend above the crown.
+const STANDING_MESH_HEIGHT := 1.794 - .021098
+
+func _standing_scale() -> float:
+	return (1.65 if play_as_alma else 1.75) / STANDING_MESH_HEIGHT
+
 func _apply_player_appearance() -> void:
 	var colour := Color("#a85641") if play_as_alma else Color("#648faa")
 	if jacket_palette >= 0: colour = BENCH_COLOURS[jacket_palette]
@@ -17461,7 +17467,7 @@ func _apply_player_appearance() -> void:
 	var alma_hair := ShaderMaterial.new()
 	alma_hair.shader = preload("res://characters/bob_hair.gdshader")
 	for figure: Node3D in [walker, skipper, road_driver, harvest_landmark.operator, hockey_rink.operator]:
-		figure.scale = Vector3.ONE*(.88 if play_as_alma else 1.0)
+		figure.scale = Vector3.ONE * (_standing_scale() if figure == walker else (.88 if play_as_alma else 1.0))
 		figure.get_node("Face").mesh = preload("res://characters/AlmaFace.obj") if play_as_alma else preload("res://characters/Face.obj")
 		figure.get_node("AxelPortrait").visible = not play_as_alma
 		figure.get_node("AlmaPortrait").visible = play_as_alma
@@ -19936,8 +19942,8 @@ func _swing_shopper(model: Node3D, open: bool) -> void:
 
 func _step_through_shopper(car: Node3D, landing: Vector3, entering: bool) -> void:
 	var side := signf(car.to_local(landing).x)
-	var standing_scale := .88 if play_as_alma else 1.0
-	var riding_scale := standing_scale*.78
+	var standing_scale := _standing_scale()
+	var riding_scale := (.88 if play_as_alma else 1.0) * .78
 	var seat := car.to_global(Vector3(0,.64-Gait.HIP_HEIGHT*riding_scale,.18))
 	var grips: Array[Vector3] = []
 	for grip: MeshInstance3D in car.find_children("Handle grip*", "MeshInstance3D", true, false):

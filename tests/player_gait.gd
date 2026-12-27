@@ -8,6 +8,22 @@ func check_gait() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._start_game()
+	for alma in [true, false]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		var figure: Node3D = game.walker
+		var face: MeshInstance3D = figure.get_node("Face")
+		var crown := (face.transform * face.get_aabb()).end.y
+		var sole := INF
+		for shoe: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+			if shoe.mesh != preload("res://characters/Trainer.obj"):
+				continue
+			var local := figure.global_transform.affine_inverse() * shoe.global_transform
+			for vertex: Vector3 in shoe.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				sole = minf(sole, (local * vertex).y)
+		var height := (crown - sole) * figure.scale.y
+		assert(absf(height - (1.65 if alma else 1.75)) < .001, str("Standing height ", height))
+		print("Standing sole to crown ", height, " Alma=", alma)
 	game._change_seat()
 	var player: Node3D = game.walker
 	var axel_jog_lean := 0.0
