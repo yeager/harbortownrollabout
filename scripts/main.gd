@@ -33631,7 +33631,15 @@ func _update_police_boat_reflections() -> void:
 		lamps.append(Vector4(point.x,point.y,point.z,float(police_boat_beacons[index].emission_enabled)))
 	water_finish.set_shader_parameter("police_reflections", lamps)
 
+func _driving_work_machine() -> bool:
+	return (harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving
+		or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving
+		or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving
+		or tanker_job.driving or tree_spade_job.driving or baler_job.driving
+		or forestry_harvester_job.driving or telehandler_job.driving)
+
 func _flash_headlights() -> void:
+	if _driving_work_machine(): return
 	if not _world_controls_available() or walker.visible or boating or tram_mode!=0 or operating_excavator or not ambulance.visible: return
 	if pump_boom and pump_boom.blocks_driving(): return
 	if timber_crane and timber_crane.active: return
@@ -38584,7 +38592,7 @@ func _update_siren() -> void:
 				_sync_outboard_audio()
 			siren_player.play()
 		return
-	if sound_on and not operating_excavator and not boating and tram_mode == 0 and mode == "playing" and not paused and not walker.visible:
+	if sound_on and not operating_excavator and not boating and tram_mode == 0 and mode == "playing" and not paused and not walker.visible and not _driving_work_machine():
 		siren_player.bus = _vehicle_sound_bus()
 		var stream := vehicle_audio.loop(_siren_path(vehicle_index))
 		if siren_player.stream != stream:
@@ -39500,7 +39508,8 @@ func _refresh_ui() -> void:
 	camera_button.text = camera_caption.get_slice(" · ", 0) if tablet_controls else _controller_button_caption(camera_caption, "Y") if _shows_controller_hints() else camera_caption + (" / F6" if camera_f6 else "")
 	var flash_label := tr("Flash headlights · L").get_slice(" · ", 0)
 	flash_button.text = flash_label if tablet_controls else flash_label + " · " + OS.get_keycode_string(flash_key)
-	flash_button.visible = not show_overlay and not walker.visible and not boating and tram_mode==0 and not operating_excavator
+	var driving_machine := _driving_work_machine()
+	flash_button.visible = not driving_machine and not show_overlay and not walker.visible and not boating and tram_mode==0 and not operating_excavator
 	var work_horn_available := (road_grader_job.driving or harvest_landmark.driving or (is_instance_valid(warehouse) and warehouse.forklift_job)) \
 		and _forklift_controls_available()
 	horn_button.visible = not show_overlay and (work_horn_available or tram_mode == 2 \
@@ -39514,10 +39523,10 @@ func _refresh_ui() -> void:
 	spreader_button.text = "Spreader on" if spreader_enabled else "Spreader off"
 	if number_vehicle_switches and not hide_keyboard_shortcuts:
 		spreader_button.text = tr(spreader_button.text) + " · 7"
-	spreader_button.visible = not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
+	spreader_button.visible = not driving_machine and not show_overlay and vehicle_index == FARM_TRACTOR and weather.season == 4 and tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger)
 	seat_button.visible = not show_overlay and not container_jobs.moving() and not bucket_jobs.deployed() and not pancake_rescue.deployed() and recovery_pull_elapsed == 0.0 and crash_tow_left <= 0.0 and (not boating or _launch_at_berth())
-	light_button.visible = tram_mode == 0 and not walker.visible and (police_boating if boating else _has_warning_lights())
-	siren_button.visible = tram_mode == 0 and not boating and not walker.visible
+	light_button.visible = not driving_machine and tram_mode == 0 and not walker.visible and (police_boating if boating else _has_warning_lights())
+	siren_button.visible = not driving_machine and tram_mode == 0 and not boating and not walker.visible
 	if walker.visible or tram_mode != 0 or operating_excavator or boating:
 		_update_entry_button()
 	else:
@@ -39557,59 +39566,32 @@ func _refresh_ui() -> void:
 		hints.text += "\n" + tr("Hold left mouse to drive forward or right mouse to reverse.") + "   ·   " + camera_hint
 		for control in [horn_button, light_button, siren_button]:
 			control.hide()
-	elif harvest_landmark.driving or hockey_rink.driving or road_grader_job.driving or wood_chipper_job.driving or snow_groomer_job.driving or road_rail_job.driving or track_tamper_job.driving or amphibious_rescue_job.driving or rescue_hovercraft_job.driving or tanker_job.driving or tree_spade_job.driving or baler_job.driving or forestry_harvester_job.driving or telehandler_job.driving:
+	elif driving_machine:
 		hints.text = tr("{up} / ↑ Drive   ·   {left} {right} / ← → Steer   ·   {down} / ↓ Brake or reverse   ·   {seat} Get out   ·   {pause} Pause") + "\n" + camera_hint
-		if hockey_rink.driving:
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if rescue_hovercraft_job.driving:
 			hints.text += "\n" + rescue_hovercraft_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if amphibious_rescue_job.driving:
 			hints.text += "\n" + amphibious_rescue_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if track_tamper_job.driving:
 			hints.text += "\n" + track_tamper_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if road_rail_job.driving:
 			hints.text += "\n" + road_rail_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if snow_groomer_job.driving:
 			hints.text += "\n" + snow_groomer_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if wood_chipper_job.driving:
 			hints.text += "\n" + wood_chipper_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if tanker_job.driving:
 			hints.text += "\n" + tanker_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if tree_spade_job.driving:
 			hints.text += "\n" + tree_spade_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if baler_job.driving:
 			hints.text += "\n" + baler_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if forestry_harvester_job.driving:
 			hints.text += "\n" + forestry_harvester_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if telehandler_job.driving:
 			hints.text += "\n" + telehandler_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 		if road_grader_job.driving:
 			hints.text += "\n" + road_grader_job.hint()
-			for control in [light_button, siren_button, flash_button]:
-				control.hide()
 	elif walker.visible and not scooter.visible and not ferry_passenger and not boating and tram_mode == 0:
 		hints.text = _walking_hint()
 	if tram_mode == 0 and not (walker.visible or boating or operating_excavator or ferry_passenger) and workplace_activities.active(self).is_empty():

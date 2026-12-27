@@ -141,6 +141,8 @@ func run() -> void:
 		await process_frame
 	game._start_game()
 	game.set_process(false)
+	game._refresh_ui()
+	assert(game.siren_button.visible and game.light_button.visible and game.flash_button.visible)
 	game._change_seat()
 	var farm = game.harvest_landmark
 	var legacy_checkpoint: Dictionary = farm.checkpoint()
@@ -257,6 +259,15 @@ func run() -> void:
 	game._refresh_ui()
 	assert(game.camera_button.visible)
 	assert(game.horn_button.visible and not game.walker.visible)
+	assert(not game.siren_button.visible and not game.light_button.visible and not game.flash_button.visible)
+	game.headlight_flash.reset()
+	game._flash_headlights()
+	assert(not game.headlight_flash.lit())
+	var previous_sound: bool = game.sound_on
+	game.sound_on = true
+	game._update_siren()
+	assert(not game.siren_player.playing)
+	game.sound_on = previous_sound
 	game.horn_button.pressed.emit()
 	assert(game.horn.playing and game.horn.stream.resource_path.ends_with("horn_combine.wav"))
 	game.horn.stop()
