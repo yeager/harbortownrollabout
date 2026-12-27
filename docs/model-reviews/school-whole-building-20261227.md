@@ -36,3 +36,24 @@ The paved pickup courtyard now has two timber-and-steel waiting benches, reusing
 Actual-city [day](../verification/school-courtyard-benches-day-20261227.png), [night](../verification/school-courtyard-benches-night-20261227.png), [snowy winter](../verification/school-courtyard-benches-winter-20261227.png), and [close seat](../verification/school-courtyard-bench-close-20261227.png) captures use pinned Godot NG `26443087b` at 1280 × 800. The legs meet the paving at y=-0.03; the benches remain visible under winter snow and leave the entrance signage and pickup signs clear. In a headless walking probe, both bench centers block the player, points 1.4 m to either side clear, and the central path at x=136 clears from the curb through z=12.5. The pre-existing school building bound blocks z=13.0; this change does not make the interior walkable.
 
 Same-process fixed-camera hide/show captures observed +4 draws and +544 primitives where both benches and shadows were visible. Other poses ranged +2 to +6 draws because visibility and culling varied. This is draw ownership, not a measured frame-time or Windows performance result. On the active source, `tests/street_addresses.gd`, `tests/weather_transition.gd`, and the focused walking/collider probe passed with fresh XDG paths. The original owner and reference photos were not used or copied.
+
+## School surface revision
+
+[Stockholm's Ellen Key school](https://grundskola.stockholm/hitta-grundskola/grundskola/ellen-key-skolan) provided a [winter courtyard reference](https://grundskola.stockholm/optimized/serviceunitspage/filer/hitta/1266a64a-a679-4f55-a272-7939b632fa16.jpg) for the value contrast between warm plaster, darker stonework and painted joinery. The clock, roof profile and green patina remain those of the game school.
+
+The imported model keeps its original materials. Instance overrides separate the response of all 18 surfaces by authored name. The plinth is darker, the plaster more diffuse and the windows smoother with zero metallic response. Oxidized copper has a lower metallic fraction than the exposed seams. The window openings still lack interior depth and the roof has no fine-scale weathering. Provisional scores S 70, D 65, C 70, M 45, L 60, I 60. The weakest axis rises from 40 to **45/100**.
+
+![Original and revised finishes in the courtyard by day and night](../verification/school-finishes.jpg)
+
+Each camera switched the same mesh between original, revised, revised and original finishes. Three settling frames and six recorded frames per block on pinned Godot NG 26443087b with Linux software OpenGL at 900 × 720. Camera positions relative to (136,0,17) were (2,7,-21) and (-7,2,-9), aimed at offsets (0,4,-3) and (-4,3,-3). Left column shows the original.
+
+| Camera | Original ms/frame | Revised ms/frame | Draws for either |
+| --- | ---: | ---: | ---: |
+| Day wide | 65.23 | 64.75 | 3159 |
+| Day near | 60.69 | 60.87 | 1094 |
+| Night wide | 61.64 | 62.91 | 2585 |
+| Night near | 61.33 | 62.69 | 639 |
+
+Rejected triplanar texture detail after all four views took longer. A second trial using the model's own UVs for normal and roughness sampling cost about 7% in close views. The retained scalar settings leave the number of texture samples unchanged. Night frame times in this small sample still rose about 2%. No hardware or Windows performance conclusion.
+
+The school_finishes test checks the delivered surface names, material separation and selected optical properties. Street addresses, localized world signs and the six-stop bus route passed.

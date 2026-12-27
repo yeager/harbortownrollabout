@@ -14280,6 +14280,7 @@ func _add_building_occluders() -> int:
 
 func _build_city_blocks() -> void:
 	var school := preload("res://environment/school.glb").instantiate() as Node3D
+	preload("res://environment/school_finishes.gd").apply(school)
 	add_child(school)
 	school.position = Vector3(136,-.12,17)
 	building_bounds.append(AABB(Vector3(125,-1,13.2),Vector3(22,10,7.6)))

@@ -1,0 +1,38 @@
+extends RefCounted
+
+# Match authored materials by name so a reordered export keeps its finishes.
+# Each profile sets roughness and metallic response.
+const PROFILES := {
+	"Apricot plaster": [.91, 0.],
+	"Window reveal plaster": [.88, 0.],
+	"Limestone": [.72, 0.],
+	"Plinth mortar": [.96, 0.],
+	"Plinth limestone": [.82, 0.],
+	"Plinth warm limestone": [.80, 0.],
+	"Plinth pale limestone": [.78, 0.],
+	"Oxblood joinery": [.46, 0.],
+	"Blue window glass": [.17, 0.],
+	"Verdigris copper": [.69, .12],
+	"Shadow reveal": [.92, 0.],
+	"Brick header": [.83, 0.],
+	"Iron hardware": [.43, .76],
+	"Satin entrance bronze": [.34, .82],
+	"Raised oxblood panels": [.42, 0.],
+	"Copper seam": [.56, .24],
+	"Opal lamp glass": [.31, 0.],
+	"Weathered zinc rainwater goods": [.58, .54],
+}
+
+static func apply(school: Node3D) -> void:
+	var facade := school.find_child("Sjöstadsskolan", true, false) as MeshInstance3D
+	for index in facade.mesh.get_surface_count():
+		var source := facade.mesh.surface_get_material(index) as StandardMaterial3D
+		if not source or not PROFILES.has(source.resource_name):
+			continue
+		var profile: Array = PROFILES[source.resource_name]
+		var finish := source.duplicate() as StandardMaterial3D
+		finish.roughness = profile[0]
+		finish.metallic = profile[1]
+		if source.resource_name.begins_with("Plinth"):
+			finish.albedo_color *= Color(.75, .76, .78)
+		facade.set_surface_override_material(index, finish)

@@ -23,18 +23,18 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 ### Buildings and people by weakest axis
 
-[Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Recent revisions cover the [museum and road mill](model-reviews/mill-and-hangar.md) and fire station.
+[Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Recent revisions cover the [museum and road mill](model-reviews/mill-and-hangar.md) and the fire station and school.
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md) | 70 | 50 | 70 | 40 | 55 | 60 | **40/100** |
 | [Clinic](model-reviews/clinic-whole-building-20261227.md) | 65 | 55 | 60 | 40 | 50 | 70 | **40/100** |
-| [School](model-reviews/school-whole-building-20261227.md) | 70 | 65 | 70 | 40 | 60 | 60 | **40/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md) | 70 | 65 | 75 | 45 | 70 | 80 | **45/100** |
 | [Library](model-reviews/library-whole-building-20261227.md) | 65 | 55 | 70 | 50 | 60 | 45 | **45/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md) | 65 | 55 | 65 | 45 | 60 | 70 | **45/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md) | 60 | 50 | 60 | 45 | 50 | 70 | **45/100** |
+| [School](model-reviews/school-whole-building-20261227.md#school-surface-revision) | 70 | 65 | 70 | 45 | 60 | 60 | **45/100** |
 | [Villa12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** |
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
