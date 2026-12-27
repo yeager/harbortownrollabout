@@ -1,0 +1,20 @@
+# Sickla Udde shadow comparison
+
+Starting from eaa524b2, collect the perimeter, plinth and roof meshes for the 18 procedural buildings before generating windows and balconies. Draw their combined silhouette only in shadow passes. Leave the custom entrance and its building unchanged. The main view retains detailed meshes. Small trim and balcony shadows can disappear. The GLB grows by 307,516 bytes. A repeated build matched byte for byte.
+
+## Guarded orbit
+
+Pinned NG 26443087b on AMD Linux, Radeon integrated graphics, Compatibility GL, 960 × 600, 2× MSAA, vsync off, private Weston GL kiosk and Xwayland. The isolated district scene used fresh XDG paths per series. Both modes shared the same imported asset in one process per series. A hides the caster and restores original shadows. B enables the shadow-only mesh and disables the 18 detailed casters. Two full warm-up passes preceded each series. Each pass sets the camera to look at the district centre from offset (−97, 225, 129) rotated around up by frame × 0.001 radians. Discard frames −30 through −1 and time frames 0 through 479 between post-draw callbacks. The animated canal remains active.
+
+The affinity launcher confined the game to CPUs 6–7 and 22–23. Both series passed 30-second preflight and 25-second live PID checks at the unchanged 0.25-core threshold. Measurement lasted 11.10 and 10.79 seconds within the respective live gates. All passes retained 480 focused frames, camera hash 2167685290 and 71 A or 50 B endpoint draws.
+
+| Sequence | Mean FPS by pass | p95 milliseconds by pass |
+| --- | --- | --- |
+| A B B A | 183.16, 189.31, 202.27, 188.02 | 7.71, 8.96, 7.29, 7.70 |
+| B A A B | 197.86, 192.96, 191.86, 198.83 | 7.15, 7.22, 7.33, 7.11 |
+
+Across 1,920 frames per mode, total frames divided by elapsed time rose from 188.92 to 196.95 FPS (+4.25%). Median frame time fell from 4.706 to 4.423 ms and p95 from 7.569 to 7.288 ms. Pooled p99 worsened from 8.499 to 9.331 ms. Monitor long frames before extending this approach elsewhere. A shorter 120-frame pilot without the viewer's MSAA setting had mixed pair results. Failed host gates were excluded. Local raw series under ~/.cache/ht-udde are drive.WzJ8 and drive.bSAB. Percentiles use linear interpolation of raw times, correcting the pilot logger's fixed index.
+
+## Visual checks
+
+With canal animation frozen, nine of ten 960 × 600 viewpoints matched pixel for pixel, including both entrance angles. In the overview 51 pixels changed by more than ten channel levels, maximum difference 32. The northern balcony view rose from 154,348 to 158,636 reported primitives because the combined caster has a larger bounding box. The overview fell from 554,980 to 291,986. The live menu test checks all 18 shadow flags, the detailed building, the shared caster, both camera presets and return via keyboard and mouse. Results concern this district viewer only. Driving, Windows and macOS performance remain unmeasured.

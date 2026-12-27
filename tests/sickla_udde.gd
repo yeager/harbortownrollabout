@@ -46,7 +46,19 @@ func run() -> void:
 		var layer = game.get_node("DistrictView")
 		var model = layer.get_child(0).get_child(0).get_child(0)
 		assert(model.get_world_3d() != game.get_world_3d())
-		assert(model.get_node("District").find_children("Block *", "MeshInstance3D", true, false).size() == 19)
+		var blocks = model.get_node("District").find_children("Block *", "MeshInstance3D", true, false)
+		assert(blocks.size() == 20)
+		var simplified := 0
+		for block: MeshInstance3D in blocks:
+			match block.name:
+				"Block silhouettes":
+					assert(block.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+				"Block 43024387":
+					assert(block.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+				_:
+					assert(block.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+					simplified += 1
+		assert(simplified == 18)
 		assert(model.camera.position.y > 200)
 		var event := InputEventKey.new()
 		event.keycode = KEY_2

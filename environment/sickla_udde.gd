@@ -14,6 +14,13 @@ const MAX_PITCH := deg_to_rad(87.0)
 var distance := 0.0
 
 func _ready() -> void:
+	# Keep the custom entrance and its building on the full shadow path.
+	var silhouettes := $District.find_child("Block silhouettes", true, false) as MeshInstance3D
+	if silhouettes:
+		silhouettes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		for block: MeshInstance3D in $District.find_children("Block *", "MeshInstance3D", true, false):
+			if block != silhouettes and block.name != "Block 43024387":
+				block.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_skyline()
 	_build_overlay()
 	show_overview()

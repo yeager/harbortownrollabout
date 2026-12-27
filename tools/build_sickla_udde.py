@@ -15,6 +15,7 @@ DATA = json.loads((HERE / "sickla_udde.geo.txt").read_text())
 rng = random.Random(28)
 scene = trimesh.Scene()
 chunks = []
+shells = []
 cube = trimesh.creation.box()
 crown = trimesh.creation.icosphere(subdivisions=1)
 stone, zinc, glass, ivory = "696661", "384653", "456079", "f7efe0"
@@ -154,6 +155,8 @@ def block(b):
                 front(sign*(2.5+i*1.18), .055, .42, .022, .025, .84, zinc)
         front(0, .04, 16, 21.6, .28, .15, zinc)
     floors = b["levels"] or round(height/3.65)
+    if not custom:
+        shells.extend(chunks)
     for ring in [shape.exterior, *shape.interiors]:
         for a, end in zip(ring.coords, list(ring.coords)[1:]):
             length = np.linalg.norm(np.subtract(a, end))
@@ -271,6 +274,8 @@ def landscape():
         add(reed, colour, (x, z, -1.32), (1.5, 1.5, wetlands.uniform(.69, 1.22)))
     flush("Vassparken")
     blocks = [block(b) for b in DATA["buildings"]]
+    chunks.extend(shells)
+    flush("Block silhouettes")
     clear = land.buffer(-2).difference(union_all(blocks).buffer(3.5)).difference(
         union_all([p for parts in paved.values() for p in parts]).buffer(2.6))
     trees = []

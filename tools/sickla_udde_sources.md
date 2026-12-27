@@ -28,7 +28,7 @@ The `neighbours` array contains 36 background silhouettes on this land with foot
 
 ## Rebuilding and reviewing
 
-Run `python3 tools/build_sickla_udde.py` from the project root with Bob 1.3.1 on PATH, NumPy 2.4.6, Shapely 2.2.0, trimesh 5.2.6 and mapbox-earcut 2.1.0. Bob builds the rounded entrance canopy. The generator batches the district into 25 meshes with vertex colours. A second build produced a byte-identical GLB. Import with the pinned editor before running `godot-4.8 --script res://tests/sickla_udde.gd` with isolated XDG directories.
+Run `python3 tools/build_sickla_udde.py` from the project root with Bob 1.3.1 on PATH, NumPy 2.4.6, Shapely 2.2.0, trimesh 5.2.6 and mapbox-earcut 2.1.0. Bob builds the rounded entrance canopy. The generator batches the district into 26 meshes with vertex colours, including one shared shadow caster. A second build produced a byte-identical GLB. Import with the pinned editor before running `godot-4.8 --script res://tests/sickla_udde.gd` with isolated XDG directories.
 
 The main menu opens the district in a separate 3D world. 1 or Home frames the district, 2 frames the entrance, left drag orbits, right drag looks around and the wheel zooms. WASD or arrows move, Q/E change elevation and Shift increases speed. Escape or × returns to the menu.
 
