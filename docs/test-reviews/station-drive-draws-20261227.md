@@ -27,3 +27,11 @@ All 11 groups restored exactly in both completed runs. The whole frame used 22,1
 | Parked fire engine | 2 | 2 | 1792 | 0 | 0 |
 
 Counts are net changes when removing each group. They are neither independent timing measurements nor an FPS estimate. The parked bus and rally coupe retain 1,521 draws without shadow primitives at midnight. Inspect repeated opaque parts on those two vehicles before choosing a candidate. Preserve windows, moving parts and independent culling. The [earlier whole-model study](parked-additional-held-20261212.md) showed mixed timings and image differences.
+
+## Parked trim trial
+
+After 360 driving steps, hide the HUD and freeze the simulation. Compare the driving camera and five additional views in daylight and at night. In each view render original, grouped and restored geometry. The temporary probe used parked_vehicle_batch.build in local space separately for 48 bumper intake pieces, 24 rear panel ribs, 20 floor mat ribs and 20 defroster vanes on the parked rally coupe.
+
+The driving view fell from 21,997 to 21,781 draws by day and 15,151 to 15,043 at night with identical pixels and primitive counts. Across the ten other captures eight changed by 4–69 pixels, with a maximum channel difference of 53. One daylight view added 5,848 primitives. All twelve restored frames matched their originals exactly. Reject this combination before moving-camera timing. No FPS gain established.
+
+The bus inspection found only nine matching anti-slip ribs in the largest identical mesh, material and parent group. Leave animated door parts independent. Revisit only with evidence of a larger safe group or a way to retain individual visibility.
