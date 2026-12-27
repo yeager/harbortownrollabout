@@ -1,5 +1,6 @@
 extends RefCounted
 ## Optional fitted GLBs stay in the local player's profile, outside exported builds.
+const Gait := preload("res://characters/walking_gait.gd")
 var meshes := {}
 
 func _load_mesh(who: String) -> Mesh:
@@ -140,15 +141,17 @@ func _joint(slot: int, origin: Vector3, turn: Basis) -> void:
 func pose(actor: Node3D) -> void:
 	if not is_instance_valid(rig) or not actor.visible:
 		return
-	var gait = actor.get_meta("gait") if actor.has_meta("gait") else null
-	var torso: Node3D = actor.get_node("Jacket")
-	var hips: Node3D = actor.get_node("TrouserSeat")
+	var gait: Gait = actor.get_meta("gait") if actor.has_meta("gait") else null
+	var torso: Node3D = gait.jacket if gait else actor.get_node("Jacket")
+	var hips: Node3D = gait.pelvis if gait else actor.get_node("TrouserSeat")
 	_joint(0, hips.position, torso.basis.orthonormalized())
 	for i in 2:
 		var base := 1 + i * 5
-		var leg: Node3D = actor.get_meta("legs")[i]
-		var arm: Node3D = actor.get_meta("arms")[i]
-		var hip := leg.basis.orthonormalized()
+		var leg: Node3D = gait.legs[i] if gait else actor.get_meta("legs")[i]
+		var arm: Node3D = gait.arms[i] if gait else actor.get_meta("arms")[i]
+		var shoe: Node3D = gait.shoes[i] if gait else leg.get_child(1)
+		var thigh := leg.basis
+		var hip := thigh.orthonormalized()
 		var shin := hip
 		var sleeve := arm.basis.orthonormalized()
 		var lower := sleeve
@@ -156,8 +159,8 @@ func pose(actor: Node3D) -> void:
 			shin *= Basis(gait.knees[i].get_bone_pose_rotation(1))
 			lower *= Basis(gait.elbows[i].get_bone_pose_rotation(1))
 		_joint(base, leg.position, hip)
-		var knee := leg.position - hip.y * .37
+		var knee := leg.position - hip.y * Gait.THIGH
 		_joint(base + 1, knee, shin)
-		_joint(base + 2, knee - shin.y * .325, (leg.basis * leg.get_child(1).basis).orthonormalized())
+		_joint(base + 2, knee - shin.y * Gait.SHIN, (thigh * shoe.basis).orthonormalized())
 		_joint(base + 3, arm.position, sleeve * arm_down[i])
 		_joint(base + 4, arm.position - sleeve.y * arm_length[i], lower * arm_down[i])

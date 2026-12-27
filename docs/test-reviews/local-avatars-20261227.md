@@ -23,3 +23,11 @@ On Linux with Godot NG 26443087b, start on foot in a fresh profile with both fit
 The local portrait test passed with both bodies, neither portrait installed, and both heads with only Axel's fitted body. It checks reuse, inactive visibility and processing, fallback clothing and knee motion.
 
 Linux software OpenGL produced byte-identical PNGs for six repeat walking views and two seated views at 900 × 760. Draw counts matched for these views. The startup menu captures differed before switching profiles. The same controls and portraits were visible in both.
+
+## Walking joint references
+
+Reuse the gait's torso, pelvis, limb and shoe references once the gait exists. Before the first step, resolve the same nodes directly. The fitted skeleton now uses the same thigh and shin lengths as the walking solver.
+
+Compared with 9b1648c6 on the same actor in one Linux headless process, all bones matched exactly over 120 steps each for Axel, Alma and Axel again (0.042 m per step at 60 Hz). For each selection, alternate the order of eight pairs of 3,000 pose calls. The new path was faster in 24 of 24 pairs. Median time per call fell from 5.09 to 4.69 microseconds. The small CPU saving applies to fitted players on foot. It does not establish a frame rate change.
+
+The local portrait, gait and ferry avatar change tests passed with fitted profiles. All six walking and two seated software OpenGL images matched byte for byte at 900 × 760.
