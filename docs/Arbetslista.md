@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reject [opaque district composition](test-reviews/sickla-menu-overdraw.md#opaque-composition-trial-at-574c5de3). Both guarded Linux replay orders were slower with blending disabled.
 - [x] Set standing avatar heights to 1.75 m and 1.65 m from soles to crown, excluding hair and headwear. Preserve fitted seating scales. Checked both figures in-game on AMD Linux NG 26443087b. Passed player_gait (1 mm tolerance), kick_scooter, character_shopper_pose, ferry_walk_avatar_change, ferry_walk_full_route and ferry_walk_resume. The ferry measures the full visible profile including headwear.
 - [x] Reuse scenery grids when validating parked vehicles. [Placement checks](test-reviews/fleet-turnover-two-lease-audit-20261227.md#indexed-scenery-during-fleet-placement) matched 11,985 full scans and reduced median placement time in a Linux headless run.
 - [x] Clear the recovery convoy route by moving five western vehicles out of its path. Both loaded deliveries and reward reload passed. [Parking and recovery checks](test-reviews/fleet-turnover-two-lease-audit-20261227.md#western-parking-and-recovery-clearance).

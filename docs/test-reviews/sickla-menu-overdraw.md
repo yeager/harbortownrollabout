@@ -28,3 +28,16 @@ For 1,920 frames per mode, total frames divided by total frame time rose from 79
 ## Regression coverage
 
 Run tests/sickla_udde.gd graphically. Check menu visibility, keyboard focus and the previous 3D setting after both Escape and clicking close. Exercise the overview, entrance, walking and cart presets on both visits. Run tests/sickla_cart.gd and tests/sickla_walk.gd separately for movement.
+
+## Opaque composition trial at 574c5de3
+
+Tested whether the opaque district viewport could avoid blending into the root canvas. Kept the covered menu hidden in both modes. Reused the full-game cart replay above with A as the normal SubViewportContainer and B as a canvas_item ShaderMaterial with blend_disabled and unshaded. No game assets changed. Discarded drive.JTuY after the live guard reached 0.4799 unrelated cores.
+
+Both accepted series passed the 30-second preflight and 40-second live guard on AMD Linux. All passes retained focus and the same pose hash, with 58 endpoint draws. All eight timed endpoint PNGs matched byte for byte.
+
+| Order | FPS by pass | Local directory |
+| --- | --- | --- |
+| B A A B | 91.38, 92.66, 91.31, 90.82 | drive.ym4n |
+| A B B A | 97.91, 94.95, 100.08, 98.85 | drive.ulee |
+
+Across 1,920 frames per mode, A reached 95.07 FPS and B reached 94.17 FPS. The p99 frame time rose from 15.469 to 15.580 ms. Retain normal composition. These are Linux district replay measurements only.
