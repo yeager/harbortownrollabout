@@ -74,7 +74,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Heavy recovery truck | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 55](model-reviews/south-fleet.md) |
 | Racing sports car | 80 | 75 | 70 | 60 | 75 | 70 | **60/100** | 40 | [Road ID 56](model-reviews/south-fleet.md) |
 | Luxury saloon | 65 | 65 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 57](model-reviews/south-fleet.md) |
-| Bucket truck | 60 | 45 | 65 | 40 | 50 | 65 | **40/100** | 60 | [Road ID 58](model-reviews/south-fleet.md) |
+| Bucket truck | 60 | 60 | 65 | 55 | 50 | 65 | **50/100** | 50 | [Road ID 58](model-reviews/south-fleet.md) |
 | Hooklift truck | 65 | 60 | 70 | 50 | 60 | 55 | **50/100** | 50 | [Road ID 59](model-reviews/south-fleet.md) |
 | Three-axle hooklift truck | 70 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 63](model-reviews/south-fleet.md) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
@@ -189,7 +189,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 56 | Heavy recovery truck | Road ID 55 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 57 | Racing sports car | Road ID 56 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 58 | Luxury saloon | Road ID 57 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 59 | Bucket truck | Road ID 58 | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
+| 59 | Bucket truck | Road ID 58 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | [Historical bucket-truck score](#kranbil-med-arbetskorg) |
 | 60 | Hooklift truck | Road ID 59 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 61 | Police motorcycle | Road ID 60 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 62 | Emergency doctor SUV | Road ID 61 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical doctor-SUV score](#akutläkarbil-volva-ht-9) |

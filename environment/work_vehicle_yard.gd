@@ -1351,21 +1351,56 @@ func build_lift_truck(parent: Node3D) -> void:
 	_detail_lift_truck_cab(parent)
 	var body_deck:=_box(parent, "Lift deck", Vector3(2.28,.15,5.75), Vector3(0,1.14,1.04), STEEL)
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
+	var enamel: StandardMaterial3D = city._material(service_yellow, .42)
+	var hardware: StandardMaterial3D = city._material(STEEL, .38)
+	hardware.metallic = .72
+	var lockers := _pivot(parent, "Utility lockers", Vector3.ZERO)
 	for side in [-1,1]:
 		for z in [-.16,1.32,2.80]:
-			var locker := _box(parent, "Lift equipment locker", Vector3(.43,.64,1.36), Vector3(side*.87,1.51,z), FRAME)
+			var locker := _box(lockers, "Lift equipment locker", Vector3(.43,.64,1.36), Vector3(side*.87,1.51,z), FRAME)
 			_round_lift_panel(locker, .028)
-			var door := _box(parent, "Recessed locker door", Vector3(.035,.604,1.316), Vector3(side*1.086,1.51,z), service_yellow)
+			var door := _box(lockers, "Recessed locker door", Vector3(.035,.604,1.316), Vector3(side*1.086,1.51,z), service_yellow)
 			_round_lift_panel(door, .015)
-			_box(parent, "Locker flush latch", Vector3(.020,.065,.16), Vector3(side*1.103,1.60,z), FRAME)
-			_box(parent, "Locker latch handle", Vector3(.022,.023,.102), Vector3(side*1.113,1.60,z), STEEL)
+			_box(lockers, "Locker flush latch", Vector3(.020,.065,.16), Vector3(side*1.103,1.60,z), FRAME)
+			_box(lockers, "Locker latch handle", Vector3(.022,.023,.102), Vector3(side*1.113,1.60,z), STEEL)
+			for offset in [-.44, .44]:
+				_cylinder(lockers, "Locker lower hinge", .022, .155, Vector3(side*1.107,1.235,z+offset), STEEL, Vector3.BACK)
+			_box(lockers, "Rain gutter", Vector3(.075,.035,1.35), Vector3(side*1.101,1.814,z), STEEL)
+			_box(lockers, "Reflective band", Vector3(.009,.044,1.27), Vector3(side*1.104,1.32,z), WHITE)
+			for offset in [-.55, .55]:
+				_box(lockers, "Reflective end tab", Vector3(.008,.044,.16), Vector3(side*1.109,1.32,z+offset), RED)
+			if z == 1.32:
+				for row in 4:
+					_box(lockers, "Vent louvre", Vector3(.019,.019,.36),
+							Vector3(side*1.106,1.46+row*.046,z-.34), FRAME).rotation.z = side*.37
+	var panels: Array[MeshInstance3D] = []
+	panels.assign(lockers.find_children("*", "MeshInstance3D", false, false))
+	for part in panels:
+		if part.material_override == box_finishes[service_yellow]:
+			part.material_override = enamel
+		elif part.material_override == box_finishes[STEEL] or part.material_override == cylinder_finishes[STEEL]:
+			part.material_override = hardware
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(lockers, panels, "Locker panels and hardware", 2, true)
+	# Project the finish in the assembled locker frame, continuous across door seams.
+	preload("res://art/surfaces/model_finish.gd").apply(enamel, "paint")
+	preload("res://art/surfaces/model_finish.gd").apply(hardware, "brushed")
 	_outriggers(parent, -1.36, 1.94, true)
 	_outriggers(parent, 3.53, 1.94, true)
 	var turret := _pivot(parent, "Lift turret", Vector3(0,1.34,-1.34))
 	_cylinder(turret, "Slew bearing", .49,.24,Vector3.ZERO,FRAME)
 	_box(turret, "Lift pedestal", Vector3(.64,.61,.66), Vector3(0,.35,0), service_yellow)
 	var boom := _pivot(turret, "Lift boom", Vector3(0,.67,0))
-	_beam(boom, "Outer boom", Vector3.ZERO, Vector3(0,0,3.54), .39,.34,service_yellow)
+	var outer := _beam(boom, "Outer boom", Vector3.ZERO, Vector3(0,0,3.54), .39,.34,service_yellow)
+	outer.material_override = enamel
+	_round_lift_panel(outer, .03)
+	# Rigid feed lines stop at the telescoping collar, clear of the sliding section.
+	for side in [-1, 1]:
+		_cylinder(boom, "Hinge retainer", .071, .024, Vector3(side*.24,0,0), FRAME, Vector3.RIGHT)
+		_cylinder(boom, "Hydraulic line", .022, 3.08, Vector3(side*.218, .04, 1.83), FRAME, Vector3.BACK)
+		for z in [.31, 1.83, 3.35]:
+			_box(boom, "Line saddle", Vector3(.063,.093,.074), Vector3(side*.211,.04,z), STEEL)
+	var collar := _box(boom, "Extension collar", Vector3(.435,.378,.14), Vector3(0,0,3.48), FRAME)
+	_round_lift_panel(collar, .025)
 	_cylinder(boom, "Boom hinge pin", .115,.47,Vector3.ZERO,STEEL,Vector3.RIGHT)
 	_build_lift_hydraulics(turret, boom, service_yellow)
 	var extension := _pivot(boom, "Lift extension", Vector3(0,0,2.60))
@@ -1374,6 +1409,8 @@ func build_lift_truck(parent: Node3D) -> void:
 	_box(basket, "Basket mounting yoke", Vector3(.57,.34,.21), Vector3(0,-.17,.09), FRAME)
 	_box(basket, "Non-slip basket floor", Vector3(1.09,.095,.85), Vector3(0,-.32,.56), STEEL)
 	for x in [-.50,.50]:
+		_beam(basket, "Basket diagonal brace %s" % x, Vector3(x,-.245,.19), Vector3(x,.18,.93), .032,.032,STEEL)
+		_beam(basket, "Yoke wing %s" % x, Vector3(x*.48,-.10,.09), Vector3(x,-.313,.55), .052,.052,FRAME)
 		for z in [.18,.94]:
 			_beam(basket, "Basket rail post", Vector3(x,-.29,z), Vector3(x,.66,z), .045,.045,STEEL)
 		for y in [.18,.66]:

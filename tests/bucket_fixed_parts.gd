@@ -12,6 +12,11 @@ func verify() -> void:
 		var count:=0
 		for surface in group.mesh.get_meta('native_group_lods'):count+=surface['lods'].size()
 		assert(count>0)
+	var lockers := model.get_node("Utility lockers/Locker panels and hardware") as MeshInstance3D
+	assert(lockers.get_meta("fixed_source_meshes") == 68 and lockers.mesh.get_surface_count() == 5)
+	var paint := model.get_node("Lift turret/Lift boom/Outer boom").material_override as StandardMaterial3D
+	assert(paint.detail_enabled and paint.detail_normal and paint.roughness_texture)
+	assert(model.find_children("Basket diagonal brace*", "MeshInstance3D", true, false).size() == 2)
 	var protected_meshes:=0
 	for part:MeshInstance3D in model.find_children('*','MeshInstance3D',true,false):
 		var moving:=false;var cursor:Node=part

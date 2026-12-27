@@ -17,3 +17,11 @@ The three sheets show [54–56](../verification/south-fleet-0.jpg), [57–59](..
 ## Dumper indicators
 
 The front pair now mounts above the two white LED strips on the moving nose. The rear pair sits inboard of the red stop lenses on the chassis and stays down when the body tips. The pinned Linux playable test checked both choices of direction and all four mounts at 45 degrees of articulation and 69 degrees of tip. Nine points per lens intersect the imported mounting mesh. This measures mechanical contact. Brightness at night remains unverified.
+
+## Bucket truck revision
+
+Road ID 58 rises provisionally from 40 to 50. The [utility truck side view](<https://commons.wikimedia.org/wiki/File%3AAT%26T_Repair_Bucket_Truck_%2814148521837%29.jpg>) and [equipment display](<https://commons.wikimedia.org/wiki/File%3APepco%E2%80%99s_hybrid_diesel-electric_bucket_truck_WAS_2010_8914.JPG>) informed the separate service doors, visible hinges and reflective markings. The [paired inspection](../verification/lift-comparison.jpg) shows the original on the left. The [revised street views](../verification/lift-lockers.jpg) show the painted boom, retained feed lines, collar and basket bracing. The upright cab outline and simple hose ends still limit likeness.
+
+The pinned Linux fixed-parts test checked 68 stationary meshes grouped into five surfaces and 138 separate moving or optical meshes. The three jobs, basket levelling, traffic restart, front clearance at 23 positions per side and two checkpoint recoveries passed.
+
+An isolated 900 × 720 Compatibility run on llvmpipe used the same three camera transforms, 12 warm-up frames and 30 measured frames per view. Draw counts fell from 310 to 306, 156 to 151 and 184 to 181. Median frame intervals changed from 16.670 to 16.694 ms, 16.615 to 16.624 ms and 16.670 to 16.640 ms. No measurable FPS gain at this cadence.
