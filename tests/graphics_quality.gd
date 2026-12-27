@@ -45,6 +45,8 @@ func run() -> void:
 	assert(root.use_occlusion_culling == desktop_compatibility_default)
 	if desktop_compatibility_default:
 		assert(game.find_children("Building occluder*", "OccluderInstance3D", true, false).size() == 30)
+		var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
+		assert(clinics.size() == (0 if "--no-clinic-occluders" in OS.get_cmdline_user_args() else 7))
 	if quality.renderer == "gl_compatibility":
 		assert(not game.streetlamp_shadows)
 		for lamp: SpotLight3D in game.shadow_streetlamps:

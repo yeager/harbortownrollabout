@@ -14219,7 +14219,7 @@ func _add_building_occluders() -> int:
 		occluder.position = bounds.get_center()
 		mesh.add_child(occluder)
 		count += 1
-	if "--clinic-occluders" in OS.get_cmdline_user_args():
+	if "--no-clinic-occluders" not in OS.get_cmdline_user_args():
 		# The front vestibule reaches local Z 3.47. Stay behind it and inside the bevels.
 		for clinic: MeshInstance3D in find_children("Clinic facade", "MeshInstance3D", true, false):
 			var shape := BoxOccluder3D.new()
@@ -14233,7 +14233,7 @@ func _add_building_occluders() -> int:
 			count += 1
 	if "--stockholm-occluders" in OS.get_cmdline_user_args():
 		count += _add_stockholm_occluders()
-	elif "--clinic-occluders" in OS.get_cmdline_user_args():
+	elif "--no-clinic-occluders" not in OS.get_cmdline_user_args():
 		_refresh_core_guard()
 	return count
 

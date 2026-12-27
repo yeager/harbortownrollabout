@@ -40,6 +40,8 @@ func run() -> void:
 		floor_mesh.mesh.size = Vector2(40,40)
 		game.add_child(floor_mesh)
 		floor_mesh.global_position = game.ambulance.global_position
+		if is_instance_valid(game.solid_core_camera_guard):
+			game.solid_core_camera_guard.requested_enabled = false
 		root.use_occlusion_culling = false
 	var chase: Transform3D = game.camera.global_transform
 	for phase in [0.0, .18, .82, .5]:

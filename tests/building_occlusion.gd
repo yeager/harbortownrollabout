@@ -19,7 +19,7 @@ func verify() -> void:
 	assert(game.station_sign_cores.size() == signs)
 	assert(instances.size() == 30 + signs)
 	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
-	var clinic_count := 7 if "--clinic-occluders" in OS.get_cmdline_user_args() else 0
+	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
 	assert(clinics.size() == clinic_count and count == instances.size() + clinics.size())
 	for item: OccluderInstance3D in clinics:
 		var facade := item.get_parent() as MeshInstance3D

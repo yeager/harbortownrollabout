@@ -29,7 +29,7 @@ An immutable-geometry UV bake could be investigated for **visual quality** with 
 
 ## Recessed clinic occlusion experiment
 
-Following the rejected facade grouping, keep the original geometry and test occlusion behind the seven clinics. Run with building occlusion enabled and `-- --clinic-occluders`. The experiment stays off by default. Run `godot-4.8 --headless --script res://tests/building_occlusion.gd` with and without the same option in fresh profiles.
+At ac5bf141 the experiment used `-- --clinic-occluders` and was disabled by default. The follow-up below supersedes that option. Run `godot-4.8 --headless --script res://tests/building_occlusion.gd` with and without `-- --no-clinic-occluders` in fresh profiles.
 
 The imported wall is concave. A full box would cross the recessed entrance. The candidate stops at local Z 3.29, 18 cm behind the vestibule back at 3.47. The headless check requires each shell to be visible and opaque. It checks every triangle against a box inflated by 5 cm and verifies a single ray exit. All seven passed. The shared camera guard bypasses viewport occlusion near or inside a blocker.
 
@@ -45,3 +45,24 @@ A moving camera followed X = −507 + 1.3 × frame, Y = 5.98, Z = 2, looking alo
 Isolating the western repeats at X −490 and −448 changed six and fourteen daytime frames respectively. This rules out a simple jitter-phase mismatch. Investigate the distant feature around pixel (540, 60) in the first frame before considering default use. No gameplay FPS or hardware claim.
 
 Graphics settings passed with the option enabled. The separate ambulance shadow isolation tool reported an image mismatch at phase 0.18, offset (3, 2, 7), with the clinic experiment disabled. The same failure occurred when the experiment was registered and the camera guard was explicitly disabled for isolation. Both runs reported 1,029 versus 1,002 draws. No ambulance shadow settings or test tolerances changed.
+
+## West avenue glazing and clinic coverage
+
+The moving-route discrepancy traced to the patrol car at approximately (−414, 0, 11). Hiding the car removed the difference. Exempting its meshes from occlusion did not. The glass surfaces in Roof and cabin shared one instance depth and render priority, so changing the visible draw list could change their alpha order. A fixed priority trial removed the discrepancy. The production import instead gives rear glass a separate bounding box so depth ordering can follow the camera from either side.
+
+Compared the previously imported car to the new scene in Godot NG 26443087b. All three surface arrays and formats matched for both visible and shadow geometry. Index counts remain 1410, 96 and 144. The GLB is unchanged. The importer keeps the existing surface finishes. Reviewed front and rear views. The patrol display distance test restored 931 parts and preserved collision bounds.
+
+Repeated the earlier 36-frame blocks using the actual new import. All 24 daytime and 24 nighttime PNGs matched byte for byte between both control passes and both enabled passes. Checked automatic viewport bypass inside each clinic. With building occlusion active, all seven clinic boxes now participate by default. Use `-- --no-clinic-occluders` for the old coverage. The geometry test verifies 37 cores by default and 30 with this switch.
+
+### Separate timing run
+
+Same 960 × 600 Linux software renderer and camera path, 130 m range. No screenshot readbacks. Held simulation, 18 initial warmup frames per lighting condition, followed by ABBA BAAB, 12 settling frames and 24 measured frames per block. A and B both used the fixed glazing. Each value below is mean milliseconds per frame in one block.
+
+| Light | Clinics | Block means (ms) | Median (ms) | Draws per 24 frames |
+| --- | --- | --- | ---: | ---: |
+| Day | Off | 94.63, 75.37, 76.14, 79.51 | 77.82 | 142171 |
+| Day | On | 69.99, 71.52, 81.55, 71.75 | 71.63 | 124387 |
+| Night | Off | 96.89, 72.71, 73.49, 73.34 | 73.41 | 115065 |
+| Night | On | 65.49, 64.65, 65.36, 66.57 | 65.42 | 97281 |
+
+The first controls were slower than later repeats. Excluding them preserves the direction of both median changes. Daytime blocks overlap. The camera guard was refreshed before timing each draw. These measurements cover the camera sweep on llvmpipe only. Live driving, physical GPU and Windows performance remain unverified.
