@@ -47,3 +47,39 @@ The single street tree at `(22, 0, -8)` is omitted from the clinic's right-hand 
 [Baseline day](../verification/clinic-front-tree-baseline-day-20261227.png), [updated day](../verification/clinic-front-tree-updated-day-20261227.png), [updated night](../verification/clinic-front-tree-updated-night-20261227.png), and [east approach](../verification/clinic-front-tree-east-day-20261227.png) are actual-city 1280 × 800 captures on pinned AMD Godot NG `26443087b`. A paused same-process A/B/A/B toggle of only `StreetTree_57` produced identical repeated counts: near day -8 draws/-113,760 primitives, near night -4/-56,880, east near day/night -8/-113,760; at the far pose only -1 draw/-2 primitives because the tree was culled. These are fixed-view draw-owner observations, not guarded frame-time or Windows FPS evidence.
 
 The active candidate passed pinned `tests/clinic_canopy.gd`, `tests/building_occlusion.gd`, `tests/world_name_signs.gd` across seven locales, and `tests/street_addresses.gd` with fresh XDG paths. A city probe confirmed the remaining nearby tree names/locations were unchanged and the former trunk center at `(22,-8)` is walk-clear. The clinic's flat materials, opaque glazing, repeat instances and 99/100 target remain open.
+
+## Clinic glazing revision
+
+[Ashton Community Health Centre](https://www.ericwright.co.uk/work/ashton-community-health-centre-ashton-makerfield) and its [dusk photograph](https://www.ericwright.co.uk/app/uploads/2022/07/7Y9A4160ba.jpg) informed the contrast between dark glazing and small groups of warm rooms. The game retains its own pale facade. Room lighting and shade heights vary deterministically by world position. Shading provides an impression of depth without adding transparent layers, interiors or light nodes. Glazing remains opaque. The scene does not have physically traced reflections.
+
+Seven clinics use four independently culled elevations each. The 45 blue surfaces per model include the automatic door sensor lens. Only the 44 room panes are grouped. The sensor and four clear entrance panels stay separate. Across the city 308 pane nodes become 28 MultiMesh instances. The original frames, lobby, canopy and building occluders stay in place.
+
+The clinic_windows test checked the inventory headlessly. A graphical run also matched all 44 local transforms, parents, bounds and triangle counts against the imported model. The dummy renderer does not supply usable instance readback. The canopy, building occlusion and localized world name tests passed.
+
+### Isolated comparison
+
+Godot NG 26443087b on Linux with software OpenGL at 900 × 720. Placed all seven clinic meshes at their city positions with a directional light and ambient environment. Reinstated original panes for the control. After one full warm-up per variant and lighting condition, alternated original and revised in ABBA BAAB order. Each pass settled for four frames. The camera moved for 14 frames from offset (−19,3.8,20) to (−6,3.8,16.36) relative to (−310,0,−24), looking at offset (0,4,4).
+
+| Light | Original FPS | Revised FPS | Draw calls per 14-frame pass |
+| --- | ---: | ---: | ---: |
+| Day | 41.71 | 43.73 | 28504 → 24612 |
+| Night | 40.49 | 46.48 | 28504 → 24612 |
+
+FPS equals 56 frames divided by the combined elapsed time per variant. These isolated results exclude streets and traffic. They cannot establish normal gameplay or Windows performance.
+
+![Isolated clinic comparison](../verification/clinic-isolated.jpg)
+
+### Paused city comparison
+
+An initial control duplicated the door sensor and a later attempt stalled under memory pressure. Both were discarded. The completed run restored only the 44 room panes per building and switched groups in ABBA order. Three settling frames then six measured per block. The core camera was at offset (10,6,17) and the western camera at (−13,6,−14) from the clinic at (−310,0,−24). Both aimed at local height 4.5 m.
+
+| View | Original ms/frame | Revised ms/frame | Draws before and after |
+| --- | ---: | ---: | ---: |
+| Core day | 91.98 | 85.76 | 5387 → 5324 |
+| West day | 80.70 | 78.77 | 7897 → 7735 |
+| Core night | 88.62 | 88.17 | 2616 → 2553 |
+| West night | 77.84 | 78.62 | 7268 → 7164 |
+
+![Main and western clinics in daylight and at night, original left and revised right](../verification/clinic-windows.jpg)
+
+Provisional core axes S 65, D 55, C 65, M 45, L 50, I 70. The weakest axis rises from 40 to **45/100**. The shades and selective room lighting give the floors more depth. The walls still read flat, and the window reflections lack surrounding trees and buildings. A small slowdown in the western night view remains.

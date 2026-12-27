@@ -196,6 +196,7 @@ var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
 var library_glazing: ShaderMaterial
 var bakery_display := preload("res://scripts/bakery_display.gd").new()
+var clinic_windows := preload("res://scripts/clinic_windows.gd").new()
 var bus_plate_finish: StandardMaterial3D
 var bus_plate_lamp_finish: StandardMaterial3D
 var refuse_plate_lamp_finish: StandardMaterial3D
@@ -7409,6 +7410,8 @@ func _build_west_district() -> Array[Transform3D]:
 						_build_west_library_approach()
 				elif home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					_finish_bakery_awning(home)
+				elif home.scene_file_path == BUILDING_SCENES["Vårdcentralen"]:
+					clinic_windows.install(home)
 				var bounds: AABB = home.global_transform * _model_bounds(home,home)
 				var walking_wall := bounds.expand(Vector3(center.x,-1,center.z))
 				building_bounds.append(walking_wall)
@@ -14506,6 +14509,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		_build_library_frontage(model)
 		_build_library_approach()
 	elif sign_text == "Vårdcentralen":
+		clinic_windows.install(model)
 		_fit_clinic_canopy_metalwork(model)
 		_build_clinic_canopy_lights(model)
 		var floor := model.find_child("Vestibule floor", true, false) as MeshInstance3D
@@ -17194,6 +17198,7 @@ func _update_daylight(delta: float) -> void:
 	if library_glazing:
 		library_glazing.set_shader_parameter("night", night)
 	bakery_display.set_night(night)
+	clinic_windows.glass.set_shader_parameter("night", night)
 	warehouse.update_vehicle_lights(night)
 	mobile_crane.update_carrier_lights(night)
 	paving.update_work_lights(night)

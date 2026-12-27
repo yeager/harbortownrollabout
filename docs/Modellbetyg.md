@@ -23,11 +23,11 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 ### Buildings and people by weakest axis
 
-[Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Recent revisions cover the [museum and road mill](model-reviews/mill-and-hangar.md) as well as the fire station, school and bakery.
+[Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Recent revisions cover the [museum and road mill](model-reviews/mill-and-hangar.md) as well as the fire station, school, bakery and clinic.
 
 | Subject and source review | S | D | C | M | L | I | Quality |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Clinic](model-reviews/clinic-whole-building-20261227.md) | 65 | 55 | 60 | 40 | 50 | 70 | **40/100** |
+| [Clinic](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision) | 65 | 55 | 65 | 45 | 50 | 70 | **45/100** |
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) | 70 | 50 | 70 | 45 | 55 | 60 | **45/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md) | 70 | 65 | 75 | 45 | 70 | 80 | **45/100** |
