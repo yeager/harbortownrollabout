@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SITE := Vector3(-111.6,0,-24)
+const APRON_WIDTH := 12.8
 const POST_X := 2.34
 const FLOOR := -.02
 const DOOR := 3.06
@@ -30,7 +31,7 @@ func build(city) -> void:
 	east = hall.find_child("East roller",true,false)
 	crown = hall.find_child("Crown roller",true,false)
 	var half_lot: float = 24.0-city.ROAD_HALF-2.8
-	city._make_driving_surface("Wash apron",Vector3(12.8,.12,half_lot*2),
+	city._make_driving_surface("Wash apron",Vector3(APRON_WIDTH,.12,half_lot*2),
 		SITE+Vector3.DOWN*.08,Color.WHITE).material_override = city.road_finish
 	city.canopy_camera_bounds.append(AABB(SITE+Vector3(-4.2,5.42,-7.03),Vector3(8.4,1.61,14.06)))
 	# Both entrances share one signal surface and a single chevron batch.

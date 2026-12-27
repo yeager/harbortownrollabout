@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Clear the [wash driveway and separate the fuel station arrow from the speed sign](test-reviews/platform-crossing-parking-20261227.md#wash-entrance). The same review records the rejected tram crossing cache.
 - [x] Reuse [wheel rotation parameters on the tram street](test-reviews/traffic-wheel-roll-20261226.md#tram-street-cars-2026-12-27). Four matched views and 6,720 transform checks passed.
 - [x] Let western drivers [retrace a blocked manoeuvre](test-reviews/fleet-apron-route-20261227.md#blocked-bay-retreat) when their starting space is free. Checked both directions, pedestrians and saved retreat recovery.
 - [x] Compare [four guarded Station drives](test-reviews/station-sign-occlusion-20261227.md#moving-route-timing-follow-up-at-df8f3545) and add a paired draw comparison tool. The sign timing result reversed between orders, so keep the option off.

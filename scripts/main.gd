@@ -18586,7 +18586,7 @@ func _build_road_signs() -> void:
 	var aluminium := _material(Color("#a4adaf"), .65)
 	aluminium.metallic = .42
 	for direction in [-1,1]:
-		var x := -165.0 if direction == 1 else STATION_DROP.x + 16.0
+		var x := -165.0 if direction == 1 else STATION_DROP.x + 22.5
 		var z := 9.05 * float(direction)
 		var post := _signpost(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, 1.10)
 		_make_box("Station direction board",Vector3(2.75,.72,.08),Vector3(0,2.45,.06),Color.WHITE,false,post)
@@ -18598,7 +18598,7 @@ func _build_road_signs() -> void:
 		for direction in [-1,1]:
 			var x: float = zone[0] + direction * 6
 			if zone[0] == -101 and direction == -1:
-				x += 1.0 # Keep the speed-sign footing clear of the west parking pavement.
+				x = WashHall.SITE.x + WashHall.APRON_WIDTH * .5 + .5 # Keep the footing on the verge.
 			var z := 8.03 * float(direction)
 			_speed_sign(Vector3(x,_surface_height(x,z),z), -direction * PI*.5, zone[1])
 	var post_position := FleetParking.ICE_SIGN
