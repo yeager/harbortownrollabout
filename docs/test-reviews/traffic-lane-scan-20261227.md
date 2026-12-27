@@ -22,3 +22,13 @@ The final candidate reduced median traffic time by 5.2–5.7%. All four mixed ru
 - `emergency_traffic` and `scooter_emergency_yield` verified emergency approach, refuge and release.
 - Separate baseline and candidate drives advanced 490 steps at 1/60 s with seed 74. The ambulance transform and speed plus traffic transforms, speeds and route distances produced the same SHA-256 trace. The first 960 × 600 llvmpipe overhead comparison showed different paint on ordinary traffic cars. Their palette uses its own random generator.
 - Repeating both runs with the benchmark palette offset of zero produced byte-identical PNGs at steps 110, 220, 330 and 490. The game retains its normal randomized paint.
+
+## Street furniture queries
+
+From 7a6023f6 on AMD Linux with Godot NG 26443087b and separate XDG directories, check spatial overlap before reading the live broken flag. Keep the candidate order and check each intersecting support independently.
+
+In tests/strike_candidates.gd on CPUs 0–7 and 16–23, the two indexed passes of 4,000 queries took 7,717 and 7,910 µs before and 6,299 and 6,284 µs after. Mean elapsed time fell 19.5%. All passes returned 11,860 supports. The test compares ordered results with exhaustive queries and changes fixture membership and breakage. tests/traffic_network_contacts.gd passed 480 moving steps, independent braking and broken post checks.
+
+With seed 74 and daytime ambulance acceleration for 300 steps at 60 Hz, the player transform and traffic transforms, distances and speeds matched byte for byte. The final HUD-free 960×600 OpenGL llvmpipe PNG also matched. These measurements establish query savings only. Overall FPS and Windows performance remain unmeasured.
+
+A separate packed vehicle position list was discarded. Alternating the two traffic loops over 1,200 steps gave median times of 1,251 versus 1,241 µs and 1,234 versus 1,234 µs with reversed order. The position list added synchronization work without a consistent benefit.

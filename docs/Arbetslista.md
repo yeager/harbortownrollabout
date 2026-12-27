@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reduce [street furniture query time](test-reviews/traffic-lane-scan-20261227.md#street-furniture-queries) by checking overlap before breakage. Verify moving traffic and the rendered approach.
 - [x] Measure [day and night draw contributions](test-reviews/station-drive-draws-20261227.md) after 360 driving steps. All 22 removal checks restored exactly.
 - [x] Inspect [parked coupe and bus details](test-reviews/station-drive-draws-20261227.md#parked-trim-trial). Reject the coupe grouping after eight changed images. Keep bus doors independent.
 - [x] Share [wheel calculations](test-reviews/driver-grips-20261227.md#sharing-wheel-calculations) across both hands. Continuous steering arm time fell 7.6% and all 12 daylight pairs matched.

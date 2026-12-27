@@ -540,11 +540,8 @@ func _strike_slots(nearby: AABB) -> Array:
 func standing_supports_near(area: AABB) -> Array[AABB]:
 	var supports: Array[AABB] = []
 	for index: int in _strike_slots(area):
-		var fixture: Dictionary = strike_fixtures[index]
-		if fixture.get("broken", false):
-			continue
 		for support: AABB in strike_supports[index]:
-			if area.intersects(support):
+			if area.intersects(support) and not strike_fixtures[index].get("broken", false):
 				supports.append(support)
 	return supports
 
