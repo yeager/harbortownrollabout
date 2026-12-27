@@ -2282,7 +2282,12 @@ func _auger_flight(auger: Node3D, label: String, side: float) -> void:
 
 func build_milling_machine(parent: Node3D) -> void:
 	_box(parent,"Milling machine frame",Vector3(2.19,.43,4.95),Vector3(0,1.00,.24),FRAME)
-	_box(parent,"Engine enclosure",Vector3(2.27,1.18,2.55),Vector3(0,1.72,1.01),WHITE)
+	var formed_housing := preload("res://environment/road_mill_engine_housing.glb").instantiate()
+	formed_housing.name = "Formed engine enclosure"
+	formed_housing.position = Vector3(0,1.72,1.01)
+	parent.add_child(formed_housing)
+	for part in formed_housing.find_children("*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).material_override = city._material(WHITE)
 	_box(parent,"Operator platform",Vector3(1.92,.17,1.42),Vector3(0,1.55,-.77),STEEL)
 	_box(parent,"Sun canopy",Vector3(2.26,.13,1.88),Vector3(0,3.03,-.74),WHITE)
 	# Front-only canopy lights; rear work lights must not join the light horn.

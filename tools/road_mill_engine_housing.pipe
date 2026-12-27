@@ -1,0 +1,3 @@
+# Bob 1.3.1: original formed housing, local X width, Y up, Z longitudinal.
+def section(z,top,w) = [(-1.135,-.59,z),(1.135,-.59,z),(1.135,-.42,z),(1.135,.31,z),(w,top-.085,z),(w*.88,top-.045,z),(0,top,z),(-w*.88,top-.045,z),(-w,top-.085,z),(-1.135,.31,z),(-1.135,-.42,z)]
+Housing = loft([section(-1.275,.40,.96),section(-1.04,.47,.99),section(-.50,.52,1.02),section(.25,.57,1.03),section(.96,.59,1.02),section(1.275,.54,.96)],closed=false) | smooth(angle=45) | rot(90,0,0) | mat("milling enamel",color=(.90,.90,.86),roughness=.52)
