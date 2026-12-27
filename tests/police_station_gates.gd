@@ -9,6 +9,23 @@ func verify() -> void:
 	game._start_game()
 	game.set_process(false)
 	var station := game.get_node("Polisstationen") as Node3D
+	var batches := station.find_children("StationOfficeGlass*", "MultiMeshInstance3D", true, false)
+	var counts: Array[int] = []
+	var profiles := {}
+	for batch: MultiMeshInstance3D in batches:
+		assert(batch.material_override == game.clinic_windows.glass)
+		counts.append(batch.multimesh.instance_count)
+		profiles[batch.multimesh.mesh.get_aabb()] = pane_profile(batch.multimesh.mesh)
+	counts.sort()
+	assert(counts == [9, 9, 10, 14] and profiles.size() == 2)
+	var offices := 0
+	for pane: MeshInstance3D in station.get_node("Polisstation").find_children("* glazing*", "MeshInstance3D", false, false):
+		if pane.name.begins_with("Reception"):
+			assert(pane.layers == 1)
+			continue
+		assert(pane.layers == 0 and profiles[pane.get_aabb()] == pane_profile(pane.mesh))
+		offices += 1
+	assert(offices == 42)
 	if station.find_children("Canopy soffit panel*", "MeshInstance3D", false, false).size() != 7:
 		fail("The police canopy must have seven soffit panels")
 		return
@@ -768,3 +785,11 @@ func drive_frame(game: Node3D) -> void:
 func fail(message: String) -> void:
 	printerr(message)
 	quit(1)
+
+# Verify that matching bounds really do identify the same bevel geometry.
+func pane_profile(mesh: Mesh) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for vertex: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		points.append(vertex.snapped(Vector3.ONE * .00001))
+	points.sort()
+	return points

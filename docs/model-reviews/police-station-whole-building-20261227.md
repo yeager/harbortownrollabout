@@ -38,3 +38,24 @@ The audit above found that a street tree screened the public canopy and pedestri
 The sheet pairs exact-main baseline and integrated actual-city views at the same near/far camera positions in daylight and night. The entrance canopy and pedestrian gate read more clearly at near distance, while the two remaining trees keep the frontage planted. Passing traffic differs between runs. On the pinned Godot NG `26443087b`, `tests/police_station_gates.gd` passed again on the integrated source, including walking access from both sides and patrol/minibus/motorcycle gate flows. A paused same-process A/B/A/B visibility toggle of the removed tree at the fixed near-day camera reported `6166/6158/6166/6158` draw calls and `1,195,226/1,081,466/1,195,226/1,081,466` primitives. This is draw ownership for one pose, not a measured frame-time or Windows FPS improvement.
 
 The provisional six-axis **45/100** whole-building score remains unchanged: flat materials, repetitive elevations and the broad roof still limit the building. Further views, seasons and performance measurements remain open.
+
+## Office glazing, 28 December 2026
+
+The [White Arkitekter Halmstad project](https://whitearkitekter.com/se/projekt/halmstad-polishus/) describes external solar control on the newer police building and red brick on the older one. These informed the comparison of blind variation against masonry. This remains a fictional station. The imported wall already uses the brick shader through a surface override.
+
+The 42 fixed office panes share the clinic glass shader, with edge darkening, variable blinds and some lit offices at night. Four batches keep separate wall bounds. Transparent entrance glazing remains independent. The shader approximates room lighting without modelling interiors. The roof and repeated elevations still limit detail.
+
+The isolated police station gate test checks all four group sizes, the two profiles against the original rounded vertex positions, reception layers and shared material. It also passed the pedestrian, vehicle and patrol cases.
+
+[Before and after from the front and rear by day and night](../verification/police-office-20261228.jpg). The new lighting breaks up the uniform blue grid. The shaded side reads quite dark and the front tree still screens several bays. Materials rise from 45 to 55, bringing the provisional minimum to 55. Check oblique rainy views next.
+
+The first long-distance run ended under memory pressure before the last view. The complete comparison used a paused city, a 35 m far plane, Godot NG 26443087b, Linux llvmpipe Compatibility and 900 × 720 resolution. Each view alternated original, revised, revised, original with three settling and six measured frames per sample.
+
+| View | Draws before → after | Mean ms/frame before → after |
+| --- | ---: | ---: |
+| Front day | 4460 → 4384 | 92.64 → 95.44 |
+| Rear day | 8834 → 8758 | 117.67 → 116.39 |
+| Front night | 2681 → 2611 | 91.43 → 87.64 |
+| Rear night | 4612 → 4569 | 103.97 → 108.19 |
+
+Draw calls fell throughout. Mixed timing under memory pressure does not establish an FPS improvement on the GPU or Windows.

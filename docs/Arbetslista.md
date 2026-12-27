@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Group police office panes by wall and vary lighting](model-reviews/police-station-whole-building-20261227.md#office-glazing).
+- [ ] Verify police side-window brightness at oblique angles in rain.
 - [x] [Match seat and backrest timber at four tram stops](model-reviews/tram-bench-seat-20261219.md#timber-revision) and batch the backrest boards.
 - [x] [Revise the shared arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) and check both sites in daylight.
 - [ ] Compare grain direction and weathering on the waiting seats with the park photographs.

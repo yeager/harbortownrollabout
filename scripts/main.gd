@@ -14491,7 +14491,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 	if sign_text == "Brandstationen":
 		_build_fire_station_bay(model)
 	elif sign_text == "Polisstationen":
-		preload("res://scripts/station_windows.gd").install(model)
+		preload("res://scripts/station_windows.gd").install(model, clinic_windows.glass)
 		_build_police_yard(model)
 		_detail_police_entrance(model)
 		_detail_police_rear_walk(model)
