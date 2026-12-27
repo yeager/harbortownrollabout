@@ -25,3 +25,9 @@ Sources:
 - [NVIDIA DLSS 4.5 model mapping](https://www.nvidia.com/en-us/geforce/forums/geforce-graphics-cards/5/584406/nvidia-dlss-45-faq/).
 - [NVIDIA staff SDK-access statement](https://forums.developer.nvidia.com/t/official-dlss-5-neural-rendering-plugin-access-for-unreal-engine-5-8-2/382731/11).
 - [Official RTX Remix neural-rendering source](https://github.com/NVIDIAGameWorks/dxvk-remix/blob/a437ee8c763e95442150ef28d39077a7bd6b866a/src/dxvk/rtx_render/rtx_dlss_neural_rendering.cpp).
+
+## WanGP worker review
+
+The [WanGP installation guide](https://github.com/deepbeepmeep/WanGP/blob/main/docs/DLSS5.md) describes separate media workflows. Neural Rendering uses a Windows 11 worker with GeForce RTX hardware, including when Python runs under WSL. Native Linux support in the guide concerns experimental 2× video frame generation on compatible NVIDIA Vulkan systems. The recorded-video workflow estimates depth and motion. It does not provide an integration into the pinned Godot NG viewport or demonstrate a reduction in live game frame time.
+
+The guide identifies a modified, unsigned NVIDIA-derived runtime at a community mirror. No worker or runtime was installed or redistributed. Local PCI enumeration reported only Granite Ridge Radeon graphics. The [public NVIDIA SDK](https://github.com/NVIDIA/DLSS) and [developer documentation](https://developer.nvidia.com/rtx/dlss) remain the starting points for evaluating authorized integrations. Keep the hardware acceptance and neural rendering tasks open.
