@@ -20691,7 +20691,7 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		road_grader_job.advance(keys if available else Vector2.ZERO, delta)
 		driving_hints.text = road_grader_job.hint()
 		return
-	if hockey_rink.driving:
+	if hockey_rink.driving or harvest_landmark.driving:
 		var available := _forklift_controls_available() and _keyboard_pedals_available()
 		if available:
 			var gas := _gamepad_trigger(JOY_AXIS_TRIGGER_RIGHT)
@@ -20700,12 +20700,12 @@ func _walk(delta: float, rail_bodies: Array[AABB] = []) -> void:
 			if mouse_brake or brake_pedal_held: brake = 1.0
 			if gas > 0.0: keys.y = -gas
 			if brake > 0.0: keys.y = brake if gas <= 0.0 else 0.0
-		hockey_rink.advance(keys if available else Vector2.ZERO, delta)
-		driving_hints.text = hockey_rink.hint()
-		return
-	if harvest_landmark.driving:
-		harvest_landmark.advance(keys if _forklift_controls_available() else Vector2.ZERO,delta)
-		driving_hints.text = harvest_landmark.hint()
+		var machine = hockey_rink if hockey_rink.driving else harvest_landmark
+		machine.advance(keys if available else Vector2.ZERO, delta)
+		var work_hint: String = machine.hint()
+		driving_hints.text = work_hint
+		if not evening_parade.playing() and mission_label.text != work_hint:
+			mission_label.text = work_hint
 		return
 	if mobile_crane.working:
 		if _forklift_controls_available():
