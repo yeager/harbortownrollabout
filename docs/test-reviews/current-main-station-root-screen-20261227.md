@@ -1,0 +1,9 @@
+# Current-main Station root draw screen, AMD Linux (2026-12-27)
+
+Exact authoritative game main `88f20b268c53fd1c133c1206ccba8f113ffd6d9c` was archived into an isolated scratch project. A scratch-only pinned Godot NG diagnostic removed one scene root at a time at frame 90 of the existing 180-frame dry-night Station route and counted visible/shadow draws and primitives. Only roots whose baseline counts restored exactly were accepted. This is a fixed-view structural screen; root removal can expose other geometry, and the deltas are not additive.
+
+The accepted draw deltas were 951 for the player emergency vehicle (460 shadow), 734 each for two fuel dispensers (365 shadow each), 494 for the parked ice-cream van (zero shadow), 228 for Bageriet, 216 for a scooter neighbour, 207 for Stadsbiblioteket and 185 for a cyclist. Police-station and fire-station rows failed exact restoration and were excluded. The host CPU PSI `some avg10` was approximately 0.35 before capture, so no frame-time or FPS result is valid.
+
+The screen did not establish a new safe optimization. Fuel-dispenser instancing, police-station shadow work and parked-van batching have prior rejection or route-limit evidence. The proposed fire-engine spatial partition had **already** been tested: its five-zone batch saved 832–1,055 draws but added 123,054–150,303 primitives and changed 1,180–28,505 endpoint pixels. It failed graphical parity and was rejected before timed A/B/B/A; see [fire-engine spatial-batch review](fire-engine-spatial-batch-amd-20261220.md). A new source change needs distinct attributable cost and graphical parity before guarded comparable timing. No active product source or pinned engine was changed by this screen.
+
+Scratch evidence: `/home/yeager/.cache/ht-root-screen-88f-20261227/RESULT.md`, with the diagnostic script and run artifacts below that directory.
