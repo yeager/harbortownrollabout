@@ -126,9 +126,18 @@ func dress(actor: Node3D, alma: bool) -> void:
 			if not alma and not collar_fill:
 				# Follow the stock neck pivot without changing the gait's rest transform.
 				collar_fill = MeshInstance3D.new()
-				collar_fill.mesh = part.mesh
-				collar_fill.material_override = part.material_override
-				collar_fill.scale = Vector3(.74, 1.35, .67)
+				var neck := CylinderMesh.new()
+				neck.top_radius = .054
+				neck.bottom_radius = .073
+				neck.height = .19
+				neck.radial_segments = 24
+				neck.rings = 1
+				collar_fill.mesh = neck
+				collar_fill.scale = Vector3(1, 1, 1.03)
+				collar_fill.position = Vector3(0, -.006, .004)
+				var skin := part.material_override.duplicate() as StandardMaterial3D
+				skin.albedo_color = Color("d6a585")
+				collar_fill.material_override = skin
 				part.add_child(collar_fill)
 	for node: Node3D in parts:
 		var pieces := node.find_children("*","MeshInstance3D",true,false)

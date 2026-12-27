@@ -41,3 +41,10 @@ The first yellow sweater test exposed trouser bleed. Tightening cyan selection a
 Godot NG 26443087b on Linux software OpenGL, 900 × 760. Tested both boutique colours and all three bench colours for both players. Viewed yellow from the side and rear. Resetting returned byte-identical front images. Each front colour kept the same total draws as its default (Alma 1037, Axel 1064). The neck insert added two front draws compared with 1062 before the fix. Dye adds a filtered mask sample and retains one cached mask per dyed body. No FPS gain is claimed.
 
 The local portrait test passed with stock models, fitted bodies without masks and fitted bodies with masks. Player gait and shopping centre checks also passed.
+
+## Walking neckline
+
+The [Velasca Atzara crew neck](https://eu.velasca.com/products/atzara-gc) provided a visual reference for where fabric meets skin. No reference pixels or private models are distributed. Removing the insert revealed a hole at the back. Rounded capsule trials covered it but bulged under the jaw. A smooth tapered insert on the original pivot now covers the angular patches across the nape and sides. Its skin material is independent of the stock figure. A thin line under the jaw and a small patch of the original outfit skin remain visible at extreme close range.
+
+Godot NG 26443087b on Linux with llvmpipe, 900 × 760, 32 degree field of view, camera radius 0.68 m. Matched rear, right, front and left captures reported 177, 86, 346 and 280 draws both before and after. This checks draw counts only.
+The local portrait checks passed with and without private models, including profile changes. The player gait test passed.
