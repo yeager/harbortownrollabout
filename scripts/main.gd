@@ -21313,6 +21313,7 @@ func _pedestrian_traffic_clearance(pose: Transform3D, reach: float, half_width: 
 	return clearance
 
 const TRAFFIC_CLOSE_GAP := 3.0
+const TURN_STOP_MARGIN := .002
 
 func _sweeper_gap(pose: Transform3D, reach: float, half_width: float) -> float:
 	var machine := street_sweeper.vehicle
@@ -23170,16 +23171,22 @@ func _traffic_turn_safe_travel(item: Dictionary, travel: float, parked_bounds: A
 	var steps := maxi(1, ceili(travel / .15))
 	for step in range(1, steps + 1):
 		var high := travel * step / steps
-		if _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, vehicles):
+		# Only reuse an identical distance. Long steps can round differently.
+		var clear := _traffic_turn_sample_clear(item, next_position, direction, parked_bounds, supports, before, vehicles) \
+			if high == travel else _traffic_turn_pose_clear_query(item, high, parked_bounds, supports, length, before, vehicles)
+		if clear:
 			low = high
 			continue
 		for iteration in 8:
+			# No possible clear sample below this bound survives the stop margin.
+			if high <= TURN_STOP_MARGIN:
+				return 0.0
 			var middle := (low + high) * .5
 			if _traffic_turn_pose_clear_query(item, middle, parked_bounds, supports, length, before, vehicles):
 				low = middle
 			else:
 				high = middle
-		return maxf(0.0, low - .002)
+		return maxf(0.0, low - TURN_STOP_MARGIN)
 	return travel
 
 func _traffic_turn_pose_clear(item: Dictionary, travel: float, parked_bounds: Array[AABB], supports: Array[AABB] = []) -> bool:
@@ -23248,18 +23255,32 @@ func _traffic_turn_pose_clear_query(item: Dictionary, travel: float, parked_boun
 	var distance := fposmod(float(item.distance) + travel, length)
 	var position := route.sample_baked(distance)
 	var direction := position.direction_to(route.sample_baked(fposmod(distance + .12, length)))
+	return _traffic_turn_sample_clear(item, position, direction, parked_bounds, supports, before, road_vehicles)
+
+func _traffic_turn_sample_clear(item: Dictionary, position: Vector3, direction: Vector3,
+		parked_bounds: Array[AABB], supports: Array[AABB], before: Transform3D, road_vehicles: Array[Dictionary]) -> bool:
 	var orientation := Basis(Vector3.UP, atan2(-direction.x, -direction.z))
 	position += orientation.x * float(item.get("yield_offset", 0.0))
 	if vehicle_index == DUMPER and ambulance.visible:
 		position.y = _surface_height(position.x, position.z)
 	var pose := Transform3D(orientation, position)
 	var half := Vector2(item.width, item.length)
+	var actor: Node3D = item.actor
+	var radius := half.x + half.y
 	for other: Dictionary in road_vehicles:
-		if other.actor == item.actor:
+		var neighbour: Node3D = other.actor
+		if neighbour == actor:
 			continue
 		var other_half := Vector2(other.width, other.length)
-		var depth := _traffic_footprint_depth(pose, half, other.actor.transform, other_half)
-		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other.actor.transform, other_half)):
+		# Match the footprint test's conservative bound without reading the full
+		# transform or entering the narrow phase for distant traffic.
+		var offset := position - neighbour.position
+		var bound := radius + other_half.x + other_half.y
+		if absf(offset.x) > bound or absf(offset.z) > bound:
+			continue
+		var other_pose := neighbour.transform
+		var depth := _traffic_footprint_depth(pose, half, other_pose, other_half)
+		if depth > .0001 and depth > maxf(.0001, _traffic_footprint_depth(before, half, other_pose, other_half)):
 			return false
 	if ambulance.visible and _traffic_turn_hits_player(before, pose, half):
 		return false

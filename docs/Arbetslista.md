@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reuse identical turn samples and skip distant vehicle transforms. [Paired turn checks](test-reviews/traffic-turn-shared-list-20261226.md#short-turn-checks-on-27-december) matched 9,600 live decisions and 7,200 reference cases.
 - [x] Fit stroller and rollator grips in local coordinates and verify palm angles through the pavement turn. [CPU and visual checks](model-reviews/character-anatomy-20261222.md#local-walking-aid-grips-2026-12-27).
 - [x] Release repeated low-speed bumper contacts in junctions. Vehicle 44 completed the continuous delivery route with seed 2 and all three receipts. [Regression and visual checks](test-reviews/junction-rebound-20261227.md).
 - [x] Give Lotten an unstriped white hull, cabin and roof. Keep both passengers clear of the first-person view and retain vertical camera control at side windows. [Exterior and passenger checks](model-reviews/lotten-white-20261227.md).

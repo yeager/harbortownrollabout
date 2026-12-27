@@ -42,7 +42,7 @@ func run() -> void:
 						game.ambulance.transform=blocker.transform
 						game.player_half_size=Vector2(.95,2.4)
 						game.traffic_data.assign([item,other] if kind==0 else [item])
-						for travel in [0.0,.15,.6,1.35]:
+						for travel in [0.0,.0006,.001999,.002,.002001,.004,.15,.150001,.6,1.35]:
 							var expected: float=reference._traffic_turn_safe_travel(item,travel,parked,supports)
 							var actual: float=game._traffic_turn_safe_travel(item,travel,parked,supports)
 							assert(actual==expected,"Turn-search reuse changed allowed travel")
