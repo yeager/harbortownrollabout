@@ -26,11 +26,15 @@ func build(parent: Node3D, yard: Node3D, batch_fixed := true) -> Dictionary:
 	var hood_src := hood_scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	cover.mesh = hood_src.mesh
 	hood_scene.free()
+	var guard_scene := preload("res://environment/road_grader_tandem_guard.glb").instantiate()
+	var guard_mesh := (guard_scene.find_child("Guard", true, false) as MeshInstance3D).mesh
+	guard_scene.free()
 	for side in [-1,1]:
 		yard._box(parent,"Service panel %s" % side,Vector3(.025,.54,1.36),Vector3(side*.935,1.75,2.24),PAINT.lightened(.12))
 		for row in 5:
 			yard._box(parent,"Cooling slot %s %s" % [side,row],Vector3(.03,.036,.47),Vector3(side*.95,1.54+row*.095,2.72),DARK)
-		yard._box(parent,"Rear mudguard %s" % side,Vector3(.21,.17,2.22),Vector3(side*1.09,1.20,2.25),PAINT)
+		var guard: MeshInstance3D = yard._box(parent,"Rear mudguard %s" % side,Vector3(.32,.44,2.60),Vector3(side*1.13,1.22,2.22),PAINT)
+		guard.mesh = guard_mesh
 		yard._box(parent,"Rear lamp %s" % side,Vector3(.23,.13,.06),Vector3(side*.73,1.17,3.44),Color("#bc3934"))
 	yard._cylinder(parent,"Exhaust stack",.075,.83,Vector3(.56,2.54,1.22),DARK)
 	yard._cylinder(parent,"Exhaust cap",.105,.045,Vector3(.56,2.97,1.22),STEEL)
