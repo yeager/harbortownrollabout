@@ -23,7 +23,7 @@ extends SceneTree
 ## Add --construction-site for the avenue along the construction yard.
 ## Pass Godot --fixed-fps 60 before --script to compare the same simulated duration.
 ## The reported frame times always use the wall clock.
-## Pass options after --. Use --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
+## Pass options after --. Use --west-clinic, --bakery, --depot, --warehouse, --shopping-center or --construction-site to select a route.
 ## Add --private-warehouse-materials with --warehouse to reconstruct the old separate-material control.
 ## Add --experimental-shopping-materials to enable the mall candidate; it is disabled by default.
 ## Add --private-shopping-materials with --shopping-center to compare separate factory finishes.
@@ -723,6 +723,9 @@ func run() -> void:
 		route_name = "Police yard approach"
 		midpoint = -95.0
 	var lane_z := 2.35
+	if "--west-clinic" in options:
+		route_name = "West clinic approach"
+		midpoint = -475.0
 	if depot:
 		route_name = "Motor pool drive"
 		midpoint = -34.5

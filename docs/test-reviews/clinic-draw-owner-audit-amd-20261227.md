@@ -66,3 +66,25 @@ Same 960 × 600 Linux software renderer and camera path, 130 m range. No screens
 | Night | On | 65.49, 64.65, 65.36, 66.57 | 65.42 | 97281 |
 
 The first controls were slower than later repeats. Excluding them preserves the direction of both median changes. Daytime blocks overlap. The camera guard was refreshed before timing each draw. These measurements cover the camera sweep on llvmpipe only. Live driving, physical GPU and Windows performance remain unverified.
+
+## West clinic live drive
+
+Run the following on the pinned engine in four fresh XDG profiles, using Xvfb and llvmpipe with ten workers. Copy the same warm Mesa cache into each profile. Append `--no-clinic-occluders` on runs one and four only.
+
+```sh
+godot-4.8 --rendering-method gl_compatibility --windowed --resolution 640x400 \
+  --script res://tools/station_frame_times.gd -- --west-clinic --view-130 \
+  --no-adaptive-graphics --daylight --no-radio --drive --frames=150 \
+  --csv="$XDG_DATA_HOME/run.csv" --min-drive-progress=20
+```
+
+The benchmark resizes to 960 × 600. It advances the ambulance and traffic in fixed 1/60 s steps with the chase camera active. Each timed drive covers 20.37 m eastward after warmup. Times below are wall milliseconds, with nearest-rank p95.
+
+| Clinic coverage | Mean | Median | p95 | Max | Total draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Off | 152.43 | 149.45 | 181.91 | 336.73 | 1086399 |
+| On | 113.44 | 105.77 | 250.08 | 453.51 | 847076 |
+| On | 109.21 | 101.59 | 233.96 | 402.59 | 847071 |
+| Off | 110.98 | 109.13 | 120.67 | 265.15 | 1086321 |
+
+All 150 recorded positions matched across runs and every traffic trajectory checksum was 2178687816. Coverage saved 22% of draws. The second control nearly matched the enabled mean times and both enabled p95 values exceeded both controls. Control game update medians also drifted from 7.67 to 5.57 ms. This leaves the live FPS benefit uncertain. Investigate long frames before expanding coverage. Hardware GPU and Windows performance remain untested.
