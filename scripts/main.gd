@@ -107,6 +107,7 @@ const VEHICLE_NAMES_ALL := VehicleLabels.ROAD_NAMES
 const FLEET_AMBULANCE := 0
 const FLEET_POLICE_CAR := 1
 const FLEET_FIRE_ENGINE := 2
+const WESTERN_SPARE_BAYS := [Vector2(-304, -65), Vector2(-268, -65)]
 # Fixed-footprint road cars may use a validated vacant bay; purpose reservations
 # remain separate from this geometric capability.
 const FLEET_RIGID_ROAD_CARS := [SCHOOL_CAR, TAXI, SPORT_SEDAN, CLASSIC_ESTATE,
@@ -6585,7 +6586,7 @@ func _build_site_addresses() -> void:
 		var center: Vector2 = lot[0]
 		var street_z := -48.0 if center.y < 0.0 else 35.0
 		var edge := center.y + signf(street_z - center.y) * 8.0
-		var half_width: float = 3.5 + (lot[1].size() - 1) * 3.0
+		var half_width: float = 3.5 + (lot[1].size() - 1) * _lot_pitch(lot) * .5
 		address_signs.register(Vector3(center.x - half_width + 1.0,1.36,edge), Vector2(center.x,street_z), true, true)
 	for x in [-18, 0, 18]:
 		var plot: Vector3 = ConstructionSite.SITE + Vector3(x+2.5,1.36,8.2)
@@ -17818,13 +17819,19 @@ func _fit_driver_sleeve(sleeve: MeshInstance3D, start: Vector3, end: Vector3) ->
 
 # The north row reaches the avenue through the shared yard driveway.
 const NORTH_PARKED_CARS := [VOVLO_434, FAMILY_ESTATE, SCHOOL_CAR, SPORT_SEDAN, MINI_CABRIO]
+# Keep ordinary cars west of the bus recovery path. The first stall stays empty.
+const WESTERN_ROW := [-1, CLASSIC_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, 75, GOLF_CART]
+const WESTERN_PITCH := 4.0
 const DISTRICT_PARKING := [
 	[NorthParking.CENTER, NORTH_PARKED_CARS],
-	[Vector2(-286,-65), [-1, 7, 8, 9, 75, GOLF_CART, -1]],
+	[Vector2(-294,-65), WESTERN_ROW, WESTERN_PITCH],
 	[Vector2(-427,-65), [12, 13, 19]],
 	[Vector2(-465,-65), [11, 17, 18]],
 	[Vector2(-474,-76), [66, 67, 68, 69, 70, 71, 72, 73, 74]],
 ]
+
+func _lot_pitch(lot: Array) -> float:
+	return lot[2] if lot.size() > 2 else 6.0
 
 func _depot_bay(i: int) -> Vector2:
 	if i == DUMPER: return DUMPER_BAY
@@ -17846,7 +17853,7 @@ func _depot_bay(i: int) -> Vector2:
 		var slot: int = lot[1].find(i)
 		if slot >= 0:
 			var center: Vector2 = lot[0]
-			return center + Vector2((slot - (lot[1].size() - 1) * .5) * 6.0, 0)
+			return center + Vector2((slot - (lot[1].size() - 1) * .5) * _lot_pitch(lot), 0)
 	if i == 2: return Vector2(FIRE_RETURN_BAY.x,FIRE_RETURN_BAY.z)
 	if i == WHEEL_LOADER: return Vector2(-102,48.5)
 	if i == ROAD_MILL: return WorkVehicleYard.MILL_BAY
@@ -18282,9 +18289,9 @@ func _fleet_restore_candidates(entry: Dictionary) -> Array[Dictionary]:
 	# Surveyed level spare locations for the western estate row. Every
 	# candidate is revalidated against live occupants before assignment.
 	if entry.id == CLASSIC_ESTATE:
-		for x in [-304.0, -268.0]:
+		for bay in WESTERN_SPARE_BAYS:
 			var spare: Dictionary = home.duplicate(true)
-			spare.pose.origin = Vector3(x, _surface_height(x, -65.0), -65.0)
+			spare.pose.origin = Vector3(bay.x, _surface_height(bay.x, bay.y), bay.y)
 			candidates.append(spare)
 	return candidates
 
@@ -18524,7 +18531,7 @@ func _build_road_signs() -> void:
 	for index in DISTRICT_PARKING.size():
 		var center: Vector2 = DISTRICT_PARKING[index][0]
 		var side := signf(center.y)
-		var sign_offset: float = 5.1 + (DISTRICT_PARKING[index][1].size() - 1) * 3.0
+		var sign_offset: float = 5.1 + (DISTRICT_PARKING[index][1].size() - 1) * _lot_pitch(DISTRICT_PARKING[index]) * .5
 		var at := Vector3(center.x + sign_offset,0,center.y-side*4)
 		if HeavyRecovery.SITE.grow(1.5).has_point(Vector2(at.x,at.z)):
 			at.x = center.x - sign_offset
@@ -18577,6 +18584,11 @@ func _add_recycling_labels(bin: Node3D, stream: WasteStream) -> void:
 			_make_box("Bottle shoulder",Vector3(.115,.038,.012),Vector3(0,.065,.012),ink,false,face)
 			_make_box("Bottle neck",Vector3(.066,.10,.012),Vector3(0,.118,.012),ink,false,face)
 			_make_box("Bottle lip",Vector3(.09,.021,.012),Vector3(0,.172,.012),ink,false,face)
+
+func _mark_road_car_bay(paint: Array[Transform3D], center: Vector3, half_width := 2.35) -> void:
+	for side in [-1, 1]:
+		paint.append(Transform3D(Basis.from_scale(Vector3(.10, .025, 7.8)),
+			center + Vector3(side * half_width, .014, 0)))
 
 func _build_depot() -> void:
 	var parking_paint: Array[Transform3D] = []
@@ -18708,7 +18720,7 @@ func _build_depot() -> void:
 		var street_z := 35.0 if center.y > 0 else -48.0
 		var inner_edge := street_z + signf(center.y - street_z) * 4.8
 		var outer_edge := center.y + signf(center.y - street_z) * 6.0
-		var width: float = 7.0 + (lot[1].size() - 1) * 6.0
+		var width: float = 7.0 + (lot[1].size() - 1) * _lot_pitch(lot)
 		_make_driving_surface("Neighbourhood parking", Vector3(width,.10,absf(outer_edge-inner_edge)),
 			Vector3(center.x,-.15,(outer_edge+inner_edge)*.5),Color("#565c5a"))
 	_make_driving_surface("Motor pool", Vector3(30,.1,11), Vector3(-34.5,-.18,15), Color("#565c5a"))
@@ -18856,8 +18868,7 @@ func _build_depot() -> void:
 			for side in [-1, 1]:
 				parking_paint.append(NorthParking.stripe(body.position + Vector3(side * 2.35, 0, 0)))
 		elif i not in [DUMPER, ROAD_MILL, ROAD_MARKER, VACUUM_TRUCK, SNOW_BLOWER, TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, MULTUM, GULLWING, CHEVRAY_G20, SYBERTRAK, POLICE_MOTORCYCLE, DOCTOR_CAR] and not FleetParking.BAYS.has(String(VEHICLE_SCENES_ALL[i]).get_file().get_basename()):
-			for side in [-1,1]:
-				parking_paint.append(Transform3D(Basis.from_scale(Vector3(.10,.025,7.8)), body.position + Vector3(side*2.35,.014,0)))
+			_mark_road_car_bay(parking_paint, body.position, 1.85 if i in WESTERN_ROW else 2.35)
 		if i == GULLWING:
 			var left := model.find_child("LeftGullwingHinge", true, false) as Node3D
 			var right := model.find_child("RightGullwingHinge", true, false) as Node3D
@@ -18881,6 +18892,9 @@ func _build_depot() -> void:
 			var index: int = batch_indices[batch]
 			_prepare_parked_geometry_lod(index, trace_vehicles)
 			await _startup_step(50.0 + float(batch + 1) / (batch_indices.size() + 1), "Preparing vehicles and traffic…")
+	for bay in WESTERN_SPARE_BAYS:
+		_mark_road_car_bay(parking_paint, Vector3(bay.x, _surface_height(bay.x, bay.y), bay.y),
+			1.85 if bay == WESTERN_SPARE_BAYS[0] else 2.35)
 	_batch_world_boxes("Depot parking paint", parking_paint, marking_finish)
 	_make_walker("Player on foot",0,0,1,Color("#648faa"),Color("#30414d"))
 	walker = walker_data.pop_back().actor
