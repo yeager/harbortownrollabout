@@ -13,13 +13,31 @@ The six selectable-vehicle scores farther down this file are historical reviews 
 
 ### Provisional reference-backed vehicle ratings
 
-These are conservative **visual review estimates**, not measured geometric similarity or certified scores. Each axis is judged on a 0–100 scale: silhouette/proportions (S), modeled detail (D), color (C), material response (M), likeness to the cited vehicle class reference (L), and in-game integration (I). The provisional overall score is the **lowest** axis. This strict rule keeps a well-tested mission from masking weak material or anatomy. The user’s 99/100 target requires every axis to reach at least 99 with current evidence. A five-point change is a broad review band, not meaningful precision.
+These are conservative **visual review estimates**, not measured geometric similarity or certified scores. Each axis is judged on a 0–100 scale: silhouette/proportions (S), modeled detail (D), color (C), material response (M), likeness to the cited vehicle class reference (L), and in-game integration (I). The provisional overall score is the **lowest** axis. This strict rule keeps a well-tested mission from masking weak material or anatomy. The user’s 100/100 target requires every axis to reach 100 with current evidence. A five-point change is a broad review band, not meaningful precision.
 
-| Selectable model | S | D | C | M | L | I | Provisional overall | Gap to 99 | Main evidence and missing checks |
+| Selectable model | S | D | C | M | L | I | Provisional overall | Gap to 100 | Main evidence and missing checks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Road milling machine | 70 | 65 | 75 | 55 | 65 | 85 | **55/100** | 44 | [Wirtgen W 100 Fi–W 130 Fi official brochure](https://www.wirtgen-group.com/binary/full/o191933v77_W_brochuredatasheet_W100FiW130Fi_1121_V3_EN.pdf#page=1); [matched side/rear day/night game views and pinned job](model-reviews/road-mill-enclosure-20261227.md). Formed housing improves one box, while flat white surfaces, simplified crawler/conveyor forms and no full material-map review limit the score. Native Windows and measured frame cost are open. |
-| Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 39 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
-| Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 39 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
+| Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
+| Snow blower | 80 | 65 | 75 | 60 | 70 | 85 | **60/100** | 40 | [ZAUGG Rolba 500 official gallery](https://www.zaugg.swiss/products/rolba/500); [matched chute day/night and swivel views](model-reviews/snow-blower-discharge-20261227.md), [intake review](model-reviews/snow-blower-intake-20261226.md). Rounded main forms and working job are verified, but the simplified cabin, auger/service detail and broad enamel finish remain below the photographic reference. Native Windows and measured frame cost are open. |
+| Road grader | 80 | 70 | 75 | 60 | 70 | 85 | **60/100** | 40 | [Volvo G930B official brochure cab images](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/10-motor-graders/07-volvo/v-g930b-960b/productbrochure_g930btog960b_en_22_20025743-c.pdf#page=10); [matched rear/oblique/distant day/night game views](model-reviews/road-grader-rear-cab-20261227.md), [hood](model-reviews/road-grader-engine-hood-20261226.md), [mirrors](model-reviews/road-grader-dual-mirrors-20261226.md). Six-wheel/moldboard silhouette and mission integration are verified; cabin, tire/engine detail and largely uniform finishes still fall short. Native Windows and measured frame cost are open. |
+
+### Buildings and people by weakest axis
+
+[Runtime mesh inventory](ModelRegister.md) covers individual mesh files. The following ratings apply to assembled subjects in their reviewed locations. S covers shape, D detail, C color, M material, L design fidelity to reference and I in-game fit. Overall quality is the minimum. The target is 100 on every axis. These are review snapshots. Only the [museum and road mill](model-reviews/mill-and-hangar.md) were rescored in this pass.
+
+| Subject and source review | S | D | C | M | L | I | Quality |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Fire Station](model-reviews/fire-station-whole-building-20261227.md) | 65 | 50 | 65 | 35 | 60 | 70 | **35/100** |
+| [Bakery](model-reviews/bakery-whole-building-20261227.md) | 70 | 50 | 70 | 40 | 55 | 60 | **40/100** |
+| [Clinic](model-reviews/clinic-whole-building-20261227.md) | 65 | 55 | 60 | 40 | 50 | 70 | **40/100** |
+| [School](model-reviews/school-whole-building-20261227.md) | 70 | 65 | 70 | 40 | 60 | 60 | **40/100** |
+| [Car Wash](model-reviews/car-wash-whole-building-20261227.md) | 70 | 65 | 75 | 45 | 70 | 80 | **45/100** |
+| [Library](model-reviews/library-whole-building-20261227.md) | 65 | 55 | 70 | 50 | 60 | 45 | **45/100** |
+| [Police Station](model-reviews/police-station-whole-building-20261227.md) | 65 | 55 | 65 | 45 | 60 | 70 | **45/100** |
+| [Space Museum](model-reviews/space-museum-whole-building-20261227.md) | 60 | 50 | 60 | 45 | 50 | 70 | **45/100** |
+| [Villa12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** |
+| [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
+| [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
 
 ### Gallery entries in actual menu order
 
@@ -64,7 +82,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 35 | Asphalt paver | Road ID 34 | Not scored | — |
 | 36 | Concrete mixer | Road ID 35 | Not scored | — |
 | 37 | Ladder truck | Road ID 36 | Not scored | — |
-| 38 | Road milling machine | Road ID 37 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 39 | Road marking truck | Road ID 38 | Not scored | — |
 | 40 | Vacuum truck | Road ID 39 | Not scored | — |
 | 41 | Snow blower | Road ID 40 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
@@ -144,7 +162,7 @@ Code-built architecture also needs its own inventory and ratings. Confirmed sour
 
 | Code-built villa | S | D | C | M | L | I | Provisional overall | Review status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [Villa 12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** | Front red-house identity is clear; rear battens and roof courses help, but plain material response and limited rear openings still constrain the whole-building result. Gap to 99: 54. |
+| [Villa 12](model-reviews/villa12-whole-building-20261227.md) | 70 | 55 | 75 | 45 | 65 | 70 | **45/100** | Front red-house identity is clear; rear battens and roof courses help, but plain material response and limited rear openings still constrain the whole-building result. Gap to 100: 54. |
 | Villa 14 | — | — | — | — | — | — | Not scored | Distinct yellow two-storey/hipped-roof variant; whole-building audit pending. |
 | Villa 16 | — | — | — | — | — | — | Not scored | Distinct green mono-pitch variant; whole-building audit pending. |
 | Villa 18 | — | — | — | — | — | — | Not scored | Distinct pale two-storey/gabled variant; whole-building audit pending. |

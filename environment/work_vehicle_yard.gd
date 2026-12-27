@@ -2290,7 +2290,7 @@ func build_milling_machine(parent: Node3D) -> void:
 	formed_housing.position = Vector3(0,1.72,1.01)
 	parent.add_child(formed_housing)
 	for part in formed_housing.find_children("*", "MeshInstance3D", true, false):
-		(part as MeshInstance3D).material_override = city._material(WHITE)
+		(part as MeshInstance3D).material_override = city._material(Color("#c6cdcd"), .46, false, "paint")
 	_box(parent,"Operator platform",Vector3(1.92,.17,1.42),Vector3(0,1.55,-.77),STEEL)
 	var canopy: MeshInstance3D = _box(parent,"Sun canopy",Vector3(2.26,.13,1.88),Vector3(0,3.03,-.74),WHITE)
 	var canopy_scene := preload("res://environment/road_mill_canopy.glb").instantiate()
@@ -2316,8 +2316,14 @@ func build_milling_machine(parent: Node3D) -> void:
 			pod.position = Vector3(side*.89,.3175,z)
 			parent.add_child(pod)
 			_build_milling_track(pod, side)
-		for i in range(6):
-			_box(parent,"Engine vent",Vector3(.024,.043,1.70),Vector3(side*1.143,1.50+i*.10,1.02),FRAME)
+		_box(parent, "Intake surround", Vector3(.026,.55,1.76), Vector3(side*1.14,1.75,1.02), FRAME)
+		var fins := preload("res://environment/road_mill_louvers.glb").instantiate()
+		fins.name = "Cooling fins %s" % side
+		parent.add_child(fins)
+		fins.rotation.y = -side * PI / 2
+		fins.position = Vector3(side*1.172,1.5525,1.02-side*.43)
+		var blades := fins.find_child("Fins", true, false) as MeshInstance3D
+		blades.material_override = city._material(Color("#71818a"), .42, false, "brushed")
 	_box(parent,"Milling drum hood",Vector3(2.44,.63,1.08),Vector3(0,.69,-.02),YELLOW)
 	var cutter := _pivot(parent,"Milling drum spindle",Vector3(0,.35,-.02))
 	_cylinder(cutter,"Carbide drum",.30,1.99,Vector3.ZERO,FRAME,Vector3.RIGHT)

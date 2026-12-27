@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Review the museum cladding and road mill intakes](model-reviews/mill-and-hangar.md) and index [runtime mesh sources](ModelRegister.md).
+- [ ] Review the fire station finishes, the museum perimeter horizon and remaining unscored subjects against references.
 - [x] [Reuse current poses for junction bounds](test-reviews/traffic-lane-scan-20261227.md#projecting-junction-bounds-from-the-current-pose). Lower median traffic CPU time with mixed p95 results.
 - [x] [Share vehicle ordering between traffic and junction checks](test-reviews/traffic-lane-scan-20261227.md#shared-junction-vehicle-order). Verify queues, reversing and recovery loads.
 - [x] [Skip distant puddle ellipses during wheel sweeps](test-reviews/puddle-sweep-20261227.md). Compare wet route audio events and trailer contacts.

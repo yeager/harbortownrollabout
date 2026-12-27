@@ -1,0 +1,2 @@
+# Six folded cooling fins per bank. Bob Z is vertical, +Y faces out.
+Fins = box(.80,.048,.014) | rot(-32,0,0) | array(6,(0,0,.079)) | array(2,(.86,0,0))

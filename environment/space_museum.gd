@@ -16,6 +16,11 @@ func build(city: Node3D, street_edge_x: float) -> void:
 	# The exported entrance faces +Z. The forecourt and entrance opening sit at local -Z.
 	exhibit.rotation.y = PI
 	add_child(exhibit)
+	var cladding := ShaderMaterial.new()
+	cladding.shader = preload("res://environment/hangar_cladding.gdshader")
+	for part in exhibit.find_children("*", "MeshInstance3D", true, false):
+		if part.name.begins_with("Corrugated wall") or part.name.begins_with("Entrance wing cladding") or part.name == "Back wall":
+			part.material_override = cladding
 	_add_roof_drainage(city)
 	_add_forecourt(city, street_edge_x)
 	# Recess the lenses in the soffit of the imported entrance marquee.
