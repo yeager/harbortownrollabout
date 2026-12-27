@@ -16329,7 +16329,11 @@ func _build_trees() -> void:
 		var east_tree_z := -15.5 if z == -7 else z + 2.8
 		_make_tree(Vector3(8.6, 0, east_tree_z), 0.78)
 	for p in [Vector3(-28.5,0,-8.7), Vector3(22,0,-8), Vector3(40,0,-10), Vector3(6,0,27), Vector3(-10,0,-29)]:
-		_make_tree(p, 1.15)
+		if p == Vector3(22,0,-8):
+			# Reserve this index so later species and rotations remain stable.
+			tree_count += 1
+		else:
+			_make_tree(p, 1.15)
 
 	# Keep the bridge approaches and the middle of the promenade open.
 	var grate := PlaneMesh.new()

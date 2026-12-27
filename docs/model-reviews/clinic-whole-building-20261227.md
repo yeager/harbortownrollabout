@@ -39,3 +39,11 @@ The current `environment/vardcentral.glb` JSON contains 288 mesh primitives, 56,
 - A separate read-only city probe confirmed seven clinic roots, their collision registration and the sampled front approach points above.
 
 Seasonal/wet variants, interior routes, precise material response and moving frame cost remain unreviewed. Linux captures do not establish Windows performance.
+
+## Clinic frontage sightline follow-up, current main `14c3f75a`
+
+The single street tree at `(22, 0, -8)` is omitted from the clinic's right-hand frontage, with its tree index reserved to keep later species and rotations unchanged. This opens a view of the existing canopy, side glazing and entrance from both road approaches. The other street trees remain. The independent public healthcare references cited above still apply; no new model, material or light was added, and the provisional core-only 40/100 rating remains unchanged.
+
+[Baseline day](../verification/clinic-front-tree-baseline-day-20261227.png), [updated day](../verification/clinic-front-tree-updated-day-20261227.png), [updated night](../verification/clinic-front-tree-updated-night-20261227.png), and [east approach](../verification/clinic-front-tree-east-day-20261227.png) are actual-city 1280 × 800 captures on pinned AMD Godot NG `26443087b`. A paused same-process A/B/A/B toggle of only `StreetTree_57` produced identical repeated counts: near day -8 draws/-113,760 primitives, near night -4/-56,880, east near day/night -8/-113,760; at the far pose only -1 draw/-2 primitives because the tree was culled. These are fixed-view draw-owner observations, not guarded frame-time or Windows FPS evidence.
+
+The active candidate passed pinned `tests/clinic_canopy.gd`, `tests/building_occlusion.gd`, `tests/world_name_signs.gd` across seven locales, and `tests/street_addresses.gd` with fresh XDG paths. A city probe confirmed the remaining nearby tree names/locations were unchanged and the former trunk center at `(22,-8)` is walk-clear. The clinic's flat materials, opaque glazing, repeat instances and 99/100 target remain open.
