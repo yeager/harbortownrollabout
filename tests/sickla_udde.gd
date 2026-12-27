@@ -29,6 +29,14 @@ func run() -> void:
 	root.add_child(game)
 	while not is_instance_valid(game.start_button):
 		await process_frame
+	var live_mask: int = game.camera.cull_mask
+	assert(live_mask != 0)
+	game.show_menu_city()
+	assert(game.menu_city.visible and game.camera.cull_mask == 0)
+	var settings: Window = game.get_node("GameSettings")
+	settings.popup_centered()
+	assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
+	settings.hide()
 	await capture("menu")
 	var original_mode = game.process_mode
 	var disabled := root.disable_3d
@@ -106,5 +114,8 @@ func run() -> void:
 		assert(game.mode == "menu" and game.process_mode == original_mode)
 		assert(game.ui.visible and button.is_visible_in_tree())
 		assert(root.disable_3d == disabled and button.has_focus())
+		assert(game.menu_city.visible and game.camera.cull_mask == 0)
+	game._start_game()
+	assert(not game.menu_city.visible and game.camera.cull_mask == live_mask)
 	print("Sickla Udde menu round trip passed twice.")
 	game._finish_quit(false)

@@ -158,6 +158,8 @@ func _finish_loading(stage: String) -> void:
 		]
 	game.process_mode = Node.PROCESS_MODE_INHERIT
 	get_tree().current_scene = game
+	if renders_frames:
+		game.show_menu_city()
 	queue_free()
 
 func _wait_for_visible_frame() -> void:

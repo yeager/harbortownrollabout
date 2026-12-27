@@ -1429,6 +1429,8 @@ var mode := "menu":
 	set(value):
 		var leaving_play := mode == "playing" and value != mode
 		mode = value
+		if menu_city:
+			_sync_menu_city()
 		_sync_fountain_audio()
 		if leaving_play and is_instance_valid(phone):
 			_silence_job_call()
@@ -34802,6 +34804,39 @@ func _build_menu_footer() -> void:
 	popup.visibility_changed.connect(func():
 		if not popup.visible and about.is_visible_in_tree(): about.grab_focus()
 	)
+
+var menu_city: TextureRect
+var menu_camera_mask := 0
+
+func show_menu_city() -> void:
+	# The splash has already drawn the live world once to warm up its shaders.
+	if menu_city or mode != "menu":
+		return
+	menu_city = TextureRect.new()
+	menu_city.name = "MenuCity"
+	menu_city.texture = preload("res://branding/menu-city.webp")
+	menu_city.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	menu_city.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	menu_city.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_city.hide()
+	ui.add_child(menu_city)
+	ui.move_child(menu_city, 0)
+	menu_city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.visibility_changed.connect(_sync_menu_city)
+	ui.visibility_changed.connect(_sync_menu_city)
+	$GameSettings.visibility_changed.connect(_sync_menu_city)
+	_sync_menu_city()
+
+func _sync_menu_city() -> void:
+	var use_still: bool = mode == "menu" and ui.visible and overlay.visible and not $GameSettings.visible
+	if menu_city.visible == use_still:
+		return
+	if use_still:
+		menu_camera_mask = camera.cull_mask
+		camera.cull_mask = 0
+	else:
+		camera.cull_mask = menu_camera_mask
+	menu_city.visible = use_still
 
 func _build_overlay() -> void:
 	overlay = ColorRect.new()
