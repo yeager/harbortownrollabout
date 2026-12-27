@@ -38,6 +38,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Monster truck | 75 | 75 | 80 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 17](model-reviews/mixed-fleet.md) |
 | A-tractor | 70 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 18](model-reviews/mixed-fleet.md) |
 | Classic cruiser | 65 | 65 | 65 | 45 | 60 | 65 | **45/100** | 55 | [Revised fins and bumper](model-reviews/mixed-fleet.md#classic-cruiser-revision) |
+| Wheel loader | 75 | 75 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 20](model-reviews/district-fleet.md) |
+| Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
+| Food truck | 70 | 65 | 70 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 22](model-reviews/district-fleet.md) |
+| Ride-on mower | 70 | 70 | 75 | 55 | 65 | 60 | **55/100** | 45 | [Road ID 23](model-reviews/district-fleet.md) |
+| Garbage truck | 65 | 60 | 70 | 45 | 55 | 65 | **45/100** | 55 | [Road ID 24](model-reviews/district-fleet.md) |
+| Shopping trike | 75 | 65 | 70 | 50 | 75 | 65 | **50/100** | 50 | [Road ID 25](model-reviews/district-fleet.md) |
+| Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
+| Rally coupe | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 27](model-reviews/district-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -110,14 +118,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 18 | Monster truck | Road ID 17 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 19 | A-tractor | Road ID 18 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 20 | Classic cruiser | Road ID 19 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 21 | Wheel loader | Road ID 20 | Not scored | — |
-| 22 | Farm tractor | Road ID 21 | Not scored | — |
-| 23 | Food truck | Road ID 22 | Not scored | — |
-| 24 | Ride-on mower | Road ID 23 | Not scored | — |
-| 25 | Garbage truck | Road ID 24 | Not scored | — |
-| 26 | Shopping trike | Road ID 25 | Not scored | — |
-| 27 | Pickup truck | Road ID 26 | Not scored | — |
-| 28 | Rally coupe | Road ID 27 | Not scored | — |
+| 21 | Wheel loader | Road ID 20 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 22 | Farm tractor | Road ID 21 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 23 | Food truck | Road ID 22 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 24 | Ride-on mower | Road ID 23 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 25 | Garbage truck | Road ID 24 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 26 | Shopping trike | Road ID 25 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 28 | Rally coupe | Road ID 27 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 29 | Compact MPV | Road ID 28 | Not scored | — |
 | 30 | Classic saloon | Road ID 29 | Not scored | — |
 | 31 | Family estate | Road ID 30 | Not scored | — |

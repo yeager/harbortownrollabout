@@ -10,7 +10,9 @@
 - [x] [Review eight more vehicles and seat the four track coupe indicators](model-reviews/mixed-fleet.md).
 - [x] [Fit snowmobile helmets and revise both rider poses](model-reviews/mixed-fleet.md#snowmobile-rider-revision).
 - [x] [Reshape the classic cruiser rear](model-reviews/mixed-fleet.md#classic-cruiser-revision). The body finish still needs work.
-- [ ] Review the remaining 48 gallery entries and revisit emergency vehicle materials at night.
+- [x] [Review gallery slots 21–28 and refit the wheel loader indicators](model-reviews/district-fleet.md).
+- [ ] Review the refuse cab and verify mower hand contact.
+- [ ] Review the remaining 40 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).

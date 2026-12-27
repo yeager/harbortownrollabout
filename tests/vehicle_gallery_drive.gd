@@ -727,6 +727,37 @@ func check_driving(game) -> void:
 			assert(wheel and not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			assert(wheel.has_node("Patrol steering rim") and wheel.has_node("Patrol steering controls"))
 		if index == game.WHEEL_LOADER:
+			var signals = game.driven_turn_signals
+			for side in [-1, 1]:
+				signals.advance(side, 0, true)
+				var lights: Array = signals.left if side < 0 else signals.right
+				var mounts := {}
+				for light: MeshInstance3D in lights:
+					var lens := light.get_parent() as MeshInstance3D
+					var mount := lens.get_parent() as MeshInstance3D
+					var front := mount != null and mount.get_parent().name == "Articulation"
+					var prefix := "Curved wheel guard" if front else "Rear combination lamp"
+					if not mount or not mount.name.begins_with(prefix) or not light.is_visible_in_tree() \
+							or game.ambulance.to_local(light.global_position).x * side <= 0:
+						printerr("Loader indicator must follow its mounting panel and selected side")
+						quit(1)
+						return
+					var faces := mount.mesh.get_faces()
+					var closest := INF
+					for i in range(0, faces.size(), 3):
+						var span := Vector3.BACK * .1
+						var point = Geometry3D.segment_intersects_triangle(lens.position-span, lens.position+span, faces[i], faces[i+1], faces[i+2])
+						if point != null:
+							closest = minf(closest, point.distance_to(lens.position))
+					if closest > .002:
+						printerr("Detached loader indicator ", mount.name, closest)
+						quit(1)
+						return
+					mounts[front] = true
+				if lights.size() != 2 or mounts.size() != 2:
+					quit(1)
+					return
+			signals.advance(0, 0, false)
 			var wheel: Node3D = game.cabin_wheel
 			assert(not wheel.basis.is_equal_approx(game.cabin_wheel_rest_basis))
 			var cushion := game.vehicle_model.find_child("Operator seat cushion", true, false) as MeshInstance3D

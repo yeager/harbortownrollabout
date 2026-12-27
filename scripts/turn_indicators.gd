@@ -44,6 +44,20 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/wheel_loader.glb"):
+		# The bucket travels independently of the articulated front guards.
+		var hinge := model.find_child("Articulation", true, false)
+		for guard: MeshInstance3D in hinge.find_children("Curved wheel guard*", "MeshInstance3D", true, false):
+			var center := guard.get_aabb().get_center()
+			var side := -1 if actor.to_local(guard.to_global(center)).x < 0 else 1
+			# Bisect the 47 mm rolled edge at the front of the arch.
+			_add_lamp(guard, Vector3(center.x, 1.2244, 2.501), Vector3(.21, .044, .053), side)
+		for cluster: MeshInstance3D in model.find_children("Rear combination lamp*", "MeshInstance3D", true, false):
+			var side := -1 if actor.to_local(cluster.global_position).x < 0 else 1
+			var outboard := signf(cluster.position.x)
+			_add_lamp(cluster, Vector3(outboard * .063, 0, cluster.get_aabb().position.z),
+					Vector3(.076, .071, .012), side)
+		return
 	var frame := Node3D.new()
 	frame.name = "Turn indicators"
 	model.add_child(frame)

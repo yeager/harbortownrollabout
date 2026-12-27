@@ -1,0 +1,18 @@
+# Gallery slots 21–28
+
+Daylight comparisons use [road IDs 20–23](../verification/district-fleet-0.jpg) and [24–27](../verification/district-fleet-1.jpg), with the original signal positions. Source photographs establish class proportions and details. Different paint options are acceptable. The closed food truck view cannot establish serving hatch operation.
+
+| Road ID | Reference | Assessment |
+| --- | --- | --- |
+| 20 | [Wheel loader](<https://commons.wikimedia.org/wiki/File%3AVolvo_front_end_loader.jpg>) | Strong bucket tooth spacing, exposed hydraulics and access steps. The bonnet has broad uniform yellow highlights. Original signals missed the body on both ends. |
+| 21 | [Farm tractor](<https://commons.wikimedia.org/wiki/File%3AValtra_tractor.jpg>) | Glazing, rear linkage, wheel sizes and cab mirrors read clearly. The bonnet is more bulbous than the reference and tread edges blend together at distance. |
+| 22 | [Burger truck](<https://commons.wikimedia.org/wiki/File%3AAioli_Burger_Food_Truck.jpg>) | The service hatch, signage and vent establish the role. The black panel edges are hard to distinguish and the rear doors need more visible fittings. |
+| 23 | [Front deck mower](<https://commons.wikimedia.org/wiki/File%3AHusqvarna-Rider.jpg>) | Good deck roller placement, tread and contrasting orange covers. The centre column looks oversized. Check the hands against the wheel during steering. |
+| 24 | [Refuse body](<https://commons.wikimedia.org/wiki/File%3AWaste_collection_vehicle-Thai.JPG>) and [lifting gear](<https://commons.wikimedia.org/wiki/File%3AOrange_refuse_collection_truck_parked_on_a_city_street_beside_a_building.jpg>) | The rear platform and arms read well. The cab front looks flat with little separation around lamps and grille. The green body needs material variation. |
+| 25 | [Shopping trike](<https://commons.wikimedia.org/wiki/File%3ANorsjoShopperRed01.JPG>) | Persuasive sloping nose, single headlight, small roof and basket. The broad red panels look uniformly dull. The screen surround and edges of the seat are thick. |
+| 26 | [Crew cab pickup](<https://commons.wikimedia.org/wiki/File%3ADodgeRam1500_crewcab.jpg>) | Clear bed liner, side steps and rear lamp segmentation. The bonnet scoop and very narrow front lamps differ from the pictured generation. |
+| 27 | [Rally coupe](<https://commons.wikimedia.org/wiki/File%3AAudi_Quattro_Red.jpg>) | Angular roof and flared arches match the period. The spoiler sits high, the grille reads as a dark rectangle and the glass lacks depth. |
+
+## Wheel loader indicators
+
+[Revised front and rear views](../verification/loader-indicators.jpg) show the right indicators lit. The front pair now move with the articulated wheel guards, independently of the bucket. The rear pair sit on the outer ends of the combination lamps. The pinned Linux gallery test selected both directions and confirmed each centre was within 2 mm of the imported mounting surface. All 77 road selections and three special launches passed. The separate gravel test covered pickup, reload, unloading and receipt creation.
