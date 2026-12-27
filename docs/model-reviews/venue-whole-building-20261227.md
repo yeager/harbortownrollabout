@@ -40,3 +40,19 @@ The paired actual-city captures place current main on the **left** and the scrat
 `tests/city_infill_access.gd` passed in the scratch copy: 39 destinations retained 2 m clearance, with 29 paths and four young trees. A separate scratch check passed 32 Venue approach samples, 32 Petal Power approach samples and a blocked point inside the new mass. The **unmodified** `tests/venue.gd` failed at line 52 because it requires exactly two building collision envelopes; the candidate added a third. Any future integration needs an explicit collision-test revision and renewed gameplay checks.
 
 The taller front silhouette and immediate paving help, but the near side and rear become a large blank wall, and the upper windows glow too brightly at night. Most of the lot remains lawn, so the dense paved setting in the owner's reference is still absent. **Reject the pilot:** no source integration and no change to the provisional 50/100 score. Further site work should use a narrower articulated upper mass, controlled window lighting and a measured paved forecourt, then recheck the Venue and Petal Power approaches, collisions, day/night graphics and render cost.
+
+## Rejected stepped-annex site pilot
+
+A second isolated copy from current main `f178f210` tested a narrower 10.5 m rear extension with a set-back upper floor, side/rear windows, subdued window emission and a 12 × 5.2 m paved apron. The [Manchester City Council shopfront guide](https://www.manchester.gov.uk/__data/assets/file/0021/125175/shopfront_and_signage_design_guide.pdf#page=34) remained the independent architectural reference. The owner's original photograph was only inspected privately. The Venue GLB and Petal Power were untouched.
+
+The paired actual-city captures show main at **left** and the scratch candidate at **right**, at matching front, rear and stair-side near/far poses in day and night. Pinned Godot NG `26443087b` rendered both at 1280 × 800 on AMD OpenGL Compatibility. The composites contain game imagery only.
+
+![Current Venue at left and rejected stepped-annex candidate at right, daytime](../verification/venue-stepped-annex-pilot-day-20261227.jpg)
+
+![Current Venue at left and rejected stepped-annex candidate at right, night](../verification/venue-stepped-annex-pilot-night-20261227.jpg)
+
+In the scratch copy, the **unmodified** `tests/venue.gd` and `tests/city_infill_access.gd` passed, retaining Venue's 64 exterior approach points, 39 existing destinations with 2 m clearance, 29 paths and four young trees. A separate scratch check passed 32 Venue and 32 Petal Power route samples plus a blocked point inside the annex. The annex was classified as a generic roadside solid to keep Venue's existing exactly-two-building-envelope test unchanged; that collision classification would require architectural review before integration.
+
+The annex added five batched material surfaces and 564 triangles. In matched held front views, daytime draws/primitives changed from **1422/125008** to **1432/126136**, and night from **1341/95640** to **1346/96204**. This is a local render-counter comparison, **not** a timed frame-rate result. Rear/side draw reductions came from occluding distant scenery and are not an FPS claim.
+
+**Reject this pilot as well.** The wider paving and stepped front silhouette help, but the side/rear still read as a box tower that dominates the stair view, and the front adds 5–10 draws without a guarded frame-time result. No active source change or rating increase followed; Venue remains provisionally **50/100**, with the 99/100 goal open. Further work needs a more convincing side/rear building composition and a measured layout/performance review.
