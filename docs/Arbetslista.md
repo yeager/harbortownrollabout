@@ -3072,8 +3072,8 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Isolate parked fire truck fittings at the Bakery junction. [Warmed AMD comparison](test-reviews/fire-truck-fittings-20261227.md) saved 709 draws but worsened p99 in both orders. Keep the existing geometry.
 
 - [x] [Track tamper lift and tool spacing](model-reviews/track-tamper-20261226.md) checked in studio views, clearance and job tests.
-- [ ] Review the tree spade and road-rail truck at 40/100. Check tamper finish in city lighting and profile the additional geometry.
+- [ ] Check tamper finish in city lighting and profile the additional geometry.
 - [x] [Road-rail truck](model-reviews/road-rail-20261226.md) revised guide gear, supports and finishes. Deployment and mission tests passed. Provisional 50/100.
-- [ ] Tree spade remains at 40/100. Check blade convergence and hydraulic mounts against the reference.
 - [x] [Tree spade](model-reviews/tree-spade-20261226.md) revised blades, guides, hydraulic equipment and loaded save restoration. Verified three planting cycles. Provisional 50/100.
-- [ ] Visually inspect loaded tree transport and placement in the city, including off-centre approaches. Compare costs with active traffic.
+- [x] Verified off-centre pickup and placement in the city. Added lateral alignment and planted root depth checks.
+- [ ] Profile the revised tree spade with active traffic and review angled approaches.

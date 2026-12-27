@@ -44,3 +44,11 @@ The job test checks three pickups, closed blades before and after restoring a lo
 Linux Godot NG 26443087b compared with 8718bb31. Six-sided lug nuts and a box-section hoop helped reduce triangles from 18,316 to 13,756. Shared finishes reduced assembled surfaces from 60 to 54. Reusing the wheel meshes on each side helped reduce median build and free time from 3.46 to 3.11 ms on CPU 4 (headless, warm yard, ABBA BAAB, 30 builds per pass).
 
 Two uncapped 900 × 720 Compatibility llvmpipe studio comparisons each used ABBA BAAB, six settling frames then 30 rotating frames per pass. Final frame draws fell from 150 to 128. Median pass means rose from 8.65 to 8.85 ms. No verified FPS gain or Windows result.
+
+## Off-centre pickup and placement
+
+![Pickup before and after alignment, loaded transport and delivery, planting before and after correcting depth](../verification/tree-spade-placement.jpg)
+
+The Linux Compatibility city run used the actual mission with a fixed inspection camera, paused background simulation and 50 ms driving steps. A 72 cm lateral offset previously moved the tree sideways at pickup. The revised open head follows the trunk on approach. The truck checks the short longitudinal correction for obstructions before rolling, and the lateral slide returns to centre with the load. After release it stays aligned until the truck moves clear. This is a gameplay aid within the existing 82 cm tolerance.
+
+The bottom row compares exposed and seated roots. The 38 cm root ball now sinks 35 cm into the planting site. The three-tree regression covers centred and mirrored 65 cm lateral and 40 cm longitudinal offsets, loaded restoration, motion at the handoff and restored planting depth. The score remains 50 pending further material work. Earlier studio timings predate the cross slide.

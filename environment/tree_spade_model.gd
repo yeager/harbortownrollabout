@@ -121,8 +121,11 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._box(truck,"Lift mast",Vector3(.17,1.18,.18),Vector3(side*.48,1.34,3.03),FRAME)
 	var carrier: Node3D = yard._pivot(truck, "Spade carrier", CARRIER_REST)
 	# Open hoop leaves an entrance at the rear for the standing tree.
+	var slide: Node3D = yard._pivot(truck,"Side shift carriage",CARRIER_REST)
+	yard._box(slide,"Cross slide",Vector3(2.16,.19,.15),Vector3(0,.62,-1.17),FRAME)
+	yard._box(carrier,"Sliding beam",Vector3(1.13,.14,.12),Vector3(0,.62,-1.07),YELLOW)
 	for side in [-1,1]:
-		yard._box(carrier,"Lift shoe",Vector3(.23,.29,.24),Vector3(side*.48,.62,-1.17),YELLOW)
+		yard._box(slide,"Lift shoe",Vector3(.23,.29,.24),Vector3(side*.48,.62,-1.17),YELLOW)
 		yard._box(carrier,"Lift bracket",Vector3(.17,.14,.21),Vector3(side*.48,.62,-1.05),FRAME)
 	for i in 32:
 		var a := deg_to_rad(48 + 264.0*i/32)
@@ -167,10 +170,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._cylinder(jack, "Jack piston", .068, .81, Vector3(0,.405,0), STEEL, Vector3.UP)
 		yard._box(jack, "Ground pad", Vector3(.48,.095,.48), Vector3(0,-.02,0), FRAME)
 		stabilizers.append(jack)
-	for part in [truck,carrier]:
+	for part in [truck,carrier,slide]:
 		_batch_fixed(part)
 	return {"truck":truck,"boarding":boarding,"seat":seat,"wheel":wheel,"knuckles":knuckles,
-		"wheels":wheels,"carrier":carrier,"blades":blades,"stabilizers":stabilizers}
+		"wheels":wheels,"carrier":carrier,"slide":slide,"blades":blades,"stabilizers":stabilizers}
 
 var finishes := {}
 var wheel_templates := {}

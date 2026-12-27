@@ -8,6 +8,7 @@ const HOME := Vector3(0,0,-12.2)
 const HULL := AABB(Vector3(-1.3,0,-3.65),Vector3(2.6,3.5,8.95))
 const SOURCES := [Vector3(-8,0,-8),Vector3(0,0,-8),Vector3(8,0,-8)]
 const TARGETS := [Vector3(-8,0,9),Vector3(0,0,9),Vector3(8,0,9)]
+const PLANT_DEPTH := .35
 const TITLE := "Move the trees to the marked planting sites."
 const RECEIPT := "All trees planted!"
 
@@ -36,6 +37,11 @@ var operation := 0
 var operation_index := -1
 var progress := 0.0
 var mechanism := 0.0
+var slide: Node3D
+var initial_shift := 0.0
+var shift := 0.0
+var alignment_start := Vector3.ZERO
+var alignment_travel := Vector3.ZERO
 var posed_closure := -1.0
 var posed_mechanism := -1.0
 var e_was_down := false
@@ -121,6 +127,7 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	knuckles.assign(parts.knuckles)
 	wheels.assign(parts.wheels)
 	carrier = parts.carrier
+	slide = parts.slide
 	blades.assign(parts.blades)
 	stabilizers.assign(parts.stabilizers)
 	var seat: Node3D = parts.seat
@@ -228,6 +235,17 @@ func _pose_steering() -> void:
 		hand.basis = Basis(across,toward,across.cross(toward)*side)
 		city._fit_driver_arm(arm,wheel.to_global(radial*.16),Vector3.UP*.060)
 
+func _guide_open_carrier() -> void:
+	if carry_index >= 0: return
+	carrier.position.x = 0
+	for index in 3:
+		var point: Vector3 = TARGETS[index] if planted[index] else SOURCES[index]
+		var offset := machine.transform.affine_inverse() * point - Vector3(0,0,4.2)
+		if absf(offset.x) >= 1.3 or absf(offset.z) >= 2.8: continue
+		var guide := (1.0-smoothstep(1.6,2.8,absf(offset.z))) * (1.0-smoothstep(.82,1.3,absf(offset.x)))
+		carrier.position.x = clampf(offset.x,-.82,.82)*guide
+		return
+
 func nearest_target() -> int:
 	var socket := _socket()
 	var best := -1
@@ -245,6 +263,18 @@ func operate() -> void:
 	if not driving or operation != 0 or absf(drive_speed) > .2: return
 	var target := nearest_target()
 	if target < 0: return
+	# Roll along the truck axis and shift the spade across the mast.
+	var point: Vector3 = TARGETS[target] if carry_index >= 0 else SOURCES[target]
+	var offset := machine.basis.inverse() * (point - _socket())
+	alignment_start = machine.position
+	alignment_travel = machine.basis.z * offset.z
+	var steps := maxi(1, ceili(absf(offset.z)/.1))
+	for i in range(1,steps+1):
+		var pose := machine.transform
+		pose.origin += alignment_travel * (float(i)/steps)
+		if not pose_allowed(pose): return
+	initial_shift = carrier.position.x
+	shift = offset.x
 	operation = 1 if carry_index < 0 else 2
 	operation_index = target
 	progress = 0
@@ -258,6 +288,7 @@ func _pose_mechanism() -> void:
 	posed_closure = closure
 	posed_mechanism = mechanism
 	carrier.position.y = lerpf(1.05,.35,mechanism)
+	slide.position.y = carrier.position.y
 	for blade in blades:
 		blade.position = Vector3(blade.get_meta("rest_position")) + Vector3(blade.get_meta("down_offset"))*closure
 	for jack in stabilizers:
@@ -272,11 +303,22 @@ func advance(keys: Vector2, delta: float) -> void:
 	if operation != 0:
 		drive_speed = 0
 		progress = minf(1,progress+delta/2.0)
-		# Lower and close the blades, then lift the root ball.
-		mechanism = sin(progress*PI)
+		var approach := smoothstep(0,.25,progress)
+		var aligned := alignment_start + alignment_travel*approach
+		if machine.position != aligned:
+			var travel := (aligned-machine.position).dot(machine.basis.z)
+			machine.position = aligned
+			_roll_wheels(travel)
+			city.replace_building_bound(machine_bound,machine.global_transform * HULL)
+		carrier.position.x = lerpf(initial_shift,shift,approach)
+		if operation == 1:
+			carrier.position.x *= 1.0-smoothstep(.75,1,progress)
+		mechanism = smoothstep(.25,.5,minf(progress,1.0-progress))
 		_pose_mechanism()
 		if operation == 2:
-			trees[carry_index].position = to_local(carrier.global_position) + Vector3.DOWN * .35 if progress < .5 else TARGETS[operation_index]
+			var placement := to_local(carrier.global_position) + Vector3.DOWN*.35
+			placement.y -= PLANT_DEPTH * smoothstep(.36,.5,progress)
+			trees[carry_index].position = placement if progress < .5 else _planted_position(operation_index)
 		if operation == 1 and progress >= .5:
 			var tree := trees[operation_index]
 			tree.position = to_local(carrier.global_position) + Vector3.DOWN * .35
@@ -285,7 +327,7 @@ func advance(keys: Vector2, delta: float) -> void:
 				carry_index = operation_index
 			else:
 				planted[carry_index] = true
-				trees[carry_index].position = TARGETS[operation_index]
+				trees[carry_index].position = _planted_position(operation_index)
 				carry_index = -1
 				if planted.count(true) == 3 and not completed:
 					completed = true
@@ -313,11 +355,20 @@ func advance(keys: Vector2, delta: float) -> void:
 			drive_speed = 0
 			break
 		machine.transform = pose
-		for rolling in wheels:
-			rolling.rotate_object_local(Vector3.RIGHT,-step/float(rolling.get_meta("radius")))
+		_roll_wheels(-step)
 	if carry_index >= 0: trees[carry_index].position = to_local(carrier.global_position) + Vector3.DOWN*.35
-	if distance != 0: city.replace_building_bound(machine_bound,machine.global_transform * HULL)
+	if distance != 0:
+		_guide_open_carrier()
+		city.replace_building_bound(machine_bound,machine.global_transform * HULL)
 	_pose_steering()
+
+func _planted_position(index: int) -> Vector3:
+	# Leave the top of the 38 cm root ball just above the planting bed.
+	return TARGETS[index] + Vector3.DOWN * PLANT_DEPTH
+
+func _roll_wheels(travel: float) -> void:
+	for rolling in wheels:
+		rolling.rotate_object_local(Vector3.RIGHT,travel/float(rolling.get_meta("radius")))
 
 func hint() -> String:
 	if completed: return tr(RECEIPT)
@@ -334,6 +385,7 @@ func reset() -> void:
 	operation_index = -1
 	if driving and not leave(true): return
 	machine.transform = Transform3D(Basis.IDENTITY,HOME)
+	carrier.position.x = 0
 	planted = [false,false,false]
 	carry_index = -1
 	completed = false
@@ -367,10 +419,11 @@ func restore(saved: Variant, resume_driver := true) -> bool:
 	machine.transform = pose
 	planted.assign(saved.planted)
 	carry_index = saved.carry
+	_guide_open_carrier()
 	_pose_mechanism()
 	completed = planted.count(true) == 3
 	for index in 3:
-		if planted[index]: trees[index].position = TARGETS[index]
+		if planted[index]: trees[index].position = _planted_position(index)
 		elif index == carry_index: trees[index].position = to_local(carrier.global_position)+Vector3.DOWN*.35
 	city.replace_building_bound(machine_bound,machine.global_transform * HULL)
 	if resume_driver and saved.driving and city.walker.visible and not city.scooter.visible:
