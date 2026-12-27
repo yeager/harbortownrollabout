@@ -159,6 +159,39 @@ func check() -> void:
 		if not zebra.displayed_walk or not lights._street_walk_green(zebra):
 			fail("Parking bounds persisted after the vehicle returned home")
 			return
+	# The light update shares traffic bounds, but pedestrian entry must see
+	# a vehicle that moved after the lights were updated.
+	var moving_car := Node3D.new()
+	game.add_child(moving_car)
+	game.traffic_data.append({"actor": moving_car, "width": .9, "length": 2.2})
+	for zebra in lights.street_crosswalks:
+		lights.elapsed = 1.0 if zebra.walk_phase == 0 else 9.0
+		moving_car.show()
+		moving_car.rotation.y = PI / 4
+		moving_car.position = zebra.center
+		lights.advance(0)
+		if zebra.displayed_walk:
+			fail("Moving traffic on a crossing did not block the walk signal")
+			return
+		moving_car.hide()
+		if not lights._street_walk_green(zebra):
+			fail("Independent crossing check reused a hidden traffic vehicle")
+			return
+		lights.advance(0)
+		if not zebra.displayed_walk:
+			fail("Hidden traffic vehicle kept the walk signal red")
+			return
+		moving_car.show()
+		if lights._street_walk_green(zebra):
+			fail("Independent crossing check missed newly visible traffic")
+			return
+		moving_car.position += Vector3(20, 0, 20)
+		lights.advance(0)
+		if not zebra.displayed_walk:
+			fail("Traffic bounds persisted after the vehicle moved away")
+			return
+	game.traffic_data.clear()
+	moving_car.free()
 	var street_zebra: Dictionary = lights.street_crosswalks[0]
 	var across: Vector3 = street_zebra.axis
 	var waiting_point: Vector3 = street_zebra.center + across * (street_zebra.curb_distance + .1)

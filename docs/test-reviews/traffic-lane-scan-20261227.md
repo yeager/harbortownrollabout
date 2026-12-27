@@ -47,3 +47,13 @@ A temporary timer alternated the original advance body and snapshot version with
 Both runs covered 128.81 m with matching traffic traces. Separate uninstrumented before and after runs with daytime acceleration at 60 Hz matched every walk signal, ambulance transform and traffic transform, route distance and speed for 600 steps. The final 960×600 HUD-free llvmpipe PNG matched byte for byte. These CPU savings do not establish overall FPS or Windows performance.
 
 Tests passed for tram_signals including a bus placed on, hidden at and removed from each crossing without ticking the clock, pedestrian_crosswalk_broadphase with 36,720 cases, and bumper_contact including restored signals.
+
+## Moving traffic at walk signals
+
+Baseline 8428319f. During one light update, append visible traffic footprints to the parked bounds. Check the player directly first. Pedestrian entry and tram clearance still check current player and traffic transforms before collecting fresh parking bounds. The single-query path can now compute more parking bounds if an early parked car blocks the crossing.
+
+Using the same alternating 1,200-step method above, the six-crossing phase median fell from 68.5 to 50 µs and from 62 to 48 µs with reversed order. The two-crossing phase changed little (41 to 40 and 39 to 39 µs). Across all phases the mean fell from 39.9 to 34.9 and 38.4 to 33.6 µs. Both drives retained the preceding trace hash. These timings cover signal updates only.
+
+An initial version collected all bounds even for independent player-blocked queries, raising time from about 0.54 to 15.8 µs per query. Reject that approach. In the final independent path, two sets of 2,000 queries in reversed order at the first street crossing took 1.11/1.07 ms before and 1.03/1.04 ms after with the player present. With the player hidden and the crossing empty, using the existing typed parking collector reduced 45.93/45.87 ms to 36.57/36.60 ms. This independent path was tuned after the paired light timings and does not run when the light update supplies nonempty bounds.
+
+The final 600-step replay matched the retained baseline signal and vehicle trace and the final llvmpipe PNG byte for byte. tram_signals checked rotated, hidden and relocated traffic at all eight crossings, including visibility changes between signal updates. pedestrian_crosswalk_broadphase and bumper_contact also passed.

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Share [moving traffic bounds across simultaneous walk signals](test-reviews/traffic-lane-scan-20261227.md#moving-traffic-at-walk-signals). Keep pedestrian and tram checks current between light updates.
 - [x] Share [parking bounds across street crossing signals](test-reviews/traffic-lane-scan-20261227.md#street-crossing-signals) within one update. Verify moving and hidden vehicles, signal states and driving traces.
 - [x] Reduce [street furniture query time](test-reviews/traffic-lane-scan-20261227.md#street-furniture-queries) by checking overlap before breakage. Verify moving traffic and the rendered approach.
 - [x] Measure [day and night draw contributions](test-reviews/station-drive-draws-20261227.md) after 360 driving steps. All 22 removal checks restored exactly.
