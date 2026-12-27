@@ -522,7 +522,7 @@ func run() -> void:
 				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				restored_fittings += 1
 		print("Restored player ambulance shadows ", restored_fittings)
-		if restored_fittings != 27:
+		if restored_fittings != 26:
 			game._finish_quit(false, 2)
 			return
 	if "--single-shadow-map" in options:

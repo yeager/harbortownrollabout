@@ -2,6 +2,8 @@ extends RefCounted
 ## Keep fixed fittings in one surface per finish, without changing its geometry.
 ## Names deliberately exclude moving equipment, glazing, paint and light elements.
 # Fixed fittings inside the patient compartment. Keep the enclosing panels as casters.
+# This drawer affects the rear camera view at daylight phase 0.18.
+const EXPOSED_DRAWER := "Cabinet drawer_002"
 const HARDWARE := [
 	"Cabinet drawer", "Cabinet drawer seal", "Cabinet label holder", "Cabinet label insert",
 	"Cabinet latch paddle", "Cot latch hook", "Cot latch jaw", "Cot lock base",
@@ -62,6 +64,8 @@ static func build(model: Node3D) -> int:
 		if part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 			continue
 		if enclosed:
+			if part.name == EXPOSED_DRAWER:
+				continue
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif label not in FIXED_TRIM and not FIXED_FINISHES.has(label):
 			continue

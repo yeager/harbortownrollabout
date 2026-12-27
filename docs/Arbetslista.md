@@ -1,7 +1,8 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Restore [one ambulance drawer shadow](test-reviews/ambulance-drawer-shadow-20261227.md). Matched all 16 isolated reference views while skipping 26 other fitting casters.
 - [x] Measure [seven optional clinic occluders](test-reviews/clinic-draw-owner-audit-amd-20261227.md#recessed-clinic-occlusion-experiment). Keep disabled by default after 38 changed pixels across 48 route frames.
-- [ ] Investigate distant pixel differences along the west avenue and the separate ambulance phase 0.18 shadow mismatch.
+- [ ] Investigate distant pixel differences along the west avenue.
 - [x] Use a [captured city view behind the main menu](test-reviews/menu-city-20261227.md). Idle menu rose from 4.7 to 60.9 FPS on Linux software rendering. Live settings and driving restored.
 - [x] Reuse [level monster truck suspension samples](test-reviews/monster-course-plots-20261227.md#suspension-sample-reuse). Matched 1,440 poses and three views. Median isolated saving was 4.9 µs per fit.
 - [x] Move [hay and forestry plots clear of the racecourse](test-reviews/monster-course-plots-20261227.md). Verified 3,600 surface samples and resumed both 0.3.11 job saves.

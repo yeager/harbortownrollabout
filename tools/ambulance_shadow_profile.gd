@@ -24,10 +24,10 @@ func run() -> void:
 	var parts: Array[MeshInstance3D] = []
 	for part in game.vehicle_model.get_node("Ambulans | Pickup 9310").get_children():
 		if part is MeshInstance3D and part.is_visible_in_tree() and part.layers == 1 \
-				and Trim.is_patient_fitting(part):
+				and Trim.is_patient_fitting(part) and part.name != Trim.EXPOSED_DRAWER:
 			parts.append(part)
 	print("Enclosed parts ", parts.size())
-	if parts.size() != 27 or parts.any(func(p): return p.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
+	if parts.size() != 26 or parts.any(func(p): return p.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
 		quit(1)
 		return
 	var isolate := "--isolate" in OS.get_cmdline_user_args()

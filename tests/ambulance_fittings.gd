@@ -12,10 +12,14 @@ func _initialize() -> void:
 	var fittings := 0
 	var grouped := 0
 	var inside := []
+	var drawer := body.get_node("Cabinet drawer_002") as MeshInstance3D
+	assert(drawer.layers == 1 and drawer.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	for part in body.get_children():
 		if not part is MeshInstance3D or part == batch or not Trim.is_patient_fitting(part):
 			continue
 		fittings += 1
+		if part == drawer:
+			continue
 		assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		if part.layers == 0:
 			grouped += 1
