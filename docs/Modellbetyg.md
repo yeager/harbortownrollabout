@@ -54,6 +54,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 55 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 34](model-reviews/civic-fleet.md) |
 | Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
+| Ladder truck | 70 | 70 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 36](model-reviews/north-fleet.md) |
+| Road marking truck | 65 | 50 | 65 | 45 | 50 | 60 | **45/100** | 55 | [Road ID 38](model-reviews/north-fleet.md) |
+| Vacuum truck | 70 | 55 | 65 | 45 | 55 | 60 | **45/100** | 55 | [Road ID 39](model-reviews/north-fleet.md) |
+| Timber truck | 70 | 60 | 70 | 45 | 60 | 70 | **45/100** | 55 | [Road ID 41](model-reviews/north-fleet.md) |
+| Concrete pump truck | 65 | 60 | 65 | 50 | 50 | 75 | **50/100** | 50 | [Road ID 42](model-reviews/north-fleet.md) |
+| Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
+| Vintage car | 70 | 65 | 75 | 55 | 60 | 55 | **55/100** | 45 | [Road ID 44](model-reviews/north-fleet.md) |
+| Supercar | 50 | 55 | 70 | 50 | 45 | 60 | **45/100** | 55 | [Road ID 45](model-reviews/north-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -142,16 +150,16 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 34 | Gullwing coupe | Road ID 33 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 35 | Asphalt paver | Road ID 34 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 36 | Concrete mixer | Road ID 35 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 37 | Ladder truck | Road ID 36 | Not scored | — |
+| 37 | Ladder truck | Road ID 36 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 39 | Road marking truck | Road ID 38 | Not scored | — |
-| 40 | Vacuum truck | Road ID 39 | Not scored | — |
+| 39 | Road marking truck | Road ID 38 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 40 | Vacuum truck | Road ID 39 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 41 | Snow blower | Road ID 40 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 42 | Timber truck | Road ID 41 | Not scored | — |
-| 43 | Concrete pump truck | Road ID 42 | Not scored | — |
-| 44 | Street sweeper | Road ID 43 | Not scored | — |
-| 45 | Vintage car | Road ID 44 | Not scored | — |
-| 46 | Supercar | Road ID 45 | Not scored | — |
+| 42 | Timber truck | Road ID 41 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 43 | Concrete pump truck | Road ID 42 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 44 | Street sweeper | Road ID 43 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 45 | Vintage car | Road ID 44 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 46 | Supercar | Road ID 45 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 47 | Classic sports car | Road ID 46 | Not scored | — |
 | 48 | Off-road vehicle | Road ID 47 | Not scored | — |
 | 49 | Grand tourer | Road ID 48 | Not scored | — |

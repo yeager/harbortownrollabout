@@ -1984,13 +1984,38 @@ func build_timber_truck(parent: Node3D) -> void:
 		_beam(jaw,"Grapple tine",Vector3.ZERO,Vector3(side*.25,-.28,0),.09,.12,YELLOW)
 		_beam(jaw,"Tine hook",Vector3(side*.25,-.28,0),Vector3(side*.13,-.43,0),.09,.12,YELLOW)
 
+func _group_pump_parts(scope: Node3D) -> void:
+	# Only group direct children so each boom segment retains its own pivot.
+	var parts: Array[MeshInstance3D] = []
+	parts.assign(scope.find_children("*", "MeshInstance3D", false, false))
+	preload("res://scripts/fixed_vehicle_assembly.gd").build(scope, parts, "Fixed pump parts")
+
+
+func _build_pump_cabinet(parent: Node3D) -> void:
+	var cabinet := _pivot(parent, "Pump service bay", Vector3(0, 1.59, 1.9))
+	var enamel := Color("#b9c9cc")
+	var shell := _box(cabinet, "Hydraulic cabinet", Vector3(1.82,.70,2.2), Vector3.ZERO, enamel)
+	_round_lift_panel(shell,.064)
+	for side in [-1,1]:
+		for z in [-.51,.51]:
+			_box(cabinet,"Door seal",Vector3(.022,.52,.985),Vector3(side*.91,0,z),FRAME)
+			_box(cabinet,"Access panel",Vector3(.026,.49,.95),Vector3(side*.93,0,z),enamel)
+			_box(cabinet,"Recessed latch",Vector3(.025,.11,.08),Vector3(side*.947,0,signf(z)*.13),FRAME)
+		for row in 5:
+			_box(cabinet,"Cooling slot",Vector3(.014,.028,.54),Vector3(side*.945,.15-row*.072,-.56),FRAME)
+		for stripe in 10:
+			_box(cabinet,"Visibility strip",Vector3(.016,.052,.194),
+					Vector3(side*.905,-.283,-.9+stripe*.2),RED if stripe%2 else WHITE)
+	_group_pump_parts(cabinet)
+
+
 func build_pump_truck(parent: Node3D) -> void:
 	_carrier(parent, WHITE,[-3.1,-.72,1.62,2.85],4.45,true,2)
 	_build_work_truck_cockpit(parent)
 	_fit_lift_instruments(parent,true)
 	var body_deck:=_box(parent,"Pump deck",Vector3(2.26,.15,6.15),Vector3(0,1.18,1.25),STEEL)
 	preload("res://vehicles/formed_work_frame.gd").support_deck(self,parent,body_deck)
-	_box(parent,"Hydraulic cabinet",Vector3(1.82,.70,2.2),Vector3(0,1.57,1.9),Color("#b9c9cc"))
+	_build_pump_cabinet(parent)
 	_outriggers(parent,-1.56,1.8,true)
 	_outriggers(parent,3.08,1.67,true)
 	var hopper := _pivot(parent,"Rear concrete inlet",Vector3(0,1.31,4.02))
@@ -2000,6 +2025,7 @@ func build_pump_truck(parent: Node3D) -> void:
 		_box(hopper,"Hopper lip",Vector3(1.49,.33,.09),Vector3(0,.22,side*.44),STEEL)
 	for x in range(-5,6):
 		_box(hopper,"Inlet grating",Vector3(.023,.055,.86),Vector3(x*.126,.38,0),FRAME)
+	_group_pump_parts(hopper)
 	var turret := _pivot(parent,"Pump boom turret",Vector3(0,1.41,-1.26))
 	_cylinder(turret,"Slew bearing",.49,.26,Vector3.ZERO,FRAME)
 	var joints := [Vector3(0,.14,0), Vector3(0,3.01,2.60), Vector3(0,3.75,4.87),
@@ -2016,6 +2042,11 @@ func build_pump_truck(parent: Node3D) -> void:
 		_beam(joint, "Box section", Vector3.ZERO, span, .30-i*.036, .34-i*.034, RED)
 		_shaft(joint, "Delivery pipe", Vector3(.20,0,0), span + Vector3(.20,0,0), .057, STEEL)
 		_cylinder(joint, "Hinge pin", .13, .34, Vector3.ZERO, FRAME, Vector3.RIGHT)
+		for fraction in [.24,.76]:
+			var anchor := span * float(fraction)
+			_cylinder(joint, "Pipe saddle", .026, .20, anchor + Vector3.RIGHT*.10, STEEL, Vector3.RIGHT)
+			_cylinder(joint, "Clamp band", .073, .064, anchor + Vector3.RIGHT*.20, STEEL, span.normalized())
+		_group_pump_parts(joint)
 		joint.rotation.x = atan2(span.y, span.z) - folded_pitch[i-1] - bend
 		bend += joint.rotation.x
 		previous_joint = joint

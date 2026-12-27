@@ -9,6 +9,10 @@ func check() -> void:
 	game.set_process(false)
 	game._on_vehicle_selected(game.PUMP_TRUCK)
 	game.start_button.pressed.emit()
+	for joint in game.pump_boom.joints:
+		assert(joint.get_node("Fixed pump parts").get_meta("fixed_source_meshes") == 5)
+	assert(game.vehicle_model.get_node("Pump service bay/Fixed pump parts").mesh.get_surface_count() == 4)
+	assert(game.vehicle_model.get_node("Rear concrete inlet/Fixed pump parts").mesh.get_surface_count() == 2)
 	if not game.route_arrows[0].visible or game.route_arrows[0].position.z <= game.ambulance.position.z \
 			or game.turn_preview.text != tr("Reverse") or not game.turn_preview.visible:
 		printerr("The pump must show reverse guidance out of the bay")
@@ -187,7 +191,10 @@ func check() -> void:
 		printerr("One press at the timber bay must load the log in gentle driving mode")
 		quit(1)
 		return
-	if not game.mission_marker.visible or game.phone.current_job != tr("Sawmill") \
+	game.phone._show_action_rows(game.phone._active_jobs())
+	var destination := game.phone.action_rows.get_child(0).get_child(1) as Label
+	if not game.mission_marker.visible or game.phone.current_job != "Sawmill" \
+			or not destination.can_auto_translate() or destination.tr(destination.text) != tr("Sawmill") \
 			or not game.route_arrows.any(func(arrow: Node3D) -> bool: return arrow.visible):
 		printerr("Loading must show the sawmill as the next stop")
 		quit(1)

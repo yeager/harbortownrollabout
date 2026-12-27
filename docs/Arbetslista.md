@@ -15,8 +15,9 @@
 - [x] [Fit and verify mower hand contact at entry and both steering limits](model-reviews/district-fleet.md#ride-on-mower-controls).
 - [x] [Review gallery slots 29–36 and fit the paver lights](model-reviews/civic-fleet.md).
 - [x] [Rebuild the gullwing roof and check the glass fit](model-reviews/civic-fleet.md#gullwing-roof). Continue with the lower door recess, pillar shape and remaining mesh findings.
-- [ ] Refine the gullwing coupe roof and body finish and inspect the tipper and mixer cab lights.
-- [ ] Review the remaining 32 gallery entries and revisit emergency vehicle materials at night.
+- [x] [Review eight more vehicles and detail the concrete pump](model-reviews/north-fleet.md).
+- [ ] Inspect tipper and mixer cab lamps, vintage car and supercar signal mounts, road marker plumbing and vacuum tank ends.
+- [ ] Review the remaining 24 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).
