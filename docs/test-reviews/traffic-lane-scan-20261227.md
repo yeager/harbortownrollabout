@@ -1,0 +1,24 @@
+# Traffic lane checks on AMD Linux
+
+Baseline cac1231b, Godot NG 26443087b. Each traffic update collects the transforms and dimensions of visible city and avenue vehicles once. Forward and reversing drivers refresh their transform before the next driver moves. A single conservative bound covers every obstacle. Projecting each basis axis onto a unit direction cannot exceed its length, so the sum of the scaled half dimensions bounds the lateral projection even on a tilted road. Keep the largest bound seen during the tick. Queue blockers bypass this rejection because a vehicle outside the lane can block the junction exit.
+
+## Paired update times
+
+A temporary copy of the original traffic function alternated with the candidate inside the seeded headless drive in `tools/update_phase_profile.gd -- --drive --samples=1200`. The timer surrounded the whole traffic function including list preparation. Ten warmup updates preceded each run. Fresh XDG directories, CPU affinity 0–7 and 16–23, 16 city vehicles and four avenue vehicles. Each row has 600 calls per implementation. The order column describes the repeating four updates starting at simulation step zero. A denotes baseline.
+
+| Candidate | Order | Median µs A / B | p95 µs A / B | Total ms A / B |
+| --- | --- | ---: | ---: | ---: |
+| Shared transforms and deferred actor reads | ABBA | 1344 / 1301 | 1873 / 1796 | 848.743 / 823.488 |
+| Same | BAAB | 1336 / 1294 | 1797 / 1767 | 831.203 / 807.812 |
+| Also reject outside the lane | ABBA | 1333 / 1257 | 1692 / 1652 | 822.904 / 780.362 |
+| Same | BAAB | 1347 / 1277 | 1884 / 1766 | 846.650 / 797.344 |
+
+The final candidate reduced median traffic time by 5.2–5.7%. All four mixed runs matched both trajectory hashes over 128.81 m. Adjacent steps differ, so the reversed order checks sensitivity to which steps each implementation received. These CPU timings do not establish rendered FPS or Windows performance.
+
+## Verification
+
+- `traffic_projection` tested the lane bound in both directions for 8,192 pose pairs, including scaled and tilted actors, alongside the existing exact footprint and pedestrian comparisons.
+- `junction_queue` cleared two- and three-vehicle deadlocks and the blocked exit. `traffic_network_contacts` covered 480 moving steps, an independent braking check and standing and broken supports.
+- `emergency_traffic` and `scooter_emergency_yield` verified emergency approach, refuge and release.
+- Separate baseline and candidate drives advanced 490 steps at 1/60 s with seed 74. The ambulance transform and speed plus traffic transforms, speeds and route distances produced the same SHA-256 trace. The first 960 × 600 llvmpipe overhead comparison showed different paint on ordinary traffic cars. Their palette uses its own random generator.
+- Repeating both runs with the benchmark palette offset of zero produced byte-identical PNGs at steps 110, 220, 330 and 490. The game retains its normal randomized paint.

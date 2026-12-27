@@ -23211,11 +23211,14 @@ func _active_city_traffic() -> Array[Dictionary]:
 
 func _road_traffic_vehicles() -> Array[Dictionary]:
 	var vehicles := _active_city_traffic()
+	_append_tram_traffic(vehicles)
+	return vehicles
+
+func _append_tram_traffic(vehicles: Array[Dictionary]) -> void:
 	if is_instance_valid(tram):
 		for item: Dictionary in tram.road_cars:
 			if item.actor.is_visible_in_tree():
 				vehicles.append(item)
-	return vehicles
 
 # Near a bend, a straight lookahead can falsely hit a car that the actual lane clears.
 # Retain the inexpensive straight-road result and inspect only nearby curved conflicts.
@@ -23441,6 +23444,10 @@ func _traffic_footprint_depth(pose: Transform3D, half: Vector2, other: Transform
 	radius = ab_xz * half.x + ab_zz * half.y + b_xz * other_half.x + bz.dot(bz) * other_half.y
 	return minf(depth, radius - absf(bz.dot(offset)))
 
+# Upper bound on the half-width projected onto any unit axis, including scaled actors.
+func _traffic_span(axes: Basis, half: Vector2) -> float:
+	return axes.x.length() * half.x + axes.z.length() * half.y
+
 func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step := Vector3.ZERO) -> void:
 	if vehicle_index != BUS or walker.visible or free_drive:
 		bus_merge_time = 0
@@ -23504,11 +23511,22 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var junction_slots: Dictionary[Node3D, int] = {}
 	var junction_obstacles := _junction_vehicle_obstacles(null, parked_bounds, junction_slots)
 	var queue_blocker: Array[AABB] = []
-	var road_vehicles := _road_traffic_vehicles()
-	for item in traffic_data:
+	# Keep city drivers first, followed by the tram avenue obstacles.
+	var road_vehicles := _active_city_traffic()
+	var city_count := road_vehicles.size()
+	_append_tram_traffic(road_vehicles)
+	var poses: Array[Transform3D] = []
+	var sizes := PackedVector2Array()
+	var max_span := 0.0
+	for vehicle in road_vehicles:
+		var transform_now: Transform3D = vehicle.actor.transform
+		var half := Vector2(vehicle.width, vehicle.length)
+		poses.append(transform_now)
+		sizes.append(half)
+		max_span = maxf(max_span, _traffic_span(transform_now.basis, half))
+	for driver in city_count:
+		var item := road_vehicles[driver]
 		var actor: Node3D = item.actor
-		if not actor.is_visible_in_tree():
-			continue
 		if item.has("contact_yield_time"):
 			item.contact_yield_time = maxf(0.0, float(item.contact_yield_time) - delta)
 			if item.contact_yield_time == 0.0:
@@ -23516,6 +23534,8 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var junction_slot: int = junction_slots.get(actor, -1)
 		if item.get("junction_reverse", 0.0) > 0.0:
 			_back_traffic_out(item, delta, parked_bounds, rail_bodies)
+			poses[driver] = actor.transform
+			max_span = maxf(max_span, _traffic_span(poses[driver].basis, sizes[driver]))
 			if junction_slot >= 0:
 				junction_obstacles[junction_slot] = _traffic_bounds(item)
 			continue
@@ -23583,18 +23603,25 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		var blocking_actor: Node3D
 		var blocking_gap := INF
 		var actor_half := Vector2(half_width, reach)
-		for other in road_vehicles:
-			var other_actor: Node3D = other.actor
-			if actor == other_actor:
+		var needs_blocker := not queue_blocker.is_empty()
+		var right := pose.basis.x
+		var back := pose.basis.z
+		var side_limit := half_width + right.length() * max_span + .001
+		for obstacle in road_vehicles.size():
+			if obstacle == driver:
 				continue
-			# Earlier vehicles can already have moved during this tick.
-			var other_pose := other_actor.transform
-			# A junction blocker is matched by bounds even when its centre is
-			# behind us. Otherwise the forward gap is infinite in that half-plane.
-			if queue_blocker.is_empty() and pose.basis.z.dot(other_pose.origin - pose.origin) >= 0.0:
-				continue
-			var other_half := Vector2(other.width, other.length)
+			var other_pose := poses[obstacle]
+			if not needs_blocker:
+				var offset := other_pose.origin - pose.origin
+				if absf(right.dot(offset)) > side_limit or back.dot(offset) >= 0.0:
+					continue
+			var other_half := sizes[obstacle]
 			var gap := _moving_vehicle_gap(pose, actor_half, other_pose, other_half)
+			# Queue blockers still need bounds matching outside the forward lane.
+			if gap == INF and not needs_blocker:
+				continue
+			var other := road_vehicles[obstacle]
+			var other_actor: Node3D = other.actor
 			if gap < TRAFFIC_CLOSE_GAP:
 				gap = _traffic_route_vehicle_gap(item, other_pose, other_half, gap, route_probe)
 			if emergency and other_actor.is_visible_in_tree():
@@ -23602,7 +23629,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			if gap < 8.0 and other.tractor and pose.basis.z.dot(other_pose.basis.z) > .8 and float(other.speed) < float(item.cruise) - .5:
 				if street_signals.red_clearance(other_pose.origin, -other_pose.basis.z, other_half.y) > 1.5:
 					tractor_gap = minf(tractor_gap, gap)
-			if not queue_blocker.is_empty() and queue_gap <= .1 and queue_gap + 1.0 < blocking_gap:
+			if needs_blocker and queue_gap <= .1 and queue_gap + 1.0 < blocking_gap:
 				var other_slot: int = junction_slots.get(other_actor, -1)
 				var other_bounds := junction_obstacles[other_slot] if other_slot >= 0 else _traffic_bounds(other)
 				if other_bounds == queue_blocker[0]:
@@ -23708,6 +23735,8 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		_place_traffic(item)
 		_steer_traffic_car(item,old_heading,travel)
 		# Later drivers must see the vehicle's latest position in this update.
+		poses[driver] = actor.transform
+		max_span = maxf(max_span, _traffic_span(poses[driver].basis, actor_half))
 		if junction_slot >= 0:
 			junction_obstacles[junction_slot] = _traffic_bounds(item)
 		var turn := _traffic_turn_intent(item.route, item.distance, 1.0, actor.basis.x, clampf(float(item.cruise) * 2.0, 6.0, 16.0))

@@ -24,6 +24,17 @@ func run() -> void:
 		if i < 3:
 			a = Transform3D.IDENTITY
 			b = Transform3D(Basis.IDENTITY, Vector3(half.x + other_half.x + (i-1)*.0001, 0, 0))
+		# Exercise the lane rejection bound with either vehicle scaled or tilted.
+		for reverse in [false, true]:
+			var driver := b if reverse else a
+			var obstacle := a if reverse else b
+			var right := driver.basis.x
+			var across := absf(right.dot(obstacle.basis.x)) * other_half.x + absf(right.dot(obstacle.basis.z)) * other_half.y
+			var bound: float = right.length() * game._traffic_span(obstacle.basis, other_half) + .001
+			if across > bound:
+				printerr("Lane rejection underestimated the projected width at ", i)
+				game._finish_quit(false, 1)
+				return
 		var expected: float = baseline.reference_depth(a, half, b, other_half)
 		if expected != game._traffic_footprint_depth(a, half, b, other_half):
 			printerr("Depth mismatch at ", i)
