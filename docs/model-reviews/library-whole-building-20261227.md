@@ -32,3 +32,15 @@ The delivered GLB contains 219 meshes, 222 primitives, 20 materials and no image
 ## Pinned verification and limits
 
 `tests/street_addresses.gd` passed on pinned Godot NG: 76 unique property addresses, a library plaque, a book return against the wall clear of that plaque, and a projecting book sign aligned with the wall and above the sidewalk. This test does not prove a continuous walkable route to the door or evaluate all repeat entrances. No active source or frame-rate change was made; Linux captures do not establish Windows performance.
+
+## Core sidewalk approach follow-up, current main `777e44e0`
+
+The baseline review's grass gap to the core main door has a bounded correction in [`main.gd`](../../scripts/main.gd). A single solid 1.95 m wide paving wedge uses the existing sidewalk finish, runs from the north sidewalk at world z 6.70/y −0.02 to the modeled granite threshold at z 11.25/y 0.35, and has a matching convex collision body. Its top rises about 1:12.3 along the 4.55 m route. This describes player walking in the game; it is not a certified real-world accessibility assessment. The six western library copies are unchanged. The architectural references cited above remain the context for the civic entrance.
+
+![Baseline and integrated core library front, sidewalk, side and threshold views by day and night](../verification/library-sidewalk-approach-20261227.jpg)
+
+The sheet pairs an isolated exact-main baseline with integrated current-main game views at 1280 × 800 on pinned Godot NG `26443087b`, AMD OpenGL Compatibility. Near/far front and close sidewalk/side/threshold views show a continuous route without a visible grass gap or floating slab; the path avoids the book return, street signs and tree trunks in the sampled site. Its first 0.55 m lies over the sidewalk; the remaining wedge is clear of the main road, whose asphalt edge is at z 4.8.
+
+On integrated current main, `tests/street_addresses.gd` and `tests/world_name_signs.gd` passed in separate fresh XDG homes. A focused scratch check verified continuous sampled `_foot_height` values, clear building/roadside walking checks through z 11.20, a raycast collision top within 0.001 m of the walking profile, and matching ramp/threshold height. Normal `_walk` input carried the player from sidewalk z 6.65 to the doorway limit z 11.2475 and back to the sidewalk without sticking. The modeled threshold spans z 11.175–11.525; a terrain-height drop just beyond its inner edge at z 11.526 is inside the blocking building volume and cannot be reached by normal walking. The route's lateral edges remain open and are not represented as a real-world accessible ramp.
+
+A paused, fixed-camera same-process path hide/restore A/B/A/B probe measured **one additional draw and 12 primitives** at both front and oblique views; repeat A and B stages were stable. The close and distant day/night screenshots check appearance, but no guarded frame-time improvement or Windows performance result is claimed. The conservative **45/100 whole-building rating remains unchanged** because rear treatment, materials and six repeat approaches remain below the 99 target.

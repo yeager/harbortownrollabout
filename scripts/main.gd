@@ -12390,6 +12390,9 @@ func _foot_height(x: float,z: float, reference_height := NAN) -> float:
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
 	var road := _surface_height(x,z)
+	if absf(x - 16.0) <= .975 and z >= 6.70 and z <= 11.525:
+		# Continue the ramp height across the modeled threshold lip.
+		road = maxf(road, lerpf(-.02, .35, clampf((z - 6.70) / 4.55, 0.0, 1.0)))
 	if is_nan(deck): return road
 	# The end-on jetty passes below the bridge. Preserve the supported level
 	# of walkers and vehicles instead of dropping a bridge exit onto the pier.
@@ -14291,6 +14294,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		_detail_library_portal(model)
 		_build_library_threshold_grille(model)
 		_build_library_frontage(model)
+		_build_library_approach()
 	elif sign_text == "Vårdcentralen":
 		_fit_clinic_canopy_metalwork(model)
 		_build_clinic_canopy_lights(model)
@@ -14537,6 +14541,44 @@ func _build_library_threshold_grille(library: Node3D) -> void:
 	for rail in 7:
 		_make_box("Raised scraper rail %d" % rail, Vector3(1.613,.010,.008),
 			Vector3(0,.006,(rail-3)*.020), Color.WHITE, false, grille).material_override = alloy
+
+func _build_library_approach() -> void:
+	# A solid paving wedge joins the north sidewalk to the core threshold.
+	const START_Z := 6.70
+	const END_Z := 11.25
+	var half_width := .975
+	var half_length := (END_Z - START_Z) * .5
+	var points: Array[Vector3] = [
+		Vector3(-half_width, -.02, -half_length), Vector3(-half_width, .35, half_length),
+		Vector3(half_width, .35, half_length), Vector3(half_width, -.02, -half_length),
+		Vector3(-half_width, -.20, -half_length), Vector3(-half_width, -.20, half_length),
+		Vector3(half_width, -.20, half_length), Vector3(half_width, -.20, -half_length),
+	]
+	var faces: Array = [[0,1,2,3], [4,7,6,5], [4,5,1,0], [7,3,2,6], [4,0,3,7], [5,6,2,1]]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for face: Array in faces:
+		var normal: Vector3 = (points[face[1]] - points[face[0]]).cross(points[face[2]] - points[face[0]]).normalized()
+		for index in [0,1,2,0,2,3]:
+			surface.set_normal(normal)
+			surface.add_vertex(points[face[index]])
+	var ramp := MeshInstance3D.new()
+	ramp.name = "Library sidewalk approach"
+	ramp.mesh = surface.commit()
+	ramp.position = Vector3(16.0, 0.0, (START_Z + END_Z) * .5)
+	ramp.material_override = sidewalk_finish
+	ramp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ramp.add_to_group("pedestrian_only_pavement")
+	add_child(ramp)
+	var body := StaticBody3D.new()
+	body.name = "Library sidewalk approach collision"
+	body.position = ramp.position
+	var shape := CollisionShape3D.new()
+	var wedge := ConvexPolygonShape3D.new()
+	wedge.points = PackedVector3Array(points)
+	shape.shape = wedge
+	body.add_child(shape)
+	add_child(body)
 
 func _build_library_frontage(library: Node3D) -> void:
 	var chute := preload("res://environment/library_return.glb").instantiate() as Node3D
