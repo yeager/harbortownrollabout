@@ -1,5 +1,8 @@
 extends SceneTree
 ## Geometry probe. Pass -- --live for normal city updates and pedestrian holds.
+## Run --save-turn followed by --resume-turn with the same isolated profile.
+var save_turn := "--save-turn" in OS.get_cmdline_user_args()
+var resume_turn := "--resume-turn" in OS.get_cmdline_user_args()
 var live := "--live" in OS.get_cmdline_user_args()
 
 const STEER := .46
@@ -11,7 +14,12 @@ func _initialize() -> void:
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game._start_game()
+	if resume_turn:
+		game._resume_road_checkpoint()
+		assert(game.mode == "playing" and game.pending_fleet_restore.is_empty())
+		assert(game._fleet_parked_snapshot().size() == 3)
+	else:
+		game._start_game()
 	game.set_process(false)
 	game.set_physics_process(false)
 	game.ui.hide()
@@ -42,7 +50,7 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("user://spare-bays.png") == OK)
 	var initial: Vector3 = game.walker.position
-	for id in game.WESTERN_ROW:
+	for id in ([] if resume_turn else game.WESTERN_ROW):
 		if id < 0:
 			continue
 		var car: Node3D = game.parked_cars[id]
@@ -53,7 +61,11 @@ func run() -> void:
 		assert(game._nearest_car() == id, str("Wrong door ", id))
 	game.walker.position = initial
 	var traffic_start: Vector3 = game.traffic_data[0].actor.position
-	var walker_start: Vector3 = game.walker_data[0].actor.position
+	var walker_start := {}
+	for item in game.walker_data:
+		if item.actor.visible:
+			walker_start[item.actor] = item.actor.position
+	var walkers_moved := {}
 	var total := 0
 	var rebuilds := 0
 	for returning in [false, true]:
@@ -69,7 +81,12 @@ func run() -> void:
 			var destination := home
 			if not returning:
 				destination.origin.x -= game.WESTERN_PITCH
-			var offset := destination.origin.x - car.position.x
+			if resume_turn and not returning and id != game.ELECTRIC_SEDAN:
+				assert(car.transform.is_equal_approx(destination))
+				continue
+			var replay: bool = resume_turn and not returning
+			var start := home.origin if replay else car.position
+			var offset := destination.origin.x - start.x
 			assert(is_equal_approx(absf(offset), game.WESTERN_PITCH))
 			var rear := 0.0
 			var front := 0.0
@@ -79,7 +96,7 @@ func run() -> void:
 			rig.wheelbase = rear - front
 			var radius: float = rig.wheelbase / tan(STEER)
 			var passes := 4 if id == game.ELECTRIC_SEDAN else 3
-			var axle := car.position - Vector3.BACK * rear
+			var axle := start - Vector3.BACK * rear
 			var angle := 0.0
 			var record := {"id": id, "key": keys[id], "pose": car.transform}
 			var samples := 0
@@ -87,7 +104,7 @@ func run() -> void:
 			for leg in legs(offset, radius, passes):
 				var count := ceili(absf(leg.x) / STEP)
 				var travel := leg.x / count
-				if live:
+				if live and not replay:
 					# Stop at each change of steering before setting off again.
 					var lock := atan(rig.wheelbase * leg.y)
 					while not is_equal_approx(rig.front_axle[0].rotation.y, lock):
@@ -104,12 +121,23 @@ func run() -> void:
 					var yaw := PI + next
 					var basis := Basis(Vector3.UP, yaw)
 					var pose := Transform3D(basis, axle - basis.z * rear)
+					if replay:
+						angle = next
+						if leg_index == 1 and step == count - 1:
+							assert(car.position.distance_to(pose.origin) < .001 and car.basis.is_equal_approx(pose.basis), str("Reloaded ", car.transform, " expected ", pose))
+							print("Recovered angled sedan and both displaced neighbours")
+							replay = false
+						continue
 					record.pose = pose
 					if live:
 						if leg_index == 0 and step == 10:
 							check_blocker(game, record, car)
 						var grid: Dictionary = game.walker_parked_grid_cache
 						game._process(STEP)
+						if step == 10:
+							for actor: Node3D in walker_start:
+								if actor.visible and actor.position.distance_to(walker_start[actor]) > .1:
+									walkers_moved[actor] = true
 						if not is_same(grid, game.walker_parked_grid_cache):
 							rebuilds += 1
 					assert(game._restore_fleet_parked([record]), str(id, " blocked at ", pose.origin))
@@ -121,6 +149,10 @@ func run() -> void:
 						assert(absf(game._surface_height(wheel.x, wheel.z) - axle.y) < .001)
 					angle = next
 					samples += 1
+				if save_turn and id == game.ELECTRIC_SEDAN and leg_index == 1:
+					print("Saving mid-turn ", car.transform)
+					game._finish_quit(true)
+					return
 				if graphical and leg_index == 1:
 					await capture(game, id, returning)
 				leg_index += 1
@@ -135,7 +167,8 @@ func run() -> void:
 		assert(game._restore_fleet_parked(snapshot))
 	if live:
 		assert(traffic_start.distance_to(game.traffic_data[0].actor.position) > .1)
-		assert(walker_start.distance_to(game.walker_data[0].actor.position) > .1)
+		print("Visible walkers displaced ", walkers_moved.size(), " of ", walker_start.size())
+		assert(not walkers_moved.is_empty())
 		print("Live grid rebuilds ", rebuilds, " during ", total, " travel steps")
 	print("Apron geometry passed at ", total, " poses")
 	game._finish_quit(false)

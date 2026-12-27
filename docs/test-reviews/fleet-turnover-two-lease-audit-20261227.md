@@ -87,3 +87,9 @@ Run tests/fleet_apron_turns.gd with -- --live to step the city at 50 ms interval
 During travel, grid replacements fell from 2,656 to 30. The cache now compares the inclusive cell ranges of changed rectangles. Exact collision queries still use current bounds. Changes in slot count or transitions to unbounded checks force a rebuild.
 
 On NG 26443087b tests/pedestrian_parked_grid.gd matched 29,524 full-scan queries and compared 1,000 moving poses against freshly built grids. Alternating full build, cache, cache and full build took 49.871, 3.362, 3.211 and 49.484 ms per thousand respectively. These are local CPU timings for moving bounds. No gameplay FPS or Windows gain was measured.
+
+## Fresh process during a turn
+
+Run tests/fleet_apron_turns.gd with -- --live --save-turn in a fresh isolated profile, then -- --live --resume-turn in a second process using that profile. The first run quits after the first curved leg of the sedan, with the estate and fastback already displaced. The second checks all three transforms against the route before making further changes. It reconstructs the known stop from the original home and wheelbase, without driving through the completed legs.
+
+On AMD Linux NG 26443087b the sedan matched within 1 mm and its basis matched approximately. All 1,758 remaining travel steps passed and the final home snapshot was empty. Checking only one walker at the end had failed on a shorter replay. Sampling during the route observed all 20 visible walkers move over 10 cm in both the fresh resume and uninterrupted 2,708-step control. The checkpoint preserves transforms. The test supplies the route and leg index, so persisting automatic movement intent and handling player takeover remain open.
