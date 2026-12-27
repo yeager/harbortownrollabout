@@ -89,8 +89,10 @@ func _fit(sleeve: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 	sleeve.scale = Vector3(.82, (a.distance_to(b) + .045) / .65, .82)
 
 func reset() -> void:
+	motor.stop()
 	show()
 	body.position = START
+	body.velocity = Vector2.ZERO
 	heading = FORWARD.angle() + PI * .5
 	steer = 0.0
 	visual_steer = 0.0
@@ -104,6 +106,9 @@ func park() -> void:
 	hide()
 
 func drive(throttle: float, turn: float, delta: float) -> void:
+	if throttle == 0.0 and speed == 0.0 and steer == turn and visual_steer == steer:
+		return
+	var previous_steer := visual_steer
 	var target := throttle * (5.5 if throttle > 0 else 1.65)
 	var braking := is_zero_approx(throttle) or throttle * speed < 0
 	speed = move_toward(speed, target, delta * (6.0 if braking else 2.7))
@@ -140,13 +145,15 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 			motor.play()
 	else:
 		motor.stop()
-	_pose()
+	_pose(previous_steer != visual_steer)
 
-func _pose() -> void:
+func _pose(update_grips := true) -> void:
 	position = Vector3(body.position.x, .006, body.position.y)
 	rotation.y = -heading
-	wheel.basis = Basis(wheel_axis, -visual_steer * 1.18)
-	_pose_arms()
+	# Hands and sleeves are in cart-local space and follow the wheel alone.
+	if update_grips:
+		wheel.basis = Basis(wheel_axis, -visual_steer * 1.18)
+		_pose_arms()
 	for tyre: Node3D in tyres:
 		var yaw := -visual_steer * deg_to_rad(33) if tyre.position.z < 0 else 0.0
 		tyre.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, roll)

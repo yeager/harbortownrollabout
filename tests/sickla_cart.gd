@@ -14,10 +14,26 @@ func run() -> void:
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var initial: Vector2 = cart.body.position
 	var front: Vector2 = cart.FORWARD.normalized()
+	# Looking around and turning the wheel must still work while parked.
+	var view: Basis = district.camera.basis
+	district._rotate_camera(Vector2(50, -20), false)
+	await physics_frame
+	await physics_frame
+	assert(district.camera.basis != view and cart.body.position == initial)
+	for i in 24:
+		cart.drive(0, 1, dt)
+	assert(cart.body.position == initial and cart.wheel.basis.x.y < 0)
+	for i in 24:
+		cart.drive(0, 0, dt)
+	assert(is_zero_approx(cart.wheel.basis.x.y) and not cart.motor.playing)
 	for i in 60:
 		cart.drive(1, 0, dt)
 	assert((cart.body.position - initial).dot(front) > 1)
 	assert(cart.motor.playing)
+	district.show_cart()
+	assert(cart.body.velocity == Vector2.ZERO and not cart.motor.playing)
+	for i in 60:
+		cart.drive(1, 0, dt)
 	for i in 140:
 		cart.drive(-1, 0, dt)
 	assert(cart.speed < 0 and cart.speed >= -1.65)

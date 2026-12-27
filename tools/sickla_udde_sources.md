@@ -52,3 +52,9 @@ Press 4 to start on Sickla Kanalgata. W or Up accelerates, S or Down brakes and 
 The existing [golf cart](../docs/model-reviews/golf-cart.md) loads on demand. The builder intersects the road footprint with the walkable surface to generate `environment/sickla_road.tres`. A circular collider follows this flat boundary and nudges the cart away from kerbs. The front tyres, steering wheel and hands follow manual steering and automatic kerb corrections. The visual correction decays independently of driving input. The viewer has no city transfer, saved vehicle state or ambient traffic.
 
 Pinned Linux tests covered both steering directions, grip alignment, braking, reverse and 72 simulated seconds of continuous throttle around the bend with 61 boundary contacts. The headless and AMD graphical menu tests each completed two round trips including keyboard acceleration. The regenerated district and both collision resources matched byte for byte.
+
+### Cart steering update check
+
+Compared with b20a1b9a on AMD Linux using NG 26443087b. Reset each cart and call drive at 60 Hz for 4,320 steps per case. Compare the cart transform, speed, body velocity, wheel, tyres, hands and sleeves at each step. With no throttle or steering, all 4,320 steps skip the driving update. With full forward throttle and no manual steering, 4,108 steps skip wheel and arm fitting. With full throttle and steering set to sin(step × 0.03), 452 steps skip fitting.
+
+Only sleeve transforms differed. Maximum displacement of the local origin or unit axis endpoints was below 0.00000022 m. Fixed 60 Hz GL cockpit captures at peak automatic steering (step 718, zero-based) and one second later matched the original PNGs byte for byte. These counts measure avoided updates. No FPS estimate follows from them.
