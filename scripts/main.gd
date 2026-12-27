@@ -530,6 +530,11 @@ var run_ready_hint_time := 0.0
 var police_gates: Array[Dictionary] = []
 var walker: Node3D
 var parked_cars: Array[Node3D] = []
+# The vehicle catalog is constant. Validate mutable home entries against a
+# separate lookup, without reconstructing the catalog on each parking step.
+var _fleet_keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+var _fleet_rigid: Array[bool] = []
+var _fleet_reserved: Array[bool] = []
 var fleet_home_registry: Array[Dictionary] = []
 const FleetApronRoute = preload("res://scripts/fleet_apron_route.gd")
 var fleet_apron_route: FleetApronRoute
@@ -18162,6 +18167,8 @@ func _park_at_home(body: Node3D, index: int) -> void:
 
 func _snapshot_fleet_homes() -> void:
 	fleet_home_registry.clear()
+	_fleet_rigid.clear()
+	_fleet_reserved.clear()
 	assert(parked_cars.size() == VEHICLE_SCENES_ALL.size())
 	var rigid_ids := {}
 	for index: int in FLEET_RIGID_ROAD_CARS:
@@ -18171,6 +18178,8 @@ func _snapshot_fleet_homes() -> void:
 		var pose := parked_cars[index].transform
 		var bounds := parked_local_bounds[index]
 		assert(pose.origin.is_finite() and bounds.has_volume())
+		_fleet_rigid.append(index in FLEET_RIGID_ROAD_CARS)
+		_fleet_reserved.append(index in FLEET_RESERVED_PURPOSE)
 		fleet_home_registry.append({"id": index, "pose": pose, "bounds": bounds,
 			"rigid_road_car": index in FLEET_RIGID_ROAD_CARS,
 			"reserved_purpose": index in FLEET_RESERVED_PURPOSE})
@@ -18180,8 +18189,8 @@ func _valid_fleet_home_registry() -> bool:
 		return false
 	for index in fleet_home_registry.size():
 		var item: Dictionary = fleet_home_registry[index]
-		if item.get("id", -1) != index or item.get("rigid_road_car", null) != (index in FLEET_RIGID_ROAD_CARS) \
-				or item.get("reserved_purpose", null) != (index in FLEET_RESERVED_PURPOSE) \
+		if item.get("id", -1) != index or item.get("rigid_road_car", null) != _fleet_rigid[index] \
+				or item.get("reserved_purpose", null) != _fleet_reserved[index] \
 				or not item.get("pose", Transform3D()).origin.is_finite():
 			return false
 	return true
@@ -18192,7 +18201,7 @@ func _fleet_apron_plan(id: int, rig: RefCounted, returning: bool, resume := fals
 	var car: Node3D = parked_cars[id]
 	if not car.visible or rig.wheels.size() != 4 or rig.wheelbase < 1:
 		return null
-	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	var keys := _fleet_keys
 	var home: Transform3D = fleet_home_registry[id].pose
 	var route := FleetApronRoute.new(keys[id], home.origin, WESTERN_PITCH, rig.rear, rig.wheelbase,
 			4 if id == ELECTRIC_SEDAN else 3, returning)
@@ -18205,7 +18214,7 @@ func _fleet_apron_plan(id: int, rig: RefCounted, returning: bool, resume := fals
 
 func _fleet_parked_snapshot() -> Array[Dictionary]:
 	var snapshot: Array[Dictionary] = []
-	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	var keys := _fleet_keys
 	for index in parked_cars.size():
 		if index not in FLEET_RIGID_ROAD_CARS or index == vehicle_index:
 			continue
@@ -18223,7 +18232,7 @@ func _restore_fleet_parked(saved: Variant, stage := false, validate_only := fals
 			or not _valid_fleet_home_registry():
 		return false
 	var seen := {}
-	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	var keys := _fleet_keys
 	for value in saved:
 		if not value is Dictionary or not value.has("id") or not value.has("key") or not value.has("pose") \
 				or not value.id is int or not value.key is String or not value.pose is Transform3D:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Cache immutable vehicle keys and parking eligibility. [Paired checks](test-reviews/fleet-apron-route-20261227.md#parking-validation-cost) matched 1,354 decisions and reduced mean validation time by 23.1% on Linux.
 - [x] Enable [automatic western parking](test-reviews/fleet-apron-route-20261227.md#automatic-western-row) for three cars with a 45-second interval, live stops, takeover and checkpoint recovery. Other rows still need surveyed routes.
 - [x] Add [parking route checkpoints](test-reviews/fleet-apron-route-20261227.md) and verify recovery within a curve, at a leg boundary and during player takeover.
 - [x] Fit temporary drivers to the estate, fastback and electric sedan in tests/fleet_apron_turns.gd. Godot NG 26443087b passed 2,708 live poses with palm checks during steering and cabin restoration on departure. Six close views exposed opaque parked glass and a low estate eye line. Reviewed both corrections in daylight and darkness.

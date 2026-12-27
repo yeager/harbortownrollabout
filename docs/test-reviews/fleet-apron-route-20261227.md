@@ -26,3 +26,18 @@ Normal play checks for a departure after 45 seconds and retries an unavailable s
 The controller validates the destination without committing it and validates each subsequent movement before rolling the tyres. When the player approaches on foot within 4 m, the driver stops. A failed placement keeps the driver in place and retries after a quarter second. A persistent obstruction can hold the row indefinitely. Direct takeover cancels the trip. The controller restores the cabin and straightens the front wheels when finished.
 
 On Linux Godot NG 26443087b, tests/fleet_automatic.gd exercised the occupied destination, pause, walker proximity and pedestrian hold. The six trips completed in 499, 489, 601, 601, 489 and 499 updates of 50 ms including holds. Six 1280 × 720 Compatibility captures showed the vacancy moving along the row and back. The test positions the player ambulance on the grass to observe the lot. The final parked snapshot was empty. The home registry and fleet parking tests passed. A separate --save-turn --partial run followed by --resume-turn --automatic recovered at step 80 and reached the correct bay via normal process updates. The angled player takeover also passed. No other parking lots are enabled.
+
+## Parking validation cost
+
+Every 5 cm movement previously rebuilt vehicle keys from 77 paths and searched the same two constant membership lists for every home. The game now keeps the keys and independent expected eligibility flags. It still validates each mutable home record and checks moving obstacles on every attempted placement.
+
+For a paired local CPU check, a temporary subclass of the current main script also exposed the unchanged validation and restore methods from 9e57f9af under distinct names. Godot NG 26443087b ran headless on AMD Linux logical CPUs 4, 5, 20 and 21 with the city held after starting play. Both implementations validated each of 1,354 outbound poses against the initial parked fleet without committing moves. All decisions agreed, including 786 accepted and 568 blocked positions. Each timed block repeated the same list three times.
+
+| Order | Original µs per call | Cached µs per call |
+| --- | --- | --- |
+| ABBA | 105.34, 105.40 | 81.24, 80.65 |
+| BAAB | 106.33, 105.90 | 81.56, 81.68 |
+
+Mean validation time fell from 105.74 to 81.28 µs, a 23.1% reduction in this isolated check. No whole-frame timing or Windows result is implied.
+
+Fleet home registry, automatic parking, north parking restoration and checkpoint vehicle ID tests passed. The registry test now flips each of the two flags independently for all 77 homes and requires rejection. Six 1280 × 720 Compatibility captures showed the same positions and trip lengths as the baseline. The live views were not pixel-identical, with 7,516–12,888 pixels per view differing by more than ten channel levels.

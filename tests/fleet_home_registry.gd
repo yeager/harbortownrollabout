@@ -11,8 +11,14 @@ func check_registry() -> void:
 		printerr("Fleet registry invalid after setup")
 		quit(1)
 		return
+	assert(game._fleet_keys == game.CheckpointVehicles.keys(game.VEHICLE_SCENES_ALL))
 	for index in game.VEHICLE_SCENES_ALL.size():
 		var entry: Dictionary = game.fleet_home_registry[index]
+		for field in ["rigid_road_car", "reserved_purpose"]:
+			var original_flag: bool = entry[field]
+			entry[field] = not original_flag
+			assert(not game._valid_fleet_home_registry(), str("Changed ", field, " accepted for ", index))
+			entry[field] = original_flag
 		if entry.id != index or entry.pose != game.parked_cars[index].transform:
 			printerr("Fleet home pose mismatch: ", index)
 			quit(1)
