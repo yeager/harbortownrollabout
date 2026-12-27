@@ -28,3 +28,13 @@ The delivered [`polisstation.glb`](../../environment/polisstation.glb) contains 
 ## Pinned verification and limits
 
 `tests/police_station_gates.gd` passed on pinned Godot NG: station glazing rows, canopy and yard fixtures, pedestrian path and two-way gate clearance, vehicle gate access, patrol-car parking, minibus clearance and motorcycle mission flow. The matched captures establish day/night appearance at the sampled viewpoints, not wet/snow material quality or frame-rate performance. No active source was changed; Linux captures do not establish Windows performance.
+
+## Public entrance sightline follow-up, current main `2ff6ca79`
+
+The audit above found that a street tree screened the public canopy and pedestrian gate. The same [police-building references](#core-police-station-whole-building-audit-current-main-b8e5829d) support a clearly marked public entrance. In [`main.gd`](../../scripts/main.gd), the center frontage tree at world position `(-32, -8.6)` is now omitted; the two neighboring frontage trees remain. The skipped tree index is reserved so later street trees retain their species and rotation choices. No building mesh, material, route or gate geometry changed, and removing the trunk adds no new street obstruction.
+
+![Baseline and integrated police entrance at near and far day and night views](../verification/police-entrance-tree-20261227.jpg)
+
+The sheet pairs exact-main baseline and integrated actual-city views at the same near/far camera positions in daylight and night. The entrance canopy and pedestrian gate read more clearly at near distance, while the two remaining trees keep the frontage planted. Passing traffic differs between runs. On the pinned Godot NG `26443087b`, `tests/police_station_gates.gd` passed again on the integrated source, including walking access from both sides and patrol/minibus/motorcycle gate flows. A paused same-process A/B/A/B visibility toggle of the removed tree at the fixed near-day camera reported `6166/6158/6166/6158` draw calls and `1,195,226/1,081,466/1,195,226/1,081,466` primitives. This is draw ownership for one pose, not a measured frame-time or Windows FPS improvement.
+
+The provisional six-axis **45/100** whole-building score remains unchanged: flat materials, repetitive elevations and the broad roof still limit the building. Further views, seasons and performance measurements remain open.

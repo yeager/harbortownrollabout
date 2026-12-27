@@ -16228,7 +16228,10 @@ func _install_fire_rack(model: Node3D, scene: PackedScene, side: float) -> void:
 func _build_trees() -> void:
 	for x in range(-40, 45, 8):
 		if absf(x) < 7: continue
-		if x not in [-24,-16]: # Keep the police driveway and bakery frontage clear.
+		if x == -32:
+			# Reserve the tree index so all later species and rotations stay stable.
+			tree_count += 1
+		elif x not in [-24,-16]: # Keep the police driveway and bakery frontage clear.
 			var north_tree := Vector3(x, 0, -8.6)
 			if x == -8:
 				north_tree = Vector3(-12.7, 0, -22.8)
