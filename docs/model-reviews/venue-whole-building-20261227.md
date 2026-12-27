@@ -26,3 +26,17 @@ The double-height glazed corner, narrow dark mullions, vertical sign, dark horiz
 ## Functional and technical checks
 
 `tests/venue.gd` passed on pinned Godot NG `26443087b`: sign, corner glazing, stylist, two stations, two solid envelopes and 64 exterior approach points. `tests/city_infill_access.gd` passed: 39 existing destinations retained 2 m clearance, with 29 paths and four young trees accounted for. These checks cover path clearance and collision at sampled points; they do not prove every possible pedestrian route or night exposure setting. No frame-rate change, Windows result or new asset is claimed.
+
+## Rejected attached-mass site pilot
+
+An isolated copy of current main `55c11d21` tested a 12.5 m tall adjoining volume behind the salon and a broader hard paved front apron. The candidate kept the original Venue and Petal Power entrances and two path segments. Its procedural addition had five batched mesh surfaces and 756 triangles; no timed frame-rate measurement was made. This was a **site-layout experiment**, not an active model revision. The independent [Manchester shopfront guide](https://www.manchester.gov.uk/__data/assets/file/0021/125175/shopfront_and_signage_design_guide.pdf#page=34) remained the public architectural context; the owner's original photo stayed private.
+
+The paired actual-city captures place current main on the **left** and the scratch candidate on the **right** at matching front near/far, rear near and stair-side near camera poses. Both day and night use pinned Godot NG `26443087b`, AMD OpenGL Compatibility at 1280 × 800. The composites contain game captures only.
+
+![Current Venue at left and rejected attached-mass candidate at right, daytime](../verification/venue-attached-mass-pilot-day-20261227.jpg)
+
+![Current Venue at left and rejected attached-mass candidate at right, night](../verification/venue-attached-mass-pilot-night-20261227.jpg)
+
+`tests/city_infill_access.gd` passed in the scratch copy: 39 destinations retained 2 m clearance, with 29 paths and four young trees. A separate scratch check passed 32 Venue approach samples, 32 Petal Power approach samples and a blocked point inside the new mass. The **unmodified** `tests/venue.gd` failed at line 52 because it requires exactly two building collision envelopes; the candidate added a third. Any future integration needs an explicit collision-test revision and renewed gameplay checks.
+
+The taller front silhouette and immediate paving help, but the near side and rear become a large blank wall, and the upper windows glow too brightly at night. Most of the lot remains lawn, so the dense paved setting in the owner's reference is still absent. **Reject the pilot:** no source integration and no change to the provisional 50/100 score. Further site work should use a narrower articulated upper mass, controlled window lighting and a measured paved forecourt, then recheck the Venue and Petal Power approaches, collisions, day/night graphics and render cost.
