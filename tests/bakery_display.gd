@@ -1,0 +1,35 @@
+extends SceneTree
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var display := preload("res://scripts/bakery_display.gd").new()
+	var expected: Array[Vector3] = []
+	for copy in 2:
+		var bakery := preload("res://environment/bageri.glb").instantiate()
+		root.add_child(bakery)
+		var loaves := bakery.find_children("Bread in the window*", "MeshInstance3D", true, false)
+		assert(loaves.size() == 24)
+		for loaf: MeshInstance3D in loaves:
+			for vertex in loaf.mesh.get_faces():
+				expected.append(loaf.global_transform * vertex)
+		display.install(bakery)
+		assert(not bakery.find_child("Bread in the window*", true, false))
+		var panels := bakery.find_children("Bread display", "MeshInstance3D", true, false)
+		assert(panels.size() == 2)
+		var offset := 0
+		for panel: MeshInstance3D in panels:
+			assert(panel.mesh == display.shelves[panel.get_parent().name] and panel.mesh.get_surface_count() == 1)
+			for vertex in panel.mesh.get_faces():
+				assert(expected[offset].distance_to(panel.global_transform * vertex) < .00001)
+				offset += 1
+		assert(offset == expected.size())
+		expected.clear()
+		bakery.free()
+	for value in [0.0, .45, 1.0, 0.0]:
+		display.set_night(value)
+		for material in [display.crust,display.backing]:
+			assert(is_equal_approx(material.get_shader_parameter("night"),value))
+	print("Both shelf meshes preserve the full triangle stream and share daylight transitions.")
+	quit()

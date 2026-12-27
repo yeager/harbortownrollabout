@@ -194,6 +194,7 @@ var estate_instrument_lights: Array[StandardMaterial3D] = []
 var traffic_running_lenses: Array[StandardMaterial3D] = []
 var mixer_side_marker_finish: StandardMaterial3D
 var library_glazing: ShaderMaterial
+var bakery_display := preload("res://scripts/bakery_display.gd").new()
 var bus_plate_finish: StandardMaterial3D
 var bus_plate_lamp_finish: StandardMaterial3D
 var refuse_plate_lamp_finish: StandardMaterial3D
@@ -14432,6 +14433,7 @@ func _build_west_bakery_approach(home: Node3D, wall: AABB) -> void:
 	])
 
 func _finish_bakery_awning(model: Node3D) -> void:
+	bakery_display.install(model)
 	var burgundy := _material(Color("#90434b"), .94, false, "weave")
 	var cream := _material(Color("#f4e3bf"), .94, false, "weave")
 	burgundy.uv2_scale = Vector3.ONE * 3.0
@@ -17181,6 +17183,7 @@ func _update_daylight(delta: float) -> void:
 	graphics_quality.optics.apply_air(city_env, city_sun, graphics_quality, night)
 	if library_glazing:
 		library_glazing.set_shader_parameter("night", night)
+	bakery_display.set_night(night)
 	warehouse.update_vehicle_lights(night)
 	mobile_crane.update_carrier_lights(night)
 	paving.update_work_lights(night)

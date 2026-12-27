@@ -55,3 +55,26 @@ Both orientations use the same local plaque attachment between door and display 
 
 The western entrances remain visually repetitive. Upper-floor and display glazing look flat after dark. These entrance checks do not establish whole-building quality or interior access.
 The bakery access, delivery receipt layout, street address and vehicle contact release scenarios passed. The address test retained 76 unique property addresses.
+
+## Bakery display lighting
+
+The [Ischgl bakery interior](https://www.baeckerei-kurz.at/standorte/hauptfiliale-ischgl/) informed the warm shelf lighting. No photograph is embedded in the game. The two rows now have different crust scores. Three overlapping pools of light fade in with the night setting. The recessed backing simulates illumination without adding lights to the street. The front glass is unchanged.
+
+Each window keeps its own culling bounds. The two shared meshes retain the different triangle orders of the two imported displays. The [geometry test](../../tests/bakery_display.gd) compares every triangle vertex to within 0.01 mm and checks both materials through a day and night cycle.
+
+![Original on the left and updated on the right, daytime followed by three night views](../verification/bakery-display-20261227.jpg)
+
+Pinned Godot NG 26443087b, Linux llvmpipe Compatibility, eight workers, 35 m far plane. Switch between 192 original loaves with the original backing and 16 grouped displays with the new backing in the same scene. At shops 0, 1, 3 and 7 hold the camera for four blocks in original, updated, updated, original order. Discard four frames per block and time twelve. The first digit selects day (0) or night (1). The second identifies the view in shop order.
+
+| View | Original draws | Updated draws | Original mean ms | Updated mean ms |
+| --- | ---: | ---: | ---: | ---: |
+| 00 | 2186 | 2153 | 121.29 | 118.72 |
+| 01 | 245 | 218 | 51.14 | 52.85 |
+| 02 | 835 | 791 | 62.85 | 63.12 |
+| 03 | 1552 | 1508 | 54.45 | 62.36 |
+| 10 | 640 | 607 | 94.25 | 94.33 |
+| 11 | 280 | 247 | 59.69 | 61.63 |
+| 12 | 435 | 391 | 65.22 | 65.21 |
+| 13 | 411 | 375 | 56.86 | 56.29 |
+
+The combined shader prototype took longer in seven views. Splitting off the unshaded backing reduced the number of slower views to five in this sample. View 03 still had a slow block (68.89 and 55.83 ms updated). Grouping submitted up to 1,020 extra primitives at an angle despite saving 27–44 draws. Treat this as a visual change with a possible cost. There is no demonstrated FPS gain or hardware or Windows result. The upper windows and repeated facade design remain open.
