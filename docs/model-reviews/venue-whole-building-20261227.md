@@ -56,3 +56,21 @@ In the scratch copy, the **unmodified** `tests/venue.gd` and `tests/city_infill_
 The annex added five batched material surfaces and 564 triangles. In matched held front views, daytime draws/primitives changed from **1422/125008** to **1432/126136**, and night from **1341/95640** to **1346/96204**. This is a local render-counter comparison, **not** a timed frame-rate result. Rear/side draw reductions came from occluding distant scenery and are not an FPS claim.
 
 **Reject this pilot as well.** The wider paving and stepped front silhouette help, but the side/rear still read as a box tower that dominates the stair view, and the front adds 5–10 draws without a guarded frame-time result. No active source change or rating increase followed; Venue remains provisionally **50/100**, with the 99/100 goal open. Further work needs a more convincing side/rear building composition and a measured layout/performance review.
+
+## Integrated forecourt paving, 27 December 2026
+
+On main `46c9ef69`, a bounded site correction replaced Venue's short front slab and narrow door path with one continuous slab of the existing sidewalk material. The slab spans local x −5.82…4.20 and z 2.50…9.20, joining the established sidewalk at world z −55.60. It retains the imported salon, stair, doors, collision envelopes and neighboring Petal Power building. The owner's night photograph was consulted privately for the hard-paved setting; it is not included in the repository. The independent [Manchester shopfront guide](https://www.manchester.gov.uk/__data/assets/file/0021/125175/shopfront_and_signage_design_guide.pdf#page=34) remains the public context for the storefront and its street-facing apron.
+
+The following captures are from the **integrated playable city**, pinned Godot NG `26443087b`, AMD OpenGL Compatibility at 1280 × 800. The scratch baseline/candidate used matching front and stair near/far camera positions in both day and night. These four retained images show the integrated near views and contain game imagery only.
+
+![Integrated Venue front and paved forecourt by day](../verification/venue-forecourt-front-day-20261227.png)
+
+![Integrated Venue front and paved forecourt at night](../verification/venue-forecourt-front-night-20261227.png)
+
+![Integrated Venue stair and paved forecourt by day](../verification/venue-forecourt-stair-day-20261227.png)
+
+![Integrated Venue stair and paved forecourt at night](../verification/venue-forecourt-stair-night-20261227.png)
+
+The stair's first tread ends at local z 2.4725, leaving about 0.0275 m before the paving starts; its x span lies inside the slab. The new paving ends at the existing sidewalk, without extending into the road or the neighboring Petal Power lot. A normal `_walk` route from local (3.24, 9.15) reached the salon door at z 2.81 and returned to the sidewalk at z 9.30; sampled sidewalk-join foot heights stayed at 0.065 m. On the active source, `tests/venue.gd` passed its 64 approach points, and `tests/city_infill_access.gd` passed 39 destinations with 2 m clearance, 28 paths and four young trees.
+
+The material, mesh type and collision registration are unchanged; the site now has **one fewer paving mesh**. In the fixed front-near view, day draws/primitives changed from 1854/168324 to 1853/168312; night changed from 1693/117784 to 1692/117772. Other camera views had unrelated culling differences between runs, so they are visual checks rather than isolated cost measurements. No guarded frame-time or Windows performance result is claimed. The broader apron improves site integration but does not resolve Venue's detached massing, rear wall or lighting; the conservative whole-building score remains **50/100**, with 99/100 still open.

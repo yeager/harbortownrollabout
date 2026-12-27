@@ -128,7 +128,7 @@ func build(city: Node3D) -> void:
 			lot.add_child(preload("res://environment/venue.glb").instantiate())
 			lot.obstacle(Vector3(0, 2.93, 0), Vector3(8.08, 5.86, 5.12), true)
 			lot.obstacle(Vector3(-4.89, 2.0, .07), Vector3(1.78, 4.0, 4.84), true)
-			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 1.8))
+			lot.paths.append(Rect2(-5.82, 2.5, 10.02, 6.7))
 		elif site.kind == "courtyard":
 			_courtyard_homes(lot, palette)
 		elif site.kind == "gap_garden":
@@ -148,7 +148,8 @@ func build(city: Node3D) -> void:
 		var end: float = site.front - lot.position.z
 		var approach_x: float = site.get("approach_x", 0.0)
 		var approach_width := 1.6 if site.kind == "gap_garden" else 1.8
-		lot.paths.append(Rect2(approach_x - approach_width*.5, start, approach_width, end - start))
+		if site.kind != "salon":
+			lot.paths.append(Rect2(approach_x - approach_width*.5, start, approach_width, end - start))
 		var sections := []
 		for area: Rect2 in lot.paths: sections.append({"area": area, "finish": city.sidewalk_finish})
 		for area: Rect2 in lot.decks: sections.append({"area": area, "finish": palette.wood})
