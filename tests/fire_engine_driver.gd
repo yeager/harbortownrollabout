@@ -15,6 +15,22 @@ func check_driver() -> void:
 			quit(1)
 		return
 	var station: Node3D = game.get_node("Brandstationen")
+	var walls := 0
+	var siding: ShaderMaterial
+	for core: MeshInstance3D in game.building_occluder_cores:
+		if core.get_parent() != station:
+			continue
+		var finish := core.get_active_material(0) as ShaderMaterial
+		if not finish or finish.shader != preload("res://environment/fire_station_siding.gdshader") or (siding and siding != finish):
+			printerr("Station walls must share the painted timber finish")
+			quit(1)
+			return
+		siding = finish
+		walls += 1
+	if walls != 4:
+		printerr("Expected two side walls, rear wall and front lintel")
+		quit(1)
+		return
 	var controls := station.find_children("Bay control panel", "Node3D", true, false)
 	if controls.size() != 3:
 		printerr("Each fire station bay needs a control panel")

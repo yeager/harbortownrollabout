@@ -28,3 +28,22 @@ The delivered [`brandstation.glb`](../../environment/brandstation.glb) contains 
 ## Pinned verification and limits
 
 `tests/fire_engine_driver.gd` passed on pinned Godot NG: bay controls and apron alignment, pumper/ladder/ambulance clearance and exit/return, and walking through all three doors to the workshop with appliances parked. The matched captures establish day/night appearance at the sampled viewpoints, not winter/wet material quality or frame-rate performance. No active source was changed; Linux captures do not establish Windows performance.
+
+## Painted timber revision
+
+[Kod Arkitekter’s Liden fire station](https://kodarkitekter.se/projekt/brandstation-liden/) and its [oblique exterior photograph](https://kodarkitekter.se/wp-content/uploads/2022/08/Kod-Sundsvall-Liden-Juli-2025-346.jpg) informed the subdued red timber and pale concrete contrast. The game retains its own three-bay plan and uses a low concrete plinth. One shared shader supplies 18 cm vertical boards with varying tone, recessed seams and distance filtering on the four working shell sections. The imported shell stays hidden. No geometry or collision change.
+
+![Old finish on the left and painted boards on the right, rear and approach by day and night](../verification/fire-station-siding.jpg)
+
+Provisional axes S 65, D 50, C 70, M 45, L 60, I 70. Overall **45/100**, previously 35. The walls now show board relief and a contrasting base. The night highlight on the side is much weaker. The empty rear elevation, tower grain pattern, plain roof and lack of physical board edges still limit the result.
+
+Godot NG 26443087b on Linux, Compatibility llvmpipe 900 × 720, fire engine selected. Paused scene, camera offsets (13,6,16) and (13,4,-12) from station center aimed at offsets (1,4,5) and (1,4,-4). Switched the same four materials in original/new/new/original order. Three settling frames then six measured per block.
+
+| View | Original ms/frame | Revised ms/frame | Draws for either |
+| --- | ---: | ---: | ---: |
+| Day rear | 234.20 | 223.68 | 31,787 |
+| Day approach | 229.25 | 221.70 | 32,709 |
+| Night rear | 218.82 | 211.11 | 25,721 |
+| Night approach | 191.51 | 190.86 | 23,688 |
+
+Separate launches had mixed timing. The short paired run shows no draw increase. Hardware GPU, moving camera and Windows performance remain unverified. Both fire_engine_driver and building_occlusion passed, including the new check that all four shell sections use one finish.

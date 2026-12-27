@@ -15859,8 +15859,8 @@ func _build_fire_station_bay(model: Node3D) -> void:
 func _finish_fire_station_facade(model: Node3D) -> void:
 	var cladding := Color("#353d43")
 	var concrete := Color("#a2a39b")
-	var brick := model.find_child("Red brick fire station", true, false) as MeshInstance3D
-	var brick_finish := brick.get_active_material(0)
+	var siding := ShaderMaterial.new()
+	siding.shader = preload("res://environment/fire_station_siding.gdshader")
 	const SIDE_HALF_SPAN := 7.79
 	const SIDE_THICKNESS := .42
 	const BACK_EDGE := -6.85
@@ -15876,8 +15876,7 @@ func _finish_fire_station_facade(model: Node3D) -> void:
 		[Vector3(INNER_WIDTH,7.08,.32), Vector3(0,3.54,-6.68)],
 		[Vector3(INNER_WIDTH,2.48,.34), Vector3(0,5.84,6.73)],
 	]:
-		var section := _make_box("Station shell", wall[0], wall[1], Color.WHITE, false, model)
-		section.material_override = brick_finish
+		var section := _make_box("Station shell", wall[0], wall[1], Color.WHITE, false, model, siding)
 		building_bounds.append(section.global_transform * section.get_aabb())
 	var floor := _make_box("Garage concrete floor", Vector3(15.60,.14,13.90), Vector3(0,-.082,.08), concrete, false, model)
 	driving_surfaces.append(floor.global_transform * floor.get_aabb())
