@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Skip stationary cyclist pose updates and reuse crank and limb measurements. [Checks](test-reviews/cyclist-animation-20261227.md) found identical poses and 16–18% lower moving pedal CPU time. Fixed fitting grouping remains disabled.
 - [x] Compare reduced Tripo portraits against full geometry. [Geometry and isolated rendering checks](model-reviews/portrait-reduction-20261227.md) passed for fitting studies. New body fitting, animation and in-game validation remain open.
 - [x] Widen the commuter bicycle wheelbase and refit the frame and running gear. [Export and traffic checks](model-reviews/cycle-wheelbase-20261227.md) verify 35 cm of clearance between tyres.
 - [x] Instance six quay restaurant table sets. [Daylight camera checks](test-reviews/quay-terrace-20261227.md) saved 346 endpoint draws with identical images and improved pooled Linux FPS by 2.48%.

@@ -170,6 +170,29 @@ func verify_successive_turns(game: Node, item: Dictionary) -> bool:
 	print("The SUV blinked right at the first crossing and left at the second, cancelling after each turn.")
 	return true
 
+func verify_pedal_motion(item: Dictionary) -> bool:
+	var pedals = item.pedals
+	if not pedals or pedals.legs.size() != 2:
+		fail("Each cyclist needs two moving legs")
+		return false
+	var quarter: float = pedals.METRES_PER_TURN * .25
+	for step in 4:
+		pedals.advance([0.0, quarter, 0.0, -quarter][step])
+		for leg in pedals.legs:
+			var axle := Vector3(leg.side * .12, .46, -.02)
+			var direction := Vector3.UP if step in [0, 3] else Vector3.BACK
+			var foot: Vector3 = axle + direction * pedals.RADIUS * leg.side
+			if not leg.pedal.position.is_equal_approx(foot) or not leg.shoe.position.is_equal_approx(foot + Vector3(0,.0505,.016)):
+				fail("The shoe and pedal must stay together at rest and through a quarter turn")
+				return false
+			for part: MeshInstance3D in [leg.crank, leg.thigh, leg.shin]:
+				var length := part.basis.y.length() * part.mesh.get_aabb().size.y
+				var expected: float = pedals.RADIUS if part == leg.crank else .40
+				if absf(length - expected) > .0001:
+					fail("Pedal animation stretched %s" % part.name)
+					return false
+	return true
+
 func verify_city_wheels(game: Node3D) -> bool:
 	var moved := {}
 	var cyclists := 0
@@ -183,6 +206,8 @@ func verify_city_wheels(game: Node3D) -> bool:
 			return false
 		if packed_path.ends_with("cyklist.glb"):
 			cyclists += 1
+			if not verify_pedal_motion(item):
+				return false
 			var first: Node3D = item.wheels[0]
 			var second: Node3D = item.wheels[1]
 			var spacing := first.global_position.distance_to(second.global_position)
