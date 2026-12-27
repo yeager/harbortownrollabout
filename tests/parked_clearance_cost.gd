@@ -56,4 +56,34 @@ func _initialize() -> void:
 						reference(poses[i+j], 2.5, 1, boxes, INF)
 			readings[block].append((Time.get_ticks_usec()-start)/400.0)
 		print(amount," vehicles, reference and filtered us ",readings)
+	verify_lanes(boxes)
 	quit()
+
+func verify_lanes(boxes: Array[AABB]) -> void:
+	var traffic := ParkedTraffic.new()
+	var checks := 0
+	for tick in 800:
+		# Change the same array in place, including a move without a size change.
+		if tick == 100:
+			boxes[0] = AABB(Vector3(-1, 0, -6), Vector3(2, 2, 4))
+		if tick == 200:
+			boxes.append(AABB(Vector3(0, 0, -2), Vector3.ONE))
+		if tick == 300:
+			boxes.pop_back()
+		if tick == 400:
+			boxes.reverse()
+		if tick == 700:
+			boxes.clear()
+		traffic.refresh(boxes)
+		for id in 8:
+			var angle := id * .6 + sin(tick * .1) * .002
+			if tick > 500:
+				angle += tick * .032
+			var pose := Transform3D(Basis(Vector3.UP, angle), Vector3(sin(tick * .04) * 2, 0, 8 - tick * .03))
+			var width := .6 if tick % 31 < 24 else 1.8
+			for gap in [INF, -1.0, 4.0]:
+				var expected := reference(pose, 2.5, width, boxes, gap)
+				var actual := traffic.lane_clearance(id, pose, 2.5, width, gap)
+				assert(actual == expected, "Parked clearance mismatch at tick %d for actor %d" % [tick, id])
+				checks += 1
+	print("Parked lane clearance matched ", checks, " queries")

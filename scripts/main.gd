@@ -21366,6 +21366,7 @@ func _forward_traffic_gap(pose: Transform3D, reach: float, half_width: float, po
 	return ahead - reach - along
 
 const ParkedTraffic := preload("res://scripts/parked_traffic.gd")
+var parked_traffic := ParkedTraffic.new()
 
 func _pedestrian_traffic_clearance(pose: Transform3D, reach: float, half_width: float,
 		positions: PackedVector3Array, clearance: float) -> float:
@@ -23462,8 +23463,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var responding := _responding_road_vehicles()
 	var parked_bounds := _visible_parked_bounds()
 	parked_bounds.append_array(bucket_jobs.support_clearances)
-	var parked_centers := PackedVector3Array()
-	var parked_radius := ParkedTraffic.prepare(parked_bounds, parked_centers)
+	parked_traffic.refresh(parked_bounds)
 	if rail_bodies.is_empty():
 		rail_bodies = tram.rail_bounds()
 	var occupied_rail := street_signals.occupied_rail_crossings(rail_bodies)
@@ -23598,8 +23598,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			if bus_merge_time > 0 and speed >= -.12 and driven_turn_signals.direction < 0 and actor.basis.z.dot(ambulance.basis.z) > .85 and ambulance.to_local(actor.position).z > player_half_size.y:
 				var merge_center := ambulance.position-ambulance.basis.x*2.0
 				clearance=minf(clearance,_forward_traffic_gap(pose, reach, half_width, merge_center,player_size)-3.0)
-		clearance = ParkedTraffic.clearance_ahead(pose, reach, half_width, parked_bounds, clearance,
-			parked_centers, parked_radius)
+		clearance = parked_traffic.lane_clearance(actor.get_instance_id(), pose, reach, half_width, clearance)
 		if walker_visible:
 			# A bicycle fits beside the player at the cycle lane edge.
 			var walker_extent := Vector2(.36, .36) if item.get("pedals") != null else Vector2(.45, .45)
