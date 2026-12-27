@@ -29,6 +29,8 @@ A private hardware-accelerated Weston GL kiosk with Xwayland retained focus afte
 
 ## Guarded cab drive on 971474e9
 
+**Timing invalid for fixed-light comparisons.** The system clock changed lighting after warm-up in this fixture. See the daylight diagnosis below. Neither order supports a production FPS claim.
+
 A fresh low-load interval allowed a full ABBA on CPUs 6–7 and 22–23. Use pinned NG 26443087b, AMD Linux OpenGL Compatibility, private Weston GL/Xwayland at 960 × 600, VSync off, fixed 60 Hz simulation, seed 74 and traffic colour offset zero. Enter the combine from the ladder, select cab view, set day phase to 0.5 and warm up 120 frames. After a 30 s preflight, require an 8 s PID settling check per process and a 10 s PID guard spanning all 361 measured post-draw intervals per drive. Hold throttle with the game process stepped once per frame. Use a fresh profile and identical shader cache seed each time.
 
 All four runs held focus for 361 frames, harvested 12 cells and matched traffic hash 645548869 and combine position hash 180897394. B changes only the 90 tines to 15 columns.
@@ -43,3 +45,26 @@ All four runs held focus for 361 frames, harvested 12 cells and matched traffic 
 Across 722 frames per variant, throughput moved from 79.79 to 80.88 FPS (+1.36%). The paired mean frame times changed by +0.021 and −0.358 ms. At the endpoint 173 and 258 pixels differed by more than 10 channel levels across paired versions. The two A captures differed by 295 pixels and the two B captures by 123. These moving images do not establish pixel equivalence. See the paused checks above.
 
 Exclude the entire reverse BAAB attempt. Its second drive reached 1.01 unrelated cores at guard second eight, above the 0.25 limit. The mixed paired results warrant a full independent reverse series before integration. No Windows result.
+
+## Independent reverse comparison
+
+After a new quiet interval and a fresh 30 s preflight, all four BAAB drives passed the same process, focus, route, traffic and harvest checks. The rejected attempt above contributes no frames.
+
+| Order | FPS | Mean ms | Median ms | p99 ms | End draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B1 | 82.139 | 12.174 | 12.105 | 16.832 | 288 |
+| A2 | 79.975 | 12.504 | 12.619 | 17.407 | 345 |
+| A3 | 94.593 | 10.572 | 10.154 | 19.177 | 345 |
+| B4 | 85.864 | 11.646 | 11.082 | 17.675 | 288 |
+
+Reverse throughput fell from 86.67 to 83.96 FPS. The endpoint differences above 10 channel levels were 316 and 259 pixels across versions and 271 (A) and 436 (B) within versions. The final cab view retained the header and crop rows.
+
+Pooling both accepted orders gives 1,444 frames each. A averaged 83.09 FPS and B averaged 82.39 FPS. Median frame time increased from 11.655 to 12.011 ms. The 99th percentile (higher sample) fell from 18.408 to 17.660 ms. Both orders saved 57 endpoint draws, but the throughput gain did not repeat. Retain the original reel. Every run had exactly one interval above 25 ms, always the first measured frame (48.918–60.193 ms). Keep these samples in the comparison.
+
+## Daylight diagnosis
+
+The scratch drive set day_phase to 0.5 while leaving time_mode at its default 3 (SYSTEM_TIME). That phase represents midnight. The one-second clock throttle can defer the return to local morning until after the drive starts because game processing is disabled during warm-up and settling. The two orders also differed by two endpoint draws within each variant. Keep the route and draw observations, but reject these timings for deciding a fixed-light speedup.
+
+On the original reel, the existing update_phase_profile.gd PhaseProbe isolated 40.846 ms in the first daylight call and 0.055 ms in the next. A separate guarded diagnostic logged the default mode as 3, then set time_mode to 0 and day_phase to 0 before updating lighting and warming up. Daylight took 0.035 and 0.019 ms. The first complete interval changed from 63.389 to 20.193 ms. Both diagnostics matched the two route hashes, 361 focused frames and 12 harvested cells. This isolates a fixture problem. It does not show a gameplay improvement.
+
+For fresh comparisons, select fixed day or fixed night explicitly before warm-up and assert that mode and rendered night factor remain unchanged on every measured frame. Keep the full first frame and recheck endpoint draws and images under the selected lighting.
