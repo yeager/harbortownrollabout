@@ -7,11 +7,11 @@ func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
 	var cabin := scene.find_child("Roof and cabin", true, false) as MeshInstance3D
 	if not cabin or not cabin.mesh is ArrayMesh or cabin.mesh.get_surface_count() != 3:
-		push_error("Expected a three-surface patrol cabin")
+		push_error("Expected a three-surface vehicle cabin")
 		return scene
 	var source := cabin.mesh as ArrayMesh
 	if source.surface_get_material(2).resource_name != "Rear privacy glazing":
-		push_error("Unexpected patrol cabin surface order")
+		push_error("Unexpected vehicle cabin surface order")
 		return scene
 	var rear := MeshInstance3D.new()
 	rear.name = "Rear privacy glazing"

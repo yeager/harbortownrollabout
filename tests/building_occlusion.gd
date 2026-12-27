@@ -20,13 +20,20 @@ func verify() -> void:
 	assert(instances.size() == 30 + signs)
 	var clinics := game.find_children("Clinic occluder", "OccluderInstance3D", true, false) as Array
 	var clinic_count := 7 if "--no-clinic-occluders" not in OS.get_cmdline_user_args() else 0
-	assert(clinics.size() == clinic_count and count == instances.size() + clinics.size())
-	for item: OccluderInstance3D in clinics:
+	var police := game.find_children("Police station occluder", "OccluderInstance3D", true, false) as Array
+	assert(police.size() == (1 if "--police-occluder" in OS.get_cmdline_user_args() else 0))
+	assert(clinics.size() == clinic_count and count == instances.size() + clinics.size() + police.size())
+	for item: OccluderInstance3D in clinics + police:
 		var facade := item.get_parent() as MeshInstance3D
 		assert(item in game.solid_core_camera_guard.cores)
 		assert(item.core_bounds.get_center().is_equal_approx(item.position))
 		assert(facade.is_visible_in_tree() and facade.mesh.get_surface_count() == 1)
-		assert(facade.get_active_material(0).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+		var finish := facade.get_active_material(0)
+		if item in police:
+			assert(finish is ShaderMaterial and finish.shader == preload("res://environment/library_brick.gdshader"))
+			assert("ALPHA" not in finish.shader.code and "discard" not in finish.shader.code)
+		else:
+			assert(finish.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 		var size := (item.occluder as BoxOccluder3D).size
 		var bounds := AABB(item.position - size * .5, size).grow(.05)
 		assert(facade.get_aabb().encloses(bounds))
@@ -69,7 +76,7 @@ func verify() -> void:
 	assert(homes == 11, "Actual city Stockholm coverage changed")
 	assert(game._add_stockholm_occluders() == homes)
 	assert(game._add_stockholm_occluders() == 0, "Registration must be idempotent")
-	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size())
+	assert(game.solid_core_camera_guard.cores.size() == homes + clinics.size() + police.size())
 	var stockholm: Array[Node] = game.find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	assert(stockholm.size() == homes)
 	for item: OccluderInstance3D in stockholm:

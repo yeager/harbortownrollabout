@@ -35,3 +35,26 @@ After 360 driving steps, hide the HUD and freeze the simulation. Compare the dri
 The driving view fell from 21,997 to 21,781 draws by day and 15,151 to 15,043 at night with identical pixels and primitive counts. Across the ten other captures eight changed by 4–69 pixels, with a maximum channel difference of 53. One daylight view added 5,848 primitives. All twelve restored frames matched their originals exactly. Reject this combination before moving-camera timing. No FPS gain established.
 
 The bus inspection found only nine matching anti-slip ribs in the largest identical mesh, material and parent group. Leave animated door parts independent. Revisit only with evidence of a larger safe group or a way to retain individual visibility.
+
+## Police station and estate taxi
+
+Baseline 370893dc. On the station approach the police minibus alone accounted for 837 daytime and 422 midnight draws when hidden and restored. Draw totals restored, but some restored images differed slightly. Test an occluder inside the existing masonry instead of removing vehicle detail. The facade in tools/build_civic.py is 13 × 8.56 × 9 m with a recessed reception entrance. A 12.6 × 8.16 × 7.54 m box centered at local Z −0.53 leaves 20 cm at the recess and outer faces. The building_occlusion test checks the delivered mesh triangles, brick shader and camera guard. With building occlusion active, pass `--police-occluder` after the argument separator for this experiment. Leave it off by default.
+
+All eight held comparisons (approach, entrance, side and rear at day and midnight) matched in RGB. Draw counts had not always settled after eight frames. Replaying a moving camera over a frozen city gave lower medians in both orders, but changed a few pixels. With live traffic, three of ten positions had repeatable changes of six, five and one pixels. A camera ray through (670.5,194.5) on sample 12 intersected the estate taxi cabin at (−27,−0.024,15) across the road. Its two glass surfaces shared a sorting centre and priority.
+
+Reuse the patrol glazing importer on vehicles/taxi.glb. This gives the rear privacy glass an independent centre without changing authored tint or geometry. Both GLB source and imported runtime meshes have 1,410 body, 96 front glass and 144 rear glass indices. Shadow counts match, with front and rear glass alpha 0.39 and 0.85 respectively. Visual reference for the black estate taxi and glazing is the [Taxi Stockholm press photograph](https://www.taxistockholm.se/en/press/). No photograph was incorporated into the game.
+
+### Matched approach with independent taxi glazing
+
+On AMD Linux with Godot NG 26443087b, use Compatibility, Xvfb 960 × 600, ten llvmpipe workers and CPUs 0–7 and 16–23. Use separate XDG directories seeded with the same warmed Mesa cache. Start the default ambulance at seed 74 and traffic colour offset 0. Advance 60 fixed steps, enable daytime and throttle, advance another 300 steps. Hide the UI, disable automatic scene processing and settle for 24 rendered frames. Measure 30 samples of six manual simulation steps at 1/60 s followed by one frame_post_draw. Capture every third frame outside the timer. The paired drives had identical player positions, ending at (−37.67987,−0.02,2.35). All ten RGB images per run matched across all four processes.
+
+| Run | Median ms/sample | Mean ms/sample | Mean draws |
+| --- | ---: | ---: | ---: |
+| Control 1 | 270.43 | 293.42 | 21614 |
+| Police 1 | 274.14 | 301.83 | 20557 |
+| Police 2 | 309.39 | 330.93 | 20557 |
+| Control 2 | 285.08 | 311.95 | 21614 |
+
+The blocker reduced mean draws by 4.9%, but both pairs took longer. These samples include six simulation steps each and do not establish normal gameplay FPS. Keep the rendering experiment opt-in pending hardware evidence. The taxi sorting fix is independent and enabled by default.
+
+After making the flag opt-in, a final two-process smoke check confirmed 37 and 38 blockers, matching positions and ten identical screenshot pairs. That pair favored the blocker (217.59 to 205.48 ms median), reinforcing the timing variability. The default and police-only building checks, solid core guard, imported glazing and five-fare taxi dispatch tests passed.

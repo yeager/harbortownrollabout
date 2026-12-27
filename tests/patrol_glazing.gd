@@ -1,7 +1,12 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var model := preload("res://vehicles/polisbil.glb").instantiate()
+	for scene: PackedScene in [preload("res://vehicles/polisbil.glb"), preload("res://vehicles/taxi.glb")]:
+		verify(scene.instantiate())
+	print("Patrol and taxi glazing have distinct sorting centres and intact shadow surfaces.")
+	quit()
+
+func verify(model: Node) -> void:
 	var cabin := model.find_child("Roof and cabin", true, false) as MeshInstance3D
 	var rear := cabin.get_node("Rear privacy glazing") as MeshInstance3D
 	assert(rear.transform == Transform3D.IDENTITY)
@@ -19,5 +24,3 @@ func _initialize() -> void:
 		assert(glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS)
 		assert(is_equal_approx(glass.albedo_color.a, .39 if part == cabin else .85))
 	model.free()
-	print("Patrol front and rear glazing have distinct sorting centres and intact shadow surfaces.")
-	quit()

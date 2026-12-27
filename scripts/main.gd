@@ -14198,6 +14198,7 @@ func _refresh_core_guard() -> void:
 		add_child(solid_core_camera_guard)
 	solid_core_camera_guard.cores = find_children("Stockholm core occluder", "OccluderInstance3D", true, false)
 	solid_core_camera_guard.cores.append_array(find_children("Clinic occluder", "OccluderInstance3D", true, false))
+	solid_core_camera_guard.cores.append_array(find_children("Police station occluder", "OccluderInstance3D", true, false))
 	solid_core_camera_guard.requested_enabled = building_occlusion_requested
 
 func _add_building_occluders() -> int:
@@ -14242,9 +14243,22 @@ func _add_building_occluders() -> int:
 			core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
 			clinic.add_child(core)
 			count += 1
+	var police_facade := get_node_or_null("Polisstationen/Polisstation/Facade") as MeshInstance3D
+	var include_police := police_facade != null and "--police-occluder" in OS.get_cmdline_user_args()
+	if include_police:
+		# The reception recess ends at Z 3.44. Stay 20 cm inside the masonry.
+		var shape := BoxOccluder3D.new()
+		shape.size = Vector3(12.6, 8.16, 7.54)
+		var core := preload("res://scripts/solid_core_occluder.gd").new()
+		core.name = "Police station occluder"
+		core.occluder = shape
+		core.position.z = -.53
+		core.core_bounds = AABB(core.position - shape.size * .5, shape.size)
+		police_facade.add_child(core)
+		count += 1
 	if "--stockholm-occluders" in OS.get_cmdline_user_args():
 		count += _add_stockholm_occluders()
-	elif "--no-clinic-occluders" not in OS.get_cmdline_user_args():
+	elif "--no-clinic-occluders" not in OS.get_cmdline_user_args() or include_police:
 		_refresh_core_guard()
 	return count
 

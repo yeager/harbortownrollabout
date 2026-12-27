@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Stabilize [estate taxi glass sorting](test-reviews/station-drive-draws-20261227.md#police-station-and-estate-taxi) and test the police station occluder. Keep the blocker opt-in because software timing varied.
 - [x] Skip unnecessary [map pin placement searches](test-reviews/menu-city-20261227.md#town-map-pin-placement). Compare positions at every zoom and rendered maps across seven languages at both text sizes.
 - [x] Suspend the covered city behind the [paused town map](test-reviews/menu-city-20261227.md#paused-town-map), fit the wrapped legend and restore the viewport on close.
 - [x] Reuse the [menu background in settings](test-reviews/menu-city-20261227.md#main-menu-settings) while retaining live Graphics and World previews. Test all tabs before and after entering play.
