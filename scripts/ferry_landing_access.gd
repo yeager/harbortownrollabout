@@ -20,6 +20,7 @@ var ramps: Array[MeshInstance3D] = []
 var opening := PackedFloat32Array([0.0, 0.0])
 var forced_closing := PackedByteArray([0, 0])
 var last_trip := NAN
+var active_ramp_bounds := Rect2()
 var ramp_planes: Array[Dictionary] = [{}, {}]
 var fixed_bounds: Array[AABB] = []
 var railing_finish: Material
@@ -133,6 +134,7 @@ func advance(game, delta: float) -> void:
 	if is_finite(last_trip) and (trip < last_trip or floori(trip / 29.0) != floori(last_trip / 29.0)):
 		forced_closing.fill(0)
 	last_trip = trip
+	active_ramp_bounds = Rect2()
 	var docked := docked_at(game)
 	for landing in LANDINGS.size():
 		if docked != landing: forced_closing[landing] = 0
@@ -177,6 +179,9 @@ func _update_ramp(game, landing: int) -> void:
 	var ramp: MeshInstance3D = ramps[landing]
 	ramp.transform = Transform3D(Basis(across, normal, along).scaled_local(Vector3(1, 1, length + .12)), center - normal * .03)
 	ramp.show()
+	# Only one landing can be docked. Include lateral reach and both end lips.
+	active_ramp_bounds = Rect2(Vector2(ship.x, ship.z), Vector2.ZERO).expand(
+		Vector2(jetty.x, jetty.z)).grow(RAMP_WIDTH * .5 + .07)
 	ramp_planes[landing] = {"ship": ship, "jetty": jetty, "along": along, "across": across, "normal": normal, "length": length}
 
 func height(game, x: float, z: float) -> float:

@@ -149,6 +149,7 @@ var gravel_surfaces: Array[AABB] = []
 var grass_surfaces: Array[AABB] = []
 var timber_decks: Array[AABB] = []
 var pier_surfaces: Array[AABB] = []
+var western_pier_limit := INF
 var pier_surface_grid: Dictionary[Vector2i, Array] = {}
 var indexed_pier_count := -1
 var scooter_walk_surfaces: Array[AABB] = []
@@ -1954,6 +1955,8 @@ func _ready() -> void:
 		trailer_terrain_obstacles.append(AABB(Vector3(west,-2,span.x), Vector3(CANAL_BOUNDS.end.x-west,5,span.y-span.x)))
 	_rebuild_surface_grid()
 	pier_surface_grid = _build_walking_obstacle_grid(pier_surfaces, 0.0)
+	for section in pier_surfaces:
+		western_pier_limit = minf(western_pier_limit, section.position.x)
 	indexed_pier_count = pier_surfaces.size()
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override == road_finish:
@@ -12471,10 +12474,11 @@ func _pier_section(label: String, size: Vector3, center: Vector3, color: Color, 
 		timber_decks.append(section)
 
 func _pier_height(x: float,z: float) -> float:
-	if ferry_access.built and is_instance_valid(ferry):
+	if ferry_access.active_ramp_bounds.has_point(Vector2(x, z)) and ferry_access.built and is_instance_valid(ferry):
 		var moving_ramp: float = ferry_access.height(self, x, z)
 		if is_finite(moving_ramp): return moving_ramp
 	if indexed_pier_count == pier_surfaces.size():
+		if x < western_pier_limit: return NAN
 		var cell := _walking_obstacle_cell(Vector3(x, 0.0, z))
 		for index: int in pier_surface_grid.get(cell, []):
 			var section := pier_surfaces[index]

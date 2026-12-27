@@ -54,6 +54,8 @@ func probe():
 		var far:Vector3=Vector3(68,0,z+sign_z*6.44)
 		far.y=access.height(game,far.x,far.z)
 		assert(is_finite(near.y) and is_finite(far.y))
+		for point in [near, far]:
+			assert(game._pier_height(point.x, point.z) == access.height(game, point.x, point.z))
 		assert(access.can_board(game,near,far),"Child step through open ramp edge cannot board")
 		assert(not access.can_board(game,far,near),"Alighting must not be mistaken for boarding")
 		assert(access.can_disembark(game,far,near),"Open supported reverse crossing cannot alight")
