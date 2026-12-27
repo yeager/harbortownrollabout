@@ -119,9 +119,7 @@ func _build_lot(index: int) -> void:
 	for side in [-1, 1]:
 		var cladding_x: float = -1.65 + side * width * .5
 		if index == 0:
-			for board in range(1, floori(depth / .36)):
-				_box(lot, "Vertical siding batten", Vector3(.034, wall_height - .06, .045),
-					Vector3(cladding_x, wall_height * .50 + .25, -.36 * board), siding.lightened(.10))
+			_batch_villa12_battens(lot, side, width, depth, wall_height, pitch, siding)
 		elif index in [2, 3]:
 			var first_course := .49 if index == 2 else 3.31
 			var course_height := .19 if index == 2 else .23
@@ -137,6 +135,8 @@ func _build_lot(index: int) -> void:
 		if two_storeys:
 			_side_window(lot, Vector3(cladding_x, 4.34, -depth * .38), side,
 				Vector2(1.25, 1.44) if index == 1 else Vector2(.96, 1.24))
+	if index == 0:
+		_batch_villa12_battens(lot, 0, width, depth, wall_height, pitch, siding)
 	var front_windows := [
 		[Vector4(-4.45, 1.94, 1.68, 1.52), Vector4(1.1, 1.94, 1.68, 1.52)],
 		[Vector4(-4.30, 1.90, 1.36, 1.65), Vector4(.83, 1.90, 1.36, 1.65)],
@@ -267,6 +267,33 @@ func _fit_chimney(lot: Node3D, index: int, width: float, depth: float, eave: flo
 	_box(lot, "Chimney cap", Vector3(.84, .094, .75), base + Vector3.UP * 1.04, Color("#625c55"))
 	for flue_x in ([-.17, .17] if index == 3 else [0.0]):
 		_box(lot, "Chimney flue", Vector3(.24, .15, .25), base + Vector3(flue_x, 1.14, 0), Color("#383532"))
+
+func _batch_villa12_battens(lot: Node3D, side: int, width: float, depth: float, wall_height: float, pitch: float, siding: Color) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(world._material(siding.lightened(.10)))
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	var height := wall_height - .06
+	var middle_y := wall_height * .50 + .25
+	if side != 0:
+		var wall_x := -1.65 + side * width * .50
+		for board in range(1, floori(depth / .36)):
+			var size := Vector3(.034, height, .045)
+			var at := Vector3(wall_x, middle_y, -.36 * board)
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(size), at))
+	else:
+		for board in range(1, floori(width / .36)):
+			var x := -1.65 - width * .50 + .36 * board
+			var top := wall_height + .25 + tan(pitch) * (width * .50 - absf(x + 1.65)) - .06
+			var rear_height := top - .28
+			var size := Vector3(.045, rear_height, .034)
+			var at := Vector3(x, .28 + rear_height * .50, -depth - .017)
+			surface.append_from(unit, 0, Transform3D(Basis.from_scale(size), at))
+	var battens := MeshInstance3D.new()
+	battens.name = "Rear siding battens" if side == 0 else "Side siding battens %d" % side
+	battens.mesh = surface.commit()
+	lot.add_child(battens)
 
 func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
 	# A real opening has four frame rails and recessed glazing. Keep the rails

@@ -33,3 +33,19 @@ The other three villas are genuinely distinct in the current code and views: Vil
 - `tests/winter_facade_lights.gd` passed: day/night and winter/summer lighting transitions, roof snow response and decoration visibility.
 
 The doors are static per the existing [Villa door review](villa-door-20261220.md). The night captures are not a full winter/snow close review. No frame-rate change, native Windows performance or 99/100 claim is implied.
+
+## Rear gable siding battens, 27 December 2026
+
+On current main `74ca97d3`, the formerly blank Villa 12 rear elevation gained narrow red vertical timber battens that rise with the gable pitch. This continues the existing side-wall language rather than introducing a new finish. The independent [Vaxholm Stegesund inventory, page 108](https://www.vaxholm.se/download/18.69a0eaa216d6ce0ef0e285d7/1569999218881/Kulturhistorisk_byggnadsinventering_-_Stegesund_2010.pdf#page=108) remains the architectural class reference for red timber cladding and a pitched roof; it is not asserted to be this fictional house's exact original. No reference photograph was copied into the game or repository.
+
+The 40 original side battens were emitted as separate box instances. They now occupy two facade-local meshes, one per side, while 24 rear battens occupy a third mesh. All three use the existing red siding finish; no shader, texture or collision envelope was added. The rear batten local AABB is x −5.8125…2.5125, y 0.28…5.664237, z −7.634…−7.600. Its frontmost edge meets the rear wall plane at z −7.600, the bottoms overlap the foundation, and a per-vertex pitch check kept the tops at least 0.02 m below the roof surface. Sampled rear walking points retained the same clear/blocked results as the baseline.
+
+These are **integrated playable-city** rear-near captures on pinned Godot NG `26443087b`, AMD OpenGL Compatibility at 1280 × 800. The scratch trial also compared matching front, rear and side near/far views in day, night and roof-snow winter conditions. The side battens, windows, front entrance and seasonal roof response remained visually coherent in those views.
+
+![Villa 12 rear gable with timber battens by day](../verification/villa12-rear-battens-day-20261227.png)
+
+![Villa 12 rear gable with timber battens at night](../verification/villa12-rear-battens-night-20261227.png)
+
+![Villa 12 rear gable with timber battens and snow-covered roof](../verification/villa12-rear-battens-winter-20261227.png)
+
+On the active source, `tests/suburban_villas.gd` and `tests/winter_facade_lights.gd` passed, including driveway, parked-car, entrance and seasonal checks. The fixed front-near daytime view submitted **74 fewer draws and 576 more primitives**. The side-near daytime view matched that difference; the rear-near active capture differed by 72 draws and 668 primitives because surrounding visibility varied between runs. Night views varied with visibility as well. These are render-counter observations, not guarded frame-time or Windows results. The rear wall reads less blank, but the broad roof, flat materials and wider site remain limiting, so the conservative whole-building rating stays **45/100** and the 99/100 goal remains open.
