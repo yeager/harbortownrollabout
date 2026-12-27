@@ -13,7 +13,8 @@ func run() -> void:
 	game.set_process(false)
 	var items: Array[Dictionary] = []
 	var poses: Dictionary = {}
-	for item: Dictionary in game.traffic_data:
+	var street_only := "--tram-street" in OS.get_cmdline_user_args()
+	for item: Dictionary in (game.tram.road_cars if street_only else game.traffic_data):
 		if item.has("scooter") or item.wheels.is_empty():
 			continue
 		items.append(item)
@@ -22,12 +23,12 @@ func run() -> void:
 		game._roll_traffic_wheels(item, .01, -item.actor.global_basis.z)
 	assert(not items.is_empty())
 	var reference := {}
-	for block in 4:
+	for block in (8 if street_only else 4):
 		for wheel: Node3D in poses:
 			wheel.transform = poses[wheel]
-		var cached := block in [1,2]
+		var cached := block in [1,2,4,7]
 		var started := Time.get_ticks_usec()
-		for step in 300:
+		for step in (3000 if street_only else 300):
 			for item: Dictionary in items:
 				var forward: Vector3 = -item.actor.global_basis.z
 				if cached:

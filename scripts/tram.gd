@@ -1774,7 +1774,7 @@ func _advance_road_cars(delta: float, users: Array[AABB], parked_bounds: Array[A
 			next = safe_pose
 		var roll_distance := actor.position.distance_to(next.origin)
 		var old_heading := actor.rotation.y
-		world._roll_wheels(car.wheels, roll_distance, -actor.global_basis.z)
+		world._roll_traffic_wheels(car, roll_distance, -actor.global_basis.z)
 		if actor.transform != next:
 			actor.transform = next
 		world._steer_traffic_car(car,old_heading,roll_distance)

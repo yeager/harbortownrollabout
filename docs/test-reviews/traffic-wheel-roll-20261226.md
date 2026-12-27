@@ -10,3 +10,13 @@ Traffic wheel rotation previously recomputed each axle's global orientation and 
 - Four focused 240-frame Bakery drives retained identical non-timing CSV rows, player and traffic checksums, and graphics settings. Original/cached/cached/original median frame times were 26.81 / 36.03 / 30.18 / 36.36 ms. The route timings varied substantially and do not establish an FPS improvement. Windows remains unmeasured.
 
 The graphical runs used pinned Godot NG build `26443087b`, AMD OpenGL Compatibility, 960 × 600, fixed 60 Hz simulation, dry night, 100 m view, 24 m sun shadows, 75% 3D scale and adaptive graphics off. A private Weston display with a fake seat retained focus in all measured frames. Earlier runs with lost focus are excluded.
+
+## Tram street cars, 2026-12-27
+
+The four cars on the tram street leave the normal traffic list at spawn. Their wheel rigs remain unchanged, so they can use the same per-car cache. The tram bogies still use the original calculation.
+
+Godot NG 26443087b on AMD Linux, fresh XDG directories per launch. The transform test passed 6,720 comparisons, including 1,536 additional comparisons on 16 street wheels at 48 positions with steering and both roll directions. Both street_tram and tram_road_yield passed.
+
+Run the benchmark with `--script res://tools/benchmark_traffic_wheel_roll.gd -- --tram-street`. Across 3,000 updates per block in ABBA BAAB order, original blocks took 14,284 / 14,100 / 14,035 / 13,978 µs and cached blocks took 7,488 / 7,460 / 7,385 / 7,365 µs. Final transforms matched. The mean saving was 2.22 µs per four-car update (47.3% of wheel rotation time). Gameplay FPS and Windows performance remain unmeasured for this change.
+
+All four paired AMD OpenGL front-quarter views were byte-identical after 0.48 m of roll from the same initial poses.

@@ -18,14 +18,23 @@ func run() -> void:
 	for frame in 250:
 		game._process(1.0 / 60.0)
 	var checks := 0
-	for item: Dictionary in game.traffic_data:
+	var street_checks := 0
+	for item: Dictionary in game.traffic_data + game.tram.road_cars:
 		if item.has("scooter") or item.wheels.is_empty():
 			continue
 		var actor: Node3D = item.actor
-		var route: Curve3D = item.route
+		var street: bool = game.tram.road_cars.has(item)
+		var route: Curve3D = game.tram.street_axis if street else item.route
 		for sample in 48:
-			item.distance = route.get_baked_length() * sample / 48.0
-			game._place_traffic(item)
+			var offset := route.get_baked_length() * sample / 48.0
+			if street:
+				var previous: Transform3D = game.tram._carriageway_pose(offset - .07 * item.direction, item.direction)
+				actor.transform = game.tram._carriageway_pose(offset, item.direction)
+				game._steer_traffic_car(item, previous.basis.get_euler().y, .07)
+				street_checks += 1
+			else:
+				item.distance = offset
+				game._place_traffic(item)
 			var forward := -actor.global_basis.z
 			var poses: Dictionary = {}
 			var expected: Dictionary = {}
@@ -44,6 +53,7 @@ func run() -> void:
 						"Wheel spin sign changed along route")
 					wheel.transform = poses[wheel]
 					checks += 1
+	assert(street_checks == 4 * 48)
 	assert(checks > 1000)
 	print("TRAFFIC_WHEEL_ROLL_PASS checks=", checks)
 	game._finish_quit(false)
