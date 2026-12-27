@@ -9,6 +9,26 @@ func verify() -> void:
 	await game._start_game()
 	game.set_process(false)
 	var tram = game.tram
+	var shared_backrest: MultiMesh
+	assert(tram.stations.size() == 4)
+	for station: Node3D in tram.stations:
+		var seat := station.get_node("Bench seat") as MeshInstance3D
+		var boards := (station.get_node("Bench back slats") as MultiMeshInstance3D).multimesh
+		var bolts := (station.get_node("Bench slat fasteners") as MultiMeshInstance3D).multimesh
+		assert(boards.instance_count == 3 and bolts.instance_count == 6)
+		assert(shared_backrest == null or shared_backrest == boards)
+		shared_backrest = boards
+		assert(seat.material_override is ShaderMaterial)
+		assert(seat.material_override == boards.mesh.surface_get_material(0))
+		# The headless dummy renderer returns identity for every MultiMesh transform.
+		if DisplayServer.get_name() == "headless":
+			continue
+		for row in 3:
+			var centre := boards.get_instance_transform(row).origin
+			assert(centre.is_equal_approx(Vector3(3.72, .962 + .098 * row, 0)))
+			for side in 2:
+				var stud := bolts.get_instance_transform(2 * row + side).origin
+				assert(stud.is_equal_approx(centre + Vector3(-.034, 0, -.9 + 1.8 * side)))
 	var windows: RefCounted
 	if "--window-instances" in OS.get_cmdline_user_args():
 		windows = preload("res://tools/experiments/tram_window_instances.gd").new()

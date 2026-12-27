@@ -19,3 +19,13 @@ In a separate project copy with fresh save profiles, Godot NG 4.8 `a1e61e917` pa
 The Blender wireframe review modifier produced extended lines at narrow bevels. A separate projection of the exported triangle edges confirmed that all vertices remain within the stated dimensions. The random-colour views and game captures also show clean edges.
 
 ![Front and rear seat boards at Verkstadstorget](../verification/tram-bench-seat-20261219.png)
+
+## Timber revision
+
+[Four platforms before (left) and after (right), 28 December 2026](../verification/tram-timber-20261228.jpg). The previous camera selected an unrelated bench. These views use the platform seats identified by their sibling fasteners, with matching camera offsets and daylight on Godot NG 26443087b, Linux Compatibility, llvmpipe.
+
+Compared with the Hässelby photographs above, the former red seat was considerably darker than its back. One shared finish now runs wood grain along all five boards, varies roughness and retains the cooler metal fittings. The three back boards share a MultiMesh across all four platforms, replacing twelve individual board nodes with four batches. Geometry and collision dimensions stay unchanged. No frame rate inference.
+
+The provisional minimum rises from 45 to 60. The broad board proportions and hardware read clearly. Square backrest edges, repeated grain and absent wear still limit realism. Night and wet-weather appearances remain ungraded.
+
+The platform alignment test passed all 36 train cases and checks shared finish and instance counts at every stop. Graphical execution also verified three board positions and six bolt positions per stop. A standalone headless probe returned identity for a translated instance, so transform assertions require a graphical renderer.

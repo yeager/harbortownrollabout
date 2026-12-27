@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Match seat and backrest timber at four tram stops](model-reviews/tram-bench-seat-20261219.md#timber-revision) and batch the backrest boards.
 - [x] [Revise the shared arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) and check both sites in daylight.
 - [ ] Compare grain direction and weathering on the waiting seats with the park photographs.
 - [x] [Revise powder coating and glass on the separate car wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) and check both drive-through directions.

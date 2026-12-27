@@ -132,7 +132,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Venue](model-reviews/venue-whole-building-20261227.md) | 65 | 62 | 70 | 55 | 50 | 70 | **50/100** |
 | [Commuter Rider](model-reviews/commuter-rider-20261227.md) | 80 | 75 | 70 | 65 | 75 | 70 | **65/100** |
 | [Arcade and school bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 75 | 65 | 70 | 55 | 65 | 70 | **55/100** |
-| [Tram shelter bench](model-reviews/arcade-bench.md#waiting-seats-28-december-2026) | 70 | 65 | 55 | 45 | 65 | 60 | **45/100** |
+| [Tram shelter bench](model-reviews/tram-bench-seat-20261219.md#timber-revision) | 70 | 65 | 70 | 60 | 65 | 70 | **60/100** |
 
 ### Gallery entries in actual menu order
 

@@ -792,10 +792,17 @@ func _ready() -> void:
 	for seam in range(-4, 5):
 		seam_positions.append(Vector3(3, 2.763, .52 * seam))
 	var seams := _platform_box_pattern(Vector3(2.03, .022, .031), world._material(Color("#687981")), seam_positions)
+	var timber := ShaderMaterial.new()
+	timber.shader = preload("res://environment/tram_timber.gdshader")
+	timber.set_shader_parameter("grain", preload("res://art/surfaces/wood.png"))
+	var boards := PackedVector3Array()
 	var fastener_positions := PackedVector3Array()
-	for z in [-.9, .9]:
-		for slat in 3:
-			fastener_positions.append(Vector3(3.686, .962 + .098 * slat, z))
+	for slat in 3:
+		var centre := Vector3(3.72, .962 + .098 * slat, 0)
+		boards.append(centre)
+		for z in [-.9, .9]:
+			fastener_positions.append(centre + Vector3(-.034, 0, z))
+	var backrest := _platform_box_pattern(Vector3(.067, .083, 2.5), timber, boards)
 	var fasteners := _platform_box_pattern(Vector3(.008, .018, .018), world._material(Color("#b4bcbf")), fastener_positions)
 	var hand_mesh := BoxMesh.new()
 	hand_mesh.material = world._material(Color("#131c20"))
@@ -983,10 +990,11 @@ func _ready() -> void:
 		var seat := world._make_roadside_solid("Bench seat", Vector3(.43, .085, 2.5),
 			Vector3(3.53, .80, 0), Color.WHITE, false, station) as MeshInstance3D
 		seat.mesh = seat_mesh
-		seat.material_override = null
-		for slat in 3:
-			world._make_box("Bench back slat", Vector3(.067, .083, 2.5),
-				Vector3(3.72, .962 + .098 * slat, 0), Color("#a87547").lightened(.06 * slat), false, station)
+		seat.material_override = timber
+		var slats := MultiMeshInstance3D.new()
+		slats.name = "Bench back slats"
+		slats.multimesh = backrest
+		station.add_child(slats)
 		for z in [-.9,.9]:
 			world._make_box("Bench leg",Vector3(.25,.44,.08),Vector3(3.53,.55,z),Color("#49565c"),false,station)
 			world._make_box("Bench floor plate", Vector3(.30, .026, .15),
