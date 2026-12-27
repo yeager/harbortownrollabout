@@ -113,43 +113,48 @@ func configure(route, landmarks: PackedVector3Array, captions: Array) -> void:
 
 func _position_pins() -> void:
 	var placed: Array[Rect2] = []
+	# Keep original edges for candidate coordinates and expand each exclusion only once.
+	var exclusions: Array[Rect2] = []
+	var candidates: Array[Vector2] = []
 	if patrol_goal.is_finite():
 		placed.append(Rect2(plot(patrol_goal) - Vector2(10,10), Vector2(20,20)))
+		exclusions.append(placed[0].grow(2))
 	for i in stops.size():
 		var pin := get_child(i) as Button
 		var anchor := plot(Vector2(stops[i].x,stops[i].z))
 		pin.visible = zoom_level == 0 or Rect2(Vector2.ZERO, size).has_point(anchor)
 		if not pin.visible:
 			continue
-		var desired := anchor - pin.size*.5
+		var extent := pin.size
+		var desired := anchor - extent*.5
 		# The clamped anchor is the closest possible position. Only build
 		# alternatives when another pin or the patrol marker occupies it.
-		var limit := size - pin.size
+		var limit := size - extent
 		var preferred := desired.clamp(Vector2.ZERO, limit)
-		if _pin_fits(Rect2(preferred, pin.size), placed):
+		if _pin_fits(Rect2(preferred, extent), exclusions):
 			pin.position = preferred
-			placed.append(pin.get_rect())
-			continue
-		var candidates: Array[Vector2] = []
-		for rect in placed:
-			candidates.append(Vector2(rect.position.x - pin.size.x - 3, desired.y))
-			candidates.append(Vector2(rect.end.x + 3, desired.y))
-			candidates.append(Vector2(desired.x, rect.position.y - pin.size.y - 3))
-			candidates.append(Vector2(desired.x, rect.end.y + 3))
-		var shortest := INF
-		for candidate: Vector2 in candidates:
-			var position_on_map := candidate.clamp(Vector2.ZERO, limit)
-			var area := Rect2(position_on_map, pin.size)
-			var distance := position_on_map.distance_squared_to(desired)
-			if distance < shortest and _pin_fits(area, placed):
-				shortest = distance
-				pin.position = position_on_map
-		placed.append(pin.get_rect())
+		else:
+			candidates.clear()
+			for rect in placed:
+				candidates.append(Vector2(rect.position.x - extent.x - 3, desired.y))
+				candidates.append(Vector2(rect.end.x + 3, desired.y))
+				candidates.append(Vector2(desired.x, rect.position.y - extent.y - 3))
+				candidates.append(Vector2(desired.x, rect.end.y + 3))
+			var shortest := INF
+			for candidate: Vector2 in candidates:
+				var position_on_map := candidate.clamp(Vector2.ZERO, limit)
+				var distance := position_on_map.distance_squared_to(desired)
+				if distance < shortest and _pin_fits(Rect2(position_on_map, extent), exclusions):
+					shortest = distance
+					pin.position = position_on_map
+		var bounds := pin.get_rect()
+		placed.append(bounds)
+		exclusions.append(bounds.grow(2))
 	queue_redraw()
 
-func _pin_fits(area: Rect2, placed: Array[Rect2]) -> bool:
-	for rect in placed:
-		if rect.grow(2).intersects(area):
+func _pin_fits(area: Rect2, exclusions: Array[Rect2]) -> bool:
+	for rect in exclusions:
+		if rect.intersects(area):
 			return false
 	return true
 
