@@ -124,6 +124,26 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 95 | Passenger van | Road ID 75 | Not scored | — |
 | 96 | Golf cart | Road ID 76 | Not scored | — |
 
+## Playable-city building inventory seed · 27 December 2026
+
+A pinned-engine current-main scene traversal at `fa456ec1` counted **28 placed roots across nine imported whole-building or facility scene families**. The first three rows below are repeated placements of only three source models, not 22 separate models. This is a bounded building seed, not a complete inventory of the city or a quality rating. Building details imported as separate GLBs, such as the station canopy, hospital entry and library fittings, belong to their parent structures or to later prop reviews.
+
+| Imported building or facility scene | Placed roots | Placement and review status |
+| --- | ---: | --- |
+| [`bageri.glb`](../environment/bageri.glb) | 8 | One core bakery plus seven western repetitions in [`main.gd`](../scripts/main.gd); whole-building rating missing. |
+| [`bibliotek.glb`](../environment/bibliotek.glb) | 7 | One core library plus six western repetitions. [Steps](model-reviews/library-steps-20261219.md) are reviewed as a component; whole-building rating missing. |
+| [`vardcentral.glb`](../environment/vardcentral.glb) | 7 | One core clinic plus six western repetitions. [Canopy supports](model-reviews/clinic-entry-20261219.md) are reviewed as a component; whole-building rating missing. |
+| [`polisstation.glb`](../environment/polisstation.glb) | 1 | Core police station with code-built yard and entrance detail; whole-building rating missing. |
+| [`brandstation.glb`](../environment/brandstation.glb) | 1 | Core fire station with code-built working bay; whole-building rating missing. |
+| [`school.glb`](../environment/school.glb) | 1 | Core school with code-built courtyard, sign and clock; whole-building rating missing. |
+| [`venue.glb`](../environment/venue.glb) | 1 | Salon nested in [`city_infill.gd`](../environment/city_infill.gd); [existing facade/interior review](model-reviews/venue-20261220.md), whole-building six-axis rating missing. |
+| [`rymdhamnen.glb`](../environment/rymdhamnen.glb) | 1 | Exhibit nested in [`space_museum.gd`](../environment/space_museum.gd); whole-building rating missing. |
+| [`wash_hall.glb`](../environment/wash_hall.glb) | 1 | Separate wash building placed by [`main.gd`](../scripts/main.gd); whole-building rating missing. |
+
+Code-built architecture also needs its own inventory and ratings. Confirmed source groups include four separately parameterized villas in [`suburban_villas.gd`](../environment/suburban_villas.gd); nine infill lots in [`city_infill.gd`](../environment/city_infill.gd), containing three apartment/shop homes, two courtyard houses, Venue and nonbuilding gardens; five townhouses and a brick workshop in [`main.gd`](../scripts/main.gd); and the individual hospital, shopping center, warehouse, fuel station and concrete-plant structures. A lot is not necessarily a building. The rink is a separate sports facility; imported fittings are components, and none of these groups is included in the 28-root count above.
+
+The first small six-axis review batch is **Venue**, the **core clinic** and **Villa 12**. They exercise a single imported whole building, a repeated imported model with core-only detailing, and a distinct procedural house with a shared door asset. Existing [Venue](model-reviews/venue-20261220.md), [clinic-entry](model-reviews/clinic-entry-20261219.md) and [villa-door](model-reviews/villa-door-20261220.md) reviews cover only parts of each structure. Before assigning silhouette, detail, color, material, likeness and integration scores, inspect whole-building references and matched current-main exterior views at close and ordinary distances, in day/night and relevant seasons; verify routes, doors, collision and repeated-instance differences. The owner-supplied Venue reference photograph remains private. All building ratings in this seed are **Not scored**.
+
 ## Tvärbanans spårvagn
 
 | Modell | Nu | Delbetyg |
