@@ -41,7 +41,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Wheel loader | 75 | 75 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 20](model-reviews/district-fleet.md) |
 | Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
 | Food truck | 70 | 65 | 70 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 22](model-reviews/district-fleet.md) |
-| Ride-on mower | 70 | 70 | 75 | 55 | 65 | 60 | **55/100** | 45 | [Road ID 23](model-reviews/district-fleet.md) |
+| Ride-on mower | 70 | 70 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Rider fit](model-reviews/district-fleet.md#ride-on-mower-controls) |
 | Garbage truck | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Intake and enamel](model-reviews/district-fleet.md#refuse-truck-intake-and-enamel) |
 | Shopping trike | 75 | 65 | 70 | 50 | 75 | 65 | **50/100** | 50 | [Road ID 25](model-reviews/district-fleet.md) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |

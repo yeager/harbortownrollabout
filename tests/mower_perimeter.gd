@@ -3,11 +3,48 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_perimeter")
 
+func check_rider_fit(game) -> bool:
+	var rim := game.vehicle_model.find_child("Steering wheel", true, false) as MeshInstance3D
+	var column := game.vehicle_model.find_child("Column", true, false) as MeshInstance3D
+	var original: bool = game.play_as_alma
+	for alma in [false, true]:
+		game.play_as_alma = alma
+		game._apply_player_appearance()
+		game._refresh_ui()
+		var driver: Node3D = game.road_driver
+		var initial := rim.global_basis
+		for steer in [null, -1.0, 1.0, 0.0]:
+			# Check entry before the first driving tick as well as both steering limits.
+			if steer != null:
+				game.steering = steer
+				game.mouse_steering = steer
+				game._drive(1.0 / 60.0)
+				if steer != 0.0:
+					assert(not initial.is_equal_approx(rim.global_basis))
+			var hub := column.to_global(Vector3.UP * column.get_aabb().end.y)
+			assert(hub.distance_to(rim.global_position) < .002)
+			assert(column.global_basis.y.normalized().dot(rim.global_basis.y.normalized()) > .999)
+			for i in 2:
+				var shoulder: Node3D = driver.get_meta("arms")[i]
+				var palm := (shoulder.get_node("Hand") as Node3D).to_global(game.PALM_GRIP)
+				# The imported mower faces local +Z, reversing the lateral axis.
+				var grip := rim.to_global(Vector3.RIGHT * (-.156 if i else .156))
+				assert(palm.distance_to(grip) < .005, "Mower palm left the steering rim")
+				assert(shoulder.global_position.distance_to(palm) < .74 * driver.scale.y)
+	game.play_as_alma = original
+	game._apply_player_appearance()
+	game._refresh_ui()
+
+	return true
+
 func check_perimeter() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game._on_vehicle_selected(game.MOWER)
 	game._start_game()
+	if not check_rider_fit(game):
+		quit(1)
+		return
 	game.weather.season_setting = 2
 	game.weather.weather_setting = 1
 	game.weather.tick(160)

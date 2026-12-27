@@ -4105,7 +4105,7 @@ func _drive(delta: float, rail_bodies: Array[AABB] = []) -> void:
 		drive_lever.rotation.z = -steering * .18
 		_pose_dozer_hands()
 	if cabin_wheel:
-		var angle := deg_to_rad(33.0) if vehicle_index in [0, DOCTOR_CAR, SNOWMOBILE, SHOPPER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
+		var angle := deg_to_rad(33.0) if vehicle_index in [0, DOCTOR_CAR, SNOWMOBILE, SHOPPER, MOWER, WHEEL_LOADER, HUNTSMAN, FARM_TRACTOR] else 1.2
 		var next_basis := cabin_wheel_rest_basis * Basis(cabin_wheel_axis,-steering*angle)
 		if cabin_wheel.basis != next_basis:
 			cabin_wheel.basis = next_basis
@@ -17963,7 +17963,7 @@ func _pose_driver_arms(driving := false) -> void:
 		return
 	var arms: Array = road_driver.get_meta("arms")
 	var wheel := cabin_wheel.global_transform
-	var follow_rim := vehicle_index in [0, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]
+	var follow_rim := vehicle_index in [0, MOWER, DOCTOR_CAR, PORSJE_917, FARM_TRACTOR, MATREX, AIRSTRIM]
 	var wheel_basis: Basis
 	var wheel_axis: Vector3
 	if follow_rim:
@@ -17979,6 +17979,8 @@ func _pose_driver_arms(driving := false) -> void:
 		if follow_rim:
 			# Put the palms slightly above the centre and rotate them with the rim.
 			var grip_angle := 18.0 if vehicle_index in [0, PORSJE_917] else -18.0
+			if vehicle_index == MOWER:
+				grip_angle = 0.0
 			radial = radial.rotated(cabin_wheel_axis, side * deg_to_rad(grip_angle))
 			if vehicle_index == DOCTOR_CAR:
 				radial = driver_control_grip_points[index].normalized()
@@ -30292,6 +30294,20 @@ func _load_vehicle_model() -> void:
 			var spoke_name := "Wheel spoke*" if vehicle_index == MOWER else "*steering spoke*"
 			for part in vehicle_model.find_children(spoke_name, "MeshInstance3D",true,false) + vehicle_model.find_children("Steering wheel*", "MeshInstance3D",true,false):
 				part.reparent(cabin_wheel)
+			if vehicle_index == MOWER:
+				# Keep the column foot inside its shroud and align the whole rim assembly.
+				grip_radius = (rim.get_aabb().size.x - rim.get_aabb().size.y) * .5
+				var column := vehicle_model.find_child("Column", true, false) as MeshInstance3D
+				var foot := column.to_global(Vector3.UP * column.get_aabb().position.y)
+				var hub := ambulance.to_global(Vector3(0, 1.105, -.213))
+				var shaft := hub - foot
+				var axis := ambulance.global_basis.inverse() * shaft.normalized()
+				cabin_wheel.global_position = hub
+				cabin_wheel.global_basis = ambulance.global_basis * Basis(Quaternion(cabin_wheel_axis, axis))
+				cabin_wheel_rest_basis = cabin_wheel.basis
+				column.global_position = (foot + hub) * .5
+				column.global_basis = Basis(Quaternion(Vector3.UP, shaft.normalized()))
+				column.scale.y = shaft.length() / column.get_aabb().size.y
 			if vehicle_index in [CLASSIC_FASTBACK, ELECTRIC_SEDAN]:
 				rim.reparent(cabin_wheel)
 				var hub_name := "Saav steering hub" if vehicle_index == CLASSIC_FASTBACK else "Teslo steering wheel hub"
@@ -39939,7 +39955,7 @@ func _refresh_ui() -> void:
 		road_driver.get_node("Continentale Alma legs").visible = vehicle_index == CONTINENTALE and play_as_alma
 		road_driver.get_node("CarLegs").visible = vehicle_index not in SHARED_WORK_TRUCK_CAB and vehicle_index not in [DOCTOR_CAR, SANDCAT, 0, 2, XC60_POLICE, BULLDOZER, MONSTER_TRUCK, TAXI, REFUSE, FAMILY_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN, VOVLO_434, CLASSIC_CRUISER, MINI_CABRIO, QUATTRO, CLASSIC_ESTATE, SPORT_SEDAN, 1, SCHOOL_CAR, A_TRACTOR, MULTUM, DAM_PICKUP, CHEVRAY_G20, FOORD_T, TIPPER, MIXER_TRUCK, LADDER_TRUCK, WILLIS_JIP, SYBERTRAK, MAYBAR, FARM_TRACTOR, MATREX, AIRSTRIM, PETERBILD, HEAVY_RECOVERY] and (vehicle_index in PLAYER_DRIVER_HEADS or vehicle_index in [3,MINI_CABRIO,QUATTRO,WHEEL_LOADER])
 		road_driver.visible = mode == "playing" and not bucket_jobs.deployed() and not walker.visible and not boating and not operating_excavator and tram_mode == 0 and not cockpit_view
-		if (vehicle_index in BENCH_AND_CAR_DRIVERS or vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY]) and cabin_wheel:
+		if (vehicle_index in BENCH_AND_CAR_DRIVERS or vehicle_index in [0,DOCTOR_CAR,CONTAINER_TRUCK,SANDCAT,PORSJE_917,MAYBAR,AVENTARO,TURBO_86,RECOVERY,FAMILY_ESTATE,CLASSIC_FASTBACK,ELECTRIC_SEDAN,VOVLO_434,CLASSIC_CRUISER,MINI_CABRIO,CLASSIC_ESTATE,SPORT_SEDAN,MULTUM,DAM_PICKUP,GULLWING,TAXI,1,SCHOOL_CAR,2,XC60_POLICE,SHOPPER,MOWER,BUS,QUATTRO,A_TRACTOR,WHEEL_LOADER,MONSTER_TRUCK,ICE_CREAM,REFUSE,PAVER,SNOWMOBILE,ROAD_MARKER,VACUUM_TRUCK,SNOW_BLOWER,TIMBER_TRUCK, PUMP_TRUCK, SWEEPER, FOORD_T, TIPPER, MIXER_TRUCK, HOOKLIFT_TRUCK, LADDER_TRUCK, WILLIS_JIP, HUNTSMAN, CHEVRAY_G20, SYBERTRAK, FARM_TRACTOR, MATREX, AIRSTRIM, PORSCHE, FOOD_TRUCK, CONTINENTALE, BUCKET_TRUCK, PETERBILD, HEAVY_RECOVERY]) and cabin_wheel:
 			_pose_driver_arms()
 		if vehicle_index == BULLDOZER:
 			_pose_dozer_hands()

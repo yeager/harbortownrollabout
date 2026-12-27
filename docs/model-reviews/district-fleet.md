@@ -26,3 +26,9 @@ The initial unrestricted rebuild lost the newer dashboard and handle locks. The 
 The pinned Linux dashboard test passed ten sight lines for both drivers. Minimum seated roof clearance was 224 mm for Axel and 332 mm for Alma. The fixed geometry test retained 87 LOD levels.
 
 [Assembled daylight views](../verification/refuse-city.jpg) include the town lettering, right signals and driver. The route test passed interrupted lift recovery, all villa pickups, unloading and payment.
+
+## Ride-on mower controls
+
+[Both riders at entry and opposite steering limits](../verification/mower-riders.jpg) follow the [front-deck reference](<https://commons.wikimedia.org/wiki/File%3AHusqvarna-Rider.jpg>) for the angled column and wheel position. The original entry pose missed the grip targets by 646 mm for Axel. Once driving, the original far palm reached 1.08 units per unit of driver scale for Alma, exceeding the combined 0.74 sleeve length.
+
+The revised player rig keeps the column foot fixed and raises the hub 165 mm while moving it 177 mm toward the seat. The steering wheel turns up to 33 degrees each way. This changes neither road steering nor the cutting deck. Wrists rotate with the rim. The mower perimeter test checks the actual rim at entry, both limits and centre with each driver. It requires palm error under 5 mm, column endpoint error under 2 mm, aligned axes and reach within the sleeve length. The mower completed the meadow in seven passes and stayed within both play areas. Integration rises to 75. The material score still limits the overall estimate to 55.

@@ -12,7 +12,7 @@
 - [x] [Reshape the classic cruiser rear](model-reviews/mixed-fleet.md#classic-cruiser-revision). The body finish still needs work.
 - [x] [Review gallery slots 21–28 and refit the wheel loader indicators](model-reviews/district-fleet.md).
 - [x] [Revise the refuse intake and enamel](model-reviews/district-fleet.md#refuse-truck-intake-and-enamel) and verify cab and collection route.
-- [ ] Verify mower hand contact.
+- [x] [Fit and verify mower hand contact at entry and both steering limits](model-reviews/district-fleet.md#ride-on-mower-controls).
 - [ ] Review the remaining 40 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
