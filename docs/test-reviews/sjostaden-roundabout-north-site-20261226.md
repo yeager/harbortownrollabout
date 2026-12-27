@@ -30,3 +30,20 @@ On pinned NG 26443087b, start a fresh game and inspect the initial parked bounds
 The north street has a second constraint. Calling StreetRoute.path from (−510, −48) to (−330, −48) with eastward heading returns consecutive points (−420, −45.65) and (−420, −42). Reversing the route and heading returns (−420, −54) and (−420, −50.35). The 3.65 m shift at a single X coordinate creates two right angles in either direction. This is path output only. It does not show how an actual driver follows the path.
 
 Reject the x = −465 proposal as drawn. A more westerly bend still needs a swept approach, verified parking and museum clearance, and a gradual transition to the tram-side lanes. Keep existing parking and roads unchanged during investigation.
+
+## Northwest tram bend clearance
+
+A pinned Linux headless probe on 7ca7e787 placed each full-length tram at 0.1 m intervals along the northwest bend. Both trains had three sections and four bogies. The probe transformed section rectangles using the same dimensions as `rail_bounds()`. A separating-axis test compared these rectangles with bus, tractor and trailer footprints sampled at 0.1 m along the proposed paths. This checks possible conflicts independently of vehicle timing.
+
+The 30 m smoothstep starting at x = −420 cleared nearby static solids but overlapped the outer tram envelope westbound. On the straight, a 6 m lane offset leaves 2.75 m between centres. The tractor and tram need 1.5 + 1.325 = 2.825 m before adding any margin. All six initial tapers failed. Five earlier tapers ending at x = −404 with a 6.5 m offset still overlapped by about 0.02 m near the curve and left the current road surface.
+
+One westbound geometry candidate passed the local outer-track and proposed pavement checks. Interpolate each interval with cubic smoothstep in increasing x, holding the endpoints outside each interval. Subtract the lane offset from z = −48.
+
+| Distance north of street axis | First transition | Second transition |
+| --- | --- | --- |
+| Lane centre | 2.35 to 6.8 m over x = −428 to −404 | 6.8 to 6.4 m over x = −398 to −378 |
+| Pavement edge | 4.8 to 9.2 m over x = −429 to −418 | 9.2 to 8.4 m over x = −396 to −376 |
+
+Minimum sampled separating-axis gap was 0.255 m. Sampling 200 points per vehicle edge between x = −443 and −374 gave 0.444 m minimum remaining pavement along z. The frontage at z = −58.9 leaves only 1.7 m beyond the widest proposed pavement. Check pedestrian space, signs and actual vehicle steering before using this profile. The 6.4 m straight offset also needs to connect safely to the rest of the avenue.
+
+Eastbound paths crossed both tram envelopes. Resolve priority and stopping distance for a full articulated vehicle before enabling any new route. This experiment changed no game geometry or navigation.
