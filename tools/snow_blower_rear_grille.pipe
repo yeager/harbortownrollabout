@@ -1,0 +1,5 @@
+# Open rear cooling grille. Bob X is width, Y maps to Godot depth, Z to height.
+def rail(z) = box(1.32,.06,.052,at=(0,0,z))
+def post(x) = box(.052,.06,.65,at=(x,0,0))
+def vane(z) = box(1.218,.044,.032,at=(0,.012,z)) | rot(12,0,0)
+Grille = (rail(-.299) + rail(.299) + post(-.634) + post(.634) + vane(-.225) + vane(-.15) + vane(-.075) + vane(0) + vane(.075) + vane(.15) + vane(.225)) | mat("rear grille graphite",color=(.19,.22,.23),roughness=.72)

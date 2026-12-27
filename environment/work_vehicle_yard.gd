@@ -2055,7 +2055,10 @@ func build_snow_blower(parent: Node3D) -> void:
 	var power_pack := _box(parent,"Power pack",Vector3(1.79,1.14,1.88),Vector3(0,1.32,1.02),orange)
 	_shape_blower_power_pack(power_pack)
 	_blower_service_details(parent)
-	_box(parent,"Radiator grille",Vector3(1.32,.65,.06),Vector3(0,1.35,1.98),FRAME)
+	var radiator: MeshInstance3D = _box(parent,"Radiator grille",Vector3(1.32,.65,.06),Vector3(0,1.35,1.98),FRAME)
+	var grille_scene := preload("res://environment/snow_blower_rear_grille.glb").instantiate()
+	radiator.mesh = (grille_scene.find_child("Grille", true, false) as MeshInstance3D).mesh
+	grille_scene.free()
 	for side in [-1,1]:
 		var knuckle := _pivot(parent, "Front steering knuckle %s" % side, Vector3(side*.80,.55,-1.16))
 		_wheel(knuckle, Vector3.ZERO, .55, side)
