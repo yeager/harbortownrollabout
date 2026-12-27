@@ -137,6 +137,7 @@ func _build_lot(index: int) -> void:
 				Vector2(1.25, 1.44) if index == 1 else Vector2(.96, 1.24))
 	if index == 0:
 		_batch_villa12_battens(lot, 0, width, depth, wall_height, pitch, siding)
+		_villa12_rear_gable_window(lot, depth, eave)
 	var front_windows := [
 		[Vector4(-4.45, 1.94, 1.68, 1.52), Vector4(1.1, 1.94, 1.68, 1.52)],
 		[Vector4(-4.30, 1.90, 1.36, 1.65), Vector4(.83, 1.90, 1.36, 1.65)],
@@ -286,14 +287,37 @@ func _batch_villa12_battens(lot: Node3D, side: int, width: float, depth: float, 
 		for board in range(1, floori(width / .36)):
 			var x := -1.65 - width * .50 + .36 * board
 			var top := wall_height + .25 + tan(pitch) * (width * .50 - absf(x + 1.65)) - .06
-			var rear_height := top - .28
-			var size := Vector3(.045, rear_height, .034)
-			var at := Vector3(x, .28 + rear_height * .50, -depth - .017)
-			surface.append_from(unit, 0, Transform3D(Basis.from_scale(size), at))
+			var spans: Array[Vector2] = [Vector2(.28, top)]
+			if absf(x + 1.65) < .57:
+				spans = [Vector2(.28, wall_height + .25 + .08), Vector2(wall_height + .25 + .89, top)]
+			for span in spans:
+				if span.y <= span.x: continue
+				var size := Vector3(.045, span.y - span.x, .034)
+				var at := Vector3(x, (span.x + span.y) * .5, -depth - .017)
+				surface.append_from(unit, 0, Transform3D(Basis.from_scale(size), at))
 	var battens := MeshInstance3D.new()
 	battens.name = "Rear siding battens" if side == 0 else "Side siding battens %d" % side
 	battens.mesh = surface.commit()
 	lot.add_child(battens)
+
+func _villa12_rear_gable_window(lot: Node3D, depth: float, eave: float) -> void:
+	var center := Vector3(-1.65, eave + .485, -depth - .074)
+	var width := .94
+	var height := .69
+	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	frame.set_material(world._material(TRIM, .62))
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	for side in [-1, 1]:
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(.105, height, .09)), center + Vector3(side * (width - .105) * .5, 0, 0)))
+		frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(width - .20, .105, .09)), center + Vector3(0, side * (height - .105) * .5, 0)))
+	frame.append_from(unit, 0, Transform3D(Basis.from_scale(Vector3(width + .14, .065, .20)), center + Vector3(0, -height * .5 - .045, -.025)))
+	var surround := MeshInstance3D.new()
+	surround.name = "Rear gable window frame and sill"
+	surround.mesh = frame.commit()
+	lot.add_child(surround)
+	_box(lot, "Rear gable glazing", Vector3(width - .21, height - .21, .018), center + Vector3(0, 0, -.052), Color.WHITE).material_override = window_glass
 
 func _side_window(lot: Node3D, at: Vector3, side: int, size: Vector2) -> void:
 	# A real opening has four frame rails and recessed glazing. Keep the rails
