@@ -3,7 +3,7 @@ extends Node3D
 
 const Batch := preload("res://environment/telehandler_model.gd")
 const Model := preload("res://environment/forestry_harvester_model.gd")
-const SITE := Vector3(-650, .12, 42)
+const SITE := Vector3(-664, .12, 86)
 const HOME := Vector3(0, 0, 7)
 const HULL := AABB(Vector3(-1.55, -.05, -4.1), Vector3(3.1, 3.9, 7.9))
 const TREE_POINTS := [Vector3(-3,0,-1), Vector3(3,0,-4), Vector3(-3,0,-10)]

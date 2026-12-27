@@ -220,9 +220,17 @@ func verify() -> void:
 		return
 	for tire: Node3D in game.player_wheels:
 		var bottom := tire.global_position.y - float(tire.get_meta("radius"))
-		if absf(bottom - game._surface_height(tire.global_position.x, tire.global_position.z)) > .002:
+		if absf(bottom - course.heights_at(tire.global_position.x, tire.global_position.z)) > .002:
 			fail("A tire is off the starting grid during countdown")
 			return
+	# The farm and forestry plots must stay outside the full racing surface.
+	for step in 720:
+		var frame: Transform3D = course.pose(course.LAP * step / 720.0)
+		for offset in [-8.99, -3.3, 0.0, 3.3, 8.99]:
+			var point: Vector3 = course.to_global(frame.origin + frame.basis.x * offset)
+			if absf(game._surface_height(point.x, point.z) - course.heights_at(point.x, point.z)) > .002:
+				fail("Another surface covers the dirt track at " + str(point))
+				return
 	var waiting_pose: Transform3D = game.ambulance.global_transform
 	var waiting_wheels: Array[Basis] = []
 	for wheel: Node3D in game.player_wheels:

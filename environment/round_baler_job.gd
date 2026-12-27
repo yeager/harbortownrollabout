@@ -3,7 +3,7 @@ extends Node3D
 
 const Model := preload("res://environment/round_baler_model.gd")
 const Windrows := preload("res://environment/hay_windrows.gd")
-const SITE := Vector3(-620, .12, 38)
+const SITE := Vector3(-663, .12, 51)
 const HOME := Vector3(0, 0, 9)
 const HULL := AABB(Vector3(-1.35, 0, -3.1), Vector3(2.7, 3.5, 9.0))
 const ROW_X := [-7.0, 0.0, 7.0]
