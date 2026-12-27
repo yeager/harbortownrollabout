@@ -48,6 +48,10 @@ func fit(figure: Node3D, alma: bool) -> void:
 		if part is MeshInstance3D and part.mesh and part.mesh.resource_path.ends_with("Pinna.obj"):
 			part.visible = not active
 
+var joints: Array[int] = []
+var rest: Array[Transform3D] = []
+var arm_down: Array[Basis] = []
+var arm_length: Array[float] = []
 var rig: Skeleton3D
 var clothing: Node3D
 var active_name := ""
@@ -81,10 +85,23 @@ func dress(actor: Node3D, alma: bool) -> void:
 		clothing.free()
 		return
 	rig = rigs[0]
-	for key in ["Core","LArm","LElbow","LHip","LKnee","LShoe","RArm","RElbow","RHip","RKnee","RShoe"]:
-		if rig.find_bone(key) < 0:
+	# Store each side in pose order. Bone indices can differ between profiles.
+	joints.clear()
+	rest.clear()
+	arm_down.clear()
+	arm_length.clear()
+	for key in ["Core", "LHip", "LKnee", "LShoe", "LArm", "LElbow", "RHip", "RKnee", "RShoe", "RArm", "RElbow"]:
+		var index := rig.find_bone(key)
+		if index < 0:
 			clothing.free()
 			return
+		joints.append(index)
+		rest.append(rig.get_bone_global_rest(index))
+	for side in 2:
+		var arm_index := 4 + side * 5
+		var axis := rest[arm_index + 1].origin - rest[arm_index].origin
+		arm_down.append(Basis(Quaternion(axis.normalized(), Vector3.DOWN)))
+		arm_length.append(axis.length())
 	var parts: Array = [actor.get_node("Jacket"), actor.get_node("TrouserSeat")] + actor.get_meta("arms") + actor.get_meta("legs")
 	for part in actor.get_children():
 		if part is MeshInstance3D and part.mesh and part.mesh.resource_path.ends_with("Neck.obj"):
@@ -99,9 +116,8 @@ func dress(actor: Node3D, alma: bool) -> void:
 	actor.add_child(clothing)
 	pose(actor)
 
-func _joint(key: String, origin: Vector3, turn: Basis) -> void:
-	var idx := rig.find_bone(key)
-	rig.set_bone_global_pose(idx, Transform3D(turn * rig.get_bone_global_rest(idx).basis, origin))
+func _joint(slot: int, origin: Vector3, turn: Basis) -> void:
+	rig.set_bone_global_pose(joints[slot], Transform3D(turn * rest[slot].basis, origin))
 
 func pose(actor: Node3D) -> void:
 	if not is_instance_valid(rig) or not actor.visible:
@@ -109,9 +125,9 @@ func pose(actor: Node3D) -> void:
 	var gait = actor.get_meta("gait") if actor.has_meta("gait") else null
 	var torso: Node3D = actor.get_node("Jacket")
 	var hips: Node3D = actor.get_node("TrouserSeat")
-	_joint("Core", hips.position, torso.basis.orthonormalized())
+	_joint(0, hips.position, torso.basis.orthonormalized())
 	for i in 2:
-		var key := "L" if i == 0 else "R"
+		var base := 1 + i * 5
 		var leg: Node3D = actor.get_meta("legs")[i]
 		var arm: Node3D = actor.get_meta("arms")[i]
 		var hip := leg.basis.orthonormalized()
@@ -121,11 +137,9 @@ func pose(actor: Node3D) -> void:
 		if gait:
 			shin *= Basis(gait.knees[i].get_bone_pose_rotation(1))
 			lower *= Basis(gait.elbows[i].get_bone_pose_rotation(1))
-		_joint(key+"Hip", leg.position, hip)
+		_joint(base, leg.position, hip)
 		var knee := leg.position - hip.y * .37
-		_joint(key+"Knee", knee, shin)
-		_joint(key+"Shoe", knee - shin.y * .325, (leg.basis * leg.get_child(1).basis).orthonormalized())
-		var axis := rig.get_bone_global_rest(rig.find_bone(key+"Elbow")).origin - rig.get_bone_global_rest(rig.find_bone(key+"Arm")).origin
-		var down := Basis(Quaternion(axis.normalized(), Vector3.DOWN))
-		_joint(key+"Arm", arm.position, sleeve * down)
-		_joint(key+"Elbow", arm.position - sleeve.y * axis.length(), lower * down)
+		_joint(base + 1, knee, shin)
+		_joint(base + 2, knee - shin.y * .325, (leg.basis * leg.get_child(1).basis).orthonormalized())
+		_joint(base + 3, arm.position, sleeve * arm_down[i])
+		_joint(base + 4, arm.position - sleeve.y * arm_length[i], lower * arm_down[i])

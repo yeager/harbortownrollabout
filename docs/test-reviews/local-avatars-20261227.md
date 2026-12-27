@@ -9,3 +9,7 @@ Run tests/local_portraits.gd headless with isolated user data both with and with
 ## Weather clothing
 
 The pinned engine's meshoptimizer reorders generated garment indices once. Comparing the same meshes with a simulated 16-entry cache gave 410 to 246 vertex transformations for the scarf, 1552 to 967 for the knit cap, 492 to 324 for the rain hat and 246 to 164 for the storm collar. Non-index attributes, oriented triangle multisets and paired winter and rain images matched. These are simulated cache results, with no measured FPS gain or Windows claim. The dirt course was excluded because the original and reordered versions both failed initial wheel contact at -0.120 m.
+
+## Walking rig cache
+
+Compared with 989f683b using the same fitted skeleton in one headless process on Linux. For Axel, Alma and Axel again, all joint transforms matched exactly across 120 gait updates per selection. Across 24 alternating-order pairs of 3,000 pose calls the median dropped from 6.44 to 5.22 microseconds per call. This measures script cost only. Both profile tests passed. All 16 non-menu PNGs matched byte for byte in software OpenGL. The menu captures differed across the frame but visual review found no change to the profile controls.

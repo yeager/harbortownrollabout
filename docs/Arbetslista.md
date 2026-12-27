@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Cache [walking rig rest transforms](test-reviews/local-avatars-20261227.md#walking-rig-cache) per profile. All 360 sampled poses matched.
 - [x] Verify [local Tripo players and weather clothing index ordering](test-reviews/local-avatars-20261227.md) on Linux.
 - [ ] Check fitted outfits with boutique colours and vehicle grips. Investigate the existing monster course wheel contact failure.
 - [x] Check [pedestrian lane width before forward clearance](test-reviews/parked-lane-clearance-20261227.md#whole-traffic-phase-and-pedestrian-projections). All 9,760 paired live queries agreed. Whole traffic phase timings remain inconclusive.
