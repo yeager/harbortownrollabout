@@ -1,0 +1,32 @@
+# Separate car-wash building whole-site audit, current main 971f8ad4
+
+This bounded audit scores the relocated drive-through car wash as a whole site. Independent references are [Beckmann's car-wash facility brochure, cover](https://www.beckmann-gmbh.de/fileadmin/user_upload/pdfs/broschueren/Brochure_Cleaning.pdf#page=1), showing an enclosed automatic wash with a visible portal and paved approach, and [Pseco's brush drive-through system description](https://www.psecoinc.com/brush-drive-through-systems/systems.html), documenting guide rails, side brushes, roof mop and rinse arch. Neither is asserted to be this fictional model's exact original. The user's reference photographs remain private; no external images were copied.
+
+## Game-view evidence
+
+The first sheet pairs north and south portals and the glazed long side at near/far distances, by day and night. The second pairs day/night actual-city overviews showing the separate fuel station and wash, plus two day views of a dirty car stopped inside with red entry signals. All images are game-only captures on current main with pinned Godot NG `26443087b`, AMD OpenGL Compatibility at 1280 × 800.
+
+![Separate car-wash building north and south portals and side in paired near and far day and night city views](../verification/car-wash-whole-building-20261227.jpg)
+
+![Actual-city fuel station and separate car wash by day and night, plus a stopped dirty car in the wash](../verification/car-wash-site-and-active-20261227.jpg)
+
+The hall stands at `(-111.6, -24)` on its own parcel and apron, across a street from the fuel station centered near `(-130, 17)`, about 45 m apart. The former petrol-forecourt wash position is over 43 m from the hall. Both portals have a large wash sign, red/green signals, yellow guide lines and an open drive-through lane. The glazed sides reveal the striped brushes. The separate building and uninterrupted approaches are clear in the wide city views, resolving the user's placement complaint. At night the sign and signals remain legible, but the dark side glazing obscures most equipment. In the stopped-car stills, the signal is red and the runtime mist flag was active; individual spray droplets and roller motion cannot be established from those stills alone.
+
+The delivered [`wash_hall.glb`](../../environment/wash_hall.glb) has four meshes/primitives and three materials: textile, powder coat and glass. The vertical brush mesh is reused twice at runtime, yielding five visible GLB surfaces. It has no image textures, normal maps or metallic-roughness maps. [`wash_hall.gd`](../../scripts/wash_hall.gd) places the hall, signals, chevrons, labels and mist; [`main.gd`](../../scripts/main.gd) adds the two spray towers and apron. The enclosure is coherent, but roof/panel materials, planting and ground transition are simpler than the references. The source and runtime counts are not frame-time measurements.
+
+## Provisional six-axis site score
+
+| Axis | Score | Basis |
+| --- | ---: | --- |
+| Silhouette/proportions (S) | 70 | Clear enclosed drive-through volume and portals; simple rectangular roof and side mass. |
+| Modeled detail (D) | 65 | Brushes, guide rails, drains, signals, glazing and spray towers establish the mechanism; facade and surroundings remain spare. |
+| Color (C) | 75 | Blue signs, pale shell, dark glazing and striped brushes are legible in day/night views. |
+| Material response (M) | 45 | Delivered materials have no PBR image/normal maps; panels and dark night glazing look relatively flat. |
+| Likeness to cited wash class (L) | 70 | Enclosed two-ended lane, visible brushes and paved approach fit the cited class; enclosure and equipment detail are simplified. |
+| In-game integration (I) | 80 | Separate parcel, both road crossings, map routing, size guard and dirt removal function in the pinned wash test. |
+
+**Provisional overall: 45/100** (lowest axis). The gap to the user's 99 target remains 54. This is a conservative visual judgment, not measured similarity to a real wash facility.
+
+## Pinned verification and limits
+
+`tests/wash_hall.gd` passed on pinned Godot NG with **zero failures**. It checks the hall is more than 30 m from the former petrol wash, old-site non-trigger, clean driving through both directions, the lane height/foot clearance, map routes, stopping and cleaning, oversized-vehicle protection, and steering through both road approaches. The earlier [wash-hall construction review](wash-hall.md) records broader audio and graphical QA. The new captures verify current placement and sampled appearance, not a timed frame-rate improvement, detailed moving-brush animation or Windows rendering. No active source was changed.
