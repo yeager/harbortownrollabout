@@ -97,3 +97,9 @@ On AMD Linux NG 26443087b the sedan matched within 1 mm and its basis matched ap
 ## Taking over the stopped sedan
 
 Use -- --takeover instead of -- --resume-turn on a fresh --save-turn profile. The test leaves the initial vehicle and places the walker at the verified driver door. Entering the angled sedan hides the parked actor and preserves its transform with centred steering. The next save omits that ID from the parked list. Resuming restores the player vehicle, and the exit position allows re-entry. Twenty 60 Hz throttle steps moved it 0.156 m forward. Both headless and graphical AMD Linux runs passed. The 960×600 compatibility capture showed the driver seated below the roof and the adjacent bays clear. This covers a stopped vehicle after loading, not interaction during automatic motion.
+
+## Indexed scenery during fleet placement
+
+The validator now looks up candidate trunks, buildings and roadside objects through the existing walking grids. It still checks exact trunk distance and solid intersection and scans appended entries. No new spatial index or per-frame update is required.
+
+On AMD Linux NG 26443087b, tests/fleet_home_registry.gd matched the full scan at 11,985 positions around scenery (2,586 clear) and detected appended obstacles in all three groups. Fleet parking, rollback and north parking restore passed. In tests/fleet_apron_turns.gd one headless run each over the same 2,708 placements measured 180 µs median and 306 µs p99 before, 118 µs median and 165 µs p99 after. Timings cover only the placement call. The graphical --live check passed all poses and six pedestrian holds with 20 moving walkers. Reviewed six day and night captures at 960×600. No gameplay FPS or Windows conclusion follows.

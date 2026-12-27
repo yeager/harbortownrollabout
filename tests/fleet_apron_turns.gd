@@ -69,6 +69,7 @@ func run() -> void:
 	var walkers_moved := {}
 	var total := 0
 	var rebuilds := 0
+	var validation := PackedInt64Array()
 	for returning in [false, true]:
 		if returning:
 			ids.reverse()
@@ -145,7 +146,10 @@ func run() -> void:
 									walkers_moved[actor] = true
 						if not is_same(grid, game.walker_parked_grid_cache):
 							rebuilds += 1
-					assert(game._restore_fleet_parked([record]), str(id, " blocked at ", pose.origin))
+					var started := Time.get_ticks_usec()
+					var placed: bool = game._restore_fleet_parked([record])
+					validation.append(Time.get_ticks_usec() - started)
+					assert(placed, str(id, " blocked at ", pose.origin))
 					game._steer_traffic_car(rig, PI + angle, travel)
 					for joint: Node3D in rig.front_axle:
 						assert(absf(joint.rotation.y - atan(rig.wheelbase * leg.y)) < .001)
@@ -175,6 +179,8 @@ func run() -> void:
 		print("Visible walkers displaced ", walkers_moved.size(), " of ", walker_start.size())
 		assert(not walkers_moved.is_empty())
 		print("Live grid rebuilds ", rebuilds, " during ", total, " travel steps")
+	validation.sort()
+	print("Placement microseconds median=", validation[total >> 1], " p99=", validation[floori(total * .99)])
 	print("Apron geometry passed at ", total, " poses")
 	game._finish_quit(false)
 

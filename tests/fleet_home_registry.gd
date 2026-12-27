@@ -6,6 +6,7 @@ func _initialize() -> void:
 func check_registry() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	check_scenery(game)
 	if not game._valid_fleet_home_registry():
 		printerr("Fleet registry invalid after setup")
 		quit(1)
@@ -183,3 +184,42 @@ func check_registry() -> void:
 		return
 	print("All fleet home poses matched; duplicate ID rejected")
 	game._finish_quit(false)
+
+func full_scan(game, body: AABB) -> bool:
+	for trunk: Vector3 in game.trunks:
+		var dx := clampf(trunk.x, body.position.x, body.end.x) - trunk.x
+		var dz := clampf(trunk.z, body.position.z, body.end.z) - trunk.z
+		if Vector2(dx, dz).length_squared() < trunk.y * trunk.y:
+			return false
+	for solid: AABB in game.building_bounds:
+		if body.intersects(solid):
+			return false
+	for solid: AABB in game.roadside_solids:
+		if body.intersects(solid):
+			return false
+	return true
+
+func check_scenery(game) -> void:
+	var checked := 0
+	var clear := 0
+	var size := Vector3(2, 2, 5)
+	for group in [game.trunk_bounds, game.building_bounds, game.roadside_solids]:
+		for solid: AABB in group:
+			for corner in [solid.position - size, solid.end - Vector3.ONE * .01, solid.get_center()]:
+				var body := AABB(corner, size)
+				var expected := full_scan(game, body)
+				assert(game._fleet_scenery_clear(body) == expected, str("Scenery mismatch ", body))
+				checked += 1
+				clear += int(expected)
+	assert(clear > 0 and clear < checked)
+	var bay: AABB = game.parked_cars[7].transform * game.parked_local_bounds[7]
+	assert(game._fleet_scenery_clear(bay))
+	for group in [game.building_bounds, game.roadside_solids]:
+		group.append(bay)
+		assert(not game._fleet_scenery_clear(bay))
+		group.pop_back()
+	game.trunks.append(Vector3(bay.get_center().x, .25, bay.get_center().z))
+	assert(not game._fleet_scenery_clear(bay))
+	game.trunks.resize(game.trunks.size() - 1)
+	assert(game._fleet_scenery_clear(bay))
+	print("Fleet scenery matches full scan at ", checked, " positions, ", clear, " clear")

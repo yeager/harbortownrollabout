@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reuse scenery grids when validating parked vehicles. [Placement checks](test-reviews/fleet-turnover-two-lease-audit-20261227.md#indexed-scenery-during-fleet-placement) matched 11,985 full scans and reduced median placement time in a Linux headless run.
 - [x] Clear the recovery convoy route by moving five western vehicles out of its path. Both loaded deliveries and reward reload passed. [Parking and recovery checks](test-reviews/fleet-turnover-two-lease-audit-20261227.md#western-parking-and-recovery-clearance).
 - [x] Reject [dispenser tube and shadow merges](test-reviews/dispenser-shadows-20261227.md). Tube textures changed and the shadow-only variant lost throughput despite saving 728 draws in the held Station view.
 - [x] Keep bucket-truck reflections on partially visible glass. The previous centre test failed on the left main pane. Both main and wide panes passed edge and off-screen checks on both sides, with traffic and pedestrian retention, 15 Hz cadence, city screenshots and all three bucket jobs verified on Linux. A sliver of visible glass can now keep a feed active.

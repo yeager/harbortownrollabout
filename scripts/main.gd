@@ -18256,11 +18256,8 @@ func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
 			var other_pose: Transform3D = seen.get(other, parked_cars[other].transform)
 			if body.intersects(other_pose * parked_local_bounds[other]):
 				return false
-		for trunk in trunks:
-			var nearest_x := clampf(trunk.x, body.position.x, body.end.x)
-			var nearest_z := clampf(trunk.z, body.position.z, body.end.z)
-			if Vector2(nearest_x - trunk.x, nearest_z - trunk.z).length_squared() < trunk.y * trunk.y:
-				return false
+		if not _fleet_scenery_clear(body):
+			return false
 		for person in ([] if stage else walker_data):
 			if person.actor.visible and body.grow(.6).has_point(person.actor.position):
 				return false
@@ -18270,15 +18267,25 @@ func _restore_fleet_parked(saved: Variant, stage := false) -> bool:
 			if person.has("pet") and person.pet.is_visible_in_tree():
 				if body.intersects(person.pet.global_transform * person.pet.BODY_BOUNDS):
 					return false
-		for solid in building_bounds:
-			if body.intersects(solid):
-				return false
-		for solid in roadside_solids:
-			if body.intersects(solid):
-				return false
 	for index in seen:
 		_set_parked_pose(index, seen[index])
 
+	return true
+
+func _fleet_scenery_clear(body: AABB) -> bool:
+	var area := Rect2(body.position.x, body.position.z, body.size.x, body.size.z)
+	for slot: int in _trunk_slots_in_area(area):
+		var trunk := trunks[slot]
+		var nearest_x := clampf(trunk.x, body.position.x, body.end.x)
+		var nearest_z := clampf(trunk.z, body.position.z, body.end.z)
+		if Vector2(nearest_x - trunk.x, nearest_z - trunk.z).length_squared() < trunk.y * trunk.y:
+			return false
+	for slot: int in _obstacle_slots_in_area(area, walking_building_grid, building_bounds.size(), walking_building_count):
+		if body.intersects(building_bounds[slot]):
+			return false
+	for slot: int in _obstacle_slots_in_area(area, walking_roadside_grid, roadside_solids.size(), walking_roadside_count):
+		if body.intersects(roadside_solids[slot]):
+			return false
 	return true
 
 func _fleet_restore_candidates(entry: Dictionary) -> Array[Dictionary]:
