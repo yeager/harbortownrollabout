@@ -22,6 +22,7 @@ func verify() -> void:
 	await game._start_game()
 	game.set_process(false)
 	assert(game.player_wheels.size() == 4)
+	_check_indicators(game)
 	assert(game.front_knuckles.size() == 2)
 	assert(not game.lights_on and not game.sound_on)
 	assert(game._siren_path(game.SANDCAT) == game.POLICE_SIREN)
@@ -163,3 +164,33 @@ func capture(game) -> void:
 	game.time_mode = 0
 	game._update_daylight(0)
 	game._update_emergency_lights()
+
+func _check_indicators(game) -> void:
+	var signals = game.driven_turn_signals
+	var model: Node3D = game.vehicle_model
+	for side in [-1,1]:
+		var lamps: Array = signals.left if side < 0 else signals.right
+		assert(lamps.size() == 2)
+		signals.advance(side,0,true)
+		var ends := {}
+		for lamp: MeshInstance3D in lamps:
+			assert(lamp.visible and game.ambulance.to_local(lamp.global_position).x*side > 0)
+			var at := model.to_local(lamp.global_position)
+			var front := at.z > 0
+			ends[front] = true
+			var material := "Sandcat_amber_lens" if front else "Sandcat_red_lens"
+			var distance := INF
+			for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+				if not part.mesh: continue
+				for surface in part.mesh.get_surface_count():
+					var finish := part.mesh.surface_get_material(surface)
+					if not finish or finish.resource_name != material: continue
+					var faces := part.mesh.get_faces()
+					var local := part.to_local(lamp.global_position)
+					for i in range(0,faces.size(),3):
+						var ray := part.to_local(lamp.to_global(Vector3.BACK*.01)) - local
+						var hit = Geometry3D.segment_intersects_triangle(local-ray,local+ray,faces[i],faces[i+1],faces[i+2])
+						if hit != null: distance = minf(distance,hit.distance_to(local))
+			assert(distance < .002,"Indicator must touch its imported cluster")
+		assert(ends.size() == 2)
+	signals.advance(0,0,false)

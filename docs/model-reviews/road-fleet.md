@@ -2,6 +2,8 @@
 
 The [six-axis register](../Modellbetyg.md) uses the weakest axis. These are daylight estimates from pinned Godot NG on Linux Compatibility with software rendering, a seated driver, a fixed intersection and two 43° camera views. The road markings are framing aids. The cars were positioned for inspection. This does not verify parking, moving traffic appearance, rain or night lighting.
 
+The three main sheets and the thumbnails for IDs 71, 72 and 75 were recaptured after explicitly refreshing the seated pose on each model change. The historical body comparison sheets predate this change and should only be used to compare exteriors. The main sheets now show the revised estate, sedan and van.
+
 The [everyday car reference table](everyday-cars.md) links the original photographs. Comparisons below use the table for IDs 66–69 and the additional references in that file for IDs 70–75. Source images stay outside the project.
 
 ![City, mini, hybrid and family hatchbacks from both sides](../verification/road-fleet-0.jpg)
@@ -11,7 +13,7 @@ The [everyday car reference table](everyday-cars.md) links the original photogra
 - 68. The swept lights and dark roof give good contrast. The shoulder and pillar junctions need smoothing and the lower intake lacks depth compared with the Yaris.
 - 69. The Golf photograph has a lower belt and narrower window surrounds. The broad hatch works, but the rear glass and lamp corners look disconnected.
 
-![Compact estate, original liftback, family sedan and compact crossover](../verification/road-fleet-1.jpg)
+![Compact estate, large estate, family sedan and compact crossover](../verification/road-fleet-1.jpg)
 
 - 70. Strong colour separation and long rear quarter glass. Rear lens bars project too far from the tail compared with the 308 SW.
 - 71. See the estate revision below. The original liftback matched its old photo but contradicted the menu class.

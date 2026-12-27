@@ -32,19 +32,54 @@ func _ready() -> void:
 		add_child(shoe)
 		shoes.append(shoe)
 	var helmet := MeshInstance3D.new()
-	var shell := SphereMesh.new()
-	shell.radius = .148
-	shell.height = .255
-	shell.is_hemisphere = true
-	helmet.mesh = shell
+	helmet.mesh = _helmet_shell()
 	helmet.name = "Helmet"
-	helmet.position = Vector3(0, 1.675, .005)
-	helmet.scale = Vector3(.94, 1, 1.09)
-	var finish := StandardMaterial3D.new()
-	finish.albedo_color = Color("#eee8d9")
-	finish.roughness = .31
-	helmet.material_override = finish
+	helmet.position = rider.get_node("Face").position
 	add_child(helmet)
+
+static var shared_shell: ArrayMesh
+
+static func _helmet_shell() -> ArrayMesh:
+	if shared_shell != null:
+		return shared_shell
+	# Rings run from the crown to the lining. The brow rises above the eyes.
+	const SEGMENTS := 32
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var enamel := Color("#d4d7d4")
+	var seal := Color("#252e3a")
+	shell.set_color(enamel)
+	shell.add_vertex(Vector3(0,.204,.004))
+	var profile := [
+		Vector3(.26,.199,0), Vector3(.50,.185,0), Vector3(.72,.162,0),
+		Vector3(.88,.130,0), Vector3(.96,.098,0), Vector3(.995,.078,0),
+		Vector3(1,.078,.28), Vector3(1,.078,.82), Vector3(.994,.078,.91),
+		Vector3(.99,.078,.93), Vector3(.982,.078,1), Vector3(.83,.080,1),
+		Vector3(.84,.082,.55), Vector3(.90,.082,0)]
+	for row in profile.size():
+		var ring: Vector3 = profile[row]
+		shell.set_color(enamel if row < 9 else seal)
+		for index in SEGMENTS:
+			var angle := TAU*index/SEGMENTS
+			var front := cos(angle)
+			var dip := lerpf(.152+.025*(1.0-front*front),.017,smoothstep(.20,.76,front))
+			var point := Vector3(.146*sin(angle)*ring.x,ring.y-dip*ring.z,.004-.172*front*ring.x)
+			shell.add_vertex(point)
+			var current := 1+row*SEGMENTS+index
+			var following := 1+row*SEGMENTS+(index+1)%SEGMENTS
+			if row == 0:
+				for vertex in [0,current,following]: shell.add_index(vertex)
+			else:
+				for vertex in [current-SEGMENTS,current,following,following,following-SEGMENTS,current-SEGMENTS]:
+					shell.add_index(vertex)
+	shell.generate_normals()
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = .32
+	shell.set_material(finish)
+	shared_shell = shell.commit()
+	return shared_shell
 
 func _segment(radius: float, finish: Material) -> MeshInstance3D:
 	var part := MeshInstance3D.new()

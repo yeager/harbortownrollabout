@@ -24,6 +24,12 @@ func check_dakota() -> void:
 			printerr("Expected the chosen character and two working wheels")
 			quit(1)
 			return
+		var helmet: MeshInstance3D = game.moped_pose.get_node("Helmet")
+		var hair: MeshInstance3D = game.road_driver.get_node("Hair")
+		assert(helmet.is_visible_in_tree() and helmet.mesh.get_faces().size() <= 900*3)
+		var hair_bounds: AABB = (helmet.global_transform.affine_inverse() * hair.global_transform) * hair.get_aabb()
+		var clearance := helmet.get_aabb().end.y - hair_bounds.end.y
+		assert(clearance > .005 and clearance < .06, "Check crown clearance")
 		var headwear := game.road_driver.get_node("Jacket/WeatherClothing") as Node3D
 		assert(not headwear.get_node("Knit cap").visible and not headwear.get_node("Rain hat").visible)
 		var cap := game.road_driver.find_child("SummerCap", true, false) as MeshInstance3D

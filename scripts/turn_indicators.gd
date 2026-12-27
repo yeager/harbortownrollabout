@@ -78,6 +78,16 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 				use_existing_lens(lens, -1 if center.x < 0.0 else 1)
 		return
 	var model_name := model.scene_file_path.get_file()
+	if model_name == "sandcat.tscn":
+		# The winch and rear steps extend beyond the batched lamp surfaces.
+		frame.transform = Transform3D.IDENTITY
+		for sign_x in [-1,1]:
+			var front := Vector3(sign_x*.7394,.950,2.295)
+			var rear := Vector3(sign_x*.7761,1.128,-2.243)
+			var side := -1 if actor.to_local(model.to_global(front)).x < 0 else 1
+			_add_lamp(frame,front,Vector3(.208,.054,.006),side)
+			_add_lamp(frame,rear,Vector3(.096,.049,.008),side)
+		return
 	if model_name == "chevray_g20.glb":
 		for pattern in ["Front indicator lens*", "Tail lamp lens*"]:
 			for lens: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
