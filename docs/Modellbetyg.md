@@ -124,7 +124,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | [Bakery](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) | 70 | 50 | 70 | 45 | 55 | 60 | **45/100** |
 | [Fire Station](model-reviews/fire-station-whole-building-20261227.md#painted-timber-revision) | 65 | 50 | 70 | 45 | 60 | 70 | **45/100** |
 | [Car Wash](model-reviews/car-wash-whole-building-20261227.md#panel-and-glass-revision) | 70 | 65 | 75 | 55 | 70 | 80 | **55/100** |
-| [Library](model-reviews/library-whole-building-20261227.md) | 65 | 55 | 70 | 50 | 60 | 45 | **45/100** |
+| [Library](model-reviews/library-whole-building-20261227.md#seven-entrance-paths-28-december-2026) | 65 | 55 | 70 | 50 | 60 | 55 | **50/100** |
 | [Police Station](model-reviews/police-station-whole-building-20261227.md#office-glazing) | 65 | 55 | 65 | 55 | 60 | 70 | **55/100** |
 | [Space Museum](model-reviews/space-museum-whole-building-20261227.md) | 60 | 50 | 60 | 45 | 50 | 70 | **45/100** |
 | [School](model-reviews/school-whole-building-20261227.md#school-surface-revision) | 70 | 65 | 70 | 45 | 60 | 60 | **45/100** |
