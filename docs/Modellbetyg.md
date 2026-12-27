@@ -27,7 +27,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Recovery truck | 75 | 75 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Road ID 5](model-reviews/early-fleet.md) |
 | Sports sedan | 70 | 70 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 6](model-reviews/early-fleet.md) |
 | Classic estate | 65 | 55 | 70 | 45 | 60 | 70 | **45/100** | 55 | [Road ID 7](model-reviews/early-fleet.md) |
-| Classic fastback | 50 | 60 | 65 | 50 | 40 | 65 | **40/100** | 60 | [Road ID 8](model-reviews/early-fleet.md) |
+| Classic fastback | 60 | 60 | 65 | 50 | 55 | 65 | **50/100** | 50 | [Rear wing and lamp revision](model-reviews/early-fleet.md#fastback-revision) |
 | Electric sedan | 65 | 60 | 65 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
@@ -90,7 +90,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 6 | Recovery truck | Road ID 5 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 7 | Sports sedan | Road ID 6 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 8 | Classic estate | Road ID 7 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 9 | Classic fastback | Road ID 8 | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 9 | Classic fastback | Road ID 8 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 10 | Electric sedan | Road ID 9 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
 | 12 | Snowmobile | Road ID 11 | Not scored | — |

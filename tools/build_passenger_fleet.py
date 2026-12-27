@@ -150,7 +150,11 @@ def build(key, length, width, axles, color, belt, cabin):
     end=length/2
     wheel=.46 if bus else .32
     shape=[(-1,.88,.8),(-.93,.97,.92),(-.63,1,1),(-.28,.98,1.03),(.22,.99,1.02),(.65,1,1),(.94,.97,.98),(1,.91,.92)]
-    if key=="classic_fastback": shape=[(-1,.70,.77),(-.91,.90,.85),(-.67,1,.96),(-.29,.98,1.05),(.25,.98,1.06),(.68,1,.99),(.92,.88,.86),(1,.72,.73)]
+    if key == "classic_fastback":
+        # Carry the backlight slope down to the number plate between the rear wings.
+        shape = [(-1,.70,.77),(-.91,.90,.85),(-.67,1,.96),(-.29,.98,1.05),
+                 (.25,.98,1.06),(.50,1,1.02),(.68,1,.99),(.756,.986,.94),
+                 (.81,.972,.923),(.89,.944,.835),(.954,.904,.765),(1,.837,.707)]
     if bus: shape=[(-1,.94,.99),(-.97,1,1),(.97,1,1),(1,.96,.99)]
     body_rings = [(u*end,w*width,.20,belt*h-.04,belt*h) for u,w,h in shape]
     body_section = None
@@ -183,6 +187,19 @@ def build(key, length, width, axles, color, belt, cabin):
                     [(x,y,z) for x,z in reversed(side)])
 
         body_section = sport_body_section
+    elif key == "classic_fastback":
+        def rear_wing_section(y, half_width, bottom, shoulder, crown):
+            # Blend a rolled shoulder over the wheel into a raised lamp plinth.
+            t = max(0.0, min(1.0, (y-1.42)/.55))
+            roll = t*t*(3-2*t)
+            crest = crown + .113*roll
+            flank = [(.88*half_width,bottom), (half_width,bottom+.12),
+                     (half_width,crest-.20), ((.93+.025*roll)*half_width,crest-.040),
+                     ((.72+.073*roll)*half_width,crest)]
+            return ([(-x,y,z) for x,z in flank] + [(0,y,crown+.035)] +
+                    [(x,y,z) for x,z in reversed(flank)])
+
+        body_section = rear_wing_section
     body = mesh_from_rings("Painted bodyshell",body_rings,paint,root,.035,section=body_section)
     for y in axles:
         bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=wheel+.045,depth=width*2.5,location=(0,y,wheel),rotation=(0,math.pi/2,0))
@@ -318,6 +335,12 @@ def build(key, length, width, axles, color, belt, cabin):
                     bpy.context.view_layer.objects.active = dish
                     bpy.ops.object.modifier_apply(modifier=opening.name)
                     bpy.data.objects.remove(punch,do_unlink=True)
+                # Resolve the pierced planar caps before export.
+                cap_mesh = bmesh.new()
+                cap_mesh.from_mesh(dish.data)
+                bmesh.ops.triangulate(cap_mesh, faces=[f for f in cap_mesh.faces if len(f.verts)>4])
+                cap_mesh.to_mesh(dish.data)
+                cap_mesh.free()
                 bpy.ops.mesh.primitive_torus_add(major_segments=48,minor_segments=12,
                     location=(side*(width+.021),y,wheel),rotation=(0,math.pi/2,0),
                     major_radius=.222,minor_radius=.011)
@@ -1234,15 +1257,15 @@ def build(key, length, width, axles, color, belt, cabin):
                 box(label,side*x,end+.062,.755,w,.032,.075,finish,.007)
             box("Rear lamp stop lens",side*.57,end+.062,.661,.443,.032,.088,RED_LAMP,.009)
         elif key == "classic_fastback":
-            x = side*.538
-            box("Rear combination lamp housing",x,end+.027,.631,.284,.104,.215,RUBBER,.018)
-            box("Rear lamp bezel",x,end+.083,.631,.260,.032,.191,METAL,.012)
-            box("Ruby tail lens",x-side*.039,end+.105,.657,.146,.022,.112,RED_LAMP,.009)
-            box("Rear indicator lens",x+side*.081,end+.105,.657,.079,.022,.112,amber,.008)
-            box("Reversing lens",x,end+.105,.574,.225,.022,.041,reverse_glass,.006)
+            x = side*.505
+            box("Rear combination lamp housing",x,end-.015,.631,.284,.087,.215,RUBBER,.018)
+            box("Rear lamp bezel",x,end+.029,.631,.260,.032,.191,METAL,.012)
+            box("Ruby tail lens",x-side*.039,end+.051,.657,.146,.022,.112,RED_LAMP,.009)
+            box("Rear indicator lens",x+side*.081,end+.051,.657,.079,.022,.112,amber,.008)
+            box("Reversing lens",x,end+.051,.574,.225,.022,.041,reverse_glass,.006)
             tail_prism = material("Saav ruby prism ridge",(.37,.017,.024),.08,.32)
             for row in (-1,0,1):
-                box("Rear lamp glass prism",x-side*.039,end+.118,.657+row*.026,
+                box("Rear lamp glass prism",x-side*.039,end+.064,.657+row*.026,
                     .126,.005,.004,tail_prism,.001)
         elif key == "electric_sedan":
             # The light wraps onto the quarter panel and tapers toward the boot.
@@ -1322,7 +1345,7 @@ def build(key, length, width, axles, color, belt, cabin):
             for x in (-.759,-.750,-.716,-.65,-.54,-.375,0,.375,.54,.65,.716,.750,.759):
                 corner = (abs(x)/.759)**6
                 section_height = 1.0 - .20*corner
-                sections.append([(x, y+outward*(depth-.223*corner),
+                sections.append([(x, y+outward*(depth-(.142 if y > 0 else .223)*corner),
                                   .36+(z-.36)*section_height) for depth,z in profile])
             profile_loft("Saav wraparound bumper",sections,RUBBER,root)
         elif key == "electric_sedan" and y < 0:

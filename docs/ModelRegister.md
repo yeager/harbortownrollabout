@@ -160,7 +160,7 @@
 | [citron_brygga.glb](<../vehicles/citron_brygga.glb>) | 13,516 | 6 | 0 |
 | [city_bus.glb](<../vehicles/city_bus.glb>) | 82,806 | 52 | 0 |
 | [classic_estate.glb](<../vehicles/classic_estate.glb>) | 55,177 | 16 | 0 |
-| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 79,936 | 23 | 0 |
+| [classic_fastback.glb](<../vehicles/classic_fastback.glb>) | 80,158 | 23 | 0 |
 | [classic_moped.glb](<../vehicles/classic_moped.glb>) | 103,953 | 16 | 0 |
 | [compact_convertible.glb](<../vehicles/compact_convertible.glb>) | 223,844 | 21 | 0 |
 | [crawler_excavator.glb](<../vehicles/crawler_excavator.glb>) | 93,932 | 19 | 0 |
