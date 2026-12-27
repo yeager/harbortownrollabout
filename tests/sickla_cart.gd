@@ -40,15 +40,29 @@ func run() -> void:
 	var west := false
 	var north := false
 	var touches := 0
+	var peak := 0.0
 	for i in 72 * Engine.physics_ticks_per_second:
 		cart.drive(1, 0, dt)
 		assert(cart.speed >= 0 and cart.speed <= 5.5)
 		if cart.body.get_slide_collision_count():
 			touches += 1
+			peak = maxf(peak, absf(cart.wheel.basis.x.y))
+			for tyre in cart.tyres:
+				if tyre.position.z < 0:
+					assert(signf(tyre.basis.x.z) == -signf(cart.wheel.basis.x.y))
+				else:
+					assert(is_zero_approx(tyre.basis.x.z))
+			for hand in 2:
+				var grip: Vector3 = cart.grips[hand].global_position
+				assert(cart.hands[hand].to_global(Vector3(-.024, -.027, 0)).distance_to(grip) < .001)
 		west = west or cart.body.position.x < -40
 		north = north or cart.body.position.y < -122
 	print("Kanalgata bend ", cart.body.position, " contacts ", touches)
 	assert(west and north and touches > 0 and cart.body.position.x > 165)
+	assert(peak > .1 and cart.steer == 0)
+	for i in 60:
+		cart.drive(0, 0, dt)
+	assert(is_zero_approx(cart.wheel.basis.x.y))
 	district.show_on_foot()
 	assert(not cart.visible and not cart.motor.playing)
 	district.show_cart()

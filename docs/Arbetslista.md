@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Synchronize Sickla Udde cart steering during kerb assistance. The 72-second Linux route retained 61 contacts and the same endpoint (182.6588, -107.9008). Checked grip alignment, front and rear tyre steering, and cockpit views at peak correction and one second later.
 - [x] Add ten distinct everyday road cars with varied-colour city traffic and a drivable electric golf cart. All 77 road identities, both drivers in the eleven new vehicles, wheel controls, wash access and workplace selection passed focused checks. [Car review](model-reviews/everyday-cars.md), [golf cart review](model-reviews/golf-cart.md).
 - [x] Improve Axel, Alma and ambient character anatomy, faces and gait while retaining identity and rig contracts. Sampled cabin clearance, ground contact, trike sitting and Lotten stair/gate/save behaviour passed. [Character review](model-reviews/character-anatomy-20261222.md).
 - [ ] Finish an accepted current-main hardware frame-time comparison for the revised characters. The first ABBA was rejected for focus loss and its images exposed uncontrolled traffic paint colours. The revised isolated fixture controls those colours and retains the strict draw/focus gates. No FPS gain is claimed.

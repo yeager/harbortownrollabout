@@ -17,6 +17,7 @@ var grips: Array[Node3D] = []
 var motor := AudioStreamPlayer.new()
 var speed := 0.0
 var steer := 0.0
+var visual_steer := 0.0
 var roll := 0.0
 var heading := 0.0
 var look := Vector2.ZERO
@@ -92,6 +93,7 @@ func reset() -> void:
 	body.position = START
 	heading = FORWARD.angle() + PI * .5
 	steer = 0.0
+	visual_steer = 0.0
 	speed = 0.0
 	roll = 0.0
 	look = Vector2.ZERO
@@ -111,6 +113,7 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 	var previous := body.position
 	body.velocity = direction * speed
 	body.move_and_slide()
+	var requested_heading := heading
 	if body.get_slide_collision_count():
 		# Ease along the kerb and let the driver steer away even at a dead end.
 		var normal := body.get_slide_collision(0).get_normal()
@@ -123,6 +126,12 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 			body.move_and_collide(normal * .3)
 			heading += delta * 2.5 * (turn if absf(turn) > .1 else 1.0)
 		speed *= .78
+	# Show the kerb assist without feeding its turn back into the next physics step.
+	var correction := angle_difference(requested_heading, heading) * signf(speed)
+	if not is_zero_approx(correction):
+		visual_steer = move_toward(visual_steer, signf(correction), absf(correction) * 4.0)
+	else:
+		visual_steer = move_toward(visual_steer, steer, delta * 3.8)
 	roll -= (body.position - previous).dot(direction) / .252
 	if absf(speed) > .1:
 		motor.pitch_scale = .68 + .1 * absf(speed)
@@ -136,10 +145,10 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 func _pose() -> void:
 	position = Vector3(body.position.x, .006, body.position.y)
 	rotation.y = -heading
-	wheel.basis = Basis(wheel_axis, -steer * 1.18)
+	wheel.basis = Basis(wheel_axis, -visual_steer * 1.18)
 	_pose_arms()
 	for tyre: Node3D in tyres:
-		var yaw := -steer * deg_to_rad(33) if tyre.position.z < 0 else 0.0
+		var yaw := -visual_steer * deg_to_rad(33) if tyre.position.z < 0 else 0.0
 		tyre.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, roll)
 
 func view(camera: Camera3D) -> void:
