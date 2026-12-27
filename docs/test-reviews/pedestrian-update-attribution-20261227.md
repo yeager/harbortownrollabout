@@ -22,3 +22,17 @@ The separate baseline and candidate processes measured 726 and 754 µs median fo
 The paired results support a small CPU saving within the pedestrian update. Separate runs did not establish an end-to-end speedup. No hardware FPS or Windows conclusion follows.
 
 After 300 fixed driving steps, the driving image, four close pedestrian views and traffic trace matched byte for byte in software OpenGL. The gait grip, player gait and quay walker tests passed, including repeated tilt followed by offscreen or zero-delta restoration.
+
+## Combined head transforms
+
+Baseline 273801d1. While leaning, set each head part's basis and position through one local transform. Keep the existing jacket rotation, shoulder swing, pelvis and upright restoration paths. Two preliminary benchmark launches failed to select the comparison function and were discarded. The working harness preloaded the gait script and switched a static flag before each process step.
+
+Pinned Godot NG 26443087b on AMD Linux, isolated profiles, CPUs 0–7 and 16–23. The seeded drive used 10 warmup steps and 960 measured steps at 1/60 s. Each implementation handled 480 calls per run. Time covers the entire pedestrian phase. A is the original, B the combined transform.
+
+| Order | Median A/B µs | p95 A/B µs | Total A/B ms |
+| --- | --- | --- | --- |
+| ABBA | 734 / 726 | 926 / 907 | 364.496 / 359.829 |
+| BAAB | 736.5 / 730 | 834 / 804 | 359.647 / 354.874 |
+
+Both drives covered 98.54 m with matching simulation traces. Separate uninstrumented llvmpipe runs after 300 steps matched the driving view, four pedestrian close-ups and the vehicle trace byte for byte. This is a small Linux CPU saving. Hardware frame rate and Windows performance remain unverified.
+Gait grip equivalence, player gait, quay walkers and fitted local portraits passed, including 270 grip states and off-camera recovery.

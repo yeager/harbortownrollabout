@@ -348,7 +348,9 @@ func advance(distance: float, delta: float, pushing: bool, tuck := 0.0, crouch :
 				if child == jacket:
 					child.rotation = Vector3(body_pitch, child.rotation.y, shoulder_roll)
 				else:
-					child.basis = head_lean * upright_bases[child]
+					# Apply the tilt and walking offset with one transform notification.
+					child.transform = Transform3D(head_lean * upright_bases[child], rest + body_offset)
+					continue
 		var body_position := rest + body_offset
 		if child.position != body_position: child.position = body_position
 	for i in 2:

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Combine head tilt and walking offset](test-reviews/pedestrian-update-attribution-20261227.md#combined-head-transforms). Two driving runs saved 6.5–8 µs per median pedestrian update. Five images matched.
 - [x] [Reuse pin margins while dragging](test-reviews/menu-city-20261227.md#reusing-pin-margins-while-dragging). Both runs matched 2,160 layouts with 16–22% less CPU time across zoom levels.
 - [x] Stabilize [estate taxi glass sorting](test-reviews/station-drive-draws-20261227.md#police-station-and-estate-taxi) and test the police station occluder. Keep the blocker opt-in because software timing varied.
 - [x] Skip unnecessary [map pin placement searches](test-reviews/menu-city-20261227.md#town-map-pin-placement). Compare positions at every zoom and rendered maps across seven languages at both text sizes.
