@@ -170,6 +170,35 @@ func verify_successive_turns(game: Node, item: Dictionary) -> bool:
 	print("The SUV blinked right at the first crossing and left at the second, cancelling after each turn.")
 	return true
 
+func verify_bicycle_indicators(item: Dictionary) -> bool:
+	var model: Node3D = item.model
+	var mount := model.get_node_or_null("Bicycle indicators") as Node3D
+	if not mount or mount.get_child_count() != 6:
+		fail("Both bars and four bicycle lenses must follow the bicycle")
+		return false
+	var original := model.transform
+	var was_visible := model.visible
+	model.show()
+	for pitch in [0.0, .23, -.15]:
+		model.transform = original * Transform3D(Basis(Vector3.RIGHT, pitch), Vector3.ZERO)
+		for front in [true, false]:
+			var bar := mount.get_node("Front turn signal bar" if front else "Rear turn signal bar") as Node3D
+			var target := Vector3(0,1.08,.68) if front else Vector3(0,1.09,-.41)
+			if model.to_local(bar.global_position).distance_to(target) > .0001:
+				fail("A turn signal bar separated from the bicycle")
+				return false
+	for lamp in item.turn_signals.left + item.turn_signals.right:
+		if not mount.is_ancestor_of(lamp):
+			fail("A bicycle flasher does not follow its mount")
+			return false
+	model.hide()
+	if mount.is_visible_in_tree():
+		fail("Bicycle indicators remained visible without their bicycle")
+		return false
+	model.visible = was_visible
+	model.transform = original
+	return true
+
 func verify_pedal_motion(item: Dictionary) -> bool:
 	var pedals = item.pedals
 	if not pedals or pedals.legs.size() != 2:
@@ -243,7 +272,7 @@ func verify_city_wheels(game: Node3D) -> bool:
 		if packed_path.ends_with("cyklist.glb"):
 			cyclists += 1
 			riders.append(item.model)
-			if not verify_pedal_motion(item):
+			if not verify_pedal_motion(item) or not verify_bicycle_indicators(item):
 				return false
 			var first: Node3D = item.wheels[0]
 			var second: Node3D = item.wheels[1]

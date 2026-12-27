@@ -54,3 +54,13 @@ The [Rapha long-sleeve jersey](https://www.rapha.cc/us/en/product/CLL05XX) provi
 ![Day, night and rain setting across the two commuters and the courier](../verification/commuter-clothing-20261227.jpg)
 
 An isolated clothing toggle on pinned Godot NG 26443087b with Linux llvmpipe kept 130 draw calls and 35,086 primitives in four alternating blocks. Frame times stayed near the 60 Hz limit. No frame rate gain is established.
+
+## Bridge indicator attachment
+
+The indicator bars and four lenses were attached to the traffic actor. The bicycle pitches independently on bridge ramps. This left the bars floating up to 0.405 m from their intended position in model space. The new mount inherits the model transform and visibility. It cancels the initial model scaling and half-turn so existing left and right signal assignments still use actor coordinates.
+
+The old front bar also overlapped the gripping fingers. Moving the bar and front lenses forward 20 mm in model space clears the fingers without separating the bar from the headlamp housing. At eight crank angles, 65 deformed hand vertices inside the old bar became zero inside the new bar. The most forward vertex in the bar's width and height range reached z = 0.64623 m against a new near face of 0.658 m. These are vertex samples, not a continuous triangle intersection proof. The rubber grip overlap described above is separate.
+
+![Original actor attachment on the left and corrected mounting on the right, front and rear on each ramp](../verification/bicycle-bridge-indicators-20261227.jpg)
+
+On Linux with Godot NG 26443087b and llvmpipe, position the eastbound bicycle at z = 4.18 m and x = 58, 88 and 32 m. Apply the game bridge alignment to its real wheels. Hold the right signal steady. Compare the original parent and offset with the updated mount. Front and rear centres stayed within 0.02 mm of the new model-space targets on both slopes and level ground. The [traffic indicator test](../../tests/traffic_turn_indicators.gd) checks both bicycles with positive and negative pitch, attachment of the four flashes and hidden-model visibility.

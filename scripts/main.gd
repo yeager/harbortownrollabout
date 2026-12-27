@@ -22832,19 +22832,25 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 	actor.add_child(traffic_horn)
 	var turn_signals := preload("res://scripts/turn_indicators.gd").new()
 	if is_bicycle:
+		# Anchors use actor coordinates. Follow bicycle pitch and visibility
+		# after fitting them, just like the headlamp and rear reflector.
+		var mount := Node3D.new()
+		mount.name = "Bicycle indicators"
+		model.add_child(mount)
+		mount.transform = model.transform.affine_inverse()
 		var left: Array[Vector3] = [
-			Vector3(-.18, 1.08, -.687) * model_scale,
+			Vector3(-.18, 1.08, -.707) * model_scale,
 			Vector3(-.14, 1.09, .437) * model_scale,
 		]
 		var right: Array[Vector3] = [
-			Vector3(.18, 1.08, -.687) * model_scale,
+			Vector3(.18, 1.08, -.707) * model_scale,
 			Vector3(.14, 1.09, .437) * model_scale,
 		]
 		_make_box("Front turn signal bar", Vector3(.36, .026, .044) * model_scale,
-			Vector3(0, 1.08, -.66) * model_scale, Color("#303539"), false, actor)
+			Vector3(0, 1.08, -.68) * model_scale, Color("#303539"), false, mount)
 		_make_box("Rear turn signal bar", Vector3(.28, .026, .044) * model_scale,
-			Vector3(0, 1.09, .41) * model_scale, Color("#303539"), false, actor)
-		turn_signals.fit_anchors(actor, left, right, Vector3(.074, .058, .031) * model_scale)
+			Vector3(0, 1.09, .41) * model_scale, Color("#303539"), false, mount)
+		turn_signals.fit_anchors(mount, left, right, Vector3(.074, .058, .031) * model_scale)
 	else:
 		turn_signals.fit(actor, model, _model_bounds(actor, model))
 	var pedals = preload("res://scripts/bicycle_pedals.gd").new(self,model,false,direction < 0) if is_bicycle else null

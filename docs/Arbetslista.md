@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Attach bicycle indicators to the tilting frame](model-reviews/commuter-rider-20261227.md#bridge-indicator-attachment) and move the front bar clear of the fingers.
 - [x] [Compare instanced bicycle spokes in motion](test-reviews/commuter-spokes-20261227.md). Retain separate spokes because the loaded city showed no frame-time gain.
 - [x] [Reduce repeated night streetlight scans](test-reviews/street-light-candidates-20261227.md) from 17.67 to 2.99 µs on the Linux test route. All 285,600 lamp states matched.
 - [x] Fit a [Tripo resident to the commuter bicycle](model-reviews/commuter-rider-20261227.md), with a standing pose for the café courier. Replace the round rider and tubular saddle.
