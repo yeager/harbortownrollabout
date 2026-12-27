@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Test [early height rejection for road mud](test-reviews/road-mud-height-20261227.md). Keep the original shader after two guarded orders showed no throughput gain.
 - [x] Clear the [wash driveway and separate the fuel station arrow from the speed sign](test-reviews/platform-crossing-parking-20261227.md#wash-entrance). The same review records the rejected tram crossing cache.
 - [x] Reuse [wheel rotation parameters on the tram street](test-reviews/traffic-wheel-roll-20261226.md#tram-street-cars-2026-12-27). Four matched views and 6,720 transform checks passed.
 - [x] Let western drivers [retrace a blocked manoeuvre](test-reviews/fleet-apron-route-20261227.md#blocked-bay-retreat) when their starting space is free. Checked both directions, pedestrians and saved retreat recovery.
