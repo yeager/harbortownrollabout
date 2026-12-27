@@ -6,6 +6,7 @@ var takeover := "--takeover" in OS.get_cmdline_user_args()
 var resume_turn := takeover or "--resume-turn" in OS.get_cmdline_user_args()
 var live := "--live" in OS.get_cmdline_user_args()
 
+const FleetDriver = preload("res://scripts/fleet_driver.gd")
 const WheelMotion = preload("res://scripts/fleet_wheel_motion.gd")
 const STEER := .46
 const STEP := .05
@@ -91,6 +92,15 @@ func run() -> void:
 			var record := {"id": id, "key": keys[id], "pose": car.transform}
 			var samples := 0
 			var leg_index := 0
+			var driver: FleetDriver
+			if not takeover:
+				driver = FleetDriver.new(game, car, id)
+				assert(driver.rest.size() == (2 if id == game.CLASSIC_ESTATE else 5))
+				if id == game.CLASSIC_FASTBACK:
+					assert(not driver.glazing.is_empty())
+					for surface: int in driver.glazing:
+						assert(driver.cabin.get_active_material(surface).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+				assert(driver.radius > .12 and driver.radius < .15)
 			for leg in legs(offset, radius, passes):
 				var count := ceili(absf(leg.x) / STEP)
 				var travel := leg.x / count
@@ -117,7 +127,18 @@ func run() -> void:
 							replay = false
 						continue
 					if step == 0 or (resume_turn and samples == 0):
-						while not rig.steer(STEP * 1.6 if live else PI):
+						while true:
+							var ready := rig.steer(STEP * 1.6 if live else PI)
+							var sum := 0.0
+							for i in rig.wheels.size():
+								if rig.points[i].z < 0:
+									sum += rig.wheels[i].get_parent().rotation.y
+							driver.pose(game, sum * .5)
+							for arm: Node3D in driver.person.get_meta("arms"):
+								var palm: Vector3 = arm.get_node("Hand").to_global(game.PALM_GRIP)
+								assert(palm.distance_to(driver.grips[int(arm.position.x > 0)]) < .0001)
+							if ready:
+								break
 							game._process(STEP)
 					var previous := car.transform
 					record.pose = pose
@@ -164,6 +185,12 @@ func run() -> void:
 			assert(car.basis.is_equal_approx(destination.basis))
 			record.pose = destination
 			assert(game._restore_fleet_parked([record]))
+			driver.detach()
+			assert(not is_instance_valid(driver.person))
+			for surface: int in driver.glazing:
+				assert(driver.cabin.get_surface_override_material(surface) == driver.glazing[surface])
+			for part: MeshInstance3D in driver.rest:
+				assert(part.transform.is_equal_approx(driver.rest[part]))
 			total += samples
 			print("Car ", id, " to ", destination.origin, " radius ", radius, " samples ", samples)
 		var snapshot: Array = game._fleet_parked_snapshot()
@@ -220,6 +247,11 @@ func capture(game, id: int, returning: bool) -> void:
 		await RenderingServer.frame_post_draw
 	var file := "user://apron-%d-%d.png" % [id, int(returning)]
 	assert(root.get_texture().get_image().save_png(file) == OK)
+	game.camera.look_at_from_position(p + car_offset(game.parked_cars[id]), p + Vector3.UP)
+	for frame in 6:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png("user://driver-%d-%d.png" % [id, int(returning)]) == OK)
 
 func check_takeover(game, id: int, car: Node3D) -> void:
 	var pose := car.transform
@@ -265,3 +297,6 @@ func check_takeover(game, id: int, car: Node3D) -> void:
 			await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("user://takeover.png") == OK)
 	print("Angled sedan takeover, steering, save, resume, exit and drive passed ", displacement)
+
+func car_offset(car: Node3D) -> Vector3:
+	return car.basis * Vector3(-1.0, 1.45, -2.6)
