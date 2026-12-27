@@ -189,15 +189,20 @@ func _wheel_splash(previous: Transform3D, current: Transform3D, wheels: Array[No
 		var travel := start.distance_to(end)
 		if travel < delta * .65 or travel > 12.0:
 			continue
-		var first := _cell(start.min(end))
-		var last := _cell(start.max(end))
+		var low := start.min(end)
+		var high := start.max(end)
+		var first := _cell(low)
+		var last := _cell(high)
 		for x in range(first.x, last.x + 1):
 			for z in range(first.y, last.y + 1):
-				var key := Vector2i(x, z)
-				if not cells.has(key):
+				var nearby: Variant = cells.get(Vector2i(x, z))
+				if nearby == null:
 					continue
-				for pool: AABB in cells[key]:
+				for pool: AABB in nearby:
 					if absf(road_y - pool.position.y) > .25:
+						continue
+					# The ellipse stays inside the pool even at full fill.
+					if high.x < pool.position.x or low.x > pool.end.x or high.z < pool.position.z or low.z > pool.end.z:
 						continue
 					var t := _contact_fraction(start, end, pool)
 					if t < 0:

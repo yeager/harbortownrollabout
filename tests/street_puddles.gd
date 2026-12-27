@@ -190,7 +190,7 @@ func check_wheel_sweep() -> void:
 	root.add_child(wheel)
 	var wheels: Array[Node3D] = [wheel]
 	for direction: int in [-1, 1]:
-		for offset: float in [1.0, 1.1]:
+		for offset: float in [1.0, 1.1, -1.3, 1.3]:
 			var center := pool.get_center() + Vector3.RIGHT * offset
 			var step := Vector3.BACK * direction * 2.4
 			wheel.position = center + step
