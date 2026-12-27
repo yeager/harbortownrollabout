@@ -30,6 +30,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Classic fastback | 60 | 60 | 65 | 50 | 55 | 65 | **50/100** | 50 | [Rear wing and lamp revision](model-reviews/early-fleet.md#fastback-revision) |
 | Electric sedan | 65 | 60 | 65 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 9](model-reviews/early-fleet.md) |
 | City bus 74 | 75 | 75 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 10](model-reviews/early-fleet.md) |
+| Snowmobile | 60 | 55 | 60 | 45 | 55 | 45 | **45/100** | 55 | [Road ID 11](model-reviews/mixed-fleet.md) |
+| Track coupe | 80 | 80 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Road ID 13](model-reviews/mixed-fleet.md) |
+| Ice cream van | 60 | 65 | 75 | 50 | 55 | 70 | **50/100** | 50 | [Road ID 14](model-reviews/mixed-fleet.md) |
+| Small convertible | 70 | 65 | 70 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 15](model-reviews/mixed-fleet.md) |
+| Moped | 75 | 80 | 75 | 60 | 65 | 65 | **60/100** | 40 | [Road ID 16](model-reviews/mixed-fleet.md) |
+| Monster truck | 75 | 75 | 80 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 17](model-reviews/mixed-fleet.md) |
+| A-tractor | 70 | 65 | 65 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 18](model-reviews/mixed-fleet.md) |
+| Classic cruiser | 55 | 50 | 65 | 45 | 45 | 65 | **45/100** | 55 | [Road ID 19](model-reviews/mixed-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -93,15 +101,15 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 9 | Classic fastback | Road ID 8 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 10 | Electric sedan | Road ID 9 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 11 | City bus 74 | Road ID 10 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical bus score](#stadsbuss-74) |
-| 12 | Snowmobile | Road ID 11 | Not scored | — |
+| 12 | Snowmobile | Road ID 11 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 13 | Police SUV | Road ID 12 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 14 | Track coupe | Road ID 13 | Not scored | — |
-| 15 | Ice cream van | Road ID 14 | Not scored | — |
-| 16 | Small convertible | Road ID 15 | Not scored | — |
-| 17 | Moped | Road ID 16 | Not scored | — |
-| 18 | Monster truck | Road ID 17 | Not scored | — |
-| 19 | A-tractor | Road ID 18 | Not scored | — |
-| 20 | Classic cruiser | Road ID 19 | Not scored | — |
+| 14 | Track coupe | Road ID 13 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 15 | Ice cream van | Road ID 14 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 16 | Small convertible | Road ID 15 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 17 | Moped | Road ID 16 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 18 | Monster truck | Road ID 17 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 19 | A-tractor | Road ID 18 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 20 | Classic cruiser | Road ID 19 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 21 | Wheel loader | Road ID 20 | Not scored | — |
 | 22 | Farm tractor | Road ID 21 | Not scored | — |
 | 23 | Food truck | Road ID 22 | Not scored | — |

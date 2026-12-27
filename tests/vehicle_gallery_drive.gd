@@ -28,6 +28,43 @@ func check_left_indicator_cycle(game) -> bool:
 	game.calm_mode = prior_calm
 	return only_left_lit and blinked_off and cancelled
 
+func check_coupe_lights(game) -> bool:
+	var model: Node3D = game.vehicle_model
+	var signals = game.driven_turn_signals
+	for side in [-1, 1]:
+		signals.advance(side, 0, true)
+		var lamps: Array = signals.left if side < 0 else signals.right
+		var ends := {}
+		for lamp: MeshInstance3D in lamps:
+			if not lamp.visible or game.ambulance.to_local(lamp.global_position).x * side <= 0:
+				return false
+			var front := model.to_local(lamp.global_position).z > 0
+			ends[front] = true
+			var target := "Moulded front apron*" if front else "Wraparound smoked tail light housing*"
+			var panel := model.find_child(target, true, false) as MeshInstance3D
+			if not panel:
+				return false
+			var lens := lamp.get_parent() as MeshInstance3D
+			var faces: PackedVector3Array = (lens.global_transform.affine_inverse() * panel.global_transform) * panel.mesh.get_faces()
+			var half: Vector3 = lens.mesh.size * .5
+			var span := Vector3.BACK * .06
+			for dx in [-.95, 0, .95]:
+				for dy in [-.95, 0, .95]:
+					var p := Vector3(dx * half.x, dy * half.y, 0)
+					var hit := false
+					for i in range(0, faces.size(), 3):
+						var contact = Geometry3D.segment_intersects_triangle(p-span, p+span, faces[i], faces[i+1], faces[i+2])
+						if contact != null and absf(contact.z) <= half.z:
+							hit = true
+							break
+					if not hit:
+						printerr("Unsupported coupe lens ", side, front, p)
+						return false
+		if lamps.size() != 2 or ends.size() != 2:
+			return false
+	signals.advance(0, 0, false)
+	return true
+
 func check_y5_wheels(game) -> bool:
 	for scene in [
 		preload("res://vehicles/luxury_suv.glb"),
@@ -542,6 +579,10 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			game.driven_turn_signals.advance(0.0, 0.0, false)
+		if index == game.PORSCHE and not check_coupe_lights(game):
+			printerr("Track coupe turn signals must meet both fascias on the selected side")
+			quit(1)
+			return
 		if index == game.SYBERTRAK:
 			var indicators: Array = game.driven_turn_signals.left + game.driven_turn_signals.right
 			if game.driven_turn_signals.left.size() != 2 or game.driven_turn_signals.right.size() != 2 or not indicators.all(func(part: MeshInstance3D):

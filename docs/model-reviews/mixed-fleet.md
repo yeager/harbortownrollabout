@@ -1,0 +1,20 @@
+# Gallery slots 12 and 14–20
+
+The [snowmobile through convertible](../verification/mixed-fleet-0.jpg) and [moped through cruiser](../verification/mixed-fleet-1.jpg) sheets show road IDs in daylight. The track coupe row shows the fault before repair. The snowmobile is staged on the same road to inspect its running gear. This gives no snow contact evidence.
+
+| Road ID | Reference | Findings |
+| --- | --- | --- |
+| 11 | [Snowmobiles](<https://commons.wikimedia.org/wiki/File%3ASnowmobiles_on_Svalbard.jpg>) | Springs and track rollers read well, but the cowl is a large uninterrupted blue surface. The upright rider lacks a helmet and the feet need a closer running board check. |
+| 13 | [White track coupe](<https://commons.wikimedia.org/wiki/File%3A2008_white_Porsche_997_GT3_RS.jpg>) | Strong wing, red wheels, recessed ducts and contrasting graphics. Model year differs. The white panels lose separation in direct light. The four detached indicators required new mounts. |
+| 14 | [Freezer van](<https://commons.wikimedia.org/wiki/File%3AHemglass_september_2016_bild_2.jpg>) | The blue panels, speakers and menu communicate its role. The grille and front lamps project beyond the flat bonnet and the cab transitions are abrupt. |
+| 15 | [Compact convertible](<https://commons.wikimedia.org/wiki/File%3AMini_F57_LCI_Convertible_Cooper_S_Pepper_White_%2813%29.jpg>) | Short stance, circular front lamps and bright surrounds. The rear upper edge looks thin with little folded fabric. The reference shows the roof raised. |
+| 16 | [Step-through moped](<https://commons.wikimedia.org/wiki/File%3AHFH808N_1975_Puch_MV50_Moped.jpg>) | Well separated spokes, engine and luggage rack. Rider elbows look stiff and the helmet lacks trim. The reference has different storage equipment. |
+| 17 | [Horned monster truck](<https://commons.wikimedia.org/wiki/File%3AEl_Toro_Loco_Monster_Truck_2026.jpg>) | Suspension, side art and chevron tyres give a strong silhouette. Horns and arches look thin and the rubber has little colour variation. |
+| 18 | [Converted pickup](<https://commons.wikimedia.org/wiki/File%3AVolvo_740_A-traktor.jpg>) | Credible bed and warning triangle. The cab rear is long relative to the reference and the white doors lose their contours. |
+| 19 | [Cruiser](<https://commons.wikimedia.org/wiki/File%3ACadillac_Series_62_Convertible%2C_1960_%286980080238%29.jpg>) and [fin detail](<https://commons.wikimedia.org/wiki/File%3A1960_Cadillac_Convertible.jpg>) | Recognisable long body and paired lights. The game car has slab sides, a thin canopy and little definition between fins and tail panel. |
+
+## Coupe indicator correction
+
+The general bounds included the wing and put the signals outside the nose and tail. The model now uses the local slopes of the moulded apron and smoked rear housing. The gallery test selects each side and tests nine points per housing against the corresponding imported triangles. The Linux gallery run passed all 77 road selections and three special launches.
+
+[Corrected daylight views](../verification/coupe-indicators.jpg) show the right signal active. The bright patch inside the near front duct needs a separate inspection.

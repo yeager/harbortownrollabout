@@ -108,6 +108,20 @@ func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 				use_existing_lens(lens, -1 if center.x < 0.0 else 1)
 		return
 	var model_name := model.scene_file_path.get_file()
+	if model_name == "track_coupe.glb":
+		# The wing extends past the tail. Fit the apron and smoked housing in model space.
+		frame.transform = Transform3D.IDENTITY
+		for sx in [-1, 1]:
+			var front := Vector3(sx * .690, .490, 2.174)
+			var rear := Vector3(sx * .608, .603, -2.346)
+			var side := -1 if actor.to_local(model.to_global(front)).x < 0 else 1
+			_add_lamp(frame, front, Vector3(.104, .016, .009), side)
+			var nose := frame.get_child(-1) as MeshInstance3D
+			nose.basis = Basis(Vector3(1, 0, -.463 * sx), Vector3(0, 1, .030), Vector3.BACK)
+			_add_lamp(frame, rear, Vector3(.104, .016, .009), side)
+			var tail := frame.get_child(-1) as MeshInstance3D
+			tail.basis = Basis(Vector3(1, 0, .233 * sx), Vector3(0, 1, -.068), Vector3.BACK)
+		return
 	if model_name == "sandcat.tscn":
 		# The winch and rear steps extend beyond the batched lamp surfaces.
 		frame.transform = Transform3D.IDENTITY
