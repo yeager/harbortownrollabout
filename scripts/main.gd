@@ -34498,13 +34498,17 @@ func _open_sickla_udde(button: Button) -> void:
 	viewport.add_child(model)
 	var old_mode := process_mode
 	var old_disable := get_viewport().disable_3d
+	var menu_visible := ui.visible
 	button.release_focus()
+	# Disabled processing still draws the menu underneath the full-screen district.
+	ui.hide()
 	process_mode = Node.PROCESS_MODE_DISABLED
 	get_viewport().disable_3d = true
 	model.connect("close_requested", func() -> void:
 		layer.queue_free()
 		get_viewport().disable_3d = old_disable
 		process_mode = old_mode
+		ui.visible = menu_visible
 		button.grab_focus()
 	, CONNECT_ONE_SHOT)
 

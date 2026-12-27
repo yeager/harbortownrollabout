@@ -43,6 +43,7 @@ func run() -> void:
 		else:
 			click_at(button.get_global_rect().get_center())
 		await capture("district")
+		assert(not game.ui.visible and not button.is_visible_in_tree())
 		var layer = game.get_node("DistrictView")
 		var model = layer.get_child(0).get_child(0).get_child(0)
 		assert(model.get_world_3d() != game.get_world_3d())
@@ -103,6 +104,7 @@ func run() -> void:
 		await capture("returned")
 		assert(not game.has_node("DistrictView"))
 		assert(game.mode == "menu" and game.process_mode == original_mode)
+		assert(game.ui.visible and button.is_visible_in_tree())
 		assert(root.disable_3d == disabled and button.has_focus())
 	print("Sickla Udde menu round trip passed twice.")
 	game._finish_quit(false)

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Hide the covered menu while Sickla Udde is open. [Full-game checks](test-reviews/sickla-menu-overdraw.md) saved 81 draws at both sampled endpoints. Guarded FPS comparison remains open.
 - [ ] Complete both guarded cart timing orders on a quiet host before adopting the [lighter Sickla Udde shadow mesh](test-reviews/sickla-udde-shadows-20261227.md). All twelve graphical baseline restorations passed.
 - [x] Synchronize Sickla Udde cart steering during kerb assistance. The 72-second Linux route retained 61 contacts and the same endpoint (182.6588, -107.9008). Checked grip alignment, front and rear tyre steering, and cockpit views at peak correction and one second later.
 - [x] Add ten distinct everyday road cars with varied-colour city traffic and a drivable electric golf cart. All 77 road identities, both drivers in the eleven new vehicles, wheel controls, wash access and workplace selection passed focused checks. [Car review](model-reviews/everyday-cars.md), [golf cart review](model-reviews/golf-cart.md).
