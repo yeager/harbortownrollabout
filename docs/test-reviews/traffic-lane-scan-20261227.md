@@ -57,3 +57,20 @@ Using the same alternating 1,200-step method above, the six-crossing phase media
 An initial version collected all bounds even for independent player-blocked queries, raising time from about 0.54 to 15.8 µs per query. Reject that approach. In the final independent path, two sets of 2,000 queries in reversed order at the first street crossing took 1.11/1.07 ms before and 1.03/1.04 ms after with the player present. With the player hidden and the crossing empty, using the existing typed parking collector reduced 45.93/45.87 ms to 36.57/36.60 ms. This independent path was tuned after the paired light timings and does not run when the light update supplies nonempty bounds.
 
 The final 600-step replay matched the retained baseline signal and vehicle trace and the final llvmpipe PNG byte for byte. tram_signals checked rotated, hidden and relocated traffic at all eight crossings, including visibility changes between signal updates. pedestrian_crosswalk_broadphase and bumper_contact also passed.
+
+## Independent crossing checks
+
+Baseline ca163e40. For one pedestrian or tram query, scan visible parked vehicles in the owning script and return on the first intersection. This removes the temporary array and preserves the exact transformed AABB check. Simultaneous walk signals continue to use shared bounds.
+
+With Godot NG 26443087b on AMD Linux, CPUs 0–7 and 16–23, a temporary headless probe alternated the original and new _road_vehicle_in methods in ABBA order. Each block made 3,000 calls at the first street crossing with the player hidden. Moving one parked vehicle to the zone center gave 3,000 hits in every occupied block and zero with no blocker.
+
+| Parking slot | Before µs per query | After µs per query |
+| --- | ---: | ---: |
+| Clear | 18.39 | 14.16 |
+| 0 | 15.90 | 6.03 |
+| 38 | 17.10 | 10.04 |
+| 76 | 18.56 | 14.46 |
+
+The 600-step daytime drive matched the ca163e40 traffic, player and signal trace and final llvmpipe PNG byte for byte. The independent query benchmark measures CPU cost only. Neither frame rate nor Windows performance was measured.
+
+tram_signals passed with rotated and hidden blockers in slots 0 and 76. pedestrian_crosswalk_broadphase passed 36,720 cases and bumper_contact passed signal restoration and assisted stops.

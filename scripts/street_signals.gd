@@ -1139,10 +1139,7 @@ func _road_vehicle_in(zone: AABB, vehicles: Array[AABB] = []) -> bool:
 		var actor: Node3D = item.actor
 		if actor.is_visible_in_tree() and zone.intersects(_crossing_footprint(item, actor)):
 			return true
-	for bounds: AABB in world._visible_parked_bounds(false):
-		if zone.intersects(bounds):
-			return true
-	return false
+	return world._parked_vehicle_in(zone)
 
 func _street_walk_green(zebra: Dictionary, vehicles: Array[AABB] = []) -> bool:
 	return phase == zebra.walk_phase and not _road_vehicle_in(zebra.occupancy_zone, vehicles)

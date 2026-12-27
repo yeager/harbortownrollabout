@@ -159,6 +159,23 @@ func check() -> void:
 		if not zebra.displayed_walk or not lights._street_walk_green(zebra):
 			fail("Parking bounds persisted after the vehicle returned home")
 			return
+	# Exercise the independent query at both ends of the parking list.
+	var zone: AABB = lights.street_crosswalks[0].occupancy_zone
+	for slot in [0, game.parked_cars.size() - 1]:
+		var blocker: Node3D = game.parked_cars[slot]
+		var home := blocker.transform
+		var shown := blocker.visible
+		blocker.transform = Transform3D(Basis(Vector3.UP, PI / 4), zone.get_center())
+		blocker.show()
+		if not lights._road_vehicle_in(zone):
+			fail("Independent crossing check missed a rotated parked vehicle")
+			return
+		blocker.hide()
+		if lights._road_vehicle_in(zone):
+			fail("Independent crossing check kept a hidden parked vehicle")
+			return
+		blocker.transform = home
+		blocker.visible = shown
 	# The light update shares traffic bounds, but pedestrian entry must see
 	# a vehicle that moved after the lights were updated.
 	var moving_car := Node3D.new()

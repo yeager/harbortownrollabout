@@ -23143,6 +23143,15 @@ func _move_traffic_yield(item: Dictionary, delta: float, parked_bounds: Array[AA
 	item.yield_offset = next_offset
 	return true
 
+# Single occupancy queries can stop at the first vehicle without building a snapshot.
+func _parked_vehicle_in(zone: AABB) -> bool:
+	for i in parked_cars.size():
+		var car := parked_cars[i]
+		if car.visible and zone.intersects(car.transform * parked_local_bounds[i]):
+			return true
+	return false
+
+
 func _visible_parked_bounds(include_ground_container := true) -> Array[AABB]:
 	var bounds: Array[AABB] = []
 	for i in parked_cars.size():
