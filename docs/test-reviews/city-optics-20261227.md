@@ -34,3 +34,18 @@ Compared 50a8a1f1 and the new check in the same frozen daytime scene on Godot NG
 The median block average fell from 226.81 to 137.75 ms per frame (39.3%). Draw calls fell from 6,608 to 2,674. This is a fixed-view software rendering result. The option defaults off. No hardware, general driving or Windows gain is established.
 
 Five paired PNGs matched byte for byte, including the open canal with reflected boats and architecture. The isolated timing pair also matched. The first shallow camera angle missed both water meshes at the southern site, so the regression test uses a steeper angle that intersects the basin extension. The headless city_optics test passed and verifies that the inland view skips viewport allocation while the southern view still updates it.
+
+## Oblique canal views
+
+At 9649e52e each frustum plane could admit a different end of the long water box. The revised check intersects the Z intervals admitted by all six planes. Each plane gets its most favourable X and Y across the entire water volume. Nearly flat Z slopes do not constrain the interval, and each cut includes a millimetre of slack in plane distance. This keeps the test conservative.
+
+The headless city optics test retained 3,075 visible point samples across 648 views. The graphical comparison used the original and revised tests in the same scene on Godot NG 26443087b, 640 × 400 Xvfb, OpenGL Compatibility, llvmpipe with ten workers, CPUs 0–7 and 16–23, seed 74 and fixed traffic paint. Daylight, frozen simulation, 74° field of view, 130 m range, planar reflections enabled. Camera at (x, 6, 0), direction (1, −0.5, 0) rotated about Y. All six pairs matched pixel for pixel after nine draws per view. The extra pass stopped at (x, yaw°) = (45, 155), (93, 25), (54, 195) and (35, 205). Both implementations reflected the canal at (54, 0) and (93, 180).
+
+Timed the first inland view at the normal 20 Hz reflection cadence using 1/60 s simulation steps. Warmed both modes, then ABBA BAAB with three settling draws and 15 measured update-to-post-draw intervals per block. No image readback during timing.
+
+| Mode | Block durations in µs | Draws per block | Median block average |
+| --- | --- | ---: | ---: |
+| A original | 3113912, 3076624, 3076085, 3160366 | 293500 | 206.35 ms |
+| B interval | 2493346, 2524451, 2388865, 2504774 | 183750 | 166.60 ms |
+
+Frame time fell 19.3% in this held software-rendered view. The feature defaults off. No result for live driving, physical GPU or Windows.

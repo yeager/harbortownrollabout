@@ -112,7 +112,20 @@ func _water_in_view(camera: Camera3D) -> bool:
 
 func _surface_in_view(planes: Array[Plane], bounds: Rect2) -> bool:
 	var water := AABB(Vector3(bounds.position.x, LEVEL - .12, bounds.position.y), Vector3(bounds.size.x, .12, bounds.size.y))
+	# All planes must admit a common stretch of the canal. For each one,
+	# use the most favourable X and Y so the interval can only overestimate it.
+	var low := bounds.position.y
+	var high := bounds.end.y
 	for plane in planes:
-		if plane.is_point_over(water.get_support(-plane.normal)):
+		var corner := water.get_support(-plane.normal)
+		var distance := plane.distance_to(corner)
+		if distance > 0.0:
+			return false
+		var slope := plane.normal.z
+		if slope > .00001:
+			high = minf(high, corner.z + (.001 - distance) / slope)
+		elif slope < -.00001:
+			low = maxf(low, corner.z + (.001 - distance) / slope)
+		if low > high:
 			return false
 	return true

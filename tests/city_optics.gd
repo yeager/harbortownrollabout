@@ -47,6 +47,7 @@ func run() -> void:
 	assert(optics.CANAL == game.CANAL_BOUNDS)
 	assert(optics.BASIN.merge(optics.CANAL) == optics.SHORE)
 	assert(optics.BASIN.merge(optics.CANAL.intersection(game.SOUTH_BASIN)) == game.SOUTH_BASIN)
+	check_water_visibility(optics, cam)
 	# Facing inland from the west bank must not allocate a reflection camera.
 	cam.look_at_from_position(Vector3(54, 3, 0), Vector3(46, -3, 0))
 	optics.update(game, .1)
@@ -82,3 +83,33 @@ func run() -> void:
 		assert(cam.attributes == null)
 	print("City optics passed on ", q.renderer)
 	game._finish_quit(false)
+
+func check_water_visibility(optics, cam: Camera3D) -> void:
+	var fov := cam.fov
+	var far := cam.far
+	cam.fov = 74
+	cam.far = 130
+	# Each side plane can admit a different end of the canal when facing inland.
+	for sample in [Vector2(45, 155), Vector2(93, 25)]:
+		var eye := Vector3(sample.x, 6, 0)
+		cam.look_at_from_position(eye, eye + Vector3(1, -.5, 0).rotated(Vector3.UP, deg_to_rad(sample.y)))
+		assert(not optics._water_in_view(cam))
+	# A visible point on either surface must keep the reflection active.
+	var hits := 0
+	for x in [45, 54, 93]:
+		for z in [-80, 0, 88]:
+			var eye := Vector3(x, 6, z)
+			for angle in range(0, 360, 5):
+				cam.look_at_from_position(eye, eye + Vector3(1, -.5, 0).rotated(Vector3.UP, deg_to_rad(angle)))
+				for bounds: Rect2 in [optics.CANAL, optics.BASIN]:
+					var visible: bool = optics._surface_in_view(cam.get_frustum(), bounds)
+					for u in [0.0, .5, 1.0]:
+						for v in [0.0, .25, .5, .75, 1.0]:
+							var point := bounds.position + bounds.size * Vector2(u, v)
+							if cam.is_position_in_frustum(Vector3(point.x, optics.LEVEL, point.y)):
+								assert(visible, "Visible water was culled")
+								hits += 1
+	assert(hits > 0)
+	print("Visible water points retained ", hits)
+	cam.fov = fov
+	cam.far = far

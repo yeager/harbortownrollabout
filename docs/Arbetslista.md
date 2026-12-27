@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Skip [offscreen canal reflections at oblique angles](test-reviews/city-optics-20261227.md#oblique-canal-views). Six matching images, 19.3% lower frame time in one inland llvmpipe view with planar reflections enabled.
 - [x] Apply [building occlusion to the reversing camera](test-reviews/reverse-occlusion-20261227.md). Matched 216 rear images and ten cockpit captures.
 - [x] Keep [pickup controls clear of the reversing monitor](test-reviews/reverse-occlusion-20261227.md#pickup-cockpit-controls) at four window sizes and both text sizes.
 - [x] Check [both tram platform lanes together](test-reviews/platform-crossing-pairs-20261227.md). Verified all 256 lane combinations and four matching queue captures.
