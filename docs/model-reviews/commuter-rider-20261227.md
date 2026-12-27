@@ -79,3 +79,24 @@ Raw imported boundaries count split vertices. To distinguish coincident seams fr
 The last column counts face incidence only and is narrower than a general non-manifold test. The totals do not identify the cause of the elbow artifact. Inspect the deformed sleeve from behind before attempting mesh repair. Keep UVs, hard edges and skin weights intact.
 
 The [Dream Loop workflow](https://github.com/achimala/dream-loop) suggests independent comparison of target and live captures. For the commuter, use the existing posture references and actual Godot views for that comparison. Require the grip and pedal checks alongside visual review. A successful source audit alone does not establish a visual score.
+
+## Sleeve inspection and hidden riders
+
+With the same right-hand inspection camera and stationary pose, reducing the orthographic near plane from 50 to 25 to 10 mm progressively removes the apparent hole. Backing the camera away independently gave the same result. The earlier patch was a clipped cross section. Do not repair the sleeve based on that image. The topology counts above remain valid and the shoulder fold is still visible.
+
+![Same right sleeve with three inspection near planes](../verification/commuter-sleeve-20261227.jpg)
+
+The traffic visibility pass now suspends the crank and skeleton pose only when it culls a bicycle. The travel angle continues to drive the chain sound. Reapply the current pose before showing the model, including when a rider has stopped out of sight. Wheel roll, collision logic and route simulation are unchanged.
+
+Two fresh headless runs compared 27a5b242 with the updated script on Linux Godot NG 26443087b. Each used eight alternating pairs of 4,096 calls per visibility state at 0.045 m per call. Include the catch-up pose at the end of each hidden block. Phase and all global bone poses matched after each pair.
+
+| Mean µs per advance | Original | Updated |
+| --- | ---: | ---: |
+| Hidden run 1 | 1.687 | 0.132 |
+| Hidden run 2 | 1.691 | 0.131 |
+| Visible run 1 | 1.691 | 1.694 |
+| Visible run 2 | 1.686 | 1.698 |
+
+This saves about 1.56 µs per hidden moving rider. No whole-frame speedup is established. The [camera test](../../tests/traffic_camera_range.gd) exercises both riders with forward and reverse travel and no movement on return. Traffic indicators and vehicle audio also passed.
+
+With llvmpipe Compatibility, compare the first and second rendered frames after each rider returns from 0.61 m forward and 0.42 m reverse travel against a separate run forcing pose updates while hidden. All four blue-rider frames were identical. The olive-rider frames each differed only at 71 pixels on a background vehicle. Comparing the first frame directly to the second within one run had shown a 535-pixel difference on initial scene display. That same difference occurred with continuous animation.

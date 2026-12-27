@@ -9,6 +9,36 @@ func check() -> void:
 	game._on_vehicle_selected(game.SYBERTRAK)
 	game._start_game()
 	game.set_process(false)
+	# A stopped commuter may return on the next camera change with no
+	# subsequent travel to refresh the rider or cranks.
+	var cyclists := 0
+	for entry: Dictionary in game.traffic_data:
+		if not entry.get("pedals"):
+			continue
+		cyclists += 1
+		var pedal = entry.pedals
+		var target: Vector3 = entry.model.global_position
+		var tread: Node3D = pedal.legs[0].pedal
+		var start := tread.position
+		var previous: float = pedal.angle
+		game.camera.look_at_from_position(target + Vector3(0,0,500),target)
+		game.camera.far = 130
+		game._update_traffic_render_distance()
+		assert(not entry.model.visible and pedal.culled)
+		pedal.advance(.61)
+		pedal.advance(-.42)
+		assert(tread.position == start)
+		assert(is_equal_approx(pedal.angle, fposmod(previous + .19 * TAU / pedal.METRES_PER_TURN, TAU)))
+		game.camera.look_at_from_position(target + Vector3(0,0,5),target)
+		game._update_traffic_render_distance()
+		assert(entry.model.visible and not pedal.culled)
+		var resumed := tread.position
+		assert(resumed.distance_to(start) > .01)
+		var ankle: Vector3 = pedal._point(pedal.legs[0].shoe)
+		assert(ankle.distance_to(resumed + Vector3(0,.14,-.095)) < .001)
+		pedal.advance(-.19)
+		assert(tread.position.distance_to(start) < .0001)
+	assert(cyclists >= 2)
 	var item: Dictionary = game.traffic_data[0]
 	var model: Node3D = item.model
 	var actor: Node3D = item.actor

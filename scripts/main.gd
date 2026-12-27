@@ -32454,9 +32454,13 @@ func _update_traffic_render_distance() -> void:
 		if not visible_here and bucket_mirrors:
 			visible_here = _in_bucket_mirrors(center, radius)
 		if visible_here and hidden_here:
+			if item.get("pedals"):
+				item.pedals.set_culled(false)
 			model.show()
 			culled_traffic_models.erase(model)
 		elif not visible_here and not hidden_here:
+			if item.get("pedals"):
+				item.pedals.set_culled(true)
 			model.hide()
 			culled_traffic_models[model] = true
 

@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Defer hidden rider poses and diagnose the sleeve close-up](model-reviews/commuter-rider-20261227.md#sleeve-inspection-and-hidden-riders). Verify chain timing and the first visible frame.
 - [x] [Check bicycle and commuter topology in Blender 5.3.1](model-reviews/commuter-rider-20261227.md#blender-source-audit-and-visual-review) with temporary seam merging. Remaining open boundaries are on the rider.
 - [x] [Keep traffic dipped beams on the body across bridge ramps](test-reviews/traffic-dipped-beams-20261227.md) and hide them with the model. The timing advantage did not repeat.
 - [x] [Attach bicycle indicators to the tilting frame](model-reviews/commuter-rider-20261227.md#bridge-indicator-attachment) and move the front bar clear of the fingers.
@@ -8,7 +9,7 @@
 - [x] Fit a [Tripo resident to the commuter bicycle](model-reviews/commuter-rider-20261227.md), with a standing pose for the café courier. Replace the round rider and tubular saddle.
 - [x] [Animate the commuter torso and elbows](model-reviews/commuter-rider-20261227.md#upper-body-motion) with the pedal stroke and verify wrist and helmet alignment in both directions.
 - [x] [Fit fingers and thumbs to the bicycle grips](model-reviews/commuter-rider-20261227.md#grip-contact-and-clothing) and distinguish both riders and the courier in three lighting and weather settings.
-- [ ] Refine the commuter shoulder fold, right elbow, finger penetration and repeated face. Aim for 100/100 across all six axes.
+- [ ] Refine the commuter shoulder fold, finger penetration and repeated face. Aim for 100/100 across all six axes.
 - [x] [Connect all eight bakery entrances](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) to the sidewalks, seat the address plates against the cladding and verify both orientations.
 - [x] [Review bakery displays after dark](model-reviews/bakery-whole-building-20261227.md#bakery-display-lighting) and add warm shelf lighting and scored crusts. Software frame times were mixed.
 - [ ] Check the oblique bakery view on hardware, improve upper-window depth and differentiate the seven western storefronts.

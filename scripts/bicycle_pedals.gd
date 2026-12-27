@@ -14,6 +14,7 @@ var treads: Array[MeshInstance3D] = []
 var joints: Array[int] = []
 static var cycle: Array[Quaternion] = []
 var angle := 0.0
+var culled := false
 var legs: Array[Dictionary] = []
 var rig: Skeleton3D
 var rider: Node3D
@@ -162,11 +163,19 @@ func _bend(a: int, b: int, c: int, goal: Vector3, pole: Vector3) -> void:
 	_turn(a,Basis(Quaternion((base*upper).normalized(),joint.normalized()))*base)
 	_turn(b,Basis(Quaternion((base*lower).normalized(),(axis-joint).normalized()))*base)
 
+func set_culled(hidden: bool) -> void:
+	culled = hidden
+	if not hidden:
+		_pose()
+
 func advance(travel: float) -> void:
 	if travel == 0.0:
 		return
+	# Chain audio and the first visible frame need the current phase even
+	# while the traffic camera has culled this bicycle.
 	angle = fposmod(angle+travel*TAU/METRES_PER_TURN,TAU)
-	_pose()
+	if not culled:
+		_pose()
 
 # Both commuters use the same skeleton, crank and seat. Solve one full
 # revolution once, then interpolate local rotations as road distance changes.
