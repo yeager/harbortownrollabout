@@ -2,7 +2,8 @@ extends RefCounted
 ## Compact generic track tamper. Forward is local -Z.
 ## Tamping unit translates along Y; each tine squeezes around local X.
 
-const YELLOW := Color("#d6aa32")
+const YELLOW := Color("#cc8e20")
+const MAX_SQUEEZE := .22
 const DARK := Color("#394345")
 const STEEL := Color("#849193")
 const RUBBER := Color("#292d2d")
@@ -13,7 +14,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	var machine: Node3D = yard._pivot(root,"Rail chassis",Vector3.ZERO)
 	# Side girders leave the central tamping unit open to the ballast.
 	for side in [-1,1]:
-		yard._box(machine,"Longitudinal frame",Vector3(.24,.38,8.35),Vector3(side*1.05,1.10,0),YELLOW)
+		yard._box(machine,"Longitudinal frame",Vector3(.15,.38,8.35),Vector3(side*1.095,1.10,0),YELLOW)
 		yard._box(machine,"Frame stripe",Vector3(.025,.11,7.88),Vector3(side*1.18,1.17,0),DARK)
 	for z in [-3.88,-1.34,1.34,3.88]:
 		yard._box(machine,"Frame cross member",Vector3(2.18,.24,.25),Vector3(0,1.08,z),DARK)
@@ -26,6 +27,9 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	for z in [-3.25,3.25]:
 		yard._cylinder(machine,"Axle",.11,1.72,Vector3(0,.43,z),DARK,Vector3.RIGHT)
 		for side in [-1,1]:
+			yard._box(machine,"Axle carrier",Vector3(.20,.60,.37),Vector3(side*1.04,.74,z),DARK)
+			yard._cylinder(machine,"Bearing housing",.155,.34,Vector3(side*.99,.43,z),STEEL,Vector3.RIGHT)
+			yard._cylinder(machine,"Bearing cap",.092,.04,Vector3(side*1.17,.43,z),DARK,Vector3.RIGHT)
 			var wheel: Node3D = yard._pivot(machine,"Flanged wheel",Vector3(side*.7175,.43,z))
 			wheel.set_meta("radius",.43)
 			yard._cylinder(wheel,"Steel tread",.43,.17,Vector3.ZERO,STEEL,Vector3.RIGHT)
@@ -55,6 +59,10 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		pane.material_override = glass
 		yard._box(machine,"Door handle",Vector3(.07,.06,.22),Vector3(side*1.20,2.01,-2.47),STEEL)
 		yard._box(machine,"Cab step",Vector3(.40,.08,.71),Vector3(side*1.23,1.18,-3.04),STEEL)
+		for z in [-2.77,-3.31]:
+			yard._box(machine,"Step hanger",Vector3(.06,.68,.05),Vector3(side*1.25,.84,z),DARK)
+		for height in [.50,.84]:
+			yard._box(machine,"Boarding tread",Vector3(.22,.045,.62),Vector3(side*1.30,height,-3.04),STEEL)
 		yard._shaft(machine,"Grab rail",Vector3(side*1.24,1.92,-2.31),Vector3(side*1.24,2.78,-2.31),.029,STEEL)
 	for z in [-3.98,-2.24]:
 		var pane: MeshInstance3D = yard._box(machine,"Windscreen",Vector3(2.23,1.22,.018),Vector3(0,2.52,z),GLASS)
@@ -93,6 +101,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	steering.add_child(grip_left)
 	steering.add_child(grip_right)
 	# Power pack and service platform at the rear.
+	yard._box(machine,"Power pack deck",Vector3(2.38,.12,2.77),Vector3(0,1.33,2.75),DARK)
 	var engine_scene := preload("res://vehicles/track_tamper_engine.glb").instantiate()
 	var engine_src := engine_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
 	var engine := MeshInstance3D.new()
@@ -103,6 +112,9 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	machine.add_child(engine)
 	engine_scene.free()
 	for side in [-1,1]:
+		for edge in [-1,1]:
+			yard._box(machine,"Access panel joint",Vector3(.013,.79,.016),Vector3(side*.977,1.91,2.66+edge*.49),DARK)
+		yard._box(machine,"Access latch",Vector3(.05,.13,.06),Vector3(side*.998,1.91,1.99),STEEL)
 		for i in 7:
 			yard._box(machine,"Engine vent",Vector3(.026,.064,.75),Vector3(side*.98,1.60+i*.115,2.66),DARK)
 		yard._shaft(machine,"Service handrail",Vector3(side*1.14,1.30,1.55),Vector3(side*1.14,2.22,1.55),.035,STEEL)
@@ -111,31 +123,53 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 	yard._cylinder(machine,"Exhaust",.075,.85,Vector3(.72,2.66,3.20),DARK,Vector3.UP)
 	yard._cylinder(machine,"Beacon base",.12,.07,Vector3(.88,3.34,-2.36),DARK,Vector3.UP)
 	yard._cylinder(machine,"Beacon",.09,.17,Vector3(.88,3.45,-2.36),Color("#e99522"),Vector3.UP)
-	# Vertical slide guides and independently lowering tamping bank.
-	for side in [-1,1]:
-		for z in [-.82,.82]:
-			yard._shaft(machine,"Tamp guide",Vector3(side*.94,1.13,z),Vector3(side*.94,1.84,z),.075,DARK)
+	# A fixed portal transfers the lift loads to the two side girders.
+	for z in [-.48,.48]:
+		yard._box(machine,"Portal crosshead",Vector3(2.34,.19,.22),Vector3(0,2.52,z),YELLOW)
+		for side in [-1,1]:
+			var foot := Vector3(side*1.095,1.26,z)
+			var crown := Vector3(side*1.095,2.48,z)
+			yard._beam(machine,"Portal upright",foot,crown,.15,.17,YELLOW)
+			yard._beam(machine,"Raking frame brace",foot+Vector3.BACK*signf(z)*.86,crown,.14,.15,YELLOW)
+			yard._box(machine,"Portal foot",Vector3(.19,.12,.32),foot,DARK)
+			yard._cylinder(machine,"Crosshead bolt",.061,.05,Vector3(side*1.185,2.52,z),DARK,Vector3.RIGHT)
+			var ram_x: float = side*.7175
+			yard._cylinder(machine,"Lift barrel",.105,.84,Vector3(ram_x,2.06,z),YELLOW,Vector3.UP)
+			yard._cylinder(machine,"Rod seal",.12,.08,Vector3(ram_x,1.65,z),DARK,Vector3.UP)
+			var port := Vector3(ram_x,2.27,z)
+			var elbow := Vector3(side*.92,2.12,z)
+			yard._beam(machine,"Pressure line",port,elbow,.043,.043,RUBBER)
+			yard._beam(machine,"Pressure return",elbow,Vector3(side*1.06,1.8,z),.043,.043,RUBBER)
+			yard._beam(machine,"Supply manifold",Vector3(side*1.095,2.35,z),Vector3(side*1.095,2.35,0),.09,.09,DARK)
 	var tamp_unit: Node3D = yard._pivot(machine,"Tamping unit slide",Vector3(0,1.12,0))
 	var bank_scene := preload("res://vehicles/track_tamper_bank.glb").instantiate()
 	var bank_mesh := (bank_scene.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
 	bank_scene.free()
 	var tamp_bank: MeshInstance3D = yard._box(tamp_unit,"Tamping bank",Vector3(2.15,.28,1.40),Vector3(0,.27,0),YELLOW)
 	tamp_bank.mesh = bank_mesh
+	# Narrow the Bob bank to clear the inside faces of the girders.
+	tamp_bank.scale.x = 1.96 / 2.15
+	var chrome: StandardMaterial3D = yard.city._material(STEEL, .24).duplicate()
+	chrome.metallic = .76
 	for x in [-.7175,.7175]:
 		yard._cylinder(tamp_unit,"Vibration drive",.17,.45,Vector3(x,.26,0),DARK,Vector3.RIGHT)
-		for z in [-.66,.66]:
-			yard._shaft(tamp_unit,"Lift cylinder",Vector3(x,.37,z),Vector3(x,.70,z),.065,STEEL)
+		for z in [-.48,.48]:
+			var rod: MeshInstance3D = yard._cylinder(tamp_unit,"Lift rod",.056,.93,Vector3(x,.835,z),STEEL,Vector3.UP)
+			rod.material_override = chrome
+			yard._cylinder(tamp_unit,"Rod foot",.11,.075,Vector3(x,.42,z),DARK,Vector3.UP)
+	# Four tines on each side share an axis and the same squeeze angle.
 	var tines: Array[Node3D] = []
-	for rail_x in [-.7175,.7175]:
-		for side_x in [-1,1]:
-			for side_z in [-1,1]:
-				var tine: Node3D = yard._pivot(tamp_unit,"Tamping tine",Vector3(rail_x+side_x*.18,.12,side_z*.36))
-				tine.set_meta("squeeze_sign",side_z)
-				yard._cylinder(tine,"Tine hinge",.09,.17,Vector3.ZERO,STEEL,Vector3.RIGHT)
-				yard._beam(tine,"Tine shank",Vector3.ZERO,Vector3(0,-.80,0),.075,.09,DARK)
-				yard._box(tine,"Ballast paddle",Vector3(.14,.20,.10),Vector3(0,-.88,0),STEEL)
-				_batch_fixed(tine)
-				tines.append(tine)
+	for side_z in [-1,1]:
+		var row: Node3D = yard._pivot(tamp_unit,"Tamping row",Vector3(0,.12,side_z*.51))
+		row.set_meta("squeeze_sign",side_z)
+		for rail_x in [-.7175,.7175]:
+			for side_x in [-1,1]:
+				var hinge := Vector3(rail_x+side_x*.18,0,0)
+				yard._cylinder(row,"Tine hinge",.09,.17,hinge,STEEL,Vector3.RIGHT)
+				yard._beam(row,"Tine shank",hinge,hinge+Vector3.DOWN*.80,.075,.09,DARK)
+				yard._box(row,"Ballast paddle",Vector3(.14,.20,.10),hinge+Vector3.DOWN*.88,STEEL)
+		_batch_fixed(row)
+		tines.append(row)
 	for part in [machine,tamp_unit,steering]:
 		_batch_fixed(part)
 	return {"machine":machine,"boarding":boarding,"seat":seat,"steering":steering,

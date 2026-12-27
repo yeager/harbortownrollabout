@@ -28,7 +28,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Mobile wood chipper | 65 | 55 | 65 | 45 | 60 | 75 | **45/100** | 55 | [Views and class references](model-reviews/site-machines.md) |
 | Snow groomer | 75 | 65 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
 | Road-rail maintenance truck | 60 | 45 | 60 | 40 | 50 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
-| Track tamping machine | 55 | 45 | 55 | 40 | 45 | 75 | **40/100** | 60 | [Views and class references](model-reviews/site-machines.md) |
+| Track tamping machine | 65 | 60 | 60 | 45 | 55 | 75 | **45/100** | 55 | [Hydraulic lift and clearance](model-reviews/track-tamper-20261226.md) |
 | Amphibious rescue vehicle | 70 | 60 | 70 | 50 | 65 | 75 | **50/100** | 50 | [Views and class references](model-reviews/site-machines.md) |
 | Rescue hovercraft | 70 | 60 | 75 | 55 | 65 | 75 | **55/100** | 45 | [Views and class references](model-reviews/site-machines.md) |
 
@@ -138,7 +138,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 80 | Mobile wood chipper | Site `wood_chipper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 81 | Snow groomer | Site `snow_groomer` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 82 | Road-rail maintenance truck | Site `road_rail` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 83 | Track tamping machine | Site `track_tamper` | [Provisional 40/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 83 | Track tamping machine | Site `track_tamper` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 84 | Amphibious rescue vehicle | Site `amphibious_rescue` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 85 | Rescue hovercraft | Site `rescue_hovercraft` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 86 | City hatchback | Road ID 66 | Not scored | — |

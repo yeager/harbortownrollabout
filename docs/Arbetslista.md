@@ -3070,3 +3070,6 @@ Resursnamnen identifierar även delar som ska bedömas i den sammansatta modelle
 - [x] Drive the [golf cart](../tools/sickla_udde_sources.md#golf-cart) around Sickla Udde with keyboard steering and kerb assistance. Verified the bend, reverse, grip alignment and menu transitions on Linux.
 - [x] Free an ambulance caught behind a yielding car at the Bakery junction. [Recovery test](test-reviews/junction-route-reach-cache-20261226.md#bakery-contact-recovery) passed headless and on AMD Linux graphics.
 - [x] Isolate parked fire truck fittings at the Bakery junction. [Warmed AMD comparison](test-reviews/fire-truck-fittings-20261227.md) saved 709 draws but worsened p99 in both orders. Keep the existing geometry.
+
+- [x] [Track tamper lift and tool spacing](model-reviews/track-tamper-20261226.md) checked in studio views, clearance and job tests.
+- [ ] Review the tree spade and road-rail truck at 40/100. Check tamper finish in city lighting and profile the additional geometry.

@@ -192,7 +192,7 @@ func advance(keys: Vector2, delta: float) -> void:
 	if active >= 0:
 		speed = 0
 		cycle += delta
-		var squeeze := sin(minf(cycle/.55,1)*PI)*.40
+		var squeeze := sin(minf(cycle/.55,1)*PI)*Model.MAX_SQUEEZE
 		for tine: Node3D in tines: tine.rotation.x = float(tine.get_meta("squeeze_sign")) * squeeze
 		if not tamp_audio.playing: tamp_audio.play()
 		if cycle >= .55:

@@ -20,7 +20,7 @@ To reproduce the views, set SITE_VIEW_OUT to an absolute directory and run the p
 - [Tractor and round baler](round-baler-20261226.md). The orange chamber, drawbar and pickup are legible against the tractor. The Bellima reference has more varied panel depth. The front axle and wheel hubs look particularly bare.
 - [Snow groomer](snow-groomer-20261226.md). The five running axles, winged blade and wide tiller match the equipment layout. The square cab, uniformly bright cleats and limited blade plumbing remain conspicuous.
 - [Telescopic handler](telehandler-20261224.md). The offset cab and fork carriage follow the drawing, but the retracted boom blends into the body and the rear housing reads as one slab. Review again under load.
-- [Track tamper](track-tamper-20261226.md). The open frame exposes the tamping bank. Sparse linkages, a nearly empty central deck and featureless yellow cabinets weaken the comparison with the Plasser reference.
+- [Track tamper](track-tamper-20261226.md). Baseline before the linked lift revision. The open frame exposes the tamping bank. Sparse linkages, a nearly empty central deck and featureless yellow cabinets weaken the comparison with the Plasser reference.
 
 ## Truck attachments
 
