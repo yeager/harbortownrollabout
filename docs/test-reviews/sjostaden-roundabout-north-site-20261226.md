@@ -17,3 +17,16 @@ An alternate east-annex site near (220, 0) appeared to need less new road, but i
 Moving the north city edge also affects ground and grass, water and quay endings, perimeter walls, the aerial map, road signals, pedestrians, AI traffic, missions and saves. The ground-work image alone would gain about 2.64 MiB before GPU copies. A live prototype must pass all-fleet driving and foot clearance, winter/night heart graphics, and guarded AMD frame-cost checks before integration. Linux measurements would not establish Windows performance.
 
 Private reproducible pilots: `/home/yeager/.cache/ht-roundabout-north-district-20261226/REPORT.md`, `/home/yeager/.cache/ht-roundabout-near-start-20261226/REPORT.md`, `/home/yeager/.cache/ht-north-route-pilot-20261226/REPORT.md`, `/home/yeager/.cache/ht-north-paving-curves-20261226/REPORT.md`, and `/home/yeager/.cache/ht-east-route-pilot-20261226/REPORT.md`. The route pilots used the pinned Godot NG build. None changed active project files.
+
+## Western connector check on 7ca7e787
+
+On pinned NG 26443087b, start a fresh game and inspect the initial parked bounds with the default vehicle selected. The proposed x = −465 straight between z = −95 and −73 conflicts with both rows of traffic at z = −76. Each lane centre at the usual 2.35 m offset crosses a parked vehicle's collision footprint.
+
+| Parked index | Home X | Footprint X range | Footprint Z range | Proposed lane X |
+|---|---:|---|---|---:|
+| 71 | −468 | −469.235 to −466.765 | −78.605 to −73.347 | −467.35 |
+| 72 | −462 | −463.269 to −460.731 | −78.647 to −73.307 | −462.65 |
+
+The north street has a second constraint. Calling StreetRoute.path from (−510, −48) to (−330, −48) with eastward heading returns consecutive points (−420, −45.65) and (−420, −42). Reversing the route and heading returns (−420, −54) and (−420, −50.35). The 3.65 m shift at a single X coordinate creates two right angles in either direction. This is path output only. It does not show how an actual driver follows the path.
+
+Reject the x = −465 proposal as drawn. A more westerly bend still needs a swept approach, verified parking and museum clearance, and a gradual transition to the tram-side lanes. Keep existing parking and roads unchanged during investigation.
