@@ -40,3 +40,17 @@ The [traffic test](../../tests/traffic_turn_indicators.gd) passed both cyclists 
 ![Opposite pedal phases, side view and six in-game views](../verification/commuter-motion-20261227.jpg)
 
 The first version cost 2.08–2.10 µs per advance against 1.74–1.77 µs at cefeff6b. Direct typed crank and tread references removed repeated dictionary lookups. A fresh isolated Linux headless run of six alternating blocks of 2,000 advances at 0.045 m per call measured 1.70–1.79 µs updated and 1.82–1.84 µs original. Both had 130 meshes. Timing excludes baking, skinning and rendering. The daylight captures use pinned Godot NG 26443087b with software OpenGL. The shoulder fabric still pinches and the shared identity remains obvious. Keep the previous quality estimate pending wider review.
+
+## Grip contact and clothing
+
+The old wrist target and 75 mm knuckle tolerance allowed an open hand to pass. Close views showed fingers curving in front of the rubber and thumbs missing its rear face. Each imported grip measures 97 mm along the handlebar and 50 mm across. Use its transformed bounds, place the middle knuckle above the rubber and work back along each hand's own palm length. Curl each finger around the bar based on bone length and bring the thumb underneath from the opposite side. The standing courier uses the right hand on the near grip and keeps the other arm relaxed. The per-frame update still interpolates the shared motion table.
+
+![Original, updated and updated underside. Rows show the right hand, left hand and standing courier.](../verification/commuter-grips-20261227.jpg)
+
+The [traffic test](../../tests/traffic_turn_indicators.gd) checks all fingertips underneath the grip, thumb opposition, knuckle drift and pedal alignment on both traffic riders in both directions. The carton scenario also passed. A separate software OpenGL check sampled the deformed rider mesh at eight equally spaced pedal phases. Count vertices within the axial length of the grip and within 27 mm of its axis, splitting the cross section into four quadrants. Counts stayed at 15/28/6/22 for the right hand and 26/23/6/43 for the left. The courier had the same right-hand counts and no contact with the opposite grip. This confirms surrounding contact but cannot guarantee perfect finger surfaces. Peak sampled penetration into the rubber was 5.4 mm right and 8.0 mm left in model space. A small patch of skin shows at the right elbow from behind.
+
+The [Rapha long-sleeve jersey](https://www.rapha.cc/us/en/product/CLL05XX) provided a blue clothing reference. The second traffic rider has a blue pullover and orange helmet. The courier has a rust pullover and yellow helmet. The olive and white rider keeps the imported materials. Both new outfits select the olive yarn by colour and reuse the original albedo, normal and packed surface textures. They still share the same face and build.
+
+![Day, night and rain setting across the two commuters and the courier](../verification/commuter-clothing-20261227.jpg)
+
+An isolated clothing toggle on pinned Godot NG 26443087b with Linux llvmpipe kept 130 draw calls and 35,086 primitives in four alternating blocks. Frame times stayed near the 60 Hz limit. No frame rate gain is established.

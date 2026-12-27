@@ -8,6 +8,7 @@ const HEIGHT := 1.94
 const SEAT := Vector3(0, 1.245, -.175)
 const RIDER := preload("res://characters/commuter.glb")
 
+var grips: Dictionary[int, AABB] = {}
 var cranks: Array[MeshInstance3D] = []
 var treads: Array[MeshInstance3D] = []
 var joints: Array[int] = []
@@ -18,13 +19,26 @@ var rig: Skeleton3D
 var rider: Node3D
 var rest: Array[Transform3D] = []
 
-func _init(world: Node, model: Node3D, parked := false) -> void:
+func _init(world: Node, model: Node3D, parked := false, navy := false) -> void:
 	var axle := model.find_child("Pedal crank", true, false) as MeshInstance3D
 	var mount := axle.get_parent() as Node3D
+	for handle: MeshInstance3D in mount.find_children("Textured handlebar grip*", "MeshInstance3D", true, false):
+		var bounds := handle.transform * handle.get_aabb()
+		grips[1 if bounds.get_center().x > 0 else -1] = bounds
 	axle.rotation = Vector3(0,0,PI/2)
 	rider = RIDER.instantiate()
 	rider.name = "Commuter"
 	mount.add_child(rider)
+	if parked or navy:
+		var body := rider.find_child("Commuter", true, false) as MeshInstance3D
+		var source := body.get_active_material(0) as StandardMaterial3D
+		var knit := ShaderMaterial.new()
+		knit.shader = preload("res://characters/commuter_knit.gdshader")
+		knit.set_shader_parameter("fabric", source.albedo_texture)
+		knit.set_shader_parameter("normal_map", source.normal_texture)
+		knit.set_shader_parameter("surface", source.roughness_texture)
+		knit.set_shader_parameter("dye", Color("#ac4936" if parked else "#285583"))
+		body.material_override = knit
 	rig = rider.find_children("*","Skeleton3D",true,false)[0]
 	for i in rig.get_bone_count():
 		rest.append(rig.get_bone_global_rest(i))
@@ -48,9 +62,9 @@ func _init(world: Node, model: Node3D, parked := false) -> void:
 			var offset: Vector3 = Vector3(0,.17,.008) + (part.position - Vector3(0,1.925,.30)) * .69
 			part.position = head + gaze * offset
 			part.basis = gaze * part.basis.scaled(Vector3.ONE * .69)
-			if parked and part.name == "Cyclist helmet":
+			if (parked or navy) and part.name == "Cyclist helmet":
 				var shell := part.get_active_material(0).duplicate() as StandardMaterial3D
-				shell.albedo_color = Color("#ffc44d")
+				shell.albedo_color = Color("#ffc44d" if parked else "#e76632")
 				part.material_override = shell
 	for side in [-1,1]:
 		var prefix := "Left" if side > 0 else "Right"
@@ -92,18 +106,37 @@ func _grasp(prefix: String, side: int, grip_side: int, fingers := true) -> void:
 	var arm := _bone(prefix+"Arm")
 	var elbow := _bone(prefix+"ForeArm")
 	var hand := _bone(prefix+"Hand")
-	var wrist := Vector3(grip_side*.12,1.188,.532)
-	_bend(arm,elbow,hand,wrist,Vector3(.34*side,-1,-1))
+	var center := grips[grip_side].get_center()
+	var rubber := grips[grip_side].size.y * .5
 	var palm := rest[_bone(prefix+"HandMiddle1")].origin - rest[hand].origin
 	var across := rest[_bone(prefix+"HandPinky1")].origin - rest[_bone(prefix+"HandIndex1")].origin
 	var grip := Basis.looking_at(Vector3(0,-.078,.109), Vector3.RIGHT*side) * Basis.looking_at(palm,across).inverse()
+	# The generated hands have different palm lengths. Anchor the middle
+	# knuckle on the rubber first and work back to the wrist.
+	var wrist := center + Vector3(0,rubber + (.013 if side > 0 else .011),.020) - grip * palm * HEIGHT
+	_bend(arm,elbow,hand,wrist,Vector3(.34*side,-1,-1))
 	_turn(hand,grip)
 	if not fingers:
 		return
-	for digit in ["Index","Middle","Ring","Pinky"]:
+	for digit in ["Index","Middle","Ring","Pinky","Thumb"]:
+		var key: String = prefix+"Hand"+digit
 		for j in 3:
-			var joint := _bone(prefix+"Hand"+digit+str(j+1))
-			_turn(joint,Basis(Vector3.RIGHT,deg_to_rad([31,79,123][j]))*grip)
+			var joint := _bone(key+str(j+1))
+			var tip := _bone(key+str(j+2))
+			var current := _point(joint)
+			var direction := grip * (rest[tip].origin-rest[joint].origin)
+			var goal := center
+			goal.x = current.x
+			if digit == "Thumb":
+				goal.x = center.x - side*.026
+				goal += [Vector3(0,.018,-.036),Vector3(0,-.016,-.032),Vector3(0,-.033,-.006)][j]
+			else:
+				# Treat each bone as a chord around the grip, with room for skin.
+				var radius := rubber + (.011 if side > 0 else .010)
+				var angle_now := atan2(current.z-center.z,current.y-center.y)
+				var angle_next := angle_now + 2.0*asin(clampf(direction.length()*HEIGHT/(2.0*radius),0,1))
+				goal += Vector3(0,cos(angle_next),sin(angle_next))*radius
+			_turn(joint,Basis(Quaternion(direction.normalized(),(goal-current).normalized()))*grip)
 
 func _bone(key: String) -> int:
 	return rig.find_bone("mixamorig_" + key)

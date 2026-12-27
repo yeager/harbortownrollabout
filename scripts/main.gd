@@ -22847,7 +22847,7 @@ func _spawn_traffic(scene_path: String, x: float, lane_z: float, direction: floa
 		turn_signals.fit_anchors(actor, left, right, Vector3(.074, .058, .031) * model_scale)
 	else:
 		turn_signals.fit(actor, model, _model_bounds(actor, model))
-	var pedals = preload("res://scripts/bicycle_pedals.gd").new(self,model) if is_bicycle else null
+	var pedals = preload("res://scripts/bicycle_pedals.gd").new(self,model,false,direction < 0) if is_bicycle else null
 	var is_a_tractor := scene_path.ends_with("a_traktor.glb")
 	if is_a_tractor:
 		_finish_a_tractor_bed(model)

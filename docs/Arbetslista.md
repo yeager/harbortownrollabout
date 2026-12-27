@@ -3,7 +3,8 @@
 - [x] [Reduce repeated night streetlight scans](test-reviews/street-light-candidates-20261227.md) from 17.67 to 2.99 µs on the Linux test route. All 285,600 lamp states matched.
 - [x] Fit a [Tripo resident to the commuter bicycle](model-reviews/commuter-rider-20261227.md), with a standing pose for the café courier. Replace the round rider and tubular saddle.
 - [x] [Animate the commuter torso and elbows](model-reviews/commuter-rider-20261227.md#upper-body-motion) with the pedal stroke and verify wrist and helmet alignment in both directions.
-- [ ] Review the remaining rider shoulder fold, torso motion and repeated clothing in day, night and rain. Aim for 100/100 across all six axes.
+- [x] [Fit fingers and thumbs to the bicycle grips](model-reviews/commuter-rider-20261227.md#grip-contact-and-clothing) and distinguish both riders and the courier in three lighting and weather settings.
+- [ ] Refine the commuter shoulder fold, right elbow, finger penetration and repeated face. Aim for 100/100 across all six axes.
 - [x] [Connect all eight bakery entrances](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) to the sidewalks, seat the address plates against the cladding and verify both orientations.
 - [x] [Review bakery displays after dark](model-reviews/bakery-whole-building-20261227.md#bakery-display-lighting) and add warm shelf lighting and scored crusts. Software frame times were mixed.
 - [ ] Check the oblique bakery view on hardware, improve upper-window depth and differentiate the seven western storefronts.

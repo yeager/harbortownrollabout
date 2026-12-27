@@ -209,12 +209,21 @@ func verify_pedal_motion(item: Dictionary) -> bool:
 					fail("Cycling stretched a leg bone")
 					return false
 			var side := "Left" if leg.side > 0 else "Right"
-			var wrist: Vector3 = pedals._point(pedals._bone(side+"Hand"))
-			if wrist.distance_to(Vector3(.12*leg.side,1.188,.532)) > .0001:
-				fail("The rider's wrist slipped off its target")
-				return false
-			var knuckle: Vector3 = pedals._point(pedals._bone(side+"HandMiddle1"))
-			if knuckle.distance_to(Vector3(.12*leg.side,1.065,.6)) > .075:
+			var grip: AABB = pedals.grips[leg.side]
+			var center := grip.get_center()
+			var radius := grip.size.y * .5
+			for digit in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
+				var key: String = side + "Hand" + digit
+				var tip: Vector3 = pedals._point(pedals._bone(key + "4")) - center
+				var bend: Vector3 = pedals._point(pedals._bone(key + "2")) - center
+				if absf(tip.x) > grip.size.x * .5 or tip.y >= 0 or Vector2(tip.y,tip.z).length() > radius + .012:
+					fail("The %s fingertip missed the underside of the grip" % key)
+					return false
+				if (bend.z >= -radius if digit == "Thumb" else bend.z <= 0):
+					fail("The thumb must oppose the fingers on the handlebar")
+					return false
+			var knuckle: Vector3 = pedals._point(pedals._bone(side+"HandMiddle1")) - center
+			if knuckle.distance_to(Vector3(0,radius + (.013 if leg.side > 0 else .011),.020)) > .0001:
 				fail("The commuter lost the handlebar grip")
 				return false
 	return true
@@ -222,6 +231,7 @@ func verify_pedal_motion(item: Dictionary) -> bool:
 func verify_city_wheels(game: Node3D) -> bool:
 	var moved := {}
 	var cyclists := 0
+	var riders: Array[Node3D] = [game.courier]
 	for item: Dictionary in game.traffic_data:
 		var packed_path: String = item.model.scene_file_path
 		var expected := 2 if item.has("scooter") or packed_path.ends_with("cyklist.glb") or packed_path.ends_with("classic_moped.glb") else 4
@@ -232,6 +242,7 @@ func verify_city_wheels(game: Node3D) -> bool:
 			return false
 		if packed_path.ends_with("cyklist.glb"):
 			cyclists += 1
+			riders.append(item.model)
 			if not verify_pedal_motion(item):
 				return false
 			var first: Node3D = item.wheels[0]
@@ -266,6 +277,24 @@ func verify_city_wheels(game: Node3D) -> bool:
 					return false
 	if cyclists < 2:
 		fail("Expected both city cyclists during the wheel check")
+		return false
+	var outfits := {}
+	for rider in riders:
+		var bodies := rider.find_children("Commuter", "MeshInstance3D", true, false)
+		if bodies.size() != 1:
+			fail("Expected one skinned commuter per bicycle")
+			return false
+		var body: MeshInstance3D = bodies[0]
+		var original := body.mesh.surface_get_material(0) as StandardMaterial3D
+		var knit := body.material_override as ShaderMaterial
+		if knit and (knit.get_shader_parameter("fabric") != original.albedo_texture
+				or knit.get_shader_parameter("normal_map") != original.normal_texture
+				or knit.get_shader_parameter("surface") != original.roughness_texture):
+			fail("Cycling clothes must reuse the commuter's original surface maps")
+			return false
+		outfits[knit.get_shader_parameter("dye") if knit else original.albedo_color] = true
+	if outfits.size() < 3:
+		fail("The courier and two commuters need distinct pullovers")
 		return false
 	for step in 90:
 		var offsets: Array[float] = []
