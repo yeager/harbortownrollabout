@@ -2408,7 +2408,7 @@ func _build_milling_track(pod: WorkBeltLoop, side: float) -> void:
 	pod.support_roller_radius = .136
 	for index in range(5):
 		var roller := _pivot(pod, "Support roller %d" % index, Vector3(side*.215,-.128,(index-2)*.22))
-		_cylinder(roller, "Lower support roller", pod.support_roller_radius,.055,Vector3.ZERO,STEEL,Vector3.RIGHT)
+		_cylinder(roller, "Lower support roller", pod.support_roller_radius,.055,Vector3.ZERO,FRAME,Vector3.RIGHT)
 		pod.support_rollers.append(roller)
 	pod.advance(0.0)
 
