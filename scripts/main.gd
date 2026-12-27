@@ -7355,10 +7355,25 @@ func _build_west_district() -> Array[Transform3D]:
 				_localize_building_sign(home)
 				if home.scene_file_path == BUILDING_SCENES["Biblioteket"]:
 					_finish_library_granite(home)
+					if center == Vector3(-400, 0, -24):
+						_build_west_library_approach()
 				elif home.scene_file_path == BUILDING_SCENES["Bageriet"]:
 					_finish_bakery_awning(home)
 				var bounds: AABB = home.global_transform * _model_bounds(home,home)
-				building_bounds.append(bounds.expand(Vector3(center.x,-1,center.z)))
+				var walking_wall := bounds.expand(Vector3(center.x,-1,center.z))
+				building_bounds.append(walking_wall)
+				if center == Vector3(-400, 0, -24):
+					# The imported canopy projects ahead of the actual doorway.
+					walking_obstacle_outlines[walking_wall] = PackedVector2Array([
+						Vector2(walking_wall.position.x, walking_wall.position.z),
+						Vector2(walking_wall.end.x, walking_wall.position.z),
+						Vector2(walking_wall.end.x, walking_wall.end.z),
+						Vector2(-398.9, walking_wall.end.z),
+						Vector2(-398.9, -17.43),
+						Vector2(-401.1, -17.43),
+						Vector2(-401.1, walking_wall.end.z),
+						Vector2(walking_wall.position.x, walking_wall.end.z),
+					])
 				var front := bounds.end.z + .05 if z < 0 else bounds.position.z - .05
 				address_signs.register(Vector3(center.x+2.0,1.85,front), Vector2(center.x,0), true)
 				var tree_offset := Vector3(11,0,1 if x == -240 and offset == 62 and z == 17 else 5)
@@ -12390,6 +12405,8 @@ func _foot_height(x: float,z: float, reference_height := NAN) -> float:
 	if not is_nan(platform): return platform
 	var deck := _pier_height(x,z)
 	var road := _surface_height(x,z)
+	if absf(x + 400.0) <= .975 and z >= -17.525 and z <= -7.60:
+		road = maxf(road, lerpf(.065, .35, clampf((-7.60 - z) / 9.65, 0.0, 1.0)))
 	if absf(x - 16.0) <= .975 and z >= 6.70 and z <= 11.525:
 		# Continue the ramp height across the modeled threshold lip.
 		road = maxf(road, lerpf(-.02, .35, clampf((z - 6.70) / 4.55, 0.0, 1.0)))
@@ -14573,6 +14590,46 @@ func _build_library_approach() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Library sidewalk approach collision"
 	body.position = ramp.position
+	var shape := CollisionShape3D.new()
+	var wedge := ConvexPolygonShape3D.new()
+	wedge.points = PackedVector3Array(points)
+	shape.shape = wedge
+	body.add_child(shape)
+	add_child(body)
+
+func _build_west_library_approach() -> void:
+	# One western repeat pilot: street sidewalk to the north-facing entry.
+	const STREET_Z := -7.60
+	const DOOR_Z := -17.25
+	var half_width := .975
+	var half_length := (STREET_Z - DOOR_Z) * .5
+	var points: Array[Vector3] = [
+		Vector3(-half_width, .065, -half_length), Vector3(-half_width, .35, half_length),
+		Vector3(half_width, .35, half_length), Vector3(half_width, .065, -half_length),
+		Vector3(-half_width, -.40, -half_length), Vector3(-half_width, -.40, half_length),
+		Vector3(half_width, -.40, half_length), Vector3(half_width, -.40, -half_length),
+	]
+	var faces: Array = [[0,1,2,3], [4,7,6,5], [4,5,1,0], [7,3,2,6], [4,0,3,7], [5,6,2,1]]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for face: Array in faces:
+		var normal: Vector3 = (points[face[1]] - points[face[0]]).cross(points[face[2]] - points[face[0]]).normalized()
+		for index in [0,1,2,0,2,3]:
+			surface.set_normal(normal)
+			surface.add_vertex(points[face[index]])
+	var path := MeshInstance3D.new()
+	path.name = "West library sidewalk approach"
+	path.mesh = surface.commit()
+	path.position = Vector3(-400.0, 0.0, (STREET_Z + DOOR_Z) * .5)
+	path.rotation.y = PI
+	path.material_override = sidewalk_finish
+	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	path.add_to_group("pedestrian_only_pavement")
+	add_child(path)
+	var body := StaticBody3D.new()
+	body.name = "West library sidewalk approach collision"
+	body.position = path.position
+	body.rotation.y = path.rotation.y
 	var shape := CollisionShape3D.new()
 	var wedge := ConvexPolygonShape3D.new()
 	wedge.points = PackedVector3Array(points)
