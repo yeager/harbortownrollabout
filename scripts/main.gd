@@ -7106,7 +7106,13 @@ func _build_west_district() -> Array[Transform3D]:
 	bucket_cylinder.update_pose()
 	_fit_excavator_operator()
 	excavator.set_meta("workplace_home", {"pose":excavator.transform,"slew":cab_turntable.rotation.y,"arm":Vector3(boom_joint.rotation.x,stick_joint.rotation.x,bucket_joint.rotation.x)})
-	excavator_turn_signals.fit(excavator, excavator, AABB(Vector3(-1.93, 0, -2.75), Vector3(3.86, 3.8, 5.5)))
+	# Keep the lamps on the fixed carriage between the moving belts as the cab slews.
+	var carriage := excavator.find_child("Cross carriage", true, false) as MeshInstance3D
+	var ends := carriage.get_aabb()
+	excavator_turn_signals.fit_anchors(carriage,
+			[Vector3(-.84, 0, ends.end.z), Vector3(-.84, 0, ends.position.z)],
+			[Vector3(.84, 0, ends.end.z), Vector3(.84, 0, ends.position.z)],
+			Vector3(.24, .10, .032))
 	add_child(excavation_sand)
 	excavation_sand.setup(self,bucket_joint,yard)
 	tipper_dump = excavation_sand.mound(self, excavation_sand.deposit.material_override)

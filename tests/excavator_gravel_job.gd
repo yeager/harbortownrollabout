@@ -10,6 +10,33 @@ func check_job() -> void:
 	game.vehicle_selector.get_child(game.LEGACY_ROAD_COUNT).pressed.emit()
 	game.start_button.pressed.emit()
 	game.set_process(false)
+	var carriage := game.excavator.find_child("Cross carriage", true, false) as MeshInstance3D
+	var signals = game.excavator_turn_signals
+	var faces := carriage.mesh.get_faces()
+	for side in [-1, 1]:
+		signals.advance(side, 0, true)
+		var lamps: Array = signals.left if side < 0 else signals.right
+		assert(lamps.size() == 2 and not game.cab_turntable.is_ancestor_of(carriage))
+		var ends := {}
+		for lamp: MeshInstance3D in lamps:
+			var lens := lamp.get_parent() as MeshInstance3D
+			assert(lamp.visible and lens.get_parent() == carriage and lens.position.x * side > 0)
+			ends[signf(lens.position.z)] = true
+			var half: Vector3 = lens.get_aabb().size * .5
+			for belt in game.crawler_belts:
+				assert(absf(belt.position.x - lens.position.x) > .455 + half.x)
+			for x in [-1, 1]:
+				for y in [-1, 1]:
+					var p := lens.position + Vector3(x * half.x, y * half.y, 0)
+					var d := Vector3.BACK * half.z
+					var hit := false
+					for i in range(0, faces.size(), 3):
+						if Geometry3D.segment_intersects_triangle(p-d, p+d, faces[i], faces[i+1], faces[i+2]) != null:
+							hit = true
+							break
+					assert(hit)
+		assert(ends.size() == 2)
+	signals.advance(0, 0, false)
 	if "--reach-only" in OS.get_cmdline_user_args():
 		if check_bucket_reach(game):
 			game._finish_quit(false)

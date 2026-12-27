@@ -22,7 +22,8 @@
 - [ ] Refine the motorhome cab transition, headlamp shape and night glazing.
 - [x] [Review the last nine road vehicles and attach dumper lights to the two frames](model-reviews/south-fleet.md).
 - [x] [Detail the bucket truck boom fittings, service lockers and basket supports](model-reviews/south-fleet.md#bucket-truck-revision). Further work on cab contours and hose terminations remains.
-- [ ] Review the remaining seven gallery entries and revisit emergency vehicle materials at night.
+- [x] [Review gallery slots 67–73 and anchor excavator signals](model-reviews/special-fleet.md). Check all 96 ratings with `python3 tools/check_gallery_ratings.py`.
+- [ ] Revisit emergency materials at night, motorboat hull and seating finishes, crane glazing and the other vehicles rated 45. Continue the separate building, character and prop reviews.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).

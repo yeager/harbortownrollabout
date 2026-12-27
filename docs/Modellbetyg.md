@@ -51,7 +51,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Family estate | 75 | 65 | 65 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 30](model-reviews/civic-fleet.md) |
 | Tipper truck | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | 50 | [Road ID 31](model-reviews/civic-fleet.md) |
 | Bulldozer | 65 | 70 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 32](model-reviews/civic-fleet.md) |
-| Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 55 | [Road ID 33](model-reviews/civic-fleet.md) |
+| Gullwing coupe | 65 | 60 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 33](model-reviews/civic-fleet.md) |
 | Asphalt paver | 75 | 80 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 34](model-reviews/civic-fleet.md) |
 | Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
 | Ladder truck | 70 | 70 | 75 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 36](model-reviews/north-fleet.md) |
@@ -79,6 +79,13 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Three-axle hooklift truck | 70 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 63](model-reviews/south-fleet.md) |
 | Articulated dumper | 80 | 75 | 70 | 60 | 75 | 80 | **60/100** | 40 | [Road ID 64](model-reviews/south-fleet.md) |
 | Cruiser motorcycle | 70 | 65 | 70 | 55 | 60 | 60 | **55/100** | 45 | [Road ID 65](model-reviews/south-fleet.md) |
+| Tracked excavator | 75 | 75 | 75 | 60 | 70 | 75 | **60/100** | 40 | [Slot 67](model-reviews/special-fleet.md) |
+| Tram | 70 | 70 | 75 | 55 | 65 | 65 | **55/100** | 45 | [Slot 68](model-reviews/special-fleet.md) |
+| Motorboat | 60 | 55 | 65 | 45 | 55 | 60 | **45/100** | 55 | [Slot 69](model-reviews/special-fleet.md) |
+| Combine harvester | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Slot 70](model-reviews/special-fleet.md) |
+| Mobile crane | 60 | 65 | 65 | 45 | 55 | 60 | **45/100** | 55 | [Slot 71](model-reviews/special-fleet.md) |
+| Warehouse forklift | 65 | 60 | 70 | 50 | 60 | 60 | **50/100** | 50 | [Slot 72](model-reviews/special-fleet.md) |
+| Ice resurfacer | 75 | 75 | 75 | 60 | 70 | 65 | **60/100** | 40 | [Slot 73](model-reviews/special-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -127,7 +134,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 
 ### Gallery entries in actual menu order
 
-`Not scored` means no current six-axis review. Links in the final column point only to older, noncomparable scores; they do not fill the current rating.
+All 96 gallery slots have a provisional six-axis review. Links in the final column point only to older, noncomparable scores; they do not fill the current rating.
 
 | Gallery slot | Public menu label | Stable selection identity | Current six-axis rating | Older score record |
 | ---: | --- | --- | --- | --- |
@@ -197,13 +204,13 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 64 | Three-axle hooklift truck | Road ID 63 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | [Historical hooklift score](#containerlastbil-med-krokväxlare) |
 | 65 | Articulated dumper | Road ID 64 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 66 | Cruiser motorcycle | Road ID 65 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 67 | Tracked excavator | Extra 1 | Not scored | — |
-| 68 | Tram | Extra 2 | Not scored | [Historical tram score](#tvärbanans-spårvagn) |
-| 69 | Motorboat | Extra 3 | Not scored | — |
-| 70 | Combine harvester | Site `combine` | Not scored | — |
-| 71 | Mobile crane | Site `mobile_crane` | Not scored | — |
-| 72 | Warehouse forklift | Site `warehouse_forklift` | Not scored | — |
-| 73 | Ice resurfacer | Site `ice_resurfacer` | Not scored | — |
+| 67 | Tracked excavator | Extra 1 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 68 | Tram | Extra 2 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | [Historical tram score](#tvärbanans-spårvagn) |
+| 69 | Motorboat | Extra 3 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 70 | Combine harvester | Site `combine` | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 71 | Mobile crane | Site `mobile_crane` | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 72 | Warehouse forklift | Site `warehouse_forklift` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 73 | Ice resurfacer | Site `ice_resurfacer` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 74 | Road grader | Site `road_grader` | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 75 | Telescopic handler | Site `telescopic_handler` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 76 | Forestry harvester | Site `forestry_harvester` | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
