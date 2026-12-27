@@ -24208,6 +24208,7 @@ func _build_courier_delivery() -> void:
 	courier.add_child(bicycle)
 	_fit_cycle_dynamo_lead(bicycle)
 	_finish_bicycle_rims(bicycle)
+	preload("res://scripts/bicycle_pedals.gd").new(self,bicycle,true)
 	_make_box("Courier bicycle rack", Vector3(.30, .034, .38),
 		Vector3(0, .963, -.64), Color("#343d41"), false, courier)
 	for side in [-1, 1]:

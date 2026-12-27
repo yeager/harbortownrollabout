@@ -175,22 +175,34 @@ func verify_pedal_motion(item: Dictionary) -> bool:
 	if not pedals or pedals.legs.size() != 2:
 		fail("Each cyclist needs two moving legs")
 		return false
-	var quarter: float = pedals.METRES_PER_TURN * .25
-	for step in 4:
-		pedals.advance([0.0, quarter, 0.0, -quarter][step])
+	var samples: int = 2 * pedals.CYCLE_SAMPLES
+	var step: float = pedals.METRES_PER_TURN / samples
+	for frame in 2 * (samples + 1):
+		var travel := 0.0 if frame == 0 or frame == samples + 1 else (step if frame <= samples else -step)
+		pedals.advance(travel)
+		var phase := TAU * (frame if frame <= samples else 2*samples + 1 - frame) / samples
 		for leg in pedals.legs:
 			var axle := Vector3(leg.side * .12, .46, -.02)
-			var direction := Vector3.UP if step in [0, 3] else Vector3.BACK
-			var foot: Vector3 = axle + direction * pedals.RADIUS * leg.side
-			if not leg.pedal.position.is_equal_approx(foot) or not leg.shoe.position.is_equal_approx(foot + Vector3(0,.0505,.016)):
-				fail("The shoe and pedal must stay together at rest and through a quarter turn")
+			var foot: Vector3 = axle + Vector3(0,cos(phase),sin(phase)) * pedals.RADIUS * leg.side
+			var ankle: Vector3 = pedals._point(leg.shoe)
+			if leg.pedal.position.distance_to(foot) > .0001 or ankle.distance_to(foot + Vector3(0,.14,-.095)) > .001:
+				fail("The commuter's shoe left the pedal at frame %d" % frame)
 				return false
-			for part: MeshInstance3D in [leg.crank, leg.thigh, leg.shin]:
-				var length := part.basis.y.length() * part.mesh.get_aabb().size.y
-				var expected: float = pedals.RADIUS if part == leg.crank else .40
-				if absf(length - expected) > .0001:
-					fail("Pedal animation stretched %s" % part.name)
+			var crank: MeshInstance3D = leg.crank
+			if crank.transform.translated_local(Vector3.UP * .5 * pedals.RADIUS).origin.distance_to(foot) > .0001:
+				fail("The crank no longer meets the pedal")
+				return false
+			for pair in [[leg.thigh,leg.shin],[leg.shin,leg.shoe]]:
+				var length: float = pedals._point(pair[0]).distance_to(pedals._point(pair[1]))
+				var rest: float = pedals.rest[pair[0]].origin.distance_to(pedals.rest[pair[1]].origin)
+				if absf(length - rest * pedals.HEIGHT) > .0001:
+					fail("Cycling stretched a leg bone")
 					return false
+			var side := "Left" if leg.side > 0 else "Right"
+			var knuckle: Vector3 = pedals._point(pedals._bone(side+"HandMiddle1"))
+			if knuckle.distance_to(Vector3(.12*leg.side,1.065,.6)) > .075:
+				fail("The commuter lost the handlebar grip")
+				return false
 	return true
 
 func verify_city_wheels(game: Node3D) -> bool:

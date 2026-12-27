@@ -50,8 +50,6 @@ YELLOW = mat("Fire station warning yellow", (0.95, 0.63, 0.045), 0.08, 0.4)
 RED = mat("Fire station rescue red", (0.68, 0.035, 0.025), 0.12, 0.34)
 BIKE_FRAME = mat("Bicycle frame teal", (0.025, 0.28, 0.33), 0.28, 0.3)
 BIKE_TIRE = mat("Bicycle tire rubber", (0.025, 0.03, 0.032), 0, 0.85)
-RIDER_JACKET = mat("Cyclist high visibility jacket", (0.91, 0.36, 0.025), 0, 0.42)
-RIDER_PANTS = mat("Cyclist dark trousers", (0.075, 0.12, 0.16), 0, 0.7)
 HELMET = mat("Cyclist helmet", (0.88, 0.89, 0.86), 0.04, 0.36)
 DARK = mat("Bicycle component graphite", (0.06, 0.08, 0.08), 0.1, 0.55)
 
@@ -1438,8 +1436,13 @@ def cycle_mudguard_shell(root, name, hub, start_angle, sweep):
             for edge in range(width):
                 next_edge = (edge+1)%width
                 faces.append((start+edge,start+next_edge,start+next_edge+width,start+edge+width))
-    faces.extend((tuple(reversed(range(width))),
-                  tuple(range(segments*width,(segments+1)*width))))
+    # Triangulate across the sheet thickness so the concave end profile
+    # never produces a zero-area triangle in the exported rear guard.
+    for i in range(width // 2 - 1):
+        a, b, c, d = i, i+1, width-2-i, width-1-i
+        for triangle in ((a,b,c), (a,c,d)):
+            faces.append(tuple(reversed(triangle)))
+            faces.append(tuple(segments*width+j for j in triangle))
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(vertices,[],faces)
     guard = bpy.data.objects.new(name,mesh)
@@ -1519,66 +1522,9 @@ def build_cycle_lamps(root):
                          bevel_width=bevel)
         optic.rotation_euler.x = math.pi / 2
 
-    box("Tail lamp saddle bracket", (0, .426, 1.102), (.043, .078, .025), METAL, .005, root)
+    box("Tail lamp saddle bracket", (0, .405, 1.115), (.043, .105, .035), METAL, .005, root)
     box("Cycle tail lamp housing", (0, .463, 1.090), (.117, .046, .057), DARK, .011, root)
     box("Cycle rear lens", (0, .488, 1.089), (.101, .018, .043), red_glass, .007, root)
-
-
-def cyclist_garment(root, name, side, sections, finish, reflective=None):
-    """Sweep a tailored garment through the bent riding pose."""
-    sides = 16
-    centers = [Vector((side*x,y,z)) for x,y,z,_,_,_ in sections]
-    vertices, faces = [], []
-    for row, (_,_,_,width,depth,crease) in enumerate(sections):
-        tangent = (centers[min(row+1,len(centers)-1)] - centers[max(0,row-1)]).normalized()
-        across = Vector((1,0,0))
-        across = (across - across.dot(tangent)*tangent).normalized()
-        around = tangent.cross(across)
-        for step in range(sides):
-            angle = step*math.tau/sides
-            radius = 1 + crease * (.42 + .58*math.cos(3*angle + .24*row))
-            vertices.append(centers[row] + radius*(width*math.cos(angle)*across
-                                                  + depth*math.sin(angle)*around))
-    for row in range(len(centers)-1):
-        for step in range(sides):
-            start = row*sides
-            adjacent = (step+1) % sides
-            faces.append((start+step,start+adjacent,start+sides+adjacent,start+sides+step))
-    faces.extend((tuple(reversed(range(sides))), tuple(range(len(vertices)-sides,len(vertices)))))
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(vertices,[],faces)
-    mesh.materials.append(finish)
-    if reflective:
-        mesh.materials.append(reflective)
-    uv = mesh.uv_layers.new(name="Garment UV")
-    for face in mesh.polygons[:-2]:
-        row, step = divmod(face.index,sides)
-        face.use_smooth = True
-        if reflective and row == 2:
-            face.material_index = 1
-        for loop, (ring,column) in zip(face.loop_indices,(
-                (row,step),(row,step+1),(row+1,step+1),(row+1,step))):
-            uv.data[loop].uv = (.04+.68*column/sides, .04+.92*ring/(len(centers)-1))
-    for index, face in enumerate(mesh.polygons[-2:]):
-        for loop, vertex in zip(face.loop_indices,face.vertices):
-            angle = vertex % sides * math.tau/sides
-            uv.data[loop].uv = (.86+.10*math.cos(angle), .25+.48*index+.18*math.sin(angle))
-    garment = bpy.data.objects.new(name,mesh)
-    bpy.context.collection.objects.link(garment)
-    return parent(garment,root)
-
-
-def cyclist_trouser_segment(root, name, start, end, profile):
-    # Keep the exported local axis and names used by the pedal animation.
-    start, end = Vector(start), Vector(end)
-    axis = end - start
-    segment = cyclist_garment(root, name, 1, [
-        (0,0,(fraction-.5)*axis.length,width,depth,crease)
-        for fraction,width,depth,crease in profile
-    ], RIDER_PANTS)
-    segment.location = (start+end)*.5
-    segment.rotation_mode = "QUATERNION"
-    segment.rotation_quaternion = axis.to_track_quat('Z','Y')
 
 
 def build_cycle_stays(root):
@@ -1718,7 +1664,18 @@ def build_cyclist():
             tube_between(root, name, start, end, .009, DARK)
 
     tube_between(root, "Seat post", seat, (0, 0.25, 1.12), 0.04, METAL)
-    tube_between(root, "Saddle", (0, 0.13, 1.13), (0, 0.42, 1.13), 0.07, DARK)
+    # Narrow nose, flared rear padding and two rails meeting the post.
+    saddle = sphere("Saddle", (0, .275, 1.149), (.108, .149, .044), DARK, root)
+    for vertex in saddle.data.vertices:
+        along = vertex.co.y / .149
+        flare = .5 + .5 * math.tanh(3.2 * (along - .04))
+        vertex.co.x *= .43 + .70 * flare
+        vertex.co.z += .011 * along**2 - .004 * (1.0 - flare)
+    for side in (-1, 1):
+        tube_between(root, "Saddle rail", (side*.022, .25, 1.091),
+                     (side*.052, .367, 1.138), .007, METAL)
+        tube_between(root, "Saddle rail nose", (side*.022, .25, 1.091),
+                     (side*.022, .183, 1.13), .007, METAL)
     tube_between(root, "Pedal crank", (0, -0.08, 0.46), (0, 0.12, 0.46), 0.026, METAL)
     # Build the chain on the two external tangents and wrap it around both sprockets.
     drive_x = .081
@@ -1762,27 +1719,7 @@ def build_cyclist():
     chain = bpy.data.objects.new("Bicycle drive chain",chain_mesh)
     bpy.context.collection.objects.link(chain)
     parent(chain,root)
-    tube_between(root, "Pedal", (0, -0.17, 0.46), (0, -0.01, 0.46), 0.045, DARK)
-    sphere("Cyclist torso", (0, 0.0, 1.37), (0.25, 0.34, 0.43), RIDER_JACKET, root)
-    seam = mat("Cyclist jacket seam", (.28,.093,.027), rough=.78)
-    for start, end in zip(
-        [(0,-.300,1.568), (0,-.331,1.471), (0,-.338,1.365), (0,-.328,1.265)],
-        [(0,-.331,1.471), (0,-.338,1.365), (0,-.328,1.265), (0,-.288,1.143)],
-    ):
-        tube_between(root, "Jacket closure seam", start, end, .009, seam)
-    box("Zipper pull", (0,-.311,1.548), (.025,.025,.048), METAL, .005, root)
-    skin = mat("Cyclist warm skin", (.48, .25, .14), rough=.68)
-    head = sphere("Cyclist head", (0, -.31, 1.77), (.165, .177, .215), skin, root)
-    # Shape the nose and jaw in the head mesh so they cannot separate at distance.
-    for vertex in head.data.vertices:
-        x, y, z = vertex.co
-        if y < 0:
-            nose = math.exp(-((x / .039) ** 2 + ((z + .017) / .046) ** 2))
-            vertex.co.y -= .040 * nose
-        if z < -.06:
-            vertex.co.x *= 1.0 - .22 * min(1.0, (-z - .06) / .145)
-    mouth = mat("Cyclist lip tone", (.235,.085,.055), rough=.78)
-    sphere("Cyclist mouth", (0,-.462,1.670), (.038,.012,.008), mouth, root)
+    # The seated rider and moving pedals are fitted by bicycle_pedals.gd.
     helmet = sphere("Cyclist helmet", (0, -.30, 1.925), (.200, .242, .120), HELMET, root)
     for vertex in helmet.data.vertices:
         x, y, z = vertex.co
@@ -1793,52 +1730,15 @@ def build_cyclist():
         z = 2.035 if x else 2.044
         sphere(f"Helmet vent {x:+.2f}", (x, -.326, z), (.018, .073, .009), DARK, root)
     for side in (-1, 1):
-        sphere(f"Ear {side:+d}", (side * .154, -.292, 1.755), (.030, .041, .053), skin, root)
-        tube_between(root, f"Helmet strap {side:+d}", (side * .174, -.282, 1.890),
-                     (side * .098, -.419, 1.645), .010, DARK)
-        sphere(f"Eye {side:+d}", (side * .059, -.474, 1.804), (.021, .010, .013), DARK, root)
+        tube_between(root, "Textured handlebar grip", (side*.074,-.600,1.065),
+                     (side*.171,-.600,1.065), .025, DARK)
+        tube_between(root, f"Helmet strap {side:+d}", (side*.162,-.282,1.890),
+                     (side*.081,-.369,1.585), .010, DARK)
+        tube_between(root, f"Chin strap {side:+d}", (side*.081,-.369,1.585),
+                     (0,-.379,1.556), .010, DARK)
     build_cycle_mudguard(root,rear)
     build_cycle_carrier(root,rear)
     build_cycle_lamps(root)
-    reflective = mat("Cyclist sleeve reflective tape", (.57,.62,.62), .19,.43)
-    for side in (-1, 1):
-        cyclist_garment(root, "Shaped cycling sleeve", side, [
-            (.132,-.099,1.545,.092,.097,0), (.185,-.151,1.489,.098,.093,.025),
-            (.193,-.183,1.428,.094,.088,0), (.192,-.196,1.399,.093,.087,0),
-            (.182,-.233,1.328,.088,.083,.037), (.173,-.270,1.254,.081,.077,0),
-            (.169,-.297,1.201,.082,.080,.065), (.163,-.317,1.168,.078,.073,-.04),
-            (.155,-.342,1.139,.079,.077,.075), (.145,-.371,1.115,.074,.069,-.033),
-            (.133,-.416,1.098,.070,.066,.056), (.115,-.496,1.087,.064,.061,0),
-            (.103,-.572,1.080,.058,.056,0),
-        ], RIDER_JACKET, reflective)
-        tube_between(root, "Jacket cuff", (side*.105,-.548,1.083),
-                     (side*.100,-.591,1.077), .065, seam)
-        tube_between(root, "Textured handlebar grip", (side*.074,-.600,1.065),
-                     (side*.171,-.600,1.065), .025, DARK)
-        sphere("Fingerless glove palm", (side*.121,-.578,1.089),
-               (.052,.039,.037), RIDER_PANTS, root)
-        for finger in range(4):
-            x = side*(.086+finger*.021)
-            sphere("Glove finger cuff", (x,-.613,1.087),
-                   (.012,.026,.016), RIDER_PANTS, root)
-            finger_tip = sphere("Curled fingertip", (x,-.626,1.065),
-                                (.010,.013,.022), skin, root)
-            finger_tip.rotation_euler.x = -.35
-        sphere("Thumb below grip", (side*.080,-.573,1.059),
-               (.016,.023,.013), skin, root)
-        hip = (side*.12,.13,1.13)
-        knee = (side*.12,-.10,.67)
-        ankle = (side*.12,.05,.46)
-        cyclist_trouser_segment(root, "Cyclist thigh", hip, knee, [
-            (0,.107,.099,0), (.17,.114,.112,.02), (.45,.107,.100,0),
-            (.72,.092,.096,.035), (.84,.090,.088,-.03), (.92,.085,.089,.057),
-            (1,.080,.082,0),
-        ])
-        cyclist_trouser_segment(root, "Cyclist lower leg", knee, ankle, [
-            (0,.079,.081,0), (.11,.082,.084,.057), (.23,.075,.075,-.028),
-            (.38,.077,.080,.037), (.65,.066,.070,0), (.84,.056,.063,.034),
-            (1,.056,.060,0),
-        ])
     return root
 
 def export(root, path):

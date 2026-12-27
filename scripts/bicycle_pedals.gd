@@ -2,34 +2,119 @@ extends RefCounted
 
 const RADIUS := .135
 const METRES_PER_TURN := 2.65
+const CYCLE_SAMPLES := 128
+const HEIGHT := 1.94
+const SEAT := Vector3(0, 1.245, -.175)
+const RIDER := preload("res://characters/commuter.glb")
+
+static var cycle: Array[Quaternion] = []
 var angle := 0.0
 var legs: Array[Dictionary] = []
+var rig: Skeleton3D
+var rider: Node3D
+var rest: Array[Transform3D] = []
 
-func _init(world: Node, model: Node3D) -> void:
+func _init(world: Node, model: Node3D, parked := false) -> void:
 	var axle := model.find_child("Pedal crank", true, false) as MeshInstance3D
 	var mount := axle.get_parent() as Node3D
 	axle.rotation = Vector3(0,0,PI/2)
-	model.find_child("Pedal",true,false).hide()
-	for thigh: MeshInstance3D in model.find_children("Cyclist thigh*","MeshInstance3D",true,false):
-		var side := signf(thigh.position.x)
-		var shin: MeshInstance3D
-		for candidate: MeshInstance3D in model.find_children("Cyclist lower leg*","MeshInstance3D",true,false):
-			if signf(candidate.position.x) == side: shin = candidate
+	rider = RIDER.instantiate()
+	rider.name = "Commuter"
+	mount.add_child(rider)
+	rig = rider.find_children("*","Skeleton3D",true,false)[0]
+	for i in rig.get_bone_count():
+		rest.append(rig.get_bone_global_rest(i))
+	rider.scale = Vector3.ONE * HEIGHT
+	if parked:
+		# The courier stands beside the bike with both feet on the pavement.
+		rider.position = Vector3(.44,0,.395)
+	else:
+		rider.position = SEAT - rest[_bone("Hips")].origin * HEIGHT
+		var hips := _bone("Hips")
+		rig.set_bone_pose_rotation(hips, Quaternion(Vector3.RIGHT,deg_to_rad(40)) * rest[hips].basis.get_rotation_quaternion())
+		_turn(_bone("Spine"),Basis(Vector3.RIGHT,deg_to_rad(58)))
+		_turn(_bone("Neck"),Basis(Vector3.RIGHT,deg_to_rad(9)))
+	var gaze := Basis.IDENTITY
+	if parked:
+		gaze = Basis(Vector3.UP,deg_to_rad(26))
+		_turn(_bone("Head"),gaze)
+	var head := _point(_bone("Head"))
+	for part in mount.get_children():
+		if part.name == "Cyclist helmet" or part.name.begins_with("Helmet") or part.name.begins_with("Chin strap"):
+			var offset: Vector3 = Vector3(0,.17,.008) + (part.position - Vector3(0,1.925,.30)) * .69
+			part.position = head + gaze * offset
+			part.basis = gaze * part.basis.scaled(Vector3.ONE * .69)
+			if parked and part.name == "Cyclist helmet":
+				var shell := part.get_active_material(0).duplicate() as StandardMaterial3D
+				shell.albedo_color = Color("#ffc44d")
+				part.material_override = shell
+	for side in [-1,1]:
+		var prefix := "Left" if side > 0 else "Right"
+		if parked and side > 0:
+			_lower_arm(prefix)
+		else:
+			_grasp(prefix,side,1 if parked else side)
 		var crank = world._make_box("Crank arm",Vector3(.024,RADIUS,.028),Vector3.ZERO,Color("#98a0a5"),false,mount)
 		var pedal = world._make_box("Pedal tread",Vector3(.102,.028,.074),Vector3.ZERO,Color("#292d30"),false,mount)
-		var shoe = world._make_box("Cycling shoe",Vector3(.105,.073,.205),Vector3.ZERO,Color("#45403c"),false,mount)
 		legs.append({
-			"side": side, "thigh": thigh, "shin": shin, "crank": crank, "pedal": pedal, "shoe": shoe,
-			"crank_length": crank.mesh.get_aabb().size.y,
-			"thigh_length": thigh.mesh.get_aabb().size.y,
-			"shin_length": shin.mesh.get_aabb().size.y,
+			"side": side, "thigh": _bone(prefix+"UpLeg"), "shin": _bone(prefix+"Leg"),
+			"shoe": _bone(prefix+"Foot"), "crank": crank, "pedal": pedal,
 		})
-	_pose()
+	if not parked and cycle.is_empty():
+		_bake_cycle()
+	_pose(parked)
 
-func _span(part: MeshInstance3D, start: Vector3, end: Vector3, rest_length: float) -> void:
-	var offset := end-start
-	part.position = (start+end)*.5
-	part.basis = Basis(Quaternion(Vector3.UP,offset.normalized())).scaled_local(Vector3(1,offset.length()/rest_length,1))
+func _lower_arm(prefix: String) -> void:
+	var arm := _bone(prefix+"Arm")
+	var elbow := _bone(prefix+"ForeArm")
+	var hand := _bone(prefix+"Hand")
+	var wrist := _point(arm) + Vector3(.09,-.475,.078)
+	_bend(arm,elbow,hand,wrist,Vector3(.2,0,-1))
+	var relaxed := Basis(Quaternion(Vector3.RIGHT,Vector3.DOWN))
+	_turn(hand,relaxed)
+	for digit in ["Index","Middle","Ring","Pinky"]:
+		for j in 3:
+			var joint := _bone(prefix+"Hand"+digit+str(j+1))
+			_turn(joint,Basis(Vector3.BACK,deg_to_rad(-12*(j+1))) * relaxed)
+
+func _grasp(prefix: String, side: int, grip_side: int) -> void:
+	var arm := _bone(prefix+"Arm")
+	var elbow := _bone(prefix+"ForeArm")
+	var hand := _bone(prefix+"Hand")
+	var wrist := Vector3(grip_side*.12,1.188,.532)
+	_bend(arm,elbow,hand,wrist,Vector3(.34*side,-1,-1))
+	var palm := rest[_bone(prefix+"HandMiddle1")].origin - rest[hand].origin
+	var across := rest[_bone(prefix+"HandPinky1")].origin - rest[_bone(prefix+"HandIndex1")].origin
+	var grip := Basis.looking_at(Vector3(0,-.078,.109), Vector3.RIGHT*side) * Basis.looking_at(palm,across).inverse()
+	_turn(hand,grip)
+	for digit in ["Index","Middle","Ring","Pinky"]:
+		for j in 3:
+			var joint := _bone(prefix+"Hand"+digit+str(j+1))
+			_turn(joint,Basis(Vector3.RIGHT,deg_to_rad([31,79,123][j]))*grip)
+
+func _bone(key: String) -> int:
+	return rig.find_bone("mixamorig_" + key)
+
+func _point(index: int) -> Vector3:
+	return rider.position + rig.get_bone_global_pose(index).origin * HEIGHT
+
+func _turn(index: int, rotation: Basis) -> void:
+	var parent := rig.get_bone_global_pose(rig.get_bone_parent(index)).basis
+	var local := parent.inverse() * rotation * rest[index].basis
+	rig.set_bone_pose_rotation(index, local.orthonormalized().get_rotation_quaternion())
+
+func _bend(a: int, b: int, c: int, goal: Vector3, pole: Vector3) -> void:
+	var upper := rest[b].origin - rest[a].origin
+	var lower := rest[c].origin - rest[b].origin
+	var axis := (goal - _point(a)) / HEIGHT
+	var d := axis.length()
+	var along := (d*d + upper.length_squared() - lower.length_squared()) / (2*d)
+	var height := sqrt(maxf(0,upper.length_squared() - along*along))
+	var forward := axis.normalized()
+	var joint := forward*along + pole.slide(forward).normalized()*height
+	var base := rig.get_bone_global_pose(rig.get_bone_parent(a)).basis * rest[rig.get_bone_parent(a)].basis.inverse()
+	_turn(a,Basis(Quaternion((base*upper).normalized(),joint.normalized()))*base)
+	_turn(b,Basis(Quaternion((base*lower).normalized(),(axis-joint).normalized()))*base)
 
 func advance(travel: float) -> void:
 	if travel == 0.0:
@@ -37,20 +122,34 @@ func advance(travel: float) -> void:
 	angle = fposmod(angle+travel*TAU/METRES_PER_TURN,TAU)
 	_pose()
 
-func _pose() -> void:
+# Both commuters use the same skeleton, crank and seat. Solve one full
+# revolution once, then interpolate local rotations as road distance changes.
+func _bake_cycle() -> void:
+	for sample in CYCLE_SAMPLES + 1:
+		var phase := TAU * sample / CYCLE_SAMPLES
+		var offset := Vector3(0,cos(phase),sin(phase)) * RADIUS
+		for leg in legs:
+			var axle := Vector3(leg.side*.12,.46,-.02)
+			var ankle := axle + offset*float(leg.side) + Vector3(0,.14,-.095)
+			_bend(leg.thigh,leg.shin,leg.shoe,ankle,Vector3(.08*leg.side,0,1))
+			_turn(leg.shoe,Basis.IDENTITY)
+			for index in [leg.thigh,leg.shin,leg.shoe]:
+				cycle.append(rig.get_bone_pose_rotation(index))
+
+func _pose(parked := false) -> void:
 	var crank_offset := Vector3(0,cos(angle),sin(angle))*RADIUS
+	var phase := angle * CYCLE_SAMPLES / TAU
+	var sample := mini(floori(phase),CYCLE_SAMPLES-1)
+	var blend := phase - sample
+	var slot := sample * 6
 	for leg in legs:
 		var axle := Vector3(leg.side*.12,.46,-.02)
-		var throw_offset := crank_offset*float(leg.side)
-		var foot := axle+throw_offset
-		_span(leg.crank,axle,foot,leg.crank_length)
-		leg.pedal.position = foot
-		leg.shoe.position = foot+Vector3(0,.0505,.016)
-		var ankle := foot+Vector3(0,.077,-.04)
-		var hip := Vector3(axle.x,1.13,-.13)
-		var axis := ankle-hip
-		var forward := Vector3(0,axis.z,-axis.y).normalized()
-		# Equal-length leg segments meet at the forward of the two possible knees.
-		var knee := (hip+ankle)*.5 + forward*sqrt(maxf(0,.40*.40-axis.length_squared()*.25))
-		_span(leg.thigh,hip,knee,leg.thigh_length)
-		_span(leg.shin,knee,ankle,leg.shin_length)
+		var offset := crank_offset*float(leg.side)
+		leg.crank.position = axle + offset*.5
+		leg.crank.rotation.x = angle + (PI if leg.side < 0 else 0.)
+		leg.pedal.position = axle + offset
+		if parked:
+			continue
+		for index in [leg.thigh,leg.shin,leg.shoe]:
+			rig.set_bone_pose_rotation(index,cycle[slot].slerp(cycle[slot+6],blend))
+			slot += 1

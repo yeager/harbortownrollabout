@@ -64,10 +64,11 @@ func verify() -> void:
 	for item in game.traffic_data + game.tram.road_cars:
 		var person: Node3D = item.model.get_node_or_null("TrafficOccupants/Driver")
 		if item.pedals != null:
-			person = item.model.find_child("Cyclist head*", true, false)
+			person = item.pedals.rider
 		elif item.has("rider"):
 			person = item.rider
 		check_person(person, "Automatic traffic: " + item.model.scene_file_path)
+	check_person(game.courier.find_child("Commuter",true,false), "Café courier")
 	for boat_police in [false, true]:
 		game._select_police_boat(boat_police)
 		game.boating = true

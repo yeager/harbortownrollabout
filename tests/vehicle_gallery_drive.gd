@@ -320,7 +320,7 @@ func check_driving(game) -> void:
 		var model: Node3D = item.model
 		var driver := model.get_node_or_null("TrafficOccupants/Driver") as Node3D
 		if item.pedals != null:
-			driver = model.find_child("Cyclist head*", true, false) as Node3D
+			driver = item.pedals.rider
 		elif item.has("rider"):
 			driver = item.rider
 		if driver == null or not driver.visible:

@@ -537,6 +537,10 @@ high-beam lenses and independent engine playback are now verified. Exact interio
 references, complete instruments, full steering-clearance/gate-route review and
 further exterior refinement remain open.
 
+## Traffic cyclists and café courier
+
+[Six daylight views and axis estimates](model-reviews/commuter-rider-20261227.md) put the current shared rider at a provisional **65/100**. Recheck shoulder deformation, clothing and helmet response in low light. Differentiate the two commuters and add natural upper-body motion before reassessment.
+
 ## Granne i manuell rullstol
 
 [Quickie Nitrum hos Millercare](https://www.millercare.co.uk/products/quickie-nitrum-rigid-active-wheelchair) gav bildstöd för den låga ryggen, den öppna ramen, drivringarna och de små länkhjulen. Spelets turkosa stol har egna proportioner med 62 cm bakhjul, separat fotplatta och 20 ekrar per bakhjul. Mannen använder spelets ansikte, jacka och skor. Armbågarna böjs mot handen som följer drivringen under påskjutet och lyfts under återföringen. De två sidorna följer var sitt hjul när stolen vänder.

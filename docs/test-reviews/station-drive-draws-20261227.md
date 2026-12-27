@@ -58,3 +58,7 @@ On AMD Linux with Godot NG 26443087b, use Compatibility, Xvfb 960 × 600, ten ll
 The blocker reduced mean draws by 4.9%, but both pairs took longer. These samples include six simulation steps each and do not establish normal gameplay FPS. Keep the rendering experiment opt-in pending hardware evidence. The taxi sorting fix is independent and enabled by default.
 
 After making the flag opt-in, a final two-process smoke check confirmed 37 and 38 blockers, matching positions and ten identical screenshot pairs. That pair favored the blocker (217.59 to 205.48 ms median), reinforcing the timing variability. The default and police-only building checks, solid core guard, imported glazing and five-fare taxi dispatch tests passed.
+
+## Bicycle parking sign
+
+On 6de6547d a temporary SurfaceTool probe combined 40 white tubes on the police cycle parking sign. At the 360-step driving view the original and grouped images matched in daylight and at night. All six closer comparisons changed between 1 and 67 pixels, with a peak channel difference of 137. The two nearest restored images also differed from baseline. The four other close views restored exactly and still showed changes when grouped. Reject the merge. No timing claim.
