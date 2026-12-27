@@ -42,3 +42,16 @@ The baseline review's sign overlap has a narrow correction in [`main.gd`](../../
 The sheet pairs an isolated exact-main `7069c677` baseline with the integrated `36e71994` city at 1280 × 800, pinned Godot NG `26443087b`, AMD OpenGL Compatibility. The core lettering clears the cup arm in the sampled near/far day/night views, while the repeat's lettering is centered and readable. Both `tests/world_name_signs.gd` and `tests/delivery_receipt_layout.gd` pass on the integrated current main in separate fresh XDG homes; the former verifies fitted signs in all seven locales, and the latter verifies all 21 receipt layouts, seven languages and bakery entry geometry. The scratch candidate also passed those gates before integration.
 
 A paused, fixed-camera same-process core sign A/B/A/B toggle submitted **2,860 draws and 1,081,487 primitives in every stage**. Baseline stages were pixel-identical to each other, as were candidate stages; the 1,827 changed pixels lay only in the sign region (x 380–658, y 323–359). This supports zero added draws at that sampled pose, not a frame-time or Windows FPS improvement. The conservative **40/100 whole-building rating remains unchanged**: material response, rear/side treatment and repeat access still need work toward the 99 target.
+
+## Eight entrance approaches
+
+The earlier core review overstated pavement continuity. Closer inspection showed a 77 cm strip of lawn between the main sidewalk and the scraper surround. It now has a flush paved connection. The seven western doors started 30 cm above the building origin, with no attached threshold. Their new 2 m wide paved paths meet the adjacent sidewalk and door at local height 0.065 m. The stone bases now reach through the lawn while retaining the original top course. The [smooth grey paving reference](https://molnsatra.se/produkt/632-markplatta_villa_slat_fasad_gra_50) informed the surface choice. The paths share the game's sidewalk material.
+
+Both orientations use the same local plaque attachment between door and display window. The back of each plate meets the projecting cladding within 1 mm. On the western copies, the walking boundary follows the handle under the awning. Vehicle obstacle bounds retain the existing canopy clearance.
+
+[The access scenario](../../tests/bakery_access.gd) checks 51 steps along three lines per western entrance, the blocked handle and display side of the facade, the foundations, all eight plaques and 12 positions across the core connection. Pinned Godot NG 26443087b on Linux with fresh profiles. The captures use software OpenGL, a 45 m camera far plane and two lighting states. The first and third rows start with the main bakery. The western sites follow in the same order in both sets. No broad performance claim follows.
+
+![Eight bakery approaches at noon and midnight](../verification/bakery-access-20261227.jpg)
+
+The western entrances remain visually repetitive. Upper-floor and display glazing look flat after dark. These entrance checks do not establish whole-building quality or interior access.
+The bakery access, delivery receipt layout, street address and vehicle contact release scenarios passed. The address test retained 76 unique property addresses.

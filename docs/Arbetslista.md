@@ -2,7 +2,8 @@
 
 - [x] Fit a [Tripo resident to the commuter bicycle](model-reviews/commuter-rider-20261227.md), with a standing pose for the café courier. Replace the round rider and tubular saddle.
 - [ ] Review the remaining rider shoulder fold, torso motion and repeated clothing in day, night and rain. Aim for 100/100 across all six axes.
-- [ ] Check the western bakery entrances in both orientations. The threshold opens onto grass in the latest front view. Verify a paved approach and walkable clearance under the awning.
+- [x] [Connect all eight bakery entrances](model-reviews/bakery-whole-building-20261227.md#eight-entrance-approaches) to the sidewalks, seat the address plates against the cladding and verify both orientations.
+- [ ] Review bakery glazing after dark and differentiate the seven western storefronts.
 - [x] [Combine head tilt and walking offset](test-reviews/pedestrian-update-attribution-20261227.md#combined-head-transforms). Two driving runs saved 6.5–8 µs per median pedestrian update. Five images matched.
 - [x] [Reuse pin margins while dragging](test-reviews/menu-city-20261227.md#reusing-pin-margins-while-dragging). Both runs matched 2,160 layouts with 16–22% less CPU time across zoom levels.
 - [x] Stabilize [estate taxi glass sorting](test-reviews/station-drive-draws-20261227.md#police-station-and-estate-taxi) and test the police station occluder. Keep the blocker opt-in because software timing varied.

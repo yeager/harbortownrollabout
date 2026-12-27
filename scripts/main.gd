@@ -7403,7 +7403,9 @@ func _build_west_district() -> Array[Transform3D]:
 				var bounds: AABB = home.global_transform * _model_bounds(home,home)
 				var walking_wall := bounds.expand(Vector3(center.x,-1,center.z))
 				building_bounds.append(walking_wall)
-				if center == Vector3(-400, 0, -24):
+				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
+					_build_west_bakery_approach(home, walking_wall)
+				elif center == Vector3(-400, 0, -24):
 					# The imported canopy projects ahead of the actual doorway.
 					walking_obstacle_outlines[walking_wall] = PackedVector2Array([
 						Vector2(walking_wall.position.x, walking_wall.position.z),
@@ -7416,7 +7418,10 @@ func _build_west_district() -> Array[Transform3D]:
 						Vector2(walking_wall.position.x, walking_wall.end.z),
 					])
 				var front := bounds.end.z + .05 if z < 0 else bounds.position.z - .05
-				address_signs.register(Vector3(center.x+2.0,1.85,front), Vector2(center.x,0), true)
+				var plaque := Vector3(center.x+2.0,1.85,front)
+				if home.scene_file_path == BUILDING_SCENES["Bageriet"]:
+					plaque = _bakery_plaque(home)
+				address_signs.register(plaque, Vector2(center.x,0), true)
 				var tree_offset := Vector3(11,0,1 if x == -240 and offset == 62 and z == 17 else 5)
 				_make_tree(center + tree_offset, 1.0)
 	_build_wash_hall()
@@ -14388,6 +14393,44 @@ func _finish_library_granite(model: Node3D) -> void:
 		for part: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
 			part.set_surface_override_material(0, granite)
 
+func _bakery_plaque(home: Node3D) -> Vector3:
+	# Leave the 42 mm plate against the cladding between the door and window.
+	return home.to_global(Vector3(-1.67,1.85,5.6905))
+
+func _lower_bakery_door(model: Node3D, pavement_height: float) -> void:
+	var door := model.find_child("Bakery glazed door", true, false) as MeshInstance3D
+	var glass := model.find_child("Door glass", true, false) as MeshInstance3D
+	var drop := .30 - pavement_height
+	door.position.y -= drop
+	glass.position.y -= drop
+
+func _build_west_bakery_approach(home: Node3D, wall: AABB) -> void:
+	# Both rows face the avenue. Keep the path outside the building bounds.
+	_lower_bakery_door(home, .065)
+	# The western lawn sits 20 cm below the building origin. Keep the top course fixed.
+	var stone := home.find_child("Stone foundation",true,false) as MeshInstance3D
+	stone.scale.y *= .94 / .68
+	stone.position.y -= .13
+	var center := home.position
+	var side := signf(center.z)
+	var street := side * 7.6
+	var threshold := center.z - side * 5.80
+	var path := _make_driving_surface("Bakery pavement", Vector3(2,.32,absf(threshold-street)),
+		Vector3(center.x,-.095,(street+threshold)*.5),Color.WHITE,true)
+	path.material_override = sidewalk_finish
+	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Allow walking under the canopy up to the brass handle, retaining
+	# vehicle clearance and the original wall around the display windows.
+	var front := wall.position.z if side > 0 else wall.end.z
+	var back := wall.end.z if side > 0 else wall.position.z
+	var handle := center.z - side * 6.10
+	walking_obstacle_outlines[wall] = PackedVector2Array([
+		Vector2(wall.position.x,back), Vector2(wall.end.x,back),
+		Vector2(wall.end.x,front), Vector2(center.x+1.25,front),
+		Vector2(center.x+1.25,handle), Vector2(center.x-1.25,handle),
+		Vector2(center.x-1.25,front), Vector2(wall.position.x,front),
+	])
+
 func _finish_bakery_awning(model: Node3D) -> void:
 	var burgundy := _material(Color("#90434b"), .94, false, "weave")
 	var cream := _material(Color("#f4e3bf"), .94, false, "weave")
@@ -14415,9 +14458,11 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 	_localize_building_sign(model)
 	var front := center.z - signf(center.z) * (size.z * .5 + .08)
 	if sign_text != "Brandstationen":
-		var address_offset := 2.0 if sign_text == "Bageriet" else size.x*.33
+		var address_offset := size.x*.33
 		var plaque_position := Vector3(center.x-address_offset,1.85,front)
-		if sign_text == "Biblioteket":
+		if sign_text == "Bageriet":
+			plaque_position = _bakery_plaque(model)
+		elif sign_text == "Biblioteket":
 			# Mount the plaque against the brick below the projecting granite sill.
 			plaque_position = model.to_global(Vector3(address_offset,1.47,6.372))
 		address_signs.register(plaque_position, Vector2(center.x,0), true)
@@ -14458,11 +14503,7 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		_build_clinic_entrance_mat(model)
 	elif sign_text == "Bageriet":
 		_finish_bakery_awning(model)
-		var door := model.find_child("Bakery glazed door", true, false) as MeshInstance3D
-		var glass := model.find_child("Door glass", true, false) as MeshInstance3D
-		var door_drop := .255
-		door.position.y -= door_drop
-		glass.position.y -= door_drop
+		_lower_bakery_door(model, .045)
 		_make_box("Bakery entrance threshold", Vector3(1.66, .045, .46), Vector3(0, .024, 6.02), Color("#777a72"), false, model)
 		var sill_finish := _material(Color("#b3b9b8"), .46)
 		sill_finish.metallic = .68
@@ -14475,6 +14516,11 @@ func _build_building(center: Vector3, size: Vector3, _color: Color, sign_text: S
 		for side in [-1.0, 1.0]:
 			_make_box("Bakery entrance jamb", Vector3(.095,2.49,.13), Vector3(side*.80,1.29,5.99), casing, false, model)
 		_make_box("Bakery entrance lintel", Vector3(1.70,.105,.13), Vector3(0,2.57,5.99), casing, false, model)
+		# Bridge the lawn between the scraper surround and the main sidewalk.
+		var apron := _make_driving_surface("Bakery grate approach",Vector3(1.70,.20,.77),
+			model.to_global(Vector3(0,-.12,7.365)),Color.WHITE,true)
+		apron.material_override = sidewalk_finish
+		apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_build_bakery_scraper_grate(model)
 		_build_bakery_window_flashings(model)
 		_build_bakery_entry_light(model)
