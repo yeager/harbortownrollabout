@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Share vehicle ordering between traffic and junction checks](test-reviews/traffic-lane-scan-20261227.md#shared-junction-vehicle-order). Verify queues, reversing and recovery loads.
 - [x] [Skip distant puddle ellipses during wheel sweeps](test-reviews/puddle-sweep-20261227.md). Compare wet route audio events and trailer contacts.
 - [x] [Give the articulated dumper a dedicated diesel loop](test-reviews/firing-order-20261227.md#articulated-dumper-loop) and restore PCM looping on the golf cart.
 - [x] [Evaluate three offline engine previews](test-reviews/firing-order-20261227.md) without changing game audio.

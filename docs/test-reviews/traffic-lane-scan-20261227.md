@@ -84,3 +84,18 @@ On AMD Linux with Godot NG 26443087b, seed 74 and freeze processing after starti
 All cached radii equaled the previous calculation. Across 720 half-degree yaw steps the updated function preserved the hidden set immediately after the baseline. Enable rendering and compare four headings 90 degrees apart after three frames each. All four 960 × 760 RGB pairs matched exactly on Xvfb with llvmpipe Compatibility.
 
 Fresh headless bucket_mirror_traffic and scooter_traffic_route scenarios passed.
+
+## Shared junction vehicle order
+
+At 843ee9dc the traffic pass collected visible vehicles twice and built a dictionary mapping each city actor to a junction obstacle slot. Use the existing visible road list for both purposes. Recovery loads remain first. City and avenue bounds then follow the road list in order, followed by parked and special obstacles. Restore each driver's temporarily removed bounds before testing blockers. Update its slot after moving or backing up so later drivers see the latest footprint.
+
+On AMD Linux with pinned Godot NG 26443087b and CPUs 0–7 and 16–23, run the headless update_phase_profile drive with 1,200 samples after ten warmup steps. Use a temporary subclass containing the original traffic and junction functions. Alternate baseline A and production B each measured group of four. Discard a preliminary run that replaced the script on an existing instance and leaked resources. Instantiate the subclass directly for both measured runs.
+
+| Order | Traffic median µs A / B | p95 µs A / B | Total ms A / B |
+| --- | ---: | ---: | ---: |
+| BAAB | 1225 / 1214 | 1589 / 1542 | 766.696 / 756.335 |
+| ABBA | 1225 / 1213 | 1492 / 1474 | 752.702 / 751.341 |
+
+Both drives covered 128.81 m with matching traffic, pedestrian and rail traces. Median traffic CPU time fell about 1%. Total savings varied from 0.18% to 1.35%. These timings do not establish an FPS gain.
+
+For the independent graphical comparison use fresh profiles with the same warm Mesa cache, Xvfb, Compatibility and eight llvmpipe workers at 960 × 760. Seed 74, traffic colour offset zero, daylight, throttle held and UI hidden. Step 900 times at 60 Hz. Hash player pose and speed plus all city and avenue poses, speeds, route distances or offsets, yield offsets and reversing timers. The traces matched. All six RGB pairs captured every 150 steps matched exactly. The junction_queue, traffic_network_contacts and heavy_recovery scenarios passed.
