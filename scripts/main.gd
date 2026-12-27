@@ -21377,9 +21377,11 @@ func _pedestrian_traffic_clearance(pose: Transform3D, reach: float, half_width: 
 	var along := absf(back.x) * EXTENT.x + absf(back.z) * EXTENT.y
 	for point in positions:
 		var offset := point - pose.origin
+		if absf(right.dot(offset)) >= side_limit:
+			continue
 		var ahead := -back.dot(offset)
 		var gap := ahead - reach - along
-		if ahead > 0.0 and gap < clearance and absf(right.dot(offset)) < side_limit:
+		if ahead > 0.0 and gap < clearance:
 			clearance = gap
 	return clearance
 

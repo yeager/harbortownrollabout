@@ -33,6 +33,19 @@ func run() -> void:
 		first.append(a)
 		second.append(b)
 	print("Exact matches ", first.size(), " overlapping ", overlaps)
+	# Compare the packed pedestrian scan with individual footprint projections.
+	var points := PackedVector3Array([Vector3(1.5, 0, -2), Vector3(-1.5, 0, -3),
+		Vector3(1.4999, 0, -4), Vector3(0, 0, 0), Vector3(0, 0, 2)])
+	for pose in first:
+		for limit in [INF, -1.0, 1.0]:
+			var nearest: float = limit
+			for point in points:
+				nearest = minf(nearest, game._forward_traffic_gap(pose, 2.0, 1.05, point, Vector2(.45, .45)))
+			if nearest != game._pedestrian_traffic_clearance(pose, 2.0, 1.05, points, limit):
+				printerr("Pedestrian clearance mismatch at ", pose)
+				game._finish_quit(false, 1)
+				return
+	print("Pedestrian clearance matches ", first.size() * 3, " scans")
 	for optimized in [false,true,true,false,true,false,false,true]:
 		var start := Time.get_ticks_usec()
 		var total := 0.0

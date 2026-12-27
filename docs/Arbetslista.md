@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Check [pedestrian lane width before forward clearance](test-reviews/parked-lane-clearance-20261227.md#whole-traffic-phase-and-pedestrian-projections). All 9,760 paired live queries agreed. Whole traffic phase timings remain inconclusive.
 - [x] Reuse [parked obstacle candidates for moving traffic](test-reviews/parked-lane-clearance-20261227.md). Saved 31.2 µs per 16-actor calculation with identical 300-step drive traces.
 - [x] Skip [unseen west bank reflections](test-reviews/city-optics-20261227.md#west-bank-reflection-visibility-2026-12-27). Five paired views matched. The affected inland view saved 3,934 draws with planar water enabled.
 - [x] Verify [straight-track placement for the live trams](test-reviews/tram-straight-20261227.md) on both routes. The isolated placement cost fell by 4.45% and 6.89%.
