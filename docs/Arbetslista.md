@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reject [dispenser tube and shadow merges](test-reviews/dispenser-shadows-20261227.md). Tube textures changed and the shadow-only variant lost throughput despite saving 728 draws in the held Station view.
 - [x] Keep bucket-truck reflections on partially visible glass. The previous centre test failed on the left main pane. Both main and wide panes passed edge and off-screen checks on both sides, with traffic and pedestrian retention, 15 Hz cadence, city screenshots and all three bucket jobs verified on Linux. A sliver of visible glass can now keep a feed active.
 - [x] Skip stationary Sickla Udde cart physics and unchanged grip poses. [Pose comparison](../tools/sickla_udde_sources.md) covered 12,960 simulation steps. Check parked steering, mouse look and resetting a moving cart in tests/sickla_cart.gd.
 - [x] Hide the covered menu while Sickla Udde is open. [Full-game checks](test-reviews/sickla-menu-overdraw.md) saved 81 draws at both sampled endpoints. Guarded AMD Linux rendering replay rose from 79.37 to 84.52 FPS (+6.49%) with identical endpoint images.
