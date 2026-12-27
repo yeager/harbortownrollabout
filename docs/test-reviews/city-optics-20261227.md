@@ -68,3 +68,27 @@ Both capture drives ended at x = 30.35796 m. All 108 recorded positions matched.
 Positions matched in all four runs. Exactly 21 frames in each pair submitted fewer draws and none submitted more. Mean time fell 27.9% and 14.3% in the adjacent pairs. Pooled throughput rose from 4.08 to 5.21 FPS, with substantial variability between controls. These measurements cover a short camera orbit with optional planar water enabled in software on Linux. No hardware GPU or Windows estimates follow.
 
 The extended city optics test passed both headless and in Xvfb at 640 × 400, retaining 3,075 and 4,439 visible point samples respectively.
+
+## Reflection camera building occlusion
+
+Rejected on d8b537af. The reflection camera sits below water level. Its view differs from the reversing camera where independent occlusion proved useful. Tested only the reflection viewport's use_occlusion_culling flag, leaving main viewport settings intact. Linux Xvfb, Godot NG 26443087b, 640 × 400 Compatibility, Mesa llvmpipe with ten workers on CPUs 0–7 and 16–23. Fresh XDG paths, fixed daytime simulation, seed 74 and planar water enabled.
+
+For each pose, force an optics update with delta 0.05 before each draw. Run off, on, off with four draws per block. Compare the enabled and restored PNGs for both the 320 × 200 reflection and final frame. All twelve pairs matched exactly.
+
+| Camera | Aim | Visible reflection draws off / on |
+| --- | --- | --- |
+| 61, 2.7, 66 | 88, 1, 87 | 2487 / 2487 |
+| 80, 3, 0 | 33, 0, 0 | 12111 / 11257 |
+| 57, 4, −35 | 99, 0, −15 | 4360 / 4360 |
+| 72, 2, 48 | 30, 0, 72 | 4866 / 4866 |
+| 52, 5, 92 | 96, 0, 86 | 3222 / 3222 |
+| 72, 2, −52 | 15, 0, −50 | 11540 / 10568 |
+
+Retimed the two affected views without readback using the capture run's Mesa cache. ABBA BAAB, A off, five settling frames and seven timed draws per block. These stress timings request a reflection every frame. Normal play caps requests at 20 Hz.
+
+| Camera Z | Median block ms per frame off / on | Total frame draws off / on |
+| --- | --- | --- |
+| 0 | 257.57 / 250.85 | 882655 / 865688 |
+| −52 | 190.13 / 196.66 | 719294 / 748970 |
+
+At −52 m the water was visible and full frames slowed despite fewer visible reflection draws. At 0 m the bridge deck filled the foreground and hid the water. Keep the existing viewport setting. Investigate skipping the entire pass where an opaque bridge deck covers all sight lines to water. A camera under a bridge must still reflect the waterfront.
