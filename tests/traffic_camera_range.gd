@@ -131,6 +131,7 @@ func check() -> void:
 	game.speed = 0.0
 	game._refresh_status()
 	assert(not game.reverse_monitor.visible and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+	await check_pickup_layout(game)
 	print("Traffic camera range passed")
 	game._finish_quit(false)
 
@@ -154,3 +155,41 @@ func check_rear_occlusion(game) -> void:
 		assert(game.reverse_feed.use_occlusion_culling)
 	quality.select("building_occlusion", saved)
 	game._apply_building_occlusion()
+
+func check_pickup_layout(game) -> void:
+	var monitor: Sprite3D = game.reverse_monitor
+	var actions: Array[Button] = [game.flash_button, game.horn_button, game.seat_button]
+	for window in [Vector2i(960, 600), Vector2i(1280, 720), Vector2i(800, 600), Vector2i(1600, 720)]:
+		root.size = window
+		for large in [false, true]:
+			game.large_text = large
+			game._apply_reading_size()
+			game._refresh_ui()
+			game._update_camera(0, true)
+			for i in 6:
+				await process_frame
+			var parked := actions.map(func(button: Button): return button.get_global_rect())
+			game.speed = -1.0
+			game._refresh_status()
+			assert(monitor.visible)
+			var screen := PackedVector2Array()
+			for corner in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
+				var point: Vector2 = corner * Vector2(game.reverse_feed.size) * monitor.pixel_size * .5
+				screen.append(game.camera.unproject_position(monitor.to_global(Vector3(point.x, point.y, 0))))
+			var previous := 0.0
+			for i in actions.size():
+				var rect := actions[i].get_global_rect()
+				assert(actions[i].visible and parked[i] == rect)
+				assert(rect.position.y >= previous and root.get_visible_rect().encloses(rect))
+				assert(rect.end.y <= root.get_visible_rect().size.y - game.driving_controls.PEDAL_OFFSET.y)
+				assert(not rect.intersects(game.driving_footer_margin.get_global_rect()))
+				var box := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y),
+					rect.end, Vector2(rect.position.x, rect.end.y)])
+				assert(Geometry2D.intersect_polygons(screen, box).is_empty())
+				previous = rect.end.y
+			game.speed = 0.0
+			game._refresh_status()
+	var cab_top: float = game.flash_button.offset_top
+	game._toggle_camera_view()
+	assert(not game.cockpit_view and game.flash_button.offset_top < cab_top)
+	print("Pickup monitor clear at four sizes with normal and large text")

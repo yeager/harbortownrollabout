@@ -948,6 +948,8 @@ var camera_turn := 0.0
 var dumper_reverse_view := 0.0
 var excavator_work_view := false
 var cockpit_view := false
+var pickup_dashboard_layout := false
+signal dashboard_layout_changed
 var camera_button: Button
 var camera: Camera3D
 var long_view_distance := false
@@ -34329,6 +34331,16 @@ func _build_ui() -> void:
 		for control: Control in utility_offsets:
 			control.offset_top = utility_offsets[control].x + shift
 			control.offset_bottom = utility_offsets[control].y + shift
+		if pickup_dashboard_layout:
+			# Reserve the right side of the windscreen for the in-cab monitor.
+			# Pack the three regular actions above the pedals even before reversing.
+			var bottom := view.y * .5 - driving_controls.PEDAL_OFFSET.y - 8.0
+			for action: Button in [seat_button, horn_button, flash_button]:
+				var height := maxf(48.0, action.get_combined_minimum_size().y)
+				action.offset_top = bottom - height
+				action.offset_bottom = bottom
+				bottom -= height + 8.0
+	dashboard_layout_changed.connect(align_below_header)
 	var ui_viewport := get_viewport()
 	ui_viewport.size_changed.connect(align_below_header)
 	top.tree_exiting.connect(func(): ui_viewport.size_changed.disconnect(align_below_header), CONNECT_ONE_SHOT)
@@ -40036,6 +40048,10 @@ func _refresh_ui() -> void:
 			subtitle_label.text = tr(active_workplace.name)
 	elif mode == "playing" and reward_seconds > 0:
 		reward_badge.show()
+	var pickup_dashboard := cockpit_view and vehicle_index == SYBERTRAK and not walker.visible
+	if pickup_dashboard_layout != pickup_dashboard:
+		pickup_dashboard_layout = pickup_dashboard
+		dashboard_layout_changed.emit()
 	pause_action_picture.visible = paused and mode == "playing" and not phone.pictured_jobs.is_empty()
 	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if pause_action_picture.visible else HORIZONTAL_ALIGNMENT_CENTER
 	if pause_action_picture.visible:

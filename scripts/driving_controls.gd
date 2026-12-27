@@ -1,5 +1,7 @@
 extends Control
 
+const PEDAL_OFFSET := Vector2(216, 132)
+
 var show_wheel := true:
 	set(value):
 		if value != show_wheel:
@@ -26,7 +28,7 @@ func set_controls(turn: float, accelerating: bool, braking: bool, reversing := f
 		queue_redraw()
 
 func over_brake_pedal(point: Vector2) -> bool:
-	var base := Vector2(size.x-216,size.y-132)
+	var base := size - PEDAL_OFFSET
 	return Rect2(base+Vector2(98,0),Vector2(98,106)).has_point(point)
 
 func _draw() -> void:
@@ -40,7 +42,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,10,ink,true,-1,true)
 		draw_line(Vector2(0,-42),Vector2(0,-34),Color("#42dcb1"),5,true)
 		draw_set_transform(Vector2.ZERO)
-	var base := Vector2(size.x-216,size.y-132)
+	var base := size - PEDAL_OFFSET
 	draw_style_box(_panel,Rect2(base,Vector2(196,106)))
 	_draw_pedal(base+Vector2(48,39),true,gas,tr("Gas"),tr("Left"))
 	_draw_pedal(base+Vector2(148,39),false,brake or reverse,tr("Reverse") if reverse_pedal or reverse else tr("Brake"),tr("Right"))

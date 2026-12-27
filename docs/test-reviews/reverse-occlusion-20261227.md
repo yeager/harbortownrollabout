@@ -25,3 +25,9 @@ The full 960 × 600 cockpit sweep used x = −507 m plus 0.10 m per sample, 130 
 Times span submission to post-draw, excluding scripted repositioning. The result is specific to reversing near the western clinic on Linux software rendering. Live driving, physical GPU and Windows performance remain unverified.
 
 The rendered traffic_camera_range test passed with graphics toggles, independent rear lens entry and exit, pause, quit dialog, looking away and resuming. Headless building_occlusion and graphics_quality passed.
+
+## Pickup cockpit controls
+
+The pickup cockpit now stacks the headlight flash, horn and exit buttons above the pedal panel. The layout stays in place through gear changes and resets on leaving the cockpit. The pedal panel and hit test share the same offset.
+
+On pinned Godot NG 26443087b the rendered traffic_camera_range test projected the four monitor corners into HUD coordinates at 960 × 600, 1280 × 720, 800 × 600 and 1600 × 720 with regular and large text. All three buttons cleared the monitor in the forward-facing cockpit, stayed above the pedals and avoided the keyboard footer. The header test passed 87 observations and the headless tablet controls test passed. The checks cover the default cockpit angle. Free look can move the 3D screen behind the fixed controls.
