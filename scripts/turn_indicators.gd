@@ -44,6 +44,19 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/adrio_matrex.glb"):
+		# Use the lower rim of each housing, below the white and red optics.
+		# The caravan pair must rotate with the hitch, independent of the cab.
+		for pattern: String in ["Headlamp housing*", "Rear LED housing*", "Rear lamp surround*"]:
+			var front := pattern == "Headlamp housing*"
+			for rim: MeshInstance3D in model.find_children(pattern, "MeshInstance3D", true, false):
+				var side := -1 if actor.to_local(rim.global_position).x < 0 else 1
+				var box := rim.get_aabb()
+				var at := box.get_center()
+				at.y = box.position.y + (.032 if front else .022)
+				at.z = box.end.z - .006 if front else box.position.z + (.008 if pattern == "Rear LED housing*" else .002)
+				_add_lamp(rim, at, Vector3(.158, .031, .024), side)
+		return
 	if model.scene_file_path.ends_with("/viarello_huntsman.glb"):
 		# The front rack extends beyond the headlamps. Fit both lights to its leading bar.
 		var front: MeshInstance3D

@@ -18,3 +18,11 @@
 The original signals used generic body bounds. The revised front pair sits on the leading cargo crossbar while the rear pair illuminates the two existing amber lenses. [Right signal in daylight](../verification/atv-lights.jpg) shows the front lamp above the headlight and the small rear flash below the rack.
 
 The pinned Linux gallery drive checked both directions, the inactive side, front mounting intersection and rear mesh identity. All 77 road vehicles and three special launches passed. Night visibility and moving rider clearance remain open.
+
+## Motorhome revision
+
+[Daylight close-ups](../verification/camper-lights.jpg) show the right indicators under the headlamps, tail lamps and articulated caravan lamps. Each pair follows its own housing. Nine points per lens intersect the imported rim triangles on both configurations, including the front corners that initially missed the bevel.
+
+The six living-area panes share an opaque material. A view-dependent gradient approximates sky tint over the insulated panels. The lower glazing still reads very dark and the rounded transition above the cab needs more definition against the motorhome photograph. ID 49 moves from 45 to 50 overall. ID 52 stays at 50 despite improved signal placement.
+
+The pinned Linux gallery drive passed all 77 road vehicles and three special launches. The campsite phone job passed alignment, stopping, reward and receipt checks with a maximum approach articulation of 18.76 degrees. Night readability and frame time remain unmeasured.

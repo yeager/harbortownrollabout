@@ -229,6 +229,7 @@ var road_finish: ShaderMaterial
 var apartment_lights: Array[StandardMaterial3D] = []
 var quay_stair_light: StandardMaterial3D
 var city_env: Environment
+var camper_glazing: ShaderMaterial
 var rally_coupe_glazing: ShaderMaterial
 var moored_windscreen: StandardMaterial3D
 var porsje_glazing: ShaderMaterial
@@ -28594,6 +28595,12 @@ func _build_road_model(index: int) -> Node3D:
 	if index == QUATTRO:
 		_fit_quattro_footwell_liner(model)
 	if index in [MATREX, AIRSTRIM]:
+		if not camper_glazing:
+			camper_glazing = ShaderMaterial.new()
+			camper_glazing.shader = preload("res://environment/camper_glazing.gdshader")
+		for pane: MeshInstance3D in model.find_children("Living area window*", "MeshInstance3D", true, false):
+			if not pane.name.contains("gasket"):
+				pane.material_override = camper_glazing
 		_fit_matrex_instruments(model)
 		_fit_matrex_pedals(model)
 		_tube_between(model, Vector3(.48, 1.386, 2.570), Vector3(.48, 1.322, 2.76),

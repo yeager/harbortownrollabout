@@ -4,6 +4,52 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("check_gallery")
 
+func check_camper_lamps(game) -> bool:
+	var signals = game.driven_turn_signals
+	var hitch := game.vehicle_model.get_node_or_null("Trailer articulation") as Node3D
+	var expected := 3 if hitch else 2
+	var windows := 0
+	for pane: MeshInstance3D in game.vehicle_model.find_children("Living area window*", "MeshInstance3D", true, false):
+		if not pane.name.contains("gasket"):
+			windows += 1
+			if pane.get_active_material(0) != game.camper_glazing:
+				return false
+	if windows != 6 or (hitch != null) != (game.vehicle_index == game.AIRSTRIM):
+		return false
+	for side in [-1, 1]:
+		signals.advance(side, 0, true)
+		var lamps: Array = signals.left if side < 0 else signals.right
+		if lamps.size() != expected:
+			return false
+		var mounts := {}
+		for lamp: MeshInstance3D in lamps:
+			var lens := lamp.get_parent() as MeshInstance3D
+			var rim := lens.get_parent() as MeshInstance3D
+			if not lamp.visible or game.ambulance.to_local(lamp.global_position).x * side <= 0:
+				return false
+			if hitch and str(rim.name).begins_with("Rear lamp surround") != hitch.is_ancestor_of(lens):
+				return false
+			mounts[str(rim.name).get_slice("_", 0)] = true
+			var faces: PackedVector3Array = lens.transform.affine_inverse() * rim.mesh.get_faces()
+			var half: Vector3 = lens.mesh.size * .5
+			var depth := Vector3.BACK * half.z
+			for dx in [-.95, 0, .95]:
+				for dy in [-.95, 0, .95]:
+					var point := Vector3(dx * half.x, dy * half.y, 0)
+					var hit := false
+					for i in range(0, faces.size(), 3):
+						if Geometry3D.segment_intersects_triangle(point-depth, point+depth, faces[i], faces[i+1], faces[i+2]) != null:
+							hit = true
+							break
+					if not hit:
+						printerr("Unsupported camper indicator ", rim.name, point)
+						return false
+		if not mounts.has_all(["Headlamp housing", "Rear LED housing"]) or (hitch and not mounts.has("Rear lamp surround")):
+			return false
+	signals.advance(0, 0, false)
+	return true
+
+
 func check_left_indicator_cycle(game) -> bool:
 	var signals = game.driven_turn_signals
 	var prior_steady: bool = game.steady_player_lights
@@ -595,6 +641,10 @@ func check_driving(game) -> void:
 				var lens := active[1].get_parent() as MeshInstance3D
 				assert(str(lens.name).begins_with("Rear indicator amber lens") and lens.mesh == active[1].mesh)
 			signals.advance(0.0, 0.0, false)
+		if index in [game.MATREX, game.AIRSTRIM] and not check_camper_lamps(game):
+			printerr("Check camper glazing and independent cab and caravan lamps")
+			quit(1)
+			return
 		if index == game.PORSCHE and not check_coupe_lights(game):
 			printerr("Track coupe turn signals must meet both fascias on the selected side")
 			quit(1)

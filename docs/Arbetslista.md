@@ -18,7 +18,8 @@
 - [x] [Review eight more vehicles and detail the concrete pump](model-reviews/north-fleet.md).
 - [ ] Inspect tipper and mixer cab lamps, vintage car and supercar signal mounts, road marker plumbing and vacuum tank ends.
 - [x] [Review gallery slots 47–54 and fit quad signals to the rack and rear lenses](model-reviews/east-fleet.md).
-- [ ] Refine motorhome glazing and cab transition and check indicators with and without the caravan.
+- [x] [Fit motorhome and caravan signals and shade the six living-area panes](model-reviews/east-fleet.md#motorhome-revision).
+- [ ] Refine the motorhome cab transition, headlamp shape and night glazing.
 - [ ] Review the remaining 16 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
