@@ -26,3 +26,20 @@ The isolated 15-column implementation checks imported geometry, LODs and materia
 At steps 0, 180 and 360 of a 361-frame drive, pause and compare source, instances and source again in three views at 960 × 600. All 90 instance transforms and materials matched the source parts. Restored source captures matched exactly. Draw reductions were 178 in the cab, 150 behind the vehicle and 177/176/176 in the close oblique view. Cab and rear RGB matched. The oblique view changed 22/22/15 pixels by more than ten in at least one channel.
 
 A private hardware-accelerated Weston GL kiosk with Xwayland retained focus after direct desktop runs lost it. Use the same compositor type throughout a series. The four-core diagnostic used CPUs 4–7 and 20–23, fresh profiles with identical shader caches, seed 74, fixed traffic paint and 120 warm-up frames. Actual drives took under nine seconds with a ten-second PID guard, following a 30-second preflight. No complete series passed. One final baseline exceeded the 0.25 unrelated-core limit at 0.27. Retain the timing requirement before integration.
+
+## Guarded cab drive on 971474e9
+
+A fresh low-load interval allowed a full ABBA on CPUs 6–7 and 22–23. Use pinned NG 26443087b, AMD Linux OpenGL Compatibility, private Weston GL/Xwayland at 960 × 600, VSync off, fixed 60 Hz simulation, seed 74 and traffic colour offset zero. Enter the combine from the ladder, select cab view, set day phase to 0.5 and warm up 120 frames. After a 30 s preflight, require an 8 s PID settling check per process and a 10 s PID guard spanning all 361 measured post-draw intervals per drive. Hold throttle with the game process stepped once per frame. Use a fresh profile and identical shader cache seed each time.
+
+All four runs held focus for 361 frames, harvested 12 cells and matched traffic hash 645548869 and combine position hash 180897394. B changes only the 90 tines to 15 columns.
+
+| Order | FPS | Mean ms | Median ms | p99 ms | End draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A1 | 79.456 | 12.586 | 12.904 | 17.882 | 347 |
+| B2 | 79.322 | 12.607 | 12.432 | 17.288 | 290 |
+| B3 | 82.497 | 12.122 | 12.070 | 19.318 | 290 |
+| A4 | 80.132 | 12.479 | 12.207 | 18.587 | 347 |
+
+Across 722 frames per variant, throughput moved from 79.79 to 80.88 FPS (+1.36%). The paired mean frame times changed by +0.021 and −0.358 ms. At the endpoint 173 and 258 pixels differed by more than 10 channel levels across paired versions. The two A captures differed by 295 pixels and the two B captures by 123. These moving images do not establish pixel equivalence. See the paused checks above.
+
+Exclude the entire reverse BAAB attempt. Its second drive reached 1.01 unrelated cores at guard second eight, above the 0.25 limit. The mixed paired results warrant a full independent reverse series before integration. No Windows result.
