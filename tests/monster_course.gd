@@ -218,6 +218,11 @@ func verify() -> void:
 	if not rival_engine.playing:
 		fail("The rival engine did not resume")
 		return
+	for tire: Node3D in game.player_wheels:
+		var bottom := tire.global_position.y - float(tire.get_meta("radius"))
+		if absf(bottom - game._surface_height(tire.global_position.x, tire.global_position.z)) > .002:
+			fail("A tire is off the starting grid during countdown")
+			return
 	var waiting_pose: Transform3D = game.ambulance.global_transform
 	var waiting_wheels: Array[Basis] = []
 	for wheel: Node3D in game.player_wheels:

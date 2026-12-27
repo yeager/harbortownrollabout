@@ -811,7 +811,10 @@ func start() -> void:
 	next_gate = 0
 	rival_distance = 0.0
 	city.ambulance.position = STAGING
+	city.ambulance.position.y = city._surface_height(STAGING.x, STAGING.z)
 	city.ambulance.rotation.y = -PI*.5
+	city._fit_monster_suspension(city.vehicle_model, city.player_wheels, 0.0)
+	city.road_driver_mount.basis = city.vehicle_model.basis * Basis(Vector3.UP, PI)
 	city.speed = 0.0
 	_pose_rival(0)
 	_show_gate()
