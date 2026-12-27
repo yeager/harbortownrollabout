@@ -24970,11 +24970,9 @@ func _animate_steps(person: Node3D, distance: float, delta: float, pushing := fa
 	gait.advance(distance / person.scale.y if tuck <= 0 else 0.0, delta, pushing or carried_box != null, tuck, 0.0, apply_pose, pushing or carried_box != null, foot_motion)
 	if pushing:
 		var right_grip: Vector3 = person.get_meta("aid_right_grip")
-		for i in 2:
-			var grip := Vector3(-right_grip.x if i == 0 else right_grip.x, right_grip.y, right_grip.z)
-			gait.reach_with_hand(i, person.to_global(grip))
-			if person.has_meta("aid_grip_pitch"):
-				gait.palms[i].global_basis = person.global_basis * Basis(Vector3.RIGHT,float(person.get_meta("aid_grip_pitch"))) * gait.palm_rest[i].basis
+		var pitch: float = person.get_meta(&"aid_grip_pitch", INF)
+		gait.reach_local(0, Vector3(-right_grip.x, right_grip.y, right_grip.z), pitch)
+		gait.reach_local(1, right_grip, pitch)
 	if person == walker:
 		if walk_jump_left <= 0.0 and left_stance != (gait.phase < 0.5) and not is_zero_approx(distance):
 			var shoe := gait.shoes[0 if gait.phase < .5 else 1]

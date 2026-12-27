@@ -164,6 +164,7 @@ func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
 		wheel_offsets.append(person.to_local(wheel.global_position))
 	var turn_samples := 0
 	var max_grip_error := 0.0
+	var handle_pitch := Basis(Vector3.RIGHT, float(person.get_meta(&"aid_grip_pitch")))
 	for tick in 100:
 		var heading := person.rotation.y
 		game._update_pedestrians(.05)
@@ -177,6 +178,10 @@ func check_rollator_turn(game: Node3D, aids: Array[Dictionary]) -> bool:
 			for i in 2:
 				var handle := grip * Vector3(-1 if i == 0 else 1, 1, 1)
 				max_grip_error = maxf(max_grip_error, gait.palms[i].global_position.distance_to(person.to_global(handle)))
+				var expected: Basis = person.global_basis * handle_pitch * gait.palm_rest[i].basis
+				if not gait.palms[i].global_basis.is_equal_approx(expected):
+					printerr("Rollator hand lost the handle angle during the turn")
+					return false
 		if turn_samples > 0 and person.position.x > 22.2:
 			break
 	if turn_samples < 10 or person.position.x <= 22.2 or max_grip_error > .02:

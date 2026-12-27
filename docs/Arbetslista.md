@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Fit stroller and rollator grips in local coordinates and verify palm angles through the pavement turn. [CPU and visual checks](model-reviews/character-anatomy-20261222.md#local-walking-aid-grips-2026-12-27).
+- [ ] Resolve the reproducible stage 0 traffic stall at the central junction in parcel_trip with vehicle 44 and seed 2. Verify continuous driving through all three receipts.
 - [x] Give Lotten an unstriped white hull, cabin and roof. Keep both passengers clear of the first-person view and retain vertical camera control at side windows. [Exterior and passenger checks](model-reviews/lotten-white-20261227.md).
 - [x] Retest fixed ferry rails with Marine white. Leave grouping disabled after worse reverse-order p99. [Measurements](model-reviews/lotten-white-20261227.md#fixed-rail-trial).
 - [x] Reject [opaque district composition](test-reviews/sickla-menu-overdraw.md#opaque-composition-trial-at-574c5de3). Both guarded Linux replay orders were slower with blending disabled.

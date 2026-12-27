@@ -425,8 +425,12 @@ func wave(time: float, raised: bool, delta: float) -> void:
 
 ## Fit a bent arm between the animated shoulder and a grip on the carried item.
 func reach_with_hand(index: int, world_grip: Vector3) -> void:
+	reach_local(index, actor.to_local(world_grip))
+
+# Stroller and rollator handles already share the shoulder's parent space.
+func reach_local(index: int, grip: Vector3, pitch := INF) -> void:
 	var shoulder: Node3D = arms[index]
-	var target := actor.to_local(world_grip) - shoulder.position
+	var target := grip - shoulder.position
 	var axis := target.normalized()
 	var upper := Vector3.DOWN * UPPER_ARM
 	var lower := palm_rest[index].origin - upper
@@ -438,7 +442,8 @@ func reach_with_hand(index: int, world_grip: Vector3) -> void:
 	var forearm := shoulder.basis.inverse() * (axis*span-elbow)
 	var turn := Quaternion(lower.normalized(), forearm.normalized())
 	elbows[index].set_bone_pose_rotation(1, turn)
-	palms[index].transform = Transform3D(Basis(turn)*palm_rest[index].basis, upper+turn*lower)
+	var hand := Basis(turn) if pitch == INF else shoulder.basis.inverse() * Basis(Vector3.RIGHT, pitch)
+	palms[index].transform = Transform3D(hand * palm_rest[index].basis, upper + turn * lower)
 
 func _align_cuff(index: int, knee_bend: float) -> void:
 	var ankle_rotation := Basis(Vector3.RIGHT, knee_bend) * shoes[index].basis
