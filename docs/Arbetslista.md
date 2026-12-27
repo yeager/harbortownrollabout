@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Reuse [level monster truck suspension samples](test-reviews/monster-course-plots-20261227.md#suspension-sample-reuse). Matched 1,440 poses and three views. Median isolated saving was 4.9 µs per fit.
 - [x] Move [hay and forestry plots clear of the racecourse](test-reviews/monster-course-plots-20261227.md). Verified 3,600 surface samples and resumed both 0.3.11 job saves.
 - [x] Linux 0.3.11 fixes the 12 cm monster truck staging offset. Verified all four tires within 2 mm at countdown, two jumps, twelve checkpoints and winner-only payout. Checked local x86_64 DEB, RPM and portable payloads with isolated profiles.
 - [x] Cache [walking rig rest transforms](test-reviews/local-avatars-20261227.md#walking-rig-cache) per profile. All 360 sampled poses matched.

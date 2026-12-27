@@ -16,3 +16,11 @@ On the same track geometry the pinned meshoptimizer model predicted 35,360 versu
 | Reordered | 512324 | 514487 | 441630 | 456315 |
 
 Sequence ABBA BAAB. This experiment used the intermediate plot layout. Nine pixels differed by at most two channel levels. The timings do not establish an improvement. Retained the original indices. Revisit only with evidence of a vertex bottleneck on hardware.
+
+## Suspension sample reuse
+
+On a level chassis the second pass can use the four individual wheel heights already sampled in the first pass. Any difference between the axle averages still requires pitching the chassis and sampling again. No values persist between updates.
+
+Compared 7e504b61 and the candidate on the same live player model under Linux Godot NG 26443087b. Sampled 720 equally spaced positions around the lap in both lanes at ±3.3 m. Running the fits consecutively without restoring wheel transforms produced a mismatch. Restoring identical wheel inputs before the second fit gave exact model and four-wheel global transforms at all 1,440 positions. Across twelve alternating-order pairs of full sweeps, the median cost per fit fell from 41.65 to 36.75 µs. The headless harness called the game's terrain and axle methods through an external script. This measures isolated processing time only.
+
+The grid, ramp and banked turn at distances 7, 34 and 88 produced byte-identical paired 960 × 600 software OpenGL images. The monster_course and cushion_party scenarios passed, including jump landings and replay.

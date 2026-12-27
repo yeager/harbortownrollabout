@@ -11826,12 +11826,14 @@ func _fit_monster_suspension(model: Node3D, wheels: Array[Node3D], clearance: fl
 	var front_height := 0.0
 	var rear_height := 0.0
 	var axle_span := 0.0
+	var heights: Array[float] = []
 	for wheel in wheels:
 		var rest: Vector3 = wheel.get_meta("monster_rest",wheel.position)
 		wheel.set_meta("monster_rest",rest)
 		wheel.position = rest
 		var point := wheel.global_position
 		var height := _surface_height(point.x,point.z)
+		heights.append(height)
 		var axle_z := model.to_local(point).z
 		if axle_z > 0.0:
 			front_height += height * .5
@@ -11839,11 +11841,15 @@ func _fit_monster_suspension(model: Node3D, wheels: Array[Node3D], clearance: fl
 		else:
 			rear_height += height * .5
 			axle_span -= axle_z * .5
-	model.rotate_object_local(Vector3.RIGHT,-atan2(front_height-rear_height,axle_span))
-	for wheel in wheels:
+	# Pitch changes the contact coordinates. Reuse samples only for a level chassis.
+	var pitched := front_height != rear_height
+	if pitched:
+		model.rotate_object_local(Vector3.RIGHT,-atan2(front_height-rear_height,axle_span))
+	for i in wheels.size():
+		var wheel := wheels[i]
 		var point := wheel.global_position
 		var radius: float = wheel.get_meta("radius")
-		var ground := _surface_height(point.x,point.z)
+		var ground := _surface_height(point.x, point.z) if pitched else heights[i]
 		wheel.global_position.y += clampf(ground + radius + clearance - point.y,-.75,.75)
 	_pose_monster_axles(model,wheels)
 
