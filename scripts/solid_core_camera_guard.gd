@@ -9,7 +9,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func refresh() -> void:
-	var viewport := get_viewport()
+	refresh_viewport(get_viewport())
+
+func refresh_viewport(viewport: Viewport) -> void:
 	var camera := viewport.get_camera_3d()
 	var inside := false
 	if requested_enabled and camera != null:

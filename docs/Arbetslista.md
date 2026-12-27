@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Apply [building occlusion to the reversing camera](test-reviews/reverse-occlusion-20261227.md). Matched 216 rear images and ten cockpit captures.
+- [ ] Keep the right HUD clear of the pickup reversing monitor at 960 × 600.
 - [x] Check [both tram platform lanes together](test-reviews/platform-crossing-pairs-20261227.md). Verified all 256 lane combinations and four matching queue captures.
 - [x] Reuse [traffic transforms and reject out-of-lane vehicles](test-reviews/traffic-lane-scan-20261227.md). Traffic update medians fell 5.2–5.7% with matching trajectories and four identical fixed-palette captures.
 - [x] Narrow [road height cells](test-reviews/road-height-grid-20261227.md) to 8 m. The sampled lookup replay took 11.4% less CPU wall time with identical heights.

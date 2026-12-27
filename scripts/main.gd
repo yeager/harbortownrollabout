@@ -14157,6 +14157,8 @@ func _apply_building_occlusion() -> void:
 	if is_instance_valid(solid_core_camera_guard):
 		solid_core_camera_guard.requested_enabled = building_occlusion_requested
 		solid_core_camera_guard.refresh()
+	if is_instance_valid(reverse_feed):
+		_sync_reverse_occlusion()
 
 func _add_stockholm_occluders() -> int:
 	# Candidate coverage: only the verified closed box, never the gable AABB.
@@ -30910,6 +30912,13 @@ func _sync_reverse_rendering(active: bool) -> void:
 	if reverse_feed.render_target_update_mode != desired:
 		reverse_feed.render_target_update_mode = desired
 
+func _sync_reverse_occlusion() -> void:
+	# A reversing lens can be inside a wall while the cab camera is outside.
+	if is_instance_valid(solid_core_camera_guard):
+		solid_core_camera_guard.refresh_viewport(reverse_feed)
+	else:
+		reverse_feed.use_occlusion_culling = building_occlusion_requested
+
 func _create_reverse_feed() -> void:
 	reverse_feed = SubViewport.new()
 	preload("res://scripts/graphics_hdr.gd").prepare_subviewport(reverse_feed, get_window().hdr_output_requested)
@@ -40537,6 +40546,7 @@ func _refresh_status() -> void:
 					origin = ambulance.to_local(lens_center) + Vector3.BACK * .018
 				reverse_camera.global_position = vehicle_pose * origin
 				reverse_camera.look_at(vehicle_pose * (origin + Vector3(0, -.52, 4.0)))
+				_sync_reverse_occlusion()
 	if police_screen_clock:
 		_update_police_suv_center_screen()
 	if dash_speed:

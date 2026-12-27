@@ -126,9 +126,31 @@ func check() -> void:
 		assert(game.reverse_feed.get_texture().get_image().get_data() != frozen.get_data())
 		game.reverse_feed.get_texture().get_image().save_png("user://reverse-live.png")
 		root.get_texture().get_image().save_png("user://reverse-back.png")
+		check_rear_occlusion(game)
 		print("Reverse camera draw calls ", game.reverse_feed.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 	game.speed = 0.0
 	game._refresh_status()
 	assert(not game.reverse_monitor.visible and game.reverse_feed.render_target_update_mode == SubViewport.UPDATE_DISABLED)
 	print("Traffic camera range passed")
 	game._finish_quit(false)
+
+func check_rear_occlusion(game) -> void:
+	var quality = game.graphics_quality
+	var saved: int = quality.values.get("building_occlusion", quality.DEFAULT)
+	var parked: Vector3 = game.ambulance.global_position
+	for choice in [1, 0, 1]:
+		quality.select("building_occlusion", choice)
+		game._apply_building_occlusion()
+		assert(game.reverse_feed.use_occlusion_culling == game.building_occlusion_requested)
+	var guard = game.solid_core_camera_guard
+	if is_instance_valid(guard) and not guard.cores.is_empty():
+		var core: Node3D = guard.cores[0]
+		game.ambulance.global_position += core.global_position - game.reverse_camera.global_position
+		game._refresh_status()
+		assert(not game.reverse_feed.use_occlusion_culling)
+		assert(root.use_occlusion_culling)
+		game.ambulance.global_position = parked
+		game._refresh_status()
+		assert(game.reverse_feed.use_occlusion_culling)
+	quality.select("building_occlusion", saved)
+	game._apply_building_occlusion()
