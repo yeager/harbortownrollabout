@@ -1,0 +1,69 @@
+extends SceneTree
+## Open the district from the menu, check both presets and return without starting a game.
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func capture(label: String) -> void:
+	for i in 6:
+		await process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var path := OS.get_environment("XDG_DATA_HOME")
+		if path.is_absolute_path():
+			root.get_texture().get_image().save_png(path.path_join(label + ".png"))
+
+func click_at(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = point
+		click.pressed = down
+		root.push_input(click, true)
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	while not is_instance_valid(game.start_button):
+		await process_frame
+	await capture("menu")
+	var original_mode = game.process_mode
+	var disabled := root.disable_3d
+	var button: Button
+	for control in game.menu_footer.get_children():
+		if control is Button and control.text == "Sickla Udde":
+			button = control
+	assert(button and button.is_visible_in_tree())
+	for cycle in 2:
+		if cycle == 0:
+			button.pressed.emit()
+		else:
+			click_at(button.get_global_rect().get_center())
+		await capture("district")
+		var layer = game.get_node("DistrictView")
+		var model = layer.get_child(0).get_child(0).get_child(0)
+		assert(model.get_world_3d() != game.get_world_3d())
+		assert(model.get_node("District").find_children("Block *", "MeshInstance3D", true, false).size() == 19)
+		assert(model.camera.position.y > 200)
+		var event := InputEventKey.new()
+		event.keycode = KEY_2
+		event.pressed = true
+		root.push_input(event)
+		await capture("entrance")
+		assert(model.camera.position.y < 5)
+		event = InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.pressed = true
+		if cycle == 0:
+			root.push_input(event)
+		else:
+			click_at(Vector2(root.get_visible_rect().size.x - 38, 38))
+		await capture("returned")
+		assert(not game.has_node("DistrictView"))
+		assert(game.mode == "menu" and game.process_mode == original_mode)
+		assert(root.disable_3d == disabled and button.has_focus())
+	print("Sickla Udde menu round trip passed twice.")
+	game._finish_quit(false)

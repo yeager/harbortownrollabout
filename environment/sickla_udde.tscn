@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://environment/sickla_udde.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://environment/sickla_udde.glb" id="2_district"]
+[ext_resource type="Shader" path="res://environment/daylight.gdshader" id="3_sky"]
+[ext_resource type="Texture2D" path="res://environment/portland_landing_pad.exr" id="4_hdr"]
+[ext_resource type="Texture2D" path="res://environment/cloud_density.png" id="5_noise"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("3_sky")
+shader_parameter/city_light = ExtResource("4_hdr")
+shader_parameter/cloud_density = ExtResource("5_noise")
+
+[sub_resource type="Sky" id="Daylight"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="CanalLight"]
+background_mode = 2
+sky = SubResource("Daylight")
+ambient_light_source = 2
+ambient_light_color = Color(0.79, 0.84, 0.87, 1)
+ambient_light_energy = 0.46
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.77, 0.85, 0.91, 1)
+fog_depth_begin = 180.0
+fog_depth_end = 940.0
+fog_depth_curve = 2.0
+fog_sky_affect = 0.0
+
+[sub_resource type="Shader" id="CanalShader"]
+code = "shader_type spatial;
+uniform sampler2D ripples : filter_linear_mipmap, repeat_enable;
+varying vec2 point;
+
+void vertex() {
+    point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+}
+
+void fragment() {
+    vec2 swell = point * vec2(.021, .049) + TIME * vec2(.009, -.012);
+    vec2 chop = point.yx * vec2(.089, .038) + TIME * vec2(.013, .008);
+    vec2 slope = vec2(texture(ripples, swell).r, texture(ripples, chop).r) - .5;
+    NORMAL = mat3(VIEW_MATRIX) * normalize(vec3(slope.x * .27, 1., slope.y * .38));
+    ALBEDO = vec3(.024, .155, .196) * (1. + .11 * slope.x);
+    ROUGHNESS = .42;
+    SPECULAR = .26;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="CanalMaterial"]
+shader = SubResource("CanalShader")
+shader_parameter/ripples = ExtResource("5_noise")
+
+[sub_resource type="PlaneMesh" id="WaterPlane"]
+material = SubResource("CanalMaterial")
+size = Vector2(2600, 2600)
+
+[node name="SicklaUdde" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="District" parent="." instance=ExtResource("2_district")]
+
+[node name="Daylight" type="WorldEnvironment" parent="."]
+environment = SubResource("CanalLight")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, 158, 0)
+light_color = Color(1, 0.94, 0.85, 1)
+light_energy = 0.92
+shadow_enabled = true
+shadow_reverse_cull_face = true
+directional_shadow_max_distance = 520.0
+
+[node name="Canal" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.2, 0)
+cast_shadow = 0
+mesh = SubResource("WaterPlane")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 58.0
+near = 0.14
+far = 1400.0

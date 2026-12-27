@@ -34472,6 +34472,39 @@ func _build_town_map() -> void:
 				previous.grab_focus()
 	)
 
+func _open_sickla_udde(button: Button) -> void:
+	if mode != "menu" or has_node("DistrictView"):
+		return
+	var district := load("res://environment/sickla_udde.tscn") as PackedScene
+	if not district:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "DistrictView"
+	layer.layer = 100
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var container := SubViewportContainer.new()
+	layer.add_child(container)
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.stretch = true
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.msaa_3d = Viewport.MSAA_2X
+	container.add_child(viewport)
+	var model := district.instantiate()
+	viewport.add_child(model)
+	var old_mode := process_mode
+	var old_disable := get_viewport().disable_3d
+	button.release_focus()
+	process_mode = Node.PROCESS_MODE_DISABLED
+	get_viewport().disable_3d = true
+	model.connect("close_requested", func() -> void:
+		layer.queue_free()
+		get_viewport().disable_3d = old_disable
+		process_mode = old_mode
+		button.grab_focus()
+	, CONNECT_ONE_SHOT)
+
 func _build_menu_footer() -> void:
 	overlay.add_child(menu_footer)
 	menu_footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -34484,6 +34517,9 @@ func _build_menu_footer() -> void:
 	version_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	menu_footer.add_spacer(false)
 	menu_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var district := _button("Sickla Udde", 125)
+	district.pressed.connect(_open_sickla_udde.bind(district))
+	menu_footer.add_child(district)
 	menu_footer.add_child(about)
 	var popup := preload("res://scripts/about_game.gd").new()
 	popup.theme = get_window().theme
