@@ -85,6 +85,27 @@ func verify() -> void:
 	game.set_physics_process(false)
 	game._on_vehicle_selected(game.PAVER)
 	game._start_game()
+	var signals = game.driven_turn_signals
+	for side in [-1, 1]:
+		signals.advance(side, 0, true)
+		var ends := {}
+		var lights: Array = signals.left if side < 0 else signals.right
+		for flash: MeshInstance3D in lights:
+			var lens := flash.get_parent() as MeshInstance3D
+			if not flash.is_visible_in_tree() or game.ambulance.to_local(flash.global_position).x * side <= 0:
+				fail("Paver must flash on the selected side")
+				return
+			if lens.name.begins_with("Hopper amber corner marker") and lens.mesh == flash.mesh:
+				ends.front = true
+			elif lens.get_parent().name == "Floating screed":
+				var panel := lens.get_parent() as MeshInstance3D
+				var bounds := panel.get_aabb()
+				if is_equal_approx(lens.position.z, bounds.position.z) and bounds.has_point(lens.position):
+					ends.rear = true
+		if lights.size() != 2 or ends.size() != 2:
+			fail("Expected one hopper marker and one screed signal per side")
+			return
+	signals.advance(0, 0, false)
 	var site = game.paving
 	game._change_seat()
 	if not game.walker.visible:

@@ -44,6 +44,18 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/asphalt_paver.glb"):
+		# Keep the hopper's amber glass and the separate red end gate reflectors.
+		for marker: MeshInstance3D in model.find_children("Hopper amber corner marker*", "MeshInstance3D", true, false):
+			var side := -1 if actor.to_local(marker.global_position).x < 0 else 1
+			use_existing_lens(marker, side, false, ON_COLOR)
+		var screed := model.find_child("Floating screed", true, false) as MeshInstance3D
+		var bounds_local := screed.get_aabb()
+		for sx in [-1, 1]:
+			var at := Vector3(sx * (bounds_local.size.x * .5 - .32), .035, bounds_local.position.z)
+			var side := -1 if actor.to_local(screed.to_global(at)).x < 0 else 1
+			_add_lamp(screed, at, Vector3(.162, .064, .022), side)
+		return
 	if model.scene_file_path.ends_with("/wheel_loader.glb"):
 		# The bucket travels independently of the articulated front guards.
 		var hinge := model.find_child("Articulation", true, false)

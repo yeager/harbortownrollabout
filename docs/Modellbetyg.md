@@ -46,6 +46,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Shopping trike | 75 | 65 | 70 | 50 | 75 | 65 | **50/100** | 50 | [Road ID 25](model-reviews/district-fleet.md) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
 | Rally coupe | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 27](model-reviews/district-fleet.md) |
+| Compact MPV | 75 | 70 | 75 | 55 | 70 | 70 | **55/100** | 45 | [Road ID 28](model-reviews/civic-fleet.md) |
+| Classic saloon | 70 | 65 | 75 | 55 | 65 | 70 | **55/100** | 45 | [Road ID 29](model-reviews/civic-fleet.md) |
+| Family estate | 75 | 65 | 65 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 30](model-reviews/civic-fleet.md) |
+| Tipper truck | 65 | 60 | 70 | 50 | 55 | 65 | **50/100** | 50 | [Road ID 31](model-reviews/civic-fleet.md) |
+| Bulldozer | 65 | 70 | 70 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 32](model-reviews/civic-fleet.md) |
+| Gullwing coupe | 60 | 60 | 65 | 45 | 55 | 70 | **45/100** | 55 | [Road ID 33](model-reviews/civic-fleet.md) |
+| Asphalt paver | 75 | 80 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 34](model-reviews/civic-fleet.md) |
+| Concrete mixer | 70 | 65 | 70 | 50 | 60 | 70 | **50/100** | 50 | [Road ID 35](model-reviews/civic-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -126,14 +134,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 26 | Shopping trike | Road ID 25 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 28 | Rally coupe | Road ID 27 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 29 | Compact MPV | Road ID 28 | Not scored | — |
-| 30 | Classic saloon | Road ID 29 | Not scored | — |
-| 31 | Family estate | Road ID 30 | Not scored | — |
-| 32 | Tipper truck | Road ID 31 | Not scored | — |
-| 33 | Bulldozer | Road ID 32 | Not scored | — |
-| 34 | Gullwing coupe | Road ID 33 | Not scored | — |
-| 35 | Asphalt paver | Road ID 34 | Not scored | — |
-| 36 | Concrete mixer | Road ID 35 | Not scored | — |
+| 29 | Compact MPV | Road ID 28 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 30 | Classic saloon | Road ID 29 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 31 | Family estate | Road ID 30 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 32 | Tipper truck | Road ID 31 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 33 | Bulldozer | Road ID 32 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 34 | Gullwing coupe | Road ID 33 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 35 | Asphalt paver | Road ID 34 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 36 | Concrete mixer | Road ID 35 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 37 | Ladder truck | Road ID 36 | Not scored | — |
 | 38 | Road milling machine | Road ID 37 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 39 | Road marking truck | Road ID 38 | Not scored | — |
