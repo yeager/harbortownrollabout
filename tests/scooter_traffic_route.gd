@@ -18,6 +18,20 @@ func verify() -> void:
 			break
 	assert(not rider_data.is_empty() and rider_data.get("traffic_route",false))
 	assert(game.traffic_data.has(rider_data), "Road scooter must participate in normal traffic")
+	var rig: Node3D = rider_data.scooter
+	var frame_mesh := rig.get_node("Traffic scooter frame") as MeshInstance3D
+	var stem := rig.folding_pivot.get_node("Traffic scooter stem") as MeshInstance3D
+	assert(frame_mesh.mesh.get_surface_count() == 2 and stem.mesh.get_surface_count() == 2)
+	var originals := 0
+	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		if part.layers != 0:
+			continue
+		assert("indicator" not in str(part.name).to_lower())
+		assert(part.get_active_material(0).resource_name in ["Graphite frame", "Folding joint powder-coated casting"])
+		for wheel: Node3D in rig.wheels:
+			assert(not wheel.is_ancestor_of(part))
+		originals += 1
+	assert(originals == 65 and not game.scooter.has_node("Traffic scooter frame"))
 	var rider: Node3D = rider_data.actor
 	var audio = game.vehicle_audio
 	var expected: Dictionary = audio.scooter_profile

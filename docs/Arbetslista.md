@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Group fixed traffic scooter parts. [Held Station checks](test-reviews/scooter-frame-20261227.md) saved 61 draws and improved pooled Linux FPS by 3.67% in this view.
 - [x] Reuse identical turn samples and skip distant vehicle transforms. [Paired turn checks](test-reviews/traffic-turn-shared-list-20261226.md#short-turn-checks-on-27-december) matched 9,600 live decisions and 7,200 reference cases.
 - [x] Fit stroller and rollator grips in local coordinates and verify palm angles through the pavement turn. [CPU and visual checks](model-reviews/character-anatomy-20261222.md#local-walking-aid-grips-2026-12-27).
 - [x] Release repeated low-speed bumper contacts in junctions. Vehicle 44 completed the continuous delivery route with seed 2 and all three receipts. [Regression and visual checks](test-reviews/junction-rebound-20261227.md).

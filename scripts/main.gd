@@ -23883,6 +23883,7 @@ func _build_pedestrians() -> void:
 	local_scooter.update_lights(maxf(last_night, 0.0))
 	_animate_steps(neighbour.actor,0.0,1.0)
 	local_scooter.mount(self, neighbour.actor)
+	local_scooter.batch_traffic_frame()
 	neighbour.scooter = local_scooter
 	neighbour.speed = 2.9
 	# Road riders use the same closed, signal-controlled lanes as traffic.

@@ -78,6 +78,31 @@ func _ready() -> void:
 	position.y = -DECK_HEIGHT
 	hide()
 
+# The ambient rider keeps this scooter deployed. Preserve the pivot and both
+# wheel assemblies, and leave the independently controlled lamps alone.
+func batch_traffic_frame() -> Vector2i:
+	const Batcher := preload("res://scripts/parked_vehicle_batch.gd")
+	var frame: Array[MeshInstance3D] = []
+	var stem: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if wheels[0].is_ancestor_of(part) or wheels[1].is_ancestor_of(part):
+			continue
+		if "indicator" in str(part.name).to_lower():
+			continue
+		var finish := part.get_active_material(0)
+		if not finish or finish.resource_name not in ["Graphite frame", "Folding joint powder-coated casting"]:
+			continue
+		if folding_pivot.is_ancestor_of(part):
+			stem.append(part)
+		else:
+			frame.append(part)
+	var total := Vector2i.ZERO
+	if not frame.is_empty():
+		total += Batcher.build(self, "", [], false, true, frame, "Traffic scooter frame")
+	if not stem.is_empty():
+		total += Batcher.build(folding_pivot, "", [], false, true, stem, "Traffic scooter stem")
+	return total
+
 func _fit_motor_lead() -> void:
 	var route := PackedVector3Array([
 		Vector3(-.052, .118, -.48), Vector3(-.064, .116, -.473),
