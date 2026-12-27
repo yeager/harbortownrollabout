@@ -48,6 +48,7 @@ func run() -> void:
 	assert(optics.BASIN.merge(optics.CANAL) == optics.SHORE)
 	assert(optics.BASIN.merge(optics.CANAL.intersection(game.SOUTH_BASIN)) == game.SOUTH_BASIN)
 	check_water_visibility(optics, cam)
+	check_bridge_visibility(game, optics, cam)
 	# Facing inland from the west bank must not allocate a reflection camera.
 	cam.look_at_from_position(Vector3(54, 3, 0), Vector3(46, -3, 0))
 	optics.update(game, .1)
@@ -98,6 +99,28 @@ func run() -> void:
 		assert(cam.attributes == null)
 	print("City optics passed on ", q.renderer)
 	game._finish_quit(false)
+
+func check_bridge_visibility(game, optics, cam: Camera3D) -> void:
+	assert(game.flat_bridge_decks.size() == 2)
+	var fov := cam.fov
+	var near := cam.near
+	cam.fov = 45
+	cam.near = .05
+	for deck: MeshInstance3D in game.flat_bridge_decks:
+		var top := deck.global_position + Vector3.UP * deck.get_aabb().end.y
+		var eye := top + Vector3.UP * .75
+		cam.look_at_from_position(eye, eye + Vector3(-10, -2, 0))
+		assert(optics._water_in_view(cam))
+		assert(not optics._water_in_view(cam, game.flat_bridge_decks))
+		cam.near = .8
+		assert(optics._water_in_view(cam, game.flat_bridge_decks))
+		cam.near = .05
+		# A boat under the deck and a look over the railing both need water.
+		for point in [top - Vector3.UP * 1.5, eye + Vector3.BACK * 5.7]:
+			cam.look_at_from_position(point, point + Vector3(0, -1, 10))
+			assert(optics._water_in_view(cam, game.flat_bridge_decks))
+	cam.near = near
+	cam.fov = fov
 
 func check_water_visibility(optics, cam: Camera3D) -> void:
 	var fov := cam.fov

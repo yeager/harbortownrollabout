@@ -12088,6 +12088,8 @@ func _build_quay_bridge_links(z: float) -> void:
 		link.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(link)
 
+var flat_bridge_decks: Array[MeshInstance3D] = []
+
 func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> void:
 	var north := z < -24.0
 	var sections: Array[float] = [HIGH_BRIDGE_X[0]]
@@ -12128,6 +12130,8 @@ func _build_canal_bridge(z: float, asphalt: Color, rail_mesh: CylinderMesh) -> v
 			deck.rotation.z = grade.angle()
 			_cache_bridge_camera_solid(deck)
 			deck.material_override = road_finish
+			if is_zero_approx(rise):
+				flat_bridge_decks.append(deck)
 		for side in [-1,1]:
 			var edge: Vector3 = mid + Vector3.BACK*side*5.5
 			var kerb := _make_box("Brons gångkant",Vector3(length,.16,1.1),edge+normal*.08,Color("#bab6aa"))

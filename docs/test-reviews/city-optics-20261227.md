@@ -71,9 +71,9 @@ The extended city optics test passed both headless and in Xvfb at 640 × 400, re
 
 ## Reflection camera building occlusion
 
-Rejected on d8b537af. The reflection camera sits below water level. Its view differs from the reversing camera where independent occlusion proved useful. Tested only the reflection viewport's use_occlusion_culling flag, leaving main viewport settings intact. Linux Xvfb, Godot NG 26443087b, 640 × 400 Compatibility, Mesa llvmpipe with ten workers on CPUs 0–7 and 16–23. Fresh XDG paths, fixed daytime simulation, seed 74 and planar water enabled.
+Rejected on d8b537af. The reflection camera sits below water level. Its view differs from the reversing camera where independent occlusion proved useful. Tested only the reflection viewport's use_occlusion_culling flag, leaving main viewport settings intact. Linux Xvfb, Godot NG 26443087b, 960 × 600 Compatibility (actual window after startup), Mesa llvmpipe with ten workers on CPUs 0–7 and 16–23. Fresh XDG paths, fixed daytime simulation, seed 74 and planar water enabled.
 
-For each pose, force an optics update with delta 0.05 before each draw. Run off, on, off with four draws per block. Compare the enabled and restored PNGs for both the 320 × 200 reflection and final frame. All twelve pairs matched exactly.
+For each pose, force an optics update with delta 0.05 before each draw. Run off, on, off with four draws per block. Compare the enabled and restored PNGs for both the 480 × 300 reflection and final frame. All twelve pairs matched exactly.
 
 | Camera | Aim | Visible reflection draws off / on |
 | --- | --- | --- |
@@ -92,3 +92,18 @@ Retimed the two affected views without readback using the capture run's Mesa cac
 | −52 | 190.13 / 196.66 | 719294 / 748970 |
 
 At −52 m the water was visible and full frames slowed despite fewer visible reflection draws. At 0 m the bridge deck filled the foreground and hid the water. Keep the existing viewport setting. Investigate skipping the entire pass where an opaque bridge deck covers all sight lines to water. A camera under a bridge must still reflect the waterfront.
+
+## Flat bridge decks
+
+Compared against edca1532. Only the two flat asphalt boxes are eligible. The eye must be above the deck, inside its footprint inset by 15 cm and far enough away to keep the near plane clear. Project the inset onto the water surface from the eye. Suppress the reflection only if the projection contains the entire potentially visible strip on both water bodies. Boats below the deck, cameras on ramps and uncertain edge cases keep the existing frustum test.
+
+Linux Xvfb with Godot NG 26443087b, OpenGL Compatibility on llvmpipe with ten workers, CPUs 0–7 and 16–23. The game resized the requested 640 × 400 window to 960 × 600. Measured PNG dimensions also correct the preceding occlusion review. Each run used fresh XDG paths. Hold the scene at daylight with seed 74 and planar water enabled. Aim the 58° camera along (−10, −2, 0). Use ABBA with six settling draws and 18 timed frames per block, a 1/60 s simulation step after an initial refresh and image readback outside timing. Block times include the main view.
+
+| Eye | Original blocks ms | Revised blocks ms | Mean frame ms before / after |
+| --- | --- | --- | --- |
+| 72, 4.1, 0 | 4571.76, 3983.40 | 3295.21, 2833.31 | 237.64 / 170.24 |
+| 72, 7.1, −48 | 2344.92, 2439.12 | 1946.32, 1919.64 | 132.89 / 107.39 |
+
+Mean frame time fell 28.4% and 19.2% in these held views. This does not establish a moving drive, hardware or Windows gain. The option remains off by default.
+
+Both timed views matched byte for byte. With separate reflection cameras a railing view at (72, 5, 4) differed by one pixel despite rendering reflections in both versions. Rechecked with one camera, toggling the deck list off, on and off for eight draws each. All six enabled and restored images matched, including both centres, two below-deck views, the railing and an oblique look towards the edge. The city optics test passed headless and graphically, including near-plane clipping, boats and deck edges.

@@ -65,7 +65,7 @@ func update(city, delta: float) -> void:
 
 	var pos := camera.global_position
 	if not playing or quality.values.get("planar_water", -1) != 1 or pos.y <= LEVEL \
-			or not SHORE.grow(48.0).has_point(Vector2(pos.x, pos.z)) or not _water_in_view(camera):
+			or not SHORE.grow(48.0).has_point(Vector2(pos.x, pos.z)) or not _water_in_view(camera, city.flat_bridge_decks):
 		if reflecting:
 			city.water_finish.set_shader_parameter("use_planar", false)
 			reflecting = false
@@ -105,12 +105,36 @@ func update(city, delta: float) -> void:
 	mirror.render_target_update_mode = SubViewport.UPDATE_ONCE
 	reflecting = true
 
-func _water_in_view(camera: Camera3D) -> bool:
+func _deck_shadow(camera: Camera3D, decks: Array) -> Rect2:
+	if camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return Rect2()
+	var eye := camera.get_camera_transform().origin
+	for deck: MeshInstance3D in decks:
+		if not deck.is_visible_in_tree() or not (camera.cull_mask & deck.layers):
+			continue
+		var box := deck.get_aabb()
+		var top := deck.global_position + box.end
+		var start := deck.global_position + box.position
+		var span := Rect2(start.x, start.z, box.size.x, box.size.z).grow(-.15)
+		var origin := Vector2(eye.x, eye.z)
+		if not span.has_point(origin) or eye.y <= top.y:
+			continue
+		# Keep the entire near plane above the opaque asphalt.
+		if eye.y - top.y <= eye.distance_to(camera.project_position(Vector2.ZERO, camera.near)):
+			continue
+		# Project the inset top onto the highest water level. Lower ripples
+		# cast a larger footprint because the eye is inside the span.
+		var scale := (eye.y - LEVEL) / (eye.y - top.y)
+		return Rect2(origin + (span.position - origin) * scale, span.size * scale)
+	return Rect2()
+
+func _water_in_view(camera: Camera3D, decks: Array = []) -> bool:
 	# Only the southern basin extends west of the canal.
 	var planes := camera.get_frustum()
-	return _surface_in_view(planes, CANAL) or _surface_in_view(planes, BASIN)
+	var shadow := _deck_shadow(camera, decks)
+	return _surface_in_view(planes, CANAL, shadow) or _surface_in_view(planes, BASIN, shadow)
 
-func _surface_in_view(planes: Array[Plane], bounds: Rect2) -> bool:
+func _surface_in_view(planes: Array[Plane], bounds: Rect2, shadow := Rect2()) -> bool:
 	var water := AABB(Vector3(bounds.position.x, LEVEL - .12, bounds.position.y), Vector3(bounds.size.x, .12, bounds.size.y))
 	# All planes must admit a common stretch of the canal. For each one,
 	# use the most favourable X and Y so the interval can only overestimate it.
@@ -128,4 +152,5 @@ func _surface_in_view(planes: Array[Plane], bounds: Rect2) -> bool:
 			low = maxf(low, corner.z + (.001 - distance) / slope)
 		if low > high:
 			return false
-	return true
+	# Cull only when the deck covers the entire remaining water strip.
+	return not shadow.encloses(Rect2(bounds.position.x, low, bounds.size.x, high - low))
