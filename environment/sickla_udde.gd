@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	var side := int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A))
 	var speed := Gait.RUN_SPEED if Input.is_key_pressed(KEY_SHIFT) else Gait.WALK_SPEED
 	var right := Vector2(camera.basis.x.x, camera.basis.x.z).normalized()
-	_walk((right * side + right.orthogonal() * -forward).normalized() * speed)
+	_walk((right * side + right.orthogonal() * forward).normalized() * speed)
 
 func _walk(velocity: Vector2) -> void:
 	walker.velocity = velocity

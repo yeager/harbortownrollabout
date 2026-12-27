@@ -3,6 +3,13 @@ extends SceneTree
 func _initialize() -> void:
 	run.call_deferred()
 
+func press_key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
 func run() -> void:
 	var district = load("res://environment/sickla_udde.tscn").instantiate()
 	root.add_child(district)
@@ -14,6 +21,20 @@ func run() -> void:
 	assert(district.is_physics_processing())
 	var start: Vector2 = district.walker.position
 	var direction := start.direction_to(Vector2(10.12, 5.78))
+	for key in [KEY_W, KEY_UP, KEY_S, KEY_DOWN, KEY_A, KEY_D]:
+		press_key(key, true)
+		for frame in 4:
+			await physics_frame
+		press_key(key, false)
+		var offset: Vector2 = district.walker.position - start
+		var expected := direction
+		if key in [KEY_S, KEY_DOWN]:
+			expected = -direction
+		if key in [KEY_A, KEY_D]:
+			expected = direction.orthogonal() * (1 if key == KEY_A else -1)
+		print(OS.get_keycode_string(key), " displacement ", offset.dot(expected))
+		assert(offset.dot(expected) > .05)
+		district.show_on_foot()
 	for i in 100:
 		district._walk(direction * 6.4)
 	var travelled := start.distance_to(district.walker.position)
