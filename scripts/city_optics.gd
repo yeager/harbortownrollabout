@@ -4,6 +4,8 @@ extends RefCounted
 const WATER_LAYER := 18
 const LEVEL := -.99
 const PUPILS := Vector3(0, .0139, -.1073)
+const CANAL := Rect2(55, -93, 32, 198)
+const BASIN := Rect2(48, 81, 7, 24)
 const SHORE := Rect2(48, -93, 39, 198)
 var mirror: SubViewport
 var reflected: Camera3D
@@ -104,8 +106,13 @@ func update(city, delta: float) -> void:
 	reflecting = true
 
 func _water_in_view(camera: Camera3D) -> bool:
-	var water := AABB(Vector3(SHORE.position.x, LEVEL - .06, SHORE.position.y), Vector3(SHORE.size.x, .12, SHORE.size.y))
-	for plane in camera.get_frustum():
+	# Only the southern basin extends west of the canal.
+	var planes := camera.get_frustum()
+	return _surface_in_view(planes, CANAL) or _surface_in_view(planes, BASIN)
+
+func _surface_in_view(planes: Array[Plane], bounds: Rect2) -> bool:
+	var water := AABB(Vector3(bounds.position.x, LEVEL - .12, bounds.position.y), Vector3(bounds.size.x, .12, bounds.size.y))
+	for plane in planes:
 		if plane.is_point_over(water.get_support(-plane.normal)):
 			return false
 	return true

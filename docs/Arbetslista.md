@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Skip [unseen west bank reflections](test-reviews/city-optics-20261227.md#west-bank-reflection-visibility-2026-12-27). Five paired views matched. The affected inland view saved 3,934 draws with planar water enabled.
 - [x] Verify [straight-track placement for the live trams](test-reviews/tram-straight-20261227.md) on both routes. The isolated placement cost fell by 4.45% and 6.89%.
 - [x] Add [optional city lighting, reflections, portrait focus and imported surface detail](test-reviews/city-optics-20261227.md).
 - [ ] Measure the new effects separately on hardware after investigating the baseline AMD graphics timeout. Check canopy rays at street level.

@@ -44,6 +44,17 @@ func run() -> void:
 	var day := env.fog_light_color
 	q.apply_lighting(game.city_sun, env, 1.0)
 	assert(not env.volumetric_fog_enabled and day != env.fog_light_color)
+	assert(optics.CANAL == game.CANAL_BOUNDS)
+	assert(optics.BASIN.merge(optics.CANAL) == optics.SHORE)
+	assert(optics.BASIN.merge(optics.CANAL.intersection(game.SOUTH_BASIN)) == game.SOUTH_BASIN)
+	# Facing inland from the west bank must not allocate a reflection camera.
+	cam.look_at_from_position(Vector3(54, 3, 0), Vector3(46, -3, 0))
+	optics.update(game, .1)
+	assert(not optics.reflecting and not optics.mirror)
+	# The same angle further south looks over the narrow basin extension.
+	cam.look_at_from_position(Vector3(54, 3, 93), Vector3(46, -3, 93))
+	optics.update(game, .1)
+	assert(optics.reflecting)
 	cam.look_at_from_position(Vector3(61, 2.7, 66), Vector3(88, 1, 87))
 	optics.update(game, .1)
 	assert(optics.reflecting and optics.reflected.get_viewport() == optics.mirror)
