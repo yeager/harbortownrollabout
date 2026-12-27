@@ -41,3 +41,9 @@ For a paired local CPU check, a temporary subclass of the current main script al
 Mean validation time fell from 105.74 to 81.28 µs, a 23.1% reduction in this isolated check. No whole-frame timing or Windows result is implied.
 
 Fleet home registry, automatic parking, north parking restoration and checkpoint vehicle ID tests passed. The registry test now flips each of the two flags independently for all 77 homes and requires rejection. Six 1280 × 720 Compatibility captures showed the same positions and trip lengths as the baseline. The live views were not pixel-identical, with 7,516–12,888 pixels per view differing by more than ten channel levels.
+
+## Temporary driver distance limits
+
+On 1663f6a5, attaching a driver after the parked estate was already hidden left 31 geometry nodes on visible layers at 91 m. At 40 m, 31 parts still cast shadows. Returning to 10 m, going back out of range and removing the driver left 31 stale entries in each respective snapshot.
+
+Driver attachment and removal now share the parked cargo render-state transfer. Run tests/fleet_driver_distance.gd headless and graphically. The Linux AMD Compatibility run at 1280 × 720 with pinned Godot NG showed zero unmasked parts or retained entries at 91, 40 and 10 m. Seven views were reviewed, including identical PNGs of the unobstructed empty bay at 91 m before and after driver attachment. The driver's face regained its layer and shadow at 10 m. Parked cargo and all six automatic trips passed.

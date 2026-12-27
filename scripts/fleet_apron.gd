@@ -21,7 +21,7 @@ func wheels(game, id: int) -> Wheels:
 
 func stop(game) -> void:
 	if active >= 0:
-		_driver.detach()
+		_driver.detach(game)
 		_rig.plan_arc(0.0)
 		_rig.steer(PI)
 		_driver = null

@@ -200,7 +200,7 @@ func run() -> void:
 			assert(game._restore_fleet_parked([record]))
 			assert(route.cursor == route.count)
 			game.fleet_apron_route = null
-			driver.detach()
+			driver.detach(game)
 			assert(not is_instance_valid(driver.person))
 			for surface: int in driver.glazing:
 				assert(driver.cabin.get_surface_override_material(surface) == driver.glazing[surface])

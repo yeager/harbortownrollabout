@@ -58,6 +58,7 @@ func _init(game, actor: Node3D, id: int) -> void:
 	for arm: Node3D in person.get_meta("arms"):
 		arm.rotation = Vector3.ZERO
 	pose(game, 0.0)
+	game._move_parked_render_state(person, null, game._parked_snapshot_owner(car))
 
 func pose(game, angle: float) -> void:
 	var turn := Basis(axis, clampf(angle / .46, -1.0, 1.0) * 1.2)
@@ -74,7 +75,8 @@ func pose(game, angle: float) -> void:
 		grips[int(side > 0)] = grip
 		game._fit_driver_arm(arm, grip, Vector3.UP * .060)
 
-func detach() -> void:
+func detach(game) -> void:
+	game._move_parked_render_state(person, game._parked_snapshot_owner(car), null)
 	for part: MeshInstance3D in rest:
 		part.transform = rest[part]
 	for surface: int in glazing:

@@ -32305,42 +32305,48 @@ func _transfer_cargo(cargo: Node3D, holder: Node, keep_global := false) -> void:
 	if not culled_parked_layers.is_empty() or not suppressed_parked_shadows.is_empty():
 		var previous := _parked_snapshot_owner(cargo.get_parent())
 		var next := _parked_snapshot_owner(holder)
-		if previous != next:
-			var parts := cargo.find_children("*", "GeometryInstance3D", true, false)
-			if cargo is GeometryInstance3D:
-				parts.append(cargo)
-			# Restore the original values before applying the new carrier's limits.
-			var old_layers: Dictionary = culled_parked_layers.get(previous, {})
-			var old_shadows: Array = suppressed_parked_shadows.get(previous, [])
-			var layers: Dictionary = culled_parked_layers.get(next, {})
-			var shadows: Array = suppressed_parked_shadows.get(next, [])
-			# A recovered car can have hundreds of meshes. Partition the
-			# parked shadow list once instead of searching it for each mesh.
-			if not old_shadows.is_empty():
-				var moving := {}
-				for part in parts:
-					moving[part] = true
-				var kept := 0
-				for index in old_shadows.size():
-					var mesh = old_shadows[index]
-					if moving.has(mesh):
-						mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-					else:
-						if kept != index:
-							old_shadows[kept] = mesh
-						kept += 1
-				old_shadows.resize(kept)
-			for part: GeometryInstance3D in parts:
-				if old_layers.has(part):
-					part.layers = old_layers[part]
-					old_layers.erase(part)
-				if not shadows.is_empty() and part.layers != 0 and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
-					shadows.append(part)
-					part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if not layers.is_empty() and part.layers != 0:
-					layers[part] = part.layers
-					part.layers = 0
+		_move_parked_render_state(cargo, previous, next)
 	cargo.reparent(holder, keep_global)
+
+# Temporary drivers also enter and leave cars after a distance scan. Keep both
+# snapshots in sync before freeing any of their geometry.
+func _move_parked_render_state(cargo: Node3D, previous: Node, next: Node) -> void:
+	if previous == next:
+		return
+	var parts := cargo.find_children("*", "GeometryInstance3D", true, false)
+	if cargo is GeometryInstance3D:
+		parts.append(cargo)
+	# Restore the original values before applying the new carrier's limits.
+	var old_layers: Dictionary = culled_parked_layers.get(previous, {})
+	var old_shadows: Array = suppressed_parked_shadows.get(previous, [])
+	var layers: Dictionary = culled_parked_layers.get(next, {})
+	var shadows: Array = suppressed_parked_shadows.get(next, [])
+	# A recovered car can have hundreds of meshes. Partition the
+	# parked shadow list once instead of searching it for each mesh.
+	if not old_shadows.is_empty():
+		var moving := {}
+		for part in parts:
+			moving[part] = true
+		var kept := 0
+		for index in old_shadows.size():
+			var mesh = old_shadows[index]
+			if moving.has(mesh):
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			else:
+				if kept != index:
+					old_shadows[kept] = mesh
+				kept += 1
+		old_shadows.resize(kept)
+	for part: GeometryInstance3D in parts:
+		if old_layers.has(part):
+			part.layers = old_layers[part]
+			old_layers.erase(part)
+		if not shadows.is_empty() and part.layers != 0 and part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			shadows.append(part)
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not layers.is_empty() and part.layers != 0:
+			layers[part] = part.layers
+			part.layers = 0
 
 func _update_parked_render_distance(delta := -1.0) -> void:
 	var full_view := long_view_distance or not limit_parked_vehicle_view
