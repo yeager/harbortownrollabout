@@ -44,3 +44,11 @@ Select 3 to start at street level. WASD moves relative to the camera. The up and
 The generator also writes `environment/sickla_walk.tres`. The collision outline merges land, bridge decks and piers before removing buildings and tree trunks. The platform approach extends to the centre of the round deck so its end overlaps the platform across the whole path width. At eye level the walkable surface is treated as flat. This is a separate first-person exploration mode with no profile changes or vehicle entry.
 
 Pinned Linux test `tests/sickla_walk.gd` covers the door stop, the side of the footbridge, both paths on Allébron, Sicklauddsbron and the round platform approach in both directions. The original tangent contact stopped movement 9.35 m from the platform centre. After the deck adjustment, all eight crossings reached their endpoints within 0.15 m. The 960 × 600 graphical review checked the entry and both views along the pier. Run `tests/sickla_udde.gd` to check menu and camera transitions.
+
+## Golf cart
+
+Press 4 to start on Sickla Kanalgata. W or Up accelerates, S or Down brakes and reverses, and A/D or Left/Right steers. Drag to look around. Switching views stops the motor. Selecting the cart again resets the trip.
+
+The existing [golf cart](../docs/model-reviews/golf-cart.md) loads on demand. The builder intersects the road footprint with the walkable surface to generate `environment/sickla_road.tres`. A circular collider follows this flat boundary and nudges the cart away from kerbs. The wheels and hands follow steering input. Automatic kerb correction acts on the body. The viewer has no city transfer, saved vehicle state or ambient traffic.
+
+Pinned Linux tests covered both steering directions, grip alignment, braking, reverse and 72 simulated seconds of continuous throttle around the bend with 61 boundary contacts. The headless and AMD graphical menu tests each completed two round trips including keyboard acceleration. The regenerated district and both collision resources matched byte for byte.

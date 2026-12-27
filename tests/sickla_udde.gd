@@ -78,6 +78,22 @@ func run() -> void:
 		await physics_frame
 		assert(model.camera.position.is_equal_approx(start))
 		event = InputEventKey.new()
+		event.keycode = KEY_4
+		event.pressed = true
+		root.push_input(event)
+		await capture("cart")
+		assert(model.cart.visible and model.cart.speed == 0)
+		var throttle := InputEventKey.new()
+		throttle.keycode = KEY_W
+		throttle.pressed = true
+		Input.parse_input_event(throttle)
+		for frame in 8:
+			await physics_frame
+		throttle = InputEventKey.new()
+		throttle.keycode = KEY_W
+		Input.parse_input_event(throttle)
+		assert(model.cart.speed > 0)
+		event = InputEventKey.new()
 		event.keycode = KEY_ESCAPE
 		event.pressed = true
 		if cycle == 0:

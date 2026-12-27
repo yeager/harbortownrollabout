@@ -198,13 +198,19 @@ def walking_edges(shore, bridge, paved, blocks, trees):
     walls.extend(p.buffer(.21, quad_segs=2) for p in trees)
     # Merge landings before tracing edges so the shoreline cannot block a bridge.
     area = union_all([shore, *decks]).difference(union_all(walls)).simplify(.025)
+    collision_resource(area, "sickla_walk")
+    roads = union_all([p for k in ("tertiary", "residential", "unclassified") for p in paved[k]])
+    collision_resource(roads.intersection(area).simplify(.025), "sickla_road")
+
+
+def collision_resource(area, name):
     values = []
     for edge in area.boundary.geoms:
         points = list(edge.coords)
         for start, end in zip(points, points[1:]):
             if np.linalg.norm(np.subtract(start, end)) > .001:
                 values.extend(f"{v:.3f}" for v in (*start, *end))
-    output = HERE.parent/"environment/sickla_walk.tres"
+    output = HERE.parent/"environment"/f"{name}.tres"
     output.write_text('[gd_resource type="ConcavePolygonShape2D" format=3]\n\n'
                       '[resource]\nsegments = PackedVector2Array(' + ', '.join(values) + ')\n')
 

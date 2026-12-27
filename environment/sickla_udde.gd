@@ -12,6 +12,7 @@ const MAX_DISTANCE := 540.0
 const MAX_PITCH := deg_to_rad(87.0)
 
 @onready var camera: Camera3D = $Camera3D
+var cart
 var walker: CharacterBody2D
 var distance := 0.0
 
@@ -28,17 +29,29 @@ func _ready() -> void:
 	show_overview()
 
 func show_overview() -> void:
+	if cart: cart.park()
 	set_physics_process(false)
 	camera.fov = 58
 	_frame(CENTRE, Vector3(-97, 225, 129))
 
 func show_entrance() -> void:
+	if cart: cart.park()
 	set_physics_process(false)
 	camera.fov = 70
 	# The outward normal of the long street wall points north-east.
 	_frame(ENTRANCE, Vector3(7.85, -4.4, -12.0))
 
+func show_cart() -> void:
+	if not cart:
+		cart = load("res://environment/sickla_cart.gd").new()
+		add_child(cart)
+	cart.reset()
+	camera.fov = 78
+	cart.view(camera)
+	set_physics_process(true)
+
 func show_on_foot() -> void:
+	if cart: cart.park()
 	if not walker:
 		# The district uses a level walking plane. Map world X/Z to physics X/Y.
 		var edges := StaticBody2D.new()
@@ -62,10 +75,14 @@ func show_on_foot() -> void:
 
 func _physics_process(delta: float) -> void:
 	var turn := int(Input.is_key_pressed(KEY_LEFT)) - int(Input.is_key_pressed(KEY_RIGHT))
-	camera.rotation.y += turn * delta * 1.8
 	var forward := int(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) \
 		- int(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 	var side := int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A))
+	if cart and cart.visible:
+		cart.drive(forward, clampf(side - turn, -1, 1), delta)
+		cart.view(camera)
+		return
+	camera.rotation.y += turn * delta * 1.8
 	var speed := Gait.RUN_SPEED if Input.is_key_pressed(KEY_SHIFT) else Gait.WALK_SPEED
 	var right := Vector2(camera.basis.x.x, camera.basis.x.z).normalized()
 	_walk((right * side + right.orthogonal() * forward).normalized() * speed)
@@ -85,6 +102,9 @@ func _move_camera(offset: Vector3) -> void:
 		Vector3(-520, MIN_HEIGHT, -610), Vector3(630, 545, 520))
 
 func _rotate_camera(motion: Vector2, orbit: bool) -> void:
+	if cart and cart.visible:
+		cart.look = (cart.look - motion * .004).clamp(Vector2(-1.5, -.43), Vector2(1.5, .52))
+		return
 	var pivot := camera.position - camera.basis.z * distance
 	var limit := MAX_PITCH
 	if orbit:
@@ -118,11 +138,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_HOME, KEY_1: show_overview()
 			KEY_2: show_entrance()
 			KEY_3: show_on_foot()
+			KEY_4: show_cart()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: _zoom(.84)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1.0 / .84)
 			KEY_ESCAPE: _request_close()
 
 func _request_close() -> void:
+	if cart:
+		set_physics_process(false)
+		cart.park()
 	get_viewport().set_input_as_handled()
 	if get_tree().current_scene == self:
 		get_tree().quit()
@@ -163,6 +187,7 @@ func _build_overlay() -> void:
 		"1   Sickla Udde": show_overview,
 		"2   Sickla Kanalgata 28": show_entrance,
 		"3   " + tr("On foot"): show_on_foot,
+		"4   " + tr("Golf cart"): show_cart,
 	}
 	for title: String in destinations:
 		var button := Button.new()
