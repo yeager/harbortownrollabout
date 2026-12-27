@@ -15448,12 +15448,24 @@ func _localize_building_sign(model: Node3D) -> void:
 	var rect := (model.global_transform.affine_inverse() * baked.global_transform) * baked.get_aabb()
 	var at := rect.get_center()
 	at.z = rect.end.z + .025
+	var available_width := rect.size.x * 1.1
+	if site == "bageri":
+		# Center repeat signs on the fascia; the core cup arm needs the clear right half.
+		var board := model.find_child("Bakery signboard", true, false) as MeshInstance3D
+		var board_rect := (model.global_transform.affine_inverse() * board.global_transform) * board.get_aabb()
+		at.x = board_rect.get_center().x
+		at.y = board_rect.get_center().y
+		at.z = board_rect.end.z + .055
+		available_width = board_rect.size.x * .90
+		if model.name == "Bageriet":
+			at.x += board_rect.size.x * .25
+			available_width = board_rect.size.x * .43
 	var finish := baked.get_active_material(0) as StandardMaterial3D
 	baked.hide()
 	var letters := _station_sign(entry[1], at, rect.size.y / 64.0, finish.albedo_color, 0, model)
 	letters.name = "Localized venue name"
 	letters.double_sided = false
-	_size_world_sign(letters, rect.size.x * 1.1)
+	_size_world_sign(letters, available_width)
 
 func _build_bakery_cup(model: Node3D) -> void:
 	var bracket := _make_box("Bakery sign arm",Vector3(.12,.15,2.8),Vector3(0,5.86,7.15),Color("#414544"),false,model)

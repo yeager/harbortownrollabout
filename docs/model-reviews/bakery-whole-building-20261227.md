@@ -32,3 +32,13 @@ The delivered GLB contains 161 meshes, 169 primitives and 28 materials, with no 
 ## Pinned verification and limits
 
 `tests/delivery_receipt_layout.gd` passed on pinned Godot NG: core facade windows clear the entry, the glazed door meets its threshold, the flour receipt persists, and the receipt opens in all seven locales. It does not validate repeated bakery pedestrian approaches. No source was changed, no paired FPS measurement was made, and Linux captures do not establish Windows performance.
+
+## Fascia sign alignment follow-up, current main `36e71994`
+
+The baseline review's sign overlap has a narrow correction in [`main.gd`](../../scripts/main.gd): the existing localized `Label3D` uses the imported `Bakery signboard` bounds. The core text occupies the clear right half because the coffee-cup support projects in front of the left/center fascia. Western repeats have no cup support, so their text centers on the board. The delivered [`bageri.glb`](../../environment/bageri.glb) sign face was inspected before placement; no mesh, material or light was added. The same independent bakery/cafe architectural references cited above apply to this storefront detail.
+
+![Baseline and integrated core and western-repeat bakery fascia signs at matched near/far day/night city poses](../verification/bakery-sign-layout-20261227.jpg)
+
+The sheet pairs an isolated exact-main `7069c677` baseline with the integrated `36e71994` city at 1280 × 800, pinned Godot NG `26443087b`, AMD OpenGL Compatibility. The core lettering clears the cup arm in the sampled near/far day/night views, while the repeat's lettering is centered and readable. Both `tests/world_name_signs.gd` and `tests/delivery_receipt_layout.gd` pass on the integrated current main in separate fresh XDG homes; the former verifies fitted signs in all seven locales, and the latter verifies all 21 receipt layouts, seven languages and bakery entry geometry. The scratch candidate also passed those gates before integration.
+
+A paused, fixed-camera same-process core sign A/B/A/B toggle submitted **2,860 draws and 1,081,487 primitives in every stage**. Baseline stages were pixel-identical to each other, as were candidate stages; the 1,827 changed pixels lay only in the sign region (x 380–658, y 323–359). This supports zero added draws at that sampled pose, not a frame-time or Windows FPS improvement. The conservative **40/100 whole-building rating remains unchanged**: material response, rear/side treatment and repeat access still need work toward the 99 target.
