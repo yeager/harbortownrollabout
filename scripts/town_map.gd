@@ -122,7 +122,15 @@ func _position_pins() -> void:
 		if not pin.visible:
 			continue
 		var desired := anchor - pin.size*.5
-		var candidates := [desired]
+		# The clamped anchor is the closest possible position. Only build
+		# alternatives when another pin or the patrol marker occupies it.
+		var limit := size - pin.size
+		var preferred := desired.clamp(Vector2.ZERO, limit)
+		if _pin_fits(Rect2(preferred, pin.size), placed):
+			pin.position = preferred
+			placed.append(pin.get_rect())
+			continue
+		var candidates: Array[Vector2] = []
 		for rect in placed:
 			candidates.append(Vector2(rect.position.x - pin.size.x - 3, desired.y))
 			candidates.append(Vector2(rect.end.x + 3, desired.y))
@@ -130,14 +138,20 @@ func _position_pins() -> void:
 			candidates.append(Vector2(desired.x, rect.end.y + 3))
 		var shortest := INF
 		for candidate: Vector2 in candidates:
-			var position_on_map := candidate.clamp(Vector2.ZERO, size - pin.size)
+			var position_on_map := candidate.clamp(Vector2.ZERO, limit)
 			var area := Rect2(position_on_map, pin.size)
 			var distance := position_on_map.distance_squared_to(desired)
-			if distance < shortest and not placed.any(func(rect: Rect2): return rect.grow(2).intersects(area)):
+			if distance < shortest and _pin_fits(area, placed):
 				shortest = distance
 				pin.position = position_on_map
 		placed.append(pin.get_rect())
 	queue_redraw()
+
+func _pin_fits(area: Rect2, placed: Array[Rect2]) -> bool:
+	for rect in placed:
+		if rect.grow(2).intersects(area):
+			return false
+	return true
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#192823"))

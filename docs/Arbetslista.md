@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Skip unnecessary [map pin placement searches](test-reviews/menu-city-20261227.md#town-map-pin-placement). Compare positions at every zoom and rendered maps across seven languages at both text sizes.
 - [x] Suspend the covered city behind the [paused town map](test-reviews/menu-city-20261227.md#paused-town-map), fit the wrapped legend and restore the viewport on close.
 - [x] Reuse the [menu background in settings](test-reviews/menu-city-20261227.md#main-menu-settings) while retaining live Graphics and World previews. Test all tabs before and after entering play.
 - [x] Stop [independent crossing checks](test-reviews/traffic-lane-scan-20261227.md#independent-crossing-checks) at the first parked blocker. Check both ends of the vehicle list and the empty crossing.
