@@ -104,7 +104,7 @@ const MODEL_ENGINES := {
 	"nissla_juni": "mini_recorded_engine",
 	"dassa_dunge": "bwm_y5_recorded_engine",
 	"citron_brygga": "sprintera_recorded_engine",
-	"articulated_dumper": "wheel_loader_recorded_engine",
+	"articulated_dumper": "dumper_diesel",
 	"sandcat": "service_van_diesel",
 	"sport_sedan": "sport_sedan_recorded_engine",
 	"food_truck_road": "sprintera_recorded_engine",

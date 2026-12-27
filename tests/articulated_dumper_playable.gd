@@ -78,6 +78,14 @@ func verify() -> void:
 	await game._start_game()
 	game.set_process(false);game.set_physics_process(false)
 	assert(game.vehicle_index==64 and game.dumper_vehicle!=null and game.free_drive)
+	game.vehicle_audio.update(game, 1.0 / 60)
+	var motor: AudioStreamPlayer3D = game.ambulance.get_meta("motor_player")
+	var engine: AudioStreamWAV = game.vehicle_audio.loop("res://audio/dumper_diesel.wav")
+	assert(motor.stream == engine and motor.playing)
+	assert(engine.format == AudioStreamWAV.FORMAT_16_BITS and not engine.stereo and engine.mix_rate == 24000)
+	assert(engine.loop_mode == AudioStreamWAV.LOOP_FORWARD and engine.loop_end == 67200)
+	assert(engine.data.slice(-2) == engine.data.slice(0, 2))
+	var idle_pitch := motor.pitch_scale
 	assert(game.VEHICLE_SCENES_ALL.size()==game.VEHICLE_NAMES_ALL.size())
 	assert(game.ambulance.position.distance_to(Vector3(game.DUMPER_BAY.x,game._surface_height(game.DUMPER_BAY.x,game.DUMPER_BAY.y),game.DUMPER_BAY.y))<.1)
 	assert(game.road_driver.get_parent()==game.dumper_vehicle.rig.roles.front and game.road_driver.visible)
@@ -120,6 +128,8 @@ func verify() -> void:
 	game.mouse_gas=false
 	var forward_travel:float=game.ambulance.position.distance_to(start)
 	print("AX40_NORMAL_FORWARD ",forward_travel," speed=",game.speed," position=",game.ambulance.position)
+	game.vehicle_audio.update(game, 1.0 / 60)
+	assert(motor.stream == engine and motor.pitch_scale > idle_pitch)
 	check_instruments(game,"Forward")
 	await check_cab(game,"axel-cab",Vector3(0,3.248918,1.491481))
 	await capture(game,"driving")
