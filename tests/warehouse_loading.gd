@@ -76,10 +76,12 @@ func verify() -> void:
 	assert(dock_lamps.size() == 2)
 	var cargo_lamps: Array[SpotLight3D] = warehouse.cargo_lamps
 	assert(cargo_lamps.size() == 2)
+	# Exercise pending sky updates at teardown without submitting intermediate frames.
+	var draw_light_changes := DisplayServer.get_name() != "headless" and "--rapid-light-changes" not in OS.get_cmdline_user_args()
 	for light_mode in [0, 1, 0]:
 		game.time_mode = light_mode
 		game._update_daylight(0.0)
-		if DisplayServer.get_name() != "headless":
+		if draw_light_changes:
 			RenderingServer.force_draw()
 		assert(dock_lamps.all(func(lamp: SpotLight3D) -> bool: return lamp.visible == (light_mode == 1)))
 		for mesh in night_lights:
@@ -93,7 +95,7 @@ func verify() -> void:
 		assert(cargo_lamps.all(func(lamp: SpotLight3D) -> bool: return lamp.visible == (light_mode == 1)))
 	game.time_mode = original_time_mode
 	game._update_daylight(0.0)
-	if DisplayServer.get_name() != "headless":
+	if draw_light_changes:
 		RenderingServer.force_draw()
 	assert(game._on_foot_clear(warehouse.to_global(Vector3(0,0,-8))))
 	assert(game._on_foot_clear(warehouse.to_global(Vector3(-3.3,0,-10.2))))
