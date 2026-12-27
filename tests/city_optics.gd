@@ -48,7 +48,6 @@ func run() -> void:
 	assert(optics.BASIN.merge(optics.CANAL) == optics.SHORE)
 	assert(optics.BASIN.merge(optics.CANAL.intersection(game.SOUTH_BASIN)) == game.SOUTH_BASIN)
 	check_water_visibility(optics, cam)
-	check_bridge_visibility(game, optics, cam)
 	# Facing inland from the west bank must not allocate a reflection camera.
 	cam.look_at_from_position(Vector3(54, 3, 0), Vector3(46, -3, 0))
 	optics.update(game, .1)
@@ -79,6 +78,7 @@ func run() -> void:
 	assert(optics.reflecting and game.water_finish.get_shader_parameter("use_planar"))
 	assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_ONCE)
 	assert(optics.reflected.global_position.is_equal_approx(Vector3(63, 2 * optics.LEVEL - 3.2, 65)))
+	check_bridge_visibility(game, optics, cam)
 	cam.look_at_from_position(Vector3(40, 4, 66), Vector3(20, 2, 66))
 	optics.update(game, .1)
 	assert(not optics.reflecting and not game.water_finish.get_shader_parameter("use_planar"))
@@ -117,8 +117,18 @@ func check_bridge_visibility(game, optics, cam: Camera3D) -> void:
 		cam.near = .05
 		# A boat under the deck and a look over the railing both need water.
 		for point in [top - Vector3.UP * 1.5, eye + Vector3.BACK * 5.7]:
+			# Move from hidden water to a clear view inside one refresh interval.
+			cam.look_at_from_position(eye, eye + Vector3(-10, -2, 0))
+			optics.mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			optics.update(game, .001)
+			assert(not optics.reflecting and not game.water_finish.get_shader_parameter("use_planar"))
+			assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED)
 			cam.look_at_from_position(point, point + Vector3(0, -1, 10))
-			assert(optics._water_in_view(cam, game.flat_bridge_decks))
+			optics.update(game, .001)
+			assert(optics.reflecting and game.water_finish.get_shader_parameter("use_planar"))
+			assert(optics.mirror.render_target_update_mode == SubViewport.UPDATE_ONCE)
+			var reflected := Vector3(point.x, 2 * optics.LEVEL - point.y, point.z)
+			assert(optics.reflected.global_position.is_equal_approx(reflected))
 	cam.near = near
 	cam.fov = fov
 

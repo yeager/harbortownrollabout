@@ -107,3 +107,13 @@ Linux Xvfb with Godot NG 26443087b, OpenGL Compatibility on llvmpipe with ten wo
 Mean frame time fell 28.4% and 19.2% in these held views. This does not establish a moving drive, hardware or Windows gain. The option remains off by default.
 
 Both timed views matched byte for byte. With separate reflection cameras a railing view at (72, 5, 4) differed by one pixel despite rendering reflections in both versions. Rechecked with one camera, toggling the deck list off, on and off for eight draws each. All six enabled and restored images matched, including both centres, two below-deck views, the railing and an oblique look towards the edge. The city optics test passed headless and graphically, including near-plane clipping, boats and deck edges.
+
+## Moving across bridge edges
+
+At 353a5295, use the same held city, camera FOV and Linux software renderer as the flat deck comparison. For each bridge, run two passes of 37 views following six settling draws. For step i let u = i/36 and c = cos(2πu). Start from the corresponding timed eye above, replace x with 74 − 5u, add 4.9c to z and look along (−10, −2, 7c).
+
+The first pass forced a reflection each frame with no deck list. The second used the deck list at 60 simulation steps per second. Water was culled at steps 8–10 and 26–28 in the south and 8–10 and 25–29 in the north. All four exits refreshed immediately. Compare the 14 culled and 22 freshly reflected frames, excluding frames reusing an earlier reflection. Four first-pass comparisons differed by one to three pixels. A control run forcing reflections on both passes reproduced all four differences. Comparing second passes across runs matched all 36 PNGs byte for byte.
+
+For a separate visibility check, alternate unshaded green and magenta on the actual water geometry. Count pixels where red and blue increase and green drops by more than 75 levels each. All 14 skipped views scored zero. The final exposed views scored 114,479 and 62,527 pixels.
+
+The city optics regression now tests both decks through the live update function at 1 ms intervals, including a move below the deck or out to the railing. Headless and graphical tests passed. These checks cover moving cameras with simulation held and do not measure throughput.
