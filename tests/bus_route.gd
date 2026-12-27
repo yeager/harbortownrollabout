@@ -962,7 +962,8 @@ func check_traffic_lights(game: Node) -> bool:
 	traffic_bus.route = route
 	traffic_bus.distance = 9.0
 	game._place_traffic(traffic_bus)
-	var beams := bus.find_children("*", "SpotLight3D", false, false)
+	var mount: Node3D = traffic_bus.model.get_node("Traffic headlights")
+	var beams := mount.find_children("*", "SpotLight3D", false, false)
 	var lenses := bus.find_children("Bus headlight lens*", "MeshInstance3D", true, false)
 	if not check_glazing(game, bus) or not check_glazing(game, game.parked_cars[game.BUS]):
 		return false

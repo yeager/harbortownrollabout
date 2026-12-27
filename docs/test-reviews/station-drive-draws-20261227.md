@@ -62,3 +62,31 @@ After making the flag opt-in, a final two-process smoke check confirmed 37 and 3
 ## Bicycle parking sign
 
 On 6de6547d a temporary SurfaceTool probe combined 40 white tubes on the police cycle parking sign. At the 360-step driving view the original and grouped images matched in daylight and at night. All six closer comparisons changed between 1 and 67 pixels, with a peak channel difference of 137. The two nearest restored images also differed from baseline. The four other close views restored exactly and still showed changes when grouped. Reject the merge. No timing claim.
+
+## City bus reflector and intake rows
+
+Baseline 85114e16. Use five short MultiMesh rows for 18 front reflector prisms, 22 rear reflector prisms and 11 front intake supports on each city bus. Keep the same box dimensions, finishes, mount transforms and shadow settings. Each row moves with its own parent. Doors, wheels, glass and seats remain independent.
+
+Use Godot NG 26443087b on Linux with Xvfb at 960 × 760 and OpenGL Compatibility on llvmpipe with eight workers. Seed 74, set traffic colour offset to zero, run 60 initial steps and 360 throttle steps at 60 Hz. Hide the UI and stop processing. Use the held driving camera at 130 m range and five close cameras at 13 m range aimed at the individual mounts in daylight and at night.
+
+The initial probe grouped the actual original nodes. All 12 RGB comparisons and their restored controls matched exactly. Discard its driving timings and counts because the scene was still settling. For the production check reconstruct individual parts from the new local transforms on the parked bus. Warm the driving view for 20 frames. Alternate individual and grouped parts in ABBA BAAB order. Let three frames settle and measure eight frame intervals per block.
+
+| Held view | Draws individual / grouped | Median ms individual / grouped |
+| --- | ---: | ---: |
+| Day | 15,741 / 15,669 | 144.63 / 149.83 |
+| Night | 9,720 / 9,694 | 120.87 / 121.47 |
+
+The final grouped views matched all 12 original captures from the first process exactly in RGB. The 12 reconstructed controls and their restorations also matched within the second process. The held timings do not demonstrate a speedup.
+
+For the moving comparison, copy the warmed Mesa shader cache to another fresh profile and pin CPUs 0–7 and 16–23. After the same lead-in, use 32 positions by day and continue for 32 more by night. Warm each lighting state for 24 frames. Advance the simulation three steps per position, alternate which variant draws first in ABBA order, allow one settling frame and measure three rendered intervals per variant without advancing gameplay. Capture every eighth pair.
+
+| Moving view | Mean draws individual / grouped | Mean ms individual / grouped | Median paired change in ms |
+| --- | ---: | ---: | ---: |
+| Day | 15,207 / 15,145 | 133.85 / 134.14 | −0.67 |
+| Night | 6,232 / 6,226 | 98.31 / 98.24 | +0.69 |
+
+All 64 paired positions and eight RGB pairs matched. The route moved from X = −53.93 m to −27.68 m. The two lighting periods cover different road segments. Compare variants within each period only. Reject the change. Fewer submissions did not produce a consistent frame time benefit. Reconsider only with hardware evidence of a submission bottleneck.
+
+A temporary 12 mm spacing assertion failed in headless mode. The pinned dummy renderer returns identity from _multimesh_instance_get_transform in servers/rendering/dummy/storage/mesh_storage.h. An isolated two-instance test confirmed a zero translation after writing 12 mm. Check instance spacing with a graphical renderer.
+
+The graphical bus route passed the temporary spacing checks, then failed the traffic headlight count. The original bus without grouping reproduced the count failure headlessly. The test still searched direct children of the actor after the dipped beams moved to the model's Traffic headlights mount. Search that mount and retain the count, lens alignment and daylight checks. With the original bus geometry the corrected headless route passed all six stops and three paid journeys.

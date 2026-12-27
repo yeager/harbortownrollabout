@@ -1,5 +1,7 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] [Evaluate three offline engine previews](test-reviews/firing-order-20261227.md) without changing game audio.
+- [x] [Compare city bus reflector and intake rows](test-reviews/station-drive-draws-20261227.md#city-bus-reflector-and-intake-rows). Keep individual parts and correct the traffic headlight test.
 - [x] [Project tram platform limits at walking height](test-reviews/pier-support-20261227.md#ground-level-tram-platform-checks). Preserve full checks for other heights.
 - [x] [Skip distant pier and ferry ramp checks](test-reviews/pier-support-20261227.md) during pedestrian updates. Verify the driving traces and both landing approaches.
 - [x] [Cache fixed traffic visibility radii](test-reviews/traffic-lane-scan-20261227.md#traffic-visibility-radius). Check road scooter and mirror visibility while keeping shadow margins dynamic.
