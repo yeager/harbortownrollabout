@@ -28,6 +28,11 @@ func run() -> void:
 		for reverse in [false, true]:
 			var driver := b if reverse else a
 			var obstacle := a if reverse else b
+			# Preserve the original scalar precision until the projected extent is stored.
+			var heading := obstacle.basis.z.abs()
+			var extent := Vector2(heading.x * 2.4 + heading.z * .95, heading.z * 2.4 + heading.x * .95)
+			var box := AABB(obstacle.origin - Vector3(extent.x, 1, extent.y), Vector3(extent.x * 2, 3, extent.y * 2))
+			assert(game._traffic_pose_bounds(obstacle, .95, 2.4) == box)
 			var right := driver.basis.x
 			var across := absf(right.dot(obstacle.basis.x)) * other_half.x + absf(right.dot(obstacle.basis.z)) * other_half.y
 			var bound: float = right.length() * game._traffic_span(obstacle.basis, other_half) + .001

@@ -21435,12 +21435,18 @@ func _fit_scooter_to_bridge(actor: Node3D, wheels: Array, pos: Vector3) -> void:
 
 # Avenue cars are advanced by the tram controller but share the road with city traffic.
 func _traffic_bounds(item: Dictionary) -> AABB:
-	var half := _traffic_extent(item)
-	return AABB(item.actor.position - Vector3(half.x, 1, half.y), Vector3(half.x * 2, 3, half.y * 2))
+	return _traffic_pose_bounds(item.actor.transform, item.width, item.length)
+
+func _traffic_pose_bounds(pose: Transform3D, width: float, length: float) -> AABB:
+	var half := _traffic_projected_extent(pose.basis.z, width, length)
+	return AABB(pose.origin - Vector3(half.x, 1, half.y), Vector3(half.x * 2, 3, half.y * 2))
 
 func _traffic_extent(item: Dictionary) -> Vector2:
-	var heading: Vector3 = item.actor.transform.basis.z.abs()
-	return Vector2(heading.x*item.length+heading.z*item.width,heading.z*item.length+heading.x*item.width)
+	return _traffic_projected_extent(item.actor.transform.basis.z, item.width, item.length)
+
+func _traffic_projected_extent(back: Vector3, width: float, length: float) -> Vector2:
+	var heading := back.abs()
+	return Vector2(heading.x * length + heading.z * width, heading.z * length + heading.x * width)
 
 # Sweep both road footprints on their four separating axes. The result carries
 # the inward contact normal in X/Z and the frame fraction in Y.
@@ -23645,8 +23651,10 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 	var max_span := 0.0
 	for vehicle in road_vehicles:
 		var transform_now: Transform3D = vehicle.actor.transform
-		var half := Vector2(vehicle.width, vehicle.length)
-		junction_obstacles.append(_traffic_bounds(vehicle))
+		var width := float(vehicle.width)
+		var length := float(vehicle.length)
+		var half := Vector2(width, length)
+		junction_obstacles.append(_traffic_pose_bounds(transform_now, width, length))
 		poses.append(transform_now)
 		sizes.append(half)
 		max_span = maxf(max_span, _traffic_span(transform_now.basis, half))
@@ -23658,15 +23666,17 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 			item.contact_yield_time = maxf(0.0, float(item.contact_yield_time) - delta)
 			if item.contact_yield_time == 0.0:
 				item.erase("contact_yield_time")
+		var reach := float(item.length)
+		var half_width := float(item.width)
 		var junction_slot := first_vehicle + driver
 		if item.get("junction_reverse", 0.0) > 0.0:
 			_back_traffic_out(item, delta, parked_bounds, rail_bodies)
 			poses[driver] = actor.transform
 			max_span = maxf(max_span, _traffic_span(poses[driver].basis, sizes[driver]))
-			junction_obstacles[junction_slot] = _traffic_bounds(item)
+			junction_obstacles[junction_slot] = _traffic_pose_bounds(poses[driver], half_width, reach)
 			continue
 		var emergency: bool = item.get("emergency", false)
-		var clearance := street_signals.red_clearance(actor.position, -actor.basis.z, float(item.length), false, false, emergency) + 1.0
+		var clearance := street_signals.red_clearance(actor.position, -actor.basis.z, reach, false, false, emergency) + 1.0
 		if not emergency:
 			var bounds := junction_obstacles[junction_slot]
 			var in_junction := street_signals.vehicle_in_junction(bounds)
@@ -23691,21 +23701,19 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		if street_signals.has_junction_approach(actor.position):
 			var own_bounds := junction_obstacles[junction_slot]
 			junction_obstacles.remove_at(junction_slot)
-			queue_gap = street_signals.junction_queue_gap(actor.position, -actor.basis.z, float(item.length),
-				2.0 * float(item.length), float(item.width), junction_obstacles,
+			queue_gap = street_signals.junction_queue_gap(actor.position, -actor.basis.z, reach,
+				2.0 * reach, half_width, junction_obstacles,
 				item.route, float(item.distance), emergency, queue_blocker)
 			# Keep obstacle order stable when multiple vehicles block the same exit.
 			junction_obstacles.insert(junction_slot, own_bounds)
 		else:
 			queue_blocker.clear()
-		var rail_gap := street_signals.occupied_rail_clearance(actor.position, -actor.basis.z, float(item.length), occupied_rail)
+		var rail_gap := street_signals.occupied_rail_clearance(actor.position, -actor.basis.z, reach, occupied_rail)
 		if rail_gap <= queue_gap:
 			queue_blocker.clear()
 		queue_gap = minf(queue_gap, rail_gap)
 		clearance = minf(clearance, queue_gap + 1.0)
 		var pose := actor.transform
-		var reach := float(item.length)
-		var half_width := float(item.width)
 		var support_area := AABB(pose.origin, Vector3.ZERO).expand(pose.origin - pose.basis.z * (reach + 18.0)).grow(Vector2(half_width, reach).length() + .1)
 		support_area.position.y = pose.origin.y - .2
 		support_area.size.y = 4.2
@@ -23859,7 +23867,7 @@ func _update_traffic(delta: float, rail_bodies: Array[AABB] = [], dumper_step :=
 		# Later drivers must see the vehicle's latest position in this update.
 		poses[driver] = actor.transform
 		max_span = maxf(max_span, _traffic_span(poses[driver].basis, actor_half))
-		junction_obstacles[junction_slot] = _traffic_bounds(item)
+		junction_obstacles[junction_slot] = _traffic_pose_bounds(poses[driver], half_width, reach)
 		var turn := _traffic_turn_intent(item.route, item.distance, 1.0, actor.basis.x, clampf(float(item.cruise) * 2.0, 6.0, 16.0))
 		item.turn_signals.advance(turn, delta, calm_mode or steady_player_lights)
 	_clear_traffic_cycle(blocked_by, parked_bounds, rail_bodies, delta)

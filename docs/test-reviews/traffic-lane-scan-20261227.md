@@ -99,3 +99,22 @@ On AMD Linux with pinned Godot NG 26443087b and CPUs 0–7 and 16–23, run the 
 Both drives covered 128.81 m with matching traffic, pedestrian and rail traces. Median traffic CPU time fell about 1%. Total savings varied from 0.18% to 1.35%. These timings do not establish an FPS gain.
 
 For the independent graphical comparison use fresh profiles with the same warm Mesa cache, Xvfb, Compatibility and eight llvmpipe workers at 960 × 760. Seed 74, traffic colour offset zero, daylight, throttle held and UI hidden. Step 900 times at 60 Hz. Hash player pose and speed plus all city and avenue poses, speeds, route distances or offsets, yield offsets and reversing timers. The traces matched. All six RGB pairs captured every 150 steps matched exactly. The junction_queue, traffic_network_contacts and heavy_recovery scenarios passed.
+
+## Projecting junction bounds from the current pose
+
+From df745934, test whether the same pose used for lane checks can also provide the origin and heading for the junction box. Keep scalar half-width and reach until projection to avoid rounding dimensions through an intermediate Vector2. Use the refreshed pose after both forward and reverse movement.
+
+First reject a separate trial that passed pose and size arrays through the turn-search functions. In a 1,200-step paired drive that trial increased median traffic time from 1,221 to 1,223 µs and p95 from 1,361 to 1,404 µs.
+
+For the junction projection, follow the shared-order procedure above with a temporary subclass alternating the original traffic update and production implementation. Each row measures 600 steps per variant after ten warmup steps. A is original and B reuses the pose. The first pair overlapped the software-rendered drive. Repeat with no concurrent game checks and balance the four-step patterns over eight steps.
+
+| Measured order | Median µs A / B | p95 µs A / B | Total ms A / B |
+| --- | ---: | ---: | ---: |
+| ABBA | 1245 / 1235 | 1532 / 1595 | 768.566 / 763.410 |
+| BAAB | 1233 / 1228 | 1517 / 1547 | 765.121 / 758.723 |
+| ABBA BAAB | 1218 / 1206 | 1514 / 1524 | 753.064 / 751.586 |
+| BAAB ABBA | 1214 / 1199 | 1347 / 1313 | 736.530 / 726.267 |
+
+Median traffic time fell 5–15 µs and total time fell in all four comparisons. The 95th percentile increased 10–63 µs in three runs and decreased 34 µs in one. There is no evidence of a consistent tail improvement or higher rendered FPS.
+
+All four drives matched the previous 128.81 m traffic, pedestrian and rail traces. The separate 900-step graphical drive matched the full movement trace and all six RGB captures from df745934. The traffic_projection test checked 16,384 junction boxes against the original expression, including scaled and tilted poses. junction_queue, traffic_network_contacts and heavy_recovery passed in fresh profiles.
