@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Let western drivers [retrace a blocked manoeuvre](test-reviews/fleet-apron-route-20261227.md#blocked-bay-retreat) when their starting space is free. Checked both directions, pedestrians and saved retreat recovery.
 - [x] Compare [four guarded Station drives](test-reviews/station-sign-occlusion-20261227.md#moving-route-timing-follow-up-at-df8f3545) and add a paired draw comparison tool. The sign timing result reversed between orders, so keep the option off.
 - [x] Apply parked vehicle distance limits to temporary drivers. [Seven camera checks](test-reviews/fleet-apron-route-20261227.md#temporary-driver-distance-limits) verified visibility, shadows and cleanup.
 - [x] Add an opt-in [Station roof sign occlusion check](test-reviews/station-sign-occlusion-20261227.md). Draws fell in 154 of 180 frames. Held frame timing was inconsistent and the option stays off by default.

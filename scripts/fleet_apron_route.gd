@@ -7,6 +7,7 @@ const LOCK := .46
 
 var key: String
 var returning: bool
+var retracing := false
 var cursor := 0
 var count := 0
 var legs: Array[Vector2] = []
@@ -65,17 +66,20 @@ func sample(step: int) -> Transform3D:
 	return Transform3D(basis, axle - basis.z * _rear)
 
 func snapshot() -> Dictionary:
-	return {"key": key, "returning": returning, "step": cursor}
+	return {"key": key, "returning": returning, "step": cursor, "retracing": retracing}
 
 func recover(saved: Variant, actual: Transform3D) -> bool:
 	if not saved is Dictionary or not saved.get("key") is String or saved.key != key:
 		return false
 	if not saved.get("returning") is bool or saved.returning != returning or not saved.get("step") is int:
 		return false
+	if not saved.get("retracing", false) is bool:
+		return false
 	if saved.step <= 0 or saved.step >= count or not actual.is_finite():
 		return false
 	var expected := sample(saved.step)
 	if actual.origin.distance_to(expected.origin) > .001 or not actual.basis.is_equal_approx(expected.basis):
 		return false
+	retracing = saved.get("retracing", false)
 	cursor = saved.step
 	return true

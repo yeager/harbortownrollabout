@@ -12,6 +12,7 @@ var _rig: Wheels
 var _leg := -1
 var _elapsed := 0.0
 var _retry := 0.0
+var _blocked := 0.0
 
 func wheels(game, id: int) -> Wheels:
 	var car: Node3D = game.parked_cars[id]
@@ -31,6 +32,7 @@ func stop(game) -> void:
 	delay = 45.0
 	_elapsed = 0.0
 	_retry = 0.0
+	_blocked = 0.0
 	_leg = -1
 
 func _begin(game, id: int, inbound: bool, resume: bool) -> bool:
@@ -90,13 +92,17 @@ func tick(game, delta: float) -> void:
 	if game.walker.visible and game.walker.position.distance_squared_to(car.position) < 16.0:
 		return
 	if _retry > 0.0:
+		_blocked += delta
 		_retry -= delta
 		return
 	_elapsed = minf(_elapsed + delta, .1)
 	if _elapsed < Route.STEP:
 		return
 	_elapsed -= Route.STEP
-	var leg := route.leg_at(route.cursor + 1)
+	# On the way back use the curvature of the segment just traversed.
+	var direction := -1 if route.retracing else 1
+	var next := route.cursor + direction
+	var leg := route.leg_at(maxi(route.cursor, next))
 	if leg != _leg:
 		_rig.plan_arc(route.legs[leg].y)
 		var ready := _rig.steer(1.6 * Route.STEP)
@@ -108,16 +114,30 @@ func tick(game, delta: float) -> void:
 		if not ready:
 			return
 		_leg = leg
-	var pose := route.sample(route.cursor + 1)
-	if route.cursor + 1 == route.count:
-		pose = game.fleet_home_registry[active].pose
-		if not returning:
-			pose.origin.x -= game.WESTERN_PITCH
+	var pose := route.sample(next)
+	if next == route.count or next == 0:
+		pose = _bay(game, returning if next == route.count else not returning)
 	if not game._restore_fleet_parked([{"id": active, "key": route.key, "pose": pose}]):
 		_retry = .25
+		if _blocked >= 5.0 and not route.retracing:
+			_blocked = 0.0
+			if route.cursor == 0:
+				stop(game)
+			else:
+				var origin := {"id": active, "key": route.key, "pose": _bay(game, not returning)}
+				# Never reserve or teleport into the old space. Check every
+				# intermediate placement again, including the final bay.
+				if game._restore_fleet_parked([origin], false, true):
+					route.retracing = true
 		return
-	_retry = 0.0
-	_rig.roll(route.travel(leg))
-	route.cursor += 1
-	if route.cursor == route.count:
+	_blocked = 0.0
+	_rig.roll(direction * route.travel(leg))
+	route.cursor = next
+	if next == 0 or next == route.count:
 		stop(game)
+
+func _bay(game, home: bool) -> Transform3D:
+	var pose: Transform3D = game.fleet_home_registry[active].pose
+	if not home:
+		pose.origin.x -= game.WESTERN_PITCH
+	return pose
