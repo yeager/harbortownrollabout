@@ -3,10 +3,14 @@ extends RefCounted
 const RADIUS := .135
 const METRES_PER_TURN := 2.65
 const CYCLE_SAMPLES := 128
+const RIDING_LEAN := deg_to_rad(61)
 const HEIGHT := 1.94
 const SEAT := Vector3(0, 1.245, -.175)
 const RIDER := preload("res://characters/commuter.glb")
 
+var cranks: Array[MeshInstance3D] = []
+var treads: Array[MeshInstance3D] = []
+var joints: Array[int] = []
 static var cycle: Array[Quaternion] = []
 var angle := 0.0
 var legs: Array[Dictionary] = []
@@ -32,7 +36,7 @@ func _init(world: Node, model: Node3D, parked := false) -> void:
 		rider.position = SEAT - rest[_bone("Hips")].origin * HEIGHT
 		var hips := _bone("Hips")
 		rig.set_bone_pose_rotation(hips, Quaternion(Vector3.RIGHT,deg_to_rad(40)) * rest[hips].basis.get_rotation_quaternion())
-		_turn(_bone("Spine"),Basis(Vector3.RIGHT,deg_to_rad(58)))
+		_turn(_bone("Spine"),Basis(Vector3.RIGHT,RIDING_LEAN))
 		_turn(_bone("Neck"),Basis(Vector3.RIGHT,deg_to_rad(9)))
 	var gaze := Basis.IDENTITY
 	if parked:
@@ -56,13 +60,20 @@ func _init(world: Node, model: Node3D, parked := false) -> void:
 			_grasp(prefix,side,1 if parked else side)
 		var crank = world._make_box("Crank arm",Vector3(.024,RADIUS,.028),Vector3.ZERO,Color("#98a0a5"),false,mount)
 		var pedal = world._make_box("Pedal tread",Vector3(.102,.028,.074),Vector3.ZERO,Color("#292d30"),false,mount)
+		cranks.append(crank)
+		treads.append(pedal)
 		legs.append({
 			"side": side, "thigh": _bone(prefix+"UpLeg"), "shin": _bone(prefix+"Leg"),
 			"shoe": _bone(prefix+"Foot"), "crank": crank, "pedal": pedal,
 		})
-	if not parked and cycle.is_empty():
-		_bake_cycle()
-	_pose(parked)
+	if not parked:
+		joints = [_bone("Spine"), _bone("Neck")]
+		for prefix in ["Right", "Left"]:
+			for joint in ["Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot"]:
+				joints.append(_bone(prefix + joint))
+		if cycle.is_empty():
+			_bake_cycle()
+	_pose()
 
 func _lower_arm(prefix: String) -> void:
 	var arm := _bone(prefix+"Arm")
@@ -77,7 +88,7 @@ func _lower_arm(prefix: String) -> void:
 			var joint := _bone(prefix+"Hand"+digit+str(j+1))
 			_turn(joint,Basis(Vector3.BACK,deg_to_rad(-12*(j+1))) * relaxed)
 
-func _grasp(prefix: String, side: int, grip_side: int) -> void:
+func _grasp(prefix: String, side: int, grip_side: int, fingers := true) -> void:
 	var arm := _bone(prefix+"Arm")
 	var elbow := _bone(prefix+"ForeArm")
 	var hand := _bone(prefix+"Hand")
@@ -87,6 +98,8 @@ func _grasp(prefix: String, side: int, grip_side: int) -> void:
 	var across := rest[_bone(prefix+"HandPinky1")].origin - rest[_bone(prefix+"HandIndex1")].origin
 	var grip := Basis.looking_at(Vector3(0,-.078,.109), Vector3.RIGHT*side) * Basis.looking_at(palm,across).inverse()
 	_turn(hand,grip)
+	if not fingers:
+		return
 	for digit in ["Index","Middle","Ring","Pinky"]:
 		for j in 3:
 			var joint := _bone(prefix+"Hand"+digit+str(j+1))
@@ -125,31 +138,36 @@ func advance(travel: float) -> void:
 # Both commuters use the same skeleton, crank and seat. Solve one full
 # revolution once, then interpolate local rotations as road distance changes.
 func _bake_cycle() -> void:
+	# Turn about the spine-to-neck axis so the helmet and gaze stay steady.
+	var axis := (_point(_bone("Neck")) - _point(_bone("Spine"))).normalized()
 	for sample in CYCLE_SAMPLES + 1:
 		var phase := TAU * sample / CYCLE_SAMPLES
+		var twist := Basis(axis, deg_to_rad(3.0) * sin(phase))
+		_turn(_bone("Spine"), twist * Basis(Vector3.RIGHT,RIDING_LEAN))
+		_turn(_bone("Neck"), Basis(Vector3.RIGHT,deg_to_rad(9)))
 		var offset := Vector3(0,cos(phase),sin(phase)) * RADIUS
 		for leg in legs:
 			var axle := Vector3(leg.side*.12,.46,-.02)
 			var ankle := axle + offset*float(leg.side) + Vector3(0,.14,-.095)
 			_bend(leg.thigh,leg.shin,leg.shoe,ankle,Vector3(.08*leg.side,0,1))
 			_turn(leg.shoe,Basis.IDENTITY)
-			for index in [leg.thigh,leg.shin,leg.shoe]:
-				cycle.append(rig.get_bone_pose_rotation(index))
+			_grasp("Left" if leg.side > 0 else "Right", leg.side, leg.side, false)
+		for index in joints:
+			cycle.append(rig.get_bone_pose_rotation(index))
 
-func _pose(parked := false) -> void:
+func _pose() -> void:
 	var crank_offset := Vector3(0,cos(angle),sin(angle))*RADIUS
 	var phase := angle * CYCLE_SAMPLES / TAU
 	var sample := mini(floori(phase),CYCLE_SAMPLES-1)
 	var blend := phase - sample
-	var slot := sample * 6
-	for leg in legs:
-		var axle := Vector3(leg.side*.12,.46,-.02)
-		var offset := crank_offset*float(leg.side)
-		leg.crank.position = axle + offset*.5
-		leg.crank.rotation.x = angle + (PI if leg.side < 0 else 0.)
-		leg.pedal.position = axle + offset
-		if parked:
-			continue
-		for index in [leg.thigh,leg.shin,leg.shoe]:
-			rig.set_bone_pose_rotation(index,cycle[slot].slerp(cycle[slot+6],blend))
-			slot += 1
+	var stride := joints.size()
+	var slot := sample * stride
+	for i in 2:
+		var axle := Vector3(-.12 if i == 0 else .12, .46, -.02)
+		var offset := -crank_offset if i == 0 else crank_offset
+		cranks[i].position = axle + offset * .5
+		cranks[i].rotation.x = angle + (PI if i == 0 else 0.)
+		treads[i].position = axle + offset
+	for index in joints:
+		rig.set_bone_pose_rotation(index, cycle[slot].slerp(cycle[slot + stride], blend))
+		slot += 1

@@ -177,10 +177,20 @@ func verify_pedal_motion(item: Dictionary) -> bool:
 		return false
 	var samples: int = 2 * pedals.CYCLE_SAMPLES
 	var step: float = pedals.METRES_PER_TURN / samples
+	var head: Vector3 = pedals._point(pedals._bone("Head"))
+	var shoulder: int = pedals._bone("LeftArm")
+	var neutral: Vector3 = pedals._point(shoulder)
 	for frame in 2 * (samples + 1):
 		var travel := 0.0 if frame == 0 or frame == samples + 1 else (step if frame <= samples else -step)
 		pedals.advance(travel)
 		var phase := TAU * (frame if frame <= samples else 2*samples + 1 - frame) / samples
+		if head.distance_to(pedals._point(pedals._bone("Head"))) > .0001:
+			fail("The rider moved away from the helmet")
+			return false
+		var sway: float = pedals._point(shoulder).y - neutral.y
+		if absf(sway) > .012 or (absf(sin(phase)) > .99 and absf(sway) < .008):
+			fail("Shoulder motion lost its pedal rhythm")
+			return false
 		for leg in pedals.legs:
 			var axle := Vector3(leg.side * .12, .46, -.02)
 			var foot: Vector3 = axle + Vector3(0,cos(phase),sin(phase)) * pedals.RADIUS * leg.side
@@ -199,6 +209,10 @@ func verify_pedal_motion(item: Dictionary) -> bool:
 					fail("Cycling stretched a leg bone")
 					return false
 			var side := "Left" if leg.side > 0 else "Right"
+			var wrist: Vector3 = pedals._point(pedals._bone(side+"Hand"))
+			if wrist.distance_to(Vector3(.12*leg.side,1.188,.532)) > .0001:
+				fail("The rider's wrist slipped off its target")
+				return false
 			var knuckle: Vector3 = pedals._point(pedals._bone(side+"HandMiddle1"))
 			if knuckle.distance_to(Vector3(.12*leg.side,1.065,.6)) > .075:
 				fail("The commuter lost the handlebar grip")

@@ -30,3 +30,13 @@ Godot NG 26443087b on AMD Linux. Captured six 960 × 760 daylight views under so
 The original scene at 6de6547d used 166 mesh instances with pedals. The replacement uses 130. The new rider adds net geometry, with 49,536 bicycle and rider triangles before runtime fittings versus 38,548 originally. Six alternating 2,000-call blocks at 0.045 m per advance measured 2.31–2.36 µs per original call and 1.78–1.84 µs for the new version. Solving inverse kinematics every call had cost 4.43–4.57 µs. This isolated script timer excludes initialization, skinning, rendering and frame scheduling. No overall FPS or Windows claim follows.
 
 The final export passed traffic_turn_indicators, vehicle_occupancy, junction_queue, carton_audio and vehicle_gallery_drive. Each cyclist ran through a full forward and reverse turn with 256 intervals per direction and two stopped samples. The test checks ankle targets to 1 mm in model space, segment lengths, crank endpoints and middle knuckle proximity. It does not measure skin penetration or guarantee hand contact at every fingertip.
+
+## Upper body motion
+
+The original 58° spine rotation placed the left wrist about 5 mm short of its intended position. With the commuting posture reference above, increasing the forward lean by 3° leaves room for elbow flexion. The spine now twists up to 3° around the line from spine to neck. The neck counter-rotates to keep the gaze and helmet steady. The hands are solved against the grips for each baked sample. The 129 samples hold 14 rotations each instead of six. The standing courier has no cycling joints in the playback list.
+
+The [traffic test](../../tests/traffic_turn_indicators.gd) passed both cyclists through 256 steps each way and two stationary samples. Wrists stayed within 0.1 mm of their targets and the head stayed within 0.1 mm of its starting point. The left shoulder moved up to 9.55 mm vertically from neutral in a separate forward sweep. The carton audio and delivery scenario also passed.
+
+![Opposite pedal phases, side view and six in-game views](../verification/commuter-motion-20261227.jpg)
+
+The first version cost 2.08–2.10 µs per advance against 1.74–1.77 µs at cefeff6b. Direct typed crank and tread references removed repeated dictionary lookups. A fresh isolated Linux headless run of six alternating blocks of 2,000 advances at 0.045 m per call measured 1.70–1.79 µs updated and 1.82–1.84 µs original. Both had 130 meshes. Timing excludes baking, skinning and rendering. The daylight captures use pinned Godot NG 26443087b with software OpenGL. The shoulder fabric still pinches and the shared identity remains obvious. Keep the previous quality estimate pending wider review.
