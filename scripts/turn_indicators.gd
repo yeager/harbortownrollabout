@@ -27,16 +27,46 @@ func fit_anchors(actor: Node3D, left_points: Array[Vector3], right_points: Array
 	for point in right_points:
 		_add_lamp(actor, point, size, 1)
 
+# Front and rear offsets in mm (inward, up, outward), followed by
+# the body's depth slopes toward the centreline and upward. Measured
+# offline against the imported fascias to keep mesh reads out of traffic.
+const LENS_FITS := {
+	"fait_pinna.glb": [Vector3(0, -32, -24), Vector2(0.277, -0.019), Vector3(0, 12, -39), Vector2(0.253, -0.633)],
+	"renaud_tindra.glb": [Vector3(40, 28, 41), Vector2(0, 0), Vector3(0, -20, 17), Vector2(0.407, -0.195)],
+	"toya_ylva.glb": [Vector3(8, 0, -21), Vector2(0.539, -0.025), Vector3(32, 8, -3), Vector2(0.362, -0.21)],
+	"voksmark_glimt.glb": [Vector3(12, 16, -21), Vector2(0.346, -0.023), Vector3(4, 8, -38), Vector2(0.318, -0.634)],
+	"pejo_tour.glb": [Vector3(72, 0, 2), Vector2(0.341, -0.022), Vector3(0, -64, 14), Vector2(0.48, -0.009)],
+	"skova_otta.glb": [Vector3(16, 0, -19), Vector2(0.391, -0.023), Vector3(0, 8, -40), Vector2(0.368, -0.633)],
+	"volva_sal.glb": [Vector3(24, 0, -19), Vector2(0.323, -0.02), Vector3(0, -16, 27), Vector2(0.233, 0.005)],
+	"nissla_juni.glb": [Vector3(48, -52, 44), Vector2(0, 0), Vector3(0, 0, -15), Vector2(0.42, -0.135)],
+	"dassa_dunge.glb": [Vector3(-36, 40, 4), Vector2(0.371, 0), Vector3(0, 8, -40), Vector2(0.253, -0.634)],
+	"citron_brygga.glb": [Vector3(0, 0, 13), Vector2(0, 0), Vector3(24, 8, -33), Vector2(0.275, -0.633)],
+}
+
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
 	var frame := Node3D.new()
 	frame.name = "Turn indicators"
 	model.add_child(frame)
 	frame.global_transform = actor.global_transform
 	if model.find_child("Front flasher -1",true,false):
+		var mounts: Array = LENS_FITS.get(model.scene_file_path.get_file(), [])
 		for side in [-1,1]:
 			for prefix in ["Front flasher ", "Rear flasher "]:
 				var marker := model.find_child(prefix+str(side),true,false) as Node3D
-				_add_lamp(frame,actor.to_local(marker.global_position),Vector3(.124,.044,.022),side)
+				var at := actor.to_local(marker.global_position)
+				if mounts.is_empty():
+					_add_lamp(frame, at, Vector3(.124,.044,.022), side)
+					continue
+				var end_sign := signf(at.z)
+				var index := 0 if end_sign < 0 else 2
+				var offset: Vector3 = mounts[index]
+				var slope: Vector2 = mounts[index + 1]
+				var inward := -signf(at.x)
+				at += offset * Vector3(inward, 1, end_sign) * .001
+				_add_lamp(frame, at, Vector3(.120,.040,.018), side)
+				var lens := frame.get_child(-1) as MeshInstance3D
+				lens.basis = Basis(Vector3(1, 0, slope.x * inward * end_sign),
+						Vector3(0, 1, slope.y * end_sign), Vector3.BACK)
 		return
 	if model.scene_file_path.ends_with("/city_bus.glb"):
 		var rear_lens := model.find_child("Amber lens", true, false) as MeshInstance3D

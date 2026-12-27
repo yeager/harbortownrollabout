@@ -10,6 +10,36 @@ func check(ok: bool, message: Variant) -> void:
 		printerr("Failure ", message)
 		failures += 1
 
+# The exterior must cross the housing at its centre and near all four corners.
+func check_lenses(model: Node3D, id: int) -> void:
+	var frame := model.get_node("Turn indicators")
+	check(frame.get_child_count() == 4, ["lens count", id])
+	var parts := model.find_children("*", "MeshInstance3D", true, false)
+	for lens: MeshInstance3D in frame.get_children():
+		var inverse := lens.global_transform.affine_inverse()
+		var outward := Vector3.BACK * signf(lens.position.z)
+		var samples := [Vector3.ZERO]
+		for x in [-.058, .058]:
+			for y in [-.018, .018]:
+				samples.append(Vector3(x, y, 0))
+		var depths := [-INF, -INF, -INF, -INF, -INF]
+		for part: MeshInstance3D in parts:
+			if not part.mesh or not part.visible or frame.is_ancestor_of(part):
+				continue
+			var relative := inverse * part.global_transform
+			if not (relative * part.get_aabb()).grow(.16).has_point(Vector3.ZERO):
+				continue
+			var faces: PackedVector3Array = relative * part.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				for j in samples.size():
+					var p: Vector3 = samples[j]
+					var hit = Geometry3D.segment_intersects_triangle(p + outward * .15,
+							p - outward * .15, faces[i], faces[i+1], faces[i+2])
+					if hit != null:
+						depths[j] = maxf(depths[j], outward.dot(hit))
+		for depth in depths:
+			check(absf(depth) < lens.mesh.size.z * .5, ["lens fit", id, lens.name, depth])
+
 # Measure the actual interior surface over a seated head. Roof rails and spoilers
 # can make a vehicle's overall height misleading.
 func ceiling(body: Node3D, model: Node3D, head: Vector3) -> float:
@@ -56,6 +86,8 @@ func run() -> void:
 			tile.pressed.emit()
 			game._start_game()
 			game._process(1.0/60)
+			if not alma and id in game.EVERYDAY:
+				check_lenses(game.vehicle_model, id)
 			check(game.vehicle_index == id and tile.button_pressed, ["menu",id])
 			check(game.player_wheels.size()==4 and game.front_knuckles.size()==2, ["wheels",id])
 			var driver: Node3D = game.road_driver
