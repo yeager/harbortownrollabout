@@ -1,15 +1,17 @@
 extends SceneTree
 ## Geometry probe. Pass -- --live for normal city updates and pedestrian holds.
 ## Run --save-turn followed by --resume-turn or --takeover with the same isolated profile.
+var partial := "--partial" in OS.get_cmdline_user_args()
 var save_turn := "--save-turn" in OS.get_cmdline_user_args()
 var takeover := "--takeover" in OS.get_cmdline_user_args()
 var resume_turn := takeover or "--resume-turn" in OS.get_cmdline_user_args()
 var live := "--live" in OS.get_cmdline_user_args()
 
+const Route = preload("res://scripts/fleet_apron_route.gd")
 const FleetDriver = preload("res://scripts/fleet_driver.gd")
 const WheelMotion = preload("res://scripts/fleet_wheel_motion.gd")
-const STEER := .46
-const STEP := .05
+const STEER := Route.LOCK
+const STEP := Route.STEP
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -81,14 +83,24 @@ func run() -> void:
 				assert(car.transform.is_equal_approx(destination))
 				continue
 			var replay: bool = resume_turn and not returning
-			var start := home.origin if replay else car.position
-			var offset := destination.origin.x - start.x
-			assert(is_equal_approx(absf(offset), game.WESTERN_PITCH))
-			var rear := rig.rear
+			var route: Route = game._fleet_apron_plan(id, rig, returning, replay)
+			assert(route != null)
+			if replay:
+				assert(route.cursor > 0 and route.cursor < route.count)
+				assert(not route.recover({"key": keys[id], "returning": returning, "step": route.cursor + 1}, car.transform))
+				assert(not route.recover({"key": keys[id], "returning": not returning, "step": route.cursor}, car.transform))
+				for bad in [null, {}, 123, {"key": keys[id], "returning": returning, "step": -1},
+						{"key": keys[id], "returning": returning, "step": route.count},
+						{"key": keys[id], "returning": returning, "step": "1"}]:
+					assert(not route.recover(bad, car.transform))
+				assert(route.cursor == game.road_checkpoint.fleet_apron_v1.step)
+				print("Recovered angled sedan and both displaced neighbours at step ", route.cursor)
+				if takeover:
+					await check_takeover(game, id, car)
+					game._finish_quit(false)
+					return
+			game.fleet_apron_route = route
 			var radius: float = rig.wheelbase / tan(STEER)
-			var passes := 4 if id == game.ELECTRIC_SEDAN else 3
-			var axle := start - Vector3.BACK * rear
-			var angle := 0.0
 			var record := {"id": id, "key": keys[id], "pose": car.transform}
 			var samples := 0
 			var leg_index := 0
@@ -101,32 +113,17 @@ func run() -> void:
 					for surface: int in driver.glazing:
 						assert(driver.cabin.get_active_material(surface).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
 				assert(driver.radius > .12 and driver.radius < .15)
-			for leg in legs(offset, radius, passes):
+			for leg in route.legs:
 				var count := ceili(absf(leg.x) / STEP)
-				var travel := leg.x / count
+				var travel := route.travel(leg_index)
 				rig.plan_arc(leg.y)
-				for step in count:
-					var next := angle + travel * leg.y
-					if leg.y == 0:
-						axle.z += travel
-					else:
-						axle.x += (cos(angle) - cos(next)) / leg.y
-						axle.z += (sin(next) - sin(angle)) / leg.y
-					var yaw := PI + next
-					var basis := Basis(Vector3.UP, yaw)
-					var pose := Transform3D(basis, axle - basis.z * rear)
-					if replay:
-						angle = next
-						if leg_index == 1 and step == count - 1:
-							assert(car.position.distance_to(pose.origin) < .001 and car.basis.is_equal_approx(pose.basis), str("Reloaded ", car.transform, " expected ", pose))
-							print("Recovered angled sedan and both displaced neighbours")
-							if takeover:
-								await check_takeover(game, id, car)
-								game._finish_quit(false)
-								return
-							replay = false
-						continue
-					if step == 0 or (resume_turn and samples == 0):
+				var first := route.cursor - (0 if leg_index == 0 else route.ends[leg_index - 1])
+				if first >= count:
+					leg_index += 1
+					continue
+				for step in range(first, count):
+					var pose := route.sample(route.cursor + 1)
+					if step == first:
 						while true:
 							var ready := rig.steer(STEP * 1.6 if live else PI)
 							var sum := 0.0
@@ -167,17 +164,17 @@ func run() -> void:
 						var spin := old_wheels[i].x.dot(old_wheels[i].y.cross(pivot.basis.y))
 						var tread := asin(spin) * float(pivot.get_meta("radius"))
 						var bottom := pivot.global_basis.x.cross(Vector3.DOWN).normalized()
-						var mid := bottom.rotated(Vector3.UP, (angle - next) * .5)
+						var mid := bottom.rotated(Vector3.UP, -travel * leg.y * .5)
 						assert((chord + mid * tread).length() < .00015, str(id, " tyre ", i, " slip ", chord + mid * tread))
 					for point: Vector3 in rig.points:
 						var wheel := pose * point
-						assert(absf(game._surface_height(wheel.x, wheel.z) - axle.y) < .001)
-					angle = next
+						assert(absf(game._surface_height(wheel.x, wheel.z) - home.origin.y) < .001)
+					route.cursor += 1
 					samples += 1
-				if save_turn and id == game.ELECTRIC_SEDAN and leg_index == 1:
-					print("Saving mid-turn ", car.transform)
-					game._finish_quit(true)
-					return
+					if save_turn and id == game.ELECTRIC_SEDAN and leg_index == 1 and step == (count >> 1 if partial else count - 1):
+						print("Saving mid-turn ", route.cursor, " ", car.transform)
+						game._finish_quit(true)
+						return
 				if graphical and leg_index == 1:
 					await capture(game, id, returning)
 				leg_index += 1
@@ -185,6 +182,8 @@ func run() -> void:
 			assert(car.basis.is_equal_approx(destination.basis))
 			record.pose = destination
 			assert(game._restore_fleet_parked([record]))
+			assert(route.cursor == route.count)
+			game.fleet_apron_route = null
 			driver.detach()
 			assert(not is_instance_valid(driver.person))
 			for surface: int in driver.glazing:
@@ -224,20 +223,6 @@ func check_blocker(game, record: Dictionary, car: Node3D) -> void:
 	person.transform = saved
 	person.visible = was_visible
 
-func legs(offset: float, radius: float, passes: int) -> Array[Vector2]:
-	# Opposite arcs cancel yaw and shift the rear axle by 2R(1-cos(angle)).
-	var angle := acos(1.0 - absf(offset) / (2 * passes * radius))
-	var reach := radius * sin(angle)
-	var curvature := signf(offset) / radius
-	var result: Array[Vector2] = [Vector2(-reach - .3, 0)]
-	var distance := radius * angle
-	for i in passes:
-		result.append(Vector2(distance, curvature))
-		result.append(Vector2(distance, -curvature))
-		distance = -distance
-	result.append(Vector2((reach if passes % 2 == 0 else -reach) + .3, 0))
-	return result
-
 func capture(game, id: int, returning: bool) -> void:
 	var p: Vector3 = game.parked_cars[id].position
 	game.camera.look_at_from_position(p + Vector3(3, 8, 10), p)
@@ -271,6 +256,7 @@ func check_takeover(game, id: int, car: Node3D) -> void:
 		assert(absf(wheel.get_parent().rotation.y) < .001, str(wheel.get_path()))
 	game._save_checkpoint()
 	assert(game.road_checkpoint.vehicle == id)
+	assert(not game.road_checkpoint.has("fleet_apron_v1"))
 	for entry in game.road_checkpoint.fleet_parked_v1:
 		assert(entry.id != id)
 	game.mode = "menu"

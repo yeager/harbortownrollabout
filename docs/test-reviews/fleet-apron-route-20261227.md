@@ -1,0 +1,20 @@
+# Western parking route recovery
+
+The three surveyed cars use the rear axle, wheelbase and 4 m bay pitch to reconstruct each turn. The route stores only leg boundaries and starting poses. Each new position is sampled from its leg start, avoiding accumulation of small errors. The test increments the cursor only after placement succeeds.
+
+An active manoeuvre can add an optional fleet_apron_v1 record to the road checkpoint. Its stable vehicle key must match a parked snapshot entry. The plan helper rejects a wrong key, direction, out-of-range or malformed step, a mismatched heading, or a reconstructed position more than 1 mm away. A missing route leaves the parked snapshot usable. The test requests recovery explicitly. Normal play does not yet start or schedule these manoeuvres.
+
+## Local verification
+
+Use Godot NG 26443087b on Linux with fresh absolute XDG data, cache and configuration directories. Run tests/fleet_apron_turns.gd with --headless --script and pass the following user arguments after --. For each save pair, reuse its isolated directories across two separate processes.
+
+| Arguments | Result |
+| --- | --- |
+| --live | 2,708 positions, 20 moving pedestrians, 30 grid rebuilds |
+| --save-turn --partial then --resume-turn | Step 80 recovered within the curve, 1,782 positions remaining |
+| --save-turn then --resume-turn | Step 104 recovered at the leg boundary, 1,758 positions remaining |
+| --save-turn then --takeover | Entered the angled car, steered, saved without route data, reloaded, exited and drove |
+
+The recovery checks exercise invalid progress and direction without overwriting the valid cursor. This is a functional test. No frame rate claim is made.
+
+Six wide and six cabin views at 1280 × 720 showed the same bay order and seated drivers as before. They were not pixel-identical. Between 215 and 3,073 pixels per view changed by over ten channel levels, including varying shirt colours.

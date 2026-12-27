@@ -531,6 +531,8 @@ var police_gates: Array[Dictionary] = []
 var walker: Node3D
 var parked_cars: Array[Node3D] = []
 var fleet_home_registry: Array[Dictionary] = []
+const FleetApronRoute = preload("res://scripts/fleet_apron_route.gd")
+var fleet_apron_route: FleetApronRoute
 var pending_fleet_restore: Array[Dictionary] = []
 var fleet_restore_retry := 0.0
 # Station displays are scenery. Share rendering limits without assigning playable vehicle IDs.
@@ -2642,6 +2644,11 @@ func _save_checkpoint() -> void:
 		if not workplace.is_empty(): road_checkpoint["workplace_activity_v1"] = workplace
 		CheckpointVehicles.stamp(road_checkpoint, VEHICLE_SCENES_ALL)
 		road_checkpoint["fleet_parked_v1"] = _fleet_parked_snapshot()
+		if fleet_apron_route and fleet_apron_route.cursor > 0 and fleet_apron_route.cursor < fleet_apron_route.count:
+			for entry in road_checkpoint.fleet_parked_v1:
+				if entry.key == fleet_apron_route.key:
+					road_checkpoint["fleet_apron_v1"] = fleet_apron_route.snapshot()
+					break
 		if vehicle_index == BUCKET_TRUCK and not boating and tram_mode == 0:
 			var bucket_job := bucket_jobs.checkpoint_job()
 			if bucket_job >= 0:
@@ -18174,6 +18181,23 @@ func _valid_fleet_home_registry() -> bool:
 				or not item.get("pose", Transform3D()).origin.is_finite():
 			return false
 	return true
+
+func _fleet_apron_plan(id: int, rig: RefCounted, returning: bool, resume := false) -> FleetApronRoute:
+	if id not in [CLASSIC_ESTATE, CLASSIC_FASTBACK, ELECTRIC_SEDAN] or id == vehicle_index:
+		return null
+	var car: Node3D = parked_cars[id]
+	if not car.visible or rig.wheels.size() != 4 or rig.wheelbase < 1:
+		return null
+	var keys := CheckpointVehicles.keys(VEHICLE_SCENES_ALL)
+	var home: Transform3D = fleet_home_registry[id].pose
+	var route := FleetApronRoute.new(keys[id], home.origin, WESTERN_PITCH, rig.rear, rig.wheelbase,
+			4 if id == ELECTRIC_SEDAN else 3, returning)
+	if resume:
+		if not route.recover(road_checkpoint.get("fleet_apron_v1"), car.transform):
+			return null
+	elif not car.transform.is_equal_approx(route.sample(0)):
+		return null
+	return route
 
 func _fleet_parked_snapshot() -> Array[Dictionary]:
 	var snapshot: Array[Dictionary] = []
@@ -36866,6 +36890,7 @@ func _resume_road_checkpoint() -> void:
 	for entry in pending_fleet_restore:
 		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()
+	fleet_apron_route = null
 	if road_checkpoint.has("wheelchair"):
 		wheelchair_entry.chair.restore(wheelchair_entry, road_checkpoint.wheelchair)
 	_reset_crash_tow()
@@ -37267,6 +37292,7 @@ func _resume_road_checkpoint() -> void:
 	_sync_radio()
 
 func _start_game() -> void:
+	fleet_apron_route = null
 	for entry in pending_fleet_restore:
 		(vehicle_selector.get_child(_road_card(entry.id)) as Button).disabled = false
 	pending_fleet_restore.clear()

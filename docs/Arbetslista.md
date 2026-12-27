@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Add [parking route checkpoints](test-reviews/fleet-apron-route-20261227.md) and verify recovery within a curve, at a leg boundary and during player takeover. Automatic scheduling remains open.
 - [x] Fit temporary drivers to the estate, fastback and electric sedan in tests/fleet_apron_turns.gd. Godot NG 26443087b passed 2,708 live poses with palm checks during steering and cabin restoration on departure. Six close views exposed opaque parked glass and a low estate eye line. Reviewed both corrections in daylight and darkness. Automatic scheduling and persistent route intent remain open.
 - [x] Verify individual steering and tyre rotation for three cars in the western parking manoeuvre probe. Godot NG 26443087b on Linux passed 10,832 wheel displacements within 0.15 mm per step during live updates and 1,758 poses after a mid-turn reload. Six rendered turns showed clear neighbouring bays. See the driver check above for follow-up.
 - [x] Add a [facade instance diagnostic](test-reviews/facade-instance-check-20261227.md) for the Station drive. Three held views saved 26–55 draws with identical images. Both guarded timing orders were slower at frame 90, so grouping stays disabled.
