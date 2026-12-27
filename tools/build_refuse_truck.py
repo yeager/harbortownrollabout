@@ -1,4 +1,8 @@
-"""Build the three-axle rear loader and its vehicle-selection portrait."""
+"""Build the procedural truck study and apply its intake and enamel to the assembled GLB.
+
+Other procedural parts lack later cab revisions. Keep the tracked truck as input.
+TRUCK_PORTRAIT renders the study, so use Godot for assembled model checks.
+"""
 from array import array
 import math
 import random
@@ -16,7 +20,7 @@ import build_vehicles as v
 v.clear_scene()
 root = bpy.data.objects.new("Harbor sanitation", None)
 bpy.context.collection.objects.link(root)
-green = v.material("Leaf green enamel", (.035, .38, .105), .35, .29)
+green = v.material("Leaf green enamel", (.026, .321, .087), .24, .38)
 reverse_glass = v.material("Reverse lamp clear lens", (.70,.74,.72), .23, .17)
 amber = v.material("Amber lens", (1, .35, .015), .12, .25, .3)
 
@@ -225,16 +229,35 @@ for pivot_x in (-.82,.14):
         (pivot_x+.722,-3.997,2.286),.007,v.DARK)
 box("Sun visor",(0,-3.92,3.06),(2.29,.24,.12),v.DARK)
 box("Front bumper",(0,-3.90,.82),(2.34,.28,.37),v.DARK,.08)
-box("Grille recess",(0,-3.908,1.39),(1.42,.045,.43),v.BLACK,.034)
-for z in (1.165,1.615):
-    box("Grille horizontal surround",(0,-3.939,z),(1.46,.101,.044),v.DARK,.012)
+# The lower corners clear the signal pods. The upper edge follows the windscreen.
+outline = [(-.892,1.888),(.892,1.888),(.929,1.865),(.937,1.816),
+           (.728,1.252),(.668,1.161),(.582,1.126),(-.582,1.126),
+           (-.668,1.161),(-.728,1.252),(-.937,1.816),(-.929,1.865)]
+def intake_ring(depth, scale):
+    return [(x*scale, depth, 1.50+(z-1.50)*scale) for x,z in outline]
+
+v.profile_loft("Grille recess", [intake_ring(-3.875,1.0),intake_ring(-3.921,1.0)],
+               v.BLACK,root,unwrap=True)
+# Sweep a rolled stainless channel around the opening with a recessed inner edge.
+channel = [(-3.905,1.021),(-3.965,1.021),(-3.987,1.009),
+           (-3.996,.985),(-3.985,.962),(-3.914,.948)]
+v.profile_loft("Grille horizontal surround",
+               [intake_ring(depth,scale) for depth,scale in channel],
+               v.METAL,root,close_ends=False,unwrap=True)
 for side in (-1,1):
-    box("Grille end surround",(side*.711,-3.939,1.39),(.045,.101,.438),v.DARK,.012)
-    box("Grille louvre support",(side*.39,-3.943,1.39),(.038,.041,.392),v.DARK,.006)
-for row in range(6):
-    z = 1.224 + row*.066
-    louvre = box("Radiator louvre",(0,-3.958,z),(1.37,.071,.029),v.DARK,.006)
-    louvre.rotation_euler.x = math.radians(-19)
+    box("Grille louvre support",(side*.39,-3.934,1.50),(.034,.048,.722),v.DARK,.006)
+# A shallow crease on the leading edge catches light above the dark air gap.
+for row in range(5):
+    height = 1.235 + row*.132
+    width = .619 + row*.052
+    blade = v.profile_loft("Radiator louvre", [
+        [(u*width,depth+.019*u*u,height+dz) for depth,dz in
+         [(-3.946,-.032),(-3.983,-.046),(-3.996,-.037),
+          (-3.998,.006),(-3.985,.025),(-3.946,.042)]]
+        for u in (-1,-.70,-.34,0,.34,.70,1)
+    ], v.DARK,root,unwrap=True)
+    for face in blade.data.polygons:
+        face.use_smooth = False
 v.mesh_from_rings("Compactor body", [
     (-1.78,1.20,1.22,3.25,3.5),(-1.59,1.24,1.18,3.37,3.58),
     (2.37,1.24,1.18,3.37,3.58),(2.65,1.18,1.23,3.26,3.46)],green,root)
@@ -601,7 +624,14 @@ bmesh.ops.dissolve_degenerate(cab_mesh, edges=list(cab_mesh.edges), dist=.00005)
 cab_mesh.to_mesh(cab.data)
 cab_mesh.free()
 v.unwrap_ambulance_cab_shell(cab)
-v.export_vehicle(root,"refuse_truck.glb")
+# The assembled asset includes later cab work absent from the procedural base.
+from refuse_front import apply_front
+from tempfile import TemporaryDirectory
+target = project / "vehicles/refuse_truck.glb"
+with TemporaryDirectory() as directory:
+    donor = Path(directory) / "intake.glb"
+    v.export_vehicle(root, str(donor))
+    target.write_bytes(apply_front(target.read_bytes(), donor.read_bytes()))
 if os.getenv("TRUCK_PORTRAIT"):
     scene=bpy.context.scene
     scene.render.engine='BLENDER_WORKBENCH'

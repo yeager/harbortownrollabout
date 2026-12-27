@@ -42,7 +42,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Farm tractor | 75 | 75 | 75 | 60 | 65 | 75 | **60/100** | 40 | [Road ID 21](model-reviews/district-fleet.md) |
 | Food truck | 70 | 65 | 70 | 50 | 65 | 70 | **50/100** | 50 | [Road ID 22](model-reviews/district-fleet.md) |
 | Ride-on mower | 70 | 70 | 75 | 55 | 65 | 60 | **55/100** | 45 | [Road ID 23](model-reviews/district-fleet.md) |
-| Garbage truck | 65 | 60 | 70 | 45 | 55 | 65 | **45/100** | 55 | [Road ID 24](model-reviews/district-fleet.md) |
+| Garbage truck | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Intake and enamel](model-reviews/district-fleet.md#refuse-truck-intake-and-enamel) |
 | Shopping trike | 75 | 65 | 70 | 50 | 75 | 65 | **50/100** | 50 | [Road ID 25](model-reviews/district-fleet.md) |
 | Pickup truck | 65 | 65 | 65 | 55 | 55 | 70 | **55/100** | 45 | [Road ID 26](model-reviews/district-fleet.md) |
 | Rally coupe | 65 | 65 | 70 | 50 | 60 | 65 | **50/100** | 50 | [Road ID 27](model-reviews/district-fleet.md) |
@@ -122,7 +122,7 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 22 | Farm tractor | Road ID 21 | [Provisional 60/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 23 | Food truck | Road ID 22 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 24 | Ride-on mower | Road ID 23 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 25 | Garbage truck | Road ID 24 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 25 | Garbage truck | Road ID 24 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 26 | Shopping trike | Road ID 25 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 27 | Pickup truck | Road ID 26 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 28 | Rally coupe | Road ID 27 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |

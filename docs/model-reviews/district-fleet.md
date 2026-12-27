@@ -16,3 +16,13 @@ Daylight comparisons use [road IDs 20–23](../verification/district-fleet-0.jpg
 ## Wheel loader indicators
 
 [Revised front and rear views](../verification/loader-indicators.jpg) show the right indicators lit. The front pair now move with the articulated wheel guards, independently of the bucket. The rear pair sit on the outer ends of the combination lamps. The pinned Linux gallery test selected both directions and confirmed each centre was within 2 mm of the imported mounting surface. All 77 road selections and three special launches passed. The separate gravel test covered pickup, reload, unloading and receipt creation.
+
+## Refuse truck intake and enamel
+
+The [front reference](<https://commons.wikimedia.org/wiki/File%3AMercedes_Econic_2630L_Refuse_Truck.jpg>) and [oblique reference](<https://commons.wikimedia.org/wiki/File%3ANorse_Mercedes_Econic_2629_Refuse_Truck.jpg>) show a wide upper inlet tapering toward the bumper. The game keeps its own green finish, separate lamp pods and unbranded front. [Matched Godot views](../verification/refuse-intake.jpg) show the old model on the left. The right uses five folded blades, a rolled surround and darker enamel with roughness raised from 0.29 to 0.38 and metallic reduced from 0.35 to 0.24. The grille has clearer depth. The broad side panels still lack convincing surface variation. Detail rises to 65, likeness to 60 and material response to 50.
+
+The initial unrestricted rebuild lost the newer dashboard and handle locks. The dashboard test caught it. The generator now reads the tracked assembled GLB and transfers only the intake and enamel. Keep that GLB as a build input. An independent rebuild matched positions, normals and indices. Two grille UV streams differed. All mesh streams outside the intake match the original. The Blender game profile on the procedural cab shell and intake passed with n-gon and unused material warnings. Its ground check covered the cab alone. Reimport of the assembled GLB found 568 UV-equipped meshes and no degenerate triangles, down from 572 meshes and 137,528 triangles to 136,024 triangles. No FPS inference follows.
+
+The pinned Linux dashboard test passed ten sight lines for both drivers. Minimum seated roof clearance was 224 mm for Axel and 332 mm for Alma. The fixed geometry test retained 87 LOD levels.
+
+[Assembled daylight views](../verification/refuse-city.jpg) include the town lettering, right signals and driver. The route test passed interrupted lift recovery, all villa pickups, unloading and payment.
