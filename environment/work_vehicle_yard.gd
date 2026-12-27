@@ -2289,7 +2289,10 @@ func build_milling_machine(parent: Node3D) -> void:
 	for part in formed_housing.find_children("*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).material_override = city._material(WHITE)
 	_box(parent,"Operator platform",Vector3(1.92,.17,1.42),Vector3(0,1.55,-.77),STEEL)
-	_box(parent,"Sun canopy",Vector3(2.26,.13,1.88),Vector3(0,3.03,-.74),WHITE)
+	var canopy: MeshInstance3D = _box(parent,"Sun canopy",Vector3(2.26,.13,1.88),Vector3(0,3.03,-.74),WHITE)
+	var canopy_scene := preload("res://environment/road_mill_canopy.glb").instantiate()
+	canopy.mesh = (canopy_scene.find_child("Canopy", true, false) as MeshInstance3D).mesh
+	canopy_scene.free()
 	# Front-only canopy lights; rear work lights must not join the light horn.
 	for side in [-1,1]:
 		var lamp := _pivot(parent,"Mill forward lamp %s" % side,Vector3(side*.96,2.88,-1.69))

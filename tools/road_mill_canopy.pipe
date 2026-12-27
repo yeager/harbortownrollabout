@@ -1,0 +1,3 @@
+# Rounded protective canopy within the original roof envelope.
+# Bob X is width, Y is length and Z maps to Godot height.
+Canopy = box(2.26,1.88,.13) | bevel(vertical,.19,4) | bevel(top_rim,.045,2) | bevel(bottom_rim,.018,1) | mat("mill canopy enamel",color=(.90,.90,.86),roughness=.52)
