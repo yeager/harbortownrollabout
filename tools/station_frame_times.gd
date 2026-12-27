@@ -15,6 +15,7 @@ extends SceneTree
 ## Add --pickup-open to --pickup-cells for elevated ABBA samples and user:// images.
 ## Add --pickup-cells to --parking-breakdown to test spatial batches at the last stop.
 ## Add --parking-controls to compare full mesh detail and bypass occlusion in the last frozen view.
+## Use --facade-instances for three held facade comparisons instead of route timings.
 ## Use --parking-breakdown with --experimental-parked-batching for three frozen views instead of timings.
 ## Use --draw-breakdown to stop at 25% of the route and isolate geometry groups instead of recording timings.
 ## Add --update-phases to include instrumented game update durations in the CSV.
@@ -229,6 +230,7 @@ func run() -> void:
 	var expected_traffic := ""
 	var expected_trajectory := ""
 	var sample_frames := 240
+	var facade_check = preload("res://tools/facade_instance_check.gd").new() if "--facade-instances" in options else null
 	var max_frame_ms := INF
 	var min_drive_progress := 0.0
 	for option in options:
@@ -982,6 +984,13 @@ func run() -> void:
 				route_positions.append(Vector2(x, lane_z))
 			draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 			primitives.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		if facade_check and frame > 0 and frame in [roundi(sample_frames * .25), roundi(sample_frames * .5), sample_frames]:
+			var valid_facades: bool = await facade_check.check(game, frame)
+			if not valid_facades or frame == sample_frames:
+				game._finish_quit(false, 0 if valid_facades else 1)
+				return
+			await process_frame
+			previous_draw_count = completed_draws[0]
 		if "--parking-breakdown" in options and frame > 0 and frame in [roundi(sample_frames * .25), roundi(sample_frames * .6), sample_frames]:
 			var valid_parking := await _parking_breakdown(game, frame)
 			if valid_parking and frame == sample_frames and "--parking-controls" in options:
