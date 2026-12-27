@@ -68,3 +68,17 @@ The scratch drive set day_phase to 0.5 while leaving time_mode at its default 3 
 On the original reel, the existing update_phase_profile.gd PhaseProbe isolated 40.846 ms in the first daylight call and 0.055 ms in the next. A separate guarded diagnostic logged the default mode as 3, then set time_mode to 0 and day_phase to 0 before updating lighting and warming up. Daylight took 0.035 and 0.019 ms. The first complete interval changed from 63.389 to 20.193 ms. Both diagnostics matched the two route hashes, 361 focused frames and 12 harvested cells. This isolates a fixture problem. It does not show a gameplay improvement.
 
 For fresh comparisons, select fixed day or fixed night explicitly before warm-up and assert that mode and rendered night factor remain unchanged on every measured frame. Keep the full first frame and recheck endpoint draws and images under the selected lighting.
+
+## Fixed noon comparison
+
+Repeat the 971474e9 cab protocol above with time_mode and day_phase set to zero before the daylight update and 120 warm-up frames. Reject any measured update where time_mode, day_phase, last_night or rendered_street_light_and_tree_night differs from zero. Both orders passed separate 30 s preflights. Each drive passed the settling and PID checks, held focus for all 361 samples and matched traffic 645548869, poses 180897394 and 12 harvested cells. First intervals ranged from 18.065 to 23.762 ms and remain included.
+
+| Order | Original FPS | Grouped FPS | Original p99 ms | Grouped p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| ABBA | 77.99 | 74.93 | 19.358 | 20.529 |
+| BAAB | 83.07 | 88.24 | 23.178 | 20.107 |
+| Both | 80.45 | 81.04 | 22.602 | 20.430 |
+
+Throughput uses total frames divided by total elapsed time. Each pooled variant contains 1,444 samples. Percentiles use the higher sample. Grouping increased mean frame time by 0.609 and 0.436 ms in ABBA and reduced it by 1.332 and 0.077 ms in BAAB. Pooled median time increased from 11.438 to 11.630 ms. Both throughput and p99 changed direction between orders.
+
+All four original endpoints had 326 draws and all four grouped endpoints had 270. All eight 960 × 600 PNGs were byte-identical (SHA-256 `75f99d25e4a933a659125a47ee564573cc024eac61b1bca39dcfeea572ffa3d5`). The cab view retained the header and crop rows. This checks only the endpoint. Keep the original reel. The draw reduction did not deliver a repeatable AMD Linux speedup. Revisit only with a different implementation or new profiling evidence.
