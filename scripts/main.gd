@@ -34619,6 +34619,29 @@ func _build_town_map() -> void:
 	chart.water_bounds = CANAL_BOUNDS
 	chart.water_extension = SOUTH_BASIN
 	chart.configure(navigator,PackedVector3Array([TARGETS[0],TARGETS[1],TARGETS[2],SCHOOL_CURB,STATION_DROP,counter,FLOUR_CURB,BOULE_BENCH_APPROACH,shops.pizzeria_entrance(),shops.storefront_entrance("Sweet shop"),shops.storefront_entrance("Momo & Bori"),FOUNTAIN_APPROACH,LAUNCH_MAP_STOP,shops.storefront_entrance("Toy Harbour"),suburban_villas.MAP_STOP,dax.MAP_STOP,AviationMuseum.MAP_STOP,TIPPER_PICKUP,ConstructionSite.MAP_STOP,Warehouse.MAP_STOP,PavingSite.SPAWN,ConcretePlant.SPAWN,MonsterCourse.MAP_STOP,GLASGARDEN_MAP_STOP,POLICE_BOAT_MAP_STOP,HarvestLandmark.MAP_STOP,SpaceMuseum.MAP_STOP,PAINT_MAP_STOP,ShoppingCenter.MAP_STOP,BRICK_PAINT_BAY,WashHall.SITE]),MAP_NAMES)
+	# The embedded map pauses the city. Cover the entire viewport before
+	# suspending its 3D pass, keeping the interactive chart in its own window.
+	var backdrop := TextureRect.new()
+	backdrop.name = "TownMapBackdrop"
+	backdrop.texture = chart.aerial_texture
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.self_modulate = Color(.22, .29, .35)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	backdrop.hide()
+	ui.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.visibility_changed.connect(func():
+		if dialog.visible:
+			if paused and dialog.is_embedded() and backdrop.texture and not get_viewport().disable_3d:
+				backdrop.show()
+		else:
+			backdrop.hide()
+	)
+	backdrop.visibility_changed.connect(func():
+		get_viewport().disable_3d = backdrop.is_visible_in_tree()
+	)
 	for step in range(65):
 		var point := monster_course.to_global(monster_course.pose(MonsterCourse.LAP*step/64.0).origin)
 		chart.race_course.append(Vector2(point.x,point.z))
@@ -34770,6 +34793,10 @@ func _build_town_map() -> void:
 		dialog.ok_button_text = tr("Close")
 		_toggle_pause()
 		dialog.popup_centered()
+		# The first layout uses the narrower pre-popup legend. Drop any
+		# excess height once its buttons have wrapped to the actual width.
+		if dialog.is_embedded() and not get_tree().process_frame.is_connected(dialog.reset_size):
+			get_tree().process_frame.connect(dialog.reset_size, CONNECT_ONE_SHOT)
 		var map_focus: Control = address_picker.street if free_drive and not map_goal_address.is_empty() else focused_stop
 		map_focus.grab_focus.call_deferred()
 	)

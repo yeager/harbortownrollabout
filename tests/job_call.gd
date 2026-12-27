@@ -79,19 +79,33 @@ func run() -> void:
 	assert(not paused and not game.phone.job_ringtone.playing and game.job_call_offered)
 	game.phone.job_ringtone.play()
 	var town_map: Window = game.get_node("TownMap")
+	var backdrop := game.ui.get_node("TownMapBackdrop") as TextureRect
+	var was_disabled := root.disable_3d
 	var cancel_route := town_map.find_child("CancelRoute", true, false) as Button
 	game.map_button.pressed.emit()
 	assert(not cancel_route.is_visible_in_tree())
 	assert(town_map.visible and not game.phone.job_ringtone.playing)
+	if town_map.is_embedded() and not was_disabled and backdrop.texture:
+		assert(backdrop.is_visible_in_tree() and root.disable_3d)
+		game.ui.hide()
+		assert(not root.disable_3d)
+		game.ui.show()
+		assert(root.disable_3d)
 	assert(game.message == game.JOB_CALL_MESSAGE)
 	town_map.find_child("TownMapChart", true, false).picked.emit(2)
 	assert(not town_map.visible and game.map_goal != Vector3.INF)
+	assert(not backdrop.visible and root.disable_3d == was_disabled)
 	assert(not game.phone.job_ringtone.playing and game.phone.unread == 1)
 	assert(game.message_timer == 0.0 and game.job_call_driving_time == 0.0)
 	assert(game.status_label.text != game.tr(game.JOB_CALL_MESSAGE))
+	# A caller that already disabled 3D retains ownership after cancellation.
+	root.disable_3d = true
 	game.map_button.pressed.emit()
+	assert(not backdrop.visible)
 	assert(cancel_route.is_visible_in_tree())
 	cancel_route.pressed.emit()
+	assert(root.disable_3d)
+	root.disable_3d = was_disabled
 	assert(game.map_goal == Vector3.INF)
 	game._update_job_call(threshold)
 	assert(game.phone.messages.count(game.JOB_CALL_MESSAGE) == 1)
