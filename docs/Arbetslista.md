@@ -1,5 +1,6 @@
 # Arbetslista för Full rulle i Sjöstaden
 
+- [x] Verify [straight-track placement for the live trams](test-reviews/tram-straight-20261227.md) on both routes. The isolated placement cost fell by 4.45% and 6.89%.
 - [x] Add [optional city lighting, reflections, portrait focus and imported surface detail](test-reviews/city-optics-20261227.md).
 - [ ] Measure the new effects separately on hardware after investigating the baseline AMD graphics timeout. Check canopy rays at street level.
 - [x] Test [early height rejection for road mud](test-reviews/road-mud-height-20261227.md). Keep the original shader after two guarded orders showed no throughput gain.

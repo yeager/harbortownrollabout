@@ -33,6 +33,15 @@ static func _outer_bogie_offset(route: Curve3D, at: float, length: float, hinge:
 	# Search the same 15-bit interval as the original bisection. Interpolation
 	# usually locates its final cell in a few track samples on straight sections.
 	const CELLS := 32768
+	# On straight track the two fixed spans predict the final search cell.
+	# Check both boundaries against the baked rail before accepting it.
+	const STRAIGHT := MIDDLE_HALF_HINGE_SPAN + OUTER_HINGE_TO_BOGIE
+	const CELL := floori((STRAIGHT - 7.0) * CELLS / 9.0)
+	const START := 7.0 + 9.0 * CELL / CELLS
+	const END := 7.0 + 9.0 * (CELL + 1) / CELLS
+	if _bogie_center(route, at - side * END, length).distance_to(hinge) >= OUTER_HINGE_TO_BOGIE \
+			and _bogie_center(route, at - side * START, length).distance_to(hinge) < OUTER_HINGE_TO_BOGIE:
+		return at - side * ((START + END) * .5)
 	var low := 0
 	var high := CELLS
 	var low_distance := _bogie_center(route, at - side * 7.0, length).distance_to(hinge)
