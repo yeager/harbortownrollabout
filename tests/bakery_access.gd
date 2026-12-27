@@ -19,8 +19,8 @@ func run() -> void:
 			var backing := plate.get_child(0) as MeshInstance3D
 			var local: Transform3D = home.global_transform.affine_inverse()
 			var bounds := local * backing.global_transform * backing.get_aabb()
-			var trim := home.find_child("Front cladding course*",true,false) as MeshInstance3D
-			var wall := local * trim.global_transform * trim.get_aabb()
+			var shell := home.find_child("Timber house shell",true,false) as MeshInstance3D
+			var wall := local * shell.global_transform * shell.get_aabb()
 			if absf(bounds.position.z-wall.end.z) > .001 or bounds.position.x < -2.45 or bounds.end.x > -.85:
 				printerr("Address overlaps a window, floats or clips the door at ",home.position)
 				quit(1)

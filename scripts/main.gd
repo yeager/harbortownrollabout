@@ -14406,7 +14406,7 @@ func _finish_library_granite(model: Node3D) -> void:
 
 func _bakery_plaque(home: Node3D) -> Vector3:
 	# Leave the 42 mm plate against the cladding between the door and window.
-	return home.to_global(Vector3(-1.67,1.85,5.6905))
+	return home.to_global(Vector3(-1.67,1.85,5.671))
 
 func _lower_bakery_door(model: Node3D, pavement_height: float) -> void:
 	var door := model.find_child("Bakery glazed door", true, false) as MeshInstance3D

@@ -4,8 +4,11 @@ extends RefCounted
 var shelves: Dictionary[StringName, ArrayMesh] = {}
 var crust := ShaderMaterial.new()
 var backing := ShaderMaterial.new()
+var siding := ShaderMaterial.new()
 
 func _init() -> void:
+	siding.shader = preload("res://environment/fire_station_siding.gdshader")
+	siding.set_shader_parameter("ochre_red", Color("#a43b2c"))
 	crust.shader = preload("res://environment/bakery_display.gdshader")
 	backing.shader = preload("res://environment/bakery_backing.gdshader")
 
@@ -14,6 +17,12 @@ func set_night(night: float) -> void:
 	backing.set_shader_parameter("night",night)
 
 func install(home: Node3D) -> void:
+	# Carry the same board seams through the gables and around the rear wall.
+	for title in ["Timber house shell", "Bakery timber gables"]:
+		var wall := home.find_child(title, true, false) as MeshInstance3D
+		wall.material_override = siding
+	for strip in home.find_children("*cladding course*", "MeshInstance3D", true, false):
+		strip.free()
 	var loaves := home.find_children("Bread in the window*", "MeshInstance3D", true, false)
 	for panel: MeshInstance3D in home.find_children("Shop window recess*", "MeshInstance3D", true, false):
 		panel.material_override = backing

@@ -78,3 +78,35 @@ Pinned Godot NG 26443087b, Linux llvmpipe Compatibility, eight workers, 35 m far
 | 13 | 411 | 375 | 56.86 | 56.29 |
 
 The combined shader prototype took longer in seven views. Splitting off the unshaded backing reduced the number of slower views to five in this sample. View 03 still had a slow block (68.89 and 55.83 ms updated). Grouping submitted up to 1,020 extra primitives at an angle despite saving 27–44 draws. Treat this as a visual change with a possible cost. There is no demonstrated FPS gain or hardware or Windows result. The upper windows and repeated facade design remain open.
+
+## Continuous timber siding
+
+The [Dalarna café illustration](https://dalarna.nu/lokala-kafeer-dalarna/) informed the contrast of vertical red boards with cream window surrounds. It is a design reference, not a measured original. The sheltered storefront and existing bakery signage remain. A shared painted timber shader now shades the shell and gables, including the previously bare rear. Board relief is simulated. The separate stone foundation already covers the bottom 68 cm. The plaque moved inward by 19.5 mm to meet the shell after removing the projecting strips.
+
+The previous [facade instance test](../test-reviews/facade-instance-check-20261227.md) retained the old geometry. This revision removes 17 front and 34 side strips per instance during installation. The eight buildings now have 408 fewer live mesh nodes, with no change to the imported GLB. The walls share the station siding shader with a bakery-specific red.
+
+![Old horizontal trim and revised vertical boards from the front and rear in day and night lighting](../verification/bakery-siding.jpg)
+
+Provisional core axes S 70, D 50, C 70, M 45, L 55, I 60. The lowest axis rises from 40 to **45/100**. The gables and rear now respond to changing light across individual boards. The large cup sign is washed out in direct sun. The rear remains windowless and the roof needs weathering.
+
+Pinned Godot NG 26443087b on Linux with software OpenGL, 900 × 720. The static comparison changed only the wall finish and strip visibility in the same scene. Original, revised, revised, original with three frames settling and six measured in each block. This excluded the plaque move.
+
+| View | Original ms/frame | Revised ms/frame | Draws before and after |
+| --- | ---: | ---: | ---: |
+| Day front | 134.40 | 126.19 | 10244 → 10040 |
+| Day rear | 120.55 | 121.49 | 9838 → 9736 |
+| Night front | 127.74 | 118.69 | 6744 → 6540 |
+| Night rear | 146.45 | 151.02 | 3633 → 3565 |
+
+The moving camera comparison used a paused city. The original control restored the 408 imported strips and old wall finish in the revised scene. Both paths kept the new plate position. In the first run the initial revised daylight pass had 147919 draws versus 115294 on each repeat. Including startup yielded 6.25 → 5.74 FPS in daylight and 7.34 → 7.13 at night. A separate run warmed each variant through the full approach before timing.
+
+For each lighting condition, warm original and revised once each, then alternate ABBA BAAB with A as original. Each pass settles for four frames then moves through 14 points at (10−k, 3.8, 13−0.23k) relative to the core bakery, looking at (0,3,5) relative to it. Four passes per variant, 56 frames total per variant per light. FPS equals measured frames divided by elapsed time.
+
+| Warm approach | Original FPS | Revised FPS | Total draws per pass |
+| --- | ---: | ---: | ---: |
+| Day | 6.157 | 6.863 | 118031 → 115235 |
+| Night | 7.050 | 7.693 | 79405 → 76854 |
+
+![End of approach before and after the wall change](../verification/bakery-siding-approach.jpg)
+
+This is one warmed software-rendering run. It does not establish a general driving improvement, GPU speedup or Windows result. The rear and startup costs remain open. Passed bakery_display, bakery_access, bakery_contact_release and building_occlusion. All eight address plates now meet the shell within 1 mm.
