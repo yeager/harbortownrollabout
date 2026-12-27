@@ -96,6 +96,12 @@ func _build_cab(cab: Node3D, yard: Node3D) -> void:
 	var rear_glass: MeshInstance3D = yard._box(cab,"Rear cab window",Vector3(1.45,1.08,.012),Vector3(0,2.40,.769),GLASS)
 	rear_glass.material_override = glazing
 	yard._box(cab,"Front fascia",Vector3(1.78,.34,.09),Vector3(0,1.56,-.72),PAINT)
+	var console_scene := preload("res://environment/road_grader_console.glb").instantiate()
+	var console_source := console_scene.find_child("Console", true, false) as MeshInstance3D
+	var console: MeshInstance3D = yard._box(cab,"Instrument console",Vector3(.64,.22,.23),Vector3(0,1.66,-.51),DARK)
+	console.mesh = console_source.mesh
+	console_scene.free()
+	yard._box(cab,"Instrument display",Vector3(.32,.08,.012),Vector3(0,1.70,-.385),STEEL)
 	for side in [-1,1]:
 		yard._shaft(cab,"Raked front pillar %s" % side,Vector3(side*.87,1.69,-.81),Vector3(side*.90,2.97,-.38),.061,DARK)
 		yard._shaft(cab,"Rear pillar %s" % side,Vector3(side*.87,1.69,.67),Vector3(side*.90,2.97,.59),.061,DARK)

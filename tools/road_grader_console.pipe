@@ -1,0 +1,5 @@
+# Rounded grader instrument console and short adjustable pedestal.
+# Bob Z is height; glTF maps it to Godot Y.
+def housing() = box(.64,.23,.22) | bevel(vertical,.055,3) | bevel(top_rim,.035,3)
+def stem() = box(.18,.15,.23,at=(0,0,-.16)) | bevel(vertical,.03,3)
+Console = (housing() + stem()) | mat("instrument enclosure",color=(.188,.220,.235),roughness=.69)

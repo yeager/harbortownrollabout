@@ -2,7 +2,7 @@
 
 ## Provenance and actual behavior
 
-The isolated source is a `git archive` of authoritative game main `8a87ee1a`, tested with the pinned Godot NG build `26443087b` and private XDG profile. Game code in `scripts/main.gd` is unchanged through main `843180f2`. This review is about a private scratch pilot; no active gameplay implementation was added.
+The initial isolated source is a `git archive` of authoritative game main `8a87ee1a`, tested with the pinned Godot NG build `26443087b` and private XDG profile. The later route and graphical review uses a fresh archive of main `9e02af6c`; `scripts/main.gd` did not change between those revisions. This review is about private scratch pilots; no active gameplay implementation was added.
 
 Normal game `_process(0.05)` updates over 7,200 ticks kept all 77 parked drivable vehicles at their original transforms (0.0 m displacement every simulated minute), while all 16 ambient traffic rigs moved. A 1280×720 pinned graphical start/three-minute pair showed the western parking row unchanged. Autonomous rotation of the selectable fleet remains missing.
 
@@ -19,3 +19,11 @@ The private pilot used existing actor roots but instantiated replacement car mes
 ## Integration gate
 
 Keep the pilot out of active gameplay. A controller needs atomic lease start, selection cancellation, start/resume visibility reconciliation, offscreen arrival hold, safe rollback and serialized trip state (or an explicit documented rollback policy). It also needs compatible vacant bays and swept paths for the full fleet, close wheel/driver visuals, comparable guarded AMD frame/draw measurements and native platform acceptance. The scratch evidence is at `/home/yeager/.cache/ht-fleet-turnover-8a87-20261227/RESULT.md`; no FPS claim is made.
+
+## Current-main wheel and steering rejection
+
+Fresh `9e02af6c` probes located the original ID 7 route's 0.165 m single-wheel step at the raised z=-59..-56 strip (parking surface -0.100 m, strip +0.065 m). Short routes staying on the flat apron avoided the step and static bounds but turned nearly in place. A smooth 9.514 m arc to the same vacant bay had zero sampled terrain steps and static/parked intersects, yet its minimum radius was 2.376 m. Production traffic steering clamps front-wheel angle to ±0.48 rad; ID 7's 2.64 m wheelbase therefore needs at least 5.071 m radius to match its body yaw. This arc is rejected.
+
+ID 75 had a zero-step, static-clear 16.735 m arc to its bay, but minimum radius was 3.387 m versus 5.855 m required by its 3.048 m wheelbase and the same steering clamp. Looser arcs crossed a 0.080 m raised strip. A farther destination at x=-256 validated when parked but its candidate arcs hit existing parked vehicles in 93–140 sampled poses. These results reject the surveyed paths, not all citywide route possibilities.
+
+Pinned AMD OpenGL Compatibility captured both cars moving in current-city context at 1280×720. [Day wide](../verification/fleet-turnover-two-lease-day-20261227.png), [night wide](../verification/fleet-turnover-two-lease-night-20261227.png), [ID 7 day close](../verification/fleet-turnover-two-lease-id7-close-day-20261227.png), [ID 75 night close](../verification/fleet-turnover-two-lease-id75-close-night-20261227.png). The sampled tyres appear near the level apron, but the car bodies turn much faster than the steered front wheels. No route is ready for active gameplay, and these rendered checks do not establish frame cost. Exact scripts, sweep outputs and remaining limits are in `/home/yeager/.cache/ht-fleet-turnover-9e02-20261227/RESULT.md`.
