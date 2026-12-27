@@ -56,6 +56,22 @@ var rig: Skeleton3D
 var clothing: Node3D
 var active_name := ""
 var originals := {}
+var outfits: Dictionary[String, Node3D] = {}
+
+func _outfit(who: String) -> Node3D:
+	if outfits.has(who):
+		return outfits[who]
+	var path := "user://portraits/%s-outfit.glb" % who
+	if not FileAccess.file_exists(path) or not meshes.get(who):
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(path), state) != OK:
+		return null
+	var scene := doc.generate_scene(state)
+	if not scene:
+		return null
+	return scene
 
 func dress(actor: Node3D, alma: bool) -> void:
 	var who := "Alma" if alma else "Axel"
@@ -63,28 +79,23 @@ func dress(actor: Node3D, alma: bool) -> void:
 		return
 	active_name = who
 	if clothing:
-		clothing.free()
-	clothing = null
+		clothing.hide()
+		clothing.process_mode = Node.PROCESS_MODE_DISABLED
 	rig = null
 	for part in originals:
 		if is_instance_valid(part):
 			part.layers = originals[part]
 	originals.clear()
-	var path := "user://portraits/%s-outfit.glb" % who
-	if not FileAccess.file_exists(path) or not meshes.get(who):
-		return
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(path), state) != OK:
-		return
-	clothing = doc.generate_scene(state)
+	clothing = _outfit(who)
 	if not clothing:
 		return
 	var rigs := clothing.find_children("*", "Skeleton3D", true, false)
 	if rigs.size() != 1:
 		clothing.free()
+		clothing = null
 		return
 	rig = rigs[0]
+
 	# Store each side in pose order. Bone indices can differ between profiles.
 	joints.clear()
 	rest.clear()
@@ -94,6 +105,8 @@ func dress(actor: Node3D, alma: bool) -> void:
 		var index := rig.find_bone(key)
 		if index < 0:
 			clothing.free()
+			clothing = null
+			rig = null
 			return
 		joints.append(index)
 		rest.append(rig.get_bone_global_rest(index))
@@ -113,7 +126,12 @@ func dress(actor: Node3D, alma: bool) -> void:
 		for piece in pieces:
 			originals[piece] = piece.layers
 			piece.layers = 0
-	actor.add_child(clothing)
+	# Keep at most two fitted bodies. The walker owns both until teardown.
+	if not outfits.has(who):
+		actor.add_child(clothing)
+		outfits[who] = clothing
+	clothing.process_mode = Node.PROCESS_MODE_INHERIT
+	clothing.show()
 	pose(actor)
 
 func _joint(slot: int, origin: Vector3, turn: Basis) -> void:

@@ -11,7 +11,8 @@ func run() -> void:
 	game.set_process(false)
 	game._change_seat()
 	var actor: Node3D = game.walker
-	for alma in [false, true, false]:
+	var bodies := {}
+	for alma in [false, true, false, true]:
 		var who := "Alma" if alma else "Axel"
 		var head := FileAccess.file_exists("user://portraits/%s-lod.glb" % who)
 		var outfit := head and FileAccess.file_exists("user://portraits/%s-outfit.glb" % who)
@@ -27,6 +28,9 @@ func run() -> void:
 		assert((actor.get_node("Jacket").layers == 0) == outfit)
 		if outfit:
 			var rig: Skeleton3D = game.local_portraits.rig
+			if bodies.has(who):
+				assert(bodies[who] == game.local_portraits.clothing)
+			bodies[who] = game.local_portraits.clothing
 			var knee := rig.find_bone("LKnee")
 			var start := rig.get_bone_global_pose(knee)
 			for i in 10:
@@ -34,5 +38,9 @@ func run() -> void:
 				game.local_portraits.pose(actor)
 				assert(rig.get_bone_global_pose(knee).is_finite())
 			assert(not start.is_equal_approx(rig.get_bone_global_pose(knee)))
+		for name in bodies:
+			var body: Node3D = bodies[name]
+			assert(body.visible == (name == who))
+			assert((body.process_mode == Node.PROCESS_MODE_DISABLED) == (name != who))
 		print(who, " local head ", head, " walking rig ", outfit)
 	game._finish_quit(false)

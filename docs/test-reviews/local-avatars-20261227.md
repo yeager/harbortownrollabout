@@ -13,3 +13,13 @@ The pinned engine's meshoptimizer reorders generated garment indices once. Compa
 ## Walking rig cache
 
 Compared with 989f683b using the same fitted skeleton in one headless process on Linux. For Axel, Alma and Axel again, all joint transforms matched exactly across 120 gait updates per selection. Across 24 alternating-order pairs of 3,000 pose calls the median dropped from 6.44 to 5.22 microseconds per call. This measures script cost only. Both profile tests passed. All 16 non-menu PNGs matched byte for byte in software OpenGL. The menu captures differed across the frame but visual review found no change to the profile controls.
+
+## Repeat character switches
+
+The walker retains up to two fitted bodies until teardown. After both profiles have been used, one extra mesh, skeleton and its textures stay resident. The inactive body is hidden with processing disabled. Initial loading still imports each GLB once.
+
+On Linux with Godot NG 26443087b, start on foot in a fresh profile with both fitted bodies. Disable game processing and alternate Axel and Alma 16 times. Time only the call to `_apply_player_appearance()` with `Time.get_ticks_usec()`. Excluding the first pair, the median fell from 51.25 ms at 2e506bae to 0.32 ms across 14 switches per build. This measures a headless CPU pause during selection. It does not measure continuous gameplay FPS.
+
+The local portrait test passed with both bodies, neither portrait installed, and both heads with only Axel's fitted body. It checks reuse, inactive visibility and processing, fallback clothing and knee motion.
+
+Linux software OpenGL produced byte-identical PNGs for six repeat walking views and two seated views at 900 × 760. Draw counts matched for these views. The startup menu captures differed before switching profiles. The same controls and portraits were visible in both.
