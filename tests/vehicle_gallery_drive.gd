@@ -579,6 +579,22 @@ func check_driving(game) -> void:
 					quit(1)
 					return
 			game.driven_turn_signals.advance(0.0, 0.0, false)
+		if index == game.HUNTSMAN:
+			var signals = game.driven_turn_signals
+			for direction in [-1, 1]:
+				signals.advance(direction, 0.0, true)
+				var active: Array = signals.left if direction < 0 else signals.right
+				var inactive: Array = signals.right if direction < 0 else signals.left
+				assert(active.size() == 2 and inactive.all(func(light): return not light.visible))
+				for lamp in active:
+					assert(lamp.visible and game.ambulance.to_local(lamp.global_position).x * direction > 0)
+				var mount := active[0].get_parent() as MeshInstance3D
+				var bar := mount.get_parent() as MeshInstance3D
+				assert(str(bar.name).begins_with("Rack crossbar") and bar.position.z > .85)
+				assert(bar.get_aabb().intersects(AABB(mount.position + mount.get_aabb().position, mount.get_aabb().size)))
+				var lens := active[1].get_parent() as MeshInstance3D
+				assert(str(lens.name).begins_with("Rear indicator amber lens") and lens.mesh == active[1].mesh)
+			signals.advance(0.0, 0.0, false)
 		if index == game.PORSCHE and not check_coupe_lights(game):
 			printerr("Track coupe turn signals must meet both fascias on the selected side")
 			quit(1)

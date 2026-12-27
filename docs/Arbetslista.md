@@ -17,7 +17,9 @@
 - [x] [Rebuild the gullwing roof and check the glass fit](model-reviews/civic-fleet.md#gullwing-roof). Continue with the lower door recess, pillar shape and remaining mesh findings.
 - [x] [Review eight more vehicles and detail the concrete pump](model-reviews/north-fleet.md).
 - [ ] Inspect tipper and mixer cab lamps, vintage car and supercar signal mounts, road marker plumbing and vacuum tank ends.
-- [ ] Review the remaining 24 gallery entries and revisit emergency vehicle materials at night.
+- [x] [Review gallery slots 47–54 and fit quad signals to the rack and rear lenses](model-reviews/east-fleet.md).
+- [ ] Refine motorhome glazing and cab transition and check indicators with and without the caravan.
+- [ ] Review the remaining 16 gallery entries and revisit emergency vehicle materials at night.
 - [x] [Group the 308 clinic room panes by elevation and vary night lighting](model-reviews/clinic-whole-building-20261227.md#clinic-glazing-revision). Verify the separate sensor, entrance and all pane transforms.
 - [x] [Replace 408 bakery strips with continuous siding](model-reviews/bakery-whole-building-20261227.md#continuous-timber-siding) and verify all eight plaques, approach timings and rear views.
 - [x] [Review all 18 school material slots and compare three rendering options](model-reviews/school-whole-building-20261227.md#school-surface-revision).

@@ -44,6 +44,21 @@ const LENS_FITS := {
 }
 
 func fit(actor: Node3D, model: Node3D, bounds: AABB) -> void:
+	if model.scene_file_path.ends_with("/viarello_huntsman.glb"):
+		# The front rack extends beyond the headlamps. Fit both lights to its leading bar.
+		var front: MeshInstance3D
+		for bar: MeshInstance3D in model.find_children("Rack crossbar*", "MeshInstance3D", true, false):
+			if front == null or bar.position.z > front.position.z:
+				front = bar
+		var rail := front.get_aabb()
+		for sx in [-1, 1]:
+			var at := Vector3(sx * (rail.size.x * .5 - .075), rail.get_center().y, rail.end.z)
+			var side := -1 if actor.to_local(front.to_global(at)).x < 0 else 1
+			_add_lamp(front, at, Vector3(.078, .028, .014), side)
+		for lens: MeshInstance3D in model.find_children("Rear indicator amber lens*", "MeshInstance3D", true, false):
+			var side := -1 if actor.to_local(lens.global_position).x < 0 else 1
+			use_existing_lens(lens, side, true, ON_COLOR)
+		return
 	if model.scene_file_path.ends_with("/asphalt_paver.glb"):
 		# Keep the hopper's amber glass and the separate red end gate reflectors.
 		for marker: MeshInstance3D in model.find_children("Hopper amber corner marker*", "MeshInstance3D", true, false):

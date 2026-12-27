@@ -62,6 +62,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | Street sweeper | 70 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 43](model-reviews/north-fleet.md) |
 | Vintage car | 70 | 65 | 75 | 55 | 60 | 55 | **55/100** | 45 | [Road ID 44](model-reviews/north-fleet.md) |
 | Supercar | 50 | 55 | 70 | 50 | 45 | 60 | **45/100** | 55 | [Road ID 45](model-reviews/north-fleet.md) |
+| Classic sports car | 65 | 65 | 75 | 55 | 60 | 65 | **55/100** | 45 | [Road ID 46](model-reviews/east-fleet.md) |
+| Off-road vehicle | 70 | 65 | 60 | 50 | 65 | 60 | **50/100** | 50 | [Road ID 47](model-reviews/east-fleet.md) |
+| Grand tourer | 55 | 60 | 70 | 50 | 50 | 60 | **50/100** | 50 | [Road ID 48](model-reviews/east-fleet.md) |
+| Motorhome | 60 | 60 | 65 | 45 | 55 | 55 | **45/100** | 55 | [Road ID 49](model-reviews/east-fleet.md) |
+| All-terrain vehicle | 65 | 70 | 60 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 50](model-reviews/east-fleet.md) |
+| Long-nose truck | 75 | 70 | 70 | 55 | 65 | 65 | **55/100** | 45 | [Road ID 51](model-reviews/east-fleet.md) |
+| Motorhome with caravan | 65 | 65 | 70 | 50 | 60 | 55 | **50/100** | 50 | [Road ID 52](model-reviews/east-fleet.md) |
+| Camper van | 65 | 60 | 70 | 55 | 60 | 70 | **55/100** | 45 | [Road ID 53](model-reviews/east-fleet.md) |
 | Emergency doctor SUV | 75 | 70 | 75 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 61](model-reviews/emergency-fleet.md) |
 | Armoured police vehicle | 75 | 75 | 70 | 55 | 70 | 75 | **55/100** | 45 | [Road ID 62](model-reviews/emergency-fleet.md) |
 | Road milling machine | 70 | 70 | 75 | 60 | 65 | 85 | **60/100** | 40 | [Formed intake and enamel review](model-reviews/mill-and-hangar.md) |
@@ -160,14 +168,14 @@ These are conservative **visual review estimates**, not measured geometric simil
 | 44 | Street sweeper | Road ID 43 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 45 | Vintage car | Road ID 44 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 46 | Supercar | Road ID 45 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
-| 47 | Classic sports car | Road ID 46 | Not scored | — |
-| 48 | Off-road vehicle | Road ID 47 | Not scored | — |
-| 49 | Grand tourer | Road ID 48 | Not scored | — |
-| 50 | Motorhome | Road ID 49 | Not scored | — |
-| 51 | All-terrain vehicle | Road ID 50 | Not scored | — |
-| 52 | Long-nose truck | Road ID 51 | Not scored | — |
-| 53 | Motorhome with caravan | Road ID 52 | Not scored | — |
-| 54 | Camper van | Road ID 53 | Not scored | — |
+| 47 | Classic sports car | Road ID 46 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 48 | Off-road vehicle | Road ID 47 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 49 | Grand tourer | Road ID 48 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 50 | Motorhome | Road ID 49 | [Provisional 45/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 51 | All-terrain vehicle | Road ID 50 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 52 | Long-nose truck | Road ID 51 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 53 | Motorhome with caravan | Road ID 52 | [Provisional 50/100](#provisional-reference-backed-vehicle-ratings) | — |
+| 54 | Camper van | Road ID 53 | [Provisional 55/100](#provisional-reference-backed-vehicle-ratings) | — |
 | 55 | Electric pickup | Road ID 54 | Not scored | — |
 | 56 | Heavy recovery truck | Road ID 55 | Not scored | — |
 | 57 | Racing sports car | Road ID 56 | Not scored | — |
