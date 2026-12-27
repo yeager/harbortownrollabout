@@ -73,3 +73,22 @@ AMD Linux, pinned Godot NG 26443087b, cores 6-7 and 22-23, fresh profiles, basel
 Reviewed 1280 × 720 AMD Compatibility views of both residents before and after the change. Hands remained on the handles. The first graphical fixture replaced an instantiated script and reported leaked resources at baseline shutdown, so its timings were discarded. The four direct headless runs exited cleanly. The rollator test now checks the orientation of both palms during all 14 sampled turning frames. Player gait, pedestrian aid wheels and 270 grip equivalence states passed.
 
 Ground contact, shopper pose and the 43-vehicle parking-based delivery test passed. The separate continuous parcel_trip drive with vehicle 44 and seed 2 stalled at stage 0 at (-3.975292, -0.02, 2.35) on both 44b18cc7 and the candidate. Neither a signal nor the intersection wait flag was active in the baseline trace. Investigate the two stopped turning cars separately.
+
+## Current-main character rendering comparison, 2026-12-27
+
+Two isolated copies of a5a9eb02 used the same gait, traffic, vehicle rigs and gameplay. B kept the shipping procedural characters. A used 93ad46f5 character OBJ, MTL and GLB files, avatar_details.gd and the original scripts/main.gd section from the AvatarDetails declaration up to _apply_reading_size. New-only resources remained available to current code. This isolates the revised character rendering in today's city. It does not evaluate Tripo replacements or the historical gait changes. Both copies passed character_ground_contact for Axel and Alma.
+
+Pinned Godot NG 26443087b on AMD Linux, Radeon integrated graphics, X11 Compatibility, safe render thread, CPU cores 6–7 and 22–23. The Station benchmark used 960×600, fixed 60 Hz simulation, 600 measured intervals per drive, daylight, performance preset, adaptive graphics off, 130 m range, short sun shadows, 75% 3D scale, fixed traffic paint and no radio. Each launch had separate absolute XDG directories. Before measurement the harness required 30 focused frames. All accepted intervals retained focus and had exactly one completed draw. The ten material colours logged after assignment matched for IDs 66–75. Player and traffic trajectory checksums were 4289564612 and 2008661487. The Station comparison tool matched the route and graphics columns on every row.
+
+The cold ABBA recorded 53.80 / 52.30 / 52.68 / 47.56 FPS. The pair direction reversed and p99 exceeded 120 ms throughout. Keep these separate from warm results. Starting with the first cold A cache, serial B/A/B learning changed one then zero then zero Godot shader files. Fresh profiles received copies of the same learned Godot and Mesa caches. All four warm runs retained byte-identical Godot shader files. Each passed 30 seconds of CPU and memory preflight and 35 seconds of monitoring covering the full route. One cold and six warm attempts exceeded the load limits and were excluded.
+
+| Warm order | FPS | Median ms | p95 ms | p99 ms | Mean draws | Mean primitives |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A1 | 61.83 | 14.07 | 22.97 | 26.54 | 9038 | 844876 |
+| B1 | 62.42 | 14.11 | 22.77 | 28.50 | 8927 | 766666 |
+| B2 | 56.00 | 15.92 | 25.63 | 32.01 | 8929 | 766785 |
+| A2 | 51.87 | 17.46 | 28.42 | 33.40 | 9041 | 844878 |
+
+Across 1,200 warm frames per version, throughput rose from 56.41 to 59.03 FPS (+4.65%). Mean work fell by 111 draws and 78,151 primitives per frame. Pooled p95 fell from 26.66 to 24.91 ms while p99 rose from 31.38 to 31.63 ms. Both pairs favoured B for throughput, but substantial drift limits attribution. Do not extrapolate to other routes or Windows.
+
+Reviewed all four warm finish views plus full-body and facial views of both avatars beside the ambulance. Repeated warm finish images differed at 15 pixels for A and 33 for B out of 576,000. The first A/B difference covered 963 pixels. The driving camera mostly shows distant figures. Close-ups confirm the revised eyes, ears and clothing, with angular hair and simplified hands still apparent. Local evidence is under ~/.cache/ht-udde/avatarsbench.UFz1, with warm/*.ok pointing to the accepted runs.
