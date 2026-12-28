@@ -46,3 +46,11 @@ Linux Godot NG 26443087b Compatibility, llvmpipe eight workers, isolated fixture
 | Steering rim | 13 | 6172 | 3132 | 16.65 | 16.68 |
 
 The supports cost primitives when the steering rim is culled. Timing stayed near 16.67 ms throughout. No measurable frame rate improvement in this test.
+
+## Feed and discharge
+
+[Matched cycles](../verification/chipper-cycle.jpg) at 0.60, 1.10, 1.55 and 2.25 seconds, original left. The Ufkes and Overland references above informed the feed and discharge arrangement. The game uses a fixed working gap. Previously the rollers were 330 mm apart with a tooth envelope about 372 mm across. Now the two shafts are 730 mm apart, clearing the 340 mm logs on their 0.16 radian slope. The feed cheeks and bearings follow the raised upper roller. Machined teeth and textured bark replace flat colours. The cut ends use open-backed discs. Material and the provisional overall minimum rise from 50 to 55. Cab finish and folding hardware remain incomplete.
+
+The existing 2.5 second action stages and lifts the bundle, feeds it through the rollers and hides the trailing ends inside the housing. Loading is assisted without a visible loader. Chips begin after the leading ends enter the rotor housing. Each of the 28 chips travels once over 0.65 seconds from the aimed outlet while the chute can return independently. The pile grows as chips arrive. The flight is a visual approximation without obstacle collision.
+
+Godot NG 26443087b passed workplace selection and the three-bundle job including opposing roller directions, throat clearance, stream timing, partial pile, interrupted recovery, rewards, restore and reset. Linux llvmpipe Compatibility at 960 × 760 compared the complete cycles in the paused timber yard with matching cameras, operators hidden, seed 74 and 45 m far clip. ABBA BAAB, five settling frames then 50 steps of 50 ms per block, 200 measured frames per variant. Mean frame time was 36.73 → 37.05 ms and mean job update was 102.93 → 107.23 microseconds. The visual correction has a small measured cost. No speedup is claimed.

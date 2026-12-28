@@ -6,6 +6,10 @@ const SITE := Vector3(-435,.12,90)
 const HOME := Vector3(0,0,-4.55)
 const HULL := AABB(Vector3(-1.35,0,-3.65),Vector3(2.7,3.8,8.95))
 const LOGS := [Vector3(-7,0,0),Vector3(0,0,0),Vector3(7,0,0)]
+const LOAD_END := .24
+const FEED_END := .74
+const FIRST_CHIP := .55
+const FEED_SECONDS := 2.5
 const TITLE := "Chip the three log bundles."
 const RECEIPT := "All timber chipped!"
 
@@ -31,6 +35,8 @@ var cab_view := false
 var completed := false
 var feeding := -1
 var feed_progress := 0.0
+var chute_heading := 0.0
+var launch_point := Vector3.ZERO
 var drive_speed := 0.0
 var steering := 0.0
 var posed_steering := INF
@@ -50,6 +56,19 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 	ground.material_override = city._noise_material(Color("#685b43"),Color("#a3946b"),4,.25)
 	city.ground_finishes.append(ground.material_override)
 	var yard: Node3D = city.work_vehicle_yard
+	var bark: StandardMaterial3D = city._material(Color("#765739"),.91)
+	bark.albedo_texture = preload("res://art/surfaces/wood.png")
+	bark.uv1_scale = Vector3(3,1,1)
+	bark.normal_enabled = true
+	bark.normal_texture = preload("res://art/surfaces/fine_grain_normal.png")
+	bark.normal_scale = .65
+	var cut_end := CylinderMesh.new()
+	cut_end.top_radius = .145
+	cut_end.bottom_radius = .145
+	cut_end.height = .012
+	cut_end.radial_segments = 16
+	cut_end.rings = 0
+	cut_end.cap_bottom = false
 	for index in 3:
 		var bundle := Node3D.new()
 		add_child(bundle)
@@ -57,9 +76,9 @@ func build(town: Node3D, at: Vector3 = SITE) -> void:
 		bundles.append(bundle)
 		for log_index in 3:
 			var offset := Vector3((log_index-1)*.34,.19,0)
-			yard._cylinder(bundle,"Log bark",.17,1.65,offset,Color("#72543a"),Vector3.BACK)
+			yard._cylinder(bundle,"Log bark",.17,1.65,offset,Color("#72543a"),Vector3.BACK).material_override = bark
 			for side in [-1,1]:
-				yard._cylinder(bundle,"Cut log end",.145,.012,offset+Vector3.BACK*side*.831,Color("#c79b61"),Vector3.BACK)
+				yard._cylinder(bundle,"Cut log end",.145,.012,offset+Vector3.BACK*side*.831,Color("#c79b61"),Vector3.BACK*side).mesh = cut_end
 		Model.new()._batch_fixed(bundle)
 		var pile := Node3D.new()
 		add_child(pile)
@@ -159,7 +178,12 @@ func leave(recovery := false) -> bool:
 		if city._on_foot_clear(point): landing = point
 	if not landing.is_finite(): return false
 	if feeding >= 0:
-		bundles[feeding].position = LOGS[feeding]
+		bundles[feeding].transform = Transform3D(Basis.IDENTITY, LOGS[feeding])
+		bundles[feeding].show()
+		piles[feeding].hide()
+		piles[feeding].scale = Vector3.ONE
+		chute.rotation.y = 0
+		deflector.rotation.x = 0
 		feeding = -1
 		feed_progress = 0
 		chip_stream.hide()
@@ -226,14 +250,17 @@ func feed_bundle() -> void:
 	feed_progress = 0
 	chip_audio.play()
 	var target_local := machine.to_local(piles[target].global_position)
-	chute.rotation.y = atan2(target_local.x,target_local.z-1.65)
-	deflector.rotation.x = -.20
-	chip_stream.show()
+	chute_heading = atan2(target_local.x,target_local.z-chute.position.z)
+	var bend := Transform3D(Basis(Vector3.RIGHT,.42),deflector.position)
+	var swivel := Transform3D(Basis(Vector3.UP,chute_heading),chute.position)
+	launch_point = machine.transform * swivel * bend * discharge.position
+	chip_stream.hide()
 
 func _finish_feed() -> void:
 	if feeding < 0: return
 	processed[feeding] = true
 	bundles[feeding].hide()
+	piles[feeding].scale = Vector3.ONE
 	piles[feeding].show()
 	feeding = -1
 	feed_progress = 0
@@ -249,6 +276,64 @@ func _finish_feed() -> void:
 		city._refresh_ui()
 	city._save_checkpoint()
 
+func _pose_bundle(delta: float) -> void:
+	var bundle := bundles[feeding]
+	var loading := smoothstep(0,LOAD_END,feed_progress)
+	var aim := smoothstep(0,.35,feed_progress) * (1.0-smoothstep(FEED_END,1,feed_progress))
+	chute.rotation.y = chute_heading * aim
+	deflector.rotation.x = .42 * aim
+	var travel := clampf(inverse_lerp(LOAD_END,FEED_END,feed_progress),0,1)
+	var lower := rollers[0].position
+	var throat := lower.lerp(rollers[1].position,.5)
+	# Tilt the logs along the rising tray. The trailing ends disappear inside the housing.
+	var axis := Basis(Vector3.RIGHT,.16)
+	var centre := throat + axis.z * lerpf(1.70,-1.45,travel)
+	var pose := machine.transform * Transform3D(axis,centre-axis.y*.19)
+	if feed_progress < LOAD_END:
+		# Clear the lip before lifting the aligned bundle onto the sloping tray.
+		var staged := pose
+		staged.origin += machine.basis * axis.z * 1.0
+		staged.origin.y = 0.0
+		staged.basis = machine.basis
+		var raised := staged
+		raised.origin.y = pose.origin.y
+		raised.basis = pose.basis
+		var start := Transform3D(Basis.IDENTITY,LOGS[feeding])
+		var aligned := start.interpolate_with(staged,smoothstep(0,.35,loading))
+		var lifted := aligned.interpolate_with(raised,smoothstep(.35,.76,loading))
+		bundle.transform = lifted.interpolate_with(pose,smoothstep(.76,1,loading))
+	else:
+		bundle.transform = pose
+	bundle.visible = feed_progress < FEED_END
+	var spin := delta * 8.0
+	rollers[0].rotate_x(-spin)
+	rollers[1].rotate_x(spin)
+
+func _draw_chips() -> void:
+	if feed_progress < FIRST_CHIP: return
+	# Once the last chip leaves, the swivel can park without dragging the stream.
+	var pile := piles[feeding]
+	var fill := smoothstep(FIRST_CHIP+1.0-FEED_END,1.0,feed_progress)
+	if fill > 0:
+		pile.scale = Vector3.ONE * pow(fill,1.0/3.0)
+		pile.show()
+	var destination := pile.position + Vector3.UP*.35*fill
+	var batch := chip_stream.multimesh
+	var count := 0
+	var flight := (1.0-FEED_END)*FEED_SECONDS
+	for index in batch.instance_count:
+		var launch := lerpf(FIRST_CHIP,FEED_END,float(index)/(batch.instance_count-1))
+		var phase := (feed_progress-launch)/(1.0-FEED_END)
+		if phase < 0: break
+		if phase >= 1: continue
+		var point := launch_point.lerp(destination,phase)
+		point.y += 4.905 * flight * flight * phase * (1.0-phase)
+		point += Vector3(sin(index*2.4),0,cos(index*1.7))*.24*phase
+		batch.set_instance_transform(count,Transform3D(Basis.from_euler(Vector3(index,phase*9,index*.7)),point))
+		count += 1
+	batch.visible_instance_count = count
+	chip_stream.visible = count > 0
+
 func advance(keys: Vector2, delta: float) -> void:
 	if not driving or not is_finite(delta) or delta <= 0: return
 	var available: bool = city._forklift_controls_available()
@@ -257,20 +342,9 @@ func advance(keys: Vector2, delta: float) -> void:
 	e_down = e
 	if feeding >= 0:
 		drive_speed = 0
-		feed_progress = minf(1,feed_progress+delta/2.5)
-		var bundle := bundles[feeding]
-		var start: Vector3 = LOGS[feeding]
-		var dest := to_local(feed.global_position)
-		bundle.position = start.lerp(dest,smoothstep(0,1,feed_progress))
-		for index in rollers.size():
-			rollers[index].rotate_object_local(Vector3.RIGHT,delta*8*(-1 if index == 0 else 1))
-		var outlet := to_local(discharge.global_position)
-		var destination := piles[feeding].position + Vector3.UP*.35
-		for index in 28:
-			var phase := fmod(feed_progress*12+float(index)/28,1.0)
-			var point := outlet.lerp(destination,phase)
-			point += Vector3(sin(index*2.4)*.24,2.0*sin(phase*PI),cos(index*1.7)*.24)*phase
-			chip_stream.multimesh.set_instance_transform(index,Transform3D(Basis.from_euler(Vector3(index,phase*9,index*.7)),point))
+		feed_progress = minf(1,feed_progress+delta/FEED_SECONDS)
+		_pose_bundle(delta)
+		_draw_chips()
 		if feed_progress >= 1: _finish_feed()
 		return
 	var input := keys.clamp(Vector2(-1,-1),Vector2.ONE) if available else Vector2.ZERO
@@ -314,8 +388,9 @@ func reset() -> void:
 	posed_steering = INF
 	e_down = false
 	for index in 3:
-		bundles[index].position = LOGS[index]
+		bundles[index].transform = Transform3D(Basis.IDENTITY, LOGS[index])
 		bundles[index].show()
+		piles[index].scale = Vector3.ONE
 		piles[index].hide()
 	_pose_steering()
 	city.replace_building_bound(machine_bound,machine.global_transform * HULL)

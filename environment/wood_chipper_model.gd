@@ -9,6 +9,8 @@ const STEEL := Color("#83918e")
 const RUBBER := Color("#272c2a")
 const GLASS := Color(.32,.49,.53,.36)
 
+const ROLLER_HEIGHTS := [1.32, 2.05]
+
 func build(root: Node3D, yard: Node3D) -> Dictionary:
 	root.name = "Mobile wood chipper"
 	var truck: Node3D = yard._pivot(root, "Chipper truck chassis", Vector3.ZERO)
@@ -111,14 +113,20 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 		yard._cylinder(truck, "Rotor bearing", .30,.18,Vector3(side*.96,1.85,1.85),FRAME,Vector3.RIGHT)
 		yard._cylinder(truck, "Bearing cap", .13,.20,Vector3(side*1.02,1.85,1.85),STEEL,Vector3.RIGHT)
 		# Bridge the gap from the rotor enclosure to the feed roller shafts.
-		yard._box(truck, "Feed cheek", Vector3(.10,.71,.76), Vector3(side*.585,1.60,2.88), FRAME)
-		for y in [1.32,1.65]:
+		yard._box(truck, "Feed cheek", Vector3(.10,.98,.76), Vector3(side*.585,1.71,2.88), FRAME)
+		for y in ROLLER_HEIGHTS:
 			yard._cylinder(truck, "Feed hub", .093,.14,Vector3(side*.595,y,3.12),STEEL,Vector3.RIGHT)
 		yard._box(truck, "Service step", Vector3(.40,.07,.87),Vector3(side*1.04,.93,.12),STEEL)
 		yard._shaft(truck, "Hydraulic line", Vector3(side*.89,1.30,1.0),Vector3(side*.89,1.32,3.12),.036,RUBBER)
 	# Rear feed rollers have independent rotation about their X axes.
 	var rollers: Array[Node3D] = []
-	for y in [1.32,1.65]:
+	var teeth: StandardMaterial3D = yard.city._material(Color("#69625a"), .46)
+	teeth.metallic = .62
+	teeth.normal_enabled = true
+	teeth.normal_texture = preload("res://art/surfaces/machined_normal.png")
+	teeth.normal_scale = .25
+	preload("res://art/surfaces/model_finish.gd").apply_microfinish(teeth,"brushed")
+	for y in ROLLER_HEIGHTS:
 		var roller: Node3D = yard._pivot(truck, "Feed roller",Vector3(0,y,3.12))
 		yard._cylinder(roller, "Roller drum", .15,1.06,Vector3.ZERO,STEEL,Vector3.RIGHT)
 		for i in 8:
@@ -126,6 +134,7 @@ func build(root: Node3D, yard: Node3D) -> Dictionary:
 			var tooth: MeshInstance3D = yard._box(roller, "Feed tooth",Vector3(1.01,.055,.07),
 				Vector3(0,cos(a)*.155,sin(a)*.155),FRAME)
 			tooth.rotation.x = a
+			tooth.material_override = teeth
 		_batch_fixed(roller)
 		rollers.append(roller)
 	var hopper: Node3D = yard._pivot(truck, "Folding feed hopper",Vector3(0,1.32,3.15))
