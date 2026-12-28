@@ -10,6 +10,7 @@ const DOCTOR_BAY_X := 18.9
 const DOCTOR_BAY_WIDTH := 5.2
 const ENTRANCE_WIDTH := 6.10
 const VESTIBULE_DEPTH := 1.55
+const SERVICE_Z := -4.24
 const WARD_DEPTH := 18.3
 const WALL := Color("#d7cfba")
 const BRICK := Color("#b5a389")
@@ -53,6 +54,7 @@ func build(world: Node3D) -> void:
 			courses.append(Transform3D(Basis.from_scale(Vector3(.15,.15,WARD_DEPTH)), Vector3(side*13.51,band,-WARD_DEPTH*.5)))
 	var windows: Array[Transform3D] = []
 	var clear_panes: Array[Transform3D] = []
+	var service_slot := 0
 	var lit_panes: Array[Transform3D] = []
 	var rear_facing := Basis(Vector3.UP, PI)
 	for floor_index in 3:
@@ -74,6 +76,9 @@ func build(world: Node3D) -> void:
 		for column in 7:
 			var z := -1.9 - column * 2.34
 			for side in [-1.0, 1.0]:
+				if floor_index == 0 and side > 0 and is_equal_approx(z, SERVICE_Z):
+					service_slot = clear_panes.size()
+					continue
 				var pose := Transform3D(Basis(Vector3.UP, side * PI / 2),
 					Vector3(side * 13.5, 2.62 + floor_index * 2.60, z))
 				windows.append(pose)
@@ -84,15 +89,31 @@ func build(world: Node3D) -> void:
 					courses.append(pose * Transform3D(fin, Vector3(side*.99, 0, depth*.5-.02)))
 				_add_panes(pose, lit_panes if (column + floor_index) % 5 == 3 else clear_panes)
 	_box_batch("Brick window panels", Vector3(1.93, 2.17, .11), Vector3.BACK * .05, world._material(BRICK), windows)
-	_build_ward_window_frames(world, windows, clear_panes, lit_panes)
+	_build_ward_window_frames(world, windows, clear_panes, lit_panes, service_slot)
 	_box_batch("Cast window sills", Vector3(1.76, .10, .26), Vector3(0, -.78, .11), world._material(TRIM), windows)
 	_box_batch("Ward precast courses and fins", Vector3.ONE, Vector3.ZERO, world._material(TRIM, .76), courses)
 	_build_facade_sign(world)
 	_build_closed_entrance(world)
 	_build_intake(world)
 	_build_doctor_vehicle_bay(world)
+	_build_service_entry(world)
 	_build_helipad(world)
 	_build_roof_plant(world)
+
+func _build_service_entry(world: Node3D) -> void:
+	var entry := preload("res://environment/ward_service.glb").instantiate() as Node3D
+	entry.name = "Closed service entrance"
+	entry.position = Vector3(13.5, 0, SERVICE_Z)
+	entry.rotation.y = PI / 2
+	add_child(entry)
+	var edge := DOCTOR_BAY_X - DOCTOR_BAY_WIDTH * .5
+	var walk_end := STREET_EDGE_Z - ORIGIN.z
+	var start := SERVICE_Z - 1.4
+	var walk: MeshInstance3D = world._make_driving_surface("Service entrance walk",
+		Vector3(edge - 13.5, .12, walk_end - start),
+		Vector3((edge + 13.5) * .5, -.08, (walk_end + start) * .5), TRIM, false, self)
+	walk.material_override = world.quay_finish
+	walk.add_to_group("pedestrian_only_pavement")
 
 func _build_doctor_vehicle_bay(world: Node3D) -> void:
 	var bay_center := Vector3(DOCTOR_BAY_X, -.08, 1.65)
@@ -219,7 +240,7 @@ func _build_facade_sign(world: Node3D) -> void:
 	world._size_world_sign(title, 8.45)
 
 func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
-		clear_panes: Array[Transform3D], lit_panes: Array[Transform3D]) -> void:
+		clear_panes: Array[Transform3D], lit_panes: Array[Transform3D], service_slot: int) -> void:
 	var source := preload("res://environment/ward_frame.glb").instantiate()
 	var frame := source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var batch_frames := _mesh_batch("Ward twin frames", frame.mesh, Vector3(0,.025,.154), windows)
@@ -239,7 +260,9 @@ func _build_ward_window_frames(world: Node3D, windows: Array[Transform3D],
 		for i in group.size():
 			var pose: Transform3D = group[i]
 			batch.set_instance_transform(slot, pose.translated_local(Vector3.BACK * .0175))
-			batch.set_instance_custom_data(slot, Color(float(slot >= clear_panes.size()), float(i % 7 == 1), 0))
+			# Retain the blind pattern in the rooms beyond the replaced window.
+			var room: int = i + 2 if slot < clear_panes.size() and i >= service_slot else i
+			batch.set_instance_custom_data(slot, Color(float(slot >= clear_panes.size()), float(room % 7 == 1), 0))
 			slot += 1
 	var glass := MultiMeshInstance3D.new()
 	glass.name = "Ward glazing"

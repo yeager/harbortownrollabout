@@ -1,0 +1,13 @@
+# Closed double doors for trolley deliveries. Local +Z is up and -Y faces out.
+def metal(p) = p | mat("Anodized",color=(.73,.76,.78),roughness=.38,metallic=.56)
+def ink(p) = p | mat("Charcoal",color=(.22,.29,.33),roughness=.51)
+def panel(x) = box(.889,.045,2.38,at=(x,-.045,1.21)) - box(.25,.15,.81,at=(x,0,1.615))
+def plate(x) = box(.876,.012,.38,at=(x,-.07,.23))
+def pull(x) = box(.035,.112,.53,at=(x,-.105,1.03)) - box(.08,.099,.46,at=(x,-.084,1.03))
+def support(x) = box(.055,.91,.065,at=(x,-.46,2.7))
+def stay(x) = box(.036,1.016,.036) | rot(31,0,0) | move(x,-.45,3.015)
+Leaves = (panel(-.45) + panel(.45)) | mat("Petrol blue",color=(.41,.71,.76),roughness=.45,metallic=.18)
+Frame = ink(box(.11,.115,2.52,at=(-.96,-.045,1.26)) + box(.11,.115,2.52,at=(.96,-.045,1.26)) + box(1.81,.115,.10,at=(0,-.045,2.47)))
+Glass = (box(.256,.024,.82,at=(-.45,-.04,1.615)) + box(.256,.024,.82,at=(.45,-.04,1.615))) | mat("Vision panels",color=(.105,.179,.214),roughness=.2,metallic=.38)
+Hardware = metal(plate(-.45) + plate(.45) + pull(-.12) + pull(.12) + box(1.81,.125,.02,at=(0,-.061,.01)) + stay(-.85) + stay(.85))
+Hood = ink(box(2.35,1.06,.105,at=(0,-.52,2.78)) + support(-.85) + support(.85))

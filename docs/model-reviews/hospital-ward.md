@@ -9,11 +9,11 @@
 | Shape | 65 | Recognizable projecting intake and rooftop pad, simple rectangular ward. |
 | Detail | 65 | Rails, shutter, tactile path, split panes and blinds. Sparse side walls. |
 | Color | 65 | Cream masonry contrasts with blue glazing and warm rooms. |
-| Material | 55 | Daylight gradient and shaded edges give depth. The glazing lacks actual reflected scenery and the wall panels have little relief. |
-| Design fidelity | 50 | Distinct visitor and emergency approaches, limited campus and service differentiation. |
+| Material | 60 | White render and stone base. Daylight gradient and shaded edges give depth. The glazing lacks actual reflected scenery and the wall panels have little relief. |
+| Design fidelity | 55 | Separate public, emergency and service approaches. One compact ward still stands in for a larger campus. |
 | In-game fit | 70 | The ambulance can enter the lit intake. The ward stays sealed and the medical helicopter has a dedicated pad. |
 
-Provisional **50/100**. Winter and the full pedestrian perimeter still need review.
+Provisional **55/100**. Winter and the full pedestrian perimeter still need review.
 
 ## Ward glazing
 
@@ -118,3 +118,13 @@ The paused city comparison used Godot NG 26443087b, Linux llvmpipe Compatibility
 The results cover these stationary views only. Windows and live driving performance remain unverified.
 
 The graphical handoff, doctor route and 42 ward occlusion views passed. Draws off, on and restored were 50,149 → 45,885 → 50,149. The bounds check verified one opaque shared finish on all four sections.
+
+## East service entrance
+
+[Before and after](../verification/ward-service.jpg) from the street, straight on, along the pavement and at night. A closed pair of trolley doors replaces one ground-floor window beside the doctor car bay. The 2.8 m paved approach connects to the street. A signal leaves more walking room on the building side. The ward remains sealed.
+
+[Aspex healthcare doors, page 30](https://aspex-uk.co.uk/assets/Uploads/Aspex-UK-Doorsets-for-Healthcare-v3.pdf#page=30) informed the narrow vision panels, pulls and impact plates. The canopy and blue finish adapt those cues for the exterior. The hospital gains five points for design differentiation. A separate service wing and loading area are still absent.
+
+Rebuild with Bob 1.3.1 using `bob eval --strict --scene tools/ward_service.pipe --out environment/ward_service.glb`. The 10.5 mm side clearance between the closed leaves and jambs is deliberate. The hospital handoff test samples 24 points beside the signal, checks the sealed threshold and compares the entrance to the remaining 101 window units.
+
+Linux llvmpipe Compatibility at 960 × 760, paused city, ABBA BAAB with four settling and twelve measured frames per block. Mean milliseconds in image order changed from 51.96 to 51.13, 37.63 to 37.82, 21.20 to 21.82 and 43.37 to 42.28. The entrance adds 11–13 draws. Results are mixed and establish no gameplay speedup.

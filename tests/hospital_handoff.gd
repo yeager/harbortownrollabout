@@ -182,9 +182,10 @@ func verify() -> void:
 		fail("Walk access must reach the intake and stop at the hospital ward")
 		return
 	var hospital: Node3D = entrance_walk.get_parent()
+	_check_service_entry(game, hospital)
 	var ward := hospital.get_node("Ward glazing") as MultiMeshInstance3D
 	var windows := ward.multimesh
-	assert(windows.instance_count == 204 and windows.mesh is QuadMesh)
+	assert(windows.instance_count == 202 and windows.mesh is QuadMesh)
 	assert(windows.mesh.material == game.ward_glass and windows.use_custom_data)
 	if DisplayServer.get_name() != "headless":
 		_check_ward_frames(hospital, windows)
@@ -201,7 +202,7 @@ func verify() -> void:
 			var axis := 0 if normal.z > .99 else 1 if normal.z < -.99 else 2 if normal.x > .99 else 3
 			assert(absf(outward.dot(normal) - (9.15 if axis < 2 else 13.5) - .1805) < .001)
 			elevations[axis] += 1
-		assert(elevations == [54, 66, 42, 42])
+		assert(elevations == [54, 66, 40, 42])
 		assert(lit == 34 and blinds == 30)
 	var shutter := hospital.find_child("Raised ambulance shutter", true, false) as MeshInstance3D
 	var roof := hospital.find_child("Ambulance intake roof", true, false) as MeshInstance3D
@@ -543,8 +544,8 @@ func _check_ward_frames(hospital: Node, windows: MultiMesh) -> void:
 	var frames := (hospital.get_node("Ward twin frames") as MultiMeshInstance3D).multimesh
 	var trim := (hospital.get_node("Ward precast courses and fins") as MultiMeshInstance3D).multimesh
 	var sills := (hospital.get_node("Cast window sills") as MultiMeshInstance3D).multimesh
-	assert(frames.instance_count == 102 and frames.mesh.get_faces().size() == 52 * 3)
-	assert(trim.instance_count == 58 and sills.instance_count == 102)
+	assert(frames.instance_count == 101 and frames.mesh.get_faces().size() == 52 * 3)
+	assert(trim.instance_count == 58 and sills.instance_count == 101)
 	assert((hospital.get_node("Roof drain brackets") as MultiMeshInstance3D).multimesh.instance_count == 8)
 	# Each opening overlaps the glass by 5 mm on all four edges.
 	for point in frames.mesh.get_faces():
@@ -561,5 +562,28 @@ func _check_ward_frames(hospital: Node, windows: MultiMesh) -> void:
 					matches += 1
 			assert(matches == 1)
 		var sill := sills.get_instance_transform(i) * sills.mesh.get_aabb()
+		var opening := AABB(Vector3(13.49, 0, -5.30), Vector3(.4, 3.38, 2.12))
+		assert(not sill.intersects(opening))
+		assert(not (pose * frames.mesh.get_aabb()).intersects(opening))
 		for j in range(12, trim.instance_count):
 			assert(not sill.intersects(trim.get_instance_transform(j) * trim.mesh.get_aabb()))
+
+func _check_service_entry(game: Node, hospital: Node3D) -> void:
+	var walk := hospital.get_node("Service entrance walk") as MeshInstance3D
+	var bay := hospital.get_node("Doctor car bay pavement") as MeshInstance3D
+	assert(walk.is_in_group("pedestrian_only_pavement") and walk.material_override == game.quay_finish)
+	var path := walk.transform * walk.get_aabb()
+	var parking := bay.transform * bay.get_aabb()
+	assert(path.end.is_equal_approx(Vector3(parking.position.x, parking.end.y, parking.end.z)))
+	for i in 24:
+		# Pass the traffic signal on the building side.
+		var point := Vector3(14.55, 0, lerpf(6.1, -4.24, i / 23.0))
+		assert(game._on_foot_clear(hospital.to_global(point)))
+	assert(not game._on_foot_clear(hospital.to_global(Vector3(13.45, 0, -4.24))))
+	var entry := hospital.get_node("Closed service entrance") as Node3D
+	var bounds := {}
+	for part in entry.find_children("*", "MeshInstance3D", true, false):
+		bounds[str(part.name)] = hospital.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+	assert(bounds.Frame.position.x <= path.position.x and bounds.Hardware.end.x > bounds.Leaves.end.x)
+	assert(bounds.Hood.position.y > bounds.Frame.end.y and bounds.Hood.end.x > 14.5)
+	assert(bounds.Leaves.encloses(bounds.Glass))
