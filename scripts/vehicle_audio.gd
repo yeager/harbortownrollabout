@@ -116,7 +116,7 @@ const MODEL_ENGINES := {
 	"track_coupe": "track_coupe_recorded_engine",
 	"bulldozer": "bulldozer_recorded_engine",
 	"asphalt_paver": "crawler_excavator_diesel",
-	"tandem_roller": "tractor_diesel",
+	"tandem_roller": "tandem_diesel",
 	"road_mill": "crawler_excavator_diesel",
 	"viarello_huntsman": "atv_recorded_engine",
 	"peterbild_379": "peterbild_recorded_engine",

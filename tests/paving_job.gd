@@ -611,6 +611,7 @@ func verify() -> void:
 		return
 	var audio = game.vehicle_audio
 	assert(audio.roller_profile.engine != audio.tandem_profile.engine)
+	assert(audio.tandem_profile.engine == "res://audio/tandem_diesel.wav")
 	audio._update_rollers(site, site.small.global_position, true, .2)
 	var tandem_motor: AudioStreamPlayer3D = site.small.get_meta("special_motor_player")
 	assert(tandem_motor.playing)

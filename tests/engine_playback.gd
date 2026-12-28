@@ -5,9 +5,15 @@ func _initialize() -> void:
 	var checked := {}
 	for i in Game.VEHICLE_SCENES_ALL.size():
 		var profile := audio.profile(Game.VEHICLE_SCENES_ALL[i], i)
-		var path: String = profile.engine
-		if checked.has(path): continue
-		checked[path] = true
+		checked[profile.engine] = true
+	var road_count := checked.size()
+	for bank: Dictionary in [audio.ENGINES, audio.MODEL_ENGINES]:
+		for stem: String in bank.values():
+			checked["res://audio/" + stem + ".wav"] = true
+	for stem in ["ferry_marine_diesel", "outboard", "police_boat_outboards",
+			"medical_helicopter_rotor", "police_helicopter_rotor", "tram_rolling"]:
+		checked["res://audio/" + stem + ".wav"] = true
+	for path: String in checked:
 		var stream := audio.loop(path)
 		var frames := stream.loop_end
 		assert(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo)
@@ -32,5 +38,5 @@ func _initialize() -> void:
 			var sample := mixed[offset + j]
 			assert(sample == mixed[offset + j + frames], path)
 			assert(absf(sample.x - pcm.decode_s16(j * 2) / 32767.0) < .00004, path)
-	print("PASS: two complete source-matched loops for ", checked.size(), " road engine sounds")
+	print("PASS: two complete source-matched loops for ", checked.size(), " fleet loops including ", road_count, " road sounds")
 	quit()
